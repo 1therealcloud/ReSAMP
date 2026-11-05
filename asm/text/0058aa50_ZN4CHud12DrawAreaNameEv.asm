@@ -98,7 +98,8 @@ mov ebp, 3
 db 074h,07Bh ; je 0x58aaf3
 cmp eax, 4
 db 077h,06Eh ; ja 0x58aaeb
-db 0FFh,024h,085h,07Ch,0AEh,058h,00h ; jmp dword ptr [eax*4 + 0x58ae7c]
+db 0FFh,024h,085h ; jmp dword ptr [eax*4 + 0x58ae7c]
+dd offset loc_58ae7c
 loc_58aa84:
 mov cl, byte ptr ds:[_ZN11CTheScripts18bPlayerIsOffTheMapE]
 test cl, cl
@@ -141,7 +142,8 @@ db 0Fh,084h,074h,03h,00h,00h ; je 0x58ae77
 dec eax
 cmp eax, ebp
 db 0Fh,087h,0A0h,01h,00h,00h ; ja 0x58acac
-db 0FFh,024h,085h,090h,0AEh,058h,00h ; jmp dword ptr [eax*4 + 0x58ae90]
+db 0FFh,024h,085h ; jmp dword ptr [eax*4 + 0x58ae90]
+dd offset loc_58ae90
 loc_58ab13:
 mov ecx, offset TheCamera
 call near ptr CCamera__GetFading
@@ -383,9 +385,14 @@ pop ecx
 ret
 loc_58ae7c:
 dd offset loc_58aa84
-db 0DBh,0AAh,058h,00h,0DBh,0AAh,058h,00h,0DBh,0AAh,058h,00h,0E5h,0AAh,058h,00h
+dd offset loc_58aadb
+dd offset loc_58aadb
+dd offset loc_58aadb
+dd offset loc_58aae5
 loc_58ae90:
 dd offset loc_58ac7a
-db 013h,0ABh,058h,00h,095h,0ABh,058h,00h,014h,0ACh,058h,00h
+dd offset loc_58ab13
+dd offset loc_58ab95
+dd offset loc_58ac14
 .text ends
 end

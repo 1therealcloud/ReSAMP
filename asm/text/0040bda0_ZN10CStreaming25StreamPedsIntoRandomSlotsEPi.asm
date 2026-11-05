@@ -81,6 +81,11 @@ jl near ptr loc_40bdaf
 pop edi
 pop esi
 ret
-db 0A7h,090h,090h,090h,090h,090h
+cmpsd
+nop
+nop
+nop
+nop
+nop
 .text ends
 end

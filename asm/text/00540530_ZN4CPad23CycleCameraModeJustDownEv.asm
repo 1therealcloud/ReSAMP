@@ -18,7 +18,8 @@ _ZN4CPad23CycleCameraModeJustDownEv:
 movzx eax, word ptr [ecx + 010Ah]
 cmp eax, 3
 db 077h,03Dh ; ja 0x540579
-db 0FFh,024h,085h,084h,05h,054h,00h ; jmp dword ptr [eax*4 + 0x540584]
+db 0FFh,024h,085h ; jmp dword ptr [eax*4 + 0x540584]
+dd offset loc_540584
 loc_540543:
 cmp word ptr [ecx + 01Ah], 0
 je short loc_54055f
@@ -33,7 +34,8 @@ db 074h,01Dh ; je 0x54057c
 loc_54055f:
 cmp eax, 3
 db 077h,015h ; ja 0x540579
-db 0FFh,024h,085h,094h,05h,054h,00h ; jmp dword ptr [eax*4 + 0x540594]
+db 0FFh,024h,085h ; jmp dword ptr [eax*4 + 0x540594]
+dd offset loc_540594
 loc_54056b:
 cmp word ptr [ecx + 012h], 0
 je short loc_540579
@@ -45,13 +47,28 @@ ret
 loc_54057c:
 mov eax, 1
 ret
-db 08Bh,0FFh
+mov edi, edi
 loc_540584:
 dd offset loc_540543
-db 051h,05h,054h,00h,043h,05h,054h,00h,043h,05h,054h,00h
+dd offset loc_540551
+dd offset loc_540543
+dd offset loc_540543
 loc_540594:
 dd offset loc_540579
-db 06Bh,05h,054h,00h,079h,05h,054h,00h,079h,05h,054h,00h,090h,090h,090h,090h
-db 090h,090h,090h,090h,090h,090h,090h,090h
+dd offset loc_54056b
+dd offset loc_540579
+dd offset loc_540579
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
 .text ends
 end

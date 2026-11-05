@@ -4,6 +4,7 @@ option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
 extern _ZN10CMemoryMgr4FreeEPv:near
+extern loc_407be8:near
 public sub_44e1a0
 public loc_44e1bf
 public loc_44e1f1
@@ -232,6 +233,7 @@ pop ebp
 pop ebx
 add esp, 020h
 ret 4
-db 0E9h,081h,097h,0FBh,0FFh,0C7h,090h,090h,090h,090h,090h,090h,090h,090h
+jmp near ptr loc_407be8
+db 0C7h,090h,090h,090h,090h,090h,090h,090h,090h
 .text ends
 end

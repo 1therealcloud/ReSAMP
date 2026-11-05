@@ -26,7 +26,8 @@ cmp eax, 044h
 db 0Fh,087h,09Bh,00h,00h,00h ; ja 0x432d63
 db 0Fh,0B6h,080h ; movzx eax, byte ptr [eax + 0x432d7c]
 dd offset loc_432d7c
-db 0FFh,024h,085h,068h,02Dh,043h,00h ; jmp dword ptr [eax*4 + 0x432d68]
+db 0FFh,024h,085h ; jmp dword ptr [eax*4 + 0x432d68]
+dd offset loc_432d68
 loc_432cd6:
 push esi
 call near ptr _ZN8CCarCtrl21JoinCarWithRoadSystemEP8CVehicle
@@ -91,7 +92,10 @@ add esp, 0Ch
 ret
 loc_432d68:
 dd offset loc_432cd6
-db 0E4h,02Ch,043h,00h,0Fh,02Dh,043h,00h,031h,02Dh,043h,00h,063h,02Dh,043h,00h
+dd offset loc_432ce4
+dd offset loc_432d0f
+dd offset loc_432d31
+dd offset loc_432d63
 loc_432d7c:
 db 00h,00h,01h,01h,01h,01h,01h,00h,02h,02h,00h,00h,02h,02h,02h,03h
 db 03h,03h,03h,03h,04h,01h,04h,04h,01h,01h,01h,03h,03h,03h,03h,03h

@@ -3,6 +3,7 @@
 option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
+extern loc_407a62:near
 extern unk_96f854:byte
 extern unk_96f974:byte
 extern unk_96fa94:byte
@@ -192,7 +193,20 @@ mov al, 1
 pop ebx
 add esp, 8
 ret
-db 0E9h,0E0h,0A2h,0FBh,0FFh,090h,090h,090h,090h,090h,090h,090h,090h,090h,090h,090h
-db 090h,090h,090h
+jmp near ptr loc_407a62
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
 .text ends
 end

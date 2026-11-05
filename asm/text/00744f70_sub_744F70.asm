@@ -3,9 +3,9 @@
 option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
-extern __imp_CloseHandle:byte
-extern __imp_CreateDirectoryA:byte
-extern __imp_CreateFileA:byte
+extern __imp__CloseHandle@4:byte
+extern __imp__CreateDirectoryA@8:byte
+extern __imp__CreateFileA@28:byte
 public _sub_744F70
 public loc_744f9e
 .text segment byte public use32 'CODE'
@@ -19,17 +19,17 @@ push 0
 push 1
 push 080000000h
 push esi
-call dword ptr ds:[__imp_CreateFileA]
+call dword ptr ds:[__imp__CreateFileA@28]
 cmp eax, -1
 jne short loc_744f9e
 push 0
 push esi
-call dword ptr ds:[__imp_CreateDirectoryA]
+call dword ptr ds:[__imp__CreateDirectoryA@8]
 pop esi
 ret
 loc_744f9e:
 push eax
-call dword ptr ds:[__imp_CloseHandle]
+call dword ptr ds:[__imp__CloseHandle@4]
 pop esi
 ret
 db 090h,090h,090h,090h,090h,090h,090h,090h,090h

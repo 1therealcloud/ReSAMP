@@ -81,6 +81,7 @@ loc_44297a:
 pop edi
 pop esi
 ret
-db 02Ch,090h,090h
+sub al, 090h
+nop
 .text ends
 end

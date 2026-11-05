@@ -4,8 +4,8 @@ option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
 extern ___crtInitCritSecAndSpinCount:near
-extern __imp_EnterCriticalSection:byte
-extern __imp_LeaveCriticalSection:byte
+extern __imp__EnterCriticalSection@4:byte
+extern __imp__LeaveCriticalSection@4:byte
 extern __lock:near
 extern __mtinitlocknum:near
 extern __unlock:near
@@ -83,11 +83,11 @@ pop ecx
 loc_833e7d:
 lea ebx, [esi + 0Ch]
 push ebx
-call dword ptr ds:[__imp_EnterCriticalSection]
+call dword ptr ds:[__imp__EnterCriticalSection@4]
 test byte ptr [esi + 4], 1
 je short loc_833ea8
 push ebx
-call dword ptr ds:[__imp_LeaveCriticalSection]
+call dword ptr ds:[__imp__LeaveCriticalSection@4]
 mov ebx, dword ptr [esp + 010h]
 loc_833e98:
 mov eax, dword ptr [edi]

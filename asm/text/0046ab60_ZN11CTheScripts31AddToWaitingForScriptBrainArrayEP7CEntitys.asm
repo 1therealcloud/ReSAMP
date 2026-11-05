@@ -45,6 +45,8 @@ mov word ptr [esi + unk_a476b4], ax
 loc_46abae:
 pop esi
 ret
-db 094h,06Ah,040h,0C7h,090h,090h,090h,090h,090h,090h,090h,090h,090h,090h,090h,090h
+xchg esp, eax
+push 040h
+db 0C7h,090h,090h,090h,090h,090h,090h,090h,090h,090h,090h,090h,090h
 .text ends
 end

@@ -20,7 +20,8 @@ _ZN7CWanted21SetMaximumWantedLevelEi:
 mov eax, dword ptr [esp + 4]
 cmp eax, 6
 db 0Fh,087h,091h,00h,00h,00h ; ja 0x561f0e
-db 0FFh,024h,085h,010h,01Fh,056h,00h ; jmp dword ptr [eax*4 + 0x561f10]
+db 0FFh,024h,085h ; jmp dword ptr [eax*4 + 0x561f10]
+dd offset loc_561f10
 loc_561e84:
 mov dword ptr ds:[_ZN7CWanted18MaximumWantedLevelE], 1
 mov dword ptr ds:[_ZN7CWanted19nMaximumWantedLevelE], 073h
@@ -51,10 +52,18 @@ mov dword ptr ds:[_ZN7CWanted18MaximumWantedLevelE], eax
 mov dword ptr ds:[_ZN7CWanted19nMaximumWantedLevelE], eax
 loc_561f0e:
 ret
-db 090h
+nop
 loc_561f10:
 dd offset loc_561f02
-db 084h,01Eh,056h,00h,099h,01Eh,056h,00h,0AEh,01Eh,056h,00h,0C3h,01Eh,056h,00h
-db 0D8h,01Eh,056h,00h,0EDh,01Eh,056h,00h,090h,090h,090h,090h
+dd offset loc_561e84
+dd offset loc_561e99
+dd offset loc_561eae
+dd offset loc_561ec3
+dd offset loc_561ed8
+dd offset loc_561eed
+nop
+nop
+nop
+nop
 .text ends
 end

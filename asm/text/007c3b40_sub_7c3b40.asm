@@ -77,6 +77,7 @@ pfadd mm2, mm1
 pandn mm3, mm2
 por mm0, mm3
 ret
-db 08Dh,0A4h,024h,00h,00h,00h,00h,08Bh,0FFh
+db 08Dh,0A4h,024h,00h,00h,00h,00h ; lea esp, [esp]
+mov edi, edi
 .text ends
 end

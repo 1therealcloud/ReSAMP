@@ -59,7 +59,8 @@ push ebp
 push esi
 push edi
 db 0Fh,087h,04Dh,07h,00h,00h ; ja 0x752a81
-db 0FFh,024h,085h,094h,02Ah,075h,00h ; jmp dword ptr [eax*4 + 0x752a94]
+db 0FFh,024h,085h ; jmp dword ptr [eax*4 + 0x752a94]
+dd offset loc_752a94
 loc_75233b:
 mov edx, dword ptr [esp + 030h]
 mov ecx, dword ptr [esp + 028h]
@@ -684,9 +685,19 @@ add esp, 010h
 ret
 loc_752a94:
 dd offset loc_75233b
-db 072h,023h,075h,00h,0AFh,023h,075h,00h,0FCh,023h,075h,00h,048h,024h,075h,00h
-db 09h,025h,075h,00h,095h,025h,075h,00h,0F6h,025h,075h,00h,08Ah,026h,075h,00h
-db 04Bh,027h,075h,00h,0A4h,027h,075h,00h,041h,028h,075h,00h,09Ah,028h,075h,00h
-db 037h,029h,075h,00h,0C0h,029h,075h,00h
+dd offset loc_752372
+dd offset loc_7523af
+dd offset loc_7523fc
+dd offset loc_752448
+dd offset loc_752509
+dd offset loc_752595
+dd offset loc_7525f6
+dd offset loc_75268a
+dd offset loc_75274b
+dd offset loc_7527a4
+dd offset loc_752841
+dd offset loc_75289a
+dd offset loc_752937
+dd offset loc_7529c0
 .text ends
 end

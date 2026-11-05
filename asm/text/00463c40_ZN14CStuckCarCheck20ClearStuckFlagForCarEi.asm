@@ -20,7 +20,9 @@ add ecx, 024h
 dec eax
 jne short loc_463c4c
 ret 4
-db 0F9h,0F9h,0FFh,0ECh,090h,090h,090h,090h,090h,090h,090h,090h,090h,090h,090h,090h
-db 090h,090h,090h
+stc
+stc
+db 0FFh,0ECh,090h,090h,090h,090h,090h,090h,090h,090h,090h,090h,090h,090h,090h,090h
+db 090h
 .text ends
 end

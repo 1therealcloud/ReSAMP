@@ -50,7 +50,8 @@ loc_4e7654:
 movsx eax, ax
 cmp eax, 7
 db 0Fh,087h,0BAh,00h,00h,00h ; ja 0x4e771a
-db 0FFh,024h,085h,04Ch,077h,04Eh,00h ; jmp dword ptr [eax*4 + 0x4e774c]
+db 0FFh,024h,085h ; jmp dword ptr [eax*4 + 0x4e774c]
+dd offset loc_4e774c
 loc_4e7667:
 mov eax, dword ptr ds:[_ZN6CTimer22m_snTimeInMillisecondsE]
 cmp eax, dword ptr ds:[unk_b61d08]
@@ -110,10 +111,19 @@ test ecx, ecx
 je short nullsub_75
 mov word ptr ds:[_ZN27CAEPoliceScannerAudioEntity23s_nScannerPlaybackStateE], 7
 jmp near ptr sub_4e6f60
-db 08Bh,0FFh
+mov edi, edi
 loc_4e774c:
 dd offset nullsub_75
-db 01Ah,077h,04Eh,00h,067h,076h,04Eh,00h,01Ah,077h,04Eh,00h,085h,076h,04Eh,00h
-db 01Bh,077h,04Eh,00h,01Ah,077h,04Eh,00h,01Ah,077h,04Eh,00h,090h,090h,090h,090h
+dd offset nullsub_75
+dd offset loc_4e7667
+dd offset nullsub_75
+dd offset loc_4e7685
+dd offset loc_4e771b
+dd offset nullsub_75
+dd offset nullsub_75
+nop
+nop
+nop
+nop
 .text ends
 end

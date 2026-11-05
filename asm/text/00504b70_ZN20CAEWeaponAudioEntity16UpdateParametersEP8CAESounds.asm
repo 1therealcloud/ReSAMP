@@ -73,7 +73,8 @@ mov eax, dword ptr [edi + 0Ch]
 dec eax
 cmp eax, 0Dh
 db 0Fh,087h,030h,03h,00h,00h ; ja 0x504ecd
-db 0FFh,024h,085h,040h,04Fh,050h,00h ; jmp dword ptr [eax*4 + 0x504f40]
+db 0FFh,024h,085h ; jmp dword ptr [eax*4 + 0x504f40]
+dd offset loc_504f40
 loc_504ba4:
 cmp dword ptr ds:[_ZN5CGame8currAreaE], ebx
 je near ptr loc_504f38
@@ -407,12 +408,29 @@ pop esi
 pop ebp
 pop ebx
 ret 8
-db 090h
+nop
 loc_504f40:
 dd offset loc_504ba4
-db 0C3h,04Bh,050h,00h,038h,04Ch,050h,00h,05Fh,04Ch,050h,00h,0BCh,04Ch,050h,00h
-db 0FBh,04Ch,050h,00h,031h,04Dh,050h,00h,0CDh,04Eh,050h,00h,06Bh,04Dh,050h,00h
-db 09Bh,04Dh,050h,00h,0CDh,04Eh,050h,00h,066h,04Eh,050h,00h,08Bh,04Eh,050h,00h
-db 0AEh,04Eh,050h,00h,090h,090h,090h,090h,090h,090h,090h,090h
+dd offset loc_504bc3
+dd offset loc_504c38
+dd offset loc_504c5f
+dd offset loc_504cbc
+dd offset loc_504cfb
+dd offset loc_504d31
+dd offset loc_504ecd
+dd offset loc_504d6b
+dd offset loc_504d9b
+dd offset loc_504ecd
+dd offset loc_504e66
+dd offset loc_504e8b
+dd offset loc_504eae
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
 .text ends
 end

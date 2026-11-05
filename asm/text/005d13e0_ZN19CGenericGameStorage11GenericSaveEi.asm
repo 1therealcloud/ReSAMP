@@ -148,7 +148,8 @@ add ecx, ebp
 cmp ebx, 01Bh
 mov dword ptr ds:[_ZN19CGenericGameStorage17ms_WorkBufferSizeE], ecx
 db 0Fh,087h,08h,01h,00h,00h ; ja 0x5d15ab
-db 0FFh,024h,09Dh,034h,017h,05Dh,00h ; jmp dword ptr [ebx*4 + 0x5d1734]
+db 0FFh,024h,09Dh ; jmp dword ptr [ebx*4 + 0x5d1734]
+dd offset loc_5d1734
 loc_5d14aa:
 lea ecx, [esp + 010h]
 call near ptr _ZN29CSimpleVariablesSaveStructure9ConstructEv
@@ -361,16 +362,47 @@ mov al, 1
 pop ebx
 add esp, 0138h
 ret
-db 08Dh,049h,00h
+db 08Dh,049h,00h ; lea ecx, [ecx]
 loc_5d1734:
 dd offset loc_5d14aa
-db 0D5h,014h,05Dh,00h,0DFh,014h,05Dh,00h,0E9h,014h,05Dh,00h,0F3h,014h,05Dh,00h
-db 0FDh,014h,05Dh,00h,0Ch,015h,05Dh,00h,0ABh,015h,05Dh,00h,016h,015h,05Dh,00h
-db 020h,015h,05Dh,00h,02Ah,015h,05Dh,00h,031h,015h,05Dh,00h,038h,015h,05Dh,00h
-db 0ABh,015h,05Dh,00h,0ABh,015h,05Dh,00h,03Fh,015h,05Dh,00h,059h,015h,05Dh,00h
-db 060h,015h,05Dh,00h,067h,015h,05Dh,00h,06Eh,015h,05Dh,00h,075h,015h,05Dh,00h
-db 07Ch,015h,05Dh,00h,083h,015h,05Dh,00h,08Ah,015h,05Dh,00h,091h,015h,05Dh,00h
-db 098h,015h,05Dh,00h,09Fh,015h,05Dh,00h,0A6h,015h,05Dh,00h,090h,090h,090h,090h
-db 090h,090h,090h,090h,090h,090h,090h,090h
+dd offset loc_5d14d5
+dd offset loc_5d14df
+dd offset loc_5d14e9
+dd offset loc_5d14f3
+dd offset loc_5d14fd
+dd offset loc_5d150c
+dd offset loc_5d15ab
+dd offset loc_5d1516
+dd offset loc_5d1520
+dd offset loc_5d152a
+dd offset loc_5d1531
+dd offset loc_5d1538
+dd offset loc_5d15ab
+dd offset loc_5d15ab
+dd offset loc_5d153f
+dd offset loc_5d1559
+dd offset loc_5d1560
+dd offset loc_5d1567
+dd offset loc_5d156e
+dd offset loc_5d1575
+dd offset loc_5d157c
+dd offset loc_5d1583
+dd offset loc_5d158a
+dd offset loc_5d1591
+dd offset loc_5d1598
+dd offset loc_5d159f
+dd offset loc_5d15a6
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
 .text ends
 end

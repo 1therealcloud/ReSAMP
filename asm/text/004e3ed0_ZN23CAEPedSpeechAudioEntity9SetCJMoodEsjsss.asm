@@ -28,7 +28,8 @@ cmp eax, 8
 db 077h,017h ; ja 0x4e3f07
 db 0Fh,0B6h,090h ; movzx edx, byte ptr [eax + 0x4e3f3c]
 dd offset loc_4e3f3c
-db 0FFh,024h,095h,034h,03Fh,04Eh,00h ; jmp dword ptr [edx*4 + 0x4e3f34]
+db 0FFh,024h,095h ; jmp dword ptr [edx*4 + 0x4e3f34]
+dd offset loc_4e3f34
 loc_4e3efe:
 mov word ptr ds:[wForceMood], cx
 jmp short loc_4e3f10
@@ -44,7 +45,7 @@ mov word ptr ds:[wForceWellDressedDialogue], dx
 ret
 loc_4e3f34:
 dd offset loc_4e3efe
-db 07h,03Fh,04Eh,00h
+dd offset loc_4e3f07
 loc_4e3f3c:
 db 00h,01h,01h,01h,00h,01h,00h,01h,00h,090h,090h,090h,090h,090h,090h,090h
 db 090h,090h,090h,090h

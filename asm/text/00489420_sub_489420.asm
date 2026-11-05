@@ -16,7 +16,8 @@ mov eax, dword ptr [esp + 4]
 add eax, 0FFFFFEE8h
 cmp eax, 7
 db 077h,03Bh ; ja 0x489469
-db 0FFh,024h,085h,070h,094h,048h,00h ; jmp dword ptr [eax*4 + 0x489470]
+db 0FFh,024h,085h ; jmp dword ptr [eax*4 + 0x489470]
+dd offset loc_489470
 loc_489435:
 mov eax, dword ptr [esp + 8]
 test eax, eax
@@ -44,10 +45,15 @@ ret 018h
 loc_489469:
 xor al, al
 ret 018h
-db 08Bh,0FFh
+mov edi, edi
 loc_489470:
 dd offset loc_489435
-db 035h,094h,048h,00h,035h,094h,048h,00h,069h,094h,048h,00h,035h,094h,048h,00h
-db 042h,094h,048h,00h,04Fh,094h,048h,00h,05Ch,094h,048h,00h
+dd offset loc_489435
+dd offset loc_489435
+dd offset loc_489469
+dd offset loc_489435
+dd offset loc_489442
+dd offset loc_48944f
+dd offset loc_48945c
 .text ends
 end

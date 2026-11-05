@@ -16,7 +16,8 @@ cmp eax, 0AEh
 db 077h,011h ; ja 0x6d2391
 db 0Fh,0B6h,080h ; movzx eax, byte ptr [eax + 0x6d239c]
 dd offset loc_6d239c
-db 0FFh,024h,085h,094h,023h,06Dh,00h ; jmp dword ptr [eax*4 + 0x6d2394]
+db 0FFh,024h,085h ; jmp dword ptr [eax*4 + 0x6d2394]
+dd offset loc_6d2394
 loc_6d238e:
 mov al, 1
 ret
@@ -25,7 +26,7 @@ xor al, al
 ret
 loc_6d2394:
 dd offset loc_6d238e
-db 091h,023h,06Dh,00h
+dd offset loc_6d2391
 loc_6d239c:
 db 00h,01h,01h,00h,01h,00h,00h,01h,01h,01h,01h,01h,01h,01h,01h,01h
 db 01h,01h,01h,01h,01h,01h,01h,01h,01h,01h,01h,01h,01h,01h,01h,01h

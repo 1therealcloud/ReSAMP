@@ -8,6 +8,7 @@ public sub_8273f2
 sub_8273f2:
 inc edx
 db 0EBh,0A8h ; jmp 0x82739d
-db 08Bh,07Dh,0Ch,08Bh,075h,08h
+mov edi, dword ptr [ebp + 0Ch]
+mov esi, dword ptr [ebp + 8]
 .text ends
 end

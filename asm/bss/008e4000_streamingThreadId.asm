@@ -123,7 +123,10 @@ public unk_8e7318
 public unk_8e73a4
 public unk_8e7a70
 public unk_8e9ae6
-_BSS segment byte public use32 'BSS'
+public unk_8f8378
+public unk_8fd198
+public unk_946746
+_BSS segment para public use32 'BSS'
 _streamingThreadId:
 db 4 dup (?)
 _streamSemaphore:
@@ -364,5 +367,11 @@ unk_8e7a70:
 db 8310 dup (?)
 unk_8e9ae6:
 db 59538 dup (?)
+unk_8f8378:
+db 20000 dup (?)
+unk_8fd198:
+db 300462 dup (?)
+unk_946746:
+db 10 dup (?)
 _BSS ends
 end

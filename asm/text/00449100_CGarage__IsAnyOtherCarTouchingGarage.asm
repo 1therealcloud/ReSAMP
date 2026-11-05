@@ -12,6 +12,7 @@ public CGarage__IsAnyOtherCarTouchingGarage
 public loc_44912c
 public loc_449130
 public loc_44919b
+public loc_4491b6
 public loc_4491f3
 public loc_4491f7
 public loc_4491ff
@@ -78,6 +79,7 @@ call near ptr _ZmlRK7CMatrixRK7CVector
 mov edx, dword ptr [edi + 8]
 mov ecx, dword ptr [edx + esi*1 + 0Ch]
 mov ebp, dword ptr [eax]
+loc_4491b6:
 add esp, 0Ch
 push ecx
 sub esp, 0Ch
@@ -121,6 +123,8 @@ mov al, 1
 pop ebx
 add esp, 020h
 ret 4
-db 07Ch,09Dh,0FBh,0FFh,0AAh,090h,090h,090h,090h
+jl short loc_4491b6
+sti
+db 0FFh,0AAh,090h,090h,090h,090h ; jmp ptr [edx - 0x6f6f6f70]
 .text ends
 end

@@ -65,7 +65,8 @@ movzx eax, byte ptr [ecx + 04A4h]
 dec eax
 cmp eax, 3
 db 077h,0Bh ; ja 0x6d121a
-db 0FFh,024h,085h,020h,012h,06Dh,00h ; jmp dword ptr [eax*4 + 0x6d1220]
+db 0FFh,024h,085h ; jmp dword ptr [eax*4 + 0x6d1220]
+dd offset loc_6d1220
 loc_6d1216:
 xor al, al
 pop esi
@@ -74,9 +75,11 @@ loc_6d121a:
 mov al, 1
 pop esi
 ret
-db 08Bh,0FFh
+mov edi, edi
 loc_6d1220:
 dd offset loc_6d121a
-db 016h,012h,06Dh,00h,01Ah,012h,06Dh,00h,016h,012h,06Dh,00h
+dd offset loc_6d1216
+dd offset loc_6d121a
+dd offset loc_6d1216
 .text ends
 end

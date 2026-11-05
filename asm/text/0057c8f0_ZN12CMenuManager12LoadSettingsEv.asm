@@ -29,7 +29,7 @@ extern _ZN8CFileMgr9CloseFileEi:near
 extern _ZN8CVehicle20m_bEnableMouseFlyingE:byte
 extern _ZN8CVehicle22m_bEnableMouseSteeringE:byte
 extern _ZN9CRenderer15ms_lodDistScaleE:byte
-extern __imp_OutputDebugStringA:byte
+extern __imp__OutputDebugStringA@4:byte
 extern _mouseInvertY:byte
 extern aGta_sa_set:byte
 extern aThisFileIsNotV:byte
@@ -351,7 +351,7 @@ mov ecx, edi
 mov byte ptr [edi + 0EBh], 1
 call near ptr _ZN12CMenuManager33InitialiseChangedLanguageSettingsEb
 push offset OutputString
-call dword ptr ds:[__imp_OutputDebugStringA]
+call dword ptr ds:[__imp__OutputDebugStringA@4]
 jmp short loc_57cced
 loc_57ccab:
 mov byte ptr [edi + 08Ch], 0

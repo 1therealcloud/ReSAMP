@@ -14,6 +14,7 @@ public sub_450780
 public loc_4507d4
 public loc_45086a
 public loc_450927
+public loc_45092f
 public loc_450931
 .text segment byte public use32 'CODE'
 sub_450780:
@@ -161,6 +162,7 @@ loc_450927:
 mov eax, dword ptr [esp + 050h]
 cmp eax, ebx
 je short loc_450931
+loc_45092f:
 mov byte ptr [eax], bl
 loc_450931:
 mov eax, dword ptr [esp + 040h]

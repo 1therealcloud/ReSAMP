@@ -3,14 +3,14 @@
 option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
-extern CompareStringA:byte
-extern CompareStringW:byte
-extern GetCPInfo:byte
 extern String1:byte
 extern __SEH_epilog:near
 extern __chkstk:near
-extern __imp_GetLastError:byte
-extern __imp_MultiByteToWideChar:byte
+extern __imp__CompareStringA@24:byte
+extern __imp__CompareStringW@24:byte
+extern __imp__GetCPInfo@8:byte
+extern __imp__GetLastError@0:byte
+extern __imp__MultiByteToWideChar@24:byte
 extern __try:near
 extern _free:near
 extern _malloc:near
@@ -77,13 +77,13 @@ push esi
 push eax
 push edi
 push edi
-call dword ptr ds:[CompareStringW]
+call dword ptr ds:[__imp__CompareStringW@24]
 test eax, eax
 je short loc_834bcb
 mov dword ptr ds:[unk_c9af9c], esi
 jmp short loc_834be0
 loc_834bcb:
-call dword ptr ds:[__imp_GetLastError]
+call dword ptr ds:[__imp__GetLastError@0]
 cmp eax, 078h
 jne short loc_834be0
 mov dword ptr ds:[unk_c9af9c], 2
@@ -145,7 +145,7 @@ loc_834c6e:
 lea eax, [ebp - 03Ch]
 push eax
 push dword ptr [ebp + 020h]
-call dword ptr ds:[GetCPInfo]
+call dword ptr ds:[__imp__GetCPInfo@8]
 test eax, eax
 je near ptr loc_834e7f
 cmp dword ptr [ebp + 014h], edi
@@ -200,7 +200,7 @@ push dword ptr [ebp + 014h]
 push dword ptr [ebp + 010h]
 push 9
 push dword ptr [ebp + 020h]
-call dword ptr ds:[__imp_MultiByteToWideChar]
+call dword ptr ds:[__imp__MultiByteToWideChar@24]
 mov ebx, eax
 mov dword ptr [ebp - 040h], ebx
 cmp ebx, edi
@@ -245,7 +245,7 @@ push dword ptr [ebp + 014h]
 push dword ptr [ebp + 010h]
 push esi
 push dword ptr [ebp + 020h]
-call dword ptr ds:[__imp_MultiByteToWideChar]
+call dword ptr ds:[__imp__MultiByteToWideChar@24]
 test eax, eax
 je near ptr loc_834e3b
 push 0
@@ -254,7 +254,7 @@ push dword ptr [ebp + 01Ch]
 push dword ptr [ebp + 018h]
 push 9
 push dword ptr [ebp + 020h]
-call dword ptr ds:[__imp_MultiByteToWideChar]
+call dword ptr ds:[__imp__MultiByteToWideChar@24]
 mov esi, eax
 mov dword ptr [ebp - 048h], esi
 test esi, esi
@@ -296,7 +296,7 @@ push dword ptr [ebp + 01Ch]
 push dword ptr [ebp + 018h]
 push 1
 push dword ptr [ebp + 020h]
-call dword ptr ds:[__imp_MultiByteToWideChar]
+call dword ptr ds:[__imp__MultiByteToWideChar@24]
 test eax, eax
 je short loc_834e2e
 push esi
@@ -305,7 +305,7 @@ push ebx
 push dword ptr [ebp - 044h]
 push dword ptr [ebp + 0Ch]
 push dword ptr [ebp + 8]
-call dword ptr ds:[CompareStringW]
+call dword ptr ds:[__imp__CompareStringW@24]
 mov dword ptr [ebp - 028h], eax
 loc_834e2e:
 cmp dword ptr [ebp - 024h], 0
@@ -385,7 +385,7 @@ push dword ptr [ebp + 014h]
 push dword ptr [ebp + 010h]
 push dword ptr [ebp + 0Ch]
 push dword ptr [ebp + 8]
-call dword ptr ds:[CompareStringA]
+call dword ptr ds:[__imp__CompareStringA@24]
 mov esi, eax
 test edi, edi
 je short loc_834efe

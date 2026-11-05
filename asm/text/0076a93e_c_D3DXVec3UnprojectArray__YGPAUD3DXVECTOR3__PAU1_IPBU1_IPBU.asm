@@ -56,7 +56,8 @@ setne dl
 or eax, edx
 cmp eax, 7
 db 0Fh,087h,0A9h,00h,00h,00h ; ja 0x76aa27
-db 0FFh,024h,085h,04Fh,0ABh,076h,00h ; jmp dword ptr [eax*4 + 0x76ab4f]
+db 0FFh,024h,085h ; jmp dword ptr [eax*4 + 0x76ab4f]
+dd offset loc_76ab4f
 loc_76a985:
 fldz
 fstp dword ptr [esp + 048h]
@@ -231,7 +232,12 @@ pop ebp
 ret 024h
 loc_76ab4f:
 dd offset loc_76a985
-db 0E7h,0A9h,076h,00h,0EAh,0A9h,076h,00h,0EDh,0A9h,076h,00h,0F1h,0A9h,076h,00h
-db 0F4h,0A9h,076h,00h,0F7h,0A9h,076h,00h,0FBh,0A9h,076h,00h
+dd offset loc_76a9e7
+dd offset loc_76a9ea
+dd offset loc_76a9ed
+dd offset loc_76a9f1
+dd offset loc_76a9f4
+dd offset loc_76a9f7
+dd offset loc_76a9fb
 .text ends
 end

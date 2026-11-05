@@ -34,7 +34,8 @@ mov eax, dword ptr [esp + 4]
 dec eax
 cmp eax, 6
 db 0Fh,087h,054h,01h,00h,00h ; ja 0x52f272
-db 0FFh,024h,085h,078h,0F2h,052h,00h ; jmp dword ptr [eax*4 + 0x52f278]
+db 0FFh,024h,085h ; jmp dword ptr [eax*4 + 0x52f278]
+dd offset loc_52f278
 loc_52f125:
 push 0
 call near ptr _ZN4CPad6GetPadEi
@@ -143,11 +144,26 @@ ret 4
 loc_52f272:
 xor al, al
 ret 4
-db 090h
+nop
 loc_52f278:
 dd offset loc_52f125
-db 058h,0F1h,052h,00h,08Bh,0F1h,052h,00h,0BEh,0F1h,052h,00h,0F1h,0F1h,052h,00h
-db 01Ch,0F2h,052h,00h,047h,0F2h,052h,00h,090h,090h,090h,090h,090h,090h,090h,090h
-db 090h,090h,090h,090h
+dd offset loc_52f158
+dd offset loc_52f18b
+dd offset loc_52f1be
+dd offset loc_52f1f1
+dd offset loc_52f21c
+dd offset loc_52f247
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
 .text ends
 end

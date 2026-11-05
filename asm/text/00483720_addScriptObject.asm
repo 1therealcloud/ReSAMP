@@ -43,7 +43,8 @@ movzx ecx, byte ptr [esp + 8]
 or eax, 0FFFFFFFFh
 cmp ecx, 8
 db 0Fh,087h,03Fh,02h,00h,00h ; ja 0x483970
-db 0FFh,024h,08Dh,074h,039h,048h,00h ; jmp dword ptr [ecx*4 + 0x483974]
+db 0FFh,024h,08Dh ; jmp dword ptr [ecx*4 + 0x483974]
+dd offset loc_483974
 loc_483738:
 mov edx, dword ptr [esp + 4]
 lea eax, [edx + edx*2]
@@ -214,11 +215,24 @@ shl eax, 010h
 or eax, ecx
 loc_483970:
 ret
-db 08Dh,049h,00h
+db 08Dh,049h,00h ; lea ecx, [ecx]
 loc_483974:
 dd offset loc_483738
-db 07Ah,037h,048h,00h,0B8h,037h,048h,00h,0EEh,037h,048h,00h,02Ch,038h,048h,00h
-db 06Bh,038h,048h,00h,0ADh,038h,048h,00h,0EBh,038h,048h,00h,033h,039h,048h,00h
-db 090h,090h,090h,090h,090h,090h,090h,090h
+dd offset loc_48377a
+dd offset loc_4837b8
+dd offset loc_4837ee
+dd offset loc_48382c
+dd offset loc_48386b
+dd offset loc_4838ad
+dd offset loc_4838eb
+dd offset loc_483933
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
 .text ends
 end

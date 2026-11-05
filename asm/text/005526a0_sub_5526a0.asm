@@ -33,7 +33,8 @@ db 0Fh,084h,0C3h,00h,00h,00h ; je 0x55278e
 mov eax, dword ptr [esp + 018h]
 cmp eax, 3
 db 077h,077h ; ja 0x55274b
-db 0FFh,024h,085h,098h,027h,055h,00h ; jmp dword ptr [eax*4 + 0x552798]
+db 0FFh,024h,085h ; jmp dword ptr [eax*4 + 0x552798]
+dd offset loc_552798
 loc_5526db:
 db 0D9h,044h,024h,00h ; fld dword ptr [esp]
 fld dword ptr [esp + 8]
@@ -98,10 +99,19 @@ loc_55278e:
 xor al, al
 add esp, 010h
 ret 8
-db 08Bh,0FFh
+mov edi, edi
 loc_552798:
 dd offset loc_5526db
-db 0F1h,026h,055h,00h,013h,027h,055h,00h,029h,027h,055h,00h,090h,090h,090h,090h
-db 090h,090h,090h,090h
+dd offset loc_5526f1
+dd offset loc_552713
+dd offset loc_552729
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
 .text ends
 end

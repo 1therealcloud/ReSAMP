@@ -194,7 +194,8 @@ push edi
 db 0Fh,087h,072h,011h,00h,00h ; ja 0x47f235
 db 0Fh,0B6h,080h ; movzx eax, byte ptr [eax + 0x47f304]
 dd offset @@opcode_xlat_table_05
-db 0FFh,024h,085h,04Ch,0F2h,047h,00h ; jmp dword ptr [eax*4 + 0x47f24c]
+db 0FFh,024h,085h ; jmp dword ptr [eax*4 + 0x47f24c]
+dd offset @@opcode_table_05
 @@opcode_01F4:
 push 1
 mov ecx, esi
@@ -1617,21 +1618,54 @@ mov dword ptr fs:[0], ecx
 pop ebx
 add esp, 07Ch
 ret 4
-db 090h
+nop
 @@opcode_table_05:
 dd offset @@opcode_01F4
-db 050h,0E1h,047h,00h,09Bh,0E1h,047h,00h,0B6h,0E1h,047h,00h,063h,0E2h,047h,00h
-db 04h,0E3h,047h,00h,031h,0E3h,047h,00h,067h,0E3h,047h,00h,085h,0E3h,047h,00h
-db 0C8h,0E3h,047h,00h,0Ah,0E4h,047h,00h,04Fh,0E4h,047h,00h,08Dh,0E4h,047h,00h
-db 00h,0E5h,047h,00h,07Ah,0E5h,047h,00h,062h,0E6h,047h,00h,0ABh,0E6h,047h,00h
-db 0D9h,0E6h,047h,00h,03Ah,0E7h,047h,00h,08Fh,0E7h,047h,00h,01Fh,0F2h,047h,00h
-db 014h,0E8h,047h,00h,07Dh,0E8h,047h,00h,0E0h,0E9h,047h,00h,02Bh,0EAh,047h,00h
-db 074h,0EAh,047h,00h,097h,0EAh,047h,00h,0E0h,0EAh,047h,00h,0D1h,0EBh,047h,00h
-db 0C2h,0ECh,047h,00h,0E1h,0ECh,047h,00h,00h,0EDh,047h,00h,044h,0EDh,047h,00h
-db 0A9h,0EDh,047h,00h,02Dh,0EEh,047h,00h,083h,0EEh,047h,00h,0B8h,0EEh,047h,00h
-db 01h,0EFh,047h,00h,090h,0EFh,047h,00h,0DEh,0EFh,047h,00h,03Eh,0F0h,047h,00h
-db 08Eh,0F0h,047h,00h,0ACh,0F1h,047h,00h,0C7h,0F1h,047h,00h,0E2h,0F1h,047h,00h
-db 035h,0F2h,047h,00h
+dd offset @@opcode_01F5
+dd offset @@opcode_01F6
+dd offset @@opcode_01F7
+dd offset @@opcode_01F9
+dd offset @@opcode_01FA
+dd offset @@opcode_01FB
+dd offset @@opcode_0202
+dd offset @@opcode_0208
+dd offset @@opcode_0209
+dd offset @@opcode_020A
+dd offset @@opcode_020B
+dd offset @@opcode_020C
+dd offset @@opcode_020D
+dd offset @@opcode_0213
+dd offset @@opcode_0214
+dd offset @@opcode_0215
+dd offset @@opcode_0216
+dd offset @@opcode_0217
+dd offset @@opcode_021B
+dd offset @@opcode_021C
+dd offset @@opcode_0221
+dd offset @@opcode_0223
+dd offset @@opcode_0224
+dd offset @@opcode_0226
+dd offset @@opcode_0227
+dd offset @@opcode_0229
+dd offset @@opcode_022A
+dd offset @@opcode_022B
+dd offset @@opcode_0235
+dd offset @@opcode_0236
+dd offset @@opcode_0237
+dd offset @@opcode_023B
+dd offset @@opcode_023C
+dd offset @@opcode_023D
+dd offset @@opcode_0241
+dd offset @@opcode_0244
+dd offset @@opcode_0245
+dd offset @@opcode_0247
+dd offset @@opcode_0248
+dd offset @@opcode_0249
+dd offset @@opcode_024F
+dd offset @@opcode_0253
+dd offset @@opcode_0254
+dd offset @@opcode_0256
+dd offset @@opcode_default_05
 @@opcode_xlat_table_05:
 db 00h,01h,02h,03h,02Dh,04h,05h,06h,02Dh,02Dh,02Dh,02Dh,02Dh,02Dh,07h,07h
 db 07h,07h,07h,07h,08h,09h,0Ah,0Bh,0Ch,0Dh,02Dh,02Dh,02Dh,02Dh,02Dh,0Eh

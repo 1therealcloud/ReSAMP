@@ -3,9 +3,9 @@
 option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
-extern HeapAlloc:byte
 extern __SEH_epilog:near
 extern ___sbh_alloc_block:near
+extern __imp__HeapAlloc@12:byte
 extern __lock:near
 extern __try:near
 extern hHeap:byte
@@ -54,10 +54,10 @@ loc_82420a:
 push esi
 push 0
 push dword ptr ds:[hHeap]
-call dword ptr ds:[HeapAlloc]
+call dword ptr ds:[__imp__HeapAlloc@12]
 loc_824219:
 call near ptr __SEH_epilog
 ret
-db 08Bh,075h,08h
+mov esi, dword ptr [ebp + 8]
 .text ends
 end

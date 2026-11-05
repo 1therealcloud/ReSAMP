@@ -66,6 +66,9 @@ pop esi
 pop ebp
 pop ebx
 ret
-db 0Dh,0FCh,0FFh,00h,090h,090h,090h,090h
+or eax, 09000FFFCh
+nop
+nop
+nop
 .text ends
 end

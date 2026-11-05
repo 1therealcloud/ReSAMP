@@ -104,7 +104,8 @@ mov ebx, 1
 db 0Fh,087h,0C6h,06h,00h,00h ; ja 0x57d447
 db 0Fh,0B6h,092h ; movzx edx, byte ptr [edx + 0x57d4dc]
 dd offset loc_57d4dc
-db 0FFh,024h,095h,054h,0D4h,057h,00h ; jmp dword ptr [edx*4 + 0x57d454]
+db 0FFh,024h,095h ; jmp dword ptr [edx*4 + 0x57d454]
+dd offset loc_57d454
 loc_57cd8f:
 mov al, byte ptr ds:[_mouseInvertY]
 test al, al
@@ -714,18 +715,42 @@ pop esi
 mov al, bl
 pop ebx
 ret 8
-db 08Dh,049h,00h
+db 08Dh,049h,00h ; lea ecx, [ecx]
 loc_57d454:
 dd offset loc_57d397
-db 0FAh,0D2h,057h,00h,022h,0D3h,057h,00h,02Bh,0D3h,057h,00h,0C7h,0CEh,057h,00h
-db 0A5h,0D3h,057h,00h,018h,0D4h,057h,00h,0CDh,0D3h,057h,00h,0DDh,0D3h,057h,00h
-db 0EFh,0D3h,057h,00h,01h,0D4h,057h,00h,085h,0D1h,057h,00h,0E1h,0CEh,057h,00h
-db 0C6h,0D0h,057h,00h,04Ch,0D3h,057h,00h,08Fh,0CDh,057h,00h,0ADh,0CDh,057h,00h
-db 0CDh,0CDh,057h,00h,0EDh,0CDh,057h,00h,0Dh,0CEh,057h,00h,02Dh,0CEh,057h,00h
-db 04Dh,0CEh,057h,00h,075h,0D3h,057h,00h,05Dh,0D2h,057h,00h,086h,0D3h,057h,00h
-db 09Bh,0CFh,057h,00h,068h,0D2h,057h,00h,05Bh,0CFh,057h,00h,06Dh,0CEh,057h,00h
-db 09Ah,0CEh,057h,00h,01Fh,0D2h,057h,00h,01Bh,0CFh,057h,00h,03Bh,0CFh,057h,00h
-db 047h,0D4h,057h,00h
+dd offset loc_57d2fa
+dd offset loc_57d322
+dd offset loc_57d32b
+dd offset loc_57cec7
+dd offset loc_57d3a5
+dd offset loc_57d418
+dd offset loc_57d3cd
+dd offset loc_57d3dd
+dd offset loc_57d3ef
+dd offset loc_57d401
+dd offset loc_57d185
+dd offset loc_57cee1
+dd offset loc_57d0c6
+dd offset loc_57d34c
+dd offset loc_57cd8f
+dd offset loc_57cdad
+dd offset loc_57cdcd
+dd offset loc_57cded
+dd offset loc_57ce0d
+dd offset loc_57ce2d
+dd offset loc_57ce4d
+dd offset loc_57d375
+dd offset loc_57d25d
+dd offset loc_57d386
+dd offset loc_57cf9b
+dd offset loc_57d268
+dd offset loc_57cf5b
+dd offset loc_57ce6d
+dd offset loc_57ce9a
+dd offset loc_57d21f
+dd offset loc_57cf1b
+dd offset loc_57cf3b
+dd offset loc_57d447
 loc_57d4dc:
 db 00h,01h,02h,03h,021h,021h,021h,021h,021h,021h,021h,021h,021h,021h,021h,021h
 db 021h,021h,04h,021h,021h,021h,021h,021h,021h,021h,021h,021h,05h,021h,021h,06h

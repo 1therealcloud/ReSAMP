@@ -795,7 +795,8 @@ db 0Fh,084h,0FCh,06h,00h,00h ; je 0x511560
 movzx eax, word ptr [ebp + 0778h]
 cmp eax, 3
 db 0Fh,087h,0EBh,01h,00h,00h ; ja 0x51105f
-db 0FFh,024h,085h,034h,01Bh,051h,00h ; jmp dword ptr [eax*4 + 0x511b34]
+db 0FFh,024h,085h ; jmp dword ptr [eax*4 + 0x511b34]
+dd offset loc_511b34
 loc_510e7b:
 mov ecx, dword ptr [ebp + 0FCh]
 call near ptr CPlaceable__GetMatrix
@@ -1772,7 +1773,20 @@ add esp, 04Ch
 ret 010h
 loc_511b34:
 dd offset loc_51105f
-db 07Bh,0Eh,051h,00h,01Bh,0Fh,051h,00h,0C1h,0Fh,051h,00h,090h,090h,090h,090h
-db 090h,090h,090h,090h,090h,090h,090h,090h
+dd offset loc_510e7b
+dd offset loc_510f1b
+dd offset loc_510fc1
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
 .text ends
 end

@@ -153,7 +153,8 @@ cmp eax, 026h
 push edi
 mov edi, ecx
 db 0Fh,087h,0D3h,08h,00h,00h ; ja 0x47a6a6
-db 0FFh,024h,085h,0C4h,0A6h,047h,00h ; jmp dword ptr [eax*4 + 0x47a6c4]
+db 0FFh,024h,085h ; jmp dword ptr [eax*4 + 0x47a6c4]
+dd offset @@opcode_table_26
 @@opcode_0A28:
 push 2
 mov ecx, edi
@@ -858,18 +859,46 @@ mov dword ptr fs:[0], ecx
 pop ebx
 add esp, 01D0h
 ret 4
-db 090h
+nop
 @@opcode_table_26:
 dd offset @@opcode_0A28
-db 034h,09Eh,047h,00h,075h,09Eh,047h,00h,0F0h,09Eh,047h,00h,07h,09Fh,047h,00h
-db 021h,09Fh,047h,00h,03Dh,09Fh,047h,00h,0FDh,09Fh,047h,00h,020h,0A0h,047h,00h
-db 057h,0A0h,047h,00h,089h,0A0h,047h,00h,0D4h,0A0h,047h,00h,0A2h,0A6h,047h,00h
-db 029h,0A1h,047h,00h,095h,0A1h,047h,00h,0B1h,0A1h,047h,00h,0A2h,0A6h,047h,00h
-db 0CBh,0A1h,047h,00h,0E7h,0A1h,047h,00h,03Bh,0A2h,047h,00h,061h,0A2h,047h,00h
-db 09Ch,0A2h,047h,00h,0CDh,0A2h,047h,00h,098h,0A4h,047h,00h,0B8h,0A4h,047h,00h
-db 0Eh,0A5h,047h,00h,0A2h,0A6h,047h,00h,02Dh,0A5h,047h,00h,039h,0A5h,047h,00h
-db 058h,0A5h,047h,00h,0A0h,0A5h,047h,00h,0E4h,0A5h,047h,00h,0F5h,0A5h,047h,00h
-db 08Fh,0A6h,047h,00h,015h,0A6h,047h,00h,049h,0A6h,047h,00h,06Ch,0A6h,047h,00h
-db 08Fh,0A6h,047h,00h,09Ch,0A6h,047h,00h
+dd offset @@opcode_0A29
+dd offset @@opcode_0A2A
+dd offset @@opcode_0A2B
+dd offset @@opcode_0A2C
+dd offset @@opcode_0A2D
+dd offset @@opcode_0A2E
+dd offset @@opcode_0A2F
+dd offset @@opcode_0A30
+dd offset @@opcode_0A31
+dd offset @@opcode_0A32
+dd offset @@opcode_0A33
+dd offset @@opcode_0A34
+dd offset @@opcode_0A35
+dd offset @@opcode_0A36
+dd offset @@opcode_0A37
+dd offset @@opcode_0A34
+dd offset @@opcode_0A39
+dd offset @@opcode_0A3A
+dd offset @@opcode_0A3B
+dd offset @@opcode_0A3C
+dd offset @@opcode_0A3D
+dd offset @@opcode_0A3E
+dd offset @@opcode_0A3F
+dd offset @@opcode_0A40
+dd offset @@opcode_0A41
+dd offset @@opcode_0A34
+dd offset @@opcode_0A43
+dd offset @@opcode_0A44
+dd offset @@opcode_0A45
+dd offset @@opcode_0A46
+dd offset @@opcode_0A47
+dd offset @@opcode_0A48
+dd offset @@opcode_0A49
+dd offset @@opcode_0A4A
+dd offset @@opcode_0A4B
+dd offset @@opcode_0A4C
+dd offset @@opcode_0A49
+dd offset @@opcode_0A4E
 .text ends
 end

@@ -74,6 +74,6 @@ mov eax, dword ptr [ebp - 01Ch]
 loc_82380d:
 call near ptr __SEH_epilog
 ret
-db 08Bh,075h,0E0h
+mov esi, dword ptr [ebp - 020h]
 .text ends
 end

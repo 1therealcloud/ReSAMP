@@ -32,7 +32,7 @@ lea eax, [ebp - 050h]
 push eax
 mov dword ptr [ebp - 050h], offset unk_887d74
 call near ptr __CxxThrowException@8
-db 0CCh ; int3 
+int 3
 loc_82123d:
 push esi
 push dword ptr [esp + 8]

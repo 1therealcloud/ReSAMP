@@ -4,7 +4,7 @@ option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
 extern __RwD3DDevice:byte
-extern __imp_GetClientRect:byte
+extern __imp__GetClientRect@8:byte
 extern __rwD3D9CheckValid??Format:near
 extern unk_c97c2c:byte
 extern unk_c9befc:byte
@@ -68,7 +68,7 @@ mov byte ptr [esi + 8], 0
 mov ecx, dword ptr ds:[winHandle]
 push eax
 push ecx
-call dword ptr ds:[__imp_GetClientRect]
+call dword ptr ds:[__imp__GetClientRect@8]
 mov edx, dword ptr [esp + 8]
 cmp edx, dword ptr [edi + 0Ch]
 jne short loc_4cce16

@@ -359,7 +359,8 @@ public unk_b7b9b8
 public unk_b7ba70
 public unk_b7bb28
 public unk_b7bbe0
-_BSS segment byte public use32 'BSS'
+public unk_b7bc98
+_BSS segment para public use32 'BSS'
 unk_b73c90:
 db 8 dup (?)
 unk_b73c98:
@@ -1071,6 +1072,8 @@ db 184 dup (?)
 unk_b7bb28:
 db 184 dup (?)
 unk_b7bbe0:
+db 184 dup (?)
+unk_b7bc98:
 db 184 dup (?)
 _BSS ends
 end

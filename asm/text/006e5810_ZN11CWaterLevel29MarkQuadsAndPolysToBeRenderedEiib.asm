@@ -42,7 +42,8 @@ shr ecx, 0Eh
 cmp ecx, 3
 push ebx
 db 0Fh,087h,0B6h,00h,00h,00h ; ja 0x6e58eb
-db 0FFh,024h,08Dh,0C8h,059h,06Eh,00h ; jmp dword ptr [ecx*4 + 0x6e59c8]
+db 0FFh,024h,08Dh ; jmp dword ptr [ecx*4 + 0x6e59c8]
+dd offset loc_6e59c8
 loc_6e583c:
 and eax, 03FFFh
 lea ecx, [eax + eax*4]
@@ -174,7 +175,16 @@ pop ebx
 ret
 loc_6e59c8:
 dd offset loc_6e59c6
-db 03Ch,058h,06Eh,00h,090h,058h,06Eh,00h,0E4h,058h,06Eh,00h,090h,090h,090h,090h
-db 090h,090h,090h,090h
+dd offset loc_6e583c
+dd offset loc_6e5890
+dd offset loc_6e58e4
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
 .text ends
 end

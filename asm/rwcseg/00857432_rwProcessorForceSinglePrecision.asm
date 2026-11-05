@@ -13,32 +13,221 @@ and dword ptr ds:[unk_caf000], 0FFFFFCFFh
 or dword ptr ds:[unk_caf000], 03Fh
 fldcw word ptr ds:[unk_caf000]
 ret
-db 00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h
-db 00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h
-db 00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h
-db 00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h
-db 00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h
-db 00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h
-db 00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h
-db 00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h
-db 00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h
-db 00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h
-db 00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h
-db 00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h
-db 00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h
-db 00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h
-db 00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h
-db 00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h
-db 00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h
-db 00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h
-db 00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h
-db 00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h
-db 00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h
-db 00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h
-db 00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h
-db 00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h
-db 00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h
-db 00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h
-db 00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h
+add byte ptr [eax], al
+add byte ptr [eax], al
+add byte ptr [eax], al
+add byte ptr [eax], al
+add byte ptr [eax], al
+add byte ptr [eax], al
+add byte ptr [eax], al
+add byte ptr [eax], al
+add byte ptr [eax], al
+add byte ptr [eax], al
+add byte ptr [eax], al
+add byte ptr [eax], al
+add byte ptr [eax], al
+add byte ptr [eax], al
+add byte ptr [eax], al
+add byte ptr [eax], al
+add byte ptr [eax], al
+add byte ptr [eax], al
+add byte ptr [eax], al
+add byte ptr [eax], al
+add byte ptr [eax], al
+add byte ptr [eax], al
+add byte ptr [eax], al
+add byte ptr [eax], al
+add byte ptr [eax], al
+add byte ptr [eax], al
+add byte ptr [eax], al
+add byte ptr [eax], al
+add byte ptr [eax], al
+add byte ptr [eax], al
+add byte ptr [eax], al
+add byte ptr [eax], al
+add byte ptr [eax], al
+add byte ptr [eax], al
+add byte ptr [eax], al
+add byte ptr [eax], al
+add byte ptr [eax], al
+add byte ptr [eax], al
+add byte ptr [eax], al
+add byte ptr [eax], al
+add byte ptr [eax], al
+add byte ptr [eax], al
+add byte ptr [eax], al
+add byte ptr [eax], al
+add byte ptr [eax], al
+add byte ptr [eax], al
+add byte ptr [eax], al
+add byte ptr [eax], al
+add byte ptr [eax], al
+add byte ptr [eax], al
+add byte ptr [eax], al
+add byte ptr [eax], al
+add byte ptr [eax], al
+add byte ptr [eax], al
+add byte ptr [eax], al
+add byte ptr [eax], al
+add byte ptr [eax], al
+add byte ptr [eax], al
+add byte ptr [eax], al
+add byte ptr [eax], al
+add byte ptr [eax], al
+add byte ptr [eax], al
+add byte ptr [eax], al
+add byte ptr [eax], al
+add byte ptr [eax], al
+add byte ptr [eax], al
+add byte ptr [eax], al
+add byte ptr [eax], al
+add byte ptr [eax], al
+add byte ptr [eax], al
+add byte ptr [eax], al
+add byte ptr [eax], al
+add byte ptr [eax], al
+add byte ptr [eax], al
+add byte ptr [eax], al
+add byte ptr [eax], al
+add byte ptr [eax], al
+add byte ptr [eax], al
+add byte ptr [eax], al
+add byte ptr [eax], al
+add byte ptr [eax], al
+add byte ptr [eax], al
+add byte ptr [eax], al
+add byte ptr [eax], al
+add byte ptr [eax], al
+add byte ptr [eax], al
+add byte ptr [eax], al
+add byte ptr [eax], al
+add byte ptr [eax], al
+add byte ptr [eax], al
+add byte ptr [eax], al
+add byte ptr [eax], al
+add byte ptr [eax], al
+add byte ptr [eax], al
+add byte ptr [eax], al
+add byte ptr [eax], al
+add byte ptr [eax], al
+add byte ptr [eax], al
+add byte ptr [eax], al
+add byte ptr [eax], al
+add byte ptr [eax], al
+add byte ptr [eax], al
+add byte ptr [eax], al
+add byte ptr [eax], al
+add byte ptr [eax], al
+add byte ptr [eax], al
+add byte ptr [eax], al
+add byte ptr [eax], al
+add byte ptr [eax], al
+add byte ptr [eax], al
+add byte ptr [eax], al
+add byte ptr [eax], al
+add byte ptr [eax], al
+add byte ptr [eax], al
+add byte ptr [eax], al
+add byte ptr [eax], al
+add byte ptr [eax], al
+add byte ptr [eax], al
+add byte ptr [eax], al
+add byte ptr [eax], al
+add byte ptr [eax], al
+add byte ptr [eax], al
+add byte ptr [eax], al
+add byte ptr [eax], al
+add byte ptr [eax], al
+add byte ptr [eax], al
+add byte ptr [eax], al
+add byte ptr [eax], al
+add byte ptr [eax], al
+add byte ptr [eax], al
+add byte ptr [eax], al
+add byte ptr [eax], al
+add byte ptr [eax], al
+add byte ptr [eax], al
+add byte ptr [eax], al
+add byte ptr [eax], al
+add byte ptr [eax], al
+add byte ptr [eax], al
+add byte ptr [eax], al
+add byte ptr [eax], al
+add byte ptr [eax], al
+add byte ptr [eax], al
+add byte ptr [eax], al
+add byte ptr [eax], al
+add byte ptr [eax], al
+add byte ptr [eax], al
+add byte ptr [eax], al
+add byte ptr [eax], al
+add byte ptr [eax], al
+add byte ptr [eax], al
+add byte ptr [eax], al
+add byte ptr [eax], al
+add byte ptr [eax], al
+add byte ptr [eax], al
+add byte ptr [eax], al
+add byte ptr [eax], al
+add byte ptr [eax], al
+add byte ptr [eax], al
+add byte ptr [eax], al
+add byte ptr [eax], al
+add byte ptr [eax], al
+add byte ptr [eax], al
+add byte ptr [eax], al
+add byte ptr [eax], al
+add byte ptr [eax], al
+add byte ptr [eax], al
+add byte ptr [eax], al
+add byte ptr [eax], al
+add byte ptr [eax], al
+add byte ptr [eax], al
+add byte ptr [eax], al
+add byte ptr [eax], al
+add byte ptr [eax], al
+add byte ptr [eax], al
+add byte ptr [eax], al
+add byte ptr [eax], al
+add byte ptr [eax], al
+add byte ptr [eax], al
+add byte ptr [eax], al
+add byte ptr [eax], al
+add byte ptr [eax], al
+add byte ptr [eax], al
+add byte ptr [eax], al
+add byte ptr [eax], al
+add byte ptr [eax], al
+add byte ptr [eax], al
+add byte ptr [eax], al
+add byte ptr [eax], al
+add byte ptr [eax], al
+add byte ptr [eax], al
+add byte ptr [eax], al
+add byte ptr [eax], al
+add byte ptr [eax], al
+add byte ptr [eax], al
+add byte ptr [eax], al
+add byte ptr [eax], al
+add byte ptr [eax], al
+add byte ptr [eax], al
+add byte ptr [eax], al
+add byte ptr [eax], al
+add byte ptr [eax], al
+add byte ptr [eax], al
+add byte ptr [eax], al
+add byte ptr [eax], al
+add byte ptr [eax], al
+add byte ptr [eax], al
+add byte ptr [eax], al
+add byte ptr [eax], al
+add byte ptr [eax], al
+add byte ptr [eax], al
+add byte ptr [eax], al
+add byte ptr [eax], al
+add byte ptr [eax], al
+add byte ptr [eax], al
+add byte ptr [eax], al
+db 00h
 _rwcseg ends
 end

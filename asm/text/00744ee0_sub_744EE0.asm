@@ -3,8 +3,8 @@
 option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
-extern __imp_RegCloseKey:byte
-extern __imp_RegSetValueExA:byte
+extern __imp__RegCloseKey@4:byte
+extern __imp__RegSetValueExA@24:byte
 extern _sub_744DF0:near
 public _sub_744EE0
 public loc_744ef6
@@ -34,10 +34,10 @@ push 1
 push 0
 push eax
 push edi
-call dword ptr ds:[__imp_RegSetValueExA]
+call dword ptr ds:[__imp__RegSetValueExA@24]
 push edi
 mov esi, eax
-call dword ptr ds:[__imp_RegCloseKey]
+call dword ptr ds:[__imp__RegCloseKey@4]
 mov eax, esi
 pop esi
 pop edi

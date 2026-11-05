@@ -3,8 +3,8 @@
 option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
-extern __imp_CloseHandle:byte
-extern __imp_SetLastError:byte
+extern __imp__CloseHandle@4:byte
+extern __imp__SetLastError@4:byte
 extern _streamHandles:byte
 extern _streamNames:byte
 public _sub_4068A0
@@ -22,10 +22,10 @@ pop esi
 ret
 loc_4068b7:
 push 0
-call dword ptr ds:[__imp_SetLastError]
+call dword ptr ds:[__imp__SetLastError@4]
 mov eax, dword ptr [esi*4 + _streamHandles]
 push eax
-call dword ptr ds:[__imp_CloseHandle]
+call dword ptr ds:[__imp__CloseHandle@4]
 mov dword ptr [esi*4 + _streamHandles], 0
 shl esi, 6
 mov byte ptr [esi + _streamNames], 0

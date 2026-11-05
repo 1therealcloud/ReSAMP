@@ -62,7 +62,8 @@ push ebx
 mov ebx, dword ptr [esp + 024h]
 push esi
 db 0Fh,087h,0C5h,00h,00h,00h ; ja 0x7dac0b
-db 0FFh,024h,085h,0CCh,0AEh,07Dh,00h ; jmp dword ptr [eax*4 + 0x7daecc]
+db 0FFh,024h,085h ; jmp dword ptr [eax*4 + 0x7daecc]
+dd offset loc_7daecc
 loc_7dab4d:
 lea eax, [ebx - 1]
 cmp eax, 0Fh
@@ -70,7 +71,8 @@ db 077h,0Fh ; ja 0x7dab64
 xor ecx, ecx
 db 08Ah,088h ; mov cl, byte ptr [eax + 0x7daef0]
 dd offset loc_7daef0
-db 0FFh,024h,08Dh,0E8h,0AEh,07Dh,00h ; jmp dword ptr [ecx*4 + 0x7daee8]
+db 0FFh,024h,08Dh ; jmp dword ptr [ecx*4 + 0x7daee8]
+dd offset loc_7daee8
 loc_7dab64:
 push offset aInvalidBitDe_0
 db 0E9h,0A2h,00h,00h,00h ; jmp 0x7dac10
@@ -94,7 +96,8 @@ db 077h,01Ch ; ja 0x7dabba
 xor edx, edx
 db 08Ah,090h ; mov dl, byte ptr [eax + 0x7daf08]
 dd offset loc_7daf08
-db 0FFh,024h,095h,00h,0AFh,07Dh,00h ; jmp dword ptr [edx*4 + 0x7daf00]
+db 0FFh,024h,095h ; jmp dword ptr [edx*4 + 0x7daf00]
+dd offset loc_7daf00
 loc_7dabad:
 mov esi, dword ptr [esp + 01Ch]
 mov byte ptr [esi + 012Ah], 1
@@ -330,19 +333,23 @@ pop esi
 pop ebx
 add esp, 010h
 ret
-db 08Bh,0FFh
+mov edi, edi
 loc_7daecc:
 dd offset loc_7dab4d
-db 0Bh,0ACh,07Dh,00h,06Eh,0ABh,07Dh,00h,096h,0ABh,07Dh,00h,0C1h,0ABh,07Dh,00h
-db 0Bh,0ACh,07Dh,00h,0E6h,0ABh,07Dh,00h
+dd offset loc_7dac0b
+dd offset loc_7dab6e
+dd offset loc_7dab96
+dd offset loc_7dabc1
+dd offset loc_7dac0b
+dd offset loc_7dabe6
 loc_7daee8:
 dd offset loc_7dabad
-db 064h,0ABh,07Dh,00h
+dd offset loc_7dab64
 loc_7daef0:
 db 00h,00h,01h,00h,01h,01h,01h,00h,01h,01h,01h,01h,01h,01h,01h,00h
 loc_7daf00:
 dd offset loc_7dabad
-db 0BAh,0ABh,07Dh,00h
+dd offset loc_7dabba
 loc_7daf08:
 db 00h,00h,01h,00h,01h,01h,01h,00h
 .text ends

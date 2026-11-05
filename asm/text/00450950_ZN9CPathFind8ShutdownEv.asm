@@ -45,6 +45,7 @@ pop ebp
 pop ebx
 pop ecx
 ret
-db 0E1h,090h,090h
+db 0E1h,090h ; loope 0x45092f
+nop
 .text ends
 end

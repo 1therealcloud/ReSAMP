@@ -92,7 +92,8 @@ mov byte ptr [esp + 014h], 0
 mov byte ptr [esp + 015h], 0
 mov byte ptr [esp + 016h], 0
 db 077h,030h ; ja 0x72070a
-db 0FFh,024h,085h,020h,09h,072h,00h ; jmp dword ptr [eax*4 + 0x720920]
+db 0FFh,024h,085h ; jmp dword ptr [eax*4 + 0x720920]
+dd offset loc_720920
 loc_7206e1:
 mov edx, dword ptr ds:[unk_8d5d84]
 jmp short loc_720706
@@ -271,9 +272,11 @@ pop ebp
 pop ebx
 add esp, 020h
 ret
-db 08Dh,049h,00h
+db 08Dh,049h,00h ; lea ecx, [ecx]
 loc_720920:
 dd offset loc_720700
-db 0E9h,06h,072h,00h,0F4h,06h,072h,00h,0E1h,06h,072h,00h
+dd offset loc_7206e9
+dd offset loc_7206f4
+dd offset loc_7206e1
 .text ends
 end

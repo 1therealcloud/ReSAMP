@@ -310,7 +310,8 @@ and eax, 0Fh
 dec eax
 cmp eax, 7
 db 077h,05Dh ; ja 0x588384
-db 0FFh,024h,085h,048h,087h,058h,00h ; jmp dword ptr [eax*4 + 0x588748]
+db 0FFh,024h,085h ; jmp dword ptr [eax*4 + 0x588748]
+dd offset loc_588748
 loc_58832e:
 mov al, byte ptr [edi]
 cmp al, 029h
@@ -390,13 +391,15 @@ cmp esi, 03Fh
 db 077h,021h ; ja 0x58840f
 db 0Fh,0B6h,08Eh ; movzx ecx, byte ptr [esi + 0x588774]
 dd offset loc_588774
-db 0FFh,024h,08Dh,068h,087h,058h,00h ; jmp dword ptr [ecx*4 + 0x588768]
+db 0FFh,024h,08Dh ; jmp dword ptr [ecx*4 + 0x588768]
+dd offset loc_588768
 loc_5883fc:
 cmp esi, 034h
 db 077h,018h ; ja 0x588419
 db 0Fh,0B6h,096h ; movzx edx, byte ptr [esi + 0x5887bc]
 dd offset loc_5887bc
-db 0FFh,024h,095h,0B4h,087h,058h,00h ; jmp dword ptr [edx*4 + 0x5887b4]
+db 0FFh,024h,095h ; jmp dword ptr [edx*4 + 0x5887b4]
+dd offset loc_5887b4
 loc_58840f:
 push ebx
 push ebp
@@ -648,14 +651,20 @@ pop ebx
 mov esp, ebp
 pop ebp
 ret
-db 08Dh,049h,00h
+db 08Dh,049h,00h ; lea ecx, [ecx]
 loc_588748:
 dd offset loc_58834e
-db 04Eh,083h,058h,00h,04Eh,083h,058h,00h,02Eh,083h,058h,00h,02Eh,083h,058h,00h
-db 061h,083h,058h,00h,04Eh,083h,058h,00h,061h,083h,058h,00h
+dd offset loc_58834e
+dd offset loc_58834e
+dd offset loc_58832e
+dd offset loc_58832e
+dd offset loc_588361
+dd offset loc_58834e
+dd offset loc_588361
 loc_588768:
 dd offset loc_58840f
-db 019h,084h,058h,00h,0Fh,084h,058h,00h
+dd offset loc_588419
+dd offset loc_58840f
 loc_588774:
 db 00h,00h,00h,00h,00h,01h,01h,01h,01h,01h,01h,01h,01h,01h,01h,01h
 db 01h,01h,01h,02h,02h,01h,01h,01h,01h,01h,01h,01h,01h,01h,01h,02h
@@ -663,7 +672,7 @@ db 02h,01h,01h,01h,01h,01h,01h,01h,01h,02h,01h,01h,01h,01h,01h,01h
 db 01h,01h,01h,01h,01h,01h,01h,01h,02h,02h,01h,01h,01h,01h,01h,01h
 loc_5887b4:
 dd offset loc_58840f
-db 019h,084h,058h,00h
+dd offset loc_588419
 loc_5887bc:
 db 00h,00h,00h,00h,00h,01h,01h,01h,01h,01h,01h,01h,01h,01h,01h,01h
 db 01h,01h,01h,01h,01h,01h,01h,01h,01h,00h,01h,01h,01h,01h,01h,01h

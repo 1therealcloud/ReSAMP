@@ -3,8 +3,8 @@
 option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
-extern __imp_GetWindowRect:byte
-extern __imp_SetWindowPos:byte
+extern __imp__GetWindowRect@8:byte
+extern __imp__SetWindowPos@28:byte
 extern unk_c17054:byte
 public _psAlwaysOnTop
 public loc_7458f7
@@ -17,7 +17,7 @@ mov esi, dword ptr [eax]
 lea ecx, [esp + 4]
 push ecx
 push esi
-call dword ptr ds:[__imp_GetWindowRect]
+call dword ptr ds:[__imp__GetWindowRect@8]
 mov eax, dword ptr [esp + 018h]
 test eax, eax
 mov eax, dword ptr [esp + 8]
@@ -34,7 +34,7 @@ push eax
 push ecx
 push -1
 push esi
-call dword ptr ds:[__imp_SetWindowPos]
+call dword ptr ds:[__imp__SetWindowPos@28]
 pop esi
 add esp, 010h
 ret
@@ -50,7 +50,7 @@ push eax
 push ecx
 push -2
 push esi
-call dword ptr ds:[__imp_SetWindowPos]
+call dword ptr ds:[__imp__SetWindowPos@28]
 pop esi
 add esp, 010h
 ret

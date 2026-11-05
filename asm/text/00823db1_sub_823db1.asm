@@ -79,6 +79,7 @@ call near ptr sub_823e51
 loc_823e49:
 inc esi
 jmp short loc_823dd2
-db 033h,0FFh,08Bh,075h,0DCh
+xor edi, edi
+mov esi, dword ptr [ebp - 024h]
 .text ends
 end

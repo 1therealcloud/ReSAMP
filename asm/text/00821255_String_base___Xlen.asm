@@ -32,7 +32,7 @@ lea eax, [ebp - 050h]
 push eax
 mov dword ptr [ebp - 050h], offset _vmt_length_error
 call near ptr __CxxThrowException@8
-db 0CCh ; int3 
+int 3
 push esi
 lea eax, [esp + 8]
 push eax

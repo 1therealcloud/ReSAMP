@@ -40,7 +40,8 @@ dec edx
 jne short loc_562495
 cmp esi, 6
 db 077h,067h ; ja 0x56250d
-db 0FFh,024h,0B5h,018h,025h,056h,00h ; jmp dword ptr [esi*4 + 0x562518]
+db 0FFh,024h,0B5h ; jmp dword ptr [esi*4 + 0x562518]
+dd offset loc_562518
 loc_5624ad:
 mov dword ptr [ecx], 046h
 call near ptr _ZN7CWanted17UpdateWantedLevelEv
@@ -78,11 +79,26 @@ call near ptr _ZN7CWanted17UpdateWantedLevelEv
 pop esi
 loc_562513:
 ret 4
-db 08Bh,0FFh
+mov edi, edi
 loc_562518:
 dd offset loc_562507
-db 0ADh,024h,056h,00h,0BCh,024h,056h,00h,0CBh,024h,056h,00h,0DAh,024h,056h,00h
-db 0E9h,024h,056h,00h,0F8h,024h,056h,00h,090h,090h,090h,090h,090h,090h,090h,090h
-db 090h,090h,090h,090h
+dd offset loc_5624ad
+dd offset loc_5624bc
+dd offset loc_5624cb
+dd offset loc_5624da
+dd offset loc_5624e9
+dd offset loc_5624f8
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
 .text ends
 end

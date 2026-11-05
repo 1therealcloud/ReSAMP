@@ -139,7 +139,8 @@ cmp eax, 0D4h
 db 0Fh,087h,018h,0Ah,00h,00h ; ja 0x4c241d
 db 0Fh,0B6h,080h ; movzx eax, byte ptr [eax + 0x4c2450]
 dd offset loc_4c2450
-db 0FFh,024h,085h,034h,024h,04Ch,00h ; jmp dword ptr [eax*4 + 0x4c2434]
+db 0FFh,024h,085h ; jmp dword ptr [eax*4 + 0x4c2434]
+dd offset jpt_4C1A0C
 loc_4c1a13:
 mov dword ptr [ebp + 024h], ebx
 db 0E9h,02h,0Ah,00h,00h ; jmp 0x4c241d
@@ -371,7 +372,8 @@ cmp eax, 0ACh
 db 0Fh,087h,0C0h,06h,00h,00h ; ja 0x4c241d
 db 0Fh,0B6h,090h ; movzx edx, byte ptr [eax + 0x4c2558]
 dd offset loc_4c2558
-db 0FFh,024h,095h,028h,025h,04Ch,00h ; jmp dword ptr [edx*4 + 0x4c2528]
+db 0FFh,024h,095h ; jmp dword ptr [edx*4 + 0x4c2528]
+dd offset jpt_4C1D64
 loc_4c1d6b:
 mov eax, dword ptr [ebp]
 push edi
@@ -898,11 +900,15 @@ pop ebx
 mov dword ptr fs:[0], ecx
 add esp, 01Ch
 ret 0Ch
-db 08Bh,0FFh
+mov edi, edi
 jpt_4C1A0C:
 dd offset loc_4c1a13
-db 0C0h,01Ah,04Ch,00h,041h,01Ah,04Ch,00h,06Ch,01Ah,04Ch,00h,096h,01Ah,04Ch,00h
-db 01Bh,01Ah,04Ch,00h,01Dh,024h,04Ch,00h
+dd offset loc_4c1ac0
+dd offset loc_4c1a41
+dd offset loc_4c1a6c
+dd offset loc_4c1a96
+dd offset loc_4c1a1b
+dd offset def_4C1A0C
 loc_4c2450:
 db 00h,06h,06h,06h,06h,06h,06h,06h,06h,06h,06h,06h,06h,06h,06h,06h
 db 06h,06h,06h,06h,06h,06h,06h,06h,06h,06h,06h,06h,06h,06h,06h,06h
@@ -920,9 +926,17 @@ db 06h,06h,06h,06h,06h,06h,06h,06h,06h,06h,06h,06h,06h,06h,06h,06h
 db 06h,06h,06h,06h,05h,08Dh,049h,00h
 jpt_4C1D64:
 dd offset loc_4c212f
-db 0D0h,022h,04Ch,00h,06Bh,01Dh,04Ch,00h,0FAh,020h,04Ch,00h,064h,021h,04Ch,00h
-db 074h,01Eh,04Ch,00h,05Bh,01Fh,04Ch,00h,0A5h,022h,04Ch,00h,0E7h,01Fh,04Ch,00h
-db 02Fh,023h,04Ch,00h,038h,01Eh,04Ch,00h,01Dh,024h,04Ch,00h
+dd offset loc_4c22d0
+dd offset loc_4c1d6b
+dd offset loc_4c20fa
+dd offset loc_4c2164
+dd offset loc_4c1e74
+dd offset loc_4c1f5b
+dd offset loc_4c22a5
+dd offset loc_4c1fe7
+dd offset loc_4c232f
+dd offset loc_4c1e38
+dd offset def_4C1A0C
 loc_4c2558:
 db 00h,0Bh,0Bh,0Bh,0Bh,0Bh,0Bh,01h,0Bh,0Bh,0Bh,0Bh,0Bh,0Bh,0Bh,0Bh
 db 0Bh,0Bh,0Bh,0Bh,0Bh,0Bh,0Bh,0Bh,0Bh,0Bh,0Bh,0Bh,0Bh,0Bh,0Bh,0Bh

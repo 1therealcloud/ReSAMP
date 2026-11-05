@@ -12,11 +12,11 @@ extern _ZN8CFileMgr9CloseFileEi:near
 extern _ZdaPv:near
 extern _ZdlPv:near
 extern _Znaj:near
-extern __imp_CoInitialize:byte
-extern __imp_CoUninitialize:byte
-extern __imp_lstrcatA:byte
-extern __imp_lstrcpyA:byte
-extern __imp_lstrlenA:byte
+extern __imp__CoInitialize@4:byte
+extern __imp__CoUninitialize@0:byte
+extern __imp__lstrcatA@8:byte
+extern __imp__lstrcpyA@8:byte
+extern __imp__lstrlenA@4:byte
 extern _eh_handler_4f4a20:near
 extern _writeSaUtraxDat:near
 extern aSaUfiles_dat:byte
@@ -45,7 +45,7 @@ push edi
 xor ebx, ebx
 push ebx
 mov dword ptr [esp + 0Ch], ebx
-call dword ptr ds:[__imp_CoInitialize]
+call dword ptr ds:[__imp__CoInitialize@4]
 mov dword ptr [esp + 010h], ebx
 mov dword ptr [esp + 014h], ebx
 mov dword ptr [esp + 018h], ebx
@@ -67,7 +67,7 @@ loc_4f4a8a:
 push ebp
 push esi
 push offset _ZN8CFileMgr10ms_dirNameE
-call dword ptr ds:[__imp_lstrlenA]
+call dword ptr ds:[__imp__lstrlenA@4]
 add eax, 0Fh
 push eax
 call near ptr _Znaj
@@ -75,10 +75,10 @@ add esp, 4
 mov esi, eax
 push offset _ZN8CFileMgr10ms_dirNameE
 push esi
-call dword ptr ds:[__imp_lstrcpyA]
+call dword ptr ds:[__imp__lstrcpyA@8]
 push offset aUserTracks
 push esi
-call dword ptr ds:[__imp_lstrcatA]
+call dword ptr ds:[__imp__lstrcatA@8]
 mov ebp, dword ptr [esp + 034h]
 push ebx
 lea ecx, [esp + 014h]
@@ -139,7 +139,7 @@ call near ptr _ZN8CFileMgr6SetDirEPKc
 mov dword ptr ds:[unk_ba67f4], 0
 add esp, 8
 mov dword ptr [ebp + 018h], 2
-call dword ptr ds:[__imp_CoUninitialize]
+call dword ptr ds:[__imp__CoUninitialize@0]
 mov eax, dword ptr [esp + 018h]
 pop esi
 pop ebp

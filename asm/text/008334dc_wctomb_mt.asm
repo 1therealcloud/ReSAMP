@@ -4,7 +4,7 @@ option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
 extern __errno:near
-extern __imp_WideCharToMultiByte:byte
+extern __imp__WideCharToMultiByte@32:byte
 public ___wctomb_mt
 public loc_8334ed
 public loc_833506
@@ -44,7 +44,7 @@ lea ecx, [ebp + 010h]
 push ecx
 push esi
 push dword ptr [eax + 4]
-call dword ptr ds:[__imp_WideCharToMultiByte]
+call dword ptr ds:[__imp__WideCharToMultiByte@32]
 cmp eax, esi
 je short loc_83352b
 cmp dword ptr [ebp + 0Ch], esi

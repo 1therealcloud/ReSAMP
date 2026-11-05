@@ -71,6 +71,11 @@ loc_464d15:
 mov eax, esi
 pop esi
 ret
-db 0B7h,0Dh,04Bh,090h,090h,090h,090h
+mov bh, 0Dh
+dec ebx
+nop
+nop
+nop
+nop
 .text ends
 end

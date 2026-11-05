@@ -265,7 +265,8 @@ call near ptr _fprintf
 add esp, 018h
 cmp edi, 7
 db 077h,06Ch ; ja 0x57e06b
-db 0FFh,024h,0BDh,01Ch,0E2h,057h,00h ; jmp dword ptr [edi*4 + 0x57e21c]
+db 0FFh,024h,0BDh ; jmp dword ptr [edi*4 + 0x57e21c]
+dd offset loc_57e21c
 loc_57e006:
 push 0
 push offset aFes_pla
@@ -449,10 +450,19 @@ pop ebx
 mov esp, ebp
 pop ebp
 ret
-db 090h
+nop
 loc_57e21c:
 dd offset loc_57e006
-db 0Fh,0E0h,057h,00h,018h,0E0h,057h,00h,021h,0E0h,057h,00h,02Ah,0E0h,057h,00h
-db 033h,0E0h,057h,00h,03Ch,0E0h,057h,00h,045h,0E0h,057h,00h,090h,090h,090h,090h
+dd offset loc_57e00f
+dd offset loc_57e018
+dd offset loc_57e021
+dd offset loc_57e02a
+dd offset loc_57e033
+dd offset loc_57e03c
+dd offset loc_57e045
+nop
+nop
+nop
+nop
 .text ends
 end

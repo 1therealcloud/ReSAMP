@@ -3,7 +3,7 @@
 option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
-extern RaiseException:byte
+extern __imp__RaiseException@16:byte
 extern unk_887e5c:byte
 public __CxxThrowException@8
 .text segment byte public use32 'CODE'
@@ -27,7 +27,7 @@ push eax
 push dword ptr [ebp - 010h]
 push dword ptr [ebp - 01Ch]
 push dword ptr [ebp - 020h]
-call dword ptr ds:[RaiseException]
+call dword ptr ds:[__imp__RaiseException@16]
 pop edi
 pop esi
 leave

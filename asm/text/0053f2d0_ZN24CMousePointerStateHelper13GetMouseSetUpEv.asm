@@ -64,7 +64,8 @@ mov eax, dword ptr [esp + 028h]
 dec eax
 cmp eax, 7
 db 077h,016h ; ja 0x53f374
-db 0FFh,024h,085h,0A0h,0F3h,053h,00h ; jmp dword ptr [eax*4 + 0x53f3a0]
+db 0FFh,024h,085h ; jmp dword ptr [eax*4 + 0x53f3a0]
+dd offset loc_53f3a0
 loc_53f365:
 mov byte ptr [esp + 6], 1
 loc_53f36a:
@@ -90,7 +91,12 @@ add esp, 044h
 ret 4
 loc_53f3a0:
 dd offset loc_53f36f
-db 06Ah,0F3h,053h,00h,065h,0F3h,053h,00h,065h,0F3h,053h,00h,065h,0F3h,053h,00h
-db 065h,0F3h,053h,00h,065h,0F3h,053h,00h,065h,0F3h,053h,00h
+dd offset loc_53f36a
+dd offset loc_53f365
+dd offset loc_53f365
+dd offset loc_53f365
+dd offset loc_53f365
+dd offset loc_53f365
+dd offset loc_53f365
 .text ends
 end

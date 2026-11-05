@@ -3,7 +3,7 @@
 option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
-extern __imp_IsProcessorFeaturePresent:byte
+extern __imp__IsProcessorFeaturePresent@4:byte
 extern aDisabled3dxpsg:byte
 extern aDisablepsgp:byte
 extern sub_781898:near
@@ -79,7 +79,7 @@ mov dword ptr [ebp + 8], eax
 loc_781b15:
 cmp dword ptr [ebp + 8], 1
 je short loc_781b77
-mov esi, dword ptr ds:[__imp_IsProcessorFeaturePresent]
+mov esi, dword ptr ds:[__imp__IsProcessorFeaturePresent@4]
 push 2
 pop edi
 cmp dword ptr [ebp + 8], edi

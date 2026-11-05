@@ -21,7 +21,8 @@ _ZN23CAEPedSpeechAudioEntity21WillPedChatAboutTopicEs:
 movsx eax, word ptr [esp + 4]
 cmp eax, 9
 db 077h,07Ch ; ja 0x4e5886
-db 0FFh,024h,085h,08Ch,058h,04Eh,00h ; jmp dword ptr [eax*4 + 0x4e588c]
+db 0FFh,024h,085h ; jmp dword ptr [eax*4 + 0x4e588c]
+dd offset loc_4e588c
 loc_4e5811:
 mov eax, 030h
 mov dword ptr [esp + 4], eax
@@ -60,11 +61,29 @@ ret 4
 loc_4e5886:
 xor al, al
 ret 4
-db 090h
+nop
 loc_4e588c:
 dd offset loc_4e5811
-db 01Fh,058h,04Eh,00h,02Dh,058h,04Eh,00h,03Bh,058h,04Eh,00h,049h,058h,04Eh,00h
-db 057h,058h,04Eh,00h,065h,058h,04Eh,00h,073h,058h,04Eh,00h,081h,058h,04Eh,00h
-db 081h,058h,04Eh,00h,090h,090h,090h,090h,090h,090h,090h,090h,090h,090h,090h,090h
+dd offset loc_4e581f
+dd offset loc_4e582d
+dd offset loc_4e583b
+dd offset loc_4e5849
+dd offset loc_4e5857
+dd offset loc_4e5865
+dd offset loc_4e5873
+dd offset loc_4e5881
+dd offset loc_4e5881
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
 .text ends
 end

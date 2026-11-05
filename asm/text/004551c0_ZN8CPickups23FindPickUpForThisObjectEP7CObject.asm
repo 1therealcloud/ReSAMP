@@ -36,6 +36,14 @@ shl eax, 5
 add eax, offset _ZN8CPickups8aPickUpsE
 pop ebx
 ret
-db 04Ah,090h,090h,090h,090h,090h,090h,090h,090h
+dec edx
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
 .text ends
 end

@@ -5,8 +5,8 @@ option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
 extern AEStreamTransformer:byte
 extern _ZN20CAEStreamTransformer15TransformBufferEPvmm:near
-extern __imp_GetLastError:byte
-extern __imp_ReadFile:byte
+extern __imp__GetLastError@0:byte
+extern __imp__ReadFile@20:byte
 public _ZN13CAEDataStream10FillBufferEPvj
 public loc_4dc1d9
 public loc_4dc1fa
@@ -33,10 +33,10 @@ push ecx
 push eax
 push edi
 push edx
-call dword ptr ds:[__imp_ReadFile]
+call dword ptr ds:[__imp__ReadFile@20]
 test eax, eax
 jne short loc_4dc1fa
-call dword ptr ds:[__imp_GetLastError]
+call dword ptr ds:[__imp__GetLastError@0]
 loc_4dc1fa:
 mov al, byte ptr [esi + 020h]
 test al, al

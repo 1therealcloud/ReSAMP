@@ -15,7 +15,8 @@ sub_6c4760:
 mov eax, dword ptr [esp + 8]
 cmp eax, 3
 db 077h,073h ; ja 0x6c47dc
-db 0FFh,024h,085h,0F0h,047h,06Ch,00h ; jmp dword ptr [eax*4 + 0x6c47f0]
+db 0FFh,024h,085h ; jmp dword ptr [eax*4 + 0x6c47f0]
+dd offset loc_6c47f0
 loc_6c4770:
 mov eax, dword ptr [esp + 4]
 mov dword ptr [eax], 03F99999Ah
@@ -47,9 +48,11 @@ mov dword ptr [eax], ecx
 mov dword ptr [eax + 4], ecx
 mov dword ptr [eax + 8], ecx
 ret 8
-db 08Dh,049h,00h
+db 08Dh,049h,00h ; lea ecx, [ecx]
 loc_6c47f0:
 dd offset loc_6c47c1
-db 0A6h,047h,06Ch,00h,08Bh,047h,06Ch,00h,070h,047h,06Ch,00h
+dd offset loc_6c47a6
+dd offset loc_6c478b
+dd offset loc_6c4770
 .text ends
 end

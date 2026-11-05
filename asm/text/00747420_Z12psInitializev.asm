@@ -15,9 +15,9 @@ extern _ZN5CText3GetEPKc:near
 extern _ZN5CText6UnloadEh:near
 extern _ZN8CFileMgr10InitialiseEv:near
 extern _ZN8C_PcSave16SetSaveDirectoryEPKc:near
-extern __imp_GetVersionExA:byte
-extern __imp_GlobalMemoryStatus:byte
-extern __imp_MessageBoxA:byte
+extern __imp__GetVersionExA@4:byte
+extern __imp__GlobalMemoryStatus@4:byte
+extern __imp__MessageBoxA@16:byte
 extern _checkDirectSound:near
 extern _ddrawGetAvailableVidMem:near
 extern _windowsVersion:byte
@@ -101,7 +101,7 @@ mov dword ptr ds:[unk_8d6240], ecx
 lea eax, [ebp - 040h]
 push eax
 mov dword ptr [ebp - 040h], 094h
-call dword ptr ds:[__imp_GetVersionExA]
+call dword ptr ds:[__imp__GetVersionExA@4]
 mov eax, dword ptr [ebp - 030h]
 cmp eax, 2
 mov dword ptr ds:[_windowsVersion], esi
@@ -151,7 +151,7 @@ mov ecx, offset TheText
 call near ptr _ZN5CText3GetEPKc
 push eax
 push esi
-call dword ptr ds:[__imp_MessageBoxA]
+call dword ptr ds:[__imp__MessageBoxA@16]
 pop esi
 xor eax, eax
 pop ebx
@@ -172,7 +172,7 @@ mov ecx, offset TheText
 call near ptr _ZN5CText3GetEPKc
 push eax
 push esi
-call dword ptr ds:[__imp_MessageBoxA]
+call dword ptr ds:[__imp__MessageBoxA@16]
 pop esi
 xor eax, eax
 pop ebx
@@ -183,7 +183,7 @@ ret
 loc_7475c9:
 lea ecx, [ebp + 054h]
 push ecx
-call dword ptr ds:[__imp_GlobalMemoryStatus]
+call dword ptr ds:[__imp__GlobalMemoryStatus@4]
 mov edx, dword ptr [ebp + 05Ch]
 mov eax, dword ptr [ebp + 060h]
 mov ecx, dword ptr [ebp + 06Ch]
@@ -209,7 +209,7 @@ mov ecx, offset TheText
 call near ptr _ZN5CText3GetEPKc
 push eax
 push esi
-call dword ptr ds:[__imp_MessageBoxA]
+call dword ptr ds:[__imp__MessageBoxA@16]
 pop esi
 xor eax, eax
 pop ebx

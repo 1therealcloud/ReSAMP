@@ -25,7 +25,8 @@ cmp eax, 048h
 db 077h,057h ; ja 0x611a35
 db 0Fh,0B6h,080h ; movzx eax, byte ptr [eax + 0x611ad0]
 dd offset loc_611ad0
-db 0FFh,024h,085h,0B0h,01Ah,061h,00h ; jmp dword ptr [eax*4 + 0x611ab0]
+db 0FFh,024h,085h ; jmp dword ptr [eax*4 + 0x611ab0]
+dd offset loc_611ab0
 loc_6119ec:
 push 017h
 call near ptr _ZN10CStreaming19SetModelIsDeletableEi
@@ -78,11 +79,16 @@ call near ptr _ZN10CStreaming19SetModelIsDeletableEi
 mov dword ptr [esp + 8], 047h
 add esp, 4
 jmp near ptr _ZN10CStreaming22SetModelTxdIsDeletableEi
-db 090h
+nop
 loc_611ab0:
 dd offset loc_611a64
-db 01Dh,01Ah,061h,00h,07Eh,01Ah,061h,00h,098h,01Ah,061h,00h,03h,01Ah,061h,00h
-db 036h,01Ah,061h,00h,0ECh,019h,061h,00h,035h,01Ah,061h,00h
+dd offset loc_611a1d
+dd offset loc_611a7e
+dd offset loc_611a98
+dd offset loc_611a03
+dd offset loc_611a36
+dd offset loc_6119ec
+dd offset loc_611a35
 loc_611ad0:
 db 00h,07h,07h,07h,07h,07h,07h,07h,07h,07h,07h,01h,07h,07h,02h,07h
 db 07h,07h,07h,03h,07h,07h,07h,07h,07h,07h,07h,07h,07h,01h,07h,07h

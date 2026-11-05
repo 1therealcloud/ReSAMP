@@ -33,6 +33,6 @@ mov dword ptr [eax*8 + unk_a44114], ecx
 call near ptr __addScriptObject
 add esp, 8
 ret
-db 0F9h
+stc
 .text ends
 end

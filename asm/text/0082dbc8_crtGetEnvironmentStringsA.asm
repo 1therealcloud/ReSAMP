@@ -3,12 +3,12 @@
 option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
-extern FreeEnvironmentStringsA:byte
-extern FreeEnvironmentStringsW:byte
-extern GetEnvironmentStrings:byte
-extern GetEnvironmentStringsW:byte
-extern __imp_GetLastError:byte
-extern __imp_WideCharToMultiByte:byte
+extern __imp__FreeEnvironmentStringsA@4:byte
+extern __imp__FreeEnvironmentStringsW@4:byte
+extern __imp__GetEnvironmentStrings@0:byte
+extern __imp__GetEnvironmentStringsW@0:byte
+extern __imp__GetLastError@0:byte
+extern __imp__WideCharToMultiByte@32:byte
 extern _free:near
 extern _malloc:near
 extern sub_8266f0:near
@@ -40,7 +40,7 @@ push ebx
 push ebp
 push esi
 push edi
-mov edi, dword ptr ds:[GetEnvironmentStringsW]
+mov edi, dword ptr ds:[__imp__GetEnvironmentStringsW@0]
 xor ebx, ebx
 xor esi, esi
 cmp eax, ebx
@@ -54,7 +54,7 @@ je short loc_82dbf8
 mov dword ptr ds:[unk_c9aee0], 1
 jmp short loc_82dc16
 loc_82dbf8:
-call dword ptr ds:[__imp_GetLastError]
+call dword ptr ds:[__imp__GetLastError@0]
 cmp eax, 078h
 jne short loc_82dc0c
 mov eax, ebp
@@ -84,7 +84,7 @@ add eax, ebp
 cmp word ptr [eax], bx
 jne short loc_82dc29
 loc_82dc37:
-mov edi, dword ptr ds:[__imp_WideCharToMultiByte]
+mov edi, dword ptr ds:[__imp__WideCharToMultiByte@32]
 push ebx
 push ebx
 push ebx
@@ -126,7 +126,7 @@ loc_82dc84:
 mov ebx, dword ptr [esp + 010h]
 loc_82dc88:
 push esi
-call dword ptr ds:[FreeEnvironmentStringsW]
+call dword ptr ds:[__imp__FreeEnvironmentStringsW@4]
 mov eax, ebx
 jmp short loc_82dce3
 loc_82dc93:
@@ -138,7 +138,7 @@ loc_82dc9b:
 xor eax, eax
 jmp short loc_82dce3
 loc_82dc9f:
-call dword ptr ds:[GetEnvironmentStrings]
+call dword ptr ds:[__imp__GetEnvironmentStrings@0]
 mov esi, eax
 cmp esi, ebx
 je short loc_82dc9b
@@ -171,7 +171,7 @@ call near ptr sub_8266f0
 add esp, 0Ch
 loc_82dcda:
 push esi
-call dword ptr ds:[FreeEnvironmentStringsA]
+call dword ptr ds:[__imp__FreeEnvironmentStringsA@4]
 mov eax, edi
 loc_82dce3:
 pop edi

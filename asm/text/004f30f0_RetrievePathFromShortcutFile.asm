@@ -4,8 +4,8 @@ option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
 extern _Znaj:near
-extern __imp_CoCreateInstance:byte
-extern __imp_MultiByteToWideChar:byte
+extern __imp__CoCreateInstance@20:byte
+extern __imp__MultiByteToWideChar@24:byte
 extern rclsid:byte
 extern riid:byte
 extern unk_887a1c:byte
@@ -22,7 +22,7 @@ push offset riid
 push 1
 push 0
 push offset rclsid
-call dword ptr ds:[__imp_CoCreateInstance]
+call dword ptr ds:[__imp__CoCreateInstance@20]
 test eax, eax
 jl short loc_4f318c
 db 08Bh,044h,024h,00h ; mov eax, dword ptr [esp]
@@ -50,7 +50,7 @@ push -1
 push eax
 push 0
 push 0
-call dword ptr ds:[__imp_MultiByteToWideChar]
+call dword ptr ds:[__imp__MultiByteToWideChar@24]
 mov eax, dword ptr [esp + 4]
 mov ecx, dword ptr [eax]
 push 0

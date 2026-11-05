@@ -259,7 +259,8 @@ db 0Fh,084h,0EEh,05h,00h,00h ; je 0x68a1af
 movsx eax, word ptr [edi + 0Ah]
 cmp eax, 5
 db 0Fh,087h,0A4h,05h,00h,00h ; ja 0x68a172
-db 0FFh,024h,085h,0B8h,0A1h,068h,00h ; jmp dword ptr [eax*4 + 0x68a1b8]
+db 0FFh,024h,085h ; jmp dword ptr [eax*4 + 0x68a1b8]
+dd offset loc_68a1b8
 loc_689bd5:
 mov eax, dword ptr [edi + 0Ch]
 cmp eax, 013Ch
@@ -759,10 +760,13 @@ pop esi
 pop ebp
 pop ebx
 ret 4
-db 08Bh,0FFh
+mov edi, edi
 loc_68a1b8:
 dd offset loc_68a0aa
-db 07Bh,09Fh,068h,00h,09h,0A0h,068h,00h,030h,09Dh,068h,00h,08Eh,09Dh,068h,00h
-db 0D5h,09Bh,068h,00h
+dd offset loc_689f7b
+dd offset loc_68a009
+dd offset loc_689d30
+dd offset loc_689d8e
+dd offset loc_689bd5
 .text ends
 end

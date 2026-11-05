@@ -71,7 +71,8 @@ pop ecx
 db 077h,022h ; ja 0x792f4b
 db 0Fh,0B6h,086h ; movzx eax, byte ptr [esi + 0x792fe8]
 dd offset loc_792fe8
-db 0FFh,024h,085h,0D0h,02Fh,079h,00h ; jmp dword ptr [eax*4 + 0x792fd0]
+db 0FFh,024h,085h ; jmp dword ptr [eax*4 + 0x792fd0]
+dd offset loc_792fd0
 loc_792f37:
 xor ecx, ecx
 jmp short loc_792f4b
@@ -156,8 +157,11 @@ leave
 ret 8
 loc_792fd0:
 dd offset loc_792f37
-db 03Bh,02Fh,079h,00h,040h,02Fh,079h,00h,04Bh,02Fh,079h,00h,048h,02Fh,079h,00h
-db 044h,02Fh,079h,00h
+dd offset loc_792f3b
+dd offset loc_792f40
+dd offset loc_792f4b
+dd offset loc_792f48
+dd offset loc_792f44
 loc_792fe8:
 db 00h,01h,01h,01h,01h,02h,02h,02h,02h,03h,03h,03h,03h,04h,04h,04h
 db 04h,04h,04h,04h,05h,05h,05h,05h,05h,04h,04h,04h,04h

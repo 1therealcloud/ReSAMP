@@ -3,8 +3,8 @@
 option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
-extern GetCPInfo:byte
 extern ___crtGetStringTypeA:near
+extern __imp__GetCPInfo@8:byte
 extern _free:near
 extern _malloc:near
 extern sub_82aad4:near
@@ -90,7 +90,7 @@ jl short loc_830419
 lea eax, [ebp - 024h]
 push eax
 push dword ptr ds:[unk_c9af40]
-call dword ptr ds:[GetCPInfo]
+call dword ptr ds:[__imp__GetCPInfo@8]
 test eax, eax
 je near ptr loc_830508
 cmp dword ptr [ebp - 024h], 5
@@ -200,6 +200,7 @@ pop ebx
 call near ptr sub_82aad4
 leave
 ret
-db 0A1h,0D0h,037h,08Eh,00h,0C3h
+mov eax, dword ptr ds:[unk_8e37d0]
+ret
 .text ends
 end

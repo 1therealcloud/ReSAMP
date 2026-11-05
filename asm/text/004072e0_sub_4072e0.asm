@@ -17,6 +17,15 @@ loc_4072f2:
 call near ptr _ZN6CWorld14ClearScanCodesEv
 mov word ptr ds:[_ZN6CWorld19ms_nCurrentScanCodeE], 1
 ret
-db 0FFh,090h,090h,090h,090h,090h,090h,090h,090h,090h,090h,090h,090h,090h,090h
+call dword ptr [eax - 06F6F6F70h]
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
 .text ends
 end

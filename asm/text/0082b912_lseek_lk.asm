@@ -6,8 +6,8 @@ assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
 extern __dosmaperr:near
 extern __errno:near
 extern __get_osfhandle:near
-extern __imp_GetLastError:byte
-extern __imp_SetFilePointer:byte
+extern __imp__GetLastError@0:byte
+extern __imp__SetFilePointer@16:byte
 extern unk_c9c300:byte
 public __lseek_lk
 public loc_82b933
@@ -35,11 +35,11 @@ push dword ptr [esp + 014h]
 push 0
 push dword ptr [esp + 018h]
 push eax
-call dword ptr ds:[__imp_SetFilePointer]
+call dword ptr ds:[__imp__SetFilePointer@16]
 mov edi, eax
 cmp edi, -1
 jne short loc_82b954
-call dword ptr ds:[__imp_GetLastError]
+call dword ptr ds:[__imp__GetLastError@0]
 jmp short loc_82b956
 loc_82b954:
 xor eax, eax

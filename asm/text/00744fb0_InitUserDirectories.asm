@@ -5,12 +5,12 @@ option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
 extern SubKey:byte
 extern ValueName:byte
-extern __imp_CloseHandle:byte
-extern __imp_CreateDirectoryA:byte
-extern __imp_CreateFileA:byte
-extern __imp_RegCloseKey:byte
-extern __imp_RegOpenKeyExA:byte
-extern __imp_RegQueryValueExA:byte
+extern __imp__CloseHandle@4:byte
+extern __imp__CreateDirectoryA@8:byte
+extern __imp__CreateFileA@28:byte
+extern __imp__RegCloseKey@4:byte
+extern __imp__RegOpenKeyExA@20:byte
+extern __imp__RegQueryValueExA@24:byte
 extern aData_1:byte
 extern aGallery:byte
 extern aGtaSanAndreasU:byte
@@ -48,7 +48,7 @@ push 0
 push offset SubKey
 push 080000001h
 mov dword ptr [esp + 014h], 0
-call dword ptr ds:[__imp_RegOpenKeyExA]
+call dword ptr ds:[__imp__RegOpenKeyExA@20]
 test eax, eax
 jne near ptr loc_745180
 lea ecx, [esp + 4]
@@ -61,7 +61,7 @@ mov eax, dword ptr [esp + 010h]
 push offset ValueName
 push eax
 mov dword ptr [esp + 01Ch], 0100h
-call dword ptr ds:[__imp_RegQueryValueExA]
+call dword ptr ds:[__imp__RegQueryValueExA@24]
 test eax, eax
 jne near ptr loc_745175
 db 08Bh,04Ch,024h,00h ; mov ecx, dword ptr [esp]
@@ -70,7 +70,7 @@ push ebp
 push esi
 push edi
 push ecx
-call dword ptr ds:[__imp_RegCloseKey]
+call dword ptr ds:[__imp__RegCloseKey@4]
 mov edi, offset unk_c92368
 dec edi
 loc_745024:
@@ -87,12 +87,12 @@ mov ecx, 7
 mov esi, offset aGtaSanAndreasU
 push 080000000h
 rep movsd
-mov esi, dword ptr ds:[__imp_CreateFileA]
+mov esi, dword ptr ds:[__imp__CreateFileA@28]
 push offset unk_c92368
 call esi
 cmp eax, -1
-mov ebp, dword ptr ds:[__imp_CloseHandle]
-mov ebx, dword ptr ds:[__imp_CreateDirectoryA]
+mov ebp, dword ptr ds:[__imp__CloseHandle@4]
+mov ebx, dword ptr ds:[__imp__CreateDirectoryA@8]
 jne short loc_745073
 push 0
 push offset unk_c92368
@@ -200,7 +200,7 @@ ret
 loc_745175:
 db 08Bh,044h,024h,00h ; mov eax, dword ptr [esp]
 push eax
-call dword ptr ds:[__imp_RegCloseKey]
+call dword ptr ds:[__imp__RegCloseKey@4]
 loc_745180:
 mov ecx, dword ptr ds:[aData_1]
 mov dl, byte ptr ds:[unk_874788]

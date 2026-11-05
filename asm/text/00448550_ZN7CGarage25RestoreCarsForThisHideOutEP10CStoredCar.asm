@@ -55,6 +55,8 @@ ret 4
 loc_4485b3:
 xor al, al
 ret 4
-db 02h,090h,090h,090h,090h,090h,090h,090h
+add dl, byte ptr [eax - 06F6F6F70h]
+nop
+nop
 .text ends
 end

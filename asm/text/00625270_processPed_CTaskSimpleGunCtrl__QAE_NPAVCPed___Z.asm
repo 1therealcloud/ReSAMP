@@ -334,7 +334,8 @@ mov al, byte ptr [esi + 02Eh]
 movsx ecx, al
 cmp ecx, 6
 db 0Fh,087h,017h,01h,00h,00h ; ja 0x62564a
-db 0FFh,024h,08Dh,0A0h,059h,062h,00h ; jmp dword ptr [ecx*4 + 0x6259a0]
+db 0FFh,024h,08Dh ; jmp dword ptr [ecx*4 + 0x6259a0]
+dd offset jpt_625533
 loc_62553a:
 mov ecx, dword ptr [esi + 034h]
 test ecx, ecx
@@ -721,10 +722,18 @@ mov dword ptr fs:[0], ecx
 pop ebx
 add esp, 034h
 ret 4
-db 090h
+nop
 jpt_625533:
 dd offset loc_625613
-db 03Ah,055h,062h,00h,03Ah,055h,062h,00h,05Fh,055h,062h,00h,01Dh,056h,062h,00h
-db 041h,055h,062h,00h,03Dh,056h,062h,00h,090h,090h,090h,090h
+dd offset loc_62553a
+dd offset loc_62553a
+dd offset loc_62555f
+dd offset loc_62561d
+dd offset loc_625541
+dd offset loc_62563d
+nop
+nop
+nop
+nop
 .text ends
 end

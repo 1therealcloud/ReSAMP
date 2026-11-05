@@ -3,6 +3,8 @@
 option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
+extern __SEH_epilog:near
+extern __errno:near
 extern __unlock_fhandle:near
 public sub_8363b7
 public loc_8363bf
@@ -14,8 +16,11 @@ call near ptr __unlock_fhandle
 pop ecx
 ret
 loc_8363bf:
-db 0E8h,0BDh,04Dh,0FFh,0FFh,0C7h,00h,09h,00h,00h,00h,083h,0C8h,0FFh
+call near ptr __errno
+mov dword ptr [eax], 9
+or eax, 0FFFFFFFFh
 loc_8363cd:
-db 0E8h,049h,023h,0FFh,0FFh,0C3h
+call near ptr __SEH_epilog
+ret
 .text ends
 end

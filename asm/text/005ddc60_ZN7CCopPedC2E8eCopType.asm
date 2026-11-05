@@ -47,7 +47,8 @@ mov dword ptr [esp + 018h], ebx
 mov dword ptr [esi], offset _ZTV7CCopPed
 mov dword ptr [esi + 07A0h], eax
 db 077h,0Ch ; ja 0x5ddcad
-db 0FFh,024h,085h,05Ch,0DEh,05Dh,00h ; jmp dword ptr [eax*4 + 0x5dde5c]
+db 0FFh,024h,085h ; jmp dword ptr [eax*4 + 0x5dde5c]
+dd offset jpt_5DDCA1
 loc_5ddca8:
 call near ptr _ZN10CStreaming18GetDefaultCopModelEv
 def_5DDCA1:
@@ -154,10 +155,19 @@ jmp near ptr loc_5ddced
 loc_5dde4f:
 push 011Bh
 jmp near ptr loc_5ddcae
-db 08Dh,049h,00h
+db 08Dh,049h,00h ; lea ecx, [ecx]
 jpt_5DDCA1:
 dd offset loc_5ddca8
-db 085h,0DDh,05Dh,00h,08Fh,0DDh,05Dh,00h,08Fh,0DDh,05Dh,00h,0CFh,0DDh,05Dh,00h
-db 0Fh,0DEh,05Dh,00h,0ADh,0DCh,05Dh,00h,04Fh,0DEh,05Dh,00h,090h,090h,090h,090h
+dd offset loc_5ddd85
+dd offset loc_5ddd8f
+dd offset loc_5ddd8f
+dd offset loc_5dddcf
+dd offset loc_5dde0f
+dd offset def_5DDCA1
+dd offset loc_5dde4f
+nop
+nop
+nop
+nop
 .text ends
 end

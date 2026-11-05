@@ -24,9 +24,9 @@ extern ModuleName:byte
 extern _D3DXGetTargetDescByName@12:near
 extern _ZdlPv:near
 extern _Znwj:near
-extern __imp_GetModuleHandleA:byte
-extern __imp_GetProcAddress:byte
-extern __imp_LoadLibraryA:byte
+extern __imp__GetModuleHandleA@4:byte
+extern __imp__GetProcAddress@8:byte
+extern __imp__LoadLibraryA@4:byte
 extern aDirect3dshader:byte
 extern aOnlyVs_1_1Vs_2:byte
 extern aPs_1_0IsNoLong:byte
@@ -348,17 +348,17 @@ test byte ptr [esi + 03Ch], 4
 jne short loc_772f07
 mov edi, offset ModuleName
 push edi
-call dword ptr ds:[__imp_GetModuleHandleA]
+call dword ptr ds:[__imp__GetModuleHandleA@4]
 cmp eax, ebx
 jne short loc_772ed7
 push edi
-call dword ptr ds:[__imp_LoadLibraryA]
+call dword ptr ds:[__imp__LoadLibraryA@4]
 cmp eax, ebx
 je short loc_772f07
 loc_772ed7:
 push offset aDirect3dshader
 push eax
-call dword ptr ds:[__imp_GetProcAddress]
+call dword ptr ds:[__imp__GetProcAddress@8]
 cmp eax, ebx
 je short loc_772f07
 call eax

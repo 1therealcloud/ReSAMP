@@ -3,11 +3,11 @@
 option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
-extern WriteFile:byte
 extern ___doserrno:near
 extern __dosmaperr:near
 extern __errno:near
-extern __imp_GetLastError:byte
+extern __imp__GetLastError@0:byte
+extern __imp__WriteFile@20:byte
 extern __lseeki64_lk:near
 extern sub_82aad4:near
 extern unk_8e31bc:byte
@@ -112,7 +112,7 @@ lea eax, [ebp - 0420h]
 push eax
 mov eax, dword ptr [ebx]
 push dword ptr [eax + esi*1]
-call dword ptr ds:[WriteFile]
+call dword ptr ds:[__imp__WriteFile@20]
 test eax, eax
 je short loc_82b7b9
 mov eax, dword ptr [ebp - 01Ch]
@@ -126,7 +126,7 @@ cmp eax, dword ptr [ebp + 010h]
 jb short loc_82b73e
 jmp short loc_82b7c4
 loc_82b7b9:
-call dword ptr ds:[__imp_GetLastError]
+call dword ptr ds:[__imp__GetLastError@0]
 mov dword ptr [ebp - 8], eax
 loc_82b7c2:
 xor edi, edi
@@ -152,7 +152,7 @@ push ecx
 push dword ptr [ebp + 010h]
 push dword ptr [ebp + 0Ch]
 push dword ptr [eax]
-call dword ptr ds:[WriteFile]
+call dword ptr ds:[__imp__WriteFile@20]
 test eax, eax
 je short loc_82b812
 mov eax, dword ptr [ebp - 01Ch]
@@ -160,7 +160,7 @@ mov dword ptr [ebp - 8], edi
 mov dword ptr [ebp - 014h], eax
 jmp short loc_82b7c4
 loc_82b812:
-call dword ptr ds:[__imp_GetLastError]
+call dword ptr ds:[__imp__GetLastError@0]
 mov dword ptr [ebp - 8], eax
 jmp short loc_82b7c4
 loc_82b81d:

@@ -45,7 +45,8 @@ cmp ecx, 03Eh
 db 077h,05Fh ; ja 0x42cc83
 db 0Fh,0B6h,089h ; movzx ecx, byte ptr [ecx + 0x42cca8]
 dd offset loc_42cca8
-db 0FFh,024h,08Dh,0A0h,0CCh,042h,00h ; jmp dword ptr [ecx*4 + 0x42cca0]
+db 0FFh,024h,08Dh ; jmp dword ptr [ecx*4 + 0x42cca0]
+dd offset loc_42cca0
 loc_42cc32:
 mov ecx, dword ptr [eax + 014h]
 test ecx, ecx
@@ -100,10 +101,10 @@ mov al, 1
 pop ebx
 add esp, 0Ch
 ret
-db 090h
+nop
 loc_42cca0:
 dd offset loc_42cc32
-db 083h,0CCh,042h,00h
+dd offset loc_42cc83
 loc_42cca8:
 db 00h,00h,00h,00h,00h,01h,01h,01h,01h,01h,01h,01h,01h,01h,01h,01h
 db 01h,01h,01h,00h,01h,00h,01h,01h,00h,01h,01h,01h,01h,01h,01h,01h

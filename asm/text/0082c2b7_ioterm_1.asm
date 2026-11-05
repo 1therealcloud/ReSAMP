@@ -3,7 +3,7 @@
 option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
-extern __imp_DeleteCriticalSection:byte
+extern __imp__DeleteCriticalSection@4:byte
 extern _free:near
 extern unk_c9c300:byte
 extern unk_c9c400:byte
@@ -29,7 +29,7 @@ cmp dword ptr [edi + 8], 0
 je short loc_82c2dc
 lea eax, [edi + 0Ch]
 push eax
-call dword ptr ds:[__imp_DeleteCriticalSection]
+call dword ptr ds:[__imp__DeleteCriticalSection@4]
 loc_82c2dc:
 mov eax, dword ptr [esi]
 add edi, 024h

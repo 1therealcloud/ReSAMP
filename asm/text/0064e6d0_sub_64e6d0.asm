@@ -42,13 +42,15 @@ cmp ecx, 7
 ja short loc_64e70b
 db 0Fh,0B6h,089h ; movzx ecx, byte ptr [ecx + 0x64e734]
 dd offset loc_64e734
-db 0FFh,024h,08Dh,028h,0E7h,064h,00h ; jmp dword ptr [ecx*4 + 0x64e728]
+db 0FFh,024h,08Dh ; jmp dword ptr [ecx*4 + 0x64e728]
+dd offset loc_64e728
 loc_64e725:
 mov al, 1
 ret
 loc_64e728:
 dd offset loc_64e725
-db 09h,0E7h,064h,00h,0Bh,0E7h,064h,00h
+dd offset loc_64e709
+dd offset loc_64e70b
 loc_64e734:
 db 00h,01h,02h,01h,02h,02h,02h,01h,090h,090h,090h,090h
 .text ends

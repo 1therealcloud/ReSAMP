@@ -3,11 +3,11 @@
 option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
-extern __imp_GetLastError:byte
-extern __imp_ReadFile:byte
-extern __imp_ReleaseSemaphore:byte
-extern __imp_SetFilePointer:byte
-extern __imp_SetLastError:byte
+extern __imp__GetLastError@0:byte
+extern __imp__ReadFile@20:byte
+extern __imp__ReleaseSemaphore@12:byte
+extern __imp__SetFilePointer@16:byte
+extern __imp__SetLastError@4:byte
 extern _overlappedIO:byte
 extern _printf:near
 extern _requestQueue:byte
@@ -46,7 +46,7 @@ mov dword ptr ds:[unk_8e4898], ecx
 mov dword ptr [esp + 020h], eax
 and esi, 0FFFFFFh
 mov dword ptr [edi + 018h], eax
-call dword ptr ds:[__imp_SetLastError]
+call dword ptr ds:[__imp__SetLastError@4]
 mov eax, dword ptr ds:[_streamingInitialized]
 test eax, eax
 je near ptr loc_406af6
@@ -75,7 +75,7 @@ push 0
 push 1
 push ecx
 mov dword ptr ds:[_requestQueueTail], edx
-call dword ptr ds:[__imp_ReleaseSemaphore]
+call dword ptr ds:[__imp__ReleaseSemaphore@12]
 test eax, eax
 jne short loc_406aec
 push offset aSignalSemaErro
@@ -104,10 +104,10 @@ shl ebx, 0Bh
 push ebx
 push eax
 push ecx
-call dword ptr ds:[__imp_ReadFile]
+call dword ptr ds:[__imp__ReadFile@20]
 test eax, eax
 jne short loc_406aec
-call dword ptr ds:[__imp_GetLastError]
+call dword ptr ds:[__imp__GetLastError@0]
 cmp eax, 03E5h
 je short loc_406aec
 loc_406b37:
@@ -123,7 +123,7 @@ push 0
 push esi
 mov esi, dword ptr [esp + 028h]
 push esi
-call dword ptr ds:[__imp_SetFilePointer]
+call dword ptr ds:[__imp__SetFilePointer@16]
 mov eax, dword ptr [esp + 018h]
 push 0
 lea edx, [esp + 018h]
@@ -132,7 +132,7 @@ shl ebx, 0Bh
 push ebx
 push eax
 push esi
-call dword ptr ds:[__imp_ReadFile]
+call dword ptr ds:[__imp__ReadFile@20]
 pop edi
 pop esi
 pop ebp

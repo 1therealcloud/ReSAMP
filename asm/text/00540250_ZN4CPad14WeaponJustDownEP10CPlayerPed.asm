@@ -75,7 +75,8 @@ loc_5402ce:
 movzx eax, word ptr [edi + 010Ah]
 cmp eax, 3
 db 077h,04Eh ; ja 0x540328
-db 0FFh,024h,085h,030h,03h,054h,00h ; jmp dword ptr [eax*4 + 0x540330]
+db 0FFh,024h,085h ; jmp dword ptr [eax*4 + 0x540330]
+dd offset loc_540330
 loc_5402e1:
 mov ecx, edi
 call near ptr CPad__CircleJustDown
@@ -121,6 +122,8 @@ pop edi
 ret 4
 loc_540330:
 dd offset loc_5402e1
-db 0E1h,02h,054h,00h,0Eh,03h,054h,00h,01Bh,03h,054h,00h
+dd offset loc_5402e1
+dd offset loc_54030e
+dd offset loc_54031b
 .text ends
 end

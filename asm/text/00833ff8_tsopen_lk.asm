@@ -3,14 +3,14 @@
 option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
-extern GetFileType:byte
 extern ___doserrno:near
 extern __close_lk:near
 extern __dosmaperr:near
 extern __errno:near
-extern __imp_CloseHandle:byte
-extern __imp_CreateFileA:byte
-extern __imp_GetLastError:byte
+extern __imp__CloseHandle@4:byte
+extern __imp__CreateFileA@28:byte
+extern __imp__GetFileType@4:byte
+extern __imp__GetLastError@0:byte
 extern __lseek_lk:near
 extern __read_lk:near
 extern __set_osfhnd:near
@@ -239,18 +239,18 @@ push eax
 push dword ptr [ebp - 8]
 push dword ptr [ebp - 010h]
 push dword ptr [ebp + 010h]
-call dword ptr ds:[__imp_CreateFileA]
+call dword ptr ds:[__imp__CreateFileA@28]
 mov esi, eax
 cmp esi, ebx
 je short loc_8341f3
 push esi
-call dword ptr ds:[GetFileType]
+call dword ptr ds:[__imp__GetFileType@4]
 test eax, eax
 jne short loc_834202
 push esi
-call dword ptr ds:[__imp_CloseHandle]
+call dword ptr ds:[__imp__CloseHandle@4]
 loc_8341f3:
-call dword ptr ds:[__imp_GetLastError]
+call dword ptr ds:[__imp__GetLastError@0]
 push eax
 call near ptr __dosmaperr
 pop ecx

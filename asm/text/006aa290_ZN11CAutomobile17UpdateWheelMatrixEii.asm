@@ -136,7 +136,8 @@ cmp eax, 5
 mov dword ptr [esp + 0E8h], edi
 mov dword ptr [esp + 020h], edx
 db 0Fh,087h,03h,08h,00h,00h ; ja 0x6aab03
-db 0FFh,024h,085h,034h,0ABh,06Ah,00h ; jmp dword ptr [eax*4 + 0x6aab34]
+db 0FFh,024h,085h ; jmp dword ptr [eax*4 + 0x6aab34]
+dd offset jpt_6AA300
 loc_6aa307:
 test byte ptr [esi + 038Ch], 020h
 mov dword ptr [esp + 018h], 0BF800000h
@@ -747,10 +748,17 @@ pop ebp
 mov dword ptr fs:[0], ecx
 add esp, 0DCh
 ret 8
-db 08Bh,0FFh
+mov edi, edi
 jpt_6AA300:
 dd offset loc_6aa330
-db 092h,0A3h,06Ah,00h,092h,0A3h,06Ah,00h,07h,0A3h,06Ah,00h,057h,0A3h,06Ah,00h
-db 057h,0A3h,06Ah,00h,090h,090h,090h,090h
+dd offset loc_6aa392
+dd offset loc_6aa392
+dd offset loc_6aa307
+dd offset loc_6aa357
+dd offset loc_6aa357
+nop
+nop
+nop
+nop
 .text ends
 end

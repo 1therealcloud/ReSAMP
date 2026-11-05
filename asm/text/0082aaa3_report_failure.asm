@@ -19,6 +19,9 @@ call near ptr sub_833a20
 pop ecx
 pop ecx
 db 0EBh,07h ; jmp 0x82aac7
-db 033h,0C0h,040h,0C3h,08Bh,065h,0E8h
+xor eax, eax
+inc eax
+ret
+mov esp, dword ptr [ebp - 018h]
 .text ends
 end

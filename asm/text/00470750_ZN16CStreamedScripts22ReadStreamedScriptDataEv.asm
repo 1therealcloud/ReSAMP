@@ -10,6 +10,7 @@ public _ZN16CStreamedScripts22ReadStreamedScriptDataEv
 public loc_47078f
 public loc_47079b
 public loc_4707b2
+public loc_4707b7
 public loc_4707d3
 public loc_4707d6
 public loc_4707ff
@@ -51,6 +52,7 @@ lea ebp, [edi + 8]
 loc_4707b2:
 lea eax, [esp + 014h]
 push eax
+loc_4707b7:
 push ebp
 call near ptr strcasecmp
 add esp, 8
@@ -86,6 +88,9 @@ ret
 loc_470805:
 mov eax, ebx
 jmp short loc_4707d6
-db 057h,0EBh,0ABh,0A6h,0A3h,090h,090h
+push edi
+jmp short loc_4707b7
+cmpsb
+db 0A3h,090h,090h
 .text ends
 end

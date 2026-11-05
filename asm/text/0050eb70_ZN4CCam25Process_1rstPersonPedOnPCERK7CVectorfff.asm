@@ -471,7 +471,8 @@ db 0Fh,084h,0CBh,00h,00h,00h ; je 0x50f15f
 movzx eax, word ptr [ebp + 0778h]
 cmp eax, 3
 db 077h,04Dh ; ja 0x50f0ed
-db 0FFh,024h,085h,0DCh,0F3h,050h,00h ; jmp dword ptr [eax*4 + 0x50f3dc]
+db 0FFh,024h,085h ; jmp dword ptr [eax*4 + 0x50f3dc]
+dd offset loc_50f3dc
 loc_50f0a7:
 mov ecx, dword ptr [ebp + 0FCh]
 call near ptr CPlaceable__GetRotation
@@ -711,6 +712,12 @@ add esp, 050h
 ret 010h
 loc_50f3dc:
 dd offset loc_50f0a7
-db 0BAh,0F0h,050h,00h,0CDh,0F0h,050h,00h,0E0h,0F0h,050h,00h,090h,090h,090h,090h
+dd offset loc_50f0ba
+dd offset loc_50f0cd
+dd offset loc_50f0e0
+nop
+nop
+nop
+nop
 .text ends
 end

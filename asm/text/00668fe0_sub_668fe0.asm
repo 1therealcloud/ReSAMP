@@ -61,7 +61,8 @@ mov edi, edx
 mov edx, dword ptr [esi + 0Ch]
 cmp edx, 3
 ja short loc_669009
-db 0FFh,024h,095h,07Ch,090h,066h,00h ; jmp dword ptr [edx*4 + 0x66907c]
+db 0FFh,024h,095h ; jmp dword ptr [edx*4 + 0x66907c]
+dd offset loc_66907c
 loc_669040:
 mov ecx, dword ptr [esi + 028h]
 test cl, 8
@@ -90,9 +91,15 @@ mov dword ptr [esi + 024h], 0
 mov ecx, esi
 pop esi
 db 0E9h,065h,0FFh,0FFh,0FFh ; jmp 0x668fe0
-db 090h
+nop
 loc_66907c:
 dd offset loc_669040
-db 057h,090h,066h,00h,065h,090h,066h,00h,06Ah,090h,066h,00h,090h,090h,090h,090h
+dd offset loc_669057
+dd offset loc_669065
+dd offset loc_66906a
+nop
+nop
+nop
+nop
 .text ends
 end

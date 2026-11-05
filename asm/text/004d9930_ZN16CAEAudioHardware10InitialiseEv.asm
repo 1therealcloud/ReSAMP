@@ -16,9 +16,9 @@ extern _ZN19CAESmoothFadeThread5StartEv:near
 extern _ZN19CAEStreamingChannel10InitialiseEv:near
 extern _ZN19CAEStreamingChannelC2Et:near
 extern _Znwj:near
-extern __imp_CoInitialize:byte
-extern __imp_EAX_6:byte
-extern __imp_Sleep:byte
+extern __imp__CoInitialize@4:byte
+extern __imp__EAXDirectSoundCreate8@12:byte
+extern __imp__Sleep@4:byte
 extern _eh_handler_4d9930:near
 extern _startUtraxThread:near
 extern dummy_4DFB10:near
@@ -114,12 +114,12 @@ ret
 loc_4d99df:
 push ebp
 push ebx
-call dword ptr ds:[__imp_CoInitialize]
+call dword ptr ds:[__imp__CoInitialize@4]
 push ebx
 lea ebp, [esi + 0DA0h]
 push ebp
 push ebx
-call dword ptr ds:[__imp_EAX_6]
+call dword ptr ds:[__imp__EAXDirectSoundCreate8@12]
 test eax, eax
 jge short loc_4d9a0f
 loc_4d99fa:
@@ -248,7 +248,7 @@ test al, al
 je short loc_4d9bb0
 mov ecx, offset userTracksStuff
 call near ptr _startUtraxThread
-mov edi, dword ptr ds:[__imp_Sleep]
+mov edi, dword ptr ds:[__imp__Sleep@4]
 db 08Dh,09Bh,00h,00h,00h,00h ; lea ebx, [ebx]
 loc_4d9b90:
 mov eax, dword ptr ds:[unk_b6b988]

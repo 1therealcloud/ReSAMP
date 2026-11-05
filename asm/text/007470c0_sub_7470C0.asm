@@ -3,7 +3,7 @@
 option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
-extern __imp_GetKeyState:byte
+extern __imp__GetKeyState@4:byte
 public _sub_7470C0
 public loc_7470f8
 public loc_7470fc
@@ -20,7 +20,7 @@ je short loc_7470fc
 dec eax
 jne short loc_747127
 push 0A1h
-call dword ptr ds:[__imp_GetKeyState]
+call dword ptr ds:[__imp__GetKeyState@4]
 mov cl, byte ptr [esp + 010h]
 shr eax, 0Fh
 and eax, 1
@@ -33,7 +33,7 @@ pop esi
 ret
 loc_7470fc:
 push 0A0h
-call dword ptr ds:[__imp_GetKeyState]
+call dword ptr ds:[__imp__GetKeyState@4]
 mov cl, byte ptr [esp + 010h]
 shr eax, 0Fh
 and eax, 1

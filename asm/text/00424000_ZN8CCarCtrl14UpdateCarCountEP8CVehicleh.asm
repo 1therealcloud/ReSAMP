@@ -35,7 +35,8 @@ db 075h,054h ; jne 0x424069
 dec eax
 cmp eax, 3
 db 0Fh,087h,0A9h,00h,00h,00h ; ja 0x4240c8
-db 0FFh,024h,085h,0CCh,040h,042h,00h ; jmp dword ptr [eax*4 + 0x4240cc]
+db 0FFh,024h,085h ; jmp dword ptr [eax*4 + 0x4240cc]
+dd offset loc_4240cc
 loc_424026:
 test byte ptr [ecx + 0428h], 1
 je short loc_424035
@@ -63,7 +64,8 @@ loc_424069:
 dec eax
 cmp eax, 3
 db 077h,059h ; ja 0x4240c8
-db 0FFh,024h,085h,0DCh,040h,042h,00h ; jmp dword ptr [eax*4 + 0x4240dc]
+db 0FFh,024h,085h ; jmp dword ptr [eax*4 + 0x4240dc]
+dd offset loc_4240dc
 loc_424076:
 test byte ptr [ecx + 0428h], 1
 je short loc_42408d
@@ -91,12 +93,20 @@ jns short loc_4240c8
 mov dword ptr ds:[_ZN8CCarCtrl20NumPermanentVehiclesE], edx
 loc_4240c8:
 ret
-db 08Dh,049h,00h
+db 08Dh,049h,00h ; lea ecx, [ecx]
 loc_4240cc:
 dd offset loc_424026
-db 03Ch,040h,042h,00h,05Bh,040h,042h,00h,062h,040h,042h,00h
+dd offset loc_42403c
+dd offset loc_42405b
+dd offset loc_424062
 loc_4240dc:
 dd offset loc_424076
-db 09Ch,040h,042h,00h,0ABh,040h,042h,00h,0BAh,040h,042h,00h,090h,090h,090h,090h
+dd offset loc_42409c
+dd offset loc_4240ab
+dd offset loc_4240ba
+nop
+nop
+nop
+nop
 .text ends
 end

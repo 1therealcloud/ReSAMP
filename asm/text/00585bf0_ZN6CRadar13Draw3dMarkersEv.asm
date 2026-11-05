@@ -95,7 +95,8 @@ and eax, 0Fh
 dec eax
 cmp eax, 6
 db 0Fh,087h,05Bh,03h,00h,00h ; ja 0x585fa2
-db 0FFh,024h,085h,0C4h,05Fh,058h,00h ; jmp dword ptr [eax*4 + 0x585fc4]
+db 0FFh,024h,085h ; jmp dword ptr [eax*4 + 0x585fc4]
+dd offset loc_585fc4
 loc_585c4e:
 call near ptr _ZN11CTheScripts18IsPlayerOnAMissionEv
 test al, al
@@ -403,10 +404,14 @@ pop ebp
 pop ebx
 add esp, 038h
 ret
-db 08Bh,0FFh
+mov edi, edi
 loc_585fc4:
 dd offset loc_585cee
-db 0B4h,05Dh,058h,00h,06Fh,05Eh,058h,00h,0A2h,05Fh,058h,00h,04Eh,05Ch,058h,00h
-db 0A2h,05Fh,058h,00h,06Fh,05Eh,058h,00h
+dd offset loc_585db4
+dd offset loc_585e6f
+dd offset loc_585fa2
+dd offset loc_585c4e
+dd offset loc_585fa2
+dd offset loc_585e6f
 .text ends
 end

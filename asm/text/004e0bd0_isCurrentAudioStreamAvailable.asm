@@ -6,8 +6,8 @@ assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
 extern String2:byte
 extern _ZN8CFileMgr8OpenFileEPKcS1_:near
 extern _ZN8CFileMgr9CloseFileEi:near
-extern __imp_lstrcatA:byte
-extern __imp_lstrcpyA:byte
+extern __imp__lstrcatA@8:byte
+extern __imp__lstrcpyA@8:byte
 extern _getDvdGamePath:near
 extern aR:byte
 public _isCurrentAudioStreamAvailable
@@ -25,8 +25,8 @@ push edi
 push eax
 lea eax, [esp + 0Ch]
 push eax
-call dword ptr ds:[__imp_lstrcpyA]
-mov edi, dword ptr ds:[__imp_lstrcatA]
+call dword ptr ds:[__imp__lstrcpyA@8]
+mov edi, dword ptr ds:[__imp__lstrcatA@8]
 push offset String2
 lea ecx, [esp + 0Ch]
 push ecx

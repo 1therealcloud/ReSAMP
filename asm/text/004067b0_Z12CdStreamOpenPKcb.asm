@@ -3,8 +3,8 @@
 option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
-extern __imp_CreateFileA:byte
-extern __imp_SetLastError:byte
+extern __imp__CreateFileA@28:byte
+extern __imp__SetLastError@4:byte
 extern _streamCreateFlags:byte
 extern _streamHandles:byte
 extern _streamNames:byte
@@ -83,7 +83,7 @@ loc_406836:
 add esi, 7
 loc_406839:
 push 0
-call dword ptr ds:[__imp_SetLastError]
+call dword ptr ds:[__imp__SetLastError@4]
 mov eax, dword ptr ds:[_streamCreateFlags]
 mov edi, dword ptr [esp + 0Ch]
 push 0
@@ -94,7 +94,7 @@ push 0
 push 1
 push 080000000h
 push edi
-call dword ptr ds:[__imp_CreateFileA]
+call dword ptr ds:[__imp__CreateFileA@28]
 cmp eax, -1
 mov dword ptr [esi*4 + _streamHandles], eax
 jne short loc_406875

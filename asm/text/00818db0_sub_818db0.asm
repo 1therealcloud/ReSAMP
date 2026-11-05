@@ -21,22 +21,76 @@ call dword ptr ds:[unk_8e2a08]
 loc_818dbf:
 mov eax, 0150008h
 jmp dword ptr ds:[unk_8e2a0c]
-db 0CCh,0CCh,0CCh,0CCh,0CCh,0CCh,0A1h,08h,02Ah,08Eh,00h,0Bh,0C0h,074h,06h,0FFh
-db 015h,08h,02Ah,08Eh,00h
+int 3
+int 3
+int 3
+int 3
+int 3
+int 3
+mov eax, dword ptr ds:[unk_8e2a08]
+or eax, eax
+je short loc_818ddf
+call dword ptr ds:[unk_8e2a08]
 loc_818ddf:
-db 0B8h,09h,00h,015h,00h,0FFh,025h,0Ch,02Ah,08Eh,00h,0CCh,0CCh,0CCh,0CCh,0CCh
-db 0CCh,0A1h,08h,02Ah,08Eh,00h,0Bh,0C0h,074h,06h,0FFh,015h,08h,02Ah,08Eh,00h
+mov eax, 0150009h
+jmp dword ptr ds:[unk_8e2a0c]
+int 3
+int 3
+int 3
+int 3
+int 3
+int 3
+mov eax, dword ptr ds:[unk_8e2a08]
+or eax, eax
+je short loc_818dff
+call dword ptr ds:[unk_8e2a08]
 loc_818dff:
-db 0B8h,0Ah,00h,015h,00h,0FFh,025h,0Ch,02Ah,08Eh,00h,0CCh,0CCh,0CCh,0CCh,0CCh
-db 0CCh,0A1h,08h,02Ah,08Eh,00h,0Bh,0C0h,074h,06h,0FFh,015h,08h,02Ah,08Eh,00h
+mov eax, 015000Ah
+jmp dword ptr ds:[unk_8e2a0c]
+int 3
+int 3
+int 3
+int 3
+int 3
+int 3
+mov eax, dword ptr ds:[unk_8e2a08]
+or eax, eax
+je short loc_818e1f
+call dword ptr ds:[unk_8e2a08]
 loc_818e1f:
-db 0B8h,0Bh,00h,015h,00h,0FFh,025h,0Ch,02Ah,08Eh,00h,0CCh,0CCh,0CCh,0CCh,0CCh
-db 0CCh,0A1h,08h,02Ah,08Eh,00h,0Bh,0C0h,074h,06h,0FFh,015h,08h,02Ah,08Eh,00h
+mov eax, 015000Bh
+jmp dword ptr ds:[unk_8e2a0c]
+int 3
+int 3
+int 3
+int 3
+int 3
+int 3
+mov eax, dword ptr ds:[unk_8e2a08]
+or eax, eax
+je short loc_818e3f
+call dword ptr ds:[unk_8e2a08]
 loc_818e3f:
-db 0B8h,0Ch,00h,015h,00h,0FFh,025h,0Ch,02Ah,08Eh,00h,0CCh,0CCh,0CCh,0CCh,0CCh
-db 0CCh,0A1h,08h,02Ah,08Eh,00h,0Bh,0C0h,074h,06h,0FFh,015h,08h,02Ah,08Eh,00h
+mov eax, 015000Ch
+jmp dword ptr ds:[unk_8e2a0c]
+int 3
+int 3
+int 3
+int 3
+int 3
+int 3
+mov eax, dword ptr ds:[unk_8e2a08]
+or eax, eax
+je short loc_818e5f
+call dword ptr ds:[unk_8e2a08]
 loc_818e5f:
-db 0B8h,0Dh,00h,015h,00h,0FFh,025h,0Ch,02Ah,08Eh,00h,0CCh,0CCh,0CCh,0CCh,0CCh
-db 0CCh
+mov eax, 015000Dh
+jmp dword ptr ds:[unk_8e2a0c]
+int 3
+int 3
+int 3
+int 3
+int 3
+int 3
 .text ends
 end

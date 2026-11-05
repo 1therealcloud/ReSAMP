@@ -45,7 +45,8 @@ cmp eax, 012h
 db 0Fh,087h,08Ch,00h,00h,00h ; ja 0x611631
 db 0Fh,0B6h,080h ; movzx eax, byte ptr [eax + 0x611650]
 dd offset loc_611650
-db 0FFh,024h,085h,034h,016h,061h,00h ; jmp dword ptr [eax*4 + 0x611634]
+db 0FFh,024h,085h ; jmp dword ptr [eax*4 + 0x611634]
+dd offset loc_611634
 loc_6115b3:
 inc dword ptr ds:[_ZN11CPopulation14ms_nNumCivMaleE]
 ret
@@ -75,7 +76,8 @@ cmp eax, 012h
 db 077h,038h ; ja 0x611631
 db 0Fh,0B6h,090h ; movzx edx, byte ptr [eax + 0x611680]
 dd offset loc_611680
-db 0FFh,024h,095h,064h,016h,061h,00h ; jmp dword ptr [edx*4 + 0x611664]
+db 0FFh,024h,095h ; jmp dword ptr [edx*4 + 0x611664]
+dd offset loc_611664
 loc_611607:
 dec dword ptr ds:[_ZN11CPopulation10ms_nNumCopE]
 ret
@@ -95,18 +97,26 @@ loc_61162b:
 dec dword ptr ds:[_ZN11CPopulation16ms_nNumCivFemaleE]
 loc_611631:
 ret
-db 08Bh,0FFh
+mov edi, edi
 loc_611634:
 dd offset loc_6115b3
-db 0D7h,015h,061h,00h,0BAh,015h,061h,00h,0C8h,015h,061h,00h,0D0h,015h,061h,00h
-db 0C1h,015h,061h,00h,031h,016h,061h,00h
+dd offset loc_6115d7
+dd offset loc_6115ba
+dd offset loc_6115c8
+dd offset loc_6115d0
+dd offset loc_6115c1
+dd offset loc_611631
 loc_611650:
 db 00h,01h,02h,03h,03h,03h,03h,03h,03h,03h,03h,03h,03h,04h,05h,05h
 db 00h,06h,01h,090h
 loc_611664:
 dd offset loc_611624
-db 02Bh,016h,061h,00h,07h,016h,061h,00h,015h,016h,061h,00h,01Dh,016h,061h,00h
-db 0Eh,016h,061h,00h,031h,016h,061h,00h
+dd offset loc_61162b
+dd offset loc_611607
+dd offset loc_611615
+dd offset loc_61161d
+dd offset loc_61160e
+dd offset loc_611631
 loc_611680:
 db 00h,01h,02h,03h,03h,03h,03h,03h,03h,03h,03h,03h,03h,04h,05h,05h
 db 00h,06h,01h,090h,090h,090h,090h,090h,090h,090h,090h,090h,090h,090h,090h,090h

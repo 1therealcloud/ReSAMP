@@ -19,6 +19,10 @@ add eax, 8
 dec ecx
 jne short loc_47096f
 ret
-db 0C3h,090h,090h,090h,090h
+ret
+nop
+nop
+nop
+nop
 .text ends
 end

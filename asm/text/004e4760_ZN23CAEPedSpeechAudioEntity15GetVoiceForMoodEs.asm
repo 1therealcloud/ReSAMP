@@ -25,7 +25,8 @@ movsx ecx, word ptr [esp + 0Ch]
 add esp, 8
 cmp ecx, 9
 db 077h,037h ; ja 0x4e47ad
-db 0FFh,024h,08Dh,0B4h,047h,04Eh,00h ; jmp dword ptr [ecx*4 + 0x4e47b4]
+db 0FFh,024h,08Dh ; jmp dword ptr [ecx*4 + 0x4e47b4]
+dd offset loc_4e47b4
 loc_4e477d:
 add eax, 2
 ret 4
@@ -54,11 +55,21 @@ loc_4e47ad:
 add eax, 0Ah
 loc_4e47b0:
 ret 4
-db 090h
+nop
 loc_4e47b4:
 dd offset loc_4e47b0
-db 07Dh,047h,04Eh,00h,083h,047h,04Eh,00h,089h,047h,04Eh,00h,08Fh,047h,04Eh,00h
-db 0ADh,047h,04Eh,00h,095h,047h,04Eh,00h,09Bh,047h,04Eh,00h,0A1h,047h,04Eh,00h
-db 0A7h,047h,04Eh,00h,090h,090h,090h,090h
+dd offset loc_4e477d
+dd offset loc_4e4783
+dd offset loc_4e4789
+dd offset loc_4e478f
+dd offset loc_4e47ad
+dd offset loc_4e4795
+dd offset loc_4e479b
+dd offset loc_4e47a1
+dd offset loc_4e47a7
+nop
+nop
+nop
+nop
 .text ends
 end

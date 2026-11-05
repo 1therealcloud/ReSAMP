@@ -39,7 +39,8 @@ movsx eax, word ptr [esp + 8]
 dec eax
 cmp eax, 4
 db 0Fh,087h,0B1h,00h,00h,00h ; ja 0x4f5dc0
-db 0FFh,024h,085h,030h,05Eh,04Fh,00h ; jmp dword ptr [eax*4 + 0x4f5e30]
+db 0FFh,024h,085h ; jmp dword ptr [eax*4 + 0x4f5e30]
+dd offset loc_4f5e30
 loc_4f5d16:
 fld dword ptr ds:[unk_b6ba64]
 mov eax, dword ptr [esp + 4]
@@ -121,10 +122,24 @@ fmul dword ptr [ecx + 0248h]
 faddp st(1), st(0)
 loc_4f5e2a:
 ret 8
-db 08Dh,049h,00h
+db 08Dh,049h,00h ; lea ecx, [ecx]
 loc_4f5e30:
 dd offset loc_4f5d16
-db 02Eh,05Dh,04Fh,00h,05Ch,05Dh,04Fh,00h,082h,05Dh,04Fh,00h,0B1h,05Dh,04Fh,00h
-db 090h,090h,090h,090h,090h,090h,090h,090h,090h,090h,090h,090h
+dd offset loc_4f5d2e
+dd offset loc_4f5d5c
+dd offset loc_4f5d82
+dd offset loc_4f5db1
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
 .text ends
 end

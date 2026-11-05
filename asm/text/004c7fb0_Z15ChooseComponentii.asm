@@ -18,7 +18,8 @@ dec eax
 cmp eax, 3
 push esi
 db 077h,06Ah ; ja 0x4c8025
-db 0FFh,024h,085h,02Ch,080h,04Ch,00h ; jmp dword ptr [eax*4 + 0x4c802c]
+db 0FFh,024h,085h ; jmp dword ptr [eax*4 + 0x4c802c]
+dd offset loc_4c802c
 loc_4c7fc2:
 mov esi, dword ptr [esp + 0Ch]
 push esi
@@ -59,9 +60,15 @@ loc_4c8025:
 or eax, 0FFFFFFFFh
 pop esi
 ret
-db 08Bh,0FFh
+mov edi, edi
 loc_4c802c:
 dd offset loc_4c7fc2
-db 0C2h,07Fh,04Ch,00h,0E5h,07Fh,04Ch,00h,0Fh,080h,04Ch,00h,090h,090h,090h,090h
+dd offset loc_4c7fc2
+dd offset loc_4c7fe5
+dd offset loc_4c800f
+nop
+nop
+nop
+nop
 .text ends
 end

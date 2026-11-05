@@ -3,7 +3,7 @@
 option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
-extern __imp_EnterCriticalSection:byte
+extern __imp__EnterCriticalSection@4:byte
 extern __lock:near
 extern unk_8e2c30:byte
 extern unk_8e2e90:byte
@@ -27,7 +27,7 @@ ret
 loc_823fc6:
 add eax, 020h
 push eax
-call dword ptr ds:[__imp_EnterCriticalSection]
+call dword ptr ds:[__imp__EnterCriticalSection@4]
 ret
 .text ends
 end

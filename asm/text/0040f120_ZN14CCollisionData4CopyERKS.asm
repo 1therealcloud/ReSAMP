@@ -6,6 +6,7 @@ assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
 extern ColBox__copyFrom:near
 extern _ZN10CMemoryMgr4FreeEPv:near
 extern _ZN10CMemoryMgr6MallocEj:near
+extern sub_407ad0:near
 public _ZN14CCollisionData4CopyERKS_
 public loc_40f146
 public loc_40f14f
@@ -535,7 +536,20 @@ mov eax, ebp
 pop ebp
 pop ebx
 ret 4
-db 0E9h,0D9h,015h,0FFh,0FFh,0E9h,0A7h,085h,0FFh,0FFh,0EBh,096h,090h,090h,090h,090h
-db 090h,090h,090h,090h,090h,090h,090h,090h
+db 0E9h,0D9h,015h,0FFh,0FFh ; jmp 0x400b56
+jmp near ptr sub_407ad0+89
+jmp short _ZN14CCollisionData4CopyERKS_+1018
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
 .text ends
 end

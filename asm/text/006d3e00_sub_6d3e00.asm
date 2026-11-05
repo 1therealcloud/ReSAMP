@@ -36,7 +36,8 @@ cmp eax, 097h
 db 077h,054h ; ja 0x6d3e64
 db 0Fh,0B6h,080h ; movzx eax, byte ptr [eax + 0x6d3e98]
 dd offset loc_6d3e98
-db 0FFh,024h,085h,06Ch,03Eh,06Dh,00h ; jmp dword ptr [eax*4 + 0x6d3e6c]
+db 0FFh,024h,085h ; jmp dword ptr [eax*4 + 0x6d3e6c]
+dd offset loc_6d3e6c
 loc_6d3e1e:
 fld dword ptr ds:[unk_871e00]
 ret
@@ -70,12 +71,19 @@ ret
 loc_6d3e64:
 fld dword ptr ds:[fZero]
 ret
-db 090h
+nop
 loc_6d3e6c:
 dd offset loc_6d3e1e
-db 025h,03Eh,06Dh,00h,05Dh,03Eh,06Dh,00h,02Ch,03Eh,06Dh,00h,041h,03Eh,06Dh,00h
-db 048h,03Eh,06Dh,00h,033h,03Eh,06Dh,00h,04Fh,03Eh,06Dh,00h,056h,03Eh,06Dh,00h
-db 03Ah,03Eh,06Dh,00h,064h,03Eh,06Dh,00h
+dd offset loc_6d3e25
+dd offset loc_6d3e5d
+dd offset loc_6d3e2c
+dd offset loc_6d3e41
+dd offset loc_6d3e48
+dd offset loc_6d3e33
+dd offset loc_6d3e4f
+dd offset loc_6d3e56
+dd offset loc_6d3e3a
+dd offset loc_6d3e64
 loc_6d3e98:
 db 00h,0Ah,0Ah,0Ah,0Ah,0Ah,0Ah,0Ah,0Ah,0Ah,0Ah,0Ah,0Ah,0Ah,0Ah,0Ah
 db 0Ah,0Ah,0Ah,0Ah,0Ah,0Ah,01h,0Ah,0Ah,0Ah,0Ah,0Ah,0Ah,0Ah,0Ah,0Ah

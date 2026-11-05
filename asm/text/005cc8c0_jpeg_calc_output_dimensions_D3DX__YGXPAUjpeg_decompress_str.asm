@@ -38,7 +38,8 @@ cmp eax, ecx
 mov dword ptr [esi + 060h], edx
 mov edx, 1
 db 077h,01Ah ; ja 0x5cc91f
-db 0FFh,024h,085h,03Ch,0C9h,05Ch,00h ; jmp dword ptr [eax*4 + 0x5cc93c]
+db 0FFh,024h,085h ; jmp dword ptr [eax*4 + 0x5cc93c]
+dd offset loc_5cc93c
 loc_5cc90c:
 mov dword ptr [esi + 064h], edx
 jmp short loc_5cc925
@@ -62,9 +63,12 @@ loc_5cc934:
 mov dword ptr [esi + 068h], eax
 pop esi
 ret
-db 08Dh,049h,00h
+db 08Dh,049h,00h ; lea ecx, [ecx]
 loc_5cc93c:
 dd offset loc_5cc90c
-db 01Ah,0C9h,05Ch,00h,011h,0C9h,05Ch,00h,01Ah,0C9h,05Ch,00h,01Ah,0C9h,05Ch,00h
+dd offset loc_5cc91a
+dd offset loc_5cc911
+dd offset loc_5cc91a
+dd offset loc_5cc91a
 .text ends
 end

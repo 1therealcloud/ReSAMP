@@ -4,6 +4,7 @@ option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
 public _MD5Transform
+public loc_401fb6
 .text segment byte public use32 'CODE'
 _MD5Transform:
 push ebp
@@ -1108,8 +1109,8 @@ add dword ptr [ecx + 8], eax
 mov eax, dword ptr [ebp - 010h]
 mov ecx, dword ptr [ebp + 8]
 add dword ptr [ecx + 0Ch], eax
-jmp short L_401fb6
-L_401fb6:
+jmp short loc_401fb6
+loc_401fb6:
 pop edi
 pop esi
 pop ebx

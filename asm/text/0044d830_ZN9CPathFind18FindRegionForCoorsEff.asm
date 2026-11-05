@@ -7,6 +7,7 @@ extern __ftol2:near
 extern unk_859a8c:byte
 extern unk_859a90:byte
 public _ZN9CPathFind18FindRegionForCoorsEff
+public loc_44d857
 public loc_44d85c
 public loc_44d885
 .text segment byte public use32 'CODE'
@@ -24,6 +25,7 @@ and ecx, eax
 mov esi, ecx
 cmp esi, 7
 jl short loc_44d85c
+loc_44d857:
 mov esi, 7
 loc_44d85c:
 fld dword ptr [esp + 0Ch]

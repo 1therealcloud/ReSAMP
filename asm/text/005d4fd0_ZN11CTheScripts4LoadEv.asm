@@ -204,7 +204,8 @@ mov eax, dword ptr [esp + 030h]
 add esp, 010h
 cmp eax, 4
 db 077h,07Ch ; ja 0x5d51e8
-db 0FFh,024h,085h,0A4h,053h,05Dh,00h ; jmp dword ptr [eax*4 + 0x5d53a4]
+db 0FFh,024h,085h ; jmp dword ptr [eax*4 + 0x5d53a4]
+dd offset loc_5d53a4
 loc_5d5173:
 mov dword ptr [esi + _ZN11CTheScripts24InvisibilitySettingArrayE], ebp
 jmp short loc_5d51e8
@@ -408,10 +409,20 @@ pop ebp
 pop ebx
 add esp, 024h
 ret
-db 08Dh,049h,00h
+db 08Dh,049h,00h ; lea ecx, [ecx]
 loc_5d53a4:
 dd offset loc_5d5173
-db 07Bh,051h,05Dh,00h,081h,051h,05Dh,00h,09Dh,051h,05Dh,00h,0C1h,051h,05Dh,00h
-db 090h,090h,090h,090h,090h,090h,090h,090h
+dd offset loc_5d517b
+dd offset loc_5d5181
+dd offset loc_5d519d
+dd offset loc_5d51c1
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
 .text ends
 end

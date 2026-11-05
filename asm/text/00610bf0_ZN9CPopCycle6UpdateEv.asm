@@ -34,7 +34,8 @@ mov cl, byte ptr ds:[_ZN6CClock18ms_nGameClockHoursE]
 sub esp, 0Ch
 cmp eax, 7
 db 077h,039h ; ja 0x610c3e
-db 0FFh,024h,085h,0Ch,0Dh,061h,00h ; jmp dword ptr [eax*4 + 0x610d0c]
+db 0FFh,024h,085h ; jmp dword ptr [eax*4 + 0x610d0c]
+dd offset loc_610d0c
 loc_610c0c:
 mov dword ptr ds:[unk_c0bc70], 1
 jmp short loc_610c3e
@@ -114,10 +115,19 @@ setg dl
 mov byte ptr ds:[unk_c0bc5c], dl
 add esp, 0Ch
 ret
-db 08Dh,049h,00h
+db 08Dh,049h,00h ; lea ecx, [ecx]
 loc_610d0c:
 dd offset loc_610c0c
-db 018h,0Ch,061h,00h,026h,0Ch,061h,00h,026h,0Ch,061h,00h,026h,0Ch,061h,00h
-db 026h,0Ch,061h,00h,032h,0Ch,061h,00h,0Ch,0Ch,061h,00h,090h,090h,090h,090h
+dd offset loc_610c18
+dd offset loc_610c26
+dd offset loc_610c26
+dd offset loc_610c26
+dd offset loc_610c26
+dd offset loc_610c32
+dd offset loc_610c0c
+nop
+nop
+nop
+nop
 .text ends
 end

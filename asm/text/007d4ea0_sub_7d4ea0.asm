@@ -19,6 +19,7 @@ test ecx, ecx
 db 074h,0Bh ; je 0x7d4ec9
 add eax, 05Ah
 mov dword ptr [ecx], eax
-db 0B8h,020h,00h,00h,00h,0C3h
+mov eax, 020h
+ret
 .text ends
 end

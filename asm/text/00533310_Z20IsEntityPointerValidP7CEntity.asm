@@ -27,7 +27,8 @@ mov cl, byte ptr [eax + 036h]
 and ecx, 7
 cmp ecx, 6
 db 077h,037h ; ja 0x53335c
-db 0FFh,024h,08Dh,060h,033h,053h,00h ; jmp dword ptr [ecx*4 + 0x533360]
+db 0FFh,024h,08Dh ; jmp dword ptr [ecx*4 + 0x533360]
+dd offset loc_533360
 loc_53332c:
 mov dword ptr [esp + 4], eax
 jmp near ptr _Z22IsBuildingPointerValidP9CBuilding
@@ -49,10 +50,18 @@ ret
 loc_53335c:
 xor al, al
 ret
-db 090h
+nop
 loc_533360:
 dd offset loc_53335c
-db 02Ch,033h,053h,00h,035h,033h,053h,00h,03Eh,033h,053h,00h,047h,033h,053h,00h
-db 050h,033h,053h,00h,059h,033h,053h,00h,090h,090h,090h,090h
+dd offset loc_53332c
+dd offset loc_533335
+dd offset loc_53333e
+dd offset loc_533347
+dd offset loc_533350
+dd offset loc_533359
+nop
+nop
+nop
+nop
 .text ends
 end

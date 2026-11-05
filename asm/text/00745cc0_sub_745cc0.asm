@@ -8,9 +8,9 @@ extern GetVideoModeStringArray_:near
 extern Resolutions:near
 extern _Z24RwEngineGetNumVideoModesv:near
 extern _Z27RwEngineGetCurrentVideoModev:near
-extern __imp_GetDlgItem:byte
-extern __imp_SendMessageA:byte
-extern __imp_SetFocus:byte
+extern __imp__GetDlgItem@8:byte
+extern __imp__SendMessageA@16:byte
+extern __imp__SetFocus@4:byte
 extern monitorCount:byte
 extern subsystemInfo:byte
 extern uiAdapter:byte
@@ -29,7 +29,7 @@ push ebx
 push ebp
 push esi
 push edi
-mov edi, dword ptr ds:[__imp_GetDlgItem]
+mov edi, dword ptr ds:[__imp__GetDlgItem@8]
 mov esi, eax
 push 03E8h
 push esi
@@ -38,7 +38,7 @@ push 03E9h
 push esi
 mov ebp, eax
 call edi
-mov edi, dword ptr ds:[__imp_SendMessageA]
+mov edi, dword ptr ds:[__imp__SendMessageA@16]
 mov dword ptr [esp + 010h], eax
 mov eax, dword ptr ds:[monitorCount]
 xor esi, esi
@@ -114,7 +114,7 @@ push 014Eh
 push ebx
 call edi
 push ebp
-call dword ptr ds:[__imp_SetFocus]
+call dword ptr ds:[__imp__SetFocus@4]
 pop edi
 pop esi
 pop ebp

@@ -3,7 +3,7 @@
 option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
-extern __imp_WaitForSingleObjectEx:byte
+extern __imp__WaitForSingleObjectEx@12:byte
 extern _overlappedIO:byte
 extern _streamingInitialized:byte
 extern _streams:byte
@@ -48,7 +48,7 @@ mov eax, dword ptr [ecx + 018h]
 db 068h,01h,00h,00h,00h ; push 1
 push 0
 push eax
-call dword ptr ds:[__imp_WaitForSingleObjectEx]
+call dword ptr ds:[__imp__WaitForSingleObjectEx@12]
 neg eax
 sbb eax, eax
 and eax, 0FFh

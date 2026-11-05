@@ -18,8 +18,8 @@ extern _Z24RwEngineGetNumVideoModesv:near
 extern _Z24RwEngineGetSubSystemInfoP15RwSubSystemInfoi:near
 extern _Z24RwEngineGetVideoModeInfoP11RwVideoModei:near
 extern _Z27RwEngineGetCurrentSubSystemv:near
-extern __imp_DialogBoxParamA:byte
-extern __imp_MessageBoxA:byte
+extern __imp__DialogBoxParamA@20:byte
+extern __imp__MessageBoxA@16:byte
 extern _videoModeNotSelected:byte
 extern monitorCount:byte
 extern multiMonitor_?:byte
@@ -114,7 +114,7 @@ push offset DialogFunc
 push ebp
 push 068h
 push ebx
-call dword ptr ds:[__imp_DialogBoxParamA]
+call dword ptr ds:[__imp__DialogBoxParamA@20]
 test eax, eax
 je near ptr loc_7463d4
 loc_74624f:
@@ -232,7 +232,7 @@ push 0
 push offset _GtaAppName
 push offset Text
 push 0
-call dword ptr ds:[__imp_MessageBoxA]
+call dword ptr ds:[__imp__MessageBoxA@16]
 loc_7463d4:
 pop edi
 pop esi

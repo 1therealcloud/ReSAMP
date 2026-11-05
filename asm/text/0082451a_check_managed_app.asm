@@ -3,7 +3,7 @@
 option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
-extern __imp_GetModuleHandleA:byte
+extern __imp__GetModuleHandleA@4:byte
 public _check_managed_app
 public loc_824548
 public loc_82454b
@@ -13,7 +13,7 @@ public loc_82456f
 .text segment byte public use32 'CODE'
 _check_managed_app:
 push 0
-call dword ptr ds:[__imp_GetModuleHandleA]
+call dword ptr ds:[__imp__GetModuleHandleA@4]
 cmp word ptr [eax], 05A4Dh
 jne short loc_824548
 mov ecx, dword ptr [eax + 03Ch]

@@ -143,6 +143,9 @@ pop ebp
 pop ebx
 add esp, 0Ch
 ret 8
-db 04Ch,09Bh,0FBh,0FFh,0BCh,090h,090h,090h,090h,090h,090h,090h,090h,090h,090h
+dec esp
+wait
+sti
+db 0FFh,0BCh,090h,090h,090h,090h,090h,090h,090h,090h,090h,090h
 .text ends
 end

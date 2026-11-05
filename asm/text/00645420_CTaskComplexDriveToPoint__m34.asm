@@ -126,7 +126,8 @@ loc_64550d:
 mov eax, dword ptr [esi + 030h]
 cmp eax, 3
 db 077h,076h ; ja 0x64558b
-db 0FFh,024h,085h,094h,055h,064h,00h ; jmp dword ptr [eax*4 + 0x645594]
+db 0FFh,024h,085h ; jmp dword ptr [eax*4 + 0x645594]
+dd offset loc_645594
 loc_64551c:
 mov edx, dword ptr [esi + 018h]
 mov eax, dword ptr [esi + 0Ch]
@@ -194,7 +195,20 @@ pop ebx
 ret 4
 loc_645594:
 dd offset loc_64551c
-db 058h,055h,064h,00h,03Ah,055h,064h,00h,076h,055h,064h,00h,090h,090h,090h,090h
-db 090h,090h,090h,090h,090h,090h,090h,090h
+dd offset loc_645558
+dd offset loc_64553a
+dd offset loc_645576
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
 .text ends
 end

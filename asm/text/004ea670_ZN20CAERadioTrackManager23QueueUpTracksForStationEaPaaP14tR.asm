@@ -36,7 +36,8 @@ push ebx
 push esi
 push edi
 db 0Fh,087h,08Eh,02h,00h,00h ; ja 0x4ea90f
-db 0FFh,024h,085h,018h,0A9h,04Eh,00h ; jmp dword ptr [eax*4 + 0x4ea918]
+db 0FFh,024h,085h ; jmp dword ptr [eax*4 + 0x4ea918]
+dd offset loc_4ea918
 loc_4ea688:
 mov ebx, dword ptr [esp + 010h]
 cmp bl, 0Ch
@@ -265,10 +266,13 @@ pop esi
 mov al, 1
 pop ebx
 ret 010h
-db 090h
+nop
 loc_4ea918:
 dd offset loc_4ea871
-db 0ADh,0A8h,04Eh,00h,0DBh,0A8h,04Eh,00h,032h,0A7h,04Eh,00h,088h,0A6h,04Eh,00h
-db 0Ah,0A8h,04Eh,00h
+dd offset loc_4ea8ad
+dd offset loc_4ea8db
+dd offset loc_4ea732
+dd offset loc_4ea688
+dd offset loc_4ea80a
 .text ends
 end

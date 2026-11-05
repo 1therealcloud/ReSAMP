@@ -3,9 +3,9 @@
 option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
-extern __imp_RegCloseKey:byte
-extern __imp_RegCreateKeyExA:byte
-extern __imp_RegOpenKeyExA:byte
+extern __imp__RegCloseKey@4:byte
+extern __imp__RegCreateKeyExA@36:byte
+extern __imp__RegOpenKeyExA@20:byte
 extern aGtaSanAndreas:byte
 extern aRockstarNorthLt:byte
 extern aSoftware:byte
@@ -26,10 +26,10 @@ push 080000001h
 mov dword ptr [esp + 020h], 0
 mov dword ptr [esp + 018h], 0
 mov dword ptr [esp + 01Ch], 0
-call dword ptr ds:[__imp_RegOpenKeyExA]
+call dword ptr ds:[__imp__RegOpenKeyExA@20]
 test eax, eax
 jne short loc_744e74
-mov esi, dword ptr ds:[__imp_RegCreateKeyExA]
+mov esi, dword ptr ds:[__imp__RegCreateKeyExA@36]
 lea ecx, [esp + 010h]
 push ecx
 lea edx, [esp + 0Ch]
@@ -61,7 +61,7 @@ call esi
 loc_744e74:
 mov eax, dword ptr [esp + 4]
 test eax, eax
-mov esi, dword ptr ds:[__imp_RegCloseKey]
+mov esi, dword ptr ds:[__imp__RegCloseKey@4]
 je short loc_744e85
 push eax
 call esi

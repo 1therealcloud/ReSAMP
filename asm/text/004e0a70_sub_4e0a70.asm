@@ -10,9 +10,9 @@ extern _ZN13CAEDataStreamC2EiPciib:near
 extern _ZN13CAEDataStreamD2Ev:near
 extern _ZdlPv:near
 extern _Znwj:near
-extern __imp_lstrcatA:byte
-extern __imp_lstrcpyA:byte
-extern __imp_lstrlenA:byte
+extern __imp__lstrcatA@8:byte
+extern __imp__lstrcpyA@8:byte
+extern __imp__lstrlenA@4:byte
 extern _eh_handler_4e0a70:near
 public sub_4e0a70
 public loc_4e0aa7
@@ -61,7 +61,7 @@ test cl, cl
 push edi
 je short loc_4e0ae4
 mov edx, dword ptr [esi + 010h]
-mov edi, dword ptr ds:[__imp_lstrlenA]
+mov edi, dword ptr ds:[__imp__lstrlenA@4]
 add eax, edx
 push eax
 call edi
@@ -74,12 +74,12 @@ jmp short loc_4e0af1
 loc_4e0ae4:
 add eax, dword ptr [esi + 010h]
 push eax
-call dword ptr ds:[__imp_lstrlenA]
+call dword ptr ds:[__imp__lstrlenA@4]
 add eax, 015h
 loc_4e0af1:
 push eax
 call near ptr _Znwj
-mov ebp, dword ptr ds:[__imp_lstrcatA]
+mov ebp, dword ptr ds:[__imp__lstrcatA@8]
 mov edi, eax
 mov al, byte ptr [esi + 014h]
 add esp, 4
@@ -88,7 +88,7 @@ je short loc_4e0b1e
 mov edx, dword ptr [esi + 018h]
 push edx
 push edi
-call dword ptr ds:[__imp_lstrcpyA]
+call dword ptr ds:[__imp__lstrcpyA@8]
 push offset String2
 push edi
 call ebp
@@ -96,7 +96,7 @@ jmp short loc_4e0b2a
 loc_4e0b1e:
 push offset String2
 push edi
-call dword ptr ds:[__imp_lstrcpyA]
+call dword ptr ds:[__imp__lstrcpyA@8]
 loc_4e0b2a:
 mov eax, dword ptr [esi + 0Ch]
 movzx ecx, byte ptr [eax + ebx*1]

@@ -109,7 +109,8 @@ loc_4424f7:
 dec eax
 cmp eax, 3
 db 0Fh,087h,095h,03h,00h,00h ; ja 0x442896
-db 0FFh,024h,085h,09Ch,028h,044h,00h ; jmp dword ptr [eax*4 + 0x44289c]
+db 0FFh,024h,085h ; jmp dword ptr [eax*4 + 0x44289c]
+dd offset loc_44289c
 loc_442508:
 call near ptr _ZN10CGameLogic18SkipCanBeActivatedEv
 test al, al
@@ -370,9 +371,15 @@ loc_442896:
 pop esi
 add esp, 01Ch
 ret
-db 090h
+nop
 loc_44289c:
 dd offset loc_442508
-db 0CBh,025h,044h,00h,06Dh,028h,044h,00h,08h,025h,044h,00h,090h,090h,090h,090h
+dd offset loc_4425cb
+dd offset loc_44286d
+dd offset loc_442508
+nop
+nop
+nop
+nop
 .text ends
 end

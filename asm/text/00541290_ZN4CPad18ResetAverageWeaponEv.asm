@@ -28,7 +28,8 @@ movzx edx, word ptr [ecx + 010Ah]
 xor eax, eax
 cmp edx, 3
 db 077h,035h ; ja 0x5412fa
-db 0FFh,024h,095h,0Ch,013h,054h,00h ; jmp dword ptr [edx*4 + 0x54130c]
+db 0FFh,024h,095h ; jmp dword ptr [edx*4 + 0x54130c]
+dd offset loc_54130c
 loc_5412cc:
 movsx eax, word ptr [ecx + 022h]
 mov dword ptr [ecx + 0124h], eax
@@ -45,9 +46,15 @@ loc_5412fa:
 mov dword ptr [ecx + 0124h], eax
 mov dword ptr [ecx + 0128h], 1
 ret
-db 090h
+nop
 loc_54130c:
 dd offset loc_5412cc
-db 0CCh,012h,054h,00h,0E1h,012h,054h,00h,0F6h,012h,054h,00h,090h,090h,090h,090h
+dd offset loc_5412cc
+dd offset loc_5412e1
+dd offset loc_5412f6
+nop
+nop
+nop
+nop
 .text ends
 end

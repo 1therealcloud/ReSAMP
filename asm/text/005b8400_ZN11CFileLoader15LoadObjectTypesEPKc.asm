@@ -217,7 +217,8 @@ loc_5b85cd:
 lea ecx, [edi - 1]
 cmp ecx, 0Ah
 db 077h,029h ; ja 0x5b85fe
-db 0FFh,024h,08Dh,0D4h,086h,05Bh,00h ; jmp dword ptr [ecx*4 + 0x5b86d4]
+db 0FFh,024h,08Dh ; jmp dword ptr [ecx*4 + 0x5b86d4]
+dd offset loc_5b86d4
 loc_5b85dc:
 push eax
 call near ptr _ZN11CFileLoader10LoadObjectEPKc
@@ -326,11 +327,18 @@ push eax
 call near ptr _ZN11CFileLoader13LoadTXDParentEPKc
 add esp, 4
 jmp near ptr loc_5b85fe
-db 08Bh,0FFh
+mov edi, edi
 loc_5b86d4:
 dd offset loc_5b85dc
-db 0FEh,085h,05Bh,00h,02Bh,086h,05Bh,00h,033h,086h,05Bh,00h,03Bh,086h,05Bh,00h
-db 043h,086h,05Bh,00h,04Bh,086h,05Bh,00h,053h,086h,05Bh,00h,05Bh,086h,05Bh,00h
-db 0B6h,086h,05Bh,00h,0C4h,086h,05Bh,00h
+dd offset loc_5b85fe
+dd offset loc_5b862b
+dd offset loc_5b8633
+dd offset loc_5b863b
+dd offset loc_5b8643
+dd offset loc_5b864b
+dd offset loc_5b8653
+dd offset loc_5b865b
+dd offset loc_5b86b6
+dd offset loc_5b86c4
 .text ends
 end

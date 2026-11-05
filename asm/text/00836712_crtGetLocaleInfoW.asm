@@ -3,12 +3,12 @@
 option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
-extern GetLocaleInfoA:byte
-extern GetLocaleInfoW:byte
 extern __SEH_epilog:near
 extern __chkstk:near
-extern __imp_GetLastError:byte
-extern __imp_MultiByteToWideChar:byte
+extern __imp__GetLastError@0:byte
+extern __imp__GetLocaleInfoA@16:byte
+extern __imp__GetLocaleInfoW@16:byte
+extern __imp__MultiByteToWideChar@24:byte
 extern __try:near
 extern _free:near
 extern _malloc:near
@@ -45,13 +45,13 @@ push edi
 push edi
 push ebx
 push edi
-call dword ptr ds:[GetLocaleInfoW]
+call dword ptr ds:[__imp__GetLocaleInfoW@16]
 test eax, eax
 je short loc_836741
 mov dword ptr ds:[unk_c9b0a0], ebx
 jmp short loc_836756
 loc_836741:
-call dword ptr ds:[__imp_GetLastError]
+call dword ptr ds:[__imp__GetLastError@0]
 cmp eax, 078h
 jne short loc_836756
 mov dword ptr ds:[unk_c9b0a0], 2
@@ -63,7 +63,7 @@ push dword ptr [ebp + 014h]
 push dword ptr [ebp + 010h]
 push dword ptr [ebp + 0Ch]
 push dword ptr [ebp + 8]
-call dword ptr ds:[GetLocaleInfoW]
+call dword ptr ds:[__imp__GetLocaleInfoW@16]
 jmp near ptr loc_836839
 loc_836776:
 cmp eax, 2
@@ -82,7 +82,7 @@ push edi
 push edi
 push dword ptr [ebp + 0Ch]
 push dword ptr [ebp + 8]
-call dword ptr ds:[GetLocaleInfoA]
+call dword ptr ds:[__imp__GetLocaleInfoA@16]
 mov dword ptr [ebp - 024h], eax
 cmp eax, edi
 jne short loc_8367ae
@@ -124,7 +124,7 @@ push dword ptr [ebp - 024h]
 push esi
 push dword ptr [ebp + 0Ch]
 push dword ptr [ebp + 8]
-call dword ptr ds:[GetLocaleInfoA]
+call dword ptr ds:[__imp__GetLocaleInfoA@16]
 test eax, eax
 je short loc_83682a
 cmp dword ptr [ebp + 014h], edi
@@ -140,7 +140,7 @@ push -1
 push esi
 push ebx
 push dword ptr [ebp + 018h]
-call dword ptr ds:[__imp_MultiByteToWideChar]
+call dword ptr ds:[__imp__MultiByteToWideChar@24]
 mov dword ptr [ebp - 01Ch], eax
 loc_83682a:
 cmp dword ptr [ebp - 020h], edi

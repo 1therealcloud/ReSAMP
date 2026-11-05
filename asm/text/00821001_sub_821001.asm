@@ -3,7 +3,7 @@
 option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
-extern __imp_LocalFree:byte
+extern __imp__LocalFree@4:byte
 extern sub_820ce6:near
 public sub_821001
 public loc_821017
@@ -15,7 +15,7 @@ call near ptr sub_820ce6
 test byte ptr [esp + 8], 1
 je short loc_821017
 push esi
-call dword ptr ds:[__imp_LocalFree]
+call dword ptr ds:[__imp__LocalFree@4]
 loc_821017:
 mov eax, esi
 pop esi

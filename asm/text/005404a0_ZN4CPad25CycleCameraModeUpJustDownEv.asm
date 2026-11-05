@@ -15,7 +15,8 @@ _ZN4CPad25CycleCameraModeUpJustDownEv:
 movzx eax, word ptr [ecx + 010Ah]
 cmp eax, 3
 db 077h,02Ch ; ja 0x5404d8
-db 0FFh,024h,085h,0DCh,04h,054h,00h ; jmp dword ptr [eax*4 + 0x5404dc]
+db 0FFh,024h,085h ; jmp dword ptr [eax*4 + 0x5404dc]
+dd offset loc_5404dc
 loc_5404b3:
 cmp word ptr [ecx + 01Ah], 0
 je short loc_5404d5
@@ -35,9 +36,15 @@ ret
 loc_5404d8:
 xor al, al
 ret
-db 090h
+nop
 loc_5404dc:
 dd offset loc_5404b3
-db 0C1h,04h,054h,00h,0B3h,04h,054h,00h,0B3h,04h,054h,00h,090h,090h,090h,090h
+dd offset loc_5404c1
+dd offset loc_5404b3
+dd offset loc_5404b3
+nop
+nop
+nop
+nop
 .text ends
 end

@@ -3,11 +3,11 @@
 option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
-extern GetCurrentThreadId:byte
-extern TlsSetValue:byte
 extern __XcptActTab:byte
 extern ___flsindex:byte
-extern __imp_TlsAlloc:byte
+extern __imp__GetCurrentThreadId@0:byte
+extern __imp__TlsAlloc@0:byte
+extern __imp__TlsSetValue@8:byte
 extern __mtinitlocks:near
 extern __mtterm:near
 extern _calloc:near
@@ -20,7 +20,7 @@ __mtinit:
 call near ptr __mtinitlocks
 test eax, eax
 je short loc_827d3e
-call dword ptr ds:[__imp_TlsAlloc]
+call dword ptr ds:[__imp__TlsAlloc@0]
 cmp eax, -1
 mov dword ptr ds:[___flsindex], eax
 jne short loc_827d46
@@ -40,12 +40,12 @@ pop ecx
 je short loc_827d8b
 push esi
 push dword ptr ds:[___flsindex]
-call dword ptr ds:[TlsSetValue]
+call dword ptr ds:[__imp__TlsSetValue@8]
 test eax, eax
 je short loc_827d8b
 mov dword ptr [esi + 054h], offset __XcptActTab
 mov dword ptr [esi + 014h], 1
-call dword ptr ds:[GetCurrentThreadId]
+call dword ptr ds:[__imp__GetCurrentThreadId@0]
 or dword ptr [esi + 4], 0FFFFFFFFh
 mov dword ptr [esi], eax
 xor eax, eax

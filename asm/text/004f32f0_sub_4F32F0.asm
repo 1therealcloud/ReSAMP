@@ -5,8 +5,8 @@ option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
 extern _ZN8CFileMgr17SetDirMyDocumentsEv:near
 extern _ZN8CFileMgr6SetDirEPKc:near
-extern __imp_DeleteFileA:byte
-extern __imp_TerminateThread:byte
+extern __imp__DeleteFileA@4:byte
+extern __imp__TerminateThread@8:byte
 extern aSaUfiles_dat:byte
 extern aSaUtrax_dat:byte
 extern gta_empty_string:byte
@@ -19,9 +19,9 @@ mov esi, ecx
 mov eax, dword ptr [esi + 014h]
 push 0
 push eax
-call dword ptr ds:[__imp_TerminateThread]
+call dword ptr ds:[__imp__TerminateThread@8]
 call near ptr _ZN8CFileMgr17SetDirMyDocumentsEv
-mov edi, dword ptr ds:[__imp_DeleteFileA]
+mov edi, dword ptr ds:[__imp__DeleteFileA@4]
 push offset aSaUfiles_dat
 call edi
 push offset aSaUtrax_dat

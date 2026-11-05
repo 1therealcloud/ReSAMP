@@ -3,7 +3,7 @@
 option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
-extern HeapAlloc:byte
+extern __imp__HeapAlloc@12:byte
 extern hHeap:byte
 extern unk_c9c2d8:byte
 extern unk_c9c2dc:byte
@@ -18,7 +18,7 @@ ___sbh_heap_init:
 push 0140h
 push 0
 push dword ptr ds:[hHeap]
-call dword ptr ds:[HeapAlloc]
+call dword ptr ds:[__imp__HeapAlloc@12]
 test eax, eax
 mov dword ptr ds:[unk_c9c2e0], eax
 jne short loc_82c573

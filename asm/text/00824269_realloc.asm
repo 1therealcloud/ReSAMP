@@ -3,13 +3,13 @@
 option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
-extern HeapAlloc:byte
-extern HeapReAlloc:byte
 extern ___sbh_alloc_block:near
 extern ___sbh_find_block:near
 extern ___sbh_free_block:near
 extern ___sbh_resize_block:near
 extern __callnewh:near
+extern __imp__HeapAlloc@12:byte
+extern __imp__HeapReAlloc@16:byte
 extern __lock:near
 extern __try:near
 extern _free:near
@@ -125,7 +125,7 @@ mov dword ptr [ebp + 0Ch], esi
 push esi
 push ebx
 push dword ptr ds:[hHeap]
-call dword ptr ds:[HeapAlloc]
+call dword ptr ds:[__imp__HeapAlloc@12]
 mov dword ptr [ebp - 01Ch], eax
 cmp eax, ebx
 je short loc_824379
@@ -161,7 +161,7 @@ push esi
 push edi
 push ebx
 push dword ptr ds:[hHeap]
-call dword ptr ds:[HeapReAlloc]
+call dword ptr ds:[__imp__HeapReAlloc@16]
 mov dword ptr [ebp - 01Ch], eax
 loc_8243a9:
 mov eax, dword ptr [ebp - 01Ch]
@@ -175,6 +175,8 @@ pop ecx
 test eax, eax
 jne near ptr loc_8242ac
 db 0EBh,045h ; jmp 0x82440e
-db 033h,0DBh,08Bh,075h,0Ch,08Bh,07Dh,08h
+xor ebx, ebx
+mov esi, dword ptr [ebp + 0Ch]
+mov edi, dword ptr [ebp + 8]
 .text ends
 end

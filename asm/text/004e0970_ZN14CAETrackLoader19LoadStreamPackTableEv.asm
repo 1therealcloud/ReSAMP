@@ -5,10 +5,10 @@ option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
 extern FileName:byte
 extern _ZN10CMemoryMgr6MallocEj:near
-extern __imp_CloseHandle:byte
-extern __imp_CreateFileA:byte
-extern __imp_GetFileSize:byte
-extern __imp_ReadFile:byte
+extern __imp__CloseHandle@4:byte
+extern __imp__CreateFileA@28:byte
+extern __imp__GetFileSize@8:byte
+extern __imp__ReadFile@20:byte
 public _ZN14CAETrackLoader19LoadStreamPackTableEv
 public loc_4e099c
 .text segment byte public use32 'CODE'
@@ -24,7 +24,7 @@ push 1
 push 080000000h
 push offset FileName
 mov edi, ecx
-call dword ptr ds:[__imp_CreateFileA]
+call dword ptr ds:[__imp__CreateFileA@28]
 mov esi, eax
 cmp esi, -1
 jne short loc_4e099c
@@ -36,7 +36,7 @@ ret
 loc_4e099c:
 push 0
 push esi
-call dword ptr ds:[__imp_GetFileSize]
+call dword ptr ds:[__imp__GetFileSize@8]
 push 0
 push eax
 mov dword ptr [esp + 010h], eax
@@ -50,9 +50,9 @@ push edx
 push eax
 push esi
 mov dword ptr [edi + 010h], eax
-call dword ptr ds:[__imp_ReadFile]
+call dword ptr ds:[__imp__ReadFile@20]
 push esi
-call dword ptr ds:[__imp_CloseHandle]
+call dword ptr ds:[__imp__CloseHandle@4]
 mov eax, dword ptr [esp + 8]
 shr eax, 4
 mov dword ptr [edi + 8], eax

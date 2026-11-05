@@ -29,7 +29,8 @@ cmp edx, 036h
 db 077h,06Fh ; ja 0x544933
 db 0Fh,0B6h,092h ; movzx edx, byte ptr [edx + 0x544954]
 dd offset loc_544954
-db 0FFh,024h,095h,038h,049h,054h,00h ; jmp dword ptr [edx*4 + 0x544938]
+db 0FFh,024h,095h ; jmp dword ptr [edx*4 + 0x544938]
+dd offset loc_544938
 loc_5448d2:
 test dword ptr [ecx + 040h], 0200000h
 je short loc_544933
@@ -75,8 +76,12 @@ mov al, 1
 ret 8
 loc_544938:
 dd offset loc_5448d2
-db 03h,049h,054h,00h,013h,049h,054h,00h,0E0h,048h,054h,00h,0F5h,048h,054h,00h
-db 02Ah,049h,054h,00h,033h,049h,054h,00h
+dd offset loc_544903
+dd offset loc_544913
+dd offset loc_5448e0
+dd offset loc_5448f5
+dd offset loc_54492a
+dd offset loc_544933
 loc_544954:
 db 00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h
 db 01h,06h,02h,01h,01h,01h,03h,03h,03h,03h,03h,03h,03h,03h,03h,03h

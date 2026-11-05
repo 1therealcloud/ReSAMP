@@ -19,6 +19,14 @@ add eax, 0Ch
 dec ecx
 jne short loc_47048c
 ret
-db 0C4h,04Dh,0F9h,0FFh,090h,090h,090h,090h,090h,090h,090h,090h,090h,090h,090h,090h
+db 0C4h,04Dh,0F9h ; les ecx, ptr [ebp - 7]
+call dword ptr [eax - 06F6F6F70h]
+nop
+nop
+nop
+nop
+nop
+nop
+nop
 .text ends
 end

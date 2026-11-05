@@ -26,6 +26,19 @@ jne short loc_43ed8c
 loc_43eda9:
 dec dword ptr ds:[_ZN17CEntryExitManager21ms_numVisibleEntitiesE]
 ret
-db 01Ah,0FCh,0FFh,037h,090h,090h,090h,090h,090h,090h,090h,090h,090h,090h,090h,090h
+sbb bh, ah
+push dword ptr [edi]
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
 .text ends
 end

@@ -13,13 +13,13 @@ extern _Z14RwRasterCreateiiii:near
 extern _Z15RwRasterDestroyP8RwRaster:near
 extern __RwD3D9RasterExtOffset:byte
 extern __RwD3DDevice:byte
-extern __imp_AdjustWindowRectEx:byte
-extern __imp_GetClientRect:byte
-extern __imp_GetMenu:byte
-extern __imp_GetWindowLongA:byte
-extern __imp_IsIconic:byte
-extern __imp_SetWindowLongA:byte
-extern __imp_SetWindowPos:byte
+extern __imp__AdjustWindowRectEx@16:byte
+extern __imp__GetClientRect@8:byte
+extern __imp__GetMenu@4:byte
+extern __imp__GetWindowLongA@8:byte
+extern __imp__IsIconic@4:byte
+extern __imp__SetWindowLongA@12:byte
+extern __imp__SetWindowPos@28:byte
 extern __rwD3D9DynamicVertexBufferRestore:near
 extern __rwD3D9Im2DRenderOpen:near
 extern __rwD3D9Im3DRenderOpen:near
@@ -123,7 +123,7 @@ mov edx, dword ptr [ebx + 020h]
 lea ecx, [esp + 018h]
 push ecx
 push edx
-call dword ptr ds:[__imp_GetClientRect]
+call dword ptr ds:[__imp__GetClientRect@8]
 mov eax, dword ptr [esp + 020h]
 test eax, eax
 je near ptr loc_7f7f61
@@ -244,7 +244,7 @@ mov ecx, dword ptr ds:[winHandle]
 lea eax, [esp + 018h]
 push eax
 push ecx
-call dword ptr ds:[__imp_GetClientRect]
+call dword ptr ds:[__imp__GetClientRect@8]
 mov eax, dword ptr [esp + 020h]
 test eax, eax
 je near ptr loc_7f7f61
@@ -253,7 +253,7 @@ test eax, eax
 je near ptr loc_7f7f61
 mov edx, dword ptr ds:[winHandle]
 push edx
-call dword ptr ds:[__imp_IsIconic]
+call dword ptr ds:[__imp__IsIconic@4]
 test eax, eax
 jne near ptr loc_7f7f61
 mov eax, dword ptr [esp + 020h]
@@ -380,7 +380,7 @@ jl near ptr loc_7f7f61
 mov eax, dword ptr [esp + 018h]
 mov ecx, dword ptr ds:[unk_c9bee4]
 mov edx, dword ptr [esp + 01Ch]
-mov esi, dword ptr ds:[__imp_GetWindowLongA]
+mov esi, dword ptr ds:[__imp__GetWindowLongA@8]
 add ecx, eax
 mov eax, dword ptr ds:[unk_c9bee8]
 mov dword ptr [esp + 020h], ecx
@@ -401,7 +401,7 @@ push eax
 mov eax, dword ptr ds:[winHandle]
 push -010h
 push eax
-call dword ptr ds:[__imp_SetWindowLongA]
+call dword ptr ds:[__imp__SetWindowLongA@12]
 loc_7f7b0d:
 mov ecx, dword ptr ds:[winHandle]
 push -014h
@@ -410,7 +410,7 @@ call esi
 mov edx, dword ptr ds:[winHandle]
 push eax
 push edx
-call dword ptr ds:[__imp_GetMenu]
+call dword ptr ds:[__imp__GetMenu@4]
 neg eax
 sbb eax, eax
 neg eax
@@ -422,7 +422,7 @@ call esi
 lea ecx, [esp + 020h]
 push eax
 push ecx
-call dword ptr ds:[__imp_AdjustWindowRectEx]
+call dword ptr ds:[__imp__AdjustWindowRectEx@16]
 mov eax, dword ptr [esp + 024h]
 mov ecx, dword ptr [esp + 01Ch]
 mov edx, eax
@@ -438,7 +438,7 @@ mov eax, dword ptr ds:[winHandle]
 push ecx
 push 0
 push eax
-call dword ptr ds:[__imp_SetWindowPos]
+call dword ptr ds:[__imp__SetWindowPos@28]
 mov eax, dword ptr ds:[__RwD3DDevice]
 push offset unk_c97c30
 push 0

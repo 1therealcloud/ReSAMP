@@ -46,7 +46,8 @@ push ebx
 push esi
 push edi
 db 077h,04Dh ; ja 0x5ebc0c
-db 0FFh,024h,095h,088h,0BCh,05Eh,00h ; jmp dword ptr [edx*4 + 0x5ebc88]
+db 0FFh,024h,095h ; jmp dword ptr [edx*4 + 0x5ebc88]
+dd offset loc_5ebc88
 loc_5ebbc6:
 lea edx, [ecx + 010h]
 jmp short loc_5ebbfa
@@ -142,11 +143,17 @@ pop esi
 xor eax, eax
 pop ebx
 ret 8
-db 08Bh,0FFh
+mov edi, edi
 loc_5ebc88:
 dd offset loc_5ebbc6
-db 0CBh,0BBh,05Eh,00h,0CEh,0BBh,05Eh,00h,0D3h,0BBh,05Eh,00h,0D8h,0BBh,05Eh,00h
-db 0DDh,0BBh,05Eh,00h,0E2h,0BBh,05Eh,00h,0E7h,0BBh,05Eh,00h,0ECh,0BBh,05Eh,00h
-db 0F4h,0BBh,05Eh,00h
+dd offset loc_5ebbcb
+dd offset loc_5ebbce
+dd offset loc_5ebbd3
+dd offset loc_5ebbd8
+dd offset loc_5ebbdd
+dd offset loc_5ebbe2
+dd offset loc_5ebbe7
+dd offset loc_5ebbec
+dd offset loc_5ebbf4
 .text ends
 end

@@ -33,6 +33,15 @@ jne short loc_46a362
 pop esi
 pop ebx
 ret 8
-db 032h,090h,090h,090h,090h,090h,090h,090h,090h,090h,090h,090h,090h,090h,090h
+xor dl, byte ptr [eax - 06F6F6F70h]
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
 .text ends
 end

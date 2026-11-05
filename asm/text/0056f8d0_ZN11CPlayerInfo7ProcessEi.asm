@@ -2343,7 +2343,8 @@ call near ptr _ZNK8CVehicle20GetVehicleAppearanceEv
 add eax, -2
 cmp eax, 3
 db 0Fh,087h,0BEh,00h,00h,00h ; ja 0x57145c
-db 0FFh,024h,085h,0C0h,017h,057h,00h ; jmp dword ptr [eax*4 + 0x5717c0]
+db 0FFh,024h,085h ; jmp dword ptr [eax*4 + 0x5717c0]
+dd offset jpt_57139E
 loc_5713a5:
 movzx eax, byte ptr ds:[_ZN6CWorld13PlayerInFocusE]
 imul eax, eax, 0190h
@@ -2585,7 +2586,8 @@ mov eax, dword ptr [eax + 02Ch]
 dec eax
 cmp eax, 5
 db 077h,041h ; ja 0x5716ff
-db 0FFh,024h,085h,0D0h,017h,057h,00h ; jmp dword ptr [eax*4 + 0x5717d0]
+db 0FFh,024h,085h ; jmp dword ptr [eax*4 + 0x5717d0]
+dd offset jpt_5716BE
 loc_5716c5:
 fstp st(0)
 fld dword ptr ds:[unk_863e28]
@@ -2669,10 +2671,23 @@ add esp, 054h
 ret 4
 jpt_57139E:
 dd offset loc_5713e8
-db 0A5h,013h,057h,00h,067h,015h,057h,00h,0A5h,013h,057h,00h
+dd offset loc_5713a5
+dd offset loc_571567
+dd offset loc_5713a5
 jpt_5716BE:
 dd offset loc_5716c5
-db 0CFh,016h,057h,00h,0D9h,016h,057h,00h,0E3h,016h,057h,00h,0EDh,016h,057h,00h
-db 0F7h,016h,057h,00h,090h,090h,090h,090h,090h,090h,090h,090h
+dd offset loc_5716cf
+dd offset loc_5716d9
+dd offset loc_5716e3
+dd offset loc_5716ed
+dd offset loc_5716f7
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
 .text ends
 end

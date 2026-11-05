@@ -5,8 +5,8 @@ option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
 extern ___doserrno:near
 extern __errno:near
-extern __imp_GetCurrentDirectoryA:byte
-extern __imp_GetFullPathNameA:byte
+extern __imp__GetCurrentDirectoryA@8:byte
+extern __imp__GetFullPathNameA@16:byte
 extern __validdrive:near
 extern _malloc:near
 extern _strcpy_0:near
@@ -64,13 +64,13 @@ push eax
 mov byte ptr [ebp + 8], bl
 mov byte ptr [ebp + 9], 03Ah
 mov byte ptr [ebp + 0Ah], 02Eh
-call dword ptr ds:[__imp_GetFullPathNameA]
+call dword ptr ds:[__imp__GetFullPathNameA@16]
 jmp short loc_836e30
 loc_836e1e:
 lea eax, [ebp - 010Ch]
 push eax
 push 0104h
-call dword ptr ds:[__imp_GetCurrentDirectoryA]
+call dword ptr ds:[__imp__GetCurrentDirectoryA@8]
 loc_836e30:
 test eax, eax
 je short loc_836de0

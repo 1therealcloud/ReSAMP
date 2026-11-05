@@ -36,6 +36,15 @@ pop esi
 mov eax, ebx
 pop ebx
 ret
-db 09Dh,090h,090h,090h,090h,090h,090h,090h,090h,090h
+popfd
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
 .text ends
 end

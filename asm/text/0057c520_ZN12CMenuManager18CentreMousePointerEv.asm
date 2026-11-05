@@ -3,8 +3,8 @@
 option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
-extern __imp_ClientToScreen:byte
-extern __imp_SetCursorPos:byte
+extern __imp__ClientToScreen@8:byte
+extern __imp__SetCursorPos@8:byte
 extern fZero:byte
 extern unk_858b8c:byte
 extern unk_c17044:byte
@@ -44,12 +44,12 @@ mov edx, dword ptr [ecx]
 db 08Dh,044h,024h,00h ; lea eax, [esp]
 push eax
 push edx
-call dword ptr ds:[__imp_ClientToScreen]
+call dword ptr ds:[__imp__ClientToScreen@8]
 mov eax, dword ptr [esp + 4]
 db 08Bh,04Ch,024h,00h ; mov ecx, dword ptr [esp]
 push eax
 push ecx
-call dword ptr ds:[__imp_SetCursorPos]
+call dword ptr ds:[__imp__SetCursorPos@8]
 mov eax, dword ptr ds:[unk_c17044]
 cdq
 sub eax, edx

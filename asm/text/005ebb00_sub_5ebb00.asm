@@ -37,7 +37,8 @@ loc_5ebb13:
 movzx edx, byte ptr [eax + 034h]
 cmp edx, 9
 db 077h,04Bh ; ja 0x5ebb67
-db 0FFh,024h,095h,078h,0BBh,05Eh,00h ; jmp dword ptr [edx*4 + 0x5ebb78]
+db 0FFh,024h,095h ; jmp dword ptr [edx*4 + 0x5ebb78]
+dd offset loc_5ebb78
 loc_5ebb23:
 lea edx, [ecx + 010h]
 jmp short loc_5ebb57
@@ -83,11 +84,17 @@ loc_5ebb6c:
 mov ecx, eax
 call near ptr sub_5eaf10
 ret 8
-db 08Bh,0FFh
+mov edi, edi
 loc_5ebb78:
 dd offset loc_5ebb23
-db 028h,0BBh,05Eh,00h,02Bh,0BBh,05Eh,00h,030h,0BBh,05Eh,00h,035h,0BBh,05Eh,00h
-db 03Ah,0BBh,05Eh,00h,03Fh,0BBh,05Eh,00h,044h,0BBh,05Eh,00h,049h,0BBh,05Eh,00h
-db 051h,0BBh,05Eh,00h
+dd offset loc_5ebb28
+dd offset loc_5ebb2b
+dd offset loc_5ebb30
+dd offset loc_5ebb35
+dd offset loc_5ebb3a
+dd offset loc_5ebb3f
+dd offset loc_5ebb44
+dd offset loc_5ebb49
+dd offset loc_5ebb51
 .text ends
 end

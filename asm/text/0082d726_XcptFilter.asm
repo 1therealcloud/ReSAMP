@@ -3,8 +3,8 @@
 option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
-extern UnhandledExceptionFilter:byte
 extern __getptd:near
+extern __imp__UnhandledExceptionFilter@4:byte
 extern unk_8e3588:byte
 extern unk_8e358c:byte
 extern unk_8e3594:byte
@@ -156,7 +156,7 @@ or eax, 0FFFFFFFFh
 jmp short loc_82d885
 loc_82d87c:
 push dword ptr [ebp + 0Ch]
-call dword ptr ds:[UnhandledExceptionFilter]
+call dword ptr ds:[__imp__UnhandledExceptionFilter@4]
 loc_82d885:
 pop edi
 pop esi

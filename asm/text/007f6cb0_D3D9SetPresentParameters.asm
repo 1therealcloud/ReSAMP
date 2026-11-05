@@ -9,7 +9,7 @@ extern _SelectedMultisamplingLevelsNonMask:byte
 extern __RwD3DAdapterIndex:byte
 extern __RwD3DAdapterType:byte
 extern __RwDirect3DObject:byte
-extern __imp_GetWindowRect:byte
+extern __imp__GetWindowRect@8:byte
 extern pD3D_presentationParams:byte
 extern unk_c97c3c:byte
 extern unk_c9befc:byte
@@ -89,7 +89,7 @@ mov dword ptr ds:[unk_c9c060], ebx
 mov dword ptr ds:[unk_c9c04c], ebx
 mov dword ptr ds:[unk_c9c070], edi
 mov dword ptr ds:[unk_c9c074], 080000000h
-call dword ptr ds:[__imp_GetWindowRect]
+call dword ptr ds:[__imp__GetWindowRect@8]
 mov edx, dword ptr [esp + 014h]
 mov esi, dword ptr [esp + 0Ch]
 mov eax, dword ptr [esp + 018h]
@@ -138,7 +138,8 @@ db 077h,01Dh ; ja 0x7f6de5
 xor edx, edx
 db 08Ah,090h ; mov dl, byte ptr [eax + 0x7f70f0]
 dd offset loc_7f70f0
-db 0FFh,024h,095h,0E4h,070h,07Fh,00h ; jmp dword ptr [edx*4 + 0x7f70e4]
+db 0FFh,024h,095h ; jmp dword ptr [edx*4 + 0x7f70e4]
+dd offset loc_7f70e4
 loc_7f6dd7:
 mov eax, 020h
 jmp short loc_7f6de7
@@ -399,10 +400,11 @@ mov dword ptr ds:[unk_c9c054], eax
 pop ebx
 add esp, 010h
 ret
-db 090h
+nop
 loc_7f70e4:
 dd offset loc_7f6dd7
-db 0DEh,06Dh,07Fh,00h,0E5h,06Dh,07Fh,00h
+dd offset loc_7f6dde
+dd offset loc_7f6de5
 loc_7f70f0:
 db 00h,00h,01h,01h,01h,02h,02h,02h,02h,02h,02h,02h,02h,02h,00h,090h
 .text ends

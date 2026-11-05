@@ -322,7 +322,8 @@ mov edi, dword ptr [esp + 038h]
 cmp edi, 0Ch
 mov ebx, 041200000h
 db 0Fh,087h,022h,06h,00h,00h ; ja 0x73726c
-db 0FFh,024h,0BDh,0D0h,075h,073h,00h ; jmp dword ptr [edi*4 + 0x7375d0]
+db 0FFh,024h,0BDh ; jmp dword ptr [edi*4 + 0x7375d0]
+dd offset loc_7375d0
 loc_736c51:
 cmp byte ptr [esp + 054h], 0
 je short loc_736c60
@@ -859,7 +860,8 @@ cmp eax, 8
 db 0Fh,087h,085h,01h,00h,00h ; ja 0x737422
 db 0Fh,0B6h,080h ; movzx eax, byte ptr [eax + 0x737610]
 dd offset loc_737610
-db 0FFh,024h,085h,04h,076h,073h,00h ; jmp dword ptr [eax*4 + 0x737604]
+db 0FFh,024h,085h ; jmp dword ptr [eax*4 + 0x737604]
+dd offset loc_737604
 loc_7372ab:
 call near ptr _rand
 sub eax, 2
@@ -1134,15 +1136,25 @@ xor al, al
 pop ebx
 add esp, 01Ch
 ret
-db 08Bh,0FFh
+mov edi, edi
 loc_7375d0:
 dd offset loc_736c51
-db 0EAh,06Ch,073h,00h,01Fh,06Eh,073h,00h,01Fh,06Eh,073h,00h,0AAh,06Eh,073h,00h
-db 0AAh,06Eh,073h,00h,068h,06Fh,073h,00h,068h,06Fh,073h,00h,0D7h,06Fh,073h,00h
-db 03Bh,070h,073h,00h,09Ch,070h,073h,00h,01Fh,071h,073h,00h,0A6h,071h,073h,00h
+dd offset loc_736cea
+dd offset loc_736e1f
+dd offset loc_736e1f
+dd offset loc_736eaa
+dd offset loc_736eaa
+dd offset loc_736f68
+dd offset loc_736f68
+dd offset loc_736fd7
+dd offset loc_73703b
+dd offset loc_73709c
+dd offset loc_73711f
+dd offset loc_7371a6
 loc_737604:
 dd offset loc_7372ab
-db 0B5h,072h,073h,00h,022h,074h,073h,00h
+dd offset loc_7372b5
+dd offset loc_737422
 loc_737610:
 db 00h,01h,01h,02h,02h,02h,02h,02h,01h,090h,090h,090h,090h,090h,090h,090h
 .text ends

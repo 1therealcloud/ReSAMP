@@ -3,14 +3,14 @@
 option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
-extern GetLocaleInfoA:byte
-extern IsValidCodePage:byte
-extern IsValidLocale:byte
 extern _GetLcidFromCountry:near
 extern _GetLcidFromDefault:near
 extern _GetLcidFromLangCountry:near
 extern _GetLcidFromLanguage:near
 extern _TranslateName:near
+extern __imp__GetLocaleInfoA@16:byte
+extern __imp__IsValidCodePage@4:byte
+extern __imp__IsValidLocale@8:byte
 extern __itoa:near
 extern _crtGetLocaleInfoA@16:near
 extern _strcpy_0:near
@@ -52,7 +52,7 @@ push esi
 jne short loc_830d6e
 cmp dword ptr ds:[unk_c9ac08], 2
 jne short loc_830d64
-mov eax, dword ptr ds:[GetLocaleInfoA]
+mov eax, dword ptr ds:[__imp__GetLocaleInfoA@16]
 mov dword ptr ds:[unk_c9af24], eax
 jmp short loc_830d6e
 loc_830d64:
@@ -133,12 +133,12 @@ cmp edi, ebx
 je near ptr loc_830ef2
 movzx eax, di
 push eax
-call dword ptr ds:[IsValidCodePage]
+call dword ptr ds:[__imp__IsValidCodePage@4]
 test eax, eax
 je near ptr loc_830ef2
 push 1
 push dword ptr ds:[unk_c9af08]
-call dword ptr ds:[IsValidLocale]
+call dword ptr ds:[__imp__IsValidLocale@8]
 test eax, eax
 je near ptr loc_830ef2
 mov eax, dword ptr [esp + 014h]

@@ -43,7 +43,8 @@ and eax, 0FFh
 cmp eax, 7
 db 077h,056h ; ja 0x7d0c63
 mov esi, dword ptr [esp + 8]
-db 0FFh,024h,085h,0D0h,0Dh,07Dh,00h ; jmp dword ptr [eax*4 + 0x7d0dd0]
+db 0FFh,024h,085h ; jmp dword ptr [eax*4 + 0x7d0dd0]
+dd offset loc_7d0dd0
 loc_7d0c18:
 push offset aUnknownRowFilterForM
 push esi
@@ -184,10 +185,15 @@ add esp, 8
 loc_7d0dcd:
 pop esi
 ret
-db 090h
+nop
 loc_7d0dd0:
 dd offset loc_7d0c26
-db 02Fh,0Ch,07Dh,00h,03Ch,0Ch,07Dh,00h,049h,0Ch,07Dh,00h,056h,0Ch,07Dh,00h
-db 018h,0Ch,07Dh,00h,018h,0Ch,07Dh,00h,018h,0Ch,07Dh,00h
+dd offset loc_7d0c2f
+dd offset loc_7d0c3c
+dd offset loc_7d0c49
+dd offset loc_7d0c56
+dd offset loc_7d0c18
+dd offset loc_7d0c18
+dd offset loc_7d0c18
 .text ends
 end

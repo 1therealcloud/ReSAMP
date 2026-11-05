@@ -3,7 +3,7 @@
 option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
-extern __imp_GetCurrentThread:byte
+extern __imp__GetCurrentThread@0:byte
 extern _sub_7467D0:near
 extern unk_8d6214:byte
 public _sub_746800
@@ -33,7 +33,7 @@ push ecx
 lea ebx, ds:[unk_8d6214]
 mov eax, 0937502A4h
 mov ecx, 0CC2F0AB3h
-call dword ptr ds:[__imp_GetCurrentThread]
+call dword ptr ds:[__imp__GetCurrentThread@0]
 pop ecx
 pop ebx
 pop eax

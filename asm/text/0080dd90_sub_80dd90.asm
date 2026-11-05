@@ -4,7 +4,7 @@ option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
 extern _RwEngineInstance:byte
-extern __imp_GetVersionExA:byte
+extern __imp__GetVersionExA@4:byte
 extern aD_D:byte
 extern aMicrosoftWindows2000:byte
 extern aMicrosoftWindows95:byte
@@ -44,7 +44,7 @@ xor eax, eax
 lea edi, [esp + 0Ch]
 mov byte ptr [esi], 0
 rep stosd
-mov edi, dword ptr ds:[__imp_GetVersionExA]
+mov edi, dword ptr ds:[__imp__GetVersionExA@4]
 lea eax, [esp + 0Ch]
 push eax
 mov dword ptr [esp + 010h], 09Ch

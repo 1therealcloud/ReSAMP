@@ -5,7 +5,7 @@ option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
 extern _ZTV13CAEDataStream:byte
 extern _ZdlPv:near
-extern __imp_CloseHandle:byte
+extern __imp__CloseHandle@4:byte
 public _ZN13CAEDataStreamD0Ev
 public loc_4dc56e
 public loc_4dc585
@@ -21,7 +21,7 @@ je short loc_4dc56e
 mov eax, dword ptr [esi + 4]
 push eax
 mov byte ptr [esi + 0Ch], 0
-call dword ptr ds:[__imp_CloseHandle]
+call dword ptr ds:[__imp__CloseHandle@4]
 loc_4dc56e:
 mov eax, dword ptr [esi + 8]
 test eax, eax

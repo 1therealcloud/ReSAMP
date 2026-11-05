@@ -37,7 +37,8 @@ movzx eax, word ptr [eax + 010Ah]
 add esp, 4
 cmp eax, 3
 db 077h,01Ch ; ja 0x454bc9
-db 0FFh,024h,085h,0CCh,04Bh,045h,00h ; jmp dword ptr [eax*4 + 0x454bcc]
+db 0FFh,024h,085h ; jmp dword ptr [eax*4 + 0x454bcc]
+dd offset loc_454bcc
 loc_454bb4:
 mov byte ptr [esi + edi*1 - 1], 04Ch
 pop edi
@@ -56,6 +57,12 @@ pop esi
 ret
 loc_454bcc:
 dd offset loc_454bb4
-db 0B4h,04Bh,045h,00h,0BCh,04Bh,045h,00h,0C4h,04Bh,045h,00h,090h,090h,090h,090h
+dd offset loc_454bb4
+dd offset loc_454bbc
+dd offset loc_454bc4
+nop
+nop
+nop
+nop
 .text ends
 end

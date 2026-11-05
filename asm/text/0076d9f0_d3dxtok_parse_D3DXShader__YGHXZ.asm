@@ -186,7 +186,8 @@ mov dword ptr ds:[unk_c9583c], eax
 lea eax, [ecx - 1]
 cmp eax, 02Eh
 db 0Fh,087h,061h,01h,00h,00h ; ja 0x76dc9a
-db 0FFh,024h,085h,047h,0DEh,076h,00h ; jmp dword ptr [eax*4 + 0x76de47]
+db 0FFh,024h,085h ; jmp dword ptr [eax*4 + 0x76de47]
+dd offset loc_76de47
 loc_76db40:
 push 1
 push 0
@@ -509,17 +510,51 @@ pop ebx
 ret
 loc_76de47:
 dd offset loc_76db40
-db 049h,0DBh,076h,00h,052h,0DBh,076h,00h,05Ah,0DBh,076h,00h,062h,0DBh,076h,00h
-db 06Bh,0DBh,076h,00h,074h,0DBh,076h,00h,07Dh,0DBh,076h,00h,086h,0DBh,076h,00h
-db 08Fh,0DBh,076h,00h,098h,0DBh,076h,00h,0A1h,0DBh,076h,00h,0AAh,0DBh,076h,00h
-db 0B3h,0DBh,076h,00h,0BCh,0DBh,076h,00h,0C5h,0DBh,076h,00h,0CEh,0DBh,076h,00h
-db 0D7h,0DBh,076h,00h,0E0h,0DBh,076h,00h,0E9h,0DBh,076h,00h,0F2h,0DBh,076h,00h
-db 0FBh,0DBh,076h,00h,04h,0DCh,076h,00h,0Dh,0DCh,076h,00h,013h,0DCh,076h,00h
-db 018h,0DCh,076h,00h,01Dh,0DCh,076h,00h,023h,0DCh,076h,00h,028h,0DCh,076h,00h
-db 02Dh,0DCh,076h,00h,033h,0DCh,076h,00h,038h,0DCh,076h,00h,03Dh,0DCh,076h,00h
-db 042h,0DCh,076h,00h,047h,0DCh,076h,00h,04Dh,0DCh,076h,00h,052h,0DCh,076h,00h
-db 057h,0DCh,076h,00h,05Dh,0DCh,076h,00h,062h,0DCh,076h,00h,068h,0DCh,076h,00h
-db 06Dh,0DCh,076h,00h,073h,0DCh,076h,00h,079h,0DCh,076h,00h,07Fh,0DCh,076h,00h
-db 085h,0DCh,076h,00h,08Bh,0DCh,076h,00h
+dd offset loc_76db49
+dd offset loc_76db52
+dd offset loc_76db5a
+dd offset loc_76db62
+dd offset loc_76db6b
+dd offset loc_76db74
+dd offset loc_76db7d
+dd offset loc_76db86
+dd offset loc_76db8f
+dd offset loc_76db98
+dd offset loc_76dba1
+dd offset loc_76dbaa
+dd offset loc_76dbb3
+dd offset loc_76dbbc
+dd offset loc_76dbc5
+dd offset loc_76dbce
+dd offset loc_76dbd7
+dd offset loc_76dbe0
+dd offset loc_76dbe9
+dd offset loc_76dbf2
+dd offset loc_76dbfb
+dd offset loc_76dc04
+dd offset loc_76dc0d
+dd offset loc_76dc13
+dd offset loc_76dc18
+dd offset loc_76dc1d
+dd offset loc_76dc23
+dd offset loc_76dc28
+dd offset loc_76dc2d
+dd offset loc_76dc33
+dd offset loc_76dc38
+dd offset loc_76dc3d
+dd offset loc_76dc42
+dd offset loc_76dc47
+dd offset loc_76dc4d
+dd offset loc_76dc52
+dd offset loc_76dc57
+dd offset loc_76dc5d
+dd offset loc_76dc62
+dd offset loc_76dc68
+dd offset loc_76dc6d
+dd offset loc_76dc73
+dd offset loc_76dc79
+dd offset loc_76dc7f
+dd offset loc_76dc85
+dd offset loc_76dc8b
 .text ends
 end

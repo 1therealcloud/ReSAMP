@@ -83,7 +83,8 @@ and eax, 7
 dec eax
 cmp eax, 6
 db 077h,01Ch ; ja 0x6eac19
-db 0FFh,024h,085h,014h,0AEh,06Eh,00h ; jmp dword ptr [eax*4 + 0x6eae14]
+db 0FFh,024h,085h ; jmp dword ptr [eax*4 + 0x6eae14]
+dd offset jpt_6EABFD
 loc_6eac04:
 mov eax, 8
 jmp short loc_6eac1e
@@ -111,7 +112,8 @@ and eax, 7
 dec eax
 cmp eax, 6
 db 077h,015h ; ja 0x6eac5e
-db 0FFh,024h,085h,030h,0AEh,06Eh,00h ; jmp dword ptr [eax*4 + 0x6eae30]
+db 0FFh,024h,085h ; jmp dword ptr [eax*4 + 0x6eae30]
+dd offset jpt_6EAC49
 loc_6eac50:
 mov eax, 2
 jmp short loc_6eac63
@@ -126,7 +128,8 @@ cmp eax, 9
 push ebx
 mov ebx, 1
 db 077h,06Eh ; ja 0x6eacdd
-db 0FFh,024h,085h,04Ch,0AEh,06Eh,00h ; jmp dword ptr [eax*4 + 0x6eae4c]
+db 0FFh,024h,085h ; jmp dword ptr [eax*4 + 0x6eae4c]
+dd offset jpt_6EAC6F
 loc_6eac76:
 mov si, word ptr ds:[MI_BEACHBALL]
 mov byte ptr [esp + 8], 0
@@ -253,19 +256,45 @@ pop esi
 mov dword ptr fs:[0], ecx
 add esp, 020h
 ret
-db 090h
+nop
 jpt_6EABFD:
 dd offset loc_6eac04
-db 0Bh,0ACh,06Eh,00h,012h,0ACh,06Eh,00h,019h,0ACh,06Eh,00h,012h,0ACh,06Eh,00h
-db 0Bh,0ACh,06Eh,00h,04h,0ACh,06Eh,00h
+dd offset loc_6eac0b
+dd offset loc_6eac12
+dd offset def_6EABFD
+dd offset loc_6eac12
+dd offset loc_6eac0b
+dd offset loc_6eac04
 jpt_6EAC49:
 dd offset loc_6eac50
-db 05Eh,0ACh,06Eh,00h,057h,0ACh,06Eh,00h,05Eh,0ACh,06Eh,00h,057h,0ACh,06Eh,00h
-db 05Eh,0ACh,06Eh,00h,050h,0ACh,06Eh,00h
+dd offset def_6EAC49
+dd offset loc_6eac57
+dd offset def_6EAC49
+dd offset loc_6eac57
+dd offset def_6EAC49
+dd offset loc_6eac50
 jpt_6EAC6F:
 dd offset loc_6eac76
-db 084h,0ACh,06Eh,00h,092h,0ACh,06Eh,00h,0A0h,0ACh,06Eh,00h,0DDh,0ACh,06Eh,00h
-db 0AEh,0ACh,06Eh,00h,0B7h,0ACh,06Eh,00h,0C0h,0ACh,06Eh,00h,0C9h,0ACh,06Eh,00h
-db 0D2h,0ACh,06Eh,00h,090h,090h,090h,090h,090h,090h,090h,090h,090h,090h,090h,090h
+dd offset loc_6eac84
+dd offset loc_6eac92
+dd offset loc_6eaca0
+dd offset def_6EAC6F
+dd offset loc_6eacae
+dd offset loc_6eacb7
+dd offset loc_6eacc0
+dd offset loc_6eacc9
+dd offset loc_6eacd2
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
 .text ends
 end

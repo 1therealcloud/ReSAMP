@@ -153,7 +153,8 @@ and eax, 0FFh
 add eax, -0Ch
 cmp eax, 3
 db 0Fh,087h,0D0h,00h,00h,00h ; ja 0x429508
-db 0FFh,024h,085h,010h,095h,042h,00h ; jmp dword ptr [eax*4 + 0x429510]
+db 0FFh,024h,085h ; jmp dword ptr [eax*4 + 0x429510]
+dd offset loc_429510
 loc_42943f:
 fld dword ptr [esp + 018h]
 fcomp dword ptr ds:[fZero]
@@ -213,9 +214,11 @@ loc_429509:
 pop esi
 add esp, 0Ch
 ret
-db 08Bh,0FFh
+mov edi, edi
 loc_429510:
 dd offset loc_42943f
-db 07Eh,094h,042h,00h,098h,094h,042h,00h,0D3h,094h,042h,00h
+dd offset loc_42947e
+dd offset loc_429498
+dd offset loc_4294d3
 .text ends
 end

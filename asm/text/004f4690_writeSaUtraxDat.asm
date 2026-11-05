@@ -8,13 +8,13 @@ extern _ZN8CFileMgr5WriteEiPci:near
 extern _ZdaPv:near
 extern _Znaj:near
 extern _Znwj:near
-extern __imp_FindClose:byte
-extern __imp_FindFirstFileA:byte
-extern __imp_FindNextFileA:byte
-extern __imp_GetFileAttributesA:byte
-extern __imp_lstrcatA:byte
-extern __imp_lstrcpyA:byte
-extern __imp_lstrlenA:byte
+extern __imp__FindClose@4:byte
+extern __imp__FindFirstFileA@8:byte
+extern __imp__FindNextFileA@8:byte
+extern __imp__GetFileAttributesA@4:byte
+extern __imp__lstrcatA@8:byte
+extern __imp__lstrcpyA@8:byte
+extern __imp__lstrlenA@4:byte
 extern _getAudioFileTypeByName:near
 extern _strrchr:near
 extern a_:byte
@@ -46,7 +46,7 @@ mov ebx, dword ptr [esp + 015Ch]
 push ebp
 push esi
 push edi
-mov edi, dword ptr ds:[__imp_lstrlenA]
+mov edi, dword ptr ds:[__imp__lstrlenA@4]
 push ebx
 call edi
 add eax, 6
@@ -56,15 +56,15 @@ add esp, 4
 mov esi, eax
 push ebx
 push esi
-call dword ptr ds:[__imp_lstrcpyA]
+call dword ptr ds:[__imp__lstrcpyA@8]
 push offset a_
 push esi
-call dword ptr ds:[__imp_lstrcatA]
+call dword ptr ds:[__imp__lstrcatA@8]
 lea eax, [esp + 024h]
 push eax
 push esi
 mov dword ptr [esp + 01Ch], 0
-call dword ptr ds:[__imp_FindFirstFileA]
+call dword ptr ds:[__imp__FindFirstFileA@8]
 mov ebp, eax
 push esi
 mov dword ptr [esp + 024h], ebp
@@ -93,14 +93,14 @@ add esp, 4
 mov esi, eax
 push ebx
 push esi
-call dword ptr ds:[__imp_lstrcpyA]
+call dword ptr ds:[__imp__lstrcpyA@8]
 push offset unk_859f7c
 push esi
-call dword ptr ds:[__imp_lstrcatA]
+call dword ptr ds:[__imp__lstrcatA@8]
 lea eax, [esp + 050h]
 push eax
 push esi
-call dword ptr ds:[__imp_lstrcatA]
+call dword ptr ds:[__imp__lstrcatA@8]
 mov ecx, dword ptr [esp + 0178h]
 mov edx, dword ptr [esp + 0170h]
 mov eax, dword ptr [esp + 016Ch]
@@ -150,14 +150,14 @@ mov esi, eax
 push ebx
 push esi
 mov dword ptr [esp + 018h], esi
-call dword ptr ds:[__imp_lstrcpyA]
+call dword ptr ds:[__imp__lstrcpyA@8]
 push offset unk_859f7c
 push esi
-call dword ptr ds:[__imp_lstrcatA]
+call dword ptr ds:[__imp__lstrcatA@8]
 lea ecx, [esp + 050h]
 push ecx
 push esi
-call dword ptr ds:[__imp_lstrcatA]
+call dword ptr ds:[__imp__lstrcatA@8]
 mov ecx, dword ptr [esp + 018h]
 push esi
 call near ptr RetrievePathFromShortcutFile
@@ -169,7 +169,7 @@ add esp, 4
 test esi, esi
 je near ptr loc_4f49e6
 push esi
-call dword ptr ds:[__imp_GetFileAttributesA]
+call dword ptr ds:[__imp__GetFileAttributesA@4]
 cmp eax, -1
 je near ptr loc_4f490f
 test al, 010h
@@ -256,8 +256,8 @@ add esp, 4
 mov esi, eax
 push ebx
 push esi
-call dword ptr ds:[__imp_lstrcpyA]
-mov ebx, dword ptr ds:[__imp_lstrcatA]
+call dword ptr ds:[__imp__lstrcpyA@8]
+mov ebx, dword ptr ds:[__imp__lstrcatA@8]
 push offset unk_859f7c
 push esi
 call ebx
@@ -307,12 +307,12 @@ mov edx, dword ptr [esp + 020h]
 lea ecx, [esp + 024h]
 push ecx
 push edx
-call dword ptr ds:[__imp_FindNextFileA]
+call dword ptr ds:[__imp__FindNextFileA@8]
 test eax, eax
 jne near ptr loc_4f4720
 mov eax, dword ptr [esp + 020h]
 push eax
-call dword ptr ds:[__imp_FindClose]
+call dword ptr ds:[__imp__FindClose@4]
 loc_4f4a09:
 mov eax, dword ptr [esp + 014h]
 pop edi

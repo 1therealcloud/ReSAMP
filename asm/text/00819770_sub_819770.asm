@@ -3,13 +3,13 @@
 option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
-extern __imp_CloseHandle:byte
-extern __imp_CreateMutexA:byte
-extern __imp_FreeLibrary:byte
-extern __imp_GetCurrentProcessId:byte
-extern __imp_ReleaseMutex:byte
-extern __imp_WaitForSingleObject:byte
-extern __imp_wsprintfA:byte
+extern __imp__CloseHandle@4:byte
+extern __imp__CreateMutexA@12:byte
+extern __imp__FreeLibrary@4:byte
+extern __imp__GetCurrentProcessId@0:byte
+extern __imp__ReleaseMutex@4:byte
+extern __imp__WaitForSingleObject@8:byte
+extern __imp__wsprintfA:byte
 extern aQtmlinittermmu:byte
 extern sub_8194c0:near
 extern sub_8194d0:near
@@ -29,24 +29,24 @@ public loc_819810
 sub_819770:
 sub esp, 0100h
 push esi
-call dword ptr ds:[__imp_GetCurrentProcessId]
+call dword ptr ds:[__imp__GetCurrentProcessId@0]
 push eax
 lea eax, [esp + 8]
 push offset aQtmlinittermmu
 push eax
-call dword ptr ds:[__imp_wsprintfA]
+call dword ptr ds:[__imp__wsprintfA]
 add esp, 0Ch
 lea ecx, [esp + 4]
 push ecx
 push 0
 push 0
-call dword ptr ds:[__imp_CreateMutexA]
+call dword ptr ds:[__imp__CreateMutexA@12]
 mov esi, eax
 test esi, esi
 je short loc_8197af
 push -1
 push esi
-call dword ptr ds:[__imp_WaitForSingleObject]
+call dword ptr ds:[__imp__WaitForSingleObject@8]
 loc_8197af:
 mov eax, dword ptr ds:[unk_c9abd8]
 test eax, eax
@@ -66,14 +66,14 @@ mov dword ptr ds:[unk_8e2a08], offset sub_819700
 mov dword ptr ds:[unk_8e2a10], eax
 mov dword ptr ds:[unk_8e2a14], eax
 mov dword ptr ds:[unk_8e2a0c], eax
-call dword ptr ds:[__imp_FreeLibrary]
+call dword ptr ds:[__imp__FreeLibrary@4]
 loc_8197fe:
 test esi, esi
 je short loc_819810
 push esi
-call dword ptr ds:[__imp_ReleaseMutex]
+call dword ptr ds:[__imp__ReleaseMutex@4]
 push esi
-call dword ptr ds:[__imp_CloseHandle]
+call dword ptr ds:[__imp__CloseHandle@4]
 loc_819810:
 pop esi
 add esp, 0100h

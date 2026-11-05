@@ -25,8 +25,8 @@ extern __RwD3DAdapterIndex:byte
 extern __RwD3DAdapterType:byte
 extern __RwD3DDevice:byte
 extern __RwDirect3DObject:byte
-extern __imp_GetClientRect:byte
-extern __imp_ShowWindow:byte
+extern __imp__GetClientRect@8:byte
+extern __imp__ShowWindow@8:byte
 extern __rwCPUHave3DNow:near
 extern __rwCPUHaveMMX:near
 extern __rwCPUHaveSSE:near
@@ -179,7 +179,8 @@ push ebp
 push esi
 push edi
 db 0Fh,087h,08Ah,0Ah,00h,00h ; ja 0x7f6a10
-db 0FFh,024h,085h,01Ch,06Ah,07Fh,00h ; jmp dword ptr [eax*4 + 0x7f6a1c]
+db 0FFh,024h,085h ; jmp dword ptr [eax*4 + 0x7f6a1c]
+dd offset loc_7f6a1c
 loc_7f5f8d:
 mov eax, dword ptr ds:[_SystemStarted]
 xor ebp, ebp
@@ -212,7 +213,8 @@ db 077h,01Dh ; ja 0x7f601e
 xor edx, edx
 db 08Ah,090h ; mov dl, byte ptr [eax + 0x7f6a84]
 dd offset loc_7f6a84
-db 0FFh,024h,095h,078h,06Ah,07Fh,00h ; jmp dword ptr [edx*4 + 0x7f6a78]
+db 0FFh,024h,095h ; jmp dword ptr [edx*4 + 0x7f6a78]
+dd offset loc_7f6a78
 loc_7f6010:
 mov eax, 020h
 jmp short loc_7f6020
@@ -330,7 +332,8 @@ db 077h,01Dh ; ja 0x7f6184
 xor edx, edx
 db 08Ah,096h ; mov dl, byte ptr [esi + 0x7f6aa0]
 dd offset loc_7f6aa0
-db 0FFh,024h,095h,094h,06Ah,07Fh,00h ; jmp dword ptr [edx*4 + 0x7f6a94]
+db 0FFh,024h,095h ; jmp dword ptr [edx*4 + 0x7f6a94]
+dd offset loc_7f6a94
 loc_7f6176:
 mov edx, 020h
 jmp short loc_7f6186
@@ -355,7 +358,8 @@ db 0Fh,087h,082h,00h,00h,00h ; ja 0x7f623b
 xor edx, edx
 db 08Ah,090h ; mov dl, byte ptr [eax + 0x7f6ac8]
 dd offset loc_7f6ac8
-db 0FFh,024h,095h,0B0h,06Ah,07Fh,00h ; jmp dword ptr [edx*4 + 0x7f6ab0]
+db 0FFh,024h,095h ; jmp dword ptr [edx*4 + 0x7f6ab0]
+dd offset loc_7f6ab0
 loc_7f61c8:
 mov eax, 0500h
 pop edi
@@ -432,7 +436,7 @@ je short loc_7f62af
 mov edx, dword ptr ds:[winHandle]
 push 9
 push edx
-call dword ptr ds:[__imp_ShowWindow]
+call dword ptr ds:[__imp__ShowWindow@8]
 pop edi
 pop esi
 mov eax, 1
@@ -443,7 +447,7 @@ loc_7f62af:
 mov eax, dword ptr ds:[winHandle]
 push ebp
 push eax
-call dword ptr ds:[__imp_ShowWindow]
+call dword ptr ds:[__imp__ShowWindow@8]
 pop edi
 pop esi
 mov eax, 1
@@ -563,7 +567,8 @@ db 077h,01Dh ; ja 0x7f642f
 xor edx, edx
 db 08Ah,090h ; mov dl, byte ptr [eax + 0x7f6ae4]
 dd offset loc_7f6ae4
-db 0FFh,024h,095h,0D8h,06Ah,07Fh,00h ; jmp dword ptr [edx*4 + 0x7f6ad8]
+db 0FFh,024h,095h ; jmp dword ptr [edx*4 + 0x7f6ad8]
+dd offset loc_7f6ad8
 loc_7f6421:
 mov eax, 020h
 jmp short loc_7f6431
@@ -852,7 +857,7 @@ je short loc_7f67c1
 lea ecx, [esp + 010h]
 push ecx
 push eax
-call dword ptr ds:[__imp_GetClientRect]
+call dword ptr ds:[__imp__GetClientRect@8]
 mov edx, dword ptr [esp + 018h]
 mov eax, dword ptr [esp + 01Ch]
 mov dword ptr ds:[unk_c9bee4], edx
@@ -1048,31 +1053,53 @@ add esp, 0470h
 ret
 loc_7f6a1c:
 dd offset loc_7f62fa
-db 0A2h,064h,07Fh,00h,09Ah,066h,07Fh,00h,071h,068h,07Fh,00h,0CBh,062h,07Fh,00h
-db 0D9h,060h,07Fh,00h,05h,061h,07Fh,00h,08Dh,05Fh,07Fh,00h,06Dh,062h,07Fh,00h
-db 010h,06Ah,07Fh,00h,04Fh,062h,07Fh,00h,09Bh,068h,07Fh,00h,0C5h,068h,07Fh,00h
-db 0EDh,064h,07Fh,00h,010h,065h,07Fh,00h,058h,065h,07Fh,00h,076h,065h,07Fh,00h
-db 0E8h,068h,07Fh,00h,010h,06Ah,07Fh,00h,0B6h,069h,07Fh,00h,010h,06Ah,07Fh,00h
-db 010h,06Ah,07Fh,00h,0F5h,069h,07Fh,00h
+dd offset loc_7f64a2
+dd offset loc_7f669a
+dd offset loc_7f6871
+dd offset loc_7f62cb
+dd offset loc_7f60d9
+dd offset loc_7f6105
+dd offset loc_7f5f8d
+dd offset loc_7f626d
+dd offset loc_7f6a10
+dd offset loc_7f624f
+dd offset loc_7f689b
+dd offset loc_7f68c5
+dd offset loc_7f64ed
+dd offset loc_7f6510
+dd offset loc_7f6558
+dd offset loc_7f6576
+dd offset loc_7f68e8
+dd offset loc_7f6a10
+dd offset loc_7f69b6
+dd offset loc_7f6a10
+dd offset loc_7f6a10
+dd offset loc_7f69f5
 loc_7f6a78:
 dd offset loc_7f6010
-db 017h,060h,07Fh,00h,01Eh,060h,07Fh,00h
+dd offset loc_7f6017
+dd offset loc_7f601e
 loc_7f6a84:
 db 00h,00h,01h,01h,01h,02h,02h,02h,02h,02h,02h,02h,02h,02h,00h,090h
 loc_7f6a94:
 dd offset loc_7f6176
-db 07Dh,061h,07Fh,00h,084h,061h,07Fh,00h
+dd offset loc_7f617d
+dd offset loc_7f6184
 loc_7f6aa0:
 db 00h,00h,01h,01h,01h,02h,02h,02h,02h,02h,02h,02h,02h,02h,00h,090h
 loc_7f6ab0:
 dd offset loc_7f61c8
-db 0DFh,061h,07Fh,00h,0F6h,061h,07Fh,00h,024h,062h,07Fh,00h,0Dh,062h,07Fh,00h
-db 03Bh,062h,07Fh,00h
+dd offset loc_7f61df
+dd offset loc_7f61f6
+dd offset loc_7f6224
+dd offset loc_7f620d
+dd offset loc_7f623b
 loc_7f6ac8:
 db 00h,01h,02h,03h,04h,05h,05h,05h,05h,05h,05h,05h,05h,05h,00h,090h
 loc_7f6ad8:
 dd offset loc_7f6421
-db 028h,064h,07Fh,00h,02Fh,064h,07Fh,00h
+dd offset loc_7f6428
+dd offset loc_7f642f
 loc_7f6ae4:
 db 00h,00h,01h,01h,01h,02h,02h,02h,02h,02h,02h,02h,02h,02h,00h,090h
 db 090h,090h,090h,090h,090h,090h,090h,090h,090h,090h,090h,090h

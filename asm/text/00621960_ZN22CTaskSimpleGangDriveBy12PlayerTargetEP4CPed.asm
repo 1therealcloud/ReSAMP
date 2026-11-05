@@ -117,7 +117,8 @@ call near ptr __ftol2
 movsx eax, al
 cmp eax, 3
 db 077h,057h ; ja 0x621ab6
-db 0FFh,024h,085h,00h,01Bh,062h,00h ; jmp dword ptr [eax*4 + 0x621b00]
+db 0FFh,024h,085h ; jmp dword ptr [eax*4 + 0x621b00]
+dd offset loc_621b00
 loc_621a66:
 mov cl, byte ptr [esi + 0Ah]
 xor eax, eax
@@ -176,9 +177,11 @@ pop edi
 pop esi
 add esp, 0Ch
 ret 4
-db 08Bh,0FFh
+mov edi, edi
 loc_621b00:
 dd offset loc_621a66
-db 079h,01Ah,062h,00h,08Eh,01Ah,062h,00h,0A4h,01Ah,062h,00h
+dd offset loc_621a79
+dd offset loc_621a8e
+dd offset loc_621aa4
 .text ends
 end

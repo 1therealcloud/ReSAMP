@@ -58,6 +58,6 @@ or dword ptr [ebp - 4], 0FFFFFFFFh
 call near ptr sub_82ba0d
 mov eax, dword ptr [ebp - 01Ch]
 db 0EBh,021h ; jmp 0x82ba2b
-db 08Bh,05Dh,08h
+mov ebx, dword ptr [ebp + 8]
 .text ends
 end

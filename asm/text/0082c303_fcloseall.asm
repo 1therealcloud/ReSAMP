@@ -4,7 +4,7 @@ option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
 extern __SEH_epilog:near
-extern __imp_DeleteCriticalSection:byte
+extern __imp__DeleteCriticalSection@4:byte
 extern __lock:near
 extern __try:near
 extern _fclose:near
@@ -56,7 +56,7 @@ mov eax, dword ptr ds:[unk_c9c418]
 mov eax, dword ptr [esi + eax*1]
 add eax, 020h
 push eax
-call dword ptr ds:[__imp_DeleteCriticalSection]
+call dword ptr ds:[__imp__DeleteCriticalSection@4]
 mov eax, dword ptr ds:[unk_c9c418]
 push dword ptr [esi + eax*1]
 call near ptr _free

@@ -208,7 +208,8 @@ mov esi, 3
 cmp eax, esi
 db 0Fh,087h,09Bh,0Fh,00h,00h ; ja 0x43c0f1
 push edi
-db 0FFh,024h,085h,0Ch,0C1h,043h,00h ; jmp dword ptr [eax*4 + 0x43c10c]
+db 0FFh,024h,085h ; jmp dword ptr [eax*4 + 0x43c10c]
+dd offset jpt_43B157
 loc_43b15e:
 mov eax, dword ptr ds:[unk_9691b4]
 mov ecx, dword ptr ds:[_ZN6CTimer22m_snTimeInMillisecondsE]
@@ -382,7 +383,8 @@ db 0Fh,084h,0F6h,05h,00h,00h ; je 0x43b961
 mov eax, dword ptr ds:[unk_9691bc]
 cmp eax, 9
 db 0Fh,087h,0D5h,05h,00h,00h ; ja 0x43b94e
-db 0FFh,024h,085h,01Ch,0C1h,043h,00h ; jmp dword ptr [eax*4 + 0x43c11c]
+db 0FFh,024h,085h ; jmp dword ptr [eax*4 + 0x43c11c]
+dd offset jpt_43B379
 loc_43b380:
 mov edi, dword ptr ds:[unk_969a40]
 cmp edi, ebx
@@ -429,7 +431,8 @@ cmp eax, 8
 db 0Fh,087h,056h,05h,00h,00h ; ja 0x43b94e
 db 0Fh,0B6h,080h ; movzx eax, byte ptr [eax + 0x43c150]
 dd offset loc_43c150
-db 0FFh,024h,085h,044h,0C1h,043h,00h ; jmp dword ptr [eax*4 + 0x43c144]
+db 0FFh,024h,085h ; jmp dword ptr [eax*4 + 0x43c144]
+dd offset jpt_43B3FF
 loc_43b406:
 fld dword ptr [edi + 04C0h]
 fcomp dword ptr ds:[fAircraftMaxHeight]
@@ -988,7 +991,8 @@ db 0Fh,084h,0DFh,02h,00h,00h ; je 0x43be19
 mov eax, dword ptr ds:[unk_9691bc]
 cmp eax, 9
 db 0Fh,087h,07h,03h,00h,00h ; ja 0x43be4f
-db 0FFh,024h,085h,05Ch,0C1h,043h,00h ; jmp dword ptr [eax*4 + 0x43c15c]
+db 0FFh,024h,085h ; jmp dword ptr [eax*4 + 0x43c15c]
+dd offset jpt_43BB48
 loc_43bb4f:
 push ebx
 push ebx
@@ -1469,24 +1473,40 @@ pop ebx
 mov dword ptr fs:[0], ecx
 add esp, 09Ch
 ret
-db 08Dh,049h,00h
+db 08Dh,049h,00h ; lea ecx, [ecx]
 jpt_43B157:
 dd offset loc_43b15e
-db 038h,0BAh,043h,00h,086h,0C0h,043h,00h,0CEh,0C0h,043h,00h
+dd offset loc_43ba38
+dd offset loc_43c086
+dd offset loc_43c0ce
 jpt_43B379:
 dd offset loc_43b380
-db 07Ch,0B4h,043h,00h,016h,0B5h,043h,00h,0E9h,0B5h,043h,00h,0BEh,0B6h,043h,00h
-db 058h,0B7h,043h,00h,0F1h,0B7h,043h,00h,090h,0B8h,043h,00h,023h,0B9h,043h,00h
-db 041h,0B9h,043h,00h
+dd offset loc_43b47c
+dd offset loc_43b516
+dd offset loc_43b5e9
+dd offset loc_43b6be
+dd offset loc_43b758
+dd offset loc_43b7f1
+dd offset loc_43b890
+dd offset loc_43b923
+dd offset loc_43b941
 jpt_43B3FF:
 dd offset loc_43b44d
-db 06h,0B4h,043h,00h,04Eh,0B9h,043h,00h
+dd offset loc_43b406
+dd offset def_43B379
 loc_43c150:
 db 00h,01h,01h,00h,00h,00h,02h,02h,01h,08Dh,049h,00h
 jpt_43BB48:
 dd offset loc_43bb4f
-db 063h,0BBh,043h,00h,077h,0BBh,043h,00h,08Bh,0BBh,043h,00h,09Fh,0BBh,043h,00h
-db 0B3h,0BBh,043h,00h,0C7h,0BBh,043h,00h,0DBh,0BBh,043h,00h,0EFh,0BBh,043h,00h
-db 0F8h,0BCh,043h,00h,090h,090h,090h,090h,090h,090h,090h,090h,090h,090h,090h,090h
+dd offset loc_43bb63
+dd offset loc_43bb77
+dd offset loc_43bb8b
+dd offset loc_43bb9f
+dd offset loc_43bbb3
+dd offset loc_43bbc7
+dd offset loc_43bbdb
+dd offset loc_43bbef
+dd offset loc_43bcf8
+db 090h,090h,090h,090h,090h,090h,090h,090h,090h,090h,090h,090h
 .text ends
 end

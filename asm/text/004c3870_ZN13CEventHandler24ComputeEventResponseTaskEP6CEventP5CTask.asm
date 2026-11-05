@@ -178,7 +178,8 @@ cmp eax, 05Dh
 db 0Fh,087h,0D4h,03h,00h,00h ; ja 0x4c3cb4
 db 0Fh,0B6h,088h ; movzx ecx, byte ptr [eax + 0x4c3dc8]
 dd offset loc_4c3dc8
-db 0FFh,024h,08Dh,0CCh,03Ch,04Ch,00h ; jmp dword ptr [ecx*4 + 0x4c3ccc]
+db 0FFh,024h,08Dh ; jmp dword ptr [ecx*4 + 0x4c3ccc]
+dd offset jpt_4C38E7
 loc_4c38ee:
 push ebp
 push ebx
@@ -635,25 +636,71 @@ mov dword ptr fs:[0], ecx
 pop ebx
 add esp, 0Ch
 ret 8
-db 08Dh,049h,00h
+db 08Dh,049h,00h ; lea ecx, [ecx]
 jpt_4C38E7:
 dd offset loc_4c38ee
-db 0FDh,038h,04Ch,00h,0Ch,039h,04Ch,00h,01Bh,039h,04Ch,00h,02Ah,039h,04Ch,00h
-db 039h,039h,04Ch,00h,048h,039h,04Ch,00h,04Ch,03Ah,04Ch,00h,057h,039h,04Ch,00h
-db 06Bh,039h,04Ch,00h,07Ah,039h,04Ch,00h,089h,039h,04Ch,00h,01Fh,03Ah,04Ch,00h
-db 0B4h,03Ch,04Ch,00h,0A7h,039h,04Ch,00h,05h,03Ch,04Ch,00h,02Eh,03Ah,04Ch,00h
-db 0B6h,039h,04Ch,00h,0C5h,039h,04Ch,00h,0D4h,039h,04Ch,00h,0E3h,039h,04Ch,00h
-db 0F2h,039h,04Ch,00h,01h,03Ah,04Ch,00h,010h,03Ah,04Ch,00h,03Dh,03Ah,04Ch,00h
-db 05Bh,03Ah,04Ch,00h,06Ah,03Ah,04Ch,00h,079h,03Ah,04Ch,00h,0E8h,03Ah,04Ch,00h
-db 06h,03Bh,04Ch,00h,0F7h,03Ah,04Ch,00h,014h,03Ch,04Ch,00h,023h,03Ch,04Ch,00h
-db 032h,03Ch,04Ch,00h,03Eh,03Ch,04Ch,00h,04Ah,03Ch,04Ch,00h,056h,03Ch,04Ch,00h
-db 062h,03Ch,04Ch,00h,060h,03Bh,04Ch,00h,06Fh,03Bh,04Ch,00h,051h,03Bh,04Ch,00h
-db 042h,03Bh,04Ch,00h,098h,039h,04Ch,00h,07Eh,03Bh,04Ch,00h,06Eh,03Ch,04Ch,00h
-db 033h,03Bh,04Ch,00h,024h,03Bh,04Ch,00h,08Dh,03Bh,04Ch,00h,07Ah,03Ch,04Ch,00h
-db 09Ch,03Bh,04Ch,00h,086h,03Ch,04Ch,00h,0E7h,03Bh,04Ch,00h,0D8h,03Bh,04Ch,00h
-db 015h,03Bh,04Ch,00h,092h,03Ch,04Ch,00h,09Eh,03Ch,04Ch,00h,0F6h,03Bh,04Ch,00h
-db 0ABh,03Bh,04Ch,00h,0BAh,03Bh,04Ch,00h,0C9h,03Bh,04Ch,00h,0B5h,03Ah,04Ch,00h
-db 0AAh,03Ch,04Ch,00h,0B4h,03Ch,04Ch,00h
+dd offset loc_4c38fd
+dd offset loc_4c390c
+dd offset loc_4c391b
+dd offset loc_4c392a
+dd offset loc_4c3939
+dd offset loc_4c3948
+dd offset loc_4c3a4c
+dd offset loc_4c3957
+dd offset loc_4c396b
+dd offset loc_4c397a
+dd offset loc_4c3989
+dd offset loc_4c3a1f
+dd offset def_4C38E7
+dd offset loc_4c39a7
+dd offset loc_4c3c05
+dd offset loc_4c3a2e
+dd offset loc_4c39b6
+dd offset loc_4c39c5
+dd offset loc_4c39d4
+dd offset loc_4c39e3
+dd offset loc_4c39f2
+dd offset loc_4c3a01
+dd offset loc_4c3a10
+dd offset loc_4c3a3d
+dd offset loc_4c3a5b
+dd offset loc_4c3a6a
+dd offset loc_4c3a79
+dd offset loc_4c3ae8
+dd offset loc_4c3b06
+dd offset loc_4c3af7
+dd offset loc_4c3c14
+dd offset loc_4c3c23
+dd offset loc_4c3c32
+dd offset loc_4c3c3e
+dd offset loc_4c3c4a
+dd offset loc_4c3c56
+dd offset loc_4c3c62
+dd offset loc_4c3b60
+dd offset loc_4c3b6f
+dd offset loc_4c3b51
+dd offset loc_4c3b42
+dd offset loc_4c3998
+dd offset loc_4c3b7e
+dd offset loc_4c3c6e
+dd offset loc_4c3b33
+dd offset loc_4c3b24
+dd offset loc_4c3b8d
+dd offset loc_4c3c7a
+dd offset loc_4c3b9c
+dd offset loc_4c3c86
+dd offset loc_4c3be7
+dd offset loc_4c3bd8
+dd offset loc_4c3b15
+dd offset loc_4c3c92
+dd offset loc_4c3c9e
+dd offset loc_4c3bf6
+dd offset loc_4c3bab
+dd offset loc_4c3bba
+dd offset loc_4c3bc9
+dd offset loc_4c3ab5
+dd offset loc_4c3caa
+dd offset def_4C38E7
 loc_4c3dc8:
 db 00h,01h,02h,03h,04h,05h,06h,07h,08h,09h,0Ah,0Bh,0Ch,0Dh,0Eh,0Fh
 db 010h,011h,012h,013h,014h,03Eh,03Eh,03Eh,015h,016h,017h,018h,03Eh,03Eh,019h,01Ah

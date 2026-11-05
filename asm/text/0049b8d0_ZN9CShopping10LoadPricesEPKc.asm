@@ -143,7 +143,8 @@ add eax, -4
 add esp, 024h
 cmp eax, 5
 db 0Fh,087h,0DAh,00h,00h,00h ; ja 0x49bad5
-db 0FFh,024h,085h,0BCh,0BBh,049h,00h ; jmp dword ptr [eax*4 + 0x49bbbc]
+db 0FFh,024h,085h ; jmp dword ptr [eax*4 + 0x49bbbc]
+dd offset loc_49bbbc
 loc_49ba02:
 push offset unk_85a51c
 push 0
@@ -278,10 +279,25 @@ loc_49bbb7:
 pop edi
 pop esi
 ret
-db 08Bh,0FFh
+mov edi, edi
 loc_49bbbc:
 dd offset loc_49ba2c
-db 02Ch,0BAh,049h,00h,069h,0BAh,049h,00h,0D5h,0BAh,049h,00h,0D5h,0BAh,049h,00h
-db 02h,0BAh,049h,00h,090h,090h,090h,090h,090h,090h,090h,090h,090h,090h,090h,090h
+dd offset loc_49ba2c
+dd offset loc_49ba69
+dd offset loc_49bad5
+dd offset loc_49bad5
+dd offset loc_49ba02
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
 .text ends
 end

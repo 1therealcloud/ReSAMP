@@ -92,7 +92,8 @@ movzx eax, al
 cmp eax, 5
 mov dword ptr [esp + 0ACh], 0
 db 0Fh,087h,095h,00h,00h,00h ; ja 0x6f46a4
-db 0FFh,024h,085h,070h,047h,06Fh,00h ; jmp dword ptr [eax*4 + 0x6f4770]
+db 0FFh,024h,085h ; jmp dword ptr [eax*4 + 0x6f4770]
+dd offset jpt_6F460F
 loc_6f4616:
 mov esi, dword ptr [esi + 014h]
 mov ecx, dword ptr [esi]
@@ -218,10 +219,21 @@ mov dword ptr fs:[0], ecx
 pop ebx
 add esp, 0A4h
 ret 010h
-db 08Dh,049h,00h
+db 08Dh,049h,00h ; lea ecx, [ecx]
 jpt_6F460F:
 dd offset loc_6f4616
-db 03Ch,046h,06Fh,00h,056h,046h,06Fh,00h,02Bh,046h,06Fh,00h,044h,046h,06Fh,00h
-db 06Eh,046h,06Fh,00h,090h,090h,090h,090h,090h,090h,090h,090h
+dd offset loc_6f463c
+dd offset loc_6f4656
+dd offset loc_6f462b
+dd offset loc_6f4644
+dd offset loc_6f466e
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
 .text ends
 end

@@ -159,7 +159,8 @@ loc_6a8657:
 mov eax, dword ptr [esp + 098h]
 cmp eax, 4
 db 0Fh,087h,0D9h,00h,00h,00h ; ja 0x6a8740
-db 0FFh,024h,085h,0E4h,08Bh,06Ah,00h ; jmp dword ptr [eax*4 + 0x6a8be4]
+db 0FFh,024h,085h ; jmp dword ptr [eax*4 + 0x6a8be4]
+dd offset jpt_6A8667
 loc_6a866e:
 push 017Bh
 jmp near ptr loc_6a8745
@@ -601,10 +602,20 @@ mov dword ptr fs:[0], ecx
 pop ebx
 add esp, 080h
 ret 8
-db 090h
+nop
 jpt_6A8667:
 dd offset loc_6a86e2
-db 06Eh,086h,06Ah,00h,0BCh,086h,06Ah,00h,078h,086h,06Ah,00h,09Ah,086h,06Ah,00h
-db 090h,090h,090h,090h,090h,090h,090h,090h
+dd offset loc_6a866e
+dd offset loc_6a86bc
+dd offset loc_6a8678
+dd offset loc_6a869a
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
 .text ends
 end

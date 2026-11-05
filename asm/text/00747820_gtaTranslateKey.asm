@@ -3,7 +3,7 @@
 option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
-extern __imp_MapVirtualKeyA:byte
+extern __imp__MapVirtualKeyA@8:byte
 extern _windowsVersion:byte
 public _gtaTranslateKey
 public @@VK_SHIFT
@@ -74,7 +74,8 @@ mov dword ptr [esi], 0420h
 db 0Fh,087h,06h,03h,00h,00h ; ja 0x747b43
 db 0Fh,0B6h,080h ; movzx eax, byte ptr [eax + 0x747c38]
 dd offset loc_747c38
-db 0FFh,024h,085h,068h,07Bh,074h,00h ; jmp dword ptr [eax*4 + 0x747b68]
+db 0FFh,024h,085h ; jmp dword ptr [eax*4 + 0x747b68]
+dd offset loc_747b68
 @@VK_SHIFT:
 cmp dword ptr ds:[_windowsVersion], 1
 jne near ptr loc_747b64
@@ -414,7 +415,7 @@ ret
 loc_747b43:
 push 2
 push ecx
-call dword ptr ds:[__imp_MapVirtualKeyA]
+call dword ptr ds:[__imp__MapVirtualKeyA@8]
 movzx eax, ax
 cmp eax, 0FFh
 jge short loc_747b58
@@ -428,19 +429,57 @@ pop esi
 ret
 loc_747b68:
 dd offset @@VK_BACK
-db 039h,07Bh,074h,00h,062h,078h,074h,00h,04Bh,078h,074h,00h,07Fh,078h,074h,00h
-db 09Bh,078h,074h,00h,0BFh,078h,074h,00h,0C9h,078h,074h,00h,0D3h,078h,074h,00h
-db 0DDh,078h,074h,00h,0FAh,078h,074h,00h,017h,079h,074h,00h,032h,079h,074h,00h
-db 04Fh,079h,074h,00h,06Ch,079h,074h,00h,087h,079h,074h,00h,0A4h,079h,074h,00h
-db 0C1h,079h,074h,00h,0DCh,079h,074h,00h,0F9h,079h,074h,00h,03h,07Ah,074h,00h
-db 0B5h,078h,074h,00h,0Dh,07Ah,074h,00h,017h,07Ah,074h,00h,021h,07Ah,074h,00h
-db 02Bh,07Ah,074h,00h,035h,07Ah,074h,00h,03Fh,07Ah,074h,00h,049h,07Ah,074h,00h
-db 053h,07Ah,074h,00h,05Dh,07Ah,074h,00h,067h,07Ah,074h,00h,071h,07Ah,074h,00h
-db 085h,07Ah,074h,00h,08Fh,07Ah,074h,00h,099h,07Ah,074h,00h,07Bh,07Ah,074h,00h
-db 0A3h,07Ah,074h,00h,0ADh,07Ah,074h,00h,0B7h,07Ah,074h,00h,0C1h,07Ah,074h,00h
-db 0CBh,07Ah,074h,00h,0D5h,07Ah,074h,00h,0DFh,07Ah,074h,00h,0E9h,07Ah,074h,00h
-db 0F3h,07Ah,074h,00h,0FDh,07Ah,074h,00h,07h,07Bh,074h,00h,011h,07Bh,074h,00h
-db 01Bh,07Bh,074h,00h,025h,07Bh,074h,00h,043h,07Bh,074h,00h
+dd offset @@VK_TAB
+dd offset @@VK_RETURN
+dd offset @@VK_SHIFT
+dd offset @@VK_CONTROL
+dd offset @@VK_MENU
+dd offset @@VK_PAUSE
+dd offset @@VK_CAPITAL
+dd offset @@VK_ESCAPE
+dd offset @@VK_PRIOR
+dd offset @@VK_NEXT
+dd offset @@VK_END
+dd offset @@VK_HOME
+dd offset @@VK_LEFT
+dd offset @@VK_UP
+dd offset @@VK_RIGHT
+dd offset @@VK_DOWN
+dd offset @@VK_INSERT
+dd offset @@VK_DELETE
+dd offset @@VK_LWIN
+dd offset @@VK_RWIN
+dd offset @@VK_APPS
+dd offset @@VK_NUMPAD0
+dd offset @@VK_NUMPAD1
+dd offset @@VK_NUMPAD2
+dd offset @@VK_NUMPAD3
+dd offset @@VK_NUMPAD4
+dd offset @@VK_NUMPAD5
+dd offset @@VK_NUMPAD6
+dd offset @@VK_NUMPAD7
+dd offset @@VK_NUMPAD8
+dd offset @@VK_NUMPAD9
+dd offset @@VK_MULTIPLY
+dd offset @@VK_ADD
+dd offset @@VK_SUBTRACT
+dd offset @@VK_DECIMAL
+dd offset @@VK_DIVIDE
+dd offset @@VK_F1
+dd offset @@VK_F2
+dd offset @@VK_F3
+dd offset @@VK_F4
+dd offset @@VK_F5
+dd offset @@VK_F6
+dd offset @@VK_F7
+dd offset @@VK_F8
+dd offset @@VK_F9
+dd offset @@VK_F10
+dd offset @@VK_F11
+dd offset @@VK_F12
+dd offset @@VK_NUMLOCK
+dd offset @@VK_SCROLL
+dd offset loc_747b43
 loc_747c38:
 db 00h,01h,033h,033h,033h,02h,033h,033h,03h,04h,05h,06h,07h,033h,033h,033h
 db 033h,033h,033h,08h,033h,033h,033h,033h,033h,09h,0Ah,0Bh,0Ch,0Dh,0Eh,0Fh

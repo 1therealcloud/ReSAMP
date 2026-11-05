@@ -31,7 +31,8 @@ or eax, 0FFFFFFFFh
 dec ecx
 cmp ecx, 011h
 db 077h,072h ; ja 0x4d591f
-db 0FFh,024h,08Dh,020h,059h,04Dh,00h ; jmp dword ptr [ecx*4 + 0x4d5920]
+db 0FFh,024h,08Dh ; jmp dword ptr [ecx*4 + 0x4d5920]
+dd offset loc_4d5920
 loc_4d58b4:
 mov eax, 3
 ret
@@ -89,10 +90,30 @@ loc_4d591f:
 ret
 loc_4d5920:
 dd offset loc_4d58b4
-db 0BAh,058h,04Dh,00h,0C0h,058h,04Dh,00h,0C6h,058h,04Dh,00h,0CCh,058h,04Dh,00h
-db 0D2h,058h,04Dh,00h,0D8h,058h,04Dh,00h,0DEh,058h,04Dh,00h,0E4h,058h,04Dh,00h
-db 0EAh,058h,04Dh,00h,0F6h,058h,04Dh,00h,0F0h,058h,04Dh,00h,0FCh,058h,04Dh,00h
-db 02h,059h,04Dh,00h,08h,059h,04Dh,00h,0Eh,059h,04Dh,00h,014h,059h,04Dh,00h
-db 01Ah,059h,04Dh,00h,090h,090h,090h,090h,090h,090h,090h,090h
+dd offset loc_4d58ba
+dd offset loc_4d58c0
+dd offset loc_4d58c6
+dd offset loc_4d58cc
+dd offset loc_4d58d2
+dd offset loc_4d58d8
+dd offset loc_4d58de
+dd offset loc_4d58e4
+dd offset loc_4d58ea
+dd offset loc_4d58f6
+dd offset loc_4d58f0
+dd offset loc_4d58fc
+dd offset loc_4d5902
+dd offset loc_4d5908
+dd offset loc_4d590e
+dd offset loc_4d5914
+dd offset loc_4d591a
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
 .text ends
 end

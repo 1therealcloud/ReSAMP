@@ -13,7 +13,8 @@ _ZN24CControllerConfigManager13GetIsKeyBlankEi15eControllerType:
 mov eax, dword ptr [esp + 8]
 cmp eax, 3
 db 077h,023h ; ja 0x52f2cc
-db 0FFh,024h,085h,0D4h,0F2h,052h,00h ; jmp dword ptr [eax*4 + 0x52f2d4]
+db 0FFh,024h,085h ; jmp dword ptr [eax*4 + 0x52f2d4]
+dd offset loc_52f2d4
 loc_52f2b0:
 cmp dword ptr [esp + 4], 0420h
 je short loc_52f2cc
@@ -28,10 +29,23 @@ ret 8
 loc_52f2cc:
 mov al, 1
 ret 8
-db 08Dh,049h,00h
+db 08Dh,049h,00h ; lea ecx, [ecx]
 loc_52f2d4:
 dd offset loc_52f2b0
-db 0B0h,0F2h,052h,00h,0BFh,0F2h,052h,00h,0BFh,0F2h,052h,00h,090h,090h,090h,090h
-db 090h,090h,090h,090h,090h,090h,090h,090h
+dd offset loc_52f2b0
+dd offset loc_52f2bf
+dd offset loc_52f2bf
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
 .text ends
 end

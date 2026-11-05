@@ -83,6 +83,8 @@ mov al, 1
 pop ebx
 pop ecx
 ret 8
-db 0FFh,090h,090h,090h,090h,090h,090h,090h
+call dword ptr [eax - 06F6F6F70h]
+nop
+nop
 .text ends
 end

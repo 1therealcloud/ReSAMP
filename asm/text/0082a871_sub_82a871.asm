@@ -3,7 +3,9 @@
 option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
+extern __powhlp:near
 extern unk_8e3192:byte
+extern unknown_libname_60:near
 public sub_82a871
 public loc_82a896
 public loc_82a897
@@ -36,11 +38,26 @@ jmp short loc_82a896
 loc_82a89e:
 mov eax, 2
 jmp short loc_82a896
-db 056h,083h,0ECh,074h,08Bh,0F4h,056h,083h,0ECh,08h,0DDh,01Ch,024h,083h,0ECh,08h
-db 0DDh,01Ch,024h,09Bh,0DDh,076h,08h,0E8h,080h,00h,00h,00h,083h,0C4h,014h,0DDh
-db 066h,08h,0DDh,06h,083h,0C4h,074h,05Eh,085h,0C0h,074h,05h,0E9h,0A3h,0E5h,0FFh
-db 0FFh
+push esi
+sub esp, 074h
+mov esi, esp
+push esi
+sub esp, 8
+fstp qword ptr [esp]
+sub esp, 8
+fstp qword ptr [esp]
+wait
+fnsave dword ptr [esi + 8]
+call near ptr __powhlp
+add esp, 014h
+frstor dword ptr [esi + 8]
+fld qword ptr [esi]
+add esp, 074h
+pop esi
+test eax, eax
+je short loc_82a8d6
+jmp near ptr unknown_libname_60
 loc_82a8d6:
-db 0C3h
+ret
 .text ends
 end

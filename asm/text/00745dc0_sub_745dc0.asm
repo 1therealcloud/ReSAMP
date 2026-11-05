@@ -7,15 +7,15 @@ extern GcurSelVM:byte
 extern Resolutions:near
 extern _Z20RwEngineSetSubSystemi:near
 extern _Z27RwEngineGetCurrentVideoModev:near
-extern __imp_GetDlgItem:byte
-extern __imp_SendMessageA:byte
+extern __imp__GetDlgItem@8:byte
+extern __imp__SendMessageA@16:byte
 extern uiAdapter:byte
 public sub_745dc0
 public loc_745e3e
 .text segment byte public use32 'CODE'
 sub_745dc0:
 push ebx
-mov ebx, dword ptr ds:[__imp_GetDlgItem]
+mov ebx, dword ptr ds:[__imp__GetDlgItem@8]
 push ebp
 push esi
 push 03E8h
@@ -25,7 +25,7 @@ push 03E9h
 push edi
 mov ebp, eax
 call ebx
-mov esi, dword ptr ds:[__imp_SendMessageA]
+mov esi, dword ptr ds:[__imp__SendMessageA@16]
 push 0
 push 0
 push 0147h

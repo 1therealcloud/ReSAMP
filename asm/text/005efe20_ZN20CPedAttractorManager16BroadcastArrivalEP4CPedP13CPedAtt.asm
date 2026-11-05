@@ -44,7 +44,8 @@ mov ecx, edi
 call dword ptr [eax]
 cmp eax, 9
 db 0Fh,087h,0C8h,00h,00h,00h ; ja 0x5eff1f
-db 0FFh,024h,085h,028h,0FFh,05Eh,00h ; jmp dword ptr [eax*4 + 0x5eff28]
+db 0FFh,024h,085h ; jmp dword ptr [eax*4 + 0x5eff28]
+dd offset loc_5eff28
 loc_5efe5e:
 push esi
 push edi
@@ -160,11 +161,17 @@ pop edi
 xor al, al
 pop esi
 ret 8
-db 090h
+nop
 loc_5eff28:
 dd offset loc_5efe6e
-db 05Eh,0FEh,05Eh,00h,081h,0FEh,05Eh,00h,094h,0FEh,05Eh,00h,0A7h,0FEh,05Eh,00h
-db 0BAh,0FEh,05Eh,00h,0CDh,0FEh,05Eh,00h,0E0h,0FEh,05Eh,00h,0F3h,0FEh,05Eh,00h
-db 09h,0FFh,05Eh,00h
+dd offset loc_5efe5e
+dd offset loc_5efe81
+dd offset loc_5efe94
+dd offset loc_5efea7
+dd offset loc_5efeba
+dd offset loc_5efecd
+dd offset loc_5efee0
+dd offset loc_5efef3
+dd offset loc_5eff09
 .text ends
 end

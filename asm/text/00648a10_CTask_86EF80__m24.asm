@@ -82,7 +82,8 @@ cmp eax, 01Ch
 db 077h,070h ; ja 0x648b31
 db 0Fh,0B6h,088h ; movzx ecx, byte ptr [eax + 0x648b54]
 dd offset loc_648b54
-db 0FFh,024h,08Dh,044h,08Bh,064h,00h ; jmp dword ptr [ecx*4 + 0x648b44]
+db 0FFh,024h,08Dh ; jmp dword ptr [ecx*4 + 0x648b44]
+dd offset loc_648b44
 loc_648acf:
 mov eax, dword ptr [edi + 010h]
 cmp eax, 0Ah
@@ -134,10 +135,12 @@ call near ptr sub_648710
 pop edi
 pop esi
 ret 4
-db 090h
+nop
 loc_648b44:
 dd offset loc_648acf
-db 02h,08Bh,064h,00h,015h,08Bh,064h,00h,031h,08Bh,064h,00h
+dd offset loc_648b02
+dd offset loc_648b15
+dd offset loc_648b31
 loc_648b54:
 db 00h,01h,03h,03h,03h,03h,03h,03h,03h,03h,03h,03h,03h,00h,00h,03h
 db 03h,02h,00h,00h,03h,03h,00h,00h,03h,03h,03h,03h,00h,090h,090h,090h

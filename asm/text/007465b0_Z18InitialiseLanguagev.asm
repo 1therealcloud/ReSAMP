@@ -6,9 +6,9 @@ assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
 extern TheText:byte
 extern _ZN5CText4LoadEh:near
 extern _ZN5CText6UnloadEh:near
-extern __imp_GetKeyboardLayout:byte
-extern __imp_GetSystemDefaultLCID:byte
-extern __imp_GetUserDefaultLCID:byte
+extern __imp__GetKeyboardLayout@4:byte
+extern __imp__GetSystemDefaultLCID@0:byte
+extern __imp__GetUserDefaultLCID@0:byte
 extern unk_ba67c4:byte
 extern unk_ba67c8:byte
 extern unk_ba67cc:byte
@@ -32,23 +32,23 @@ push ebx
 push ebp
 push esi
 push edi
-mov edi, dword ptr ds:[__imp_GetSystemDefaultLCID]
+mov edi, dword ptr ds:[__imp__GetSystemDefaultLCID@0]
 call edi
 mov ebx, eax
 and ebx, 03FFh
-call dword ptr ds:[__imp_GetUserDefaultLCID]
+call dword ptr ds:[__imp__GetUserDefaultLCID@0]
 mov esi, eax
 push 0
 and esi, 03FFh
-call dword ptr ds:[__imp_GetKeyboardLayout]
+call dword ptr ds:[__imp__GetKeyboardLayout@4]
 mov ebp, eax
 and ebp, 03FFh
 call edi
-call dword ptr ds:[__imp_GetUserDefaultLCID]
+call dword ptr ds:[__imp__GetUserDefaultLCID@0]
 movzx edi, ax
 push 0
 shr edi, 0Ah
-call dword ptr ds:[__imp_GetKeyboardLayout]
+call dword ptr ds:[__imp__GetKeyboardLayout@4]
 cmp esi, 7
 jne short loc_746601
 mov eax, esi
@@ -86,7 +86,8 @@ pop ebx
 db 077h,03Eh ; ja 0x74667b
 db 0Fh,0B6h,089h ; movzx ecx, byte ptr [ecx + 0x7466c4]
 dd offset loc_7466c4
-db 0FFh,024h,08Dh,0B0h,066h,074h,00h ; jmp dword ptr [ecx*4 + 0x7466b0]
+db 0FFh,024h,08Dh ; jmp dword ptr [ecx*4 + 0x7466b0]
+dd offset loc_7466b0
 loc_74664b:
 mov dword ptr ds:[unk_ba67c8], 1
 jmp short loc_746685
@@ -114,10 +115,13 @@ push 0
 mov ecx, offset TheText
 call near ptr _ZN5CText4LoadEh
 ret
-db 090h
+nop
 loc_7466b0:
 dd offset loc_746657
-db 06Fh,066h,074h,00h,04Bh,066h,074h,00h,063h,066h,074h,00h,07Bh,066h,074h,00h
+dd offset loc_74666f
+dd offset loc_74664b
+dd offset loc_746663
+dd offset loc_74667b
 loc_7466c4:
 db 00h,04h,04h,01h,04h,02h,04h,04h,04h,03h,090h,090h
 .text ends

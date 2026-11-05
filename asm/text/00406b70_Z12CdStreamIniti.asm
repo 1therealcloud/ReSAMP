@@ -9,9 +9,9 @@ extern _Z18CdStreamInitThreadv:near
 extern _Z20CdStreamRemoveImagesv:near
 extern _ZN10CMemoryMgr11MallocAlignEjj:near
 extern _ZN10CMemoryMgr9FreeAlignEPv:near
-extern __imp_GetDiskFreeSpaceA:byte
-extern __imp_LocalAlloc:byte
-extern __imp_SetLastError:byte
+extern __imp__GetDiskFreeSpaceA@20:byte
+extern __imp__LocalAlloc@8:byte
+extern __imp__SetLastError@4:byte
 extern _openStreamCount:byte
 extern _overlappedIO:byte
 extern _streamCount:byte
@@ -51,7 +51,7 @@ push edx
 lea eax, [esp + 01Ch]
 push eax
 push 0
-call dword ptr ds:[__imp_GetDiskFreeSpaceA]
+call dword ptr ds:[__imp__GetDiskFreeSpaceA@20]
 mov ecx, dword ptr [esp + 4]
 xor eax, eax
 cmp ecx, 0800h
@@ -70,7 +70,7 @@ call near ptr _ZN10CMemoryMgr11MallocAlignEjj
 add esp, 0Ch
 push 0
 mov edi, eax
-call dword ptr ds:[__imp_SetLastError]
+call dword ptr ds:[__imp__SetLastError@4]
 mov eax, dword ptr [esp + 01Ch]
 lea ecx, [eax + eax*2]
 shl ecx, 4
@@ -78,7 +78,7 @@ push ecx
 push 040h
 mov dword ptr ds:[_openStreamCount], 0
 mov dword ptr ds:[_streamCount], eax
-call dword ptr ds:[__imp_LocalAlloc]
+call dword ptr ds:[__imp__LocalAlloc@8]
 push 0
 push offset aModelsGta3_img
 mov dword ptr ds:[_streams], eax

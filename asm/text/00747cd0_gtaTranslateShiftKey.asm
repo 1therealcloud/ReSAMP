@@ -4,7 +4,7 @@ option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
 extern _Z22RsKeyboardEventHandler7RsEventPv:near
-extern __imp_GetKeyState:byte
+extern __imp__GetKeyState@4:byte
 extern _windowsVersion:byte
 public _gtaTranslateShiftKey
 public loc_747d02
@@ -26,7 +26,7 @@ je near ptr loc_747da7
 push esi
 mov esi, dword ptr [esp + 8]
 push edi
-mov edi, dword ptr ds:[__imp_GetKeyState]
+mov edi, dword ptr ds:[__imp__GetKeyState@4]
 push 0A0h
 mov dword ptr [esi], 0420h
 call edi

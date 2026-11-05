@@ -45,6 +45,21 @@ pop esi
 pop ebx
 loc_48676f:
 ret
-db 0EEh,090h,090h,090h,090h,090h,090h,090h,090h,090h,090h,090h,090h,090h,090h,090h
+out dx, al
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
 .text ends
 end

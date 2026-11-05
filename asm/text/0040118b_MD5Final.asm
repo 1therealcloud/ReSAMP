@@ -15,6 +15,7 @@ public loc_40125a
 public loc_40127d
 public loc_401284
 public loc_4012e2
+public loc_4012e4
 .text segment byte public use32 'CODE'
 _MD5Final:
 push ebp
@@ -131,8 +132,8 @@ mov edx, dword ptr [ebp + 8]
 mov byte ptr [ecx + edx*1 + 05Bh], al
 jmp short loc_40127d
 loc_4012e2:
-jmp short L_4012e4
-L_4012e4:
+jmp short loc_4012e4
+loc_4012e4:
 pop edi
 pop esi
 pop ebx

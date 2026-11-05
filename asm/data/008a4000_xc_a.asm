@@ -10,7 +10,6 @@ extern CEscalators_init:near
 extern CInformFriendsEvent_init:near
 extern CInformGroupEventQueue_init:near
 extern CLodTimeModelInfo_init2:near
-extern CTaskSimpleCarCloseDoorFromOutside__dtor:near
 extern CVehicleAnimGroup_init:near
 extern FurnitureManager_c_init:near
 extern GangInfo_Init:near
@@ -983,6 +982,7 @@ extern font_cpp_ctor:near
 extern gta_empty_string:byte
 extern init_MatrixLinkList:near
 extern init_buoyancy:near
+extern loc_697a75:near
 extern lodAtomicModels_init:near
 extern modelinfo_cpp:near
 extern pedAnim:byte
@@ -2869,7 +2869,9 @@ public unk_8aa5b8
 public unk_8aa5cc
 public unk_8abbd8
 public unk_8abc70
-_DATA segment byte public use32 'DATA'
+public unk_8ac158
+public AEAmbienceTrackManager
+_DATA segment para public use32 'DATA'
 ___xc_a:
 db 00h,00h,00h,00h
 dd offset ___security_init_cookie
@@ -7970,482 +7972,599 @@ db 085h,01h,00h,00h,018h,00h,00h,00h,086h,01h,00h,00h,018h,00h,00h,00h
 _ZN12CAnimManager24ms_aAnimAssocDefinitionsE:
 db 064h,065h,066h,061h,075h,06Ch,074h,00h,00h,00h,00h,00h,00h,00h,00h,00h
 unk_8aa5b8:
-dd offset CTaskSimpleCarCloseDoorFromOutside__dtor
-db 00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,07h,00h,00h,00h
+db 070h,065h,064h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h
+db 07h,00h,00h,00h
 unk_8aa5cc:
 db 0BFh,00h,00h,00h
 dd offset pedAnim
-db 088h,077h,08Ah,00h,064h,06Fh,06Fh,072h,00h,00h,00h,00h,00h,00h,00h,00h
-db 00h,00h,00h,00h
-dd offset CTaskSimpleCarCloseDoorFromOutside__dtor
-db 00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,0FFh,0FFh,0FFh,0FFh
-db 02h,00h,00h,00h
+dd offset unk_8a7788
+db 064h,06Fh,06Fh,072h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h
+db 070h,065h,064h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h
+db 0FFh,0FFh,0FFh,0FFh,02h,00h,00h,00h
 dd offset doorAnim
-db 088h,07Dh,08Ah,00h,062h,069h,06Bh,065h,073h,00h,00h,00h,00h,00h,00h,00h
-db 00h,00h,00h,00h,062h,069h,06Bh,065h,073h,00h,00h,00h,00h,00h,00h,00h
-db 00h,00h,00h,00h,07h,00h,00h,00h,0Ch,00h,00h,00h
+dd offset unk_8a7d88
+db 062h,069h,06Bh,065h,073h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h
+db 062h,069h,06Bh,065h,073h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h
+db 07h,00h,00h,00h,0Ch,00h,00h,00h
 dd offset bikesAnim
-db 070h,07Fh,08Ah,00h,062h,069h,06Bh,065h,076h,00h,00h,00h,00h,00h,00h,00h
-db 00h,00h,00h,00h,062h,069h,06Bh,065h,076h,00h,00h,00h,00h,00h,00h,00h
-db 00h,00h,00h,00h,07h,00h,00h,00h,0Ch,00h,00h,00h
+dd offset unk_8a7f70
+db 062h,069h,06Bh,065h,076h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h
+db 062h,069h,06Bh,065h,076h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h
+db 07h,00h,00h,00h,0Ch,00h,00h,00h
 dd offset bikevAnim
-db 070h,07Fh,08Ah,00h,062h,069h,06Bh,065h,068h,00h,00h,00h,00h,00h,00h,00h
-db 00h,00h,00h,00h,062h,069h,06Bh,065h,068h,00h,00h,00h,00h,00h,00h,00h
-db 00h,00h,00h,00h,07h,00h,00h,00h,0Ch,00h,00h,00h
+dd offset unk_8a7f70
+db 062h,069h,06Bh,065h,068h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h
+db 062h,069h,06Bh,065h,068h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h
+db 07h,00h,00h,00h,0Ch,00h,00h,00h
 dd offset bikehAnim
-db 070h,07Fh,08Ah,00h,062h,069h,06Bh,065h,064h,00h,00h,00h,00h,00h,00h,00h
-db 00h,00h,00h,00h,062h,069h,06Bh,065h,064h,00h,00h,00h,00h,00h,00h,00h
-db 00h,00h,00h,00h,07h,00h,00h,00h,0Ch,00h,00h,00h
+dd offset unk_8a7f70
+db 062h,069h,06Bh,065h,064h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h
+db 062h,069h,06Bh,065h,064h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h
+db 07h,00h,00h,00h,0Ch,00h,00h,00h
 dd offset bikedAnim
-db 070h,07Fh,08Ah,00h,077h,061h,079h,066h,061h,072h,065h,072h,00h,00h,00h,00h
-db 00h,00h,00h,00h,077h,061h,079h,066h,061h,072h,065h,072h,00h,00h,00h,00h
-db 00h,00h,00h,00h,07h,00h,00h,00h,0Ch,00h,00h,00h
+dd offset unk_8a7f70
+db 077h,061h,079h,066h,061h,072h,065h,072h,00h,00h,00h,00h,00h,00h,00h,00h
+db 077h,061h,079h,066h,061h,072h,065h,072h,00h,00h,00h,00h,00h,00h,00h,00h
+db 07h,00h,00h,00h,0Ch,00h,00h,00h
 dd offset wfAnim
-db 070h,07Fh,08Ah,00h,062h,06Dh,078h,00h,00h,00h,00h,00h,00h,00h,00h,00h
-db 00h,00h,00h,00h,062h,06Dh,078h,00h,00h,00h,00h,00h,00h,00h,00h,00h
-db 00h,00h,00h,00h,07h,00h,00h,00h,0Fh,00h,00h,00h
+dd offset unk_8a7f70
+db 062h,06Dh,078h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h
+db 062h,06Dh,078h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h
+db 07h,00h,00h,00h,0Fh,00h,00h,00h
 dd offset bmxAnim
-db 070h,07Fh,08Ah,00h,06Dh,074h,062h,00h,00h,00h,00h,00h,00h,00h,00h,00h
-db 00h,00h,00h,00h,06Dh,074h,062h,00h,00h,00h,00h,00h,00h,00h,00h,00h
-db 00h,00h,00h,00h,07h,00h,00h,00h,0Fh,00h,00h,00h
+dd offset unk_8a7f70
+db 06Dh,074h,062h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h
+db 06Dh,074h,062h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h
+db 07h,00h,00h,00h,0Fh,00h,00h,00h
 dd offset mtbAnim
-db 070h,07Fh,08Ah,00h,063h,068h,06Fh,070h,070h,061h,00h,00h,00h,00h,00h,00h
-db 00h,00h,00h,00h,063h,068h,06Fh,070h,070h,061h,00h,00h,00h,00h,00h,00h
-db 00h,00h,00h,00h,07h,00h,00h,00h,0Fh,00h,00h,00h
+dd offset unk_8a7f70
+db 063h,068h,06Fh,070h,070h,061h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h
+db 063h,068h,06Fh,070h,070h,061h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h
+db 07h,00h,00h,00h,0Fh,00h,00h,00h
 dd offset choppaAnim
-db 070h,07Fh,08Ah,00h,071h,075h,061h,064h,00h,00h,00h,00h,00h,00h,00h,00h
-db 00h,00h,00h,00h,071h,075h,061h,064h,00h,00h,00h,00h,00h,00h,00h,00h
-db 00h,00h,00h,00h,07h,00h,00h,00h,0Ch,00h,00h,00h
+dd offset unk_8a7f70
+db 071h,075h,061h,064h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h
+db 071h,075h,061h,064h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h
+db 07h,00h,00h,00h,0Ch,00h,00h,00h
 dd offset quadAnim
-db 0E8h,07Fh,08Ah,00h,070h,079h,074h,068h,06Fh,06Eh,00h,00h,00h,00h,00h,00h
-db 00h,00h,00h,00h,070h,079h,074h,068h,06Fh,06Eh,00h,00h,00h,00h,00h,00h
-db 00h,00h,00h,00h,07h,00h,00h,00h,04h,00h,00h,00h
+dd offset unk_8a7fe8
+db 070h,079h,074h,068h,06Fh,06Eh,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h
+db 070h,079h,074h,068h,06Fh,06Eh,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h
+db 07h,00h,00h,00h,04h,00h,00h,00h
 dd offset pythonAnim
-db 0D0h,081h,08Ah,00h,070h,079h,074h,068h,06Fh,06Eh,062h,061h,064h,00h,00h,00h
-db 00h,00h,00h,00h,070h,079h,074h,068h,06Fh,06Eh,00h,00h,00h,00h,00h,00h
-db 00h,00h,00h,00h,07h,00h,00h,00h,04h,00h,00h,00h
+dd offset unk_8a81d0
+db 070h,079h,074h,068h,06Fh,06Eh,062h,061h,064h,00h,00h,00h,00h,00h,00h,00h
+db 070h,079h,074h,068h,06Fh,06Eh,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h
+db 07h,00h,00h,00h,04h,00h,00h,00h
 dd offset pythonpoorAnim
-db 010h,082h,08Ah,00h,063h,06Fh,06Ch,074h,034h,035h,00h,00h,00h,00h,00h,00h
-db 00h,00h,00h,00h,063h,06Fh,06Ch,074h,034h,035h,00h,00h,00h,00h,00h,00h
-db 00h,00h,00h,00h,07h,00h,00h,00h,04h,00h,00h,00h
+dd offset unk_8a8210
+db 063h,06Fh,06Ch,074h,034h,035h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h
+db 063h,06Fh,06Ch,074h,034h,035h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h
+db 07h,00h,00h,00h,04h,00h,00h,00h
 dd offset colt45Anim
-db 0D0h,081h,08Ah,00h,063h,06Fh,06Ch,074h,05Fh,063h,06Fh,070h,00h,00h,00h,00h
-db 00h,00h,00h,00h,063h,06Fh,06Ch,074h,034h,035h,00h,00h,00h,00h,00h,00h
-db 00h,00h,00h,00h,07h,00h,00h,00h,04h,00h,00h,00h
+dd offset unk_8a81d0
+db 063h,06Fh,06Ch,074h,05Fh,063h,06Fh,070h,00h,00h,00h,00h,00h,00h,00h,00h
+db 063h,06Fh,06Ch,074h,034h,035h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h
+db 07h,00h,00h,00h,04h,00h,00h,00h
 dd offset colt45copAnim
-db 0D0h,081h,08Ah,00h,063h,06Fh,06Ch,074h,034h,035h,070h,072h,06Fh,00h,00h,00h
-db 00h,00h,00h,00h,063h,06Fh,06Ch,074h,034h,035h,00h,00h,00h,00h,00h,00h
-db 00h,00h,00h,00h,07h,00h,00h,00h,04h,00h,00h,00h
+dd offset unk_8a81d0
+db 063h,06Fh,06Ch,074h,034h,035h,070h,072h,06Fh,00h,00h,00h,00h,00h,00h,00h
+db 063h,06Fh,06Ch,074h,034h,035h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h
+db 07h,00h,00h,00h,04h,00h,00h,00h
 dd offset colt45proAnim
-db 0D0h,081h,08Ah,00h,073h,061h,077h,06Eh,06Fh,066h,066h,00h,00h,00h,00h,00h
-db 00h,00h,00h,00h,063h,06Fh,06Ch,074h,034h,035h,00h,00h,00h,00h,00h,00h
-db 00h,00h,00h,00h,07h,00h,00h,00h,04h,00h,00h,00h
+dd offset unk_8a81d0
+db 073h,061h,077h,06Eh,06Fh,066h,066h,00h,00h,00h,00h,00h,00h,00h,00h,00h
+db 063h,06Fh,06Ch,074h,034h,035h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h
+db 07h,00h,00h,00h,04h,00h,00h,00h
 dd offset sawnoffAnim
-db 0D0h,081h,08Ah,00h,073h,061h,077h,06Eh,06Fh,066h,066h,070h,072h,06Fh,00h,00h
-db 00h,00h,00h,00h,063h,06Fh,06Ch,074h,034h,035h,00h,00h,00h,00h,00h,00h
-db 00h,00h,00h,00h,07h,00h,00h,00h,04h,00h,00h,00h
+dd offset unk_8a81d0
+db 073h,061h,077h,06Eh,06Fh,066h,066h,070h,072h,06Fh,00h,00h,00h,00h,00h,00h
+db 063h,06Fh,06Ch,074h,034h,035h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h
+db 07h,00h,00h,00h,04h,00h,00h,00h
 dd offset sawnoffproAnim
-db 0D0h,081h,08Ah,00h,073h,069h,06Ch,065h,06Eh,063h,065h,064h,00h,00h,00h,00h
-db 00h,00h,00h,00h,073h,069h,06Ch,065h,06Eh,063h,065h,064h,00h,00h,00h,00h
-db 00h,00h,00h,00h,07h,00h,00h,00h,04h,00h,00h,00h
+dd offset unk_8a81d0
+db 073h,069h,06Ch,065h,06Eh,063h,065h,064h,00h,00h,00h,00h,00h,00h,00h,00h
+db 073h,069h,06Ch,065h,06Eh,063h,065h,064h,00h,00h,00h,00h,00h,00h,00h,00h
+db 07h,00h,00h,00h,04h,00h,00h,00h
 dd offset silencedAnim
-db 0D0h,081h,08Ah,00h,073h,068h,06Fh,074h,067h,075h,06Eh,00h,00h,00h,00h,00h
-db 00h,00h,00h,00h,073h,068h,06Fh,074h,067h,075h,06Eh,00h,00h,00h,00h,00h
-db 00h,00h,00h,00h,07h,00h,00h,00h,02h,00h,00h,00h
+dd offset unk_8a81d0
+db 073h,068h,06Fh,074h,067h,075h,06Eh,00h,00h,00h,00h,00h,00h,00h,00h,00h
+db 073h,068h,06Fh,074h,067h,075h,06Eh,00h,00h,00h,00h,00h,00h,00h,00h,00h
+db 07h,00h,00h,00h,02h,00h,00h,00h
 dd offset shotgunAnim
-db 0D0h,081h,08Ah,00h,073h,068h,06Fh,074h,067h,075h,06Eh,062h,061h,064h,00h,00h
-db 00h,00h,00h,00h,073h,068h,06Fh,074h,067h,075h,06Eh,00h,00h,00h,00h,00h
-db 00h,00h,00h,00h,07h,00h,00h,00h,02h,00h,00h,00h
+dd offset unk_8a81d0
+db 073h,068h,06Fh,074h,067h,075h,06Eh,062h,061h,064h,00h,00h,00h,00h,00h,00h
+db 073h,068h,06Fh,074h,067h,075h,06Eh,00h,00h,00h,00h,00h,00h,00h,00h,00h
+db 07h,00h,00h,00h,02h,00h,00h,00h
 dd offset shotgunpoorAnim
-db 010h,082h,08Ah,00h,062h,075h,064h,064h,079h,00h,00h,00h,00h,00h,00h,00h
-db 00h,00h,00h,00h,062h,075h,064h,064h,079h,00h,00h,00h,00h,00h,00h,00h
-db 00h,00h,00h,00h,07h,00h,00h,00h,04h,00h,00h,00h
+dd offset unk_8a8210
+db 062h,075h,064h,064h,079h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h
+db 062h,075h,064h,064h,079h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h
+db 07h,00h,00h,00h,04h,00h,00h,00h
 dd offset buddyAnim
-db 0D0h,081h,08Ah,00h,062h,075h,064h,064h,079h,062h,061h,064h,00h,00h,00h,00h
-db 00h,00h,00h,00h,062h,075h,064h,064h,079h,00h,00h,00h,00h,00h,00h,00h
-db 00h,00h,00h,00h,07h,00h,00h,00h,04h,00h,00h,00h
+dd offset unk_8a81d0
+db 062h,075h,064h,064h,079h,062h,061h,064h,00h,00h,00h,00h,00h,00h,00h,00h
+db 062h,075h,064h,064h,079h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h
+db 07h,00h,00h,00h,04h,00h,00h,00h
 dd offset buddypoorAnim
-db 010h,082h,08Ah,00h,075h,07Ah,069h,00h,00h,00h,00h,00h,00h,00h,00h,00h
-db 00h,00h,00h,00h,075h,07Ah,069h,00h,00h,00h,00h,00h,00h,00h,00h,00h
-db 00h,00h,00h,00h,07h,00h,00h,00h,04h,00h,00h,00h
+dd offset unk_8a8210
+dd offset loc_697a75
+db 00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,075h,07Ah,069h,00h
+db 00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,07h,00h,00h,00h
+db 04h,00h,00h,00h
 dd offset uziAnim
-db 0D0h,081h,08Ah,00h,075h,07Ah,069h,062h,061h,064h,00h,00h,00h,00h,00h,00h
-db 00h,00h,00h,00h,075h,07Ah,069h,00h,00h,00h,00h,00h,00h,00h,00h,00h
-db 00h,00h,00h,00h,07h,00h,00h,00h,04h,00h,00h,00h
+dd offset unk_8a81d0
+db 075h,07Ah,069h,062h,061h,064h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h
+db 075h,07Ah,069h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h
+db 07h,00h,00h,00h,04h,00h,00h,00h
 dd offset uzipoorAnim
-db 0F0h,081h,08Ah,00h,072h,069h,066h,06Ch,065h,00h,00h,00h,00h,00h,00h,00h
-db 00h,00h,00h,00h,072h,069h,066h,06Ch,065h,00h,00h,00h,00h,00h,00h,00h
-db 00h,00h,00h,00h,07h,00h,00h,00h,04h,00h,00h,00h
+dd offset unk_8a81f0
+db 072h,069h,066h,06Ch,065h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h
+db 072h,069h,066h,06Ch,065h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h
+db 07h,00h,00h,00h,04h,00h,00h,00h
 dd offset rifleAnim
-db 0D0h,081h,08Ah,00h,072h,069h,066h,06Ch,065h,062h,061h,064h,00h,00h,00h,00h
-db 00h,00h,00h,00h,072h,069h,066h,06Ch,065h,00h,00h,00h,00h,00h,00h,00h
-db 00h,00h,00h,00h,07h,00h,00h,00h,04h,00h,00h,00h
+dd offset unk_8a81d0
+db 072h,069h,066h,06Ch,065h,062h,061h,064h,00h,00h,00h,00h,00h,00h,00h,00h
+db 072h,069h,066h,06Ch,065h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h
+db 07h,00h,00h,00h,04h,00h,00h,00h
 dd offset riflepoorAnim
-db 0F0h,081h,08Ah,00h,073h,06Eh,069h,070h,065h,072h,00h,00h,00h,00h,00h,00h
-db 00h,00h,00h,00h,072h,069h,066h,06Ch,065h,00h,00h,00h,00h,00h,00h,00h
-db 00h,00h,00h,00h,07h,00h,00h,00h,04h,00h,00h,00h
+dd offset unk_8a81f0
+db 073h,06Eh,069h,070h,065h,072h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h
+db 072h,069h,066h,06Ch,065h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h
+db 07h,00h,00h,00h,04h,00h,00h,00h
 dd offset rifleAnim
-db 0D0h,081h,08Ah,00h,067h,072h,065h,06Eh,061h,064h,065h,00h,00h,00h,00h,00h
-db 00h,00h,00h,00h,067h,072h,065h,06Eh,061h,064h,065h,00h,00h,00h,00h,00h
-db 00h,00h,00h,00h,07h,00h,00h,00h,03h,00h,00h,00h
+dd offset unk_8a81d0
+db 067h,072h,065h,06Eh,061h,064h,065h,00h,00h,00h,00h,00h,00h,00h,00h,00h
+db 067h,072h,065h,06Eh,061h,064h,065h,00h,00h,00h,00h,00h,00h,00h,00h,00h
+db 07h,00h,00h,00h,03h,00h,00h,00h
 dd offset throwAnim
-db 030h,082h,08Ah,00h,066h,06Ch,061h,06Dh,065h,00h,00h,00h,00h,00h,00h,00h
-db 00h,00h,00h,00h,066h,06Ch,061h,06Dh,065h,00h,00h,00h,00h,00h,00h,00h
-db 00h,00h,00h,00h,07h,00h,00h,00h,01h,00h,00h,00h
+dd offset unk_8a8230
+db 066h,06Ch,061h,06Dh,065h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h
+db 066h,06Ch,061h,06Dh,065h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h
+db 07h,00h,00h,00h,01h,00h,00h,00h
 dd offset flameAnim
-db 0D0h,081h,08Ah,00h,072h,06Fh,063h,06Bh,065h,074h,00h,00h,00h,00h,00h,00h
-db 00h,00h,00h,00h,072h,06Fh,063h,06Bh,065h,074h,00h,00h,00h,00h,00h,00h
-db 00h,00h,00h,00h,07h,00h,00h,00h,01h,00h,00h,00h
+dd offset unk_8a81d0
+db 072h,06Fh,063h,06Bh,065h,074h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h
+db 072h,06Fh,063h,06Bh,065h,074h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h
+db 07h,00h,00h,00h,01h,00h,00h,00h
 dd offset rocketAnim
-db 0D0h,081h,08Ah,00h,073h,070h,072h,061h,079h,063h,061h,06Eh,00h,00h,00h,00h
-db 00h,00h,00h,00h,073h,070h,072h,061h,079h,063h,061h,06Eh,00h,00h,00h,00h
-db 00h,00h,00h,00h,07h,00h,00h,00h,01h,00h,00h,00h
+dd offset unk_8a81d0
+db 073h,070h,072h,061h,079h,063h,061h,06Eh,00h,00h,00h,00h,00h,00h,00h,00h
+db 073h,070h,072h,061h,079h,063h,061h,06Eh,00h,00h,00h,00h,00h,00h,00h,00h
+db 07h,00h,00h,00h,01h,00h,00h,00h
 dd offset sprayAnim
-db 0D0h,081h,08Ah,00h,067h,06Fh,067h,067h,06Ch,065h,073h,00h,00h,00h,00h,00h
-db 00h,00h,00h,00h,067h,06Fh,067h,067h,06Ch,065h,073h,00h,00h,00h,00h,00h
-db 00h,00h,00h,00h,07h,00h,00h,00h,01h,00h,00h,00h
+dd offset unk_8a81d0
+db 067h,06Fh,067h,067h,06Ch,065h,073h,00h,00h,00h,00h,00h,00h,00h,00h,00h
+db 067h,06Fh,067h,067h,06Ch,065h,073h,00h,00h,00h,00h,00h,00h,00h,00h,00h
+db 07h,00h,00h,00h,01h,00h,00h,00h
 dd offset gogglesAnim
-db 0D0h,081h,08Ah,00h,06Dh,065h,06Ch,065h,065h,05Fh,031h,00h,00h,00h,00h,00h
-db 00h,00h,00h,00h
-dd offset CTaskSimpleCarCloseDoorFromOutside__dtor
-db 00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,07h,00h,00h,00h
-db 0Ah,00h,00h,00h
+dd offset unk_8a81d0
+db 06Dh,065h,06Ch,065h,065h,05Fh,031h,00h,00h,00h,00h,00h,00h,00h,00h,00h
+db 070h,065h,064h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h
+db 07h,00h,00h,00h,0Ah,00h,00h,00h
 dd offset fightaAnim
-db 08h,084h,08Ah,00h,06Dh,065h,06Ch,065h,065h,05Fh,032h,00h,00h,00h,00h,00h
-db 00h,00h,00h,00h,066h,069h,067h,068h,074h,05Fh,062h,00h,00h,00h,00h,00h
-db 00h,00h,00h,00h,07h,00h,00h,00h,0Ah,00h,00h,00h
+dd offset unk_8a8408
+db 06Dh,065h,06Ch,065h,065h,05Fh,032h,00h,00h,00h,00h,00h,00h,00h,00h,00h
+db 066h,069h,067h,068h,074h,05Fh,062h,00h,00h,00h,00h,00h,00h,00h,00h,00h
+db 07h,00h,00h,00h,0Ah,00h,00h,00h
 dd offset fightbAnim
-db 08h,084h,08Ah,00h,06Dh,065h,06Ch,065h,065h,05Fh,033h,00h,00h,00h,00h,00h
-db 00h,00h,00h,00h,066h,069h,067h,068h,074h,05Fh,063h,00h,00h,00h,00h,00h
-db 00h,00h,00h,00h,07h,00h,00h,00h,0Ah,00h,00h,00h
+dd offset unk_8a8408
+db 06Dh,065h,06Ch,065h,065h,05Fh,033h,00h,00h,00h,00h,00h,00h,00h,00h,00h
+db 066h,069h,067h,068h,074h,05Fh,063h,00h,00h,00h,00h,00h,00h,00h,00h,00h
+db 07h,00h,00h,00h,0Ah,00h,00h,00h
 dd offset fightcAnim
-db 058h,084h,08Ah,00h,06Dh,065h,06Ch,065h,065h,05Fh,034h,00h,00h,00h,00h,00h
-db 00h,00h,00h,00h,066h,069h,067h,068h,074h,05Fh,064h,00h,00h,00h,00h,00h
-db 00h,00h,00h,00h,07h,00h,00h,00h,0Ah,00h,00h,00h
+dd offset unk_8a8458
+db 06Dh,065h,06Ch,065h,065h,05Fh,034h,00h,00h,00h,00h,00h,00h,00h,00h,00h
+db 066h,069h,067h,068h,074h,05Fh,064h,00h,00h,00h,00h,00h,00h,00h,00h,00h
+db 07h,00h,00h,00h,0Ah,00h,00h,00h
 dd offset fightdAnim
-db 08h,084h,08Ah,00h,062h,062h,062h,061h,074h,05Fh,031h,00h,00h,00h,00h,00h
-db 00h,00h,00h,00h,062h,061h,073h,065h,062h,061h,06Ch,06Ch,00h,00h,00h,00h
-db 00h,00h,00h,00h,07h,00h,00h,00h,0Ah,00h,00h,00h
+dd offset unk_8a8408
+db 062h,062h,062h,061h,074h,05Fh,031h,00h,00h,00h,00h,00h,00h,00h,00h,00h
+db 062h,061h,073h,065h,062h,061h,06Ch,06Ch,00h,00h,00h,00h,00h,00h,00h,00h
+db 07h,00h,00h,00h,0Ah,00h,00h,00h
 dd offset batAnim
-db 08h,084h,08Ah,00h,067h,063h,06Ch,075h,062h,05Fh,031h,00h,00h,00h,00h,00h
-db 00h,00h,00h,00h,062h,061h,073h,065h,062h,061h,06Ch,06Ch,00h,00h,00h,00h
-db 00h,00h,00h,00h,07h,00h,00h,00h,0Ah,00h,00h,00h
+dd offset unk_8a8408
+db 067h,063h,06Ch,075h,062h,05Fh,031h,00h,00h,00h,00h,00h,00h,00h,00h,00h
+db 062h,061h,073h,065h,062h,061h,06Ch,06Ch,00h,00h,00h,00h,00h,00h,00h,00h
+db 07h,00h,00h,00h,0Ah,00h,00h,00h
 dd offset batAnim
-db 08h,084h,08Ah,00h,06Bh,06Eh,069h,066h,065h,05Fh,031h,00h,00h,00h,00h,00h
-db 00h,00h,00h,00h,06Bh,06Eh,069h,066h,065h,00h,00h,00h,00h,00h,00h,00h
-db 00h,00h,00h,00h,07h,00h,00h,00h,0Ah,00h,00h,00h
+dd offset unk_8a8408
+db 06Bh,06Eh,069h,066h,065h,05Fh,031h,00h,00h,00h,00h,00h,00h,00h,00h,00h
+db 06Bh,06Eh,069h,066h,065h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h
+db 07h,00h,00h,00h,0Ah,00h,00h,00h
 dd offset knifeAnim
-db 08h,084h,08Ah,00h,073h,077h,06Fh,072h,064h,05Fh,031h,00h,00h,00h,00h,00h
-db 00h,00h,00h,00h,073h,077h,06Fh,072h,064h,00h,00h,00h,00h,00h,00h,00h
-db 00h,00h,00h,00h,07h,00h,00h,00h,0Ah,00h,00h,00h
+dd offset unk_8a8408
+db 073h,077h,06Fh,072h,064h,05Fh,031h,00h,00h,00h,00h,00h,00h,00h,00h,00h
+db 073h,077h,06Fh,072h,064h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h
+db 07h,00h,00h,00h,0Ah,00h,00h,00h
 dd offset swordAnim
-db 08h,084h,08Ah,00h,064h,069h,06Ch,064h,06Fh,05Fh,031h,00h,00h,00h,00h,00h
-db 00h,00h,00h,00h,064h,069h,06Ch,064h,06Fh,00h,00h,00h,00h,00h,00h,00h
-db 00h,00h,00h,00h,07h,00h,00h,00h,0Ah,00h,00h,00h
+dd offset unk_8a8408
+db 064h,069h,06Ch,064h,06Fh,05Fh,031h,00h,00h,00h,00h,00h,00h,00h,00h,00h
+db 064h,069h,06Ch,064h,06Fh,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h
+db 07h,00h,00h,00h,0Ah,00h,00h,00h
 dd offset dildoAnim
-db 08h,084h,08Ah,00h,066h,06Ch,06Fh,077h,065h,072h,073h,05Fh,031h,00h,00h,00h
-db 00h,00h,00h,00h,066h,06Ch,06Fh,077h,065h,072h,073h,00h,00h,00h,00h,00h
-db 00h,00h,00h,00h,07h,00h,00h,00h,08h,00h,00h,00h
+dd offset unk_8a8408
+db 066h,06Ch,06Fh,077h,065h,072h,073h,05Fh,031h,00h,00h,00h,00h,00h,00h,00h
+db 066h,06Ch,06Fh,077h,065h,072h,073h,00h,00h,00h,00h,00h,00h,00h,00h,00h
+db 07h,00h,00h,00h,08h,00h,00h,00h
 dd offset flowerAnim
-db 08h,084h,08Ah,00h,063h,073h,061h,077h,05Fh,031h,00h,00h,00h,00h,00h,00h
-db 00h,00h,00h,00h,063h,068h,061h,069h,06Eh,073h,061h,077h,00h,00h,00h,00h
-db 00h,00h,00h,00h,07h,00h,00h,00h,0Ah,00h,00h,00h
+dd offset unk_8a8408
+db 063h,073h,061h,077h,05Fh,031h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h
+db 063h,068h,061h,069h,06Eh,073h,061h,077h,00h,00h,00h,00h,00h,00h,00h,00h
+db 07h,00h,00h,00h,0Ah,00h,00h,00h
 dd offset csawAnim
-db 08h,084h,08Ah,00h,06Bh,069h,063h,06Bh,05Fh,073h,074h,064h,00h,00h,00h,00h
-db 00h,00h,00h,00h,066h,069h,067h,068h,074h,05Fh,065h,00h,00h,00h,00h,00h
-db 00h,00h,00h,00h,07h,00h,00h,00h,07h,00h,00h,00h
+dd offset unk_8a8408
+db 06Bh,069h,063h,06Bh,05Fh,073h,074h,064h,00h,00h,00h,00h,00h,00h,00h,00h
+db 066h,069h,067h,068h,074h,05Fh,065h,00h,00h,00h,00h,00h,00h,00h,00h,00h
+db 07h,00h,00h,00h,07h,00h,00h,00h
 dd offset fightkickAnim
-db 08h,084h,08Ah,00h,070h,069h,073h,074h,06Ch,077h,068h,070h,00h,00h,00h,00h
-db 00h,00h,00h,00h
-dd offset CTaskSimpleCarCloseDoorFromOutside__dtor
-db 00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,07h,00h,00h,00h
-db 07h,00h,00h,00h
+dd offset unk_8a8408
+db 070h,069h,073h,074h,06Ch,077h,068h,070h,00h,00h,00h,00h,00h,00h,00h,00h
+db 070h,065h,064h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h
+db 07h,00h,00h,00h,07h,00h,00h,00h
 dd offset gun_buttAnim
-db 08h,084h,08Ah,00h,06Dh,065h,064h,069h,063h,00h,00h,00h,00h,00h,00h,00h
-db 00h,00h,00h,00h,06Dh,065h,064h,069h,063h,00h,00h,00h,00h,00h,00h,00h
-db 00h,00h,00h,00h,07h,00h,00h,00h,01h,00h,00h,00h
+dd offset unk_8a8408
+db 06Dh,065h,064h,069h,063h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h
+db 06Dh,065h,064h,069h,063h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h
+db 07h,00h,00h,00h,01h,00h,00h,00h
 dd offset medicAnim
-db 0FCh,088h,08Ah,00h,062h,065h,061h,063h,068h,00h,00h,00h,00h,00h,00h,00h
-db 00h,00h,00h,00h,062h,065h,061h,063h,068h,00h,00h,00h,00h,00h,00h,00h
-db 00h,00h,00h,00h,07h,00h,00h,00h,05h,00h,00h,00h
+dd offset unk_8a88fc
+db 062h,065h,061h,063h,068h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h
+db 062h,065h,061h,063h,068h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h
+db 07h,00h,00h,00h,05h,00h,00h,00h
 dd offset beachAnim
-db 07Ch,085h,08Ah,00h,073h,075h,06Eh,062h,061h,074h,068h,065h,00h,00h,00h,00h
-db 00h,00h,00h,00h,073h,075h,06Eh,062h,061h,074h,068h,065h,00h,00h,00h,00h
-db 00h,00h,00h,00h,07h,00h,00h,00h,010h,00h,00h,00h
+dd offset unk_8a857c
+db 073h,075h,06Eh,062h,061h,074h,068h,065h,00h,00h,00h,00h,00h,00h,00h,00h
+db 073h,075h,06Eh,062h,061h,074h,068h,065h,00h,00h,00h,00h,00h,00h,00h,00h
+db 07h,00h,00h,00h,010h,00h,00h,00h
 dd offset sunbatheAnim
-db 0E8h,085h,08Ah,00h,070h,06Ch,061h,079h,069h,064h,06Ch,065h,073h,00h,00h,00h
-db 00h,00h,00h,00h,070h,06Ch,061h,079h,069h,064h,06Ch,065h,073h,00h,00h,00h
-db 00h,00h,00h,00h,07h,00h,00h,00h,04h,00h,00h,00h
+dd offset unk_8a85e8
+db 070h,06Ch,061h,079h,069h,064h,06Ch,065h,073h,00h,00h,00h,00h,00h,00h,00h
+db 070h,06Ch,061h,079h,069h,064h,06Ch,065h,073h,00h,00h,00h,00h,00h,00h,00h
+db 07h,00h,00h,00h,04h,00h,00h,00h
 dd offset playidlesAnim
-db 014h,089h,08Ah,00h,072h,069h,06Fh,074h,00h,00h,00h,00h,00h,00h,00h,00h
-db 00h,00h,00h,00h,072h,069h,06Fh,074h,00h,00h,00h,00h,00h,00h,00h,00h
-db 00h,00h,00h,00h,07h,00h,00h,00h,07h,00h,00h,00h
+dd offset unk_8a8914
+db 072h,069h,06Fh,074h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h
+db 072h,069h,06Fh,074h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h
+db 07h,00h,00h,00h,07h,00h,00h,00h
 dd offset riotAnim
-db 050h,089h,08Ah,00h,073h,074h,072h,069h,070h,00h,00h,00h,00h,00h,00h,00h
-db 00h,00h,00h,00h,073h,074h,072h,069h,070h,00h,00h,00h,00h,00h,00h,00h
-db 00h,00h,00h,00h,07h,00h,00h,00h,07h,00h,00h,00h
+dd offset unk_8a8950
+db 073h,074h,072h,069h,070h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h
+db 073h,074h,072h,069h,070h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h
+db 07h,00h,00h,00h,07h,00h,00h,00h
 dd offset stripAnim
-db 0A4h,089h,08Ah,00h,067h,061h,06Eh,067h,073h,00h,00h,00h,00h,00h,00h,00h
-db 00h,00h,00h,00h,067h,061h,06Eh,067h,073h,00h,00h,00h,00h,00h,00h,00h
-db 00h,00h,00h,00h,07h,00h,00h,00h,01Dh,00h,00h,00h
+dd offset unk_8a89a4
+db 067h,061h,06Eh,067h,073h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h
+db 067h,061h,06Eh,067h,073h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h
+db 07h,00h,00h,00h,01Dh,00h,00h,00h
 dd offset gangsAnim
-db 0E0h,086h,08Ah,00h,061h,074h,074h,072h,061h,063h,074h,06Fh,072h,073h,00h,00h
-db 00h,00h,00h,00h,061h,074h,074h,072h,061h,063h,074h,06Fh,072h,073h,00h,00h
-db 00h,00h,00h,00h,07h,00h,00h,00h,03h,00h,00h,00h
+dd offset unk_8a86e0
+db 061h,074h,074h,072h,061h,063h,074h,06Fh,072h,073h,00h,00h,00h,00h,00h,00h
+db 061h,074h,074h,072h,061h,063h,074h,06Fh,072h,073h,00h,00h,00h,00h,00h,00h
+db 07h,00h,00h,00h,03h,00h,00h,00h
 dd offset attractorsAnim
-db 0D4h,087h,08Ah,00h,070h,06Ch,061h,079h,065h,072h,00h,00h,00h,00h,00h,00h
-db 00h,00h,00h,00h
-dd offset CTaskSimpleCarCloseDoorFromOutside__dtor
-db 00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,07h,00h,00h,00h
-db 06h,00h,00h,00h
+dd offset unk_8a87d4
+db 070h,06Ch,061h,079h,065h,072h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h
+db 070h,065h,064h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h
+db 07h,00h,00h,00h,06h,00h,00h,00h
 dd offset playerAnim
-db 088h,077h,08Ah,00h,066h,061h,074h,00h,00h,00h,00h,00h,00h,00h,00h,00h
-db 00h,00h,00h,00h,066h,061h,074h,00h,00h,00h,00h,00h,00h,00h,00h,00h
-db 00h,00h,00h,00h,07h,00h,00h,00h,06h,00h,00h,00h
+dd offset unk_8a7788
+db 066h,061h,074h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h
+db 066h,061h,074h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h
+db 07h,00h,00h,00h,06h,00h,00h,00h
 dd offset fatAnim
-db 088h,077h,08Ah,00h,06Dh,075h,073h,063h,075h,06Ch,061h,072h,00h,00h,00h,00h
-db 00h,00h,00h,00h,06Dh,075h,073h,063h,075h,06Ch,061h,072h,00h,00h,00h,00h
-db 00h,00h,00h,00h,07h,00h,00h,00h,06h,00h,00h,00h
+dd offset unk_8a7788
+db 06Dh,075h,073h,063h,075h,06Ch,061h,072h,00h,00h,00h,00h,00h,00h,00h,00h
+db 06Dh,075h,073h,063h,075h,06Ch,061h,072h,00h,00h,00h,00h,00h,00h,00h,00h
+db 07h,00h,00h,00h,06h,00h,00h,00h
 dd offset muscularAnim
-db 088h,077h,08Ah,00h,070h,06Ch,061h,079h,065h,072h,072h,06Fh,063h,06Bh,065h,074h
-db 00h,00h,00h,00h
-dd offset CTaskSimpleCarCloseDoorFromOutside__dtor
-db 00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,07h,00h,00h,00h
-db 06h,00h,00h,00h
+dd offset unk_8a7788
+db 070h,06Ch,061h,079h,065h,072h,072h,06Fh,063h,06Bh,065h,074h,00h,00h,00h,00h
+db 070h,065h,064h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h
+db 07h,00h,00h,00h,06h,00h,00h,00h
 dd offset playerrocketAnim
-db 088h,077h,08Ah,00h,070h,06Ch,061h,079h,065h,072h,072h,06Fh,063h,06Bh,065h,074h
-db 066h,00h,00h,00h,066h,061h,074h,00h,00h,00h,00h,00h,00h,00h,00h,00h
-db 00h,00h,00h,00h,07h,00h,00h,00h,06h,00h,00h,00h
+dd offset unk_8a7788
+db 070h,06Ch,061h,079h,065h,072h,072h,06Fh,063h,06Bh,065h,074h,066h,00h,00h,00h
+db 066h,061h,074h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h
+db 07h,00h,00h,00h,06h,00h,00h,00h
 dd offset playerrocketfAnim
-db 088h,077h,08Ah,00h,070h,06Ch,061h,079h,065h,072h,072h,06Fh,063h,06Bh,065h,074h
-db 06Dh,00h,00h,00h,06Dh,075h,073h,063h,075h,06Ch,061h,072h,00h,00h,00h,00h
-db 00h,00h,00h,00h,07h,00h,00h,00h,06h,00h,00h,00h
+dd offset unk_8a7788
+db 070h,06Ch,061h,079h,065h,072h,072h,06Fh,063h,06Bh,065h,074h,06Dh,00h,00h,00h
+db 06Dh,075h,073h,063h,075h,06Ch,061h,072h,00h,00h,00h,00h,00h,00h,00h,00h
+db 07h,00h,00h,00h,06h,00h,00h,00h
 dd offset playerrocketmAnim
-db 088h,077h,08Ah,00h,070h,06Ch,061h,079h,065h,072h,032h,061h,072h,06Dh,065h,064h
-db 00h,00h,00h,00h
-dd offset CTaskSimpleCarCloseDoorFromOutside__dtor
-db 00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,07h,00h,00h,00h
-db 06h,00h,00h,00h
+dd offset unk_8a7788
+db 070h,06Ch,061h,079h,065h,072h,032h,061h,072h,06Dh,065h,064h,00h,00h,00h,00h
+db 070h,065h,064h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h
+db 07h,00h,00h,00h,06h,00h,00h,00h
 dd offset player2armedAnim
-db 088h,077h,08Ah,00h,070h,06Ch,061h,079h,065h,072h,032h,061h,072h,06Dh,065h,064h
-db 066h,00h,00h,00h,066h,061h,074h,00h,00h,00h,00h,00h,00h,00h,00h,00h
-db 00h,00h,00h,00h,07h,00h,00h,00h,06h,00h,00h,00h
+dd offset unk_8a7788
+db 070h,06Ch,061h,079h,065h,072h,032h,061h,072h,06Dh,065h,064h,066h,00h,00h,00h
+db 066h,061h,074h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h
+db 07h,00h,00h,00h,06h,00h,00h,00h
 dd offset player2armedfAnim
-db 088h,077h,08Ah,00h,070h,06Ch,061h,079h,065h,072h,032h,061h,072h,06Dh,065h,064h
-db 06Dh,00h,00h,00h,06Dh,075h,073h,063h,075h,06Ch,061h,072h,00h,00h,00h,00h
-db 00h,00h,00h,00h,07h,00h,00h,00h,06h,00h,00h,00h
+dd offset unk_8a7788
+db 070h,06Ch,061h,079h,065h,072h,032h,061h,072h,06Dh,065h,064h,06Dh,00h,00h,00h
+db 06Dh,075h,073h,063h,075h,06Ch,061h,072h,00h,00h,00h,00h,00h,00h,00h,00h
+db 07h,00h,00h,00h,06h,00h,00h,00h
 dd offset player2armedmAnim
-db 088h,077h,08Ah,00h,070h,06Ch,061h,079h,065h,072h,042h,042h,042h,061h,074h,00h
-db 00h,00h,00h,00h
-dd offset CTaskSimpleCarCloseDoorFromOutside__dtor
-db 00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,07h,00h,00h,00h
-db 06h,00h,00h,00h
+dd offset unk_8a7788
+db 070h,06Ch,061h,079h,065h,072h,042h,042h,042h,061h,074h,00h,00h,00h,00h,00h
+db 070h,065h,064h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h
+db 07h,00h,00h,00h,06h,00h,00h,00h
 dd offset playerBBBatAnim
-db 088h,077h,08Ah,00h,070h,06Ch,061h,079h,065h,072h,042h,042h,042h,061h,074h,066h
-db 00h,00h,00h,00h,066h,061h,074h,00h,00h,00h,00h,00h,00h,00h,00h,00h
-db 00h,00h,00h,00h,07h,00h,00h,00h,06h,00h,00h,00h
+dd offset unk_8a7788
+db 070h,06Ch,061h,079h,065h,072h,042h,042h,042h,061h,074h,066h,00h,00h,00h,00h
+db 066h,061h,074h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h
+db 07h,00h,00h,00h,06h,00h,00h,00h
 dd offset playerBBBatfAnim
-db 088h,077h,08Ah,00h,070h,06Ch,061h,079h,065h,072h,042h,042h,042h,061h,074h,06Dh
-db 00h,00h,00h,00h,06Dh,075h,073h,063h,075h,06Ch,061h,072h,00h,00h,00h,00h
-db 00h,00h,00h,00h,07h,00h,00h,00h,06h,00h,00h,00h
+dd offset unk_8a7788
+db 070h,06Ch,061h,079h,065h,072h,042h,042h,042h,061h,074h,06Dh,00h,00h,00h,00h
+db 06Dh,075h,073h,063h,075h,06Ch,061h,072h,00h,00h,00h,00h,00h,00h,00h,00h
+db 07h,00h,00h,00h,06h,00h,00h,00h
 dd offset playerBBBatmAnim
-db 088h,077h,08Ah,00h,070h,06Ch,061h,079h,065h,072h,063h,073h,061h,077h,00h,00h
-db 00h,00h,00h,00h
-dd offset CTaskSimpleCarCloseDoorFromOutside__dtor
-db 00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,07h,00h,00h,00h
-db 06h,00h,00h,00h
+dd offset unk_8a7788
+db 070h,06Ch,061h,079h,065h,072h,063h,073h,061h,077h,00h,00h,00h,00h,00h,00h
+db 070h,065h,064h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h
+db 07h,00h,00h,00h,06h,00h,00h,00h
 dd offset playercsawAnim
-db 088h,077h,08Ah,00h,070h,06Ch,061h,079h,065h,072h,063h,073h,061h,077h,066h,00h
-db 00h,00h,00h,00h,066h,061h,074h,00h,00h,00h,00h,00h,00h,00h,00h,00h
-db 00h,00h,00h,00h,07h,00h,00h,00h,06h,00h,00h,00h
+dd offset unk_8a7788
+db 070h,06Ch,061h,079h,065h,072h,063h,073h,061h,077h,066h,00h,00h,00h,00h,00h
+db 066h,061h,074h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h
+db 07h,00h,00h,00h,06h,00h,00h,00h
 dd offset playercsawfAnim
-db 088h,077h,08Ah,00h,070h,06Ch,061h,079h,065h,072h,063h,073h,061h,077h,06Dh,00h
-db 00h,00h,00h,00h,06Dh,075h,073h,063h,075h,06Ch,061h,072h,00h,00h,00h,00h
-db 00h,00h,00h,00h,07h,00h,00h,00h,06h,00h,00h,00h
+dd offset unk_8a7788
+db 070h,06Ch,061h,079h,065h,072h,063h,073h,061h,077h,06Dh,00h,00h,00h,00h,00h
+db 06Dh,075h,073h,063h,075h,06Ch,061h,072h,00h,00h,00h,00h,00h,00h,00h,00h
+db 07h,00h,00h,00h,06h,00h,00h,00h
 dd offset playercsawmAnim
-db 088h,077h,08Ah,00h,070h,06Ch,061h,079h,065h,072h,073h,06Eh,065h,061h,06Bh,00h
-db 00h,00h,00h,00h
-dd offset CTaskSimpleCarCloseDoorFromOutside__dtor
-db 00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,07h,00h,00h,00h
-db 06h,00h,00h,00h
+dd offset unk_8a7788
+db 070h,06Ch,061h,079h,065h,072h,073h,06Eh,065h,061h,06Bh,00h,00h,00h,00h,00h
+db 070h,065h,064h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h
+db 07h,00h,00h,00h,06h,00h,00h,00h
 dd offset playersneakAnim
-db 088h,077h,08Ah,00h,070h,06Ch,061h,079h,065h,072h,06Ah,065h,074h,070h,061h,063h
-db 06Bh,00h,00h,00h
-dd offset CTaskSimpleCarCloseDoorFromOutside__dtor
-db 00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,07h,00h,00h,00h
-db 06h,00h,00h,00h
+dd offset unk_8a7788
+db 070h,06Ch,061h,079h,065h,072h,06Ah,065h,074h,070h,061h,063h,06Bh,00h,00h,00h
+db 070h,065h,064h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h
+db 07h,00h,00h,00h,06h,00h,00h,00h
 dd offset playerjetpackAnim
-db 088h,077h,08Ah,00h,073h,077h,069h,06Dh,00h,00h,00h,00h,00h,00h,00h,00h
-db 00h,00h,00h,00h,073h,077h,069h,06Dh,00h,00h,00h,00h,00h,00h,00h,00h
-db 00h,00h,00h,00h,07h,00h,00h,00h,06h,00h,00h,00h
+dd offset unk_8a7788
+db 073h,077h,069h,06Dh,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h
+db 073h,077h,069h,06Dh,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h
+db 07h,00h,00h,00h,06h,00h,00h,00h
 dd offset swimAnim
-db 054h,08Ch,08Ah,00h,064h,072h,069h,076h,065h,062h,079h,073h,00h,00h,00h,00h
-db 00h,00h,00h,00h,064h,072h,069h,076h,065h,062h,079h,073h,00h,00h,00h,00h
-db 00h,00h,00h,00h,07h,00h,00h,00h,08h,00h,00h,00h
+dd offset unk_8a8c54
+db 064h,072h,069h,076h,065h,062h,079h,073h,00h,00h,00h,00h,00h,00h,00h,00h
+db 064h,072h,069h,076h,065h,062h,079h,073h,00h,00h,00h,00h,00h,00h,00h,00h
+db 07h,00h,00h,00h,08h,00h,00h,00h
 dd offset drivebysAnim
-db 028h,085h,08Ah,00h,062h,069h,06Bh,065h,05Fh,064h,062h,07Ah,00h,00h,00h,00h
-db 00h,00h,00h,00h,062h,069h,06Bh,065h,05Fh,064h,062h,07Ah,00h,00h,00h,00h
-db 00h,00h,00h,00h,07h,00h,00h,00h,04h,00h,00h,00h
+dd offset unk_8a8528
+db 062h,069h,06Bh,065h,05Fh,064h,062h,07Ah,00h,00h,00h,00h,00h,00h,00h,00h
+db 062h,069h,06Bh,065h,05Fh,064h,062h,07Ah,00h,00h,00h,00h,00h,00h,00h,00h
+db 07h,00h,00h,00h,04h,00h,00h,00h
 dd offset bike_dbzAnim
-db 028h,085h,08Ah,00h,063h,06Fh,070h,05Fh,064h,062h,07Ah,00h,00h,00h,00h,00h
-db 00h,00h,00h,00h,063h,06Fh,070h,05Fh,064h,076h,062h,079h,07Ah,00h,00h,00h
-db 00h,00h,00h,00h,07h,00h,00h,00h,04h,00h,00h,00h
+dd offset unk_8a8528
+db 063h,06Fh,070h,05Fh,064h,062h,07Ah,00h,00h,00h,00h,00h,00h,00h,00h,00h
+db 063h,06Fh,070h,05Fh,064h,076h,062h,079h,07Ah,00h,00h,00h,00h,00h,00h,00h
+db 07h,00h,00h,00h,04h,00h,00h,00h
 dd offset cop_dbzAnim
-db 028h,085h,08Ah,00h,071h,075h,061h,064h,05Fh,064h,062h,07Ah,00h,00h,00h,00h
-db 00h,00h,00h,00h,071h,075h,061h,064h,05Fh,064h,062h,07Ah,00h,00h,00h,00h
-db 00h,00h,00h,00h,07h,00h,00h,00h,04h,00h,00h,00h
+dd offset unk_8a8528
+db 071h,075h,061h,064h,05Fh,064h,062h,07Ah,00h,00h,00h,00h,00h,00h,00h,00h
+db 071h,075h,061h,064h,05Fh,064h,062h,07Ah,00h,00h,00h,00h,00h,00h,00h,00h
+db 07h,00h,00h,00h,04h,00h,00h,00h
 dd offset quad_dbzAnim
-db 028h,085h,08Ah,00h,066h,061h,074h,05Fh,074h,069h,072h,065h,064h,00h,00h,00h
-db 00h,00h,00h,00h,066h,061h,074h,00h,00h,00h,00h,00h,00h,00h,00h,00h
-db 00h,00h,00h,00h,07h,00h,00h,00h,01h,00h,00h,00h
+dd offset unk_8a8528
+db 066h,061h,074h,05Fh,074h,069h,072h,065h,064h,00h,00h,00h,00h,00h,00h,00h
+db 066h,061h,074h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h
+db 07h,00h,00h,00h,01h,00h,00h,00h
 dd offset fat_tiredAnim
-db 0C4h,08Ch,08Ah,00h,068h,061h,06Eh,064h,073h,069h,067h,06Eh,061h,06Ch,00h,00h
-db 00h,00h,00h,00h,067h,068h,061h,06Eh,064h,073h,00h,00h,00h,00h,00h,00h
-db 00h,00h,00h,00h,07h,00h,00h,00h,05h,00h,00h,00h
+dd offset unk_8a8cc4
+db 068h,061h,06Eh,064h,073h,069h,067h,06Eh,061h,06Ch,00h,00h,00h,00h,00h,00h
+db 067h,068h,061h,06Eh,064h,073h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h
+db 07h,00h,00h,00h,05h,00h,00h,00h
 dd offset handsignalAnim
-db 02Ch,08Ah,08Ah,00h,068h,061h,06Eh,064h,073h,069h,067h,06Eh,061h,06Ch,04Ch,00h
-db 00h,00h,00h,00h,067h,068h,061h,06Eh,064h,073h,00h,00h,00h,00h,00h,00h
-db 00h,00h,00h,00h,07h,00h,00h,00h,05h,00h,00h,00h
+dd offset unk_8a8a2c
+db 068h,061h,06Eh,064h,073h,069h,067h,06Eh,061h,06Ch,04Ch,00h,00h,00h,00h,00h
+db 067h,068h,061h,06Eh,064h,073h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h
+db 07h,00h,00h,00h,05h,00h,00h,00h
 dd offset handsignalLAnim
-db 054h,08Ah,08Ah,00h,06Ch,068h,061h,06Eh,064h,00h,00h,00h,00h,00h,00h,00h
-db 00h,00h,00h,00h,067h,068h,061h,06Eh,064h,073h,00h,00h,00h,00h,00h,00h
-db 00h,00h,00h,00h,07h,00h,00h,00h,05h,00h,00h,00h
+dd offset unk_8a8a54
+db 06Ch,068h,061h,06Eh,064h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h
+db 067h,068h,061h,06Eh,064h,073h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h
+db 07h,00h,00h,00h,05h,00h,00h,00h
 dd offset lhandAnim
-db 07Ch,08Ah,08Ah,00h,072h,068h,061h,06Eh,064h,00h,00h,00h,00h,00h,00h,00h
-db 00h,00h,00h,00h,067h,068h,061h,06Eh,064h,073h,00h,00h,00h,00h,00h,00h
-db 00h,00h,00h,00h,07h,00h,00h,00h,05h,00h,00h,00h
+dd offset unk_8a8a7c
+db 072h,068h,061h,06Eh,064h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h
+db 067h,068h,061h,06Eh,064h,073h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h
+db 07h,00h,00h,00h,05h,00h,00h,00h
 dd offset rhandAnim
-db 07Ch,08Ah,08Ah,00h,063h,061h,072h,072h,079h,00h,00h,00h,00h,00h,00h,00h
-db 00h,00h,00h,00h,063h,061h,072h,072h,079h,00h,00h,00h,00h,00h,00h,00h
-db 00h,00h,00h,00h,07h,00h,00h,00h,03h,00h,00h,00h
+dd offset unk_8a8a7c
+db 063h,061h,072h,072h,079h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h
+db 063h,061h,072h,072h,079h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h
+db 07h,00h,00h,00h,03h,00h,00h,00h
 dd offset carryAnim
-db 0A8h,08Ch,08Ah,00h,063h,061h,072h,072h,079h,030h,035h,00h,00h,00h,00h,00h
-db 00h,00h,00h,00h,063h,061h,072h,072h,079h,00h,00h,00h,00h,00h,00h,00h
-db 00h,00h,00h,00h,07h,00h,00h,00h,03h,00h,00h,00h
+dd offset unk_8a8ca8
+db 063h,061h,072h,072h,079h,030h,035h,00h,00h,00h,00h,00h,00h,00h,00h,00h
+db 063h,061h,072h,072h,079h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h
+db 07h,00h,00h,00h,03h,00h,00h,00h
 dd offset carry05Anim
-db 0A8h,08Ch,08Ah,00h,063h,061h,072h,072h,079h,031h,030h,035h,00h,00h,00h,00h
-db 00h,00h,00h,00h,063h,061h,072h,072h,079h,00h,00h,00h,00h,00h,00h,00h
-db 00h,00h,00h,00h,07h,00h,00h,00h,03h,00h,00h,00h
+dd offset unk_8a8ca8
+db 063h,061h,072h,072h,079h,031h,030h,035h,00h,00h,00h,00h,00h,00h,00h,00h
+db 063h,061h,072h,072h,079h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h
+db 07h,00h,00h,00h,03h,00h,00h,00h
 dd offset carry105Anim
-db 0A8h,08Ch,08Ah,00h,069h,06Eh,074h,05Fh,068h,06Fh,075h,073h,065h,00h,00h,00h
-db 00h,00h,00h,00h,069h,06Eh,074h,05Fh,068h,06Fh,075h,073h,065h,00h,00h,00h
-db 00h,00h,00h,00h,07h,00h,00h,00h,0Ah,00h,00h,00h
+dd offset unk_8a8ca8
+db 069h,06Eh,074h,05Fh,068h,06Fh,075h,073h,065h,00h,00h,00h,00h,00h,00h,00h
+db 069h,06Eh,074h,05Fh,068h,06Fh,075h,073h,065h,00h,00h,00h,00h,00h,00h,00h
+db 07h,00h,00h,00h,0Ah,00h,00h,00h
 dd offset int_houseAnim
-db 048h,088h,08Ah,00h,069h,06Eh,074h,05Fh,06Fh,066h,066h,069h,063h,065h,00h,00h
-db 00h,00h,00h,00h,069h,06Eh,074h,05Fh,06Fh,066h,066h,069h,063h,065h,00h,00h
-db 00h,00h,00h,00h,07h,00h,00h,00h,09h,00h,00h,00h
+dd offset unk_8a8848
+db 069h,06Eh,074h,05Fh,06Fh,066h,066h,069h,063h,065h,00h,00h,00h,00h,00h,00h
+db 069h,06Eh,074h,05Fh,06Fh,066h,066h,069h,063h,065h,00h,00h,00h,00h,00h,00h
+db 07h,00h,00h,00h,09h,00h,00h,00h
 dd offset int_officeAnim
-db 098h,088h,08Ah,00h,069h,06Eh,074h,05Fh,073h,068h,06Fh,070h,00h,00h,00h,00h
-db 00h,00h,00h,00h,069h,06Eh,074h,05Fh,073h,068h,06Fh,070h,00h,00h,00h,00h
-db 00h,00h,00h,00h,07h,00h,00h,00h,03h,00h,00h,00h
+dd offset unk_8a8898
+db 069h,06Eh,074h,05Fh,073h,068h,06Fh,070h,00h,00h,00h,00h,00h,00h,00h,00h
+db 069h,06Eh,074h,05Fh,073h,068h,06Fh,070h,00h,00h,00h,00h,00h,00h,00h,00h
+db 07h,00h,00h,00h,03h,00h,00h,00h
 dd offset int_shopAnim
-db 0E0h,088h,08Ah,00h,073h,074h,065h,061h,06Ch,074h,068h,05Fh,06Bh,06Eh,00h,00h
-db 00h,00h,00h,00h,06Bh,06Eh,069h,066h,065h,00h,00h,00h,00h,00h,00h,00h
-db 00h,00h,00h,00h,07h,00h,00h,00h,04h,00h,00h,00h,0A8h,084h,08Ah,00h
-db 0B8h,084h,08Ah,00h,073h,074h,064h,063h,061h,072h,061h,06Dh,069h,06Dh,073h,00h
-db 00h,00h,00h,00h
-dd offset CTaskSimpleCarCloseDoorFromOutside__dtor
-db 00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,07h,00h,00h,00h
-db 028h,00h,00h,00h
+dd offset unk_8a88e0
+db 073h,074h,065h,061h,06Ch,074h,068h,05Fh,06Bh,06Eh,00h,00h,00h,00h,00h,00h
+db 06Bh,06Eh,069h,066h,065h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h
+db 07h,00h,00h,00h,04h,00h,00h,00h
+dd offset unk_8a84a8
+dd offset unk_8a84b8
+db 073h,074h,064h,063h,061h,072h,061h,06Dh,069h,06Dh,073h,00h,00h,00h,00h,00h
+db 070h,065h,064h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h
+db 07h,00h,00h,00h,028h,00h,00h,00h
 dd offset stdcaruprigAnim
-db 068h,09Fh,08Ah,00h,06Ch,06Fh,077h,063h,061h,072h,061h,06Dh,069h,06Dh,073h,00h
-db 00h,00h,00h,00h
-dd offset CTaskSimpleCarCloseDoorFromOutside__dtor
-db 00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,07h,00h,00h,00h
-db 028h,00h,00h,00h,0C8h,08Fh,08Ah,00h,0A8h,0A0h,08Ah,00h,074h,072h,06Bh,063h
-db 061h,072h,061h,06Eh,069h,06Dh,073h,00h,00h,00h,00h,00h,074h,072h,075h,063h
-db 06Bh,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,07h,00h,00h,00h
-db 028h,00h,00h,00h,068h,090h,08Ah,00h,0E8h,0A1h,08Ah,00h,073h,074h,064h,062h
-db 069h,06Bh,065h,061h,06Eh,069h,06Dh,073h,00h,00h,00h,00h
-dd offset CTaskSimpleCarCloseDoorFromOutside__dtor
-db 00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,07h,00h,00h,00h
-db 028h,00h,00h,00h,08h,091h,08Ah,00h,028h,0A3h,08Ah,00h,073h,070h,06Fh,072h
-db 074h,062h,069h,06Bh,065h,061h,06Eh,069h,06Dh,073h,00h,00h,062h,069h,06Bh,065h
-db 073h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,07h,00h,00h,00h
-db 028h,00h,00h,00h,0A8h,091h,08Ah,00h,028h,0A3h,08Ah,00h,076h,065h,073h,070h
-db 061h,062h,069h,06Bh,065h,061h,06Eh,069h,06Dh,073h,00h,00h,062h,069h,06Bh,065h
-db 076h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,07h,00h,00h,00h
-db 028h,00h,00h,00h,048h,092h,08Ah,00h,028h,0A3h,08Ah,00h,068h,061h,072h,06Ch
-db 065h,079h,062h,069h,06Bh,065h,061h,06Eh,069h,06Dh,073h,00h,062h,069h,06Bh,065h
-db 068h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,07h,00h,00h,00h
-db 028h,00h,00h,00h,0E8h,092h,08Ah,00h,028h,0A3h,08Ah,00h,064h,069h,072h,074h
-db 062h,069h,06Bh,065h,061h,06Eh,069h,06Dh,073h,00h,00h,00h,062h,069h,06Bh,065h
-db 064h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,07h,00h,00h,00h
-db 028h,00h,00h,00h,088h,093h,08Ah,00h,028h,0A3h,08Ah,00h,077h,061h,079h,066h
-db 062h,069h,06Bh,065h,061h,06Eh,069h,06Dh,073h,00h,00h,00h,077h,061h,079h,066h
-db 061h,072h,065h,072h,00h,00h,00h,00h,00h,00h,00h,00h,07h,00h,00h,00h
-db 028h,00h,00h,00h,028h,094h,08Ah,00h,028h,0A3h,08Ah,00h,062h,06Dh,078h,062h
-db 069h,06Bh,065h,061h,06Eh,069h,06Dh,073h,00h,00h,00h,00h,062h,06Dh,078h,00h
-db 00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,07h,00h,00h,00h
-db 028h,00h,00h,00h,0C8h,094h,08Ah,00h,028h,0A3h,08Ah,00h,06Dh,074h,062h,062h
-db 069h,06Bh,065h,061h,06Eh,069h,06Dh,073h,00h,00h,00h,00h,06Dh,074h,062h,00h
-db 00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,07h,00h,00h,00h
-db 028h,00h,00h,00h,068h,095h,08Ah,00h,028h,0A3h,08Ah,00h,063h,068h,06Fh,070h
-db 070h,061h,062h,069h,06Bh,065h,061h,06Eh,069h,06Dh,073h,00h,063h,068h,06Fh,070h
-db 070h,061h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,07h,00h,00h,00h
-db 028h,00h,00h,00h,08h,096h,08Ah,00h,028h,0A3h,08Ah,00h,071h,075h,061h,064h
-db 062h,069h,06Bh,065h,061h,06Eh,069h,06Dh,073h,00h,00h,00h,071h,075h,061h,064h
-db 00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,07h,00h,00h,00h
-db 028h,00h,00h,00h,0A8h,096h,08Ah,00h,028h,0A3h,08Ah,00h,076h,061h,06Eh,063h
-db 061h,072h,061h,06Eh,069h,06Dh,073h,00h,00h,00h,00h,00h,076h,061h,06Eh,00h
-db 00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,07h,00h,00h,00h
-db 028h,00h,00h,00h,048h,097h,08Ah,00h,068h,0A4h,08Ah,00h,072h,075h,073h,074h
-db 070h,06Ch,061h,06Eh,065h,061h,06Eh,069h,06Dh,073h,00h,00h,072h,075h,073h,074h
-db 06Ch,065h,072h,00h,00h,00h,00h,00h,00h,00h,00h,00h,07h,00h,00h,00h
-db 028h,00h,00h,00h,0E8h,097h,08Ah,00h,068h,0A4h,08Ah,00h,063h,06Fh,061h,063h
-db 068h,063h,061h,072h,061h,06Eh,069h,06Dh,073h,00h,00h,00h,063h,06Fh,061h,063h
-db 068h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,07h,00h,00h,00h
-db 028h,00h,00h,00h,088h,098h,08Ah,00h,068h,09Fh,08Ah,00h,062h,075h,073h,063h
-db 061h,072h,061h,06Eh,069h,06Dh,073h,00h,00h,00h,00h,00h,062h,075h,073h,00h
-db 00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,07h,00h,00h,00h
-db 028h,00h,00h,00h,028h,099h,08Ah,00h,068h,09Fh,08Ah,00h,064h,06Fh,07Ah,065h
-db 072h,063h,061h,072h,061h,06Eh,069h,06Dh,073h,00h,00h,00h,064h,06Fh,07Ah,065h
-db 072h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,07h,00h,00h,00h
-db 028h,00h,00h,00h,0C8h,099h,08Ah,00h,068h,09Fh,08Ah,00h,06Bh,061h,072h,074h
-db 063h,061h,072h,061h,06Eh,069h,06Dh,073h,00h,00h,00h,00h,06Bh,061h,072h,074h
-db 00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,07h,00h,00h,00h
-db 028h,00h,00h,00h,068h,09Ah,08Ah,00h,068h,09Fh,08Ah,00h,063h,06Fh,06Eh,076h
-db 063h,061h,072h,061h,06Eh,069h,06Dh,073h,00h,00h,00h,00h
-dd offset CTaskSimpleCarCloseDoorFromOutside__dtor
-db 00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,07h,00h,00h,00h
-db 028h,00h,00h,00h,08h,09Bh,08Ah,00h,068h,09Fh,08Ah,00h,06Dh,074h,072h,06Bh
-db 063h,061h,072h,061h,06Eh,069h,06Dh,073h,00h,00h,00h,00h,074h,072h,075h,063h
-db 06Bh,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,07h,00h,00h,00h
-db 028h,00h,00h,00h,068h,090h,08Ah,00h,0E8h,0A1h,08Ah,00h,074h,072h,061h,069h
-db 06Eh,063h,061h,072h,072h,061h,06Eh,069h,06Dh,073h,00h,00h,063h,06Fh,061h,063h
-db 068h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,07h,00h,00h,00h
-db 028h,00h,00h,00h,088h,098h,08Ah,00h,068h,09Fh,08Ah,00h,073h,074h,064h,074h
-db 061h,06Ch,06Ch,063h,061h,072h,061h,06Dh,069h,06Dh,073h,00h
-dd offset CTaskSimpleCarCloseDoorFromOutside__dtor
-db 00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,07h,00h,00h,00h
-db 028h,00h,00h,00h
+dd offset unk_8a9f68
+db 06Ch,06Fh,077h,063h,061h,072h,061h,06Dh,069h,06Dh,073h,00h,00h,00h,00h,00h
+db 070h,065h,064h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h
+db 07h,00h,00h,00h,028h,00h,00h,00h
+dd offset unk_8a8fc8
+dd offset unk_8aa0a8
+db 074h,072h,06Bh,063h,061h,072h,061h,06Eh,069h,06Dh,073h,00h,00h,00h,00h,00h
+db 074h,072h,075h,063h,06Bh,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h
+db 07h,00h,00h,00h,028h,00h,00h,00h
+dd offset unk_8a9068
+dd offset unk_8aa1e8
+db 073h,074h,064h,062h,069h,06Bh,065h,061h,06Eh,069h,06Dh,073h,00h,00h,00h,00h
+db 070h,065h,064h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h
+db 07h,00h,00h,00h,028h,00h,00h,00h
+dd offset unk_8a9108
+dd offset unk_8aa328
+db 073h,070h,06Fh,072h,074h,062h,069h,06Bh,065h,061h,06Eh,069h,06Dh,073h,00h,00h
+db 062h,069h,06Bh,065h,073h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h
+db 07h,00h,00h,00h,028h,00h,00h,00h
+dd offset unk_8a91a8
+dd offset unk_8aa328
+db 076h,065h,073h,070h,061h,062h,069h,06Bh,065h,061h,06Eh,069h,06Dh,073h,00h,00h
+db 062h,069h,06Bh,065h,076h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h
+db 07h,00h,00h,00h,028h,00h,00h,00h
+dd offset unk_8a9248
+dd offset unk_8aa328
+db 068h,061h,072h,06Ch,065h,079h,062h,069h,06Bh,065h,061h,06Eh,069h,06Dh,073h,00h
+db 062h,069h,06Bh,065h,068h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h
+db 07h,00h,00h,00h,028h,00h,00h,00h
+dd offset unk_8a92e8
+dd offset unk_8aa328
+db 064h,069h,072h,074h,062h,069h,06Bh,065h,061h,06Eh,069h,06Dh,073h,00h,00h,00h
+db 062h,069h,06Bh,065h,064h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h
+db 07h,00h,00h,00h,028h,00h,00h,00h
+dd offset unk_8a9388
+dd offset unk_8aa328
+db 077h,061h,079h,066h,062h,069h,06Bh,065h,061h,06Eh,069h,06Dh,073h,00h,00h,00h
+db 077h,061h,079h,066h,061h,072h,065h,072h,00h,00h,00h,00h,00h,00h,00h,00h
+db 07h,00h,00h,00h,028h,00h,00h,00h
+dd offset unk_8a9428
+dd offset unk_8aa328
+db 062h,06Dh,078h,062h,069h,06Bh,065h,061h,06Eh,069h,06Dh,073h,00h,00h,00h,00h
+db 062h,06Dh,078h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h
+db 07h,00h,00h,00h,028h,00h,00h,00h
+dd offset unk_8a94c8
+dd offset unk_8aa328
+db 06Dh,074h,062h,062h,069h,06Bh,065h,061h,06Eh,069h,06Dh,073h,00h,00h,00h,00h
+db 06Dh,074h,062h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h
+db 07h,00h,00h,00h,028h,00h,00h,00h
+dd offset unk_8a9568
+dd offset unk_8aa328
+db 063h,068h,06Fh,070h,070h,061h,062h,069h,06Bh,065h,061h,06Eh,069h,06Dh,073h,00h
+db 063h,068h,06Fh,070h,070h,061h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h
+db 07h,00h,00h,00h,028h,00h,00h,00h
+dd offset unk_8a9608
+dd offset unk_8aa328
+db 071h,075h,061h,064h,062h,069h,06Bh,065h,061h,06Eh,069h,06Dh,073h,00h,00h,00h
+db 071h,075h,061h,064h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h
+db 07h,00h,00h,00h,028h,00h,00h,00h
+dd offset unk_8a96a8
+dd offset unk_8aa328
+db 076h,061h,06Eh,063h,061h,072h,061h,06Eh,069h,06Dh,073h,00h,00h,00h,00h,00h
+db 076h,061h,06Eh,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h
+db 07h,00h,00h,00h,028h,00h,00h,00h
+dd offset unk_8a9748
+dd offset unk_8aa468
+db 072h,075h,073h,074h,070h,06Ch,061h,06Eh,065h,061h,06Eh,069h,06Dh,073h,00h,00h
+db 072h,075h,073h,074h,06Ch,065h,072h,00h,00h,00h,00h,00h,00h,00h,00h,00h
+db 07h,00h,00h,00h,028h,00h,00h,00h
+dd offset unk_8a97e8
+dd offset unk_8aa468
+db 063h,06Fh,061h,063h,068h,063h,061h,072h,061h,06Eh,069h,06Dh,073h,00h,00h,00h
+db 063h,06Fh,061h,063h,068h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h
+db 07h,00h,00h,00h,028h,00h,00h,00h
+dd offset unk_8a9888
+dd offset unk_8a9f68
+db 062h,075h,073h,063h,061h,072h,061h,06Eh,069h,06Dh,073h,00h,00h,00h,00h,00h
+db 062h,075h,073h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h
+db 07h,00h,00h,00h,028h,00h,00h,00h
+dd offset unk_8a9928
+dd offset unk_8a9f68
+db 064h,06Fh,07Ah,065h,072h,063h,061h,072h,061h,06Eh,069h,06Dh,073h,00h,00h,00h
+db 064h,06Fh,07Ah,065h,072h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h
+db 07h,00h,00h,00h,028h,00h,00h,00h
+dd offset unk_8a99c8
+dd offset unk_8a9f68
+db 06Bh,061h,072h,074h,063h,061h,072h,061h,06Eh,069h,06Dh,073h,00h,00h,00h,00h
+db 06Bh,061h,072h,074h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h
+db 07h,00h,00h,00h,028h,00h,00h,00h
+dd offset unk_8a9a68
+dd offset unk_8a9f68
+db 063h,06Fh,06Eh,076h,063h,061h,072h,061h,06Eh,069h,06Dh,073h,00h,00h,00h,00h
+db 070h,065h,064h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h
+db 07h,00h,00h,00h,028h,00h,00h,00h
+dd offset unk_8a9b08
+dd offset unk_8a9f68
+db 06Dh,074h,072h,06Bh,063h,061h,072h,061h,06Eh,069h,06Dh,073h,00h,00h,00h,00h
+db 074h,072h,075h,063h,06Bh,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h
+db 07h,00h,00h,00h,028h,00h,00h,00h
+dd offset unk_8a9068
+dd offset unk_8aa1e8
+db 074h,072h,061h,069h,06Eh,063h,061h,072h,072h,061h,06Eh,069h,06Dh,073h,00h,00h
+db 063h,06Fh,061h,063h,068h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h
+db 07h,00h,00h,00h,028h,00h,00h,00h
+dd offset unk_8a9888
+dd offset unk_8a9f68
+db 073h,074h,064h,074h,061h,06Ch,06Ch,063h,061h,072h,061h,06Dh,069h,06Dh,073h,00h
+db 070h,065h,064h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h
+db 07h,00h,00h,00h,028h,00h,00h,00h
 dd offset stdcaruprigAnim
-db 068h,09Fh,08Ah,00h,068h,06Fh,076h,065h,072h,063h,061h,072h,061h,06Eh,069h,06Dh
-db 073h,00h,00h,00h,076h,06Fh,072h,074h,065h,078h,00h,00h,00h,00h,00h,00h
-db 00h,00h,00h,00h,07h,00h,00h,00h,028h,00h,00h,00h,0A8h,09Bh,08Ah,00h
-db 068h,09Fh,08Ah,00h,074h,061h,06Eh,06Bh,063h,061h,072h,061h,06Eh,069h,06Dh,073h
-db 00h,00h,00h,00h,074h,061h,06Eh,06Bh,00h,00h,00h,00h,00h,00h,00h,00h
-db 00h,00h,00h,00h,07h,00h,00h,00h,028h,00h,00h,00h,048h,09Ch,08Ah,00h
-db 068h,09Fh,08Ah,00h,062h,066h,069h,06Eh,06Ah,063h,061h,072h,061h,06Dh,069h,06Dh
-db 073h,00h,00h,00h,042h,046h,05Fh,069h,06Eh,06Ah,065h,063h,074h,069h,06Fh,06Eh
-db 00h,00h,00h,00h,07h,00h,00h,00h,028h,00h,00h,00h,0E8h,09Ch,08Ah,00h
-db 068h,09Fh,08Ah,00h,06Ch,065h,061h,072h,070h,06Ch,061h,06Eh,065h,061h,06Eh,069h
-db 06Dh,073h,00h,00h,073h,068h,061h,06Dh,061h,06Ch,00h,00h,00h,00h,00h,00h
-db 00h,00h,00h,00h,07h,00h,00h,00h,028h,00h,00h,00h,088h,09Dh,08Ah,00h
-db 068h,0A4h,08Ah,00h,068h,061h,072h,072h,070h,06Ch,061h,06Eh,065h,061h,06Eh,069h
-db 06Dh,073h,00h,00h,072h,075h,073h,074h,06Ch,065h,072h,00h,00h,00h,00h,00h
-db 00h,00h,00h,00h,07h,00h,00h,00h,028h,00h,00h,00h,028h,09Eh,08Ah,00h
-db 068h,0A4h,08Ah,00h,073h,074h,064h,063h,061h,072h,075h,070h,072h,069h,067h,068h
-db 074h,00h,00h,00h
-dd offset CTaskSimpleCarCloseDoorFromOutside__dtor
-db 00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,07h,00h,00h,00h
-db 028h,00h,00h,00h
+dd offset unk_8a9f68
+db 068h,06Fh,076h,065h,072h,063h,061h,072h,061h,06Eh,069h,06Dh,073h,00h,00h,00h
+db 076h,06Fh,072h,074h,065h,078h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h
+db 07h,00h,00h,00h,028h,00h,00h,00h
+dd offset unk_8a9ba8
+dd offset unk_8a9f68
+db 074h,061h,06Eh,06Bh,063h,061h,072h,061h,06Eh,069h,06Dh,073h,00h,00h,00h,00h
+db 074h,061h,06Eh,06Bh,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h
+db 07h,00h,00h,00h,028h,00h,00h,00h
+dd offset unk_8a9c48
+dd offset unk_8a9f68
+db 062h,066h,069h,06Eh,06Ah,063h,061h,072h,061h,06Dh,069h,06Dh,073h,00h,00h,00h
+db 042h,046h,05Fh,069h,06Eh,06Ah,065h,063h,074h,069h,06Fh,06Eh,00h,00h,00h,00h
+db 07h,00h,00h,00h,028h,00h,00h,00h
+dd offset unk_8a9ce8
+dd offset unk_8a9f68
+db 06Ch,065h,061h,072h,070h,06Ch,061h,06Eh,065h,061h,06Eh,069h,06Dh,073h,00h,00h
+db 073h,068h,061h,06Dh,061h,06Ch,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h
+db 07h,00h,00h,00h,028h,00h,00h,00h
+dd offset unk_8a9d88
+dd offset unk_8aa468
+db 068h,061h,072h,072h,070h,06Ch,061h,06Eh,065h,061h,06Eh,069h,06Dh,073h,00h,00h
+db 072h,075h,073h,074h,06Ch,065h,072h,00h,00h,00h,00h,00h,00h,00h,00h,00h
+db 07h,00h,00h,00h,028h,00h,00h,00h
+dd offset unk_8a9e28
+dd offset unk_8aa468
+db 073h,074h,064h,063h,061h,072h,075h,070h,072h,069h,067h,068h,074h,00h,00h,00h
+db 070h,065h,064h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h
+db 07h,00h,00h,00h,028h,00h,00h,00h
 dd offset stdcaruprigAnim
-db 068h,09Fh,08Ah,00h,06Eh,076h,061h,064h,061h,070h,06Ch,061h,06Eh,065h,061h,06Eh
-db 069h,06Dh,073h,00h,06Eh,065h,076h,061h,064h,061h,00h,00h,00h,00h,00h,00h
-db 00h,00h,00h,00h,07h,00h,00h,00h,028h,00h,00h,00h,0C8h,09Eh,08Ah,00h
-db 068h,0A4h,08Ah,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h
-db 00h,00h,00h,00h
+dd offset unk_8a9f68
+db 06Eh,076h,061h,064h,061h,070h,06Ch,061h,06Eh,065h,061h,06Eh,069h,06Dh,073h,00h
+db 06Eh,065h,076h,061h,064h,061h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h
+db 07h,00h,00h,00h,028h,00h,00h,00h
+dd offset unk_8a9ec8
+dd offset unk_8aa468
+db 00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h
 unk_8abbd8:
 db 00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h
 db 00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h
@@ -8537,5 +8656,9 @@ db 022h,00h,00h,00h,023h,00h,00h,00h,024h,00h,00h,00h,029h,00h,00h,00h
 db 02Ah,00h,00h,00h,02Bh,00h,00h,00h,02Ch,00h,00h,00h,033h,00h,00h,00h
 db 034h,00h,00h,00h,035h,00h,00h,00h,036h,00h,00h,00h,02Eh,01h,00h,00h
 db 02Dh,01h,00h,00h,0C9h,00h,00h,00h
+unk_8ac158:
+db 01h,00h,00h,00h
+AEAmbienceTrackManager:
+db 00h,00h,00h,0FFh
 _DATA ends
 end

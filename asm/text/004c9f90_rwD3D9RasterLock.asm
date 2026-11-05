@@ -74,7 +74,8 @@ mov byte ptr [esp + 05Ch], dl
 and edx, 7
 cmp edx, 5
 db 0Fh,087h,077h,02h,00h,00h ; ja 0x4ca26e
-db 0FFh,024h,095h,078h,0A2h,04Ch,00h ; jmp dword ptr [edx*4 + 0x4ca278]
+db 0FFh,024h,095h ; jmp dword ptr [edx*4 + 0x4ca278]
+dd offset loc_4ca278
 loc_4c9ffe:
 mov dl, byte ptr [eax + ebp*1 + 9]
 mov eax, dword ptr [eax + ebp*1]
@@ -326,7 +327,10 @@ add esp, 044h
 ret
 loc_4ca278:
 dd offset loc_4c9ffe
-db 06Eh,0A2h,04Ch,00h,0AAh,0A0h,04Ch,00h,06Eh,0A2h,04Ch,00h,0FEh,09Fh,04Ch,00h
-db 0AAh,0A0h,04Ch,00h
+dd offset loc_4ca26e
+dd offset loc_4ca0aa
+dd offset loc_4ca26e
+dd offset loc_4c9ffe
+dd offset loc_4ca0aa
 .text ends
 end

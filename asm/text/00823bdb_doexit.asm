@@ -3,8 +3,8 @@
 option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
-extern GetCurrentProcess:byte
-extern TerminateProcess:byte
+extern __imp__GetCurrentProcess@0:byte
+extern __imp__TerminateProcess@8:byte
 extern __lock:near
 extern __unlock:near
 extern unk_8a5a34:byte
@@ -45,9 +45,9 @@ cmp dword ptr ds:[unk_c9ac48], esi
 pop ecx
 jne short loc_823c03
 push dword ptr [ebp + 8]
-call dword ptr ds:[GetCurrentProcess]
+call dword ptr ds:[__imp__GetCurrentProcess@0]
 push eax
-call dword ptr ds:[TerminateProcess]
+call dword ptr ds:[__imp__TerminateProcess@8]
 loc_823c03:
 cmp dword ptr [ebp + 0Ch], 0
 mov al, byte ptr [ebp + 010h]

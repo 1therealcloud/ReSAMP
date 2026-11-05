@@ -124,7 +124,8 @@ movzx eax, byte ptr [esi + 01Ch]
 dec eax
 cmp eax, 7
 db 0Fh,087h,05Ah,0Eh,00h,00h ; ja 0x49a9bf
-db 0FFh,024h,085h,0D8h,0A9h,049h,00h ; jmp dword ptr [eax*4 + 0x49a9d8]
+db 0FFh,024h,085h ; jmp dword ptr [eax*4 + 0x49a9d8]
+dd offset jpt_499B65
 loc_499b6c:
 push ebx
 call near ptr _Z13FindPlayerPedi
@@ -1193,11 +1194,23 @@ pop ebx
 mov esp, ebp
 pop ebp
 ret
-db 08Dh,049h,00h
+db 08Dh,049h,00h ; lea ecx, [ecx]
 jpt_499B65:
 dd offset loc_499b6c
-db 0B6h,09Dh,049h,00h,01Eh,09Fh,049h,00h,02Dh,0A0h,049h,00h,07Dh,0A1h,049h,00h
-db 081h,0A4h,049h,00h,0FAh,0A6h,049h,00h,06Ch,09Bh,049h,00h,090h,090h,090h,090h
-db 090h,090h,090h,090h
+dd offset loc_499db6
+dd offset loc_499f1e
+dd offset loc_49a02d
+dd offset loc_49a17d
+dd offset loc_49a481
+dd offset loc_49a6fa
+dd offset loc_499b6c
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
 .text ends
 end

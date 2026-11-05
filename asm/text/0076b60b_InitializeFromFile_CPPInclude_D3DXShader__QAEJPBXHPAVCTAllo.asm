@@ -7,8 +7,8 @@ extern ?Alloc@CTAlloc@D3DXShader@@QAEPAXI@Z:near
 extern ?Error@CTErrors@D3DXShader@@QAAJPAUD3DXTOKEN@2@IPBDZZ:near
 extern ?Initialize@CTokenize@D3DXShader@@QAEJPBXIPBDIPAVCTAlloc@2@PAVCTErrors@2@@Z:near
 extern ?Open@CFile@D3DXCore@@QAEJPBXH@Z:near
-extern __imp_GetFullPathNameA:byte
-extern __imp_WideCharToMultiByte:byte
+extern __imp__GetFullPathNameA@16:byte
+extern __imp__WideCharToMultiByte@32:byte
 extern aFailedToOpenSo:byte
 public ?InitializeFromFile@CPPInclude@D3DXShader@@QAEJPBXHPAVCTAlloc@2@PAVCTErrors@2@PAUID3DXInclude@@W4_D3DXINCLUDE_TYPE@@0@Z
 public loc_76b64e
@@ -43,7 +43,7 @@ push -1
 push dword ptr [ebp + 8]
 push edi
 push 0FDE9h
-call dword ptr ds:[__imp_WideCharToMultiByte]
+call dword ptr ds:[__imp__WideCharToMultiByte@32]
 lea eax, [ebp - 0104h]
 mov dword ptr [ebp + 8], eax
 loc_76b64e:
@@ -101,7 +101,7 @@ push edi
 push edi
 push edi
 push dword ptr [ebp + 8]
-mov edi, dword ptr ds:[__imp_GetFullPathNameA]
+mov edi, dword ptr ds:[__imp__GetFullPathNameA@16]
 call edi
 mov ecx, dword ptr [ebp + 010h]
 mov esi, eax

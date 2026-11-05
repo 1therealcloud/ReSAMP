@@ -4,7 +4,7 @@ option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
 extern DSOUND_11:near
-extern __imp_CoInitialize:byte
+extern __imp__CoInitialize@4:byte
 public _checkDirectSound
 public loc_74586a
 public loc_745887
@@ -14,7 +14,7 @@ sub esp, 064h
 push esi
 push 0
 mov esi, 1
-call dword ptr ds:[__imp_CoInitialize]
+call dword ptr ds:[__imp__CoInitialize@4]
 push 0
 lea eax, [esp + 8]
 push eax

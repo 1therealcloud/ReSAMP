@@ -65,7 +65,8 @@ mov eax, dword ptr [esp + 018h]
 add eax, -016h
 cmp eax, 0Ch
 db 0Fh,087h,035h,01h,00h,00h ; ja 0x503830
-db 0FFh,024h,085h,038h,038h,050h,00h ; jmp dword ptr [eax*4 + 0x503838]
+db 0FFh,024h,085h ; jmp dword ptr [eax*4 + 0x503838]
+dd offset loc_503838
 loc_503702:
 mov eax, dword ptr [esp + 020h]
 xor ecx, ecx
@@ -178,9 +179,21 @@ pop ecx
 ret 0Ch
 loc_503838:
 dd offset loc_503702
-db 02h,037h,050h,00h,01Ch,037h,050h,00h,08Eh,037h,050h,00h,0A1h,037h,050h,00h
-db 08Eh,037h,050h,00h,046h,037h,050h,00h,046h,037h,050h,00h,033h,037h,050h,00h
-db 033h,037h,050h,00h,046h,037h,050h,00h,070h,037h,050h,00h,059h,037h,050h,00h
-db 090h,090h,090h,090h
+dd offset loc_503702
+dd offset loc_50371c
+dd offset loc_50378e
+dd offset loc_5037a1
+dd offset loc_50378e
+dd offset loc_503746
+dd offset loc_503746
+dd offset loc_503733
+dd offset loc_503733
+dd offset loc_503746
+dd offset loc_503770
+dd offset loc_503759
+nop
+nop
+nop
+nop
 .text ends
 end

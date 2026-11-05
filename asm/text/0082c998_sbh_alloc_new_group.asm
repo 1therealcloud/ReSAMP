@@ -3,7 +3,7 @@
 option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
-extern VirtualAlloc:byte
+extern __imp__VirtualAlloc@16:byte
 public ___sbh_alloc_new_group
 public loc_82c9ad
 public loc_82c9b0
@@ -52,7 +52,7 @@ shl edi, 0Fh
 add edi, dword ptr [ecx + 0Ch]
 push 08000h
 push edi
-call dword ptr ds:[VirtualAlloc]
+call dword ptr ds:[__imp__VirtualAlloc@16]
 test eax, eax
 jne short loc_82c9fc
 or eax, 0FFFFFFFFh

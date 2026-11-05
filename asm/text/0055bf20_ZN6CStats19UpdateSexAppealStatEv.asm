@@ -117,7 +117,8 @@ cmp eax, 0Ah
 db 077h,01Eh ; ja 0x55c040
 db 0Fh,0B6h,080h ; movzx eax, byte ptr [eax + 0x55c0b4]
 dd offset loc_55c0b4
-db 0FFh,024h,085h,0A4h,0C0h,055h,00h ; jmp dword ptr [eax*4 + 0x55c0a4]
+db 0FFh,024h,085h ; jmp dword ptr [eax*4 + 0x55c0a4]
+dd offset loc_55c0a4
 loc_55c030:
 fmul dword ptr ds:[unk_858c24]
 jmp short loc_55c04c
@@ -156,10 +157,12 @@ loc_55c093:
 fstp dword ptr ds:[unk_b793e4]
 add esp, 014h
 jmp near ptr _ZN6CStats20CheckForStatsMessageEb
-db 08Dh,049h,00h
+db 08Dh,049h,00h ; lea ecx, [ecx]
 loc_55c0a4:
 dd offset loc_55c038
-db 04Ch,0C0h,055h,00h,030h,0C0h,055h,00h,040h,0C0h,055h,00h
+dd offset loc_55c04c
+dd offset loc_55c030
+dd offset loc_55c040
 loc_55c0b4:
 db 00h,01h,01h,02h,00h,02h,00h,03h,01h,02h,00h,090h
 .text ends

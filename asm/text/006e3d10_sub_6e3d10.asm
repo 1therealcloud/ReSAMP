@@ -49,7 +49,8 @@ db 0Fh,08Ah,09Eh,00h,00h,00h ; jp 0x6e3deb
 cmp edx, 6
 push esi
 db 077h,038h ; ja 0x6e3d8b
-db 0FFh,024h,095h,08h,03Eh,06Eh,00h ; jmp dword ptr [edx*4 + 0x6e3e08]
+db 0FFh,024h,095h ; jmp dword ptr [edx*4 + 0x6e3e08]
+dd offset loc_6e3e08
 loc_6e3d5a:
 mov esi, 0167h
 jmp short loc_6e3d8f
@@ -123,11 +124,26 @@ mov edx, dword ptr [edi + 8]
 mov dword ptr [ecx + 8], edx
 pop edi
 ret 8
-db 08Dh,049h,00h
+db 08Dh,049h,00h ; lea ecx, [ecx]
 loc_6e3e08:
 dd offset loc_6e3d5a
-db 061h,03Dh,06Eh,00h,068h,03Dh,06Eh,00h,06Fh,03Dh,06Eh,00h,076h,03Dh,06Eh,00h
-db 07Dh,03Dh,06Eh,00h,084h,03Dh,06Eh,00h,090h,090h,090h,090h,090h,090h,090h,090h
-db 090h,090h,090h,090h
+dd offset loc_6e3d61
+dd offset loc_6e3d68
+dd offset loc_6e3d6f
+dd offset loc_6e3d76
+dd offset loc_6e3d7d
+dd offset loc_6e3d84
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
 .text ends
 end

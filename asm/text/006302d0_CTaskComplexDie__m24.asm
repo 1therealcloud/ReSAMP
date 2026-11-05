@@ -147,7 +147,8 @@ mov eax, dword ptr [edi + 024h]
 cmp eax, 3
 mov esi, dword ptr [esi + 014h]
 db 0Fh,087h,085h,00h,00h,00h ; ja 0x6304c5
-db 0FFh,024h,085h,06Ch,05h,063h,00h ; jmp dword ptr [eax*4 + 0x63056c]
+db 0FFh,024h,085h ; jmp dword ptr [eax*4 + 0x63056c]
+dd offset jpt_630440
 loc_630447:
 add esi, 010h
 mov edx, dword ptr [esi]
@@ -255,6 +256,12 @@ add esp, 024h
 ret 4
 jpt_630440:
 dd offset loc_630447
-db 060h,04h,063h,00h,089h,04h,063h,00h,0B1h,04h,063h,00h,090h,090h,090h,090h
+dd offset loc_630460
+dd offset loc_630489
+dd offset loc_6304b1
+nop
+nop
+nop
+nop
 .text ends
 end

@@ -4,11 +4,11 @@ option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
 extern __chkstk:near
-extern __imp_CreateFileA:byte
-extern __imp_CreateFileW:byte
-extern __imp_GetLastError:byte
-extern __imp_GetVersionExA:byte
-extern __imp_WideCharToMultiByte:byte
+extern __imp__CreateFileA@28:byte
+extern __imp__CreateFileW@28:byte
+extern __imp__GetLastError@0:byte
+extern __imp__GetVersionExA@4:byte
+extern __imp__WideCharToMultiByte@32:byte
 public ?Create@CFile@D3DXCore@@QAEJPBXH@Z
 public loc_781da2
 public loc_781e04
@@ -37,10 +37,10 @@ je short loc_781e1f
 lea eax, [ebp - 02Ch]
 push eax
 mov dword ptr [ebp - 02Ch], 094h
-call dword ptr ds:[__imp_GetVersionExA]
+call dword ptr ds:[__imp__GetVersionExA@4]
 cmp dword ptr [ebp - 01Ch], 2
 je short loc_781e04
-mov edi, dword ptr ds:[__imp_WideCharToMultiByte]
+mov edi, dword ptr ds:[__imp__WideCharToMultiByte@32]
 push esi
 push esi
 push esi
@@ -79,7 +79,7 @@ push esi
 push esi
 push 040000000h
 push dword ptr [ebp + 078h]
-call dword ptr ds:[__imp_CreateFileW]
+call dword ptr ds:[__imp__CreateFileW@28]
 jmp short loc_781e33
 loc_781e1f:
 push esi
@@ -89,12 +89,12 @@ push esi
 push esi
 push 040000000h
 push dword ptr [ebp + 078h]
-call dword ptr ds:[__imp_CreateFileA]
+call dword ptr ds:[__imp__CreateFileA@28]
 loc_781e33:
 cmp eax, -1
 mov dword ptr [edi], eax
 jne short loc_781e47
-call dword ptr ds:[__imp_GetLastError]
+call dword ptr ds:[__imp__GetLastError@0]
 mov eax, 088760B59h
 jmp short loc_781e49
 loc_781e47:

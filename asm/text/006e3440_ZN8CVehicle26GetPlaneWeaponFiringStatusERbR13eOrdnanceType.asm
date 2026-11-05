@@ -64,7 +64,8 @@ cmp eax, 097h
 db 0Fh,087h,065h,03h,00h,00h ; ja 0x6e37d3
 db 0Fh,0B6h,080h ; movzx eax, byte ptr [eax + 0x6e3804]
 dd offset loc_6e3804
-db 0FFh,024h,085h,0F0h,037h,06Eh,00h ; jmp dword ptr [eax*4 + 0x6e37f0]
+db 0FFh,024h,085h ; jmp dword ptr [eax*4 + 0x6e37f0]
+dd offset loc_6e37f0
 loc_6e347c:
 mov ecx, ebp
 call near ptr _ZN4CPad14GetCarGunFiredEv
@@ -351,7 +352,10 @@ add esp, 030h
 ret 8
 loc_6e37f0:
 dd offset loc_6e34a6
-db 080h,037h,06Eh,00h,07Ch,034h,06Eh,00h,0EDh,034h,06Eh,00h,0D3h,037h,06Eh,00h
+dd offset loc_6e3780
+dd offset loc_6e347c
+dd offset loc_6e34ed
+dd offset loc_6e37d3
 loc_6e3804:
 db 00h,04h,04h,04h,04h,04h,04h,04h,04h,04h,04h,04h,04h,04h,04h,04h
 db 04h,04h,04h,04h,04h,04h,01h,04h,04h,04h,04h,04h,04h,04h,04h,04h

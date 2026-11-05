@@ -260,7 +260,8 @@ fstp dword ptr [esp + 020h]
 fadd dword ptr [esp + 054h]
 fstp dword ptr [esp + 024h]
 db 0Fh,087h,02Fh,01h,00h,00h ; ja 0x415150
-db 0FFh,024h,085h,010h,052h,041h,00h ; jmp dword ptr [eax*4 + 0x415210]
+db 0FFh,024h,085h ; jmp dword ptr [eax*4 + 0x415210]
+dd offset loc_415210
 loc_415028:
 mov ecx, dword ptr [esi + 010h]
 fld dword ptr [esi + 4]
@@ -429,7 +430,18 @@ add esp, 064h
 ret
 loc_415210:
 dd offset loc_415028
-db 05Fh,050h,041h,00h,096h,050h,041h,00h,0CCh,050h,041h,00h,0FFh,050h,041h,00h
-db 01Dh,051h,041h,00h,090h,090h,090h,090h,090h,090h,090h,090h
+dd offset loc_41505f
+dd offset loc_415096
+dd offset loc_4150cc
+dd offset loc_4150ff
+dd offset loc_41511d
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
 .text ends
 end

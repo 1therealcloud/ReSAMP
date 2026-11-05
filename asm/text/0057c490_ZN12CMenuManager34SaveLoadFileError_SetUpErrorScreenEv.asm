@@ -21,7 +21,8 @@ cmp eax, 9
 db 077h,02Dh ; ja 0x57c4c8
 db 0Fh,0B6h,080h ; movzx eax, byte ptr [eax + 0x57c4dc]
 dd offset loc_57c4dc
-db 0FFh,024h,085h,0CCh,0C4h,057h,00h ; jmp dword ptr [eax*4 + 0x57c4cc]
+db 0FFh,024h,085h ; jmp dword ptr [eax*4 + 0x57c4cc]
+dd offset loc_57c4cc
 loc_57c4a9:
 push 01Dh
 call near ptr _ZN12CMenuManager17SwitchToNewScreenEa
@@ -39,10 +40,12 @@ push 020h
 call near ptr _ZN12CMenuManager17SwitchToNewScreenEa
 loc_57c4c8:
 ret
-db 08Dh,049h,00h
+db 08Dh,049h,00h ; lea ecx, [ecx]
 loc_57c4cc:
 dd offset loc_57c4b1
-db 0B9h,0C4h,057h,00h,0C1h,0C4h,057h,00h,0A9h,0C4h,057h,00h
+dd offset loc_57c4b9
+dd offset loc_57c4c1
+dd offset loc_57c4a9
 loc_57c4dc:
 db 00h,00h,00h,01h,01h,01h,02h,03h,03h,03h,090h,090h,090h,090h,090h,090h
 db 090h,090h,090h,090h

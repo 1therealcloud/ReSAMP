@@ -70,7 +70,8 @@ movzx ecx, word ptr [esi + 010Ah]
 xor eax, eax
 cmp ecx, 3
 db 077h,029h ; ja 0x540235
-db 0FFh,024h,08Dh,03Ch,02h,054h,00h ; jmp dword ptr [ecx*4 + 0x54023c]
+db 0FFh,024h,08Dh ; jmp dword ptr [ecx*4 + 0x54023c]
+dd offset loc_54023c
 loc_540213:
 test bl, bl
 movsx eax, word ptr [esi + 022h]
@@ -94,9 +95,15 @@ pop edi
 pop ebx
 pop esi
 ret 4
-db 090h
+nop
 loc_54023c:
 dd offset loc_540213
-db 013h,02h,054h,00h,027h,02h,054h,00h,031h,02h,054h,00h,090h,090h,090h,090h
+dd offset loc_540213
+dd offset loc_540227
+dd offset loc_540231
+nop
+nop
+nop
+nop
 .text ends
 end

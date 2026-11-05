@@ -18,7 +18,8 @@ sub_50cca0:
 mov eax, dword ptr [esp + 4]
 cmp eax, 6
 db 077h,06Ah ; ja 0x50cd13
-db 0FFh,024h,085h,014h,0CDh,050h,00h ; jmp dword ptr [eax*4 + 0x50cd14]
+db 0FFh,024h,085h ; jmp dword ptr [eax*4 + 0x50cd14]
+dd offset loc_50cd14
 loc_50ccb0:
 mov eax, dword ptr [esp + 8]
 add eax, 9
@@ -64,7 +65,11 @@ loc_50cd13:
 ret
 loc_50cd14:
 dd offset loc_50ccb0
-db 0C1h,0CCh,050h,00h,0D2h,0CCh,050h,00h,0E3h,0CCh,050h,00h,0B0h,0CCh,050h,00h
-db 0F4h,0CCh,050h,00h,05h,0CDh,050h,00h
+dd offset loc_50ccc1
+dd offset loc_50ccd2
+dd offset loc_50cce3
+dd offset loc_50ccb0
+dd offset loc_50ccf4
+dd offset loc_50cd05
 .text ends
 end

@@ -365,7 +365,8 @@ dec eax
 cmp eax, 7
 mov dword ptr ds:[unk_b6ec5c], 0
 db 0Fh,087h,0E2h,01h,00h,00h ; ja 0x518a5b
-db 0FFh,024h,085h,028h,092h,051h,00h ; jmp dword ptr [eax*4 + 0x519228]
+db 0FFh,024h,085h ; jmp dword ptr [eax*4 + 0x519228]
+dd offset loc_519228
 loc_518880:
 mov eax, dword ptr ds:[_ZN6CTimer22m_snTimeInMillisecondsE]
 fild dword ptr ds:[_ZN6CTimer22m_snTimeInMillisecondsE]
@@ -1122,11 +1123,23 @@ xor al, al
 pop ebx
 add esp, 068h
 ret
-db 090h
+nop
 loc_519228:
 dd offset loc_518880
-db 0D1h,088h,051h,00h,087h,089h,051h,00h,05Bh,08Ah,051h,00h,05Bh,08Ah,051h,00h
-db 05Bh,08Ah,051h,00h,05Bh,08Ah,051h,00h,03Eh,08Ah,051h,00h,090h,090h,090h,090h
-db 090h,090h,090h,090h
+dd offset loc_5188d1
+dd offset loc_518987
+dd offset loc_518a5b
+dd offset loc_518a5b
+dd offset loc_518a5b
+dd offset loc_518a5b
+dd offset loc_518a3e
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
 .text ends
 end

@@ -10,7 +10,7 @@ extern ?Error@CTErrors@D3DXShader@@QAAJPAUD3DXTOKEN@2@IPBDZZ:near
 extern ?GetToken@CTokenize@D3DXShader@@QAEJKPAUD3DXTOKEN@2@@Z:near
 extern ?InitializeFromFile@CPPInclude@D3DXShader@@QAEJPBXHPAVCTAlloc@2@PAVCTErrors@2@PAUID3DXInclude@@W4_D3DXINCLUDE_TYPE@@0@Z:near
 extern _Znwj:near
-extern __imp_GetFullPathNameA:byte
+extern __imp__GetFullPathNameA@16:byte
 extern __snprintf:near
 extern aIncludeInterfa:byte
 extern aSS:byte
@@ -122,7 +122,7 @@ push eax
 mov edi, 0104h
 push edi
 push dword ptr [ebp - 4]
-call dword ptr ds:[__imp_GetFullPathNameA]
+call dword ptr ds:[__imp__GetFullPathNameA@16]
 mov ecx, dword ptr [ebp - 4]
 lea eax, [ebp - 0114h]
 loc_76bf62:
@@ -167,7 +167,7 @@ push eax
 push edi
 lea eax, [ebp - 0218h]
 push eax
-call dword ptr ds:[__imp_GetFullPathNameA]
+call dword ptr ds:[__imp__GetFullPathNameA@16]
 loc_76bfc4:
 lea eax, [ebp - 0114h]
 xor ebx, ebx

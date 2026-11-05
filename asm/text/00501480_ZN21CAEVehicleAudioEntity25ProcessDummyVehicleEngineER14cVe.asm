@@ -116,7 +116,8 @@ cmp eax, 0Ah
 db 0Fh,087h,082h,00h,00h,00h ; ja 0x50161e
 db 0Fh,0B6h,090h ; movzx edx, byte ptr [eax + 0x501640]
 dd offset loc_501640
-db 0FFh,024h,095h,034h,016h,050h,00h ; jmp dword ptr [edx*4 + 0x501634]
+db 0FFh,024h,095h ; jmp dword ptr [edx*4 + 0x501634]
+dd offset loc_501634
 loc_5015aa:
 fld dword ptr ds:[fOne]
 fcomp st(1)
@@ -172,10 +173,11 @@ call near ptr _ZN21CAEVehicleAudioEntity27ProcessDummyStateTransitionEsfR14cVehi
 loc_50162e:
 pop esi
 ret 4
-db 08Bh,0FFh
+mov edi, edi
 loc_501634:
 dd offset loc_5015cb
-db 0Ah,016h,050h,00h,01Eh,016h,050h,00h
+dd offset loc_50160a
+dd offset loc_50161e
 loc_501640:
 db 00h,00h,01h,02h,02h,02h,02h,02h,02h,02h,00h,090h,090h,090h,090h,090h
 .text ends

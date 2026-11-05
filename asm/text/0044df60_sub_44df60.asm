@@ -46,6 +46,19 @@ pop ebx
 loc_44df9c:
 pop edi
 ret 4
-db 0FFh,022h,0EBh,06Bh,090h,090h,090h,090h,090h,090h,090h,090h,090h,090h,090h,090h
+jmp dword ptr [edx]
+db 0EBh,06Bh ; jmp 0x44e00f
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
 .text ends
 end

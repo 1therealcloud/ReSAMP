@@ -4,7 +4,7 @@ option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
 extern ___crtsetenv:near
-extern __imp_WideCharToMultiByte:byte
+extern __imp__WideCharToMultiByte@32:byte
 extern _malloc:near
 extern unk_c9ac30:byte
 public ___wtomb_environ
@@ -24,7 +24,7 @@ push edi
 xor edi, edi
 cmp eax, edi
 je short loc_82c44a
-mov ebp, dword ptr ds:[__imp_WideCharToMultiByte]
+mov ebp, dword ptr ds:[__imp__WideCharToMultiByte@32]
 loc_82c405:
 push edi
 push edi

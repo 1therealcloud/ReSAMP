@@ -70,6 +70,7 @@ extern unk_ba8710:byte
 extern unk_ba8714:byte
 extern unk_ba8715:byte
 extern unk_ba8716:byte
+extern unk_baa258:byte
 extern unk_baa330:byte
 extern unk_baa334:byte
 extern unk_baa370:byte
@@ -153,7 +154,8 @@ and eax, 0Fh
 dec eax
 cmp eax, 7
 db 0Fh,087h,0ACh,0Bh,00h,00h ; ja 0x587be1
-db 0FFh,024h,085h,0ECh,07Bh,058h,00h ; jmp dword ptr [eax*4 + 0x587bec]
+db 0FFh,024h,085h ; jmp dword ptr [eax*4 + 0x587bec]
+dd offset loc_587bec
 loc_58703c:
 mov eax, dword ptr [edi + unk_ba86f4]
 mov ecx, dword ptr ds:[_ZN6CPools15ms_pVehiclePoolE]
@@ -688,7 +690,7 @@ mov ecx, dword ptr [esp + 044h]
 fstp dword ptr [esp]
 push eax
 push ecx
-push 0BAA258h
+push offset unk_baa258
 call near ptr _ZN6CRadar23DrawRotatingRadarSpriteEP9CSprite2dffff5CRGBA
 add esp, 01Ch
 pop edi
@@ -728,7 +730,7 @@ fsubr dword ptr [esp + 060h]
 fstp dword ptr [esp]
 push edx
 push eax
-push 0BAA258h
+push offset unk_baa258
 call near ptr _ZN6CRadar23DrawRotatingRadarSpriteEP9CSprite2dffff5CRGBA
 add esp, 01Ch
 pop edi
@@ -1061,10 +1063,19 @@ pop ebp
 pop ebx
 add esp, 03Ch
 ret
-db 08Dh,049h,00h
+db 08Dh,049h,00h ; lea ecx, [ecx]
 loc_587bec:
 dd offset loc_58703c
-db 06Fh,070h,058h,00h,09Ch,070h,058h,00h,0E1h,07Bh,058h,00h,0E1h,07Bh,058h,00h
-db 0B0h,070h,058h,00h,0F6h,070h,058h,00h,07Bh,073h,058h,00h,090h,090h,090h,090h
+dd offset loc_58706f
+dd offset loc_58709c
+dd offset loc_587be1
+dd offset loc_587be1
+dd offset loc_5870b0
+dd offset loc_5870f6
+dd offset loc_58737b
+nop
+nop
+nop
+nop
 .text ends
 end

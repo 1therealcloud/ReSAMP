@@ -274,7 +274,8 @@ lea eax, [edi - 08FCh]
 cmp eax, 063h
 mov esi, ecx
 db 0Fh,087h,0Bh,019h,00h,00h ; ja 0x477bfc
-db 0FFh,024h,085h,0Ch,07Ch,047h,00h ; jmp dword ptr [eax*4 + 0x477c0c]
+db 0FFh,024h,085h ; jmp dword ptr [eax*4 + 0x477c0c]
+dd offset @@opcode_table_23
 @@opcode_08FD:
 push 1
 mov ecx, esi
@@ -2339,33 +2340,111 @@ or al, 0FFh
 pop ebx
 add esp, 084h
 ret 4
-db 08Bh,0FFh
+mov edi, edi
 @@opcode_table_23:
 dd offset @@opcode_nop_23
-db 0F8h,062h,047h,00h,023h,063h,047h,00h,046h,063h,047h,00h,0BBh,063h,047h,00h
-db 0F2h,063h,047h,00h,0EEh,07Bh,047h,00h,0EEh,07Bh,047h,00h,04Ch,064h,047h,00h
-db 0AFh,064h,047h,00h,02Fh,065h,047h,00h,063h,065h,047h,00h,0A0h,065h,047h,00h
-db 0D5h,065h,047h,00h,0EEh,07Bh,047h,00h,0EEh,07Bh,047h,00h,012h,066h,047h,00h
-db 046h,066h,047h,00h,059h,066h,047h,00h,08Ah,066h,047h,00h,0C5h,066h,047h,00h
-db 0EEh,07Bh,047h,00h,01h,067h,047h,00h,042h,067h,047h,00h,088h,067h,047h,00h
-db 09Fh,067h,047h,00h,0B2h,067h,047h,00h,010h,068h,047h,00h,04Eh,068h,047h,00h
-db 08Ah,068h,047h,00h,0D5h,068h,047h,00h,0EEh,07Bh,047h,00h,0ECh,068h,047h,00h
-db 0F3h,069h,047h,00h,0CBh,06Ah,047h,00h,0A1h,06Bh,047h,00h,0DEh,06Bh,047h,00h
-db 0EEh,07Bh,047h,00h,058h,06Ch,047h,00h,09Bh,06Ch,047h,00h,0C6h,06Ch,047h,00h
-db 0F8h,06Ch,047h,00h,010h,06Dh,047h,00h,0EEh,07Bh,047h,00h,03Fh,06Dh,047h,00h
-db 099h,06Dh,047h,00h,0EEh,07Bh,047h,00h,09h,06Eh,047h,00h,0EEh,07Bh,047h,00h
-db 0EEh,07Bh,047h,00h,06Eh,06Eh,047h,00h,0E9h,06Eh,047h,00h,010h,06Fh,047h,00h
-db 037h,06Fh,047h,00h,0EEh,07Bh,047h,00h,05Dh,06Fh,047h,00h,07Dh,06Fh,047h,00h
-db 0EEh,07Bh,047h,00h,09Dh,06Fh,047h,00h,017h,070h,047h,00h,0EEh,07Bh,047h,00h
-db 075h,071h,047h,00h,039h,072h,047h,00h,09Dh,072h,047h,00h,0EEh,07Bh,047h,00h
-db 0E5h,072h,047h,00h,0Ch,073h,047h,00h,0EEh,07Bh,047h,00h,023h,073h,047h,00h
-db 072h,073h,047h,00h,0CBh,073h,047h,00h,0EEh,07Bh,047h,00h,0F8h,073h,047h,00h
-db 02Bh,074h,047h,00h,04Ch,074h,047h,00h,09Ah,074h,047h,00h,0DAh,074h,047h,00h
-db 045h,075h,047h,00h,084h,075h,047h,00h,0B3h,075h,047h,00h,0Ch,076h,047h,00h
-db 0C3h,076h,047h,00h,03h,077h,047h,00h,03Dh,077h,047h,00h,06Ch,077h,047h,00h
-db 0CEh,077h,047h,00h,0E6h,077h,047h,00h,011h,078h,047h,00h,023h,078h,047h,00h
-db 03Dh,078h,047h,00h,055h,078h,047h,00h,05Fh,078h,047h,00h,0AAh,078h,047h,00h
-db 0AAh,078h,047h,00h,0AAh,078h,047h,00h,0A7h,079h,047h,00h,0ECh,079h,047h,00h
-db 0A6h,07Ah,047h,00h,0E5h,07Ah,047h,00h,08Ch,07Bh,047h,00h,090h,090h,090h,090h
+dd offset @@opcode_08FD
+dd offset @@opcode_08FE
+dd offset @@opcode_08FF
+dd offset @@opcode_0900
+dd offset @@opcode_0901
+dd offset @@opcode_nop_23
+dd offset @@opcode_nop_23
+dd offset @@opcode_0904
+dd offset @@opcode_0905
+dd offset @@opcode_0906
+dd offset @@opcode_0907
+dd offset @@opcode_0908
+dd offset @@opcode_0909
+dd offset @@opcode_nop_23
+dd offset @@opcode_nop_23
+dd offset @@opcode_090C
+dd offset @@opcode_090D
+dd offset @@opcode_090E
+dd offset @@opcode_090F
+dd offset @@opcode_0910
+dd offset @@opcode_nop_23
+dd offset @@opcode_0912
+dd offset @@opcode_0913
+dd offset @@opcode_0914
+dd offset @@opcode_0915
+dd offset @@opcode_0916
+dd offset @@opcode_0917
+dd offset @@opcode_0918
+dd offset @@opcode_0919
+dd offset @@opcode_091A
+dd offset @@opcode_nop_23
+dd offset @@opcode_091C
+dd offset @@opcode_091D
+dd offset @@opcode_091E
+dd offset @@opcode_091F
+dd offset @@opcode_0920
+dd offset @@opcode_nop_23
+dd offset @@opcode_0922
+dd offset @@opcode_0923
+dd offset @@opcode_0924
+dd offset @@opcode_0925
+dd offset @@opcode_0926
+dd offset @@opcode_nop_23
+dd offset @@opcode_0928
+dd offset @@opcode_0929
+dd offset @@opcode_nop_23
+dd offset @@opcode_092B
+dd offset @@opcode_nop_23
+dd offset @@opcode_nop_23
+dd offset @@opcode_092E
+dd offset @@opcode_092F
+dd offset @@opcode_0930
+dd offset @@opcode_0931
+dd offset @@opcode_nop_23
+dd offset @@opcode_0933
+dd offset @@opcode_0934
+dd offset @@opcode_nop_23
+dd offset @@opcode_0936
+dd offset @@opcode_0937
+dd offset @@opcode_nop_23
+dd offset @@opcode_0939
+dd offset @@opcode_093A
+dd offset @@opcode_093B
+dd offset @@opcode_nop_23
+dd offset @@opcode_093D
+dd offset @@opcode_093E
+dd offset @@opcode_nop_23
+dd offset @@opcode_0940
+dd offset @@opcode_0941
+dd offset @@opcode_0942
+dd offset @@opcode_nop_23
+dd offset @@opcode_0944
+dd offset @@opcode_0945
+dd offset @@opcode_0946
+dd offset @@opcode_0947
+dd offset @@opcode_0948
+dd offset @@opcode_0949
+dd offset @@opcode_094A
+dd offset @@opcode_094B
+dd offset @@opcode_094C
+dd offset @@opcode_094D
+dd offset @@opcode_094E
+dd offset @@opcode_094F
+dd offset @@opcode_0950
+dd offset @@opcode_0951
+dd offset @@opcode_0952
+dd offset @@opcode_0953
+dd offset @@opcode_0954
+dd offset @@opcode_0955
+dd offset @@opcode_0956
+dd offset @@opcode_0957
+dd offset @@opcode_0958
+dd offset @@opcode_0958
+dd offset @@opcode_0958
+dd offset @@opcode_095B
+dd offset @@opcode_095C
+dd offset @@opcode_095D
+dd offset @@opcode_095E
+dd offset @@opcode_095F
+nop
+nop
+nop
+nop
 .text ends
 end

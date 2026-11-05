@@ -99,7 +99,8 @@ movzx eax, byte ptr [esi + 036h]
 shr eax, 3
 cmp eax, 0Ch
 db 0Fh,087h,0E4h,05h,00h,00h ; ja 0x6bcf71
-db 0FFh,024h,085h,080h,0CFh,06Bh,00h ; jmp dword ptr [eax*4 + 0x6bcf80]
+db 0FFh,024h,085h ; jmp dword ptr [eax*4 + 0x6bcf80]
+dd offset loc_6bcf80
 loc_6bc994:
 mov ebx, dword ptr [esp + 044h]
 add dword ptr [ebx], 2
@@ -549,12 +550,32 @@ mov al, 1
 pop ebx
 add esp, 030h
 ret 4
-db 08Dh,049h,00h
+db 08Dh,049h,00h ; lea ecx, [ecx]
 loc_6bcf80:
 dd offset loc_6bc994
-db 050h,0CCh,06Bh,00h,063h,0CCh,06Bh,00h,07Ah,0CDh,06Bh,00h,0FBh,0CDh,06Bh,00h
-db 029h,0CFh,06Bh,00h,071h,0CFh,06Bh,00h,071h,0CFh,06Bh,00h,071h,0CFh,06Bh,00h
-db 0BCh,0CEh,06Bh,00h,071h,0CFh,06Bh,00h,071h,0CFh,06Bh,00h,07Ah,0CDh,06Bh,00h
-db 090h,090h,090h,090h,090h,090h,090h,090h,090h,090h,090h,090h
+dd offset loc_6bcc50
+dd offset loc_6bcc63
+dd offset loc_6bcd7a
+dd offset loc_6bcdfb
+dd offset loc_6bcf29
+dd offset loc_6bcf71
+dd offset loc_6bcf71
+dd offset loc_6bcf71
+dd offset loc_6bcebc
+dd offset loc_6bcf71
+dd offset loc_6bcf71
+dd offset loc_6bcd7a
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
 .text ends
 end

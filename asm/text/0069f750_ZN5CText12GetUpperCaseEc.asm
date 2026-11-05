@@ -24,7 +24,8 @@ mov al, byte ptr [esp + 4]
 db 077h,051h ; ja 0x69f7b1
 db 0Fh,0B6h,089h ; movzx ecx, byte ptr [ecx + 0x69f7c4]
 dd offset loc_69f7c4
-db 0FFh,024h,08Dh,0B4h,0F7h,069h,00h ; jmp dword ptr [ecx*4 + 0x69f7b4]
+db 0FFh,024h,08Dh ; jmp dword ptr [ecx*4 + 0x69f7b4]
+dd offset loc_69f7b4
 loc_69f76e:
 cmp al, 061h
 jb short loc_69f7b1
@@ -62,7 +63,9 @@ loc_69f7b1:
 ret 4
 loc_69f7b4:
 dd offset loc_69f76e
-db 07Ch,0F7h,069h,00h,098h,0F7h,069h,00h,0B1h,0F7h,069h,00h
+dd offset loc_69f77c
+dd offset loc_69f798
+dd offset loc_69f7b1
 loc_69f7c4:
 db 00h,01h,02h,03h,02h,03h,03h,03h,03h,03h,03h,03h,03h,03h,02h,090h
 db 090h,090h,090h,090h,090h,090h,090h,090h,090h,090h,090h,090h

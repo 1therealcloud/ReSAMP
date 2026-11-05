@@ -3,11 +3,11 @@
 option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
-extern GetFileType:byte
 extern ___doserrno:near
 extern __dosmaperr:near
 extern __errno:near
-extern __imp_GetLastError:byte
+extern __imp__GetFileType@4:byte
+extern __imp__GetLastError@0:byte
 extern __set_osfhnd:near
 extern __unlock_fhandle:near
 extern sub_833e02:near
@@ -41,10 +41,10 @@ je short loc_833f70
 or bl, 010h
 loc_833f70:
 push dword ptr [ebp + 8]
-call dword ptr ds:[GetFileType]
+call dword ptr ds:[__imp__GetFileType@4]
 test eax, eax
 jne short loc_833f8f
-call dword ptr ds:[__imp_GetLastError]
+call dword ptr ds:[__imp__GetLastError@0]
 push eax
 call near ptr __dosmaperr
 pop ecx

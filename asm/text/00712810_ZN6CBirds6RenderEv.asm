@@ -346,7 +346,8 @@ shl ebp, 8
 loc_712b46:
 cmp esi, 7
 db 0Fh,087h,080h,00h,00h,00h ; ja 0x712bcf
-db 0FFh,024h,0B5h,018h,02Eh,071h,00h ; jmp dword ptr [esi*4 + 0x712e18]
+db 0FFh,024h,0B5h ; jmp dword ptr [esi*4 + 0x712e18]
+dd offset jpt_712B4F
 loc_712b56:
 mov dword ptr [esp + 01Ch], 0
 mov dword ptr [esp + 024h], 0
@@ -539,8 +540,20 @@ add esp, 0C0h
 ret
 jpt_712B4F:
 dd offset loc_712b56
-db 056h,02Bh,071h,00h,083h,02Bh,071h,00h,083h,02Bh,071h,00h,0A6h,02Bh,071h,00h
-db 0A6h,02Bh,071h,00h,068h,02Bh,071h,00h,056h,02Bh,071h,00h,090h,090h,090h,090h
-db 090h,090h,090h,090h
+dd offset loc_712b56
+dd offset loc_712b83
+dd offset loc_712b83
+dd offset loc_712ba6
+dd offset loc_712ba6
+dd offset loc_712b68
+dd offset loc_712b56
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
 .text ends
 end

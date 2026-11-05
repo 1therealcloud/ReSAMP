@@ -3,14 +3,28 @@
 option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
-extern __imp_RtlUnwind:byte
+extern __imp__ExitProcess@4:byte
+extern __imp__GetCurrentProcess@0:byte
+extern __imp__GetStartupInfoA@4:byte
+extern __imp__GetSystemTimeAsFileTime@4:byte
+extern __imp__HeapAlloc@12:byte
+extern __imp__HeapFree@12:byte
+extern __imp__HeapReAlloc@16:byte
+extern __imp__RtlUnwind@16:byte
+extern __imp__TerminateProcess@8:byte
+extern __imp__TlsFree@4:byte
 public RtlUnwind
 .text segment byte public use32 'CODE'
 RtlUnwind:
-jmp dword ptr ds:[__imp_RtlUnwind]
-db 0FFh,025h,0Ch,082h,085h,00h,0FFh,025h,08h,082h,085h,00h,0FFh,025h,04h,082h
-db 085h,00h,0FFh,025h,00h,082h,085h,00h,0FFh,025h,0FCh,081h,085h,00h,0FFh,025h
-db 0F8h,081h,085h,00h,0FFh,025h,0F4h,081h,085h,00h,0FFh,025h,0F0h,081h,085h,00h
-db 0FFh,025h,0ECh,081h,085h,00h
+jmp dword ptr ds:[__imp__RtlUnwind@16]
+jmp dword ptr ds:[__imp__ExitProcess@4]
+jmp dword ptr ds:[__imp__TerminateProcess@8]
+jmp dword ptr ds:[__imp__GetCurrentProcess@0]
+jmp dword ptr ds:[__imp__GetSystemTimeAsFileTime@4]
+jmp dword ptr ds:[__imp__HeapFree@12]
+jmp dword ptr ds:[__imp__HeapAlloc@12]
+jmp dword ptr ds:[__imp__HeapReAlloc@16]
+jmp dword ptr ds:[__imp__GetStartupInfoA@4]
+jmp dword ptr ds:[__imp__TlsFree@4]
 .text ends
 end

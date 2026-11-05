@@ -197,7 +197,8 @@ add esp, 010h
 cmp ebx, 7
 mov edi, eax
 db 0Fh,087h,04Fh,01h,00h,00h ; ja 0x5a7e53
-db 0FFh,024h,09Dh,07Ch,07Eh,05Ah,00h ; jmp dword ptr [ebx*4 + 0x5a7e7c]
+db 0FFh,024h,09Dh ; jmp dword ptr [ebx*4 + 0x5a7e7c]
+dd offset loc_5a7e7c
 loc_5a7d0b:
 push esi
 call near ptr _ZN7CKeyGen15GetUppercaseKeyEPKc
@@ -312,10 +313,19 @@ pop esi
 pop ebp
 add esp, 014h
 ret
-db 090h
+nop
 loc_5a7e7c:
 dd offset loc_5a7d0b
-db 033h,07Dh,05Ah,00h,0Bh,07Dh,05Ah,00h,03h,07Eh,05Ah,00h,036h,07Eh,05Ah,00h
-db 036h,07Eh,05Ah,00h,036h,07Eh,05Ah,00h,036h,07Eh,05Ah,00h,090h,090h,090h,090h
+dd offset loc_5a7d33
+dd offset loc_5a7d0b
+dd offset loc_5a7e03
+dd offset loc_5a7e36
+dd offset loc_5a7e36
+dd offset loc_5a7e36
+dd offset loc_5a7e36
+nop
+nop
+nop
+nop
 .text ends
 end

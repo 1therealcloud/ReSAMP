@@ -86,6 +86,6 @@ pxor mm4, mm1
 pxor mm0, mm4
 nop
 ret
-db 08Dh,064h,024h,00h
+db 08Dh,064h,024h,00h ; lea esp, [esp]
 .text ends
 end

@@ -21,7 +21,8 @@ sub_72a520:
 movsx eax, word ptr ds:[_ZN8CWeather13WeatherRegionE]
 cmp eax, 4
 db 077h,01Fh ; ja 0x72a54b
-db 0FFh,024h,085h,054h,0A5h,072h,00h ; jmp dword ptr [eax*4 + 0x72a554]
+db 0FFh,024h,085h ; jmp dword ptr [eax*4 + 0x72a554]
+dd offset loc_72a554
 loc_72a533:
 mov eax, offset WeatherTypesListLA
 ret
@@ -37,10 +38,20 @@ ret
 loc_72a54b:
 mov eax, offset WeatherTypesListDefault
 ret
-db 08Dh,049h,00h
+db 08Dh,049h,00h ; lea ecx, [ecx]
 loc_72a554:
 dd offset loc_72a54b
-db 033h,0A5h,072h,00h,039h,0A5h,072h,00h,03Fh,0A5h,072h,00h,045h,0A5h,072h,00h
-db 090h,090h,090h,090h,090h,090h,090h,090h
+dd offset loc_72a533
+dd offset loc_72a539
+dd offset loc_72a53f
+dd offset loc_72a545
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
 .text ends
 end

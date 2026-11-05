@@ -55,7 +55,8 @@ xor edx, edx
 mov dl, byte ptr [ebp + 8]
 cmp edx, 6
 db 0Fh,087h,084h,03h,00h,00h ; ja 0x7d9977
-db 0FFh,024h,095h,080h,099h,07Dh,00h ; jmp dword ptr [edx*4 + 0x7d9980]
+db 0FFh,024h,095h ; jmp dword ptr [edx*4 + 0x7d9980]
+dd offset loc_7d9980
 loc_7d95fa:
 cmp al, 8
 mov eax, dword ptr [esp + 020h]
@@ -440,10 +441,18 @@ pop ebp
 pop ebx
 add esp, 8
 ret
-db 090h
+nop
 loc_7d9980:
 dd offset loc_7d97f6
-db 077h,099h,07Dh,00h,0FAh,095h,07Dh,00h,077h,099h,07Dh,00h,08Bh,097h,07Dh,00h
-db 077h,099h,07Dh,00h,0C1h,096h,07Dh,00h,090h,090h,090h,090h
+dd offset loc_7d9977
+dd offset loc_7d95fa
+dd offset loc_7d9977
+dd offset loc_7d978b
+dd offset loc_7d9977
+dd offset loc_7d96c1
+nop
+nop
+nop
+nop
 .text ends
 end

@@ -15,7 +15,8 @@ _ZN23CAECutsceneTrackManager22GetCutsceneTrackStatusEv:
 mov eax, dword ptr [ecx + 8]
 cmp eax, 7
 db 077h,013h ; ja 0x4dbedb
-db 0FFh,024h,085h,0E0h,0BEh,04Dh,00h ; jmp dword ptr [eax*4 + 0x4dbee0]
+db 0FFh,024h,085h ; jmp dword ptr [eax*4 + 0x4dbee0]
+dd offset loc_4dbee0
 loc_4dbecf:
 mov al, 1
 ret
@@ -31,10 +32,15 @@ ret
 loc_4dbedb:
 xor al, al
 ret
-db 08Bh,0FFh
+mov edi, edi
 loc_4dbee0:
 dd offset loc_4dbecf
-db 0CFh,0BEh,04Dh,00h,0D2h,0BEh,04Dh,00h,0D5h,0BEh,04Dh,00h,0D8h,0BEh,04Dh,00h
-db 0D8h,0BEh,04Dh,00h,0D8h,0BEh,04Dh,00h,0D8h,0BEh,04Dh,00h
+dd offset loc_4dbecf
+dd offset loc_4dbed2
+dd offset loc_4dbed5
+dd offset loc_4dbed8
+dd offset loc_4dbed8
+dd offset loc_4dbed8
+dd offset loc_4dbed8
 .text ends
 end

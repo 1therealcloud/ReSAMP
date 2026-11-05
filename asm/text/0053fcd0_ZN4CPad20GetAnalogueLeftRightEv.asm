@@ -17,7 +17,8 @@ movzx eax, word ptr [ecx + 010Ah]
 cmp eax, 3
 push esi
 db 077h,03Bh ; ja 0x53fd18
-db 0FFh,024h,085h,020h,0FDh,053h,00h ; jmp dword ptr [eax*4 + 0x53fd20]
+db 0FFh,024h,085h ; jmp dword ptr [eax*4 + 0x53fd20]
+dd offset loc_53fd20
 loc_53fce4:
 mov si, word ptr [ecx]
 movsx eax, word ptr [ecx + 016h]
@@ -50,9 +51,11 @@ xor ax, ax
 loc_53fd1b:
 pop esi
 ret
-db 08Dh,049h,00h
+db 08Dh,049h,00h ; lea ecx, [ecx]
 loc_53fd20:
 dd offset loc_53fce4
-db 013h,0FDh,053h,00h,0E4h,0FCh,053h,00h,013h,0FDh,053h,00h
+dd offset loc_53fd13
+dd offset loc_53fce4
+dd offset loc_53fd13
 .text ends
 end

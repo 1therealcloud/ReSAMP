@@ -10,6 +10,7 @@ extern unk_97f634:byte
 public _ZN17CVehicleRecording32RemoveAllRecordingsThatArentUsedEv
 public loc_45a16c
 public loc_45a194
+public loc_45a1a7
 .text segment byte public use32 'CODE'
 _ZN17CVehicleRecording32RemoveAllRecordingsThatArentUsedEv:
 push esi
@@ -39,6 +40,17 @@ jl short loc_45a16c
 pop edi
 pop esi
 ret
-db 0EBh,01Eh,0EBh,00h,090h,090h,090h,090h,090h,090h,090h,090h,090h
+db 0EBh,01Eh ; jmp 0x45a1c3
+jmp short loc_45a1a7
+loc_45a1a7:
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
 .text ends
 end

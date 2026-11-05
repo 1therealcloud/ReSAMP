@@ -329,7 +329,8 @@ mov esi, ecx
 db 0Fh,087h,096h,01Ah,00h,00h ; ja 0x485699
 db 0Fh,0B6h,080h ; movzx eax, byte ptr [eax + 0x4857c4]
 dd offset @@opcode_xlat_table_09
-db 0FFh,024h,085h,0B8h,056h,048h,00h ; jmp dword ptr [eax*4 + 0x4856b8]
+db 0FFh,024h,085h ; jmp dword ptr [eax*4 + 0x4856b8]
+dd offset @@opcode_table_09
 @@opcode_0384:
 push 8
 lea ecx, [esp + 048h]
@@ -1649,7 +1650,8 @@ mov eax, dword ptr [eax + 03Ch]
 dec eax
 cmp eax, 0Ah
 db 0Fh,087h,073h,01h,00h,00h ; ja 0x484ec0
-db 0FFh,024h,085h,028h,058h,048h,00h ; jmp dword ptr [eax*4 + 0x485828]
+db 0FFh,024h,085h ; jmp dword ptr [eax*4 + 0x485828]
+dd offset jpt_484D4D
 loc_484d54:
 push 099Ch
 call near ptr _ZN8CVehiclenwEj
@@ -2370,26 +2372,75 @@ mov dword ptr fs:[0], ecx
 pop ebx
 add esp, 0158h
 ret 4
-db 08Bh,0FFh
+mov edi, edi
 @@opcode_table_09:
 dd offset @@opcode_0384
-db 08Ch,03Ch,048h,00h,0DBh,03Dh,048h,00h,0F6h,03Dh,048h,00h,080h,03Eh,048h,00h
-db 08Fh,03Fh,048h,00h,075h,040h,048h,00h,0F2h,040h,048h,00h,0BBh,041h,048h,00h
-db 0E3h,041h,048h,00h,04Ah,042h,048h,00h,0AFh,042h,048h,00h,0ECh,042h,048h,00h
-db 070h,043h,048h,00h,08Fh,043h,048h,00h,0DAh,043h,048h,00h,068h,044h,048h,00h
-db 0B8h,044h,048h,00h,062h,045h,048h,00h,07h,046h,048h,00h,05Bh,046h,048h,00h
-db 0A1h,046h,048h,00h,0EFh,046h,048h,00h,095h,056h,048h,00h,0FFh,046h,048h,00h
-db 0Fh,047h,048h,00h,05Ah,047h,048h,00h,08Eh,047h,048h,00h,0ADh,047h,048h,00h
-db 0E4h,047h,048h,00h,01Bh,048h,048h,00h,0CCh,049h,048h,00h,0EBh,049h,048h,00h
-db 0B4h,04Ah,048h,00h,077h,04Bh,048h,00h,095h,04Bh,048h,00h,06h,04Ch,048h,00h
-db 057h,04Ch,048h,00h,0B3h,04Ch,048h,00h,08h,04Dh,048h,00h,03h,050h,048h,00h
-db 026h,050h,048h,00h,037h,050h,048h,00h,063h,050h,048h,00h,09Fh,050h,048h,00h
-db 07h,051h,048h,00h,03Fh,051h,048h,00h,060h,051h,048h,00h,09Bh,051h,048h,00h
-db 0C7h,051h,048h,00h,03h,052h,048h,00h,028h,052h,048h,00h,061h,052h,048h,00h
-db 07Fh,053h,048h,00h,0ACh,053h,048h,00h,0D9h,053h,048h,00h,02Ch,054h,048h,00h
-db 08Ah,054h,048h,00h,0B9h,054h,048h,00h,016h,055h,048h,00h,032h,055h,048h,00h
-db 074h,055h,048h,00h,0B6h,055h,048h,00h,0F8h,055h,048h,00h,06Ah,056h,048h,00h
-db 07Eh,056h,048h,00h,099h,056h,048h,00h
+dd offset @@opcode_038A
+dd offset @@opcode_038B
+dd offset @@opcode_038C
+dd offset @@opcode_038D
+dd offset @@opcode_038E
+dd offset @@opcode_038F
+dd offset @@opcode_0390
+dd offset @@opcode_0391
+dd offset @@opcode_0392
+dd offset @@opcode_0393
+dd offset @@opcode_0394
+dd offset @@opcode_0395
+dd offset @@opcode_0396
+dd offset @@opcode_0397
+dd offset @@opcode_039C
+dd offset @@opcode_039E
+dd offset @@opcode_039F
+dd offset @@opcode_03A1
+dd offset @@opcode_03A2
+dd offset @@opcode_03A3
+dd offset @@opcode_03A4
+dd offset @@opcode_03A7
+dd offset @@opcode_03A9
+dd offset @@opcode_03AA
+dd offset @@opcode_03AB
+dd offset @@opcode_03AD
+dd offset @@opcode_03AF
+dd offset @@opcode_03B0
+dd offset @@opcode_03B1
+dd offset @@opcode_03B6
+dd offset @@opcode_03B7
+dd offset @@opcode_03BA
+dd offset @@opcode_03BC
+dd offset @@opcode_03BD
+dd offset @@opcode_03BF
+dd offset @@opcode_03C0
+dd offset @@opcode_03C3
+dd offset @@opcode_03C4
+dd offset @@opcode_03C5
+dd offset @@opcode_03C7
+dd offset @@opcode_03C8
+dd offset @@opcode_03C9
+dd offset @@opcode_03CA
+dd offset @@opcode_03CB
+dd offset @@opcode_03CC
+dd offset @@opcode_03CD
+dd offset @@opcode_03CE
+dd offset @@opcode_03CF
+dd offset @@opcode_03D0
+dd offset @@opcode_03D1
+dd offset @@opcode_03D2
+dd offset @@opcode_03D3
+dd offset @@opcode_03D5
+dd offset @@opcode_03D6
+dd offset @@opcode_03D7
+dd offset @@opcode_03D8
+dd offset @@opcode_03D9
+dd offset @@opcode_03DC
+dd offset @@opcode_03DE
+dd offset @@opcode_03E0
+dd offset @@opcode_03E3
+dd offset @@opcode_03E4
+dd offset @@opcode_03E5
+dd offset @@opcode_03E6
+dd offset @@opcode_03E7
+dd offset @@opcode_default_09
 @@opcode_xlat_table_09:
 db 00h,042h,042h,042h,042h,042h,01h,02h,03h,04h,05h,06h,07h,08h,09h,0Ah
 db 0Bh,0Ch,0Dh,0Eh,042h,042h,042h,042h,0Fh,042h,010h,011h,042h,012h,013h,014h
@@ -2400,9 +2451,16 @@ db 017h,035h,036h,037h,038h,039h,017h,042h,03Ah,042h,03Bh,017h,03Ch,017h,042h,03
 db 03Eh,03Fh,040h,041h
 jpt_484D4D:
 dd offset loc_484d54
-db 087h,04Dh,048h,00h,0BAh,04Dh,048h,00h,0EDh,04Dh,048h,00h,0C0h,04Eh,048h,00h
-db 0C0h,04Eh,048h,00h,0C0h,04Eh,048h,00h,0C0h,04Eh,048h,00h,020h,04Eh,048h,00h
-db 056h,04Eh,048h,00h,094h,04Eh,048h,00h,090h,090h,090h,090h,090h,090h,090h,090h
-db 090h,090h,090h,090h
+dd offset loc_484d87
+dd offset loc_484dba
+dd offset loc_484ded
+dd offset def_484D4D
+dd offset def_484D4D
+dd offset def_484D4D
+dd offset def_484D4D
+dd offset loc_484e20
+dd offset loc_484e56
+dd offset loc_484e94
+db 090h,090h,090h,090h,090h,090h,090h,090h,090h,090h,090h,090h
 .text ends
 end

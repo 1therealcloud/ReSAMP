@@ -3,6 +3,10 @@
 option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
+extern ?IsExceptionObjectToBeDestroyed@@YAHPAX@Z:near
+extern ___DestructExceptionObject:near
+extern __getptd:near
+extern sub_821748:near
 public ___CxxDetectRethrow
 public loc_8271c6
 public loc_827237
@@ -27,17 +31,52 @@ ret
 loc_8271c6:
 xor eax, eax
 ret
-db 056h,08Bh,074h,024h,08h,083h,07Eh,08h,0FFh,074h,079h,056h,0E8h,06Eh,0A5h,0FFh
-db 0FFh,083h,07Ch,024h,010h,00h,059h,075h,055h,0E8h,056h,09h,00h,00h,08Bh,040h
-db 078h,081h,038h,063h,073h,06Dh,0E0h,075h,045h,0E8h,046h,09h,00h,00h,08Bh,040h
-db 078h,083h,078h,010h,03h,075h,037h,0E8h,038h,09h,00h,00h,08Bh,040h,078h,081h
-db 078h,014h,020h,05h,093h,019h,075h,026h,0E8h,027h,09h,00h,00h,08Bh,040h,078h
-db 0FFh,070h,018h,0E8h,06h,0A5h,0FFh,0FFh,085h,0C0h,059h,074h,011h,06Ah,01h,0E8h
-db 010h,09h,00h,00h,0FFh,070h,078h,0E8h,059h,0FEh,0FFh,0FFh,059h,059h
+push esi
+mov esi, dword ptr [esp + 8]
+cmp dword ptr [esi + 8], -1
+je short loc_82724d
+push esi
+call near ptr sub_821748
+cmp dword ptr [esp + 010h], 0
+pop ecx
+jne short loc_827237
+call near ptr __getptd
+mov eax, dword ptr [eax + 078h]
+cmp dword ptr [eax], 0E06D7363h
+jne short loc_827237
+call near ptr __getptd
+mov eax, dword ptr [eax + 078h]
+cmp dword ptr [eax + 010h], 3
+jne short loc_827237
+call near ptr __getptd
+mov eax, dword ptr [eax + 078h]
+cmp dword ptr [eax + 014h], 019930520h
+jne short loc_827237
+call near ptr __getptd
+mov eax, dword ptr [eax + 078h]
+push dword ptr [eax + 018h]
+call near ptr ?IsExceptionObjectToBeDestroyed@@YAHPAX@Z
+test eax, eax
+pop ecx
+je short loc_827237
+push 1
+call near ptr __getptd
+push dword ptr [eax + 078h]
+call near ptr ___DestructExceptionObject
+pop ecx
+pop ecx
 loc_827237:
-db 0E8h,01h,09h,00h,00h,08Bh,04Eh,08h,089h,048h,078h,0E8h,0F6h,08h,00h,00h
-db 08Bh,04Eh,0Ch,089h,048h,07Ch
+call near ptr __getptd
+mov ecx, dword ptr [esi + 8]
+mov dword ptr [eax + 078h], ecx
+call near ptr __getptd
+mov ecx, dword ptr [esi + 0Ch]
+mov dword ptr [eax + 07Ch], ecx
 loc_82724d:
-db 05Eh,0C3h,06Ah,010h,058h,0C3h
+pop esi
+ret
+push 010h
+pop eax
+ret
 .text ends
 end

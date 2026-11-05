@@ -9,11 +9,11 @@ extern IID_IMediaControl:byte
 extern IID_IMediaEventEx:byte
 extern IID_IMediaSeeking:byte
 extern IID_IVideoWindow:byte
-extern __imp_CoCreateInstance:byte
-extern __imp_CoInitialize:byte
-extern __imp_MultiByteToWideChar:byte
-extern __imp_SetFocus:byte
-extern __imp_UpdateWindow:byte
+extern __imp__CoCreateInstance@20:byte
+extern __imp__CoInitialize@4:byte
+extern __imp__MultiByteToWideChar@24:byte
+extern __imp__SetFocus@4:byte
+extern __imp__UpdateWindow@4:byte
 extern _videoPlayerShow:near
 extern mediaControl:byte
 extern unk_c17054:byte
@@ -29,7 +29,7 @@ mov eax, dword ptr ds:[unk_c17054]
 mov ecx, dword ptr [eax]
 sub esp, 0200h
 push ecx
-call dword ptr ds:[__imp_UpdateWindow]
+call dword ptr ds:[__imp__UpdateWindow@4]
 mov eax, dword ptr [esp + 0208h]
 push 0FFh
 lea edx, [esp + 4]
@@ -38,9 +38,9 @@ push -1
 push eax
 push 0
 push 0
-call dword ptr ds:[__imp_MultiByteToWideChar]
+call dword ptr ds:[__imp__MultiByteToWideChar@24]
 push 0
-call dword ptr ds:[__imp_CoInitialize]
+call dword ptr ds:[__imp__CoInitialize@4]
 test eax, eax
 jl near ptr loc_7477b6
 push offset unk_c920d4
@@ -48,7 +48,7 @@ push offset IID_IGraphBuilder
 push 3
 push 0
 push offset CLSID_FilgraphManager
-call dword ptr ds:[__imp_CoCreateInstance]
+call dword ptr ds:[__imp__CoCreateInstance@20]
 test eax, eax
 jl near ptr loc_7477b6
 mov eax, dword ptr ds:[unk_c920d4]
@@ -129,7 +129,7 @@ jl short loc_7477b6
 mov eax, dword ptr ds:[unk_c17054]
 mov ecx, dword ptr [eax]
 push ecx
-call dword ptr ds:[__imp_SetFocus]
+call dword ptr ds:[__imp__SetFocus@4]
 loc_7477b6:
 add esp, 0200h
 ret

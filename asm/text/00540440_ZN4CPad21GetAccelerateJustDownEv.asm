@@ -19,7 +19,8 @@ db 075h,034h ; jne 0x54047e
 movzx eax, word ptr [ecx + 010Ah]
 cmp eax, 3
 db 077h,028h ; ja 0x54047e
-db 0FFh,024h,085h,084h,04h,054h,00h ; jmp dword ptr [eax*4 + 0x540484]
+db 0FFh,024h,085h ; jmp dword ptr [eax*4 + 0x540484]
+dd offset loc_540484
 loc_54045d:
 cmp word ptr [ecx + 020h], 0
 je short loc_540471
@@ -37,10 +38,23 @@ jmp near ptr CPad__RightStickJustMoved
 loc_54047e:
 xor al, al
 ret
-db 08Dh,049h,00h
+db 08Dh,049h,00h ; lea ecx, [ecx]
 loc_540484:
 dd offset loc_54045d
-db 074h,04h,054h,00h,05Dh,04h,054h,00h,079h,04h,054h,00h,090h,090h,090h,090h
-db 090h,090h,090h,090h,090h,090h,090h,090h
+dd offset loc_540474
+dd offset loc_54045d
+dd offset loc_540479
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
 .text ends
 end

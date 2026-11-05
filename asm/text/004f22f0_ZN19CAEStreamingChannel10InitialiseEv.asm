@@ -5,7 +5,7 @@ option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
 extern _ZN15CAEAudioChannel20SetOriginalFrequencyEj:near
 extern _ZN19CAEStreamingChannel17InitialiseSilenceEv:near
-extern __imp_CoInitialize:byte
+extern __imp__CoInitialize@4:byte
 extern unk_859150:byte
 extern unk_859154:byte
 extern unk_859158:byte
@@ -21,7 +21,7 @@ push edi
 xor ebx, ebx
 push ebx
 mov esi, ecx
-call dword ptr ds:[__imp_CoInitialize]
+call dword ptr ds:[__imp__CoInitialize@4]
 mov edx, dword ptr ds:[unk_859154]
 xor eax, eax
 mov ecx, 9

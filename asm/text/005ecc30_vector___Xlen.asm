@@ -45,7 +45,7 @@ lea ecx, [esp + 020h]
 push ecx
 mov dword ptr [esp + 024h], offset _vmt_length_error
 call near ptr __CxxThrowException@8
-db 0CCh ; int3 
+int 3
 nop
 nop
 nop

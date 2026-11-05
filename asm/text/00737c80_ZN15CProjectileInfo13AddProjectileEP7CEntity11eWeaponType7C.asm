@@ -157,7 +157,8 @@ mov byte ptr [esp + 01Ah], 0
 db 0Fh,087h,08Bh,06h,00h,00h ; ja 0x73836a
 db 0Fh,0B6h,080h ; movzx eax, byte ptr [eax + 0x7387f0]
 dd offset loc_7387f0
-db 0FFh,024h,085h,0D4h,087h,073h,00h ; jmp dword ptr [eax*4 + 0x7387d4]
+db 0FFh,024h,085h ; jmp dword ptr [eax*4 + 0x7387d4]
+dd offset jpt_737CE6
 loc_737ced:
 fld dword ptr [esp + 0D8h]
 mov ecx, dword ptr ds:[_ZN6CTimer22m_snTimeInMillisecondsE]
@@ -619,7 +620,8 @@ cmp eax, 02Ah
 db 0Fh,087h,0BBh,01h,00h,00h ; ja 0x738562
 db 0Fh,0B6h,090h ; movzx edx, byte ptr [eax + 0x738830]
 dd offset loc_738830
-db 0FFh,024h,095h,01Ch,088h,073h,00h ; jmp dword ptr [edx*4 + 0x73881c]
+db 0FFh,024h,095h ; jmp dword ptr [edx*4 + 0x73881c]
+dd offset jpt_7383AE
 loc_7383b5:
 push 017Ch
 call near ptr _ZN7CObjectnwEj
@@ -949,15 +951,22 @@ add esp, 0B0h
 ret
 jpt_737CE6:
 dd offset loc_737e02
-db 0EDh,07Ch,073h,00h,087h,07Fh,073h,00h,086h,080h,073h,00h,0CFh,082h,073h,00h
-db 03h,083h,073h,00h,06Ah,083h,073h,00h
+dd offset loc_737ced
+dd offset loc_737f87
+dd offset loc_738086
+dd offset loc_7382cf
+dd offset loc_738303
+dd offset def_737CE6
 loc_7387f0:
 db 00h,01h,02h,03h,03h,04h,06h,06h,06h,06h,06h,06h,06h,06h,06h,06h
 db 06h,06h,06h,06h,06h,06h,06h,00h,06h,06h,06h,06h,06h,06h,06h,06h
 db 06h,06h,06h,06h,06h,06h,06h,06h,06h,06h,05h,090h
 jpt_7383AE:
 dd offset loc_7383b5
-db 0A0h,084h,073h,00h,0E6h,084h,073h,00h,015h,085h,073h,00h,062h,085h,073h,00h
+dd offset loc_7384a0
+dd offset loc_7384e6
+dd offset loc_738515
+dd offset def_7383AE
 loc_738830:
 db 00h,00h,00h,01h,01h,02h,04h,04h,04h,04h,04h,04h,04h,04h,04h,04h
 db 04h,04h,04h,04h,04h,04h,04h,00h,04h,04h,04h,04h,04h,04h,04h,04h

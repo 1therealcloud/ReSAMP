@@ -6,8 +6,8 @@ assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
 extern __dosmaperr:near
 extern __errno:near
 extern __get_osfhandle:near
-extern __imp_GetLastError:byte
-extern __imp_SetFilePointer:byte
+extern __imp__GetLastError@0:byte
+extern __imp__SetFilePointer@16:byte
 extern unk_c9c300:byte
 public __lseeki64_lk
 public loc_8343ba
@@ -42,11 +42,11 @@ lea ecx, [ebp - 4]
 push ecx
 push dword ptr [ebp - 8]
 push eax
-call dword ptr ds:[__imp_SetFilePointer]
+call dword ptr ds:[__imp__SetFilePointer@16]
 cmp eax, edi
 mov dword ptr [ebp - 8], eax
 jne short loc_8343e9
-call dword ptr ds:[__imp_GetLastError]
+call dword ptr ds:[__imp__GetLastError@0]
 test eax, eax
 je short loc_8343e9
 push eax

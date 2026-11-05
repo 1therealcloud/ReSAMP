@@ -65,21 +65,21 @@ extern _ZN8CFileMgr17SetDirMyDocumentsEv:near
 extern _ZN8CFileMgr6SetDirEPKc:near
 extern _ZN8CFileMgr8OpenFileEPKcS1_:near
 extern _ZN8CFileMgr9CloseFileEi:near
-extern __imp_DestroyWindow:byte
-extern __imp_DispatchMessageA:byte
-extern __imp_GetCommandLineA:byte
-extern __imp_GetModuleHandleA:byte
-extern __imp_GetWindowPlacement:byte
-extern __imp_PeekMessageA:byte
-extern __imp_SetErrorMode:byte
-extern __imp_SetWindowLongA:byte
-extern __imp_SetWindowPos:byte
-extern __imp_ShowCursor:byte
-extern __imp_ShowWindow:byte
-extern __imp_Sleep:byte
-extern __imp_SystemParametersInfoA:byte
-extern __imp_TranslateMessage:byte
-extern __imp_UpdateWindow:byte
+extern __imp__DestroyWindow@4:byte
+extern __imp__DispatchMessageA@4:byte
+extern __imp__GetCommandLineA@0:byte
+extern __imp__GetModuleHandleA@4:byte
+extern __imp__GetWindowPlacement@8:byte
+extern __imp__PeekMessageA@20:byte
+extern __imp__SetErrorMode@4:byte
+extern __imp__SetWindowLongA@12:byte
+extern __imp__SetWindowPos@28:byte
+extern __imp__ShowCursor@4:byte
+extern __imp__ShowWindow@8:byte
+extern __imp__Sleep@4:byte
+extern __imp__SystemParametersInfoA@16:byte
+extern __imp__TranslateMessage@4:byte
+extern __imp__UpdateWindow@4:byte
 extern _anisotropySupported:byte
 extern _diPadInit:near
 extern _free:near
@@ -182,7 +182,7 @@ push ebx
 push ebx
 push 02001h
 mov byte ptr [esp + 017h], 1
-call dword ptr ds:[__imp_SystemParametersInfoA]
+call dword ptr ds:[__imp__SystemParametersInfoA@16]
 call near ptr _isAlreadyRunning
 test eax, eax
 jne short loc_748745
@@ -205,7 +205,7 @@ push edi
 call near ptr _InitApplication
 test eax, eax
 je near ptr loc_74886c
-call dword ptr ds:[__imp_GetCommandLineA]
+call dword ptr ds:[__imp__GetCommandLineA@0]
 lea ecx, [esp + 014h]
 push ecx
 call near ptr _CommandLineToArgv
@@ -251,7 +251,7 @@ push eax
 push offset IID_DirectInput8A
 push 0800h
 push ebx
-call dword ptr ds:[__imp_GetModuleHandleA]
+call dword ptr ds:[__imp__GetModuleHandleA@4]
 push eax
 call near ptr DirectInput8Create
 cmp eax, ebx
@@ -283,7 +283,7 @@ jne short loc_74887b
 mov eax, dword ptr ds:[unk_c17054]
 mov ecx, dword ptr [eax]
 push ecx
-call dword ptr ds:[__imp_DestroyWindow]
+call dword ptr ds:[__imp__DestroyWindow@4]
 push ebx
 push 019h
 call near ptr _Z14RsEventHandler7RsEventPv
@@ -306,7 +306,7 @@ mov edx, dword ptr [eax]
 push 080000000h
 push -010h
 push edx
-call dword ptr ds:[__imp_SetWindowLongA]
+call dword ptr ds:[__imp__SetWindowLongA@12]
 mov eax, dword ptr ds:[unk_c17054]
 mov ecx, dword ptr [eax]
 push 027h
@@ -323,7 +323,7 @@ mov eax, dword ptr [edx]
 push 080000000h
 push -010h
 push eax
-call dword ptr ds:[__imp_SetWindowLongA]
+call dword ptr ds:[__imp__SetWindowLongA@12]
 mov ecx, dword ptr ds:[unk_c17054]
 mov edx, dword ptr [ecx]
 push 027h
@@ -334,7 +334,7 @@ push ebx
 push ebx
 push edx
 loc_7488d4:
-call dword ptr ds:[__imp_SetWindowPos]
+call dword ptr ds:[__imp__SetWindowPos@28]
 loc_7488da:
 mov edi, 1
 cmp ebp, edi
@@ -361,7 +361,7 @@ mov dword ptr [esp + 040h], ebx
 mov dword ptr [esp + 044h], edx
 mov dword ptr [esp + 048h], eax
 call near ptr _Z14RsEventHandler7RsEventPv
-mov ebp, dword ptr ds:[__imp_SystemParametersInfoA]
+mov ebp, dword ptr ds:[__imp__SystemParametersInfoA@16]
 add esp, 8
 push 2
 push ebx
@@ -399,11 +399,11 @@ mov edx, dword ptr ds:[unk_c17054]
 mov eax, dword ptr [edx]
 push ecx
 push eax
-call dword ptr ds:[__imp_ShowWindow]
+call dword ptr ds:[__imp__ShowWindow@8]
 mov ecx, dword ptr ds:[unk_c17054]
 mov edx, dword ptr [ecx]
 push edx
-call dword ptr ds:[__imp_UpdateWindow]
+call dword ptr ds:[__imp__UpdateWindow@4]
 call near ptr _ZN8CFileMgr17SetDirMyDocumentsEv
 push offset mode
 push offset aGta_sa_set
@@ -428,7 +428,7 @@ push offset gta_empty_string
 call near ptr _ZN8CFileMgr6SetDirEPKc
 add esp, 4
 push edi
-call dword ptr ds:[__imp_SetErrorMode]
+call dword ptr ds:[__imp__SetErrorMode@4]
 mov esi, dword ptr [esp + 0A4h]
 nop
 loc_7489f0:
@@ -457,17 +457,17 @@ push ebx
 push ebx
 lea ecx, [esp + 05Ch]
 push ecx
-call dword ptr ds:[__imp_PeekMessageA]
+call dword ptr ds:[__imp__PeekMessageA@20]
 test eax, eax
 je short loc_748a87
 cmp dword ptr [esp + 050h], 012h
 db 0Fh,084h,069h,03h,00h,00h ; je 0x748dd5
 lea edx, [esp + 04Ch]
 push edx
-call dword ptr ds:[__imp_TranslateMessage]
+call dword ptr ds:[__imp__TranslateMessage@4]
 lea eax, [esp + 04Ch]
 push eax
-call dword ptr ds:[__imp_DispatchMessageA]
+call dword ptr ds:[__imp__DispatchMessageA@4]
 db 0E9h,042h,03h,00h,00h ; jmp 0x748dc9
 loc_748a87:
 cmp dword ptr ds:[_ForegroundApp], ebx
@@ -475,7 +475,8 @@ db 0Fh,084h,020h,03h,00h,00h ; je 0x748db3
 mov eax, dword ptr ds:[gGameState]
 cmp eax, 9
 db 0Fh,087h,02h,03h,00h,00h ; ja 0x748da3
-db 0FFh,024h,085h,0F8h,08Eh,074h,00h ; jmp dword ptr [eax*4 + 0x748ef8]
+db 0FFh,024h,085h ; jmp dword ptr [eax*4 + 0x748ef8]
+dd offset loc_748ef8
 loc_748aa8:
 push ebx
 push edi
@@ -635,7 +636,7 @@ mov eax, dword ptr [edx]
 lea ecx, [esp + 068h]
 push ecx
 push eax
-call dword ptr ds:[__imp_GetWindowPlacement]
+call dword ptr ds:[__imp__GetWindowPlacement@8]
 cmp dword ptr [esp + 070h], 2
 je short loc_748cca
 push ebx
@@ -714,7 +715,7 @@ jne short loc_748dc1
 mov dword ptr ds:[unk_c920ec], ebx
 loc_748dc1:
 push 064h
-call dword ptr ds:[__imp_Sleep]
+call dword ptr ds:[__imp__Sleep@4]
 loc_748dc9:
 cmp dword ptr ds:[unk_c17050], ebx
 db 0Fh,084h,06Ch,0FCh,0FFh,0FFh ; je 0x748a41
@@ -769,7 +770,7 @@ mov edx, dword ptr ds:[unk_c17054]
 mov eax, dword ptr [edx]
 add esp, 8
 push eax
-call dword ptr ds:[__imp_DestroyWindow]
+call dword ptr ds:[__imp__DestroyWindow@4]
 push ebx
 push 019h
 call near ptr _Z14RsEventHandler7RsEventPv
@@ -778,7 +779,7 @@ push ecx
 call near ptr _free
 add esp, 0Ch
 push edi
-call dword ptr ds:[__imp_ShowCursor]
+call dword ptr ds:[__imp__ShowCursor@4]
 push 2
 lea edx, [esp + 028h]
 push edx
@@ -802,7 +803,7 @@ push 011h
 call ebp
 call near ptr nullsub_58
 push ebx
-call dword ptr ds:[__imp_SetErrorMode]
+call dword ptr ds:[__imp__SetErrorMode@4]
 mov eax, dword ptr [esp + 054h]
 pop edi
 pop esi
@@ -810,11 +811,17 @@ pop ebp
 pop ebx
 add esp, 084h
 ret 010h
-db 090h
+nop
 loc_748ef8:
 dd offset loc_748aa8
-db 0F2h,08Ah,074h,00h,017h,08Bh,074h,00h,0C9h,08Bh,074h,00h,017h,08Bh,074h,00h
-db 0Dh,08Ch,074h,00h,065h,08Ch,074h,00h,0A4h,08Ch,074h,00h,0F1h,08Ch,074h,00h
-db 01Fh,08Dh,074h,00h
+dd offset loc_748af2
+dd offset loc_748b17
+dd offset loc_748bc9
+dd offset loc_748b17
+dd offset loc_748c0d
+dd offset loc_748c65
+dd offset loc_748ca4
+dd offset loc_748cf1
+dd offset loc_748d1f
 .text ends
 end

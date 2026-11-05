@@ -26,17 +26,20 @@ mov ecx, dword ptr ds:[__RwD3D9CurrentRasterTarget]
 movzx ecx, byte ptr [ecx + 020h]
 cmp ecx, 5
 db 077h,035h ; ja 0x4caddb
-db 0FFh,024h,08Dh,0F8h,0ADh,04Ch,00h ; jmp dword ptr [ecx*4 + 0x4cadf8]
+db 0FFh,024h,08Dh ; jmp dword ptr [ecx*4 + 0x4cadf8]
+dd offset loc_4cadf8
 loc_4cadad:
 movzx ecx, byte ptr [eax + 020h]
 cmp ecx, 5
 db 077h,03Bh ; ja 0x4cadf1
-db 0FFh,024h,08Dh,010h,0AEh,04Ch,00h ; jmp dword ptr [ecx*4 + 0x4cae10]
+db 0FFh,024h,08Dh ; jmp dword ptr [ecx*4 + 0x4cae10]
+dd offset loc_4cae10
 loc_4cadbd:
 movzx ecx, byte ptr [eax + 020h]
 cmp ecx, 5
 db 077h,02Bh ; ja 0x4cadf1
-db 0FFh,024h,08Dh,028h,0AEh,04Ch,00h ; jmp dword ptr [ecx*4 + 0x4cae28]
+db 0FFh,024h,08Dh ; jmp dword ptr [ecx*4 + 0x4cae28]
+dd offset loc_4cae28
 loc_4cadcd:
 push ebx
 push edx
@@ -63,15 +66,24 @@ pop ebx
 ret
 loc_4cadf8:
 dd offset loc_4cadad
-db 0DBh,0ADh,04Ch,00h,0BDh,0ADh,04Ch,00h,0DBh,0ADh,04Ch,00h,0ADh,0ADh,04Ch,00h
-db 0BDh,0ADh,04Ch,00h
+dd offset loc_4caddb
+dd offset loc_4cadbd
+dd offset loc_4caddb
+dd offset loc_4cadad
+dd offset loc_4cadbd
 loc_4cae10:
 dd offset loc_4cadcd
-db 0DBh,0ADh,04Ch,00h,0CDh,0ADh,04Ch,00h,0F1h,0ADh,04Ch,00h,0CDh,0ADh,04Ch,00h
-db 0CDh,0ADh,04Ch,00h
+dd offset loc_4caddb
+dd offset loc_4cadcd
+dd offset loc_4cadf1
+dd offset loc_4cadcd
+dd offset loc_4cadcd
 loc_4cae28:
 dd offset loc_4caddf
-db 0DBh,0ADh,04Ch,00h,0CDh,0ADh,04Ch,00h,0F1h,0ADh,04Ch,00h,0DFh,0ADh,04Ch,00h
-db 0DFh,0ADh,04Ch,00h
+dd offset loc_4caddb
+dd offset loc_4cadcd
+dd offset loc_4cadf1
+dd offset loc_4caddf
+dd offset loc_4caddf
 .text ends
 end

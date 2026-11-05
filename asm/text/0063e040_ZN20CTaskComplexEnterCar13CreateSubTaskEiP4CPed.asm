@@ -328,7 +328,8 @@ loc_63e31e:
 add eax, 0FFFFFCE0h
 cmp eax, 4
 db 0Fh,087h,01Bh,06h,00h,00h ; ja 0x63e947
-db 0FFh,024h,085h,060h,0E9h,063h,00h ; jmp dword ptr [eax*4 + 0x63e960]
+db 0FFh,024h,085h ; jmp dword ptr [eax*4 + 0x63e960]
+dd offset jpt_63E32C
 loc_63e333:
 push 050h
 call near ptr _ZN5CTasknwEj
@@ -457,7 +458,8 @@ db 0Fh,084h,055h,01h,00h,00h ; je 0x63e617
 add eax, 0FFFFFCDAh
 cmp eax, 6
 db 0Fh,087h,077h,04h,00h,00h ; ja 0x63e947
-db 0FFh,024h,085h,074h,0E9h,063h,00h ; jmp dword ptr [eax*4 + 0x63e974]
+db 0FFh,024h,085h ; jmp dword ptr [eax*4 + 0x63e974]
+dd offset jpt_63E4D0
 loc_63e4d7:
 push 014h
 call near ptr _ZN5CTasknwEj
@@ -820,13 +822,20 @@ pop ebp
 mov dword ptr fs:[0], ecx
 add esp, 038h
 ret 8
-db 090h
+nop
 jpt_63E32C:
 dd offset loc_63e333
-db 091h,0E3h,063h,00h,0CBh,0E3h,063h,00h,0Fh,0E4h,063h,00h,045h,0E4h,063h,00h
+dd offset loc_63e391
+dd offset loc_63e3cb
+dd offset loc_63e40f
+dd offset loc_63e445
 jpt_63E4D0:
 dd offset loc_63e5e1
-db 0Dh,0E5h,063h,00h,043h,0E5h,063h,00h,047h,0E9h,063h,00h,0D7h,0E4h,063h,00h
-db 0ABh,0E5h,063h,00h,079h,0E5h,063h,00h
+dd offset loc_63e50d
+dd offset loc_63e543
+dd offset def_63E32C
+dd offset loc_63e4d7
+dd offset loc_63e5ab
+dd offset loc_63e579
 .text ends
 end

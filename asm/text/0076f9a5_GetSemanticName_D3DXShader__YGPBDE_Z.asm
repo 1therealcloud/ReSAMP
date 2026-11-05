@@ -41,7 +41,8 @@ public loc_76fa20
 movzx eax, byte ptr [esp + 4]
 cmp eax, 0Dh
 db 077h,069h ; ja 0x76fa18
-db 0FFh,024h,085h,020h,0FAh,076h,00h ; jmp dword ptr [eax*4 + 0x76fa20]
+db 0FFh,024h,085h ; jmp dword ptr [eax*4 + 0x76fa20]
+dd offset loc_76fa20
 loc_76f9b6:
 mov eax, offset aPosition
 jmp short loc_76fa1d
@@ -90,9 +91,18 @@ loc_76fa1d:
 ret 4
 loc_76fa20:
 dd offset loc_76f9b6
-db 0BDh,0F9h,076h,00h,0C4h,0F9h,076h,00h,0CBh,0F9h,076h,00h,0D2h,0F9h,076h,00h
-db 0D9h,0F9h,076h,00h,0E0h,0F9h,076h,00h,0E7h,0F9h,076h,00h,0EEh,0F9h,076h,00h
-db 0F5h,0F9h,076h,00h,0FCh,0F9h,076h,00h,0Ah,0FAh,076h,00h,03h,0FAh,076h,00h
-db 011h,0FAh,076h,00h
+dd offset loc_76f9bd
+dd offset loc_76f9c4
+dd offset loc_76f9cb
+dd offset loc_76f9d2
+dd offset loc_76f9d9
+dd offset loc_76f9e0
+dd offset loc_76f9e7
+dd offset loc_76f9ee
+dd offset loc_76f9f5
+dd offset loc_76f9fc
+dd offset loc_76fa0a
+dd offset loc_76fa03
+dd offset loc_76fa11
 .text ends
 end

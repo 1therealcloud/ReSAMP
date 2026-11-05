@@ -3,8 +3,8 @@
 option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
-extern __imp_CloseHandle:byte
-extern __imp_SetLastError:byte
+extern __imp__CloseHandle@4:byte
+extern __imp__SetLastError@4:byte
 extern _openStreamCount:byte
 extern _streamHandles:byte
 public _sub_406710
@@ -19,9 +19,9 @@ xor esi, esi
 test eax, eax
 jle short loc_40674e
 push ebx
-mov ebx, dword ptr ds:[__imp_CloseHandle]
+mov ebx, dword ptr ds:[__imp__CloseHandle@4]
 push edi
-mov edi, dword ptr ds:[__imp_SetLastError]
+mov edi, dword ptr ds:[__imp__SetLastError@4]
 db 08Dh,09Bh,00h,00h,00h,00h ; lea ebx, [ebx]
 loc_406730:
 push 0

@@ -678,7 +678,8 @@ fstp qword ptr [ebp - 01Ch]
 add eax, -4
 cmp eax, 0Fh
 db 0Fh,087h,076h,01h,00h,00h ; ja 0x797d12
-db 0FFh,024h,085h,026h,07Dh,079h,00h ; jmp dword ptr [eax*4 + 0x797d26]
+db 0FFh,024h,085h ; jmp dword ptr [eax*4 + 0x797d26]
+dd offset loc_797d26
 loc_797ba3:
 fcomp qword ptr ds:[unk_859ef8]
 loc_797ba9:
@@ -843,9 +844,20 @@ leave
 ret 8
 loc_797d26:
 dd offset loc_797ba3
-db 0BBh,07Bh,079h,00h,0ABh,07Ch,079h,00h,0C2h,07Bh,079h,00h,0CAh,07Bh,079h,00h
-db 0F8h,07Bh,079h,00h,02Bh,07Ch,079h,00h,030h,07Ch,079h,00h,035h,07Ch,079h,00h
-db 042h,07Ch,079h,00h,04Ch,07Ch,079h,00h,059h,07Ch,079h,00h,068h,07Ch,079h,00h
-db 070h,07Ch,079h,00h,075h,07Ch,079h,00h,088h,07Ch,079h,00h
+dd offset loc_797bbb
+dd offset loc_797cab
+dd offset loc_797bc2
+dd offset loc_797bca
+dd offset loc_797bf8
+dd offset loc_797c2b
+dd offset loc_797c30
+dd offset loc_797c35
+dd offset loc_797c42
+dd offset loc_797c4c
+dd offset loc_797c59
+dd offset loc_797c68
+dd offset loc_797c70
+dd offset loc_797c75
+dd offset loc_797c88
 .text ends
 end

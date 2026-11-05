@@ -132,7 +132,8 @@ dec eax
 cmp eax, 8
 mov byte ptr [esi + _ZN9CShopping13ms_bHasBoughtE], 1
 db 0Fh,087h,0EBh,01h,00h,00h ; ja 0x49c25d
-db 0FFh,024h,085h,068h,0C2h,049h,00h ; jmp dword ptr [eax*4 + 0x49c268]
+db 0FFh,024h,085h ; jmp dword ptr [eax*4 + 0x49c268]
+dd offset loc_49c268
 loc_49c079:
 mov ebx, eax
 db 0E9h,027h,0FFh,0FFh,0FFh ; jmp 0x49bfa7
@@ -325,11 +326,20 @@ pop ebp
 pop ebx
 add esp, 8
 ret
-db 08Dh,049h,00h
+db 08Dh,049h,00h ; lea ecx, [ecx]
 loc_49c268:
 dd offset loc_49c080
-db 09Ch,0C0h,049h,00h,05Dh,0C2h,049h,00h,0AFh,0C0h,049h,00h,02Eh,0C1h,049h,00h
-db 098h,0C1h,049h,00h,0C7h,0C1h,049h,00h,0DCh,0C1h,049h,00h,0FEh,0C1h,049h,00h
-db 090h,090h,090h,090h
+dd offset loc_49c09c
+dd offset loc_49c25d
+dd offset loc_49c0af
+dd offset loc_49c12e
+dd offset loc_49c198
+dd offset loc_49c1c7
+dd offset loc_49c1dc
+dd offset loc_49c1fe
+nop
+nop
+nop
+nop
 .text ends
 end

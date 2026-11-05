@@ -176,7 +176,8 @@ loc_5385bc:
 mov eax, dword ptr [esp + 010h]
 cmp eax, 3
 db 077h,05Bh ; ja 0x538620
-db 0FFh,024h,085h,074h,086h,053h,00h ; jmp dword ptr [eax*4 + 0x538674]
+db 0FFh,024h,085h ; jmp dword ptr [eax*4 + 0x538674]
+dd offset jpt_5385C5
 loc_5385cc:
 lea edx, [esp + 020h]
 push edx
@@ -247,10 +248,23 @@ pop ebx
 mov dword ptr fs:[0], ecx
 add esp, 034h
 ret
-db 08Bh,0FFh
+mov edi, edi
 jpt_5385C5:
 dd offset loc_5385cc
-db 0DDh,085h,053h,00h,0F3h,085h,053h,00h,09h,086h,053h,00h,090h,090h,090h,090h
-db 090h,090h,090h,090h,090h,090h,090h,090h
+dd offset loc_5385dd
+dd offset loc_5385f3
+dd offset loc_538609
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
 .text ends
 end

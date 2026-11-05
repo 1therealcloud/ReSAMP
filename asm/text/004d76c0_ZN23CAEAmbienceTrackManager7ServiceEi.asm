@@ -63,7 +63,8 @@ mov eax, dword ptr [esi + 8]
 mov edi, 7
 cmp eax, edi
 db 0Fh,087h,048h,01h,00h,00h ; ja 0x4d784c
-db 0FFh,024h,085h,054h,078h,04Dh,00h ; jmp dword ptr [eax*4 + 0x4d7854]
+db 0FFh,024h,085h ; jmp dword ptr [eax*4 + 0x4d7854]
+dd offset loc_4d7854
 loc_4d770b:
 mov al, byte ptr [esi + 2]
 test al, al
@@ -189,11 +190,27 @@ loc_4d784c:
 pop edi
 pop esi
 ret 4
-db 08Dh,049h,00h
+db 08Dh,049h,00h ; lea ecx, [ecx]
 loc_4d7854:
 dd offset loc_4d770b
-db 074h,077h,04Dh,00h,08Bh,077h,04Dh,00h,09Eh,077h,04Dh,00h,0C3h,077h,04Dh,00h
-db 04h,078h,04Dh,00h,0F2h,077h,04Dh,00h,023h,078h,04Dh,00h,090h,090h,090h,090h
-db 090h,090h,090h,090h,090h,090h,090h,090h
+dd offset loc_4d7774
+dd offset loc_4d778b
+dd offset loc_4d779e
+dd offset loc_4d77c3
+dd offset loc_4d7804
+dd offset loc_4d77f2
+dd offset loc_4d7823
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
 .text ends
 end

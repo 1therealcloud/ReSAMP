@@ -212,7 +212,8 @@ cmp edx, edi
 mov ecx, 01Ch
 mov ebx, 016h
 db 0Fh,087h,098h,00h,00h,00h ; ja 0x4449de
-db 0FFh,024h,095h,0B4h,053h,044h,00h ; jmp dword ptr [edx*4 + 0x4453b4]
+db 0FFh,024h,095h ; jmp dword ptr [edx*4 + 0x4453b4]
+dd offset jpt_444946
 loc_44494d:
 mov eax, 0150h
 mov dword ptr [esp + 014h], edi
@@ -945,10 +946,17 @@ mov dword ptr fs:[0], ecx
 pop ebx
 add esp, 0CCh
 ret
-db 08Dh,049h,00h
+db 08Dh,049h,00h ; lea ecx, [ecx]
 jpt_444946:
 dd offset loc_44494d
-db 064h,049h,044h,00h,078h,049h,044h,00h,090h,049h,044h,00h,0ACh,049h,044h,00h
-db 0C2h,049h,044h,00h,090h,090h,090h,090h
+dd offset loc_444964
+dd offset loc_444978
+dd offset loc_444990
+dd offset loc_4449ac
+dd offset loc_4449c2
+nop
+nop
+nop
+nop
 .text ends
 end

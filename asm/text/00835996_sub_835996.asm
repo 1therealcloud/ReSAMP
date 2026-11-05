@@ -5,7 +5,7 @@ option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
 extern ___crtGetLocaleInfoA:near
 extern ___crtGetLocaleInfoW:near
-extern __imp_GetLastError:byte
+extern __imp__GetLastError@0:byte
 extern _free:near
 extern _isdigit:near
 extern _malloc:near
@@ -50,7 +50,7 @@ mov esi, eax
 add esp, 014h
 cmp esi, ebx
 jne short loc_835a30
-call dword ptr ds:[__imp_GetLastError]
+call dword ptr ds:[__imp__GetLastError@0]
 cmp eax, 07Ah
 jne short loc_835a4c
 push ebx

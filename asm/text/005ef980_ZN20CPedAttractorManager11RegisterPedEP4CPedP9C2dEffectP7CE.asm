@@ -82,7 +82,8 @@ loc_5ef9d2:
 movzx eax, byte ptr [esi + 034h]
 cmp eax, 9
 db 0Fh,087h,01Dh,02h,00h,00h ; ja 0x5efbfc
-db 0FFh,024h,085h,014h,0FCh,05Eh,00h ; jmp dword ptr [eax*4 + 0x5efc14]
+db 0FFh,024h,085h ; jmp dword ptr [eax*4 + 0x5efc14]
+dd offset jpt_5EF9DF
 loc_5ef9e6:
 mov ebp, eax
 jmp near ptr loc_5efbf0
@@ -253,11 +254,21 @@ mov dword ptr fs:[0], ecx
 pop ebx
 add esp, 0Ch
 ret 014h
-db 090h
+nop
 jpt_5EF9DF:
 dd offset loc_5ef9ed
-db 01Fh,0FAh,05Eh,00h,051h,0FAh,05Eh,00h,083h,0FAh,05Eh,00h,0B5h,0FAh,05Eh,00h
-db 0E7h,0FAh,05Eh,00h,019h,0FBh,05Eh,00h,04Bh,0FBh,05Eh,00h,076h,0FBh,05Eh,00h
-db 0A1h,0FBh,05Eh,00h,090h,090h,090h,090h
+dd offset loc_5efa1f
+dd offset loc_5efa51
+dd offset loc_5efa83
+dd offset loc_5efab5
+dd offset loc_5efae7
+dd offset loc_5efb19
+dd offset loc_5efb4b
+dd offset loc_5efb76
+dd offset loc_5efba1
+nop
+nop
+nop
+nop
 .text ends
 end

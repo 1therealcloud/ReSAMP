@@ -51,7 +51,8 @@ and eax, 0FFFFFF7Fh
 dec eax
 cmp eax, 3
 db 0Fh,087h,05Ah,02h,00h,00h ; ja 0x493c86
-db 0FFh,024h,085h,020h,03Eh,049h,00h ; jmp dword ptr [eax*4 + 0x493e20]
+db 0FFh,024h,085h ; jmp dword ptr [eax*4 + 0x493e20]
+dd offset loc_493e20
 loc_493a33:
 fld dword ptr [esi + 010h]
 fsub dword ptr [esi - 4]
@@ -386,6 +387,8 @@ add esp, 060h
 ret
 loc_493e20:
 dd offset loc_493a33
-db 0AEh,03Ah,049h,00h,029h,03Bh,049h,00h,0BFh,03Bh,049h,00h
+dd offset loc_493aae
+dd offset loc_493b29
+dd offset loc_493bbf
 .text ends
 end

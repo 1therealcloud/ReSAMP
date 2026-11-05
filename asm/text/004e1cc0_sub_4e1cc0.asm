@@ -140,7 +140,8 @@ fstp dword ptr [esp + 020h]
 db 0Fh,087h,095h,00h,00h,00h ; ja 0x4e1e0d
 db 0Fh,0B6h,091h ; movzx edx, byte ptr [ecx + 0x4e2268]
 dd offset loc_4e2268
-db 0FFh,024h,095h,034h,022h,04Eh,00h ; jmp dword ptr [edx*4 + 0x4e2234]
+db 0FFh,024h,095h ; jmp dword ptr [edx*4 + 0x4e2234]
+dd offset loc_4e2234
 loc_4e1d86:
 mov dword ptr [esp + 034h], ebp
 jmp near ptr loc_4e1e15
@@ -193,14 +194,16 @@ db 0Fh,085h,096h,01h,00h,00h ; jne 0x4e1fca
 add eax, -03Dh
 cmp eax, 7
 db 077h,01Dh ; ja 0x4e1e59
-db 0FFh,024h,085h,098h,022h,04Eh,00h ; jmp dword ptr [eax*4 + 0x4e2298]
+db 0FFh,024h,085h ; jmp dword ptr [eax*4 + 0x4e2298]
+dd offset loc_4e2298
 loc_4e1e43:
 lea eax, [ecx - 1]
 cmp eax, 0Dh
 db 077h,02Fh ; ja 0x4e1e7a
 db 0Fh,0B6h,080h ; movzx eax, byte ptr [eax + 0x4e22d0]
 dd offset loc_4e22d0
-db 0FFh,024h,085h,0B8h,022h,04Eh,00h ; jmp dword ptr [eax*4 + 0x4e22b8]
+db 0FFh,024h,085h ; jmp dword ptr [eax*4 + 0x4e22b8]
+dd offset loc_4e22b8
 loc_4e1e59:
 or ebx, 0FFFFFFFFh
 db 0EBh,056h ; jmp 0x4e1eb4
@@ -225,7 +228,8 @@ cmp eax, 0Dh
 db 077h,055h ; ja 0x4e1ee5
 db 0Fh,0B6h,088h ; movzx ecx, byte ptr [eax + 0x4e22f8]
 dd offset loc_4e22f8
-db 0FFh,024h,08Dh,0E0h,022h,04Eh,00h ; jmp dword ptr [ecx*4 + 0x4e22e0]
+db 0FFh,024h,08Dh ; jmp dword ptr [ecx*4 + 0x4e22e0]
+dd offset loc_4e22e0
 loc_4e1e9e:
 mov dword ptr [esp + 010h], 0C1200000h
 loc_4e1ea6:
@@ -258,7 +262,8 @@ cmp eax, 0Ah
 db 077h,066h ; ja 0x4e1f5d
 db 0Fh,0B6h,090h ; movzx edx, byte ptr [eax + 0x4e231c]
 dd offset loc_4e231c
-db 0FFh,024h,095h,08h,023h,04Eh,00h ; jmp dword ptr [edx*4 + 0x4e2308]
+db 0FFh,024h,095h ; jmp dword ptr [edx*4 + 0x4e2308]
+dd offset loc_4e2308
 loc_4e1f05:
 mov ebx, 051h
 mov dword ptr [esp + 014h], 0C1100000h
@@ -319,7 +324,8 @@ add eax, -03Dh
 or ebx, 0FFFFFFFFh
 cmp eax, 7
 db 0Fh,087h,0DBh,0FEh,0FFh,0FFh ; ja 0x4e1eb4
-db 0FFh,024h,085h,028h,023h,04Eh,00h ; jmp dword ptr [eax*4 + 0x4e2328]
+db 0FFh,024h,085h ; jmp dword ptr [eax*4 + 0x4e2328]
+dd offset loc_4e2328
 loc_4e1fe0:
 mov ebp, dword ptr [esp + 030h]
 push ebp
@@ -537,41 +543,69 @@ pop ebp
 pop ebx
 add esp, 014h
 ret 014h
-db 08Dh,049h,00h
+db 08Dh,049h,00h ; lea ecx, [ecx]
 loc_4e2234:
 dd offset loc_4e1d86
-db 08Fh,01Dh,04Eh,00h,099h,01Dh,04Eh,00h,0A3h,01Dh,04Eh,00h,0B7h,01Dh,04Eh,00h
-db 0C9h,01Dh,04Eh,00h,0D3h,01Dh,04Eh,00h,0ADh,01Dh,04Eh,00h,0DDh,01Dh,04Eh,00h
-db 0F1h,01Dh,04Eh,00h,0FBh,01Dh,04Eh,00h,0E7h,01Dh,04Eh,00h,0Dh,01Eh,04Eh,00h
+dd offset loc_4e1d8f
+dd offset loc_4e1d99
+dd offset loc_4e1da3
+dd offset loc_4e1db7
+dd offset loc_4e1dc9
+dd offset loc_4e1dd3
+dd offset loc_4e1dad
+dd offset loc_4e1ddd
+dd offset loc_4e1df1
+dd offset loc_4e1dfb
+dd offset loc_4e1de7
+dd offset loc_4e1e0d
 loc_4e2268:
 db 00h,01h,02h,03h,04h,05h,06h,07h,08h,0Ch,09h,09h,09h,09h,0Ah,0Bh
 db 01h,01h,01h,0Ch,0Ch,0Ch,01h,01h,01h,01h,01h,01h,01h,01h,01h,01h
 db 01h,01h,01h,0Ch,0Ch,01h,01h,01h,01h,01h,01h,01h,00h,00h,08Bh,0FFh
 loc_4e2298:
 dd offset loc_4e1e43
-db 088h,01Eh,04Eh,00h,0EFh,01Eh,04Eh,00h,077h,01Fh,04Eh,00h,089h,01Fh,04Eh,00h
-db 0A0h,01Fh,04Eh,00h,089h,01Fh,04Eh,00h,0B7h,01Fh,04Eh,00h
+dd offset loc_4e1e88
+dd offset loc_4e1eef
+dd offset loc_4e1f77
+dd offset loc_4e1f89
+dd offset loc_4e1fa0
+dd offset loc_4e1f89
+dd offset loc_4e1fb7
 loc_4e22b8:
 dd offset loc_4e1e6c
-db 05h,01Fh,04Eh,00h,05Eh,01Eh,04Eh,00h,017h,01Fh,04Eh,00h,059h,01Eh,04Eh,00h
-db 07Ah,01Eh,04Eh,00h
+dd offset loc_4e1f05
+dd offset loc_4e1e5e
+dd offset loc_4e1f17
+dd offset loc_4e1e59
+dd offset loc_4e1e7a
 loc_4e22d0:
 db 00h,05h,05h,01h,02h,05h,05h,01h,03h,05h,05h,05h,05h,04h,08Bh,0FFh
 loc_4e22e0:
 dd offset loc_4e1edb
-db 05h,01Fh,04Eh,00h,09Eh,01Eh,04Eh,00h,017h,01Fh,04Eh,00h,059h,01Eh,04Eh,00h
-db 0E5h,01Eh,04Eh,00h
+dd offset loc_4e1f05
+dd offset loc_4e1e9e
+dd offset loc_4e1f17
+dd offset loc_4e1e59
+dd offset loc_4e1ee5
 loc_4e22f8:
 db 00h,05h,05h,01h,02h,05h,05h,01h,03h,05h,05h,05h,05h,04h,08Bh,0FFh
 loc_4e2308:
 dd offset loc_4e1f05
-db 043h,01Fh,04Eh,00h,017h,01Fh,04Eh,00h,059h,01Eh,04Eh,00h,05Dh,01Fh,04Eh,00h
+dd offset loc_4e1f43
+dd offset loc_4e1f17
+dd offset loc_4e1e59
+dd offset loc_4e1f5d
 loc_4e231c:
 db 00h,01h,04h,04h,00h,02h,04h,04h,04h,04h,03h,090h
 loc_4e2328:
 dd offset loc_4e1fe0
-db 0E0h,01Fh,04Eh,00h,0E0h,01Fh,04Eh,00h,02Bh,020h,04Eh,00h,06Eh,020h,04Eh,00h
-db 06Eh,020h,04Eh,00h,06Eh,020h,04Eh,00h,02Bh,020h,04Eh,00h,090h,090h,090h,090h
-db 090h,090h,090h,090h
+dd offset loc_4e1fe0
+dd offset loc_4e1fe0
+dd offset loc_4e202b
+dd offset loc_4e206e
+dd offset loc_4e206e
+dd offset loc_4e206e
+dd offset loc_4e202b
+db 090h,090h,090h,090h,090h,090h,090h,090h
 .text ends
 end

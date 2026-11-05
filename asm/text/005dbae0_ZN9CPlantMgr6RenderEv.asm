@@ -91,7 +91,8 @@ mov edi, dword ptr [esi*4 + unk_c03988]
 mov dword ptr [esp + 024h], edx
 mov dword ptr [esp + 010h], 0
 db 077h,02Dh ; ja 0x5dbbbc
-db 0FFh,024h,0B5h,02Ch,0BEh,05Dh,00h ; jmp dword ptr [esi*4 + 0x5dbe2c]
+db 0FFh,024h,0B5h ; jmp dword ptr [esi*4 + 0x5dbe2c]
+dd offset loc_5dbe2c
 loc_5dbb96:
 mov dword ptr [esp + 010h], 0
 jmp short loc_5dbbbc
@@ -289,9 +290,15 @@ pop ebx
 loc_5dbe25:
 add esp, 078h
 ret
-db 08Dh,049h,00h
+db 08Dh,049h,00h ; lea ecx, [ecx]
 loc_5dbe2c:
 dd offset loc_5dbb96
-db 0A0h,0BBh,05Dh,00h,0AAh,0BBh,05Dh,00h,0B4h,0BBh,05Dh,00h,090h,090h,090h,090h
+dd offset loc_5dbba0
+dd offset loc_5dbbaa
+dd offset loc_5dbbb4
+nop
+nop
+nop
+nop
 .text ends
 end

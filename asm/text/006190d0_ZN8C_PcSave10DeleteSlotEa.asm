@@ -7,7 +7,7 @@ extern DefaultPCSaveFileName:byte
 extern PcSaveHelper:byte
 extern _ZN8CFileMgr8OpenFileEPKcS1_:near
 extern _ZN8CFileMgr9CloseFileEi:near
-extern __imp_DeleteFileA:byte
+extern __imp__DeleteFileA@4:byte
 extern aSI_b:byte
 extern mode:byte
 extern sprintf:near
@@ -28,7 +28,7 @@ call near ptr sprintf
 add esp, 010h
 db 08Dh,054h,024h,00h ; lea edx, [esp]
 push edx
-call dword ptr ds:[__imp_DeleteFileA]
+call dword ptr ds:[__imp__DeleteFileA@4]
 db 08Dh,044h,024h,00h ; lea eax, [esp]
 push offset mode
 push eax

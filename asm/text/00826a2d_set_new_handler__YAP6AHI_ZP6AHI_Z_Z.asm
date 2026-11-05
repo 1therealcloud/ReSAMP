@@ -22,6 +22,7 @@ pop ecx
 mov eax, esi
 pop esi
 ret
-db 0A1h,068h,0ACh,0C9h,00h,0C3h
+mov eax, dword ptr ds:[unk_c9ac68]
+ret
 .text ends
 end

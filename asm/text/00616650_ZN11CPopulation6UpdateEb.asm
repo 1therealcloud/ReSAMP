@@ -53,7 +53,8 @@ movsx eax, word ptr ds:[_ZN8CWeather13WeatherRegionE]
 cmp eax, 4
 push esi
 db 077h,029h ; ja 0x616686
-db 0FFh,024h,085h,044h,068h,061h,00h ; jmp dword ptr [eax*4 + 0x616844]
+db 0FFh,024h,085h ; jmp dword ptr [eax*4 + 0x616844]
+dd offset loc_616844
 loc_616664:
 mov dword ptr ds:[CPopulation__CurrentWorldZone], 0
 jmp short loc_616686
@@ -177,10 +178,20 @@ add esp, 024h
 loc_61683f:
 pop esi
 ret
-db 08Dh,049h,00h
+db 08Dh,049h,00h ; lea ecx, [ecx]
 loc_616844:
 dd offset loc_616664
-db 064h,066h,061h,00h,070h,066h,061h,00h,07Ch,066h,061h,00h,064h,066h,061h,00h
-db 090h,090h,090h,090h,090h,090h,090h,090h
+dd offset loc_616664
+dd offset loc_616670
+dd offset loc_61667c
+dd offset loc_616664
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
 .text ends
 end

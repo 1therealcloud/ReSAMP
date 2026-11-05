@@ -16,7 +16,8 @@ movzx eax, byte ptr [esp + 4]
 dec eax
 cmp eax, 7
 db 077h,05Eh ; ja 0x7074c9
-db 0FFh,024h,085h,0CCh,074h,070h,00h ; jmp dword ptr [eax*4 + 0x7074cc]
+db 0FFh,024h,085h ; jmp dword ptr [eax*4 + 0x7074cc]
+dd offset loc_7074cc
 loc_707472:
 mov eax, dword ptr ds:[_RwEngineInstance]
 push 5
@@ -51,10 +52,19 @@ call dword ptr [edx + 020h]
 add esp, 010h
 loc_7074c9:
 ret
-db 08Bh,0FFh
+mov edi, edi
 loc_7074cc:
 dd offset loc_707472
-db 08Fh,074h,070h,00h,0ACh,074h,070h,00h,072h,074h,070h,00h,072h,074h,070h,00h
-db 072h,074h,070h,00h,0C9h,074h,070h,00h,072h,074h,070h,00h,090h,090h,090h,090h
+dd offset loc_70748f
+dd offset loc_7074ac
+dd offset loc_707472
+dd offset loc_707472
+dd offset loc_707472
+dd offset loc_7074c9
+dd offset loc_707472
+nop
+nop
+nop
+nop
 .text ends
 end

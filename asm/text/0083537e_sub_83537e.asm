@@ -3,8 +3,8 @@
 option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
-extern GetTimeZoneInformation:byte
-extern __imp_WideCharToMultiByte:byte
+extern __imp__GetTimeZoneInformation@4:byte
+extern __imp__WideCharToMultiByte@32:byte
 extern __lock:near
 extern __unlock:near
 extern _atol:near
@@ -213,7 +213,7 @@ loc_835502:
 push 7
 call near ptr __unlock
 mov dword ptr [esp], offset unk_c9afb8
-call dword ptr ds:[GetTimeZoneInformation]
+call dword ptr ds:[__imp__GetTimeZoneInformation@4]
 cmp eax, -1
 je near ptr loc_8355ea
 mov eax, dword ptr ds:[unk_c9afb8]
@@ -244,7 +244,7 @@ loc_835574:
 mov dword ptr ds:[unk_8e3aec], ebx
 mov dword ptr ds:[unk_8e3af0], ebx
 loc_835580:
-mov esi, dword ptr ds:[__imp_WideCharToMultiByte]
+mov esi, dword ptr ds:[__imp__WideCharToMultiByte@32]
 lea eax, [ebp - 4]
 push eax
 push ebx

@@ -19,7 +19,8 @@ mov eax, dword ptr [esp + 8]
 add eax, -8
 cmp eax, 3
 db 077h,058h ; ja 0x646d54
-db 0FFh,024h,085h,058h,06Dh,064h,00h ; jmp dword ptr [eax*4 + 0x646d58]
+db 0FFh,024h,085h ; jmp dword ptr [eax*4 + 0x646d58]
+dd offset loc_646d58
 loc_646d03:
 mov eax, dword ptr [esp + 4]
 test byte ptr [eax + 0486h], 1
@@ -53,10 +54,19 @@ mov eax, dword ptr [esp + 010h]
 mov byte ptr [eax], 1
 loc_646d54:
 ret
-db 08Dh,049h,00h
+db 08Dh,049h,00h ; lea ecx, [ecx]
 loc_646d58:
 dd offset loc_646d2c
-db 030h,06Dh,064h,00h,03h,06Dh,064h,00h,028h,06Dh,064h,00h,090h,090h,090h,090h
-db 090h,090h,090h,090h
+dd offset loc_646d30
+dd offset loc_646d03
+dd offset loc_646d28
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
 .text ends
 end

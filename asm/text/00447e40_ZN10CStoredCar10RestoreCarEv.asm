@@ -122,7 +122,8 @@ mov eax, dword ptr [eax + 03Ch]
 dec eax
 cmp eax, 0Ah
 db 0Fh,087h,0A9h,01h,00h,00h ; ja 0x4480a8
-db 0FFh,024h,085h,00h,083h,044h,00h ; jmp dword ptr [eax*4 + 0x448300]
+db 0FFh,024h,085h ; jmp dword ptr [eax*4 + 0x448300]
+dd offset jpt_447EFF
 loc_447f06:
 push 099Ch
 call near ptr _ZN8CVehiclenwEj
@@ -422,11 +423,22 @@ pop ebx
 mov dword ptr fs:[0], ecx
 add esp, 010h
 ret
-db 08Bh,0FFh
+mov edi, edi
 jpt_447EFF:
 dd offset loc_447f06
-db 036h,07Fh,044h,00h,06Ah,07Fh,044h,00h,09Eh,07Fh,044h,00h,07Bh,080h,044h,00h
-db 0A8h,080h,044h,00h,0A8h,080h,044h,00h,0A8h,080h,044h,00h,0D2h,07Fh,044h,00h
-db 09h,080h,044h,00h,04Eh,080h,044h,00h,090h,090h,090h,090h
+dd offset loc_447f36
+dd offset loc_447f6a
+dd offset loc_447f9e
+dd offset loc_44807b
+dd offset def_447EFF
+dd offset def_447EFF
+dd offset def_447EFF
+dd offset loc_447fd2
+dd offset loc_448009
+dd offset loc_44804e
+nop
+nop
+nop
+nop
 .text ends
 end

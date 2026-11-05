@@ -30,6 +30,21 @@ jl short loc_492cbf
 loc_492cdc:
 pop esi
 ret 4
-db 016h,090h,090h,090h,090h,090h,090h,090h,090h,090h,090h,090h,090h,090h,090h,090h
+push ss
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
 .text ends
 end

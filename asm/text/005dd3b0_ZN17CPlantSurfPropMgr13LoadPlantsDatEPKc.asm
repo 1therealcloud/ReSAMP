@@ -104,7 +104,8 @@ xor edi, edi
 loc_5dd453:
 cmp ebx, 011h
 db 077h,064h ; ja 0x5dd4bc
-db 0FFh,024h,09Dh,060h,0D6h,05Dh,00h ; jmp dword ptr [ebx*4 + 0x5dd660]
+db 0FFh,024h,09Dh ; jmp dword ptr [ebx*4 + 0x5dd660]
+dd offset loc_5dd660
 loc_5dd45f:
 push esi
 mov ecx, offset g_surfaceInfos
@@ -289,13 +290,33 @@ xor al, al
 pop ebx
 add esp, 090h
 ret
-db 090h
+nop
 loc_5dd660:
 dd offset loc_5dd45f
-db 0Eh,0D5h,05Dh,00h,02Bh,0D5h,05Dh,00h,03Ah,0D5h,05Dh,00h,04Bh,0D5h,05Dh,00h
-db 05Dh,0D5h,05Dh,00h,06Eh,0D5h,05Dh,00h,07Fh,0D5h,05Dh,00h,090h,0D5h,05Dh,00h
-db 0A1h,0D5h,05Dh,00h,0B2h,0D5h,05Dh,00h,0C3h,0D5h,05Dh,00h,0D4h,0D5h,05Dh,00h
-db 0E5h,0D5h,05Dh,00h,0F6h,0D5h,05Dh,00h,07h,0D6h,05Dh,00h,018h,0D6h,05Dh,00h
-db 029h,0D6h,05Dh,00h,090h,090h,090h,090h,090h,090h,090h,090h
+dd offset loc_5dd50e
+dd offset loc_5dd52b
+dd offset loc_5dd53a
+dd offset loc_5dd54b
+dd offset loc_5dd55d
+dd offset loc_5dd56e
+dd offset loc_5dd57f
+dd offset loc_5dd590
+dd offset loc_5dd5a1
+dd offset loc_5dd5b2
+dd offset loc_5dd5c3
+dd offset loc_5dd5d4
+dd offset loc_5dd5e5
+dd offset loc_5dd5f6
+dd offset loc_5dd607
+dd offset loc_5dd618
+dd offset loc_5dd629
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
 .text ends
 end

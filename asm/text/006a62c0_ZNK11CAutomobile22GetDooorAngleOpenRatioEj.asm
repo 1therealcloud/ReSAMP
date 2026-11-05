@@ -22,7 +22,8 @@ cmp eax, 0Ah
 db 077h,052h ; ja 0x6a6324
 db 0Fh,0B6h,080h ; movzx eax, byte ptr [eax + 0x6a6340]
 dd offset loc_6a6340
-db 0FFh,024h,085h,028h,063h,06Ah,00h ; jmp dword ptr [eax*4 + 0x6a6328]
+db 0FFh,024h,085h ; jmp dword ptr [eax*4 + 0x6a6328]
+dd offset loc_6a6328
 loc_6a62e0:
 mov edx, dword ptr [ecx]
 fstp st(0)
@@ -48,11 +49,14 @@ fstp st(0)
 fld dword ptr ds:[fZero]
 loc_6a6324:
 ret 4
-db 090h
+nop
 loc_6a6328:
 dd offset loc_6a62ef
-db 0Dh,063h,06Ah,00h,0E0h,062h,06Ah,00h,0FEh,062h,06Ah,00h,01Ch,063h,06Ah,00h
-db 024h,063h,06Ah,00h
+dd offset loc_6a630d
+dd offset loc_6a62e0
+dd offset loc_6a62fe
+dd offset loc_6a631c
+dd offset loc_6a6324
 loc_6a6340:
 db 00h,01h,02h,03h,05h,05h,05h,05h,05h,05h,04h,090h,090h,090h,090h,090h
 .text ends

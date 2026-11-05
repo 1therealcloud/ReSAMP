@@ -6,8 +6,8 @@ assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
 extern ___doserrno:near
 extern __dosmaperr:near
 extern __errno:near
-extern __imp_GetFileAttributesA:byte
-extern __imp_GetLastError:byte
+extern __imp__GetFileAttributesA@4:byte
+extern __imp__GetLastError@0:byte
 public sub_8266a1
 public loc_8266bd
 public loc_8266c1
@@ -15,10 +15,10 @@ public loc_8266e4
 .text segment byte public use32 'CODE'
 sub_8266a1:
 push dword ptr [esp + 4]
-call dword ptr ds:[__imp_GetFileAttributesA]
+call dword ptr ds:[__imp__GetFileAttributesA@4]
 cmp eax, -1
 jne short loc_8266c1
-call dword ptr ds:[__imp_GetLastError]
+call dword ptr ds:[__imp__GetLastError@0]
 push eax
 call near ptr __dosmaperr
 pop ecx

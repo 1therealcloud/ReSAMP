@@ -68,6 +68,10 @@ pop ebp
 and al, 1
 pop ebx
 ret 8
-db 073h,030h,0FBh,0FFh,090h,090h,090h,090h,090h,090h,090h
+db 073h,030h ; jae 0x44d857
+sti
+call dword ptr [eax - 06F6F6F70h]
+nop
+nop
 .text ends
 end

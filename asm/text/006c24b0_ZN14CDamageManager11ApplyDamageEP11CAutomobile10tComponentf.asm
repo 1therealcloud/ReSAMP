@@ -62,7 +62,8 @@ db 0Fh,085h,095h,00h,00h,00h ; jne 0x6c25a0
 cmp edi, 5
 db 0Fh,087h,083h,00h,00h,00h ; ja 0x6c2597
 mov ebx, dword ptr [esp + 014h]
-db 0FFh,024h,0BDh,0ACh,025h,06Ch,00h ; jmp dword ptr [edi*4 + 0x6c25ac]
+db 0FFh,024h,0BDh ; jmp dword ptr [edi*4 + 0x6c25ac]
+dd offset loc_6c25ac
 loc_6c251f:
 mov edx, dword ptr [esp + 014h]
 push edx
@@ -136,10 +137,25 @@ pop esi
 xor al, al
 pop ebp
 ret 010h
-db 08Dh,049h,00h
+db 08Dh,049h,00h ; lea ecx, [ecx]
 loc_6c25ac:
 dd offset loc_6c2568
-db 01Fh,025h,06Ch,00h,034h,025h,06Ch,00h,034h,025h,06Ch,00h,034h,025h,06Ch,00h
-db 05Bh,025h,06Ch,00h,090h,090h,090h,090h,090h,090h,090h,090h,090h,090h,090h,090h
+dd offset loc_6c251f
+dd offset loc_6c2534
+dd offset loc_6c2534
+dd offset loc_6c2534
+dd offset loc_6c255b
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
 .text ends
 end

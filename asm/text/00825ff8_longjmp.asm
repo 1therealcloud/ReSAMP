@@ -58,6 +58,6 @@ adc eax, 0
 mov esp, dword ptr [edx + 010h]
 add esp, 4
 jmp dword ptr [edx + 014h]
-db 0C3h
+ret
 .text ends
 end

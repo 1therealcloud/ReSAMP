@@ -3,7 +3,7 @@
 option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
-extern __imp_DeleteObject:byte
+extern __imp__DeleteObject@4:byte
 public sub_781b9e
 public loc_781bae
 .text segment byte public use32 'CODE'
@@ -14,7 +14,7 @@ mov eax, dword ptr [esi]
 test eax, eax
 je short loc_781bae
 push eax
-call dword ptr ds:[__imp_DeleteObject]
+call dword ptr ds:[__imp__DeleteObject@4]
 loc_781bae:
 and dword ptr [esi], 0
 and dword ptr [esi + 4], 0

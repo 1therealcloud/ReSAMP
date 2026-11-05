@@ -172,7 +172,8 @@ cmp eax, 0Bh
 mov dword ptr [esp + 028h], ebp
 mov dword ptr [esp + 02Ch], ecx
 db 077h,070h ; ja 0x619337
-db 0FFh,024h,085h,0A4h,093h,061h,00h ; jmp dword ptr [eax*4 + 0x6193a4]
+db 0FFh,024h,085h ; jmp dword ptr [eax*4 + 0x6193a4]
+dd offset loc_6193a4
 loc_6192ce:
 push offset aMonth1
 jmp short loc_619320
@@ -253,12 +254,31 @@ pop ebp
 pop ebx
 add esp, 02A4h
 ret
-db 08Bh,0FFh
+mov edi, edi
 loc_6193a4:
 dd offset loc_6192ce
-db 0D5h,092h,061h,00h,0DCh,092h,061h,00h,0E3h,092h,061h,00h,0EAh,092h,061h,00h
-db 0F1h,092h,061h,00h,0F8h,092h,061h,00h,0FFh,092h,061h,00h,06h,093h,061h,00h
-db 0Dh,093h,061h,00h,014h,093h,061h,00h,01Bh,093h,061h,00h,090h,090h,090h,090h
-db 090h,090h,090h,090h,090h,090h,090h,090h
+dd offset loc_6192d5
+dd offset loc_6192dc
+dd offset loc_6192e3
+dd offset loc_6192ea
+dd offset loc_6192f1
+dd offset loc_6192f8
+dd offset loc_6192ff
+dd offset loc_619306
+dd offset loc_61930d
+dd offset loc_619314
+dd offset loc_61931b
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
 .text ends
 end

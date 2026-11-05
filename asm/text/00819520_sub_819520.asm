@@ -3,8 +3,8 @@
 option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
-extern __imp_FreeLibrary:byte
-extern __imp_GetProcAddress:byte
+extern __imp__FreeLibrary@4:byte
+extern __imp__GetProcAddress@8:byte
 extern aQuicktime_qts:byte
 extern aThequicktimedi:byte
 extern a_callcompone_0:byte
@@ -35,7 +35,7 @@ je short loc_8195b2
 mov edi, 1
 loc_819547:
 push esi
-mov esi, dword ptr ds:[__imp_GetProcAddress]
+mov esi, dword ptr ds:[__imp__GetProcAddress@8]
 push offset a_callcomponent
 push eax
 call esi
@@ -63,7 +63,7 @@ pop esi
 je short loc_8195b2
 mov edx, dword ptr ds:[unk_c9abdc]
 push edx
-call dword ptr ds:[__imp_FreeLibrary]
+call dword ptr ds:[__imp__FreeLibrary@4]
 mov dword ptr ds:[unk_c9abdc], 0
 loc_8195b2:
 pop edi

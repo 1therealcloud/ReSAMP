@@ -5,7 +5,7 @@ option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
 extern Frequency:byte
 extern __ftol2:near
-extern __imp_QueryPerformanceCounter:byte
+extern __imp__QueryPerformanceCounter@4:byte
 extern unk_858c4c:byte
 extern unk_b610f8:byte
 extern unk_b610fc:byte
@@ -15,7 +15,7 @@ _ZN15CAEAudioUtility28GetCurrentTimeInMillisecondsEv:
 sub esp, 8
 db 08Dh,044h,024h,00h ; lea eax, [esp]
 push eax
-call dword ptr ds:[__imp_QueryPerformanceCounter]
+call dword ptr ds:[__imp__QueryPerformanceCounter@4]
 db 0DFh,06Ch,024h,00h ; fild qword ptr [esp]
 fild qword ptr ds:[Frequency]
 mov ecx, dword ptr ds:[unk_b610f8]

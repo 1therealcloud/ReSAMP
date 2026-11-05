@@ -80,7 +80,8 @@ db 0Fh,087h,08Bh,00h,00h,00h ; ja 0x7ff970
 xor edx, edx
 db 08Ah,090h ; mov dl, byte ptr [eax + 0x7ffb40]
 dd offset loc_7ffb40
-db 0FFh,024h,095h,0F4h,0FAh,07Fh,00h ; jmp dword ptr [edx*4 + 0x7ffaf4]
+db 0FFh,024h,095h ; jmp dword ptr [edx*4 + 0x7ffaf4]
+dd offset loc_7ffaf4
 loc_7ff8f4:
 mov ebp, offset _D3D9ConvR5G5B5ToR8G8B8A8
 jmp short loc_7ff970
@@ -142,7 +143,8 @@ db 0Fh,087h,04Ah,01h,00h,00h ; ja 0x7ffac9
 xor ecx, ecx
 db 08Ah,088h ; mov cl, byte ptr [eax + 0x7ffbb4]
 dd offset loc_7ffbb4
-db 0FFh,024h,08Dh,0A4h,0FBh,07Fh,00h ; jmp dword ptr [ecx*4 + 0x7ffba4]
+db 0FFh,024h,08Dh ; jmp dword ptr [ecx*4 + 0x7ffba4]
+dd offset loc_7ffba4
 loc_7ff98e:
 mov ecx, dword ptr [ebx + 010h]
 xor eax, eax
@@ -297,11 +299,24 @@ add esp, 8
 ret
 loc_7ffaf4:
 dd offset loc_7ff925
-db 01Eh,0F9h,07Fh,00h,0FBh,0F8h,07Fh,00h,0F4h,0F8h,07Fh,00h,02h,0F9h,07Fh,00h
-db 09h,0F9h,07Fh,00h,033h,0F9h,07Fh,00h,017h,0F9h,07Fh,00h,02Ch,0F9h,07Fh,00h
-db 03Ah,0F9h,07Fh,00h,064h,0F9h,07Fh,00h,06Bh,0F9h,07Fh,00h,010h,0F9h,07Fh,00h
-db 048h,0F9h,07Fh,00h,041h,0F9h,07Fh,00h,056h,0F9h,07Fh,00h,05Dh,0F9h,07Fh,00h
-db 04Fh,0F9h,07Fh,00h,070h,0F9h,07Fh,00h
+dd offset loc_7ff91e
+dd offset loc_7ff8fb
+dd offset loc_7ff8f4
+dd offset loc_7ff902
+dd offset loc_7ff909
+dd offset loc_7ff933
+dd offset loc_7ff917
+dd offset loc_7ff92c
+dd offset loc_7ff93a
+dd offset loc_7ff964
+dd offset loc_7ff96b
+dd offset loc_7ff910
+dd offset loc_7ff948
+dd offset loc_7ff941
+dd offset loc_7ff956
+dd offset loc_7ff95d
+dd offset loc_7ff94f
+dd offset loc_7ff970
 loc_7ffb40:
 db 00h,01h,02h,03h,04h,05h,06h,07h,08h,09h,012h,0Ah,0Bh,012h,012h,012h
 db 012h,012h,012h,012h,012h,012h,012h,012h,012h,012h,012h,012h,012h,0Ch,0Dh,0Eh
@@ -312,7 +327,9 @@ db 012h,012h,012h,012h,012h,012h,012h,012h,012h,012h,012h,012h,012h,012h,012h,01
 db 0Fh,08Dh,049h,00h
 loc_7ffba4:
 dd offset loc_7ff98e
-db 0F6h,0F9h,07Fh,00h,063h,0FAh,07Fh,00h,0C9h,0FAh,07Fh,00h
+dd offset loc_7ff9f6
+dd offset loc_7ffa63
+dd offset loc_7ffac9
 loc_7ffbb4:
 db 00h,03h,03h,03h,00h,03h,03h,03h,03h,03h,03h,03h,01h,03h,03h,03h
 db 03h,03h,03h,03h,03h,03h,03h,03h,03h,03h,03h,03h,02h,090h,090h,090h

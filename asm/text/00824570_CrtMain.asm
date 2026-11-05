@@ -4,7 +4,6 @@ option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
 extern ExceptionInfo:byte
-extern GetStartupInfoA:byte
 extern _WinMain@16:near
 extern __SEH_epilog:near
 extern __XcptFilter:near
@@ -15,9 +14,10 @@ extern __cexit:near
 extern __chkstk:near
 extern __exit:near
 extern __heap_init:near
-extern __imp_GetCommandLineA:byte
-extern __imp_GetModuleHandleA:byte
-extern __imp_GetVersionExA:byte
+extern __imp__GetCommandLineA@0:byte
+extern __imp__GetModuleHandleA@4:byte
+extern __imp__GetStartupInfoA@4:byte
+extern __imp__GetVersionExA@4:byte
 extern __ioinit:near
 extern __mtinit:near
 extern __setenvp:near
@@ -67,7 +67,7 @@ mov dword ptr [ebp - 018h], esp
 mov esi, esp
 mov dword ptr [esi], edi
 push esi
-call dword ptr ds:[__imp_GetVersionExA]
+call dword ptr ds:[__imp__GetVersionExA@4]
 mov ecx, dword ptr [esi + 010h]
 mov dword ptr ds:[unk_c9ac08], ecx
 mov eax, dword ptr [esi + 4]
@@ -87,7 +87,7 @@ add eax, edx
 mov dword ptr ds:[unk_c9ac10], eax
 xor esi, esi
 push esi
-mov edi, dword ptr ds:[__imp_GetModuleHandleA]
+mov edi, dword ptr ds:[__imp__GetModuleHandleA@4]
 call edi
 cmp word ptr [eax], 05A4Dh
 jne short loc_82460b
@@ -143,7 +143,7 @@ push 01Bh
 call near ptr __amsg_exit
 pop ecx
 loc_824675:
-call dword ptr ds:[__imp_GetCommandLineA]
+call dword ptr ds:[__imp__GetCommandLineA@0]
 mov dword ptr ds:[unk_c9c414], eax
 call near ptr ___crtGetEnvironmentStringsA
 mov dword ptr ds:[unk_c9ac50], eax
@@ -172,7 +172,7 @@ loc_8246bf:
 mov dword ptr [ebp - 038h], esi
 lea eax, [ebp - 064h]
 push eax
-call dword ptr ds:[GetStartupInfoA]
+call dword ptr ds:[__imp__GetStartupInfoA@4]
 call near ptr sub_82d88a
 mov dword ptr [ebp - 068h], eax
 test byte ptr [ebp - 038h], 1

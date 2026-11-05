@@ -3,7 +3,7 @@
 option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
-extern __imp_GetDriveTypeA:byte
+extern __imp__GetDriveTypeA@4:byte
 public __validdrive
 public loc_836d9a
 public loc_836d9f
@@ -21,7 +21,7 @@ lea eax, [ebp + 8]
 push eax
 mov byte ptr [ebp + 9], 03Ah
 mov byte ptr [ebp + 0Ah], 05Ch
-call dword ptr ds:[__imp_GetDriveTypeA]
+call dword ptr ds:[__imp__GetDriveTypeA@4]
 test eax, eax
 je short loc_836d9f
 cmp eax, 1

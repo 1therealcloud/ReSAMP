@@ -4,9 +4,9 @@ option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
 extern GcurSelVM:byte
-extern __imp_EndDialog:byte
-extern __imp_GetDlgItem:byte
-extern __imp_SendMessageA:byte
+extern __imp__EndDialog@8:byte
+extern __imp__GetDlgItem@8:byte
+extern __imp__SendMessageA@16:byte
 extern sub_745cc0:near
 extern sub_745dc0:near
 public DialogFunc
@@ -55,8 +55,8 @@ mov edi, dword ptr [esp + 0Ch]
 push ebx
 push 03E9h
 push edi
-call dword ptr ds:[__imp_GetDlgItem]
-mov ebx, dword ptr ds:[__imp_SendMessageA]
+call dword ptr ds:[__imp__GetDlgItem@8]
+mov ebx, dword ptr ds:[__imp__SendMessageA@16]
 push 0
 push 0
 mov esi, eax
@@ -71,7 +71,7 @@ call ebx
 push 1
 push edi
 mov dword ptr ds:[GcurSelVM], eax
-call dword ptr ds:[__imp_EndDialog]
+call dword ptr ds:[__imp__EndDialog@8]
 pop ebx
 loc_745ef7:
 pop edi
@@ -85,8 +85,8 @@ jne short loc_745f3d
 mov edx, dword ptr [esp + 0Ch]
 push 03E9h
 push edx
-call dword ptr ds:[__imp_GetDlgItem]
-mov edi, dword ptr ds:[__imp_SendMessageA]
+call dword ptr ds:[__imp__GetDlgItem@8]
+mov edi, dword ptr ds:[__imp__SendMessageA@16]
 push 0
 push 0
 mov esi, eax
@@ -113,7 +113,7 @@ jne short loc_745f62
 push eax
 mov eax, dword ptr [esp + 010h]
 push eax
-call dword ptr ds:[__imp_EndDialog]
+call dword ptr ds:[__imp__EndDialog@8]
 loc_745f62:
 pop edi
 mov eax, 1

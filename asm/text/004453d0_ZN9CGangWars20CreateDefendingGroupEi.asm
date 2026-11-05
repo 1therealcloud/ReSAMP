@@ -384,7 +384,8 @@ inc eax
 loc_445768:
 cmp eax, 3
 db 077h,054h ; ja 0x4457c1
-db 0FFh,024h,085h,020h,05Bh,044h,00h ; jmp dword ptr [eax*4 + 0x445b20]
+db 0FFh,024h,085h ; jmp dword ptr [eax*4 + 0x445b20]
+dd offset jpt_44576D
 loc_445774:
 push 01388h
 push 016h
@@ -663,9 +664,11 @@ mov dword ptr fs:[0], ecx
 pop ebx
 add esp, 068h
 ret
-db 08Dh,049h,00h
+db 08Dh,049h,00h ; lea ecx, [ecx]
 jpt_44576D:
 dd offset loc_445774
-db 086h,057h,044h,00h,098h,057h,044h,00h,0AAh,057h,044h,00h
+dd offset loc_445786
+dd offset loc_445798
+dd offset loc_4457aa
 .text ends
 end

@@ -3,18 +3,24 @@
 option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
-extern SetEndOfFile:byte
 extern ___doserrno:near
 extern __chkstk:near
 extern __errno:near
 extern __get_osfhandle:near
-extern __imp_GetLastError:byte
+extern __imp__GetLastError@0:byte
+extern __imp__SetEndOfFile@4:byte
 extern __lseek_lk:near
 extern __setmode_lk:near
+extern __try:near
 extern _memset:near
 extern sub_82aad4:near
 extern sub_82b6c2:near
+extern sub_833d6d:near
+extern sub_8363b7:near
+extern unk_88dec8:byte
 extern unk_8e31bc:byte
+extern unk_c9c2fc:byte
+extern unk_c9c300:byte
 public sub_836201
 public loc_83627f
 public loc_836287
@@ -114,7 +120,7 @@ push dword ptr [ebp + 8]
 call near ptr __get_osfhandle
 add esp, 010h
 push eax
-call dword ptr ds:[SetEndOfFile]
+call dword ptr ds:[__imp__SetEndOfFile@4]
 mov esi, eax
 neg esi
 sbb esi, esi
@@ -126,7 +132,7 @@ call near ptr __errno
 mov dword ptr [eax], 0Dh
 call near ptr ___doserrno
 mov edi, eax
-call dword ptr ds:[__imp_GetLastError]
+call dword ptr ds:[__imp__GetLastError@0]
 mov dword ptr [edi], eax
 loc_836316:
 push 0
@@ -147,16 +153,45 @@ pop ebx
 call near ptr sub_82aad4
 leave
 ret
-db 06Ah,0Ch,068h,0C8h,0DEh,088h,00h,0E8h,098h,023h,0FFh,0FFh,08Bh,05Dh,08h,03Bh
-db 01Dh,0FCh,0C2h,0C9h,00h,073h,06Ch,08Bh,0C3h,0C1h,0F8h,05h,08Dh,03Ch,085h,00h
-db 0C3h,0C9h,00h,08Bh,0C3h,083h,0E0h,01Fh,08Dh,034h,0C0h,0C1h,0E6h,02h,08Bh,07h
-db 0F6h,044h,030h,04h,01h,074h,04Ch,053h,0E8h,0F4h,0D9h,0FFh,0FFh,059h,083h,065h
-db 0FCh,00h,08Bh,07h,0F6h,044h,030h,04h,01h,074h,010h,0FFh,075h,0Ch,053h,0E8h
-db 071h,0FEh,0FFh,0FFh,059h,059h,089h,045h,0E4h,0EBh,0Fh
+push 0Ch
+push offset unk_88dec8
+call near ptr __try
+mov ebx, dword ptr [ebp + 8]
+cmp ebx, dword ptr ds:[unk_c9c2fc]
+db 073h,06Ch ; jae 0x8363bf
+mov eax, ebx
+sar eax, 5
+lea edi, [eax*4 + unk_c9c300]
+mov eax, ebx
+and eax, 01Fh
+lea esi, [eax + eax*8]
+shl esi, 2
+mov eax, dword ptr [edi]
+test byte ptr [eax + esi*1 + 4], 1
+db 074h,04Ch ; je 0x8363bf
+push ebx
+call near ptr sub_833d6d
+pop ecx
+and dword ptr [ebp - 4], 0
+mov eax, dword ptr [edi]
+test byte ptr [eax + esi*1 + 4], 1
+je short loc_836397
+push dword ptr [ebp + 0Ch]
+push ebx
+call near ptr sub_836201
+pop ecx
+pop ecx
+mov dword ptr [ebp - 01Ch], eax
+jmp short loc_8363a6
 loc_836397:
-db 0E8h,0E5h,04Dh,0FFh,0FFh,0C7h,00h,09h,00h,00h,00h,083h,04Dh,0E4h,0FFh
+call near ptr __errno
+mov dword ptr [eax], 9
+or dword ptr [ebp - 01Ch], 0FFFFFFFFh
 loc_8363a6:
-db 083h,04Dh,0FCh,0FFh,0E8h,08h,00h,00h,00h,08Bh,045h,0E4h,0EBh,019h,08Bh,05Dh
-db 08h
+or dword ptr [ebp - 4], 0FFFFFFFFh
+call near ptr sub_8363b7
+mov eax, dword ptr [ebp - 01Ch]
+db 0EBh,019h ; jmp 0x8363cd
+mov ebx, dword ptr [ebp + 8]
 .text ends
 end

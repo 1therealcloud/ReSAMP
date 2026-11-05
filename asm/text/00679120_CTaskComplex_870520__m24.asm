@@ -73,7 +73,8 @@ call near ptr _ZN9CPhysical14ApplyMoveForceE7CVector
 movzx eax, byte ptr [esi + 020h]
 cmp eax, 3
 db 077h,029h ; ja 0x6791f1
-db 0FFh,024h,085h,060h,092h,067h,00h ; jmp dword ptr [eax*4 + 0x679260]
+db 0FFh,024h,085h ; jmp dword ptr [eax*4 + 0x679260]
+dd offset jpt_6791C8
 loc_6791cf:
 mov dword ptr [esi + 018h], 01Ah
 jmp short def_6791C8
@@ -127,6 +128,8 @@ add esp, 018h
 ret 4
 jpt_6791C8:
 dd offset loc_6791cf
-db 0D8h,091h,067h,00h,0E1h,091h,067h,00h,0EAh,091h,067h,00h
+dd offset loc_6791d8
+dd offset loc_6791e1
+dd offset loc_6791ea
 .text ends
 end

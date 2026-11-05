@@ -3,11 +3,11 @@
 option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
-extern GetDateFormatA:byte
-extern GetTimeFormatA:byte
 extern __SEH_epilog:near
 extern ___ascii_stricmp:near
 extern __chkstk:near
+extern __imp__GetDateFormatA@24:byte
+extern __imp__GetTimeFormatA@24:byte
 extern __try:near
 extern _free:near
 extern _malloc:near
@@ -98,9 +98,9 @@ mov edx, dword ptr [ebp + 01Ch]
 cmp dword ptr [edx + 0B0h], 1
 je near ptr loc_82f4c3
 cmp dword ptr [ebp + 0Ch], 2
-mov ecx, dword ptr ds:[GetDateFormatA]
+mov ecx, dword ptr ds:[__imp__GetDateFormatA@24]
 jne short loc_82f3c4
-mov ecx, dword ptr ds:[GetTimeFormatA]
+mov ecx, dword ptr ds:[__imp__GetTimeFormatA@24]
 loc_82f3c4:
 mov dword ptr [ebp - 020h], ecx
 mov eax, dword ptr [ebp + 010h]

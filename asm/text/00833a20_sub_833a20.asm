@@ -6,7 +6,7 @@ assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
 extern ___crtMessageBoxA:near
 extern __chkstk:near
 extern __exit:near
-extern __imp_GetModuleFileNameA:byte
+extern __imp__GetModuleFileNameA@12:byte
 extern __try:near
 extern _strcat:near
 extern _strcpy_0:near
@@ -76,7 +76,7 @@ push 0104h
 lea eax, [ebp - 0128h]
 push eax
 push ecx
-call dword ptr ds:[__imp_GetModuleFileNameA]
+call dword ptr ds:[__imp__GetModuleFileNameA@12]
 test eax, eax
 jne short loc_833abb
 push offset aProgramNameUnk
@@ -143,7 +143,7 @@ add esp, 03Ch
 loc_833b62:
 push 3
 call near ptr __exit
-db 0CCh ; int3 
+int 3
 mov ecx, dword ptr [esp + 4]
 mov eax, dword ptr ds:[unk_c9af90]
 mov dword ptr ds:[unk_c9af90], ecx

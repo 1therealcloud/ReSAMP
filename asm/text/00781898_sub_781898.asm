@@ -3,9 +3,9 @@
 option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
-extern __imp_RegCloseKey:byte
-extern __imp_RegOpenKeyA:byte
-extern __imp_RegQueryValueExA:byte
+extern __imp__RegCloseKey@4:byte
+extern __imp__RegOpenKeyA@12:byte
+extern __imp__RegQueryValueExA@24:byte
 extern aSoftwareMicr_0:byte
 public sub_781898
 public loc_7818ef
@@ -20,7 +20,7 @@ lea eax, [ebp - 4]
 push eax
 push offset aSoftwareMicr_0
 push 080000002h
-call dword ptr ds:[__imp_RegOpenKeyA]
+call dword ptr ds:[__imp__RegOpenKeyA@12]
 test eax, eax
 jne short loc_7818ef
 push esi
@@ -32,10 +32,10 @@ push eax
 push 0
 push dword ptr [ebp + 0Ch]
 push dword ptr [ebp - 4]
-call dword ptr ds:[__imp_RegQueryValueExA]
+call dword ptr ds:[__imp__RegQueryValueExA@24]
 push dword ptr [ebp - 4]
 mov esi, eax
-call dword ptr ds:[__imp_RegCloseKey]
+call dword ptr ds:[__imp__RegCloseKey@4]
 test esi, esi
 pop esi
 jne short loc_7818ef

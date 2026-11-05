@@ -3,8 +3,9 @@
 option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
-extern _ZN4CPed13SetupLightingEv:near
-extern _ZN6CPools12GetObjectRefEP7CObject:near
+public unk_cb00f0
+public unk_cb0220
+public unk_cb0508
 .rsrc$01 segment byte public use32 READONLY 'CONST'
 L_cb0000:
 db 00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,03h,00h
@@ -18,10 +19,15 @@ db 00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,01h,00h
 db 09h,08h,00h,00h,0B8h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h
 db 00h,00h,00h,00h,00h,00h,01h,00h,09h,08h,00h,00h,0C8h,00h,00h,00h
 db 00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,01h,00h
-db 09h,08h,00h,00h,0D8h,00h,00h,00h,020h,02h,08Bh,00h,0E8h,02h,00h,00h
-db 00h,00h,00h,00h,00h,00h,00h,00h,0F0h,00h,08Bh,00h,02Eh,01h,00h,00h
-db 00h,00h,00h,00h,00h,00h,00h,00h,08h,05h,08Bh,00h,014h,00h,00h,00h
-db 00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h
+db 09h,08h,00h,00h,0D8h,00h,00h,00h
+dd offset unk_cb0220-0400000h
+db 0E8h,02h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h
+dd offset unk_cb00f0-0400000h
+db 02Eh,01h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h
+dd offset unk_cb0508-0400000h
+db 014h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h
+db 00h,00h,00h,00h
+unk_cb00f0:
 db 0C0h,018h,0C8h,080h,00h,00h,00h,00h,05h,00h,00h,00h,00h,00h,0BAh,00h
 db 05Ah,00h,00h,00h,00h,00h,044h,00h,065h,00h,076h,00h,069h,00h,063h,00h
 db 065h,00h,020h,00h,053h,00h,065h,00h,06Ch,00h,065h,00h,063h,00h,074h,00h
@@ -40,15 +46,14 @@ db 089h,00h,08h,00h,0EDh,03h,0FFh,0FFh,082h,00h,050h,00h,06Ch,00h,065h,00h
 db 061h,00h,073h,00h,065h,00h,020h,00h,073h,00h,065h,00h,06Ch,00h,065h,00h
 db 063h,00h,074h,00h,020h,00h,074h,00h,068h,00h,065h,00h,020h,00h,044h,00h
 db 065h,00h,076h,00h,069h,00h,063h,00h,065h,00h,020h,00h,054h,00h,06Fh,00h
-dd offset _ZN6CPools12GetObjectRefEP7CObject
-db 073h,00h,065h,00h,03Ah,00h,00h,00h,00h,00h,00h,00h,028h,00h,00h,00h
-db 020h,00h,00h,00h,040h,00h,00h,00h,01h,00h,04h,00h,00h,00h,00h,00h
-db 00h,02h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,010h,00h,00h,00h
-db 010h,00h,00h,00h,0AAh,0BFh,0D4h,00h,00h,00h,00h,00h,00h,03Fh,0AAh,00h
-db 00h,03Fh,07Fh,00h,00h,01Fh,02Ah,00h,00h,01Fh,055h,00h,055h,03Fh,055h,00h
-db 055h,05Fh,07Fh,00h,055h,03Fh,07Fh,00h,00h,05Fh,0AAh,00h,080h,080h,080h,00h
-db 0AAh,0DFh,0D4h,00h,055h,05Fh,0AAh,00h
-dd offset _ZN4CPed13SetupLightingEv
+db 020h,00h,055h,00h,073h,00h,065h,00h,03Ah,00h,00h,00h,00h,00h,00h,00h
+unk_cb0220:
+db 028h,00h,00h,00h,020h,00h,00h,00h,040h,00h,00h,00h,01h,00h,04h,00h
+db 00h,00h,00h,00h,00h,02h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h
+db 010h,00h,00h,00h,010h,00h,00h,00h,0AAh,0BFh,0D4h,00h,00h,00h,00h,00h
+db 00h,03Fh,0AAh,00h,00h,03Fh,07Fh,00h,00h,01Fh,02Ah,00h,00h,01Fh,055h,00h
+db 055h,03Fh,055h,00h,055h,05Fh,07Fh,00h,055h,03Fh,07Fh,00h,00h,05Fh,0AAh,00h
+db 080h,080h,080h,00h,0AAh,0DFh,0D4h,00h,055h,05Fh,0AAh,00h,00h,03Fh,055h,00h
 db 055h,05Fh,055h,00h,00h,00h,00h,00h,011h,011h,011h,011h,011h,011h,011h,011h
 db 011h,011h,011h,011h,011h,011h,011h,011h,010h,00h,00h,04Ah,0C2h,023h,065h,022h
 db 053h,022h,02Dh,074h,032h,022h,022h,021h,010h,00h,00h,04h,07Ch,023h,065h,022h
@@ -89,8 +94,10 @@ db 00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h
 db 00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h
 db 00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h
 db 00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h
-db 00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,01h,00h,01h,00h,020h,020h
-db 010h,00h,01h,00h,04h,00h,0E8h,02h,00h,00h,01h,00h,00h,00h,00h,00h
+db 00h,00h,00h,00h,00h,00h,00h,00h
+unk_cb0508:
+db 00h,00h,01h,00h,01h,00h,020h,020h,010h,00h,01h,00h,04h,00h,0E8h,02h
+db 00h,00h,01h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h
 db 00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h
 db 00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h
 db 00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h
@@ -104,6 +111,6 @@ db 00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h
 db 00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h
 db 00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h
 db 00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h
-db 00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h
+db 00h,00h,00h,00h,00h,00h,00h,00h
 .rsrc$01 ends
 end

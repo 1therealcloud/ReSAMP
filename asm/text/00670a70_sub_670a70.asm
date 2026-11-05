@@ -54,7 +54,8 @@ inc word ptr [esi + 0Eh]
 cmp edx, 3
 mov di, word ptr [esi + 0Eh]
 ja short loc_670a9a
-db 0FFh,024h,095h,0ECh,0Ah,067h,00h ; jmp dword ptr [edx*4 + 0x670aec]
+db 0FFh,024h,095h ; jmp dword ptr [edx*4 + 0x670aec]
+dd offset loc_670aec
 loc_670ac5:
 pop edi
 pop ebx
@@ -73,9 +74,15 @@ mov word ptr [esi + 012h], 0
 mov ecx, esi
 pop esi
 db 0E9h,087h,0FFh,0FFh,0FFh ; jmp 0x670a70
-db 08Dh,049h,00h
+db 08Dh,049h,00h ; lea ecx, [ecx]
 loc_670aec:
 dd offset loc_670ac5
-db 0CEh,0Ah,067h,00h,0D4h,0Ah,067h,00h,0D9h,0Ah,067h,00h,090h,090h,090h,090h
+dd offset loc_670ace
+dd offset loc_670ad4
+dd offset loc_670ad9
+nop
+nop
+nop
+nop
 .text ends
 end

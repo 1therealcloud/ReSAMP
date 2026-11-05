@@ -38,7 +38,8 @@ mov dword ptr [esp + 4], edx
 db 0Fh,087h,09Dh,01h,00h,00h ; ja 0x726876
 db 0Fh,0B6h,090h ; movzx edx, byte ptr [eax + 0x7268d0]
 dd offset loc_7268d0
-db 0FFh,024h,095h,0C0h,068h,072h,00h ; jmp dword ptr [edx*4 + 0x7268c0]
+db 0FFh,024h,095h ; jmp dword ptr [edx*4 + 0x7268c0]
+dd offset loc_7268c0
 loc_7266e7:
 fild dword ptr [esp + 4]
 sub esp, 0Ch
@@ -163,10 +164,12 @@ call near ptr _ZN7CMatrix16SetTranslateOnlyEfff
 pop esi
 add esp, 020h
 ret
-db 08Bh,0FFh
+mov edi, edi
 loc_7268c0:
 dd offset loc_7266e7
-db 071h,067h,072h,00h,0E5h,067h,072h,00h,076h,068h,072h,00h
+dd offset loc_726771
+dd offset loc_7267e5
+dd offset loc_726876
 loc_7268d0:
 db 00h,00h,00h,00h,03h,03h,03h,03h,03h,03h,01h,01h,01h,01h,03h,03h
 db 03h,03h,03h,03h,03h,03h,02h,02h,02h,02h,090h,090h,090h,090h,090h,090h

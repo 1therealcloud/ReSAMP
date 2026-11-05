@@ -28,7 +28,8 @@ movzx ebx, byte ptr [esi + edi*1 + 9]
 cmp ebx, 4
 db 074h,04Fh ; je 0x6c238c
 db 077h,021h ; ja 0x6c2360
-db 0FFh,024h,09Dh,094h,023h,06Ch,00h ; jmp dword ptr [ebx*4 + 0x6c2394]
+db 0FFh,024h,09Dh ; jmp dword ptr [ebx*4 + 0x6c2394]
+dd offset loc_6c2394
 loc_6c2346:
 mov ecx, dword ptr [esp + 014h]
 lea eax, [esi + esi*2 + 0B7h]
@@ -65,7 +66,17 @@ pop ebx
 ret 8
 loc_6c2394:
 dd offset loc_6c2346
-db 046h,023h,06Ch,00h,075h,023h,06Ch,00h,07Ch,023h,06Ch,00h,08Ch,023h,06Ch,00h
-db 090h,090h,090h,090h,090h,090h,090h,090h
+dd offset loc_6c2346
+dd offset loc_6c2375
+dd offset loc_6c237c
+dd offset loc_6c238c
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
 .text ends
 end

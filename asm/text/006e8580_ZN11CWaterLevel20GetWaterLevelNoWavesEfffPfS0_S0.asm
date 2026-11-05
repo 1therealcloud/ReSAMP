@@ -66,7 +66,8 @@ mov ecx, eax
 shr ecx, 0Eh
 cmp ecx, 3
 db 0Fh,087h,08Dh,00h,00h,00h ; ja 0x6e8692
-db 0FFh,024h,08Dh,064h,087h,06Eh,00h ; jmp dword ptr [ecx*4 + 0x6e8764]
+db 0FFh,024h,08Dh ; jmp dword ptr [ecx*4 + 0x6e8764]
+dd offset loc_6e8764
 loc_6e860c:
 mov ecx, dword ptr [esp + 02Ch]
 mov edx, dword ptr [esp + 028h]
@@ -208,10 +209,23 @@ mov al, 1
 pop ebx
 pop ecx
 ret
-db 08Dh,049h,00h
+db 08Dh,049h,00h ; lea ecx, [ecx]
 loc_6e8764:
 dd offset loc_6e872b
-db 0Ch,086h,06Eh,00h,04Dh,086h,06Eh,00h,08Bh,086h,06Eh,00h,090h,090h,090h,090h
-db 090h,090h,090h,090h,090h,090h,090h,090h
+dd offset loc_6e860c
+dd offset loc_6e864d
+dd offset loc_6e868b
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
 .text ends
 end

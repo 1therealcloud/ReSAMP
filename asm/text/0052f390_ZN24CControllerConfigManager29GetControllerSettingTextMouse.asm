@@ -31,7 +31,8 @@ mov ecx, dword ptr [eax + ecx*1]
 lea eax, [ecx - 1]
 cmp eax, 6
 db 0Fh,087h,085h,00h,00h,00h ; ja 0x52f42e
-db 0FFh,024h,085h,034h,0F4h,052h,00h ; jmp dword ptr [eax*4 + 0x52f434]
+db 0FFh,024h,085h ; jmp dword ptr [eax*4 + 0x52f434]
+dd offset loc_52f434
 loc_52f3b0:
 mov dword ptr [esp + 4], offset aFec_msl
 mov ecx, offset TheText
@@ -63,10 +64,14 @@ jmp near ptr _ZN5CText3GetEPKc
 loc_52f42e:
 xor eax, eax
 ret 4
-db 090h
+nop
 loc_52f434:
 dd offset loc_52f3b0
-db 0C2h,0F3h,052h,00h,0D4h,0F3h,052h,00h,0E6h,0F3h,052h,00h,0F8h,0F3h,052h,00h
-db 0Ah,0F4h,052h,00h,01Ch,0F4h,052h,00h
+dd offset loc_52f3c2
+dd offset loc_52f3d4
+dd offset loc_52f3e6
+dd offset loc_52f3f8
+dd offset loc_52f40a
+dd offset loc_52f41c
 .text ends
 end

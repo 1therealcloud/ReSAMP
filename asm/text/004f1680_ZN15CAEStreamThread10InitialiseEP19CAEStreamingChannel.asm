@@ -9,9 +9,9 @@ extern _ZN15CAEStreamThread8MainLoopEPv:near
 extern _ZN19CAEStreamingChannel16GetActiveTrackIDEv:near
 extern _ZN19CAEStreamingChannel17GetPlayingTrackIDEv:near
 extern _Znwj:near
-extern __imp_CreateThread:byte
-extern __imp_InitializeCriticalSection:byte
-extern __imp_SetThreadPriority:byte
+extern __imp__CreateThread@24:byte
+extern __imp__InitializeCriticalSection@4:byte
+extern __imp__SetThreadPriority@8:byte
 extern _eh_handler_4f1680:near
 public _ZN15CAEStreamThread10InitialiseEP19CAEStreamingChannel
 public loc_4f1722
@@ -55,14 +55,14 @@ push esi
 push offset _ZN15CAEStreamThread8MainLoopEPv
 push ebx
 push ebx
-call dword ptr ds:[__imp_CreateThread]
+call dword ptr ds:[__imp__CreateThread@24]
 push ebx
 push eax
 mov dword ptr [esi], eax
-call dword ptr ds:[__imp_SetThreadPriority]
+call dword ptr ds:[__imp__SetThreadPriority@8]
 lea ecx, [esi + 038h]
 push ecx
-call dword ptr ds:[__imp_InitializeCriticalSection]
+call dword ptr ds:[__imp__InitializeCriticalSection@4]
 push 01Ch
 mov dword ptr [esi + 8], edi
 call near ptr _Znwj

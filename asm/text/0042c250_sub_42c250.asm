@@ -52,6 +52,15 @@ pop edi
 mov al, 1
 pop esi
 ret
-db 0EBh,04Ch,0ECh,049h,090h,090h,090h,090h,090h,090h,090h
+db 0EBh,04Ch ; jmp 0x42c2f3
+in al, dx
+dec ecx
+nop
+nop
+nop
+nop
+nop
+nop
+nop
 .text ends
 end

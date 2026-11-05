@@ -201,6 +201,15 @@ loc_465497:
 mov ecx, esi
 call near ptr _ZN5CBike19PlaceOnRoadProperlyEv
 jmp short loc_46547f
-db 0B5h,0B7h,0F9h,0FFh,090h,090h,090h,090h,090h,090h,090h,090h,090h,090h,090h,090h
+mov ch, 0B7h
+stc
+call dword ptr [eax - 06F6F6F70h]
+nop
+nop
+nop
+nop
+nop
+nop
+nop
 .text ends
 end

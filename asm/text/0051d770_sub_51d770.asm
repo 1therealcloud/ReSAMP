@@ -131,7 +131,8 @@ mov byte ptr ds:[unk_8ccdf4], 1
 loc_51d7ec:
 cmp edi, 01Dh
 db 0Fh,087h,0A8h,03h,00h,00h ; ja 0x51db9d
-db 0FFh,024h,0BDh,0E8h,0E4h,051h,00h ; jmp dword ptr [edi*4 + 0x51e4e8]
+db 0FFh,024h,0BDh ; jmp dword ptr [edi*4 + 0x51e4e8]
+dd offset loc_51e4e8
 loc_51d7fc:
 fcomp dword ptr ds:[unk_863218]
 fnstsw ax
@@ -1120,16 +1121,37 @@ mov al, 1
 pop esi
 add esp, 0158h
 ret 8
-db 08Dh,049h,00h
+db 08Dh,049h,00h ; lea ecx, [ecx]
 loc_51e4e8:
 dd offset loc_51d845
-db 0E9h,0D8h,051h,00h,01Eh,0DAh,051h,00h,0AAh,0DBh,051h,00h,093h,0DCh,051h,00h
-db 0BAh,0DCh,051h,00h,0D9h,0DDh,051h,00h,00h,0DEh,051h,00h,042h,0DEh,051h,00h
-db 09Dh,0DBh,051h,00h,09Dh,0DBh,051h,00h,09Dh,0DBh,051h,00h,09Dh,0DBh,051h,00h
-db 09Dh,0DBh,051h,00h,09Dh,0DBh,051h,00h,0Bh,0DFh,051h,00h,02h,0E0h,051h,00h
-db 0DEh,0E0h,051h,00h,0DBh,0E1h,051h,00h,0A1h,0E2h,051h,00h,06Fh,0E3h,051h,00h
-db 09Ch,0E3h,051h,00h,0C9h,0E3h,051h,00h,0F6h,0E3h,051h,00h,023h,0E4h,051h,00h
-db 023h,0E4h,051h,00h,037h,0E4h,051h,00h,064h,0E4h,051h,00h,091h,0E4h,051h,00h
-db 0BEh,0E4h,051h,00h
+dd offset loc_51d8e9
+dd offset loc_51da1e
+dd offset loc_51dbaa
+dd offset loc_51dc93
+dd offset loc_51dcba
+dd offset loc_51ddd9
+dd offset loc_51de00
+dd offset loc_51de42
+dd offset loc_51db9d
+dd offset loc_51db9d
+dd offset loc_51db9d
+dd offset loc_51db9d
+dd offset loc_51db9d
+dd offset loc_51db9d
+dd offset loc_51df0b
+dd offset loc_51e002
+dd offset loc_51e0de
+dd offset loc_51e1db
+dd offset loc_51e2a1
+dd offset loc_51e36f
+dd offset loc_51e39c
+dd offset loc_51e3c9
+dd offset loc_51e3f6
+dd offset loc_51e423
+dd offset loc_51e423
+dd offset loc_51e437
+dd offset loc_51e464
+dd offset loc_51e491
+dd offset loc_51e4be
 .text ends
 end

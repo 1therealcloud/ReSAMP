@@ -24,7 +24,8 @@ mov ecx, dword ptr [esp + 4]
 xor eax, eax
 cmp ecx, 5
 db 077h,02Ah ; ja 0x5f7235
-db 0FFh,024h,08Dh,038h,072h,05Fh,00h ; jmp dword ptr [ecx*4 + 0x5f7238]
+db 0FFh,024h,08Dh ; jmp dword ptr [ecx*4 + 0x5f7238]
+dd offset loc_5f7238
 loc_5f7212:
 mov eax, offset _ZN30CPedGroupDefaultTaskAllocators26ms_followAnyMeansAllocatorE
 ret
@@ -44,10 +45,13 @@ loc_5f7230:
 mov eax, offset _ZN30CPedGroupDefaultTaskAllocators26ms_sitInLeaderCarAllocatorE
 loc_5f7235:
 ret
-db 08Bh,0FFh
+mov edi, edi
 loc_5f7238:
 dd offset loc_5f7212
-db 018h,072h,05Fh,00h,01Eh,072h,05Fh,00h,024h,072h,05Fh,00h,030h,072h,05Fh,00h
-db 02Ah,072h,05Fh,00h
+dd offset loc_5f7218
+dd offset loc_5f721e
+dd offset loc_5f7224
+dd offset loc_5f7230
+dd offset loc_5f722a
 .text ends
 end

@@ -208,7 +208,8 @@ cmp eax, 013h
 db 0Fh,087h,076h,0Eh,00h,00h ; ja 0x63f8b8
 db 0Fh,0B6h,088h ; movzx ecx, byte ptr [eax + 0x63f900]
 dd offset loc_63f900
-db 0FFh,024h,08Dh,0F4h,0F8h,063h,00h ; jmp dword ptr [ecx*4 + 0x63f8f4]
+db 0FFh,024h,08Dh ; jmp dword ptr [ecx*4 + 0x63f8f4]
+dd offset jpt_63EA49
 loc_63ea50:
 mov eax, dword ptr [esp + 06Ch]
 push eax
@@ -336,7 +337,8 @@ sub eax, 0320h
 cmp eax, 3
 db 0Fh,087h,0DAh,0Ch,00h,00h ; ja 0x63f8b6
 mov ebx, dword ptr [esp + 074h]
-db 0FFh,024h,085h,014h,0F9h,063h,00h ; jmp dword ptr [eax*4 + 0x63f914]
+db 0FFh,024h,085h ; jmp dword ptr [eax*4 + 0x63f914]
+dd offset jpt_63EBE0
 loc_63ebe7:
 mov eax, dword ptr [esi + 8]
 mov cl, byte ptr [eax + 049h]
@@ -887,7 +889,8 @@ cmp eax, 018h
 db 0Fh,087h,0A1h,06h,00h,00h ; ja 0x63f8b6
 db 0Fh,0B6h,090h ; movzx edx, byte ptr [eax + 0x63f94c]
 dd offset loc_63f94c
-db 0FFh,024h,095h,024h,0F9h,063h,00h ; jmp dword ptr [edx*4 + 0x63f924]
+db 0FFh,024h,095h ; jmp dword ptr [edx*4 + 0x63f924]
+dd offset jpt_63F21C
 loc_63f223:
 mov eax, dword ptr [esi + 014h]
 mov ecx, dword ptr [esi + 0Ch]
@@ -1490,21 +1493,30 @@ pop esi
 mov dword ptr fs:[0], ecx
 add esp, 060h
 ret 4
-db 08Dh,049h,00h
+db 08Dh,049h,00h ; lea ecx, [ecx]
 jpt_63EA49:
 dd offset loc_63e9ed
-db 050h,0EAh,063h,00h,0B8h,0F8h,063h,00h
+dd offset loc_63ea50
+dd offset def_63EA49
 loc_63f900:
 db 00h,01h,01h,02h,02h,02h,00h,00h,02h,02h,00h,02h,02h,02h,02h,02h
 db 02h,02h,02h,00h
 jpt_63EBE0:
 dd offset loc_63ebe7
-db 039h,0EDh,063h,00h,0A5h,0EDh,063h,00h,058h,0EDh,063h,00h
+dd offset loc_63ed39
+dd offset loc_63eda5
+dd offset loc_63ed58
 jpt_63F21C:
 dd offset loc_63f68a
-db 0A3h,0F8h,063h,00h,0A2h,0F3h,063h,00h,074h,0F8h,063h,00h,023h,0F2h,063h,00h
-db 09Ch,0F8h,063h,00h,0E0h,0F2h,063h,00h,019h,0F3h,063h,00h,05Bh,0EBh,063h,00h
-db 0B6h,0F8h,063h,00h
+dd offset loc_63f8a3
+dd offset loc_63f3a2
+dd offset loc_63f874
+dd offset loc_63f223
+dd offset loc_63f89c
+dd offset loc_63f2e0
+dd offset loc_63f319
+dd offset loc_63eb5b
+dd offset def_63EBE0
 loc_63f94c:
 db 00h,01h,02h,03h,09h,04h,05h,01h,09h,09h,09h,09h,06h,09h,09h,07h
 db 09h,09h,09h,09h,09h,09h,09h,09h,08h,090h,090h,090h,090h,090h,090h,090h

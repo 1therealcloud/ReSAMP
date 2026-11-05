@@ -10,8 +10,8 @@ extern _ZN19CAEStreamingChannel14UpdatePlayTimeEv:near
 extern _ZN19CAEStreamingChannel16GetActiveTrackIDEv:near
 extern _ZN19CAEStreamingChannel17GetPlayingTrackIDEv:near
 extern _Znwj:near
-extern __imp_EnterCriticalSection:byte
-extern __imp_LeaveCriticalSection:byte
+extern __imp__EnterCriticalSection@4:byte
+extern __imp__LeaveCriticalSection@4:byte
 extern _eh_handler_4f1290:near
 extern sub_4f1de0:near
 extern sub_4f1ff0:near
@@ -95,7 +95,7 @@ lea eax, [esi + 038h]
 push edi
 push eax
 mov dword ptr [esp + 028h], eax
-call dword ptr ds:[__imp_EnterCriticalSection]
+call dword ptr ds:[__imp__EnterCriticalSection@4]
 mov cl, byte ptr [esi + 013h]
 mov ebx, dword ptr [esi + 020h]
 cmp ebx, -1
@@ -287,7 +287,7 @@ mov dword ptr [esi + 030h], ebx
 loc_4f1512:
 mov ecx, dword ptr [esp + 024h]
 push ecx
-call dword ptr ds:[__imp_LeaveCriticalSection]
+call dword ptr ds:[__imp__LeaveCriticalSection@4]
 pop edi
 pop ebx
 loc_4f151f:

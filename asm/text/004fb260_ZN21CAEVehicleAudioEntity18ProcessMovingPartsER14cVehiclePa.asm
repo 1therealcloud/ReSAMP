@@ -141,7 +141,8 @@ dd offset loc_4fb600
 push ebx
 push ebp
 push edi
-db 0FFh,024h,085h,0E8h,0B5h,04Fh,00h ; jmp dword ptr [eax*4 + 0x4fb5e8]
+db 0FFh,024h,085h ; jmp dword ptr [eax*4 + 0x4fb5e8]
+dd offset loc_4fb5e8
 loc_4fb368:
 fcomp qword ptr ds:[unk_859ef8]
 mov edi, 013h
@@ -321,11 +322,14 @@ loc_4fb5e1:
 pop esi
 pop ecx
 ret 4
-db 08Bh,0FFh
+mov edi, edi
 loc_4fb5e8:
 dd offset loc_4fb43b
-db 068h,0B3h,04Fh,00h,0D1h,0B3h,04Fh,00h,0Ah,0B5h,04Fh,00h,0A4h,0B4h,04Fh,00h
-db 0DCh,0B5h,04Fh,00h
+dd offset loc_4fb368
+dd offset loc_4fb3d1
+dd offset loc_4fb50a
+dd offset loc_4fb4a4
+dd offset loc_4fb5dc
 loc_4fb600:
 db 00h,05h,05h,05h,05h,05h,05h,05h,05h,05h,05h,05h,05h,05h,05h,05h
 db 05h,05h,05h,05h,05h,05h,05h,05h,05h,05h,05h,05h,05h,05h,05h,05h

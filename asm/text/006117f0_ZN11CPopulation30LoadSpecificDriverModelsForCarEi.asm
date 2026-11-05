@@ -24,7 +24,8 @@ cmp eax, 048h
 db 0Fh,087h,084h,00h,00h,00h ; ja 0x611886
 db 0Fh,0B6h,080h ; movzx eax, byte ptr [eax + 0x6118a8]
 dd offset loc_6118a8
-db 0FFh,024h,085h,088h,018h,061h,00h ; jmp dword ptr [eax*4 + 0x611888]
+db 0FFh,024h,085h ; jmp dword ptr [eax*4 + 0x611888]
+dd offset loc_611888
 loc_611810:
 push 0Ah
 push 017h
@@ -72,11 +73,16 @@ call near ptr _ZN10CStreaming12RequestModelEii
 add esp, 8
 loc_611886:
 ret
-db 090h
+nop
 loc_611888:
 dd offset loc_61185a
-db 02Dh,018h,061h,00h,06Ah,018h,061h,00h,07Ah,018h,061h,00h,01Dh,018h,061h,00h
-db 03Eh,018h,061h,00h,010h,018h,061h,00h,086h,018h,061h,00h
+dd offset loc_61182d
+dd offset loc_61186a
+dd offset loc_61187a
+dd offset loc_61181d
+dd offset loc_61183e
+dd offset loc_611810
+dd offset loc_611886
 loc_6118a8:
 db 00h,07h,07h,07h,07h,07h,07h,07h,07h,07h,07h,01h,07h,07h,02h,07h
 db 07h,07h,07h,03h,07h,07h,07h,07h,07h,07h,07h,07h,07h,01h,07h,07h

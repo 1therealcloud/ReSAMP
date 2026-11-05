@@ -6,8 +6,8 @@ assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
 extern ___doserrno:near
 extern __dosmaperr:near
 extern __errno:near
-extern __imp_GetLastError:byte
-extern __imp_ReadFile:byte
+extern __imp__GetLastError@0:byte
+extern __imp__ReadFile@20:byte
 extern __lseek_lk:near
 extern unk_c9c300:byte
 public __read_lk
@@ -77,10 +77,10 @@ push dword ptr [ebp + 010h]
 mov eax, dword ptr [edi]
 push edx
 push dword ptr [eax + esi*1]
-call dword ptr ds:[__imp_ReadFile]
+call dword ptr ds:[__imp__ReadFile@20]
 test eax, eax
 jne short loc_82b502
-call dword ptr ds:[__imp_GetLastError]
+call dword ptr ds:[__imp__GetLastError@0]
 push 5
 pop esi
 cmp eax, esi
@@ -158,10 +158,10 @@ lea eax, [ebp - 1]
 push eax
 mov eax, dword ptr [edi]
 push dword ptr [eax + esi*1]
-call dword ptr ds:[__imp_ReadFile]
+call dword ptr ds:[__imp__ReadFile@20]
 test eax, eax
 jne short loc_82b59d
-call dword ptr ds:[__imp_GetLastError]
+call dword ptr ds:[__imp__GetLastError@0]
 test eax, eax
 jne short loc_82b5e3
 loc_82b59d:

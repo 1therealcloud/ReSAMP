@@ -3,7 +3,7 @@
 option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
-extern __imp_DeleteCriticalSection:byte
+extern __imp__DeleteCriticalSection@4:byte
 extern __locktable:byte
 extern _free:near
 extern unk_8e32e0:byte
@@ -15,7 +15,7 @@ public loc_82ad04
 .text segment byte public use32 'CODE'
 __mtdeletelocks:
 push ebx
-mov ebx, dword ptr ds:[__imp_DeleteCriticalSection]
+mov ebx, dword ptr ds:[__imp__DeleteCriticalSection@4]
 push esi
 mov esi, offset __locktable
 push edi

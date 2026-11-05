@@ -56,7 +56,8 @@ loc_5310b0:
 cmp edi, 3
 db 077h,040h ; ja 0x5310f5
 loc_5310b5:
-db 0FFh,024h,0BDh,028h,011h,053h,00h ; jmp dword ptr [edi*4 + 0x531128]
+db 0FFh,024h,0BDh ; jmp dword ptr [edi*4 + 0x531128]
+dd offset loc_531128
 loc_5310bc:
 push 0
 call near ptr _ZN4CPad6GetPadEi
@@ -105,7 +106,16 @@ pop ecx
 ret 8
 loc_531128:
 dd offset loc_5310bc
-db 0BCh,010h,053h,00h,0CDh,010h,053h,00h,0E1h,010h,053h,00h,090h,090h,090h,090h
-db 090h,090h,090h,090h
+dd offset loc_5310bc
+dd offset loc_5310cd
+dd offset loc_5310e1
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
 .text ends
 end

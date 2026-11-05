@@ -75,6 +75,9 @@ loc_464785:
 mov ax, word ptr [esp]
 pop ecx
 ret
-db 0E4h,090h,090h,090h,090h
+in al, 090h
+nop
+nop
+nop
 .text ends
 end

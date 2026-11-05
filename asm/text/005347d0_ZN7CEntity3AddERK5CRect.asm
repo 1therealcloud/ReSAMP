@@ -196,7 +196,8 @@ and eax, 7
 dec eax
 cmp eax, 4
 db 0Fh,087h,0CBh,00h,00h,00h ; ja 0x534a9f
-db 0FFh,024h,085h,0CCh,04Ah,053h,00h ; jmp dword ptr [eax*4 + 0x534acc]
+db 0FFh,024h,085h ; jmp dword ptr [eax*4 + 0x534acc]
+dd offset loc_534acc
 loc_5349db:
 xor ecx, ecx
 test esi, esi
@@ -295,9 +296,12 @@ pop ebp
 pop ebx
 add esp, 018h
 ret 4
-db 090h
+nop
 loc_534acc:
 dd offset loc_5349db
-db 01Ah,04Ah,053h,00h,035h,04Ah,053h,00h,050h,04Ah,053h,00h,06Bh,04Ah,053h,00h
+dd offset loc_534a1a
+dd offset loc_534a35
+dd offset loc_534a50
+dd offset loc_534a6b
 .text ends
 end

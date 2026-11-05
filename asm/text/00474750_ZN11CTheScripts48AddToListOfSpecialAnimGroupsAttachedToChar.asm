@@ -5,6 +5,7 @@ option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
 extern _ZN11CTheScripts24ScriptAttachedAnimGroupsE:byte
 extern _ZN11CTheScripts28VehicleModelsBlockedByScriptE:byte
+extern _sub_402FCF:near
 extern unk_a44854:byte
 public _ZN11CTheScripts48AddToListOfSpecialAnimGroupsAttachedToCharModelsEiPc
 public loc_47476c
@@ -97,6 +98,6 @@ pop ebp
 pop ebx
 pop ecx
 ret
-db 0E9h,0E1h,0E7h,0F8h,0FFh
+jmp near ptr _sub_402FCF+18
 .text ends
 end

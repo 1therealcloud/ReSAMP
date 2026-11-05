@@ -58,7 +58,8 @@ cmp eax, 042h
 db 0Fh,087h,0BAh,00h,00h,00h ; ja 0x432c40
 db 0Fh,0B6h,080h ; movzx eax, byte ptr [eax + 0x432c64]
 dd offset loc_432c64
-db 0FFh,024h,085h,054h,02Ch,043h,00h ; jmp dword ptr [eax*4 + 0x432c54]
+db 0FFh,024h,085h ; jmp dword ptr [eax*4 + 0x432c54]
+dd offset loc_432c54
 loc_432b94:
 lea ecx, [esp + 8]
 push -1
@@ -146,10 +147,12 @@ xor al, al
 pop esi
 add esp, 024h
 ret
-db 08Dh,049h,00h
+db 08Dh,049h,00h ; lea ecx, [ecx]
 loc_432c54:
 dd offset loc_432b94
-db 031h,02Ch,043h,00h,0E7h,02Bh,043h,00h,040h,02Ch,043h,00h
+dd offset loc_432c31
+dd offset loc_432be7
+dd offset loc_432c40
 loc_432c64:
 db 00h,03h,00h,03h,03h,03h,01h,03h,03h,03h,01h,03h,03h,02h,03h,02h
 db 03h,03h,03h,03h,03h,03h,03h,03h,03h,03h,03h,03h,03h,03h,03h,03h

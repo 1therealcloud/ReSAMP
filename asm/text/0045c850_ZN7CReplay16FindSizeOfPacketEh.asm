@@ -22,7 +22,8 @@ _ZN7CReplay16FindSizeOfPacketEh:
 movzx eax, byte ptr [esp + 4]
 cmp eax, 013h
 db 077h,049h ; ja 0x45c8a3
-db 0FFh,024h,085h,0A8h,0C8h,045h,00h ; jmp dword ptr [eax*4 + 0x45c8a8]
+db 0FFh,024h,085h ; jmp dword ptr [eax*4 + 0x45c8a8]
+dd offset loc_45c8a8
 loc_45c861:
 mov eax, 4
 ret
@@ -59,14 +60,35 @@ ret
 loc_45c8a3:
 xor eax, eax
 ret
-db 08Bh,0FFh
+mov edi, edi
 loc_45c8a8:
 dd offset loc_45c861
-db 079h,0C8h,045h,00h,067h,0C8h,045h,00h,085h,0C8h,045h,00h,079h,0C8h,045h,00h
-db 07Fh,0C8h,045h,00h,061h,0C8h,045h,00h,085h,0C8h,045h,00h,061h,0C8h,045h,00h
-db 085h,0C8h,045h,00h,08Bh,0C8h,045h,00h,097h,0C8h,045h,00h,091h,0C8h,045h,00h
-db 061h,0C8h,045h,00h,061h,0C8h,045h,00h,067h,0C8h,045h,00h,067h,0C8h,045h,00h
-db 06Dh,0C8h,045h,00h,073h,0C8h,045h,00h,09Dh,0C8h,045h,00h,090h,090h,090h,090h
-db 090h,090h,090h,090h
+dd offset loc_45c879
+dd offset loc_45c867
+dd offset loc_45c885
+dd offset loc_45c879
+dd offset loc_45c87f
+dd offset loc_45c861
+dd offset loc_45c885
+dd offset loc_45c861
+dd offset loc_45c885
+dd offset loc_45c88b
+dd offset loc_45c897
+dd offset loc_45c891
+dd offset loc_45c861
+dd offset loc_45c861
+dd offset loc_45c867
+dd offset loc_45c867
+dd offset loc_45c86d
+dd offset loc_45c873
+dd offset loc_45c89d
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
 .text ends
 end

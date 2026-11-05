@@ -9,7 +9,6 @@ extern ??_R0?AVlength_error@std@@@8:byte
 extern ??_R0?AVlogic_error@std@@@8:byte
 extern ??_R0?AVout_of_range@std@@@8:byte
 extern ??_R0?AVtype_info@@@8:byte
-extern _ZN23CAEPedSpeechAudioEntity19IsPedFemaleForAudioEv:near
 extern __unlockexit_0:near
 extern _eh_unwind_405ec0_0:near
 extern _eh_unwind_405ec0_1:near
@@ -655,7 +654,13 @@ extern sub_82b69b:near
 extern sub_82b8eb:near
 extern sub_82c395:near
 extern sub_82e990:near
+extern sub_82eb93:near
 extern sub_82eccf:near
+extern sub_833804:near
+extern sub_834324:near
+extern sub_834379:near
+extern sub_836ece:near
+extern sub_836f15:near
 public unk_889520
 public unk_889d30
 public unk_88a540
@@ -1588,7 +1593,7 @@ public _eh_frames_4b1520
 public _eh_funcinfo_4b1520
 public _eh_frames_4b1740
 public _eh_funcinfo_4b1740
-.rdata segment byte public use32 READONLY 'CONST'
+.rdata segment para public use32 READONLY 'CONST'
 unk_889520:
 db 00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h
 db 00h,00h,080h,07Ch,029h,050h,021h,03Fh,055h,061h,030h,0F6h,09h,09h,021h,03Dh
@@ -2405,7 +2410,9 @@ db 0FFh,0FFh,0FFh,0FFh,00h,00h,00h,00h
 dd offset sub_82e990
 db 00h,00h,00h,00h
 unk_88c290:
-db 0FFh,0FFh,0FFh,0FFh,00h,00h,00h,00h,093h,0EBh,082h,00h,00h,00h,00h,00h
+db 0FFh,0FFh,0FFh,0FFh,00h,00h,00h,00h
+dd offset sub_82eb93
+db 00h,00h,00h,00h
 unk_88c2a0:
 db 0FFh,0FFh,0FFh,0FFh,00h,00h,00h,00h
 dd offset sub_82eccf
@@ -2674,10 +2681,9 @@ db 046h,052h,04Ch,00h,028h,0CDh,088h,00h,04Ch,055h,058h,00h,038h,035h,030h,00h
 db 00h,00h,00h,00h,031h,032h,035h,032h,00h,00h,00h,00h,0Ah,018h,00h,00h
 db 031h,038h,030h,061h,00h,00h,00h,00h
 dd offset aSpanish
-db 045h,053h,041h,00h,020h,0CDh,088h,00h
-dd offset _ZN23CAEPedSpeechAudioEntity19IsPedFemaleForAudioEv
-db 038h,035h,030h,00h,00h,00h,00h,00h,031h,032h,035h,032h,00h,00h,00h,00h
-db 09h,01Ch,00h,00h,031h,063h,030h,039h,00h,00h,00h,00h
+db 045h,053h,041h,00h,020h,0CDh,088h,00h,050h,041h,04Eh,00h,038h,035h,030h,00h
+db 00h,00h,00h,00h,031h,032h,035h,032h,00h,00h,00h,00h,09h,01Ch,00h,00h
+db 031h,063h,030h,039h,00h,00h,00h,00h
 dd offset aEnglish
 db 045h,04Eh,053h,00h,010h,0CDh,088h,00h,05Ah,041h,046h,00h,034h,033h,037h,00h
 db 00h,00h,00h,00h,031h,032h,035h,032h,00h,00h,00h,00h,0Ah,01Ch,00h,00h
@@ -3371,7 +3377,8 @@ db 0FFh,0FFh,0FFh,0FFh,00h,00h,00h,00h
 dd offset __unlockexit_0
 db 00h,00h,00h,00h
 unk_88db90:
-db 0FFh,0FFh,0FFh,0FFh,00h,00h,00h,00h,04h,038h,083h,00h
+db 0FFh,0FFh,0FFh,0FFh,00h,00h,00h,00h
+dd offset sub_833804
 aProgram:
 db 050h,072h,06Fh,067h,072h,061h,06Dh,03Ah,020h,00h,00h,00h
 aABufferOverrun:
@@ -3417,9 +3424,13 @@ db 00h,00h,00h,00h
 unk_88dd88:
 db 0FFh,0FFh,0FFh,0FFh,03h,03Ch,083h,00h,011h,03Ch,083h,00h,00h,00h,00h,00h
 unk_88dd98:
-db 0FFh,0FFh,0FFh,0FFh,00h,00h,00h,00h,024h,043h,083h,00h,00h,00h,00h,00h
+db 0FFh,0FFh,0FFh,0FFh,00h,00h,00h,00h
+dd offset sub_834324
+db 00h,00h,00h,00h
 unk_88dda8:
-db 0FFh,0FFh,0FFh,0FFh,00h,00h,00h,00h,079h,043h,083h,00h,00h,00h,00h,00h
+db 0FFh,0FFh,0FFh,0FFh,00h,00h,00h,00h
+dd offset sub_834379
+db 00h,00h,00h,00h
 unk_88ddb8:
 db 0FFh,0FFh,0FFh,0FFh,00h,00h,00h,00h,0A1h,044h,083h,00h,00h,00h,00h,00h
 unk_88ddc8:
@@ -3474,9 +3485,13 @@ db 0FFh,0FFh,0FFh,0FFh,00h,00h,00h,00h,0CBh,06Ah,083h,00h,00h,00h,00h,00h
 unk_88df08:
 db 0FFh,0FFh,0FFh,0FFh,0F6h,06Ch,083h,00h,0FAh,06Ch,083h,00h,00h,00h,00h,00h
 unk_88df18:
-db 0FFh,0FFh,0FFh,0FFh,00h,00h,00h,00h,0CEh,06Eh,083h,00h,00h,00h,00h,00h
+db 0FFh,0FFh,0FFh,0FFh,00h,00h,00h,00h
+dd offset sub_836ece
+db 00h,00h,00h,00h
 unk_88df28:
-db 0FFh,0FFh,0FFh,0FFh,00h,00h,00h,00h,015h,06Fh,083h,00h,00h,00h,00h,00h
+db 0FFh,0FFh,0FFh,0FFh,00h,00h,00h,00h
+dd offset sub_836f15
+db 00h,00h,00h,00h
 unk_88df38:
 db 0FFh,0FFh,0FFh,0FFh,058h,070h,083h,00h,05Ch,070h,083h,00h,00h,00h,00h,00h
 db 00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h

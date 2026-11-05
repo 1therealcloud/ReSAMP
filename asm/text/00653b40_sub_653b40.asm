@@ -26,7 +26,8 @@ call near ptr sub_5f3bc0
 add esp, 8
 cmp eax, 3
 db 077h,07Bh ; ja 0x653bd6
-db 0FFh,024h,085h,0F8h,03Bh,065h,00h ; jmp dword ptr [eax*4 + 0x653bf8]
+db 0FFh,024h,085h ; jmp dword ptr [eax*4 + 0x653bf8]
+dd offset loc_653bf8
 loc_653b62:
 mov esi, dword ptr [esi + 014h]
 mov ecx, dword ptr [esi]
@@ -79,10 +80,19 @@ mov dword ptr [ecx + 8], edx
 pop esi
 add esp, 0Ch
 ret
-db 08Dh,049h,00h
+db 08Dh,049h,00h ; lea ecx, [ecx]
 loc_653bf8:
 dd offset loc_653bbc
-db 062h,03Bh,065h,00h,06Ch,03Bh,065h,00h,0B2h,03Bh,065h,00h,090h,090h,090h,090h
-db 090h,090h,090h,090h
+dd offset loc_653b62
+dd offset loc_653b6c
+dd offset loc_653bb2
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
 .text ends
 end

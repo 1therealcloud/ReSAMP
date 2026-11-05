@@ -13,6 +13,7 @@ extern unk_887e10:byte
 extern unk_c9c400:byte
 public _floor
 public loc_821a24
+public loc_821a30
 public loc_821a83
 public loc_821aad
 public loc_821ab2
@@ -35,8 +36,8 @@ cmp ax, 07Fh
 loc_821a24:
 lea esp, [esp + 8]
 jne near ptr _floor_0
-jmp short L_821a30
-L_821a30:
+jmp short loc_821a30
+loc_821a30:
 movq xmm0, qword ptr [esp + 4]
 db 066h,0Fh,028h,015h ; movapd xmm2, xmmword ptr [0x887de0]
 dd offset unk_887de0

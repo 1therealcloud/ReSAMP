@@ -40,7 +40,8 @@ cmp eax, 014h
 db 0Fh,087h,0DDh,01h,00h,00h ; ja 0x4e4cd0
 db 0Fh,0B6h,080h ; movzx eax, byte ptr [eax + 0x4e4cf4]
 dd offset loc_4e4cf4
-db 0FFh,024h,085h,0DCh,04Ch,04Eh,00h ; jmp dword ptr [eax*4 + 0x4e4cdc]
+db 0FFh,024h,085h ; jmp dword ptr [eax*4 + 0x4e4cdc]
+dd offset loc_4e4cdc
 loc_4e4b01:
 push 015h
 call near ptr _ZN6CStats12GetStatValueEt
@@ -175,11 +176,14 @@ ret 4
 loc_4e4cd0:
 fld dword ptr ds:[fZero]
 ret 4
-db 08Dh,049h,00h
+db 08Dh,049h,00h ; lea ecx, [ecx]
 loc_4e4cdc:
 dd offset loc_4e4cb5
-db 0C7h,04Ch,04Eh,00h,01h,04Bh,04Eh,00h,0DBh,04Bh,04Eh,00h,0BEh,04Ch,04Eh,00h
-db 0D0h,04Ch,04Eh,00h
+dd offset loc_4e4cc7
+dd offset loc_4e4b01
+dd offset loc_4e4bdb
+dd offset loc_4e4cbe
+dd offset loc_4e4cd0
 loc_4e4cf4:
 db 00h,01h,05h,05h,05h,05h,05h,05h,05h,05h,05h,05h,05h,05h,05h,05h
 db 05h,02h,03h,05h,04h,090h,090h,090h,090h,090h,090h,090h

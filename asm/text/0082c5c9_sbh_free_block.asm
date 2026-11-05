@@ -3,8 +3,8 @@
 option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
-extern HeapFree:byte
-extern VirtualFree:byte
+extern __imp__HeapFree@12:byte
+extern __imp__VirtualFree@12:byte
 extern _memmove:near
 extern hHeap:byte
 extern unk_c9c2d8:byte
@@ -251,7 +251,7 @@ mov eax, dword ptr ds:[unk_c9c2d8]
 test eax, eax
 je near ptr loc_82c8ce
 mov ecx, dword ptr ds:[unk_c9c2f0]
-mov esi, dword ptr ds:[VirtualFree]
+mov esi, dword ptr ds:[__imp__VirtualFree@12]
 push 04000h
 shl ecx, 0Fh
 add ecx, dword ptr [eax + 0Ch]
@@ -288,7 +288,7 @@ mov eax, dword ptr ds:[unk_c9c2d8]
 push dword ptr [eax + 010h]
 push 0
 push dword ptr ds:[hHeap]
-call dword ptr ds:[HeapFree]
+call dword ptr ds:[__imp__HeapFree@12]
 mov eax, dword ptr ds:[unk_c9c2dc]
 mov edx, dword ptr ds:[unk_c9c2e0]
 lea eax, [eax + eax*4]

@@ -127,7 +127,8 @@ mov bl, byte ptr [edi]
 inc edi
 cmp eax, 0Bh
 db 0Fh,087h,073h,02h,00h,00h ; ja 0x8349bb
-db 0FFh,024h,085h,0ECh,04Ah,083h,00h ; jmp dword ptr [eax*4 + 0x834aec]
+db 0FFh,024h,085h ; jmp dword ptr [eax*4 + 0x834aec]
+dd offset loc_834aec
 loc_83474f:
 cmp bl, 031h
 jl short loc_834760
@@ -516,8 +517,16 @@ leave
 ret
 loc_834aec:
 dd offset loc_83474f
-db 0A2h,047h,083h,00h,03h,048h,083h,00h,02Eh,048h,083h,00h,069h,048h,083h,00h
-db 0C1h,048h,083h,00h,0E1h,048h,083h,00h,06Eh,049h,083h,00h,019h,049h,083h,00h
-db 0D3h,049h,083h,00h,0BBh,049h,083h,00h,08Bh,049h,083h,00h
+dd offset loc_8347a2
+dd offset loc_834803
+dd offset loc_83482e
+dd offset loc_834869
+dd offset loc_8348c1
+dd offset loc_8348e1
+dd offset loc_83496e
+dd offset loc_834919
+dd offset loc_8349d3
+dd offset loc_8349bb
+dd offset loc_83498b
 .text ends
 end

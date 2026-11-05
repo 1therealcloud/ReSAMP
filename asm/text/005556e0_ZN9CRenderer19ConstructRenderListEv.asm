@@ -39,6 +39,7 @@ extern unk_b76874:byte
 extern unk_b76878:byte
 extern unk_b7c548:byte
 extern unk_c8e0e0:byte
+extern unk_c900c8:byte
 public _ZN9CRenderer19ConstructRenderListEv
 public loc_5556f3
 public loc_5556f8
@@ -214,7 +215,7 @@ fstp dword ptr ds:[unk_b7684c]
 fld dword ptr [ecx + 084h]
 mov dword ptr ds:[unk_b745d0], offset unk_c8e0e0
 fstp dword ptr ds:[_ZN9CRenderer16ms_fFarClipPlaneE]
-mov dword ptr ds:[unk_b745cc], 0C900C8h
+mov dword ptr ds:[unk_b745cc], offset unk_c900c8
 call near ptr _ZN9CRenderer9ScanWorldEv
 call near ptr _ZN9CRenderer21ProcessLodRenderListsEv
 pop esi

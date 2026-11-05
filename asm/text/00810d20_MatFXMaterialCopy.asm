@@ -107,7 +107,8 @@ mov esi, 4
 dec eax
 cmp eax, esi
 db 0Fh,087h,040h,03h,00h,00h ; ja 0x811103
-db 0FFh,024h,085h,034h,011h,081h,00h ; jmp dword ptr [eax*4 + 0x811134]
+db 0FFh,024h,085h ; jmp dword ptr [eax*4 + 0x811134]
+dd offset loc_811134
 loc_810dca:
 push 1
 push edi
@@ -426,10 +427,20 @@ and ecx, 0FFh
 lea ecx, [ecx + ecx*2]
 lea eax, [edx + ecx*8]
 jmp short loc_8110f2
-db 090h
+nop
 loc_811134:
 dd offset loc_810dca
-db 03Ch,0Eh,081h,00h,03h,011h,081h,00h,09Eh,0Fh,081h,00h,092h,010h,081h,00h
-db 090h,090h,090h,090h,090h,090h,090h,090h
+dd offset loc_810e3c
+dd offset loc_811103
+dd offset loc_810f9e
+dd offset loc_811092
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
 .text ends
 end

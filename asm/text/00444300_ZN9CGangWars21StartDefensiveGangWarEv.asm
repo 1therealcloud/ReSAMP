@@ -110,7 +110,8 @@ add esp, 01Ch
 cmp ecx, 4
 mov dword ptr ds:[_ZN9CGangWars9RadarBlipE], eax
 db 077h,013h ; ja 0x444400
-db 0FFh,024h,08Dh,094h,044h,044h,00h ; jmp dword ptr [ecx*4 + 0x444494]
+db 0FFh,024h,08Dh ; jmp dword ptr [ecx*4 + 0x444494]
+dd offset loc_444494
 loc_4443f4:
 push 03Bh
 jmp short loc_444402
@@ -162,7 +163,17 @@ add esp, 010h
 ret
 loc_444494:
 dd offset loc_4443f4
-db 00h,044h,044h,00h,0FCh,043h,044h,00h,0F8h,043h,044h,00h,0FCh,043h,044h,00h
-db 090h,090h,090h,090h,090h,090h,090h,090h
+dd offset loc_444400
+dd offset loc_4443fc
+dd offset loc_4443f8
+dd offset loc_4443fc
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
 .text ends
 end

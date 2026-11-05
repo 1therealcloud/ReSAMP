@@ -82,7 +82,8 @@ mov eax, dword ptr [esp + 4]
 fld dword ptr ds:[fOne]
 cmp eax, 0Fh
 db 0Fh,087h,055h,04h,00h,00h ; ja 0x559f58
-db 0FFh,024h,085h,05Ch,09Fh,055h,00h ; jmp dword ptr [eax*4 + 0x559f5c]
+db 0FFh,024h,085h ; jmp dword ptr [eax*4 + 0x559f5c]
+dd offset loc_559f5c
 loc_559b0a:
 fstp st(0)
 fld dword ptr ds:[unk_b793d4]
@@ -357,12 +358,27 @@ fstp st(0)
 fld dword ptr ds:[unk_8cde58]
 loc_559f58:
 ret
-db 08Dh,049h,00h
+db 08Dh,049h,00h ; lea ecx, [ecx]
 loc_559f5c:
 dd offset loc_559b0a
-db 041h,09Bh,055h,00h,0B3h,09Bh,055h,00h,025h,09Ch,055h,00h,061h,09Ch,055h,00h
-db 0C5h,09Ch,055h,00h,062h,09Dh,055h,00h,0C9h,09Dh,055h,00h,0E4h,09Dh,055h,00h
-db 05h,09Eh,055h,00h,01Ah,09Eh,055h,00h,023h,09Eh,055h,00h,04Fh,09Eh,055h,00h
-db 07Bh,09Eh,055h,00h,0A7h,09Eh,055h,00h,0F9h,09Eh,055h,00h,090h,090h,090h,090h
+dd offset loc_559b41
+dd offset loc_559bb3
+dd offset loc_559c25
+dd offset loc_559c61
+dd offset loc_559cc5
+dd offset loc_559d62
+dd offset loc_559dc9
+dd offset loc_559de4
+dd offset loc_559e05
+dd offset loc_559e1a
+dd offset loc_559e23
+dd offset loc_559e4f
+dd offset loc_559e7b
+dd offset loc_559ea7
+dd offset loc_559ef9
+nop
+nop
+nop
+nop
 .text ends
 end

@@ -3,7 +3,7 @@
 option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
-extern GetSystemTimeAsFileTime:byte
+extern __imp__GetSystemTimeAsFileTime@4:byte
 extern _div64:near
 public _time
 public loc_82413d
@@ -15,7 +15,7 @@ push ecx
 push ecx
 lea eax, [ebp - 8]
 push eax
-call dword ptr ds:[GetSystemTimeAsFileTime]
+call dword ptr ds:[__imp__GetSystemTimeAsFileTime@4]
 mov eax, dword ptr [ebp - 8]
 mov ecx, dword ptr [ebp - 4]
 push 0

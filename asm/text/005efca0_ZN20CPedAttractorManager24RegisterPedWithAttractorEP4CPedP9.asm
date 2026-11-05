@@ -61,7 +61,8 @@ db 0Fh,085h,0F4h,00h,00h,00h ; jne 0x5efde5
 movzx eax, byte ptr [edi + 034h]
 cmp eax, 9
 db 0Fh,087h,0E7h,00h,00h,00h ; ja 0x5efde5
-db 0FFh,024h,085h,0F0h,0FDh,05Eh,00h ; jmp dword ptr [eax*4 + 0x5efdf0]
+db 0FFh,024h,085h ; jmp dword ptr [eax*4 + 0x5efdf0]
+dd offset loc_5efdf0
 loc_5efd05:
 mov eax, dword ptr [esp + 020h]
 push esi
@@ -195,11 +196,25 @@ pop esi
 xor eax, eax
 pop ebx
 ret 010h
-db 08Bh,0FFh
+mov edi, edi
 loc_5efdf0:
 dd offset loc_5efd1c
-db 05h,0FDh,05Eh,00h,036h,0FDh,05Eh,00h,050h,0FDh,05Eh,00h,06Ah,0FDh,05Eh,00h
-db 06Fh,0FDh,05Eh,00h,089h,0FDh,05Eh,00h,0A3h,0FDh,05Eh,00h,0ABh,0FDh,05Eh,00h
-db 0C8h,0FDh,05Eh,00h,090h,090h,090h,090h,090h,090h,090h,090h
+dd offset loc_5efd05
+dd offset loc_5efd36
+dd offset loc_5efd50
+dd offset loc_5efd6a
+dd offset loc_5efd6f
+dd offset loc_5efd89
+dd offset loc_5efda3
+dd offset loc_5efdab
+dd offset loc_5efdc8
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
 .text ends
 end

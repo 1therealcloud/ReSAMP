@@ -26,7 +26,8 @@ mov eax, dword ptr [esi]
 dec eax
 cmp eax, 3
 db 0Fh,087h,081h,00h,00h,00h ; ja 0x7eceb6
-db 0FFh,024h,085h,0E0h,0CEh,07Eh,00h ; jmp dword ptr [eax*4 + 0x7ecee0]
+db 0FFh,024h,085h ; jmp dword ptr [eax*4 + 0x7ecee0]
+dd offset loc_7ecee0
 loc_7ece3c:
 mov eax, dword ptr [esi + 0Ch]
 mov ecx, dword ptr ds:[_RwEngineInstance]
@@ -92,9 +93,11 @@ pop edi
 pop esi
 add esp, 8
 ret
-db 08Bh,0FFh
+mov edi, edi
 loc_7ecee0:
 dd offset loc_7ece89
-db 03Ch,0CEh,07Eh,00h,058h,0CEh,07Eh,00h,079h,0CEh,07Eh,00h
+dd offset loc_7ece3c
+dd offset loc_7ece58
+dd offset loc_7ece79
 .text ends
 end

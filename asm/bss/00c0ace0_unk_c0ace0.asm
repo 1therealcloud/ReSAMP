@@ -181,7 +181,8 @@ public unk_c10298
 public unk_c1029c
 public unk_c102a0
 public g_boneNodeMan
-_BSS segment byte public use32 'BSS'
+public unk_c1542c
+_BSS segment para public use32 'BSS'
 unk_c0ace0:
 db 8 dup (?)
 unk_c0ace8:
@@ -538,5 +539,7 @@ unk_c102a0:
 db 1408 dup (?)
 g_boneNodeMan:
 db 19468 dup (?)
+unk_c1542c:
+db 4 dup (?)
 _BSS ends
 end

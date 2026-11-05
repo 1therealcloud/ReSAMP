@@ -46,7 +46,8 @@ mov ecx, dword ptr [esp + 8]
 add ecx, -016h
 cmp ecx, 017h
 db 0Fh,087h,0A0h,02h,00h,00h ; ja 0x50523f
-db 0FFh,024h,08Dh,044h,052h,050h,00h ; jmp dword ptr [ecx*4 + 0x505244]
+db 0FFh,024h,08Dh ; jmp dword ptr [ecx*4 + 0x505244]
+dd offset weaponSoundss
 loc_504fa6:
 mov ecx, dword ptr [esp + 010h]
 push 03F800000h
@@ -311,15 +312,43 @@ call near ptr _ZN20CAEWeaponAudioEntity15PlayGoggleSoundEsi
 loc_50523f:
 pop esi
 ret 0Ch
-db 090h
+nop
 weaponSoundss:
 dd offset loc_504fa6
-db 0F4h,04Fh,050h,00h,0CDh,04Fh,050h,00h,08h,051h,050h,00h,01Bh,051h,050h,00h
-db 08h,051h,050h,00h,045h,050h,050h,00h,093h,050h,050h,00h,01Eh,050h,050h,00h
-db 01Eh,050h,050h,00h,06Ch,050h,050h,00h,0E1h,050h,050h,00h,0BAh,050h,050h,00h
-db 03Fh,052h,050h,00h,03Fh,052h,050h,00h,042h,051h,050h,00h,020h,052h,050h,00h
-db 03Fh,052h,050h,00h,0F6h,051h,050h,00h,076h,051h,050h,00h,0ABh,051h,050h,00h
-db 0E0h,051h,050h,00h,031h,052h,050h,00h,031h,052h,050h,00h,090h,090h,090h,090h
-db 090h,090h,090h,090h,090h,090h,090h,090h
+dd offset loc_504ff4
+dd offset loc_504fcd
+dd offset loc_505108
+dd offset loc_50511b
+dd offset loc_505108
+dd offset loc_505045
+dd offset loc_505093
+dd offset loc_50501e
+dd offset loc_50501e
+dd offset loc_50506c
+dd offset loc_5050e1
+dd offset loc_5050ba
+dd offset loc_50523f
+dd offset loc_50523f
+dd offset loc_505142
+dd offset loc_505220
+dd offset loc_50523f
+dd offset loc_5051f6
+dd offset loc_505176
+dd offset loc_5051ab
+dd offset loc_5051e0
+dd offset loc_505231
+dd offset loc_505231
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
 .text ends
 end

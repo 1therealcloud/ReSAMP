@@ -4,8 +4,8 @@ option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
 extern _ZN19CAESmoothFadeThread14SmoothFadeProcEPv:near
-extern __imp_CreateThread:byte
-extern __imp_SetThreadPriority:byte
+extern __imp__CreateThread@24:byte
+extern __imp__SetThreadPriority@8:byte
 public _ZN19CAESmoothFadeThread10InitialiseEv
 public loc_4eeed0
 public loc_4eef01
@@ -31,7 +31,7 @@ push esi
 push offset _ZN19CAESmoothFadeThread14SmoothFadeProcEPv
 push ebx
 push ebx
-call dword ptr ds:[__imp_CreateThread]
+call dword ptr ds:[__imp__CreateThread@24]
 cmp eax, -1
 mov dword ptr [esi], eax
 jne short loc_4eef01
@@ -43,7 +43,7 @@ ret
 loc_4eef01:
 push ebx
 push eax
-call dword ptr ds:[__imp_SetThreadPriority]
+call dword ptr ds:[__imp__SetThreadPriority@8]
 mov al, 1
 mov byte ptr [esi + 0814h], bl
 mov byte ptr [esi + 0808h], al

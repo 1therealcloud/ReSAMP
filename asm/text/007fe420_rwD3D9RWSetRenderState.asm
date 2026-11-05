@@ -131,7 +131,8 @@ dec ecx
 push edi
 cmp ecx, 01Dh
 db 0Fh,087h,0BEh,05h,00h,00h ; ja 0x7fe9f2
-db 0FFh,024h,08Dh,0F8h,0E9h,07Fh,00h ; jmp dword ptr [ecx*4 + 0x7fe9f8]
+db 0FFh,024h,08Dh ; jmp dword ptr [ecx*4 + 0x7fe9f8]
+dd offset loc_7fe9f8
 loc_7fe43b:
 mov eax, dword ptr [esp + 010h]
 mov edi, 1
@@ -625,16 +626,37 @@ loc_7fe9f2:
 pop edi
 pop ebx
 ret
-db 08Dh,049h,00h
+db 08Dh,049h,00h ; lea ecx, [ecx]
 loc_7fe9f8:
 dd offset loc_7fe7d1
-db 0DEh,0E6h,07Fh,00h,048h,0E7h,07Fh,00h,083h,0E7h,07Fh,00h,0CFh,0E8h,07Fh,00h
-db 0F2h,0E7h,07Fh,00h,09Fh,0E8h,07Fh,00h,0E2h,0E7h,07Fh,00h,0C1h,0E7h,07Fh,00h
-db 02h,0E8h,07Fh,00h,051h,0E8h,07Fh,00h,0AFh,0E8h,07Fh,00h,0BFh,0E8h,07Fh,00h
-db 03Bh,0E4h,07Fh,00h,0CDh,0E4h,07Fh,00h,015h,0E5h,07Fh,00h,080h,0E6h,07Fh,00h
-db 0F2h,0E9h,07Fh,00h,0F2h,0E9h,07Fh,00h,0DDh,0E8h,07Fh,00h,0EDh,0E8h,07Fh,00h
-db 0FDh,0E8h,07Fh,00h,0Dh,0E9h,07Fh,00h,01Dh,0E9h,07Fh,00h,02Dh,0E9h,07Fh,00h
-db 03Dh,0E9h,07Fh,00h,04Dh,0E9h,07Fh,00h,05Dh,0E9h,07Fh,00h,06Dh,0E9h,07Fh,00h
-db 0DEh,0E9h,07Fh,00h
+dd offset loc_7fe6de
+dd offset loc_7fe748
+dd offset loc_7fe783
+dd offset loc_7fe8cf
+dd offset loc_7fe7f2
+dd offset loc_7fe89f
+dd offset loc_7fe7e2
+dd offset loc_7fe7c1
+dd offset loc_7fe802
+dd offset loc_7fe851
+dd offset loc_7fe8af
+dd offset loc_7fe8bf
+dd offset loc_7fe43b
+dd offset loc_7fe4cd
+dd offset loc_7fe515
+dd offset loc_7fe680
+dd offset loc_7fe9f2
+dd offset loc_7fe9f2
+dd offset loc_7fe8dd
+dd offset loc_7fe8ed
+dd offset loc_7fe8fd
+dd offset loc_7fe90d
+dd offset loc_7fe91d
+dd offset loc_7fe92d
+dd offset loc_7fe93d
+dd offset loc_7fe94d
+dd offset loc_7fe95d
+dd offset loc_7fe96d
+dd offset loc_7fe9de
 .text ends
 end

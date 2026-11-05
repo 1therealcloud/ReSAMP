@@ -17,6 +17,7 @@ public loc_4610cb
 public loc_4610dc
 public loc_4610e4
 public loc_4610ec
+public loc_4610f7
 .text segment byte public use32 'CODE'
 _ZN11CRoadBlocks28ClearSpaceForRoadBlockObjectE7CVectorS0_:
 sub esp, 0Ch
@@ -109,6 +110,8 @@ xor al, al
 pop esi
 add esp, 0Ch
 ret
-db 090h,090h,090h,090h,090h,090h,090h,090h,090h,090h,090h,090h
+db 090h,090h,090h
+loc_4610f7:
+db 090h,090h,090h,090h,090h,090h,090h,090h,090h
 .text ends
 end

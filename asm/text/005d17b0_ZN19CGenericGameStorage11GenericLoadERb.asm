@@ -168,7 +168,8 @@ test eax, eax
 db 0Fh,085h,0CEh,01h,00h,00h ; jne 0x5d1a67
 cmp ebx, 01Bh
 db 0Fh,087h,031h,01h,00h,00h ; ja 0x5d19d3
-db 0FFh,024h,09Dh,00h,01Bh,05Dh,00h ; jmp dword ptr [ebx*4 + 0x5d1b00]
+db 0FFh,024h,09Dh ; jmp dword ptr [ebx*4 + 0x5d1b00]
+dd offset loc_5d1b00
 loc_5d18a9:
 lea ecx, [esp + 0154h]
 call near ptr _ZN29CSimpleVariablesSaveStructure9ConstructEv
@@ -370,15 +371,35 @@ loc_5d1af5:
 mov edx, dword ptr ds:[_ZN19CGenericGameStorage13ms_FileHandleE]
 push edx
 jmp short loc_5d1ab2
-db 08Bh,0FFh
+mov edi, edi
 loc_5d1b00:
 dd offset loc_5d18a9
-db 0F0h,018h,05Dh,00h,0FAh,018h,05Dh,00h,011h,019h,05Dh,00h,01Bh,019h,05Dh,00h
-db 025h,019h,05Dh,00h,034h,019h,05Dh,00h,0D3h,019h,05Dh,00h,03Eh,019h,05Dh,00h
-db 048h,019h,05Dh,00h,052h,019h,05Dh,00h,059h,019h,05Dh,00h,060h,019h,05Dh,00h
-db 0D3h,019h,05Dh,00h,0D3h,019h,05Dh,00h,067h,019h,05Dh,00h,081h,019h,05Dh,00h
-db 088h,019h,05Dh,00h,08Fh,019h,05Dh,00h,096h,019h,05Dh,00h,09Dh,019h,05Dh,00h
-db 0A4h,019h,05Dh,00h,0ABh,019h,05Dh,00h,0B2h,019h,05Dh,00h,0B9h,019h,05Dh,00h
-db 0C0h,019h,05Dh,00h,0C7h,019h,05Dh,00h,0CEh,019h,05Dh,00h
+dd offset loc_5d18f0
+dd offset loc_5d18fa
+dd offset loc_5d1911
+dd offset loc_5d191b
+dd offset loc_5d1925
+dd offset loc_5d1934
+dd offset loc_5d19d3
+dd offset loc_5d193e
+dd offset loc_5d1948
+dd offset loc_5d1952
+dd offset loc_5d1959
+dd offset loc_5d1960
+dd offset loc_5d19d3
+dd offset loc_5d19d3
+dd offset loc_5d1967
+dd offset loc_5d1981
+dd offset loc_5d1988
+dd offset loc_5d198f
+dd offset loc_5d1996
+dd offset loc_5d199d
+dd offset loc_5d19a4
+dd offset loc_5d19ab
+dd offset loc_5d19b2
+dd offset loc_5d19b9
+dd offset loc_5d19c0
+dd offset loc_5d19c7
+dd offset loc_5d19ce
 .text ends
 end

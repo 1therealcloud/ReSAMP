@@ -1485,6 +1485,22 @@ extern _eh_unwind_63c240_0:near
 extern _eh_unwind_63c2c0_0:near
 extern _eh_unwind_63c340_0:near
 extern _eh_unwind_63c340_1:near
+extern _eh_unwind_63c460_0:near
+extern _eh_unwind_63c670_0:near
+extern loc_4f3a15:near
+extern loc_4f3aad:near
+extern loc_4f44b3:near
+extern loc_4f44bf:near
+extern loc_5ed0a3:near
+extern loc_5ed0af:near
+extern loc_5ed388:near
+extern loc_5ed394:near
+extern loc_5ed643:near
+extern loc_5ed64f:near
+extern loc_5ed92a:near
+extern loc_5ed936:near
+extern loc_5edbe3:near
+extern loc_5edbef:near
 extern sub_4f4130:near
 extern sub_4f4230:near
 extern sub_4f42a0:near
@@ -2926,7 +2942,11 @@ public _eh_funcinfo_63c240
 public _eh_frames_63c2c0
 public _eh_funcinfo_63c2c0
 public _eh_frames_63c340
-.rdata segment byte public use32 READONLY 'CONST'
+public _eh_funcinfo_63c340
+public _eh_frames_63c460
+public _eh_funcinfo_63c460
+public _eh_frames_63c670
+.rdata segment para public use32 READONLY 'CONST'
 _eh_frames_4b17f0:
 db 0FFh,0FFh,0FFh,0FFh
 dd offset _eh_unwind_4b17f0_0
@@ -4652,12 +4672,15 @@ _eh_frames_4f39c0:
 db 0FFh,0FFh,0FFh,0FFh,00h,00h,00h,00h,0FFh,0FFh,0FFh,0FFh,00h,00h,00h,00h
 db 01h,00h,00h,00h,00h,00h,00h,00h,01h,00h,00h,00h,00h,00h,00h,00h
 unk_893548:
-db 00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,0ADh,03Ah,04Fh,00h
+db 00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h
+dd offset loc_4f3aad
 unk_893558:
-db 00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,015h,03Ah,04Fh,00h
+db 00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h
+dd offset loc_4f3a15
 db 02h,00h,00h,00h,02h,00h,00h,00h,03h,00h,00h,00h,01h,00h,00h,00h
-db 048h,035h,089h,00h,00h,00h,00h,00h,00h,00h,00h,00h,03h,00h,00h,00h
-db 01h,00h,00h,00h,058h,035h,089h,00h
+dd offset unk_893548
+db 00h,00h,00h,00h,00h,00h,00h,00h,03h,00h,00h,00h,01h,00h,00h,00h
+dd offset unk_893558
 _eh_funcinfo_4f39c0:
 db 020h,05h,093h,019h,04h,00h,00h,00h
 dd offset _eh_frames_4f39c0
@@ -4712,12 +4735,15 @@ _eh_frames_4f4320:
 db 0FFh,0FFh,0FFh,0FFh,00h,00h,00h,00h,0FFh,0FFh,0FFh,0FFh,00h,00h,00h,00h
 db 0FFh,0FFh,0FFh,0FFh,00h,00h,00h,00h,0FFh,0FFh,0FFh,0FFh,00h,00h,00h,00h
 unk_8936ac:
-db 00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,0B3h,044h,04Fh,00h
+db 00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h
+dd offset loc_4f44b3
 unk_8936bc:
-db 00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,0BFh,044h,04Fh,00h
+db 00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h
+dd offset loc_4f44bf
 db 00h,00h,00h,00h,00h,00h,00h,00h,01h,00h,00h,00h,01h,00h,00h,00h
-db 0ACh,036h,089h,00h,02h,00h,00h,00h,02h,00h,00h,00h,03h,00h,00h,00h
-db 01h,00h,00h,00h,0BCh,036h,089h,00h
+dd offset unk_8936ac
+db 02h,00h,00h,00h,02h,00h,00h,00h,03h,00h,00h,00h,01h,00h,00h,00h
+dd offset unk_8936bc
 _eh_funcinfo_4f4320:
 db 020h,05h,093h,019h,04h,00h,00h,00h
 dd offset _eh_frames_4f4320
@@ -6046,12 +6072,15 @@ _eh_frames_5ecf10:
 db 0FFh,0FFh,0FFh,0FFh,00h,00h,00h,00h,0FFh,0FFh,0FFh,0FFh,00h,00h,00h,00h
 db 0FFh,0FFh,0FFh,0FFh,00h,00h,00h,00h,0FFh,0FFh,0FFh,0FFh,00h,00h,00h,00h
 unk_895070:
-db 00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,0A3h,0D0h,05Eh,00h
+db 00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h
+dd offset loc_5ed0a3
 unk_895080:
-db 00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,0AFh,0D0h,05Eh,00h
+db 00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h
+dd offset loc_5ed0af
 db 00h,00h,00h,00h,00h,00h,00h,00h,01h,00h,00h,00h,01h,00h,00h,00h
-db 070h,050h,089h,00h,02h,00h,00h,00h,02h,00h,00h,00h,03h,00h,00h,00h
-db 01h,00h,00h,00h,080h,050h,089h,00h
+dd offset unk_895070
+db 02h,00h,00h,00h,02h,00h,00h,00h,03h,00h,00h,00h,01h,00h,00h,00h
+dd offset unk_895080
 _eh_funcinfo_5ecf10:
 db 020h,05h,093h,019h,04h,00h,00h,00h
 dd offset _eh_frames_5ecf10
@@ -6060,12 +6089,15 @@ _eh_frames_5ed1b0:
 db 0FFh,0FFh,0FFh,0FFh,00h,00h,00h,00h,0FFh,0FFh,0FFh,0FFh,00h,00h,00h,00h
 db 0FFh,0FFh,0FFh,0FFh,00h,00h,00h,00h,0FFh,0FFh,0FFh,0FFh,00h,00h,00h,00h
 unk_8950f4:
-db 00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,088h,0D3h,05Eh,00h
+db 00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h
+dd offset loc_5ed388
 unk_895104:
-db 00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,094h,0D3h,05Eh,00h
+db 00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h
+dd offset loc_5ed394
 db 00h,00h,00h,00h,00h,00h,00h,00h,01h,00h,00h,00h,01h,00h,00h,00h
-db 0F4h,050h,089h,00h,02h,00h,00h,00h,02h,00h,00h,00h,03h,00h,00h,00h
-db 01h,00h,00h,00h,04h,051h,089h,00h
+dd offset unk_8950f4
+db 02h,00h,00h,00h,02h,00h,00h,00h,03h,00h,00h,00h,01h,00h,00h,00h
+dd offset unk_895104
 _eh_funcinfo_5ed1b0:
 db 020h,05h,093h,019h,04h,00h,00h,00h
 dd offset _eh_frames_5ed1b0
@@ -6074,12 +6106,15 @@ _eh_frames_5ed4b0:
 db 0FFh,0FFh,0FFh,0FFh,00h,00h,00h,00h,0FFh,0FFh,0FFh,0FFh,00h,00h,00h,00h
 db 0FFh,0FFh,0FFh,0FFh,00h,00h,00h,00h,0FFh,0FFh,0FFh,0FFh,00h,00h,00h,00h
 unk_895178:
-db 00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,043h,0D6h,05Eh,00h
+db 00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h
+dd offset loc_5ed643
 unk_895188:
-db 00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,04Fh,0D6h,05Eh,00h
+db 00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h
+dd offset loc_5ed64f
 db 00h,00h,00h,00h,00h,00h,00h,00h,01h,00h,00h,00h,01h,00h,00h,00h
-db 078h,051h,089h,00h,02h,00h,00h,00h,02h,00h,00h,00h,03h,00h,00h,00h
-db 01h,00h,00h,00h,088h,051h,089h,00h
+dd offset unk_895178
+db 02h,00h,00h,00h,02h,00h,00h,00h,03h,00h,00h,00h,01h,00h,00h,00h
+dd offset unk_895188
 _eh_funcinfo_5ed4b0:
 db 020h,05h,093h,019h,04h,00h,00h,00h
 dd offset _eh_frames_5ed4b0
@@ -6088,12 +6123,15 @@ _eh_frames_5ed750:
 db 0FFh,0FFh,0FFh,0FFh,00h,00h,00h,00h,0FFh,0FFh,0FFh,0FFh,00h,00h,00h,00h
 db 0FFh,0FFh,0FFh,0FFh,00h,00h,00h,00h,0FFh,0FFh,0FFh,0FFh,00h,00h,00h,00h
 unk_8951fc:
-db 00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,02Ah,0D9h,05Eh,00h
+db 00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h
+dd offset loc_5ed92a
 unk_89520c:
-db 00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,036h,0D9h,05Eh,00h
+db 00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h
+dd offset loc_5ed936
 db 00h,00h,00h,00h,00h,00h,00h,00h,01h,00h,00h,00h,01h,00h,00h,00h
-db 0FCh,051h,089h,00h,02h,00h,00h,00h,02h,00h,00h,00h,03h,00h,00h,00h
-db 01h,00h,00h,00h,0Ch,052h,089h,00h
+dd offset unk_8951fc
+db 02h,00h,00h,00h,02h,00h,00h,00h,03h,00h,00h,00h,01h,00h,00h,00h
+dd offset unk_89520c
 _eh_funcinfo_5ed750:
 db 020h,05h,093h,019h,04h,00h,00h,00h
 dd offset _eh_frames_5ed750
@@ -6102,12 +6140,15 @@ _eh_frames_5eda50:
 db 0FFh,0FFh,0FFh,0FFh,00h,00h,00h,00h,0FFh,0FFh,0FFh,0FFh,00h,00h,00h,00h
 db 0FFh,0FFh,0FFh,0FFh,00h,00h,00h,00h,0FFh,0FFh,0FFh,0FFh,00h,00h,00h,00h
 unk_895280:
-db 00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,0E3h,0DBh,05Eh,00h
+db 00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h
+dd offset loc_5edbe3
 unk_895290:
-db 00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,0EFh,0DBh,05Eh,00h
+db 00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h
+dd offset loc_5edbef
 db 00h,00h,00h,00h,00h,00h,00h,00h,01h,00h,00h,00h,01h,00h,00h,00h
-db 080h,052h,089h,00h,02h,00h,00h,00h,02h,00h,00h,00h,03h,00h,00h,00h
-db 01h,00h,00h,00h,090h,052h,089h,00h
+dd offset unk_895280
+db 02h,00h,00h,00h,02h,00h,00h,00h,03h,00h,00h,00h,01h,00h,00h,00h
+dd offset unk_895290
 _eh_funcinfo_5eda50:
 db 020h,05h,093h,019h,04h,00h,00h,00h
 dd offset _eh_frames_5eda50
@@ -9532,5 +9573,19 @@ db 0FFh,0FFh,0FFh,0FFh
 dd offset _eh_unwind_63c340_0
 db 00h,00h,00h,00h
 dd offset _eh_unwind_63c340_1
+_eh_funcinfo_63c340:
+db 020h,05h,093h,019h,02h,00h,00h,00h
+dd offset _eh_frames_63c340
+db 00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h
+_eh_frames_63c460:
+db 0FFh,0FFh,0FFh,0FFh
+dd offset _eh_unwind_63c460_0
+_eh_funcinfo_63c460:
+db 020h,05h,093h,019h,01h,00h,00h,00h
+dd offset _eh_frames_63c460
+db 00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h
+_eh_frames_63c670:
+db 0FFh,0FFh,0FFh,0FFh
+dd offset _eh_unwind_63c670_0
 .rdata ends
 end

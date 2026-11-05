@@ -5,6 +5,7 @@ option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
 extern DefaultPCSaveFileName:byte
 extern _ZN19CGenericGameStorage16ms_ValidSaveNameE:byte
+extern aSI:byte
 extern a_b:byte
 extern sprintf:near
 extern unk_86bade:byte
@@ -24,7 +25,7 @@ inc eax
 push eax
 push offset DefaultPCSaveFileName
 lea ecx, [esp + 8]
-push 086BAE0h
+push offset aSI
 push ecx
 mov byte ptr [esp + 010h], 0
 call near ptr sprintf

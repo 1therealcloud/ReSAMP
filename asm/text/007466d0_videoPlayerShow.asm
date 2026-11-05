@@ -3,8 +3,8 @@
 option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
-extern __imp_GetClientRect:byte
-extern __imp_SetFocus:byte
+extern __imp__GetClientRect@8:byte
+extern __imp__SetFocus@4:byte
 extern unk_c17054:byte
 extern unk_c920e0:byte
 public _videoPlayerShow
@@ -17,7 +17,7 @@ sub esp, 010h
 db 08Dh,044h,024h,00h ; lea eax, [esp]
 push eax
 push edx
-call dword ptr ds:[__imp_GetClientRect]
+call dword ptr ds:[__imp__GetClientRect@8]
 mov edx, dword ptr [esp + 0Ch]
 mov eax, dword ptr ds:[unk_c920e0]
 mov ecx, dword ptr [eax]
@@ -44,7 +44,7 @@ mov esi, eax
 mov eax, dword ptr ds:[unk_c17054]
 mov ecx, dword ptr [eax]
 push ecx
-call dword ptr ds:[__imp_SetFocus]
+call dword ptr ds:[__imp__SetFocus@4]
 mov eax, esi
 pop esi
 loc_746735:

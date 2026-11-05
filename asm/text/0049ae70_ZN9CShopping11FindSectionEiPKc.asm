@@ -88,6 +88,9 @@ pop ebp
 xor al, al
 pop ebx
 ret
-db 0AFh,090h,090h,090h
+scasd
+nop
+nop
+nop
 .text ends
 end

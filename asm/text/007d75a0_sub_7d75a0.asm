@@ -100,7 +100,8 @@ db 0Fh,087h,0CFh,00h,00h,00h ; ja 0x7d773a
 xor ecx, ecx
 db 08Ah,08Eh ; mov cl, byte ptr [esi + 0x7d7758]
 dd offset loc_7d7758
-db 0FFh,024h,08Dh,044h,077h,07Dh,00h ; jmp dword ptr [ecx*4 + 0x7d7744]
+db 0FFh,024h,08Dh ; jmp dword ptr [ecx*4 + 0x7d7744]
+dd offset loc_7d7744
 loc_7d767a:
 mov edx, dword ptr [edx + 4]
 mov eax, dword ptr [esp + 028h]
@@ -203,10 +204,13 @@ pop ebp
 pop ebx
 add esp, 010h
 ret
-db 08Bh,0FFh
+mov edi, edi
 loc_7d7744:
 dd offset loc_7d767a
-db 09Eh,076h,07Dh,00h,0D4h,076h,07Dh,00h,00h,077h,07Dh,00h,03Ah,077h,07Dh,00h
+dd offset loc_7d769e
+dd offset loc_7d76d4
+dd offset loc_7d7700
+dd offset loc_7d773a
 loc_7d7758:
 db 00h,04h,01h,04h,04h,04h,02h,04h,04h,04h,04h,04h,04h,04h,03h,090h
 db 090h,090h,090h,090h,090h,090h,090h,090h

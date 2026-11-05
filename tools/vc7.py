@@ -42,8 +42,16 @@ def assemble(sources, output, batch=150, jobs=20):
     os.makedirs(output, exist_ok=True)
 
     def one(chunk):
+        # an object from an earlier build would otherwise pass for the output of a batch that died
+        for source in chunk:
+            stem = os.path.splitext(os.path.basename(source))[0]
+            if os.path.exists(os.path.join(output, stem + ".obj")):
+                os.remove(os.path.join(output, stem + ".obj"))
         args = ["/nologo", "/c", "/coff", "/Cp"] + [os.path.relpath(s, output).replace("/", "\\") for s in chunk]
-        return run("ML.EXE", args, output).stdout
+        result = run("ML.EXE", args, output)
+        if result.returncode and " error " not in result.stdout:
+            print(f"ML died with {result.returncode}: {result.stdout[-200:]} {result.stderr[-200:]}")
+        return result.stdout
 
     errors = []
     chunks = [sources[i : i + batch] for i in range(0, len(sources), batch)]

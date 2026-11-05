@@ -73,6 +73,7 @@ pand mm1, mm4
 pfadd mm0, mm6
 por mm0, mm1
 ret
-db 08Dh,0A4h,024h,00h,00h,00h,00h,08Dh,064h,024h,00h
+db 08Dh,0A4h,024h,00h,00h,00h,00h ; lea esp, [esp]
+db 08Dh,064h,024h,00h ; lea esp, [esp]
 .text ends
 end

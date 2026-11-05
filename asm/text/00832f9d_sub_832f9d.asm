@@ -3,9 +3,9 @@
 option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
-extern GetCPInfo:byte
 extern ___crtGetStringTypeA:near
 extern ___crtLCMapStringA:near
+extern __imp__GetCPInfo@8:byte
 extern sub_82aad4:near
 extern unk_8e31bc:byte
 extern unk_c9c080:byte
@@ -41,7 +41,7 @@ mov dword ptr [ebp - 4], eax
 lea eax, [ebp - 018h]
 push eax
 push dword ptr ds:[unk_c9c1a4]
-call dword ptr ds:[GetCPInfo]
+call dword ptr ds:[__imp__GetCPInfo@8]
 cmp eax, 1
 mov esi, 0100h
 jne near ptr loc_8330dd

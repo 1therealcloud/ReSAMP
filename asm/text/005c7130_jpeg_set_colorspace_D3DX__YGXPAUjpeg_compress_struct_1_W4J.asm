@@ -41,7 +41,8 @@ mov dword ptr [esi + 040h], eax
 mov byte ptr [esi + 0C4h], 0
 mov byte ptr [esi + 0CCh], 0
 db 0Fh,087h,071h,02h,00h,00h ; ja 0x5c73e5
-db 0FFh,024h,085h,0FCh,073h,05Ch,00h ; jmp dword ptr [eax*4 + 0x5c73fc]
+db 0FFh,024h,085h ; jmp dword ptr [eax*4 + 0x5c73fc]
+dd offset loc_5c73fc
 loc_5c717b:
 mov ebx, 1
 mov byte ptr [esi + 0C4h], bl
@@ -261,10 +262,25 @@ pop edi
 pop esi
 pop ebx
 ret
-db 08Bh,0FFh
+mov edi, edi
 loc_5c73fc:
 dd offset loc_5c737d
-db 07Bh,071h,05Ch,00h,0A3h,071h,05Ch,00h,0Ch,072h,05Ch,00h,072h,072h,05Ch,00h
-db 0F9h,072h,05Ch,00h,090h,090h,090h,090h,090h,090h,090h,090h,090h,090h,090h,090h
+dd offset loc_5c717b
+dd offset loc_5c71a3
+dd offset loc_5c720c
+dd offset loc_5c7272
+dd offset loc_5c72f9
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
 .text ends
 end

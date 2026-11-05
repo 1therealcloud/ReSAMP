@@ -3,11 +3,11 @@
 option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
-extern GetStdHandle:byte
-extern WriteFile:byte
 extern ___crtMessageBoxA:near
 extern __chkstk:near
-extern __imp_GetModuleFileNameA:byte
+extern __imp__GetModuleFileNameA@12:byte
+extern __imp__GetStdHandle@4:byte
+extern __imp__WriteFile@20:byte
 extern _strcat:near
 extern _strcpy_0:near
 extern _strlen:near
@@ -71,7 +71,7 @@ lea eax, [ebp - 010Ch]
 push eax
 push edx
 mov byte ptr [ebp - 8], dl
-call dword ptr ds:[__imp_GetModuleFileNameA]
+call dword ptr ds:[__imp__GetModuleFileNameA@12]
 test eax, eax
 jne short loc_82d5b6
 lea eax, [ebp - 010Ch]
@@ -143,9 +143,9 @@ pop ecx
 push eax
 push dword ptr [esi]
 push -0Ch
-call dword ptr ds:[GetStdHandle]
+call dword ptr ds:[__imp__GetStdHandle@4]
 push eax
-call dword ptr ds:[WriteFile]
+call dword ptr ds:[__imp__WriteFile@20]
 loc_82d681:
 lea esp, [ebp - 0118h]
 mov ecx, dword ptr [ebp - 4]

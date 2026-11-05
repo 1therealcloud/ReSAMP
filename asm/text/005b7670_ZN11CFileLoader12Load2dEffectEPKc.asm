@@ -95,7 +95,8 @@ mov byte ptr [esi + 0Ch], al
 mov eax, dword ptr [esp + 0Ch]
 cmp eax, 0Ah
 db 0Fh,087h,0EBh,08h,00h,00h ; ja 0x5b7ff5
-db 0FFh,024h,085h,04h,080h,05Bh,00h ; jmp dword ptr [eax*4 + 0x5b8004]
+db 0FFh,024h,085h ; jmp dword ptr [eax*4 + 0x5b8004]
+dd offset loc_5b8004
 loc_5b7711:
 xor eax, eax
 mov dl, 020h
@@ -780,11 +781,18 @@ pop esi
 pop ebx
 add esp, 01CCh
 jmp near ptr _ZN9CTxdStore13PopCurrentTxdEv
-db 090h
+nop
 loc_5b8004:
 dd offset loc_5b78c2
-db 040h,07Ah,05Bh,00h,0F5h,07Fh,05Bh,00h,079h,07Ah,05Bh,00h,0F5h,07Fh,05Bh,00h
-db 01Bh,07Bh,05Bh,00h,0C8h,07Dh,05Bh,00h,011h,077h,05Bh,00h,063h,07Eh,05Bh,00h
-db 0AAh,07Eh,05Bh,00h,015h,07Fh,05Bh,00h
+dd offset loc_5b7a40
+dd offset loc_5b7ff5
+dd offset loc_5b7a79
+dd offset loc_5b7ff5
+dd offset loc_5b7b1b
+dd offset loc_5b7dc8
+dd offset loc_5b7711
+dd offset loc_5b7e63
+dd offset loc_5b7eaa
+dd offset loc_5b7f15
 .text ends
 end

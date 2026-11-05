@@ -3,9 +3,9 @@
 option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
-extern HeapReAlloc:byte
 extern __SEH_epilog:near
 extern __callnewh:near
+extern __imp__HeapReAlloc@16:byte
 extern hHeap:byte
 extern unk_c9adcc:byte
 public sub_8243da
@@ -27,7 +27,7 @@ push esi
 push edi
 push ebx
 push dword ptr ds:[hHeap]
-call dword ptr ds:[HeapReAlloc]
+call dword ptr ds:[__imp__HeapReAlloc@16]
 loc_8243f7:
 cmp eax, ebx
 jne short loc_824410

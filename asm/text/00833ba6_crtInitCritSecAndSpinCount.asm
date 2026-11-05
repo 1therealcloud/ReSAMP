@@ -5,9 +5,9 @@ option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
 extern __SEH_epilog:near
 extern ___crtInitCritSecNoSpinCount@8:near
-extern __imp_GetModuleHandleA:byte
-extern __imp_GetProcAddress:byte
-extern __imp_SetLastError:byte
+extern __imp__GetModuleHandleA@4:byte
+extern __imp__GetProcAddress@8:byte
+extern __imp__SetLastError@4:byte
 extern __try:near
 extern aInitializecrit:byte
 extern aKernel32_dll:byte
@@ -30,12 +30,12 @@ jne short loc_833bf2
 cmp dword ptr ds:[unk_c9ac08], 1
 je short loc_833be8
 push offset aKernel32_dll
-call dword ptr ds:[__imp_GetModuleHandleA]
+call dword ptr ds:[__imp__GetModuleHandleA@4]
 test eax, eax
 je short loc_833be8
 push offset aInitializecrit
 push eax
-call dword ptr ds:[__imp_GetProcAddress]
+call dword ptr ds:[__imp__GetProcAddress@8]
 mov dword ptr ds:[unk_c9af94], eax
 test eax, eax
 jne short loc_833bf2
@@ -60,7 +60,7 @@ mov esp, dword ptr [ebp - 018h]
 cmp dword ptr [ebp - 020h], 0C0000017h
 jne short loc_833c25
 push 8
-call dword ptr ds:[__imp_SetLastError]
+call dword ptr ds:[__imp__SetLastError@4]
 loc_833c25:
 xor eax, eax
 loc_833c27:

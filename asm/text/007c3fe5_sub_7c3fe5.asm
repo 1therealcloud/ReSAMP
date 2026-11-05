@@ -29,6 +29,6 @@ pfmul mm0, mm3
 psubd mm1, mm2
 punpckldq mm0, mm1
 ret
-db 08Bh,0FFh
+mov edi, edi
 .text ends
 end

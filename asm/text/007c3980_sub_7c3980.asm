@@ -57,6 +57,7 @@ pandn mm6, mm4
 pfmax mm0, mm6
 por mm0, mm7
 ret
-db 08Dh,0A4h,024h,00h,00h,00h,00h,090h
+db 08Dh,0A4h,024h,00h,00h,00h,00h ; lea esp, [esp]
+nop
 .text ends
 end

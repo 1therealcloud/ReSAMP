@@ -6,7 +6,7 @@ assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
 extern _RwD3D9GetCurrentD3DDevice:near
 extern _Z13RwImageCreateiii:near
 extern _Z21RwImageAllocatePixelsP7RwImage:near
-extern __imp_GetWindowRect:byte
+extern __imp__GetWindowRect@8:byte
 extern unk_c17054:byte
 public _Z12psGrabScreenP8RwCamera
 public loc_745336
@@ -55,7 +55,7 @@ mov edx, dword ptr [eax]
 lea ecx, [esp + 024h]
 push ecx
 push edx
-call dword ptr ds:[__imp_GetWindowRect]
+call dword ptr ds:[__imp__GetWindowRect@8]
 mov ecx, dword ptr [esp + 024h]
 mov eax, dword ptr [esp + 02Ch]
 mov ebp, dword ptr [esp + 028h]

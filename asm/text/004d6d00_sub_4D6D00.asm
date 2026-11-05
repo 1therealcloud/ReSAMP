@@ -15,7 +15,8 @@ _sub_4D6D00:
 mov eax, dword ptr [ecx + 8]
 cmp eax, 7
 db 077h,013h ; ja 0x4d6d1b
-db 0FFh,024h,085h,020h,06Dh,04Dh,00h ; jmp dword ptr [eax*4 + 0x4d6d20]
+db 0FFh,024h,085h ; jmp dword ptr [eax*4 + 0x4d6d20]
+dd offset loc_4d6d20
 loc_4d6d0f:
 mov al, 1
 ret
@@ -31,10 +32,15 @@ ret
 loc_4d6d1b:
 xor al, al
 ret
-db 08Bh,0FFh
+mov edi, edi
 loc_4d6d20:
 dd offset loc_4d6d0f
-db 0Fh,06Dh,04Dh,00h,012h,06Dh,04Dh,00h,015h,06Dh,04Dh,00h,018h,06Dh,04Dh,00h
-db 018h,06Dh,04Dh,00h,018h,06Dh,04Dh,00h,018h,06Dh,04Dh,00h
+dd offset loc_4d6d0f
+dd offset loc_4d6d12
+dd offset loc_4d6d15
+dd offset loc_4d6d18
+dd offset loc_4d6d18
+dd offset loc_4d6d18
+dd offset loc_4d6d18
 .text ends
 end

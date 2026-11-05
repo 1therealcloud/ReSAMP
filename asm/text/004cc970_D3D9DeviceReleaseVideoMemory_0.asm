@@ -6,7 +6,7 @@ assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
 extern _VideoMemoryRasters:byte
 extern __RwD3D9RasterExtOffset:byte
 extern __RwD3DDevice:byte
-extern __imp_GetClientRect:byte
+extern __imp__GetClientRect@8:byte
 extern __rwD3D9CheckValid??Format:near
 extern __rwD3D9PixelFormatInfo:byte
 extern pD3D_presentationParams:byte
@@ -74,7 +74,8 @@ db 0Fh,085h,079h,03h,00h,00h ; jne 0x4ccd23
 movzx eax, byte ptr [esi + 020h]
 cmp eax, 5
 db 0Fh,087h,06Ch,03h,00h,00h ; ja 0x4ccd23
-db 0FFh,024h,085h,050h,0CDh,04Ch,00h ; jmp dword ptr [eax*4 + 0x4ccd50]
+db 0FFh,024h,085h ; jmp dword ptr [eax*4 + 0x4ccd50]
+dd offset loc_4ccd50
 loc_4cc9be:
 xor eax, eax
 mov ah, byte ptr [esi + 023h]
@@ -285,7 +286,7 @@ mov edx, dword ptr ds:[winHandle]
 lea ecx, [esp + 018h]
 push ecx
 push edx
-call dword ptr ds:[__imp_GetClientRect]
+call dword ptr ds:[__imp__GetClientRect@8]
 mov eax, dword ptr [esp + 020h]
 mov ecx, dword ptr [esp + 024h]
 mov dword ptr [esi + 0Ch], eax
@@ -308,7 +309,7 @@ lea ecx, [esp + 028h]
 push ecx
 push eax
 mov dword ptr [esp + 05Ch], eax
-call dword ptr ds:[__imp_GetClientRect]
+call dword ptr ds:[__imp__GetClientRect@8]
 mov edi, dword ptr [esp + 030h]
 mov esi, dword ptr [esp + 034h]
 xor edx, edx
@@ -403,10 +404,21 @@ mov eax, ecx
 pop ebx
 add esp, 060h
 ret
-db 08Bh,0FFh
+mov edi, edi
 loc_4ccd50:
 dd offset loc_4cc9be
-db 01Eh,0CBh,04Ch,00h,011h,0CCh,04Ch,00h,023h,0CDh,04Ch,00h,0BEh,0C9h,04Ch,00h
-db 029h,0CAh,04Ch,00h,090h,090h,090h,090h,090h,090h,090h,090h
+dd offset loc_4ccb1e
+dd offset loc_4ccc11
+dd offset loc_4ccd23
+dd offset loc_4cc9be
+dd offset loc_4cca29
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
 .text ends
 end

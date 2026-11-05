@@ -67,7 +67,8 @@ fstp dword ptr [esp + 030h]
 db 0Fh,087h,0B7h,01h,00h,00h ; ja 0x67a59f
 db 0Fh,0B6h,090h ; movzx edx, byte ptr [eax + 0x67a5c0]
 dd offset loc_67a5c0
-db 0FFh,024h,095h,0A8h,0A5h,067h,00h ; jmp dword ptr [edx*4 + 0x67a5a8]
+db 0FFh,024h,095h ; jmp dword ptr [edx*4 + 0x67a5a8]
+dd offset loc_67a5a8
 loc_67a3f6:
 fld dword ptr ds:[unk_8d2f24]
 fmul dword ptr [esp + 030h]
@@ -211,11 +212,14 @@ pop esi
 pop ebx
 add esp, 024h
 ret 8
-db 090h
+nop
 loc_67a5a8:
 dd offset loc_67a4c8
-db 0F6h,0A3h,067h,00h,037h,0A4h,067h,00h,0B3h,0A4h,067h,00h,075h,0A4h,067h,00h
-db 09Fh,0A5h,067h,00h
+dd offset loc_67a3f6
+dd offset loc_67a437
+dd offset loc_67a4b3
+dd offset loc_67a475
+dd offset loc_67a59f
 loc_67a5c0:
 db 00h,05h,05h,05h,05h,05h,05h,05h,05h,01h,02h,03h,04h,00h,090h,090h
 .text ends

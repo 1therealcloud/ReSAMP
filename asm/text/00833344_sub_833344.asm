@@ -3,9 +3,9 @@
 option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
-extern GetACP:byte
-extern GetOEMCP:byte
 extern __SEH_epilog:near
+extern __imp__GetACP@0:byte
+extern __imp__GetOEMCP@0:byte
 extern __lock:near
 extern __try:near
 extern __unlockexit_0:near
@@ -53,13 +53,13 @@ mov eax, dword ptr [ebp + 8]
 cmp eax, -2
 jne short loc_833381
 mov dword ptr ds:[unk_c9af8c], 1
-call dword ptr ds:[GetOEMCP]
+call dword ptr ds:[__imp__GetOEMCP@0]
 jmp short loc_8333ac
 loc_833381:
 cmp eax, -3
 jne short loc_833398
 mov dword ptr ds:[unk_c9af8c], 1
-call dword ptr ds:[GetACP]
+call dword ptr ds:[__imp__GetACP@0]
 jmp short loc_8333ac
 loc_833398:
 cmp eax, -4

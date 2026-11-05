@@ -3,9 +3,11 @@
 option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
+extern sub_82a871:near
 extern unk_c9ac00:byte
 extern unknown_libname_119:near
 extern unknown_libname_46:near
+extern unknown_libname_52:near
 extern unknown_libname_79:near
 public unknown_libname_73
 public loc_82a6ee
@@ -45,9 +47,17 @@ fchs
 loc_82a721:
 jmp near ptr unknown_libname_46
 loc_82a726:
-db 0E8h,046h,01h,00h,00h,0Bh,0C0h,074h,014h,032h,0EDh,083h,0F8h,02h,074h,02h
-db 0F6h,0D5h
+call near ptr sub_82a871
+or eax, eax
+db 074h,014h ; je 0x82a743
+xor ch, ch
+cmp eax, 2
+je short loc_82a738
+not ch
 loc_82a738:
-db 0D9h,0C9h,0D9h,0E1h,0EBh,09Fh,0E9h,088h,0E6h,0FFh,0FFh
+fxch st(1)
+fabs
+db 0EBh,09Fh ; jmp 0x82a6dd
+jmp near ptr unknown_libname_52
 .text ends
 end

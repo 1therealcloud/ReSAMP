@@ -3,7 +3,7 @@
 option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
-extern __imp_LoadLibraryA:byte
+extern __imp__LoadLibraryA@4:byte
 extern aQuicktime:byte
 extern sub_81dfc0:near
 public sub_81de70
@@ -67,7 +67,7 @@ dec edi
 shr ecx, 2
 rep movsd
 mov ecx, ebp
-mov ebp, dword ptr ds:[__imp_LoadLibraryA]
+mov ebp, dword ptr ds:[__imp__LoadLibraryA@4]
 and ecx, 3
 lea eax, [esp + 010h]
 rep movsb

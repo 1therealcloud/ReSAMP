@@ -133,7 +133,8 @@ call near ptr _ZN9CRenderer21SetupEntityVisibilityEP7CEntityRf
 add esp, 8
 cmp eax, 3
 db 0Fh,087h,08Dh,01h,00h,00h ; ja 0x554ad5
-db 0FFh,024h,085h,00h,04Bh,055h,00h ; jmp dword ptr [eax*4 + 0x554b00]
+db 0FFh,024h,085h ; jmp dword ptr [eax*4 + 0x554b00]
+dd offset loc_554b00
 loc_55494f:
 mov al, byte ptr ds:[_ZN10CStreaming19ms_disableStreamingE]
 test al, al
@@ -272,9 +273,11 @@ pop ebp
 pop ebx
 add esp, 0Ch
 ret
-db 090h
+nop
 loc_554b00:
 dd offset loc_5549e0
-db 0CDh,049h,055h,00h,01Fh,04Ah,055h,00h,04Fh,049h,055h,00h
+dd offset loc_5549cd
+dd offset loc_554a1f
+dd offset loc_55494f
 .text ends
 end

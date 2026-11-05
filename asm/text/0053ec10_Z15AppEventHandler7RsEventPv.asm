@@ -37,7 +37,8 @@ cmp eax, 026h
 db 0Fh,087h,0B9h,00h,00h,00h ; ja 0x53ecd6
 db 0Fh,0B6h,080h ; movzx eax, byte ptr [eax + 0x53ed08]
 dd offset psEvent_xlat_table
-db 0FFh,024h,085h,0DCh,0ECh,053h,00h ; jmp dword ptr [eax*4 + 0x53ecdc]
+db 0FFh,024h,085h ; jmp dword ptr [eax*4 + 0x53ecdc]
+dd offset loc_53ecdc
 @@psINITIALIZE:
 call near ptr _ZN5CGame22InitialiseOnceBeforeRWEv
 call near ptr _Z12RsInitializev
@@ -108,9 +109,16 @@ mov eax, 2
 ret
 loc_53ecdc:
 dd offset @@psCAMERASIZE
-db 0ADh,0ECh,053h,00h,0A1h,0ECh,053h,00h,06Fh,0ECh,053h,00h,083h,0ECh,053h,00h
-db 02Bh,0ECh,053h,00h,096h,0ECh,053h,00h,0B8h,0ECh,053h,00h,0CBh,0ECh,053h,00h
-db 069h,0ECh,053h,00h,0D6h,0ECh,053h,00h
+dd offset @@psINPUTDEVICEATTACH
+dd offset @@psPLUGINATTACH
+dd offset @@psRWINITIALIZE
+dd offset @@psRWTERMINATE
+dd offset @@psINITIALIZE
+dd offset @@psTERMINATE
+dd offset @@psIDLE
+dd offset @@psRENDER
+dd offset @@psACTIVATE
+dd offset loc_53ecd6
 psEvent_xlat_table:
 db 00h,0Ah,0Ah,0Ah,01h,0Ah,0Ah,0Ah,0Ah,02h,0Ah,0Ah,0Ah,0Ah,0Ah,0Ah
 db 0Ah,0Ah,0Ah,0Ah,0Ah,03h,04h,0Ah,05h,06h,07h,08h,0Ah,0Ah,0Ah,0Ah

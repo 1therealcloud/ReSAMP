@@ -3,8 +3,8 @@
 option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
-extern GetCPInfo:byte
 extern _CPtoLCID:near
+extern __imp__GetCPInfo@8:byte
 extern _setSBCS:near
 extern sub_82aad4:near
 extern sub_832f9d:near
@@ -68,7 +68,7 @@ jb short loc_8331c3
 lea eax, [ebp - 01Ch]
 push eax
 push esi
-call dword ptr ds:[GetCPInfo]
+call dword ptr ds:[__imp__GetCPInfo@8]
 cmp eax, 1
 jne near ptr loc_83330b
 push 040h

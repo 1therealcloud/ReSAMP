@@ -18,7 +18,8 @@ mov edx, dword ptr [esp + 8]
 cmp edx, 3
 mov eax, dword ptr [esp + 4]
 db 077h,079h ; ja 0x52fdf6
-db 0FFh,024h,095h,00h,0FEh,052h,00h ; jmp dword ptr [edx*4 + 0x52fe00]
+db 0FFh,024h,095h ; jmp dword ptr [edx*4 + 0x52fe00]
+dd offset loc_52fe00
 loc_52fd84:
 lea edx, [eax*4]
 push eax
@@ -45,9 +46,11 @@ loc_52fdf6:
 push eax
 call near ptr _ZN24CControllerConfigManager17ResetSettingOrderE18e_ControllerAction
 ret 8
-db 090h
+nop
 loc_52fe00:
 dd offset loc_52fd84
-db 0AAh,0FDh,052h,00h,0D0h,0FDh,052h,00h,0D9h,0FDh,052h,00h
+dd offset loc_52fdaa
+dd offset loc_52fdd0
+dd offset loc_52fdd9
 .text ends
 end

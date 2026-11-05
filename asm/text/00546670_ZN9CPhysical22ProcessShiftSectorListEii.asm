@@ -139,7 +139,8 @@ dec eax
 cmp eax, 3
 mov dword ptr [esp + 03Ch], eax
 db 077h,027h ; ja 0x546785
-db 0FFh,024h,085h,0F0h,06Ch,054h,00h ; jmp dword ptr [eax*4 + 0x546cf0]
+db 0FFh,024h,085h ; jmp dword ptr [eax*4 + 0x546cf0]
+dd offset loc_546cf0
 loc_546765:
 mov edx, dword ptr [esp + 054h]
 mov dword ptr [esp + 014h], edx
@@ -626,9 +627,11 @@ xor al, al
 pop ebx
 add esp, 05D4h
 ret 8
-db 090h
+nop
 loc_546cf0:
 dd offset loc_546765
-db 06Fh,067h,054h,00h,075h,067h,054h,00h,07Eh,067h,054h,00h
+dd offset loc_54676f
+dd offset loc_546775
+dd offset loc_54677e
 .text ends
 end

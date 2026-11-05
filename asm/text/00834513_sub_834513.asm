@@ -3,11 +3,11 @@
 option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
-extern GetCPInfo:byte
 extern __SEH_epilog:near
 extern __chkstk:near
-extern __imp_MultiByteToWideChar:byte
-extern __imp_WideCharToMultiByte:byte
+extern __imp__GetCPInfo@8:byte
+extern __imp__MultiByteToWideChar@24:byte
+extern __imp__WideCharToMultiByte@32:byte
 extern __try:near
 extern _calloc:near
 extern _free:near
@@ -56,7 +56,7 @@ je near ptr loc_8346bc
 lea ecx, [ebp - 040h]
 push ecx
 push eax
-mov esi, dword ptr ds:[GetCPInfo]
+mov esi, dword ptr ds:[__imp__GetCPInfo@8]
 call esi
 test eax, eax
 je short loc_83457a
@@ -98,7 +98,7 @@ push ebx
 push dword ptr [ebp + 010h]
 push 1
 push dword ptr [ebp + 8]
-call dword ptr ds:[__imp_MultiByteToWideChar]
+call dword ptr ds:[__imp__MultiByteToWideChar@24]
 mov esi, eax
 mov dword ptr [ebp - 044h], esi
 cmp esi, edi
@@ -152,7 +152,7 @@ push dword ptr [ebp - 028h]
 push dword ptr [ebp + 010h]
 push 1
 push dword ptr [ebp + 8]
-call dword ptr ds:[__imp_MultiByteToWideChar]
+call dword ptr ds:[__imp__MultiByteToWideChar@24]
 test eax, eax
 je near ptr loc_8346bf
 cmp dword ptr [ebp + 018h], edi
@@ -165,7 +165,7 @@ push esi
 push ebx
 push edi
 push dword ptr [ebp + 0Ch]
-call dword ptr ds:[__imp_WideCharToMultiByte]
+call dword ptr ds:[__imp__WideCharToMultiByte@32]
 test eax, eax
 je short loc_8346bf
 mov eax, dword ptr [ebp + 018h]
@@ -182,7 +182,7 @@ push esi
 push ebx
 push edi
 push dword ptr [ebp + 0Ch]
-call dword ptr ds:[__imp_WideCharToMultiByte]
+call dword ptr ds:[__imp__WideCharToMultiByte@32]
 mov esi, eax
 cmp esi, edi
 je short loc_8346bf
@@ -203,7 +203,7 @@ push esi
 push ebx
 push edi
 push dword ptr [ebp + 0Ch]
-call dword ptr ds:[__imp_WideCharToMultiByte]
+call dword ptr ds:[__imp__WideCharToMultiByte@32]
 cmp eax, edi
 jne short loc_8346af
 push dword ptr [ebp - 020h]

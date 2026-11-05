@@ -3,8 +3,8 @@
 option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
-extern __imp_GetOverlappedResult:byte
-extern __imp_WaitForSingleObject:byte
+extern __imp__GetOverlappedResult@16:byte
+extern __imp__WaitForSingleObject@8:byte
 extern _overlappedIO:byte
 extern _streamingInitialized:byte
 extern _streams:byte
@@ -30,7 +30,7 @@ mov byte ptr [esi + 0Dh], 1
 mov edx, dword ptr [esi + 014h]
 push -1
 push edx
-call dword ptr ds:[__imp_WaitForSingleObject]
+call dword ptr ds:[__imp__WaitForSingleObject@8]
 loc_406494:
 mov byte ptr [esi + 0Eh], 0
 mov eax, dword ptr [esi + 010h]
@@ -50,7 +50,7 @@ push eax
 lea ecx, [esi + 01Ch]
 push ecx
 push edx
-call dword ptr ds:[__imp_GetOverlappedResult]
+call dword ptr ds:[__imp__GetOverlappedResult@16]
 dec eax
 neg eax
 sbb eax, eax

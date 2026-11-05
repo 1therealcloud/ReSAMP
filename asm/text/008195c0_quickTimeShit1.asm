@@ -3,15 +3,15 @@
 option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
-extern __imp_CloseHandle:byte
-extern __imp_CreateMutexA:byte
-extern __imp_FreeLibrary:byte
-extern __imp_GetCurrentProcessId:byte
-extern __imp_GetLastError:byte
-extern __imp_GetProcAddress:byte
-extern __imp_ReleaseMutex:byte
-extern __imp_WaitForSingleObject:byte
-extern __imp_wsprintfA:byte
+extern __imp__CloseHandle@4:byte
+extern __imp__CreateMutexA@12:byte
+extern __imp__FreeLibrary@4:byte
+extern __imp__GetCurrentProcessId@0:byte
+extern __imp__GetLastError@0:byte
+extern __imp__GetProcAddress@8:byte
+extern __imp__ReleaseMutex@4:byte
+extern __imp__WaitForSingleObject@8:byte
+extern __imp__wsprintfA:byte
 extern aQtmlinittermmu:byte
 extern aQuicktime_qts:byte
 extern aThequicktimedi:byte
@@ -42,24 +42,24 @@ sub esp, 0100h
 push esi
 push edi
 xor esi, esi
-call dword ptr ds:[__imp_GetCurrentProcessId]
+call dword ptr ds:[__imp__GetCurrentProcessId@0]
 push eax
 lea eax, [esp + 0Ch]
 push offset aQtmlinittermmu
 push eax
-call dword ptr ds:[__imp_wsprintfA]
+call dword ptr ds:[__imp__wsprintfA]
 add esp, 0Ch
 lea ecx, [esp + 8]
 push ecx
 push esi
 push esi
-call dword ptr ds:[__imp_CreateMutexA]
+call dword ptr ds:[__imp__CreateMutexA@12]
 mov edi, eax
 test edi, edi
 je short loc_819600
 push -1
 push edi
-call dword ptr ds:[__imp_WaitForSingleObject]
+call dword ptr ds:[__imp__WaitForSingleObject@8]
 loc_819600:
 mov eax, dword ptr ds:[unk_c9abd8]
 test eax, eax
@@ -74,11 +74,11 @@ add esp, 4
 mov dword ptr ds:[unk_c9abdc], eax
 test eax, eax
 jne short loc_819637
-call dword ptr ds:[__imp_GetLastError]
+call dword ptr ds:[__imp__GetLastError@0]
 mov esi, 0FFFFF7D3h
 jmp short loc_8196a9
 loc_819637:
-mov esi, dword ptr ds:[__imp_GetProcAddress]
+mov esi, dword ptr ds:[__imp__GetProcAddress@8]
 push offset a_callcomponent
 push eax
 call esi
@@ -116,7 +116,7 @@ mov eax, dword ptr ds:[unk_c9abdc]
 test eax, eax
 je short loc_8196c3
 push eax
-call dword ptr ds:[__imp_FreeLibrary]
+call dword ptr ds:[__imp__FreeLibrary@4]
 mov dword ptr ds:[unk_c9abdc], 0
 loc_8196c3:
 mov eax, offset sub_8194d0
@@ -128,9 +128,9 @@ loc_8196e1:
 test edi, edi
 je short loc_8196f3
 push edi
-call dword ptr ds:[__imp_ReleaseMutex]
+call dword ptr ds:[__imp__ReleaseMutex@4]
 push edi
-call dword ptr ds:[__imp_CloseHandle]
+call dword ptr ds:[__imp__CloseHandle@4]
 loc_8196f3:
 mov ax, si
 pop edi

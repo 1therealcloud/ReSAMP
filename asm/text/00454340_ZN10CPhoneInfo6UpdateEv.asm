@@ -227,7 +227,8 @@ mov eax, dword ptr [esi + 4]
 add eax, -4
 cmp eax, 5
 db 0Fh,087h,04Eh,03h,00h,00h ; ja 0x454828
-db 0FFh,024h,085h,0F8h,048h,045h,00h ; jmp dword ptr [eax*4 + 0x4548f8]
+db 0FFh,024h,085h ; jmp dword ptr [eax*4 + 0x4548f8]
+dd offset loc_4548f8
 loc_4544e1:
 mov al, byte ptr ds:[unk_977bbc]
 test al, al
@@ -581,10 +582,13 @@ pop esi
 pop ebx
 add esp, 024h
 ret
-db 08Bh,0FFh
+mov edi, edi
 loc_4548f8:
 dd offset loc_4544e1
-db 0E1h,044h,045h,00h,0E1h,044h,045h,00h,028h,048h,045h,00h,051h,047h,045h,00h
-db 072h,047h,045h,00h
+dd offset loc_4544e1
+dd offset loc_4544e1
+dd offset loc_454828
+dd offset loc_454751
+dd offset loc_454772
 .text ends
 end

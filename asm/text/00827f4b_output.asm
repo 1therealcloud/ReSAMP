@@ -166,7 +166,8 @@ pop ecx
 cmp eax, ecx
 mov dword ptr [ebp - 038h], eax
 db 0Fh,087h,0DBh,06h,00h,00h ; ja 0x8286a0
-db 0FFh,024h,085h,0C0h,086h,082h,00h ; jmp dword ptr [eax*4 + 0x8286c0]
+db 0FFh,024h,085h ; jmp dword ptr [eax*4 + 0x8286c0]
+dd offset loc_8286c0
 loc_827fcc:
 xor eax, eax
 or dword ptr [ebp - 0Ch], 0FFFFFFFFh
@@ -827,7 +828,12 @@ leave
 ret
 loc_8286c0:
 dd offset loc_82814a
-db 0CCh,07Fh,082h,00h,0E9h,07Fh,082h,00h,035h,080h,082h,00h,070h,080h,082h,00h
-db 079h,080h,082h,00h,0B1h,080h,082h,00h,083h,081h,082h,00h
+dd offset loc_827fcc
+dd offset loc_827fe9
+dd offset loc_828035
+dd offset loc_828070
+dd offset loc_828079
+dd offset loc_8280b1
+dd offset loc_828183
 .text ends
 end

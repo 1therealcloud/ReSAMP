@@ -10,9 +10,9 @@ extern _ZN8CFileMgr8OpenFileEPKcS1_:near
 extern _ZN8CFileMgr9CloseFileEi:near
 extern _ZdlPv:near
 extern _Znwj:near
-extern __imp_lstrcatA:byte
-extern __imp_lstrcpyA:byte
-extern __imp_lstrlenA:byte
+extern __imp__lstrcatA@8:byte
+extern __imp__lstrcpyA@8:byte
+extern __imp__lstrlenA@4:byte
 extern _getDvdGamePath:near
 extern aR:byte
 public _ZN14CAETrackLoader10InitialiseEv
@@ -43,18 +43,18 @@ push ebp
 push esi
 push eax
 mov byte ptr [edi + 014h], 0
-call dword ptr ds:[__imp_lstrlenA]
+call dword ptr ds:[__imp__lstrlenA@4]
 add eax, 02Fh
 push eax
 call near ptr _Znwj
-mov ebx, dword ptr ds:[__imp_lstrcpyA]
+mov ebx, dword ptr ds:[__imp__lstrcpyA@8]
 add esp, 4
 mov esi, eax
 push offset String2
 push esi
 call ebx
 mov ecx, dword ptr [edi + 010h]
-mov ebp, dword ptr ds:[__imp_lstrcatA]
+mov ebp, dword ptr ds:[__imp__lstrcatA@8]
 push ecx
 push esi
 call ebp

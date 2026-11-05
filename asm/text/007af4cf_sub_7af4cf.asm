@@ -112,7 +112,8 @@ loc_7af554:
 mov eax, dword ptr [esi + 014h]
 cmp eax, 01Ch
 db 0Fh,087h,09Dh,00h,00h,00h ; ja 0x7af5fd
-db 0FFh,024h,085h,02Dh,0F7h,07Ah,00h ; jmp dword ptr [eax*4 + 0x7af72d]
+db 0FFh,024h,085h ; jmp dword ptr [eax*4 + 0x7af72d]
+dd offset loc_7af72d
 loc_7af567:
 mov word ptr [ebp - 0Eh], 1
 jmp near ptr loc_7af601
@@ -292,12 +293,33 @@ leave
 ret 010h
 loc_7af72d:
 dd offset loc_7af567
-db 07Dh,0F5h,07Ah,00h,07Dh,0F5h,07Ah,00h,07Dh,0F5h,07Ah,00h,07Dh,0F5h,07Ah,00h
-db 07Dh,0F5h,07Ah,00h,07Dh,0F5h,07Ah,00h,07Dh,0F5h,07Ah,00h,07Dh,0F5h,07Ah,00h
-db 072h,0F5h,07Ah,00h,072h,0F5h,07Ah,00h,072h,0F5h,07Ah,00h,072h,0F5h,07Ah,00h
-db 07Dh,0F5h,07Ah,00h,085h,0F5h,07Ah,00h,08Dh,0F5h,07Ah,00h,095h,0F5h,07Ah,00h
-db 09Dh,0F5h,07Ah,00h,0A5h,0F5h,07Ah,00h,0ADh,0F5h,07Ah,00h,0B5h,0F5h,07Ah,00h
-db 0BDh,0F5h,07Ah,00h,0C5h,0F5h,07Ah,00h,0CDh,0F5h,07Ah,00h,0D5h,0F5h,07Ah,00h
-db 0DDh,0F5h,07Ah,00h,0E5h,0F5h,07Ah,00h,0EDh,0F5h,07Ah,00h,0F5h,0F5h,07Ah,00h
+dd offset loc_7af57d
+dd offset loc_7af57d
+dd offset loc_7af57d
+dd offset loc_7af57d
+dd offset loc_7af57d
+dd offset loc_7af57d
+dd offset loc_7af57d
+dd offset loc_7af57d
+dd offset loc_7af572
+dd offset loc_7af572
+dd offset loc_7af572
+dd offset loc_7af572
+dd offset loc_7af57d
+dd offset loc_7af585
+dd offset loc_7af58d
+dd offset loc_7af595
+dd offset loc_7af59d
+dd offset loc_7af5a5
+dd offset loc_7af5ad
+dd offset loc_7af5b5
+dd offset loc_7af5bd
+dd offset loc_7af5c5
+dd offset loc_7af5cd
+dd offset loc_7af5d5
+dd offset loc_7af5dd
+dd offset loc_7af5e5
+dd offset loc_7af5ed
+dd offset loc_7af5f5
 .text ends
 end

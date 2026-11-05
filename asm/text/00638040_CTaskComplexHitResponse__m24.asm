@@ -29,7 +29,8 @@ mov ecx, dword ptr [ecx + 0Ch]
 xor eax, eax
 cmp ecx, 3
 db 0Fh,087h,0D5h,00h,00h,00h ; ja 0x638139
-db 0FFh,024h,08Dh,04Ch,081h,063h,00h ; jmp dword ptr [ecx*4 + 0x63814c]
+db 0FFh,024h,08Dh ; jmp dword ptr [ecx*4 + 0x63814c]
+dd offset jpt_638064
 loc_63806b:
 push 020h
 call near ptr _ZN5CTasknwEj
@@ -93,9 +94,15 @@ mov ecx, dword ptr [esp + 4]
 mov dword ptr fs:[0], ecx
 add esp, 010h
 ret 4
-db 08Bh,0FFh
+mov edi, edi
 jpt_638064:
 dd offset loc_6380d3
-db 06Bh,080h,063h,00h,05h,081h,063h,00h,0A1h,080h,063h,00h,090h,090h,090h,090h
+dd offset loc_63806b
+dd offset loc_638105
+dd offset loc_6380a1
+nop
+nop
+nop
+nop
 .text ends
 end

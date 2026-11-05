@@ -93,7 +93,8 @@ mov bl, byte ptr [esi + 0Fh]
 movsx eax, bl
 cmp eax, 7
 db 0Fh,087h,066h,02h,00h,00h ; ja 0x62521d
-db 0FFh,024h,085h,030h,052h,062h,00h ; jmp dword ptr [eax*4 + 0x625230]
+db 0FFh,024h,085h ; jmp dword ptr [eax*4 + 0x625230]
+dd offset loc_625230
 loc_624fbe:
 cmp bl, 1
 jne short loc_62501a
@@ -330,10 +331,15 @@ pop esi
 pop ebp
 pop ebx
 ret 4
-db 08Bh,0FFh
+mov edi, edi
 loc_625230:
 dd offset loc_625205
-db 0BEh,04Fh,062h,00h,0BEh,04Fh,062h,00h,0BEh,04Fh,062h,00h,0E3h,050h,062h,00h
-db 0ABh,051h,062h,00h,05h,052h,062h,00h,0Ch,052h,062h,00h
+dd offset loc_624fbe
+dd offset loc_624fbe
+dd offset loc_624fbe
+dd offset loc_6250e3
+dd offset loc_6251ab
+dd offset loc_625205
+dd offset loc_62520c
 .text ends
 end

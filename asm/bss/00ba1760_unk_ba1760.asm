@@ -219,7 +219,9 @@ public unk_ba8714
 public unk_ba8715
 public unk_ba8716
 public unk_ba873d
-_BSS segment byte public use32 'BSS'
+public _ZN6CRadar16vec2DRadarOriginE
+public unk_baa24c
+_BSS segment para public use32 'BSS'
 unk_ba1760:
 db 8 dup (?)
 unk_ba1768:
@@ -652,5 +654,9 @@ unk_ba8716:
 db 39 dup (?)
 unk_ba873d:
 db 6923 dup (?)
+_ZN6CRadar16vec2DRadarOriginE:
+db 4 dup (?)
+unk_baa24c:
+db 4 dup (?)
 _BSS ends
 end

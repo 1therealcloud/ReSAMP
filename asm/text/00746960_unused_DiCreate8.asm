@@ -5,7 +5,7 @@ option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
 extern DirectInput8Create:near
 extern IID_DirectInput8A:byte
-extern __imp_GetModuleHandleA:byte
+extern __imp__GetModuleHandleA@4:byte
 extern unk_c17054:byte
 public unused_DiCreate8
 public loc_74698e
@@ -22,7 +22,7 @@ push eax
 push offset IID_DirectInput8A
 push 0800h
 push 0
-call dword ptr ds:[__imp_GetModuleHandleA]
+call dword ptr ds:[__imp__GetModuleHandleA@4]
 push eax
 call near ptr DirectInput8Create
 test eax, eax

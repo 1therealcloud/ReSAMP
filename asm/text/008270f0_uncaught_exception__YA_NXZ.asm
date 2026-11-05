@@ -4,6 +4,7 @@ option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
 extern __getptd:near
+extern sub_8216ff:near
 public ?__uncaught_exception@@YA_NXZ
 public loc_82713c
 public loc_827167
@@ -17,21 +18,57 @@ cmp dword ptr [eax + 080h], ecx
 setne cl
 mov al, cl
 ret
-db 08Bh,044h,024h,04h,085h,0C0h,056h,057h,08Bh,07Ch,024h,010h,074h,056h,08Bh,030h
-db 085h,0F6h,074h,050h,081h,03Eh,063h,073h,06Dh,0E0h,075h,01Dh,083h,07Eh,010h,03h
-db 075h,017h,081h,07Eh,014h,020h,05h,093h,019h,075h,0Eh,083h,07Eh,01Ch,00h,075h
-db 08h,0E8h,04h,0Ah,00h,00h,08Bh,070h,078h
+mov eax, dword ptr [esp + 4]
+test eax, eax
+push esi
+push edi
+mov edi, dword ptr [esp + 010h]
+je short loc_827167
+mov esi, dword ptr [eax]
+test esi, esi
+je short loc_827167
+cmp dword ptr [esi], 0E06D7363h
+jne short loc_82713c
+cmp dword ptr [esi + 010h], 3
+jne short loc_82713c
+cmp dword ptr [esi + 014h], 019930520h
+jne short loc_82713c
+cmp dword ptr [esi + 01Ch], 0
+jne short loc_82713c
+call near ptr __getptd
+mov esi, dword ptr [eax + 078h]
 loc_82713c:
-db 0FFh,076h,018h,057h,0E8h,0BAh,0A5h,0FFh,0FFh,059h,059h,0E8h,0F1h,09h,00h,00h
-db 08Bh,040h,078h,089h,047h,08h,0E8h,0E6h,09h,00h,00h,08Bh,040h,07Ch,089h,047h
-db 0Ch,0E8h,0DBh,09h,00h,00h,089h,070h,078h,0EBh,08h
+push dword ptr [esi + 018h]
+push edi
+call near ptr sub_8216ff
+pop ecx
+pop ecx
+call near ptr __getptd
+mov eax, dword ptr [eax + 078h]
+mov dword ptr [edi + 8], eax
+call near ptr __getptd
+mov eax, dword ptr [eax + 07Ch]
+mov dword ptr [edi + 0Ch], eax
+call near ptr __getptd
+mov dword ptr [eax + 078h], esi
+jmp short loc_82716f
 loc_827167:
-db 083h,04Fh,08h,0FFh,083h,04Fh,0Ch,0FFh
+or dword ptr [edi + 8], 0FFFFFFFFh
+or dword ptr [edi + 0Ch], 0FFFFFFFFh
 loc_82716f:
-db 0E8h,0C9h,09h,00h,00h,05h,080h,00h,00h,00h,0FFh,08h,0E8h,0BDh,09h,00h
-db 00h,083h,0B8h,080h,00h,00h,00h,00h,05Fh,05Eh,07Dh,0Ch,0E8h,0ADh,09h,00h
-db 00h,083h,0A0h,080h,00h,00h,00h,00h
+call near ptr __getptd
+add eax, 080h
+dec dword ptr [eax]
+call near ptr __getptd
+cmp dword ptr [eax + 080h], 0
+pop edi
+pop esi
+jge short loc_827197
+call near ptr __getptd
+and dword ptr [eax + 080h], 0
 loc_827197:
-db 033h,0C0h,040h,0C3h
+xor eax, eax
+inc eax
+ret
 .text ends
 end

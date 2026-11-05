@@ -81,7 +81,8 @@ mov edx, dword ptr [eax + 0Ch]
 mov dword ptr [esp + 014h], ecx
 mov dword ptr [esp + 018h], edx
 db 077h,079h ; ja 0x552dd8
-db 0FFh,024h,0BDh,050h,02Eh,055h,00h ; jmp dword ptr [edi*4 + 0x552e50]
+db 0FFh,024h,0BDh ; jmp dword ptr [edi*4 + 0x552e50]
+dd offset loc_552e50
 loc_552d66:
 fld dword ptr [esp + 0Ch]
 fadd dword ptr [esp + 014h]
@@ -159,9 +160,11 @@ pop ebp
 pop esi
 add esp, 010h
 ret 8
-db 08Bh,0FFh
+mov edi, edi
 loc_552e50:
 dd offset loc_552d66
-db 07Ah,02Dh,055h,00h,0A0h,02Dh,055h,00h,0B4h,02Dh,055h,00h
+dd offset loc_552d7a
+dd offset loc_552da0
+dd offset loc_552db4
 .text ends
 end

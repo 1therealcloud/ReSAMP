@@ -78,7 +78,8 @@ movsx eax, byte ptr ds:[unk_ba67cc]
 add esp, 4
 cmp eax, 4
 db 077h,044h ; ja 0x6a021b
-db 0FFh,024h,085h,048h,04h,06Ah,00h ; jmp dword ptr [eax*4 + 0x6a0448]
+db 0FFh,024h,085h ; jmp dword ptr [eax*4 + 0x6a0448]
+dd offset loc_6a0448
 loc_6a01de:
 push offset aAmerican_gxt
 lea ecx, [esp + 01Ch]
@@ -312,10 +313,16 @@ loc_6a043f:
 pop esi
 add esp, 028h
 ret 4
-db 08Bh,0FFh
+mov edi, edi
 loc_6a0448:
 dd offset loc_6a01de
-db 0EAh,01h,06Ah,00h,0F1h,01h,06Ah,00h,0FDh,01h,06Ah,00h,09h,02h,06Ah,00h
-db 090h,090h,090h,090h
+dd offset loc_6a01ea
+dd offset loc_6a01f1
+dd offset loc_6a01fd
+dd offset loc_6a0209
+nop
+nop
+nop
+nop
 .text ends
 end

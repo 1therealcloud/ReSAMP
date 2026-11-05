@@ -3,10 +3,10 @@
 option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
-extern HeapCreate:byte
-extern HeapDestroy:byte
 extern ___heap_select:near
 extern ___sbh_heap_init:near
+extern __imp__HeapCreate@12:byte
+extern __imp__HeapDestroy@4:byte
 extern hHeap:byte
 extern unk_c9c2f8:byte
 public __heap_init
@@ -20,7 +20,7 @@ push 0
 sete al
 push 01000h
 push eax
-call dword ptr ds:[HeapCreate]
+call dword ptr ds:[__imp__HeapCreate@12]
 test eax, eax
 mov dword ptr ds:[hHeap], eax
 je short loc_82c4bb
@@ -34,7 +34,7 @@ test eax, eax
 pop ecx
 jne short loc_82c4be
 push dword ptr ds:[hHeap]
-call dword ptr ds:[HeapDestroy]
+call dword ptr ds:[__imp__HeapDestroy@4]
 loc_82c4bb:
 xor eax, eax
 ret

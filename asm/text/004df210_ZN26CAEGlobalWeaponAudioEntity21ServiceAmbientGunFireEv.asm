@@ -189,7 +189,8 @@ loc_4df33b:
 mov eax, dword ptr ds:[unk_b61324]
 cmp eax, 5
 db 0Fh,087h,06h,07h,00h,00h ; ja 0x4dfa4f
-db 0FFh,024h,085h,07Ch,0FAh,04Dh,00h ; jmp dword ptr [eax*4 + 0x4dfa7c]
+db 0FFh,024h,085h ; jmp dword ptr [eax*4 + 0x4dfa7c]
+dd offset jpt_4DF349
 loc_4df350:
 mov ax, word ptr ds:[_ZN8CWeather13WeatherRegionE]
 db 066h,03Dh,01h,00h ; cmp ax, 1
@@ -717,7 +718,22 @@ add esp, 0B4h
 ret
 jpt_4DF349:
 dd offset loc_4df350
-db 064h,0F7h,04Dh,00h,09Bh,0F8h,04Dh,00h,0C8h,0F8h,04Dh,00h,081h,0F9h,04Dh,00h
-db 0D1h,0F9h,04Dh,00h,090h,090h,090h,090h,090h,090h,090h,090h,090h,090h,090h,090h
+dd offset loc_4df764
+dd offset loc_4df89b
+dd offset loc_4df8c8
+dd offset loc_4df981
+dd offset loc_4df9d1
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
 .text ends
 end

@@ -17,7 +17,8 @@ sub_690cc0:
 mov eax, dword ptr [esp + 4]
 cmp eax, 8
 db 077h,02Bh ; ja 0x690cf4
-db 0FFh,024h,085h,0F8h,0Ch,069h,00h ; jmp dword ptr [eax*4 + 0x690cf8]
+db 0FFh,024h,085h ; jmp dword ptr [eax*4 + 0x690cf8]
+dd offset loc_690cf8
 loc_690cd0:
 mov eax, 09Ah
 ret
@@ -41,8 +42,17 @@ or eax, 0FFFFFFFFh
 ret
 loc_690cf8:
 dd offset loc_690cd0
-db 0D6h,0Ch,069h,00h,0DCh,0Ch,069h,00h,0E2h,0Ch,069h,00h,0DCh,0Ch,069h,00h
-db 0E2h,0Ch,069h,00h,0F4h,0Ch,069h,00h,0E8h,0Ch,069h,00h,0EEh,0Ch,069h,00h
-db 090h,090h,090h,090h
+dd offset loc_690cd6
+dd offset loc_690cdc
+dd offset loc_690ce2
+dd offset loc_690cdc
+dd offset loc_690ce2
+dd offset loc_690cf4
+dd offset loc_690ce8
+dd offset loc_690cee
+nop
+nop
+nop
+nop
 .text ends
 end

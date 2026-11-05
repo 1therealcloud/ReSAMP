@@ -4,7 +4,7 @@ option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
 extern __errno:near
-extern __imp_MultiByteToWideChar:byte
+extern __imp__MultiByteToWideChar@24:byte
 public ___mbtowc_mt
 public loc_833832
 public loc_833834
@@ -75,7 +75,7 @@ push eax
 push edi
 push 9
 push dword ptr [esi + 4]
-call dword ptr ds:[__imp_MultiByteToWideChar]
+call dword ptr ds:[__imp__MultiByteToWideChar@24]
 test eax, eax
 jne short loc_833898
 loc_83388b:
@@ -97,7 +97,7 @@ push 1
 push edi
 push 9
 push dword ptr [esi + 4]
-call dword ptr ds:[__imp_MultiByteToWideChar]
+call dword ptr ds:[__imp__MultiByteToWideChar@24]
 test eax, eax
 jne short loc_83384f
 loc_8338bb:

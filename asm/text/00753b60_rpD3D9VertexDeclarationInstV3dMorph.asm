@@ -52,7 +52,8 @@ push esi
 cmp eax, 0Eh
 push edi
 db 0Fh,087h,01Fh,09h,00h,00h ; ja 0x754491
-db 0FFh,024h,085h,0A4h,044h,075h,00h ; jmp dword ptr [eax*4 + 0x7544a4]
+db 0FFh,024h,085h ; jmp dword ptr [eax*4 + 0x7544a4]
+dd offset loc_7544a4
 loc_753b79:
 mov esi, dword ptr [esp + 02Ch]
 mov edx, dword ptr [esp + 01Ch]
@@ -799,12 +800,22 @@ mov eax, dword ptr [ecx*4 + _D3D9VertexTypeSize]
 pop ebx
 pop ecx
 ret
-db 08Bh,0FFh
+mov edi, edi
 loc_7544a4:
 dd offset loc_753b79
-db 0BEh,03Bh,075h,00h,013h,03Ch,075h,00h,07Bh,03Ch,075h,00h,0EBh,03Ch,075h,00h
-db 0B3h,03Dh,075h,00h,052h,03Eh,075h,00h,0CAh,03Eh,075h,00h,070h,03Fh,075h,00h
-db 038h,040h,075h,00h,0D9h,040h,075h,00h,0ABh,041h,075h,00h,04Ch,042h,075h,00h
-db 01Eh,043h,075h,00h,0C8h,043h,075h,00h
+dd offset loc_753bbe
+dd offset loc_753c13
+dd offset loc_753c7b
+dd offset loc_753ceb
+dd offset loc_753db3
+dd offset loc_753e52
+dd offset loc_753eca
+dd offset loc_753f70
+dd offset loc_754038
+dd offset loc_7540d9
+dd offset loc_7541ab
+dd offset loc_75424c
+dd offset loc_75431e
+dd offset loc_7543c8
 .text ends
 end

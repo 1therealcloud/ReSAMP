@@ -74,7 +74,8 @@ mov edi, dword ptr [esp + 098h]
 lea ecx, [edi - 8]
 cmp ecx, 3
 db 0Fh,087h,0FDh,03h,00h,00h ; ja 0x650947
-db 0FFh,024h,08Dh,094h,09h,065h,00h ; jmp dword ptr [ecx*4 + 0x650994]
+db 0FFh,024h,08Dh ; jmp dword ptr [ecx*4 + 0x650994]
+dd offset loc_650994
 loc_650551:
 cmp dword ptr [eax + 03Ch], 5
 mov eax, dword ptr [eax + 05Ch]
@@ -441,7 +442,20 @@ add esp, 088h
 ret
 loc_650994:
 dd offset loc_650576
-db 0B7h,05h,065h,00h,051h,05h,065h,00h,09Bh,05h,065h,00h,090h,090h,090h,090h
-db 090h,090h,090h,090h,090h,090h,090h,090h
+dd offset loc_6505b7
+dd offset loc_650551
+dd offset loc_65059b
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
 .text ends
 end

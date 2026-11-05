@@ -172,7 +172,8 @@ loc_4466b0:
 mov eax, dword ptr ds:[_ZN9CGangWars5StateE]
 cmp eax, 6
 db 0Fh,087h,052h,02h,00h,00h ; ja 0x446910
-db 0FFh,024h,085h,048h,06Fh,044h,00h ; jmp dword ptr [eax*4 + 0x446f48]
+db 0FFh,024h,085h ; jmp dword ptr [eax*4 + 0x446f48]
+dd offset loc_446f48
 loc_4466c5:
 fld dword ptr ds:[_ZN9CGangWars11ProvocationE]
 fcomp dword ptr ds:[unk_859974]
@@ -814,11 +815,26 @@ loc_446f42:
 pop ebx
 add esp, 034h
 ret
-db 090h
+nop
 loc_446f48:
 dd offset loc_4466c5
-db 0E6h,066h,044h,00h,039h,067h,044h,00h,0C8h,067h,044h,00h,01Fh,068h,044h,00h
-db 0A9h,068h,044h,00h,0F5h,068h,044h,00h,090h,090h,090h,090h,090h,090h,090h,090h
-db 090h,090h,090h,090h
+dd offset loc_4466e6
+dd offset loc_446739
+dd offset loc_4467c8
+dd offset loc_44681f
+dd offset loc_4468a9
+dd offset loc_4468f5
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
 .text ends
 end

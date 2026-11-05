@@ -188,7 +188,8 @@ movsx ebp, byte ptr [edx + esi*1 + 0124h]
 cmp ebp, 7
 lea edx, [edx + esi*1 + 0124h]
 db 0Fh,087h,064h,03h,00h,00h ; ja 0x4eb14b
-db 0FFh,024h,0ADh,058h,0B1h,04Eh,00h ; jmp dword ptr [ebp*4 + 0x4eb158]
+db 0FFh,024h,0ADh ; jmp dword ptr [ebp*4 + 0x4eb158]
+dd offset loc_4eb158
 loc_4eadee:
 imul eax, eax, 0Bh
 add eax, ecx
@@ -537,11 +538,23 @@ xor al, al
 pop ebx
 add esp, 010h
 ret 8
-db 090h
+nop
 loc_4eb158:
 dd offset loc_4eadee
-db 0EEh,0ADh,04Eh,00h,0EEh,0ADh,04Eh,00h,0D5h,0AEh,04Eh,00h,080h,0AFh,04Eh,00h
-db 044h,0AEh,04Eh,00h,04Bh,0B1h,04Eh,00h,017h,0AFh,04Eh,00h,090h,090h,090h,090h
-db 090h,090h,090h,090h
+dd offset loc_4eadee
+dd offset loc_4eadee
+dd offset loc_4eaed5
+dd offset loc_4eaf80
+dd offset loc_4eae44
+dd offset loc_4eb14b
+dd offset loc_4eaf17
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
 .text ends
 end

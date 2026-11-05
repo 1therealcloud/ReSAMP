@@ -44,7 +44,7 @@ lea eax, [ebp - 010h]
 push eax
 mov dword ptr [ebp - 010h], esi
 call near ptr __CxxThrowException@8
-db 0CCh ; int3 
+int 3
 loc_82134e:
 ret
 .text ends

@@ -26,7 +26,8 @@ _ZN6CRadar19GetRadarTraceColourEjh:
 mov eax, dword ptr [esp + 4]
 cmp eax, 8
 db 0Fh,087h,0ADh,00h,00h,00h ; ja 0x58482a
-db 0FFh,024h,085h,02Ch,048h,058h,00h ; jmp dword ptr [eax*4 + 0x58482c]
+db 0FFh,024h,085h ; jmp dword ptr [eax*4 + 0x58482c]
+dd offset loc_58482c
 loc_584784:
 mov al, byte ptr [esp + 8]
 test al, al
@@ -96,10 +97,16 @@ push 0Bh
 call near ptr _ZN11CHudColours12GetIntColourEh
 loc_58482a:
 ret
-db 090h
+nop
 loc_58482c:
 dd offset loc_584784
-db 0A1h,047h,058h,00h,0BEh,047h,058h,00h,0D3h,047h,058h,00h,0F0h,047h,058h,00h
-db 084h,047h,058h,00h,0BEh,047h,058h,00h,05h,048h,058h,00h,01Eh,048h,058h,00h
+dd offset loc_5847a1
+dd offset loc_5847be
+dd offset loc_5847d3
+dd offset loc_5847f0
+dd offset loc_584784
+dd offset loc_5847be
+dd offset loc_584805
+dd offset loc_58481e
 .text ends
 end

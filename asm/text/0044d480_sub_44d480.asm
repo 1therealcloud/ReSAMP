@@ -69,6 +69,7 @@ pop ebp
 and al, 1
 pop ebx
 ret 8
-db 0FBh,0FFh,0EBh,079h,090h,090h,090h,090h,090h
+sti
+db 0FFh,0EBh,079h,090h,090h,090h,090h,090h
 .text ends
 end

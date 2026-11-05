@@ -1019,7 +1019,8 @@ loc_4d5411:
 dec eax
 cmp eax, 3
 db 0Fh,087h,016h,01h,00h,00h ; ja 0x4d5531
-db 0FFh,024h,085h,0B8h,055h,04Dh,00h ; jmp dword ptr [eax*4 + 0x4d55b8]
+db 0FFh,024h,085h ; jmp dword ptr [eax*4 + 0x4d55b8]
+dd offset jpt_4D541B
 loc_4d5422:
 mov eax, dword ptr [esp + 010h]
 push edi
@@ -1170,10 +1171,19 @@ pop ebx
 mov esp, ebp
 pop ebp
 ret
-db 090h
+nop
 jpt_4D541B:
 dd offset loc_4d5422
-db 06Eh,054h,04Dh,00h,0B1h,054h,04Dh,00h,0F5h,054h,04Dh,00h,090h,090h,090h,090h
-db 090h,090h,090h,090h
+dd offset loc_4d546e
+dd offset loc_4d54b1
+dd offset loc_4d54f5
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
 .text ends
 end

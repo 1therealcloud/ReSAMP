@@ -45,6 +45,11 @@ add esp, 4
 pop edi
 pop esi
 ret
-db 024h,090h,090h,090h,090h,090h,090h
+and al, 090h
+nop
+nop
+nop
+nop
+nop
 .text ends
 end

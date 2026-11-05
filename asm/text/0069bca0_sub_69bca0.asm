@@ -200,7 +200,8 @@ cmp eax, 6
 db 077h,024h ; ja 0x69be64
 db 0Fh,0B6h,080h ; movzx eax, byte ptr [eax + 0x69c228]
 dd offset loc_69c228
-db 0FFh,024h,085h,020h,0C2h,069h,00h ; jmp dword ptr [eax*4 + 0x69c220]
+db 0FFh,024h,085h ; jmp dword ptr [eax*4 + 0x69c220]
+dd offset jpt_69BE47
 loc_69be4e:
 cmp eax, 044Dh
 je near ptr loc_69c04f
@@ -387,7 +388,8 @@ cmp eax, 6
 db 077h,024h ; ja 0x69c0e0
 db 0Fh,0B6h,080h ; movzx eax, byte ptr [eax + 0x69c238]
 dd offset loc_69c238
-db 0FFh,024h,085h,030h,0C2h,069h,00h ; jmp dword ptr [eax*4 + 0x69c230]
+db 0FFh,024h,085h ; jmp dword ptr [eax*4 + 0x69c230]
+dd offset jpt_69C0C3
 loc_69c0ca:
 cmp eax, 044Dh
 je near ptr loc_69c1f3
@@ -495,15 +497,15 @@ mov dword ptr fs:[0], ecx
 pop ebx
 add esp, 02DCh
 ret 4
-db 08Bh,0FFh
+mov edi, edi
 jpt_69BE47:
 dd offset loc_69c04f
-db 064h,0BEh,069h,00h
+dd offset def_69BE47
 loc_69c228:
 db 00h,01h,00h,00h,00h,01h,00h,090h
 jpt_69C0C3:
 dd offset loc_69c1f3
-db 0E0h,0C0h,069h,00h
+dd offset def_69C0C3
 loc_69c238:
 db 00h,01h,00h,00h,00h,01h,00h,090h
 .text ends

@@ -3,8 +3,8 @@
 option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
-extern __imp_CreateFileA:byte
-extern __imp_SetLastError:byte
+extern __imp__CreateFileA@28:byte
+extern __imp__SetLastError@4:byte
 extern _openStreamCount:byte
 extern _streamCreateFlags:byte
 extern _streamHandles:byte
@@ -21,9 +21,9 @@ xor edi, edi
 test eax, eax
 jle short loc_4067ab
 push ebx
-mov ebx, dword ptr ds:[__imp_CreateFileA]
+mov ebx, dword ptr ds:[__imp__CreateFileA@28]
 push ebp
-mov ebp, dword ptr ds:[__imp_SetLastError]
+mov ebp, dword ptr ds:[__imp__SetLastError@4]
 push esi
 mov esi, offset _streamNames
 loc_406770:

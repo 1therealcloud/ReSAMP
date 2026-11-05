@@ -35,7 +35,8 @@ mov edi, ecx
 db 0Fh,087h,046h,01h,00h,00h ; ja 0x531de7
 push ebx
 push esi
-db 0FFh,024h,0ADh,0ECh,01Dh,053h,00h ; jmp dword ptr [ebp*4 + 0x531dec]
+db 0FFh,024h,0ADh ; jmp dword ptr [ebp*4 + 0x531dec]
+dd offset loc_531dec
 loc_531caa:
 mov ebx, dword ptr [esp + 018h]
 cmp ebx, 0420h
@@ -51,7 +52,8 @@ mov ecx, edi
 call near ptr _ZN24CControllerConfigManager13GetActionTypeE18e_ControllerAction
 cmp eax, 5
 db 0Fh,087h,0Eh,01h,00h,00h ; ja 0x531de5
-db 0FFh,024h,085h,0FCh,01Dh,053h,00h ; jmp dword ptr [eax*4 + 0x531dfc]
+db 0FFh,024h,085h ; jmp dword ptr [eax*4 + 0x531dfc]
+dd offset loc_531dfc
 loc_531cde:
 push ebp
 push ebx
@@ -204,10 +206,27 @@ pop ebp
 ret 0Ch
 loc_531dec:
 dd offset loc_531caa
-db 0AAh,01Ch,053h,00h,0B6h,01Ch,053h,00h,0B6h,01Ch,053h,00h
+dd offset loc_531caa
+dd offset loc_531cb6
+dd offset loc_531cb6
 loc_531dfc:
 dd offset loc_531cde
-db 03h,01Dh,053h,00h,032h,01Dh,053h,00h,041h,01Dh,053h,00h,0A9h,01Dh,053h,00h
-db 070h,01Dh,053h,00h,090h,090h,090h,090h,090h,090h,090h,090h,090h,090h,090h,090h
+dd offset loc_531d03
+dd offset loc_531d32
+dd offset loc_531d41
+dd offset loc_531da9
+dd offset loc_531d70
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
 .text ends
 end

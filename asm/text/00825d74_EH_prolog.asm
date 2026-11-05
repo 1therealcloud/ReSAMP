@@ -3,6 +3,10 @@
 option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
+extern unk_8e37ea:byte
+extern unk_8e380a:byte
+extern unk_8e382a:byte
+extern unknown_libname_102:near
 public __EH_prolog
 public loc_825da5
 .text segment byte public use32 'CODE'
@@ -17,10 +21,25 @@ mov dword ptr [esp + 0Ch], ebp
 lea ebp, [esp + 0Ch]
 push eax
 ret
-db 0CCh,0CCh,0CCh,0CCh,0CCh,0CCh,0CCh,0CCh,0CCh,0CCh,0CCh,0CCh,0CCh,0BAh,0EAh,037h
-db 08Eh,00h
+int 3
+int 3
+int 3
+int 3
+int 3
+int 3
+int 3
+int 3
+int 3
+int 3
+int 3
+int 3
+int 3
+mov edx, offset unk_8e37ea
 loc_825da5:
-db 0E9h,027h,0B7h,00h,00h,0BAh,0Ah,038h,08Eh,00h,0EBh,0F4h,0BAh,02Ah,038h,08Eh
-db 00h,0EBh,0EDh
+jmp near ptr unknown_libname_102
+mov edx, offset unk_8e380a
+jmp short loc_825da5
+mov edx, offset unk_8e382a
+jmp short loc_825da5
 .text ends
 end

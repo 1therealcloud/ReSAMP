@@ -55,6 +55,16 @@ pop esi
 add eax, edx
 pop ebx
 ret
-db 0FFh,090h,090h,090h,090h,090h,090h,090h,090h,090h,090h,090h,090h,090h,090h,090h
+call dword ptr [eax - 06F6F6F70h]
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
 .text ends
 end

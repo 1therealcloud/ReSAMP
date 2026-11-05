@@ -42,6 +42,10 @@ jl short loc_43a7db
 mov byte ptr ds:[unk_9691d0], cl
 mov dword ptr ds:[_ZN14CConversations18m_AwkwardSayStatusE], ecx
 ret
-db 04h,0C3h,0FCh,0FFh,098h,090h,090h,090h,090h,090h,090h
+add al, 0C3h
+cld
+db 0FFh,098h,090h,090h,090h,090h ; call ptr [eax - 0x6f6f6f70]
+nop
+nop
 .text ends
 end

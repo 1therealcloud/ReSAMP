@@ -3,11 +3,11 @@
 option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
-extern FlushFileBuffers:byte
 extern ___doserrno:near
 extern __errno:near
 extern __get_osfhandle:near
-extern __imp_GetLastError:byte
+extern __imp__FlushFileBuffers@4:byte
+extern __imp__GetLastError@0:byte
 extern __try:near
 extern sub_82c09d:near
 extern sub_82c0a5:near
@@ -49,10 +49,10 @@ push ebx
 call near ptr __get_osfhandle
 pop ecx
 push eax
-call dword ptr ds:[FlushFileBuffers]
+call dword ptr ds:[__imp__FlushFileBuffers@4]
 test eax, eax
 jne short loc_82c069
-call dword ptr ds:[__imp_GetLastError]
+call dword ptr ds:[__imp__GetLastError@0]
 mov dword ptr [ebp - 01Ch], eax
 jmp short loc_82c06d
 loc_82c069:
@@ -72,6 +72,6 @@ or dword ptr [ebp - 4], 0FFFFFFFFh
 call near ptr sub_82c09d
 mov eax, dword ptr [ebp - 01Ch]
 db 0EBh,019h ; jmp 0x82c0b3
-db 08Bh,05Dh,08h
+mov ebx, dword ptr [ebp + 8]
 .text ends
 end

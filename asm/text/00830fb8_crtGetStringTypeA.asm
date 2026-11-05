@@ -3,13 +3,13 @@
 option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
-extern GetStringTypeA:byte
-extern GetStringTypeW:byte
 extern String1:byte
 extern __SEH_epilog:near
 extern __chkstk:near
-extern __imp_GetLastError:byte
-extern __imp_MultiByteToWideChar:byte
+extern __imp__GetLastError@0:byte
+extern __imp__GetStringTypeA@20:byte
+extern __imp__GetStringTypeW@16:byte
+extern __imp__MultiByteToWideChar@24:byte
 extern __try:near
 extern _calloc:near
 extern _free:near
@@ -52,13 +52,13 @@ inc edi
 push edi
 push offset String1
 push edi
-call dword ptr ds:[GetStringTypeW]
+call dword ptr ds:[__imp__GetStringTypeW@16]
 test eax, eax
 je short loc_830fee
 mov dword ptr ds:[unk_c9af48], edi
 jmp short loc_831003
 loc_830fee:
-call dword ptr ds:[__imp_GetLastError]
+call dword ptr ds:[__imp__GetLastError@0]
 cmp eax, 078h
 jne short loc_831003
 mov dword ptr ds:[unk_c9af48], 2
@@ -87,7 +87,7 @@ setne al
 lea eax, [eax*8 + 1]
 push eax
 push dword ptr [ebp + 018h]
-call dword ptr ds:[__imp_MultiByteToWideChar]
+call dword ptr ds:[__imp__MultiByteToWideChar@24]
 mov edi, eax
 mov dword ptr [ebp - 028h], edi
 test edi, edi
@@ -135,14 +135,14 @@ push dword ptr [ebp + 010h]
 push dword ptr [ebp + 0Ch]
 push 1
 push dword ptr [ebp + 018h]
-call dword ptr ds:[__imp_MultiByteToWideChar]
+call dword ptr ds:[__imp__MultiByteToWideChar@24]
 test eax, eax
 je short loc_8310e9
 push dword ptr [ebp + 014h]
 push eax
 push esi
 push dword ptr [ebp + 8]
-call dword ptr ds:[GetStringTypeW]
+call dword ptr ds:[__imp__GetStringTypeW@16]
 mov dword ptr [ebp - 020h], eax
 loc_8310e9:
 cmp dword ptr [ebp - 024h], 0
@@ -194,7 +194,7 @@ push dword ptr [ebp + 010h]
 push dword ptr [ebp + 0Ch]
 push dword ptr [ebp + 8]
 push ebx
-call dword ptr ds:[GetStringTypeA]
+call dword ptr ds:[__imp__GetStringTypeA@20]
 mov edi, eax
 test esi, esi
 je short loc_831167

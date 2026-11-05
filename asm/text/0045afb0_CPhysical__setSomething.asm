@@ -22,6 +22,14 @@ mov dword ptr [ecx + 4], eax
 mov dword ptr [ecx + 8], edx
 add esp, 0Ch
 ret 0Ch
-db 0B1h,06Bh,090h,090h,090h,090h,090h,090h,090h,090h
+mov cl, 06Bh
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
 .text ends
 end

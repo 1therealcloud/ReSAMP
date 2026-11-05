@@ -343,7 +343,8 @@ loc_79aabf:
 mov eax, dword ptr [ebp + 8]
 cmp eax, 0123h
 db 0Fh,087h,0FEh,0Eh,00h,00h ; ja 0x79b9cb
-db 0FFh,024h,085h,020h,0BAh,079h,00h ; jmp dword ptr [eax*4 + 0x79ba20]
+db 0FFh,024h,085h ; jmp dword ptr [eax*4 + 0x79ba20]
+dd offset loc_79ba20
 loc_79aad4:
 push offset aInternalErrorS
 jmp near ptr loc_79ba09
@@ -1917,78 +1918,296 @@ leave
 ret 8
 loc_79ba20:
 dd offset loc_79aade
-db 00h,0ABh,079h,00h,079h,0B9h,079h,00h,0E2h,0B8h,079h,00h,079h,0B9h,079h,00h
-db 079h,0B9h,079h,00h,079h,0B9h,079h,00h,079h,0B9h,079h,00h,079h,0B9h,079h,00h
-db 079h,0B9h,079h,00h,028h,0ABh,079h,00h,03Bh,0ABh,079h,00h,054h,0ABh,079h,00h
-db 06Dh,0ABh,079h,00h,086h,0ABh,079h,00h,09Fh,0ABh,079h,00h,0BBh,0ABh,079h,00h
-db 079h,0B9h,079h,00h,0D4h,0ABh,079h,00h,079h,0B9h,079h,00h,028h,0ABh,079h,00h
-db 0F5h,0ABh,079h,00h,011h,0ACh,079h,00h,02Dh,0ACh,079h,00h,049h,0ACh,079h,00h
-db 079h,0ACh,079h,00h,0CBh,0B9h,079h,00h,0CBh,0B9h,079h,00h,087h,0ACh,079h,00h
-db 0B8h,0ACh,079h,00h,0DAh,0ACh,079h,00h,0ECh,0ACh,079h,00h,079h,0B9h,079h,00h
-db 01Ah,0ADh,079h,00h,03Fh,0ADh,079h,00h,079h,0B9h,079h,00h,079h,0B9h,079h,00h
-db 068h,0ADh,079h,00h,0C8h,0ADh,079h,00h,079h,0B9h,079h,00h,016h,0AEh,079h,00h
-db 079h,0B9h,079h,00h,029h,0AEh,079h,00h,0E3h,0B3h,079h,00h,079h,0B9h,079h,00h
-db 079h,0B9h,079h,00h,079h,0B9h,079h,00h,079h,0B9h,079h,00h,04Dh,0AEh,079h,00h
-db 069h,0AEh,079h,00h,082h,0AEh,079h,00h,09Bh,0AEh,079h,00h,0B4h,0AEh,079h,00h
-db 0CDh,0AEh,079h,00h,0EBh,0AEh,079h,00h,0FDh,0AEh,079h,00h,01Bh,0AFh,079h,00h
-db 030h,0AFh,079h,00h,04Ch,0AFh,079h,00h,068h,0AFh,079h,00h,084h,0AFh,079h,00h
-db 0A0h,0AFh,079h,00h,0BCh,0AFh,079h,00h,0D8h,0AFh,079h,00h,0F4h,0AFh,079h,00h
-db 010h,0B0h,079h,00h,02Ch,0B0h,079h,00h,045h,0B0h,079h,00h,05Eh,0B0h,079h,00h
-db 077h,0B0h,079h,00h,090h,0B0h,079h,00h,0A9h,0B0h,079h,00h,0E3h,0B3h,079h,00h
-db 0D2h,0ACh,079h,00h,0CEh,0B0h,079h,00h,0D4h,0B0h,079h,00h,079h,0B9h,079h,00h
-db 0E6h,0B0h,079h,00h,0FCh,0B0h,079h,00h,079h,0B9h,079h,00h,0E2h,0B8h,079h,00h
-db 076h,0B4h,079h,00h,04h,0B1h,079h,00h,04h,0B1h,079h,00h,079h,0B9h,079h,00h
-db 01Eh,0B1h,079h,00h,0E3h,0B3h,079h,00h,079h,0B9h,079h,00h,02Eh,0B1h,079h,00h
-db 04Eh,0B1h,079h,00h,0E3h,0B3h,079h,00h,0D2h,0ACh,079h,00h,0E3h,0B3h,079h,00h
-db 079h,0B9h,079h,00h,070h,0B1h,079h,00h,079h,0B9h,079h,00h,0E2h,0B8h,079h,00h
-db 076h,0B4h,079h,00h,079h,0B9h,079h,00h,079h,0B9h,079h,00h,079h,0B9h,079h,00h
-db 0E3h,0B3h,079h,00h,079h,0B9h,079h,00h,0AAh,0B2h,079h,00h,078h,0B1h,079h,00h
-db 079h,0B9h,079h,00h,0E2h,0B8h,079h,00h,08Dh,0B1h,079h,00h,079h,0B9h,079h,00h
-db 0A5h,0B1h,079h,00h,0BFh,0B1h,079h,00h,06Fh,0B2h,079h,00h,0D9h,0B1h,079h,00h
-db 084h,0B2h,079h,00h,0E3h,0B3h,079h,00h,0E3h,0B3h,079h,00h,0D2h,0ACh,079h,00h
-db 0A0h,0B2h,079h,00h,0E3h,0B3h,079h,00h,079h,0B9h,079h,00h,0E2h,0B8h,079h,00h
-db 0AAh,0B2h,079h,00h,0BCh,0B2h,079h,00h,0E0h,0B2h,079h,00h,0CBh,0B9h,079h,00h
-db 0CBh,0B9h,079h,00h,079h,0B9h,079h,00h,028h,0ABh,079h,00h,09h,0B3h,079h,00h
-db 01Fh,0B3h,079h,00h,035h,0B3h,079h,00h,04Bh,0B3h,079h,00h,079h,0B9h,079h,00h
-db 06Bh,0B3h,079h,00h,0E3h,0B3h,079h,00h,0D2h,0ACh,079h,00h,0D9h,0B3h,079h,00h
-db 076h,0B4h,079h,00h,079h,0B9h,079h,00h,0E2h,0B8h,079h,00h,0EAh,0B3h,079h,00h
-db 0E3h,0B3h,079h,00h,0D2h,0ACh,079h,00h,05Dh,0B4h,079h,00h,06Fh,0B4h,079h,00h
-db 079h,0B9h,079h,00h,0E2h,0B8h,079h,00h,07Dh,0B4h,079h,00h,0E3h,0B3h,079h,00h
-db 079h,0B9h,079h,00h,0EEh,0B4h,079h,00h,0FAh,0B4h,079h,00h,0E3h,0B3h,079h,00h
-db 0D2h,0ACh,079h,00h,02h,0B5h,079h,00h,076h,0B4h,079h,00h,079h,0B9h,079h,00h
-db 0E2h,0B8h,079h,00h,079h,0B9h,079h,00h,079h,0B9h,079h,00h,079h,0B9h,079h,00h
-db 079h,0B9h,079h,00h,0E3h,0B3h,079h,00h,0Ah,0B5h,079h,00h,019h,0B5h,079h,00h
-db 026h,0B5h,079h,00h,02Bh,0B5h,079h,00h,041h,0B5h,079h,00h,079h,0B9h,079h,00h
-db 05Bh,0B5h,079h,00h,065h,0B5h,079h,00h,079h,0B9h,079h,00h,05Bh,0B5h,079h,00h
-db 065h,0B5h,079h,00h,086h,0B5h,079h,00h,099h,0B5h,079h,00h,09Eh,0B5h,079h,00h
-db 0E3h,0B3h,079h,00h,0Ah,0B5h,079h,00h,079h,0B9h,079h,00h,0E3h,0B3h,079h,00h
-db 079h,0B9h,079h,00h,0E3h,0B3h,079h,00h,079h,0B9h,079h,00h,0AFh,0B5h,079h,00h
-db 0C9h,0B5h,079h,00h,079h,0B9h,079h,00h,079h,0B9h,079h,00h,079h,0B9h,079h,00h
-db 079h,0B9h,079h,00h,079h,0B9h,079h,00h,0F2h,0B5h,079h,00h,01h,0B6h,079h,00h
-db 01Ah,0B6h,079h,00h,01Ah,0B6h,079h,00h,029h,0B6h,079h,00h,038h,0B6h,079h,00h
-db 079h,0B9h,079h,00h,048h,0B6h,079h,00h,048h,0B6h,079h,00h,051h,0B6h,079h,00h
-db 064h,0B6h,079h,00h,0E3h,0B3h,079h,00h,077h,0B6h,079h,00h,07Ch,0B6h,079h,00h
-db 07Ch,0B6h,079h,00h,08Bh,0B6h,079h,00h,0A1h,0B6h,079h,00h,0B0h,0B6h,079h,00h
-db 079h,0B9h,079h,00h,079h,0B9h,079h,00h,079h,0B9h,079h,00h,0B4h,0B6h,079h,00h
-db 0C6h,0B6h,079h,00h,0D8h,0B6h,079h,00h,0E5h,0B6h,079h,00h,079h,0B9h,079h,00h
-db 0F2h,0B6h,079h,00h,0FFh,0B6h,079h,00h,0Ch,0B7h,079h,00h,019h,0B7h,079h,00h
-db 026h,0B7h,079h,00h,079h,0B9h,079h,00h,033h,0B7h,079h,00h,079h,0B9h,079h,00h
-db 048h,0B7h,079h,00h,057h,0B7h,079h,00h,066h,0B7h,079h,00h,079h,0B9h,079h,00h
-db 075h,0B7h,079h,00h,084h,0B7h,079h,00h,079h,0B9h,079h,00h,093h,0B7h,079h,00h
-db 0A2h,0B7h,079h,00h,0B1h,0B7h,079h,00h,0C0h,0B7h,079h,00h,079h,0B9h,079h,00h
-db 0CFh,0B7h,079h,00h,0DEh,0B7h,079h,00h,079h,0B9h,079h,00h,0EDh,0B7h,079h,00h
-db 079h,0B9h,079h,00h,0FCh,0B7h,079h,00h,079h,0B9h,079h,00h,020h,0B8h,079h,00h
-db 02Fh,0B8h,079h,00h,03Eh,0B8h,079h,00h,04Dh,0B8h,079h,00h,05Ch,0B8h,079h,00h
-db 06Bh,0B8h,079h,00h,079h,0B9h,079h,00h,0Bh,0B8h,079h,00h,07Ah,0B8h,079h,00h
-db 090h,0B8h,079h,00h,0E3h,0B3h,079h,00h,079h,0B9h,079h,00h,0C5h,0B8h,079h,00h
-db 079h,0B9h,079h,00h,079h,0B9h,079h,00h,079h,0B9h,079h,00h,0E2h,0B8h,079h,00h
-db 079h,0B9h,079h,00h,079h,0B9h,079h,00h,0FAh,0B8h,079h,00h,079h,0B9h,079h,00h
-db 03Eh,0B9h,079h,00h,079h,0B9h,079h,00h,04Ch,0B9h,079h,00h,079h,0B9h,079h,00h
-db 05Fh,0B9h,079h,00h,079h,0B9h,079h,00h,084h,0B9h,079h,00h,084h,0B9h,079h,00h
-db 084h,0B9h,079h,00h,06Eh,0B9h,079h,00h,06Eh,0B9h,079h,00h,0E3h,0B3h,079h,00h
-db 079h,0B9h,079h,00h,079h,0B9h,079h,00h,084h,0B9h,079h,00h,084h,0B9h,079h,00h
-db 084h,0B9h,079h,00h,084h,0B9h,079h,00h,084h,0B9h,079h,00h,084h,0B9h,079h,00h
-db 084h,0B9h,079h,00h,084h,0B9h,079h,00h,084h,0B9h,079h,00h,084h,0B9h,079h,00h
-db 0AFh,0B9h,079h,00h,0B8h,0B9h,079h,00h,0BBh,0B9h,079h,00h
+dd offset loc_79ab00
+dd offset loc_79b979
+dd offset loc_79b8e2
+dd offset loc_79b979
+dd offset loc_79b979
+dd offset loc_79b979
+dd offset loc_79b979
+dd offset loc_79b979
+dd offset loc_79b979
+dd offset loc_79ab28
+dd offset loc_79ab3b
+dd offset loc_79ab54
+dd offset loc_79ab6d
+dd offset loc_79ab86
+dd offset loc_79ab9f
+dd offset loc_79abbb
+dd offset loc_79b979
+dd offset loc_79abd4
+dd offset loc_79b979
+dd offset loc_79ab28
+dd offset loc_79abf5
+dd offset loc_79ac11
+dd offset loc_79ac2d
+dd offset loc_79ac49
+dd offset loc_79ac79
+dd offset loc_79b9cb
+dd offset loc_79b9cb
+dd offset loc_79ac87
+dd offset loc_79acb8
+dd offset loc_79acda
+dd offset loc_79acec
+dd offset loc_79b979
+dd offset loc_79ad1a
+dd offset loc_79ad3f
+dd offset loc_79b979
+dd offset loc_79b979
+dd offset loc_79ad68
+dd offset loc_79adc8
+dd offset loc_79b979
+dd offset loc_79ae16
+dd offset loc_79b979
+dd offset loc_79ae29
+dd offset loc_79b3e3
+dd offset loc_79b979
+dd offset loc_79b979
+dd offset loc_79b979
+dd offset loc_79b979
+dd offset loc_79ae4d
+dd offset loc_79ae69
+dd offset loc_79ae82
+dd offset loc_79ae9b
+dd offset loc_79aeb4
+dd offset loc_79aecd
+dd offset loc_79aeeb
+dd offset loc_79aefd
+dd offset loc_79af1b
+dd offset loc_79af30
+dd offset loc_79af4c
+dd offset loc_79af68
+dd offset loc_79af84
+dd offset loc_79afa0
+dd offset loc_79afbc
+dd offset loc_79afd8
+dd offset loc_79aff4
+dd offset loc_79b010
+dd offset loc_79b02c
+dd offset loc_79b045
+dd offset loc_79b05e
+dd offset loc_79b077
+dd offset loc_79b090
+dd offset loc_79b0a9
+dd offset loc_79b3e3
+dd offset loc_79acd2
+dd offset loc_79b0ce
+dd offset loc_79b0d4
+dd offset loc_79b979
+dd offset loc_79b0e6
+dd offset loc_79b0fc
+dd offset loc_79b979
+dd offset loc_79b8e2
+dd offset loc_79b476
+dd offset loc_79b104
+dd offset loc_79b104
+dd offset loc_79b979
+dd offset loc_79b11e
+dd offset loc_79b3e3
+dd offset loc_79b979
+dd offset loc_79b12e
+dd offset loc_79b14e
+dd offset loc_79b3e3
+dd offset loc_79acd2
+dd offset loc_79b3e3
+dd offset loc_79b979
+dd offset loc_79b170
+dd offset loc_79b979
+dd offset loc_79b8e2
+dd offset loc_79b476
+dd offset loc_79b979
+dd offset loc_79b979
+dd offset loc_79b979
+dd offset loc_79b3e3
+dd offset loc_79b979
+dd offset loc_79b2aa
+dd offset loc_79b178
+dd offset loc_79b979
+dd offset loc_79b8e2
+dd offset loc_79b18d
+dd offset loc_79b979
+dd offset loc_79b1a5
+dd offset loc_79b1bf
+dd offset loc_79b26f
+dd offset loc_79b1d9
+dd offset loc_79b284
+dd offset loc_79b3e3
+dd offset loc_79b3e3
+dd offset loc_79acd2
+dd offset loc_79b2a0
+dd offset loc_79b3e3
+dd offset loc_79b979
+dd offset loc_79b8e2
+dd offset loc_79b2aa
+dd offset loc_79b2bc
+dd offset loc_79b2e0
+dd offset loc_79b9cb
+dd offset loc_79b9cb
+dd offset loc_79b979
+dd offset loc_79ab28
+dd offset loc_79b309
+dd offset loc_79b31f
+dd offset loc_79b335
+dd offset loc_79b34b
+dd offset loc_79b979
+dd offset loc_79b36b
+dd offset loc_79b3e3
+dd offset loc_79acd2
+dd offset loc_79b3d9
+dd offset loc_79b476
+dd offset loc_79b979
+dd offset loc_79b8e2
+dd offset loc_79b3ea
+dd offset loc_79b3e3
+dd offset loc_79acd2
+dd offset loc_79b45d
+dd offset loc_79b46f
+dd offset loc_79b979
+dd offset loc_79b8e2
+dd offset loc_79b47d
+dd offset loc_79b3e3
+dd offset loc_79b979
+dd offset loc_79b4ee
+dd offset loc_79b4fa
+dd offset loc_79b3e3
+dd offset loc_79acd2
+dd offset loc_79b502
+dd offset loc_79b476
+dd offset loc_79b979
+dd offset loc_79b8e2
+dd offset loc_79b979
+dd offset loc_79b979
+dd offset loc_79b979
+dd offset loc_79b979
+dd offset loc_79b3e3
+dd offset loc_79b50a
+dd offset loc_79b519
+dd offset loc_79b526
+dd offset loc_79b52b
+dd offset loc_79b541
+dd offset loc_79b979
+dd offset loc_79b55b
+dd offset loc_79b565
+dd offset loc_79b979
+dd offset loc_79b55b
+dd offset loc_79b565
+dd offset loc_79b586
+dd offset loc_79b599
+dd offset loc_79b59e
+dd offset loc_79b3e3
+dd offset loc_79b50a
+dd offset loc_79b979
+dd offset loc_79b3e3
+dd offset loc_79b979
+dd offset loc_79b3e3
+dd offset loc_79b979
+dd offset loc_79b5af
+dd offset loc_79b5c9
+dd offset loc_79b979
+dd offset loc_79b979
+dd offset loc_79b979
+dd offset loc_79b979
+dd offset loc_79b979
+dd offset loc_79b5f2
+dd offset loc_79b601
+dd offset loc_79b61a
+dd offset loc_79b61a
+dd offset loc_79b629
+dd offset loc_79b638
+dd offset loc_79b979
+dd offset loc_79b648
+dd offset loc_79b648
+dd offset loc_79b651
+dd offset loc_79b664
+dd offset loc_79b3e3
+dd offset loc_79b677
+dd offset loc_79b67c
+dd offset loc_79b67c
+dd offset loc_79b68b
+dd offset loc_79b6a1
+dd offset loc_79b6b0
+dd offset loc_79b979
+dd offset loc_79b979
+dd offset loc_79b979
+dd offset loc_79b6b4
+dd offset loc_79b6c6
+dd offset loc_79b6d8
+dd offset loc_79b6e5
+dd offset loc_79b979
+dd offset loc_79b6f2
+dd offset loc_79b6ff
+dd offset loc_79b70c
+dd offset loc_79b719
+dd offset loc_79b726
+dd offset loc_79b979
+dd offset loc_79b733
+dd offset loc_79b979
+dd offset loc_79b748
+dd offset loc_79b757
+dd offset loc_79b766
+dd offset loc_79b979
+dd offset loc_79b775
+dd offset loc_79b784
+dd offset loc_79b979
+dd offset loc_79b793
+dd offset loc_79b7a2
+dd offset loc_79b7b1
+dd offset loc_79b7c0
+dd offset loc_79b979
+dd offset loc_79b7cf
+dd offset loc_79b7de
+dd offset loc_79b979
+dd offset loc_79b7ed
+dd offset loc_79b979
+dd offset loc_79b7fc
+dd offset loc_79b979
+dd offset loc_79b820
+dd offset loc_79b82f
+dd offset loc_79b83e
+dd offset loc_79b84d
+dd offset loc_79b85c
+dd offset loc_79b86b
+dd offset loc_79b979
+dd offset loc_79b80b
+dd offset loc_79b87a
+dd offset loc_79b890
+dd offset loc_79b3e3
+dd offset loc_79b979
+dd offset loc_79b8c5
+dd offset loc_79b979
+dd offset loc_79b979
+dd offset loc_79b979
+dd offset loc_79b8e2
+dd offset loc_79b979
+dd offset loc_79b979
+dd offset loc_79b8fa
+dd offset loc_79b979
+dd offset loc_79b93e
+dd offset loc_79b979
+dd offset loc_79b94c
+dd offset loc_79b979
+dd offset loc_79b95f
+dd offset loc_79b979
+dd offset loc_79b984
+dd offset loc_79b984
+dd offset loc_79b984
+dd offset loc_79b96e
+dd offset loc_79b96e
+dd offset loc_79b3e3
+dd offset loc_79b979
+dd offset loc_79b979
+dd offset loc_79b984
+dd offset loc_79b984
+dd offset loc_79b984
+dd offset loc_79b984
+dd offset loc_79b984
+dd offset loc_79b984
+dd offset loc_79b984
+dd offset loc_79b984
+dd offset loc_79b984
+dd offset loc_79b984
+dd offset loc_79b9af
+dd offset loc_79b9b8
+dd offset loc_79b9bb
 .text ends
 end

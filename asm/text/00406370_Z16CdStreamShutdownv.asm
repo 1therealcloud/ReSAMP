@@ -3,8 +3,8 @@
 option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
-extern __imp_CloseHandle:byte
-extern __imp_LocalFree:byte
+extern __imp__CloseHandle@4:byte
+extern __imp__LocalFree@4:byte
 extern _requestQueue:byte
 extern _streamCount:byte
 extern _streamSemaphore:byte
@@ -20,7 +20,7 @@ _Z16CdStreamShutdownv:
 mov eax, dword ptr ds:[_streamingInitialized]
 test eax, eax
 push ebp
-mov ebp, dword ptr ds:[__imp_LocalFree]
+mov ebp, dword ptr ds:[__imp__LocalFree@4]
 je short loc_4063cc
 mov eax, dword ptr ds:[_requestQueue]
 push ebx
@@ -28,7 +28,7 @@ push esi
 push eax
 call ebp
 mov ecx, dword ptr ds:[_streamSemaphore]
-mov ebx, dword ptr ds:[__imp_CloseHandle]
+mov ebx, dword ptr ds:[__imp__CloseHandle@4]
 push ecx
 call ebx
 mov edx, dword ptr ds:[_streamingThread]

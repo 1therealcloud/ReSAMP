@@ -38,6 +38,6 @@ mov dword ptr [ebp - 01Ch], eax
 or dword ptr [ebp - 4], 0FFFFFFFFh
 call near ptr sub_8231d4
 jmp short loc_8231a8
-db 08Bh,075h,08h
+mov esi, dword ptr [ebp + 8]
 .text ends
 end

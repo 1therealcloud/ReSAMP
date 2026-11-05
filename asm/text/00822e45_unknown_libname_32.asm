@@ -3,7 +3,10 @@
 option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
+extern ??0exception@@QAE@ABQBD@Z:near
+extern ??0exception@@QAE@ABV0@@Z:near
 extern aUnknownException:byte
+extern unk_887ea0:byte
 public unknown_libname_32
 public loc_822e51
 .text segment byte public use32 'CODE'
@@ -14,9 +17,22 @@ jne short loc_822e51
 mov eax, offset aUnknownException
 loc_822e51:
 ret
-db 056h,08Dh,044h,024h,08h,050h,08Bh,0F1h,0E8h,049h,0FFh,0FFh,0FFh,0C7h,06h,0A0h
-db 07Eh,088h,00h,08Bh,0C6h,05Eh,0C2h,04h,00h,056h,0FFh,074h,024h,08h,08Bh,0F1h
-db 0E8h,06Eh,0FFh,0FFh,0FFh,0C7h,06h,0A0h,07Eh,088h,00h,08Bh,0C6h,05Eh,0C2h,04h
-db 00h
+push esi
+lea eax, [esp + 8]
+push eax
+mov esi, ecx
+call near ptr ??0exception@@QAE@ABQBD@Z
+mov dword ptr [esi], offset unk_887ea0
+mov eax, esi
+pop esi
+ret 4
+push esi
+push dword ptr [esp + 8]
+mov esi, ecx
+call near ptr ??0exception@@QAE@ABV0@@Z
+mov dword ptr [esi], offset unk_887ea0
+mov eax, esi
+pop esi
+ret 4
 .text ends
 end

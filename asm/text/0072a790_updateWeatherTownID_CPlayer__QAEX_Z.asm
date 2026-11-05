@@ -36,7 +36,8 @@ movsx eax, word ptr ds:[_ZN8CWeather13WeatherRegionE]
 add esp, 0Ch
 cmp eax, 4
 db 077h,023h ; ja 0x72a7db
-db 0FFh,024h,085h,00h,0A8h,072h,00h ; jmp dword ptr [eax*4 + 0x72a800]
+db 0FFh,024h,085h ; jmp dword ptr [eax*4 + 0x72a800]
+dd offset loc_72a800
 loc_72a7bf:
 mov eax, offset WeatherTypesListLA
 jmp short loc_72a7e0
@@ -58,10 +59,24 @@ mov word ptr ds:[_ZN8CWeather14OldWeatherTypeE], ax
 mov word ptr ds:[_ZN8CWeather14NewWeatherTypeE], ax
 add esp, 0Ch
 ret
-db 08Dh,049h,00h
+db 08Dh,049h,00h ; lea ecx, [ecx]
 loc_72a800:
 dd offset loc_72a7db
-db 0BFh,0A7h,072h,00h,0C6h,0A7h,072h,00h,0CDh,0A7h,072h,00h,0D4h,0A7h,072h,00h
-db 090h,090h,090h,090h,090h,090h,090h,090h,090h,090h,090h,090h
+dd offset loc_72a7bf
+dd offset loc_72a7c6
+dd offset loc_72a7cd
+dd offset loc_72a7d4
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
 .text ends
 end

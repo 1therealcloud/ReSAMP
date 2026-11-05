@@ -153,7 +153,8 @@ push edi
 db 0Fh,087h,0FCh,09h,00h,00h ; ja 0x469dbd
 db 0Fh,0B6h,089h ; movzx ecx, byte ptr [ecx + 0x469e4c]
 dd offset @@opcode_xlat_table_02
-db 0FFh,024h,08Dh,0D4h,09Dh,046h,00h ; jmp dword ptr [ecx*4 + 0x469dd4]
+db 0FFh,024h,08Dh ; jmp dword ptr [ecx*4 + 0x469dd4]
+dd offset @@opcode_table_02
 @@opcode_00D6:
 push 1
 mov ecx, esi
@@ -259,7 +260,8 @@ movzx eax, byte ptr [ebp + 04A4h]
 dec eax
 cmp eax, 3
 db 077h,058h ; ja 0x46958f
-db 0FFh,024h,085h,0A0h,09Eh,046h,00h ; jmp dword ptr [eax*4 + 0x469ea0]
+db 0FFh,024h,085h ; jmp dword ptr [eax*4 + 0x469ea0]
+dd offset jpt_469537
 loc_46953e:
 push 2
 mov ecx, ebp
@@ -930,14 +932,35 @@ add esp, 03Ch
 ret 4
 @@opcode_table_02:
 dd offset @@opcode_00D6
-db 03Ah,094h,046h,00h,05Eh,094h,046h,00h,07Dh,094h,046h,00h,0A9h,095h,046h,00h
-db 0Eh,096h,046h,00h,067h,096h,046h,00h,0B8h,096h,046h,00h,015h,097h,046h,00h
-db 051h,097h,046h,00h,060h,097h,046h,00h,06Fh,097h,046h,00h,0C2h,098h,046h,00h
-db 022h,099h,046h,00h,04Eh,099h,046h,00h,08Ah,099h,046h,00h,0B9h,09Dh,046h,00h
-db 0BBh,099h,046h,00h,0E8h,099h,046h,00h,015h,09Ah,046h,00h,052h,09Ah,046h,00h
-db 07Bh,09Ah,046h,00h,09Bh,09Ah,046h,00h,0A8h,09Ah,046h,00h,0DEh,09Ah,046h,00h
-db 013h,09Bh,046h,00h,06Dh,09Bh,046h,00h,0D1h,09Bh,046h,00h,03Ah,09Ch,046h,00h
-db 0BDh,09Dh,046h,00h
+dd offset @@opcode_00D7
+dd offset @@opcode_00D8
+dd offset @@opcode_00D9
+dd offset @@opcode_00DB
+dd offset @@opcode_00DD
+dd offset @@opcode_00DF
+dd offset @@opcode_00E1
+dd offset @@opcode_00E2
+dd offset @@opcode_00EC
+dd offset @@opcode_00F2
+dd offset @@opcode_0107
+dd offset @@opcode_0108
+dd offset @@opcode_0109
+dd offset @@opcode_010A
+dd offset @@opcode_010B
+dd offset @@opcode_010C
+dd offset @@opcode_010D
+dd offset @@opcode_010E
+dd offset @@opcode_010F
+dd offset @@opcode_0110
+dd offset @@opcode_0111
+dd offset @@opcode_0112
+dd offset @@opcode_0114
+dd offset @@opcode_0117
+dd offset @@opcode_0118
+dd offset @@opcode_0119
+dd offset @@opcode_0122
+dd offset @@opcode_0129
+dd offset @@opcode_default_02
 @@opcode_xlat_table_02:
 db 00h,01h,02h,03h,01Dh,04h,01Dh,05h,01Dh,06h,01Dh,07h,08h,01Dh,01Dh,01Dh
 db 01Dh,01Dh,01Dh,01Dh,01Dh,01Dh,09h,09h,09h,09h,09h,09h,0Ah,0Ah,0Ah,01Dh
@@ -947,6 +970,8 @@ db 01Dh,018h,019h,01Ah,01Dh,01Dh,01Dh,01Dh,01Dh,01Dh,01Dh,01Dh,01Bh,01Dh,01Dh,01
 db 01Dh,01Dh,01Dh,01Ch
 jpt_469537:
 dd offset loc_46953e
-db 088h,095h,046h,00h,063h,095h,046h,00h,088h,095h,046h,00h
+dd offset loc_469588
+dd offset loc_469563
+dd offset loc_469588
 .text ends
 end

@@ -20,19 +20,19 @@ extern _ZN4CPad6GetPadEi:near
 extern _ZN5CGame18InitAfterLostFocusEv:near
 extern _ZN6CTimer11m_CodePauseE:byte
 extern __ftol2:near
-extern __imp_ClipCursor:byte
-extern __imp_DefWindowProcA:byte
-extern __imp_GetWindowPlacement:byte
-extern __imp_OutputDebugStringA:byte
-extern __imp_PostQuitMessage:byte
-extern __imp_ReleaseCapture:byte
-extern __imp_SendMessageA:byte
-extern __imp_SetCapture:byte
-extern __imp_SetCursor:byte
-extern __imp_SetFocus:byte
-extern __imp_SetTimer:byte
-extern __imp_SetWindowPos:byte
-extern __imp_ShowCursor:byte
+extern __imp__ClipCursor@4:byte
+extern __imp__DefWindowProcA@16:byte
+extern __imp__GetWindowPlacement@8:byte
+extern __imp__OutputDebugStringA@4:byte
+extern __imp__PostQuitMessage@4:byte
+extern __imp__ReleaseCapture@0:byte
+extern __imp__SendMessageA@16:byte
+extern __imp__SetCapture@4:byte
+extern __imp__SetCursor@4:byte
+extern __imp__SetFocus@4:byte
+extern __imp__SetTimer@16:byte
+extern __imp__SetWindowPos@28:byte
+extern __imp__ShowCursor@4:byte
 extern _diRelease:near
 extern _gammaTable:byte
 extern _gtaTranslateKey:near
@@ -129,7 +129,8 @@ cmp eax, 0Eh
 db 0Fh,087h,05Ah,05h,00h,00h ; ja 0x748446
 db 0Fh,0B6h,080h ; movzx eax, byte ptr [eax + 0x74847c]
 dd offset loc_74847c
-db 0FFh,024h,085h,064h,084h,074h,00h ; jmp dword ptr [eax*4 + 0x748464]
+db 0FFh,024h,085h ; jmp dword ptr [eax*4 + 0x748464]
+dd offset loc_748464
 @@WM_SIZE:
 mov eax, dword ptr [esp + 05Ch]
 mov edx, dword ptr ds:[unk_c920e8]
@@ -159,19 +160,19 @@ je short loc_747f86
 cmp dword ptr [esp + 01Ch], edi
 je short loc_747f86
 mov dword ptr ds:[unk_c9246c], 1
-call dword ptr ds:[__imp_ReleaseCapture]
+call dword ptr ds:[__imp__ReleaseCapture@0]
 mov esi, dword ptr [esp + 050h]
 lea edx, [esp + 020h]
 push edx
 push esi
-call dword ptr ds:[__imp_GetWindowPlacement]
+call dword ptr ds:[__imp__GetWindowPlacement@8]
 cmp dword ptr [esp + 028h], 3
 jne short loc_747f8c
 push ebx
 push ebx
 push 047h
 push esi
-call dword ptr ds:[__imp_SendMessageA]
+call dword ptr ds:[__imp__SendMessageA@16]
 pop edi
 pop esi
 pop ebp
@@ -204,7 +205,7 @@ mov eax, dword ptr [esp + 058h]
 mov ebx, 1
 push ebx
 push eax
-call dword ptr ds:[__imp_SetTimer]
+call dword ptr ds:[__imp__SetTimer@16]
 push 0
 push 026h
 call near ptr _Z14RsEventHandler7RsEventPv
@@ -212,7 +213,7 @@ jmp short loc_748004
 loc_747fe4:
 call near ptr _ZN12CAudioEngine15ResumeAllSoundsEv
 push 0
-call dword ptr ds:[__imp_ShowCursor]
+call dword ptr ds:[__imp__ShowCursor@4]
 mov ebx, 1
 push ebx
 push 026h
@@ -237,10 +238,10 @@ call near ptr _ZN4CPad5ClearEbb
 db 0E9h,013h,04h,00h,00h ; jmp 0x748446
 @@WM_DESTROY:
 push 0
-call dword ptr ds:[__imp_ClipCursor]
+call dword ptr ds:[__imp__ClipCursor@4]
 call near ptr _diRelease
 push 0
-call dword ptr ds:[__imp_PostQuitMessage]
+call dword ptr ds:[__imp__PostQuitMessage@4]
 @@do_nothing:
 pop edi
 pop esi
@@ -313,7 +314,7 @@ call dword ptr [ecx + 020h]
 test eax, eax
 je short loc_748117
 push offset aFailedToPauseT
-call dword ptr ds:[__imp_OutputDebugStringA]
+call dword ptr ds:[__imp__OutputDebugStringA@4]
 jmp short loc_74817e
 loc_748117:
 push ebx
@@ -333,7 +334,7 @@ call dword ptr [edx + 01Ch]
 test eax, eax
 je short loc_74814d
 push offset aFailedToRunThe
-call dword ptr ds:[__imp_OutputDebugStringA]
+call dword ptr ds:[__imp__OutputDebugStringA@4]
 jmp short loc_74817e
 loc_74814d:
 push edi
@@ -342,7 +343,7 @@ mov eax, dword ptr ds:[unk_c17054]
 mov ecx, dword ptr [eax]
 add esp, 4
 push ecx
-call dword ptr ds:[__imp_SetFocus]
+call dword ptr ds:[__imp__SetFocus@4]
 jmp short loc_74817e
 loc_748166:
 test si, si
@@ -380,12 +381,13 @@ cmp eax, 0E5h
 db 0Fh,087h,087h,02h,00h,00h ; ja 0x748446
 db 0Fh,0B6h,080h ; movzx eax, byte ptr [eax + 0x74849c]
 dd offset loc_74849c
-db 0FFh,024h,085h,08Ch,084h,074h,00h ; jmp dword ptr [eax*4 + 0x74848c]
+db 0FFh,024h,085h ; jmp dword ptr [eax*4 + 0x74848c]
+dd offset loc_74848c
 @@WM_SETCURSOR:
 push 0
-call dword ptr ds:[__imp_ShowCursor]
+call dword ptr ds:[__imp__ShowCursor@4]
 push 0
-call dword ptr ds:[__imp_SetCursor]
+call dword ptr ds:[__imp__SetCursor@4]
 db 0E9h,064h,02h,00h,00h ; jmp 0x748446
 @@WM_KEYDOWN:
 mov esi, dword ptr [esp + 058h]
@@ -459,7 +461,8 @@ cmp eax, 014h
 db 0Fh,087h,0AFh,01h,00h,00h ; ja 0x748446
 db 0Fh,0B6h,080h ; movzx eax, byte ptr [eax + 0x74859c]
 dd offset loc_74859c
-db 0FFh,024h,085h,084h,085h,074h,00h ; jmp dword ptr [eax*4 + 0x748584]
+db 0FFh,024h,085h ; jmp dword ptr [eax*4 + 0x748584]
+dd offset loc_748584
 @@WM_SIZING:
 mov eax, dword ptr ds:[unk_c920e8]
 test eax, eax
@@ -486,7 +489,7 @@ push 0
 push 0
 push 0
 push ecx
-call dword ptr ds:[__imp_SetWindowPos]
+call dword ptr ds:[__imp__SetWindowPos@28]
 call near ptr _ZN12CPostEffects21SetupBackBufferVertexEv
 pop edi
 pop esi
@@ -498,7 +501,7 @@ ret 010h
 @@WM_LBUTTONDOWN:
 mov edx, dword ptr [esp + 050h]
 push edx
-call dword ptr ds:[__imp_SetCapture]
+call dword ptr ds:[__imp__SetCapture@4]
 pop edi
 pop esi
 pop ebp
@@ -521,7 +524,7 @@ pop ebx
 add esp, 03Ch
 ret 010h
 @@WM_LBUTTONUP:
-call dword ptr ds:[__imp_ReleaseCapture]
+call dword ptr ds:[__imp__ReleaseCapture@0]
 pop edi
 pop esi
 pop ebp
@@ -556,7 +559,7 @@ sub ecx, 041h
 shl eax, cl
 test dword ptr [ebp + 0Ch], eax
 je near ptr loc_748446
-mov edi, dword ptr ds:[__imp_OutputDebugStringA]
+mov edi, dword ptr ds:[__imp__OutputDebugStringA@4]
 push offset aAboutToCheckCd
 call edi
 cmp byte ptr ds:[_ZN12CCutsceneMgr10ms_runningE], bl
@@ -606,23 +609,28 @@ push ebp
 push ecx
 push esi
 push edx
-call dword ptr ds:[__imp_DefWindowProcA]
+call dword ptr ds:[__imp__DefWindowProcA@16]
 pop edi
 pop esi
 pop ebp
 pop ebx
 add esp, 03Ch
 ret 010h
-db 08Bh,0FFh
+mov edi, edi
 loc_748464:
 dd offset @@WM_DESTROY
-db 0FAh,07Eh,074h,00h,098h,07Fh,074h,00h,063h,080h,074h,00h,054h,080h,074h,00h
-db 046h,084h,074h,00h
+dd offset @@WM_SIZE
+dd offset @@WM_ACTIVATE
+dd offset @@WM_SETFOCUS
+dd offset @@WM_KILLFOCUS
+dd offset loc_748446
 loc_74847c:
 db 00h,05h,05h,01h,02h,03h,04h,05h,05h,05h,05h,05h,05h,05h,00h,090h
 loc_74848c:
 dd offset @@WM_SETCURSOR
-db 0E2h,081h,074h,00h,02Ch,082h,074h,00h,046h,084h,074h,00h
+dd offset @@WM_KEYDOWN
+dd offset @@WM_KEYUP
+dd offset loc_748446
 loc_74849c:
 db 00h,03h,03h,03h,03h,03h,03h,03h,03h,03h,03h,03h,03h,03h,03h,03h
 db 03h,03h,03h,03h,03h,03h,03h,03h,03h,03h,03h,03h,03h,03h,03h,03h
@@ -641,8 +649,11 @@ db 03h,03h,03h,03h,03h,03h,03h,03h,03h,03h,03h,03h,03h,03h,03h,03h
 db 01h,02h,03h,03h,01h,02h,08Bh,0FFh
 loc_748584:
 dd offset @@WM_MOUSEMOVE
-db 0FCh,082h,074h,00h,038h,083h,074h,00h,048h,080h,074h,00h,0A5h,082h,074h,00h
-db 046h,084h,074h,00h
+dd offset @@WM_LBUTTONDOWN
+dd offset @@WM_LBUTTONUP
+dd offset @@do_nothing
+dd offset @@WM_SIZING
+dd offset loc_748446
 loc_74859c:
 db 00h,01h,02h,05h,01h,02h,05h,01h,02h,05h,03h,05h,05h,05h,05h,05h
 db 05h,05h,05h,05h,04h,090h,090h,090h,090h,090h,090h,090h,090h,090h,090h,090h

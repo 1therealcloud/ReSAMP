@@ -5,7 +5,7 @@ option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
 extern __SEH_epilog:near
 extern ___crtInitCritSecAndSpinCount:near
-extern __imp_EnterCriticalSection:byte
+extern __imp__EnterCriticalSection@4:byte
 extern __lock:near
 extern __lock_file2:near
 extern __mtinitlocknum:near
@@ -112,7 +112,7 @@ loc_82b2dd:
 mov eax, dword ptr [esi + eax*1]
 add eax, 020h
 push eax
-call dword ptr ds:[__imp_EnterCriticalSection]
+call dword ptr ds:[__imp__EnterCriticalSection@4]
 mov eax, dword ptr ds:[unk_c9c418]
 mov edi, dword ptr [esi + eax*1]
 loc_82b2f2:
@@ -132,6 +132,6 @@ call near ptr sub_82b31f
 mov eax, edi
 call near ptr __SEH_epilog
 ret
-db 08Bh,07Dh,0E4h
+mov edi, dword ptr [ebp - 01Ch]
 .text ends
 end

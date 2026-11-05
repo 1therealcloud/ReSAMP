@@ -59,7 +59,8 @@ pop esi
 db 077h,038h ; ja 0x43d2d1
 db 0Fh,0B6h,080h ; movzx eax, byte ptr [eax + 0x43d2dc]
 dd offset loc_43d2dc
-db 0FFh,024h,085h,0D4h,0D2h,043h,00h ; jmp dword ptr [eax*4 + 0x43d2d4]
+db 0FFh,024h,085h ; jmp dword ptr [eax*4 + 0x43d2d4]
+dd offset loc_43d2d4
 loc_43d2a7:
 mov dword ptr [esp + 4], 0EFh
 mov dword ptr [esp + 8], 03F800000h
@@ -73,7 +74,7 @@ ret
 mov edi, edi
 loc_43d2d4:
 dd offset loc_43d2a7
-db 0BCh,0D2h,043h,00h
+dd offset loc_43d2bc
 loc_43d2dc:
 db 00h,01h,00h,00h,00h,00h,00h,00h,00h,00h,090h,090h,090h,090h,090h,090h
 db 090h,090h,090h,090h

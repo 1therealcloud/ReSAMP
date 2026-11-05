@@ -4,10 +4,10 @@ option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
 extern IID_IDirectDraw7:byte
-extern __imp_FreeLibrary:byte
-extern __imp_GetProcAddress:byte
-extern __imp_LoadLibraryA:byte
-extern __imp_OutputDebugStringA:byte
+extern __imp__FreeLibrary@4:byte
+extern __imp__GetProcAddress@8:byte
+extern __imp__LoadLibraryA@4:byte
+extern __imp__OutputDebugStringA@4:byte
 extern aD3d8_dll:byte
 extern aD3d9_dll_1:byte
 extern aDdraw_dll_0:byte
@@ -30,7 +30,7 @@ public loc_745765
 _GetDirectXVersion:
 push ecx
 push ebp
-mov ebp, dword ptr ds:[__imp_LoadLibraryA]
+mov ebp, dword ptr ds:[__imp__LoadLibraryA@4]
 push edi
 push offset aDdraw_dll_0
 call ebp
@@ -38,7 +38,7 @@ mov edi, eax
 test edi, edi
 jne short loc_745677
 push offset aPleaseCheckYou
-call dword ptr ds:[__imp_OutputDebugStringA]
+call dword ptr ds:[__imp__OutputDebugStringA@4]
 pop edi
 xor eax, eax
 pop ebp
@@ -47,13 +47,13 @@ ret
 loc_745677:
 push offset aDirectdrawcr_0
 push edi
-call dword ptr ds:[__imp_GetProcAddress]
+call dword ptr ds:[__imp__GetProcAddress@8]
 test eax, eax
 jne short loc_74569f
 push edi
-call dword ptr ds:[__imp_FreeLibrary]
+call dword ptr ds:[__imp__FreeLibrary@4]
 push offset aPleaseCheckY_0
-call dword ptr ds:[__imp_OutputDebugStringA]
+call dword ptr ds:[__imp__OutputDebugStringA@4]
 pop edi
 xor eax, eax
 pop ebp
@@ -69,9 +69,9 @@ call eax
 test eax, eax
 jge short loc_7456cb
 push edi
-call dword ptr ds:[__imp_FreeLibrary]
+call dword ptr ds:[__imp__FreeLibrary@4]
 push offset aPleaseCheckY_1
-call dword ptr ds:[__imp_OutputDebugStringA]
+call dword ptr ds:[__imp__OutputDebugStringA@4]
 pop edi
 xor eax, eax
 pop ebp
@@ -90,9 +90,9 @@ mov ebx, eax
 test ebx, ebx
 jne short loc_745701
 push edi
-call dword ptr ds:[__imp_FreeLibrary]
+call dword ptr ds:[__imp__FreeLibrary@4]
 push offset aPleaseCheckY_2
-call dword ptr ds:[__imp_OutputDebugStringA]
+call dword ptr ds:[__imp__OutputDebugStringA@4]
 pop esi
 pop ebx
 pop edi
@@ -106,7 +106,7 @@ call ebp
 mov esi, eax
 test esi, esi
 jne short loc_745733
-mov esi, dword ptr ds:[__imp_FreeLibrary]
+mov esi, dword ptr ds:[__imp__FreeLibrary@4]
 push eax
 call esi
 push edi
@@ -114,7 +114,7 @@ call esi
 push ebx
 call esi
 push offset aPleaseCheckY_3
-call dword ptr ds:[__imp_OutputDebugStringA]
+call dword ptr ds:[__imp__OutputDebugStringA@4]
 pop esi
 pop ebx
 pop edi
@@ -126,7 +126,7 @@ loc_745733:
 push offset aD3d9_dll_1
 call ebp
 push esi
-mov esi, dword ptr ds:[__imp_FreeLibrary]
+mov esi, dword ptr ds:[__imp__FreeLibrary@4]
 mov ebp, eax
 call esi
 push edi
@@ -136,7 +136,7 @@ call esi
 test ebp, ebp
 jne short loc_745765
 push offset aPleaseCheckY_4
-call dword ptr ds:[__imp_OutputDebugStringA]
+call dword ptr ds:[__imp__OutputDebugStringA@4]
 pop esi
 pop ebx
 pop edi

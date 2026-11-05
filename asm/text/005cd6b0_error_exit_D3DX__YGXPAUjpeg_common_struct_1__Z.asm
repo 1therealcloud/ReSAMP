@@ -18,6 +18,10 @@ call near ptr ?jpeg_destroy@D3DX@@YGXPAUjpeg_common_struct@1@@Z
 add esp, 8
 push 1
 call near ptr _exit
-db 05Eh,090h,090h,090h,090h
+pop esi
+nop
+nop
+nop
+nop
 .text ends
 end

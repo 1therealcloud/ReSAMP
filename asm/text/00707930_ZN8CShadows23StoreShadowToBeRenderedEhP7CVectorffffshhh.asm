@@ -24,7 +24,8 @@ _ZN8CShadows23StoreShadowToBeRenderedEhP7CVectorffffshhh:
 movzx eax, byte ptr [esp + 4]
 cmp eax, 6
 db 0Fh,087h,0DEh,01h,00h,00h ; ja 0x707b1c
-db 0FFh,024h,085h,020h,07Bh,070h,00h ; jmp dword ptr [eax*4 + 0x707b20]
+db 0FFh,024h,085h ; jmp dword ptr [eax*4 + 0x707b20]
+dd offset loc_707b20
 loc_707945:
 mov eax, dword ptr [esp + 028h]
 mov ecx, dword ptr [esp + 024h]
@@ -206,10 +207,18 @@ call near ptr _ZN8CShadows23StoreShadowToBeRenderedEhP9RwTextureP7CVectorffffshh
 add esp, 040h
 loc_707b1c:
 ret
-db 08Dh,049h,00h
+db 08Dh,049h,00h ; lea ecx, [ecx]
 loc_707b20:
 dd offset loc_707b1c
-db 045h,079h,070h,00h,093h,079h,070h,00h,0E2h,079h,070h,00h,031h,07Ah,070h,00h
-db 07Fh,07Ah,070h,00h,0CEh,07Ah,070h,00h,090h,090h,090h,090h
+dd offset loc_707945
+dd offset loc_707993
+dd offset loc_7079e2
+dd offset loc_707a31
+dd offset loc_707a7f
+dd offset loc_707ace
+nop
+nop
+nop
+nop
 .text ends
 end

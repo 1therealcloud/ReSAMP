@@ -3,7 +3,7 @@
 option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
-extern __imp_GetLocalTime:byte
+extern __imp__GetLocalTime@4:byte
 public __strdate
 .text segment byte public use32 'CODE'
 __strdate:
@@ -15,7 +15,7 @@ push esi
 push edi
 lea eax, [ebp - 014h]
 push eax
-call dword ptr ds:[__imp_GetLocalTime]
+call dword ptr ds:[__imp__GetLocalTime@4]
 movzx eax, word ptr [ebp - 014h]
 cdq
 push 064h

@@ -171,7 +171,8 @@ movsx eax, word ptr [esp + 014h]
 dec eax
 cmp eax, 4
 db 0Fh,087h,036h,01h,00h,00h ; ja 0x4f82e1
-db 0FFh,024h,085h,044h,083h,04Fh,00h ; jmp dword ptr [eax*4 + 0x4f8344]
+db 0FFh,024h,085h ; jmp dword ptr [eax*4 + 0x4f8344]
+dd offset loc_4f8344
 loc_4f81b2:
 fld dword ptr [edx + 040h]
 fcomp dword ptr ds:[unk_858c80]
@@ -279,10 +280,20 @@ loc_4f833b:
 pop esi
 add esp, 8
 ret 8
-db 08Bh,0FFh
+mov edi, edi
 loc_4f8344:
 dd offset loc_4f81b2
-db 0FFh,081h,04Fh,00h,04Ah,082h,04Fh,00h,081h,082h,04Fh,00h,0B8h,082h,04Fh,00h
-db 090h,090h,090h,090h,090h,090h,090h,090h
+dd offset loc_4f81ff
+dd offset loc_4f824a
+dd offset loc_4f8281
+dd offset loc_4f82b8
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
 .text ends
 end

@@ -4,6 +4,7 @@ option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
 extern _strcmp:near
+extern unk_887ec4:byte
 public ?before@type_info@@QBEHABV1@@Z
 .text segment byte public use32 'CODE'
 ?before@type_info@@QBEHABV1@@Z:
@@ -20,8 +21,25 @@ test eax, eax
 setg cl
 mov eax, ecx
 ret 4
-db 08Dh,041h,08h,0C3h,08Bh,0C1h,0C7h,00h,0C4h,07Eh,088h,00h,0C2h,04h,00h,08Bh
-db 0C1h,0C2h,04h,00h,0CCh,0CCh,0CCh,0CCh,0CCh,0CCh,0CCh,0CCh,0CCh,0CCh,0CCh,0CCh
-db 0CCh
+lea eax, [ecx + 8]
+ret
+mov eax, ecx
+mov dword ptr [eax], offset unk_887ec4
+ret 4
+mov eax, ecx
+ret 4
+int 3
+int 3
+int 3
+int 3
+int 3
+int 3
+int 3
+int 3
+int 3
+int 3
+int 3
+int 3
+int 3
 .text ends
 end

@@ -222,7 +222,8 @@ cmp eax, 03Fh
 db 0Fh,087h,027h,02h,00h,00h ; ja 0x4d718c
 db 0Fh,0B6h,088h ; movzx ecx, byte ptr [eax + 0x4d7680]
 dd offset loc_4d7680
-db 0FFh,024h,08Dh,0DCh,075h,04Dh,00h ; jmp dword ptr [ecx*4 + 0x4d75dc]
+db 0FFh,024h,08Dh ; jmp dword ptr [ecx*4 + 0x4d75dc]
+dd offset loc_4d75dc
 loc_4d6f73:
 mov edi, 088h
 jmp near ptr loc_4d718c
@@ -807,19 +808,49 @@ pop ebp
 pop ebx
 add esp, 024h
 ret
-db 08Bh,0FFh
+mov edi, edi
 loc_4d75dc:
 dd offset loc_4d705a
-db 0A7h,06Fh,04Dh,00h,0FBh,06Fh,04Dh,00h,019h,070h,04Dh,00h,05h,070h,04Dh,00h
-db 0B8h,06Fh,04Dh,00h,0Fh,070h,04Dh,00h,0C5h,070h,04Dh,00h,09Dh,06Fh,04Dh,00h
-db 073h,06Fh,04Dh,00h,027h,071h,04Dh,00h,0CFh,070h,04Dh,00h,01h,071h,04Dh,00h
-db 0F7h,070h,04Dh,00h,0E3h,070h,04Dh,00h,093h,06Fh,04Dh,00h,084h,071h,04Dh,00h
-db 012h,071h,04Dh,00h,07Dh,06Fh,04Dh,00h,0B8h,070h,04Dh,00h,03Ch,071h,04Dh,00h
-db 087h,06Fh,04Dh,00h,0D9h,070h,04Dh,00h,02Eh,071h,04Dh,00h,0Bh,071h,04Dh,00h
-db 0EDh,070h,04Dh,00h,043h,071h,04Dh,00h,048h,071h,04Dh,00h,04Eh,071h,04Dh,00h
-db 054h,071h,04Dh,00h,05Ah,071h,04Dh,00h,060h,071h,04Dh,00h,066h,071h,04Dh,00h
-db 06Ch,071h,04Dh,00h,072h,071h,04Dh,00h,078h,071h,04Dh,00h,07Eh,071h,04Dh,00h
-db 035h,071h,04Dh,00h,019h,071h,04Dh,00h,020h,071h,04Dh,00h,08Ch,071h,04Dh,00h
+dd offset loc_4d6fa7
+dd offset loc_4d6ffb
+dd offset loc_4d7019
+dd offset loc_4d7005
+dd offset loc_4d6fb8
+dd offset loc_4d700f
+dd offset loc_4d70c5
+dd offset loc_4d6f9d
+dd offset loc_4d6f73
+dd offset loc_4d7127
+dd offset loc_4d70cf
+dd offset loc_4d7101
+dd offset loc_4d70f7
+dd offset loc_4d70e3
+dd offset loc_4d6f93
+dd offset loc_4d7184
+dd offset loc_4d7112
+dd offset loc_4d6f7d
+dd offset loc_4d70b8
+dd offset loc_4d713c
+dd offset loc_4d6f87
+dd offset loc_4d70d9
+dd offset loc_4d712e
+dd offset loc_4d710b
+dd offset loc_4d70ed
+dd offset loc_4d7143
+dd offset loc_4d7148
+dd offset loc_4d714e
+dd offset loc_4d7154
+dd offset loc_4d715a
+dd offset loc_4d7160
+dd offset loc_4d7166
+dd offset loc_4d716c
+dd offset loc_4d7172
+dd offset loc_4d7178
+dd offset loc_4d717e
+dd offset loc_4d7135
+dd offset loc_4d7119
+dd offset loc_4d7120
+dd offset loc_4d718c
 loc_4d7680:
 db 00h,01h,028h,028h,02h,028h,03h,028h,04h,05h,028h,06h,028h,07h,028h,08h
 db 09h,0Ah,028h,0Bh,0Ch,0Dh,0Eh,028h,0Fh,0Fh,010h,028h,028h,028h,011h,028h

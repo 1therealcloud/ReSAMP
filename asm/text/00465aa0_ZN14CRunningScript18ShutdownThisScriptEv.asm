@@ -51,7 +51,8 @@ loc_465ae8:
 movsx eax, byte ptr [esi + 0C9h]
 cmp eax, 5
 db 0Fh,087h,0F2h,00h,00h,00h ; ja 0x465bea
-db 0FFh,024h,085h,0FCh,05Bh,046h,00h ; jmp dword ptr [eax*4 + 0x465bfc]
+db 0FFh,024h,085h ; jmp dword ptr [eax*4 + 0x465bfc]
+dd offset jpt_465AF8
 loc_465aff:
 mov al, byte ptr [esi + 0DCh]
 test al, al
@@ -129,10 +130,25 @@ pop esi
 mov dword ptr fs:[0], ecx
 add esp, 010h
 ret
-db 090h
+nop
 jpt_465AF8:
 dd offset loc_465aff
-db 09Dh,05Bh,046h,00h,0FFh,05Ah,046h,00h,0FFh,05Ah,046h,00h,09Dh,05Bh,046h,00h
-db 0FFh,05Ah,046h,00h,090h,090h,090h,090h,090h,090h,090h,090h,090h,090h,090h,090h
+dd offset loc_465b9d
+dd offset loc_465aff
+dd offset loc_465aff
+dd offset loc_465b9d
+dd offset loc_465aff
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
 .text ends
 end

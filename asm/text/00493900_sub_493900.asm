@@ -48,6 +48,6 @@ loc_493954:
 xor al, al
 add esp, 0Ch
 ret
-db 00h,090h,090h,090h,090h,090h
+add byte ptr [eax - 06F6F6F70h], dl
 .text ends
 end

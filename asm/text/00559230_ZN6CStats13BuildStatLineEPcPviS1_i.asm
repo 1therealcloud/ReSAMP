@@ -152,7 +152,8 @@ db 0Fh,084h,07Dh,01h,00h,00h ; je 0x5594d7
 mov ecx, dword ptr [ebp + 010h]
 cmp ecx, 9
 db 0Fh,087h,071h,01h,00h,00h ; ja 0x5594d7
-db 0FFh,024h,08Dh,010h,095h,055h,00h ; jmp dword ptr [ecx*4 + 0x559510]
+db 0FFh,024h,08Dh ; jmp dword ptr [ecx*4 + 0x559510]
+dd offset loc_559510
 loc_55936d:
 mov edx, dword ptr [eax]
 push edx
@@ -288,11 +289,25 @@ pop esi
 mov esp, ebp
 pop ebp
 ret
-db 090h
+nop
 loc_559510:
 dd offset loc_55936d
-db 087h,093h,055h,00h,099h,093h,055h,00h,06h,094h,055h,00h,0ABh,093h,055h,00h
-db 0C5h,093h,055h,00h,042h,094h,055h,00h,018h,094h,055h,00h,02Ah,094h,055h,00h
-db 081h,094h,055h,00h,090h,090h,090h,090h,090h,090h,090h,090h
+dd offset loc_559387
+dd offset loc_559399
+dd offset loc_559406
+dd offset loc_5593ab
+dd offset loc_5593c5
+dd offset loc_559442
+dd offset loc_559418
+dd offset loc_55942a
+dd offset loc_559481
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
 .text ends
 end

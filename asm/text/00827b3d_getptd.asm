@@ -3,15 +3,26 @@
 option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
-extern GetCurrentThreadId:byte
-extern TlsGetValue:byte
-extern TlsSetValue:byte
+extern __SEH_epilog:near
 extern __XcptActTab:byte
 extern ___flsindex:byte
+extern ___freetlocinfo:near
 extern __amsg_exit:near
-extern __imp_GetLastError:byte
-extern __imp_SetLastError:byte
+extern __imp__GetCurrentThreadId@0:byte
+extern __imp__GetLastError@0:byte
+extern __imp__SetLastError@4:byte
+extern __imp__TlsGetValue@4:byte
+extern __imp__TlsSetValue@8:byte
+extern __lock:near
+extern __try:near
+extern __unlockexit_2:near
 extern _calloc:near
+extern _free:near
+extern sub_827d10:near
+extern unk_888370:byte
+extern unk_8e2ec0:byte
+extern unk_8e2f14:byte
+extern unk_c9c084:byte
 public __getptd
 public loc_827b9a
 public loc_827ba2
@@ -35,10 +46,10 @@ public loc_827cfb
 __getptd:
 push ebx
 push esi
-call dword ptr ds:[__imp_GetLastError]
+call dword ptr ds:[__imp__GetLastError@0]
 push dword ptr ds:[___flsindex]
 mov ebx, eax
-call dword ptr ds:[TlsGetValue]
+call dword ptr ds:[__imp__TlsGetValue@4]
 mov esi, eax
 test esi, esi
 jne short loc_827ba2
@@ -52,12 +63,12 @@ pop ecx
 je short loc_827b9a
 push esi
 push dword ptr ds:[___flsindex]
-call dword ptr ds:[TlsSetValue]
+call dword ptr ds:[__imp__TlsSetValue@8]
 test eax, eax
 je short loc_827b9a
 mov dword ptr [esi + 054h], offset __XcptActTab
 mov dword ptr [esi + 014h], 1
-call dword ptr ds:[GetCurrentThreadId]
+call dword ptr ds:[__imp__GetCurrentThreadId@0]
 or dword ptr [esi + 4], 0FFFFFFFFh
 mov dword ptr [esi], eax
 jmp short loc_827ba2
@@ -67,53 +78,147 @@ call near ptr __amsg_exit
 pop ecx
 loc_827ba2:
 push ebx
-call dword ptr ds:[__imp_SetLastError]
+call dword ptr ds:[__imp__SetLastError@4]
 mov eax, esi
 pop esi
 pop ebx
 ret
-db 06Ah,010h,068h,070h,083h,088h,00h,0E8h,026h,0Bh,00h,00h,0A1h,010h,031h,08Eh
-db 00h,083h,0F8h,0FFh,0Fh,084h,033h,01h,00h,00h,08Bh,075h,08h,085h,0F6h,075h
-db 014h,050h,0FFh,015h,0E0h,081h,085h,00h,08Bh,0F0h,089h,075h,08h,085h,0F6h,0Fh
-db 084h,0Ah,01h,00h,00h
+push 010h
+push offset unk_888370
+call near ptr __try
+mov eax, dword ptr ds:[___flsindex]
+cmp eax, -1
+je near ptr loc_827cfb
+mov esi, dword ptr [ebp + 8]
+test esi, esi
+jne short loc_827be3
+push eax
+call dword ptr ds:[__imp__TlsGetValue@4]
+mov esi, eax
+mov dword ptr [ebp + 8], esi
+test esi, esi
+je near ptr loc_827ced
 loc_827be3:
-db 08Bh,046h,024h,085h,0C0h,074h,07h,050h,0E8h,04Fh,0C5h,0FFh,0FFh,059h
+mov eax, dword ptr [esi + 024h]
+test eax, eax
+je short loc_827bf1
+push eax
+call near ptr _free
+pop ecx
 loc_827bf1:
-db 08Bh,046h,02Ch,085h,0C0h,074h,07h,050h,0E8h,041h,0C5h,0FFh,0FFh,059h
+mov eax, dword ptr [esi + 02Ch]
+test eax, eax
+je short loc_827bff
+push eax
+call near ptr _free
+pop ecx
 loc_827bff:
-db 08Bh,046h,034h,085h,0C0h,074h,07h,050h,0E8h,033h,0C5h,0FFh,0FFh,059h
+mov eax, dword ptr [esi + 034h]
+test eax, eax
+je short loc_827c0d
+push eax
+call near ptr _free
+pop ecx
 loc_827c0d:
-db 08Bh,046h,03Ch,085h,0C0h,074h,07h,050h,0E8h,025h,0C5h,0FFh,0FFh,059h
+mov eax, dword ptr [esi + 03Ch]
+test eax, eax
+je short loc_827c1b
+push eax
+call near ptr _free
+pop ecx
 loc_827c1b:
-db 08Bh,046h,044h,085h,0C0h,074h,07h,050h,0E8h,017h,0C5h,0FFh,0FFh,059h
+mov eax, dword ptr [esi + 044h]
+test eax, eax
+je short loc_827c29
+push eax
+call near ptr _free
+pop ecx
 loc_827c29:
-db 08Bh,046h,048h,085h,0C0h,074h,07h,050h,0E8h,09h,0C5h,0FFh,0FFh,059h
+mov eax, dword ptr [esi + 048h]
+test eax, eax
+je short loc_827c37
+push eax
+call near ptr _free
+pop ecx
 loc_827c37:
-db 08Bh,046h,054h,03Dh,010h,035h,08Eh,00h,074h,07h,050h,0E8h,0F8h,0C4h,0FFh,0FFh
-db 059h
+mov eax, dword ptr [esi + 054h]
+cmp eax, offset __XcptActTab
+je short loc_827c48
+push eax
+call near ptr _free
+pop ecx
 loc_827c48:
-db 06Ah,0Dh,0E8h,06Fh,031h,00h,00h,059h,083h,065h,0FCh,00h,08Bh,046h,060h,089h
-db 045h,0E4h,085h,0C0h,074h,013h,0FFh,08h,075h,0Fh,03Bh,05h,084h,0C0h,0C9h,00h
-db 074h,07h,050h,0E8h,0CFh,0C4h,0FFh,0FFh,059h
+push 0Dh
+call near ptr __lock
+pop ecx
+and dword ptr [ebp - 4], 0
+mov eax, dword ptr [esi + 060h]
+mov dword ptr [ebp - 01Ch], eax
+test eax, eax
+je short loc_827c71
+dec dword ptr [eax]
+jne short loc_827c71
+cmp eax, dword ptr ds:[unk_c9c084]
+je short loc_827c71
+push eax
+call near ptr _free
+pop ecx
 loc_827c71:
-db 083h,04Dh,0FCh,0FFh,0E8h,08Ah,00h,00h,00h,06Ah,0Ch,0E8h,03Dh,031h,00h,00h
-db 059h,0C7h,045h,0FCh,01h,00h,00h,00h,08Bh,046h,064h,089h,045h,0E0h,085h,0C0h
-db 074h,04Ah,0FFh,08h,08Bh,048h,02Ch,085h,0C9h,074h,02h,0FFh,09h
+or dword ptr [ebp - 4], 0FFFFFFFFh
+call near ptr __unlockexit_2
+push 0Ch
+call near ptr __lock
+pop ecx
+mov dword ptr [ebp - 4], 1
+mov eax, dword ptr [esi + 064h]
+mov dword ptr [ebp - 020h], eax
+test eax, eax
+je short loc_827cdd
+dec dword ptr [eax]
+mov ecx, dword ptr [eax + 02Ch]
+test ecx, ecx
+je short loc_827c9e
+dec dword ptr [ecx]
 loc_827c9e:
-db 08Bh,048h,034h,085h,0C9h,074h,02h,0FFh,09h
+mov ecx, dword ptr [eax + 034h]
+test ecx, ecx
+je short loc_827ca7
+dec dword ptr [ecx]
 loc_827ca7:
-db 08Bh,048h,030h,085h,0C9h,074h,02h,0FFh,09h
+mov ecx, dword ptr [eax + 030h]
+test ecx, ecx
+je short loc_827cb0
+dec dword ptr [ecx]
 loc_827cb0:
-db 08Bh,048h,040h,085h,0C9h,074h,02h,0FFh,09h
+mov ecx, dword ptr [eax + 040h]
+test ecx, ecx
+je short loc_827cb9
+dec dword ptr [ecx]
 loc_827cb9:
-db 08Bh,048h,04Ch,0FFh,089h,0B4h,00h,00h,00h,03Bh,05h,014h,02Fh,08Eh,00h,074h
-db 013h,03Dh,0C0h,02Eh,08Eh,00h,074h,0Ch,083h,038h,00h,075h,07h,050h,0E8h,0A7h
-db 0D4h,0FFh,0FFh,059h
+mov ecx, dword ptr [eax + 04Ch]
+dec dword ptr [ecx + 0B4h]
+cmp eax, dword ptr ds:[unk_8e2f14]
+je short loc_827cdd
+cmp eax, offset unk_8e2ec0
+je short loc_827cdd
+cmp dword ptr [eax], 0
+jne short loc_827cdd
+push eax
+call near ptr ___freetlocinfo
+pop ecx
 loc_827cdd:
-db 083h,04Dh,0FCh,0FFh,0E8h,02Ah,00h,00h,00h,056h,0E8h,053h,0C4h,0FFh,0FFh,059h
+or dword ptr [ebp - 4], 0FFFFFFFFh
+call near ptr sub_827d10
+push esi
+call near ptr _free
+pop ecx
 loc_827ced:
-db 06Ah,00h,0FFh,035h,010h,031h,08Eh,00h,0FFh,015h,0E4h,081h,085h,00h
+push 0
+push dword ptr ds:[___flsindex]
+call dword ptr ds:[__imp__TlsSetValue@8]
 loc_827cfb:
-db 0E8h,01Bh,0Ah,00h,00h,0C3h,08Bh,075h,08h
+call near ptr __SEH_epilog
+ret
+mov esi, dword ptr [ebp + 8]
 .text ends
 end

@@ -166,7 +166,8 @@ mov dword ptr [esp + 014h], 0
 mov dword ptr [esp + 018h], 0
 mov dword ptr [esp + 01Ch], 0
 db 077h,041h ; ja 0x6f41af
-db 0FFh,024h,085h,024h,045h,06Fh,00h ; jmp dword ptr [eax*4 + 0x6f4524]
+db 0FFh,024h,085h ; jmp dword ptr [eax*4 + 0x6f4524]
+dd offset jpt_6F416E
 loc_6f4175:
 mov dword ptr [esp + 014h], 03F800000h
 jmp short def_6F416E
@@ -481,7 +482,14 @@ add esp, 0A4h
 ret 010h
 jpt_6F416E:
 dd offset loc_6f4175
-db 089h,041h,06Fh,00h,09Dh,041h,06Fh,00h,07Fh,041h,06Fh,00h,093h,041h,06Fh,00h
-db 0A7h,041h,06Fh,00h,090h,090h,090h,090h
+dd offset loc_6f4189
+dd offset loc_6f419d
+dd offset loc_6f417f
+dd offset loc_6f4193
+dd offset loc_6f41a7
+nop
+nop
+nop
+nop
 .text ends
 end

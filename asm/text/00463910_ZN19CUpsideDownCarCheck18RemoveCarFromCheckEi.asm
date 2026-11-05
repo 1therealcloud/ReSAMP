@@ -21,6 +21,9 @@ add ecx, 8
 dec eax
 jne short loc_46391c
 ret 4
-db 0EBh,0D5h,01Fh,019h,090h,090h,090h,090h,090h,090h
+db 0EBh,0D5h ; jmp 0x46390d
+pop ds
+sbb dword ptr [eax - 06F6F6F70h], edx
+nop
 .text ends
 end

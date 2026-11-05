@@ -120,7 +120,8 @@ movzx eax, al
 dec eax
 cmp eax, 4
 db 077h,057h ; ja 0x69dfd6
-db 0FFh,024h,085h,02Ch,0E0h,069h,00h ; jmp dword ptr [eax*4 + 0x69e02c]
+db 0FFh,024h,085h ; jmp dword ptr [eax*4 + 0x69e02c]
+dd offset loc_69e02c
 loc_69df86:
 mov ecx, dword ptr [esp + 040h]
 push ecx
@@ -195,6 +196,9 @@ add esp, 024h
 ret
 loc_69e02c:
 dd offset loc_69df86
-db 097h,0DFh,069h,00h,09Dh,0DFh,069h,00h,0AEh,0DFh,069h,00h,0BFh,0DFh,069h,00h
+dd offset loc_69df97
+dd offset loc_69df9d
+dd offset loc_69dfae
+dd offset loc_69dfbf
 .text ends
 end

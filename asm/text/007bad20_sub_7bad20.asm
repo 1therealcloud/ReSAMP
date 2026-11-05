@@ -150,7 +150,9 @@ mov esi, dword ptr [esp + 0104h]
 mov edi, dword ptr [esp + 0108h]
 add esp, 010Ch
 ret 018h
-db 08Dh,0A4h,024h,00h,00h,00h,00h,08Dh,0A4h,024h,00h,00h,00h,00h,08Dh,0A4h
-db 024h,00h,00h,00h,00h,08Dh,09Bh,00h,00h,00h,00h
+db 08Dh,0A4h,024h,00h,00h,00h,00h ; lea esp, [esp]
+db 08Dh,0A4h,024h,00h,00h,00h,00h ; lea esp, [esp]
+db 08Dh,0A4h,024h,00h,00h,00h,00h ; lea esp, [esp]
+db 08Dh,09Bh,00h,00h,00h,00h ; lea ebx, [ebx]
 .text ends
 end

@@ -291,7 +291,8 @@ mov ebx, dword ptr [esp + 014h]
 lea eax, [ebx - 0Ch]
 cmp eax, 8
 db 0Fh,087h,0EFh,06h,00h,00h ; ja 0x6cc0d9
-db 0FFh,024h,085h,08Ch,0C4h,06Ch,00h ; jmp dword ptr [eax*4 + 0x6cc48c]
+db 0FFh,024h,085h ; jmp dword ptr [eax*4 + 0x6cc48c]
+dd offset loc_6cc48c
 loc_6cb9f1:
 fld dword ptr [esi + 0994h]
 fcomp dword ptr ds:[fZero]
@@ -1031,10 +1032,16 @@ loc_6cc482:
 pop esi
 add esp, 098h
 ret
-db 08Bh,0FFh
+mov edi, edi
 loc_6cc48c:
 dd offset loc_6cb9f1
-db 0F1h,0B9h,06Ch,00h,0F1h,0B9h,06Ch,00h,0F1h,0B9h,06Ch,00h,0BAh,0BAh,06Ch,00h
-db 0D7h,0BBh,06Ch,00h,0D7h,0BBh,06Ch,00h,0FCh,0BCh,06Ch,00h,0FCh,0BCh,06Ch,00h
+dd offset loc_6cb9f1
+dd offset loc_6cb9f1
+dd offset loc_6cb9f1
+dd offset loc_6cbaba
+dd offset loc_6cbbd7
+dd offset loc_6cbbd7
+dd offset loc_6cbcfc
+dd offset loc_6cbcfc
 .text ends
 end

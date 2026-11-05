@@ -6,8 +6,8 @@ assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
 extern Frequency:byte
 extern _ZN15CAEAudioUtility28GetCurrentTimeInMillisecondsEv:near
 extern __CIpow:near
-extern __imp_GetLastError:byte
-extern __imp_QueryPerformanceFrequency:byte
+extern __imp__GetLastError@0:byte
+extern __imp__QueryPerformanceFrequency@4:byte
 extern unk_85862c:byte
 extern unk_86a438:byte
 extern unk_b610f8:byte
@@ -51,12 +51,12 @@ fyl2x
 fstp dword ptr ds:[unk_b6110c]
 jne short loc_5b9830
 push offset Frequency
-call dword ptr ds:[__imp_QueryPerformanceFrequency]
+call dword ptr ds:[__imp__QueryPerformanceFrequency@4]
 test eax, eax
 pop edi
 pop esi
 jne short loc_5b987a
-call dword ptr ds:[__imp_GetLastError]
+call dword ptr ds:[__imp__GetLastError@0]
 loc_5b987a:
 xor eax, eax
 mov dword ptr ds:[unk_b610f8], eax

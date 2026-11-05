@@ -44,7 +44,8 @@ dec eax
 cmp eax, 6
 db 0Fh,087h,0D4h,00h,00h,00h ; ja 0x556183
 push ebp
-db 0FFh,024h,085h,094h,061h,055h,00h ; jmp dword ptr [eax*4 + 0x556194]
+db 0FFh,024h,085h ; jmp dword ptr [eax*4 + 0x556194]
+dd offset jpt_5560B0
 loc_5560b7:
 movzx ebp, word ptr ds:[MI_CRANE_MAGNET]
 jmp short loc_5560d9
@@ -119,7 +120,11 @@ add esp, 010h
 ret
 jpt_5560B0:
 dd offset loc_5560b7
-db 0C0h,060h,055h,00h,0D2h,060h,055h,00h,0B7h,060h,055h,00h,0C9h,060h,055h,00h
-db 0B7h,060h,055h,00h,0B7h,060h,055h,00h
+dd offset loc_5560c0
+dd offset loc_5560d2
+dd offset loc_5560b7
+dd offset loc_5560c9
+dd offset loc_5560b7
+dd offset loc_5560b7
 .text ends
 end

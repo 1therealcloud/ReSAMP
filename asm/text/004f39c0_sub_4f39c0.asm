@@ -131,7 +131,7 @@ mov dword ptr [esi + 014h], 0
 push 0
 mov byte ptr [esi + 4], 0
 call near ptr __CxxThrowException@8
-db 0CCh ; int3 
+int 3
 nop
 nop
 .text ends

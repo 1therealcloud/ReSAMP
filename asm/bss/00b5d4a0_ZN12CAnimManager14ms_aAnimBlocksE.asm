@@ -277,7 +277,8 @@ public unk_b62c9c
 public unk_b62ca0
 public unk_b62ca8
 public AESoundManager
-_BSS segment byte public use32 'BSS'
+public unk_b6b96c
+_BSS segment para public use32 'BSS'
 _ZN12CAnimManager14ms_aAnimBlocksE:
 db 16 dup (?)
 unk_b5d4b0:
@@ -826,5 +827,7 @@ unk_b62ca8:
 db 8 dup (?)
 AESoundManager:
 db 36028 dup (?)
+unk_b6b96c:
+db 4 dup (?)
 _BSS ends
 end

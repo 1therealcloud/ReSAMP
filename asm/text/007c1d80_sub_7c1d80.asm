@@ -101,7 +101,9 @@ mov edi, dword ptr [esp + 8]
 add esp, 0Ch
 femms
 ret 0Ch
-db 08Dh,0A4h,024h,00h,00h,00h,00h,08Dh,0A4h,024h,00h,00h,00h,00h,08Dh,0A4h
-db 024h,00h,00h,00h,00h,090h
+db 08Dh,0A4h,024h,00h,00h,00h,00h ; lea esp, [esp]
+db 08Dh,0A4h,024h,00h,00h,00h,00h ; lea esp, [esp]
+db 08Dh,0A4h,024h,00h,00h,00h,00h ; lea esp, [esp]
+nop
 .text ends
 end

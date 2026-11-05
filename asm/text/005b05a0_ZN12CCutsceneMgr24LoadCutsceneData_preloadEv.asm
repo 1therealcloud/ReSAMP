@@ -419,7 +419,8 @@ loc_5b0887:
 mov eax, dword ptr [esp + 014h]
 cmp eax, 8
 ja short def_5B0890
-db 0FFh,024h,085h,09Ch,011h,05Bh,00h ; jmp dword ptr [eax*4 + 0x5b119c]
+db 0FFh,024h,085h ; jmp dword ptr [eax*4 + 0x5b119c]
+dd offset jpt_5B0890
 loc_5b0897:
 mov edi, offset aInfo
 lea esi, [esp + 0150h]
@@ -1077,10 +1078,16 @@ pop ebx
 mov esp, ebp
 pop ebp
 ret
-db 08Dh,049h,00h
+db 08Dh,049h,00h ; lea ecx, [ecx]
 jpt_5B0890:
 dd offset loc_5b0897
-db 0E4h,09h,05Bh,00h,04h,0Bh,05Bh,00h,046h,0Ch,05Bh,00h,0FCh,0Ch,05Bh,00h
-db 01Ch,0Dh,05Bh,00h,07Fh,0Dh,05Bh,00h,08h,0Eh,05Bh,00h,098h,09h,05Bh,00h
+dd offset loc_5b09e4
+dd offset loc_5b0b04
+dd offset loc_5b0c46
+dd offset loc_5b0cfc
+dd offset loc_5b0d1c
+dd offset loc_5b0d7f
+dd offset loc_5b0e08
+dd offset loc_5b0998
 .text ends
 end

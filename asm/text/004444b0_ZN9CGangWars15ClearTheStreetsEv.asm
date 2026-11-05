@@ -60,6 +60,12 @@ loc_444524:
 pop edi
 pop ebp
 ret
-db 02Ah,0FCh,0FFh,0Eh,090h,090h,090h,090h,090h
+sub bh, ah
+dec dword ptr [esi]
+nop
+nop
+nop
+nop
+nop
 .text ends
 end

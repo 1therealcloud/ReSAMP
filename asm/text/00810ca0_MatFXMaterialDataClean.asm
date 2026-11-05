@@ -29,7 +29,8 @@ mov eax, dword ptr [esi + 010h]
 dec eax
 cmp eax, 4
 db 077h,036h ; ja 0x810cf1
-db 0FFh,024h,085h,0Ch,0Dh,081h,00h ; jmp dword ptr [eax*4 + 0x810d0c]
+db 0FFh,024h,085h ; jmp dword ptr [eax*4 + 0x810d0c]
+dd offset loc_810d0c
 loc_810cc2:
 mov eax, dword ptr [esi]
 cmp eax, edi
@@ -69,9 +70,12 @@ pop esi
 pop ebp
 pop ebx
 ret
-db 08Dh,049h,00h
+db 08Dh,049h,00h ; lea ecx, [ecx]
 loc_810d0c:
 dd offset loc_810cc2
-db 0D6h,0Ch,081h,00h,0F1h,0Ch,081h,00h,0DAh,0Ch,081h,00h,0ECh,0Ch,081h,00h
+dd offset loc_810cd6
+dd offset loc_810cf1
+dd offset loc_810cda
+dd offset loc_810cec
 .text ends
 end

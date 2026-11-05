@@ -108,7 +108,8 @@ mov esi, ecx
 db 0Fh,087h,022h,06h,00h,00h ; ja 0x47f9ad
 db 0Fh,0B6h,080h ; movzx eax, byte ptr [eax + 0x47fa04]
 dd offset @@opcode_xlat_table_06
-db 0FFh,024h,085h,0BCh,0F9h,047h,00h ; jmp dword ptr [eax*4 + 0x47f9bc]
+db 0FFh,024h,085h ; jmp dword ptr [eax*4 + 0x47f9bc]
+dd offset @@opcode_table_06
 @@opcode_0293:
 push 1
 mov ecx, esi
@@ -665,14 +666,26 @@ or al, 0FFh
 pop ebx
 add esp, 02Ch
 ret 4
-db 08Dh,049h,00h
+db 08Dh,049h,00h ; lea ecx, [ecx]
 @@opcode_table_06:
 dd offset @@opcode_0293
-db 0B8h,0F3h,047h,00h,0Dh,0F4h,047h,00h,057h,0F4h,047h,00h,07Ah,0F4h,047h,00h
-db 0B6h,0F4h,047h,00h,0F1h,0F4h,047h,00h,03Ah,0F6h,047h,00h,084h,0F6h,047h,00h
-db 0A1h,0F9h,047h,00h,0BDh,0F6h,047h,00h,05Dh,0F7h,047h,00h,021h,0F8h,047h,00h
-db 05Eh,0F8h,047h,00h,08Fh,0F8h,047h,00h,08h,0F9h,047h,00h,076h,0F9h,047h,00h
-db 0ADh,0F9h,047h,00h
+dd offset @@opcode_0294
+dd offset @@opcode_0296
+dd offset @@opcode_0297
+dd offset @@opcode_0298
+dd offset @@opcode_0299
+dd offset @@opcode_029B
+dd offset @@opcode_02A0
+dd offset @@opcode_02A3
+dd offset @@opcode_02A4
+dd offset @@opcode_02A7
+dd offset @@opcode_02A8
+dd offset @@opcode_02A9
+dd offset @@opcode_02AA
+dd offset @@opcode_02AB
+dd offset @@opcode_02AC
+dd offset @@opcode_02B9
+dd offset @@opcode_default_06
 @@opcode_xlat_table_06:
 db 00h,01h,011h,02h,03h,04h,05h,011h,06h,011h,011h,011h,011h,07h,011h,011h
 db 08h,09h,09h,011h,0Ah,0Bh,0Ch,0Dh,0Eh,0Fh,011h,011h,011h,011h,011h,011h

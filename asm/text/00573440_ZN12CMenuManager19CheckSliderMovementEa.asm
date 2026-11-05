@@ -58,7 +58,8 @@ cmp eax, 023h
 db 0Fh,087h,0D1h,01h,00h,00h ; ja 0x57363b
 db 0Fh,0B6h,080h ; movzx eax, byte ptr [eax + 0x573658]
 dd offset loc_573658
-db 0FFh,024h,085h,040h,036h,057h,00h ; jmp dword ptr [eax*4 + 0x573640]
+db 0FFh,024h,085h ; jmp dword ptr [eax*4 + 0x573640]
+dd offset loc_573640
 loc_573478:
 movsx ecx, byte ptr [esp + 8]
 mov dword ptr [esp + 8], ecx
@@ -209,11 +210,14 @@ call near ptr _ZN12CMenuManager12SaveSettingsEv
 loc_57363b:
 pop esi
 ret 4
-db 090h
+nop
 loc_573640:
 dd offset loc_573478
-db 0F1h,034h,057h,00h,033h,035h,057h,00h,073h,035h,057h,00h,0D1h,035h,057h,00h
-db 03Bh,036h,057h,00h
+dd offset loc_5734f1
+dd offset loc_573533
+dd offset loc_573573
+dd offset loc_5735d1
+dd offset loc_57363b
 loc_573658:
 db 00h,01h,02h,05h,05h,05h,05h,05h,05h,05h,05h,05h,05h,05h,05h,05h
 db 05h,05h,05h,05h,05h,05h,05h,05h,05h,05h,05h,05h,05h,05h,05h,05h

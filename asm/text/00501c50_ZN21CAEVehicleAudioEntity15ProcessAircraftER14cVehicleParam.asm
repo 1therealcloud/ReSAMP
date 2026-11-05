@@ -54,7 +54,8 @@ push ebx
 db 077h,012h ; ja 0x501c94
 db 0Fh,0B6h,080h ; movzx eax, byte ptr [eax + 0x501db8]
 dd offset loc_501db8
-db 0FFh,024h,085h,0B0h,01Dh,050h,00h ; jmp dword ptr [eax*4 + 0x501db0]
+db 0FFh,024h,085h ; jmp dword ptr [eax*4 + 0x501db0]
+dd offset loc_501db0
 loc_501c90:
 mov bl, 1
 jmp short loc_501c96
@@ -176,10 +177,10 @@ pop ebx
 loc_501dab:
 pop esi
 ret 4
-db 090h
+nop
 loc_501db0:
 dd offset loc_501c90
-db 094h,01Ch,050h,00h
+dd offset loc_501c94
 loc_501db8:
 db 00h,00h,01h,01h,01h,01h,01h,01h,01h,01h,01h,01h,01h,01h,01h,01h
 db 01h,01h,01h,01h,01h,01h,01h,01h,01h,01h,01h,01h,01h,01h,01h,01h

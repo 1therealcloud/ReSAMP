@@ -5,12 +5,12 @@ option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
 extern _ZdaPv:near
 extern _Znaj:near
-extern __imp_GetDriveTypeA:byte
-extern __imp_GetLogicalDriveStringsA:byte
-extern __imp_GetVolumeInformationA:byte
-extern __imp_SetErrorMode:byte
-extern __imp_lstrcpyA:byte
-extern __imp_lstrlenA:byte
+extern __imp__GetDriveTypeA@4:byte
+extern __imp__GetLogicalDriveStringsA@8:byte
+extern __imp__GetVolumeInformationA@32:byte
+extern __imp__SetErrorMode@4:byte
+extern __imp__lstrcpyA@8:byte
+extern __imp__lstrlenA@4:byte
 extern aGta_san_andrea:byte
 public _getDvdGamePath
 public loc_747340
@@ -29,8 +29,8 @@ push edi
 xor edi, edi
 push 1
 mov dword ptr [esp + 01Ch], edi
-call dword ptr ds:[__imp_SetErrorMode]
-mov ebx, dword ptr ds:[__imp_GetLogicalDriveStringsA]
+call dword ptr ds:[__imp__SetErrorMode@4]
+mov ebx, dword ptr ds:[__imp__GetLogicalDriveStringsA@8]
 push edi
 push edi
 call ebx
@@ -57,7 +57,7 @@ test al, al
 jne short loc_74739c
 lea ecx, [esp + 010h]
 push ecx
-call dword ptr ds:[__imp_GetDriveTypeA]
+call dword ptr ds:[__imp__GetDriveTypeA@4]
 cmp eax, 5
 jne short loc_74739a
 push 0
@@ -70,7 +70,7 @@ lea edx, [esp + 038h]
 push edx
 lea eax, [esp + 02Ch]
 push eax
-call dword ptr ds:[__imp_GetVolumeInformationA]
+call dword ptr ds:[__imp__GetVolumeInformationA@32]
 test eax, eax
 je short loc_74739a
 mov edi, offset aGta_san_andrea
@@ -102,7 +102,7 @@ ret
 loc_7473bb:
 lea eax, [esp + 010h]
 push eax
-call dword ptr ds:[__imp_lstrlenA]
+call dword ptr ds:[__imp__lstrlenA@4]
 add eax, 021h
 push eax
 call near ptr _Znaj
@@ -111,7 +111,7 @@ lea ecx, [esp + 010h]
 mov esi, eax
 push ecx
 push esi
-call dword ptr ds:[__imp_lstrcpyA]
+call dword ptr ds:[__imp__lstrcpyA@8]
 jmp short loc_7473a5
 db 090h,090h,090h,090h,090h,090h,090h,090h,090h,090h,090h,090h,090h,090h
 .text ends

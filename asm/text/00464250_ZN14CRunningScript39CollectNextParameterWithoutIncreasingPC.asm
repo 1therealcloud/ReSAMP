@@ -32,7 +32,8 @@ dec edx
 cmp edx, 7
 mov dword ptr [ecx + 014h], esi
 db 0Fh,087h,0D5h,00h,00h,00h ; ja 0x464345
-db 0FFh,024h,095h,050h,043h,046h,00h ; jmp dword ptr [edx*4 + 0x464350]
+db 0FFh,024h,095h ; jmp dword ptr [edx*4 + 0x464350]
+dd offset loc_464350
 loc_464277:
 mov edx, dword ptr [ecx + 014h]
 mov eax, dword ptr [edx]
@@ -126,10 +127,15 @@ pop edi
 pop esi
 add esp, 8
 ret
-db 08Bh,0FFh
+mov edi, edi
 loc_464350:
 dd offset loc_464277
-db 08Bh,042h,046h,00h,0A9h,042h,046h,00h,0C9h,042h,046h,00h,0DEh,042h,046h,00h
-db 077h,042h,046h,00h,0F6h,042h,046h,00h,020h,043h,046h,00h
+dd offset loc_46428b
+dd offset loc_4642a9
+dd offset loc_4642c9
+dd offset loc_4642de
+dd offset loc_464277
+dd offset loc_4642f6
+dd offset loc_464320
 .text ends
 end

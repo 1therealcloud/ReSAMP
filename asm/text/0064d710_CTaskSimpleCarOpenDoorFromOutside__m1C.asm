@@ -124,7 +124,8 @@ mov edx, dword ptr [esi + 014h]
 lea eax, [edx - 8]
 cmp eax, 3
 db 077h,023h ; ja 0x64d85b
-db 0FFh,024h,085h,0CCh,0D8h,064h,00h ; jmp dword ptr [eax*4 + 0x64d8cc]
+db 0FFh,024h,085h ; jmp dword ptr [eax*4 + 0x64d8cc]
+dd offset loc_64d8cc
 loc_64d83f:
 mov eax, 2
 jmp short loc_64d85f
@@ -184,9 +185,15 @@ xor al, al
 pop esi
 add esp, 8
 ret 4
-db 08Dh,049h,00h
+db 08Dh,049h,00h ; lea ecx, [ecx]
 loc_64d8cc:
 dd offset loc_64d84d
-db 054h,0D8h,064h,00h,03Fh,0D8h,064h,00h,046h,0D8h,064h,00h,090h,090h,090h,090h
+dd offset loc_64d854
+dd offset loc_64d83f
+dd offset loc_64d846
+nop
+nop
+nop
+nop
 .text ends
 end

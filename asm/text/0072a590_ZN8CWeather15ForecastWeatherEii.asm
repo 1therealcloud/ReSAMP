@@ -46,7 +46,8 @@ inc ecx
 loc_72a5c0:
 cmp edi, 4
 db 077h,023h ; ja 0x72a5e8
-db 0FFh,024h,0BDh,08h,0A6h,072h,00h ; jmp dword ptr [edi*4 + 0x72a608]
+db 0FFh,024h,0BDh ; jmp dword ptr [edi*4 + 0x72a608]
+dd offset loc_72a608
 loc_72a5cc:
 mov eax, offset WeatherTypesListLA
 jmp short loc_72a5ed
@@ -84,7 +85,13 @@ pop ebx
 ret
 loc_72a608:
 dd offset loc_72a5e8
-db 0CCh,0A5h,072h,00h,0D3h,0A5h,072h,00h,0DAh,0A5h,072h,00h,0E1h,0A5h,072h,00h
-db 090h,090h,090h,090h
+dd offset loc_72a5cc
+dd offset loc_72a5d3
+dd offset loc_72a5da
+dd offset loc_72a5e1
+nop
+nop
+nop
+nop
 .text ends
 end

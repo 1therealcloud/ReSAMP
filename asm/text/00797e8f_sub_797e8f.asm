@@ -221,7 +221,8 @@ loc_797ea9:
 mov eax, dword ptr [esi]
 cmp eax, ebx
 db 077h,07h ; ja 0x797eb6
-db 0FFh,024h,085h,0EBh,088h,079h,00h ; jmp dword ptr [eax*4 + 0x7988eb]
+db 0FFh,024h,085h ; jmp dword ptr [eax*4 + 0x7988eb]
+dd offset loc_7988eb
 loc_797eb6:
 mov ecx, dword ptr [ebp + 4]
 push esi
@@ -349,7 +350,8 @@ mov dword ptr [esp + 010h], ecx
 add ecx, -061h
 cmp ecx, 016h
 db 077h,062h ; ja 0x798071
-db 0FFh,024h,08Dh,023h,089h,079h,00h ; jmp dword ptr [ecx*4 + 0x798923]
+db 0FFh,024h,08Dh ; jmp dword ptr [ecx*4 + 0x798923]
+dd offset loc_798923
 loc_798016:
 push 5
 mov edi, offset aAuto
@@ -1169,17 +1171,42 @@ mov eax, 014Bh
 db 0E9h,0E2h,0F5h,0FFh,0FFh ; jmp 0x797ecd
 loc_7988eb:
 dd offset loc_7987e1
-db 0D3h,07Eh,079h,00h,0B7h,07Fh,079h,00h,0C1h,07Fh,079h,00h,0CBh,07Fh,079h,00h
-db 0D5h,07Fh,079h,00h,0DFh,07Fh,079h,00h,0E9h,07Fh,079h,00h,0F3h,07Fh,079h,00h
-db 0FDh,07Fh,079h,00h,0E1h,088h,079h,00h,0B6h,07Eh,079h,00h,0B6h,07Eh,079h,00h
-db 0CAh,07Eh,079h,00h
+dd offset loc_797ed3
+dd offset loc_797fb7
+dd offset loc_797fc1
+dd offset loc_797fcb
+dd offset loc_797fd5
+dd offset loc_797fdf
+dd offset loc_797fe9
+dd offset loc_797ff3
+dd offset loc_797ffd
+dd offset loc_7988e1
+dd offset loc_797eb6
+dd offset loc_797eb6
+dd offset loc_797eca
 loc_798923:
 dd offset loc_798016
-db 043h,080h,079h,00h,0C0h,080h,079h,00h,095h,081h,079h,00h,0FEh,081h,079h,00h
-db 05Eh,082h,079h,00h,0B8h,082h,079h,00h,0C2h,082h,079h,00h,0E0h,082h,079h,00h
-db 071h,080h,079h,00h,071h,080h,079h,00h,066h,083h,079h,00h,072h,083h,079h,00h
-db 098h,083h,079h,00h,0B8h,083h,079h,00h,0DEh,083h,079h,00h,071h,080h,079h,00h
-db 05Bh,084h,079h,00h,0C1h,084h,079h,00h,032h,086h,079h,00h,059h,087h,079h,00h
-db 09Dh,087h,079h,00h,046h,088h,079h,00h
+dd offset loc_798043
+dd offset loc_7980c0
+dd offset loc_798195
+dd offset loc_7981fe
+dd offset loc_79825e
+dd offset loc_7982b8
+dd offset loc_7982c2
+dd offset loc_7982e0
+dd offset loc_798071
+dd offset loc_798071
+dd offset loc_798366
+dd offset loc_798372
+dd offset loc_798398
+dd offset loc_7983b8
+dd offset loc_7983de
+dd offset loc_798071
+dd offset loc_79845b
+dd offset loc_7984c1
+dd offset loc_798632
+dd offset loc_798759
+dd offset loc_79879d
+dd offset loc_798846
 .text ends
 end

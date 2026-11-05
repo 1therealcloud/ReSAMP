@@ -39,7 +39,8 @@ push esi
 db 0Fh,087h,02Ch,01h,00h,00h ; ja 0x674043
 db 0Fh,0B6h,080h ; movzx eax, byte ptr [eax + 0x6740c4]
 dd offset loc_6740c4
-db 0FFh,024h,085h,0B0h,040h,067h,00h ; jmp dword ptr [eax*4 + 0x6740b0]
+db 0FFh,024h,085h ; jmp dword ptr [eax*4 + 0x6740b0]
+dd offset jpt_673F1E
 loc_673f25:
 push 050h
 call near ptr _ZN5CTasknwEj
@@ -166,7 +167,10 @@ add esp, 010h
 ret
 jpt_673F1E:
 dd offset loc_673f25
-db 06Bh,03Fh,067h,00h,0B3h,03Fh,067h,00h,0FBh,03Fh,067h,00h,043h,040h,067h,00h
+dd offset loc_673f6b
+dd offset loc_673fb3
+dd offset loc_673ffb
+dd offset def_673F1E
 loc_6740c4:
 db 00h,04h,04h,04h,04h,04h,04h,04h,04h,04h,04h,04h,01h,04h,02h,04h
 db 03h,090h,090h,090h,090h,090h,090h,090h,090h,090h,090h,090h

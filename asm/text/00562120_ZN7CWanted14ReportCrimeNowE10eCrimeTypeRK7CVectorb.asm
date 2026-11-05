@@ -100,7 +100,8 @@ mov ebx, dword ptr [esp + 014h]
 lea eax, [ebx - 2]
 cmp eax, 014h
 db 0Fh,087h,0B8h,00h,00h,00h ; ja 0x562268
-db 0FFh,024h,085h,0A0h,022h,056h,00h ; jmp dword ptr [eax*4 + 0x5622a0]
+db 0FFh,024h,085h ; jmp dword ptr [eax*4 + 0x5622a0]
+dd offset loc_5622a0
 loc_5621b7:
 fld dword ptr [esp + 0Ch]
 fmul dword ptr ds:[unk_858c80]
@@ -185,14 +186,40 @@ pop edi
 pop esi
 pop ecx
 ret 0Ch
-db 08Bh,0FFh
+mov edi, edi
 loc_5622a0:
 dd offset loc_5621b7
-db 0C6h,021h,056h,00h,0EDh,021h,056h,00h,035h,022h,056h,00h,0F9h,021h,056h,00h
-db 05h,022h,056h,00h,0B7h,021h,056h,00h,0B7h,021h,056h,00h,011h,022h,056h,00h
-db 035h,022h,056h,00h,01Dh,022h,056h,00h,041h,022h,056h,00h,035h,022h,056h,00h
-db 041h,022h,056h,00h,01Dh,022h,056h,00h,04Dh,022h,056h,00h,0D5h,021h,056h,00h
-db 0E1h,021h,056h,00h,029h,022h,056h,00h,059h,022h,056h,00h,059h,022h,056h,00h
-db 090h,090h,090h,090h,090h,090h,090h,090h,090h,090h,090h,090h
+dd offset loc_5621c6
+dd offset loc_5621ed
+dd offset loc_562235
+dd offset loc_5621f9
+dd offset loc_562205
+dd offset loc_5621b7
+dd offset loc_5621b7
+dd offset loc_562211
+dd offset loc_562235
+dd offset loc_56221d
+dd offset loc_562241
+dd offset loc_562235
+dd offset loc_562241
+dd offset loc_56221d
+dd offset loc_56224d
+dd offset loc_5621d5
+dd offset loc_5621e1
+dd offset loc_562229
+dd offset loc_562259
+dd offset loc_562259
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
 .text ends
 end

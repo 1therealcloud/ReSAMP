@@ -145,7 +145,8 @@ add esp, 4
 dec eax
 cmp eax, 5
 db 077h,075h ; ja 0x57e3de
-db 0FFh,024h,085h,06Ch,0E4h,057h,00h ; jmp dword ptr [eax*4 + 0x57e46c]
+db 0FFh,024h,085h ; jmp dword ptr [eax*4 + 0x57e46c]
+dd offset loc_57e46c
 loc_57e370:
 push offset aFea_scs
 loc_57e375:
@@ -200,7 +201,8 @@ cmp eax, 036h
 db 077h,036h ; ja 0x57e439
 db 0Fh,0B6h,090h ; movzx edx, byte ptr [eax + 0x57e498]
 dd offset loc_57e498
-db 0FFh,024h,095h,084h,0E4h,057h,00h ; jmp dword ptr [edx*4 + 0x57e484]
+db 0FFh,024h,095h ; jmp dword ptr [edx*4 + 0x57e484]
+dd offset loc_57e484
 loc_57e411:
 push offset aFeh_snc
 db 0E9h,05Ah,0FFh,0FFh,0FFh ; jmp 0x57e375
@@ -228,14 +230,20 @@ db 0Fh,085h,01Fh,0FFh,0FFh,0FFh ; jne 0x57e37f
 push eax
 push 040000000h
 db 0E9h,01Ah,0FFh,0FFh,0FFh ; jmp 0x57e385
-db 090h
+nop
 loc_57e46c:
 dd offset loc_57e3d7
-db 0C2h,0E3h,057h,00h,0C9h,0E3h,057h,00h,0BBh,0E3h,057h,00h,070h,0E3h,057h,00h
-db 0D0h,0E3h,057h,00h
+dd offset loc_57e3c2
+dd offset loc_57e3c9
+dd offset loc_57e3bb
+dd offset loc_57e370
+dd offset loc_57e3d0
 loc_57e484:
 dd offset loc_57e425
-db 01Bh,0E4h,057h,00h,011h,0E4h,057h,00h,02Fh,0E4h,057h,00h,039h,0E4h,057h,00h
+dd offset loc_57e41b
+dd offset loc_57e411
+dd offset loc_57e42f
+dd offset loc_57e439
 loc_57e498:
 db 00h,04h,04h,01h,02h,01h,01h,01h,04h,04h,04h,04h,04h,04h,04h,04h
 db 04h,04h,04h,04h,04h,04h,04h,04h,04h,04h,04h,04h,04h,04h,04h,04h

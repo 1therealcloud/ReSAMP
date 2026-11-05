@@ -3,13 +3,13 @@
 option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
-extern InterlockedExchange:byte
-extern RaiseException:byte
-extern __imp_FreeLibrary:byte
-extern __imp_GetLastError:byte
-extern __imp_GetProcAddress:byte
-extern __imp_LoadLibraryA:byte
-extern __imp_LocalAlloc:byte
+extern __imp__FreeLibrary@4:byte
+extern __imp__GetLastError@0:byte
+extern __imp__GetProcAddress@8:byte
+extern __imp__InterlockedExchange@8:byte
+extern __imp__LoadLibraryA@4:byte
+extern __imp__LocalAlloc@8:byte
+extern __imp__RaiseException@16:byte
 extern unk_c9abe0:byte
 extern unk_c9abe4:byte
 extern unk_c9abe8:byte
@@ -78,7 +78,7 @@ push eax
 push 1
 push ecx
 push 0C06D0057h
-call dword ptr ds:[RaiseException]
+call dword ptr ds:[__imp__RaiseException@16]
 xor eax, eax
 jmp near ptr loc_820ffa
 loc_820e42:
@@ -130,11 +130,11 @@ test edi, edi
 jne short loc_820f07
 loc_820eb7:
 push dword ptr [ebp - 038h]
-call dword ptr ds:[__imp_LoadLibraryA]
+call dword ptr ds:[__imp__LoadLibraryA@4]
 mov edi, eax
 test edi, edi
 jne short loc_820f07
-call dword ptr ds:[__imp_GetLastError]
+call dword ptr ds:[__imp__GetLastError@0]
 mov dword ptr [ebp - 024h], eax
 mov eax, dword ptr ds:[unk_c9abe4]
 test eax, eax
@@ -154,20 +154,20 @@ push eax
 push 1
 push 0
 push 0C06D007Eh
-call dword ptr ds:[RaiseException]
+call dword ptr ds:[__imp__RaiseException@16]
 mov eax, dword ptr [ebp - 028h]
 jmp near ptr loc_820ffa
 loc_820f07:
 push edi
 push dword ptr [ebp - 018h]
-call dword ptr ds:[InterlockedExchange]
+call dword ptr ds:[__imp__InterlockedExchange@8]
 cmp eax, edi
 je short loc_820f3b
 cmp dword ptr [esi + 018h], 0
 je short loc_820f42
 push 8
 push 040h
-call dword ptr ds:[__imp_LocalAlloc]
+call dword ptr ds:[__imp__LocalAlloc@8]
 test eax, eax
 je short loc_820f42
 mov dword ptr [eax + 4], esi
@@ -177,7 +177,7 @@ mov dword ptr ds:[unk_c9abe0], eax
 jmp short loc_820f42
 loc_820f3b:
 push edi
-call dword ptr ds:[__imp_FreeLibrary]
+call dword ptr ds:[__imp__FreeLibrary@4]
 loc_820f42:
 mov eax, dword ptr ds:[unk_c9abe8]
 test eax, eax
@@ -212,11 +212,11 @@ jne short loc_820fd8
 loc_820f8d:
 push dword ptr [ebp - 030h]
 push edi
-call dword ptr ds:[__imp_GetProcAddress]
+call dword ptr ds:[__imp__GetProcAddress@8]
 mov ebx, eax
 test ebx, ebx
 jne short loc_820fd8
-call dword ptr ds:[__imp_GetLastError]
+call dword ptr ds:[__imp__GetLastError@0]
 mov dword ptr [ebp - 024h], eax
 mov eax, dword ptr ds:[unk_c9abe4]
 test eax, eax
@@ -236,7 +236,7 @@ push eax
 push 1
 push ebx
 push 0C06D007Fh
-call dword ptr ds:[RaiseException]
+call dword ptr ds:[__imp__RaiseException@16]
 mov ebx, dword ptr [ebp - 028h]
 loc_820fd8:
 mov eax, dword ptr [ebp + 0Ch]

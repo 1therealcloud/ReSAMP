@@ -891,7 +891,8 @@ call near ptr _rand
 and al, 3
 cmp ebx, 3
 db 077h,05Dh ; ja 0x5f0caf
-db 0FFh,024h,09Dh,0Ch,013h,05Fh,00h ; jmp dword ptr [ebx*4 + 0x5f130c]
+db 0FFh,024h,09Dh ; jmp dword ptr [ebx*4 + 0x5f130c]
+dd offset jpt_5F0C52
 loc_5f0c59:
 mov cl, byte ptr [esp + 013h]
 cmp cl, 3
@@ -1380,9 +1381,15 @@ mov dword ptr fs:[0], ecx
 pop ebx
 add esp, 0D4h
 ret 0Ch
-db 08Dh,049h,00h
+db 08Dh,049h,00h ; lea ecx, [ecx]
 jpt_5F0C52:
 dd offset loc_5f0c59
-db 091h,0Ch,05Fh,00h,084h,0Ch,05Fh,00h,0A1h,0Ch,05Fh,00h,090h,090h,090h,090h
+dd offset loc_5f0c91
+dd offset loc_5f0c84
+dd offset loc_5f0ca1
+nop
+nop
+nop
+nop
 .text ends
 end

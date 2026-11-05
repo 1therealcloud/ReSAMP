@@ -55,6 +55,7 @@ pop esi
 mov eax, ebp
 pop ebp
 ret 4
-db 0EBh,01Bh,089h,09Dh
+db 0EBh,01Bh ; jmp 0x450579
+db 089h,09Dh
 .text ends
 end

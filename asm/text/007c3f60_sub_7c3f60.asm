@@ -9,7 +9,9 @@ public sub_7c3f60
 sub_7c3f60:
 pand mm0, qword ptr ds:[unk_8debb8]
 ret
-db 08Dh,0A4h,024h,00h,00h,00h,00h,08Dh,0A4h,024h,00h,00h,00h,00h,08Dh,0A4h
-db 024h,00h,00h,00h,00h,08Dh,049h,00h
+db 08Dh,0A4h,024h,00h,00h,00h,00h ; lea esp, [esp]
+db 08Dh,0A4h,024h,00h,00h,00h,00h ; lea esp, [esp]
+db 08Dh,0A4h,024h,00h,00h,00h,00h ; lea esp, [esp]
+db 08Dh,049h,00h ; lea ecx, [ecx]
 .text ends
 end

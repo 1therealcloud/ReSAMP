@@ -50,7 +50,7 @@ extern _ZN8CWeather17ForcedWeatherTypeE:byte
 extern _ZN8CWeather17WeatherTypeInListE:byte
 extern _ZN8CWeather18InterpolationValueE:byte
 extern _ZN8CWeather4RainE:byte
-extern __imp_GetLocalTime:byte
+extern __imp__GetLocalTime@4:byte
 extern aItbeg:byte
 extern aMpackid:byte
 extern a____0:byte
@@ -231,7 +231,7 @@ mov al, byte ptr ds:[_ZN13CLocalisation9nastyGameE]
 lea ecx, [esi + 011Eh]
 push ecx
 mov byte ptr [esi + 0EEh], al
-call dword ptr ds:[__imp_GetLocalTime]
+call dword ptr ds:[__imp__GetLocalTime@4]
 mov edx, dword ptr ds:[unk_ba6774]
 mov dword ptr [esi + 0130h], edx
 mov al, byte ptr ds:[_ZN10CPlayerPed39bHasDisplayedPlayerQuitEnterCarHelpTextE]

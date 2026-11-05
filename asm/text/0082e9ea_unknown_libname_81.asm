@@ -3,7 +3,30 @@
 option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
+extern __SEH_epilog:near
+extern __XcptActTab:byte
+extern ___doserrno:near
+extern __errno:near
 extern __getptd:near
+extern __imp__GetLastError@0:byte
+extern __imp__SetConsoleCtrlHandler@8:byte
+extern __local_unwind2:near
+extern __lock:near
+extern __try:near
+extern __unlock:near
+extern _ctrlevent_capture@4:near
+extern _malloc:near
+extern _siglookup:near
+extern sub_8266f0:near
+extern sub_82eb93:near
+extern unk_88c290:byte
+extern unk_8e3590:byte
+extern unk_8e3594:byte
+extern unk_c9aee4:byte
+extern unk_c9aee8:byte
+extern unk_c9aeec:byte
+extern unk_c9aef0:byte
+extern unk_c9aef4:byte
 public unknown_libname_81
 public loc_82ea4e
 public loc_82ea86
@@ -25,53 +48,141 @@ unknown_libname_81:
 call near ptr __getptd
 add eax, 058h
 ret
-db 06Ah,0Ch,068h,090h,0C2h,088h,00h,0E8h,0E1h,09Ch,0FFh,0FFh,08Bh,05Dh,0Ch,083h
-db 0FBh,04h,0Fh,084h,036h,01h,00h,00h,083h,0FBh,03h,0Fh,084h,02Dh,01h,00h
-db 00h,08Bh,075h,08h,083h,0FEh,02h,0Fh,084h,0A5h,00h,00h,00h,083h,0FEh,015h
-db 0Fh,084h,09Ch,00h,00h,00h,083h,0FEh,016h,0Fh,084h,093h,00h,00h,00h,083h
-db 0FEh,0Fh,0Fh,084h,08Ah,00h,00h,00h,083h,0FEh,08h,074h,0Eh,083h,0FEh,04h
-db 074h,09h,083h,0FEh,0Bh,0Fh,085h,0F3h,00h,00h,00h
+push 0Ch
+push offset unk_88c290
+call near ptr __try
+mov ebx, dword ptr [ebp + 0Ch]
+cmp ebx, 4
+je near ptr loc_82eb41
+cmp ebx, 3
+je near ptr loc_82eb41
+mov esi, dword ptr [ebp + 8]
+cmp esi, 2
+je near ptr loc_82eac5
+cmp esi, 015h
+je near ptr loc_82eac5
+cmp esi, 016h
+je near ptr loc_82eac5
+cmp esi, 0Fh
+je near ptr loc_82eac5
+cmp esi, 8
+je short loc_82ea4e
+cmp esi, 4
+je short loc_82ea4e
+cmp esi, 0Bh
+jne near ptr loc_82eb41
 loc_82ea4e:
-db 0E8h,0EAh,090h,0FFh,0FFh,08Bh,0F8h,0BBh,010h,035h,08Eh,00h,039h,05Fh,054h,075h
-db 027h,0FFh,035h,090h,035h,08Eh,00h,0E8h,0EDh,057h,0FFh,0FFh,059h,089h,047h,054h
-db 085h,0C0h,0Fh,084h,0CBh,00h,00h,00h,0FFh,035h,090h,035h,08Eh,00h,053h,050h
-db 0E8h,06Dh,07Ch,0FFh,0FFh,083h,0C4h,0Ch
+call near ptr __getptd
+mov edi, eax
+mov ebx, offset __XcptActTab
+cmp dword ptr [edi + 054h], ebx
+jne short loc_82ea86
+push dword ptr ds:[unk_8e3590]
+call near ptr _malloc
+pop ecx
+mov dword ptr [edi + 054h], eax
+test eax, eax
+je near ptr loc_82eb41
+push dword ptr ds:[unk_8e3590]
+push ebx
+push eax
+call near ptr sub_8266f0
+add esp, 0Ch
 loc_82ea86:
-db 08Bh,057h,054h,0E8h,025h,0FFh,0FFh,0FFh,085h,0C0h,0Fh,084h,0ABh,00h,00h,00h
-db 08Bh,050h,08h,0EBh,020h
+mov edx, dword ptr [edi + 054h]
+call near ptr _siglookup
+test eax, eax
+je near ptr loc_82eb41
+mov edx, dword ptr [eax + 8]
+jmp short loc_82eabb
 loc_82ea9b:
-db 08Bh,04Dh,0Ch,089h,048h,08h,083h,0C0h,0Ch,08Bh,0Dh,094h,035h,08Eh,00h,08Dh
-db 0Ch,049h,08Bh,05Fh,054h,08Dh,0Ch,08Bh,03Bh,0C1h,0Fh,083h,0D4h,00h,00h,00h
+mov ecx, dword ptr [ebp + 0Ch]
+mov dword ptr [eax + 8], ecx
+add eax, 0Ch
+mov ecx, dword ptr ds:[unk_8e3594]
+lea ecx, [ecx + ecx*2]
+mov ebx, dword ptr [edi + 054h]
+lea ecx, [ebx + ecx*4]
+cmp eax, ecx
+jae near ptr loc_82eb8f
 loc_82eabb:
-db 039h,070h,04h,074h,0DBh,0E9h,0CAh,00h,00h,00h
+cmp dword ptr [eax + 4], esi
+je short loc_82ea9b
+jmp near ptr loc_82eb8f
 loc_82eac5:
-db 033h,0FFh,057h,0E8h,0F1h,0C2h,0FFh,0FFh,059h,089h,07Dh,0FCh,083h,0FEh,02h,074h
-db 05h,083h,0FEh,015h,075h,021h
+xor edi, edi
+push edi
+call near ptr __lock
+pop ecx
+mov dword ptr [ebp - 4], edi
+cmp esi, 2
+je short loc_82eadb
+cmp esi, 015h
+jne short loc_82eafc
 loc_82eadb:
-db 039h,03Dh,0F4h,0AEh,0C9h,00h,075h,019h,033h,0FFh,047h,057h,068h,024h,0E9h,082h
-db 00h,0FFh,015h,024h,082h,085h,00h,03Bh,0C7h,075h,027h,089h,03Dh,0F4h,0AEh,0C9h
-db 00h
+cmp dword ptr ds:[unk_c9aef4], edi
+jne short loc_82eafc
+xor edi, edi
+inc edi
+push edi
+push offset _ctrlevent_capture@4
+call dword ptr ds:[__imp__SetConsoleCtrlHandler@8]
+cmp eax, edi
+jne short loc_82eb1d
+mov dword ptr ds:[unk_c9aef4], edi
 loc_82eafc:
-db 04Eh,04Eh,074h,075h,083h,0EEh,0Dh,074h,060h,083h,0EEh,06h,074h,04Bh,04Eh,075h
-db 076h,0A1h,0ECh,0AEh,0C9h,00h,089h,045h,0E4h,089h,01Dh,0ECh,0AEh,0C9h,00h,0EBh
-db 066h
+dec esi
+dec esi
+je short loc_82eb75
+sub esi, 0Dh
+je short loc_82eb65
+sub esi, 6
+je short loc_82eb55
+dec esi
+jne short loc_82eb83
+mov eax, dword ptr ds:[unk_c9aeec]
+mov dword ptr [ebp - 01Ch], eax
+mov dword ptr ds:[unk_c9aeec], ebx
+jmp short loc_82eb83
 loc_82eb1d:
-db 0E8h,068h,0C6h,0FFh,0FFh,08Bh,0F0h,0FFh,015h,094h,080h,085h,00h,089h,06h,06Ah
-db 00h,0E8h,0DFh,0C1h,0FFh,0FFh,06Ah,0FFh,08Dh,045h,0F0h,050h,0E8h,098h,02Dh,0FFh
-db 0FFh,083h,0C4h,0Ch
+call near ptr ___doserrno
+mov esi, eax
+call dword ptr ds:[__imp__GetLastError@0]
+mov dword ptr [esi], eax
+push 0
+call near ptr __unlock
+push -1
+lea eax, [ebp - 010h]
+push eax
+call near ptr __local_unwind2
+add esp, 0Ch
 loc_82eb41:
-db 0E8h,03Bh,0C6h,0FFh,0FFh,0C7h,00h,016h,00h,00h,00h,083h,0C8h,0FFh
+call near ptr __errno
+mov dword ptr [eax], 016h
+or eax, 0FFFFFFFFh
 loc_82eb4f:
-db 0E8h,0C7h,09Bh,0FFh,0FFh,0C3h
+call near ptr __SEH_epilog
+ret
 loc_82eb55:
-db 0A1h,0E8h,0AEh,0C9h,00h,089h,045h,0E4h,089h,01Dh,0E8h,0AEh,0C9h,00h,0EBh,01Eh
+mov eax, dword ptr ds:[unk_c9aee8]
+mov dword ptr [ebp - 01Ch], eax
+mov dword ptr ds:[unk_c9aee8], ebx
+jmp short loc_82eb83
 loc_82eb65:
-db 0A1h,0F0h,0AEh,0C9h,00h,089h,045h,0E4h,089h,01Dh,0F0h,0AEh,0C9h,00h,0EBh,0Eh
+mov eax, dword ptr ds:[unk_c9aef0]
+mov dword ptr [ebp - 01Ch], eax
+mov dword ptr ds:[unk_c9aef0], ebx
+jmp short loc_82eb83
 loc_82eb75:
-db 0A1h,0E4h,0AEh,0C9h,00h,089h,045h,0E4h,089h,01Dh,0E4h,0AEh,0C9h,00h
+mov eax, dword ptr ds:[unk_c9aee4]
+mov dword ptr [ebp - 01Ch], eax
+mov dword ptr ds:[unk_c9aee4], ebx
 loc_82eb83:
-db 083h,04Dh,0FCh,0FFh,0E8h,07h,00h,00h,00h,08Bh,055h,0E4h
+or dword ptr [ebp - 4], 0FFFFFFFFh
+call near ptr sub_82eb93
+mov edx, dword ptr [ebp - 01Ch]
 loc_82eb8f:
-db 08Bh,0C2h,0EBh,0BCh
+mov eax, edx
+jmp short loc_82eb4f
 .text ends
 end

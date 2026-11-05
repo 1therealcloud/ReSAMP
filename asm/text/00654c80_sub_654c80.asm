@@ -52,7 +52,8 @@ cmp ecx, 0DBh
 db 0Fh,087h,05Bh,01h,00h,00h ; ja 0x654e20
 db 0Fh,0B6h,089h ; movzx ecx, byte ptr [ecx + 0x654f3c]
 dd offset loc_654f3c
-db 0FFh,024h,08Dh,028h,04Fh,065h,00h ; jmp dword ptr [ecx*4 + 0x654f28]
+db 0FFh,024h,08Dh ; jmp dword ptr [ecx*4 + 0x654f28]
+dd offset jpt_654CCC
 loc_654cd3:
 push 020h
 call near ptr _ZN5CTasknwEj
@@ -237,7 +238,10 @@ add esp, 018h
 ret 8
 jpt_654CCC:
 dd offset loc_654d7d
-db 0Ah,04Dh,065h,00h,0D3h,04Ch,065h,00h,041h,04Dh,065h,00h,020h,04Eh,065h,00h
+dd offset loc_654d0a
+dd offset loc_654cd3
+dd offset loc_654d41
+dd offset def_654CCC
 loc_654f3c:
 db 00h,04h,04h,04h,04h,04h,04h,04h,04h,04h,04h,04h,04h,04h,04h,04h
 db 04h,04h,04h,04h,04h,04h,04h,04h,04h,04h,04h,04h,04h,04h,04h,04h

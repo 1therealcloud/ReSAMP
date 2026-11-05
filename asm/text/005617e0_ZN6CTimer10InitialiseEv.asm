@@ -23,7 +23,7 @@ extern _ZN6CTimer32m_snPPPreviousTimeInMillisecondsE:byte
 extern _ZN6CTimer33m_snPPPPreviousTimeInMillisecondsE:byte
 extern _ZN6CTimer40m_snPreviousTimeInMillisecondsNonClippedE:byte
 extern _ZN6CTimer8game_FPSE:byte
-extern __imp_QueryPerformanceFrequency:byte
+extern __imp__QueryPerformanceFrequency@4:byte
 extern _enableTimedebug:byte
 extern _renderStartTimeHigh:byte
 extern _renderStartTimeLow:byte
@@ -59,7 +59,7 @@ mov dword ptr ds:[_ZN6CTimer13ms_fTimeScaleE], 03F800000h
 mov dword ptr ds:[_ZN6CTimer12ms_fTimeStepE], 03F800000h
 mov dword ptr ds:[_ZN6CTimer15ms_fOldTimeStepE], 03F800000h
 mov dword ptr ds:[_ZN6CTimer19ms_fSlowMotionScaleE], 0BF800000h
-call dword ptr ds:[__imp_QueryPerformanceFrequency]
+call dword ptr ds:[__imp__QueryPerformanceFrequency@4]
 test eax, eax
 je short loc_56188f
 mov eax, 010624DD3h

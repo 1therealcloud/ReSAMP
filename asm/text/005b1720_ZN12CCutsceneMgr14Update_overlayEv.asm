@@ -90,7 +90,8 @@ xor ebx, ebx
 cmp eax, 3
 push ebp
 db 077h,04Eh ; ja 0x5b17ac
-db 0FFh,024h,085h,068h,019h,05Bh,00h ; jmp dword ptr [eax*4 + 0x5b1968]
+db 0FFh,024h,085h ; jmp dword ptr [eax*4 + 0x5b1968]
+dd offset loc_5b1968
 loc_5b1765:
 call near ptr _ZN12CCutsceneMgr20SetupCutsceneToStartEv
 call near ptr _ZN12CCutsceneMgr20HideRequestedObjectsEv
@@ -249,10 +250,19 @@ pop ebp
 pop ebx
 loc_5b1966:
 ret
-db 090h
+nop
 loc_5b1968:
 dd offset loc_5b1765
-db 09Eh,017h,05Bh,00h,09Eh,017h,05Bh,00h,0A6h,017h,05Bh,00h,090h,090h,090h,090h
-db 090h,090h,090h,090h
+dd offset loc_5b179e
+dd offset loc_5b179e
+dd offset loc_5b17a6
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
 .text ends
 end

@@ -79,7 +79,8 @@ db 075h,031h ; jne 0x541d1d
 movzx eax, word ptr [ebx + 010Ah]
 cmp eax, 3
 db 077h,025h ; ja 0x541d1d
-db 0FFh,024h,085h,060h,01Dh,054h,00h ; jmp dword ptr [eax*4 + 0x541d60]
+db 0FFh,024h,085h ; jmp dword ptr [eax*4 + 0x541d60]
+dd offset loc_541d60
 loc_541cff:
 cmp word ptr [ebx + 024h], 0
 setne al
@@ -117,9 +118,11 @@ pop ebp
 pop ebx
 add esp, 030h
 ret 4
-db 08Bh,0FFh
+mov edi, edi
 loc_541d60:
 dd offset loc_541cff
-db 09h,01Dh,054h,00h,013h,01Dh,054h,00h,0FFh,01Ch,054h,00h
+dd offset loc_541d09
+dd offset loc_541d13
+dd offset loc_541cff
 .text ends
 end

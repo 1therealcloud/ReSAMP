@@ -197,7 +197,8 @@ db 0Fh,084h,08Ah,0Ch,00h,00h ; je 0x46004c
 movzx eax, al
 cmp eax, 013h
 ja short def_45F3CA
-db 0FFh,024h,085h,06Ch,00h,046h,00h ; jmp dword ptr [eax*4 + 0x46006c]
+db 0FFh,024h,085h ; jmp dword ptr [eax*4 + 0x46006c]
+dd offset jpt_45F3CA
 loc_45f3d1:
 movzx ecx, byte ptr [esi + 1]
 mov eax, dword ptr [ecx*4 + _ZN7CReplay23m_VehiclePoolConversionE]
@@ -218,7 +219,8 @@ db 0Fh,085h,0CBh,01h,00h,00h ; jne 0x45f5df
 movzx ecx, byte ptr [esi + 030h]
 cmp ecx, 0Bh
 db 0Fh,087h,064h,01h,00h,00h ; ja 0x45f585
-db 0FFh,024h,08Dh,0BCh,00h,046h,00h ; jmp dword ptr [ecx*4 + 0x4600bc]
+db 0FFh,024h,08Dh ; jmp dword ptr [ecx*4 + 0x4600bc]
+dd offset jpt_45F421
 loc_45f428:
 shl eax, 8
 push eax
@@ -1198,18 +1200,44 @@ pop ebx
 mov dword ptr fs:[0], ecx
 add esp, 058h
 ret
-db 08Dh,049h,00h
+db 08Dh,049h,00h ; lea ecx, [ecx]
 jpt_45F3CA:
 dd offset loc_45fff8
-db 0D1h,0F3h,045h,00h,07Bh,0F7h,045h,00h,05Bh,0FCh,045h,00h,074h,0FCh,045h,00h
-db 0C2h,0FCh,045h,00h,032h,0FEh,045h,00h,054h,0FEh,045h,00h,0EEh,0FFh,045h,00h
-db 07Ch,0FEh,045h,00h,099h,0FEh,045h,00h,0B0h,0F3h,045h,00h,0Fh,0FFh,045h,00h
-db 090h,0FFh,045h,00h,04Bh,0FFh,045h,00h,0AEh,0F8h,045h,00h,03Dh,0F6h,045h,00h
-db 0E1h,0F9h,045h,00h,028h,0FBh,045h,00h,0E4h,0FFh,045h,00h
+dd offset loc_45f3d1
+dd offset loc_45f77b
+dd offset loc_45fc5b
+dd offset loc_45fc74
+dd offset loc_45fcc2
+dd offset loc_45fe32
+dd offset loc_45fe54
+dd offset loc_45ffee
+dd offset loc_45fe7c
+dd offset loc_45fe99
+dd offset def_45F3CA
+dd offset loc_45ff0f
+dd offset loc_45ff90
+dd offset loc_45ff4b
+dd offset loc_45f8ae
+dd offset loc_45f63d
+dd offset loc_45f9e1
+dd offset loc_45fb28
+dd offset loc_45ffe4
 jpt_45F421:
 dd offset loc_45f4a0
-db 048h,0F5h,045h,00h,013h,0F5h,045h,00h,085h,0F5h,045h,00h,085h,0F5h,045h,00h
-db 064h,0F4h,045h,00h,028h,0F4h,045h,00h,085h,0F5h,045h,00h,085h,0F5h,045h,00h
-db 085h,0F5h,045h,00h,085h,0F5h,045h,00h,0DEh,0F4h,045h,00h,090h,090h,090h,090h
+dd offset loc_45f548
+dd offset loc_45f513
+dd offset def_45F421
+dd offset def_45F421
+dd offset loc_45f464
+dd offset loc_45f428
+dd offset def_45F421
+dd offset def_45F421
+dd offset def_45F421
+dd offset def_45F421
+dd offset loc_45f4de
+nop
+nop
+nop
+nop
 .text ends
 end

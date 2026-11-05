@@ -3,7 +3,7 @@
 option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
-extern __imp_FreeLibrary:byte
+extern __imp__FreeLibrary@4:byte
 extern _wmvcoreLoaded:byte
 extern hWmvcore:byte
 public _unloadWmvcore
@@ -15,7 +15,7 @@ test eax, eax
 je short loc_502c0f
 mov eax, dword ptr ds:[hWmvcore]
 push eax
-call dword ptr ds:[__imp_FreeLibrary]
+call dword ptr ds:[__imp__FreeLibrary@4]
 mov dword ptr ds:[_wmvcoreLoaded], 0
 loc_502c0f:
 ret

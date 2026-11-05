@@ -10,6 +10,7 @@ extern unk_c9e8b4:byte
 extern unk_c9e8c5:byte
 extern unk_c9e8e2:byte
 extern unk_c9e9ae:byte
+extern unk_c9e9b2:byte
 extern unk_c9e9b6:byte
 public _sub_402B8B
 public loc_402ba8
@@ -57,7 +58,7 @@ push eax
 call dword ptr ds:[unk_c9e872]
 cmp eax, -1
 je short loc_402c19
-mov esi, 0C9E9B2h
+mov esi, offset unk_c9e9b2
 mov dword ptr [esi], eax
 loc_402c13:
 mov eax, 0

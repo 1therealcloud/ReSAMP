@@ -52,6 +52,16 @@ pop edi
 mov al, 1
 pop esi
 ret 8
-db 087h,090h,090h,090h,090h,090h,090h,090h,090h,090h,090h,090h,090h,090h,090h,090h
+xchg dword ptr [eax - 06F6F6F70h], edx
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
 .text ends
 end

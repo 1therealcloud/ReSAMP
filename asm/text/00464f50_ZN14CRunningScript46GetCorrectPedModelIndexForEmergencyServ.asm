@@ -18,7 +18,8 @@ mov ecx, dword ptr [eax]
 add ecx, 0FFFFFEE8h
 cmp ecx, 7
 db 077h,054h ; ja 0x464fb5
-db 0FFh,024h,08Dh,0B8h,04Fh,046h,00h ; jmp dword ptr [ecx*4 + 0x464fb8]
+db 0FFh,024h,08Dh ; jmp dword ptr [ecx*4 + 0x464fb8]
+dd offset loc_464fb8
 loc_464f68:
 cmp dword ptr [esp + 4], 6
 jne short loc_464fb5
@@ -47,8 +48,20 @@ loc_464fb5:
 ret 8
 loc_464fb8:
 dd offset loc_464f68
-db 068h,04Fh,046h,00h,068h,04Fh,046h,00h,0A8h,04Fh,046h,00h,068h,04Fh,046h,00h
-db 078h,04Fh,046h,00h,088h,04Fh,046h,00h,098h,04Fh,046h,00h,090h,090h,090h,090h
-db 090h,090h,090h,090h
+dd offset loc_464f68
+dd offset loc_464f68
+dd offset loc_464fa8
+dd offset loc_464f68
+dd offset loc_464f78
+dd offset loc_464f88
+dd offset loc_464f98
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
 .text ends
 end

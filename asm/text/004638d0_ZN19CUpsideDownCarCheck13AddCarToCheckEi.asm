@@ -7,6 +7,7 @@ public _ZN19CUpsideDownCarCheck13AddCarToCheckEi
 public loc_4638d2
 public loc_4638e5
 public loc_4638fe
+public loc_46390d
 .text segment byte public use32 'CODE'
 _ZN19CUpsideDownCarCheck13AddCarToCheckEi:
 xor eax, eax
@@ -28,6 +29,8 @@ mov dword ptr [eax], ecx
 mov dword ptr [eax + 4], 0
 loc_4638fe:
 ret 4
-db 090h,090h,090h,090h,090h,090h,090h,090h,090h,090h,090h,090h,090h,090h,090h
+db 090h,090h,090h,090h,090h,090h,090h,090h,090h,090h,090h,090h
+loc_46390d:
+db 090h,090h,090h
 .text ends
 end

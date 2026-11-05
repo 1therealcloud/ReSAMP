@@ -32,6 +32,16 @@ jl short loc_49c9ac
 pop ebx
 loc_49c9cf:
 ret
-db 0F6h,0FFh,068h,07Ch,090h,090h,090h,090h,090h,090h,090h,090h,090h,090h,090h,090h
+idiv bh
+push 09090907Ch
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
 .text ends
 end

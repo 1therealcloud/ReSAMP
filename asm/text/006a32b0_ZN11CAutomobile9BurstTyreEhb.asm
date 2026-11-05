@@ -42,7 +42,8 @@ movzx ecx, al
 add ecx, -0Dh
 cmp ecx, 3
 db 077h,015h ; ja 0x6a3303
-db 0FFh,024h,08Dh,030h,034h,06Ah,00h ; jmp dword ptr [ecx*4 + 0x6a3430]
+db 0FFh,024h,08Dh ; jmp dword ptr [ecx*4 + 0x6a3430]
+dd offset loc_6a3430
 loc_6a32f5:
 xor al, al
 jmp short loc_6a3303
@@ -159,6 +160,8 @@ add esp, 0Ch
 ret 8
 loc_6a3430:
 dd offset loc_6a32f5
-db 0FDh,032h,06Ah,00h,0F9h,032h,06Ah,00h,01h,033h,06Ah,00h
+dd offset loc_6a32fd
+dd offset loc_6a32f9
+dd offset loc_6a3301
 .text ends
 end

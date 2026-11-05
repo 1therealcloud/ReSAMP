@@ -7,7 +7,7 @@ extern _IsForeground:near
 extern _ZN15CAEAudioChannel15IsBufferPlayingEv:near
 extern _ZN15CAEAudioUtility28GetCurrentTimeInMillisecondsEv:near
 extern _ZN15CAEStreamThread7ServiceEv:near
-extern __imp_Sleep:byte
+extern __imp__Sleep@4:byte
 extern sub_4f2170:near
 public _ZN15CAEStreamThread8MainLoopEPv
 public loc_4f15e1
@@ -28,7 +28,7 @@ mov bl, 1
 mov byte ptr [esp + 0Bh], 0
 je near ptr loc_4f1672
 push ebp
-mov ebp, dword ptr ds:[__imp_Sleep]
+mov ebp, dword ptr ds:[__imp__Sleep@4]
 push esi
 loc_4f15e1:
 call near ptr _IsForeground

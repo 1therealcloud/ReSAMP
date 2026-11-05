@@ -23,7 +23,8 @@ mov eax, dword ptr [esp + 8]
 cmp eax, 3
 mov dword ptr [esi], offset __vt__CTaskComplexFallAndGetUp
 db 077h,04Ah ; ja 0x678768
-db 0FFh,024h,085h,078h,087h,067h,00h ; jmp dword ptr [eax*4 + 0x678778]
+db 0FFh,024h,085h ; jmp dword ptr [eax*4 + 0x678778]
+dd offset loc_678778
 loc_678725:
 mov dword ptr [esi + 0Ch], 018h
 mov dword ptr [esi + 010h], 0
@@ -49,10 +50,19 @@ mov dword ptr [esi + 010h], 0
 mov eax, esi
 pop esi
 ret 8
-db 08Dh,049h,00h
+db 08Dh,049h,00h ; lea ecx, [ecx]
 loc_678778:
 dd offset loc_678725
-db 04Dh,087h,067h,00h,039h,087h,067h,00h,061h,087h,067h,00h,090h,090h,090h,090h
-db 090h,090h,090h,090h
+dd offset loc_67874d
+dd offset loc_678739
+dd offset loc_678761
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
 .text ends
 end

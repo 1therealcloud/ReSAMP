@@ -3,9 +3,9 @@
 option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
-extern HeapAlloc:byte
 extern ___sbh_alloc_block:near
 extern __callnewh:near
+extern __imp__HeapAlloc@12:byte
 extern __lock:near
 extern __try:near
 extern _memset:near
@@ -69,7 +69,7 @@ loc_82448f:
 push esi
 push 8
 push dword ptr ds:[hHeap]
-call dword ptr ds:[HeapAlloc]
+call dword ptr ds:[__imp__HeapAlloc@12]
 mov edi, eax
 loc_8244a0:
 test edi, edi
@@ -82,6 +82,6 @@ pop ecx
 test eax, eax
 jne near ptr loc_824431
 db 0EBh,0Eh ; jmp 0x8244cb
-db 08Bh,075h,0Ch
+mov esi, dword ptr [ebp + 0Ch]
 .text ends
 end

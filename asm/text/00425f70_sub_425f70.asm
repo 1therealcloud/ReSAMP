@@ -116,7 +116,8 @@ nop
 loc_426080:
 cmp edx, 3
 db 0Fh,087h,0B8h,00h,00h,00h ; ja 0x426141
-db 0FFh,024h,095h,010h,062h,042h,00h ; jmp dword ptr [edx*4 + 0x426210]
+db 0FFh,024h,095h ; jmp dword ptr [edx*4 + 0x426210]
+dd offset loc_426210
 loc_426090:
 fstp st(0)
 fstp st(0)
@@ -255,6 +256,8 @@ add esp, 040h
 ret
 loc_426210:
 dd offset loc_426090
-db 0BFh,060h,042h,00h,0EBh,060h,042h,00h,017h,061h,042h,00h
+dd offset loc_4260bf
+dd offset loc_4260eb
+dd offset loc_426117
 .text ends
 end

@@ -51,7 +51,8 @@ call near ptr _ZNK8CVehicle20GetVehicleAppearanceEv
 dec eax
 cmp eax, 4
 db 077h,028h ; ja 0x43df98
-db 0FFh,024h,085h,00h,0E0h,043h,00h ; jmp dword ptr [eax*4 + 0x43e000]
+db 0FFh,024h,085h ; jmp dword ptr [eax*4 + 0x43e000]
+dd offset loc_43e000
 loc_43df77:
 push 03F800000h
 push 07Bh
@@ -97,7 +98,10 @@ pop esi
 ret
 loc_43e000:
 dd offset loc_43df80
-db 080h,0DFh,043h,00h,089h,0DFh,043h,00h,077h,0DFh,043h,00h,089h,0DFh,043h,00h
+dd offset loc_43df80
+dd offset loc_43df89
+dd offset loc_43df77
+dd offset loc_43df89
 db 090h,090h,090h,090h,090h,090h,090h,090h,090h,090h,090h,090h
 .text ends
 end

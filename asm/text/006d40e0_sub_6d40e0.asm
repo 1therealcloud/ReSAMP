@@ -46,7 +46,8 @@ cmp eax, 097h
 db 0Fh,087h,081h,00h,00h,00h ; ja 0x6d41ba
 db 0Fh,0B6h,080h ; movzx eax, byte ptr [eax + 0x6d41f0]
 dd offset loc_6d41f0
-db 0FFh,024h,085h,0D4h,041h,06Dh,00h ; jmp dword ptr [eax*4 + 0x6d41d4]
+db 0FFh,024h,085h ; jmp dword ptr [eax*4 + 0x6d41d4]
+dd offset loc_6d41d4
 loc_6d4147:
 db 0C7h,044h,024h,00h,028h,00h,00h,00h ; mov dword ptr [esp], 0x28
 db 0DBh,044h,024h,00h ; fild dword ptr [esp]
@@ -95,11 +96,15 @@ call near ptr __ftol2
 fstp st(0)
 pop ecx
 ret
-db 08Dh,049h,00h
+db 08Dh,049h,00h ; lea ecx, [ecx]
 loc_6d41d4:
 dd offset loc_6d41ba
-db 047h,041h,06Dh,00h,05Eh,041h,06Dh,00h,075h,041h,06Dh,00h,0A3h,041h,06Dh,00h
-db 08Ch,041h,06Dh,00h,0BAh,041h,06Dh,00h
+dd offset loc_6d4147
+dd offset loc_6d415e
+dd offset loc_6d4175
+dd offset loc_6d41a3
+dd offset loc_6d418c
+dd offset loc_6d41ba
 loc_6d41f0:
 db 00h,06h,06h,06h,06h,06h,06h,06h,06h,06h,06h,06h,06h,06h,06h,06h
 db 06h,06h,06h,06h,06h,06h,01h,06h,06h,06h,06h,06h,06h,06h,06h,06h

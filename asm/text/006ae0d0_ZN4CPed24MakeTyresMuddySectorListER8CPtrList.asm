@@ -274,7 +274,8 @@ test ah, 5
 db 0Fh,08Ah,0FCh,02h,00h,00h ; jp 0x6ae573
 cmp ebp, 3
 db 0Fh,087h,0E8h,00h,00h,00h ; ja 0x6ae368
-db 0FFh,024h,0ADh,034h,0E8h,06Ah,00h ; jmp dword ptr [ebp*4 + 0x6ae834]
+db 0FFh,024h,0ADh ; jmp dword ptr [ebp*4 + 0x6ae834]
+dd offset loc_6ae834
 loc_6ae287:
 movsx edx, word ptr [ebx + 022h]
 mov eax, dword ptr [edx*4 + _ZN10CModelInfo16ms_modelInfoPtrsE]
@@ -757,10 +758,23 @@ pop ebp
 pop ebx
 add esp, 084h
 ret 4
-db 090h
+nop
 loc_6ae834:
 dd offset loc_6ae287
-db 0CAh,0E2h,06Ah,00h,0FEh,0E2h,06Ah,00h,02Eh,0E3h,06Ah,00h,090h,090h,090h,090h
-db 090h,090h,090h,090h,090h,090h,090h,090h
+dd offset loc_6ae2ca
+dd offset loc_6ae2fe
+dd offset loc_6ae32e
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
 .text ends
 end

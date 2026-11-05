@@ -19,6 +19,8 @@ add eax, 014h
 dec ecx
 jne short loc_47473f
 ret
-db 07Ch,090h,090h,090h
+db 07Ch,090h ; jl 0x4746de
+nop
+nop
 .text ends
 end

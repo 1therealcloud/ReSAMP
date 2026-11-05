@@ -3,8 +3,8 @@
 option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
-extern __imp_FreeLibrary:byte
-extern __imp_LocalFree:byte
+extern __imp__FreeLibrary@4:byte
+extern __imp__LocalFree@4:byte
 extern sub_820ce6:near
 extern sub_8266f0:near
 extern unk_c9abe0:byte
@@ -95,12 +95,12 @@ push eax
 call near ptr sub_8266f0
 add esp, 0Ch
 push dword ptr [ebp + 8]
-call dword ptr ds:[__imp_FreeLibrary]
+call dword ptr ds:[__imp__FreeLibrary@4]
 and dword ptr [esi], 0
 mov ecx, ebx
 call near ptr sub_820ce6
 push ebx
-call dword ptr ds:[__imp_LocalFree]
+call dword ptr ds:[__imp__LocalFree@4]
 mov dword ptr [ebp - 4], 1
 loc_82118b:
 pop edi

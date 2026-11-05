@@ -3,11 +3,11 @@
 option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
-extern VirtualAlloc:byte
-extern VirtualProtect:byte
-extern VirtualQuery:byte
 extern __chkstk:near
-extern __imp_GetSystemInfo:byte
+extern __imp__GetSystemInfo@4:byte
+extern __imp__VirtualAlloc@16:byte
+extern __imp__VirtualProtect@16:byte
+extern __imp__VirtualQuery@12:byte
 extern unk_c9ac08:byte
 public sub_8338f9
 public loc_833963
@@ -33,13 +33,13 @@ push 01Ch
 lea eax, [ebp - 024h]
 push eax
 push ebx
-call dword ptr ds:[VirtualQuery]
+call dword ptr ds:[__imp__VirtualQuery@12]
 test eax, eax
 je short loc_83398e
 mov edi, dword ptr [ebp - 020h]
 lea eax, [ebp - 048h]
 push eax
-call dword ptr ds:[__imp_GetSystemInfo]
+call dword ptr ds:[__imp__GetSystemInfo@4]
 mov eax, dword ptr [ebp - 044h]
 lea esi, [eax - 1]
 not esi
@@ -65,7 +65,7 @@ push 01Ch
 lea eax, [ebp - 024h]
 push eax
 push ebx
-call dword ptr ds:[VirtualQuery]
+call dword ptr ds:[__imp__VirtualQuery@12]
 test eax, eax
 je short loc_83398e
 add ebx, dword ptr [ebp - 018h]
@@ -88,7 +88,7 @@ push 4
 push edi
 push dword ptr [ebp - 4]
 push ebx
-call dword ptr ds:[VirtualAlloc]
+call dword ptr ds:[__imp__VirtualAlloc@16]
 mov eax, dword ptr ds:[unk_c9ac08]
 jmp short loc_8339a8
 loc_8339a6:
@@ -104,7 +104,7 @@ inc eax
 push eax
 push dword ptr [ebp - 4]
 push ebx
-call dword ptr ds:[VirtualProtect]
+call dword ptr ds:[__imp__VirtualProtect@16]
 loc_8339c2:
 lea esp, [ebp - 054h]
 pop edi

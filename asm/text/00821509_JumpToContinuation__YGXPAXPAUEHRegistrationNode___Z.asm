@@ -21,6 +21,8 @@ mov ebx, dword ptr [ebp + 0Ch]
 mov esp, dword ptr [ebx - 4]
 mov ebp, dword ptr [ebp - 4]
 jmp eax
-db 05Bh,0C9h,0C2h,08h,00h
+pop ebx
+leave
+ret 8
 .text ends
 end

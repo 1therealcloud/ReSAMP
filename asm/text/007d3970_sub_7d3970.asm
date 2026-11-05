@@ -98,7 +98,8 @@ cmp eax, 6
 pop edi
 pop esi
 db 077h,015h ; ja 0x7d3a58
-db 0FFh,024h,085h,094h,03Ah,07Dh,00h ; jmp dword ptr [eax*4 + 0x7d3a94]
+db 0FFh,024h,085h ; jmp dword ptr [eax*4 + 0x7d3a94]
+dd offset loc_7d3a94
 loc_7d3a4a:
 push offset aZlibMemory
 jmp short loc_7d3a5d
@@ -125,10 +126,14 @@ pop ebp
 pop ebx
 add esp, 040h
 ret
-db 08Dh,049h,00h
+db 08Dh,049h,00h ; lea ecx, [ecx]
 loc_7d3a94:
 dd offset loc_7d3a51
-db 058h,03Ah,07Dh,00h,04Ah,03Ah,07Dh,00h,058h,03Ah,07Dh,00h,04Ah,03Ah,07Dh,00h
-db 058h,03Ah,07Dh,00h,066h,03Ah,07Dh,00h
+dd offset loc_7d3a58
+dd offset loc_7d3a4a
+dd offset loc_7d3a58
+dd offset loc_7d3a4a
+dd offset loc_7d3a58
+dd offset loc_7d3a66
 .text ends
 end

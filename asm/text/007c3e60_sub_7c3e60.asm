@@ -66,6 +66,7 @@ pand mm2, mm5
 pandn mm6, mm2
 por mm0, mm2
 ret
-db 08Dh,0A4h,024h,00h,00h,00h,00h,08Dh,064h,024h,00h
+db 08Dh,0A4h,024h,00h,00h,00h,00h ; lea esp, [esp]
+db 08Dh,064h,024h,00h ; lea esp, [esp]
 .text ends
 end

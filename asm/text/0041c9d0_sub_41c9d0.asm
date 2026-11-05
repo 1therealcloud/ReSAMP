@@ -19,7 +19,8 @@ mov eax, dword ptr [eax + 02Ch]
 add esp, 4
 cmp eax, 6
 db 077h,03Ah ; ja 0x41ca1c
-db 0FFh,024h,085h,020h,0CAh,041h,00h ; jmp dword ptr [eax*4 + 0x41ca20]
+db 0FFh,024h,085h ; jmp dword ptr [eax*4 + 0x41ca20]
+dd offset loc_41ca20
 loc_41c9e9:
 call near ptr _rand
 and al, 3
@@ -44,10 +45,18 @@ ret
 loc_41ca1c:
 mov al, 4
 ret
-db 090h
+nop
 loc_41ca20:
 dd offset loc_41ca1c
-db 01Ch,0CAh,041h,00h,0E9h,0C9h,041h,00h,0FAh,0C9h,041h,00h,0Bh,0CAh,041h,00h
-db 0Bh,0CAh,041h,00h,0Bh,0CAh,041h,00h,090h,090h,090h,090h
+dd offset loc_41ca1c
+dd offset loc_41c9e9
+dd offset loc_41c9fa
+dd offset loc_41ca0b
+dd offset loc_41ca0b
+dd offset loc_41ca0b
+nop
+nop
+nop
+nop
 .text ends
 end

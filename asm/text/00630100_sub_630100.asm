@@ -20,7 +20,8 @@ lea eax, [ecx - 031h]
 cmp eax, 5
 push esi
 db 0Fh,087h,08Ah,00h,00h,00h ; ja 0x63019a
-db 0FFh,024h,085h,0BCh,01h,063h,00h ; jmp dword ptr [eax*4 + 0x6301bc]
+db 0FFh,024h,085h ; jmp dword ptr [eax*4 + 0x6301bc]
+dd offset loc_6301bc
 loc_630117:
 mov ecx, dword ptr [esp + 8]
 push 0
@@ -79,10 +80,25 @@ call near ptr _ZN4CPed3SayEtjfhhh
 loc_6301b5:
 pop esi
 ret 4
-db 08Dh,049h,00h
+db 08Dh,049h,00h ; lea ecx, [ecx]
 loc_6301bc:
 dd offset loc_630136
-db 036h,01h,063h,00h,0B5h,01h,063h,00h,09Ah,01h,063h,00h,017h,01h,063h,00h
-db 055h,01h,063h,00h,090h,090h,090h,090h,090h,090h,090h,090h,090h,090h,090h,090h
+dd offset loc_630136
+dd offset loc_6301b5
+dd offset loc_63019a
+dd offset loc_630117
+dd offset loc_630155
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
 .text ends
 end

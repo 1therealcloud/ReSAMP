@@ -3,8 +3,8 @@
 option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
-extern __imp_GetProcAddress:byte
-extern __imp_LoadLibraryA:byte
+extern __imp__GetProcAddress@8:byte
+extern __imp__LoadLibraryA@4:byte
 extern aGetactivewindo:byte
 extern aGetlastactivep:byte
 extern aGetprocesswind:byte
@@ -38,11 +38,11 @@ push esi
 push edi
 jne short loc_8351f7
 push offset aUser32_dll
-call dword ptr ds:[__imp_LoadLibraryA]
+call dword ptr ds:[__imp__LoadLibraryA@4]
 mov edi, eax
 cmp edi, ebx
 je near ptr loc_835232
-mov esi, dword ptr ds:[__imp_GetProcAddress]
+mov esi, dword ptr ds:[__imp__GetProcAddress@8]
 push offset aMessageboxa
 push edi
 call esi

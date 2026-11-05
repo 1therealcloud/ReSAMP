@@ -53,7 +53,8 @@ setne dl
 or eax, edx
 cmp eax, 7
 db 077h,04Dh ; ja 0x7c1c72
-db 0FFh,024h,085h,021h,01Dh,07Ch,00h ; jmp dword ptr [eax*4 + 0x7c1d21]
+db 0FFh,024h,085h ; jmp dword ptr [eax*4 + 0x7c1d21]
+dd offset loc_7c1d21
 loc_7c1c2c:
 lea eax, [ebp - 040h]
 push eax
@@ -156,11 +157,75 @@ leave
 ret 018h
 loc_7c1d21:
 dd offset loc_7c1c2c
-db 037h,01Ch,07Ch,00h,03Ah,01Ch,07Ch,00h,03Dh,01Ch,07Ch,00h,041h,01Ch,07Ch,00h
-db 044h,01Ch,07Ch,00h,047h,01Ch,07Ch,00h,04Bh,01Ch,07Ch,00h,0CCh,0CCh,0CCh,0CCh
-db 0CCh,0CCh,0CCh,0CCh,0CCh,0CCh,0CCh,0CCh,0CCh,0CCh,0CCh,0CCh,0CCh,0CCh,0CCh,0CCh
-db 0CCh,0CCh,0CCh,0CCh,0CCh,0CCh,0CCh,0CCh,0CCh,0CCh,0CCh,0CCh,0CCh,0CCh,0CCh,0CCh
-db 0CCh,0CCh,0CCh,0CCh,0CCh,0CCh,0CCh,0CCh,0CCh,0CCh,0CCh,0CCh,0CCh,0CCh,0CCh,0CCh
-db 0CCh,0CCh,0CCh,0CCh,0CCh,0CCh,0CCh,0CCh,0CCh,0CCh,0CCh
+dd offset loc_7c1c37
+dd offset loc_7c1c3a
+dd offset loc_7c1c3d
+dd offset loc_7c1c41
+dd offset loc_7c1c44
+dd offset loc_7c1c47
+dd offset loc_7c1c4b
+int 3
+int 3
+int 3
+int 3
+int 3
+int 3
+int 3
+int 3
+int 3
+int 3
+int 3
+int 3
+int 3
+int 3
+int 3
+int 3
+int 3
+int 3
+int 3
+int 3
+int 3
+int 3
+int 3
+int 3
+int 3
+int 3
+int 3
+int 3
+int 3
+int 3
+int 3
+int 3
+int 3
+int 3
+int 3
+int 3
+int 3
+int 3
+int 3
+int 3
+int 3
+int 3
+int 3
+int 3
+int 3
+int 3
+int 3
+int 3
+int 3
+int 3
+int 3
+int 3
+int 3
+int 3
+int 3
+int 3
+int 3
+int 3
+int 3
+int 3
+int 3
+int 3
+int 3
 .text ends
 end

@@ -74,7 +74,8 @@ db 077h,01Dh ; ja 0x7f81f3
 xor ecx, ecx
 db 08Ah,088h ; mov cl, byte ptr [eax + 0x7f82f0]
 dd offset loc_7f82f0
-db 0FFh,024h,08Dh,0E4h,082h,07Fh,00h ; jmp dword ptr [ecx*4 + 0x7f82e4]
+db 0FFh,024h,08Dh ; jmp dword ptr [ecx*4 + 0x7f82e4]
+dd offset loc_7f82e4
 loc_7f81e5:
 mov eax, 020h
 jmp short loc_7f81f5
@@ -170,10 +171,11 @@ setge al
 pop ebx
 add esp, 010h
 ret
-db 090h
+nop
 loc_7f82e4:
 dd offset loc_7f81e5
-db 0ECh,081h,07Fh,00h,0F3h,081h,07Fh,00h
+dd offset loc_7f81ec
+dd offset loc_7f81f3
 loc_7f82f0:
 db 00h,00h,01h,01h,01h,02h,02h,02h,02h,02h,02h,02h,02h,02h,00h,090h
 .text ends

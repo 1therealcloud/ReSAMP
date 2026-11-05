@@ -33,6 +33,12 @@ mov byte ptr [eax + 020h], cl
 mov byte ptr [eax + 021h], cl
 add esp, 0Ch
 ret 4
-db 0EBh,09Ch,090h,090h,090h,090h,090h,090h
+jmp short _ZN14CStuckCarCheck17ResetArrayElementEt+6
+nop
+nop
+nop
+nop
+nop
+nop
 .text ends
 end

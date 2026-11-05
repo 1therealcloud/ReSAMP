@@ -3,8 +3,8 @@
 option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
-extern __imp_EnterCriticalSection:byte
-extern __imp_LeaveCriticalSection:byte
+extern __imp__EnterCriticalSection@4:byte
+extern __imp__LeaveCriticalSection@4:byte
 public sub_4f1230
 public loc_4f1253
 .text segment byte public use32 'CODE'
@@ -14,7 +14,7 @@ push edi
 mov esi, ecx
 lea edi, [esi + 038h]
 push edi
-call dword ptr ds:[__imp_EnterCriticalSection]
+call dword ptr ds:[__imp__EnterCriticalSection@4]
 mov ecx, dword ptr [esi + 8]
 mov eax, dword ptr [ecx]
 call dword ptr [eax + 0Ch]
@@ -38,7 +38,7 @@ mov byte ptr [esi + 024h], al
 mov byte ptr [esi + 013h], cl
 mov byte ptr [esi + 014h], dl
 mov byte ptr [esi + 012h], 1
-call dword ptr ds:[__imp_LeaveCriticalSection]
+call dword ptr ds:[__imp__LeaveCriticalSection@4]
 pop edi
 pop esi
 ret 018h

@@ -48,7 +48,8 @@ cmp eax, 024h
 db 0Fh,087h,09Eh,00h,00h,00h ; ja 0x619c36
 db 0Fh,0B6h,080h ; movzx eax, byte ptr [eax + 0x619c64]
 dd offset rsEventHandler_xlat_table
-db 0FFh,024h,085h,040h,09Ch,061h,00h ; jmp dword ptr [eax*4 + 0x619c40]
+db 0FFh,024h,085h ; jmp dword ptr [eax*4 + 0x619c40]
+dd offset loc_619c40
 @@rsSELECTDEVICE:
 call near ptr _Z14psSelectDevicev
 neg eax
@@ -127,11 +128,17 @@ loc_619c3b:
 pop edi
 pop esi
 ret
-db 08Bh,0FFh
+mov edi, edi
 loc_619c40:
 dd offset @@rsCOMMANDLINE
-db 0BFh,09Bh,061h,00h,09h,09Ch,061h,00h,0FCh,09Bh,061h,00h,0A6h,09Bh,061h,00h
-db 028h,09Ch,061h,00h,01Bh,09Ch,061h,00h,0C7h,09Bh,061h,00h,036h,09Ch,061h,00h
+dd offset @@rsINITDEBUG
+dd offset @@rsRWINITIALIZE
+dd offset @@rsRWTERMINATE
+dd offset @@rsSELECTDEVICE
+dd offset @@rsINITIALIZE
+dd offset @@rsTERMINATE
+dd offset @@rsPREINITCOMMANDLINE
+dd offset loc_619c36
 rsEventHandler_xlat_table:
 db 00h,08h,01h,08h,08h,08h,08h,08h,08h,01h,08h,08h,08h,08h,08h,08h
 db 08h,08h,08h,08h,02h,03h,04h,05h,06h,08h,08h,08h,08h,08h,08h,08h

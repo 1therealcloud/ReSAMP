@@ -13,6 +13,7 @@ public loc_401108
 public loc_401165
 public loc_40117f
 public loc_401184
+public loc_401186
 .text segment byte public use32 'CODE'
 _MD5Update:
 push ebp
@@ -122,8 +123,8 @@ mov dword ptr [ebp - 04Ch], 0
 loc_40117f:
 jmp near ptr loc_4010bf
 loc_401184:
-jmp short L_401186
-L_401186:
+jmp short loc_401186
+loc_401186:
 pop edi
 pop esi
 pop ebx

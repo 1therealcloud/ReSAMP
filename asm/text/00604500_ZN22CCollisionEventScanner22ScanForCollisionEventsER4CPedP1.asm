@@ -175,7 +175,8 @@ dec eax
 cmp eax, 3
 db 0Fh,087h,0CAh,0Bh,00h,00h ; ja 0x60515f
 push ebx
-db 0FFh,024h,085h,0E4h,052h,060h,00h ; jmp dword ptr [eax*4 + 0x6052e4]
+db 0FFh,024h,085h ; jmp dword ptr [eax*4 + 0x6052e4]
+dd offset jpt_604596
 loc_60459d:
 mov eax, dword ptr [esp + 02Ch]
 cmp byte ptr [eax], 0
@@ -1105,10 +1106,23 @@ pop esi
 mov dword ptr fs:[0], ecx
 add esp, 0120h
 ret 8
-db 090h
+nop
 jpt_604596:
 dd offset loc_605102
-db 09Dh,045h,060h,00h,056h,04Bh,060h,00h,070h,04Fh,060h,00h,090h,090h,090h,090h
-db 090h,090h,090h,090h,090h,090h,090h,090h
+dd offset loc_60459d
+dd offset loc_604b56
+dd offset loc_604f70
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
 .text ends
 end

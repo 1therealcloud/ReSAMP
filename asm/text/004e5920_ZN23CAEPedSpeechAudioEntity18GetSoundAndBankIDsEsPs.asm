@@ -122,7 +122,8 @@ loc_4e59d0:
 movsx eax, word ptr [esi + 092h]
 cmp eax, 4
 ja short loc_4e59c2
-db 0FFh,024h,085h,0BCh,05Ch,04Eh,00h ; jmp dword ptr [eax*4 + 0x4e5cbc]
+db 0FFh,024h,085h ; jmp dword ptr [eax*4 + 0x4e5cbc]
+dd offset loc_4e5cbc
 loc_4e59e3:
 cmp di, 067h
 db 07Fh,0D9h ; jg 0x4e59c2
@@ -333,9 +334,12 @@ pop ebx
 sub eax, ecx
 add esp, 05Ch
 ret 8
-db 08Dh,049h,00h
+db 08Dh,049h,00h ; lea ecx, [ecx]
 loc_4e5cbc:
 dd offset loc_4e59e3
-db 023h,05Ah,04Eh,00h,05Dh,05Ah,04Eh,00h,0E7h,05Ah,04Eh,00h,025h,05Bh,04Eh,00h
+dd offset loc_4e5a23
+dd offset loc_4e5a5d
+dd offset loc_4e5ae7
+dd offset loc_4e5b25
 .text ends
 end

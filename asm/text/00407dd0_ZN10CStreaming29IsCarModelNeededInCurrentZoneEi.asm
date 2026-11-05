@@ -162,6 +162,8 @@ pop ebp
 mov al, 1
 pop ebx
 ret
-db 0D2h,0F3h,0A1h,0ECh,08Fh,090h,090h,090h
+db 0D2h,0F3h ; sal bl, cl
+db 0A1h,0ECh,08Fh,090h,090h ; mov eax, dword ptr [0x90908fec]
+nop
 .text ends
 end

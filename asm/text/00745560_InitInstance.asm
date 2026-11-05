@@ -5,8 +5,8 @@ option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
 extern AppClassName:byte
 extern RsGlobal:byte
-extern __imp_AdjustWindowRect:byte
-extern __imp_CreateWindowExA:byte
+extern __imp__AdjustWindowRect@12:byte
+extern __imp__CreateWindowExA@48:byte
 extern unk_c17044:byte
 extern unk_c17048:byte
 public _InitInstance
@@ -23,7 +23,7 @@ mov dword ptr [esp + 010h], 0
 mov dword ptr [esp + 0Ch], 0
 mov dword ptr [esp + 014h], eax
 mov dword ptr [esp + 018h], ecx
-call dword ptr ds:[__imp_AdjustWindowRect]
+call dword ptr ds:[__imp__AdjustWindowRect@12]
 mov eax, dword ptr [esp + 014h]
 mov ecx, dword ptr [esp + 0Ch]
 mov edx, dword ptr [esp + 8]
@@ -44,7 +44,7 @@ push 0CF0000h
 push eax
 push ecx
 push 0
-call dword ptr ds:[__imp_CreateWindowExA]
+call dword ptr ds:[__imp__CreateWindowExA@48]
 add esp, 010h
 ret
 db 090h

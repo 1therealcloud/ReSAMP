@@ -403,7 +403,8 @@ movzx eax, byte ptr ds:[_ZN10CGameLogic9GameStateE]
 dec eax
 cmp eax, 3
 db 0Fh,087h,055h,09h,00h,00h ; ja 0x4436fd
-db 0FFh,024h,085h,0C4h,038h,044h,00h ; jmp dword ptr [eax*4 + 0x4438c4]
+db 0FFh,024h,085h ; jmp dword ptr [eax*4 + 0x4438c4]
+dd offset loc_4438c4
 loc_442daf:
 call near ptr _ZN14CWeaponEffects15ClearCrossHairsEv
 mov eax, dword ptr ds:[_ZN6CTimer22m_snTimeInMillisecondsE]
@@ -707,7 +708,8 @@ mov eax, dword ptr [edx + 02Ch]
 add eax, -2
 cmp eax, 4
 db 077h,02Ah ; ja 0x4431ca
-db 0FFh,024h,085h,0D4h,038h,044h,00h ; jmp dword ptr [eax*4 + 0x4438d4]
+db 0FFh,024h,085h ; jmp dword ptr [eax*4 + 0x4438d4]
+dd offset loc_4438d4
 loc_4431a7:
 mov ecx, 0C8h
 jmp short loc_4431cf
@@ -1309,10 +1311,22 @@ add esp, 04Ch
 ret
 loc_4438c4:
 dd offset loc_442daf
-db 0C3h,030h,044h,00h,05Ah,034h,044h,00h,05Ah,034h,044h,00h
+dd offset loc_4430c3
+dd offset loc_44345a
+dd offset loc_44345a
 loc_4438d4:
 dd offset loc_4431a7
-db 0AEh,031h,044h,00h,0B5h,031h,044h,00h,0BCh,031h,044h,00h,0C3h,031h,044h,00h
-db 090h,090h,090h,090h,090h,090h,090h,090h
+dd offset loc_4431ae
+dd offset loc_4431b5
+dd offset loc_4431bc
+dd offset loc_4431c3
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
 .text ends
 end

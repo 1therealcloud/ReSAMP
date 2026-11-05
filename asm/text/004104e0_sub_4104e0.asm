@@ -51,6 +51,9 @@ push eax
 call near ptr sub_5529f0
 add esp, 8
 ret
-db 0BAh,076h,090h,090h,090h,090h,090h,090h
+mov edx, 090909076h
+nop
+nop
+nop
 .text ends
 end

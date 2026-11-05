@@ -4,8 +4,8 @@ option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
 extern __ftol2:near
-extern __imp_ClientToScreen:byte
-extern __imp_SetCursorPos:byte
+extern __imp__ClientToScreen@8:byte
+extern __imp__SetCursorPos@8:byte
 extern unk_c17054:byte
 public _Z13psMouseSetPosP5RwV2d
 .text segment byte public use32 'CODE'
@@ -24,12 +24,12 @@ mov edx, dword ptr [ecx]
 lea eax, [esp + 4]
 push eax
 push edx
-call dword ptr ds:[__imp_ClientToScreen]
+call dword ptr ds:[__imp__ClientToScreen@8]
 mov eax, dword ptr [esp + 8]
 mov ecx, dword ptr [esp + 4]
 push eax
 push ecx
-call dword ptr ds:[__imp_SetCursorPos]
+call dword ptr ds:[__imp__SetCursorPos@8]
 fld dword ptr [esi]
 call near ptr __ftol2
 fld dword ptr [esi + 4]

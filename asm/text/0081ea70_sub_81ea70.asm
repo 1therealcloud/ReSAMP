@@ -202,7 +202,8 @@ mov ecx, edx
 and ecx, 3
 cmp ecx, 3
 db 077h,021h ; ja 0x81ece5
-db 0FFh,024h,08Dh,0B0h,0EDh,081h,00h ; jmp dword ptr [ecx*4 + 0x81edb0]
+db 0FFh,024h,08Dh ; jmp dword ptr [ecx*4 + 0x81edb0]
+dd offset loc_81edb0
 loc_81eccb:
 mov ecx, dword ptr [esp + 040h]
 mov dword ptr [eax], ecx
@@ -287,9 +288,11 @@ loc_81eda9:
 pop esi
 add esp, 040h
 ret
-db 08Bh,0FFh
+mov edi, edi
 loc_81edb0:
 dd offset loc_81eccb
-db 0D3h,0ECh,081h,00h,0DBh,0ECh,081h,00h,0E3h,0ECh,081h,00h
+dd offset loc_81ecd3
+dd offset loc_81ecdb
+dd offset loc_81ece3
 .text ends
 end

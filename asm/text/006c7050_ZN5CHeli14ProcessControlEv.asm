@@ -471,7 +471,8 @@ loc_6c74dd:
 mov eax, dword ptr [eax + 02Ch]
 cmp eax, 6
 db 077h,02Ah ; ja 0x6c750f
-db 0FFh,024h,085h,080h,079h,06Ch,00h ; jmp dword ptr [eax*4 + 0x6c7980]
+db 0FFh,024h,085h ; jmp dword ptr [eax*4 + 0x6c7980]
+dd offset loc_6c7980
 loc_6c74ec:
 mov edi, 0F423Fh
 jmp short loc_6c7513
@@ -831,7 +832,15 @@ add esp, 054h
 ret
 loc_6c7980:
 dd offset loc_6c74ec
-db 0ECh,074h,06Ch,00h,0ECh,074h,06Ch,00h,0F3h,074h,06Ch,00h,0FAh,074h,06Ch,00h
-db 01h,075h,06Ch,00h,08h,075h,06Ch,00h,090h,090h,090h,090h
+dd offset loc_6c74ec
+dd offset loc_6c74ec
+dd offset loc_6c74f3
+dd offset loc_6c74fa
+dd offset loc_6c7501
+dd offset loc_6c7508
+nop
+nop
+nop
+nop
 .text ends
 end

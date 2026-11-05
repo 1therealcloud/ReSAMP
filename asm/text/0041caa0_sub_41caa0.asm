@@ -28,7 +28,8 @@ mov eax, dword ptr [eax + 02Ch]
 add esp, 4
 cmp eax, 6
 db 0Fh,087h,096h,00h,00h,00h ; ja 0x41cb4c
-db 0FFh,024h,085h,050h,0CBh,041h,00h ; jmp dword ptr [eax*4 + 0x41cb50]
+db 0FFh,024h,085h ; jmp dword ptr [eax*4 + 0x41cb50]
+dd offset loc_41cb50
 loc_41cabd:
 push 041800000h
 push 041400000h
@@ -68,10 +69,18 @@ jmp near ptr __ftol2
 loc_41cb4c:
 xor eax, eax
 ret
-db 090h
+nop
 loc_41cb50:
 dd offset loc_41cabd
-db 0D4h,0CAh,041h,00h,0DAh,0CAh,041h,00h,0E0h,0CAh,041h,00h,0FBh,0CAh,041h,00h
-db 016h,0CBh,041h,00h,031h,0CBh,041h,00h,090h,090h,090h,090h
+dd offset loc_41cad4
+dd offset loc_41cada
+dd offset loc_41cae0
+dd offset loc_41cafb
+dd offset loc_41cb16
+dd offset loc_41cb31
+nop
+nop
+nop
+nop
 .text ends
 end

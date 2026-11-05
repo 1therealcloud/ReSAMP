@@ -6,8 +6,8 @@ assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
 extern __dosmaperr:near
 extern __free_osfhnd:near
 extern __get_osfhandle:near
-extern __imp_CloseHandle:byte
-extern __imp_GetLastError:byte
+extern __imp__CloseHandle@4:byte
+extern __imp__GetLastError@0:byte
 extern unk_c9c300:byte
 public __close_lk
 public loc_82ae0b
@@ -45,10 +45,10 @@ push esi
 call near ptr __get_osfhandle
 pop ecx
 push eax
-call dword ptr ds:[__imp_CloseHandle]
+call dword ptr ds:[__imp__CloseHandle@4]
 test eax, eax
 jne short loc_82ae3d
-call dword ptr ds:[__imp_GetLastError]
+call dword ptr ds:[__imp__GetLastError@0]
 mov edi, eax
 jmp short loc_82ae3f
 loc_82ae3d:

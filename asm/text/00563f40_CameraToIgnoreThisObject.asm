@@ -28,7 +28,8 @@ cmp al, 0Ah
 setb al
 cmp ecx, 3
 db 077h,016h ; ja 0x563f85
-db 0FFh,024h,08Dh,08Ch,03Fh,056h,00h ; jmp dword ptr [ecx*4 + 0x563f8c]
+db 0FFh,024h,08Dh ; jmp dword ptr [ecx*4 + 0x563f8c]
+dd offset loc_563f8c
 loc_563f76:
 xor edx, edx
 test al, al
@@ -45,9 +46,15 @@ mov al, 1
 loc_563f87:
 pop esi
 ret
-db 08Dh,049h,00h
+db 08Dh,049h,00h ; lea ecx, [ecx]
 loc_563f8c:
 dd offset loc_563f85
-db 076h,03Fh,056h,00h,081h,03Fh,056h,00h,087h,03Fh,056h,00h,090h,090h,090h,090h
+dd offset loc_563f76
+dd offset loc_563f81
+dd offset loc_563f87
+nop
+nop
+nop
+nop
 .text ends
 end

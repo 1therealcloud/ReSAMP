@@ -36,7 +36,8 @@ movzx ecx, word ptr [esp + 0Ch]
 add esp, 4
 cmp ecx, 013h
 db 0Fh,087h,092h,00h,00h,00h ; ja 0x485bbe
-db 0FFh,024h,08Dh,0C4h,05Bh,048h,00h ; jmp dword ptr [ecx*4 + 0x485bc4]
+db 0FFh,024h,08Dh ; jmp dword ptr [ecx*4 + 0x485bc4]
+dd offset loc_485bc4
 loc_485b33:
 mov ax, word ptr [eax]
 ret 8
@@ -102,11 +103,36 @@ xor ax, ax
 ret 8
 loc_485bc4:
 dd offset loc_485b33
-db 039h,05Bh,048h,00h,040h,05Bh,048h,00h,047h,05Bh,048h,00h,04Eh,05Bh,048h,00h
-db 055h,05Bh,048h,00h,05Ch,05Bh,048h,00h,063h,05Bh,048h,00h,06Ah,05Bh,048h,00h
-db 071h,05Bh,048h,00h,078h,05Bh,048h,00h,07Fh,05Bh,048h,00h,086h,05Bh,048h,00h
-db 08Dh,05Bh,048h,00h,094h,05Bh,048h,00h,09Bh,05Bh,048h,00h,0A2h,05Bh,048h,00h
-db 0A9h,05Bh,048h,00h,0B0h,05Bh,048h,00h,0B7h,05Bh,048h,00h,090h,090h,090h,090h
-db 090h,090h,090h,090h,090h,090h,090h,090h
+dd offset loc_485b39
+dd offset loc_485b40
+dd offset loc_485b47
+dd offset loc_485b4e
+dd offset loc_485b55
+dd offset loc_485b5c
+dd offset loc_485b63
+dd offset loc_485b6a
+dd offset loc_485b71
+dd offset loc_485b78
+dd offset loc_485b7f
+dd offset loc_485b86
+dd offset loc_485b8d
+dd offset loc_485b94
+dd offset loc_485b9b
+dd offset loc_485ba2
+dd offset loc_485ba9
+dd offset loc_485bb0
+dd offset loc_485bb7
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
 .text ends
 end

@@ -3,14 +3,14 @@
 option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
-extern LCMapStringA:byte
-extern LCMapStringW:byte
 extern String1:byte
 extern __SEH_epilog:near
 extern __chkstk:near
-extern __imp_GetLastError:byte
-extern __imp_MultiByteToWideChar:byte
-extern __imp_WideCharToMultiByte:byte
+extern __imp__GetLastError@0:byte
+extern __imp__LCMapStringA@24:byte
+extern __imp__LCMapStringW@24:byte
+extern __imp__MultiByteToWideChar@24:byte
+extern __imp__WideCharToMultiByte@32:byte
 extern __try:near
 extern _free:near
 extern _malloc:near
@@ -70,13 +70,13 @@ push esi
 push offset String1
 push 0100h
 push ebx
-call dword ptr ds:[LCMapStringW]
+call dword ptr ds:[__imp__LCMapStringW@24]
 test eax, eax
 je short loc_82bb57
 mov dword ptr ds:[unk_c9adc8], esi
 jmp short loc_82bb6c
 loc_82bb57:
-call dword ptr ds:[__imp_GetLastError]
+call dword ptr ds:[__imp__GetLastError@0]
 cmp eax, 078h
 jne short loc_82bb6c
 mov dword ptr ds:[unk_c9adc8], 2
@@ -124,7 +124,7 @@ setne al
 lea eax, [eax*8 + 1]
 push eax
 push dword ptr [ebp + 020h]
-call dword ptr ds:[__imp_MultiByteToWideChar]
+call dword ptr ds:[__imp__MultiByteToWideChar@24]
 mov esi, eax
 mov dword ptr [ebp - 028h], esi
 cmp esi, ebx
@@ -167,7 +167,7 @@ push dword ptr [ebp + 014h]
 push dword ptr [ebp + 010h]
 push 1
 push dword ptr [ebp + 020h]
-call dword ptr ds:[__imp_MultiByteToWideChar]
+call dword ptr ds:[__imp__MultiByteToWideChar@24]
 test eax, eax
 je near ptr loc_82bd53
 push ebx
@@ -176,7 +176,7 @@ push esi
 push dword ptr [ebp - 02Ch]
 push dword ptr [ebp + 0Ch]
 push dword ptr [ebp + 8]
-call dword ptr ds:[LCMapStringW]
+call dword ptr ds:[__imp__LCMapStringW@24]
 mov edi, eax
 mov dword ptr [ebp - 01Ch], edi
 cmp edi, ebx
@@ -193,7 +193,7 @@ push esi
 push dword ptr [ebp - 02Ch]
 push dword ptr [ebp + 0Ch]
 push dword ptr [ebp + 8]
-call dword ptr ds:[LCMapStringW]
+call dword ptr ds:[__imp__LCMapStringW@24]
 jmp near ptr loc_82bd53
 loc_82bcbf:
 mov dword ptr [ebp - 4], 2
@@ -234,7 +234,7 @@ push esi
 push dword ptr [ebp - 02Ch]
 push dword ptr [ebp + 0Ch]
 push dword ptr [ebp + 8]
-call dword ptr ds:[LCMapStringW]
+call dword ptr ds:[__imp__LCMapStringW@24]
 test eax, eax
 je short loc_82bd53
 push ebx
@@ -252,7 +252,7 @@ push edi
 push dword ptr [ebp - 030h]
 push ebx
 push dword ptr [ebp + 020h]
-call dword ptr ds:[__imp_WideCharToMultiByte]
+call dword ptr ds:[__imp__WideCharToMultiByte@32]
 mov edi, eax
 loc_82bd53:
 cmp dword ptr [ebp - 024h], ebx
@@ -313,7 +313,7 @@ push dword ptr [ebp + 014h]
 push eax
 push dword ptr [ebp + 0Ch]
 push dword ptr [ebp + 8]
-call dword ptr ds:[LCMapStringA]
+call dword ptr ds:[__imp__LCMapStringA@24]
 mov esi, eax
 mov dword ptr [ebp - 040h], esi
 cmp esi, ebx
@@ -361,7 +361,7 @@ push dword ptr [ebp + 014h]
 push dword ptr [ebp - 034h]
 push dword ptr [ebp + 0Ch]
 push dword ptr [ebp + 8]
-call dword ptr ds:[LCMapStringA]
+call dword ptr ds:[__imp__LCMapStringA@24]
 mov dword ptr [ebp - 040h], eax
 cmp eax, ebx
 jne short loc_82be73
@@ -399,7 +399,7 @@ push dword ptr [ebp + 014h]
 push dword ptr [ebp + 010h]
 push dword ptr [ebp + 0Ch]
 push dword ptr [ebp + 8]
-call dword ptr ds:[LCMapStringA]
+call dword ptr ds:[__imp__LCMapStringA@24]
 mov esi, eax
 loc_82bec1:
 cmp dword ptr [ebp - 034h], ebx

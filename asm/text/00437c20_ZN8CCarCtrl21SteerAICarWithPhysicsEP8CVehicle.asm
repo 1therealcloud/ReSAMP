@@ -104,7 +104,8 @@ mov dword ptr [esi + 0420h], 0
 db 077h,032h ; ja 0x437cb4
 db 0Fh,0B6h,088h ; movzx ecx, byte ptr [eax + 0x4382e4]
 dd offset loc_4382e4
-db 0FFh,024h,08Dh,0D8h,082h,043h,00h ; jmp dword ptr [ecx*4 + 0x4382d8]
+db 0FFh,024h,08Dh ; jmp dword ptr [ecx*4 + 0x4382d8]
+dd offset loc_4382d8
 loc_437c90:
 mov eax, dword ptr [esi + 041Ch]
 test eax, eax
@@ -194,7 +195,8 @@ movsx ecx, al
 dec ecx
 cmp ecx, 017h
 db 0Fh,087h,090h,04h,00h,00h ; ja 0x43825d
-db 0FFh,024h,08Dh,010h,083h,043h,00h ; jmp dword ptr [ecx*4 + 0x438310]
+db 0FFh,024h,08Dh ; jmp dword ptr [ecx*4 + 0x438310]
+dd offset loc_438310
 loc_437dd4:
 fld dword ptr ds:[unk_858cc4]
 jmp short loc_437de2
@@ -528,21 +530,39 @@ loc_4382d0:
 pop esi
 add esp, 034h
 ret
-db 08Dh,049h,00h
+db 08Dh,049h,00h ; lea ecx, [ecx]
 loc_4382d8:
 dd offset loc_437c90
-db 0A3h,07Ch,043h,00h,0B4h,07Ch,043h,00h
+dd offset loc_437ca3
+dd offset loc_437cb4
 loc_4382e4:
 db 00h,00h,00h,00h,00h,02h,02h,02h,02h,02h,02h,02h,00h,00h,00h,00h
 db 00h,00h,02h,02h,02h,02h,00h,02h,01h,02h,02h,02h,02h,02h,02h,02h
 db 02h,02h,02h,02h,02h,00h,00h,00h,00h,08Dh,049h,00h
 loc_438310:
 dd offset loc_437dd4
-db 05Dh,082h,043h,00h,02Ah,07Eh,043h,00h,04Ch,07Fh,043h,00h,063h,07Fh,043h,00h
-db 08Eh,07Fh,043h,00h,0B9h,07Fh,043h,00h,0D0h,07Fh,043h,00h,07h,080h,043h,00h
-db 03Eh,080h,043h,00h,03Eh,080h,043h,00h,05Dh,082h,043h,00h,0B7h,07Eh,043h,00h
-db 00h,07Fh,043h,00h,048h,082h,043h,00h,048h,082h,043h,00h,048h,082h,043h,00h
-db 048h,082h,043h,00h,0BEh,080h,043h,00h,03Eh,080h,043h,00h,03Eh,080h,043h,00h
-db 067h,081h,043h,00h,0CCh,081h,043h,00h,0DCh,07Dh,043h,00h
+dd offset loc_43825d
+dd offset loc_437e2a
+dd offset loc_437f4c
+dd offset loc_437f63
+dd offset loc_437f8e
+dd offset loc_437fb9
+dd offset loc_437fd0
+dd offset loc_438007
+dd offset loc_43803e
+dd offset loc_43803e
+dd offset loc_43825d
+dd offset loc_437eb7
+dd offset loc_437f00
+dd offset loc_438248
+dd offset loc_438248
+dd offset loc_438248
+dd offset loc_438248
+dd offset loc_4380be
+dd offset loc_43803e
+dd offset loc_43803e
+dd offset loc_438167
+dd offset loc_4381cc
+dd offset loc_437ddc
 .text ends
 end

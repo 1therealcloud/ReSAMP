@@ -630,7 +630,8 @@ call near ptr _rand
 and eax, 7
 cmp eax, 7
 db 077h,057h ; ja 0x6cda5e
-db 0FFh,024h,085h,0Ch,0DCh,06Ch,00h ; jmp dword ptr [eax*4 + 0x6cdc0c]
+db 0FFh,024h,085h ; jmp dword ptr [eax*4 + 0x6cdc0c]
+dd offset jpt_6CDA07
 loc_6cda0e:
 mov dword ptr ds:[modelID], 01DCh
 mov dword ptr ds:[_ZN6CPlane15GenPlane_StatusE], edi
@@ -786,10 +787,19 @@ mov dword ptr fs:[0], ecx
 pop ebx
 add esp, 070h
 ret
-db 08Dh,049h,00h
+db 08Dh,049h,00h ; lea ecx, [ecx]
 jpt_6CDA07:
 dd offset loc_6cda0e
-db 0Eh,0DAh,06Ch,00h,0Eh,0DAh,06Ch,00h,031h,0DAh,06Ch,00h,031h,0DAh,06Ch,00h
-db 054h,0DAh,06Ch,00h,054h,0DAh,06Ch,00h,0Eh,0DAh,06Ch,00h,090h,090h,090h,090h
+dd offset loc_6cda0e
+dd offset loc_6cda0e
+dd offset loc_6cda31
+dd offset loc_6cda31
+dd offset loc_6cda54
+dd offset loc_6cda54
+dd offset loc_6cda0e
+nop
+nop
+nop
+nop
 .text ends
 end

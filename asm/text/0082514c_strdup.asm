@@ -6,6 +6,8 @@ assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
 extern _malloc:near
 extern _strcpy_0:near
 extern _strlen:near
+extern unk_c9c40c:byte
+extern unk_c9c410:byte
 public __strdup
 public loc_825173
 .text segment byte public use32 'CODE'
@@ -34,6 +36,9 @@ loc_825173:
 xor eax, eax
 pop esi
 ret
-db 0A1h,0Ch,0C4h,0C9h,00h,0C3h,0B8h,010h,0C4h,0C9h,00h,0C3h
+mov eax, dword ptr ds:[unk_c9c40c]
+ret
+mov eax, offset unk_c9c410
+ret
 .text ends
 end

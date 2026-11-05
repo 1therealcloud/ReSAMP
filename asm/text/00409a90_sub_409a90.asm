@@ -167,7 +167,18 @@ pop ebp
 mov al, 1
 pop ebx
 ret
-db 01Dh,00h,03Dh,0E9h,0CEh,0C0h,0FFh,0FFh,090h,090h,090h,090h,090h,090h,090h,090h
-db 090h,090h,090h
+sbb eax, 0CEE93D00h
+sar bh, 0FFh
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
 .text ends
 end

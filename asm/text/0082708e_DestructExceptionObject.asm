@@ -3,6 +3,7 @@
 option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
+extern ?terminate@@YAXXZ:near
 extern __SEH_epilog:near
 extern __try:near
 extern sub_821539:near
@@ -29,7 +30,11 @@ or dword ptr [ebp - 4], 0FFFFFFFFh
 loc_8270bc:
 call near ptr __SEH_epilog
 ret
-db 033h,0C0h,038h,045h,0Ch,0Fh,095h,0C0h,0C3h,08Bh,065h,0E8h,0E9h,0BFh,09h,00h
-db 00h
+xor eax, eax
+cmp byte ptr [ebp + 0Ch], al
+setne al
+ret
+mov esp, dword ptr [ebp - 018h]
+jmp near ptr ?terminate@@YAXXZ
 .text ends
 end

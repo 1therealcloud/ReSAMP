@@ -51,7 +51,8 @@ push esi
 cmp ebp, 0Eh
 push edi
 db 0Fh,087h,09Eh,05h,00h,00h ; ja 0x754a8f
-db 0FFh,024h,0ADh,09Ch,04Ah,075h,00h ; jmp dword ptr [ebp*4 + 0x754a9c]
+db 0FFh,024h,0ADh ; jmp dword ptr [ebp*4 + 0x754a9c]
+dd offset loc_754a9c
 loc_7544f8:
 mov edx, dword ptr [esp + 020h]
 mov ecx, dword ptr [esp + 018h]
@@ -533,12 +534,30 @@ pop esi
 pop ebp
 pop ebx
 ret
-db 090h
+nop
 loc_754a9c:
 dd offset loc_7544f8
-db 028h,045h,075h,00h,080h,045h,075h,00h,0C0h,045h,075h,00h,08h,046h,075h,00h
-db 076h,046h,075h,00h,0DBh,046h,075h,00h,035h,047h,075h,00h,0A1h,047h,075h,00h
-db 0Fh,048h,075h,00h,075h,048h,075h,00h,0EDh,048h,075h,00h,053h,049h,075h,00h
-db 0CBh,049h,075h,00h,02Fh,04Ah,075h,00h,090h,090h,090h,090h,090h,090h,090h,090h
+dd offset loc_754528
+dd offset loc_754580
+dd offset loc_7545c0
+dd offset loc_754608
+dd offset loc_754676
+dd offset loc_7546db
+dd offset loc_754735
+dd offset loc_7547a1
+dd offset loc_75480f
+dd offset loc_754875
+dd offset loc_7548ed
+dd offset loc_754953
+dd offset loc_7549cb
+dd offset loc_754a2f
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
 .text ends
 end

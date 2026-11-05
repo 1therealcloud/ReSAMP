@@ -112,7 +112,8 @@ db 0Fh,084h,02Ah,02h,00h,00h ; je 0x58b167
 dec eax
 cmp eax, ebx
 db 0Fh,087h,0FAh,00h,00h,00h ; ja 0x58b040
-db 0FFh,024h,085h,06Ch,0B1h,058h,00h ; jmp dword ptr [eax*4 + 0x58b16c]
+db 0FFh,024h,085h ; jmp dword ptr [eax*4 + 0x58b16c]
+dd offset loc_58b16c
 loc_58af4d:
 fld dword ptr ds:[_ZN6CTimer12ms_fTimeStepE]
 fmul dword ptr ds:[unk_858b38]
@@ -258,6 +259,12 @@ pop ecx
 ret
 loc_58b16c:
 dd offset loc_58b015
-db 04Dh,0AFh,058h,00h,09Bh,0AFh,058h,00h,0C2h,0AFh,058h,00h,090h,090h,090h,090h
+dd offset loc_58af4d
+dd offset loc_58af9b
+dd offset loc_58afc2
+nop
+nop
+nop
+nop
 .text ends
 end

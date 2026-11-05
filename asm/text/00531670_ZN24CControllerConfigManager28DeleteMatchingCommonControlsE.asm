@@ -25,7 +25,8 @@ push edi
 mov edi, ecx
 db 0Fh,087h,08Fh,00h,00h,00h ; ja 0x531710
 push ebx
-db 0FFh,024h,0B5h,018h,017h,053h,00h ; jmp dword ptr [esi*4 + 0x531718]
+db 0FFh,024h,0B5h ; jmp dword ptr [esi*4 + 0x531718]
+dd offset loc_531718
 loc_531689:
 mov ebx, dword ptr [esp + 014h]
 cmp ebx, 0420h
@@ -82,10 +83,19 @@ loc_531710:
 pop edi
 pop esi
 ret 0Ch
-db 08Dh,049h,00h
+db 08Dh,049h,00h ; lea ecx, [ecx]
 loc_531718:
 dd offset loc_531689
-db 089h,016h,053h,00h,095h,016h,053h,00h,095h,016h,053h,00h,090h,090h,090h,090h
-db 090h,090h,090h,090h
+dd offset loc_531689
+dd offset loc_531695
+dd offset loc_531695
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
 .text ends
 end

@@ -114,7 +114,8 @@ mov byte ptr [esp + 018h], 1
 loc_530fa8:
 cmp edi, 3
 db 077h,040h ; ja 0x530fed
-db 0FFh,024h,0BDh,05Ch,010h,053h,00h ; jmp dword ptr [edi*4 + 0x53105c]
+db 0FFh,024h,0BDh ; jmp dword ptr [edi*4 + 0x53105c]
+dd offset loc_53105c
 loc_530fb4:
 push 0
 call near ptr _ZN4CPad6GetPadEi
@@ -191,9 +192,15 @@ pop ebp
 pop ebx
 pop ecx
 ret 8
-db 08Bh,0FFh
+mov edi, edi
 loc_53105c:
 dd offset loc_530fb4
-db 0B4h,0Fh,053h,00h,0C5h,0Fh,053h,00h,0D9h,0Fh,053h,00h,090h,090h,090h,090h
+dd offset loc_530fb4
+dd offset loc_530fc5
+dd offset loc_530fd9
+nop
+nop
+nop
+nop
 .text ends
 end

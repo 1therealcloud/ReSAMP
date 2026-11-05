@@ -91,6 +91,8 @@ pfrcpit1 mm0, mm2
 pfrcpit2 mm0, mm2
 pfmul mm0, mm1
 ret
-db 08Dh,0A4h,024h,00h,00h,00h,00h,08Dh,0A4h,024h,00h,00h,00h,00h,090h
+db 08Dh,0A4h,024h,00h,00h,00h,00h ; lea esp, [esp]
+db 08Dh,0A4h,024h,00h,00h,00h,00h ; lea esp, [esp]
+nop
 .text ends
 end

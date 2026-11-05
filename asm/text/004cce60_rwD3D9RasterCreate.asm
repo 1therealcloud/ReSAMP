@@ -7,7 +7,7 @@ extern _RwEngineInstance:byte
 extern _VideoMemoryRasters:byte
 extern _VideoMemoryRastersFreeList:byte
 extern __RwD3D9RasterExtOffset:byte
-extern __imp_GetClientRect:byte
+extern __imp__GetClientRect@8:byte
 extern __rwD3D9CheckTextureFormat:near
 extern _rwD3D9Create??Raster:near
 extern _rwD3D9CreateTextureRaster:near
@@ -67,7 +67,8 @@ db 0Fh,084h,014h,01h,00h,00h ; je 0x4ccfd9
 movzx eax, byte ptr [edi + 020h]
 cmp eax, 5
 db 0Fh,087h,04Bh,01h,00h,00h ; ja 0x4cd01d
-db 0FFh,024h,085h,02Ch,0D0h,04Ch,00h ; jmp dword ptr [eax*4 + 0x4cd02c]
+db 0FFh,024h,085h ; jmp dword ptr [eax*4 + 0x4cd02c]
+dd offset loc_4cd02c
 loc_4cced9:
 mov al, byte ptr [edi + 021h]
 test al, al
@@ -116,7 +117,7 @@ mov ecx, dword ptr ds:[winHandle]
 lea eax, [esp + 0Ch]
 push eax
 push ecx
-call dword ptr ds:[__imp_GetClientRect]
+call dword ptr ds:[__imp__GetClientRect@8]
 mov al, byte ptr [edi + 021h]
 mov cl, 080h
 db 084h,0C1h ; test cl, al
@@ -194,10 +195,25 @@ mov eax, 1
 pop ebx
 add esp, 010h
 ret
-db 08Dh,049h,00h
+db 08Dh,049h,00h ; lea ecx, [ecx]
 loc_4cd02c:
 dd offset loc_4cced9
-db 021h,0CFh,04Ch,00h,042h,0CFh,04Ch,00h,01Dh,0D0h,04Ch,00h,0D9h,0CEh,04Ch,00h
-db 0FEh,0CEh,04Ch,00h,090h,090h,090h,090h,090h,090h,090h,090h,090h,090h,090h,090h
+dd offset loc_4ccf21
+dd offset loc_4ccf42
+dd offset loc_4cd01d
+dd offset loc_4cced9
+dd offset loc_4ccefe
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
 .text ends
 end

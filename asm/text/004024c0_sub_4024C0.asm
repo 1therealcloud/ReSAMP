@@ -118,6 +118,7 @@ extern unk_c9e9a6:byte
 extern unk_c9e9c3:byte
 extern unk_c9e9c7:byte
 extern unk_c9e9cb:byte
+extern unk_c9e9cf:byte
 public _sub_4024C0
 .text segment byte public use32 'CODE'
 _sub_4024C0:
@@ -149,7 +150,7 @@ mov eax, offset _sub_40277A
 mov dword ptr ds:[unk_c9e8da], eax
 mov eax, offset _sub_402A36
 mov dword ptr ds:[unk_c9e8aa], eax
-mov eax, 0C9E9CFh
+mov eax, offset unk_c9e9cf
 mov dword ptr ds:[unk_c9e9c7], eax
 mov eax, offset _sub_402B4B
 mov dword ptr ds:[unk_c9e922], eax

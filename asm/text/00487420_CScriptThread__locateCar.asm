@@ -219,7 +219,8 @@ mov eax, dword ptr [esp + 044h]
 add eax, 0FFFFFDFEh
 cmp eax, 5
 db 077h,016h ; ja 0x48763b
-db 0FFh,024h,085h,04h,077h,048h,00h ; jmp dword ptr [eax*4 + 0x487704]
+db 0FFh,024h,085h ; jmp dword ptr [eax*4 + 0x487704]
+dd offset loc_487704
 loc_48762c:
 test edi, edi
 jne short loc_48763b
@@ -300,10 +301,17 @@ pop ebp
 pop ebx
 add esp, 030h
 ret 4
-db 090h
+nop
 loc_487704:
 dd offset loc_487636
-db 02Ch,076h,048h,00h,032h,076h,048h,00h,036h,076h,048h,00h,02Ch,076h,048h,00h
-db 032h,076h,048h,00h,090h,090h,090h,090h
+dd offset loc_48762c
+dd offset loc_487632
+dd offset loc_487636
+dd offset loc_48762c
+dd offset loc_487632
+nop
+nop
+nop
+nop
 .text ends
 end

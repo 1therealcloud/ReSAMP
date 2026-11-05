@@ -31,7 +31,8 @@ mov eax, dword ptr [esp + 4]
 add eax, -010h
 cmp eax, 01Dh
 db 077h,079h ; ja 0x448a75
-db 0FFh,024h,085h,078h,08Ah,044h,00h ; jmp dword ptr [eax*4 + 0x448a78]
+db 0FFh,024h,085h ; jmp dword ptr [eax*4 + 0x448a78]
+dd offset loc_448a78
 loc_448a03:
 mov eax, 1
 ret
@@ -94,13 +95,34 @@ xor eax, eax
 ret
 loc_448a78:
 dd offset loc_448a75
-db 03h,08Ah,044h,00h,09h,08Ah,044h,00h,075h,08Ah,044h,00h,075h,08Ah,044h,00h
-db 075h,08Ah,044h,00h,075h,08Ah,044h,00h,075h,08Ah,044h,00h,0Fh,08Ah,044h,00h
-db 015h,08Ah,044h,00h,01Bh,08Ah,044h,00h,021h,08Ah,044h,00h,027h,08Ah,044h,00h
-db 02Dh,08Ah,044h,00h,033h,08Ah,044h,00h,039h,08Ah,044h,00h,03Fh,08Ah,044h,00h
-db 045h,08Ah,044h,00h,04Bh,08Ah,044h,00h,051h,08Ah,044h,00h,075h,08Ah,044h,00h
-db 075h,08Ah,044h,00h,075h,08Ah,044h,00h,057h,08Ah,044h,00h,05Dh,08Ah,044h,00h
-db 063h,08Ah,044h,00h,069h,08Ah,044h,00h,075h,08Ah,044h,00h,075h,08Ah,044h,00h
-db 06Fh,08Ah,044h,00h
+dd offset loc_448a03
+dd offset loc_448a09
+dd offset loc_448a75
+dd offset loc_448a75
+dd offset loc_448a75
+dd offset loc_448a75
+dd offset loc_448a75
+dd offset loc_448a0f
+dd offset loc_448a15
+dd offset loc_448a1b
+dd offset loc_448a21
+dd offset loc_448a27
+dd offset loc_448a2d
+dd offset loc_448a33
+dd offset loc_448a39
+dd offset loc_448a3f
+dd offset loc_448a45
+dd offset loc_448a4b
+dd offset loc_448a51
+dd offset loc_448a75
+dd offset loc_448a75
+dd offset loc_448a75
+dd offset loc_448a57
+dd offset loc_448a5d
+dd offset loc_448a63
+dd offset loc_448a69
+dd offset loc_448a75
+dd offset loc_448a75
+dd offset loc_448a6f
 .text ends
 end

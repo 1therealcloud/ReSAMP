@@ -3,10 +3,10 @@
 option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
-extern HeapAlloc:byte
-extern HeapFree:byte
-extern HeapReAlloc:byte
-extern VirtualAlloc:byte
+extern __imp__HeapAlloc@12:byte
+extern __imp__HeapFree@12:byte
+extern __imp__HeapReAlloc@16:byte
+extern __imp__VirtualAlloc@16:byte
 extern hHeap:byte
 extern unk_c9c2dc:byte
 extern unk_c9c2e0:byte
@@ -32,7 +32,7 @@ push eax
 push dword ptr ds:[unk_c9c2e0]
 push edi
 push dword ptr ds:[hHeap]
-call dword ptr ds:[HeapReAlloc]
+call dword ptr ds:[__imp__HeapReAlloc@16]
 cmp eax, edi
 jne short loc_82c916
 xor eax, eax
@@ -50,7 +50,7 @@ push 8
 push dword ptr ds:[hHeap]
 lea eax, [eax + eax*4]
 lea esi, [ecx + eax*4]
-call dword ptr ds:[HeapAlloc]
+call dword ptr ds:[__imp__HeapAlloc@12]
 cmp eax, edi
 mov dword ptr [esi + 010h], eax
 jne short loc_82c952
@@ -62,14 +62,14 @@ push 4
 push 02000h
 push 0100000h
 push edi
-call dword ptr ds:[VirtualAlloc]
+call dword ptr ds:[__imp__VirtualAlloc@16]
 cmp eax, edi
 mov dword ptr [esi + 0Ch], eax
 jne short loc_82c97e
 push dword ptr [esi + 010h]
 push edi
 push dword ptr ds:[hHeap]
-call dword ptr ds:[HeapFree]
+call dword ptr ds:[__imp__HeapFree@12]
 jmp short loc_82c94e
 loc_82c97e:
 or dword ptr [esi + 8], 0FFFFFFFFh

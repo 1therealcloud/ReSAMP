@@ -3,30 +3,106 @@
 option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
-extern GetCurrentThreadId:byte
+extern __imp__CompareStringA@24:byte
+extern __imp__CompareStringW@24:byte
+extern __imp__EnumSystemLocalesA@8:byte
+extern __imp__FatalAppExitA@8:byte
+extern __imp__FlushFileBuffers@4:byte
+extern __imp__FreeEnvironmentStringsA@4:byte
+extern __imp__FreeEnvironmentStringsW@4:byte
+extern __imp__GetACP@0:byte
+extern __imp__GetCPInfo@8:byte
+extern __imp__GetCurrentThreadId@0:byte
+extern __imp__GetDateFormatA@24:byte
+extern __imp__GetEnvironmentStrings@0:byte
+extern __imp__GetEnvironmentStringsW@0:byte
+extern __imp__GetFileType@4:byte
+extern __imp__GetLocaleInfoA@16:byte
+extern __imp__GetLocaleInfoW@16:byte
+extern __imp__GetOEMCP@0:byte
+extern __imp__GetStdHandle@4:byte
+extern __imp__GetStringTypeA@20:byte
+extern __imp__GetStringTypeW@16:byte
+extern __imp__GetTickCount@0:byte
+extern __imp__GetTimeFormatA@24:byte
+extern __imp__GetTimeZoneInformation@4:byte
+extern __imp__HeapCreate@12:byte
+extern __imp__HeapDestroy@4:byte
+extern __imp__HeapSize@12:byte
+extern __imp__IsBadCodePtr@4:byte
+extern __imp__IsBadReadPtr@8:byte
+extern __imp__IsBadWritePtr@8:byte
+extern __imp__IsValidCodePage@4:byte
+extern __imp__IsValidLocale@8:byte
+extern __imp__LCMapStringA@24:byte
+extern __imp__LCMapStringW@24:byte
+extern __imp__SetConsoleCtrlHandler@8:byte
+extern __imp__SetEndOfFile@4:byte
+extern __imp__SetEnvironmentVariableA@8:byte
+extern __imp__SetHandleCount@4:byte
+extern __imp__SetStdHandle@8:byte
+extern __imp__SetUnhandledExceptionFilter@4:byte
+extern __imp__TlsAlloc@0:byte
+extern __imp__TlsGetValue@4:byte
+extern __imp__TlsSetValue@8:byte
+extern __imp__UnhandledExceptionFilter@4:byte
+extern __imp__VirtualAlloc@16:byte
+extern __imp__VirtualFree@12:byte
+extern __imp__VirtualProtect@16:byte
+extern __imp__VirtualQuery@12:byte
+extern __imp__WriteFile@20:byte
 public ___threadid_0
 public TlsAlloc
 .text segment byte public use32 'CODE'
 ___threadid_0:
-jmp dword ptr ds:[GetCurrentThreadId]
-db 0FFh,025h,0E4h,081h,085h,00h,0FFh,025h,0E0h,081h,085h,00h
+jmp dword ptr ds:[__imp__GetCurrentThreadId@0]
+jmp dword ptr ds:[__imp__TlsSetValue@8]
+jmp dword ptr ds:[__imp__TlsGetValue@4]
 TlsAlloc:
-db 0FFh,025h,0DCh,081h,085h,00h,0FFh,025h,0D8h,081h,085h,00h,0FFh,025h,0D4h,081h
-db 085h,00h,0FFh,025h,0D0h,081h,085h,00h,0FFh,025h,0CCh,081h,085h,00h,0FFh,025h
-db 0C8h,081h,085h,00h,0FFh,025h,0C4h,081h,085h,00h,0FFh,025h,0C0h,081h,085h,00h
-db 0FFh,025h,0BCh,081h,085h,00h,0FFh,025h,0B8h,081h,085h,00h,0FFh,025h,0B4h,081h
-db 085h,00h,0FFh,025h,0B0h,081h,085h,00h,0FFh,025h,0ACh,081h,085h,00h,0FFh,025h
-db 0A8h,081h,085h,00h,0FFh,025h,0A4h,081h,085h,00h,0FFh,025h,0A0h,081h,085h,00h
-db 0FFh,025h,09Ch,081h,085h,00h,0FFh,025h,098h,081h,085h,00h,0FFh,025h,050h,082h
-db 085h,00h,0FFh,025h,01Ch,082h,085h,00h,0FFh,025h,020h,082h,085h,00h,0FFh,025h
-db 024h,082h,085h,00h,0FFh,025h,028h,082h,085h,00h,0FFh,025h,05Ch,080h,085h,00h
-db 0FFh,025h,058h,080h,085h,00h,0FFh,025h,054h,080h,085h,00h,0FFh,025h,050h,080h
-db 085h,00h,0FFh,025h,04Ch,080h,085h,00h,0FFh,025h,048h,080h,085h,00h,0FFh,025h
-db 044h,080h,085h,00h,0FFh,025h,040h,080h,085h,00h,0FFh,025h,03Ch,080h,085h,00h
-db 0FFh,025h,038h,080h,085h,00h,0FFh,025h,034h,080h,085h,00h,0FFh,025h,030h,080h
-db 085h,00h,0FFh,025h,02Ch,080h,085h,00h,0FFh,025h,060h,080h,085h,00h,0FFh,025h
-db 064h,080h,085h,00h,0FFh,025h,028h,081h,085h,00h,0FFh,025h,02Ch,082h,085h,00h
-db 0FFh,025h,030h,082h,085h,00h,0FFh,025h,034h,082h,085h,00h,0FFh,025h,038h,082h
-db 085h,00h,0FFh,025h,03Ch,082h,085h,00h,0FFh,025h,040h,082h,085h,00h
+jmp dword ptr ds:[__imp__TlsAlloc@0]
+jmp dword ptr ds:[__imp__HeapSize@12]
+jmp dword ptr ds:[__imp__SetUnhandledExceptionFilter@4]
+jmp dword ptr ds:[__imp__FatalAppExitA@8]
+jmp dword ptr ds:[__imp__WriteFile@20]
+jmp dword ptr ds:[__imp__LCMapStringA@24]
+jmp dword ptr ds:[__imp__LCMapStringW@24]
+jmp dword ptr ds:[__imp__FlushFileBuffers@4]
+jmp dword ptr ds:[__imp__SetHandleCount@4]
+jmp dword ptr ds:[__imp__GetStdHandle@4]
+jmp dword ptr ds:[__imp__GetFileType@4]
+jmp dword ptr ds:[__imp__HeapDestroy@4]
+jmp dword ptr ds:[__imp__HeapCreate@12]
+jmp dword ptr ds:[__imp__VirtualFree@12]
+jmp dword ptr ds:[__imp__VirtualAlloc@16]
+jmp dword ptr ds:[__imp__IsBadWritePtr@8]
+jmp dword ptr ds:[__imp__UnhandledExceptionFilter@4]
+jmp dword ptr ds:[__imp__FreeEnvironmentStringsA@4]
+jmp dword ptr ds:[__imp__GetEnvironmentStrings@0]
+jmp dword ptr ds:[__imp__FreeEnvironmentStringsW@4]
+jmp dword ptr ds:[__imp__GetEnvironmentStringsW@0]
+jmp dword ptr ds:[__imp__SetConsoleCtrlHandler@8]
+jmp dword ptr ds:[__imp__GetTimeFormatA@24]
+jmp dword ptr ds:[__imp__GetDateFormatA@24]
+jmp dword ptr ds:[__imp__GetCPInfo@8]
+jmp dword ptr ds:[__imp__GetLocaleInfoA@16]
+jmp dword ptr ds:[__imp__EnumSystemLocalesA@8]
+jmp dword ptr ds:[__imp__IsValidLocale@8]
+jmp dword ptr ds:[__imp__IsValidCodePage@4]
+jmp dword ptr ds:[__imp__GetStringTypeA@20]
+jmp dword ptr ds:[__imp__GetStringTypeW@16]
+jmp dword ptr ds:[__imp__IsBadReadPtr@8]
+jmp dword ptr ds:[__imp__IsBadCodePtr@4]
+jmp dword ptr ds:[__imp__GetACP@0]
+jmp dword ptr ds:[__imp__GetOEMCP@0]
+jmp dword ptr ds:[__imp__VirtualProtect@16]
+jmp dword ptr ds:[__imp__VirtualQuery@12]
+jmp dword ptr ds:[__imp__GetTickCount@0]
+jmp dword ptr ds:[__imp__SetStdHandle@8]
+jmp dword ptr ds:[__imp__CompareStringA@24]
+jmp dword ptr ds:[__imp__CompareStringW@24]
+jmp dword ptr ds:[__imp__SetEnvironmentVariableA@8]
+jmp dword ptr ds:[__imp__GetTimeZoneInformation@4]
+jmp dword ptr ds:[__imp__SetEndOfFile@4]
+jmp dword ptr ds:[__imp__GetLocaleInfoW@16]
 .text ends
 end

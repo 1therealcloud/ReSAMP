@@ -3,9 +3,9 @@
 option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
-extern __imp_DispatchMessageA:byte
-extern __imp_PeekMessageA:byte
-extern __imp_TranslateMessage:byte
+extern __imp__DispatchMessageA@4:byte
+extern __imp__PeekMessageA@20:byte
+extern __imp__TranslateMessage@4:byte
 extern unk_c17050:byte
 public _MessageLoop
 public loc_7468a0
@@ -16,7 +16,7 @@ public loc_7468d6
 _MessageLoop:
 sub esp, 01Ch
 push esi
-mov esi, dword ptr ds:[__imp_PeekMessageA]
+mov esi, dword ptr ds:[__imp__PeekMessageA@20]
 push 3
 push 0
 push 0
@@ -27,9 +27,9 @@ call esi
 test eax, eax
 je short loc_7468d6
 push ebx
-mov ebx, dword ptr ds:[__imp_DispatchMessageA]
+mov ebx, dword ptr ds:[__imp__DispatchMessageA@4]
 push edi
-mov edi, dword ptr ds:[__imp_TranslateMessage]
+mov edi, dword ptr ds:[__imp__TranslateMessage@4]
 jmp short loc_7468a0
 db 08Dh,049h,00h ; lea ecx, [ecx]
 loc_7468a0:

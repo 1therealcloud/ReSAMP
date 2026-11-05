@@ -312,7 +312,8 @@ movsx eax, byte ptr [esi + 0A9h]
 mov ebx, 6
 cmp eax, ebx
 db 0Fh,087h,0C8h,0Ch,00h,00h ; ja 0x4fc9e5
-db 0FFh,024h,085h,0F0h,0C9h,04Fh,00h ; jmp dword ptr [eax*4 + 0x4fc9f0]
+db 0FFh,024h,085h ; jmp dword ptr [eax*4 + 0x4fc9f0]
+dd offset loc_4fc9f0
 loc_4fbd24:
 test byte ptr [ecx + 0428h], 010h
 jne short loc_4fbd54
@@ -1390,10 +1391,18 @@ pop edi
 pop esi
 pop ecx
 ret 4
-db 08Dh,049h,00h
+db 08Dh,049h,00h ; lea ecx, [ecx]
 loc_4fc9f0:
 dd offset loc_4fbd24
-db 0E5h,0C9h,04Fh,00h,0E5h,0C9h,04Fh,00h,0D3h,0C4h,04Fh,00h,06Ah,0C7h,04Fh,00h
-db 0C8h,0BEh,04Fh,00h,0E6h,0C1h,04Fh,00h,090h,090h,090h,090h
+dd offset loc_4fc9e5
+dd offset loc_4fc9e5
+dd offset loc_4fc4d3
+dd offset loc_4fc76a
+dd offset loc_4fbec8
+dd offset loc_4fc1e6
+nop
+nop
+nop
+nop
 .text ends
 end

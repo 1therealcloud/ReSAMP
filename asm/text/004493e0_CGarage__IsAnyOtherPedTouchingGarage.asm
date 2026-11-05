@@ -117,6 +117,9 @@ mov al, 1
 pop ebx
 add esp, 020h
 ret 4
-db 010h,0BDh,0FBh,0FFh,090h,090h,090h,090h,090h
+adc byte ptr [ebp - 06F6F0005h], bh
+nop
+nop
+nop
 .text ends
 end

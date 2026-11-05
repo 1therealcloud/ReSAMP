@@ -9,7 +9,7 @@ extern _ZN10CMemoryMgr4FreeEPv:near
 extern _ZN10CMemoryMgr6MallocEj:near
 extern _ZdlPv:near
 extern _Znwj:near
-extern __imp_CoInitialize:byte
+extern __imp__CoInitialize@4:byte
 extern _div64:near
 extern _wmvcoreLoaded:byte
 extern aDuration:byte
@@ -33,7 +33,7 @@ mov byte ptr [esp + 0Fh], 0
 mov dword ptr [esp + 014h], 0
 mov dword ptr [esp + 024h], 2
 mov dword ptr [esp + 030h], 4
-call dword ptr ds:[__imp_CoInitialize]
+call dword ptr ds:[__imp__CoInitialize@4]
 mov eax, dword ptr ds:[_wmvcoreLoaded]
 test eax, eax
 je near ptr loc_502ed1

@@ -63,6 +63,6 @@ call near ptr sub_8344a4
 mov eax, dword ptr [ebp - 020h]
 mov edx, dword ptr [ebp - 01Ch]
 db 0EBh,023h ; jmp 0x8344c4
-db 08Bh,05Dh,08h
+mov ebx, dword ptr [ebp + 8]
 .text ends
 end

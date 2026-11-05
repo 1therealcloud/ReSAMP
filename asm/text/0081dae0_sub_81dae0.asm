@@ -3,13 +3,13 @@
 option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
-extern __imp_GetModuleFileNameA:byte
-extern __imp_GetModuleHandleA:byte
-extern __imp_GetSystemDirectoryA:byte
-extern __imp_LoadLibraryA:byte
-extern __imp_RegCloseKey:byte
-extern __imp_RegOpenKeyExA:byte
-extern __imp_RegQueryValueExA:byte
+extern __imp__GetModuleFileNameA@12:byte
+extern __imp__GetModuleHandleA@4:byte
+extern __imp__GetSystemDirectoryA@8:byte
+extern __imp__LoadLibraryA@4:byte
+extern __imp__RegCloseKey@4:byte
+extern __imp__RegOpenKeyExA@20:byte
+extern __imp__RegQueryValueExA@24:byte
 extern aQuicktime_qtsF:byte
 extern aSoftwareAppleC:byte
 extern unk_8e2a8c:byte
@@ -38,8 +38,8 @@ cmp ebp, ebx
 push edi
 je near ptr loc_81de62
 push ebp
-call dword ptr ds:[__imp_GetModuleHandleA]
-mov edi, dword ptr ds:[__imp_GetModuleFileNameA]
+call dword ptr ds:[__imp__GetModuleHandleA@4]
+mov edi, dword ptr ds:[__imp__GetModuleFileNameA@12]
 cmp eax, ebx
 je short loc_81db35
 lea ecx, [esp + 018h]
@@ -51,7 +51,7 @@ test eax, eax
 jbe short loc_81db35
 lea edx, [esp + 018h]
 push edx
-call dword ptr ds:[__imp_LoadLibraryA]
+call dword ptr ds:[__imp__LoadLibraryA@4]
 pop edi
 pop esi
 pop ebp
@@ -113,12 +113,12 @@ lea eax, [esp + 018h]
 and ecx, 3
 push eax
 rep movsb
-call dword ptr ds:[__imp_LoadLibraryA]
+call dword ptr ds:[__imp__LoadLibraryA@4]
 mov esi, eax
 cmp esi, ebx
 jne near ptr loc_81de62
 loc_81dbc2:
-mov ebp, dword ptr ds:[__imp_RegOpenKeyExA]
+mov ebp, dword ptr ds:[__imp__RegOpenKeyExA@20]
 lea ecx, [esp + 010h]
 push ecx
 push 020019h
@@ -139,12 +139,12 @@ push ebx
 push ebx
 push offset aQuicktime_qtsF
 push ecx
-call dword ptr ds:[__imp_RegQueryValueExA]
+call dword ptr ds:[__imp__RegQueryValueExA@24]
 test eax, eax
 jne near ptr loc_81dcc3
 mov edx, dword ptr [esp + 010h]
 push edx
-call dword ptr ds:[__imp_RegCloseKey]
+call dword ptr ds:[__imp__RegCloseKey@4]
 lea edi, [esp + 018h]
 or ecx, 0FFFFFFFFh
 xor eax, eax
@@ -203,7 +203,7 @@ lea eax, [esp + 018h]
 and ecx, 3
 push eax
 rep movsb
-call dword ptr ds:[__imp_LoadLibraryA]
+call dword ptr ds:[__imp__LoadLibraryA@4]
 mov esi, eax
 cmp esi, ebx
 jne near ptr loc_81de62
@@ -212,7 +212,7 @@ mov eax, dword ptr [esp + 010h]
 cmp eax, ebx
 je short loc_81dcd2
 push eax
-call dword ptr ds:[__imp_RegCloseKey]
+call dword ptr ds:[__imp__RegCloseKey@4]
 loc_81dcd2:
 lea ecx, [esp + 010h]
 mov dword ptr [esp + 010h], ebx
@@ -234,12 +234,12 @@ push ebx
 push ebx
 push offset aQuicktime_qtsF
 push ecx
-call dword ptr ds:[__imp_RegQueryValueExA]
+call dword ptr ds:[__imp__RegQueryValueExA@24]
 test eax, eax
 jne near ptr loc_81ddcd
 mov edx, dword ptr [esp + 010h]
 push edx
-call dword ptr ds:[__imp_RegCloseKey]
+call dword ptr ds:[__imp__RegCloseKey@4]
 lea edi, [esp + 018h]
 or ecx, 0FFFFFFFFh
 xor eax, eax
@@ -298,7 +298,7 @@ lea eax, [esp + 018h]
 and ecx, 3
 push eax
 rep movsb
-call dword ptr ds:[__imp_LoadLibraryA]
+call dword ptr ds:[__imp__LoadLibraryA@4]
 mov esi, eax
 cmp esi, ebx
 jne near ptr loc_81de62
@@ -307,12 +307,12 @@ mov eax, dword ptr [esp + 010h]
 cmp eax, ebx
 je short loc_81dddc
 push eax
-call dword ptr ds:[__imp_RegCloseKey]
+call dword ptr ds:[__imp__RegCloseKey@4]
 loc_81dddc:
 lea ecx, [esp + 018h]
 push 0104h
 push ecx
-call dword ptr ds:[__imp_GetSystemDirectoryA]
+call dword ptr ds:[__imp__GetSystemDirectoryA@8]
 test eax, eax
 jbe short loc_81de62
 mov edi, offset unk_8e2a8c
@@ -354,7 +354,7 @@ lea eax, [esp + 018h]
 and ecx, 3
 push eax
 rep movsb
-call dword ptr ds:[__imp_LoadLibraryA]
+call dword ptr ds:[__imp__LoadLibraryA@4]
 pop edi
 pop esi
 pop ebp

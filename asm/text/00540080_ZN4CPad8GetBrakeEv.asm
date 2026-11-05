@@ -15,7 +15,8 @@ db 075h,029h ; jne 0x5400b3
 movzx eax, word ptr [ecx + 010Ah]
 cmp eax, 3
 db 077h,01Dh ; ja 0x5400b3
-db 0FFh,024h,085h,0B8h,00h,054h,00h ; jmp dword ptr [eax*4 + 0x5400b8]
+db 0FFh,024h,085h ; jmp dword ptr [eax*4 + 0x5400b8]
+dd offset loc_5400b8
 loc_54009d:
 mov ax, word ptr [ecx + 01Ch]
 ret
@@ -31,10 +32,19 @@ ret
 loc_5400b3:
 xor ax, ax
 ret
-db 090h
+nop
 loc_5400b8:
 dd offset loc_54009d
-db 09Dh,00h,054h,00h,09Dh,00h,054h,00h,0A2h,00h,054h,00h,090h,090h,090h,090h
-db 090h,090h,090h,090h
+dd offset loc_54009d
+dd offset loc_54009d
+dd offset loc_5400a2
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
 .text ends
 end

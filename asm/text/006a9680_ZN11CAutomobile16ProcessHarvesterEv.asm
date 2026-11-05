@@ -404,7 +404,8 @@ fadd dword ptr [esp + 020h]
 fsub dword ptr ds:[g_blendDistInv_]
 fstp dword ptr [esp + 020h]
 db 077h,029h ; ja 0x6a9ab0
-db 0FFh,024h,085h,078h,09Ch,06Ah,00h ; jmp dword ptr [eax*4 + 0x6a9c78]
+db 0FFh,024h,085h ; jmp dword ptr [eax*4 + 0x6a9c78]
+dd offset jpt_6A9A87
 loc_6a9a8e:
 movzx esi, word ptr ds:[_miKmbDeadleg]
 jmp short def_6A9A87
@@ -550,11 +551,26 @@ pop ebx
 mov dword ptr fs:[0], ecx
 add esp, 05Ch
 ret
-db 090h
+nop
 jpt_6A9A87:
 dd offset loc_6a9aa9
-db 08Eh,09Ah,06Ah,00h,097h,09Ah,06Ah,00h,08Eh,09Ah,06Ah,00h,0B0h,09Ah,06Ah,00h
-db 0A0h,09Ah,06Ah,00h,0A9h,09Ah,06Ah,00h,090h,090h,090h,090h,090h,090h,090h,090h
-db 090h,090h,090h,090h
+dd offset loc_6a9a8e
+dd offset loc_6a9a97
+dd offset loc_6a9a8e
+dd offset def_6A9A87
+dd offset loc_6a9aa0
+dd offset loc_6a9aa9
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
 .text ends
 end

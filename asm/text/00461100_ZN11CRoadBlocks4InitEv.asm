@@ -15,6 +15,7 @@ extern mode:byte
 extern unk_a43ad0:byte
 extern unk_a43c90:byte
 public _ZN11CRoadBlocks4InitEv
+public loc_46112c
 public loc_46115c
 .text segment byte public use32 'CODE'
 _ZN11CRoadBlocks4InitEv:
@@ -30,6 +31,7 @@ mov byte ptr ds:[_ZN11CRoadBlocks26bGenerateDynamicRoadBlocksE], 0
 stosb
 call near ptr _ZN8CFileMgr8OpenFileEPKcS1_
 push 4
+loc_46112c:
 mov esi, eax
 push offset _ZN11CRoadBlocks13NumRoadBlocksE
 push esi
@@ -51,6 +53,9 @@ add eax, 01Ch
 cmp eax, offset unk_a43c90
 jl short loc_46115c
 ret
-db 0EBh,0C0h,0EBh,089h,090h,090h
+jmp short loc_46112c
+db 0EBh,089h ; jmp 0x4610f7
+nop
+nop
 .text ends
 end

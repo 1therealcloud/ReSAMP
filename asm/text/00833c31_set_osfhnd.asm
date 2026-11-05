@@ -3,9 +3,9 @@
 option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
-extern SetStdHandle:byte
 extern ___doserrno:near
 extern __errno:near
+extern __imp__SetStdHandle@8:byte
 extern unk_8e2eb4:byte
 extern unk_c9c2fc:byte
 extern unk_c9c300:byte
@@ -54,7 +54,7 @@ loc_833c81:
 push ebx
 push -0Ah
 loc_833c84:
-call dword ptr ds:[SetStdHandle]
+call dword ptr ds:[__imp__SetStdHandle@8]
 loc_833c8a:
 mov eax, dword ptr [edi]
 mov dword ptr [esi + eax*1], ebx

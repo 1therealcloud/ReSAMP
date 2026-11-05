@@ -57,7 +57,8 @@ xor esi, esi
 cmp ebx, 4
 push edi
 db 0Fh,087h,01Ch,02h,00h,00h ; ja 0x701690
-db 0FFh,024h,09Dh,068h,017h,070h,00h ; jmp dword ptr [ebx*4 + 0x701768]
+db 0FFh,024h,09Dh ; jmp dword ptr [ebx*4 + 0x701768]
+dd offset loc_701768
 loc_70147b:
 fild dword ptr ds:[unk_c17044]
 mov dword ptr ds:[_ZN12CPostEffects21m_HeatHazeFXIntensityE], 050h
@@ -208,10 +209,16 @@ loc_701761:
 pop ebx
 add esp, 8
 ret
-db 08Bh,0FFh
+mov edi, edi
 loc_701768:
 dd offset loc_70147b
-db 06h,015h,070h,00h,082h,015h,070h,00h,0Dh,016h,070h,00h,015h,016h,070h,00h
-db 090h,090h,090h,090h
+dd offset loc_701506
+dd offset loc_701582
+dd offset loc_70160d
+dd offset loc_701615
+nop
+nop
+nop
+nop
 .text ends
 end

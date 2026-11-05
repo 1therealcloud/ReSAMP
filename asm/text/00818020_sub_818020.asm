@@ -7,11 +7,12 @@ extern DSOUND_dll_import_table:byte
 extern __imp_DSOUND_11:byte
 extern sub_820dbd:near
 public sub_818020
+public loc_81802a
 .text segment byte public use32 'CODE'
 sub_818020:
 mov eax, offset __imp_DSOUND_11
-jmp near ptr L_81802a
-L_81802a:
+jmp near ptr loc_81802a
+loc_81802a:
 push ecx
 push edx
 push eax

@@ -3,7 +3,7 @@
 option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
-extern __imp_SetFilePointer:byte
+extern __imp__SetFilePointer@16:byte
 public _ZN13CAEDataStream4SeekEli
 public loc_4dc275
 public loc_4dc27e
@@ -37,7 +37,7 @@ push 0
 push eax
 mov eax, dword ptr [esi + 4]
 push eax
-call dword ptr ds:[__imp_SetFilePointer]
+call dword ptr ds:[__imp__SetFilePointer@16]
 mov ecx, dword ptr [esi + 014h]
 mov dword ptr [esi + 010h], eax
 sub eax, ecx

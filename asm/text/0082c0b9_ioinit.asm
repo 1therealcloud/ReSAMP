@@ -3,11 +3,11 @@
 option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
-extern GetFileType:byte
-extern GetStartupInfoA:byte
-extern GetStdHandle:byte
-extern SetHandleCount:byte
 extern ___crtInitCritSecAndSpinCount:near
+extern __imp__GetFileType@4:byte
+extern __imp__GetStartupInfoA@4:byte
+extern __imp__GetStdHandle@4:byte
+extern __imp__SetHandleCount@4:byte
 extern _malloc:near
 extern unk_c9c2fc:byte
 extern unk_c9c300:byte
@@ -70,7 +70,7 @@ push esi
 push edi
 lea eax, [esp + 014h]
 push eax
-call dword ptr ds:[GetStartupInfoA]
+call dword ptr ds:[__imp__GetStartupInfoA@4]
 cmp word ptr [esp + 046h], 0
 je near ptr loc_82c211
 mov eax, dword ptr [esp + 048h]
@@ -130,7 +130,7 @@ je short loc_82c206
 test cl, 8
 jne short loc_82c1ca
 push eax
-call dword ptr ds:[GetFileType]
+call dword ptr ds:[__imp__GetFileType@4]
 test eax, eax
 je short loc_82c206
 loc_82c1ca:
@@ -186,12 +186,12 @@ sbb eax, eax
 add eax, -0Bh
 loc_82c240:
 push eax
-call dword ptr ds:[GetStdHandle]
+call dword ptr ds:[__imp__GetStdHandle@4]
 mov edi, eax
 cmp edi, -1
 je short loc_82c28d
 push edi
-call dword ptr ds:[GetFileType]
+call dword ptr ds:[__imp__GetFileType@4]
 test eax, eax
 je short loc_82c28d
 and eax, 0FFh
@@ -225,7 +225,7 @@ inc ebx
 cmp ebx, 3
 jl near ptr loc_82c213
 push dword ptr ds:[unk_c9c2fc]
-call dword ptr ds:[SetHandleCount]
+call dword ptr ds:[__imp__SetHandleCount@4]
 xor eax, eax
 loc_82c2af:
 pop edi

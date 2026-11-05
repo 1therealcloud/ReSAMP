@@ -86,6 +86,6 @@ pxor mm4, mm1
 pxor mm0, mm4
 punpckhdq mm0, mm0
 ret
-db 08Bh,0FFh
+mov edi, edi
 .text ends
 end

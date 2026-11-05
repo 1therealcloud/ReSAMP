@@ -3,11 +3,11 @@
 option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
-extern SetEnvironmentVariableA:byte
 extern __dosmaperr:near
-extern __imp_GetCurrentDirectoryA:byte
-extern __imp_GetLastError:byte
-extern __imp_SetCurrentDirectoryA:byte
+extern __imp__GetCurrentDirectoryA@8:byte
+extern __imp__GetLastError@0:byte
+extern __imp__SetCurrentDirectoryA@4:byte
+extern __imp__SetEnvironmentVariableA@8:byte
 extern __mbctoupper:near
 extern sub_82aad4:near
 extern unk_8e31bc:byte
@@ -26,13 +26,13 @@ mov eax, dword ptr ds:[unk_8e31bc]
 xor eax, dword ptr [ebp + 4]
 push dword ptr [ebp + 8]
 mov dword ptr [ebp - 4], eax
-call dword ptr ds:[__imp_SetCurrentDirectoryA]
+call dword ptr ds:[__imp__SetCurrentDirectoryA@4]
 test eax, eax
 je short loc_836f9d
 lea eax, [ebp - 0110h]
 push eax
 push 0105h
-call dword ptr ds:[__imp_GetCurrentDirectoryA]
+call dword ptr ds:[__imp__GetCurrentDirectoryA@8]
 test eax, eax
 je short loc_836f9d
 mov al, byte ptr [ebp - 0110h]
@@ -56,14 +56,14 @@ push eax
 lea eax, [ebp - 8]
 push eax
 mov byte ptr [ebp - 6], 03Ah
-call dword ptr ds:[SetEnvironmentVariableA]
+call dword ptr ds:[__imp__SetEnvironmentVariableA@8]
 test eax, eax
 je short loc_836f9d
 loc_836f99:
 xor eax, eax
 jmp short loc_836fad
 loc_836f9d:
-call dword ptr ds:[__imp_GetLastError]
+call dword ptr ds:[__imp__GetLastError@0]
 push eax
 call near ptr __dosmaperr
 pop ecx

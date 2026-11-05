@@ -165,7 +165,8 @@ push edi
 db 0Fh,087h,00h,0Dh,00h,00h ; ja 0x47df40
 db 0Fh,0B6h,089h ; movzx ecx, byte ptr [ecx + 0x47dfe0]
 dd offset @@opcode_xlat_table_04
-db 0FFh,024h,08Dh,058h,0DFh,047h,00h ; jmp dword ptr [ecx*4 + 0x47df58]
+db 0FFh,024h,08Dh ; jmp dword ptr [ecx*4 + 0x47df58]
+dd offset @@opcode_table_04
 @@opcode_0190:
 push 1
 mov ecx, esi
@@ -1253,18 +1254,42 @@ mov dword ptr fs:[0], ecx
 pop ebx
 add esp, 064h
 ret 4
-db 08Bh,0FFh
+mov edi, edi
 @@opcode_table_04:
 dd offset @@opcode_0190
-db 07Eh,0D2h,047h,00h,0ADh,0D2h,047h,00h,0CBh,0D2h,047h,00h,0E9h,0D2h,047h,00h
-db 07h,0D3h,047h,00h,0C8h,0D3h,047h,00h,02Bh,0D4h,047h,00h,05Ch,0D4h,047h,00h
-db 08Dh,0D4h,047h,00h,0A8h,0D4h,047h,00h,067h,0D5h,047h,00h,0C9h,0D5h,047h,00h
-db 09Eh,0D6h,047h,00h,0A8h,0D6h,047h,00h,0CDh,0D6h,047h,00h,021h,0D7h,047h,00h
-db 05Ah,0D7h,047h,00h,08Bh,0D7h,047h,00h,0E1h,0D7h,047h,00h,013h,0D8h,047h,00h
-db 045h,0D8h,047h,00h,0Bh,0DAh,047h,00h,071h,0DAh,047h,00h,0ECh,0DAh,047h,00h
-db 067h,0DBh,047h,00h,04Bh,0DCh,047h,00h,02Fh,0DDh,047h,00h,075h,0DDh,047h,00h
-db 0BBh,0DDh,047h,00h,0E6h,0DDh,047h,00h,09Ah,0DEh,047h,00h,0C8h,0DEh,047h,00h
-db 040h,0DFh,047h,00h
+dd offset @@opcode_0191
+dd offset @@opcode_01A1
+dd offset @@opcode_01AB
+dd offset @@opcode_01AD
+dd offset @@opcode_01B2
+dd offset @@opcode_01B4
+dd offset @@opcode_01B5
+dd offset @@opcode_01B6
+dd offset @@opcode_01B7
+dd offset @@opcode_01B9
+dd offset @@opcode_01BB
+dd offset @@opcode_01BC
+dd offset @@opcode_01BD
+dd offset @@opcode_01C0
+dd offset @@opcode_01C1
+dd offset @@opcode_01C2
+dd offset @@opcode_01C3
+dd offset @@opcode_01C4
+dd offset @@opcode_01C5
+dd offset @@opcode_01C7
+dd offset @@opcode_01C8
+dd offset @@opcode_01E3
+dd offset @@opcode_01E4
+dd offset @@opcode_01E5
+dd offset @@opcode_01E7
+dd offset @@opcode_01E8
+dd offset @@opcode_01E9
+dd offset @@opcode_01EA
+dd offset @@opcode_01EB
+dd offset @@opcode_01EC
+dd offset @@opcode_01F0
+dd offset @@opcode_01F3
+dd offset @@opcode_default_04
 @@opcode_xlat_table_04:
 db 00h,01h,021h,021h,021h,021h,021h,021h,021h,021h,021h,021h,021h,021h,021h,021h
 db 021h,02h,02h,02h,02h,02h,02h,02h,02h,02h,02h,03h,03h,04h,04h,04h

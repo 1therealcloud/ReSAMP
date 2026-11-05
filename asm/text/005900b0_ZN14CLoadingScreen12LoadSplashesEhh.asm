@@ -13,7 +13,7 @@ extern _ZN9CTxdStore14PushCurrentTxdEv:near
 extern _ZN9CTxdStore6AddRefEi:near
 extern _ZN9CTxdStore7LoadTxdEiPKc:near
 extern __ftol2:near
-extern __imp_QueryPerformanceCounter:byte
+extern __imp__QueryPerformanceCounter@4:byte
 extern _rand:near
 extern _srand:near
 extern aEax:byte
@@ -66,7 +66,7 @@ cmp eax, 0Fh
 jl short loc_5900f0
 lea eax, [esp + 010h]
 push eax
-call dword ptr ds:[__imp_QueryPerformanceCounter]
+call dword ptr ds:[__imp__QueryPerformanceCounter@4]
 mov ecx, dword ptr [esp + 010h]
 push ecx
 call near ptr _srand

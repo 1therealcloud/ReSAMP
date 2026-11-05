@@ -25,7 +25,8 @@ push edi
 lea ecx, [ebp - 4]
 cmp ecx, 3
 db 0Fh,087h,00h,01h,00h,00h ; ja 0x754c57
-db 0FFh,024h,08Dh,064h,04Ch,075h,00h ; jmp dword ptr [ecx*4 + 0x754c64]
+db 0FFh,024h,08Dh ; jmp dword ptr [ecx*4 + 0x754c64]
+dd offset loc_754c64
 loc_754b5e:
 mov esi, dword ptr [esp + 01Ch]
 test esi, esi
@@ -125,10 +126,23 @@ pop edi
 pop esi
 pop ebp
 ret
-db 08Bh,0FFh
+mov edi, edi
 loc_754c64:
 dd offset loc_754b5e
-db 0A0h,04Bh,075h,00h,0E4h,04Bh,075h,00h,017h,04Ch,075h,00h,090h,090h,090h,090h
-db 090h,090h,090h,090h,090h,090h,090h,090h
+dd offset loc_754ba0
+dd offset loc_754be4
+dd offset loc_754c17
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
 .text ends
 end

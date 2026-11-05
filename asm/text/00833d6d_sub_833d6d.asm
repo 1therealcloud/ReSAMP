@@ -4,7 +4,7 @@ option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
 extern ___crtInitCritSecAndSpinCount:near
-extern __imp_EnterCriticalSection:byte
+extern __imp__EnterCriticalSection@4:byte
 extern __lock:near
 extern __unlock:near
 extern unk_c9c300:byte
@@ -57,7 +57,7 @@ loc_833dcc:
 mov eax, dword ptr [ebx]
 lea eax, [eax + edi*1 + 0Ch]
 push eax
-call dword ptr ds:[__imp_EnterCriticalSection]
+call dword ptr ds:[__imp__EnterCriticalSection@4]
 xor eax, eax
 inc eax
 loc_833ddc:

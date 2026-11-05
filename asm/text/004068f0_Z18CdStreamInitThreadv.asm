@@ -4,14 +4,14 @@ option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
 extern _StreamReaderThread:near
-extern __imp_CreateSemaphoreA:byte
-extern __imp_CreateThread:byte
-extern __imp_GetCurrentThread:byte
-extern __imp_GetThreadPriority:byte
-extern __imp_LocalAlloc:byte
-extern __imp_ResumeThread:byte
-extern __imp_SetLastError:byte
-extern __imp_SetThreadPriority:byte
+extern __imp__CreateSemaphoreA@16:byte
+extern __imp__CreateThread@24:byte
+extern __imp__GetCurrentThread@0:byte
+extern __imp__GetThreadPriority@4:byte
+extern __imp__LocalAlloc@8:byte
+extern __imp__ResumeThread@4:byte
+extern __imp__SetLastError@4:byte
+extern __imp__SetThreadPriority@8:byte
 extern _printf:near
 extern _requestQueue:byte
 extern _requestQueueHead:byte
@@ -39,9 +39,9 @@ push ebx
 push esi
 push edi
 push 0
-call dword ptr ds:[__imp_SetLastError]
+call dword ptr ds:[__imp__SetLastError@4]
 mov eax, dword ptr ds:[_streamCount]
-mov ebx, dword ptr ds:[__imp_CreateSemaphoreA]
+mov ebx, dword ptr ds:[__imp__CreateSemaphoreA@16]
 xor edi, edi
 test eax, eax
 jle short loc_406935
@@ -66,7 +66,7 @@ loc_406935:
 lea edx, [eax*4 + 4]
 push edx
 push 040h
-call dword ptr ds:[__imp_LocalAlloc]
+call dword ptr ds:[__imp__LocalAlloc@8]
 push offset semaphoreName
 mov dword ptr ds:[_requestQueue], eax
 mov eax, dword ptr ds:[_streamCount]
@@ -105,7 +105,7 @@ push 0
 push offset _StreamReaderThread
 push 010000h
 push 0
-call dword ptr ds:[__imp_CreateThread]
+call dword ptr ds:[__imp__CreateThread@24]
 test eax, eax
 mov dword ptr ds:[_streamingThread], eax
 jne short loc_4069e5
@@ -118,16 +118,16 @@ pop esi
 pop ebx
 ret
 loc_4069e5:
-call dword ptr ds:[__imp_GetCurrentThread]
+call dword ptr ds:[__imp__GetCurrentThread@0]
 push eax
-call dword ptr ds:[__imp_GetThreadPriority]
+call dword ptr ds:[__imp__GetThreadPriority@4]
 mov ecx, dword ptr ds:[_streamingThread]
 push eax
 push ecx
-call dword ptr ds:[__imp_SetThreadPriority]
+call dword ptr ds:[__imp__SetThreadPriority@8]
 mov edx, dword ptr ds:[_streamingThread]
 push edx
-call dword ptr ds:[__imp_ResumeThread]
+call dword ptr ds:[__imp__ResumeThread@4]
 pop edi
 pop esi
 pop ebx

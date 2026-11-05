@@ -142,7 +142,8 @@ db 0Fh,085h,030h,01h,00h,00h ; jne 0x58b84d
 mov eax, dword ptr ds:[_ZN4CHud18m_HelpMessageStateE]
 cmp eax, edi
 db 0Fh,087h,0Ch,01h,00h,00h ; ja 0x58b836
-db 0FFh,024h,085h,050h,0C0h,058h,00h ; jmp dword ptr [eax*4 + 0x58c050]
+db 0FFh,024h,085h ; jmp dword ptr [eax*4 + 0x58c050]
+dd offset loc_58c050
 loc_58b731:
 push 0190h
 xor ebx, ebx
@@ -222,7 +223,8 @@ db 0Fh,084h,0E3h,07h,00h,00h ; je 0x58c047
 dec eax
 cmp eax, 3
 db 0Fh,087h,095h,01h,00h,00h ; ja 0x58ba03
-db 0FFh,024h,085h,064h,0C0h,058h,00h ; jmp dword ptr [eax*4 + 0x58c064]
+db 0FFh,024h,085h ; jmp dword ptr [eax*4 + 0x58c064]
+dd offset loc_58c064
 loc_58b875:
 mov al, byte ptr ds:[unk_b6f065]
 test al, al
@@ -768,13 +770,29 @@ pop ebp
 pop ebx
 add esp, 018h
 ret
-db 090h
+nop
 loc_58c050:
 dd offset loc_58b731
-db 026h,0B8h,058h,00h,026h,0B8h,058h,00h,026h,0B8h,058h,00h,026h,0B8h,058h,00h
+dd offset loc_58b826
+dd offset loc_58b826
+dd offset loc_58b826
+dd offset loc_58b826
 loc_58c064:
 dd offset loc_58b99c
-db 075h,0B8h,058h,00h,0D4h,0B8h,058h,00h,026h,0B9h,058h,00h,090h,090h,090h,090h
-db 090h,090h,090h,090h,090h,090h,090h,090h
+dd offset loc_58b875
+dd offset loc_58b8d4
+dd offset loc_58b926
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
 .text ends
 end

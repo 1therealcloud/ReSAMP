@@ -182,7 +182,8 @@ mov dword ptr [esi + 0CCh], edi
 mov byte ptr [esi + 0127h], dl
 mov byte ptr [esi + 0126h], bl
 db 077h,029h ; ja 0x7e2183
-db 0FFh,024h,085h,0CCh,021h,07Eh,00h ; jmp dword ptr [eax*4 + 0x7e21cc]
+db 0FFh,024h,085h ; jmp dword ptr [eax*4 + 0x7e21cc]
+dd offset loc_7e21cc
 loc_7e2161:
 mov byte ptr [esi + 012Ah], 1
 jmp short loc_7e2183
@@ -223,10 +224,22 @@ pop ebp
 pop ebx
 add esp, 018h
 ret
-db 08Bh,0FFh
+mov edi, edi
 loc_7e21cc:
 dd offset loc_7e2161
-db 083h,021h,07Eh,00h,06Ah,021h,07Eh,00h,061h,021h,07Eh,00h,073h,021h,07Eh,00h
-db 083h,021h,07Eh,00h,07Ch,021h,07Eh,00h,090h,090h,090h,090h,090h,090h,090h,090h
+dd offset loc_7e2183
+dd offset loc_7e216a
+dd offset loc_7e2161
+dd offset loc_7e2173
+dd offset loc_7e2183
+dd offset loc_7e217c
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
 .text ends
 end

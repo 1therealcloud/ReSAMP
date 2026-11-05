@@ -25,7 +25,8 @@ cmp eax, 0Ch
 db 077h,06Dh ; ja 0x6098b6
 db 0Fh,0B6h,088h ; movzx ecx, byte ptr [eax + 0x6098dc]
 dd offset loc_6098dc
-db 0FFh,024h,08Dh,0C4h,098h,060h,00h ; jmp dword ptr [ecx*4 + 0x6098c4]
+db 0FFh,024h,08Dh ; jmp dword ptr [ecx*4 + 0x6098c4]
+dd offset loc_6098c4
 loc_609857:
 push 0
 push 0
@@ -65,11 +66,14 @@ loc_6098b6:
 mov ecx, offset TheCamera
 call near ptr _ZN7CCamera21ClearPlayerWeaponModeEv
 ret 4
-db 090h
+nop
 loc_6098c4:
 dd offset loc_609890
-db 07Dh,098h,060h,00h,057h,098h,060h,00h,06Ah,098h,060h,00h,0A3h,098h,060h,00h
-db 0B6h,098h,060h,00h
+dd offset loc_60987d
+dd offset loc_609857
+dd offset loc_60986a
+dd offset loc_6098a3
+dd offset loc_6098b6
 loc_6098dc:
 db 00h,05h,05h,01h,02h,03h,05h,05h,05h,05h,05h,05h,04h,090h,090h,090h
 db 090h,090h,090h,090h

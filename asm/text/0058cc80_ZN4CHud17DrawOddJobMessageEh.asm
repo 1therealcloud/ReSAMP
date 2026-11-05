@@ -314,7 +314,8 @@ db 0Fh,08Ah,0Eh,02h,00h,00h ; jp 0x58d222
 movsx eax, word ptr ds:[unk_bab1e0]
 cmp eax, 3
 db 0Fh,087h,06h,01h,00h,00h ; ja 0x58d12a
-db 0FFh,024h,085h,024h,0D2h,058h,00h ; jmp dword ptr [eax*4 + 0x58d224]
+db 0FFh,024h,085h ; jmp dword ptr [eax*4 + 0x58d224]
+dd offset loc_58d224
 loc_58d02b:
 mov dword ptr ds:[unk_baa39c], 043BE0000h
 mov word ptr ds:[unk_bab1e0], 1
@@ -440,10 +441,23 @@ call near ptr _ZN5CFont11PrintStringEffPc
 add esp, 0Ch
 loc_58d222:
 ret
-db 090h
+nop
 loc_58d224:
 dd offset loc_58d02b
-db 043h,0D0h,058h,00h,0A3h,0D0h,058h,00h,0DDh,0D0h,058h,00h,090h,090h,090h,090h
-db 090h,090h,090h,090h,090h,090h,090h,090h
+dd offset loc_58d043
+dd offset loc_58d0a3
+dd offset loc_58d0dd
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
 .text ends
 end

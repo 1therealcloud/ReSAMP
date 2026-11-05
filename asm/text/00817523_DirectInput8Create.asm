@@ -18,20 +18,35 @@ public loc_8175e0
 .text segment byte public use32 'CODE'
 DirectInput8Create:
 jmp dword ptr ds:[__imp_DirectInput8Create]
-db 0CCh,0CCh,0CCh,0CCh,0CCh,0CCh,0CCh
+int 3
+int 3
+int 3
+int 3
+int 3
+int 3
+int 3
 DIMouseDataObjectFormat:
-dd offset GUID_XAxis
-db 00h,00h,00h,00h,03h,0FFh,0FFh,00h,00h,00h,00h,00h,0F4h,087h,085h,00h
-db 04h,00h,00h,00h,03h,0FFh,0FFh,00h,00h,00h,00h,00h,0E4h,087h,085h,00h
-db 08h,00h,00h,00h,03h,0FFh,0FFh,080h,00h,00h,00h,00h,00h,00h,00h,00h
-db 0Ch,00h,00h,00h,0Ch,0FFh,0FFh,00h,00h,00h,00h,00h,00h,00h,00h,00h
-db 0Dh,00h,00h,00h,0Ch,0FFh,0FFh,00h,00h,00h,00h,00h,00h,00h,00h,00h
-db 0Eh,00h,00h,00h,0Ch,0FFh,0FFh,080h,00h,00h,00h,00h,00h,00h,00h,00h
-db 0Fh,00h,00h,00h,0Ch,0FFh,0FFh,080h,00h,00h,00h,00h,00h,00h,00h,00h
-db 010h,00h,00h,00h,0Ch,0FFh,0FFh,080h,00h,00h,00h,00h,00h,00h,00h,00h
-db 011h,00h,00h,00h,0Ch,0FFh,0FFh,080h,00h,00h,00h,00h,00h,00h,00h,00h
-db 012h,00h,00h,00h,0Ch,0FFh,0FFh,080h,00h,00h,00h,00h,00h,00h,00h,00h
-db 013h,00h,00h,00h,0Ch,0FFh,0FFh,080h,00h,00h,00h,00h
+add al, 088h
+test dword ptr [eax], eax
+add byte ptr [eax], al
+add byte ptr [eax], al
+add edi, edi
+inc dword ptr [eax]
+add byte ptr [eax], al
+add byte ptr [eax], al
+hlt
+xchg dword ptr [ebp + 0400h], eax
+add byte ptr [ebx], al
+db 0FFh,0FFh,00h,00h,00h,00h,00h,0E4h,087h,085h,00h,08h,00h,00h,00h,03h
+db 0FFh,0FFh,080h,00h,00h,00h,00h,00h,00h,00h,00h,0Ch,00h,00h,00h,0Ch
+db 0FFh,0FFh,00h,00h,00h,00h,00h,00h,00h,00h,00h,0Dh,00h,00h,00h,0Ch
+db 0FFh,0FFh,00h,00h,00h,00h,00h,00h,00h,00h,00h,0Eh,00h,00h,00h,0Ch
+db 0FFh,0FFh,080h,00h,00h,00h,00h,00h,00h,00h,00h,0Fh,00h,00h,00h,0Ch
+db 0FFh,0FFh,080h,00h,00h,00h,00h,00h,00h,00h,00h,010h,00h,00h,00h,0Ch
+db 0FFh,0FFh,080h,00h,00h,00h,00h,00h,00h,00h,00h,011h,00h,00h,00h,0Ch
+db 0FFh,0FFh,080h,00h,00h,00h,00h,00h,00h,00h,00h,012h,00h,00h,00h,0Ch
+db 0FFh,0FFh,080h,00h,00h,00h,00h,00h,00h,00h,00h,013h,00h,00h,00h,0Ch
+db 0FFh,0FFh,080h,00h,00h,00h,00h
 loc_8175e0:
 dd offset GUID_XAxis
 db 00h,00h,00h,00h,03h,0FFh,0FFh,080h,00h,01h,00h,00h

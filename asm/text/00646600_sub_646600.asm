@@ -19,7 +19,8 @@ mov edx, dword ptr [esp + 8]
 add eax, -8
 cmp eax, 3
 db 077h,025h ; ja 0x646634
-db 0FFh,024h,085h,064h,066h,064h,00h ; jmp dword ptr [eax*4 + 0x646664]
+db 0FFh,024h,085h ; jmp dword ptr [eax*4 + 0x646664]
+dd offset loc_646664
 loc_646616:
 mov dword ptr [edx], 017Ch
 jmp short loc_646634
@@ -43,10 +44,23 @@ call near ptr _ZN17CVehicleAnimGroup8GetGroupEi
 mov ecx, dword ptr [esp + 4]
 mov dword ptr [ecx], eax
 ret 8
-db 08Dh,049h,00h
+db 08Dh,049h,00h ; lea ecx, [ecx]
 loc_646664:
 dd offset loc_646626
-db 02Eh,066h,064h,00h,016h,066h,064h,00h,01Eh,066h,064h,00h,090h,090h,090h,090h
-db 090h,090h,090h,090h,090h,090h,090h,090h
+dd offset loc_64662e
+dd offset loc_646616
+dd offset loc_64661e
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
 .text ends
 end

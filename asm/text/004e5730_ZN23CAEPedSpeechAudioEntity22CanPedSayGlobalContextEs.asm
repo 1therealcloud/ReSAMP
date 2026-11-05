@@ -42,7 +42,8 @@ db 07Ch,02Bh ; jl 0x4e578a
 movsx ecx, di
 cmp ecx, 4
 db 077h,023h ; ja 0x4e578a
-db 0FFh,024h,08Dh,0E8h,057h,04Eh,00h ; jmp dword ptr [ecx*4 + 0x4e57e8]
+db 0FFh,024h,08Dh ; jmp dword ptr [ecx*4 + 0x4e57e8]
+dd offset loc_4e57e8
 loc_4e576e:
 movsx edx, word ptr [esi + 094h]
 movsx ecx, ax
@@ -82,10 +83,16 @@ pop edi
 mov al, 1
 pop esi
 ret 4
-db 090h
+nop
 loc_4e57e8:
 dd offset loc_4e576e
-db 091h,057h,04Eh,00h,0ABh,057h,04Eh,00h,0C6h,057h,04Eh,00h,08Ah,057h,04Eh,00h
-db 090h,090h,090h,090h
+dd offset loc_4e5791
+dd offset loc_4e57ab
+dd offset loc_4e57c6
+dd offset loc_4e578a
+nop
+nop
+nop
+nop
 .text ends
 end

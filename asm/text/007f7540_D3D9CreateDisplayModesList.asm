@@ -75,7 +75,8 @@ db 077h,01Eh ; ja 0x7f75d4
 xor edx, edx
 db 08Ah,090h ; mov dl, byte ptr [eax + 0x7f7714]
 dd offset loc_7f7714
-db 0FFh,024h,095h,0Ch,077h,07Fh,00h ; jmp dword ptr [edx*4 + 0x7f770c]
+db 0FFh,024h,095h ; jmp dword ptr [edx*4 + 0x7f770c]
+dd offset loc_7f770c
 loc_7f75c5:
 mov dword ptr [ecx + 010h], esi
 mov dword ptr ds:[_NumDisplayModes], 1
@@ -192,10 +193,10 @@ pop ebp
 pop ebx
 add esp, 0Ch
 ret
-db 090h
+nop
 loc_7f770c:
 dd offset loc_7f75c5
-db 0D4h,075h,07Fh,00h
+dd offset loc_7f75d4
 loc_7f7714:
 db 00h,00h,00h,00h,00h,01h,01h,01h,01h,01h,01h,01h,01h,01h,00h,090h
 db 090h,090h,090h,090h,090h,090h,090h,090h,090h,090h,090h,090h

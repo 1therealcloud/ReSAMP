@@ -251,7 +251,8 @@ loc_5b8916:
 lea ecx, [esi - 2]
 cmp ecx, 0Ch
 db 0Fh,087h,0E7h,00h,00h,00h ; ja 0x5b8a09
-db 0FFh,024h,08Dh,094h,08Ah,05Bh,00h ; jmp dword ptr [ecx*4 + 0x5b8a94]
+db 0FFh,024h,08Dh ; jmp dword ptr [ecx*4 + 0x5b8a94]
+dd offset loc_5b8a94
 loc_5b8929:
 push eax
 call near ptr _ZN11CFileLoader18LoadObjectInstanceEPKc
@@ -402,12 +403,28 @@ pop ebp
 pop ebx
 pop ecx
 ret
-db 090h
+nop
 loc_5b8a94:
 dd offset loc_5b8929
-db 09h,08Ah,05Bh,00h,04Bh,089h,05Bh,00h,056h,089h,05Bh,00h,061h,089h,05Bh,00h
-db 08Fh,089h,05Bh,00h,087h,089h,05Bh,00h,07Fh,089h,05Bh,00h,0E3h,089h,05Bh,00h
-db 0EBh,089h,05Bh,00h,0F8h,089h,05Bh,00h,00h,08Ah,05Bh,00h,074h,089h,05Bh,00h
-db 090h,090h,090h,090h,090h,090h,090h,090h
+dd offset loc_5b8a09
+dd offset loc_5b894b
+dd offset loc_5b8956
+dd offset loc_5b8961
+dd offset loc_5b898f
+dd offset loc_5b8987
+dd offset loc_5b897f
+dd offset loc_5b89e3
+dd offset loc_5b89eb
+dd offset loc_5b89f8
+dd offset loc_5b8a00
+dd offset loc_5b8974
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
 .text ends
 end

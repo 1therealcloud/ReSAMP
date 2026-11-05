@@ -67,7 +67,8 @@ cmp ecx, 0FDh
 db 0Fh,087h,081h,01h,00h,00h ; ja 0x5cc45d
 db 0Fh,0B6h,089h ; movzx ecx, byte ptr [ecx + 0x5cc504]
 dd offset loc_5cc504
-db 0FFh,024h,08Dh,0C4h,0C4h,05Ch,00h ; jmp dword ptr [ecx*4 + 0x5cc4c4]
+db 0FFh,024h,08Dh ; jmp dword ptr [ecx*4 + 0x5cc4c4]
+dd offset loc_5cc4c4
 loc_5cc2ea:
 call near ptr ?get_soi@D3DX@@YGHPAUjpeg_decompress_struct@1@@Z
 test al, al
@@ -221,13 +222,24 @@ pop esi
 mov eax, 2
 pop ebx
 ret
-db 090h
+nop
 loc_5cc4c4:
 dd offset loc_5cc417
-db 0FDh,0C2h,05Ch,00h,012h,0C3h,05Ch,00h,05Ah,0C3h,05Ch,00h,081h,0C3h,05Ch,00h
-db 02Ah,0C3h,05Ch,00h,042h,0C3h,05Ch,00h,041h,0C4h,05Ch,00h,0EAh,0C2h,05Ch,00h
-db 0A0h,0C4h,05Ch,00h,084h,0C4h,05Ch,00h,09Dh,0C3h,05Ch,00h,0B7h,0C3h,05Ch,00h
-db 0D3h,0C3h,05Ch,00h,0F7h,0C3h,05Ch,00h,05Dh,0C4h,05Ch,00h
+dd offset loc_5cc2fd
+dd offset loc_5cc312
+dd offset loc_5cc35a
+dd offset loc_5cc381
+dd offset loc_5cc32a
+dd offset loc_5cc342
+dd offset loc_5cc441
+dd offset loc_5cc2ea
+dd offset loc_5cc4a0
+dd offset loc_5cc484
+dd offset loc_5cc39d
+dd offset loc_5cc3b7
+dd offset loc_5cc3d3
+dd offset loc_5cc3f7
+dd offset loc_5cc45d
 loc_5cc504:
 db 00h,0Fh,0Fh,0Fh,0Fh,0Fh,0Fh,0Fh,0Fh,0Fh,0Fh,0Fh,0Fh,0Fh,0Fh,0Fh
 db 0Fh,0Fh,0Fh,0Fh,0Fh,0Fh,0Fh,0Fh,0Fh,0Fh,0Fh,0Fh,0Fh,0Fh,0Fh,0Fh

@@ -71,7 +71,8 @@ mov eax, 5
 push ebx
 cmp edi, eax
 db 0Fh,087h,0E4h,00h,00h,00h ; ja 0x811ddd
-db 0FFh,024h,0BDh,0E4h,01Dh,081h,00h ; jmp dword ptr [edi*4 + 0x811de4]
+db 0FFh,024h,0BDh ; jmp dword ptr [edi*4 + 0x811de4]
+dd offset loc_811de4
 loc_811d00:
 pop ebx
 mov dword ptr [esi + 014h], 1
@@ -170,7 +171,14 @@ pop ebp
 ret
 loc_811de4:
 dd offset loc_811d00
-db 0Eh,01Dh,081h,00h,01Ch,01Dh,081h,00h,031h,01Dh,081h,00h,077h,01Dh,081h,00h
-db 081h,01Dh,081h,00h,090h,090h,090h,090h
+dd offset loc_811d0e
+dd offset loc_811d1c
+dd offset loc_811d31
+dd offset loc_811d77
+dd offset loc_811d81
+nop
+nop
+nop
+nop
 .text ends
 end

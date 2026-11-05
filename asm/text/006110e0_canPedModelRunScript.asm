@@ -75,7 +75,8 @@ cmp eax, 059h
 db 0Fh,087h,0D4h,00h,00h,00h ; ja 0x61123a
 db 0Fh,0B6h,088h ; movzx ecx, byte ptr [eax + 0x611254]
 dd offset loc_611254
-db 0FFh,024h,08Dh,04Ch,012h,061h,00h ; jmp dword ptr [ecx*4 + 0x61124c]
+db 0FFh,024h,08Dh ; jmp dword ptr [ecx*4 + 0x61124c]
+dd offset loc_61124c
 loc_611174:
 pop edi
 pop ebx
@@ -118,7 +119,8 @@ cmp eax, 0AAh
 db 077h,058h ; ja 0x61123a
 db 0Fh,0B6h,090h ; movzx edx, byte ptr [eax + 0x6112b8]
 dd offset loc_6112b8
-db 0FFh,024h,095h,0B0h,012h,061h,00h ; jmp dword ptr [edx*4 + 0x6112b0]
+db 0FFh,024h,095h ; jmp dword ptr [edx*4 + 0x6112b0]
+dd offset loc_6112b0
 loc_6111f0:
 push offset aStripm
 push esi
@@ -142,7 +144,8 @@ cmp eax, 0D4h
 db 0Fh,087h,048h,0FFh,0FFh,0FFh ; ja 0x611174
 db 0Fh,0B6h,090h ; movzx edx, byte ptr [eax + 0x61136c]
 dd offset loc_61136c
-db 0FFh,024h,095h,064h,013h,061h,00h ; jmp dword ptr [edx*4 + 0x611364]
+db 0FFh,024h,095h ; jmp dword ptr [edx*4 + 0x611364]
+dd offset loc_611364
 loc_61123a:
 pop edi
 pop ebx
@@ -156,10 +159,10 @@ pop ebx
 sete al
 pop esi
 ret
-db 08Bh,0FFh
+mov edi, edi
 loc_61124c:
 dd offset loc_611174
-db 03Ah,012h,061h,00h
+dd offset loc_61123a
 loc_611254:
 db 00h,01h,01h,01h,01h,01h,01h,01h,00h,01h,00h,01h,01h,01h,01h,01h
 db 01h,01h,01h,01h,01h,01h,01h,01h,01h,01h,01h,01h,00h,01h,01h,01h
@@ -169,7 +172,7 @@ db 01h,01h,01h,01h,01h,01h,01h,01h,01h,01h,01h,01h,01h,01h,01h,00h
 db 01h,00h,01h,01h,01h,01h,00h,01h,01h,00h,08Bh,0FFh
 loc_6112b0:
 dd offset loc_611174
-db 03Ah,012h,061h,00h
+dd offset loc_61123a
 loc_6112b8:
 db 00h,01h,01h,01h,01h,01h,01h,01h,01h,01h,01h,01h,01h,01h,01h,01h
 db 01h,01h,01h,01h,01h,01h,01h,01h,01h,01h,01h,01h,01h,01h,01h,01h
@@ -184,7 +187,7 @@ db 01h,01h,01h,01h,01h,01h,01h,01h,01h,01h,01h,01h,01h,00h,01h,00h
 db 01h,01h,01h,01h,01h,01h,01h,01h,01h,00h,00h,090h
 loc_611364:
 dd offset loc_61123a
-db 074h,011h,061h,00h
+dd offset loc_611174
 loc_61136c:
 db 00h,01h,01h,01h,01h,01h,01h,01h,00h,01h,01h,01h,01h,01h,01h,01h
 db 01h,01h,01h,01h,01h,01h,01h,00h,01h,01h,01h,01h,01h,01h,01h,01h

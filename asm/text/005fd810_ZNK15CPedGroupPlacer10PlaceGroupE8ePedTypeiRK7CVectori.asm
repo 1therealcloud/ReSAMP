@@ -17,7 +17,8 @@ _ZNK15CPedGroupPlacer10PlaceGroupE8ePedTypeiRK7CVectori:
 mov eax, dword ptr [esp + 010h]
 cmp eax, 5
 db 077h,026h ; ja 0x5fd83f
-db 0FFh,024h,085h,048h,0D8h,05Fh,00h ; jmp dword ptr [eax*4 + 0x5fd848]
+db 0FFh,024h,085h ; jmp dword ptr [eax*4 + 0x5fd848]
+dd offset loc_5fd848
 loc_5fd820:
 mov dword ptr [esp + 010h], eax
 jmp near ptr _ZNK15CPedGroupPlacer19PlaceFormationGroupE8ePedTypeiRK7CVectori
@@ -30,10 +31,13 @@ jmp near ptr _ZNK15CPedGroupPlacer16PlaceRandomGroupE8ePedTypeiRK7CVectori
 loc_5fd83f:
 mov al, byte ptr [esp + 0Ch]
 ret 010h
-db 08Bh,0FFh
+mov edi, edi
 loc_5fd848:
 dd offset loc_5fd820
-db 020h,0D8h,05Fh,00h,029h,0D8h,05Fh,00h,029h,0D8h,05Fh,00h,03Fh,0D8h,05Fh,00h
-db 032h,0D8h,05Fh,00h
+dd offset loc_5fd820
+dd offset loc_5fd829
+dd offset loc_5fd829
+dd offset loc_5fd83f
+dd offset loc_5fd832
 .text ends
 end

@@ -3,7 +3,7 @@
 option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
-extern __imp_GetProcAddress:byte
+extern __imp__GetProcAddress@8:byte
 extern aThequicktimedi:byte
 extern a_callcompone_0:byte
 extern a_callcomponent:byte
@@ -20,7 +20,7 @@ public loc_81975d
 sub_819700:
 mov eax, dword ptr ds:[unk_c9abdc]
 push esi
-mov esi, dword ptr ds:[__imp_GetProcAddress]
+mov esi, dword ptr ds:[__imp__GetProcAddress@8]
 push offset a_callcomponent
 push eax
 call esi

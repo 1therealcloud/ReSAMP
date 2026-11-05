@@ -116,7 +116,8 @@ mov dword ptr [esp + 034h], edx
 db 077h,021h ; ja 0x486e54
 db 0Fh,0B6h,088h ; movzx ecx, byte ptr [eax + 0x4870b0]
 dd offset loc_4870b0
-db 0FFh,024h,08Dh,0A8h,070h,048h,00h ; jmp dword ptr [ecx*4 + 0x4870a8]
+db 0FFh,024h,08Dh ; jmp dword ptr [ecx*4 + 0x4870a8]
+dd offset loc_4870a8
 loc_486e41:
 push esi
 call near ptr _ZN11CTheScripts12IsPedStoppedEP4CPed
@@ -217,7 +218,8 @@ cmp eax, 017h
 db 077h,02Bh ; ja 0x486fb9
 db 0Fh,0B6h,080h ; movzx eax, byte ptr [eax + 0x4870d8]
 dd offset loc_4870d8
-db 0FFh,024h,085h,0C8h,070h,048h,00h ; jmp dword ptr [eax*4 + 0x4870c8]
+db 0FFh,024h,085h ; jmp dword ptr [eax*4 + 0x4870c8]
+dd offset loc_4870c8
 loc_486f9c:
 mov eax, dword ptr [esi + 046Ch]
 test ah, 1
@@ -308,13 +310,15 @@ add esp, 02Ch
 ret 4
 loc_4870a8:
 dd offset loc_486e41
-db 054h,06Eh,048h,00h
+dd offset loc_486e54
 loc_4870b0:
 db 00h,00h,00h,01h,01h,01h,01h,01h,01h,01h,01h,01h,01h,01h,01h,01h
 db 01h,01h,00h,00h,00h,08Dh,049h,00h
 loc_4870c8:
 dd offset loc_486fb4
-db 09Ch,06Fh,048h,00h,0A9h,06Fh,048h,00h,0B9h,06Fh,048h,00h
+dd offset loc_486f9c
+dd offset loc_486fa9
+dd offset loc_486fb9
 loc_4870d8:
 db 00h,01h,02h,00h,01h,02h,03h,03h,03h,03h,03h,03h,03h,03h,03h,03h
 db 03h,03h,00h,01h,02h,00h,01h,02h

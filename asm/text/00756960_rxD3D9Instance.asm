@@ -360,7 +360,8 @@ mov eax, dword ptr [eax + 024h]
 add eax, -2
 cmp eax, 4
 db 077h,02Ah ; ja 0x756ccd
-db 0FFh,024h,085h,074h,06Dh,075h,00h ; jmp dword ptr [eax*4 + 0x756d74]
+db 0FFh,024h,085h ; jmp dword ptr [eax*4 + 0x756d74]
+dd offset loc_756d74
 loc_756caa:
 shr ebx, 1
 mov dword ptr [ebp + 01Ch], ebx
@@ -451,7 +452,17 @@ add esp, 01Ch
 ret
 loc_756d74:
 dd offset loc_756caa
-db 0B1h,06Ch,075h,00h,0B7h,06Ch,075h,00h,0C5h,06Ch,075h,00h,0C5h,06Ch,075h,00h
-db 090h,090h,090h,090h,090h,090h,090h,090h
+dd offset loc_756cb1
+dd offset loc_756cb7
+dd offset loc_756cc5
+dd offset loc_756cc5
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
 .text ends
 end

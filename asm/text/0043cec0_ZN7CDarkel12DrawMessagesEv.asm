@@ -70,7 +70,8 @@ movzx eax, word ptr ds:[_ZN7CDarkel6StatusE]
 dec eax
 cmp eax, 3
 db 0Fh,087h,0E9h,02h,00h,00h ; ja 0x43d1ca
-db 0FFh,024h,085h,0D0h,0D1h,043h,00h ; jmp dword ptr [eax*4 + 0x43d1d0]
+db 0FFh,024h,085h ; jmp dword ptr [eax*4 + 0x43d1d0]
+dd offset loc_43d1d0
 loc_43cee8:
 mov al, byte ptr ds:[_ZN7CDarkel25bStandardSoundAndMessagesE]
 mov edx, dword ptr ds:[_ZN7CDarkel17TimeOfFrenzyStartE]
@@ -290,6 +291,8 @@ ret
 mov edi, edi
 loc_43d1d0:
 dd offset loc_43cee8
-db 090h,0D1h,043h,00h,0CAh,0D1h,043h,00h,0E8h,0CEh,043h,00h
+dd offset loc_43d190
+dd offset loc_43d1ca
+dd offset loc_43cee8
 .text ends
 end

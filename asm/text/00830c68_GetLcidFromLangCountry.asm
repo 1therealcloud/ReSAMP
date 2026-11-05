@@ -3,8 +3,8 @@
 option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
-extern EnumSystemLocalesA:byte
 extern _GetPrimaryLen:near
+extern __imp__EnumSystemLocalesA@8:byte
 extern _strlen:near
 extern sub_830940:near
 extern unk_c9af04:byte
@@ -49,7 +49,7 @@ mov dword ptr ds:[unk_c9af1c], eax
 loc_830cc6:
 push 1
 push offset sub_830940
-call dword ptr ds:[EnumSystemLocalesA]
+call dword ptr ds:[__imp__EnumSystemLocalesA@8]
 mov eax, dword ptr ds:[unk_c9af04]
 test ah, 1
 je short loc_830ce6

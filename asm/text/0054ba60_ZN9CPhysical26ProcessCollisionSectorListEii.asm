@@ -254,7 +254,8 @@ dec ebp
 cmp ebp, 3
 mov dword ptr [esp + 0A8h], ebp
 db 077h,026h ; ja 0x54bb83
-db 0FFh,024h,0ADh,0E0h,0CFh,054h,00h ; jmp dword ptr [ebp*4 + 0x54cfe0]
+db 0FFh,024h,0ADh ; jmp dword ptr [ebp*4 + 0x54cfe0]
+dd offset jpt_54BB5D
 loc_54bb64:
 mov edx, dword ptr [esp + 08Ch]
 jmp short loc_54bb7f
@@ -1896,9 +1897,11 @@ pop ebx
 mov dword ptr fs:[0], ecx
 add esp, 01E0h
 ret 8
-db 08Bh,0FFh
+mov edi, edi
 jpt_54BB5D:
 dd offset loc_54bb7c
-db 073h,0BBh,054h,00h,06Dh,0BBh,054h,00h,064h,0BBh,054h,00h
+dd offset loc_54bb73
+dd offset loc_54bb6d
+dd offset loc_54bb64
 .text ends
 end

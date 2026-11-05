@@ -219,6 +219,6 @@ movlpd qword ptr [esp + 4], xmm0
 fld qword ptr [esp + 4]
 add esp, 010h
 ret
-db 08Dh,049h,00h
+db 08Dh,049h,00h ; lea ecx, [ecx]
 .text ends
 end

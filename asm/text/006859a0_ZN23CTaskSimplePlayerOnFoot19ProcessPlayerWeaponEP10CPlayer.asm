@@ -948,7 +948,8 @@ mov ecx, dword ptr [edx]
 dec ecx
 cmp ecx, 3
 ja near ptr def_6862CD
-db 0FFh,024h,08Dh,0B0h,072h,068h,00h ; jmp dword ptr [ecx*4 + 0x6872b0]
+db 0FFh,024h,08Dh ; jmp dword ptr [ecx*4 + 0x6872b0]
+dd offset jpt_6862CD
 loc_6862d4:
 mov eax, dword ptr [esi + 071Ch]
 push eax
@@ -2168,9 +2169,11 @@ mov dword ptr fs:[0], ecx
 pop ebx
 add esp, 094h
 ret 4
-db 090h
+nop
 jpt_6862CD:
 dd offset loc_6862d4
-db 092h,064h,068h,00h,0D4h,062h,068h,00h,0F4h,066h,068h,00h
+dd offset loc_686492
+dd offset loc_6862d4
+dd offset loc_6866f4
 .text ends
 end

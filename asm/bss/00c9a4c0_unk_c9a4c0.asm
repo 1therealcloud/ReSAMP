@@ -316,7 +316,7 @@ public unk_c9d424
 public unk_c9d428
 public unk_c9d42c
 public unk_c9d430
-_BSS segment byte public use32 'BSS'
+_BSS segment para public use32 'BSS'
 unk_c9a4c0:
 db 4 dup (?)
 unk_c9a4c4:

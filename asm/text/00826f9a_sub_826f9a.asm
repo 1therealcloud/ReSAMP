@@ -81,6 +81,7 @@ loc_82703e:
 mov dword ptr [ebx + 8], esi
 call near ptr __SEH_epilog
 ret
-db 08Bh,05Dh,08h,08Bh,075h,0E4h
+mov ebx, dword ptr [ebp + 8]
+mov esi, dword ptr [ebp - 01Ch]
 .text ends
 end

@@ -7,11 +7,12 @@ extern DINPUT8_dll_import_table:byte
 extern __imp_DirectInput8Create:byte
 extern sub_820dbd:near
 public sub_817508
+public loc_817512
 .text segment byte public use32 'CODE'
 sub_817508:
 mov eax, offset __imp_DirectInput8Create
-jmp near ptr L_817512
-L_817512:
+jmp near ptr loc_817512
+loc_817512:
 push ecx
 push edx
 push eax

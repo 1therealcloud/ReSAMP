@@ -3,7 +3,7 @@
 option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
-extern GetLocaleInfoA:byte
+extern __imp__GetLocaleInfoA@16:byte
 extern a040a:byte
 extern a1252:byte
 extern aEsp:byte
@@ -61,7 +61,7 @@ push ebx
 push dword ptr [ebp + 010h]
 push dword ptr [ebp + 0Ch]
 push dword ptr [ebp + 8]
-call dword ptr ds:[GetLocaleInfoA]
+call dword ptr ds:[__imp__GetLocaleInfoA@16]
 loc_83073e:
 pop edi
 pop esi

@@ -49,7 +49,9 @@ mov esi, dword ptr [esp + 4]
 mov edi, dword ptr [esp + 8]
 add esp, 0Ch
 ret 018h
-db 08Dh,0A4h,024h,00h,00h,00h,00h,08Dh,0A4h,024h,00h,00h,00h,00h,08Dh,0A4h
-db 024h,00h,00h,00h,00h,08Bh,0FFh
+db 08Dh,0A4h,024h,00h,00h,00h,00h ; lea esp, [esp]
+db 08Dh,0A4h,024h,00h,00h,00h,00h ; lea esp, [esp]
+db 08Dh,0A4h,024h,00h,00h,00h,00h ; lea esp, [esp]
+mov edi, edi
 .text ends
 end

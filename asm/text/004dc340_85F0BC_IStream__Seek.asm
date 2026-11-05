@@ -3,7 +3,7 @@
 option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
-extern __imp_SetFilePointer:byte
+extern __imp__SetFilePointer@16:byte
 public _85F0BC_IStream__Seek
 public loc_4dc368
 public loc_4dc36d
@@ -35,7 +35,7 @@ push 0
 push eax
 mov eax, dword ptr [esi + 4]
 push eax
-call dword ptr ds:[__imp_SetFilePointer]
+call dword ptr ds:[__imp__SetFilePointer@16]
 mov edi, dword ptr [esi + 014h]
 mov ecx, dword ptr [esp + 01Ch]
 mov dword ptr [esi + 010h], eax

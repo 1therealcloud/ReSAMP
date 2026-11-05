@@ -56,7 +56,8 @@ xor ebx, ebx
 cmp eax, 4
 push edi
 db 0Fh,087h,076h,02h,00h,00h ; ja 0x606e40
-db 0FFh,024h,085h,058h,06Eh,060h,00h ; jmp dword ptr [eax*4 + 0x606e58]
+db 0FFh,024h,085h ; jmp dword ptr [eax*4 + 0x606e58]
+dd offset jpt_606BCA
 loc_606bd1:
 mov eax, dword ptr [esp + 064h]
 push eax
@@ -240,10 +241,16 @@ pop ebx
 mov dword ptr fs:[0], ecx
 add esp, 04Ch
 ret 0Ch
-db 08Bh,0FFh
+mov edi, edi
 jpt_606BCA:
 dd offset loc_606bd1
-db 0FEh,06Bh,060h,00h,01Fh,06Ch,060h,00h,04Dh,06Ch,060h,00h,091h,06Ch,060h,00h
-db 090h,090h,090h,090h
+dd offset loc_606bfe
+dd offset loc_606c1f
+dd offset loc_606c4d
+dd offset loc_606c91
+nop
+nop
+nop
+nop
 .text ends
 end

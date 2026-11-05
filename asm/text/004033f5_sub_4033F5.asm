@@ -198,9 +198,31 @@ lea esi, ds:[unk_c9e58f]
 call dword ptr [esi]
 popad
 ret
-db 00h,01h,02h,03h,04h,018h,019h,05h,06h,07h,08h,09h,0Ah,0Bh,0Ch,0Dh
-db 0Eh,014h,01Bh,00h,01h,02h,03h,04h,05h,06h,07h,08h,09h,0Ah,0Bh,0Eh
-db 0Fh,010h,011h,012h,013h,014h,021h,015h,016h,017h,018h,019h,01Ah,01Bh,01Ch,01Dh
-db 01Eh,01Fh,020h,022h,028h,050h
+add byte ptr [ecx], al
+add al, byte ptr [ebx]
+add al, 018h
+db 019h,05h,06h,07h,08h,09h ; sbb dword ptr [0x9080706], eax
+or cl, byte ptr [ebx]
+or al, 0Dh
+push cs
+adc al, 01Bh
+add byte ptr [ecx], al
+add al, byte ptr [ebx]
+add al, 5
+push es
+pop es
+or byte ptr [ecx], cl
+or cl, byte ptr [ebx]
+push cs
+db 0Fh,010h,011h ; movups xmm2, xmmword ptr [ecx]
+adc dl, byte ptr [ebx]
+adc al, 021h
+adc eax, 019181716h
+sbb bl, byte ptr [ebx]
+sbb al, 01Dh
+push ds
+pop ds
+and byte ptr [edx], ah
+db 028h,050h
 .text ends
 end

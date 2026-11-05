@@ -20,7 +20,8 @@ sub_5a7f30:
 mov eax, dword ptr [esp + 4]
 cmp eax, 9
 db 077h,03Ah ; ja 0x5a7f73
-db 0FFh,024h,085h,07Ch,07Fh,05Ah,00h ; jmp dword ptr [eax*4 + 0x5a7f7c]
+db 0FFh,024h,085h ; jmp dword ptr [eax*4 + 0x5a7f7c]
+dd offset loc_5a7f7c
 loc_5a7f40:
 xor eax, eax
 ret
@@ -51,11 +52,29 @@ ret
 loc_5a7f73:
 mov eax, 012h
 ret
-db 08Dh,049h,00h
+db 08Dh,049h,00h ; lea ecx, [ecx]
 loc_5a7f7c:
 dd offset loc_5a7f40
-db 043h,07Fh,05Ah,00h,073h,07Fh,05Ah,00h,049h,07Fh,05Ah,00h,04Fh,07Fh,05Ah,00h
-db 055h,07Fh,05Ah,00h,05Bh,07Fh,05Ah,00h,061h,07Fh,05Ah,00h,067h,07Fh,05Ah,00h
-db 06Dh,07Fh,05Ah,00h,090h,090h,090h,090h,090h,090h,090h,090h,090h,090h,090h,090h
+dd offset loc_5a7f43
+dd offset loc_5a7f73
+dd offset loc_5a7f49
+dd offset loc_5a7f4f
+dd offset loc_5a7f55
+dd offset loc_5a7f5b
+dd offset loc_5a7f61
+dd offset loc_5a7f67
+dd offset loc_5a7f6d
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
 .text ends
 end

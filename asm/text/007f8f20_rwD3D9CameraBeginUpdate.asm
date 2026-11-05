@@ -19,13 +19,13 @@ extern __RwD3D9RasterExtOffset:byte
 extern __RwD3DAdapterIndex:byte
 extern __RwD3DDevice:byte
 extern __RwDirect3DObject:byte
-extern __imp_AdjustWindowRectEx:byte
-extern __imp_GetClientRect:byte
-extern __imp_GetMenu:byte
-extern __imp_GetWindowLongA:byte
-extern __imp_IsIconic:byte
-extern __imp_SetWindowLongA:byte
-extern __imp_SetWindowPos:byte
+extern __imp__AdjustWindowRectEx@16:byte
+extern __imp__GetClientRect@8:byte
+extern __imp__GetMenu@4:byte
+extern __imp__GetWindowLongA@8:byte
+extern __imp__IsIconic@4:byte
+extern __imp__SetWindowLongA@12:byte
+extern __imp__SetWindowPos@28:byte
 extern __rwD3D9DynamicVertexBufferRestore:near
 extern __rwD3D9Im2DRenderOpen:near
 extern __rwD3D9Im3DRenderOpen:near
@@ -208,7 +208,7 @@ mov edx, dword ptr [ebp + 020h]
 lea ecx, [esp + 018h]
 push ecx
 push edx
-call dword ptr ds:[__imp_GetClientRect]
+call dword ptr ds:[__imp__GetClientRect@8]
 mov eax, dword ptr [esp + 020h]
 test eax, eax
 db 0Fh,084h,0F3h,07h,00h,00h ; je 0x7f98a9
@@ -303,7 +303,7 @@ mov eax, dword ptr ds:[winHandle]
 lea edx, [esp + 018h]
 push edx
 push eax
-call dword ptr ds:[__imp_GetClientRect]
+call dword ptr ds:[__imp__GetClientRect@8]
 mov eax, dword ptr [esp + 020h]
 test eax, eax
 db 0Fh,084h,0D6h,06h,00h,00h ; je 0x7f98a9
@@ -312,7 +312,7 @@ test eax, eax
 db 0Fh,084h,0CAh,06h,00h,00h ; je 0x7f98a9
 mov ecx, dword ptr ds:[winHandle]
 push ecx
-call dword ptr ds:[__imp_IsIconic]
+call dword ptr ds:[__imp__IsIconic@4]
 test eax, eax
 db 0Fh,085h,0B5h,06h,00h,00h ; jne 0x7f98a9
 mov edx, dword ptr [esp + 020h]
@@ -439,7 +439,7 @@ db 0Fh,08Ch,03Ah,05h,00h,00h ; jl 0x7f98a9
 mov edx, dword ptr [esp + 018h]
 mov eax, dword ptr ds:[unk_c9bee4]
 mov ecx, dword ptr [esp + 01Ch]
-mov esi, dword ptr ds:[__imp_GetWindowLongA]
+mov esi, dword ptr ds:[__imp__GetWindowLongA@8]
 add eax, edx
 mov edx, dword ptr ds:[unk_c9bee8]
 mov dword ptr [esp + 020h], eax
@@ -460,7 +460,7 @@ and eax, 0FEFFFFFFh
 push eax
 push -010h
 push edx
-call dword ptr ds:[__imp_SetWindowLongA]
+call dword ptr ds:[__imp__SetWindowLongA@12]
 loc_7f93c5:
 mov eax, dword ptr ds:[winHandle]
 push -014h
@@ -469,7 +469,7 @@ call esi
 mov ecx, dword ptr ds:[winHandle]
 push eax
 push ecx
-call dword ptr ds:[__imp_GetMenu]
+call dword ptr ds:[__imp__GetMenu@4]
 mov edx, dword ptr ds:[winHandle]
 neg eax
 sbb eax, eax
@@ -481,7 +481,7 @@ call esi
 push eax
 lea eax, [esp + 024h]
 push eax
-call dword ptr ds:[__imp_AdjustWindowRectEx]
+call dword ptr ds:[__imp__AdjustWindowRectEx@16]
 mov eax, dword ptr [esp + 024h]
 mov edx, dword ptr [esp + 01Ch]
 mov ecx, eax
@@ -497,7 +497,7 @@ mov eax, dword ptr ds:[winHandle]
 push ecx
 push 0
 push eax
-call dword ptr ds:[__imp_SetWindowPos]
+call dword ptr ds:[__imp__SetWindowPos@28]
 mov eax, dword ptr ds:[__RwD3DDevice]
 push offset unk_c97c30
 push 0
@@ -771,7 +771,8 @@ db 077h,01Dh ; ja 0x7f977c
 xor ecx, ecx
 db 08Ah,088h ; mov cl, byte ptr [eax + 0x7f98c0]
 dd offset loc_7f98c0
-db 0FFh,024h,08Dh,0B4h,098h,07Fh,00h ; jmp dword ptr [ecx*4 + 0x7f98b4]
+db 0FFh,024h,08Dh ; jmp dword ptr [ecx*4 + 0x7f98b4]
+dd offset loc_7f98b4
 loc_7f976e:
 mov eax, 020h
 jmp short loc_7f977e
@@ -894,10 +895,11 @@ xor eax, eax
 pop ebx
 add esp, 050h
 ret
-db 090h
+nop
 loc_7f98b4:
 dd offset loc_7f976e
-db 075h,097h,07Fh,00h,07Ch,097h,07Fh,00h
+dd offset loc_7f9775
+dd offset loc_7f977c
 loc_7f98c0:
 db 00h,00h,01h,01h,01h,02h,02h,02h,02h,02h,02h,02h,02h,02h,00h,090h
 .text ends

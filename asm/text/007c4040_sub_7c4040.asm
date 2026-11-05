@@ -37,6 +37,6 @@ por mm0, qword ptr ds:[unk_8deba8]
 loc_7c409c:
 nop
 ret
-db 08Bh,0FFh
+mov edi, edi
 .text ends
 end

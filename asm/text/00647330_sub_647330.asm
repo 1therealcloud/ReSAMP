@@ -74,7 +74,8 @@ mov esi, dword ptr [esi + 018h]
 lea eax, [esi - 8]
 cmp eax, 3
 db 077h,02Ch ; ja 0x6473dd
-db 0FFh,024h,085h,054h,074h,064h,00h ; jmp dword ptr [eax*4 + 0x647454]
+db 0FFh,024h,085h ; jmp dword ptr [eax*4 + 0x647454]
+dd offset loc_647454
 loc_6473b8:
 mov edx, dword ptr [esp + 03Ch]
 mov ecx, dword ptr [esp + 038h]
@@ -98,7 +99,8 @@ mov ecx, dword ptr [esp + 03Ch]
 add eax, -8
 cmp eax, 3
 db 077h,025h ; ja 0x647422
-db 0FFh,024h,085h,064h,074h,064h,00h ; jmp dword ptr [eax*4 + 0x647464]
+db 0FFh,024h,085h ; jmp dword ptr [eax*4 + 0x647464]
+dd offset loc_647464
 loc_647404:
 mov dword ptr [ecx], 0175h
 jmp short loc_647422
@@ -124,13 +126,28 @@ mov dword ptr [edx], eax
 pop esi
 add esp, 030h
 ret 8
-db 090h
+nop
 loc_647454:
 dd offset loc_6473d3
-db 0D3h,073h,064h,00h,0B8h,073h,064h,00h,0B8h,073h,064h,00h
+dd offset loc_6473d3
+dd offset loc_6473b8
+dd offset loc_6473b8
 loc_647464:
 dd offset loc_647414
-db 01Ch,074h,064h,00h,04h,074h,064h,00h,0Ch,074h,064h,00h,090h,090h,090h,090h
-db 090h,090h,090h,090h,090h,090h,090h,090h
+dd offset loc_64741c
+dd offset loc_647404
+dd offset loc_64740c
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
 .text ends
 end

@@ -3,8 +3,8 @@
 option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
-extern SetEnvironmentVariableA:byte
 extern ___wtomb_environ:near
+extern __imp__SetEnvironmentVariableA@8:byte
 extern __mbschr:near
 extern _copy_environ:near
 extern _findenv:near
@@ -195,7 +195,7 @@ not ecx
 and ecx, eax
 push ecx
 push esi
-call dword ptr ds:[SetEnvironmentVariableA]
+call dword ptr ds:[__imp__SetEnvironmentVariableA@8]
 test eax, eax
 jne short loc_83514b
 or dword ptr [ebp - 8], 0FFFFFFFFh

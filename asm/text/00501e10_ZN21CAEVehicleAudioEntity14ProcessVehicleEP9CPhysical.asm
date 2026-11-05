@@ -124,7 +124,8 @@ mov dword ptr [esp + 010h], eax
 mov edx, dword ptr [edi + 0594h]
 mov dword ptr [esp + 0Ch], edx
 db 0Fh,087h,055h,03h,00h,00h ; ja 0x502240
-db 0FFh,024h,08Dh,04Ch,022h,050h,00h ; jmp dword ptr [ecx*4 + 0x50224c]
+db 0FFh,024h,08Dh ; jmp dword ptr [ecx*4 + 0x50224c]
+dd offset loc_50224c
 loc_501ef2:
 lea eax, [esp + 0Ch]
 push eax
@@ -447,11 +448,29 @@ pop esi
 pop ebx
 add esp, 04Ch
 ret 4
-db 08Dh,049h,00h
+db 08Dh,049h,00h ; lea ecx, [ecx]
 loc_50224c:
 dd offset loc_50213f
-db 07Eh,01Fh,050h,00h,03Eh,020h,050h,00h,07h,01Fh,050h,00h,0E8h,020h,050h,00h
-db 0B2h,020h,050h,00h,012h,021h,050h,00h,040h,022h,050h,00h,034h,01Fh,050h,00h
-db 0F2h,01Eh,050h,00h,090h,090h,090h,090h,090h,090h,090h,090h,090h,090h,090h,090h
+dd offset loc_501f7e
+dd offset loc_50203e
+dd offset loc_501f07
+dd offset loc_5020e8
+dd offset loc_5020b2
+dd offset loc_502112
+dd offset loc_502240
+dd offset loc_501f34
+dd offset loc_501ef2
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
 .text ends
 end

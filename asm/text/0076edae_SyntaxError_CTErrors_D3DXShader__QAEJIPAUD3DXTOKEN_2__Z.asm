@@ -52,7 +52,8 @@ cmp eax, 0Dh
 push edi
 mov edi, ecx
 db 0Fh,087h,0B8h,00h,00h,00h ; ja 0x76ee81
-db 0FFh,024h,085h,0B9h,0EEh,076h,00h ; jmp dword ptr [eax*4 + 0x76eeb9]
+db 0FFh,024h,085h ; jmp dword ptr [eax*4 + 0x76eeb9]
+dd offset loc_76eeb9
 loc_76edd0:
 push offset aVersionToken
 jmp near ptr loc_76ee86
@@ -149,9 +150,18 @@ leave
 ret 8
 loc_76eeb9:
 dd offset loc_76edd0
-db 0DAh,0EDh,076h,00h,0E0h,0EDh,076h,00h,0EAh,0EDh,076h,00h,0F4h,0EDh,076h,00h
-db 0FEh,0EDh,076h,00h,0Dh,0EEh,076h,00h,01Ch,0EEh,076h,00h,02Bh,0EEh,076h,00h
-db 04Eh,0EEh,076h,00h,06Ch,0EEh,076h,00h,081h,0EEh,076h,00h,073h,0EEh,076h,00h
-db 07Ah,0EEh,076h,00h
+dd offset loc_76edda
+dd offset loc_76ede0
+dd offset loc_76edea
+dd offset loc_76edf4
+dd offset loc_76edfe
+dd offset loc_76ee0d
+dd offset loc_76ee1c
+dd offset loc_76ee2b
+dd offset loc_76ee4e
+dd offset loc_76ee6c
+dd offset loc_76ee81
+dd offset loc_76ee73
+dd offset loc_76ee7a
 .text ends
 end

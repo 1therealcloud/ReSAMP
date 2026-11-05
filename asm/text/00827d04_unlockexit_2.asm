@@ -11,6 +11,6 @@ push 0Dh
 call near ptr __unlock
 pop ecx
 ret
-db 08Bh,075h,08h
+mov esi, dword ptr [ebp + 8]
 .text ends
 end

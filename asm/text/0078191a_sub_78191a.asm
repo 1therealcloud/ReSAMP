@@ -3,10 +3,10 @@
 option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
-extern __imp_GetSystemInfo:byte
-extern __imp_RegCloseKey:byte
-extern __imp_RegOpenKeyA:byte
-extern __imp_RegQueryValueExA:byte
+extern __imp__GetSystemInfo@4:byte
+extern __imp__RegCloseKey@4:byte
+extern __imp__RegOpenKeyA@12:byte
+extern __imp__RegQueryValueExA@24:byte
 extern aDisablemmx:byte
 extern aSoftwareMicr_0:byte
 extern sub_7818f5:near
@@ -26,7 +26,7 @@ lea eax, [ebp - 4]
 push eax
 push offset aSoftwareMicr_0
 push 080000002h
-call dword ptr ds:[__imp_RegOpenKeyA]
+call dword ptr ds:[__imp__RegOpenKeyA@12]
 xor edi, edi
 test eax, eax
 jne short loc_781988
@@ -40,7 +40,7 @@ push edi
 push offset aDisablemmx
 push dword ptr [ebp - 4]
 mov dword ptr [ebp - 8], 4
-call dword ptr ds:[__imp_RegQueryValueExA]
+call dword ptr ds:[__imp__RegQueryValueExA@24]
 test eax, eax
 jne short loc_78197f
 cmp dword ptr [ebp - 0Ch], 4
@@ -48,20 +48,20 @@ jne short loc_78197f
 cmp dword ptr [ebp - 010h], edi
 je short loc_78197f
 push dword ptr [ebp - 4]
-call dword ptr ds:[__imp_RegCloseKey]
+call dword ptr ds:[__imp__RegCloseKey@4]
 mov dword ptr ds:[unk_8d88bc], edi
 xor eax, eax
 jmp short loc_7819c7
 loc_78197f:
 push dword ptr [ebp - 4]
-call dword ptr ds:[__imp_RegCloseKey]
+call dword ptr ds:[__imp__RegCloseKey@4]
 loc_781988:
 cmp dword ptr ds:[unk_8d88bc], edi
 jge short loc_7819c2
 lea eax, [ebp - 034h]
 push eax
 mov dword ptr ds:[unk_8d88bc], edi
-call dword ptr ds:[__imp_GetSystemInfo]
+call dword ptr ds:[__imp__GetSystemInfo@4]
 cmp word ptr [ebp - 034h], di
 jne short loc_7819c2
 cmp word ptr [ebp - 014h], 5

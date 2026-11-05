@@ -22,7 +22,8 @@ mov eax, dword ptr [esp + 8]
 lea esi, [eax - 091h]
 cmp esi, 4
 db 077h,033h ; ja 0x4dfaeb
-db 0FFh,024h,0B5h,0F0h,0FAh,04Dh,00h ; jmp dword ptr [esi*4 + 0x4dfaf0]
+db 0FFh,024h,0B5h ; jmp dword ptr [esi*4 + 0x4dfaf0]
+dd offset loc_4dfaf0
 loc_4dfabf:
 push eax
 mov eax, dword ptr [esp + 010h]
@@ -48,10 +49,24 @@ call near ptr _ZN26CAEGlobalWeaponAudioEntity14ProjectileFireE11eWeaponTypeP9CPh
 loc_4dfaeb:
 pop esi
 ret 0Ch
-db 090h
+nop
 loc_4dfaf0:
 dd offset loc_4dfabf
-db 0CFh,0FAh,04Dh,00h,0CFh,0FAh,04Dh,00h,0DFh,0FAh,04Dh,00h,0BFh,0FAh,04Dh,00h
-db 090h,090h,090h,090h,090h,090h,090h,090h,090h,090h,090h,090h
+dd offset loc_4dfacf
+dd offset loc_4dfacf
+dd offset loc_4dfadf
+dd offset loc_4dfabf
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
 .text ends
 end

@@ -36,6 +36,8 @@ jl short loc_45940c
 pop edi
 pop esi
 ret
-db 0DFh,0C4h,0FAh,0FFh
+ffreep st(4)
+cli
+db 0FFh
 .text ends
 end

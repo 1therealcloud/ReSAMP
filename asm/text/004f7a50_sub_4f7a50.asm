@@ -89,7 +89,8 @@ lea edi, [ecx - 1]
 cmp edi, 4
 mov dword ptr [esp + 010h], ecx
 db 077h,04Fh ; ja 0x4f7af5
-db 0FFh,024h,0BDh,0F8h,07Eh,04Fh,00h ; jmp dword ptr [edi*4 + 0x4f7ef8]
+db 0FFh,024h,0BDh ; jmp dword ptr [edi*4 + 0x4f7ef8]
+dd offset jpt_4F7AA6
 loc_4f7aad:
 push eax
 xor eax, eax
@@ -129,7 +130,8 @@ call near ptr _ZN21CAEVehicleAudioEntity24CancelVehicleEngineSoundEs
 loc_4f7b1f:
 cmp edi, 4
 db 0Fh,087h,082h,03h,00h,00h ; ja 0x4f7eaa
-db 0FFh,024h,0BDh,0Ch,07Fh,04Fh,00h ; jmp dword ptr [edi*4 + 0x4f7f0c]
+db 0FFh,024h,0BDh ; jmp dword ptr [edi*4 + 0x4f7f0c]
+dd offset jpt_4F7B28
 loc_4f7b2f:
 mov eax, dword ptr [esi + 4]
 mov ecx, dword ptr [eax + 014h]
@@ -448,12 +450,18 @@ mov dword ptr fs:[0], ecx
 pop ebx
 add esp, 08Ch
 ret 0Ch
-db 08Dh,049h,00h
+db 08Dh,049h,00h ; lea ecx, [ecx]
 jpt_4F7AA6:
 dd offset loc_4f7aad
-db 0ADh,07Ah,04Fh,00h,0BAh,07Ah,04Fh,00h,0BAh,07Ah,04Fh,00h,0BAh,07Ah,04Fh,00h
+dd offset loc_4f7aad
+dd offset loc_4f7aba
+dd offset loc_4f7aba
+dd offset loc_4f7aba
 jpt_4F7B28:
 dd offset loc_4f7b2f
-db 0A7h,07Bh,04Fh,00h,01Fh,07Ch,04Fh,00h,077h,07Ch,04Fh,00h,039h,07Eh,04Fh,00h
+dd offset loc_4f7ba7
+dd offset loc_4f7c1f
+dd offset loc_4f7c77
+dd offset loc_4f7e39
 .text ends
 end

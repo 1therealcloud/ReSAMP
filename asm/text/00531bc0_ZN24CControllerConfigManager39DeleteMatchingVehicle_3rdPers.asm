@@ -16,7 +16,8 @@ _ZN24CControllerConfigManager39DeleteMatchingVehicle_3rdPersonControlsE18e_Contr
 mov eax, dword ptr [esp + 0Ch]
 cmp eax, 3
 db 077h,03Ah ; ja 0x531c03
-db 0FFh,024h,085h,08h,01Ch,053h,00h ; jmp dword ptr [eax*4 + 0x531c08]
+db 0FFh,024h,085h ; jmp dword ptr [eax*4 + 0x531c08]
+dd offset loc_531c08
 loc_531bd0:
 mov edx, dword ptr [esp + 8]
 cmp edx, 0420h
@@ -39,10 +40,19 @@ push 0Ah
 call near ptr _ZN24CControllerConfigManager33ClearSettingsAssociatedWithActionE18e_ControllerAction15eControllerType
 loc_531c03:
 ret 0Ch
-db 08Bh,0FFh
+mov edi, edi
 loc_531c08:
 dd offset loc_531bd0
-db 0D0h,01Bh,053h,00h,0EAh,01Bh,053h,00h,0DFh,01Bh,053h,00h,090h,090h,090h,090h
-db 090h,090h,090h,090h
+dd offset loc_531bd0
+dd offset loc_531bea
+dd offset loc_531bdf
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
 .text ends
 end

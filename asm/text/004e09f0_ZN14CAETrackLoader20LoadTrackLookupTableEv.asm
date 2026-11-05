@@ -4,10 +4,10 @@ option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
 extern _ZN10CMemoryMgr6MallocEj:near
-extern __imp_CloseHandle:byte
-extern __imp_CreateFileA:byte
-extern __imp_GetFileSize:byte
-extern __imp_ReadFile:byte
+extern __imp__CloseHandle@4:byte
+extern __imp__CreateFileA@28:byte
+extern __imp__GetFileSize@8:byte
+extern __imp__ReadFile@20:byte
 extern aAudioConfigTra:byte
 public _ZN14CAETrackLoader20LoadTrackLookupTableEv
 public loc_4e0a1c
@@ -24,7 +24,7 @@ push 1
 push 080000000h
 push offset aAudioConfigTra
 mov ebx, ecx
-call dword ptr ds:[__imp_CreateFileA]
+call dword ptr ds:[__imp__CreateFileA@28]
 mov esi, eax
 cmp esi, -1
 jne short loc_4e0a1c
@@ -37,7 +37,7 @@ loc_4e0a1c:
 push edi
 push 0
 push esi
-call dword ptr ds:[__imp_GetFileSize]
+call dword ptr ds:[__imp__GetFileSize@8]
 mov edi, eax
 push 0
 push edi
@@ -50,13 +50,13 @@ push edi
 push eax
 push esi
 mov dword ptr [ebx + 0Ch], eax
-call dword ptr ds:[__imp_ReadFile]
+call dword ptr ds:[__imp__ReadFile@20]
 mov eax, 0AAAAAAABh
 mul edi
 shr edx, 3
 push esi
 mov dword ptr [ebx + 4], edx
-call dword ptr ds:[__imp_CloseHandle]
+call dword ptr ds:[__imp__CloseHandle@4]
 pop edi
 pop esi
 mov al, 1

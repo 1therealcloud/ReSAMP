@@ -4,8 +4,8 @@ option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
 extern _Z12CdStreamSynci:near
-extern __imp_CloseHandle:byte
-extern __imp_SetLastError:byte
+extern __imp__CloseHandle@4:byte
+extern __imp__SetLastError@4:byte
 extern _openStreamCount:byte
 extern _streamCount:byte
 extern _streamHandles:byte
@@ -40,7 +40,7 @@ xor esi, esi
 cmp eax, ebx
 jle short loc_4066fd
 push ebp
-mov ebp, dword ptr ds:[__imp_SetLastError]
+mov ebp, dword ptr ds:[__imp__SetLastError@4]
 push edi
 mov edi, offset _streamNames
 jmp short loc_4066d0
@@ -52,7 +52,7 @@ mov eax, dword ptr [esi*4 + _streamHandles]
 cmp eax, ebx
 je short loc_4066e5
 push eax
-call dword ptr ds:[__imp_CloseHandle]
+call dword ptr ds:[__imp__CloseHandle@4]
 loc_4066e5:
 mov eax, dword ptr ds:[_openStreamCount]
 mov dword ptr [esi*4 + _streamHandles], ebx

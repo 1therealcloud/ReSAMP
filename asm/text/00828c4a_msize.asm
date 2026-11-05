@@ -3,9 +3,9 @@
 option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
-extern HeapSize:byte
 extern __SEH_epilog:near
 extern ___sbh_find_block:near
+extern __imp__HeapSize@12:byte
 extern __lock:near
 extern __try:near
 extern hHeap:byte
@@ -50,12 +50,12 @@ loc_828c99:
 push dword ptr [ebp + 8]
 push 0
 push dword ptr ds:[hHeap]
-call dword ptr ds:[HeapSize]
+call dword ptr ds:[__imp__HeapSize@12]
 mov esi, eax
 loc_828cac:
 mov eax, esi
 call near ptr __SEH_epilog
 ret
-db 08Bh,075h,0E0h
+mov esi, dword ptr [ebp - 020h]
 .text ends
 end

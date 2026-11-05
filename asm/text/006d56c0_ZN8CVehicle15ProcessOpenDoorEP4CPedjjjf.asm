@@ -71,7 +71,8 @@ cmp eax, 3
 push edi
 mov esi, ecx
 db 077h,023h ; ja 0x6d56f5
-db 0FFh,024h,085h,028h,05Ch,06Dh,00h ; jmp dword ptr [eax*4 + 0x6d5c28]
+db 0FFh,024h,085h ; jmp dword ptr [eax*4 + 0x6d5c28]
+dd offset loc_6d5c28
 loc_6d56d9:
 mov edi, 2
 jmp short loc_6d56f9
@@ -99,7 +100,8 @@ cmp eax, 021h
 db 0Fh,087h,03h,05h,00h,00h ; ja 0x6d5c21
 db 0Fh,0B6h,088h ; movzx ecx, byte ptr [eax + 0x6d5c60]
 dd offset loc_6d5c60
-db 0FFh,024h,08Dh,038h,05Ch,06Dh,00h ; jmp dword ptr [ecx*4 + 0x6d5c38]
+db 0FFh,024h,08Dh ; jmp dword ptr [ecx*4 + 0x6d5c38]
+dd offset loc_6d5c38
 loc_6d572c:
 mov ecx, dword ptr [esi + 0384h]
 lea edx, [esp + 0Ch]
@@ -334,7 +336,8 @@ cmp eax, 019h
 db 0Fh,087h,03Ch,02h,00h,00h ; ja 0x6d5c21
 db 0Fh,0B6h,088h ; movzx ecx, byte ptr [eax + 0x6d5c8c]
 dd offset loc_6d5c8c
-db 0FFh,024h,08Dh,084h,05Ch,06Dh,00h ; jmp dword ptr [ecx*4 + 0x6d5c84]
+db 0FFh,024h,08Dh ; jmp dword ptr [ecx*4 + 0x6d5c84]
+dd offset loc_6d5c84
 loc_6d59f3:
 push 1
 push 03F800000h
@@ -346,7 +349,8 @@ cmp eax, 019h
 db 077h,01Eh ; ja 0x6d5a29
 db 0Fh,0B6h,088h ; movzx ecx, byte ptr [eax + 0x6d5cb0]
 dd offset loc_6d5cb0
-db 0FFh,024h,08Dh,0A8h,05Ch,06Dh,00h ; jmp dword ptr [ecx*4 + 0x6d5ca8]
+db 0FFh,024h,08Dh ; jmp dword ptr [ecx*4 + 0x6d5ca8]
+dd offset loc_6d5ca8
 loc_6d5a19:
 fld dword ptr ds:[unk_858b1c]
 mov dword ptr [esp + 01Ch], 03C23D70Ah
@@ -400,7 +404,8 @@ cmp eax, 019h
 db 077h,02Eh ; ja 0x6d5aca
 db 0Fh,0B6h,088h ; movzx ecx, byte ptr [eax + 0x6d5cd4]
 dd offset loc_6d5cd4
-db 0FFh,024h,08Dh,0CCh,05Ch,06Dh,00h ; jmp dword ptr [ecx*4 + 0x6d5ccc]
+db 0FFh,024h,08Dh ; jmp dword ptr [ecx*4 + 0x6d5ccc]
+dd offset loc_6d5ccc
 loc_6d5aaa:
 mov dword ptr [esp + 01Ch], 03D4CCCCDh
 mov dword ptr [esp + 0Ch], 03E4CCCCDh
@@ -549,31 +554,39 @@ pop ecx
 ret 014h
 loc_6d5c28:
 dd offset loc_6d56e7
-db 0EEh,056h,06Dh,00h,0D9h,056h,06Dh,00h,0E0h,056h,06Dh,00h
+dd offset loc_6d56ee
+dd offset loc_6d56d9
+dd offset loc_6d56e0
 loc_6d5c38:
 dd offset loc_6d572c
-db 0D5h,059h,06Dh,00h,0E2h,057h,06Dh,00h,086h,058h,06Dh,00h,0F9h,058h,06Dh,00h
-db 040h,059h,06Dh,00h,0FFh,059h,06Dh,00h,090h,05Ah,06Dh,00h,0AFh,05Bh,06Dh,00h
-db 021h,05Ch,06Dh,00h
+dd offset loc_6d59d5
+dd offset loc_6d57e2
+dd offset loc_6d5886
+dd offset loc_6d58f9
+dd offset loc_6d5940
+dd offset loc_6d59ff
+dd offset loc_6d5a90
+dd offset loc_6d5baf
+dd offset loc_6d5c21
 loc_6d5c60:
 db 00h,00h,00h,00h,09h,09h,09h,09h,09h,01h,01h,01h,02h,02h,02h,02h
 db 09h,09h,03h,03h,03h,03h,09h,04h,04h,05h,05h,05h,05h,06h,06h,07h
 db 08h,08h,08Bh,0FFh
 loc_6d5c84:
 dd offset loc_6d59f3
-db 021h,05Ch,06Dh,00h
+dd offset loc_6d5c21
 loc_6d5c8c:
 db 00h,00h,00h,01h,01h,01h,01h,01h,01h,01h,01h,01h,01h,01h,01h,00h
 db 00h,01h,01h,00h,00h,01h,00h,01h,01h,00h,08Bh,0FFh
 loc_6d5ca8:
 dd offset loc_6d5a19
-db 029h,05Ah,06Dh,00h
+dd offset loc_6d5a29
 loc_6d5cb0:
 db 00h,00h,00h,01h,01h,01h,01h,01h,01h,01h,01h,01h,01h,01h,00h,00h
 db 01h,01h,01h,00h,00h,01h,00h,01h,01h,00h,08Bh,0FFh
 loc_6d5ccc:
 dd offset loc_6d5aaa
-db 0CAh,05Ah,06Dh,00h
+dd offset loc_6d5aca
 loc_6d5cd4:
 db 00h,00h,00h,01h,01h,01h,01h,01h,01h,01h,01h,01h,01h,01h,00h,00h
 db 01h,01h,01h,00h,00h,01h,00h,01h,01h,00h,090h,090h

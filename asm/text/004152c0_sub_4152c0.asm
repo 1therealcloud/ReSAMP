@@ -49,6 +49,19 @@ ret
 loc_41530f:
 mov al, 1
 ret
-db 096h,090h,090h,090h,090h,090h,090h,090h,090h,090h,090h,090h,090h,090h
+xchg esi, eax
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
 .text ends
 end

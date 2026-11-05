@@ -175,7 +175,8 @@ loc_815d89:
 dec edx
 cmp edx, 5
 db 077h,060h ; ja 0x815def
-db 0FFh,024h,095h,018h,05Eh,081h,00h ; jmp dword ptr [edx*4 + 0x815e18]
+db 0FFh,024h,095h ; jmp dword ptr [edx*4 + 0x815e18]
+dd offset loc_815e18
 loc_815d96:
 push 0
 loc_815d98:
@@ -253,7 +254,10 @@ pop ebx
 ret
 loc_815e18:
 dd offset loc_815d96
-db 0ACh,05Dh,081h,00h,0C2h,05Dh,081h,00h,0C8h,05Dh,081h,00h,0EFh,05Dh,081h,00h
-db 0DBh,05Dh,081h,00h
+dd offset loc_815dac
+dd offset loc_815dc2
+dd offset loc_815dc8
+dd offset loc_815def
+dd offset loc_815ddb
 .text ends
 end

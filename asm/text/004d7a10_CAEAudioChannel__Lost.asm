@@ -3,7 +3,7 @@
 option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
-extern __imp_Sleep:byte
+extern __imp__Sleep@4:byte
 public CAEAudioChannel__Lost
 public loc_4d7a20
 public loc_4d7a34
@@ -11,7 +11,7 @@ public loc_4d7a34
 CAEAudioChannel__Lost:
 push esi
 push edi
-mov edi, dword ptr ds:[__imp_Sleep]
+mov edi, dword ptr ds:[__imp__Sleep@4]
 mov esi, ecx
 db 08Dh,09Bh,00h,00h,00h,00h ; lea ebx, [ebx]
 loc_4d7a20:

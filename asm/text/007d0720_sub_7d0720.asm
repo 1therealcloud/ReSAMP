@@ -50,7 +50,8 @@ xor eax, eax
 mov al, byte ptr [esi + 0124h]
 cmp eax, 6
 db 0Fh,087h,0CBh,00h,00h,00h ; ja 0x7d0837
-db 0FFh,024h,085h,01Ch,09h,07Dh,00h ; jmp dword ptr [eax*4 + 0x7d091c]
+db 0FFh,024h,085h ; jmp dword ptr [eax*4 + 0x7d091c]
+dd offset loc_7d091c
 loc_7d0773:
 test byte ptr [esi + 0E4h], 7
 je near ptr loc_7d0837
@@ -209,7 +210,19 @@ pop esi
 ret
 loc_7d091c:
 dd offset loc_7d0773
-db 08Ch,07h,07Dh,00h,0AEh,07h,07Dh,00h,0C7h,07h,07Dh,00h,0EAh,07h,07Dh,00h
-db 04h,08h,07Dh,00h,022h,08h,07Dh,00h,090h,090h,090h,090h,090h,090h,090h,090h
+dd offset loc_7d078c
+dd offset loc_7d07ae
+dd offset loc_7d07c7
+dd offset loc_7d07ea
+dd offset loc_7d0804
+dd offset loc_7d0822
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
 .text ends
 end

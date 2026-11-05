@@ -38,7 +38,8 @@ cmp edx, 9
 db 077h,04Ch ; ja 0x5fbee6
 db 0Fh,0B6h,092h ; movzx edx, byte ptr [edx + 0x5fbf40]
 dd offset loc_5fbf40
-db 0FFh,024h,095h,02Ch,0BFh,05Fh,00h ; jmp dword ptr [edx*4 + 0x5fbf2c]
+db 0FFh,024h,095h ; jmp dword ptr [edx*4 + 0x5fbf2c]
+dd offset loc_5fbf2c
 loc_5fbea8:
 mov ecx, esi
 call near ptr _ZNK4CPed8IsPlayerEv
@@ -105,7 +106,10 @@ mov dword ptr [esp + 4], ecx
 jmp near ptr sub_5f90a0
 loc_5fbf2c:
 dd offset loc_5fbea8
-db 0FBh,0BEh,05Fh,00h,014h,0BFh,05Fh,00h,020h,0BFh,05Fh,00h,0E6h,0BEh,05Fh,00h
+dd offset loc_5fbefb
+dd offset loc_5fbf14
+dd offset loc_5fbf20
+dd offset loc_5fbee6
 loc_5fbf40:
 db 00h,04h,04h,01h,04h,04h,04h,04h,02h,03h,090h,090h,090h,090h,090h,090h
 .text ends

@@ -377,7 +377,8 @@ cmp eax, 0C0h
 db 077h,05Dh ; ja 0x42bc35
 db 0Fh,0B6h,088h ; movzx ecx, byte ptr [eax + 0x42bc5c]
 dd offset loc_42bc5c
-db 0FFh,024h,08Dh,04Ch,0BCh,042h,00h ; jmp dword ptr [ecx*4 + 0x42bc4c]
+db 0FFh,024h,08Dh ; jmp dword ptr [ecx*4 + 0x42bc4c]
+dd offset jpt_42BBDF
 loc_42bbe6:
 or byte ptr [esi + 0428h], 2
 mov edi, dword ptr ds:[_ZN8CCarCtrl19NumAmbulancesOnDutyE]
@@ -413,10 +414,12 @@ mov dword ptr fs:[0], ecx
 pop ebx
 add esp, 078h
 ret
-db 08Bh,0FFh
+mov edi, edi
 jpt_42BBDF:
 dd offset loc_42bc05
-db 0E6h,0BBh,042h,00h,024h,0BCh,042h,00h,035h,0BCh,042h,00h
+dd offset loc_42bbe6
+dd offset loc_42bc24
+dd offset def_42BBDF
 loc_42bc5c:
 db 00h,03h,03h,03h,03h,03h,03h,03h,03h,01h,03h,03h,03h,03h,03h,03h
 db 03h,03h,03h,03h,02h,03h,03h,03h,03h,03h,03h,03h,03h,03h,03h,03h

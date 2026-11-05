@@ -236,7 +236,8 @@ movzx ecx, al
 add ecx, -3
 cmp ecx, 4
 db 077h,049h ; ja 0x556db6
-db 0FFh,024h,08Dh,014h,075h,055h,00h ; jmp dword ptr [ecx*4 + 0x557514]
+db 0FFh,024h,08Dh ; jmp dword ptr [ecx*4 + 0x557514]
+dd offset loc_557514
 loc_556d74:
 mov dword ptr [esi + unk_b76bc0], 042480000h
 mov dword ptr [esi + unk_b76bc4], 03FCE739Dh
@@ -839,10 +840,20 @@ mov eax, 1
 pop ebx
 add esp, 038h
 ret
-db 08Bh,0FFh
+mov edi, edi
 loc_557514:
 dd offset loc_556da0
-db 074h,06Dh,055h,00h,08Ah,06Dh,055h,00h,08Ah,06Dh,055h,00h,08Ah,06Dh,055h,00h
-db 090h,090h,090h,090h,090h,090h,090h,090h
+dd offset loc_556d74
+dd offset loc_556d8a
+dd offset loc_556d8a
+dd offset loc_556d8a
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
 .text ends
 end

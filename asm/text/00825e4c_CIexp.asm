@@ -36,6 +36,12 @@ jmp near ptr unknown_libname_102
 __CIexp_default:
 mov edx, offset unk_8e319a
 jmp near ptr unknown_libname_87
-db 0CCh,056h,043h,032h,030h,058h,043h,030h,030h
+int 3
+push esi
+inc ebx
+xor dh, byte ptr [eax]
+pop eax
+inc ebx
+xor byte ptr [eax], dh
 .text ends
 end

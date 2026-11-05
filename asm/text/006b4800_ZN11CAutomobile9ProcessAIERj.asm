@@ -482,7 +482,8 @@ shr eax, 3
 xor bl, bl
 cmp eax, 0Ch
 db 0Fh,087h,05Dh,0Bh,00h,00h ; ja 0x6b5706
-db 0FFh,024h,085h,018h,057h,06Bh,00h ; jmp dword ptr [eax*4 + 0x6b5718]
+db 0FFh,024h,085h ; jmp dword ptr [eax*4 + 0x6b5718]
+dd offset loc_6b5718
 loc_6b4bb0:
 push 0
 call near ptr _ZN4CPad6GetPadEi
@@ -1362,12 +1363,24 @@ xor al, al
 pop ebx
 add esp, 0A4h
 ret 4
-db 08Dh,049h,00h
+db 08Dh,049h,00h ; lea ecx, [ecx]
 loc_6b5718:
 dd offset loc_6b4c5e
-db 06h,057h,06Bh,00h,0CCh,051h,06Bh,00h,0A1h,052h,06Bh,00h,087h,054h,06Bh,00h
-db 0B2h,056h,06Bh,00h,06h,057h,06Bh,00h,06h,057h,06Bh,00h,0B0h,04Bh,06Bh,00h
-db 0CCh,055h,06Bh,00h,0CFh,056h,06Bh,00h,06h,057h,06Bh,00h,0A1h,052h,06Bh,00h
-db 090h,090h,090h,090h
+dd offset loc_6b5706
+dd offset loc_6b51cc
+dd offset loc_6b52a1
+dd offset loc_6b5487
+dd offset loc_6b56b2
+dd offset loc_6b5706
+dd offset loc_6b5706
+dd offset loc_6b4bb0
+dd offset loc_6b55cc
+dd offset loc_6b56cf
+dd offset loc_6b5706
+dd offset loc_6b52a1
+nop
+nop
+nop
+nop
 .text ends
 end

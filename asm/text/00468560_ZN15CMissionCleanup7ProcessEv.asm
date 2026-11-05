@@ -520,7 +520,8 @@ movzx eax, al
 dec eax
 cmp eax, 0Ch
 db 0Fh,087h,0DEh,01h,00h,00h ; ja 0x468c96
-db 0FFh,024h,085h,010h,08Dh,046h,00h ; jmp dword ptr [eax*4 + 0x468d10]
+db 0FFh,024h,085h ; jmp dword ptr [eax*4 + 0x468d10]
+dd offset loc_468d10
 loc_468abf:
 mov ecx, dword ptr [esi]
 mov edx, dword ptr ds:[_ZN6CPools15ms_pVehiclePoolE]
@@ -733,12 +734,32 @@ pop esi
 pop ebx
 pop ecx
 ret
-db 08Dh,049h,00h
+db 08Dh,049h,00h ; lea ecx, [ecx]
 loc_468d10:
 dd offset loc_468abf
-db 0F8h,08Ah,046h,00h,031h,08Bh,046h,00h,06Ah,08Bh,046h,00h,0C8h,08Bh,046h,00h
-db 096h,08Ch,046h,00h,03Ch,08Ch,046h,00h,0EBh,08Bh,046h,00h,0A5h,08Bh,046h,00h
-db 096h,08Ch,046h,00h,055h,08Ch,046h,00h,073h,08Ch,046h,00h,091h,08Ch,046h,00h
-db 090h,090h,090h,090h,090h,090h,090h,090h,090h,090h,090h,090h
+dd offset loc_468af8
+dd offset loc_468b31
+dd offset loc_468b6a
+dd offset loc_468bc8
+dd offset loc_468c96
+dd offset loc_468c3c
+dd offset loc_468beb
+dd offset loc_468ba5
+dd offset loc_468c96
+dd offset loc_468c55
+dd offset loc_468c73
+dd offset loc_468c91
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
 .text ends
 end

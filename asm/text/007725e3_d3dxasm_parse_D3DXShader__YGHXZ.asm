@@ -201,7 +201,8 @@ mov dword ptr ds:[unk_c9641c], eax
 lea eax, [ecx - 1]
 cmp eax, 03Dh
 db 0Fh,087h,0E0h,01h,00h,00h ; ja 0x77290a
-db 0FFh,024h,085h,0B9h,02Ah,077h,00h ; jmp dword ptr [eax*4 + 0x772ab9]
+db 0FFh,024h,085h ; jmp dword ptr [eax*4 + 0x772ab9]
+dd offset loc_772ab9
 loc_772731:
 push ebp
 push ebp
@@ -589,21 +590,66 @@ pop ebx
 ret
 loc_772ab9:
 dd offset loc_772731
-db 038h,027h,077h,00h,041h,027h,077h,00h,04Ah,027h,077h,00h,053h,027h,077h,00h
-db 05Ch,027h,077h,00h,065h,027h,077h,00h,06Dh,027h,077h,00h,076h,027h,077h,00h
-db 07Fh,027h,077h,00h,088h,027h,077h,00h,091h,027h,077h,00h,09Ah,027h,077h,00h
-db 0A3h,027h,077h,00h,0ACh,027h,077h,00h,0B5h,027h,077h,00h,0BEh,027h,077h,00h
-db 0C7h,027h,077h,00h,0D0h,027h,077h,00h,0D9h,027h,077h,00h,0E2h,027h,077h,00h
-db 0EBh,027h,077h,00h,0F4h,027h,077h,00h,0FDh,027h,077h,00h,06h,028h,077h,00h
-db 0Fh,028h,077h,00h,018h,028h,077h,00h,021h,028h,077h,00h,02Ah,028h,077h,00h
-db 033h,028h,077h,00h,03Ch,028h,077h,00h,045h,028h,077h,00h,04Eh,028h,077h,00h
-db 057h,028h,077h,00h,060h,028h,077h,00h,069h,028h,077h,00h,072h,028h,077h,00h
-db 07Bh,028h,077h,00h,080h,028h,077h,00h,085h,028h,077h,00h,08Bh,028h,077h,00h
-db 091h,028h,077h,00h,097h,028h,077h,00h,09Dh,028h,077h,00h,0A3h,028h,077h,00h
-db 0A9h,028h,077h,00h,0AFh,028h,077h,00h,0B5h,028h,077h,00h,0BBh,028h,077h,00h
-db 0C0h,028h,077h,00h,0C5h,028h,077h,00h,0CAh,028h,077h,00h,0CFh,028h,077h,00h
-db 0D4h,028h,077h,00h,0D9h,028h,077h,00h,0DEh,028h,077h,00h,0E3h,028h,077h,00h
-db 0E8h,028h,077h,00h,0EDh,028h,077h,00h,0F2h,028h,077h,00h,0F7h,028h,077h,00h
-db 0FCh,028h,077h,00h
+dd offset loc_772738
+dd offset loc_772741
+dd offset loc_77274a
+dd offset loc_772753
+dd offset loc_77275c
+dd offset loc_772765
+dd offset loc_77276d
+dd offset loc_772776
+dd offset loc_77277f
+dd offset loc_772788
+dd offset loc_772791
+dd offset loc_77279a
+dd offset loc_7727a3
+dd offset loc_7727ac
+dd offset loc_7727b5
+dd offset loc_7727be
+dd offset loc_7727c7
+dd offset loc_7727d0
+dd offset loc_7727d9
+dd offset loc_7727e2
+dd offset loc_7727eb
+dd offset loc_7727f4
+dd offset loc_7727fd
+dd offset loc_772806
+dd offset loc_77280f
+dd offset loc_772818
+dd offset loc_772821
+dd offset loc_77282a
+dd offset loc_772833
+dd offset loc_77283c
+dd offset loc_772845
+dd offset loc_77284e
+dd offset loc_772857
+dd offset loc_772860
+dd offset loc_772869
+dd offset loc_772872
+dd offset loc_77287b
+dd offset loc_772880
+dd offset loc_772885
+dd offset loc_77288b
+dd offset loc_772891
+dd offset loc_772897
+dd offset loc_77289d
+dd offset loc_7728a3
+dd offset loc_7728a9
+dd offset loc_7728af
+dd offset loc_7728b5
+dd offset loc_7728bb
+dd offset loc_7728c0
+dd offset loc_7728c5
+dd offset loc_7728ca
+dd offset loc_7728cf
+dd offset loc_7728d4
+dd offset loc_7728d9
+dd offset loc_7728de
+dd offset loc_7728e3
+dd offset loc_7728e8
+dd offset loc_7728ed
+dd offset loc_7728f2
+dd offset loc_7728f7
+dd offset loc_7728fc
 .text ends
 end

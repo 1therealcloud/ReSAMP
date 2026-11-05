@@ -5,9 +5,9 @@ option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
 extern LibFileName:byte
 extern ProcName:byte
-extern __imp_FreeLibrary:byte
-extern __imp_GetProcAddress:byte
-extern __imp_LoadLibraryA:byte
+extern __imp__FreeLibrary@4:byte
+extern __imp__GetProcAddress@8:byte
+extern __imp__LoadLibraryA@4:byte
 extern _wmvcoreLoaded:byte
 extern hWmvcore:byte
 public _loadWmvcore
@@ -22,19 +22,19 @@ mov eax, dword ptr ds:[_wmvcoreLoaded]
 test eax, eax
 jne short loc_502bdd
 push offset LibFileName
-call dword ptr ds:[__imp_LoadLibraryA]
+call dword ptr ds:[__imp__LoadLibraryA@4]
 cmp eax, -1
 mov dword ptr ds:[hWmvcore], eax
 je short loc_502beb
 push offset ProcName
 push eax
-call dword ptr ds:[__imp_GetProcAddress]
+call dword ptr ds:[__imp__GetProcAddress@8]
 test eax, eax
 mov dword ptr ds:[_wmvcoreLoaded], eax
 jne short loc_502bc4
 mov eax, dword ptr ds:[hWmvcore]
 push eax
-call dword ptr ds:[__imp_FreeLibrary]
+call dword ptr ds:[__imp__FreeLibrary@4]
 xor al, al
 pop ecx
 ret

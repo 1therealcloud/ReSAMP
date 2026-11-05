@@ -6,7 +6,7 @@ assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
 extern _RwEngineInstance:byte
 extern _Z24RwEngineGetNumVideoModesv:near
 extern _Z24RwEngineGetVideoModeInfoP11RwVideoModei:near
-extern __imp_SendMessageA:byte
+extern __imp__SendMessageA@16:byte
 extern _printf:near
 extern aF_0:byte
 extern aFullscreen:byte
@@ -36,7 +36,7 @@ xor esi, esi
 test eax, eax
 mov dword ptr [esp + 0Ch], eax
 jle near ptr loc_745a61
-mov edi, dword ptr ds:[__imp_SendMessageA]
+mov edi, dword ptr ds:[__imp__SendMessageA@16]
 loc_745947:
 lea eax, [esp + 010h]
 push esi

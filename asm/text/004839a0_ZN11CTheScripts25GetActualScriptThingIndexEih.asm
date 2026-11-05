@@ -52,7 +52,8 @@ and esi, 0FFFFh
 shr edi, 010h
 cmp eax, 8
 db 0Fh,087h,038h,01h,00h,00h ; ja 0x483b00
-db 0FFh,024h,085h,08h,03Bh,048h,00h ; jmp dword ptr [eax*4 + 0x483b08]
+db 0FFh,024h,085h ; jmp dword ptr [eax*4 + 0x483b08]
+dd offset loc_483b08
 loc_4839cf:
 lea eax, [esi + esi*2]
 shl eax, 3
@@ -164,11 +165,20 @@ pop esi
 or eax, 0FFFFFFFFh
 pop edi
 ret
-db 08Bh,0FFh
+mov edi, edi
 loc_483b08:
 dd offset loc_4839cf
-db 0F7h,039h,048h,00h,01Bh,03Ah,048h,00h,042h,03Ah,048h,00h,066h,03Ah,048h,00h
-db 086h,03Ah,048h,00h,0A5h,03Ah,048h,00h,0C0h,03Ah,048h,00h,0E5h,03Ah,048h,00h
-db 090h,090h,090h,090h
+dd offset loc_4839f7
+dd offset loc_483a1b
+dd offset loc_483a42
+dd offset loc_483a66
+dd offset loc_483a86
+dd offset loc_483aa5
+dd offset loc_483ac0
+dd offset loc_483ae5
+nop
+nop
+nop
+nop
 .text ends
 end

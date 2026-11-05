@@ -40,6 +40,6 @@ call near ptr sub_823274
 mov eax, dword ptr [ebp - 01Ch]
 call near ptr __SEH_epilog
 ret
-db 08Bh,075h,08h
+mov esi, dword ptr [ebp + 8]
 .text ends
 end

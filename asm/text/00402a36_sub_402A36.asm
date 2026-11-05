@@ -37,7 +37,7 @@ push eax
 call dword ptr ds:[unk_c9e872]
 cmp eax, -1
 je near ptr loc_402af4
-mov esi, 0C9E9B2h
+mov esi, offset unk_c9e9b2
 mov dword ptr [esi], eax
 lea eax, ds:[unk_c9e8ae]
 mov word ptr [eax], 0

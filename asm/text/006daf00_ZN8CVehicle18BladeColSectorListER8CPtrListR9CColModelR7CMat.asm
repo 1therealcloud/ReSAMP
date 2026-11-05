@@ -128,7 +128,8 @@ mov dword ptr [esp + 04Ch], 0
 mov dword ptr [esp + 050h], 0
 mov dword ptr [esp + 054h], 0
 db 0Fh,087h,053h,01h,00h,00h ; ja 0x6db0a9
-db 0FFh,024h,085h,0Ch,0BAh,06Dh,00h ; jmp dword ptr [eax*4 + 0x6dba0c]
+db 0FFh,024h,085h ; jmp dword ptr [eax*4 + 0x6dba0c]
+dd offset jpt_6DAF56
 loc_6daf5d:
 mov ecx, dword ptr ds:[unk_871d9c]
 mov edx, dword ptr [esp + 0194h]
@@ -850,10 +851,22 @@ mov dword ptr fs:[0], ecx
 pop ebx
 add esp, 0178h
 ret 014h
-db 08Dh,049h,00h
+db 08Dh,049h,00h ; lea ecx, [ecx]
 jpt_6DAF56:
 dd offset loc_6db063
-db 0FDh,0AFh,06Dh,00h,087h,0AFh,06Dh,00h,0A9h,0B0h,06Dh,00h,05Dh,0AFh,06Dh,00h
-db 0D1h,0AFh,06Dh,00h,045h,0B0h,06Dh,00h,090h,090h,090h,090h,090h,090h,090h,090h
+dd offset loc_6daffd
+dd offset loc_6daf87
+dd offset def_6DAF56
+dd offset loc_6daf5d
+dd offset loc_6dafd1
+dd offset loc_6db045
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
 .text ends
 end

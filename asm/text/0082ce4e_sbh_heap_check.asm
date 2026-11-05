@@ -3,7 +3,7 @@
 option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
-extern IsBadWritePtr:byte
+extern __imp__IsBadWritePtr@8:byte
 extern unk_c9c2dc:byte
 extern unk_c9c2e0:byte
 public ___sbh_heap_check
@@ -54,7 +54,7 @@ lea eax, [eax + eax*4]
 shl eax, 2
 push eax
 push dword ptr ds:[unk_c9c2e0]
-call dword ptr ds:[IsBadWritePtr]
+call dword ptr ds:[__imp__IsBadWritePtr@8]
 test eax, eax
 je short loc_82ce78
 or eax, 0FFFFFFFFh
@@ -84,7 +84,7 @@ loc_82ce9a:
 mov esi, dword ptr [ebx + 010h]
 push 041C4h
 push esi
-call dword ptr ds:[IsBadWritePtr]
+call dword ptr ds:[__imp__IsBadWritePtr@8]
 test eax, eax
 jne near ptr loc_82d127
 mov eax, dword ptr [ebx + 0Ch]
@@ -114,7 +114,7 @@ rep stosd
 jl near ptr loc_82d0c0
 push 08000h
 push dword ptr [ebp - 8]
-call dword ptr ds:[IsBadWritePtr]
+call dword ptr ds:[__imp__IsBadWritePtr@8]
 test eax, eax
 jne near ptr loc_82d12f
 mov edx, dword ptr [ebp - 8]

@@ -141,7 +141,8 @@ shr eax, 3
 cmp eax, 9
 mov byte ptr [esi + 0834h], bl
 db 0Fh,087h,053h,05h,00h,00h ; ja 0x6c19fe
-db 0FFh,024h,085h,0Ch,020h,06Ch,00h ; jmp dword ptr [eax*4 + 0x6c200c]
+db 0FFh,024h,085h ; jmp dword ptr [eax*4 + 0x6c200c]
+dd offset loc_6c200c
 loc_6c14b2:
 mov eax, dword ptr [esp + 058h]
 add dword ptr [eax], 2
@@ -974,11 +975,29 @@ mov al, 1
 pop ebx
 add esp, 044h
 ret 4
-db 08Bh,0FFh
+mov edi, edi
 loc_6c200c:
 dd offset loc_6c14b2
-db 065h,01Bh,06Ch,00h,071h,01Bh,06Ch,00h,05Ah,01Ch,06Ch,00h,033h,01Dh,06Ch,00h
-db 087h,01Eh,06Ch,00h,0FEh,019h,06Ch,00h,0FEh,019h,06Ch,00h,0FEh,019h,06Ch,00h
-db 0Eh,01Eh,06Ch,00h,090h,090h,090h,090h,090h,090h,090h,090h,090h,090h,090h,090h
+dd offset loc_6c1b65
+dd offset loc_6c1b71
+dd offset loc_6c1c5a
+dd offset loc_6c1d33
+dd offset loc_6c1e87
+dd offset loc_6c19fe
+dd offset loc_6c19fe
+dd offset loc_6c19fe
+dd offset loc_6c1e0e
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
 .text ends
 end

@@ -45,7 +45,8 @@ and edx, 0Fh
 dec edx
 cmp edx, 3
 db 077h,021h ; ja 0x585a49
-db 0FFh,024h,095h,010h,05Bh,058h,00h ; jmp dword ptr [edx*4 + 0x585b10]
+db 0FFh,024h,095h ; jmp dword ptr [edx*4 + 0x585b10]
+dd offset loc_585b10
 loc_585a2f:
 mov bl, byte ptr [eax + unk_ba8715]
 shr bl, 3
@@ -133,6 +134,8 @@ pop ecx
 ret
 loc_585b10:
 dd offset loc_585a2f
-db 02Fh,05Ah,058h,00h,045h,05Ah,058h,00h,040h,05Ah,058h,00h
+dd offset loc_585a2f
+dd offset loc_585a45
+dd offset loc_585a40
 .text ends
 end

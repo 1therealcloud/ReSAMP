@@ -47,7 +47,8 @@ db 077h,068h ; ja 0x800886
 xor edx, edx
 db 08Ah,091h ; mov dl, byte ptr [ecx + 0x8008c8]
 dd offset loc_8008c8
-db 0FFh,024h,095h,088h,08h,080h,00h ; jmp dword ptr [edx*4 + 0x800888]
+db 0FFh,024h,095h ; jmp dword ptr [edx*4 + 0x800888]
+dd offset loc_800888
 loc_80082d:
 mov eax, offset _D3D9ConvR8G8B8A8ToR5G5B5
 ret
@@ -94,13 +95,24 @@ loc_800881:
 mov eax, offset _D3D9ConvR8G8B8A8ToX8B8G8R8
 loc_800886:
 ret
-db 090h
+nop
 loc_800888:
 dd offset loc_800857
-db 051h,08h,080h,00h,033h,08h,080h,00h,02Dh,08h,080h,00h,039h,08h,080h,00h
-db 03Fh,08h,080h,00h,045h,08h,080h,00h,05Dh,08h,080h,00h,07Bh,08h,080h,00h
-db 081h,08h,080h,00h,04Bh,08h,080h,00h,063h,08h,080h,00h,06Fh,08h,080h,00h
-db 075h,08h,080h,00h,069h,08h,080h,00h,086h,08h,080h,00h
+dd offset loc_800851
+dd offset loc_800833
+dd offset loc_80082d
+dd offset loc_800839
+dd offset loc_80083f
+dd offset loc_800845
+dd offset loc_80085d
+dd offset loc_80087b
+dd offset loc_800881
+dd offset loc_80084b
+dd offset loc_800863
+dd offset loc_80086f
+dd offset loc_800875
+dd offset loc_800869
+dd offset loc_800886
 loc_8008c8:
 db 00h,01h,02h,03h,04h,05h,0Fh,0Fh,06h,07h,0Fh,08h,09h,0Fh,0Fh,0Fh
 db 0Fh,0Fh,0Fh,0Fh,0Fh,0Fh,0Fh,0Fh,0Fh,0Fh,0Fh,0Fh,0Fh,0Ah,0Bh,0Fh

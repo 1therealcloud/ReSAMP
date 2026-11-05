@@ -49,7 +49,8 @@ add esp, 0Ch
 dec eax
 cmp eax, 4
 db 077h,03Bh ; ja 0x5c93b5
-db 0FFh,024h,085h,0F0h,094h,05Ch,00h ; jmp dword ptr [eax*4 + 0x5c94f0]
+db 0FFh,024h,085h ; jmp dword ptr [eax*4 + 0x5c94f0]
+dd offset loc_5c94f0
 loc_5c9381:
 cmp dword ptr [esi + 024h], 1
 je short loc_5c93cc
@@ -189,7 +190,21 @@ pop esi
 ret
 loc_5c94f0:
 dd offset loc_5c9381
-db 089h,093h,05Ch,00h,089h,093h,05Ch,00h,09Fh,093h,05Ch,00h,09Fh,093h,05Ch,00h
-db 090h,090h,090h,090h,090h,090h,090h,090h,090h,090h,090h,090h
+dd offset loc_5c9389
+dd offset loc_5c9389
+dd offset loc_5c939f
+dd offset loc_5c939f
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
 .text ends
 end

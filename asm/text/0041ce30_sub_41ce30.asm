@@ -40,7 +40,8 @@ push edi
 db 077h,059h ; ja 0x41cea1
 db 0Fh,0B6h,089h ; movzx ecx, byte ptr [ecx + 0x41cfa0]
 dd offset loc_41cfa0
-db 0FFh,024h,08Dh,098h,0CFh,041h,00h ; jmp dword ptr [ecx*4 + 0x41cf98]
+db 0FFh,024h,08Dh ; jmp dword ptr [ecx*4 + 0x41cf98]
+dd offset loc_41cf98
 loc_41ce56:
 mov eax, dword ptr [esi + 014h]
 test eax, eax
@@ -177,7 +178,7 @@ add eax, 030h
 jmp short loc_41cf6e
 loc_41cf98:
 dd offset loc_41ce56
-db 0A1h,0CEh,041h,00h
+dd offset loc_41cea1
 loc_41cfa0:
 db 00h,00h,01h,01h,00h,00h,090h,090h,090h,090h,090h,090h,090h,090h,090h,090h
 .text ends

@@ -4,7 +4,7 @@ option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
 extern ___initmbctable:near
-extern __imp_GetModuleFileNameA:byte
+extern __imp__GetModuleFileNameA@12:byte
 extern _malloc:near
 extern _parse_cmdline:near
 extern unk_c9ac1c:byte
@@ -39,7 +39,7 @@ push 0104h
 mov esi, offset unk_c9add8
 push esi
 push edi
-call dword ptr ds:[__imp_GetModuleFileNameA]
+call dword ptr ds:[__imp__GetModuleFileNameA@12]
 mov eax, dword ptr ds:[unk_c9c414]
 cmp eax, edi
 mov dword ptr ds:[unk_c9ac38], esi

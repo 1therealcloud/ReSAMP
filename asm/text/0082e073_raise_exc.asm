@@ -3,8 +3,8 @@
 option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
-extern RaiseException:byte
 extern __clrfp:near
+extern __imp__RaiseException@16:byte
 extern __statfp:near
 public __raise_exc
 public loc_82e0a5
@@ -241,7 +241,7 @@ push eax
 push ebx
 push 0
 push dword ptr [ebp + 010h]
-call dword ptr ds:[RaiseException]
+call dword ptr ds:[__imp__RaiseException@16]
 mov eax, dword ptr [ebp + 8]
 test byte ptr [eax + 8], 010h
 je short loc_82e27a

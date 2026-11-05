@@ -65,7 +65,8 @@ db 074h,01Fh ; je 0x5732f3
 movsx eax, byte ptr [esi + 084h]
 cmp eax, 4
 db 077h,013h ; ja 0x5732f3
-db 0FFh,024h,085h,01Ch,033h,057h,00h ; jmp dword ptr [eax*4 + 0x57331c]
+db 0FFh,024h,085h ; jmp dword ptr [eax*4 + 0x57331c]
+dd offset loc_57331c
 loc_5732e7:
 call near ptr _ZN13CLocalisation13SetFrenchGameEv
 jmp short loc_5732f3
@@ -85,9 +86,12 @@ loc_573313:
 pop esi
 add esp, 8
 ret 4
-db 08Bh,0FFh
+mov edi, edi
 loc_57331c:
 dd offset loc_5732ee
-db 0E7h,032h,057h,00h,0EEh,032h,057h,00h,0EEh,032h,057h,00h,0EEh,032h,057h,00h
+dd offset loc_5732e7
+dd offset loc_5732ee
+dd offset loc_5732ee
+dd offset loc_5732ee
 .text ends
 end

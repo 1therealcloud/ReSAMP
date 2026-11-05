@@ -767,9 +767,14 @@ and eax, 08000h
 cmp eax, 0
 jne near ptr RET_ZERO_UF
 jmp near ptr RET_INF_OF
-db 08Dh,0A4h,024h,00h,00h,00h,00h,08Dh,049h,00h,0C6h,085h,070h,0FFh,0FFh,0FFh
-db 0FEh,0Ah,0EDh,075h,04Bh,0D9h,0C9h
+db 08Dh,0A4h,024h,00h,00h,00h,00h ; lea esp, [esp]
+db 08Dh,049h,00h ; lea ecx, [ecx]
+mov byte ptr [ebp - 090h], 0FEh
+or ch, ch
+db 075h,04Bh ; jne 0x82a726
+fxch st(1)
 loc_82a6dd:
-db 0D9h,0F1h,0EBh,0Dh
+fyl2x
+db 0EBh,0Dh ; jmp 0x82a6ee
 .text ends
 end

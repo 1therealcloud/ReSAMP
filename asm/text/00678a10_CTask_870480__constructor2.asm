@@ -21,7 +21,8 @@ mov eax, dword ptr [esp + 8]
 cmp eax, 3
 mov dword ptr [esi], offset __vt__CTask_870480
 db 077h,04Ah ; ja 0x678a71
-db 0FFh,024h,085h,080h,08Ah,067h,00h ; jmp dword ptr [eax*4 + 0x678a80]
+db 0FFh,024h,085h ; jmp dword ptr [eax*4 + 0x678a80]
+dd offset loc_678a80
 loc_678a2e:
 mov dword ptr [esi + 0Ch], 018h
 mov dword ptr [esi + 010h], 0
@@ -47,9 +48,11 @@ mov dword ptr [esi + 010h], 0
 mov eax, esi
 pop esi
 ret 4
-db 08Bh,0FFh
+mov edi, edi
 loc_678a80:
 dd offset loc_678a2e
-db 056h,08Ah,067h,00h,042h,08Ah,067h,00h,06Ah,08Ah,067h,00h
+dd offset loc_678a56
+dd offset loc_678a42
+dd offset loc_678a6a
 .text ends
 end

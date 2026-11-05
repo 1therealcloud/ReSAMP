@@ -90,7 +90,17 @@ mov dword ptr [edx], ecx
 pop ebx
 add esp, 010h
 ret 018h
-db 0E2h,0FAh,0FFh,090h,090h,090h,090h,090h,090h,090h,090h,090h,090h,090h,090h,090h
-db 090h,090h
+loop sub_452090+186
+call dword ptr [eax - 06F6F6F70h]
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
 .text ends
 end

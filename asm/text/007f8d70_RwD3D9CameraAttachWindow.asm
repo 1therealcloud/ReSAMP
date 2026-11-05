@@ -7,7 +7,7 @@ extern _Z14RwRasterCreateiiii:near
 extern _Z15RwRasterDestroyP8RwRaster:near
 extern __RwD3D9RasterExtOffset:byte
 extern __RwD3DDevice:byte
-extern __imp_GetWindowRect:byte
+extern __imp__GetWindowRect@8:byte
 extern __rwD3D9PixelFormatInfo:byte
 extern pD3D_presentationParams:byte
 extern unk_b4e7e1:byte
@@ -39,7 +39,7 @@ je near ptr loc_7f8f11
 lea eax, [esp + 010h]
 push eax
 push ebx
-call dword ptr ds:[__imp_GetWindowRect]
+call dword ptr ds:[__imp__GetWindowRect@8]
 mov ebp, dword ptr [esp + 07Ch]
 mov eax, dword ptr [ebp + 060h]
 cmp eax, esi

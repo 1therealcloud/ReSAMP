@@ -4,7 +4,7 @@ option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
 extern __amsg_exit:near
-extern __imp_EnterCriticalSection:byte
+extern __imp__EnterCriticalSection@4:byte
 extern __locktable:byte
 extern __mtinitlocknum:near
 public __lock
@@ -28,7 +28,7 @@ call near ptr __amsg_exit
 pop ecx
 loc_82ade4:
 push dword ptr [esi]
-call dword ptr ds:[__imp_EnterCriticalSection]
+call dword ptr ds:[__imp__EnterCriticalSection@4]
 pop esi
 pop ebp
 ret

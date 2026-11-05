@@ -3,12 +3,12 @@
 option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
-extern __imp_GetModuleFileNameA:byte
-extern __imp_GetModuleHandleA:byte
-extern __imp_GetSystemDirectoryA:byte
-extern __imp_RegCloseKey:byte
-extern __imp_RegOpenKeyExA:byte
-extern __imp_RegQueryValueExA:byte
+extern __imp__GetModuleFileNameA@12:byte
+extern __imp__GetModuleHandleA@4:byte
+extern __imp__GetSystemDirectoryA@8:byte
+extern __imp__RegCloseKey@4:byte
+extern __imp__RegOpenKeyExA@20:byte
+extern __imp__RegQueryValueExA@24:byte
 extern aDonotloadfrombuildre:byte
 extern aQtmlBuildresultsDebu:byte
 extern aQuicktime_qts:byte
@@ -59,8 +59,8 @@ loc_81dfef:
 push esi
 push edi
 push offset aQuicktime_qts
-call dword ptr ds:[__imp_GetModuleHandleA]
-mov esi, dword ptr ds:[__imp_GetModuleFileNameA]
+call dword ptr ds:[__imp__GetModuleHandleA@4]
+mov esi, dword ptr ds:[__imp__GetModuleFileNameA@12]
 cmp eax, ebx
 je short loc_81e055
 lea ecx, [esp + 01Ch]
@@ -174,7 +174,7 @@ lea ecx, [esp + 010h]
 push ecx
 push 020019h
 push ebx
-mov ebx, dword ptr ds:[__imp_RegOpenKeyExA]
+mov ebx, dword ptr ds:[__imp__RegOpenKeyExA@20]
 push offset aSoftwareAppleC
 push 080000002h
 call ebx
@@ -190,10 +190,10 @@ push 0
 push offset aDonotloadfrombuildre
 push ecx
 mov dword ptr [esp + 02Ch], 4
-call dword ptr ds:[__imp_RegQueryValueExA]
+call dword ptr ds:[__imp__RegQueryValueExA@24]
 mov edx, dword ptr [esp + 010h]
 push edx
-call dword ptr ds:[__imp_RegCloseKey]
+call dword ptr ds:[__imp__RegCloseKey@4]
 loc_81e17b:
 mov eax, dword ptr [esp + 018h]
 test eax, eax
@@ -264,7 +264,7 @@ mov eax, dword ptr [esp + 020h]
 push offset aSourcesdrive
 push eax
 mov dword ptr [esp + 02Ch], ecx
-call dword ptr ds:[__imp_RegQueryValueExA]
+call dword ptr ds:[__imp__RegQueryValueExA@24]
 test eax, eax
 jne short loc_81e284
 mov eax, dword ptr [esp + 014h]
@@ -298,7 +298,7 @@ mov byte ptr [ebp], 0
 loc_81e284:
 mov eax, dword ptr [esp + 010h]
 push eax
-call dword ptr ds:[__imp_RegCloseKey]
+call dword ptr ds:[__imp__RegCloseKey@4]
 loc_81e28f:
 mov eax, dword ptr [esp + 012Ch]
 test eax, eax
@@ -330,7 +330,7 @@ push 0
 push 0
 push offset aQuicktime_qtsF
 push ecx
-call dword ptr ds:[__imp_RegQueryValueExA]
+call dword ptr ds:[__imp__RegQueryValueExA@24]
 test eax, eax
 jne short loc_81e303
 push eax
@@ -343,7 +343,7 @@ mov byte ptr [ebp], 0
 loc_81e303:
 mov edx, dword ptr [esp + 010h]
 push edx
-call dword ptr ds:[__imp_RegCloseKey]
+call dword ptr ds:[__imp__RegCloseKey@4]
 jmp short loc_81e317
 loc_81e310:
 mov esi, dword ptr [esp + 0128h]
@@ -368,7 +368,7 @@ push eax
 push offset aQuicktime_qtsF
 push edx
 mov dword ptr [esp + 02Ch], esi
-call dword ptr ds:[__imp_RegQueryValueExA]
+call dword ptr ds:[__imp__RegQueryValueExA@24]
 test eax, eax
 jne short loc_81e36b
 push eax
@@ -383,7 +383,7 @@ cmp byte ptr [ebp], 0
 jne short loc_81e396
 push esi
 push ebp
-call dword ptr ds:[__imp_GetSystemDirectoryA]
+call dword ptr ds:[__imp__GetSystemDirectoryA@8]
 test eax, eax
 jbe short loc_81e38c
 push 0

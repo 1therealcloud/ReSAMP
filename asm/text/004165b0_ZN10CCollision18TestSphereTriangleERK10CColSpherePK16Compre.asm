@@ -278,7 +278,8 @@ inc ecx
 loc_41690b:
 cmp ecx, 3
 db 0Fh,087h,050h,02h,00h,00h ; ja 0x416b64
-db 0FFh,024h,08Dh,08Ch,06Bh,041h,00h ; jmp dword ptr [ecx*4 + 0x416b8c]
+db 0FFh,024h,08Dh ; jmp dword ptr [ecx*4 + 0x416b8c]
+dd offset loc_416b8c
 loc_41691b:
 fld dword ptr [esp + 064h]
 jmp near ptr loc_416b68
@@ -490,9 +491,15 @@ xor al, al
 pop esi
 add esp, 0C8h
 ret
-db 08Bh,0FFh
+mov edi, edi
 loc_416b8c:
 dd offset loc_416b7e
-db 0FFh,06Ah,041h,00h,024h,069h,041h,00h,01Bh,069h,041h,00h,090h,090h,090h,090h
+dd offset loc_416aff
+dd offset loc_416924
+dd offset loc_41691b
+nop
+nop
+nop
+nop
 .text ends
 end

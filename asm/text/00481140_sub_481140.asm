@@ -94,6 +94,10 @@ pop edi
 loc_4811f4:
 pop esi
 ret
-db 0FFh,0B7h,0EBh,060h,090h,090h,090h,090h,090h,090h
+push dword ptr [edi - 06F6F9F15h]
+nop
+nop
+nop
+nop
 .text ends
 end

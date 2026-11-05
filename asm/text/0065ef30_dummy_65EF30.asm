@@ -18,7 +18,8 @@ dummy_65EF30:
 mov eax, dword ptr [esp + 4]
 cmp eax, 7
 db 077h,01Ch ; ja 0x65ef55
-db 0FFh,024h,085h,05Ch,0EFh,065h,00h ; jmp dword ptr [eax*4 + 0x65ef5c]
+db 0FFh,024h,085h ; jmp dword ptr [eax*4 + 0x65ef5c]
+dd offset loc_65ef5c
 loc_65ef40:
 fld dword ptr ds:[fOne]
 ret
@@ -33,7 +34,16 @@ fld dword ptr ds:[fZero]
 ret
 loc_65ef5c:
 dd offset loc_65ef55
-db 055h,0EFh,065h,00h,055h,0EFh,065h,00h,055h,0EFh,065h,00h,040h,0EFh,065h,00h
-db 055h,0EFh,065h,00h,047h,0EFh,065h,00h,04Eh,0EFh,065h,00h,090h,090h,090h,090h
+dd offset loc_65ef55
+dd offset loc_65ef55
+dd offset loc_65ef55
+dd offset loc_65ef40
+dd offset loc_65ef55
+dd offset loc_65ef47
+dd offset loc_65ef4e
+nop
+nop
+nop
+nop
 .text ends
 end

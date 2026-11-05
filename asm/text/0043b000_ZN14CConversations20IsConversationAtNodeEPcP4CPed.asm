@@ -13,6 +13,7 @@ public loc_43b00f
 public loc_43b020
 public loc_43b02d
 public loc_43b031
+public loc_43b034
 public loc_43b03e
 public loc_43b05f
 public loc_43b083
@@ -44,6 +45,7 @@ pop esi
 ret
 loc_43b031:
 imul ecx, ecx, 01Ch
+loc_43b034:
 add ecx, offset unk_9691d8
 mov esi, ecx
 jmp short loc_43b020
@@ -96,6 +98,18 @@ pop ebx
 mov al, cl
 pop esi
 ret
-db 0EBh,090h,090h,090h,090h,090h,090h,090h,090h,090h,090h,090h,090h,090h
+jmp short loc_43b034
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
 .text ends
 end

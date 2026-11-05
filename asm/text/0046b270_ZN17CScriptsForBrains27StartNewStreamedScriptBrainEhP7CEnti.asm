@@ -33,7 +33,8 @@ movsx eax, byte ptr [esi + 2]
 cmp eax, 5
 db 0Fh,087h,0C2h,00h,00h,00h ; ja 0x46b365
 push edi
-db 0FFh,024h,085h,06Ch,0B3h,046h,00h ; jmp dword ptr [eax*4 + 0x46b36c]
+db 0FFh,024h,085h ; jmp dword ptr [eax*4 + 0x46b36c]
+dd offset loc_46b36c
 loc_46b2ab:
 mov edi, dword ptr [esp + 014h]
 push ebp
@@ -97,10 +98,25 @@ loc_46b365:
 pop esi
 pop ebx
 ret 0Ch
-db 08Bh,0FFh
+mov edi, edi
 loc_46b36c:
 dd offset loc_46b2ab
-db 02Ah,0B3h,046h,00h,064h,0B3h,046h,00h,0ABh,0B2h,046h,00h,02Ah,0B3h,046h,00h
-db 0ABh,0B2h,046h,00h,090h,090h,090h,090h,090h,090h,090h,090h,090h,090h,090h,090h
+dd offset loc_46b32a
+dd offset loc_46b364
+dd offset loc_46b2ab
+dd offset loc_46b32a
+dd offset loc_46b2ab
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
 .text ends
 end

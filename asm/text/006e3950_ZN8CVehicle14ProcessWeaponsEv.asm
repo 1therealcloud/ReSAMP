@@ -100,7 +100,8 @@ movzx eax, byte ptr [esi + 0513h]
 dec eax
 cmp eax, 3
 db 077h,07Dh ; ja 0x6e3a87
-db 0FFh,024h,085h,0E4h,03Ah,06Eh,00h ; jmp dword ptr [eax*4 + 0x6e3ae4]
+db 0FFh,024h,085h ; jmp dword ptr [eax*4 + 0x6e3ae4]
+dd offset loc_6e3ae4
 loc_6e3a11:
 test cl, cl
 je short loc_6e3a87
@@ -201,10 +202,23 @@ pop esi
 pop ebx
 add esp, 8
 ret
-db 090h
+nop
 loc_6e3ae4:
 dd offset loc_6e3a11
-db 01Eh,03Ah,06Eh,00h,02Eh,03Ah,06Eh,00h,079h,03Ah,06Eh,00h,090h,090h,090h,090h
-db 090h,090h,090h,090h,090h,090h,090h,090h
+dd offset loc_6e3a1e
+dd offset loc_6e3a2e
+dd offset loc_6e3a79
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
+nop
 .text ends
 end

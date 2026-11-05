@@ -585,7 +585,8 @@ push edi
 db 0Fh,087h,04Fh,01Fh,00h,00h ; ja 0x41fa92
 db 0Fh,0B6h,080h ; movzx eax, byte ptr [eax + 0x420688]
 dd offset loc_420688
-db 0FFh,024h,085h,07Ch,06h,042h,00h ; jmp dword ptr [eax*4 + 0x42067c]
+db 0FFh,024h,085h ; jmp dword ptr [eax*4 + 0x42067c]
+dd offset jpt_41DB4A
 loc_41db51:
 movsx eax, byte ptr [esi + 03BAh]
 add eax, -2
@@ -593,7 +594,8 @@ cmp eax, 042h
 db 0Fh,087h,01Ch,01Dh,00h,00h ; ja 0x41f880
 db 0Fh,0B6h,088h ; movzx ecx, byte ptr [eax + 0x420708]
 dd offset loc_420708
-db 0FFh,024h,08Dh,094h,06h,042h,00h ; jmp dword ptr [ecx*4 + 0x420694]
+db 0FFh,024h,08Dh ; jmp dword ptr [ecx*4 + 0x420694]
+dd offset jpt_41DB6B
 loc_41db72:
 mov eax, dword ptr [esi + 014h]
 test eax, eax
@@ -3471,7 +3473,8 @@ loc_41fc72:
 movzx eax, byte ptr [esi + 03C4h]
 cmp eax, 3
 db 077h,069h ; ja 0x41fce7
-db 0FFh,024h,085h,04Ch,07h,042h,00h ; jmp dword ptr [eax*4 + 0x42074c]
+db 0FFh,024h,085h ; jmp dword ptr [eax*4 + 0x42074c]
+dd offset jpt_41FC7E
 loc_41fc85:
 mov edx, dword ptr ds:[_ZN6CTimer22m_snTimeInMillisecondsE]
 add edx, 05DCh
@@ -3505,7 +3508,8 @@ cmp eax, 6
 db 077h,015h ; ja 0x41fd18
 db 0Fh,0B6h,088h ; movzx ecx, byte ptr [eax + 0x420764]
 dd offset loc_420764
-db 0FFh,024h,08Dh,05Ch,07h,042h,00h ; jmp dword ptr [ecx*4 + 0x42075c]
+db 0FFh,024h,08Dh ; jmp dword ptr [ecx*4 + 0x42075c]
+dd offset jpt_41FD0A
 loc_41fd11:
 mov byte ptr [esi + 03B9h], 2
 def_41FD0A:
@@ -3597,7 +3601,8 @@ cmp eax, 02Ah
 db 0Fh,087h,064h,05h,00h,00h ; ja 0x42039c
 db 0Fh,0B6h,090h ; movzx edx, byte ptr [eax + 0x420774]
 dd offset loc_420774
-db 0FFh,024h,095h,06Ch,07h,042h,00h ; jmp dword ptr [edx*4 + 0x42076c]
+db 0FFh,024h,095h ; jmp dword ptr [edx*4 + 0x42076c]
+dd offset jpt_41FE3F
 loc_41fe46:
 push 0
 push -1
@@ -4262,21 +4267,43 @@ pop esi
 mov dword ptr fs:[0], ecx
 add esp, 0284h
 ret
-db 08Dh,049h,00h
+db 08Dh,049h,00h ; lea ecx, [ecx]
 jpt_41DB4A:
 dd offset loc_41db51
-db 084h,0FAh,041h,00h,092h,0FAh,041h,00h
+dd offset loc_41fa84
+dd offset def_41DB4A
 loc_420688:
 db 00h,00h,01h,01h,02h,02h,02h,02h,02h,02h,00h,090h
 jpt_41DB6B:
 dd offset loc_41db72
-db 092h,0DCh,041h,00h,054h,0DFh,041h,00h,07Dh,0E0h,041h,00h,0BFh,0E2h,041h,00h
-db 0B1h,0E3h,041h,00h,092h,0FAh,041h,00h,038h,0E3h,041h,00h,073h,0E4h,041h,00h
-db 068h,0E5h,041h,00h,042h,0E6h,041h,00h,09Dh,0E7h,041h,00h,08Dh,0E8h,041h,00h
-db 05h,0EEh,041h,00h,046h,0EBh,041h,00h,0B9h,0EBh,041h,00h,01Ch,0EDh,041h,00h
-db 071h,0F7h,041h,00h,033h,0F0h,041h,00h,02Dh,0F1h,041h,00h,089h,0E9h,041h,00h
-db 063h,0EAh,041h,00h,076h,0EEh,041h,00h,050h,0EFh,041h,00h,0B1h,0F5h,041h,00h
-db 0D7h,0F4h,041h,00h,03Dh,0EEh,041h,00h,094h,0F6h,041h,00h,080h,0F8h,041h,00h
+dd offset loc_41dc92
+dd offset loc_41df54
+dd offset loc_41e07d
+dd offset loc_41e2bf
+dd offset loc_41e3b1
+dd offset def_41DB4A
+dd offset loc_41e338
+dd offset loc_41e473
+dd offset loc_41e568
+dd offset loc_41e642
+dd offset loc_41e79d
+dd offset loc_41e88d
+dd offset loc_41ee05
+dd offset loc_41eb46
+dd offset loc_41ebb9
+dd offset loc_41ed1c
+dd offset loc_41f771
+dd offset loc_41f033
+dd offset loc_41f12d
+dd offset loc_41e989
+dd offset loc_41ea63
+dd offset loc_41ee76
+dd offset loc_41ef50
+dd offset loc_41f5b1
+dd offset loc_41f4d7
+dd offset loc_41ee3d
+dd offset loc_41f694
+dd offset def_41DB6B
 loc_420708:
 db 00h,01h,02h,03h,01Ch,01Ch,04h,05h,06h,01Ch,07h,08h,01Ch,09h,0Ah,0Bh
 db 0Ch,01Ch,01Ch,0Dh,01Ch,01Ch,0Eh,0Fh,010h,06h,06h,011h,011h,011h,011h,01Ch
@@ -4285,15 +4312,17 @@ db 01Ch,01Ch,014h,015h,016h,017h,01Ch,01Ch,01Ch,01Ch,018h,019h,01Ch,01Ch,01Ah,01
 db 01Bh,01Bh,01Bh,090h
 jpt_41FC7E:
 dd offset loc_41fc85
-db 09Ah,0FCh,041h,00h,0B3h,0FCh,041h,00h,0CEh,0FCh,041h,00h
+dd offset loc_41fc9a
+dd offset loc_41fcb3
+dd offset loc_41fcce
 jpt_41FD0A:
 dd offset loc_41fd11
-db 018h,0FDh,041h,00h
+dd offset def_41FD0A
 loc_420764:
 db 00h,00h,01h,01h,00h,01h,00h,090h
 jpt_41FE3F:
 dd offset loc_41fe46
-db 09Ch,03h,042h,00h
+dd offset def_41FE3F
 loc_420774:
 db 00h,00h,00h,00h,01h,01h,01h,01h,01h,01h,01h,01h,01h,01h,01h,01h
 db 01h,01h,01h,01h,01h,01h,01h,01h,01h,01h,01h,01h,01h,01h,01h,01h
