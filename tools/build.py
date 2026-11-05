@@ -25,6 +25,11 @@ LINK_FLAGS = [
 ]
 # the linker adds the first underscore
 ENTRY = "_CrtMain"
+ASSEMBLE_ATTEMPTS = 3
+
+
+def object_path(path):
+    return os.path.join(OBJ, os.path.basename(path)[:-4] + ".obj")
 
 
 def sources():
@@ -36,12 +41,20 @@ def assemble(files):
     stale = []
     for path in files:
         source = os.path.join(ROOT, "asm", path)
-        obj = os.path.join(OBJ, os.path.basename(path)[:-4] + ".obj")
+        obj = object_path(path)
         if not os.path.exists(obj) or os.path.getmtime(obj) < os.path.getmtime(source):
-            stale.append(source)
+            stale.append(path)
     print(f"assembling {len(stale)} of {len(files)} files")
-    for name, line in vc7.assemble(stale, OBJ):
+    # a fatal error stops the rest of ML's batch, so what's left gets further tries
+    for attempt in range(ASSEMBLE_ATTEMPTS):
+        if not stale:
+            return
+        errors = vc7.assemble([os.path.join(ROOT, "asm", path) for path in stale], OBJ)
+        stale = [path for path in stale if not os.path.exists(object_path(path))]
+    for name, line in errors:
         print(f"{name}({line}): error")
+    if stale:
+        sys.exit(f"nothing was assembled for {len(stale)} files, the first {stale[0]}")
 
 
 def link(files):
