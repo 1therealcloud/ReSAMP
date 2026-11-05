@@ -1,0 +1,7677 @@
+.686p
+.xmm
+option dotname
+option casemap:none
+assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
+extern ??_GCTaskComplexJump@@UAEPAXI@Z:near
+extern ?clone@CTaskComplexJump@@UAEPAXCTask@@@Z:near
+extern ?controlSubTask@CTaskComplexJump@@UAEPAVCTask@@PAVCPed@@@Z:near
+extern ?createFirstSubTask@CTaskComplexJump@@UAEPAVCTask@@PAVCPed@@@Z:near
+extern ?createNextSubTask@CTaskComplexJump@@UAEPAVCTask@@PAVCPed@@@Z:near
+extern ?getId@CTaskComplexJump@@UAEI@Z:near
+extern ?makeAbortable@CTaskComplexJump@@UAE_NPAVCPed@@IPAVCEvent@@@Z:near
+extern CEventVehicleDamage__getPriority:near
+extern CEventVehicleDamage__m14:near
+extern CEventVehicleDamage__m1C:near
+extern CEventVehicleDamage__m20:near
+extern CEventVehicleDamage__m28:near
+extern CEventVehicleDamage__m30:near
+extern CEventVehicleDamage__mC:near
+extern CTaskComplexArrestPed__clone:near
+extern CTaskComplexArrestPed__getId:near
+extern CTaskComplexArrestPed__m18:near
+extern CTaskComplexArrestPed__m20:near
+extern CTaskComplexArrestPed__m24:near
+extern CTaskComplexArrestPed__m28:near
+extern CTaskComplexArrestPed__scalar_dtor:near
+extern CTaskComplexExtinguishFires__clone:near
+extern CTaskComplexExtinguishFires__getId:near
+extern CTaskComplexExtinguishFires__m20:near
+extern CTaskComplexExtinguishFires__m24:near
+extern CTaskComplexExtinguishFires__m28:near
+extern CTaskComplexExtinguishFires__scalar_dtor:near
+extern CTaskComplexFallAndGetUp__clone:near
+extern CTaskComplexFallAndGetUp__getId:near
+extern CTaskComplexFallAndGetUp__m20:near
+extern CTaskComplexFallAndGetUp__m24:near
+extern CTaskComplexFallAndGetUp__m28:near
+extern CTaskComplexFallAndGetUp__scalar_dtor:near
+extern CTaskComplexFollowLeaderAnyMeans__clone:near
+extern CTaskComplexFollowLeaderAnyMeans__getId:near
+extern CTaskComplexFollowLeaderAnyMeans__m20:near
+extern CTaskComplexFollowLeaderAnyMeans__m24:near
+extern CTaskComplexFollowLeaderAnyMeans__m28:near
+extern CTaskComplexFollowLeaderAnyMeans__scalar_dtor:near
+extern CTaskComplexFollowLeaderInFormation__clone:near
+extern CTaskComplexFollowLeaderInFormation__getId:near
+extern CTaskComplexFollowLeaderInFormation__m20:near
+extern CTaskComplexFollowLeaderInFormation__m24:near
+extern CTaskComplexFollowLeaderInFormation__m28:near
+extern CTaskComplexFollowLeaderInFormation__scalar_dtor:near
+extern CTaskComplexFollowPatrolRoute__clone:near
+extern CTaskComplexFollowPatrolRoute__getId:near
+extern CTaskComplexFollowPatrolRoute__m18:near
+extern CTaskComplexFollowPatrolRoute__m20:near
+extern CTaskComplexFollowPatrolRoute__m24:near
+extern CTaskComplexFollowPatrolRoute__m28:near
+extern CTaskComplexFollowPedFootsteps__getId:near
+extern CTaskComplexFollowPedFootsteps__m18:near
+extern CTaskComplexFollowPedFootsteps__m20:near
+extern CTaskComplexFollowPedFootsteps__m24:near
+extern CTaskComplexFollowPedFootsteps__m28:near
+extern CTaskComplexFollowPedFootsteps__m2C:near
+extern CTaskComplexFollowPedFootsteps__scalar_dtor:near
+extern CTaskComplexGetUpAndStandStill__clone:near
+extern CTaskComplexGetUpAndStandStill__getId:near
+extern CTaskComplexGetUpAndStandStill__m20:near
+extern CTaskComplexGetUpAndStandStill__m24:near
+extern CTaskComplexGetUpAndStandStill__m28:near
+extern CTaskComplexGetUpAndStandStill__scalar_dtor:near
+extern CTaskComplexInvestigateDeadPed__clone:near
+extern CTaskComplexInvestigateDeadPed__getId:near
+extern CTaskComplexInvestigateDeadPed__m20:near
+extern CTaskComplexInvestigateDeadPed__m24:near
+extern CTaskComplexInvestigateDeadPed__m28:near
+extern CTaskComplexInvestigateDeadPed__scalar_dtor:near
+extern CTaskComplexMoveFollowPointRoute__clone:near
+extern CTaskComplexMoveFollowPointRoute__getId:near
+extern CTaskComplexMoveFollowPointRoute__m18:near
+extern CTaskComplexMoveFollowPointRoute__m20:near
+extern CTaskComplexMoveFollowPointRoute__m24:near
+extern CTaskComplexMoveFollowPointRoute__m28:near
+extern CTaskComplexMoveFollowPointRoute__scalar_dtor:near
+extern CTaskComplexReactToGunAimedAt__clone:near
+extern CTaskComplexReactToGunAimedAt__getId:near
+extern CTaskComplexReactToGunAimedAt__m20:near
+extern CTaskComplexReactToGunAimedAt__m24:near
+extern CTaskComplexReactToGunAimedAt__m28:near
+extern CTaskComplexReactToGunAimedAt__scalar_dtor:near
+extern CTaskComplexSeekEntityAiming__clone:near
+extern CTaskComplexSeekEntityAiming__getId:near
+extern CTaskComplexSeekEntityAiming__m20:near
+extern CTaskComplexSeekEntityAiming__m24:near
+extern CTaskComplexSeekEntityAiming__m28:near
+extern CTaskComplexSeekEntityAiming__scalar_dtor:near
+extern CTaskComplexStuckInAir__clone:near
+extern CTaskComplexStuckInAir__getId:near
+extern CTaskComplexStuckInAir__m20:near
+extern CTaskComplexStuckInAir__m24:near
+extern CTaskComplexStuckInAir__m28:near
+extern CTaskComplexStuckInAir__scalar_dtor:near
+extern CTaskComplex_870520__clone:near
+extern CTaskComplex_870520__getId:near
+extern CTaskComplex_870520__m18:near
+extern CTaskComplex_870520__m24:near
+extern CTaskComplex_870520__m28:near
+extern CTaskComplex_870520__scalar_dtor:near
+extern CTaskSimpleAffectSecondaryBehaviour__clone:near
+extern CTaskSimpleAffectSecondaryBehaviour__getId:near
+extern CTaskSimpleAffectSecondaryBehaviour__m18:near
+extern CTaskSimpleAffectSecondaryBehaviour__m1C:near
+extern CTaskSimpleAffectSecondaryBehaviour__scalar_dtor:near
+extern CTaskSimpleArrestPed__clone:near
+extern CTaskSimpleArrestPed__getId:near
+extern CTaskSimpleArrestPed__m18:near
+extern CTaskSimpleArrestPed__m1C:near
+extern CTaskSimpleArrestPed__scalar_dtor:near
+extern CTaskSimpleClimb__clone:near
+extern CTaskSimpleClimb__getId:near
+extern CTaskSimpleClimb__m18:near
+extern CTaskSimpleClimb__m1C:near
+extern CTaskSimpleClimb__scalar_dtor:near
+extern CTaskSimpleFall__clone:near
+extern CTaskSimpleFall__getId:near
+extern CTaskSimpleFall__m18:near
+extern CTaskSimpleFall__m1C:near
+extern CTaskSimpleGetUp__clone:near
+extern CTaskSimpleGetUp__getId:near
+extern CTaskSimpleGetUp__m18:near
+extern CTaskSimpleGetUp__m1C:near
+extern CTaskSimpleGetUp__scalar_dtor:near
+extern CTaskSimpleJumpInAir__clone:near
+extern CTaskSimpleJumpInAir__getId:near
+extern CTaskSimpleJumpInAir__m18:near
+extern CTaskSimpleJumpInAir__m1C:near
+extern CTaskSimpleJumpLaunch__clone:near
+extern CTaskSimpleJumpLaunch__getId:near
+extern CTaskSimpleJumpLaunch__m18:near
+extern CTaskSimpleJumpLaunch__m1C:near
+extern CTaskSimpleJumpLaunch__scalar_dtor:near
+extern CTaskSimpleShakeFist__clone:near
+extern CTaskSimpleShakeFist__getId:near
+extern CTaskSimpleShakeFist__m18:near
+extern CTaskSimpleShakeFist__m1C:near
+extern CTaskSimpleShakeFist__scalar_dtor:near
+extern CTask_870010__clone:near
+extern CTask_870010__getId:near
+extern CTask_870010__m18:near
+extern CTask_870010__m20:near
+extern CTask_870010__m24:near
+extern CTask_870010__m28:near
+extern CTask_870010__scalar_destructor:near
+extern CTask_87004C__clone:near
+extern CTask_87004C__getId:near
+extern CTask_87004C__m18:near
+extern CTask_87004C__m20:near
+extern CTask_87004C__m24:near
+extern CTask_87004C__m28:near
+extern CTask_87004C__scalar_destructor:near
+extern CTask_8700A8__clone:near
+extern CTask_8700A8__getId:near
+extern CTask_8700A8__m14:near
+extern CTask_8700A8__m18:near
+extern CTask_8700A8__m20:near
+extern CTask_8700A8__m24:near
+extern CTask_8700A8__m28:near
+extern CTask_8700A8__scalar_destructor:near
+extern CTask_8700D4__clone:near
+extern CTask_8700D4__m2C:near
+extern CTask_8700D4__m30:near
+extern CTask_8700D4__scalar_destructor:near
+extern CTask_870148__clone:near
+extern CTask_870148__m24:near
+extern CTask_870148__m2C:near
+extern CTask_870148__m30:near
+extern CTask_870148__scalar_destructor:near
+extern CTask_8701E8__clone:near
+extern CTask_8701E8__getId:near
+extern CTask_8701E8__m20:near
+extern CTask_8701E8__m24:near
+extern CTask_8701E8__m28:near
+extern CTask_8701E8__scalar_destructor:near
+extern CTask_870218__clone:near
+extern CTask_870218__m20:near
+extern CTask_870218__m24:near
+extern CTask_870218__m28:near
+extern CTask_870218__scalar_destructor:near
+extern CTask_870244__clone:near
+extern CTask_870244__getId:near
+extern CTask_870244__m2C:near
+extern CTask_870244__m30:near
+extern CTask_870244__scalar_destructor:near
+extern CTask_870290__clone:near
+extern CTask_870290__getId:near
+extern CTask_870290__m20:near
+extern CTask_870290__m24:near
+extern CTask_870290__m28:near
+extern CTask_870290__scalar_destructor:near
+extern CTask_8702BC__clone:near
+extern CTask_8702BC__getId:near
+extern CTask_8702BC__m20:near
+extern CTask_8702BC__m24:near
+extern CTask_8702BC__m28:near
+extern CTask_8702BC__scalar_destructor:near
+extern CTask_8702E8__clone:near
+extern CTask_8702E8__getId:near
+extern CTask_8702E8__m18:near
+extern CTask_8702E8__m20:near
+extern CTask_8702E8__m24:near
+extern CTask_8702E8__m28:near
+extern CTask_8702E8__scalar_destructor:near
+extern CTask_870314__clone:near
+extern CTask_870314__getId:near
+extern CTask_870314__m18:near
+extern CTask_870314__m1C:near
+extern CTask_870314__scalar_destructor:near
+extern CTask_870338__clone:near
+extern CTask_870338__getId:near
+extern CTask_870338__m18:near
+extern CTask_870338__m1C:near
+extern CTask_870338__scalar_destructor:near
+extern CTask_87035C__clone:near
+extern CTask_87035C__getId:near
+extern CTask_87035C__m18:near
+extern CTask_87035C__m1C:near
+extern CTask_87035C__scalar_destructor:near
+extern CTask_870430__scalar_destructor:near
+extern CTask_870454__m18:near
+extern CTask_870480__clone:near
+extern CTask_870480__getId:near
+extern CTask_870480__m18:near
+extern CTask_870480__m20:near
+extern CTask_870480__m24:near
+extern CTask_870480__m28:near
+extern CTask_870480__scalar_destructor:near
+extern CTask_8706A0__clone:near
+extern CTask_8706A0__getId:near
+extern CTask_8706A0__m20:near
+extern CTask_8706A0__m24:near
+extern CTask_8706A0__m28:near
+extern CTask_8706A0__scalar_destructor:near
+extern CTask_8706CC__clone:near
+extern CTask_8706CC__getId:near
+extern CTask_8706CC__m18:near
+extern CTask_8706CC__m20:near
+extern CTask_8706CC__m24:near
+extern CTask_8706CC__m28:near
+extern CTask_8706CC__scalar_destructor:near
+extern CTask_8706F8__clone:near
+extern CTask_8706F8__getId:near
+extern CTask_8706F8__m18:near
+extern CTask_8706F8__m20:near
+extern CTask_8706F8__m24:near
+extern CTask_8706F8__m28:near
+extern CTask_8706F8__scalar_destructor:near
+extern CTask_870724__clone:near
+extern CTask_870724__getId:near
+extern CTask_870724__m18:near
+extern CTask_870724__m20:near
+extern CTask_870724__m24:near
+extern CTask_870724__m28:near
+extern CTask_870724__scalar_destructor:near
+extern CTask_870754__clone:near
+extern CTask_870754__getId:near
+extern CTask_870754__m24:near
+extern CTask_870754__m2C:near
+extern CTask_870754__m34:near
+extern CTask_870754__scalar_destructor:near
+extern CTask_87078C__clone:near
+extern CTask_87078C__getId:near
+extern CTask_87078C__m24:near
+extern CTask_87078C__m2C:near
+extern CTask_87078C__m34:near
+extern CTask_87078C__scalar_destructor:near
+extern CTask_8707C4__clone:near
+extern CTask_8707C4__getId:near
+extern CTask_8707C4__m18:near
+extern CTask_8707C4__m34:near
+extern CTask_8707C4__scalar_destructor:near
+extern CTask_870AB8__clone:near
+extern CTask_870AB8__getId:near
+extern CTask_870AB8__m18:near
+extern CTask_870AB8__m1C:near
+extern CTask_870AB8__scalar_destructor:near
+extern CTask_870ADC__clone:near
+extern CTask_870ADC__getId:near
+extern CTask_870ADC__m18:near
+extern CTask_870ADC__m20:near
+extern CTask_870ADC__m24:near
+extern CTask_870ADC__m28:near
+extern CTask_870ADC__scalar_destructor:near
+extern CTask_870B2C__clone:near
+extern CTask_870B2C__getId:near
+extern CTask_870B2C__m18:near
+extern CTask_870B2C__m1C:near
+extern CTask_870B2C__m20:near
+extern CTask_870B50__clone:near
+extern CTask_870B50__getId:near
+extern CTask_870B50__scalar_destructor:near
+extern CTask_870B74__clone:near
+extern CTask_870B74__getId:near
+extern CTask_870B74__scalar_destructor:near
+extern CTask_870CF0__clone:near
+extern CTask_870CF0__getId:near
+extern CTask_870CF0__m20:near
+extern CTask_870CF0__m24:near
+extern CTask_870CF0__m28:near
+extern CTask_870CF0__scalar_destructor:near
+extern CTask_870DA4__clone:near
+extern CTask_870DA4__m20:near
+extern CTask_870DA4__m24:near
+extern CTask_870DA4__m28:near
+extern CTask_870DA4__scalar_destructor:near
+extern _CEvent_8701A8__clone:near
+extern _CEvent_8701A8__scalar_destructor:near
+extern _CEvent_8710D0__scalar_destructor:near
+extern _CTaskAllocator_870E30__scalar_destructor:near
+extern _CTaskAllocator_870E48__scalar_destructor:near
+extern _CTaskAllocator_870E60__scalar_destructor:near
+extern _CTaskAllocator_870E78__scalar_destructor:near
+extern _CTaskAllocator_870E90__scalar_destructor:near
+extern _CTaskAllocator_870EA8__scalar_destructor:near
+extern _CTask_870B2C__scalar_destructor:near
+extern _ZN11CAutomobile10SetTowLinkEP8CVehicleb:near
+extern _ZN11CAutomobile11PlayCarHornEv:near
+extern _ZN11CAutomobile12BreakTowLinkEv:near
+extern _ZN11CAutomobile12GetTowBarPosER7CVectorbP8CVehicle:near
+extern _ZN11CAutomobile13SetModelIndexEj:near
+extern _ZN11CAutomobile13VehicleDamageEftP7CEntityP7CVectorS3_11eWeaponType:near
+extern _ZN11CAutomobile14FindWheelWidthEb:near
+extern _ZN11CAutomobile14GetTowHitchPosER7CVectorbP8CVehicle:near
+extern _ZN11CAutomobile14ProcessControlEv:near
+extern _ZN11CAutomobile15ResetSuspensionEv:near
+extern _ZN11CAutomobile17ProcessSuspensionEv:near
+extern _ZN11CAutomobile18SetUpWheelColModelEP9CColModel:near
+extern _ZN11CAutomobile19GetNumContactWheelsEv:near
+extern _ZN11CAutomobile19RemoveRefsToVehicleEP7CEntity:near
+extern _ZN11CAutomobile20ProcessControlInputsEh:near
+extern _ZN11CAutomobile20SetupDamageAfterLoadEv:near
+extern _ZN11CAutomobile20SetupSuspensionLinesEv:near
+extern _ZN11CAutomobile21ProcessFlyingCarStuffEv:near
+extern _ZN11CAutomobile22IsRoomForPedToLeaveCarEjP7CVector:near
+extern _ZN11CAutomobile22ProcessEntityCollisionEP7CEntityP9CColPoint:near
+extern _ZN11CAutomobile23AddMovingCollisionSpeedER7CVector:near
+extern _ZN11CAutomobile23DoHoverSuspensionRatiosEv:near
+extern _ZN11CAutomobile25BlowUpCarCutSceneNoExtrasEbbbb:near
+extern _ZN11CAutomobile25GetComponentWorldPositionEiR7CVector:near
+extern _ZN11CAutomobile26DoBurstAndSoftGroundRatiosEv:near
+extern _ZN11CAutomobile28ProcessControlCollisionCheckEb:near
+extern _ZN11CAutomobile3FixEv:near
+extern _ZN11CAutomobile4LoadEv:near
+extern _ZN11CAutomobile4SaveEv:near
+extern _ZN11CAutomobile6RenderEv:near
+extern _ZN11CAutomobile8OpenDoorEP4CPedi6eDoorsfb:near
+extern _ZN11CAutomobile8TeleportE7CVectorh:near
+extern _ZN11CAutomobile9BlowUpCarEP7CEntityh:near
+extern _ZN11CAutomobile9BurstTyreEhb:near
+extern _ZN11CAutomobile9PreRenderEv:near
+extern _ZN11CAutomobile9ProcessAIERj:near
+extern _ZN11CAutomobileD0Ev:near
+extern _ZN11CTaskSimple14SetPedPositionEP4CPed:near
+extern _ZN12CTaskComplex10SetSubTaskEP5CTask:near
+extern _ZN12CTaskComplex13MakeAbortableEP4CPediPK6CEvent:near
+extern _ZN13CMonsterTruck14ProcessControlEv:near
+extern _ZN13CMonsterTruck15ResetSuspensionEv:near
+extern _ZN13CMonsterTruck17ProcessSuspensionEv:near
+extern _ZN13CMonsterTruck18SetUpWheelColModelEP9CColModel:near
+extern _ZN13CMonsterTruck20SetupSuspensionLinesEv:near
+extern _ZN13CMonsterTruck22ProcessEntityCollisionEP7CEntityP9CColPoint:near
+extern _ZN13CMonsterTruck28ProcessControlCollisionCheckEb:near
+extern _ZN13CMonsterTruck9BurstTyreEhb:near
+extern _ZN13CMonsterTruck9PreRenderEv:near
+extern _ZN13CMonsterTruckD0Ev:near
+extern _ZN15CTaskSimpleDuck10ProcessPedEP4CPed:near
+extern _ZN15CTaskSimpleDuck13MakeAbortableEP4CPediPK6CEvent:near
+extern _ZN15CTaskSimpleDuckD0Ev:near
+extern _ZN15CTaskSimpleLand10ProcessPedEP4CPed:near
+extern _ZN15CTaskSimpleLand13MakeAbortableEP4CPediPK6CEvent:near
+extern _ZN15CTaskSimpleLandD0Ev:near
+extern _ZN15CTaskSimpleSwim10ProcessPedEP4CPed:near
+extern _ZN15CTaskSimpleSwim13MakeAbortableEP4CPediPK6CEvent:near
+extern _ZN15CTaskSimpleSwimD0Ev:near
+extern _ZN18CTaskComplexWander14ControlSubTaskEP4CPed:near
+extern _ZN18CTaskComplexWander15UpdatePathNodesEPK4CPedhR12CNodeAddressS4_Rh:near
+extern _ZN18CTaskComplexWander17CreateNextSubTaskEP4CPed:near
+extern _ZN18CTaskComplexWander18CreateFirstSubTaskEP4CPed:near
+extern _ZN18CTaskComplexWander9UpdateDirEPK4CPed:near
+extern _ZN18CTaskSimpleJetPack10ProcessPedEP4CPed:near
+extern _ZN18CTaskSimpleJetPack13MakeAbortableEP4CPediPK6CEvent:near
+extern _ZN18CTaskSimpleJetPackD0Ev:near
+extern _ZN19CTaskComplexPartner14ControlSubTaskEP4CPed:near
+extern _ZN19CTaskComplexPartner17CreateNextSubTaskEP4CPed:near
+extern _ZN19CTaskComplexPartner18CreateFirstSubTaskEP4CPed:near
+extern _ZN19CTaskComplexPartner19RemoveStreamedAnimsEv:near
+extern _ZN19CTaskComplexPartner19StreamRequiredAnimsEv:near
+extern _ZN19CTaskComplexPartnerD0Ev:near
+extern _ZN20CTaskComplexCopInCar13MakeAbortableEP4CPediPK6CEvent:near
+extern _ZN20CTaskComplexCopInCar14ControlSubTaskEP4CPed:near
+extern _ZN20CTaskComplexCopInCar17CreateNextSubTaskEP4CPed:near
+extern _ZN20CTaskComplexCopInCar18CreateFirstSubTaskEP4CPed:near
+extern _ZN20CTaskComplexCopInCarD0Ev:near
+extern _ZN23CTaskComplexFallToDeath17CreateNextSubTaskEP4CPed:near
+extern _ZN23CTaskSimplePlayerOnFoot10ProcessPedEP4CPed:near
+extern _ZN23CTaskSimplePlayerOnFoot13MakeAbortableEP4CPediPK6CEvent:near
+extern _ZN23CTaskSimplePlayerOnFootD0Ev:near
+extern _ZN24CTaskComplexInAirAndLand14ControlSubTaskEP4CPed:near
+extern _ZN24CTaskComplexInAirAndLand17CreateNextSubTaskEP4CPed:near
+extern _ZN24CTaskComplexInAirAndLand18CreateFirstSubTaskEP4CPed:near
+extern _ZN24CTaskComplexInAirAndLandD0Ev:near
+extern _ZN24CTaskComplexKillCriminal13MakeAbortableEP4CPediPK6CEvent:near
+extern _ZN24CTaskComplexKillCriminal14ControlSubTaskEP4CPed:near
+extern _ZN24CTaskComplexKillCriminal17CreateNextSubTaskEP4CPed:near
+extern _ZN24CTaskComplexKillCriminal18CreateFirstSubTaskEP4CPed:near
+extern _ZN24CTaskComplexKillCriminalD0Ev:near
+extern _ZN24CTaskComplexPartnerShove18GetPartnerSequenceEv:near
+extern _ZN24CTaskComplexPartnerShoveD0Ev:near
+extern _ZN25CAEWaterCannonAudioEntity16UpdateParametersEP8CAESounds:near
+extern _ZN25CTaskComplexPolicePursuit13MakeAbortableEP4CPediPK6CEvent:near
+extern _ZN25CTaskComplexPolicePursuit14ControlSubTaskEP4CPed:near
+extern _ZN25CTaskComplexPolicePursuit17CreateNextSubTaskEP4CPed:near
+extern _ZN25CTaskComplexPolicePursuit18CreateFirstSubTaskEP4CPed:near
+extern _ZN25CTaskComplexPolicePursuitD0Ev:near
+extern _ZN26CTaskComplexGoPickUpEntity14ControlSubTaskEP4CPed:near
+extern _ZN26CTaskComplexGoPickUpEntity17CreateNextSubTaskEP4CPed:near
+extern _ZN26CTaskComplexGoPickUpEntity18CreateFirstSubTaskEP4CPed:near
+extern _ZN26CTaskComplexGoPickUpEntityD0Ev:near
+extern _ZN29CTaskComplexFollowPatrolRouteD0Ev:near
+extern _ZN33CTaskSimpleDuckWhileShotsWhizzing10ProcessPedEP4CPed:near
+extern _ZN33CTaskSimpleDuckWhileShotsWhizzing13MakeAbortableEP4CPediPK6CEvent:near
+extern _ZN33CTaskSimpleDuckWhileShotsWhizzingD0Ev:near
+extern _ZN4CBmx14FindWheelWidthEb:near
+extern _ZN4CBmx14ProcessControlEv:near
+extern _ZN4CBmx18SetUpWheelColModelEP9CColModel:near
+extern _ZN4CBmx19ProcessDrivingAnimsEP4CPedh:near
+extern _ZN4CBmx9BlowUpCarEP7CEntityh:near
+extern _ZN4CBmx9BurstTyreEhb:near
+extern _ZN4CBmx9PreRenderEv:near
+extern _ZN4CBmx9ProcessAIERj:near
+extern _ZN4CBmxD0Ev:near
+extern _ZN5CBike11PlayCarHornEv:near
+extern _ZN5CBike13SetModelIndexEj:near
+extern _ZN5CBike13VehicleDamageEftP7CEntityP7CVectorS3_11eWeaponType:near
+extern _ZN5CBike14FindWheelWidthEb:near
+extern _ZN5CBike14ProcessControlEv:near
+extern _ZN5CBike15GetRideAnimDataEv:near
+extern _ZN5CBike15ProcessOpenDoorEP4CPedjjjf:near
+extern _ZN5CBike18SetUpWheelColModelEP9CColModel:near
+extern _ZN5CBike19GetNumContactWheelsEv:near
+extern _ZN5CBike19ProcessDrivingAnimsEP4CPedh:near
+extern _ZN5CBike19RemoveRefsToVehicleEP7CEntity:near
+extern _ZN5CBike20ProcessControlInputsEh:near
+extern _ZN5CBike20SetupDamageAfterLoadEv:near
+extern _ZN5CBike20SetupSuspensionLinesEv:near
+extern _ZN5CBike22IsRoomForPedToLeaveCarEjP7CVector:near
+extern _ZN5CBike22ProcessEntityCollisionEP7CEntityP9CColPoint:near
+extern _ZN5CBike25GetComponentWorldPositionEiR7CVector:near
+extern _ZN5CBike26DoBurstAndSoftGroundRatiosEv:near
+extern _ZN5CBike28ProcessControlCollisionCheckEb:near
+extern _ZN5CBike3FixEv:near
+extern _ZN5CBike6RenderEv:near
+extern _ZN5CBike8TeleportE7CVectorh:near
+extern _ZN5CBike9BlowUpCarEP7CEntityh:near
+extern _ZN5CBike9BurstTyreEhb:near
+extern _ZN5CBike9PreRenderEv:near
+extern _ZN5CBike9ProcessAIERj:near
+extern _ZN5CBikeD0Ev:near
+extern _ZN5CBoat13SetModelIndexEj:near
+extern _ZN5CBoat14ProcessControlEv:near
+extern _ZN5CBoat15ProcessOpenDoorEP4CPedjjjf:near
+extern _ZN5CBoat20ProcessControlInputsEh:near
+extern _ZN5CBoat25GetComponentWorldPositionEiR7CVector:near
+extern _ZN5CBoat6RenderEv:near
+extern _ZN5CBoat8TeleportE7CVectorh:near
+extern _ZN5CBoat9BlowUpCarEP7CEntityh:near
+extern _ZN5CBoat9PreRenderEv:near
+extern _ZN5CBoatD0Ev:near
+extern _ZN5CHeli14ProcessControlEv:near
+extern _ZN5CHeli18SetUpWheelColModelEP9CColModel:near
+extern _ZN5CHeli20ProcessControlInputsEh:near
+extern _ZN5CHeli20SetupDamageAfterLoadEv:near
+extern _ZN5CHeli21ProcessFlyingCarStuffEv:near
+extern _ZN5CHeli3FixEv:near
+extern _ZN5CHeli6RenderEv:near
+extern _ZN5CHeli9BlowUpCarEP7CEntityh:near
+extern _ZN5CHeli9BurstTyreEhb:near
+extern _ZN5CHeli9PreRenderEv:near
+extern _ZN5CHeliD0Ev:near
+extern _ZN5CTask9StopTimerEPK6CEvent:near
+extern _ZN6CPlane13VehicleDamageEftP7CEntityP7CVectorS3_11eWeaponType:near
+extern _ZN6CPlane14ProcessControlEv:near
+extern _ZN6CPlane18SetUpWheelColModelEP9CColModel:near
+extern _ZN6CPlane20ProcessControlInputsEh:near
+extern _ZN6CPlane20SetupDamageAfterLoadEv:near
+extern _ZN6CPlane21ProcessFlyingCarStuffEv:near
+extern _ZN6CPlane3FixEv:near
+extern _ZN6CPlane6RenderEv:near
+extern _ZN6CPlane8OpenDoorEP4CPedi6eDoorsfb:near
+extern _ZN6CPlane9BlowUpCarEP7CEntityh:near
+extern _ZN6CPlane9BurstTyreEhb:near
+extern _ZN6CPlane9PreRenderEv:near
+extern _ZN6CPlaneD0Ev:near
+extern _ZN6CTrain13SetModelIndexEj:near
+extern _ZN6CTrain14ProcessControlEv:near
+extern _ZN6CTrain22IsRoomForPedToLeaveCarEjP7CVector:near
+extern _ZN6CTrain6RenderEv:near
+extern _ZN6CTrain8OpenDoorEP4CPedi6eDoorsfb:near
+extern _ZN6CTrain8TeleportE7CVectorh:near
+extern _ZN6CTrain9PreRenderEv:near
+extern _ZN6CTrainD0Ev:near
+extern _ZN7CEntity11SetIsStaticEb:near
+extern _ZN7CEntity14CreateRwObjectEv:near
+extern _ZN7CEntity21SetModelIndexNoCreateEj:near
+extern _ZN7CEntity3AddERK5CRect:near
+extern _ZN7CEntity8TeleportE7CVectorh:near
+extern _ZN8CTrailer10SetTowLinkEP8CVehicleb:near
+extern _ZN8CTrailer12BreakTowLinkEv:near
+extern _ZN8CTrailer12GetTowBarPosER7CVectorbP8CVehicle:near
+extern _ZN8CTrailer14GetTowHitchPosER7CVectorbP8CVehicle:near
+extern _ZN8CTrailer14ProcessControlEv:near
+extern _ZN8CTrailer15ResetSuspensionEv:near
+extern _ZN8CTrailer17ProcessSuspensionEv:near
+extern _ZN8CTrailer20SetupSuspensionLinesEv:near
+extern _ZN8CTrailer22ProcessEntityCollisionEP7CEntityP9CColPoint:near
+extern _ZN8CTrailer9PreRenderEv:near
+extern _ZN8CTrailer9ProcessAIERj:near
+extern _ZN8CTrailerD0Ev:near
+extern _ZN8CVehicle10SetTowLinkEPS_b:near
+extern _ZN8CVehicle11PlayCarHornEv:near
+extern _ZN8CVehicle12BreakTowLinkEv:near
+extern _ZN8CVehicle12GetTowBarPosER7CVectorbPS_:near
+extern _ZN8CVehicle13SetModelIndexEj:near
+extern _ZN8CVehicle13SetupLightingEv:near
+extern _ZN8CVehicle13VehicleDamageEftP7CEntityP7CVectorS3_11eWeaponType:near
+extern _ZN8CVehicle14DeleteRwObjectEv:near
+extern _ZN8CVehicle14FindWheelWidthEb:near
+extern _ZN8CVehicle14GetTowHitchPosER7CVectorbPS_:near
+extern _ZN8CVehicle14RemoveLightingEb:near
+extern _ZN8CVehicle15GetRideAnimDataEv:near
+extern _ZN8CVehicle15ProcessOpenDoorEP4CPedjjjf:near
+extern _ZN8CVehicle18SetUpWheelColModelEP9CColModel:near
+extern _ZN8CVehicle19GetNumContactWheelsEv:near
+extern _ZN8CVehicle19ProcessDrivingAnimsEP4CPedh:near
+extern _ZN8CVehicle19RemoveRefsToVehicleEP7CEntity:near
+extern _ZN8CVehicle20ProcessControlInputsEh:near
+extern _ZN8CVehicle20SetupDamageAfterLoadEv:near
+extern _ZN8CVehicle20SetupSuspensionLinesEv:near
+extern _ZN8CVehicle22IsRoomForPedToLeaveCarEjP7CVector:near
+extern _ZN8CVehicle23AddMovingCollisionSpeedER7CVector:near
+extern _ZN8CVehicle25BlowUpCarCutSceneNoExtrasEbbbb:near
+extern _ZN8CVehicle25GetComponentWorldPositionEiR7CVector:near
+extern _ZN8CVehicle26DoBurstAndSoftGroundRatiosEv:near
+extern _ZN8CVehicle28ProcessControlCollisionCheckEb:near
+extern _ZN8CVehicle30FlagToDestroyWhenNextProcessedEv:near
+extern _ZN8CVehicle30SpecialEntityPreCollisionStuffEP9CPhysicalbRbS2_S2_S2_:near
+extern _ZN8CVehicle31SpecialEntityCalcCollisionStepsERbS0_:near
+extern _ZN8CVehicle3FixEv:near
+extern _ZN8CVehicle4LoadEv:near
+extern _ZN8CVehicle4SaveEv:near
+extern _ZN8CVehicle6RenderEv:near
+extern _ZN8CVehicle8OpenDoorEP4CPedi6eDoorsfb:near
+extern _ZN8CVehicle9BlowUpCarEP7CEntityh:near
+extern _ZN8CVehicle9BurstTyreEhb:near
+extern _ZN8CVehicle9PreRenderEv:near
+extern _ZN8CVehicleD0Ev:near
+extern _ZN9CPhysical12ProcessShiftEv:near
+extern _ZN9CPhysical13TestCollisionEb:near
+extern _ZN9CPhysical14ProcessControlEv:near
+extern _ZN9CPhysical16ProcessCollisionEv:near
+extern _ZN9CPhysical22ProcessEntityCollisionEP7CEntityP9CColPoint:near
+extern _ZN9CPhysical3AddEv:near
+extern _ZN9CPhysical6RemoveEv:near
+extern _ZN9CQuadBike14ProcessControlEv:near
+extern _ZN9CQuadBike15GetRideAnimDataEv:near
+extern _ZN9CQuadBike15ResetSuspensionEv:near
+extern _ZN9CQuadBike17ProcessSuspensionEv:near
+extern _ZN9CQuadBike19ProcessDrivingAnimsEP4CPedh:near
+extern _ZN9CQuadBike20ProcessControlInputsEh:near
+extern _ZN9CQuadBike20SetupDamageAfterLoadEv:near
+extern _ZN9CQuadBike20SetupSuspensionLinesEv:near
+extern _ZN9CQuadBike3FixEv:near
+extern _ZN9CQuadBike9PreRenderEv:near
+extern _ZN9CQuadBike9ProcessAIERj:near
+extern _ZN9CQuadBikeD0Ev:near
+extern _ZNK11CAutomobile11IsDoorReadyE6eDoors:near
+extern _ZNK11CAutomobile11IsDoorReadyEj:near
+extern _ZNK11CAutomobile12IsDoorClosedE6eDoors:near
+extern _ZNK11CAutomobile12IsDoorClosedEj:near
+extern _ZNK11CAutomobile12IsOpenTopCarEv:near
+extern _ZNK11CAutomobile13IsDoorMissingE6eDoors:near
+extern _ZNK11CAutomobile13IsDoorMissingEj:near
+extern _ZNK11CAutomobile15IsDoorFullyOpenE6eDoors:near
+extern _ZNK11CAutomobile15IsDoorFullyOpenEj:near
+extern _ZNK11CAutomobile18GetHeightAboveRoadEv:near
+extern _ZNK11CAutomobile18IsComponentPresentEi:near
+extern _ZNK11CAutomobile22GetDooorAngleOpenRatioE6eDoors:near
+extern _ZNK11CAutomobile22GetDooorAngleOpenRatioEj:near
+extern _ZNK11CTaskSimple10GetSubTaskEv:near
+extern _ZNK11CTaskSimple12IsSimpleTaskEv:near
+extern _ZNK12CTaskComplex10GetSubTaskEv:near
+extern _ZNK12CTaskComplex12IsSimpleTaskEv:near
+extern _ZNK15CTaskSimpleDuck11GetTaskTypeEv:near
+extern _ZNK15CTaskSimpleDuck5CloneEv:near
+extern _ZNK15CTaskSimpleLand11GetTaskTypeEv:near
+extern _ZNK15CTaskSimpleLand5CloneEv:near
+extern _ZNK15CTaskSimpleSwim11GetTaskTypeEv:near
+extern _ZNK15CTaskSimpleSwim5CloneEv:near
+extern _ZNK18CTaskComplexWander11GetTaskTypeEv:near
+extern _ZNK18CTaskSimpleJetPack11GetTaskTypeEv:near
+extern _ZNK18CTaskSimpleJetPack5CloneEv:near
+extern _ZNK19CTaskComplexPartner11GetTaskTypeEv:near
+extern _ZNK20CTaskComplexCopInCar11GetTaskTypeEv:near
+extern _ZNK20CTaskComplexCopInCar5CloneEv:near
+extern _ZNK22CEventEditableResponse19HasEditableResponseEv:near
+extern _ZNK22CEventEditableResponse5CloneEv:near
+extern _ZNK23CTaskInteriorBeInOffice11GetTaskTypeEv:near
+extern _ZNK23CTaskSimplePlayerOnFoot11GetTaskTypeEv:near
+extern _ZNK23CTaskSimplePlayerOnFoot5CloneEv:near
+extern _ZNK24CTaskComplexInAirAndLand11GetTaskTypeEv:near
+extern _ZNK24CTaskComplexInAirAndLand5CloneEv:near
+extern _ZNK24CTaskComplexKillCriminal11GetTaskTypeEv:near
+extern _ZNK24CTaskComplexKillCriminal5CloneEv:near
+extern _ZNK24CTaskComplexPartnerShove11GetTaskTypeEv:near
+extern _ZNK24CTaskComplexPartnerShove5CloneEv:near
+extern _ZNK25CTaskComplexPolicePursuit11GetTaskTypeEv:near
+extern _ZNK25CTaskComplexPolicePursuit5CloneEv:near
+extern _ZNK26CTaskComplexGoPickUpEntity11GetTaskTypeEv:near
+extern _ZNK26CTaskComplexGoPickUpEntity5CloneEv:near
+extern _ZNK30CTaskComplexFollowPedFootsteps5CloneEv:near
+extern _ZNK33CTaskSimpleDuckWhileShotsWhizzing11GetTaskTypeEv:near
+extern _ZNK33CTaskSimpleDuckWhileShotsWhizzing5CloneEv:near
+extern _ZNK5CBike11IsDoorReadyE6eDoors:near
+extern _ZNK5CBike11IsDoorReadyEj:near
+extern _ZNK5CBike12IsDoorClosedE6eDoors:near
+extern _ZNK5CBike12IsDoorClosedEj:near
+extern _ZNK5CBike13IsDoorMissingE6eDoors:near
+extern _ZNK5CBike13IsDoorMissingEj:near
+extern _ZNK5CBike15IsDoorFullyOpenE6eDoors:near
+extern _ZNK5CBike15IsDoorFullyOpenEj:near
+extern _ZNK5CBike18GetHeightAboveRoadEv:near
+extern _ZNK5CBike18IsComponentPresentEi:near
+extern _ZNK5CBoat18IsComponentPresentEi:near
+extern _ZNK6CEvent15AffectsPedGroupEP9CPedGroup:near
+extern _ZNK6CEvent15GetSourceEntityEv:near
+extern _ZNK6CEvent15IsCriminalEventEv:near
+extern _ZNK6CEvent17TakesPriorityOverERKS_:near
+extern _ZNK6CEvent18GetLocalSoundLevelEv:near
+extern _ZNK6CEvent19HasEditableResponseEv:near
+extern _ZNK6CEvent19ReportCriminalEventEP4CPed:near
+extern _ZNK6CEvent24DoInformVehicleOccupantsEP4CPed:near
+extern _ZNK6CEvent27CanBeInterruptedBySameEventEv:near
+extern _ZNK6CEvent7IsValidEP4CPed:near
+extern _ZNK6CTrain22GetDooorAngleOpenRatioE6eDoors:near
+extern _ZNK6CTrain22GetDooorAngleOpenRatioEj:near
+extern _ZNK8CVehicle11IsDoorReadyE6eDoors:near
+extern _ZNK8CVehicle11IsDoorReadyEj:near
+extern _ZNK8CVehicle12IsDoorClosedE6eDoors:near
+extern _ZNK8CVehicle12IsDoorClosedEj:near
+extern _ZNK8CVehicle12IsOpenTopCarEv:near
+extern _ZNK8CVehicle13IsDoorMissingE6eDoors:near
+extern _ZNK8CVehicle13IsDoorMissingEj:near
+extern _ZNK8CVehicle15IsDoorFullyOpenE6eDoors:near
+extern _ZNK8CVehicle15IsDoorFullyOpenEj:near
+extern _ZNK8CVehicle16CanPedJumpOutCarEP4CPed:near
+extern _ZNK8CVehicle16CanPedStepOutCarEb:near
+extern _ZNK8CVehicle18GetHeightAboveRoadEv:near
+extern _ZNK8CVehicle18IsComponentPresentEi:near
+extern _ZNK8CVehicle22GetDooorAngleOpenRatioE6eDoors:near
+extern _ZNK8CVehicle22GetDooorAngleOpenRatioEj:near
+extern _ZNK9CPhysical12GetBoundRectEv:near
+extern __purecall:near
+extern aAbs:byte
+extern aAdd:byte
+extern aBem:byte
+extern aBreak:byte
+extern aBreakp:byte
+extern aCall:byte
+extern aCallnz:byte
+extern aCmp:byte
+extern aCrs:byte
+extern aDcl:byte
+extern aDefb:byte
+extern aDefi:byte
+extern aDp2add:byte
+extern aDp3:byte
+extern aDp4:byte
+extern aDst:byte
+extern aEndloop:byte
+extern aEndrep:byte
+extern aExp:byte
+extern aExpp:byte
+extern aFrc:byte
+extern aIf_c:byte
+extern aLabel:byte
+extern aLit:byte
+extern aLog:byte
+extern aLogp:byte
+extern aLoop:byte
+extern aLrp:byte
+extern aM3x2:byte
+extern aM3x3:byte
+extern aM3x4:byte
+extern aM4x3:byte
+extern aM4x4:byte
+extern aMad:byte
+extern aMax:byte
+extern aMin:byte
+extern aMov:byte
+extern aMova:byte
+extern aMul:byte
+extern aNop:byte
+extern aNrm:byte
+extern aPhase:byte
+extern aPow:byte
+extern aRcp:byte
+extern aRep:byte
+extern aRet:byte
+extern aRsq:byte
+extern aSetp:byte
+extern aSge:byte
+extern aSgn:byte
+extern aSincos:byte
+extern aSlt:byte
+extern aSub:byte
+extern aTex:byte
+extern aTexbem:byte
+extern aTexbeml:byte
+extern aTexcoord_0:byte
+extern aTexcrd:byte
+extern aTexdepth:byte
+extern aTexdp3:byte
+extern aTexdp3tex:byte
+extern aTexkill:byte
+extern aTexld:byte
+extern aTexldb:byte
+extern aTexldd:byte
+extern aTexldl:byte
+extern aTexldp:byte
+extern aTexm3x2depth:byte
+extern aTexm3x2pad:byte
+extern aTexm3x2tex:byte
+extern aTexm3x3:byte
+extern aTexm3x3pad:byte
+extern aTexm3x3spec:byte
+extern aTexm3x3tex:byte
+extern aTexm3x3vspec:byte
+extern aTexreg2ar:byte
+extern aTexreg2gb:byte
+extern aTexreg2rgb:byte
+extern aWww:byte
+extern aXxx:byte
+extern aXyzw:byte
+extern aYyy:byte
+extern aZzz:byte
+extern dummy_4B1640:near
+extern dummy_674EE0:near
+extern dummy_674EF0:near
+extern dummy_674F80:near
+extern dummy_674FB0:near
+extern dummy_697320:near
+extern dummy_69BB50:near
+extern dummy_69BBE0:near
+extern dummy_69C2C0:near
+extern dummy_69C4C0:near
+extern dummy_69C770:near
+extern dummy_69CB50:near
+extern dummy_6A0660:near
+extern loc_800010:near
+extern nullsub_169:near
+extern sub_505a00:near
+extern sub_67d340:near
+extern sub_69bca0:near
+extern sub_69c3c0:near
+extern sub_69c3f0:near
+extern sub_69c4d0:near
+extern sub_69c7e0:near
+extern sub_69cbc0:near
+extern sub_69cc30:near
+extern sub_69d0c0:near
+extern sub_69d110:near
+extern sub_69d170:near
+extern sub_6a0670:near
+extern unk_879acc:byte
+extern unk_879ad0:byte
+extern unk_879b38:byte
+extern unk_879b3c:byte
+extern unk_8d6410:byte
+extern unk_8d6414:byte
+extern unk_8d6418:byte
+public __vt__CTask_870010
+public aTaskinvdisturb
+public __vt__CTask_87004C
+public __vt__CTaskComplexMoveFollowPointRoute
+public unk_8700a4
+public __vt__CTask_8700A8
+public __vt__CTask_8700D4
+public unk_870110
+public _ZTV29CTaskComplexFollowPatrolRoute
+public unk_870140
+public unk_870144
+public __vt__CTask_870148
+public unk_870184
+public unk_870188
+public unk_87018c
+public unk_870190
+public unk_870198
+public unk_87019c
+public unk_8701a0
+public _vmt_CEvent_8701A8
+public __vt__CTask_8701E8
+public unk_870214
+public __vt__CTask_870218
+public __vt__CTask_870244
+public aTaskbeinshop
+public __vt__CTask_870290
+public __vt__CTask_8702BC
+public __vt__CTask_8702E8
+public __vt__CTask_870314
+public __vt__CTask_870338
+public __vt__CTask_87035C
+public aTasksitinchair
+public unk_870390
+public unk_870394
+public unk_870398
+public unk_87039c
+public unk_8703a0
+public unk_8703a4
+public unk_8703a8
+public unk_8703ac
+public unk_8703b0
+public unk_8703b4
+public unk_8703b8
+public unk_8703bc
+public unk_8703c0
+public unk_8703c4
+public unk_8703c8
+public unk_8703cc
+public unk_8703d0
+public unk_8703d4
+public fMaxJetpackHeight
+public unk_8703dc
+public __vt__CTaskSimpleGetUp
+public __vt__CTaskComplexGetUpAndStandStill
+public __vt__CTaskSimpleFall
+public __vt__CTaskComplexFallAndGetUp
+public __vt__CTask_870480
+public _ZTV24CTaskComplexInAirAndLand
+public __vt__CTaskSimpleJumpInAir
+public _ZTV15CTaskSimpleLand
+public __vt__CTaskComplex_870520
+public __vt__CTaskSimpleJumpLaunch
+public ??_7CTaskComplexJump@@6B@
+public __vt__CTaskSimpleClimb
+public unk_8705c0
+public _ZTV18CTaskSimpleJetPack
+public aJetball2
+public aJetball1
+public aJetpack
+public __vt__CTaskComplexStuckInAir
+public unk_870634
+public unk_870638
+public unk_87063c
+public unk_870640
+public unk_870644
+public unk_870648
+public unk_87064c
+public unk_870650
+public unk_870654
+public unk_870658
+public unk_87065c
+public unk_870660
+public _ZTV19CTaskComplexPartner
+public unk_87069c
+public __vt__CTask_8706A0
+public __vt__CTask_8706CC
+public __vt__CTask_8706F8
+public __vt__CTask_870724
+public unk_870750
+public __vt__CTask_870754
+public __vt__CTask_87078C
+public __vt__CTask_8707C4
+public unk_8707fc
+public _ZTV24CTaskComplexPartnerShove
+public aTaskbeincouple
+public aCtaskcomplexbei
+public unk_870860
+public unk_870864
+public unk_870868
+public unk_87086c
+public unk_870870
+public unk_870874
+public unk_870878
+public unk_87087c
+public unk_870880
+public unk_870884
+public unk_870888
+public unk_87088c
+public unk_870890
+public unk_870894
+public unk_870898
+public unk_87089c
+public unk_8708a0
+public unk_8708a4
+public unk_8708a8
+public unk_8708ac
+public unk_8708b0
+public unk_8708b4
+public unk_8708b8
+public unk_8708bc
+public unk_8708c0
+public unk_8708c4
+public unk_8708c8
+public unk_8708cc
+public unk_8708d0
+public unk_8708d4
+public unk_8708d8
+public unk_8708dc
+public unk_8708e0
+public unk_8708e4
+public unk_8708e8
+public _ZTV23CTaskSimplePlayerOnFoot
+public aProcplyrweapon
+public _ZTV15CTaskSimpleSwim
+public unk_870944
+public unk_870948
+public _?MaxDivingDepth
+public unk_870950
+public aWater_ripples
+public aWater_swim
+public unk_870970
+public unk_870974
+public unk_870978
+public unk_87097c
+public unk_870980
+public __vt__CTaskSimpleArrestPed
+public __vt__CTaskComplexArrestPed
+public _ZTV25CTaskComplexPolicePursuit
+public _ZTV24CTaskComplexKillCriminal
+public _ZTV20CTaskComplexCopInCar
+public unk_870a58
+public unk_870a5c
+public unk_870a60
+public unk_870a64
+public unk_870a68
+public unk_870a6c
+public unk_870a70
+public unk_870a74
+public unk_870a78
+public unk_870a7c
+public unk_870a80
+public unk_870a84
+public unk_870a88
+public unk_870a8c
+public unk_870a90
+public __vt__CTaskSimpleShakeFist
+public __vt__CTask_870AB8
+public _ZTV18CTaskComplexFacial
+public __vt__CTaskSimpleAffectSecondaryBehaviour
+public __vt__CTask_870B2C
+public __vt__CTask_870B50
+public __vt__CTask_870B74
+public _ZTV26CTaskComplexGoPickUpEntity
+public _ZTV15CTaskSimpleDuck
+public unk_870be8
+public _ZTV33CTaskSimpleDuckWhileShotsWhizzing
+public unk_870c10
+public unk_870c14
+public unk_870c18
+public unk_870c1c
+public unk_870c20
+public unk_870c24
+public unk_870c28
+public unk_870c2c
+public unk_870c38
+public __vt__CTaskComplexFollowLeaderInFormation
+public __vt__CTaskComplexFollowLeaderAnyMeans
+public __vt__CTaskComplexSeekEntityAiming
+public __vt__CTaskComplexFollowPedFootsteps
+public __vt__CTask_870CF0
+public unk_870d1c
+public unk_870d20
+public unk_870d24
+public unk_870d28
+public __vt__CTaskComplexInvestigateDeadPed
+public aTaskinvdeadped
+public __vt__CTaskComplexReactToGunAimedAt
+public __vt__CTask_870DA4
+public __vt__CTaskComplexExtinguishFires
+public unk_870dfc
+public unk_870e00
+public unk_870e04
+public unk_870e08
+public unk_870e0c
+public unk_870e10
+public unk_870e14
+public unk_870e18
+public unk_870e1c
+public unk_870e20
+public unk_870e24
+public unk_870e28
+public unk_870e2c
+public _vmt_CTaskAllocator_870E30
+public _vmt_CTaskAllocator_870E48
+public _vmt_CTaskAllocator_870E60
+public _vmt_CTaskAllocator_870E78
+public _vmt_CTaskAllocator_870E90
+public _vmt_CTaskAllocator_870EA8
+public aComputekillthr
+public aComputekillt_0
+public unk_870f44
+public unk_870f48
+public unk_870f4c
+public unk_870f50
+public unk_870f54
+public aMpname
+public unk_870f5c
+public unk_870f5e
+public aTdat
+public aTkey
+public aSpanish_gxt
+public aItalian_gxt
+public aGerman_gxt
+public aFrench_gxt
+public aAmerican_gxt
+public aText_1
+public aTabl
+public unk_870fc0
+public unk_870fc4
+public unk_870fc8
+public unk_870fcc
+public unk_870fd0
+public unk_870fd4
+public unk_870fd8
+public unk_870fdc
+public unk_870fe0
+public unk_870fe4
+public unk_870fe8
+public unk_870fec
+public unk_870ff0
+public unk_870ff4
+public unk_870ff8
+public unk_870ffc
+public unk_871000
+public unk_871004
+public unk_871008
+public unk_87100c
+public unk_871010
+public unk_871014
+public unk_871018
+public unk_87101c
+public unk_871020
+public unk_871024
+public unk_871028
+public unk_87102c
+public unk_871030
+public unk_871034
+public unk_871038
+public unk_87103c
+public unk_871040
+public unk_871044
+public unk_871048
+public unk_87104c
+public unk_871050
+public unk_871054
+public unk_871058
+public unk_87105c
+public unk_871060
+public unk_871064
+public unk_871068
+public unk_87106c
+public unk_871070
+public unk_871074
+public unk_871078
+public unk_87107c
+public unk_871080
+public unk_871084
+public unk_871088
+public unk_87108c
+public unk_871090
+public unk_871094
+public unk_871098
+public unk_87109c
+public unk_8710a0
+public unk_8710a8
+public unk_8710ac
+public unk_8710b0
+public unk_8710b4
+public unk_8710b8
+public unk_8710bc
+public unk_8710c0
+public unk_8710c4
+public unk_8710c8
+public unk_8710cc
+public _vmt_CEvent_8710D0
+public aNitro
+public unk_87111c
+public _ZTV11CAutomobile
+public unk_87123c
+public unk_871240
+public unk_871244
+public unk_871248
+public unk_87124c
+public unk_871250
+public unk_871254
+public unk_871258
+public unk_87125c
+public unk_871260
+public unk_871264
+public unk_871268
+public aGa_12
+public unk_871274
+public unk_871278
+public unk_87127c
+public unk_871280
+public unk_871284
+public unk_871288
+public unk_87128c
+public unk_871290
+public unk_871294
+public unk_871298
+public unk_87129c
+public unk_8712a0
+public unk_8712a4
+public unk_8712a8
+public unk_8712ac
+public unk_8712b0
+public unk_8712b4
+public unk_8712b8
+public unk_8712bc
+public unk_8712c0
+public unk_8712c4
+public unk_8712c8
+public unk_8712cc
+public unk_8712d0
+public unk_8712d4
+public unk_8712d8
+public unk_8712dc
+public unk_8712e0
+public unk_8712e4
+public unk_8712e8
+public unk_8712ec
+public unk_8712f0
+public unk_8712f4
+public unk_8712f8
+public a
+public unk_871300
+public unk_871304
+public unk_871308
+public unk_87130c
+public unk_871310
+public unk_871314
+public unk_871318
+public unk_87131c
+public unk_871320
+public unk_871324
+public unk_871328
+public unk_87132c
+public unk_871330
+public unk_871334
+public unk_871338
+public unk_87133c
+public unk_871340
+public unk_871344
+public unk_871348
+public unk_87134c
+public unk_871350
+public unk_871354
+public unk_871358
+public unk_87135c
+public _ZTV5CBike
+public aBikenodeMissing
+public unk_871488
+public unk_87148c
+public unk_871490
+public unk_871494
+public unk_871498
+public unk_87149c
+public unk_8714a0
+public unk_8714a4
+public unk_8714a8
+public unk_8714ac
+public unk_8714b0
+public unk_8714b4
+public unk_8714b8
+public unk_8714bc
+public unk_8714c0
+public unk_8714c4
+public unk_8714c8
+public unk_8714cc
+public unk_8714d0
+public unk_8714d4
+public unk_8714d8
+public unk_8714dc
+public unk_8714e0
+public unk_8714e4
+public unk_8714e8
+public unk_8714ec
+public unk_8714f0
+public unk_8714f4
+public unk_8714f8
+public unk_8714fc
+public unk_871500
+public unk_871504
+public unk_871508
+public unk_87150c
+public unk_871510
+public unk_871514
+public unk_871518
+public unk_87151c
+public unk_871520
+public unk_871524
+public _ZTV4CBmx
+public unk_871634
+public unk_871638
+public unk_87163c
+public unk_871640
+public unk_871648
+public unk_87164c
+public unk_871650
+public unk_871654
+public unk_871658
+public unk_87165c
+public unk_871660
+public unk_871664
+public unk_871668
+public unk_87166c
+public unk_871670
+public unk_871674
+public unk_871678
+public unk_87167c
+public _ZTV5CHeli
+public unk_87179c
+public unk_8717a0
+public unk_8717a4
+public unk_8717a8
+public unk_8717ac
+public unk_8717b0
+public unk_8717b4
+public unk_8717b8
+public unk_8717bc
+public unk_8717c0
+public unk_8717c4
+public unk_8717c8
+public unk_8717cc
+public unk_8717d0
+public unk_8717d4
+public _ZTV13CMonsterTruck
+public unk_8718f4
+public unk_8718f8
+public unk_8718fc
+public unk_871900
+public unk_871904
+public unk_871908
+public unk_87190c
+public unk_871910
+public unk_871914
+public unk_871918
+public unk_87191c
+public unk_871920
+public unk_871924
+public unk_871928
+public unk_87192c
+public unk_871930
+public unk_871934
+public unk_871938
+public unk_87193c
+public unk_871940
+public _ZTV6CPlane
+public aJetthrust
+public unk_871a70
+public unk_871a74
+public unk_871a78
+public unk_871a7c
+public unk_871a80
+public unk_871a84
+public unk_871a88
+public unk_871a8c
+public unk_871a90
+public unk_871a94
+public unk_871a98
+public unk_871a9c
+public unk_871aa0
+public unk_871aa4
+public unk_871aa8
+public unk_871aac
+public unk_871ab0
+public unk_871ab4
+public unk_871ab8
+public unk_871abc
+public unk_871ac0
+public unk_871ac4
+public unk_871ac8
+public unk_871acc
+public unk_871ad0
+public unk_871ad4
+public unk_871ad8
+public unk_871adc
+public unk_871ae0
+public _ZTV9CQuadBike
+public unk_871c04
+public unk_871c08
+public unk_871c0c
+public unk_871c10
+public unk_871c14
+public unk_871c18
+public unk_871c1c
+public unk_871c20
+public _ZTV8CTrailer
+public unk_871d44
+public unk_871d48
+public unk_871d4c
+public unk_871d50
+public aDMaxV3_2fUpAt3_
+public unk_871d88
+public unk_871d8c
+public unk_871d90
+public unk_871d94
+public unk_871d98
+public unk_871d9c
+public unk_871da0
+public unk_871da4
+public unk_871da8
+public unk_871dac
+public unk_871db0
+public unk_871db4
+public unk_871db8
+public unk_871dbc
+public unk_871dc0
+public unk_871dc4
+public unk_871dc8
+public unk_871dcc
+public unk_871dd0
+public unk_871dd4
+public unk_871dd8
+public unk_871ddc
+public unk_871de0
+public unk_871de4
+public unk_871de8
+public unk_871dec
+public unk_871df0
+public unk_871df4
+public unk_871df8
+public unk_871dfc
+public unk_871e00
+public unk_871e04
+public unk_871e08
+public unk_871e0c
+public unk_871e10
+public unk_871e14
+public unk_871e18
+public unk_871e1c
+public unk_871e20
+public unk_871e24
+public unk_871e28
+public unk_871e2c
+public unk_871e30
+public unk_871e34
+public unk_871e38
+public aOverheat_car
+public aOverheat_car_el
+public unk_871e64
+public aReacttovhcldam
+public unk_871e78
+public _ZTV8CVehicle
+public unk_871f88
+public unk_871f8c
+public unk_871f90
+public unk_871f98
+public unk_871fa0
+public unk_871fa8
+public unk_871fb0
+public unk_871fb8
+public unk_871fbc
+public unk_871fc0
+public unk_871fc4
+public unk_871fc8
+public unk_871fd0
+public unk_871fd4
+public unk_871fd8
+public unk_871fdc
+public unk_871fe0
+public unk_871fe4
+public unk_871fe8
+public unk_871fec
+public unk_871ff0
+public unk_871ff4
+public unk_871ff8
+public unk_871ffc
+public unk_872000
+public unk_872004
+public unk_872008
+public unk_87200c
+public unk_872010
+public unk_872014
+public unk_872018
+public unk_87201c
+public unk_872020
+public unk_872024
+public unk_872028
+public aWaterwake
+public aSeabd32
+public aWaterclear256
+public aFFFFFFFFFFFF_2
+public aFFFFFFFFFFFF_1
+public aFFFFFFFFFFFF_0
+public aDataWater_dat
+public unk_87214c
+public unk_872150
+public unk_872154
+public unk_872156
+public aDataWater1_dat
+public unk_87215c
+public unk_872160
+public unk_872164
+public unk_872168
+public unk_87216c
+public unk_872170
+public unk_872174
+public unk_872178
+public unk_87217c
+public unk_872180
+public unk_872184
+public unk_872188
+public unk_87218c
+public unk_872190
+public unk_872194
+public unk_872198
+public _ZTV5CBoat
+public aRudderAngle3_2f
+public aThrust3_2f
+public aBoat_prop
+public unk_8722d8
+public unk_8722dc
+public unk_8722e0
+public unk_8722e4
+public unk_8722e8
+public unk_8722ec
+public unk_8722f0
+public unk_8722f4
+public unk_8722f8
+public unk_8722fc
+public unk_872300
+public unk_872304
+public unk_872308
+public unk_87230c
+public unk_872310
+public unk_872314
+public unk_872318
+public unk_87231c
+public unk_872320
+public unk_872324
+public unk_872328
+public unk_87232c
+public unk_872330
+public unk_872334
+public unk_872338
+public unk_87233c
+public unk_872340
+public unk_872344
+public unk_872348
+public unk_87234c
+public unk_872350
+public unk_872358
+public unk_87235c
+public unk_872360
+public unk_872364
+public unk_872368
+public _ZTV6CTrain
+public aFFFD
+public aProcessed
+public unk_872490
+public aDataPathsTra_2
+public aDataPathsTra_1
+public aDataPathsTra_0
+public aDataPathsTrack
+public unk_8724f4
+public unk_8724f8
+public unk_872500
+public unk_872508
+public unk_872510
+public unk_872514
+public unk_872518
+public unk_87251c
+public unk_872520
+public unk_872524
+public unk_872528
+public unk_87252c
+public unk_872530
+public unk_872534
+public unk_872538
+public aPlateback3
+public aPlateback2
+public aPlateback1
+public aPlatecharset
+public unk_872570
+public unk_872574
+public aCarpback
+public aCarplate
+public aRoadsignfont
+public unk_8725a0
+public unk_8725a8
+public unk_8725ac
+public unk_8725b0
+public unk_8725b4
+public unk_8725b8
+public aSkin
+public aModelsGenericP
+public aSkinsS_bmp
+public unk_8725f0
+public unk_8725f8
+public unk_872600
+public unk_872608
+public unk_87260c
+public unk_872610
+public unk_872618
+public unk_872620
+public unk_872624
+public unk_872628
+public unk_87262c
+public aErrorSubraster
+public aGalleryGallery
+public unk_87265c
+public unk_872660
+public unk_872664
+public unk_872668
+public unk_87266c
+public unk_872670
+public unk_872674
+public unk_872678
+public unk_87267c
+public aLamp_shad_64
+public aWincrack_32
+public aHandman
+public aBloodpool_64
+public aHeadlight1
+public aHeadlight
+public aShad_exp
+public aShad_rcbaron
+public aShad_bike
+public aShad_heli
+public aShad_ped
+public aShad_car
+public unk_87271c
+public unk_872720
+public unk_872724
+public unk_872728
+public unk_87272c
+public unk_872730
+public unk_872734
+public unk_872738
+public unk_87273c
+public unk_872740
+public unk_872744
+public unk_872748
+public unk_87274c
+public unk_872750
+public unk_872754
+public unk_872758
+public unk_87281c
+public unk_872820
+public unk_872824
+public unk_872828
+public unk_87282c
+public unk_872830
+public unk_872834
+public unk_872838
+public unk_87283c
+public aCloudhigh
+public aCloudhighm
+public aLunar
+public maskName
+public aCloudmasked
+public aCloud1
+public unk_87287c
+public unk_872880
+public unk_872884
+public unk_872888
+public unk_87288c
+public unk_872890
+public unk_872894
+public unk_872898
+public unk_87289c
+public aUnprop
+public aDDDDDDDD
+public aProp
+public aReplacement_sp
+public aFont_id
+public aTotal_fonts
+public aDataFonts_dat
+public unk_87291c
+public unk_872920
+public unk_872928
+public aC_0
+public unk_872938
+public unk_87293c
+public unk_872940
+public unk_872944
+public unk_872948
+public unk_87294c
+public unk_872950
+public aCDS
+public aDataGridref_da
+public unk_872970
+public unk_872974
+public unk_872978
+public unk_87297c
+public unk_872980
+public unk_872984
+public unk_872988
+public unk_87298c
+public unk_872990
+public unk_872994
+public unk_872998
+public aParticleskid
+public unk_8729ac
+public unk_8729b0
+public unk_8729b4
+public unk_8729b8
+public aDone
+public aDiamond_3
+public aHoop
+public aCylinder
+public unk_8729e4
+public unk_8729e8
+public unk_8729ec
+public unk_8729f0
+public unk_8729f4
+public unk_8729f8
+public unk_8729fc
+public unk_872a00
+public aFinishflag
+public unk_872a10
+public aD_0
+public unk_872a1c
+public unk_872a20
+public unk_872a24
+public unk_872a28
+public unk_872a2c
+public unk_872a30
+public unk_872a34
+public unk_872a38
+public unk_872a3c
+public unk_872a40
+public unk_872a44
+public unk_872a48
+public unk_872a4c
+public unk_872a50
+public unk_872a54
+public unk_872a58
+public unk_872a5c
+public _ZTV25CAEWaterCannonAudioEntity
+public unk_872a64
+public unk_872a68
+public unk_872a6c
+public unk_872a70
+public _vmt_872A74
+public unk_872a78
+public unk_872a7c
+public unk_872a80
+public unk_872a84
+public unk_872a88
+public unk_872a8c
+public unk_872a90
+public unk_872a94
+public unk_872a98
+public unk_872a9c
+public unk_872aa0
+public unk_872aa4
+public unk_872aa8
+public a5dk
+public aHeap_txt
+public unk_872ac0
+public unk_872ac4
+public aDataCaps_dat
+public unk_872ad8
+public unk_872ae0
+public unk_872ae4
+public unk_872ae8
+public unk_872aec
+public aTexdictionary
+public unk_872b00
+public unk_872b04
+public unk_872b08
+public unk_872b0c
+public unk_872b10
+public unk_872b14
+public aLegr
+public aLegl
+public aUarmr
+public aUarml
+public aMidsection
+public aChest
+public unk_872b4c
+public unk_872b50
+public unk_872b54
+public unk_872b58
+public unk_872b5c
+public unk_872b60
+public unk_872b64
+public unk_872b68
+public unk_872b6c
+public aExplosion_tiny
+public aExplosion_larg
+public aExplosion_medi
+public aExplosion_molo
+public aExplosion_smal
+public aExplosion_fuel
+public unk_872bdc
+public unk_872be0
+public unk_872be4
+public aCodeprj
+public aTeargasad
+public unk_872bfc
+public unk_872c00
+public unk_872c04
+public unk_872c08
+public unk_872c0c
+public unk_872c10
+public unk_872c14
+public unk_872c18
+public unk_872c1c
+public unk_872c20
+public aCamflash
+public unk_872c30
+public aExtinguisher_0
+public unk_872c38
+public unk_872c3c
+public unk_872c40
+public aSpraycan_0
+public unk_872c48
+public unk_872c4c
+public aFlamethrower
+public unk_872c54
+public unk_872c58
+public unk_872c5c
+public unk_872c60
+public unk_872c64
+public unk_872c68
+public unk_872c6c
+public unk_872c70
+public unk_872c78
+public unk_872c80
+public unk_872c88
+public unk_872c90
+public unk_872c94
+public unk_872c98
+public aLockonfire
+public aLockonfirea
+public aLockon
+public aLockona
+public aTarget256
+public aTarget256m
+public unk_872cdc
+public unk_872ce0
+public unk_872ce4
+public unk_872ce8
+public aArmour
+public aParachute_0
+public aInfrared
+public aNightvision
+public aExtinguisher
+public aSpraycan
+public aDetonator
+public aSatchel_charge
+public aMinigun
+public aFthrower
+public aRlauncher_hs
+public aRlauncher
+public aSniperrifle
+public aCountryrifle
+public aTec9
+public aM4
+public aAk47
+public aMp5
+public aMicro_uzi
+public aSpas12
+public aSawnoff
+public aShotgun
+public aDesert_eagle
+public aPistol_silenced
+public aPistol
+public aFreefall_bomb
+public aRocket_hs
+public aRocket
+public aMolotov
+public aTeargas_0
+public aGrenade
+public aCane
+public aVibe2
+public aVibe1
+public aDildo2
+public aDildo1
+public aKatana
+public aPoolcue
+public aShovel
+public aBaseballbat
+public aNightstick
+public aBrassknuckle
+public unk_872ea4
+public unk_872ea8
+public unk_872eac
+public aThisIsATest
+public unk_872eb4
+public unk_872eb8
+public unk_872ebc
+public unk_872ebe
+public aTrapD
+public aTriggerD
+public aGrandTheftAuto
+public CODECAPI_CURRENTCHANGELIST
+public CLSID_MPEG1Doc
+public CLSID_FilterGraphNoThread
+public CLSID_FilgraphManager
+public CLSID_FilterMapper
+public CLSID_SystemClock
+public MEDIASUBTYPE_DssVideo
+public MEDIASUBTYPE_SPDIF_TAG_241h
+public a7a44
+public IID_IVideoWindow
+public IID_IMediaEventEx
+public IID_IMediaControl
+public unk_874748
+public unk_87474c
+public unk_874750
+public aGtaSanAndreas
+public aRockstarNorthLt
+public aSoftware
+public aData_1
+public unk_874788
+public aUserTracks_0
+public unk_874790
+public unk_874794
+public unk_874798
+public aGallery
+public unk_8747a0
+public unk_8747a4
+public aGtaSanAndreasU
+public ValueName
+public SubKey
+public unk_874814
+public aPleaseCheckY_4
+public aD3d9_dll_1
+public aPleaseCheckY_3
+public aDpnhpast_dll
+public aPleaseCheckY_2
+public aD3d8_dll
+public aPleaseCheckY_1
+public aPleaseCheckY_0
+public aDirectdrawcr_0
+public aPleaseCheckYou
+public aDdraw_dll_0
+public aFullscreen
+public aLuXLuXLuS
+public aWidescreen
+public aF_0
+public aLuXLuXLu
+public Text
+public unk_874af8
+public unk_874b00
+public aGta_san_andrea
+public aWin_nsc
+public aWin_dx
+public aWin_95
+public aWin_ttl
+public aGtaAudioDvdHas
+public aExitingGameAsA
+public aAboutToCheckCd
+public aFailedToRunThe
+public aFailedToPauseT
+public aMoviesGtatit_0
+public aMoviesGtatitle
+public MultiByteStr
+public a@@@@IdRenderwareRw36
+public a@@IdRenderwareRw36activeRwsdkWorldBaclump_c1
+public a@@IdRenderwareRw36activeRwsdkWorldBageomet_c1
+public a@@IdRenderwareRw36activeRwsdkWorldBamateri_c1
+public a@@IdRenderwareRw36activeRwsdkWorldBamatlst_c1
+public a@@@@IdRenderwareRw36activeRwsdkWorldPipeP2D3d9Wrl
+public a@@IdRenderwareRw36activeRwsdkWorldBaworld_c2
+public a@@IdRenderwareRw36activeRwsdkWorldBaworobj_c1
+public a@@IdRenderwareRw36activeRwsdkWorldBalight_c1
+public unk_874e64
+public unk_874e68
+public unk_874e6c
+public unk_874e70
+public unk_874e74
+public unk_874e78
+public unk_874e7c
+public unk_874e80
+public unk_874e84
+public unk_874e88
+public unk_874e8c
+public unk_874e90
+public a@@@@IdRenderwareRw_0
+public _D3D9VertexTypeSize
+public unk_874f3c
+public unk_874f40
+public unk_874f44
+public unk_874f48
+public a@@@@IdRenderwareRw_1
+public a@@@@IdRenderwareRw_2
+public __RwD3D9PrimConvTable
+public a@@@@IdRenderwareRw36activeRwsdkWorldPipeP2D3d9Nod_0
+public a@@@@IdRenderwareDevRwsdkWorldPipeP2D3d9D3d9usage_
+public a@@IdRenderwareRw36activeRwsdkWorldBamesh_c1
+public a@@IdRenderwareRw36activeRwsdkWorldBameshop_c1
+public a@@IdRenderwareRw36activeRwsdkWorldPipeP2Bapipew_c
+public a@@@@IdRenderwareRw36activeRwsdkWorldPipeP2D3d9Nod
+public a@@@@IdRenderwareRw36activeRwsdkWorldPipeP2D3d9D3d
+public unk_87522c
+public unk_875240
+public ?texMat@?1??_rpD3D9VertexShaderSetEnvMatrix@@9@9
+public unk_875290
+public unk_875294
+public a@@IdRenderwareRw36ac
+public a@@IdRenderwareRw36_0
+public a@@@@IdRenderwareRw_3
+public a@@@@IdRenderwareDevR
+public _D3D9IdentityMatrix
+public _g_Targets
+public unk_875418
+public aVs_3_0
+public aVs_2_x_0
+public aVs_2_sw
+public aVs_2_0_0
+public aVs_1_1_0
+public aVs_1_0
+public aVs_3_sw
+public aVs_3_0_0
+public aVs_2_x_1
+public aVs_2_sw_0
+public aVs_2_0_1
+public aVs_1_1_1
+public aVs_1_0_0
+public aVs
+public aTx_1_0
+public aTx
+public aPs_3_sw
+public aPs_3_0
+public aPs_2_x
+public aPs_2_sw
+public aPs_2_0
+public aPs_1_4
+public aPs_1_3
+public aPs_1_2
+public aPs_1_1
+public aPs_1_0_0
+public aPs_3_sw_0
+public aPs_3_0_0
+public aPs_2_x_0
+public aPs_2_sw_0
+public aPs_2_0_0
+public aPs_1_4_0
+public aPs_1_3_0
+public aPs_1_2_0
+public aPs_1_1_0
+public aPs_1_0
+public aPs
+public _g_PerlinG
+public unk_875f08
+public unk_877720
+public unk_877724
+public unk_877728
+public unk_87772c
+public unk_877730
+public unk_877734
+public unk_877738
+public aFailedToOpenSo
+public aFailedToOpenRe
+public aC
+public aDefined
+public aPragma
+public aEndif
+public aElse
+public aElif
+public aIfndef
+public aIfdef
+public aIf
+public aError
+public aInclude
+public aLine
+public aUndef
+public aDefine
+public aInvalidPreproc
+public aSyntaxError
+public aTooManyNestedI
+public aIncludeInterfa
+public aErrorS
+public aUnexpectedEl_0
+public aUnexpectedElif
+public aUnexpectedEl_1
+public aUnexpectedElse
+public aUnexpectedEndi
+public aColumn_major
+public aRow_major
+public unk_877924
+public unk_877928
+public Source
+public unk_877930
+public aDefault_0
+public aDisable
+public aOnce
+public aInternalErrorP
+public aDuplicateMacro
+public aWarning
+public aPack_matrix
+public aFunctionalDefi
+public aNotEnoughActua
+public unk_877a18
+public a@
+public aUnexpectedEndO
+public aArg
+public aD3dx_version
+public aDirect3d_versi
+public aD3dx
+public aDirect3d
+public aInternalErrorO
+public aStack
+public aDivisionByZero
+public aInternalErrorS
+public aYaccStackOverf
+public aUnexpectedEn_0
+public a__line__
+public a__file__
+public aUnexpectedToke
+public aErrorXU
+public aU
+public aSXU
+public aSyntaxErrorUne
+public aToken
+public aEndOfFile
+public aEndOfLine
+public aStringConstant
+public aTokenS
+public aFloatGl
+public aFloatGf
+public aFloatGh
+public aFloatG
+public aIntegerUul
+public aIntegerDl
+public aIntegerU
+public aVersionToken
+public aCommentContinu
+public aHexValueTrunca
+public aOctalValueTrun
+public aDecimalValueTr
+public aCharacterConti
+public aStringContin_0
+public aStringContinue
+public aD3dx9ShaderAss
+public unk_877d70
+public unk_877d74
+public unk_877d78
+.rdata segment byte public use32 READONLY 'CONST'
+__vt__CTask_870010:
+dd offset CTask_870010__scalar_destructor
+dd offset CTask_870010__clone
+dd offset _ZNK12CTaskComplex10GetSubTaskEv
+dd offset _ZNK12CTaskComplex12IsSimpleTaskEv
+dd offset CTask_870010__getId
+dd offset _ZN5CTask9StopTimerEPK6CEvent
+dd offset CTask_870010__m18
+dd offset _ZN12CTaskComplex10SetSubTaskEP5CTask
+dd offset CTask_870010__m20
+dd offset CTask_870010__m24
+dd offset CTask_870010__m28
+aTaskinvdisturb:
+db 054h,061h,073h,06Bh,049h,06Eh,076h,044h,069h,073h,074h,075h,072h,062h,00h,00h
+__vt__CTask_87004C:
+dd offset CTask_87004C__scalar_destructor
+dd offset CTask_87004C__clone
+dd offset _ZNK12CTaskComplex10GetSubTaskEv
+dd offset _ZNK12CTaskComplex12IsSimpleTaskEv
+dd offset CTask_87004C__getId
+dd offset _ZN5CTask9StopTimerEPK6CEvent
+dd offset CTask_87004C__m18
+dd offset _ZN12CTaskComplex10SetSubTaskEP5CTask
+dd offset CTask_87004C__m20
+dd offset CTask_87004C__m24
+dd offset CTask_87004C__m28
+__vt__CTaskComplexMoveFollowPointRoute:
+dd offset CTaskComplexMoveFollowPointRoute__scalar_dtor
+dd offset CTaskComplexMoveFollowPointRoute__clone
+dd offset _ZNK12CTaskComplex10GetSubTaskEv
+dd offset _ZNK12CTaskComplex12IsSimpleTaskEv
+dd offset CTaskComplexMoveFollowPointRoute__getId
+dd offset _ZN5CTask9StopTimerEPK6CEvent
+dd offset CTaskComplexMoveFollowPointRoute__m18
+dd offset _ZN12CTaskComplex10SetSubTaskEP5CTask
+dd offset CTaskComplexMoveFollowPointRoute__m20
+dd offset CTaskComplexMoveFollowPointRoute__m24
+dd offset CTaskComplexMoveFollowPointRoute__m28
+unk_8700a4:
+db 080h,0F8h,015h,03Fh
+__vt__CTask_8700A8:
+dd offset CTask_8700A8__scalar_destructor
+dd offset CTask_8700A8__clone
+dd offset _ZNK12CTaskComplex10GetSubTaskEv
+dd offset _ZNK12CTaskComplex12IsSimpleTaskEv
+dd offset CTask_8700A8__getId
+dd offset CTask_8700A8__m14
+dd offset CTask_8700A8__m18
+dd offset _ZN12CTaskComplex10SetSubTaskEP5CTask
+dd offset CTask_8700A8__m20
+dd offset CTask_8700A8__m24
+dd offset CTask_8700A8__m28
+__vt__CTask_8700D4:
+dd offset CTask_8700D4__scalar_destructor
+dd offset CTask_8700D4__clone
+dd offset _ZNK12CTaskComplex10GetSubTaskEv
+dd offset _ZNK12CTaskComplex12IsSimpleTaskEv
+dd offset _ZNK18CTaskComplexWander11GetTaskTypeEv
+dd offset _ZN5CTask9StopTimerEPK6CEvent
+dd offset _ZN12CTaskComplex13MakeAbortableEP4CPediPK6CEvent
+dd offset _ZN12CTaskComplex10SetSubTaskEP5CTask
+dd offset _ZN18CTaskComplexWander17CreateNextSubTaskEP4CPed
+dd offset _ZN18CTaskComplexWander18CreateFirstSubTaskEP4CPed
+dd offset _ZN18CTaskComplexWander14ControlSubTaskEP4CPed
+dd offset CTask_8700D4__m2C
+dd offset CTask_8700D4__m30
+dd offset _ZN18CTaskComplexWander9UpdateDirEPK4CPed
+dd offset _ZN18CTaskComplexWander15UpdatePathNodesEPK4CPedhR12CNodeAddressS4_Rh
+unk_870110:
+db 00h,060h,0EAh,0C6h
+_ZTV29CTaskComplexFollowPatrolRoute:
+dd offset _ZN29CTaskComplexFollowPatrolRouteD0Ev
+dd offset CTaskComplexFollowPatrolRoute__clone
+dd offset _ZNK12CTaskComplex10GetSubTaskEv
+dd offset _ZNK12CTaskComplex12IsSimpleTaskEv
+dd offset CTaskComplexFollowPatrolRoute__getId
+dd offset _ZN5CTask9StopTimerEPK6CEvent
+dd offset CTaskComplexFollowPatrolRoute__m18
+dd offset _ZN12CTaskComplex10SetSubTaskEP5CTask
+dd offset CTaskComplexFollowPatrolRoute__m20
+dd offset CTaskComplexFollowPatrolRoute__m24
+dd offset CTaskComplexFollowPatrolRoute__m28
+unk_870140:
+db 00h,00h,080h,03Fh
+unk_870144:
+db 00h,00h,080h,03Eh
+__vt__CTask_870148:
+dd offset CTask_870148__scalar_destructor
+dd offset CTask_870148__clone
+dd offset _ZNK12CTaskComplex10GetSubTaskEv
+dd offset _ZNK12CTaskComplex12IsSimpleTaskEv
+dd offset _ZNK18CTaskComplexWander11GetTaskTypeEv
+dd offset _ZN5CTask9StopTimerEPK6CEvent
+dd offset _ZN12CTaskComplex13MakeAbortableEP4CPediPK6CEvent
+dd offset _ZN12CTaskComplex10SetSubTaskEP5CTask
+dd offset _ZN18CTaskComplexWander17CreateNextSubTaskEP4CPed
+dd offset CTask_870148__m24
+dd offset _ZN18CTaskComplexWander14ControlSubTaskEP4CPed
+dd offset CTask_870148__m2C
+dd offset CTask_870148__m30
+dd offset _ZN18CTaskComplexWander9UpdateDirEPK4CPed
+dd offset _ZN18CTaskComplexWander15UpdatePathNodesEPK4CPedhR12CNodeAddressS4_Rh
+unk_870184:
+db 00h,050h,043h,047h
+unk_870188:
+db 00h,00h,00h,040h
+unk_87018c:
+db 00h,00h,00h,040h
+unk_870190:
+db 00h,00h,00h,060h,0FBh,021h,0D9h,03Fh
+unk_870198:
+db 0Ah,0D7h,0A3h,03Bh
+unk_87019c:
+db 066h,066h,066h,040h
+unk_8701a0:
+db 00h,00h,048h,042h,00h,00h,00h,00h
+_vmt_CEvent_8701A8:
+dd offset _CEvent_8701A8__scalar_destructor
+dd offset dummy_674EE0
+dd offset dummy_674FB0
+dd offset dummy_674EF0
+dd offset _CEvent_8701A8__clone
+dd offset dummy_674F80
+dd offset _ZNK6CEvent15AffectsPedGroupEP9CPedGroup
+dd offset _ZNK6CEvent15IsCriminalEventEv
+dd offset _ZNK6CEvent19ReportCriminalEventEP4CPed
+dd offset _ZNK6CEvent19HasEditableResponseEv
+dd offset _ZNK6CEvent15GetSourceEntityEv
+dd offset _ZNK6CEvent17TakesPriorityOverERKS_
+dd offset _ZNK6CEvent18GetLocalSoundLevelEv
+dd offset _ZNK6CEvent24DoInformVehicleOccupantsEP4CPed
+dd offset dummy_4B1640
+dd offset _ZNK6CEvent27CanBeInterruptedBySameEventEv
+__vt__CTask_8701E8:
+dd offset CTask_8701E8__scalar_destructor
+dd offset CTask_8701E8__clone
+dd offset _ZNK12CTaskComplex10GetSubTaskEv
+dd offset _ZNK12CTaskComplex12IsSimpleTaskEv
+dd offset CTask_8701E8__getId
+dd offset _ZN5CTask9StopTimerEPK6CEvent
+dd offset _ZN12CTaskComplex13MakeAbortableEP4CPediPK6CEvent
+dd offset _ZN12CTaskComplex10SetSubTaskEP5CTask
+dd offset CTask_8701E8__m20
+dd offset CTask_8701E8__m24
+dd offset CTask_8701E8__m28
+unk_870214:
+db 00h,050h,0C3h,0C6h
+__vt__CTask_870218:
+dd offset CTask_870218__scalar_destructor
+dd offset CTask_870218__clone
+dd offset _ZNK12CTaskComplex10GetSubTaskEv
+dd offset _ZNK12CTaskComplex12IsSimpleTaskEv
+dd offset _ZNK23CTaskInteriorBeInOffice11GetTaskTypeEv
+dd offset _ZN5CTask9StopTimerEPK6CEvent
+dd offset _ZN12CTaskComplex13MakeAbortableEP4CPediPK6CEvent
+dd offset _ZN12CTaskComplex10SetSubTaskEP5CTask
+dd offset CTask_870218__m20
+dd offset CTask_870218__m24
+dd offset CTask_870218__m28
+__vt__CTask_870244:
+dd offset CTask_870244__scalar_destructor
+dd offset CTask_870244__clone
+dd offset _ZNK12CTaskComplex10GetSubTaskEv
+dd offset _ZNK12CTaskComplex12IsSimpleTaskEv
+dd offset CTask_870244__getId
+dd offset _ZN5CTask9StopTimerEPK6CEvent
+dd offset _ZN12CTaskComplex13MakeAbortableEP4CPediPK6CEvent
+dd offset _ZN12CTaskComplex10SetSubTaskEP5CTask
+dd offset _ZN18CTaskComplexWander17CreateNextSubTaskEP4CPed
+dd offset _ZN18CTaskComplexWander18CreateFirstSubTaskEP4CPed
+dd offset _ZN18CTaskComplexWander14ControlSubTaskEP4CPed
+dd offset CTask_870244__m2C
+dd offset CTask_870244__m30
+dd offset _ZN18CTaskComplexWander9UpdateDirEPK4CPed
+dd offset _ZN18CTaskComplexWander15UpdatePathNodesEPK4CPedhR12CNodeAddressS4_Rh
+aTaskbeinshop:
+db 054h,061h,073h,06Bh,042h,065h,049h,06Eh,053h,068h,06Fh,070h,00h,00h,00h,00h
+__vt__CTask_870290:
+dd offset CTask_870290__scalar_destructor
+dd offset CTask_870290__clone
+dd offset _ZNK12CTaskComplex10GetSubTaskEv
+dd offset _ZNK12CTaskComplex12IsSimpleTaskEv
+dd offset CTask_870290__getId
+dd offset _ZN5CTask9StopTimerEPK6CEvent
+dd offset _ZN12CTaskComplex13MakeAbortableEP4CPediPK6CEvent
+dd offset _ZN12CTaskComplex10SetSubTaskEP5CTask
+dd offset CTask_870290__m20
+dd offset CTask_870290__m24
+dd offset CTask_870290__m28
+__vt__CTask_8702BC:
+dd offset CTask_8702BC__scalar_destructor
+dd offset CTask_8702BC__clone
+dd offset _ZNK12CTaskComplex10GetSubTaskEv
+dd offset _ZNK12CTaskComplex12IsSimpleTaskEv
+dd offset CTask_8702BC__getId
+dd offset _ZN5CTask9StopTimerEPK6CEvent
+dd offset _ZN12CTaskComplex13MakeAbortableEP4CPediPK6CEvent
+dd offset _ZN12CTaskComplex10SetSubTaskEP5CTask
+dd offset CTask_8702BC__m20
+dd offset CTask_8702BC__m24
+dd offset CTask_8702BC__m28
+__vt__CTask_8702E8:
+dd offset CTask_8702E8__scalar_destructor
+dd offset CTask_8702E8__clone
+dd offset _ZNK12CTaskComplex10GetSubTaskEv
+dd offset _ZNK12CTaskComplex12IsSimpleTaskEv
+dd offset CTask_8702E8__getId
+dd offset _ZN5CTask9StopTimerEPK6CEvent
+dd offset CTask_8702E8__m18
+dd offset _ZN12CTaskComplex10SetSubTaskEP5CTask
+dd offset CTask_8702E8__m20
+dd offset CTask_8702E8__m24
+dd offset CTask_8702E8__m28
+__vt__CTask_870314:
+dd offset CTask_870314__scalar_destructor
+dd offset CTask_870314__clone
+dd offset _ZNK11CTaskSimple10GetSubTaskEv
+dd offset _ZNK11CTaskSimple12IsSimpleTaskEv
+dd offset CTask_870314__getId
+dd offset _ZN5CTask9StopTimerEPK6CEvent
+dd offset CTask_870314__m18
+dd offset CTask_870314__m1C
+dd offset _ZN11CTaskSimple14SetPedPositionEP4CPed
+__vt__CTask_870338:
+dd offset CTask_870338__scalar_destructor
+dd offset CTask_870338__clone
+dd offset _ZNK11CTaskSimple10GetSubTaskEv
+dd offset _ZNK11CTaskSimple12IsSimpleTaskEv
+dd offset CTask_870338__getId
+dd offset _ZN5CTask9StopTimerEPK6CEvent
+dd offset CTask_870338__m18
+dd offset CTask_870338__m1C
+dd offset _ZN11CTaskSimple14SetPedPositionEP4CPed
+__vt__CTask_87035C:
+dd offset CTask_87035C__scalar_destructor
+dd offset CTask_87035C__clone
+dd offset _ZNK11CTaskSimple10GetSubTaskEv
+dd offset _ZNK11CTaskSimple12IsSimpleTaskEv
+dd offset CTask_87035C__getId
+dd offset _ZN5CTask9StopTimerEPK6CEvent
+dd offset CTask_87035C__m18
+dd offset CTask_87035C__m1C
+dd offset _ZN11CTaskSimple14SetPedPositionEP4CPed
+aTasksitinchair:
+db 054h,061h,073h,06Bh,053h,069h,074h,049h,06Eh,043h,068h,061h,069h,072h,00h,00h
+unk_870390:
+db 0Ah,0D7h,0A3h,03Bh
+unk_870394:
+db 066h,066h,066h,040h
+unk_870398:
+db 00h,00h,048h,042h
+unk_87039c:
+db 00h,00h,00h,00h
+unk_8703a0:
+db 083h,0C0h,02Ah,03Fh
+unk_8703a4:
+db 00h,00h,00h,03Fh
+unk_8703a8:
+db 00h,00h,00h,00h
+unk_8703ac:
+db 033h,033h,0B3h,03Eh
+unk_8703b0:
+db 0CDh,0CCh,0CCh,03Dh
+unk_8703b4:
+db 07Bh,014h,02Eh,03Eh
+unk_8703b8:
+db 0AEh,047h,061h,03Eh
+unk_8703bc:
+db 00h,00h,090h,040h
+unk_8703c0:
+db 00h,00h,08h,041h
+unk_8703c4:
+db 0CDh,0CCh,0CCh,0BDh
+unk_8703c8:
+db 09Ah,099h,019h,0BFh
+unk_8703cc:
+db 0CDh,0CCh,04Ch,0BDh
+unk_8703d0:
+db 0CDh,0CCh,04Ch,0BDh
+unk_8703d4:
+db 0Ah,0D7h,0A3h,03Ch
+fMaxJetpackHeight:
+db 00h,00h,0C8h,042h
+unk_8703dc:
+db 00h,00h,040h,03Fh
+__vt__CTaskSimpleGetUp:
+dd offset CTaskSimpleGetUp__scalar_dtor
+dd offset CTaskSimpleGetUp__clone
+dd offset _ZNK11CTaskSimple10GetSubTaskEv
+dd offset _ZNK11CTaskSimple12IsSimpleTaskEv
+dd offset CTaskSimpleGetUp__getId
+dd offset _ZN5CTask9StopTimerEPK6CEvent
+dd offset CTaskSimpleGetUp__m18
+dd offset CTaskSimpleGetUp__m1C
+dd offset _ZN11CTaskSimple14SetPedPositionEP4CPed
+__vt__CTaskComplexGetUpAndStandStill:
+dd offset CTaskComplexGetUpAndStandStill__scalar_dtor
+dd offset CTaskComplexGetUpAndStandStill__clone
+dd offset _ZNK12CTaskComplex10GetSubTaskEv
+dd offset _ZNK12CTaskComplex12IsSimpleTaskEv
+dd offset CTaskComplexGetUpAndStandStill__getId
+dd offset _ZN5CTask9StopTimerEPK6CEvent
+dd offset _ZN12CTaskComplex13MakeAbortableEP4CPediPK6CEvent
+dd offset _ZN12CTaskComplex10SetSubTaskEP5CTask
+dd offset CTaskComplexGetUpAndStandStill__m20
+dd offset CTaskComplexGetUpAndStandStill__m24
+dd offset CTaskComplexGetUpAndStandStill__m28
+__vt__CTaskSimpleFall:
+dd offset CTask_870430__scalar_destructor
+dd offset CTaskSimpleFall__clone
+dd offset _ZNK11CTaskSimple10GetSubTaskEv
+dd offset _ZNK11CTaskSimple12IsSimpleTaskEv
+dd offset CTaskSimpleFall__getId
+dd offset _ZN5CTask9StopTimerEPK6CEvent
+dd offset CTaskSimpleFall__m18
+dd offset CTaskSimpleFall__m1C
+dd offset _ZN11CTaskSimple14SetPedPositionEP4CPed
+__vt__CTaskComplexFallAndGetUp:
+dd offset CTaskComplexFallAndGetUp__scalar_dtor
+dd offset CTaskComplexFallAndGetUp__clone
+dd offset _ZNK12CTaskComplex10GetSubTaskEv
+dd offset _ZNK12CTaskComplex12IsSimpleTaskEv
+dd offset CTaskComplexFallAndGetUp__getId
+dd offset _ZN5CTask9StopTimerEPK6CEvent
+dd offset CTask_870454__m18
+dd offset _ZN12CTaskComplex10SetSubTaskEP5CTask
+dd offset CTaskComplexFallAndGetUp__m20
+dd offset CTaskComplexFallAndGetUp__m24
+dd offset CTaskComplexFallAndGetUp__m28
+__vt__CTask_870480:
+dd offset CTask_870480__scalar_destructor
+dd offset CTask_870480__clone
+dd offset _ZNK12CTaskComplex10GetSubTaskEv
+dd offset _ZNK12CTaskComplex12IsSimpleTaskEv
+dd offset CTask_870480__getId
+dd offset _ZN5CTask9StopTimerEPK6CEvent
+dd offset CTask_870480__m18
+dd offset _ZN12CTaskComplex10SetSubTaskEP5CTask
+dd offset CTask_870480__m20
+dd offset CTask_870480__m24
+dd offset CTask_870480__m28
+_ZTV24CTaskComplexInAirAndLand:
+dd offset _ZN24CTaskComplexInAirAndLandD0Ev
+dd offset _ZNK24CTaskComplexInAirAndLand5CloneEv
+dd offset _ZNK12CTaskComplex10GetSubTaskEv
+dd offset _ZNK12CTaskComplex12IsSimpleTaskEv
+dd offset _ZNK24CTaskComplexInAirAndLand11GetTaskTypeEv
+dd offset _ZN5CTask9StopTimerEPK6CEvent
+dd offset _ZN12CTaskComplex13MakeAbortableEP4CPediPK6CEvent
+dd offset _ZN12CTaskComplex10SetSubTaskEP5CTask
+dd offset _ZN24CTaskComplexInAirAndLand17CreateNextSubTaskEP4CPed
+dd offset _ZN24CTaskComplexInAirAndLand18CreateFirstSubTaskEP4CPed
+dd offset _ZN24CTaskComplexInAirAndLand14ControlSubTaskEP4CPed
+__vt__CTaskSimpleJumpInAir:
+dd offset sub_67d340
+dd offset CTaskSimpleJumpInAir__clone
+dd offset _ZNK11CTaskSimple10GetSubTaskEv
+dd offset _ZNK11CTaskSimple12IsSimpleTaskEv
+dd offset CTaskSimpleJumpInAir__getId
+dd offset _ZN5CTask9StopTimerEPK6CEvent
+dd offset CTaskSimpleJumpInAir__m18
+dd offset CTaskSimpleJumpInAir__m1C
+dd offset _ZN11CTaskSimple14SetPedPositionEP4CPed
+_ZTV15CTaskSimpleLand:
+dd offset _ZN15CTaskSimpleLandD0Ev
+dd offset _ZNK15CTaskSimpleLand5CloneEv
+dd offset _ZNK11CTaskSimple10GetSubTaskEv
+dd offset _ZNK11CTaskSimple12IsSimpleTaskEv
+dd offset _ZNK15CTaskSimpleLand11GetTaskTypeEv
+dd offset _ZN5CTask9StopTimerEPK6CEvent
+dd offset _ZN15CTaskSimpleLand13MakeAbortableEP4CPediPK6CEvent
+dd offset _ZN15CTaskSimpleLand10ProcessPedEP4CPed
+dd offset _ZN11CTaskSimple14SetPedPositionEP4CPed
+__vt__CTaskComplex_870520:
+dd offset CTaskComplex_870520__scalar_dtor
+dd offset CTaskComplex_870520__clone
+dd offset _ZNK12CTaskComplex10GetSubTaskEv
+dd offset _ZNK12CTaskComplex12IsSimpleTaskEv
+dd offset CTaskComplex_870520__getId
+dd offset _ZN5CTask9StopTimerEPK6CEvent
+dd offset CTaskComplex_870520__m18
+dd offset _ZN12CTaskComplex10SetSubTaskEP5CTask
+dd offset _ZN23CTaskComplexFallToDeath17CreateNextSubTaskEP4CPed
+dd offset CTaskComplex_870520__m24
+dd offset CTaskComplex_870520__m28
+__vt__CTaskSimpleJumpLaunch:
+dd offset CTaskSimpleJumpLaunch__scalar_dtor
+dd offset CTaskSimpleJumpLaunch__clone
+dd offset _ZNK11CTaskSimple10GetSubTaskEv
+dd offset _ZNK11CTaskSimple12IsSimpleTaskEv
+dd offset CTaskSimpleJumpLaunch__getId
+dd offset _ZN5CTask9StopTimerEPK6CEvent
+dd offset CTaskSimpleJumpLaunch__m18
+dd offset CTaskSimpleJumpLaunch__m1C
+dd offset _ZN11CTaskSimple14SetPedPositionEP4CPed
+??_7CTaskComplexJump@@6B@:
+dd offset ??_GCTaskComplexJump@@UAEPAXI@Z
+dd offset ?clone@CTaskComplexJump@@UAEPAXCTask@@@Z
+dd offset _ZNK12CTaskComplex10GetSubTaskEv
+dd offset _ZNK12CTaskComplex12IsSimpleTaskEv
+dd offset ?getId@CTaskComplexJump@@UAEI@Z
+dd offset _ZN5CTask9StopTimerEPK6CEvent
+dd offset ?makeAbortable@CTaskComplexJump@@UAE_NPAVCPed@@IPAVCEvent@@@Z
+dd offset _ZN12CTaskComplex10SetSubTaskEP5CTask
+dd offset ?createNextSubTask@CTaskComplexJump@@UAEPAVCTask@@PAVCPed@@@Z
+dd offset ?createFirstSubTask@CTaskComplexJump@@UAEPAVCTask@@PAVCPed@@@Z
+dd offset ?controlSubTask@CTaskComplexJump@@UAEPAVCTask@@PAVCPed@@@Z
+__vt__CTaskSimpleClimb:
+dd offset CTaskSimpleClimb__scalar_dtor
+dd offset CTaskSimpleClimb__clone
+dd offset _ZNK11CTaskSimple10GetSubTaskEv
+dd offset _ZNK11CTaskSimple12IsSimpleTaskEv
+dd offset CTaskSimpleClimb__getId
+dd offset _ZN5CTask9StopTimerEPK6CEvent
+dd offset CTaskSimpleClimb__m18
+dd offset CTaskSimpleClimb__m1C
+dd offset _ZN11CTaskSimple14SetPedPositionEP4CPed
+unk_8705c0:
+db 075h,0A9h,0E2h,03Fh
+_ZTV18CTaskSimpleJetPack:
+dd offset _ZN18CTaskSimpleJetPackD0Ev
+dd offset _ZNK18CTaskSimpleJetPack5CloneEv
+dd offset _ZNK11CTaskSimple10GetSubTaskEv
+dd offset _ZNK11CTaskSimple12IsSimpleTaskEv
+dd offset _ZNK18CTaskSimpleJetPack11GetTaskTypeEv
+dd offset _ZN5CTask9StopTimerEPK6CEvent
+dd offset _ZN18CTaskSimpleJetPack13MakeAbortableEP4CPediPK6CEvent
+dd offset _ZN18CTaskSimpleJetPack10ProcessPedEP4CPed
+dd offset _ZN11CTaskSimple14SetPedPositionEP4CPed
+aJetball2:
+db 06Ah,065h,074h,062h,061h,06Ch,06Ch,032h,00h,00h,00h,00h
+aJetball1:
+db 06Ah,065h,074h,062h,061h,06Ch,06Ch,031h,00h,00h,00h,00h
+aJetpack:
+db 06Ah,065h,074h,070h,061h,063h,06Bh,00h
+__vt__CTaskComplexStuckInAir:
+dd offset CTaskComplexStuckInAir__scalar_dtor
+dd offset CTaskComplexStuckInAir__clone
+dd offset _ZNK12CTaskComplex10GetSubTaskEv
+dd offset _ZNK12CTaskComplex12IsSimpleTaskEv
+dd offset CTaskComplexStuckInAir__getId
+dd offset _ZN5CTask9StopTimerEPK6CEvent
+dd offset _ZN12CTaskComplex13MakeAbortableEP4CPediPK6CEvent
+dd offset _ZN12CTaskComplex10SetSubTaskEP5CTask
+dd offset CTaskComplexStuckInAir__m20
+dd offset CTaskComplexStuckInAir__m24
+dd offset CTaskComplexStuckInAir__m28
+unk_870634:
+db 06Dh,0E7h,0BBh,03Eh
+unk_870638:
+db 00h,00h,0B4h,0BEh
+unk_87063c:
+db 00h,00h,034h,0C2h
+unk_870640:
+db 02Eh,0E3h,0CDh,03Ah
+unk_870644:
+db 00h,00h,0A0h,0C1h
+unk_870648:
+db 0Ah,0D7h,0A3h,03Bh
+unk_87064c:
+db 066h,066h,066h,040h
+unk_870650:
+db 00h,00h,048h,042h
+unk_870654:
+db 0Ah,0D7h,0A3h,03Bh
+unk_870658:
+db 066h,066h,066h,040h
+unk_87065c:
+db 00h,00h,048h,042h
+unk_870660:
+db 00h,00h,0A0h,040h
+_ZTV19CTaskComplexPartner:
+dd offset _ZN19CTaskComplexPartnerD0Ev
+dd offset __purecall
+dd offset _ZNK12CTaskComplex10GetSubTaskEv
+dd offset _ZNK12CTaskComplex12IsSimpleTaskEv
+dd offset _ZNK19CTaskComplexPartner11GetTaskTypeEv
+dd offset _ZN5CTask9StopTimerEPK6CEvent
+dd offset _ZN12CTaskComplex13MakeAbortableEP4CPediPK6CEvent
+dd offset _ZN12CTaskComplex10SetSubTaskEP5CTask
+dd offset _ZN19CTaskComplexPartner17CreateNextSubTaskEP4CPed
+dd offset _ZN19CTaskComplexPartner18CreateFirstSubTaskEP4CPed
+dd offset _ZN19CTaskComplexPartner14ControlSubTaskEP4CPed
+dd offset _ZN19CTaskComplexPartner19StreamRequiredAnimsEv
+dd offset _ZN19CTaskComplexPartner19RemoveStreamedAnimsEv
+dd offset __purecall
+unk_87069c:
+db 00h,00h,07Ah,0C5h
+__vt__CTask_8706A0:
+dd offset CTask_8706A0__scalar_destructor
+dd offset CTask_8706A0__clone
+dd offset _ZNK12CTaskComplex10GetSubTaskEv
+dd offset _ZNK12CTaskComplex12IsSimpleTaskEv
+dd offset CTask_8706A0__getId
+dd offset _ZN5CTask9StopTimerEPK6CEvent
+dd offset _ZN12CTaskComplex13MakeAbortableEP4CPediPK6CEvent
+dd offset _ZN12CTaskComplex10SetSubTaskEP5CTask
+dd offset CTask_8706A0__m20
+dd offset CTask_8706A0__m24
+dd offset CTask_8706A0__m28
+__vt__CTask_8706CC:
+dd offset CTask_8706CC__scalar_destructor
+dd offset CTask_8706CC__clone
+dd offset _ZNK12CTaskComplex10GetSubTaskEv
+dd offset _ZNK12CTaskComplex12IsSimpleTaskEv
+dd offset CTask_8706CC__getId
+dd offset _ZN5CTask9StopTimerEPK6CEvent
+dd offset CTask_8706CC__m18
+dd offset _ZN12CTaskComplex10SetSubTaskEP5CTask
+dd offset CTask_8706CC__m20
+dd offset CTask_8706CC__m24
+dd offset CTask_8706CC__m28
+__vt__CTask_8706F8:
+dd offset CTask_8706F8__scalar_destructor
+dd offset CTask_8706F8__clone
+dd offset _ZNK12CTaskComplex10GetSubTaskEv
+dd offset _ZNK12CTaskComplex12IsSimpleTaskEv
+dd offset CTask_8706F8__getId
+dd offset _ZN5CTask9StopTimerEPK6CEvent
+dd offset CTask_8706F8__m18
+dd offset _ZN12CTaskComplex10SetSubTaskEP5CTask
+dd offset CTask_8706F8__m20
+dd offset CTask_8706F8__m24
+dd offset CTask_8706F8__m28
+__vt__CTask_870724:
+dd offset CTask_870724__scalar_destructor
+dd offset CTask_870724__clone
+dd offset _ZNK12CTaskComplex10GetSubTaskEv
+dd offset _ZNK12CTaskComplex12IsSimpleTaskEv
+dd offset CTask_870724__getId
+dd offset _ZN5CTask9StopTimerEPK6CEvent
+dd offset CTask_870724__m18
+dd offset _ZN12CTaskComplex10SetSubTaskEP5CTask
+dd offset CTask_870724__m20
+dd offset CTask_870724__m24
+dd offset CTask_870724__m28
+unk_870750:
+db 0AEh,047h,081h,03Fh
+__vt__CTask_870754:
+dd offset CTask_870754__scalar_destructor
+dd offset CTask_870754__clone
+dd offset _ZNK12CTaskComplex10GetSubTaskEv
+dd offset _ZNK12CTaskComplex12IsSimpleTaskEv
+dd offset CTask_870754__getId
+dd offset _ZN5CTask9StopTimerEPK6CEvent
+dd offset _ZN12CTaskComplex13MakeAbortableEP4CPediPK6CEvent
+dd offset _ZN12CTaskComplex10SetSubTaskEP5CTask
+dd offset _ZN19CTaskComplexPartner17CreateNextSubTaskEP4CPed
+dd offset CTask_870754__m24
+dd offset _ZN19CTaskComplexPartner14ControlSubTaskEP4CPed
+dd offset CTask_870754__m2C
+dd offset _ZN19CTaskComplexPartner19RemoveStreamedAnimsEv
+dd offset CTask_870754__m34
+__vt__CTask_87078C:
+dd offset CTask_87078C__scalar_destructor
+dd offset CTask_87078C__clone
+dd offset _ZNK12CTaskComplex10GetSubTaskEv
+dd offset _ZNK12CTaskComplex12IsSimpleTaskEv
+dd offset CTask_87078C__getId
+dd offset _ZN5CTask9StopTimerEPK6CEvent
+dd offset _ZN12CTaskComplex13MakeAbortableEP4CPediPK6CEvent
+dd offset _ZN12CTaskComplex10SetSubTaskEP5CTask
+dd offset _ZN19CTaskComplexPartner17CreateNextSubTaskEP4CPed
+dd offset CTask_87078C__m24
+dd offset _ZN19CTaskComplexPartner14ControlSubTaskEP4CPed
+dd offset CTask_87078C__m2C
+dd offset _ZN19CTaskComplexPartner19RemoveStreamedAnimsEv
+dd offset CTask_87078C__m34
+__vt__CTask_8707C4:
+dd offset CTask_8707C4__scalar_destructor
+dd offset CTask_8707C4__clone
+dd offset _ZNK12CTaskComplex10GetSubTaskEv
+dd offset _ZNK12CTaskComplex12IsSimpleTaskEv
+dd offset CTask_8707C4__getId
+dd offset _ZN5CTask9StopTimerEPK6CEvent
+dd offset CTask_8707C4__m18
+dd offset _ZN12CTaskComplex10SetSubTaskEP5CTask
+dd offset _ZN19CTaskComplexPartner17CreateNextSubTaskEP4CPed
+dd offset _ZN19CTaskComplexPartner18CreateFirstSubTaskEP4CPed
+dd offset _ZN19CTaskComplexPartner14ControlSubTaskEP4CPed
+dd offset _ZN19CTaskComplexPartner19StreamRequiredAnimsEv
+dd offset _ZN19CTaskComplexPartner19RemoveStreamedAnimsEv
+dd offset CTask_8707C4__m34
+unk_8707fc:
+db 00h,0C0h,05Ah,045h
+_ZTV24CTaskComplexPartnerShove:
+dd offset _ZN24CTaskComplexPartnerShoveD0Ev
+dd offset _ZNK24CTaskComplexPartnerShove5CloneEv
+dd offset _ZNK12CTaskComplex10GetSubTaskEv
+dd offset _ZNK12CTaskComplex12IsSimpleTaskEv
+dd offset _ZNK24CTaskComplexPartnerShove11GetTaskTypeEv
+dd offset _ZN5CTask9StopTimerEPK6CEvent
+dd offset _ZN12CTaskComplex13MakeAbortableEP4CPediPK6CEvent
+dd offset _ZN12CTaskComplex10SetSubTaskEP5CTask
+dd offset _ZN19CTaskComplexPartner17CreateNextSubTaskEP4CPed
+dd offset _ZN19CTaskComplexPartner18CreateFirstSubTaskEP4CPed
+dd offset _ZN19CTaskComplexPartner14ControlSubTaskEP4CPed
+dd offset _ZN19CTaskComplexPartner19StreamRequiredAnimsEv
+dd offset _ZN19CTaskComplexPartner19RemoveStreamedAnimsEv
+dd offset _ZN24CTaskComplexPartnerShove18GetPartnerSequenceEv
+aTaskbeincouple:
+db 054h,061h,073h,06Bh,042h,065h,049h,06Eh,043h,06Fh,075h,070h,06Ch,065h,00h,00h
+aCtaskcomplexbei:
+db 043h,054h,061h,073h,06Bh,043h,06Fh,06Dh,070h,06Ch,065h,078h,042h,065h,049h,06Eh
+db 043h,06Fh,075h,070h,06Ch,065h,00h,00h
+unk_870860:
+db 0Ah,0D7h,0A3h,03Bh
+unk_870864:
+db 066h,066h,066h,040h
+unk_870868:
+db 00h,00h,048h,042h
+unk_87086c:
+db 00h,00h,080h,041h
+unk_870870:
+db 00h,00h,0FAh,044h
+unk_870874:
+db 00h,00h,080h,03Fh
+unk_870878:
+db 00h,00h,00h,03Fh
+unk_87087c:
+db 08Fh,0C2h,0F5h,0BCh
+unk_870880:
+db 0Ah,0D7h,0A3h,03Dh
+unk_870884:
+db 0Ah,0D7h,0A3h,03Ch
+unk_870888:
+db 0Ah,0D7h,023h,03Dh
+unk_87088c:
+db 0Ah,0D7h,0A3h,03Dh
+unk_870890:
+db 0Ah,0D7h,0A3h,0BDh
+unk_870894:
+db 0Ah,0D7h,023h,03Dh
+unk_870898:
+db 0Ah,0D7h,0A3h,03Dh
+unk_87089c:
+db 0Ah,0D7h,023h,03Dh
+unk_8708a0:
+db 00h,00h,080h,03Fh
+unk_8708a4:
+db 00h,00h,00h,03Fh
+unk_8708a8:
+db 033h,033h,073h,03Fh
+unk_8708ac:
+db 01Fh,085h,06Bh,03Fh
+unk_8708b0:
+db 033h,033h,073h,03Fh
+unk_8708b4:
+db 06Fh,012h,083h,03Ah
+unk_8708b8:
+db 00h,00h,00h,041h
+unk_8708bc:
+db 00h,00h,080h,03Eh
+unk_8708c0:
+db 0CDh,0CCh,0Ch,03Fh
+unk_8708c4:
+db 0CDh,0CCh,0CCh,03Eh
+unk_8708c8:
+db 0CDh,0CCh,04Ch,03Eh
+unk_8708cc:
+db 0Ah,0D7h,023h,03Ch
+unk_8708d0:
+db 066h,066h,066h,03Fh
+unk_8708d4:
+db 0CDh,0CCh,0CCh,03Dh
+unk_8708d8:
+db 0Ah,0D7h,0A3h,03Ch
+unk_8708dc:
+db 09Ah,099h,099h,03Eh
+unk_8708e0:
+db 06Fh,012h,03h,03Bh
+unk_8708e4:
+db 0CDh,0CCh,04Ch,03Dh
+unk_8708e8:
+db 066h,066h,026h,03Fh
+_ZTV23CTaskSimplePlayerOnFoot:
+dd offset _ZN23CTaskSimplePlayerOnFootD0Ev
+dd offset _ZNK23CTaskSimplePlayerOnFoot5CloneEv
+dd offset _ZNK11CTaskSimple10GetSubTaskEv
+dd offset _ZNK11CTaskSimple12IsSimpleTaskEv
+dd offset _ZNK23CTaskSimplePlayerOnFoot11GetTaskTypeEv
+dd offset _ZN5CTask9StopTimerEPK6CEvent
+dd offset _ZN23CTaskSimplePlayerOnFoot13MakeAbortableEP4CPediPK6CEvent
+dd offset _ZN23CTaskSimplePlayerOnFoot10ProcessPedEP4CPed
+dd offset _ZN11CTaskSimple14SetPedPositionEP4CPed
+aProcplyrweapon:
+db 050h,072h,06Fh,063h,050h,06Ch,079h,072h,057h,065h,061h,070h,06Fh,06Eh,00h,00h
+_ZTV15CTaskSimpleSwim:
+dd offset _ZN15CTaskSimpleSwimD0Ev
+dd offset _ZNK15CTaskSimpleSwim5CloneEv
+dd offset _ZNK11CTaskSimple10GetSubTaskEv
+dd offset _ZNK11CTaskSimple12IsSimpleTaskEv
+dd offset _ZNK15CTaskSimpleSwim11GetTaskTypeEv
+dd offset _ZN5CTask9StopTimerEPK6CEvent
+dd offset _ZN15CTaskSimpleSwim13MakeAbortableEP4CPediPK6CEvent
+dd offset _ZN15CTaskSimpleSwim10ProcessPedEP4CPed
+dd offset _ZN11CTaskSimple14SetPedPositionEP4CPed
+unk_870944:
+db 0C3h,0B8h,0B2h,0BFh
+unk_870948:
+db 0C3h,0B8h,0B2h,03Fh
+_?MaxDivingDepth:
+db 00h,00h,08Ah,0C2h
+unk_870950:
+db 083h,0F9h,0A2h,03Fh
+aWater_ripples:
+db 077h,061h,074h,065h,072h,05Fh,072h,069h,070h,070h,06Ch,065h,073h,00h,00h,00h
+aWater_swim:
+db 077h,061h,074h,065h,072h,05Fh,073h,077h,069h,06Dh,00h,00h
+unk_870970:
+db 0Ah,0D7h,0A3h,03Bh
+unk_870974:
+db 066h,066h,066h,040h
+unk_870978:
+db 00h,00h,048h,042h
+unk_87097c:
+db 00h,00h,040h,040h
+unk_870980:
+db 00h,00h,080h,040h
+__vt__CTaskSimpleArrestPed:
+dd offset CTaskSimpleArrestPed__scalar_dtor
+dd offset CTaskSimpleArrestPed__clone
+dd offset _ZNK11CTaskSimple10GetSubTaskEv
+dd offset _ZNK11CTaskSimple12IsSimpleTaskEv
+dd offset CTaskSimpleArrestPed__getId
+dd offset _ZN5CTask9StopTimerEPK6CEvent
+dd offset CTaskSimpleArrestPed__m18
+dd offset CTaskSimpleArrestPed__m1C
+dd offset _ZN11CTaskSimple14SetPedPositionEP4CPed
+__vt__CTaskComplexArrestPed:
+dd offset CTaskComplexArrestPed__scalar_dtor
+dd offset CTaskComplexArrestPed__clone
+dd offset _ZNK12CTaskComplex10GetSubTaskEv
+dd offset _ZNK12CTaskComplex12IsSimpleTaskEv
+dd offset CTaskComplexArrestPed__getId
+dd offset _ZN5CTask9StopTimerEPK6CEvent
+dd offset CTaskComplexArrestPed__m18
+dd offset _ZN12CTaskComplex10SetSubTaskEP5CTask
+dd offset CTaskComplexArrestPed__m20
+dd offset CTaskComplexArrestPed__m24
+dd offset CTaskComplexArrestPed__m28
+_ZTV25CTaskComplexPolicePursuit:
+dd offset _ZN25CTaskComplexPolicePursuitD0Ev
+dd offset _ZNK25CTaskComplexPolicePursuit5CloneEv
+dd offset _ZNK12CTaskComplex10GetSubTaskEv
+dd offset _ZNK12CTaskComplex12IsSimpleTaskEv
+dd offset _ZNK25CTaskComplexPolicePursuit11GetTaskTypeEv
+dd offset _ZN5CTask9StopTimerEPK6CEvent
+dd offset _ZN25CTaskComplexPolicePursuit13MakeAbortableEP4CPediPK6CEvent
+dd offset _ZN12CTaskComplex10SetSubTaskEP5CTask
+dd offset _ZN25CTaskComplexPolicePursuit17CreateNextSubTaskEP4CPed
+dd offset _ZN25CTaskComplexPolicePursuit18CreateFirstSubTaskEP4CPed
+dd offset _ZN25CTaskComplexPolicePursuit14ControlSubTaskEP4CPed
+_ZTV24CTaskComplexKillCriminal:
+dd offset _ZN24CTaskComplexKillCriminalD0Ev
+dd offset _ZNK24CTaskComplexKillCriminal5CloneEv
+dd offset _ZNK12CTaskComplex10GetSubTaskEv
+dd offset _ZNK12CTaskComplex12IsSimpleTaskEv
+dd offset _ZNK24CTaskComplexKillCriminal11GetTaskTypeEv
+dd offset _ZN5CTask9StopTimerEPK6CEvent
+dd offset _ZN24CTaskComplexKillCriminal13MakeAbortableEP4CPediPK6CEvent
+dd offset _ZN12CTaskComplex10SetSubTaskEP5CTask
+dd offset _ZN24CTaskComplexKillCriminal17CreateNextSubTaskEP4CPed
+dd offset _ZN24CTaskComplexKillCriminal18CreateFirstSubTaskEP4CPed
+dd offset _ZN24CTaskComplexKillCriminal14ControlSubTaskEP4CPed
+_ZTV20CTaskComplexCopInCar:
+dd offset _ZN20CTaskComplexCopInCarD0Ev
+dd offset _ZNK20CTaskComplexCopInCar5CloneEv
+dd offset _ZNK12CTaskComplex10GetSubTaskEv
+dd offset _ZNK12CTaskComplex12IsSimpleTaskEv
+dd offset _ZNK20CTaskComplexCopInCar11GetTaskTypeEv
+dd offset _ZN5CTask9StopTimerEPK6CEvent
+dd offset _ZN20CTaskComplexCopInCar13MakeAbortableEP4CPediPK6CEvent
+dd offset _ZN12CTaskComplex10SetSubTaskEP5CTask
+dd offset _ZN20CTaskComplexCopInCar17CreateNextSubTaskEP4CPed
+dd offset _ZN20CTaskComplexCopInCar18CreateFirstSubTaskEP4CPed
+dd offset _ZN20CTaskComplexCopInCar14ControlSubTaskEP4CPed
+unk_870a58:
+db 0Ah,0D7h,0A3h,03Bh
+unk_870a5c:
+db 066h,066h,066h,040h
+unk_870a60:
+db 00h,00h,048h,042h
+unk_870a64:
+db 0CDh,0CCh,0CCh,03Dh
+unk_870a68:
+db 09Ah,099h,019h,03Fh
+unk_870a6c:
+db 0BCh,0BBh,0BBh,03Eh
+unk_870a70:
+db 0DEh,0DDh,0DDh,03Eh
+unk_870a74:
+db 0CDh,0CCh,04Ch,0BEh
+unk_870a78:
+db 0CDh,0CCh,04Ch,03Eh
+unk_870a7c:
+db 0CDh,0CCh,0CCh,03Eh
+unk_870a80:
+db 09Ah,099h,019h,03Fh
+unk_870a84:
+db 089h,088h,088h,03Eh
+unk_870a88:
+db 0CDh,0CCh,04Ch,03Eh
+unk_870a8c:
+db 020h,04Eh,00h,00h
+unk_870a90:
+db 09Ah,099h,019h,03Fh
+__vt__CTaskSimpleShakeFist:
+dd offset CTaskSimpleShakeFist__scalar_dtor
+dd offset CTaskSimpleShakeFist__clone
+dd offset _ZNK11CTaskSimple10GetSubTaskEv
+dd offset _ZNK11CTaskSimple12IsSimpleTaskEv
+dd offset CTaskSimpleShakeFist__getId
+dd offset _ZN5CTask9StopTimerEPK6CEvent
+dd offset CTaskSimpleShakeFist__m18
+dd offset CTaskSimpleShakeFist__m1C
+dd offset _ZN11CTaskSimple14SetPedPositionEP4CPed
+__vt__CTask_870AB8:
+dd offset CTask_870AB8__scalar_destructor
+dd offset CTask_870AB8__clone
+dd offset _ZNK11CTaskSimple10GetSubTaskEv
+dd offset _ZNK11CTaskSimple12IsSimpleTaskEv
+dd offset CTask_870AB8__getId
+dd offset _ZN5CTask9StopTimerEPK6CEvent
+dd offset CTask_870AB8__m18
+dd offset CTask_870AB8__m1C
+dd offset _ZN11CTaskSimple14SetPedPositionEP4CPed
+_ZTV18CTaskComplexFacial:
+dd offset CTask_870ADC__scalar_destructor
+dd offset CTask_870ADC__clone
+dd offset _ZNK12CTaskComplex10GetSubTaskEv
+dd offset _ZNK12CTaskComplex12IsSimpleTaskEv
+dd offset CTask_870ADC__getId
+dd offset _ZN5CTask9StopTimerEPK6CEvent
+dd offset CTask_870ADC__m18
+dd offset _ZN12CTaskComplex10SetSubTaskEP5CTask
+dd offset CTask_870ADC__m20
+dd offset CTask_870ADC__m24
+dd offset CTask_870ADC__m28
+__vt__CTaskSimpleAffectSecondaryBehaviour:
+dd offset CTaskSimpleAffectSecondaryBehaviour__scalar_dtor
+dd offset CTaskSimpleAffectSecondaryBehaviour__clone
+dd offset _ZNK11CTaskSimple10GetSubTaskEv
+dd offset _ZNK11CTaskSimple12IsSimpleTaskEv
+dd offset CTaskSimpleAffectSecondaryBehaviour__getId
+dd offset _ZN5CTask9StopTimerEPK6CEvent
+dd offset CTaskSimpleAffectSecondaryBehaviour__m18
+dd offset CTaskSimpleAffectSecondaryBehaviour__m1C
+dd offset _ZN11CTaskSimple14SetPedPositionEP4CPed
+__vt__CTask_870B2C:
+dd offset _CTask_870B2C__scalar_destructor
+dd offset CTask_870B2C__clone
+dd offset _ZNK11CTaskSimple10GetSubTaskEv
+dd offset _ZNK11CTaskSimple12IsSimpleTaskEv
+dd offset CTask_870B2C__getId
+dd offset _ZN5CTask9StopTimerEPK6CEvent
+dd offset CTask_870B2C__m18
+dd offset CTask_870B2C__m1C
+dd offset CTask_870B2C__m20
+__vt__CTask_870B50:
+dd offset CTask_870B50__scalar_destructor
+dd offset CTask_870B50__clone
+dd offset _ZNK11CTaskSimple10GetSubTaskEv
+dd offset _ZNK11CTaskSimple12IsSimpleTaskEv
+dd offset CTask_870B50__getId
+dd offset _ZN5CTask9StopTimerEPK6CEvent
+dd offset CTask_870B2C__m18
+dd offset CTask_870B2C__m1C
+dd offset CTask_870B2C__m20
+__vt__CTask_870B74:
+dd offset CTask_870B74__scalar_destructor
+dd offset CTask_870B74__clone
+dd offset _ZNK11CTaskSimple10GetSubTaskEv
+dd offset _ZNK11CTaskSimple12IsSimpleTaskEv
+dd offset CTask_870B74__getId
+dd offset _ZN5CTask9StopTimerEPK6CEvent
+dd offset CTask_870B2C__m18
+dd offset CTask_870B2C__m1C
+dd offset CTask_870B2C__m20
+_ZTV26CTaskComplexGoPickUpEntity:
+dd offset _ZN26CTaskComplexGoPickUpEntityD0Ev
+dd offset _ZNK26CTaskComplexGoPickUpEntity5CloneEv
+dd offset _ZNK12CTaskComplex10GetSubTaskEv
+dd offset _ZNK12CTaskComplex12IsSimpleTaskEv
+dd offset _ZNK26CTaskComplexGoPickUpEntity11GetTaskTypeEv
+dd offset _ZN5CTask9StopTimerEPK6CEvent
+dd offset _ZN12CTaskComplex13MakeAbortableEP4CPediPK6CEvent
+dd offset _ZN12CTaskComplex10SetSubTaskEP5CTask
+dd offset _ZN26CTaskComplexGoPickUpEntity17CreateNextSubTaskEP4CPed
+dd offset _ZN26CTaskComplexGoPickUpEntity18CreateFirstSubTaskEP4CPed
+dd offset _ZN26CTaskComplexGoPickUpEntity14ControlSubTaskEP4CPed
+_ZTV15CTaskSimpleDuck:
+dd offset _ZN15CTaskSimpleDuckD0Ev
+dd offset _ZNK15CTaskSimpleDuck5CloneEv
+dd offset _ZNK11CTaskSimple10GetSubTaskEv
+dd offset _ZNK11CTaskSimple12IsSimpleTaskEv
+dd offset _ZNK15CTaskSimpleDuck11GetTaskTypeEv
+dd offset _ZN5CTask9StopTimerEPK6CEvent
+dd offset _ZN15CTaskSimpleDuck13MakeAbortableEP4CPediPK6CEvent
+dd offset _ZN15CTaskSimpleDuck10ProcessPedEP4CPed
+dd offset _ZN11CTaskSimple14SetPedPositionEP4CPed
+unk_870be8:
+db 00h,080h,0BBh,0C4h
+_ZTV33CTaskSimpleDuckWhileShotsWhizzing:
+dd offset _ZN33CTaskSimpleDuckWhileShotsWhizzingD0Ev
+dd offset _ZNK33CTaskSimpleDuckWhileShotsWhizzing5CloneEv
+dd offset _ZNK11CTaskSimple10GetSubTaskEv
+dd offset _ZNK11CTaskSimple12IsSimpleTaskEv
+dd offset _ZNK33CTaskSimpleDuckWhileShotsWhizzing11GetTaskTypeEv
+dd offset _ZN5CTask9StopTimerEPK6CEvent
+dd offset _ZN33CTaskSimpleDuckWhileShotsWhizzing13MakeAbortableEP4CPediPK6CEvent
+dd offset _ZN33CTaskSimpleDuckWhileShotsWhizzing10ProcessPedEP4CPed
+dd offset _ZN11CTaskSimple14SetPedPositionEP4CPed
+unk_870c10:
+db 0Ah,0D7h,0A3h,03Bh
+unk_870c14:
+db 066h,066h,066h,040h
+unk_870c18:
+db 00h,00h,048h,042h
+unk_870c1c:
+db 00h,00h,080h,0BFh
+unk_870c20:
+db 033h,033h,0B3h,03Fh
+unk_870c24:
+db 033h,033h,0B3h,03Eh
+unk_870c28:
+db 0Ah,0D7h,023h,03Ch
+unk_870c2c:
+db 00h,00h,060h,040h,0A6h,00h,00h,00h,0F4h,01h,00h,00h
+unk_870c38:
+db 00h,00h,00h,041h
+__vt__CTaskComplexFollowLeaderInFormation:
+dd offset CTaskComplexFollowLeaderInFormation__scalar_dtor
+dd offset CTaskComplexFollowLeaderInFormation__clone
+dd offset _ZNK12CTaskComplex10GetSubTaskEv
+dd offset _ZNK12CTaskComplex12IsSimpleTaskEv
+dd offset CTaskComplexFollowLeaderInFormation__getId
+dd offset _ZN5CTask9StopTimerEPK6CEvent
+dd offset _ZN12CTaskComplex13MakeAbortableEP4CPediPK6CEvent
+dd offset _ZN12CTaskComplex10SetSubTaskEP5CTask
+dd offset CTaskComplexFollowLeaderInFormation__m20
+dd offset CTaskComplexFollowLeaderInFormation__m24
+dd offset CTaskComplexFollowLeaderInFormation__m28
+__vt__CTaskComplexFollowLeaderAnyMeans:
+dd offset CTaskComplexFollowLeaderAnyMeans__scalar_dtor
+dd offset CTaskComplexFollowLeaderAnyMeans__clone
+dd offset _ZNK12CTaskComplex10GetSubTaskEv
+dd offset _ZNK12CTaskComplex12IsSimpleTaskEv
+dd offset CTaskComplexFollowLeaderAnyMeans__getId
+dd offset _ZN5CTask9StopTimerEPK6CEvent
+dd offset _ZN12CTaskComplex13MakeAbortableEP4CPediPK6CEvent
+dd offset _ZN12CTaskComplex10SetSubTaskEP5CTask
+dd offset CTaskComplexFollowLeaderAnyMeans__m20
+dd offset CTaskComplexFollowLeaderAnyMeans__m24
+dd offset CTaskComplexFollowLeaderAnyMeans__m28
+__vt__CTaskComplexSeekEntityAiming:
+dd offset CTaskComplexSeekEntityAiming__scalar_dtor
+dd offset CTaskComplexSeekEntityAiming__clone
+dd offset _ZNK12CTaskComplex10GetSubTaskEv
+dd offset _ZNK12CTaskComplex12IsSimpleTaskEv
+dd offset CTaskComplexSeekEntityAiming__getId
+dd offset _ZN5CTask9StopTimerEPK6CEvent
+dd offset _ZN12CTaskComplex13MakeAbortableEP4CPediPK6CEvent
+dd offset _ZN12CTaskComplex10SetSubTaskEP5CTask
+dd offset CTaskComplexSeekEntityAiming__m20
+dd offset CTaskComplexSeekEntityAiming__m24
+dd offset CTaskComplexSeekEntityAiming__m28
+__vt__CTaskComplexFollowPedFootsteps:
+dd offset CTaskComplexFollowPedFootsteps__scalar_dtor
+dd offset _ZNK30CTaskComplexFollowPedFootsteps5CloneEv
+dd offset _ZNK12CTaskComplex10GetSubTaskEv
+dd offset _ZNK12CTaskComplex12IsSimpleTaskEv
+dd offset CTaskComplexFollowPedFootsteps__getId
+dd offset _ZN5CTask9StopTimerEPK6CEvent
+dd offset CTaskComplexFollowPedFootsteps__m18
+dd offset _ZN12CTaskComplex10SetSubTaskEP5CTask
+dd offset CTaskComplexFollowPedFootsteps__m20
+dd offset CTaskComplexFollowPedFootsteps__m24
+dd offset CTaskComplexFollowPedFootsteps__m28
+dd offset CTaskComplexFollowPedFootsteps__m2C
+__vt__CTask_870CF0:
+dd offset CTask_870CF0__scalar_destructor
+dd offset CTask_870CF0__clone
+dd offset _ZNK12CTaskComplex10GetSubTaskEv
+dd offset _ZNK12CTaskComplex12IsSimpleTaskEv
+dd offset CTask_870CF0__getId
+dd offset _ZN5CTask9StopTimerEPK6CEvent
+dd offset _ZN12CTaskComplex13MakeAbortableEP4CPediPK6CEvent
+dd offset _ZN12CTaskComplex10SetSubTaskEP5CTask
+dd offset CTask_870CF0__m20
+dd offset CTask_870CF0__m24
+dd offset CTask_870CF0__m28
+unk_870d1c:
+db 00h,00h,00h,041h
+unk_870d20:
+db 0Ah,0D7h,0A3h,03Bh
+unk_870d24:
+db 066h,066h,066h,040h
+unk_870d28:
+db 00h,00h,048h,042h,010h,027h,00h,00h,088h,013h,00h,00h,058h,01Bh,00h,00h
+db 020h,04Eh,00h,00h
+__vt__CTaskComplexInvestigateDeadPed:
+dd offset CTaskComplexInvestigateDeadPed__scalar_dtor
+dd offset CTaskComplexInvestigateDeadPed__clone
+dd offset _ZNK12CTaskComplex10GetSubTaskEv
+dd offset _ZNK12CTaskComplex12IsSimpleTaskEv
+dd offset CTaskComplexInvestigateDeadPed__getId
+dd offset _ZN5CTask9StopTimerEPK6CEvent
+dd offset _ZN12CTaskComplex13MakeAbortableEP4CPediPK6CEvent
+dd offset _ZN12CTaskComplex10SetSubTaskEP5CTask
+dd offset CTaskComplexInvestigateDeadPed__m20
+dd offset CTaskComplexInvestigateDeadPed__m24
+dd offset CTaskComplexInvestigateDeadPed__m28
+aTaskinvdeadped:
+db 054h,061h,073h,06Bh,049h,06Eh,076h,044h,065h,061h,064h,050h,065h,064h,00h,00h
+__vt__CTaskComplexReactToGunAimedAt:
+dd offset CTaskComplexReactToGunAimedAt__scalar_dtor
+dd offset CTaskComplexReactToGunAimedAt__clone
+dd offset _ZNK12CTaskComplex10GetSubTaskEv
+dd offset _ZNK12CTaskComplex12IsSimpleTaskEv
+dd offset CTaskComplexReactToGunAimedAt__getId
+dd offset _ZN5CTask9StopTimerEPK6CEvent
+dd offset _ZN12CTaskComplex13MakeAbortableEP4CPediPK6CEvent
+dd offset _ZN12CTaskComplex10SetSubTaskEP5CTask
+dd offset CTaskComplexReactToGunAimedAt__m20
+dd offset CTaskComplexReactToGunAimedAt__m24
+dd offset CTaskComplexReactToGunAimedAt__m28
+__vt__CTask_870DA4:
+dd offset CTask_870DA4__scalar_destructor
+dd offset CTask_870DA4__clone
+dd offset _ZNK12CTaskComplex10GetSubTaskEv
+dd offset _ZNK12CTaskComplex12IsSimpleTaskEv
+dd offset dummy_697320
+dd offset _ZN5CTask9StopTimerEPK6CEvent
+dd offset _ZN12CTaskComplex13MakeAbortableEP4CPediPK6CEvent
+dd offset _ZN12CTaskComplex10SetSubTaskEP5CTask
+dd offset CTask_870DA4__m20
+dd offset CTask_870DA4__m24
+dd offset CTask_870DA4__m28
+__vt__CTaskComplexExtinguishFires:
+dd offset CTaskComplexExtinguishFires__scalar_dtor
+dd offset CTaskComplexExtinguishFires__clone
+dd offset _ZNK12CTaskComplex10GetSubTaskEv
+dd offset _ZNK12CTaskComplex12IsSimpleTaskEv
+dd offset CTaskComplexExtinguishFires__getId
+dd offset _ZN5CTask9StopTimerEPK6CEvent
+dd offset _ZN12CTaskComplex13MakeAbortableEP4CPediPK6CEvent
+dd offset _ZN12CTaskComplex10SetSubTaskEP5CTask
+dd offset CTaskComplexExtinguishFires__m20
+dd offset CTaskComplexExtinguishFires__m24
+dd offset CTaskComplexExtinguishFires__m28
+unk_870dfc:
+db 0Ah,0D7h,0A3h,03Bh
+unk_870e00:
+db 066h,066h,066h,040h
+unk_870e04:
+db 00h,00h,048h,042h
+unk_870e08:
+db 0Ah,0D7h,0A3h,03Bh
+unk_870e0c:
+db 066h,066h,066h,040h
+unk_870e10:
+db 00h,00h,048h,042h
+unk_870e14:
+db 0Ah,0D7h,0A3h,03Bh
+unk_870e18:
+db 066h,066h,066h,040h
+unk_870e1c:
+db 00h,00h,048h,042h
+unk_870e20:
+db 00h,00h,08h,040h
+unk_870e24:
+db 0Ah,0D7h,0A3h,03Bh
+unk_870e28:
+db 066h,066h,066h,040h
+unk_870e2c:
+db 00h,00h,048h,042h
+_vmt_CTaskAllocator_870E30:
+dd offset _CTaskAllocator_870E30__scalar_destructor
+dd offset __purecall
+dd offset dummy_69BB50
+dd offset sub_69c3c0
+dd offset nullsub_169
+dd offset __purecall
+_vmt_CTaskAllocator_870E48:
+dd offset _CTaskAllocator_870E48__scalar_destructor
+dd offset sub_69bca0
+dd offset dummy_69BB50
+dd offset sub_69c3c0
+dd offset nullsub_169
+dd offset dummy_69BBE0
+_vmt_CTaskAllocator_870E60:
+dd offset _CTaskAllocator_870E60__scalar_destructor
+dd offset sub_69c3f0
+dd offset sub_69d0c0
+dd offset sub_69c3c0
+dd offset nullsub_169
+dd offset dummy_69C2C0
+_vmt_CTaskAllocator_870E78:
+dd offset _CTaskAllocator_870E78__scalar_destructor
+dd offset sub_69c4d0
+dd offset sub_69d110
+dd offset sub_69c3c0
+dd offset nullsub_169
+dd offset dummy_69C4C0
+_vmt_CTaskAllocator_870E90:
+dd offset _CTaskAllocator_870E90__scalar_destructor
+dd offset sub_69d170
+dd offset sub_69c7e0
+dd offset sub_69c3c0
+dd offset nullsub_169
+dd offset dummy_69C770
+_vmt_CTaskAllocator_870EA8:
+dd offset _CTaskAllocator_870EA8__scalar_destructor
+dd offset sub_69cc30
+dd offset sub_69cbc0
+dd offset sub_69c3c0
+dd offset nullsub_169
+dd offset dummy_69CB50
+aComputekillthr:
+db 043h,06Fh,06Dh,070h,075h,074h,065h,04Bh,069h,06Ch,06Ch,054h,068h,072h,065h,061h
+db 074h,073h,044h,072h,069h,076h,065h,062h,079h,028h,029h,020h,02Dh,020h,074h,068h
+db 072h,065h,061h,074h,020h,070h,065h,064h,020h,061h,06Ch,072h,065h,061h,064h,079h
+db 020h,069h,06Eh,020h,067h,072h,06Fh,075h,070h,0Ah,00h,00h,00h,00h,00h,00h
+aComputekillt_0:
+db 043h,06Fh,06Dh,070h,075h,074h,065h,04Bh,069h,06Ch,06Ch,054h,068h,072h,065h,061h
+db 074h,073h,042h,061h,073h,069h,063h,052h,065h,073h,070h,06Fh,06Eh,073h,065h,028h
+db 029h,020h,02Dh,020h,074h,068h,072h,065h,061h,074h,020h,070h,065h,064h,020h,061h
+db 06Ch,072h,065h,061h,064h,079h,020h,069h,06Eh,020h,067h,072h,06Fh,075h,070h,0Ah
+db 00h,00h,00h,00h
+unk_870f44:
+db 0Ah,0D7h,0A3h,03Bh
+unk_870f48:
+db 0Ah,0D7h,0A3h,03Bh
+unk_870f4c:
+db 0Ah,0D7h,0A3h,03Bh
+unk_870f50:
+db 066h,066h,066h,040h
+unk_870f54:
+db 00h,00h,048h,042h
+aMpname:
+db 04Dh,050h,04Eh,041h
+unk_870f5c:
+db 04Dh,045h
+unk_870f5e:
+db 00h,00h
+aTdat:
+db 054h,044h,041h,054h,00h,00h,00h,00h
+aTkey:
+db 054h,04Bh,045h,059h,00h,00h,00h,00h
+aSpanish_gxt:
+db 053h,050h,041h,04Eh,049h,053h,048h,02Eh,047h,058h,054h,00h
+aItalian_gxt:
+db 049h,054h,041h,04Ch,049h,041h,04Eh,02Eh,047h,058h,054h,00h
+aGerman_gxt:
+db 047h,045h,052h,04Dh,041h,04Eh,02Eh,047h,058h,054h,00h,00h
+aFrench_gxt:
+db 046h,052h,045h,04Eh,043h,048h,02Eh,047h,058h,054h,00h,00h
+aAmerican_gxt:
+db 041h,04Dh,045h,052h,049h,043h,041h,04Eh,02Eh,047h,058h,054h,00h,00h,00h,00h
+aText_1:
+db 054h,045h,058h,054h,00h,00h,00h,00h
+aTabl:
+db 054h,041h,042h,04Ch,00h,00h,00h,00h
+unk_870fc0:
+db 0Ah,0D7h,0A3h,03Bh
+unk_870fc4:
+db 066h,066h,066h,040h
+unk_870fc8:
+db 00h,00h,048h,042h
+unk_870fcc:
+db 00h,00h,07Ah,044h
+unk_870fd0:
+db 00h,00h,080h,03Fh
+unk_870fd4:
+db 00h,00h,0A0h,041h
+unk_870fd8:
+db 09Ah,099h,019h,03Eh
+unk_870fdc:
+db 0Ah,0D7h,0A3h,03Ch
+unk_870fe0:
+db 0Ah,0D7h,023h,03Ch
+unk_870fe4:
+db 033h,033h,033h,03Fh
+unk_870fe8:
+db 0CDh,0CCh,0CCh,03Dh
+unk_870fec:
+db 00h,00h,00h,00h
+unk_870ff0:
+db 00h,00h,0C0h,03Fh
+unk_870ff4:
+db 0CDh,0CCh,0CCh,03Dh
+unk_870ff8:
+db 00h,00h,080h,03Fh
+unk_870ffc:
+db 0CDh,0CCh,04Ch,03Eh
+unk_871000:
+db 00h,00h,0C0h,03Fh
+unk_871004:
+db 0CDh,0CCh,0CCh,03Eh
+unk_871008:
+db 00h,00h,020h,041h
+unk_87100c:
+db 017h,0B7h,0D1h,0B8h
+unk_871010:
+db 017h,0B7h,051h,039h
+unk_871014:
+db 052h,049h,01Dh,03Ah
+unk_871018:
+db 00h,00h,020h,0C1h
+unk_87101c:
+db 00h,00h,0A0h,0C1h
+unk_871020:
+db 00h,00h,0A0h,040h
+unk_871024:
+db 06Fh,012h,03h,0BBh
+unk_871028:
+db 06Fh,012h,03h,0BCh
+unk_87102c:
+db 0Ah,0D7h,0A3h,03Bh
+unk_871030:
+db 09Ah,099h,099h,03Eh
+unk_871034:
+db 034h,080h,037h,03Ah
+unk_871038:
+db 0Ah,0D7h,023h,03Bh
+unk_87103c:
+db 0Ah,0D7h,0A3h,03Ch
+unk_871040:
+db 0Ah,0D7h,0A3h,03Ch
+unk_871044:
+db 00h,00h,080h,0BFh
+unk_871048:
+db 09Ah,099h,019h,03Fh
+unk_87104c:
+db 00h,00h,040h,040h
+unk_871050:
+db 0C3h,0B8h,032h,0BEh
+unk_871054:
+db 0Ah,0D7h,0A3h,03Ch
+unk_871058:
+db 0CDh,0CCh,04Ch,03Eh
+unk_87105c:
+db 042h,060h,065h,0BBh
+unk_871060:
+db 033h,033h,033h,03Fh
+unk_871064:
+db 09Ah,099h,079h,03Fh
+unk_871068:
+db 092h,0Ah,086h,03Eh
+unk_87106c:
+db 08Fh,0C2h,075h,03Ch
+unk_871070:
+db 0Ah,0D7h,0A3h,03Bh
+unk_871074:
+db 0AAh,061h,01Ch,03Fh
+unk_871078:
+db 0DDh,035h,0FAh,0BDh
+unk_87107c:
+db 050h,077h,056h,0BDh
+unk_871080:
+db 0CDh,0CCh,0CCh,0BDh
+unk_871084:
+db 06Fh,012h,083h,03Ah
+unk_871088:
+db 06Fh,012h,083h,03Ah
+unk_87108c:
+db 00h,00h,0C0h,040h
+unk_871090:
+db 00h,00h,00h,040h
+unk_871094:
+db 00h,00h,00h,03Fh
+unk_871098:
+db 00h,00h,080h,03Fh
+unk_87109c:
+db 00h,00h,00h,0BFh
+unk_8710a0:
+db 066h,066h,086h,0BFh,00h,00h,080h,03Fh
+unk_8710a8:
+db 09Ah,099h,019h,0BFh
+unk_8710ac:
+db 00h,00h,00h,03Fh
+unk_8710b0:
+db 00h,00h,080h,03Eh
+unk_8710b4:
+db 09Ah,099h,099h,03Eh
+unk_8710b8:
+db 0CDh,0CCh,04Ch,03Eh
+unk_8710bc:
+db 09Ah,099h,019h,03Eh
+unk_8710c0:
+db 09Ah,099h,099h,03Eh
+unk_8710c4:
+db 00h,00h,0C0h,03Fh
+unk_8710c8:
+db 09Ah,099h,099h,03Eh
+unk_8710cc:
+db 00h,00h,0C0h,03Fh
+_vmt_CEvent_8710D0:
+dd offset _CEvent_8710D0__scalar_destructor
+dd offset dummy_6A0660
+dd offset CEventVehicleDamage__getPriority
+dd offset CEventVehicleDamage__mC
+dd offset _ZNK22CEventEditableResponse5CloneEv
+dd offset CEventVehicleDamage__m14
+dd offset _ZNK6CEvent15AffectsPedGroupEP9CPedGroup
+dd offset CEventVehicleDamage__m1C
+dd offset CEventVehicleDamage__m20
+dd offset _ZNK22CEventEditableResponse19HasEditableResponseEv
+dd offset CEventVehicleDamage__m28
+dd offset _ZNK6CEvent17TakesPriorityOverERKS_
+dd offset CEventVehicleDamage__m30
+dd offset _ZNK6CEvent24DoInformVehicleOccupantsEP4CPed
+dd offset _ZNK6CEvent7IsValidEP4CPed
+dd offset _ZNK6CEvent27CanBeInterruptedBySameEventEv
+dd offset sub_6a0670
+aNitro:
+db 06Eh,069h,074h,072h,06Fh,00h,00h,00h
+unk_87111c:
+db 06Eh,0DBh,0B6h,03Eh
+_ZTV11CAutomobile:
+dd offset _ZN11CAutomobileD0Ev
+dd offset _ZN7CEntity3AddERK5CRect
+dd offset _ZN9CPhysical3AddEv
+dd offset _ZN9CPhysical6RemoveEv
+dd offset _ZN7CEntity11SetIsStaticEb
+dd offset _ZN11CAutomobile13SetModelIndexEj
+dd offset _ZN7CEntity21SetModelIndexNoCreateEj
+dd offset _ZN7CEntity14CreateRwObjectEv
+dd offset _ZN8CVehicle14DeleteRwObjectEv
+dd offset _ZNK9CPhysical12GetBoundRectEv
+dd offset _ZN11CAutomobile14ProcessControlEv
+dd offset _ZN9CPhysical16ProcessCollisionEv
+dd offset _ZN9CPhysical12ProcessShiftEv
+dd offset _ZN9CPhysical13TestCollisionEb
+dd offset _ZN11CAutomobile8TeleportE7CVectorh
+dd offset _ZN8CVehicle30SpecialEntityPreCollisionStuffEP9CPhysicalbRbS2_S2_S2_
+dd offset _ZN8CVehicle31SpecialEntityCalcCollisionStepsERbS0_
+dd offset _ZN11CAutomobile9PreRenderEv
+dd offset _ZN11CAutomobile6RenderEv
+dd offset _ZN8CVehicle13SetupLightingEv
+dd offset _ZN8CVehicle14RemoveLightingEb
+dd offset _ZN8CVehicle30FlagToDestroyWhenNextProcessedEv
+dd offset _ZN11CAutomobile22ProcessEntityCollisionEP7CEntityP9CColPoint
+dd offset _ZN11CAutomobile28ProcessControlCollisionCheckEb
+dd offset _ZN11CAutomobile20ProcessControlInputsEh
+dd offset _ZN11CAutomobile25GetComponentWorldPositionEiR7CVector
+dd offset _ZNK11CAutomobile18IsComponentPresentEi
+dd offset _ZN11CAutomobile8OpenDoorEP4CPedi6eDoorsfb
+dd offset _ZN8CVehicle15ProcessOpenDoorEP4CPedjjjf
+dd offset _ZNK11CAutomobile22GetDooorAngleOpenRatioEj
+dd offset _ZNK11CAutomobile22GetDooorAngleOpenRatioE6eDoors
+dd offset _ZNK11CAutomobile11IsDoorReadyEj
+dd offset _ZNK11CAutomobile11IsDoorReadyE6eDoors
+dd offset _ZNK11CAutomobile15IsDoorFullyOpenEj
+dd offset _ZNK11CAutomobile15IsDoorFullyOpenE6eDoors
+dd offset _ZNK11CAutomobile12IsDoorClosedEj
+dd offset _ZNK11CAutomobile12IsDoorClosedE6eDoors
+dd offset _ZNK11CAutomobile13IsDoorMissingEj
+dd offset _ZNK11CAutomobile13IsDoorMissingE6eDoors
+dd offset _ZNK11CAutomobile12IsOpenTopCarEv
+dd offset _ZN11CAutomobile19RemoveRefsToVehicleEP7CEntity
+dd offset _ZN11CAutomobile9BlowUpCarEP7CEntityh
+dd offset _ZN11CAutomobile25BlowUpCarCutSceneNoExtrasEbbbb
+dd offset _ZN11CAutomobile18SetUpWheelColModelEP9CColModel
+dd offset _ZN11CAutomobile9BurstTyreEhb
+dd offset _ZN11CAutomobile22IsRoomForPedToLeaveCarEjP7CVector
+dd offset _ZN8CVehicle19ProcessDrivingAnimsEP4CPedh
+dd offset _ZN8CVehicle15GetRideAnimDataEv
+dd offset _ZN11CAutomobile20SetupSuspensionLinesEv
+dd offset _ZN11CAutomobile23AddMovingCollisionSpeedER7CVector
+dd offset _ZN11CAutomobile3FixEv
+dd offset _ZN11CAutomobile20SetupDamageAfterLoadEv
+dd offset _ZN11CAutomobile26DoBurstAndSoftGroundRatiosEv
+dd offset _ZNK11CAutomobile18GetHeightAboveRoadEv
+dd offset _ZN11CAutomobile11PlayCarHornEv
+dd offset _ZN11CAutomobile19GetNumContactWheelsEv
+dd offset _ZN11CAutomobile13VehicleDamageEftP7CEntityP7CVectorS3_11eWeaponType
+dd offset _ZNK8CVehicle16CanPedStepOutCarEb
+dd offset _ZNK8CVehicle16CanPedJumpOutCarEP4CPed
+dd offset _ZN11CAutomobile14GetTowHitchPosER7CVectorbP8CVehicle
+dd offset _ZN11CAutomobile12GetTowBarPosER7CVectorbP8CVehicle
+dd offset _ZN11CAutomobile10SetTowLinkEP8CVehicleb
+dd offset _ZN11CAutomobile12BreakTowLinkEv
+dd offset _ZN11CAutomobile14FindWheelWidthEb
+dd offset _ZN11CAutomobile4SaveEv
+dd offset _ZN11CAutomobile4LoadEv
+dd offset _ZN11CAutomobile9ProcessAIERj
+dd offset _ZN11CAutomobile15ResetSuspensionEv
+dd offset _ZN11CAutomobile21ProcessFlyingCarStuffEv
+dd offset _ZN11CAutomobile23DoHoverSuspensionRatiosEv
+dd offset _ZN11CAutomobile17ProcessSuspensionEv
+unk_87123c:
+db 03Eh,0C3h,02Eh,03Ah
+unk_871240:
+db 00h,00h,07Ah,045h
+unk_871244:
+db 0BEh,037h,06h,037h
+unk_871248:
+db 018h,0B7h,0D1h,03Bh
+unk_87124c:
+db 066h,066h,086h,03Fh
+unk_871250:
+db 00h,00h,02h,043h
+unk_871254:
+db 029h,05Ch,08Fh,03Eh
+unk_871258:
+db 058h,0FFh,07Fh,03Fh
+unk_87125c:
+db 067h,066h,0E6h,03Dh
+unk_871260:
+db 00h,040h,09Ch,046h
+unk_871264:
+db 00h,050h,0C3h,048h
+unk_871268:
+db 0E1h,07Ah,094h,03Eh
+aGa_12:
+db 047h,041h,05Fh,031h,032h,00h,00h,00h
+unk_871274:
+db 0Ah,0D7h,0A3h,03Bh
+unk_871278:
+db 066h,066h,066h,040h
+unk_87127c:
+db 00h,00h,048h,042h
+unk_871280:
+db 00h,00h,07Ah,044h
+unk_871284:
+db 00h,00h,080h,03Fh
+unk_871288:
+db 00h,00h,0A0h,041h
+unk_87128c:
+db 0CDh,0CCh,0CCh,03Eh
+unk_871290:
+db 0CDh,0CCh,04Ch,0BDh
+unk_871294:
+db 08Fh,0C2h,075h,03Dh
+unk_871298:
+db 029h,05Ch,0Fh,03Eh
+unk_87129c:
+db 00h,00h,020h,041h
+unk_8712a0:
+db 00h,00h,096h,042h
+unk_8712a4:
+db 00h,00h,0A0h,041h
+unk_8712a8:
+db 00h,00h,0E0h,040h
+unk_8712ac:
+db 09Ah,099h,019h,03Fh
+unk_8712b0:
+db 066h,066h,0E6h,03Eh
+unk_8712b4:
+db 0CDh,0CCh,04Ch,03Dh
+unk_8712b8:
+db 00h,00h,0C0h,03Fh
+unk_8712bc:
+db 00h,00h,0A0h,040h
+unk_8712c0:
+db 0CDh,0CCh,04Ch,03Dh
+unk_8712c4:
+db 066h,066h,026h,03Fh
+unk_8712c8:
+db 00h,00h,040h,03Fh
+unk_8712cc:
+db 066h,066h,026h,03Fh
+unk_8712d0:
+db 00h,00h,040h,03Fh
+unk_8712d4:
+db 00h,00h,00h,040h
+unk_8712d8:
+db 00h,00h,080h,03Fh
+unk_8712dc:
+db 00h,00h,0C8h,042h
+unk_8712e0:
+db 048h,0E1h,07Ah,03Fh
+unk_8712e4:
+db 00h,00h,07Ah,044h
+unk_8712e8:
+db 029h,05Ch,08Fh,0BDh
+unk_8712ec:
+db 0CDh,0CCh,0CCh,0BDh
+unk_8712f0:
+db 034h,080h,037h,0BAh
+unk_8712f4:
+db 033h,033h,033h,03Fh
+unk_8712f8:
+db 066h,066h,066h,03Fh
+a:
+db 0CDh,0CCh,0CCh,03Dh
+unk_871300:
+db 0CDh,0CCh,04Ch,03Eh
+unk_871304:
+db 042h,060h,065h,0BBh
+unk_871308:
+db 033h,033h,0B3h,03Eh
+unk_87130c:
+db 048h,0E1h,07Ah,03Fh
+unk_871310:
+db 0CDh,0CCh,04Ch,03Eh
+unk_871314:
+db 00h,00h,080h,03Eh
+unk_871318:
+db 09Ah,099h,019h,03Eh
+unk_87131c:
+db 0CDh,0CCh,0CCh,03Dh
+unk_871320:
+db 09Ah,099h,099h,03Eh
+unk_871324:
+db 09Ah,099h,099h,03Eh
+unk_871328:
+db 00h,00h,0C0h,03Fh
+unk_87132c:
+db 09Ah,099h,099h,03Eh
+unk_871330:
+db 0Ah,0D7h,0A3h,03Ch
+unk_871334:
+db 0Ah,0D7h,0A3h,03Ch
+unk_871338:
+db 00h,00h,0C0h,040h
+unk_87133c:
+db 0CDh,0CCh,0CCh,03Dh
+unk_871340:
+db 09Ah,099h,099h,0BEh
+unk_871344:
+db 00h,00h,080h,03Eh
+unk_871348:
+db 09Ah,099h,099h,03Eh
+unk_87134c:
+db 0Ah,0D7h,063h,03Fh
+unk_871350:
+db 0F6h,028h,05Ch,03Fh
+unk_871354:
+db 029h,05Ch,0Fh,03Fh
+unk_871358:
+db 09Ah,099h,099h,03Eh
+unk_87135c:
+db 0Ah,0D7h,023h,03Ch
+_ZTV5CBike:
+dd offset _ZN5CBikeD0Ev
+dd offset _ZN7CEntity3AddERK5CRect
+dd offset _ZN9CPhysical3AddEv
+dd offset _ZN9CPhysical6RemoveEv
+dd offset _ZN7CEntity11SetIsStaticEb
+dd offset _ZN5CBike13SetModelIndexEj
+dd offset _ZN7CEntity21SetModelIndexNoCreateEj
+dd offset _ZN7CEntity14CreateRwObjectEv
+dd offset _ZN8CVehicle14DeleteRwObjectEv
+dd offset _ZNK9CPhysical12GetBoundRectEv
+dd offset _ZN5CBike14ProcessControlEv
+dd offset _ZN9CPhysical16ProcessCollisionEv
+dd offset _ZN9CPhysical12ProcessShiftEv
+dd offset _ZN9CPhysical13TestCollisionEb
+dd offset _ZN5CBike8TeleportE7CVectorh
+dd offset _ZN8CVehicle30SpecialEntityPreCollisionStuffEP9CPhysicalbRbS2_S2_S2_
+dd offset _ZN8CVehicle31SpecialEntityCalcCollisionStepsERbS0_
+dd offset _ZN5CBike9PreRenderEv
+dd offset _ZN5CBike6RenderEv
+dd offset _ZN8CVehicle13SetupLightingEv
+dd offset _ZN8CVehicle14RemoveLightingEb
+dd offset _ZN8CVehicle30FlagToDestroyWhenNextProcessedEv
+dd offset _ZN5CBike22ProcessEntityCollisionEP7CEntityP9CColPoint
+dd offset _ZN5CBike28ProcessControlCollisionCheckEb
+dd offset _ZN5CBike20ProcessControlInputsEh
+dd offset _ZN5CBike25GetComponentWorldPositionEiR7CVector
+dd offset _ZNK5CBike18IsComponentPresentEi
+dd offset _ZN8CVehicle8OpenDoorEP4CPedi6eDoorsfb
+dd offset _ZN5CBike15ProcessOpenDoorEP4CPedjjjf
+dd offset _ZNK8CVehicle22GetDooorAngleOpenRatioEj
+dd offset _ZNK8CVehicle22GetDooorAngleOpenRatioE6eDoors
+dd offset _ZNK5CBike11IsDoorReadyEj
+dd offset _ZNK5CBike11IsDoorReadyE6eDoors
+dd offset _ZNK5CBike15IsDoorFullyOpenEj
+dd offset _ZNK5CBike15IsDoorFullyOpenE6eDoors
+dd offset _ZNK5CBike12IsDoorClosedEj
+dd offset _ZNK5CBike12IsDoorClosedE6eDoors
+dd offset _ZNK5CBike13IsDoorMissingEj
+dd offset _ZNK5CBike13IsDoorMissingE6eDoors
+dd offset _ZNK8CVehicle12IsOpenTopCarEv
+dd offset _ZN5CBike19RemoveRefsToVehicleEP7CEntity
+dd offset _ZN5CBike9BlowUpCarEP7CEntityh
+dd offset _ZN8CVehicle25BlowUpCarCutSceneNoExtrasEbbbb
+dd offset _ZN5CBike18SetUpWheelColModelEP9CColModel
+dd offset _ZN5CBike9BurstTyreEhb
+dd offset _ZN5CBike22IsRoomForPedToLeaveCarEjP7CVector
+dd offset _ZN5CBike19ProcessDrivingAnimsEP4CPedh
+dd offset _ZN5CBike15GetRideAnimDataEv
+dd offset _ZN5CBike20SetupSuspensionLinesEv
+dd offset _ZN8CVehicle23AddMovingCollisionSpeedER7CVector
+dd offset _ZN5CBike3FixEv
+dd offset _ZN5CBike20SetupDamageAfterLoadEv
+dd offset _ZN5CBike26DoBurstAndSoftGroundRatiosEv
+dd offset _ZNK5CBike18GetHeightAboveRoadEv
+dd offset _ZN5CBike11PlayCarHornEv
+dd offset _ZN5CBike19GetNumContactWheelsEv
+dd offset _ZN5CBike13VehicleDamageEftP7CEntityP7CVectorS3_11eWeaponType
+dd offset _ZNK8CVehicle16CanPedStepOutCarEb
+dd offset _ZNK8CVehicle16CanPedJumpOutCarEP4CPed
+dd offset _ZN8CVehicle14GetTowHitchPosER7CVectorbPS_
+dd offset _ZN8CVehicle12GetTowBarPosER7CVectorbPS_
+dd offset _ZN8CVehicle10SetTowLinkEPS_b
+dd offset _ZN8CVehicle12BreakTowLinkEv
+dd offset _ZN5CBike14FindWheelWidthEb
+dd offset _ZN8CVehicle4SaveEv
+dd offset _ZN8CVehicle4LoadEv
+dd offset _ZN5CBike9ProcessAIERj
+aBikenodeMissing:
+db 042h,069h,06Bh,065h,04Eh,06Fh,064h,065h,020h,06Dh,069h,073h,073h,069h,06Eh,067h
+db 03Ah,020h,025h,064h,020h,025h,064h,0Ah,00h,00h,00h,00h
+unk_871488:
+db 083h,0C0h,02Ah,03Fh
+unk_87148c:
+db 029h,05Ch,0Fh,0BEh
+unk_871490:
+db 0Ah,0D7h,0A3h,0BDh
+unk_871494:
+db 06Fh,012h,083h,0BBh
+unk_871498:
+db 0C3h,0B8h,032h,03Eh
+unk_87149c:
+db 018h,0B7h,0D1h,03Ah
+unk_8714a0:
+db 0F3h,066h,0DFh,03Eh
+unk_8714a4:
+db 0F3h,066h,0DFh,0BEh
+unk_8714a8:
+db 09Ah,099h,099h,03Dh
+unk_8714ac:
+db 00h,00h,0CCh,041h
+unk_8714b0:
+db 0Ah,0D7h,0A3h,03Bh
+unk_8714b4:
+db 066h,066h,066h,040h
+unk_8714b8:
+db 00h,00h,048h,042h
+unk_8714bc:
+db 00h,00h,080h,03Fh
+unk_8714c0:
+db 0CDh,0CCh,04Ch,0BDh
+unk_8714c4:
+db 06Fh,012h,03h,03Bh
+unk_8714c8:
+db 0Ah,0D7h,023h,03Dh
+unk_8714cc:
+db 09Ah,099h,099h,03Eh
+unk_8714d0:
+db 0CDh,0CCh,0CCh,03Eh
+unk_8714d4:
+db 09Ah,099h,099h,03Fh
+unk_8714d8:
+db 0Ah,0D7h,0A3h,03Ch
+unk_8714dc:
+db 0Ah,0D7h,023h,03Ch
+unk_8714e0:
+db 0CDh,0CCh,0CCh,03Eh
+unk_8714e4:
+db 033h,033h,033h,03Fh
+unk_8714e8:
+db 033h,033h,073h,03Fh
+unk_8714ec:
+db 0Ah,0D7h,023h,03Ch
+unk_8714f0:
+db 00h,00h,040h,040h
+unk_8714f4:
+db 00h,00h,020h,040h
+unk_8714f8:
+db 00h,00h,0A0h,040h
+unk_8714fc:
+db 00h,00h,00h,040h
+unk_871500:
+db 00h,00h,00h,00h
+unk_871504:
+db 0DBh,0Fh,049h,040h
+unk_871508:
+db 00h,00h,00h,00h
+unk_87150c:
+db 0DBh,0Fh,0C9h,03Fh
+unk_871510:
+db 0ECh,051h,078h,03Fh
+unk_871514:
+db 00h,00h,0C8h,041h
+unk_871518:
+db 0CDh,0CCh,04Ch,03Eh
+unk_87151c:
+db 08Fh,0C2h,075h,03Dh
+unk_871520:
+db 0Ah,0D7h,023h,03Ch
+unk_871524:
+db 00h,00h,0C0h,03Fh
+_ZTV4CBmx:
+dd offset _ZN4CBmxD0Ev
+dd offset _ZN7CEntity3AddERK5CRect
+dd offset _ZN9CPhysical3AddEv
+dd offset _ZN9CPhysical6RemoveEv
+dd offset _ZN7CEntity11SetIsStaticEb
+dd offset _ZN5CBike13SetModelIndexEj
+dd offset _ZN7CEntity21SetModelIndexNoCreateEj
+dd offset _ZN7CEntity14CreateRwObjectEv
+dd offset _ZN8CVehicle14DeleteRwObjectEv
+dd offset _ZNK9CPhysical12GetBoundRectEv
+dd offset _ZN4CBmx14ProcessControlEv
+dd offset _ZN9CPhysical16ProcessCollisionEv
+dd offset _ZN9CPhysical12ProcessShiftEv
+dd offset _ZN9CPhysical13TestCollisionEb
+dd offset _ZN5CBike8TeleportE7CVectorh
+dd offset _ZN8CVehicle30SpecialEntityPreCollisionStuffEP9CPhysicalbRbS2_S2_S2_
+dd offset _ZN8CVehicle31SpecialEntityCalcCollisionStepsERbS0_
+dd offset _ZN4CBmx9PreRenderEv
+dd offset _ZN5CBike6RenderEv
+dd offset _ZN8CVehicle13SetupLightingEv
+dd offset _ZN8CVehicle14RemoveLightingEb
+dd offset _ZN8CVehicle30FlagToDestroyWhenNextProcessedEv
+dd offset _ZN5CBike22ProcessEntityCollisionEP7CEntityP9CColPoint
+dd offset _ZN5CBike28ProcessControlCollisionCheckEb
+dd offset _ZN5CBike20ProcessControlInputsEh
+dd offset _ZN5CBike25GetComponentWorldPositionEiR7CVector
+dd offset _ZNK5CBike18IsComponentPresentEi
+dd offset _ZN8CVehicle8OpenDoorEP4CPedi6eDoorsfb
+dd offset _ZN5CBike15ProcessOpenDoorEP4CPedjjjf
+dd offset _ZNK8CVehicle22GetDooorAngleOpenRatioEj
+dd offset _ZNK8CVehicle22GetDooorAngleOpenRatioE6eDoors
+dd offset _ZNK5CBike11IsDoorReadyEj
+dd offset _ZNK5CBike11IsDoorReadyE6eDoors
+dd offset _ZNK5CBike15IsDoorFullyOpenEj
+dd offset _ZNK5CBike15IsDoorFullyOpenE6eDoors
+dd offset _ZNK5CBike12IsDoorClosedEj
+dd offset _ZNK5CBike12IsDoorClosedE6eDoors
+dd offset _ZNK5CBike13IsDoorMissingEj
+dd offset _ZNK5CBike13IsDoorMissingE6eDoors
+dd offset _ZNK8CVehicle12IsOpenTopCarEv
+dd offset _ZN5CBike19RemoveRefsToVehicleEP7CEntity
+dd offset _ZN4CBmx9BlowUpCarEP7CEntityh
+dd offset _ZN8CVehicle25BlowUpCarCutSceneNoExtrasEbbbb
+dd offset _ZN4CBmx18SetUpWheelColModelEP9CColModel
+dd offset _ZN4CBmx9BurstTyreEhb
+dd offset _ZN5CBike22IsRoomForPedToLeaveCarEjP7CVector
+dd offset _ZN4CBmx19ProcessDrivingAnimsEP4CPedh
+dd offset _ZN5CBike15GetRideAnimDataEv
+dd offset _ZN5CBike20SetupSuspensionLinesEv
+dd offset _ZN8CVehicle23AddMovingCollisionSpeedER7CVector
+dd offset _ZN5CBike3FixEv
+dd offset _ZN5CBike20SetupDamageAfterLoadEv
+dd offset _ZN5CBike26DoBurstAndSoftGroundRatiosEv
+dd offset _ZNK5CBike18GetHeightAboveRoadEv
+dd offset _ZN5CBike11PlayCarHornEv
+dd offset _ZN5CBike19GetNumContactWheelsEv
+dd offset _ZN5CBike13VehicleDamageEftP7CEntityP7CVectorS3_11eWeaponType
+dd offset _ZNK8CVehicle16CanPedStepOutCarEb
+dd offset _ZNK8CVehicle16CanPedJumpOutCarEP4CPed
+dd offset _ZN8CVehicle14GetTowHitchPosER7CVectorbPS_
+dd offset _ZN8CVehicle12GetTowBarPosER7CVectorbPS_
+dd offset _ZN8CVehicle10SetTowLinkEPS_b
+dd offset _ZN8CVehicle12BreakTowLinkEv
+dd offset _ZN4CBmx14FindWheelWidthEb
+dd offset _ZN8CVehicle4SaveEv
+dd offset _ZN8CVehicle4LoadEv
+dd offset _ZN4CBmx9ProcessAIERj
+unk_871634:
+db 0Ah,0D7h,0A3h,03Bh
+unk_871638:
+db 066h,066h,066h,040h
+unk_87163c:
+db 00h,00h,048h,042h
+unk_871640:
+db 00h,00h,016h,043h,00h,00h,05Ch,043h
+unk_871648:
+db 0Ah,0D7h,0A3h,03Bh
+unk_87164c:
+db 066h,066h,066h,040h
+unk_871650:
+db 00h,00h,048h,042h
+unk_871654:
+db 0CDh,0CCh,08Ch,0BFh
+unk_871658:
+db 09Ah,099h,019h,0BFh
+unk_87165c:
+db 085h,0EBh,051h,03Fh
+unk_871660:
+db 0E1h,07Ah,054h,03Fh
+unk_871664:
+db 0A2h,0BCh,06h,03Fh
+unk_871668:
+db 0Ah,0D7h,0A3h,03Bh
+unk_87166c:
+db 066h,066h,066h,040h
+unk_871670:
+db 00h,00h,048h,042h
+unk_871674:
+db 0Ah,0D7h,023h,03Bh
+unk_871678:
+db 00h,00h,00h,03Fh
+unk_87167c:
+db 048h,0E1h,07Ah,03Fh
+_ZTV5CHeli:
+dd offset _ZN5CHeliD0Ev
+dd offset _ZN7CEntity3AddERK5CRect
+dd offset _ZN9CPhysical3AddEv
+dd offset _ZN9CPhysical6RemoveEv
+dd offset _ZN7CEntity11SetIsStaticEb
+dd offset _ZN11CAutomobile13SetModelIndexEj
+dd offset _ZN7CEntity21SetModelIndexNoCreateEj
+dd offset _ZN7CEntity14CreateRwObjectEv
+dd offset _ZN8CVehicle14DeleteRwObjectEv
+dd offset _ZNK9CPhysical12GetBoundRectEv
+dd offset _ZN5CHeli14ProcessControlEv
+dd offset _ZN9CPhysical16ProcessCollisionEv
+dd offset _ZN9CPhysical12ProcessShiftEv
+dd offset _ZN9CPhysical13TestCollisionEb
+dd offset _ZN11CAutomobile8TeleportE7CVectorh
+dd offset _ZN8CVehicle30SpecialEntityPreCollisionStuffEP9CPhysicalbRbS2_S2_S2_
+dd offset _ZN8CVehicle31SpecialEntityCalcCollisionStepsERbS0_
+dd offset _ZN5CHeli9PreRenderEv
+dd offset _ZN5CHeli6RenderEv
+dd offset _ZN8CVehicle13SetupLightingEv
+dd offset _ZN8CVehicle14RemoveLightingEb
+dd offset _ZN8CVehicle30FlagToDestroyWhenNextProcessedEv
+dd offset _ZN11CAutomobile22ProcessEntityCollisionEP7CEntityP9CColPoint
+dd offset _ZN11CAutomobile28ProcessControlCollisionCheckEb
+dd offset _ZN5CHeli20ProcessControlInputsEh
+dd offset _ZN11CAutomobile25GetComponentWorldPositionEiR7CVector
+dd offset _ZNK11CAutomobile18IsComponentPresentEi
+dd offset _ZN11CAutomobile8OpenDoorEP4CPedi6eDoorsfb
+dd offset _ZN8CVehicle15ProcessOpenDoorEP4CPedjjjf
+dd offset _ZNK11CAutomobile22GetDooorAngleOpenRatioEj
+dd offset _ZNK11CAutomobile22GetDooorAngleOpenRatioE6eDoors
+dd offset _ZNK11CAutomobile11IsDoorReadyEj
+dd offset _ZNK11CAutomobile11IsDoorReadyE6eDoors
+dd offset _ZNK11CAutomobile15IsDoorFullyOpenEj
+dd offset _ZNK11CAutomobile15IsDoorFullyOpenE6eDoors
+dd offset _ZNK11CAutomobile12IsDoorClosedEj
+dd offset _ZNK11CAutomobile12IsDoorClosedE6eDoors
+dd offset _ZNK11CAutomobile13IsDoorMissingEj
+dd offset _ZNK11CAutomobile13IsDoorMissingE6eDoors
+dd offset _ZNK11CAutomobile12IsOpenTopCarEv
+dd offset _ZN11CAutomobile19RemoveRefsToVehicleEP7CEntity
+dd offset _ZN5CHeli9BlowUpCarEP7CEntityh
+dd offset _ZN11CAutomobile25BlowUpCarCutSceneNoExtrasEbbbb
+dd offset _ZN5CHeli18SetUpWheelColModelEP9CColModel
+dd offset _ZN5CHeli9BurstTyreEhb
+dd offset _ZN11CAutomobile22IsRoomForPedToLeaveCarEjP7CVector
+dd offset _ZN8CVehicle19ProcessDrivingAnimsEP4CPedh
+dd offset _ZN8CVehicle15GetRideAnimDataEv
+dd offset _ZN11CAutomobile20SetupSuspensionLinesEv
+dd offset _ZN11CAutomobile23AddMovingCollisionSpeedER7CVector
+dd offset _ZN5CHeli3FixEv
+dd offset _ZN5CHeli20SetupDamageAfterLoadEv
+dd offset _ZN11CAutomobile26DoBurstAndSoftGroundRatiosEv
+dd offset _ZNK11CAutomobile18GetHeightAboveRoadEv
+dd offset _ZN11CAutomobile11PlayCarHornEv
+dd offset _ZN11CAutomobile19GetNumContactWheelsEv
+dd offset _ZN11CAutomobile13VehicleDamageEftP7CEntityP7CVectorS3_11eWeaponType
+dd offset _ZNK8CVehicle16CanPedStepOutCarEb
+dd offset _ZNK8CVehicle16CanPedJumpOutCarEP4CPed
+dd offset _ZN11CAutomobile14GetTowHitchPosER7CVectorbP8CVehicle
+dd offset _ZN11CAutomobile12GetTowBarPosER7CVectorbP8CVehicle
+dd offset _ZN11CAutomobile10SetTowLinkEP8CVehicleb
+dd offset _ZN11CAutomobile12BreakTowLinkEv
+dd offset _ZN11CAutomobile14FindWheelWidthEb
+dd offset _ZN11CAutomobile4SaveEv
+dd offset _ZN11CAutomobile4LoadEv
+dd offset _ZN11CAutomobile9ProcessAIERj
+dd offset _ZN11CAutomobile15ResetSuspensionEv
+dd offset _ZN5CHeli21ProcessFlyingCarStuffEv
+dd offset _ZN11CAutomobile23DoHoverSuspensionRatiosEv
+dd offset _ZN11CAutomobile17ProcessSuspensionEv
+unk_87179c:
+db 0E0h,02Dh,090h,03Bh
+unk_8717a0:
+db 02Dh,0B2h,01Dh,03Eh
+unk_8717a4:
+db 090h,0C2h,0F5h,03Bh
+unk_8717a8:
+db 090h,0C2h,075h,03Ch
+unk_8717ac:
+db 0AEh,047h,061h,03Eh
+unk_8717b0:
+db 0E0h,02Dh,010h,03Ah
+unk_8717b4:
+db 07Ch,0D9h,020h,03Eh
+unk_8717b8:
+db 00h,00h,0Ch,044h
+unk_8717bc:
+db 00h,0A0h,0CEh,0C4h
+unk_8717c0:
+db 00h,020h,011h,0C5h
+unk_8717c4:
+db 00h,00h,044h,042h
+unk_8717c8:
+db 0Ah,0D7h,0A3h,03Bh
+unk_8717cc:
+db 066h,066h,066h,040h
+unk_8717d0:
+db 00h,00h,048h,042h
+unk_8717d4:
+db 00h,00h,080h,03Fh
+_ZTV13CMonsterTruck:
+dd offset _ZN13CMonsterTruckD0Ev
+dd offset _ZN7CEntity3AddERK5CRect
+dd offset _ZN9CPhysical3AddEv
+dd offset _ZN9CPhysical6RemoveEv
+dd offset _ZN7CEntity11SetIsStaticEb
+dd offset _ZN11CAutomobile13SetModelIndexEj
+dd offset _ZN7CEntity21SetModelIndexNoCreateEj
+dd offset _ZN7CEntity14CreateRwObjectEv
+dd offset _ZN8CVehicle14DeleteRwObjectEv
+dd offset _ZNK9CPhysical12GetBoundRectEv
+dd offset _ZN13CMonsterTruck14ProcessControlEv
+dd offset _ZN9CPhysical16ProcessCollisionEv
+dd offset _ZN9CPhysical12ProcessShiftEv
+dd offset _ZN9CPhysical13TestCollisionEb
+dd offset _ZN11CAutomobile8TeleportE7CVectorh
+dd offset _ZN8CVehicle30SpecialEntityPreCollisionStuffEP9CPhysicalbRbS2_S2_S2_
+dd offset _ZN8CVehicle31SpecialEntityCalcCollisionStepsERbS0_
+dd offset _ZN13CMonsterTruck9PreRenderEv
+dd offset _ZN11CAutomobile6RenderEv
+dd offset _ZN8CVehicle13SetupLightingEv
+dd offset _ZN8CVehicle14RemoveLightingEb
+dd offset _ZN8CVehicle30FlagToDestroyWhenNextProcessedEv
+dd offset _ZN13CMonsterTruck22ProcessEntityCollisionEP7CEntityP9CColPoint
+dd offset _ZN13CMonsterTruck28ProcessControlCollisionCheckEb
+dd offset _ZN11CAutomobile20ProcessControlInputsEh
+dd offset _ZN11CAutomobile25GetComponentWorldPositionEiR7CVector
+dd offset _ZNK11CAutomobile18IsComponentPresentEi
+dd offset _ZN11CAutomobile8OpenDoorEP4CPedi6eDoorsfb
+dd offset _ZN8CVehicle15ProcessOpenDoorEP4CPedjjjf
+dd offset _ZNK11CAutomobile22GetDooorAngleOpenRatioEj
+dd offset _ZNK11CAutomobile22GetDooorAngleOpenRatioE6eDoors
+dd offset _ZNK11CAutomobile11IsDoorReadyEj
+dd offset _ZNK11CAutomobile11IsDoorReadyE6eDoors
+dd offset _ZNK11CAutomobile15IsDoorFullyOpenEj
+dd offset _ZNK11CAutomobile15IsDoorFullyOpenE6eDoors
+dd offset _ZNK11CAutomobile12IsDoorClosedEj
+dd offset _ZNK11CAutomobile12IsDoorClosedE6eDoors
+dd offset _ZNK11CAutomobile13IsDoorMissingEj
+dd offset _ZNK11CAutomobile13IsDoorMissingE6eDoors
+dd offset _ZNK11CAutomobile12IsOpenTopCarEv
+dd offset _ZN11CAutomobile19RemoveRefsToVehicleEP7CEntity
+dd offset _ZN11CAutomobile9BlowUpCarEP7CEntityh
+dd offset _ZN11CAutomobile25BlowUpCarCutSceneNoExtrasEbbbb
+dd offset _ZN13CMonsterTruck18SetUpWheelColModelEP9CColModel
+dd offset _ZN13CMonsterTruck9BurstTyreEhb
+dd offset _ZN11CAutomobile22IsRoomForPedToLeaveCarEjP7CVector
+dd offset _ZN8CVehicle19ProcessDrivingAnimsEP4CPedh
+dd offset _ZN8CVehicle15GetRideAnimDataEv
+dd offset _ZN13CMonsterTruck20SetupSuspensionLinesEv
+dd offset _ZN11CAutomobile23AddMovingCollisionSpeedER7CVector
+dd offset _ZN11CAutomobile3FixEv
+dd offset _ZN11CAutomobile20SetupDamageAfterLoadEv
+dd offset _ZN11CAutomobile26DoBurstAndSoftGroundRatiosEv
+dd offset _ZNK11CAutomobile18GetHeightAboveRoadEv
+dd offset _ZN11CAutomobile11PlayCarHornEv
+dd offset _ZN11CAutomobile19GetNumContactWheelsEv
+dd offset _ZN11CAutomobile13VehicleDamageEftP7CEntityP7CVectorS3_11eWeaponType
+dd offset _ZNK8CVehicle16CanPedStepOutCarEb
+dd offset _ZNK8CVehicle16CanPedJumpOutCarEP4CPed
+dd offset _ZN11CAutomobile14GetTowHitchPosER7CVectorbP8CVehicle
+dd offset _ZN11CAutomobile12GetTowBarPosER7CVectorbP8CVehicle
+dd offset _ZN11CAutomobile10SetTowLinkEP8CVehicleb
+dd offset _ZN11CAutomobile12BreakTowLinkEv
+dd offset _ZN11CAutomobile14FindWheelWidthEb
+dd offset _ZN11CAutomobile4SaveEv
+dd offset _ZN11CAutomobile4LoadEv
+dd offset _ZN11CAutomobile9ProcessAIERj
+dd offset _ZN13CMonsterTruck15ResetSuspensionEv
+dd offset _ZN11CAutomobile21ProcessFlyingCarStuffEv
+dd offset _ZN11CAutomobile23DoHoverSuspensionRatiosEv
+dd offset _ZN13CMonsterTruck17ProcessSuspensionEv
+unk_8718f4:
+db 0Ah,0D7h,0A3h,03Bh
+unk_8718f8:
+db 066h,066h,066h,040h
+unk_8718fc:
+db 00h,00h,048h,042h
+unk_871900:
+db 00h,00h,07Ah,044h
+unk_871904:
+db 0Ah,0D7h,0A3h,03Ch
+unk_871908:
+db 0A6h,09Bh,0C4h,03Ah
+unk_87190c:
+db 09Ah,099h,019h,03Eh
+unk_871910:
+db 0A4h,070h,07Dh,03Fh
+unk_871914:
+db 00h,00h,020h,042h
+unk_871918:
+db 00h,00h,0C8h,041h
+unk_87191c:
+db 00h,00h,0F0h,0C1h
+unk_871920:
+db 00h,00h,00h,03Fh
+unk_871924:
+db 09Ah,099h,099h,03Eh
+unk_871928:
+db 08Fh,0C2h,0F5h,03Ch
+unk_87192c:
+db 04Fh,0E4h,0BDh,03Fh
+unk_871930:
+db 0DBh,0Fh,0C9h,0BFh
+unk_871934:
+db 0C3h,0B8h,0B2h,0BFh
+unk_871938:
+db 01Eh,036h,011h,040h
+unk_87193c:
+db 01Eh,036h,011h,040h
+unk_871940:
+db 036h,08Dh,0A7h,03Fh,00h,00h,00h,00h
+_ZTV6CPlane:
+dd offset _ZN6CPlaneD0Ev
+dd offset _ZN7CEntity3AddERK5CRect
+dd offset _ZN9CPhysical3AddEv
+dd offset _ZN9CPhysical6RemoveEv
+dd offset _ZN7CEntity11SetIsStaticEb
+dd offset _ZN11CAutomobile13SetModelIndexEj
+dd offset _ZN7CEntity21SetModelIndexNoCreateEj
+dd offset _ZN7CEntity14CreateRwObjectEv
+dd offset _ZN8CVehicle14DeleteRwObjectEv
+dd offset _ZNK9CPhysical12GetBoundRectEv
+dd offset _ZN6CPlane14ProcessControlEv
+dd offset _ZN9CPhysical16ProcessCollisionEv
+dd offset _ZN9CPhysical12ProcessShiftEv
+dd offset _ZN9CPhysical13TestCollisionEb
+dd offset _ZN11CAutomobile8TeleportE7CVectorh
+dd offset _ZN8CVehicle30SpecialEntityPreCollisionStuffEP9CPhysicalbRbS2_S2_S2_
+dd offset _ZN8CVehicle31SpecialEntityCalcCollisionStepsERbS0_
+dd offset _ZN6CPlane9PreRenderEv
+dd offset _ZN6CPlane6RenderEv
+dd offset _ZN8CVehicle13SetupLightingEv
+dd offset _ZN8CVehicle14RemoveLightingEb
+dd offset _ZN8CVehicle30FlagToDestroyWhenNextProcessedEv
+dd offset _ZN11CAutomobile22ProcessEntityCollisionEP7CEntityP9CColPoint
+dd offset _ZN11CAutomobile28ProcessControlCollisionCheckEb
+dd offset _ZN6CPlane20ProcessControlInputsEh
+dd offset _ZN11CAutomobile25GetComponentWorldPositionEiR7CVector
+dd offset _ZNK11CAutomobile18IsComponentPresentEi
+dd offset _ZN6CPlane8OpenDoorEP4CPedi6eDoorsfb
+dd offset _ZN8CVehicle15ProcessOpenDoorEP4CPedjjjf
+dd offset _ZNK11CAutomobile22GetDooorAngleOpenRatioEj
+dd offset _ZNK11CAutomobile22GetDooorAngleOpenRatioE6eDoors
+dd offset _ZNK11CAutomobile11IsDoorReadyEj
+dd offset _ZNK11CAutomobile11IsDoorReadyE6eDoors
+dd offset _ZNK11CAutomobile15IsDoorFullyOpenEj
+dd offset _ZNK11CAutomobile15IsDoorFullyOpenE6eDoors
+dd offset _ZNK11CAutomobile12IsDoorClosedEj
+dd offset _ZNK11CAutomobile12IsDoorClosedE6eDoors
+dd offset _ZNK11CAutomobile13IsDoorMissingEj
+dd offset _ZNK11CAutomobile13IsDoorMissingE6eDoors
+dd offset _ZNK11CAutomobile12IsOpenTopCarEv
+dd offset _ZN11CAutomobile19RemoveRefsToVehicleEP7CEntity
+dd offset _ZN6CPlane9BlowUpCarEP7CEntityh
+dd offset _ZN11CAutomobile25BlowUpCarCutSceneNoExtrasEbbbb
+dd offset _ZN6CPlane18SetUpWheelColModelEP9CColModel
+dd offset _ZN6CPlane9BurstTyreEhb
+dd offset _ZN11CAutomobile22IsRoomForPedToLeaveCarEjP7CVector
+dd offset _ZN8CVehicle19ProcessDrivingAnimsEP4CPedh
+dd offset _ZN8CVehicle15GetRideAnimDataEv
+dd offset _ZN11CAutomobile20SetupSuspensionLinesEv
+dd offset _ZN11CAutomobile23AddMovingCollisionSpeedER7CVector
+dd offset _ZN6CPlane3FixEv
+dd offset _ZN6CPlane20SetupDamageAfterLoadEv
+dd offset _ZN11CAutomobile26DoBurstAndSoftGroundRatiosEv
+dd offset _ZNK11CAutomobile18GetHeightAboveRoadEv
+dd offset _ZN11CAutomobile11PlayCarHornEv
+dd offset _ZN11CAutomobile19GetNumContactWheelsEv
+dd offset _ZN6CPlane13VehicleDamageEftP7CEntityP7CVectorS3_11eWeaponType
+dd offset _ZNK8CVehicle16CanPedStepOutCarEb
+dd offset _ZNK8CVehicle16CanPedJumpOutCarEP4CPed
+dd offset _ZN11CAutomobile14GetTowHitchPosER7CVectorbP8CVehicle
+dd offset _ZN11CAutomobile12GetTowBarPosER7CVectorbP8CVehicle
+dd offset _ZN11CAutomobile10SetTowLinkEP8CVehicleb
+dd offset _ZN11CAutomobile12BreakTowLinkEv
+dd offset _ZN11CAutomobile14FindWheelWidthEb
+dd offset _ZN11CAutomobile4SaveEv
+dd offset _ZN11CAutomobile4LoadEv
+dd offset _ZN11CAutomobile9ProcessAIERj
+dd offset _ZN11CAutomobile15ResetSuspensionEv
+dd offset _ZN6CPlane21ProcessFlyingCarStuffEv
+dd offset _ZN11CAutomobile23DoHoverSuspensionRatiosEv
+dd offset _ZN11CAutomobile17ProcessSuspensionEv
+aJetthrust:
+db 06Ah,065h,074h,074h,068h,072h,075h,073h,074h,00h,00h,00h
+unk_871a70:
+db 081h,080h,00h,03Bh
+unk_871a74:
+db 0D0h,0CCh,04Ch,03Eh
+unk_871a78:
+db 00h,0C0h,08Bh,044h
+unk_871a7c:
+db 00h,040h,07h,044h
+unk_871a80:
+db 00h,040h,08Ch,0C4h
+unk_871a84:
+db 00h,080h,0D0h,0C4h
+unk_871a88:
+db 00h,080h,09h,045h
+unk_871a8c:
+db 00h,080h,0A2h,044h
+unk_871a90:
+db 00h,020h,024h,0C5h
+unk_871a94:
+db 00h,070h,02Bh,0C5h
+unk_871a98:
+db 00h,0C0h,028h,0C4h
+unk_871a9c:
+db 00h,020h,086h,0C4h
+unk_871aa0:
+db 00h,0C0h,024h,044h
+unk_871aa4:
+db 00h,080h,0E5h,0C4h
+unk_871aa8:
+db 00h,0A0h,09Ah,0C4h
+unk_871aac:
+db 00h,040h,0BEh,044h
+unk_871ab0:
+db 0Ah,0D7h,0A3h,03Bh
+unk_871ab4:
+db 066h,066h,066h,040h
+unk_871ab8:
+db 00h,00h,048h,042h
+unk_871abc:
+db 052h,0B8h,07Eh,03Fh
+unk_871ac0:
+db 00h,00h,00h,03Fh
+unk_871ac4:
+db 00h,00h,080h,03Fh
+unk_871ac8:
+db 00h,00h,080h,03Fh
+unk_871acc:
+db 0A6h,09Bh,0C4h,03Ah
+unk_871ad0:
+db 08Fh,0C2h,0F5h,03Ch
+unk_871ad4:
+db 0Ah,0D7h,023h,03Ch
+unk_871ad8:
+db 042h,060h,065h,0BBh
+unk_871adc:
+db 033h,033h,0B3h,03Eh
+unk_871ae0:
+db 048h,0E1h,07Ah,03Fh,00h,00h,00h,00h
+_ZTV9CQuadBike:
+dd offset _ZN9CQuadBikeD0Ev
+dd offset _ZN7CEntity3AddERK5CRect
+dd offset _ZN9CPhysical3AddEv
+dd offset _ZN9CPhysical6RemoveEv
+dd offset _ZN7CEntity11SetIsStaticEb
+dd offset _ZN11CAutomobile13SetModelIndexEj
+dd offset _ZN7CEntity21SetModelIndexNoCreateEj
+dd offset _ZN7CEntity14CreateRwObjectEv
+dd offset _ZN8CVehicle14DeleteRwObjectEv
+dd offset _ZNK9CPhysical12GetBoundRectEv
+dd offset _ZN9CQuadBike14ProcessControlEv
+dd offset _ZN9CPhysical16ProcessCollisionEv
+dd offset _ZN9CPhysical12ProcessShiftEv
+dd offset _ZN9CPhysical13TestCollisionEb
+dd offset _ZN11CAutomobile8TeleportE7CVectorh
+dd offset _ZN8CVehicle30SpecialEntityPreCollisionStuffEP9CPhysicalbRbS2_S2_S2_
+dd offset _ZN8CVehicle31SpecialEntityCalcCollisionStepsERbS0_
+dd offset _ZN9CQuadBike9PreRenderEv
+dd offset _ZN11CAutomobile6RenderEv
+dd offset _ZN8CVehicle13SetupLightingEv
+dd offset _ZN8CVehicle14RemoveLightingEb
+dd offset _ZN8CVehicle30FlagToDestroyWhenNextProcessedEv
+dd offset _ZN11CAutomobile22ProcessEntityCollisionEP7CEntityP9CColPoint
+dd offset _ZN11CAutomobile28ProcessControlCollisionCheckEb
+dd offset _ZN9CQuadBike20ProcessControlInputsEh
+dd offset _ZN11CAutomobile25GetComponentWorldPositionEiR7CVector
+dd offset _ZNK11CAutomobile18IsComponentPresentEi
+dd offset _ZN11CAutomobile8OpenDoorEP4CPedi6eDoorsfb
+dd offset _ZN8CVehicle15ProcessOpenDoorEP4CPedjjjf
+dd offset _ZNK11CAutomobile22GetDooorAngleOpenRatioEj
+dd offset _ZNK11CAutomobile22GetDooorAngleOpenRatioE6eDoors
+dd offset _ZNK11CAutomobile11IsDoorReadyEj
+dd offset _ZNK11CAutomobile11IsDoorReadyE6eDoors
+dd offset _ZNK11CAutomobile15IsDoorFullyOpenEj
+dd offset _ZNK11CAutomobile15IsDoorFullyOpenE6eDoors
+dd offset _ZNK11CAutomobile12IsDoorClosedEj
+dd offset _ZNK11CAutomobile12IsDoorClosedE6eDoors
+dd offset _ZNK11CAutomobile13IsDoorMissingEj
+dd offset _ZNK11CAutomobile13IsDoorMissingE6eDoors
+dd offset _ZNK11CAutomobile12IsOpenTopCarEv
+dd offset _ZN11CAutomobile19RemoveRefsToVehicleEP7CEntity
+dd offset _ZN11CAutomobile9BlowUpCarEP7CEntityh
+dd offset _ZN11CAutomobile25BlowUpCarCutSceneNoExtrasEbbbb
+dd offset _ZN11CAutomobile18SetUpWheelColModelEP9CColModel
+dd offset _ZN11CAutomobile9BurstTyreEhb
+dd offset _ZN11CAutomobile22IsRoomForPedToLeaveCarEjP7CVector
+dd offset _ZN9CQuadBike19ProcessDrivingAnimsEP4CPedh
+dd offset _ZN9CQuadBike15GetRideAnimDataEv
+dd offset _ZN9CQuadBike20SetupSuspensionLinesEv
+dd offset _ZN11CAutomobile23AddMovingCollisionSpeedER7CVector
+dd offset _ZN9CQuadBike3FixEv
+dd offset _ZN9CQuadBike20SetupDamageAfterLoadEv
+dd offset _ZN11CAutomobile26DoBurstAndSoftGroundRatiosEv
+dd offset _ZNK11CAutomobile18GetHeightAboveRoadEv
+dd offset _ZN11CAutomobile11PlayCarHornEv
+dd offset _ZN11CAutomobile19GetNumContactWheelsEv
+dd offset _ZN11CAutomobile13VehicleDamageEftP7CEntityP7CVectorS3_11eWeaponType
+dd offset _ZNK8CVehicle16CanPedStepOutCarEb
+dd offset _ZNK8CVehicle16CanPedJumpOutCarEP4CPed
+dd offset _ZN11CAutomobile14GetTowHitchPosER7CVectorbP8CVehicle
+dd offset _ZN11CAutomobile12GetTowBarPosER7CVectorbP8CVehicle
+dd offset _ZN11CAutomobile10SetTowLinkEP8CVehicleb
+dd offset _ZN11CAutomobile12BreakTowLinkEv
+dd offset _ZN11CAutomobile14FindWheelWidthEb
+dd offset _ZN11CAutomobile4SaveEv
+dd offset _ZN11CAutomobile4LoadEv
+dd offset _ZN9CQuadBike9ProcessAIERj
+dd offset _ZN9CQuadBike15ResetSuspensionEv
+dd offset _ZN11CAutomobile21ProcessFlyingCarStuffEv
+dd offset _ZN11CAutomobile23DoHoverSuspensionRatiosEv
+dd offset _ZN9CQuadBike17ProcessSuspensionEv
+unk_871c04:
+db 0Ah,0D7h,0A3h,03Bh
+unk_871c08:
+db 066h,066h,066h,040h
+unk_871c0c:
+db 00h,00h,048h,042h
+unk_871c10:
+db 00h,00h,080h,03Fh
+unk_871c14:
+db 06Fh,012h,03h,03Bh
+unk_871c18:
+db 06Fh,012h,03h,03Bh
+unk_871c1c:
+db 06Fh,012h,03h,03Ah
+unk_871c20:
+db 0CDh,0CCh,04Ch,0BDh,00h,00h,00h,00h
+_ZTV8CTrailer:
+dd offset _ZN8CTrailerD0Ev
+dd offset _ZN7CEntity3AddERK5CRect
+dd offset _ZN9CPhysical3AddEv
+dd offset _ZN9CPhysical6RemoveEv
+dd offset _ZN7CEntity11SetIsStaticEb
+dd offset _ZN11CAutomobile13SetModelIndexEj
+dd offset _ZN7CEntity21SetModelIndexNoCreateEj
+dd offset _ZN7CEntity14CreateRwObjectEv
+dd offset _ZN8CVehicle14DeleteRwObjectEv
+dd offset _ZNK9CPhysical12GetBoundRectEv
+dd offset _ZN8CTrailer14ProcessControlEv
+dd offset _ZN9CPhysical16ProcessCollisionEv
+dd offset _ZN9CPhysical12ProcessShiftEv
+dd offset _ZN9CPhysical13TestCollisionEb
+dd offset _ZN11CAutomobile8TeleportE7CVectorh
+dd offset _ZN8CVehicle30SpecialEntityPreCollisionStuffEP9CPhysicalbRbS2_S2_S2_
+dd offset _ZN8CVehicle31SpecialEntityCalcCollisionStepsERbS0_
+dd offset _ZN8CTrailer9PreRenderEv
+dd offset _ZN11CAutomobile6RenderEv
+dd offset _ZN8CVehicle13SetupLightingEv
+dd offset _ZN8CVehicle14RemoveLightingEb
+dd offset _ZN8CVehicle30FlagToDestroyWhenNextProcessedEv
+dd offset _ZN8CTrailer22ProcessEntityCollisionEP7CEntityP9CColPoint
+dd offset _ZN11CAutomobile28ProcessControlCollisionCheckEb
+dd offset _ZN11CAutomobile20ProcessControlInputsEh
+dd offset _ZN11CAutomobile25GetComponentWorldPositionEiR7CVector
+dd offset _ZNK11CAutomobile18IsComponentPresentEi
+dd offset _ZN11CAutomobile8OpenDoorEP4CPedi6eDoorsfb
+dd offset _ZN8CVehicle15ProcessOpenDoorEP4CPedjjjf
+dd offset _ZNK11CAutomobile22GetDooorAngleOpenRatioEj
+dd offset _ZNK11CAutomobile22GetDooorAngleOpenRatioE6eDoors
+dd offset _ZNK11CAutomobile11IsDoorReadyEj
+dd offset _ZNK11CAutomobile11IsDoorReadyE6eDoors
+dd offset _ZNK11CAutomobile15IsDoorFullyOpenEj
+dd offset _ZNK11CAutomobile15IsDoorFullyOpenE6eDoors
+dd offset _ZNK11CAutomobile12IsDoorClosedEj
+dd offset _ZNK11CAutomobile12IsDoorClosedE6eDoors
+dd offset _ZNK11CAutomobile13IsDoorMissingEj
+dd offset _ZNK11CAutomobile13IsDoorMissingE6eDoors
+dd offset _ZNK11CAutomobile12IsOpenTopCarEv
+dd offset _ZN11CAutomobile19RemoveRefsToVehicleEP7CEntity
+dd offset _ZN11CAutomobile9BlowUpCarEP7CEntityh
+dd offset _ZN11CAutomobile25BlowUpCarCutSceneNoExtrasEbbbb
+dd offset _ZN11CAutomobile18SetUpWheelColModelEP9CColModel
+dd offset _ZN11CAutomobile9BurstTyreEhb
+dd offset _ZN11CAutomobile22IsRoomForPedToLeaveCarEjP7CVector
+dd offset _ZN8CVehicle19ProcessDrivingAnimsEP4CPedh
+dd offset _ZN8CVehicle15GetRideAnimDataEv
+dd offset _ZN8CTrailer20SetupSuspensionLinesEv
+dd offset _ZN11CAutomobile23AddMovingCollisionSpeedER7CVector
+dd offset _ZN11CAutomobile3FixEv
+dd offset _ZN11CAutomobile20SetupDamageAfterLoadEv
+dd offset _ZN11CAutomobile26DoBurstAndSoftGroundRatiosEv
+dd offset _ZNK11CAutomobile18GetHeightAboveRoadEv
+dd offset _ZN11CAutomobile11PlayCarHornEv
+dd offset _ZN11CAutomobile19GetNumContactWheelsEv
+dd offset _ZN11CAutomobile13VehicleDamageEftP7CEntityP7CVectorS3_11eWeaponType
+dd offset _ZNK8CVehicle16CanPedStepOutCarEb
+dd offset _ZNK8CVehicle16CanPedJumpOutCarEP4CPed
+dd offset _ZN8CTrailer14GetTowHitchPosER7CVectorbP8CVehicle
+dd offset _ZN8CTrailer12GetTowBarPosER7CVectorbP8CVehicle
+dd offset _ZN8CTrailer10SetTowLinkEP8CVehicleb
+dd offset _ZN8CTrailer12BreakTowLinkEv
+dd offset _ZN11CAutomobile14FindWheelWidthEb
+dd offset _ZN11CAutomobile4SaveEv
+dd offset _ZN11CAutomobile4LoadEv
+dd offset _ZN8CTrailer9ProcessAIERj
+dd offset _ZN8CTrailer15ResetSuspensionEv
+dd offset _ZN11CAutomobile21ProcessFlyingCarStuffEv
+dd offset _ZN11CAutomobile23DoHoverSuspensionRatiosEv
+dd offset _ZN8CTrailer17ProcessSuspensionEv
+unk_871d44:
+db 066h,066h,066h,040h
+unk_871d48:
+db 00h,00h,048h,042h
+unk_871d4c:
+db 03Dh,0Ah,0D7h,03Eh
+unk_871d50:
+db 0DAh,0ACh,02Ah,03Fh
+aDMaxV3_2fUpAt3_:
+db 025h,064h,02Ch,020h,06Dh,061h,078h,020h,076h,020h,03Dh,020h,025h,033h,02Eh,032h
+db 066h,02Ch,020h,075h,070h,020h,061h,074h,020h,03Dh,020h,025h,033h,02Eh,032h,066h
+db 02Ch,020h,064h,06Fh,077h,06Eh,020h,061h,074h,020h,03Dh,020h,025h,033h,02Eh,032h
+db 066h,0Ah,00h,00h
+unk_871d88:
+db 0Ah,0D7h,0A3h,03Bh
+unk_871d8c:
+db 066h,066h,066h,040h
+unk_871d90:
+db 00h,00h,048h,042h
+unk_871d94:
+db 00h,00h,080h,03Fh
+unk_871d98:
+db 0C3h,0B8h,0B2h,03Eh
+unk_871d9c:
+db 0CDh,0CCh,04Ch,03Eh
+unk_871da0:
+db 09Ah,099h,099h,03Eh
+unk_871da4:
+db 00h,00h,080h,03Fh
+unk_871da8:
+db 06Fh,012h,03h,0BAh
+unk_871dac:
+db 00h,00h,0C8h,042h
+unk_871db0:
+db 09Ah,099h,019h,03Eh
+unk_871db4:
+db 09Ah,099h,019h,03Eh
+unk_871db8:
+db 00h,00h,080h,040h
+unk_871dbc:
+db 08Fh,0C2h,0F5h,03Ch
+unk_871dc0:
+db 0CDh,0CCh,0CCh,03Eh
+unk_871dc4:
+db 00h,00h,00h,0BFh
+unk_871dc8:
+db 09Ah,099h,019h,0BEh
+unk_871dcc:
+db 07h,042h,032h,0B9h
+unk_871dd0:
+db 00h,00h,00h,0BFh
+unk_871dd4:
+db 00h,00h,096h,043h
+unk_871dd8:
+db 0CDh,0CCh,0CCh,03Eh
+unk_871ddc:
+db 00h,00h,0F0h,041h
+unk_871de0:
+db 09Ah,099h,099h,03Dh
+unk_871de4:
+db 00h,00h,080h,03Fh
+unk_871de8:
+db 00h,00h,040h,040h
+unk_871dec:
+db 00h,00h,00h,03Fh
+unk_871df0:
+db 00h,00h,080h,03Fh
+unk_871df4:
+db 09Ah,099h,099h,03Eh
+unk_871df8:
+db 00h,00h,00h,03Fh
+unk_871dfc:
+db 0CDh,0CCh,0CCh,03Dh
+unk_871e00:
+db 00h,00h,0C8h,041h
+unk_871e04:
+db 00h,00h,020h,041h
+unk_871e08:
+db 00h,00h,070h,041h
+unk_871e0c:
+db 00h,00h,070h,041h
+unk_871e10:
+db 00h,00h,070h,041h
+unk_871e14:
+db 00h,00h,070h,041h
+unk_871e18:
+db 00h,00h,070h,041h
+unk_871e1c:
+db 00h,00h,070h,041h
+unk_871e20:
+db 00h,00h,0A0h,041h
+unk_871e24:
+db 00h,00h,0F0h,041h
+unk_871e28:
+db 0C3h,0B8h,032h,03Fh
+unk_871e2c:
+db 0Ah,0D7h,023h,03Ch
+unk_871e30:
+db 0Bh,0D7h,0A3h,03Eh
+unk_871e34:
+db 0Bh,0D7h,023h,03Eh
+unk_871e38:
+db 0BEh,037h,086h,038h
+aOverheat_car:
+db 06Fh,076h,065h,072h,068h,065h,061h,074h,05Fh,063h,061h,072h,00h,00h,00h,00h
+aOverheat_car_el:
+db 06Fh,076h,065h,072h,068h,065h,061h,074h,05Fh,063h,061h,072h,05Fh,065h,06Ch,065h
+db 063h,074h,072h,069h,063h,00h,00h,00h
+unk_871e64:
+db 00h,00h,07Fh,041h
+aReacttovhcldam:
+db 052h,065h,061h,063h,074h,054h,06Fh,056h,068h,063h,06Ch,044h,061h,06Dh,00h,00h
+unk_871e78:
+db 0ACh,0C5h,0A7h,037h,00h,00h,00h,00h
+_ZTV8CVehicle:
+dd offset _ZN8CVehicleD0Ev
+dd offset _ZN7CEntity3AddERK5CRect
+dd offset _ZN9CPhysical3AddEv
+dd offset _ZN9CPhysical6RemoveEv
+dd offset _ZN7CEntity11SetIsStaticEb
+dd offset _ZN8CVehicle13SetModelIndexEj
+dd offset _ZN7CEntity21SetModelIndexNoCreateEj
+dd offset _ZN7CEntity14CreateRwObjectEv
+dd offset _ZN8CVehicle14DeleteRwObjectEv
+dd offset _ZNK9CPhysical12GetBoundRectEv
+dd offset _ZN9CPhysical14ProcessControlEv
+dd offset _ZN9CPhysical16ProcessCollisionEv
+dd offset _ZN9CPhysical12ProcessShiftEv
+dd offset _ZN9CPhysical13TestCollisionEb
+dd offset _ZN7CEntity8TeleportE7CVectorh
+dd offset _ZN8CVehicle30SpecialEntityPreCollisionStuffEP9CPhysicalbRbS2_S2_S2_
+dd offset _ZN8CVehicle31SpecialEntityCalcCollisionStepsERbS0_
+dd offset _ZN8CVehicle9PreRenderEv
+dd offset _ZN8CVehicle6RenderEv
+dd offset _ZN8CVehicle13SetupLightingEv
+dd offset _ZN8CVehicle14RemoveLightingEb
+dd offset _ZN8CVehicle30FlagToDestroyWhenNextProcessedEv
+dd offset _ZN9CPhysical22ProcessEntityCollisionEP7CEntityP9CColPoint
+dd offset _ZN8CVehicle28ProcessControlCollisionCheckEb
+dd offset _ZN8CVehicle20ProcessControlInputsEh
+dd offset _ZN8CVehicle25GetComponentWorldPositionEiR7CVector
+dd offset _ZNK8CVehicle18IsComponentPresentEi
+dd offset _ZN8CVehicle8OpenDoorEP4CPedi6eDoorsfb
+dd offset _ZN8CVehicle15ProcessOpenDoorEP4CPedjjjf
+dd offset _ZNK8CVehicle22GetDooorAngleOpenRatioEj
+dd offset _ZNK8CVehicle22GetDooorAngleOpenRatioE6eDoors
+dd offset _ZNK8CVehicle11IsDoorReadyEj
+dd offset _ZNK8CVehicle11IsDoorReadyE6eDoors
+dd offset _ZNK8CVehicle15IsDoorFullyOpenEj
+dd offset _ZNK8CVehicle15IsDoorFullyOpenE6eDoors
+dd offset _ZNK8CVehicle12IsDoorClosedEj
+dd offset _ZNK8CVehicle12IsDoorClosedE6eDoors
+dd offset _ZNK8CVehicle13IsDoorMissingEj
+dd offset _ZNK8CVehicle13IsDoorMissingE6eDoors
+dd offset _ZNK8CVehicle12IsOpenTopCarEv
+dd offset _ZN8CVehicle19RemoveRefsToVehicleEP7CEntity
+dd offset _ZN8CVehicle9BlowUpCarEP7CEntityh
+dd offset _ZN8CVehicle25BlowUpCarCutSceneNoExtrasEbbbb
+dd offset _ZN8CVehicle18SetUpWheelColModelEP9CColModel
+dd offset _ZN8CVehicle9BurstTyreEhb
+dd offset _ZN8CVehicle22IsRoomForPedToLeaveCarEjP7CVector
+dd offset _ZN8CVehicle19ProcessDrivingAnimsEP4CPedh
+dd offset _ZN8CVehicle15GetRideAnimDataEv
+dd offset _ZN8CVehicle20SetupSuspensionLinesEv
+dd offset _ZN8CVehicle23AddMovingCollisionSpeedER7CVector
+dd offset _ZN8CVehicle3FixEv
+dd offset _ZN8CVehicle20SetupDamageAfterLoadEv
+dd offset _ZN8CVehicle26DoBurstAndSoftGroundRatiosEv
+dd offset _ZNK8CVehicle18GetHeightAboveRoadEv
+dd offset _ZN8CVehicle11PlayCarHornEv
+dd offset _ZN8CVehicle19GetNumContactWheelsEv
+dd offset _ZN8CVehicle13VehicleDamageEftP7CEntityP7CVectorS3_11eWeaponType
+dd offset _ZNK8CVehicle16CanPedStepOutCarEb
+dd offset _ZNK8CVehicle16CanPedJumpOutCarEP4CPed
+dd offset _ZN8CVehicle14GetTowHitchPosER7CVectorbPS_
+dd offset _ZN8CVehicle12GetTowBarPosER7CVectorbPS_
+dd offset _ZN8CVehicle10SetTowLinkEPS_b
+dd offset _ZN8CVehicle12BreakTowLinkEv
+dd offset _ZN8CVehicle14FindWheelWidthEb
+dd offset _ZN8CVehicle4SaveEv
+dd offset _ZN8CVehicle4LoadEv
+unk_871f88:
+db 0ECh,051h,0F8h,040h
+unk_871f8c:
+db 0F6h,03Fh,01Ch,0C6h
+unk_871f90:
+db 00h,00h,00h,060h,0BFh,07Dh,07Dh,03Fh
+unk_871f98:
+db 00h,00h,00h,00h,00h,00h,0Ch,040h
+unk_871fa0:
+db 00h,00h,00h,0BCh,00h,00h,00h,00h
+unk_871fa8:
+db 0FAh,07Eh,06Ah,0BCh,074h,093h,068h,03Fh
+unk_871fb0:
+db 0FCh,0A9h,0F1h,0D2h,04Dh,062h,050h,03Fh
+unk_871fb8:
+db 0ADh,0C5h,0A7h,038h
+unk_871fbc:
+db 018h,0B7h,051h,03Ah
+unk_871fc0:
+db 0F1h,0F0h,070h,03Dh
+unk_871fc4:
+db 052h,0B8h,07Eh,03Fh
+unk_871fc8:
+db 00h,00h,00h,00h,00h,00h,059h,040h
+unk_871fd0:
+db 08h,0D6h,0D1h,0BFh
+unk_871fd4:
+db 08h,0D6h,0D1h,03Fh
+unk_871fd8:
+db 00h,00h,043h,043h
+unk_871fdc:
+db 028h,05Ch,04Fh,03Eh
+unk_871fe0:
+db 0Ah,0D7h,0A3h,03Bh
+unk_871fe4:
+db 066h,066h,066h,040h
+unk_871fe8:
+db 00h,00h,048h,042h
+unk_871fec:
+db 0Ah,0D7h,0A3h,03Bh
+unk_871ff0:
+db 066h,066h,066h,040h
+unk_871ff4:
+db 00h,00h,048h,042h
+unk_871ff8:
+db 00h,00h,00h,040h
+unk_871ffc:
+db 00h,00h,080h,03Fh
+unk_872000:
+db 00h,00h,00h,03Fh
+unk_872004:
+db 046h,0B6h,013h,03Fh
+unk_872008:
+db 07Ch,0D9h,0A0h,03Eh
+unk_87200c:
+db 01Fh,042h,09h,03Bh
+unk_872010:
+db 0FAh,075h,077h,03Eh
+unk_872014:
+db 0FAh,075h,0F7h,03Dh
+unk_872018:
+db 0C7h,04Ch,0EBh,03Ah
+unk_87201c:
+db 0DBh,0Fh,0C9h,03Dh
+unk_872020:
+db 0BEh,0B5h,0A4h,03Ah
+unk_872024:
+db 00h,00h,040h,045h
+unk_872028:
+db 056h,0Eh,0C9h,03Ah
+aWaterwake:
+db 077h,061h,074h,065h,072h,077h,061h,06Bh,065h,00h,00h,00h
+aSeabd32:
+db 073h,065h,061h,062h,064h,033h,032h,00h
+aWaterclear256:
+db 077h,061h,074h,065h,072h,063h,06Ch,065h,061h,072h,032h,035h,036h,00h,00h,00h
+aFFFFFFFFFFFF_2:
+db 025h,066h,020h,025h,066h,020h,025h,066h,020h,025h,066h,020h,025h,066h,020h,025h
+db 066h,020h,025h,066h,020h,025h,066h,020h,025h,066h,020h,025h,066h,020h,025h,066h
+db 020h,025h,066h,020h,025h,066h,020h,025h,066h,020h,025h,066h,020h,025h,066h,020h
+db 025h,066h,020h,025h,066h,020h,025h,066h,020h,025h,066h,020h,025h,066h,020h,025h
+db 064h,00h,00h,00h,00h,00h,00h,00h
+aFFFFFFFFFFFF_1:
+db 025h,066h,020h,025h,066h,020h,025h,066h,020h,025h,066h,020h,025h,066h,020h,025h
+db 066h,020h,025h,066h,020h,025h,066h,020h,025h,066h,020h,025h,066h,020h,025h,066h
+db 020h,025h,066h,020h,025h,066h,020h,025h,066h,020h,025h,066h,020h,025h,066h,020h
+db 025h,066h,020h,025h,066h,020h,025h,066h,020h,025h,066h,020h,025h,066h,020h,025h
+db 066h,020h,025h,066h,020h,025h,066h,020h,025h,066h,020h,025h,066h,020h,025h,066h
+db 020h,025h,066h,00h,00h,00h,00h,00h
+aFFFFFFFFFFFF_0:
+db 025h,066h,020h,025h,066h,020h,025h,066h,020h,025h,066h,020h,025h,066h,020h,025h
+db 066h,020h,025h,066h,020h,025h,066h,020h,025h,066h,020h,025h,066h,020h,025h,066h
+db 020h,025h,066h,020h,025h,066h,020h,025h,066h,020h,025h,066h,020h,025h,066h,020h
+db 025h,066h,020h,025h,066h,020h,025h,066h,020h,025h,066h,020h,025h,066h,020h,025h
+db 066h,020h,025h,066h,020h,025h,066h,020h,025h,066h,020h,025h,066h,020h,025h,066h
+db 020h,025h,066h,020h,025h,064h,00h,00h
+aDataWater_dat:
+db 044h,041h,054h,041h
+unk_87214c:
+db 05Ch,077h,061h,074h
+unk_872150:
+db 065h,072h,02Eh,064h
+unk_872154:
+db 061h,074h
+unk_872156:
+db 00h,00h
+aDataWater1_dat:
+db 044h,041h,054h,041h
+unk_87215c:
+db 05Ch,077h,061h,074h
+unk_872160:
+db 065h,072h,031h,02Eh
+unk_872164:
+db 064h,061h,074h,00h
+unk_872168:
+db 08Fh,0C2h,035h,03Fh
+unk_87216c:
+db 0A6h,09Bh,0C4h,03Ch
+unk_872170:
+db 0DBh,0Fh,049h,03Ah
+unk_872174:
+db 0DBh,0Fh,0C9h,03Ah
+unk_872178:
+db 0Ah,0D7h,0A3h,03Bh
+unk_87217c:
+db 066h,066h,066h,040h
+unk_872180:
+db 00h,00h,048h,042h
+unk_872184:
+db 00h,00h,07Ah,044h
+unk_872188:
+db 00h,00h,016h,043h
+unk_87218c:
+db 0CDh,0CCh,04Ch,03Eh
+unk_872190:
+db 042h,060h,065h,0BBh
+unk_872194:
+db 00h,00h,00h,03Fh
+unk_872198:
+db 0F6h,028h,07Ch,03Fh,00h,00h,00h,00h
+_ZTV5CBoat:
+dd offset _ZN5CBoatD0Ev
+dd offset _ZN7CEntity3AddERK5CRect
+dd offset _ZN9CPhysical3AddEv
+dd offset _ZN9CPhysical6RemoveEv
+dd offset _ZN7CEntity11SetIsStaticEb
+dd offset _ZN5CBoat13SetModelIndexEj
+dd offset _ZN7CEntity21SetModelIndexNoCreateEj
+dd offset _ZN7CEntity14CreateRwObjectEv
+dd offset _ZN8CVehicle14DeleteRwObjectEv
+dd offset _ZNK9CPhysical12GetBoundRectEv
+dd offset _ZN5CBoat14ProcessControlEv
+dd offset _ZN9CPhysical16ProcessCollisionEv
+dd offset _ZN9CPhysical12ProcessShiftEv
+dd offset _ZN9CPhysical13TestCollisionEb
+dd offset _ZN5CBoat8TeleportE7CVectorh
+dd offset _ZN8CVehicle30SpecialEntityPreCollisionStuffEP9CPhysicalbRbS2_S2_S2_
+dd offset _ZN8CVehicle31SpecialEntityCalcCollisionStepsERbS0_
+dd offset _ZN5CBoat9PreRenderEv
+dd offset _ZN5CBoat6RenderEv
+dd offset _ZN8CVehicle13SetupLightingEv
+dd offset _ZN8CVehicle14RemoveLightingEb
+dd offset _ZN8CVehicle30FlagToDestroyWhenNextProcessedEv
+dd offset _ZN9CPhysical22ProcessEntityCollisionEP7CEntityP9CColPoint
+dd offset _ZN8CVehicle28ProcessControlCollisionCheckEb
+dd offset _ZN5CBoat20ProcessControlInputsEh
+dd offset _ZN5CBoat25GetComponentWorldPositionEiR7CVector
+dd offset _ZNK5CBoat18IsComponentPresentEi
+dd offset _ZN8CVehicle8OpenDoorEP4CPedi6eDoorsfb
+dd offset _ZN5CBoat15ProcessOpenDoorEP4CPedjjjf
+dd offset _ZNK8CVehicle22GetDooorAngleOpenRatioEj
+dd offset _ZNK8CVehicle22GetDooorAngleOpenRatioE6eDoors
+dd offset _ZNK8CVehicle11IsDoorReadyEj
+dd offset _ZNK8CVehicle11IsDoorReadyE6eDoors
+dd offset _ZNK8CVehicle15IsDoorFullyOpenEj
+dd offset _ZNK8CVehicle15IsDoorFullyOpenE6eDoors
+dd offset _ZNK8CVehicle12IsDoorClosedEj
+dd offset _ZNK8CVehicle12IsDoorClosedE6eDoors
+dd offset _ZNK8CVehicle13IsDoorMissingEj
+dd offset _ZNK8CVehicle13IsDoorMissingE6eDoors
+dd offset _ZNK8CVehicle12IsOpenTopCarEv
+dd offset _ZN8CVehicle19RemoveRefsToVehicleEP7CEntity
+dd offset _ZN5CBoat9BlowUpCarEP7CEntityh
+dd offset _ZN8CVehicle25BlowUpCarCutSceneNoExtrasEbbbb
+dd offset _ZN8CVehicle18SetUpWheelColModelEP9CColModel
+dd offset _ZN8CVehicle9BurstTyreEhb
+dd offset _ZN8CVehicle22IsRoomForPedToLeaveCarEjP7CVector
+dd offset _ZN8CVehicle19ProcessDrivingAnimsEP4CPedh
+dd offset _ZN8CVehicle15GetRideAnimDataEv
+dd offset _ZN8CVehicle20SetupSuspensionLinesEv
+dd offset _ZN8CVehicle23AddMovingCollisionSpeedER7CVector
+dd offset _ZN8CVehicle3FixEv
+dd offset _ZN8CVehicle20SetupDamageAfterLoadEv
+dd offset _ZN8CVehicle26DoBurstAndSoftGroundRatiosEv
+dd offset _ZNK8CVehicle18GetHeightAboveRoadEv
+dd offset _ZN8CVehicle11PlayCarHornEv
+dd offset _ZN8CVehicle19GetNumContactWheelsEv
+dd offset _ZN8CVehicle13VehicleDamageEftP7CEntityP7CVectorS3_11eWeaponType
+dd offset _ZNK8CVehicle16CanPedStepOutCarEb
+dd offset _ZNK8CVehicle16CanPedJumpOutCarEP4CPed
+dd offset _ZN8CVehicle14GetTowHitchPosER7CVectorbPS_
+dd offset _ZN8CVehicle12GetTowBarPosER7CVectorbPS_
+dd offset _ZN8CVehicle10SetTowLinkEPS_b
+dd offset _ZN8CVehicle12BreakTowLinkEv
+dd offset _ZN8CVehicle14FindWheelWidthEb
+dd offset _ZN8CVehicle4SaveEv
+dd offset _ZN8CVehicle4LoadEv
+aRudderAngle3_2f:
+db 052h,075h,064h,064h,065h,072h,020h,041h,06Eh,067h,06Ch,065h,020h,020h,025h,033h
+db 02Eh,032h,066h,00h
+aThrust3_2f:
+db 054h,068h,072h,075h,073h,074h,020h,025h,033h,02Eh,032h,066h,00h,00h,00h,00h
+aBoat_prop:
+db 062h,06Fh,061h,074h,05Fh,070h,072h,06Fh,070h,00h,00h,00h
+unk_8722d8:
+db 083h,0F9h,0A2h,040h
+unk_8722dc:
+db 0Ah,0D7h,0A3h,03Bh
+unk_8722e0:
+db 066h,066h,066h,040h
+unk_8722e4:
+db 00h,00h,048h,042h
+unk_8722e8:
+db 060h,0Bh,036h,03Fh
+unk_8722ec:
+db 0Ah,0D7h,0A3h,03Bh
+unk_8722f0:
+db 066h,066h,066h,040h
+unk_8722f4:
+db 00h,00h,048h,042h
+unk_8722f8:
+db 0Ah,0D7h,0A3h,03Bh
+unk_8722fc:
+db 066h,066h,066h,040h
+unk_872300:
+db 00h,00h,048h,042h
+unk_872304:
+db 06Fh,012h,083h,03Ah
+unk_872308:
+db 06Fh,012h,03h,03Bh
+unk_87230c:
+db 0ECh,051h,078h,03Fh
+unk_872310:
+db 048h,0E1h,07Ah,03Fh
+unk_872314:
+db 01Fh,085h,06Bh,03Fh
+unk_872318:
+db 0ECh,051h,078h,03Fh
+unk_87231c:
+db 048h,0E1h,07Ah,03Fh
+unk_872320:
+db 033h,033h,073h,03Fh
+unk_872324:
+db 08Fh,0C2h,075h,03Dh
+unk_872328:
+db 0CDh,0CCh,0CCh,03Ch
+unk_87232c:
+db 00h,00h,00h,00h
+unk_872330:
+db 0Ah,0D7h,0A3h,03Ch
+unk_872334:
+db 0CDh,0CCh,04Ch,03Dh
+unk_872338:
+db 0Ah,0D7h,023h,03Ch
+unk_87233c:
+db 0CDh,0CCh,0CCh,03Dh
+unk_872340:
+db 066h,066h,066h,040h
+unk_872344:
+db 00h,00h,048h,042h
+unk_872348:
+db 00h,00h,07Ah,044h
+unk_87234c:
+db 0Ah,0D7h,0A3h,03Bh
+unk_872350:
+db 054h,055h,055h,055h,055h,055h,0C5h,03Fh
+unk_872358:
+db 0Ah,0D7h,0A3h,03Bh
+unk_87235c:
+db 066h,066h,066h,040h
+unk_872360:
+db 00h,00h,048h,042h
+unk_872364:
+db 00h,00h,07Ah,044h
+unk_872368:
+db 00h,040h,01Ch,044h,00h,00h,00h,00h
+_ZTV6CTrain:
+dd offset _ZN6CTrainD0Ev
+dd offset _ZN7CEntity3AddERK5CRect
+dd offset _ZN9CPhysical3AddEv
+dd offset _ZN9CPhysical6RemoveEv
+dd offset _ZN7CEntity11SetIsStaticEb
+dd offset _ZN6CTrain13SetModelIndexEj
+dd offset _ZN7CEntity21SetModelIndexNoCreateEj
+dd offset _ZN7CEntity14CreateRwObjectEv
+dd offset _ZN8CVehicle14DeleteRwObjectEv
+dd offset _ZNK9CPhysical12GetBoundRectEv
+dd offset _ZN6CTrain14ProcessControlEv
+dd offset _ZN9CPhysical16ProcessCollisionEv
+dd offset _ZN9CPhysical12ProcessShiftEv
+dd offset _ZN9CPhysical13TestCollisionEb
+dd offset _ZN6CTrain8TeleportE7CVectorh
+dd offset _ZN8CVehicle30SpecialEntityPreCollisionStuffEP9CPhysicalbRbS2_S2_S2_
+dd offset _ZN8CVehicle31SpecialEntityCalcCollisionStepsERbS0_
+dd offset _ZN6CTrain9PreRenderEv
+dd offset _ZN6CTrain6RenderEv
+dd offset _ZN8CVehicle13SetupLightingEv
+dd offset _ZN8CVehicle14RemoveLightingEb
+dd offset _ZN8CVehicle30FlagToDestroyWhenNextProcessedEv
+dd offset _ZN9CPhysical22ProcessEntityCollisionEP7CEntityP9CColPoint
+dd offset _ZN8CVehicle28ProcessControlCollisionCheckEb
+dd offset _ZN8CVehicle20ProcessControlInputsEh
+dd offset _ZN8CVehicle25GetComponentWorldPositionEiR7CVector
+dd offset _ZNK8CVehicle18IsComponentPresentEi
+dd offset _ZN6CTrain8OpenDoorEP4CPedi6eDoorsfb
+dd offset _ZN8CVehicle15ProcessOpenDoorEP4CPedjjjf
+dd offset _ZNK6CTrain22GetDooorAngleOpenRatioEj
+dd offset _ZNK6CTrain22GetDooorAngleOpenRatioE6eDoors
+dd offset _ZNK8CVehicle11IsDoorReadyEj
+dd offset _ZNK8CVehicle11IsDoorReadyE6eDoors
+dd offset _ZNK8CVehicle15IsDoorFullyOpenEj
+dd offset _ZNK8CVehicle15IsDoorFullyOpenE6eDoors
+dd offset _ZNK8CVehicle12IsDoorClosedEj
+dd offset _ZNK8CVehicle12IsDoorClosedE6eDoors
+dd offset _ZNK8CVehicle13IsDoorMissingEj
+dd offset _ZNK8CVehicle13IsDoorMissingE6eDoors
+dd offset _ZNK8CVehicle12IsOpenTopCarEv
+dd offset _ZN8CVehicle19RemoveRefsToVehicleEP7CEntity
+dd offset _ZN8CVehicle9BlowUpCarEP7CEntityh
+dd offset _ZN8CVehicle25BlowUpCarCutSceneNoExtrasEbbbb
+dd offset _ZN8CVehicle18SetUpWheelColModelEP9CColModel
+dd offset _ZN8CVehicle9BurstTyreEhb
+dd offset _ZN6CTrain22IsRoomForPedToLeaveCarEjP7CVector
+dd offset _ZN8CVehicle19ProcessDrivingAnimsEP4CPedh
+dd offset _ZN8CVehicle15GetRideAnimDataEv
+dd offset _ZN8CVehicle20SetupSuspensionLinesEv
+dd offset _ZN8CVehicle23AddMovingCollisionSpeedER7CVector
+dd offset _ZN8CVehicle3FixEv
+dd offset _ZN8CVehicle20SetupDamageAfterLoadEv
+dd offset _ZN8CVehicle26DoBurstAndSoftGroundRatiosEv
+dd offset _ZNK8CVehicle18GetHeightAboveRoadEv
+dd offset _ZN8CVehicle11PlayCarHornEv
+dd offset _ZN8CVehicle19GetNumContactWheelsEv
+dd offset _ZN8CVehicle13VehicleDamageEftP7CEntityP7CVectorS3_11eWeaponType
+dd offset _ZNK8CVehicle16CanPedStepOutCarEb
+dd offset _ZNK8CVehicle16CanPedJumpOutCarEP4CPed
+dd offset _ZN8CVehicle14GetTowHitchPosER7CVectorbPS_
+dd offset _ZN8CVehicle12GetTowBarPosER7CVectorbPS_
+dd offset _ZN8CVehicle10SetTowLinkEPS_b
+dd offset _ZN8CVehicle12BreakTowLinkEv
+dd offset _ZN8CVehicle14FindWheelWidthEb
+dd offset _ZN8CVehicle4SaveEv
+dd offset _ZN8CVehicle4LoadEv
+aFFFD:
+db 025h,066h,020h,025h,066h,020h,025h,066h,020h,025h,064h,00h
+aProcessed:
+db 070h,072h,06Fh,063h,065h,073h,073h,065h,064h,00h,00h,00h
+unk_872490:
+db 0C5h,020h,080h,03Fh
+aDataPathsTra_2:
+db 064h,061h,074h,061h,05Ch,070h,061h,074h,068h,073h,05Ch,074h,072h,061h,063h,06Bh
+db 073h,034h,02Eh,064h,061h,074h,00h,00h
+aDataPathsTra_1:
+db 064h,061h,074h,061h,05Ch,070h,061h,074h,068h,073h,05Ch,074h,072h,061h,063h,06Bh
+db 073h,032h,02Eh,064h,061h,074h,00h,00h
+aDataPathsTra_0:
+db 064h,061h,074h,061h,05Ch,070h,061h,074h,068h,073h,05Ch,074h,072h,061h,063h,06Bh
+db 073h,033h,02Eh,064h,061h,074h,00h,00h
+aDataPathsTrack:
+db 064h,061h,074h,061h,05Ch,070h,061h,074h,068h,073h,05Ch,074h,072h,061h,063h,06Bh
+db 073h,02Eh,064h,061h,074h,00h,00h,00h
+unk_8724f4:
+db 00h,0C0h,0DAh,0C4h
+unk_8724f8:
+db 00h,0E0h,0Ah,045h,00h,00h,00h,00h
+unk_872500:
+db 00h,00h,00h,080h,014h,0AEh,0EFh,03Fh
+unk_872508:
+db 00h,00h,00h,0C0h,0F3h,0FDh,0EFh,03Fh
+unk_872510:
+db 0Ah,0D7h,0A3h,03Bh
+unk_872514:
+db 0Ah,0D7h,0A3h,03Bh
+unk_872518:
+db 066h,066h,066h,040h
+unk_87251c:
+db 00h,00h,048h,042h
+unk_872520:
+db 0Ah,0D7h,0A3h,03Bh
+unk_872524:
+db 066h,066h,066h,040h
+unk_872528:
+db 00h,00h,048h,042h
+unk_87252c:
+db 0DBh,0Fh,049h,03Bh
+unk_872530:
+db 0DFh,04Fh,055h,040h
+unk_872534:
+db 0AAh,0F1h,02Eh,040h
+unk_872538:
+db 05h,0F4h,06Bh,03Ah
+aPlateback3:
+db 070h,06Ch,061h,074h,065h,062h,061h,063h,06Bh,033h,00h,00h
+aPlateback2:
+db 070h,06Ch,061h,074h,065h,062h,061h,063h,06Bh,032h,00h,00h
+aPlateback1:
+db 070h,06Ch,061h,074h,065h,062h,061h,063h,06Bh,031h,00h,00h
+aPlatecharset:
+db 070h,06Ch,061h,074h,065h,063h,068h,061h,072h,073h,065h,074h,00h,00h,00h,00h
+unk_872570:
+db 00h,00h,010h,0C1h
+unk_872574:
+db 00h,00h,0B8h,0C1h
+aCarpback:
+db 063h,061h,072h,070h,062h,061h,063h,06Bh,00h,00h,00h,00h
+aCarplate:
+db 063h,061h,072h,070h,06Ch,061h,074h,065h,00h,00h,00h,00h
+aRoadsignfont:
+db 072h,06Fh,061h,064h,073h,069h,067h,06Eh,066h,06Fh,06Eh,074h,00h,00h,00h,00h
+unk_8725a0:
+db 00h,00h,00h,00h,00h,00h,0F8h,0BFh
+unk_8725a8:
+db 0Fh,015h,087h,036h
+unk_8725ac:
+db 00h,024h,074h,048h
+unk_8725b0:
+db 0Ah,0D7h,0A3h,03Bh
+unk_8725b4:
+db 0Ah,0D7h,0A3h,03Bh
+unk_8725b8:
+db 0Ah,0D7h,0A3h,03Bh
+aSkin:
+db 073h,06Bh,069h,06Eh,00h,00h,00h,00h
+aModelsGenericP:
+db 06Dh,06Fh,064h,065h,06Ch,073h,05Ch,067h,065h,06Eh,065h,072h,069h,063h,05Ch,070h
+db 06Ch,061h,079h,065h,072h,02Eh,062h,06Dh,070h,00h,00h,00h
+aSkinsS_bmp:
+db 073h,06Bh,069h,06Eh,073h,05Ch,025h,073h,02Eh,062h,06Dh,070h,00h,00h,00h,00h
+unk_8725f0:
+db 024h,024h,022h,022h,00h,00h,00h,00h
+unk_8725f8:
+db 0Ah,0D7h,0A3h,03Bh,00h,00h,00h,00h
+unk_872600:
+db 01Fh,085h,0EBh,051h,0B8h,01Eh,029h,03Fh
+unk_872608:
+db 089h,088h,08h,03Eh
+unk_87260c:
+db 00h,00h,0F0h,040h
+unk_872610:
+db 01Fh,085h,0EBh,051h,0B8h,01Eh,049h,03Fh
+unk_872618:
+db 00h,00h,00h,00h,00h,00h,0F0h,041h
+unk_872620:
+db 0Ah,0D7h,0A3h,03Bh
+unk_872624:
+db 066h,066h,066h,040h
+unk_872628:
+db 00h,00h,048h,042h
+unk_87262c:
+db 00h,00h,050h,042h
+aErrorSubraster:
+db 045h,072h,072h,06Fh,072h,020h,073h,075h,062h,072h,061h,073h,074h,065h,072h,069h
+db 06Eh,067h,0Ah,00h
+aGalleryGallery:
+db 047h,061h,06Ch,06Ch,065h,072h,079h,05Ch,067h,061h,06Ch,06Ch,065h,072h,079h,025h
+db 064h,02Eh,06Ah,070h,067h,00h,00h,00h
+unk_87265c:
+db 0ABh,0AAh,02Ah,03Dh
+unk_872660:
+db 00h,00h,038h,043h
+unk_872664:
+db 0Ah,0D7h,0A3h,03Bh
+unk_872668:
+db 066h,066h,066h,040h
+unk_87266c:
+db 00h,00h,048h,042h
+unk_872670:
+db 00h,00h,00h,03Fh
+unk_872674:
+db 0Ah,0D7h,0A3h,03Bh
+unk_872678:
+db 066h,066h,066h,040h
+unk_87267c:
+db 00h,00h,048h,042h,0FFh,00h,00h,0FFh
+aLamp_shad_64:
+db 06Ch,061h,06Dh,070h,05Fh,073h,068h,061h,064h,05Fh,036h,034h,00h,00h,00h,00h
+aWincrack_32:
+db 077h,069h,06Eh,063h,072h,061h,063h,06Bh,05Fh,033h,032h,00h
+aHandman:
+db 068h,061h,06Eh,064h,06Dh,061h,06Eh,00h
+aBloodpool_64:
+db 062h,06Ch,06Fh,06Fh,064h,070h,06Fh,06Fh,06Ch,05Fh,036h,034h,00h,00h,00h,00h
+aHeadlight1:
+db 068h,065h,061h,064h,06Ch,069h,067h,068h,074h,031h,00h,00h
+aHeadlight:
+db 068h,065h,061h,064h,06Ch,069h,067h,068h,074h,00h,00h,00h
+aShad_exp:
+db 073h,068h,061h,064h,05Fh,065h,078h,070h,00h,00h,00h,00h
+aShad_rcbaron:
+db 073h,068h,061h,064h,05Fh,072h,063h,062h,061h,072h,06Fh,06Eh,00h,00h,00h,00h
+aShad_bike:
+db 073h,068h,061h,064h,05Fh,062h,069h,06Bh,065h,00h,00h,00h
+aShad_heli:
+db 073h,068h,061h,064h,05Fh,068h,065h,06Ch,069h,00h,00h,00h
+aShad_ped:
+db 073h,068h,061h,064h,05Fh,070h,065h,064h,00h,00h,00h,00h
+aShad_car:
+db 073h,068h,061h,064h,05Fh,063h,061h,072h,00h,00h,00h,00h
+unk_87271c:
+db 071h,03Dh,08Ah,03Eh
+unk_872720:
+db 042h,060h,0E5h,03Ch
+unk_872724:
+db 0ECh,051h,078h,03Fh
+unk_872728:
+db 085h,0EBh,011h,03Fh
+unk_87272c:
+db 0CDh,0CCh,0Ch,040h
+unk_872730:
+db 00h,00h,0A2h,043h
+unk_872734:
+db 00h,00h,090h,043h
+unk_872738:
+db 00h,00h,0A2h,047h
+unk_87273c:
+db 00h,00h,0A2h,046h
+unk_872740:
+db 039h,08Eh,0E3h,03Dh
+unk_872744:
+db 00h,00h,0A2h,041h
+unk_872748:
+db 00h,040h,036h,044h
+unk_87274c:
+db 0Ah,0D7h,0A3h,03Bh
+unk_872750:
+db 0Ah,0D7h,0A3h,03Bh
+unk_872754:
+db 066h,066h,066h,040h
+unk_872758:
+db 00h,00h,048h,042h,08Bh,08h,08Ch,092h,0B9h,076h,06Bh,04Ch,0A5h,036h,0A5h,090h
+db 085h,038h,076h,0CDh,0F5h,049h,073h,0BDh,0F1h,014h,0E4h,042h,09Ch,079h,097h,023h
+db 080h,0DBh,040h,0C0h,0CAh,0EBh,06Eh,0B9h,026h,0B3h,0A5h,04Eh,088h,02Fh,02Fh,0F5h
+db 0BAh,0E0h,021h,0DDh,09Ah,09Ch,068h,0Eh,03Dh,05h,0A0h,044h,09Dh,092h,0DBh,0Eh
+db 03Dh,075h,0Fh,086h,0C7h,0EAh,0EEh,08Ah,0F9h,05h,0D4h,044h,0B5h,091h,00h,0Bh
+db 0Dh,0F1h,0CBh,095h,0FAh,0AAh,08Ah,04Bh,0Fh,014h,0BAh,042h,091h,031h,059h,07Eh
+db 0AFh,0AAh,02Eh,0ADh,068h,0B9h,0E5h,03Eh,0CAh,02Ah,034h,04Ch,08Bh,0B5h,07Eh,0Ch
+db 03Dh,019h,0B7h,050h,075h,0D5h,0CDh,0E4h,066h,028h,01h,04Fh,0B1h,02Eh,07Eh,0ECh
+db 0E1h,0ECh,093h,058h,0FAh,01Ch,021h,0B4h,0B9h,051h,09Fh,04Ah,0ABh,078h,0DBh,099h
+db 0B2h,0BBh,067h,08Eh,07Bh,0BBh,036h,01Bh,0B7h,09h,0Ah,041h,0B4h,045h,07Dh,014h
+db 030h,0D7h,0B3h,03Fh,0DFh,0E5h,085h,073h,0E8h,08Fh,0D5h,041h,086h,0B6h,0D7h,0B4h
+db 085h,047h,0B6h,0CFh,0DAh,0E8h,0D9h,01Dh,077h,01Ch,040h,04Dh,0B0h,0CFh,098h,0FEh
+db 0FDh,0FFh,095h,012h
+unk_87281c:
+db 0Ah,0D7h,0A3h,03Bh
+unk_872820:
+db 0CEh,0CCh,0CCh,03Eh
+unk_872824:
+db 0D0h,0CCh,0CCh,03Dh
+unk_872828:
+db 0C3h,0F5h,0C8h,040h
+unk_87282c:
+db 0Ah,0D7h,0A3h,03Bh
+unk_872830:
+db 066h,066h,066h,040h
+unk_872834:
+db 00h,00h,048h,042h
+unk_872838:
+db 034h,033h,033h,03Fh
+unk_87283c:
+db 00h,00h,0E8h,042h
+aCloudhigh:
+db 063h,06Ch,06Fh,075h,064h,068h,069h,067h,068h,00h,00h,00h
+aCloudhighm:
+db 063h,06Ch,06Fh,075h,064h,068h,069h,067h,068h,06Dh,00h,00h
+aLunar:
+db 06Ch,075h,06Eh,061h,072h,00h,00h,00h
+maskName:
+db 06Ch,075h,06Eh,061h,072h,06Dh,00h,00h
+aCloudmasked:
+db 063h,06Ch,06Fh,075h,064h,06Dh,061h,073h,06Bh,065h,064h,00h
+aCloud1:
+db 063h,06Ch,06Fh,075h,064h,031h,00h,00h
+unk_87287c:
+db 08h,021h,04h,03Dh
+unk_872880:
+db 00h,00h,0B8h,0C2h
+unk_872884:
+db 0Ah,0D7h,0A3h,03Bh
+unk_872888:
+db 066h,066h,066h,040h
+unk_87288c:
+db 00h,00h,048h,042h
+unk_872890:
+db 00h,080h,022h,0C5h
+unk_872894:
+db 00h,0E0h,021h,045h
+unk_872898:
+db 00h,00h,0A0h,0BEh
+unk_87289c:
+db 0Ah,0D7h,0A3h,03Bh
+aUnprop:
+db 05Bh,055h,04Eh,050h,052h,04Fh,050h,05Dh,00h,00h,00h,00h
+aDDDDDDDD:
+db 025h,064h,020h,020h,025h,064h,020h,020h,025h,064h,020h,020h,025h,064h,020h,020h
+db 025h,064h,020h,020h,025h,064h,020h,020h,025h,064h,020h,020h,025h,064h,00h,00h
+aProp:
+db 05Bh,050h,052h,04Fh,050h,05Dh,00h,00h
+aReplacement_sp:
+db 05Bh,052h,045h,050h,04Ch,041h,043h,045h,04Dh,045h,04Eh,054h,05Fh,053h,050h,041h
+db 043h,045h,05Fh,043h,048h,041h,052h,05Dh,00h,00h,00h,00h
+aFont_id:
+db 05Bh,046h,04Fh,04Eh,054h,05Fh,049h,044h,05Dh,00h,00h,00h
+aTotal_fonts:
+db 05Bh,054h,04Fh,054h,041h,04Ch,05Fh,046h,04Fh,04Eh,054h,053h,05Dh,00h,00h,00h
+aDataFonts_dat:
+db 044h,041h,054h,041h,05Ch,046h,04Fh,04Eh,054h,053h,02Eh,044h,041h,054h,00h,00h
+unk_87291c:
+db 014h,03Fh,046h,03Ch
+unk_872920:
+db 027h,0A0h,09h,03Bh,00h,00h,00h,00h
+unk_872928:
+db 00h,00h,00h,00h,00h,00h,0B4h,03Fh
+aC_0:
+db 07Eh,025h,063h,07Eh,00h,00h,00h,00h
+unk_872938:
+db 0Ah,0D7h,0A3h,03Bh
+unk_87293c:
+db 066h,066h,066h,040h
+unk_872940:
+db 00h,00h,048h,042h
+unk_872944:
+db 00h,00h,06Bh,043h
+unk_872948:
+db 0Ah,0D7h,0A3h,03Bh
+unk_87294c:
+db 066h,066h,066h,040h
+unk_872950:
+db 00h,00h,048h,042h
+aCDS:
+db 025h,063h,025h,064h,020h,025h,073h,00h
+aDataGridref_da:
+db 044h,041h,054h,041h,05Ch,047h,052h,049h,044h,052h,045h,046h,02Eh,044h,041h,054h
+db 00h,00h,00h,00h
+unk_872970:
+db 0Ah,0D7h,0A3h,03Bh
+unk_872974:
+db 0Ah,0D7h,0A3h,03Bh
+unk_872978:
+db 0Ah,0D7h,0A3h,03Bh
+unk_87297c:
+db 066h,066h,066h,040h
+unk_872980:
+db 00h,00h,048h,042h
+unk_872984:
+db 0Ah,0D7h,0A3h,03Bh
+unk_872988:
+db 066h,066h,066h,040h
+unk_87298c:
+db 00h,00h,048h,042h
+unk_872990:
+db 0Ah,0D7h,0A3h,03Bh
+unk_872994:
+db 066h,066h,066h,040h
+unk_872998:
+db 00h,00h,048h,042h
+aParticleskid:
+db 070h,061h,072h,074h,069h,063h,06Ch,065h,073h,06Bh,069h,064h,00h,00h,00h,00h
+unk_8729ac:
+db 0ECh,051h,0A0h,040h
+unk_8729b0:
+db 0Ah,0D7h,0A3h,03Bh
+unk_8729b4:
+db 066h,066h,066h,040h
+unk_8729b8:
+db 00h,00h,048h,042h
+aDone:
+db 044h,06Fh,06Eh,065h,00h,00h,00h,00h
+aDiamond_3:
+db 064h,069h,061h,06Dh,06Fh,06Eh,064h,05Fh,033h,00h,00h,00h
+aHoop:
+db 068h,06Fh,06Fh,070h,00h,00h,00h,00h
+aCylinder:
+db 063h,079h,06Ch,069h,06Eh,064h,065h,072h,00h,00h,00h,00h
+unk_8729e4:
+db 0C9h,053h,02h,03Dh
+unk_8729e8:
+db 00h,0FFh,07Fh,047h
+unk_8729ec:
+db 00h,0C0h,07Ah,044h
+unk_8729f0:
+db 00h,00h,028h,0C2h
+unk_8729f4:
+db 00h,00h,058h,043h
+unk_8729f8:
+db 0DBh,0Fh,0C9h,039h
+unk_8729fc:
+db 09Ah,029h,084h,044h
+unk_872a00:
+db 09Ah,029h,09Ch,044h
+aFinishflag:
+db 066h,069h,06Eh,069h,073h,068h,046h,06Ch,061h,067h,00h,00h
+unk_872a10:
+db 0Ah,0D7h,0A3h,03Bh
+aD_0:
+db 025h,064h,025h,025h,00h,00h,00h,00h
+unk_872a1c:
+db 0Ah,0D7h,0A3h,03Bh
+unk_872a20:
+db 066h,066h,066h,040h
+unk_872a24:
+db 00h,00h,048h,042h
+unk_872a28:
+db 0CDh,0CCh,0CCh,03Dh
+unk_872a2c:
+db 0CDh,0CCh,0CCh,03Dh
+unk_872a30:
+db 0C3h,0B8h,0B2h,03Eh
+unk_872a34:
+db 0C3h,0B8h,0B2h,0BEh
+unk_872a38:
+db 092h,0Ah,086h,03Eh
+unk_872a3c:
+db 0AAh,061h,01Ch,03Fh
+unk_872a40:
+db 0C3h,0B8h,032h,0BEh
+unk_872a44:
+db 09h,098h,0C4h,03Eh
+unk_872a48:
+db 0CDh,0CCh,04Ch,03Dh
+unk_872a4c:
+db 0Ah,0D7h,0A3h,03Ch
+unk_872a50:
+db 09Ah,099h,099h,03Fh
+unk_872a54:
+db 00h,00h,00h,040h
+unk_872a58:
+db 00h,00h,00h,03Fh
+unk_872a5c:
+db 0CDh,0CCh,0CCh,03Eh
+_ZTV25CAEWaterCannonAudioEntity:
+dd offset _ZN25CAEWaterCannonAudioEntity16UpdateParametersEP8CAESounds
+unk_872a64:
+db 0CCh,0CCh,0CCh,03Fh
+unk_872a68:
+db 0Ah,0D7h,0A3h,03Bh
+unk_872a6c:
+db 066h,066h,066h,040h
+unk_872a70:
+db 00h,00h,048h,042h
+_vmt_872A74:
+dd offset sub_505a00
+unk_872a78:
+db 00h,0C0h,0B2h,044h
+unk_872a7c:
+db 00h,00h,011h,0C4h
+unk_872a80:
+db 00h,0C0h,0B2h,0C4h
+unk_872a84:
+db 00h,00h,0A0h,044h
+unk_872a88:
+db 00h,080h,054h,0C4h
+unk_872a8c:
+db 00h,080h,063h,044h
+unk_872a90:
+db 0Ah,0D7h,0A3h,03Bh
+unk_872a94:
+db 0Ah,0D7h,0A3h,03Bh
+unk_872a98:
+db 0Ah,0D7h,0A3h,03Bh
+unk_872a9c:
+db 066h,066h,066h,040h
+unk_872aa0:
+db 00h,00h,048h,042h
+unk_872aa4:
+db 0Ah,0D7h,0A3h,03Bh
+unk_872aa8:
+db 023h,00h,00h,00h
+a5dk:
+db 0Ah,025h,035h,064h,04Bh,03Ah,00h,00h
+aHeap_txt:
+db 068h,065h,061h,070h,02Eh,074h,078h,074h,00h,00h,00h,00h
+unk_872ac0:
+db 0Ah,0D7h,0A3h,03Bh
+unk_872ac4:
+db 0Ah,0D7h,0A3h,03Bh
+aDataCaps_dat:
+db 044h,041h,054h,041h,05Ch,043h,041h,050h,053h,02Eh,044h,041h,054h,00h,00h,00h
+unk_872ad8:
+db 0CDh,0CCh,0CCh,0CCh,0CCh,0CCh,0DCh,03Fh
+unk_872ae0:
+db 00h,00h,078h,043h
+unk_872ae4:
+db 00h,00h,0DCh,043h
+unk_872ae8:
+db 0Ah,0D7h,0A3h,03Bh
+unk_872aec:
+db 02Ah,00h,00h,00h
+aTexdictionary:
+db 054h,065h,078h,044h,069h,063h,074h,069h,06Fh,06Eh,061h,072h,079h,00h,00h,00h
+unk_872b00:
+db 0Ah,0D7h,0A3h,03Bh
+unk_872b04:
+db 066h,066h,066h,040h
+unk_872b08:
+db 00h,00h,048h,042h
+unk_872b0c:
+db 0Ah,0D7h,0A3h,03Bh
+unk_872b10:
+db 066h,066h,066h,040h
+unk_872b14:
+db 00h,00h,048h,042h
+aLegr:
+db 04Ch,065h,067h,052h,00h,00h,00h,00h
+aLegl:
+db 04Ch,065h,067h,04Ch,00h,00h,00h,00h
+aUarmr:
+db 055h,041h,072h,06Dh,052h,00h,00h,00h
+aUarml:
+db 055h,041h,072h,06Dh,04Ch,00h,00h,00h
+aMidsection:
+db 04Dh,069h,064h,053h,065h,063h,074h,069h,06Fh,06Eh,00h,00h
+aChest:
+db 043h,068h,065h,073h,074h,00h,00h,00h
+unk_872b4c:
+db 0Ah,0D7h,0A3h,03Bh
+unk_872b50:
+db 066h,066h,066h,040h
+unk_872b54:
+db 00h,00h,048h,042h
+unk_872b58:
+db 00h,00h,017h,043h
+unk_872b5c:
+db 0Ah,0D7h,0A3h,03Bh
+unk_872b60:
+db 066h,066h,066h,040h
+unk_872b64:
+db 00h,00h,048h,042h
+unk_872b68:
+db 00h,00h,0AFh,045h
+unk_872b6c:
+db 00h,0C0h,0DAh,045h
+aExplosion_tiny:
+db 065h,078h,070h,06Ch,06Fh,073h,069h,06Fh,06Eh,05Fh,074h,069h,06Eh,079h,00h,00h
+aExplosion_larg:
+db 065h,078h,070h,06Ch,06Fh,073h,069h,06Fh,06Eh,05Fh,06Ch,061h,072h,067h,065h,00h
+aExplosion_medi:
+db 065h,078h,070h,06Ch,06Fh,073h,069h,06Fh,06Eh,05Fh,06Dh,065h,064h,069h,075h,06Dh
+db 00h,00h,00h,00h
+aExplosion_molo:
+db 065h,078h,070h,06Ch,06Fh,073h,069h,06Fh,06Eh,05Fh,06Dh,06Fh,06Ch,06Fh,074h,06Fh
+db 076h,00h,00h,00h
+aExplosion_smal:
+db 065h,078h,070h,06Ch,06Fh,073h,069h,06Fh,06Eh,05Fh,073h,06Dh,061h,06Ch,06Ch,00h
+aExplosion_fuel:
+db 065h,078h,070h,06Ch,06Fh,073h,069h,06Fh,06Eh,05Fh,066h,075h,065h,06Ch,05Fh,063h
+db 061h,072h,00h,00h
+unk_872bdc:
+db 0Ah,0D7h,0A3h,03Bh
+unk_872be0:
+db 066h,066h,066h,040h
+unk_872be4:
+db 00h,00h,048h,042h
+aCodeprj:
+db 043h,04Fh,044h,045h,050h,052h,04Ah,00h
+aTeargasad:
+db 074h,065h,061h,072h,067h,061h,073h,041h,044h,00h,00h,00h
+unk_872bfc:
+db 05Ah,0B1h,03Fh,03Ch
+unk_872c00:
+db 066h,066h,01Eh,041h
+unk_872c04:
+db 0Ah,0D7h,0A3h,03Bh
+unk_872c08:
+db 066h,066h,066h,040h
+unk_872c0c:
+db 00h,00h,048h,042h
+unk_872c10:
+db 0Ah,0D7h,0A3h,03Bh
+unk_872c14:
+db 066h,066h,066h,040h
+unk_872c18:
+db 00h,00h,048h,042h
+unk_872c1c:
+db 052h,049h,07Dh,03Fh
+unk_872c20:
+db 0E1h,07Ah,014h,03Eh
+aCamflash:
+db 063h,061h,06Dh,066h,06Ch,061h,073h,068h,00h,00h,00h,00h
+unk_872c30:
+db 00h,0A0h,0Ch,046h
+aExtinguisher_0:
+db 065h,078h,074h,069h
+unk_872c38:
+db 06Eh,067h,075h,069h
+unk_872c3c:
+db 073h,068h,065h,072h
+unk_872c40:
+db 00h,00h,00h,00h
+aSpraycan_0:
+db 073h,070h,072h,061h
+unk_872c48:
+db 079h,063h,061h,06Eh
+unk_872c4c:
+db 00h,00h,00h,00h
+aFlamethrower:
+db 066h,06Ch,061h,06Dh
+unk_872c54:
+db 065h,074h,068h,072h
+unk_872c58:
+db 06Fh,077h,065h,072h
+unk_872c5c:
+db 00h,00h,00h,00h
+unk_872c60:
+db 0Ch,0FAh,08Eh,03Ch
+unk_872c64:
+db 0Ah,0D7h,0A3h,03Fh
+unk_872c68:
+db 0ECh,051h,038h,03Eh
+unk_872c6c:
+db 0AEh,047h,021h,03Fh
+unk_872c70:
+db 02Fh,0BAh,068h,03Fh,00h,00h,00h,00h
+unk_872c78:
+db 00h,00h,00h,00h,00h,040h,060h,040h
+unk_872c80:
+db 00h,00h,00h,00h,00h,00h,054h,040h
+unk_872c88:
+db 09Ah,099h,099h,099h,099h,099h,089h,03Fh
+unk_872c90:
+db 0Ah,0D7h,0A3h,03Bh
+unk_872c94:
+db 066h,066h,066h,040h
+unk_872c98:
+db 00h,00h,048h,042h
+aLockonfire:
+db 06Ch,06Fh,063h,06Bh,06Fh,06Eh,046h,069h,072h,065h,00h,00h
+aLockonfirea:
+db 06Ch,06Fh,063h,06Bh,06Fh,06Eh,046h,069h,072h,065h,041h,00h
+aLockon:
+db 06Ch,06Fh,063h,06Bh,06Fh,06Eh,00h,00h
+aLockona:
+db 06Ch,06Fh,063h,06Bh,06Fh,06Eh,041h,00h
+aTarget256:
+db 074h,061h,072h,067h,065h,074h,032h,035h,036h,00h,00h,00h
+aTarget256m:
+db 074h,061h,072h,067h,065h,074h,032h,035h,036h,06Dh,00h,00h
+unk_872cdc:
+db 0Ah,0D7h,0A3h,03Bh
+unk_872ce0:
+db 066h,066h,066h,040h
+unk_872ce4:
+db 00h,00h,048h,042h
+unk_872ce8:
+db 0Ah,0D7h,023h,03Dh
+aArmour:
+db 041h,052h,04Dh,04Fh,055h,052h,00h,00h
+aParachute_0:
+db 050h,041h,052h,041h,043h,048h,055h,054h,045h,00h,00h,00h
+aInfrared:
+db 049h,04Eh,046h,052h,041h,052h,045h,044h,00h,00h,00h,00h
+aNightvision:
+db 04Eh,049h,047h,048h,054h,056h,049h,053h,049h,04Fh,04Eh,00h
+aExtinguisher:
+db 045h,058h,054h,049h,04Eh,047h,055h,049h,053h,048h,045h,052h,00h,00h,00h,00h
+aSpraycan:
+db 053h,050h,052h,041h,059h,043h,041h,04Eh,00h,00h,00h,00h
+aDetonator:
+db 044h,045h,054h,04Fh,04Eh,041h,054h,04Fh,052h,00h,00h,00h
+aSatchel_charge:
+db 053h,041h,054h,043h,048h,045h,04Ch,05Fh,043h,048h,041h,052h,047h,045h,00h,00h
+aMinigun:
+db 04Dh,049h,04Eh,049h,047h,055h,04Eh,00h
+aFthrower:
+db 046h,054h,048h,052h,04Fh,057h,045h,052h,00h,00h,00h,00h
+aRlauncher_hs:
+db 052h,04Ch,041h,055h,04Eh,043h,048h,045h,052h,05Fh,048h,053h,00h,00h,00h,00h
+aRlauncher:
+db 052h,04Ch,041h,055h,04Eh,043h,048h,045h,052h,00h,00h,00h
+aSniperrifle:
+db 053h,04Eh,049h,050h,045h,052h,052h,049h,046h,04Ch,045h,00h
+aCountryrifle:
+db 043h,04Fh,055h,04Eh,054h,052h,059h,052h,049h,046h,04Ch,045h,00h,00h,00h,00h
+aTec9:
+db 054h,045h,043h,039h,00h,00h,00h,00h
+aM4:
+db 04Dh,034h,00h,00h
+aAk47:
+db 041h,04Bh,034h,037h,00h,00h,00h,00h
+aMp5:
+db 04Dh,050h,035h,00h
+aMicro_uzi:
+db 04Dh,049h,043h,052h,04Fh,05Fh,055h,05Ah,049h,00h,00h,00h
+aSpas12:
+db 053h,050h,041h,053h,031h,032h,00h,00h
+aSawnoff:
+db 053h,041h,057h,04Eh,04Fh,046h,046h,00h
+aShotgun:
+db 053h,048h,04Fh,054h,047h,055h,04Eh,00h
+aDesert_eagle:
+db 044h,045h,053h,045h,052h,054h,05Fh,045h,041h,047h,04Ch,045h,00h,00h,00h,00h
+aPistol_silenced:
+db 050h,049h,053h,054h,04Fh,04Ch,05Fh,053h,049h,04Ch,045h,04Eh,043h,045h,044h,00h
+aPistol:
+db 050h,049h,053h,054h,04Fh,04Ch,00h,00h
+aFreefall_bomb:
+db 046h,052h,045h,045h,046h,041h,04Ch,04Ch,05Fh,042h,04Fh,04Dh,042h,00h,00h,00h
+aRocket_hs:
+db 052h,04Fh,043h,04Bh,045h,054h,05Fh,048h,053h,00h,00h,00h
+aRocket:
+db 052h,04Fh,043h,04Bh,045h,054h,00h,00h
+aMolotov:
+db 04Dh,04Fh,04Ch,04Fh,054h,04Fh,056h,00h
+aTeargas_0:
+db 054h,045h,041h,052h,047h,041h,053h,00h
+aGrenade:
+db 047h,052h,045h,04Eh,041h,044h,045h,00h
+aCane:
+db 043h,041h,04Eh,045h,00h,00h,00h,00h
+aVibe2:
+db 056h,049h,042h,045h,032h,00h,00h,00h
+aVibe1:
+db 056h,049h,042h,045h,031h,00h,00h,00h
+aDildo2:
+db 044h,049h,04Ch,044h,04Fh,032h,00h,00h
+aDildo1:
+db 044h,049h,04Ch,044h,04Fh,031h,00h,00h
+aKatana:
+db 04Bh,041h,054h,041h,04Eh,041h,00h,00h
+aPoolcue:
+db 050h,04Fh,04Fh,04Ch,043h,055h,045h,00h
+aShovel:
+db 053h,048h,04Fh,056h,045h,04Ch,00h,00h
+aBaseballbat:
+db 042h,041h,053h,045h,042h,041h,04Ch,04Ch,042h,041h,054h,00h
+aNightstick:
+db 04Eh,049h,047h,048h,054h,053h,054h,049h,043h,04Bh,00h,00h
+aBrassknuckle:
+db 042h,052h,041h,053h,053h,04Bh,04Eh,055h,043h,04Bh,04Ch,045h,00h,00h,00h,00h
+unk_872ea4:
+db 0Ah,0D7h,0A3h,03Bh
+unk_872ea8:
+db 066h,066h,066h,040h
+unk_872eac:
+db 00h,00h,048h,042h
+aThisIsATest:
+db 054h,068h,069h,073h
+unk_872eb4:
+db 020h,069h,073h,020h
+unk_872eb8:
+db 061h,020h,074h,065h
+unk_872ebc:
+db 073h,074h
+unk_872ebe:
+db 00h,00h
+aTrapD:
+db 054h,072h,061h,070h,03Ah,020h,025h,064h,00h,00h,00h,00h
+aTriggerD:
+db 054h,072h,069h,067h,067h,065h,072h,03Ah,020h,025h,064h,00h
+aGrandTheftAuto:
+db 047h,072h,061h,06Eh,064h,020h,074h,068h,065h,066h,074h,020h,061h,075h,074h,06Fh
+db 020h,053h,061h,06Eh,020h,041h,06Eh,064h,072h,065h,061h,073h,00h,00h,00h,00h
+CODECAPI_CURRENTCHANGELIST:
+db 083h,04Eh,0B1h,01Ch,072h,07Dh,057h,046h,083h,0FDh,047h,0A2h,0C5h,0B9h,0D1h,03Dh
+db 097h,0AFh,081h,05h,093h,076h,0BDh,04Dh,09Dh,0CAh,03Fh,09Eh,0BDh,065h,085h,0A1h
+db 092h,07Eh,057h,06Ah,0E1h,083h,013h,041h,0ADh,0C2h,04Fh,0CEh,0C3h,02Fh,083h,0A1h
+db 07Ch,06Ah,05Eh,06Ch,0F8h,0ACh,055h,04Fh,0A9h,099h,01Ah,062h,081h,09h,05h,01Bh
+db 03Eh,09Ah,0D1h,0B9h,097h,0F8h,09Ch,042h,0BCh,046h,081h,038h,0B7h,027h,02Bh,02Dh
+db 0E1h,0E8h,012h,071h,03h,03Dh,0EFh,047h,08Eh,060h,03h,0F1h,0CFh,053h,073h,01h
+db 0CFh,02Ah,0B1h,062h,0B0h,0F6h,0D9h,047h,094h,056h,096h,0F2h,02Ch,04Eh,0Bh,09Dh
+db 05Ch,0B2h,05Fh,0EEh,013h,0C7h,0D1h,040h,09Dh,058h,0C0h,0D7h,024h,01Eh,025h,0Fh
+db 0A9h,016h,03Fh,070h,048h,03Dh,0A1h,044h,0B0h,077h,01h,08Dh,0FFh,091h,05Dh,019h
+db 043h,04Ch,0CCh,049h,083h,0CAh,0D4h,04Ah,0A9h,0AFh,0F3h,069h,06Ah,0F6h,066h,0DFh
+db 0D9h,0ABh,05Dh,0B0h,0E5h,056h,0DCh,04Fh,0AFh,0A4h,08Ah,047h,0E9h,01Fh,01Ch,09Ch
+db 07Ah,099h,0F0h,07Fh,099h,019h,086h,042h,0A7h,03Ch,062h,02Bh,088h,014h,0E7h,0EBh
+db 0ECh,04Eh,03Ch,0B4h,032h,08Ch,091h,047h,091h,02h,050h,08Ah,0DAh,05Eh,0E8h,0E7h
+db 083h,02h,050h,05h,0A5h,0FAh,0F9h,04Dh,082h,046h,0BFh,0C2h,03Ah,0C5h,0CEh,0A8h
+db 082h,02h,050h,05h,0A5h,0FAh,0F9h,04Dh,082h,046h,0BFh,0C2h,03Ah,0C5h,0CEh,0A8h
+db 081h,02h,050h,05h,0A5h,0FAh,0F9h,04Dh,082h,046h,0BFh,0C2h,03Ah,0C5h,0CEh,0A8h
+db 080h,02h,050h,05h,0A5h,0FAh,0F9h,04Dh,082h,046h,0BFh,0C2h,03Ah,0C5h,0CEh,0A8h
+db 0E7h,0Fh,0Ch,0DCh,085h,04h,066h,042h,0B9h,03Fh,068h,0FBh,0F8h,0Eh,0D8h,034h
+db 0DFh,062h,06Ch,021h,07Fh,06Dh,09Ah,04Eh,085h,071h,05h,0F1h,04Eh,0DBh,076h,06Ah
+db 05Ah,037h,04Bh,0FAh,0B4h,045h,045h,04Dh,084h,040h,026h,039h,057h,0B1h,016h,023h
+db 016h,04Dh,044h,0E3h,0C4h,05Ah,086h,043h,088h,0DFh,013h,0FDh,023h,0Eh,01Dh,0DAh
+db 0DDh,02Fh,0ADh,0Dh,0D7h,05Fh,0D3h,011h,08Fh,050h,00h,0C0h,04Fh,079h,071h,0E2h
+db 0F3h,0ABh,0B4h,051h,08Fh,074h,03Bh,04Eh,0A2h,076h,0C8h,028h,033h,0Eh,092h,06Ah
+db 0CDh,0A6h,026h,06Fh,07Bh,096h,0FDh,047h,087h,04Ah,07Ah,0EDh,02Ch,09Dh,025h,0A2h
+db 09Eh,0ACh,044h,044h,02Eh,024h,01Bh,047h,0A3h,0C7h,045h,0DCh,0D4h,063h,052h,0BCh
+db 063h,04Fh,0D5h,099h,069h,01Ah,0AEh,041h,0AAh,04Dh,0C9h,076h,0EBh,03Fh,07h,013h
+db 0FAh,0CFh,0C1h,06Bh,0C1h,08Fh,061h,042h,0ACh,022h,0CFh,0B4h,0CCh,038h,0DBh,050h
+db 07Bh,0EBh,07Bh,0B8h,029h,08Dh,03Fh,042h,0AEh,04Dh,065h,082h,0C1h,01h,075h,0ACh
+db 092h,02Ah,0E9h,037h,0AAh,0D9h,0D2h,011h,0BFh,084h,08Eh,0F2h,0B1h,055h,05Ah,0EDh
+db 067h,064h,0F9h,071h,0F3h,078h,0D0h,011h,0A1h,08Ch,00h,0A0h,0C9h,011h,089h,056h
+db 066h,064h,0F9h,071h,0F3h,078h,0D0h,011h,0A1h,08Ch,00h,0A0h,0C9h,011h,089h,056h
+db 065h,064h,0F9h,071h,0F3h,078h,0D0h,011h,0A1h,08Ch,00h,0A0h,0C9h,011h,089h,056h
+db 064h,064h,0F9h,071h,0F3h,078h,0D0h,011h,0A1h,08Ch,00h,0A0h,0C9h,011h,089h,056h
+db 063h,064h,0F9h,071h,0F3h,078h,0D0h,011h,0A1h,08Ch,00h,0A0h,0C9h,011h,089h,056h
+db 061h,064h,0F9h,071h,0F3h,078h,0D0h,011h,0A1h,08Ch,00h,0A0h,0C9h,011h,089h,056h
+db 041h,0EEh,06Eh,026h,063h,06Ch,0CFh,011h,08Ah,03h,00h,0AAh,00h,06Eh,0CBh,065h
+db 0E1h,08Bh,079h,0ACh,0E3h,098h,0D1h,011h,0B3h,0F1h,00h,0AAh,00h,037h,061h,0C5h
+db 0E0h,08Bh,079h,0ACh,0E3h,098h,0D1h,011h,0B3h,0F1h,00h,0AAh,00h,037h,061h,0C5h
+db 08Ch,042h,06Ch,0FBh,053h,03h,0D1h,011h,090h,05Fh,00h,00h,0C0h,0CCh,016h,0BAh
+db 08Bh,042h,06Ch,0FBh,053h,03h,0D1h,011h,090h,05Fh,00h,00h,0C0h,0CCh,016h,0BAh
+db 08Ah,042h,06Ch,0FBh,053h,03h,0D1h,011h,090h,05Fh,00h,00h,0C0h,0CCh,016h,0BAh
+db 089h,042h,06Ch,0FBh,053h,03h,0D1h,011h,090h,05Fh,00h,00h,0C0h,0CCh,016h,0BAh
+db 088h,042h,06Ch,0FBh,053h,03h,0D1h,011h,090h,05Fh,00h,00h,0C0h,0CCh,016h,0BAh
+db 087h,042h,06Ch,0FBh,053h,03h,0D1h,011h,090h,05Fh,00h,00h,0C0h,0CCh,016h,0BAh
+db 086h,042h,06Ch,0FBh,053h,03h,0D1h,011h,090h,05Fh,00h,00h,0C0h,0CCh,016h,0BAh
+db 085h,042h,06Ch,0FBh,053h,03h,0D1h,011h,090h,05Fh,00h,00h,0C0h,0CCh,016h,0BAh
+db 084h,042h,06Ch,0FBh,053h,03h,0D1h,011h,090h,05Fh,00h,00h,0C0h,0CCh,016h,0BAh
+db 083h,042h,06Ch,0FBh,053h,03h,0D1h,011h,090h,05Fh,00h,00h,0C0h,0CCh,016h,0BAh
+db 082h,042h,06Ch,0FBh,053h,03h,0D1h,011h,090h,05Fh,00h,00h,0C0h,0CCh,016h,0BAh
+db 081h,042h,06Ch,0FBh,053h,03h,0D1h,011h,090h,05Fh,00h,00h,0C0h,0CCh,016h,0BAh
+db 01h,0F1h,00h,09Bh,067h,015h,0D1h,011h,0B3h,0F1h,00h,0AAh,00h,037h,061h,0C5h
+db 074h,055h,078h,07Bh,082h,08Ch,0CFh,011h,0BCh,0Ch,00h,0AAh,00h,0ACh,074h,0F6h
+db 073h,055h,078h,07Bh,082h,08Ch,0CFh,011h,0BCh,0Ch,00h,0AAh,00h,0ACh,074h,0F6h
+db 072h,055h,078h,07Bh,082h,08Ch,0CFh,011h,0BCh,0Ch,00h,0AAh,00h,0ACh,074h,0F6h
+db 071h,055h,078h,07Bh,082h,08Ch,0CFh,011h,0BCh,0Ch,00h,0AAh,00h,0ACh,074h,0F6h
+db 070h,055h,078h,07Bh,082h,08Ch,0CFh,011h,0BCh,0Ch,00h,0AAh,00h,0ACh,074h,0F6h
+db 00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h
+db 0A0h,066h,087h,01Ah,0CEh,062h,0CFh,011h,0A5h,0D6h,028h,0DBh,04h,0C1h,00h,00h
+db 06Bh,0BEh,05Eh,0CDh,06Eh,08Bh,0D1h,011h,08Ah,0E0h,00h,0A0h,0C9h,022h,031h,096h
+db 085h,046h,0F5h,028h,0FDh,06h,0D2h,011h,0B2h,07Ah,00h,0A0h,0C9h,022h,031h,096h
+db 0D1h,078h,011h,0B6h,0D9h,0A2h,0CFh,011h,09Eh,053h,00h,0AAh,00h,0A2h,016h,0A1h
+db 02h,0AAh,0FBh,05Fh,0A3h,049h,0D0h,011h,09Fh,036h,00h,0AAh,00h,0A2h,016h,0A1h
+db 0E0h,0C7h,0ABh,0D3h,061h,09Ah,0D0h,011h,0A4h,0Dh,00h,0A0h,0C9h,022h,031h,096h
+db 0A0h,052h,042h,0Ah,070h,07Eh,0D0h,011h,0A5h,0D6h,028h,0DBh,04h,0C1h,00h,00h
+db 060h,0D6h,0DAh,07h,0F1h,022h,0D1h,011h,0A9h,0F4h,00h,0C0h,04Fh,0BBh,0DEh,08Fh
+db 02h,0A8h,099h,0A7h,06Dh,0A4h,0D0h,011h,0A1h,08Ch,00h,0A0h,024h,01h,0DCh,0D4h
+db 01h,0A8h,099h,0A7h,06Dh,0A4h,0D0h,011h,0A1h,08Ch,00h,0A0h,024h,01h,0DCh,0D4h
+db 00h,0A8h,099h,0A7h,06Dh,0A4h,0D0h,011h,0A1h,08Ch,00h,0A0h,024h,01h,0DCh,0D4h
+db 05h,0ADh,094h,069h,0EFh,093h,0D0h,011h,0A3h,0CCh,00h,0A0h,0C9h,022h,031h,096h
+db 04h,0ADh,094h,069h,0EFh,093h,0D0h,011h,0A3h,0CCh,00h,0A0h,0C9h,022h,031h,096h
+db 00h,0C9h,084h,01Eh,070h,07Eh,0D0h,011h,0A5h,0D6h,028h,0DBh,04h,0C1h,00h,00h
+db 03Eh,077h,0E8h,065h,056h,08Fh,0D0h,011h,0A3h,0B9h,00h,0A0h,0C9h,022h,031h,096h
+db 03Dh,077h,0E8h,065h,056h,08Fh,0D0h,011h,0A3h,0B9h,00h,0A0h,0C9h,022h,031h,096h
+db 0BDh,0ACh,030h,0C8h,07h,0ABh,02Fh,049h,088h,052h,045h,0B6h,098h,07Ch,029h,079h
+db 0AEh,020h,047h,0AEh,071h,0AAh,0D8h,042h,0B8h,02Ah,0FFh,0FDh,0F5h,08Bh,076h,0FDh
+db 09h,0EBh,077h,035h,082h,095h,07Fh,047h,0B2h,09Ch,0B0h,0C4h,052h,0A4h,0FFh,09Ah
+db 0C0h,0C5h,03h,0A5h,01Dh,01Dh,0D1h,011h,0ADh,080h,044h,045h,053h,054h,00h,00h
+db 040h,0Ah,08Ah,0Eh,0EFh,06Ah,0D0h,011h,09Eh,0D0h,00h,0A0h,024h,0CAh,019h,0B3h
+db 060h,04h,039h,0ACh,0AFh,043h,0D0h,011h,0BDh,06Ah,00h,035h,05h,0C1h,03h,0A9h
+db 020h,0E7h,0ABh,0BFh,01Fh,06Eh,0D0h,011h,0BCh,0F2h,044h,045h,053h,054h,00h,00h
+db 0E6h,080h,06Dh,0E0h,046h,0DBh,0CFh,011h,0B4h,0D1h,00h,080h,05Fh,06Ch,0BBh,0EAh
+db 0E5h,080h,06Dh,0E0h,046h,0DBh,0CFh,011h,0B4h,0D1h,00h,080h,05Fh,06Ch,0BBh,0EAh
+db 0E4h,080h,06Dh,0E0h,046h,0DBh,0CFh,011h,0B4h,0D1h,00h,080h,05Fh,06Ch,0BBh,0EAh
+db 0E3h,080h,06Dh,0E0h,046h,0DBh,0CFh,011h,0B4h,0D1h,00h,080h,05Fh,06Ch,0BBh,0EAh
+db 031h,080h,06Dh,0E0h,046h,0DBh,0CFh,011h,0B4h,0D1h,00h,080h,05Fh,06Ch,0BBh,0EAh
+db 030h,080h,06Dh,0E0h,046h,0DBh,0CFh,011h,0B4h,0D1h,00h,080h,05Fh,06Ch,0BBh,0EAh
+db 02Fh,080h,06Dh,0E0h,046h,0DBh,0CFh,011h,0B4h,0D1h,00h,080h,05Fh,06Ch,0BBh,0EAh
+db 02Eh,080h,06Dh,0E0h,046h,0DBh,0CFh,011h,0B4h,0D1h,00h,080h,05Fh,06Ch,0BBh,0EAh
+db 06Ah,091h,0Bh,0EDh,04Dh,04h,0D1h,011h,0AAh,078h,00h,0C0h,04Fh,0C3h,01Dh,060h
+db 034h,080h,06Dh,0E0h,046h,0DBh,0CFh,011h,0B4h,0D1h,00h,080h,05Fh,06Ch,0BBh,0EAh
+db 033h,080h,06Dh,0E0h,046h,0DBh,0CFh,011h,0B4h,0D1h,00h,080h,05Fh,06Ch,0BBh,0EAh
+db 032h,080h,06Dh,0E0h,046h,0DBh,0CFh,011h,0B4h,0D1h,00h,080h,05Fh,06Ch,0BBh,0EAh
+db 02Dh,080h,06Dh,0E0h,046h,0DBh,0CFh,011h,0B4h,0D1h,00h,080h,05Fh,06Ch,0BBh,0EAh
+db 02Ch,080h,06Dh,0E0h,046h,0DBh,0CFh,011h,0B4h,0D1h,00h,080h,05Fh,06Ch,0BBh,0EAh
+db 02Bh,080h,06Dh,0E0h,046h,0DBh,0CFh,011h,0B4h,0D1h,00h,080h,05Fh,06Ch,0BBh,0EAh
+db 0A4h,0A9h,08Ah,013h,0E2h,01Eh,05Bh,04Ch,098h,08Eh,019h,0ABh,0FDh,0BCh,08Ah,011h
+db 023h,080h,06Dh,0E0h,046h,0DBh,0CFh,011h,0B4h,0D1h,00h,080h,05Fh,06Ch,0BBh,0EAh
+db 022h,080h,06Dh,0E0h,046h,0DBh,0CFh,011h,0B4h,0D1h,00h,080h,05Fh,06Ch,0BBh,0EAh
+db 0A0h,076h,02Ah,0F7h,0Ah,0EBh,0D0h,011h,0ACh,0E4h,00h,00h,0C0h,0CCh,016h,0BAh
+db 0E3h,080h,06Dh,0E0h,046h,0DBh,0CFh,011h,0B4h,0D1h,00h,080h,05Fh,06Ch,0BBh,0EAh
+db 026h,080h,06Dh,0E0h,046h,0DBh,0CFh,011h,0B4h,0D1h,00h,080h,05Fh,06Ch,0BBh,0EAh
+db 05Bh,0E5h,092h,0C8h,02Dh,025h,0B5h,042h,0A3h,016h,0D9h,097h,0E7h,0A5h,0D9h,095h
+db 0A3h,031h,0DDh,0E9h,01Dh,022h,0DBh,04Ah,085h,032h,09Ah,0F3h,09h,0C1h,0A4h,08h
+db 07Ch,039h,0C7h,0B3h,03h,0D3h,04Dh,041h,0B3h,03Ch,04Eh,0D2h,0C9h,0D2h,097h,033h
+db 06Ch,017h,05Fh,045h,06h,04Bh,0CEh,047h,09Ah,0EFh,08Ch,0AEh,0F7h,03Dh,0F7h,0B5h
+db 020h,080h,06Dh,0E0h,046h,0DBh,0CFh,011h,0B4h,0D1h,00h,080h,05Fh,06Ch,0BBh,0EAh
+db 013h,03Bh,052h,036h,0E5h,08Eh,0D1h,011h,08Ch,0A3h,00h,060h,0B0h,057h,066h,04Ah
+db 0E1h,0DEh,082h,04h,017h,078h,0CFh,011h,08Ah,03h,00h,0AAh,00h,06Eh,0CBh,065h
+db 0F6h,0DDh,082h,04h,017h,078h,0CFh,011h,08Ah,03h,00h,0AAh,00h,06Eh,0CBh,065h
+db 0F5h,0DDh,082h,04h,017h,078h,0CFh,011h,08Ah,03h,00h,0AAh,00h,06Eh,0CBh,065h
+db 0F4h,0DDh,082h,04h,017h,078h,0CFh,011h,08Ah,03h,00h,0AAh,00h,06Eh,0CBh,065h
+db 0F3h,0DDh,082h,04h,017h,078h,0CFh,011h,08Ah,03h,00h,0AAh,00h,06Eh,0CBh,065h
+db 0F2h,0DDh,082h,04h,017h,078h,0CFh,011h,08Ah,03h,00h,0AAh,00h,06Eh,0CBh,065h
+db 0F1h,0DDh,082h,04h,017h,078h,0CFh,011h,08Ah,03h,00h,0AAh,00h,06Eh,0CBh,065h
+db 0F0h,0DDh,082h,04h,017h,078h,0CFh,011h,08Ah,03h,00h,0AAh,00h,06Eh,0CBh,065h
+db 0ECh,0DDh,082h,04h,017h,078h,0CFh,011h,08Ah,03h,00h,0AAh,00h,06Eh,0CBh,065h
+db 0EBh,0DDh,082h,04h,017h,078h,0CFh,011h,08Ah,03h,00h,0AAh,00h,06Eh,0CBh,065h
+db 0EAh,0DDh,082h,04h,017h,078h,0CFh,011h,08Ah,03h,00h,0AAh,00h,06Eh,0CBh,065h
+db 0E9h,0DDh,082h,04h,017h,078h,0CFh,011h,08Ah,03h,00h,0AAh,00h,06Eh,0CBh,065h
+db 0E8h,0DDh,082h,04h,017h,078h,0CFh,011h,08Ah,03h,00h,0AAh,00h,06Eh,0CBh,065h
+db 0E7h,0DDh,082h,04h,017h,078h,0CFh,011h,08Ah,03h,00h,0AAh,00h,06Eh,0CBh,065h
+db 0E6h,0DDh,082h,04h,017h,078h,0CFh,011h,08Ah,03h,00h,0AAh,00h,06Eh,0CBh,065h
+db 0E5h,0DDh,082h,04h,017h,078h,0CFh,011h,08Ah,03h,00h,0AAh,00h,06Eh,0CBh,065h
+db 0E2h,0DDh,082h,04h,017h,078h,0CFh,011h,08Ah,03h,00h,0AAh,00h,06Eh,0CBh,065h
+db 0E1h,0DDh,082h,04h,017h,078h,0CFh,011h,08Ah,03h,00h,0AAh,00h,06Eh,0CBh,065h
+db 0E0h,0DDh,082h,04h,017h,078h,0CFh,011h,08Ah,03h,00h,0AAh,00h,06Eh,0CBh,065h
+db 080h,07Fh,0E2h,04h,0E4h,091h,0D3h,011h,0A1h,084h,00h,010h,05Ah,0EFh,09Fh,033h
+db 021h,0DEh,056h,0C0h,0C2h,075h,0D3h,011h,0A1h,084h,00h,010h,05Ah,0EFh,09Fh,033h
+db 021h,04Ah,08Dh,06Eh,0Ch,031h,0D0h,011h,0B7h,09Ah,00h,0AAh,00h,037h,067h,0A7h
+db 070h,0D5h,05Dh,0B4h,077h,03Ch,0D1h,011h,0ABh,0E1h,00h,0A0h,0C9h,05h,0F3h,075h
+db 060h,042h,06Fh,054h,03Eh,0D5h,0CFh,011h,0B3h,0F0h,00h,0AAh,00h,037h,061h,0C5h
+db 0E0h,080h,0B8h,04Dh,0Dh,0C1h,0D0h,011h,0AFh,0B9h,00h,0AAh,00h,0B6h,07Ah,042h
+db 050h,0F0h,050h,041h,06Fh,0BBh,0D0h,011h,0AFh,0B9h,00h,0AAh,00h,0B6h,07Ah,042h
+db 0C0h,093h,011h,010h,0FEh,0Bh,0D0h,011h,0AFh,091h,00h,0AAh,00h,0B6h,07Ah,042h
+db 070h,094h,047h,053h,0DDh,0F1h,0CFh,011h,0BCh,042h,00h,0AAh,00h,0ACh,074h,0F6h
+db 010h,071h,01Dh,0DDh,036h,078h,0CFh,011h,0BFh,047h,00h,0AAh,00h,055h,059h,05Ah
+db 030h,0AAh,018h,06h,0C4h,06Bh,0CFh,011h,0BFh,036h,00h,0AAh,00h,055h,059h,05Ah
+db 0A0h,05Dh,075h,060h,040h,06Ah,0D0h,011h,09Bh,06h,00h,0A0h,0C9h,03h,0A3h,0B8h
+db 020h,0C1h,056h,08Dh,08h,06Ah,0D0h,011h,09Bh,06h,00h,0A0h,0C9h,03h,0A3h,0B8h
+db 060h,027h,014h,06Ch,033h,0A7h,0CEh,011h,0A5h,021h,00h,020h,0AFh,0Bh,0E5h,060h
+db 082h,071h,0F4h,0EBh,064h,087h,0D1h,011h,09Eh,069h,00h,0C0h,04Fh,0D7h,0C1h,05Bh
+db 0E1h,0DDh,03Ch,059h,059h,07h,0D1h,011h,09Eh,069h,00h,0C0h,04Fh,0D7h,0C1h,05Bh
+db 01h,09Bh,052h,0ECh,01Fh,01Ah,0D1h,011h,0BAh,0D9h,00h,060h,097h,044h,011h,01Ah
+db 00h,09Bh,052h,0ECh,01Fh,01Ah,0D1h,011h,0BAh,0D9h,00h,060h,097h,044h,011h,01Ah
+db 083h,071h,0F4h,0EBh,064h,087h,0D1h,011h,09Eh,069h,00h,0C0h,04Fh,0D7h,0C1h,05Bh
+db 0A1h,094h,067h,0C7h,0C5h,0D6h,0D0h,011h,09Eh,069h,00h,0C0h,04Fh,0D7h,0C1h,05Bh
+db 060h,0A6h,029h,0BCh,0E3h,030h,0D0h,011h,09Eh,069h,00h,0C0h,04Fh,0D7h,0C1h,05Bh
+db 02h,098h,04Bh,081h,088h,01Ch,0D1h,011h,0BAh,0D9h,00h,060h,097h,044h,011h,01Ah
+db 01h,098h,04Bh,081h,088h,01Ch,0D1h,011h,0BAh,0D9h,00h,060h,097h,044h,011h,01Ah
+db 0C1h,012h,0DFh,025h,0E0h,03Dh,0D1h,011h,09Eh,069h,00h,0C0h,04Fh,0D7h,0C1h,05Bh
+db 062h,028h,029h,0CEh,088h,0FCh,0D0h,011h,09Eh,069h,00h,0C0h,04Fh,0D7h,0C1h,05Bh
+db 061h,028h,029h,0CEh,088h,0FCh,0D0h,011h,09Eh,069h,00h,0C0h,04Fh,0D7h,0C1h,05Bh
+db 0B0h,0ECh,0D0h,01Bh,0E2h,0F8h,0CEh,011h,0AAh,0C6h,00h,020h,0AFh,0Bh,099h,0A3h
+db 0B0h,09Eh,0D3h,036h,075h,0DDh,0CEh,011h,0BFh,0Eh,00h,0AAh,00h,055h,059h,05Ah
+db 040h,0D6h,0DEh,061h,012h,0E9h,0CEh,011h,0A0h,099h,00h,0AAh,00h,047h,09Ah,058h
+db 070h,0FBh,08Ah,041h,0B8h,0F8h,0CEh,011h,0AAh,0C6h,00h,020h,0AFh,0Bh,099h,0A3h
+db 080h,068h,0CEh,059h,0F8h,0ACh,0CFh,011h,0B5h,06Eh,00h,080h,0C7h,0C4h,0B6h,08Ah
+db 00h,04Ch,04Dh,094h,052h,0DDh,0CEh,011h,0BFh,0Eh,00h,0AAh,00h,055h,059h,05Ah
+db 084h,09Fh,058h,05h,056h,0C3h,0CEh,011h,0BFh,01h,00h,0AAh,00h,055h,059h,05Ah
+db 083h,09Fh,058h,05h,056h,0C3h,0CEh,011h,0BFh,01h,00h,0AAh,00h,055h,059h,05Ah
+db 082h,09Fh,058h,05h,056h,0C3h,0CEh,011h,0BFh,01h,00h,0AAh,00h,055h,059h,05Ah
+db 081h,09Fh,058h,05h,056h,0C3h,0CEh,011h,0BFh,01h,00h,0AAh,00h,055h,059h,05Ah
+db 0A0h,076h,02Ah,0F7h,0Ah,0EBh,0D0h,011h,0ACh,0E4h,00h,00h,0C0h,0CCh,016h,0BAh
+db 080h,09Fh,058h,05h,056h,0C3h,0CEh,011h,0BFh,01h,00h,0AAh,00h,055h,059h,05Ah
+db 0D6h,017h,064h,0Fh,018h,0C3h,0D0h,011h,0A4h,03Fh,00h,0A0h,0C9h,022h,031h,096h
+db 080h,0E2h,058h,0CCh,0A1h,08Ah,0D1h,011h,0B3h,0F1h,00h,0AAh,00h,037h,061h,0C5h
+db 0CFh,0C5h,063h,0F9h,059h,0A6h,093h,04Ah,096h,038h,0CAh,0F3h,0CDh,027h,07Dh,013h
+db 020h,046h,08Ch,09Bh,01Ah,02Ch,0D0h,011h,084h,093h,00h,0A0h,024h,038h,0ADh,048h
+db 0B7h,052h,0C1h,0FCh,072h,0F3h,0D0h,011h,08Eh,00h,00h,0C0h,04Fh,0D7h,0C0h,08Bh
+db 00h,08Dh,0BDh,0CDh,093h,0C1h,0D0h,011h,0BDh,04Eh,00h,0A0h,0C9h,011h,0CEh,086h
+db 0C0h,01Ch,065h,01Eh,099h,0B1h,0D0h,011h,082h,012h,00h,0C0h,04Fh,0C3h,02Ch,045h
+db 00h,022h,0A4h,0CDh,088h,0BDh,0D0h,011h,0BDh,04Eh,00h,0A0h,0C9h,011h,0CEh,086h
+db 059h,095h,06Ch,023h,0CEh,0ADh,036h,047h,0BFh,072h,0BAh,0B3h,04Eh,039h,021h,096h
+db 020h,0E9h,022h,07Dh,0A9h,05Ch,087h,047h,08Ch,02Bh,0A6h,077h,09Bh,0D1h,017h,081h
+db 020h,0AEh,021h,027h,070h,07Eh,0D0h,011h,0A5h,0D6h,028h,0DBh,04h,0C1h,00h,00h
+db 0A0h,03Dh,04Eh,0DAh,07Dh,0D0h,0D0h,011h,0BDh,050h,00h,0A0h,0C9h,011h,0CEh,086h
+db 046h,0FBh,07Bh,0CCh,075h,0F1h,0D1h,011h,0A3h,092h,00h,0E0h,029h,01Fh,039h,059h
+db 041h,0FBh,07Bh,0CCh,075h,0F1h,0D1h,011h,0A3h,092h,00h,0E0h,029h,01Fh,039h,059h
+db 052h,024h,0FEh,04Eh,08Ah,016h,0D1h,011h,0BCh,076h,00h,0C0h,04Fh,0B9h,045h,03Bh
+db 052h,024h,0FEh,04Eh,08Ah,016h,0D1h,011h,0BCh,076h,00h,0C0h,04Fh,0B9h,045h,03Bh
+db 0E1h,058h,0F1h,0E0h,04h,0CBh,0D0h,011h,0BDh,04Eh,00h,0A0h,0C9h,011h,0CEh,086h
+db 0E1h,058h,0F1h,0E0h,04h,0CBh,0D0h,011h,0BDh,04Eh,00h,0A0h,0C9h,011h,0CEh,086h
+db 062h,0A7h,0D9h,033h,0C8h,090h,0D0h,011h,0BDh,043h,00h,0A0h,0C9h,011h,0CEh,086h
+db 062h,0A7h,0D9h,033h,0C8h,090h,0D0h,011h,0BDh,043h,00h,0A0h,0C9h,011h,0CEh,086h
+db 061h,0A7h,0D9h,033h,0C8h,090h,0D0h,011h,0BDh,043h,00h,0A0h,0C9h,011h,0CEh,086h
+db 061h,0A7h,0D9h,033h,0C8h,090h,0D0h,011h,0BDh,043h,00h,0A0h,0C9h,011h,0CEh,086h
+db 060h,0A7h,0D9h,033h,0C8h,090h,0D0h,011h,0BDh,043h,00h,0A0h,0C9h,011h,0CEh,086h
+db 060h,0A7h,0D9h,033h,0C8h,090h,0D0h,011h,0BDh,043h,00h,0A0h,0C9h,011h,0CEh,086h
+db 0F1h,063h,038h,08h,0DEh,070h,0D0h,011h,0BDh,040h,00h,0A0h,0C9h,011h,0CEh,086h
+db 0F1h,063h,038h,08h,0DEh,070h,0D0h,011h,0BDh,040h,00h,0A0h,0C9h,011h,0CEh,086h
+db 010h,0B3h,0Bh,086h,01h,05Dh,0D0h,011h,0BDh,03Bh,00h,0A0h,0C9h,011h,0CEh,086h
+db 010h,0B3h,0Bh,086h,01h,05Dh,0D0h,011h,0BDh,03Bh,00h,0A0h,0C9h,011h,0CEh,086h
+db 037h,0D4h,015h,043h,08Ch,05Bh,0D0h,011h,0BDh,03Bh,00h,0A0h,0C9h,011h,0CEh,086h
+db 010h,05Dh,0BEh,062h,0EBh,060h,0D0h,011h,0BDh,03Bh,00h,0A0h,0C9h,011h,0CEh,086h
+db 0A0h,0B0h,0Ah,0B8h,016h,074h,0D2h,011h,09Eh,0EBh,00h,060h,08h,03h,09Eh,037h
+db 0D0h,056h,010h,030h,0FFh,06Dh,0D2h,011h,09Eh,0EBh,00h,060h,08h,03h,09Eh,037h
+db 0E0h,06h,0BCh,070h,066h,056h,0D3h,011h,0A1h,084h,00h,010h,05Ah,0EFh,09Fh,033h
+db 00h,098h,04Bh,081h,088h,01Ch,0D1h,011h,0BAh,0D9h,00h,060h,097h,044h,011h,01Ah
+db 0A1h,043h,087h,0CDh,036h,037h,0D0h,011h,09Eh,069h,00h,0C0h,04Fh,0D7h,0C1h,05Bh
+db 032h,064h,020h,0E4h,0A1h,01h,0EEh,04Bh,0B3h,0E1h,037h,02h,0C8h,0EDh,0C5h,074h
+db 020h,04Ah,08Dh,06Eh,0Ch,031h,0D0h,011h,0B7h,09Ah,00h,0AAh,00h,037h,067h,0A7h
+db 06Ch,0F7h,0Ah,06h,0DDh,068h,0D0h,011h,08Fh,0C1h,00h,0C0h,04Fh,0D9h,018h,09Dh
+db 040h,07Eh,09Dh,012h,0Dh,0C1h,0D0h,011h,0AFh,0B9h,00h,0AAh,00h,0B6h,07Ah,042h
+db 070h,016h,0B3h,04Eh,0C6h,09Fh,0CFh,011h,0AFh,06Eh,00h,0AAh,00h,0B6h,07Ah,042h
+db 050h,036h,0AAh,013h,06Fh,0BBh,0D0h,011h,0AFh,0B9h,00h,0AAh,00h,0B6h,07Ah,042h
+db 00h,07Ch,0B7h,0B1h,0E4h,0C3h,0CFh,011h,0AFh,079h,00h,0AAh,00h,0B6h,07Ah,042h
+db 0BAh,0C4h,082h,0D6h,0Ah,0A9h,0FEh,042h,0B9h,0E1h,03h,010h,098h,049h,0C4h,023h
+db 0ACh,063h,0AAh,0CCh,057h,010h,078h,047h,0AEh,092h,012h,06h,0ABh,09Ah,0CEh,0E6h
+db 061h,0D7h,0FAh,06Ch,05Dh,073h,0A5h,04Ah,08Ah,0FCh,0AFh,091h,0A7h,0D6h,01Eh,0BAh
+db 0B2h,068h,08Ah,0FAh,064h,0C8h,0A2h,04Bh,0ADh,053h,0D3h,087h,06Ah,087h,049h,04Bh
+db 02h,0FEh,0F5h,0C9h,051h,0F8h,0B5h,04Eh,099h,0EEh,0ADh,060h,02Ah,0F1h,0E6h,019h
+db 0E5h,07Ah,0B4h,02Dh,039h,0CFh,0C2h,043h,0B4h,0D6h,0Ch,0D8h,0D9h,09h,046h,0F4h
+db 020h,06Bh,0E8h,03Ah,0E8h,07Bh,0D1h,011h,0ABh,0E6h,00h,0A0h,0C9h,05h,0F3h,075h
+db 080h,0C2h,0B6h,0AFh,041h,02Ch,0D3h,011h,08Ah,060h,00h,00h,0F8h,01Eh,0Eh,04Ah
+db 0Eh,022h,023h,07Ch,0BBh,055h,0D3h,011h,08Bh,016h,00h,0C0h,04Fh,0B6h,0BDh,03Dh
+db 0A0h,063h,074h,018h,0B7h,05Bh,0D3h,011h,0ACh,0BEh,00h,080h,0C7h,05Eh,024h,06Eh
+db 060h,053h,0B6h,07h,045h,0C4h,0CEh,011h,0AFh,0DEh,00h,0AAh,00h,06Ch,014h,0F4h
+db 010h,0E9h,09Ah,0Ah,0C0h,085h,0D0h,011h,0BDh,042h,00h,0A0h,0C9h,011h,0CEh,086h
+db 0C0h,0B5h,047h,0C6h,07Ch,015h,0D0h,011h,0BDh,023h,00h,0A0h,0C9h,011h,0CEh,086h
+db 070h,09h,051h,0E2h,037h,0F1h,0CEh,011h,08Bh,067h,00h,0AAh,00h,0A3h,0F1h,0A6h
+db 0F0h,0E5h,096h,085h,0A5h,0Dh,0D0h,011h,0BDh,021h,00h,0A0h,0C9h,011h,0CEh,086h
+db 020h,028h,06Eh,0D7h,063h,015h,0CFh,011h,0ACh,098h,00h,0AAh,00h,04Ch,0Fh,0A9h
+db 0B7h,0EBh,036h,0E4h,04Fh,052h,0CEh,011h,09Fh,053h,00h,020h,0AFh,0Bh,0A7h,070h
+db 0B6h,0EBh,036h,0E4h,04Fh,052h,0CEh,011h,09Fh,053h,00h,020h,0AFh,0Bh,0A7h,070h
+db 0B5h,0EBh,036h,0E4h,04Fh,052h,0CEh,011h,09Fh,053h,00h,020h,0AFh,0Bh,0A7h,070h
+db 080h,0CFh,08h,06Ah,018h,0Eh,0CFh,011h,0A2h,04Dh,00h,020h,0AFh,0D7h,097h,067h
+db 060h,0DFh,088h,0A8h,090h,01Eh,0CFh,011h,0ACh,098h,00h,0AAh,00h,04Ch,0Fh,0A9h
+db 0E0h,0D4h,049h,0CFh,015h,011h,0CEh,011h,0B0h,03Ah,00h,020h,0AFh,0Bh,0A7h,070h
+db 052h,0CAh,0A8h,02Ch,03Fh,03Ch,0D2h,011h,0B7h,03Dh,00h,0C0h,04Fh,0B6h,0BDh,03Dh
+db 0D2h,029h,06h,0E3h,0E5h,027h,0CEh,011h,087h,05Dh,00h,060h,08Ch,0B7h,080h,066h
+db 020h,068h,037h,079h,0D0h,07h,0CFh,011h,0A2h,04Dh,00h,020h,0AFh,0D7h,097h,067h
+db 0AFh,09Fh,058h,05h,056h,0C3h,0CEh,011h,0BFh,01h,00h,0AAh,00h,055h,059h,05Ah
+db 0D1h,029h,06h,0E3h,0E5h,027h,0CEh,011h,087h,05Dh,00h,060h,08Ch,0B7h,080h,066h
+db 065h,076h,016h,07h,011h,050h,0CFh,011h,0BFh,033h,00h,0AAh,00h,055h,059h,05Ah
+db 00h,085h,0A0h,01Dh,0DCh,09Eh,0CFh,011h,0BCh,010h,00h,0AAh,00h,0ACh,074h,0F6h
+db 080h,0E1h,043h,016h,0F5h,090h,0CEh,011h,097h,0D5h,00h,0AAh,00h,055h,059h,05Ah
+db 0B0h,02h,0E1h,070h,056h,055h,0CEh,011h,097h,0C0h,00h,0AAh,00h,055h,059h,05Ah
+db 0B0h,08Ah,058h,0D3h,081h,07h,0CEh,011h,0B0h,03Ah,00h,020h,0AFh,0Bh,0A7h,070h
+db 081h,096h,0FEh,0FDh,0A3h,074h,0D0h,011h,0AFh,0A7h,00h,0AAh,00h,0B6h,07Ah,042h
+db 0A0h,0D5h,01Bh,0D5h,048h,075h,0CFh,011h,0A5h,020h,00h,080h,0C7h,07Eh,0F5h,08Ah
+db 00h,048h,058h,044h,0EEh,0F8h,0CEh,011h,0B2h,0D4h,00h,0DDh,01h,010h,01Bh,085h
+db 0B4h,0EBh,036h,0E4h,04Fh,052h,0CEh,011h,09Fh,053h,00h,020h,0AFh,0Bh,0A7h,070h
+db 022h,04Ch,054h,01Bh,0Bh,0FDh,0CEh,011h,08Ch,063h,00h,0AAh,00h,044h,0B5h,01Fh
+db 022h,04Ch,054h,01Bh,0Bh,0FDh,0CEh,011h,08Ch,063h,00h,0AAh,00h,044h,0B5h,01Eh
+db 021h,04Ch,054h,01Bh,0Bh,0FDh,0CEh,011h,08Ch,063h,00h,0AAh,00h,044h,0B5h,01Eh
+db 020h,04Ch,054h,01Bh,0Bh,0FDh,0CEh,011h,08Ch,063h,00h,0AAh,00h,044h,0B5h,01Eh
+db 040h,08Ah,038h,0F8h,0BBh,0D5h,0D0h,011h,0BEh,05Ah,00h,080h,0C7h,06h,056h,08Eh
+db 0D3h,029h,06h,0E3h,0E5h,027h,0CEh,011h,087h,05Dh,00h,060h,08Ch,0B7h,080h,066h
+db 0E0h,086h,022h,04Ah,0EFh,07Bh,0CEh,011h,09Bh,0D9h,00h,00h,0E2h,02h,059h,09Ch
+db 040h,07h,0B5h,0FEh,0EFh,07Bh,0CEh,011h,09Bh,0D9h,00h,00h,0E2h,02h,059h,09Ch
+db 0D0h,075h,064h,033h,02Ah,094h,0CEh,011h,0A8h,070h,00h,0AAh,00h,02Fh,0EAh,0B5h
+db 040h,059h,0C2h,026h,0A9h,04Ch,0CEh,011h,0A8h,028h,00h,0AAh,00h,02Fh,0EAh,0B5h
+db 0E0h,022h,017h,070h,0E3h,08Ah,0CEh,011h,0A8h,05Ch,00h,0AAh,00h,02Fh,0EAh,0B5h
+CLSID_MPEG1Doc:
+db 060h,0D1h,0BBh,0E4h,069h,042h,0CEh,011h,083h,08Dh,00h,0AAh,00h,055h,059h,05Ah
+CLSID_FilterGraphNoThread:
+db 0B8h,0EBh,036h,0E4h,04Fh,052h,0CEh,011h,09Fh,053h,00h,020h,0AFh,0Bh,0A7h,070h
+CLSID_FilgraphManager:
+db 0B3h,0EBh,036h,0E4h,04Fh,052h,0CEh,011h,09Fh,053h,00h,020h,0AFh,0Bh,0A7h,070h
+CLSID_FilterMapper:
+db 0B2h,0EBh,036h,0E4h,04Fh,052h,0CEh,011h,09Fh,053h,00h,020h,0AFh,0Bh,0A7h,070h
+CLSID_SystemClock:
+db 0B1h,0EBh,036h,0E4h,04Fh,052h,0CEh,011h,09Fh,053h,00h,020h,0AFh,0Bh,0A7h,070h
+db 0B0h,0EBh,036h,0E4h,04Fh,052h,0CEh,011h,09Fh,053h,00h,020h,0AFh,0Bh,0A7h,070h
+db 0E1h,0B6h,087h,0BFh,027h,08Ch,0D0h,011h,0B3h,0F0h,00h,0AAh,00h,037h,061h,0C5h
+db 0E0h,0B6h,087h,0BFh,027h,08Ch,0D0h,011h,0B3h,0F0h,00h,0AAh,00h,037h,061h,0C5h
+db 041h,06Ah,09Bh,05Ah,022h,01Ah,0D1h,011h,0BAh,0D9h,00h,060h,097h,044h,011h,01Ah
+db 040h,06Ah,09Bh,05Ah,022h,01Ah,0D1h,011h,0BAh,0D9h,00h,060h,097h,044h,011h,01Ah
+db 082h,04Fh,0AFh,0A0h,063h,0E1h,0D0h,011h,0BAh,0D9h,00h,060h,097h,044h,011h,01Ah
+MEDIASUBTYPE_DssVideo:
+db 081h,04Fh,0AFh,0A0h,063h,0E1h,0D0h,011h,0BAh,0D9h,00h,060h,097h,044h,011h,01Ah
+MEDIASUBTYPE_SPDIF_TAG_241h:
+db 041h,02h,00h,00h,00h,00h,010h,00h,080h,00h,00h,0AAh,00h,038h,09Bh,071h
+db 040h,02h,00h,00h,00h,00h,010h,00h,080h,00h,00h,0AAh,00h,038h,09Bh,071h
+db 092h,00h,00h,00h,00h,00h,010h,00h,080h,00h,00h,0AAh,00h,038h,09Bh,071h
+db 03h,00h,00h,00h,00h,00h,010h,00h,080h,00h,00h,0AAh,00h,038h,09Bh,071h
+db 09h,00h,00h,00h,00h,00h,010h,00h,080h,00h,00h,0AAh,00h,038h,09Bh,071h
+db 0E3h,076h,02Ah,0F7h,0Ah,0EBh,0D0h,011h,0ACh,0E4h,00h,00h,0C0h,0CCh,016h,0BAh
+db 024h,04Ah,08Dh,06Eh,0Ch,031h,0D0h,011h,0B7h,09Ah,00h,0AAh,00h,037h,067h,0A7h
+db 023h,04Ah,08Dh,06Eh,0Ch,031h,0D0h,011h,0B7h,09Ah,00h,0AAh,00h,037h,067h,0A7h
+db 022h,04Ah,08Dh,06Eh,0Ch,031h,0D0h,011h,0B7h,09Ah,00h,0AAh,00h,037h,067h,0A7h
+db 064h,076h,068h,031h,00h,00h,010h,00h,080h,00h,00h,0AAh,00h,038h,09Bh,071h
+db 064h,076h,035h,030h,00h,00h,010h,00h,080h,00h,00h,0AAh,00h,038h,09Bh,071h
+db 064h,076h,032h,035h,00h,00h,010h,00h,080h,00h,00h,0AAh,00h,038h,09Bh,071h
+db 064h,076h,073h,06Ch,00h,00h,010h,00h,080h,00h,00h,0AAh,00h,038h,09Bh,071h
+db 064h,076h,068h,064h,00h,00h,010h,00h,080h,00h,00h,0AAh,00h,038h,09Bh,071h
+db 064h,076h,073h,064h,00h,00h,010h,00h,080h,00h,00h,0AAh,00h,038h,09Bh,071h
+db 08Dh,0EBh,036h,0E4h,04Fh,052h,0CEh,011h,09Fh,053h,00h,020h,0AFh,0Bh,0A7h,070h
+db 08Ch,0EBh,036h,0E4h,04Fh,052h,0CEh,011h,09Fh,053h,00h,020h,0AFh,0Bh,0A7h,070h
+db 08Bh,0EBh,036h,0E4h,04Fh,052h,0CEh,011h,09Fh,053h,00h,020h,0AFh,0Bh,0A7h,070h
+db 01h,00h,00h,00h,00h,00h,010h,00h,080h,00h,00h,0AAh,00h,038h,09Bh,071h
+db 08Ah,0EBh,036h,0E4h,04Fh,052h,0CEh,011h,09Fh,053h,00h,020h,0AFh,0Bh,0A7h,070h
+db 06Ah,070h,065h,067h,00h,00h,010h,00h,080h,00h,00h,0AAh,00h,038h,09Bh,071h
+db 072h,06Ch,065h,020h,00h,00h,010h,00h,080h,00h,00h,0AAh,00h,038h,09Bh,071h
+db 073h,06Dh,063h,020h,00h,00h,010h,00h,080h,00h,00h,0AAh,00h,038h,09Bh,071h
+db 072h,070h,07Ah,061h,00h,00h,010h,00h,080h,00h,00h,0AAh,00h,038h,09Bh,071h
+db 089h,0EBh,036h,0E4h,04Fh,052h,0CEh,011h,09Fh,053h,00h,020h,0AFh,0Bh,0A7h,070h
+db 090h,0Fh,0B8h,03Dh,012h,094h,0D1h,011h,0ADh,0EDh,00h,00h,0F8h,075h,04Bh,099h
+db 088h,0EBh,036h,0E4h,04Fh,052h,0CEh,011h,09Fh,053h,00h,020h,0AFh,0Bh,0A7h,070h
+db 087h,0EBh,036h,0E4h,04Fh,052h,0CEh,011h,09Fh,053h,00h,020h,0AFh,0Bh,0A7h,070h
+db 086h,0EBh,036h,0E4h,04Fh,052h,0CEh,011h,09Fh,053h,00h,020h,0AFh,0Bh,0A7h,070h
+db 085h,0EBh,036h,0E4h,04Fh,052h,0CEh,011h,09Fh,053h,00h,020h,0AFh,0Bh,0A7h,070h
+db 084h,0EBh,036h,0E4h,04Fh,052h,0CEh,011h,09Fh,053h,00h,020h,0AFh,0Bh,0A7h,070h
+db 082h,0EBh,036h,0E4h,04Fh,052h,0CEh,011h,09Fh,053h,00h,020h,0AFh,0Bh,0A7h,070h
+db 050h,00h,00h,00h,00h,00h,010h,00h,080h,00h,00h,0AAh,00h,038h,09Bh,071h
+db 081h,0EBh,036h,0E4h,04Fh,052h,0CEh,011h,09Fh,053h,00h,020h,0AFh,0Bh,0A7h,070h
+db 080h,0EBh,036h,0E4h,04Fh,052h,0CEh,011h,09Fh,053h,00h,020h,0AFh,0Bh,0A7h,070h
+db 07Fh,0EBh,036h,0E4h,04Fh,052h,0CEh,011h,09Fh,053h,00h,020h,0AFh,0Bh,0A7h,070h
+db 053h,033h,034h,032h,00h,00h,010h,00h,080h,00h,00h,0AAh,00h,038h,09Bh,071h
+db 053h,033h,034h,030h,00h,00h,010h,00h,080h,00h,00h,0AAh,00h,038h,09Bh,071h
+db 049h,04Dh,043h,034h,00h,00h,010h,00h,080h,00h,00h,0AAh,00h,038h,09Bh,071h
+db 049h,04Dh,043h,033h,00h,00h,010h,00h,080h,00h,00h,0AAh,00h,038h,09Bh,071h
+db 049h,04Dh,043h,032h,00h,00h,010h,00h,080h,00h,00h,0AAh,00h,038h,09Bh,071h
+db 049h,04Dh,043h,031h,00h,00h,010h,00h,080h,00h,00h,0AAh,00h,038h,09Bh,071h
+db 04Eh,056h,031h,032h,00h,00h,010h,00h,080h,00h,00h,0AAh,00h,038h,09Bh,071h
+db 059h,056h,031h,032h,00h,00h,010h,00h,080h,00h,00h,0AAh,00h,038h,09Bh,071h
+db 039h,041h,031h,035h,00h,00h,010h,00h,080h,00h,00h,0AAh,00h,038h,09Bh,071h
+db 039h,041h,034h,034h,00h,00h,010h,00h,080h,00h,00h,0AAh,00h,038h,09Bh,071h
+db 039h,041h,038h,038h,00h,00h,010h,00h,080h,00h,00h,0AAh,00h,038h,09Bh,071h
+db 039h,052h,031h,036h,00h,00h,010h,00h,080h,00h,00h,0AAh,00h,038h,09Bh,071h
+db 039h,052h,033h,032h,00h,00h,010h,00h,080h,00h,00h,0AAh,00h,038h,09Bh,071h
+db 037h,041h,031h,035h,00h,00h,010h,00h,080h,00h,00h,0AAh,00h,038h,09Bh,071h
+a7a44:
+db 037h,041h,034h,034h,00h,00h
+dd offset loc_800010
+db 00h,0AAh,00h,038h,09Bh,071h,037h,041h,038h,038h,00h,00h,010h,00h,080h,00h
+db 00h,0AAh,00h,038h,09Bh,071h,037h,052h,031h,036h,00h,00h,010h,00h,080h,00h
+db 00h,0AAh,00h,038h,09Bh,071h,037h,052h,033h,032h,00h,00h,010h,00h,080h,00h
+db 00h,0AAh,00h,038h,09Bh,071h,049h,041h,034h,034h,00h,00h,010h,00h,080h,00h
+db 00h,0AAh,00h,038h,09Bh,071h,041h,049h,034h,034h,00h,00h,010h,00h,080h,00h
+db 00h,0AAh,00h,038h,09Bh,071h,041h,059h,055h,056h,00h,00h,010h,00h,080h,00h
+db 00h,0AAh,00h,038h,09Bh,071h,093h,078h,06Fh,057h,0F6h,0BDh,0C4h,048h,087h,05Fh
+db 0AEh,07Bh,081h,083h,045h,067h,06Dh,0B7h,08Bh,02Fh,044h,0B6h,050h,045h,0ACh,0F3h
+db 0D3h,0Ch,0AAh,065h,0D5h,0C5h,0C0h,09Ah,03Ch,077h,074h,032h,0D0h,011h,0B7h,024h
+db 00h,0AAh,00h,06Ch,01Ah,01h,0E6h,015h,064h,06Eh,024h,05Ch,05Fh,042h,093h,0CDh
+db 080h,010h,02Bh,03Dh,01Ch,0CAh,0AFh,055h,07Ch,029h,09h,0E2h,0B3h,04Ch,0B7h,057h
+db 0C7h,06Dh,06Bh,09Ch,088h,0A8h,07Eh,0EBh,036h,0E4h,04Fh,052h,0CEh,011h,09Fh,053h
+db 00h,020h,0AFh,0Bh,0A7h,070h,07Dh,0EBh,036h,0E4h,04Fh,052h,0CEh,011h,09Fh,053h
+db 00h,020h,0AFh,0Bh,0A7h,070h,07Ch,0EBh,036h,0E4h,04Fh,052h,0CEh,011h,09Fh,053h
+db 00h,020h,0AFh,0Bh,0A7h,070h,07Bh,0EBh,036h,0E4h,04Fh,052h,0CEh,011h,09Fh,053h
+db 00h,020h,0AFh,0Bh,0A7h,070h,07Ah,0EBh,036h,0E4h,04Fh,052h,0CEh,011h,09Fh,053h
+db 00h,020h,0AFh,0Bh,0A7h,070h,079h,0EBh,036h,0E4h,04Fh,052h,0CEh,011h,09Fh,053h
+db 00h,020h,0AFh,0Bh,0A7h,070h,078h,0EBh,036h,0E4h,04Fh,052h,0CEh,011h,09Fh,053h
+db 00h,020h,0AFh,0Bh,0A7h,070h,04Dh,044h,056h,046h,00h,00h,010h,00h,080h,00h
+db 00h,0AAh,00h,038h,09Bh,071h,044h,056h,053h,044h,00h,00h,010h,00h,080h,00h
+db 00h,0AAh,00h,038h,09Bh,071h,044h,056h,043h,053h,00h,00h,010h,00h,080h,00h
+db 00h,0AAh,00h,038h,09Bh,071h,050h,06Ch,075h,06Dh,00h,00h,010h,00h,080h,00h
+db 00h,0AAh,00h,038h,09Bh,071h,049h,04Ah,050h,047h,00h,00h,010h,00h,080h,00h
+db 00h,0AAh,00h,038h,09Bh,071h,043h,046h,043h,043h,00h,00h,010h,00h,080h,00h
+db 00h,0AAh,00h,038h,09Bh,071h,057h,041h,04Bh,045h,00h,00h,010h,00h,080h,00h
+db 00h,0AAh,00h,038h,09Bh,071h,054h,056h,04Dh,04Ah,00h,00h,010h,00h,080h,00h
+db 00h,0AAh,00h,038h,09Bh,071h,04Dh,04Ah,050h,047h,00h,00h,010h,00h,080h,00h
+db 00h,0AAh,00h,038h,09Bh,071h,043h,050h,04Ch,041h,00h,00h,010h,00h,080h,00h
+db 00h,0AAh,00h,038h,09Bh,071h,049h,046h,030h,039h,00h,00h,010h,00h,080h,00h
+db 00h,0AAh,00h,038h,09Bh,071h,043h,04Ch,04Ah,052h,00h,00h,010h,00h,080h,00h
+db 00h,0AAh,00h,038h,09Bh,071h,059h,032h,031h,031h,00h,00h,010h,00h,080h,00h
+db 00h,0AAh,00h,038h,09Bh,071h,055h,059h,056h,059h,00h,00h,010h,00h,080h,00h
+db 00h,0AAh,00h,038h,09Bh,071h,059h,056h,059h,055h,00h,00h,010h,00h,080h,00h
+db 00h,0AAh,00h,038h,09Bh,071h,059h,055h,059h,032h,00h,00h,010h,00h,080h,00h
+db 00h,0AAh,00h,038h,09Bh,071h,059h,034h,031h,050h,00h,00h,010h,00h,080h,00h
+db 00h,0AAh,00h,038h,09Bh,071h,059h,034h,031h,031h,00h,00h,010h,00h,080h,00h
+db 00h,0AAh,00h,038h,09Bh,071h,059h,056h,055h,039h,00h,00h,010h,00h,080h,00h
+db 00h,0AAh,00h,038h,09Bh,071h,049h,059h,055h,056h,00h,00h,010h,00h,080h,00h
+db 00h,0AAh,00h,038h,09Bh,071h,059h,055h,059h,056h,00h,00h,010h,00h,080h,00h
+db 00h,0AAh,00h,038h,09Bh,071h,043h,04Ch,050h,04Ch,00h,00h,010h,00h,080h,00h
+db 00h,0AAh,00h,038h,09Bh,071h,075h,072h,06Ch,073h,00h,00h,010h,00h,080h,00h
+db 00h,0AAh,00h,038h,09Bh,071h,06Dh,06Ch,072h,074h,00h,00h,010h,00h,080h,00h
+db 00h,0AAh,00h,038h,09Bh,071h,0E3h,0DEh,082h,04h,017h,078h,0CFh,011h,08Ah,03h
+db 00h,0AAh,00h,06Eh,0CBh,065h,0E1h,076h,02Ah,0F7h,0Ah,0EBh,0D0h,011h,0ACh,0E4h
+db 00h,00h,0C0h,0CCh,016h,0BAh,080h,0EAh,0Ah,067h,082h,03Ah,0D0h,011h,0B7h,09Bh
+db 00h,0AAh,00h,037h,067h,0A7h,064h,06Dh,063h,073h,00h,00h,010h,00h,080h,00h
+db 00h,0AAh,00h,038h,09Bh,071h,066h,069h,06Ch,065h,00h,00h,010h,00h,080h,00h
+db 00h,0AAh,00h,038h,09Bh,071h,069h,061h,076h,073h,00h,00h,010h,00h,080h,00h
+db 00h,0AAh,00h,038h,09Bh,071h,083h,0EBh,036h,0E4h,04Fh,052h,0CEh,011h,09Fh,053h
+db 00h,020h,0AFh,0Bh,0A7h,070h,06Dh,069h,064h,073h,00h,00h,010h,00h,080h,00h
+db 00h,0AAh,00h,038h,09Bh,071h,074h,078h,074h,073h,00h,00h,010h,00h,080h,00h
+db 00h,0AAh,00h,038h,09Bh,071h,061h,075h,064h,073h,00h,00h,010h,00h,080h,00h
+db 00h,0AAh,00h,038h,09Bh,071h,076h,069h,064h,073h,00h,00h,010h,00h,080h,00h
+db 00h,0AAh,00h,038h,09Bh,071h,08Eh,0EBh,036h,0E4h,04Fh,052h,0CEh,011h,09Fh,053h
+db 00h,020h,0AFh,0Bh,0A7h,070h,080h,0CFh,09Bh,0BCh,0D2h,0DCh,0D2h,011h,0ABh,0F6h
+db 00h,0A0h,0C9h,05h,0F3h,075h,0BDh,068h,0A8h,056h,0D4h,0Ah,0CEh,011h,0B0h,03Ah
+db 00h,020h,0AFh,0Bh,0A7h,070h,0BCh,068h,0A8h,056h,0D4h,0Ah,0CEh,011h,0B0h,03Ah
+db 00h,020h,0AFh,0Bh,0A7h,070h,0BBh,068h,0A8h,056h,0D4h,0Ah,0CEh,011h,0B0h,03Ah
+db 00h,020h,0AFh,0Bh,0A7h,070h,0BAh,068h,0A8h,056h,0D4h,0Ah,0CEh,011h,0B0h,03Ah
+db 00h,020h,0AFh,0Bh,0A7h,070h,0B3h,0EBh,036h,0E4h,04Fh,052h,0CEh,011h,09Fh,053h
+db 00h,020h,0AFh,0Bh,0A7h,070h,0B7h,068h,0A8h,056h,0D4h,0Ah,0CEh,011h,0B0h,03Ah
+db 00h,020h,0AFh,0Bh,0A7h,070h,0B8h,068h,0A8h,056h,0D4h,0Ah,0CEh,011h,0B0h,03Ah
+db 00h,020h,0AFh,0Bh,0A7h,070h,060h,0B3h,09Bh,032h,0EAh,0F6h,0D1h,011h,090h,038h
+db 00h,0A0h,0C9h,069h,072h,098h,0B5h,068h,0A8h,056h,0D4h,0Ah,0CEh,011h,0B0h,03Ah
+db 00h,020h,0AFh,0Bh,0A7h,070h
+IID_IVideoWindow:
+db 0B4h,068h,0A8h,056h,0D4h,0Ah,0CEh,011h,0B0h,03Ah,00h,020h,0AFh,0Bh,0A7h,070h
+db 0B3h,068h,0A8h,056h,0D4h,0Ah,0CEh,011h,0B0h,03Ah,00h,020h,0AFh,0Bh,0A7h,070h
+db 0B2h,068h,0A8h,056h,0D4h,0Ah,0CEh,011h,0B0h,03Ah,00h,020h,0AFh,0Bh,0A7h,070h
+IID_IMediaEventEx:
+db 0C0h,068h,0A8h,056h,0D4h,0Ah,0CEh,011h,0B0h,03Ah,00h,020h,0AFh,0Bh,0A7h,070h
+db 0B6h,068h,0A8h,056h,0D4h,0Ah,0CEh,011h,0B0h,03Ah,00h,020h,0AFh,0Bh,0A7h,070h
+IID_IMediaControl:
+db 0B1h,068h,0A8h,056h,0D4h,0Ah,0CEh,011h,0B0h,03Ah,00h,020h,0AFh,0Bh,0A7h,070h
+db 0B9h,068h,0A8h,056h,0D4h,0Ah,0CEh,011h,0B0h,03Ah,00h,020h,0AFh,0Bh,0A7h,070h
+db 0B0h,068h,0A8h,056h,0D4h,0Ah,0CEh,011h,0B0h,03Ah,00h,020h,0AFh,0Bh,0A7h,070h
+db 0FDh,068h,0A8h,056h,0D4h,0Ah,0CEh,011h,0B0h,0A3h,00h,020h,0AFh,0Bh,0A7h,070h
+unk_874748:
+db 0Ah,0D7h,0A3h,03Bh
+unk_87474c:
+db 066h,066h,066h,040h
+unk_874750:
+db 00h,00h,048h,042h
+aGtaSanAndreas:
+db 047h,054h,041h,03Ah,053h,061h,06Eh,020h,041h,06Eh,064h,072h,065h,061h,073h,00h
+aRockstarNorthLt:
+db 052h,06Fh,063h,06Bh,073h,074h,061h,072h,020h,04Eh,06Fh,072h,074h,068h,020h,04Ch
+db 074h,064h,00h,00h
+aSoftware:
+db 053h,04Fh,046h,054h,057h,041h,052h,045h,00h,00h,00h,00h
+aData_1:
+db 064h,061h,074h,061h
+unk_874788:
+db 00h,00h,00h,00h
+aUserTracks_0:
+db 05Ch,055h,073h,065h
+unk_874790:
+db 072h,020h,054h,072h
+unk_874794:
+db 061h,063h,06Bh,073h
+unk_874798:
+db 00h,00h,00h,00h
+aGallery:
+db 05Ch,047h,061h,06Ch
+unk_8747a0:
+db 06Ch,065h,072h,079h
+unk_8747a4:
+db 00h,00h,00h,00h
+aGtaSanAndreasU:
+db 05Ch,047h,054h,041h,020h,053h,061h,06Eh,020h,041h,06Eh,064h,072h,065h,061h,073h
+db 020h,055h,073h,065h,072h,020h,046h,069h,06Ch,065h,073h,00h
+ValueName:
+db 050h,065h,072h,073h,06Fh,06Eh,061h,06Ch,00h,00h,00h,00h
+SubKey:
+db 053h,06Fh,066h,074h,077h,061h,072h,065h,05Ch,04Dh,069h,063h,072h,06Fh,073h,06Fh
+db 066h,074h,05Ch,057h,069h,06Eh,064h,06Fh,077h,073h,05Ch,043h,075h,072h,072h,065h
+db 06Eh,074h,056h,065h,072h,073h,069h,06Fh,06Eh,05Ch,045h,078h,070h,06Ch,06Fh,072h
+db 065h,072h,05Ch,053h,068h,065h,06Ch,06Ch,020h,046h,06Fh,06Ch,064h,065h,072h,073h
+db 00h,00h,00h,00h
+unk_874814:
+db 0Ah,00h,00h,00h
+aPleaseCheckY_4:
+db 050h,06Ch,065h,061h,073h,065h,020h,063h,068h,065h,063h,06Bh,020h,079h,06Fh,075h
+db 020h,068h,061h,076h,065h,020h,069h,06Eh,073h,074h,061h,06Ch,06Ch,065h,064h,020h
+db 044h,069h,072h,065h,063h,074h,020h,058h,020h,039h,020h,063h,06Fh,072h,072h,065h
+db 063h,074h,06Ch,079h,020h,03Ah,020h,043h,06Fh,075h,06Ch,064h,06Eh,027h,074h,020h
+db 04Ch,06Fh,061h,064h,04Ch,069h,062h,072h,061h,072h,079h,020h,044h,033h,044h,039h
+db 02Eh,044h,04Ch,04Ch,0Dh,0Ah,00h,00h
+aD3d9_dll_1:
+db 044h,033h,044h,039h,02Eh,044h,04Ch,04Ch,00h,00h,00h,00h,00h,00h,00h,00h
+aPleaseCheckY_3:
+db 050h,06Ch,065h,061h,073h,065h,020h,063h,068h,065h,063h,06Bh,020h,079h,06Fh,075h
+db 020h,068h,061h,076h,065h,020h,069h,06Eh,073h,074h,061h,06Ch,06Ch,065h,064h,020h
+db 044h,069h,072h,065h,063h,074h,020h,058h,020h,039h,020h,063h,06Fh,072h,072h,065h
+db 063h,074h,06Ch,079h,020h,03Ah,020h,043h,06Fh,075h,06Ch,064h,06Eh,027h,074h,020h
+db 04Ch,06Fh,061h,064h,04Ch,069h,062h,072h,061h,072h,079h,020h,064h,070h,06Eh,068h
+db 070h,061h,073h,074h,02Eh,064h,06Ch,06Ch,0Dh,0Ah,00h,00h
+aDpnhpast_dll:
+db 064h,070h,06Eh,068h,070h,061h,073h,074h,02Eh,064h,06Ch,06Ch,00h,00h,00h,00h
+db 00h,00h,00h,00h
+aPleaseCheckY_2:
+db 050h,06Ch,065h,061h,073h,065h,020h,063h,068h,065h,063h,06Bh,020h,079h,06Fh,075h
+db 020h,068h,061h,076h,065h,020h,069h,06Eh,073h,074h,061h,06Ch,06Ch,065h,064h,020h
+db 044h,069h,072h,065h,063h,074h,020h,058h,020h,039h,020h,063h,06Fh,072h,072h,065h
+db 063h,074h,06Ch,079h,020h,03Ah,020h,043h,06Fh,075h,06Ch,064h,06Eh,027h,074h,020h
+db 04Ch,06Fh,061h,064h,04Ch,069h,062h,072h,061h,072h,079h,020h,044h,033h,044h,038h
+db 02Eh,044h,04Ch,04Ch,0Dh,0Ah,00h,00h
+aD3d8_dll:
+db 044h,033h,044h,038h,02Eh,044h,04Ch,04Ch,00h,00h,00h,00h,00h,00h,00h,00h
+aPleaseCheckY_1:
+db 050h,06Ch,065h,061h,073h,065h,020h,063h,068h,065h,063h,06Bh,020h,079h,06Fh,075h
+db 020h,068h,061h,076h,065h,020h,069h,06Eh,073h,074h,061h,06Ch,06Ch,065h,064h,020h
+db 044h,069h,072h,065h,063h,074h,020h,058h,020h,039h,020h,063h,06Fh,072h,072h,065h
+db 063h,074h,06Ch,079h,020h,03Ah,020h,043h,06Fh,075h,06Ch,064h,06Eh,027h,074h,020h
+db 044h,069h,072h,065h,063h,074h,044h,072h,061h,077h,043h,072h,065h,061h,074h,065h
+db 045h,078h,0Dh,0Ah,00h,00h,00h,00h
+aPleaseCheckY_0:
+db 050h,06Ch,065h,061h,073h,065h,020h,063h,068h,065h,063h,06Bh,020h,079h,06Fh,075h
+db 020h,068h,061h,076h,065h,020h,069h,06Eh,073h,074h,061h,06Ch,06Ch,065h,064h,020h
+db 044h,069h,072h,065h,063h,074h,020h,058h,020h,039h,020h,063h,06Fh,072h,072h,065h
+db 063h,074h,06Ch,079h,020h,03Ah,020h,043h,06Fh,075h,06Ch,064h,06Eh,027h,074h,020h
+db 047h,065h,074h,050h,072h,06Fh,063h,041h,064h,064h,072h,065h,073h,073h,020h,044h
+db 069h,072h,065h,063h,074h,044h,072h,061h,077h,043h,072h,065h,061h,074h,065h,045h
+db 078h,0Dh,0Ah,00h
+aDirectdrawcr_0:
+db 044h,069h,072h,065h,063h,074h,044h,072h,061h,077h,043h,072h,065h,061h,074h,065h
+db 045h,078h,00h,00h
+aPleaseCheckYou:
+db 050h,06Ch,065h,061h,073h,065h,020h,063h,068h,065h,063h,06Bh,020h,079h,06Fh,075h
+db 020h,068h,061h,076h,065h,020h,069h,06Eh,073h,074h,061h,06Ch,06Ch,065h,064h,020h
+db 044h,069h,072h,065h,063h,074h,020h,058h,020h,039h,020h,063h,06Fh,072h,072h,065h
+db 063h,074h,06Ch,079h,020h,03Ah,020h,043h,06Fh,075h,06Ch,064h,06Eh,027h,074h,020h
+db 04Ch,06Fh,061h,064h,04Ch,069h,062h,072h,061h,072h,079h,020h,044h,044h,072h,061h
+db 077h,0Dh,0Ah,00h
+aDdraw_dll_0:
+db 044h,044h,052h,041h,057h,02Eh,044h,04Ch,04Ch,00h,00h,00h
+aFullscreen:
+db 028h,046h,055h,04Ch,04Ch,053h,043h,052h,045h,045h,04Eh,029h,00h,00h,00h,00h
+aLuXLuXLuS:
+db 025h,06Ch,075h,020h,078h,020h,025h,06Ch,075h,020h,078h,020h,025h,06Ch,075h,020h
+db 025h,073h,00h,00h
+aWidescreen:
+db 028h,057h,049h,044h,045h,053h,043h,052h,045h,045h,04Eh,029h,00h,00h,00h,00h
+aF_0:
+db 025h,066h,0Ah,00h
+aLuXLuXLu:
+db 025h,06Ch,075h,020h,058h,020h,025h,06Ch,075h,020h,058h,020h,025h,06Ch,075h,00h
+Text:
+db 043h,061h,06Eh,06Eh,06Fh,074h,020h,066h,069h,06Eh,064h,020h,038h,030h,030h,078h
+db 036h,030h,030h,078h,033h,032h,020h,076h,069h,064h,065h,06Fh,020h,06Dh,06Fh,064h
+db 065h,00h,00h,00h,00h,00h,00h,00h
+unk_874af8:
+db 00h,00h,00h,040h,033h,033h,0D3h,03Fh
+unk_874b00:
+db 00h,00h,00h,00h,0E0h,0FFh,0EFh,040h
+aGta_san_andrea:
+db 047h,054h,041h,05Fh,053h,041h,04Eh,05Fh,041h,04Eh,044h,052h,045h,041h,053h,00h
+aWin_nsc:
+db 057h,049h,04Eh,05Fh,04Eh,053h,043h,00h
+aWin_dx:
+db 057h,049h,04Eh,05Fh,044h,058h,00h,00h
+aWin_95:
+db 057h,049h,04Eh,05Fh,039h,035h,00h,00h
+aWin_ttl:
+db 057h,049h,04Eh,05Fh,054h,054h,04Ch,00h
+aGtaAudioDvdHas:
+db 047h,054h,041h,020h,041h,075h,064h,069h,06Fh,020h,044h,056h,044h,020h,068h,061h
+db 073h,020h,062h,065h,065h,06Eh,020h,069h,06Eh,073h,065h,072h,074h,065h,064h,00h
+aExitingGameAsA:
+db 045h,078h,069h,074h,069h,06Eh,067h,020h,067h,061h,06Dh,065h,020h,061h,073h,020h
+db 041h,075h,064h,069h,06Fh,020h,043h,044h,020h,077h,061h,073h,020h,06Eh,06Fh,074h
+db 020h,069h,06Eh,073h,065h,072h,074h,065h,064h,00h,00h,00h
+aAboutToCheckCd:
+db 041h,062h,06Fh,075h,074h,020h,074h,06Fh,020h,063h,068h,065h,063h,06Bh,020h,043h
+db 044h,020h,064h,072h,069h,076h,065h,02Eh,02Eh,02Eh,00h,00h
+aFailedToRunThe:
+db 046h,061h,069h,06Ch,065h,064h,020h,074h,06Fh,020h,072h,075h,06Eh,020h,074h,068h
+db 065h,020h,04Dh,050h,045h,047h,00h,00h
+aFailedToPauseT:
+db 046h,061h,069h,06Ch,065h,064h,020h,074h,06Fh,020h,070h,061h,075h,073h,065h,020h
+db 074h,068h,065h,020h,04Dh,050h,045h,047h,00h,00h,00h,00h
+aMoviesGtatit_0:
+db 06Dh,06Fh,076h,069h,065h,073h,05Ch,047h,054h,041h,074h,069h,074h,06Ch,065h,073h
+db 047h,045h,052h,02Eh,06Dh,070h,067h,00h
+aMoviesGtatitle:
+db 06Dh,06Fh,076h,069h,065h,073h,05Ch,047h,054h,041h,074h,069h,074h,06Ch,065h,073h
+db 02Eh,06Dh,070h,067h,00h,00h,00h,00h
+MultiByteStr:
+db 06Dh,06Fh,076h,069h,065h,073h,05Ch,04Ch,06Fh,067h,06Fh,02Eh,06Dh,070h,067h,00h
+db 00h,00h,00h,00h
+a@@@@IdRenderwareRw36:
+db 040h,040h,040h,040h,028h,023h,029h,024h,049h,064h,03Ah,020h,02Fh,02Fh,052h,065h
+db 06Eh,064h,065h,072h,057h,061h,072h,065h,02Fh,052h,057h,033h,036h,041h,063h,074h
+db 069h,076h,065h,02Fh,072h,077h,073h,064h,06Bh,02Fh,070h,06Ch,075h,067h,069h,06Eh
+db 02Fh,061h,06Eh,069h,073h,06Fh,074h,02Fh,072h,070h,061h,06Eh,069h,073h,06Fh,074h
+db 02Eh,063h,023h,031h,020h,024h,00h,01h
+a@@IdRenderwareRw36activeRwsdkWorldBaclump_c1:
+db 040h,040h,028h,023h,029h,024h,049h,064h,03Ah,020h,02Fh,02Fh,052h,065h,06Eh,064h
+db 065h,072h,057h,061h,072h,065h,02Fh,052h,057h,033h,036h,041h,063h,074h,069h,076h
+db 065h,02Fh,072h,077h,073h,064h,06Bh,02Fh,077h,06Fh,072h,06Ch,064h,02Fh,062h,061h
+db 063h,06Ch,075h,06Dh,070h,02Eh,063h,023h,031h,020h,024h,00h
+a@@IdRenderwareRw36activeRwsdkWorldBageomet_c1:
+db 040h,040h,028h,023h,029h,024h,049h,064h,03Ah,020h,02Fh,02Fh,052h,065h,06Eh,064h
+db 065h,072h,057h,061h,072h,065h,02Fh,052h,057h,033h,036h,041h,063h,074h,069h,076h
+db 065h,02Fh,072h,077h,073h,064h,06Bh,02Fh,077h,06Fh,072h,06Ch,064h,02Fh,062h,061h
+db 067h,065h,06Fh,06Dh,065h,074h,02Eh,063h,023h,031h,020h,024h,00h,00h,00h,00h
+a@@IdRenderwareRw36activeRwsdkWorldBamateri_c1:
+db 040h,040h,028h,023h,029h,024h,049h,064h,03Ah,020h,02Fh,02Fh,052h,065h,06Eh,064h
+db 065h,072h,057h,061h,072h,065h,02Fh,052h,057h,033h,036h,041h,063h,074h,069h,076h
+db 065h,02Fh,072h,077h,073h,064h,06Bh,02Fh,077h,06Fh,072h,06Ch,064h,02Fh,062h,061h
+db 06Dh,061h,074h,065h,072h,069h,02Eh,063h,023h,031h,020h,024h,00h,00h,00h,00h
+a@@IdRenderwareRw36activeRwsdkWorldBamatlst_c1:
+db 040h,040h,028h,023h,029h,024h,049h,064h,03Ah,020h,02Fh,02Fh,052h,065h,06Eh,064h
+db 065h,072h,057h,061h,072h,065h,02Fh,052h,057h,033h,036h,041h,063h,074h,069h,076h
+db 065h,02Fh,072h,077h,073h,064h,06Bh,02Fh,077h,06Fh,072h,06Ch,064h,02Fh,062h,061h
+db 06Dh,061h,074h,06Ch,073h,074h,02Eh,063h,023h,031h,020h,024h,00h,00h,00h,00h
+db 00h,00h,00h,00h
+a@@@@IdRenderwareRw36activeRwsdkWorldPipeP2D3d9Wrl:
+db 040h,040h,040h,040h,028h,023h,029h,024h,049h,064h,03Ah,020h,02Fh,02Fh,052h,065h
+db 06Eh,064h,065h,072h,057h,061h,072h,065h,02Fh,052h,057h,033h,036h,041h,063h,074h
+db 069h,076h,065h,02Fh,072h,077h,073h,064h,06Bh,02Fh,077h,06Fh,072h,06Ch,064h,02Fh
+db 070h,069h,070h,065h,02Fh,070h,032h,02Fh,064h,033h,064h,039h,02Fh,077h,072h,06Ch
+db 064h,070h,069h,070h,065h,02Eh,063h,023h,031h,020h,024h,00h
+a@@IdRenderwareRw36activeRwsdkWorldBaworld_c2:
+db 040h,040h,028h,023h,029h,024h,049h,064h,03Ah,020h,02Fh,02Fh,052h,065h,06Eh,064h
+db 065h,072h,057h,061h,072h,065h,02Fh,052h,057h,033h,036h,041h,063h,074h,069h,076h
+db 065h,02Fh,072h,077h,073h,064h,06Bh,02Fh,077h,06Fh,072h,06Ch,064h,02Fh,062h,061h
+db 077h,06Fh,072h,06Ch,064h,02Eh,063h,023h,032h,020h,024h,00h
+a@@IdRenderwareRw36activeRwsdkWorldBaworobj_c1:
+db 040h,040h,028h,023h,029h,024h,049h,064h,03Ah,020h,02Fh,02Fh,052h,065h,06Eh,064h
+db 065h,072h,057h,061h,072h,065h,02Fh,052h,057h,033h,036h,041h,063h,074h,069h,076h
+db 065h,02Fh,072h,077h,073h,064h,06Bh,02Fh,077h,06Fh,072h,06Ch,064h,02Fh,062h,061h
+db 077h,06Fh,072h,06Fh,062h,06Ah,02Eh,063h,023h,031h,020h,024h,00h,00h,00h,00h
+a@@IdRenderwareRw36activeRwsdkWorldBalight_c1:
+db 040h,040h,028h,023h,029h,024h,049h,064h,03Ah,020h,02Fh,02Fh,052h,065h,06Eh,064h
+db 065h,072h,057h,061h,072h,065h,02Fh,052h,057h,033h,036h,041h,063h,074h,069h,076h
+db 065h,02Fh,072h,077h,073h,064h,06Bh,02Fh,077h,06Fh,072h,06Ch,064h,02Fh,062h,061h
+db 06Ch,069h,067h,068h,074h,02Eh,063h,023h,031h,020h,024h,00h
+unk_874e64:
+db 0DAh,0Fh,049h,040h
+unk_874e68:
+db 0DAh,0Fh,0C9h,03Fh
+unk_874e6c:
+db 068h,021h,0A2h,033h
+unk_874e70:
+db 039h,0D1h,019h,040h
+unk_874e74:
+db 02Dh,057h,01h,040h
+unk_874e78:
+db 061h,033h,030h,03Fh
+unk_874e7c:
+db 02Eh,0C6h,09Dh,03Dh
+unk_874e80:
+db 090h,0B0h,0A6h,03Eh
+unk_874e84:
+db 0A8h,0Ah,04Eh,03Eh
+unk_874e88:
+db 046h,011h,024h,03Dh
+unk_874e8c:
+db 04h,07Fh,04Fh,03Ah
+unk_874e90:
+db 08h,0EFh,011h,038h,00h,00h,00h,00h
+a@@@@IdRenderwareRw_0:
+db 040h,040h,040h,040h,028h,023h,029h,024h,049h,064h,03Ah,020h,02Fh,02Fh,052h,065h
+db 06Eh,064h,065h,072h,057h,061h,072h,065h,02Fh,052h,057h,033h,036h,041h,063h,074h
+db 069h,076h,065h,02Fh,072h,077h,073h,064h,06Bh,02Fh,077h,06Fh,072h,06Ch,064h,02Fh
+db 070h,069h,070h,065h,02Fh,070h,032h,02Fh,064h,033h,064h,039h,02Fh,064h,033h,064h
+db 039h,076h,065h,072h,074h,065h,078h,064h,065h,063h,06Ch,061h,072h,061h,074h,069h
+db 06Fh,06Eh,02Eh,063h,023h,031h,020h,024h,00h,00h,00h,00h,00h,00h,00h,00h
+_D3D9VertexTypeSize:
+db 04h,00h,00h,00h,08h,00h,00h,00h,0Ch,00h,00h,00h,010h,00h,00h,00h
+db 04h,00h,00h,00h,04h,00h,00h,00h,04h,00h,00h,00h,08h,00h,00h,00h
+db 04h,00h,00h,00h,04h,00h,00h,00h,08h,00h,00h,00h,04h,00h,00h,00h
+db 08h,00h,00h,00h,04h,00h,00h,00h,04h,00h,00h,00h,04h,00h,00h,00h
+db 08h,00h,00h,00h
+unk_874f3c:
+db 00h,080h,0FFh,043h
+unk_874f40:
+db 020h,040h,00h,03Bh
+unk_874f44:
+db 0CCh,0BCh,08Ch,02Bh
+unk_874f48:
+db 080h,00h,080h,037h,00h,00h,00h,00h
+a@@@@IdRenderwareRw_1:
+db 040h,040h,040h,040h,028h,023h,029h,024h,049h,064h,03Ah,020h,02Fh,02Fh,052h,065h
+db 06Eh,064h,065h,072h,057h,061h,072h,065h,02Fh,052h,057h,033h,036h,041h,063h,074h
+db 069h,076h,065h,02Fh,072h,077h,073h,064h,06Bh,02Fh,077h,06Fh,072h,06Ch,064h,02Fh
+db 070h,069h,070h,065h,02Fh,070h,032h,02Fh,064h,033h,064h,039h,02Fh,044h,033h,044h
+db 039h,06Ch,069h,067h,068h,074h,073h,02Eh,063h,023h,031h,020h,024h,00h,00h,00h
+a@@@@IdRenderwareRw_2:
+db 040h,040h,040h,040h,028h,023h,029h,024h,049h,064h,03Ah,020h,02Fh,02Fh,052h,065h
+db 06Eh,064h,065h,072h,057h,061h,072h,065h,02Fh,052h,057h,033h,036h,041h,063h,074h
+db 069h,076h,065h,02Fh,072h,077h,073h,064h,06Bh,02Fh,077h,06Fh,072h,06Ch,064h,02Fh
+db 070h,069h,070h,065h,02Fh,070h,032h,02Fh,064h,033h,064h,039h,02Fh,044h,033h,044h
+db 039h,070h,069h,070h,065h,02Eh,063h,023h,031h,020h,024h,00h
+__RwD3D9PrimConvTable:
+db 00h,00h,00h,00h,02h,00h,00h,00h,03h,00h,00h,00h,04h,00h,00h,00h
+db 05h,00h,00h,00h,06h,00h,00h,00h,01h,00h,00h,00h
+a@@@@IdRenderwareRw36activeRwsdkWorldPipeP2D3d9Nod_0:
+db 040h,040h,040h,040h,028h,023h,029h,024h,049h,064h,03Ah,020h,02Fh,02Fh,052h,065h
+db 06Eh,064h,065h,072h,057h,061h,072h,065h,02Fh,052h,057h,033h,036h,041h,063h,074h
+db 069h,076h,065h,02Fh,072h,077h,073h,064h,06Bh,02Fh,077h,06Fh,072h,06Ch,064h,02Fh
+db 070h,069h,070h,065h,02Fh,070h,032h,02Fh,064h,033h,064h,039h,02Fh,06Eh,06Fh,064h
+db 065h,044h,033h,044h,039h,041h,074h,06Fh,06Dh,069h,063h,041h,06Ch,06Ch,049h,06Eh
+db 04Fh,06Eh,065h,02Eh,063h,023h,032h,020h,024h,00h,00h,00h,00h,00h,00h,00h
+a@@@@IdRenderwareDevRwsdkWorldPipeP2D3d9D3d9usage_:
+db 040h,040h,040h,040h,028h,023h,029h,024h,049h,064h,03Ah,020h,02Fh,02Fh,052h,065h
+db 06Eh,064h,065h,072h,057h,061h,072h,065h,02Fh,064h,065h,076h,02Fh,072h,077h,073h
+db 064h,06Bh,02Fh,077h,06Fh,072h,06Ch,064h,02Fh,070h,069h,070h,065h,02Fh,070h,032h
+db 02Fh,064h,033h,064h,039h,02Fh,064h,033h,064h,039h,075h,073h,061h,067h,065h,02Eh
+db 063h,023h,038h,020h,024h,00h,00h,00h
+a@@IdRenderwareRw36activeRwsdkWorldBamesh_c1:
+db 040h,040h,028h,023h,029h,024h,049h,064h,03Ah,020h,02Fh,02Fh,052h,065h,06Eh,064h
+db 065h,072h,057h,061h,072h,065h,02Fh,052h,057h,033h,036h,041h,063h,074h,069h,076h
+db 065h,02Fh,072h,077h,073h,064h,06Bh,02Fh,077h,06Fh,072h,06Ch,064h,02Fh,062h,061h
+db 06Dh,065h,073h,068h,02Eh,063h,023h,031h,020h,024h,00h,00h
+a@@IdRenderwareRw36activeRwsdkWorldBameshop_c1:
+db 040h,040h,028h,023h,029h,024h,049h,064h,03Ah,020h,02Fh,02Fh,052h,065h,06Eh,064h
+db 065h,072h,057h,061h,072h,065h,02Fh,052h,057h,033h,036h,041h,063h,074h,069h,076h
+db 065h,02Fh,072h,077h,073h,064h,06Bh,02Fh,077h,06Fh,072h,06Ch,064h,02Fh,062h,061h
+db 06Dh,065h,073h,068h,06Fh,070h,02Eh,063h,023h,031h,020h,024h,00h,00h,00h,00h
+db 00h,00h,00h,00h
+a@@IdRenderwareRw36activeRwsdkWorldPipeP2Bapipew_c:
+db 040h,040h,028h,023h,029h,024h,049h,064h,03Ah,020h,02Fh,02Fh,052h,065h,06Eh,064h
+db 065h,072h,057h,061h,072h,065h,02Fh,052h,057h,033h,036h,041h,063h,074h,069h,076h
+db 065h,02Fh,072h,077h,073h,064h,06Bh,02Fh,077h,06Fh,072h,06Ch,064h,02Fh,070h,069h
+db 070h,065h,02Fh,070h,032h,02Fh,062h,061h,070h,069h,070h,065h,077h,02Eh,063h,023h
+db 032h,020h,024h,00h,00h,00h,00h,00h
+a@@@@IdRenderwareRw36activeRwsdkWorldPipeP2D3d9Nod:
+db 040h,040h,040h,040h,028h,023h,029h,024h,049h,064h,03Ah,020h,02Fh,02Fh,052h,065h
+db 06Eh,064h,065h,072h,057h,061h,072h,065h,02Fh,052h,057h,033h,036h,041h,063h,074h
+db 069h,076h,065h,02Fh,072h,077h,073h,064h,06Bh,02Fh,077h,06Fh,072h,06Ch,064h,02Fh
+db 070h,069h,070h,065h,02Fh,070h,032h,02Fh,064h,033h,064h,039h,02Fh,06Eh,06Fh,064h
+db 065h,044h,033h,044h,039h,057h,06Fh,072h,06Ch,064h,053h,065h,063h,074h,06Fh,072h
+db 041h,06Ch,06Ch,049h,06Eh,04Fh,06Eh,065h,02Eh,063h,023h,031h,020h,024h,00h,00h
+a@@@@IdRenderwareRw36activeRwsdkWorldPipeP2D3d9D3d:
+db 040h,040h,040h,040h,028h,023h,029h,024h,049h,064h,03Ah,020h,02Fh,02Fh,052h,065h
+db 06Eh,064h,065h,072h,057h,061h,072h,065h,02Fh,052h,057h,033h,036h,041h,063h,074h
+db 069h,076h,065h,02Fh,072h,077h,073h,064h,06Bh,02Fh,077h,06Fh,072h,06Ch,064h,02Fh
+db 070h,069h,070h,065h,02Fh,070h,032h,02Fh,064h,033h,064h,039h,02Fh,064h,033h,064h
+db 039h,076h,065h,072h,074h,065h,078h,073h,068h,061h,064h,065h,072h,02Eh,063h,023h
+db 031h,020h,024h,00h
+unk_87522c:
+db 078h,079h,07Ah,077h
+dd offset unk_8d6418
+dd offset unk_8d6414
+dd offset unk_8d6410
+dd offset aXyzw
+unk_875240:
+dd offset aXxx
+dd offset aYyy
+dd offset aZzz
+dd offset aWww
+?texMat@?1??_rpD3D9VertexShaderSetEnvMatrix@@9@9:
+db 00h,00h,00h,03Fh,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h
+db 00h,00h,00h,00h,00h,00h,00h,0BFh,00h,00h,00h,00h,00h,00h,00h,00h
+db 00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,080h,03Fh,00h,00h,00h,00h
+db 00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h
+unk_875290:
+db 0FFh,0FFh,079h,044h
+unk_875294:
+db 03Bh,0AAh,0B8h,03Fh
+a@@IdRenderwareRw36ac:
+db 040h,040h,028h,023h,029h,024h,049h,064h,03Ah,020h,02Fh,02Fh,052h,065h,06Eh,064h
+db 065h,072h,057h,061h,072h,065h,02Fh,052h,057h,033h,036h,041h,063h,074h,069h,076h
+db 065h,02Fh,072h,077h,073h,064h,06Bh,02Fh,077h,06Fh,072h,06Ch,064h,02Fh,062h,061h
+db 073h,065h,063h,074h,06Fh,072h,02Eh,063h,023h,031h,020h,024h,00h,00h,00h,00h
+a@@IdRenderwareRw36_0:
+db 040h,040h,028h,023h,029h,024h,049h,064h,03Ah,020h,02Fh,02Fh,052h,065h,06Eh,064h
+db 065h,072h,057h,061h,072h,065h,02Fh,052h,057h,033h,036h,041h,063h,074h,069h,076h
+db 065h,02Fh,072h,077h,073h,064h,06Bh,02Fh,077h,06Fh,072h,06Ch,064h,02Fh,062h,061h
+db 062h,069h,06Eh,077h,06Fh,072h,02Eh,063h,023h,032h,020h,024h,00h,00h,00h,00h
+a@@@@IdRenderwareRw_3:
+db 040h,040h,040h,040h,028h,023h,029h,024h,049h,064h,03Ah,020h,02Fh,02Fh,052h,065h
+db 06Eh,064h,065h,072h,057h,061h,072h,065h,02Fh,052h,057h,033h,036h,041h,063h,074h
+db 069h,076h,065h,02Fh,072h,077h,073h,064h,06Bh,02Fh,077h,06Fh,072h,06Ch,064h,02Fh
+db 070h,069h,070h,065h,02Fh,070h,032h,02Fh,064h,033h,064h,039h,02Fh,06Eh,061h,074h
+db 069h,076h,065h,02Eh,063h,023h,032h,020h,024h,00h,00h,00h,00h,00h,00h,00h
+db 00h,00h,00h,00h,00h,00h,00h,00h
+a@@@@IdRenderwareDevR:
+db 040h,040h,040h,040h,028h,023h,029h,024h,049h,064h,03Ah,020h,02Fh,02Fh,052h,065h
+db 06Eh,064h,065h,072h,057h,061h,072h,065h,02Fh,064h,065h,076h,02Fh,072h,077h,073h
+db 064h,06Bh,02Fh,077h,06Fh,072h,06Ch,064h,02Fh,070h,069h,070h,065h,02Fh,070h,032h
+db 02Fh,064h,033h,064h,039h,02Fh,064h,033h,064h,039h,076h,065h,072h,074h,065h,078h
+db 073h,068h,061h,064h,065h,072h,075h,074h,069h,06Ch,073h,02Eh,063h,023h,031h,020h
+db 024h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h
+_D3D9IdentityMatrix:
+db 00h,00h,080h,03Fh,00h,00h,00h,00h,00h,00h,00h,00h,03h,00h,02h,00h
+db 00h,00h,00h,00h,00h,00h,080h,03Fh,00h,00h,00h,00h,00h,00h,00h,00h
+db 00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,080h,03Fh,00h,00h,00h,00h
+db 00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,080h,03Fh
+_g_Targets:
+dd offset aPs
+db 00h,00h,0FFh,0FFh
+unk_875418:
+db 00h,00h,00h,00h
+dd offset aPs_1_0
+db 00h,01h,0FFh,0FFh,03h,00h,00h,00h
+dd offset aPs_1_1_0
+db 01h,01h,0FFh,0FFh,03h,00h,00h,00h
+dd offset aPs_1_2_0
+db 02h,01h,0FFh,0FFh,03h,00h,00h,00h
+dd offset aPs_1_3_0
+db 03h,01h,0FFh,0FFh,03h,00h,00h,00h
+dd offset aPs_1_4_0
+db 04h,01h,0FFh,0FFh,03h,00h,00h,00h
+dd offset aPs_2_0_0
+db 00h,02h,0FFh,0FFh,03h,00h,00h,00h
+dd offset aPs_2_sw_0
+db 0FFh,02h,0FFh,0FFh,03h,00h,00h,00h
+dd offset aPs_2_x_0
+db 01h,02h,0FFh,0FFh,01h,00h,00h,00h
+dd offset aPs_3_0_0
+db 00h,03h,0FFh,0FFh,01h,00h,00h,00h
+dd offset aPs_3_sw_0
+db 0FFh,03h,0FFh,0FFh,01h,00h,00h,00h
+dd offset aPs_1_0_0
+db 00h,01h,0FFh,0FFh,03h,00h,00h,00h
+dd offset aPs_1_1
+db 01h,01h,0FFh,0FFh,03h,00h,00h,00h
+dd offset aPs_1_2
+db 02h,01h,0FFh,0FFh,03h,00h,00h,00h
+dd offset aPs_1_3
+db 03h,01h,0FFh,0FFh,03h,00h,00h,00h
+dd offset aPs_1_4
+db 04h,01h,0FFh,0FFh,03h,00h,00h,00h
+dd offset aPs_2_0
+db 00h,02h,0FFh,0FFh,03h,00h,00h,00h
+dd offset aPs_2_sw
+db 0FFh,02h,0FFh,0FFh,03h,00h,00h,00h
+dd offset aPs_2_x
+db 01h,02h,0FFh,0FFh,01h,00h,00h,00h
+dd offset aPs_3_0
+db 00h,03h,0FFh,0FFh,01h,00h,00h,00h
+dd offset aPs_3_sw
+db 0FFh,03h,0FFh,0FFh,01h,00h,00h,00h
+dd offset aTx
+db 00h,00h,058h,054h,00h,00h,00h,00h
+dd offset aTx_1_0
+db 00h,01h,058h,054h,06h,00h,00h,00h
+dd offset aVs
+db 00h,00h,0FEh,0FFh,00h,00h,00h,00h
+dd offset aVs_1_0_0
+db 00h,01h,0FEh,0FFh,03h,00h,00h,00h
+dd offset aVs_1_1_1
+db 01h,01h,0FEh,0FFh,03h,00h,00h,00h
+dd offset aVs_2_0_1
+db 00h,02h,0FEh,0FFh,03h,00h,00h,00h
+dd offset aVs_2_sw_0
+db 0FFh,02h,0FEh,0FFh,03h,00h,00h,00h
+dd offset aVs_2_x_1
+db 01h,02h,0FEh,0FFh,01h,00h,00h,00h
+dd offset aVs_3_0_0
+db 00h,03h,0FEh,0FFh,01h,00h,00h,00h
+dd offset aVs_3_sw
+db 0FFh,03h,0FEh,0FFh,01h,00h,00h,00h
+dd offset aVs_1_0
+db 00h,01h,0FEh,0FFh,03h,00h,00h,00h
+dd offset aVs_1_1_0
+db 01h,01h,0FEh,0FFh,03h,00h,00h,00h
+dd offset aVs_2_0_0
+db 00h,02h,0FEh,0FFh,03h,00h,00h,00h
+dd offset aVs_2_sw
+db 0FFh,02h,0FEh,0FFh,03h,00h,00h,00h
+dd offset aVs_2_x_0
+db 01h,02h,0FEh,0FFh,01h,00h,00h,00h
+dd offset aVs_3_0
+db 00h,03h,0FEh,0FFh,01h,00h,00h,00h,0D8h,055h,087h,00h,0FFh,03h,0FEh,0FFh
+db 01h,00h,00h,00h,076h,073h,05Fh,033h,05Fh,073h,077h,00h
+aVs_3_0:
+db 076h,073h,05Fh,033h,05Fh,030h,00h,00h
+aVs_2_x_0:
+db 076h,073h,05Fh,032h,05Fh,078h,00h,00h
+aVs_2_sw:
+db 076h,073h,05Fh,032h,05Fh,073h,077h,00h
+aVs_2_0_0:
+db 076h,073h,05Fh,032h,05Fh,030h,00h,00h
+aVs_1_1_0:
+db 076h,073h,05Fh,031h,05Fh,031h,00h,00h
+aVs_1_0:
+db 076h,073h,05Fh,031h,05Fh,030h,00h,00h
+aVs_3_sw:
+db 076h,073h,02Eh,033h,02Eh,073h,077h,00h
+aVs_3_0_0:
+db 076h,073h,02Eh,033h,02Eh,030h,00h,00h
+aVs_2_x_1:
+db 076h,073h,02Eh,032h,02Eh,078h,00h,00h
+aVs_2_sw_0:
+db 076h,073h,02Eh,032h,02Eh,073h,077h,00h
+aVs_2_0_1:
+db 076h,073h,02Eh,032h,02Eh,030h,00h,00h
+aVs_1_1_1:
+db 076h,073h,02Eh,031h,02Eh,031h,00h,00h
+aVs_1_0_0:
+db 076h,073h,02Eh,031h,02Eh,030h,00h,00h
+aVs:
+db 076h,073h,00h,00h
+aTx_1_0:
+db 074h,078h,05Fh,031h,05Fh,030h,00h,00h
+aTx:
+db 074h,078h,00h,00h
+aPs_3_sw:
+db 070h,073h,05Fh,033h,05Fh,073h,077h,00h
+aPs_3_0:
+db 070h,073h,05Fh,033h,05Fh,030h,00h,00h
+aPs_2_x:
+db 070h,073h,05Fh,032h,05Fh,078h,00h,00h
+aPs_2_sw:
+db 070h,073h,05Fh,032h,05Fh,073h,077h,00h
+aPs_2_0:
+db 070h,073h,05Fh,032h,05Fh,030h,00h,00h
+aPs_1_4:
+db 070h,073h,05Fh,031h,05Fh,034h,00h,00h
+aPs_1_3:
+db 070h,073h,05Fh,031h,05Fh,033h,00h,00h
+aPs_1_2:
+db 070h,073h,05Fh,031h,05Fh,032h,00h,00h
+aPs_1_1:
+db 070h,073h,05Fh,031h,05Fh,031h,00h,00h
+aPs_1_0_0:
+db 070h,073h,05Fh,031h,05Fh,030h,00h,00h
+aPs_3_sw_0:
+db 070h,073h,02Eh,033h,02Eh,073h,077h,00h
+aPs_3_0_0:
+db 070h,073h,02Eh,033h,02Eh,030h,00h,00h
+aPs_2_x_0:
+db 070h,073h,02Eh,032h,02Eh,078h,00h,00h
+aPs_2_sw_0:
+db 070h,073h,02Eh,032h,02Eh,073h,077h,00h
+aPs_2_0_0:
+db 070h,073h,02Eh,032h,02Eh,030h,00h,00h
+aPs_1_4_0:
+db 070h,073h,02Eh,031h,02Eh,034h,00h,00h
+aPs_1_3_0:
+db 070h,073h,02Eh,031h,02Eh,033h,00h,00h
+aPs_1_2_0:
+db 070h,073h,02Eh,031h,02Eh,032h,00h,00h
+aPs_1_1_0:
+db 070h,073h,02Eh,031h,02Eh,031h,00h,00h
+aPs_1_0:
+db 070h,073h,02Eh,031h,02Eh,030h,00h,00h
+aPs:
+db 070h,073h,00h,00h,00h,00h,00h,00h
+_g_PerlinG:
+db 00h,00h,00h,00h,01h,00h,00h,00h,06Dh,00h,00h,00h,03h,00h,00h,00h
+db 0AFh,00h,00h,00h,05h,00h,00h,00h,018h,00h,00h,00h,07h,00h,00h,00h
+db 0B2h,00h,00h,00h,0ECh,00h,00h,00h,025h,00h,00h,00h,0F0h,00h,00h,00h
+db 095h,00h,00h,00h,0Dh,00h,00h,00h,098h,00h,00h,00h,0Fh,00h,00h,00h
+db 011h,00h,00h,00h,0C6h,00h,00h,00h,0BEh,00h,00h,00h,016h,00h,00h,00h
+db 0E1h,00h,00h,00h,082h,00h,00h,00h,013h,00h,00h,00h,017h,00h,00h,00h
+db 0C3h,00h,00h,00h,019h,00h,00h,00h,04Ah,00h,00h,00h,01Bh,00h,00h,00h
+db 055h,00h,00h,00h,01Dh,00h,00h,00h,042h,00h,00h,00h,01Fh,00h,00h,00h
+db 0BFh,00h,00h,00h,021h,00h,00h,00h,0BCh,00h,00h,00h,0FEh,00h,00h,00h
+db 0Eh,00h,00h,00h,0A6h,00h,00h,00h,0E9h,00h,00h,00h,078h,00h,00h,00h
+db 0EBh,00h,00h,00h,029h,00h,00h,00h,01Ch,00h,00h,00h,090h,00h,00h,00h
+db 028h,00h,00h,00h,02Dh,00h,00h,00h,015h,00h,00h,00h,02Fh,00h,00h,00h
+db 0CDh,00h,00h,00h,0F8h,00h,00h,00h,08h,00h,00h,00h,06Eh,00h,00h,00h
+db 0A3h,00h,00h,00h,035h,00h,00h,00h,069h,00h,00h,00h,037h,00h,00h,00h
+db 09Ah,00h,00h,00h,039h,00h,00h,00h,047h,00h,00h,00h,03Bh,00h,00h,00h
+db 0F4h,00h,00h,00h,0D4h,00h,00h,00h,010h,00h,00h,00h,0AEh,00h,00h,00h
+db 0B1h,00h,00h,00h,041h,00h,00h,00h,0B7h,00h,00h,00h,09Ch,00h,00h,00h
+db 054h,00h,00h,00h,045h,00h,00h,00h,0B9h,00h,00h,00h,0A8h,00h,00h,00h
+db 077h,00h,00h,00h,058h,00h,00h,00h,0Bh,00h,00h,00h,09Eh,00h,00h,00h
+db 060h,00h,00h,00h,0AAh,00h,00h,00h,03Eh,00h,00h,00h,04Fh,00h,00h,00h
+db 079h,00h,00h,00h,051h,00h,00h,00h,043h,00h,00h,00h,053h,00h,00h,00h
+db 0C7h,00h,00h,00h,0A0h,00h,00h,00h,088h,00h,00h,00h,057h,00h,00h,00h
+db 0D2h,00h,00h,00h,086h,00h,00h,00h,024h,00h,00h,00h,05Bh,00h,00h,00h
+db 0F2h,00h,00h,00h,05Dh,00h,00h,00h,0A1h,00h,00h,00h,0A4h,00h,00h,00h
+db 012h,00h,00h,00h,0E8h,00h,00h,00h,0F1h,00h,00h,00h,0D8h,00h,00h,00h
+db 038h,00h,00h,00h,065h,00h,00h,00h,033h,00h,00h,00h,067h,00h,00h,00h
+db 0BDh,00h,00h,00h,036h,00h,00h,00h,08Ah,00h,00h,00h,06Bh,00h,00h,00h
+db 0FCh,00h,00h,00h,0CAh,00h,00h,00h,066h,00h,00h,00h,06Fh,00h,00h,00h
+db 07Ah,00h,00h,00h,071h,00h,00h,00h,030h,00h,00h,00h,073h,00h,00h,00h
+db 048h,00h,00h,00h,0E4h,00h,00h,00h,03Ah,00h,00h,00h,0E2h,00h,00h,00h
+db 027h,00h,00h,00h,0B8h,00h,00h,00h,059h,00h,00h,00h,07Bh,00h,00h,00h
+db 087h,00h,00h,00h,07Dh,00h,00h,00h,064h,00h,00h,00h,07Fh,00h,00h,00h
+db 052h,00h,00h,00h,081h,00h,00h,00h,02Eh,00h,00h,00h,083h,00h,00h,00h
+db 09Dh,00h,00h,00h,085h,00h,00h,00h,094h,00h,00h,00h,0C4h,00h,00h,00h
+db 0B5h,00h,00h,00h,089h,00h,00h,00h,06Ch,00h,00h,00h,08Bh,00h,00h,00h
+db 0EDh,00h,00h,00h,08Dh,00h,00h,00h,05Ah,00h,00h,00h,08Fh,00h,00h,00h
+db 02Bh,00h,00h,00h,091h,00h,00h,00h,0BBh,00h,00h,00h,093h,00h,00h,00h
+db 08Eh,00h,00h,00h,0Ch,00h,00h,00h,0EEh,00h,00h,00h,0C0h,00h,00h,00h
+db 0B4h,00h,00h,00h,099h,00h,00h,00h,04Bh,00h,00h,00h,09Bh,00h,00h,00h
+db 0B0h,00h,00h,00h,084h,00h,00h,00h,0DEh,00h,00h,00h,0BAh,00h,00h,00h
+db 02Ah,00h,00h,00h,05Eh,00h,00h,00h,074h,00h,00h,00h,0E6h,00h,00h,00h
+db 05Fh,00h,00h,00h,0A5h,00h,00h,00h,0C2h,00h,00h,00h,0A7h,00h,00h,00h
+db 076h,00h,00h,00h,0A9h,00h,00h,00h,04Dh,00h,00h,00h,0ABh,00h,00h,00h
+db 050h,00h,00h,00h,0ADh,00h,00h,00h,03Fh,00h,00h,00h,04h,00h,00h,00h
+db 080h,00h,00h,00h,040h,00h,00h,00h,08Ch,00h,00h,00h,03Ch,00h,00h,00h
+db 070h,00h,00h,00h,056h,00h,00h,00h,07Ch,00h,00h,00h,01Eh,00h,00h,00h
+db 022h,00h,00h,00h,046h,00h,00h,00h,09Fh,00h,00h,00h,092h,00h,00h,00h
+db 0E0h,00h,00h,00h,068h,00h,00h,00h,0Ah,00h,00h,00h,020h,00h,00h,00h
+db 097h,00h,00h,00h,0C1h,00h,00h,00h,04Ch,00h,00h,00h,0F6h,00h,00h,00h
+db 0B6h,00h,00h,00h,0C5h,00h,00h,00h,04Eh,00h,00h,00h,0CEh,00h,00h,00h
+db 02Ch,00h,00h,00h,0C9h,00h,00h,00h,02h,00h,00h,00h,0CBh,00h,00h,00h
+db 0F9h,00h,00h,00h,096h,00h,00h,00h,0FAh,00h,00h,00h,0CFh,00h,00h,00h
+db 0EAh,00h,00h,00h,0D1h,00h,00h,00h,049h,00h,00h,00h,0D3h,00h,00h,00h
+db 03Dh,00h,00h,00h,0D5h,00h,00h,00h,0FBh,00h,00h,00h,0D7h,00h,00h,00h
+db 063h,00h,00h,00h,0D9h,00h,00h,00h,01Ah,00h,00h,00h,0DBh,00h,00h,00h
+db 032h,00h,00h,00h,0DDh,00h,00h,00h,07Eh,00h,00h,00h,0DFh,00h,00h,00h
+db 0ACh,00h,00h,00h,0D0h,00h,00h,00h,06Ah,00h,00h,00h,0E3h,00h,00h,00h
+db 075h,00h,00h,00h,0E5h,00h,00h,00h,034h,00h,00h,00h,0E7h,00h,00h,00h
+db 061h,00h,00h,00h,026h,00h,00h,00h,014h,00h,00h,00h,0C8h,00h,00h,00h
+db 09h,00h,00h,00h,0DCh,00h,00h,00h,072h,00h,00h,00h,0EFh,00h,00h,00h
+db 0DAh,00h,00h,00h,062h,00h,00h,00h,06h,00h,00h,00h,0F3h,00h,00h,00h
+db 0B3h,00h,00h,00h,0F5h,00h,00h,00h,05Ch,00h,00h,00h,0F7h,00h,00h,00h
+db 031h,00h,00h,00h,0CCh,00h,00h,00h,044h,00h,00h,00h,0D6h,00h,00h,00h
+db 0A2h,00h,00h,00h,00h,00h,00h,00h,023h,00h,00h,00h,0FFh,00h,00h,00h
+db 00h,00h,00h,00h,01h,00h,00h,00h,06Dh,00h,00h,00h,03h,00h,00h,00h
+db 0AFh,00h,00h,00h,05h,00h,00h,00h,018h,00h,00h,00h,07h,00h,00h,00h
+db 0B2h,00h,00h,00h,0ECh,00h,00h,00h,025h,00h,00h,00h,0F0h,00h,00h,00h
+db 095h,00h,00h,00h,0Dh,00h,00h,00h,098h,00h,00h,00h,0Fh,00h,00h,00h
+db 011h,00h,00h,00h,0C6h,00h,00h,00h,0BEh,00h,00h,00h,016h,00h,00h,00h
+db 0E1h,00h,00h,00h,082h,00h,00h,00h,013h,00h,00h,00h,017h,00h,00h,00h
+db 0C3h,00h,00h,00h,019h,00h,00h,00h,04Ah,00h,00h,00h,01Bh,00h,00h,00h
+db 055h,00h,00h,00h,01Dh,00h,00h,00h,042h,00h,00h,00h,01Fh,00h,00h,00h
+db 0BFh,00h,00h,00h,021h,00h,00h,00h,0BCh,00h,00h,00h,0FEh,00h,00h,00h
+db 0Eh,00h,00h,00h,0A6h,00h,00h,00h,0E9h,00h,00h,00h,078h,00h,00h,00h
+db 0EBh,00h,00h,00h,029h,00h,00h,00h,01Ch,00h,00h,00h,090h,00h,00h,00h
+db 028h,00h,00h,00h,02Dh,00h,00h,00h,015h,00h,00h,00h,02Fh,00h,00h,00h
+db 0CDh,00h,00h,00h,0F8h,00h,00h,00h,08h,00h,00h,00h,06Eh,00h,00h,00h
+db 0A3h,00h,00h,00h,035h,00h,00h,00h,069h,00h,00h,00h,037h,00h,00h,00h
+db 09Ah,00h,00h,00h,039h,00h,00h,00h,047h,00h,00h,00h,03Bh,00h,00h,00h
+db 0F4h,00h,00h,00h,0D4h,00h,00h,00h,010h,00h,00h,00h,0AEh,00h,00h,00h
+db 0B1h,00h,00h,00h,041h,00h,00h,00h,0B7h,00h,00h,00h,09Ch,00h,00h,00h
+db 054h,00h,00h,00h,045h,00h,00h,00h,0B9h,00h,00h,00h,0A8h,00h,00h,00h
+db 077h,00h,00h,00h,058h,00h,00h,00h,0Bh,00h,00h,00h,09Eh,00h,00h,00h
+db 060h,00h,00h,00h,0AAh,00h,00h,00h,03Eh,00h,00h,00h,04Fh,00h,00h,00h
+db 079h,00h,00h,00h,051h,00h,00h,00h,043h,00h,00h,00h,053h,00h,00h,00h
+db 0C7h,00h,00h,00h,0A0h,00h,00h,00h,088h,00h,00h,00h,057h,00h,00h,00h
+db 0D2h,00h,00h,00h,086h,00h,00h,00h,024h,00h,00h,00h,05Bh,00h,00h,00h
+db 0F2h,00h,00h,00h,05Dh,00h,00h,00h,0A1h,00h,00h,00h,0A4h,00h,00h,00h
+db 012h,00h,00h,00h,0E8h,00h,00h,00h,0F1h,00h,00h,00h,0D8h,00h,00h,00h
+db 038h,00h,00h,00h,065h,00h,00h,00h,033h,00h,00h,00h,067h,00h,00h,00h
+db 0BDh,00h,00h,00h,036h,00h,00h,00h,08Ah,00h,00h,00h,06Bh,00h,00h,00h
+db 0FCh,00h,00h,00h,0CAh,00h,00h,00h,066h,00h,00h,00h,06Fh,00h,00h,00h
+db 07Ah,00h,00h,00h,071h,00h,00h,00h,030h,00h,00h,00h,073h,00h,00h,00h
+db 048h,00h,00h,00h,0E4h,00h,00h,00h,03Ah,00h,00h,00h,0E2h,00h,00h,00h
+db 027h,00h,00h,00h,0B8h,00h,00h,00h,059h,00h,00h,00h,07Bh,00h,00h,00h
+db 087h,00h,00h,00h,07Dh,00h,00h,00h,064h,00h,00h,00h,07Fh,00h,00h,00h
+db 052h,00h,00h,00h,081h,00h,00h,00h,02Eh,00h,00h,00h,083h,00h,00h,00h
+db 09Dh,00h,00h,00h,085h,00h,00h,00h,094h,00h,00h,00h,0C4h,00h,00h,00h
+db 0B5h,00h,00h,00h,089h,00h,00h,00h,06Ch,00h,00h,00h,08Bh,00h,00h,00h
+db 0EDh,00h,00h,00h,08Dh,00h,00h,00h,05Ah,00h,00h,00h,08Fh,00h,00h,00h
+db 02Bh,00h,00h,00h,091h,00h,00h,00h,0BBh,00h,00h,00h,093h,00h,00h,00h
+db 08Eh,00h,00h,00h,0Ch,00h,00h,00h,0EEh,00h,00h,00h,0C0h,00h,00h,00h
+db 0B4h,00h,00h,00h,099h,00h,00h,00h,04Bh,00h,00h,00h,09Bh,00h,00h,00h
+db 0B0h,00h,00h,00h,084h,00h,00h,00h,0DEh,00h,00h,00h,0BAh,00h,00h,00h
+db 02Ah,00h,00h,00h,05Eh,00h,00h,00h,074h,00h,00h,00h,0E6h,00h,00h,00h
+db 05Fh,00h,00h,00h,0A5h,00h,00h,00h,0C2h,00h,00h,00h,0A7h,00h,00h,00h
+db 076h,00h,00h,00h,0A9h,00h,00h,00h,04Dh,00h,00h,00h,0ABh,00h,00h,00h
+db 050h,00h,00h,00h,0ADh,00h,00h,00h,03Fh,00h,00h,00h,04h,00h,00h,00h
+db 080h,00h,00h,00h,040h,00h,00h,00h,08Ch,00h,00h,00h,03Ch,00h,00h,00h
+db 070h,00h,00h,00h,056h,00h,00h,00h,07Ch,00h,00h,00h,01Eh,00h,00h,00h
+db 022h,00h,00h,00h,046h,00h,00h,00h,09Fh,00h,00h,00h,092h,00h,00h,00h
+db 0E0h,00h,00h,00h,068h,00h,00h,00h,0Ah,00h,00h,00h,020h,00h,00h,00h
+db 097h,00h,00h,00h,0C1h,00h,00h,00h,04Ch,00h,00h,00h,0F6h,00h,00h,00h
+db 0B6h,00h,00h,00h,0C5h,00h,00h,00h,04Eh,00h,00h,00h,0CEh,00h,00h,00h
+db 02Ch,00h,00h,00h,0C9h,00h,00h,00h,02h,00h,00h,00h,0CBh,00h,00h,00h
+db 0F9h,00h,00h,00h,096h,00h,00h,00h,0FAh,00h,00h,00h,0CFh,00h,00h,00h
+db 0EAh,00h,00h,00h,0D1h,00h,00h,00h,049h,00h,00h,00h,0D3h,00h,00h,00h
+db 03Dh,00h,00h,00h,0D5h,00h,00h,00h,0FBh,00h,00h,00h,0D7h,00h,00h,00h
+db 063h,00h,00h,00h,0D9h,00h,00h,00h,01Ah,00h,00h,00h,0DBh,00h,00h,00h
+db 032h,00h,00h,00h,0DDh,00h,00h,00h,07Eh,00h,00h,00h,0DFh,00h,00h,00h
+db 0ACh,00h,00h,00h,0D0h,00h,00h,00h,06Ah,00h,00h,00h,0E3h,00h,00h,00h
+db 075h,00h,00h,00h,0E5h,00h,00h,00h,034h,00h,00h,00h,0E7h,00h,00h,00h
+db 061h,00h,00h,00h,026h,00h,00h,00h,014h,00h,00h,00h,0C8h,00h,00h,00h
+db 09h,00h,00h,00h,0DCh,00h,00h,00h,072h,00h,00h,00h,0EFh,00h,00h,00h
+db 0DAh,00h,00h,00h,062h,00h,00h,00h,06h,00h,00h,00h,0F3h,00h,00h,00h
+db 0B3h,00h,00h,00h,0F5h,00h,00h,00h,05Ch,00h,00h,00h,0F7h,00h,00h,00h
+db 031h,00h,00h,00h,0CCh,00h,00h,00h,044h,00h,00h,00h,0D6h,00h,00h,00h
+db 0A2h,00h,00h,00h,00h,00h,00h,00h,023h,00h,00h,00h,0FFh,00h,00h,00h
+db 00h,00h,00h,00h,01h,00h,00h,00h
+unk_875f08:
+db 06Bh,0F0h,042h,03Fh,0FFh,01Fh,037h,0BEh,0E5h,07Eh,01Fh,03Fh,014h,05Ah,0AEh,0BEh
+db 048h,033h,02Ah,0BFh,048h,033h,02Ah,03Fh,012h,089h,0A2h,0BDh,0AAh,048h,07Dh,03Fh
+db 09Bh,038h,0F9h,0BDh,095h,047h,087h,0BEh,05Fh,05Fh,0DBh,03Eh,05Dh,033h,05Dh,0BFh
+db 0DBh,069h,0CBh,03Dh,0FAh,05Eh,03h,03Fh,0E2h,03Eh,05Ah,0BFh,043h,0CBh,01Ah,03Eh
+db 086h,0AEh,04h,03Dh,020h,0ECh,07Ch,03Fh,08Ah,0E6h,0B9h,03Eh,0C4h,0Bh,032h,0BEh
+db 0DEh,056h,06Ah,03Fh,0CFh,068h,0ABh,03Dh,0D7h,04Fh,0B7h,03Eh,045h,011h,06Eh,03Fh
+db 0FCh,0E1h,04Fh,0BFh,09Bh,0C9h,097h,0BEh,07Dh,0B0h,00h,0BFh,029h,023h,0BEh,0BEh
+db 04h,0ACh,06Dh,0BFh,04Ah,0D1h,04Ah,03Ch,07Eh,0C7h,048h,0BFh,043h,072h,01Eh,0BFh
+db 08Ch,02Bh,02Eh,03Dh,0DFh,01Bh,09Bh,03Eh,0Dh,08Ah,046h,03Eh,012h,0DEh,06Eh,03Fh
+db 04h,0E3h,044h,03Fh,0B5h,032h,031h,0BEh,066h,082h,01Dh,03Fh,06Dh,0E1h,06Dh,0BFh
+db 0ABh,0E7h,0BCh,03Eh,06Ch,0EBh,0A7h,0BCh,096h,0CEh,097h,03Eh,016h,0C0h,064h,03Fh
+db 035h,09Ah,0ACh,0BEh,04Dh,0D6h,098h,03Eh,015h,0C5h,057h,0BFh,074h,041h,0E5h,03Eh
+db 067h,098h,092h,0BEh,016h,087h,063h,0BFh,068h,03Eh,0B7h,0BEh,02Ah,01Fh,012h,0BFh
+db 085h,05h,037h,0BEh,024h,029h,04Dh,03Fh,07Dh,0B3h,0EDh,0BEh,03Ah,0B2h,062h,0BFh
+db 087h,0DCh,08Ch,03Ch,07h,0D2h,04Dh,0BFh,088h,0F2h,045h,03Eh,03Ch,0F6h,0Fh,0BFh
+db 05Fh,0Ch,03Dh,0BFh,0Bh,099h,0ABh,0BEh,0C9h,0C8h,015h,0BFh,0AAh,07Dh,0E2h,0BEh
+db 0DBh,0C1h,034h,03Fh,086h,08Eh,0Dh,0BFh,04Dh,0BEh,01Dh,0BFh,065h,035h,02Dh,0BEh
+db 0DDh,0EBh,044h,03Fh,0D2h,053h,014h,03Eh,088h,0BEh,09Bh,0BEh,070h,08h,071h,0BFh
+db 0CBh,0BBh,05Eh,0BFh,0F7h,01h,018h,0BEh,0CDh,0ADh,0F0h,0BEh,071h,073h,0Ah,03Eh
+db 070h,05Bh,033h,03Fh,070h,05Bh,033h,03Fh,0E9h,0F3h,045h,03Fh,080h,0F1h,0ECh,03Eh
+db 067h,0F2h,0DDh,03Eh,054h,035h,051h,0BFh,022h,072h,012h,0BFh,0CDh,074h,08Fh,03Dh
+db 083h,0F7h,0FDh,0BEh,030h,067h,066h,0BEh,092h,0B1h,056h,03Fh,038h,0BBh,075h,03Fh
+db 0ECh,06Bh,06Dh,03Eh,069h,072h,021h,03Eh,06Fh,09Bh,029h,0BEh,09Dh,0BDh,037h,0BFh
+db 0E6h,023h,02Dh,0BFh,09Eh,024h,0FDh,03Dh,072h,04Fh,037h,03Eh,07Ah,0DEh,079h,03Fh
+db 07Bh,0DBh,01Ch,0BFh,031h,07Ah,012h,0BFh,09Fh,08Eh,0Bh,0BFh,0B4h,092h,0C6h,03Eh
+db 0DFh,087h,0A3h,03Dh,049h,013h,06Bh,0BFh,04Bh,05Bh,078h,0BFh,00h,00h,00h,00h
+db 05Bh,05Bh,078h,0BEh,0Bh,0EDh,0CCh,03Eh,06h,0F4h,0F2h,0BEh,05Fh,0B3h,048h,03Fh
+db 0DAh,070h,074h,0BFh,0A8h,08Fh,070h,03Eh,0B4h,03Dh,03Ah,03Eh,03Ah,08h,04Ah,03Fh
+db 030h,065h,0Ch,0BFh,06Ah,089h,08Dh,03Eh,054h,019h,03Ah,03Fh,0D9h,0EEh,02Eh,0BFh
+db 06Bh,0F4h,08Ah,03Dh,051h,084h,02Ch,03Fh,0Eh,031h,02Eh,03Fh,09Dh,064h,093h,0BEh
+db 0E3h,06Fh,03Bh,0BDh,0A0h,0A4h,0C0h,03Eh,08h,0E6h,06Ch,0BFh,0F0h,0C0h,070h,0BEh
+db 0B8h,0E9h,053h,0BFh,06Eh,068h,02h,03Fh,032h,093h,07Ch,0BFh,0C4h,0B4h,02Fh,0BDh
+db 0D8h,0Fh,021h,03Eh,0Ah,02Fh,069h,03Fh,0B7h,096h,0A9h,03Dh,05Ch,0FFh,0CEh,0BEh
+db 0F7h,0E9h,00h,0BFh,0CCh,062h,062h,03Eh,0F2h,0CEh,055h,03Fh,091h,026h,012h,03Fh
+db 074h,099h,01Ah,0BCh,0C3h,02Ah,052h,0BFh,0B5h,032h,041h,0BEh,0B5h,032h,041h,03Eh
+db 0Fh,0B8h,076h,0BFh,0CAh,052h,077h,03Fh,0FEh,099h,081h,03Eh,035h,05Dh,04Fh,0BDh
+db 036h,057h,04Dh,0BDh,013h,0D7h,065h,03Fh,0B4h,01h,0E0h,03Eh,019h,0AAh,092h,0BEh
+db 01Fh,0BDh,06Dh,03Fh,084h,049h,071h,0BEh,06Bh,0D7h,020h,0BFh,0EAh,03Ch,03Ah,0BEh
+db 01h,0A5h,041h,0BFh,0D4h,029h,03Bh,0BFh,07Eh,072h,028h,0BFh,0Dh,0ABh,038h,03Eh
+db 063h,0D1h,040h,03Fh,04Ch,088h,025h,0BFh,05Eh,063h,0F7h,03Dh,0B9h,018h,033h,03Eh
+db 02Dh,09h,058h,03Fh,062h,0D8h,01h,0BFh,099h,029h,0DDh,0BEh,0A6h,0Fh,065h,0BFh
+db 0C0h,0B1h,0E7h,03Dh,04Fh,0B2h,01h,0BFh,049h,0DAh,021h,03Fh,0E4h,0Fh,016h,03Fh
+db 03Bh,06Eh,048h,03Eh,072h,0DEh,07Fh,0BDh,0DBh,089h,07Ah,0BFh,0FCh,01Ch,03h,0BFh
+db 090h,032h,052h,0BFh,03Eh,08h,081h,0BEh,0EDh,0F1h,052h,03Fh,0C8h,0D3h,0Eh,0BFh
+db 0F2h,027h,0CAh,0BDh,07Eh,0C8h,02Fh,03Fh,075h,022h,021h,03Fh,025h,03Fh,0BAh,0BEh
+db 0B1h,0A3h,09h,0BFh,054h,0E5h,08Bh,0BEh,0D7h,033h,04Ch,03Fh,073h,068h,051h,0BFh
+db 06h,046h,09Eh,0BEh,01Ch,05Eh,0F8h,0BEh,026h,0A8h,079h,03Fh,07Ch,099h,028h,0BEh
+db 0A9h,04Eh,017h,03Eh,02Dh,0B2h,05Dh,0BEh,0A8h,053h,052h,0BFh,0C9h,01h,07h,0BFh
+db 05h,088h,026h,0BFh,0AEh,02Eh,02Fh,0BFh,0BCh,0B1h,0A8h,03Eh,0Eh,0D9h,090h,0BEh
+db 07Bh,0C1h,0E7h,03Dh,0B3h,0D3h,073h,0BFh,09Ch,033h,06h,0BFh,0CFh,0BEh,0FAh,03Eh
+db 0D6h,058h,032h,03Fh,05Ch,0FFh,01Ah,0BFh,07Fh,0A2h,0E2h,0BEh,037h,053h,029h,03Fh
+db 081h,05Bh,01Fh,0BFh,015h,03h,010h,03Fh,045h,04Ah,0Bh,03Fh,037h,033h,042h,0BFh
+db 080h,010h,0B1h,0BEh,0C4h,05Dh,0Dh,03Fh,03Eh,0B3h,0ACh,0BEh,052h,048h,06Eh,0BFh
+db 017h,048h,010h,0BEh,021h,0CAh,0B7h,03Eh,0E4h,02Eh,06Ah,0BFh,0F1h,0B7h,03Dh,0BEh
+db 06Eh,035h,063h,0BFh,082h,054h,01Ah,03Eh,0F6h,0EBh,0DEh,03Eh,061h,06Dh,0C4h,03Eh
+db 0C7h,083h,039h,0BFh,083h,08Ah,012h,03Fh,0DFh,052h,03Eh,0BEh,0B7h,0D3h,072h,0BFh
+db 03h,042h,083h,03Eh,06Ah,0BCh,0C4h,0BEh,02Eh,03h,06Ah,0BFh,0D2h,089h,04h,03Eh
+db 0EBh,0ACh,046h,03Eh,02Eh,0ADh,046h,03Dh,0Bh,0D4h,07Ah,03Fh,0Ah,064h,026h,03Eh
+db 067h,081h,076h,03Eh,01h,0F7h,074h,0BFh,0D1h,0E7h,073h,03Fh,040h,030h,08Fh,0BEh
+db 02Dh,0B1h,0F2h,0BDh,066h,0F8h,09Fh,03Eh,0FBh,03Bh,04Fh,0BFh,091h,07Fh,0FEh,03Eh
+db 062h,0D6h,07Bh,0BFh,085h,094h,01Fh,03Dh,016h,087h,033h,0BEh,068h,0B2h,09Fh,0BDh
+db 0EAh,020h,07h,0BFh,045h,083h,058h,03Fh,02Ah,0C7h,014h,0BEh,06h,047h,07Dh,0BFh
+db 0C7h,0B8h,0E2h,0BBh,0DAh,070h,044h,0BFh,0FCh,0ABh,07h,03Dh,0AEh,0EFh,023h,0BFh
+db 0C4h,0B2h,011h,03Fh,0B3h,0EAh,0Bh,0BFh,07h,043h,01Dh,0BFh,099h,080h,0D7h,0BEh
+db 0FEh,0B4h,04Dh,0BFh,099h,080h,0D7h,0BEh,0F2h,026h,04Bh,0BFh,099h,0F1h,036h,03Eh
+db 042h,0E8h,014h,03Fh,057h,0CCh,058h,0BFh,067h,0B5h,0C0h,0BDh,054h,0FEh,05h,0BFh
+db 055h,0A5h,01h,03Fh,0D5h,0D0h,04Eh,03Fh,021h,057h,09Ah,03Eh,0B5h,06Dh,0F8h,0BEh
+db 092h,059h,045h,03Fh,0C7h,047h,0D3h,03Eh,02h,0B7h,0B6h,0BEh,08Bh,051h,0DFh,0BEh
+db 0C8h,079h,053h,03Fh,05Ah,0Dh,029h,03Fh,043h,0A9h,011h,03Fh,081h,0EBh,0FAh,0BEh
+db 0DCh,02Fh,0F7h,0BEh,0FEh,09Bh,07h,03Fh,01Fh,086h,032h,03Fh,074h,040h,052h,0BDh
+db 0EEh,098h,03Ah,0BFh,04Ch,0C5h,02Eh,0BFh,06Dh,0C9h,07Eh,03Fh,0A2h,029h,07Bh,03Dh
+db 04h,090h,09Ah,0BDh,043h,0AAh,048h,03Fh,0A6h,099h,0F6h,03Eh,043h,0AAh,0C8h,03Eh
+db 03h,0B3h,0Ah,03Fh,0B9h,0DFh,051h,03Fh,0A7h,0CCh,03Dh,0BEh,08Fh,01Ah,0F3h,0BEh
+db 0E7h,055h,0D5h,0BEh,0B4h,073h,046h,0BFh,0EAh,05Ah,07Bh,03Fh,097h,01Dh,042h,03Eh
+db 06h,049h,09Fh,0BBh,07Ah,0FFh,063h,0BFh,075h,05h,0BBh,03Eh,0A7h,0B0h,08Ah,03Eh
+db 0ABh,05h,01Eh,0BFh,0E8h,0C0h,03Ah,03Fh,0DCh,0D6h,096h,0BEh,0A2h,0EEh,03h,0BDh
+db 094h,04Bh,053h,03Fh,09Dh,04Ch,010h,03Fh,0AEh,0B6h,0Ah,03Fh,0F8h,0E2h,0DBh,0BEh
+db 088h,0F3h,038h,0BFh,058h,092h,0BCh,0BEh,0A5h,0A4h,043h,0BFh,02Fh,089h,07h,0BFh
+db 0C2h,069h,0A1h,03Eh,059h,052h,05Ah,0BFh,0EEh,025h,0D5h,0BEh,021h,0CDh,078h,0BEh
+db 0E3h,0C4h,017h,03Fh,0B0h,08Dh,044h,0BFh,0E9h,0F3h,029h,0BFh,0B4h,075h,010h,0BEh
+db 09Fh,02h,03Ch,03Fh,0C3h,028h,018h,03Fh,01Ah,0A7h,04Dh,03Fh,080h,028h,018h,03Dh
+db 04Eh,061h,079h,03Fh,04h,0AAh,02Fh,0BEh,0A7h,091h,016h,03Eh,086h,0AFh,0E7h,0BEh
+db 066h,0A2h,0C8h,03Dh,08Eh,0E8h,062h,0BFh,0BAh,0A2h,0C4h,03Eh,066h,09Fh,097h,03Eh
+db 054h,0E1h,05Fh,0BFh,0B4h,03Bh,01Ch,0BFh,056h,07Dh,0D6h,0BEh,010h,01Fh,02Ch,0BFh
+db 012h,084h,0D3h,0BEh,041h,064h,059h,03Fh,0F8h,06Dh,0A8h,0BEh,0D2h,019h,088h,0BEh
+db 0A6h,046h,0D0h,03Eh,0F1h,0BDh,05Fh,0BFh,07Ch,044h,02Ch,03Eh,0D5h,03Fh,07Ch,03Fh
+db 0F3h,0AFh,0E5h,03Ch,09h,06Eh,074h,03Eh,091h,098h,078h,0BFh,033h,0C4h,0B1h,03Bh
+db 00h,054h,059h,03Fh,0ABh,0D1h,0Bh,03Eh,068h,0B3h,02h,03Fh,026h,039h,070h,0BEh
+db 033h,0C3h,062h,03Fh,0A3h,04h,0CDh,0BEh,0C4h,099h,08Fh,03Eh,09Ch,0DCh,04Bh,0BFh
+db 09Ch,030h,09h,03Fh,015h,057h,025h,03Fh,053h,05Bh,04Ah,03Eh,0ACh,0C8h,03Ch,03Fh
+db 09Bh,05Ah,01Eh,03Fh,014h,095h,04Dh,0BEh,04Bh,078h,042h,0BFh,0C8h,05Eh,0D7h,0BEh
+db 03Fh,090h,048h,03Fh,04h,037h,0EAh,03Eh,034h,0D7h,0A9h,0BDh,08Bh,0C2h,07Eh,0BEh
+db 04Eh,0Ah,077h,0BFh,0E0h,0BEh,02Eh,0BFh,0A7h,0B2h,00h,03Fh,03Bh,0C8h,07h,0BFh
+db 071h,0AFh,014h,0BFh,0D4h,028h,050h,03Fh,0DDh,098h,01Eh,0BDh,02Dh,0D2h,04h,0BEh
+db 05Bh,079h,069h,03Fh,021h,03Bh,0C7h,03Eh,048h,0E0h,02Bh,03Fh,05Bh,07Bh,02Fh,0BFh
+db 060h,03Bh,090h,03Eh,01h,02Fh,0F3h,03Eh,0Ah,068h,012h,0BFh,093h,038h,02Bh,03Fh
+db 022h,0C6h,03Fh,0BFh,03h,060h,084h,03Eh,068h,022h,01Ch,03Fh,063h,09Ch,06Bh,0BFh
+db 040h,0C2h,098h,03Eh,0E6h,074h,081h,03Eh,070h,0EEh,027h,0BFh,0E0h,047h,021h,03Fh
+db 0F6h,0D2h,0D4h,03Eh,0A3h,0E8h,081h,03Eh,0D2h,06Fh,07h,0BFh,016h,04Dh,04Fh,0BFh
+db 06h,046h,072h,03Fh,0CAh,0C0h,081h,03Dh,0FDh,030h,0A2h,03Eh,01Bh,068h,07Ah,0BFh
+db 054h,0C4h,0A9h,0BDh,054h,03Bh,043h,0BEh,0E0h,0BCh,04Ch,03Fh,02Eh,01h,0B8h,03Eh
+db 011h,034h,0F6h,0BEh,05Bh,0Ch,0Eh,0BFh,060h,0CDh,04Dh,0BFh,05Ch,039h,05Bh,03Eh
+db 082h,01Dh,027h,0BFh,08h,059h,066h,0BEh,084h,02Eh,039h,03Fh,036h,08Fh,017h,0BFh
+db 0DAh,053h,052h,0BEh,067h,080h,047h,03Fh,0D8h,0F1h,0DFh,0BEh,015h,0AAh,0Bh,0BFh
+db 02Eh,02h,037h,03Fh,050h,0C3h,06Fh,0BFh,04Dh,065h,081h,0BEh,07Fh,0A4h,078h,0BEh
+db 0Bh,047h,0D0h,03Eh,0D6h,01Ch,098h,0BEh,0FFh,025h,05Dh,03Fh,0BBh,0D4h,0Ch,03Fh
+db 02Bh,050h,0C3h,03Eh,056h,02Ch,03Eh,03Fh,04Ch,0C3h,06Ch,0BFh,086h,092h,0B1h,03Eh
+db 08Dh,0D0h,01Fh,0BEh,0B2h,082h,05Fh,0BEh,0DDh,05Eh,052h,03Ch,04Ah,0CEh,079h,03Fh
+db 0F6h,09h,024h,03Fh,03Ch,0DDh,041h,0BFh,03Eh,03Eh,01h,03Eh,0FDh,068h,0D0h,03Eh
+db 0BDh,018h,022h,03Fh,066h,087h,028h,0BFh,0E2h,023h,0BAh,0BEh,0E4h,09Fh,0E1h,03Eh
+db 0DEh,01Ch,052h,0BFh,0F5h,0F6h,0C7h,03Dh,089h,023h,073h,03Fh,0EAh,03Eh,098h,03Eh
+db 0F8h,019h,047h,03Eh,066h,067h,075h,0BFh,0F4h,0FDh,054h,03Eh,08Dh,098h,0E1h,0BEh
+db 0ACh,08Fh,0Fh,0BFh,08Eh,073h,033h,03Fh,027h,0D8h,043h,03Fh,058h,058h,0D0h,0BEh
+db 0E6h,091h,0FFh,0BEh,0B5h,015h,093h,03Eh,034h,0Eh,071h,03Fh,037h,0C5h,033h,03Eh
+db 021h,0E8h,010h,0BFh,09Ah,041h,04h,0BFh,02Eh,075h,024h,0BFh,036h,0ABh,046h,03Fh
+db 013h,02Dh,09h,0BFh,0A1h,049h,0AAh,0BEh,027h,06Ah,061h,0BFh,0C3h,010h,059h,0BEh
+db 0E4h,010h,0D9h,03Eh,06Eh,0DBh,06Fh,03Fh,075h,094h,03h,0BDh,0F9h,02Dh,0B2h,0BEh
+db 0BCh,03Bh,03Eh,03Fh,0EAh,077h,0E9h,0BEh,022h,0C3h,0FAh,03Eh,0Ch,056h,08h,03Fh
+db 0D3h,0A4h,058h,03Fh,017h,0Fh,06Fh,03Ch,0D2h,01Dh,0B4h,03Eh,02Ch,07Fh,05Eh,03Fh
+db 050h,0FFh,0B1h,0BEh,06h,0A1h,060h,03Fh,01Fh,012h,0BEh,03Eh,027h,083h,09Bh,0BEh
+db 0FFh,0D0h,074h,03Fh,090h,030h,05Ch,03Eh,068h,0CEh,04Ah,03Eh,0CEh,0DFh,038h,03Fh
+db 039h,0B9h,04Fh,03Eh,07Bh,04Bh,029h,0BFh,03Ah,01Eh,073h,03Dh,0ACh,01Ah,024h,0BEh
+db 0E6h,03Bh,07Ch,0BFh,021h,0C8h,091h,0BEh,0E1h,046h,03Ah,0BEh,0C3h,0F1h,070h,03Fh
+db 044h,0F8h,0E7h,03Eh,04Fh,058h,082h,0BEh,0F2h,0B6h,05Ah,0BFh,0Bh,027h,015h,03Fh
+db 09Ch,088h,016h,0BFh,0E8h,0A0h,0Fh,0BFh,0A0h,034h,054h,03Dh,06h,085h,0B1h,03Eh
+db 0F4h,0C0h,06Fh,03Fh,0F5h,081h,074h,03Fh,0D9h,0CCh,081h,0BEh,0CBh,0F7h,01Ch,0BEh
+db 064h,0C9h,060h,03Fh,0D6h,0FEh,09Eh,0BEh,090h,068h,0BAh,0BEh,02Ch,0A0h,020h,0BFh
+db 0FCh,0C3h,0DEh,03Eh,0CAh,050h,025h,03Fh,017h,02Ah,0E7h,0BEh,07Ah,01Ch,056h,0BFh
+db 091h,029h,09Fh,0BEh,03h,0CCh,03Ch,03Eh,0F6h,09Ah,07Ah,0BFh,064h,0CEh,0B3h,03Dh
+db 019h,0ADh,077h,03Fh,0BAh,0F7h,080h,0BEh,0AFh,096h,0BBh,03Ch,064h,02h,06h,0BFh
+db 011h,0C3h,04Ah,03Fh,09Eh,0CFh,0A0h,0BEh,04Dh,0Fh,032h,0BFh,03h,0Bh,00h,03Fh
+db 056h,0Bh,04h,03Fh,049h,0Eh,070h,0BFh,0F4h,0FAh,0ABh,0BEh,0E3h,088h,0B5h,0BDh
+db 047h,03Ch,081h,0BEh,0F6h,05Dh,049h,0BFh,04Eh,043h,010h,0BFh,058h,090h,076h,03Eh
+db 05Dh,086h,04Fh,0BFh,040h,0A3h,08h,03Fh,059h,0A5h,00h,0BFh,035h,062h,036h,0BEh
+db 0B4h,094h,058h,03Fh,01Fh,049h,05Dh,03Fh,0CFh,02Dh,074h,0BDh,088h,09Fh,0FFh,03Eh
+db 0D2h,08Ah,05Fh,0BFh,0D3h,0BCh,0C3h,03Dh,04Bh,0ACh,0F4h,0BEh,069h,0C5h,02Bh,0BFh
+db 05Fh,0EEh,0FBh,03Eh,061h,0FFh,0Dh,03Fh,09Eh,025h,0B8h,03Eh,091h,07Eh,0BBh,03Dh
+db 07Ch,0B7h,06Dh,0BFh,01h,018h,08Fh,0BDh,011h,055h,048h,0BEh,044h,06Ah,07Ah,03Fh
+db 0AAh,09Ah,050h,0BEh,01Dh,071h,018h,03Eh,0A6h,0B7h,077h,0BFh,09Bh,01Bh,02Fh,03Fh
+db 0Ch,05Ch,05Eh,0BDh,0D6h,039h,03Ah,0BFh,0B5h,06Ch,06Dh,03Fh,06Ah,013h,0A7h,0BDh
+db 0B1h,0DCh,0BAh,03Eh,0D2h,0E2h,018h,03Fh,096h,0CCh,091h,03Dh,0E4h,085h,04Ch,03Fh
+db 09Bh,01Ch,036h,0BFh,0E5h,080h,01Dh,03Dh,09Ch,0A6h,033h,0BFh,0E1h,040h,088h,03Eh
+db 0FBh,03Fh,06Bh,03Fh,0DDh,06h,095h,0BEh,095h,0EEh,0DEh,0BEh,0D3h,0BFh,01Ch,0BFh
+db 0D8h,0F0h,028h,03Fh,06Bh,011h,065h,0BFh,015h,01h,0DEh,0BEh,0F9h,0F7h,0D9h,0BDh
+db 08Ch,0BEh,052h,03Fh,066h,04Eh,08Fh,0BEh,0A8h,0E4h,0FCh,03Eh,0Bh,0F0h,03Dh,03Eh
+db 012h,0FBh,048h,0BFh,0AEh,049h,017h,0BFh,0C3h,046h,0Dh,0BFh,047h,056h,05Eh,03Eh
+db 0E2h,01Fh,04Eh,03Fh,0DCh,0A0h,016h,0BEh,03Fh,036h,07Dh,03Fh,05h,033h,0A6h,03Bh
+db 012h,086h,049h,03Fh,041h,07Dh,0EBh,03Dh,0F4h,01Ah,01Bh,03Fh,0CDh,03Bh,04Eh,0BDh
+db 0DCh,0BCh,079h,0BFh,0EFh,01Fh,05Bh,03Eh,04Bh,075h,04Dh,03Fh,0F5h,030h,018h,03Fh
+db 081h,0EBh,04Ah,03Dh,051h,088h,060h,0BFh,023h,06Ah,0AAh,03Eh,0B1h,052h,0B1h,0BEh
+db 0B2h,0F1h,0D8h,0BEh,0D0h,05Eh,0DDh,03Dh,0E7h,039h,066h,03Fh,0BBh,0B7h,03Ah,03Fh
+db 065h,070h,014h,0BCh,0D1h,01Eh,02Fh,0BFh,012h,068h,078h,0BFh,0B7h,09Ah,025h,03Eh
+db 02Eh,01h,038h,0BEh,066h,0BFh,02Eh,03Fh,027h,04Ah,032h,0BFh,03h,0B3h,062h,03Eh
+db 0D4h,027h,05h,03Fh,0E0h,067h,048h,03Fh,0BEh,0D9h,0AEh,03Eh,037h,0C4h,018h,0BEh
+db 036h,0E7h,078h,03Fh,08Dh,05Fh,038h,0BEh,06Ah,0F7h,05Bh,03Fh,0D5h,075h,0F0h,03Eh
+db 097h,0ABh,04Fh,0BEh,063h,080h,0ACh,0BEh,083h,0BFh,06Fh,0BFh,0D5h,0D0h,0C6h,0BDh
+db 0E5h,07Fh,02Eh,03Fh,0E1h,097h,03Ah,0BEh,01Ah,069h,035h,03Fh,093h,00h,0CDh,03Eh
+db 08Dh,062h,0A1h,0BEh,0BFh,044h,05Ch,0BFh,07Dh,077h,04Bh,0BFh,0BCh,02h,061h,03Eh
+db 0Bh,0D2h,010h,0BFh,0B4h,00h,02Dh,0BFh,0B0h,0E3h,013h,03Fh,01Bh,064h,0EAh,03Eh
+db 041h,0D3h,06Eh,03Fh,0B4h,076h,083h,03Eh,0B7h,045h,081h,0BEh,052h,0D7h,01Ah,03Fh
+db 047h,0ACh,011h,03Fh,0E9h,09Dh,0Eh,0BFh,088h,084h,0CFh,03Dh,052h,0F1h,06Fh,0BFh
+db 019h,0C5h,0AAh,03Eh,019h,00h,0Eh,03Fh,09Ch,051h,0CBh,03Eh,0AEh,02Eh,03Bh,03Fh
+db 0AEh,02Ah,073h,0BFh,0E0h,010h,082h,03Eh,0E9h,09Dh,03Ah,0BEh,0FDh,0BCh,065h,03Fh
+db 0DCh,0D7h,089h,03Eh,049h,0F4h,0B2h,0BEh,03Ah,059h,06Ah,03Eh,076h,0FAh,061h,03Eh
+db 0BBh,0B7h,072h,03Fh,0B4h,090h,01Ch,03Fh,046h,0D3h,059h,0BCh,07Fh,083h,04Ah,03Fh
+db 0D3h,0BCh,027h,03Fh,0DBh,0A2h,0E4h,03Eh,044h,0FCh,01Bh,0BFh,0AAh,09Bh,03h,0BFh
+db 016h,0DEh,0ADh,03Eh,04Dh,0A3h,049h,03Fh,0E3h,033h,015h,03Fh,0BBh,025h,049h,03Fh
+db 0Dh,033h,054h,03Eh,0C3h,0EFh,07Ah,0BFh,079h,03Fh,01Eh,0BEh,040h,032h,0FDh,0BDh
+db 053h,024h,0EFh,03Eh,06Eh,0A6h,042h,0BEh,038h,011h,05Dh,0BFh,0F4h,0FBh,032h,03Fh
+db 02Ch,011h,020h,03Fh,062h,087h,0B1h,03Eh,038h,032h,077h,03Fh,031h,0CEh,07Fh,0BEh
+db 031h,094h,093h,03Dh,037h,017h,0BFh,03Dh,096h,0CDh,0Ch,0BFh,029h,076h,054h,03Fh
+db 0FBh,03Ah,024h,0BFh,0A1h,066h,014h,03Fh,039h,09Dh,00h,03Fh,04Dh,067h,037h,0BFh
+db 0EBh,0E3h,019h,03Fh,08Ch,04Bh,0B5h,03Eh,0B6h,031h,0E6h,03Eh,035h,043h,03Eh,03Fh
+db 0E6h,0AEh,0FDh,0BEh,0B4h,077h,0A6h,03Eh,019h,0E8h,0FAh,03Dh,0Bh,0Dh,070h,0BFh
+db 04Eh,0D1h,061h,0BFh,058h,055h,0BFh,0BEh,045h,0D6h,092h,0BEh,0AAh,07Eh,065h,0BFh
+db 0Dh,053h,0CBh,03Eh,0ADh,04Fh,049h,0BEh,0F4h,0C0h,047h,0BFh,035h,061h,0C3h,0BEh
+db 09Eh,0B3h,0FDh,03Eh,063h,0EFh,06Dh,03Fh,0C8h,043h,06Fh,0BEh,08Bh,037h,092h,0BEh
+db 053h,05h,03h,03Eh,048h,0DCh,063h,03Dh,0FEh,07Eh,07Dh,0BFh,064h,021h,07Ah,0BFh
+db 060h,0C9h,055h,03Eh,04Ah,07h,02Bh,0BDh,09Dh,0D4h,0F7h,03Dh,0Ah,0F6h,07Bh,0BFh
+db 06h,02Dh,04h,03Eh,01h,04Ch,055h,0BFh,0DDh,023h,0FBh,0BEh,02h,0BBh,082h,03Eh
+db 087h,06Ch,0B0h,0BEh,0D2h,01Ch,041h,03Fh,0E1h,0Bh,0Fh,03Fh,035h,042h,08Fh,03Eh
+db 0DCh,0F0h,017h,0BFh,094h,02Eh,041h,03Fh,0Dh,050h,0FAh,0BEh,027h,0A0h,069h,03Eh
+db 011h,08Ch,057h,0BFh,032h,03h,045h,0BEh,0B5h,015h,0D3h,03Eh,0A9h,0F8h,063h,03Fh
+db 0Dh,0C1h,01Dh,03Fh,01Bh,04Ah,019h,0BFh,03Ch,0F7h,02h,0BFh,0DDh,028h,0D2h,03Eh
+db 0Eh,04Eh,060h,0BFh,043h,054h,081h,03Eh,0B1h,032h,04Ah,0BFh,05Dh,0E1h,09Dh,0BEh
+db 0D4h,0B8h,07h,03Fh,0CFh,0D9h,0A2h,03Eh,093h,0FCh,048h,0BFh,06Fh,0Dh,08h,03Fh
+db 072h,033h,0Ch,0BEh,02Ch,0EFh,03Ah,0BFh,03Eh,05Bh,02Bh,0BFh,082h,0FFh,0ADh,0BEh
+db 049h,0BBh,065h,03Fh,098h,017h,090h,0BEh,0C1h,0C9h,0Ah,0BFh,02Eh,01h,068h,0BEh
+db 081h,025h,04Fh,03Fh,050h,072h,047h,03Fh,029h,020h,05Dh,03Eh,036h,0ABh,016h,03Fh
+db 06Eh,0C2h,04Dh,0BFh,028h,02Dh,018h,03Fh,02Bh,0C2h,0CDh,03Ch,027h,02Eh,047h,0BFh
+db 032h,0CCh,089h,03Eh,065h,050h,011h,03Fh,051h,0F4h,058h,0BFh,0B1h,0A5h,03h,0BFh
+db 079h,0CEh,06h,03Eh,01Eh,015h,09Fh,03Dh,0C5h,039h,06h,0BFh,0B1h,014h,059h,03Fh
+db 06Bh,0F0h,042h,03Fh,0FFh,01Fh,037h,0BEh,0E5h,07Eh,01Fh,03Fh,014h,05Ah,0AEh,0BEh
+db 048h,033h,02Ah,0BFh,048h,033h,02Ah,03Fh,012h,089h,0A2h,0BDh,0AAh,048h,07Dh,03Fh
+db 09Bh,038h,0F9h,0BDh,095h,047h,087h,0BEh,05Fh,05Fh,0DBh,03Eh,05Dh,033h,05Dh,0BFh
+db 0DBh,069h,0CBh,03Dh,0FAh,05Eh,03h,03Fh,0E2h,03Eh,05Ah,0BFh,043h,0CBh,01Ah,03Eh
+db 086h,0AEh,04h,03Dh,020h,0ECh,07Ch,03Fh,08Ah,0E6h,0B9h,03Eh,0C4h,0Bh,032h,0BEh
+db 0DEh,056h,06Ah,03Fh,0CFh,068h,0ABh,03Dh,0D7h,04Fh,0B7h,03Eh,045h,011h,06Eh,03Fh
+db 0FCh,0E1h,04Fh,0BFh,09Bh,0C9h,097h,0BEh,07Dh,0B0h,00h,0BFh,029h,023h,0BEh,0BEh
+db 04h,0ACh,06Dh,0BFh,04Ah,0D1h,04Ah,03Ch,07Eh,0C7h,048h,0BFh,043h,072h,01Eh,0BFh
+db 08Ch,02Bh,02Eh,03Dh,0DFh,01Bh,09Bh,03Eh,0Dh,08Ah,046h,03Eh,012h,0DEh,06Eh,03Fh
+db 04h,0E3h,044h,03Fh,0B5h,032h,031h,0BEh,066h,082h,01Dh,03Fh,06Dh,0E1h,06Dh,0BFh
+db 0ABh,0E7h,0BCh,03Eh,06Ch,0EBh,0A7h,0BCh,096h,0CEh,097h,03Eh,016h,0C0h,064h,03Fh
+db 035h,09Ah,0ACh,0BEh,04Dh,0D6h,098h,03Eh,015h,0C5h,057h,0BFh,074h,041h,0E5h,03Eh
+db 067h,098h,092h,0BEh,016h,087h,063h,0BFh,068h,03Eh,0B7h,0BEh,02Ah,01Fh,012h,0BFh
+db 085h,05h,037h,0BEh,024h,029h,04Dh,03Fh,07Dh,0B3h,0EDh,0BEh,03Ah,0B2h,062h,0BFh
+db 087h,0DCh,08Ch,03Ch,07h,0D2h,04Dh,0BFh,088h,0F2h,045h,03Eh,03Ch,0F6h,0Fh,0BFh
+db 05Fh,0Ch,03Dh,0BFh,0Bh,099h,0ABh,0BEh,0C9h,0C8h,015h,0BFh,0AAh,07Dh,0E2h,0BEh
+db 0DBh,0C1h,034h,03Fh,086h,08Eh,0Dh,0BFh,04Dh,0BEh,01Dh,0BFh,065h,035h,02Dh,0BEh
+db 0DDh,0EBh,044h,03Fh,0D2h,053h,014h,03Eh,088h,0BEh,09Bh,0BEh,070h,08h,071h,0BFh
+db 0CBh,0BBh,05Eh,0BFh,0F7h,01h,018h,0BEh,0CDh,0ADh,0F0h,0BEh,071h,073h,0Ah,03Eh
+db 070h,05Bh,033h,03Fh,070h,05Bh,033h,03Fh,0E9h,0F3h,045h,03Fh,080h,0F1h,0ECh,03Eh
+db 067h,0F2h,0DDh,03Eh,054h,035h,051h,0BFh,022h,072h,012h,0BFh,0CDh,074h,08Fh,03Dh
+db 083h,0F7h,0FDh,0BEh,030h,067h,066h,0BEh,092h,0B1h,056h,03Fh,038h,0BBh,075h,03Fh
+db 0ECh,06Bh,06Dh,03Eh,069h,072h,021h,03Eh,06Fh,09Bh,029h,0BEh,09Dh,0BDh,037h,0BFh
+db 0E6h,023h,02Dh,0BFh,09Eh,024h,0FDh,03Dh,072h,04Fh,037h,03Eh,07Ah,0DEh,079h,03Fh
+db 07Bh,0DBh,01Ch,0BFh,031h,07Ah,012h,0BFh,09Fh,08Eh,0Bh,0BFh,0B4h,092h,0C6h,03Eh
+db 0DFh,087h,0A3h,03Dh,049h,013h,06Bh,0BFh,04Bh,05Bh,078h,0BFh,00h,00h,00h,00h
+db 05Bh,05Bh,078h,0BEh,0Bh,0EDh,0CCh,03Eh,06h,0F4h,0F2h,0BEh,05Fh,0B3h,048h,03Fh
+db 0DAh,070h,074h,0BFh,0A8h,08Fh,070h,03Eh,0B4h,03Dh,03Ah,03Eh,03Ah,08h,04Ah,03Fh
+db 030h,065h,0Ch,0BFh,06Ah,089h,08Dh,03Eh,054h,019h,03Ah,03Fh,0D9h,0EEh,02Eh,0BFh
+db 06Bh,0F4h,08Ah,03Dh,051h,084h,02Ch,03Fh,0Eh,031h,02Eh,03Fh,09Dh,064h,093h,0BEh
+db 0E3h,06Fh,03Bh,0BDh,0A0h,0A4h,0C0h,03Eh,08h,0E6h,06Ch,0BFh,0F0h,0C0h,070h,0BEh
+db 0B8h,0E9h,053h,0BFh,06Eh,068h,02h,03Fh,032h,093h,07Ch,0BFh,0C4h,0B4h,02Fh,0BDh
+db 0D8h,0Fh,021h,03Eh,0Ah,02Fh,069h,03Fh,0B7h,096h,0A9h,03Dh,05Ch,0FFh,0CEh,0BEh
+db 0F7h,0E9h,00h,0BFh,0CCh,062h,062h,03Eh,0F2h,0CEh,055h,03Fh,091h,026h,012h,03Fh
+db 074h,099h,01Ah,0BCh,0C3h,02Ah,052h,0BFh,0B5h,032h,041h,0BEh,0B5h,032h,041h,03Eh
+db 0Fh,0B8h,076h,0BFh,0CAh,052h,077h,03Fh,0FEh,099h,081h,03Eh,035h,05Dh,04Fh,0BDh
+db 036h,057h,04Dh,0BDh,013h,0D7h,065h,03Fh,0B4h,01h,0E0h,03Eh,019h,0AAh,092h,0BEh
+db 01Fh,0BDh,06Dh,03Fh,084h,049h,071h,0BEh,06Bh,0D7h,020h,0BFh,0EAh,03Ch,03Ah,0BEh
+db 01h,0A5h,041h,0BFh,0D4h,029h,03Bh,0BFh,07Eh,072h,028h,0BFh,0Dh,0ABh,038h,03Eh
+db 063h,0D1h,040h,03Fh,04Ch,088h,025h,0BFh,05Eh,063h,0F7h,03Dh,0B9h,018h,033h,03Eh
+db 02Dh,09h,058h,03Fh,062h,0D8h,01h,0BFh,099h,029h,0DDh,0BEh,0A6h,0Fh,065h,0BFh
+db 0C0h,0B1h,0E7h,03Dh,04Fh,0B2h,01h,0BFh,049h,0DAh,021h,03Fh,0E4h,0Fh,016h,03Fh
+db 03Bh,06Eh,048h,03Eh,072h,0DEh,07Fh,0BDh,0DBh,089h,07Ah,0BFh,0FCh,01Ch,03h,0BFh
+db 090h,032h,052h,0BFh,03Eh,08h,081h,0BEh,0EDh,0F1h,052h,03Fh,0C8h,0D3h,0Eh,0BFh
+db 0F2h,027h,0CAh,0BDh,07Eh,0C8h,02Fh,03Fh,075h,022h,021h,03Fh,025h,03Fh,0BAh,0BEh
+db 0B1h,0A3h,09h,0BFh,054h,0E5h,08Bh,0BEh,0D7h,033h,04Ch,03Fh,073h,068h,051h,0BFh
+db 06h,046h,09Eh,0BEh,01Ch,05Eh,0F8h,0BEh,026h,0A8h,079h,03Fh,07Ch,099h,028h,0BEh
+db 0A9h,04Eh,017h,03Eh,02Dh,0B2h,05Dh,0BEh,0A8h,053h,052h,0BFh,0C9h,01h,07h,0BFh
+db 05h,088h,026h,0BFh,0AEh,02Eh,02Fh,0BFh,0BCh,0B1h,0A8h,03Eh,0Eh,0D9h,090h,0BEh
+db 07Bh,0C1h,0E7h,03Dh,0B3h,0D3h,073h,0BFh,09Ch,033h,06h,0BFh,0CFh,0BEh,0FAh,03Eh
+db 0D6h,058h,032h,03Fh,05Ch,0FFh,01Ah,0BFh,07Fh,0A2h,0E2h,0BEh,037h,053h,029h,03Fh
+db 081h,05Bh,01Fh,0BFh,015h,03h,010h,03Fh,045h,04Ah,0Bh,03Fh,037h,033h,042h,0BFh
+db 080h,010h,0B1h,0BEh,0C4h,05Dh,0Dh,03Fh,03Eh,0B3h,0ACh,0BEh,052h,048h,06Eh,0BFh
+db 017h,048h,010h,0BEh,021h,0CAh,0B7h,03Eh,0E4h,02Eh,06Ah,0BFh,0F1h,0B7h,03Dh,0BEh
+db 06Eh,035h,063h,0BFh,082h,054h,01Ah,03Eh,0F6h,0EBh,0DEh,03Eh,061h,06Dh,0C4h,03Eh
+db 0C7h,083h,039h,0BFh,083h,08Ah,012h,03Fh,0DFh,052h,03Eh,0BEh,0B7h,0D3h,072h,0BFh
+db 03h,042h,083h,03Eh,06Ah,0BCh,0C4h,0BEh,02Eh,03h,06Ah,0BFh,0D2h,089h,04h,03Eh
+db 0EBh,0ACh,046h,03Eh,02Eh,0ADh,046h,03Dh,0Bh,0D4h,07Ah,03Fh,0Ah,064h,026h,03Eh
+db 067h,081h,076h,03Eh,01h,0F7h,074h,0BFh,0D1h,0E7h,073h,03Fh,040h,030h,08Fh,0BEh
+db 02Dh,0B1h,0F2h,0BDh,066h,0F8h,09Fh,03Eh,0FBh,03Bh,04Fh,0BFh,091h,07Fh,0FEh,03Eh
+db 062h,0D6h,07Bh,0BFh,085h,094h,01Fh,03Dh,016h,087h,033h,0BEh,068h,0B2h,09Fh,0BDh
+db 0EAh,020h,07h,0BFh,045h,083h,058h,03Fh,02Ah,0C7h,014h,0BEh,06h,047h,07Dh,0BFh
+db 0C7h,0B8h,0E2h,0BBh,0DAh,070h,044h,0BFh,0FCh,0ABh,07h,03Dh,0AEh,0EFh,023h,0BFh
+db 0C4h,0B2h,011h,03Fh,0B3h,0EAh,0Bh,0BFh,07h,043h,01Dh,0BFh,099h,080h,0D7h,0BEh
+db 0FEh,0B4h,04Dh,0BFh,099h,080h,0D7h,0BEh,0F2h,026h,04Bh,0BFh,099h,0F1h,036h,03Eh
+db 042h,0E8h,014h,03Fh,057h,0CCh,058h,0BFh,067h,0B5h,0C0h,0BDh,054h,0FEh,05h,0BFh
+db 055h,0A5h,01h,03Fh,0D5h,0D0h,04Eh,03Fh,021h,057h,09Ah,03Eh,0B5h,06Dh,0F8h,0BEh
+db 092h,059h,045h,03Fh,0C7h,047h,0D3h,03Eh,02h,0B7h,0B6h,0BEh,08Bh,051h,0DFh,0BEh
+db 0C8h,079h,053h,03Fh,05Ah,0Dh,029h,03Fh,043h,0A9h,011h,03Fh,081h,0EBh,0FAh,0BEh
+db 0DCh,02Fh,0F7h,0BEh,0FEh,09Bh,07h,03Fh,01Fh,086h,032h,03Fh,074h,040h,052h,0BDh
+db 0EEh,098h,03Ah,0BFh,04Ch,0C5h,02Eh,0BFh,06Dh,0C9h,07Eh,03Fh,0A2h,029h,07Bh,03Dh
+db 04h,090h,09Ah,0BDh,043h,0AAh,048h,03Fh,0A6h,099h,0F6h,03Eh,043h,0AAh,0C8h,03Eh
+db 03h,0B3h,0Ah,03Fh,0B9h,0DFh,051h,03Fh,0A7h,0CCh,03Dh,0BEh,08Fh,01Ah,0F3h,0BEh
+db 0E7h,055h,0D5h,0BEh,0B4h,073h,046h,0BFh,0EAh,05Ah,07Bh,03Fh,097h,01Dh,042h,03Eh
+db 06h,049h,09Fh,0BBh,07Ah,0FFh,063h,0BFh,075h,05h,0BBh,03Eh,0A7h,0B0h,08Ah,03Eh
+db 0ABh,05h,01Eh,0BFh,0E8h,0C0h,03Ah,03Fh,0DCh,0D6h,096h,0BEh,0A2h,0EEh,03h,0BDh
+db 094h,04Bh,053h,03Fh,09Dh,04Ch,010h,03Fh,0AEh,0B6h,0Ah,03Fh,0F8h,0E2h,0DBh,0BEh
+db 088h,0F3h,038h,0BFh,058h,092h,0BCh,0BEh,0A5h,0A4h,043h,0BFh,02Fh,089h,07h,0BFh
+db 0C2h,069h,0A1h,03Eh,059h,052h,05Ah,0BFh,0EEh,025h,0D5h,0BEh,021h,0CDh,078h,0BEh
+db 0E3h,0C4h,017h,03Fh,0B0h,08Dh,044h,0BFh,0E9h,0F3h,029h,0BFh,0B4h,075h,010h,0BEh
+db 09Fh,02h,03Ch,03Fh,0C3h,028h,018h,03Fh,01Ah,0A7h,04Dh,03Fh,080h,028h,018h,03Dh
+db 04Eh,061h,079h,03Fh,04h,0AAh,02Fh,0BEh,0A7h,091h,016h,03Eh,086h,0AFh,0E7h,0BEh
+db 066h,0A2h,0C8h,03Dh,08Eh,0E8h,062h,0BFh,0BAh,0A2h,0C4h,03Eh,066h,09Fh,097h,03Eh
+db 054h,0E1h,05Fh,0BFh,0B4h,03Bh,01Ch,0BFh,056h,07Dh,0D6h,0BEh,010h,01Fh,02Ch,0BFh
+db 012h,084h,0D3h,0BEh,041h,064h,059h,03Fh,0F8h,06Dh,0A8h,0BEh,0D2h,019h,088h,0BEh
+db 0A6h,046h,0D0h,03Eh,0F1h,0BDh,05Fh,0BFh,07Ch,044h,02Ch,03Eh,0D5h,03Fh,07Ch,03Fh
+db 0F3h,0AFh,0E5h,03Ch,09h,06Eh,074h,03Eh,091h,098h,078h,0BFh,033h,0C4h,0B1h,03Bh
+db 00h,054h,059h,03Fh,0ABh,0D1h,0Bh,03Eh,068h,0B3h,02h,03Fh,026h,039h,070h,0BEh
+db 033h,0C3h,062h,03Fh,0A3h,04h,0CDh,0BEh,0C4h,099h,08Fh,03Eh,09Ch,0DCh,04Bh,0BFh
+db 09Ch,030h,09h,03Fh,015h,057h,025h,03Fh,053h,05Bh,04Ah,03Eh,0ACh,0C8h,03Ch,03Fh
+db 09Bh,05Ah,01Eh,03Fh,014h,095h,04Dh,0BEh,04Bh,078h,042h,0BFh,0C8h,05Eh,0D7h,0BEh
+db 03Fh,090h,048h,03Fh,04h,037h,0EAh,03Eh,034h,0D7h,0A9h,0BDh,08Bh,0C2h,07Eh,0BEh
+db 04Eh,0Ah,077h,0BFh,0E0h,0BEh,02Eh,0BFh,0A7h,0B2h,00h,03Fh,03Bh,0C8h,07h,0BFh
+db 071h,0AFh,014h,0BFh,0D4h,028h,050h,03Fh,0DDh,098h,01Eh,0BDh,02Dh,0D2h,04h,0BEh
+db 05Bh,079h,069h,03Fh,021h,03Bh,0C7h,03Eh,048h,0E0h,02Bh,03Fh,05Bh,07Bh,02Fh,0BFh
+db 060h,03Bh,090h,03Eh,01h,02Fh,0F3h,03Eh,0Ah,068h,012h,0BFh,093h,038h,02Bh,03Fh
+db 022h,0C6h,03Fh,0BFh,03h,060h,084h,03Eh,068h,022h,01Ch,03Fh,063h,09Ch,06Bh,0BFh
+db 040h,0C2h,098h,03Eh,0E6h,074h,081h,03Eh,070h,0EEh,027h,0BFh,0E0h,047h,021h,03Fh
+db 0F6h,0D2h,0D4h,03Eh,0A3h,0E8h,081h,03Eh,0D2h,06Fh,07h,0BFh,016h,04Dh,04Fh,0BFh
+db 06h,046h,072h,03Fh,0CAh,0C0h,081h,03Dh,0FDh,030h,0A2h,03Eh,01Bh,068h,07Ah,0BFh
+db 054h,0C4h,0A9h,0BDh,054h,03Bh,043h,0BEh,0E0h,0BCh,04Ch,03Fh,02Eh,01h,0B8h,03Eh
+db 011h,034h,0F6h,0BEh,05Bh,0Ch,0Eh,0BFh,060h,0CDh,04Dh,0BFh,05Ch,039h,05Bh,03Eh
+db 082h,01Dh,027h,0BFh,08h,059h,066h,0BEh,084h,02Eh,039h,03Fh,036h,08Fh,017h,0BFh
+db 0DAh,053h,052h,0BEh,067h,080h,047h,03Fh,0D8h,0F1h,0DFh,0BEh,015h,0AAh,0Bh,0BFh
+db 02Eh,02h,037h,03Fh,050h,0C3h,06Fh,0BFh,04Dh,065h,081h,0BEh,07Fh,0A4h,078h,0BEh
+db 0Bh,047h,0D0h,03Eh,0D6h,01Ch,098h,0BEh,0FFh,025h,05Dh,03Fh,0BBh,0D4h,0Ch,03Fh
+db 02Bh,050h,0C3h,03Eh,056h,02Ch,03Eh,03Fh,04Ch,0C3h,06Ch,0BFh,086h,092h,0B1h,03Eh
+db 08Dh,0D0h,01Fh,0BEh,0B2h,082h,05Fh,0BEh,0DDh,05Eh,052h,03Ch,04Ah,0CEh,079h,03Fh
+db 0F6h,09h,024h,03Fh,03Ch,0DDh,041h,0BFh,03Eh,03Eh,01h,03Eh,0FDh,068h,0D0h,03Eh
+db 0BDh,018h,022h,03Fh,066h,087h,028h,0BFh,0E2h,023h,0BAh,0BEh,0E4h,09Fh,0E1h,03Eh
+db 0DEh,01Ch,052h,0BFh,0F5h,0F6h,0C7h,03Dh,089h,023h,073h,03Fh,0EAh,03Eh,098h,03Eh
+db 0F8h,019h,047h,03Eh,066h,067h,075h,0BFh,0F4h,0FDh,054h,03Eh,08Dh,098h,0E1h,0BEh
+db 0ACh,08Fh,0Fh,0BFh,08Eh,073h,033h,03Fh,027h,0D8h,043h,03Fh,058h,058h,0D0h,0BEh
+db 0E6h,091h,0FFh,0BEh,0B5h,015h,093h,03Eh,034h,0Eh,071h,03Fh,037h,0C5h,033h,03Eh
+db 021h,0E8h,010h,0BFh,09Ah,041h,04h,0BFh,02Eh,075h,024h,0BFh,036h,0ABh,046h,03Fh
+db 013h,02Dh,09h,0BFh,0A1h,049h,0AAh,0BEh,027h,06Ah,061h,0BFh,0C3h,010h,059h,0BEh
+db 0E4h,010h,0D9h,03Eh,06Eh,0DBh,06Fh,03Fh,075h,094h,03h,0BDh,0F9h,02Dh,0B2h,0BEh
+db 0BCh,03Bh,03Eh,03Fh,0EAh,077h,0E9h,0BEh,022h,0C3h,0FAh,03Eh,0Ch,056h,08h,03Fh
+db 0D3h,0A4h,058h,03Fh,017h,0Fh,06Fh,03Ch,0D2h,01Dh,0B4h,03Eh,02Ch,07Fh,05Eh,03Fh
+db 050h,0FFh,0B1h,0BEh,06h,0A1h,060h,03Fh,01Fh,012h,0BEh,03Eh,027h,083h,09Bh,0BEh
+db 0FFh,0D0h,074h,03Fh,090h,030h,05Ch,03Eh,068h,0CEh,04Ah,03Eh,0CEh,0DFh,038h,03Fh
+db 039h,0B9h,04Fh,03Eh,07Bh,04Bh,029h,0BFh,03Ah,01Eh,073h,03Dh,0ACh,01Ah,024h,0BEh
+db 0E6h,03Bh,07Ch,0BFh,021h,0C8h,091h,0BEh,0E1h,046h,03Ah,0BEh,0C3h,0F1h,070h,03Fh
+db 044h,0F8h,0E7h,03Eh,04Fh,058h,082h,0BEh,0F2h,0B6h,05Ah,0BFh,0Bh,027h,015h,03Fh
+db 09Ch,088h,016h,0BFh,0E8h,0A0h,0Fh,0BFh,0A0h,034h,054h,03Dh,06h,085h,0B1h,03Eh
+db 0F4h,0C0h,06Fh,03Fh,0F5h,081h,074h,03Fh,0D9h,0CCh,081h,0BEh,0CBh,0F7h,01Ch,0BEh
+db 064h,0C9h,060h,03Fh,0D6h,0FEh,09Eh,0BEh,090h,068h,0BAh,0BEh,02Ch,0A0h,020h,0BFh
+db 0FCh,0C3h,0DEh,03Eh,0CAh,050h,025h,03Fh,017h,02Ah,0E7h,0BEh,07Ah,01Ch,056h,0BFh
+db 091h,029h,09Fh,0BEh,03h,0CCh,03Ch,03Eh,0F6h,09Ah,07Ah,0BFh,064h,0CEh,0B3h,03Dh
+db 019h,0ADh,077h,03Fh,0BAh,0F7h,080h,0BEh,0AFh,096h,0BBh,03Ch,064h,02h,06h,0BFh
+db 011h,0C3h,04Ah,03Fh,09Eh,0CFh,0A0h,0BEh,04Dh,0Fh,032h,0BFh,03h,0Bh,00h,03Fh
+db 056h,0Bh,04h,03Fh,049h,0Eh,070h,0BFh,0F4h,0FAh,0ABh,0BEh,0E3h,088h,0B5h,0BDh
+db 047h,03Ch,081h,0BEh,0F6h,05Dh,049h,0BFh,04Eh,043h,010h,0BFh,058h,090h,076h,03Eh
+db 05Dh,086h,04Fh,0BFh,040h,0A3h,08h,03Fh,059h,0A5h,00h,0BFh,035h,062h,036h,0BEh
+db 0B4h,094h,058h,03Fh,01Fh,049h,05Dh,03Fh,0CFh,02Dh,074h,0BDh,088h,09Fh,0FFh,03Eh
+db 0D2h,08Ah,05Fh,0BFh,0D3h,0BCh,0C3h,03Dh,04Bh,0ACh,0F4h,0BEh,069h,0C5h,02Bh,0BFh
+db 05Fh,0EEh,0FBh,03Eh,061h,0FFh,0Dh,03Fh,09Eh,025h,0B8h,03Eh,091h,07Eh,0BBh,03Dh
+db 07Ch,0B7h,06Dh,0BFh,01h,018h,08Fh,0BDh,011h,055h,048h,0BEh,044h,06Ah,07Ah,03Fh
+db 0AAh,09Ah,050h,0BEh,01Dh,071h,018h,03Eh,0A6h,0B7h,077h,0BFh,09Bh,01Bh,02Fh,03Fh
+db 0Ch,05Ch,05Eh,0BDh,0D6h,039h,03Ah,0BFh,0B5h,06Ch,06Dh,03Fh,06Ah,013h,0A7h,0BDh
+db 0B1h,0DCh,0BAh,03Eh,0D2h,0E2h,018h,03Fh,096h,0CCh,091h,03Dh,0E4h,085h,04Ch,03Fh
+db 09Bh,01Ch,036h,0BFh,0E5h,080h,01Dh,03Dh,09Ch,0A6h,033h,0BFh,0E1h,040h,088h,03Eh
+db 0FBh,03Fh,06Bh,03Fh,0DDh,06h,095h,0BEh,095h,0EEh,0DEh,0BEh,0D3h,0BFh,01Ch,0BFh
+db 0D8h,0F0h,028h,03Fh,06Bh,011h,065h,0BFh,015h,01h,0DEh,0BEh,0F9h,0F7h,0D9h,0BDh
+db 08Ch,0BEh,052h,03Fh,066h,04Eh,08Fh,0BEh,0A8h,0E4h,0FCh,03Eh,0Bh,0F0h,03Dh,03Eh
+db 012h,0FBh,048h,0BFh,0AEh,049h,017h,0BFh,0C3h,046h,0Dh,0BFh,047h,056h,05Eh,03Eh
+db 0E2h,01Fh,04Eh,03Fh,0DCh,0A0h,016h,0BEh,03Fh,036h,07Dh,03Fh,05h,033h,0A6h,03Bh
+db 012h,086h,049h,03Fh,041h,07Dh,0EBh,03Dh,0F4h,01Ah,01Bh,03Fh,0CDh,03Bh,04Eh,0BDh
+db 0DCh,0BCh,079h,0BFh,0EFh,01Fh,05Bh,03Eh,04Bh,075h,04Dh,03Fh,0F5h,030h,018h,03Fh
+db 081h,0EBh,04Ah,03Dh,051h,088h,060h,0BFh,023h,06Ah,0AAh,03Eh,0B1h,052h,0B1h,0BEh
+db 0B2h,0F1h,0D8h,0BEh,0D0h,05Eh,0DDh,03Dh,0E7h,039h,066h,03Fh,0BBh,0B7h,03Ah,03Fh
+db 065h,070h,014h,0BCh,0D1h,01Eh,02Fh,0BFh,012h,068h,078h,0BFh,0B7h,09Ah,025h,03Eh
+db 02Eh,01h,038h,0BEh,066h,0BFh,02Eh,03Fh,027h,04Ah,032h,0BFh,03h,0B3h,062h,03Eh
+db 0D4h,027h,05h,03Fh,0E0h,067h,048h,03Fh,0BEh,0D9h,0AEh,03Eh,037h,0C4h,018h,0BEh
+db 036h,0E7h,078h,03Fh,08Dh,05Fh,038h,0BEh,06Ah,0F7h,05Bh,03Fh,0D5h,075h,0F0h,03Eh
+db 097h,0ABh,04Fh,0BEh,063h,080h,0ACh,0BEh,083h,0BFh,06Fh,0BFh,0D5h,0D0h,0C6h,0BDh
+db 0E5h,07Fh,02Eh,03Fh,0E1h,097h,03Ah,0BEh,01Ah,069h,035h,03Fh,093h,00h,0CDh,03Eh
+db 08Dh,062h,0A1h,0BEh,0BFh,044h,05Ch,0BFh,07Dh,077h,04Bh,0BFh,0BCh,02h,061h,03Eh
+db 0Bh,0D2h,010h,0BFh,0B4h,00h,02Dh,0BFh,0B0h,0E3h,013h,03Fh,01Bh,064h,0EAh,03Eh
+db 041h,0D3h,06Eh,03Fh,0B4h,076h,083h,03Eh,0B7h,045h,081h,0BEh,052h,0D7h,01Ah,03Fh
+db 047h,0ACh,011h,03Fh,0E9h,09Dh,0Eh,0BFh,088h,084h,0CFh,03Dh,052h,0F1h,06Fh,0BFh
+db 019h,0C5h,0AAh,03Eh,019h,00h,0Eh,03Fh,09Ch,051h,0CBh,03Eh,0AEh,02Eh,03Bh,03Fh
+db 0AEh,02Ah,073h,0BFh,0E0h,010h,082h,03Eh,0E9h,09Dh,03Ah,0BEh,0FDh,0BCh,065h,03Fh
+db 0DCh,0D7h,089h,03Eh,049h,0F4h,0B2h,0BEh,03Ah,059h,06Ah,03Eh,076h,0FAh,061h,03Eh
+db 0BBh,0B7h,072h,03Fh,0B4h,090h,01Ch,03Fh,046h,0D3h,059h,0BCh,07Fh,083h,04Ah,03Fh
+db 0D3h,0BCh,027h,03Fh,0DBh,0A2h,0E4h,03Eh,044h,0FCh,01Bh,0BFh,0AAh,09Bh,03h,0BFh
+db 016h,0DEh,0ADh,03Eh,04Dh,0A3h,049h,03Fh,0E3h,033h,015h,03Fh,0BBh,025h,049h,03Fh
+db 0Dh,033h,054h,03Eh,0C3h,0EFh,07Ah,0BFh,079h,03Fh,01Eh,0BEh,040h,032h,0FDh,0BDh
+db 053h,024h,0EFh,03Eh,06Eh,0A6h,042h,0BEh,038h,011h,05Dh,0BFh,0F4h,0FBh,032h,03Fh
+db 02Ch,011h,020h,03Fh,062h,087h,0B1h,03Eh,038h,032h,077h,03Fh,031h,0CEh,07Fh,0BEh
+db 031h,094h,093h,03Dh,037h,017h,0BFh,03Dh,096h,0CDh,0Ch,0BFh,029h,076h,054h,03Fh
+db 0FBh,03Ah,024h,0BFh,0A1h,066h,014h,03Fh,039h,09Dh,00h,03Fh,04Dh,067h,037h,0BFh
+db 0EBh,0E3h,019h,03Fh,08Ch,04Bh,0B5h,03Eh,0B6h,031h,0E6h,03Eh,035h,043h,03Eh,03Fh
+db 0E6h,0AEh,0FDh,0BEh,0B4h,077h,0A6h,03Eh,019h,0E8h,0FAh,03Dh,0Bh,0Dh,070h,0BFh
+db 04Eh,0D1h,061h,0BFh,058h,055h,0BFh,0BEh,045h,0D6h,092h,0BEh,0AAh,07Eh,065h,0BFh
+db 0Dh,053h,0CBh,03Eh,0ADh,04Fh,049h,0BEh,0F4h,0C0h,047h,0BFh,035h,061h,0C3h,0BEh
+db 09Eh,0B3h,0FDh,03Eh,063h,0EFh,06Dh,03Fh,0C8h,043h,06Fh,0BEh,08Bh,037h,092h,0BEh
+db 053h,05h,03h,03Eh,048h,0DCh,063h,03Dh,0FEh,07Eh,07Dh,0BFh,064h,021h,07Ah,0BFh
+db 060h,0C9h,055h,03Eh,04Ah,07h,02Bh,0BDh,09Dh,0D4h,0F7h,03Dh,0Ah,0F6h,07Bh,0BFh
+db 06h,02Dh,04h,03Eh,01h,04Ch,055h,0BFh,0DDh,023h,0FBh,0BEh,02h,0BBh,082h,03Eh
+db 087h,06Ch,0B0h,0BEh,0D2h,01Ch,041h,03Fh,0E1h,0Bh,0Fh,03Fh,035h,042h,08Fh,03Eh
+db 0DCh,0F0h,017h,0BFh,094h,02Eh,041h,03Fh,0Dh,050h,0FAh,0BEh,027h,0A0h,069h,03Eh
+db 011h,08Ch,057h,0BFh,032h,03h,045h,0BEh,0B5h,015h,0D3h,03Eh,0A9h,0F8h,063h,03Fh
+db 0Dh,0C1h,01Dh,03Fh,01Bh,04Ah,019h,0BFh,03Ch,0F7h,02h,0BFh,0DDh,028h,0D2h,03Eh
+db 0Eh,04Eh,060h,0BFh,043h,054h,081h,03Eh,0B1h,032h,04Ah,0BFh,05Dh,0E1h,09Dh,0BEh
+db 0D4h,0B8h,07h,03Fh,0CFh,0D9h,0A2h,03Eh,093h,0FCh,048h,0BFh,06Fh,0Dh,08h,03Fh
+db 072h,033h,0Ch,0BEh,02Ch,0EFh,03Ah,0BFh,03Eh,05Bh,02Bh,0BFh,082h,0FFh,0ADh,0BEh
+db 049h,0BBh,065h,03Fh,098h,017h,090h,0BEh,0C1h,0C9h,0Ah,0BFh,02Eh,01h,068h,0BEh
+db 081h,025h,04Fh,03Fh,050h,072h,047h,03Fh,029h,020h,05Dh,03Eh,036h,0ABh,016h,03Fh
+db 06Eh,0C2h,04Dh,0BFh,028h,02Dh,018h,03Fh,02Bh,0C2h,0CDh,03Ch,027h,02Eh,047h,0BFh
+db 032h,0CCh,089h,03Eh,065h,050h,011h,03Fh,051h,0F4h,058h,0BFh,0B1h,0A5h,03h,0BFh
+db 079h,0CEh,06h,03Eh,01Eh,015h,09Fh,03Dh,0C5h,039h,06h,0BFh,0B1h,014h,059h,03Fh
+db 06Bh,0F0h,042h,03Fh,0FFh,01Fh,037h,0BEh,0E5h,07Eh,01Fh,03Fh,014h,05Ah,0AEh,0BEh
+db 048h,033h,02Ah,0BFh,048h,033h,02Ah,03Fh
+unk_877720:
+db 00h,00h,00h,034h
+unk_877724:
+db 00h,00h,00h,0B4h
+unk_877728:
+db 00h,00h,080h,00h
+unk_87772c:
+db 00h,00h,00h,020h
+unk_877730:
+db 074h,024h,037h,03Fh
+unk_877734:
+db 02Ah,0A9h,093h,03Dh
+unk_877738:
+db 09Ah,099h,059h,03Eh
+aFailedToOpenSo:
+db 066h,061h,069h,06Ch,065h,064h,020h,074h,06Fh,020h,06Fh,070h,065h,06Eh,020h,073h
+db 06Fh,075h,072h,063h,065h,020h,066h,069h,06Ch,065h,03Ah,020h,027h,025h,073h,027h
+db 00h,00h,00h,00h
+aFailedToOpenRe:
+db 066h,061h,069h,06Ch,065h,064h,020h,074h,06Fh,020h,06Fh,070h,065h,06Eh,020h,072h
+db 065h,073h,06Fh,075h,072h,063h,065h,00h
+aC:
+db 043h,00h,00h,00h
+aDefined:
+db 064h,065h,066h,069h,06Eh,065h,064h,00h
+aPragma:
+db 070h,072h,061h,067h,06Dh,061h,00h,00h
+aEndif:
+db 065h,06Eh,064h,069h,066h,00h,00h,00h
+aElse:
+db 065h,06Ch,073h,065h,00h,00h,00h,00h
+aElif:
+db 065h,06Ch,069h,066h,00h,00h,00h,00h
+aIfndef:
+db 069h,066h,06Eh,064h,065h,066h,00h,00h
+aIfdef:
+db 069h,066h,064h,065h,066h,00h,00h,00h
+aIf:
+db 069h,066h,00h,00h
+aError:
+db 065h,072h,072h,06Fh,072h,00h,00h,00h
+aInclude:
+db 069h,06Eh,063h,06Ch,075h,064h,065h,00h
+aLine:
+db 06Ch,069h,06Eh,065h,00h,00h,00h,00h
+aUndef:
+db 075h,06Eh,064h,065h,066h,00h,00h,00h
+aDefine:
+db 064h,065h,066h,069h,06Eh,065h,00h,00h
+aInvalidPreproc:
+db 069h,06Eh,076h,061h,06Ch,069h,064h,020h,070h,072h,065h,070h,072h,06Fh,063h,065h
+db 073h,073h,06Fh,072h,020h,063h,06Fh,06Dh,06Dh,061h,06Eh,064h,020h,027h,025h,073h
+db 027h,00h,00h,00h
+aSyntaxError:
+db 073h,079h,06Eh,074h,061h,078h,020h,065h,072h,072h,06Fh,072h,00h,00h,00h,00h
+aTooManyNestedI:
+db 074h,06Fh,06Fh,020h,06Dh,061h,06Eh,079h,020h,06Eh,065h,073h,074h,065h,064h,020h
+db 023h,069h,06Eh,063h,06Ch,075h,064h,065h,073h,00h,00h,00h
+aIncludeInterfa:
+db 069h,06Eh,063h,06Ch,075h,064h,065h,020h,069h,06Eh,074h,065h,072h,066h,061h,063h
+db 065h,020h,072h,065h,071h,075h,069h,072h,065h,064h,020h,074h,06Fh,020h,073h,075h
+db 070h,070h,06Fh,072h,074h,020h,023h,069h,06Eh,063h,06Ch,075h,064h,065h,020h,066h
+db 072h,06Fh,06Dh,020h,072h,065h,073h,06Fh,075h,072h,063h,065h,020h,06Fh,072h,020h
+db 06Dh,065h,06Dh,06Fh,072h,079h,00h,00h
+aErrorS:
+db 065h,072h,072h,06Fh,072h,03Ah,020h,025h,073h,00h,00h,00h
+aUnexpectedEl_0:
+db 075h,06Eh,065h,078h,070h,065h,063h,074h,065h,064h,020h,023h,065h,06Ch,069h,066h
+db 020h,066h,06Fh,06Ch,06Ch,06Fh,077h,069h,06Eh,067h,020h,023h,065h,06Ch,073h,065h
+db 00h,00h,00h,00h
+aUnexpectedElif:
+db 075h,06Eh,065h,078h,070h,065h,063h,074h,065h,064h,020h,023h,065h,06Ch,069h,066h
+db 00h,00h,00h,00h
+aUnexpectedEl_1:
+db 075h,06Eh,065h,078h,070h,065h,063h,074h,065h,064h,020h,023h,065h,06Ch,073h,065h
+db 020h,066h,06Fh,06Ch,06Ch,06Fh,077h,069h,06Eh,067h,020h,023h,065h,06Ch,073h,065h
+db 00h,00h,00h,00h
+aUnexpectedElse:
+db 075h,06Eh,065h,078h,070h,065h,063h,074h,065h,064h,020h,023h,065h,06Ch,073h,065h
+db 00h,00h,00h,00h
+aUnexpectedEndi:
+db 075h,06Eh,065h,078h,070h,065h,063h,074h,065h,064h,020h,023h,065h,06Eh,064h,069h
+db 066h,00h,00h,00h
+aColumn_major:
+db 063h,06Fh,06Ch,075h,06Dh,06Eh,05Fh,06Dh,061h,06Ah,06Fh,072h,00h,00h,00h,00h
+aRow_major:
+db 072h,06Fh,077h,05Fh,06Dh,061h,06Ah,06Fh,072h,00h,00h,00h
+unk_877924:
+db 029h,00h,00h,00h
+unk_877928:
+db 028h,00h,00h,00h
+Source:
+db 03Bh,00h,00h,00h
+unk_877930:
+db 03Ah,00h,00h,00h
+aDefault_0:
+db 064h,065h,066h,061h,075h,06Ch,074h,00h
+aDisable:
+db 064h,069h,073h,061h,062h,06Ch,065h,00h
+aOnce:
+db 06Fh,06Eh,063h,065h,00h,00h,00h,00h
+aInternalErrorP:
+db 069h,06Eh,074h,065h,072h,06Eh,061h,06Ch,020h,065h,072h,072h,06Fh,072h,03Ah,020h
+db 070h,072h,06Fh,064h,075h,063h,074h,069h,06Fh,06Eh,020h,066h,061h,069h,06Ch,065h
+db 064h,00h,00h,00h
+aDuplicateMacro:
+db 064h,075h,070h,06Ch,069h,063h,061h,074h,065h,020h,06Dh,061h,063h,072h,06Fh,020h
+db 070h,061h,072h,061h,06Dh,065h,074h,065h,072h,020h,027h,025h,073h,027h,00h,00h
+aWarning:
+db 077h,061h,072h,06Eh,069h,06Eh,067h,00h
+aPack_matrix:
+db 070h,061h,063h,06Bh,05Fh,06Dh,061h,074h,072h,069h,078h,00h,00h,00h,00h,00h
+aFunctionalDefi:
+db 066h,075h,06Eh,063h,074h,069h,06Fh,06Eh,061h,06Ch,020h,064h,065h,066h,069h,06Eh
+db 065h,073h,020h,069h,06Eh,020h,070h,072h,065h,070h,072h,06Fh,063h,065h,073h,073h
+db 06Fh,072h,020h,065h,078h,070h,072h,065h,073h,073h,069h,06Fh,06Eh,073h,020h,06Eh
+db 06Fh,074h,020h,079h,065h,074h,020h,069h,06Dh,070h,06Ch,065h,06Dh,065h,06Eh,074h
+db 065h,064h,00h,00h
+aNotEnoughActua:
+db 06Eh,06Fh,074h,020h,065h,06Eh,06Fh,075h,067h,068h,020h,061h,063h,074h,075h,061h
+db 06Ch,020h,070h,061h,072h,061h,06Dh,065h,074h,065h,072h,073h,020h,066h,06Fh,072h
+db 020h,06Dh,061h,063h,072h,06Fh,020h,027h,025h,073h,027h,00h
+unk_877a18:
+db 023h,023h,00h,00h
+a@:
+db 023h,040h,00h,00h
+aUnexpectedEndO:
+db 075h,06Eh,065h,078h,070h,065h,063h,074h,065h,064h,020h,065h,06Eh,064h,020h,06Fh
+db 066h,020h,066h,069h,06Ch,065h,020h,069h,06Eh,020h,06Dh,061h,063h,072h,06Fh,020h
+db 065h,078h,070h,061h,06Eh,073h,069h,06Fh,06Eh,00h,00h,00h
+aArg:
+db 041h,072h,067h,00h
+aD3dx_version:
+db 044h,033h,044h,058h,05Fh,056h,045h,052h,053h,049h,04Fh,04Eh,00h,00h,00h,00h
+aDirect3d_versi:
+db 044h,049h,052h,045h,043h,054h,033h,044h,05Fh,056h,045h,052h,053h,049h,04Fh,04Eh
+db 00h,00h,00h,00h
+aD3dx:
+db 044h,033h,044h,058h,00h,00h,00h,00h
+aDirect3d:
+db 044h,049h,052h,045h,043h,054h,033h,044h,00h,00h,00h,00h
+aInternalErrorO:
+db 069h,06Eh,074h,065h,072h,06Eh,061h,06Ch,020h,065h,072h,072h,06Fh,072h,03Ah,020h
+db 06Fh,075h,074h,020h,06Fh,066h,020h,06Dh,065h,06Dh,06Fh,072h,079h,00h,00h,00h
+aStack:
+db 053h,074h,061h,063h,06Bh,00h,00h,00h
+aDivisionByZero:
+db 064h,069h,076h,069h,073h,069h,06Fh,06Eh,020h,062h,079h,020h,07Ah,065h,072h,06Fh
+db 020h,069h,06Eh,020h,070h,072h,065h,070h,072h,06Fh,063h,065h,073h,073h,06Fh,072h
+db 020h,065h,078h,070h,072h,065h,073h,073h,069h,06Fh,06Eh,00h
+aInternalErrorS:
+db 069h,06Eh,074h,065h,072h,06Eh,061h,06Ch,020h,065h,072h,072h,06Fh,072h,03Ah,020h
+db 073h,074h,061h,063h,06Bh,020h,075h,06Eh,064h,065h,072h,066h,06Ch,06Fh,077h,00h
+aYaccStackOverf:
+db 079h,061h,063h,063h,020h,073h,074h,061h,063h,06Bh,020h,06Fh,076h,065h,072h,066h
+db 06Ch,06Fh,077h,00h
+aUnexpectedEn_0:
+db 075h,06Eh,065h,078h,070h,065h,063h,074h,065h,064h,020h,065h,06Eh,064h,020h,06Fh
+db 066h,020h,066h,069h,06Ch,065h,00h,00h
+a__line__:
+db 05Fh,05Fh,04Ch,049h,04Eh,045h,05Fh,05Fh,00h,00h,00h,00h
+a__file__:
+db 05Fh,05Fh,046h,049h,04Ch,045h,05Fh,05Fh,00h,00h,00h,00h
+aUnexpectedToke:
+db 075h,06Eh,065h,078h,070h,065h,063h,074h,065h,064h,020h,074h,06Fh,06Bh,065h,06Eh
+db 073h,020h,066h,06Fh,06Ch,06Ch,06Fh,077h,069h,06Eh,067h,020h,070h,072h,065h,070h
+db 072h,06Fh,063h,065h,073h,073h,06Fh,072h,020h,064h,069h,072h,065h,063h,074h,069h
+db 076h,065h,00h,00h
+aErrorXU:
+db 065h,072h,072h,06Fh,072h,020h,058h,025h,075h,03Ah,020h,00h
+aU:
+db 028h,025h,075h,029h,03Ah,020h,00h,00h
+aSXU:
+db 025h,073h,020h,058h,025h,075h,03Ah,020h,00h,00h,00h,00h
+aSyntaxErrorUne:
+db 073h,079h,06Eh,074h,061h,078h,020h,065h,072h,072h,06Fh,072h,020h,03Ah,020h,075h
+db 06Eh,065h,078h,070h,065h,063h,074h,065h,064h,020h,025h,073h,00h,00h,00h,00h
+aToken:
+db 074h,06Fh,06Bh,065h,06Eh,00h,00h,00h
+aEndOfFile:
+db 065h,06Eh,064h,020h,06Fh,066h,020h,066h,069h,06Ch,065h,00h
+aEndOfLine:
+db 065h,06Eh,064h,020h,06Fh,066h,020h,06Ch,069h,06Eh,065h,00h
+aStringConstant:
+db 073h,074h,072h,069h,06Eh,067h,020h,063h,06Fh,06Eh,073h,074h,061h,06Eh,074h,00h
+aTokenS:
+db 074h,06Fh,06Bh,065h,06Eh,020h,027h,025h,073h,027h,00h,00h
+aFloatGl:
+db 066h,06Ch,06Fh,061h,074h,020h,027h,025h,067h,06Ch,027h,00h
+aFloatGf:
+db 066h,06Ch,06Fh,061h,074h,020h,027h,025h,067h,066h,027h,00h
+aFloatGh:
+db 066h,06Ch,06Fh,061h,074h,020h,027h,025h,067h,068h,027h,00h
+aFloatG:
+db 066h,06Ch,06Fh,061h,074h,020h,027h,025h,067h,027h,00h,00h
+aIntegerUul:
+db 069h,06Eh,074h,065h,067h,065h,072h,020h,027h,025h,075h,075h,06Ch,027h,00h,00h
+aIntegerDl:
+db 069h,06Eh,074h,065h,067h,065h,072h,020h,027h,025h,064h,06Ch,027h,00h,00h,00h
+aIntegerU:
+db 069h,06Eh,074h,065h,067h,065h,072h,020h,027h,025h,075h,027h,00h,00h,00h,00h
+aVersionToken:
+db 076h,065h,072h,073h,069h,06Fh,06Eh,020h,074h,06Fh,06Bh,065h,06Eh,00h,00h,00h
+aCommentContinu:
+db 063h,06Fh,06Dh,06Dh,065h,06Eh,074h,020h,063h,06Fh,06Eh,074h,069h,06Eh,075h,065h
+db 073h,020h,070h,061h,073h,074h,020h,065h,06Eh,064h,020h,06Fh,066h,020h,066h,069h
+db 06Ch,065h,00h,00h
+aHexValueTrunca:
+db 068h,065h,078h,020h,076h,061h,06Ch,075h,065h,020h,074h,072h,075h,06Eh,063h,061h
+db 074h,065h,064h,020h,074h,06Fh,020h,033h,032h,062h,069h,074h,073h,00h,00h,00h
+aOctalValueTrun:
+db 06Fh,063h,074h,061h,06Ch,020h,076h,061h,06Ch,075h,065h,020h,074h,072h,075h,06Eh
+db 063h,061h,074h,065h,064h,020h,074h,06Fh,020h,033h,032h,062h,069h,074h,073h,00h
+aDecimalValueTr:
+db 064h,065h,063h,069h,06Dh,061h,06Ch,020h,076h,061h,06Ch,075h,065h,020h,074h,072h
+db 075h,06Eh,063h,061h,074h,065h,064h,020h,074h,06Fh,020h,033h,032h,062h,069h,074h
+db 073h,00h,00h,00h
+aCharacterConti:
+db 063h,068h,061h,072h,061h,063h,074h,065h,072h,020h,063h,06Fh,06Eh,074h,069h,06Eh
+db 075h,065h,073h,020h,070h,061h,073h,074h,020h,065h,06Eh,064h,020h,06Fh,066h,020h
+db 066h,069h,06Ch,065h,00h,00h,00h,00h
+aStringContin_0:
+db 073h,074h,072h,069h,06Eh,067h,020h,063h,06Fh,06Eh,074h,069h,06Eh,075h,065h,073h
+db 020h,070h,061h,073h,074h,020h,065h,06Eh,064h,020h,06Fh,066h,020h,06Ch,069h,06Eh
+db 065h,00h,00h,00h
+aStringContinue:
+db 073h,074h,072h,069h,06Eh,067h,020h,063h,06Fh,06Eh,074h,069h,06Eh,075h,065h,073h
+db 020h,070h,061h,073h,074h,020h,065h,06Eh,064h,020h,06Fh,066h,020h,066h,069h,06Ch
+db 065h,00h,00h,00h
+aD3dx9ShaderAss:
+db 044h,033h,044h,058h,039h,020h,053h,068h,061h,064h,065h,072h,020h,041h,073h,073h
+db 065h,06Dh,062h,06Ch,065h,072h,00h,00h
+unk_877d70:
+dd offset aNop
+unk_877d74:
+db 00h,00h,00h,00h
+unk_877d78:
+db 00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h
+db 00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h
+db 00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h
+db 00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h
+dd offset aMov
+db 01h,00h,00h,00h,02h,00h,00h,00h,02h,00h,00h,00h,02h,00h,00h,00h
+db 02h,00h,00h,00h,02h,00h,00h,00h,02h,00h,00h,00h,02h,00h,00h,00h
+db 02h,00h,00h,00h,02h,00h,00h,00h,02h,00h,00h,00h,02h,00h,00h,00h
+db 02h,00h,00h,00h,02h,00h,00h,00h,02h,00h,00h,00h,02h,00h,00h,00h
+dd offset aAdd
+db 02h,00h,00h,00h,03h,00h,00h,00h,03h,00h,00h,00h,03h,00h,00h,00h
+db 03h,00h,00h,00h,03h,00h,00h,00h,03h,00h,00h,00h,03h,00h,00h,00h
+db 03h,00h,00h,00h,03h,00h,00h,00h,03h,00h,00h,00h,03h,00h,00h,00h
+db 03h,00h,00h,00h,03h,00h,00h,00h,03h,00h,00h,00h,03h,00h,00h,00h
+dd offset aSub
+db 03h,00h,00h,00h,03h,00h,00h,00h,03h,00h,00h,00h,03h,00h,00h,00h
+db 03h,00h,00h,00h,03h,00h,00h,00h,03h,00h,00h,00h,03h,00h,00h,00h
+db 03h,00h,00h,00h,03h,00h,00h,00h,03h,00h,00h,00h,03h,00h,00h,00h
+db 03h,00h,00h,00h,03h,00h,00h,00h,03h,00h,00h,00h,03h,00h,00h,00h
+dd offset aMad
+db 04h,00h,00h,00h,04h,00h,00h,00h,04h,00h,00h,00h,04h,00h,00h,00h
+db 04h,00h,00h,00h,04h,00h,00h,00h,04h,00h,00h,00h,04h,00h,00h,00h
+db 04h,00h,00h,00h,04h,00h,00h,00h,04h,00h,00h,00h,04h,00h,00h,00h
+db 04h,00h,00h,00h,04h,00h,00h,00h,04h,00h,00h,00h,04h,00h,00h,00h
+dd offset aMul
+db 05h,00h,00h,00h,03h,00h,00h,00h,03h,00h,00h,00h,03h,00h,00h,00h
+db 03h,00h,00h,00h,03h,00h,00h,00h,03h,00h,00h,00h,03h,00h,00h,00h
+db 03h,00h,00h,00h,03h,00h,00h,00h,03h,00h,00h,00h,03h,00h,00h,00h
+db 03h,00h,00h,00h,03h,00h,00h,00h,03h,00h,00h,00h,03h,00h,00h,00h
+dd offset aRcp
+db 06h,00h,00h,00h,02h,00h,00h,00h,02h,00h,00h,00h,02h,00h,00h,00h
+db 02h,00h,00h,00h,02h,00h,00h,00h,02h,00h,00h,00h,0FFh,0FFh,0FFh,0FFh
+db 0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,02h,00h,00h,00h
+db 02h,00h,00h,00h,02h,00h,00h,00h,02h,00h,00h,00h,02h,00h,00h,00h
+dd offset aRsq
+db 07h,00h,00h,00h,02h,00h,00h,00h,02h,00h,00h,00h,02h,00h,00h,00h
+db 02h,00h,00h,00h,02h,00h,00h,00h,02h,00h,00h,00h,0FFh,0FFh,0FFh,0FFh
+db 0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,02h,00h,00h,00h
+db 02h,00h,00h,00h,02h,00h,00h,00h,02h,00h,00h,00h,02h,00h,00h,00h
+dd offset aDp3
+db 08h,00h,00h,00h,03h,00h,00h,00h,03h,00h,00h,00h,03h,00h,00h,00h
+db 03h,00h,00h,00h,03h,00h,00h,00h,03h,00h,00h,00h,03h,00h,00h,00h
+db 03h,00h,00h,00h,03h,00h,00h,00h,03h,00h,00h,00h,03h,00h,00h,00h
+db 03h,00h,00h,00h,03h,00h,00h,00h,03h,00h,00h,00h,03h,00h,00h,00h
+dd offset aDp4
+db 09h,00h,00h,00h,03h,00h,00h,00h,03h,00h,00h,00h,03h,00h,00h,00h
+db 03h,00h,00h,00h,03h,00h,00h,00h,03h,00h,00h,00h,0FFh,0FFh,0FFh,0FFh
+db 03h,00h,00h,00h,03h,00h,00h,00h,03h,00h,00h,00h,03h,00h,00h,00h
+db 03h,00h,00h,00h,03h,00h,00h,00h,03h,00h,00h,00h,03h,00h,00h,00h
+dd offset aMin
+db 0Ah,00h,00h,00h,03h,00h,00h,00h,03h,00h,00h,00h,03h,00h,00h,00h
+db 03h,00h,00h,00h,03h,00h,00h,00h,03h,00h,00h,00h,0FFh,0FFh,0FFh,0FFh
+db 0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,03h,00h,00h,00h
+db 03h,00h,00h,00h,03h,00h,00h,00h,03h,00h,00h,00h,03h,00h,00h,00h
+dd offset aMax
+db 0Bh,00h,00h,00h,03h,00h,00h,00h,03h,00h,00h,00h,03h,00h,00h,00h
+db 03h,00h,00h,00h,03h,00h,00h,00h,03h,00h,00h,00h,0FFh,0FFh,0FFh,0FFh
+db 0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,03h,00h,00h,00h
+db 03h,00h,00h,00h,03h,00h,00h,00h,03h,00h,00h,00h,03h,00h,00h,00h
+dd offset aSlt
+db 0Ch,00h,00h,00h,03h,00h,00h,00h,03h,00h,00h,00h,03h,00h,00h,00h
+db 03h,00h,00h,00h,03h,00h,00h,00h,03h,00h,00h,00h,0FFh,0FFh,0FFh,0FFh
+db 0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh
+db 0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh
+dd offset aSge
+db 0Dh,00h,00h,00h,03h,00h,00h,00h,03h,00h,00h,00h,03h,00h,00h,00h
+db 03h,00h,00h,00h,03h,00h,00h,00h,03h,00h,00h,00h,0FFh,0FFh,0FFh,0FFh
+db 0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh
+db 0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh
+dd offset aExp
+db 0Eh,00h,00h,00h,02h,00h,00h,00h,02h,00h,00h,00h,02h,00h,00h,00h
+db 02h,00h,00h,00h,02h,00h,00h,00h,02h,00h,00h,00h,0FFh,0FFh,0FFh,0FFh
+db 0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,02h,00h,00h,00h
+db 02h,00h,00h,00h,02h,00h,00h,00h,02h,00h,00h,00h,02h,00h,00h,00h
+dd offset aLog
+db 0Fh,00h,00h,00h,02h,00h,00h,00h,02h,00h,00h,00h,02h,00h,00h,00h
+db 02h,00h,00h,00h,02h,00h,00h,00h,02h,00h,00h,00h,0FFh,0FFh,0FFh,0FFh
+db 0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,02h,00h,00h,00h
+db 02h,00h,00h,00h,02h,00h,00h,00h,02h,00h,00h,00h,02h,00h,00h,00h
+dd offset aLit
+db 010h,00h,00h,00h,02h,00h,00h,00h,02h,00h,00h,00h,02h,00h,00h,00h
+db 02h,00h,00h,00h,02h,00h,00h,00h,02h,00h,00h,00h,0FFh,0FFh,0FFh,0FFh
+db 0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh
+db 0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh
+dd offset aDst
+db 011h,00h,00h,00h,03h,00h,00h,00h,03h,00h,00h,00h,03h,00h,00h,00h
+db 03h,00h,00h,00h,03h,00h,00h,00h,03h,00h,00h,00h,0FFh,0FFh,0FFh,0FFh
+db 0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh
+db 0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh
+dd offset aLrp
+db 012h,00h,00h,00h,0FFh,0FFh,0FFh,0FFh,04h,00h,00h,00h,04h,00h,00h,00h
+db 04h,00h,00h,00h,04h,00h,00h,00h,04h,00h,00h,00h,04h,00h,00h,00h
+db 04h,00h,00h,00h,04h,00h,00h,00h,04h,00h,00h,00h,04h,00h,00h,00h
+db 04h,00h,00h,00h,04h,00h,00h,00h,04h,00h,00h,00h,04h,00h,00h,00h
+dd offset aFrc
+db 013h,00h,00h,00h,02h,00h,00h,00h,02h,00h,00h,00h,02h,00h,00h,00h
+db 02h,00h,00h,00h,02h,00h,00h,00h,02h,00h,00h,00h,0FFh,0FFh,0FFh,0FFh
+db 0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,02h,00h,00h,00h
+db 02h,00h,00h,00h,02h,00h,00h,00h,02h,00h,00h,00h,02h,00h,00h,00h
+dd offset aM4x4
+db 014h,00h,00h,00h,03h,00h,00h,00h,03h,00h,00h,00h,03h,00h,00h,00h
+db 03h,00h,00h,00h,03h,00h,00h,00h,03h,00h,00h,00h,0FFh,0FFh,0FFh,0FFh
+db 0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,03h,00h,00h,00h
+db 03h,00h,00h,00h,03h,00h,00h,00h,03h,00h,00h,00h,03h,00h,00h,00h
+dd offset aM4x3
+db 015h,00h,00h,00h,03h,00h,00h,00h,03h,00h,00h,00h,03h,00h,00h,00h
+db 03h,00h,00h,00h,03h,00h,00h,00h,03h,00h,00h,00h,0FFh,0FFh,0FFh,0FFh
+db 0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,03h,00h,00h,00h
+db 03h,00h,00h,00h,03h,00h,00h,00h,03h,00h,00h,00h,03h,00h,00h,00h
+dd offset aM3x4
+db 016h,00h,00h,00h,03h,00h,00h,00h,03h,00h,00h,00h,03h,00h,00h,00h
+db 03h,00h,00h,00h,03h,00h,00h,00h,03h,00h,00h,00h,0FFh,0FFh,0FFh,0FFh
+db 0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,03h,00h,00h,00h
+db 03h,00h,00h,00h,03h,00h,00h,00h,03h,00h,00h,00h,03h,00h,00h,00h
+dd offset aM3x3
+db 017h,00h,00h,00h,03h,00h,00h,00h,03h,00h,00h,00h,03h,00h,00h,00h
+db 03h,00h,00h,00h,03h,00h,00h,00h,03h,00h,00h,00h,0FFh,0FFh,0FFh,0FFh
+db 0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,03h,00h,00h,00h
+db 03h,00h,00h,00h,03h,00h,00h,00h,03h,00h,00h,00h,03h,00h,00h,00h
+dd offset aM3x2
+db 018h,00h,00h,00h,03h,00h,00h,00h,03h,00h,00h,00h,03h,00h,00h,00h
+db 03h,00h,00h,00h,03h,00h,00h,00h,03h,00h,00h,00h,0FFh,0FFh,0FFh,0FFh
+db 0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,03h,00h,00h,00h
+db 03h,00h,00h,00h,03h,00h,00h,00h,03h,00h,00h,00h,03h,00h,00h,00h
+dd offset aCall
+db 019h,00h,00h,00h,0FFh,0FFh,0FFh,0FFh,0FBh,0FFh,0FFh,0FFh,0FBh,0FFh,0FFh,0FFh
+db 0FBh,0FFh,0FFh,0FFh,0FBh,0FFh,0FFh,0FFh,0FBh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh
+db 0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh
+db 0FBh,0FFh,0FFh,0FFh,0FBh,0FFh,0FFh,0FFh,0FBh,0FFh,0FFh,0FFh,0FBh,0FFh,0FFh,0FFh
+dd offset aCallnz
+db 01Ah,00h,00h,00h,0FFh,0FFh,0FFh,0FFh,0FAh,0FFh,0FFh,0FFh,0FAh,0FFh,0FFh,0FFh
+db 0FAh,0FFh,0FFh,0FFh,0FAh,0FFh,0FFh,0FFh,0FAh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh
+db 0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh
+db 0FAh,0FFh,0FFh,0FFh,0FAh,0FFh,0FFh,0FFh,0FAh,0FFh,0FFh,0FFh,0FAh,0FFh,0FFh,0FFh
+dd offset aLoop
+db 01Bh,00h,00h,00h,0FFh,0FFh,0FFh,0FFh,0FAh,0FFh,0FFh,0FFh,0FAh,0FFh,0FFh,0FFh
+db 0FAh,0FFh,0FFh,0FFh,0FAh,0FFh,0FFh,0FFh,0FAh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh
+db 0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh
+db 0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FAh,0FFh,0FFh,0FFh,0FAh,0FFh,0FFh,0FFh
+dd offset aRet
+db 01Ch,00h,00h,00h,0FFh,0FFh,0FFh,0FFh,00h,00h,00h,00h,00h,00h,00h,00h
+db 00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,0FFh,0FFh,0FFh,0FFh
+db 0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh
+db 00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h
+dd offset aEndloop
+db 01Dh,00h,00h,00h,0FFh,0FFh,0FFh,0FFh,00h,00h,00h,00h,00h,00h,00h,00h
+db 00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,0FFh,0FFh,0FFh,0FFh
+db 0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh
+db 0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,00h,00h,00h,00h,00h,00h,00h,00h
+dd offset aLabel
+db 01Eh,00h,00h,00h,0FFh,0FFh,0FFh,0FFh,0FBh,0FFh,0FFh,0FFh,0FBh,0FFh,0FFh,0FFh
+db 0FBh,0FFh,0FFh,0FFh,0FBh,0FFh,0FFh,0FFh,0FBh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh
+db 0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh
+db 0FBh,0FFh,0FFh,0FFh,0FBh,0FFh,0FFh,0FFh,0FBh,0FFh,0FFh,0FFh,0FBh,0FFh,0FFh,0FFh
+dd offset aDcl
+db 01Fh,00h,00h,00h,01h,00h,00h,00h,01h,00h,00h,00h,01h,00h,00h,00h
+db 01h,00h,00h,00h,01h,00h,00h,00h,01h,00h,00h,00h,0FFh,0FFh,0FFh,0FFh
+db 0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,01h,00h,00h,00h
+db 01h,00h,00h,00h,01h,00h,00h,00h,01h,00h,00h,00h,01h,00h,00h,00h
+dd offset aPow
+db 020h,00h,00h,00h,0FFh,0FFh,0FFh,0FFh,03h,00h,00h,00h,03h,00h,00h,00h
+db 03h,00h,00h,00h,03h,00h,00h,00h,03h,00h,00h,00h,0FFh,0FFh,0FFh,0FFh
+db 0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,03h,00h,00h,00h
+db 03h,00h,00h,00h,03h,00h,00h,00h,03h,00h,00h,00h,03h,00h,00h,00h
+dd offset aCrs
+db 021h,00h,00h,00h,0FFh,0FFh,0FFh,0FFh,03h,00h,00h,00h,03h,00h,00h,00h
+db 03h,00h,00h,00h,03h,00h,00h,00h,03h,00h,00h,00h,0FFh,0FFh,0FFh,0FFh
+db 0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,03h,00h,00h,00h
+db 03h,00h,00h,00h,03h,00h,00h,00h,03h,00h,00h,00h,03h,00h,00h,00h
+dd offset aSgn
+db 022h,00h,00h,00h,0FFh,0FFh,0FFh,0FFh,04h,00h,00h,00h,04h,00h,00h,00h
+db 04h,00h,00h,00h,04h,00h,00h,00h,04h,00h,00h,00h,0FFh,0FFh,0FFh,0FFh
+db 0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh
+db 0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh
+dd offset aAbs
+db 023h,00h,00h,00h,0FFh,0FFh,0FFh,0FFh,02h,00h,00h,00h,02h,00h,00h,00h
+db 02h,00h,00h,00h,02h,00h,00h,00h,02h,00h,00h,00h,0FFh,0FFh,0FFh,0FFh
+db 0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,02h,00h,00h,00h
+db 02h,00h,00h,00h,02h,00h,00h,00h,02h,00h,00h,00h,02h,00h,00h,00h
+dd offset aNrm
+db 024h,00h,00h,00h,0FFh,0FFh,0FFh,0FFh,02h,00h,00h,00h,02h,00h,00h,00h
+db 02h,00h,00h,00h,02h,00h,00h,00h,02h,00h,00h,00h,0FFh,0FFh,0FFh,0FFh
+db 0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,02h,00h,00h,00h
+db 02h,00h,00h,00h,02h,00h,00h,00h,02h,00h,00h,00h,02h,00h,00h,00h
+dd offset aSincos
+db 025h,00h,00h,00h,0FFh,0FFh,0FFh,0FFh,04h,00h,00h,00h,04h,00h,00h,00h
+db 04h,00h,00h,00h,02h,00h,00h,00h,02h,00h,00h,00h,0FFh,0FFh,0FFh,0FFh
+db 0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,04h,00h,00h,00h
+db 04h,00h,00h,00h,04h,00h,00h,00h,02h,00h,00h,00h,02h,00h,00h,00h
+dd offset aRep
+db 026h,00h,00h,00h,0FFh,0FFh,0FFh,0FFh,0FBh,0FFh,0FFh,0FFh,0FBh,0FFh,0FFh,0FFh
+db 0FBh,0FFh,0FFh,0FFh,0FBh,0FFh,0FFh,0FFh,0FBh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh
+db 0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh
+db 0FBh,0FFh,0FFh,0FFh,0FBh,0FFh,0FFh,0FFh,0FBh,0FFh,0FFh,0FFh,0FBh,0FFh,0FFh,0FFh
+dd offset aEndrep
+db 027h,00h,00h,00h,0FFh,0FFh,0FFh,0FFh,00h,00h,00h,00h,00h,00h,00h,00h
+db 00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,0FFh,0FFh,0FFh,0FFh
+db 0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh
+db 00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h
+dd offset aIf
+db 028h,00h,00h,00h,0FFh,0FFh,0FFh,0FFh,0FBh,0FFh,0FFh,0FFh,0FBh,0FFh,0FFh,0FFh
+db 0FBh,0FFh,0FFh,0FFh,0FBh,0FFh,0FFh,0FFh,0FBh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh
+db 0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FBh,0FFh,0FFh,0FFh
+db 0FBh,0FFh,0FFh,0FFh,0FBh,0FFh,0FFh,0FFh,0FBh,0FFh,0FFh,0FFh,0FBh,0FFh,0FFh,0FFh
+dd offset aElse
+db 02Ah,00h,00h,00h,0FFh,0FFh,0FFh,0FFh,00h,00h,00h,00h,00h,00h,00h,00h
+db 00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,0FFh,0FFh,0FFh,0FFh
+db 0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,00h,00h,00h,00h
+db 00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h
+dd offset aEndif
+db 02Bh,00h,00h,00h,0FFh,0FFh,0FFh,0FFh,00h,00h,00h,00h,00h,00h,00h,00h
+db 00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,0FFh,0FFh,0FFh,0FFh
+db 0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,00h,00h,00h,00h
+db 00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h
+dd offset aBreak
+db 02Ch,00h,00h,00h,0FFh,0FFh,0FFh,0FFh,00h,00h,00h,00h,00h,00h,00h,00h
+db 00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,0FFh,0FFh,0FFh,0FFh
+db 0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh
+db 00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h
+dd offset aBreakp
+db 060h,00h,00h,00h,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FBh,0FFh,0FFh,0FFh
+db 0FBh,0FFh,0FFh,0FFh,0FBh,0FFh,0FFh,0FFh,0FBh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh
+db 0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh
+db 0FBh,0FFh,0FFh,0FFh,0FBh,0FFh,0FFh,0FFh,0FBh,0FFh,0FFh,0FFh,0FBh,0FFh,0FFh,0FFh
+dd offset aMova
+db 02Eh,00h,00h,00h,0FFh,0FFh,0FFh,0FFh,02h,00h,00h,00h,02h,00h,00h,00h
+db 02h,00h,00h,00h,02h,00h,00h,00h,02h,00h,00h,00h,0FFh,0FFh,0FFh,0FFh
+db 0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh
+db 0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh
+dd offset aTexcoord_0
+db 040h,00h,00h,00h,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh
+db 0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,01h,00h,00h,00h
+db 01h,00h,00h,00h,01h,00h,00h,00h,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh
+db 0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh
+dd offset aTexcrd
+db 040h,00h,00h,00h,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh
+db 0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh
+db 0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,02h,00h,00h,00h,0FFh,0FFh,0FFh,0FFh
+db 0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh
+dd offset aTexkill
+db 041h,00h,00h,00h,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh
+db 0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,01h,00h,00h,00h
+db 01h,00h,00h,00h,01h,00h,00h,00h,01h,00h,00h,00h,01h,00h,00h,00h
+db 01h,00h,00h,00h,01h,00h,00h,00h,01h,00h,00h,00h,01h,00h,00h,00h
+dd offset aTex
+db 042h,00h,00h,00h,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh
+db 0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,01h,00h,00h,00h
+db 01h,00h,00h,00h,01h,00h,00h,00h,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh
+db 0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh
+dd offset aTexld
+db 042h,00h,00h,00h,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh
+db 0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh
+db 0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,02h,00h,00h,00h,03h,00h,00h,00h
+db 03h,00h,00h,00h,03h,00h,00h,00h,03h,00h,00h,00h,03h,00h,00h,00h
+dd offset aTexldp
+db 042h,00h,01h,00h,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh
+db 0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh
+db 0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,03h,00h,00h,00h
+db 03h,00h,00h,00h,03h,00h,00h,00h,03h,00h,00h,00h,03h,00h,00h,00h
+dd offset aTexldb
+db 042h,00h,02h,00h,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh
+db 0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh
+db 0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,03h,00h,00h,00h
+db 03h,00h,00h,00h,03h,00h,00h,00h,03h,00h,00h,00h,03h,00h,00h,00h
+dd offset aTexbem
+db 043h,00h,00h,00h,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh
+db 0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,02h,00h,00h,00h
+db 02h,00h,00h,00h,02h,00h,00h,00h,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh
+db 0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh
+dd offset aTexbeml
+db 044h,00h,00h,00h,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh
+db 0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,02h,00h,00h,00h
+db 02h,00h,00h,00h,02h,00h,00h,00h,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh
+db 0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh
+dd offset aTexreg2ar
+db 045h,00h,00h,00h,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh
+db 0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,02h,00h,00h,00h
+db 02h,00h,00h,00h,02h,00h,00h,00h,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh
+db 0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh
+dd offset aTexreg2gb
+db 046h,00h,00h,00h,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh
+db 0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,02h,00h,00h,00h
+db 02h,00h,00h,00h,02h,00h,00h,00h,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh
+db 0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh
+dd offset aTexm3x2pad
+db 047h,00h,00h,00h,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh
+db 0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,02h,00h,00h,00h
+db 02h,00h,00h,00h,02h,00h,00h,00h,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh
+db 0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh
+dd offset aTexm3x2tex
+db 048h,00h,00h,00h,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh
+db 0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,02h,00h,00h,00h
+db 02h,00h,00h,00h,02h,00h,00h,00h,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh
+db 0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh
+dd offset aTexm3x3pad
+db 049h,00h,00h,00h,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh
+db 0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,02h,00h,00h,00h
+db 02h,00h,00h,00h,02h,00h,00h,00h,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh
+db 0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh
+dd offset aTexm3x3tex
+db 04Ah,00h,00h,00h,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh
+db 0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,02h,00h,00h,00h
+db 02h,00h,00h,00h,02h,00h,00h,00h,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh
+db 0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh
+dd offset aTexm3x3spec
+db 04Ch,00h,00h,00h,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh
+db 0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,03h,00h,00h,00h
+db 03h,00h,00h,00h,03h,00h,00h,00h,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh
+db 0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh
+dd offset aTexm3x3vspec
+db 04Dh,00h,00h,00h,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh
+db 0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,02h,00h,00h,00h
+db 02h,00h,00h,00h,02h,00h,00h,00h,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh
+db 0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh
+dd offset aExpp
+db 04Eh,00h,00h,00h,02h,00h,00h,00h,02h,00h,00h,00h,02h,00h,00h,00h
+db 02h,00h,00h,00h,02h,00h,00h,00h,02h,00h,00h,00h,0FFh,0FFh,0FFh,0FFh
+db 0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh
+db 0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh
+dd offset aLogp
+db 04Fh,00h,00h,00h,02h,00h,00h,00h,02h,00h,00h,00h,02h,00h,00h,00h
+db 02h,00h,00h,00h,02h,00h,00h,00h,02h,00h,00h,00h,0FFh,0FFh,0FFh,0FFh
+db 0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh
+db 0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh
+dd offset unk_879b3c
+db 050h,00h,00h,00h,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh
+db 0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,04h,00h,00h,00h
+db 04h,00h,00h,00h,04h,00h,00h,00h,04h,00h,00h,00h,0FFh,0FFh,0FFh,0FFh
+db 0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh
+dd offset unk_879b38
+db 051h,00h,00h,00h,0FDh,0FFh,0FFh,0FFh,0FDh,0FFh,0FFh,0FFh,0FDh,0FFh,0FFh,0FFh
+db 0FDh,0FFh,0FFh,0FFh,0FDh,0FFh,0FFh,0FFh,0FDh,0FFh,0FFh,0FFh,0FDh,0FFh,0FFh,0FFh
+db 0FDh,0FFh,0FFh,0FFh,0FDh,0FFh,0FFh,0FFh,0FDh,0FFh,0FFh,0FFh,0FDh,0FFh,0FFh,0FFh
+db 0FDh,0FFh,0FFh,0FFh,0FDh,0FFh,0FFh,0FFh,0FDh,0FFh,0FFh,0FFh,0FDh,0FFh,0FFh,0FFh
+dd offset aDefi
+db 030h,00h,00h,00h,0FFh,0FFh,0FFh,0FFh,0FEh,0FFh,0FFh,0FFh,0FEh,0FFh,0FFh,0FFh
+db 0FEh,0FFh,0FFh,0FFh,0FEh,0FFh,0FFh,0FFh,0FEh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh
+db 0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh
+db 0FEh,0FFh,0FFh,0FFh,0FEh,0FFh,0FFh,0FFh,0FEh,0FFh,0FFh,0FFh,0FEh,0FFh,0FFh,0FFh
+dd offset aDefb
+db 02Fh,00h,00h,00h,0FFh,0FFh,0FFh,0FFh,0FCh,0FFh,0FFh,0FFh,0FCh,0FFh,0FFh,0FFh
+db 0FCh,0FFh,0FFh,0FFh,0FCh,0FFh,0FFh,0FFh,0FCh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh
+db 0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FCh,0FFh,0FFh,0FFh
+db 0FCh,0FFh,0FFh,0FFh,0FCh,0FFh,0FFh,0FFh,0FCh,0FFh,0FFh,0FFh,0FCh,0FFh,0FFh,0FFh
+dd offset aTexreg2rgb
+db 052h,00h,00h,00h,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh
+db 0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh
+db 02h,00h,00h,00h,02h,00h,00h,00h,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh
+db 0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh
+dd offset aTexdp3tex
+db 053h,00h,00h,00h,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh
+db 0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh
+db 02h,00h,00h,00h,02h,00h,00h,00h,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh
+db 0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh
+dd offset aTexm3x2depth
+db 054h,00h,00h,00h,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh
+db 0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh
+db 0FFh,0FFh,0FFh,0FFh,02h,00h,00h,00h,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh
+db 0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh
+dd offset aTexdp3
+db 055h,00h,00h,00h,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh
+db 0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh
+db 02h,00h,00h,00h,02h,00h,00h,00h,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh
+db 0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh
+dd offset aTexm3x3
+db 056h,00h,00h,00h,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh
+db 0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh
+db 02h,00h,00h,00h,02h,00h,00h,00h,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh
+db 0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh
+dd offset aTexdepth
+db 057h,00h,00h,00h,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh
+db 0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh
+db 0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,01h,00h,00h,00h,0FFh,0FFh,0FFh,0FFh
+db 0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh
+dd offset aCmp
+db 058h,00h,00h,00h,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh
+db 0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh
+db 04h,00h,00h,00h,04h,00h,00h,00h,04h,00h,00h,00h,04h,00h,00h,00h
+db 04h,00h,00h,00h,04h,00h,00h,00h,04h,00h,00h,00h,04h,00h,00h,00h
+dd offset aBem
+db 059h,00h,00h,00h,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh
+db 0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh
+db 0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,03h,00h,00h,00h,0FFh,0FFh,0FFh,0FFh
+db 0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh
+dd offset aDp2add
+db 05Ah,00h,00h,00h,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh
+db 0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh
+db 0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,04h,00h,00h,00h
+db 04h,00h,00h,00h,04h,00h,00h,00h,04h,00h,00h,00h,04h,00h,00h,00h
+dd offset unk_879ad0
+db 05Bh,00h,00h,00h,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh
+db 0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh
+db 0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh
+db 02h,00h,00h,00h,02h,00h,00h,00h,02h,00h,00h,00h,02h,00h,00h,00h
+dd offset unk_879acc
+db 05Ch,00h,00h,00h,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh
+db 0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh
+db 0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh
+db 02h,00h,00h,00h,02h,00h,00h,00h,02h,00h,00h,00h,02h,00h,00h,00h
+dd offset aTexldd
+db 05Dh,00h,00h,00h,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh
+db 0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh
+db 0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh
+db 05h,00h,00h,00h,05h,00h,00h,00h,05h,00h,00h,00h,05h,00h,00h,00h
+dd offset aSetp
+db 05Eh,00h,00h,00h,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,03h,00h,00h,00h
+db 03h,00h,00h,00h,03h,00h,00h,00h,03h,00h,00h,00h,0FFh,0FFh,0FFh,0FFh
+db 0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh
+db 03h,00h,00h,00h,03h,00h,00h,00h,03h,00h,00h,00h,03h,00h,00h,00h
+dd offset aTexldl
+db 05Fh,00h,00h,00h,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh
+db 0FFh,0FFh,0FFh,0FFh,03h,00h,00h,00h,03h,00h,00h,00h,0FFh,0FFh,0FFh,0FFh
+db 0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh
+db 0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,03h,00h,00h,00h,03h,00h,00h,00h
+dd offset aPhase
+db 0FDh,0FFh,00h,00h,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh
+db 0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh
+db 0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,00h,00h,00h,00h,0FFh,0FFh,0FFh,0FFh
+db 0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh,0FFh
+dd offset aIf_c
+db 029h,00h,00h,00h
+.rdata ends
+end

@@ -1,0 +1,648 @@
+#!/usr/bin/env python3
+"""Disassembles the game into asm/, one file per function, and writes config/link.txt, the link order.
+
+usage: gen-asm.py
+
+This creates the tree once: asm/ is then source, and functions leave it as they are translated. Every file is assembled
+and compared against the executable. An instruction ML can't reproduce is written as bytes, keeping its label.
+"""
+import bisect
+import collections
+import concurrent.futures
+import hashlib
+import os
+import re
+import struct
+import sys
+
+import pefile
+from capstone import CS_ARCH_X86, CS_MODE_32, CS_OP_IMM, CS_OP_MEM, Cs
+from capstone.x86 import X86_REG_INVALID
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import vc7
+
+ROOT = vc7.ROOT
+EXE = os.path.join(ROOT, "deps", "compact", "gta_sa_compact.exe")
+IDA = os.path.join(ROOT, "deps", "ida-android")
+ASM = os.path.join(ROOT, "asm")
+OBJ = os.path.join(ROOT, "build", "obj")
+LINK = os.path.join(ROOT, "config", "link.txt")
+
+CODE_SECTIONS = (".text", "_rwcseg")
+# segment attributes per section
+SEGMENTS = {
+    ".text": "byte public use32 'CODE'",
+    "_rwcseg": "byte public use32 'CODE'",
+    ".rdata": "byte public use32 READONLY 'CONST'",
+    ".data": "byte public use32 'DATA'",
+    ".bss": "byte public use32 'BSS'",
+    "_TEXT_HA": "byte public use32 'DATA'",
+    "_rwdseg": "byte public use32 'DATA'",
+    ".rsrc": "byte public use32 READONLY 'CONST'",
+}
+# how each section is spelled in the source, and what ML calls it in the object
+SEGMENT_NAMES = {".data": "_DATA", ".bss": "_BSS", ".rsrc": ".rsrc$01"}
+OBJECT_NAMES = {".rsrc": ".rsrc$01"}
+# no .model: its default segments would align every object's code
+HEADER = (
+    ".686p\n.xmm\noption dotname\noption casemap:none\n"
+    "assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing\n"
+)
+# bytes per data file, so ML doesn't get near the size it fails at
+DATA_FILE_SIZE = 0x8000
+LAST_ATTEMPT = 10
+BRANCHES = {
+    "jmp", "call", "je", "jne", "ja", "jae", "jb", "jbe", "jl", "jle", "jg", "jge", "js", "jns", "jo", "jno", "jp",
+    "jnp", "jecxz", "loop", "loope", "loopne",
+}
+RESERVED = set(
+    """aaa aad aam aas catstr instr sizestr substr add addr ah al and arg assume ax bh bl byte bp bx byte ch cl comm cs cx db dd df dh di dl dq ds dt dup dw dword
+    dx eax ebp ebx echo ecx edi edx else end endif endm endp ends eq equ es esi esp exit extern far fs ge gs gt high
+    if in include int length local loop low lt macro mask mod name ne near not offset opattr or org out proc ptr public
+    purge qword real4 real8 rep ret sal sar sbyte sdword seg segment shl short shr si size sizeof sp ss st str struc
+    struct sub subtitle sword tbyte test textequ this title type typedef union while width word xor""".split()
+)
+
+
+def sanitize(name):
+    name = re.sub(r"[^A-Za-z0-9_@$?]", "_", name)
+    if name[0].isdigit():
+        name = "_" + name
+    if name.lower() in RESERVED:
+        name += "_"
+    return name[:200]
+
+
+def read_tsv(name):
+    with open(os.path.join(IDA, name), errors="replace") as f:
+        return [line.rstrip("\n").split("\t") for line in f]
+
+
+class Game:
+    def __init__(self):
+        self.pe = pefile.PE(EXE, fast_load=True)
+        self.base = self.pe.OPTIONAL_HEADER.ImageBase
+        self.image = bytes(self.pe.get_memory_mapped_image())
+        self.sections = []
+        for s in self.pe.sections:
+            name = s.Name.rstrip(b"\0").decode()
+            start = self.base + s.VirtualAddress
+            raw = start + min(s.SizeOfRawData, s.Misc_VirtualSize)
+            self.sections.append((name, start, raw, start + s.Misc_VirtualSize))
+        self.first = self.sections[0][1]
+        self.end = self.sections[-1][3]
+        self.functions = sorted((int(a, 16), int(b, 16)) for a, b in read_tsv("functions.tsv"))
+        self.names = {int(a, 16): n for a, n in read_tsv("names.tsv") if len(a) == 8}
+        self.xrefs = collections.defaultdict(set)
+        self.data_xrefs = collections.defaultdict(set)
+        for source, target, kind in read_tsv("xrefs.tsv"):
+            self.xrefs[int(source, 16)].add(int(target, 16))
+            if kind == "d":
+                self.data_xrefs[int(source, 16)].add(int(target, 16))
+
+    def bytes(self, start, end):
+        return self.image[start - self.base : end - self.base]
+
+    def dword(self, address):
+        return struct.unpack_from("<I", self.image, address - self.base)[0]
+
+    def section(self, address):
+        for name, start, _, end in self.sections:
+            if start <= address < end:
+                return name
+        return None
+
+
+class Unit:
+    """One asm file."""
+
+    def __init__(self, section, start, end):
+        self.section, self.start, self.end = section, start, end
+        self.items = []  # code: (address, instruction); tables and padding start at table
+        self.table = end
+        self.code_end = end
+
+
+def split_code(game):
+    units = []
+    for name, start, raw, _ in game.sections:
+        if name not in CODE_SECTIONS:
+            continue
+        starts = sorted({s for s, _ in game.functions if start <= s < raw} | {start})
+        ends = dict(game.functions)
+        for i, s in enumerate(starts):
+            unit = Unit(name, s, starts[i + 1] if i + 1 < len(starts) else raw)
+            unit.code_end = min(ends.get(s, s), unit.end)
+            units.append(unit)
+    return units
+
+
+def split_data(game, labels):
+    units = []
+    for name, start, raw, end in game.sections:
+        if name in CODE_SECTIONS:
+            continue
+        # the rest of a section past its bytes is page rounding, only .data has uninitialised data
+        for section, a, b in ((name, start, raw), (".bss", raw, end if name == ".data" else raw)):
+            if a >= b:
+                continue
+            marks = sorted(x for x in labels if a < x < b)
+            s = a
+            for mark in marks:
+                if mark - s >= DATA_FILE_SIZE:
+                    units.append(Unit(section, s, mark))
+                    s = mark
+            units.append(Unit(section, s, b))
+    return units
+
+
+def decode(game, md, unit):
+    """Decodes a function up to its jump tables, and returns the code targets it needs labels for."""
+    pos = unit.start
+    while pos < unit.code_end:
+        tables = [t for t in game.data_xrefs.get(pos, ()) if unit.start <= t < unit.end]
+        for i in md.disasm(game.bytes(pos, unit.code_end), pos, 1):
+            break
+        else:
+            break
+        if pos + i.size > unit.code_end:
+            break
+        unit.items.append(i)
+        pos += i.size
+        if tables and i.mnemonic == "jmp":
+            unit.table = min(unit.table, *tables)
+        unit.code_end = min(unit.code_end, unit.table)
+    unit.code_end = pos
+
+
+def label_map(game, units):
+    """Names every address something refers to."""
+    used = {}
+    labels = {}
+
+    def add(address, name):
+        name = sanitize(name)
+        if name in used:
+            name = f"{name}_{address:x}"
+        used[name] = address
+        labels[address] = name
+
+    for address, name in sorted(game.names.items()):
+        if game.first <= address < game.end:
+            add(address, name)
+    for start, _ in game.functions:
+        if start not in labels:
+            add(start, f"sub_{start:x}")
+    for targets in game.xrefs.values():
+        for target in targets:
+            if game.first <= target < game.end and target not in labels:
+                prefix = "loc" if game.section(target) in CODE_SECTIONS else "unk"
+                add(target, f"{prefix}_{target:x}")
+    # a memory operand into the image is an address even if the database has no reference for it
+    for unit in units:
+        for i in unit.items:
+            for op in i.operands:
+                if op.type == CS_OP_MEM and game.first <= op.mem.disp & 0xffffffff < game.end:
+                    target = op.mem.disp & 0xffffffff
+                    if target not in labels:
+                        prefix = "loc" if game.section(target) in CODE_SECTIONS else "unk"
+                        add(target, f"{prefix}_{target:x}")
+    return labels
+
+
+def hexnum(value):
+    return f"0{value:X}h"
+
+
+def plain(text):
+    return re.sub(r"0x[0-9a-f]+", lambda m: hexnum(int(m.group(0), 16)), text)
+
+
+def fix_mnemonic(mnemonic, ops):
+    mnemonic = {"pushal": "pushad", "popal": "popad"}.get(mnemonic, mnemonic)
+    if re.fullmatch(r"(rep |repne |repe )?(stos|movs|scas|cmps|lods)[bwd]", mnemonic):
+        ops = ""
+    if re.fullmatch(r"st\(\d\)", ops):
+        if mnemonic in ("fadd", "fmul", "fsub", "fsubr", "fdiv", "fdivr"):
+            ops = "st(0), " + ops
+        elif mnemonic in ("faddp", "fmulp", "fsubp", "fsubrp", "fdivp", "fdivrp"):
+            ops += ", st(0)"
+    return mnemonic, ops
+
+
+class Writer:
+    def __init__(self, game, labels):
+        self.game, self.labels = game, labels
+        self.force_bytes = collections.defaultdict(set)  # file -> addresses
+        self.unresolved = 0
+        self.bodies = {}
+        self.inside = set()  # labels in the middle of an instruction, written as an offset from their function
+        self.starts = set()
+
+    def symbol(self, value, unit, local):
+        if value in local:
+            return local[value]
+        return self.labels.get(value)
+
+    def reference(self, i, op, value, unit, local):
+        """The label of an operand. Immediates need a cross reference, as plenty of integers look like addresses."""
+        if value in self.game.xrefs.get(i.address, ()) or op.type == CS_OP_MEM:
+            return self.symbol(value, unit, local)
+        return None
+
+    def need(self, externs, name, value, unit):
+        if not unit.start <= value < unit.end:
+            externs[name.split("+")[0]] = "near" if self.game.section(value) in CODE_SECTIONS else "byte"
+
+    def rendered(self, i, unit, local, externs):
+        """The instruction as text, or None when it can't be written."""
+        ops = i.op_str
+        if i.mnemonic in BRANCHES and i.operands and i.operands[0].type == CS_OP_IMM:
+            target = i.operands[0].imm & 0xffffffff
+            name = self.symbol(target, unit, local)
+            if name is None:
+                return None
+            self.need(externs, name, target, unit)
+            if i.mnemonic in ("jecxz", "loop", "loope", "loopne"):
+                return f"{i.mnemonic} {name}"
+            # ML takes forward branches as near otherwise
+            size = "short " if i.size == 2 else "near ptr "
+            return f"{i.mnemonic} {size}{name}"
+
+        for op in i.operands:
+            value = None
+            if op.type == CS_OP_IMM:
+                value = op.imm & 0xffffffff
+            elif op.type == CS_OP_MEM:
+                value = op.mem.disp & 0xffffffff
+            if value is None:
+                continue
+            name = self.reference(i, op, value, unit, local)
+            if name is None:
+                if self.game.first <= value < self.game.end:
+                    self.unresolved += 1
+                continue
+            self.need(externs, name, value, unit)
+            literal = f"0x{value:x}"
+            if op.type == CS_OP_IMM:
+                ops = ops.replace(literal, f"offset {name}", 1)
+            elif f"[{literal}]" in ops:
+                ops = ops.replace(f"[{literal}]", f"ds:[{name}]", 1)
+            else:
+                ops = ops.replace(literal, name, 1)
+
+        mnemonic, ops = fix_mnemonic(i.mnemonic, ops)
+        ops = ops.replace("xword ptr", "tbyte ptr")
+        if i.mnemonic == "lea" and re.search(r", \[0x", ops):
+            ops = ops.replace("[", "ds:[", 1)
+        for mem in re.findall(r"\[(e[a-ds][xpi]|e[sb]p) \+ (e[a-ds][xpi]|ebp)\b(?! \*|\*)", ops):
+            ops = ops.replace(f"[{mem[0]} + {mem[1]}", f"[{mem[0]} + {mem[1]}*1", 1)
+        ops = plain(ops)
+        return f"{mnemonic} {ops}".strip()
+
+    def as_bytes(self, i, unit, local, externs):
+        """The instruction as bytes, with the label of an address operand kept."""
+        raw = bytes(i.bytes)
+        offset = size = name = None
+        for op in i.operands:
+            value = None
+            if op.type == CS_OP_IMM and i.imm_size == 4:
+                value, offset = op.imm & 0xffffffff, i.imm_offset
+            elif op.type == CS_OP_MEM and i.disp_size == 4:
+                value, offset = op.mem.disp & 0xffffffff, i.disp_offset
+            if value is not None and i.mnemonic not in BRANCHES:
+                name = self.reference(i, op, value, unit, local)
+                if name:
+                    self.need(externs, name, value, unit)
+                    break
+        comment = f"; {i.mnemonic} {i.op_str}"
+        if not name:
+            return ["db " + ",".join(hexnum(b) for b in raw) + " " + comment]
+        lines = []
+        if offset:
+            lines.append("db " + ",".join(hexnum(b) for b in raw[:offset]) + " " + comment)
+        lines.append(f"dd offset {name}")
+        if offset + 4 < len(raw):
+            lines.append("db " + ",".join(hexnum(b) for b in raw[offset + 4 :]))
+        return lines
+
+    def table_lines(self, unit, local, externs, start, data_pointers):
+        """Bytes and pointers from start to the end of the unit."""
+        game = self.game
+        lines = []
+        pos = start
+        pending = []
+
+        def flush():
+            nonlocal pending
+            for j in range(0, len(pending), 16):
+                lines.append("db " + ",".join(hexnum(b) for b in pending[j : j + 16]))
+            pending = []
+
+        while pos < unit.end:
+            if pos in local or pos in self.labels:
+                flush()
+                lines.append(f"{local[pos] if pos in local else self.labels[pos]}:")
+            if pos + 4 <= unit.end and pos in data_pointers:
+                value = game.dword(pos)
+                name = self.symbol(value, unit, local)
+                if name:
+                    flush()
+                    self.need(externs, name, value, unit)
+                    lines.append(f"dd offset {name}")
+                    pos += 4
+                    continue
+            pending.append(game.image[pos - game.base])
+            pos += 1
+        flush()
+        return lines
+
+    def inner_label(self, address, unit, local):
+        if unit.start <= address < unit.code_end and address not in self.starts:
+            return f"{local[unit.start]}+{address - unit.start}"
+        return f"L_{address:x}"
+
+    def write(self, unit, stem, data_pointers):
+        game = self.game
+        externs = {}
+        publics = [a for a in sorted(self.unit_labels.get(id(unit), ())) if a not in self.inside]
+        local = {a: self.labels[a] for a in sorted(self.unit_labels.get(id(unit), ()))}
+        local.setdefault(unit.start, f"L_{unit.start:x}")
+        forced = self.force_bytes[stem]
+
+        # branch and table targets inside the file that nothing else names
+        for i in unit.items:
+            if i.mnemonic in BRANCHES and i.operands and i.operands[0].type == CS_OP_IMM:
+                target = i.operands[0].imm & 0xffffffff
+                if unit.start <= target < unit.end and target not in local:
+                    local[target] = self.inner_label(target, unit, local)
+        for pos in range(unit.table, unit.end - 3):
+            if pos in data_pointers:
+                target = game.dword(pos)
+                if unit.start <= target < unit.end and target not in local:
+                    local[target] = self.inner_label(target, unit, local)
+
+        body = []
+        linemap = {}
+        for i in unit.items:
+            if i.address in local:
+                body.append(f"{local[i.address]}:")
+            text = None if i.address in forced else self.rendered(i, unit, local, externs)
+            if text is None:
+                lines = self.as_bytes(i, unit, local, externs)
+            else:
+                lines = [text]
+            for line in lines:
+                linemap[len(body)] = i.address
+                body.append(line)
+        tail = unit.code_end if unit.items else unit.start
+        body += self.table_lines(unit, local, externs, tail, data_pointers)
+
+        head = [HEADER.rstrip("\n")]
+        for name, kind in sorted(externs.items()):
+            if name not in local.values():
+                head.append(f"extern {name}:{kind}")
+        for address in publics:
+            head.append(f"public {self.labels[address]}")
+        segment = SEGMENT_NAMES.get(unit.section, unit.section)
+        head.append(f"{segment} segment {SEGMENTS[unit.section]}")
+        first = "\n".join(head).count("\n") + 2
+        text = "\n".join(head + body + [f"{segment} ends", "end", ""])
+        directory = os.path.join(ASM, unit.section.lstrip("._").lower())
+        os.makedirs(directory, exist_ok=True)
+        with open(os.path.join(directory, stem + ".asm"), "w") as f:
+            f.write(text)
+        self.bodies[stem] = (first, len(body), linemap)
+        return {first + line: address for line, address in linemap.items()}
+
+    def write_bss(self, unit, stem):
+        lines = [HEADER.rstrip("\n")]
+        labels = sorted(a for a in self.unit_labels.get(id(unit), ()))
+        for address in labels:
+            lines.append(f"public {self.labels[address]}")
+        segment = SEGMENT_NAMES.get(unit.section, unit.section)
+        lines.append(f"{segment} segment {SEGMENTS[unit.section]}")
+        pos = unit.start
+        for address in labels:
+            if address > pos:
+                lines.append(f"db {address - pos} dup (?)")
+            lines.append(f"{self.labels[address]}:")
+            pos = address
+        if unit.end > pos:
+            lines.append(f"db {unit.end - pos} dup (?)")
+        lines += [f"{segment} ends", "end", ""]
+        directory = os.path.join(ASM, unit.section.lstrip("._").lower())
+        os.makedirs(directory, exist_ok=True)
+        with open(os.path.join(directory, stem + ".asm"), "w") as f:
+            f.write("\n".join(lines))
+
+
+def listed_offsets(path):
+    """The offset of each line from the segment on, out of an ML listing."""
+    with open(path, errors="replace") as f:
+        lines = re.findall(r"^ ([0-9A-F]{8})(?:\s|$)", f.read(), re.M)
+    return [int(x, 16) for x in lines]
+
+
+def external_branch(i, unit):
+    if i.mnemonic not in BRANCHES or not i.operands or i.operands[0].type != CS_OP_IMM:
+        return False
+    return not unit.start <= (i.operands[0].imm & 0xffffffff) < unit.end
+
+
+def coff_section(path, section):
+    """Bytes of a section in an object, and the mask of what relocations will fill."""
+    with open(path, "rb") as f:
+        o = f.read()
+    count, _, symbols, nsym, optional = struct.unpack_from("<HIIIH", o, 2)
+    for i in range(count):
+        header = 20 + optional + 40 * i
+        name = o[header : header + 8].rstrip(b"\0").decode("latin1")
+        size, data, relocs = struct.unpack_from("<III", o, header + 16)
+        nrelocs = struct.unpack_from("<H", o, header + 32)[0]
+        if name == section:
+            raw = o[data : data + size]
+            mask = bytearray(size)
+            for r in range(nrelocs):
+                at = struct.unpack_from("<I", o, relocs + 10 * r)[0]
+                mask[at : at + 4] = b"\1\1\1\1"
+            return raw, mask
+    return None, None
+
+
+def unit_range(labels, unit):
+    ordered = unit_range.ordered
+    return ordered[bisect.bisect_left(ordered, unit.start) : bisect.bisect_left(ordered, unit.end)]
+
+
+def main():
+    game = Game()
+    md = Cs(CS_ARCH_X86, CS_MODE_32)
+    md.detail = True
+
+    code = split_code(game)
+    print(f"{len(code)} code files, decoding")
+    for unit in code:
+        decode(game, md, unit)
+    labels = label_map(game, code)
+    starts = {i.address for unit in code for i in unit.items}
+    inside = set()
+    unit_range.ordered = sorted(labels)
+    for unit in code:
+        for address in [a for a in unit_range(labels, unit) if a < unit.code_end and a not in starts]:
+            labels[address] = f"{labels[unit.start]}+{address - unit.start}"
+            inside.add(address)
+    data = split_data(game, labels)
+    units = code + data
+    print(f"{len(data)} data files, {len(labels)} labels")
+
+    # a pointer is a dword the database has a reference from, or one that holds the address of a label
+    data_pointers = set()
+    inferred = 0
+    for source, targets in game.data_xrefs.items():
+        if game.section(source) and source + 4 <= game.end and game.dword(source) in targets:
+            data_pointers.add(source)
+    for name, start, raw, _ in game.sections:
+        step_start = (start + 3) & ~3
+        for pos in range(step_start, raw - 3, 4):
+            value = game.dword(pos)
+            if pos not in data_pointers and value in labels and game.names.get(value) and value not in inside:
+                if name not in CODE_SECTIONS:
+                    data_pointers.add(pos)
+                    inferred += 1
+    print(f"{len(data_pointers)} data pointers, {inferred} of them inferred from their value")
+
+    writer = Writer(game, labels)
+    writer.inside, writer.starts = inside, starts
+    ordered = sorted(labels)
+    writer.unit_labels = {}
+    for unit in units:
+        a, b = bisect.bisect_left(ordered, unit.start), bisect.bisect_left(ordered, unit.end)
+        writer.unit_labels[id(unit)] = ordered[a:b]
+
+    stems = {}
+    for unit in units:
+        name = labels.get(unit.start, "")
+        name = re.sub(r"[^A-Za-z0-9_]", "_", name)[:60].strip("_")
+        stems[id(unit)] = f"{unit.start:08x}_{name}" if name else f"{unit.start:08x}"
+
+    os.makedirs(OBJ, exist_ok=True)
+    for attempt in range(LAST_ATTEMPT + 1):
+        maps = {}
+        for unit in units:
+            stem = stems[id(unit)]
+            if attempt and stem not in dirty:
+                continue
+            if unit.section == ".bss":
+                writer.write_bss(unit, stem)
+            else:
+                maps[stem] = writer.write(unit, stem, data_pointers)
+        wanted = list(maps) + ([stems[id(u)] for u in units if u.section == ".bss"] if not attempt else [])
+        by_stem = {stems[id(u)]: u for u in units}
+        print(f"pass {attempt}: assembling {len(wanted)} files")
+        errors = vc7.assemble(
+            [os.path.join(ASM, by_stem[s].section.lstrip("._").lower(), s + ".asm") for s in wanted], OBJ
+        )
+        dirty = set()
+        missing = []
+        wrong = []
+        stuck = []
+        wrong_kinds = collections.Counter()
+        for stem, line in errors:
+            address = maps.get(stem, {}).get(line)
+            if address is not None:
+                writer.force_bytes[stem].add(address)
+                dirty.add(stem)
+            else:
+                print(f"  {stem}: error at line {line} isn't an instruction")
+        for stem in maps:
+            if stem in dirty:
+                continue
+            unit = by_stem[stem]
+            path = os.path.join(OBJ, stem + ".obj")
+            if not os.path.exists(path):
+                missing.append(stem)
+                continue
+            raw, mask = coff_section(path, OBJECT_NAMES.get(unit.section, unit.section))
+            want = game.bytes(unit.start, unit.end)
+            if raw is None:
+                missing.append(stem)
+                continue
+            if raw == want or (
+                len(raw) == len(want) and not any(not mask[i] and raw[i] != want[i] for i in range(len(raw)))
+            ):
+                continue
+            wrong.append(stem)
+
+        # the listing has each line's offset, so all of a file's wrong instructions show at once
+        def compare(stem):
+            unit = by_stem[stem]
+            source = os.path.join(ASM, unit.section.lstrip("._").lower(), stem + ".asm")
+            relative = os.path.relpath(source, OBJ).replace("/", "\\")
+            vc7.run("ML.EXE", ["/nologo", "/c", "/coff", "/Cp", f"/Fl{stem}.lst", "/Sn", relative], OBJ)
+            offsets = listed_offsets(os.path.join(OBJ, stem + ".lst"))[1:]
+            return stem, offsets
+
+        with concurrent.futures.ThreadPoolExecutor(20) as pool:
+            listed = list(pool.map(compare, wrong))
+        for stem, offsets in listed:
+            unit = by_stem[stem]
+            if not os.path.exists(os.path.join(OBJ, stem + ".obj")):
+                missing.append(stem)
+                continue
+            raw, mask = coff_section(os.path.join(OBJ, stem + ".obj"), OBJECT_NAMES.get(unit.section, unit.section))
+            _, count, linemap = writer.bodies[stem]
+            spans = {}
+            for line, address in linemap.items():
+                if line < len(offsets):
+                    next_offset = offsets[line + 1] if line + 1 < len(offsets) else len(raw)
+                    start, end = spans.get(address, (offsets[line], next_offset))
+                    spans[address] = (min(start, offsets[line]), max(end, next_offset))
+            wrong_items = []
+            for i in unit.items:
+                if i.address not in spans or i.address in writer.force_bytes[stem]:
+                    continue
+                start, end = spans[i.address]
+                built = raw[start:end]
+                same = len(built) == i.size and all(
+                    mask[start + k] or built[k] == i.bytes[k] for k in range(i.size)
+                )
+                if not same:
+                    wrong_items.append(i)
+            # a wrong instruction changes the branches over it, so those only count once the rest is right
+            branches = [i for i in wrong_items if i.mnemonic in BRANCHES]
+            others = [i for i in wrong_items if i.mnemonic not in BRANCHES]
+            for i in others or branches:
+                if external_branch(i, unit):
+                    stuck.append(f"{i.address:x} {i.mnemonic} {i.op_str}")
+                    continue
+                writer.force_bytes[stem].add(i.address)
+                wrong_kinds[i.mnemonic] += 1
+                dirty.add(stem)
+        forced = sum(len(v) for v in writer.force_bytes.values())
+        print(f"  {len(wrong)} wrong, {len(dirty)} to fix, {forced} as bytes, {len(missing)} without an object")
+        print(f"  {wrong_kinds.most_common(12)}")
+        if stuck:
+            print(f"  {len(stuck)} branches out of a file are wrong: {stuck[:6]}")
+        # a fatal error stops the rest of ML's batch, so these only need another go
+        if missing and attempt == LAST_ATTEMPT:
+            sys.exit(f"nothing was assembled for: {missing[:5]}")
+        dirty.update(missing)
+        if not dirty:
+            break
+
+    os.makedirs(os.path.dirname(LINK), exist_ok=True)
+    with open(os.path.join(ROOT, "config", "pe-header.bin"), "wb") as f:
+        f.write(game.image[: game.pe.OPTIONAL_HEADER.SizeOfHeaders])
+    with open(EXE, "rb") as f:
+        digest = hashlib.sha256(f.read()).hexdigest()
+    with open(os.path.join(ROOT, "config", "gta_sa.sha256"), "w") as f:
+        f.write(digest + "\n")
+    with open(LINK, "w") as f:
+        for unit in units:
+            f.write(f"{unit.section.lstrip('._').lower()}/{stems[id(unit)]}.asm\n")
+    print(f"{writer.unresolved} address-like operands left as numbers")
+
+
+main()

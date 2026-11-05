@@ -19,6 +19,9 @@ cp -f deps/vsnet2002/image/runtime/*.DLL "deps/vsnet2002/image/$vs/COMMON7/IDE/M
 7zz e -y -bso0 -bsp0 -odeps/vsnet2002/image/msi deps/vsnet2002/en_vs.net_pro_full.exe VS_SETUP.MSI
 python tools/extract-psdk.py deps/vsnet2002/image/msi/VS_SETUP.MSI "deps/vsnet2002/image/$vs/VC7/PLATFORMSDK"
 
+# ML can't assemble several files from a path with spaces
+mv -f -T "deps/vsnet2002/image/$vs/VC7" deps/vc7
+
 # dx90bsdk.exe wraps dx9bsdk.exe, a self-extracting zip
 7zz e -y -bso0 -bsp0 -odeps/dx90bsdk/x deps/dx90bsdk/dx90bsdk.exe
 7zz x -y -bso0 -bsp0 -odeps/dx90bsdk/sdk deps/dx90bsdk/x/dx9bsdk.exe "Include/*" "Lib/*"
@@ -27,5 +30,6 @@ unzip -q -o deps/qt6sdk/QT6SDK_Win.zip -d deps/qt6sdk
 
 # the IDA database isn't downloaded: extract it to deps/ida-android by hand
 if [ -f deps/ida-android/gta_sa_ifarbod_compact.i64 ]; then
-  python tools/idb-names.py deps/ida-android/gta_sa_ifarbod_compact.i64 deps/ida-android/names.tsv
+  python tools/idb-dump.py deps/ida-android/gta_sa_ifarbod_compact.i64 deps/ida-android
 fi
+

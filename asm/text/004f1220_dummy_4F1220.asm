@@ -1,0 +1,17 @@
+.686p
+.xmm
+option dotname
+option casemap:none
+assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
+extern __imp_WaitForSingleObject:byte
+public dummy_4F1220
+.text segment byte public use32 'CODE'
+dummy_4F1220:
+mov eax, dword ptr [ecx]
+push -1
+push eax
+call dword ptr ds:[__imp_WaitForSingleObject]
+ret
+db 090h,090h,090h,090h
+.text ends
+end

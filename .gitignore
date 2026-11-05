@@ -8,8 +8,8 @@ devenv.local.nix
 *.idb
 *.i64
 deps/
-data/
-lib/
+/data/
+/lib/
 
 # build outputs
 build/

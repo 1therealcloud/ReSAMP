@@ -1,0 +1,12 @@
+.686p
+.xmm
+option dotname
+option casemap:none
+assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
+extern __imp_GetSystemDefaultLCID:byte
+public GetSystemDefaultLCID
+.text segment byte public use32 'CODE'
+GetSystemDefaultLCID:
+jmp dword ptr ds:[__imp_GetSystemDefaultLCID]
+.text ends
+end
