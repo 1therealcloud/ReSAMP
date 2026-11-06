@@ -2,8 +2,6 @@
 # untrusted, and the toolchain's secrets are needed to check one, so nothing of it may run here. pull_request_target uses
 # main's copy of this workflow, the tools are main's too, and only src/, asm/ and config's lists are taken from the pull
 # request, as data (tools/ci-pr-files.py), once the secrets have been and gone. Changes to this file work once merged.
-# A pull request that passes is squashed into main by the last step (tools/ci-merge.py), which is main's too. That's a step
-# and not a job of its own, as a job would have to queue for a runner again behind every other pull request.
 name: verify
 
 on:
@@ -26,11 +24,8 @@ jobs:
     runs-on: [self-hosted, Linux, X64]
     timeout-minutes: 90
     permissions:
-      contents: write
+      contents: read
       statuses: write
-      pull-requests: read
-      issues: write  # to close what the pull request closes, which a merge with this token doesn't
-      actions: write  # to start report.yml, which a push with this token wouldn't
     steps:
       - name: Mark the check pending
         env:
@@ -100,10 +95,3 @@ jobs:
           curl -fsSL -X POST "$GITHUB_API_URL/repos/$GITHUB_REPOSITORY/statuses/$HEAD_SHA" \
             -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" \
             -d "{\"state\":\"$state\",\"context\":\"verify\",\"description\":\"$desc\",\"target_url\":\"$RUN_URL\"}"
-
-      - name: Squash it into main
-        if: ${{ success() && !github.event.pull_request.draft }}
-        env:
-          GH_TOKEN: ${{ github.token }}
-          PR_NUMBER: ${{ github.event.pull_request.number }}
-        run: nix-shell nix/ci-shell.nix --run 'python3 tools/ci-merge.py'
