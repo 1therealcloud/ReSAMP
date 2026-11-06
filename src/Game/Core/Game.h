@@ -14,4 +14,5 @@ class CGame
 {
 public:
     static void TidyUpMemory(bool bMoveTextures, bool bWait);
+    static void DrasticTidyUpMemory(bool bWait);
 };
