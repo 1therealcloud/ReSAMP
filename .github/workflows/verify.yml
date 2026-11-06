@@ -105,6 +105,7 @@ jobs:
     permissions:
       contents: write
       pull-requests: read
+      issues: write  # to close what the pull request closes, which a merge with this token doesn't
       actions: write  # to start report.yml, which a push with this token wouldn't
     steps:
       - uses: actions/checkout@v4  # main's tools, and no pull request files

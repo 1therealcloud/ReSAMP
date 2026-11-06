@@ -91,8 +91,8 @@ or the workflows only take effect once merged, and need the maintainer's eye. Ru
 merge with `main`, so `report` on `main` is what catches two that only break together.
 
 `tools/ci-merge.py` does the merging, in a job of its own after `verify`, which is how it's done as branch protection isn't
-available on this plan. A merge made with a workflow's token doesn't start `report`, so the tool starts it. If a merge goes
-wrong, the job fails on the pull request and nothing else happens.
+available on this plan. A merge made with a workflow's token doesn't start `report` or act on `Closes #N`, so the tool does
+both. If a merge goes wrong, the job fails on the pull request and nothing else happens.
 
 Builds take turns through a lock on the runners' host, as they share 8 GB, so a run can sit in `Build and compare` for a
 while with nothing wrong.
