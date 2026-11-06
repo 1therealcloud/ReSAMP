@@ -12,7 +12,7 @@ compiler.
 ## 0. Before anything else
 
 Read [CONTRIBUTING.md](../../../CONTRIBUTING.md) and [docs/decompiling.md](../../../docs/decompiling.md), once per session,
-and when a function won't match search `docs/decompiling.md` and `docs/symptoms/`, where new findings wait to be folded in.
+with [docs/workflow.md](../../../docs/workflow.md) for how claims work, and when a function won't match search `docs/decompiling.md` and `docs/symptoms/`, where new findings wait to be folded in.
 The source rule there is absolute: only the Android decompilation (`../gtasa-android`) and its IDA database may be copied
 from. Never search for or open another GTA decompilation or reimplementation, and pass that on to any agent you start.
 
@@ -37,6 +37,9 @@ gh issue comment <N> --body "Taking the whole chunk."
 git switch -c chunk-<N>-<name>
 ```
 
+A claim expires after 6 hours with no activity. If you're taking longer, comment on the issue saying where you are before
+the 6 hours are up, and keep doing so, or anyone may take it from you.
+
 ## 3. Work through the functions, in address order
 
 For each function:
@@ -60,8 +63,19 @@ A failed compile is reported as a failure: never trust a result from one.
 If it won't match after real effort but you understand it, record it with `--draft`, with a comment saying what differs,
 and move on. It stays in `src/`, the asm stays too, and `--nonmatching` builds use it, so check it still links:
 `python3 tools/build.py --nonmatching --link-only` (what it says is missing goes in `config/aliases.csv`, as `name,label`). If
-you don't understand what it does, leave it alone and say so. Don't bend the code into nonsense to reach a match: a
-workaround that contradicts what the code means needs a comment saying why.
+you don't understand what it does, leave it alone and say so.
+
+Code that matches but probably isn't what the original said is a FAKEMATCH. Big candidates are pointer arithmetic where
+there should be a member or an array, and `__asm` blocks or macros. An extra local, a cast, an odd copy, a statement order
+that only works one way or a `goto` count too. Tag every one, as it's easy to under-report them. They're fine to accept,
+as long as each has an issue:
+
+```sh
+gh issue create --label cleanup --title "FAKEMATCH: <function> <what>" --body "<the workaround, what the original does, what you tried>"
+```
+
+Then mark the code with `// FAKEMATCH (#<issue>): <why>`, and keep trying for a natural form first: don't bend the code
+into nonsense to reach a match.
 
 Names: use Android's where it has them, and keep a placeholder otherwise. Never invent one.
 
@@ -82,9 +96,12 @@ one finding each, never in docs/decompiling.md itself, so that parallel work doe
 `date -u +%Y-%m-%d-%H%M`, never a date you work out, and give it a `Family:` line, as its
 [README](../../../docs/symptoms/README.md) describes. Only write what you saw happen, with the code that shows it.
 
+Then add an entry to `docs/journal/`, named the same way: what was done, what was learned, what was decided and why, and
+what's next ([README](../../../docs/journal/README.md)).
+
 ## 6. Commit and open the PR
 
-New commits, no amend, no force-push, and never commit to `main`. The body says which functions matched, which you left
-(one line on why each) and that the checks passed. `Refs #N` for part of a chunk, `Closes #N` only when every function in
-it matches. Don't write "close #N" in a sentence meaning the opposite, as GitHub closes it anyway. Merging is the
-maintainer's job.
+New commits, no amend, no force-push, and never commit to `main`. Start the title with the issue number (`#142: ...`). The body says which functions matched, which you left
+(one line on why each), the FAKEMATCH issues it opened and that the checks passed. `Refs #N` for part of a chunk, `Closes #N` only when every function in
+it matches. Don't write "close #N" in a sentence meaning the opposite, as GitHub closes it anyway. The `verify`
+pipeline checks the pull request, and has to pass. Merging is the maintainer's job.

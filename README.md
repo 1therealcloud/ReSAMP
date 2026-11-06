@@ -30,8 +30,9 @@ it shows: a byte match can't tell whether moved code still works, and a build ca
 
 The code is split into chunks, each a
 [GitHub issue](https://github.com/Almamu/gtasa-pc-matching/issues?q=is%3Aopen%20is%3Aissue%20label%3Adecomp-chunk)
-listing its functions, which you claim by commenting. See [CONTRIBUTING.md](CONTRIBUTING.md) and
-[docs/decompiling.md](docs/decompiling.md), and the `match-chunk` skill for agents.
+listing its functions, which you claim by commenting. See [CONTRIBUTING.md](CONTRIBUTING.md),
+[docs/workflow.md](docs/workflow.md) and [docs/decompiling.md](docs/decompiling.md). If you're working with an agent, start
+with [docs/contributing-with-agents.md](docs/contributing-with-agents.md) and the `match-chunk` skill.
 
 Code and data may only be copied from the Android decompilation (`../gtasa-android`) and its migrated IDA database, and
 that's a different compiler and build, so check it against this binary. Everything else comes from reversing it. Don't

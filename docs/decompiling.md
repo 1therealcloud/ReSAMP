@@ -56,6 +56,27 @@ Moving code has broken things that a byte comparison can't see, so play a draft 
 moves just like a real one, and CJ once disappeared with no fault at all. `tools/gen-asm.py` lists the values it refused
 to take for pointers in `build/false-pointers.txt`.
 
+## Workarounds
+
+Code that matches but probably isn't what the original said is a FAKEMATCH: it's the right bytes for the wrong reason, and
+a later reader would take it for what the developers wrote. The big candidates:
+
+- Pointer arithmetic or casts to reach something that should be a member or an array element.
+- `__asm` blocks, and macros hiding them.
+- An extra local, an odd copy or a `goto` that's only there to change the output.
+- A statement or declaration order that only matches one way and makes no sense to read.
+- Anything that contradicts what Android's source does for no reason the asm shows.
+
+Each one gets a comment and a `cleanup` issue, saying what the workaround is, what the original does and what's been tried:
+
+```cpp
+// FAKEMATCH (#123): the original reads m_nFlags here, and only the cast through char* gets this register
+```
+
+They're accepted like any other function and count as matching, as the issue keeps the debt visible. `git grep -n FAKEMATCH
+src` lists them. They come in families, so one finding often closes several. This isn't a way around a function that doesn't
+match: that's a [draft](#non-matching-builds).
+
 ## Compiler
 
 VS.NET 2002: `cl` 13.00.9466, with `/O2 /Gy /GX /MT`, which `try-func.py` passes for you.

@@ -3,7 +3,8 @@
 The code is split into chunks, one per source file, each a
 [GitHub issue](https://github.com/Almamu/gtasa-pc-matching/issues?q=is%3Aopen%20is%3Aissue%20label%3Adecomp-chunk%20sort%3Acreated-asc)
 with a checklist of its functions. Anyone, person or AI agent, can pick one up. [docs/decompiling.md](docs/decompiling.md)
-has how it's done.
+has how it's done, [docs/workflow.md](docs/workflow.md) how the work is organised, and
+[docs/contributing-with-agents.md](docs/contributing-with-agents.md) the short path for working with an agent.
 
 ## Rules
 
@@ -12,21 +13,29 @@ has how it's done.
 - **The build has to match.** `tools/build.py` has to end in `matches` on every commit. A function counts once
   `tools/try-func.py --accept` takes it. Code that works but doesn't match yet is a `--draft`, with a comment saying what
   differs: it stays in `src/` and goes in the non-matching build.
+- **Workarounds are marked.** Code that matches but probably isn't what the original said gets a `// FAKEMATCH (#N): <why>`
+  comment and a `cleanup` issue to find the natural form. Pointer arithmetic and `__asm` are the usual suspects, and
+  [docs/decompiling.md](docs/decompiling.md#workarounds) has the rest. It's fine to merge: the function counts as matching,
+  and the issue keeps the debt visible.
 - **Names stay honest.** A placeholder is better than a guess.
 
 ## Claiming work
 
 Comment on the issue before you start, saying what you're taking. The whole chunk is preferred, as its functions tend to
 share classes and data, but a few functions are fine: name them so others can take the rest. If you stop partway, say
-what's done and what's left. An issue claimed in its comments is taken, unless the claim is old and nothing came of it.
+what's done and what's left. An issue claimed in its comments is taken, unless the claim has gone 6 hours with no activity
+([claims](docs/workflow.md#claims)), so comment from time to time if it takes longer than that.
+`cleanup` issues are claimed the same way.
 
 Only the game and RenderWare get decompiled. Libraries (D3DX, libjpeg, libpng, zlib, QuickTime and the C runtime) are to
 be imported, so they have no issues.
 
 ## Pull requests
 
-Work on a branch from `main`, with one pull request per chunk or part of one. Say which functions matched, which you
+Work on a branch from `main`, with one pull request per chunk or part of one. The `verify` pipeline checks each one, and it
+has to pass before merging. Say which functions matched, which you
 left and why. Use `Refs #N` for part of a chunk and `Closes #N` only when every function in it matches.
 
 Anything new you learn goes in a new dated file in [docs/symptoms/](docs/symptoms/README.md), not in `docs/decompiling.md`,
-so that pull requests don't conflict. The files get folded into it from time to time.
+so that pull requests don't conflict. The files get folded into it from time to time. Each piece of work also adds an entry
+to [docs/journal/](docs/journal/README.md), the log of what was done and decided.
