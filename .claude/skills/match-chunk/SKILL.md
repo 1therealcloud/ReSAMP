@@ -43,7 +43,8 @@ For each function:
 1. Read `asm/text/<address>_<name>.asm`, and its callers and callees where that helps. If `../gtasa-android/src` has the
    function, start from it, but it's a different compiler and ABI: the asm decides, and every offset has to be checked.
 2. Write it in `src/<unit>`, the unit from the issue's title. Declare what it uses, in a header shared by the chunk once
-   there's more than a little of it. Don't define what it refers to.
+   there's more than a little of it. Globals can be defined with their original initial value, and the asm's copy stays the
+   one that's linked. Declare every virtual function of a class, as vtables are compared entry by entry.
 3. Compare until it matches. Run it with no address to get the decorated name:
    ```sh
    python3 tools/try-func.py src/<unit>

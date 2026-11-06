@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """The GitHub issues that track the decompilation, one per chunk: a file of config/functions.csv, or parts of a big one.
 
-usage: issues.py DIR [--create]
+usage: issues.py DIR [--create] [--update]
 
-Writes each issue's title and body to DIR, and with --create opens the ones GitHub doesn't have yet, by title. Libraries
-get none, as they aren't decompiled.
+Writes each issue's title and body to DIR. --create opens the ones GitHub doesn't have yet, by title, and --update
+rewrites the ones it has, which loses any ticked boxes. Libraries get none, as they aren't decompiled.
 """
 import argparse
 import collections
@@ -76,9 +76,9 @@ def issue_body(unit, rows, funclets):
         "",
         "- **Asm:** one file per function, `asm/text/<address>_<name>.asm`, or `asm/rwcseg/` for hand-written RenderWare "
         "assembly.",
-        f"- **Source:** `src/{unit}`.",
+        f"- **Source:** `src/{unit}`. Work that doesn't match yet stays there too, as a `--draft`.",
         f"- **Compiler:** VS.NET 2002, `cl` 13.00.9466, {FLAGS[area]}. A function is done once `tools/try-func.py --accept` "
-        "takes it, and its asm leaves (docs/decompiling.md).",
+        "takes it, which removes its asm and links it in place (docs/decompiling.md).",
         "- **Sources:** code and data may only be copied from the Android decompilation (`../gtasa-android`) and its "
         "migrated IDA database, and those are a different compiler and build, so check against this binary. Everything "
         "else comes from reversing it. Don't look at other GTA decompilations or reimplementations.",
@@ -92,7 +92,8 @@ def issue_body(unit, rows, funclets):
         )
     lines += [
         "",
-        "**Claiming:** comment saying you're taking the whole chunk or which functions (CONTRIBUTING.md).",
+        "**Claiming:** comment saying you're taking the whole chunk or which functions (CONTRIBUTING.md). Agents have the "
+        "`match-chunk` skill.",
         "",
         f"**Functions ({len(rows)}):**",
         "",
@@ -106,25 +107,26 @@ def gh(*arguments):
     return subprocess.run(["gh", *arguments, "--repo", REPO], check=True, text=True, capture_output=True).stdout
 
 
-def create_issue(*arguments):
+def existing_issues():
+    issues = json.loads(gh("issue", "list", "--label", LABEL, "--state", "all", "--limit", "2000", "--json", "title,number"))
+    return {issue["title"].split(" (")[0]: issue["number"] for issue in issues}
+
+
+def run_paced(*arguments):
     for _ in range(RETRIES):
-        result = subprocess.run(["gh", "issue", "create", *arguments, "--repo", REPO], text=True, capture_output=True)
+        result = subprocess.run(["gh", *arguments, "--repo", REPO], text=True, capture_output=True)
         if result.returncode == 0:
             return result.stdout.strip()
         print(f"retrying: {result.stderr.strip()[:200]}", flush=True)
         time.sleep(RETRY_SECONDS)
-    sys.exit("gave up creating issues, run it again to carry on")
-
-
-def existing_titles():
-    issues = json.loads(gh("issue", "list", "--label", LABEL, "--state", "all", "--limit", "2000", "--json", "title"))
-    return {issue["title"].split(" (")[0] for issue in issues}
+    sys.exit("gave up, run it again to carry on")
 
 
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("dir")
     parser.add_argument("--create", action="store_true")
+    parser.add_argument("--update", action="store_true")
     options = parser.parse_args()
     os.makedirs(options.dir, exist_ok=True)
     chunks = read_chunks()
@@ -143,22 +145,22 @@ def main():
         with open(path[:-3] + ".title", "w") as f:
             f.write(title + "\n")
     print(f"{len(issues)} issues for {len(chunks)} chunks")
-    if not options.create:
+    if not options.create and not options.update:
         return
 
-    for area, label in AREAS.items():
+    for label in [*AREAS.values(), LABEL]:
         subprocess.run(["gh", "label", "create", label, "--repo", REPO, "--color", LABEL_COLOUR, "--force"], check=True)
-    subprocess.run(["gh", "label", "create", LABEL, "--repo", REPO, "--color", LABEL_COLOUR, "--force"], check=True)
-    existing = existing_titles()
+    existing = existing_issues()
     for index, (unit, title, _) in enumerate(issues):
-        if title.split(" (")[0] in existing:
-            print(f"exists: {title}")
+        body = os.path.join(options.dir, f"{index:04}.md")
+        number = existing.get(title.split(" (")[0])
+        if number and options.update:
+            run_paced("issue", "edit", str(number), "--title", title, "--body-file", body)
+            print(f"#{number} {title}", flush=True)
+        elif not number and options.create:
+            print(run_paced("issue", "create", "--title", title, "--body-file", body, "--label", f"{LABEL},{AREAS[unit.split('/')[0]]}"), flush=True)
+        else:
             continue
-        area = AREAS[unit.split("/")[0]]
-        url = create_issue(
-            "--title", title, "--body-file", os.path.join(options.dir, f"{index:04}.md"), "--label", f"{LABEL},{area}"
-        )
-        print(f"{url} {title}", flush=True)
         time.sleep(CREATE_SECONDS)
 
 
