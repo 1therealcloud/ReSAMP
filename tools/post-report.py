@@ -23,6 +23,8 @@ import report
 API = "https://decompilati.onl/api/v1/progress"
 VERSION = "compact"
 KEY_FILE = os.path.join(os.path.expanduser("~"), ".config", "gtasa-pc-key")
+# Cloudflare turns away urllib's default one
+USER_AGENT = "gtasa-pc-matching post-report"
 
 
 def api_key():
@@ -55,6 +57,7 @@ def main():
         url, data=gzip.compress(body), method="POST",
         headers={
             "Authorization": f"Bearer {api_key()}", "Content-Type": "application/json", "Content-Encoding": "gzip",
+            "User-Agent": USER_AGENT,
         },
     )
     try:
