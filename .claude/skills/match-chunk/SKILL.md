@@ -11,7 +11,8 @@ compiler.
 
 ## 0. Before anything else
 
-Read [CONTRIBUTING.md](../../../CONTRIBUTING.md) and [docs/decompiling.md](../../../docs/decompiling.md), once per session.
+Read [CONTRIBUTING.md](../../../CONTRIBUTING.md) and [docs/decompiling.md](../../../docs/decompiling.md), once per session,
+and when a function won't match search `docs/decompiling.md` and `docs/symptoms/`, where new findings wait to be folded in.
 The source rule there is absolute: only the Android decompilation (`../gtasa-android`) and its IDA database may be copied
 from. Never search for or open another GTA decompilation or reimplementation, and pass that on to any agent you start.
 
@@ -76,7 +77,10 @@ python3 tools/report.py --summary
 
 ## 5. Write down what you learned
 
-New facts about the compiler go in docs/decompiling.md, but only what you saw happen, with the code that shows it.
+Anything new (compiler behaviour, a technique, a fact about the game or the tools) goes in a new file in `docs/symptoms/`,
+one finding each, never in docs/decompiling.md itself, so that parallel work doesn't conflict. Name it from
+`date -u +%Y-%m-%d-%H%M`, never a date you work out, and give it a `Family:` line, as its
+[README](../../../docs/symptoms/README.md) describes. Only write what you saw happen, with the code that shows it.
 
 ## 6. Commit and open the PR
 

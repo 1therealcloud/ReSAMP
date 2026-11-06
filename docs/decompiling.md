@@ -1,7 +1,7 @@
 # Decompiling
 
 How a function gets translated and proven, and what's known about making this compiler match. Everything here was seen
-on this project. Add to it as you learn, and don't add what you haven't seen happen.
+on this project. New findings go in [symptoms/](symptoms/), and don't add what you haven't seen happen.
 
 ## How it works
 
@@ -117,6 +117,62 @@ can't use one.
   tries again.
 - `ML.EXE` starts a process per file at once, so what `tools/vc7.py` runs is `BATCH * JOBS` processes of about 9 MB each.
   Raise those and it'll run out of memory on the runners, which have 8 GB.
+
+## Symptoms
+
+What's been seen and what worked, one table per family. New findings go in [symptoms/](symptoms/) first, one file each
+with a `Family:` line naming the table they belong to (see its README), and `tools/foldsymptoms.py` folds them in here from
+time to time. Search both: `grep -ri <word> docs/decompiling.md docs/symptoms`.
+
+### Conditions, switches and branch layout (`flow`)
+
+| Symptom | Try |
+|---|---|
+
+### Statement and expression order (`order`)
+
+| Symptom | Try |
+|---|---|
+
+### Calls and inlining (`calls`)
+
+| Symptom | Try |
+|---|---|
+
+### Loops (`loops`)
+
+| Symptom | Try |
+|---|---|
+
+### Floats (`floats`)
+
+| Symptom | Try |
+|---|---|
+
+### Registers, locals and the stack frame (`locals`)
+
+| Symptom | Try |
+|---|---|
+
+### Classes, vtables and exception handling (`classes`)
+
+| Symptom | Try |
+|---|---|
+
+### Globals and constants (`data`)
+
+| Symptom | Try |
+|---|---|
+
+### What the code does (`game`)
+
+| Symptom | Try |
+|---|---|
+
+### The build, the tools and the toolchain (`tools`)
+
+| Symptom | Try |
+|---|---|
 
 ## Sources
 

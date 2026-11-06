@@ -27,3 +27,6 @@ be imported, so they have no issues.
 
 Work on a branch from `main`, with one pull request per chunk or part of one. Say which functions matched, which you
 left and why. Use `Refs #N` for part of a chunk and `Closes #N` only when every function in it matches.
+
+Anything new you learn goes in a new dated file in [docs/symptoms/](docs/symptoms/README.md), not in `docs/decompiling.md`,
+so that pull requests don't conflict. The files get folded into it from time to time.
