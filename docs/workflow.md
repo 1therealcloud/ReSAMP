@@ -82,8 +82,7 @@ it's byte-identical, runs `try-func.py --all`, links the non-matching build and 
 stops matching reports nothing, and decompilati.onl only imports successful runs on `main`. If pipelines stop working,
 `tools/post-report.py` sends the report from a maintainer's computer.
 
-`.github/workflows/verify.yml` runs on every pull request and does the same checks, with the result as a `verify` commit
-status on it. It runs main's tools on the pull request's `src/`, `asm/` and `config/{matched,aliases,labels}/`, which
+`.github/workflows/verify.yml` runs on every pull request and does the same checks. It runs main's tools on the pull request's `src/`, `asm/` and `config/{matched,aliases,labels}/`, which
 `tools/ci-pr-files.py` takes as data, so anything else a pull request changes isn't what's being checked: changes to `tools/`
 or the workflows only take effect once merged, and need the maintainer's eye. Runs test the pull request's head, not its
 merge with `main`, so `report` on `main` is what catches two that only break together.
