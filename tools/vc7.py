@@ -34,7 +34,12 @@ def run(tool, args, cwd):
     return subprocess.run(command, cwd=cwd, env=env(), capture_output=True, text=True, errors="replace")
 
 
-def assemble(sources, output, batch=150, jobs=20):
+# ML starts a process per file at once, of 9 MB under wine, so these multiplied are how many run at the same time
+BATCH = 32
+JOBS = 8
+
+
+def assemble(sources, output, batch=BATCH, jobs=JOBS):
     """Assembles files into output, in batches as ML takes many on one command line. Returns (stem, line) errors."""
     import concurrent.futures
     import re
