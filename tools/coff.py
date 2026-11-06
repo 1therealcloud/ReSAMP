@@ -9,6 +9,8 @@ RELOCATION_SIZE = 10
 LNK_COMDAT = 0x1000
 UNINITIALIZED = 0x80
 EXECUTE = 0x20000000
+ALIGNMENT = 0x00f00000
+ALIGN_1 = 0x00100000
 EXTERNAL = 2
 STATIC = 3
 ASSOCIATIVE = 5
@@ -18,6 +20,7 @@ UNPLACED = (".text", ".rdata", ".data", ".bss", ".xdata$x", ".text$x", ".drectve
 UNUSED = ".unused"
 TABLE = ".xdata$x"
 FUNCLETS = ".text$x"
+NOP = b"\x90"
 
 
 class Object:
@@ -83,6 +86,18 @@ class Object:
             if candidate["name"] == FUNCLETS and candidate["parent"] == section:
                 return i
         return None
+
+    def code_size(self, section):
+        """How much of a section is code, as cl pads them to 16 bytes with nops, whatever the original was padded with."""
+        data = self.sections[section]["data"]
+        return max([len(data.rstrip(NOP))] + [offset + 4 for offset, _, _ in self.sections[section]["relocations"]])
+
+    def trim(self, section):
+        """Leaves a section with just its code, starting wherever it's put, so that the script can do the padding."""
+        header = self.sections[section]["header"]
+        struct.pack_into("<I", self.data, header + 16, self.code_size(section))
+        flags = struct.unpack_from("<I", self.data, header + 36)[0] & ~ALIGNMENT | ALIGN_1
+        struct.pack_into("<I", self.data, header + 36, flags)
 
     def rename(self, section, name):
         """Renames a section, which stops being a COMDAT, as the script says where it goes and that it's kept."""

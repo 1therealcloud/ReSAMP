@@ -2,10 +2,13 @@
 
 Family: tools
 
-**Symptom:** `try-func.py` says `0x10 bytes against the original's 0x7` for a tiny function, even a naked one with the right
-instructions, as `cl` pads each function's section to 16 bytes with `0x90`. `sub_403310` and `sub_4033AA` do this, as they
-start at unaligned addresses and the next function follows straight after them.
+**Symptom:** a compiled function's section is padded to 16 bytes with `0x90`, whatever the original has after it: `8b01ff601c`
+followed by eleven `0x90`s for a function the original pads with `0xcc`, and `0x90`s past the end of a 7-byte stub the next
+function follows straight after. Even a naked function gets it.
 
-**Try:** nothing in the source changes this, so a function like that can't be accepted as things stand. `sub_403D90`, which
-is 16-byte aligned with the original's own `0x90`s after it, matched. What compiles to these unaligned stubs is unconfirmed:
-they call into `_TEXT_HA`, so they may not be compiled C++ at all.
+**Try:** nothing, the tools handle it. `coff.py`'s `code_size` takes the trailing `0x90`s for padding, so only the code is
+compared, `try-func.py` records the original's padding as the function's `fill`, and the build cuts the section down and lets
+the linker pad it, starting wherever the function belongs. `CModelBase__clear_0` (padded with `0xcc`), `sub_403310` and
+`sub_4033AA` (unaligned, naked) all gave the exact executable. Padding has to be one value, as the script fills with one, and
+none has been seen mixed yet. What compiles to those unaligned stubs is unconfirmed: they call into `_TEXT_HA`, so they may not
+be compiled C++ at all.

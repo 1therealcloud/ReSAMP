@@ -158,7 +158,7 @@ def compare_data(obj, index, value, address, original, targets, homes, problems)
 
 def compare_section(obj, index, address, size, original, targets, homes, problems):
     section = obj.sections[index]
-    code = section["data"]
+    code = section["data"][:obj.code_size(index)]
     if len(code) > size:
         problems.append(f"{len(code):#x} bytes against the original's {size:#x}")
         return
@@ -186,7 +186,9 @@ def compare_section(obj, index, address, size, original, targets, homes, problem
             a = ours[line] if line < len(ours) else ""
             b = theirs[line] if line < len(theirs) else ""
             problems.append(f"  {'>' if a != b else ' '} {a:58} | {b}")
-    if not all(byte in PADDING for byte in original.bytes_at(address + len(code), size - len(code))):
+    # the script pads with one value
+    rest = set(original.bytes_at(address + len(code), size - len(code)))
+    if len(rest) > 1 or not rest <= set(PADDING):
         problems.append(f"{len(code):#x} bytes against the original's {size:#x}")
 
 
@@ -250,7 +252,7 @@ def record(obj, symbol, address, source, original, targets, status, matched):
     """Writes down what the build needs to link a function in place of its asm, and takes the asm away if it matches."""
     index = obj.functions()[symbol]
     size = original.sizes[address][0]
-    used = len(obj.sections[index]["data"])
+    used = obj.code_size(index)
     row = {
         "address": f"{address:x}", "source": source, "symbol": symbol, "status": status, "size": size,
         "fill": fill_after(original, address, used, size),
@@ -262,7 +264,7 @@ def record(obj, symbol, address, source, original, targets, status, matched):
     files = [address]
     if funclets is not None and known:
         start, total, starts = known
-        funclet_used = len(obj.sections[funclets]["data"])
+        funclet_used = obj.code_size(funclets)
         row.update({
             "funclets": f"{start:x}", "funclet_size": total, "funclet_fill": fill_after(original, start, funclet_used, total),
             "funclet_files": " ".join(f"{a:x}" for a in starts),

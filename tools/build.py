@@ -181,6 +181,7 @@ def ready_object(path, rows):
                     symbol["storage"] = coff.EXTERNAL
     for i, section in enumerate(obj.sections):
         if i in placed:
+            obj.trim(i)
             obj.rename(i, placed[i])
         elif section["name"] in coff.UNPLACED:
             obj.rename(i, coff.UNUSED)
