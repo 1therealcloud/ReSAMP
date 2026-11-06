@@ -1,0 +1,143 @@
+#!/usr/bin/env python3
+"""Writes the progress report for decompilati.onl.
+
+usage: report.py [-o OUTPUT] [--format objdiff|native] [--summary]
+
+A function is matching once it has left asm/, which takes the build to have passed its comparison, so run build.py first:
+the pipeline only gets here if it did.
+config/functions.csv says what there is and where it belongs (tools/gen-units.py), and nothing else is needed.
+
+Only the game and RenderWare get decompiled. Libraries are to be linked in where they can be found, so they're left out
+of the figures and only shown by --summary. Exception funclets go with the function they unwind, in bytes, and aren't functions of their own.
+
+objdiff's format is what decompilati.onl's GitHub App imports: one category per area and one unit per file, which is two
+levels. native is its own format, for its API, with the whole tree.
+"""
+import argparse
+import collections
+import csv
+import json
+import os
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import build
+
+FUNCTIONS = os.path.join(build.ROOT, "config", "functions.csv")
+REPORT = os.path.join(build.BUILD, "report.json")
+LIBRARIES = "Libraries"
+FUNCLET = "eh_"
+
+
+def read_units():
+    """Each unit's totals: code and matched bytes, and functions and matched ones."""
+    remaining = {int(os.path.basename(path)[:8], 16) for path in build.sources()}
+    units = collections.defaultdict(collections.Counter)
+    with open(FUNCTIONS) as f:
+        for row in csv.DictReader(f):
+            unit = units[row["unit"]]
+            size = int(row["size"])
+            done = int(row["address"], 16) not in remaining
+            unit["total"] += size
+            unit["matching"] += size * done
+            if not row["name"].startswith(FUNCLET):
+                unit["functions"] += 1
+                unit["functions_matching"] += done
+    return units
+
+
+def measures(c):
+    total = c["total"]
+    return {
+        "fuzzy_match_percent": 100.0 * c["matching"] / total if total else 0.0,
+        "total_code": total,
+        "matched_code": c["matching"],
+        "complete_code": c["matching"],
+        "total_functions": c["functions"],
+        "matched_functions": c["functions_matching"],
+    }
+
+
+def summed(counters):
+    total = collections.Counter()
+    for c in counters:
+        total.update(c)
+    return total
+
+
+def objdiff_report(units):
+    areas = collections.defaultdict(dict)
+    for path in sorted(units):
+        area, _, unit = path.partition("/")
+        areas[area][unit or area] = units[path]
+    return {
+        "measures": measures(summed(units.values())),
+        "units": [
+            {"name": name, "measures": measures(c), "metadata": {"progress_categories": [area.lower()]}}
+            for area, members in areas.items() for name, c in members.items()
+        ],
+        "categories": [
+            {"id": area.lower(), "name": area, "measures": measures(summed(members.values()))}
+            for area, members in areas.items()
+        ],
+    }
+
+
+def native_area(name, tree):
+    """An area of the site's own format. Its totals are left for the site to add up from the children."""
+    if isinstance(tree, collections.Counter):
+        return {"name": name, "code": {"total": tree["total"], "matching": tree["matching"], "non_matching": 0}}
+    return {"name": name, "children": [native_area(child, tree[child]) for child in sorted(tree)]}
+
+
+def native_report(units):
+    tree = {}
+    for path, counts in units.items():
+        parts = path.split("/")
+        # a directory can also hold files of its own, and the site goes four levels deep
+        parts = parts[:3] + ["/".join(parts[3:])] if len(parts) > 4 else parts
+        node = tree
+        for part in parts[:-1]:
+            node = node.setdefault(part, {})
+        node[parts[-1]] = counts
+    total = summed(units.values())
+    return {
+        "unit": "bytes",
+        "code": {"total": total["total"], "matching": total["matching"], "non_matching": 0},
+        "functions": {"total": total["functions"], "matching": total["functions_matching"]},
+        "areas": [native_area(area, tree[area]) for area in sorted(tree)],
+    }
+
+
+def summary(units):
+    groups = collections.defaultdict(list)
+    for path, c in units.items():
+        parts = path.split("/")
+        groups[parts[0] if parts[0] != LIBRARIES else "/".join(parts[:2])].append(c)
+    for name in sorted(groups):
+        c = summed(groups[name])
+        print(
+            f"{name:28} {c['matching']:>8} of {c['total']:>8} bytes, {c['functions_matching']:>5} of "
+            f"{c['functions']:>5} functions, {len(groups[name])} files"
+        )
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("-o", "--output", default=REPORT)
+    parser.add_argument("--format", choices=("objdiff", "native"), default="objdiff")
+    parser.add_argument("--summary", action="store_true")
+    options = parser.parse_args()
+    units = read_units()
+    if options.summary:
+        summary(units)
+    counted = {path: c for path, c in units.items() if path.split("/")[0] != LIBRARIES}
+    report = objdiff_report(counted) if options.format == "objdiff" else native_report(counted)
+    os.makedirs(os.path.dirname(options.output), exist_ok=True)
+    with open(options.output, "w") as f:
+        json.dump(report, f, indent=1)
+    print(f"wrote {options.output}")
+
+
+if __name__ == "__main__":
+    main()
