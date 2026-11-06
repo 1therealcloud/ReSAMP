@@ -141,6 +141,9 @@ def compare_data(obj, index, value, address, original, targets, homes, problems)
     end = obj.extent(index, value)
     data = section["data"][value:end]
     want = original.bytes_at(address, len(data))
+    if len(want) < len(data):
+        problems.append(f"data at {value:x} of {section['name']} goes to {address:x}, which isn't data")
+        return
     masked = set()
     for offset, symbol_index, kind in section["relocations"]:
         if value <= offset < end:
