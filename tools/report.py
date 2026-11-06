@@ -3,9 +3,8 @@
 
 usage: report.py [-o OUTPUT] [--format objdiff|native] [--summary]
 
-A function is matching once it has left asm/, which takes the build to have passed its comparison, so run build.py first:
-the pipeline only gets here if it did.
-config/functions.csv says what there is and where it belongs (tools/gen-units.py), and nothing else is needed.
+A function is matching once it's in config/matched.csv, or has left asm/ for good, which the pipeline only reports after
+try-func.py has checked them. config/functions.csv says what there is and where it belongs (tools/gen-units.py).
 
 Only the game and RenderWare get decompiled. Libraries are to be linked in where they can be found, so they're left out
 of the figures and only shown by --summary. Exception funclets go with the function they unwind, in bytes, and aren't functions of their own.
@@ -24,6 +23,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import build
 
 FUNCTIONS = os.path.join(build.ROOT, "config", "functions.csv")
+MATCHED = os.path.join(build.ROOT, "config", "matched.csv")
 REPORT = os.path.join(build.BUILD, "report.json")
 LIBRARIES = "Libraries"
 FUNCLET = "eh_"
@@ -32,6 +32,9 @@ FUNCLET = "eh_"
 def read_units():
     """Each unit's totals: code and matched bytes, and functions and matched ones."""
     remaining = {int(os.path.basename(path)[:8], 16) for path in build.sources()}
+    if os.path.exists(MATCHED):
+        with open(MATCHED) as f:
+            remaining -= {int(row["address"], 16) for row in csv.DictReader(f)}
     units = collections.defaultdict(collections.Counter)
     with open(FUNCTIONS) as f:
         for row in csv.DictReader(f):

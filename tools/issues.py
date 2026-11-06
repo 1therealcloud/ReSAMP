@@ -75,9 +75,10 @@ def issue_body(unit, rows, funclets):
         "in between.",
         "",
         "- **Asm:** one file per function, `asm/text/<address>_<name>.asm`, or `asm/rwcseg/` for hand-written RenderWare "
-        "assembly. A function's file leaves `asm/` and `config/link.txt` when it's translated.",
-        f"- **Compiler:** VS.NET 2002, `cl` 13.00.9466, {FLAGS[area]}. Each function has to stay byte-identical: "
-        "`python3 tools/build.py` has to print `matches`.",
+        "assembly.",
+        f"- **Source:** `src/{unit}`.",
+        f"- **Compiler:** VS.NET 2002, `cl` 13.00.9466, {FLAGS[area]}. A function is done once `tools/try-func.py --accept` "
+        "takes it (docs/decompiling.md).",
         "- **Sources:** code and data may only be copied from the Android decompilation (`../gtasa-android`) and its "
         "migrated IDA database, and those are a different compiler and build, so check against this binary. Everything "
         "else comes from reversing it. Don't look at other GTA decompilations or reimplementations.",
@@ -91,7 +92,7 @@ def issue_body(unit, rows, funclets):
         )
     lines += [
         "",
-        "**Claiming:** comment saying you're taking the whole chunk or which functions.",
+        "**Claiming:** comment saying you're taking the whole chunk or which functions (CONTRIBUTING.md).",
         "",
         f"**Functions ({len(rows)}):**",
         "",

@@ -1,4 +1,4 @@
-# Builds the game from asm/, checks it's byte-identical, and publishes the progress report: decompilati.onl's GitHub App
+# Builds the game from asm/, checks it's byte-identical and that src/ compiles to it, and publishes the progress report: decompilati.onl's GitHub App
 # imports the compact_report artifact of every successful run on the default branch, so a build that stops matching
 # reports nothing.
 #
@@ -21,7 +21,7 @@ env:
 jobs:
   report:
     runs-on: [self-hosted, Linux, X64]
-    timeout-minutes: 90
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
 
@@ -45,6 +45,9 @@ jobs:
 
       - name: Build and compare
         run: nix-shell nix/ci-shell.nix --run 'python3 tools/build.py'
+
+      - name: Check the matched functions
+        run: nix-shell nix/ci-shell.nix --run 'python3 tools/try-func.py --all'
 
       - name: Write the report
         run: nix-shell nix/ci-shell.nix --run 'python3 tools/report.py --summary'
