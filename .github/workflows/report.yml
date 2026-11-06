@@ -20,12 +20,13 @@ env:
 
 jobs:
   report:
-    runs-on: ubuntu-latest
-    timeout-minutes: 120
+    runs-on: [self-hosted, Linux, X64]
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
 
-      - uses: cachix/install-nix-action@v31
+      - name: Set up rootless Nix
+        run: tools/setup-nix-portable.sh
 
       - name: Fetch the toolchain
         env:
@@ -39,7 +40,7 @@ jobs:
           fi
           mkdir -p build
           curl -fsSL --retry 3 -u "$TOOLS_USER:$TOOLS_PASSWORD" -o build/gtasa-buildtools.zip "$TOOLS_URL"
-          nix-shell nix/ci-shell.nix --run 'unzip -q build/gtasa-buildtools.zip'
+          nix-shell nix/ci-shell.nix --run 'unzip -qo build/gtasa-buildtools.zip'
           rm build/gtasa-buildtools.zip
 
       - name: Build and compare
