@@ -1,0 +1,53 @@
+# gtasa-pc-matching
+
+[![Decompiled](https://decompilati.onl/badge/grand-theft-auto-san-andreas-compact-exe.svg)](https://decompilati.onl/projects/grand-theft-auto-san-andreas-compact-exe)
+[![Matching](https://decompilati.onl/badge/grand-theft-auto-san-andreas-compact-exe/matching.svg)](https://decompilati.onl/projects/grand-theft-auto-san-andreas-compact-exe)
+[![Functions](https://decompilati.onl/badge/grand-theft-auto-san-andreas-compact-exe/functions.svg)](https://decompilati.onl/projects/grand-theft-auto-san-andreas-compact-exe)
+
+A byte-matching decompilation of *Grand Theft Auto: San Andreas* 1.0 for PC, using the compact executable as its base.
+
+This repository doesn't contain the game: you need your own copy to play what it builds. The executable's disassembly
+is tracked in `asm/`, split by function, and rebuilds it byte for byte. Translated functions go in `src/`, and count once
+they're proven to compile to the original's bytes. Only the game's code and RenderWare get decompiled: libraries are
+imported where they can be found.
+
+## Building
+
+```sh
+direnv allow                       # or devenv shell
+python3 tools/build.py             # must end with "matches"
+```
+
+The build needs VS.NET 2002 and the SDKs in `deps/` (`tools/extract-deps.sh`, or the zip from `tools/package-deps.py`).
+It runs them directly on Windows and through wine elsewhere, and doesn't need the game.
+
+`tools/playtest.py` plays a build with scripted keys and takes screenshots.
+
+## Contributing
+
+The code is split into chunks, each a
+[GitHub issue](https://github.com/Almamu/gtasa-pc-matching/issues?q=is%3Aopen%20is%3Aissue%20label%3Adecomp-chunk)
+listing its functions, which you claim by commenting. See [CONTRIBUTING.md](CONTRIBUTING.md) and
+[docs/decompiling.md](docs/decompiling.md), and the `match-chunk` skill for agents.
+
+Code and data may only be copied from the Android decompilation (`../gtasa-android`) and its migrated IDA database, and
+that's a different compiler and build, so check it against this binary. Everything else comes from reversing it. Don't
+look at other GTA decompilations or reimplementations.
+
+## AI-assisted decompilation
+
+A large part of this project's work (the tools, the decompilation setup and the decompiled code) has been done with AI
+coding agents (Claude Code), under human supervision and review. That's the main way the project makes progress and it's
+expected to stay that way. What follows from it:
+
+- **Nothing is trusted on the AI's say-so.** A function counts as decompiled only when the pipeline has proven it compiles
+  to the original's bytes, whoever (or whatever) wrote it.
+- **Contributions from AI-assisted work are welcome**, including with your own AI tooling, as long as they meet the same
+  standard: the proof passes, and nothing is presented as more certain than it is. [CONTRIBUTING.md](CONTRIBUTING.md) and
+  [docs/decompiling.md](docs/decompiling.md) are written so that a fresh agent session (or a person) has the context it needs.
+- **Names stay honest.** A placeholder (`sub_7A71CB`, `unk_8D6410`, `m_04`) is a valid name. Replace it only when the
+  meaning is clear; an invented name is worse than a placeholder.
+- **People make the calls that matter:** what gets merged, how the project is organised, and any judgement that isn't
+  mechanical verification.
+
+If that makes this a project you'd rather not contribute to, that's a reasonable position; just know it going in.
