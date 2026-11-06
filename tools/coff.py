@@ -1,4 +1,5 @@
 """Reads COFF objects, and readies what cl compiled for a linker script to place function by function."""
+import os
 import struct
 
 HEADER_SIZE = 20
@@ -6,13 +7,14 @@ SECTION_SIZE = 40
 SYMBOL_SIZE = 18
 RELOCATION_SIZE = 10
 LNK_COMDAT = 0x1000
+UNINITIALIZED = 0x80
 EXECUTE = 0x20000000
 EXTERNAL = 2
 STATIC = 3
 ASSOCIATIVE = 5
 FUNCTION_TYPE = 0x20
-# what a compiled object has that isn't placed: constants, tables and the functions nobody asked for are the asm's
-UNPLACED = (".text", ".rdata", ".xdata$x", ".text$x", ".drectve")
+# what a compiled object has that isn't placed: data, tables and the functions nobody asked for are the asm's for now
+UNPLACED = (".text", ".rdata", ".data", ".bss", ".xdata$x", ".text$x", ".drectve")
 UNUSED = ".unused"
 TABLE = ".xdata$x"
 FUNCLETS = ".text$x"
@@ -20,6 +22,7 @@ FUNCLETS = ".text$x"
 
 class Object:
     def __init__(self, path):
+        self.stem = os.path.basename(path).split(".")[0]
         with open(path, "rb") as f:
             self.data = bytearray(f.read())
         data = self.data
@@ -31,7 +34,8 @@ class Object:
             offset = HEADER_SIZE + i * SECTION_SIZE
             size, raw, relocations, _, number, _, flags = struct.unpack_from("<4xIIIIHHI", data, offset + 12)
             self.sections.append({
-                "name": self.name_at(offset), "data": bytes(data[raw : raw + size]), "flags": flags, "header": offset,
+                "name": self.name_at(offset), "flags": flags, "header": offset,
+                "data": bytes(size) if flags & UNINITIALIZED else bytes(data[raw : raw + size]),
                 "relocations": [struct.unpack_from("<IIH", data, relocations + j * RELOCATION_SIZE) for j in range(number)],
                 "parent": None,
             })
@@ -47,6 +51,16 @@ class Object:
                 if selection == ASSOCIATIVE:
                     self.sections[section - 1]["parent"] = number - 1
             i += 1 + aux
+
+    def local_name(self, name):
+        """The name a static variable goes by once it has to be reachable from outside its object."""
+        return f"__local_{self.stem}_{name}"
+
+    def extent(self, section, value):
+        """Where what starts at an offset of a section ends, going by the symbols in it."""
+        size = len(self.sections[section]["data"])
+        after = [s["value"] for s in self.symbols.values() if s["section"] == section + 1 and s["value"] > value]
+        return min(after + [size])
 
     def name_at(self, offset):
         raw = bytes(self.data[offset : offset + 8])

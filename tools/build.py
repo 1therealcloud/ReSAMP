@@ -166,6 +166,15 @@ def ready_object(path, rows):
                 symbol = obj.symbols[index]
                 if symbol["section"] > 0 and obj.sections[symbol["section"] - 1]["name"] == coff.TABLE:
                     obj.externalise(index, f"_eh_funcinfo_{address:x}")
+    # a static variable is local to the object, and the asm's copy of it is the one that's used
+    for section in placed:
+        for _, index, _ in obj.sections[section]["relocations"]:
+            symbol = obj.symbols[index]
+            if symbol["storage"] == coff.STATIC and symbol["section"] > 0:
+                home = symbol["section"] - 1
+                if home not in placed and obj.sections[home]["name"] not in (coff.TABLE, coff.FUNCLETS):
+                    obj.externalise(index, obj.local_name(symbol["name"]))
+                    symbol["storage"] = coff.EXTERNAL
     for i, section in enumerate(obj.sections):
         if i in placed:
             obj.rename(i, placed[i])

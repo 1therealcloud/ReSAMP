@@ -72,8 +72,8 @@ VS.NET 2002: `cl` 13.00.9466, with `/O2 /Gy /GX /MT`, which `try-func.py` passes
   is being worked out, and the headers fill in as more of it is translated.
 - Sizes and offsets come from this binary. Android's DWARF has the names and most of the shapes, but it's a different
   ABI and build: check every offset against the asm. A `CPed` isn't the same size on every platform.
-- Don't define what a function refers to: leave statics and other functions declared only. The tool follows references
-  to where the original's go, so nothing has to exist for it to compare.
+- Other functions can stay declared only, as the tool follows references to where the original's go. Globals can be
+  defined, as long as their initial value is the original's.
 
 ## Names
 
@@ -88,12 +88,25 @@ the executable keeps far from the function. `try-func.py` compares all three and
 stays in `asm/rdata`, as it's mixed with other data, and the funclets are pointed at it. `new` is enough to get all this:
 the compiler has to free the memory if the constructor throws.
 
+## Globals
+
+Define them in `src/` like any other code: `bool CStreaming::ms_bLoad = true;`, `static int count;`, or a plain `int g;` in
+C. What's linked is still the asm's, at its original address, so moving code around never moves data. The compiled copy is
+thrown away and the linker script gives its name to the asm's label, which is what `--accept` records in
+`config/aliases.csv`. A `static` works the same way, under a name of its own, `__local_<file>_<name>`.
+
+The definition isn't ignored: its initial value has to be what the original has, and references in data are followed
+like those in code, so each entry of a vtable has to go to the right function, by name.
+
+A global that doesn't exist in the original has nowhere to go yet, as there's no asm for it to stand in for, and a draft
+can't use one.
+
 ## What can't be checked yet
 
-- **Vtables.** A reference to one only has its size and plain bytes compared, as each entry is a relocation.
+- **The end of a vtable.** Entries are followed as far as the class declares them, so a class with fewer virtuals than the
+  original passes. Declare them all.
 - **Order.** Each function is placed on its own, so the order of functions in a file doesn't matter here.
-- **Data.** Only code gets translated for now, so don't define globals in `src/`: they'd add to `.data` and break the
-  match.
+- **Globals only a draft refers to.** Their initial value is checked once the function is accepted, not before.
 
 ## Things that look like bugs and aren't
 

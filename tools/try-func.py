@@ -11,7 +11,9 @@ Run build.py first, as the original's bytes and labels come from its output.
 
 Bytes have to be the same other than what the linker fills in, and that has to be right too: each reference is followed
 to where the original's goes, a function has to go to one address everywhere, and a constant has to hold the same data.
-A function with exception handling is compared with its funclets and table too.
+A function with exception handling is compared with its funclets and table too. Globals can be defined in src/: what's
+linked is the asm's, under the same name, and the definition has to have the same initial value. References in data are
+followed like those in code, so each entry of a vtable has to go to the right function.
 
 Accepting records where it goes in config/matched.csv and what its references are called in config/aliases.csv, and
 keeps what other code calls its labels in config/labels.csv, so the build can link it. A draft's references can't be
@@ -101,12 +103,56 @@ def show(code, address):
     return [f"{i.address:08x} {i.bytes.hex():16} {i.mnemonic} {i.op_str}" for i in md.disasm(code, address)]
 
 
-def holds(obj, section, value, original, target):
-    """Whether data of an object is what the original has, other than what's filled in at link time."""
-    data = section["data"][value:]
-    masked = {o - value + k for o, _, _ in section["relocations"] for k in range(4)}
-    want = original.bytes_at(target, len(data))
-    return all(i in masked or data[i] == want[i] for i in range(len(data)))
+def follow(obj, symbol, target, where, original, targets, homes, problems):
+    """Checks that something referred to is where the original's reference goes, and what it holds if it's data."""
+    name, value = symbol["name"], symbol["value"]
+    home = symbol["section"] - 1
+    if symbol["section"] > 0 and home in homes:
+        if target != homes[home] + value:
+            problems.append(f"{where}: {name} is at {homes[home] + value:x}, the original's at {target:x}")
+        return
+    if symbol["section"] > 0 and not obj.sections[home]["flags"] & coff.EXECUTE:
+        if symbol["storage"] == coff.EXTERNAL:
+            targets.setdefault(name, target)
+        elif obj.sections[home]["name"] != coff.TABLE:
+            targets.setdefault(obj.local_name(name), target)
+        compare_data(obj, home, value, target, original, targets, homes, problems)
+        return
+    if targets.setdefault(name, target) != target:
+        problems.append(f"{where}: {name} went to {targets[name]:x} before, and to {target:x} here")
+    # names that disagree mean the right bytes call the wrong function, which nothing else here can see
+    label = original.labels.get(target, [""])[0].lstrip("_")
+    decorated = DECORATED.match(name)
+    if label and decorated and not PLACEHOLDER.match(label) and not all(p in label for p in decorated.groups() if p):
+        problems.append(f"{where}: {name} went to {label}")
+
+
+def compare_data(obj, index, value, address, original, targets, homes, problems):
+    """Compares what's at an offset of a data section, following what it refers to, as vtables are all references."""
+    seen = homes.setdefault("data", {})
+    if (index, value) in seen:
+        if seen[index, value] != address:
+            problems.append(f"data at {value:x} of {obj.sections[index]['name']} is at both {seen[index, value]:x} and {address:x}")
+        return
+    seen[index, value] = address
+    section = obj.sections[index]
+    end = obj.extent(index, value)
+    data = section["data"][value:end]
+    want = original.bytes_at(address, len(data))
+    masked = set()
+    for offset, symbol_index, kind in section["relocations"]:
+        if value <= offset < end:
+            at = offset - value
+            masked.update(range(at, at + 4))
+            if kind != DIR32:
+                problems.append(f"{address + at:x}: relocation type {kind} in data")
+                continue
+            addend = struct.unpack_from("<i", section["data"], offset)[0]
+            target = (struct.unpack_from("<I", want, at)[0] - addend) & 0xffffffff
+            follow(obj, obj.symbols[symbol_index], target, f"{address + at:x}", original, targets, homes, problems)
+    different = [i for i in range(len(data)) if i not in masked and data[i] != want[i]]
+    if different:
+        problems.append(f"data at {address:x} differs: {data[:16].hex()} against {want[:16].hex()}")
 
 
 def compare_section(obj, index, address, size, original, targets, homes, problems):
@@ -119,8 +165,6 @@ def compare_section(obj, index, address, size, original, targets, homes, problem
     masked = set()
     for offset, symbol_index, kind in section["relocations"]:
         masked.update(range(offset, offset + 4))
-        symbol = obj.symbols[symbol_index]
-        name, value = symbol["name"], symbol["value"]
         addend = struct.unpack_from("<i", code, offset)[0]
         stored = struct.unpack_from("<I", want, offset)[0]
         if kind == DIR32:
@@ -130,26 +174,7 @@ def compare_section(obj, index, address, size, original, targets, homes, problem
         else:
             problems.append(f"+{offset:x}: relocation type {kind}")
             continue
-        home = symbol["section"] - 1
-        if symbol["section"] > 0 and home in homes:
-            if target != homes[home] + value:
-                problems.append(f"+{offset:x}: {name} is at {homes[home] + value:x}, the original's at {target:x}")
-            continue
-        if symbol["section"] > 0 and not obj.sections[home]["flags"] & coff.EXECUTE:
-            if obj.sections[home]["name"] == coff.TABLE:
-                compare_table(obj, home, target - value, original, targets, homes, problems)
-            elif not holds(obj, obj.sections[home], value, original, target):
-                problems.append(f"+{offset:x}: {name} doesn't hold what {target:x} holds")
-            elif symbol["storage"] == coff.EXTERNAL:
-                targets.setdefault(name, target)
-            continue
-        if targets.setdefault(name, target) != target:
-            problems.append(f"+{offset:x}: {name} went to {targets[name]:x} before, and to {target:x} here")
-        # names that disagree mean the right bytes call the wrong function, which nothing else here can see
-        label = original.labels.get(target, [""])[0].lstrip("_")
-        decorated = DECORATED.match(name)
-        if label and decorated and not PLACEHOLDER.match(label) and not all(p in label for p in decorated.groups() if p):
-            problems.append(f"+{offset:x}: {name} went to {label}")
+        follow(obj, obj.symbols[symbol_index], target, f"+{offset:x}", original, targets, homes, problems)
     different = [i for i in range(len(code)) if i not in masked and code[i] != want[i]]
     if different:
         problems.append(f"{len(different)} bytes differ, the first at +{different[0]:x}")
@@ -162,14 +187,6 @@ def compare_section(obj, index, address, size, original, targets, homes, problem
             problems.append(f"  {'>' if a != b else ' '} {a:58} | {b}")
     if not all(byte in PADDING for byte in original.bytes_at(address + len(code), size - len(code))):
         problems.append(f"{len(code):#x} bytes against the original's {size:#x}")
-
-
-def compare_table(obj, index, address, original, targets, homes, problems):
-    """An exception table, whose references are the function's funclets and other tables of its own."""
-    if index in homes:
-        return
-    homes[index] = address
-    compare_section(obj, index, address, len(obj.sections[index]["data"]), original, targets, homes, problems)
 
 
 def funclet_range(original, address):
