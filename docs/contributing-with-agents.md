@@ -23,7 +23,8 @@ Comment on the issue before starting ([claims](workflow.md#claims)). Good first 
 - **A FAKEMATCH cleanup** (label `cleanup`): a function that matches only through a workaround. The job is to find the
   natural form, and the build has to keep matching. They come in families, so one finding often closes several.
   `gh issue list --label cleanup --state open`
-- **A draft in `src/`**: a function that works but doesn't match, with a comment saying what differs.
+- **A draft in `src/`**: a function under `#ifdef NONMATCHING` that works but doesn't match, with a comment saying what
+  differs. The `#ifdef` goes when it matches.
   `grep nonmatching config/matched.csv` lists them.
 - **An unclaimed chunk**: an open `decomp-chunk` issue with no claim in its comments. Small files are the best start, and
   the issue lists each function's size. Those labelled `renderware` are C, built with `/O2 /G5`.

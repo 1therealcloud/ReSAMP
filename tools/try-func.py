@@ -5,6 +5,7 @@ usage: try-func.py SOURCE                                  what it compiled to, 
        try-func.py SOURCE ADDRESS --symbol DECORATED       compare one function
        try-func.py SOURCE ADDRESS --symbol DECORATED --accept   and if it matches, replace its asm with it
        try-func.py SOURCE ADDRESS --symbol DECORATED --draft    keep it for --nonmatching builds, leaving the asm alone
+       try-func.py SOURCE --draft                          the same as the first, with what's under NONMATCHING
        try-func.py --all                                   check everything in config/matched.csv
 
 Run build.py first, as the original's bytes and labels come from its output.
@@ -306,18 +307,26 @@ def main():
         parser.error("a source file or --all")
     failed = 0
     for source in sources:
-        path = build.compile_source(os.path.join(build.ROOT, source))
-        if not path:
-            sys.exit(f"{source} didn't compile, so nothing was compared")
-        obj = coff.Object(path)
+        objects = {}
+
+        def compiled(nonmatching):
+            if nonmatching not in objects:
+                path = build.compile_source(os.path.join(build.ROOT, source), nonmatching)
+                if not path:
+                    sys.exit(f"{source} didn't compile, so nothing was compared")
+                objects[nonmatching] = coff.Object(path)
+            return objects[nonmatching]
+
         jobs = [(int(r["address"], 16), r["symbol"], r["status"]) for r in matched if r["source"] == source]
         if options.address:
             if not options.symbol:
                 sys.exit("--symbol says which function to compare it against")
             jobs = [(int(options.address, 16), options.symbol, MATCHING)]
         elif not options.all:
-            print("\n".join(sorted(set(obj.functions()) - {symbol for _, symbol, _ in jobs})))
+            print("\n".join(sorted(set(compiled(options.draft).functions()) - {symbol for _, symbol, _ in jobs})))
         for address, symbol, status in jobs:
+            # accepting one goes by the matching build, which doesn't define NONMATCHING, so it has to have left its #ifdef
+            obj = compiled(options.draft or (status == NONMATCHING and not options.accept))
             if symbol not in obj.functions():
                 print(f"{symbol} isn't in {source}")
                 failed += 1

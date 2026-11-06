@@ -7,8 +7,8 @@ asm/ is what's linked until a function is in config/matched.csv, and then it's w
 linking, as a linker script can put a function anywhere and give it any name, which Microsoft's linker can't, and what
 it's given is the same either way: the code generation is all ML's and cl's.
 
---nonmatching links everything in src/, matching or not, wherever it ends up, so what moves things around has to work:
-the import tables come from import libraries instead of asm/imports, the header is the linker's own, and there's nothing
+--nonmatching links everything in src/, matching or not, with NONMATCHING defined, wherever it ends up, so what moves
+things around has to work: the import tables come from import libraries instead of asm/imports, the header is the linker's own, and there's nothing
 to compare against.
 """
 import csv
@@ -35,6 +35,7 @@ IMPORT_DEFINITIONS = os.path.join(ROOT, "config", "imports")
 SDK_LIBRARIES = ["advapi32.lib", "gdi32.lib", "kernel32.lib", "ole32.lib", "user32.lib", "winmm.lib", "ws2_32.lib"]
 SCRIPT = os.path.join(BUILD, "gta_sa.ld")
 SRC_OBJ = os.path.join(BUILD, "src")
+DRAFT_OBJ = os.path.join(BUILD, "src-nonmatching")
 MATCHED = os.path.join(ROOT, "config", "matched.csv")
 ALIASES = os.path.join(ROOT, "config", "aliases.csv")
 LABELS = os.path.join(ROOT, "config", "labels.csv")
@@ -120,19 +121,22 @@ def read_placed(nonmatching=False):
     return {int(row["address"], 16): row for row in rows if nonmatching or row["status"] == "matching"}
 
 
-def compile_source(source):
-    """Compiles a file of src/ into build/src. Returns its object's path, or None if it didn't compile."""
-    os.makedirs(SRC_OBJ, exist_ok=True)
+def compile_source(source, nonmatching=False):
+    """Compiles a file of src/ into build/src, with its drafts if nonmatching. Returns its object's path, or None if it
+    didn't compile."""
+    output = DRAFT_OBJ if nonmatching else SRC_OBJ
+    os.makedirs(output, exist_ok=True)
     stem = os.path.relpath(os.path.abspath(source), ROOT).replace(os.sep, "_").replace("/", "_").rsplit(".", 1)[0]
     flags = CL_FLAGS + (RENDERWARE_FLAGS if RENDERWARE in source.replace(os.sep, "/").split("/") else [])
+    flags = flags + (["/DNONMATCHING"] if nonmatching else [])
     includes = [f"/I{vc7.winpath(path)}" for path in INCLUDES]
     # wine can fail to start it right as another of its programs is ending
     for _ in range(LAUNCH_ATTEMPTS):
-        result = vc7.run("CL.EXE", flags + includes + [f"/Fo{stem}.obj", vc7.winpath(source)], SRC_OBJ)
+        result = vc7.run("CL.EXE", flags + includes + [f"/Fo{stem}.obj", vc7.winpath(source)], output)
         if LAUNCH_FAILURE not in result.stdout + result.stderr:
             break
     print(result.stdout[-2000:], end="")
-    path = os.path.join(SRC_OBJ, stem + ".obj")
+    path = os.path.join(output, stem + ".obj")
     if result.returncode:
         # an old object would pass for this one
         if os.path.exists(path):
@@ -241,10 +245,10 @@ def link_with_ld(files, output, placed, fixed, padded, extra=()):
     """Links with a script made for this link, keeping a map of it next to the script."""
     readies = {}
     for source in sorted({row["source"] for row in placed.values()}):
-        path = compile_source(os.path.join(ROOT, source))
+        rows = [row for row in placed.values() if row["source"] == source]
+        path = compile_source(os.path.join(ROOT, source), any(row["status"] != "matching" for row in rows))
         if not path:
             sys.exit(f"{source} didn't compile")
-        rows = [row for row in placed.values() if row["source"] == source]
         readies[source] = os.path.relpath(ready_object(path, rows), ROOT).replace(os.sep, "/")
     with open(SCRIPT, "w") as f:
         f.write("\n".join(script_lines(files, placed, readies, fixed, padded)) + "\n")

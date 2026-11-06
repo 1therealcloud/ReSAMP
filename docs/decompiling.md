@@ -14,9 +14,11 @@ Everything lives in `src/`, matching or not. Files go by their unit in `config/f
 `src/Game/Core/Entity.cpp`, and `RenderWare/src/bacamera.cpp` is `src/RenderWare/src/bacamera.c`, as RenderWare is C.
 
 - **Matching** functions are linked into both builds.
-- **Drafts** are working code that doesn't match yet, linked only by `build.py --nonmatching`, while the matching build
-  keeps their asm.
+- **Drafts** are working code that doesn't match yet, inside `#ifdef NONMATCHING`. Only `build.py --nonmatching` and
+  `try-func.py --draft` define it, so the matching build never sees them and keeps their asm. There's no separate folder for
+  them: a draft sits in its file, next to the functions that match.
 - **Anything else** in a file isn't linked at all, so a half-written function can sit there as long as the file compiles.
+  Put it under `#ifdef NONMATCHING` too, or the file has to compile with it.
 
 `config/matched.csv` says which is which. `config/aliases.csv` has what compiled code calls what's still in asm, and
 `config/labels.csv` what asm calls what's now compiled. `try-func.py` writes all three.
@@ -42,6 +44,21 @@ the linker fills in, and that's checked too:
   be checked against, so that one is on you.
 
 ## Non-matching builds
+
+A function that won't match goes in `#ifdef NONMATCHING`, with a comment saying what differs:
+
+```cpp
+#ifdef NONMATCHING
+// the original loads m_nFlags before m_nType, and this order swaps two registers
+void CEntity::Foo()
+{
+    ...
+}
+#endif
+```
+
+`--draft` compiles with that defined and records the function. Once it matches, take the `#ifdef` away before `--accept`, as
+accepting goes by the matching build: until then it says the function isn't in the file.
 
 ```sh
 python3 tools/build.py --nonmatching    # build/gta_sa_nonmatching.exe, with the drafts in

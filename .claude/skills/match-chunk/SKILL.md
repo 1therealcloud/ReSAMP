@@ -60,8 +60,10 @@ For each function:
 
 A failed compile is reported as a failure: never trust a result from one.
 
-If it won't match after real effort but you understand it, record it with `--draft`, with a comment saying what differs,
-and move on. It stays in `src/`, the asm stays too, and `--nonmatching` builds use it, so check it still links:
+If it won't match after real effort but you understand it, wrap it in `#ifdef NONMATCHING` and record it with `--draft`,
+with a comment saying what differs,
+and move on. It stays in `src/` next to the code that matches, as there's no separate folder for drafts. The asm stays too,
+and only `--nonmatching` builds use it, as nothing else defines that, so check it still links:
 `python3 tools/build.py --nonmatching --link-only` (what it says is missing goes in `config/aliases.csv`, as `name,label`). If
 you don't understand what it does, leave it alone and say so.
 
