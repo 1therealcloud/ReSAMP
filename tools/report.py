@@ -3,8 +3,8 @@
 
 usage: report.py [-o OUTPUT] [--format objdiff|native] [--summary]
 
-A function is matching once it's in config/matched.csv, or has left asm/ for good, which the pipeline only reports after
-try-func.py has checked them. config/functions.csv says what there is and where it belongs (tools/gen-units.py).
+A function is matching once it's in config/matched.csv as such, which the pipeline only reports after the game built
+byte-identical with it. config/functions.csv says what there is and where it belongs (tools/gen-units.py).
 
 Only the game and RenderWare get decompiled. Libraries are to be linked in where they can be found, so they're left out
 of the figures and only shown by --summary. Exception funclets go with the function they unwind, in bytes, and aren't functions of their own.
@@ -23,7 +23,6 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import build
 
 FUNCTIONS = os.path.join(build.ROOT, "config", "functions.csv")
-MATCHED = os.path.join(build.ROOT, "config", "matched.csv")
 REPORT = os.path.join(build.BUILD, "report.json")
 LIBRARIES = "Libraries"
 FUNCLET = "eh_"
@@ -31,10 +30,12 @@ FUNCLET = "eh_"
 
 def read_units():
     """Each unit's totals: code and matched bytes, and functions and matched ones."""
+    rows = build.read_rows(build.MATCHED)
+    drafts = {int(row["address"], 16) for row in rows if row["status"] != "matching"}
     remaining = {int(os.path.basename(path)[:8], 16) for path in build.sources()}
-    if os.path.exists(MATCHED):
-        with open(MATCHED) as f:
-            remaining -= {int(row["address"], 16) for row in csv.DictReader(f)}
+    remaining -= {int(row["address"], 16) for row in rows if row["status"] == "matching"}
+    # funclets go with their function
+    remaining -= {int(a, 16) for row in rows if row["status"] == "matching" for a in row["funclet_files"].split()}
     units = collections.defaultdict(collections.Counter)
     with open(FUNCTIONS) as f:
         for row in csv.DictReader(f):
@@ -43,6 +44,7 @@ def read_units():
             done = int(row["address"], 16) not in remaining
             unit["total"] += size
             unit["matching"] += size * done
+            unit["non_matching"] += size * (int(row["address"], 16) in drafts)
             if not row["name"].startswith(FUNCLET):
                 unit["functions"] += 1
                 unit["functions_matching"] += done
@@ -52,7 +54,7 @@ def read_units():
 def measures(c):
     total = c["total"]
     return {
-        "fuzzy_match_percent": 100.0 * c["matching"] / total if total else 0.0,
+        "fuzzy_match_percent": 100.0 * (c["matching"] + c["non_matching"]) / total if total else 0.0,
         "total_code": total,
         "matched_code": c["matching"],
         "complete_code": c["matching"],
@@ -89,7 +91,7 @@ def objdiff_report(units):
 def native_area(name, tree):
     """An area of the site's own format. Its totals are left for the site to add up from the children."""
     if isinstance(tree, collections.Counter):
-        return {"name": name, "code": {"total": tree["total"], "matching": tree["matching"], "non_matching": 0}}
+        return {"name": name, "code": {"total": tree["total"], "matching": tree["matching"], "non_matching": tree["non_matching"]}}
     return {"name": name, "children": [native_area(child, tree[child]) for child in sorted(tree)]}
 
 
@@ -106,7 +108,7 @@ def native_report(units):
     total = summed(units.values())
     return {
         "unit": "bytes",
-        "code": {"total": total["total"], "matching": total["matching"], "non_matching": 0},
+        "code": {"total": total["total"], "matching": total["matching"], "non_matching": total["non_matching"]},
         "functions": {"total": total["functions"], "matching": total["functions_matching"]},
         "areas": [native_area(area, tree[area]) for area in sorted(tree)],
     }

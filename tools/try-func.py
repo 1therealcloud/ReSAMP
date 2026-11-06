@@ -1,21 +1,29 @@
 #!/usr/bin/env python3
 """Compiles a source file and compares its functions against the original's, which is how a function gets matched.
 
-usage: try-func.py SOURCE                                  what it compiled to, and how its matched functions do
-       try-func.py SOURCE ADDRESS --symbol DECORATED [--accept]   compare one function, and record it if it matches
+usage: try-func.py SOURCE                                  what it compiled to, and how its recorded functions do
+       try-func.py SOURCE ADDRESS --symbol DECORATED       compare one function
+       try-func.py SOURCE ADDRESS --symbol DECORATED --accept   and if it matches, replace its asm with it
+       try-func.py SOURCE ADDRESS --symbol DECORATED --draft    keep it for --nonmatching builds, leaving the asm alone
        try-func.py --all                                   check everything in config/matched.csv
 
-Run build.py first, as the original's bytes come from its output. config/matched.csv is what report.py counts.
+Run build.py first, as the original's bytes and labels come from its output.
 
 Bytes have to be the same other than what the linker fills in, and that has to be right too: each reference is followed
 to where the original's goes, a function has to go to one address everywhere, and a constant has to hold the same data.
+A function with exception handling is compared with its funclets and table too.
+
+Accepting records where it goes in config/matched.csv and what its references are called in config/aliases.csv, and
+keeps what other code calls its labels in config/labels.csv, so the build can link it. A draft's references can't be
+worked out from the bytes, so what the link says is missing goes in config/aliases.csv by hand.
 """
 import argparse
+import bisect
 import csv
+import glob
 import os
 import re
 import struct
-import subprocess
 import sys
 
 import pefile
@@ -23,103 +31,69 @@ from capstone import CS_ARCH_X86, CS_MODE_32, Cs
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import build
-import vc7
+import coff
 
-MATCHED = os.path.join(build.ROOT, "config", "matched.csv")
+MATCHED_FIELDS = [
+    "address", "source", "symbol", "status", "size", "fill", "funclets", "funclet_size", "funclet_fill", "funclet_files",
+]
 FUNCTIONS = os.path.join(build.ROOT, "config", "functions.csv")
-OBJ = os.path.join(build.BUILD, "src")
-INCLUDES = [os.path.join(build.ROOT, "src"), os.path.join(vc7.ROOT, "deps", "rw36", "RW36", "Graphics", "rwsdk", "include", "d3d9")]
-# the game's own flags, and RenderWare's, which schedules for the Pentium
-CL_FLAGS = ["/nologo", "/c", "/O2", "/Gy", "/GX", "/MT"]
-RENDERWARE_FLAGS = ["/G5"]
-RENDERWARE = "RenderWare"
-SECTION_SIZE = 40
-SYMBOL_SIZE = 18
-RELOCATION_SIZE = 10
+MAP = os.path.join(build.OBJ, "gta_sa.map")
 DIR32 = 6
 REL32 = 20
-COMDAT = 0x1000
-EXECUTE = 0x20000000
 # what pads a function up to the next one
 PADDING = (0xcc, 0x90, 0x00)
-FIELDS = ["address", "source", "symbol"]
 CONTEXT = 3
-EXCEPTION_HANDLER = "__ehhandler$"
+MATCHING = "matching"
+NONMATCHING = "nonmatching"
+FUNCLET = re.compile(r"eh_(?:unwind|handler)_([0-9a-f]+)")
 DECORATED = re.compile(r"\?(\w+)@(?:(\w+)@)?@")
-PLACEHOLDER = re.compile(r"(sub|loc|nullsub|unknown_libname|dummy)_")
-
-
-class Object:
-    """The sections, symbols and relocations of a COFF object."""
-
-    def __init__(self, path):
-        with open(path, "rb") as f:
-            data = f.read()
-        count, _, table, symbols = struct.unpack_from("<HIII", data, 2)
-        strings = table + symbols * SYMBOL_SIZE
-
-        def name_at(raw):
-            if raw[:4] == b"\0\0\0\0":
-                start = strings + struct.unpack("<I", raw[4:8])[0]
-                return data[start : data.index(b"\0", start)].decode()
-            return raw.rstrip(b"\0").decode()
-
-        self.sections = []
-        for i in range(count):
-            offset = 20 + i * SECTION_SIZE
-            name = name_at(data[offset : offset + 8]) if data[offset] != ord("/") else data[offset : offset + 8].decode()
-            size, raw, relocations, _, number, _, flags = struct.unpack_from("<4xIIIIHHI", data, offset + 12)
-            self.sections.append({
-                "name": name, "data": data[raw : raw + size], "flags": flags,
-                "relocations": [
-                    struct.unpack_from("<IIH", data, relocations + j * RELOCATION_SIZE) for j in range(number)
-                ],
-            })
-        self.symbols = {}
-        i = 0
-        while i < symbols:
-            offset = table + i * SYMBOL_SIZE
-            value, section, kind, storage, aux = struct.unpack_from("<IhHBB", data, offset + 8)
-            self.symbols[i] = (name_at(data[offset : offset + 8]), section, value, storage, kind)
-            i += 1 + aux
-
-    def functions(self):
-        """Function symbols defined here, as {name: section}."""
-        return {
-            name: section - 1 for name, section, value, storage, kind in self.symbols.values()
-            if section > 0 and storage == 2 and kind & 0x20 and self.sections[section - 1]["flags"] & EXECUTE
-        }
-
-
-def compile_source(source):
-    os.makedirs(OBJ, exist_ok=True)
-    stem = os.path.splitext(os.path.basename(source))[0]
-    flags = CL_FLAGS + (RENDERWARE_FLAGS if RENDERWARE in source.split(os.sep) else [])
-    includes = [f"/I{vc7.winpath(path)}" for path in INCLUDES]
-    result = vc7.run("CL.EXE", flags + includes + [f"/Fo{stem}.obj", vc7.winpath(source)], OBJ)
-    print(result.stdout[-2000:], end="")
-    path = os.path.join(OBJ, stem + ".obj")
-    if result.returncode:
-        # an old object would pass for this one
-        if os.path.exists(path):
-            os.remove(path)
-        sys.exit("didn't compile")
-    return Object(path)
+PLACEHOLDER = re.compile(r"(sub|loc|unk|nullsub|unknown_libname|dummy)_")
+MAP_LINE = re.compile(r"\s+0x([0-9a-f]{8,16})\s+(\S+)\s*$")
+BUILT_IN = ("__fltused", "__except_list")
 
 
 class Original:
     def __init__(self):
-        self.pe = pefile.PE(build.OUTPUT, fast_load=True)
-        self.image = bytes(self.pe.get_memory_mapped_image())
-        self.base = self.pe.OPTIONAL_HEADER.ImageBase
+        pe = pefile.PE(build.OUTPUT, fast_load=True)
+        self.image = bytes(pe.get_memory_mapped_image())
+        self.base = pe.OPTIONAL_HEADER.ImageBase
         with open(FUNCTIONS) as f:
-            self.sizes = {int(row["address"], 16): (int(row["size"]), row["name"]) for row in csv.DictReader(f)}
+            rows = list(csv.DictReader(f))
+        self.sizes = {int(row["address"], 16): (int(row["size"]), row["name"]) for row in rows}
+        self.funclets = {}
+        for row in rows:
+            m = FUNCLET.match(row["name"])
+            if m:
+                self.funclets.setdefault(int(m[1], 16), []).append(int(row["address"], 16))
+        # the map leaves out a name's first underscore, and only the asm can tell if it had one
+        public = set()
+        for path in glob.glob(os.path.join(build.ROOT, "asm", "*", "*.asm")):
+            with open(path, errors="replace") as f:
+                for line in f:
+                    if line.startswith("public "):
+                        public.add(line.split()[1])
+        self.labels = {}
+        with open(MAP, errors="replace") as f:
+            for line in f:
+                m = MAP_LINE.match(line)
+                if m and not m[2].startswith(("__placed_", "0x")):
+                    self.labels.setdefault(int(m[1], 16), []).append(m[2] if m[2] in public else "_" + m[2])
+        self.addresses = sorted(self.labels)
 
     def bytes_at(self, address, size):
         return self.image[address - self.base : address - self.base + size]
 
-    def dword(self, address):
-        return struct.unpack("<I", self.bytes_at(address, 4))[0]
+    def label(self, address):
+        """A name for an address, from the closest label before it if nothing's right there."""
+        if address in self.labels:
+            return self.labels[address][0]
+        i = bisect.bisect_right(self.addresses, address) - 1
+        start = self.addresses[i]
+        return f"{self.labels[start][0]} + {address - start}"
+
+    def labels_between(self, start, end):
+        a, b = bisect.bisect_left(self.addresses, start), bisect.bisect_left(self.addresses, end)
+        return [(address, label) for address in self.addresses[a:b] for label in self.labels[address]]
 
 
 def show(code, address):
@@ -127,21 +101,26 @@ def show(code, address):
     return [f"{i.address:08x} {i.bytes.hex():16} {i.mnemonic} {i.op_str}" for i in md.disasm(code, address)]
 
 
-def compare(obj, symbol, address, original, targets):
-    """Returns what's wrong with the function, which is nothing if it matches."""
-    section = obj.sections[obj.functions()[symbol]]
+def holds(obj, section, value, original, target):
+    """Whether data of an object is what the original has, other than what's filled in at link time."""
+    data = section["data"][value:]
+    masked = {o - value + k for o, _, _ in section["relocations"] for k in range(4)}
+    want = original.bytes_at(target, len(data))
+    return all(i in masked or data[i] == want[i] for i in range(len(data)))
+
+
+def compare_section(obj, index, address, size, original, targets, homes, problems):
+    section = obj.sections[index]
     code = section["data"]
-    if address not in original.sizes:
-        return [f"nothing starts at {address:x}"]
-    size, _ = original.sizes[address]
     if len(code) > size:
-        return [f"{len(code):#x} bytes against the original's {size:#x}"]
+        problems.append(f"{len(code):#x} bytes against the original's {size:#x}")
+        return
     want = original.bytes_at(address, len(code))
     masked = set()
-    problems = []
-    for offset, index, kind in section["relocations"]:
+    for offset, symbol_index, kind in section["relocations"]:
         masked.update(range(offset, offset + 4))
-        name, target_section, value, storage, _ = obj.symbols[index]
+        symbol = obj.symbols[symbol_index]
+        name, value = symbol["name"], symbol["value"]
         addend = struct.unpack_from("<i", code, offset)[0]
         stored = struct.unpack_from("<I", want, offset)[0]
         if kind == DIR32:
@@ -151,45 +130,143 @@ def compare(obj, symbol, address, original, targets):
         else:
             problems.append(f"+{offset:x}: relocation type {kind}")
             continue
-        if target_section > 0 and obj.sections[target_section - 1] is section:
-            if target != address + value:
-                problems.append(f"+{offset:x}: {name} is at {address + value:x}, the original's at {target:x}")
+        home = symbol["section"] - 1
+        if symbol["section"] > 0 and home in homes:
+            if target != homes[home] + value:
+                problems.append(f"+{offset:x}: {name} is at {homes[home] + value:x}, the original's at {target:x}")
             continue
-        if target_section > 0 and not obj.sections[target_section - 1]["flags"] & EXECUTE:
-            data = obj.sections[target_section - 1]["data"][value:]
-            if original.bytes_at(target, len(data)) != data:
+        if symbol["section"] > 0 and not obj.sections[home]["flags"] & coff.EXECUTE:
+            if obj.sections[home]["name"] == coff.TABLE:
+                compare_table(obj, home, target - value, original, targets, homes, problems)
+            elif not holds(obj, obj.sections[home], value, original, target):
                 problems.append(f"+{offset:x}: {name} doesn't hold what {target:x} holds")
+            elif symbol["storage"] == coff.EXTERNAL:
+                targets.setdefault(name, target)
             continue
         if targets.setdefault(name, target) != target:
             problems.append(f"+{offset:x}: {name} went to {targets[name]:x} before, and to {target:x} here")
         # names that disagree mean the right bytes call the wrong function, which nothing else here can see
-        label = original.sizes.get(target, (0, ""))[1]
+        label = original.labels.get(target, [""])[0].lstrip("_")
         decorated = DECORATED.match(name)
         if label and decorated and not PLACEHOLDER.match(label) and not all(p in label for p in decorated.groups() if p):
             problems.append(f"+{offset:x}: {name} went to {label}")
     different = [i for i in range(len(code)) if i not in masked and code[i] != want[i]]
     if different:
         problems.append(f"{len(different)} bytes differ, the first at +{different[0]:x}")
-        first = different[0]
         ours = show(code, address)
         theirs = show(want, address)
-        at = next((i for i, line in enumerate(ours) if int(line[:8], 16) - address >= first), 0)
+        at = next((i for i, line in enumerate(ours) if int(line[:8], 16) - address >= different[0]), 0)
         for line in range(max(0, at - CONTEXT), min(max(len(ours), len(theirs)), at + CONTEXT + 1)):
             a = ours[line] if line < len(ours) else ""
             b = theirs[line] if line < len(theirs) else ""
             problems.append(f"  {'>' if a != b else ' '} {a:58} | {b}")
     if not all(byte in PADDING for byte in original.bytes_at(address + len(code), size - len(code))):
         problems.append(f"{len(code):#x} bytes against the original's {size:#x}")
-    if any(obj.symbols[index][0].startswith(EXCEPTION_HANDLER) for _, index, _ in section["relocations"]):
-        problems.append("exception handling: its funclets and tables can't be compared yet")
+
+
+def compare_table(obj, index, address, original, targets, homes, problems):
+    """An exception table, whose references are the function's funclets and other tables of its own."""
+    if index in homes:
+        return
+    homes[index] = address
+    compare_section(obj, index, address, len(obj.sections[index]["data"]), original, targets, homes, problems)
+
+
+def funclet_range(original, address):
+    """The address of a function's funclets and how far they go, with the files they're in, or None."""
+    starts = sorted(original.funclets.get(address, ()))
+    if not starts:
+        return None
+    return starts[0], sum(original.sizes[start][0] for start in starts), starts
+
+
+def compare(obj, symbol, address, original, targets):
+    """Returns what's wrong with the function, which is nothing if it matches."""
+    if address not in original.sizes:
+        return [f"nothing starts at {address:x}"]
+    index = obj.functions()[symbol]
+    homes = {index: address}
+    problems = []
+    funclets = obj.funclets(index)
+    known = funclet_range(original, address)
+    if (funclets is None) != (known is None):
+        problems.append("exception handling on one side only")
+    elif funclets is not None:
+        homes[funclets] = known[0]
+    compare_section(obj, index, address, original.sizes[address][0], original, targets, homes, problems)
+    if funclets is not None and known:
+        compare_section(obj, funclets, known[0], known[1], original, targets, homes, problems)
     return problems
 
 
-def read_matched():
-    if not os.path.exists(MATCHED):
-        return []
-    with open(MATCHED) as f:
-        return list(csv.DictReader(f))
+def fill_after(original, address, used, size):
+    return f"{original.bytes_at(address + used, 1)[0] if used < size else 0x90:02x}"
+
+
+def rewrite(path, fields, rows):
+    with open(path, "w", newline="") as f:
+        writer = csv.DictWriter(f, fields, lineterminator="\n")
+        writer.writeheader()
+        writer.writerows(rows)
+
+
+def asm_path(address):
+    prefix = f"{address:08x}_"
+    for directory in ("text", "rwcseg"):
+        for name in names_in(directory):
+            if name.startswith(prefix):
+                return os.path.join(build.ROOT, "asm", directory, name)
+    return None
+
+
+CACHE = {}
+
+
+def names_in(directory):
+    if directory not in CACHE:
+        CACHE[directory] = sorted(os.listdir(os.path.join(build.ROOT, "asm", directory)))
+    return CACHE[directory]
+
+
+def record(obj, symbol, address, source, original, targets, status, matched):
+    """Writes down what the build needs to link a function in place of its asm, and takes the asm away if it matches."""
+    index = obj.functions()[symbol]
+    size = original.sizes[address][0]
+    used = len(obj.sections[index]["data"])
+    row = {
+        "address": f"{address:x}", "source": source, "symbol": symbol, "status": status, "size": size,
+        "fill": fill_after(original, address, used, size),
+        "funclets": "", "funclet_size": "", "funclet_fill": "", "funclet_files": "",
+    }
+    labels = [(label, f"__placed_{build.section_name(address)[1:]}", at - address) for at, label in original.labels_between(address, address + size)]
+    funclets = obj.funclets(index)
+    known = funclet_range(original, address)
+    files = [address]
+    if funclets is not None and known:
+        start, total, starts = known
+        funclet_used = len(obj.sections[funclets]["data"])
+        row.update({
+            "funclets": f"{start:x}", "funclet_size": total, "funclet_fill": fill_after(original, start, funclet_used, total),
+            "funclet_files": " ".join(f"{a:x}" for a in starts),
+        })
+        labels += [(label, f"__placed_{build.funclet_name(address)[1:]}", at - start) for at, label in original.labels_between(start, start + total)]
+        files += starts
+    matched[:] = [r for r in matched if r["address"] != row["address"]] + [row]
+    aliases = {r["name"]: r["label"] for r in build.read_rows(build.ALIASES)}
+    for name, target in targets.items():
+        label = original.label(target)
+        if name not in BUILT_IN and name != label and name not in {x for _, x, _ in labels}:
+            aliases[name] = label
+    rewrite(build.ALIASES, ["name", "label"], [{"name": k, "label": v} for k, v in sorted(aliases.items())])
+    known_labels = {r["label"]: r for r in build.read_rows(build.LABELS)}
+    for label, base, offset in labels:
+        known_labels[label] = {"label": label, "base": base, "offset": offset}
+    rewrite(build.LABELS, ["label", "base", "offset"], sorted(known_labels.values(), key=lambda r: r["label"]))
+    if status == MATCHING:
+        for start in files:
+            path = asm_path(start)
+            if path:
+                os.remove(path)
 
 
 def main():
@@ -199,9 +276,10 @@ def main():
     parser.add_argument("--all", action="store_true")
     parser.add_argument("--symbol")
     parser.add_argument("--accept", action="store_true")
+    parser.add_argument("--draft", action="store_true")
     options = parser.parse_args()
     original = Original()
-    matched = read_matched()
+    matched = build.read_rows(build.MATCHED)
     targets = {}
     if options.all:
         sources = sorted({row["source"] for row in matched})
@@ -211,37 +289,44 @@ def main():
         parser.error("a source file or --all")
     failed = 0
     for source in sources:
-        obj = compile_source(os.path.join(build.ROOT, source))
-        jobs = [(int(row["address"], 16), row["symbol"]) for row in matched if row["source"] == source]
+        path = build.compile_source(os.path.join(build.ROOT, source))
+        if not path:
+            sys.exit(f"{source} didn't compile, so nothing was compared")
+        obj = coff.Object(path)
+        jobs = [(int(r["address"], 16), r["symbol"], r["status"]) for r in matched if r["source"] == source]
         if options.address:
             if not options.symbol:
                 sys.exit("--symbol says which function to compare it against")
-            jobs = [(int(options.address, 16), options.symbol)]
+            jobs = [(int(options.address, 16), options.symbol, MATCHING)]
         elif not options.all:
-            print("\n".join(sorted(set(obj.functions()) - {symbol for _, symbol in jobs})))
-        for address, symbol in jobs:
+            print("\n".join(sorted(set(obj.functions()) - {symbol for _, symbol, _ in jobs})))
+        for address, symbol, status in jobs:
             if symbol not in obj.functions():
                 print(f"{symbol} isn't in {source}")
                 failed += 1
                 continue
-            problems = compare(obj, symbol, address, original, targets)
+            targets_now = {}
+            problems = compare(obj, symbol, address, original, targets_now)
+            for name, target in targets_now.items():
+                if targets.setdefault(name, target) != target:
+                    problems.append(f"{name} goes to {target:x}, and to {targets[name]:x} from another function")
             print(f"{address:08x} {original.sizes.get(address, (0, '?'))[1]}: {'matches' if not problems else 'DIFFERS'}")
+            if status == NONMATCHING and not options.accept:
+                continue
             for problem in problems:
                 print(f"  {problem}")
             failed += bool(problems)
-            known = any(int(row["address"], 16) == address for row in matched)
-            if options.accept and not problems and not known:
-                matched.append({"address": f"{address:x}", "source": source, "symbol": symbol})
-    if options.accept:
-        with open(MATCHED, "w", newline="") as f:
-            writer = csv.DictWriter(f, FIELDS, lineterminator="\n")
-            writer.writeheader()
-            writer.writerows(sorted(matched, key=lambda row: int(row["address"], 16)))
+            if options.accept and not problems:
+                record(obj, symbol, address, source, original, targets_now, MATCHING, matched)
+            elif options.draft:
+                record(obj, symbol, address, source, original, {}, NONMATCHING, matched)
+    if options.accept or options.draft:
+        rewrite(build.MATCHED, MATCHED_FIELDS, sorted(matched, key=lambda row: int(row["address"], 16)))
     if not options.all:
         for name, target in sorted(targets.items(), key=lambda item: item[1]):
-            print(f"  {name} -> {target:x} {original.sizes.get(target, (0, '?'))[1]}")
+            print(f"  {name} -> {target:x} {original.label(target)}")
     print(f"{failed} failed")
-    sys.exit(1 if failed else 0)
+    sys.exit(1 if failed and not options.draft else 0)
 
 
 main()

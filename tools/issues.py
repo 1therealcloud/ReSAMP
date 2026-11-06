@@ -78,7 +78,7 @@ def issue_body(unit, rows, funclets):
         "assembly.",
         f"- **Source:** `src/{unit}`.",
         f"- **Compiler:** VS.NET 2002, `cl` 13.00.9466, {FLAGS[area]}. A function is done once `tools/try-func.py --accept` "
-        "takes it (docs/decompiling.md).",
+        "takes it, and its asm leaves (docs/decompiling.md).",
         "- **Sources:** code and data may only be copied from the Android decompilation (`../gtasa-android`) and its "
         "migrated IDA database, and those are a different compiler and build, so check against this binary. Everything "
         "else comes from reversing it. Don't look at other GTA decompilations or reimplementations.",
