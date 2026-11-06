@@ -3,6 +3,7 @@ import os
 import subprocess
 import sys
 import threading
+import time
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 VC7 = os.path.join(ROOT, "deps", "vc7")
@@ -32,6 +33,19 @@ def env():
     return e
 
 
+def server_mark():
+    return os.path.join(ROOT, "deps", "wine", "server-lingers")
+
+
+def mark_server():
+    with open(server_mark(), "w"):
+        pass
+
+
+def server_lingers():
+    return os.path.exists(server_mark()) and time.time() - os.path.getmtime(server_mark()) < LINGER / 2
+
+
 def keep_server():
     """Keeps the prefix's wineserver running between tools, once per process. A server that's running already refuses
     -p, and one started by a tool ends a few seconds after it, so that's waited for and tried again. Wine's background
@@ -47,18 +61,25 @@ def keep_server():
         def wine(*command, timeout=30):
             try:
                 return subprocess.run(list(command), timeout=timeout, **quiet).returncode
-            except subprocess.TimeoutExpired:
+            except (subprocess.TimeoutExpired, OSError):
                 return -1
+
+        # another process's server is still lingering, which refuses -p just as an ending one does, but won't end for -w
+        if server_lingers():
+            return
 
         if wine("wineserver", f"-p{LINGER}"):
             wine("wineserver", "-w", timeout=10)
             if wine("wineserver", f"-p{LINGER}"):
                 return
         wine("wine", "cmd", "/c", "exit", timeout=120)
+        mark_server()
 
 
 def run(tool, args, cwd):
     keep_server()
+    if not WINDOWS and _serving and os.path.exists(server_mark()):
+        os.utime(server_mark())
     command = [os.path.join(VC7, "BIN", tool)] + args
     if not WINDOWS:
         command.insert(0, "wine")

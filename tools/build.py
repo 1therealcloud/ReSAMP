@@ -231,7 +231,6 @@ def compile_sources(jobs):
     objects' paths by pair, None for one that didn't compile."""
     import concurrent.futures
 
-    headers_digest()  # once, before the threads that read it
     with concurrent.futures.ThreadPoolExecutor(vc7.JOBS) as pool:
         paths = pool.map(lambda job: compile_source(os.path.join(ROOT, job[0]), job[1]), jobs)
         return dict(zip(jobs, paths))
