@@ -1,0 +1,9 @@
+LIBRARY vorbisfile.dll
+EXPORTS
+ov_clear
+ov_info
+ov_open_callbacks
+ov_read
+ov_time_seek
+ov_time_tell
+ov_time_total

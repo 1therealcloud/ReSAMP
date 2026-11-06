@@ -10,6 +10,7 @@ pkgs.mkShell {
   packages = with pkgs; [
     # the compiler only has to run, not draw anything
     wineWow64Packages.minimal
+    pkgsCross.mingw32.buildPackages.binutils
     (python3.withPackages (ps: with ps; [ pefile capstone ]))
     unzip
   ];
