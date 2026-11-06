@@ -2,8 +2,15 @@
 
 {
   packages = with pkgs; [
-    # the original compiler is a 32-bit Windows MSVC, so wine has to run 32-bit binaries, and the game needs graphics
-    wineWow64Packages.stable
+    # the original compiler is a 32-bit Windows MSVC, so wine has to run 32-bit binaries.
+    # the game needs graphics, and GStreamer for its movies, which only the full package has
+    wineWow64Packages.stableFull
+
+    # playtesting on a display of its own, without taking over the desktop
+    xorg-server
+    openbox
+    xdotool
+    imagemagick
 
     # archive / file inspection
     unzip
