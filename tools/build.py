@@ -16,6 +16,7 @@ import csv
 import glob
 import hashlib
 import os
+import re
 import shutil
 import struct
 import subprocess
@@ -43,7 +44,7 @@ OBJECT_CACHE = os.environ.get("GTASA_OBJ_CACHE") or ("/tmp/gtasa-obj-cache" if "
 CONSTANTS = ("__real@", "??_C@")
 LINK_FAILED = os.path.join(BUILD, "link-failed")
 COMPILE_CACHE = os.path.join(OBJECT_CACHE or BUILD, "compiled")
-HEADERS_DIGEST = []
+INCLUDE_LINE = re.compile(rb'^\s*#\s*include\s*["<]([^">]+)[">]', re.M)
 MATCHED = os.path.join(ROOT, "config", "matched")
 ALIASES = os.path.join(ROOT, "config", "aliases")
 LABELS = os.path.join(ROOT, "config", "labels")
@@ -167,16 +168,27 @@ def read_placed(nonmatching=False):
     return {int(row["address"], 16): row for row in rows if nonmatching or row["status"] == "matching"}
 
 
-def headers_digest():
-    """Any header can reach any file, so a change to one recompiles everything."""
-    if not HEADERS_DIGEST:
-        digest = hashlib.sha256()
-        paths = [os.path.join(folder, name) for folder, _, names in os.walk(os.path.join(ROOT, "src")) for name in names]
-        for path in sorted(path for path in paths if path.endswith(".h")):
-            with open(path, "rb") as f:
-                digest.update(os.path.relpath(path, ROOT).encode() + b"\0" + f.read())
-        HEADERS_DIGEST.append(digest.digest())
-    return HEADERS_DIGEST[0]
+def inputs_digest(source):
+    """What a compile depends on of src/: the file and the headers it reaches, as the SDKs' don't change."""
+    digest = hashlib.sha256()
+    seen = set()
+    pending = [os.path.abspath(source)]
+    while pending:
+        path = pending.pop()
+        if path in seen:
+            continue
+        seen.add(path)
+        with open(path, "rb") as f:
+            text = f.read()
+        digest.update(os.path.relpath(path, ROOT).encode() + b"\0" + hashlib.sha256(text).digest())
+        for name in INCLUDE_LINE.findall(text):
+            name = name.decode("utf-8", "replace")
+            for folder in (os.path.dirname(path), INCLUDES[0]):
+                found = os.path.normpath(os.path.join(folder, name))
+                if os.path.isfile(found):
+                    pending.append(found)
+                    break
+    return digest.digest()
 
 
 def compile_source(source, nonmatching=False):
@@ -189,8 +201,7 @@ def compile_source(source, nonmatching=False):
     flags = flags + (["/DNONMATCHING"] if nonmatching else [])
     includes = [f"/I{vc7.winpath(path)}" for path in INCLUDES]
     path = os.path.join(output, stem + ".obj")
-    with open(source, "rb") as f:
-        key = hashlib.sha256(" ".join(flags).encode() + b"\0" + stem.encode() + b"\0" + headers_digest() + f.read()).hexdigest()
+    key = hashlib.sha256(" ".join(flags).encode() + b"\0" + stem.encode() + b"\0" + inputs_digest(source)).hexdigest()
     cached = os.path.join(COMPILE_CACHE, key[:2], key + ".obj")
     if os.path.exists(cached):
         shutil.copyfile(cached, path)

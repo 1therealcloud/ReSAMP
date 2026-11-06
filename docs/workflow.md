@@ -95,9 +95,10 @@ on this plan, and a job of its own would have to queue for a runner again. A mer
 both. If a merge goes wrong, the job fails on the pull request and nothing else happens.
 
 Two builds run at a time across all the runners, which share 8 GB (`tools/ci-slot.sh`), so a run can sit in `Build and compare`
-for a while with nothing wrong. They keep assembled objects by content in `/tmp/gtasa-obj-cache` on the runners, so a run only
+for a while with nothing wrong. `report` has a slot of its own besides, as the site shouldn't wait behind the queue. They keep assembled objects by content in `/tmp/gtasa-obj-cache` on the runners, so a run only
 assembles what's new. Objects only go in after a build has matched, and `GTASA_OBJ_CACHE` turns it on anywhere else. What `cl` compiles is kept the same
-way, in `compiled/` under that cache or in `build/compiled` without one, and a change to any header in `src/` recompiles everything. The cache
+way, in `compiled/` under that cache or in `build/compiled` without one, and a file only recompiles when it or a header it reaches
+changes. The cache
 can be deleted at any time, and is only ever slower without it.
 
 The toolchain can't be in the repository, so the zip from `tools/package-deps.py` is downloaded with
