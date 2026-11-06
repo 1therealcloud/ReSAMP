@@ -817,7 +817,6 @@ extern dummy_4E77B0:near
 extern dummy_4E78C0:near
 extern dummy_4E7920:near
 extern eventknockped_clone:near
-extern loc_6e6176:near
 extern notthis_knockoverbycarevent:near
 extern sub_4ace30:near
 extern sub_4b6cc0:near
@@ -3397,7 +3396,7 @@ dd offset ?controlSubtask@CTaskComplexLeaveAnyCar@@UAEPAVCTask@@PAVCPed@@@Z
 unk_858edc:
 db 00h,00h,016h,044h
 unk_858ee0:
-dd offset loc_6e6176
+db 076h,061h,06Eh,00h
 unk_858ee4:
 db 09Ah,099h,099h,0BEh
 unk_858ee8:

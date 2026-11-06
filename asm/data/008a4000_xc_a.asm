@@ -982,7 +982,6 @@ extern font_cpp_ctor:near
 extern gta_empty_string:byte
 extern init_MatrixLinkList:near
 extern init_buoyancy:near
-extern loc_697a75:near
 extern lodAtomicModels_init:near
 extern modelinfo_cpp:near
 extern pedAnim:byte
@@ -8088,10 +8087,9 @@ db 062h,075h,064h,064h,079h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h
 db 07h,00h,00h,00h,04h,00h,00h,00h
 dd offset buddypoorAnim
 dd offset unk_8a8210
-dd offset loc_697a75
-db 00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,075h,07Ah,069h,00h
-db 00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,07h,00h,00h,00h
-db 04h,00h,00h,00h
+db 075h,07Ah,069h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h
+db 075h,07Ah,069h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h
+db 07h,00h,00h,00h,04h,00h,00h,00h
 dd offset uziAnim
 dd offset unk_8a81d0
 db 075h,07Ah,069h,062h,061h,064h,00h,00h,00h,00h,00h,00h,00h,00h,00h,00h

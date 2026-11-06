@@ -603,8 +603,6 @@ extern aZero_1:byte
 extern aZero_2:byte
 extern aZero_4:byte
 extern gta_empty_string:byte
-extern sub_850000:near
-extern unk_b70000:byte
 public unk_8cc160
 public unk_8cc164
 public unk_8cc168
@@ -3463,17 +3461,15 @@ db 00h,00h,07Fh,00h,00h,01h,00h,00h,080h,00h,00h,01h,00h,00h,09Dh,0FFh
 db 00h,00h,00h,00h,00h,00h,00h,00h
 StatsCriminalList:
 db 0BFh,00h,00h,00h,00h,00h,0C0h,00h,00h,00h,00h,00h,0B6h,00h,00h,00h
-dd offset unk_b70000
-db 00h,00h,00h,00h,0C2h,00h,00h,00h,00h,00h,083h,00h,00h,01h,00h,00h
-db 084h,00h,00h,01h
-dd offset sub_850000
-db 00h,01h,00h,00h,09Bh,00h,00h,00h,00h,00h,0D9h,00h,00h,00h,00h,00h
-db 0DAh,00h,00h,00h,00h,00h,045h,01h,00h,01h,01h,00h,044h,01h,00h,01h
-db 01h,00h,078h,00h,00h,01h,00h,00h,079h,00h,00h,01h,00h,00h,07Ah,00h
-db 00h,01h,00h,00h,07Bh,00h,00h,01h,00h,00h,07Ch,00h,00h,01h,00h,00h
-db 07Dh,00h,03h,01h,00h,00h,081h,00h,00h,01h,00h,00h,082h,00h,00h,01h
-db 00h,00h,0D8h,00h,00h,01h,00h,00h,0B0h,00h,00h,00h,00h,00h,0B1h,00h
-db 00h,01h,00h,00h,09Dh,0FFh,00h,00h,00h,00h,00h,00h
+db 00h,00h,0B7h,00h,00h,00h,00h,00h,0C2h,00h,00h,00h,00h,00h,083h,00h
+db 00h,01h,00h,00h,084h,00h,00h,01h,00h,00h,085h,00h,00h,01h,00h,00h
+db 09Bh,00h,00h,00h,00h,00h,0D9h,00h,00h,00h,00h,00h,0DAh,00h,00h,00h
+db 00h,00h,045h,01h,00h,01h,01h,00h,044h,01h,00h,01h,01h,00h,078h,00h
+db 00h,01h,00h,00h,079h,00h,00h,01h,00h,00h,07Ah,00h,00h,01h,00h,00h
+db 07Bh,00h,00h,01h,00h,00h,07Ch,00h,00h,01h,00h,00h,07Dh,00h,03h,01h
+db 00h,00h,081h,00h,00h,01h,00h,00h,082h,00h,00h,01h,00h,00h,0D8h,00h
+db 00h,01h,00h,00h,0B0h,00h,00h,00h,00h,00h,0B1h,00h,00h,01h,00h,00h
+db 09Dh,0FFh,00h,00h,00h,00h,00h,00h
 StatsGangList:
 db 043h,01h,00h,01h,01h,00h,0EAh,00h,00h,00h,00h,00h,0EBh,00h,00h,00h
 db 00h,00h,051h,01h,00h,00h,01h,00h,0ECh,00h,00h,00h,00h,00h,0EDh,00h

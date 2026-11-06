@@ -3,7 +3,6 @@
 option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
-extern unk_b700b8:byte
 public unk_8ac160
 public unk_8ac164
 public unk_8ac174
@@ -920,9 +919,7 @@ db 01Eh,00h,00h,00h,04h,00h,00h,00h,06h,00h,00h,00h,00h,00h,00h,00h
 db 028h,00h,00h,00h
 beatsStreamIDs:
 db 0B4h,00h,0AFh,00h,0B2h,00h,0B3h,00h,0B1h,00h,0AFh,00h,0AFh,00h,0AFh,00h
-db 0AFh,00h,0B0h,00h
-dd offset unk_b700b8
-db 0B6h,00h,0B5h,00h
+db 0AFh,00h,0B0h,00h,0B8h,00h,0B7h,00h,0B6h,00h,0B5h,00h
 CAECutsceneTrackManager:
 db 00h
 unk_8ae555:

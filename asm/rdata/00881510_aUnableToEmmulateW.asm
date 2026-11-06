@@ -9,7 +9,6 @@ extern ??_R4logic_error@std@@6B@:byte
 extern ??_R4out_of_range@std@@6B@:byte
 extern ??_R4type_info@@6B@:byte
 extern DIMouseDataObjectFormat:near
-extern _eh_unwind_6293c0_0:near
 extern loc_8175e0:near
 extern loc_824708:near
 extern loc_82471c:near
@@ -2995,8 +2994,7 @@ db 068h,00h,028h,00h,028h,00h,028h,00h,028h,00h,020h,00h,020h,00h,020h,00h
 db 020h,00h,020h,00h,020h,00h,020h,00h,020h,00h,020h,00h,020h,00h,020h,00h
 db 020h,00h,020h,00h,020h,00h,020h,00h,020h,00h,020h,00h,020h,00h,048h,00h
 db 010h,00h,010h,00h,010h,00h,010h,00h,010h,00h,010h,00h,010h,00h,010h,00h
-db 010h,00h,010h,00h,010h,00h,010h,00h,010h,00h,010h,00h
-dd offset _eh_unwind_6293c0_0
+db 010h,00h,010h,00h,010h,00h,010h,00h,010h,00h,010h,00h,010h,00h,084h,00h
 db 084h,00h,084h,00h,084h,00h,084h,00h,084h,00h,084h,00h,084h,00h,084h,00h
 db 084h,00h,010h,00h,010h,00h,010h,00h,010h,00h,010h,00h,010h,00h,010h,00h
 db 081h,01h,081h,01h,081h,01h,081h,01h,081h,01h,081h,01h,01h,01h,01h,01h

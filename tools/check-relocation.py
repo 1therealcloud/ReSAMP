@@ -58,6 +58,12 @@ def padding_file(index, directory, size):
     return path
 
 
+def may_be_inside_an_object(path):
+    """Files are split at labels, and one without a real name can be an array's element, which padding would cut off."""
+    directory, name = path.split("/")
+    return directory in ("rdata", "data", "bss") and re.match(r"[0-9a-f]{8}(_unk_|_a[A-Z]|\.)", name)
+
+
 def padded_objects():
     """The link order with paddings of growing size, so no two parts of a section moved by the same distance."""
     os.makedirs(PADDING, exist_ok=True)
@@ -66,7 +72,7 @@ def padded_objects():
     counts = collections.Counter()
     for path in build.nonmatching_sources():
         directory = path.split("/")[0]
-        if directory in SEGMENTS and counts[directory] % SPACING[directory] == 0:
+        if directory in SEGMENTS and counts[directory] % SPACING[directory] == 0 and not may_be_inside_an_object(path):
             size = PADDING_SIZE * (1 + len(pads) % 7)
             pad = padding_file(len(pads), directory, size)
             pads.append(pad)

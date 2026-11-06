@@ -33,6 +33,7 @@ PSDK_LIB = os.path.join(vc7.VC7, "PLATFORMSDK", "lib")
 IMPORT_DEFINITIONS = os.path.join(ROOT, "config", "imports")
 
 CODE_SECTIONS = (".text", "_rwcseg")
+FALSE_POINTERS = os.path.join(vc7.ROOT, "build", "false-pointers.txt")
 # segment attributes per section
 SEGMENTS = {
     ".text": "byte public use32 'CODE'",
@@ -392,6 +393,10 @@ def printable(value):
     return all(0x20 <= byte < 0x7f for byte in struct.pack("<I", value)[:3])
 
 
+def number_pair(value):
+    return value & 0xff00ff00 == 0
+
+
 def hexnum(value):
     return f"0{value:X}h"
 
@@ -715,7 +720,32 @@ def main():
                     continue
                 data_pointers.add(pos)
                 inferred += 1
+    # the database and values alike take text and pairs of 16-bit numbers for addresses, and moving what they seem to
+    # point at would corrupt them. Jump tables are in code and known from the instructions using them, so they're fine
+    def false_pointer(pos):
+        if game.section(pos) in CODE_SECTIONS:
+            return False
+        value = game.dword(pos)
+        target = game.section(value)
+        function = value in labels and value not in inside and not labels[value].startswith("loc_")
+        if target in CODE_SECTIONS and not function:
+            return printable(value) or number_pair(value)
+        if not number_pair(value) or target == ".rdata":
+            return False
+        around = [pos + k for k in (-8, -4, 4, 8)]
+        numbers = [game.dword(p) for p in around if p not in data_pointers]
+        # unwind tables have a pointer every 8 bytes, with small numbers in between
+        return any(number_pair(n) and n & 0xffff and n >> 16 for n in numbers) or (
+            not value & 0xffff and len(numbers) == len(around)
+        )
+
+    false_pointers = sorted(pos for pos in data_pointers - set(game.delay_slots) if false_pointer(pos))
+    data_pointers -= set(false_pointers)
     print(f"{len(data_pointers)} data pointers, {inferred} of them inferred from their value")
+    with open(FALSE_POINTERS, "w") as f:
+        for pos in false_pointers:
+            f.write(f"{pos:x} {game.dword(pos):08x}\n")
+    print(f"{len(false_pointers)} left out, listed in {FALSE_POINTERS}")
 
     writer = Writer(game, labels)
     writer.inside, writer.starts = inside, starts

@@ -4,12 +4,9 @@ option dotname
 option casemap:none
 assume cs:nothing, ds:nothing, es:nothing, ss:nothing, fs:nothing, gs:nothing
 extern ??_GCWin32Heap@ATL@@UAEPAXI@Z_8:near
-extern CTask_86EDE0__destructor:near
-extern _ZN29CTaskComplexProstituteSolicit13CreateSubTaskEiP4CPed:near
 extern aA:byte
 extern aR:byte
 extern aType:byte
-extern loc_797274:near
 extern nullsub_192:near
 extern nullsub_193:near
 extern nullsub_194:near
@@ -125,14 +122,12 @@ extern sub_78518f:near
 extern sub_785a59:near
 extern sub_785abd:near
 extern sub_785adb:near
-extern sub_78721d:near
 extern sub_789999:near
 extern sub_789a76:near
 extern sub_789e5c:near
 extern sub_79092d:near
 extern sub_791e2c:near
 extern sub_791f82:near
-extern sub_797168:near
 extern sub_79d212:near
 extern sub_79d271:near
 extern sub_7a377b:near
@@ -1029,9 +1024,9 @@ db 073h,065h,074h,070h,00h,00h,00h,00h
 aTexldd:
 db 074h,065h,078h,06Ch,064h,064h,00h,00h
 unk_879acc:
-dd offset sub_797168+508
+db 064h,073h,079h,00h
 unk_879ad0:
-dd offset sub_78721d+327
+db 064h,073h,078h,00h
 aDp2add:
 db 064h,070h,032h,061h,064h,064h,00h,00h
 aBem:
@@ -1055,9 +1050,9 @@ db 064h,065h,066h,062h,00h,00h,00h,00h
 aDefi:
 db 064h,065h,066h,069h,00h,00h,00h,00h
 unk_879b38:
-dd offset _ZN29CTaskComplexProstituteSolicit13CreateSubTaskEiP4CPed+516
+db 064h,065h,066h,00h
 unk_879b3c:
-dd offset CTask_86EDE0__destructor+19
+db 063h,06Eh,064h,00h
 aLogp:
 db 06Ch,06Fh,067h,070h,00h,00h,00h,00h
 aExpp:
@@ -3842,7 +3837,7 @@ db 074h,079h,070h,065h,06Eh,061h,06Dh,065h,00h,00h,00h,00h
 aTypedef:
 db 074h,079h,070h,065h,064h,065h,066h,00h
 aTry:
-dd offset loc_797274
+db 074h,072h,079h,00h
 aThrow:
 db 074h,068h,072h,06Fh,077h,00h,00h,00h
 aThis:
