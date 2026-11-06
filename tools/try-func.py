@@ -106,6 +106,9 @@ class Original:
         if address in self.labels:
             return self.labels[address][0]
         i = bisect.bisect_right(self.addresses, address) - 1
+        # code that differs can make a reference look like any number
+        if i < 0:
+            return f"{address:x}, which isn't anything"
         start = self.addresses[i]
         return f"{self.labels[start][0]} + {address - start}"
 
