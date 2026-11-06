@@ -96,15 +96,14 @@ limits. `/FAs` is the listing behind `--frame`. `/Bd` and `/Bt` show the compile
 
 `cl` can't report what its optimiser decides: the messages in `C2.DLL` only work for profile-guided builds, and no switch or
 environment variable turns on the rest. So there's a patched copy of `C2.DLL` that logs each decision of the normal inliner,
-with the scores behind it. On the maintainer's machine it's in `/home/almamu/c2-study`, and anyone else can ask them how to get
-it. Its output for ordinary compiles was the same as the stock compiler's in 32 test builds without debug info, but it's only
-for finding things out: the build never uses it, and a result has to come from `try-func.py`.
+with the scores behind it. `tools/patch-c2.py` makes that copy from `deps/`, and `tools/logging-cl.py` makes it in `build/logging-cl`
+on first use and runs it. Its output for ordinary compiles was the same as the stock compiler's in 32 test builds without debug
+info, but it's only for finding things out: the build never uses it, and a result has to come from `try-func.py`.
 
-Run it from a folder of your own, with your file and its flags. The log path is relative to the folder, and it's added to,
-so delete it between runs:
+Run it with your file and its flags. The log path is relative to where you run it, and it's added to, so delete it between runs:
 
 ```sh
-/home/almamu/c2-study/run.sh /nologo /c /O2 /d2Fgout.log file.cpp
+python3 tools/logging-cl.py /nologo /c /O2 /d2Fgout.log file.cpp
 ```
 
 For RenderWare, use `/O2 /G5 /d2inlS100`. Each decision is a line:
@@ -126,8 +125,8 @@ C2LOG: caller test1 callee big go=0 cost78=156 size68=144 flags64=18ea final=-1 
 It doesn't cover register allocation or block layout, which have no trace to turn on. It hasn't been tried on game code yet, so
 say what you find in `docs/symptoms/`.
 
-Nothing from it goes in the repository: no patched binaries, addresses in `C2.DLL`, disassembly of it, or logs. What belongs here
-is the behaviour it shows, written up like anything else that's been seen.
+The patched DLL and its logs stay out of the repository, which `build/` sees to. What belongs here is the behaviour it shows,
+written up like anything else that's been seen.
 
 ## Workarounds
 
