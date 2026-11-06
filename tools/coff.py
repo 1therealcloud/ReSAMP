@@ -78,7 +78,7 @@ class Object:
         """Function symbols defined here, as {name: section index}."""
         return {
             s["name"]: s["section"] - 1 for s in self.symbols.values()
-            if s["section"] > 0 and s["storage"] == EXTERNAL and s["type"] & FUNCTION_TYPE
+            if s["section"] > 0 and s["storage"] in (EXTERNAL, STATIC) and s["type"] & FUNCTION_TYPE
             and self.sections[s["section"] - 1]["flags"] & EXECUTE
         }
 

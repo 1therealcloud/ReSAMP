@@ -65,6 +65,8 @@ class Original:
         with open(FUNCTIONS) as f:
             rows = list(csv.DictReader(f))
         self.sizes = {int(row["address"], 16): (int(row["size"]), row["name"]) for row in rows}
+        # their labels come from Android's libraries, which don't always call them what these do
+        self.libraries = {int(row["address"], 16) for row in rows if row["unit"].startswith("Libraries/")}
         self.funclets = {}
         for row in rows:
             m = FUNCLET.match(row["name"])
@@ -121,13 +123,16 @@ def follow(obj, symbol, target, where, original, targets, homes, problems):
             targets.setdefault(obj.local_name(name), target)
         compare_data(obj, home, value, target, original, targets, homes, problems)
         return
-    if targets.setdefault(name, target) != target:
-        problems.append(f"{where}: {name} went to {targets[name]:x} before, and to {target:x} here")
+    linked = obj.local_name(name) if symbol["storage"] == coff.STATIC else name
+    if targets.setdefault(linked, target) != target:
+        problems.append(f"{where}: {name} went to {targets[linked]:x} before, and to {target:x} here")
     # names that disagree mean the right bytes call the wrong function, which nothing else here can see
-    label = original.labels.get(target, [""])[0].lstrip("_")
+    labels = [label.lstrip("_") for label in original.labels.get(target, [])]
     decorated = DECORATED.match(name)
-    if label and decorated and not PLACEHOLDER.match(label) and not all(p in label for p in decorated.groups() if p):
-        problems.append(f"{where}: {name} went to {label}")
+    parts = [part for part in decorated.groups() if part] if decorated else [name.lstrip("_")]
+    if not name.startswith(build.CONSTANTS) and labels and "@" not in parts[-1] and target not in original.libraries:
+        if not any(PLACEHOLDER.match(label) or all(part in label for part in parts) for label in labels):
+            problems.append(f"{where}: {name} went to {labels[0]}")
 
 
 def compare_data(obj, index, value, address, original, targets, homes, problems):
@@ -307,6 +312,8 @@ def main():
     parser.add_argument("--accept", action="store_true")
     parser.add_argument("--draft", action="store_true")
     options = parser.parse_args()
+    if options.accept and os.path.exists(build.LINK_FAILED):
+        sys.exit("the last link failed, so its labels can't be trusted: get build.py to \"matches\" first")
     original = Original()
     matched = build.read_rows(build.MATCHED)
     targets = {}
