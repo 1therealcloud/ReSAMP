@@ -26,7 +26,17 @@ python3 tools/issues.py build/issues --update   # rewrites the ones it has, whic
 5. **Open a pull request** that references the issue, `Closes #N` once every function of the chunk matches and `Refs #N`
    otherwise. Start the title with the issue number (`#142: CEntity's position functions`), so that the list shows which
    issue each change belongs to. Draft pull requests are welcome for work in progress.
-6. **Merge it**: that's the maintainer's job.
+6. **Merge it**: that's the maintainer's job, once `verify` has passed. Fast-forward `main` to the branch and push it, rebasing
+   the branch first if `main` has moved:
+
+   ```sh
+   git switch main && git pull --ff-only
+   git merge --ff-only origin/<branch> && git push origin main
+   ```
+
+   Don't use `gh pr merge` or GitHub's buttons. They write commits under the merging account's name, which is why squash and
+   merge commits are turned off, and a rebase through GitHub still does so as the committer. A push keeps the commits as they
+   were written.
 
 ## Claims
 

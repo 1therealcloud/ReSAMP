@@ -106,4 +106,5 @@ what's next ([README](../../../docs/journal/README.md)).
 New commits, no amend, no force-push, and never commit to `main`. Start the title with the issue number (`#142: ...`). The body says which functions matched, which you left
 (one line on why each), the FAKEMATCH issues it opened and that the checks passed. `Refs #N` for part of a chunk, `Closes #N` only when every function in
 it matches. Don't write "close #N" in a sentence meaning the opposite, as GitHub closes it anyway. The `verify`
-pipeline checks the pull request, and has to pass. Merging is the maintainer's job.
+pipeline checks the pull request, and has to pass. Merging is the maintainer's job, and if you're asked to do it, follow
+[docs/workflow.md](../../../docs/workflow.md#taking-a-chunk): never `gh pr merge`.
