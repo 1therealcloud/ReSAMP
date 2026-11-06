@@ -5,15 +5,21 @@ on this project. Add to it as you learn, and don't add what you haven't seen hap
 
 ## How it works
 
-The executable is built from `asm/`, one file per function, and always matches. Translated code goes in `src/` and is
-never linked in: it's compiled on its own and compared against the original, so the build can't be broken by it, and
-there's no non-matching build. The game doesn't need to be able to move, and it can't: nothing checks that it does.
+The executable is built from `asm/`, one file per function. A function that matches replaces its asm: `cl` compiles
+`src/`, and GNU `ld` puts the function at its place through a linker script generated from `config/link.txt`, so asm
+leaves one function at a time and the build is the proof. ML and `cl` are the original ones, so the code is what it always
+was, and only the linker isn't. It has to be `ld`: Microsoft's has no way to place one function or to give it another name.
 
-A function counts as matched once it's in `config/matched.csv`, which `tools/try-func.py --accept` writes and the
-pipeline checks again with `--all`. A file's asm can leave once all of that file matches.
+Everything lives in `src/`, matching or not. Files go by their unit in `config/functions.csv`: `Game/Core/Entity.cpp` is
+`src/Game/Core/Entity.cpp`, and `RenderWare/src/bacamera.cpp` is `src/RenderWare/src/bacamera.c`, as RenderWare is C.
 
-Files go by their unit in `config/functions.csv`: `Game/Core/Entity.cpp` is `src/Game/Core/Entity.cpp`, and
-`RenderWare/src/bacamera.cpp` is `src/RenderWare/src/bacamera.c`, as RenderWare is C.
+- **Matching** functions are linked into both builds.
+- **Drafts** are working code that doesn't match yet, linked only by `build.py --nonmatching`, while the matching build
+  keeps their asm.
+- **Anything else** in a file isn't linked at all, so a half-written function can sit there as long as the file compiles.
+
+`config/matched.csv` says which is which. `config/aliases.csv` has what compiled code calls what's still in asm, and
+`config/labels.csv` what asm calls what's now compiled. `try-func.py` writes all three.
 
 ## The loop
 
@@ -21,7 +27,9 @@ Files go by their unit in `config/functions.csv`: `Game/Core/Entity.cpp` is `src
 python3 tools/build.py                                     # once, for the original's bytes: must end in "matches"
 python3 tools/try-func.py src/Game/Core/Entity.cpp         # lists what it compiled to, with their decorated names
 python3 tools/try-func.py src/Game/Core/Entity.cpp 403e90 --symbol '?Foo@CEntity@@QAEXXZ'
-python3 tools/try-func.py src/Game/Core/Entity.cpp 403e90 --symbol '?Foo@CEntity@@QAEXXZ' --accept
+python3 tools/try-func.py src/Game/Core/Entity.cpp 403e90 --symbol '?Foo@CEntity@@QAEXXZ' --accept   # takes its asm away
+python3 tools/try-func.py src/Game/Core/Entity.cpp 403e90 --symbol '?Foo@CEntity@@QAEXXZ' --draft    # or keeps it as a draft
+python3 tools/build.py                                     # must still end in "matches"
 ```
 
 The comparison shows where the code differs, side by side, ours on the left. Bytes have to be the same other than what
@@ -32,6 +40,21 @@ the linker fills in, and that's checked too:
   calling the wrong function can't pass for the right one, though the bytes are the same;
 - the listing at the end shows where each reference went. Read it: a placeholder label like `sub_4087E0` has no name to
   be checked against, so that one is on you.
+
+## Non-matching builds
+
+```sh
+python3 tools/build.py --nonmatching    # build/gta_sa_nonmatching.exe, with the drafts in
+python3 tools/check-relocation.py       # proves the game can move, against the original
+python3 tools/playtest.py build/gta_sa_nonmatching.exe
+```
+
+Sections go wherever they fit here, so drafts can be any size. `--draft` can't tell what a function's references are from
+bytes that don't match, so the link stops at what's missing: add those to `config/aliases.csv` by hand, as `name,label`.
+
+Moving code has broken things that a byte comparison can't see, so play a draft and look at what it does. A false pointer
+moves just like a real one, and CJ once disappeared with no fault at all. `tools/gen-asm.py` lists the values it refused
+to take for pointers in `build/false-pointers.txt`.
 
 ## Compiler
 
@@ -58,18 +81,27 @@ VS.NET 2002: `cl` 13.00.9466, with `/O2 /Gy /GX /MT`, which `try-func.py` passes
 `cl` decorates as `?RequestModel@CStreaming@@SAXHH@Z`. `try-func.py` lists the decorated ones. Nothing has to be renamed
 for a comparison, as it goes by address.
 
-## What can't be matched yet
+## Exception handling
 
-- **Exception handling.** A function using `__ehhandler$...` (one with a `try`, or with a local that has a destructor)
-  has funclets and tables elsewhere in the executable, which the tool can't compare. It refuses to accept those. Leave
-  them for now and say so in the pull request.
-- **Layout.** The tool looks at one function at a time, so the order of functions in a file isn't checked.
+A function with a `try`, or a local with a destructor, comes with funclets in `.text$x` and a table in `.xdata$x`, which
+the executable keeps far from the function. `try-func.py` compares all three and the build places the funclets. The table
+stays in `asm/rdata`, as it's mixed with other data, and the funclets are pointed at it. `new` is enough to get all this:
+the compiler has to free the memory if the constructor throws.
+
+## What can't be checked yet
+
+- **Vtables.** A reference to one only has its size and plain bytes compared, as each entry is a relocation.
+- **Order.** Each function is placed on its own, so the order of functions in a file doesn't matter here.
+- **Data.** Only code gets translated for now, so don't define globals in `src/`: they'd add to `.data` and break the
+  match.
 
 ## Things that look like bugs and aren't
 
 - `python3 tools/playtest.py` can stick on a loading screen on any build, the original too. It's the game's own race:
   `CdStreamSync` tests `sectors` and then sets `waiting`, while `StreamReaderThread` clears `sectors` and then tests
   `waiting`. The main thread in `CdStreamSync` and the reader in its semaphore wait mean that's what happened.
+- Wine sometimes fails to start `cl` right as another of its programs ends, with `ShellExecuteEx failed`. `build.py`
+  tries again.
 - `ML.EXE` starts a process per file at once, so what `tools/vc7.py` runs is `BATCH * JOBS` processes of about 9 MB each.
   Raise those and it'll run out of memory on the runners, which have 8 GB.
 

@@ -9,8 +9,9 @@ has how it's done.
 
 - **Sources.** Code and data may only be copied from the Android decompilation and its migrated IDA database. Everything
   else comes from reversing this binary. Don't look at other GTA decompilations or reimplementations.
-- **Only what matches counts.** `tools/try-func.py` has to accept a function, and `tools/build.py` has to end in `matches`.
-  Drafts that don't match stay on your branch or in `wip/`, with a first comment saying what's left.
+- **The build has to match.** `tools/build.py` has to end in `matches` on every commit. A function counts once
+  `tools/try-func.py --accept` takes it. Code that works but doesn't match yet is a `--draft`, with a comment saying what
+  differs: it stays in `src/` and goes in the non-matching build.
 - **Names stay honest.** A placeholder is better than a guess.
 
 ## Claiming work

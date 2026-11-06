@@ -7,21 +7,24 @@
 A byte-matching decompilation of *Grand Theft Auto: San Andreas* 1.0 for PC, using the compact executable as its base.
 
 This repository doesn't contain the game: you need your own copy to play what it builds. The executable's disassembly
-is tracked in `asm/`, split by function, and rebuilds it byte for byte. Translated functions go in `src/`, and count once
-they're proven to compile to the original's bytes. Only the game's code and RenderWare get decompiled: libraries are
-imported where they can be found.
+is tracked in `asm/`, split by function, and rebuilds it byte for byte. Functions leave `asm/` one at a time as they're
+translated to C++ in `src/`, and a linker script puts them in their place. Only the game's code and RenderWare get
+decompiled: libraries are imported where they can be found.
 
 ## Building
 
 ```sh
 direnv allow                       # or devenv shell
 python3 tools/build.py             # must end with "matches"
+python3 tools/build.py --nonmatching
 ```
 
-The build needs VS.NET 2002 and the SDKs in `deps/` (`tools/extract-deps.sh`, or the zip from `tools/package-deps.py`).
-It runs them directly on Windows and through wine elsewhere, and doesn't need the game.
+The build needs VS.NET 2002 and the SDKs in `deps/` (`tools/extract-deps.sh`, or the zip from `tools/package-deps.py`),
+which it runs directly on Windows and through wine elsewhere, and `i686-w64-mingw32-ld` from binutils on the `PATH`. It
+doesn't need the game.
 
-`tools/playtest.py` plays a build with scripted keys and takes screenshots.
+`tools/check-relocation.py` proves the game can move, and `tools/playtest.py` plays a build with scripted keys. Check what
+it shows: a byte match can't tell whether moved code still works, and a build can look fine with no faults.
 
 ## Contributing
 
@@ -40,10 +43,10 @@ A large part of this project's work (the tools, the decompilation setup and the 
 coding agents (Claude Code), under human supervision and review. That's the main way the project makes progress and it's
 expected to stay that way. What follows from it:
 
-- **Nothing is trusted on the AI's say-so.** A function counts as decompiled only when the pipeline has proven it compiles
-  to the original's bytes, whoever (or whatever) wrote it.
+- **Nothing is trusted on the AI's say-so.** A function counts as decompiled only when a clean build rebuilds the
+  executable byte-identical with it, whoever (or whatever) wrote it.
 - **Contributions from AI-assisted work are welcome**, including with your own AI tooling, as long as they meet the same
-  standard: the proof passes, and nothing is presented as more certain than it is. [CONTRIBUTING.md](CONTRIBUTING.md) and
+  standard: the executable stays byte-identical, and nothing is presented as more certain than it is. [CONTRIBUTING.md](CONTRIBUTING.md) and
   [docs/decompiling.md](docs/decompiling.md) are written so that a fresh agent session (or a person) has the context it needs.
 - **Names stay honest.** A placeholder (`sub_7A71CB`, `unk_8D6410`, `m_04`) is a valid name. Replace it only when the
   meaning is clear; an invented name is worse than a placeholder.

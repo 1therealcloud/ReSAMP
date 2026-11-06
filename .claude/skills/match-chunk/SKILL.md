@@ -24,8 +24,8 @@ Run `python3 tools/build.py` once and check it ends in `matches`. It needs `deps
 gh issue view <N> --json title,body,comments
 ```
 
-The body lists the functions with their address and size. It's a snapshot: a function in `config/matched.csv` is already
-done, so skip it. Read the comments, and leave alone anything someone else has claimed.
+The body lists the functions with their address and size. It's a snapshot: a function in `config/matched.csv` as `matching`
+is already done, so skip it. Read the comments, and leave alone anything someone else has claimed.
 
 ## 2. Claim it
 
@@ -50,22 +50,26 @@ For each function:
    python3 tools/try-func.py src/<unit> <address> --symbol '<decorated>'
    ```
 4. Read the listing of where each reference went, as a placeholder label can't be checked for you.
-5. `--accept` it, which adds it to `config/matched.csv`.
+5. `--accept` it, which takes its asm away and has the build link it in its place. Then `python3 tools/build.py --link-only`
+   has to end in `matches`.
 
 A failed compile is reported as a failure: never trust a result from one.
 
-If it won't match after real effort, or uses exception handling (`__ehhandler$`, which the tool refuses for now), leave it
-out of `config/matched.csv`, keep the draft in `wip/<unit>` with a first comment saying what differs, and move on. If you
-don't understand what it does, leave it alone and say so. Don't bend the code into nonsense to reach a match: a workaround
-that contradicts what the code means needs a comment saying why.
+If it won't match after real effort but you understand it, record it with `--draft`, with a comment saying what differs,
+and move on. It stays in `src/`, the asm stays too, and `--nonmatching` builds use it, so check it still links:
+`python3 tools/build.py --nonmatching --link-only` (what it says is missing goes in `config/aliases.csv`, as `name,label`). If
+you don't understand what it does, leave it alone and say so. Don't bend the code into nonsense to reach a match: a
+workaround that contradicts what the code means needs a comment saying why.
 
 Names: use Android's where it has them, and keep a placeholder otherwise. Never invent one.
 
 ## 4. Verify
 
 ```sh
-python3 tools/build.py          # must end in "matches"
-python3 tools/try-func.py --all # everything in config/matched.csv, clean
+python3 tools/build.py                    # must end in "matches"
+python3 tools/try-func.py --all           # everything accepted still compares clean
+python3 tools/build.py --nonmatching      # the drafts link
+python3 tools/check-relocation.py         # if you added drafts: the game still moves
 python3 tools/report.py --summary
 ```
 
