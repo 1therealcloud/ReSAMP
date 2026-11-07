@@ -28,6 +28,8 @@ enum ModelInfoType
 
 // m_flags bits, as Android has them
 #define MI_HAS_BEEN_PRERENDERED 0x1
+#define MI_DRAW_ADDITIVE 0x4
+#define MI_DONT_WRITE_ZBUFFER 0x8
 #define MI_IS_LOD 0x20
 #define MI_IS_BACKFACE_CULLED 0x40
 #define MI_OWNS_COLMODEL 0x80
@@ -55,6 +57,8 @@ public:
     float GetLodDistance() { return m_lodDistance * TheCamera.LODDistMultiplier; }
     float GetLodDistanceUnscaled() { return m_lodDistance; }
     void SetLodDistance(float dist) { m_lodDistance = dist; }
+    uint32 GetDrawAdditive() { return m_flags & MI_DRAW_ADDITIVE; }
+    uint32 GetDontWriteZBuffer() { return m_flags & MI_DONT_WRITE_ZBUFFER; }
     uint32 GetIsLod() { return m_flags & MI_IS_LOD; }
     void SetIsLod(uint32 lod)
     {
