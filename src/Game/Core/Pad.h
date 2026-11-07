@@ -56,6 +56,7 @@ public:
     int16 m_bPedWalk;
     int16 m_bVehicleMouseLook;
     int16 m_bRadioTrackSkip;
+    bool8 CheckForInput();
 };
 
 // 0x270 bytes: CPad::OldKeyState is at 0xb72f20 and NewKeyState at 0xb73190
@@ -155,6 +156,9 @@ public:
     }
     // Android's reads its touch library: PC's reads the keyboard state (CPad__isStandardKeyJustPressed, 0x4d59b0)
     bool GetKeyJustDown(char key) { return NewKeyState.kAscii[(uint8)key] && !OldKeyState.kAscii[(uint8)key]; }
+    // PC only: the names are the asm's labels
+    int32 isMenuKeyJustPressed();
+    int32 IsTabJustPressed();
     static CPad *GetPad(int32 nPadNumber);
     CPad();
     void SetDrunkInputDelay(Int32 Delay);
