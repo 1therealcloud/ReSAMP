@@ -179,6 +179,9 @@ public:
     bool GetIsTypeBuilding() const { return m_info.nType == ENTITY_TYPE_BUILDING; }
     bool GetIsTypePed() const { return m_info.nType == ENTITY_TYPE_PED; }
     bool GetIsTypeObject() const { return m_info.nType == ENTITY_TYPE_OBJECT; }
+    bool GetIsTypeDummy() const { return m_info.nType == ENTITY_TYPE_DUMMY; }
+    uint16 GetScanCode() const { return m_nScanCode; }
+    void SetScanCode(uint16 code) { m_nScanCode = code; }
     void RegisterReference(CEntity **ppAddress);
     void ProcessLightsForEntity();
     bool GetIsOnScreen();
