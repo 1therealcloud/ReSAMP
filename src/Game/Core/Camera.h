@@ -221,6 +221,8 @@ public:
     void SetZoomValueCamStringScript(Int16 ZoomVal);
     int GetScreenFadeStatus();
     float CalculateGroundHeight(uint32 nBoundBoxPos);
+    void SetNewPlayerWeaponMode(Int16 Mode, Int16 MinZoom, Int16 MaxZoom);
+    void ClearPlayerWeaponMode();
 };
 
 extern CCamera TheCamera;
