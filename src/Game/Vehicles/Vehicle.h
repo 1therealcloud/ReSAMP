@@ -192,7 +192,9 @@ public:
     UInt8 BombOnBoard : 3;  // 0x4a8
     UInt8 OverrideLights : 2;
     UInt8 WinchType : 2;
-    uint8 _pad4a9[0xb];  // 0x4a9: not declared yet
+    uint8 _pad4a9[0x2];  // 0x4a9: not declared yet
+    UInt8 AmmoInClip;  // 0x4ab
+    uint8 _pad4ac[0x8];  // 0x4ac: not declared yet
     uint8 m_nCurrentGear;  // 0x4b4
     uint8 _pad4b5[0xb];  // 0x4b5: not declared yet
     float m_nHealth;  // 0x4c0
@@ -332,6 +334,7 @@ public:
         mat.yz = 0.0f;
         mat.zz = 1.0f;
     }
+    void DoBoatSplashes(float fBuoyancy);
     void SetEngineOn(bool bValue)
     {
         if (!m_nVehicleFlags.bEngineBroken)
