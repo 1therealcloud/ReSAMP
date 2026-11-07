@@ -191,6 +191,8 @@ public:
     float GetDistanceFromCentreOfMassToBaseOfModel();
     void SetLod(CEntity *pEntity) { m_pLod = pEntity; }
     CEntity *GetLod() { return m_pLod; }
+    int32 GetLodIndex() { return (int32)m_pLod; }
+    void AddLodChild() { numLodChildren++; }
     void GetBoundCentre(CVector &centre) const;
     bool IsEntityOccluded();
     uint8 GetNumLodChildren() { return numLodChildren; }

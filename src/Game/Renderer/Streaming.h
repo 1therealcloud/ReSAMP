@@ -63,6 +63,9 @@ public:
     static void RemoveModel(int32 index);
     static bool ms_disableStreaming;
     static bool IsStreamingDisabled() { return ms_disableStreaming; }
+    static void RequestIpl(int32 index, int32 flags) { RequestModel(index + RESOURCE_ID_IPL, flags); }
+    static void RemoveIpl(int32 index) { RemoveModel(index + RESOURCE_ID_IPL); }
+    static uint32 GetIplFlags(int32 index) { return GetModelFlags(index + RESOURCE_ID_IPL); }
     static bool HasModelLoaded(int32 index) { return ms_aInfoForModel[index].GetStatus() == STREAMING_LOADED; }
     static void RequestCollisionModels(int32 index, int32 flags) { RequestModel(index + RESOURCE_ID_COL, flags); }
     static void RemoveCollisionModels(int32 index) { RemoveModel(index + RESOURCE_ID_COL); }

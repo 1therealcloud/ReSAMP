@@ -70,6 +70,7 @@ public:
     class CFire *m_pFire;  // 0x164
     uint8 _pad168[0x8];  // 0x168: not declared yet
     CDummyObject *m_pRelatedDummy;  // 0x170
+    CDummyObject *GetRelatedDummy() { return m_pRelatedDummy; }
     uint8 _pad174[0x8];  // 0x174: not declared yet
 
     static int16 nNoTempObjects;
