@@ -290,6 +290,8 @@ public:
     static CScriptResourceManager ScriptResourceManager;
     static CStreamedScripts StreamedScripts;
     static void RemoveThisPed(CPed *pPed);
+    static void ScriptDebugLine3D(float x1, float y1, float z1, float x2, float y2, float z2, UInt32 Colour1,
+                                  UInt32 Colour2);
     static intro_text_line IntroTextLines[];
     static UInt16 NumberOfIntroTextLinesThisFrame;
     static CScriptsForBrains ScriptsForBrains;
@@ -297,6 +299,9 @@ public:
     static uint8 ScriptSpace[];
     static connect_lods_objects ScriptConnectLodsObjects[10];
     static Bool8 bPlayerIsOffTheMap;
+    static Bool8 HideAllFrontEndMapBlips;
+    static Bool8 DbgFlag;
+    static UInt8 RadarZoomValue;
     static Bool8 bEnableCraneRaise;
     static Bool8 bEnableCraneLower;
     static Bool8 bEnableCraneRelease;
