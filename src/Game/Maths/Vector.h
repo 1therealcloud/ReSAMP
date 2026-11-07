@@ -22,6 +22,7 @@ public:
 
     void Normalise();
     void FromMultiply(const CMatrix &m, const CVector &v);
+    float NormaliseAndMag();
 
     float Magnitude() const { return CMaths::Sqrt(MagnitudeSqr()); }
     float Magnitude2D() const { return CMaths::Sqrt(x * x + y * y); }
@@ -68,6 +69,12 @@ public:
         x = a.x - b.x;
         y = a.y - b.y;
         z = a.z - b.z;
+    }
+    void FromMultiply(const CVector &a, const float f)
+    {
+        x = a.x * f;
+        y = a.y * f;
+        z = a.z * f;
     }
 };
 

@@ -20,6 +20,7 @@ public:
     CVector &GetTranslate() { return m_translate; }
     float GetHeading() const { return m_heading; }
     void SetHeading(float heading) { m_heading = heading; }
+    CVector GetRight() const { return CVector(CMaths::Cos(m_heading), CMaths::Sin(m_heading), 0.0f); }
     CVector GetForward() const { return CVector(-CMaths::Sin(m_heading), CMaths::Cos(m_heading), 0.0f); }
     void UpdateMatrix(CMatrix *pMatrix) const;
     void UpdateRwMatrix(RwMatrix *pMatrix) const;
@@ -38,6 +39,7 @@ public:
     CVector &GetPosition() { return m_pMat ? m_pMat->GetTranslate() : m_transform.GetTranslate(); }
     float GetHeading() const { return m_pMat ? CMaths::ATan2(-m_pMat->xy, m_pMat->yy) : m_transform.GetHeading(); }
     void AllocateMatrix();
+    CVector GetRight() const { return m_pMat ? *(CVector *)&m_pMat->xx : m_transform.GetRight(); }
     CVector GetForward() const
     {
         if (m_pMat)
