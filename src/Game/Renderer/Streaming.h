@@ -82,6 +82,7 @@ public:
     static void *ms_pStreamingBuffer;
     static uint32 ms_streamingBufferSize;
     static void SetModelIsDeletable(int32 index);
+    static void SetMissionDoesntRequireScript(int32 index) { SetMissionDoesntRequireModel(index + RESOURCE_ID_SCM); }
     static int32 AddImageToList(const char *pImageName, bool bRegisterFiles);
     static void RemoveAnimations(int32 index) { RemoveModel(index + RESOURCE_ID_IFP); }
     static void SetAnimationsAreDeletable(int32 index) { SetModelIsDeletable(index + RESOURCE_ID_IFP); }
