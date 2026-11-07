@@ -149,6 +149,9 @@ public:
     void ProcessCarWheelPair(int32 nWheel1, int32 nWheel2, float fSteerAngle, CVector *aWheelSpeeds,
                              CVector *aWheelOffsets, float fAdhesiveScalar, float fDriveForce, float fFrictionForce,
                              bool bFrontWheels);
+    void FixTyre(eWheels tyre);
+    void FixDoor(int32 index, eDoors iDoor);
+    void FixPanel(int32 index, ePanels iPanel);
     void SetDoorDamage(eDoors DoorID, bool bDontSpawnStuff);
     void SetBumperDamage(ePanels PanelID, bool bDontSpawnStuff);
     void SetPanelDamage(ePanels PanelID, bool bDontSpawnStuff);

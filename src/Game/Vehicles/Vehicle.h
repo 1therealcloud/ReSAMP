@@ -122,7 +122,9 @@ public:
         UInt8 bDontSetColourWhenRemapping : 1;
     };
     CVehicleFlags m_nVehicleFlags;  // 0x428: 60 bits, bEngineBroken being bit 1 of 0x42d (CRemote)
-    uint8 _pad430[0x30];  // 0x430: not declared yet
+    uint8 _pad430[0xa];  // 0x430: not declared yet
+    Int16 m_upgrades[15];  // 0x43a
+    uint8 _pad458[0x8];  // 0x458: not declared yet
     CPed *pDriver;  // 0x460
     uint8 _pad464[0x28];  // 0x464: not declared yet
     CEntity *pEntityWeAreOnForVisibilityCheck;  // 0x48c
@@ -214,6 +216,9 @@ public:
 
     int32 GetBaseVehicleType() const { return m_baseVehicleType; }
     int32 GetVehicleType() const { return m_vehicleType; }
+    int32 AddVehicleUpgrade(int32 modelId);
+    void RemoveVehicleUpgrade(int32 modelId);
+    void SetupUpgradesAfterLoad();
     bool GetIsLawEnforcer() const { return m_nVehicleFlags.bIsLawEnforcer; }
     Bool8 IsLawEnforcementVehicle() const;
     void ChangeLawEnforcerState(Bool8 NewState);

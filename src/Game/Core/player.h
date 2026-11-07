@@ -4,6 +4,7 @@
 #include "dma.h"
 #include "../Maths/Vector.h"
 
+class CPedClothesDesc;
 class CPlayerPed;
 class CTrain;
 class CVehicle;
@@ -44,7 +45,8 @@ public:
     bool FastReload;  // 0x14d
     bool FireProof;  // 0x14e
     UInt8 MaxHealth;  // 0x14f
-    uint8 _pad150[0x40];  // 0x150: MaxArmour and the rest, not declared yet
+    UInt8 MaxArmour;  // 0x150
+    uint8 _pad151[0x3f];  // 0x151: not declared yet
     void Clear();
     void DeletePlayerSkin();
 };
