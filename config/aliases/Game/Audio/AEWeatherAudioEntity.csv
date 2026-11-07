@@ -3,7 +3,6 @@ name,label
 ?AEAudioHardware@@3VCAEAudioHardware@@A,AEAudioHardware
 ?AESoundManager@@3VCAESoundManager@@A,AESoundManager
 ?AreSoundsOfThisEventPlayingForThisEntity@CAESoundManager@@QAEFFPAVCAEAudioEntity@@@Z,_ZN15CAESoundManager40AreSoundsOfThisEventPlayingForThisEntityEsP14CAEAudioEntity
-?CamNoRain@CCullZones@@SA_NXZ,_ZN10CCullZones9CamNoRainEv
 ?DoSoundsSwitchThisFrame@CAETwinLoopSoundEntity@@QAEEXZ,dummy_4F2CA0
 ?GetRandomNumberInRange@CAEAudioUtility@@SAMMM@Z,_ZN15CAEAudioUtility22GetRandomNumberInRangeEff
 ?Initialise@CAESound@@QAEXFFPAVCAEAudioEntity@@VCVector@@MMMMEGMF@Z,_ZN8CAESound10InitialiseEssP14CAEAudioEntity7CVectorffffhtfs
@@ -12,7 +11,6 @@ name,label
 ?LightningDuration@CWeather@@2IA,unk_c812c4
 ?LoadSoundBank@CAEAudioHardware@@QAEXGF@Z,_ZN16CAEAudioHardware13LoadSoundBankEts
 ?PlayTwinLoopSound@CAETwinLoopSoundEntity@@QAEXVCVector@@MMMMG@Z,sub_4f2cb0
-?PlayerNoRain@CCullZones@@SA_NXZ,_ZN10CCullZones12PlayerNoRainEv
 ?Rain@CWeather@@2MA,_ZN8CWeather4RainE
 ?RequestNewSound@CAESoundManager@@QAEPAVCAESound@@PAV2@@Z,_ZN15CAESoundManager15RequestNewSoundEP8CAESound
 ?ResolveProbability@CAEAudioUtility@@SAEM@Z,_ZN15CAEAudioUtility18ResolveProbabilityEf

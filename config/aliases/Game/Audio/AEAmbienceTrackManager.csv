@@ -1,7 +1,6 @@
 name,label
 ?AEAudioHardware@@3VCAEAudioHardware@@A,AEAudioHardware
 ?AudioEngine@@3VCAudioEngine@@A,AudioEngine
-?CamNoRain@CCullZones@@SA_NXZ,_ZN10CCullZones9CamNoRainEv
 ?DisableBassEq@CAEAudioHardware@@QAEXXZ,_ZN16CAEAudioHardware13DisableBassEqEv
 ?FindMostFavoriteRadioStation@CStats@@SAHXZ,_ZN6CStats28FindMostFavoriteRadioStationEv
 ?FrontEndMenuManager@@3VCMenuManager@@A,FrontEndMenuManager
@@ -15,7 +14,6 @@ name,label
 ?LaRiotsActiveHere@CGameLogic@@SA_NXZ,_ZN10CGameLogic17LaRiotsActiveHereEv
 ?Magnitude@CVector@@QBEMXZ,CVector__Magnitude
 ?PlayTrack@CAEAudioHardware@@QAEXIHID_N0@Z,sub_4d8f10
-?PlayerNoRain@CCullZones@@SA_NXZ,_ZN10CCullZones12PlayerNoRainEv
 ?ReportFrontendAudioEvent@CAudioEngine@@QAEXHMM@Z,_ZN12CAudioEngine24ReportFrontendAudioEventEiff
 ?Sandstorm@CWeather@@2MA,unk_c812f4
 ?SetChannelFlags@CAEAudioHardware@@QAEXFGF@Z,_ZN16CAEAudioHardware15SetChannelFlagsEsts

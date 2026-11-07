@@ -119,6 +119,7 @@ public:
     uint8 _pad890[0xd0];  // 0x890: not declared yet
     CCamPathSplines m_arrPathArray[4];  // 0x960
     Bool8 Get_Just_Switched_Status();
+    CVector *GetGameCamPosition();
     void DeleteCutSceneCamDataMemory();
     void LoadPathSplines(int32 fid);
     void RestoreWithJumpCut();

@@ -10,4 +10,5 @@ public:
     void SetWantedLevel(Int32 NewLevel);
     void MakeChangesForNewWeapon(eWeaponType Type);
     void ClearWeaponTarget();
+    void SetWantedLevelNoDrop(Int32 NewLevel);
 };
