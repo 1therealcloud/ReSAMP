@@ -172,7 +172,11 @@ public:
         int32 index = (StorageType *)pPtr - m_aStorage;
         if (index < 0 || index >= m_nSize)
             return false;
-        return !GetIsFree(index);
+        // an if, where Android returns !GetIsFree(index): CPool<CBuilding>'s copy (404050) is shr al, 7; not al; and al, 1,
+        // which only this gives (the ! folds into (~flags) >> 7), and IsBuildingPointerValid's test is then a js on the flags
+        if (GetIsFree(index))
+            return false;
+        return true;
     }
     void SetCanDealWithNoMemory(bool b) { m_bDealWithNoMemory = b; }
 protected:
