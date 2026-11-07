@@ -102,7 +102,7 @@ name,label
 ?SetupDamageAfterLoad@CPlane@@UAEXXZ,_ZN6CPlane20SetupDamageAfterLoadEv
 ?SetupLighting@CVehicle@@UAE_NXZ,_ZN8CVehicle13SetupLightingEv
 ?SetupSuspensionLines@CAutomobile@@UAEXXZ,_ZN11CAutomobile20SetupSuspensionLinesEv
-?SpawnFlyingComponent@CAutomobile@@QAEXHI@Z,_ZN11CAutomobile20SpawnFlyingComponentEij
+?SpawnFlyingComponent@CAutomobile@@QAEPAVCPhysical@@HI@Z,_ZN11CAutomobile20SpawnFlyingComponentEij
 ?SpecialEntityCalcCollisionSteps@CVehicle@@UAEEAA_N0@Z,_ZN8CVehicle31SpecialEntityCalcCollisionStepsERbS0_
 ?SpecialEntityPreCollisionStuff@CVehicle@@UAEXPAVCPhysical@@_NAA_N222@Z,_ZN8CVehicle30SpecialEntityPreCollisionStuffEP9CPhysicalbRbS2_S2_S2_
 ?StartFire@CFireManager@@QAEPAVCFire@@PAVCEntity@@0MEIC@Z,_ZN12CFireManager9StartFireEP7CEntityS1_fhja

@@ -221,7 +221,8 @@ public:
     uint8 m_bLightOnFL : 1;
     uint8 m_bLightOnRR : 1;
     uint8 m_bLightOnRL : 1;
-    uint8 _pad585[0x7];  // 0x585: not declared yet
+    uint8 _pad585[0x3];  // 0x585: not declared yet
+    RwTexture *pCustomPlateTexture;  // 0x588
     float fSteer;  // 0x58c
     int32 m_baseVehicleType;  // 0x590
     int32 m_vehicleType;  // 0x594
