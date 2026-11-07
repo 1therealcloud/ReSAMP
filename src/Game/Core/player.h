@@ -86,6 +86,7 @@ public:
     RwTexture *m_pSkinTexture;  // 0x184
     uint8 _pad188[0x8];  // 0x188: not declared yet
     void Clear();
+    void MakePlayerSafe(bool bSafeState, float ExtinguishRange);
     void DeletePlayerSkin();
     void CancelPlayerEnteringCars(CVehicle *pVehicle);
     bool Save();

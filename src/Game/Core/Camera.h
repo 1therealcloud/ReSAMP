@@ -234,6 +234,20 @@ public:
     float CalculateGroundHeight(uint32 nBoundBoxPos);
     void SetNewPlayerWeaponMode(Int16 Mode, Int16 MinZoom, Int16 MaxZoom);
     void ClearPlayerWeaponMode();
+    // From the DWARF: an anonymous enum in the original's CCamera (Camera.h line 457), Fade's OutOrIn
+    enum
+    {
+        FADE_OUT,
+        FADE_IN,
+    };
+    UInt32 GetCutSceneFinishTime();
+    float GetPositionAlongSpline();
+    void SetNearClipScript(float NearClipValue);
+    void FinishCutscene();
+    void SetWideScreenOn();
+    void SetWideScreenOff();
+    void SetCamCutSceneOffSet(const CVector &CamCutSceneOffset);
+    void TakeControlWithSpline(Int16 CamSwitchStyle);
 };
 
 extern CCamera TheCamera;

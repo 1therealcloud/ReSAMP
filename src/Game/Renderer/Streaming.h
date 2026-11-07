@@ -109,6 +109,12 @@ public:
     static void RemoveUnusedModelsInLoadedList();
     static void LoadSceneCollision(const CVector &vecPosition);
     static void LoadScene(const CVector &vecPosition);
+    static void EnableStreaming() { ms_disableStreaming = false; }
+    static void RequestSpecialModel(int32 index, const char *pName, int32 flags);
+    static void StreamZoneModels(const CVector &posn);
+    static void LoadInitialVehicles();
+    static void SetLoadVehiclesInLoadScene(bool bLoad);
+    static void ForceLayerToRead(int32 layer);
     static void RemoveCurrentZonesModels();
     static bool RemoveLoadedVehicle();
     static void LoadInitialWeapons();

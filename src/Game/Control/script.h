@@ -175,6 +175,15 @@ struct script_unique_thing_struct
 #define SCRIPT_THING_DECISION_MAKER 7  // CDecisionMakerTypes
 #define SCRIPT_THING_PED_GROUP 8  // CPedGroups
 
+// Partial: declarations are added as decompiled units need them
+#define SCRIPT_RESOURCE_MODEL 2  // a model index
+
+class CScriptResourceManager
+{
+public:
+    Bool8 HasResourceBeenRequested(Int32 Index, UInt32 Type);
+};
+
 class CTheScripts
 {
 public:
@@ -185,6 +194,7 @@ public:
     static script_searchlight_struct ScriptSearchLightArray[8];
     static script_checkpoint_struct ScriptCheckpointArray[20];
     static script_unique_thing_struct ScriptSequenceTaskArray[];
+    static CScriptResourceManager ScriptResourceManager;
     static intro_text_line IntroTextLines[];
     static UInt16 NumberOfIntroTextLinesThisFrame;
     static CScriptsForBrains ScriptsForBrains;
