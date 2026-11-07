@@ -23,4 +23,5 @@ public:
     static void FilterFX_RestoreDayNightBalance();
     static void NightVisionSetLights();
     static void InfraredVisionSetLightsForDefaultObjects();
+    static void DoScreenModeDependentInitializations();
 };

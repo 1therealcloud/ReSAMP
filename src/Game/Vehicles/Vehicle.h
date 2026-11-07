@@ -71,6 +71,8 @@ class CVehicle : public CPhysical
 {
 public:
     static bool ms_forceVehicleLightsOff;
+    static bool m_bEnableMouseSteering;
+    static bool m_bEnableMouseFlying;
     static void Shutdown();
     CAEVehicleAudioEntity m_VehicleAudioEntity;  // 0x138
     tHandlingData *pHandling;  // 0x384
