@@ -153,6 +153,7 @@ public:
     void EnableControlsPedCode() { DisablePlayerControls &= ~0x8; }
     void EnableControlsPhones() { DisablePlayerControls &= ~0x40; }
     void EnableControlsShortCut() { DisablePlayerControls &= ~0x100; }
+    bool ShockButtonRJustDown() { return NewState.ShockButtonR && !OldState.ShockButtonR; }
     bool DPadUpJustDown() { return NewState.DPadUp && !OldState.DPadUp; }
     bool DPadDownJustDown() { return NewState.DPadDown && !OldState.DPadDown; }
     Int16 GetStart() { return NewState.Start; }

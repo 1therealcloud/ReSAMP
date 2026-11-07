@@ -77,7 +77,7 @@ public:
     static void Shutdown();
     CAEVehicleAudioEntity m_VehicleAudioEntity;  // 0x138
     tHandlingData *pHandling;  // 0x384
-    uint8 _pad388[0x4];  // 0x388: not declared yet
+    tFlyingHandlingData *pFlyingHandling;  // 0x388
     uint32 hFlagsLocal;  // 0x38c
     CAutoPilot AutoPilot;  // 0x390
     struct CVehicleFlags
@@ -314,4 +314,5 @@ public:
     uint32 AddSingleWheelParticles(tWheelState nWheelState, uint32 nWheelStatus, float fSusRatio, float fSpeed,
                                    CColPoint *pColPoint, CVector *pVecPos, float fOutsideVec, int32 nWheelIndex,
                                    uint32 nSkidmarkType, bool *pBloody, uint32 nOptionFlags);
+    void ProcessWeapons();
 };
