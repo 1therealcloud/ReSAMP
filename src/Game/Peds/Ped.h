@@ -296,6 +296,7 @@ public:
     void SetPedState(const ePedState pedState);
     void SetMoveState(eMoveState MoveState) { m_eMoveState = MoveState; }
     bool IsPedInControl();
+    bool CanBeDeleted();
     bool IsPointerValid();
     int32 GetLocalDirection(const CVector2D &dir);
     static void RestoreHeadingRateCB(CAnimBlendAssociation *pAnim, void *pData);
