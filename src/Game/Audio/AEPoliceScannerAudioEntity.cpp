@@ -5,6 +5,7 @@
 #include "AEAudioHardware.h"
 #include "AEAudioUtility.h"
 #include "AESoundManager.h"
+#include "AEVehicleAudioEntity.h"
 #include "AudioEngine.h"
 #include "../Core/Camera.h"
 #include "../Core/Wanted.h"
