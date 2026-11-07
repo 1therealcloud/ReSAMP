@@ -5,6 +5,7 @@
 
 #include "../Animation/AnimBlendAssociation.h"
 #include "../Animation/AnimManager.h"
+#include "../Audio/AEPedAudioEntity.h"
 #include "../Audio/AEPedSpeechAudioEntity.h"
 #include "../Core/Physical.h"
 #include "../Weapons/Weapon.h"
@@ -231,7 +232,7 @@ class CPed : public CPhysical
 public:
     CPedIntelligence *GetPedIntelligence() const { return m_pPedIntelligence; }
     static void ShoulderBoneRotation(RpClump *pClump);
-    uint8 _pad138[0x15c];  // 0x138: m_PedAudioEntity, not declared yet
+    CAEPedAudioEntity m_PedAudioEntity;  // 0x138
     CAEPedSpeechAudioEntity m_PedSpeechAudioEntity;  // 0x294
     uint8 _pad394[0xd8];  // 0x394: m_PedWeaponAudioEntity, not declared yet
     CPedFlags m_nPedFlags;  // 0x46c

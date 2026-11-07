@@ -3,10 +3,13 @@
 
 #include "AEBasicDefinitions.h"
 #include "../Core/dma.h"
+#include "../Weapons/WeaponInfo.h"
 
 struct tVehicleAudioSettings;
 
 class CPed;
+class CPhysical;
+class CVector;
 
 class CAudioEngine
 {
@@ -21,6 +24,9 @@ public:
     Bool8 IsCutsceneTrackActive();
     void PreloadMissionAudio(UInt8 Slot, tAudioEvent ScriptSlotAudioEvent);
     void AttachMissionAudioToPed(UInt8 Slot, CPed *pPed);
+    void ReportWaterSplash(CPhysical *pPhysical, float fForcedVolumeOffsetdB, Bool8 bForceSplash);
+    void ReportWaterSplash(CVector vPosition, float fForcedVolumeOffsetdB);
+    void ReportWeaponEvent(tAudioEvent AudioEvent, eWeaponType WeaponType, CPhysical *pParentPhysical);
 };
 
 extern "C" CAudioEngine AudioEngine;

@@ -23,6 +23,9 @@ public:
     void StartTrackPlayback();
     void SetChannelFlags(Int16 ClientHandle, UInt16 Channel, Int16 flags);
     void DisableBassEq();
+    UInt8 GetSoundBankLoadingStatus(UInt16 BankID, Int16 BankSlotID);
+    void LoadSound(UInt16 BankID, UInt16 SoundID, Int16 BankSlotID);
+    UInt8 GetSoundLoadingStatus(UInt16 BankID, UInt16 SoundID, Int16 BankSlotID);
 };
 
 extern CAEAudioHardware AEAudioHardware;
