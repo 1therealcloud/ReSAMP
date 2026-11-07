@@ -6,6 +6,7 @@
 #include "dma.h"
 #include "../Maths/Vector.h"
 
+class CColModel;
 class CPhysical;
 class CRect;
 class CReference;
@@ -111,6 +112,7 @@ public:
     friend class CIplStore;
     uint8 GetIplIndex() { return m_iplIndex; }
     uint32 GetModelIndex() const { return m_nModelIndex; }
+    CColModel &GetColModel();
     int32 GetType() const { return m_info.nType; }
     int32 GetStatus() const { return m_info.nStatus; }
     RwObject *GetRwObject() const { return m_pRwObject; }

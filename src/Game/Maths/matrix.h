@@ -15,9 +15,14 @@ public:
     RwMatrix *m_pRwMat;  // 0x40
     uint32 m_owner;  // 0x44
 
+    CMatrix()
+    {
+        m_pRwMat = NULL;
+        m_owner = false;
+    }
+    CMatrix(const CMatrix &);
     CMatrix(RwMatrix *, bool);
     ~CMatrix();
-    CMatrix(const CMatrix &);
     CMatrix &operator=(const CMatrix &m);
 
     const CVector &GetRight() const { return *(const CVector *)&xx; }

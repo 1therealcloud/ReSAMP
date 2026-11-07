@@ -16,6 +16,8 @@ enum eVehicleAppearance
     APR_PLANE,
 };
 
+struct tHandlingData;
+
 enum eVehicleType
 {
     VEHICLE_TYPE_NONE = -1,
@@ -30,12 +32,15 @@ enum eVehicleType
     VEHICLE_TYPE_FAKE_PLANE,
     VEHICLE_TYPE_BIKE,
     VEHICLE_TYPE_BMX,
+    VEHICLE_TYPE_TRAILER,
 };
 
 class CVehicle : public CPhysical
 {
 public:
-    uint8 _pad138[0x258];  // 0x138: not declared yet
+    uint8 _pad138[0x24c];  // 0x138: not declared yet
+    tHandlingData *pHandling;  // 0x384
+    uint8 _pad388[0x8];  // 0x388: not declared yet
     CAutoPilot AutoPilot;  // 0x390
     struct CVehicleFlags
     {
