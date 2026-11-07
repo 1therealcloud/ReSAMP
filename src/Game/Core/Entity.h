@@ -179,6 +179,7 @@ public:
     bool GetIsTypePed() const { return m_info.nType == ENTITY_TYPE_PED; }
     bool GetIsTypeObject() const { return m_info.nType == ENTITY_TYPE_OBJECT; }
     void RegisterReference(CEntity **ppAddress);
+    void ProcessLightsForEntity();
     bool GetIsOnScreen();
     void CleanUpOldReference(CEntity **ppAddress);
     void ResolveReferences();

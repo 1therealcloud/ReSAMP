@@ -100,7 +100,11 @@ public:
         MODE_DW_PLANECAM3,
         MODE_AIMWEAPON_ATTACHED,
     };
-    uint8 _pad0[0xc];  // 0x00: not declared yet
+    uint8 _pad0[0x7];  // 0x00: not declared yet
+    bool LookingBehind;  // 0x7
+    bool LookingLeft;  // 0x8
+    bool LookingRight;  // 0x9
+    uint8 _pada[0xc - 0xa];  // 0x0a: not declared yet
     Int16 Mode;  // 0x0c
     uint8 _pad0e[0x10 - 0xe];  // 0x0e: not declared yet
     UInt32 m_uiFinishTime;  // 0x10
@@ -115,7 +119,7 @@ public:
     CVector Source;  // 0x19c
     CVector SourceBeforeLookBehind;  // 0x1a8
     CVector Up;  // 0x1b4
-    uint8 _pad1c0[0x238 - 0x1c0];  // 0x1c0: not declared yet
+    uint8 _pad1c0[0x238 - 0x1c0];  // 0x1c0: not declared yet (0x238 bytes: CCamera::Cams' stride in CCoronas::Update)
 
     void Process_FlyBy(const CVector &ThisCamsTarget, float TargetOrientation, float SpeedVar, float SpeedVarDesired);
 };
@@ -175,6 +179,7 @@ public:
     void ProcessFade();
     void SetRwCamera(RwCamera *pCamera);
     Bool8 Get_Just_Switched_Status();
+    int GetLookDirection();
     void SetFadeColour(UInt8 RedFade, UInt8 GreenFade, UInt8 BlueFade);
     void Fade(float FadeOutTime, Int16 OutOrIn);
     void DeleteCutSceneCamDataMemory();

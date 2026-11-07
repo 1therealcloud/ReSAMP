@@ -25,6 +25,8 @@ public:
     void UpdateRwMatrix(RwMatrix *pMatrix) const;
 };
 
+void TransformPoint(RwV3d &result, const CSimpleTransform &t, const RwV3d &v);
+
 // 0x18 bytes
 class CPlaceable
 {
@@ -61,6 +63,14 @@ public:
     }
     // const callers read the matrix without allocating one (CCarEnterExit::IsPlayerToQuitCarEnter)
     const CMatrix &GetMatrix() const { return *m_pMat; }
+    // inline, though PC calls an out-of-line copy (5334f0, among Entity.cpp's)
+    void TransformIntoWorldSpace(RwV3d &result, const RwV3d &vec) const
+    {
+        if (m_pMat)
+            result = *m_pMat * vec;
+        else
+            TransformPoint(result, m_transform, vec);
+    }
     virtual ~CPlaceable();  // vtable 0
     void SetPosition(float x, float y, float z)
     {
