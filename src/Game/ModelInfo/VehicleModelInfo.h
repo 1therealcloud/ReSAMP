@@ -54,7 +54,8 @@ public:
     int32 m_vehicleType;  // 0x3c
     float m_wheelScale;  // 0x40
     float m_wheelScaleRear;  // 0x44
-    uint8 _pad48[0x4c - 0x48];  // not declared yet
+    int16 m_wheelId;  // 0x48
+    int16 m_handlingId;  // 0x4a
     int8 m_numDoors;  // 0x4c
     uint8 _pad4d[0x4f - 0x4d];  // not declared yet
     int8 m_wheelUpgradeClass;  // 0x4f
@@ -66,6 +67,8 @@ public:
     uint8 _pad270[0x2d6 - 0x270];  // not declared yet
     int16 m_upgradeModels[18];  // 0x2d6
 
+    int16 GetHandlingId() const { return m_handlingId; }
+    static RpAtomic *HideAllComponentsAtomicCB(RpAtomic *pAtomic, void *pData);
     int32 GetVehicleClass() const { return m_vehicleType; }
     UpgradePosnDesc &GetUpgradeDescriptor(VehicleUpgradePosn upgrade) { return m_pStructure->m_upgrades[upgrade]; }
     int32 GetVehicleUpgrade(int32 index) { return m_upgradeModels[index]; }

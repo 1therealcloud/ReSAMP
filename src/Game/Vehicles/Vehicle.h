@@ -2,6 +2,7 @@
 #pragma once
 
 #include "../Animation/AnimManager.h"
+#include "../Animation/AnimManagerData.h"
 #include "../Audio/AEVehicleAudioEntity.h"
 #include "../Control/autopilot.h"
 #include "DamageMgr.h"
@@ -12,6 +13,20 @@
 class CColModel;
 class CPed;
 class CRideAnimData;
+
+class CRideAnimData
+{
+public:
+    AssocGroupId m_animGroup;
+    float m_fBarSteerAngle;
+    float m_fLeanAngle;
+    float m_fDesiredLeanAngle;
+    float m_fLeanFwd;
+    float m_fAnimLeanLeft;
+    float m_fAnimLeanFwd;
+    CRideAnimData();
+    ~CRideAnimData();
+};
 
 // who created the vehicle (anonymous in the DWARF, Vehicle.h:109)
 enum
@@ -34,12 +49,6 @@ enum eVehicleAppearance
 };
 
 struct tHandlingData;
-
-class CRideAnimData
-{
-public:
-    AssocGroupId m_animGroup;  // 0x00
-};
 
 enum eVehicleType
 {
@@ -266,4 +275,8 @@ public:
     Bool8 IsUpsideDown() const;
     Bool8 IsOnItsSide() const;
     bool CanBeDriven() const;
+    void SetGasPedal(float fPedal) { m_fGasPedal = fPedal; }
+    void SetIsHandbrakeOn(bool bNewIsHandbrakeOn) { m_nVehicleFlags.bIsHandbrakeOn = bNewIsHandbrakeOn; }
+    bool GetIsHandbrakeOn() const { return m_nVehicleFlags.bIsHandbrakeOn; }
+    void DoDriveByShootings();
 };

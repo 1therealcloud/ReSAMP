@@ -43,6 +43,7 @@ public:
     void SetRotateZ(float Angle);
     void SetRotateZOnly(float a);
     void Attach(RwMatrix *pMat, bool bOwnMatrix);
+    void Translate(const CVector &vec) { GetTranslate() += vec; }
 };
 
 CMatrix operator*(const CMatrix &m1, const CMatrix &m2);
