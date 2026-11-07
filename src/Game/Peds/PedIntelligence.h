@@ -45,7 +45,9 @@ public:
         EPedRevived = 11,
         EEmergencyServicesArrived,
         EPanickedPed,
-        ECopKillingCriminal = 25,
+        EGangAttackingPed = 23,
+        EGangFight,
+        ECopKillingCriminal,
     };
     uint8 _pad000[0x12c];  // 0x000: not declared yet
     uint8 m_bIsActive : 1;  // 0x12c
@@ -134,6 +136,7 @@ public:
     class CTask *GetTaskFighting() const;
     CTask *FindTaskByType(Int32 Type) const;
     int GetMoveStateFromGoToTask() const;
+    CVehicle *IsInACarOrEnteringOne();
     CTaskManager &GetTaskManager() { return m_taskManager; }
     CTask *FindTaskActiveByType(const int iType) const { return m_taskManager.FindActiveTaskByType(iType); }
     int GetCurrentEventType() const { return m_eventHandler.GetCurrentEventType(); }
