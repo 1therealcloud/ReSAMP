@@ -11,6 +11,10 @@ class CPointRoute
     int m_iRouteSize;
     CVector m_routePoints[8];
 public:
+    CPointRoute()
+        : m_iRouteSize(0)
+    {
+    }
     static void *operator new(size_t nSize);
     static void operator delete(void *pVoid);
     void Clear() { m_iRouteSize = 0; }

@@ -20,6 +20,17 @@ protected:
 public:
     CTaskSimpleGoTo(const int, const CVector &, const float);
     virtual ~CTaskSimpleGoTo();
+    void SetTarget(const CVector &vTarget, const float fTargetRadius, const bool bForce)
+    {
+        if (bForce || m_vTarget != vTarget || m_fTargetRadius != fTargetRadius)
+        {
+            m_vTarget = vTarget;
+            m_fTargetRadius = fTargetRadius;
+            m_TargetSideFlags = 0;
+            m_bNewTarget = true;
+        }
+    }
+    void SetMoveState(const int iMoveState) { m_iMoveState = iMoveState; }
 };
 
 class CTaskSimpleGoToPoint : public CTaskSimpleGoTo
