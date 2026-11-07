@@ -98,6 +98,7 @@ enum eMoveState
     PEDMOVE_WALK,
     PEDMOVE_JOG,
     PEDMOVE_RUN,
+    PEDMOVE_SPRINT,
 };
 
 // CharCreatedBy values: the DWARF's anonymous enum of Ped.h (line 369)
@@ -314,6 +315,8 @@ public:
     void RestartNonPartialAnims();
     void SetMoveState(eMoveState MoveState) { m_eMoveState = MoveState; }
     eMoveState GetMoveState() const { return m_eMoveState; }
+    float GetCurrentHeading() const { return m_fCurrentHeading; }
+    int8 GetWeaponSkill();
     bool IsPedInControl();
     bool CanBeDeleted();
     bool IsPointerValid();
