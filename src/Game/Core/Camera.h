@@ -204,6 +204,8 @@ public:
     float m_fFrustumPlaneOffsets_Mirror[4];  // 0xbc4
     bool GetLookingLRBFirstPerson();
     operator RwCamera *() { return m_pRwCamera; }
+    // its out-of-line copy (70cdd0) comes out with Sprite.cpp's, which uses it
+    const CMatrix &GetViewMatrix() const { return m_viewMatrix; }
     CVector *GetGameCamPosition();
     void Init();
     void Process();
