@@ -112,6 +112,7 @@ public:
     void SetCentreOfMass(float x, float y, float z) { m_vecCOM = CVector(x, y, z); }
     void SetIgnoresExplosions(bool bIgnore) { m_nPhysicalFlags.bIgnoresExplosions = bIgnore; }
     void SetMoveSpeed(const CVector &vecMoveSpeed) { m_vecMoveSpeed = vecMoveSpeed; }
+    void ApplyForce(CVector vecForce, CVector vecOffset, bool bValidTorque);
     void AddToMovingList();
     void RemoveFromMovingList();
     void AddCollisionRecord(CEntity *pEntity);

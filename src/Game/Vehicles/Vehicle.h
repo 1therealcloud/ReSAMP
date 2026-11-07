@@ -236,6 +236,8 @@ public:
     CPed *GetRandomPassenger();
     void UpdateTractorLink(bool bApplyFullVelocityAtHookUp, bool bApplyDistToSpeed);
     void SetComponentRotation(RwFrame *pFrame, int32 nAxis, float fAngle, bool bSetRotate);
+    void SetTransmissionRotation(RwFrame *pFrame, float fHeightLeft, float fHeightRight, CVector vecWheelPos,
+                                 bool bFrontAxle);
     void SetSteerAngle(float fAngle) { m_fSteerAngle = fAngle; }
     void SetBrakePedal(float fPedal) { m_fBrakePedal = fPedal; }
     float GetBrakePedal() const { return m_fBrakePedal; }
