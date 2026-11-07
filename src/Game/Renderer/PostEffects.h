@@ -14,5 +14,9 @@ public:
     static float GetWaterFXStartUnderWaterness() { return m_fWaterFXStartUnderWaterness; }
     static bool m_bNightVision;
     static bool m_bInfraredVision;
+    static int m_HeatHazeFXHourOfDayStart;
+    static int m_HeatHazeFXHourOfDayEnd;
+    static float m_fHeatHazeFXFadeSpeed;
+    static float m_fHeatHazeFXInsideBuildingFadeSpeed;
     static bool IsVisionFXActive();
 };

@@ -259,6 +259,7 @@ public:
     void SetRemap(int32 index);
     void ChangeLawEnforcerState(Bool8 NewState);
     bool CanBeDeleted() const;
+    bool8 CarHasRoof() const;
     static void *operator new(size_t nSize);
     static void operator delete(void *pVoid);
     // the test turned round from Android's: CRemote's copies fall through to setting bEngineOn (`jne` to the clear)

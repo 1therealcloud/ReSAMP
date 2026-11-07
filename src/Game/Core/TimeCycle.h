@@ -185,6 +185,7 @@ public:
                                  bool bFarClip, CTimeCycleBox *pAlreadyFoundBox);
     static void SetConstantParametersForPostFX();
 
+    static uint16 GetWaterFogIntensityPercent() { return m_CurrentColours.m_nWaterFogAlpha; }
     static float GetAmbientRed();
     static float GetAmbientGreen();
     static float GetAmbientBlue();

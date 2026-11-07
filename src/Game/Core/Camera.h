@@ -187,6 +187,7 @@ public:
     CMatrix m_viewMatrix;  // 0xa04
     CMatrix m_matInverse;  // 0xa4c
     CMatrix m_matMirrorInverse;  // 0xa94
+    bool GetLookingLRBFirstPerson();
     operator RwCamera *() { return m_pRwCamera; }
     CVector *GetGameCamPosition();
     void Init();
