@@ -210,6 +210,7 @@ public:
     bool IsSphereVisible(const CVector &Centre, float Radius);
     CMatrix &GetMatrix() { return m_cameraMatrix; }
     void SetZoomValueCamStringScript(Int16 ZoomVal);
+    int GetScreenFadeStatus();
 };
 
 extern CCamera TheCamera;
