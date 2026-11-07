@@ -41,6 +41,7 @@ public:
     void SetRotateY(float Angle);
     void SetRotateZ(float Angle);
     void SetRotateZOnly(float a);
+    void Attach(RwMatrix *pMat, bool bOwnMatrix);
 };
 
 CMatrix operator*(const CMatrix &m1, const CMatrix &m2);
