@@ -259,6 +259,8 @@ public:
     Bool8 IsLawEnforcementVehicle() const;
     int32 GetRemapIndex();
     void SetRemap(int32 index);
+    int GetPlaneNumGuns();
+    static void SetComponentAtomicAlpha(RpAtomic *pAtomic, int32 nAlpha);
     void ChangeLawEnforcerState(Bool8 NewState);
     bool CanBeDeleted() const;
     bool8 CarHasRoof() const;
