@@ -32,6 +32,13 @@ enum
     STATUS_PHYSICS,
     STATUS_ABANDONED,
     STATUS_WRECKED,
+    STATUS_TRAIN_MOVING,
+    STATUS_TRAIN_NOT_MOVING,
+    STATUS_PLAYER_REMOTE,
+    STATUS_PLAYER_DISABLED,
+    STATUS_TRAILER,
+    STATUS_SIMPLE_TRAILER,
+    STATUS_GHOST,
 };
 
 // 0x38 bytes, the dummy pool's stride (CPools::ms_pDummyPool): the offsets are CEntity::CEntity's
@@ -160,6 +167,7 @@ public:
     void CleanUpOldReference(CEntity **ppAddress);
     void ResolveReferences();
     void PruneReferences();
+    float GetDistanceFromCentreOfMassToBaseOfModel();
     void SetLod(CEntity *pEntity) { m_pLod = pEntity; }
     CEntity *GetLod() { return m_pLod; }
 };

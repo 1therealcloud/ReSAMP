@@ -6,6 +6,31 @@
 class CEntity;
 class CPedGenerator;
 
+// cleanup_entity_struct::Type values: the DWARF's anonymous enum of script.h (line 125)
+enum
+{
+    CLEANUP_UNUSED,
+    CLEANUP_CAR,
+    CLEANUP_CHAR,
+    CLEANUP_OBJECT,
+    CLEANUP_EFFECT_SYSTEM,
+    CLEANUP_PEDGROUP,
+    CLEANUP_THREAT_LIST,
+    CLEANUP_ATTRACTOR,
+    CLEANUP_SEQUENCE_TASK,
+    CLEANUP_DECISION_MAKER,
+    CLEANUP_FRIEND_LIST,
+    CLEANUP_SEARCHLIGHT,
+    CLEANUP_CHECKPOINT,
+    CLEANUP_TEXTURE_DICTIONARY,
+};
+
+class CMissionCleanup
+{
+public:
+    void RemoveEntityFromList(Int32 Id, UInt8 Type);
+};
+
 class CScriptsForBrains
 {
 public:
@@ -19,4 +44,5 @@ public:
     static uint8 ScriptSpace[];
     static Bool8 bPlayerIsOffTheMap;
     static bool IsPlayerOnAMission();
+    static CMissionCleanup MissionCleanUp;
 };
