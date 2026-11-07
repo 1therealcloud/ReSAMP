@@ -16,4 +16,6 @@ class CRadar
 public:
     static void ClearBlipForEntity(eBlipType BlipType, Int32 EntityHandle);
     static void RemoveRadarSections();
+    static bool Save();
+    static bool Load();
 };

@@ -96,6 +96,10 @@ public:
     static bool IsPlayerOnAMission();
     static void RemoveFromWaitingForScriptBrainArray(CEntity *pEntity, int16 BrainIndex);
     static CMissionCleanup MissionCleanUp;
+    static void Process();
+    static void Save();
+    static void Load();
+    static void DoScriptSetupAfterPoolsHaveLoaded();
 };
 
 struct upsidedown_car_data

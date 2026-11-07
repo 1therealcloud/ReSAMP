@@ -52,6 +52,8 @@ public:
     void Clear();
     void DeletePlayerSkin();
     void CancelPlayerEnteringCars(CVehicle *pVehicle);
+    bool Save();
+    bool Load();
 };
 
 CVector FindPlayerCoors(Int32 Player);
