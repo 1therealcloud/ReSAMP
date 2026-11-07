@@ -121,9 +121,12 @@ public:
     Int32 DirectionWasLooking;  // 0x28
     uint8 _pad2c[0x64];  // 0x2c: not declared yet
     float m_fTimeElapsedFloat;  // 0x90
-    uint8 _pad94[0x20];  // 0x94: not declared yet
+    uint8 _pad94[0x1c];  // 0x94: not declared yet
+    float AlphaSpeed;  // 0xb0
     float FOV;  // 0xb4
-    uint8 _padb8[0x90];  // 0xb8: not declared yet
+    uint8 _padb8[0x8];  // 0xb8: not declared yet
+    float BetaSpeed;  // 0xc0
+    uint8 _padc4[0x84];  // 0xc4: not declared yet
     CVector m_cvecTargetCoorsForFudgeInter;  // 0x148
     uint8 _pad154[0x3c];  // 0x154: not declared yet
     CVector Front;  // 0x190
@@ -237,6 +240,11 @@ public:
     void TakeControlNoEntity(const CVector &TargetCoors, Int16 CamSwitchStyle, int WhoIsTakingControl);
     bool IsSphereVisible(const CVector &Centre, float Radius, const CMatrix *pMat);
     bool IsSphereVisible(const CVector &Centre, float Radius);
+    bool IsSphereVisible2d(const CVector &posn, float radius) { return IsSphereVisible(posn, radius, &m_matInverse); }
+    void SetCameraUpForMirror();
+    void DealWithMirrorBeforeConstructRenderList(bool bActiveMirror, CVector MirrorNormal, float MirrorV,
+                                                 CMatrix *pMat);
+    void RestoreCameraAfterMirror();
     CMatrix &GetMatrix() { return m_cameraMatrix; }
     void SetZoomValueCamStringScript(Int16 ZoomVal);
     int GetScreenFadeStatus();
