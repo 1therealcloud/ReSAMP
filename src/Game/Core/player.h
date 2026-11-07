@@ -5,6 +5,7 @@
 #include "../Maths/Vector.h"
 
 class CPlayerPed;
+class CTrain;
 class CVehicle;
 
 class CWanted;
@@ -45,6 +46,8 @@ public:
 
 CVector FindPlayerCoors(Int32 Player);
 const CVector &FindPlayerCentreOfWorld(Int32 Player);
+const CVector &FindPlayerSpeed(Int32 Player);
+CTrain *FindPlayerTrain(Int32 Player);
 CVehicle *FindPlayerVehicle(Int32 Player, bool bReturnRemoteVehicle);
 CPlayerPed *FindPlayerPed(Int32 Player = -1);
 CWanted *FindPlayerWanted(Int32 Player);

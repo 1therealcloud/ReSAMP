@@ -113,7 +113,8 @@ public:
         TRANS_INTERPOLATION,
         TRANS_JUMP_CUT,
     };
-    uint8 _padf4[0x790];  // 0xf4: not declared yet
+    float GenerationDistMultiplier;  // 0xf4
+    uint8 _padf8[0x78c];  // 0xf8: not declared yet
     CVector m_vecCutSceneOffset;  // 0x884
     uint8 _pad890[0xd0];  // 0x890: not declared yet
     CCamPathSplines m_arrPathArray[4];  // 0x960
