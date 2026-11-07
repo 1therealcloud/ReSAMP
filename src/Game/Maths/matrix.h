@@ -2,6 +2,7 @@
 #pragma once
 
 #include <rwplcore.h>
+#include "../Core/dma.h"
 #include "Vector.h"
 
 class CMatrix

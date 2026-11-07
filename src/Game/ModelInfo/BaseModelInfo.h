@@ -90,6 +90,7 @@ public:
     void AddTexDictionaryRef();
     void RemoveTexDictionaryRef();
     RwObject *GetRwObject() { return m_pRwObject; }
+    int32 GetTexDictionary() { return m_txdIndex; }
     virtual ~CBaseModelInfo() {}
     virtual CAtomicModelInfo *AsAtomicModelInfoPtr() { return NULL; }
     virtual CDamageAtomicModelInfo *AsDamageAtomicModelInfoPtr() { return NULL; }
