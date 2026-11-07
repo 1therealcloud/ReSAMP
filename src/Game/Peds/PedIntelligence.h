@@ -44,7 +44,10 @@ public:
         EEmergencyServicesArrived,
         ECopKillingCriminal = 25,
     };
+    uint8 _pad000[0x12c];  // 0x000: not declared yet
+    uint8 m_bIsActive : 1;  // 0x12c
     void Add(CInterestingEvents::EType eType, CEntity *pEntity);
+    bool IsActive() { return m_bIsActive; }
 };
 
 extern CInterestingEvents g_InterestingEvents;
