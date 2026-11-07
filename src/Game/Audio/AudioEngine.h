@@ -15,6 +15,14 @@ class CAudioEngine
 {
 public:
     Bool8 IsLoadingTuneActive();
+    void ResetStatistics();
+    void ResetSoundEffects();
+    void Restart();
+    void SetMusicMasterVolume(int8 nVolume);
+    void SetEffectsMasterVolume(int8 nVolume);
+    void SetBassEnhanceOnOff(uint8 bOn);
+    void SetRadioAutoRetuneOnOff(uint8 bOn);
+    void InitialiseRadioStationID(int8 nStationID);
     void ReportFrontendAudioEvent(tAudioEvent AudioEvent, float fVolumeOffsetdB, float fFrequencyScaling);
     void StartRadio(Int8 Station, Int8 BassSetting);
     void StopRadio(tVehicleAudioSettings *pSettings, Bool8 bForceStop);

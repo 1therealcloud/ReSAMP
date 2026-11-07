@@ -24,6 +24,9 @@ public:
     uint8 _pad10[0xc];  // 0x10: m_nTimer to m_pWeaponFxSys, not declared yet
     void Update(CPed *pOwnerPed);
     eWeaponType GetWeaponType() const { return m_eWeaponType; }
+    static void InitialiseWeapons();
+    static void ShutdownWeapons();
+    static void UpdateWeapons();
     static bool8 GenerateDamageEvent(CPed *pHitPed, CEntity *pEntity, eWeaponType WeaponType, Int32 WeaponDamage,
                                      ePedPieceTypes PieceType, Int32 dir);
 };

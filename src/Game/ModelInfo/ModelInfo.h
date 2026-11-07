@@ -17,4 +17,5 @@ public:
     static CStore<C2dEffect, 100> &Get2dEffectStore();
     static Bool8 IsHeliModel(int32 index);
     static Bool8 IsPlaneModel(int32 index);
+    static void ShutDown();
 };

@@ -5,6 +5,7 @@
 #include "Placeable.h"
 #include "dma.h"
 
+struct RwCamera;
 class CEntity;
 class CVector;
 
@@ -149,6 +150,10 @@ public:
     CCamPathSplines m_arrPathArray[4];  // 0x960
     operator RwCamera *() { return m_pRwCamera; }
     CVector *GetGameCamPosition();
+    void Init();
+    void Process();
+    void ProcessFade();
+    void SetRwCamera(RwCamera *pCamera);
     Bool8 Get_Just_Switched_Status();
     void SetFadeColour(UInt8 RedFade, UInt8 GreenFade, UInt8 BlueFade);
     void Fade(float FadeOutTime, Int16 OutOrIn);

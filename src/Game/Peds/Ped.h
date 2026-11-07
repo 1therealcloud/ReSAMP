@@ -300,6 +300,7 @@ public:
     bool CanBeDeleted();
     bool IsPointerValid();
     int32 GetLocalDirection(const CVector2D &dir);
+    static void Initialise();
     static void RestoreHeadingRateCB(CAnimBlendAssociation *pAnim, void *pData);
     static void FinishJumpCB(CAnimBlendAssociation *pAnim, void *pData);
     CPlayerPedData *GetPlayerData() const { return m_pPlayerData; }
