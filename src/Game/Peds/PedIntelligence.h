@@ -41,6 +41,7 @@ class CInterestingEvents
 public:
     enum EType
     {
+        EPedsChatting = 1,
         EPedRevived = 11,
         EEmergencyServicesArrived,
         EPanickedPed,
@@ -132,6 +133,7 @@ public:
     CTask *GetTaskSecondaryAttack() const { return m_taskManager.GetTaskSecondary(TASK_SECONDARY_ATTACK); }
     class CTask *GetTaskFighting() const;
     CTask *FindTaskByType(Int32 Type) const;
+    int GetMoveStateFromGoToTask() const;
     CTaskManager &GetTaskManager() { return m_taskManager; }
     CTask *FindTaskActiveByType(const int iType) const { return m_taskManager.FindActiveTaskByType(iType); }
     int GetCurrentEventType() const { return m_eventHandler.GetCurrentEventType(); }
