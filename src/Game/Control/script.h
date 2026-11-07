@@ -3,6 +3,7 @@
 
 #include "../Renderer/color.h"
 
+#include <rwplcore.h>
 #include "../Core/dma.h"
 #include "../Maths/Vector.h"
 
@@ -10,6 +11,7 @@ class CBuilding;
 class CCheckpoint;
 class CEntity;
 class CObject;
+class CPed;
 class CPedGenerator;
 class CVehicle;
 class FxSystem_c;
@@ -184,6 +186,30 @@ public:
     Bool8 HasResourceBeenRequested(Int32 Index, UInt32 Type);
 };
 
+struct streamed_script_struct
+{
+    UInt8 *pStreamedScriptMemory;
+    UInt8 NumberOfUsers;
+    Int16 IndexUsedByScriptFile;
+    Char Filename[20];
+    Int32 SizeInBytes;
+};
+
+class CStreamedScripts
+{
+    streamed_script_struct ScriptStructures[82];
+    UInt32 SizeOfLargestStreamedScript;
+    UInt16 NumberOfStreamedScripts;
+public:
+    void ReInitialise();
+    bool LoadStreamedScript(RwStream *pStream, int32 StreamedScriptIndex);
+    void RemoveStreamedScriptFromMemory(int32 StreamedScriptIndex);
+    UInt8 GetNumUsersOfStreamedScript(int32 StreamedScriptIndex)
+    {
+        return ScriptStructures[StreamedScriptIndex].NumberOfUsers;
+    }
+};
+
 class CTheScripts
 {
 public:
@@ -195,6 +221,8 @@ public:
     static script_checkpoint_struct ScriptCheckpointArray[20];
     static script_unique_thing_struct ScriptSequenceTaskArray[];
     static CScriptResourceManager ScriptResourceManager;
+    static CStreamedScripts StreamedScripts;
+    static void RemoveThisPed(CPed *pPed);
     static intro_text_line IntroTextLines[];
     static UInt16 NumberOfIntroTextLinesThisFrame;
     static CScriptsForBrains ScriptsForBrains;
