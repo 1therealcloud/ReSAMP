@@ -202,4 +202,11 @@ public:
     void GetBoundCentre(CVector &centre) const;
     bool IsEntityOccluded();
     uint8 GetNumLodChildren() { return numLodChildren; }
+    int8 GetNumLodChildrenRendered() { return numLodChildrenRendered; }
+    void ResetLodRenderedCounter() { numLodChildrenRendered = 0; }
+    void AddLodChildRendered() { numLodChildrenRendered++; }
+    bool HasLodChildBeenRendered() { return numLodChildrenRendered > 0; }
+    void SetLodChildCannotRender() { numLodChildrenRendered = -128; }
+    bool CanLodChildRender() { return numLodChildrenRendered != -128; }
+    bool IsInCurrentArea();  // defined where it's used: needs CGame
 };

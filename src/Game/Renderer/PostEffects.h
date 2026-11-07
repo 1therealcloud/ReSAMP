@@ -19,4 +19,8 @@ public:
     static float m_fHeatHazeFXFadeSpeed;
     static float m_fHeatHazeFXInsideBuildingFadeSpeed;
     static bool IsVisionFXActive();
+    static void FilterFX_StoreAndSetDayNightBalance();
+    static void FilterFX_RestoreDayNightBalance();
+    static void NightVisionSetLights();
+    static void InfraredVisionSetLightsForDefaultObjects();
 };

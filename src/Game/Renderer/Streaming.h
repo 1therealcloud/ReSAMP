@@ -108,4 +108,6 @@ public:
     static void RemoveInappropriatePedModels();
     static bool Save();
     static bool Load();
+    static Int32 ms_numModelsRequested;
+    static void StartRenderEntities();
 };
