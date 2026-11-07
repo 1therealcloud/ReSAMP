@@ -70,6 +70,8 @@ public:
     // out of line here (41cc70, 50e420), inline in Android's header
     CVector GetRight() const;
     CVector GetUp() const;
+    // an inline in Android that PC does not inline
+    void SetOrientation(float ax, float ay, float az);
     CVector GetForward() const
     {
         if (m_pMat)
