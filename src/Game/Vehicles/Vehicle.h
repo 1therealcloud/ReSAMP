@@ -170,6 +170,8 @@ protected:
 public:
     Int16 ExtendedRemovalRange;  // 0x4a6
     UInt8 BombOnBoard : 3;  // 0x4a8
+    UInt8 OverrideLights : 2;
+    UInt8 WinchType : 2;
     uint8 _pad4a9[0x17];  // 0x4a9: not declared yet
     float m_nHealth;  // 0x4c0
     CVehicle *m_pTowingVehicle;  // 0x4c4

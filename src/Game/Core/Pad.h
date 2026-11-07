@@ -126,6 +126,9 @@ public:
     // PC's take no arguments, where Android's take two to four
     Int16 GetCarGunLeftRight();
     Int16 GetCarGunUpDown();
+    Int16 CarGunJustDown();
+    int32 GetButtonSquare() { return NewState.ButtonSquare; }
+    int32 GetButtonCross() { return NewState.ButtonCross; }
     Int16 GetCarGunFired();
     int16 GetPedWalkLeftRight();
     int16 GetPedWalkUpDown();
