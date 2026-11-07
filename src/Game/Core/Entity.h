@@ -2,6 +2,7 @@
 #pragma once
 
 #include <rwcore.h>
+#include "Game.h"
 #include "Placeable.h"
 #include "dma.h"
 #include "../Maths/Vector.h"
@@ -189,6 +190,8 @@ public:
     void SetScanCode(uint16 code) { m_nScanCode = code; }
     // a range, where Android tests the three types: CProjectileInfo::AddProjectile compares with 1 and 5
     bool GetIsPhysical() const { return m_info.nType > ENTITY_TYPE_BUILDING && m_info.nType < ENTITY_TYPE_DUMMY; }
+    // 13: AREA_CODE_ALL
+    bool IsInCurrentArea() { return m_areaCode == CGame::currArea || m_areaCode == 13; }
     void RegisterReference(CEntity **ppAddress);
     void ProcessLightsForEntity();
     bool GetIsOnScreen();
@@ -209,5 +212,4 @@ public:
     bool HasLodChildBeenRendered() { return numLodChildrenRendered > 0; }
     void SetLodChildCannotRender() { numLodChildrenRendered = -128; }
     bool CanLodChildRender() { return numLodChildrenRendered != -128; }
-    bool IsInCurrentArea();  // defined where it's used: needs CGame
 };
