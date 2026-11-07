@@ -3,6 +3,7 @@
 
 #include "../Core/dma.h"
 #include "../Maths/Rect.h"
+#include "../Templates/Pool.h"
 
 typedef struct
 {
@@ -19,7 +20,18 @@ typedef struct
 
 class CColStore
 {
+    static CPool<ColDef, ColDef> *ms_pColPool;
 public:
     static void IncludeModelIndex(int32 index, int32 modelIndex);
+    static int32 GetFirstModel(int32 index)
+    {
+        ColDef *pColDef = ms_pColPool->GetSlot(index);
+        return pColDef->firstModel;
+    }
+    static int32 GetLastModel(int32 index)
+    {
+        ColDef *pColDef = ms_pColPool->GetSlot(index);
+        return pColDef->lastModel;
+    }
     static void RemoveAllCollision();
 };
