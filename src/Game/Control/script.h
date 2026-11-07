@@ -220,6 +220,7 @@ public:
     static void AddToInvisibilitySwapArray(CEntity *pEnt, bool bVisible);
     static void UndoBuildingSwaps();
     static void UndoEntityInvisibilitySettings();
+    static void ClearSpaceForMissionEntity(const CVector &vecPos, CEntity *pEntity);
 };
 
 struct upsidedown_car_data

@@ -3,6 +3,7 @@
 #include "dma.h"
 
 extern UInt16 MI_MONEY;
+extern UInt16 MI_PICKUP_ADRENALINE;
 extern UInt16 MI_JELLYFISH;
 extern UInt16 MI_JELLYFISH01;
 extern UInt16 MI_COLLECTABLE1;
