@@ -6,6 +6,8 @@
 
 struct tVehicleAudioSettings;
 
+class CPed;
+
 class CAudioEngine
 {
 public:
@@ -17,6 +19,8 @@ public:
     Int8 GetCurrentRadioStationID();
     Bool8 IsVehicleRadioActive();
     Bool8 IsCutsceneTrackActive();
+    void PreloadMissionAudio(UInt8 Slot, tAudioEvent ScriptSlotAudioEvent);
+    void AttachMissionAudioToPed(UInt8 Slot, CPed *pPed);
 };
 
 extern "C" CAudioEngine AudioEngine;
