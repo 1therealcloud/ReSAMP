@@ -7,6 +7,7 @@
 class CSurfaceData
 {
 public:
+    uint32 GetSurfaceIdFromName(char *pName);
     bool8 isAudConcrete(uint32 surfaceId);
     bool8 isAudGravel(uint32 surfaceId);
     bool8 isAudWood(uint32 surfaceId);
