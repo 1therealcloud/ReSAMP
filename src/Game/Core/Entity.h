@@ -183,4 +183,5 @@ public:
     CEntity *GetLod() { return m_pLod; }
     void GetBoundCentre(CVector &centre) const;
     bool IsEntityOccluded();
+    uint8 GetNumLodChildren() { return numLodChildren; }
 };
