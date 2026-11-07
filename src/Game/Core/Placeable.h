@@ -32,6 +32,7 @@ public:
     CMatrix *m_pMat;  // 0x14
     CPlaceable();
     CVector &GetPosition() { return m_pMat ? m_pMat->GetTranslate() : m_transform.GetTranslate(); }
+    float GetHeading() const { return m_pMat ? CMaths::ATan2(-m_pMat->xy, m_pMat->yy) : m_transform.GetHeading(); }
     void AllocateMatrix();
     CVector GetForward() const
     {
@@ -49,7 +50,6 @@ public:
         return *m_pMat;
     }
     void SetPosition(const CVector &vec) { SetPosition(vec.x, vec.y, vec.z); }
-    float GetHeading() const { return m_pMat ? CMaths::ATan2(-m_pMat->xy, m_pMat->yy) : m_transform.GetHeading(); }
     void SetHeading(float new_heading)
     {
         if (m_pMat)

@@ -3,6 +3,7 @@
 
 #include <stddef.h>
 #include "../Core/dma.h"
+#include "../Maths/Vector.h"
 
 class CEntity;
 class CPed;
@@ -87,4 +88,23 @@ protected:
     bool m_bAcceptWhenDead;  // 0x14
 public:
     CTask *GetTask() const { return m_pTask; }
+};
+
+// 0x24 bytes (CWaterCannon::PushPeds' local). Android's inline virtuals are declared without their bodies until
+// Events.cpp is decompiled
+class CEventHitByWaterCannon : public CEvent
+{
+    CVector m_vPos;  // 0x0c
+    CVector m_vVel;  // 0x18
+public:
+    CEventHitByWaterCannon(const CVector &, const CVector &);
+    virtual ~CEventHitByWaterCannon();  // vtable 0
+    virtual int GetEventType() const;  // vtable 1
+    virtual int GetEventPriority() const;  // vtable 2
+    virtual int GetLifeTime() const;  // vtable 3
+    virtual CEvent *Clone() const;  // vtable 4
+    virtual bool AffectsPed(CPed *pPed) const;  // vtable 5
+    virtual float GetLocalSoundLevel() const;  // vtable 12
+    const CVector &GetPosition() const { return m_vPos; }
+    const CVector &GetVelocity() const { return m_vVel; }
 };

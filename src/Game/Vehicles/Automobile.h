@@ -6,6 +6,9 @@
 #include "DamageMgr.h"
 #include "Vehicle.h"
 #include "door.h"
+#include "../Renderer/HierarchyIds.h"
+
+class CFire;
 
 // 0x988 bytes: what CRemote::GivePlayerRemoteControlledCar's new CAutomobile asks for
 class FxSystem_c;
@@ -149,4 +152,5 @@ public:
     void SetDoorDamage(eDoors DoorID, bool bDontSpawnStuff);
     void SetBumperDamage(ePanels PanelID, bool bDontSpawnStuff);
     void SetPanelDamage(ePanels PanelID, bool bDontSpawnStuff);
+    void FireTruckControl(CFire *pFire);
 };

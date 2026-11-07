@@ -32,6 +32,10 @@ public:
                                           int16 MaxObjects, CEntity **ppObjects, bool bBuildings, bool bVehicles,
                                           bool bPeds, bool bObjects, bool bDummies);
     static void ProcessPedsAfterPreRender();
+    static bool ProcessLineOfSight(const CVector &vecStart, const CVector &vecEnd, CColPoint &colPoint,
+                                   CEntity *&refEntityPtr, bool bCheckBuildings, bool bCheckVehicles, bool bCheckPeds,
+                                   bool bCheckObjects, bool bCheckDummies, bool bSeeThroughStuff,
+                                   bool bIgnoreSomeObjectsForCamera, bool bShootThroughStuff);
     static void Remove(CEntity *pEntity);
     static void SetCarsOnFire(float CenterX, float CenterY, float CenterZ, float Radius, CEntity *pCulprit);
     static void SetWorldOnFire(float CenterX, float CenterY, float CenterZ, float Radius, CEntity *pCulprit);
