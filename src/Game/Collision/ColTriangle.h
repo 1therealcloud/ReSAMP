@@ -1,10 +1,11 @@
 // Partial: declarations are added as decompiled units need them.
 #pragma once
 
+#include "CompressedFloat.h"
 #include "../Core/dma.h"
 #include "../Pipes/MBR/CustomBuildingDNPipeline.h"
 
-// 8 bytes here: Android's has int32 indices, and this build's is its CSerializedColTriangle
+// 8 bytes here (CCollisionData::Copy's stride): Android's has int32 indices, and this build's is its CSerializedColTriangle
 class CColTriangle
 {
 public:
@@ -34,3 +35,13 @@ inline float CColTriangle::CalculateLighting(uint8 light, float Scale)
     float dnBalance = CCustomBuildingDNPipeline::GetDNBalanceParam();
     return fDay * (1.0f - dnBalance) + fNight * dnBalance;
 }
+
+// 10 bytes here (CCollisionData::CalculateTrianglePlanes's stride)
+class CColTrianglePlane
+{
+public:
+    CollisionVector m_compressedNormal;
+    CompressedFloat m_compressedNormalOffset;
+    uint8 m_nPrincipalAxis;  // ePrincipalAxis
+    void Set(const CollisionVector *aVectors, CColTriangle &tri);
+};
