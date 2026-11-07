@@ -8,7 +8,7 @@ name,label
 ??_C@_0L@FDGCFNH@PLANTS?4DAT?$AA@,aPlants_dat
 ?CloseFile@CFileMgr@@SAHH@Z,_ZN8CFileMgr9CloseFileEi
 ?GetSurfProperties@CPlantSurfPropMgr@@SAPAUCPlantSurfProp@@G@Z,_ZN17CPlantSurfPropMgr17GetSurfPropertiesEt
-?GetSurfaceIdFromName@CSurfaceData@@QAEIPAD@Z,_ZN14SurfaceInfos_c20GetSurfaceIdFromNameEPc
+?GetSurfaceIdFromName@SurfaceInfos_c@@QAEIPAD@Z,_ZN14SurfaceInfos_c20GetSurfaceIdFromNameEPc
 ?LoadLine@CFileLoader@@SAPADH@Z,_ZN11CFileLoader8LoadLineEi
 ?OpenFile@CFileMgr@@SAHPBD0@Z,_ZN8CFileMgr8OpenFileEPKcS1_
 ?SetDir@CFileMgr@@SAXPBD@Z,_ZN8CFileMgr6SetDirEPKc

@@ -12,7 +12,7 @@ name,label
 ?AddObjects@ProcSurfaceInfo_c@@QAEHPAVCPlantLocTri@@@Z,_ZN17ProcSurfaceInfo_c10AddObjectsEP12CPlantLocTri
 ?CloseFile@CFileMgr@@SAHH@Z,_ZN8CFileMgr9CloseFileEi
 ?GetModelInfo@CModelInfo@@SAPAVCBaseModelInfo@@PBDPAH@Z,_ZN10CModelInfo12GetModelInfoEPKcPi
-?GetSurfaceIdFromName@CSurfaceData@@QAEIPAD@Z,_ZN14SurfaceInfos_c20GetSurfaceIdFromNameEPc
+?GetSurfaceIdFromName@SurfaceInfos_c@@QAEIPAD@Z,_ZN14SurfaceInfos_c20GetSurfaceIdFromNameEPc
 ?LoadLine@CFileLoader@@SAPADH@Z,_ZN11CFileLoader8LoadLineEi
 ?OpenFile@CFileMgr@@SAHPBD0@Z,_ZN8CFileMgr8OpenFileEPKcS1_
 ?Remove@CWorld@@SAXPAVCEntity@@@Z,_ZN6CWorld6RemoveEP7CEntity
