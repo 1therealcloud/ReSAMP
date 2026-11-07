@@ -77,6 +77,9 @@ class CAnimManager
 public:
     static CAnimBlock ms_aAnimBlocks[];
     static int32 GetAnimationBlockIndex(const char *pName);
+    static CAnimBlock *GetAnimationBlock(int32 index) { return &ms_aAnimBlocks[index]; }
+    static CAnimBlendHierarchy *GetAnimation(uint32 hashKey, const CAnimBlock *pAnimBlock);
+    static CAnimBlendAssociation *BlendAnimation(RpClump *pClump, CAnimBlendHierarchy *pHier, int32 flags, float delta);
     static void AddAnimBlockRef(int32 index);
     static void RemoveAnimBlockRef(int32 index);
     static CAnimBlendStaticAssociation *GetAnimAssociation(AssocGroupId groupId, AnimationId animId);

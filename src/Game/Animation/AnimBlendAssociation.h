@@ -67,6 +67,12 @@ private:
     void SetAnimGrp(int32 grp) { m_animGrp = grp; }
 };
 
+// the flags as the DWARF names them: an anonymous enum (AnimBlendAssociation.h:49)
+enum
+{
+    ABA_FLAG_ISPLAYING = 0x1,
+    ABA_FLAG_ISLOOPED = 0x2,
+};
 class CAnimBlendAssociation
 {
     friend class CAnimBlendNode;
