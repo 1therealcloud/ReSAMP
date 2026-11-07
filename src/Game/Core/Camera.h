@@ -7,10 +7,13 @@
 class CEntity;
 class CVector;
 
+// One of the cutscene camera's splines: its number of points, then each point's floats (cutscenecamera.cpp)
 class CCamPathSplines
 {
 public:
     float *m_arr_PathData;
+    CCamPathSplines() { m_arr_PathData = NULL; }
+    ~CCamPathSplines() {}
 };
 
 // SetZoomValueCamStringScript's ZoomVal: the DWARF's anonymous enum (camera.h:48)
@@ -94,12 +97,31 @@ public:
         MODE_DW_PLANECAM3,
         MODE_AIMWEAPON_ATTACHED,
     };
+    uint8 _pad0[0x10];  // 0x00: not declared yet
+    UInt32 m_uiFinishTime;  // 0x10
+    uint8 _pad14[0x7c];  // 0x14: not declared yet
+    float m_fTimeElapsedFloat;  // 0x90
+    uint8 _pad94[0x20];  // 0x94: not declared yet
+    float FOV;  // 0xb4
+    uint8 _padb8[0x90];  // 0xb8: not declared yet
+    CVector m_cvecTargetCoorsForFudgeInter;  // 0x148
+    uint8 _pad154[0x3c];  // 0x154: not declared yet
+    CVector Front;  // 0x190
+    CVector Source;  // 0x19c
+    CVector SourceBeforeLookBehind;  // 0x1a8
+    CVector Up;  // 0x1b4
+
+    void Process_FlyBy(const CVector &ThisCamsTarget, float TargetOrientation, float SpeedVar, float SpeedVarDesired);
 };
 
 class CCamera : public CPlaceable
 {
 public:
-    uint8 _pad18[0x25];  // 0x18: not declared yet
+    uint8 _pad18[0x5];  // 0x18: not declared yet
+    bool m_bcutsceneFinished;  // 0x1d
+    uint8 _pad1e[0x15];  // 0x1e: not declared yet
+    bool8 m_bStartingSpline;  // 0x33
+    uint8 _pad34[0x9];  // 0x34: not declared yet
     bool m_WideScreenOn;  // 0x3d
     uint8 _pad3e[0xa6];  // 0x3e: not declared yet
     float DistanceToWater;  // 0xe4
@@ -114,7 +136,9 @@ public:
         TRANS_JUMP_CUT,
     };
     float GenerationDistMultiplier;  // 0xf4
-    uint8 _padf8[0x78c];  // 0xf8: not declared yet
+    uint8 _padf8[0x48];  // 0xf8: not declared yet
+    float m_fPositionAlongSpline;  // 0x140
+    uint8 _pad144[0x740];  // 0x144: not declared yet
     CVector m_vecCutSceneOffset;  // 0x884
     uint8 _pad890[0xd0];  // 0x890: not declared yet
     CCamPathSplines m_arrPathArray[4];  // 0x960
