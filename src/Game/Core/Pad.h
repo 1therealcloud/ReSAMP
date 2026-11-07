@@ -146,6 +146,8 @@ public:
     int32 GetButtonSquare() { return NewState.ButtonSquare; }
     int32 GetButtonCross() { return NewState.ButtonCross; }
     Int16 GetCarGunFired();
+    int16 GetSteeringLeftRight();
+    int16 GetSteeringUpDown();
     int16 GetPedWalkLeftRight();
     int16 GetPedWalkUpDown();
     // PC's takes an argument (Android's takes none); what it does isn't known yet
