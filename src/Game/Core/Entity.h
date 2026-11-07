@@ -177,4 +177,7 @@ public:
     float GetDistanceFromCentreOfMassToBaseOfModel();
     void SetLod(CEntity *pEntity) { m_pLod = pEntity; }
     CEntity *GetLod() { return m_pLod; }
+    void GetBoundCentre(CVector &centre) const;
+    float GetBoundRadius() const;  // defined in occlusion.cpp for now: needs CModelInfo
+    bool IsEntityOccluded();
 };

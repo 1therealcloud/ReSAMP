@@ -37,9 +37,13 @@ public:
     void UpdateRwMatrix(RwMatrix *pRwMatrix) const;
     void ConvertToEulerAngles(float &x, float &y, float &z, int32 order);
     void ConvertFromEulerAngles(float x, float y, float z, int32 order);
+    void SetRotateX(float Angle);
+    void SetRotateY(float Angle);
+    void SetRotateZ(float Angle);
     void SetRotateZOnly(float a);
 };
 
+CMatrix operator*(const CMatrix &m1, const CMatrix &m2);
 CVector Multiply3x3(const CMatrix &m, const CVector &v);
 CVector Multiply3x3(const CVector &v, const CMatrix &m);
 CVector operator*(const CMatrix &m, const CVector &v);
