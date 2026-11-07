@@ -170,7 +170,9 @@ public:
     float Orientation;  // 0x150
     uint8 _pad154[0x174 - 0x154];  // 0x154: not declared yet
     CCam Cams[3];  // 0x174
-    uint8 _pad81c[0x830 - 0x81c];  // 0x81c: not declared yet
+    class CGarage *pToGarageWeAreIn;  // 0x81c
+    class CGarage *pToGarageWeAreInForHackAvoidFirstPerson;  // 0x820
+    uint8 _pad824[0x830 - 0x824];  // 0x824: not declared yet
     CQueuedMode PlayerWeaponMode;  // 0x830
     uint8 _pad83c[0x884 - 0x83c];  // 0x83c: not declared yet
     CVector m_vecCutSceneOffset;  // 0x884

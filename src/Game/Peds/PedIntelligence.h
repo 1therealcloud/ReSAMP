@@ -61,6 +61,7 @@ public:
     CTask *GetTaskSecondaryAttack() const { return m_taskManager.GetTaskSecondary(TASK_SECONDARY_ATTACK); }
     class CTask *GetTaskFighting() const;
     CTask *FindTaskByType(Int32 Type) const;
+    CTaskManager &GetTaskManager() { return m_taskManager; }
     CEventGroup &GetEventGroup() { return m_eventGroup; }
     CTaskSimpleSwim *GetTaskSwim() const;
     class CTaskSimpleJetPack *GetTaskJetPack() const;

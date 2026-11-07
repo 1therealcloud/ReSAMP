@@ -10,6 +10,7 @@
 #define MI_ATOMIC_CODEGLASS 4
 #define MI_ATOMIC_ARTISTGLASS 5
 #define MI_ATOMIC_TAG 6
+#define MI_ATOMIC_GARAGEDOOR 7
 #define MI_REPLACEMENT_UPGRADE 0x100
 #define MI_UPGRADE_ID_SHIFT 10
 
@@ -36,6 +37,10 @@ public:
         return (m_flags & MI_ATOMIC_SPECIAL_MASK) == MI_ATOMIC_ARTISTGLASS << MI_ATOMIC_SPECIAL_SHIFT;
     }
     uint32 GetIsTag() const { return (m_flags & MI_ATOMIC_SPECIAL_MASK) == MI_ATOMIC_TAG << MI_ATOMIC_SPECIAL_SHIFT; }
+    uint32 GetIsGarageDoor() const
+    {
+        return (m_flags & MI_ATOMIC_SPECIAL_MASK) == MI_ATOMIC_GARAGEDOOR << MI_ATOMIC_SPECIAL_SHIFT;
+    }
     uint32 GetIsReplacementUpgrade() const { return m_flags & MI_REPLACEMENT_UPGRADE; }
     uint32 GetUpgradeId() const { return (m_flags & 0x7c00) >> MI_UPGRADE_ID_SHIFT; }
     uint32 GetIsUpgrade() const { return (m_flags & MI_IS_UPGRADE) != 0; }
