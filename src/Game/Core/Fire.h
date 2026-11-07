@@ -16,6 +16,7 @@ public:
     UInt8 m_bFirstGeneration : 1;
     UInt16 ScriptReferenceIndex;  // 0x02
     CVector m_vLocation;  // 0x04
+    void Extinguish();
 };
 
 class CFireManager
@@ -27,6 +28,7 @@ public:
     CFire *StartFire(CEntity *pBurningEntity, CEntity *pStartedFireEntity, float fFireSize, bool8 bExtinguishEnabled,
                      UInt32 ArgBurnTime, Int8 NumGenerationsAllowed);
     bool ExtinguishPointWithWater(CVector Coors, float Radius, float fStrength);
+    CFire *FindNearestFire(const CVector &vPos, bool bCheckIfNotExtinguished, bool bCheckForEntity);
 };
 
 extern CFireManager gFireManager;
