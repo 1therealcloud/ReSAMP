@@ -76,6 +76,11 @@ public:
     static void RequestAnimations(int32 index, int32 flags) { RequestModel(index + RESOURCE_ID_IFP, flags); }
     static void StreamPedsForInterior(Int32 InteriorType);
     static Int32 FindMIPedSlotForInterior(Int32 Slot);
+    static void LoadRequestedModels();
+    static void RequestFile(int32 index, int32 posn, int32 size, int32 image, int32 flags);
+    static void FlushChannels();
+    static void *ms_pStreamingBuffer;
+    static uint32 ms_streamingBufferSize;
     static void SetModelIsDeletable(int32 index);
     static int32 AddImageToList(const char *pImageName, bool bRegisterFiles);
     static void RemoveAnimations(int32 index) { RemoveModel(index + RESOURCE_ID_IFP); }
