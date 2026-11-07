@@ -3,6 +3,7 @@
 
 #include <rwcore.h>
 #include <rpworld.h>
+#include "MBR/CustomBuildingDNPipeline.h"
 
 #include "MBR/CustomBuildingDNPipeline.h"
 
@@ -20,3 +21,8 @@ public:
 private:
     static void UpdateDayNightBalanceParam();
 };
+
+inline float cbrGetDayNightBalanceParam()
+{
+    return CCustomBuildingRenderer::GetDayNightBalanceParam();
+}

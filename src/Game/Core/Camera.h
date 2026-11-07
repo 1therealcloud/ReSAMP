@@ -28,6 +28,7 @@ public:
     void RestoreWithJumpCut();
     void SetCamPositionForFixedMode(const CVector &CamPosToGoTo, const CVector &UpOffsets);
     void TakeControl(CEntity *NewTarget, Int16 CamMode, Int16 CamSwitchStyle, int WhoIsTakingControl);
+    bool IsSphereVisible(const CVector &Centre, float Radius);
 };
 
 extern CCamera TheCamera;
