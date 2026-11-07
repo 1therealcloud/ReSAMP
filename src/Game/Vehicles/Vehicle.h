@@ -84,10 +84,12 @@ public:
     CPed *pDriver;  // 0x460
     uint8 _pad464[0x42];  // 0x464: not declared yet
     Int16 ExtendedRemovalRange;  // 0x4a6
-    uint8 _pad4a8[0xec];  // 0x4a8: not declared yet
+    uint8 _pad4a8[0xe8];  // 0x4a8: not declared yet
+    int32 m_baseVehicleType;  // 0x590
     int32 m_vehicleType;  // 0x594
     uint8 _pad598[0x8];  // 0x598: not declared yet
 
+    int32 GetBaseVehicleType() const { return m_baseVehicleType; }
     int32 GetVehicleType() const { return m_vehicleType; }
     bool GetIsLawEnforcer() const { return m_nVehicleFlags.bIsLawEnforcer; }
     Bool8 IsLawEnforcementVehicle() const;
