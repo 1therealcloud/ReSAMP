@@ -230,6 +230,12 @@ public:
     Bool8 HasResourceBeenRequested(Int32 Index, UInt32 Type);
 };
 
+struct anim_group_attached_to_char
+{
+    Int32 CharModelIndex;
+    Char AnimGroupName[16];
+};
+
 struct streamed_script_struct
 {
     UInt8 *pStreamedScriptMemory;
@@ -280,6 +286,10 @@ struct connect_lods_objects
 class CTheScripts
 {
 public:
+    static anim_group_attached_to_char ScriptAttachedAnimGroups[8];
+    static void DrawDebugAngledSquare(float X1, float Y1, float X2, float Y2, float X3, float Y3, float X4, float Y4);
+    static void InitialiseSpecialAnimGroup(UInt16 ArrayIndex);
+    static Bool8 ScriptAttachAnimGroupToCharModel(Int32 PedModelIndex, Char *pAnimGroupName);
     static script_sphere_struct ScriptSphereArray[16];
     static building_swap_struct BuildingSwapArray[25];
     static invisibility_setting_struct InvisibilitySettingArray[20];
