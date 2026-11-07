@@ -39,6 +39,7 @@ enum
 class CCam
 {
 public:
+    bool Using3rdPersonMouseCam();
     // the camera modes (an anonymous enum in the DWARF, Camera.h:101)
     enum
     {
