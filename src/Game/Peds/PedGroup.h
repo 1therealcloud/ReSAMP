@@ -3,6 +3,7 @@
 
 #include "../Core/dma.h"
 
+class CEvent;
 class CPed;
 class CPedGroup;
 class CTask;
@@ -31,6 +32,7 @@ class CPedGroupIntelligence
 {
     uint8 _pad0[0x2a0];
 public:
+    bool AddEvent(CEvent &rEvent);
     const CTask *GetTaskScriptCommand(CPed *pPed) const;
 };
 

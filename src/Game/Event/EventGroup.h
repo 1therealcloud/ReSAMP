@@ -1,8 +1,11 @@
 // Partial: declarations are added as decompiled units need them.
 #pragma once
 
+class CEntity;
 class CEvent;
 class CPed;
+class CPedGroup;
+class CVector;
 
 class CEventGroup
 {
@@ -35,3 +38,17 @@ public:
     bool HasScriptCommandOfTaskType(const int iTaskType) const;
     CEvent *GetEvent(int i) { return m_events[i]; }
 };
+
+class CEventGlobalGroup : public CEventGroup
+{
+public:
+    virtual ~CEventGlobalGroup();  // vtable 0
+    void AddEventsToPed(CPed *pPed);
+    void AddEventsToGroup(CPedGroup *pPedGroup);
+    float GetSoundLevel(CEntity *pCause, CVector &vecPos);
+private:
+    CEventGlobalGroup();
+    friend CEventGlobalGroup *GetEventGlobalGroup();
+};
+
+CEventGlobalGroup *GetEventGlobalGroup();

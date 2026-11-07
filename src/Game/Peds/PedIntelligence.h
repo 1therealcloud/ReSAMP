@@ -19,7 +19,14 @@ class CPedIntelligence
     uint8 _pad170[0x294 - 0x170];  // 0x170: not declared yet
 public:
     class CEntity **GetNearbyPeds() { return m_nearbyPeds; }
+    CEvent *AddEvent(CEvent &rEvent, const bool bForcePersistence)
+    {
+        return m_eventGroup.Add(rEvent, bForcePersistence);
+    }
     bool HasEvent(const CEvent *pEvent) const { return m_eventGroup.HasEvent(pEvent); }
+    bool IsFriendlyWith(const CPed &otherPed) const;
+    bool IsThreatenedBy(const CPed &otherPed) const;
+    void RecordEventForScript(const int iEventType, const int iEventPriority);
     CTask *GetTaskEventResponse() const
     {
         CTask *p = m_taskManager.GetTask(TASK_PRIMARY_PHYSICAL_RESPONSE);
