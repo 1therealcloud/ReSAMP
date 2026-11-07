@@ -18,7 +18,10 @@ class CCamera : public CPlaceable
 public:
     uint8 _pad18[0x25];  // 0x18: not declared yet
     bool m_WideScreenOn;  // 0x3d
-    uint8 _pad3e[0xb2];  // 0x3e: not declared yet
+    uint8 _pad3e[0xa6];  // 0x3e: not declared yet
+    float DistanceToWater;  // 0xe4
+    float HeightOfNearestWater;  // 0xe8
+    uint8 _padec[0x4];  // 0xec: not declared yet
     float LODDistMultiplier;  // 0xf0
     uint8 _padf4[0x790];  // 0xf4: not declared yet
     CVector m_vecCutSceneOffset;  // 0x884
