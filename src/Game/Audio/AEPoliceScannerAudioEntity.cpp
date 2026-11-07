@@ -1,10 +1,12 @@
+// FAKEMATCH (#693): Timer.h first and AEVehicleAudioEntity.h last, for the registers of FinishedPlayingScannerDialogue, which
+// follow the declarations before it
+#include "../Core/Timer.h"
 #include "AEPoliceScannerAudioEntity.h"
 #include "AEAudioHardware.h"
 #include "AEAudioUtility.h"
 #include "AESoundManager.h"
 #include "AudioEngine.h"
 #include "../Core/Camera.h"
-#include "../Core/Timer.h"
 #include "../Core/Wanted.h"
 #include "../Core/player.h"
 #include "../Core/zones.h"
@@ -12,7 +14,6 @@
 #include "../Peds/PlayerPed.h"
 #include "../Renderer/Streaming.h"
 #include "../Vehicles/Vehicle.h"
-// FAKEMATCH (#693): after AudioEngine.h at least, for the registers of FinishedPlayingScannerDialogue
 #include "AEVehicleAudioEntity.h"
 
 // the delays and volumes, from this binary: Android has them as constants

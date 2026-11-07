@@ -16,6 +16,7 @@ public:
         m_translate.y = y;
         m_translate.z = z;
     }
+    const CVector &GetTranslate() const { return m_translate; }
     CVector &GetTranslate() { return m_translate; }
     float GetHeading() const { return m_heading; }
     void SetHeading(float heading) { m_heading = heading; }
@@ -31,6 +32,7 @@ public:
     CSimpleTransform m_transform;  // 0x04
     CMatrix *m_pMat;  // 0x14
     CPlaceable();
+    const CVector &GetPosition() const { return m_pMat ? m_pMat->GetTranslate() : m_transform.GetTranslate(); }
     CVector &GetPosition() { return m_pMat ? m_pMat->GetTranslate() : m_transform.GetTranslate(); }
     float GetHeading() const { return m_pMat ? CMaths::ATan2(-m_pMat->xy, m_pMat->yy) : m_transform.GetHeading(); }
     void AllocateMatrix();
@@ -57,6 +59,8 @@ public:
         else
             m_transform.SetHeading(new_heading);
     }
+    // const callers read the matrix without allocating one (CCarEnterExit::IsPlayerToQuitCarEnter)
+    const CMatrix &GetMatrix() const { return *m_pMat; }
     virtual ~CPlaceable();  // vtable 0
     void SetPosition(float x, float y, float z)
     {

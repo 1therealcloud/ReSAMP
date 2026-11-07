@@ -1,11 +1,13 @@
 // Partial: declarations are added as decompiled units need them.
 #pragma once
 
+#include "../Animation/AnimManager.h"
 #include "../Audio/AEVehicleAudioEntity.h"
 #include "../Control/autopilot.h"
 #include "DamageMgr.h"
 #include "../Core/Physical.h"
 #include "../Weapons/WeaponInfo.h"
+#include "handlingMgr.h"
 
 class CColModel;
 class CPed;
@@ -32,6 +34,12 @@ enum eVehicleAppearance
 };
 
 struct tHandlingData;
+
+class CRideAnimData
+{
+public:
+    AssocGroupId m_animGroup;  // 0x00
+};
 
 enum eVehicleType
 {
@@ -126,9 +134,15 @@ public:
     Int16 m_upgrades[15];  // 0x43a
     uint8 _pad458[0x8];  // 0x458: not declared yet
     CPed *pDriver;  // 0x460
-    uint8 _pad464[0x28];  // 0x464: not declared yet
+    CPed *pPassengers[8];  // 0x464
+    uint8 m_nNumPassengers;  // 0x484
+    uint8 m_nNumGettingIn;  // 0x485
+    uint8 m_nGettingInFlags;  // 0x486
+    uint8 m_nGettingOutFlags;  // 0x487
+    uint8 m_nMaxPassengers;  // 0x488
+    uint8 _pad489[0x3];  // 0x489: not declared yet
     CEntity *pEntityWeAreOnForVisibilityCheck;  // 0x48c
-    uint8 _pad490[0x4];  // 0x490: not declared yet
+    class CFire *m_pFire;  // 0x490
     float m_fSteerAngle;  // 0x494
     float m_f2ndSteerAngle;  // 0x498
     float m_fGasPedal;  // 0x49c
@@ -137,7 +151,8 @@ protected:
     UInt8 VehicleCreatedBy;  // 0x4a4
 public:
     Int16 ExtendedRemovalRange;  // 0x4a6
-    uint8 _pad4a8[0x1c];  // 0x4a8: not declared yet
+    uint8 _pad4a8[0x18];  // 0x4a8: not declared yet
+    float m_nHealth;  // 0x4c0
     CVehicle *m_pTowingVehicle;  // 0x4c4
     CVehicle *m_pVehicleBeingTowed;  // 0x4c8
     uint8 _pad4cc[0x4];  // 0x4cc: not declared yet
@@ -246,4 +261,9 @@ public:
     void SetSteerAngle(float fAngle) { m_fSteerAngle = fAngle; }
     void SetBrakePedal(float fPedal) { m_fBrakePedal = fPedal; }
     float GetBrakePedal() const { return m_fBrakePedal; }
+    void ClearGettingInFlags(uint8 nGettingIn);
+    bool UsesTandemSeating() const { return pHandling->bTandemSeating; }
+    Bool8 IsUpsideDown() const;
+    Bool8 IsOnItsSide() const;
+    bool CanBeDriven() const;
 };

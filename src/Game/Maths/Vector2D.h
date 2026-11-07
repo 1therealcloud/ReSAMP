@@ -20,4 +20,7 @@ public:
         x = v.x;
         y = v.y;
     }
+
+    float Magnitude() const { return CMaths::Sqrt(x * x + y * y); }
+    float MagnitudeSqr() const { return x * x + y * y; }
 };

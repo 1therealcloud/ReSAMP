@@ -19,6 +19,10 @@ class CPedIntelligence
     uint8 _pad170[0x294 - 0x170];  // 0x170: not declared yet
 public:
     class CEntity **GetNearbyPeds() { return m_nearbyPeds; }
+    void AddTaskPrimary(CTask *pTask, const bool bForceNewTask)
+    {
+        m_taskManager.SetTask(pTask, TASK_PRIMARY_PRIMARY, bForceNewTask);
+    }
     CEvent *AddEvent(CEvent &rEvent, const bool bForcePersistence)
     {
         return m_eventGroup.Add(rEvent, bForcePersistence);
@@ -38,7 +42,6 @@ public:
     }
     CTask *GetTaskPrimary() const { return m_taskManager.GetTask(TASK_PRIMARY_PRIMARY); }
     CTask *GetTaskDefault() const { return m_taskManager.GetTask(TASK_PRIMARY_DEFAULT); }
-    void AddTaskPrimary(CTask *pTask, const bool bForce) { m_taskManager.SetTask(pTask, TASK_PRIMARY_PRIMARY, bForce); }
     CTask *GetTaskActive() const { return m_taskManager.GetActiveTask(); }
     CTask *GetTaskSecondaryIK() const { return m_taskManager.GetTaskSecondary(TASK_SECONDARY_IK); }
     class CTask *GetTaskFighting() const;

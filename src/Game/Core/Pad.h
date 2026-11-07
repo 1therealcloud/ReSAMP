@@ -126,6 +126,10 @@ public:
     Int16 GetCarGunLeftRight();
     Int16 GetCarGunUpDown();
     Int16 GetCarGunFired();
+    int16 GetPedWalkLeftRight();
+    int16 GetPedWalkUpDown();
+    // PC's takes an argument (Android's takes none); what it does isn't known yet
+    Int8 MeleeAttackJustDown(bool b = false);
     static void Initialise();
     static void UpdatePads();
     void Clear(bool bResetPlayerControls, bool bResetControlsEnabled);

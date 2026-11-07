@@ -54,7 +54,9 @@ public:
     int32 m_vehicleType;  // 0x3c
     float m_wheelScale;  // 0x40
     float m_wheelScaleRear;  // 0x44
-    uint8 _pad48[0x4f - 0x48];  // not declared yet
+    uint8 _pad48[0x4c - 0x48];  // not declared yet
+    int8 m_numDoors;  // 0x4c
+    uint8 _pad4d[0x4f - 0x4d];  // not declared yet
     int8 m_wheelUpgradeClass;  // 0x4f
     uint8 _pad50[0x5c - 0x50];  // not declared yet
     CVehicleStructure *m_pStructure;  // 0x5c
@@ -70,6 +72,13 @@ public:
     static int32 GetNumWheelUpgrades(int32 wheelClass);
     static int32 GetWheelUpgrade(int32 wheelClass, int32 index);
     int32 GetWheelUpgradeClass() { return m_wheelUpgradeClass; }
+    // a boat's front seat is in its first position slot (the slots' names are Android's)
+    const CVector &GetFrontSeatPosn()
+    {
+        return m_vehicleType == 5 /* VEHICLE_TYPE_BOAT */ ? m_pStructure->m_positions[0] : m_pStructure->m_positions[4];
+    }
+    int32 GetNumberOfDoors() { return m_numDoors; }
+    const CVector &GetBackSeatPosn() { return m_pStructure->m_positions[5]; }
     RpMaterial *GetDirtMaterial(UInt32 idx) { return m_aDirtMaterials[idx]; }
     void GetWheelPosn(int32 num, CVector &posn, bool bSkipTransforms);
     const CVector &GetPosnOnVehicle(VehiclePartPosn posn) { return m_pStructure->m_positions[posn]; }
