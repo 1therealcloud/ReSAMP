@@ -36,6 +36,12 @@ public:
     void Get(RwV3d *pVec, float *fRotation) const;
 
     float GetLengthSquared() { return x * x + y * y + z * z + w * w; }
+    void Invert()
+    {
+        x = -x;
+        y = -y;
+        z = -z;
+    }
     void Multiply(const CQuaternion &quat1, const CQuaternion &quat2);
     void Copy(const CQuaternion &quat)
     {

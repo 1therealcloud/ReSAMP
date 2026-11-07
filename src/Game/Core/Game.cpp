@@ -241,13 +241,6 @@ public:
     static void Update() { Number = 0; }
 };
 
-template <class T>
-class CLink
-{
-public:
-    T item;
-};
-
 class BoneNodeManager_c { public: void Exit(); void Reset(); };
 class BreakManager_c { public: void Exit(); void ResetAll(); void Update(float fTimeStep); };
 class Fx_c { public: void Exit(); void Reset(); void Update(RwCamera *pCamera, float fTimeStep); };
