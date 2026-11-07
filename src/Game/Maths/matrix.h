@@ -39,3 +39,4 @@ public:
 
 CVector Multiply3x3(const CMatrix &m, const CVector &v);
 CVector Multiply3x3(const CVector &v, const CMatrix &m);
+CVector operator*(const CMatrix &m, const CVector &v);
