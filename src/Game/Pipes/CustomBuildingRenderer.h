@@ -5,8 +5,6 @@
 #include <rpworld.h>
 #include "MBR/CustomBuildingDNPipeline.h"
 
-#include "MBR/CustomBuildingDNPipeline.h"
-
 class CCustomBuildingRenderer
 {
 public:
