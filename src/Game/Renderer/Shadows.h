@@ -11,6 +11,9 @@ class CVector;
 class CShadows
 {
 public:
+    static void AddPermanentShadow(UInt8 Type, RwTexture *pTexture, CVector *pCoors, float ForwardX, float ForwardY,
+                                   float SideX, float SideY, Int16 Brightness, UInt8 Red, UInt8 Green, UInt8 Blue,
+                                   float ShadowDepth, UInt32 Duration, float TextureScale);
     static void StoreShadowForPedObject(CEntity *pPed, float fDisplacementX, float fDisplacementY, float fFrontX,
                                         float fFrontY, float fSideX, float fSideY);
     static bool StoreStaticShadow(UInt32 ID, UInt8 Type, RwTexture *pTexture, CVector *pCoors, float ForwardX,
@@ -23,3 +26,4 @@ public:
 };
 
 extern RwTexture *gpShadowExplosionTex;
+extern RwTexture *gpBloodPoolTex;
