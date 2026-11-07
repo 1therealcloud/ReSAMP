@@ -26,6 +26,15 @@ enum
     SCRIPT_ZOOM_THREE,
 };
 
+// CCamera::GetLookDirection()'s directions
+enum
+{
+    LOOKING_BEHIND,
+    LOOKING_LEFT,
+    LOOKING_RIGHT,
+    LOOKING_FORWARD,
+};
+
 // 0x238 bytes: Render2dStuff and RenderScene index Cams with that stride
 class CCam
 {
