@@ -335,6 +335,8 @@ public:
         mat.zz = 1.0f;
     }
     void DoBoatSplashes(float fBuoyancy);
+    Bool8 CanVehicleBeDamaged(CEntity *pInflictor, eWeaponType WeaponUsed, Bool8 *pBeingShotAt);
+    void SetComponentVisibility(RwFrame *pFrame, uint32 flag);
     void SetEngineOn(bool bValue)
     {
         if (!m_nVehicleFlags.bEngineBroken)

@@ -33,7 +33,7 @@ public:
     CDamageManager Damage;  // 0x5a0
     CDoor Door[MAX_DOORS];  // 0x5b8
     RwFrame *m_aCarNodes[25];  // 0x648
-    uint8 BouncingPanels[3][0x20];  // 0x6ac: CBouncingPanel, not declared yet
+    CBouncingPanel BouncingPanels[3];  // 0x6ac
     CDoor ChassisDoor;  // 0x70c
     CColPoint m_aWheelColPoints[4];  // 0x724
     float m_aWheelRatios[4];  // 0x7d4
@@ -161,4 +161,5 @@ public:
     void SpawnFlyingComponent(int32 nComponent, uint32 nCollisionType);
     void UpdateWheelMatrix(int32 nWheelIndex, int32 nOptionFlags);
     void DoHeliDustEffect(float power, float radiusMult);
+    void dmgDrawCarCollidingParticles(const CVector &DamagePosition, float fImpulse, eWeaponType weaponType);
 };
