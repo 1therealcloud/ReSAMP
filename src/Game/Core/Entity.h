@@ -159,8 +159,9 @@ public:
     void SetWasPostponed(bool bWasPostponed) { m_nFlags.bWasPostponed = bWasPostponed; }
     void SetIsInSafePosition(bool bIsInSafePosition) { m_nFlags.bIsInSafePosition = bIsInSafePosition; }
     void UpdateRwFrame();
-    void UpdateRpHAnim();
     bool GetWasPostponed() const { return m_nFlags.bWasPostponed; }
+    void SetTypeDummy() { m_info.nType = ENTITY_TYPE_DUMMY; }
+    void UpdateRpHAnim();
     bool GetIsTypePed() const { return m_info.nType == ENTITY_TYPE_PED; }
     bool GetIsTypeObject() const { return m_info.nType == ENTITY_TYPE_OBJECT; }
     void RegisterReference(CEntity **ppAddress);
