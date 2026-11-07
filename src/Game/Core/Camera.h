@@ -1,6 +1,7 @@
 // Partial: declarations are added as decompiled units need them.
 #pragma once
 
+#include <rwcore.h>
 #include "Placeable.h"
 #include "dma.h"
 
@@ -123,7 +124,9 @@ public:
     bool8 m_bStartingSpline;  // 0x33
     uint8 _pad34[0x9];  // 0x34: not declared yet
     bool m_WideScreenOn;  // 0x3d
-    uint8 _pad3e[0xa6];  // 0x3e: not declared yet
+    uint8 _pad3e[0x13];  // 0x3e: not declared yet
+    bool m_bFading;  // 0x51
+    uint8 _pad52[0x92];  // 0x52: not declared yet
     float DistanceToWater;  // 0xe4
     float HeightOfNearestWater;  // 0xe8
     uint8 _padec[0x4];  // 0xec: not declared yet
@@ -140,10 +143,15 @@ public:
     float m_fPositionAlongSpline;  // 0x140
     uint8 _pad144[0x740];  // 0x144: not declared yet
     CVector m_vecCutSceneOffset;  // 0x884
-    uint8 _pad890[0xd0];  // 0x890: not declared yet
+    uint8 _pad890[0xc4];  // 0x890: not declared yet
+    RwCamera *m_pRwCamera;  // 0x954
+    uint8 _pad958[0x8];  // 0x958: not declared yet
     CCamPathSplines m_arrPathArray[4];  // 0x960
-    Bool8 Get_Just_Switched_Status();
+    operator RwCamera *() { return m_pRwCamera; }
     CVector *GetGameCamPosition();
+    Bool8 Get_Just_Switched_Status();
+    void SetFadeColour(UInt8 RedFade, UInt8 GreenFade, UInt8 BlueFade);
+    void Fade(float FadeOutTime, Int16 OutOrIn);
     void DeleteCutSceneCamDataMemory();
     void LoadPathSplines(int32 fid);
     void RestoreWithJumpCut();

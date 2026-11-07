@@ -16,7 +16,6 @@ name,label
 ?IncrementStat@CStats@@SAXGM@Z,_ZN6CStats13IncrementStatEtf
 ?InterruptedWeaponType@CDarkel@@2W4eWeaponType@@A,_ZN7CDarkel21InterruptedWeaponTypeE
 ?InterruptedWeaponTypeSelected@CDarkel@@2W4eWeaponType@@A,_ZN7CDarkel29InterruptedWeaponTypeSelectedE
-?IsCoopGameGoingOn@CGameLogic@@SA_NXZ,_ZN10CGameLogic17IsCoopGameGoingOnEv
 ?IsLawEnforcementVehicle@CVehicle@@QBE_NXZ,_ZNK8CVehicle23IsLawEnforcementVehicleEv
 ?IsMember@CPedGroupMembership@@QBE_NPBVCPed@@@Z,_ZNK19CPedGroupMembership8IsMemberEPK4CPed
 ?KillsNeeded@CDarkel@@2HA,_ZN7CDarkel11KillsNeededE

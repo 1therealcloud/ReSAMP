@@ -123,6 +123,7 @@ public:
     bool GetKeyJustDown(char key) { return NewKeyState.kAscii[(uint8)key] && !OldKeyState.kAscii[(uint8)key]; }
     static CPad *GetPad(int32 nPadNumber);
     void EnableControlsPhones() { DisablePlayerControls &= ~0x40; }
+    void EnableControlsShortCut() { DisablePlayerControls &= ~0x100; }
     bool ButtonCrossJustDown() { return NewState.ButtonCross && !OldState.ButtonCross; }
     bool8 GetLeftMouseButtonJustDown()
     {
