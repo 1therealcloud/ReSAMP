@@ -92,7 +92,11 @@ public:
                       // the gamma to it / 512
     float m_PrefsLOD;  // 0x40
     bool8 m_PrefsShowSubtitles;  // 0x44
-    uint8 _pad45[0x4a - 0x45];  // 0x45: not declared yet
+    bool8 m_field45;  // 0x45: CRadar::DisplayThisBlip's first legend group
+    bool8 m_field46;  // 0x46: its second
+    uint8 _pad47;  // 0x47: not declared yet
+    bool8 m_field48;  // 0x48: its third
+    uint8 _pad49;  // 0x49: not declared yet
     bool8 m_field4a;  // 0x4a: saved with the settings
     bool8 m_PrefsUseWideScreen;  // 0x4b
     bool8 m_PrefsFrameLimiter;  // 0x4c
@@ -105,12 +109,19 @@ public:
     uint8 _pad53;  // 0x53: not declared yet
     Int32 CurrentOption;  // 0x54
     bool8 ExitToOS;  // 0x58
-    uint8 _pad59[0x5c - 0x59];  // 0x59: not declared yet
+    bool8 DisplayingMap;  // 0x59: Android's name
+    uint8 _pad5a[0x5c - 0x5a];  // 0x5a: not declared yet
     bool8 m_field5c;  // 0x5c: CGame::InitAfterLostFocus reads it
     bool8 m_WantsToRestartGame;  // 0x5d
     uint8 _pad5e[0x60 - 0x5e];  // 0x5e: not declared yet
     bool8 WantsToLoad;  // 0x60
-    uint8 _pad61[0x84 - 0x61];  // 0x61: not declared yet
+    uint8 _pad61[0x64 - 0x61];  // 0x61: not declared yet
+    float NEW_MAP_SCALE;  // 0x64: Android's name, as the next two
+    float MAP_OFFSET_X;  // 0x68
+    float MAP_OFFSET_Y;  // 0x6c
+    uint8 _pad70[0x78 - 0x70];  // 0x70: not declared yet
+    bool8 m_field78;  // 0x78: CRadar::LimitToMap reads it
+    uint8 _pad79[0x84 - 0x79];  // 0x79: not declared yet
     int8 m_PrefsLanguage;  // 0x84: CFont::SetScaleLang reads it at ba67cc
     uint8 _pad85[0x8c - 0x85];  // 0x85: not declared yet
     bool8 LoadedLanguage;  // 0x8c
