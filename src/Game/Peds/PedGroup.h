@@ -129,6 +129,7 @@ public:
     float FindDistanceToFurthestMember();
     void Process();
     void PlayerGaveCommand_Attack(CPed *pOriginatorPed, CPed *pAttackedPed);
+    CPed *GetClosestGroupPed(CPed *pPed, float *retDistSqr);
     void Flush();
     bool IsAnyoneUsingCar(const CVehicle &vehicle) const;
     void Teleport(const CVector &vNewPos);
