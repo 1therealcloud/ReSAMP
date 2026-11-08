@@ -82,7 +82,6 @@ name,label
 ??_M@YGXPAXIHP6EX0@Z@Z,__vector_destructor
 ?AddTask@CTaskComplexSequence@@QAE_NPAVCTask@@@Z,_ZN20CTaskComplexSequence7AddTaskEP5CTask
 ?AffectsPed@CEventAcquaintancePed@@UBE_NPAVCPed@@@Z,_ZNK21CEventAcquaintancePed10AffectsPedEP4CPed
-?AreFriends@CPedIntelligence@@SAEABVCPed@@0@Z,sub_601d10
 ?BaseRatio@CTaskSimpleGoToPointFine@@SAMW4eMoveState@@@Z,dummy_65EF30
 ?BroadcastArrival@CPedAttractorManager@@QAE_NPAVCPed@@PAVCPedAttractor@@@Z,_ZN20CPedAttractorManager16BroadcastArrivalEP4CPedP13CPedAttractor
 ?CalcGoToTaskType@CTaskComplexFollowNodeRoute@@IAEHPAVCPed@@H@Z,sub_66ebe0
