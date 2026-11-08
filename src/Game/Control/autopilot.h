@@ -182,4 +182,10 @@ public:
     uint8 _pad96[0x2];  // 0x96: not declared yet
     void ModifySpeed(float NewSpeed);
     void RemoveOnePathNode();
+    void SetMission(Int8 NewMission)
+    {
+        // missions 57 and 58 can't be replaced (every inlined copy compares (uint8)(Mission - 57) with 2)
+        if (Mission != 57 && Mission != 58)
+            Mission = NewMission;
+    }
 };

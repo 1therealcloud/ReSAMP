@@ -468,6 +468,7 @@ public:
     bool IsPedShootable();
     bool UseGroundColModel();
     bool CanBeArrested();
+    bool OurPedCanSeeThisEntity(CEntity *pEntity, bool bForTargetingPurposes);
     bool CanStrafeOrMouseControl();
     void RemoveGogglesModel();
     bool DoGunFlash(int32 nDuration, bool bLHand);
