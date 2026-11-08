@@ -92,6 +92,8 @@ public:
 class CPedAcquaintanceScanner
 {
     friend class CPedIntelligence;
+public:
+    static float ms_fThresholdDotProduct;
 protected:
     CTaskTimer m_timer;  // 0x00
     bool m_bActivatedEverywhere;  // 0x0c
@@ -160,6 +162,7 @@ public:
         EEmergencyServicesArrived,
         EPanickedPed,
         ERoadRage = 18,
+        EFistFight,
         EGangAttackingPed = 23,
         EGangFight,
         ECopKillingCriminal,
@@ -193,6 +196,7 @@ class CPedIntelligence
     int m_iStaticCounter;  // 0x274
     uint8 _pad278[0x294 - 0x278];  // 0x278: not declared yet
 public:
+    float CanSeeEntityWithLights(const CEntity *pTargetEnt, bool bHasSeenEnt) const;
     static const int ms_iStaticCounterStuckCount;
     void FlushIntelligence();
     int GetMaxNumRespectedFriendsToInform() const { return m_iMaxNumFriendsToInform; }
