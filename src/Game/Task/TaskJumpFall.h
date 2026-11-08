@@ -6,10 +6,6 @@
 #include "Task.h"
 #include "TaskTypes.h"
 
-class CEntity;
-class CPed;
-class CVector;
-
 class CTaskSimpleGetUp
 {
 public:
@@ -57,6 +53,7 @@ private:
     int8 m_nHeightForPos;  // 0xe
 };
 
+
 class CTaskSimpleInAir
 {
 public:
@@ -85,6 +82,29 @@ public:
     virtual CTask *ControlSubTask(CPed *pPed);
     void SetDownTime(const int iDownTime);
     bool IsFalling() const;
+};
+
+// 0x24 bytes, as CTaskComplexDie::CreateFirstSubTask allocates it
+class CTaskComplexFallToDeath : public CTaskComplex
+{
+    CVector m_NudgeVec;
+    AnimationId m_KnockedBackAnimID;
+    AnimationId m_DeathAnimID;
+    uint8 m_NudgeDir;
+    uint8 m_bReadyToDie : 1;
+    uint8 m_bDying : 1;
+    uint8 m_bLandedWithImpact : 1;
+    uint8 m_bFallingOverRailing : 1;
+    uint8 m_bTumbleWhilstFalling : 1;
+public:
+    CTaskComplexFallToDeath(const int, const CVector &, bool, bool);
+    virtual ~CTaskComplexFallToDeath();
+    virtual CTask *Clone() const;
+    virtual int GetTaskType() const;
+    virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent);
+    virtual CTask *CreateNextSubTask(CPed *pPed);
+    virtual CTask *CreateFirstSubTask(CPed *pPed);
+    virtual CTask *ControlSubTask(CPed *pPed);
 };
 
 class CTaskComplexGetUpAndStandStill : public CTaskComplex

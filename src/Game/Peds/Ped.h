@@ -290,7 +290,8 @@ public:
     float m_fHeadingChangeRate;  // 0x560
     uint8 _pad564[0x4];  // 0x564: not declared yet
     CPhysical *m_pGroundPhysical;  // 0x568
-    uint8 _pad56c[0x18];  // 0x56c: not declared yet
+    CVector m_vecGroundOffset;  // 0x56c
+    CVector m_vecGroundNormal;  // 0x578
     CEntity *m_pEntityStandingOn;  // 0x584
     uint8 _pad588[0x4];  // 0x588: not declared yet
     CVehicle *m_pMyVehicle;  // 0x58c
@@ -357,12 +358,12 @@ public:
     int32 GetPedState() const { return m_nPedState; }
     Int32 GetWantedLevel();  // 41be60, the label says CPed
     void SetPedState(const ePedState pedState);
+    void ClearAll();
     void ClearAimFlag();
     void GiveWeaponWhenJoiningGang();
     void ClearLookFlag();
     void SetShootingAccuracy(uint8 nShotAcc) { m_nShootingAccuracy = nShotAcc; }
     void SetPedType(int32 nPedType) { m_nPedType = nPedType; }
-    void ClearAll();
     void StopNonPartialAnims();
     void RestartNonPartialAnims();
     void SetMoveState(eMoveState MoveState);
@@ -392,6 +393,7 @@ public:
     CPlayerPedData *GetPlayerData() const { return m_pPlayerData; }
     void Dress();
     bool GetIsStanding() const { return m_nPedFlags.bIsStanding; }
+    bool GetWasStanding() const { return m_nPedFlags.bWasStanding; }
     void GetTransformedBonePosition(RwV3d &posn, uint32 boneTag, bool bCalledFromCamera);
     Bool8 PedIsInvolvedInConversation();
     bool PedIsReadyForConversation(bool bRandomConversation);
@@ -422,6 +424,9 @@ public:
     void SetCurrentWeapon(int32 Slot);
     void RemoveWeaponModel(int32 ModelIndex);
     void RemoveWeaponAnims(int32 nWeaponType, float fBlendDelta);
+    void CreateDeadPedMoney();
+    void CreateDeadPedWeaponPickups();
+    void DeadPedMakesTyresBloody();
     void StopPlayingHandSignal();
     void DropEntityThatThisPedIsHolding(bool8 deleteObj);
     CEntity *GiveObjectToPedToHold(int32 modelIndex, bool8 dropCurrentObj);
