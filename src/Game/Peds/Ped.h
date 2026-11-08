@@ -241,6 +241,8 @@ class CPedIntelligence;
 
 class CPed : public CPhysical
 {
+    // CTaskComplexLeaveCarAndDie::CreateFirstSubTask (642280) stores m_nPedState without SetPedState
+    friend class CTaskComplexLeaveCarAndDie;
 public:
     CPedIntelligence *GetPedIntelligence() const { return m_pPedIntelligence; }
     void SetIsStanding(bool bIsStanding) { m_nPedFlags.bIsStanding = bIsStanding; }
@@ -399,6 +401,7 @@ public:
     uint8 IsPedHeadAbovePos(float fTestHeight);
     bool IsPlayer() const;
     bool IsAlive() const;
+    void SetRadioStation();
     int32 GetPedType() const { return m_nPedType; }
     CEntity *GetWeaponLockOnTarget() const { return m_pEntLockOnTarget; }
     void RestoreHeadingRate();
@@ -451,7 +454,6 @@ public:
     bool DoGunFlash(int32 nDuration, bool bLHand);
     float GetBikeRidingSkill();
     void SetLookTimer(uint32 nTime);
-    void SetRadioStation();
     void Undress(char *ModelFilename);
     void UpdateStatEnteringVehicle();
     void UpdateStatLeavingVehicle();
