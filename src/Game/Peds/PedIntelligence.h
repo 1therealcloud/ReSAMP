@@ -108,6 +108,10 @@ public:
     void AddEffect(C2dEffect *pEffect, CEntity *pEntity, const CPed &ped);
     void GetNearestAttractorInRange(C2dEffect *&pEffect, CEntity *&pEntity) const;
     static CPed *GetNearestPedNotUsingAttractor(const C2dEffect &effect);
+    static bool GetClosestAttractorOfType(const CVector &pos, const float radius, const Int32 ModelIndexToFind,
+                                          const int32 queueType, const char *pTriggeredScriptName,
+                                          const bool bMustBeFree, const C2dEffect *pEffectToNeglect,
+                                          C2dEffect *&pClosestEffect, CEntity *&pClosestEntity);
     static const int ms_iScanPeriod;
     static const int ms_iScanLatency;
 };
@@ -306,12 +310,21 @@ public:
         m_nStuck = 0;
     }
     bool TestPedStuck(CPed *pPed, CEventGroup *pEventGroup);
+    // m_nStuck's values (the DWARF's anonymous enum, PedIntelligence.h:62)
+    enum
+    {
+        PED_NOT_STUCK,
+        PED_STUCK_STAND_FOR_JUMP,
+        PED_STUCK_JUMP_FALLOFF_SIDE,
+    };
 };
 
 class CCollisionEventScanner
 {
 public:
     bool m_bAlreadyHitByCar;  // 0x00
+    static const float ms_fMinVelToDamagePedSqr;
+    static const float ms_fTrailerMinVelToDamagePedSqr;
     CCollisionEventScanner() { m_bAlreadyHitByCar = false; }
     void ScanForCollisionEvents(CPed &ped, CEventGroup *pEventGroup);
 };
@@ -557,6 +570,7 @@ public:
     bool IsInHearingRange(const CVector &vTarget) const;
     bool IsInSeeingRange(const CVector &vTarget) const;
     int GetMaxNumPedsInRange() const { return CEntityScanner::MAX_NUM_ENTITIES; }
+    float GetSenseRange() const { return MAX(m_fHearingRange, m_fSeeingRange); }
     bool FindRespectedFriendInInformRange();
     bool IsRespondingToEvent(const int iEventType) const;
     void AddTaskPhysResponse(CTask *pTask, const bool bForce);

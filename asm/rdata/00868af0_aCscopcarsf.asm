@@ -96,8 +96,8 @@ extern CEventAcquaintancePedRespect__scalar_dtor:near
 extern CEventAttractor__getPriority:near
 extern CEventAttractor__m14:near
 extern CEventAttractor__mC:near
-extern CEventHealthLow__getId:near
-extern CEventHealthLow__getPriority:near
+extern _ZNK15CEventHealthLow12GetEventTypeEv:near
+extern _ZNK15CEventHealthLow16GetEventPriorityEv:near
 extern CEventHealthLow__m14:near
 extern CEventHealthLow__m40:near
 extern CEventHealthLow__mC:near
@@ -126,7 +126,7 @@ extern CEventPlayerCommand__m18:near
 extern CEventPlayerCommand__m28:near
 extern CEventPlayerCommand__m2C:near
 extern CEventPlayerCommand__mC:near
-extern CEventScriptedAttractor__getId:near
+extern _ZNK23CEventScriptedAttractor12GetEventTypeEv:near
 extern CEventScriptedAttractor__m40:near
 extern CEventScriptedAttractor__scalar_dtor:near
 extern CEventSeenCop__getId:near
@@ -6561,7 +6561,7 @@ dd offset _ZNK6CEvent7IsValidEP4CPed
 dd offset _ZNK6CEvent27CanBeInterruptedBySameEventEv
 __vt__CEventScriptedAttractor:
 dd offset CEventScriptedAttractor__scalar_dtor
-dd offset CEventScriptedAttractor__getId
+dd offset _ZNK23CEventScriptedAttractor12GetEventTypeEv
 dd offset CEventAttractor__getPriority
 dd offset CEventAttractor__mC
 dd offset _ZNK22CEventEditableResponse5CloneEv
@@ -6675,8 +6675,8 @@ dd offset CEventSeenCop__m40
 db 00h,00h,00h,00h
 __vt__CEventHealthLow:
 dd offset CEventHealthLow__scalar_dtor
-dd offset CEventHealthLow__getId
-dd offset CEventHealthLow__getPriority
+dd offset _ZNK15CEventHealthLow12GetEventTypeEv
+dd offset _ZNK15CEventHealthLow16GetEventPriorityEv
 dd offset CEventHealthLow__mC
 dd offset _ZNK22CEventEditableResponse5CloneEv
 dd offset CEventHealthLow__m14
