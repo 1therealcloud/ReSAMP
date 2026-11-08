@@ -140,6 +140,7 @@ public:
     float FindDistanceToNearestMember(CPed **ppNearestPed);
     CPedGroupMembership *GetGroupMembership() { return &m_membership; }
     CPedGroupIntelligence *GetGroupIntelligence() { return &m_intelligence; }
+    friend class CDecisionMakerTypes;
 };
 
 class CPedGroupPlacer
