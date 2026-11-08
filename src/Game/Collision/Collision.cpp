@@ -1608,4 +1608,3 @@ bool CCollision::ProcessSphereTriangle(const CColSphere &sphere, const Collision
     return false;
 }
 #endif
-

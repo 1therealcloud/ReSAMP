@@ -1631,4 +1631,3 @@ _rwD3D9RWSetRenderState(RwRenderState state, void *param)
     return FALSE;
 }
 #endif
-
