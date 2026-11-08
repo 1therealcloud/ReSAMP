@@ -131,6 +131,7 @@ public:
     static bool ms_forceVehicleLightsOff;
     static float ms_fRailTrackResistance;
     static float m_fAirResistanceMult;
+    static float ms_fRailTrackResistanceDefault;
     static bool m_bEnableMouseSteering;
     static float WHEELSPIN_TARGET_RATE;
     static float WHEELSPIN_INAIR_TARGET_RATE;
