@@ -186,6 +186,18 @@ public:
 
 extern CInterestingEvents g_InterestingEvents;
 
+class CPedPotentialCollisionScanner
+{
+public:
+    static const float ms_fPedAvoidDistance;
+};
+
+class CObjectPotentialCollisionScanner
+{
+public:
+    static const float ms_fObjectAvoidDistance;
+};
+
 class CPedIntelligence
 {
     friend class CRunningScript;
