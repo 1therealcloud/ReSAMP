@@ -12,9 +12,13 @@
 #include "TaskTimer.h"
 #include "TaskTypes.h"
 
+class CColModel;
+class CColSphere;
+class CCollisionData;
 class CEntity;
-class CVector2D;
+class CObject;
 class CPed;
+class CPlayerPed;
 class CVector2D;
 class CVehicle;
 
@@ -229,6 +233,16 @@ typedef struct
     uint16 nFlags;
 } tMeleeComboSet;
 
+// tMeleeComboSet::nFlags, read as hex from melee.dat (Android's names)
+#define MCOMBO_FLAG_ATTACK_2 0x1  // the set has a second attack
+#define MCOMBO_FLAG_ATTACK_3 0x2  // and a third
+#define MCOMBO_FLAG_GROUND_ATTACK 0x4
+#define MCOMBO_FLAG_MOVING_ATTACK 0x8
+#define MCOMBO_FLAG_HIT_FALL 0x10  // << the move: that attack knocks the target down
+#define MCOMBO_FLAG_BLOCK 0x200  // the set has its own block anim (else UNARMED_1's)
+#define MCOMBO_FLAG_IDLE 0x400  // and its own idle
+#define MCOMBO_FLAG_NO_HIT_FALL 0x1000  // << the move (MATTACK_1-3)
+
 enum eMeleeCombo
 {
     MCOMBO_IDLE,
@@ -300,6 +314,10 @@ class CTaskSimpleFight : public CTaskSimple
 {
 public:
     static tMeleeComboSet m_aComboData[MCOMBO_NUM - MCOMBO_UNARMED_1];
+    static CVector m_aHitOffset[MHIT_LEVEL_NUM];
+    static CColModel m_sStrikeColModel;
+    static CCollisionData m_sStrikeColData;
+    static CColSphere m_sStrikeSpheres[1];
 private:
     bool m_bIsFinished;  // 0x08
     bool m_bIsInControl;  // 0x09
@@ -332,7 +350,25 @@ public:
     }
     int8 GetCurrentMove() const { return m_nCurrentMove; }
     int8 GetCurrentCommand() const { return m_nLastCommand; }
+    float GetStrikeDamage(CPed *pPed);
+    bool BeHitWhileBlocking(CPed *pPed, CPed *pAttacker, int8 nAttackCombo, int8 nAttackMove);
+    static eMeleeCombo GetComboType(char *pComboName);
+private:
+    void StartAnim(CPed *pPed, int nNewMove);
+    int8 GetAvailableComboSet(CPed *pPed, int8 nNextCommand);
+    void SetPlayerMoveAnim(CPlayerPed *pPlayerPed);
+    CPed *FightHitPed(CPed *pPed, CPed *pHitPed, CVector &vecHitPoint, CVector &vecDelta, int16 nColPieceType);
+    void FightHitObj(CPed *pPed, CObject *pHitObj, CVector &vecHitPoint, CVector &vecDelta, int16 nColPieceType,
+                     uint8 nColSurfaceType);
+    uint8 FightStrike(CPed *pPed, CVector &vec);
+    int16 ChooseAttackPlayer(CPed *pPed);
+    int16 ChooseAttackAI(CPed *pPed);
+    bool FindTargetOnGround(CPed *pPed);
+public:
     static void FinishMeleeAnimCB(CAnimBlendAssociation *pAnim, void *pData);
+    void FightSetUpCol(float fRadius);
+    void FightHitCar(CPed *pPed, CVehicle *pHitCar, CVector &vecHitPoint, CVector &vecDelta, int16 nColPieceType,
+                     uint8 nColSurfaceType);
 };
 
 // 0x24 bytes
@@ -431,6 +467,12 @@ public:
     static bool RequirePistolWhip(CPed *pPed, CEntity *pTargetEnt);
     void AbortIK(CPed *pPed);
     static void FinishGunAnimCB(CAnimBlendAssociation *pAnim, void *pData);
+private:
+    void StartAnim(CPed *pPed);
+    void SetMoveAnim(CPed *pPed);
+    void RemoveStanceAnims(CPed *pPed, float fBlendDelta);
+    void FireGun(CPed *pPed, bool bLHand);
+    void AimGun(CPed *pPed);
 };
 
 // 0x38 bytes
