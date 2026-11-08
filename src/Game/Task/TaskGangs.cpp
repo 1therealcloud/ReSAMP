@@ -109,21 +109,6 @@ inline CVector CPlaceable::GetRight() const
 // defined in Entity.cpp
 bool IsEntityPointerValid(CEntity *pEntity);
 
-// Android's is in TaskBasic.h, and only this much is needed here (as PlayerPed.cpp declares it)
-class CTaskComplexBeInGroup : public CTaskComplex
-{
-    uint8 _pad0c[0x28 - 0xc];  // 0x0c: not declared yet
-public:
-    CTaskComplexBeInGroup(const int iGroupID, const bool bIsLeader);
-    virtual ~CTaskComplexBeInGroup();
-    virtual CTask *Clone() const;
-    virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent);
-    virtual int GetTaskType() const;
-    virtual CTask *CreateNextSubTask(CPed *pPed);
-    virtual CTask *CreateFirstSubTask(CPed *pPed);
-    virtual CTask *ControlSubTask(CPed *pPed);
-};
-
 // CTaskComplexSeekEntity's members, from Android's TaskSeekEntity.h: this file's copies of the
 // CEntitySeekPosCalculatorXYOffset instance (vtable 86fbb4) are the original's, as script9.cpp's are the
 // CEntitySeekPosCalculatorRadiusAngleOffset instance's (see the comment on the class)
