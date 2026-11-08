@@ -362,7 +362,10 @@ public:
     bool m_bCooperativeCamMode;  // 0x43
     bool m_bAllowShootingWith2PlayersInCar;  // 0x44
     bool m_bDisableFirstPersonInCar;  // 0x45
-    uint8 _pad46[0x4e - 0x46];  // 0x46: not declared yet
+    Int16 m_ModeForTwoPlayersSeparateCars;  // 0x46
+    Int16 m_ModeForTwoPlayersSameCarShootingAllowed;  // 0x48
+    Int16 m_ModeForTwoPlayersSameCarShootingNotAllowed;  // 0x4a
+    Int16 m_ModeForTwoPlayersNotBothInCar;  // 0x4c
     bool m_bGarageFixedCamPositionSet;  // 0x4e
     uint8 _pad4f[0x50 - 0x4f];  // 0x4f: not declared yet
     bool m_bScriptParametersSetForInterPol;  // 0x50
@@ -523,6 +526,8 @@ public:
     void RenderMotionBlur();
     void SetMotionBlurAlpha(int blur);
     void InitialiseScriptableComponents();
+    void ResetDuckingSystem(CPed *pPed);
+    void ForceCinemaCam(bool bSet) { m_bForceCinemaCam = bSet; }
     void SetParametersForScriptInterpolation(float PercentageInterToStopMoving, float PercentageInterToCatchUp,
                                              UInt32 TimeForInterPolation);
     void ProcessWideScreenOn();
