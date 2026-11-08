@@ -9,11 +9,15 @@
 #include "TaskCollisionResponse.h"
 #include "TaskGangs.h"
 #include "TaskManager.h"
+#include "TaskPolice.h"
 #include "../Audio/PC/GlobalSpeechContexts.h"
 #include "../Control/Route.h"
+#include "../Control/gamelogic.h"
 #include "../Core/General.h"
 #include "../Core/Pad.h"
+#include "../Core/SurfaceTable.h"
 #include "../Core/Timer.h"
+#include "../Core/Wanted.h"
 #include "../Core/World.h"
 #include "../Core/player.h"
 #include "../Event/EventTypes.h"
@@ -28,9 +32,12 @@
 #include "../Peds/PedGroup.h"
 #include "../Peds/PedGeometryAnalyser.h"
 #include "../Peds/PedIntelligence.h"
+#include "../Peds/PedType.h"
 #include "../Peds/PlayerPed.h"
+#include "../Peds/copped.h"
 #include "../Peds/pedplacement.h"
 #include "../Ragdoll/IKChain.h"
+#include "../Renderer/Streaming.h"
 #include "../Vehicles/Vehicle.h"
 #include "../Weapons/WeaponInfo.h"
 
@@ -392,10 +399,6 @@ CTaskComplexGoToPointAndStandStillTimed::~CTaskComplexGoToPointAndStandStillTime
 {
 }
 
-#ifdef NONMATCHING
-// CTaskTimer::Stop's inlined copy differs (here and in StopTimer): the original computes now - start and subtracts that
-// from m_iDuration (sub eax, edx / sub ecx, eax), where cl turns every form tried into m_iDuration + (start - now):
-// `x = x - GetTimeElapsed()`, `-=`, a local, casts, and unsigned members
 bool CTaskComplexGoToPointAndStandStillTimed::MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent)
 {
     const bool b = m_pSubTask->MakeAbortable(pPed, iPriority, pEvent);
@@ -403,7 +406,6 @@ bool CTaskComplexGoToPointAndStandStillTimed::MakeAbortable(CPed *pPed, const in
         m_timer.Stop();
     return b;
 }
-#endif
 
 CTask *CTaskComplexGoToPointAndStandStillTimed::CreateFirstSubTask(CPed *pPed)
 {
@@ -420,15 +422,11 @@ CTask *CTaskComplexGoToPointAndStandStillTimed::ControlSubTask(CPed *pPed)
     return CTaskComplexGoToPointAndStandStill::ControlSubTask(pPed);
 }
 
-#ifdef NONMATCHING
-// CTaskTimer::Stop's inlined copy computes m_iDuration + (start - now), where the original has
-// m_iDuration - (now - start), as in MakeAbortable
 void CTaskComplexGoToPointAndStandStillTimed::StopTimer(const CEvent *pEvent)
 {
     if (!CEventHandler::IsTemporaryEvent(*pEvent))
         m_timer.Stop();
 }
-#endif
 
 bool CTaskComplexGoToPointUntilCollisionAndStandStill::MakeAbortable(CPed *pPed, const int iPriority,
                                                                      const CEvent *pEvent)
@@ -1220,15 +1218,11 @@ CTaskComplexFollowNodeRoute::~CTaskComplexFollowNodeRoute()
         delete m_pNodeRoute;
 }
 
-#ifdef NONMATCHING
-// CTaskTimer::Stop: the original computes now - start and subtracts it from the duration, where cl adds start - now
-// (docs/symptoms/2026-11-07-1318-tasktimer-stop-subtracts-the-elapsed-time.md)
 void CTaskComplexFollowNodeRoute::StopTimer(const CEvent *pEvent)
 {
     if (!CEventHandler::IsTemporaryEvent(*pEvent))
         m_timer.Stop();
 }
-#endif
 
 bool CTaskComplexFollowNodeRoute::MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent)
 {
@@ -1760,6 +1754,54 @@ const int CTaskComplexWander::ms_iTrafficLightWaitTime = 2000;
 const int CTaskComplexWander::ms_iCrossRoadLookTime = 2000;
 const float CTaskComplexWander::ms_fBlockedNodeDistance = 3.0f;
 
+CTaskComplexWander *CTaskComplexWander::GetWanderTaskByPedType(const CPed &ped)
+{
+    CTaskComplexWander *pTaskWander;
+    switch (ped.GetPedType())
+    {
+    case PEDTYPE_COP:
+        pTaskWander = new CTaskComplexWanderCop(PEDMOVE_WALK, CGeneral::GetRandomNumberInRange(0, 8));
+        break;
+    case PEDTYPE_MEDIC:
+        pTaskWander = new CTaskComplexWanderMedic(PEDMOVE_WALK, CGeneral::GetRandomNumberInRange(0, 8));
+        break;
+    case PEDTYPE_CRIMINAL:
+        pTaskWander = new CTaskComplexWanderCriminal(PEDMOVE_WALK, CGeneral::GetRandomNumberInRange(0, 8));
+        break;
+    case PEDTYPE_PROSTITUTE:
+        pTaskWander = new CTaskComplexWanderProstitute(PEDMOVE_WALK, CGeneral::GetRandomNumberInRange(0, 8), true);
+        break;
+    default:
+        pTaskWander = new CTaskComplexWanderStandard(PEDMOVE_WALK, CGeneral::GetRandomNumberInRange(0, 8));
+        break;
+    }
+    return pTaskWander;
+}
+
+CTaskComplexWander *CTaskComplexWander::GetWanderTaskByPedType(const int32 pedType)
+{
+    CTaskComplexWander *pTaskWander;
+    switch (pedType)
+    {
+    case PEDTYPE_COP:
+        pTaskWander = new CTaskComplexWanderCop(PEDMOVE_WALK, CGeneral::GetRandomNumberInRange(0, 8));
+        break;
+    case PEDTYPE_MEDIC:
+        pTaskWander = new CTaskComplexWanderMedic(PEDMOVE_WALK, CGeneral::GetRandomNumberInRange(0, 8));
+        break;
+    case PEDTYPE_CRIMINAL:
+        pTaskWander = new CTaskComplexWanderCriminal(PEDMOVE_WALK, CGeneral::GetRandomNumberInRange(0, 8));
+        break;
+    case PEDTYPE_PROSTITUTE:
+        pTaskWander = new CTaskComplexWanderProstitute(PEDMOVE_WALK, CGeneral::GetRandomNumberInRange(0, 8), true);
+        break;
+    default:
+        pTaskWander = new CTaskComplexWanderStandard(PEDMOVE_WALK, CGeneral::GetRandomNumberInRange(0, 8));
+        break;
+    }
+    return pTaskWander;
+}
+
 CTaskComplexWander::CTaskComplexWander(const int iMoveState, const UINT8 iDir, const bool bWanderSensibly,
                                        float fTargetRadius)
     : CTaskComplex(),
@@ -2066,6 +2108,14 @@ void CTaskComplexWander::ComputeTargetPos(const CPed *pPed, CVector &vTargetPos,
 {
     vTargetPos = ThePaths.TakeWidthIntoAccountForWandering(nextNode, pPed->RandomSeed);
     vTargetPos.z += 1.0f;
+}
+
+CTaskComplexWanderGang::CTaskComplexWanderGang(const int iMoveState, const UINT8 iDir, int32 minWanderTime,
+                                               const bool bWanderSensibly, float fTargetRadius)
+    : CTaskComplexWander(iMoveState, iDir, bWanderSensibly, fTargetRadius),
+      m_minWanderTime(minWanderTime)
+{
+    m_timer.Set(CTimer::GetTimeInMilliseconds(), m_minWanderTime);
 }
 
 bool8 CTaskComplexWanderGang::CanJoinGang()
@@ -2595,6 +2645,461 @@ CTask *CTaskComplexAvoidEntity::ControlSubTask(CPed *pPed)
     return m_pSubTask;
 }
 
+const int CTaskComplexWanderStandard::ms_iScanPeriod = 50;
+const float CTaskComplexWanderStandard::ms_fChatRange = 10.0f;
+const float CTaskComplexWanderStandard::ms_fSexyVehicleRange = 5.0f;
+const int CTaskComplexWanderStandard::ms_iScanFreeTime = 100000;
+
+void CTaskComplexWanderStandard::ScanForStuff(CPed *pPed)
+{
+    if (!m_timer.IsSet())
+        m_timer.Set(CTimer::GetTimeInMilliseconds(), ms_iScanPeriod);
+    if (CTimer::GetTimeInMilliseconds() >= (uint32)m_iMinNextScanTime && m_timer.IsOutOfTime())
+    {
+        m_timer.Set(CTimer::GetTimeInMilliseconds(), ms_iScanPeriod);
+        if (!LookForGangMembers(pPed) && !LookForChatPartners(pPed))
+            LookForSexyCars(pPed);
+    }
+}
+
+void CTaskComplexWanderStandard::ScanForEffects(CPed *pPed)
+{
+}
+
+bool CTaskComplexWanderStandard::LookForChatPartners(CPed *pPed)
+{
+    if (!g_surfaceInfos.IsPavement(pPed->m_LastMaterialToHaveBeenStandingOn))
+        return false;
+    if (m_iMoveState > PEDMOVE_WALK)
+        return false;
+    CVehicle *pVehicle = CWorld::Players[CWorld::PlayerInFocus].pPed->m_pMyVehicle;
+    if ((CWorld::Players[CWorld::PlayerInFocus].pPed->m_nPedFlags.bInVehicle && pVehicle &&
+         pVehicle->GetMoveSpeed().MagnitudeSqr() > 0.2f * 0.2f) ||
+        CStreaming::IsVeryBusy() || CGameLogic::LaRiotsActiveHere())
+        return false;
+
+    const CVector &vPedPos = pPed->GetPosition();
+    CEntity **ppEntitiesInRange = pPed->GetPedIntelligence()->GetNearbyPeds();
+    const int N = 16;
+    int i = 0;
+    while (i < N)
+    {
+        CEntity *pEntity = ppEntitiesInRange[i];
+        i++;
+        if (pEntity)
+        {
+            CPed *pOtherPed = (CPed *)pEntity;
+            if (g_surfaceInfos.IsPavement(pOtherPed->m_LastMaterialToHaveBeenStandingOn) &&
+                pOtherPed->GetPedIntelligence()->GetTaskActive() &&
+                pOtherPed->GetPedIntelligence()->GetTaskActive()->GetTaskType() == GetTaskType() &&
+                !pPed->GetPedIntelligence()->FindTaskByType(CTaskTypes::TASK_COMPLEX_PARTNER_CHAT) &&
+                !pOtherPed->GetPedIntelligence()->FindTaskByType(CTaskTypes::TASK_COMPLEX_PARTNER_CHAT) &&
+                !pPed->GetPedIntelligence()->GetEventOfType(CEventTypes::EVENT_CHAT_PARTNER) &&
+                !pOtherPed->GetPedIntelligence()->GetEventOfType(CEventTypes::EVENT_CHAT_PARTNER) &&
+                !pPed->GetPedIntelligence()->FindTaskByType(CTaskTypes::TASK_COMPLEX_BE_IN_COUPLE) &&
+                !pOtherPed->GetPedIntelligence()->FindTaskByType(CTaskTypes::TASK_COMPLEX_BE_IN_COUPLE) &&
+                WillChat(*pPed, *pOtherPed))
+            {
+                const CVector &vOtherPedPos = pOtherPed->GetPosition();
+                CVector vDiff;
+                vDiff.FromSubtract(vOtherPedPos, vPedPos);
+                if (vDiff.MagnitudeSqr() < ms_fChatRange * ms_fChatRange &&
+                    DotProduct(vDiff, pPed->GetMatrix().GetForward()) > 0.0f &&
+                    DotProduct(vDiff, pOtherPed->GetMatrix().GetForward()) < 0.0f &&
+                    CWorld::GetIsLineOfSightClear(vPedPos, vOtherPedPos, true, false, false, true, false, false, false))
+                {
+                    CEventChatPartner event(true, pOtherPed);
+                    pPed->GetPedIntelligence()->AddEvent(event, false);
+                    CEventChatPartner eventOther(false, pPed);
+                    pOtherPed->GetPedIntelligence()->AddEvent(eventOther, false);
+                    SetNextMinScanTime(pPed);
+                    SetNextMinScanTime(pOtherPed);
+                    return true;
+                }
+            }
+        }
+    }
+    return false;
+}
+
+bool CTaskComplexWanderStandard::LookForGangMembers(CPed *pPed)
+{
+    if (CPedGroups::GetPedsGroup(pPed))
+        return false;
+    CVector vTargetPos;
+    ComputeTargetPos(pPed, vTargetPos, m_NextNode);
+    const CVector &vPedPos = pPed->GetPosition();
+    CEntity **ppEntitiesInRange = pPed->GetPedIntelligence()->GetNearbyPeds();
+    const int N = 16;
+    int i = 0;
+    while (i < N)
+    {
+        CEntity *pEntity = ppEntitiesInRange[i];
+        i++;
+        if (pEntity)
+        {
+            CPed *pOtherPed = (CPed *)pEntity;
+            CVector v1;
+            v1.FromSubtract(vPedPos, vTargetPos);
+            CVector v2;
+            v2.FromSubtract(pOtherPed->GetPosition(), vTargetPos);
+            if (DotProduct(v1, v2) > 0.0f)
+            {
+                const float f2 = v2.MagnitudeSqr();
+                if (f2 < 5.0f * 5.0f)
+                {
+                    CPedGroup *pOtherPedGroup = CPedGroups::GetPedsGroup(pOtherPed);
+                    if (pOtherPedGroup && pOtherPedGroup->GetGroupMembership()->CountMembersExcludingLeader() > 0)
+                    {
+                        CEventAcquaintancePedDislike event(pOtherPed);
+                        event.SetResponseTaskType(CTaskTypes::TASK_SMART_FLEE_ENTITY_WALKING);
+                        pPed->GetPedIntelligence()->AddEvent(event, false);
+                        SetNextMinScanTime(pPed);
+                        return true;
+                    }
+                }
+            }
+        }
+    }
+    return false;
+}
+
+bool CTaskComplexWanderStandard::WillChat(const CPed &ped, const CPed &otherPed) const
+{
+    if (ped.GetPedType() == PEDTYPE_CRIMINAL || otherPed.GetPedType() == PEDTYPE_CRIMINAL)
+        return false;
+    if (ped.GetPedType() == PEDTYPE_COP || otherPed.GetPedType() == PEDTYPE_COP)
+        return false;
+
+    if (ped.IsPlayer() || otherPed.IsPlayer())
+        return false;
+    if (CPedType::IsGangType(ped.GetPedType()) || CPedType::IsGangType(otherPed.GetPedType()))
+        return false;
+    return CPedIntelligence::AreFriends(ped, otherPed);
+}
+
+void CTaskComplexWanderStandard::SetNextMinScanTime(CPed *pPed)
+{
+    CTask *pTaskActive = pPed->GetPedIntelligence()->GetTaskActive();
+    if (pTaskActive && pTaskActive->GetTaskType() == GetTaskType())
+    {
+        CTaskComplexWander *pTaskWander = (CTaskComplexWander *)pTaskActive;
+        if (pTaskWander->GetWanderType() == GetWanderType())
+        {
+            CTaskComplexWanderStandard *p = (CTaskComplexWanderStandard *)pPed->GetPedIntelligence()->GetTaskActive();
+            p->m_iMinNextScanTime = CTimer::GetTimeInMilliseconds() + ms_iScanFreeTime;
+        }
+    }
+}
+
+bool CTaskComplexWanderStandard::LookForSexyCars(CPed *pPed)
+{
+    const CVector &vPedPos = pPed->GetPosition();
+    CEntity **ppEntitiesInRange = pPed->GetPedIntelligence()->GetNearbyVehicles();
+    const int N = 16;
+    int i = 0;
+    while (i < N)
+    {
+        CEntity *pEntity = ppEntitiesInRange[i];
+        i++;
+        if (pEntity && pEntity != pPed->m_pMyVehicle)
+        {
+            CVehicle *pVehicle = (CVehicle *)pEntity;
+            // an expensive car in good shape
+            if (pVehicle->pHandling->nMonetaryValue > 40000 && pVehicle->m_nHealth > 500.0f)
+            {
+                CVector vDiff;
+                const CVector &vVehiclePos = pVehicle->GetPosition();
+                vDiff.FromSubtract(vVehiclePos, vPedPos);
+                if (vDiff.MagnitudeSqr() < ms_fSexyVehicleRange * ms_fSexyVehicleRange &&
+                    DotProduct(vDiff, pPed->GetMatrix().GetForward()) > 0.0f &&
+                    CWorld::GetIsLineOfSightClear(vPedPos, vVehiclePos, true, false, false, true, false, false, false))
+                {
+                    CEventSexyVehicle event(pVehicle);
+                    pPed->GetPedIntelligence()->AddEvent(event, false);
+                    SetNextMinScanTime(pPed);
+                    return true;
+                }
+            }
+        }
+    }
+    return false;
+}
+
+void CTaskComplexWanderStandard::SetNextScanTime(int32 time)
+{
+    m_iMinNextScanTime = time;
+}
+
+const int CTaskComplexWanderCop::ms_iScanPeriod = 50;
+const float CTaskComplexWanderCop::ms_fCriminalRange = 30.0f;
+const float CTaskComplexWanderCop::ms_fHasslePedRange = 10.0f;
+const float CTaskComplexWanderCop::ms_fCrimeDetectionRange = 20.0f;
+const int CTaskComplexWanderCop::ms_iCriminalScanFreeTime = 30000;
+const int CTaskComplexWanderCop::ms_iHasslePedFreeTime = 30000;
+
+bool CTaskComplexWanderCop::ShouldPursuePlayer(CPed *pPed) const
+{
+    return FindPlayerWanted(-1)->m_WantedLevel > 0 &&
+           !(m_pSubTask && m_pSubTask->GetTaskType() == CTaskTypes::TASK_COMPLEX_POLICE_PURSUIT) &&
+           FindPlayerWanted(-1)->CanCopJoinPursuit((CCopPed *)pPed);
+}
+
+CTask *CTaskComplexWanderCop::CreateFirstSubTask(CPed *pPed)
+{
+    if (pPed->GetPedType() != PEDTYPE_COP)
+        return CTaskComplexWander::CreateFirstSubTask(pPed);
+    else if (((CCopPed *)pPed)->m_bRoadBlockCop)
+        return new CTaskSimpleStandStill(100000, true, false, 8.0f);
+    else if (ShouldPursuePlayer(pPed))
+        return new CTaskComplexPolicePursuit;
+    else if (m_pTaskToPerform)
+        return m_pTaskToPerform->Clone();
+    else
+        return CTaskComplexWander::CreateFirstSubTask(pPed);
+}
+
+CTask *CTaskComplexWanderCop::CreateNextSubTask(CPed *pPed)
+{
+    if (pPed->GetPedType() != PEDTYPE_COP)
+        return CTaskComplexWander::CreateNextSubTask(pPed);
+    if (((CCopPed *)pPed)->m_bRoadBlockCop)
+        return NULL;
+    if (m_pSubTask->GetTaskType() == CTaskTypes::TASK_COMPLEX_POLICE_PURSUIT)
+    {
+        m_pursuitWaitTimer.Set(CTimer::GetTimeInMilliseconds(), 3000);
+        if (m_pTaskToPerform)
+            return m_pTaskToPerform->Clone();
+        return CTaskComplexWander::CreateFirstSubTask(pPed);
+    }
+    if (m_pTaskToPerform && m_pSubTask->GetTaskType() == m_pTaskToPerform->GetTaskType())
+        return NULL;
+    if (m_pTaskToPerform)
+        return m_pTaskToPerform->Clone();
+    return CTaskComplexWander::CreateNextSubTask(pPed);
+}
+
+CTask *CTaskComplexWanderCop::ControlSubTask(CPed *pPed)
+{
+    CTask *pReturnTask = m_pSubTask;
+    if (pPed->GetPedType() != PEDTYPE_COP)
+        return CTaskComplexWander::ControlSubTask(pPed);
+    if (ShouldPursuePlayer(pPed))
+    {
+        if (!m_pursuitWaitTimer.IsSet() || m_pursuitWaitTimer.IsOutOfTime())
+        {
+            if (m_pSubTask->MakeAbortable(pPed, ABORT_PRIORITY_URGENT, NULL))
+                return new CTaskComplexPolicePursuit;
+        }
+    }
+    else
+    {
+        if (m_pSubTask->GetTaskType() == CTaskTypes::TASK_COMPLEX_POLICE_PURSUIT)
+            return m_pSubTask;
+        if (!m_pTaskToPerform)
+            return CTaskComplexWander::ControlSubTask(pPed);
+    }
+    return pReturnTask;
+}
+
+void CTaskComplexWanderCop::ScanForStuff(CPed *pPed)
+{
+    if (!m_timer.IsSet())
+        m_timer.Set(CTimer::GetTimeInMilliseconds(), ms_iScanPeriod);
+    if (m_pSubTask->GetTaskType() != CTaskTypes::TASK_COMPLEX_POLICE_PURSUIT && m_timer.IsOutOfTime())
+    {
+        m_timer.Set(CTimer::GetTimeInMilliseconds(), ms_iScanPeriod);
+        if (CTimer::GetTimeInMilliseconds() >= (uint32)m_iMinNextCrimeScanTime)
+        {
+            LookForCarAlarms(pPed);
+            LookForStolenCopCars(pPed);
+        }
+        if (CTimer::GetTimeInMilliseconds() >= (uint32)m_iMinNextCriminalScanTime)
+            LookForCriminals(pPed);
+    }
+}
+
+void CTaskComplexWanderCop::LookForCarAlarms(CPed *pPed)
+{
+    if (FindPlayerVehicle(-1, false) && FindPlayerVehicle(-1, false)->GetBaseVehicleType() == VEHICLE_TYPE_CAR &&
+        FindPlayerVehicle(-1, false)->IsAlarmActivated())
+    {
+        CVector vDiff;
+        vDiff.FromSubtract(FindPlayerVehicle(-1, false)->GetPosition(), pPed->GetPosition());
+        if (vDiff.MagnitudeSqr() < ms_fCrimeDetectionRange * ms_fCrimeDetectionRange)
+            FindPlayerPed(-1)->SetWantedLevelNoDrop(1);
+    }
+}
+
+void CTaskComplexWanderCop::LookForStolenCopCars(CPed *pPed)
+{
+    if (FindPlayerPed(-1)->GetWantedLevel() == 0 && FindPlayerPed(-1)->m_pMyVehicle &&
+        FindPlayerPed(-1)->m_pMyVehicle->GetIsLawEnforcer())
+        FindPlayerPed(-1)->SetWantedLevelNoDrop(1);
+}
+
+bool CTaskComplexWanderCop::LookForCriminals(CPed *pPed)
+{
+    const CVector &vPedPos = pPed->GetPosition();
+    CEntity **ppEntitiesInRange = pPed->GetPedIntelligence()->GetNearbyPeds();
+    const int N = 16;
+    int i = 0;
+    while (i < N)
+    {
+        CEntity *pEntity = ppEntitiesInRange[i];
+        i++;
+        if (pEntity)
+        {
+            CPed *pOtherPed = (CPed *)pEntity;
+            // the last ped chased is skipped only if it's a criminal: a gang member can be chased again
+            if ((CPedType::IsGangType(pOtherPed->GetPedType()) ||
+                 (pOtherPed->GetPedType() == PEDTYPE_CRIMINAL && pOtherPed != m_pLastPed)) &&
+                pOtherPed->GetPedIntelligence()->GetTaskActive() &&
+                pOtherPed->GetPedIntelligence()->GetTaskActive()->GetTaskType() == GetTaskType())
+            {
+                CVector vDiff;
+                const CVector &vOtherPedPos = pOtherPed->GetPosition();
+                vDiff.FromSubtract(vOtherPedPos, vPedPos);
+                if (vDiff.MagnitudeSqr() < ms_fHasslePedRange * ms_fHasslePedRange &&
+                    DotProduct(vDiff, pPed->GetMatrix().GetForward()) > 0.0f &&
+                    CWorld::GetIsLineOfSightClear(vPedPos, vOtherPedPos, true, false, false, true, false, false, false))
+                {
+                    CEventPedToChase event(pOtherPed);
+                    pPed->GetPedIntelligence()->AddEvent(event, false);
+                    CEventPedToFlee eventOther(pPed);
+                    pOtherPed->GetPedIntelligence()->AddEvent(eventOther, false);
+                    m_iMinNextCriminalScanTime = CTimer::GetTimeInMilliseconds() + ms_iHasslePedFreeTime;
+                    m_pLastPed = pOtherPed;
+                    return true;
+                }
+            }
+        }
+    }
+    return false;
+}
+
+const int CTaskComplexWanderCriminal::ms_iScanPeriod = 50;
+const int CTaskComplexWanderCriminal::ms_iStealCarScanFreeTime = 30000;
+
+void CTaskComplexWanderCriminal::ScanForStuff(CPed *pPed)
+{
+    if (!m_timer.IsSet())
+    {
+        m_timer.Set(CTimer::GetTimeInMilliseconds(), ms_iScanPeriod);
+        m_iMinNextStealCarScanTime =
+            CTimer::GetTimeInMilliseconds() + CGeneral::GetRandomNumberInRange(0, ms_iStealCarScanFreeTime);
+    }
+    if (m_timer.IsOutOfTime())
+    {
+        m_timer.Set(CTimer::GetTimeInMilliseconds(), ms_iScanPeriod);
+        if (CTimer::GetTimeInMilliseconds() >= (uint32)m_iMinNextStealCarScanTime)
+            LookForCarsToSteal(pPed);
+    }
+}
+
+void CTaskComplexWanderCriminal::LookForCarsToSteal(CPed *pPed)
+{
+    const CVector &vPedPos = pPed->GetPosition();
+    CEntity **ppEntitiesInRange = pPed->GetPedIntelligence()->GetNearbyVehicles();
+    const int N = 16;
+    int i = 0;
+    CVehicle *pClosestVehicle = NULL;
+    float fMaxDistanceSquared = FLT_MAX;
+    while (i < N)
+    {
+        CEntity *pEntity = ppEntitiesInRange[i];
+        i++;
+        if (pEntity)
+        {
+            CVehicle *pVehicle = (CVehicle *)pEntity;
+            if (CCarEnterExit::IsVehicleStealable(*pVehicle, *pPed))
+            {
+                CVector vDiff;
+                vDiff.FromSubtract(pPed->GetPosition(), pVehicle->GetPosition());
+                const float fDistanceSquared = vDiff.MagnitudeSqr();
+                if (fDistanceSquared < fMaxDistanceSquared)
+                {
+                    fMaxDistanceSquared = fDistanceSquared;
+                    pClosestVehicle = pVehicle;
+                }
+            }
+        }
+    }
+    if (pClosestVehicle)
+    {
+        m_iMinNextStealCarScanTime = CTimer::GetTimeInMilliseconds() + ms_iStealCarScanFreeTime;
+        if (CGeneral::GetRandomNumberInRange(0.0f, 1.0f) < 0.2f)
+        {
+            CEventVehicleToSteal event(pClosestVehicle);
+            pPed->GetPedIntelligence()->AddEvent(event, false);
+        }
+    }
+}
+
+const uint32 CTaskComplexWanderProstitute::ms_iPunterScanFreq = 2000;
+
+CTaskComplexWanderProstitute::CTaskComplexWanderProstitute(const int iMoveState, const UINT8 iDir,
+                                                           const bool bWanderSensibly)
+    : CTaskComplexWanderStandard(iMoveState, iDir, bWanderSensibly),
+      m_iTimeToNextScanForPunters(0)
+{
+}
+
+CTask *CTaskComplexWanderProstitute::CreateFirstSubTask(CPed *pPed)
+{
+    return CTaskComplexWander::CreateFirstSubTask(pPed);
+}
+
+#ifdef NONMATCHING
+// The original calls an out-of-line copy of an accessor that returns the nearby peds (lea eax, [ecx + 0x130] at
+// 4893e0, called only from here and CTaskComplexProstituteSolicit::ControlSubTask) once, and indexes both loops from
+// it; GetNearbyPeds always inlines (the logging compiler scores it early=-6), also through Android's
+// m_pedScanner.GetEntitiesInRange(), so the loops come out 10 bytes shorter with other registers.
+void CTaskComplexWanderProstitute::ScanForStuff(CPed *pPed)
+{
+    CTaskComplexWanderStandard::ScanForStuff(pPed);
+    if (CTimer::GetTimeInMilliseconds() > m_iTimeToNextScanForPunters)
+    {
+        m_iTimeToNextScanForPunters = CTimer::GetTimeInMilliseconds() + ms_iPunterScanFreq;
+        CPedIntelligence *pPedAI = pPed->GetPedIntelligence();
+        CEntity **ppNearbyPeds = pPedAI->GetNearbyPeds();
+        int i;
+        CEntity *pEntity;
+        CPed *pNearbyPed;
+        // no punters while a cop is about
+        for (i = 0; i < 16; i++)
+        {
+            pEntity = ppNearbyPeds[i];
+            pNearbyPed = (CPed *)pEntity;
+            if (pNearbyPed && pNearbyPed->GetPedType() == PEDTYPE_COP)
+                return;
+        }
+        for (i = 0; i < 16; i++)
+        {
+            pEntity = ppNearbyPeds[i];
+            pNearbyPed = (CPed *)pEntity;
+            if (pNearbyPed && pNearbyPed->GetPlayerData() && pNearbyPed->m_pMyVehicle &&
+                pNearbyPed->GetPlayerData()->m_pLastProstituteShagged != pPed)
+            {
+                // the dearer the punter's car, the likelier (a sure thing from 50000 up)
+                int32 iRand = CGeneral::GetRandomNumberInRange(0, 50000);
+                if (pNearbyPed->m_pMyVehicle->pHandling->nMonetaryValue > (uint32)iRand)
+                {
+                    float fVelSqr = (pNearbyPed->m_pMyVehicle->GetMoveSpeed() * 50.0f).MagnitudeSqr();
+                    if (fVelSqr < CTaskComplexProstituteSolicit::ms_fMaxSolicitSpeedSqr &&
+                        CTaskComplexProstituteSolicit::IsTaskValid(pPed, pNearbyPed))
+                    {
+                        CEventAcquaintancePedRespect event(pNearbyPed);
+                        event.SetResponseTaskType(CTaskTypes::TASK_COMPLEX_PROSTITUTE_SOLICIT);
+                        pPedAI->AddEvent(event, false);
+                    }
+                }
+            }
+        }
+    }
+}
+#endif
+
 CTaskComplexGoToAttractor::CTaskComplexGoToAttractor(CPedAttractor *pAttractor, const CVector &vAttractPos,
                                                      const float fAttractHeading, const float fAttractTime,
                                                      const int iSlot, const int iMoveState)
@@ -2901,4 +3406,278 @@ float CTaskComplexTurnToFaceEntityOrCoord::ComputeTargetHeading(CPed *pPed) cons
     vDir.Normalise();
     const float fTargetHeading = CGeneral::GetRadianAngleBetweenPoints(vDir.x, vDir.y, 0.0f, 0.0f);
     return fTargetHeading;
+}
+
+const float CTaskComplexFollowPatrolRoute::ms_fTargetRadius = 0.5f;
+const float CTaskComplexFollowPatrolRoute::ms_fSlowDownDistance = 5.0f;
+
+CTaskComplexFollowPatrolRoute::CTaskComplexFollowPatrolRoute(const int iMoveState, const CPatrolRoute &route,
+                                                             const int iMode, const float fTargetRadius,
+                                                             const float fSlowDownDistance)
+    : m_iMode(iMode),
+      m_iMoveState(iMoveState),
+      m_bIsAborting(false)
+{
+    m_pRoute = new CPatrolRoute;
+    SetRoute(route, fTargetRadius, fSlowDownDistance, true);
+}
+
+CTaskComplexFollowPatrolRoute::~CTaskComplexFollowPatrolRoute()
+{
+    if (m_pRoute)
+        delete m_pRoute;
+}
+
+bool CTaskComplexFollowPatrolRoute::MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent)
+{
+    if (ABORT_PRIORITY_LEISURE == iPriority)
+        m_pRoute->Clear();
+
+    m_PedPositionWhenAborted = pPed->GetPosition();
+
+    m_bIsAborting = m_pSubTask->MakeAbortable(pPed, iPriority, pEvent);
+    return m_bIsAborting;
+}
+
+void CTaskComplexFollowPatrolRoute::SetRoute(const CPatrolRoute &route, const float fTargetRadius,
+                                             const float fSlowDownDistance, const bool bForce)
+{
+    if (bForce || *m_pRoute != route || m_fTargetRadius != fTargetRadius || m_fSlowDownDistance != fSlowDownDistance)
+    {
+        *m_pRoute = route;
+        m_fTargetRadius = fTargetRadius;
+        m_fSlowDownDistance = fSlowDownDistance;
+        m_iProgress = 0;
+        m_iRouteTraversals = 0;
+        m_bNewRoute = true;
+    }
+}
+
+int CTaskComplexFollowPatrolRoute::GetSubTaskType()
+{
+    int iSubTaskType = CTaskTypes::TASK_NONE;
+    if (0 == m_pRoute->GetSize())
+    {
+        iSubTaskType = CTaskTypes::TASK_FINISHED;
+    }
+    else if (m_iProgress + 1 < m_pRoute->GetSize())
+    {
+        iSubTaskType = CTaskTypes::TASK_SIMPLE_GO_TO_POINT;
+    }
+    else if (m_iProgress + 1 == m_pRoute->GetSize())
+    {
+        iSubTaskType = CTaskTypes::TASK_COMPLEX_GO_TO_POINT_AND_STAND_STILL;
+    }
+    else if (m_iProgress == m_pRoute->GetSize())
+    {
+        m_iRouteTraversals++;
+        switch (m_iMode)
+        {
+        case CTaskComplexFollowPointRoute::TICKET_SINGLE:
+            iSubTaskType = CTaskTypes::TASK_FINISHED;
+            break;
+        case CTaskComplexFollowPointRoute::TICKET_RETURN:
+            if (1 == m_iRouteTraversals)
+            {
+                m_pRoute->Reverse();
+                m_iProgress = 0;
+                iSubTaskType = GetSubTaskType();
+            }
+            else
+            {
+                iSubTaskType = CTaskTypes::TASK_FINISHED;
+            }
+            break;
+        case CTaskComplexFollowPointRoute::TICKET_SEASON:
+            m_pRoute->Reverse();
+            m_iProgress = 0;
+            iSubTaskType = GetSubTaskType();
+            break;
+        case CTaskComplexFollowPointRoute::TICKET_LOOP:
+            m_iProgress = 0;
+            iSubTaskType = GetSubTaskType();
+            break;
+        }
+    }
+    return iSubTaskType;
+}
+
+CTask *CTaskComplexFollowPatrolRoute::CreateSubTask(const int iTaskType)
+{
+    CTask *p = NULL;
+    switch (iTaskType)
+    {
+    case CTaskTypes::TASK_SIMPLE_NAMED_ANIM:
+    {
+        const CAnimNameDescriptor &d = m_pRoute->GetAnim(m_iProgress);
+        Int32 flags = ABA_FLAG_ISFINISHAUTOREMOVE | ABA_FLAG_ISPARTIAL | ABA_FLAG_CANEXTRACTVELOCITY;
+        p = new CTaskSimpleRunNamedAnim(d.GetName(), d.GetGroupName(), flags, 4.0f, -1, false, false, false, false);
+        break;
+    }
+    case CTaskTypes::TASK_SIMPLE_GO_TO_POINT:
+        p = new CTaskSimpleGoToPoint(m_iMoveState, m_pRoute->Get(m_iProgress), m_fTargetRadius, false, false);
+        break;
+    case CTaskTypes::TASK_COMPLEX_GO_TO_POINT_AND_STAND_STILL:
+    {
+        // no slowing down at the last point when the route goes on from it (back, or round again)
+        float fSlowDownDistance = m_fSlowDownDistance;
+        switch (m_iMode)
+        {
+        case CTaskComplexFollowPointRoute::TICKET_SINGLE:
+            break;
+        case CTaskComplexFollowPointRoute::TICKET_RETURN:
+            if (0 == m_iRouteTraversals)
+                fSlowDownDistance = 0.0f;
+            break;
+        case CTaskComplexFollowPointRoute::TICKET_SEASON:
+            fSlowDownDistance = 0.0f;
+            break;
+        case CTaskComplexFollowPointRoute::TICKET_LOOP:
+            fSlowDownDistance = 0.0f;
+            break;
+        }
+        p = new CTaskComplexGoToPointAndStandStill(m_iMoveState, m_pRoute->Get(m_iProgress), m_fTargetRadius,
+                                                   fSlowDownDistance, false, false);
+        break;
+    }
+    case CTaskTypes::TASK_COMPLEX_FOLLOW_NODE_ROUTE:
+        if (m_pRoute->GetSize() == 0)
+            return NULL;
+        else
+        {
+            if (m_iProgress == m_pRoute->GetSize())
+                m_iProgress--;
+            CVector pos = m_pRoute->Get(m_iProgress);
+            p = new CTaskComplexFollowNodeRoute(m_iMoveState, pos, CTaskComplexFollowNodeRoute::ms_fTargetRadius,
+                                                CTaskComplexFollowNodeRoute::ms_fSlowDownDistance,
+                                                CTaskComplexFollowNodeRoute::ms_fFollowNodeThresholdHeightChange,
+                                                false, -1, true);
+        }
+        break;
+    case CTaskTypes::TASK_NONE:
+        p = new CTaskSimpleNone();
+        break;
+    case CTaskTypes::TASK_FINISHED:
+        p = NULL;
+        break;
+    }
+    return p;
+}
+
+#ifdef NONMATCHING
+// The anim name test: the original keeps the inlined strcmp's int (sbb eax, eax / sbb eax, -1) and tests it, where cl
+// folds IsEmpty's compare into the flags of repe cmpsb (25 bytes short). `== 0`, `!strcmp` and a bool8 IsEmpty all
+// fold the same way.
+CTask *CTaskComplexFollowPatrolRoute::CreateNextSubTask(CPed *pPed)
+{
+    if (CTaskTypes::TASK_COMPLEX_FOLLOW_NODE_ROUTE == m_pSubTask->GetTaskType())
+    {
+        const int iSubTaskType = GetSubTaskType();
+        return CreateSubTask(iSubTaskType);
+    }
+    else if (CTaskTypes::TASK_NONE == m_pSubTask->GetTaskType())
+    {
+        return CreateSubTask(CTaskTypes::TASK_FINISHED);
+    }
+    else if (CTaskTypes::TASK_SIMPLE_NAMED_ANIM == m_pSubTask->GetTaskType() ||
+             m_pRoute->GetAnim(m_iProgress).IsEmpty())
+    {
+        m_iProgress++;
+        const int iSubTaskType = GetSubTaskType();
+        return CreateSubTask(iSubTaskType);
+    }
+    else
+    {
+        const int iSubTaskType = CTaskTypes::TASK_SIMPLE_NAMED_ANIM;
+        return CreateSubTask(iSubTaskType);
+    }
+}
+#endif
+
+#ifdef NONMATCHING
+// Register allocation: the original moves `this` to ebx in the prologue and keeps it there (reloading it from the
+// stack after the loops), where cl leaves it in ecx and saves ebx later; the second loop's unrolled body and the
+// epilogues' pops follow from that. The code is otherwise the same.
+CTask *CTaskComplexFollowPatrolRoute::CreateFirstSubTask(CPed *pPed)
+{
+    m_bNewRoute = false;
+
+    if (0 == m_pRoute->GetSize())
+        return CreateSubTask(CTaskTypes::TASK_NONE);
+    else
+    {
+        int iBestProgress = -1;
+        float fMinDist = FLT_MAX;
+        int i;
+        const CVector &vPos = pPed->GetPosition();
+        const int N = m_pRoute->GetSize();
+        for (i = 0; i < N; i++)
+        {
+            const int i0 = i % N;
+            const int i1 = (i + 1) % N;
+            const CVector &v0 = m_pRoute->Get(i0);
+            const CVector &v1 = m_pRoute->Get(i1);
+            CVector w;
+            w.FromSubtract(v1, v0);
+            const float l = w.Magnitude();
+            w.Normalise();
+            CVector vDiff;
+            vDiff.FromSubtract(vPos, v0);
+            const float t = DotProduct(vDiff, w);
+            if (t > 0.0f && t < l)
+            {
+                CVector p = w;
+                p *= t;
+                p += v0;
+                vDiff.FromSubtract(vPos, p);
+                const float f2 = vDiff.MagnitudeSqr();
+                if (f2 < fMinDist * fMinDist)
+                {
+                    fMinDist = f2;
+                    iBestProgress = i1;
+                }
+            }
+        }
+
+        if (-1 == iBestProgress)
+        {
+            fMinDist = FLT_MAX;
+            for (i = 0; i < N; i++)
+            {
+                CVector vDiff;
+                vDiff.FromSubtract(vPos, m_pRoute->Get(i));
+                const float f2 = vDiff.MagnitudeSqr();
+                if (f2 < fMinDist * fMinDist)
+                {
+                    fMinDist = f2;
+                    iBestProgress = i;
+                }
+            }
+        }
+
+        m_iProgress = iBestProgress;
+
+        if (m_bIsAborting)
+        {
+            m_bIsAborting = false;
+            return CreateSubTask(CTaskTypes::TASK_COMPLEX_FOLLOW_NODE_ROUTE);
+        }
+        else
+        {
+            m_bIsAborting = false;
+            const int iSubTaskType = GetSubTaskType();
+            return CreateSubTask(iSubTaskType);
+        }
+    }
+}
+#endif
+
+CTask *CTaskComplexFollowPatrolRoute::ControlSubTask(CPed *pPed)
+{
+    if (m_bNewRoute || m_bIsAborting)
+    {
+        m_iProgress = 0;
+        return CreateFirstSubTask(pPed);
+    }
+    return m_pSubTask;
 }
