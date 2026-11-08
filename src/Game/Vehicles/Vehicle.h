@@ -42,6 +42,12 @@ enum
     PERMANENT_VEHICLE,
 };
 
+enum eBikeWheelSpecial
+{
+    BIKE_WHEEL_F_STD,
+    BIKE_WHEEL_R_STD,
+};
+
 enum eCarLockState
 {
     CARLOCK_NONE,
@@ -507,6 +513,11 @@ public:
                                    CColPoint *pColPoint, CVector *pVecPos, float fOutsideVec, int32 nWheelIndex,
                                    uint32 nSkidmarkType, bool *pBloody, uint32 nOptionFlags);
     void DoVehicleLights(CMatrix &matrix, uint32 nLightFlags);
+    void ActivateBombWhenEntered();
+    void ProcessBikeWheel(CVector &vecForward, CVector &vecRight, CVector &vecSpeed, CVector &vecOffset,
+                          int32 nNoOfContactWheels, float fDriveAcceleration, float fDriveDeceleration,
+                          float fAdhesiveLimit, float fSideAdhesiveMult, char WheelNum, float *pWheelPitchIncrement,
+                          tWheelState *pWheelState, eBikeWheelSpecial WheelSp, uint16 nWheelDamage);
     bool IsAlarmActivated() const
     {
         return CarAlarmState != 0 && CarAlarmState != 0xffff && GetStatus() != STATUS_WRECKED;
