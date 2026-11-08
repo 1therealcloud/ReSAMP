@@ -13,7 +13,7 @@ name,label
 ??0CTaskSimpleCarDriveTimed@@QAE@PAVCVehicle@@H@Z,_ZN24CTaskSimpleCarDriveTimedC2EP8CVehiclei
 ??0CTaskSimpleCreateCarAndGetIn@@QAE@ABVCVector@@H@Z,CTaskSimpleCreateCarAndGetIn__ctor
 ??0CTaskSimpleGoToPointFine@@QAE@MVCVector@@MPAVCEntity@@@Z,CTask_86F964__constructor
-??0CTaskSimpleGunControl@@QAE@PAVCEntity@@PBVCVector@@1CFH@Z,??0CTaskSimpleGunCtrl@@QAE@PAVCEntity@@PAURwV3D@@PAU3@EGH@Z
+??0CTaskSimpleGunControl@@QAE@PAVCEntity@@PBVCVector@@1CFH@Z,_ZN21CTaskSimpleGunControlC2EP7CEntityPK7CVectorS4_asi
 ??0CTaskSimpleNone@@QAE@XZ,_ZN15CTaskSimpleNoneC2Ev
 ??0CTaskSimpleSlideToCoord@@QAE@ABVCVector@@MM@Z,CTaskSimpleSlideToCoord__ctor
 ??0CTaskSimpleStandStill@@QAE@H_N0M@Z,_ZN21CTaskSimpleStandStillC2Eibbf
