@@ -642,6 +642,7 @@ public:
     virtual bool ProcessPed(CPed *pPed);  // vtable 7
     // the body is from its inlined copy (CCutsceneMgr::LoadCutsceneData_preload)
     void SetIsWarpingPedOutOfCar() { m_bWarpingOutOfCar = true; }
+    void SetIsFallingOutOfCar() { m_bFallingOutOfCar = true; }
     void SetDoorFlagsToClear(const uint8 nDoorFlagsToClear) { m_nDoorFlagsToClear = nDoorFlagsToClear; }
     void SetNumGettingInToClear(const uint8 nNumGettingInToClear) { m_nNumGettingInToClear = nNumGettingInToClear; }
     static void PositionPedOutOfCollision(CPed *pPed, CVehicle *pVehicle, int nDoor);
@@ -730,4 +731,18 @@ public:
     virtual int GetTaskType() const;
     virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent);
     virtual bool ProcessPed(CPed *pPed);
+};
+
+// 0x10 bytes
+class CTaskSimpleWaitUntilPedIsInCar : public CTaskSimple
+{
+    CPed *m_pTargetPed;  // 0x08
+    bool m_bIsWalkingToDoor;  // 0x0c
+public:
+    CTaskSimpleWaitUntilPedIsInCar(CPed *pTargetPed);
+    virtual ~CTaskSimpleWaitUntilPedIsInCar();  // vtable 0
+    virtual CTask *Clone() const;  // vtable 1
+    virtual int GetTaskType() const;  // vtable 4
+    virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent);  // vtable 6
+    virtual bool ProcessPed(CPed *pPed);  // vtable 7
 };
