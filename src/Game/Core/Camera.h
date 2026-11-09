@@ -304,12 +304,16 @@ public:
     void Process_Cam_TwoPlayer_Separate_Cars_TopDown();
     bool GetLookFromLampPostPos(CEntity *pTargetEntity, class CPed *pCopPed, CVector &vecTarget, CVector &vecSource);
     void Finalise_DW_CineyCams(CVector *pSrc, CVector *pDst, float roll, float fov, float nearClip, float degreeShake);
+    bool Process_DW_PlaneSpotterCam(bool bCheckValid);
+    bool Process_DW_PlaneCam1(bool bCheckValid);
+    bool Process_DW_PlaneCam2(bool bCheckValid);
     bool Process_DW_PlaneCam3(bool bCheckValid);
     void GetCoreDataForDWCineyCamMode(CEntity **pEntity, class CVehicle **pVehicle, CVector *dst, CVector *src,
                                       CVector *targetUp, CVector *targetRight, CVector *targetForward,
                                       CVector *targetMotion, float *targetVel, CVector *targetAngMotion,
                                       float *targetAngVel, class CColSphere *sph);
     bool IsTimeToExitThisDWCineyCamMode(int32 camId, CVector *pSrc, CVector *pDst, float t, bool bLineOfSightCheck);
+    void CacheLastSettingsDWCineyCam();
     void Process_FlyBy(const CVector &ThisCamsTarget, float TargetOrientation, float SpeedVar, float SpeedVarDesired);
     CEntity *Get_TwoPlayer_AimVector(CVector &vecFront);
 };
@@ -590,6 +594,7 @@ public:
     void AvoidTheGeometry(const CVector &TheCamPos, const CVector &TheTargetPos, CVector &ResultantCameraPos,
                           float fFOV);
     bool IsExtraEntityToIgnore(CEntity *pEntity);
+    float GetRoughDistanceToGround();
 };
 
 extern CCamera TheCamera;
