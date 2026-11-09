@@ -21,6 +21,8 @@ name,label
 ??_7CTimeModelInfo@@6B@,_ZTV14CTimeModelInfo
 ??_ECAtomicModelInfo@@UAEPAXI@Z,_ZN16CAtomicModelInfoD0Ev
 ??_ECDamageAtomicModelInfo@@UAEPAXI@Z,_ZN22CDamageAtomicModelInfoD0Ev
+??_7CClumpModelInfo@@6B@,_ZTV15CClumpModelInfo
+??_ECClumpModelInfo@@UAEPAXI@Z,_ZN15CClumpModelInfoD0Ev
 ??_ECLodTimeModelInfo@@UAEPAXI@Z,_ZN17CLodTimeModelInfoD0Ev
 ??_ECTimeModelInfo@@UAEPAXI@Z,_ZN14CTimeModelInfoD0Ev
 ??_L@YGXPAXIHP6EX0@Z1@Z,__vector_constructor
@@ -29,9 +31,13 @@ name,label
 ?AsDamageAtomicModelInfoPtr@CDamageAtomicModelInfo@@UAEPAV1@XZ,_ZN22CDamageAtomicModelInfo26AsDamageAtomicModelInfoPtrEv
 ?AsLodAtomicModelInfoPtr@CLodAtomicModelInfo@@UAEPAV1@XZ,_ZN19CLodAtomicModelInfo23AsLodAtomicModelInfoPtrE
 ?GetModelType@CAtomicModelInfo@@UAEEXZ,_ZN16CAtomicModelInfo12GetModelTypeEv
+?GetAnimFileIndex@CClumpModelInfo@@UAEHXZ,_ZN15CClumpModelInfo16GetAnimFileIndexEv
+?GetBoundingBox@CClumpModelInfo@@UAEAAVCBoundingBox@@XZ,_ZN15CClumpModelInfo14GetBoundingBoxEv
+?GetModelType@CClumpModelInfo@@UAEEXZ,_ZN15CClumpModelInfo12GetModelTypeEv
 ?GetModelType@CLodTimeModelInfo@@UAEEXZ,_ZN17CLodTimeModelInfo12GetModelTypeEv
 ?GetModelType@CTimeModelInfo@@UAEEXZ,_ZN14CTimeModelInfo12GetModelTypeEv
 ?GetRwModelType@CAtomicModelInfo@@UAEHXZ,_ZN16CAtomicModelInfo14GetRwModelTypeEv
+?GetRwModelType@CClumpModelInfo@@UAEHXZ,_ZN15CClumpModelInfo14GetRwModelTypeEv
 ?GetTimeInfo@CLodTimeModelInfo@@UAEPAVCTimeInfo@@XZ,_ZN17CLodTimeModelInfo11GetTimeInfoEv
 ?GetTimeInfo@CTimeModelInfo@@UAEPAVCTimeInfo@@XZ,_ZN14CTimeModelInfo11GetTimeInfoEv
 ?d2fxModels@@3V?$CStore@VC2dEffect@@$0GE@@@A,_d2fxModels
