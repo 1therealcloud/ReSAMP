@@ -323,6 +323,12 @@ public:
         m_nStuck = 0;
     }
     bool TestPedStuck(CPed *pPed, CEventGroup *pEventGroup);
+    uint16 IsPedStuck() { return m_nStuck; }
+    void ClearPedStuck()
+    {
+        m_nStuckCounter = 0;
+        m_nStuck = 0;
+    }
     // m_nStuck's values (the DWARF's anonymous enum, PedIntelligence.h:62)
     enum
     {
@@ -420,6 +426,10 @@ extern CInterestingEvents g_InterestingEvents;
 class CPedIntelligence
 {
     friend class CRunningScript;
+    // Android's IsPedStuckInAir and ClearPedStuckInAir are inline members here, but any inline member added to this
+    // class changes cl's code for CEventHandler::ComputePotentialPedCollideResponse (its two stack loads swap), so the
+    // task reads m_stuckChecker itself
+    friend class CTaskComplexStuckInAir;
     CPed *m_pPed;
     CTaskManager m_taskManager;
     CEventHandler m_eventHandler;  // 0x34

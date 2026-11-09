@@ -66,6 +66,7 @@ public:
         RESPECT_CHEAT = 79,
         SEXAPPEAL_CHEAT = 80,
         PIMP_CHEAT = 90,
+        HIGHJUMP_CHEAT = 60,  // CTaskSimpleJump::Launch
     };
     static void ActivateCheat(uint32 ch);
     static void ClearCheat(uint32 ch) { m_aCheatsActive[ch] = false; }

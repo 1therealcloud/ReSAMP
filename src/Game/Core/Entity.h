@@ -7,6 +7,9 @@
 #include "dma.h"
 #include "../Maths/Vector.h"
 
+// Android's: constants the original could tune
+typedef const float TweakFloat;
+
 class C2dEffect;
 class CColModel;
 class CPhysical;
