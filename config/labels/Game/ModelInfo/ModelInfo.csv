@@ -39,6 +39,7 @@ _ZN15CClumpModelInfo14GetBoundingBoxEv,__placed_f4c5710,0
 _ZN15CClumpModelInfo14GetRwModelTypeEv,__placed_f4c5730,0
 _ZN15CClumpModelInfo16GetAnimFileIndexEv,__placed_f4c5740,0
 _ZN15CClumpModelInfoC2Ev,__placed_f4c56f0,0
+_ZN15CClumpModelInfoD0Ev,__placed_f4c62b0,0
 _ZN15CClumpModelInfoD2Ev,__placed_f4c5750,0
 _ZN16CAtomicModelInfo12GetModelTypeEv,__placed_f4c5570,0
 _ZN16CAtomicModelInfo14GetRwModelTypeEv,__placed_f4c5580,0
@@ -48,6 +49,7 @@ _ZN16CAtomicModelInfoD0Ev,__placed_f4c6210,0
 _ZN16CAtomicModelInfoD2Ev,__placed_f4c5590,0
 _ZN16CWeaponModelInfo12GetModelTypeEv,__placed_f4c5780,0
 _ZN16CWeaponModelInfoC2Ev,__placed_f4c5760,0
+_ZN16CWeaponModelInfoD0Ev,__placed_f4c62d0,0
 _ZN16CWeaponModelInfoD2Ev,__placed_f4c5790,0
 _ZN17CLodTimeModelInfo11GetTimeInfoEv,__placed_f4c56d0,0
 _ZN17CLodTimeModelInfo12GetModelTypeEv,__placed_f4c56c0,0
@@ -104,6 +106,8 @@ loc_4c6248,__placed_f4c6230,24
 loc_4c6268,__placed_f4c6250,24
 loc_4c6288,__placed_f4c6270,24
 loc_4c62a8,__placed_f4c6290,24
+loc_4c62c8,__placed_f4c62b0,24
+loc_4c62e8,__placed_f4c62d0,24
 lodAtomicModels_init,__placed_f84bc30,0
 modelinfo_cpp,__placed_f84bc90,0
 pedModels_init,__placed_f84bcf0,0
