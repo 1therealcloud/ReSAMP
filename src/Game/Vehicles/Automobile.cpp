@@ -2960,11 +2960,16 @@ static const float LOWRIDER_HYDRAULIC_FORCE_MULT = 1.5f;
 static const float LOWRIDER_HYDRAULIC_JACKED_MOVE_DIFF = 0.4f;
 
 #ifdef NONMATCHING
-/* 0xcaa bytes against the original's 0xcc0, most of it in how the floats go through the FPU and the stack: the original
-   multiplies fStdLength by the force constant from memory in each branch, where cl loads the constant in each and
-   multiplies once after them, and it copies fStdLower to the stack with integer moves before subtracting it. The test of
-   the counter against ACTIVE_COUNTER is `cmp cx, 3Dh; jae` in the original and `cmp cx, 3Ch; ja` here. PC's MAX for
-   fJackedUpper has its arguments the other way round from Android's */
+/* 2 bytes off, same size. PC's (done): the standard length is multiplied in each arm, (upper - lower) * mult (`*=` in
+   each arm makes cl pick the constant and multiply once); the jacked upper limit is CMaths::Max(fJackedUpper, ...);
+   the stopped limits are (1.0f - HYDRAULIC_CRAWL_LENGTH_MULT) * fStdLength * 0.5f from the standard ones (Android
+   folds it to 0.15f); the lowering test is `< ACTIVE_COUNTER + 1` (`cmp cx, 3Dh; jae`, where `<= ACTIVE_COUNTER` gives
+   `cmp cx, 3Ch; ja`); the control array is cleared from [3] down to [0]. Still different: the original's Max test is
+   `test ah, 5; jp` (fJackedUpper < X, keeping fJackedUpper when equal) where CMaths::Max gives `test ah, 41h; je`.
+   Writing it as `if (fJackedUpper < X) fJackedUpper = X;` (with or without a local for X) or as `fJackedUpper < X ? X :
+   fJackedUpper` gives the original's test but flips the operands of `m_aWheelRatios[i] * m_fLineLength[i]` and the
+   base and index of the line array in two of the four wheel loops (16 to 32 bytes); the source order of those
+   operands changes nothing */
 void CAutomobile::HydraulicControl()
 {
     CVehicleModelInfo *pModelInfo = (CVehicleModelInfo *)CModelInfo::GetModelInfo(m_nModelIndex);
@@ -3015,11 +3020,10 @@ void CAutomobile::HydraulicControl()
 
         fStdUpper = pHandling->fSuspensionUpperLimit;
         fStdLower = pHandling->fSuspensionLowerLimit;
-        fStdLength = fStdUpper - fStdLower;
         if (hFlagsLocal & HF_HYDRAULICS_GEOMETRY)
-            fStdLength *= LOWRIDER_HYDRAULIC_FORCE_MULT;
+            fStdLength = (fStdUpper - fStdLower) * LOWRIDER_HYDRAULIC_FORCE_MULT;
         else
-            fStdLength *= HYDRAULIC_FORCE_MULT;
+            fStdLength = (fStdUpper - fStdLower) * HYDRAULIC_FORCE_MULT;
 
         fStdUpper = fStdLower + fStdLength;
 
@@ -3037,14 +3041,16 @@ void CAutomobile::HydraulicControl()
             fJackedLower = fStdLower - HYDRAULIC_JACKED_MOVE_DIFF;
         }
 
-        fJackedUpper = MAX(fLowestSphereZ + HYDRAULIC_MIN_JACKED_OVERLAP, fJackedUpper);
+        fJackedUpper = CMaths::Max(fJackedUpper, fLowestSphereZ + HYDRAULIC_MIN_JACKED_OVERLAP);
         fJackedLength = fJackedUpper - fJackedLower;
 
         m_aSpecialHydraulicData[m_nSpecialColModel].fJackedUpper = fJackedUpper;
         m_aSpecialHydraulicData[m_nSpecialColModel].fJackedLower = fJackedLower;
 
-        m_aSpecialHydraulicData[m_nSpecialColModel].fStoppedUpper = fStdUpper - fStdLength * 0.15f;
-        m_aSpecialHydraulicData[m_nSpecialColModel].fStoppedLower = fStdLower + fStdLength * 0.15f;
+        m_aSpecialHydraulicData[m_nSpecialColModel].fStoppedUpper =
+            fStdUpper - (1.0f - HYDRAULIC_CRAWL_LENGTH_MULT) * fStdLength * 0.5f;
+        m_aSpecialHydraulicData[m_nSpecialColModel].fStoppedLower =
+            fStdLower + (1.0f - HYDRAULIC_CRAWL_LENGTH_MULT) * fStdLength * 0.5f;
 
         fLowestSphereZ = fWheelRad + fLowestSphereZ;
         if (m_aSpecialHydraulicData[m_nSpecialColModel].fStoppedLower > fLowestSphereZ - HYDRAULIC_MIN_OVERLAP)
@@ -3077,7 +3083,8 @@ void CAutomobile::HydraulicControl()
         else
             m_nSuspensionHydraulics++;
     }
-    else if (m_nSuspensionHydraulics > 0 && m_nSuspensionHydraulics <= ACTIVE_COUNTER && fPrevSpeed < MAX_LOWER_SPEED)
+    else if (m_nSuspensionHydraulics > 0 && m_nSuspensionHydraulics < ACTIVE_COUNTER + 1 &&
+             fPrevSpeed < MAX_LOWER_SPEED)
     {
         m_nSuspensionHydraulics--;
         if (m_nSuspensionHydraulics == 0)
@@ -3219,10 +3226,10 @@ void CAutomobile::HydraulicControl()
             {
                 if (m_nSuspensionHydraulics == 0)
                 {
-                    fControlArray[0] = 0.0f;
-                    fControlArray[1] = 0.0f;
-                    fControlArray[2] = 0.0f;
                     fControlArray[3] = 0.0f;
+                    fControlArray[2] = 0.0f;
+                    fControlArray[1] = 0.0f;
+                    fControlArray[0] = 0.0f;
                 }
                 m_nSuspensionHydraulics = ACTIVE_COUNTER;
             }
@@ -3313,9 +3320,12 @@ void CAutomobile::HydraulicControl()
      for all three (no order of either dot product's arguments gives that);
    - the police test calls FindPlayerVehicle before taking this car's speed, keeping it in ebp, where cl takes this car's
      speed first (`m_vecMoveSpeed.Magnitude() <= FindPlayerVehicle(-1, false)->m_vecMoveSpeed.Magnitude()`);
-   - `(CGeneral::GetRandomNumber() & 3) == 0` is `and eax, 3; test al, al` in the original and `test al, 3` here, with `!`
-     and a uint8 cast too;
-   - the health loss is subtracted with `fsubr [m_nHealth]`, where cl loads m_nHealth and keeps the loss on the FPU stack.
+   - `(CGeneral::GetRandomNumber() & 3) == 0` is `and eax, 3; test al, al` in the original and `test al, 3` here,
+     with `!`, `% 4`, and uint8 or int8 casts of the call or of the masked value too.
+   Writing the police test `FindPlayerVehicle(-1, false)->m_vecMoveSpeed.Magnitude() >= m_vecMoveSpeed.Magnitude()`
+   calls FindPlayerVehicle first, as the original does, but then takes its speed first and flips the compare. The health
+   loss is Android's if/else, with the player's arm an if/else too (`?:` there gives it its own subtraction), which
+   matches the original's shared `fsubr [m_nHealth]`.
    Everything else is PC's: it tests fImpulse == 0.0f first, inlines a ReduceVehicleDamage with no strap3 test, swaps the
    arguments of its MIN and MAX, has no fSideForce for the rear bumper and doesn't make the rc vehicles' test an else */
 void CAutomobile::VehicleDamage(float fImpulse, uint16 nPieceType, CEntity *pDamageEntity, CVector *pVecDamagePos,
@@ -3678,13 +3688,27 @@ void CAutomobile::VehicleDamage(float fImpulse, uint16 nPieceType, CEntity *pDam
             Int16 OldHealth;
             OldHealth = m_nHealth;
 
-            m_nHealth = m_nHealth - ((this == FindPlayerVehicle(-1, false))
-                             ? (!m_nVehicleFlags.bTakeLessDamage ? fImpulse / 2.0f : fImpulse / 6.0f)
-                             : (!m_nVehicleFlags.bTakeLessDamage
-                                    ? ((GetDamageEntity() && GetDamageEntity() == FindPlayerVehicle(-1, false))
-                                           ? fImpulse / 1.5f
-                                           : fImpulse * 0.25f)
-                                    : fImpulse / 12.0f));
+            if (this == FindPlayerVehicle(-1, false))
+            {
+                if (!m_nVehicleFlags.bTakeLessDamage)
+                    m_nHealth -= fImpulse / 2.0f;
+                else
+                    m_nHealth -= fImpulse / 6.0f;
+            }
+            else
+            {
+                if (!m_nVehicleFlags.bTakeLessDamage)
+                {
+                    if (GetDamageEntity() && GetDamageEntity() == FindPlayerVehicle(-1, false))
+                        m_nHealth -= fImpulse / 1.5f;
+                    else
+                        m_nHealth -= fImpulse * 0.25f;
+                }
+                else
+                {
+                    m_nHealth -= fImpulse / 12.0f;
+                }
+            }
 
             if (CCheat::IsCheatActive(CCheat::VEHICLEOFDEATH_CHEAT) && GetDamageEntity() &&
                 GetDamageEntity() == FindPlayerVehicle(-1, false))
@@ -5468,10 +5492,15 @@ float TOWTRUCK_WIRE_LENGTH = 1.0f;
 static float CEMENT_TILT_ANGLE = -0.17453294f;
 static float CEMENT_ROT_SPEED_MULT = 0.02f;
 
-/* 0x2387 bytes against the original's 0x2320, structurally 0.84 alike. PC's (done): no MobileSettings test on the
-   taxi light, no dummy case (an arm64 workaround), the siren cases in PC's order (599, 596 to 598, 427, 416, 407) and
-   the siren colours zeroed inside the siren block. Still different: the original copies both siren positions through
-   a temporary, where cl stores the second in place, and many stack slots and blocks are laid out differently. PC's
+/* 0x23b7 bytes against the original's 0x2320. PC's (done): no MobileSettings test on the taxi light, no dummy case (an
+   arm64 workaround), the siren cases in PC's order (599, 596 to 598, 427, 416, 407) and the siren colours zeroed
+   inside the siren block and only the non-zero ones set in each case (which also copies both siren positions through
+   a temporary, as the original does); the wheel particles' status test is PHYSICS, PLAYER, PLAYBACKFROMBUFFER, SIMPLE
+   one by one; their flags are added (`inc`, `add 2`); the front-wheel flag 4 is set when bDoFrontSkidSmoke is false,
+   which starts false and is set when a rear wheel skids; the model tests are -2, 539, 441 and 441, -2, 432; a bouncing
+   panel is tested `> -1`. Still different: the siren colours are stored in each case, where the original keeps them
+   in registers and stores them in two shared tails, and much after that (stack slots, block order, a vector sum's
+   operand order that neither order of the source changes). PC's
    data: GAME_VELOCITY_CONST is a global (c1bff0, next to G_fGravity), and aBuggySuspensionComponents (8d31f0) holds
    21, 0 and 22 where Android has CAR_MISC_B, C and D */
 void CAutomobile::PreRender()
@@ -5518,7 +5547,7 @@ void CAutomobile::PreRender()
         float fTempSpeed = m_vecMoveSpeed.Magnitude();
 
         // the original compares the model index with -2 (no model has that index; why is unknown)
-        if (GetModelIndex() != -2 && GetModelIndex() != 441 && GetModelIndex() != 539)
+        if (GetModelIndex() != -2 && GetModelIndex() != 539 && GetModelIndex() != 441)
         {
             if (GetStatus() == STATUS_SIMPLE)
             {
@@ -5557,15 +5586,14 @@ void CAutomobile::PreRender()
 
             bool32 bProduceWheelDrops;  // unused: declared here in the DWARF (line 7326), with no location
 
-            if (GetStatus() <= STATUS_PHYSICS)
+            if (GetStatus() == STATUS_PHYSICS || GetStatus() == STATUS_PLAYER ||
+                GetStatus() == STATUS_PLAYER_PLAYBACKFROMBUFFER || GetStatus() == STATUS_SIMPLE)
             {
-                // true while neither rear wheel skids, and then the front wheels get flag 4 (no skid smoke or marks
-                // while they skid): despite its name it turns the front wheels' skid effects off. The original's
-                // location list has `=0` before `=1`; `= false` with the test inverted (or an if/else) gives that
-                // order but other code, so the shape here stays
-                bool8 bDoFrontSkidSmoke = true;
+                // true while a rear wheel skids; otherwise the front wheels get flag 4 (no skid smoke or marks while
+                // they skid). The original's location list has `=0` before `=1`
+                bool8 bDoFrontSkidSmoke = false;
                 if (m_aWheelState[REAR_LEFT_WHEEL] == WS_SKIDDING || m_aWheelState[REAR_RIGHT_WHEEL] == WS_SKIDDING)
-                    bDoFrontSkidSmoke = false;
+                    bDoFrontSkidSmoke = true;
 
                 // initialised although both branches below set it: its location list starts with `=1f`
                 float fOutsideVector = 1.0f;
@@ -5576,14 +5604,14 @@ void CAutomobile::PreRender()
                 for (int32 i = 0; i < 4; i++)
                 {
                     nWheelParticleFlags = 0;
-                    if ((i == FRONT_LEFT_WHEEL || i == FRONT_RIGHT_WHEEL) && bDoFrontSkidSmoke)
+                    if ((i == FRONT_LEFT_WHEEL || i == FRONT_RIGHT_WHEEL) && !bDoFrontSkidSmoke)
                         nWheelParticleFlags |= 4;
 
                     if (bWheelBloody[i])
-                        nWheelParticleFlags |= 1;
+                        nWheelParticleFlags += 1;
 
                     if (bMoreSkidMarks[i])
-                        nWheelParticleFlags |= 2;
+                        nWheelParticleFlags += 2;
 
                     if (i == FRONT_LEFT_WHEEL || i == REAR_LEFT_WHEEL)
                         fOutsideVector = -1.0f;
@@ -5601,9 +5629,9 @@ void CAutomobile::PreRender()
         {
             uint32 nWheelParticleFlags = 0;
             if (bWheelBloody[REAR_LEFT_WHEEL])
-                nWheelParticleFlags |= 1;
+                nWheelParticleFlags += 1;
             if (bMoreSkidMarks[REAR_LEFT_WHEEL])
-                nWheelParticleFlags |= 2;
+                nWheelParticleFlags += 2;
 
             CVector vecColPosition = m_aWheelColPoints[REAR_LEFT_WHEEL].GetPosition() + GetMatrix().GetForward() * 2.0f;
             AddSingleWheelParticles((tWheelState)m_aWheelState[REAR_LEFT_WHEEL], Damage.GetWheelStatus(REAR_LEFT_WHEEL),
@@ -5613,9 +5641,9 @@ void CAutomobile::PreRender()
 
             nWheelParticleFlags = 0;
             if (bWheelBloody[REAR_RIGHT_WHEEL])
-                nWheelParticleFlags |= 1;
+                nWheelParticleFlags += 1;
             if (bMoreSkidMarks[REAR_RIGHT_WHEEL])
-                nWheelParticleFlags |= 2;
+                nWheelParticleFlags += 2;
 
             vecColPosition = m_aWheelColPoints[REAR_RIGHT_WHEEL].GetPosition() + GetMatrix().GetForward() * 2.0f;
             AddSingleWheelParticles((tWheelState)m_aWheelState[REAR_RIGHT_WHEEL], Damage.GetWheelStatus(REAR_RIGHT_WHEEL),
@@ -5662,10 +5690,6 @@ void CAutomobile::PreRender()
                 SirenCoorsL = CVector(0.7f, -0.1f, 1.2f);
                 SirenCoorsR = CVector(-0.7f, -0.1f, 1.2f);
                 Red1 = 255;
-                Green1 = 0;
-                Blue1 = 0;
-                Red2 = 0;
-                Green2 = 0;
                 Blue2 = 255;
                 break;
             case 596:
@@ -5674,28 +5698,18 @@ void CAutomobile::PreRender()
                 SirenCoorsL = CVector(0.7f, -0.4f, 1.0f);
                 SirenCoorsR = CVector(-0.7f, -0.4f, 1.0f);
                 Red1 = 255;
-                Green1 = 0;
-                Blue1 = 0;
-                Red2 = 0;
-                Green2 = 0;
                 Blue2 = 255;
                 break;
             case 427:
                 SirenCoorsL = CVector(0.55f, 1.1f, 1.4f);
                 SirenCoorsR = CVector(-0.55f, 1.1f, 1.4f);
                 Red1 = 255;
-                Green1 = 0;
-                Blue1 = 0;
-                Red2 = 0;
-                Green2 = 0;
                 Blue2 = 255;
                 break;
             case 416:
                 SirenCoorsL = CVector(0.6f, 0.9f, 1.2f);
                 SirenCoorsR = CVector(-0.6f, 0.9f, 1.2f);
                 Red1 = 255;
-                Green1 = 0;
-                Blue1 = 0;
                 Red2 = 255;
                 Green2 = 255;
                 Blue2 = 255;
@@ -5704,11 +5718,8 @@ void CAutomobile::PreRender()
                 SirenCoorsL = CVector(0.9f, 3.2f, 1.3f);
                 SirenCoorsR = CVector(-0.9f, 3.2f, 1.3f);
                 Red1 = 255;
-                Green1 = 0;
-                Blue1 = 0;
                 Red2 = 255;
                 Green2 = 255;
-                Blue2 = 0;
                 break;
             }
 
@@ -5837,7 +5848,7 @@ void CAutomobile::PreRender()
     }
 
     // the original compares the model index with -2 (no model has that index; why is unknown)
-    if (GetModelIndex() != -2 && GetModelIndex() != 432 && GetModelIndex() != 441 && !m_nVehicleFlags.bIsRCVehicle &&
+    if (GetModelIndex() != 441 && GetModelIndex() != -2 && GetModelIndex() != 432 && !m_nVehicleFlags.bIsRCVehicle &&
         GetVehicleAppearance() != APR_HELI)
     {
         if (GetModelIndex() == 532 || GetModelIndex() == 471)
@@ -5932,7 +5943,7 @@ void CAutomobile::PreRender()
 
         for (int i = 0; i < 3; i++)
         {
-            if (BouncingPanels[i].GetCompIndex() >= 0)
+            if (BouncingPanels[i].GetCompIndex() > -1)
             {
                 BouncingPanels[i].ProcessPanel(this, m_aCarNodes[BouncingPanels[i].GetCompIndex()], m_vecOldMoveSpeed,
                                                m_vecOldTurnSpeed, -1.0f, -1.0f);
@@ -6418,11 +6429,10 @@ public:
 
 float ROLL_ONTO_WHEELS_FORCE = 0.0025f;
 
-#ifdef NONMATCHING
-/* 0xb86 bytes against the original's 0xb80. PC's (done): the rhino's three passes are skipped during a replay, and the
-   hydraulics test checks its three flags one at a time. Still different: the arrays' stack slots (their declaration
-   order changes nothing), from which most of the rest follows, and the forward speed's dot product loads the move
-   speed first for its last product */
+/* PC's: the rhino's three passes are skipped during a replay; the hydraulics test checks its three flags one at a time,
+   the geometry flag first; the hydraulic force is multiplied in both arms; the speed tests take CMaths::Abs of the
+   forward speed again (an out-of-line call); the wheel ratio loops compare with BILLS_EXTENSION_LIMIT and the roll's
+   tests with 1.0f (== as an integer compare) */
 void CAutomobile::ProcessSuspension()
 {
     float aWheelSpringForces[4] = {0.0f, 0.0f, 0.0f, 0.0f};
@@ -6431,7 +6441,8 @@ void CAutomobile::ProcessSuspension()
     CVector aWheelDirections[4];
     CVector aWheelOffsets[4];
 
-    float fForwardSpeed = CMaths::Abs(DotProduct(m_vecMoveSpeed, GetMatrix().GetForward()));
+    // through the matrix pointer, as Android's carctrl.cpp reads it (GetMatrix() swaps the x product's operands)
+    float fForwardSpeed = CMaths::Abs(DotProduct(m_vecMoveSpeed, m_pMat->GetForward()));
 
     int32 nLoops = 1;
     // the rhino runs the suspension three times, the second and third with its middle wheels (the rear doors' extra
@@ -6446,7 +6457,7 @@ void CAutomobile::ProcessSuspension()
         {
             aWheelDirections[i] = -1.0f * GetMatrix().GetUp();
 
-            if (aWheelRatios[i] < 1.0f)
+            if (aWheelRatios[i] < BILLS_EXTENSION_LIMIT)
                 aWheelOffsets[i] = m_aWheelColPoints[i].GetPosition() - GetPosition();
             else
                 aWheelOffsets[i] = CVector(0.0f, 0.0f, 0.0f);
@@ -6454,21 +6465,23 @@ void CAutomobile::ProcessSuspension()
 
         for (int32 i = 0; i < 4; i++)
         {
-            if (aWheelRatios[i] < 1.0f)
+            if (aWheelRatios[i] < BILLS_EXTENSION_LIMIT)
             {
                 float fSusBias = pHandling->fSuspensionBias;
                 if (i == REAR_LEFT_WHEEL || i == REAR_RIGHT_WHEEL)
                     fSusBias = 1.0f - fSusBias;
 
-                if ((hFlagsLocal & HF_HYDRAULICS_INSTALLED) && (hFlagsLocal & HF_HYDRAULICS_GEOMETRY) &&
+                if ((hFlagsLocal & HF_HYDRAULICS_GEOMETRY) && (hFlagsLocal & HF_HYDRAULICS_INSTALLED) &&
                     (hFlagsLocal & HF_NPC_NEUTRAL_HANDLING) && GetStatus() == STATUS_PHYSICS)
                     fSusBias = 0.5f;
 
                 float fSusForce = pHandling->fSuspensionForce;
-                if ((hFlagsLocal & HF_HYDRAULICS_INSTALLED) && fForwardSpeed < 0.15f)
+                if ((hFlagsLocal & HF_HYDRAULICS_INSTALLED) && CMaths::Abs(fForwardSpeed) < 0.15f)
                 {
                     if (hFlagsLocal & HF_HYDRAULICS_GEOMETRY)
-                        fSusForce *= 1.5f;
+                        fSusForce *= LOWRIDER_HYDRAULIC_FORCE_MULT;
+                    else
+                        fSusForce *= HYDRAULIC_FORCE_MULT;
                 }
                 else if (GetModelIndex() == 539)
                 {
@@ -6499,7 +6512,8 @@ void CAutomobile::ProcessSuspension()
         for (int32 i = 0; i < 4; i++)
         {
             float fSusDamping = pHandling->fSuspensionDamping;
-            if ((hFlagsLocal & HF_HYDRAULICS_INSTALLED) && fSusDamping > HYDRAULIC_DAMPING && fForwardSpeed < 0.15f)
+            if ((hFlagsLocal & HF_HYDRAULICS_INSTALLED) && HYDRAULIC_DAMPING < fSusDamping &&
+                CMaths::Abs(fForwardSpeed) < 0.15f)
                 fSusDamping = HYDRAULIC_DAMPING;
 
             if (aWheelRatios[i] < 0.99999f && !m_nAutomobileFlags.bIsMonsterTruck)
@@ -6556,15 +6570,15 @@ void CAutomobile::ProcessSuspension()
     }
 
     // roll a car stuck on its side (only one side's wheels touching, nearly stopped) back onto its wheels
-    if (fForwardSpeed < fSpeedLimit && m_aWheelRatios[0] == BILLS_EXTENSION_LIMIT &&
-        m_aWheelRatios[1] == BILLS_EXTENSION_LIMIT &&
-        (m_aWheelRatios[2] < BILLS_EXTENSION_LIMIT || m_aWheelRatios[3] < BILLS_EXTENSION_LIMIT))
+    if (fForwardSpeed < fSpeedLimit && m_aWheelRatios[0] == 1.0f &&
+        m_aWheelRatios[1] == 1.0f &&
+        (m_aWheelRatios[2] < 1.0f || m_aWheelRatios[3] < 1.0f))
     {
         fRoll = 1.0f;
     }
-    else if (fForwardSpeed < fSpeedLimit && m_aWheelRatios[2] == BILLS_EXTENSION_LIMIT &&
-             m_aWheelRatios[3] == BILLS_EXTENSION_LIMIT &&
-             (m_aWheelRatios[0] < BILLS_EXTENSION_LIMIT || m_aWheelRatios[1] < BILLS_EXTENSION_LIMIT))
+    else if (fForwardSpeed < fSpeedLimit && m_aWheelRatios[2] == 1.0f &&
+             m_aWheelRatios[3] == 1.0f &&
+             (m_aWheelRatios[0] < 1.0f || m_aWheelRatios[1] < 1.0f))
     {
         fRoll = -1.0f;
     }
@@ -6586,7 +6600,6 @@ void CAutomobile::ProcessSuspension()
         }
     }
 }
-#endif
 
 float CAR_BALANCE_MULT = 0.08f;
 static const float CAR_INAIR_ROTF = 0.0007f;
@@ -6595,12 +6608,17 @@ static const float CAR_INAIR_ROTLIM = 0.02f;
 static const float CAR_INAIR_MOUSE_MULT = 0.02f;
 
 #ifdef NONMATCHING
-/* 0xfac bytes against the original's 0xf50. PC's (done): the wanted level is > WANTED_LEVEL3, the four ram and block
-   missions are tested one by one (2, 4, 3, 5), the mouse is used in the air when it's on for the camera (where Android
-   asks CHID for a keyboard), and two tests of the driver's state and the models come in another order. Still different:
-   the original shares one ApplyTurnForce call, and one DoSoftGroundResistance and return, between branches, where cl keeps
-   a copy in each; its first FindPlayerSpeed(-1).Magnitude() is inlined, where cl calls it; and the stack slots of two
-   floats are the other way round */
+/* Same size, 182 bytes off. PC's (done): the wanted level is > WANTED_LEVEL3, the four ram and block missions are
+   tested one by one (2, 4, 3, 5), the mouse is used in the air when it's on for the camera (where Android asks CHID for
+   a keyboard), and two tests of the driver's state and the models come in another order; the crime scan's status
+   tests start with ABANDONED and WRECKED; the remote's detonation tests CarGunJustDown first; the balance flips on
+   `!(right.z > 0.0f)` (`je`, where `<= 0.0f` gives `jp`); fRotForce starts as CAR_INAIR_ROTF and is multiplied by the
+   stat in the else, then by the Min and the turn mass in two statements; the in-air tests take the turn speed first
+   (`fRotSpeed < CAR_INAIR_ROTLIM && fStickX < 0.0f`); the soft-ground models are 441, 495, 424. Still different: in
+   the disabled case the original keeps the handbrake flag's store, and the shared steer/gas/alarm tail, in that case
+   and has the wrecked case jump back into it, where cl keeps the wrecked case's copy (putting WRECKED before
+   PLAYER_DISABLED gives the original's tail but places the wrecked case first); and one `mov edi, eax` is scheduled
+   two instructions later */
 bool CAutomobile::ProcessAI(uint32 &nProcContFlags)
 {
     CColModel *pColModel = &GetColModel();
@@ -6662,7 +6680,7 @@ bool CAutomobile::ProcessAI(uint32 &nProcContFlags)
         m_vecCOM = pHandling->CentreOfMass;
     }
 
-    if (GetStatus() != STATUS_PLAYER && GetStatus() != STATUS_ABANDONED && GetStatus() != STATUS_WRECKED &&
+    if (GetStatus() != STATUS_ABANDONED && GetStatus() != STATUS_WRECKED && GetStatus() != STATUS_PLAYER &&
         GetStatus() != STATUS_PLAYER_REMOTE && GetStatus() != STATUS_PLAYER_DISABLED)
     {
         if (GetIsLawEnforcer())
@@ -6701,7 +6719,7 @@ bool CAutomobile::ProcessAI(uint32 &nProcContFlags)
     switch (GetStatus())
     {
     case STATUS_PLAYER_REMOTE:
-        if (!CVehicle::bDisableRemoteDetonation && CPad::GetPad(0)->CarGunJustDown())
+        if (CPad::GetPad(0)->CarGunJustDown() && !CVehicle::bDisableRemoteDetonation)
         {
             BlowUpCar(FindPlayerPed(-1), false);
             CRemote::TakeRemoteControlledCarFromPlayer(true);
@@ -6759,7 +6777,7 @@ bool CAutomobile::ProcessAI(uint32 &nProcContFlags)
             // the matrix test before pPad: picked from the bytes (the registers of the compare), unconfirmed
             if (GetMatrix().GetUp().z > -0.4f && pPad)
             {
-                if (GetMatrix().GetRight().z <= 0.0f)
+                if (!(GetMatrix().GetRight().z > 0.0f))
                     fCountScale *= -1.0f;
 
                 m_vecCOM.z = pHandling->CentreOfMass.z + fCountScale * CAR_BALANCE_MULT *
@@ -6783,13 +6801,14 @@ bool CAutomobile::ProcessAI(uint32 &nProcContFlags)
             GetVehicleType() != VEHICLE_TYPE_PLANE)
         {
             float fRotSpeed;
-            float fRotForce;
+            float fRotForce = CAR_INAIR_ROTF;
             if (GetVehicleType() == VEHICLE_TYPE_MONSTERTRUCK)
                 fRotForce = MTRUCK_INAIR_ROTF;
             else
-                fRotForce = CAR_INAIR_ROTF * CStats::GetFatAndMuscleModifier(STAT_MODIFIER_CAR_INAIR_BALANCE);
+                fRotForce *= CStats::GetFatAndMuscleModifier(STAT_MODIFIER_CAR_INAIR_BALANCE);
 
-            fRotForce *= m_fTurnMass * CMaths::Min(1.0f, 3000.0f / m_fTurnMass);
+            fRotForce *= CMaths::Min(1.0f, 3000.0f / m_fTurnMass);
+            fRotForce *= m_fTurnMass;
 
             float fStickX = pPad->GetSteeringLeftRight() / 128.0f;
             float fStickY = pPad->GetSteeringUpDown() / 128.0f;
@@ -6805,8 +6824,8 @@ bool CAutomobile::ProcessAI(uint32 &nProcContFlags)
             if (pPad->GetHandBrake())
             {
                 fRotSpeed = DotProduct(m_vecTurnSpeed, GetMatrix().GetUp());
-                if ((fStickX < 0.0f && fRotSpeed < CAR_INAIR_ROTLIM) ||
-                    (fStickX > 0.0f && fRotSpeed > -CAR_INAIR_ROTLIM))
+                if ((fRotSpeed < CAR_INAIR_ROTLIM && fStickX < 0.0f) ||
+                    (fRotSpeed > -CAR_INAIR_ROTLIM && fStickX > 0.0f))
                 {
                     ApplyTurnForce(fRotForce * (fStickX * CTimer::GetTimeStep()) * GetMatrix().GetRight(),
                                    m_vecCOM + GetMatrix().GetForward());
@@ -6815,8 +6834,8 @@ bool CAutomobile::ProcessAI(uint32 &nProcContFlags)
             else if (!pPad->GetAccelerate())
             {
                 fRotSpeed = DotProduct(m_vecTurnSpeed, GetMatrix().GetForward());
-                if ((fStickX < 0.0f && fRotSpeed < CAR_INAIR_ROTLIM) ||
-                    (fStickX > 0.0f && fRotSpeed > -CAR_INAIR_ROTLIM))
+                if ((fRotSpeed < CAR_INAIR_ROTLIM && fStickX < 0.0f) ||
+                    (fRotSpeed > -CAR_INAIR_ROTLIM && fStickX > 0.0f))
                 {
                     ApplyTurnForce(fRotForce * (fStickX * CTimer::GetTimeStep()) * GetMatrix().GetRight(),
                                    m_vecCOM + GetMatrix().GetUp());
@@ -6826,8 +6845,8 @@ bool CAutomobile::ProcessAI(uint32 &nProcContFlags)
             if (!pPad->GetAccelerate())
             {
                 fRotSpeed = DotProduct(m_vecTurnSpeed, GetMatrix().GetRight());
-                if ((fStickY < 0.0f && fRotSpeed < CAR_INAIR_ROTLIM) ||
-                    (fStickY > 0.0f && fRotSpeed > -CAR_INAIR_ROTLIM))
+                if ((fRotSpeed < CAR_INAIR_ROTLIM && fStickY < 0.0f) ||
+                    (fRotSpeed > -CAR_INAIR_ROTLIM && fStickY > 0.0f))
                 {
                     ApplyTurnForce(fRotForce * (fStickY * CTimer::GetTimeStep()) * GetMatrix().GetUp(),
                                    m_vecCOM + GetMatrix().GetForward());
@@ -6885,7 +6904,7 @@ bool CAutomobile::ProcessAI(uint32 &nProcContFlags)
             (m_aWheelRatios[3] < BILLS_EXTENSION_LIMIT &&
              g_surfaceInfos.GetAdhesionGroup(m_aWheelColPoints[3].GetSurfaceTypeB()) == ADHESION_GROUP_SAND))
         {
-            if (GetModelIndex() != 424 && GetModelIndex() != 441 && GetModelIndex() != 495)
+            if (GetModelIndex() != 441 && GetModelIndex() != 495 && GetModelIndex() != 424)
             {
                 m_nAutomobileFlags.bIsBoggedDownInSand = true;
 
@@ -7237,19 +7256,25 @@ static const uint32 GEARCHANGE_INTERVAL = 1000;
 // in the original's DWARF (Android's handlingMgr.h)
 static const uint8 nNumWheels = 4;
 
-/* 0x1efc bytes against the original's 0x1f00. PC's (done): the taxi light, mobile-only, is gone; the model switch is an
+/* 30 bytes off, same size. PC's (done): the taxi light, mobile-only, is gone; the model switch is an
    if-chain (firetruck, tank, the moving collision models, tow trucks, then hydraulics and the boost jump); the bomb is
    used on CarGunJustDown; the suspension ratio loop is a do-while (cl unrolls the for); bSkipPhysics is set after the
    ProcessAI return; the plane's speed limits share their turn and distance limits; fDoSpeepSteerFrac is 4.0f, tested
    before the steer limit and multiplied into the adhesive limit (Android's 16.0f); the hydraulics test has no
-   m_nSpecialColModel check, and compares m_nSuspensionHydraulics with 0.0f. Still different: the original tests
-   m_aRatioHistory[3] against 1.0f four times, as integers, for bForceStatic; its frame is 4 bytes smaller, which moves
-   most stack slots */
+   m_nSpecialColModel check, and compares m_nSuspensionHydraulics with 0.0f; bForceStatic tests m_aRatioHistory[3]
+   == 1.0f four times (integer compares, as CBike's); the taxi boost is `nCarFlags += 0x10` (an `add`); the passenger
+   test is `m_nNumPassengers > 0` (`jbe`); fDriveForce is declared, as 0.0f, just before the engine test (at the top
+   it costs a slot and a store); fFriction reads m_fBrakePedal directly; the adhesion is divided by nNumWheels and the
+   mass in two statements; the throttle and steer angle tests compare with double zeros (`fcomp qword`);
+   fSteerLimitNotSkid is set to 1.0f in an else; the two water tests are `GetModelIndex() == 539 || cheat && (...)`
+   (no parentheses: the plane skips the wheel tests) against a literal 1.0f, as is the roughness test's ratio. Still
+   different: fDriveForce and fFriction get edi and ebp the other way round for the three ProcessCarWheelPair calls
+   (their declarations' places and order change nothing), and the hydraulic damping's turn offset copies its x after
+   its z where cl copies it after its own store (passing the sum straight to ApplyTurnForce changes nothing) */
 void CAutomobile::ProcessControl()
 {
     bool8 forceExplode = false;
     static float fThrust;
-    float fDriveForce = 0.0f;
     float fFriction = 0.0f;
     // nCarFlags (ProcessAI's nProcContFlags): 1 extra grip and drive force (the car cheats, AI cars chasing a wanted
     // player, the rc bandit), 2 more of both (a chaser far behind), 8 bogged down in soft ground (no bump shakes),
@@ -7289,7 +7314,7 @@ void CAutomobile::ProcessControl()
     if (CCheat::IsCheatActive(CCheat::TAXINITRO_CHEAT) && GetStatus() == STATUS_PLAYER &&
         (GetModelIndex() == 420 || GetModelIndex() == 438))
     {
-        nCarFlags |= 0x10;  // taxi boost: nitro, boost jump (horn) and no horn
+        nCarFlags += 0x10;  // taxi boost: nitro, boost jump (horn) and no horn
     }
 
     if (CCheat::IsCheatActive(CCheat::NITRO_CHEAT) || (nCarFlags & 0x10))
@@ -7323,7 +7348,7 @@ void CAutomobile::ProcessControl()
         m_nVehicleFlags.bDriverLastFrame = false;
     }
 
-    if (m_nNumPassengers && IsUpsideDown() && CanPedEnterCar())
+    if (m_nNumPassengers > 0 && IsUpsideDown() && CanPedEnterCar())
     {
         // the original keeps only the calls: whatever was here compiled to nothing
     }
@@ -7337,7 +7362,9 @@ void CAutomobile::ProcessControl()
     {
         bool bForceStatic = false;
         if (m_nVehicleFlags.bVehicleColProcessed == false && m_vecMoveSpeed.x == 0.0f && m_vecMoveSpeed.y == 0.0f &&
-            m_vecMoveSpeed.z == 0.0f && !(m_aRatioHistory[3] == BILLS_EXTENSION_LIMIT))
+            m_vecMoveSpeed.z == 0.0f &&
+            !(m_aRatioHistory[3] == 1.0f && m_aRatioHistory[3] == 1.0f && m_aRatioHistory[3] == 1.0f &&
+              m_aRatioHistory[3] == 1.0f))
             bForceStatic = true;
 
         float fMoveSpeedLimit, fTurnSpeedLimit, fDistanceLimit;
@@ -7402,15 +7429,16 @@ void CAutomobile::ProcessControl()
             bSkipPhysics = false;
             m_nNoOfStaticFrames = 0;
         }
-        else if ((GetModelIndex() == 539 || CCheat::IsCheatActive(CCheat::BACKTOTHEFUTURE_CHEAT)) &&
-                 ((m_aWheelRatios[0] < BILLS_EXTENSION_LIMIT &&
-                   m_aWheelColPoints[0].GetSurfaceTypeB() == SURFACE_TYPE_WATER_SHALLOW) ||
-                  (m_aWheelRatios[1] < BILLS_EXTENSION_LIMIT &&
-                   m_aWheelColPoints[1].GetSurfaceTypeB() == SURFACE_TYPE_WATER_SHALLOW) ||
-                  (m_aWheelRatios[2] < BILLS_EXTENSION_LIMIT &&
-                   m_aWheelColPoints[2].GetSurfaceTypeB() == SURFACE_TYPE_WATER_SHALLOW) ||
-                  (m_aWheelRatios[3] < BILLS_EXTENSION_LIMIT &&
-                   m_aWheelColPoints[3].GetSurfaceTypeB() == SURFACE_TYPE_WATER_SHALLOW)))
+        else if (GetModelIndex() == 539 ||
+                 CCheat::IsCheatActive(CCheat::BACKTOTHEFUTURE_CHEAT) &&
+                     ((m_aWheelRatios[0] < 1.0f &&
+                       m_aWheelColPoints[0].GetSurfaceTypeB() == SURFACE_TYPE_WATER_SHALLOW) ||
+                      (m_aWheelRatios[1] < 1.0f &&
+                       m_aWheelColPoints[1].GetSurfaceTypeB() == SURFACE_TYPE_WATER_SHALLOW) ||
+                      (m_aWheelRatios[2] < 1.0f &&
+                       m_aWheelColPoints[2].GetSurfaceTypeB() == SURFACE_TYPE_WATER_SHALLOW) ||
+                      (m_aWheelRatios[3] < 1.0f &&
+                       m_aWheelColPoints[3].GetSurfaceTypeB() == SURFACE_TYPE_WATER_SHALLOW)))
         {
             bSkipPhysics = false;
             m_nNoOfStaticFrames = 0;
@@ -7630,7 +7658,7 @@ void CAutomobile::ProcessControl()
             }
         }
 
-        fFriction = GetBrakePedal() * pHandling->fBrakeDeceleration * CTimer::GetTimeStep();
+        fFriction = m_fBrakePedal * pHandling->fBrakeDeceleration * CTimer::GetTimeStep();
 
         nNoOfContactWheels = 0;
         m_nDriveWheelsOnGroundLastFrame = m_nDriveWheelsOnGround;
@@ -7669,6 +7697,7 @@ void CAutomobile::ProcessControl()
         else if ((nCarFlags & 1) || CCheat::IsCheatActive(CCheat::STRONGGRIP_CHEAT))
             nDriveForceCheat = 1;
 
+        float fDriveForce = 0.0f;
         if (m_nVehicleFlags.bEngineOn && !(pHandling->mFlags & (MF_IS_HELI | MF_IS_PLANE)))
         {
             // Columns: the call at 5573:42 and the vdiv at 5574:16 (`/=`) with the mass at 19 fit these two
@@ -7690,11 +7719,12 @@ void CAutomobile::ProcessControl()
         // which only lists the constants code uses; G_fGravity is the only use of its value here, the adhesion shared
         // out over the four wheels the likeliest of nNumWheels' (unconfirmed: any 4 compiles the same).
         // m_fMassMultiplier is the DWARF's name for the field at 0x98
-        fAdhesiveScalar = fAdhesiveScalar / nNumWheels / m_fMassMultiplier;
+        fAdhesiveScalar /= nNumWheels;
+        fAdhesiveScalar /= m_fMassMultiplier;
 
         if (CCheat::IsCheatActive(CCheat::STRONGGRIP_CHEAT))
             fAdhesiveScalar *= 4.0f;
-        else if (GetModelIndex() == 539 && ((CPlane *)this)->m_fThrottleControl == 0.0f)
+        else if (GetModelIndex() == 539 && ((CPlane *)this)->m_fThrottleControl == 0.0)
             fAdhesiveScalar *= 4.0f;
 
         if (this != FindPlayerVehicle(-1, false))
@@ -7715,7 +7745,7 @@ void CAutomobile::ProcessControl()
 
         if (fDoSpeepSteerFrac > 0.0f)
         {
-            float fSteerLimitNotSkid = 1.0f;
+            float fSteerLimitNotSkid;
             if (fSpeed > 0.01f && (m_aWheelCounts[0] > 0.0f || m_aWheelCounts[1] > 0.0f) &&
                 GetStatus() == STATUS_PLAYER)
             {
@@ -7729,12 +7759,14 @@ void CAutomobile::ProcessControl()
                 fSteerLimitNotSkid = CMaths::ASin(CMaths::Min(1.0f, fAdhesiveLimit / (fSpeed * fSpeed)));
                 fSteerLimitNotSkid /= pHandling->fSteeringLock * PI / 180.0f;
 
-                if ((m_fSteerAngle < 0.0f && fRightDotProd > 0.05f) ||
+                if ((m_fSteerAngle < 0.0 && fRightDotProd > 0.05f) ||
                     (m_fSteerAngle > 0.0f && fRightDotProd < -0.05f) || GetIsHandbrakeOn())
                     fSteerLimitNotSkid = 1.0f;
 
                 fSteerLimitNotSkid = CMaths::Min(1.0f, fSteerLimitNotSkid);
             }
+            else
+                fSteerLimitNotSkid = 1.0f;
             m_fSteerAngle *= fSteerLimitNotSkid;
         }
 
@@ -7813,7 +7845,7 @@ void CAutomobile::ProcessControl()
                 fBumpShakePad = fWheelRatioDiff;
         }
 
-        if (m_aWheelRatios[i] < BILLS_EXTENSION_LIMIT && GetStatus() == STATUS_PLAYER)
+        if (m_aWheelRatios[i] < 1.0f && GetStatus() == STATUS_PLAYER)
         {
             float fShake = g_surfaceInfos.GetRoughness(m_aWheelColPoints[i].GetSurfaceTypeB()) * 0.1f;
             fSurfaceShakePad = CMaths::Max(fSurfaceShakePad, fShake);
@@ -7987,25 +8019,23 @@ void CAutomobile::ProcessControl()
                         if (m_aRatioHistory[0] < BILLS_EXTENSION_LIMIT || m_aRatioHistory[1] < BILLS_EXTENSION_LIMIT ||
                             m_aRatioHistory[2] < BILLS_EXTENSION_LIMIT || m_aRatioHistory[3] < BILLS_EXTENSION_LIMIT)
                         {
-                            bool bOnWater = false;  // not in Android: without it cl puts the reset first
-                            if ((GetModelIndex() == 539 || CCheat::IsCheatActive(CCheat::BACKTOTHEFUTURE_CHEAT)) &&
-                                ((m_aRatioHistory[0] < BILLS_EXTENSION_LIMIT &&
-                                  m_aWheelColPoints[0].GetSurfaceTypeB() == SURFACE_TYPE_WATER_SHALLOW) ||
-                                 (m_aRatioHistory[1] < BILLS_EXTENSION_LIMIT &&
-                                  m_aWheelColPoints[1].GetSurfaceTypeB() == SURFACE_TYPE_WATER_SHALLOW) ||
-                                 (m_aRatioHistory[2] < BILLS_EXTENSION_LIMIT &&
-                                  m_aWheelColPoints[2].GetSurfaceTypeB() == SURFACE_TYPE_WATER_SHALLOW) ||
-                                 (m_aRatioHistory[3] < BILLS_EXTENSION_LIMIT &&
-                                  m_aWheelColPoints[3].GetSurfaceTypeB() == SURFACE_TYPE_WATER_SHALLOW)))
-                                bOnWater = true;
-                            if (!bOnWater)
+                            if (GetModelIndex() == 539 ||
+                                CCheat::IsCheatActive(CCheat::BACKTOTHEFUTURE_CHEAT) &&
+                                    ((m_aRatioHistory[0] < 1.0f &&
+                                      m_aWheelColPoints[0].GetSurfaceTypeB() == SURFACE_TYPE_WATER_SHALLOW) ||
+                                     (m_aRatioHistory[1] < 1.0f &&
+                                      m_aWheelColPoints[1].GetSurfaceTypeB() == SURFACE_TYPE_WATER_SHALLOW) ||
+                                     (m_aRatioHistory[2] < 1.0f &&
+                                      m_aWheelColPoints[2].GetSurfaceTypeB() == SURFACE_TYPE_WATER_SHALLOW) ||
+                                     (m_aRatioHistory[3] < 1.0f &&
+                                      m_aWheelColPoints[3].GetSurfaceTypeB() == SURFACE_TYPE_WATER_SHALLOW)))
                             {
-                                m_vecMoveSpeed = CVector(0.0f, 0.0f, 0.0f);
-                                m_vecTurnSpeed.z = 0.0f;
+                                m_nNoOfStaticFrames = 0;
                             }
                             else
                             {
-                                m_nNoOfStaticFrames = 0;
+                                m_vecMoveSpeed = CVector(0.0f, 0.0f, 0.0f);
+                                m_vecTurnSpeed.z = 0.0f;
                             }
                         }
                     }
