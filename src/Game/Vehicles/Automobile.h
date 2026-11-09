@@ -219,4 +219,5 @@ public:
     float GetCarRoll();
     float GetCarPitch();
     bool8 IsInAir();
+    float GetMovingCollisionOffset();
 };
