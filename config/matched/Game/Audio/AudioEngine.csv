@@ -80,6 +80,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 507440,src/Game/Audio/AudioEngine.cpp,?ResumeAllSounds@CAudioEngine@@QAEXXZ,matching,16,90,,,,
 5074b0,src/Game/Audio/AudioEngine.cpp,??0CAEExplosionAudioEntity@@QAE@XZ,matching,32,90,,,,
 507450,src/Game/Audio/AudioEngine.cpp,??0CAEFrontendAudioEntity@@QAE@XZ,matching,96,90,,,,
+507550,src/Game/Audio/AudioEngine.cpp,??0CAECollisionAudioEntity@@QAE@XZ,matching,16,90,,,,
 507670,src/Game/Audio/AudioEngine.cpp,??0CAudioEngine@@QAE@XZ,matching,224,90,83c630,64,cc,83c630
 507750,src/Game/Audio/AudioEngine.cpp,?Service@CAudioEngine@@QAEXXZ,matching,336,90,,,,
 5078a0,src/Game/Audio/AudioEngine.cpp,?ServiceLoadingTune@CAudioEngine@@QAEXM@Z,matching,80,90,,,,

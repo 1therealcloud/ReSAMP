@@ -79,6 +79,7 @@ _ZN23CAEExplosionAudioEntityD2Ev,__placed_f506b90,0
 _ZN22CAEFrontendAudioEntityC2Ev,__placed_f507450,0
 _ZN22CAEFrontendAudioEntityD2Ev,__placed_f506b20,0
 _eh_handler_506b20,__placed_x506b20,22
+_ZN23CAECollisionAudioEntityC2Ev,__placed_f507550,0
 _eh_handler_506cd0,__placed_x506cd0,56
 _eh_handler_507670,__placed_x507670,42
 _eh_handler_5078f0,__placed_x5078f0,11
