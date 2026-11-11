@@ -360,90 +360,57 @@ RwBool _rpClumpRegisterExtensions(void)
     return _rpClumpLightExtOffset >= 0;
 }
 
-#ifdef NONMATCHING
-/* The three RpClumpGetNum* and three RpClumpForAll* below are one difference: the original keeps clump in ecx here and eax in
-   ForAll, computing the list's end first and returning clump from its slot on both paths, where cl swaps the two registers
-   and keeps clump in one for the empty list. A local for the list, a local for the result, other loop forms and the order
-   of the two link reads changed nothing. */
+/* CountAtomic and CountCamera have CountLight's code, which is the one copy in the game (74ae40): the linker folds them */
+static RpAtomic *CountAtomic(RpAtomic *atomic, void *pData)
+{
+    (*(RwInt32 *)pData)++;
+
+    return atomic;
+}
+
+static RpLight *CountLight(RpLight *light, void *pData)
+{
+    (*(RwInt32 *)pData)++;
+
+    return light;
+}
+
+static RwCamera *CountCamera(RwCamera *camera, void *pData)
+{
+    (*(RwInt32 *)pData)++;
+
+    return camera;
+}
+
+/* Drafts, left out of #ifdef NONMATCHING as CountLight is only referenced from here. They inline the RpClumpForAll* below
+   and the Count* callbacks as the original does, but cl keeps clump in edx and adds 8 to it for the list's end, where the
+   original keeps clump in ecx (lea edx, [ecx + 8]; mov ecx, [ecx + 8]). Loops written out by hand did the same. */
 RwInt32 RpClumpGetNumAtomics(RpClump *clump)
 {
-    RwInt32 numAtomics = 0;
-    RwLLLink *cur;
-    RwLLLink *end;
+    RwInt32 nNumAtomics = 0;
 
-    cur = rwLinkListGetFirstLLLink(&clump->atomicList);
-    end = rwLinkListGetTerminator(&clump->atomicList);
+    RpClumpForAllAtomics(clump, CountAtomic, &nNumAtomics);
 
-    while (cur != end)
-    {
-        RpAtomic *atomic = rwLLLinkGetData(cur, RpAtomic, inClumpLink);
-
-        numAtomics++;
-
-        if (!atomic)
-        {
-            break;
-        }
-
-        cur = rwLLLinkGetNext(cur);
-    }
-
-    return numAtomics;
+    return nNumAtomics;
 }
 
 RwInt32 RpClumpGetNumLights(RpClump *clump)
 {
-    RwInt32 numLights = 0;
-    RwLLLink *cur;
-    RwLLLink *end;
+    RwInt32 nNumLights = 0;
 
-    cur = rwLinkListGetFirstLLLink(&clump->lightList);
-    end = rwLinkListGetTerminator(&clump->lightList);
+    RpClumpForAllLights(clump, CountLight, &nNumLights);
 
-    while (cur != end)
-    {
-        RpLight *light = (RpLight *)((RwUInt8 *)cur - _rpClumpLightExtOffset - offsetof(rpClumpFrameExt, inClumpLink));
-
-        numLights++;
-
-        if (!light)
-        {
-            break;
-        }
-
-        cur = rwLLLinkGetNext(cur);
-    }
-
-    return numLights;
+    return nNumLights;
 }
 
 RwInt32 RpClumpGetNumCameras(RpClump *clump)
 {
-    RwInt32 numCameras = 0;
-    RwLLLink *cur;
-    RwLLLink *end;
+    RwInt32 nNumCameras = 0;
 
-    cur = rwLinkListGetFirstLLLink(&clump->cameraList);
-    end = rwLinkListGetTerminator(&clump->cameraList);
+    RpClumpForAllCameras(clump, CountCamera, &nNumCameras);
 
-    while (cur != end)
-    {
-        RwCamera *camera = (RwCamera *)((RwUInt8 *)cur - _rpClumpCameraExtOffset - offsetof(rpClumpFrameExt, inClumpLink));
-
-        numCameras++;
-
-        if (!camera)
-        {
-            break;
-        }
-
-        cur = rwLLLinkGetNext(cur);
-    }
-
-    return numCameras;
+    return nNumCameras;
 }
-
-#endif
 
 RpClump *RpClumpRender(RpClump *clump)
 {
@@ -474,19 +441,22 @@ RpClump *RpClumpRender(RpClump *clump)
     return result;
 }
 
-#ifdef NONMATCHING
+/* Drafts, left out of #ifdef NONMATCHING for the RpClumpGetNum* above to inline: the original loads clump into eax, which
+   becomes the first link, and returns clump from its argument slot on both paths. cl keeps clump in ecx and gives the
+   empty list its own epilogue (mov eax, ecx), which is what the SDK's batextur.obj does for RwTexDictionaryForAllTextures
+   from the same loop. A pointer to the list, a result local, a for loop, const links, every /G and the /O flags changed
+   nothing. */
 RpClump *RpClumpForAllAtomics(RpClump *clump, RpAtomicCallBack callback, void *pData)
 {
-    RwLLLink *cur;
-    RwLLLink *end;
+    RwLLLink *end, *cur, *next;
 
     cur = rwLinkListGetFirstLLLink(&clump->atomicList);
     end = rwLinkListGetTerminator(&clump->atomicList);
-
     while (cur != end)
     {
-        RwLLLink *next = rwLLLinkGetNext(cur);
         RpAtomic *atomic = rwLLLinkGetData(cur, RpAtomic, inClumpLink);
+
+        next = rwLLLinkGetNext(cur);
 
         if (!callback(atomic, pData))
         {
@@ -547,7 +517,6 @@ RpClump *RpClumpForAllLights(RpClump *clump, RpLightCallBack callback, void *pDa
     return clump;
 }
 
-#endif
 
 RpClump *RpLightGetClump(const RpLight *light)
 {
@@ -990,13 +959,41 @@ struct rpAtomicBinary
     RwInt32 unused;
 };
 
-/* Static in the SDK's object; still in asm (ClumpAtomicStreamWrite is a draft), so declared here as externs until
-   they're written. The draft stays external too: cl passes a static's arguments in registers, which the SDK's compiler
-   never does (docs/symptoms/2026-11-09-0710-renderware-built-with-the-games-compiler.md). */
-RpAtomic *ClumpAtomicStreamWrite(RpAtomic *atomic, void *pData);
-RpAtomic *ClumpAtomicStreamRead(RwStream *stream, rwFrameList *fl, rpGeometryList *gl);
+/* RenderWare's release RWERROR, with the world plugin's ID, as in bageomet.c */
+#define rwPLUGIN_ID rwID_WORLDPLUGIN
 
-#ifdef NONMATCHING
+#define RWERROR(ecode)                                  \
+do                                                      \
+{                                                       \
+    RwError _rwErrorCode;                               \
+                                                        \
+    _rwErrorCode.pluginID = rwPLUGIN_ID;                \
+    _rwErrorCode.errorCode = _rwerror ecode;            \
+                                                        \
+    RwErrorSet(&_rwErrorCode);                          \
+}                                                       \
+while (0)
+
+/* FAKEMATCH (#457): static in the SDK's object, whose compiler passes its arguments on the stack, where cl gives a static's
+   arguments registers */
+rpGeometryList *GeometryListDeinitialize(rpGeometryList *geomList)
+{
+    RwInt32 i;
+
+    for (i = 0; i < geomList->numGeoms; i++)
+    {
+        RpGeometryDestroy(geomList->geometries[i]);
+    }
+
+    if (geomList->geometries)
+    {
+        RwFree(geomList->geometries);
+        geomList->geometries = NULL;
+    }
+
+    return geomList;
+}
+
 static RwBool GeometryListFindGeometry(const rpGeometryList *geomList, const RpGeometry *geom, RwInt32 *npIndex)
 {
     RwInt32 i;
@@ -1017,6 +1014,148 @@ static RwBool GeometryListFindGeometry(const rpGeometryList *geomList, const RpG
     return FALSE;
 }
 
+static RwUInt32 GeometryListStreamGetSize(const rpGeometryList *geomList)
+{
+    RwUInt32 size = rwCHUNKHEADERSIZE + sizeof(RwInt32);
+    RwInt32 i;
+
+    for (i = 0; i < geomList->numGeoms; i++)
+    {
+        RpGeometry *geom = geomList->geometries[i];
+
+        size += RpGeometryStreamGetSize(geom) + rwCHUNKHEADERSIZE;
+    }
+
+    return size;
+}
+
+/* Draft, kept compiled for RpClumpStreamGetSize below. FAKEMATCH (#457): static in the SDK's object, whose compiler
+   passes its arguments on the stack. The inlined RpClumpGetNumAtomics keeps clump in edx and adds 8 to it, where the
+   original loads clump into eax and takes lea ebp, [eax + 8], as in the RpClumpGetNum* drafts; the original also keeps
+   fppCur in geomList's argument slot where cl uses clump's, and keeps numGeoms in ecx through the inlined search, where
+   cl loads it again on each pass. Declaration orders changed nothing. */
+rpGeometryList *GeometryListInitialize(rpGeometryList *geomList, RpClump *clump)
+{
+    RwInt32 numGeoms;
+    RpGeometry **fppCur;
+    RwLLLink *cur;
+    RwLLLink *end;
+
+    numGeoms = RpClumpGetNumAtomics(clump);
+    if (numGeoms > 0)
+    {
+        geomList->geometries = (RpGeometry **)RwMalloc(sizeof(RpGeometry *) * numGeoms, rwMEMHINTDUR_EVENT | rwID_GEOMETRY);
+        if (!geomList->geometries)
+        {
+            RWERROR((E_RW_NOMEM, sizeof(RpGeometry *) * numGeoms));
+            return NULL;
+        }
+    }
+    else
+    {
+        geomList->geometries = NULL;
+    }
+
+    geomList->numGeoms = 0;
+    fppCur = geomList->geometries;
+
+    cur = rwLinkListGetFirstLLLink(&clump->atomicList);
+    end = rwLinkListGetTerminator(&clump->atomicList);
+    while (cur != end)
+    {
+        RpAtomic *apAtom = rwLLLinkGetData(cur, RpAtomic, inClumpLink);
+        RpGeometry *geom = RpAtomicGetGeometry(apAtom);
+
+        if (!GeometryListFindGeometry(geomList, geom, NULL))
+        {
+            _rpGeometryAddRef(geom);
+            *fppCur = geom;
+            fppCur++;
+            geomList->numGeoms++;
+        }
+
+        cur = rwLLLinkGetNext(cur);
+    }
+
+    return geomList;
+}
+
+static RpLight *ClumpLightAddSize(RpLight *light, void *pData)
+{
+    RwUInt32 *size = (RwUInt32 *)pData;
+
+    *size += rwCHUNKHEADERSIZE + sizeof(RwInt32);
+    *size += RpLightStreamGetSize(light) + rwCHUNKHEADERSIZE;
+
+    return light;
+}
+
+static RwCamera *ClumpCameraAddSize(RwCamera *camera, void *pData)
+{
+    RwUInt32 *size = (RwUInt32 *)pData;
+
+    *size += rwCHUNKHEADERSIZE + sizeof(RwInt32);
+    *size += RwCameraStreamGetSize(camera) + rwCHUNKHEADERSIZE;
+
+    return camera;
+}
+
+static RpAtomic *ClumpAtomicAddSize(RpAtomic *atomic, void *pData)
+{
+    RwUInt32 *size = (RwUInt32 *)pData;
+
+    *size += rwCHUNKHEADERSIZE + sizeof(_rpAtomicBinary) + rwCHUNKHEADERSIZE;
+    *size += _rwPluginRegistryGetSize(&atomicTKList, atomic) + rwCHUNKHEADERSIZE;
+
+    return atomic;
+}
+
+/* Draft, left out of #ifdef NONMATCHING as the three *AddSize callbacks are only referenced from here. Everything but the
+   prologue is the original's: it pushes ebx, ebp and esi on entry, and edi after the second return, where cl pushes ebp
+   and esi only after the first return. Nesting the rest in if (_rwFrameListInitialize(...)), with or without the second
+   test nested too, an else around the rest or a size of 0 returned once at the end, pushes them on entry, but the two
+   returns then share one epilogue at the end, where the original gives each its own in place. */
+RwUInt32 RpClumpStreamGetSize(RpClump *clump)
+{
+    RwUInt32 size;
+    rwFrameList fl;
+    rpGeometryList gl;
+
+    size = sizeof(_rpClump) + rwCHUNKHEADERSIZE;
+
+    if (!_rwFrameListInitialize(&fl, RpClumpGetFrame(clump)))
+    {
+        return 0;
+    }
+
+    size += _rwFrameListStreamGetSize(&fl) + rwCHUNKHEADERSIZE;
+    _rwFrameListDeinitialize(&fl);
+
+    gl.numGeoms = 0;
+    if (!GeometryListInitialize(&gl, clump))
+    {
+        return 0;
+    }
+
+    size += GeometryListStreamGetSize(&gl) + rwCHUNKHEADERSIZE;
+    GeometryListDeinitialize(&gl);
+
+    RpClumpForAllAtomics(clump, ClumpAtomicAddSize, &size);
+    RpClumpForAllLights(clump, ClumpLightAddSize, &size);
+    RpClumpForAllCameras(clump, ClumpCameraAddSize, &size);
+
+    size += _rwPluginRegistryGetSize(&clumpTKList, clump) + rwCHUNKHEADERSIZE;
+
+    return size;
+}
+
+/* Static in the SDK's object; still in asm (ClumpAtomicStreamWrite is a draft), so declared here as externs until
+   they're written. The draft stays external too: cl passes a static's arguments in registers, which the SDK's compiler
+   never does (docs/symptoms/2026-11-09-0710-renderware-built-with-the-games-compiler.md). */
+RpAtomic *ClumpAtomicStreamWrite(RpAtomic *atomic, void *pData);
+RpAtomic *ClumpAtomicStreamRead(RwStream *stream, rwFrameList *fl, rpGeometryList *gl);
+
+#ifdef NONMATCHING
 /* Draft: the code is the original's, with GeometryListFindGeometry and RpAtomicStreamGetSize inlined, and the prologue
    and blocks up to the first failure match. The original gives each failure a pops-and-ret of its own (with
    status->success cleared), as the SDK's 48 build 9044 compiler does, where cl merges them. Computing the second chunk
@@ -1096,6 +1235,158 @@ RpAtomic *ClumpAtomicStreamWrite(RpAtomic *atomic, void *pData)
 }
 #endif
 
+/* Draft: its bytes are the original's, but RpLightStreamWrite is still a draft (balight.c) and its label in the asm is
+   RwLightStreamWrite, so the name check refuses the call until that one matches */
+static RpLight *ClumpLightStreamWrite(RpLight *light, void *pData)
+{
+    RpClumpStreamWriteStatus *status = (RpClumpStreamWriteStatus *)pData;
+    RwInt32 frameIndex;
+
+    if (_rwFrameListFindFrame(&status->fl, RpLightGetFrame(light), &frameIndex) &&
+        RwStreamWriteChunkHeader(status->stream, rwID_STRUCT, sizeof(RwInt32)) &&
+        RwStreamWriteInt32(status->stream, &frameIndex, sizeof(RwInt32)) && RpLightStreamWrite(light, status->stream))
+    {
+        return light;
+    }
+
+    status->success = FALSE;
+    return NULL;
+}
+
+static RwCamera *ClumpCameraStreamWrite(RwCamera *camera, void *pData)
+{
+    RpClumpStreamWriteStatus *status = (RpClumpStreamWriteStatus *)pData;
+    RwInt32 frameIndex;
+
+    if (_rwFrameListFindFrame(&status->fl, RwCameraGetFrame(camera), &frameIndex) &&
+        RwStreamWriteChunkHeader(status->stream, rwID_STRUCT, sizeof(RwInt32)) &&
+        RwStreamWriteInt32(status->stream, &frameIndex, sizeof(RwInt32)) && RwCameraStreamWrite(camera, status->stream))
+    {
+        return camera;
+    }
+
+    status->success = FALSE;
+    return NULL;
+}
+
+static const rpGeometryList *GeometryListStreamWrite(const rpGeometryList *geomList, RwStream *stream)
+{
+    RwInt32 gl;
+    RwInt32 i;
+
+    if (!RwStreamWriteChunkHeader(stream, rwID_GEOMETRYLIST, GeometryListStreamGetSize(geomList)))
+    {
+        return NULL;
+    }
+
+    if (!RwStreamWriteChunkHeader(stream, rwID_STRUCT, sizeof(RwInt32)))
+    {
+        return NULL;
+    }
+
+    gl = geomList->numGeoms;
+    RwMemLittleEndian32(&gl, sizeof(gl));
+    if (!RwStreamWrite(stream, &gl, sizeof(gl)))
+    {
+        return NULL;
+    }
+
+    for (i = 0; i < geomList->numGeoms; i++)
+    {
+        RpGeometry *geom = geomList->geometries[i];
+
+        if (!RpGeometryStreamWrite(geom, stream))
+        {
+            return NULL;
+        }
+    }
+
+    return geomList;
+}
+
+/* Draft, left out of #ifdef NONMATCHING as ClumpLightStreamWrite and ClumpCameraStreamWrite are only referenced from
+   here: 0x35e bytes against 0x430, from what's inlined. The original inlines RpClumpStreamGetSize, with its three ForAll
+   loops left as calls, RpClumpGetNumAtomics and RpClumpGetNumCameras, but RpClumpGetNumLights only as far as a call of
+   RpClumpForAllLights with CountLight. cl keeps the call of RpClumpStreamGetSize (early=385 at /d2inlS100) and inlines
+   all three counts, as their own drafts. */
+RpClump *RpClumpStreamWrite(RpClump *clump, RwStream *stream)
+{
+    _rpClump cl;
+    RpClumpStreamWriteStatus streamStatus;
+
+    if (!RwStreamWriteChunkHeader(stream, rwID_CLUMP, RpClumpStreamGetSize(clump)))
+    {
+        return NULL;
+    }
+
+    if (!RwStreamWriteChunkHeader(stream, rwID_STRUCT, sizeof(cl)))
+    {
+        return NULL;
+    }
+
+    cl.numAtomics = RpClumpGetNumAtomics(clump);
+    cl.numLights = RpClumpGetNumLights(clump);
+    cl.numCameras = RpClumpGetNumCameras(clump);
+    RwMemLittleEndian32(&cl, sizeof(cl));
+    if (!RwStreamWrite(stream, &cl, sizeof(cl)))
+    {
+        return NULL;
+    }
+
+    if (!_rwFrameListInitialize(&streamStatus.fl, RpClumpGetFrame(clump)))
+    {
+        return NULL;
+    }
+
+    if (!_rwFrameListStreamWrite(&streamStatus.fl, stream))
+    {
+        _rwFrameListDeinitialize(&streamStatus.fl);
+        return NULL;
+    }
+
+    streamStatus.gl.numGeoms = 0;
+    if (!GeometryListInitialize(&streamStatus.gl, clump))
+    {
+        return NULL;
+    }
+
+    if (!GeometryListStreamWrite(&streamStatus.gl, stream))
+    {
+        GeometryListDeinitialize(&streamStatus.gl);
+        return NULL;
+    }
+
+    streamStatus.success = TRUE;
+    streamStatus.stream = stream;
+
+    RpClumpForAllAtomics(clump, ClumpAtomicStreamWrite, &streamStatus);
+
+    if (cl.numLights > 0 && streamStatus.success)
+    {
+        RpClumpForAllLights(clump, ClumpLightStreamWrite, &streamStatus);
+    }
+
+    if (cl.numCameras > 0 && streamStatus.success)
+    {
+        RpClumpForAllCameras(clump, ClumpCameraStreamWrite, &streamStatus);
+    }
+
+    GeometryListDeinitialize(&streamStatus.gl);
+    _rwFrameListDeinitialize(&streamStatus.fl);
+
+    if (!streamStatus.success)
+    {
+        return NULL;
+    }
+
+    if (!_rwPluginRegistryWriteDataChunks(&clumpTKList, stream, clump))
+    {
+        return NULL;
+    }
+
+    return clump;
+}
+
 RpAtomic *RpAtomicStreamWrite(RpAtomic *atomic, RwStream *stream)
 {
     RpClumpStreamWriteStatus streamStatus;
@@ -1107,6 +1398,354 @@ RpAtomic *RpAtomicStreamWrite(RpAtomic *atomic, RwStream *stream)
 
     return ClumpAtomicStreamWrite(atomic, &streamStatus);
 }
+
+#ifdef NONMATCHING
+/* Draft, Android's code: the original pushes ebp on entry too, inlines RpAtomicDestroy and its RpAtomicSetGeometry, and
+   lays the failures out after the work, sharing the RWERROR calls through jumps, where cl keeps the first one in line. */
+RpAtomic *ClumpAtomicStreamRead(RwStream *stream, rwFrameList *fl, rpGeometryList *gl)
+{
+    RwBool status;
+    RwUInt32 size;
+    RwUInt32 version;
+
+    if (!RwStreamFindChunk(stream, rwID_STRUCT, &size, &version))
+    {
+        RWERROR((E_RW_READ));
+        return NULL;
+    }
+
+    if ((version >= rwLIBRARYBASEVERSION) && (version <= rwLIBRARYCURRENTVERSION))
+    {
+        RpAtomic *atom;
+        _rpAtomicBinary a;
+        RpGeometry *geom;
+
+        memset(&a, 0, sizeof(a));
+        if (size != RwStreamRead(stream, &a, size))
+        {
+            RWERROR((E_RW_READ));
+            return NULL;
+        }
+
+        RwMemNative32(&a, sizeof(a));
+
+        atom = RpAtomicCreate();
+        if (!atom)
+        {
+            return NULL;
+        }
+
+        RpAtomicSetFlags(atom, a.flags);
+
+        if (fl->numFrames)
+        {
+            RpAtomicSetFrame(atom, fl->frames[a.frameIndex]);
+        }
+
+        if (gl->numGeoms)
+        {
+            RpAtomicSetGeometry(atom, gl->geometries[a.geomIndex], 0);
+        }
+        else
+        {
+            status = RwStreamFindChunk(stream, rwID_GEOMETRY, NULL, &version);
+            if (!status)
+            {
+                RpAtomicDestroy(atom);
+                RWERROR((E_RW_READ));
+                return NULL;
+            }
+
+            if ((version >= rwLIBRARYBASEVERSION) && (version <= rwLIBRARYCURRENTVERSION))
+            {
+                geom = RpGeometryStreamRead(stream);
+                if (!geom)
+                {
+                    RpAtomicDestroy(atom);
+                    RWERROR((E_RW_READ));
+                    return NULL;
+                }
+
+                RpAtomicSetGeometry(atom, geom, 0);
+                RpGeometryDestroy(geom);
+            }
+            else
+            {
+                RpAtomicDestroy(atom);
+                RWERROR((E_RW_BADVERSION));
+                return NULL;
+            }
+        }
+
+        lastSeenRightsPluginId = 0;
+        lastSeenExtraData = 0;
+
+        if (!_rwPluginRegistryReadDataChunks(&atomicTKList, stream, atom))
+        {
+            RWERROR((E_RW_READ));
+            return NULL;
+        }
+
+        if (lastSeenRightsPluginId)
+        {
+            _rwPluginRegistryInvokeRights(&atomicTKList, lastSeenRightsPluginId, atom, lastSeenExtraData);
+        }
+
+        return atom;
+    }
+    else
+    {
+        RWERROR((E_RW_BADVERSION));
+        return NULL;
+    }
+}
+
+#endif
+
+#ifdef NONMATCHING
+static rpGeometryList *GeometryListStreamRead(RwStream *stream, rpGeometryList *geomList)
+{
+    RwInt32 gl;
+    RwInt32 i;
+    RwUInt32 size;
+    RwUInt32 version;
+
+    if (!RwStreamFindChunk(stream, rwID_STRUCT, &size, &version))
+    {
+        return NULL;
+    }
+
+    if ((version >= rwLIBRARYBASEVERSION) && (version <= rwLIBRARYCURRENTVERSION))
+    {
+        if (RwStreamRead(stream, &gl, sizeof(gl)) != sizeof(gl))
+        {
+            return NULL;
+        }
+
+        RwMemNative32(&gl, sizeof(gl));
+
+        geomList->numGeoms = gl;
+
+        if (gl > 0)
+        {
+            geomList->geometries = (RpGeometry **)RwMalloc(sizeof(RpGeometry *) * gl, rwMEMHINTDUR_EVENT | rwID_GEOMETRY);
+            if (!geomList->geometries)
+            {
+                RWERROR((E_RW_NOMEM, sizeof(RpGeometry *) * gl));
+                return NULL;
+            }
+        }
+        else
+        {
+            geomList->geometries = NULL;
+        }
+
+        for (i = 0; i < gl; i++)
+        {
+            if (!RwStreamFindChunk(stream, rwID_GEOMETRY, NULL, &version))
+            {
+                return NULL;
+            }
+
+            if ((version >= rwLIBRARYBASEVERSION) && (version <= rwLIBRARYCURRENTVERSION))
+            {
+                if (!(geomList->geometries[i] = RpGeometryStreamRead(stream)))
+                {
+                    return NULL;
+                }
+            }
+            else
+            {
+                return NULL;
+            }
+        }
+
+        return geomList;
+    }
+    else
+    {
+        RWERROR((E_RW_BADVERSION));
+        return NULL;
+    }
+}
+
+
+/* Draft, Android's code, not compared closely: the original inlines GeometryListStreamRead and RpClumpDestroy (three
+   times) and gives each failure its own RWERROR and epilogue in place. */
+RpClump *RpClumpStreamRead(RwStream *stream)
+{
+    RwBool status;
+    RwUInt32 size;
+    RwUInt32 version;
+
+    status = RwStreamFindChunk(stream, rwID_STRUCT, &size, &version);
+    if (!status)
+    {
+        RWERROR((E_RW_READ));
+        return NULL;
+    }
+
+    if ((version >= rwLIBRARYBASEVERSION) && (version <= rwLIBRARYCURRENTVERSION))
+    {
+        RpClump *clump;
+        RpAtomic *atom;
+        _rpClump cl;
+        rwFrameList fl;
+        rpGeometryList gl;
+        RwInt32 i;
+        RwUInt32 chunkversion;
+
+        if (RwStreamRead(stream, &cl, sizeof(cl)) != sizeof(cl))
+        {
+            RWERROR((E_RW_READ));
+            return NULL;
+        }
+
+        RwMemNative32(&cl, sizeof(cl));
+
+        clump = RpClumpCreate();
+        if (!clump)
+        {
+            return NULL;
+        }
+
+        status = RwStreamFindChunk(stream, rwID_FRAMELIST, NULL, &chunkversion);
+        if (!status)
+        {
+            RpClumpDestroy(clump);
+            RWERROR((E_RW_READ));
+            return NULL;
+        }
+
+        if (!_rwFrameListStreamRead(stream, &fl))
+        {
+            RpClumpDestroy(clump);
+            RWERROR((E_RW_READ));
+            return NULL;
+        }
+
+        status = RwStreamFindChunk(stream, rwID_GEOMETRYLIST, NULL, &chunkversion);
+        if (!status)
+        {
+            RWERROR((E_RW_READ));
+            return NULL;
+        }
+
+        if (!GeometryListStreamRead(stream, &gl))
+        {
+            _rwFrameListDeinitialize(&fl);
+            RpClumpDestroy(clump);
+            RWERROR((E_RW_READ));
+            return NULL;
+        }
+
+        RpClumpSetFrame(clump, fl.frames[0]);
+
+        for (i = 0; i < cl.numAtomics; i++)
+        {
+            status = RwStreamFindChunk(stream, rwID_ATOMIC, NULL, &version);
+            if (status)
+            {
+                atom = ClumpAtomicStreamRead(stream, &fl, &gl);
+                status = (atom != NULL);
+            }
+
+            if (!status)
+            {
+                GeometryListDeinitialize(&gl);
+                _rwFrameListDeinitialize(&fl);
+                RpClumpDestroy(clump);
+                RWERROR((E_RW_READ));
+                return NULL;
+            }
+
+            RpClumpAddAtomic(clump, atom);
+        }
+
+        for (i = 0; i < cl.numLights; i++)
+        {
+            RpLight *light;
+            RwInt32 frameIndex;
+
+            status = (RwStreamFindChunk(stream, rwID_STRUCT, NULL, NULL) &&
+                      RwStreamReadInt32(stream, &frameIndex, sizeof(RwInt32)));
+
+            if (status)
+            {
+                status = RwStreamFindChunk(stream, rwID_LIGHT, NULL, NULL);
+            }
+
+            if (status)
+            {
+                light = RpLightStreamRead(stream);
+                status = (light != NULL);
+            }
+
+            if (!status)
+            {
+                GeometryListDeinitialize(&gl);
+                _rwFrameListDeinitialize(&fl);
+                RpClumpDestroy(clump);
+                RWERROR((E_RW_READ));
+                return NULL;
+            }
+
+            RpLightSetFrame(light, fl.frames[frameIndex]);
+            RpClumpAddLight(clump, light);
+        }
+
+        for (i = 0; i < cl.numCameras; i++)
+        {
+            RwCamera *camera;
+            RwInt32 frameIndex;
+
+            status = (RwStreamFindChunk(stream, rwID_STRUCT, NULL, NULL) &&
+                      RwStreamReadInt32(stream, &frameIndex, sizeof(RwInt32)));
+
+            if (status)
+            {
+                status = RwStreamFindChunk(stream, rwID_CAMERA, NULL, NULL);
+            }
+
+            if (status)
+            {
+                camera = RwCameraStreamRead(stream);
+                status = (camera != NULL);
+            }
+
+            if (!status)
+            {
+                GeometryListDeinitialize(&gl);
+                _rwFrameListDeinitialize(&fl);
+                RpClumpDestroy(clump);
+                RWERROR((E_RW_READ));
+                return NULL;
+            }
+
+            RwCameraSetFrame(camera, fl.frames[frameIndex]);
+            RpClumpAddCamera(clump, camera);
+        }
+
+        GeometryListDeinitialize(&gl);
+        _rwFrameListDeinitialize(&fl);
+
+        if (!_rwPluginRegistryReadDataChunks(&clumpTKList, stream, clump))
+        {
+            RpClumpDestroy(clump);
+            RWERROR((E_RW_READ));
+            return NULL;
+        }
+
+        return clump;
+    }
+    else
+    {
+        RWERROR((E_RW_BADVERSION));
+        return NULL;
+    }
+}
+
+#endif
 
 RpAtomic *RpAtomicStreamRead(RwStream *stream)
 {
@@ -1141,5 +1780,148 @@ RpClumpChunkInfo *_rpClumpChunkInfoRead(RwStream *stream, RpClumpChunkInfo *clum
     *bytesRead = size + rwCHUNKHEADERSIZE;
 
     return clumpChunkInfo;
+}
+#endif
+
+#ifdef NONMATCHING
+/* Draft: the original inlines RpAtomicDestroy here (cl doesn't, early=124 against 105 at /d2inlS100, where RpClumpCreate's
+   112 mustn't inline), pushes all four registers on entry and keeps the inlined RpAtomicSetGeometry's frame in radius's
+   argument slot. With RpAtomicDestroy __forceinline the body is the original's, but cl gives frame a slot of its own (push
+   ecx) and pushes ebp, esi and edi only after the first return; nesting the rest in if (geometry) moves the pushes to the
+   entry but shares the first two returns' epilogue. */
+RpClump *RpClumpCreateSpace(const RwV3d *position, RwReal radius)
+{
+    RpClump *clump;
+    RpGeometry *geometry;
+    RwFrame *frame;
+    RpAtomic *atomic;
+    RwV3d *pos;
+
+    geometry = RpGeometryCreateSpace(radius);
+    if (!geometry)
+    {
+        return NULL;
+    }
+
+    frame = RwFrameCreate();
+    if (!frame)
+    {
+        RpGeometryDestroy(geometry);
+        return NULL;
+    }
+
+    pos = &RwFrameGetMatrix(frame)->pos;
+    *pos = *position;
+
+    atomic = RpAtomicCreate();
+    if (!atomic)
+    {
+        RwFrameDestroy(frame);
+        RpGeometryDestroy(geometry);
+        return NULL;
+    }
+
+    clump = RpClumpCreate();
+    if (!clump)
+    {
+        RpAtomicDestroy(atomic);
+        RwFrameDestroy(frame);
+        RpGeometryDestroy(geometry);
+        return NULL;
+    }
+
+    RpAtomicSetFrame(atomic, frame);
+    RpAtomicSetGeometry(atomic, geometry, 0);
+    RpGeometryDestroy(geometry);
+
+    RpClumpAddAtomic(clump, atomic);
+    RpClumpSetFrame(clump, frame);
+
+    return clump;
+}
+#endif
+
+#ifdef NONMATCHING
+#include "../src/baframe.h"
+
+/* Android's baclump.h type */
+typedef struct RpClumpCloneStatus RpClumpCloneStatus;
+
+struct RpClumpCloneStatus
+{
+    RpClump *oldClump;
+    RpClump *newClump;
+    RwBool success;
+};
+
+/* Always inlined in the original, so it has no address: __forceinline keeps the draft linking (as #473) */
+static __forceinline RpAtomic *ClumpAtomicCloneAndAttach(RpAtomic *atomic, void *pData)
+{
+    RpClumpCloneStatus *cloneStatus = (RpClumpCloneStatus *)pData;
+    RpAtomic *newAtomic;
+    RwFrame *frame;
+
+    newAtomic = RpAtomicClone(atomic);
+    if (!newAtomic)
+    {
+        cloneStatus->success = FALSE;
+        return NULL;
+    }
+
+    frame = RpAtomicGetFrame(atomic);
+    if (!frame)
+    {
+        RpAtomicDestroy(newAtomic);
+        RWERROR((E_RP_WORLD_ATOMICNOFRAME));
+        return NULL;
+    }
+
+    RpAtomicSetFrame(newAtomic, frame->root);
+
+    RpClumpAddAtomic(cloneStatus->newClump, newAtomic);
+
+    return atomic;
+}
+
+/* Draft: the original inlines RpClumpDestroy twice, the first time with RpClumpForAllLights and DestroyClumpLight
+   inlined down to RpClumpRemoveLight and RpLightDestroy calls, jumping into the second copy's RpClumpForAllCameras, and
+   inlines RpClumpForAllAtomics with ClumpAtomicCloneAndAttach (whose RpAtomicDestroy keeps RpAtomicSetGeometry as a
+   call) and RpClumpAddAtomic left a call. cl keeps RpClumpDestroy a call. */
+RpClump *RpClumpClone(RpClump *clump)
+{
+    RpClumpCloneStatus clumpCloneStatus;
+    RwFrame *clone;
+
+    clumpCloneStatus.newClump = RpClumpCreate();
+    if (!clumpCloneStatus.newClump)
+    {
+        return NULL;
+    }
+
+    clone = _rwFrameCloneAndLinkClones(RpClumpGetFrame(clump));
+    RpClumpSetFrame(clumpCloneStatus.newClump, clone);
+    if (!clone)
+    {
+        RpClumpDestroy(clumpCloneStatus.newClump);
+        return NULL;
+    }
+
+    clumpCloneStatus.oldClump = clump;
+    clumpCloneStatus.success = TRUE;
+    RpClumpForAllAtomics(clump, ClumpAtomicCloneAndAttach, &clumpCloneStatus);
+
+    _rwFramePurgeClone(RpClumpGetFrame(clump));
+
+    if (!clumpCloneStatus.success)
+    {
+        RpClumpDestroy(clumpCloneStatus.newClump);
+        return NULL;
+    }
+
+    clumpCloneStatus.newClump->callback = clump->callback;
+
+    _rwPluginRegistryCopyObject(&clumpTKList, clumpCloneStatus.newClump, clump);
+
+    return clumpCloneStatus.newClump;
 }
 #endif
