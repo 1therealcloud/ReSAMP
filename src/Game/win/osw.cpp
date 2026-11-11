@@ -2424,8 +2424,8 @@ void sub_744F70(const char *path)
     }
 }
 
-// Not in NONMATCHING as MainWndProc calls it. The last return true shares VK_RETURN's code in the original, and VK_TAB's
-// here, which is all that differs
+// The last test is for rsNULL, returning false: as `if (*ck != rsNULL) return true;` its return merges with VK_TAB's
+// where the original's merges with VK_RETURN's
 bool gtaTranslateKey(RsKeyCodes *ck, LPARAM lParam, UINT vk)
 {
     *ck = rsNULL;
@@ -2651,12 +2651,12 @@ bool gtaTranslateKey(RsKeyCodes *ck, LPARAM lParam, UINT vk)
     }
     }
 
-    if (*ck != rsNULL)
+    if (*ck == rsNULL)
     {
-        return true;
+        return false;
     }
 
-    return false;
+    return true;
 }
 
 extern "C" void gtaTranslateShiftKey(RsKeyCodes *ck, int down)
