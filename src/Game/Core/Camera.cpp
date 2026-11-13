@@ -8554,11 +8554,20 @@ static TweakFloat AIMWEAPON_EXTRA_MELEE_FIGHTING_BETA = 70.0f;
 static TweakFloat AIMWEAPON_EXTRA_MELEE_ANGLE_RATE = 0.96f;
 
 #ifdef NONMATCHING
-// Stack slots and register-neutral orders only: the instructions are the original's but for AlphaSpeed's blend, whose two
-// products come out in the other order (r * AlphaSpeed first; no source order of the terms moves it), and fAimAngleAlpha's
-// fstp, scheduled before the ResetStatics test rather than after it. Its float locals' slots are a function of how many
-// locals have a value: three to six dead `int ddN = 0; ddN++;` at the top give the original's slots throughout and leave
-// just those two (20 bytes); zero-initialising Android's stick locals gets close (11 instructions) but moves a product.
+// (cam3, 2026-11-13) 2381 bytes off to 6. Three things, all C2's numbering of the locals: Android's unused
+// vecIdealSource declared (two symbols) and its fAspectR, which PC uses (assigned in the non-melee arm, then divided by),
+// give the frame and number MOVED_Z past the first pool of 31, so that its product with TWEAK_MELEE_TARGETZ loads it
+// first; StickAlphaOffset given a zero at its declaration numbers it below 32, which turns AlphaSpeed's blend round
+// (the sum's terms are ordered by a 16-bit hash of their operands' numbers) and leaves BetaSpeed's. That initialiser
+// is the only one of the fifteen combinations over the four stick locals that does it; whether the original had it or
+// another early reference isn't known.
+// What's left: at the join after the two fAimAngle arms the original has `mov al, ResetStatics; test al, al; fstp
+// fAimAngleAlpha; je` and ours `mov al; fstp; test; je`. In ours the melee arm's fstp is merged into the other arm's
+// ahead of scheduling (`merge sunk n=1 ... -> L@8681` in the block log), so the fstp starts a region and is ready in
+// cycle 0 with the load; the original's fstp isn't ready until the test has gone. Tried: FIGHT_AIM_TOWARD_TARGET's
+// store ahead of the angle, the melee arm's conversions in one statement each, as `*=`, a bool copy of ResetStatics.
+// Earlier passes: the blend chained (`StickBetaOffset = BetaSpeed = ...`), with `1.0f - fRate` written out, or with
+// each copy after its blend, all move the frame (1670-1700 bytes).
 // PC's input is its own: CCamera::m_bUseMouse3rdPerson picks the mouse (scaled by the mouse accelerations) over the pad,
 // whose look is squared and scaled as PS2's; a passenger's double tap of the target button turns round
 // (FREEAIM_INCAR_TARGET_TAP_TIME, which Android's DWARF has without a location); the lock-on turn rate is a global set to
@@ -8571,9 +8580,9 @@ void CCam::Process_AimWeapon(const CVector &ThisCamsTarget, float TargetOrientat
                              float SpeedVarDesired)
 {
     static CVector vecWeaponTargetPos(0.0f, 0.0f, 0.0f);
-    CVector vecTargetCoords;
+    CVector vecTargetCoords, vecIdealSource;
     float fStickX, fStickY;
-    float StickAlphaOffset;
+    float StickAlphaOffset = 0.0f;
     float StickBetaOffset;
 
     if (!CamTargetEntity->GetIsTypePed())
@@ -8630,6 +8639,8 @@ void CCam::Process_AimWeapon(const CVector &ThisCamsTarget, float TargetOrientat
                 FOV = fDesiredFOV;
         }
     }
+
+    float fAspectR;
 
     float fAimAngleBeta, fAimAngleAlpha;
     static float FIGHT_AIM_TOWARD_TARGET = 0.0f;
@@ -8697,7 +8708,8 @@ void CCam::Process_AimWeapon(const CVector &ThisCamsTarget, float TargetOrientat
         fAimAngleBeta = CMaths::ATan(CMaths::Tan(fScreenAngle) * fScreenPosMult);
 
         fScreenPosMult = (0.5f - CCamera::m_f3rdPersonCHairMultY) * 2.0f;
-        fAimAngleAlpha = CMaths::ATan(CMaths::Tan(fScreenAngle) * (fScreenPosMult * (1.0f / CDraw::GetAspectRatio())));
+        fAspectR = CDraw::GetAspectRatio();
+        fAimAngleAlpha = CMaths::ATan(CMaths::Tan(fScreenAngle) * (fScreenPosMult * (1.0f / fAspectR)));
 
         FIGHT_AIM_TOWARD_TARGET = 0.0f;
     }
@@ -9481,25 +9493,20 @@ int32 ConvertPedNode2BoneTag(int32 nPedNode);
 
 static CVector vecHeadCamOffset(0.06f, 0.05f, 0.0f);
 
-#ifdef NONMATCHING
-// (cam2, 2026-11-13) 778 bytes off to 37 with Process_Rocket's input form (read in one if/else, turned into the offsets
-// in a second one on bUsingMouse) and fStickX and fStickY given their zeros at the top of the ped block: C2 numbers them
-// there, below 32, so the mouse arm's products take the accelerations ahead of them (declared at the input code they
-// were numbered past the first pool and came first). What's left: the scratch registers of the head-bone and
-// ResetStatics code are one turn of eax, ecx, edx off (the original's two `&posn` arguments are in ecx and edx, ours in
-// eax and ecx, and it copies TargetOrientation into edx ahead of Beta's store), and HeadDiff.Magnitude() squares x
-// ahead of y where ours squares y first.
-// PC's input is Process_Rocket's (the mouse, or else the pad's look, squared and signed), it clears four statics of its
-// own on reset, clamps the sniper FOV to 15 and 70 with two ifs, and keeps none of Android's dead locals. After every
-// other function with statics, for its guard ($S)
-// Tried earlier (nslot, 2026-11-12): every block-scope local declared at the function's top (all at once and one at a
-// time), each function-scope local moved into the innermost block that holds its uses or into a block of its own,
-// class-type locals declared and then assigned, and chained assignments split: no change.
+// PC's input is Process_Rocket's: the mouse, or else the pad's look, squared and signed, read in one if/else and turned
+// into the offsets in a second one on bUsingMouse, with fStickX and fStickY given their zeros at the top of the ped block
+// (cam2). It clears four statics of its own on reset, clamps the sniper FOV to 15 and 70 with two ifs, and keeps Android's
+// dead copy of ThisCamsTarget into TargetCoors (one more symbol, which orders HeadDiff.Magnitude()'s squares) but none of
+// its other dead locals. The skin clump is the entity's m_pRwObject read directly, as Android's Camera.cpp has
+// it for pHandyCopPointer: through GetRwObject() the scratch registers of the head-bone and ResetStatics code are one turn behind (cam3).
+// After every other function with statics, for its guard ($S)
 void CCam::Process_1rstPersonPedOnPC(const CVector &ThisCamsTarget, float TargetOrientation, float SpeedVar,
                                      float SpeedVarDesired)
 {
+    CVector TargetCoors;
     static CVector InitialHeadPos;
 
+    TargetCoors = ThisCamsTarget;
     if (Mode != MODE_SNIPER_RUNABOUT)
         FOV = 70.0f;
     TheCamera.m_1rstPersonRunCloseToAWall = false;
@@ -9511,7 +9518,7 @@ void CCam::Process_1rstPersonPedOnPC(const CVector &ThisCamsTarget, float Target
         float fStickX = 0.0f;
         float fStickY = 0.0f;
         CVector posn = vecHeadCamOffset;
-        RpHAnimHierarchy *pHierarchy = GetAnimHierarchyFromSkinClump((RpClump *)CamTargetEntity->GetRwObject());
+        RpHAnimHierarchy *pHierarchy = GetAnimHierarchyFromSkinClump((RpClump *)CamTargetEntity->m_pRwObject);
         int32 nBone = ConvertPedNode2BoneTag(PED_HEAD);
 
         nBone = RpHAnimIDGetIndex(pHierarchy, nBone);
@@ -9659,8 +9666,8 @@ void CCam::Process_1rstPersonPedOnPC(const CVector &ThisCamsTarget, float Target
             Beta = fDefaultHeading + fCamDelta;
         }
 
-        CVector TargetCoors = Source + 3.0f * CVector(CMaths::Cos(Beta) * CMaths::Cos(Alpha),
-                                                      CMaths::Cos(Alpha) * CMaths::Sin(Beta), CMaths::Sin(Alpha));
+        TargetCoors = Source + 3.0f * CVector(CMaths::Cos(Beta) * CMaths::Cos(Alpha),
+                                              CMaths::Cos(Alpha) * CMaths::Sin(Beta), CMaths::Sin(Alpha));
 
         Front = TargetCoors - Source;
         Front.Normalise();
@@ -9704,7 +9711,6 @@ void CCam::Process_1rstPersonPedOnPC(const CVector &ThisCamsTarget, float Target
 
     RwCameraSetNearClipPlane(Scene.camera, 0.05f);
 }
-#endif
 
 
 // Android's text, with General.h's GetRandomTrueFalse as an if and else, which stores gbNoZoom and gZoomBackOut
@@ -10305,32 +10311,31 @@ extern float fDefaultAlphaOrient;
 static TweakFloat fTweakFOV = 1.1f;
 static TweakFloat fMouseAvoidGeomReturnRate = 0.92f;
 
-#ifdef NONMATCHING
-// (gpl2, 2026-11-12) Still 21 differing instructions (nd.py). In the mouse arm, StickAlphaOffset's statement before
-// StickBetaOffset's gives 13 (but splits the join from the keyboard arm's), the scale as a local 17; a parentheses search
-// over the function's top (pg2) and 1-8 valued-local probes changed nothing.
-// Only the mouse arm differs: the original works out fStickX and fStickY first and keeps them on the x87 stack while it
-// multiplies the FOV scale in, where cl computes the FOV scale first and each stick value at its use. Tried: the scale as
-// a local, written out, as FOV / 80, in other groupings and orders, the two offsets the other way round and the sticks
-// declared in the arm. The keyboard arm only gets the original's order of products with the parentheses below (cl
-// otherwise pulls out a common factor), so they may be a FAKEMATCH too. PC's mouse offsets use CCamera's mouse
-// accelerations, it sets fDefaultDistFromPed from fBaseDist and adds the cosine in each arm, keeps the colliding point's offset in a local for the sphere loop, has the
-// widescreen if whose arms are the same, and puts its constants first in MIN and MAX
+// Android's text and declarations (its unused vecIdealSource and pPed, and bUsingMouse, which only PC uses), with PC's
+// input code: the mouse or the pad read in one if/else and turned into the offsets in a second one on bUsingMouse, as
+// in Process_Rocket. The three unused declarations number fStickX 31 and fStickY in C2's next pool, which is what puts
+// fStickY ahead of the vertical acceleration and fStickX after the horizontal one (cam3). PC's mouse offsets use
+// CCamera's mouse accelerations, it sets fDefaultDistFromPed from fBaseDist and adds the cosine in each arm, keeps the
+// colliding point's offset in a local for the sphere loop, has the widescreen if whose arms are the same, and puts its
+// constants first in MIN and MAX
 void CCam::Process_FollowPedWithMouse(const CVector &ThisCamsTarget, float TargetOrientation, float SpeedVar,
                                       float SpeedVarDesired)
 {
-    CVector vecTargetCoords;
+    CVector vecTargetCoords, vecIdealSource;
     float MaxRotationUp = PI / 4.0f;
     float MaxRotationDown = 89.5f * PI / 180.0f;
     float fStickX, fStickY;
     float StickAlphaOffset = 0.0f;
     float StickBetaOffset = 0.0f;
     bool HackPlayerOnStoppingTrain = false;
+    bool bUsingMouse = false;
 
     FOV = 70.0f;
 
     if (!CamTargetEntity->GetIsTypePed())
         return;
+
+    CPed *pPed = (CPed *)CamTargetEntity;
 
     if (ResetStatics)
     {
@@ -10370,19 +10375,25 @@ void CCam::Process_FollowPedWithMouse(const CVector &ThisCamsTarget, float Targe
 
         if ((vecMouseMovement.x != 0.0f || vecMouseMovement.y != 0.0f) && !CPad::GetPad(0)->DisablePlayerControls)
         {
+            bUsingMouse = true;
             fStickX = vecMouseMovement.x * -2.5f;
             fStickY = vecMouseMovement.y * 4.0f;
-
-            StickBetaOffset = (CCamera::m_fMouseAccelHorzntl * (FOV * 0.0125f)) * fStickX;
-            StickAlphaOffset = ((FOV * 0.0125f) * fStickY) * CCamera::m_fMouseAccelVertical;
         }
         else
         {
             fStickX = -CPad::GetPad(0)->LookAroundLeftRight();
             fStickY = CPad::GetPad(0)->LookAroundUpDown();
+        }
 
-            StickBetaOffset = (((5.0f / 70.0f) * (FOV * 0.0125f)) * CTimer::GetTimeStep()) * fStickSens * fStickX;
-            StickAlphaOffset = (((((FOV * 0.0125f) * (3.0f / 70.0f)) * CTimer::GetTimeStep()) * fStickY) * fStickSens);
+        if (bUsingMouse)
+        {
+            StickBetaOffset = fStickX * (FOV * 0.0125f) * CCamera::m_fMouseAccelHorzntl;
+            StickAlphaOffset = fStickY * (FOV * 0.0125f) * CCamera::m_fMouseAccelVertical;
+        }
+        else
+        {
+            StickBetaOffset = fStickSens * fStickX * ((FOV * 0.0125f) * (5.0f / 70.0f)) * CTimer::GetTimeStep();
+            StickAlphaOffset = fStickSens * fStickY * ((FOV * 0.0125f) * (3.0f / 70.0f)) * CTimer::GetTimeStep();
         }
     }
 
@@ -10539,7 +10550,6 @@ void CCam::Process_FollowPedWithMouse(const CVector &ThisCamsTarget, float Targe
         TheCamera.pTargetEntity->UpdateRwMatrix();
     }
 }
-#endif
 
 #ifdef NONMATCHING
 // only the draft below needs these: more declarations in the matching build move other functions' registers
