@@ -2417,6 +2417,11 @@ static __forceinline RwBool TriStripStripTrisExhaustive(RpBuildMeshTriangle *tri
     return TRUE;
 }
 
+/* (rwl) The original keeps (F + start + 1) - start uncancelled (lea eax, [eax + ecx + 1]; sub eax, ecx) with start
+   in a slot of its own; VC6 cancels it in every form tried, and the copy of trisUsed with it: startTrisUsed (RwUInt32 or
+   RwInt32, set before or after bestLength) with `trisUsed = startTrisUsed + 1; trisUsed += F;`, `trisUsed =
+   startTrisUsed; trisUsed++; trisUsed += F;` or `trisUsed = startTrisUsed + F + 1;` in the trial and the real strip,
+   then length = trisUsed - startTrisUsed (12 variants, all the same code). Not a logged stage. */
 /* The SDK's bameshop.obj (48 build 9044) has the game's bytes. It has TriStripStripTrisExhaustive inlined (a 0x6c frame), which cl 13 calls.
  * (rw5a) Closer with TriStripMeshGenerate's fixes (`>= 2`, lastMat set before numMats++, meshEl stepped before the
  * RwFree). Left: most of the inlined TriStripStripTrisExhaustive's stack slots are 4 bytes off and the trial's score
@@ -2686,7 +2691,15 @@ RwUInt32 RpTriStripDefaultCost(RpTriStripPolygon *startPolygon, RwUInt32 testFra
  * original's verdicts and 100 instructions; it isn't used, as nothing in the code says which of the three functions
  * was the bigger one. Left after it: VC6 keeps a zero in ebp, which the original doesn't (it stores immediates), and
  * the list walk's else arm (`curr = next`) is where the original has it in line, with the walk's test repeated.
- * The terminator read in the test instead of an `end` local changes nothing. */
+ * The terminator read in the test instead of an `end` local changes nothing.
+ * (rwl, VC6 inliner log) The sizes VC6 sees: _rpTriStripTunnelFind F = 455, _rpTriStripTunnelValid V = 130,
+ * _rpTriStripMeshComplementTunnel C = 180, _rpTriStripTunnelEdges 66, _rpTriStripPolygonNumStripEdges 65, budget 1000.
+ * Find's calls get (1000 - F) / 2 (two calls left), Valid's what's left of that after V: 142 here, so both of Valid's
+ * first two Edges fit (66 + 66). The original's calls (Valid's first Edges inlined, the other two called, the
+ * complement's Edges inlined and NumStripEdges called) need (1000 - F) / 2 - V <= 131 and 66 <= 1000 - F - V - 66 - C
+ * <= 130 (and Valid's first Edges still inlined), i.e. F + 2V >= 737 and 804 <= F + V + C <= 868: the original's
+ * helpers are bigger than this source's by about 40 between them (Find 494 to 558 alone, or Valid 169 to 206 alone, would
+ * do; the complement alone can't, as it doesn't move Valid's calls). No such form found yet. */
 RpTriStripMesh *RpTriStripMeshTunnel(RpTriStripMesh *mesh, void *data)
 {
     RpTriStripTunnelData *tunnelData;
