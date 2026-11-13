@@ -272,6 +272,7 @@ __local_src_Game_Core_Camera_?$S28@?1??Process_1rstPersonPedOnPC@CCam@@QAEXABVCV
 __local_src_Game_Core_Camera_?$S28@?3??Process_DW_CamManCam@CCam@@QAE_N_N@Z@4IA,unk_b70078
 __local_src_Game_Core_Camera_?$S28@?CE@??Process_DW_HeliChaseCam@CCam@@QAE_N_N@Z@4IA,unk_b70064
 __local_src_Game_Core_Camera_?$S32@?CE@??Process_DW_HeliChaseCam@CCam@@QAE_N_N@Z@4IA,unk_b70064
+__local_src_Game_Core_Camera_?$S30@?CE@??Process_DW_HeliChaseCam@CCam@@QAE_N_N@Z@4IA,unk_b70064
 __local_src_Game_Core_Camera_?$S29@?CG@??Process_DW_HeliChaseCam@CCam@@QAE_N_N@Z@4IA,unk_b70064
 __local_src_Game_Core_Camera_?AIM_WEAPON_STICK_RATE_DOWN@?KE@??Process_AimWeapon@CCam@@QAEXABVCVector@@MMM@Z@4MA,unk_8cce5c
 __local_src_Game_Core_Camera_?AIM_WEAPON_STICK_RATE_UP@?KE@??Process_AimWeapon@CCam@@QAEXABVCVector@@MMM@Z@4MA,unk_8cce58
