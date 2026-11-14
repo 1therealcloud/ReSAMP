@@ -6269,6 +6269,16 @@ void CCarCtrl::SetCoordsOfScriptCar(CVehicle *pVehicle, float NewX, float NewY, 
 }
 
 #ifdef NONMATCHING
+// (steam2, 2026-11-14) Steam (431fb0) stores ClosestZ = 1.0e9f BEFORE `if (bIsBoat)` and lays out the water test's
+// delete-and-return arm first, so the test is `if (!GetWaterLevel(...)) { delete; return; } else ClosestZ = WaterZ;`;
+// Steam computes the bound radius into a slot before GetPosition()'s test (Android's GetBoundRadius() getter, not
+// GetBoundSphere().m_fRadius); and Steam initialises the three bools bTopDown, bMadDriver, bNoPoliceChasing in that
+// order (declared that way here); and `DirX = DirY = 0.707f;` is one chain, as Steam and 1.0 store DirY first. cl 13
+// 166 -> 9 masked (with main's CVector form A; the frame is right; left: the Density test's node loads, a `mov ecx,
+// ebp` one slot early and the Dist compare's slot), VC10 464 -> 422 against Steam. VC10's 422 is mostly its frame
+// (0x2d8 against Steam's 0x2d0), plus: VC10 calls CNodeAddress::operator!= in the link search where Steam inlines it,
+// and Steam divides by a double 170.0 where 1.0 multiplies by the float 1/170 (the re-release's own change). Writing
+// the Density test the other way round (`To > From`) takes cl 13 to 8 but VC10 away from Steam (445), so not it.
 // (steamw, 2026-11-14) Steam's VC10 build (431fb0, certain) clamps FractionBetweenLinks in each arm of the
 // `Fraction < FractionOfLinkBetweenNodes` test (two copies of the MIN/MAX code), where one clamp after the if/else
 // gives one: written in both arms cl 13 goes 466 -> 166 masked (0x1f34 bytes against 0x1f30) and gets the
@@ -6316,9 +6326,9 @@ void CCarCtrl::GenerateOneRandomCar()
     Int32 FractionMadDrivers;
     bool bRequiredInside;
     Int32 PlayerForGeneration;
-    bool bNoPoliceChasing = false;
-    bool bMadDriver = false;
     bool bTopDown = false;
+    bool bMadDriver = false;
+    bool bNoPoliceChasing = false;
 
     PlayerForGeneration = CWorld::PlayerInFocus;
     PlayerPos = FindPlayerCentreOfWorld(PlayerForGeneration);
@@ -6372,8 +6382,7 @@ void CCarCtrl::GenerateOneRandomCar()
     if (TheCamera.GetMatrix().GetForward().z < -0.9f)
     {
         bTopDown = true;
-        DirX = 0.707f;
-        DirY = 0.707f;
+        DirX = DirY = 0.707f;
         RequiredDotProduct = -1.0f;
         bRequiredInside = true;
     }
@@ -6863,22 +6872,22 @@ void CCarCtrl::GenerateOneRandomCar()
                     SetCoors.z = ThePaths.FindNodePointer(FromNode)->GetCoors().z * (1.0f - Fraction) +
                                  Fraction * ThePaths.FindNodePointer(ToNode)->GetCoors().z;
 
+                    ClosestZ = 1.0e9f;
                     if (bIsBoat)
                     {
                         float WaterZ;
-                        if (CWaterLevel::GetWaterLevel(SetCoors.x, SetCoors.y, SetCoors.z, &WaterZ, true, NULL))
-                        {
-                            ClosestZ = WaterZ;
-                        }
-                        else
+                        if (!CWaterLevel::GetWaterLevel(SetCoors.x, SetCoors.y, SetCoors.z, &WaterZ, true, NULL))
                         {
                             delete pNewVehicle;
                             return;
                         }
+                        else
+                        {
+                            ClosestZ = WaterZ;
+                        }
                     }
                     else
                     {
-                        ClosestZ = 1.0e9f;
                         if (CWorld::ProcessVerticalLine(SetCoors, 1000.0f, TestColPoint, TestEntity, true, false, false,
                                                         false, true, false, NULL))
                         {
@@ -6983,7 +6992,7 @@ void CCarCtrl::GenerateOneRandomCar()
 
                     CWorld::FindObjectsKindaColliding(
                         pNewVehicle->GetPosition(),
-                        CModelInfo::GetColModel(pNewVehicle->GetModelIndex()).GetBoundSphere().m_fRadius, true, &Num, 2,
+                        CModelInfo::GetColModel(pNewVehicle->GetModelIndex()).GetBoundRadius(), true, &Num, 2,
                         NULL, false, true, true, false, false);
                     if (Num != 0 || !(RelSpeed.x * RelCoors.x + RelSpeed.y * RelCoors.y < 0.0f))
                     {
