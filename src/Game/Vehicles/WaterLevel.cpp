@@ -3140,7 +3140,18 @@ void CWaterLevel::RenderWakeSegment(CVector2D &vecA, CVector2D &vecB, CVector2D 
 // prio=4 -> stack`: cl keeps vec2dDirA's floats on the x87 stack round the wake loop; the original copies them with
 // ecx/edx (`vec2dDirA = vec2dDirB` as integer moves), so its vec2dDirA wasn't an x87 candidate (memory, weight <= 0, or
 // its members not split) [28/483]
-// Android's, with PC's changes: the raster is texWaterwakeRaster; the speed is converted once into a float; the wake
+// (dl2, 2026-11-14) Read against the DWARF's locals: it has no speed local (the draft had `float fSpeed`), so the
+// speed (a uint8 on PC) is read where it's used, as in Android; cl converts it once per point all the same, and the
+// speed's code now matches (masked 67 -> 40, 483 -> 476 bytes). The DWARF's other locals change nothing: its unused
+// fTimeWidthMult (declared, or holding the speed, or the time factor of either width) and the boat block's
+// `float fade = 1.0f;`. With vec2dDirA copied FIRST at the loop's end (Android copies it last; its line table puts all
+// three copies at 4696:16, so it doesn't give their order) the x87 log no longer sends vec2dDirA's loop range to the
+// stack: it stays in memory and is copied with ecx/edx, as in the original (masked 16, 460 bytes). Left: the frame.
+// The original has the element count, the point's int, LoopBoats and fWaveZ at 0x28/0x2c/0x30/0x34, where ours has
+// fWaveZ first; tools/frame-model.py `whatif` gives exactly the original's order with fWaveZ one reference fewer
+// (fWaveZ:-1), but the original passes fWaveZ's slot twice too. Also one `fstp; fld` of vec2dDirB.y where the original
+// has `fst`. A `for` for LoopBoats changes nothing.
+// Android's, with PC's changes: the raster is texWaterwakeRaster; the speed is read as Android does (a uint8 here); the wake
 // widens by speed * 0.04f + 0.5f, divided by the lifetime before it multiplies the time left, and the width is the
 // product plus fBoatWidth in a second statement (`fBoatWidth + ...` makes cl factor it into `* (x + 1.0f)`); the first
 // point's alpha is speed * 0.01f times 0.0f, with no 0.15f; and the wake segment gets fWaveZ for the width it doesn't
@@ -3183,12 +3194,11 @@ void CWaterLevel::RenderBoatWakes()
                 fBoatWidth *= 0.4f;
             }
 
-            float fSpeed = pBoat->m_fWakeBoatSpeed[0];
-            float widthMult = fSpeed * 0.04f + 0.5f;
+            float widthMult = pBoat->m_fWakeBoatSpeed[0] * 0.04f + 0.5f;
             fWakeWidthA = (CBoat::WAKE_LIFETIME - pBoat->m_fWakePtCounters[0]) * (widthMult / CBoat::WAKE_LIFETIME) *
                           fBoatWidth;
             fWakeWidthA += fBoatWidth;
-            fWakeAlphaA = fSpeed * 0.01f;
+            fWakeAlphaA = pBoat->m_fWakeBoatSpeed[0] * 0.01f;
             fWakeAlphaA *= 0.0f;
 
             CVector camToBoat = pBoat->GetPosition() - TheCamera.GetPosition();
@@ -3214,8 +3224,7 @@ void CWaterLevel::RenderBoatWakes()
                         bRenderSegment = false;
                 }
 
-                fSpeed = pBoat->m_fWakeBoatSpeed[nWakePoint];
-                widthMult = fSpeed * 0.04f + 0.5f;
+                widthMult = pBoat->m_fWakeBoatSpeed[nWakePoint] * 0.04f + 0.5f;
                 fWakeWidthB = (CBoat::WAKE_LIFETIME - pBoat->m_fWakePtCounters[nWakePoint]) *
                               (widthMult / CBoat::WAKE_LIFETIME) * fBoatWidth;
                 fWakeWidthB += fBoatWidth;
@@ -3239,7 +3248,7 @@ void CWaterLevel::RenderBoatWakes()
                     fWakeAlphaB = fWakeAlphaB * nWakePoint / 3.0f;
                 }
 
-                fWakeAlphaB *= fSpeed * 0.01f + 0.15f;
+                fWakeAlphaB *= pBoat->m_fWakeBoatSpeed[nWakePoint] * 0.01f + 0.15f;
 
                 if (distToBoat > 50.0f)
                 {
@@ -3253,9 +3262,9 @@ void CWaterLevel::RenderBoatWakes()
                                       fWaveZ);
                 }
 
+                vec2dDirA = vec2dDirB;
                 fWakeWidthA = fWakeWidthB;
                 fWakeAlphaA = fWakeAlphaB;
-                vec2dDirA = vec2dDirB;
             }
         }
         LoopBoats++;
