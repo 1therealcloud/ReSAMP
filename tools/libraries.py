@@ -1,7 +1,7 @@
 """Library code linked from the user's own library files in deps/, as the original's linker took it from them.
 
 config/libraries.csv names each library, the file of deps/ it's in, that file's sha256 and, for a library whose file is
-its source (a .tar.gz: libjpeg), the flags cl compiles it with, its members then being the objects libsource.py makes
+its source (a .tar.gz: libjpeg, libpng, zlib), the cl that compiles it (toolchain) and its flags, its members then being the objects libsource.py makes
 of it (jutils.obj of jutils.c). config/libraries/<library>.csv
 has a row per library function the exe has: its address, the label the rest of the build calls it by (none for one
 that IDA took for part of the function before it, so that functions.csv has no row of its own for it), the member of

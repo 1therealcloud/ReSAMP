@@ -1,11 +1,13 @@
 """Library code built from the library's own source in deps/, as the original's developers built it among the game's
-objects: libjpeg, from IJG's jpegsrc.v6b.tar.gz.
+objects: libjpeg, from IJG's jpegsrc.v6b.tar.gz, and RenderWare's libpng and zlib, from their original releases.
 
-A row of config/libraries.csv whose file is a source archive (.tar.gz) is one of these, and its flags are cl's for it.
+A row of config/libraries.csv whose file is a source archive (.tar.gz) is one of these. Its toolchain is the cl that
+compiles it (vc7, the game's, or vc6, RenderWare's) and its flags are that cl's for it. A flag {other} names another
+library of config/libraries.csv instead: that one's headers are put next to this one's files (libpng's {zlib}).
 Nothing of the archive is committed or run: its files are read out of it as data, by name, into build/, and
 config/libraries/<library>/ has what's ours or the game's: headers that go next to them (jconfig.h, which the library
 leaves to its configure) and diffs (*.patch), the game's changes and its configuration. Each .c a row of
-config/libraries/<library>.csv names as its member is compiled with the game's cl, and libraries.py then takes the
+config/libraries/<library>.csv names as its member is compiled with its row's cl, and libraries.py then takes the
 object for that member as it would take an archive's. The objects are kept under a key of everything that makes them,
 so that a link only compiles them the first time.
 """
@@ -24,6 +26,7 @@ ROOT = vc7.ROOT
 SOURCES = (".tar.gz",)
 FOLDER = os.path.join(ROOT, "config", "libraries")
 OBJ = os.path.join(ROOT, "build", "obj", "libraries")
+TOOLCHAINS = {"vc7": vc7.VC7, "vc6": vc7.VC6}
 # what's read out of the archive: the sources and their headers, nothing else
 TAKEN = (".c", ".h")
 HUNK = re.compile(r"^@@ -\d+(?:,(\d+))? \+\d+(?:,(\d+))? @@")
@@ -112,19 +115,32 @@ def prepared(row):
 
 def objects(row, wanted):
     """Compiles the objects wanted names (jutils.obj from jutils.c), gives {member: object's bytes}."""
+    import libraries
+
     files = prepared(row)
-    flags = row["flags"].split()
+    flags = []
+    for flag in row["flags"].split():
+        if flag.startswith("{") and flag.endswith("}"):
+            others = libraries.libraries()
+            if flag[1:-1] not in others:
+                sys.exit(f"{row['library']}'s flags name {flag}, which config/libraries.csv hasn't")
+            for name, data in prepared(others[flag[1:-1]]).items():
+                if name.endswith(".h"):
+                    files.setdefault(name, data)
+        else:
+            flags.append(flag)
+    toolchain = TOOLCHAINS[row.get("toolchain") or "vc7"]
     sources = sorted(source_name(member) for member in wanted)
     missing = [name for name in sources if name not in files]
     if missing:
         sys.exit(f"{row['library']} has no source {missing[0]}")
     key = hashlib.sha256()
-    key.update(os.path.basename(vc7.VC7).encode() + b"\0" + " ".join(flags).encode() + b"\0" + " ".join(sources).encode() + b"\0")
+    key.update(os.path.basename(toolchain).encode() + b"\0" + " ".join(flags).encode() + b"\0" + " ".join(sources).encode() + b"\0")
     for name in sorted(files):
         key.update(name.encode() + b"\0" + hashlib.sha256(files[name]).digest())
     folder = os.path.join(OBJ, row["library"], "compiled-" + key.hexdigest()[:16])
     if not all(os.path.exists(os.path.join(folder, member)) for member in wanted):
-        compile_all(files, sources, flags, folder)
+        compile_all(files, sources, flags, folder, toolchain)
     found = {}
     for member in wanted:
         with open(os.path.join(folder, member), "rb") as f:
@@ -140,7 +156,7 @@ def obj_name(source):
     return source.rsplit(".", 1)[0] + ".obj"
 
 
-def compile_all(files, wanted, flags, folder):
+def compile_all(files, wanted, flags, folder, toolchain=vc7.VC7):
     """Compiles into a folder of its own and only then gives it the final name, as other links may be reading it."""
     os.makedirs(os.path.dirname(folder), exist_ok=True)
     work = tempfile.mkdtemp(prefix=os.path.basename(folder) + ".", dir=os.path.dirname(folder))
@@ -154,7 +170,7 @@ def compile_all(files, wanted, flags, folder):
         os.makedirs(output)
         for _ in range(LAUNCH_ATTEMPTS):
             result = vc7.run("CL.EXE", ["/nologo", "/c"] + flags + [vc7.winpath(os.path.join(source, name)) for name in wanted],
-                             output)
+                             output, toolchain)
             if LAUNCH_FAILURE not in result.stdout + result.stderr:
                 break
         failed = [name for name in wanted if not os.path.exists(os.path.join(output, obj_name(name)))]
