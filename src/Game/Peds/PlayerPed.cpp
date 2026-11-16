@@ -2446,6 +2446,16 @@ bool CPlayerPed::FindWeaponLockOnTarget()
 }
 
 #endif
+
+float sub_6096F0()
+{
+    return -1.0f;
+}
+
+void __stdcall sub_609700(int unused)
+{
+}
+
 bool CPlayerPed::FindNextWeaponLockOnTarget(CEntity *pOldTarget, bool bDirection)
 {
     float fWeaponRange;
