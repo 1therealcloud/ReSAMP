@@ -392,6 +392,10 @@ RwBool psAlwaysOnTop(RwBool alwaysOnTop)
 // :`, `? i :`, as a bool or plain, or the select on flags), is 222 bytes: narrowed as before. With asm10's dead block,
 // readers that keep a byte (`(RwUInt8)nExclusive != 0`, an inline returning RwUInt8, `& 0xff`, `(bool)(RwUInt8)`) are the
 // coloured eax form (102), and `nExclusive == 1` or `== rwVIDEOMODEEXCLUSIVE` asm10's stored form (221).
+// (asm14, 2026-11-16) #2742's in-place def (`nExclusive = vm.flags; nExclusive &= 1;`) with the dead reader after the
+// test, in the arm: the same 2 masked (the home store); with no reader, 18. A second `vm.flags & 1` under the flag in
+// the same && chain (`|| (bDebug && ...)`, `&& (!bDebug || ...)`, last in the chain) or in the arm narrows to `test al,
+// 1` (18).
 // (asm12, 2026-11-16) More readers for #2626's reading, none exact. The store isn't the dead block's read: a dead block
 // between `RwInt32 nExclusive = vm.flags & rwVIDEOMODEEXCLUSIVE;` and the test that doesn't read it (`if (bDebug)
 // numModes = 0;`), or a dead second def there (`if (bDebug) nExclusive = 0;`, 5d8980's lever), gives the same `mov
