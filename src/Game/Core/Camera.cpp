@@ -59,7 +59,7 @@
 
 // the original declares these two at the top of its Camera.cpp (lines 153 and 155 in libGTASA's DWARF), ahead of its
 // every function: Process_DW_CamManCam (51b120) keeps its stack slots only while gHandShaker's symbol number mod 64 is
-// 21-63 (symptom 2026-11-12-1240), and here it's at 34
+// 21-63 (symptom 2026-11-12-1240), and here it's at 39
 extern bool gbFirstPersonRunThisFrame;
 extern CHandShaker gHandShaker[6];
 
@@ -556,8 +556,10 @@ static int32 DirectionIsLooking = LOOKING_FORWARD;
 static int32 gLastCamMode = -1;
 static uint32 gLastTime2PlayerCameraWasOK;
 static uint32 gLastTime2PlayerCameraCollided;
-// the original's top-of-file declarations (its DWARF's lines 169-377), in Android's order, ahead of gHCM as the
-// original has them; only the HELI_CAM_* constants are still elsewhere (FAKEMATCH #2103, by Process_DW_HeliChaseCam)
+// the original's top-of-file declarations (its DWARF's lines 169-377), in Android's order; only the HELI_CAM_* constants
+// are still elsewhere (FAKEMATCH #2103, by Process_DW_HeliChaseCam). PLAYERFIGHT_TREND_SMOOTHING_CONST and the Tilt*
+// arrays are unused on PC, but its data has them with Android's values, between PLAYERFIGHT_LEVEL_SMOOTHING_CONST
+// (8cc39c) and ZOOM_ONE_DISTANCE (8cc3e0)
 CVector gTargetCoordsForLookingBehind;
 // the DWARF's Camera.cpp:171 (Android's 136)
 extern "C" bool gAllowScriptedFixedCameraCollision;
@@ -567,6 +569,10 @@ float fCloseNearClipLimit = 0.15f;
 float PLAYERPED_LEVEL_SMOOTHING_CONST_INV = 0.6f;
 float PLAYERPED_TREND_SMOOTHING_CONST_INV = 0.8f;
 float PLAYERFIGHT_LEVEL_SMOOTHING_CONST = 0.9f;
+float PLAYERFIGHT_TREND_SMOOTHING_CONST = 0.5f;
+float TiltTopSpeed[5] = {0.035f, 0.035f, 0.001f, 0.005f, 0.035f};
+float TiltSpeedStep[5] = {0.016f, 0.016f, 0.0002f, 0.0014f, 0.016f};
+float TiltOverShoot[5] = {1.05f, 1.05f, 0.0f, 0.0f, 1.0f};
 float ZOOM_ONE_DISTANCE[5] = {-1.0f, -0.2f, -3.2f, 0.05f, -2.41f};
 float ZOOM_TWO_DISTANCE[5] = {1.0f, 1.4f, 0.65f, 1.9f, 6.49f};
 float ZOOM_THREE_DISTANCE[5] = {6.0f, 6.0f, 15.9f, 15.9f, 15.0f};
@@ -578,58 +584,6 @@ extern int8 gCinematicModeSwitchDir;
 extern int32 gDWLastModeForCineyCam;
 static float AvoidTheWallsFraction;
 static float AvoidTheWallsFractionSpeed;
-
-// declared ahead of every function with statics and of every draft, so that accepting a Camera.cpp draft doesn't move
-// its symbol number: Process_DW_HeliChaseCam (51a740) reloads `this` and curTime after its search in the original's
-// order only while gHCM's number is 0-2 or 7-19 mod 64. As in the original (its DWARF's Camera.cpp:17533 and 17637),
-// the class is defined just ahead of gHCM, which puts gHCM at 13 of 7-19 (symptom 2026-11-14-2140 maps the three
-// windows). ProcessArrestCamOne (518500) follows TheText's number (48 here) and the "BUSTED" string's (41): with TheText
-// at 45-62 any "BUSTED" at 8-62 matches
-// the DW heli chase camera's settings (gHCM); 0x9c bytes, as gHCM's vector constructor (84d770) has it
-class CHeliCamSettings
-{
-public:
-    CVector heliMoveTo;  // 0x00
-    CVector heliMoveFrom;  // 0x0c
-    float heliSpeed;  // 0x18
-    float behindStart;  // 0x1c
-    float heliHeight;  // 0x20
-    float heliOutSideOfVehicle;  // 0x24
-    float zoomInTime;  // 0x28
-    float zoomFOVStart;  // 0x2c
-    float zoomFOVEnd;  // 0x30
-    float heliSpeedLookInFrontMul;  // 0x34
-    float heliRollScale;  // 0x38
-    float heliClip;  // 0x3c
-    bool gbLockDest;  // 0x40
-    int32 gLockDestTimeOut;  // 0x44
-    int32 gLockDestHeliTimeoutDefault;  // 0x48
-    CVector gLockedDest;  // 0x4c
-    int32 numAttemptsToFindAValidOne;  // 0x58
-    bool gbHeliCollided;  // 0x5c
-    int32 gDefaultFramesOutOfSightBeforeWeLoseTheCar;  // 0x60
-    int32 gFramesBeenOutOfSight;  // 0x64
-    float gHeliDistFOVZoomMore;  // 0x68
-    float gHeliDistFOVZoomMoreMax;  // 0x6c
-    float gLessFOV;  // 0x70
-    float gLenToCarToPushCameraOut;  // 0x74
-    float gRadiusOfSphereAroundHeli;  // 0x78
-    float gZoomOutFOV;  // 0x7c
-    bool gbWeLostTheCar;  // 0x80
-    bool gbNoZoom;  // 0x81
-    float gFOVZoomBackOutFrom;  // 0x84
-    bool gZoomBackOut;  // 0x88
-    int32 gZoomBackOutTimeStart;  // 0x8c
-    int32 gZoomBackOutTimeEnd;  // 0x90
-    float timeToZoomOut;  // 0x94
-    int32 gZoomBackOutSpeed;  // 0x98
-    CHeliCamSettings() { SetDefault(); }
-    ~CHeliCamSettings() {}
-    void SetDefault();
-    void Reset();
-    void RandomiseABit();
-};
-extern CHeliCamSettings gHCM[1];
 
 bool CCam::Using3rdPersonMouseCam()
 {
@@ -3655,6 +3609,57 @@ bool CCam::Process_DW_PlaneSpotterCam(bool bCheckValid)
     Finalise_DW_CineyCams(&src, &dst, 0.0f, newFOV, 10.0f - nearClip * 9.7f, 1.0f);
     return true;
 }
+
+// where the original has them (its DWARF's Camera.cpp:17533 and 17637: after the DW cinema cameras' globals, ahead of
+// WaveFunc). Process_DW_HeliChaseCam (51a740) reloads `this` and curTime after its search in the original's order only
+// while gHCM's number is 0-2 or 7-19 mod 64 (16 here), so accepting a draft above this moves it. ProcessArrestCamOne
+// (518500) follows TheCamera's number (61), TheText's (53) and the "BUSTED" string's (62): with TheCamera at 59-63 it
+// matches only with "BUSTED" at 61, 62 or 0 (symptoms 2026-11-14-2140 and 2026-11-17-0300)
+// the DW heli chase camera's settings (gHCM); 0x9c bytes, as gHCM's vector constructor (84d770) has it
+class CHeliCamSettings
+{
+public:
+    CVector heliMoveTo;  // 0x00
+    CVector heliMoveFrom;  // 0x0c
+    float heliSpeed;  // 0x18
+    float behindStart;  // 0x1c
+    float heliHeight;  // 0x20
+    float heliOutSideOfVehicle;  // 0x24
+    float zoomInTime;  // 0x28
+    float zoomFOVStart;  // 0x2c
+    float zoomFOVEnd;  // 0x30
+    float heliSpeedLookInFrontMul;  // 0x34
+    float heliRollScale;  // 0x38
+    float heliClip;  // 0x3c
+    bool gbLockDest;  // 0x40
+    int32 gLockDestTimeOut;  // 0x44
+    int32 gLockDestHeliTimeoutDefault;  // 0x48
+    CVector gLockedDest;  // 0x4c
+    int32 numAttemptsToFindAValidOne;  // 0x58
+    bool gbHeliCollided;  // 0x5c
+    int32 gDefaultFramesOutOfSightBeforeWeLoseTheCar;  // 0x60
+    int32 gFramesBeenOutOfSight;  // 0x64
+    float gHeliDistFOVZoomMore;  // 0x68
+    float gHeliDistFOVZoomMoreMax;  // 0x6c
+    float gLessFOV;  // 0x70
+    float gLenToCarToPushCameraOut;  // 0x74
+    float gRadiusOfSphereAroundHeli;  // 0x78
+    float gZoomOutFOV;  // 0x7c
+    bool gbWeLostTheCar;  // 0x80
+    bool gbNoZoom;  // 0x81
+    float gFOVZoomBackOutFrom;  // 0x84
+    bool gZoomBackOut;  // 0x88
+    int32 gZoomBackOutTimeStart;  // 0x8c
+    int32 gZoomBackOutTimeEnd;  // 0x90
+    float timeToZoomOut;  // 0x94
+    int32 gZoomBackOutSpeed;  // 0x98
+    CHeliCamSettings() { SetDefault(); }
+    ~CHeliCamSettings() {}
+    void SetDefault();
+    void Reset();
+    void RandomiseABit();
+};
+extern CHeliCamSettings gHCM[1];
 
 float WaveFunc(float val, float min, float max, float freq)
 {
@@ -7461,8 +7466,8 @@ bool CCamera::IsItTimeForNewcam(Int32 MovieCamMode, Int32 TimeWhenStarted)
 #include "Pools.h"
 
 // FAKEMATCH (#2103): top-of-file declarations in the original (Android's Camera.cpp:152-178, between
-// PLAYERFIGHT_TREND_SMOOTHING_CONST and TiltTopSpeed), defined here for the count-fragile functions: ahead of gHCM they
-// put it at 27, past Process_DW_HeliChaseCam's 7-19, and here it's at 13
+// PLAYERFIGHT_TREND_SMOOTHING_CONST and TiltTopSpeed), defined here for the count-fragile functions: in the top block
+// they'd put gHCM at 30, past Process_DW_HeliChaseCam's 7-19, and here it's at 16
 static const int HELI_CAM_DIST_AWAY_ONE = 34;
 static const int HELI_CAM_DIST_AWAY_TWO = 30;
 static const int HELI_CAM_DIST_AWAY_THREE = 25;
@@ -14695,69 +14700,71 @@ void CCam::Process_Cam_TwoPlayer()
     ResetStatics = false;
 }
 
-// FAKEMATCH (#2909): nullsub_292 to nullsub_307 are written as free functions with their placeholder names: nothing in
-// the exe refers to any of them, so their class, names and parameters are unknown, and only their addresses put them
-// here. Some of Camera.h's CCam members from the DWARF that nothing defines fit their pops (the issue lists them).
-void __stdcall nullsub_292(int, int, int, int)
+// FAKEMATCH (#2909): nullsub_292 to nullsub_307 keep their placeholder names, as CCam members (Camera.h says why);
+// 50e3c0 is taken for ProcessBetaForCar, the DWARF's one undefined CCam member that pops three arguments, as it does
+void CCam::nullsub_292(int32, int32, int32, int32)
 {
 }
 
-void __stdcall nullsub_293(int, int, int, int)
+void CCam::nullsub_293(int32, int32, int32, int32)
 {
 }
 
-void nullsub_294()
+void CCam::nullsub_294()
 {
 }
 
-void __stdcall nullsub_295(int, int, int, int)
+void CCam::nullsub_295(int32, int32, int32, int32)
 {
 }
 
-void __stdcall nullsub_296(int)
+void CCam::nullsub_296(int32)
 {
 }
 
-void __stdcall nullsub_297(int, int, int, int)
+void CCam::nullsub_297(int32, int32, int32, int32)
 {
 }
 
-void __stdcall nullsub_298(int, int, int, int)
+void CCam::nullsub_298(int32, int32, int32, int32)
 {
 }
 
-void __stdcall nullsub_299(int, int, int, int)
+void CCam::nullsub_299(int32, int32, int32, int32)
 {
 }
 
-void __stdcall nullsub_300(int, int, int, int)
+void CCam::nullsub_300(int32, int32, int32, int32)
 {
 }
 
-void __stdcall nullsub_301(int, int, int, int)
+void CCam::nullsub_301(int32, int32, int32, int32)
 {
 }
 
+// FAKEMATCH (#2909): still a free function: three of the DWARF's undefined CCam members pop two arguments
+// (SaveRoutine, LoadRoutine, WorkOutCamHeightWeeCar), and as a placeholder member its 3 would take the count past
+// ControllerConfig's and Stats' windows
 void __stdcall nullsub_302(int, int)
 {
 }
 
-void __stdcall nullsub_303(int, int, int, int)
+void CCam::nullsub_303(int32, int32, int32, int32)
 {
 }
 
-void __stdcall nullsub_304(int, int, int, int)
+void CCam::nullsub_304(int32, int32, int32, int32)
 {
 }
 
-void __stdcall nullsub_305(int, int, int, int)
+void CCam::nullsub_305(int32, int32, int32, int32)
 {
 }
 
-void __stdcall nullsub_306(int, int, int)
+void CCam::ProcessBetaForCar(const CVector &, float, float)
 {
 }
 
-void nullsub_307()
+void CCam::nullsub_307()
 {
 }
