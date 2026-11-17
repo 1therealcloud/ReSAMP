@@ -1,41 +1,45 @@
-// CPedGroupDefaultTaskAllocatorChat::AllocateDefaultTasks (5f8180) reloads its locals in the original's order only while
-// CTaskComplexSequence's constructor has the right symbol number mod 64 (7). It needed a pad of declarations here
-// (#1602) until the headers ahead of it got the original's declarations (TaskBasic.h's order, #2493; PedIntelligence.h
-// and the others, #2500; Camera.h, #2502), and again (#2719) until population.h's three zone declarations and
-// CEventTypes' constructor and destructor came in from the DWARF. It's still count-fragile: after a header change,
-// check it first
+// CPedGroupDefaultTaskAllocatorChat::AllocateDefaultTasks (5f8180) reloads iNoOfPeds and pPedGroup at its second loop's
+// exit in the original's order only while CTaskComplexSequence's constructor (TaskBasic.h) is in buckets 0-5 of C2's
+// constant table, that is its symbol number mod 64. With its locals in the DWARF's order (membership and
+// pGroupIntelligence first) iNoOfPeds takes the live-range id of the first unused constant let go, so the constructor
+// has to go before the constants 5, 6 and 7, which the unrolled first loop always has. That's six numbers wide and no
+// source can widen it. The includes are Android's PedGroup.cpp's, in its order, which puts the constructor at 2: a
+// header change ahead of TaskBasic.h in this unit has -2..+3 of room (docs/symptoms/2026-11-17-0148). Android's
+// ModelIndices.h isn't here, as ours names MI_GANG_DRINK and MI_GANG_SMOKE otherwise: the two externs below stand in
+#include "../Event/Events.h"
 #include "PedGroup.h"
-#include "Ped.h"
-#include "PedIntelligence.h"
-#include "PlayerPed.h"
-#include "copped.h"
+#include "../Core/General.h"
+#include "../Core/player.h"
+#include "../Core/Camera.h"
+#include "../Core/World.h"
+#include "../ModelInfo/ModelInfo.h"
 #include "pedplacement.h"
 #include "population.h"
-#include "../Control/script.h"
-#include "../Core/Camera.h"
-#include "../Core/General.h"
-#include "../Core/Pools.h"
-#include "../Core/World.h"
-#include "../Event/EventTypes.h"
-#include "../Effects/fxSystem.h"
-#include "../Event/Events.h"
-#include "../FrontEnd/Radar.h"
-#include "../ModelInfo/ModelInfo.h"
-#include "../Ragdoll/IKChain.h"
 #include "../RwStuff/VisibilityPlugins.h"
-#include "../Task/TaskAllocator/taskallocator.h"
+#include "../Effects/fxSystem.h"
+#include "../Control/script.h"
+#include "../Event/EventTypes.h"
+#include "../EventHandler/EventHandler.h"
+#include "../Core/Pools.h"
+#include "../FrontEnd/Radar.h"
+#include "Ped.h"
+#include "PedIntelligence.h"
+#include "copped.h"
+#include "../Ragdoll/IKChain.h"
+#include "../Weapons/Weapon.h"
 #include "../Task/TaskAllocator/formation.h"
-#include "../Task/TaskAnims.h"
-#include "../Task/TaskAttack.h"
+#include "../Task/TaskAllocator/taskallocator.h"
 #include "../Task/TaskBasic.h"
-#include "../Task/TaskCar.h"
 #include "../Task/TaskCarAccessories.h"
+#include "../Task/TaskCar.h"
 #include "../Task/TaskCarUtils.h"
-#include "../Task/TaskGangs.h"
+#include "../Task/TaskAttack.h"
 #include "../Task/TaskFlee.h"
+#include "../Task/TaskGangs.h"
 #include "../Task/TaskGoTo.h"
 #include "../Task/TaskPartner.h"
 #include "../Task/TaskSeekEntity.h"
+#include "../Vehicles/Vehicle.h"
 
 extern UInt16 MI_GANG_DRINK;
 extern UInt16 MI_GANG_SMOKE;
@@ -437,12 +441,12 @@ void CPedGroupDefaultTaskAllocatorStandStill::AllocateDefaultTasks(CPedGroup *pP
 
 void CPedGroupDefaultTaskAllocatorChat::AllocateDefaultTasks(CPedGroup *pPedGroup, CPed *pPed) const
 {
-    int pedSlots[CPedGroupMembership::MAX_NUM_MEMBERS];
-    int iNoOfPeds = 0;
-    int i;
     const CPedGroupMembership &membership = *pPedGroup->GetGroupMembership();
     CPedGroupIntelligence *pGroupIntelligence = pPedGroup->GetGroupIntelligence();
 
+    int pedSlots[CPedGroupMembership::MAX_NUM_MEMBERS];
+    int iNoOfPeds = 0;
+    int i;
     for (i = 0; i < CPedGroupMembership::MAX_NUM_MEMBERS; i++)
     {
         if (membership.GetMember(i))
