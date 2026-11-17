@@ -597,6 +597,13 @@ void CVehicleModelInfo::SetVehicleComponentFlags(RwFrame *pFrame, uint32 flags)
 }
 
 #ifdef NONMATCHING
+// (s2, 2026-11-17) Still 40 (9 masked). Constant-first on each of the second loop's tests: no change, or 51-53 where
+// `0 != (flags & 0x10)`/`& 0x2` keeps a dword load for the original's byte test. assoc or pAtomics at function scope
+// (#2896): 59 and 65, slots only (9 masked). The second loop as a guarded do-while (#2973): no change. pFrame for the
+// NULL test with one to three of the nine later uses through it (100 subsets, beyond solo94's singles): none below 40/9.
+// 4dfe30's lever (a join's first statement written in each arm, merged back by cross-jumping): SetVehicleComponentFlags
+// in both paths of the 0x2 test (84) or of both its tests (51) isn't merged back; the clone test nested, or the wheel
+// test as `if (pParentWheelAtomic == NULL) continue;`: no change.
 // (dec2, 2026-11-16) Masked read (every register one token, every [esp+n] one slot, relocated fields one address):
 // 16 of 404 lines differ and no statement does. The first loop is the original's but for its slots. The four hunks
 // are all the second loop's zero: the original's `xor ebp, ebp; cmp eax, ebp` at the assoc test (ours `test eax, eax`
