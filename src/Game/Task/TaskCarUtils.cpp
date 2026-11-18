@@ -1194,6 +1194,38 @@ bool CCarEnterExit::IsPathToDoorBlockedByVehicleCollisionModel(const CPed &ped, 
     return false;
 }
 
+// (hd16, 2026-11-18) rank-drafts 24 -> 1, and 10 -> 1 with --registers --stack. One instruction is left: the null-matrix
+// arm of fMinHeight's GetRight() stores its z as `mov [esp + 28h], eax` (eax, the matrix pointer, known to be 0 there)
+// where the original has `mov dword ptr [esp + 28h], 0`, which moves the rest of the function by 4 bytes. Two of the
+// draft's older inventions are gone, back to Android's text: vecRoadHeight `= vecOffset`, and the two
+// `vecOffset.z = m_fGroundZCoord + fZBlend * (...)` statements with bBlendUpToGround unused. The two PULLOUT/CLOSE_OUTSIDE
+// arms are still needed (one arm: 43 here). What changed:
+// (1) libGTASA's DWARF lists bBlendUpFromGround, bBlendDownToSeat and bBlendToPosition (2110-2112, const 0, as Android
+// declares them): declared. No change on their own.
+// (2) The gravity else arm's GetPosition() pointer ($T, order 710) was prio 12 (weight 6, so 2 * (2 + 2 + 2): its def in
+// the non-null arm with m_pMat, its def in the null arm with pPed, its load with the z copy). The exception state's
+// constant (tv0, prio 13, `mov ebx, 4`) is picked before it and drops pPed and vecOffset's pieces. Among what's coloured
+// after that drop, the pointer has `prefer: ecx:1` and takes ecx, so cl writes `je; add ecx, 30h` and copies the load
+// into both arms. The original has `lea eax, [ecx + 30h]; jne; lea eax, [edx + 4]` and one load. A probe `gIdaProbe++;`
+// after `vecOffset.z = ...` (one more range in the load's block) gives it 14: it's coloured before tv0 with no
+// preference, takes eax, and the arm is the original's but for the probe. The form kept (pPos, invented) takes the
+// non-null address ahead of the test: `CVector *pPos = &pPed->m_pMat->GetTranslate(); if (!pPed->m_pMat) pPos = ...;`.
+// That puts the def in the test block with the speed store (pPos prio 16), and the bytes are the original's. Tried with
+// the plain getter, all leaving the pointer in ecx: a named float for the z, a `const CVector *` alias after the store,
+// the const getter, a comma expression, the step at function scope or initialised, a pointer or reference ?: of the
+// two translates, and `m_vecMoveSpeed =` a whole CVector (worse).
+// (3) The same lever on the water block's pointer (pVehPos, invented, prio 9 -> 13, picked before tv0 by order) is
+// s1e's requirement: vecOffset.z's piece is then dropped with x's and y's. With Android's `= vecOffset` and two
+// statements, the call arm's turn and the copies are the original's, and so is the frame. The cost is the store above:
+// the explicit `!m_pMat` test lets cl reuse the zero it implies. `== NULL`, `!(... != NULL)`, `(int)`, `<= NULL`,
+// `< 1`, an empty then-arm, a bool, a CMatrix * copy, a ternary and a reversed select either keep the eax store or are
+// worse, and so does the pointer declared ahead of fSidePos.
+// (4) With these, 6 or 7 more valued locals give fSidePos's DotProduct the original's z, y, x order (sp2's locals count;
+// 5 and 8 don't): six `int nUnusedN = 0;` (an invented pad). So the original has six more valued locals than this
+// draft, pPos and pVehPos included, or eight more than Android's text with the plain getters.
+// If the original has the plain getter at both sites, each of the two pointers needs one more range in one of its
+// blocks, with no code. A tagged match from here needs the immediate store; each invention then needs its own FAKEMATCH
+// issue.
 // (sp2, 2026-11-17) Unchanged (rank-drafts 24, 10 with --registers --stack), notes. fSidePos's DotProduct order is
 // the operand sort (decompiling.md, operand order), not the expression: its last `commute ... add` line ranks x's
 // product e9b0 against z's and y's 0830 (tied; the GetRight copy's x and the difference's x are $1308/$1304, the
@@ -1426,8 +1458,18 @@ bool CTaskUtilityLineUpPedWithCar::ProcessPed(CPed *pPed, CVehicle *pVehicle, CA
     float fTotalTime, fCurrTime;
     float fTimeleft, fBlendDelta, fTimeStep;
     float fXBlend, fZBlend;
-    // used for the draft only (invented: see the note); libGTASA's DWARF lists it, const 0, with no use
+    // Android's and libGTASA's DWARF's (2109-2112, const 0), never used
     bool bBlendUpToGround = false;
+    bool bBlendUpFromGround = false;
+    bool bBlendDownToSeat = false;
+    bool bBlendToPosition = false;
+    // invented: a pad of six valued locals for fSidePos's DotProduct order (the locals count, see hd16's note)
+    int nUnused0 = 0;
+    int nUnused1 = 0;
+    int nUnused2 = 0;
+    int nUnused3 = 0;
+    int nUnused4 = 0;
+    int nUnused5 = 0;
     bool bIsUpsideDown = false;
 
     if (m_nZFlag == 0)
@@ -1625,16 +1667,21 @@ bool CTaskUtilityLineUpPedWithCar::ProcessPed(CPed *pPed, CVehicle *pVehicle, CA
         vecOffset = GetPositionToOpenCarDoor(pVehicle, fXBlend, pAnim);
 
     {
-        // invented (Android: `= vecOffset`): two more frame references for vecOffset's slot, see the note
-        CVector vecRoadHeight = CVector(vecOffset.x, vecOffset.y, vecOffset.z);
+        CVector vecRoadHeight = vecOffset;
         if (pVehicle->GetBaseVehicleType() != VEHICLE_TYPE_BIKE && m_nZFlag != 2)
             vecRoadHeight = GetPositionToOpenCarDoor(pVehicle, 1.0f, pAnim);
 
         if (!pVehicle->m_nPhysicalFlags.bIsInWater)
         {
             float fSidePos = DotProduct(vecRoadHeight - pVehicle->GetPosition(), pVehicle->GetRight());
+            // invented (Android: `pVehicle->GetPosition().z` in fMinHeight), as pPos below: the pointer's prio 9 ->
+            // 13, so vecOffset.z's piece drops with x's and y's and the call arm takes the original's registers (hd16's
+            // note)
+            CVector *pVehPos = &pVehicle->m_pMat->GetTranslate();
+            if (!pVehicle->m_pMat)
+                pVehPos = &pVehicle->m_transform.GetTranslate();
             float fMinHeight =
-                pVehicle->GetPosition().z - pVehicle->GetHeightAboveRoad() + fSidePos * pVehicle->GetRight().z + 1.0f;
+                pVehPos->z - pVehicle->GetHeightAboveRoad() + fSidePos * pVehicle->GetRight().z + 1.0f;
             float fOriginalHeight = vecRoadHeight.z;
             CPedPlacement::FindZCoorForPed(&vecRoadHeight);
             if (vecRoadHeight.z < fMinHeight - 0.5f)
@@ -1660,7 +1707,12 @@ bool CTaskUtilityLineUpPedWithCar::ProcessPed(CPed *pPed, CVehicle *pVehicle, CA
         else
         {
             pPed->m_vecMoveSpeed.z = fGravityZStep;
-            vecOffset.z = pPed->GetPosition().z;
+            // invented (Android: `vecOffset.z = pPed->GetPosition().z;`): the matrix's address taken ahead of the test
+            // gives the pointer prio 16, so it's coloured before the exception state's pick and takes eax (hd16's note)
+            CVector *pPos = &pPed->m_pMat->GetTranslate();
+            if (!pPed->m_pMat)
+                pPos = &pPed->m_transform.GetTranslate();
+            vecOffset.z = pPos->z;
         }
     }
 
@@ -1685,11 +1737,9 @@ bool CTaskUtilityLineUpPedWithCar::ProcessPed(CPed *pPed, CVehicle *pVehicle, CA
             vecOffset.z = m_fGroundZCoord + fBlendDelta * (fFlatRoadHeight - m_fGroundZCoord);
         }
         else
-            bBlendUpToGround = true; // invented: the two fZBlend copies as one statement, see the note
+            vecOffset.z = m_fGroundZCoord + fZBlend * (vecOffset.z - m_fGroundZCoord);
     }
     else if (m_nZFlag == 0)
-        bBlendUpToGround = true;
-    if (bBlendUpToGround)
         vecOffset.z = m_fGroundZCoord + fZBlend * (vecOffset.z - m_fGroundZCoord);
 
     if (CTimer::GetTimeInMilliseconds() < m_iBlendTime)
