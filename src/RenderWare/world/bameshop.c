@@ -652,134 +652,6 @@ static RwUInt32 TriStripFollow(TriStripListEntry *strip, Edge *nextEdge, TriBinL
     return addedTris;
 }
 
-static RwBool TriStripJoin(TriStripList *stripList, RwBool maintainWinding)
-{
-    RwUInt32 i;
-    TriStripListEntry *newStrip;
-    TriStripListEntry *stripPtr;
-    TriStripListEntry *next;
-
-    if (!stripList->head)
-    {
-        return FALSE;
-    }
-
-    newStrip = (TriStripListEntry *)RwFreeListAlloc(RPMESHGLOBAL(triStripListEntryFreeList),
-                                                    rwMEMHINTDUR_EVENT | rwID_MESHMODULE);
-    newStrip->stripLen = 0;
-    newStrip->stripSize = 0;
-    for (stripPtr = stripList->head; stripPtr; stripPtr = stripPtr->next)
-    {
-        newStrip->stripSize += stripPtr->stripLen + 6;
-    }
-    newStrip->strip = (RwUInt16 *)RwMalloc(newStrip->stripSize * sizeof(RwUInt32), rwMEMHINTDUR_EVENT | rwID_MESHMODULE);
-
-    stripPtr = stripList->head;
-    for (i = 0; i < stripPtr->stripLen; i++)
-    {
-        newStrip->strip[newStrip->stripLen] = stripPtr->strip[i];
-        newStrip->stripLen++;
-    }
-    RwFree(stripPtr->strip);
-    stripPtr->strip = NULL;
-    next = stripPtr->next;
-    RwFreeListFree(RPMESHGLOBAL(triStripListEntryFreeList), stripPtr);
-    stripPtr = next;
-
-    while (stripPtr)
-    {
-        TriStripListEntry *tempStrip;
-
-        /* PC's (not Android's): the next strip starts on the joined strip's last vertex, else on its second-to-last,
-         * else it's the first left, and the repeated vertices are written straight in */
-        tempStrip = stripPtr;
-        while (tempStrip)
-        {
-            if (newStrip->strip[newStrip->stripLen - 1] == tempStrip->strip[0])
-            {
-                if ((newStrip->stripLen & 1) && maintainWinding)
-                {
-                    newStrip->strip[newStrip->stripLen] = tempStrip->strip[0];
-                    newStrip->stripLen++;
-                }
-                break;
-            }
-            tempStrip = tempStrip->next;
-        }
-
-        if (!tempStrip)
-        {
-            tempStrip = stripPtr;
-            while (tempStrip)
-            {
-                if (newStrip->strip[newStrip->stripLen - 2] == tempStrip->strip[0])
-                {
-                    if (!(newStrip->stripLen & 1) && maintainWinding)
-                    {
-                        newStrip->strip[newStrip->stripLen] = tempStrip->strip[0];
-                        newStrip->strip[newStrip->stripLen + 1] = tempStrip->strip[0];
-                        newStrip->stripLen += 2;
-                    }
-                    else
-                    {
-                        newStrip->strip[newStrip->stripLen] = tempStrip->strip[0];
-                        newStrip->stripLen++;
-                    }
-                    break;
-                }
-                tempStrip = tempStrip->next;
-            }
-        }
-
-        if (!tempStrip)
-        {
-            tempStrip = stripPtr;
-            if ((newStrip->stripLen & 1) && maintainWinding)
-            {
-                newStrip->strip[newStrip->stripLen] = newStrip->strip[newStrip->stripLen - 1];
-                newStrip->strip[newStrip->stripLen + 1] = tempStrip->strip[0];
-                newStrip->strip[newStrip->stripLen + 2] = tempStrip->strip[0];
-                newStrip->stripLen += 3;
-            }
-            else
-            {
-                newStrip->strip[newStrip->stripLen] = newStrip->strip[newStrip->stripLen - 1];
-                newStrip->strip[newStrip->stripLen + 1] = tempStrip->strip[0];
-                newStrip->stripLen += 2;
-            }
-        }
-
-        for (i = 0; i < tempStrip->stripLen; i++)
-        {
-            newStrip->strip[newStrip->stripLen] = tempStrip->strip[i];
-            newStrip->stripLen++;
-        }
-        RwFree(tempStrip->strip);
-        tempStrip->strip = NULL;
-
-        if (stripPtr == tempStrip)
-        {
-            stripPtr = stripPtr->next;
-            RwFreeListFree(RPMESHGLOBAL(triStripListEntryFreeList), tempStrip);
-        }
-        else
-        {
-            TriStripListEntry *tempStrip2;
-
-            for (tempStrip2 = stripPtr; tempStrip2->next != tempStrip; tempStrip2 = tempStrip2->next)
-            {
-            }
-            tempStrip2->next = tempStrip->next;
-            RwFreeListFree(RPMESHGLOBAL(triStripListEntryFreeList), tempStrip);
-        }
-    }
-
-    stripList->head = newStrip;
-    newStrip->next = NULL;
-
-    return TRUE;
-}
-
 /* (fwd, 2026-11-17) Unchanged (176 / 38 masked). Of the copies, cacheOffset = bestOffset has a range of its own
  * (bestOffset changes in the attempts loop, so VC6 can't forward it) and the others are loop-carried. Identical-arms
  * forms all fold back to these bytes: `offset = C ? bestOffset : bestOffset` in the default arm even with
@@ -898,6 +770,15 @@ static RwBool TriStripJoin(TriStripList *stripList, RwBool maintainWinding)
    85 / 40 (it was 102 / 39). The else written as two else-ifs gives this form's bytes; its two inner ifs as ?: 99 / 39.
    With the if/else select, none of `bestOffset = 0;` at the top, an unsigned currentAttempt, a chained
    `stripSize = stripLen = 3`, the two copies swapped or `== NULL` in the i loop gets under 85 / 40. */
+/* (hd29, 2026-11-18) Still 88 / 36. The SDK's own bameshop.obj (rpworld.lib) is this function's bytes, all 0x900 of
+   them with relocations masked, so it can't say anything the exe doesn't. Its compile record gives the same tools as
+   deps/vc6 (front end 12.00.8867, back end 9044), and it carries no locals: its .debug$S is just the object's name
+   and that record, its .debug$F is FPO data (19 dwords of locals, 4 registers, a 15-byte prologue, as ours), and
+   this function's section has no $L labels. The headers have no EDGEAVAIL. What it does show is the file's order:
+   TriStripJoin comes after this function, which libGTASA's line table backs too (this function 1056-1403, Join
+   1733-1899, TriStripMeshGenerate 1916-2149), so Join now follows it here. That changes no bytes. With the chain in
+   a static helper and this function defined after TriStripMeshGenerate, VC6 still inlines it there (it inlines a
+   static defined after its caller), so the order doesn't lift sp2's size limit. */
 /* (hd28, 2026-11-18) Still 88 / 36. With the if/else select at the pass top (85 / 40, the exe's `neg; sbb; and ebp,
    -3; add ebp, 3` with currentAttempt's home at [esp + 34h], which the exe shares with bestOffset's home from the
    join on), these give that form's bytes: bestOffset declared in the else block (before or after `source`),
@@ -1192,6 +1073,134 @@ static RwBool TriStripStripTris(RpBuildMeshTriangle *triList, RwUInt32 numTris, 
     RwFreeListFree(RPMESHGLOBAL(triStripListEntryFreeList), buildStrip);
 
     TriStripBinEntryArrayDestroy(numTris, &meshOpFreeLists, edgelist, binEntryArray);
+
+    return TRUE;
+}
+
+static RwBool TriStripJoin(TriStripList *stripList, RwBool maintainWinding)
+{
+    RwUInt32 i;
+    TriStripListEntry *newStrip;
+    TriStripListEntry *stripPtr;
+    TriStripListEntry *next;
+
+    if (!stripList->head)
+    {
+        return FALSE;
+    }
+
+    newStrip = (TriStripListEntry *)RwFreeListAlloc(RPMESHGLOBAL(triStripListEntryFreeList),
+                                                    rwMEMHINTDUR_EVENT | rwID_MESHMODULE);
+    newStrip->stripLen = 0;
+    newStrip->stripSize = 0;
+    for (stripPtr = stripList->head; stripPtr; stripPtr = stripPtr->next)
+    {
+        newStrip->stripSize += stripPtr->stripLen + 6;
+    }
+    newStrip->strip = (RwUInt16 *)RwMalloc(newStrip->stripSize * sizeof(RwUInt32), rwMEMHINTDUR_EVENT | rwID_MESHMODULE);
+
+    stripPtr = stripList->head;
+    for (i = 0; i < stripPtr->stripLen; i++)
+    {
+        newStrip->strip[newStrip->stripLen] = stripPtr->strip[i];
+        newStrip->stripLen++;
+    }
+    RwFree(stripPtr->strip);
+    stripPtr->strip = NULL;
+    next = stripPtr->next;
+    RwFreeListFree(RPMESHGLOBAL(triStripListEntryFreeList), stripPtr);
+    stripPtr = next;
+
+    while (stripPtr)
+    {
+        TriStripListEntry *tempStrip;
+
+        /* PC's (not Android's): the next strip starts on the joined strip's last vertex, else on its second-to-last,
+         * else it's the first left, and the repeated vertices are written straight in */
+        tempStrip = stripPtr;
+        while (tempStrip)
+        {
+            if (newStrip->strip[newStrip->stripLen - 1] == tempStrip->strip[0])
+            {
+                if ((newStrip->stripLen & 1) && maintainWinding)
+                {
+                    newStrip->strip[newStrip->stripLen] = tempStrip->strip[0];
+                    newStrip->stripLen++;
+                }
+                break;
+            }
+            tempStrip = tempStrip->next;
+        }
+
+        if (!tempStrip)
+        {
+            tempStrip = stripPtr;
+            while (tempStrip)
+            {
+                if (newStrip->strip[newStrip->stripLen - 2] == tempStrip->strip[0])
+                {
+                    if (!(newStrip->stripLen & 1) && maintainWinding)
+                    {
+                        newStrip->strip[newStrip->stripLen] = tempStrip->strip[0];
+                        newStrip->strip[newStrip->stripLen + 1] = tempStrip->strip[0];
+                        newStrip->stripLen += 2;
+                    }
+                    else
+                    {
+                        newStrip->strip[newStrip->stripLen] = tempStrip->strip[0];
+                        newStrip->stripLen++;
+                    }
+                    break;
+                }
+                tempStrip = tempStrip->next;
+            }
+        }
+
+        if (!tempStrip)
+        {
+            tempStrip = stripPtr;
+            if ((newStrip->stripLen & 1) && maintainWinding)
+            {
+                newStrip->strip[newStrip->stripLen] = newStrip->strip[newStrip->stripLen - 1];
+                newStrip->strip[newStrip->stripLen + 1] = tempStrip->strip[0];
+                newStrip->strip[newStrip->stripLen + 2] = tempStrip->strip[0];
+                newStrip->stripLen += 3;
+            }
+            else
+            {
+                newStrip->strip[newStrip->stripLen] = newStrip->strip[newStrip->stripLen - 1];
+                newStrip->strip[newStrip->stripLen + 1] = tempStrip->strip[0];
+                newStrip->stripLen += 2;
+            }
+        }
+
+        for (i = 0; i < tempStrip->stripLen; i++)
+        {
+            newStrip->strip[newStrip->stripLen] = tempStrip->strip[i];
+            newStrip->stripLen++;
+        }
+        RwFree(tempStrip->strip);
+        tempStrip->strip = NULL;
+
+        if (stripPtr == tempStrip)
+        {
+            stripPtr = stripPtr->next;
+            RwFreeListFree(RPMESHGLOBAL(triStripListEntryFreeList), tempStrip);
+        }
+        else
+        {
+            TriStripListEntry *tempStrip2;
+
+            for (tempStrip2 = stripPtr; tempStrip2->next != tempStrip; tempStrip2 = tempStrip2->next)
+            {
+            }
+            tempStrip2->next = tempStrip->next;
+            RwFreeListFree(RPMESHGLOBAL(triStripListEntryFreeList), tempStrip);
+        }
+    }
+
+    stripList->head = newStrip;
+    newStrip->next = NULL;
 
     return TRUE;
 }
