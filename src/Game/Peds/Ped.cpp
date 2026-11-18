@@ -3052,21 +3052,22 @@ int32 CPed::ProcessEntityCollision(CEntity *pEntity, CColPoint *aColPoints)
                 {
                     if (m_fHitHeadHeight < 99999.99f)
                     {
-                        // FAKEMATCH (#2514): the DWARF declares `float fOldZ` here (Ped.cpp:3814, no location),
-                        // Android's `float fOldZ = GetMatrix().GetTranslate().z;`; declared, two float slots of the
-                        // slope branch's x * x + y * y swap (4 bytes)
-                        if (aLegColPoints[0].GetPosition().z + fTopOfCol + 1.0f > m_fHitHeadHeight)
+                        // the DWARF declares fOldZ here (Ped.cpp:3814, no location), unused; it matches with Android's
+                        // m_vecPosition reads below (with GetPosition() there, two float slots of the slope branch's
+                        // x * x + y * y swap, 4 bytes)
+                        float fOldZ = GetMatrix().GetTranslate().z;
+                        if (aLegColPoints[0].m_vecPosition.z + fTopOfCol + 1.0f > m_fHitHeadHeight)
                         {
                             vecHitHead_LegNormal = aLegColPoints[0].GetNormal();
                             GetMatrix().GetTranslate().z =
-                                CMaths::Min(m_fHitHeadHeight - fTopOfCol, aLegColPoints[0].GetPosition().z + 1.0f);
+                                CMaths::Min(m_fHitHeadHeight - fTopOfCol, aLegColPoints[0].m_vecPosition.z + 1.0f);
                         }
                         else
-                            GetMatrix().GetTranslate().z = aLegColPoints[0].GetPosition().z + 1.0f;
+                            GetMatrix().GetTranslate().z = aLegColPoints[0].m_vecPosition.z + 1.0f;
                     }
                     else
                     {
-                        GetMatrix().GetTranslate().z = aLegColPoints[0].GetPosition().z + 1.0f;
+                        GetMatrix().GetTranslate().z = aLegColPoints[0].m_vecPosition.z + 1.0f;
                         if (m_nPedFlags.bHeadStuckInCollision)
                             m_nPedFlags.bHeadStuckInCollision = false;
                     }
@@ -3093,8 +3094,7 @@ int32 CPed::ProcessEntityCollision(CEntity *pEntity, CColPoint *aColPoints)
 
             CAnimBlendAssociation *pAnim = RpAnimBlendClumpGetAssociation((RpClump *)m_pRwObject, ANIM_STD_FALL);
 
-            CVector vecLandSpeed;
-            vecLandSpeed = m_vecMoveSpeed;
+            CVector vecLandSpeed = m_vecMoveSpeed;
             if (pEntity->GetIsPhysical())
                 vecLandSpeed -= ((CPhysical *)pEntity)->m_vecMoveSpeed;
 
@@ -3136,7 +3136,7 @@ int32 CPed::ProcessEntityCollision(CEntity *pEntity, CColPoint *aColPoints)
                     GetPedIntelligence()->AddEvent(event, false);
                 }
             }
-            else if (!GetWasStanding() && pAnim && vecLandSpeed.z < CTimer::GetTimeStep() * -0.016f &&
+            else if (!GetWasStanding() && pAnim && vecLandSpeed.z < -0.016f * CTimer::GetTimeStep() &&
                      m_pMyVehicle != pEntity)
             {
                 CEventDamage event(pEntity, CTimer::GetTimeInMilliseconds(), WEAPONTYPE_FALL, PED_SPHERE_CHEST, 2,
