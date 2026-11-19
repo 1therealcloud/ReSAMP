@@ -361,7 +361,7 @@ void CWeather::Update()
         if (hCurrent >= hEnd)
             bFadeOut = true;
 
-        if (CGame::currArea != AREA_MAIN_MAP || FindPlayerPed(-1)->GetAreaCode() != AREA_MAIN_MAP ||
+        if (CGame::currArea != AREA_MAIN_MAP || FindPlayerPed()->GetAreaCode() != AREA_MAIN_MAP ||
             CCullZones::CamNoRain() || CCullZones::PlayerNoRain())
         {
             bFadeIn = false;
@@ -497,8 +497,8 @@ void CWeather::Update()
 
     // Android's is bPlayerInAir, its opposite: PC sets this one from false
     bool bPlayerClimbing = false;
-    if (FindPlayerPed(-1)->GetPedIntelligence()->GetTaskActiveSimplest() &&
-        FindPlayerPed(-1)->GetPedIntelligence()->GetTaskActiveSimplest()->GetTaskType() ==
+    if (FindPlayerPed()->GetPedIntelligence()->GetTaskActiveSimplest() &&
+        FindPlayerPed()->GetPedIntelligence()->GetTaskActiveSimplest()->GetTaskType() ==
             CTaskTypes::TASK_SIMPLE_CLIMB)
         bPlayerClimbing = true;
 
@@ -506,7 +506,7 @@ void CWeather::Update()
         !CCutsceneMgr::IsCutsceneRunning())
     {
         if (!(CTimer::m_FrameCounter & 7) && bPlayerClimbing)
-            FindPlayerPed(-1);
+            FindPlayerPed();
     }
 
     AddHeatHaze();
@@ -549,7 +549,7 @@ void CWeather::SetWeatherToAppropriateTypeNow()
 {
     Int8 *pWeatherList;
 
-    CVector Coors = FindPlayerCoors(-1);
+    CVector Coors = FindPlayerCoors();
     UpdateWeatherRegion(&Coors);
 
     pWeatherList = FindWeatherTypesList();
@@ -617,7 +617,7 @@ static bool32 pPrevRain;
 void CWeather::AddRain()
 {
     if (CCullZones::CamNoRain() || CCullZones::PlayerNoRain() || UnderWaterness > 0.0f ||
-        CGame::currArea != AREA_MAIN_MAP || (FindPlayerPed(-1) && FindPlayerPed(-1)->GetAreaCode() != AREA_MAIN_MAP))
+        CGame::currArea != AREA_MAIN_MAP || (FindPlayerPed() && FindPlayerPed()->GetAreaCode() != AREA_MAIN_MAP))
         return;
 
     if (TheCamera.GetPosition().z > 900.0f)
@@ -625,7 +625,7 @@ void CWeather::AddRain()
 
     if (TheCamera.GetLookingLRBFirstPerson())
     {
-        CVehicle *vehicle = FindPlayerVehicle(-1, false);
+        CVehicle *vehicle = FindPlayerVehicle();
         if (vehicle && vehicle->CarHasRoof())
             return;
     }
