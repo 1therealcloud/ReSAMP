@@ -1,4 +1,5 @@
-// Camera.h first, for MIN_HORIZONTAL_ACCEL's place among the header constants (c1c974)
+// Camera.h first, for MIN_HORIZONTAL_ACCEL's place among the header constants (c1c974); the original's .rdata has its
+// MAX_HORIZ_MOUSE_ACCEL ahead of handlingMgr.h's 3.6f and 50.0f (871668) too
 #include "../Core/Camera.h"
 #include <new>
 #include "Heli.h"
