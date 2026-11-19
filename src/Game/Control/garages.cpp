@@ -49,6 +49,7 @@
 #include "../Audio/AudioEngine.h"
 #include "../Audio/PC/GameAudioEvents.h"
 #include "../Core/ModelIds.h"
+#include "replay.h"
 
 // FAKEMATCH (#2103): Vehicle.h:706 in the original's DWARF, declared without a body, and this
 // file emits PC's copy (447010); a body in Vehicle.h costs two header symbols in the count-fragile files (copies13)
@@ -60,12 +61,6 @@ inline int16 *CVehicle::GetVehicleUpgradeArray()
 extern "C" char gGxtString[550];
 
 void DestroyVehicleAndDriverAndPassengers(CVehicle *pVehicle);
-
-class CReplay
-{
-public:
-    static uint8 Mode;
-};
 
 // FAKEMATCH (#3042): libGTASA has this body in BaseModelInfo.h (line 122); defined here, likely to steer the header's
 // symbol counts
@@ -2891,7 +2886,7 @@ void CGarages::Update()
     Int32 Index;
     static UInt32 GarageToBeTidied = 0;
 
-    if (CReplay::Mode == 1)
+    if (CReplay::Mode == REPLAY_MODE_PLAYBACK)
         return;
 
     if (CGameLogic::IsCoopGameGoingOn())

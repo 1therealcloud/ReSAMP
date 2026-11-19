@@ -3879,7 +3879,7 @@ void CTheScripts::Process()
     UInt32 TimeStep;
     UInt16 loop, loop2;
 
-    if (CReplay::Mode == 1)
+    if (CReplay::Mode == REPLAY_MODE_PLAYBACK)
         return;
 
     CommandsExecuted = 0;
