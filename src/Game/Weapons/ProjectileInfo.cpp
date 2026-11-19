@@ -31,12 +31,7 @@
 #include "../Vehicles/Vehicle.h"
 #include "Weapon.h"
 #include "../Core/ModelIds.h"
-
-class CReplay
-{
-public:
-    static uint8 Mode;
-};
+#include "../Control/replay.h"
 
 CProjectileInfo gaProjectileInfo[32];
 CProjectile *CProjectileInfo::ms_apProjectile[32];
@@ -470,7 +465,7 @@ void CProjectileInfo::RemoveProjectile(CProjectileInfo *pProjInfo, CProjectile *
 // original does (wl10), the molotov's `!(... < 2.0f)` test, and bSuperMissiles set by an `if`.
 void CProjectileInfo::Update()
 {
-    if (CReplay::Mode == 1)
+    if (CReplay::Mode == REPLAY_MODE_PLAYBACK)
         return;
 
     for (int32 i = 0; i < 32; i++)
