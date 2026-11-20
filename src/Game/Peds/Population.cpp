@@ -2069,7 +2069,9 @@ CPed *CPopulation::AddPed(ePedType PedType, UInt32 PedOcc, const CVector &vecPos
 
 // AddToPopulation inlines it, which cl 13 does at this size (cost78=1190, turned down before scoring) only for a
 // __forceinline, and still emits this out-of-line copy that nothing calls, as the original has (613d60)
-// FAKEMATCH (#2536): Android has no inline keyword here and the DWARF can't show one; it's there so cl inlines it
+// __forceinline is the original's: cl 13 refuses any callee above a hard-coded cost of 450 before scoring it (C2's
+// cmp esi, 1C2h at 10771718), and only __forceinline's site flag skips that check, so the exe's inlined copy proves
+// the keyword (docs/symptoms/2026-11-20-2324-*; maintainer, 2026-11-20, #2536)
 __forceinline
 void CPopulation::PlaceCouple(const ePedType malePedType, const Int32 iMaleOccupation, const ePedType femalePedType,
                               const Int32 iFemaleOccupation, const CVector vManPos)
