@@ -4608,6 +4608,8 @@ float CCamera::GetRoughDistanceToGround()
     return heightOfCam - heightOfGround;
 }
 
+// FAKEMATCH (#3622): defined here, away from Android's place, only to keep Camera's count-fragile functions in their
+// windows; Android's text contradicts the place (maintainer, 2026-11-20).
 // Android defines gTargetCoordsForLookingBehind, TheCamera and gIdleCam at its top (134, 225 and 316). Their .bss is in
 // definition order, after gHandShaker and before StoreMatrixForMirror, and here they keep gHCM's number (above) in
 // 51a740's window and the "BUSTED" literal's in 518500's: gHCM is at 17 mod 64 (0-2 and 7-19 match) and "BUSTED" at 0.
