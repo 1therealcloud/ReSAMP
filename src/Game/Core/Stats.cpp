@@ -1,3 +1,5 @@
+// Not Android's include order (Android Stats.cpp:18-48): in that order the header constants' initialisers this file
+// emits (84e620-) come out in another order (pay10: 31 bytes differ), so the original read them in this one
 #include "Stats.h"
 #include "StatsDisplayList.h"
 #include "Timer.h"
@@ -32,6 +34,9 @@
 #include "../Peds/PedType.h"
 #include <stdio.h>
 #include <string.h>
+
+// Android's Stats.cpp declares it here (Android Stats.cpp:50) as well as in Debug.h; it costs nothing
+extern char gString[];
 
 // PC only: CheckForStatsMessage and DisplayScriptStatUpdateMessage show nothing while it's set (as in Draw.cpp)
 // real name unknown: named from its use in CStats::CheckForStatsMessage (was unk_b6f065)
