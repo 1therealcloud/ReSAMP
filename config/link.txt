@@ -24232,7 +24232,6 @@ data/008e0e40_z_errmsg.asm
 data/008e21fc_aInvalidCombina.asm
 data/008e222c_cameraTKList.asm
 data/008e2270_frameTKList.asm
-data/008e22b0.asm
 data/008e23b0_aOnlyRenderingS.asm
 data/008e23cc_textureTKList.asm
 data/008e240c_aNull_1.asm
@@ -24318,7 +24317,6 @@ bss/00b4dbdc_unk_b4dbdc.asm
 bss/00b4dbe8_materialRestoreData.asm
 bss/00b4e754_unk_b4e754.asm
 bss/00b4e770_RwD3D9QuadVerts.asm
-bss/00b4ea00_VideoMemoryRastersFreeList.asm
 bss/00b4ea0c_unk_b4ea0c.asm
 bss/00b4ea28_animationStyleCount.asm
 bss/00b5eb58_unk_b5eb58.asm
