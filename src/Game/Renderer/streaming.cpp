@@ -726,6 +726,11 @@ bool CStreaming::IsObjectInCdImage(int32 index)
 
 void CStreaming::RequestModel(int32 index, int32 flags)
 {
+    // FAKEMATCH (#4349): an invented dead call (rqa's), which only steers RequestAnimations' copy to its place. cl
+    // holds the first precompiled partner of RequestModel's call cycle that it references: this makes that RequestIpl,
+    // so RequestAnimations' copy comes out in the head run, as the original's (407120). C2 deletes it: the same bytes
+    if (0)
+        RequestIpl(index, flags);
     if (ms_aInfoForModel[index].GetStatus() == STRINFO_LOADREQUESTED)
     {
         if ((flags & STRFLAG_PRIORITY_LOAD) && !ms_aInfoForModel[index].IsFlagSet(STRFLAG_PRIORITY_LOAD))
