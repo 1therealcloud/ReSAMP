@@ -3274,6 +3274,10 @@
 					>
 				</File>
 				<File
+					RelativePath="..\..\src\Game\precompiled_anim.h"
+					>
+				</File>
+				<File
 					RelativePath="..\..\src\Game\precompiled_empty.h"
 					>
 				</File>
