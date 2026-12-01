@@ -370,6 +370,10 @@ COLLISION_PCH_UNIT = ("precompiled_collision.cpp", "gtasa_collision.pch")
 # and used as the second is
 BUILDING_PCH_THROUGH = "Game/precompiled_building.h"
 BUILDING_PCH_UNIT = ("precompiled_building.cpp", "gtasa_building.pch")
+# script.cpp's own, the sixth's headers with Pad.h and Timer.h right after color.h, for build.SCRIPT_PCH_UNITS (#4475),
+# made and used as the second is
+SCRIPT_PCH_THROUGH = "Game/precompiled_script.h"
+SCRIPT_PCH_UNIT = ("precompiled_script.cpp", "gtasa_script.pch")
 # build.second_pch_header's file name: the header's through name and its unit
 SECOND_PCHS = {os.path.basename(build.EMPTY_PCH_HEADER): (EMPTY_PCH_THROUGH, EMPTY_PCH_UNIT),
                os.path.basename(build.MATHS_PCH_HEADER): (MATHS_PCH_THROUGH, MATHS_PCH_UNIT),
@@ -383,7 +387,8 @@ SECOND_PCHS = {os.path.basename(build.EMPTY_PCH_HEADER): (EMPTY_PCH_THROUGH, EMP
                os.path.basename(build.MTIMER_PCH_HEADER): (MTIMER_PCH_THROUGH, MTIMER_PCH_UNIT),
                os.path.basename(build.TASKATTACK_PCH_HEADER): (TASKATTACK_PCH_THROUGH, TASKATTACK_PCH_UNIT),
                os.path.basename(build.COLLISION_PCH_HEADER): (COLLISION_PCH_THROUGH, COLLISION_PCH_UNIT),
-               os.path.basename(build.BUILDING_PCH_HEADER): (BUILDING_PCH_THROUGH, BUILDING_PCH_UNIT)}
+               os.path.basename(build.BUILDING_PCH_HEADER): (BUILDING_PCH_THROUGH, BUILDING_PCH_UNIT),
+               os.path.basename(build.SCRIPT_PCH_HEADER): (SCRIPT_PCH_THROUGH, SCRIPT_PCH_UNIT)}
 PCH_UNIT_TEXT = ("// What VS.NET 2002 makes the game's precompiled header from (/Yc of the forced include {through}, through"
                  " the\n// pragma), as tools/build.py does (pch_flags). Written by tools/gen-ide.py.\n#pragma hdrstop\n")
 VC6_CL = r"deps\vc6\BIN\CL.EXE"

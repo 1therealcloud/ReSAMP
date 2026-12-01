@@ -377,6 +377,27 @@
 						ForcedIncludeFiles="Game/precompiled_building.h;$(NoInherit)"/>
 				</FileConfiguration>
 			</File>
+			<File
+				RelativePath="precompiled_script.cpp">
+				<FileConfiguration
+					Name="Matching|Win32">
+					<Tool
+						Name="VCCLCompilerTool"
+						UsePrecompiledHeader="1"
+						PrecompiledHeaderThrough=""
+						PrecompiledHeaderFile="$(IntDir)/gtasa_script.pch"
+						ForcedIncludeFiles="Game/precompiled_script.h;$(NoInherit)"/>
+				</FileConfiguration>
+				<FileConfiguration
+					Name="NonMatching|Win32">
+					<Tool
+						Name="VCCLCompilerTool"
+						UsePrecompiledHeader="1"
+						PrecompiledHeaderThrough=""
+						PrecompiledHeaderFile="$(IntDir)/gtasa_script.pch"
+						ForcedIncludeFiles="Game/precompiled_script.h;$(NoInherit)"/>
+				</FileConfiguration>
+			</File>
 		</Filter>
 		<Filter
 			Name="Animation">
@@ -1483,17 +1504,17 @@
 					Name="Matching|Win32">
 					<Tool
 						Name="VCCLCompilerTool"
-						PrecompiledHeaderThrough="Game/precompiled_short.h"
-						PrecompiledHeaderFile="$(IntDir)/gtasa_short.pch"
-						ForcedIncludeFiles="Game/precompiled_short.h;$(NoInherit)"/>
+						PrecompiledHeaderThrough="Game/precompiled_script.h"
+						PrecompiledHeaderFile="$(IntDir)/gtasa_script.pch"
+						ForcedIncludeFiles="Game/precompiled_script.h;$(NoInherit)"/>
 				</FileConfiguration>
 				<FileConfiguration
 					Name="NonMatching|Win32">
 					<Tool
 						Name="VCCLCompilerTool"
-						PrecompiledHeaderThrough="Game/precompiled_short.h"
-						PrecompiledHeaderFile="$(IntDir)/gtasa_short.pch"
-						ForcedIncludeFiles="Game/precompiled_short.h;$(NoInherit)"/>
+						PrecompiledHeaderThrough="Game/precompiled_script.h"
+						PrecompiledHeaderFile="$(IntDir)/gtasa_script.pch"
+						ForcedIncludeFiles="Game/precompiled_script.h;$(NoInherit)"/>
 				</FileConfiguration>
 			</File>
 			<File
@@ -3836,6 +3857,9 @@
 		</File>
 		<File
 			RelativePath="..\..\src\Game\precompiled_placeable.h">
+		</File>
+		<File
+			RelativePath="..\..\src\Game\precompiled_script.h">
 		</File>
 		<File
 			RelativePath="..\..\src\Game\precompiled_short.h">
