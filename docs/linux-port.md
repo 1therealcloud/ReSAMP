@@ -821,6 +821,16 @@ sensitivity and inversion, the pad's axes and its default buttons, and the menu'
   `renderer/glue/rwmbr_os.cpp`: a swap that blocks, the backend's pipelines). That only queues them: `MessageLoop`
   hands them to the game as before, as Windows' messages wait for `PeekMessage`. `$GTASA_PORT_TRACE` prints each gap
   of 200 ms or more between two pumps (`SDL2: no event pump for ...`) and the longest at the end.
+- **The clang Windows exe's waits on the render queue answer the window** (#4763): RWMBR's queue thread presents
+  (`SwapBuffers`, the Vulkan swapchain) to osw.cpp's window, which the main thread owns, while the main thread waits
+  for it (`RenderQueue::Flush`/`Finish`, the thread's end). A driver whose present sends the window a message and
+  waits for the answer would deadlock a plain `WaitForSingleObject`, so the Win32 `OS_SemaphoreWait` and
+  `OS_ThreadWait` in `renderer/glue/rwmbr_os.cpp` wait with `MsgWaitForMultipleObjects(QS_SENDMESSAGE)` and dispatch
+  only sent messages (`PeekMessage(PM_QS_SENDMESSAGE)`); posted input stays for `MessageLoop`. Under wine a test
+  `SendMessage(window, WM_NULL)` in the swap hung the old form at the first loading screen
+  (`CLoadingScreen::DisplayPCScreen` -> `RwCameraShowRaster` -> `RenderQueue::Finish`) and plays with this one. The
+  suspected cause of OpenGL's hang after "Start Game" on the user's GTX 1050 and Vulkan's start on the HD 630 (#4762's
+  real Windows runs), which wine's drivers don't show.
 - **Testing without devices:** `$GTASA_PORT_TEST_PAD=<file or FIFO>` attaches an SDL virtual game controller (SDL's
   button and axis order) and enumerates only virtual pads; lines read from the file each frame drive it:
   `axis <n> <-32768..32767>`, `button <n> <0|1>`; `key <SDL key name> <0|1>` presses or releases a key (spaces in
@@ -1168,7 +1178,10 @@ Two things are wrong in RWMBR's Windows full screen whatever the GPU. It doesn't
 1920x1080), and the game's 800x600 is drawn in the top left of the 1920x1080 screen (OpenGL, Vulkan on NVIDIA's
 menu) or offset to the right (Vulkan's menu), with the rest black. Its `RwGrabScreen` gives a black frame (no D3D9
 front buffer), so these were judged from the GDI screenshots. The OpenGL hang on NVIDIA, the Vulkan start on Intel
-and the full-screen placement are left to the clang exe's issues.
+and the full-screen placement are left to the clang exe's issues: #4763 (the hang and the Vulkan start: a suspected
+deadlock between the render queue's thread and the window's, fixed but not yet re-tested there; the #4763 item among
+the window's events above), #4766 (white boxes in the GDI capture on the HD 630), #4767 (D3D9 at
+640x480), #4768 (RWMBR's full screen), #4769 (`RwGrabScreen` black on OpenGL/Vulkan).
 
 **DirectSound's levels and panning** (#4651; `port/linux/tools/dslevels.cpp`, the same program on both sides).
 On Windows it runs on real DirectSound and measures the output by WASAPI loopback inside the program (no recorder,
