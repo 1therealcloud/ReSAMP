@@ -278,7 +278,8 @@ if(GTASA_PORT_WINDOW STREQUAL "sdl2" AND NOT SDL2_FOUND)
   message(FATAL_ERROR "GTASA_PORT_WINDOW is sdl2, but pkg-config finds no (i386) sdl2")
 endif()
 if(SDL2_FOUND)
-  set(WINDOW_SOURCE platform/window_sdl2.cpp)
+  # and the start-up selection window (#4686)
+  set(WINDOW_SOURCE platform/window_sdl2.cpp platform/select_dialog_sdl2.cpp)
 else()
   set(WINDOW_SOURCE platform/window_null.cpp)
 endif()
@@ -290,43 +291,98 @@ message(STATUS "Linux port: window layer ${WINDOW_SOURCE}")
 # their relative layout, on PC's RenderWare 3.6 core, through rwmbr_pc.h's shims,
 # and its glue (renderer/glue/: the OS layer it calls, the GL context on the SDL2 window). Needs SDL2 and GLES 2.0;
 # without them the null device (stubs/render_null.cpp) stays.
-# GTASA_PORT_RENDERER=vulkan (#4687) builds the render queue's Vulkan backend (rq/vulkan, with SDL2's Vulkan surface)
-# in place of its GL ES 2 one (rq/es2, of which it keeps the shader builder), on the Vulkan loader and shaderc; the GL ES
-# headers and library are still needed by the driver's other units (docs/linux-port.md#vulkan)
-set(GTASA_PORT_RENDERER "auto" CACHE STRING "The renderer: gles2, vulkan, null, or auto (gles2 if SDL2 and GLES2 are found)")
-set_property(CACHE GTASA_PORT_RENDERER PROPERTY STRINGS auto gles2 vulkan null)
+# The render queue's backends are chosen at start-up (#4685, rq/RQBackend.h): GL ES 2's (rq/es2), always, and Vulkan's
+# (rq/vulkan, #4687, on SDL2's Vulkan surface, the Vulkan loader and shaderc) when GTASA_PORT_VULKAN finds them; the GL
+# ES headers and library are still needed by the driver's other units (docs/linux-port.md#vulkan)
+set(GTASA_PORT_RENDERER "auto" CACHE STRING "The renderer: gles2, null, or auto (gles2 if SDL2 and GLES2 are found)")
+set_property(CACHE GTASA_PORT_RENDERER PROPERTY STRINGS auto gles2 null)
+set(GTASA_PORT_VULKAN "auto" CACHE STRING "The Vulkan backend beside GL ES 2's: on, off, or auto (on if found)")
+set_property(CACHE GTASA_PORT_VULKAN PROPERTY STRINGS auto on off)
 if(SDL2_FOUND AND NOT GTASA_PORT_RENDERER STREQUAL "null")
   pkg_check_modules(GLESV2 IMPORTED_TARGET glesv2)
 endif()
 if(GTASA_PORT_RENDERER STREQUAL "gles2" AND NOT GLESV2_FOUND)
   message(FATAL_ERROR "GTASA_PORT_RENDERER is gles2, but SDL2 or an (i386) glesv2 isn't found")
 endif()
-if(GTASA_PORT_RENDERER STREQUAL "vulkan")
+set(VULKAN_FOUND OFF)
+if(GLESV2_FOUND AND NOT GTASA_PORT_VULKAN STREQUAL "off")
   pkg_check_modules(VULKAN IMPORTED_TARGET vulkan)
   pkg_check_modules(SHADERC IMPORTED_TARGET shaderc)
-  if(NOT GLESV2_FOUND OR NOT VULKAN_FOUND OR NOT SHADERC_FOUND)
-    message(FATAL_ERROR "GTASA_PORT_RENDERER is vulkan, but SDL2, glesv2, vulkan or shaderc isn't found")
+  if(NOT VULKAN_FOUND OR NOT SHADERC_FOUND)
+    set(VULKAN_FOUND OFF)
   endif()
+endif()
+if(GTASA_PORT_VULKAN STREQUAL "on" AND NOT VULKAN_FOUND)
+  message(FATAL_ERROR "GTASA_PORT_VULKAN is on, but SDL2, glesv2, vulkan or shaderc isn't found")
 endif()
 if(GLESV2_FOUND)
   set(RENDERER_DIR ${CMAKE_CURRENT_SOURCE_DIR}/renderer)
-  if(VULKAN_FOUND)
-    set(RENDERER_BACKEND_SOURCES ${RENDERER_DIR}/RWMBR/SDK/rq/es2/RQES2ShaderBuilder.cpp
-        ${RENDERER_DIR}/RWMBR/SDK/rq/vulkan/*.cpp)
-  else()
-    set(RENDERER_BACKEND_SOURCES ${RENDERER_DIR}/RWMBR/SDK/rq/es2/*.cpp ${RENDERER_DIR}/glue/rwmbr_gl.cpp)
-  endif()
-  file(GLOB RENDERER_SOURCES ${RENDERER_DIR}/RWMBR/SDK/driver/mbr/*.cpp ${RENDERER_DIR}/RWMBR/SDK/rq/*.cpp
-       ${RENDERER_BACKEND_SOURCES} ${RENDERER_DIR}/RWMBR/SDK/gl2toes2/*.cpp
+  set(RQ_DIR ${RENDERER_DIR}/RWMBR/SDK/rq)
+  # The render queue's backends (rq/RQBackend.h, #4685): each a set of units written as the only one, whose symbols
+  # tools/prefix-backend.py renames with the set's prefix, so the player picks one at start-up. GL ES 2's is rq/es2
+  # (but its shader builder, which every backend shares) and glue/rwmbr_gl.cpp; Vulkan's is rq/vulkan
+  file(GLOB RQ_GLES2_SOURCES ${RQ_DIR}/es2/*.cpp)
+  list(REMOVE_ITEM RQ_GLES2_SOURCES ${RQ_DIR}/es2/RQES2ShaderBuilder.cpp)
+  list(APPEND RQ_GLES2_SOURCES ${RENDERER_DIR}/glue/rwmbr_gl.cpp)
+  file(GLOB RQ_VULKAN_SOURCES ${RQ_DIR}/vulkan/*.cpp)
+  file(GLOB RENDERER_SOURCES ${RENDERER_DIR}/RWMBR/SDK/driver/mbr/*.cpp ${RQ_DIR}/*.cpp
+       ${RQ_DIR}/es2/RQES2ShaderBuilder.cpp ${RENDERER_DIR}/RWMBR/SDK/gl2toes2/*.cpp
        ${RENDERER_DIR}/RWMBR/SDK/world/pipe/p2/mbr/*.cpp ${RENDERER_DIR}/RWMBR/SDK/src/pipe/p2/mbr/*.cpp
        ${RENDERER_DIR}/RWMBR/SDK/plugin/skin2/mbr/*.cpp ${RENDERER_DIR}/RWMBR/SDK/plugin/matfx/mbr/*.cpp
-       ${RENDERER_DIR}/glue/rwmbr_os.cpp ${RENDERER_DIR}/glue/rwmbr_pipes.cpp
-       ${RENDERER_DIR}/glue/rwmbr_custompipes.cpp)
+       ${RENDERER_DIR}/glue/*.cpp)
+  list(REMOVE_ITEM RENDERER_SOURCES ${RQ_DIR}/RQBackendTable.cpp ${RQ_DIR}/RQBackend.cpp ${RQ_GLES2_SOURCES})
+  # GTASA_PORT_RQ_TEST_BACKEND: GL ES 2's set a second time, as "gles2test": the test of two backends of the same names
+  # in one executable, without Vulkan's libraries
+  option(GTASA_PORT_RQ_TEST_BACKEND "Link a second copy of the GL ES 2 backend, as gles2test (a test)" OFF)
+  # name, prefix, description, Vulkan window (0: GL), the sources' list
+  set(RQ_BACKENDS "gles2|gles2_|GL ES 2 (rq/es2)|0|RQ_GLES2_SOURCES")
+  if(VULKAN_FOUND)
+    list(APPEND RQ_BACKENDS "vulkan|vk_|Vulkan (rq/vulkan)|1|RQ_VULKAN_SOURCES")
+  endif()
+  if(GTASA_PORT_RQ_TEST_BACKEND)
+    list(APPEND RQ_BACKENDS "gles2test|gles2test_|GL ES 2's test copy|0|RQ_GLES2_SOURCES")
+  endif()
+  add_library(gtasa_rq_dispatch OBJECT ${RQ_DIR}/RQBackend.cpp)
+  target_link_libraries(gtasa_rq_dispatch PRIVATE gtasa_port_flags)
+  target_include_directories(gtasa_rq_dispatch PRIVATE ${RENDERER_DIR} ${CMAKE_CURRENT_BINARY_DIR}/rq)
+  set_source_files_properties(${RQ_DIR}/RQBackend.cpp ${RQ_DIR}/RQBackendTable.cpp ${RQ_GLES2_SOURCES}
+                              ${RQ_VULKAN_SOURCES} PROPERTIES COMPILE_OPTIONS "-std=gnu++11;-w")
+  set(RQ_BACKEND_LIST "")
+  set(RQ_BACKEND_OBJECTS)
+  foreach(backend ${RQ_BACKENDS})
+    string(REPLACE "|" ";" fields "${backend}")
+    list(GET fields 0 name)
+    list(GET fields 1 prefix)
+    list(GET fields 2 description)
+    list(GET fields 3 vulkan_window)
+    list(GET fields 4 sources)
+    string(APPEND RQ_BACKEND_LIST " RQ_BACKEND(\"${name}\", ${prefix})")
+    add_library(gtasa_rq_${name} OBJECT ${${sources}} ${RQ_DIR}/RQBackendTable.cpp)
+    target_link_libraries(gtasa_rq_${name} PRIVATE gtasa_port_flags PkgConfig::GLESV2 PkgConfig::SDL2)
+    if(vulkan_window)
+      target_link_libraries(gtasa_rq_${name} PRIVATE PkgConfig::VULKAN PkgConfig::SHADERC)
+    endif()
+    target_include_directories(gtasa_rq_${name} PRIVATE ${RENDERER_DIR} ${ROOT}/src/Game ${ROOT}/src/RenderWare)
+    target_compile_definitions(gtasa_rq_${name} PRIVATE "RQ_BACKEND_DESCRIPTION=\"${description}\""
+                               RQ_BACKEND_VULKAN_WINDOW=${vulkan_window})
+    set(out ${CMAKE_CURRENT_BINARY_DIR}/rq/rq_${name}.o)
+    add_custom_command(OUTPUT ${out}
+      COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tools/prefix-backend.py --prefix ${prefix}
+              --out ${out} --link "${CMAKE_CXX_COMPILER} ${GTASA_ARCH_OPTIONS}" --nm ${CMAKE_NM}
+              --objcopy ${CMAKE_OBJCOPY} --dispatchers $<TARGET_OBJECTS:gtasa_rq_dispatch>
+              $<TARGET_OBJECTS:gtasa_rq_${name}>
+      DEPENDS gtasa_rq_${name} gtasa_rq_dispatch $<TARGET_OBJECTS:gtasa_rq_${name}>
+              $<TARGET_OBJECTS:gtasa_rq_dispatch> ${CMAKE_CURRENT_SOURCE_DIR}/tools/prefix-backend.py
+      COMMAND_EXPAND_LISTS VERBATIM)
+    list(APPEND RQ_BACKEND_OBJECTS ${out})
+  endforeach()
+  file(MAKE_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/rq)
+  file(WRITE ${CMAKE_CURRENT_BINARY_DIR}/rq/rq_backends.h.new
+       "// written by port/linux/CMakeLists.txt: the render queue backends linked in (rq/RQBackend.h)\n#define GTASA_RQ_BACKENDS${RQ_BACKEND_LIST}\n")
+  configure_file(${CMAKE_CURRENT_BINARY_DIR}/rq/rq_backends.h.new ${CMAKE_CURRENT_BINARY_DIR}/rq/rq_backends.h COPYONLY)
+  set_source_files_properties(${RQ_BACKEND_OBJECTS} PROPERTIES EXTERNAL_OBJECT TRUE GENERATED TRUE)
   add_library(gtasa_renderer OBJECT ${RENDERER_SOURCES})
   target_link_libraries(gtasa_renderer PRIVATE gtasa_port_flags PkgConfig::GLESV2 PkgConfig::SDL2)
-  if(VULKAN_FOUND)
-    target_link_libraries(gtasa_renderer PRIVATE PkgConfig::VULKAN PkgConfig::SHADERC)
-  endif()
   target_include_directories(gtasa_renderer PRIVATE ${RENDERER_DIR} ${ROOT}/src/Game ${ROOT}/src/RenderWare)
   # RWMBR's C++ is newer than the game's (C++11: sizeof of a member) and warns a lot on PC's headers; as source
   # options they come after gtasa_port_flags' -std=gnu++98
@@ -339,9 +395,9 @@ if(GLESV2_FOUND)
   set(RENDER_SOURCE stubs/render_null.cpp renderer/pipes/CustomBuildingDNPipeline.cpp
       renderer/pipes/CustomBuildingPipeline.cpp renderer/pipes/CustomCarEnvMapPipeline.cpp)
   set_property(SOURCE stubs/render_null.cpp APPEND PROPERTY COMPILE_DEFINITIONS GTASA_PORT_GLES2)
-  set(RENDERER_OBJECTS $<TARGET_OBJECTS:gtasa_renderer>)
+  set(RENDERER_OBJECTS $<TARGET_OBJECTS:gtasa_renderer> $<TARGET_OBJECTS:gtasa_rq_dispatch> ${RQ_BACKEND_OBJECTS})
   if(VULKAN_FOUND)
-    message(STATUS "Linux port: renderer Vulkan (RWMBR's render queue on rq/vulkan)")
+    message(STATUS "Linux port: renderer GL ES 2 and Vulkan (RWMBR), chosen at start-up")
   else()
     message(STATUS "Linux port: renderer GL ES 2 (RWMBR)")
   endif()

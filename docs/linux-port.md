@@ -436,13 +436,14 @@ Android's RWMBR driver (#4449), built when pkg-config finds SDL2 and an i386 `gl
 
 ### Vulkan
 
-A Vulkan backend for RWMBR's render queue (#4687, part of the renderer options #4682), built in place of `rq/es2` with
-`-DGTASA_PORT_RENDERER=vulkan` (the start-up choice between them is #4685/#4686). It executes the same commands
+A Vulkan backend for RWMBR's render queue (#4687, part of the renderer options #4682), linked beside `rq/es2` when CMake
+finds the Vulkan loader and shaderc, and chosen in the selection window at start-up (#4685/#4686, below;
+`GTASA_RENDERER=vulkan` for a test). It executes the same commands
 (`rq/RQCommands.inl`) on the queue's thread, in `port/linux/renderer/RWMBR/SDK/rq/vulkan/`, the port's own code (not
 Android's):
 
 ```sh
-nix-shell nix/linux-port-shell.nix --run 'cmake -S port/linux -B build/linux-vk -DGTASA_PORT_RENDERER=vulkan && cmake --build build/linux-vk'
+nix-shell nix/linux-port-shell.nix --run 'cmake -S port/linux -B build/linux -DGTASA_PORT_VULKAN=on && cmake --build build/linux'
 ```
 
 - **Device** (`RQVKDevice.cpp`): Vulkan 1.3 (dynamic rendering, extended dynamic state) with `VK_KHR_push_descriptor`,
@@ -484,6 +485,36 @@ nix-shell nix/linux-port-shell.nix --run 'cmake -S port/linux -B build/linux-vk 
 Testing runs on Mesa's lavapipe (software Vulkan; the nix shell points `VK_DRIVER_FILES` at it). The validation
 layers are not a dependency (not approved). GL against Vulkan, each built with the scene hook (`side-by-side.py linux`
 on each, then `compare`): see the journal (2026-12-01, rv1).
+
+### Renderer options: the backends and the selection window (#4682)
+
+The render queue's backend is chosen at start-up (#4685): RWMBR's queue (`rq/`) runs one backend's commands,
+factories (`RQTexture::Create` ...) and glue (the context on the window, the swap). A backend is written as if it were
+the only one, under the same names: GL ES 2's is `rq/es2` plus `glue/rwmbr_gl.cpp` (split from `rwmbr_os.cpp`, whose
+OS layer, back-buffer size, vsync and gamma table every backend shares), and Vulkan's will be `rq/vulkan` (#4687).
+CMake compiles each backend's units as a set (`GTASA_RQ_BACKENDS`), and `tools/prefix-backend.py` links the set into
+one object (`-r`) and renames every global symbol it defines with the set's prefix (`objcopy --redefine-syms`), so the
+sets link side by side. Each set compiles `rq/RQBackendTable.cpp`, which fills an `RQBackend` (`rq/RQBackend.h`) with
+the set's own functions; the common code calls them through `rq/RQBackend.cpp`'s dispatchers, and `RenderQueue`'s
+constructor copies the selected set's commands. The script fails a set that refers to a dispatcher (an entry it
+lacks). `RQCaps` and `RQMaxBones` are shared (`RenderQueue.cpp`). A backend that draws on a Vulkan surface says so
+(`RQ_BACKEND_VULKAN_WINDOW`), and the window is made for it (`PortWindowUseVulkan`, `SDL_WINDOW_VULKAN`). Vulkan's set
+is linked when CMake finds the Vulkan loader and shaderc (`GTASA_PORT_VULKAN`: auto, on, off); without it Vulkan is
+listed greyed, "(not in this build)". `-DGTASA_PORT_RQ_TEST_BACKEND=ON` links GL ES 2's set a second time as
+"gles2test" (prefix `gles2test_`): two backends of the same names in one executable, with no Vulkan libraries.
+
+The selection window (#4686) is PC's device selection dialog (osw.cpp's `DialogFunc` on resource 104, which PC shows
+only with more than one adapter), shown on every start of the non-matching builds, with the renderer as a third
+choice: OpenGL and Vulkan on Linux (no D3D9). `platform/select_dialog_sdl2.cpp` draws it with SDL2 in software (an
+SDL renderer on a streaming texture, the font GNU Unifont's 8x16 ASCII glyphs, `platform/dialog_font.h`), before the
+game's window, which is made for the renderer chosen: on X11, Wayland and the offscreen driver alike. The display
+(SDL's), the mode (the window layer's list, labelled as PC's `Resolutions` labels them) and the renderer; OK, or
+EXIT, Escape or the close button, which end the game as PC's EXIT does. `osw_linux.cpp`'s `PortSelectDevice` fills
+it from the saved choices: settings.ini's `[GTA:San Andreas]` `Renderer` and `Display` (where osw.cpp keeps its
+registry values), and the menu's resolution (gta_sa.set), which the chosen mode is saved as. The headless build has
+no window and takes the saved choices. For tests: `GTASA_PORT_SELECT=ok|exit|skip` (draw once and take that button,
+or no window), `GTASA_PORT_SELECT_SHOT=<file.ppm>` (the window's pixels), `GTASA_PORT_SELECT_OPEN=0|1|2` (that list
+open for the picture) and `GTASA_RENDERER=gles2|vulkan` (selected first).
 
 ### Audio (`port/linux/audio/`)
 
@@ -1249,7 +1280,7 @@ shell's binary cache, none of them in the tree.
 | zlib, libpng, libjpeg | already in the tree from their original releases (#2745) | yes | zlib / libpng / IJG | none (built from `thirdparty/`) |
 | RenderWare 3.6 SDK headers (`deps/rw36`) | rwcore.h, rpworld.h ... | its own RWMBR headers | proprietary, the user's copy | none: `deps/` |
 | CMake ≥ 3.16, Python 3 | the build and its reports | — | BSD-3 / PSF | everywhere |
-| Vulkan loader and Vulkan-Headers, shaderc (glslang); Mesa's lavapipe for tests | the Vulkan renderer (`GTASA_PORT_RENDERER=vulkan`, #4687) | no | Apache-2.0 / MIT | `libvulkan-dev:i386 libshaderc-dev` + `mesa-vulkan-drivers:i386`; Arch `lib32-vulkan-icd-loader vulkan-headers shaderc lib32-vulkan-swrast`; Nix `pkgsi686Linux.vulkan-loader vulkan-headers shaderc` (the user's OK, 2026-12-01, #4683; not the validation layers) |
+| Vulkan loader and Vulkan-Headers, shaderc (glslang); Mesa's lavapipe for tests | the Vulkan renderer (`GTASA_PORT_VULKAN`, #4687) | no | Apache-2.0 / MIT | `libvulkan-dev:i386 libshaderc-dev` + `mesa-vulkan-drivers:i386`; Arch `lib32-vulkan-icd-loader vulkan-headers shaderc lib32-vulkan-swrast`; Nix `pkgsi686Linux.vulkan-loader vulkan-headers shaderc` (the user's OK, 2026-12-01, #4683; not the validation layers) |
 | (testing only) Xvfb, xdotool, xwininfo, xprop | `port/linux/tools/xvfb-check.py`: the SDL2 build on a virtual display | — | MIT | `xvfb xdotool x11-utils`; Nix: the shell's `--arg withXvfb true` |
 
 The user approved SDL2, GLES2/EGL (Mesa, libglvnd), OpenAL Soft, libogg/libvorbis and FFmpeg as **system packages**
