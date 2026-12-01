@@ -76,9 +76,11 @@ an eleventh, the fourth's with Timer.h after matrix.h and shopping.h ahead of St
 ColModel.h, Placeable.h and <vector> (src/Game/precompiled_taskattack.h, #4475), Collision.cpp
 (COLLISION_PCH_UNITS) with one of its own, the maths headers with Draw.h and Timer.h first
 (src/Game/precompiled_collision.h, #4475), Building.cpp (BUILDING_PCH_UNITS)
-with one of its own, precompiled.h's and Placeable.h and Pools.h (src/Game/precompiled_building.h, #4475), and
+with one of its own, precompiled.h's and Placeable.h and Pools.h (src/Game/precompiled_building.h, #4475),
 script.cpp (SCRIPT_PCH_UNITS) with one of its own, the sixth's with Pad.h and Timer.h after color.h
-(src/Game/precompiled_script.h, #4475).
+(src/Game/precompiled_script.h, #4475), and CustomBuildingDNPipeline.cpp (PIPES_PCH_UNITS) with
+one of its own, precompiled.h's with CustomPipelinesCommon.h before CustomCarEnvMapPipeline.h (src/Game/precompiled_pipes.h,
+#4475).
 --no-pch (or GTASA_PCH=0 for any tool that compiles through build.py) compiles them without it, for comparison only: that build doesn't match. GTASA_PCH_FILE=<header> makes the precompiled
 header that file's text instead, for experiments only (2026-11-20, pchbss): its `#include "..."` lines are found from
 src/, and what they reach of src/ is in the cache keys (pch_digest).
@@ -468,6 +470,19 @@ SCRIPT_PCH_UNITS = [
     # SHORT_PCH_UNITS' (TLATE_PCH_UNITS' 10 to 8, then 8 to 5 under it with entryexits.h and shopping.h after
     # TaskCarAccessories.h): 2 to 1, EnableControlsScript, with no change to the unit (EmptyScriptFunction3's row left)
     "src/Game/Control/script.cpp",
+]
+# the units compiled with /FI and /Yu of PIPES_PCH_HEADER, a precompiled header that holds PCH_HEADER's headers with
+# CustomPipelinesCommon.h right before CustomCarEnvMapPipeline.h, made and used as EMPTY_PCH_HEADER is (#4475): a
+# precompiled inline's copy comes out where the unit's own IL passes the inline's offset in the .pch
+# (docs/symptoms/2026-11-25-1428-*), so CustomPipelinesCommon.h's records between CompressedFloat.h's and
+# CustomCarEnvMapPipeline.h's put CustomBuildingDNPipeline.obj's CBMATFX_GET/SET_PASS_CFG copies between theirs, as
+# the original's run has them. .bss the same. The numbers are copies out of order (seq2), the list each came from to
+# this one, on 295622c10. Journal: docs/journal/2026-12-01-*-cen13-*
+PIPES_PCH_HEADER = os.path.join(ROOT, "src", "Game", "precompiled_pipes.h")
+PIPES_PCH_UNITS = [
+    # precompiled.h's: 2 to 0, CBMATFX_GET_PASS_CFG and CBMATFX_SET_PASS_CFG (5d5e20, 5d5e30), with no change to the
+    # unit (moving its include of CustomPipelinesCommon.h to any later line gives 2, rw3)
+    "src/Game/Pipes/MBR/CustomBuildingDNPipeline.cpp",
 ]
 # what every compile that makes a precompiled header holds, in every process of the worktree (pch_lock)
 PCH_LOCK = "pch.lock"
@@ -1035,7 +1050,8 @@ def second_pch_header(source):
     VTIMER_PCH_HEADER for VTIMER_PCH_UNITS, ANIM_PCH_HEADER for ANIM_PCH_UNITS, STREAMING_PCH_HEADER for
     STREAMING_PCH_UNITS, MTIMER_PCH_HEADER for MTIMER_PCH_UNITS, TASKATTACK_PCH_HEADER for TASKATTACK_PCH_UNITS,
     COLLISION_PCH_HEADER for COLLISION_PCH_UNITS, BUILDING_PCH_HEADER for
-    BUILDING_PCH_UNITS, SCRIPT_PCH_HEADER for SCRIPT_PCH_UNITS, else None (source: a path, or one relative to the root)."""
+    BUILDING_PCH_UNITS, SCRIPT_PCH_HEADER for SCRIPT_PCH_UNITS,
+    PIPES_PCH_HEADER for PIPES_PCH_UNITS, else None (source: a path, or one relative to the root)."""
     if uses_empty_pch(source):
         return EMPTY_PCH_HEADER
     relative = os.path.relpath(os.path.join(ROOT, source), ROOT).replace(os.sep, "/")
@@ -1065,6 +1081,8 @@ def second_pch_header(source):
         return BUILDING_PCH_HEADER
     if relative.lower() in {unit.lower() for unit in SCRIPT_PCH_UNITS}:
         return SCRIPT_PCH_HEADER
+    if relative.lower() in {unit.lower() for unit in PIPES_PCH_UNITS}:
+        return PIPES_PCH_HEADER
     return None
 
 
