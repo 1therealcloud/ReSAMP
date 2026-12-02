@@ -8,6 +8,7 @@ usage: side-by-side.py scenes
        side-by-side.py compare A B [--out DIR] [--name NAME] [--ramp-a BRIGHTNESS] [--grid COLSxROWS]
        side-by-side.py all EXE GTA_SA [--scene NAME ...] [--out DIR] [--work DIR]
        side-by-side.py saves EXE GTA_SA [--scene NAME] [--out DIR] [--work DIR]
+       side-by-side.py matrix EXE [--clang EXE] [--clang-o2 EXE] [--linux GTA_SA] [--gpu] [--only LABELS] [--scene ...]
 
 Both builds need the scene hook, scene-hook.patch next to this script: it isn't in src/, so apply it to a scratch
 worktree (`git apply port/linux/tools/scene-hook.patch`) and build there, the Windows exe with
@@ -45,6 +46,15 @@ all: windows, linux and compare for each scene (every scene if none is named), t
 saves: each build saves the scene in slot 0 ($GTASA_SAVE_SLOT; the hook gives the player $4464 first), then each save
 is loaded by both builds ($GTASA_LOAD_SLOT: the main menu loads it as its load screen does), and what each load
 reports 100 frames into the game is listed: the player's position and area, the clock, the money.
+
+matrix (#4689): each scene by each build and renderer against the cl 13 exe's D3D9 under wine (cl13-d3d9): the clang
+exe's d3d9, opengl and vulkan under wine (clang-*, --clang; clang-o2-* for modern.py --opt's, --clang-o2: the renderer
+by $GTASA_SCENE_RENDERER, its dialog OK'd by $GTASA_SCENE_NODIALOG, wine's Vulkan on lavapipe), the port's gles2 and
+vulkan on Xvfb (linux-*: llvmpipe and lavapipe, /dev/dri hidden by the sandbox) and with --gpu on the machine's GPU
+(linux-*-gpu: SDL's offscreen driver, /dev/dri alone in the sandbox, Vulkan on $GTASA_GPU_VK_DRIVER_FILES if set). A
+frame already in --out is kept (--again takes it again). <out>/matrix.md: each frame's |A-B| of 8x8 means and PSNR
+against cl13-d3d9, and each run's frame rate: the hook's "ready <frame> <fps>", the real rate (GetTickCount) over the
+second half of the settling frames, the frame limiter off.
 
 Needs Xvfb, openbox, xdotool, ImageMagick's import and convert, wine (wineWow64Packages), bwrap; the devenv and
 `nix-shell nix/linux-port-shell.nix --arg withXvfb true` have them. The game's data in deps/game.
@@ -137,6 +147,8 @@ KEY_INTERVAL = 8
 # a run of any build, the original's too, can stall for good on a loading screen (CdStreamSync's lost wakeup, see
 # docs/symptoms and tools/playtest.py's notes): such a run is tried again
 TRIES = 3
+# wine's Vulkan driver for the Windows runs: lavapipe (x86-64: wine's wow64 Vulkan is the host's), never a GPU
+LAVAPIPE_X64 = "/run/opengl-driver/share/vulkan/icd.d/lvp_icd.x86_64.json"
 
 
 def scene_spec(name):
@@ -147,6 +159,15 @@ def scene_spec(name):
     if s.get("area") or s.get("hud"):
         values += [s.get("area", 0), 1 if s.get("hud") else 0]
     return " ".join("%g" % v for v in values)
+
+
+def record_rate(ready, out, scene, kind):
+    """The hook's "ready <frame> <fps>": the frame rate kept in <out>/<scene>-<kind>.fps."""
+    found = marker(ready)
+    if len(found) >= 3 and found[0] == "ready":
+        with open(os.path.join(out, f"{scene}-{kind}.fps"), "w") as f:
+            f.write(found[2] + "\n")
+        print(f"{kind} {scene}: {found[2]} fps")
 
 
 def marker(path):
@@ -179,19 +200,22 @@ def x(env, *args):
 SAVE_NAME = "GTASAsf%d.b"
 
 
-def run_windows(exe, scene, out, work, save=False, load=None):
+def run_windows(exe, scene, out, work, save=False, load=None, renderer=None, label="windows"):
     for attempt in range(TRIES):
-        result = run_windows_once(exe, scene, out, work, save, load)
+        result = run_windows_once(exe, scene, out, work, save, load, renderer, label)
         if result:
             return result
         print(f"windows {scene}: trying again ({attempt + 1} of {TRIES})")
     return None
 
 
-def run_windows_once(exe, scene, out, work, save=False, load=None):
+def run_windows_once(exe, scene, out, work, save=False, load=None, renderer=None, label="windows"):
     """The Windows build under wine on a private Xvfb, grabbed once the hook says the scene is ready. save: slot 0 is
     saved after that and copied to <out>/<scene>-windows.b. load: that file is slot 0, the hook loads it from the
-    main menu, and what it reports 100 frames into the game is returned instead of a frame."""
+    main menu, and what it reports 100 frames into the game is returned instead of a frame. renderer: the clang exe's
+    (d3d9, opengl, vulkan: $GTASA_SCENE_RENDERER, its dialog OK'd at once, no intro); the frame is
+    <out>/<scene>-<label>.ppm, the hook's frame rate (.fps), the renderer's log and Vulkan's shader flag sets
+    (-shaders.txt, for vkspirv.py --merge) beside it."""
     os.makedirs(out, exist_ok=True)
     os.makedirs(work, exist_ok=True)
     template = os.path.join(work, "wine-template")
@@ -204,6 +228,15 @@ def run_windows_once(exe, scene, out, work, save=False, load=None):
     env = playtest.environment(prefix)
     ready = os.path.join(run, "ready")
     env["GTASA_SCENE_READY"] = "Z:" + ready.replace("/", "\\")
+    if renderer:
+        env.update(GTASA_SCENE_RENDERER=renderer, GTASA_SCENE_NODIALOG="1", GTASA_SCENE_NOINTRO="1")
+        for name, suffix in (("GTASA_PORT_LOG", "renderer.log"), ("GTASA_PORT_VULKAN_SHADER_LOG", "shaders.txt")):
+            path = os.path.abspath(os.path.join(out, f"{scene}-{label}-{suffix}"))
+            env[name] = "Z:" + path.replace("/", "\\")
+    # wine's Vulkan on lavapipe, never one of the machine's GPUs; its GL is llvmpipe already (Xvfb)
+    lavapipe = os.environ.get("GTASA_WINE_VK_DRIVER_FILES", LAVAPIPE_X64)
+    if os.path.exists(lavapipe):
+        env["VK_DRIVER_FILES"] = lavapipe
     if load:
         os.makedirs(user)
         shutil.copyfile(load, os.path.join(user, SAVE_NAME % 1))
@@ -219,12 +252,13 @@ def run_windows_once(exe, scene, out, work, save=False, load=None):
             env["GTASA_NO_MOVINGFOG"] = "1"
         if save:
             env["GTASA_SAVE_SLOT"] = "0"
-    copy = f"side-by-side-{scene}.exe"
+    copy = f"side-by-side-{scene}-{label}.exe"
     copy_path = os.path.join(GAME, copy)
     shutil.copyfile(exe, copy_path)
-    playtest.skip_intro(copy_path)
-    kind = "windows-load" if load else "windows"
-    shot = os.path.join(out, f"{scene}-windows.ppm")
+    if not renderer:  # the clang exe has no cl 13 main loop for playtest's patch: $GTASA_SCENE_NOINTRO instead
+        playtest.skip_intro(copy_path)
+    kind = label + "-load" if load else label
+    shot = os.path.join(out, f"{scene}-{label}.ppm")
     helpers = playtest.start_display(env, run, f"{WIDTH}x{HEIGHT}x24")
     result = None
     try:
@@ -246,6 +280,7 @@ def run_windows_once(exe, scene, out, work, save=False, load=None):
                 if wait_marker(ready, "ready", READY_TIMEOUT, game):
                     subprocess.run(["import", "-window", "root", "-depth", "8", shot], env=env, check=True)
                     result = shot
+                    record_rate(ready, out, scene, kind)
                     if save:
                         if wait_marker(ready, "saved", READY_TIMEOUT, game):
                             print(f"windows {scene}: {' '.join(marker(ready))}")
@@ -264,11 +299,13 @@ def run_windows_once(exe, scene, out, work, save=False, load=None):
     return result
 
 
-def run_linux(game_path, scene, out, save=False, load=None, renderer=None):
+def run_linux(game_path, scene, out, save=False, load=None, renderer=None, gpu=False):
     """The port on a private Xvfb in the sandbox: the back buffer through the test pad's screenshot line, and the
     window as X shows it. save and load as run_windows's (<out>/<scene>-linux.b). renderer: the render queue backend
     ($GTASA_RENDERER), named in the frames' files (<out>/<scene>-linux-<renderer>.ppm); the selection window is skipped
-    either way ($GTASA_PORT_SELECT=skip)."""
+    either way ($GTASA_PORT_SELECT=skip). gpu: on the machine's GPU (#4689): SDL's offscreen driver, no Xvfb and no
+    window shot, /dev/dri alone in the sandbox's /dev, Vulkan on $GTASA_GPU_VK_DRIVER_FILES if set (the frames
+    <out>/<scene>-linux-<renderer>-gpu.ppm). Vulkan's shader flag sets go to <out>/<scene>-<kind>-shaders.txt."""
     os.makedirs(out, exist_ok=True)
     run = tempfile.mkdtemp(prefix=f"lx-{scene}-")
     ready = os.path.join(run, "ready")
@@ -278,16 +315,26 @@ def run_linux(game_path, scene, out, save=False, load=None, renderer=None):
     kind = "linux-load" if load else "linux"
     if renderer:
         kind += "-" + renderer
+    if gpu:
+        kind += "-gpu"
     shot = os.path.join(out, f"{scene}-{kind}.ppm")
     window_shot = os.path.join(out, f"{scene}-{kind}-window.ppm")
     if not load:
         for path in (shot, window_shot):
             if os.path.exists(path):
                 os.remove(path)
-    xvfb, display = playtest.start_xvfb(run, "1024x768x24")
-    env = dict(os.environ, DISPLAY=display, SDL_VIDEODRIVER="x11", ALSOFT_DRIVERS="null", GTASA_PORT_TRACE="1",
+    xvfb, display = (None, None) if gpu else playtest.start_xvfb(run, "1024x768x24")
+    env = dict(os.environ, SDL_VIDEODRIVER="offscreen" if gpu else "x11", ALSOFT_DRIVERS="null", GTASA_PORT_TRACE="1",
                GTASA_PORT_WINDOWED="1", GTASA_USER_DIR=user, GTASA_PORT_TEST_PAD=pad, GTASA_SCENE_READY=ready,
-               GTASA_PORT_SELECT="skip")
+               GTASA_PORT_SELECT="skip",
+               GTASA_PORT_VULKAN_SHADER_LOG=os.path.abspath(os.path.join(out, f"{scene}-{kind}-shaders.txt")))
+    if display:
+        env["DISPLAY"] = display
+    else:
+        env.pop("DISPLAY", None)
+        env["MESA_SHADER_CACHE_DIR"] = os.path.join(run, "mesa-cache")
+        if os.environ.get("GTASA_GPU_VK_DRIVER_FILES"):
+            env["VK_DRIVER_FILES"] = os.environ["GTASA_GPU_VK_DRIVER_FILES"]
     if renderer:
         env["GTASA_RENDERER"] = renderer
     env.pop("WAYLAND_DISPLAY", None)
@@ -306,8 +353,10 @@ def run_linux(game_path, scene, out, save=False, load=None, renderer=None):
         if save:
             env["GTASA_SAVE_SLOT"] = "0"
     game_path = os.path.abspath(game_path)
-    command = ["bwrap", "--unshare-net", "--dev-bind", "/", "/", "--dev", "/dev", "--tmpfs", "/run/udev",
-               "--die-with-parent", "--", game_path, "--data", GAME]
+    command = ["bwrap", "--unshare-net", "--dev-bind", "/", "/", "--dev", "/dev", "--tmpfs", "/run/udev"]
+    if gpu:
+        command += ["--dev-bind", "/dev/dri", "/dev/dri"]
+    command += ["--die-with-parent", "--", game_path, "--data", GAME]
     result = None
     game = None
     try:
@@ -324,11 +373,12 @@ def run_linux(game_path, scene, out, save=False, load=None, renderer=None):
                         break
                     time.sleep(0.5)
                 time.sleep(1)
-                window = x(env, "xdotool", "search", "--name", "San Andreas").split()
+                window = x(env, "xdotool", "search", "--name", "San Andreas").split() if display else []
                 if window:
                     subprocess.run(["import", "-window", window[0], "-depth", "8", window_shot], env=env)
                 if os.path.exists(shot):
                     result = shot
+                    record_rate(ready, out, scene, kind)
                 if save:
                     if wait_marker(ready, "saved", READY_TIMEOUT, game):
                         print(f"linux {scene}: {' '.join(marker(ready))}")
@@ -343,7 +393,8 @@ def run_linux(game_path, scene, out, save=False, load=None, renderer=None):
             except subprocess.TimeoutExpired:
                 game.kill()
                 game.wait()
-        playtest.stop_xvfb(xvfb)
+        if xvfb:
+            playtest.stop_xvfb(xvfb)
         shutil.rmtree(run, ignore_errors=True)
     print(f"{kind} {scene}: {result or 'nothing (see the log)'}")
     return result
@@ -491,6 +542,67 @@ def compare(path_a, path_b, out, name, ramp_a=None, grid=(4, 3)):
     return results
 
 
+# ---- matrix (#4689): every renderer of every build against the cl 13 exe's D3D9 ----
+
+def ramped(label):
+    """The clang exe's GL and Vulkan frames under wine carry PC's gamma ramp (RWMBR applies it at the swap, and the
+    root window grab sees it) where wined3d's D3D9 leaves it to the X screen, which Xvfb ignores: they are compared
+    with the ramp put on the reference (the menu's default brightness, 256)."""
+    return label.startswith("clang-") and not label.endswith("-d3d9")
+
+
+def matrix(args):
+    """Each scene by each build and renderer against the reference (A: the cl 13 exe on wined3d's D3D9): the whole
+    frames' |A-B| of 8x8 means and PSNR, and each run's frame rate, in <out>/matrix.md."""
+    out, work = args.out, os.path.abspath(args.work)
+    runs = [("cl13-d3d9", lambda sc: run_windows(os.path.abspath(args.reference), sc, out, work, label="cl13-d3d9"))]
+    for name, exe in (("clang", args.clang), ("clang-o2", args.clang_o2)):
+        for r in (args.clang_renderers.split(",") if exe else ()):
+            runs.append((f"{name}-{r}", lambda sc, r=r, exe=exe, label=f"{name}-{r}": run_windows(
+                os.path.abspath(exe), sc, out, work, renderer=r, label=label)))
+    for r in (args.linux_renderers.split(",") if args.linux else ()):
+        runs.append((f"linux-{r}", lambda sc, r=r: run_linux(args.linux, sc, out, renderer=r)))
+        if args.gpu:
+            runs.append((f"linux-{r}-gpu", lambda sc, r=r: run_linux(args.linux, sc, out, renderer=r, gpu=True)))
+    only = set(args.only.split(",")) if args.only else None
+    scenes = args.scene or list(SCENES)
+    if not args.table_only:
+        for scene in scenes:
+            for label, run in runs:
+                if only and label not in only:
+                    continue
+                if not args.again and os.path.exists(os.path.join(out, f"{scene}-{label}.ppm")):
+                    continue
+                run(scene)
+    labels = [label for label, _ in runs]
+    head = ["| scene | " + " | ".join(labels) + " |", "|---" * (len(labels) + 1) + "|"]
+    lines, rates = list(head), list(head)
+    for scene in scenes:
+        ref = os.path.join(out, f"{scene}-cl13-d3d9.ppm")
+        cells, fps = [], []
+        for label in labels:
+            frame = os.path.join(out, f"{scene}-{label}.ppm")
+            rate = os.path.join(out, f"{scene}-{label}.fps")
+            fps.append(open(rate).read().strip() if os.path.exists(rate) else "-")
+            if not os.path.exists(frame) or not os.path.exists(ref):
+                cells.append("no frame")
+            elif label == "cl13-d3d9":
+                cells.append("reference")
+            else:
+                st = compare(ref, frame, out, f"{scene}-{label}", 256 if ramped(label) else None)["frame"]
+                cells.append("%.1f / %.1f" % (st["block"], st["psnr"]))
+        lines.append(f"| {scene} | " + " | ".join(cells) + " |")
+        rates.append(f"| {scene} | " + " | ".join(fps) + " |")
+    text = ("|A-B| of 8x8 means / PSNR (dB) of the whole frame against cl13-d3d9 (clang-*-opengl and -vulkan: against "
+            "cl13-d3d9 through PC's gamma ramp)\n\n" + "\n".join(lines) +
+            "\n\nframes a second over the last %d frames before ready\n\n" % (SETTLE_FRAMES // 2) +
+            "\n".join(rates) + "\n")
+    with open(os.path.join(out, "matrix.md"), "w") as f:
+        f.write(text)
+    print(text)
+    return 0
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = parser.add_subparsers(dest="command", required=True)
@@ -528,6 +640,20 @@ def main():
     p.add_argument("--scene", default="grove-noon", choices=SCENES)
     p.add_argument("--out", default="side-by-side")
     p.add_argument("--work", default="side-by-side/work")
+    p = sub.add_parser("matrix")
+    p.add_argument("reference", help="the cl 13 exe with the hook (build/link7/gta_sa_nonmatching.exe)")
+    p.add_argument("--clang", help="the clang exe with the hook (modern.py --link: build/modern/gta_sa.exe)")
+    p.add_argument("--clang-o2", help="the -O2 clang exe with the hook (modern.py --link --opt)")
+    p.add_argument("--clang-renderers", default="d3d9,opengl,vulkan")
+    p.add_argument("--linux", help="the port with the hook")
+    p.add_argument("--linux-renderers", default="gles2,vulkan")
+    p.add_argument("--gpu", action="store_true", help="the port on the machine's GPU too (linux-*-gpu)")
+    p.add_argument("--only", help="the runs to take now, by label (cl13-d3d9,clang-vulkan,linux-gles2-gpu ...)")
+    p.add_argument("--again", action="store_true", help="take frames already in --out again")
+    p.add_argument("--table-only", action="store_true", help="no runs: the table from the frames in --out")
+    p.add_argument("--scene", action="append", choices=SCENES)
+    p.add_argument("--out", default="side-by-side")
+    p.add_argument("--work", default="side-by-side/work")
     args = parser.parse_args()
 
     # so a stopped run still ends its game, wine and Xvfb (the finally blocks)
@@ -539,6 +665,8 @@ def main():
         return 0
     if args.command != "compare" and not os.path.exists(os.path.join(GAME, "models", "gta3.img")):
         sys.exit("the game's data has to be in deps/game")
+    if args.command == "matrix":
+        return matrix(args)
     if args.command == "windows":
         return 0 if run_windows(os.path.abspath(args.exe), args.scene, args.out, os.path.abspath(args.work)) else 1
     if args.command == "linux":

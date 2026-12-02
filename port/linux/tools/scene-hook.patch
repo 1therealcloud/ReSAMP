@@ -18,10 +18,10 @@ index ddd8b9a3c..31c138d4e 100644
          CPad::GetPad(0)->GetReturnJustDown() || CPad::GetPad(0)->GetKeyJustDown(' ') || !isForegroundWindow())
          return true;
 diff --git a/src/Game/Core/Game.cpp b/src/Game/Core/Game.cpp
-index aeb780944..e1e724924 100644
+index aeb780944..e98ee9d75 100644
 --- a/src/Game/Core/Game.cpp
 +++ b/src/Game/Core/Game.cpp
-@@ -489,6 +489,21 @@ void CGame::InitialiseWhenRestarting()
+@@ -489,6 +489,23 @@ void CGame::InitialiseWhenRestarting()
      D3DPoolsSetEnabled(1);
  }
  
@@ -29,12 +29,14 @@ index aeb780944..e1e724924 100644
 +#include <stdio.h>
 +#include <stdlib.h>
 +#include "../SaveLoad/pcsave.h"
++#include <windows.h>  // GetTickCount, for the frame rate
 +RwBool RwGrabScreen(RwCamera *camera, RwChar *filename);  // Main.cpp: the front buffer to a BMP ($GTASA_SCENE_SHOT)
 +// $GTASA_SCENE: "camX camY camZ lookX lookY lookZ hour minute weather pedX pedY pedZ pedHeading carModel carX carY
 +// carZ carHeading colour1 colour2 [area [hud]]" (area: an interior's, 0 when left out; hud 1: the HUD stays). Once the intro's cutscenes are skipped and none has run for 30 frames: the scene is
 +// loaded around the camera, the player put at ped*, the car (carModel 0: none) made there with its colours, and from
 +// then on every frame the clock, the weather, the camera, no peds or cars, no HUD. $GTASA_SCENE_READY names a file
-+// written with "applied <frame>" then, and "ready <frame>" once $GTASA_SCENE_FRAMES (default 200) frames have gone since.
++// written with "applied <frame>" then, and "ready <frame> <fps>" once $GTASA_SCENE_FRAMES (default 200) frames have gone
++// since: fps is the real frame rate (GetTickCount) over the second half of those frames, the frame limiter off from applied.
 +// The player's money is 4464 from then on. $GTASA_SAVE_SLOT (0-7): after ready, the mission scripts are ended, and 20
 +// frames later the game is saved there (as the save menu's C_PcSave::SaveSlot); the file says "saved <error code>". $GTASA_LOAD_SLOT (CMenuManager::Process):
 +// the main menu loads that slot at once, as its load screen does; 100 frames into the game the file says "loaded" with
@@ -43,7 +45,7 @@ index aeb780944..e1e724924 100644
  void CGame::Process()
  {
      uint32 millisecondTimer;
-@@ -659,6 +674,188 @@ void CGame::Process()
+@@ -659,6 +676,195 @@ void CGame::Process()
      }
  
      CWaterLevel::PreRenderWater();
@@ -132,6 +134,7 @@ index aeb780944..e1e724924 100644
 +        CPopulation::PedDensityMultiplier = 0.0f;
 +        CWorld::Players[0].Score = CWorld::Players[0].DisplayScore = 4464;
 +        CCarCtrl::CarDensityMultiplier = 0.0f;
++        FrontEndMenuManager.m_PrefsFrameLimiter = false;  // for the frame rate
 +        if (v[21] == 0.0f)
 +        {
 +            CHud::m_Wants_To_Draw_Hud = false;
@@ -213,15 +216,21 @@ index aeb780944..e1e724924 100644
 +            }
 +            fprintf(stderr, "scene: saved in slot %s: %d\n", getenv("GTASA_SAVE_SLOT"), code);
 +        }
++        static DWORD rateStart;
++        if (applied >= 0 && (int)CTimer::m_FrameCounter - applied == frames - frames / 2)
++            rateStart = GetTickCount();
 +        if (applied >= 0 && (int)CTimer::m_FrameCounter - applied == frames)
 +        {
++            float ms = (float)(GetTickCount() - rateStart);
++            float fps = ms > 0.0f ? (float)(frames / 2) * 1000.0f / ms : 0.0f;
 +            const char *ready = getenv("GTASA_SCENE_READY");
 +            FILE *file = ready ? fopen(ready, "w") : NULL;
 +            if (file)
 +            {
-+                fprintf(file, "ready %d\n", (int)CTimer::m_FrameCounter);
++                fprintf(file, "ready %d %.2f\n", (int)CTimer::m_FrameCounter, fps);
 +                fclose(file);
 +            }
++            fprintf(stderr, "scene: %.2f fps over the last %d frames\n", fps, frames / 2);
 +            if (getenv("GTASA_SCENE_SHOT"))  // Windows runs: the frame as D3D9 presented it (GetFrontBufferData)
 +                fprintf(stderr, "scene: shot %d\n", (int)RwGrabScreen(Scene.camera, (RwChar *)getenv("GTASA_SCENE_SHOT")));
 +            fprintf(stderr, "scene: ready at frame %d, area %d, player %.1f %.1f %.1f, camera %.1f %.1f %.1f\n",
