@@ -84,8 +84,9 @@ one of its own, precompiled.h's with CustomPipelinesCommon.h before CustomCarEnv
 ColStore.h and loadingscreen.h and with Vector2D.h ahead of matrix.h (src/Game/precompiled_entryexits.h, #4475),
 2dEffect.cpp (EFFECT2D_PCH_UNITS) with one of its own, precompiled.h's and handy.h (src/Game/precompiled_2deffect.h,
 #4399), ControllerConfig.cpp (CONTROLLERCONFIG_PCH_UNITS) with one of its own, precompiled.h's and
-AnimBlendAssociation.h (src/Game/precompiled_controllerconfig.h, #4405), and TaskGoTo.cpp
-(TASKGOTO_PCH_UNITS) with one of its own, precompiled.h's and pathfind.h (src/Game/precompiled_taskgoto.h, #4416).
+AnimBlendAssociation.h (src/Game/precompiled_controllerconfig.h, #4405), TaskGoTo.cpp
+(TASKGOTO_PCH_UNITS) with one of its own, precompiled.h's and pathfind.h (src/Game/precompiled_taskgoto.h, #4416), and Stats.cpp
+(STATS_PCH_UNITS) with one of its own, precompiled.h's with menusystem.h after tag.h (src/Game/precompiled_stats.h, #4425).
 --no-pch (or GTASA_PCH=0 for any tool that compiles through build.py) compiles them without it, for comparison only: that build doesn't match. GTASA_PCH_FILE=<header> makes the precompiled
 header that file's text instead, for experiments only (2026-11-20, pchbss): its `#include "..."` lines are found from
 src/, and what they reach of src/ is in the cache keys (pch_digest).
@@ -552,6 +553,16 @@ TASKGOTO_PCH_HEADER = os.path.join(ROOT, "src", "Game", "precompiled_taskgoto.h"
 TASKGOTO_PCH_UNITS = [
     # precompiled.h's: 1 to 0 without the four leading include lines (GetCoors, 667310)
     "src/Game/Task/TaskGoTo.cpp",
+]
+# the units compiled with /FI and /Yu of STATS_PCH_HEADER, a precompiled header of Stats.cpp's own that holds
+# precompiled.h's headers with menusystem.h after tag.h, made and used as EMPTY_PCH_HEADER is (FAKEMATCH #4425, the
+# user's go-ahead for measured .pch-list changes, 2026-12-01): CMenuSystem::NumMenusInUse's copy then comes between
+# CTagManager::GetNumTags's and CStuntJumpManager::GetNumStuntJumps's, as the original's (558dc0), with the unit's
+# includes as before #4425's lines. .bss the same. Journal: docs/journal/2026-12-02-*-incA-*
+STATS_PCH_HEADER = os.path.join(ROOT, "src", "Game", "precompiled_stats.h")
+STATS_PCH_UNITS = [
+    # precompiled.h's: 0 to 0, without the IL-only Physical.h and menusystem.h lines ahead of PlayerPed.h
+    "src/Game/Core/Stats.cpp",
 ]
 # what every compile that makes a precompiled header holds, in every process of the worktree (pch_lock)
 PCH_LOCK = "pch.lock"
@@ -1122,7 +1133,7 @@ def second_pch_header(source):
     BUILDING_PCH_UNITS, SCRIPT_PCH_HEADER for SCRIPT_PCH_UNITS,
     PIPES_PCH_HEADER for PIPES_PCH_UNITS, ENTRYEXITS_PCH_HEADER for ENTRYEXITS_PCH_UNITS, EFFECT2D_PCH_HEADER for
     EFFECT2D_PCH_UNITS, CONTROLLERCONFIG_PCH_HEADER for CONTROLLERCONFIG_PCH_UNITS,
-    TASKGOTO_PCH_HEADER for TASKGOTO_PCH_UNITS, else None (source: a path, or one
+    TASKGOTO_PCH_HEADER for TASKGOTO_PCH_UNITS, STATS_PCH_HEADER for STATS_PCH_UNITS, else None (source: a path, or one
     relative to the root)."""
     if uses_empty_pch(source):
         return EMPTY_PCH_HEADER
@@ -1163,6 +1174,8 @@ def second_pch_header(source):
         return CONTROLLERCONFIG_PCH_HEADER
     if relative.lower() in {unit.lower() for unit in TASKGOTO_PCH_UNITS}:
         return TASKGOTO_PCH_HEADER
+    if relative.lower() in {unit.lower() for unit in STATS_PCH_UNITS}:
+        return STATS_PCH_HEADER
     return None
 
 

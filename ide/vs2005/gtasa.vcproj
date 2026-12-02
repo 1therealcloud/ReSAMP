@@ -3370,6 +3370,10 @@
 					>
 				</File>
 				<File
+					RelativePath="..\..\src\Game\precompiled_stats.h"
+					>
+				</File>
+				<File
 					RelativePath="..\..\src\Game\precompiled_streaming.h"
 					>
 				</File>

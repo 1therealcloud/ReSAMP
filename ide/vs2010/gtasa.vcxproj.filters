@@ -2453,6 +2453,9 @@
     <ClInclude Include="..\..\src\Game\precompiled_short.h">
       <Filter>src\Game</Filter>
     </ClInclude>
+    <ClInclude Include="..\..\src\Game\precompiled_stats.h">
+      <Filter>src\Game</Filter>
+    </ClInclude>
     <ClInclude Include="..\..\src\Game\precompiled_streaming.h">
       <Filter>src\Game</Filter>
     </ClInclude>
