@@ -1233,7 +1233,10 @@ impossible to skip: `Update_overlay` calls `SkipCutscene` only under the flyby c
 every scene, `IsCutsceneRunning()` stayed set and `Render`'s `m_bInCutscene` with it. That flag turns off night and
 infrared vision (and `IsVisionFXActive`'s lights), so win1's frames had no vision effect in either build. The flags
 weren't being reset. The hook now waits for the intro cutscene to be skipped and cleaned up and places the scene 100
-frames later. It also clears the intro mission's help text and the zone name every frame. The moving fog's random
+frames later. It also clears the intro mission's help text and the zone name every frame, and stops its flashing radar
+(`CHud::m_ItemToFlash`, #4791): `CHud::DrawRadar` draws a flashing radar on 8 frames of 16 only, so grove-hud's frame
+had a radar or not by the frame it was grabbed at, which went with the build's speed (missing in the -O0 clang exe and
+the port's lavapipe runs, drawn in the faster ones). The moving fog's random
 sprites are off in grove-fog and grove-rain (`movingfog=False`, which sets lx33's `GTASA_NO_MOVINGFOG`). `rand` is
 seeded alike at the start of `Render`, so the heat haze's random shifts are the same sequence in both builds. The grain
 reseeds itself from the clock, and the water ripple and the sea's surface move with the clock, so those still differ
@@ -1412,8 +1415,9 @@ commits touches the D3D9 or GL ES paths. Each cell is |A-B| of 8x8 means / PSNR 
   GL ES 2 and Vulkan, in every scene. That covers lighting, fog, env maps, matfx's dual pass, the shadows and the post
   effects.
 - **The radar is missing** in grove-hud from the -O0 clang exe's Vulkan and the port's Vulkan on lavapipe (2.1-2.2).
-  The -O2 clang exe on lavapipe, RADV and GL ES 2 all draw it. It looks like an undefined value in RWMBR's Vulkan
-  Im2D depth state (#4791).
+  The -O2 clang exe on lavapipe, RADV and GL ES 2 all draw it. It isn't the renderer: the intro mission flashes the
+  radar, drawn on 8 frames of 16, and the shot lands on whichever frame the build's speed gives (a -O0 port had no
+  radar on GL ES 2 either). The hook now stops the flashing (#4791), so these runs draw the radar.
 - **The GPU runs are about 2 levels brighter** than the same build on llvmpipe, across the whole frame (1.3-3.4
   against D3D9), on GL ES 2 and Vulkan alike (#4792). Real D3D9 agreed with the llvmpipe port to 0.2-1.4 ([Real
   Windows results](#real-windows-results-4735)).
