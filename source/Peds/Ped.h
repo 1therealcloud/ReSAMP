@@ -755,6 +755,8 @@ public:
     void SetActorProofs(bool bInvulnerable);
     // CActor::SetHealth, kills through COMMAND_EXPLODE_CHAR_HEAD at <= 0
     void SetActorHealth(float fHealth);
+    // sa-mp's CPed::Kill: jetpack and fire cleared, then COMMAND_EXPLODE_CHAR_HEAD
+    void NetKill();
     // as sa-mp's CActor::SetRotation: only the desired heading, the ped turns to it; outside 0..360 is 0
     void SetActorRotation(float fAngle);
     // COMMAND_CLEAR_CHAR_TASKS_IMMEDIATELY

@@ -853,7 +853,7 @@ void CRemotePlayer::Remove()
 void CRemotePlayer::HandleDeath()
 {
     if (m_pPlayerPed)
-        m_pPlayerPed->m_nHealth = 0.0f;
+        m_pPlayerPed->NetKill();
     SetState(PLAYER_STATE_WASTED);
     ResetAllSyncAttributes();
 }

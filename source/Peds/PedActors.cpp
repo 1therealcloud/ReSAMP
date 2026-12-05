@@ -76,6 +76,18 @@ void CPed::SetActorHealth(float fHealth)
     GetPedIntelligence()->AddEvent(event, false);
 }
 
+void CPed::NetKill()
+{
+    // the jetpack task is deleted, not dropped
+    CPedIntelligence* pIntel = GetPedIntelligence();
+    CTask* pPrimary = pIntel->GetTaskPrimary();
+    if (pPrimary && pPrimary->GetTaskType() == CTaskTypes::TASK_SIMPLE_JETPACK)
+        pIntel->AddTaskPrimary(nullptr, true);
+    ExtinguishPedAndVehicleFire();
+    Teleport(GetPosition(), false);
+    SetActorHealth(0.0f);
+}
+
 void CPed::SetActorRotation(float fAngle)
 {
     // as sa-mp's CActor::SetRotation: only the desired heading, the ped turns to it; outside 0..360 is 0

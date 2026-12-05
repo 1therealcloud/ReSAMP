@@ -817,7 +817,7 @@ void CNetGame::ShutdownForGameModeRestart()
         pPed->SetAreaCode(0);
         CGame::currArea = 0;
         pPed->ClearWeapons();
-        pPed->m_nHealth = 0.0f;
+        pPed->NetKill();
         pPed->m_nArmour = 0.0f;
     }
     CWorld::Players[0].Score = 0;
