@@ -42,6 +42,7 @@ bool IsForeground();
 // sa-mp: windowed mode (alt+enter)
 RwBool IsWindowedMode();
 void ToggleWindowedMode();
+RwBool IsMouseOutsideGameWindow();
 // audio keeps playing: focused, or windowed in the background
 bool IsAudioForeground();
 // pumps the window's messages

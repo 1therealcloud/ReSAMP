@@ -1030,7 +1030,13 @@ static RECT GetWindowedRect(RwInt32 clientWidth, RwInt32 clientHeight)
     RECT rect;
     MONITORINFO info;
 
-    if (s_windowedRect.right > s_windowedRect.left && MonitorFromRect(&s_windowedRect, MONITOR_DEFAULTTONULL))
+    // under a debugger: a fixed 1600x900 window instead of the saved rect
+    if (IsDebuggerPresent())
+    {
+        clientWidth = 1600;
+        clientHeight = 900;
+    }
+    else if (s_windowedRect.right > s_windowedRect.left && MonitorFromRect(&s_windowedRect, MONITOR_DEFAULTTONULL))
         return s_windowedRect;
 
     info.cbSize = sizeof(info);
@@ -1063,6 +1069,21 @@ static void ReleaseMouse()
     ClipCursor(NULL);
     if (GetCapture() == (HWND)PSGLOBAL(m_field0))
         ReleaseCapture();
+}
+
+// windowed: the mouse is on the frame, or the window is being moved or sized, so the game gets no mouse input
+RwBool IsMouseOutsideGameWindow()
+{
+    if (!IsWindowedMode())
+        return FALSE;
+    if (s_inSizeMove)
+        return TRUE;
+    HWND window = (HWND)PSGLOBAL(m_field0);
+    POINT cursor;
+    RECT client;
+    if (!GetCursorPos(&cursor) || !ScreenToClient(window, &cursor) || !GetClientRect(window, &client))
+        return FALSE;
+    return !PtInRect(&client, cursor);
 }
 
 // alt+enter: fullscreen <-> windowed, through the same device reset the menu's resolution change uses
@@ -3869,8 +3890,18 @@ int WINAPI WinMain(HINSTANCE instance, HINSTANCE prevInstance, LPSTR cmdLine, in
     gamma.init();
 
     // boot goes straight from engine init to the world, no frontend or restart
+    // under a debugger the game goes windowed right away, so a crash leaves the debugger reachable
+    RwBool bDebugWindowed = IsDebuggerPresent();
+
     while (!RsGlobal.quit)
     {
+        if (bDebugWindowed && bRWInitialised && Scene.camera)
+        {
+            bDebugWindowed = FALSE;
+            if (!IsWindowedMode())
+                ToggleWindowedMode();
+        }
+
         if (PeekMessageA(&message, NULL, 0, 0, PM_REMOVE | PM_NOYIELD))
         {
             if (message.message == WM_QUIT)

@@ -46,7 +46,8 @@ bool NetLoadModel(int iModel)
         return false;
     if (!CStreaming::HasModelLoaded(iModel))
     {
-        CStreaming::RequestModel(iModel, STRFLAG_FORCE_LOAD | STRFLAG_PRIORITY_LOAD);
+        // COMMAND_REQUEST_MODEL + COMMAND_LOAD_ALL_MODELS_NOW, as sa-mp's CGame::RequestModel
+        CStreaming::RequestModel(iModel, STRFLAG_MISSION_REQUIRED | STRFLAG_FORCE_LOAD);
         CStreaming::LoadAllRequestedModels(false);
     }
     return CStreaming::HasModelLoaded(iModel);

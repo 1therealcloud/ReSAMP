@@ -253,6 +253,9 @@ void CPad::UpdateMouse()
     // sa-mp: while its cursor is up the read is skipped and the last state stays
     if (gbPadMouseDisabled || DInput8_GetMouseState(&state) < 0)
         return;
+    // windowed: clicks and drags on the frame stay out of the game
+    if (IsMouseOutsideGameWindow())
+        ZeroMemory(&state, sizeof(state));
 
     int32 xSign = 1;
     int32 ySign = 1;
