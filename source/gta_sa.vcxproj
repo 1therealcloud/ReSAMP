@@ -498,6 +498,7 @@
     <ClCompile Include="Objects\ObjectScript.cpp" />
     <ClCompile Include="GUI\playertags.cpp" />
     <ClCompile Include="GUI\scoreboard.cpp" />
+    <ClCompile Include="GUI\screenshot.cpp" />
     <ClCompile Include="GUI\spawnscreen.cpp" />
     <ClCompile Include="GUI\textdraw.cpp" />
     <ClCompile Include="GUI\model_preview.cpp" />
@@ -917,6 +918,7 @@
     <ClInclude Include="Objects\ObjectMaterialText.h" />
     <ClInclude Include="GUI\playertags.h" />
     <ClInclude Include="GUI\scoreboard.h" />
+    <ClInclude Include="GUI\screenshot.h" />
     <ClInclude Include="GUI\spawnscreen.h" />
     <ClInclude Include="GUI\textdraw.h" />
     <ClInclude Include="GUI\model_preview.h" />

@@ -1288,6 +1288,9 @@
     <ClCompile Include="GUI\scoreboard.cpp">
       <Filter>GUI</Filter>
     </ClCompile>
+    <ClCompile Include="GUI\screenshot.cpp">
+      <Filter>GUI</Filter>
+    </ClCompile>
     <ClCompile Include="GUI\spawnscreen.cpp">
       <Filter>GUI</Filter>
     </ClCompile>
@@ -2450,6 +2453,9 @@
       <Filter>GUI</Filter>
     </ClInclude>
     <ClInclude Include="GUI\scoreboard.h">
+      <Filter>GUI</Filter>
+    </ClInclude>
+    <ClInclude Include="GUI\screenshot.h">
       <Filter>GUI</Filter>
     </ClInclude>
     <ClInclude Include="GUI\spawnscreen.h">

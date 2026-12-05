@@ -30,6 +30,7 @@
 #include "../FrontEnd/Frontend.h"
 #include "../FrontEnd/loadingscreen.h"
 #include "../GUI/gui.h"
+#include "../GUI/screenshot.h"
 #include "../Network/netgame.h"
 #include "../Peds/Ped.h"
 #include "../Renderer/PostEffects.h"
@@ -337,6 +338,8 @@ RwBool psCameraBeginUpdate(RwCamera* pCamera)
 
 void psCameraShowRaster(RwCamera* camera)
 {
+    // sa-mp takes the f8 screenshot at the start of Present
+    ClientProcessScreenshot();
     // no vsync, the frame limiter caps by time
     RwCameraShowRaster(camera, PSGLOBAL(m_field0), 0);
 }

@@ -11,6 +11,7 @@
 #include "cmdprocs.h"
 #include "model_preview.h"
 #include "netapi.h"
+#include "screenshot.h"
 
 static bool s_initialised;
 static int s_fontScreenWidth;
@@ -446,7 +447,7 @@ static void GuiHandleKeyRelease(WPARAM key)
             pChatWindow->SwitchMode();
             break;
         case VK_F8:
-#pragma todo("sa-mp takes a screenshot on F8 (ClientCaptureScreenshot, screens\\sa-mp-%03i.png)")
+            ClientRequestScreenshot();
             break;
         case VK_F9:
             pDeathWindow->ToggleEnabled();
