@@ -73,4 +73,3 @@ bool ClientSetFrameLimiter(int fps);
 
 // head follows the camera, sa-mp.cfg disableheadmove
 extern BOOL g_bHeadMove;
-void ClientProcessHeadMove();

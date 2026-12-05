@@ -298,7 +298,6 @@ void CNetGame::Process()
 
 void CNetGame::ProcessGameStuff()
 {
-    ClientProcessHeadMove();
 
     // with enter/exits disabled the shop loaded by the last one is dropped once the ped is out
     if (m_Settings.bDisableEnterExits)

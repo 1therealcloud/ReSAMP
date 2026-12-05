@@ -350,20 +350,3 @@ void ClientConfigShutdown()
     g_pConfig = nullptr;
 }
 
-// samp's head move, the local head tracks a point ahead of the camera
-void ClientProcessHeadMove()
-{
-    static DWORD lastUpdate;
-    if (!g_bHeadMove)
-        return;
-    CPlayerPed* ped = FindPlayerPed();
-    if (!ped || ped->m_nPedFlags.bInVehicle)
-        return;
-    DWORD now = GetTickCount();
-    if (now - lastUpdate < 250)
-        return;
-    lastUpdate = now;
-    CVector cameraForward = TheCamera.GetForward();
-    CVector lookAtPos = TheCamera.GetPosition() + 20.0f * cameraForward;
-    g_ikChainMan.LookAt("ProcHeadMove", ped, nullptr, 3000, -1, &lookAtPos, false, LOOK_AT_DEFAULT_SPEED, LOOK_AT_DEFAULT_BLEND_TIME, LOOK_AT_DEFAULT_PRIORITY, false);
-}

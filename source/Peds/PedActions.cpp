@@ -222,6 +222,9 @@ void CPed::PutIntoVehicle(CVehicle* pVehicle, int iSeat)
     }
     if (this == GetLocalPed() && m_nPedFlags.bIsInTheAir)
         TheCamera.Restore();
+    // sa-mp: opcode 0158 follows a train the local ped is put into
+    if (this == GetLocalPed() && IsTrainPartModel(pVehicle->GetModelIndex()))
+        TheCamera.TakeControl(pVehicle, CCam::MODE_BEHINDCAR, CCamera::TRANS_JUMP_CUT, SCRIPT_CAM_CONTROL);
 }
 
 // sa-mp's CPed::IsPassenger: not the driver, or in a train carriage
