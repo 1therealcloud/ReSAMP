@@ -26,6 +26,7 @@
 #include "../Task/TaskCarUtils.h"
 #include "../Text/messages.h"
 #include "../Vehicles/Vehicle.h"
+#include "../Vehicles/train.h"
 #include "../Weapons/Weapon.h"
 #include "../Weapons/explosion.h"
 #include "actorpool.h"
@@ -1097,7 +1098,13 @@ static void ScrSetVehiclePos(RPCParameters* rpcParams)
     bsData.Read(vecPos.y);
     bsData.Read(vecPos.z);
     if (CVehicle* pVehicle = pNetGame->GetVehiclePool()->GetAt(wVehicleID))
-        pVehicle->Teleport(vecPos, false);
+    {
+        // sa-mp: engines and trams are moved along their track
+        if (IsTrainVehicleModel(pVehicle->GetModelIndex()))
+            CTrain::SetNewTrainPosition((CTrain*)pVehicle, vecPos);
+        else
+            pVehicle->Teleport(vecPos, false);
+    }
 }
 
 static void ScrSetVehicleZAngle(RPCParameters* rpcParams)

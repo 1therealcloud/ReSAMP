@@ -56,11 +56,6 @@ static float DistToLocalPed(CVehicle* pVehicle)
     return sqrtf(d.x * d.x + d.y * d.y + d.z * d.z);
 }
 
-static bool IsTrainModel(int iModel)
-{
-    return iModel == 537 || iModel == 538 || iModel == 569 || iModel == 570;
-}
-
 void CNetVehiclePool::SetTires(WORD VehicleID, BYTE byteTires)
 {
     NetVehicle* nv = GetNetVehicle(VehicleID);
@@ -74,11 +69,11 @@ bool CNetVehiclePool::Create(NEW_VEHICLE* pNew)
     int iModel = pNew->iVehicleType;
     CVehicle* pVehicle = nullptr;
 
-    if (IsTrainModel(iModel))
+    // sa-mp: the tram (449) is a train too, and a failed carriage clears the cursor
+    if (IsTrainPartModel(iModel))
     {
         pVehicle = CVehicle::CreateScriptTrain(iModel, pNew->vecPos, pNew->fRotation, m_pLastTrain);
-        if (pVehicle)
-            m_pLastTrain = pVehicle;
+        m_pLastTrain = pVehicle;
     }
     else
         pVehicle = CVehicle::CreateScriptVehicle(iModel, pNew->vecPos, pNew->fRotation);
@@ -152,7 +147,7 @@ bool CNetVehiclePool::New(NEW_VEHICLE* pNewVehicle)
     if (!IsValidVehicleModel(iModel))
         return false;
     // sa-mp's CVehicle ctor waits until the model is in
-    if (!IsTrainModel(iModel))
+    if (!IsTrainPartModel(iModel))
         while (!LoadModel(iModel))
             ;
     return Create(pNewVehicle);

@@ -181,7 +181,7 @@ static CVehicle* CreatePreviewVehicle(int model, float x, float y, float z)
             if (!IsModelAvailable(trainModels[i]))
                 return nullptr;
         CTrain* engine = nullptr;
-        CTrain::CreateMissionTrain(CVector(x, y, z), false, config, &engine, nullptr, true);
+        CTrain::CreateMissionTrain(CVector(x, y, z), false, config, &engine, nullptr, -1, -1, true);
         vehicle = engine;
         if (vehicle && vehicle->pDriver)
         {

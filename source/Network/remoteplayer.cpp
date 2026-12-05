@@ -410,7 +410,7 @@ void CRemotePlayer::UpdateTrainDriverMatrixAndSpeed(CVector* vecPos, CVector* ve
         return;
     CVector vecCur = m_pCurrentVehicle->GetPosition();
     if (fabsf(vecPos->x - vecCur.x) > 10.0f || fabsf(vecPos->y - vecCur.y) > 10.0f)
-        m_pCurrentVehicle->Teleport(*vecPos, false);
+        CTrain::SetNewTrainPosition((CTrain*)m_pCurrentVehicle, *vecPos); // sa-mp: moved along its track
     m_pCurrentVehicle->SetMoveSpeed(*vecMoveSpeed);
     if (fSpeed >= -100.0f && fSpeed <= 100.0f && m_pCurrentVehicle->GetVehicleType() == VEHICLE_TYPE_TRAIN)
         ((CTrain*)m_pCurrentVehicle)->LinearSpeed = fSpeed;
