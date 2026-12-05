@@ -40,7 +40,6 @@
 #include "../Renderer/Shadows.h"
 #include "../Renderer/Streaming.h"
 #include "../Renderer/weather.h"
-#include "../Scripts/Brains.h"
 #include "../Scripts/ScriptState.h"
 #include "../Vehicles/Vehicle.h"
 #include "../Vehicles/WaterLevel.h"
@@ -1759,18 +1758,7 @@ CTask* CTaskComplexUseAttractor::CreateFirstSubTask(CPed* pPed)
             pFirstSubTask = new CTaskComplexWaitForDryWeather();
             break;
         case QT_TRIGGER_SCRIPT:
-            if (!pPed->m_nPedFlags.bHasAScriptBrain)
-            {
-                if (CBrains::HasPedBrain(m_pAttractor->GetScriptName()) && m_pAttractor->GetEntity())
-                {
-                    if (!m_pAttractor->GetEntity()->GetIsTypeObject() || ((CObject*)m_pAttractor->GetEntity())->m_nObjectFlags.bEnableDisabledAttractors)
-                    {
-                        CBrains::StartPedBrain(m_pAttractor->GetScriptName(), pPed, pPed->m_nPedFlags.bUseAttractorInstantly);
-                    }
-                    CScriptedBrainTaskStore::Clear(pPed);
-                    pFirstSubTask = new CTaskComplexUseScriptedBrain(m_pAttractor->GetScriptName());
-                }
-            }
+            // no attractor brains in sa-mp
             break;
         case QT_LOOK_AT:
             timeToDo = CGeneral::GetRandomNumberInRange(ATTRACTOR_LOOK_AT_MIN_TIME, ATTRACTOR_LOOK_AT_MAX_TIME);

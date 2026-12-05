@@ -1,7 +1,7 @@
 // carmod1.txt (CARMOD): the Transfender, Loco Low Co. and Wheel Arch Angels mod garages
 #pragma once
 
-#include "../Brains.h"
+#include "../../Maths/Vector.h"
 
 class CVehicle;
 
@@ -16,11 +16,11 @@ enum eCarModEvent
 
 typedef void (*CarModEventHandler)(eCarModEvent Event, CVehicle* pVehicle, int32 Param1, int32 Param2);
 
-class CCarMod : public CBrain
+class CCarMod
 {
     enum
     {
-        MAX_MENU_ITEMS = 12,
+        NUM_MENU_ITEMS = 12,
         NUM_MOD_TYPES = 17,
         NUM_CAMERAS = 15,
         // the main menu's pseudo types for paintjobs and colours
@@ -62,16 +62,16 @@ class CCarMod : public CBrain
     int m_LastMenuType;
 
     // 2450, 2426, 2438 and 2498: the shown items' labels, prices, upgrade models and whether they can be bought
-    char m_Labels[MAX_MENU_ITEMS][9];
-    int32 m_Prices[MAX_MENU_ITEMS];
-    int32 m_ItemModels[MAX_MENU_ITEMS];
-    bool m_ItemActive[MAX_MENU_ITEMS];
+    char m_Labels[NUM_MENU_ITEMS][9];
+    int32 m_Prices[NUM_MENU_ITEMS];
+    int32 m_ItemModels[NUM_MENU_ITEMS];
+    bool m_ItemActive[NUM_MENU_ITEMS];
     // 10399: the main menu's mod types
-    int32 m_MenuTypes[MAX_MENU_ITEMS];
+    int32 m_MenuTypes[NUM_MENU_ITEMS];
     // 10187
     int m_NumMainItems;
     // 10207-10398 and their counts 10190-10206: the shop's upgrades by mod type
-    int32 m_TypeItems[NUM_MOD_TYPES][MAX_MENU_ITEMS];
+    int32 m_TypeItems[NUM_MOD_TYPES][NUM_MENU_ITEMS];
     int m_TypeCount[NUM_MOD_TYPES];
     // 2514
     int32 m_NumItemsInShop;
@@ -139,6 +139,6 @@ public:
     static void Shutdown();
 
     CCarMod();
-    virtual ~CCarMod();
-    virtual bool Process();
+    ~CCarMod();
+    bool Process();
 };
