@@ -968,8 +968,7 @@ void CHud::Draw()
             DrawWanted();
         }
 
-        // sa-mp: no vehicle name in multiplayer
-        if (!bScriptDontDisplayVehicleName && !NetHook_IsConnected())
+        if (!bScriptDontDisplayVehicleName)
             DrawVehicleName();
     }
 
