@@ -1,7 +1,6 @@
 #pragma once
 
 #include "../Core/dma.h"
-#include "jpeglib.h"
 
 #include <rwcore.h>
 
@@ -11,30 +10,19 @@
 #define JPEG_CAPTURE_START_X 64
 #define JPEG_CAPTURE_END_X 576
 
-// the bytes of a pixel in the screen grab JPegCompressScreen hands libjpeg and in gJPegScanline: the game's libjpeg
-// is built with RGB_PIXELSIZE 4 (thirdparty/patches/jpeg-6b/jmorecfg.h.patch), which jpeglib.h here doesn't declare
+// bytes per pixel of the screen grab and of gJPegScanline
 #define JPEG_BYTES_PER_PIXEL 4
+
+// libjpeg's default quality, which the original kept
+#define JPEG_QUALITY 75
 
 extern char** g_tmp_buffer;
 extern unsigned int g_tmp_buffer_size;
 extern unsigned int g_tmp_buffer_offset;
 extern uint32* pDst;
 
-void InitSource(j_decompress_ptr cinfo);
-void TermSource(j_decompress_ptr cinfo);
-void BufferInitDestination(j_compress_ptr cinfo);
-boolean BufferEmptyOutputBuffer(j_compress_ptr cinfo);
-void BufferTermDestination(j_compress_ptr cinfo);
-boolean BufferFillInputBuffer(j_decompress_ptr cinfo);
-void BufferSkipInputData(j_decompress_ptr cinfo, long int numBytes);
-boolean HDFillInputBuffer(j_decompress_ptr cinfo);
-void HDSkipInputData(j_decompress_ptr cinfo, long int numBytes);
-void InitDestination(j_compress_ptr cinfo);
-boolean HDEmptyOutputBuffer(j_compress_ptr cinfo);
-void HDTermDestination(j_compress_ptr cinfo);
-void JPegCompressScreen(RwCamera* pCamera, jpeg_destination_mgr& dest_mgr);
 bool CopyCameraRasterScanlineToTexture(RwRaster* pRaster, int32 scanline, uint32 start_x, uint32 end_x);
-bool8 JPegDecompressToRaster(RwRaster* pRaster, jpeg_source_mgr& src_mgr);
+bool8 JPegDecompressToRaster(RwRaster* pRaster, const uint8* pData, int32 size);
 void JPegCompressScreenToBuffer(RwCamera* pCamera, char** buffer, unsigned int* size);
 bool8 JPegDecompressToVramFromBuffer(RwRaster* pRaster, char** buffer);
 void JPegCompressScreenToFile(RwCamera* pCamera, const char* pFilename);

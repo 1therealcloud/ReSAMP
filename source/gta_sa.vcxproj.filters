@@ -1862,9 +1862,6 @@
     <ClInclude Include="jpeg\jpeg.h">
       <Filter>jpeg</Filter>
     </ClInclude>
-    <ClInclude Include="jpeg\jpeglib.h">
-      <Filter>jpeg</Filter>
-    </ClInclude>
     <ClInclude Include="Maths\Maths.h">
       <Filter>Maths</Filter>
     </ClInclude>
