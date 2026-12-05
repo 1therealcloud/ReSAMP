@@ -325,7 +325,7 @@ static void ScmEvent(RPCParameters* p)
             CGame::currArea = byteInterior;
             CStreaming::RemoveBuildingsNotInArea(byteInterior);
             pLocalPed->SetAreaCode(byteInterior);
-            CWorld::Players[0].MakePlayerSafe(dwParam1 != 0, 10.0f);
+            SetLocalControllable(dwParam1 == 0);
             break;
         }
     }

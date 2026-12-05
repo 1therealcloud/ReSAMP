@@ -491,6 +491,14 @@ void CNetGame::Packet_ConnectionSucceeded(Packet* p)
     m_pRakClient->RPC(&iRPC_ClientJoin, &bsOut, HIGH_PRIORITY, RELIABLE, 0, false);
 }
 
+// sa-mp's ResetLocalSkills (every weapon skill back to hitman) and building removal restore
+static void ResetLocalWorldChanges()
+{
+    for (int i = WEAPONTYPE_PISTOL_SKILL; i <= WEAPONTYPE_SNIPERRIFLE_SKILL; i++)
+        CStats::StatTypesFloat[i] = 999.0f;
+    RestoreRemovedBuildings();
+}
+
 void CNetGame::Packet_ConnectionLost(Packet* p)
 {
     (void)p;
@@ -511,6 +519,8 @@ void CNetGame::Packet_DisconnectionNotification(Packet* p)
     if (pChatWindow)
         pChatWindow->AddDebugMessage("Server closed the connection.");
     AudioStreamStop();
+    // deviation: sa-mp keeps the removed buildings and skills once the server has closed the connection
+    ResetLocalWorldChanges();
     m_pRakClient->Disconnect(2000, 0);
 }
 
@@ -828,10 +838,7 @@ void CNetGame::ShutdownForGameModeRestart()
     PHYSICAL_GRAVITY = m_Settings.fGravity;
     CWeather::ForceWeatherNow(m_Settings.byteWeather);
     ApplyHeldWorldTime();
-    // sa-mp's ResetLocalSkills: every weapon skill back to hitman
-    for (int i = WEAPONTYPE_PISTOL_SKILL; i <= WEAPONTYPE_SNIPERRIFLE_SKILL; i++)
-        CStats::StatTypesFloat[i] = 999.0f;
-    RestoreRemovedBuildings();
+    ResetLocalWorldChanges();
     ScriptCameraRestore();
     RemoveAllAttachedObjects();
     TheCamera.PersistLookAt(false);
