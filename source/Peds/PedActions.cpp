@@ -7,7 +7,7 @@
 #include "../Renderer/Streaming.h"
 #include "../Animation/AnimBlendAssociation.h"
 #include "../Animation/AnimManager.h"
-#include "../Network/netanims.h"
+#include "../Animation/PedAnims.h"
 #include "../Task/TaskAnims.h"
 #include "../Task/TaskManager.h"
 #include "../Task/TaskCarUtils.h"
@@ -130,7 +130,7 @@ bool CPed::ApplyScriptAnimation(const char *szLib, const char *szName, float fDe
     if (!szLib || !szName)
         return false;
     // only anims in sa-mp's table, never the SEX library
-    if (NetFindAnimation(szLib, szName) == 0xffff || !_stricmp(szLib, "SEX"))
+    if (FindAnimation(szLib, szName) == 0xffff || !_stricmp(szLib, "SEX"))
         return false;
 
     int iBlock = CAnimManager::GetAnimationBlockIndex(szLib);

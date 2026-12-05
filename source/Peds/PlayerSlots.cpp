@@ -6,7 +6,7 @@
 #include "../Core/player.h"
 #include "../Renderer/Streaming.h"
 #include "../Task/TaskPlayer.h"
-#include "../Network/netpedstate.h"
+#include "PedSpecialActions.h"
 
 static bool bSlotUsed[MAX_PLAYER_SLOTS];
 
@@ -70,7 +70,8 @@ void DestroyPlayerPedInSlot(int iSlot)
     if (iSlot < FIRST_REMOTE_PLAYER_SLOT || iSlot >= MAX_PLAYER_SLOTS)
         return;
     CPlayerPed *pPed = CWorld::Players[iSlot].pPed;
-    NetPedResetState(pPed);
+    if (pPed)
+        pPed->ResetSpecialState();
     if (pPed && pPed->m_nPedFlags.bInVehicle && pPed->m_pMyVehicle)
         pPed->RemoveFromVehicle();
     CPlayerPed::RemovePlayerPed(iSlot);

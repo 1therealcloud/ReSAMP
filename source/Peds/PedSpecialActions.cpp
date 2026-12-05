@@ -1,17 +1,17 @@
-#include "netpedstate.h"
-#include "netanims.h"
-#include "netutil.h"
+#include "PedSpecialActions.h"
+#include "../Animation/PedAnims.h"
+#include "../Network/netutil.h"
 #include "../ModelInfo/ModelUtil.h"
-#include "../Peds/PlayerSlots.h"
+#include "PlayerSlots.h"
 #include "../Core/World.h"
 #include "../Core/Pad.h"
 #include "../ModelInfo/ModelInfo.h"
 #include "../ModelInfo/PedModelInfo.h"
 #include "../Objects/Object.h"
-#include "../Peds/Ped.h"
-#include "../Peds/PlayerPed.h"
-#include "../Peds/PedIntelligence.h"
-#include "../Peds/PedType.h"
+#include "Ped.h"
+#include "PlayerPed.h"
+#include "PedIntelligence.h"
+#include "PedType.h"
 #include "../Effects/fx.h"
 #include "../Effects/fxManager.h"
 #include "../Effects/fxSystem.h"
@@ -25,12 +25,12 @@
 #include "../Ragdoll/IKChain.h"
 #include "../Renderer/mblur.h"
 #include "../Core/Stats.h"
-#include "nethooks.h"
+#include "../Network/nethooks.h"
 #include "../Vehicles/Vehicle.h"
 #include "../GUI/clientconfig.h"
-#include "playerpool.h"
-#include "remoteplayer.h"
-#include "netgame.h"
+#include "../Network/playerpool.h"
+#include "../Network/remoteplayer.h"
+#include "../Network/netgame.h"
 #include "../Animation/AnimManager.h"
 #include "../Animation/RpAnimBlend.h"
 #include "../Audio/AudioEngine.h"
@@ -45,7 +45,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-struct NetPedState
+struct PedSpecialState
 {
     int iStuffType;
     CObject *pStuff;
@@ -61,10 +61,10 @@ struct NetPedState
     DWORD dwHeadDirTick;
     DWORD dwHeadTaskTick;
     bool bHasSkills;
-    float fSkills[NET_NUM_WEAPON_SKILLS];
+    float fSkills[NUM_WEAPON_SKILLS];
 };
 
-static NetPedState s_States[MAX_PLAYER_SLOTS];
+static PedSpecialState s_States[MAX_PLAYER_SLOTS];
 
 // sa-mp's own drunk level, local ped only
 static DWORD s_dwDrunkLevel;
@@ -82,7 +82,7 @@ static const char *s_szDanceMoves[3][16] = {
     {"strip_A", "strip_B", "strip_C", "strip_D", "strip_E", "strip_F", "strip_G", "STR_A2B", "STR_B2A", "STR_B2C",
      "STR_C1", "STR_C2", "STR_C2B", "STR_A2B", "STR_B2C", "STR_C2"}};
 
-static NetPedState *GetState(CPed *pPed)
+static PedSpecialState *GetState(CPed *pPed)
 {
     if (!pPed)
         return nullptr;
@@ -105,43 +105,41 @@ static void ResetInPlace(CPed *pPed)
         pPed->TeleportTo(pPed->GetPosition());
 }
 
-bool NetPedHasNamedAnim(CPed *pPed)
+bool CPed::HasNamedAnim()
 {
-    if (!pPed)
-        return false;
-    return pPed->GetPedIntelligence()->FindTaskPrimaryByType(CTaskTypes::TASK_SIMPLE_NAMED_ANIM) != nullptr;
+    return GetPedIntelligence()->FindTaskPrimaryByType(CTaskTypes::TASK_SIMPLE_NAMED_ANIM) != nullptr;
 }
 
-int NetPedGetStuff(CPed *pPed)
+int CPed::GetStuff()
 {
-    NetPedState *s = GetState(pPed);
-    return s ? s->iStuffType : NET_STUFF_NONE;
+    PedSpecialState *s = GetState(this);
+    return s ? s->iStuffType : STUFF_NONE;
 }
 
-void NetPedGiveStuff(CPed *pPed, int iType)
+void CPed::GiveStuff(int iType)
 {
-    NetPedState *s = GetState(pPed);
+    PedSpecialState *s = GetState(this);
     if (!s)
         return;
     if (s->pStuff)
-        NetPedDropStuff(pPed);
+        DropStuff();
     int iModel;
     CVector vecOffset;
     switch (iType)
     {
-    case NET_STUFF_CIGAR:
+    case STUFF_CIGAR:
         iModel = 1485;
         vecOffset = CVector(0.0f, 0.0f, 0.0f);
         break;
-    case NET_STUFF_BEER:
+    case STUFF_BEER:
         iModel = 1543;
         vecOffset = CVector(0.05f, 0.03f, -0.3f);
         break;
-    case NET_STUFF_WINE:
+    case STUFF_WINE:
         iModel = 1486;
         vecOffset = CVector(0.05f, 0.03f, -0.05f);
         break;
-    case NET_STUFF_SPRUNK:
+    case STUFF_SPRUNK:
         iModel = 1546;
         vecOffset = CVector(0.04f, 0.1f, -0.02f);
         break;
@@ -155,26 +153,26 @@ void NetPedGiveStuff(CPed *pPed, int iType)
     if (!pObject)
         return;
     pObject->ObjectCreatedBy = MISSION_OBJECT;
-    pObject->SetPosition(pPed->GetPosition());
+    pObject->SetPosition(GetPosition());
     pObject->UpdateRwMatrix();
     pObject->UpdateRwFrame();
     CWorld::Add(pObject);
     CTask *pTask = new CTaskSimpleHoldEntity(pObject, &vecOffset, 6, 16, ANIM_STD_NUM, ANIM_STD_PED, false);
-    pPed->GetPedIntelligence()->AddTaskSecondaryPartialAnim(pTask);
+    GetPedIntelligence()->AddTaskSecondaryPartialAnim(pTask);
     s->pStuff = pObject;
     s->iStuffType = iType;
 }
 
-void NetPedDropStuff(CPed *pPed)
+void CPed::DropStuff()
 {
-    NetPedState *s = GetState(pPed);
+    PedSpecialState *s = GetState(this);
     if (!s)
         return;
     if (s->pStuff)
     {
-        CTaskSimpleHoldEntity *pHold = pPed->GetPedIntelligence()->GetTaskHold(false);
+        CTaskSimpleHoldEntity *pHold = GetPedIntelligence()->GetTaskHold(false);
         if (pHold)
-            pHold->DropEntity(pPed, false);
+            pHold->DropEntity(this, false);
         CObject *pObject = s->pStuff;
         s->pStuff = nullptr;
         CWorld::Remove(pObject);
@@ -182,45 +180,45 @@ void NetPedDropStuff(CPed *pPed)
         delete pObject;
     }
     if (s->iStuffType)
-        ResetInPlace(pPed);
-    s->iStuffType = NET_STUFF_NONE;
+        ResetInPlace(this);
+    s->iStuffType = STUFF_NONE;
 }
 
-bool NetPedApplyStuff(CPed *pPed, bool bLocal, bool bFire)
+bool CPed::ApplyStuff(bool bLocal, bool bFire)
 {
-    NetPedState *s = GetState(pPed);
+    PedSpecialState *s = GetState(this);
     if (!s || !s->iStuffType)
         return false;
-    if (pPed->GetWeapon()->m_eWeaponType != WEAPONTYPE_UNARMED)
-        pPed->SetCurrentWeapon(WEAPONTYPE_UNARMED);
-    if (!bLocal || NetPedHasNamedAnim(pPed) || !bFire)
+    if (GetWeapon()->m_eWeaponType != WEAPONTYPE_UNARMED)
+        SetCurrentWeapon(WEAPONTYPE_UNARMED);
+    if (!bLocal || HasNamedAnim() || !bFire)
         return false;
-    if (s->iStuffType == NET_STUFF_CIGAR)
+    if (s->iStuffType == STUFF_CIGAR)
     {
-        NetApplyAnimation(pPed, "GANGS", "smkcig_prtl", 700.0f, false, false, false, false, 2750);
+        ApplyAnimation("GANGS", "smkcig_prtl", 700.0f, false, false, false, false, 2750);
         return true;
     }
-    NetApplyAnimation(pPed, "BAR", IsFemale(pPed) ? "dnk_stndF_loop" : "dnk_stndM_loop", 4.0f, false, false, false,
+    ApplyAnimation("BAR", IsFemale(this) ? "dnk_stndF_loop" : "dnk_stndM_loop", 4.0f, false, false, false,
                       false, -1);
     // sprunk doesn't make you drunk
-    if (s->iStuffType != NET_STUFF_SPRUNK)
-        NetSetDrunkLevel(s_dwDrunkLevel + 1250 > 50000 ? 50000 : s_dwDrunkLevel + 1250);
+    if (s->iStuffType != STUFF_SPRUNK)
+        SetDrunkLevel(s_dwDrunkLevel + 1250 > 50000 ? 50000 : s_dwDrunkLevel + 1250);
     return true;
 }
 
-bool NetPedIsUrinating(CPed *pPed)
+bool CPed::IsUrinating()
 {
-    NetPedState *s = GetState(pPed);
+    PedSpecialState *s = GetState(this);
     return s && s->bUrinating;
 }
 
-void NetPedStartUrinating(CPed *pPed, bool bLocal)
+void CPed::StartUrinating(bool bLocal)
 {
-    NetPedState *s = GetState(pPed);
+    PedSpecialState *s = GetState(this);
     if (!s || s->bUrinating)
         return;
     if (bLocal)
-        NetApplyAnimation(pPed, "PAULNMAC", "PISS_LOOP", 4.0f, true, false, false, false, -1);
+        ApplyAnimation("PAULNMAC", "PISS_LOOP", 4.0f, true, false, false, false, -1);
     // COMMAND_CREATE_FX_SYSTEM_ON_CHAR "PETROLCAN" ped 0 0.58 -0.08 0 0.01 0, then COMMAND_PLAY_FX_SYSTEM
     CVector vecPos(0.0f, 0.58f, -0.08f);
     CVector vecDir(0.0f, 0.01f, 0.0f);
@@ -228,15 +226,15 @@ void NetPedStartUrinating(CPed *pPed, bool bLocal)
     memset(&mat, 0, sizeof(mat));
     g_fx.CreateMatFromVec(&mat, &vecPos, &vecDir);
     char szName[] = "PETROLCAN";
-    s->pPissFx = g_fxMan.CreateFxSystem(szName, &mat, pPed->GetRwMatrix(), true);
+    s->pPissFx = g_fxMan.CreateFxSystem(szName, &mat, GetRwMatrix(), true);
     if (s->pPissFx)
         s->pPissFx->Play();
     s->bUrinating = true;
 }
 
-void NetPedStopUrinating(CPed *pPed)
+void CPed::StopUrinating()
 {
-    NetPedState *s = GetState(pPed);
+    PedSpecialState *s = GetState(this);
     if (!s || !s->bUrinating)
         return;
     if (s->pPissFx)
@@ -244,51 +242,51 @@ void NetPedStopUrinating(CPed *pPed)
         s->pPissFx->Kill();
         s->pPissFx = nullptr;
     }
-    ResetInPlace(pPed);
+    ResetInPlace(this);
     s->bUrinating = false;
 }
 
-bool NetPedIsDancing(CPed *pPed)
+bool CPed::IsDancing()
 {
-    NetPedState *s = GetState(pPed);
+    PedSpecialState *s = GetState(this);
     return s && s->bDancing;
 }
 
-int NetPedGetDanceStyle(CPed *pPed)
+int CPed::GetDanceStyle()
 {
-    NetPedState *s = GetState(pPed);
+    PedSpecialState *s = GetState(this);
     return s ? s->iDanceStyle : 0;
 }
 
-void NetPedStartDancing(CPed *pPed, int iStyle, bool bLocal)
+void CPed::StartDancing(int iStyle, bool bLocal)
 {
-    NetPedState *s = GetState(pPed);
+    PedSpecialState *s = GetState(this);
     if (!s || iStyle < 0 || iStyle > 3)
         return;
     s->bDancing = true;
     s->iDanceStyle = iStyle;
     s->iLastDanceMove = -1;
     if (bLocal)
-        NetApplyAnimation(pPed, s_szDanceLibs[iStyle], s_szDanceLoops[iStyle], 16.0f, true, false, false, false, -1);
+        ApplyAnimation(s_szDanceLibs[iStyle], s_szDanceLoops[iStyle], 16.0f, true, false, false, false, -1);
 }
 
-void NetPedStopDancing(CPed *pPed)
+void CPed::StopDancing()
 {
-    NetPedState *s = GetState(pPed);
+    PedSpecialState *s = GetState(this);
     if (!s)
         return;
     s->bDancing = false;
-    ResetInPlace(pPed);
+    ResetInPlace(this);
 }
 
-void NetPedProcessDancing(CPed *pPed, const CControllerState &pad)
+void CPed::ProcessDancing(const CControllerState &pad)
 {
-    NetPedState *s = GetState(pPed);
+    PedSpecialState *s = GetState(this);
     if (!s || !s->bDancing)
         return;
     int iStyle = s->iDanceStyle;
-    if (!NetPedHasNamedAnim(pPed))
-        NetApplyAnimation(pPed, s_szDanceLibs[iStyle], s_szDanceLoops[iStyle], 4.0f, true, false, false, false, 0);
+    if (!HasNamedAnim())
+        ApplyAnimation(s_szDanceLibs[iStyle], s_szDanceLoops[iStyle], 4.0f, true, false, false, false, 0);
     short sV = pad.LeftStickY, sH = pad.LeftStickX;
     int iMove;
     if (sV > 0)
@@ -306,8 +304,8 @@ void NetPedProcessDancing(CPed *pPed, const CControllerState &pad)
     if (s->iLastDanceMove == iMove)
         return;
     s->iLastDanceMove = iMove;
-    int iTable = iStyle == 3 ? 2 : (IsFemale(pPed) ? 0 : 1);
-    NetApplyAnimation(pPed, s_szDanceLibs[iStyle], s_szDanceMoves[iTable][iMove], 4.0f, false, false, false, false, 0);
+    int iTable = iStyle == 3 ? 2 : (IsFemale(this) ? 0 : 1);
+    ApplyAnimation(s_szDanceLibs[iStyle], s_szDanceMoves[iTable][iMove], 4.0f, false, false, false, false, 0);
 }
 
 // ---- bone pose overrides (cuffed / carry) ----
@@ -408,7 +406,7 @@ static void ApplyCuffedPose(CPed *pPed)
 // sa-mp's CPed::ProcessAnimationPose
 static void ProcessPedPose(CPed *pPed)
 {
-    NetPedState *s = GetState(pPed);
+    PedSpecialState *s = GetState(pPed);
     if (!s)
         return;
     if (s->bCuffed)
@@ -418,7 +416,7 @@ static void ProcessPedPose(CPed *pPed)
 }
 
 // sa-mp's CPlayerPool::ProcessPlayerPosesAndAccessories, the poses of every player ped
-void NetProcessPedPoses()
+void ProcessPedPoses()
 {
     CPlayerPool *pPlayerPool = pNetGame ? pNetGame->GetPlayerPool() : nullptr;
     if (!pPlayerPool)
@@ -453,9 +451,9 @@ static void PlayChuteAnim(CObject *pObj, const char *szAnim, float fBlend, bool 
 }
 
 // sa-mp's CPed::DestroyParachute: detach and delete the canopy
-void NetPedDestroyParachute(CPed *pPed)
+void CPed::DestroyParachute()
 {
-    NetPedState *s = GetState(pPed);
+    PedSpecialState *s = GetState(this);
     if (!s || !s->pChute)
         return;
     CObject *pObject = s->pChute;
@@ -471,7 +469,7 @@ void NetPedDestroyParachute(CPed *pPed)
 // sa-mp's CPed::OpenParachute: false when the canopy can't be created
 static bool OpenParachute(CPed *pPed)
 {
-    NetPedState *s = GetState(pPed);
+    PedSpecialState *s = GetState(pPed);
     if (!s)
         return false;
     if (s->pChute)
@@ -507,12 +505,12 @@ static bool OpenParachute(CPed *pPed)
 }
 
 // sa-mp's CPed::CheckParachuteWeapon: the canopy goes when the ped no longer holds the parachute
-void NetPedCheckParachuteWeapon(CPed *pPed)
+void CPed::CheckParachuteWeapon()
 {
-    NetPedState *s = GetState(pPed);
+    PedSpecialState *s = GetState(this);
     if (!s || !s->pChute)
         return;
-    if (pPed->GetWeapon()->m_eWeaponType == WEAPONTYPE_PARACHUTE)
+    if (GetWeapon()->m_eWeaponType == WEAPONTYPE_PARACHUTE)
         return;
     // COMMAND_DETACH_OBJECT and COMMAND_REMOVE_OBJECT_ELEGANTLY
     CObject *pObject = s->pChute;
@@ -528,19 +526,19 @@ void NetPedCheckParachuteWeapon(CPed *pPed)
 }
 
 // sa-mp's CPed::ProcessParachuteEvent: remote peds mirror the parachute anims on their canopy
-void NetPedProcessParachuteEvent(CPed *pPed, const char *szName)
+void CPed::ProcessParachuteEvent(const char *szName)
 {
-    if (!pPed || pPed->GetWeapon()->m_eWeaponType != WEAPONTYPE_PARACHUTE)
+    if (GetWeapon()->m_eWeaponType != WEAPONTYPE_PARACHUTE)
         return;
     if (!strcmp(szName, "PARA_OPEN"))
     {
-        if (!OpenParachute(pPed))
+        if (!OpenParachute(this))
             return;
         CPed *pLocal = GetLocalPed();
         if (!pLocal)
             return;
         static_assert(SOUND_PARACHUTE_OPEN == 1039, "parachute open sound id");
-        const CVector &vecPos = pPed->GetPosition();
+        const CVector &vecPos = GetPosition();
         const CVector &vecLocal = pLocal->GetPosition();
         CVector vecSound = (vecPos - vecLocal) * 0.1f + vecLocal;
         AudioEngine.ReportMissionAudioEvent(SOUND_PARACHUTE_OPEN, vecSound);
@@ -561,39 +559,39 @@ void NetPedProcessParachuteEvent(CPed *pPed, const char *szName)
         szAnim = "PARA_LAND_WATER_O";
         bLoop = false;
     }
-    if (szAnim && OpenParachute(pPed))
-        PlayChuteAnim(GetState(pPed)->pChute, szAnim, 1.0f, bLoop);
+    if (szAnim && OpenParachute(this))
+        PlayChuteAnim(GetState(this)->pChute, szAnim, 1.0f, bLoop);
 }
 
-bool NetPedIsCuffed(CPed *pPed)
+bool CPed::IsCuffed()
 {
-    NetPedState *s = GetState(pPed);
+    PedSpecialState *s = GetState(this);
     return s && s->bCuffed;
 }
 
-void NetPedSetCuffed(CPed *pPed, bool bOn)
+void CPed::SetCuffed(bool bOn)
 {
-    NetPedState *s = GetState(pPed);
+    PedSpecialState *s = GetState(this);
     if (s)
         s->bCuffed = bOn;
 }
 
-bool NetPedIsCarrying(CPed *pPed)
+bool CPed::IsCarrying()
 {
-    NetPedState *s = GetState(pPed);
+    PedSpecialState *s = GetState(this);
     return s && s->bCarry;
 }
 
-void NetPedSetCarrying(CPed *pPed, bool bOn)
+void CPed::SetCarrying(bool bOn)
 {
-    NetPedState *s = GetState(pPed);
+    PedSpecialState *s = GetState(this);
     if (s)
         s->bCarry = bOn;
 }
 
-void NetPedBlockInput(CPed *pPed, CControllerState &pad)
+void CPed::BlockInput(CControllerState &pad)
 {
-    NetPedState *s = GetState(pPed);
+    PedSpecialState *s = GetState(this);
     if (!s || (!s->bCuffed && !s->bCarry))
         return;
     pad.ButtonCross = 0;
@@ -603,94 +601,90 @@ void NetPedBlockInput(CPed *pPed, CControllerState &pad)
         pad.ShockButtonL = 0;
     }
     // both also keep the ped unarmed
-    if (pPed->GetWeapon()->m_eWeaponType != WEAPONTYPE_UNARMED)
-        pPed->SetCurrentWeapon(WEAPONTYPE_UNARMED);
+    if (GetWeapon()->m_eWeaponType != WEAPONTYPE_UNARMED)
+        SetCurrentWeapon(WEAPONTYPE_UNARMED);
 }
 
-bool NetPedHasJetpack(CPed *pPed)
+bool CPed::HasJetpack()
 {
-    return pPed && pPed->GetPedIntelligence()->GetTaskJetPack() != nullptr;
+    return GetPedIntelligence()->GetTaskJetPack() != nullptr;
 }
 
-void NetPedSetJetpack(CPed *pPed, bool bOn)
+void CPed::SetJetpack(bool bOn)
 {
-    if (!pPed || pPed->m_nPedFlags.bInVehicle)
+    if (m_nPedFlags.bInVehicle)
         return;
-    CPedIntelligence *pIntel = pPed->GetPedIntelligence();
+    CPedIntelligence *pIntel = GetPedIntelligence();
     if (bOn && !pIntel->GetTaskJetPack())
         pIntel->AddTaskPrimary(new CTaskSimpleJetPack(nullptr, 10.0f, 0, nullptr), false);
     else if (!bOn && pIntel->GetTaskJetPack())
-        pIntel->GetTaskJetPack()->DropJetPack(pPed);
+        pIntel->GetTaskJetPack()->DropJetPack(this);
 }
 
-bool NetPedUsingCellphone(CPed *pPed)
+bool CPed::UsingCellphone()
 {
-    return pPed && pPed->GetPedIntelligence()->FindTaskPrimaryByType(CTaskTypes::TASK_COMPLEX_USE_MOBILE_PHONE);
+    return GetPedIntelligence()->FindTaskPrimaryByType(CTaskTypes::TASK_COMPLEX_USE_MOBILE_PHONE);
 }
 
-void NetPedSetCellphone(CPed *pPed, bool bOn)
+void CPed::SetCellphone(bool bOn)
 {
-    if (!pPed)
-        return;
-    CPedIntelligence *pIntel = pPed->GetPedIntelligence();
-    if (bOn && !NetPedUsingCellphone(pPed))
+    CPedIntelligence *pIntel = GetPedIntelligence();
+    if (bOn && !UsingCellphone())
         pIntel->AddTaskPrimary(new CTaskComplexUseMobilePhone(-1), false);
-    else if (!bOn && NetPedUsingCellphone(pPed))
+    else if (!bOn && UsingCellphone())
         pIntel->AddTaskPrimary(nullptr, true);
 }
 
-bool NetPedHandsUp(CPed *pPed)
+bool CPed::HasHandsUp()
 {
-    return pPed && pPed->GetPedIntelligence()->FindTaskPrimaryByType(CTaskTypes::TASK_SIMPLE_HANDS_UP);
+    return GetPedIntelligence()->FindTaskPrimaryByType(CTaskTypes::TASK_SIMPLE_HANDS_UP);
 }
 
-void NetPedSetHandsUp(CPed *pPed, bool bOn)
+void CPed::SetHandsUp(bool bOn)
 {
-    if (!pPed || pPed->m_nPedFlags.bInVehicle)
+    if (m_nPedFlags.bInVehicle)
         return;
-    CPedIntelligence *pIntel = pPed->GetPedIntelligence();
-    if (bOn && !NetPedHandsUp(pPed))
+    CPedIntelligence *pIntel = GetPedIntelligence();
+    if (bOn && !HasHandsUp())
         pIntel->AddTaskPrimary(new CTaskSimpleHandsUp(-1), false);
-    else if (!bOn && NetPedHandsUp(pPed))
-        ResetInPlace(pPed);
+    else if (!bOn && HasHandsUp())
+        ResetInPlace(this);
 }
 
-bool NetPedHasDriveBy(CPed *pPed)
+bool CPed::HasDriveBy()
 {
-    if (!pPed)
-        return false;
-    CTask *pTask = pPed->GetPedIntelligence()->GetTaskManager().GetTask(TASK_PRIORITY_PRIMARY);
+    CTask *pTask = GetPedIntelligence()->GetTaskManager().GetTask(TASK_PRIORITY_PRIMARY);
     return pTask && pTask->GetTaskType() == CTaskTypes::TASK_SIMPLE_GANG_DRIVEBY;
 }
 
-bool NetPedStartDriveBy(CPed *pPed)
+bool CPed::StartDriveBy()
 {
-    if (!pPed || !pPed->m_nPedFlags.bInVehicle || !pPed->m_pMyVehicle)
+    if (!m_nPedFlags.bInVehicle || !m_pMyVehicle)
         return false;
-    eWeaponType eType = pPed->GetWeapon()->m_eWeaponType;
+    eWeaponType eType = GetWeapon()->m_eWeaponType;
     if (eType == WEAPONTYPE_PARACHUTE)
     {
-        pPed->SetCurrentWeapon(WEAPONTYPE_UNARMED);
+        SetCurrentWeapon(WEAPONTYPE_UNARMED);
         return false;
     }
-    pPed->SetCurrentWeapon(eType);
+    SetCurrentWeapon(eType);
     CVector vecTarget(0.0f, 0.0f, 0.0f);
     CTaskSimpleGangDriveBy *pTask =
         new CTaskSimpleGangDriveBy(nullptr, &vecTarget, 300.0f, 20, DRIVEBY_AI_ALL_DIRN, true);
     pTask->SetFromScriptCommand(true);
-    pPed->GetPedIntelligence()->GetTaskManager().SetTask(pTask, TASK_PRIORITY_PRIMARY, false);
+    GetPedIntelligence()->GetTaskManager().SetTask(pTask, TASK_PRIORITY_PRIMARY, false);
     return true;
 }
 
-void NetPedStopDriveBy(CPed *pPed)
+void CPed::StopDriveBy()
 {
-    if (NetPedHasDriveBy(pPed))
-        pPed->GetPedIntelligence()->GetTaskManager().SetTask(nullptr, TASK_PRIORITY_PRIMARY, false);
+    if (HasDriveBy())
+        GetPedIntelligence()->GetTaskManager().SetTask(nullptr, TASK_PRIORITY_PRIMARY, false);
 }
 
-void NetPedProcessHead(CPed *pPed, const CVector &vecAimFront, int iTime)
+void CPed::ProcessHead(const CVector &vecAimFront, int iTime)
 {
-    NetPedState *s = GetState(pPed);
+    PedSpecialState *s = GetState(this);
     if (!s || s->iStuffType || !g_bHeadMove)
         return;
     DWORD dwNow = NetGetTickCount();
@@ -702,27 +696,25 @@ void NetPedProcessHead(CPed *pPed, const CVector &vecAimFront, int iTime)
     if (dwNow - s->dwHeadTaskTick > 200)
     {
         s->dwHeadTaskTick = dwNow;
-        CVector vecTarget = pPed->GetPosition() + s->vecHeadDir;
+        CVector vecTarget = GetPosition() + s->vecHeadDir;
         RwV3d target = {vecTarget.x, vecTarget.y, vecTarget.z};
         char szID[] = "FollowPedSA";
-        g_ikChainMan.LookAt(szID, pPed, nullptr, iTime, -1, &target, false, 0.1f, 500, 3, false);
+        g_ikChainMan.LookAt(szID, this, nullptr, iTime, -1, &target, false, 0.1f, 500, 3, false);
     }
 }
 
-void NetPedSetFightingStyle(CPed *pPed, int iStyle)
+void CPed::SetFightingStyle(int iStyle)
 {
-    if (!pPed)
-        return;
-    pPed->m_nExtraMeleeCombo = (uint8)iStyle;
-    pPed->m_nExtraMeleeComboFlags = 6;
+    m_nExtraMeleeCombo = (uint8)iStyle;
+    m_nExtraMeleeComboFlags = 6;
 }
 
-DWORD NetGetDrunkLevel()
+DWORD GetDrunkLevel()
 {
     return s_dwDrunkLevel;
 }
 
-void NetSetDrunkLevel(DWORD dwLevel)
+void SetDrunkLevel(DWORD dwLevel)
 {
     s_dwDrunkLevel = dwLevel;
 }
@@ -739,7 +731,7 @@ static void SetDrunkShake(int iShake)
         CMBlur::ClearDrunkBlur();
 }
 
-void NetProcessDrunk(CPed *pPed)
+void ProcessDrunk(CPed *pPed)
 {
     int iLevel = (int)s_dwDrunkLevel;
     if (iLevel <= 2000)
@@ -784,22 +776,22 @@ void NetProcessDrunk(CPed *pPed)
     s_dwDrunkLevel--;
 }
 
-void NetPedSetWeaponSkill(CPed *pPed, int iSkill, WORD wValue)
+void CPed::SetWeaponSkillLevel(int iSkill, WORD wValue)
 {
-    if (iSkill < 0 || iSkill >= NET_NUM_WEAPON_SKILLS)
+    if (iSkill < 0 || iSkill >= NUM_WEAPON_SKILLS)
         return;
-    if (pPed == GetLocalPed())
+    if (this == GetLocalPed())
     {
         CStats::StatTypesFloat[WEAPONTYPE_PISTOL_SKILL + iSkill] = (float)wValue;  // sa-mp writes the stat directly
         return;
     }
-    NetPedState *s = GetState(pPed);
+    PedSpecialState *s = GetState(this);
     if (!s)
         return;
     if (!s->bHasSkills)
     {
         // skills never sent keep the local ones, as sa-mp's per player copy starts from them
-        for (int i = 0; i < NET_NUM_WEAPON_SKILLS; i++)
+        for (int i = 0; i < NUM_WEAPON_SKILLS; i++)
             s->fSkills[i] = CStats::GetStatValue(WEAPONTYPE_PISTOL_SKILL + i);
         s->bHasSkills = true;
     }
@@ -809,22 +801,22 @@ void NetPedSetWeaponSkill(CPed *pPed, int iSkill, WORD wValue)
 bool NetHook_PedWeaponSkillStat(CPed *pPed, int iStatIndex, float *pfValue)
 {
     int iSkill = iStatIndex - WEAPONTYPE_PISTOL_SKILL;
-    if (iSkill < 0 || iSkill >= NET_NUM_WEAPON_SKILLS || pPed == GetLocalPed())
+    if (iSkill < 0 || iSkill >= NUM_WEAPON_SKILLS || pPed == GetLocalPed())
         return false;
-    NetPedState *s = GetState(pPed);
+    PedSpecialState *s = GetState(pPed);
     if (!s || !s->bHasSkills)
         return false;
     *pfValue = s->fSkills[iSkill];
     return true;
 }
 
-void NetPedResetState(CPed *pPed)
+void CPed::ResetSpecialState()
 {
-    NetPedState *s = GetState(pPed);
+    PedSpecialState *s = GetState(this);
     if (!s)
         return;
-    NetPedDropStuff(pPed);
-    NetPedDestroyParachute(pPed);
+    DropStuff();
+    DestroyParachute();
     if (s->pPissFx)
     {
         s->pPissFx->Kill();

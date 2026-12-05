@@ -8,12 +8,12 @@
 #include "remoteplayer.h"
 #include "vehiclepool.h"
 #include "objectpool.h"
-#include "pedattachments.h"
+#include "../Peds/PedAttachments.h"
 #include "actorpool.h"
 #include "../GUI/guiinterface.h"
 #include "../GUI/DXUT/guibase.h"
-#include "netanims.h"
-#include "netpedstate.h"
+#include "../Animation/PedAnims.h"
+#include "../Peds/PedSpecialActions.h"
 
 #include "../Core/World.h"
 #include "../Core/Pad.h"
@@ -388,15 +388,15 @@ BYTE CLocalPlayer::GetSpecialAction()
         return SPECIAL_ACTION_NONE;
     CPedIntelligence *pIntel = pPed->GetPedIntelligence();
 
-    if (NetPedHasJetpack(pPed))
+    if (pPed->HasJetpack())
         return SPECIAL_ACTION_USEJETPACK;
-    if (NetPedIsDancing(pPed))
-        return (BYTE)(SPECIAL_ACTION_DANCE1 + NetPedGetDanceStyle(pPed));
-    if (NetPedHandsUp(pPed))
+    if (pPed->IsDancing())
+        return (BYTE)(SPECIAL_ACTION_DANCE1 + pPed->GetDanceStyle());
+    if (pPed->HasHandsUp())
         return SPECIAL_ACTION_HANDSUP;
-    if (NetPedUsingCellphone(pPed) || pPed->m_nPedFlags.bUsingMobilePhone)
+    if (pPed->UsingCellphone() || pPed->m_nPedFlags.bUsingMobilePhone)
         return SPECIAL_ACTION_USECELLPHONE;
-    if (NetPedIsUrinating(pPed))
+    if (pPed->IsUrinating())
         return SPECIAL_ACTION_URINATE;
     if (pPed->m_nPedFlags.bIsDucking)
         return SPECIAL_ACTION_DUCK;
@@ -412,20 +412,20 @@ BYTE CLocalPlayer::GetSpecialAction()
             return SPECIAL_ACTION_EXIT_VEHICLE;
     }
 
-    switch (NetPedGetStuff(pPed))
+    switch (pPed->GetStuff())
     {
-    case NET_STUFF_BEER:
+    case STUFF_BEER:
         return SPECIAL_ACTION_DRINK_BEER;
-    case NET_STUFF_WINE:
+    case STUFF_WINE:
         return SPECIAL_ACTION_DRINK_WINE;
-    case NET_STUFF_SPRUNK:
+    case STUFF_SPRUNK:
         return SPECIAL_ACTION_DRINK_SPRUNK;
-    case NET_STUFF_CIGAR:
+    case STUFF_CIGAR:
         return SPECIAL_ACTION_SMOKE_CIGGY;
     }
-    if (NetPedIsCuffed(pPed))
+    if (pPed->IsCuffed())
         return SPECIAL_ACTION_CUFFED;
-    if (NetPedIsCarrying(pPed))
+    if (pPed->IsCarrying())
         return SPECIAL_ACTION_CARRY;
     return SPECIAL_ACTION_NONE;
 }
@@ -440,63 +440,63 @@ void CLocalPlayer::ApplySpecialAction(BYTE byteSpecialAction)
     switch (byteSpecialAction)
     {
     case SPECIAL_ACTION_NONE:
-        if (NetPedIsDancing(pPed))
-            NetPedStopDancing(pPed);
-        if (NetPedUsingCellphone(pPed))
-            NetPedSetCellphone(pPed, false);
-        if (NetPedIsUrinating(pPed))
-            NetPedStopUrinating(pPed);
-        if (NetPedGetStuff(pPed))
-            NetPedDropStuff(pPed);
-        if (NetPedHasJetpack(pPed))
-            NetPedSetJetpack(pPed, false);
-        NetPedSetCuffed(pPed, false);
-        NetPedSetCarrying(pPed, false);
+        if (pPed->IsDancing())
+            pPed->StopDancing();
+        if (pPed->UsingCellphone())
+            pPed->SetCellphone(false);
+        if (pPed->IsUrinating())
+            pPed->StopUrinating();
+        if (pPed->GetStuff())
+            pPed->DropStuff();
+        if (pPed->HasJetpack())
+            pPed->SetJetpack(false);
+        pPed->SetCuffed(false);
+        pPed->SetCarrying(false);
         break;
     case SPECIAL_ACTION_USEJETPACK:
-        NetPedSetJetpack(pPed, true);
+        pPed->SetJetpack(true);
         break;
     case SPECIAL_ACTION_DANCE1:
     case SPECIAL_ACTION_DANCE2:
     case SPECIAL_ACTION_DANCE3:
     case SPECIAL_ACTION_DANCE4:
-        NetPedStartDancing(pPed, byteSpecialAction - SPECIAL_ACTION_DANCE1, true);
+        pPed->StartDancing(byteSpecialAction - SPECIAL_ACTION_DANCE1, true);
         break;
     case SPECIAL_ACTION_HANDSUP:
-        NetPedSetHandsUp(pPed, true);
+        pPed->SetHandsUp(true);
         break;
     case SPECIAL_ACTION_USECELLPHONE:
         if (!bInVehicle)
-            NetPedSetCellphone(pPed, true);
+            pPed->SetCellphone(true);
         break;
     case SPECIAL_ACTION_STOPUSECELLPHONE:
-        NetPedSetCellphone(pPed, false);
+        pPed->SetCellphone(false);
         break;
     case SPECIAL_ACTION_DRINK_BEER:
         if (!bInVehicle)
-            NetPedGiveStuff(pPed, NET_STUFF_BEER);
+            pPed->GiveStuff(STUFF_BEER);
         break;
     case SPECIAL_ACTION_SMOKE_CIGGY:
         if (!bInVehicle)
-            NetPedGiveStuff(pPed, NET_STUFF_CIGAR);
+            pPed->GiveStuff(STUFF_CIGAR);
         break;
     case SPECIAL_ACTION_DRINK_WINE:
         if (!bInVehicle)
-            NetPedGiveStuff(pPed, NET_STUFF_WINE);
+            pPed->GiveStuff(STUFF_WINE);
         break;
     case SPECIAL_ACTION_DRINK_SPRUNK:
         if (!bInVehicle)
-            NetPedGiveStuff(pPed, NET_STUFF_SPRUNK);
+            pPed->GiveStuff(STUFF_SPRUNK);
         break;
     case SPECIAL_ACTION_CUFFED:
-        NetPedSetCuffed(pPed, true);
+        pPed->SetCuffed(true);
         break;
     case SPECIAL_ACTION_CARRY:
-        NetPedSetCarrying(pPed, true);
+        pPed->SetCarrying(true);
         break;
     case SPECIAL_ACTION_URINATE:
         if (!bInVehicle)
-            NetPedStartUrinating(pPed, true);
+            pPed->StartUrinating(true);
         break;
     }
     m_byteSpecialAction = byteSpecialAction;
@@ -511,22 +511,22 @@ void CLocalPlayer::ProcessSpecialActions()
     const CControllerState &pad = CPad::GetPad(0)->NewState;
     bool bTriangle = pad.ButtonTriangle != 0;
     bool bInVehicle = pPed->m_nPedFlags.bInVehicle;
-    if (NetPedIsDancing(pPed))
+    if (pPed->IsDancing())
     {
-        NetPedProcessDancing(pPed, pad);
+        pPed->ProcessDancing(pad);
         if (bTriangle || bInVehicle)
-            NetPedStopDancing(pPed);
+            pPed->StopDancing();
     }
-    if (NetPedHandsUp(pPed) && bTriangle)
-        NetPedSetHandsUp(pPed, false);
-    if (NetPedIsUrinating(pPed) && (bTriangle || bInVehicle))
-        NetPedStopUrinating(pPed);
-    if (NetPedGetStuff(pPed))
+    if (pPed->HasHandsUp() && bTriangle)
+        pPed->SetHandsUp(false);
+    if (pPed->IsUrinating() && (bTriangle || bInVehicle))
+        pPed->StopUrinating();
+    if (pPed->GetStuff())
     {
         if (!bTriangle && !bInVehicle)
-            NetPedApplyStuff(pPed, true, pad.ButtonCircle != 0);
+            pPed->ApplyStuff(true, pad.ButtonCircle != 0);
         else
-            NetPedDropStuff(pPed);
+            pPed->DropStuff();
     }
 }
 
@@ -691,7 +691,7 @@ void CLocalPlayer::SendPassengerFullSyncData()
     PASSENGER_SYNC_DATA psSync;
     memset(&psSync, 0, sizeof(psSync));
     psSync.VehicleID = wVehicleID;
-    psSync.SetSeatFlags(GetPassengerSeat(pVehicle), m_bPassengerDriveByMode, NetPedIsCuffed(pPed));
+    psSync.SetSeatFlags(GetPassengerSeat(pVehicle), m_bPassengerDriveByMode, pPed->IsCuffed());
     psSync.byteCurrentWeapon = (BYTE)(GetAim() << 6) | ((BYTE)pPed->GetWeapon()->m_eWeaponType & 0x3F);
     psSync.bytePlayerHealth = PackFloat(pPed->m_nHealth);
     psSync.bytePlayerArmour = PackFloat(pPed->m_nArmour);
@@ -871,7 +871,7 @@ void CLocalPlayer::SendStatsUpdate()
 {
     RakNet::BitStream bs;
     int iMoney = CWorld::Players[0].Score;
-    DWORD dwDrunk = NetGetDrunkLevel();
+    DWORD dwDrunk = GetDrunkLevel();
     bs.Write((BYTE)ID_NET_STATS_UPDATE);
     bs.Write(iMoney);
     bs.Write(dwDrunk);
@@ -1332,8 +1332,8 @@ bool CLocalPlayer::Spawn()
     #pragma todo("sa-mp loads the world around the spawn first (CGame::RefreshRenderer)")
     // sa-mp's CPed::SetSpawnInfo (opcode 016c): the engine's death restart puts the ped back here
     CRestart::AddHospitalRestartPoint(m_SpawnInfo.vecPos, m_SpawnInfo.fRotation, 0);
-    if (NetPedIsCuffed(pPed))
-        NetPedSetCuffed(pPed, false);
+    if (pPed->IsCuffed())
+        pPed->SetCuffed(false);
 
     pPed->SetSkin(m_SpawnInfo.iSkin);
     pPed->ClearWeapons();
@@ -1341,7 +1341,7 @@ bool CLocalPlayer::Spawn()
     pPed->LastDamagedWeaponType = (int8)255;
     pPed->pLastDamageEntity = nullptr;
     ApplySpecialAction(SPECIAL_ACTION_NONE);
-    NetPedResetState(pPed);
+    pPed->ResetSpecialState();
     m_pSurfingEntity = nullptr;
     m_byteSurfMode = 0;
     m_wSurfingID = INVALID_VEHICLE_ID;
@@ -1982,8 +1982,8 @@ bool CLocalPlayer::Process()
             m_dwSpectateID = 0xFFFFFFFF;
             m_bSpectateProcessed = false;
             #pragma todo("sa-mp stops dancing, cellphone and urinating and drops held stuff here")
-            NetSetDrunkLevel(0);
-            NetProcessDrunk(pPed);
+            SetDrunkLevel(0);
+            ProcessDrunk(pPed);
             SetPlayerControllable(true);
             m_bInRCMode = false;
             if (pPed->m_nPedFlags.bInVehicle && pPed->m_pMyVehicle && !IsPassenger(pPed))
@@ -2002,10 +2002,10 @@ bool CLocalPlayer::Process()
         if (m_byteSpecialAction == SPECIAL_ACTION_USEJETPACK && !pPed->GetPedIntelligence()->GetTaskJetPack())
             m_byteSpecialAction = SPECIAL_ACTION_NONE;
         ProcessSpecialActions();
-        NetProcessDrunk(pPed);
+        ProcessDrunk(pPed);
 
         // latch the packed animation until one onfoot packet carried it
-        DWORD dwAnim = NetGetPackedAnimation(pPed);
+        DWORD dwAnim = pPed->GetPackedAnimation();
         if (dwAnim)
         {
             m_dwAnimation = dwAnim;
@@ -2020,7 +2020,7 @@ bool CLocalPlayer::Process()
             m_dwTrainCamTick = 0;
         }
         if (!m_bIsSpectating)
-            NetPedProcessHead(pPed, TheCamera.Cams[0].Front, 2000);
+            pPed->ProcessHead(TheCamera.Cams[0].Front, 2000);
 
         // server's zone names flag, once the spawn delay is over
         if ((int)dwNow >= (int)m_dwZoneDisplayTick)
@@ -2085,14 +2085,14 @@ bool CLocalPlayer::Process()
             CWeapon *pWeapon = pPed->GetWeapon();
             if (!m_bPassengerDriveByMode)
             {
-                if (CPad::GetPad(0)->NewState.ShockButtonL && NetPedStartDriveBy(pPed))
+                if (CPad::GetPad(0)->NewState.ShockButtonL && pPed->StartDriveBy())
                     m_bPassengerDriveByMode = true;
             }
             else if (pWeapon->m_eWeaponType == WEAPONTYPE_UNARMED ||
                      ((int)pWeapon->m_eWeaponType > 15 && pWeapon->m_eWeaponType != WEAPONTYPE_PARACHUTE &&
                       pWeapon->m_nAmmoTotal == 0))
             {
-                NetPedStopDriveBy(pPed);
+                pPed->StopDriveBy();
                 m_bPassengerDriveByMode = false;
             }
             if (dwNow - m_dwLastSendTick > (DWORD)GetOptimumInCarSendRate())
@@ -2137,10 +2137,10 @@ bool CLocalPlayer::Process()
         }
     }
 
-    if (!m_bIsActive && NetGetDrunkLevel() > 0)
+    if (!m_bIsActive && GetDrunkLevel() > 0)
     {
-        NetSetDrunkLevel(0);
-        NetProcessDrunk(pPed);
+        SetDrunkLevel(0);
+        ProcessDrunk(pPed);
     }
 
     if (m_bIsSpectating && !m_bIsActive)
@@ -2163,9 +2163,9 @@ bool CLocalPlayer::Process()
     if (m_bIsWasted && pPed->GetPedState() != PED_DIE && pPed->GetPedState() != PED_DEAD)
     {
         // as sa-mp, attached objects go once the engine has restarted the dead player
-        NetPlayerRemoveAllAttachedObjects(pNetGame->GetPlayerPool()->GetLocalPlayerID());
-        if (NetPedIsCuffed(pPed))
-            NetPedSetCuffed(pPed, false);
+        PlayerRemoveAllAttachedObjects(pNetGame->GetPlayerPool()->GetLocalPlayerID());
+        if (pPed->IsCuffed())
+            pPed->SetCuffed(false);
         if (m_bClearedToSpawn && !m_bWantsAnotherClass && pNetGame->GetGameState() == GAMESTATE_CONNECTED)
         {
             // still wasted until the engine has restored the health
@@ -2256,7 +2256,7 @@ bool CLocalPlayer::OnPedDamage(CPed *pVictim, CEntity *pAttacker, int iWeapon, f
     return false;
 }
 
-// sa-mp's CLocalPlayer::SendBullet, from the local shot's line of sight (netshots.cpp)
+// sa-mp's CLocalPlayer::SendBullet, from the local shot's line of sight (Weapons/PedShots.cpp)
 void CLocalPlayer::SendBullet(CEntity *pEntity, const CVector &vecOrigin, const CVector &vecTarget, CVector vecOffset)
 {
     CPlayerPed *pPed = GetPed();
@@ -2315,7 +2315,7 @@ bool NetHook_LocalPlayerEnterVehicle(CVehicle *pVehicle, bool bPassenger)
         return false;
     if (pVehicle->GetModelIndex() == MODEL_NO_ENTRY)
         return false;
-    if (pLocal->GetPed() && NetPedIsCuffed(pLocal->GetPed()))
+    if (pLocal->GetPed() && pLocal->GetPed()->IsCuffed())
         return false;
     #pragma todo("sa-mp also refuses while carrying and when the driver's ped type is not PLAYER1")
     if (pVehicle->pDriver && !bPassenger)

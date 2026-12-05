@@ -9,14 +9,14 @@
 #include "gangzonepool.h"
 #include "menupool.h"
 #include "actorpool.h"
-#include "pedattachments.h"
-#include "audiostream.h"
+#include "../Peds/PedAttachments.h"
+#include "../Audio/AudioStream.h"
 #include "../ModelInfo/ModelUtil.h"
 #include "../Peds/PlayerSlots.h"
 #include "../Core/ScriptCamera.h"
 #include "../Buildings/RemovedBuildings.h"
 #include "../GUI/guiinterface.h"
-#include "netpedstate.h"
+#include "../Peds/PedSpecialActions.h"
 
 #include <StringCompressor.h>
 
@@ -295,8 +295,8 @@ static void ScrSetPlayerDrunkLevel(RPCParameters *rpcParams)
     SCRIPT_BS;
     DWORD dwLevel;
     bsData.Read(dwLevel);
-    // the local player's drunk level drives visuals and steering (NetProcessDrunk)
-    NetSetDrunkLevel(dwLevel);
+    // the local player's drunk level drives visuals and steering (ProcessDrunk)
+    SetDrunkLevel(dwLevel);
 }
 
 static void ScrSetPlayerDrunkVisuals(RPCParameters *rpcParams)
@@ -528,10 +528,10 @@ static void ScrSetPlayerAttachedObject(RPCParameters *rpcParams)
     {
         if (!bsData.Read((char *)&info, sizeof(info)))
             return;
-        NetPlayerAttachObject(wPlayerID, iIndex, &info);
+        PlayerAttachObject(wPlayerID, iIndex, &info);
     }
     else
-        NetPlayerRemoveAttachedObject(wPlayerID, iIndex);
+        PlayerRemoveAttachedObject(wPlayerID, iIndex);
 }
 
 static void ScrRemoveBuilding(RPCParameters *rpcParams)
@@ -582,12 +582,12 @@ static void ScrPlayAudioStream(RPCParameters *rpcParams)
     bsData.Read(fRadius);
     // a whole byte on the wire (sa-mp's ReadBits 8), not a bool bit
     bsData.Read(byteUsePos);
-    NetAudioStreamPlay(szURL, vecPos, fRadius, byteUsePos != 0);
+    AudioStreamPlay(szURL, vecPos, fRadius, byteUsePos != 0);
 }
 
 static void ScrStopAudioStream(RPCParameters *rpcParams)
 {
-    NetAudioStreamStop(false);
+    AudioStreamStop(false);
 }
 
 static void ScrApplyAnimation(RPCParameters *rpcParams)

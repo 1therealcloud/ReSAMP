@@ -1,12 +1,12 @@
-#include "netanims.h"
-#include "netpedstate.h"
-#include "nethooks.h"
+#include "PedAnims.h"
+#include "../Peds/PedSpecialActions.h"
+#include "../Network/nethooks.h"
 #include "../Peds/PlayerSlots.h"
 #include "../Core/KeyGen.h"
-#include "../Animation/AnimBlendHierarchy.h"
+#include "AnimBlendHierarchy.h"
 #include "../Peds/PlayerPed.h"
-#include "../Animation/AnimBlendAssociation.h"
-#include "../Animation/AnimManager.h"
+#include "AnimBlendAssociation.h"
+#include "AnimManager.h"
 #include "../Peds/Ped.h"
 #include "../Peds/PedIntelligence.h"
 #include "../Renderer/Streaming.h"
@@ -16,7 +16,7 @@
 #include <stdio.h>
 #include <string.h>
 
-static const char s_szAnimationNames[NET_NUM_ANIMATIONS][36] = {
+static const char s_szAnimationNames[NUM_SAMP_ANIMATIONS][36] = {
     "AIRPORT:THRW_BARL_THRW",
     "ATTRACTORS:STEPSIT_IN",
     "ATTRACTORS:STEPSIT_LOOP",
@@ -1830,22 +1830,22 @@ static const char s_szAnimationNames[NET_NUM_ANIMATIONS][36] = {
     "RUNNINGMAN:DANCE_LOOP",
     "SAMP:FISHINGIDLE"};
 
-WORD NetFindAnimation(const char *szLibrary, const char *szName)
+WORD FindAnimation(const char *szLibrary, const char *szName)
 {
     if (!szLibrary || !szName || strlen(szLibrary) + strlen(szName) > 36)
         return 0xffff;
     char szCombined[40];
     _snprintf_s(szCombined, sizeof(szCombined), _TRUNCATE, "%s:%s", szLibrary, szName);
     _strupr_s(szCombined);
-    for (int i = 0; i < NET_NUM_ANIMATIONS; i++)
+    for (int i = 0; i < NUM_SAMP_ANIMATIONS; i++)
         if (!strcmp(szCombined, s_szAnimationNames[i]))
             return (WORD)(i + 1);
     return 0xffff;
 }
 
-const char *NetGetAnimationName(short sIndex)
+const char *GetAnimationName(short sIndex)
 {
-    if (sIndex < 1 || sIndex > NET_NUM_ANIMATIONS)
+    if (sIndex < 1 || sIndex > NUM_SAMP_ANIMATIONS)
         return nullptr;
     return s_szAnimationNames[sIndex - 1];
 }
@@ -1855,7 +1855,7 @@ static int s_iQueuedGroup;
 static int s_iQueuedAnim;
 static float s_fQueuedDelta;
 static bool s_bHaveQueued;
-static DWORD s_dwAnimKeys[NET_NUM_ANIMATIONS];
+static DWORD s_dwAnimKeys[NUM_SAMP_ANIMATIONS];
 static bool s_bKeysReady;
 
 void NetHook_PedAnimationQueued(RpClump *pClump, int iGroup, int iAnim, float fDelta)
@@ -1878,14 +1878,14 @@ static WORD FindAnimationByKey(DWORD dwKey)
 {
     if (!s_bKeysReady)
     {
-        for (int i = 0; i < NET_NUM_ANIMATIONS; i++)
+        for (int i = 0; i < NUM_SAMP_ANIMATIONS; i++)
         {
             const char *szSep = strchr(s_szAnimationNames[i], ':');
             s_dwAnimKeys[i] = szSep ? CKeyGen::GetUppercaseKey(szSep + 1) : 0;
         }
         s_bKeysReady = true;
     }
-    for (int i = 0; i < NET_NUM_ANIMATIONS; i++)
+    for (int i = 0; i < NUM_SAMP_ANIMATIONS; i++)
         if (s_dwAnimKeys[i] == dwKey)
             return (WORD)(i + 1);
     return 0xffff;
@@ -1903,18 +1903,18 @@ static DWORD PackQueuedAnimation()
     return (DWORD)(int)sIndex | ((0xffff8000u | (DWORD)byteSpeed) << 16);
 }
 
-DWORD NetGetPackedAnimation(CPed *pPed)
+DWORD CPed::GetPackedAnimation()
 {
-    if (!pPed || !pPed->GetRwObject())
+    if (!GetRwObject())
         return 0;
     // sa-mp walks the primary task chain for a named anim
-    CTask *pTask = pPed->GetPedIntelligence()->GetTaskManager().GetTask(TASK_PRIORITY_PRIMARY);
+    CTask *pTask = GetPedIntelligence()->GetTaskManager().GetTask(TASK_PRIORITY_PRIMARY);
     while (pTask && pTask->GetTaskType() != CTaskTypes::TASK_SIMPLE_NAMED_ANIM)
         pTask = pTask->GetSubTask();
     if (!pTask)
-        return pPed == GetLocalPed() ? PackQueuedAnimation() : 0;
+        return this == GetLocalPed() ? PackQueuedAnimation() : 0;
     CTaskSimpleRunNamedAnim *pAnim = (CTaskSimpleRunNamedAnim *)pTask;
-    WORD wIndex = NetFindAnimation(pAnim->GetAnimGroupName(), pAnim->GetAnimName());
+    WORD wIndex = FindAnimation(pAnim->GetAnimGroupName(), pAnim->GetAnimName());
     BYTE byteSpeed = (BYTE)(int)pAnim->GetRawBlendDelta();
     DWORD dwFlags = (DWORD)pAnim->GetAnimFlags();
     int iTime = pAnim->GetAnimTime();
@@ -1926,11 +1926,11 @@ DWORD NetGetPackedAnimation(CPed *pPed)
     return (DWORD)(int)(short)wIndex | ((DWORD)byteSpeed << 16) | (dwPacked << 24);
 }
 
-void NetApplyPackedAnimation(CPed *pPed, DWORD dwPacked)
+void CPed::ApplyPackedAnimation(DWORD dwPacked)
 {
-    if (!pPed || !pPed->GetRwObject())
+    if (!GetRwObject())
         return;
-    const char *szCombined = NetGetAnimationName((short)dwPacked);
+    const char *szCombined = GetAnimationName((short)dwPacked);
     if (!szCombined)
         return;
     const char *szSep = strchr(szCombined, ':');
@@ -1952,15 +1952,15 @@ void NetApplyPackedAnimation(CPed *pPed, DWORD dwPacked)
     bool bFreeze = ((dwFlags >> 3) & 1) != 0;
     DWORD dwDirection = (dwFlags >> 4) & 3;
     int iTime = dwDirection == 2 ? 1 : (dwDirection == 1 ? -1 : 0);
-    NetApplyAnimation(pPed, szLibrary, szName, fDelta, bLoop, bLockX, bLockY, bFreeze, iTime);
+    ApplyAnimation(szLibrary, szName, fDelta, bLoop, bLockX, bLockY, bFreeze, iTime);
     if (!memcmp(szLibrary, "PARACHUTE", 10))
-        NetPedProcessParachuteEvent(pPed, szName);
+        ProcessParachuteEvent(szName);
 }
 
-void NetApplyAnimation(CPed *pPed, const char *szLibrary, const char *szName, float fDelta, bool bLoop, bool bLockX,
-                       bool bLockY, bool bFreeze, int iTime)
+void CPed::ApplyAnimation(const char *szLibrary, const char *szName, float fDelta, bool bLoop, bool bLockX,
+                          bool bLockY, bool bFreeze, int iTime)
 {
-    if (!pPed || !pPed->GetRwObject() || !szLibrary || !szName)
+    if (!GetRwObject() || !szLibrary || !szName)
         return;
     if (!_stricmp(szLibrary, "SEX"))
         return;
@@ -1992,5 +1992,5 @@ void NetApplyAnimation(CPed *pPed, const char *szLibrary, const char *szName, fl
         flags |= ABA_FLAG_ISFINISHAUTOREMOVE;
     CTask *pTask = new CTaskSimpleRunNamedAnim(szName, szLibrary, flags, fDelta, iTime > 0 ? iTime : -1, true, false,
                                                false, false);
-    pPed->GetPedIntelligence()->GetTaskManager().SetTask(pTask, TASK_PRIORITY_PRIMARY, false);
+    GetPedIntelligence()->GetTaskManager().SetTask(pTask, TASK_PRIORITY_PRIMARY, false);
 }

@@ -1,6 +1,6 @@
 #pragma once
 
-#include "netgame.h"
+#include "../Network/netgame.h"
 
 class CObject;
 class CMatrix;
@@ -31,11 +31,11 @@ NET_WIRE_OFFSET(NET_ATTACHED_OBJECT, vecScale, 32);
 NET_WIRE_OFFSET(NET_ATTACHED_OBJECT, dwMaterialColor1, 44);
 NET_WIRE_OFFSET(NET_ATTACHED_OBJECT, dwMaterialColor2, 48);
 
-void NetPlayerAttachObject(WORD wPlayerID, int iIndex, const NET_ATTACHED_OBJECT *pInfo);
-void NetPlayerRemoveAttachedObject(WORD wPlayerID, int iIndex);
-void NetPlayerRemoveAllAttachedObjects(WORD wPlayerID);
-void NetRemoveAllAttachedObjects();
+void PlayerAttachObject(WORD wPlayerID, int iIndex, const NET_ATTACHED_OBJECT *pInfo);
+void PlayerRemoveAttachedObject(WORD wPlayerID, int iIndex);
+void PlayerRemoveAllAttachedObjects(WORD wPlayerID);
+void RemoveAllAttachedObjects();
 // every frame, after the peds are animated
-void NetProcessAttachedObjects();
+void ProcessAttachedObjects();
 // local player's slot for the object editor, the info is live and moves the object next frame
-NET_ATTACHED_OBJECT *NetGetLocalAttachedObject(int iIndex, CObject **ppObject, CMatrix *pBoneMatrix);
+NET_ATTACHED_OBJECT *GetLocalAttachedObject(int iIndex, CObject **ppObject, CMatrix *pBoneMatrix);

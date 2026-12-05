@@ -7,7 +7,7 @@
 #include "../Peds/PlayerSlots.h"
 #include "../Core/ScriptCamera.h"
 #include "../Buildings/RemovedBuildings.h"
-#include "netcheckpoints.h"
+#include "../Scripts/Checkpoints.h"
 #include "../GUI/guiinterface.h"
 #include "../GUI/clientconfig.h"
 #include "playerpool.h"
@@ -21,10 +21,10 @@
 #include "gangzonepool.h"
 #include "menupool.h"
 #include "actorpool.h"
-#include "audiostream.h"
-#include "pedattachments.h"
-#include "netpedstate.h"
-#include "objectmaterial.h"
+#include "../Audio/AudioStream.h"
+#include "../Peds/PedAttachments.h"
+#include "../Peds/PedSpecialActions.h"
+#include "../Objects/ObjectMaterial.h"
 
 #include <RakNetStatistics.h>
 
@@ -240,7 +240,7 @@ CNetGame::CNetGame(const char *szHostOrIp, int iPort, const char *szPlayerName, 
 CNetGame::~CNetGame()
 {
     CCarMod::ms_EventHandler = nullptr;
-    NetAudioStreamStop();
+    AudioStreamStop();
     m_pRakClient->Disconnect(0, 0);
     UnRegisterRPCs(m_pRakClient);
     UnRegisterScriptRPCs(m_pRakClient);
@@ -338,11 +338,11 @@ void CNetGame::ProcessGameStuff()
     if (m_pObjectPool)
         m_pObjectPool->Process();
 
-    NetCheckpointsProcess();
+    CheckpointsProcess();
     ProcessScriptCamera();
-    NetProcessPedPoses();
-    NetProcessAttachedObjects();
-    NetAudioStreamProcess();
+    ProcessPedPoses();
+    ProcessAttachedObjects();
+    AudioStreamProcess();
     // scores and pings are only asked for while the scoreboard draws (GuiScoreBoardUpdate)
 }
 
@@ -506,7 +506,7 @@ void CNetGame::Packet_ConnectionLost(Packet *p)
     for (int i = 0; i < MAX_PLAYERS; i++)
         if (m_pPlayerPool->GetSlotState((WORD)i))
             m_pPlayerPool->Delete((WORD)i, 0);
-    NetAudioStreamStop();
+    AudioStreamStop();
     m_iGameState = GAMESTATE_WAIT_CONNECT;
 }
 
@@ -515,7 +515,7 @@ void CNetGame::Packet_DisconnectionNotification(Packet *p)
     (void)p;
     if (pChatWindow)
         pChatWindow->AddDebugMessage("Server closed the connection.");
-    NetAudioStreamStop();
+    AudioStreamStop();
     m_pRakClient->Disconnect(2000, 0);
 }
 
@@ -809,7 +809,7 @@ void CNetGame::ShutdownForGameModeRestart()
     ResetPickupPool();
     ResetObjectPool();
     ResetMenuPool();
-    NetCheckpointsReset();
+    CheckpointsReset();
 
     SetDefaultSettings(&m_Settings);
     m_bZoneNames = false;
@@ -838,7 +838,7 @@ void CNetGame::ShutdownForGameModeRestart()
         CStats::StatTypesFloat[i] = 999.0f;
     RestoreRemovedBuildings();
     ScriptCameraRestore();
-    NetRemoveAllAttachedObjects();
+    RemoveAllAttachedObjects();
     TheCamera.PersistLookAt(false);
 
     if (pChatWindow)
@@ -1164,7 +1164,7 @@ void NetGameShutdown()
     delete pNetGame;
     pNetGame = nullptr;
     bNetStartupDone = false;
-    NetObjectMaterialsShutdown();
+    ObjectMaterialsShutdown();
     GuiShutdown();
 }
 

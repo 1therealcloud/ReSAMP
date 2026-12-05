@@ -1,8 +1,8 @@
-#include "audiostream.h"
+#include "AudioStream.h"
 #include "../Peds/PlayerSlots.h"
 #include "../GUI/guiinterface.h"
 #include "../GUI/clientconfig.h"
-#include "../Audio/AudioEngine.h"
+#include "AudioEngine.h"
 #include "../FrontEnd/Frontend.h"
 #include "../Peds/PlayerPed.h"
 #include "../skeleton/skeleton.h"
@@ -83,11 +83,11 @@ static void __cdecl Worker(void *)
     s_bActive = false;
 }
 
-void NetAudioStreamPlay(const char *szURL, const CVector &vecPos, float fRadius, bool bUsePos)
+void AudioStreamPlay(const char *szURL, const CVector &vecPos, float fRadius, bool bUsePos)
 {
     if (!Init())
         return;
-    NetAudioStreamStop();
+    AudioStreamStop();
     if (GetRadioVolume() <= 0.0f)
         return;
     strncpy(s_szURL, szURL, sizeof(s_szURL) - 1);
@@ -106,7 +106,7 @@ void NetAudioStreamPlay(const char *szURL, const CVector &vecPos, float fRadius,
 }
 
 // as sa-mp's CAudioStream::Stop, without waiting the worker drops the stream within a tick
-void NetAudioStreamStop(bool bWait)
+void AudioStreamStop(bool bWait)
 {
     if (!s_bInitialised || !s_bActive)
         return;
@@ -116,7 +116,7 @@ void NetAudioStreamStop(bool bWait)
             Sleep(2);
 }
 
-void NetAudioStreamProcess()
+void AudioStreamProcess()
 {
     if (!s_bActive)
         return;

@@ -1,11 +1,11 @@
 #include "netrpc.h"
-#include "netshots.h"
+#include "../Weapons/PedShots.h"
 
 #include "netgame.h"
 #include "../ModelInfo/ModelUtil.h"
 #include "../Renderer/StreamingUtil.h"
 #include "../Peds/PlayerSlots.h"
-#include "netcheckpoints.h"
+#include "../Scripts/Checkpoints.h"
 #include "../GUI/guiinterface.h"
 #include "playerpool.h"
 #include "localplayer.h"
@@ -15,7 +15,7 @@
 #include "pickuppool.h"
 #include "labelpool.h"
 #include "actorpool.h"
-#include "netpedstate.h"
+#include "../Peds/PedSpecialActions.h"
 
 #include "../Core/Clock.h"
 #include "../Core/Game.h"
@@ -95,7 +95,7 @@ static void ScrInitGame(RPCParameters *p)
     bs.Read(iLagCompMode);
     s->iLagCompensation = iLagCompMode;
     // sa-mp's DisableAutoAiming has nothing to patch: this build has no lock-on target search
-    NetSetShotCompMode(iLagCompMode);
+    SetShotCompMode(iLagCompMode);
 
     bs.Read(byteLength);
     memset(szHostName, 0, sizeof(szHostName));
@@ -175,8 +175,8 @@ static void ScrWorldPlayerAdd(RPCParameters *p)
     }
     CPlayerPed *pPed = pRemote->GetPlayerPed();
     if (pPed)
-        for (int i = 0; i < NET_NUM_WEAPON_SKILLS; i++)
-            NetPedSetWeaponSkill(pPed, i, wSkills[i]);
+        for (int i = 0; i < NUM_WEAPON_SKILLS; i++)
+            pPed->SetWeaponSkillLevel(i, wSkills[i]);
     if (byteTeam != 0xFF)
         pRemote->SetTeam(byteTeam);
     // npcs are fire and explosion proof (COMMAND_SET_CHAR_PROOFS 0 1 1 0 0)
@@ -788,7 +788,7 @@ static void ScrSetPlayerSkillLevel(RPCParameters *p)
             pPed = pRemote->GetPlayerPed();
     }
     if (pPed)
-        NetPedSetWeaponSkill(pPed, iSkill, wValue);
+        pPed->SetWeaponSkillLevel(iSkill, wValue);
 }
 
 static void ScrCreate3DTextLabel(RPCParameters *p)
@@ -943,12 +943,12 @@ static void ScrSetCheckpoint(RPCParameters *p)
     bs.Read(vecPos.y);
     bs.Read(vecPos.z);
     bs.Read(fSize);
-    NetCheckpointsSetNormal(vecPos, fSize);
+    CheckpointsSetNormal(vecPos, fSize);
 }
 
 static void ScrDisableCheckpoint(RPCParameters *p)
 {
-    NetCheckpointsDisableNormal();
+    CheckpointsDisableNormal();
 }
 
 static void ScrSetRaceCheckpoint(RPCParameters *p)
@@ -965,12 +965,12 @@ static void ScrSetRaceCheckpoint(RPCParameters *p)
     bs.Read(vecNext.y);
     bs.Read(vecNext.z);
     bs.Read(fSize);
-    NetCheckpointsSetRace(byteType, vecPos, vecNext, fSize);
+    CheckpointsSetRace(byteType, vecPos, vecNext, fSize);
 }
 
 static void ScrDisableRaceCheckpoint(RPCParameters *p)
 {
-    NetCheckpointsDisableRace();
+    CheckpointsDisableRace();
 }
 
 static void ScrCreatePickup(RPCParameters *p)

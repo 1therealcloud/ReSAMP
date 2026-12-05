@@ -4,7 +4,7 @@
 #include "localplayer.h"
 #include "netutil.h"
 #include "../ModelInfo/ModelUtil.h"
-#include "objectmaterial.h"
+#include "../Objects/ObjectMaterial.h"
 #include "../Core/World.h"
 #include "../Core/Pools.h"
 #include "../Core/Timer.h"
@@ -117,7 +117,7 @@ bool CNetObjectPool::Delete(WORD wObjectID)
 
     NetObject *pNet = &m_Objects[wObjectID];
     for (int i = 0; i < MAX_OBJECT_MATERIALS; i++)
-        NetObjectMaterialRelease(pNet, &pNet->Materials[i]);
+        ObjectMaterialRelease(pNet, &pNet->Materials[i]);
     CObject *pObject = pNet->pObject;
     if (pObject)
     {
@@ -298,7 +298,7 @@ void CNetObjectPool::SetMaterial(WORD wObjectID, BYTE byteIndex, int iModel, con
     if (iModel > 0 && (iModel >= 20000 || !CModelInfo::GetModelInfo(iModel)))
         return;
     NetObjectMaterial *pMat = &pNet->Materials[byteIndex];
-    NetObjectMaterialRelease(pNet, pMat);
+    ObjectMaterialRelease(pNet, pMat);
     delete[] pMat->szText;
     pMat->szText = nullptr;
     pMat->byteType = 1;
@@ -311,7 +311,7 @@ void CNetObjectPool::SetMaterial(WORD wObjectID, BYTE byteIndex, int iModel, con
     strncpy(pMat->szTxd, szTxd ? szTxd : "", sizeof(pMat->szTxd) - 1);
     strncpy(pMat->szTexture, szTexture ? szTexture : "", sizeof(pMat->szTexture) - 1);
     pMat->dwColor = dwColor;
-    NetObjectMaterialApply(pNet, pMat);
+    ObjectMaterialApply(pNet, pMat);
 }
 
 void CNetObjectPool::SetMaterialText(WORD wObjectID, BYTE byteIndex, BYTE byteMaterialSize, const char *szFont, BYTE byteFontSize, BYTE byteBold, DWORD dwFontColor, DWORD dwBackgroundColor, BYTE byteAlignment, const char *szText)
@@ -320,7 +320,7 @@ void CNetObjectPool::SetMaterialText(WORD wObjectID, BYTE byteIndex, BYTE byteMa
     if (!pNet || byteIndex >= MAX_OBJECT_MATERIALS)
         return;
     NetObjectMaterial *pMat = &pNet->Materials[byteIndex];
-    NetObjectMaterialRelease(pNet, pMat);
+    ObjectMaterialRelease(pNet, pMat);
     delete[] pMat->szText;
     size_t len = szText ? strlen(szText) : 0;
     pMat->szText = new char[len + 1];
@@ -333,7 +333,7 @@ void CNetObjectPool::SetMaterialText(WORD wObjectID, BYTE byteIndex, BYTE byteMa
     pMat->dwFontColor = dwFontColor;
     pMat->dwBackgroundColor = dwBackgroundColor;
     pMat->byteAlignment = byteAlignment;
-    NetObjectMaterialApply(pNet, pMat);
+    ObjectMaterialApply(pNet, pMat);
 }
 
 void CNetObjectPool::SetNoCameraCol(WORD wObjectID)

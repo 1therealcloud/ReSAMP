@@ -4,7 +4,7 @@
 #include "clientconfig.h"
 #include "netapi.h"
 #include "model_preview.h"
-#include "../Network/netpedstate.h"
+#include "../Peds/PedSpecialActions.h"
 #include "../FrontEnd/Hud.h"
 #include "../Peds/PlayerPed.h"
 #include "../Scripts/ScriptState.h"
@@ -293,7 +293,7 @@ bool NetHook_HudHidden()
         return false;
     if (pScoreBoard->m_bToggle || pNetStats->m_bVisible || pSvrNetStats->m_bVisible)
         return true;
-    if (pChatWindow->GetMode() == 0 || NetGetDrunkLevel() > 5000)
+    if (pChatWindow->GetMode() == 0 || GetDrunkLevel() > 5000)
         return true;
     if (pNetGame->GetGameState() != GAMESTATE_CONNECTED || pTextDrawSelection->IsActive())
         return true;
@@ -301,7 +301,7 @@ bool NetHook_HudHidden()
     if (pLocal->m_bClassSelectionActive || pLocal->IsSpectating())
         return true;
     CPed *pPed = pLocal->GetPed();
-    return pPed && NetPedIsDancing(pPed);
+    return pPed && pPed->IsDancing();
 }
 
 void GuiRender()

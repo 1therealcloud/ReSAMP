@@ -108,7 +108,7 @@
     </PostBuildEvent>
   </ItemDefinitionGroup>
   <ItemGroup>
-    <ClCompile Include="Network\netcheckpoints.cpp" />
+    <ClCompile Include="Scripts\Checkpoints.cpp" />
     <ClCompile Include="Network\actorpool.cpp" />
     <ClCompile Include="Network\gangzonepool.cpp" />
     <ClCompile Include="Network\labelpool.cpp" />
@@ -116,13 +116,13 @@
     <ClCompile Include="Network\menupool.cpp" />
     <ClCompile Include="Network\netgame.cpp" />
     <ClCompile Include="Network\netrpc.cpp" />
-    <ClCompile Include="Network\netanims.cpp" />
-    <ClCompile Include="Network\netpedstate.cpp" />
+    <ClCompile Include="Animation\PedAnims.cpp" />
+    <ClCompile Include="Peds\PedSpecialActions.cpp" />
     <ClCompile Include="Network\netutil.cpp" />
-    <ClCompile Include="Network\netshots.cpp" />
-    <ClCompile Include="Network\objectmaterial.cpp" />
-    <ClCompile Include="Network\pedattachments.cpp" />
-    <ClCompile Include="Network\audiostream.cpp" />
+    <ClCompile Include="Weapons\PedShots.cpp" />
+    <ClCompile Include="Objects\ObjectMaterial.cpp" />
+    <ClCompile Include="Peds\PedAttachments.cpp" />
+    <ClCompile Include="Audio\AudioStream.cpp" />
     <ClCompile Include="Network\objectpool.cpp" />
     <ClCompile Include="Network\pickuppool.cpp" />
     <ClCompile Include="Network\playerpool.cpp" />
@@ -492,7 +492,7 @@
     <ClCompile Include="GUI\helpdialog.cpp" />
     <ClCompile Include="GUI\label.cpp" />
     <ClCompile Include="GUI\netstats.cpp" />
-    <ClCompile Include="Network\gui\objectmaterialtext.cpp" />
+    <ClCompile Include="Objects\ObjectMaterialText.cpp" />
     <ClCompile Include="GUI\playertags.cpp" />
     <ClCompile Include="GUI\scoreboard.cpp" />
     <ClCompile Include="GUI\spawnscreen.cpp" />
@@ -502,7 +502,7 @@
     <ClCompile Include="GUI\objectedit.cpp" />
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="Network\netcheckpoints.h" />
+    <ClInclude Include="Scripts\Checkpoints.h" />
     <ClInclude Include="Network\actorpool.h" />
     <ClInclude Include="Network\gangzonepool.h" />
     <ClInclude Include="GUI\guiinterface.h" />
@@ -512,13 +512,13 @@
     <ClInclude Include="Network\netgame.h" />
     <ClInclude Include="Network\nethooks.h" />
     <ClInclude Include="Network\netrpc.h" />
-    <ClInclude Include="Network\netanims.h" />
-    <ClInclude Include="Network\netpedstate.h" />
+    <ClInclude Include="Animation\PedAnims.h" />
+    <ClInclude Include="Peds\PedSpecialActions.h" />
     <ClInclude Include="Network\netutil.h" />
-    <ClInclude Include="Network\netshots.h" />
-    <ClInclude Include="Network\objectmaterial.h" />
-    <ClInclude Include="Network\pedattachments.h" />
-    <ClInclude Include="Network\audiostream.h" />
+    <ClInclude Include="Weapons\PedShots.h" />
+    <ClInclude Include="Objects\ObjectMaterial.h" />
+    <ClInclude Include="Peds\PedAttachments.h" />
+    <ClInclude Include="Audio\AudioStream.h" />
     <ClInclude Include="Network\objectpool.h" />
     <ClInclude Include="Network\pickuppool.h" />
     <ClInclude Include="Network\playerpool.h" />
@@ -913,7 +913,7 @@
     <ClInclude Include="GUI\label.h" />
     <ClInclude Include="GUI\netapi.h" />
     <ClInclude Include="GUI\netstats.h" />
-    <ClInclude Include="Network\gui\objectmaterialtext.h" />
+    <ClInclude Include="Objects\ObjectMaterialText.h" />
     <ClInclude Include="GUI\playertags.h" />
     <ClInclude Include="GUI\scoreboard.h" />
     <ClInclude Include="GUI\spawnscreen.h" />

@@ -1,7 +1,7 @@
-#include "objectmaterial.h"
-#include "objectpool.h"
-#include "nethooks.h"
-#include "../Objects/Object.h"
+#include "ObjectMaterial.h"
+#include "../Network/objectpool.h"
+#include "../Network/nethooks.h"
+#include "Object.h"
 #include "../Renderer/font.h"
 #include "../Renderer/sprite2d.h"
 #include "../Renderer/Streaming.h"
@@ -191,7 +191,7 @@ static void CreateTextTexture(NetObjectMaterial *pMat)
     RwTextureSetFilterMode(pMat->pTexture, rwFILTERLINEAR);
 }
 
-void NetObjectMaterialApply(NetObject *pNet, NetObjectMaterial *pMat)
+void ObjectMaterialApply(NetObject *pNet, NetObjectMaterial *pMat)
 {
     pMat->iTxdSlot = -1;
     pMat->pTexture = nullptr;
@@ -202,7 +202,7 @@ void NetObjectMaterialApply(NetObject *pNet, NetObjectMaterial *pMat)
     UpdateRegistration(pNet);
 }
 
-void NetObjectMaterialRelease(NetObject *pNet, NetObjectMaterial *pMat)
+void ObjectMaterialRelease(NetObject *pNet, NetObjectMaterial *pMat)
 {
     if (pMat->byteType)
         ReleaseTexture(pMat);
@@ -235,7 +235,7 @@ static bool CreateTextCamera()
     return true;
 }
 
-void NetObjectMaterialsShutdown()
+void ObjectMaterialsShutdown()
 {
     if (!s_pTextCamera)
         return;
@@ -321,7 +321,7 @@ static void RenderText(NetObjectMaterial *pMat)
     RwCameraSetRaster(s_pTextCamera, nullptr);
 }
 
-void NetObjectMaterialsPreRender()
+void ObjectMaterialsPreRender()
 {
     if (s_objects.empty() || !Scene.camera)
         return;

@@ -31,6 +31,10 @@ class CColPoint;
 class CPedDamageResponse;
 struct AnimBlendFrameData;
 class CVehicle;
+class CControllerState;
+struct ShotData;
+typedef unsigned long DWORD;
+typedef unsigned short WORD;
 struct RpClump;
 
 enum ePedState
@@ -595,6 +599,64 @@ public:
     // ApplyAnimation for players and actors; false when refused
     bool ApplyScriptAnimation(const char *szLib, const char *szName, float fDelta, bool bLoop, bool bLockX, bool bLockY,
                               bool bFreeze, int iTime);
+
+    // sa-mp's special actions (PedSpecialActions.cpp)
+    // true while a scripted (named) anim runs on the ped
+    bool HasNamedAnim();
+    int GetStuff();
+    void GiveStuff(int iType);
+    void DropStuff();
+    // disarms; for the local ped plays the drink/smoke anim on fire, true when it did
+    bool ApplyStuff(bool bLocal, bool bFire);
+    bool IsUrinating();
+    void StartUrinating(bool bLocal);
+    void StopUrinating();
+    bool IsDancing();
+    int GetDanceStyle();
+    void StartDancing(int iStyle, bool bLocal);
+    void StopDancing();
+    // local only: dance moves from the stick, sprint picks the alternate set
+    void ProcessDancing(const CControllerState &pad);
+    bool IsCuffed();
+    void SetCuffed(bool bOn);
+    bool IsCarrying();
+    void SetCarrying(bool bOn);
+    // cuffed blocks sprint, carry blocks jump/sprint/crouch (sa-mp clears those pad buttons)
+    void BlockInput(CControllerState &pad);
+    // remote parachute canopy object
+    void ProcessParachuteEvent(const char *szName);
+    void CheckParachuteWeapon();
+    void DestroyParachute();
+    bool HasJetpack();
+    void SetJetpack(bool bOn);
+    bool UsingCellphone();
+    void SetCellphone(bool bOn);
+    bool HasHandsUp();
+    void SetHandsUp(bool bOn);
+    // passenger drive-by as sa-mp's COMMAND_TASK_DRIVE_BY ped -1 -1 0 0 0 300 8 1 20
+    bool HasDriveBy();
+    bool StartDriveBy();
+    void StopDriveBy();
+    // sa-mp's ProcessHead: refresh the look direction from the aim front each second, re-issue the
+    // "FollowPedSA" look-at every 200ms (iTime is how long each look lasts)
+    void ProcessHead(const CVector &vecAimFront, int iTime);
+    // as COMMAND_GIVE_MELEE_ATTACK_TO_CHAR ped style 6
+    void SetFightingStyle(int iStyle);
+    // weapon skill stats 0..10 (pistol .. sniper), as SetPlayerSkillLevel
+    void SetWeaponSkillLevel(int iSkill, WORD wValue);
+    // drops everything above, for respawn / ped destruction
+    void ResetSpecialState();
+
+    // sa-mp's packed animations (Animation/PedAnims.cpp)
+    // low word anim id, bits 16-23 blend delta, bits 24-31 loop/lockx/locky/freeze/time direction
+    DWORD GetPackedAnimation();
+    void ApplyPackedAnimation(DWORD dwPacked);
+    // as sa-mp's CPed::ApplyAnimation (COMMAND_TASK_PLAY_ANIM), loads the anim block synchronously
+    void ApplyAnimation(const char *szLibrary, const char *szName, float fDelta, bool bLoop, bool bLockX, bool bLockY,
+                        bool bFreeze, int iTime);
+
+    // sa-mp's CPed::FireWeapon (Weapons/PedShots.cpp), pData for a remote ped's synced shot
+    void FireWeapon(const ShotData *pData);
 };
 
 #if defined(GTA_PORT)

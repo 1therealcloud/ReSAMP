@@ -1,6 +1,6 @@
-#include "netcheckpoints.h"
+#include "Checkpoints.h"
 
-#include "../Scripts/ScriptState.h"
+#include "ScriptState.h"
 #include "../FrontEnd/Radar.h"
 #include "../Renderer/specialfx.h"
 
@@ -54,7 +54,7 @@ static void RemoveRaceMarker()
     }
 }
 
-void NetCheckpointsSetNormal(const CVector &vecPos, float fSize)
+void CheckpointsSetNormal(const CVector &vecPos, float fSize)
 {
     RemoveBlip(s_Normal);
     s_Normal.vecPos = vecPos;
@@ -62,12 +62,12 @@ void NetCheckpointsSetNormal(const CVector &vecPos, float fSize)
     s_Normal.bEnabled = true;
 }
 
-void NetCheckpointsDisableNormal()
+void CheckpointsDisableNormal()
 {
     s_Normal.bEnabled = false;
 }
 
-void NetCheckpointsSetRace(unsigned char byteType, const CVector &vecPos, const CVector &vecNext, float fSize)
+void CheckpointsSetRace(unsigned char byteType, const CVector &vecPos, const CVector &vecNext, float fSize)
 {
     RemoveRaceMarker();
     RemoveBlip(s_Race);
@@ -78,12 +78,12 @@ void NetCheckpointsSetRace(unsigned char byteType, const CVector &vecPos, const 
     s_Race.bEnabled = true;
 }
 
-void NetCheckpointsDisableRace()
+void CheckpointsDisableRace()
 {
     s_Race.bEnabled = false;
 }
 
-void NetCheckpointsProcess()
+void CheckpointsProcess()
 {
     if (s_Normal.bEnabled)
     {
@@ -119,7 +119,7 @@ void NetCheckpointsProcess()
     }
 }
 
-void NetCheckpointsReset()
+void CheckpointsReset()
 {
     s_Normal.bEnabled = false;
     s_Race.bEnabled = false;

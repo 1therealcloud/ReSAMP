@@ -18,7 +18,7 @@
 #include "textdraw.h"
 #include "textdrawselection.h"
 #include "objectedit.h"
-#include "../Network/gui/objectmaterialtext.h"
+#include "../Objects/ObjectMaterialText.h"
 #include "netstats.h"
 #include "downloadwindow.h"
 #include "helpdialog.h"

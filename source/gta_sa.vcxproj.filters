@@ -127,9 +127,6 @@
     <Filter Include="win">
       <UniqueIdentifier>{9395b378-f21b-4356-9a3f-b2a812877d28}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Network\gui">
-      <UniqueIdentifier>{98563eb6-7c64-4295-86c4-3e1bfa29ba8e}</UniqueIdentifier>
-    </Filter>
     <Filter Include="GUI">
       <UniqueIdentifier>{c6af01c1-ce0f-4c98-8234-07bca77b03b1}</UniqueIdentifier>
     </Filter>
@@ -1156,8 +1153,8 @@
     <ClCompile Include="Scripts\Objects\Blackjack.cpp">
       <Filter>Scripts\Objects</Filter>
     </ClCompile>
-    <ClCompile Include="Network\netcheckpoints.cpp">
-      <Filter>Network</Filter>
+    <ClCompile Include="Scripts\Checkpoints.cpp">
+      <Filter>Scripts</Filter>
     </ClCompile>
     <ClCompile Include="Network\actorpool.cpp">
       <Filter>Network</Filter>
@@ -1180,26 +1177,26 @@
     <ClCompile Include="Network\netrpc.cpp">
       <Filter>Network</Filter>
     </ClCompile>
-    <ClCompile Include="Network\netanims.cpp">
-      <Filter>Network</Filter>
+    <ClCompile Include="Animation\PedAnims.cpp">
+      <Filter>Animation</Filter>
     </ClCompile>
-    <ClCompile Include="Network\netpedstate.cpp">
-      <Filter>Network</Filter>
+    <ClCompile Include="Peds\PedSpecialActions.cpp">
+      <Filter>Peds</Filter>
     </ClCompile>
     <ClCompile Include="Network\netutil.cpp">
       <Filter>Network</Filter>
     </ClCompile>
-    <ClCompile Include="Network\netshots.cpp">
-      <Filter>Network</Filter>
+    <ClCompile Include="Weapons\PedShots.cpp">
+      <Filter>Weapons</Filter>
     </ClCompile>
-    <ClCompile Include="Network\objectmaterial.cpp">
-      <Filter>Network</Filter>
+    <ClCompile Include="Objects\ObjectMaterial.cpp">
+      <Filter>Objects</Filter>
     </ClCompile>
-    <ClCompile Include="Network\pedattachments.cpp">
-      <Filter>Network</Filter>
+    <ClCompile Include="Peds\PedAttachments.cpp">
+      <Filter>Peds</Filter>
     </ClCompile>
-    <ClCompile Include="Network\audiostream.cpp">
-      <Filter>Network</Filter>
+    <ClCompile Include="Audio\AudioStream.cpp">
+      <Filter>Audio</Filter>
     </ClCompile>
     <ClCompile Include="Network\objectpool.cpp">
       <Filter>Network</Filter>
@@ -1273,8 +1270,8 @@
     <ClCompile Include="GUI\netstats.cpp">
       <Filter>GUI</Filter>
     </ClCompile>
-    <ClCompile Include="Network\gui\objectmaterialtext.cpp">
-      <Filter>Network\gui</Filter>
+    <ClCompile Include="Objects\ObjectMaterialText.cpp">
+      <Filter>Objects</Filter>
     </ClCompile>
     <ClCompile Include="GUI\playertags.cpp">
       <Filter>GUI</Filter>
@@ -2437,8 +2434,8 @@
     <ClInclude Include="GUI\netstats.h">
       <Filter>GUI</Filter>
     </ClInclude>
-    <ClInclude Include="Network\gui\objectmaterialtext.h">
-      <Filter>Network\gui</Filter>
+    <ClInclude Include="Objects\ObjectMaterialText.h">
+      <Filter>Objects</Filter>
     </ClInclude>
     <ClInclude Include="GUI\playertags.h">
       <Filter>GUI</Filter>
@@ -2476,8 +2473,8 @@
     <ClInclude Include="Scripts\Objects\Blackjack.h">
       <Filter>Scripts\Objects</Filter>
     </ClInclude>
-    <ClInclude Include="Network\netcheckpoints.h">
-      <Filter>Network</Filter>
+    <ClInclude Include="Scripts\Checkpoints.h">
+      <Filter>Scripts</Filter>
     </ClInclude>
     <ClInclude Include="Network\actorpool.h">
       <Filter>Network</Filter>
@@ -2506,26 +2503,26 @@
     <ClInclude Include="Network\netrpc.h">
       <Filter>Network</Filter>
     </ClInclude>
-    <ClInclude Include="Network\netanims.h">
-      <Filter>Network</Filter>
+    <ClInclude Include="Animation\PedAnims.h">
+      <Filter>Animation</Filter>
     </ClInclude>
-    <ClInclude Include="Network\netpedstate.h">
-      <Filter>Network</Filter>
+    <ClInclude Include="Peds\PedSpecialActions.h">
+      <Filter>Peds</Filter>
     </ClInclude>
     <ClInclude Include="Network\netutil.h">
       <Filter>Network</Filter>
     </ClInclude>
-    <ClInclude Include="Network\netshots.h">
-      <Filter>Network</Filter>
+    <ClInclude Include="Weapons\PedShots.h">
+      <Filter>Weapons</Filter>
     </ClInclude>
-    <ClInclude Include="Network\objectmaterial.h">
-      <Filter>Network</Filter>
+    <ClInclude Include="Objects\ObjectMaterial.h">
+      <Filter>Objects</Filter>
     </ClInclude>
-    <ClInclude Include="Network\pedattachments.h">
-      <Filter>Network</Filter>
+    <ClInclude Include="Peds\PedAttachments.h">
+      <Filter>Peds</Filter>
     </ClInclude>
-    <ClInclude Include="Network\audiostream.h">
-      <Filter>Network</Filter>
+    <ClInclude Include="Audio\AudioStream.h">
+      <Filter>Audio</Filter>
     </ClInclude>
     <ClInclude Include="Network\objectpool.h">
       <Filter>Network</Filter>

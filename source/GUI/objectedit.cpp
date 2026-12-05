@@ -5,7 +5,7 @@
 #include "label.h"
 #include "netapi.h"
 #include "../Network/objectpool.h"
-#include "../Network/pedattachments.h"
+#include "../Peds/PedAttachments.h"
 #include "../Core/Camera.h"
 #include "../Core/Pad.h"
 #include "../Core/World.h"
@@ -525,7 +525,7 @@ void CObjectEdit::ApplyObjectChanges(int axis, float difference)
 
 void CObjectEdit::ApplyAttachedChanges(int axis, float difference)
 {
-    NET_ATTACHED_OBJECT *info = NetGetLocalAttachedObject(m_iAttachedSlot, nullptr, nullptr);
+    NET_ATTACHED_OBJECT *info = GetLocalAttachedObject(m_iAttachedSlot, nullptr, nullptr);
     if (!info || axis < 0 || axis > 2)
         return;
     if (m_nMode == 0)
@@ -574,7 +574,7 @@ void CObjectEdit::SendAttachedEditEndNotification(int status)
         return;
     NET_ATTACHED_OBJECT empty;
     memset(&empty, 0, sizeof(empty));
-    NET_ATTACHED_OBJECT *info = NetGetLocalAttachedObject(m_iAttachedSlot, nullptr, nullptr);
+    NET_ATTACHED_OBJECT *info = GetLocalAttachedObject(m_iAttachedSlot, nullptr, nullptr);
     RakNet::BitStream bs;
     bs.Write((DWORD)status);
     bs.Write((DWORD)m_iAttachedSlot);
@@ -674,7 +674,7 @@ void CObjectEdit::Process()
     {
         CObject *object = nullptr;
         CMatrix bone;
-        NET_ATTACHED_OBJECT *info = NetGetLocalAttachedObject(m_iAttachedSlot, &object, &bone);
+        NET_ATTACHED_OBJECT *info = GetLocalAttachedObject(m_iAttachedSlot, &object, &bone);
         if (info && object)
         {
             CMatrix matrix(object->GetMatrix());

@@ -1,17 +1,17 @@
-#include "pedattachments.h"
-#include "playerpool.h"
-#include "remoteplayer.h"
-#include "objectpool.h"
-#include "objectmaterial.h"
+#include "PedAttachments.h"
+#include "../Network/playerpool.h"
+#include "../Network/remoteplayer.h"
+#include "../Network/objectpool.h"
+#include "../Objects/ObjectMaterial.h"
 #include "../ModelInfo/ModelUtil.h"
-#include "../Peds/PlayerSlots.h"
+#include "PlayerSlots.h"
 
 #include "../Core/World.h"
 #include "../Core/Pools.h"
 #include "../Animation/AnimBlendClumpData.h"
 #include "../ModelInfo/ModelInfo.h"
 #include "../Objects/Object.h"
-#include "../Peds/PlayerPed.h"
+#include "PlayerPed.h"
 #include "../RwStuff/handy.h"
 
 #include <rphanim.h>
@@ -20,7 +20,7 @@
 struct NetPedAttachment
 {
     NET_ATTACHED_OBJECT info;
-    NetObject *pNet;  // the object, with the material colours for objectmaterial.cpp
+    NetObject *pNet;  // the object, with the material colours for ObjectMaterial.cpp
     int32 iPedRef;  // sa-mp keeps accessories on the ped, they die with it
 };
 
@@ -42,7 +42,7 @@ static void DestroyAttachment(NetPedAttachment *pAttach)
 {
     NetObject *pNet = pAttach->pNet;
     for (int i = 0; i < MAX_OBJECT_MATERIALS; i++)
-        NetObjectMaterialRelease(pNet, &pNet->Materials[i]);
+        ObjectMaterialRelease(pNet, &pNet->Materials[i]);
     if (CObject *pObject = pNet->pObject)
     {
         CWorld::Remove(pObject);
@@ -53,7 +53,7 @@ static void DestroyAttachment(NetPedAttachment *pAttach)
     delete pAttach;
 }
 
-void NetPlayerRemoveAttachedObject(WORD wPlayerID, int iIndex)
+void PlayerRemoveAttachedObject(WORD wPlayerID, int iIndex)
 {
     if (wPlayerID >= MAX_PLAYERS || iIndex < 0 || iIndex >= MAX_PLAYER_ATTACHED_OBJECTS)
         return;
@@ -64,21 +64,21 @@ void NetPlayerRemoveAttachedObject(WORD wPlayerID, int iIndex)
     }
 }
 
-void NetPlayerRemoveAllAttachedObjects(WORD wPlayerID)
+void PlayerRemoveAllAttachedObjects(WORD wPlayerID)
 {
     for (int i = 0; i < MAX_PLAYER_ATTACHED_OBJECTS; i++)
-        NetPlayerRemoveAttachedObject(wPlayerID, i);
+        PlayerRemoveAttachedObject(wPlayerID, i);
 }
 
-void NetRemoveAllAttachedObjects()
+void RemoveAllAttachedObjects()
 {
     for (int p = 0; p <= s_iHighestPlayer; p++)
-        NetPlayerRemoveAllAttachedObjects((WORD)p);
+        PlayerRemoveAllAttachedObjects((WORD)p);
     s_iHighestPlayer = -1;
 }
 
 // as sa-mp's CPed::AddAccessory
-void NetPlayerAttachObject(WORD wPlayerID, int iIndex, const NET_ATTACHED_OBJECT *pInfo)
+void PlayerAttachObject(WORD wPlayerID, int iIndex, const NET_ATTACHED_OBJECT *pInfo)
 {
     if (wPlayerID >= MAX_PLAYERS || iIndex < 0 || iIndex >= MAX_PLAYER_ATTACHED_OBJECTS)
         return;
@@ -87,7 +87,7 @@ void NetPlayerAttachObject(WORD wPlayerID, int iIndex, const NET_ATTACHED_OBJECT
     CPed *pPed = GetPlayerPed(wPlayerID);
     if (!pPed || !pPed->m_pRwObject)
         return;
-    NetPlayerRemoveAttachedObject(wPlayerID, iIndex);
+    PlayerRemoveAttachedObject(wPlayerID, iIndex);
 
     // sa-mp falls back to 18631 (a question mark) for models it can't create
     int iModel = pInfo->iModel;
@@ -131,7 +131,7 @@ void NetPlayerAttachObject(WORD wPlayerID, int iIndex, const NET_ATTACHED_OBJECT
         pMat->byteType = 1;
         pMat->iModel = -1;
         pMat->dwColor = dwColor;
-        NetObjectMaterialApply(pAttach->pNet, pMat);
+        ObjectMaterialApply(pAttach->pNet, pMat);
     }
     s_pAttachments[wPlayerID][iIndex] = pAttach;
     if (wPlayerID > s_iHighestPlayer)
@@ -171,7 +171,7 @@ static void PlaceOnBone(CPed *pPed, RpHAnimHierarchy *pHierarchy, NetPedAttachme
 }
 
 // as sa-mp's CPed::ProcessAccessories, run for each player from CPlayerPool::ProcessPlayerPosesAndAccessories
-void NetProcessAttachedObjects()
+void ProcessAttachedObjects()
 {
     CPlayerPool *pPlayerPool = pNetGame ? pNetGame->GetPlayerPool() : nullptr;
     if (!pPlayerPool)
@@ -188,7 +188,7 @@ void NetProcessAttachedObjects()
         // a player that left takes its objects with it
         if (wPlayerID != pPlayerPool->GetLocalPlayerID() && !pPlayerPool->GetSlotState(wPlayerID))
         {
-            NetPlayerRemoveAllAttachedObjects(wPlayerID);
+            PlayerRemoveAllAttachedObjects(wPlayerID);
             continue;
         }
         CPed *pPed = GetPlayerPed(wPlayerID);
@@ -197,7 +197,7 @@ void NetProcessAttachedObjects()
         {
             NetPedAttachment *pAttach = s_pAttachments[p][i];
             if (pAttach && (!pPed || CPools::GetPedRef(pPed) != pAttach->iPedRef))
-                NetPlayerRemoveAttachedObject(wPlayerID, i);
+                PlayerRemoveAttachedObject(wPlayerID, i);
         }
         RpHAnimHierarchy *pHierarchy = nullptr;
         if (pPed && pPed->m_pRwObject)
@@ -226,7 +226,7 @@ void NetProcessAttachedObjects()
     }
 }
 
-NET_ATTACHED_OBJECT *NetGetLocalAttachedObject(int iIndex, CObject **ppObject, CMatrix *pBoneMatrix)
+NET_ATTACHED_OBJECT *GetLocalAttachedObject(int iIndex, CObject **ppObject, CMatrix *pBoneMatrix)
 {
     CPlayerPool *pPlayerPool = pNetGame ? pNetGame->GetPlayerPool() : nullptr;
     if (!pPlayerPool || iIndex < 0 || iIndex >= MAX_PLAYER_ATTACHED_OBJECTS)
