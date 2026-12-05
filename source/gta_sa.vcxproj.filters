@@ -213,6 +213,9 @@
     <ClCompile Include="Audio\AEPedAudioEntity.cpp">
       <Filter>Audio</Filter>
     </ClCompile>
+    <ClCompile Include="Audio\AEPoliceScannerAudioEntity.cpp">
+      <Filter>Audio</Filter>
+    </ClCompile>
     <ClCompile Include="Audio\AEPedSpeechAudioEntity.cpp">
       <Filter>Audio</Filter>
     </ClCompile>
@@ -1339,6 +1342,9 @@
       <Filter>Audio</Filter>
     </ClInclude>
     <ClInclude Include="Audio\AEPedAudioEntity.h">
+      <Filter>Audio</Filter>
+    </ClInclude>
+    <ClInclude Include="Audio\AEPoliceScannerAudioEntity.h">
       <Filter>Audio</Filter>
     </ClInclude>
     <ClInclude Include="Audio\AEPedSpeechAudioEntity.h">
