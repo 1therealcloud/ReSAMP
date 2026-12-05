@@ -2639,6 +2639,10 @@ bool CCollision::CheckCameraCollisionObjects(int32 X, int32 Y, CColBox* pBox, CC
         {
             pEntity->SetScanCode(CWorld::GetCurrentScanCode());
 
+            // sa-mp: attached objects never block the camera (0x41ab78)
+            if (NetHook_IsConnected() && ((CPhysical*)pEntity)->m_pAttachToEntity)
+                continue;
+
             if (!CWorld::CameraToIgnoreThisObject(pEntity))
             {
                 if (CWorld::pIgnoreEntity != pEntity)
