@@ -771,7 +771,7 @@ void CRemotePlayer::ShowGlobalMarker(short sX, short sY, short sZ)
     m_sGlobalMarkerPos[2] = sZ;
     HideGlobalMarker();
     m_iGlobalMarker = CRadar::SetCoordBlip(BLIPTYPE_COORDS, CVector(sX, sY, sZ), 0, BLIPDISPLAY_BLIPONLY, NULL);
-    CRadar::ChangeBlipColour(m_iGlobalMarker, GetPlayerColorAsRGBA());
+    CRadar::ChangeBlipColour(m_iGlobalMarker, m_wPlayerID);
     m_bShowGlobalMarker = true;
 }
 
@@ -815,8 +815,11 @@ bool CRemotePlayer::Spawn(BYTE byteTeam, int iSkin, CVector* vecPos, float fRota
     m_iArrowMarker = -1;
     if (pNetGame->GetSettings()->iShowPlayerMarkers)
     {
-        m_iArrowMarker = CRadar::SetEntityBlip(BLIPTYPE_CHAR, CPools::GetPedPool().GetIndex(pPed), 0, BLIPDISPLAY_BLIPONLY, (Char*)"");
-        CRadar::ChangeBlipColour(m_iArrowMarker, GetPlayerColorAsRGBA());
+        // as ADD_BLIP_FOR_CHAR (scale 3), then sa-mp's colour (player id, see the radar colour hook) and blip only mode
+        m_iArrowMarker = CRadar::SetEntityBlip(BLIPTYPE_CHAR, CPools::GetPedPool().GetIndex(pPed), 1, BLIPDISPLAY_BOTH, (Char*)"");
+        CRadar::ChangeBlipScale(m_iArrowMarker, 3);
+        CRadar::ChangeBlipColour(m_iArrowMarker, m_wPlayerID);
+        CRadar::ChangeBlipDisplay(m_iArrowMarker, BLIPDISPLAY_BLIPONLY);
     }
     m_vecOnFootTargetPos = *vecPos;
     m_fReportedHealth = 100.0f;
