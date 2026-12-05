@@ -1,6 +1,8 @@
 // Android's streaming.cpp, checked against this binary.
 #include "Streaming.h"
 
+#include "../Network/nethooks.h"
+
 #include <rpuvanim.h>
 #include <rpworld.h>
 #include <rtdict.h>
@@ -1936,6 +1938,9 @@ CLink<CEntity*>* CStreaming::AddEntity(CEntity* pEntity)
         return NULL;
 
     CLink<CEntity*>* pLink = ms_rwObjectInstances.Insert(pEntity);
+    // sa-mp: an object never evicts another entity's rw object when the instance list is full
+    if (pLink == NULL && pEntity->GetIsTypeObject() && NetHook_IsConnected())
+        return NULL;
     if (pLink == NULL)
     {
         CLink<CEntity*>* pLastLink = ms_rwObjectInstances.GetLast()->GetPrevious();
