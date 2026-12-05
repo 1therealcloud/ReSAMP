@@ -7,6 +7,7 @@
 #include "../Renderer/Streaming.h"
 #include "../RwStuff/TxdStore.h"
 #include "../RwStuff/setup.h"
+#include "../Pipes/MBR/CustomBuildingDNPipeline.h"
 
 #include <rpworld.h>
 #include <string.h>
@@ -382,7 +383,12 @@ static RpAtomic *SwapAtomicMaterials(RpAtomic *pAtomic, void *data)
     {
         SavedGeometry saved = {pGeometry, RpGeometryGetFlags(pGeometry)};
         s_savedGeometries.push_back(saved);
-        RpGeometrySetFlags(pGeometry, (saved.flags | rpGEOMETRYMODULATEMATERIALCOLOR) & ~rpGEOMETRYPRELIT);
+        RwUInt32 flags = saved.flags | rpGEOMETRYMODULATEMATERIALCOLOR;
+        // deviation: the dn pipeline instances prelight into a dynamic stream, without it the vb is empty and
+        // its creation fails, so prelit stays there and only multiplies the colour
+        if (!CCustomBuildingDNPipeline::UsesThisPipeline(pAtomic))
+            flags &= ~rpGEOMETRYPRELIT;
+        RpGeometrySetFlags(pGeometry, flags);
     }
     return pAtomic;
 }
