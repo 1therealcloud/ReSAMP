@@ -384,7 +384,8 @@ void CNetVehiclePool::Process()
         pVehicle->m_nPhysicalFlags.bIgnoresExplosions = bInvulnerable;
         pVehicle->m_nPhysicalFlags.bNotDamagedByCollisions = bInvulnerable;
         pVehicle->m_nPhysicalFlags.bNotDamagedByMelee = bInvulnerable;
-        pVehicle->SetCanBeDamaged(!bInvulnerable);
+        // 053f SET_CAN_BURST_CAR_TYRES
+        pVehicle->m_nVehicleFlags.bTyresDontBurst = bInvulnerable;
 
         if (pVehicle->m_nHealth <= 0.0f)
         {
