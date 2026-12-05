@@ -496,9 +496,6 @@ bool NetHook_ManualVehicleControl()
     return pNetGame && pNetGame->GetSettings()->bManualVehicleEngineAndLight;
 }
 
-#pragma todo(                                                                                                                                                                      \
-    "sa-mp hooks not ported: cheat processing off (0x438576), sniper camera shake off (0x73ace2), horn status forcing (0x501b1d), tow link blocked while a remote vehicle owns the trailer (0x6a49d0), passenger camera position (0x586c0a), font scale 40/50 around 0x717d30 (0x718599), train speed sign kept on derail (0x6f8cf8), collision shape test off in net mode (0x41af80)")
-
 // as sa-mp's collision filters: with /DisableVehicleCollisions two vehicles that both have a driver pass through each other
 bool NetHook_BlockVehicleCollision(CEntity* pThis, CEntity* pOther)
 {
