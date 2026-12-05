@@ -6,4 +6,4 @@ public:
     void Show();
 };
 
-extern CHelpDialog *pHelpDialog;
+extern CHelpDialog* pHelpDialog;

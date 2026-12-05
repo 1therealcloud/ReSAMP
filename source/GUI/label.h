@@ -15,7 +15,7 @@ public:
     void Begin();
     void End();
     // testLOS hides the label behind walls like samp's 5th argument
-    void Draw(const CVector *position, const char *text, DWORD color, BOOL shadow, BOOL testLOS);
+    void Draw(const CVector* position, const char* text, DWORD color, BOOL shadow, BOOL testLOS);
 };
 
-extern CLabel *pLabel;
+extern CLabel* pLabel;

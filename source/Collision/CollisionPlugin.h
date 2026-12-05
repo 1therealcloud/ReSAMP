@@ -6,5 +6,5 @@ class CCollisionPlugin
 {
 public:
     static bool PluginAttach();
-    static void SetModelInfo(CClumpModelInfo *pModelInfo);
+    static void SetModelInfo(CClumpModelInfo* pModelInfo);
 };

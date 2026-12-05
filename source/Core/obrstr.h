@@ -5,7 +5,7 @@
 // defined in obrstr.cpp; which header declares them isn't in the DWARF (this one, unconfirmed)
 extern char obrstr[128];
 extern char obrstr2[128];
-void IntToStr(Int32 InNum, char *pString);
+void IntToStr(Int32 InNum, char* pString);
 void ObrInt(Int32 Num);
 void ObrInt2(Int32 Num1, Int32 Num2);
 void ObrInt3(Int32 Num1, Int32 Num2, Int32 Num3);

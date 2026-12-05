@@ -11,5 +11,5 @@ public:
     virtual void ProcessControl();
     void MedicAI();
     void FiremanAI();
-    bool InRange(CPed *pInjuredPed);
+    bool InRange(CPed* pInjuredPed);
 };

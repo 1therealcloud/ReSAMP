@@ -1,8 +1,5 @@
 #include "birds.h"
-#include "clouds.h"
-#include "Sprite.h"
-#include "specialfx.h"
-#include "weather.h"
+
 #include "../Collision/ColLine.h"
 #include "../Collision/ColSphere.h"
 #include "../Collision/Collision.h"
@@ -15,6 +12,10 @@
 #include "../Maths/Maths.h"
 #include "../Maths/matrix.h"
 #include "../Vehicles/WaterLevel.h"
+#include "Sprite.h"
+#include "clouds.h"
+#include "specialfx.h"
+#include "weather.h"
 
 CBird CBirds::aBirds[MAX_NUM_BIRDS];
 Int32 CBirds::NumberOfBirds;
@@ -38,23 +39,22 @@ void CBirds::Init()
     bHasBirdBeenShot = false;
 }
 
-void CBirds::CreateNumberOfBirds(CVector CreationCoors, CVector TargetCoors, Int32 NumBirdsToBeCreated, Int32 Type,
-                                 bool bLineTest)
+void CBirds::CreateNumberOfBirds(CVector CreationCoors, CVector TargetCoors, Int32 NumBirdsToBeCreated, Int32 Type, bool bLineTest)
 {
     Int32 FreeSlot;
     float Range;
 
     switch (Type)
     {
-    case SEAGULL:
-        Range = BIRD_RANGE_SEAGULL;
-        break;
-    case VULTURE:
-        Range = BIRD_RANGE_VULTURE;
-        break;
-    default:
-        Range = BIRD_RANGE_PIGEON;
-        break;
+        case SEAGULL:
+            Range = BIRD_RANGE_SEAGULL;
+            break;
+        case VULTURE:
+            Range = BIRD_RANGE_VULTURE;
+            break;
+        default:
+            Range = BIRD_RANGE_PIGEON;
+            break;
     }
 
     for (Int32 NumBird = 0; NumBird < NumBirdsToBeCreated; NumBird++)
@@ -65,7 +65,7 @@ void CBirds::CreateNumberOfBirds(CVector CreationCoors, CVector TargetCoors, Int
 
         if (FreeSlot < MAX_NUM_BIRDS)
         {
-            CBird *pBird = &aBirds[FreeSlot];
+            CBird* pBird = &aBirds[FreeSlot];
             pBird->Coors = CreationCoors;
 
             CVector FlightDir = TargetCoors - pBird->Coors;
@@ -75,8 +75,7 @@ void CBirds::CreateNumberOfBirds(CVector CreationCoors, CVector TargetCoors, Int
             // with bLineTest, a bird whose flight path is blocked isn't created
 
             // sa-mp: objects block the flight path too
-            if (!bLineTest || CWorld::GetIsLineOfSightClear(pBird->Coors, TargetCoors, true, false, false, true, false,
-                                                            false, false))
+            if (!bLineTest || CWorld::GetIsLineOfSightClear(pBird->Coors, TargetCoors, true, false, false, true, false, false, false))
             {
                 Int32 RandomSpeed = CGeneral::GetRandomNumber() % 31;
                 pBird->bActive = true;
@@ -92,37 +91,37 @@ void CBirds::CreateNumberOfBirds(CVector CreationCoors, CVector TargetCoors, Int
 
                 switch (Type)
                 {
-                case SEAGULL:
-                    pBird->Speed = pBird->DesiredSpeed = FlightDir * (4.0f + RandomSpeed * 0.02f);
-                    pBird->R = pBird->G = pBird->B = 80 + (CGeneral::GetRandomNumber() & 63);
-                    pBird->WingR = pBird->WingG = pBird->WingB = 180 + (CGeneral::GetRandomNumber() & 63);
-                    pBird->Scale = CGeneral::GetRandomNumberInRange(0.8f, 1.2f);
-                    pBird->FlapTime = 1000 - 12 * RandomSpeed;
-                    break;
-                case VULTURE:
-                    pBird->Speed = pBird->DesiredSpeed = FlightDir * (3.0f + RandomSpeed * 0.02f);
-                    pBird->R = 30;
-                    pBird->G = 15;
-                    pBird->B = 10;
-                    pBird->WingR = 80;
-                    pBird->WingG = 15;
-                    pBird->WingB = 10;
-                    pBird->Scale = CGeneral::GetRandomNumberInRange(2.0f, 2.5f);
-                    pBird->FlapTime = 1500 - 12 * RandomSpeed;
-                    // about half the vultures glide (one flap every 1000 seconds), and about half circle
-                    if (CGeneral::GetRandomNumber() & 4)
-                        pBird->FlapTime = BIRD_GLIDE_FLAP_TIME;
-                    if (CGeneral::GetRandomNumber() & 8)
-                        pBird->bCircle = true;
-                    break;
-                case PIGEON:
-                    pBird->Speed = pBird->DesiredSpeed = FlightDir * (5.0f + RandomSpeed * 0.02f);
-                    // PC: 128 to 255, where Android ORs in 128
-                    pBird->R = pBird->G = pBird->B = 128 + (CGeneral::GetRandomNumber() & 127);
-                    pBird->WingR = pBird->WingG = pBird->WingB = 128 + (CGeneral::GetRandomNumber() & 127);
-                    pBird->Scale = CGeneral::GetRandomNumberInRange(0.5f, 0.6f);
-                    pBird->FlapTime = 500 - 6 * RandomSpeed;
-                    break;
+                    case SEAGULL:
+                        pBird->Speed = pBird->DesiredSpeed = FlightDir * (4.0f + RandomSpeed * 0.02f);
+                        pBird->R = pBird->G = pBird->B = 80 + (CGeneral::GetRandomNumber() & 63);
+                        pBird->WingR = pBird->WingG = pBird->WingB = 180 + (CGeneral::GetRandomNumber() & 63);
+                        pBird->Scale = CGeneral::GetRandomNumberInRange(0.8f, 1.2f);
+                        pBird->FlapTime = 1000 - 12 * RandomSpeed;
+                        break;
+                    case VULTURE:
+                        pBird->Speed = pBird->DesiredSpeed = FlightDir * (3.0f + RandomSpeed * 0.02f);
+                        pBird->R = 30;
+                        pBird->G = 15;
+                        pBird->B = 10;
+                        pBird->WingR = 80;
+                        pBird->WingG = 15;
+                        pBird->WingB = 10;
+                        pBird->Scale = CGeneral::GetRandomNumberInRange(2.0f, 2.5f);
+                        pBird->FlapTime = 1500 - 12 * RandomSpeed;
+                        // about half the vultures glide (one flap every 1000 seconds), and about half circle
+                        if (CGeneral::GetRandomNumber() & 4)
+                            pBird->FlapTime = BIRD_GLIDE_FLAP_TIME;
+                        if (CGeneral::GetRandomNumber() & 8)
+                            pBird->bCircle = true;
+                        break;
+                    case PIGEON:
+                        pBird->Speed = pBird->DesiredSpeed = FlightDir * (5.0f + RandomSpeed * 0.02f);
+                        // PC: 128 to 255, where Android ORs in 128
+                        pBird->R = pBird->G = pBird->B = 128 + (CGeneral::GetRandomNumber() & 127);
+                        pBird->WingR = pBird->WingG = pBird->WingB = 128 + (CGeneral::GetRandomNumber() & 127);
+                        pBird->Scale = CGeneral::GetRandomNumberInRange(0.5f, 0.6f);
+                        pBird->FlapTime = 500 - 6 * RandomSpeed;
+                        break;
                 }
 
                 NumberOfBirds++;
@@ -146,14 +145,13 @@ void CBirds::Shutdown()
 
 void CBirds::Update()
 {
-    CBird *pBird;
+    CBird* pBird;
     const CVector CamPosn = TheCamera.GetPosition();
     Int32 Type, Bird;
 
     // a new flock at most once every 512 frames, outside interiors and between 6:00 and 22:00
-    if (CGame::currArea == AREA_MAIN_MAP && NumberOfBirds < MAX_NUM_BIRDS &&
-        CClock::ms_nGameClockHours < BIRDS_CREATION_END_HOUR && CClock::ms_nGameClockHours > BIRDS_CREATION_START_HOUR &&
-        (CTimer::m_FrameCounter & BIRDS_CREATION_FRAME_MASK) == 6)
+    if (CGame::currArea == AREA_MAIN_MAP && NumberOfBirds < MAX_NUM_BIRDS && CClock::ms_nGameClockHours < BIRDS_CREATION_END_HOUR &&
+        CClock::ms_nGameClockHours > BIRDS_CREATION_START_HOUR && (CTimer::m_FrameCounter & BIRDS_CREATION_FRAME_MASK) == 6)
     {
         Int32 NumBirdsToBeCreated, Random, Random2;
         float Range, HeightOffset, Angle;
@@ -180,18 +178,18 @@ void CBirds::Update()
 
             switch (Type)
             {
-            case SEAGULL:
-                HeightOffset = CGeneral::GetRandomNumberInRange(4.0f, 13.0f);
-                Range = BIRD_RANGE_SEAGULL;
-                break;
-            case VULTURE:
-                HeightOffset = CGeneral::GetRandomNumberInRange(15.0f, 25.0f);
-                Range = BIRD_RANGE_VULTURE;
-                break;
-            default:
-                HeightOffset = CGeneral::GetRandomNumberInRange(2.0f, 10.0f);
-                Range = BIRD_RANGE_PIGEON;
-                break;
+                case SEAGULL:
+                    HeightOffset = CGeneral::GetRandomNumberInRange(4.0f, 13.0f);
+                    Range = BIRD_RANGE_SEAGULL;
+                    break;
+                case VULTURE:
+                    HeightOffset = CGeneral::GetRandomNumberInRange(15.0f, 25.0f);
+                    Range = BIRD_RANGE_VULTURE;
+                    break;
+                default:
+                    HeightOffset = CGeneral::GetRandomNumberInRange(2.0f, 10.0f);
+                    Range = BIRD_RANGE_PIGEON;
+                    break;
             }
 
             float CreationZ = CamPosn.z + HeightOffset;
@@ -200,7 +198,7 @@ void CBirds::Update()
             {
                 if (CGeneral::GetRandomNumber() & 1)
                 {
-                    Angle = (CGeneral::GetRandomNumber() & 255) * 0.024531251f;  // 6.28 / 256: any direction
+                    Angle = (CGeneral::GetRandomNumber() & 255) * 0.024531251f; // 6.28 / 256: any direction
                 }
                 else
                 {
@@ -223,9 +221,7 @@ void CBirds::Update()
                 CreationCoors.z = CreationZ;
                 float WaterZ;
 
-                if (!CWaterLevel::GetWaterLevelNoWaves(CreationCoors.x, CreationCoors.y, CreationCoors.z, &WaterZ, NULL,
-                                                       NULL) ||
-                    WaterZ + 4.0f < CreationZ)
+                if (!CWaterLevel::GetWaterLevelNoWaves(CreationCoors.x, CreationCoors.y, CreationCoors.z, &WaterZ, NULL, NULL) || WaterZ + 4.0f < CreationZ)
                 {
                     CVector FlightTarget = CamPosn;
                     CVector InFront = TheCamera.GetMatrix().GetForward();
@@ -244,8 +240,7 @@ void CBirds::Update()
     Int32 TestBird = CTimer::m_FrameCounter % MAX_NUM_BIRDS;
     if (aBirds[TestBird].bActive == true)
     {
-        if ((aBirds[TestBird].Coors.x - CamPosn.x) * (aBirds[TestBird].Coors.x - CamPosn.x) +
-                (aBirds[TestBird].Coors.y - CamPosn.y) * (aBirds[TestBird].Coors.y - CamPosn.y) >
+        if ((aBirds[TestBird].Coors.x - CamPosn.x) * (aBirds[TestBird].Coors.x - CamPosn.x) + (aBirds[TestBird].Coors.y - CamPosn.y) * (aBirds[TestBird].Coors.y - CamPosn.y) >
             aBirds[TestBird].Range * aBirds[TestBird].Range)
         {
             aBirds[TestBird].bActive = false;
@@ -267,26 +262,26 @@ void CBirds::Update()
             // dispatch, which cl never makes for an if
             switch (pBird->Activity)
             {
-            case CACT_FLYAWAYATRANDOM:
-                if (CTimer::GetTimeInMilliseconds() > pBird->StartMovementTime)
-                {
-                    if (pBird->bCircle)
+                case CACT_FLYAWAYATRANDOM:
+                    if (CTimer::GetTimeInMilliseconds() > pBird->StartMovementTime)
                     {
-                        // a circling bird (some vultures) turns its desired heading a little every frame
-                        float Rotation = CTimer::GetTimeStep() * 0.002f;
-                        float OldSpeedX = pBird->DesiredSpeed.x;
-                        float OldSpeedY = pBird->DesiredSpeed.y;
-                        pBird->DesiredSpeed.x = OldSpeedX * CMaths::Cos(Rotation) + OldSpeedY * CMaths::Sin(Rotation);
-                        pBird->DesiredSpeed.y = OldSpeedY * CMaths::Cos(Rotation) - OldSpeedX * CMaths::Sin(Rotation);
-                    }
+                        if (pBird->bCircle)
+                        {
+                            // a circling bird (some vultures) turns its desired heading a little every frame
+                            float Rotation = CTimer::GetTimeStep() * 0.002f;
+                            float OldSpeedX = pBird->DesiredSpeed.x;
+                            float OldSpeedY = pBird->DesiredSpeed.y;
+                            pBird->DesiredSpeed.x = OldSpeedX * CMaths::Cos(Rotation) + OldSpeedY * CMaths::Sin(Rotation);
+                            pBird->DesiredSpeed.y = OldSpeedY * CMaths::Cos(Rotation) - OldSpeedX * CMaths::Sin(Rotation);
+                        }
 
-                    DesiredSpeed = pBird->DesiredSpeed;
-                    SpeedChange = CMaths::Min(1.0f, CTimer::GetTimeStepInSeconds() * 0.5f);
-                    pBird->Speed = pBird->Speed * (1.0f - SpeedChange) + DesiredSpeed * SpeedChange;
-                    pBird->Coors += pBird->Speed * CTimer::GetTimeStepInSeconds();
-                    pBird->Orientation = CMaths::ATan2(DesiredSpeed.x, DesiredSpeed.y);
-                }
-                break;
+                        DesiredSpeed = pBird->DesiredSpeed;
+                        SpeedChange = CMaths::Min(1.0f, CTimer::GetTimeStepInSeconds() * 0.5f);
+                        pBird->Speed = pBird->Speed * (1.0f - SpeedChange) + DesiredSpeed * SpeedChange;
+                        pBird->Coors += pBird->Speed * CTimer::GetTimeStepInSeconds();
+                        pBird->Orientation = CMaths::ATan2(DesiredSpeed.x, DesiredSpeed.y);
+                    }
+                    break;
             }
         }
     }
@@ -306,7 +301,7 @@ void CBirds::Render()
 
     for (Bird = 0; Bird < MAX_NUM_BIRDS; Bird++)
     {
-        CBird *pBird = &aBirds[Bird];
+        CBird* pBird = &aBirds[Bird];
 
         if (pBird->bActive)
         {
@@ -315,8 +310,7 @@ void CBirds::Render()
 
             // flying birds bob up and down once a flap
             if (pBird->Activity == CACT_FLYAWAYATRANDOM || pBird->Activity == CACT_FLYTOWARDSCAM)
-                BirdMat.tz += 0.1f * CMaths::Sin(((CTimer::GetTimeInMilliseconds() + Bird * 100) % (pBird->FlapTime)) *
-                                                 (6.28f / (pBird->FlapTime)));
+                BirdMat.tz += 0.1f * CMaths::Sin(((CTimer::GetTimeInMilliseconds() + Bird * 100) % (pBird->FlapTime)) * (6.28f / (pBird->FlapTime)));
 
             RwV3d ScreenCoors;
             if (CSprite::CalcScreenCoors(BirdMat.GetTranslate(), &ScreenCoors, &ScaleX, &ScaleY, false, true))
@@ -338,25 +332,19 @@ void CBirds::Render()
                 {
                     // each bird is two mirrored halves of 8 vertices (body and wing, Vertex 0-7 below) and 10
                     // triangles each: 16 vertices and 60 indices
-                    static UInt32 BirdIndices[BIRD_INDICES_PER_HALF] = {0, 3, 1, 0, 2, 3, 2, 4, 5, 2, 5, 3, 0, 1, 3,
-                                                     0, 3, 2, 2, 5, 4, 2, 3, 5, 0, 6, 7, 0, 7, 6};
+                    static UInt32 BirdIndices[BIRD_INDICES_PER_HALF] = {0, 3, 1, 0, 2, 3, 2, 4, 5, 2, 5, 3, 0, 1, 3, 0, 3, 2, 2, 5, 4, 2, 3, 5, 0, 6, 7, 0, 7, 6};
 
                     for (Int32 C = 0; C < BIRD_INDICES_PER_HALF; C++)
                     {
-                        TempBufferRenderIndexList[TempBufferIndicesStored + C] =
-                            TempBufferVerticesStored + BirdIndices[C];
-                        TempBufferRenderIndexList[TempBufferIndicesStored + C + BIRD_INDICES_PER_HALF] =
-                            TempBufferVerticesStored + BIRD_VERTICES_PER_HALF + BirdIndices[C];
+                        TempBufferRenderIndexList[TempBufferIndicesStored + C] = TempBufferVerticesStored + BirdIndices[C];
+                        TempBufferRenderIndexList[TempBufferIndicesStored + C + BIRD_INDICES_PER_HALF] = TempBufferVerticesStored + BIRD_VERTICES_PER_HALF + BirdIndices[C];
                     }
 
                     Scale = 0.5f;
 
                     // the wing's two segments flap a sixth of a flap apart, and birds bigger than scale 1 flap less far
-                    float Angle1 = -CMaths::Sin(
-                        (((CTimer::GetTimeInMilliseconds() + Bird * 100) + (pBird->FlapTime / 6)) % (pBird->FlapTime)) *
-                        (6.28f / (pBird->FlapTime)));
-                    float Angle2 = -CMaths::Sin(((CTimer::GetTimeInMilliseconds() + Bird * 100) % (pBird->FlapTime)) *
-                                                (6.28f / (pBird->FlapTime)));
+                    float Angle1 = -CMaths::Sin((((CTimer::GetTimeInMilliseconds() + Bird * 100) + (pBird->FlapTime / 6)) % (pBird->FlapTime)) * (6.28f / (pBird->FlapTime)));
+                    float Angle2 = -CMaths::Sin(((CTimer::GetTimeInMilliseconds() + Bird * 100) % (pBird->FlapTime)) * (6.28f / (pBird->FlapTime)));
 
                     Angle1 /= MAX(1.0f, pBird->Scale);
                     Angle2 /= MAX(1.0f, pBird->Scale);
@@ -376,8 +364,7 @@ void CBirds::Render()
 
                     // fades out over the last 30% of the bird's range
                     if (Dist > pBird->Range * 0.7f)
-                        Opaqueness =
-                            CMaths::Max(0.0f, (1.0f - (Dist - pBird->Range * 0.7f) / (pBird->Range * 0.3f))) * 255.0f;
+                        Opaqueness = CMaths::Max(0.0f, (1.0f - (Dist - pBird->Range * 0.7f) / (pBird->Range * 0.3f))) * 255.0f;
 
                     for (Int32 Vertex = 0; Vertex < BIRD_VERTICES_PER_HALF; Vertex++)
                     {
@@ -386,47 +373,45 @@ void CBirds::Render()
 
                         switch (Vertex)
                         {
-                        case 0:
-                        case 1:
-                        case 7:
-                            VtxCoorsOrg.x = 0.0f;
-                            VtxCoorsOrg.z = 0.0f;
-                            VertR = pBird->R;
-                            VertG = pBird->G;
-                            VertB = pBird->B;
-                            break;
-                        case 6:
-                            VtxCoorsOrg.x = 0.1f;
-                            VtxCoorsOrg.z = 0.0f;
-                            VertR = pBird->R;
-                            VertG = pBird->G;
-                            VertB = pBird->B;
-                            break;
-                        case 2:
-                        case 3:
-                            VtxCoorsOrg.x = Segment1X;
-                            VtxCoorsOrg.z = Segment1Z;
-                            VertR = pBird->R;
-                            VertG = pBird->G;
-                            VertB = pBird->B;
-                            break;
-                        case 4:
-                        case 5:
-                            VtxCoorsOrg.x = Segment1X + Segment2X;
-                            VtxCoorsOrg.z = Segment1Z + Segment2Z;
-                            VertR = pBird->WingR;
-                            VertG = pBird->WingG;
-                            VertB = pBird->WingB;
-                            break;
+                            case 0:
+                            case 1:
+                            case 7:
+                                VtxCoorsOrg.x = 0.0f;
+                                VtxCoorsOrg.z = 0.0f;
+                                VertR = pBird->R;
+                                VertG = pBird->G;
+                                VertB = pBird->B;
+                                break;
+                            case 6:
+                                VtxCoorsOrg.x = 0.1f;
+                                VtxCoorsOrg.z = 0.0f;
+                                VertR = pBird->R;
+                                VertG = pBird->G;
+                                VertB = pBird->B;
+                                break;
+                            case 2:
+                            case 3:
+                                VtxCoorsOrg.x = Segment1X;
+                                VtxCoorsOrg.z = Segment1Z;
+                                VertR = pBird->R;
+                                VertG = pBird->G;
+                                VertB = pBird->B;
+                                break;
+                            case 4:
+                            case 5:
+                                VtxCoorsOrg.x = Segment1X + Segment2X;
+                                VtxCoorsOrg.z = Segment1Z + Segment2Z;
+                                VertR = pBird->WingR;
+                                VertG = pBird->WingG;
+                                VertB = pBird->WingB;
+                                break;
                         }
 
                         VtxCoorsOrg.y = YCoors[Vertex];
                         VtxCoors = BirdMat * VtxCoorsOrg;
 
-                        RwIm3DVertexSetRGBA(&TempVertexBuffer.m_3d[TempBufferVerticesStored + Vertex], VertR, VertG,
-                                            VertB, Opaqueness);
-                        RwIm3DVertexSetPos(&TempVertexBuffer.m_3d[TempBufferVerticesStored + Vertex], VtxCoors.x,
-                                           VtxCoors.y, VtxCoors.z);
+                        RwIm3DVertexSetRGBA(&TempVertexBuffer.m_3d[TempBufferVerticesStored + Vertex], VertR, VertG, VertB, Opaqueness);
+                        RwIm3DVertexSetPos(&TempVertexBuffer.m_3d[TempBufferVerticesStored + Vertex], VtxCoors.x, VtxCoors.y, VtxCoors.z);
                         RwIm3DVertexSetU(&TempVertexBuffer.m_3d[TempBufferVerticesStored + Vertex], UCoors[Vertex]);
                         RwIm3DVertexSetV(&TempVertexBuffer.m_3d[TempBufferVerticesStored + Vertex], VCoors[Vertex]);
 
@@ -437,10 +422,8 @@ void CBirds::Render()
                         VertG *= 0.8f;
                         VertB *= 0.8f;
 
-                        RwIm3DVertexSetRGBA(&TempVertexBuffer.m_3d[TempBufferVerticesStored + Vertex + BIRD_VERTICES_PER_HALF], VertR, VertG,
-                                            VertB, Opaqueness);
-                        RwIm3DVertexSetPos(&TempVertexBuffer.m_3d[TempBufferVerticesStored + Vertex + BIRD_VERTICES_PER_HALF], VtxCoors.x,
-                                           VtxCoors.y, VtxCoors.z);
+                        RwIm3DVertexSetRGBA(&TempVertexBuffer.m_3d[TempBufferVerticesStored + Vertex + BIRD_VERTICES_PER_HALF], VertR, VertG, VertB, Opaqueness);
+                        RwIm3DVertexSetPos(&TempVertexBuffer.m_3d[TempBufferVerticesStored + Vertex + BIRD_VERTICES_PER_HALF], VtxCoors.x, VtxCoors.y, VtxCoors.z);
                         RwIm3DVertexSetU(&TempVertexBuffer.m_3d[TempBufferVerticesStored + Vertex + BIRD_VERTICES_PER_HALF], UCoors[Vertex]);
                         RwIm3DVertexSetV(&TempVertexBuffer.m_3d[TempBufferVerticesStored + Vertex + BIRD_VERTICES_PER_HALF], VCoors[Vertex]);
                     }
@@ -454,19 +437,19 @@ void CBirds::Render()
 
     if (TempBufferIndicesStored)
     {
-        RwRenderStateSet(rwRENDERSTATESRCBLEND, (void *)rwBLENDSRCALPHA);
-        RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void *)rwBLENDINVSRCALPHA);
-        RwRenderStateSet(rwRENDERSTATETEXTUREADDRESS, (void *)rwTEXTUREADDRESSCLAMP);
-        RwRenderStateSet(rwRENDERSTATEFOGENABLE, (void *)FALSE);
-        RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void *)TRUE);
-        RwRaster *pRaster = RwTextureGetRaster(gpCloudTex[1]);
+        RwRenderStateSet(rwRENDERSTATESRCBLEND, (void*)rwBLENDSRCALPHA);
+        RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void*)rwBLENDINVSRCALPHA);
+        RwRenderStateSet(rwRENDERSTATETEXTUREADDRESS, (void*)rwTEXTUREADDRESSCLAMP);
+        RwRenderStateSet(rwRENDERSTATEFOGENABLE, (void*)FALSE);
+        RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void*)TRUE);
+        RwRaster* pRaster = RwTextureGetRaster(gpCloudTex[1]);
         RwRenderStateSet(rwRENDERSTATETEXTURERASTER, pRaster);
 
         CBrightLights::RenderOutGeometryBuffer();
     }
 }
 
-void CBirds::HandleGunShot(const CVector *pShotStart, const CVector *pShotEnd)
+void CBirds::HandleGunShot(const CVector* pShotStart, const CVector* pShotEnd)
 {
     Int32 Bird;
 

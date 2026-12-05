@@ -4,5 +4,5 @@
 #include <rwcore.h>
 
 RwBool NodeNamePluginAttach();
-void SetFrameNodeName(RwFrame *pFrame, const char *pName);
-const char *GetFrameNodeName(RwFrame *pFrame);
+void SetFrameNodeName(RwFrame* pFrame, const char* pName);
+const char* GetFrameNodeName(RwFrame* pFrame);

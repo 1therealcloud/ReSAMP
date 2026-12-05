@@ -1,7 +1,8 @@
 #include "Building.h"
+
 #include "../Core/Pools.h"
-#include "../ModelInfo/ModelInfo.h"
 #include "../ModelInfo/BaseModelInfo.h"
+#include "../ModelInfo/ModelInfo.h"
 #include "../Renderer/Streaming.h"
 #include "../Vehicles/handlingMgr.h"
 
@@ -11,14 +12,14 @@ CBuilding::CBuilding()
     SetUsesCollision(true);
 }
 
-void *CBuilding::operator new(size_t nSize)
+void* CBuilding::operator new(size_t nSize)
 {
     return CPools::GetBuildingPool().New();
 }
 
-void CBuilding::operator delete(void *pVoid)
+void CBuilding::operator delete(void* pVoid)
 {
-    CPools::GetBuildingPool().Delete((CBuilding *)pVoid);
+    CPools::GetBuildingPool().Delete((CBuilding*)pVoid);
 }
 
 void CBuilding::ReplaceWithNewModel(int32 index)
@@ -31,7 +32,7 @@ void CBuilding::ReplaceWithNewModel(int32 index)
     m_nModelIndex = index;
 }
 
-bool IsBuildingPointerValid(CBuilding *pBuilding)
+bool IsBuildingPointerValid(CBuilding* pBuilding)
 {
     if (pBuilding == NULL)
         return false;

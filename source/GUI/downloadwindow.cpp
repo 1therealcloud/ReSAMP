@@ -1,4 +1,5 @@
 #include "downloadwindow.h"
+
 #include "DXUT/dxutgui.h"
 #include "DXUT/fontrender.h"
 #include "gui.h"
@@ -6,7 +7,7 @@
 #include <stdio.h>
 #include <string.h>
 
-CDownloadWindow *pDownloadWindow;
+CDownloadWindow* pDownloadWindow;
 
 static const char s_title[] = "Updating models..";
 
@@ -34,11 +35,9 @@ CDownloadWindow::CDownloadWindow()
     m_fRate = 0.0f;
 }
 
-CDownloadWindow::~CDownloadWindow()
-{
-}
+CDownloadWindow::~CDownloadWindow() {}
 
-void CDownloadWindow::ResetDialogControls(CDXUTDialog *dialog)
+void CDownloadWindow::ResetDialogControls(CDXUTDialog* dialog)
 {
     m_pDialog = dialog;
     if (!dialog)
@@ -70,7 +69,7 @@ void CDownloadWindow::ResetFonts()
     m_pList->SetSize(m_nWidth - 4, m_nListHeight - measured.cy - 4);
 }
 
-void CDownloadWindow::GetRect(RECT *out)
+void CDownloadWindow::GetRect(RECT* out)
 {
     out->left = m_nX;
     out->right = m_nX + m_nWidth;
@@ -138,8 +137,7 @@ void CDownloadWindow::ClearRecords()
         m_pList->RemoveAllItems();
 }
 
-void CDownloadWindow::UpdateRecord(BYTE type, DWORD id, BYTE status, DWORD downloaded, DWORD total, int error,
-                                   const char *detail)
+void CDownloadWindow::UpdateRecord(BYTE type, DWORD id, BYTE status, DWORD downloaded, DWORD total, int error, const char* detail)
 {
     if (!m_pList)
         return;
@@ -156,7 +154,7 @@ void CDownloadWindow::UpdateRecord(BYTE type, DWORD id, BYTE status, DWORD downl
         record.total = total;
         delta = downloaded;
         snprintf(text, 64, type == 1 ? "Model" : "Texture");
-        m_pList->AddItem(text, (void *)(INT_PTR)-1, -1);
+        m_pList->AddItem(text, (void*)(INT_PTR)-1, -1);
         record.row = (DWORD)m_records.size();
         m_records.push_back(record);
         snprintf(text, 64, "0x%X", id);
@@ -167,12 +165,12 @@ void CDownloadWindow::UpdateRecord(BYTE type, DWORD id, BYTE status, DWORD downl
     }
     else
     {
-        DownloadRecord &record = m_records[index];
+        DownloadRecord& record = m_records[index];
         record.status = status;
         delta = downloaded - record.downloaded;
         record.downloaded = downloaded;
     }
-    DownloadRecord &record = m_records[index];
+    DownloadRecord& record = m_records[index];
     float percentage = 0.0f;
     if (downloaded > 0 && record.total > 0)
         percentage = (float)downloaded * 100.0f / (float)record.total;

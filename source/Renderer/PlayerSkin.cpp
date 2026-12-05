@@ -1,20 +1,21 @@
 #include "PlayerSkin.h"
 
-#include <rpworld.h>
-#include <rtbmp.h>
-#include <stdio.h>
-#include <string.h>
-
 #include "../Core/Debug.h"
 #include "../Core/Timer.h"
 #include "../RwStuff/TxdStore.h"
 #include "../RwStuff/lights.h"
 #include "../RwStuff/setup.h"
+
+#include <rpworld.h>
+#include <rtbmp.h>
+
+#include <stdio.h>
+#include <string.h>
 // the original's file works out Camera.h's constants at startup (854710, #383)
 #include "../Core/Camera.h"
 
 // never set in this build either
-static RpClump *gpPlayerClump;
+static RpClump* gpPlayerClump;
 
 // after gpPlayerClump: the precompiled header lays a file's .bss out in reverse definition order, and the original
 // has m_txdSlot first (c3f03c, docs/decompiling.md's "The order of a file's .bss")
@@ -32,25 +33,21 @@ void CPlayerSkin::Shutdown()
     CTxdStore::RemoveTxdSlot(m_txdSlot);
 }
 
-void CPlayerSkin::BeginFrontendSkinEdit()
-{
-}
+void CPlayerSkin::BeginFrontendSkinEdit() {}
 
-void CPlayerSkin::EndFrontendSkinEdit()
-{
-}
+void CPlayerSkin::EndFrontendSkinEdit() {}
 
 void CPlayerSkin::RenderFrontendSkinEdit()
 {
     static float rotation = 0.0f;
     static UInt32 LastFlash = 0;
 
-    RwMatrix *pCamMat = RwFrameGetMatrix(RwCameraGetFrame(Scene.camera));
+    RwMatrix* pCamMat = RwFrameGetMatrix(RwCameraGetFrame(Scene.camera));
     RwV3d xaxis;
     RwV3d yaxis = {0.0f, 1.0f, 0.0f};
     RwV3d zaxis;
     RwV3d offset = {PLAYERSKIN_OFFSET_X, PLAYERSKIN_OFFSET_Y, PLAYERSKIN_OFFSET_Z};
-    RwFrame *pFrame = RpClumpGetFrame(gpPlayerClump);
+    RwFrame* pFrame = RpClumpGetFrame(gpPlayerClump);
     RwRGBAReal ambColour = {PLAYERSKIN_AMBIENT, PLAYERSKIN_AMBIENT, PLAYERSKIN_AMBIENT, 1.0f};
 
     if (CTimer::GetCurrentTimeInPauseMode() - LastFlash > PLAYERSKIN_ROTATE_INTERVAL)
@@ -72,12 +69,12 @@ void CPlayerSkin::RenderFrontendSkinEdit()
     RpClumpRender(gpPlayerClump);
 }
 
-RwTexture *CPlayerSkin::GetSkinTexture(const char *pName)
+RwTexture* CPlayerSkin::GetSkinTexture(const char* pName)
 {
-    RwTexture *pTexture;
-    RwImage *pImage;
-    RwRaster *pRaster;
-    RwTexture *pSkin;
+    RwTexture* pTexture;
+    RwImage* pImage;
+    RwRaster* pRaster;
+    RwTexture* pSkin;
     int32 width, height, depth, flags;
 
     CTxdStore::PushCurrentTxd();

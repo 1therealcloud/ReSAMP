@@ -1,14 +1,15 @@
 #include "references.h"
-#include "Entity.h"
-#include "player.h"
-#include "Pools.h"
+
 #include "../Objects/Object.h"
-#include "../Peds/copped.h"
 #include "../Peds/PedGroup.h"
 #include "../Peds/PlayerPed.h"
+#include "../Peds/copped.h"
 #include "../Vehicles/Heli.h"
+#include "Entity.h"
+#include "Pools.h"
+#include "player.h"
 
-CReference *CReferences::pEmptyList;
+CReference* CReferences::pEmptyList;
 CReference CReferences::aRefs[3000];
 
 void CReferences::Init()
@@ -26,9 +27,9 @@ void CReferences::Init()
     aRefs[3000 - 1].pNext = NULL;
 }
 
-Int32 CReferences::ListSize(CReference *pListHead)
+Int32 CReferences::ListSize(CReference* pListHead)
 {
-    CReference *pRef = pListHead;
+    CReference* pRef = pListHead;
     Int32 Size = 0;
 
     while (pRef)
@@ -40,7 +41,7 @@ Int32 CReferences::ListSize(CReference *pListHead)
     return Size;
 }
 
-void CEntity::RegisterReference(CEntity **ppAddress)
+void CEntity::RegisterReference(CEntity** ppAddress)
 {
     if (GetIsTypeBuilding() && !m_nFlags.bIsTempBuilding && !m_iplIndex)
         return;
@@ -50,16 +51,16 @@ void CEntity::RegisterReference(CEntity **ppAddress)
     pRef = pReferences;
     while (pRef)
     {
-        if (pRef->ppReferenceAddress == (void **)ppAddress)
+        if (pRef->ppReferenceAddress == (void**)ppAddress)
             return;
         pRef = pRef->pNext;
     }
 
-    CEntity *pEntity;
+    CEntity* pEntity;
 
     if (CReferences::pEmptyList == NULL)
     {
-        CPedPool &pedPool = CPools::GetPedPool();
+        CPedPool& pedPool = CPools::GetPedPool();
         int32 i = pedPool.GetSize();
         while (i--)
         {
@@ -75,7 +76,7 @@ void CEntity::RegisterReference(CEntity **ppAddress)
 
     if (CReferences::pEmptyList == NULL)
     {
-        CVehiclePool &vehiclePool = CPools::GetVehiclePool();
+        CVehiclePool& vehiclePool = CPools::GetVehiclePool();
         int32 i = vehiclePool.GetSize();
         while (i--)
         {
@@ -91,7 +92,7 @@ void CEntity::RegisterReference(CEntity **ppAddress)
 
     if (CReferences::pEmptyList == NULL)
     {
-        CObjectPool &objectPool = CPools::GetObjectPool();
+        CObjectPool& objectPool = CPools::GetObjectPool();
         int32 i = objectPool.GetSize();
         while (i--)
         {
@@ -115,11 +116,11 @@ void CEntity::RegisterReference(CEntity **ppAddress)
         CReferences::pEmptyList = pNewRef->pNext;
         pNewRef->pNext = pReferences;
         pReferences = pNewRef;
-        pNewRef->ppReferenceAddress = (void **)ppAddress;
+        pNewRef->ppReferenceAddress = (void**)ppAddress;
     }
 }
 
-void CEntity::CleanUpOldReference(CEntity **ppAddress)
+void CEntity::CleanUpOldReference(CEntity** ppAddress)
 {
     if (pReferences)
     {
@@ -129,7 +130,7 @@ void CEntity::CleanUpOldReference(CEntity **ppAddress)
         pRef = pReferences;
         while (pRef)
         {
-            if (pRef->ppReferenceAddress == (void **)ppAddress)
+            if (pRef->ppReferenceAddress == (void**)ppAddress)
             {
                 *ppOldRef = pRef->pNext;
                 pRef->pNext = CReferences::pEmptyList;
@@ -204,16 +205,15 @@ void CReferences::RemoveReferencesToPlayer()
     if (FindPlayerPed())
     {
         FindPlayerPed()->ResolveReferences();
-        CPedGroups::ms_groups[FindPlayerPed()->GetPlayerData()->m_PlayerGroup].GetGroupMembership()->SetLeader(
-            FindPlayerPed());
+        CPedGroups::ms_groups[FindPlayerPed()->GetPlayerData()->m_PlayerGroup].GetGroupMembership()->SetLeader(FindPlayerPed());
         CPedGroups::ms_groups[FindPlayerPed()->GetPlayerData()->m_PlayerGroup].Process();
     }
 }
 
 void CReferences::PruneAllReferencesInWorld()
 {
-    CPedPool &PedPool = CPools::GetPedPool();
-    CPed *pPed;
+    CPedPool& PedPool = CPools::GetPedPool();
+    CPed* pPed;
     int32 i = PedPool.GetSize();
     while (i--)
     {
@@ -222,8 +222,8 @@ void CReferences::PruneAllReferencesInWorld()
             pPed->PruneReferences();
     }
 
-    CVehiclePool &VehiclePool = CPools::GetVehiclePool();
-    CVehicle *pVeh;
+    CVehiclePool& VehiclePool = CPools::GetVehiclePool();
+    CVehicle* pVeh;
     i = VehiclePool.GetSize();
     while (i--)
     {
@@ -232,8 +232,8 @@ void CReferences::PruneAllReferencesInWorld()
             pVeh->PruneReferences();
     }
 
-    CObjectPool &ObjectPool = CPools::GetObjectPool();
-    CObject *pObj;
+    CObjectPool& ObjectPool = CPools::GetObjectPool();
+    CObject* pObj;
     i = ObjectPool.GetSize();
     while (i--)
     {

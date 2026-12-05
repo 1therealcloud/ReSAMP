@@ -1,30 +1,31 @@
 #include "fxSystem.h"
-#include "fx.h"
-#include "fxEmitter.h"
-#include "fxManager.h"
-#include "fxPrim.h"
+
 #include "../Audio/PC/GameAudioEvents.h"
 #include "../Core/Entity.h"
 #include "../Core/General.h"
 #include "../Core/KeyGen.h"
 #include "../Maths/Vector.h"
 #include "../RwStuff/MemoryMgr.h"
+#include "fx.h"
+#include "fxEmitter.h"
+#include "fxManager.h"
+#include "fxPrim.h"
+
+#include <rphanim.h>
 
 #include <new>
-#include <rphanim.h>
 #include <stdlib.h>
 // the original's file works out Camera.h and handlingMgr.h's constants at startup (84b670-84b710, #383)
 #include "../Core/Camera.h"
-#include "../Vehicles/handlingMgr.h"
-
 #include "../RwStuff/handy.h"
+#include "../Vehicles/handlingMgr.h"
 
 FxSphere_c::FxSphere_c()
 {
     m_lastPlaneRejected = 0;
 }
 
-void *FxSphere_c::operator new(size_t nSize, int32 allocMethod)
+void* FxSphere_c::operator new(size_t nSize, int32 allocMethod)
 {
     if (allocMethod == 0)
         return g_fxMan.m_fxMemPool.GetMem(nSize, FX_MEM_ALIGN);
@@ -32,12 +33,12 @@ void *FxSphere_c::operator new(size_t nSize, int32 allocMethod)
         return CMemoryMgr::Malloc(nSize, 0);
 }
 
-void FxSphere_c::operator delete(void *pMem)
+void FxSphere_c::operator delete(void* pMem)
 {
     CMemoryMgr::Free(pMem);
 }
 
-bool8 FxSphere_c::IsCollision(FxSphere_c *sphere)
+bool8 FxSphere_c::IsCollision(FxSphere_c* sphere)
 {
     RwV3d vec;
     RwV3dSub(&vec, &sphere->m_center, &m_center);
@@ -47,12 +48,12 @@ bool8 FxSphere_c::IsCollision(FxSphere_c *sphere)
     return sqDist < rad * rad;
 }
 
-float FxSphere_c::GetDistToPlane(FxPlane_c *plane)
+float FxSphere_c::GetDistToPlane(FxPlane_c* plane)
 {
     return RwV3dDotProduct(&plane->m_normal, &m_center) - plane->m_dist;
 }
 
-int32 FxFrustumInfo_c::IsCollision(FxSphere_c *sphere)
+int32 FxFrustumInfo_c::IsCollision(FxSphere_c* sphere)
 {
     if (!m_boundingSphere.IsCollision(sphere))
         return false;
@@ -77,18 +78,14 @@ FxSystemBP_c::FxSystemBP_c()
     m_boundingSphere = NULL;
 }
 
-FxSystemBP_c::~FxSystemBP_c()
-{
-}
+FxSystemBP_c::~FxSystemBP_c() {}
 
-void *FxSystemBP_c::operator new(size_t nSize)
+void* FxSystemBP_c::operator new(size_t nSize)
 {
     return g_fxMan.m_fxMemPool.GetMem(nSize, FX_MEM_ALIGN);
 }
 
-void FxSystemBP_c::Unload()
-{
-}
+void FxSystemBP_c::Unload() {}
 
 int32 FxSystemBP_c::Update(float deltaTime)
 {
@@ -98,13 +95,13 @@ int32 FxSystemBP_c::Update(float deltaTime)
     return 0;
 }
 
-void FxSystemBP_c::Render(RwCamera *camPtr, float brightness, bool8 doHeatHaze)
+void FxSystemBP_c::Render(RwCamera* camPtr, float brightness, bool8 doHeatHaze)
 {
     for (int32 i = 0; i < m_numFxPrimBPs; i++)
         m_fxPrimBPPtrs[i]->Render(camPtr, 0, brightness, doHeatHaze);
 }
 
-bool8 FxSystemBP_c::FreePrtFromSystem(FxSystem_c *pFxSys)
+bool8 FxSystemBP_c::FreePrtFromSystem(FxSystem_c* pFxSys)
 {
     for (int32 i = 0; i < m_numFxPrimBPs; i++)
     {
@@ -115,12 +112,12 @@ bool8 FxSystemBP_c::FreePrtFromSystem(FxSystem_c *pFxSys)
     return false;
 }
 
-FxSphere_c *FxSystemBP_c::GetBoundingSphere()
+FxSphere_c* FxSystemBP_c::GetBoundingSphere()
 {
     return m_boundingSphere;
 }
 
-void FxSystemBP_c::SetBoundingSphere(RwV3d *center, float radius)
+void FxSystemBP_c::SetBoundingSphere(RwV3d* center, float radius)
 {
     if (m_boundingSphere == NULL && radius > 0.0f)
     {
@@ -161,8 +158,7 @@ void FxSystem_c::Play()
     m_killStatus = FX_NOT_KILLED;
     m_playStatus = FX_PLAYING;
 
-    m_loopInterval = m_bpPtr->m_loopIntervalMin +
-                     ((rand() % 10000) * 0.0001f + 0.0f) * (m_bpPtr->m_loopIntervalMax - m_bpPtr->m_loopIntervalMin);
+    m_loopInterval = m_bpPtr->m_loopIntervalMin + ((rand() % 10000) * 0.0001f + 0.0f) * (m_bpPtr->m_loopIntervalMax - m_bpPtr->m_loopIntervalMin);
     m_stopParticleCreation = false;
     m_prevCulled = false;
 }
@@ -202,16 +198,15 @@ void FxSystem_c::Kill()
     m_killStatus = FX_KILL;
 }
 
-void FxSystem_c::AttachToBone(CEntity *pEntity, int32 boneTag)
+void FxSystem_c::AttachToBone(CEntity* pEntity, int32 boneTag)
 {
-    RpHAnimHierarchy *pHierarchy = GetAnimHierarchyFromSkinClump((RpClump *)pEntity->m_pRwObject);
+    RpHAnimHierarchy* pHierarchy = GetAnimHierarchyFromSkinClump((RpClump*)pEntity->m_pRwObject);
     int32 bone = RpHAnimIDGetIndex(pHierarchy, boneTag);
 
     m_parentMat = &RpHAnimHierarchyGetMatrixArray(pHierarchy)[bone];
 }
 
-void FxSystem_c::AddParticle(RwV3d *pos, RwV3d *vel, float timeSince, FxPrtMult_c *fxMults, float zRot, float lightMult,
-                             float lightMultLimit, bool8 createLocal)
+void FxSystem_c::AddParticle(RwV3d* pos, RwV3d* vel, float timeSince, FxPrtMult_c* fxMults, float zRot, float lightMult, float lightMultLimit, bool8 createLocal)
 {
     int32 particleChance = CGeneral::GetRandomNumberInRange(0, 100);
 
@@ -232,8 +227,7 @@ void FxSystem_c::AddParticle(RwV3d *pos, RwV3d *vel, float timeSince, FxPrtMult_
     }
 }
 
-void FxSystem_c::AddParticle(RwMatrix *mat, RwV3d *vel, float timeSince, FxPrtMult_c *fxMults, float zRot,
-                             float lightMult, float lightMultLimit, bool8 createLocal)
+void FxSystem_c::AddParticle(RwMatrix* mat, RwV3d* vel, float timeSince, FxPrtMult_c* fxMults, float zRot, float lightMult, float lightMultLimit, bool8 createLocal)
 {
     int32 particleChance = CGeneral::GetRandomNumberInRange(0, 100);
 
@@ -256,16 +250,15 @@ void FxSystem_c::EnablePrim(int32 primId, bool8 on)
     m_fxPrimPtrs[primId]->Enable(on);
 }
 
-void FxSystem_c::SetMatrix(RwMatrix *mat)
+void FxSystem_c::SetMatrix(RwMatrix* mat)
 {
-
     if (m_allocatedParentMat)
         *m_parentMat = *mat;
     else
         m_parentMat = mat;
 }
 
-void FxSystem_c::SetOffsetPos(RwV3d *pos)
+void FxSystem_c::SetOffsetPos(RwV3d* pos)
 {
     m_offsetMat.pos.x = pos->x;
     m_offsetMat.pos.y = pos->y;
@@ -273,7 +266,7 @@ void FxSystem_c::SetOffsetPos(RwV3d *pos)
     RwMatrixUpdate(&m_offsetMat);
 }
 
-void FxSystem_c::AddOffsetPos(RwV3d *pos)
+void FxSystem_c::AddOffsetPos(RwV3d* pos)
 {
     RwV3dAdd(&m_offsetMat.pos, pos, &m_offsetMat.pos);
     RwMatrixUpdate(&m_offsetMat);
@@ -295,12 +288,12 @@ void FxSystem_c::SetTimeMult(float timeMult)
     m_timeMult_ui16 = (int32)(timeMult * FX_MULT_SCALE);
 }
 
-void FxSystem_c::SetVelAdd(RwV3d *vel)
+void FxSystem_c::SetVelAdd(RwV3d* vel)
 {
     m_velAdd = *vel;
 }
 
-bool8 FxSystem_c::Init(FxSystemBP_c *fxSysBPPtr, RwMatrix *offsetMat, RwMatrix *parentMat)
+bool8 FxSystem_c::Init(FxSystemBP_c* fxSysBPPtr, RwMatrix* offsetMat, RwMatrix* parentMat)
 {
     m_bpPtr = fxSysBPPtr;
     m_offsetMat = *offsetMat;
@@ -326,7 +319,7 @@ bool8 FxSystem_c::Init(FxSystemBP_c *fxSysBPPtr, RwMatrix *offsetMat, RwMatrix *
         *m_boundingSphere = *fxSysBPPtr->m_boundingSphere;
     }
 
-    m_fxPrimPtrs = new FxPrim_c *[fxSysBPPtr->m_numFxPrimBPs];
+    m_fxPrimPtrs = new FxPrim_c*[fxSysBPPtr->m_numFxPrimBPs];
 
     for (int32 i = 0; i < fxSysBPPtr->m_numFxPrimBPs; i++)
     {
@@ -336,7 +329,6 @@ bool8 FxSystem_c::Init(FxSystemBP_c *fxSysBPPtr, RwMatrix *offsetMat, RwMatrix *
     }
 
     m_FireAudioEntity.Initialise(this);
-
 
     return true;
 }
@@ -367,7 +359,7 @@ bool8 FxSystem_c::IsVisible()
     return true;
 }
 
-bool8 FxSystem_c::Update(RwCamera *camPtr, float deltaTime)
+bool8 FxSystem_c::Update(RwCamera* camPtr, float deltaTime)
 {
     if (m_killStatus == FX_KILLED)
         return true;
@@ -379,12 +371,12 @@ bool8 FxSystem_c::Update(RwCamera *camPtr, float deltaTime)
     }
     else
     {
-        RwMatrix *pCompositeMat = g_fxMan.FxRwMatrixCreate();
+        RwMatrix* pCompositeMat = g_fxMan.FxRwMatrixCreate();
         GetCompositeMatrix(pCompositeMat);
 
         float prevDistToCam = m_distToCam;
-        RwV3d *camPos = &RwFrameGetMatrix(RwCameraGetFrame(camPtr))->pos;
-        RwV3d *fxPos = &pCompositeMat->pos;
+        RwV3d* camPos = &RwFrameGetMatrix(RwCameraGetFrame(camPtr))->pos;
+        RwV3d* fxPos = &pCompositeMat->pos;
 
         g_fxMan.FxRwMatrixDestroy(pCompositeMat);
 
@@ -424,9 +416,7 @@ bool8 FxSystem_c::Update(RwCamera *camPtr, float deltaTime)
                 if (m_currTime > m_bpPtr->m_length + m_loopInterval)
                 {
                     m_currTime -= m_bpPtr->m_length + m_loopInterval;
-                    m_loopInterval =
-                        m_bpPtr->m_loopIntervalMin +
-                        ((rand() % 10000) * 0.0001f + 0.0f) * (m_bpPtr->m_loopIntervalMax - m_bpPtr->m_loopIntervalMin);
+                    m_loopInterval = m_bpPtr->m_loopIntervalMin + ((rand() % 10000) * 0.0001f + 0.0f) * (m_bpPtr->m_loopIntervalMax - m_bpPtr->m_loopIntervalMin);
                     m_stopParticleCreation = false;
                 }
             }
@@ -485,7 +475,7 @@ bool8 FxSystem_c::Update(RwCamera *camPtr, float deltaTime)
 
 void FxSystem_c::CopyParentMatrix()
 {
-    RwMatrix *parentMat = m_parentMat;
+    RwMatrix* parentMat = m_parentMat;
 
     m_parentMat = RwMatrixCreate();
     *m_parentMat = *parentMat;
@@ -493,9 +483,8 @@ void FxSystem_c::CopyParentMatrix()
     m_allocatedParentMat = true;
 }
 
-void FxSystem_c::GetCompositeMatrix(RwMatrix *compMat)
+void FxSystem_c::GetCompositeMatrix(RwMatrix* compMat)
 {
-
     if (m_parentMat == NULL)
     {
         *compMat = m_offsetMat;
@@ -504,7 +493,6 @@ void FxSystem_c::GetCompositeMatrix(RwMatrix *compMat)
     {
         RwMatrixMultiply(compMat, &m_offsetMat, m_parentMat);
     }
-
 }
 
 int32 FxSystem_c::GetPlayStatus()
@@ -517,62 +505,62 @@ void FxSystem_c::SetLocalParticles(bool8 on)
     m_createLocal = on;
 }
 
-int32 FxSystem_c::ForAllParticles(particleCB particleCB, void *userPtr)
+int32 FxSystem_c::ForAllParticles(particleCB particleCB, void* userPtr)
 {
     int32 numParticles = 0;
 
     for (int32 i = 0; i < m_bpPtr->m_numFxPrimBPs; i++)
     {
-        Particle_c *prtPtr = (Particle_c *)m_bpPtr->m_fxPrimBPPtrs[i]->m_particleList.GetHead();
+        Particle_c* prtPtr = (Particle_c*)m_bpPtr->m_fxPrimBPPtrs[i]->m_particleList.GetHead();
         while (prtPtr)
         {
             if (m_bpPtr->m_fxPrimBPPtrs[i]->m_type == 0)
             {
-                if (this == ((FxEmitterPrt_c *)prtPtr)->m_fxSysPtr)
+                if (this == ((FxEmitterPrt_c*)prtPtr)->m_fxSysPtr)
                 {
                     particleCB(prtPtr, m_bpPtr->m_fxPrimBPPtrs[i]->m_type, &userPtr);
                     numParticles++;
                 }
             }
 
-            prtPtr = (Particle_c *)m_bpPtr->m_fxPrimBPPtrs[i]->m_particleList.GetNext(prtPtr);
+            prtPtr = (Particle_c*)m_bpPtr->m_fxPrimBPPtrs[i]->m_particleList.GetNext(prtPtr);
         }
     }
 
     return numParticles;
 }
 
-void FxSystem_c::UpdateBoundingBoxCB(Particle_c *prtPtr, int32 type, void **userPtr)
+void FxSystem_c::UpdateBoundingBoxCB(Particle_c* prtPtr, int32 type, void** userPtr)
 {
     // A switch with one case, as libGTASA's row 1085 shows: the compare at the keyword (:2), where an `if` puts it
     // at the condition's start; the first test 4 lines down, one level deeper (a braced case)
     switch (type)
     {
-    case 0:
-    {
-        if (((FxEmitterPrt_c *)prtPtr)->m_pos.x < ((FxBox_c *)*userPtr)->minX)
-            ((FxBox_c *)*userPtr)->minX = ((FxEmitterPrt_c *)prtPtr)->m_pos.x;
+        case 0:
+        {
+            if (((FxEmitterPrt_c*)prtPtr)->m_pos.x < ((FxBox_c*)*userPtr)->minX)
+                ((FxBox_c*)*userPtr)->minX = ((FxEmitterPrt_c*)prtPtr)->m_pos.x;
 
-        if (((FxEmitterPrt_c *)prtPtr)->m_pos.x > ((FxBox_c *)*userPtr)->maxX)
-            ((FxBox_c *)*userPtr)->maxX = ((FxEmitterPrt_c *)prtPtr)->m_pos.x;
+            if (((FxEmitterPrt_c*)prtPtr)->m_pos.x > ((FxBox_c*)*userPtr)->maxX)
+                ((FxBox_c*)*userPtr)->maxX = ((FxEmitterPrt_c*)prtPtr)->m_pos.x;
 
-        if (((FxEmitterPrt_c *)prtPtr)->m_pos.y < ((FxBox_c *)*userPtr)->minY)
-            ((FxBox_c *)*userPtr)->minY = ((FxEmitterPrt_c *)prtPtr)->m_pos.y;
+            if (((FxEmitterPrt_c*)prtPtr)->m_pos.y < ((FxBox_c*)*userPtr)->minY)
+                ((FxBox_c*)*userPtr)->minY = ((FxEmitterPrt_c*)prtPtr)->m_pos.y;
 
-        if (((FxEmitterPrt_c *)prtPtr)->m_pos.y > ((FxBox_c *)*userPtr)->maxY)
-            ((FxBox_c *)*userPtr)->maxY = ((FxEmitterPrt_c *)prtPtr)->m_pos.y;
+            if (((FxEmitterPrt_c*)prtPtr)->m_pos.y > ((FxBox_c*)*userPtr)->maxY)
+                ((FxBox_c*)*userPtr)->maxY = ((FxEmitterPrt_c*)prtPtr)->m_pos.y;
 
-        if (((FxEmitterPrt_c *)prtPtr)->m_pos.z < ((FxBox_c *)*userPtr)->minZ)
-            ((FxBox_c *)*userPtr)->minZ = ((FxEmitterPrt_c *)prtPtr)->m_pos.z;
+            if (((FxEmitterPrt_c*)prtPtr)->m_pos.z < ((FxBox_c*)*userPtr)->minZ)
+                ((FxBox_c*)*userPtr)->minZ = ((FxEmitterPrt_c*)prtPtr)->m_pos.z;
 
-        if (((FxEmitterPrt_c *)prtPtr)->m_pos.z > ((FxBox_c *)*userPtr)->maxZ)
-            ((FxBox_c *)*userPtr)->maxZ = ((FxEmitterPrt_c *)prtPtr)->m_pos.z;
-        break;
-    }
+            if (((FxEmitterPrt_c*)prtPtr)->m_pos.z > ((FxBox_c*)*userPtr)->maxZ)
+                ((FxBox_c*)*userPtr)->maxZ = ((FxEmitterPrt_c*)prtPtr)->m_pos.z;
+            break;
+        }
     }
 }
 
-void FxSystem_c::GetBoundingBox(FxBox_c *bBox)
+void FxSystem_c::GetBoundingBox(FxBox_c* bBox)
 {
     bBox->minX = bBox->minY = bBox->minZ = FX_BOUNDING_BOX_EXTENT;
     bBox->maxX = bBox->maxY = bBox->maxZ = -FX_BOUNDING_BOX_EXTENT;
@@ -581,7 +569,7 @@ void FxSystem_c::GetBoundingBox(FxBox_c *bBox)
 
     if (numPrt == 0)
     {
-        RwMatrix *pCompMat = g_fxMan.FxRwMatrixCreate();
+        RwMatrix* pCompMat = g_fxMan.FxRwMatrixCreate();
         GetCompositeMatrix(pCompMat);
 
         bBox->minX = bBox->maxX = pCompMat->pos.x;
@@ -592,12 +580,12 @@ void FxSystem_c::GetBoundingBox(FxBox_c *bBox)
     }
 }
 
-bool8 FxSystem_c::GetBoundingSphereWld(FxSphere_c *bSphere)
+bool8 FxSystem_c::GetBoundingSphereWld(FxSphere_c* bSphere)
 {
     if (!m_boundingSphere)
         return false;
 
-    RwMatrix *pCompositeMat = g_fxMan.FxRwMatrixCreate();
+    RwMatrix* pCompositeMat = g_fxMan.FxRwMatrixCreate();
     GetCompositeMatrix(pCompositeMat);
 
     RwV3dTransformPoints(&bSphere->m_center, &m_boundingSphere->m_center, 1, pCompositeMat);
@@ -608,7 +596,7 @@ bool8 FxSystem_c::GetBoundingSphereWld(FxSphere_c *bSphere)
     return true;
 }
 
-bool8 FxSystem_c::GetBoundingSphereLcl(FxSphere_c *bSphere)
+bool8 FxSystem_c::GetBoundingSphereLcl(FxSphere_c* bSphere)
 {
     if (!m_boundingSphere)
         return false;
@@ -618,7 +606,7 @@ bool8 FxSystem_c::GetBoundingSphereLcl(FxSphere_c *bSphere)
     return true;
 }
 
-void FxSystem_c::SetBoundingSphere(FxSphere_c *bSphere)
+void FxSystem_c::SetBoundingSphere(FxSphere_c* bSphere)
 {
     if (bSphere)
     {

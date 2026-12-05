@@ -1,23 +1,24 @@
 #include "clientconfig.h"
-#include "DXUT/guibase.h"
-#include "../win/osw.h"
-#include "../skeleton/skeleton.h"
+
 #include "../Core/Camera.h"
 #include "../Core/player.h"
 #include "../Peds/PlayerPed.h"
 #include "../Ragdoll/IKChain.h"
+#include "../skeleton/skeleton.h"
+#include "../win/osw.h"
+#include "DXUT/guibase.h"
 
+#include <ctype.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <ctype.h>
 #include <sys/stat.h>
 
-CConfig *g_pConfig;
+CConfig* g_pConfig;
 BOOL g_bHeadMove = TRUE;
 static char s_dataDirectory[MAX_PATH];
 
-CConfig::CConfig(const char *file)
+CConfig::CConfig(const char* file)
 {
     memset(m_entries, 0, sizeof(m_entries));
     memset(m_occupied, 0, sizeof(m_occupied));
@@ -47,7 +48,7 @@ void CConfig::FindFirstFree()
     m_upperBound = last + 1;
 }
 
-int CConfig::GetIndex(const char *name)
+int CConfig::GetIndex(const char* name)
 {
     for (int i = 0; i < m_upperBound; i++)
         if (m_occupied[i] && !_stricmp(name, m_entries[i].name))
@@ -55,19 +56,19 @@ int CConfig::GetIndex(const char *name)
     return -1;
 }
 
-bool CConfig::DoesExist(const char *name)
+bool CConfig::DoesExist(const char* name)
 {
     return GetIndex(name) >= 0;
 }
 
-int CConfig::CreateEntry(const char *name)
+int CConfig::CreateEntry(const char* name)
 {
     int index = 0;
     while (index < MAX_ENTRIES && m_occupied[index])
         index++;
     if (index == MAX_ENTRIES || strlen(name) > MAX_ENTRY_NAME)
         return -1;
-    ConfigEntry &entry = m_entries[index];
+    ConfigEntry& entry = m_entries[index];
     strncpy_s(entry.name, name, _TRUNCATE);
     _strlwr_s(entry.name);
     entry.readOnly = FALSE;
@@ -78,7 +79,7 @@ int CConfig::CreateEntry(const char *name)
     return index;
 }
 
-int CConfig::GetIntValue(const char *name)
+int CConfig::GetIntValue(const char* name)
 {
     int i = GetIndex(name);
     if (i < 0 || m_entries[i].type != VALUE_TYPE_INT)
@@ -86,7 +87,7 @@ int CConfig::GetIntValue(const char *name)
     return m_entries[i].intValue;
 }
 
-float CConfig::GetFloatValue(const char *name)
+float CConfig::GetFloatValue(const char* name)
 {
     int i = GetIndex(name);
     if (i < 0 || m_entries[i].type != VALUE_TYPE_FLOAT)
@@ -94,7 +95,7 @@ float CConfig::GetFloatValue(const char *name)
     return m_entries[i].floatValue;
 }
 
-const char *CConfig::GetStringValue(const char *name)
+const char* CConfig::GetStringValue(const char* name)
 {
     int i = GetIndex(name);
     if (i < 0 || m_entries[i].type != VALUE_TYPE_STRING)
@@ -102,7 +103,7 @@ const char *CConfig::GetStringValue(const char *name)
     return m_entries[i].stringValue;
 }
 
-int CConfig::GetType(const char *text)
+int CConfig::GetType(const char* text)
 {
     if (!text || !*text)
         return VALUE_TYPE_NONE;
@@ -121,7 +122,7 @@ BOOL CConfig::Save()
     }
     if (!m_filename[0])
         return FALSE;
-    FILE *file = nullptr;
+    FILE* file = nullptr;
     fopen_s(&file, m_filename, "w");
     if (!file)
         return FALSE;
@@ -129,19 +130,19 @@ BOOL CConfig::Save()
     {
         if (!m_occupied[i])
             continue;
-        ConfigEntry &entry = m_entries[i];
+        ConfigEntry& entry = m_entries[i];
         switch (entry.type)
         {
-        case VALUE_TYPE_INT:
-            fprintf(file, "%s=%d\n", entry.name, entry.intValue);
-            break;
-        case VALUE_TYPE_STRING:
-            if (entry.stringValue)
-                fprintf(file, "%s=\"%s\"\n", entry.name, entry.stringValue);
-            break;
-        case VALUE_TYPE_FLOAT:
-            fprintf(file, "%s=%f\n", entry.name, (double)entry.floatValue);
-            break;
+            case VALUE_TYPE_INT:
+                fprintf(file, "%s=%d\n", entry.name, entry.intValue);
+                break;
+            case VALUE_TYPE_STRING:
+                if (entry.stringValue)
+                    fprintf(file, "%s=\"%s\"\n", entry.name, entry.stringValue);
+                break;
+            case VALUE_TYPE_FLOAT:
+                fprintf(file, "%s=%f\n", entry.name, (double)entry.floatValue);
+                break;
         }
     }
     fclose(file);
@@ -149,7 +150,7 @@ BOOL CConfig::Save()
 }
 
 // read-only entries refuse plain writes, a read-only write locks the entry
-int CConfig::PrepareWrite(const char *name, BOOL readOnly)
+int CConfig::PrepareWrite(const char* name, BOOL readOnly)
 {
     int i = GetIndex(name);
     if (i < 0)
@@ -163,7 +164,7 @@ int CConfig::PrepareWrite(const char *name, BOOL readOnly)
     return i;
 }
 
-BOOL CConfig::Write(const char *name, int value, BOOL readOnly)
+BOOL CConfig::Write(const char* name, int value, BOOL readOnly)
 {
     int i = PrepareWrite(name, readOnly);
     if (i < 0)
@@ -174,12 +175,12 @@ BOOL CConfig::Write(const char *name, int value, BOOL readOnly)
     return TRUE;
 }
 
-BOOL CConfig::Write(const char *name, const char *value, BOOL readOnly)
+BOOL CConfig::Write(const char* name, const char* value, BOOL readOnly)
 {
     int i = PrepareWrite(name, readOnly);
     if (i < 0)
         return FALSE;
-    char *copy = _strdup(value ? value : "");
+    char* copy = _strdup(value ? value : "");
     if (!copy)
         return FALSE;
     free(m_entries[i].stringValue);
@@ -189,7 +190,7 @@ BOOL CConfig::Write(const char *name, const char *value, BOOL readOnly)
     return TRUE;
 }
 
-BOOL CConfig::Write(const char *name, float value, BOOL readOnly)
+BOOL CConfig::Write(const char* name, float value, BOOL readOnly)
 {
     int i = PrepareWrite(name, readOnly);
     if (i < 0)
@@ -200,30 +201,30 @@ BOOL CConfig::Write(const char *name, float value, BOOL readOnly)
     return TRUE;
 }
 
-void CConfig::WriteRaw(const char *name, char *value)
+void CConfig::WriteRaw(const char* name, char* value)
 {
     switch (GetType(value))
     {
-    case VALUE_TYPE_FLOAT:
-        Write(name, (float)atof(value));
-        break;
-    case VALUE_TYPE_STRING:
-    {
-        size_t length = strlen(value);
-        memmove(value, value + 1, length - 1);
-        value[length - 2] = 0;
-        Write(name, value);
-        break;
-    }
-    case VALUE_TYPE_INT:
-        Write(name, atoi(value));
-        break;
+        case VALUE_TYPE_FLOAT:
+            Write(name, (float)atof(value));
+            break;
+        case VALUE_TYPE_STRING:
+        {
+            size_t length = strlen(value);
+            memmove(value, value + 1, length - 1);
+            value[length - 2] = 0;
+            Write(name, value);
+            break;
+        }
+        case VALUE_TYPE_INT:
+            Write(name, atoi(value));
+            break;
     }
 }
 
 BOOL CConfig::Load()
 {
-    FILE *file = nullptr;
+    FILE* file = nullptr;
     fopen_s(&file, m_filename, "r");
     if (!file)
         return FALSE;
@@ -231,7 +232,7 @@ BOOL CConfig::Load()
     char line[260], name[260], value[260];
     while (fgets(line, 256, file))
     {
-        char *p = line;
+        char* p = line;
         int nameLength = 0, valueLength = 0;
         while (*p == ' ' || *p == '\t')
             p++;
@@ -269,12 +270,12 @@ BOOL CConfig::Load()
     return TRUE;
 }
 
-const char *ClientGetDataDirectory()
+const char* ClientGetDataDirectory()
 {
     return s_dataDirectory;
 }
 
-static bool PathExists(const char *path)
+static bool PathExists(const char* path)
 {
     struct _stat info;
     return _stat(path, &info) == 0;
@@ -282,7 +283,7 @@ static bool PathExists(const char *path)
 
 static void InitialisePaths()
 {
-    const char *userFiles = InitUserDirectories();
+    const char* userFiles = InitUserDirectories();
     if (!userFiles || !*userFiles)
     {
         GetCurrentDirectoryA(sizeof(s_dataDirectory), s_dataDirectory);
@@ -318,7 +319,7 @@ void ClientConfigInitialise()
     // gui keys samp reads straight from the config
     g_guiSettings.fontSize = g_pConfig->GetIntValue("fontsize");
     g_guiSettings.fontWeight = g_pConfig->GetIntValue("fontweight");
-    const char *face = g_pConfig->GetStringValue("fontface");
+    const char* face = g_pConfig->GetStringValue("fontface");
     if (face && *face)
         strncpy_s(g_guiSettings.fontFace, face, _TRUNCATE);
     g_guiSettings.timestamps = g_pConfig->GetIntValue("timestamp") != 0;
@@ -355,7 +356,7 @@ void ClientProcessHeadMove()
     static DWORD lastUpdate;
     if (!g_bHeadMove)
         return;
-    CPlayerPed *ped = FindPlayerPed();
+    CPlayerPed* ped = FindPlayerPed();
     if (!ped || ped->m_nPedFlags.bInVehicle)
         return;
     DWORD now = GetTickCount();
@@ -364,6 +365,5 @@ void ClientProcessHeadMove()
     lastUpdate = now;
     CVector cameraForward = TheCamera.GetForward();
     CVector lookAtPos = TheCamera.GetPosition() + 20.0f * cameraForward;
-    g_ikChainMan.LookAt("ProcHeadMove", ped, nullptr, 3000, -1, &lookAtPos, false, LOOK_AT_DEFAULT_SPEED,
-                        LOOK_AT_DEFAULT_BLEND_TIME, LOOK_AT_DEFAULT_PRIORITY, false);
+    g_ikChainMan.LookAt("ProcHeadMove", ped, nullptr, 3000, -1, &lookAtPos, false, LOOK_AT_DEFAULT_SPEED, LOOK_AT_DEFAULT_BLEND_TIME, LOOK_AT_DEFAULT_PRIORITY, false);
 }

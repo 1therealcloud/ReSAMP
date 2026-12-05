@@ -1,10 +1,10 @@
 // Partial: declarations are added as decompiled units need them.
 #pragma once
 
-#include "CompressedFloat.h"
 #include "../Core/dma.h"
 #include "../Maths/Vector.h"
 #include "../Pipes/MBR/CustomBuildingDNPipeline.h"
+#include "CompressedFloat.h"
 
 // the day level in the low nibble and the night level in the high one, each 0-15. Real names unknown
 #define COL_LIGHTING_DAY_MASK 0xf
@@ -58,16 +58,28 @@ class CColTrianglePlane
 public:
     CollisionVector m_compressedNormal;
     CompressedFloat m_compressedNormalOffset;
-    uint8 m_nPrincipalAxis;  // ePrincipalAxis
-    void Set(const CollisionVector *aVectors, CColTriangle &tri);
-    void GetNormal(CVector &normal) const
+    uint8 m_nPrincipalAxis; // ePrincipalAxis
+    void Set(const CollisionVector* aVectors, CColTriangle& tri);
+    void GetNormal(CVector& normal) const
     {
         normal.x = DecompressNormalFloat(m_compressedNormal.x);
         normal.y = DecompressNormalFloat(m_compressedNormal.y);
         normal.z = DecompressNormalFloat(m_compressedNormal.z);
     }
-    float GetNormalX() const { return DecompressNormalFloat(m_compressedNormal.x); }
-    float GetNormalY() const { return DecompressNormalFloat(m_compressedNormal.y); }
-    float GetNormalZ() const { return DecompressNormalFloat(m_compressedNormal.z); }
-    float GetNormalOffset() const { return (m_compressedNormalOffset / COMPRESSED_TRANSLATION_SCALE); }
+    float GetNormalX() const
+    {
+        return DecompressNormalFloat(m_compressedNormal.x);
+    }
+    float GetNormalY() const
+    {
+        return DecompressNormalFloat(m_compressedNormal.y);
+    }
+    float GetNormalZ() const
+    {
+        return DecompressNormalFloat(m_compressedNormal.z);
+    }
+    float GetNormalOffset() const
+    {
+        return (m_compressedNormalOffset / COMPRESSED_TRANSLATION_SCALE);
+    }
 };

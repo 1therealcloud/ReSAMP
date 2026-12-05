@@ -1,11 +1,10 @@
 #include "AETwinLoopSoundManager.h"
+
+#include "../Core/Timer.h"
 #include "AEAudioUtility.h"
 #include "AESoundManager.h"
-#include "../Core/Timer.h"
 
-
-void CAETwinLoopSoundEntity::Initialise(Int16 BankSlotID, Int16 FirstSoundID, Int16 SecondSoundID,
-                                        CAEAudioEntity *pAudioEntity, UInt16 MinSwapTime, UInt16 MaxSwapTime,
+void CAETwinLoopSoundEntity::Initialise(Int16 BankSlotID, Int16 FirstSoundID, Int16 SecondSoundID, CAEAudioEntity* pAudioEntity, UInt16 MinSwapTime, UInt16 MaxSwapTime,
                                         Int16 StartPercentFirst, Int16 StartPercentSecond)
 {
     m_BankSlotID = BankSlotID;
@@ -110,8 +109,7 @@ Bool8 CAETwinLoopSoundEntity::IsTwinLoopPlaying()
     return m_pFirstSoundPtr || m_pSecondSoundPtr;
 }
 
-CAETwinLoopSoundEntity::CAETwinLoopSoundEntity(Int16 BankSlotID, Int16 FirstSoundID, Int16 SecondSoundID,
-                                               CAEAudioEntity *pAudioEntity, UInt16 MinSwapTime, UInt16 MaxSwapTime,
+CAETwinLoopSoundEntity::CAETwinLoopSoundEntity(Int16 BankSlotID, Int16 FirstSoundID, Int16 SecondSoundID, CAEAudioEntity* pAudioEntity, UInt16 MinSwapTime, UInt16 MaxSwapTime,
                                                Int16 StartPercentFirst, Int16 StartPercentSecond)
 {
     m_BankSlotID = BankSlotID;
@@ -157,8 +155,7 @@ void CAETwinLoopSoundEntity::SwapSounds()
             m_bPlayingFirst = true;
         }
 
-        m_SwapTime =
-            CTimer::GetCurrentTimeInPauseMode() + CAEAudioUtility::GetRandomNumberInRange(m_MinSwapTime, m_MaxSwapTime);
+        m_SwapTime = CTimer::GetCurrentTimeInPauseMode() + CAEAudioUtility::GetRandomNumberInRange(m_MinSwapTime, m_MaxSwapTime);
     }
 }
 
@@ -172,8 +169,7 @@ Bool8 CAETwinLoopSoundEntity::DoSoundsSwitchThisFrame()
 // Android's assign-then-test keeps StartPercent in a register: the original's frame and registers come from an if/else
 // on `!= -1` with the member's arm first (a conditional expression in that order gives the same code), and the xor
 // eax, eax before each read of the member from that test
-void CAETwinLoopSoundEntity::PlayTwinLoopSound(CVector Position, float Volume, float RelativeFrequency,
-                                               float RollOffFactor, float Doppler, UInt16 Environment)
+void CAETwinLoopSoundEntity::PlayTwinLoopSound(CVector Position, float Volume, float RelativeFrequency, float RollOffFactor, float Doppler, UInt16 Environment)
 {
     CAESound LocalSound;
     Int16 SoundStartPos;
@@ -193,8 +189,8 @@ void CAETwinLoopSoundEntity::PlayTwinLoopSound(CVector Position, float Volume, f
     else
         SoundStartPos = CAEAudioUtility::GetRandomNumberInRange(0, 99);
 
-    LocalSound.Initialise(m_BankSlotID, m_FirstSoundID, this, Position, Volume, RollOffFactor, RelativeFrequency,
-                          Doppler, 0, Environment | SOUND_REQUEST_UPDATES | SOUND_START_PERCENTAGE, 0.0f, 0);
+    LocalSound.Initialise(m_BankSlotID, m_FirstSoundID, this, Position, Volume, RollOffFactor, RelativeFrequency, Doppler, 0,
+                          Environment | SOUND_REQUEST_UPDATES | SOUND_START_PERCENTAGE, 0.0f, 0);
     LocalSound.SetPlayTime(SoundStartPos);
     m_pFirstSoundPtr = AESoundManager.RequestNewSound(&LocalSound);
 
@@ -203,17 +199,16 @@ void CAETwinLoopSoundEntity::PlayTwinLoopSound(CVector Position, float Volume, f
     else
         SoundStartPos = CAEAudioUtility::GetRandomNumberInRange(0, 99);
 
-    LocalSound.Initialise(m_BankSlotID, m_SecondSoundID, this, Position, AE_VOLUME_SILENT, RollOffFactor, RelativeFrequency,
-                          Doppler, 0, Environment | SOUND_REQUEST_UPDATES | SOUND_START_PERCENTAGE, 0.0f, 0);
+    LocalSound.Initialise(m_BankSlotID, m_SecondSoundID, this, Position, AE_VOLUME_SILENT, RollOffFactor, RelativeFrequency, Doppler, 0,
+                          Environment | SOUND_REQUEST_UPDATES | SOUND_START_PERCENTAGE, 0.0f, 0);
     LocalSound.SetPlayTime(SoundStartPos);
     m_pSecondSoundPtr = AESoundManager.RequestNewSound(&LocalSound);
 
-    m_SwapTime =
-        CTimer::GetCurrentTimeInPauseMode() + CAEAudioUtility::GetRandomNumberInRange(m_MinSwapTime, m_MaxSwapTime);
+    m_SwapTime = CTimer::GetCurrentTimeInPauseMode() + CAEAudioUtility::GetRandomNumberInRange(m_MinSwapTime, m_MaxSwapTime);
     m_bPlayingFirst = true;
 }
 
-void CAETwinLoopSoundEntity::UpdateParameters(CAESound *pSound, Int16 PlayPosition)
+void CAETwinLoopSoundEntity::UpdateParameters(CAESound* pSound, Int16 PlayPosition)
 {
     if (PlayPosition == -1)
     {

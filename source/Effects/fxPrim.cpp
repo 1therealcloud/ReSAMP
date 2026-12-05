@@ -1,15 +1,14 @@
 #include "fxPrim.h"
 
-#include <stdio.h>
-
 #include "fxManager.h"
 #include "fxUtils.h"
 
+#include <stdio.h>
+
 // Android's (its fxPrim.cpp:7): the file's .data (8a6230)
 RwBlendFunction g_blendFunctions[FX_NUM_BLEND_FUNCTIONS] = {
-    rwBLENDZERO,      rwBLENDONE,          rwBLENDSRCCOLOR,    rwBLENDINVSRCCOLOR,
-    rwBLENDSRCALPHA,  rwBLENDINVSRCALPHA,  rwBLENDDESTALPHA,   rwBLENDINVDESTALPHA,
-    rwBLENDDESTCOLOR, rwBLENDINVDESTCOLOR, rwBLENDSRCALPHASAT,
+    rwBLENDZERO,      rwBLENDONE,          rwBLENDSRCCOLOR,  rwBLENDINVSRCCOLOR,  rwBLENDSRCALPHA,    rwBLENDINVSRCALPHA,
+    rwBLENDDESTALPHA, rwBLENDINVDESTALPHA, rwBLENDDESTCOLOR, rwBLENDINVDESTCOLOR, rwBLENDSRCALPHASAT,
 };
 
 // a matrix entry stored as a signed 16-bit fraction. libGTASA's rows put all of each `x / 32767.0f` (the load, the
@@ -52,7 +51,7 @@ FxPrimBP_c::~FxPrimBP_c()
     }
 }
 
-void FxPrimBP_c::GetRWMatrix(RwMatrix *mat)
+void FxPrimBP_c::GetRWMatrix(RwMatrix* mat)
 {
     if (m_matVals_i16 == NULL)
     {

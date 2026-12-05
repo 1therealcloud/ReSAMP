@@ -15,26 +15,38 @@ class CAnimBlendNode
     int16 m_iCurrentFrame;
     int16 m_iPreviousFrame;
     float m_fTimeRemaining;
-    CAnimBlendSequence *m_pSequence;
-    CAnimBlendAssociation *m_pAssociation;
+    CAnimBlendSequence* m_pSequence;
+    CAnimBlendAssociation* m_pAssociation;
 
 public:
     void Init();
-    void SetSequence(CAnimBlendSequence *pSequence) { m_pSequence = pSequence; }
-    CAnimBlendSequence *GetSequence() const { return m_pSequence; }
-    void SetAssociation(CAnimBlendAssociation *pAssociation) { m_pAssociation = pAssociation; }
-    CAnimBlendAssociation *GetAssociation() const { return m_pAssociation; }
+    void SetSequence(CAnimBlendSequence* pSequence)
+    {
+        m_pSequence = pSequence;
+    }
+    CAnimBlendSequence* GetSequence() const
+    {
+        return m_pSequence;
+    }
+    void SetAssociation(CAnimBlendAssociation* pAssociation)
+    {
+        m_pAssociation = pAssociation;
+    }
+    CAnimBlendAssociation* GetAssociation() const
+    {
+        return m_pAssociation;
+    }
     float GetTimeRemaining();
     bool FindKeyFrame(float fCurrentTime);
-    void GetEndTranslation(CVector &translation, float partialScale);
-    void GetCurrentTranslation(CVector &translation, float partialScale);
-    bool Update(CVector &translation, CQuaternion &rotation, float partialScale);
+    void GetEndTranslation(CVector& translation, float partialScale);
+    void GetCurrentTranslation(CVector& translation, float partialScale);
+    bool Update(CVector& translation, CQuaternion& rotation, float partialScale);
     bool UpdateTime();
     void CalcDeltas();
-    bool UpdateCompressed(CVector &translation, CQuaternion &rotation, float partialScale);
+    bool UpdateCompressed(CVector& translation, CQuaternion& rotation, float partialScale);
     void CalcDeltasCompressed();
-    void GetEndTranslationCompressed(CVector &translation, float partialScale);
-    void GetCurrentTranslationCompressed(CVector &translation, float partialScale);
+    void GetEndTranslationCompressed(CVector& translation, float partialScale);
+    void GetCurrentTranslationCompressed(CVector& translation, float partialScale);
     bool SetupKeyFrameCompressed();
 
 private:

@@ -1,6 +1,8 @@
 #include "MemoryMgr.h"
+
 #include "../Animation/MemoryHeap.h"
 #include "../Maths/Maths.h"
+
 #include <stdlib.h>
 #include <string.h>
 // the original's file works out Camera.h's constants at startup (855650, #383)
@@ -29,8 +31,8 @@ bool CMemoryMgr::m_bMallocHintDebugging;
 // constructor's copy, before push and pop (72f5d0)
 CStack<int32, 16> CMemoryMgr::m_idStack;
 int32 CMemoryMgr::m_id;
-int32 *CMemoryMgr::m_pMemUsedArray;
-int32 *CMemoryMgr::m_pBlockArray;
+int32* CMemoryMgr::m_pMemUsedArray;
+int32* CMemoryMgr::m_pBlockArray;
 // real name unknown: nothing in the original refers to c87b10-c87b13, ahead of m_pBlockArray, so it's defined last (was
 // the end of MemoryHeap.cpp's row); the section is 8-aligned for gMainHeap (c87b40)
 int32 memoryMgrUnreferencedWord;
@@ -49,30 +51,22 @@ HANDLE fuckoff()
     return CreateSemaphoreA(NULL, 1, 1, NULL);
 }
 
-void nullsub_470()
-{
-}
+void nullsub_470() {}
 
-void nullsub_471()
-{
-}
+void nullsub_471() {}
 
-void CMemoryMgr::Init()
-{
-}
+void CMemoryMgr::Init() {}
 
-void CMemoryMgr::Shutdown()
-{
-}
+void CMemoryMgr::Shutdown() {}
 
-inline bool InHeap(void *pAddr, const CMemoryHeap &heap)
+inline bool InHeap(void* pAddr, const CMemoryHeap& heap)
 {
     return pAddr >= heap.GetHeapBase() && pAddr < heap.GetHeapEnd();
 }
 
-void *CMemoryMgr::InternalMalloc(size_t size)
+void* CMemoryMgr::InternalMalloc(size_t size)
 {
-    void *pMem;
+    void* pMem;
 
     if (size <= SMALL_HEAP_MAX_ALLOC)
     {
@@ -84,9 +78,9 @@ void *CMemoryMgr::InternalMalloc(size_t size)
     return gMainHeap.Malloc(size);
 }
 
-void *CMemoryMgr::InternalRealloc(void *pMem, size_t size)
+void* CMemoryMgr::InternalRealloc(void* pMem, size_t size)
 {
-    void *pNewMem;
+    void* pNewMem;
 
     if (InHeap(pMem, gScratchPadHeap))
     {
@@ -129,22 +123,22 @@ void *CMemoryMgr::InternalRealloc(void *pMem, size_t size)
 
     return pNewMem;
 }
-void *CMemoryMgr::Malloc(size_t size, uint32)
+void* CMemoryMgr::Malloc(size_t size, uint32)
 {
     return malloc(size);
 }
 
-void CMemoryMgr::Free(void *pMem)
+void CMemoryMgr::Free(void* pMem)
 {
     free(pMem);
 }
 
-void *CMemoryMgr::Realloc(void *pMem, size_t size, uint32)
+void* CMemoryMgr::Realloc(void* pMem, size_t size, uint32)
 {
     return realloc(pMem, size);
 }
 
-void *CMemoryMgr::Calloc(size_t numObj, size_t sizeObj, uint32)
+void* CMemoryMgr::Calloc(size_t numObj, size_t sizeObj, uint32)
 {
     return calloc(numObj, sizeObj);
 }
@@ -154,55 +148,51 @@ void CMemoryMgr::InitScratchPad()
     gScratchPadHeap.Init(PC_Scratch, 16384, false);
 }
 
-void *CMemoryMgr::MallocFromScratchPad(size_t size)
+void* CMemoryMgr::MallocFromScratchPad(size_t size)
 {
-    void *pMem = gScratchPadHeap.Malloc(size);
+    void* pMem = gScratchPadHeap.Malloc(size);
 
     RegisterMalloc(pMem);
 
     return pMem;
 }
-void *CMemoryMgr::MallocAlignFromScratchPad(size_t size, size_t align)
+void* CMemoryMgr::MallocAlignFromScratchPad(size_t size, size_t align)
 {
-    void *memAddr = MallocFromScratchPad(size + align);
+    void* memAddr = MallocFromScratchPad(size + align);
 
-    void *pAlignedMem = (void *)(((uintptr_t)memAddr + align) & ~(align - 1));
-    *((void **)pAlignedMem - 1) = memAddr;
+    void* pAlignedMem = (void*)(((uintptr_t)memAddr + align) & ~(align - 1));
+    *((void**)pAlignedMem - 1) = memAddr;
 
     return pAlignedMem;
 }
 
-void CMemoryMgr::LockScratchPad()
-{
-}
+void CMemoryMgr::LockScratchPad() {}
 
-void CMemoryMgr::ReleaseScratchPad()
-{
-}
+void CMemoryMgr::ReleaseScratchPad() {}
 
-void *CMemoryMgr::MallocAlign(size_t size, size_t align, uint32)
+void* CMemoryMgr::MallocAlign(size_t size, size_t align, uint32)
 {
-    void *memAddr = Malloc(size + align, 0);
+    void* memAddr = Malloc(size + align, 0);
 
-    void *pAlignedMem = (void *)(((uintptr_t)memAddr + align) & ~(align - 1));
-    *((void **)pAlignedMem - 1) = memAddr;
+    void* pAlignedMem = (void*)(((uintptr_t)memAddr + align) & ~(align - 1));
+    *((void**)pAlignedMem - 1) = memAddr;
 
     return pAlignedMem;
 }
 
-void CMemoryMgr::FreeAlign(void *pMem)
+void CMemoryMgr::FreeAlign(void* pMem)
 {
-    void *pAddr = *((void **)pMem - 1);
+    void* pAddr = *((void**)pMem - 1);
 
     Free(pAddr);
 }
 
-void *CMemoryMgr::MoveMemory(void *pMem)
+void* CMemoryMgr::MoveMemory(void* pMem)
 {
     return pMem;
 }
 
-void *CMemoryMgr::MoveMemory(void *pMem, void **pMemAlign, int32 align)
+void* CMemoryMgr::MoveMemory(void* pMem, void** pMemAlign, int32 align)
 {
     return pMem;
 }
@@ -223,9 +213,7 @@ uint32 CMemoryMgr::GetSizeOfHoles()
     return gMainHeap.GetSizeOfHoles() + gSmallHeap.GetSizeOfHoles();
 }
 
-void CMemoryMgr::PrintFrequencies()
-{
-}
+void CMemoryMgr::PrintFrequencies() {}
 
 void CMemoryMgr::InitMemoryTracking(int32 numIds)
 {
@@ -234,8 +222,8 @@ void CMemoryMgr::InitMemoryTracking(int32 numIds)
     PushMemId(1);
     PushMemId(-1);
 
-    m_pMemUsedArray = (int32 *)Malloc(numIds * sizeof(int32), 0);
-    m_pBlockArray = (int32 *)Malloc(numIds * sizeof(int32), 0);
+    m_pMemUsedArray = (int32*)Malloc(numIds * sizeof(int32), 0);
+    m_pBlockArray = (int32*)Malloc(numIds * sizeof(int32), 0);
 
     PopMemId();
 
@@ -246,7 +234,7 @@ void CMemoryMgr::InitMemoryTracking(int32 numIds)
     }
 }
 
-void CMemoryMgr::RegisterMalloc(void *pMem)
+void CMemoryMgr::RegisterMalloc(void* pMem)
 {
     int32 size = CMemoryHeap::GetBlockSize(pMem);
     int32 id = CMemoryHeap::GetBlockId(pMem);
@@ -261,7 +249,7 @@ void CMemoryMgr::RegisterMalloc(void *pMem)
     }
 }
 
-void CMemoryMgr::RegisterFree(void *pMem)
+void CMemoryMgr::RegisterFree(void* pMem)
 {
     if (pMem == NULL)
         return;
@@ -303,17 +291,17 @@ void CMemoryMgr::PopMemId()
     gSmallHeap.SetMemId(m_id);
 }
 
-void *mallocAlignPC(int32 size, int32 align)
+void* mallocAlignPC(int32 size, int32 align)
 {
-    void *memAddr = CMemoryMgr::Malloc(size + align, 0);
+    void* memAddr = CMemoryMgr::Malloc(size + align, 0);
 
-    void *pAlignedMem = (void *)(((uintptr_t)memAddr + align) & ~(align - 1));
-    *((void **)pAlignedMem - 1) = memAddr;
+    void* pAlignedMem = (void*)(((uintptr_t)memAddr + align) & ~(align - 1));
+    *((void**)pAlignedMem - 1) = memAddr;
 
     return pAlignedMem;
 }
 
-void freeAlignPC(void *pMem)
+void freeAlignPC(void* pMem)
 {
-    CMemoryMgr::Free(*((void **)pMem - 1));
+    CMemoryMgr::Free(*((void**)pMem - 1));
 }

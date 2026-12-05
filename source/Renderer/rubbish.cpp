@@ -3,6 +3,4 @@
 #include "../Core/Camera.h"
 #include "../Vehicles/handlingMgr.h"
 
-void CRubbish::SetVisibility(bool bRubbishVisible)
-{
-}
+void CRubbish::SetVisibility(bool bRubbishVisible) {}

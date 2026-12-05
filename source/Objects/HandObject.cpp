@@ -1,5 +1,5 @@
 #include "HandObject.h"
-#include <rphanim.h>
+
 #include "../Animation/AnimManagerData.h"
 #include "../Animation/RpAnimBlend.h"
 #include "../ModelInfo/BaseModelInfo.h"
@@ -9,11 +9,13 @@
 #include "../RwStuff/handy.h"
 #include "../Vehicles/handlingMgr.h"
 
-CHandObject::CHandObject(int32 modelId, CPed *pPed, bool bLeft)
-{
-    RpClump *pClump = (RpClump *)pPed->GetRwObject();
+#include <rphanim.h>
 
-    RpHAnimHierarchy *pHierarchy = GetAnimHierarchyFromSkinClump(pClump);
+CHandObject::CHandObject(int32 modelId, CPed* pPed, bool bLeft)
+{
+    RpClump* pClump = (RpClump*)pPed->GetRwObject();
+
+    RpHAnimHierarchy* pHierarchy = GetAnimHierarchyFromSkinClump(pClump);
 
     m_pOwner = pPed;
     pPed->UpdateRpHAnim();
@@ -25,11 +27,10 @@ CHandObject::CHandObject(int32 modelId, CPed *pPed, bool bLeft)
 
     SetModelIndex(modelId);
 
-    RpAnimBlendClumpInit((RpClump *)m_pRwObject);
+    RpAnimBlendClumpInit((RpClump*)m_pRwObject);
 
-    RwTexDictionary *pTxd = CTxdStore::GetTxd(CModelInfo::GetModelInfo(pPed->GetModelIndex())->GetTexDictionary());
-    m_pTexture =
-        RwTexDictionaryFindHashNamedTexture(pTxd, CModelInfo::GetModelInfo(pPed->GetModelIndex())->GetHashKey());
+    RwTexDictionary* pTxd = CTxdStore::GetTxd(CModelInfo::GetModelInfo(pPed->GetModelIndex())->GetTexDictionary());
+    m_pTexture = RwTexDictionaryFindHashNamedTexture(pTxd, CModelInfo::GetModelInfo(pPed->GetModelIndex())->GetHashKey());
     if (m_pTexture == NULL)
         m_pTexture = GetFirstTexture(pTxd);
 
@@ -47,9 +48,9 @@ CHandObject::CHandObject(int32 modelId, CPed *pPed, bool bLeft)
 
 void CHandObject::ProcessControl()
 {
-    RpHAnimHierarchy *pHierarchy = GetAnimHierarchyFromSkinClump((RpClump *)m_pOwner->GetRwObject());
+    RpHAnimHierarchy* pHierarchy = GetAnimHierarchyFromSkinClump((RpClump*)m_pOwner->GetRwObject());
 
-    RwMatrix *pMatrix = &RpHAnimHierarchyGetMatrixArray(pHierarchy)[m_boneIndex];
+    RwMatrix* pMatrix = &RpHAnimHierarchyGetMatrixArray(pHierarchy)[m_boneIndex];
     GetMatrix() = pMatrix;
 
     SetIsInSafePosition(true);
@@ -58,13 +59,13 @@ void CHandObject::ProcessControl()
 
 void CHandObject::PreRender()
 {
-    RpClump *pClump = (RpClump *)m_pOwner->GetRwObject();
-    RpHAnimHierarchy *pHierarchy = GetAnimHierarchyFromSkinClump(pClump);
+    RpClump* pClump = (RpClump*)m_pOwner->GetRwObject();
+    RpHAnimHierarchy* pHierarchy = GetAnimHierarchyFromSkinClump(pClump);
 
     m_pOwner->UpdateRpHAnim();
     m_pOwner->m_nFlags.bDontUpdateHierarchy = true;
 
-    RwMatrix *pMatrix = &RpHAnimHierarchyGetMatrixArray(pHierarchy)[m_boneIndex];
+    RwMatrix* pMatrix = &RpHAnimHierarchyGetMatrixArray(pHierarchy)[m_boneIndex];
     GetMatrix() = pMatrix;
 
     int32 index = m_boneIndex + 1;
@@ -91,7 +92,8 @@ void CHandObject::PreRender()
 
             index++;
             pMatrix++;
-        } while (stackDepth >= 0);
+        }
+        while (stackDepth >= 0);
     }
 
     m_lightingFromCollision = m_pOwner->m_lightingFromCollision;
@@ -103,9 +105,9 @@ void CHandObject::PreRender()
 
 void CHandObject::Render()
 {
-    RpAtomic *pAtomic = GetFirstAtomic((RpClump *)m_pRwObject);
-    RpGeometry *pGeometry = RpAtomicGetGeometry(pAtomic);
-    RpMaterial *pMaterial = RpGeometryGetMaterial(pGeometry, 0);
+    RpAtomic* pAtomic = GetFirstAtomic((RpClump*)m_pRwObject);
+    RpGeometry* pGeometry = RpAtomicGetGeometry(pAtomic);
+    RpMaterial* pMaterial = RpGeometryGetMaterial(pGeometry, 0);
 
     RpMaterialSetTexture(pMaterial, m_pTexture);
 

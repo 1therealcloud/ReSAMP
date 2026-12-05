@@ -1,11 +1,13 @@
 #include "text.h"
-#include "messages.h"
+
 #include "../Core/FileMgr.h"
 #include "../Core/Game.h"
 #include "../Core/KeyGen.h"
 #include "../Core/Timer.h"
 #include "../FrontEnd/Frontend.h"
 #include "../Network/nethooks.h" // sa-mp
+#include "messages.h"
+
 #include <new>
 #include <stdio.h>
 #include <string.h>
@@ -22,24 +24,20 @@ char GxtErrorString[GXT_ERROR_STRING_LENGTH];
 // libGTASA's order (DWARF: UpperCaseTable 521, FrenchUpperCaseTable 531), which the original's .data has too (8d3038,
 // 8d30b8); Android's text has them the other way round
 static unsigned char UpperCaseTable[128] = {
-    128, 129, 130, 131, 132, 133, 134, 135, 136, 137, 138, 139, 140, 141, 142, 143, 144, 145, 146, 147, 148, 149,
-    150, 128, 129, 130, 131, 132, 133, 134, 135, 136, 137, 138, 139, 140, 141, 142, 143, 144, 145, 146, 147, 148,
-    149, 173, 173, 175, 176, 177, 178, 179, 180, 181, 182, 183, 184, 185, 186, 187, 188, 189, 190, 191, 192, 193,
-    194, 195, 196, 197, 198, 199, 200, 201, 202, 203, 204, 205, 206, 207, 208, 209, 210, 211, 212, 213, 214, 215,
-    216, 217, 218, 219, 220, 221, 222, 223, 224, 225, 226, 227, 228, 229, 230, 231, 232, 233, 234, 235, 236, 237,
-    238, 239, 240, 241, 242, 243, 244, 245, 246, 247, 248, 249, 250, 251, 252, 253, 254, 255,
+    128, 129, 130, 131, 132, 133, 134, 135, 136, 137, 138, 139, 140, 141, 142, 143, 144, 145, 146, 147, 148, 149, 150, 128, 129, 130, 131, 132, 133, 134, 135, 136,
+    137, 138, 139, 140, 141, 142, 143, 144, 145, 146, 147, 148, 149, 173, 173, 175, 176, 177, 178, 179, 180, 181, 182, 183, 184, 185, 186, 187, 188, 189, 190, 191,
+    192, 193, 194, 195, 196, 197, 198, 199, 200, 201, 202, 203, 204, 205, 206, 207, 208, 209, 210, 211, 212, 213, 214, 215, 216, 217, 218, 219, 220, 221, 222, 223,
+    224, 225, 226, 227, 228, 229, 230, 231, 232, 233, 234, 235, 236, 237, 238, 239, 240, 241, 242, 243, 244, 245, 246, 247, 248, 249, 250, 251, 252, 253, 254, 255,
 };
 
 static unsigned char FrenchUpperCaseTable[128] = {
-    128, 129, 130, 131, 132, 133, 134, 135, 136, 137, 138, 139, 140, 141, 142, 143, 144, 145, 146, 147, 148, 149,
-    150, 65,  65,  65,  65,  132, 133, 69,  69,  69,  69,  73,  73,  73,  73,  79,  79,  79,  79,  85,  85,  85,
-    85,  173, 173, 175, 176, 177, 178, 179, 180, 181, 182, 183, 184, 185, 186, 187, 188, 189, 190, 191, 192, 193,
-    194, 195, 196, 197, 198, 199, 200, 201, 202, 203, 204, 205, 206, 207, 208, 209, 210, 211, 212, 213, 214, 215,
-    216, 217, 218, 219, 220, 221, 222, 223, 224, 225, 226, 227, 228, 229, 230, 231, 232, 233, 234, 235, 236, 237,
-    238, 239, 240, 241, 242, 243, 244, 245, 246, 247, 248, 249, 250, 251, 252, 253, 254, 255,
+    128, 129, 130, 131, 132, 133, 134, 135, 136, 137, 138, 139, 140, 141, 142, 143, 144, 145, 146, 147, 148, 149, 150, 65,  65,  65,  65,  132, 133, 69,  69,  69,
+    69,  73,  73,  73,  73,  79,  79,  79,  79,  85,  85,  85,  85,  173, 173, 175, 176, 177, 178, 179, 180, 181, 182, 183, 184, 185, 186, 187, 188, 189, 190, 191,
+    192, 193, 194, 195, 196, 197, 198, 199, 200, 201, 202, 203, 204, 205, 206, 207, 208, 209, 210, 211, 212, 213, 214, 215, 216, 217, 218, 219, 220, 221, 222, 223,
+    224, 225, 226, 227, 228, 229, 230, 231, 232, 233, 234, 235, 236, 237, 238, 239, 240, 241, 242, 243, 244, 245, 246, 247, 248, 249, 250, 251, 252, 253, 254, 255,
 };
 
-bool8 CKeyArray::Load(const UInt32 Bytes, s_native FileId, UInt32 *pNumCharsRead, bool8 LoadFromMemoryCard)
+bool8 CKeyArray::Load(const UInt32 Bytes, s_native FileId, UInt32* pNumCharsRead, bool8 LoadFromMemoryCard)
 {
     Int32 C;
     Int32 SizeRead;
@@ -58,7 +56,7 @@ bool8 CKeyArray::Load(const UInt32 Bytes, s_native FileId, UInt32 *pNumCharsRead
         if (SizeRead != 1)
             return false;
 
-        ((char *)pBuffer)[C] = CharacterFromFile;
+        ((char*)pBuffer)[C] = CharacterFromFile;
         (*pNumCharsRead)++;
     }
 #else
@@ -72,10 +70,10 @@ bool8 CKeyArray::Load(const UInt32 Bytes, s_native FileId, UInt32 *pNumCharsRead
 
     for (C = 0; C < Count; C++)
     {
-        if (CFileMgr::Read(FileId, (char *)Entry, sizeof(Entry)) != sizeof(Entry))
+        if (CFileMgr::Read(FileId, (char*)Entry, sizeof(Entry)) != sizeof(Entry))
             return false;
 
-        pBuffer[C].pData = (char *)(u_native)Entry[0];
+        pBuffer[C].pData = (char*)(u_native)Entry[0];
         pBuffer[C].TextHashKey = Entry[1];
         *pNumCharsRead += sizeof(Entry);
     }
@@ -95,21 +93,21 @@ void CKeyArray::Unload()
     Count = 0;
 }
 
-void CKeyArray::Update(char *pDataBuffer)
+void CKeyArray::Update(char* pDataBuffer)
 {
     UInt32 I = 0;
 
-    CKeyEntry *p;
+    CKeyEntry* p;
     for (p = pBuffer; I < Count; I++, p++)
     {
-        p->pData = (char *)((u_native)p->pData + (u_native)pDataBuffer);
+        p->pData = (char*)((u_native)p->pData + (u_native)pDataBuffer);
     }
 }
 
-char *CKeyArray::Search(const Char *pSearchKey, Bool8 *bFoundTheText)
+char* CKeyArray::Search(const Char* pSearchKey, Bool8* bFoundTheText)
 {
     UInt32 hash_key = CKeyGen::GetUppercaseKey(pSearchKey);
-    CKeyEntry *pFound = BinarySearch(hash_key, pBuffer, 0, Count - 1);
+    CKeyEntry* pFound = BinarySearch(hash_key, pBuffer, 0, Count - 1);
 
     if (pFound == NULL)
     {
@@ -121,7 +119,7 @@ char *CKeyArray::Search(const Char *pSearchKey, Bool8 *bFoundTheText)
     return pFound->pData;
 }
 
-CKeyEntry *CKeyArray::BinarySearch(const UInt32 hash_key, CKeyEntry *pBuffer, Int16 StartIndex, Int16 EndIndex)
+CKeyEntry* CKeyArray::BinarySearch(const UInt32 hash_key, CKeyEntry* pBuffer, Int16 StartIndex, Int16 EndIndex)
 {
     UInt16 MiddleIndex;
 
@@ -146,7 +144,7 @@ CKeyEntry *CKeyArray::BinarySearch(const UInt32 hash_key, CKeyEntry *pBuffer, In
     return NULL;
 }
 
-bool8 CData::Load(const UInt32 Bytes, s_native FileId, UInt32 *pNumCharsRead, bool8 LoadFromMemoryCard)
+bool8 CData::Load(const UInt32 Bytes, s_native FileId, UInt32* pNumCharsRead, bool8 LoadFromMemoryCard)
 {
     Int32 C;
     Int32 SizeRead;
@@ -185,7 +183,7 @@ void CData::Unload()
 // libGTASA's DWARF declares these locals at function scope (467-471); mobile reads the table in one call, so the
 // per-byte loop below is PC's. Its counter, character and value are the DWARF's loop2, CharacterFromFile and
 // check_value, which their types pick out one to one; UInt32AsCharacters and SizeRead are unused here
-void CMissionTextOffsets::Load(const UInt32 Bytes, s_native FileId, UInt32 *pNumCharsRead, int32 ActualFileSize)
+void CMissionTextOffsets::Load(const UInt32 Bytes, s_native FileId, UInt32* pNumCharsRead, int32 ActualFileSize)
 {
     UInt16 loop, loop2;
     UInt32 NumOfEntries, check_value;
@@ -197,8 +195,8 @@ void CMissionTextOffsets::Load(const UInt32 Bytes, s_native FileId, UInt32 *pNum
 
     for (loop = 0; loop < NumOfEntries; loop++)
     {
-        MissionTextOffset *pEntry = &OffsetEntries[loop];
-        char *pDest = pEntry->KeyStem;
+        MissionTextOffset* pEntry = &OffsetEntries[loop];
+        char* pDest = pEntry->KeyStem;
         for (loop2 = 0; loop2 < MISSION_TEXT_NAME_LENGTH; loop2++)
         {
             CFileMgr::Read(FileId, &CharacterFromFile, 1);
@@ -207,7 +205,7 @@ void CMissionTextOffsets::Load(const UInt32 Bytes, s_native FileId, UInt32 *pNum
             pDest++;
         }
 
-        pDest = (char *)&check_value;
+        pDest = (char*)&check_value;
         for (loop2 = 0; loop2 < 4; loop2++)
         {
             CFileMgr::Read(FileId, pDest, 1);
@@ -225,32 +223,32 @@ char CText::GetUpperCase(const char C)
 {
     switch (LanguageCode)
     {
-    case 'e':
-        if (C >= 'a' && C <= 'z')
-            return C - ('a' - 'A');
-        break;
-    case 'f':
-        if (C >= 'a' && C <= 'z')
-            return C - ('a' - 'A');
-        if (C >= 128 && C <= 255)
-            return FrenchUpperCaseTable[C - 128];
-        break;
-    case 'g':
-    case 'i':
-    case 's':
-        if (C >= 'a' && C <= 'z')
-            return C - ('a' - 'A');
-        if (C >= 128 && C <= 255)
-            return UpperCaseTable[C - 128];
-        break;
+        case 'e':
+            if (C >= 'a' && C <= 'z')
+                return C - ('a' - 'A');
+            break;
+        case 'f':
+            if (C >= 'a' && C <= 'z')
+                return C - ('a' - 'A');
+            if (C >= 128 && C <= 255)
+                return FrenchUpperCaseTable[C - 128];
+            break;
+        case 'g':
+        case 'i':
+        case 's':
+            if (C >= 'a' && C <= 'z')
+                return C - ('a' - 'A');
+            if (C >= 128 && C <= 255)
+                return UpperCaseTable[C - 128];
+            break;
     }
 
     return C;
 }
 
-char *GxtCharToAscii(char *pInString, UInt8 amount_to_shift)
+char* GxtCharToAscii(char* pInString, UInt8 amount_to_shift)
 {
-    char *pU = pInString;
+    char* pU = pInString;
     static char aStr[GXT_ASCII_STRING_LENGTH];
     Int32 I = 0;
 
@@ -298,9 +296,9 @@ char *GxtCharToAscii(char *pInString, UInt8 amount_to_shift)
     return aStr;
 }
 
-char *GxtCharToAsciiForSaveLoad(char *pInString)
+char* GxtCharToAsciiForSaveLoad(char* pInString)
 {
-    char *pU = pInString;
+    char* pU = pInString;
     static char aStr[GXT_ASCII_STRING_LENGTH];
     Int32 I = 0;
 
@@ -319,7 +317,7 @@ char *GxtCharToAsciiForSaveLoad(char *pInString)
     return aStr;
 }
 
-void TextCopy(char *pOutStr, const char *pInStr)
+void TextCopy(char* pOutStr, const char* pInStr)
 {
     while (*pInStr)
     {
@@ -331,7 +329,7 @@ void TextCopy(char *pOutStr, const char *pInStr)
     *pOutStr = 0;
 }
 
-bool8 CText::ReadChunkHeader(ChunkHeader *pHead, s_native FileId, UInt32 *pNumCharsRead, bool8 LoadFromMemoryCard)
+bool8 CText::ReadChunkHeader(ChunkHeader* pHead, s_native FileId, UInt32* pNumCharsRead, bool8 LoadFromMemoryCard)
 {
     Char CharacterFromFile;
     UInt16 loop;
@@ -345,7 +343,7 @@ bool8 CText::ReadChunkHeader(ChunkHeader *pHead, s_native FileId, UInt32 *pNumCh
         if (SizeRead != 1)
             return false;
 
-        ((char *)pHead)[loop] = CharacterFromFile;
+        ((char*)pHead)[loop] = CharacterFromFile;
         (*pNumCharsRead)++;
     }
 
@@ -372,27 +370,27 @@ void CText::Load(bool8 bKeepMissionText)
 
     switch (FrontEndMenuManager.m_PrefsLanguage)
     {
-    case LANGUAGE_ENGLISH:
-        sprintf(Filename, "AMERICAN.GXT");
-        break;
-    case LANGUAGE_FRENCH:
-        sprintf(Filename, "FRENCH.GXT");
-        break;
-    case LANGUAGE_GERMAN:
-        sprintf(Filename, "GERMAN.GXT");
-        break;
-    case LANGUAGE_ITALIAN:
-        sprintf(Filename, "ITALIAN.GXT");
-        break;
-    case LANGUAGE_SPANISH:
-        sprintf(Filename, "SPANISH.GXT");
-        break;
+        case LANGUAGE_ENGLISH:
+            sprintf(Filename, "AMERICAN.GXT");
+            break;
+        case LANGUAGE_FRENCH:
+            sprintf(Filename, "FRENCH.GXT");
+            break;
+        case LANGUAGE_GERMAN:
+            sprintf(Filename, "GERMAN.GXT");
+            break;
+        case LANGUAGE_ITALIAN:
+            sprintf(Filename, "ITALIAN.GXT");
+            break;
+        case LANGUAGE_SPANISH:
+            sprintf(Filename, "SPANISH.GXT");
+            break;
     }
 
     s_native FileId = CFileMgr::OpenFile(Filename, "rb");
 
-    CFileMgr::Read(FileId, (char *)&TempUInt16, sizeof(UInt16));
-    CFileMgr::Read(FileId, (char *)&TempUInt16, sizeof(UInt16));
+    CFileMgr::Read(FileId, (char*)&TempUInt16, sizeof(UInt16));
+    CFileMgr::Read(FileId, (char*)&TempUInt16, sizeof(UInt16));
 
     NumOfCharactersRead = GXT_HEADER_SIZE;
 
@@ -436,15 +434,14 @@ void CText::Load(bool8 bKeepMissionText)
     bTextIsLoaded = true;
 
     CFileMgr::SetDir("");
-
 }
 
-void CText::GetNameOfLoadedMissionText(char *pStringToFill)
+void CText::GetNameOfLoadedMissionText(char* pStringToFill)
 {
     strcpy(pStringToFill, LoadedMissionTextName);
 }
 
-void CText::LoadMissionText(char *pMissionTextStem)
+void CText::LoadMissionText(char* pMissionTextStem)
 {
     ChunkHeader Head;
     UInt16 loop;
@@ -476,8 +473,7 @@ void CText::LoadMissionText(char *pMissionTextStem)
     while (loop < MissionTextOffsets.NumberOfEntries && Found == false)
     {
         string_length2 = strlen(MissionTextOffsets.OffsetEntries[loop].KeyStem);
-        if (string_length1 == string_length2 &&
-            strncmp(MissionTextOffsets.OffsetEntries[loop].KeyStem, pMissionTextStem, string_length1) == 0)
+        if (string_length1 == string_length2 && strncmp(MissionTextOffsets.OffsetEntries[loop].KeyStem, pMissionTextStem, string_length1) == 0)
         {
             Found = true;
         }
@@ -493,21 +489,21 @@ void CText::LoadMissionText(char *pMissionTextStem)
 
         switch (FrontEndMenuManager.m_PrefsLanguage)
         {
-        case LANGUAGE_ENGLISH:
-            sprintf(Filename, "AMERICAN.GXT");
-            break;
-        case LANGUAGE_FRENCH:
-            sprintf(Filename, "FRENCH.GXT");
-            break;
-        case LANGUAGE_GERMAN:
-            sprintf(Filename, "GERMAN.GXT");
-            break;
-        case LANGUAGE_ITALIAN:
-            sprintf(Filename, "ITALIAN.GXT");
-            break;
-        case LANGUAGE_SPANISH:
-            sprintf(Filename, "SPANISH.GXT");
-            break;
+            case LANGUAGE_ENGLISH:
+                sprintf(Filename, "AMERICAN.GXT");
+                break;
+            case LANGUAGE_FRENCH:
+                sprintf(Filename, "FRENCH.GXT");
+                break;
+            case LANGUAGE_GERMAN:
+                sprintf(Filename, "GERMAN.GXT");
+                break;
+            case LANGUAGE_ITALIAN:
+                sprintf(Filename, "ITALIAN.GXT");
+                break;
+            case LANGUAGE_SPANISH:
+                sprintf(Filename, "SPANISH.GXT");
+                break;
         }
 
         MissionTextIndexToLoad = loop;
@@ -592,9 +588,9 @@ void CText::Unload(bool8 bKeepMissionText)
     }
 }
 
-char *CText::Get(const char *Ident)
+char* CText::Get(const char* Ident)
 {
-    char *pReturnText;
+    char* pReturnText;
     Bool8 Found = false;
     char ErrorString[GXT_ERROR_STRING_LENGTH];
 
@@ -606,7 +602,7 @@ char *CText::Get(const char *Ident)
     }
 
     // sa-mp: SAMPxxx keys are the shown server menu's raw text
-    if (char *pMenuText = NetHook_MenuText(Ident))
+    if (char* pMenuText = NetHook_MenuText(Ident))
         return pMenuText;
 
     pReturnText = KeyArray.Search(Ident, &Found);
@@ -638,6 +634,4 @@ CText::CText()
         GxtErrorString[i] = 0;
 }
 
-CText::~CText()
-{
-}
+CText::~CText() {}

@@ -27,24 +27,24 @@ class CVehicle;
 class CTrailer : public CAutomobile
 {
 public:
-    CColPoint m_aSupportColPoints[NUM_TRAILER_SUPPORTS];  // 0x988
-    float m_aSupportRatios[NUM_TRAILER_SUPPORTS];  // 0x9e0
-    float m_fSupportStartZ;  // 0x9e8
-    float m_fSupportExtension;  // 0x9ec
-    float m_fSupportMinRatio;  // 0x9f0
+    CColPoint m_aSupportColPoints[NUM_TRAILER_SUPPORTS]; // 0x988
+    float m_aSupportRatios[NUM_TRAILER_SUPPORTS];        // 0x9e0
+    float m_fSupportStartZ;                              // 0x9e8
+    float m_fSupportExtension;                           // 0x9ec
+    float m_fSupportMinRatio;                            // 0x9f0
     static float m_fTrailerSuspensionForce;
     static float m_fTrailerDampingForce;
     CTrailer(int, UInt8);
     virtual ~CTrailer();
     virtual void SetupSuspensionLines();
     virtual void ProcessControl();
-    virtual bool ProcessAI(uint32 &nProcContFlags);
+    virtual bool ProcessAI(uint32& nProcContFlags);
     virtual void ProcessSuspension();
     virtual void PreRender();
     virtual void ResetSuspension();
-    virtual bool GetTowHitchPos(CVector &vecResult, bool bGenericPosOk, CVehicle *pVeh);
-    virtual bool GetTowBarPos(CVector &vecResult, bool bGenericPosOk, CVehicle *pVeh);
-    virtual bool SetTowLink(CVehicle *pTractor, bool bWarpPosition);
+    virtual bool GetTowHitchPos(CVector& vecResult, bool bGenericPosOk, CVehicle* pVeh);
+    virtual bool GetTowBarPos(CVector& vecResult, bool bGenericPosOk, CVehicle* pVeh);
+    virtual bool SetTowLink(CVehicle* pTractor, bool bWarpPosition);
     virtual bool BreakTowLink();
     void ScanForTowLink();
     // out of line here (6d0af0, among CAEVehicleAudioEntity's): CVehicle::UpdateTrailerLink calls it
@@ -54,6 +54,7 @@ public:
             return true;
         return false;
     }
+
 protected:
-    virtual int32 ProcessEntityCollision(CEntity *pEntity, CColPoint *aColPoints);
+    virtual int32 ProcessEntityCollision(CEntity* pEntity, CColPoint* aColPoints);
 };

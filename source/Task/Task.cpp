@@ -1,22 +1,21 @@
 #include "Task.h"
-#include "TaskTypes.h"
-#include "../Core/Pools.h"
+
 #include "../Core/Camera.h"
+#include "../Core/Pools.h"
 #include "../Vehicles/handlingMgr.h"
+#include "TaskTypes.h"
 
 CTask::CTask()
 {
     m_pParent = NULL;
 }
 
-CTask::~CTask()
-{
-}
+CTask::~CTask() {}
 
-bool CTask::IsTaskPtr(void *pData)
+bool CTask::IsTaskPtr(void* pData)
 {
-    CTaskPool &pool = CPools::GetTaskPool();
-    CTask *pTask;
+    CTaskPool& pool = CPools::GetTaskPool();
+    CTask* pTask;
     int32 i = pool.GetSize();
     while (i--)
     {
@@ -31,10 +30,9 @@ bool CTask::IsTaskPtr(void *pData)
     return false;
 }
 
-bool8 CTask::IsGoToTask(const CTask *pTask)
+bool8 CTask::IsGoToTask(const CTask* pTask)
 {
-    if (pTask->GetTaskType() == CTaskTypes::TASK_SIMPLE_GO_TO_POINT ||
-        pTask->GetTaskType() == CTaskTypes::TASK_SIMPLE_GO_TO_POINT_FINE)
+    if (pTask->GetTaskType() == CTaskTypes::TASK_SIMPLE_GO_TO_POINT || pTask->GetTaskType() == CTaskTypes::TASK_SIMPLE_GO_TO_POINT_FINE)
     {
         return true;
     }
@@ -42,28 +40,21 @@ bool8 CTask::IsGoToTask(const CTask *pTask)
     return false;
 }
 
-void *CTask::operator new(size_t nSize)
+void* CTask::operator new(size_t nSize)
 {
     return CPools::GetTaskPool().New();
 }
 
-void CTask::operator delete(void *pVoid)
+void CTask::operator delete(void* pVoid)
 {
-    CPools::GetTaskPool().Delete((CTask *)pVoid);
+    CPools::GetTaskPool().Delete((CTask*)pVoid);
 }
 
-CTaskSimple::CTaskSimple()
-{
-}
+CTaskSimple::CTaskSimple() {}
 
-CTaskSimple::~CTaskSimple()
-{
-}
+CTaskSimple::~CTaskSimple() {}
 
-CTaskComplex::CTaskComplex()
-    : m_pSubTask(NULL)
-{
-}
+CTaskComplex::CTaskComplex() : m_pSubTask(NULL) {}
 
 CTaskComplex::~CTaskComplex()
 {
@@ -72,13 +63,14 @@ CTaskComplex::~CTaskComplex()
     m_pSubTask = NULL;
 }
 
-void CTaskComplex::SetSubTask(CTask *pSubTask)
+void CTaskComplex::SetSubTask(CTask* pSubTask)
 {
     if (m_pSubTask != pSubTask)
     {
         if (m_pSubTask)
             delete m_pSubTask;
         m_pSubTask = pSubTask;
-        if (pSubTask) pSubTask->SetParent(this);
+        if (pSubTask)
+            pSubTask->SetParent(this);
     }
 }

@@ -1,39 +1,39 @@
-#include <string.h>
-#include "gamelogic.h"
+#include "garages.h"
+
+#include "../Audio/AERadioTrackManager.h"
+#include "../Audio/AudioEngine.h"
+#include "../Audio/PC/GameAudioEvents.h"
 #include "../Collision/ColModel.h"
 #include "../Core/Camera.h"
-#include "../Core/Pad.h"
-#include "../Objects/Object.h"
-#include "../Vehicles/handlingMgr.h"
-#include "../Core/Stats.h"
 #include "../Core/General.h"
+#include "../Core/ModelIds.h"
+#include "../Core/Pad.h"
 #include "../Core/Pools.h"
+#include "../Core/Stats.h"
 #include "../Core/Timer.h"
 #include "../Core/World.h"
 #include "../Core/player.h"
-#include "../Maths/Maths.h"
-#include "../ModelInfo/ModelInfo.h"
-#include "../FrontEnd/hud.h"
-#include "../FrontEnd/hud_colour.h"
 #include "../Effects/fx.h"
 #include "../Effects/fxSystem.h"
 #include "../Effects/fxUtils.h"
+#include "../FrontEnd/hud.h"
+#include "../FrontEnd/hud_colour.h"
+#include "../Maths/Maths.h"
+#include "../ModelInfo/AtomicModelInfo.h"
+#include "../ModelInfo/ModelInfo.h"
+#include "../ModelInfo/VehicleModelInfo.h"
 #include "../Objects/DummyObject.h"
 #include "../Objects/Object.h"
 #include "../Peds/Ped.h"
 #include "../Peds/PedIntelligence.h"
-#include "../Peds/copped.h"
 #include "../Peds/PlayerPed.h"
-#include "../Task/TaskTypes.h"
+#include "../Peds/copped.h"
 #include "../Renderer/Streaming.h"
 #include "../Renderer/font.h"
+#include "../Task/TaskTypes.h"
 #include "../Text/messages.h"
 #include "../Text/text.h"
-#include "../skeleton/skeleton.h"
 #include "../Vehicles/Automobile.h"
-#include "garages.h"
-#include "../ModelInfo/VehicleModelInfo.h"
-#include "../ModelInfo/AtomicModelInfo.h"
 #include "../Vehicles/Bike.h"
 #include "../Vehicles/Bmx.h"
 #include "../Vehicles/Boat.h"
@@ -43,11 +43,12 @@
 #include "../Vehicles/QuadBike.h"
 #include "../Vehicles/Trailer.h"
 #include "../Vehicles/Vehicle.h"
+#include "../Vehicles/handlingMgr.h"
 #include "../Weapons/WeaponInfo.h"
-#include "../Audio/AERadioTrackManager.h"
-#include "../Audio/AudioEngine.h"
-#include "../Audio/PC/GameAudioEvents.h"
-#include "../Core/ModelIds.h"
+#include "../skeleton/skeleton.h"
+#include "gamelogic.h"
+
+#include <string.h>
 
 // nothing refers to it
 int32 garagesUnreferencedWord;
@@ -65,8 +66,8 @@ bool CGarages::NoResprays;
 bool CGarages::bCamShouldBeOutside;
 UInt32 CGarages::LastTimeHelpMessage;
 Int32 CGarages::LastGaragePlayerWasIn;
-extern "C" CGarage *pOldToGarageWeAreIn;
-CGarage *pOldToGarageWeAreIn;
+extern "C" CGarage* pOldToGarageWeAreIn;
+CGarage* pOldToGarageWeAreIn;
 
 void CGarages::Init()
 {
@@ -136,9 +137,8 @@ void CGarages::Update()
     }
 }
 
-Int16 CGarages::AddOne(float BaseX, float BaseY, float BaseZ, float Point1X, float Point1Y, float Point2X,
-                       float Point2Y, float CeilingZ, UInt8 Type, UInt32 ModelIndexToBeCollected, char *pName,
-                       UInt32 FlagsFromMax)
+Int16 CGarages::AddOne(float BaseX, float BaseY, float BaseZ, float Point1X, float Point1Y, float Point2X, float Point2Y, float CeilingZ, UInt8 Type,
+                       UInt32 ModelIndexToBeCollected, char* pName, UInt32 FlagsFromMax)
 {
     aGarages[NumGarages].MinX = MIN(MIN(MIN(BaseX, Point1X), Point2X), Point1X + Point2X - BaseX);
     aGarages[NumGarages].MaxX = MAX(MAX(MAX(BaseX, Point1X), Point2X), Point1X + Point2X - BaseX);
@@ -155,13 +155,11 @@ Int16 CGarages::AddOne(float BaseX, float BaseY, float BaseZ, float Point1X, flo
     aGarages[NumGarages].Delta2Y = Point2Y - BaseY;
     aGarages[NumGarages].CeilingZ = CeilingZ;
 
-    aGarages[NumGarages].Delta1Length = CMaths::Sqrt(aGarages[NumGarages].Delta1X * aGarages[NumGarages].Delta1X +
-                                                     aGarages[NumGarages].Delta1Y * aGarages[NumGarages].Delta1Y);
+    aGarages[NumGarages].Delta1Length = CMaths::Sqrt(aGarages[NumGarages].Delta1X * aGarages[NumGarages].Delta1X + aGarages[NumGarages].Delta1Y * aGarages[NumGarages].Delta1Y);
     aGarages[NumGarages].Delta1X /= aGarages[NumGarages].Delta1Length;
     aGarages[NumGarages].Delta1Y /= aGarages[NumGarages].Delta1Length;
 
-    aGarages[NumGarages].Delta2Length = CMaths::Sqrt(aGarages[NumGarages].Delta2X * aGarages[NumGarages].Delta2X +
-                                                     aGarages[NumGarages].Delta2Y * aGarages[NumGarages].Delta2Y);
+    aGarages[NumGarages].Delta2Length = CMaths::Sqrt(aGarages[NumGarages].Delta2X * aGarages[NumGarages].Delta2X + aGarages[NumGarages].Delta2Y * aGarages[NumGarages].Delta2Y);
     aGarages[NumGarages].Delta2X /= aGarages[NumGarages].Delta2Length;
     aGarages[NumGarages].Delta2Y /= aGarages[NumGarages].Delta2Length;
     aGarages[NumGarages].Type = Type;
@@ -251,7 +249,7 @@ bool CGarage::SlideDoorClosed()
     return false;
 }
 
-Int16 CGarages::FindGarageIndex(char *pName)
+Int16 CGarages::FindGarageIndex(char* pName)
 {
     Int16 C;
 
@@ -265,7 +263,7 @@ Int16 CGarages::FindGarageIndex(char *pName)
 
 void CGarages::ChangeGarageType(Int16 NumGarage, UInt8 NewType, UInt32 ModelIndexToBeCollected)
 {
-    CGarage *pGarage = &aGarages[NumGarage];
+    CGarage* pGarage = &aGarages[NumGarage];
 
     pGarage->Type = NewType;
 
@@ -297,10 +295,10 @@ void CGarage::Update(Int32 MyIndex)
             {
                 if (!Flags.bLeaveCameraAlone)
                 {
-                    CVehicle *PlayerVehicle;
+                    CVehicle* PlayerVehicle;
                     PlayerVehicle = FindPlayerVehicle();
 
-                    CEntity *pEntityToTest = FindPlayerPed();
+                    CEntity* pEntityToTest = FindPlayerPed();
 
                     if (FindPlayerPed()->m_nPedFlags.bInVehicle && FindPlayerPed()->m_pMyVehicle)
                     {
@@ -327,9 +325,7 @@ void CGarage::Update(Int32 MyIndex)
                         {
                             bool VehicleEnteredGarageCameraZone = false;
                             CVector PlayPos = PlayerVehicle->GetPosition();
-                            if (PlayPos.x > MinX - GARAGE_CAMERA_ZONE_MARGIN &&
-                                PlayPos.x < MaxX + GARAGE_CAMERA_ZONE_MARGIN &&
-                                PlayPos.y > MinY - GARAGE_CAMERA_ZONE_MARGIN &&
+                            if (PlayPos.x > MinX - GARAGE_CAMERA_ZONE_MARGIN && PlayPos.x < MaxX + GARAGE_CAMERA_ZONE_MARGIN && PlayPos.y > MinY - GARAGE_CAMERA_ZONE_MARGIN &&
                                 PlayPos.y < MaxY + GARAGE_CAMERA_ZONE_MARGIN)
                             {
                                 VehicleEnteredGarageCameraZone = true;
@@ -352,8 +348,7 @@ void CGarage::Update(Int32 MyIndex)
 
     if (Flags.bRotatyDoor)
     {
-        if ((GetState() == GSTATE_OPENING && Openness > GARAGE_ROTATING_DOOR_NO_COLLISION_OPENNESS) ||
-            State == GSTATE_OPEN)
+        if ((GetState() == GSTATE_OPENING && Openness > GARAGE_ROTATING_DOOR_NO_COLLISION_OPENNESS) || State == GSTATE_OPEN)
         {
             Flags.bShouldDoorsHaveCollision = false;
         }
@@ -365,313 +360,288 @@ void CGarage::Update(Int32 MyIndex)
 
     switch (Type)
     {
-    case GARAGE_RESPRAY:
-        if (FindPlayerCoors().z < WORLD_INTERIOR_MIN_Z)
-        {
-            switch (GetState())
+        case GARAGE_RESPRAY:
+            if (FindPlayerCoors().z < WORLD_INTERIOR_MIN_Z)
             {
-            case GSTATE_OPEN:
-                if (CGarages::NoResprays)
-                    break;
-
-                if (IsStaticPlayerCarEntirelyInside())
+                switch (GetState())
                 {
-                    // every vehicle is sprayable
-                    if (CWorld::Players[CWorld::PlayerInFocus].Score >= RESPRAY_COST || CGarages::RespraysAreFree)
-                    {
-                        SetState(GSTATE_CLOSING);
-                        CPad::GetPad(0)->DisableControlsGarages();
-                        FindPlayerVehicle()->SetBodyDirtLevel(0.0f);
-                    }
-                    else
-                    {
-                        CGarages::TriggerMessage("GA_3", -1, GARAGE_MESSAGE_TIME, -1);
-                        SetState(GSTATE_OPENEDWAITINGTOBEREACTIVATED);
-                        AudioEngine.ReportFrontendAudioEvent(AUDIO_EVENT_FRONTEND_CAR_NO_CASH, 0.0f, 1.0f);
-                    }
+                    case GSTATE_OPEN:
+                        if (CGarages::NoResprays)
+                            break;
 
-                    CGarages::LastGaragePlayerWasIn = MyIndex;
-                }
-                else if (!IsPlayerOutsideGarage(0.0f))
-                {
-                    CGarages::LastGaragePlayerWasIn = MyIndex;
-                }
+                        if (IsStaticPlayerCarEntirelyInside())
+                        {
+                            // every vehicle is sprayable
+                            if (CWorld::Players[CWorld::PlayerInFocus].Score >= RESPRAY_COST || CGarages::RespraysAreFree)
+                            {
+                                SetState(GSTATE_CLOSING);
+                                CPad::GetPad(0)->DisableControlsGarages();
+                                FindPlayerVehicle()->SetBodyDirtLevel(0.0f);
+                            }
+                            else
+                            {
+                                CGarages::TriggerMessage("GA_3", -1, GARAGE_MESSAGE_TIME, -1);
+                                SetState(GSTATE_OPENEDWAITINGTOBEREACTIVATED);
+                                AudioEngine.ReportFrontendAudioEvent(AUDIO_EVENT_FRONTEND_CAR_NO_CASH, 0.0f, 1.0f);
+                            }
 
-                if (FindPlayerVehicle() &&
-                    CalcDistToGarageRectangleSquared(FindPlayerVehicle()->GetPosition().x,
-                                                     FindPlayerVehicle()->GetPosition().y) <
-                        RESPRAY_CALL_OFF_CHASE_DIST_SQR)
-                {
-                    CWorld::CallOffChaseForArea(MinX - RESPRAY_CALL_OFF_CHASE_MARGIN,
-                                                MinY - RESPRAY_CALL_OFF_CHASE_MARGIN,
-                                                MaxX + RESPRAY_CALL_OFF_CHASE_MARGIN,
-                                                MaxY + RESPRAY_CALL_OFF_CHASE_MARGIN);
-                }
-                break;
-
-            case GSTATE_CLOSING:
-                if (FindPlayerVehicle())
-                    ThrowCarsNearDoorOutOfGarage(FindPlayerVehicle());
-                if (SlideDoorClosed())
-                {
-                    SetState(GSTATE_CLOSED);
-                    AudioEngine.ReportFrontendAudioEvent(AUDIO_EVENT_FRONTEND_CAR_RESPRAY, 0.0f, 1.0f);
-                    TimeOfNextEvent = CTimer::GetTimeInMilliseconds() + GARAGE_REOPEN_DELAY;
-
-                    CStats::SetStatValue(KILLS_SINCE_LAST_CHECKPOINT, 0.0f);
-                }
-
-                if (FindPlayerVehicle())
-                {
-                    // original bug: a bike is sprayable too, and this writes CAutomobile's m_BlowUpTimer into it
-                    ((CAutomobile *)FindPlayerVehicle())->m_BlowUpTimer = 0.0f;
-                    FindPlayerVehicle()->m_nVehicleFlags.bDisableParticles = true;
-                }
-                CWorld::CallOffChaseForArea(MinX - RESPRAY_CALL_OFF_CHASE_MARGIN, MinY - RESPRAY_CALL_OFF_CHASE_MARGIN,
-                                            MaxX + RESPRAY_CALL_OFF_CHASE_MARGIN, MaxY + RESPRAY_CALL_OFF_CHASE_MARGIN);
-                break;
-
-            case GSTATE_CLOSED:
-                if (!CGarages::NoResprays)
-                {
-                    if (CTimer::GetTimeInMilliseconds() > TimeOfNextEvent)
-                    {
-                        SetState(GSTATE_OPENING);
-                        bChargeMoney = false;
+                            CGarages::LastGaragePlayerWasIn = MyIndex;
+                        }
+                        else if (!IsPlayerOutsideGarage(0.0f))
+                        {
+                            CGarages::LastGaragePlayerWasIn = MyIndex;
+                        }
 
                         if (FindPlayerVehicle() &&
-                            (FindPlayerVehicle()->GetBaseVehicleType() == VEHICLE_TYPE_CAR ||
-                             FindPlayerVehicle()->GetBaseVehicleType() == VEHICLE_TYPE_BIKE))
+                            CalcDistToGarageRectangleSquared(FindPlayerVehicle()->GetPosition().x, FindPlayerVehicle()->GetPosition().y) < RESPRAY_CALL_OFF_CHASE_DIST_SQR)
                         {
-                            if (FindPlayerVehicle()->m_nHealth < RESPRAY_CHARGE_HEALTH)
-                                bChargeMoney = true;
-
-                            FindPlayerVehicle()->m_nHealth =
-                                CMaths::Max(VEHICLE_HEALTH_FULL, FindPlayerVehicle()->m_nHealth);
-
-                            if (FindPlayerVehicle()->GetBaseVehicleType() == VEHICLE_TYPE_CAR)
-                            {
-                                ((CAutomobile *)FindPlayerVehicle())->m_BlowUpTimer = 0.0f;
-                                FindPlayerVehicle()->Fix();
-                            }
-                            else
-                            {
-                                ((CBike *)FindPlayerVehicle())->m_BlowUpTimer = 0.0f;
-                                FindPlayerVehicle()->Fix();
-                            }
-
-
-                            // upside down: turn it the right way up (the up and right vectors negated)
-                            if (FindPlayerVehicle()->GetMatrix().zz < 0.0f)
-                            {
-                                FindPlayerVehicle()->GetMatrix().xz =
-                                    -FindPlayerVehicle()->GetMatrix().xz;
-                                FindPlayerVehicle()->GetMatrix().yz =
-                                    -FindPlayerVehicle()->GetMatrix().yz;
-                                FindPlayerVehicle()->GetMatrix().zz =
-                                    -FindPlayerVehicle()->GetMatrix().zz;
-
-                                FindPlayerVehicle()->GetMatrix().xx =
-                                    -FindPlayerVehicle()->GetMatrix().xx;
-                                FindPlayerVehicle()->GetMatrix().yx =
-                                    -FindPlayerVehicle()->GetMatrix().yx;
-                                FindPlayerVehicle()->GetMatrix().zx =
-                                    -FindPlayerVehicle()->GetMatrix().zx;
-                            }
-
-                            bChangedColour = false;
-                            CVehicle *pPlayerVehicle = FindPlayerVehicle();
-                            if (!((CAutomobile *)pPlayerVehicle)->m_nAutomobileFlags.bShouldNotChangeColour &&
-                                pPlayerVehicle->GetRemapIndex() < 0)
-                            {
-                                CVehicleModelInfo *pVehicleModelInfo =
-                                    (CVehicleModelInfo *)CModelInfo::GetModelInfo(pPlayerVehicle->GetModelIndex());
-                                pVehicleModelInfo->ChooseVehicleColour(NewCol1, NewCol2, NewCol3, NewCol4, 1);
-
-                                if (pPlayerVehicle->m_colour1 != NewCol1 || pPlayerVehicle->m_colour2 != NewCol2 ||
-                                    pPlayerVehicle->m_colour3 != NewCol3 || pPlayerVehicle->m_colour4 != NewCol4)
-                                {
-                                    bChangedColour = true;
-                                }
-
-                                pPlayerVehicle->m_colour1 = NewCol1;
-                                pPlayerVehicle->m_colour2 = NewCol2;
-                                pPlayerVehicle->m_colour3 = NewCol3;
-                                pPlayerVehicle->m_colour4 = NewCol4;
-
-                                pPlayerVehicle->SetRemap(-1);
-
-                                if (bChangedColour)
-                                {
-                                    FxPrtMult_c fxMults(1.0f, 0.0f, 0.0f, RESPRAY_SMOKE_ALPHA, RESPRAY_SMOKE_SIZE, 1.0f,
-                                                        RESPRAY_SMOKE_LIFE);
-
-                                    RwRGBA col = CVehicleModelInfo::GetVehicleColour(pPlayerVehicle->m_colour1);
-                                    fxMults.m_red = col.red / 255.0f;
-                                    fxMults.m_green = col.green / 255.0f;
-                                    fxMults.m_blue = col.blue / 255.0f;
-
-                                    CVector vel(0.0f, 0.0f, 0.0f);
-
-                                    for (int32 i = 0; i < RESPRAY_SMOKE_NUM_PARTICLES; i++)
-                                    {
-                                        CVector pos = pPlayerVehicle->GetPosition();
-                                        pos.x += CGeneral::GetRandomNumberInRange(-RESPRAY_SMOKE_SPREAD,
-                                                                                  RESPRAY_SMOKE_SPREAD);
-                                        pos.y += CGeneral::GetRandomNumberInRange(-RESPRAY_SMOKE_SPREAD,
-                                                                                  RESPRAY_SMOKE_SPREAD);
-
-                                        vel.z = CGeneral::GetRandomNumberInRange(0.0f, RESPRAY_SMOKE_MAX_RISE);
-                                        g_fx.m_fxSysSmokeHuge->AddParticle(&pos, &vel, 0.0f, &fxMults, FX_NO_ZROT,
-                                                                           FX_LIGHT_MULT_FULL, FX_LIGHT_MULT_LIMIT, 0);
-                                    }
-                                }
-                            }
-
-                            pPlayerVehicle->SetBodyDirtLevel(0.0f);
-
-                            pPlayerVehicle->m_nVehicleFlags.bDisableParticles = false;
+                            CWorld::CallOffChaseForArea(MinX - RESPRAY_CALL_OFF_CHASE_MARGIN, MinY - RESPRAY_CALL_OFF_CHASE_MARGIN, MaxX + RESPRAY_CALL_OFF_CHASE_MARGIN,
+                                                        MaxY + RESPRAY_CALL_OFF_CHASE_MARGIN);
                         }
+                        break;
 
-                        if (Flags.bFreeResprays)
+                    case GSTATE_CLOSING:
+                        if (FindPlayerVehicle())
+                            ThrowCarsNearDoorOutOfGarage(FindPlayerVehicle());
+                        if (SlideDoorClosed())
                         {
-                            CGarages::TriggerMessage("GA_22", -1, GARAGE_MESSAGE_TIME, -1);
-                        }
-                        else if (bChargeMoney && !CGarages::RespraysAreFree)
-                        {
-                            if (CWorld::Players[CWorld::PlayerInFocus].Score > 0)
-                            {
-                                CWorld::Players[CWorld::PlayerInFocus].Score =
-                                    MAX(0, CWorld::Players[CWorld::PlayerInFocus].Score - RESPRAY_COST);
-                            }
+                            SetState(GSTATE_CLOSED);
+                            AudioEngine.ReportFrontendAudioEvent(AUDIO_EVENT_FRONTEND_CAR_RESPRAY, 0.0f, 1.0f);
+                            TimeOfNextEvent = CTimer::GetTimeInMilliseconds() + GARAGE_REOPEN_DELAY;
 
-                            CGarages::TriggerMessage("GA_XX", -1, GARAGE_MESSAGE_TIME, -1);
+                            CStats::SetStatValue(KILLS_SINCE_LAST_CHECKPOINT, 0.0f);
                         }
-                        else if (bChangedColour)
-                        {
-                            if (CGeneral::GetRandomNumber() & 1)
-                            {
-                                CGarages::TriggerMessage("GA_15", -1, GARAGE_MESSAGE_TIME, -1);
-                            }
-                            else
-                            {
-                                CGarages::TriggerMessage("GA_16", -1, GARAGE_MESSAGE_TIME, -1);
-                            }
-                        }
-
-                        Flags.bResprayHappened = true;
 
                         if (FindPlayerVehicle())
                         {
-                            FindPlayerVehicle()->m_nVehicleFlags.bHasBeenResprayed = true;
+                            // original bug: a bike is sprayable too, and this writes CAutomobile's m_BlowUpTimer into it
+                            ((CAutomobile*)FindPlayerVehicle())->m_BlowUpTimer = 0.0f;
+                            FindPlayerVehicle()->m_nVehicleFlags.bDisableParticles = true;
                         }
-                    }
-                    CWorld::CallOffChaseForArea(MinX - RESPRAY_CALL_OFF_CHASE_MARGIN,
-                                                MinY - RESPRAY_CALL_OFF_CHASE_MARGIN,
-                                                MaxX + RESPRAY_CALL_OFF_CHASE_MARGIN,
-                                                MaxY + RESPRAY_CALL_OFF_CHASE_MARGIN);
-                }
-                break;
+                        CWorld::CallOffChaseForArea(MinX - RESPRAY_CALL_OFF_CHASE_MARGIN, MinY - RESPRAY_CALL_OFF_CHASE_MARGIN, MaxX + RESPRAY_CALL_OFF_CHASE_MARGIN,
+                                                    MaxY + RESPRAY_CALL_OFF_CHASE_MARGIN);
+                        break;
 
-            case GSTATE_OPENING:
-                if (SlideDoorOpen())
-                {
-                    SetState(GSTATE_OPENEDWAITINGTOBEREACTIVATED);
-                }
-                if (Openness > GARAGE_CONTROLS_BACK_OPENNESS)
-                {
-                    CPad::GetPad(0)->EnableControlsGarages();
-                }
-                break;
-
-            case GSTATE_OPENEDWAITINGTOBEREACTIVATED:
-                if (IsPlayerOutsideGarage(0.0f))
-                {
-                    SetState(GSTATE_OPEN);
-                }
-                break;
-            }
-        }
-        break;
-
-    case GARAGE_OPEN_FOR_LOW_RIDERS:
-    case GARAGE_OPEN_FOR_STREET_RACERS:
-    case GARAGE_OPEN_FOR_NORMAL_CARS:
-        switch (State)
-        {
-        case GSTATE_OPEN:
-            DistanceSqr =
-                ((FindPlayerCoors().x - (MinX + MaxX) * 0.5f) * (FindPlayerCoors().x - (MinX + MaxX) * 0.5f)) +
-                ((FindPlayerCoors().y - (MinY + MaxY) * 0.5f) * (FindPlayerCoors().y - (MinY + MaxY) * 0.5f));
-
-            if (DistanceSqr > GARAGE_CLOSE_DISTANCE * GARAGE_CLOSE_DISTANCE)
-            {
-                if ((CTimer::m_FrameCounter & GARAGE_CLOSE_CHECK_FRAME_MASK) == 0)
-                {
-                    if (!RightModTypeForThisGarage(FindPlayerVehicle()) ||
-                        !IsEntityTouching3D(FindPlayerVehicle()))
-                    {
-                        if (!IsAnyOtherCarTouchingGarage(NULL))
+                    case GSTATE_CLOSED:
+                        if (!CGarages::NoResprays)
                         {
-                            SetState(GSTATE_CLOSING);
-                            Flags.bClosingEmpty = true;
+                            if (CTimer::GetTimeInMilliseconds() > TimeOfNextEvent)
+                            {
+                                SetState(GSTATE_OPENING);
+                                bChargeMoney = false;
+
+                                if (FindPlayerVehicle() &&
+                                    (FindPlayerVehicle()->GetBaseVehicleType() == VEHICLE_TYPE_CAR || FindPlayerVehicle()->GetBaseVehicleType() == VEHICLE_TYPE_BIKE))
+                                {
+                                    if (FindPlayerVehicle()->m_nHealth < RESPRAY_CHARGE_HEALTH)
+                                        bChargeMoney = true;
+
+                                    FindPlayerVehicle()->m_nHealth = CMaths::Max(VEHICLE_HEALTH_FULL, FindPlayerVehicle()->m_nHealth);
+
+                                    if (FindPlayerVehicle()->GetBaseVehicleType() == VEHICLE_TYPE_CAR)
+                                    {
+                                        ((CAutomobile*)FindPlayerVehicle())->m_BlowUpTimer = 0.0f;
+                                        FindPlayerVehicle()->Fix();
+                                    }
+                                    else
+                                    {
+                                        ((CBike*)FindPlayerVehicle())->m_BlowUpTimer = 0.0f;
+                                        FindPlayerVehicle()->Fix();
+                                    }
+
+                                    // upside down: turn it the right way up (the up and right vectors negated)
+                                    if (FindPlayerVehicle()->GetMatrix().zz < 0.0f)
+                                    {
+                                        FindPlayerVehicle()->GetMatrix().xz = -FindPlayerVehicle()->GetMatrix().xz;
+                                        FindPlayerVehicle()->GetMatrix().yz = -FindPlayerVehicle()->GetMatrix().yz;
+                                        FindPlayerVehicle()->GetMatrix().zz = -FindPlayerVehicle()->GetMatrix().zz;
+
+                                        FindPlayerVehicle()->GetMatrix().xx = -FindPlayerVehicle()->GetMatrix().xx;
+                                        FindPlayerVehicle()->GetMatrix().yx = -FindPlayerVehicle()->GetMatrix().yx;
+                                        FindPlayerVehicle()->GetMatrix().zx = -FindPlayerVehicle()->GetMatrix().zx;
+                                    }
+
+                                    bChangedColour = false;
+                                    CVehicle* pPlayerVehicle = FindPlayerVehicle();
+                                    if (!((CAutomobile*)pPlayerVehicle)->m_nAutomobileFlags.bShouldNotChangeColour && pPlayerVehicle->GetRemapIndex() < 0)
+                                    {
+                                        CVehicleModelInfo* pVehicleModelInfo = (CVehicleModelInfo*)CModelInfo::GetModelInfo(pPlayerVehicle->GetModelIndex());
+                                        pVehicleModelInfo->ChooseVehicleColour(NewCol1, NewCol2, NewCol3, NewCol4, 1);
+
+                                        if (pPlayerVehicle->m_colour1 != NewCol1 || pPlayerVehicle->m_colour2 != NewCol2 || pPlayerVehicle->m_colour3 != NewCol3 ||
+                                            pPlayerVehicle->m_colour4 != NewCol4)
+                                        {
+                                            bChangedColour = true;
+                                        }
+
+                                        pPlayerVehicle->m_colour1 = NewCol1;
+                                        pPlayerVehicle->m_colour2 = NewCol2;
+                                        pPlayerVehicle->m_colour3 = NewCol3;
+                                        pPlayerVehicle->m_colour4 = NewCol4;
+
+                                        pPlayerVehicle->SetRemap(-1);
+
+                                        if (bChangedColour)
+                                        {
+                                            FxPrtMult_c fxMults(1.0f, 0.0f, 0.0f, RESPRAY_SMOKE_ALPHA, RESPRAY_SMOKE_SIZE, 1.0f, RESPRAY_SMOKE_LIFE);
+
+                                            RwRGBA col = CVehicleModelInfo::GetVehicleColour(pPlayerVehicle->m_colour1);
+                                            fxMults.m_red = col.red / 255.0f;
+                                            fxMults.m_green = col.green / 255.0f;
+                                            fxMults.m_blue = col.blue / 255.0f;
+
+                                            CVector vel(0.0f, 0.0f, 0.0f);
+
+                                            for (int32 i = 0; i < RESPRAY_SMOKE_NUM_PARTICLES; i++)
+                                            {
+                                                CVector pos = pPlayerVehicle->GetPosition();
+                                                pos.x += CGeneral::GetRandomNumberInRange(-RESPRAY_SMOKE_SPREAD, RESPRAY_SMOKE_SPREAD);
+                                                pos.y += CGeneral::GetRandomNumberInRange(-RESPRAY_SMOKE_SPREAD, RESPRAY_SMOKE_SPREAD);
+
+                                                vel.z = CGeneral::GetRandomNumberInRange(0.0f, RESPRAY_SMOKE_MAX_RISE);
+                                                g_fx.m_fxSysSmokeHuge->AddParticle(&pos, &vel, 0.0f, &fxMults, FX_NO_ZROT, FX_LIGHT_MULT_FULL, FX_LIGHT_MULT_LIMIT, 0);
+                                            }
+                                        }
+                                    }
+
+                                    pPlayerVehicle->SetBodyDirtLevel(0.0f);
+
+                                    pPlayerVehicle->m_nVehicleFlags.bDisableParticles = false;
+                                }
+
+                                if (Flags.bFreeResprays)
+                                {
+                                    CGarages::TriggerMessage("GA_22", -1, GARAGE_MESSAGE_TIME, -1);
+                                }
+                                else if (bChargeMoney && !CGarages::RespraysAreFree)
+                                {
+                                    if (CWorld::Players[CWorld::PlayerInFocus].Score > 0)
+                                    {
+                                        CWorld::Players[CWorld::PlayerInFocus].Score = MAX(0, CWorld::Players[CWorld::PlayerInFocus].Score - RESPRAY_COST);
+                                    }
+
+                                    CGarages::TriggerMessage("GA_XX", -1, GARAGE_MESSAGE_TIME, -1);
+                                }
+                                else if (bChangedColour)
+                                {
+                                    if (CGeneral::GetRandomNumber() & 1)
+                                    {
+                                        CGarages::TriggerMessage("GA_15", -1, GARAGE_MESSAGE_TIME, -1);
+                                    }
+                                    else
+                                    {
+                                        CGarages::TriggerMessage("GA_16", -1, GARAGE_MESSAGE_TIME, -1);
+                                    }
+                                }
+
+                                Flags.bResprayHappened = true;
+
+                                if (FindPlayerVehicle())
+                                {
+                                    FindPlayerVehicle()->m_nVehicleFlags.bHasBeenResprayed = true;
+                                }
+                            }
+                            CWorld::CallOffChaseForArea(MinX - RESPRAY_CALL_OFF_CHASE_MARGIN, MinY - RESPRAY_CALL_OFF_CHASE_MARGIN, MaxX + RESPRAY_CALL_OFF_CHASE_MARGIN,
+                                                        MaxY + RESPRAY_CALL_OFF_CHASE_MARGIN);
                         }
-                    }
+                        break;
+
+                    case GSTATE_OPENING:
+                        if (SlideDoorOpen())
+                        {
+                            SetState(GSTATE_OPENEDWAITINGTOBEREACTIVATED);
+                        }
+                        if (Openness > GARAGE_CONTROLS_BACK_OPENNESS)
+                        {
+                            CPad::GetPad(0)->EnableControlsGarages();
+                        }
+                        break;
+
+                    case GSTATE_OPENEDWAITINGTOBEREACTIVATED:
+                        if (IsPlayerOutsideGarage(0.0f))
+                        {
+                            SetState(GSTATE_OPEN);
+                        }
+                        break;
                 }
             }
             break;
 
-        case GSTATE_CLOSING:
-            if (FindPlayerVehicle())
-                ThrowCarsNearDoorOutOfGarage(FindPlayerVehicle());
-            if (SlideDoorClosed())
-                SetState(GSTATE_CLOSED);
-            break;
-
-        case GSTATE_CLOSED:
-            if (RightModTypeForThisGarage(FindPlayerVehicle()) &&
-                CalcDistToGarageRectangleSquared(FindPlayerVehicle()->GetPosition().x,
-                                                 FindPlayerVehicle()->GetPosition().y) < GARAGE_OPEN_FOR_CAR_DIST_SQR)
+        case GARAGE_OPEN_FOR_LOW_RIDERS:
+        case GARAGE_OPEN_FOR_STREET_RACERS:
+        case GARAGE_OPEN_FOR_NORMAL_CARS:
+            switch (State)
             {
-                SetState(GSTATE_OPENING);
+                case GSTATE_OPEN:
+                    DistanceSqr = ((FindPlayerCoors().x - (MinX + MaxX) * 0.5f) * (FindPlayerCoors().x - (MinX + MaxX) * 0.5f)) +
+                                  ((FindPlayerCoors().y - (MinY + MaxY) * 0.5f) * (FindPlayerCoors().y - (MinY + MaxY) * 0.5f));
+
+                    if (DistanceSqr > GARAGE_CLOSE_DISTANCE * GARAGE_CLOSE_DISTANCE)
+                    {
+                        if ((CTimer::m_FrameCounter & GARAGE_CLOSE_CHECK_FRAME_MASK) == 0)
+                        {
+                            if (!RightModTypeForThisGarage(FindPlayerVehicle()) || !IsEntityTouching3D(FindPlayerVehicle()))
+                            {
+                                if (!IsAnyOtherCarTouchingGarage(NULL))
+                                {
+                                    SetState(GSTATE_CLOSING);
+                                    Flags.bClosingEmpty = true;
+                                }
+                            }
+                        }
+                    }
+                    break;
+
+                case GSTATE_CLOSING:
+                    if (FindPlayerVehicle())
+                        ThrowCarsNearDoorOutOfGarage(FindPlayerVehicle());
+                    if (SlideDoorClosed())
+                        SetState(GSTATE_CLOSED);
+                    break;
+
+                case GSTATE_CLOSED:
+                    if (RightModTypeForThisGarage(FindPlayerVehicle()) &&
+                        CalcDistToGarageRectangleSquared(FindPlayerVehicle()->GetPosition().x, FindPlayerVehicle()->GetPosition().y) < GARAGE_OPEN_FOR_CAR_DIST_SQR)
+                    {
+                        SetState(GSTATE_OPENING);
+                    }
+                    break;
+
+                case GSTATE_OPENING:
+                    if (SlideDoorOpen())
+                        SetState(GSTATE_OPEN);
+                    break;
             }
             break;
 
-        case GSTATE_OPENING:
-            if (SlideDoorOpen())
-                SetState(GSTATE_OPEN);
+        default:
             break;
-        }
-        break;
-
-    default:
-        break;
     }
 }
 
-bool CGarage::RightModTypeForThisGarage(CVehicle *pVeh)
+bool CGarage::RightModTypeForThisGarage(CVehicle* pVeh)
 {
     if (!pVeh)
         return false;
 
-    CVehicleModelInfo *pModelInfo = (CVehicleModelInfo *)CModelInfo::GetModelInfo(pVeh->GetModelIndex());
+    CVehicleModelInfo* pModelInfo = (CVehicleModelInfo*)CModelInfo::GetModelInfo(pVeh->GetModelIndex());
     int32 nHandlingIndex = pModelInfo->GetHandlingId();
-    tHandlingData *pHandling = mod_HandlingManager.GetPointer(nHandlingIndex);
+    tHandlingData* pHandling = mod_HandlingManager.GetPointer(nHandlingIndex);
 
     switch (Type)
     {
-    case GARAGE_OPEN_FOR_LOW_RIDERS:
-        if (pHandling->hFlags & HF_LOW_RIDER)
-            return true;
-        break;
-    case GARAGE_OPEN_FOR_STREET_RACERS:
-        if (pHandling->hFlags & HF_STREET_RACER)
-            return true;
-        break;
-    case GARAGE_OPEN_FOR_NORMAL_CARS:
-        if (!(pHandling->hFlags & (HF_LOW_RIDER | HF_STREET_RACER)))
-            return true;
-        break;
+        case GARAGE_OPEN_FOR_LOW_RIDERS:
+            if (pHandling->hFlags & HF_LOW_RIDER)
+                return true;
+            break;
+        case GARAGE_OPEN_FOR_STREET_RACERS:
+            if (pHandling->hFlags & HF_STREET_RACER)
+                return true;
+            break;
+        case GARAGE_OPEN_FOR_NORMAL_CARS:
+            if (!(pHandling->hFlags & (HF_LOW_RIDER | HF_STREET_RACER)))
+                return true;
+            break;
     }
     return false;
 }
@@ -679,21 +649,19 @@ bool CGarage::RightModTypeForThisGarage(CVehicle *pVeh)
 bool CGarage::IsStaticPlayerCarEntirelyInside()
 {
     float SpeedX, SpeedY, SpeedZ, SpeedSqr;
-    CAutomobile *pCar;
+    CAutomobile* pCar;
 
     if (!FindPlayerVehicle())
         return false;
-    if (FindPlayerVehicle()->GetBaseVehicleType() != VEHICLE_TYPE_CAR &&
-        FindPlayerVehicle()->GetBaseVehicleType() != VEHICLE_TYPE_BIKE)
+    if (FindPlayerVehicle()->GetBaseVehicleType() != VEHICLE_TYPE_CAR && FindPlayerVehicle()->GetBaseVehicleType() != VEHICLE_TYPE_BIKE)
         return false;
 
     if (FindPlayerPed()->GetPedIntelligence()->FindTaskActiveByType(CTaskTypes::TASK_COMPLEX_LEAVE_CAR))
         return false;
 
-    pCar = (CAutomobile *)FindPlayerVehicle();
+    pCar = (CAutomobile*)FindPlayerVehicle();
 
-    if (pCar->GetPosition().x < MinX || pCar->GetPosition().x > MaxX || pCar->GetPosition().y < MinY ||
-        pCar->GetPosition().y > MaxY)
+    if (pCar->GetPosition().x < MinX || pCar->GetPosition().x > MaxX || pCar->GetPosition().y < MinY || pCar->GetPosition().y > MaxY)
         return false;
 
     SpeedX = ABS(pCar->m_vecMoveSpeed.x);
@@ -714,16 +682,15 @@ bool CGarage::IsStaticPlayerCarEntirelyInside()
     return IsEntityEntirelyInside3D(pCar, 0.0f);
 }
 
-bool CGarage::IsEntityEntirelyInside3D(CEntity *pEntity, float Margin)
+bool CGarage::IsEntityEntirelyInside3D(CEntity* pEntity, float Margin)
 {
-    if (pEntity->GetPosition().x < MinX - Margin || pEntity->GetPosition().x > MaxX + Margin ||
-        pEntity->GetPosition().y < MinY - Margin || pEntity->GetPosition().y > MaxY + Margin ||
-        pEntity->GetPosition().z < BaseZ - Margin || pEntity->GetPosition().z > CeilingZ + Margin)
+    if (pEntity->GetPosition().x < MinX - Margin || pEntity->GetPosition().x > MaxX + Margin || pEntity->GetPosition().y < MinY - Margin ||
+        pEntity->GetPosition().y > MaxY + Margin || pEntity->GetPosition().z < BaseZ - Margin || pEntity->GetPosition().z > CeilingZ + Margin)
         return false;
 
     Int16 ColSphere;
-    CColModel *pColModel = &pEntity->GetColModel();
-    CCollisionData *pColData = pColModel->GetCollisionData();
+    CColModel* pColModel = &pEntity->GetColModel();
+    CCollisionData* pColData = pColModel->GetCollisionData();
     CVector Center;
 
     if (pColData)
@@ -739,15 +706,15 @@ bool CGarage::IsEntityEntirelyInside3D(CEntity *pEntity, float Margin)
     return true;
 }
 
-bool CGarage::IsEntityEntirelyOutside(CEntity *pEntity, float Margin)
+bool CGarage::IsEntityEntirelyOutside(CEntity* pEntity, float Margin)
 {
-    if (pEntity->GetPosition().x > MinX - Margin && pEntity->GetPosition().x < MaxX + Margin &&
-        pEntity->GetPosition().y > MinY - Margin && pEntity->GetPosition().y < MaxY + Margin)
+    if (pEntity->GetPosition().x > MinX - Margin && pEntity->GetPosition().x < MaxX + Margin && pEntity->GetPosition().y > MinY - Margin &&
+        pEntity->GetPosition().y < MaxY + Margin)
         return false;
 
     Int16 ColSphere;
-    CColModel *pColModel = &pEntity->GetColModel();
-    CCollisionData *pColData = pColModel->GetCollisionData();
+    CColModel* pColModel = &pEntity->GetColModel();
+    CCollisionData* pColData = pColModel->GetCollisionData();
     CVector Center;
 
     if (pColData)
@@ -775,18 +742,17 @@ bool CGarage::IsPlayerOutsideGarage(float Margin)
     }
 }
 
-bool CGarage::IsEntityTouching3D(CEntity *pEntity)
+bool CGarage::IsEntityTouching3D(CEntity* pEntity)
 {
     float Radius = pEntity->GetBoundRadius();
 
-    if (pEntity->GetPosition().x < MinX - Radius || pEntity->GetPosition().x > MaxX + Radius ||
-        pEntity->GetPosition().y < MinY - Radius || pEntity->GetPosition().y > MaxY + Radius ||
-        pEntity->GetPosition().z < BaseZ - Radius || pEntity->GetPosition().z > CeilingZ + Radius)
+    if (pEntity->GetPosition().x < MinX - Radius || pEntity->GetPosition().x > MaxX + Radius || pEntity->GetPosition().y < MinY - Radius ||
+        pEntity->GetPosition().y > MaxY + Radius || pEntity->GetPosition().z < BaseZ - Radius || pEntity->GetPosition().z > CeilingZ + Radius)
         return false;
 
     Int32 ColSphere;
-    CColModel *pColModel = &pEntity->GetColModel();
-    CCollisionData *pColData = pColModel->GetCollisionData();
+    CColModel* pColModel = &pEntity->GetColModel();
+    CCollisionData* pColData = pColModel->GetCollisionData();
     CVector Center;
 
     for (ColSphere = 0; ColSphere < pColData->GetNoOfSpheres(); ColSphere++)
@@ -799,10 +765,10 @@ bool CGarage::IsEntityTouching3D(CEntity *pEntity)
     return false;
 }
 
-bool CGarage::IsAnyOtherCarTouchingGarage(CVehicle *pException)
+bool CGarage::IsAnyOtherCarTouchingGarage(CVehicle* pException)
 {
-    CVehiclePool &pool = CPools::GetVehiclePool();
-    CVehicle *pVehicle;
+    CVehiclePool& pool = CPools::GetVehiclePool();
+    CVehicle* pVehicle;
     int32 i = pool.GetSize();
     while (i--)
     {
@@ -812,8 +778,8 @@ bool CGarage::IsAnyOtherCarTouchingGarage(CVehicle *pException)
             if (IsEntityTouching3D(pVehicle))
             {
                 Int32 ColSphere;
-                CColModel *pColModel = &pVehicle->GetColModel();
-                CCollisionData *pColData = pColModel->GetCollisionData();
+                CColModel* pColModel = &pVehicle->GetColModel();
+                CCollisionData* pColData = pColModel->GetCollisionData();
                 CVector Center;
 
                 for (ColSphere = 0; ColSphere < pColData->GetNoOfSpheres(); ColSphere++)
@@ -829,10 +795,10 @@ bool CGarage::IsAnyOtherCarTouchingGarage(CVehicle *pException)
     return false;
 }
 
-void CGarage::ThrowCarsNearDoorOutOfGarage(CVehicle *pException)
+void CGarage::ThrowCarsNearDoorOutOfGarage(CVehicle* pException)
 {
-    CVehiclePool &pool = CPools::GetVehiclePool();
-    CVehicle *pVehicle;
+    CVehiclePool& pool = CPools::GetVehiclePool();
+    CVehicle* pVehicle;
     int32 i = pool.GetSize();
     while (i--)
     {
@@ -842,8 +808,8 @@ void CGarage::ThrowCarsNearDoorOutOfGarage(CVehicle *pException)
             if (IsEntityTouching3D(pVehicle))
             {
                 Int32 ColSphere;
-                CColModel *pColModel = &pVehicle->GetColModel();
-                CCollisionData *pColData = pColModel->GetCollisionData();
+                CColModel* pColModel = &pVehicle->GetColModel();
+                CCollisionData* pColData = pColModel->GetCollisionData();
                 CVector Center;
 
                 for (ColSphere = 0; ColSphere < pColData->GetNoOfSpheres(); ColSphere++)
@@ -858,8 +824,7 @@ void CGarage::ThrowCarsNearDoorOutOfGarage(CVehicle *pException)
                         Diff.y = pVehicle->GetPosition().y - (MinY + MaxY) * 0.5f;
                         Diff.z = 0.0f;
                         Diff.Normalise();
-                        pVehicle->SetMoveSpeed(pVehicle->GetMoveSpeed() +
-                                               Diff * GARAGE_THROW_OUT_ACCEL * CTimer::GetTimeStep());
+                        pVehicle->SetMoveSpeed(pVehicle->GetMoveSpeed() + Diff * GARAGE_THROW_OUT_ACCEL * CTimer::GetTimeStep());
                         ColSphere = pColData->GetNoOfSpheres();
                     }
                 }
@@ -872,14 +837,13 @@ void CGarages::PrintMessages()
 {
     if (CTimer::GetTimeInMilliseconds() >= MessageStartTime && CTimer::GetTimeInMilliseconds() < MessageEndTime)
     {
-        char *pString;
+        char* pString;
 
         CFont::SetScale(GARAGE_MESSAGE_SCALE_X * (RsGlobal.screenWidth * (1.0f / DEFAULT_SCREEN_WIDTH)),
                         GARAGE_MESSAGE_SCALE_Y * (RsGlobal.screenHeight * (1.0f / DEFAULT_SCREEN_HEIGHT)));
         CFont::SetProportional(true);
         CFont::SetBackground(false, false);
-        CFont::SetCentreSize(RsGlobal.screenWidth -
-                             GARAGE_MESSAGE_SIDE_MARGIN * (RsGlobal.screenWidth * (1.0f / DEFAULT_SCREEN_WIDTH)));
+        CFont::SetCentreSize(RsGlobal.screenWidth - GARAGE_MESSAGE_SIDE_MARGIN * (RsGlobal.screenWidth * (1.0f / DEFAULT_SCREEN_WIDTH)));
         CFont::SetOrientation(FO_CENTRE);
         CFont::SetFontStyle(FO_FONT_STYLE_SPACEAGE);
         CFont::SetColor(HudColour.GetRGBA(HUD_COLOUR_LIGHTBLUE));
@@ -889,23 +853,19 @@ void CGarages::PrintMessages()
         if (MessageNumberInString2 >= 0)
         {
             pString = TheText.Get(MessageIDString);
-            CMessages::InsertNumberInString(pString, MessageNumberInString, MessageNumberInString2, -1, -1, -1, -1,
-                                            gGxtString);
-            CFont::PrintString(RsGlobal.screenWidth / 2,
-                               GARAGE_MESSAGE_Y * (RsGlobal.screenHeight * (1.0f / DEFAULT_SCREEN_HEIGHT)), gGxtString);
+            CMessages::InsertNumberInString(pString, MessageNumberInString, MessageNumberInString2, -1, -1, -1, -1, gGxtString);
+            CFont::PrintString(RsGlobal.screenWidth / 2, GARAGE_MESSAGE_Y * (RsGlobal.screenHeight * (1.0f / DEFAULT_SCREEN_HEIGHT)), gGxtString);
         }
         else if (MessageNumberInString >= 0)
         {
             pString = TheText.Get(MessageIDString);
             CMessages::InsertNumberInString(pString, MessageNumberInString, -1, -1, -1, -1, -1, gGxtString);
-            CFont::PrintString(RsGlobal.screenWidth / 2,
-                               GARAGE_MESSAGE_Y * (RsGlobal.screenHeight * (1.0f / DEFAULT_SCREEN_HEIGHT)), gGxtString);
+            CFont::PrintString(RsGlobal.screenWidth / 2, GARAGE_MESSAGE_Y * (RsGlobal.screenHeight * (1.0f / DEFAULT_SCREEN_HEIGHT)), gGxtString);
         }
         else
         {
             pString = TheText.Get(MessageIDString);
-            CFont::PrintString(RsGlobal.screenWidth / 2,
-                               GARAGE_MESSAGE_Y * (RsGlobal.screenHeight * (1.0f / DEFAULT_SCREEN_HEIGHT)), pString);
+            CFont::PrintString(RsGlobal.screenWidth / 2, GARAGE_MESSAGE_Y * (RsGlobal.screenHeight * (1.0f / DEFAULT_SCREEN_HEIGHT)), pString);
         }
     }
     else
@@ -914,7 +874,7 @@ void CGarages::PrintMessages()
     }
 }
 
-void CGarage::BuildRotatedDoorMatrix(CEntity *pDoor, float RotationAmount)
+void CGarage::BuildRotatedDoorMatrix(CEntity* pDoor, float RotationAmount)
 {
     float Rotation = RotationAmount * -HALFPI;
     float SinRot = CMaths::Sin(Rotation);
@@ -931,10 +891,9 @@ void CGarage::BuildRotatedDoorMatrix(CEntity *pDoor, float RotationAmount)
     pDoor->GetMatrix().zz = UpVector.z;
 }
 
-void CGarages::TriggerMessage(char *pMessageID, Int16 NumberInString, UInt16 Duration, Int16 NumberInString2)
+void CGarages::TriggerMessage(char* pMessageID, Int16 NumberInString, UInt16 Duration, Int16 NumberInString2)
 {
-    if (strcmp(pMessageID, MessageIDString) == 0 && CTimer::GetTimeInMilliseconds() >= MessageStartTime &&
-        CTimer::GetTimeInMilliseconds() <= MessageEndTime)
+    if (strcmp(pMessageID, MessageIDString) == 0 && CTimer::GetTimeInMilliseconds() >= MessageStartTime && CTimer::GetTimeInMilliseconds() <= MessageEndTime)
     {
         if (CTimer::GetTimeInMilliseconds() - MessageStartTime > GARAGE_MESSAGE_REPEAT_AGE)
         {
@@ -956,24 +915,23 @@ void CGarages::TriggerMessage(char *pMessageID, Int16 NumberInString, UInt16 Dur
 
 void CGarages::DeActivateGarage(Int16 NumGarage)
 {
-    CGarage *pGarage = &aGarages[NumGarage];
+    CGarage* pGarage = &aGarages[NumGarage];
 
     pGarage->Flags.bDeActivated = true;
 }
 
 void CGarages::ActivateGarage(Int16 NumGarage)
 {
-    CGarage *pGarage = &aGarages[NumGarage];
+    CGarage* pGarage = &aGarages[NumGarage];
 
     pGarage->Flags.bDeActivated = false;
 }
 
 bool CGarages::IsGarageOpen(Int16 NumGarage)
 {
-    CGarage *pGarage = &aGarages[NumGarage];
+    CGarage* pGarage = &aGarages[NumGarage];
 
-    if (pGarage->GetState() == CGarage::GSTATE_OPEN ||
-        pGarage->GetState() == CGarage::GSTATE_OPENEDWAITINGTOBEREACTIVATED)
+    if (pGarage->GetState() == CGarage::GSTATE_OPEN || pGarage->GetState() == CGarage::GSTATE_OPENEDWAITINGTOBEREACTIVATED)
     {
         return true;
     }
@@ -982,7 +940,7 @@ bool CGarages::IsGarageOpen(Int16 NumGarage)
 
 bool CGarages::IsGarageClosed(Int16 NumGarage)
 {
-    CGarage *pGarage = &aGarages[NumGarage];
+    CGarage* pGarage = &aGarages[NumGarage];
 
     if (pGarage->GetState() == CGarage::GSTATE_CLOSED)
     {
@@ -1034,8 +992,7 @@ bool CGarages::IsPointInAGarageCameraZone(CVector Coors)
 
     for (Index = 0; Index < MAX_NUM_GARAGES; Index++)
     {
-        if (aGarages[Index].Type != CGarage::GARAGE_NONE &&
-            aGarages[Index].IsPointInsideGarage(Coors, GARAGE_CAMERA_ZONE_MARGIN))
+        if (aGarages[Index].Type != CGarage::GARAGE_NONE && aGarages[Index].IsPointInsideGarage(Coors, GARAGE_CAMERA_ZONE_MARGIN))
             return true;
     }
     return false;
@@ -1048,14 +1005,13 @@ bool CGarages::CameraShouldBeOutside()
 
 float CGarages::FindDoorHeightForMI(UInt32 MI)
 {
-    return CModelInfo::GetColModel(MI).GetBoundBox().m_vecMax.z -
-           CModelInfo::GetModelInfo(MI)->GetColModel().GetBoundBox().m_vecMin.z - GARAGE_DOOR_HEIGHT_MARGIN;
+    return CModelInfo::GetColModel(MI).GetBoundBox().m_vecMax.z - CModelInfo::GetModelInfo(MI)->GetColModel().GetBoundBox().m_vecMin.z - GARAGE_DOOR_HEIGHT_MARGIN;
 }
 
 void CGarage::TidyUpGarage()
 {
-    CVehiclePool &pool = CPools::GetVehiclePool();
-    CVehicle *pVeh;
+    CVehiclePool& pool = CPools::GetVehiclePool();
+    CVehicle* pVeh;
     int32 i = pool.GetSize();
 
     while (--i)
@@ -1077,8 +1033,8 @@ void CGarage::TidyUpGarage()
 
 void CGarage::TidyUpGarageClose()
 {
-    CVehiclePool &pool = CPools::GetVehiclePool();
-    CVehicle *pVeh;
+    CVehiclePool& pool = CPools::GetVehiclePool();
+    CVehicle* pVeh;
     int32 i = pool.GetSize();
     Int32 ColSphere;
     CVector Center;
@@ -1087,9 +1043,7 @@ void CGarage::TidyUpGarageClose()
     while (--i)
     {
         pVeh = pool.GetSlot(i);
-        if (pVeh &&
-            (pVeh->GetBaseVehicleType() == VEHICLE_TYPE_CAR || pVeh->GetBaseVehicleType() == VEHICLE_TYPE_BIKE) &&
-            pVeh->GetStatus() == STATUS_WRECKED)
+        if (pVeh && (pVeh->GetBaseVehicleType() == VEHICLE_TYPE_CAR || pVeh->GetBaseVehicleType() == VEHICLE_TYPE_BIKE) && pVeh->GetStatus() == STATUS_WRECKED)
         {
             if (IsEntityTouching3D(pVeh))
             {
@@ -1097,8 +1051,8 @@ void CGarage::TidyUpGarageClose()
 
                 if (State != GSTATE_CLOSED)
                 {
-                    CColModel *pColModel = &pVeh->GetColModel();
-                    CCollisionData *pColData = pColModel->GetCollisionData();
+                    CColModel* pColModel = &pVeh->GetColModel();
+                    CCollisionData* pColData = pColModel->GetCollisionData();
 
                     for (ColSphere = 0; ColSphere < pColData->GetNoOfSpheres(); ColSphere++)
                     {
@@ -1147,32 +1101,32 @@ void CGarage::PlayerArrestedOrDied()
 {
     switch (Type)
     {
-    case GARAGE_RESPRAY:
-        switch (State)
-        {
-        case GSTATE_CLOSED:
-        case GSTATE_CLOSING:
-        case GSTATE_OPENING:
-            SetState(GSTATE_OPENING);
+        case GARAGE_RESPRAY:
+            switch (State)
+            {
+                case GSTATE_CLOSED:
+                case GSTATE_CLOSING:
+                case GSTATE_OPENING:
+                    SetState(GSTATE_OPENING);
+                    break;
+            }
             break;
-        }
-        break;
-    case GARAGE_OPEN_FOR_LOW_RIDERS:
-    case GARAGE_OPEN_FOR_STREET_RACERS:
-    case GARAGE_OPEN_FOR_NORMAL_CARS:
-        switch (GetState())
-        {
-        case GSTATE_OPEN:
-        case GSTATE_CLOSING:
-        case GSTATE_OPENING:
-            SetState(GSTATE_CLOSING);
+        case GARAGE_OPEN_FOR_LOW_RIDERS:
+        case GARAGE_OPEN_FOR_STREET_RACERS:
+        case GARAGE_OPEN_FOR_NORMAL_CARS:
+            switch (GetState())
+            {
+                case GSTATE_OPEN:
+                case GSTATE_CLOSING:
+                case GSTATE_OPENING:
+                    SetState(GSTATE_CLOSING);
+                    break;
+            }
             break;
-        }
-        break;
     }
 }
 
-void CGarage::FindDoorsWithGarage(CObject **ppDoor1, CObject **ppDoor2)
+void CGarage::FindDoorsWithGarage(CObject** ppDoor1, CObject** ppDoor2)
 {
     *ppDoor1 = *ppDoor2 = NULL;
 
@@ -1184,8 +1138,8 @@ void CGarage::FindDoorsWithGarage(CObject **ppDoor1, CObject **ppDoor2)
     TestCoors += CVector(Delta1X, Delta1Y, 0.0f) * (0.5f * Delta1Length);
     TestCoors += CVector(Delta2X, Delta2Y, 0.0f) * (0.5f * Delta2Length);
 
-    CObjectPool &ObjectPool = CPools::GetObjectPool();
-    CObject *pObj;
+    CObjectPool& ObjectPool = CPools::GetObjectPool();
+    CObject* pObj;
     Int32 i = ObjectPool.GetSize();
 
     while (i--)
@@ -1270,7 +1224,7 @@ bool CGarage::IsPointInsideGarage(CVector Point, float Margin)
     return true;
 }
 
-bool CGarages::IsPointWithinAnyGarage(CVector &Point)
+bool CGarages::IsPointWithinAnyGarage(CVector& Point)
 {
     Int32 Garage;
 
@@ -1278,18 +1232,18 @@ bool CGarages::IsPointWithinAnyGarage(CVector &Point)
     {
         switch (aGarages[Garage].Type)
         {
-        case CGarage::GARAGE_NONE:
-            break;
-        default:
-            if (aGarages[Garage].IsPointInsideGarage(Point))
-                return true;
-            break;
+            case CGarage::GARAGE_NONE:
+                break;
+            default:
+                if (aGarages[Garage].IsPointInsideGarage(Point))
+                    return true;
+                break;
         }
     }
     return false;
 }
 
-Int32 CGarages::FindGarageForObject(CObject *pObject)
+Int32 CGarages::FindGarageForObject(CObject* pObject)
 {
     float ClosestDist = 99999.9f;
     Int32 ClosestGarage = -1;
@@ -1328,8 +1282,7 @@ void CObject::ProcessGarageDoorBehaviour()
 
         if (CGarages::aGarages[m_Garage].Flags.bRotatyDoor)
         {
-            GetMatrix().tz =
-                DoorHeight * CGarages::aGarages[m_Garage].Openness * GARAGE_ROTATING_DOOR_RISE + BaseCoors.z;
+            GetMatrix().tz = DoorHeight * CGarages::aGarages[m_Garage].Openness * GARAGE_ROTATING_DOOR_RISE + BaseCoors.z;
 
             float Angle = CGarages::aGarages[m_Garage].Openness;
             if (CGarages::aGarages[m_Garage].Flags.bInvertRotation)
@@ -1338,8 +1291,7 @@ void CObject::ProcessGarageDoorBehaviour()
         }
         else
         {
-            GetMatrix().tz =
-                DoorHeight * CGarages::aGarages[m_Garage].Openness / GARAGE_DOOR_RISE_DIVISOR + BaseCoors.z;
+            GetMatrix().tz = DoorHeight * CGarages::aGarages[m_Garage].Openness / GARAGE_DOOR_RISE_DIVISOR + BaseCoors.z;
         }
 
         m_nFlags.bUsesCollision = CGarages::aGarages[m_Garage].Flags.bShouldDoorsHaveCollision;
@@ -1353,7 +1305,7 @@ bool CGarages::IsModelIndexADoor(Int32 MI)
 {
     if (MI >= 0)
     {
-        CBaseModelInfo *pModelInfo = CModelInfo::GetModelInfo(MI);
+        CBaseModelInfo* pModelInfo = CModelInfo::GetModelInfo(MI);
         if (pModelInfo)
         {
             if (pModelInfo->AsAtomicModelInfoPtr() && pModelInfo->AsAtomicModelInfoPtr()->GetIsGarageDoor())

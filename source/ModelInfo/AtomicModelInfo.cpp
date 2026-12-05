@@ -1,29 +1,31 @@
 #include "AtomicModelInfo.h"
-#include "ModelInfo.h"
-#include "TimeModelInfo.h"
+
 #include "../Animation/AnimManager.h"
 #include "../Core/KeyGen.h"
 #include "../Pipes/CarFXRenderer.h"
 #include "../Pipes/CustomBuildingRenderer.h"
 #include "../Renderer/2DEffect.h"
-#include <string.h>
-#include "VehicleModelInfo.h"
 #include "../Renderer/HierarchyIds.h"
+#include "ModelInfo.h"
+#include "TimeModelInfo.h"
+#include "VehicleModelInfo.h"
+
+#include <string.h>
 
 bool CDamageAtomicModelInfo::m_bCreateDamagedVersion;
 
-void CAtomicModelInfo::SetAtomic(RpAtomic *pAtomic)
+void CAtomicModelInfo::SetAtomic(RpAtomic* pAtomic)
 {
-    RpGeometry *pGeom;
+    RpGeometry* pGeom;
 
     if (m_pRwObject)
     {
-        pGeom = RpAtomicGetGeometry((RpAtomic *)m_pRwObject);
+        pGeom = RpAtomicGetGeometry((RpAtomic*)m_pRwObject);
 
         m_num2dEffects -= RpGeometryGetNum2dEffects(pGeom);
     }
 
-    m_pRwObject = (RwObject *)pAtomic;
+    m_pRwObject = (RwObject*)pAtomic;
 
     pGeom = RpAtomicGetGeometry(pAtomic);
 
@@ -54,12 +56,12 @@ void CAtomicModelInfo::DeleteRwObject()
 {
     if (m_pRwObject)
     {
-        RpGeometry *pGeom = RpAtomicGetGeometry((RpAtomic *)m_pRwObject);
+        RpGeometry* pGeom = RpAtomicGetGeometry((RpAtomic*)m_pRwObject);
 
         m_num2dEffects -= RpGeometryGetNum2dEffects(pGeom);
 
-        RwFrame *pFrame = RpAtomicGetFrame((RpAtomic *)m_pRwObject);
-        RpAtomicDestroy((RpAtomic *)m_pRwObject);
+        RwFrame* pFrame = RpAtomicGetFrame((RpAtomic*)m_pRwObject);
+        RpAtomicDestroy((RpAtomic*)m_pRwObject);
         RwFrameDestroy(pFrame);
         m_pRwObject = NULL;
 
@@ -69,51 +71,51 @@ void CAtomicModelInfo::DeleteRwObject()
     }
 }
 
-RpAtomic *CAtomicModelInfo::GetAtomicFromDistance(float dist)
+RpAtomic* CAtomicModelInfo::GetAtomicFromDistance(float dist)
 {
     if (IsVisibleFromDistance(dist))
-        return (RpAtomic *)m_pRwObject;
+        return (RpAtomic*)m_pRwObject;
 
     return NULL;
 }
 
-RwObject *CAtomicModelInfo::CreateInstance(RwMatrix *pMatrix)
+RwObject* CAtomicModelInfo::CreateInstance(RwMatrix* pMatrix)
 {
     if (m_pRwObject == NULL)
         return NULL;
 
     AddRef();
 
-    RpAtomic *pAtomic = RpAtomicClone((RpAtomic *)m_pRwObject);
-    RwFrame *pFrame = RwFrameCreate();
+    RpAtomic* pAtomic = RpAtomicClone((RpAtomic*)m_pRwObject);
+    RwFrame* pFrame = RwFrameCreate();
     *RwFrameGetMatrix(pFrame) = *pMatrix;
     RpAtomicSetFrame(pAtomic, pFrame);
 
     RemoveRef();
 
-    return (RwObject *)pAtomic;
+    return (RwObject*)pAtomic;
 }
 
-RwObject *CAtomicModelInfo::CreateInstance()
+RwObject* CAtomicModelInfo::CreateInstance()
 {
     if (m_pRwObject == NULL)
         return NULL;
 
     AddRef();
 
-    RpAtomic *pAtomic = RpAtomicClone((RpAtomic *)m_pRwObject);
-    RwFrame *pFrame = RwFrameCreate();
+    RpAtomic* pAtomic = RpAtomicClone((RpAtomic*)m_pRwObject);
+    RwFrame* pFrame = RwFrameCreate();
     RpAtomicSetFrame(pAtomic, pFrame);
 
     RemoveRef();
 
-    return (RwObject *)pAtomic;
+    return (RwObject*)pAtomic;
 }
 
 // The prefix tables are locals here, built on the stack after the upgrade test, where Android's are static. Their
 // terminators are `{NULL}` with the id left to the zero fill: written out as `{NULL, 0}`, cl folds each loop's first
 // NULL test and keeps `this` and pName in registers (43 masked instructions off).
-void CAtomicModelInfo::SetupVehicleUpgradeFlags(const char *pName)
+void CAtomicModelInfo::SetupVehicleUpgradeFlags(const char* pName)
 {
     if (GetIsUpgrade())
         return;
@@ -121,7 +123,7 @@ void CAtomicModelInfo::SetupVehicleUpgradeFlags(const char *pName)
     // declared here, as libGTASA's DWARF has it (AtomicModelInfo.cpp:266-269: an unnamed struct, a char * prefix)
     typedef struct
     {
-        char *pPrefix;
+        char* pPrefix;
         int32 id;
     } UpgradePrefix;
 
@@ -164,14 +166,14 @@ void CAtomicModelInfo::SetupVehicleUpgradeFlags(const char *pName)
     }
 }
 
-CTimeInfo *CTimeInfo::FindOtherTimeModel(const char *pName)
+CTimeInfo* CTimeInfo::FindOtherTimeModel(const char* pName)
 {
     char otherName[24];
-    bool isNightTimeObj = false;  // unused: libGTASA's DWARF (399, const 0)
-    char *pIdentifier;
+    bool isNightTimeObj = false; // unused: libGTASA's DWARF (399, const 0)
+    char* pIdentifier;
     int32 i;
-    CBaseModelInfo *pModelInfo;
-    CTimeInfo *pTimeInfo;
+    CBaseModelInfo* pModelInfo;
+    CTimeInfo* pTimeInfo;
 
     strcpy(otherName, pName);
 
@@ -217,7 +219,7 @@ void CDamageAtomicModelInfo::Init()
     m_pDamageAtomic = NULL;
 }
 
-void CDamageAtomicModelInfo::SetDamagedAtomic(RpAtomic *pAtomic)
+void CDamageAtomicModelInfo::SetDamagedAtomic(RpAtomic* pAtomic)
 {
     m_pDamageAtomic = pAtomic;
 
@@ -231,34 +233,34 @@ void CDamageAtomicModelInfo::SetDamagedAtomic(RpAtomic *pAtomic)
     }
 }
 
-RwObject *CDamageAtomicModelInfo::CreateInstance(RwMatrix *pMatrix)
+RwObject* CDamageAtomicModelInfo::CreateInstance(RwMatrix* pMatrix)
 {
     if (m_bCreateDamagedVersion)
     {
         if (m_pDamageAtomic == NULL)
             return NULL;
 
-        RpAtomic *pAtomic = RpAtomicClone(m_pDamageAtomic);
-        RwFrame *pFrame = RwFrameCreate();
+        RpAtomic* pAtomic = RpAtomicClone(m_pDamageAtomic);
+        RwFrame* pFrame = RwFrameCreate();
         *RwFrameGetMatrix(pFrame) = *pMatrix;
         RpAtomicSetFrame(pAtomic, pFrame);
-        return (RwObject *)pAtomic;
+        return (RwObject*)pAtomic;
     }
 
     return CAtomicModelInfo::CreateInstance(pMatrix);
 }
 
-RwObject *CDamageAtomicModelInfo::CreateInstance()
+RwObject* CDamageAtomicModelInfo::CreateInstance()
 {
     if (m_bCreateDamagedVersion)
     {
         if (m_pDamageAtomic == NULL)
             return NULL;
 
-        RpAtomic *pAtomic = RpAtomicClone(m_pDamageAtomic);
-        RwFrame *pFrame = RwFrameCreate();
+        RpAtomic* pAtomic = RpAtomicClone(m_pDamageAtomic);
+        RwFrame* pFrame = RwFrameCreate();
         RpAtomicSetFrame(pAtomic, pFrame);
-        return (RwObject *)pAtomic;
+        return (RwObject*)pAtomic;
     }
 
     return CAtomicModelInfo::CreateInstance();
@@ -268,7 +270,7 @@ void CDamageAtomicModelInfo::DeleteRwObject()
 {
     if (m_pDamageAtomic)
     {
-        RwFrame *pFrame = RpAtomicGetFrame(m_pDamageAtomic);
+        RwFrame* pFrame = RpAtomicGetFrame(m_pDamageAtomic);
         RpAtomicDestroy(m_pDamageAtomic);
         RwFrameDestroy(pFrame);
         m_pDamageAtomic = NULL;

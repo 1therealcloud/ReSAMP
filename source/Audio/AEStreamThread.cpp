@@ -1,18 +1,16 @@
 #include "AEStreamThread.h"
+
 #include "AEAudioUtility.h"
 #include "AEStreamingChannel.h"
-#include "AETrackLoader.h"
 #include "AEStreamingDecoder.h"
-#include "AEVorbisDecoder.h"
-
+#include "AETrackLoader.h"
 #include "AEUserRadioTrackManager.h"
+#include "AEVorbisDecoder.h"
 
 // IsForeground (Android's has IsForegroundApp in its place)
 #include "../win/osw.h"
 
-CAEStreamThread::CAEStreamThread()
-{
-}
+CAEStreamThread::CAEStreamThread() {}
 
 CAEStreamThread::~CAEStreamThread()
 {
@@ -20,7 +18,7 @@ CAEStreamThread::~CAEStreamThread()
 }
 
 // unlike Android's, it doesn't test for the streaming channel, and it starts the thread suspended
-bool CAEStreamThread::Initialise(CAEStreamingChannel *pStreamingChannel)
+bool CAEStreamThread::Initialise(CAEStreamingChannel* pStreamingChannel)
 {
     m_bInitialised = true;
     m_bActive = false;
@@ -79,9 +77,9 @@ void CAEStreamThread::WaitForExit()
 
 // Android's Check is inlined here without its mutex, and the foreground flags it declares are used: the stream pauses
 // while the game is in the background, and plays again when it comes back
-DWORD WINAPI CAEStreamThread::MainLoop(void *pData)
+DWORD WINAPI CAEStreamThread::MainLoop(void* pData)
 {
-    CAEStreamThread *_this = (CAEStreamThread *)pData;
+    CAEStreamThread* _this = (CAEStreamThread*)pData;
     UInt32 lastTime, now;
 
     bool wasForeground = true, Foreground, wasPlaying = false;
@@ -123,8 +121,7 @@ DWORD WINAPI CAEStreamThread::MainLoop(void *pData)
 }
 
 // unlike Android's, it doesn't test IsRemovedTrack first
-void CAEStreamThread::PlayTrack(unsigned int TrackID, int NextTrackID, unsigned int StartOffsetMs, char TrackFlags,
-                                bool bUserTrack, bool bUserNextTrack)
+void CAEStreamThread::PlayTrack(unsigned int TrackID, int NextTrackID, unsigned int StartOffsetMs, char TrackFlags, bool bUserTrack, bool bUserNextTrack)
 {
     EnterCriticalSection(&m_mutex);
 

@@ -18,13 +18,19 @@ public:
     // color is rgba as sent by SelectTextDraw
     void Enable(DWORD color);
     void Disable();
-    BOOL IsActive() { return m_bEnabled; }
+    BOOL IsActive()
+    {
+        return m_bEnabled;
+    }
     void ResetTextDraws();
     void UpdateHovered();
     void SendNotification();
     BOOL MsgProc(UINT message, WPARAM wparam, LPARAM lparam);
     void Process();
-    void SetClickHandler(TextDrawClickProc proc) { m_pClickProc = proc; }
+    void SetClickHandler(TextDrawClickProc proc)
+    {
+        m_pClickProc = proc;
+    }
 };
 
-extern CTextDrawSelection *pTextDrawSelection;
+extern CTextDrawSelection* pTextDrawSelection;

@@ -1,16 +1,17 @@
 #include "PlayerSlots.h"
-#include "Ped.h"
-#include "PlayerPed.h"
-#include "PedIntelligence.h"
+
 #include "../Core/World.h"
 #include "../Core/player.h"
 #include "../Renderer/Streaming.h"
 #include "../Task/TaskPlayer.h"
+#include "Ped.h"
+#include "PedIntelligence.h"
 #include "PedSpecialActions.h"
+#include "PlayerPed.h"
 
 static bool bSlotUsed[MAX_PLAYER_SLOTS];
 
-CPlayerPed *GetLocalPed()
+CPlayerPed* GetLocalPed()
 {
     return CWorld::Players[0].pPed;
 }
@@ -35,7 +36,7 @@ void FreePlayerSlot(int iSlot)
 }
 
 // same steps as COMMAND_CREATE_PLAYER followed by COMMAND_SET_PLAYER_MODEL
-CPlayerPed *CreatePlayerPedInSlot(int iSlot, int iSkin, const CVector &vecPos, float fRotation)
+CPlayerPed* CreatePlayerPedInSlot(int iSlot, int iSkin, const CVector& vecPos, float fRotation)
 {
     if (iSlot < FIRST_REMOTE_PLAYER_SLOT || iSlot >= MAX_PLAYER_SLOTS)
         return nullptr;
@@ -46,7 +47,7 @@ CPlayerPed *CreatePlayerPedInSlot(int iSlot, int iSkin, const CVector &vecPos, f
     }
 
     CPlayerPed::SetupPlayerPed(iSlot);
-    CPlayerPed *pPed = CWorld::Players[iSlot].pPed;
+    CPlayerPed* pPed = CWorld::Players[iSlot].pPed;
     if (!pPed)
         return nullptr;
     pPed->SetCharCreatedBy(MISSION_CHAR);
@@ -69,7 +70,7 @@ void DestroyPlayerPedInSlot(int iSlot)
 {
     if (iSlot < FIRST_REMOTE_PLAYER_SLOT || iSlot >= MAX_PLAYER_SLOTS)
         return;
-    CPlayerPed *pPed = CWorld::Players[iSlot].pPed;
+    CPlayerPed* pPed = CWorld::Players[iSlot].pPed;
     if (pPed)
         pPed->ResetSpecialState();
     if (pPed && pPed->m_nPedFlags.bInVehicle && pPed->m_pMyVehicle)
@@ -78,7 +79,7 @@ void DestroyPlayerPedInSlot(int iSlot)
     CWorld::Players[iSlot].Clear();
 }
 
-int FindPlayerSlot(CPed *pPed)
+int FindPlayerSlot(CPed* pPed)
 {
     if (!pPed)
         return -1;
@@ -92,7 +93,7 @@ int FindPlayerSlot(CPed *pPed)
 // re-placed where it stands once given back
 void SetLocalControllable(bool bControllable)
 {
-    CPlayerPed *pPed = GetLocalPed();
+    CPlayerPed* pPed = GetLocalPed();
     if (!pPed)
         return;
     CWorld::Players[0].MakePlayerSafe(!bControllable, 10.0f);

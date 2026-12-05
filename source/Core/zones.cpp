@@ -1,16 +1,17 @@
 #include "zones.h"
-#include "Game.h"
-#include "Timer.h"
-#include "../Scripts/ScriptState.h"
-#include "player.h"
+
 #include "../Maths/Maths.h"
 #include "../Maths/Vector.h"
 #include "../Peds/PopCycle.h"
+#include "../Scripts/ScriptState.h"
+#include "Game.h"
+#include "Timer.h"
+#include "player.h"
 // for MIN_HORIZONTAL_ACCEL
-#include "Camera.h"
-#include <string.h>
-
 #include "../Text/text.h"
+#include "Camera.h"
+
+#include <string.h>
 
 CZone CTheZones::NavigationZoneArray[MAX_NAVIGATION_ZONES];
 UInt16 CTheZones::TotalNumberOfNavigationZones;
@@ -20,9 +21,9 @@ CZone CTheZones::MapZoneArray[MAX_MAP_ZONES];
 UInt16 CTheZones::TotalNumberOfMapZones;
 eLevelName CTheZones::m_CurrLevel;
 
-GxtChar *CZone::GetTranslatedName()
+GxtChar* CZone::GetTranslatedName()
 {
-    return (GxtChar *)TheText.Get((char *)&TextLabel);
+    return (GxtChar*)TheText.Get((char*)&TextLabel);
 }
 
 void CTheZones::InitZonesPopulationSettings()
@@ -68,10 +69,10 @@ void CTheZones::AssignZoneInfoForThisZone(UInt16 NewZoneIndex)
     }
 }
 
-Bool8 CTheZones::ZoneIsEntirelyContainedWithinOtherZone(CZone *pSmallZone, CZone *pBigZone)
+Bool8 CTheZones::ZoneIsEntirelyContainedWithinOtherZone(CZone* pSmallZone, CZone* pBigZone)
 {
-    if (pSmallZone->x1 >= pBigZone->x1 && pSmallZone->x2 <= pBigZone->x2 && pSmallZone->y1 >= pBigZone->y1 &&
-        pSmallZone->y2 <= pBigZone->y2 && pSmallZone->z1 >= pBigZone->z1 && pSmallZone->z2 <= pBigZone->z2)
+    if (pSmallZone->x1 >= pBigZone->x1 && pSmallZone->x2 <= pBigZone->x2 && pSmallZone->y1 >= pBigZone->y1 && pSmallZone->y2 <= pBigZone->y2 && pSmallZone->z1 >= pBigZone->z1 &&
+        pSmallZone->z2 <= pBigZone->z2)
     {
         return true;
     }
@@ -79,10 +80,9 @@ Bool8 CTheZones::ZoneIsEntirelyContainedWithinOtherZone(CZone *pSmallZone, CZone
     return false;
 }
 
-Bool8 CTheZones::PointLiesWithinZone(const CVector *pPoint, CZone *pZone)
+Bool8 CTheZones::PointLiesWithinZone(const CVector* pPoint, CZone* pZone)
 {
-    if (pPoint->x >= pZone->x1 && pPoint->x <= pZone->x2 && pPoint->y >= pZone->y1 && pPoint->y <= pZone->y2 &&
-        pPoint->z >= pZone->z1 && pPoint->z <= pZone->z2)
+    if (pPoint->x >= pZone->x1 && pPoint->x <= pZone->x2 && pPoint->y >= pZone->y1 && pPoint->y <= pZone->y2 && pPoint->z >= pZone->z1 && pPoint->z <= pZone->z2)
     {
         return true;
     }
@@ -90,9 +90,9 @@ Bool8 CTheZones::PointLiesWithinZone(const CVector *pPoint, CZone *pZone)
     return false;
 }
 
-eLevelName CTheZones::GetLevelFromPosition(const CVector *pPoint)
+eLevelName CTheZones::GetLevelFromPosition(const CVector* pPoint)
 {
-    CZone *pCurrentSmallestZone = &MapZoneArray[0];
+    CZone* pCurrentSmallestZone = &MapZoneArray[0];
     UInt16 loop;
 
     loop = 1;
@@ -109,9 +109,9 @@ eLevelName CTheZones::GetLevelFromPosition(const CVector *pPoint)
     return (eLevelName)pCurrentSmallestZone->Level;
 }
 
-CZone *CTheZones::FindSmallestZoneForPosition(const CVector *pPoint, Bool8 bCheckForNavigationZonesOnly)
+CZone* CTheZones::FindSmallestZoneForPosition(const CVector* pPoint, Bool8 bCheckForNavigationZonesOnly)
 {
-    CZone *pSmallestZone = &NavigationZoneArray[0];
+    CZone* pSmallestZone = &NavigationZoneArray[0];
     UInt16 loop;
     UInt32 SmallestZoneSize, SizeOfCurrentZone;
 
@@ -124,8 +124,7 @@ CZone *CTheZones::FindSmallestZoneForPosition(const CVector *pPoint, Bool8 bChec
         {
             if (PointLiesWithinZone(pPoint, &NavigationZoneArray[loop]))
             {
-                SizeOfCurrentZone = (NavigationZoneArray[loop].x2 - NavigationZoneArray[loop].x1) +
-                                    (NavigationZoneArray[loop].y2 - NavigationZoneArray[loop].y1);
+                SizeOfCurrentZone = (NavigationZoneArray[loop].x2 - NavigationZoneArray[loop].x1) + (NavigationZoneArray[loop].y2 - NavigationZoneArray[loop].y1);
                 if (SizeOfCurrentZone < SmallestZoneSize)
                 {
                     pSmallestZone = &NavigationZoneArray[loop];
@@ -139,9 +138,9 @@ CZone *CTheZones::FindSmallestZoneForPosition(const CVector *pPoint, Bool8 bChec
     return pSmallestZone;
 }
 
-CZoneInfo *CTheZones::GetZoneInfo(const CVector *pPoint, CZone **ppZoneReturn)
+CZoneInfo* CTheZones::GetZoneInfo(const CVector* pPoint, CZone** ppZoneReturn)
 {
-    CZone *pZone;
+    CZone* pZone;
     pZone = FindSmallestZoneForPosition(pPoint, false);
 
     if (pZone)
@@ -156,17 +155,17 @@ CZoneInfo *CTheZones::GetZoneInfo(const CVector *pPoint, CZone **ppZoneReturn)
     return &ZoneInfoArray[0];
 }
 
-CZone *CTheZones::GetNavigationZone(const UInt16 Index)
+CZone* CTheZones::GetNavigationZone(const UInt16 Index)
 {
     return &NavigationZoneArray[Index];
 }
 
-CZone *CTheZones::GetMapZone(const UInt16 Index)
+CZone* CTheZones::GetMapZone(const UInt16 Index)
 {
     return &MapZoneArray[Index];
 }
 
-float CTheZones::Calc2DDistanceBetween2Zones(CZone *pZone1, CZone *pZone2)
+float CTheZones::Calc2DDistanceBetween2Zones(CZone* pZone1, CZone* pZone2)
 {
     float DistanceX = 0.0f, DistanceY = 0.0f;
 
@@ -209,8 +208,8 @@ void CTheZones::Init()
 
     MaxZCoord = 2000.0f;
 
-    strcpy((char *)&NavigationZoneArray[0].InfoLabel, "SAN_AND");
-    strcpy((char *)&NavigationZoneArray[0].TextLabel, "SAN_AND");
+    strcpy((char*)&NavigationZoneArray[0].InfoLabel, "SAN_AND");
+    strcpy((char*)&NavigationZoneArray[0].TextLabel, "SAN_AND");
     NavigationZoneArray[0].x1 = -3000;
     NavigationZoneArray[0].y1 = -3000;
     NavigationZoneArray[0].z1 = -3000 + 1000;
@@ -238,8 +237,8 @@ void CTheZones::Init()
 
     TotalNumberOfMapZones = 1;
 
-    strcpy((char *)&MapZoneArray[0].InfoLabel, "THEMAP");
-    strcpy((char *)&MapZoneArray[0].TextLabel, "THEMAP");
+    strcpy((char*)&MapZoneArray[0].InfoLabel, "THEMAP");
+    strcpy((char*)&MapZoneArray[0].TextLabel, "THEMAP");
     MapZoneArray[0].x1 = -3000;
     MapZoneArray[0].y1 = -3000;
     MapZoneArray[0].z1 = -3000 + 1000;
@@ -255,8 +254,8 @@ void CTheZones::UpdateCurrentLevel()
     m_CurrLevel = GetLevelFromPosition(&playerPosn);
 }
 
-void CTheZones::CreateZone(Char *pNewInfoLabel, eZoneType NewZoneType, float NewX1, float NewY1, float NewZ1,
-                           float NewX2, float NewY2, float NewZ2, eLevelName level, Char *pTextLabel)
+void CTheZones::CreateZone(Char* pNewInfoLabel, eZoneType NewZoneType, float NewX1, float NewY1, float NewZ1, float NewX2, float NewY2, float NewZ2, eLevelName level,
+                           Char* pTextLabel)
 {
     float temp_float;
     UInt16 NameLength;
@@ -308,45 +307,45 @@ void CTheZones::CreateZone(Char *pNewInfoLabel, eZoneType NewZoneType, float New
 
     switch (NewZoneType)
     {
-    case ZONE_NAVIGATION:
-    case ZONE_LOCAL_NAVIGATION:
-        strcpy((char *)&NavigationZoneArray[TotalNumberOfNavigationZones].InfoLabel, InfoLabel);
-        strcpy((char *)&NavigationZoneArray[TotalNumberOfNavigationZones].TextLabel, TextLabel);
+        case ZONE_NAVIGATION:
+        case ZONE_LOCAL_NAVIGATION:
+            strcpy((char*)&NavigationZoneArray[TotalNumberOfNavigationZones].InfoLabel, InfoLabel);
+            strcpy((char*)&NavigationZoneArray[TotalNumberOfNavigationZones].TextLabel, TextLabel);
 
-        NavigationZoneArray[TotalNumberOfNavigationZones].ZoneType = NewZoneType;
+            NavigationZoneArray[TotalNumberOfNavigationZones].ZoneType = NewZoneType;
 
-        NavigationZoneArray[TotalNumberOfNavigationZones].x1 = NewX1;
-        NavigationZoneArray[TotalNumberOfNavigationZones].y1 = NewY1;
-        NavigationZoneArray[TotalNumberOfNavigationZones].z1 = NewZ1;
+            NavigationZoneArray[TotalNumberOfNavigationZones].x1 = NewX1;
+            NavigationZoneArray[TotalNumberOfNavigationZones].y1 = NewY1;
+            NavigationZoneArray[TotalNumberOfNavigationZones].z1 = NewZ1;
 
-        NavigationZoneArray[TotalNumberOfNavigationZones].x2 = NewX2;
-        NavigationZoneArray[TotalNumberOfNavigationZones].y2 = NewY2;
-        NavigationZoneArray[TotalNumberOfNavigationZones].z2 = NewZ2;
+            NavigationZoneArray[TotalNumberOfNavigationZones].x2 = NewX2;
+            NavigationZoneArray[TotalNumberOfNavigationZones].y2 = NewY2;
+            NavigationZoneArray[TotalNumberOfNavigationZones].z2 = NewZ2;
 
-        NavigationZoneArray[TotalNumberOfNavigationZones].Level = level;
+            NavigationZoneArray[TotalNumberOfNavigationZones].Level = level;
 
-        AssignZoneInfoForThisZone(TotalNumberOfNavigationZones);
+            AssignZoneInfoForThisZone(TotalNumberOfNavigationZones);
 
-        TotalNumberOfNavigationZones++;
-        break;
-    case ZONE_MAP:
-        strcpy((char *)&MapZoneArray[TotalNumberOfMapZones].InfoLabel, InfoLabel);
-        strcpy((char *)&MapZoneArray[TotalNumberOfMapZones].TextLabel, TextLabel);
+            TotalNumberOfNavigationZones++;
+            break;
+        case ZONE_MAP:
+            strcpy((char*)&MapZoneArray[TotalNumberOfMapZones].InfoLabel, InfoLabel);
+            strcpy((char*)&MapZoneArray[TotalNumberOfMapZones].TextLabel, TextLabel);
 
-        MapZoneArray[TotalNumberOfMapZones].ZoneType = ZONE_MAP;
+            MapZoneArray[TotalNumberOfMapZones].ZoneType = ZONE_MAP;
 
-        MapZoneArray[TotalNumberOfMapZones].x1 = NewX1;
-        MapZoneArray[TotalNumberOfMapZones].y1 = NewY1;
-        MapZoneArray[TotalNumberOfMapZones].z1 = NewZ1;
+            MapZoneArray[TotalNumberOfMapZones].x1 = NewX1;
+            MapZoneArray[TotalNumberOfMapZones].y1 = NewY1;
+            MapZoneArray[TotalNumberOfMapZones].z1 = NewZ1;
 
-        MapZoneArray[TotalNumberOfMapZones].x2 = NewX2;
-        MapZoneArray[TotalNumberOfMapZones].y2 = NewY2;
-        MapZoneArray[TotalNumberOfMapZones].z2 = NewZ2;
+            MapZoneArray[TotalNumberOfMapZones].x2 = NewX2;
+            MapZoneArray[TotalNumberOfMapZones].y2 = NewY2;
+            MapZoneArray[TotalNumberOfMapZones].z2 = NewZ2;
 
-        MapZoneArray[TotalNumberOfMapZones].Level = level;
+            MapZoneArray[TotalNumberOfMapZones].Level = level;
 
-        TotalNumberOfMapZones++;
-        break;
+            TotalNumberOfMapZones++;
+            break;
     }
 }
 
@@ -358,80 +357,76 @@ void CTheZones::CheckZonesForOverlap()
     {
         for (loop2 = 1; loop2 < TotalNumberOfNavigationZones; loop2++)
         {
-            if (loop != loop2 &&
-                ZoneIsEntirelyContainedWithinOtherZone(&NavigationZoneArray[loop], &NavigationZoneArray[loop2]))
+            if (loop != loop2 && ZoneIsEntirelyContainedWithinOtherZone(&NavigationZoneArray[loop], &NavigationZoneArray[loop2]))
             {
             }
         }
     }
 }
 
-void CTheZones::PostZoneCreation()
-{
-}
+void CTheZones::PostZoneCreation() {}
 
-Bool8 CTheZones::DoesPointLieWithinZoneWithGivenName(const CVector *pPoint, UInt64 FindZoneInt, eZoneType ZType)
+Bool8 CTheZones::DoesPointLieWithinZoneWithGivenName(const CVector* pPoint, UInt64 FindZoneInt, eZoneType ZType)
 {
-    CZone *CurrZone;
+    CZone* CurrZone;
     UInt16 FindIndex;
 
     switch (ZType)
     {
-    case ZONE_NAVIGATION:
-        for (FindIndex = 0; FindIndex < TotalNumberOfNavigationZones; FindIndex++)
-        {
-            CurrZone = GetNavigationZone(FindIndex);
-            if (CurrZone->TextLabel == FindZoneInt)
+        case ZONE_NAVIGATION:
+            for (FindIndex = 0; FindIndex < TotalNumberOfNavigationZones; FindIndex++)
             {
-                if (PointLiesWithinZone(pPoint, CurrZone))
-                    return true;
+                CurrZone = GetNavigationZone(FindIndex);
+                if (CurrZone->TextLabel == FindZoneInt)
+                {
+                    if (PointLiesWithinZone(pPoint, CurrZone))
+                        return true;
+                }
             }
-        }
-        break;
-    case ZONE_INFORMATION:
-        for (FindIndex = 0; FindIndex < TotalNumberOfNavigationZones; FindIndex++)
-        {
-            CurrZone = GetNavigationZone(FindIndex);
-            if (CurrZone->InfoLabel == FindZoneInt)
+            break;
+        case ZONE_INFORMATION:
+            for (FindIndex = 0; FindIndex < TotalNumberOfNavigationZones; FindIndex++)
             {
-                if (PointLiesWithinZone(pPoint, CurrZone))
-                    return true;
+                CurrZone = GetNavigationZone(FindIndex);
+                if (CurrZone->InfoLabel == FindZoneInt)
+                {
+                    if (PointLiesWithinZone(pPoint, CurrZone))
+                        return true;
+                }
             }
-        }
-        break;
+            break;
     }
 
     return false;
 }
 
-Int16 CTheZones::FindZoneByLabelAndReturnIndex(Char *FindLabel, eZoneType ZType)
+Int16 CTheZones::FindZoneByLabelAndReturnIndex(Char* FindLabel, eZoneType ZType)
 {
-    CZone *CurrZone;
+    CZone* CurrZone;
     UInt64 FindInt = 0;
     UInt16 FindIndex;
 
-    strcpy((char *)&FindInt, FindLabel);
+    strcpy((char*)&FindInt, FindLabel);
 
     switch (ZType)
     {
-    case ZONE_INFORMATION:
-        for (FindIndex = 0; FindIndex < TotalNumberOfNavigationZones; FindIndex++)
-        {
-            CurrZone = GetNavigationZone(FindIndex);
-            if (CurrZone->InfoLabel == FindInt)
-                return FindIndex;
-        }
-        break;
+        case ZONE_INFORMATION:
+            for (FindIndex = 0; FindIndex < TotalNumberOfNavigationZones; FindIndex++)
+            {
+                CurrZone = GetNavigationZone(FindIndex);
+                if (CurrZone->InfoLabel == FindInt)
+                    return FindIndex;
+            }
+            break;
     }
 
     return -1;
 }
 
-void CTheZones::SetZoneRadarColours(const int32 ZoneIndex, const UInt8 ArgRadarMode, const UInt8 ArgRadarRed,
-                                    const UInt8 ArgRadarGreen, const UInt8 ArgRadarBlue)
+void CTheZones::SetZoneRadarColours(const int32 ZoneIndex, const UInt8 ArgRadarMode, const UInt8 ArgRadarRed, const UInt8 ArgRadarGreen, const UInt8 ArgRadarBlue)
 {
-    CZoneInfo *pZoneInfo;
-    CZone *pZone = GetNavigationZone(ZoneIndex);
+    CZoneInfo* pZoneInfo;
+    CZone* pZone = GetNavigationZone(ZoneIndex);
     pZoneInfo = &ZoneInfoArray[pZone->ZoneInfoIndex];
     pZoneInfo->RadarMode = ArgRadarMode;
     pZoneInfo->RadarRed = ArgRadarRed;

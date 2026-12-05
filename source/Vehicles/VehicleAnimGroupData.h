@@ -8,15 +8,15 @@
 
 // CVehicleAnimGroup::m_specialFlags' bits, named from the accessors that test them (whose polarity is unconfirmed). Real
 // names unknown: Android has the literals
-#define VAG_SPECIAL_NO_CLOSE_DOOR_AFTER_GETTING_OUT 0x1  // real name unknown
+#define VAG_SPECIAL_NO_CLOSE_DOOR_AFTER_GETTING_OUT 0x1 // real name unknown
 #define VAG_SPECIAL_NO_CLOSE_DOOR_AFTER_GETTING_IN 0x2  // real name unknown
-#define VAG_SPECIAL_KART_DRIVE_ANIMS 0x4  // real name unknown
-#define VAG_SPECIAL_TRUCK_DRIVE_ANIMS 0x8  // real name unknown
-#define VAG_SPECIAL_LOCKED_DOOR 0x20  // real name unknown
-#define VAG_SPECIAL_NO_OPEN_DOOR_BEFORE_GETTING_IN 0x40  // real name unknown
+#define VAG_SPECIAL_KART_DRIVE_ANIMS 0x4                // real name unknown
+#define VAG_SPECIAL_TRUCK_DRIVE_ANIMS 0x8               // real name unknown
+#define VAG_SPECIAL_LOCKED_DOOR 0x20                    // real name unknown
+#define VAG_SPECIAL_NO_OPEN_DOOR_BEFORE_GETTING_IN 0x40 // real name unknown
 
 // CVehicleAnimGroupData::m_vehicleAnimGroups' size. Real name unknown: Android has the literal
-#define NUM_VEHICLE_ANIM_GROUPS 30  // real name unknown
+#define NUM_VEHICLE_ANIM_GROUPS 30 // real name unknown
 
 class CVehicleAnimGroup
 {
@@ -86,12 +86,12 @@ public:
         }
     }
     ~CVehicleAnimGroup() {}
-    CVehicleAnimGroup &operator=(const CVehicleAnimGroup &src)
+    CVehicleAnimGroup& operator=(const CVehicleAnimGroup& src)
     {
         From(src);
         return *this;
     }
-    void From(const CVehicleAnimGroup &src)
+    void From(const CVehicleAnimGroup& src)
     {
         int i;
         m_firstGroup = src.m_firstGroup;
@@ -108,8 +108,8 @@ public:
         }
     }
     int GetGroup(const int index);
-    void Set(const int8 firstGroup, const int8 secondGroup, const int flags, const int specialFlags,
-             const float *pCriticalBlendTimes, const float *pProcessDoorStartTimes, const float *pProcessDoorStopTimes)
+    void Set(const int8 firstGroup, const int8 secondGroup, const int flags, const int specialFlags, const float* pCriticalBlendTimes, const float* pProcessDoorStartTimes,
+             const float* pProcessDoorStopTimes)
     {
         int i;
         m_firstGroup = firstGroup;
@@ -127,20 +127,38 @@ public:
     }
     float ComputeCriticalBlendTime(const int index);
     CVector ComputeAnimDoorOffsets(const int offsetType);
-    void ComputeProcessDoorTimes(const int iProcessType, float &fStart, float &fStop)
+    void ComputeProcessDoorTimes(const int iProcessType, float& fStart, float& fStop)
     {
         fStart = m_processDoorStartTimes[iProcessType];
         fStop = m_processDoorStopTimes[iProcessType];
     }
     // the flags these test are from their inlined copies (TaskCarAccessories.cpp); the polarity is unconfirmed
-    bool DoCloseDoorAfterGettingOut() const { return (m_specialFlags & VAG_SPECIAL_NO_CLOSE_DOOR_AFTER_GETTING_OUT) == 0; }
-    bool DoCloseDoorAfterGettingIn() const { return (m_specialFlags & VAG_SPECIAL_NO_CLOSE_DOOR_AFTER_GETTING_IN) == 0; }
-    bool DoOpenDoorBeforeGettingIn() const { return (m_specialFlags & VAG_SPECIAL_NO_OPEN_DOOR_BEFORE_GETTING_IN) == 0; }
-    bool RunSpecialLockedDoor() const { return (m_specialFlags & VAG_SPECIAL_LOCKED_DOOR) ? true : false; }
+    bool DoCloseDoorAfterGettingOut() const
+    {
+        return (m_specialFlags & VAG_SPECIAL_NO_CLOSE_DOOR_AFTER_GETTING_OUT) == 0;
+    }
+    bool DoCloseDoorAfterGettingIn() const
+    {
+        return (m_specialFlags & VAG_SPECIAL_NO_CLOSE_DOOR_AFTER_GETTING_IN) == 0;
+    }
+    bool DoOpenDoorBeforeGettingIn() const
+    {
+        return (m_specialFlags & VAG_SPECIAL_NO_OPEN_DOOR_BEFORE_GETTING_IN) == 0;
+    }
+    bool RunSpecialLockedDoor() const
+    {
+        return (m_specialFlags & VAG_SPECIAL_LOCKED_DOOR) ? true : false;
+    }
     // from ProcessDrivingAnims's inlined copy (CVehicle)
-    bool UseKartDriveAnims() const { return (m_specialFlags & VAG_SPECIAL_KART_DRIVE_ANIMS) ? true : false; }
+    bool UseKartDriveAnims() const
+    {
+        return (m_specialFlags & VAG_SPECIAL_KART_DRIVE_ANIMS) ? true : false;
+    }
     // the body is from its inlined copy (CTaskSimpleCarDrive::ProcessArmBopping)
-    bool UseTruckDriveAnims() const { return (m_specialFlags & VAG_SPECIAL_TRUCK_DRIVE_ANIMS) ? true : false; }
+    bool UseTruckDriveAnims() const
+    {
+        return (m_specialFlags & VAG_SPECIAL_TRUCK_DRIVE_ANIMS) ? true : false;
+    }
     // libGTASA's DWARF declares this (VehicleAnimGroupData.h:161); no libGTASA unit defines it
     bool UseHoverDriveAnims() const;
 };
@@ -151,7 +169,10 @@ public:
     // libGTASA's DWARF declares this (VehicleAnimGroupData.h:194); no libGTASA unit defines it
     CVehicleAnimGroupData();
     static CVehicleAnimGroup m_vehicleAnimGroups[NUM_VEHICLE_ANIM_GROUPS];
-    static void Set(const int groupIndex, const CVehicleAnimGroup &a) { m_vehicleAnimGroups[groupIndex] = a; }
+    static void Set(const int groupIndex, const CVehicleAnimGroup& a)
+    {
+        m_vehicleAnimGroups[groupIndex] = a;
+    }
     static int GetAnimGroup(const int groupIndex, const int animIndex)
     {
         return m_vehicleAnimGroups[groupIndex].GetGroup(animIndex);
@@ -166,7 +187,7 @@ public:
     {
         return m_vehicleAnimGroups[groupIndex].ComputeAnimDoorOffsets(offsetType);
     }
-    static void ComputeProcessDoorTimes(const int groupIndex, const int iProcessType, float &fStart, float &fStop)
+    static void ComputeProcessDoorTimes(const int groupIndex, const int iProcessType, float& fStart, float& fStop)
     {
         m_vehicleAnimGroups[groupIndex].ComputeProcessDoorTimes(iProcessType, fStart, fStop);
     }
@@ -186,7 +207,10 @@ public:
     {
         return m_vehicleAnimGroups[groupIndex].RunSpecialLockedDoor();
     }
-    static bool UseKartDriveAnims(const int groupIndex) { return m_vehicleAnimGroups[groupIndex].UseKartDriveAnims(); }
+    static bool UseKartDriveAnims(const int groupIndex)
+    {
+        return m_vehicleAnimGroups[groupIndex].UseKartDriveAnims();
+    }
     static bool UseTruckDriveAnims(const int groupIndex)
     {
         return m_vehicleAnimGroups[groupIndex].UseTruckDriveAnims();

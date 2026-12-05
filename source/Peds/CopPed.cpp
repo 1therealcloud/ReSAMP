@@ -1,15 +1,16 @@
 #include "copped.h"
-#include "PedIntelligence.h"
-#include "PedType.h"
+
 #include "../Audio/PC/GlobalSpeechContexts.h"
-#include "../Renderer/Streaming.h"
 #include "../Collision/ColPoint.h"
 #include "../Core/Camera.h"
+#include "../Core/ModelIds.h"
 #include "../Core/Timer.h"
 #include "../Core/World.h"
 #include "../Core/player.h"
+#include "../Renderer/Streaming.h"
 #include "../Vehicles/Vehicle.h"
-#include "../Core/ModelIds.h"
+#include "PedIntelligence.h"
+#include "PedType.h"
 
 // Android's (CopPed.cpp:13, libGTASA's DWARF :64 with the same values), unread on PC: the file's .data (8d1334)
 float fShootingRange[4] = {30.0f, 35.0f, 40.0f, 40.0f};
@@ -20,68 +21,68 @@ CCopPed::CCopPed(eCopType CopType) : CPed(PEDTYPE_COP)
     m_CopType = CopType;
     switch (CopType)
     {
-    case COPTYPE_NORMAL:
-        SetModelIndex(CStreaming::GetDefaultCopModel());
-        GiveWeapon(WEAPONTYPE_NIGHTSTICK, 1000, true);
-        GiveDelayedWeapon(WEAPONTYPE_PISTOL, 1000);
-        m_nCurrentWeapon = 0;
-        m_nArmour = 0.0f;
-        m_nShootRate = 30;
-        SetShootingAccuracy(60);
-        break;
-    case COPTYPE_MOTORCYCLE:
-        SetModelIndex(MODEL_LAPDM1);
-        GiveWeapon(WEAPONTYPE_NIGHTSTICK, 1000, true);
-        GiveDelayedWeapon(WEAPONTYPE_PISTOL, 1000);
-        m_nCurrentWeapon = 0;
-        m_nArmour = 0.0f;
-        m_nShootRate = 30;
-        SetShootingAccuracy(60);
-        break;
-    case COPTYPE_SWAT:
-    case COPTYPE_HELI_SWAT:
-        SetModelIndex(MODEL_SWAT);
-        GiveDelayedWeapon(WEAPONTYPE_MICRO_UZI, 1000);
-        SetCurrentWeapon(WEAPONTYPE_MICRO_UZI);
-        m_nArmour = 50.0f;
-        m_nShootRate = 70;
-        SetShootingAccuracy(68);
-        break;
-    case COPTYPE_FBI:
-        SetModelIndex(MODEL_FBI);
-        GiveDelayedWeapon(WEAPONTYPE_MP5, 1000);
-        SetCurrentWeapon(WEAPONTYPE_MP5);
-        m_nArmour = 100.0f;
-        m_nShootRate = 60;
-        SetShootingAccuracy(76);
-        break;
-    case COPTYPE_ARMY:
-        SetModelIndex(MODEL_ARMY);
-        GiveDelayedWeapon(WEAPONTYPE_M4, 1000);
-        SetCurrentWeapon(WEAPONTYPE_M4);
-        m_nArmour = 100.0f;
-        m_nShootRate = 80;
-        SetShootingAccuracy(84);
-        break;
-    case COPTYPE_RURAL:
-        SetModelIndex(MODEL_CSHER);
-        GiveWeapon(WEAPONTYPE_NIGHTSTICK, 1000, true);
-        GiveDelayedWeapon(WEAPONTYPE_PISTOL, 1000);
-        m_nCurrentWeapon = 0;
-        m_nArmour = 0.0f;
-        m_nShootRate = 30;
-        SetShootingAccuracy(60);
-        break;
-    case COPTYPE_MIAMIVICE:
-    default:
-        SetModelIndex(CopType);
-        GiveWeapon(WEAPONTYPE_NIGHTSTICK, 1000, true);
-        GiveDelayedWeapon(WEAPONTYPE_PISTOL, 1000);
-        m_nCurrentWeapon = 0;
-        m_nArmour = 0.0f;
-        m_nShootRate = 30;
-        SetShootingAccuracy(60);
-        break;
+        case COPTYPE_NORMAL:
+            SetModelIndex(CStreaming::GetDefaultCopModel());
+            GiveWeapon(WEAPONTYPE_NIGHTSTICK, 1000, true);
+            GiveDelayedWeapon(WEAPONTYPE_PISTOL, 1000);
+            m_nCurrentWeapon = 0;
+            m_nArmour = 0.0f;
+            m_nShootRate = 30;
+            SetShootingAccuracy(60);
+            break;
+        case COPTYPE_MOTORCYCLE:
+            SetModelIndex(MODEL_LAPDM1);
+            GiveWeapon(WEAPONTYPE_NIGHTSTICK, 1000, true);
+            GiveDelayedWeapon(WEAPONTYPE_PISTOL, 1000);
+            m_nCurrentWeapon = 0;
+            m_nArmour = 0.0f;
+            m_nShootRate = 30;
+            SetShootingAccuracy(60);
+            break;
+        case COPTYPE_SWAT:
+        case COPTYPE_HELI_SWAT:
+            SetModelIndex(MODEL_SWAT);
+            GiveDelayedWeapon(WEAPONTYPE_MICRO_UZI, 1000);
+            SetCurrentWeapon(WEAPONTYPE_MICRO_UZI);
+            m_nArmour = 50.0f;
+            m_nShootRate = 70;
+            SetShootingAccuracy(68);
+            break;
+        case COPTYPE_FBI:
+            SetModelIndex(MODEL_FBI);
+            GiveDelayedWeapon(WEAPONTYPE_MP5, 1000);
+            SetCurrentWeapon(WEAPONTYPE_MP5);
+            m_nArmour = 100.0f;
+            m_nShootRate = 60;
+            SetShootingAccuracy(76);
+            break;
+        case COPTYPE_ARMY:
+            SetModelIndex(MODEL_ARMY);
+            GiveDelayedWeapon(WEAPONTYPE_M4, 1000);
+            SetCurrentWeapon(WEAPONTYPE_M4);
+            m_nArmour = 100.0f;
+            m_nShootRate = 80;
+            SetShootingAccuracy(84);
+            break;
+        case COPTYPE_RURAL:
+            SetModelIndex(MODEL_CSHER);
+            GiveWeapon(WEAPONTYPE_NIGHTSTICK, 1000, true);
+            GiveDelayedWeapon(WEAPONTYPE_PISTOL, 1000);
+            m_nCurrentWeapon = 0;
+            m_nArmour = 0.0f;
+            m_nShootRate = 30;
+            SetShootingAccuracy(60);
+            break;
+        case COPTYPE_MIAMIVICE:
+        default:
+            SetModelIndex(CopType);
+            GiveWeapon(WEAPONTYPE_NIGHTSTICK, 1000, true);
+            GiveDelayedWeapon(WEAPONTYPE_PISTOL, 1000);
+            m_nCurrentWeapon = 0;
+            m_nArmour = 0.0f;
+            m_nShootRate = 30;
+            SetShootingAccuracy(60);
+            break;
     }
     m_bRoadBlockCop = false;
     m_nAttackTimer = 0;
@@ -104,7 +105,7 @@ CCopPed::CCopPed(eCopType CopType) : CPed(PEDTYPE_COP)
 CCopPed::~CCopPed()
 {
     if (m_pPartner)
-        CLEAN_UP_REFERENCE(m_pPartner, (CEntity **)&m_pPartner);
+        CLEAN_UP_REFERENCE(m_pPartner, (CEntity**)&m_pPartner);
     ClearCriminalsToKill();
 }
 
@@ -132,10 +133,9 @@ void CCopPed::ProcessControl()
             if ((CTimer::m_FrameCounter + RandomSeed) % 32 == 17)
             {
                 CColPoint cColPoint;
-                CEntity *pHitEntity = NULL;
-                CWorld::ProcessLineOfSight(*TheCamera.GetGameCamPosition(), GetPosition() + CVector(0.0f, 0.0f, 0.7f),
-                                           cColPoint, pHitEntity, true, false, false, false, false, false, false,
-                                           false);
+                CEntity* pHitEntity = NULL;
+                CWorld::ProcessLineOfSight(*TheCamera.GetGameCamPosition(), GetPosition() + CVector(0.0f, 0.0f, 0.7f), cColPoint, pHitEntity, true, false, false, false, false,
+                                           false, false, false);
                 if (pHitEntity)
                     bRemove = true;
             }
@@ -145,16 +145,16 @@ void CCopPed::ProcessControl()
     }
 }
 
-void CCopPed::SetPartner(CCopPed *pPed)
+void CCopPed::SetPartner(CCopPed* pPed)
 {
     if (m_pPartner)
-        CLEAN_UP_REFERENCE(m_pPartner, (CEntity **)&m_pPartner);
+        CLEAN_UP_REFERENCE(m_pPartner, (CEntity**)&m_pPartner);
     m_pPartner = pPed;
     if (m_pPartner)
-        REGISTER_REFERENCE(m_pPartner, (CEntity **)&m_pPartner);
+        REGISTER_REFERENCE(m_pPartner, (CEntity**)&m_pPartner);
 }
 
-int32 CCopPed::AddCriminalToKill(CPed *pCriminal)
+int32 CCopPed::AddCriminalToKill(CPed* pCriminal)
 {
     int32 index = -1;
     int32 i;
@@ -162,15 +162,14 @@ int32 CCopPed::AddCriminalToKill(CPed *pCriminal)
     // health test at one tab (603) with only the search loop inside it (608, two tabs), and the index test back at
     // one tab (614) round the rest (616-634, two tabs); Android returns early after each test, which gives the last
     // return an epilogue of its own here
-    if (!pCriminal || pCriminal->IsPlayer() || pCriminal->GetPedType() == PEDTYPE_COP ||
-        pCriminal->GetPedType() == PEDTYPE_MEDIC || pCriminal->GetPedType() == PEDTYPE_FIRE ||
+    if (!pCriminal || pCriminal->IsPlayer() || pCriminal->GetPedType() == PEDTYPE_COP || pCriminal->GetPedType() == PEDTYPE_MEDIC || pCriminal->GetPedType() == PEDTYPE_FIRE ||
         pCriminal->GetPedType() >= PEDTYPE_MISSION1 || pCriminal->GetCharCreatedBy() == MISSION_CHAR)
         return -1;
     for (i = 0; i < NUM_COP_CRIMINALS; i++)
     {
         if (m_aCriminalsImAfter[i] && m_aCriminalsImAfter[i]->m_nHealth <= 0.0f)
         {
-            CLEAN_UP_REFERENCE(m_aCriminalsImAfter[i], (CEntity **)&m_aCriminalsImAfter[i]);
+            CLEAN_UP_REFERENCE(m_aCriminalsImAfter[i], (CEntity**)&m_aCriminalsImAfter[i]);
             m_aCriminalsImAfter[i] = NULL;
         }
     }
@@ -194,7 +193,7 @@ int32 CCopPed::AddCriminalToKill(CPed *pCriminal)
     if (index != -1)
     {
         m_aCriminalsImAfter[index] = pCriminal;
-        REGISTER_REFERENCE(pCriminal, (CEntity **)&m_aCriminalsImAfter[index]);
+        REGISTER_REFERENCE(pCriminal, (CEntity**)&m_aCriminalsImAfter[index]);
         pCriminal->m_nPedFlags.bWantedByPolice = true;
         pCriminal->DontUseSmallerRemovalRange = CTimer::GetTimeInMilliseconds() + 300000;
         pCriminal->m_nPedFlags.bCullExtraFarAway = true;
@@ -210,11 +209,11 @@ int32 CCopPed::AddCriminalToKill(CPed *pCriminal)
     return index;
 }
 
-void CCopPed::RemoveCriminalToKill(CPed *pCriminal, int32 i)
+void CCopPed::RemoveCriminalToKill(CPed* pCriminal, int32 i)
 {
     if (m_aCriminalsImAfter[i])
     {
-        CLEAN_UP_REFERENCE(m_aCriminalsImAfter[i], (CEntity **)&m_aCriminalsImAfter[i]);
+        CLEAN_UP_REFERENCE(m_aCriminalsImAfter[i], (CEntity**)&m_aCriminalsImAfter[i]);
         m_aCriminalsImAfter[i] = NULL;
     }
 }

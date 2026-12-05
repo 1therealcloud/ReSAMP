@@ -1,24 +1,24 @@
-#include "Vehicle.h"
-#include "Automobile.h"
-#include "Bike.h"
-#include "train.h"
 #include "../Control/carctrl.h"
+#include "../Core/World.h"
 #include "../ModelInfo/ModelUtil.h"
 #include "../ModelInfo/VehicleModelInfo.h"
 #include "../Peds/Population.h"
-#include "../Core/World.h"
 #include "../Renderer/CustomCarPlateMgr.h"
 #include "../Renderer/HierarchyIds.h"
+#include "Automobile.h"
+#include "Bike.h"
+#include "Vehicle.h"
+#include "train.h"
 
 #include <string.h>
 
 #define VEHICLE_CREATE_LIFT 0.25f
 
 // sa-mp's CVehicle ctor: COMMAND_CREATE_CAR and the script setup that follows it
-CVehicle *CVehicle::CreateScriptVehicle(int iModel, const CVector &vecPos, float fRotation)
+CVehicle* CVehicle::CreateScriptVehicle(int iModel, const CVector& vecPos, float fRotation)
 {
     CVector pos = vecPos;
-    CVehicle *pVehicle = CCarCtrl::CreateCarForScript(iModel, pos, false);
+    CVehicle* pVehicle = CCarCtrl::CreateCarForScript(iModel, pos, false);
     if (pVehicle)
     {
         // set_car_heading
@@ -42,14 +42,14 @@ CVehicle *CVehicle::CreateScriptVehicle(int iModel, const CVector &vecPos, float
 }
 
 // sa-mp's CVehicle ctor for trains: an engine with its carriages, or the next carriage of the last engine
-CVehicle *CVehicle::CreateScriptTrain(int iModel, const CVector &vecPos, float fRotation, CVehicle *pLastTrain)
+CVehicle* CVehicle::CreateScriptTrain(int iModel, const CVector& vecPos, float fRotation, CVehicle* pLastTrain)
 {
-    CVehicle *pVehicle = nullptr;
+    CVehicle* pVehicle = nullptr;
     if (iModel == 569 || iModel == 570)
     {
         // carriages come out of the last engine's chain
         if (pLastTrain)
-            pVehicle = ((CTrain *)pLastTrain)->pLinkedToBackward;
+            pVehicle = ((CTrain*)pLastTrain)->pLinkedToBackward;
     }
     else
     {
@@ -59,7 +59,7 @@ CVehicle *CVehicle::CreateScriptTrain(int iModel, const CVector &vecPos, float f
         LoadModel(569);
         LoadModel(449);
         UInt32 config = iModel == 537 ? 5 : (iModel == 538 ? 3 : 9);
-        CTrain *pEngine = nullptr;
+        CTrain* pEngine = nullptr;
         CTrain::CreateMissionTrain(vecPos, fRotation > 180.0f, config, &pEngine, nullptr, true);
         pVehicle = pEngine;
     }
@@ -67,7 +67,7 @@ CVehicle *CVehicle::CreateScriptTrain(int iModel, const CVector &vecPos, float f
     {
         if (pVehicle->pDriver)
         {
-            CPed *pDriver = pVehicle->pDriver;
+            CPed* pDriver = pVehicle->pDriver;
             pVehicle->RemoveDriver(false);
             CPopulation::RemovePed(pDriver);
         }
@@ -76,7 +76,7 @@ CVehicle *CVehicle::CreateScriptTrain(int iModel, const CVector &vecPos, float f
 }
 
 // sa-mp's CVehicle dtor: occupants out, tow link broken, then deleted (trains through the mission train list)
-void CVehicle::DestroyScriptVehicle(CVehicle *pVehicle)
+void CVehicle::DestroyScriptVehicle(CVehicle* pVehicle)
 {
     for (int i = 0; i < pVehicle->m_nMaxPassengers; i++)
         if (pVehicle->pPassengers[i])
@@ -89,7 +89,7 @@ void CVehicle::DestroyScriptVehicle(CVehicle *pVehicle)
     int iModel = pVehicle->GetModelIndex();
     if (iModel == 537 || iModel == 538)
     {
-        CTrain::RemoveOneMissionTrain((CTrain *)pVehicle);
+        CTrain::RemoveOneMissionTrain((CTrain*)pVehicle);
     }
     else if (iModel != 569 && iModel != 570)
     {
@@ -106,7 +106,7 @@ void CVehicle::ApplyDamageStatus(DWORD dwPanels, DWORD dwDoors, BYTE byteLights,
     int type = GetVehicleType();
     if (GetBaseVehicleType() == VEHICLE_TYPE_CAR)
     {
-        CAutomobile *pCar = (CAutomobile *)this;
+        CAutomobile* pCar = (CAutomobile*)this;
         if (type == VEHICLE_TYPE_CAR || type == VEHICLE_TYPE_PLANE || type == VEHICLE_TYPE_MONSTERTRUCK || type == VEHICLE_TYPE_QUADBIKE)
         {
             if (dwPanels || dwDoors || byteLights)
@@ -119,8 +119,7 @@ void CVehicle::ApplyDamageStatus(DWORD dwPanels, DWORD dwDoors, BYTE byteLights,
                 pCar->Damage.m_Lights = byteLights;
                 pCar->SetupDamageAfterLoad();
             }
-            else if (pCar->Damage.m_Panels || pCar->Damage.m_Lights || pCar->Damage.m_Door[0] || pCar->Damage.m_Door[1] ||
-                     pCar->Damage.m_Door[2] || pCar->Damage.m_Door[3])
+            else if (pCar->Damage.m_Panels || pCar->Damage.m_Lights || pCar->Damage.m_Door[0] || pCar->Damage.m_Door[1] || pCar->Damage.m_Door[2] || pCar->Damage.m_Door[3])
             {
                 pCar->Fix();
             }
@@ -133,7 +132,7 @@ void CVehicle::ApplyTireStatus(BYTE byteTires)
 {
     if (GetBaseVehicleType() == VEHICLE_TYPE_CAR)
     {
-        CAutomobile *pCar = (CAutomobile *)this;
+        CAutomobile* pCar = (CAutomobile*)this;
         // sa-mp tyre bits are rear right first
         pCar->Damage.m_Wheel[3] = byteTires & 1;
         pCar->Damage.m_Wheel[2] = (byteTires >> 1) & 1;
@@ -142,7 +141,7 @@ void CVehicle::ApplyTireStatus(BYTE byteTires)
     }
     else if (GetBaseVehicleType() == VEHICLE_TYPE_BIKE)
     {
-        CBike *pBike = (CBike *)this;
+        CBike* pBike = (CBike*)this;
         pBike->m_nWheelStatus[1] = byteTires & 1;
         pBike->m_nWheelStatus[0] = (byteTires >> 1) & 1;
     }
@@ -154,9 +153,9 @@ void CVehicle::SetDoorsLocked(bool bLocked)
 }
 
 // SetVehicleNumberPlate: the plate text on the vehicle's own plate texture
-void CVehicle::SetNumberPlateText(const char *szPlate)
+void CVehicle::SetNumberPlateText(const char* szPlate)
 {
-    CVehicleModelInfo *pModelInfo = (CVehicleModelInfo *)CModelInfo::GetModelInfo(GetModelIndex());
+    CVehicleModelInfo* pModelInfo = (CVehicleModelInfo*)CModelInfo::GetModelInfo(GetModelIndex());
     if (!pModelInfo || !pModelInfo->CustomCarPlatingAvailable())
         return;
 
@@ -170,7 +169,7 @@ void CVehicle::SetNumberPlateText(const char *szPlate)
     memcpy(szText + (CARPLATE_NUM_CHARS - len) / 2, szPlate, len);
 
     // as CVehicle::CustomCarPlate_TextureCreate, the vehicle's own plate texture swapped in at render
-    RwTexture *pTex = CCustomCarPlateMgr::CreatePlateTexture(szText, pModelInfo->GetCustomCarPlateDesign());
+    RwTexture* pTex = CCustomCarPlateMgr::CreatePlateTexture(szText, pModelInfo->GetCustomCarPlateDesign());
     if (!pTex)
         return;
     CustomCarPlate_TextureDestroy();

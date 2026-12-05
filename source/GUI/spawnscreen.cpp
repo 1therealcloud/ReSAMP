@@ -1,8 +1,9 @@
 #include "spawnscreen.h"
+
 #include "DXUT/dxutgui.h"
 #include "gui.h"
 
-CSpawnScreen *pSpawnScreen;
+CSpawnScreen* pSpawnScreen;
 
 // samp's control ids on the spawn dialog
 enum
@@ -12,15 +13,11 @@ enum
     ID_PREV = 6
 };
 
-CSpawnScreen::CSpawnScreen() : m_bEnabled(FALSE), m_pDialog(nullptr), m_pButtonProc(nullptr)
-{
-}
+CSpawnScreen::CSpawnScreen() : m_bEnabled(FALSE), m_pDialog(nullptr), m_pButtonProc(nullptr) {}
 
-CSpawnScreen::~CSpawnScreen()
-{
-}
+CSpawnScreen::~CSpawnScreen() {}
 
-void CSpawnScreen::ResetDialogControls(CDXUTDialog *dialog)
+void CSpawnScreen::ResetDialogControls(CDXUTDialog* dialog)
 {
     m_pDialog = dialog;
     if (!dialog)
@@ -36,15 +33,15 @@ void CSpawnScreen::OnButton(int id)
         return;
     switch (id)
     {
-    case ID_SPAWN:
-        m_pButtonProc(SPAWN_BUTTON_SPAWN);
-        break;
-    case ID_NEXT:
-        m_pButtonProc(SPAWN_BUTTON_NEXT);
-        break;
-    case ID_PREV:
-        m_pButtonProc(SPAWN_BUTTON_PREV);
-        break;
+        case ID_SPAWN:
+            m_pButtonProc(SPAWN_BUTTON_SPAWN);
+            break;
+        case ID_NEXT:
+            m_pButtonProc(SPAWN_BUTTON_NEXT);
+            break;
+        case ID_PREV:
+            m_pButtonProc(SPAWN_BUTTON_PREV);
+            break;
     }
 }
 
@@ -56,8 +53,7 @@ void CSpawnScreen::Show(BOOL show)
     if (show && !m_bEnabled)
     {
         // samp places it once, when the class selection starts: centred, 50 above the bottom
-        m_pDialog->SetLocation(GuiScreenWidth() / 2 - m_pDialog->GetWidth() / 2,
-                               GuiScreenHeight() - m_pDialog->GetHeight() - 50);
+        m_pDialog->SetLocation(GuiScreenWidth() / 2 - m_pDialog->GetWidth() / 2, GuiScreenHeight() - m_pDialog->GetHeight() - 50);
     }
     m_bEnabled = show;
     m_pDialog->SetVisible(show != FALSE);

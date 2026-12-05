@@ -1,7 +1,8 @@
 #include "Transmission.h"
-#include "handlingMgr.h"
+
 #include "../Core/Timer.h"
 #include "../Maths/Maths.h"
+#include "handlingMgr.h"
 
 #include <stdio.h>
 #include <string.h>
@@ -18,15 +19,13 @@ float TRANSMISSION_NITROS_INERTIA_MULT = 0.5f;
 const float CHANGE_DOWN_RATIO = 0.42f;
 const float CHANGE_UP_RATIO = 0.6667f;
 
-cTransmission::cTransmission()
-{
-}
+cTransmission::cTransmission() {}
 
 void cTransmission::InitGearRatios()
 {
     float fIntermediate = 0.0f;
-    static tGearRatio *pGearRatio1 = NULL;
-    static tGearRatio *pGearRatio0 = NULL;
+    static tGearRatio* pGearRatio1 = NULL;
+    static tGearRatio* pGearRatio0 = NULL;
 
     memset(m_GearRatio, 0, sizeof(m_GearRatio));
 
@@ -64,7 +63,7 @@ void cTransmission::InitGearRatios()
     m_GearRatio[1].fChangeDownVelocity = -0.01f;
 }
 
-void cTransmission::CalculateGearForSimpleCar(float CurrentVel, uint8 &nCurrentGear)
+void cTransmission::CalculateGearForSimpleCar(float CurrentVel, uint8& nCurrentGear)
 {
     m_fVelocity = CurrentVel;
 
@@ -79,8 +78,8 @@ void cTransmission::DisplayGearRatios()
     for (int i = 0; i < NUM_GEAR_RATIOS; i++)
     {
         float fScale = 1.0f / GAME_VELOCITY_CONST;
-        printf("%d, max v = %3.2f, up at = %3.2f, down at = %3.2f\n", i, fScale * m_GearRatio[i].fMaxVelocity,
-               fScale * m_GearRatio[i].fChangeUpVelocity, fScale * m_GearRatio[i].fChangeDownVelocity);
+        printf("%d, max v = %3.2f, up at = %3.2f, down at = %3.2f\n", i, fScale * m_GearRatio[i].fMaxVelocity, fScale * m_GearRatio[i].fChangeUpVelocity,
+               fScale * m_GearRatio[i].fChangeDownVelocity);
     }
 }
 
@@ -96,9 +95,8 @@ void cTransmission::DisplayGearRatios()
 // reorders a plain chain. Android clamps fVal with a CLAMP of its own; Maths.h's CLAMP, a MAX of a MIN with the
 // comparisons constant first, gives the original's clamp.
 
-float cTransmission::CalculateDriveAcceleration(const float &fThrottleSetting, uint8 &nCurrentGear,
-                                                float &fGearChangeCount, const float &v, float *pEngineRevs,
-                                                float *pEngineForce, uint8 nDriveWheelsOnGround, uint8 nFasterCheat)
+float cTransmission::CalculateDriveAcceleration(const float& fThrottleSetting, uint8& nCurrentGear, float& fGearChangeCount, const float& v, float* pEngineRevs,
+                                                float* pEngineForce, uint8 nDriveWheelsOnGround, uint8 nFasterCheat)
 {
     static float fAcceleration = 0.0f;
     static float fCheat = 0.0f;
@@ -119,8 +117,7 @@ float cTransmission::CalculateDriveAcceleration(const float &fThrottleSetting, u
         if (nCurrentGear != 0 || fThrottleSetting > 0.0f)
         {
             nCurrentGear++;
-            return CalculateDriveAcceleration(fThrottleSetting, nCurrentGear, fGearChangeCount, fVelocity, NULL, NULL,
-                                              0, 0);
+            return CalculateDriveAcceleration(fThrottleSetting, nCurrentGear, fGearChangeCount, fVelocity, NULL, NULL, 0, 0);
         }
     }
     else if (fVelocity < m_GearRatio[nCurrentGear].fChangeDownVelocity && nCurrentGear > 0)
@@ -128,8 +125,7 @@ float cTransmission::CalculateDriveAcceleration(const float &fThrottleSetting, u
         if (nCurrentGear != 1 || fThrottleSetting < 0.0f)
         {
             nCurrentGear--;
-            return CalculateDriveAcceleration(fThrottleSetting, nCurrentGear, fGearChangeCount, fVelocity, NULL, NULL,
-                                              0, 0);
+            return CalculateDriveAcceleration(fThrottleSetting, nCurrentGear, fGearChangeCount, fVelocity, NULL, NULL, 0, 0);
         }
     }
 
@@ -176,8 +172,7 @@ float cTransmission::CalculateDriveAcceleration(const float &fThrottleSetting, u
 
         if (!nDriveWheelsOnGround)
         {
-            fVal = CMaths::Abs(fThrottleSetting) / m_fEngineInertia * CTimer::GetTimeStep() * TRANSMISSION_FREE_ACCELERATION +
-                   *pEngineRevs;
+            fVal = CMaths::Abs(fThrottleSetting) / m_fEngineInertia * CTimer::GetTimeStep() * TRANSMISSION_FREE_ACCELERATION + *pEngineRevs;
             *pEngineRevs = MIN(1.0f, fVal);
             *pEngineForce = 0.1f;
         }
@@ -198,8 +193,7 @@ float cTransmission::CalculateDriveAcceleration(const float &fThrottleSetting, u
             else
             {
                 fNewRevs =
-                    (fVelocity - m_GearRatio[nCurrentGear].fChangeDownVelocity) /
-                    (m_GearRatio[nCurrentGear].fChangeUpVelocity - m_GearRatio[nCurrentGear].fChangeDownVelocity);
+                    (fVelocity - m_GearRatio[nCurrentGear].fChangeDownVelocity) / (m_GearRatio[nCurrentGear].fChangeUpVelocity - m_GearRatio[nCurrentGear].fChangeDownVelocity);
             }
 
             fVal = fNewRevs - *pEngineRevs;
@@ -223,12 +217,9 @@ float cTransmission::CalculateDriveAcceleration(const float &fThrottleSetting, u
     // libGTASA's DWARF lists it before `this`: a function-local static (L322)
     static float MAX_SPEED_LIMIT_RANGE = 0.05f;
     if (m_GearRatio[nCurrentGear].fMaxVelocity < 0.0f && fVelocity < fCheat * m_GearRatio[nCurrentGear].fMaxVelocity)
-        fAcceleration *=
-            1.0f - MIN(1.0f, (fCheat * m_GearRatio[nCurrentGear].fMaxVelocity - fVelocity) / MAX_SPEED_LIMIT_RANGE);
-    else if (m_GearRatio[nCurrentGear].fMaxVelocity > 0.0f &&
-             fVelocity > fCheat * m_GearRatio[nCurrentGear].fMaxVelocity)
-        fAcceleration *=
-            1.0f - MIN(1.0f, (fVelocity - fCheat * m_GearRatio[nCurrentGear].fMaxVelocity) / MAX_SPEED_LIMIT_RANGE);
+        fAcceleration *= 1.0f - MIN(1.0f, (fCheat * m_GearRatio[nCurrentGear].fMaxVelocity - fVelocity) / MAX_SPEED_LIMIT_RANGE);
+    else if (m_GearRatio[nCurrentGear].fMaxVelocity > 0.0f && fVelocity > fCheat * m_GearRatio[nCurrentGear].fMaxVelocity)
+        fAcceleration *= 1.0f - MIN(1.0f, (fVelocity - fCheat * m_GearRatio[nCurrentGear].fMaxVelocity) / MAX_SPEED_LIMIT_RANGE);
 
     return fAcceleration;
 }

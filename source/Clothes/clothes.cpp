@@ -1,17 +1,19 @@
 #include "clothes.h"
-#include "ClothesBuilder.h"
+
 #include "../Animation/AnimManager.h"
 #include "../Core/FileLoader.h"
 #include "../Core/FileMgr.h"
 #include "../Core/KeyGen.h"
+#include "../Core/ModelIds.h"
 #include "../Core/Stats.h"
 #include "../Core/Timer.h"
 #include "../ModelInfo/ClumpModelInfo.h"
 #include "../ModelInfo/ModelInfo.h"
 #include "../ModelInfo/PedModelInfo.h"
-#include "../Core/ModelIds.h"
 #include "../Renderer/Streaming.h"
 #include "../RwStuff/TxdStore.h"
+#include "ClothesBuilder.h"
+
 #include <string.h>
 // the original's file works out Camera.h and handlingMgr.h's constants at startup (84fe70-84ff10, #383)
 #include "../Vehicles/handlingMgr.h"
@@ -39,7 +41,7 @@ void CPedClothesDesc::SetModel(uint32 model, int32 modelType)
     modelsKeyArray[modelType] = model;
 }
 
-void CPedClothesDesc::SetModel(const char *pModel, int32 modelType)
+void CPedClothesDesc::SetModel(const char* pModel, int32 modelType)
 {
     uint32 model = 0;
 
@@ -68,7 +70,7 @@ bool CPedClothesDesc::HasVisibleNewHairCut(int nType)
     return true;
 }
 
-int32 GetClothesModelFromName(const char *pName)
+int32 GetClothesModelFromName(const char* pName)
 {
     if (!strcmp(pName, "torso"))
         return CLOTHES_SHIRT;
@@ -102,15 +104,15 @@ void CClothes::LoadClothesFile()
         LOADING_RULES,
     };
     ClothesLoadingState loadingState = LOADING_NOTHING;
-    char *pLine;
+    char* pLine;
     // RV (#3296): libGTASA's whitespace is a function-local static (DW_OP_addr, 259), but PC builds it on the stack,
     // and `static const char[]` gives other bytes (sta, rvn, 2026-11-21)
     const char whitespace[] = " \t,";
     s_native fd;
-    char *pToken1;
-    char *pToken2;
-    char *pToken3;
-    char *pToken4;
+    char* pToken1;
+    char* pToken2;
+    char* pToken3;
+    char* pToken4;
     int32 rule;
 
     ms_numRuleTags = 0;
@@ -159,38 +161,38 @@ void CClothes::LoadClothesFile()
 
                 switch (rule)
                 {
-                case CUTSCENE_REPLACE:
-                    ms_clothesRules[ms_numRuleTags++] = CKeyGen::GetUppercaseKey(pToken1);
-                    ms_clothesRules[ms_numRuleTags++] = CKeyGen::GetUppercaseKey(pToken2);
-                    break;
-                case CLOTHES_REPLACE:
-                    pToken3 = strtok(NULL, whitespace);
-                    pToken4 = strtok(NULL, whitespace);
-                    ms_clothesRules[ms_numRuleTags++] = CKeyGen::GetUppercaseKey(pToken1);
-                    ms_clothesRules[ms_numRuleTags++] = GetClothesModelFromName(pToken2);
-                    if (strcmp("-", pToken3))
-                        ms_clothesRules[ms_numRuleTags++] = CKeyGen::GetUppercaseKey(pToken3);
-                    else
-                        ms_clothesRules[ms_numRuleTags++] = 0;
-                    if (strcmp("-", pToken4))
-                        ms_clothesRules[ms_numRuleTags++] = CKeyGen::GetUppercaseKey(pToken4);
-                    else
-                        ms_clothesRules[ms_numRuleTags++] = 0;
-                    break;
-                case HIDE_CLOTHES:
-                    ms_clothesRules[ms_numRuleTags++] = CKeyGen::GetUppercaseKey(pToken1);
-                    ms_clothesRules[ms_numRuleTags++] = GetClothesModelFromName(pToken2);
-                    break;
-                case CLOTHES_TEXTURE:
-                    ms_clothesRules[ms_numRuleTags++] = CKeyGen::GetUppercaseKey(pToken1);
-                    ms_clothesRules[ms_numRuleTags++] = CKeyGen::GetUppercaseKey(pToken2);
-                    break;
-                case IGNORE_REMOVE:
-                case IGNORE_ADD:
-                case EXCLUSIVE_REMOVE:
-                case EXCLUSIVE_ADD:
-                    ms_clothesRules[ms_numRuleTags++] = CKeyGen::GetUppercaseKey(pToken1);
-                    break;
+                    case CUTSCENE_REPLACE:
+                        ms_clothesRules[ms_numRuleTags++] = CKeyGen::GetUppercaseKey(pToken1);
+                        ms_clothesRules[ms_numRuleTags++] = CKeyGen::GetUppercaseKey(pToken2);
+                        break;
+                    case CLOTHES_REPLACE:
+                        pToken3 = strtok(NULL, whitespace);
+                        pToken4 = strtok(NULL, whitespace);
+                        ms_clothesRules[ms_numRuleTags++] = CKeyGen::GetUppercaseKey(pToken1);
+                        ms_clothesRules[ms_numRuleTags++] = GetClothesModelFromName(pToken2);
+                        if (strcmp("-", pToken3))
+                            ms_clothesRules[ms_numRuleTags++] = CKeyGen::GetUppercaseKey(pToken3);
+                        else
+                            ms_clothesRules[ms_numRuleTags++] = 0;
+                        if (strcmp("-", pToken4))
+                            ms_clothesRules[ms_numRuleTags++] = CKeyGen::GetUppercaseKey(pToken4);
+                        else
+                            ms_clothesRules[ms_numRuleTags++] = 0;
+                        break;
+                    case HIDE_CLOTHES:
+                        ms_clothesRules[ms_numRuleTags++] = CKeyGen::GetUppercaseKey(pToken1);
+                        ms_clothesRules[ms_numRuleTags++] = GetClothesModelFromName(pToken2);
+                        break;
+                    case CLOTHES_TEXTURE:
+                        ms_clothesRules[ms_numRuleTags++] = CKeyGen::GetUppercaseKey(pToken1);
+                        ms_clothesRules[ms_numRuleTags++] = CKeyGen::GetUppercaseKey(pToken2);
+                        break;
+                    case IGNORE_REMOVE:
+                    case IGNORE_ADD:
+                    case EXCLUSIVE_REMOVE:
+                    case EXCLUSIVE_ADD:
+                        ms_clothesRules[ms_numRuleTags++] = CKeyGen::GetUppercaseKey(pToken1);
+                        break;
                 }
             }
         }
@@ -203,36 +205,36 @@ ePlayerClothesModels CClothes::GetTextureDependency(int32 tex)
 {
     switch (tex)
     {
-    case CLOTHES_TEX_SHIRT:
-        return CLOTHES_SHIRT;
-    case CLOTHES_TEX_HEAD:
-        return CLOTHES_HEAD;
-    case CLOTHES_TEX_EXTRA1:
-        return CLOTHES_EXTRA1;
-    case CLOTHES_TEX_TROUSERS:
-        return CLOTHES_TROUSERS;
-    case CLOTHES_TEX_SHOES:
-        return CLOTHES_SHOES;
-    case CLOTHES_TEX_NECKLACE:
-        return CLOTHES_NECKLACE;
-    case CLOTHES_TEX_WATCH:
-        return CLOTHES_WATCH;
-    case CLOTHES_TEX_GLASSES:
-        return CLOTHES_GLASSES;
-    case CLOTHES_TEX_HAT:
-        return CLOTHES_HAT;
-    case CLOTHES_TEX_TATTOOS1:
-    case CLOTHES_TEX_TATTOOS2:
-    case CLOTHES_TEX_TATTOOS3:
-    case CLOTHES_TEX_TATTOOS4:
-    case CLOTHES_TEX_TATTOOS5:
-    case CLOTHES_TEX_TATTOOS6:
-    case CLOTHES_TEX_TATTOOS7:
-    case CLOTHES_TEX_TATTOOS8:
-    case CLOTHES_TEX_TATTOOS9:
-        return CLOTHES_MAX_MODELS;
-    default:
-        return CLOTHES_MAX_MODELS;
+        case CLOTHES_TEX_SHIRT:
+            return CLOTHES_SHIRT;
+        case CLOTHES_TEX_HEAD:
+            return CLOTHES_HEAD;
+        case CLOTHES_TEX_EXTRA1:
+            return CLOTHES_EXTRA1;
+        case CLOTHES_TEX_TROUSERS:
+            return CLOTHES_TROUSERS;
+        case CLOTHES_TEX_SHOES:
+            return CLOTHES_SHOES;
+        case CLOTHES_TEX_NECKLACE:
+            return CLOTHES_NECKLACE;
+        case CLOTHES_TEX_WATCH:
+            return CLOTHES_WATCH;
+        case CLOTHES_TEX_GLASSES:
+            return CLOTHES_GLASSES;
+        case CLOTHES_TEX_HAT:
+            return CLOTHES_HAT;
+        case CLOTHES_TEX_TATTOOS1:
+        case CLOTHES_TEX_TATTOOS2:
+        case CLOTHES_TEX_TATTOOS3:
+        case CLOTHES_TEX_TATTOOS4:
+        case CLOTHES_TEX_TATTOOS5:
+        case CLOTHES_TEX_TATTOOS6:
+        case CLOTHES_TEX_TATTOOS7:
+        case CLOTHES_TEX_TATTOOS8:
+        case CLOTHES_TEX_TATTOOS9:
+            return CLOTHES_MAX_MODELS;
+        default:
+            return CLOTHES_MAX_MODELS;
     }
 }
 
@@ -240,26 +242,26 @@ ePlayerClothesTextures CClothes::GetDependentTexture(int32 model)
 {
     switch (model)
     {
-    case CLOTHES_SHIRT:
-        return CLOTHES_TEX_SHIRT;
-    case CLOTHES_HEAD:
-        return CLOTHES_TEX_HEAD;
-    case CLOTHES_TROUSERS:
-        return CLOTHES_TEX_TROUSERS;
-    case CLOTHES_SHOES:
-        return CLOTHES_TEX_SHOES;
-    case CLOTHES_NECKLACE:
-        return CLOTHES_TEX_NECKLACE;
-    case CLOTHES_WATCH:
-        return CLOTHES_TEX_WATCH;
-    case CLOTHES_GLASSES:
-        return CLOTHES_TEX_GLASSES;
-    case CLOTHES_HAT:
-        return CLOTHES_TEX_HAT;
-    case CLOTHES_EXTRA1:
-        return CLOTHES_TEX_EXTRA1;
-    default:
-        return CLOTHES_MAX_TEXTURES;
+        case CLOTHES_SHIRT:
+            return CLOTHES_TEX_SHIRT;
+        case CLOTHES_HEAD:
+            return CLOTHES_TEX_HEAD;
+        case CLOTHES_TROUSERS:
+            return CLOTHES_TEX_TROUSERS;
+        case CLOTHES_SHOES:
+            return CLOTHES_TEX_SHOES;
+        case CLOTHES_NECKLACE:
+            return CLOTHES_TEX_NECKLACE;
+        case CLOTHES_WATCH:
+            return CLOTHES_TEX_WATCH;
+        case CLOTHES_GLASSES:
+            return CLOTHES_TEX_GLASSES;
+        case CLOTHES_HAT:
+            return CLOTHES_TEX_HAT;
+        case CLOTHES_EXTRA1:
+            return CLOTHES_TEX_EXTRA1;
+        default:
+            return CLOTHES_MAX_TEXTURES;
     }
 }
 
@@ -285,7 +287,7 @@ void CPedClothesDesc::SetTextureAndModel(uint32 tex, uint32 model, int32 texType
         modelsKeyArray[modelType] = model;
 }
 
-void CPedClothesDesc::SetTextureAndModel(const char *pTex, const char *pModel, int32 texType)
+void CPedClothesDesc::SetTextureAndModel(const char* pTex, const char* pModel, int32 texType)
 {
     uint32 tex = 0;
     uint32 model = 0;
@@ -332,23 +334,21 @@ void CClothes::RequestMotionGroupAnims()
 AssocGroupId CClothes::GetDefaultPlayerMotionGroup()
 {
     AssocGroupId groupId = GetPlayerMotionGroupToLoad();
-    if (groupId == ANIM_PLAYER_PED || CAnimManager::GetAnimBlendAssoc(groupId)->GetAnimBlock() == NULL ||
-        !CAnimManager::GetAnimBlendAssoc(groupId)->GetAnimBlock()->m_loaded)
+    if (groupId == ANIM_PLAYER_PED || CAnimManager::GetAnimBlendAssoc(groupId)->GetAnimBlock() == NULL || !CAnimManager::GetAnimBlendAssoc(groupId)->GetAnimBlock()->m_loaded)
         groupId = ANIM_PLAYER_PED;
     return groupId;
 }
 
-void CClothes::ConstructPedModel(uint32 modelId, CPedClothesDesc &clothesDesc)
+void CClothes::ConstructPedModel(uint32 modelId, CPedClothesDesc& clothesDesc)
 {
     CTimer::Suspend();
 
-    CPedModelInfo *pPedModelInfo = (CPedModelInfo *)CModelInfo::GetModelInfo(modelId);
-    CClumpModelInfo *pBonesModelInfo = pPedModelInfo;
-    RpClump *pBonesClump = pBonesModelInfo->GetClump();
-    RwTexDictionary *pTxd = CTxdStore::GetTxd(pBonesModelInfo->GetTexDictionary());
+    CPedModelInfo* pPedModelInfo = (CPedModelInfo*)CModelInfo::GetModelInfo(modelId);
+    CClumpModelInfo* pBonesModelInfo = pPedModelInfo;
+    RpClump* pBonesClump = pBonesModelInfo->GetClump();
+    RwTexDictionary* pTxd = CTxdStore::GetTxd(pBonesModelInfo->GetTexDictionary());
 
-    RpClump *pPedClump =
-        CClothesBuilder::CreateSkinnedClump(pBonesClump, pTxd, clothesDesc);
+    RpClump* pPedClump = CClothesBuilder::CreateSkinnedClump(pBonesClump, pTxd, clothesDesc);
     if (pPedClump)
     {
         RequestMotionGroupAnims();
@@ -362,7 +362,7 @@ void CClothes::ConstructPedModel(uint32 modelId, CPedClothesDesc &clothesDesc)
     CTimer::Resume();
 }
 
-void CClothes::BuildDefaultPlayer(CPedClothesDesc &clothesDesc)
+void CClothes::BuildDefaultPlayer(CPedClothesDesc& clothesDesc)
 {
     clothesDesc.Initialise();
     clothesDesc.SetTextureAndModel("VEST", "VEST", CLOTHES_TEX_SHIRT);

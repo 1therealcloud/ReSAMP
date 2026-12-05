@@ -1,4 +1,5 @@
 #include "textdrawpool.h"
+
 #include "../GUI/gui.h"
 
 // ShowTextDraw is read as TEXT_DRAW_TRANSMIT and handed to CTextDraw as TextDrawTransmit, field for field
@@ -38,7 +39,7 @@ void CTextDrawPool::Delete(WORD id)
     // samp indexes unchecked
     if (id >= MAX_TEXT_DRAWS_TOTAL)
         return;
-    CTextDraw *draw = draws[id];
+    CTextDraw* draw = draws[id];
     if (!draw)
         return;
     delete draw;
@@ -50,7 +51,7 @@ CTextDrawPool::~CTextDrawPool()
 {
     for (int i = 0; i < MAX_TEXT_DRAWS_TOTAL; ++i)
     {
-        CTextDraw *draw = draws[i];
+        CTextDraw* draw = draws[i];
         if (!draw)
             continue;
         delete draw;
@@ -59,14 +60,14 @@ CTextDrawPool::~CTextDrawPool()
     }
 }
 
-CTextDraw *CTextDrawPool::Create(WORD id, const TextDrawTransmit *info, const char *text)
+CTextDraw* CTextDrawPool::Create(WORD id, const TextDrawTransmit* info, const char* text)
 {
     // samp indexes unchecked
     if (id >= MAX_TEXT_DRAWS_TOTAL)
         return nullptr;
     if (draws[id])
         Delete(id);
-    CTextDraw *draw = new CTextDraw(info, text);
+    CTextDraw* draw = new CTextDraw(info, text);
     draws[id] = draw;
     active[id] = 1;
     return draw;

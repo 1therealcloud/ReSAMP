@@ -1,56 +1,57 @@
 #include "player.h"
-#include <string.h>
-#include "Clock.h"
-#include "General.h"
-#include "Stats.h"
-#include "Timer.h"
-#include "Fire.h"
-#include "Pad.h"
-#include "PtrList.h"
-#include "Camera.h"
-#include "World.h"
-#include "Game.h"
-#include "Renderer.h"
-#include "Wanted.h"
+
 #include "../Audio/PC/GlobalSpeechContexts.h"
+#include "../Clothes/clothes.h"
 #include "../Control/carctrl.h"
 #include "../Control/entryexits.h"
 #include "../Control/gamelogic.h"
 #include "../Control/pathfind.h"
-#include "../Scripts/ScriptState.h"
-#include "../Clothes/clothes.h"
+#include "../Event/Events.h"
 #include "../FrontEnd/hud.h"
 #include "../FrontEnd/menusystem.h"
 #include "../Maths/Maths.h"
-#include "../Renderer/Coronas.h"
-#include "../Renderer/zonecull.h"
-#include "../Renderer/Draw.h"
-#include "../Renderer/Sprite.h"
+#include "../ModelInfo/VehicleModelInfo.h"
+#include "../Network/nethooks.h"
 #include "../Objects/Object.h"
 #include "../Peds/PedGeometryAnalyser.h"
 #include "../Peds/PedIntelligence.h"
 #include "../Peds/PlayerPed.h"
-#include "../Network/nethooks.h"
+#include "../Renderer/Coronas.h"
+#include "../Renderer/Draw.h"
 #include "../Renderer/PlayerSkin.h"
+#include "../Renderer/Sprite.h"
 #include "../Renderer/Streaming.h"
-#include "../skeleton/skeleton.h"
+#include "../Renderer/zonecull.h"
+#include "../Scripts/ScriptState.h"
 #include "../Task/TaskCar.h"
 #include "../Task/TaskCarUtils.h"
 #include "../Task/TaskJumpFall.h"
 #include "../Task/TaskPlayer.h"
 #include "../Task/TaskSecondary.h"
 #include "../Task/TaskTypes.h"
-#include "../Event/Events.h"
-#include "../ModelInfo/VehicleModelInfo.h"
-#include "../Vehicles/Automobile.h"
-#include "../Vehicles/Bike.h"
 #include "../Text/messages.h"
 #include "../Text/text.h"
+#include "../Vehicles/Automobile.h"
+#include "../Vehicles/Bike.h"
 #include "../Vehicles/Vehicle.h"
 #include "../Weapons/ProjectileInfo.h"
 #include "../Weapons/explosion.h"
+#include "../skeleton/skeleton.h"
+#include "Camera.h"
+#include "Clock.h"
+#include "Fire.h"
+#include "Game.h"
+#include "General.h"
 #include "ModelIds.h"
+#include "Pad.h"
+#include "PtrList.h"
+#include "Renderer.h"
+#include "Stats.h"
+#include "Timer.h"
+#include "Wanted.h"
+#include "World.h"
 
+#include <string.h>
 
 static CVector NullVec(0.0f, 0.0f, 0.0f);
 
@@ -143,13 +144,13 @@ void CPlayerInfo::Clear()
 }
 
 // PC checks for a door to get in by here, before working out the distance, where Android does it in EvaluateCarPosition
-void CPlayerInfo::SetLastTargetVehicle(CVehicle *pTargetVehicle)
+void CPlayerInfo::SetLastTargetVehicle(CVehicle* pTargetVehicle)
 {
     if (pLastTargetVehicle)
-        CLEAN_UP_REFERENCE(pLastTargetVehicle, (CEntity **)&pLastTargetVehicle);
+        CLEAN_UP_REFERENCE(pLastTargetVehicle, (CEntity**)&pLastTargetVehicle);
     pLastTargetVehicle = pTargetVehicle;
     if (pTargetVehicle)
-        REGISTER_REFERENCE(pTargetVehicle, (CEntity **)&pLastTargetVehicle);
+        REGISTER_REFERENCE(pTargetVehicle, (CEntity**)&pLastTargetVehicle);
 }
 
 bool CPlayerInfo::IsPlayerInRemoteMode()
@@ -162,14 +163,12 @@ bool CPlayerInfo::IsPlayerInRemoteMode()
 }
 
 // PC has no GetNearestCarDoor check here: FindClosestCarSectorList has made it
-void CPlayerInfo::EvaluateCarPosition(CEntity *pEntity, CPed *pPed, float Distance, float *pCloseness,
-                                      CVehicle **ppClosestVehicle)
+void CPlayerInfo::EvaluateCarPosition(CEntity* pEntity, CPed* pPed, float Distance, float* pCloseness, CVehicle** ppClosestVehicle)
 {
     float PedOrientation, CarOrientation, AngleDiff, Closeness;
 
     PedOrientation = CGeneral::GetATanOfXY(pPed->GetMatrix().GetForward().x, pPed->GetMatrix().GetForward().y);
-    CarOrientation = CGeneral::GetATanOfXY(pEntity->GetPosition().x - pPed->GetPosition().x,
-                                           pEntity->GetPosition().y - pPed->GetPosition().y);
+    CarOrientation = CGeneral::GetATanOfXY(pEntity->GetPosition().x - pPed->GetPosition().x, pEntity->GetPosition().y - pPed->GetPosition().y);
     AngleDiff = PedOrientation - CarOrientation;
     while (AngleDiff > PI)
         AngleDiff -= TWOPI;
@@ -182,35 +181,32 @@ void CPlayerInfo::EvaluateCarPosition(CEntity *pEntity, CPed *pPed, float Distan
     if (Closeness >= *pCloseness)
     {
         *pCloseness = Closeness;
-        *ppClosestVehicle = (CVehicle *)pEntity;
+        *ppClosestVehicle = (CVehicle*)pEntity;
     }
 }
 
-void CPlayerInfo::FindClosestCarSectorList(CPtrList &list, CPed *pPed, float MinX, float MinY, float MaxX, float MaxY,
-                                           float *pCloseness, CVehicle **ppClosestVehicle)
+void CPlayerInfo::FindClosestCarSectorList(CPtrList& list, CPed* pPed, float MinX, float MinY, float MaxX, float MaxY, float* pCloseness, CVehicle** ppClosestVehicle)
 {
     float Distance;
-    CPtrNode *pNode = list.GetHeadPtr();
+    CPtrNode* pNode = list.GetHeadPtr();
 
     while (pNode)
     {
-        CEntity *pEntity = (CEntity *)pNode->GetPtr();
+        CEntity* pEntity = (CEntity*)pNode->GetPtr();
         pNode = pNode->GetNextPtr();
 
-        if (pEntity->GetScanCode() != CWorld::GetCurrentScanCode() && pEntity->GetUsesCollision() &&
-            pEntity->GetIsTypeVehicle())
+        if (pEntity->GetScanCode() != CWorld::GetCurrentScanCode() && pEntity->GetUsesCollision() && pEntity->GetIsTypeVehicle())
         {
             pEntity->SetScanCode(CWorld::GetCurrentScanCode());
 
             if (pEntity->GetStatus() != STATUS_WRECKED && pEntity->GetStatus() != STATUS_TRAIN_MOVING)
             {
-                if (pEntity->GetMatrix().GetUp().z > 0.3f ||
-                    (pEntity->GetIsTypeVehicle() && ((CVehicle *)pEntity)->GetBaseVehicleType() == VEHICLE_TYPE_BIKE))
+                if (pEntity->GetMatrix().GetUp().z > 0.3f || (pEntity->GetIsTypeVehicle() && ((CVehicle*)pEntity)->GetBaseVehicleType() == VEHICLE_TYPE_BIKE))
                 {
                     CVector vecBoundCentre = pEntity->GetBoundCentre();
 
                     vecBoundCentre = pEntity->GetPosition();
-                    vecBoundCentre.z = vecBoundCentre.z - ((CVehicle *)pEntity)->GetHeightAboveRoad() + 1.0f;
+                    vecBoundCentre.z = vecBoundCentre.z - ((CVehicle*)pEntity)->GetHeightAboveRoad() + 1.0f;
 
                     CVector vDiff;
                     vDiff.FromSubtract(pPed->GetPosition(), vecBoundCentre);
@@ -222,7 +218,7 @@ void CPlayerInfo::FindClosestCarSectorList(CPtrList &list, CPed *pPed, float Min
                     {
                         int iDoor = 0;
                         CVector vDoorPos;
-                        if (CCarEnterExit::GetNearestCarDoor(*pPed, *(CVehicle *)pEntity, vDoorPos, iDoor))
+                        if (CCarEnterExit::GetNearestCarDoor(*pPed, *(CVehicle*)pEntity, vDoorPos, iDoor))
                         {
                             fHeightDiff = CMaths::Abs(pPed->GetPosition().z - vDoorPos.z);
                             if (fHeightDiff < 1.0f)
@@ -231,25 +227,22 @@ void CPlayerInfo::FindClosestCarSectorList(CPtrList &list, CPed *pPed, float Min
                     }
 
                     if (bIgnoreHeightCheck || CMaths::Abs(fHeightDiff) < 2.0f ||
-                        (((CVehicle *)pEntity)->GetBaseVehicleType() == VEHICLE_TYPE_BOAT &&
-                         vecBoundCentre.z < pPed->GetPosition().z &&
+                        (((CVehicle*)pEntity)->GetBaseVehicleType() == VEHICLE_TYPE_BOAT && vecBoundCentre.z < pPed->GetPosition().z &&
                          vecBoundCentre.z > pPed->GetPosition().z - 4.0f) ||
-                        (((CVehicle *)pEntity)->GetBaseVehicleType() == VEHICLE_TYPE_BOAT &&
-                         pPed->m_pEntityStandingOn == pEntity))
+                        (((CVehicle*)pEntity)->GetBaseVehicleType() == VEHICLE_TYPE_BOAT && pPed->m_pEntityStandingOn == pEntity))
                     {
-                        if (((CVehicle *)pEntity)->m_nVehicleFlags.bConsideredByPlayer)
+                        if (((CVehicle*)pEntity)->m_nVehicleFlags.bConsideredByPlayer)
                         {
                             int iDoor = 0;
                             CVector vDoorPos;
-                            if (CCarEnterExit::GetNearestCarDoor(*pPed, *(CVehicle *)pEntity, vDoorPos, iDoor))
+                            if (CCarEnterExit::GetNearestCarDoor(*pPed, *(CVehicle*)pEntity, vDoorPos, iDoor))
                             {
                                 CVector vDiff;
                                 vDiff.FromSubtract(pPed->GetPosition(), pEntity->GetPosition());
                                 vDiff.z = 0.0f;
                                 Distance = vDiff.Magnitude();
 
-                                if (Distance > 10.0f &&
-                                    CPedGeometryAnalyser::LiesInsideBoundingBox(*pPed, pPed->GetPosition(), *pEntity))
+                                if (Distance > 10.0f && CPedGeometryAnalyser::LiesInsideBoundingBox(*pPed, pPed->GetPosition(), *pEntity))
                                     Distance = 10.0f;
 
                                 if (Distance <= 10.0f)
@@ -292,7 +285,7 @@ CVector FindPlayerCoors(Int32 Player)
     return CWorld::Players[Player].pPed->GetPosition();
 }
 
-const CVector &FindPlayerSpeed(Int32 Player)
+const CVector& FindPlayerSpeed(Int32 Player)
 {
     if (Player < 0)
         Player = CWorld::PlayerInFocus;
@@ -302,7 +295,7 @@ const CVector &FindPlayerSpeed(Int32 Player)
     return CWorld::Players[Player].pPed->GetMoveSpeed();
 }
 
-CVehicle *FindPlayerVehicle(Int32 Player, bool bReturnRemoteVehicle)
+CVehicle* FindPlayerVehicle(Int32 Player, bool bReturnRemoteVehicle)
 {
     if (Player < 0)
         Player = CWorld::PlayerInFocus;
@@ -323,7 +316,7 @@ CVehicle *FindPlayerVehicle(Int32 Player, bool bReturnRemoteVehicle)
     return NULL;
 }
 
-CEntity *FindPlayerEntity(Int32 Player)
+CEntity* FindPlayerEntity(Int32 Player)
 {
     if (Player < 0)
         Player = CWorld::PlayerInFocus;
@@ -333,33 +326,32 @@ CEntity *FindPlayerEntity(Int32 Player)
     return CWorld::Players[Player].pPed;
 }
 
-CTrain *FindPlayerTrain(Int32 Player)
+CTrain* FindPlayerTrain(Int32 Player)
 {
     if (Player < 0)
         Player = CWorld::PlayerInFocus;
 
-    if (FindPlayerVehicle(Player) &&
-        FindPlayerVehicle(Player)->GetBaseVehicleType() == VEHICLE_TYPE_TRAIN)
-        return (CTrain *)FindPlayerVehicle(Player);
+    if (FindPlayerVehicle(Player) && FindPlayerVehicle(Player)->GetBaseVehicleType() == VEHICLE_TYPE_TRAIN)
+        return (CTrain*)FindPlayerVehicle(Player);
     return NULL;
 }
 
 // PC has no CHID::GetInstanceIndex() check
-CPlayerPed *FindPlayerPed(Int32 Player)
+CPlayerPed* FindPlayerPed(Int32 Player)
 {
     if (Player < 0)
         Player = CWorld::PlayerInFocus;
     return CWorld::Players[Player].pPed;
 }
 
-CWanted *FindPlayerWanted(Int32 Player)
+CWanted* FindPlayerWanted(Int32 Player)
 {
     if (Player < 0)
         Player = CWorld::PlayerInFocus;
     return CWorld::Players[Player].PlayerPedData.m_Wanted;
 }
 
-const CVector &FindPlayerCentreOfWorld(Int32 Player)
+const CVector& FindPlayerCentreOfWorld(Int32 Player)
 {
     if (Player < 0)
         Player = CWorld::PlayerInFocus;
@@ -371,7 +363,7 @@ const CVector &FindPlayerCentreOfWorld(Int32 Player)
     return CWorld::Players[Player].pPed->GetPosition();
 }
 
-const CVector &FindPlayerCentreOfWorld_NoSniperShift(Int32 Player)
+const CVector& FindPlayerCentreOfWorld_NoSniperShift(Int32 Player)
 {
     if (CWorld::Players[Player].pRemoteVehicle)
         return CWorld::Players[Player].pRemoteVehicle->GetPosition();
@@ -428,9 +420,7 @@ void CPlayerInfo::WorkOutEnergyFromHunger()
     static uint8 lastGameClockHours = CClock::GetGameClockHours();
     static uint8 time_start_muscle_dec = 0;
 
-    if (CPad::GetPad(0)->IsDisabled() || CMenuSystem::NumMenusInUse() || TheCamera.m_WideScreenOn ||
-        pRemoteVehicle || pPed == NULL ||
-        pPed->m_pAttachToEntity)
+    if (CPad::GetPad(0)->IsDisabled() || CMenuSystem::NumMenusInUse() || TheCamera.m_WideScreenOn || pRemoteVehicle || pPed == NULL || pPed->m_pAttachToEntity)
         return;
 
     // TimeLastEaten counts game hours since the player last ate
@@ -462,8 +452,7 @@ void CPlayerInfo::WorkOutEnergyFromHunger()
                         time_start_muscle_dec = TimeLastEaten + PLAYER_HUNGRY_MUSCLE_DELAY_HOURS;
                 }
 
-                if (CStats::GetStatValue(BODY_MUSCLE) > 0 &&
-                    (TimeLastEaten > time_start_muscle_dec || time_start_muscle_dec == 0))
+                if (CStats::GetStatValue(BODY_MUSCLE) > 0 && (TimeLastEaten > time_start_muscle_dec || time_start_muscle_dec == 0))
                 {
                     stat_changed = true;
                 }
@@ -479,14 +468,12 @@ void CPlayerInfo::WorkOutEnergyFromHunger()
         lastGameClockHours = CClock::GetGameClockHours();
 }
 
-void CPlayerInfo::CancelPlayerEnteringCars(CVehicle *pSpecificCar)
-{
-}
+void CPlayerInfo::CancelPlayerEnteringCars(CVehicle* pSpecificCar) {}
 
 // PC turns replays off while the player is safe, and has no m_bFreeAiming reset
 void CPlayerInfo::MakePlayerSafe(bool bSafeState, float ExtinguishRange)
 {
-    CPad *pPad = pPed->GetPadFromPlayer();
+    CPad* pPad = pPed->GetPadFromPlayer();
 
     if (bSafeState)
     {
@@ -542,7 +529,7 @@ void CPlayerInfo::BlowUpRCBuggy(bool bCauseExplosion)
         pRemoteVehicle->BlowUpCar(FindPlayerPed(), false);
 }
 
-void CPlayerInfo::SetPlayerSkin(const char *pSkinName)
+void CPlayerInfo::SetPlayerSkin(const char* pSkinName)
 {
     strncpy(m_skinName, pSkinName, PLAYER_SKIN_NAME_LEN);
     LoadPlayerSkin();
@@ -573,13 +560,11 @@ void CPlayerInfo::StreamParachuteWeapon(bool bAllowParachute)
     if (bAllowParachute)
     {
         if (pPed && pPed->m_nPedFlags.bInVehicle && pPed->m_pMyVehicle &&
-            (pPed->m_pMyVehicle->GetVehicleType() == VEHICLE_TYPE_PLANE ||
-             pPed->m_pMyVehicle->GetVehicleType() == VEHICLE_TYPE_HELI))
+            (pPed->m_pMyVehicle->GetVehicleType() == VEHICLE_TYPE_PLANE || pPed->m_pMyVehicle->GetVehicleType() == VEHICLE_TYPE_HELI))
         {
             if (m_nRequireParachuteTimer > CTimer::GetTimeElapsedInMilliseconds())
                 m_nRequireParachuteTimer -= CTimer::GetTimeElapsedInMilliseconds();
-            else if (pPed->m_pMyVehicle->GetPosition().z - TheCamera.CalculateGroundHeight(0) >
-                     PLAYER_GET_PARACHUTE_HEIGHT)
+            else if (pPed->m_pMyVehicle->GetPosition().z - TheCamera.CalculateGroundHeight(0) > PLAYER_GET_PARACHUTE_HEIGHT)
                 m_nRequireParachuteTimer = 5000;
             else
                 m_nRequireParachuteTimer = 0;
@@ -612,7 +597,7 @@ void CPlayerInfo::GivePlayerParachute()
 
 // PC reads bInvertLook4Pad, and folds the half field of view into one PI / 360. CCamera::FindCamFOV's label is still
 // the placeholder CCamera__GetZoomFactor (its callers, CPickups::PictureTaken and this, are Android's FindCamFOV's).
-void CPlayerCrossHair::Update(Int32 PlayerIndex, CPad *pPad)
+void CPlayerCrossHair::Update(Int32 PlayerIndex, CPad* pPad)
 {
     if (!bActivated)
         return;
@@ -637,11 +622,8 @@ void CPlayerCrossHair::Update(Int32 PlayerIndex, CPad *pPad)
         CamShakeNoPos(&TheCamera, 0.2f);
 
         CVector TargetCoors;
-        TargetCoors = TheCamera.m_cameraMatrix.GetForward() -
-                      TheCamera.m_cameraMatrix.GetRight() * TargetX *
-                          CMaths::Tan(TheCamera.FindCamFOV() * (PI / 360.0f)) -
-                      TheCamera.m_cameraMatrix.GetUp() *
-                          (TargetY * CMaths::Tan(TheCamera.FindCamFOV() * (PI / 360.0f)) / CDraw::GetAspectRatio());
+        TargetCoors = TheCamera.m_cameraMatrix.GetForward() - TheCamera.m_cameraMatrix.GetRight() * TargetX * CMaths::Tan(TheCamera.FindCamFOV() * (PI / 360.0f)) -
+                      TheCamera.m_cameraMatrix.GetUp() * (TargetY * CMaths::Tan(TheCamera.FindCamFOV() * (PI / 360.0f)) / CDraw::GetAspectRatio());
         TargetCoors *= 200.0f;
         TargetCoors += TheCamera.m_cameraMatrix.GetTranslate();
 
@@ -649,8 +631,7 @@ void CPlayerCrossHair::Update(Int32 PlayerIndex, CPad *pPad)
         CVector vecFirePos = TheCamera.GetPosition();
         bool bTemp = CWorld::Players[PlayerIndex].pPed->m_nPedFlags.bDoomAim;
         CWorld::Players[PlayerIndex].pPed->m_nPedFlags.bDoomAim = false;
-        tempWeapon.FireInstantHit(CWorld::Players[PlayerIndex].pPed, &vecFirePos, &vecFirePos, NULL, &TargetCoors, NULL,
-                                  true, true);
+        tempWeapon.FireInstantHit(CWorld::Players[PlayerIndex].pPed, &vecFirePos, &vecFirePos, NULL, &TargetCoors, NULL, true, true);
         CWorld::Players[PlayerIndex].pPed->m_nPedFlags.bDoomAim = bTemp;
     }
 }
@@ -660,11 +641,11 @@ void CPlayerCrossHair::Render(Int32 PlayerIndex)
 {
     if (bActivated)
     {
-        RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void *)FALSE);
-        RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void *)FALSE);
-        RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void *)TRUE);
-        RwRenderStateSet(rwRENDERSTATESRCBLEND, (void *)rwBLENDSRCALPHA);
-        RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void *)rwBLENDINVDESTALPHA);
+        RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void*)FALSE);
+        RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void*)FALSE);
+        RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void*)TRUE);
+        RwRenderStateSet(rwRENDERSTATESRCBLEND, (void*)rwBLENDSRCALPHA);
+        RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void*)rwBLENDINVDESTALPHA);
 
         // libGTASA's DWARF has Cor as a function-local static (its DIE before the parameters, no location), declared
         // here in the bActivated block (2269, between the render states on 2263-2267 and 2270): the corona texture's
@@ -707,12 +688,9 @@ void CPlayerCrossHair::Render(Int32 PlayerIndex)
             {
                 for (Int32 Four = 0; Four < 4; Four++)
                 {
-                    float X = (1.0f + OldTargetX[PlayerIndex][C]) * RsGlobal.screenWidth * 0.5f +
-                              Scale * (Bla * 10.0f + 20.0f) * CMaths::Sin(Rotation + Four * (PI / 2.0f));
-                    float Y = (1.0f + OldTargetY[PlayerIndex][C]) * RsGlobal.screenHeight * 0.5f +
-                              Scale * (Bla * 10.0f + 20.0f) * CMaths::Cos(Rotation + Four * (PI / 2.0f));
-                    CSprite::RenderOneXLUSprite_Rotate_Aspect(X, Y, 100.0f, 15.0f, 15.0f, R, G, B, 255, 0.01f, 0.0f,
-                                                              255);
+                    float X = (1.0f + OldTargetX[PlayerIndex][C]) * RsGlobal.screenWidth * 0.5f + Scale * (Bla * 10.0f + 20.0f) * CMaths::Sin(Rotation + Four * (PI / 2.0f));
+                    float Y = (1.0f + OldTargetY[PlayerIndex][C]) * RsGlobal.screenHeight * 0.5f + Scale * (Bla * 10.0f + 20.0f) * CMaths::Cos(Rotation + Four * (PI / 2.0f));
+                    CSprite::RenderOneXLUSprite_Rotate_Aspect(X, Y, 100.0f, 15.0f, 15.0f, R, G, B, 255, 0.01f, 0.0f, 255);
                 }
             }
             R /= 2;
@@ -720,8 +698,8 @@ void CPlayerCrossHair::Render(Int32 PlayerIndex)
             B /= 2;
         }
 
-        RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void *)TRUE);
-        RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void *)TRUE);
+        RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void*)TRUE);
+        RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void*)TRUE);
     }
 }
 
@@ -838,18 +816,17 @@ void CPlayerPedData::DeAllocateData()
 // counts when either back (or front) wheel is down, and swimming when walk left/right or accelerate is held.
 void CPlayerInfo::Process(Int32 PlayerNumber)
 {
-    CPad *pPad;
+    CPad* pPad;
     float MinX, MinY, MaxX, MaxY;
     Int32 nLeft, nTop, nRight, nBottom;
     Int32 LoopX, LoopY;
     UInt32 CurrentTime, Difference;
-    Bool8 ResetTaxiTimer = TRUE;  // unused: libGTASA's DWARF (249, const 1)
+    Bool8 ResetTaxiTimer = TRUE; // unused: libGTASA's DWARF (249, const 1)
 
     pPad = CPad::GetPad(PlayerNumber);
 
     // taxi fares: a point for every second spent driving passengers around
-    if (bTaxiTimerScore && pPed->m_nPedFlags.bInVehicle &&
-        (pPed->m_pMyVehicle->GetModelIndex() == MODEL_TAXI || pPed->m_pMyVehicle->GetModelIndex() == MODEL_CABBIE) &&
+    if (bTaxiTimerScore && pPed->m_nPedFlags.bInVehicle && (pPed->m_pMyVehicle->GetModelIndex() == MODEL_TAXI || pPed->m_pMyVehicle->GetModelIndex() == MODEL_CABBIE) &&
         pPed->m_pMyVehicle->pDriver == pPed && pPed->m_pMyVehicle->m_nNumPassengers > 0)
     {
         CurrentTime = CTimer::GetTimeInMilliseconds();
@@ -869,7 +846,7 @@ void CPlayerInfo::Process(Int32 PlayerNumber)
     {
         if (pPed->m_pMyVehicle->GetBaseVehicleType() == VEHICLE_TYPE_CAR)
         {
-            CAutomobile *pCar = (CAutomobile *)pPed->m_pMyVehicle;
+            CAutomobile* pCar = (CAutomobile*)pPed->m_pMyVehicle;
 
             if (pCar->nNoOfContactWheels < 3)
                 nCarLess3WheelCounter += CTimer::GetTimeElapsedInMilliseconds();
@@ -878,8 +855,7 @@ void CPlayerInfo::Process(Int32 PlayerNumber)
 
             if (pCar->m_aRatioHistory[2] == BILLS_EXTENSION_LIMIT && pCar->m_aRatioHistory[3] == BILLS_EXTENSION_LIMIT)
             {
-                if (pCar->m_aRatioHistory[0] < BILLS_EXTENSION_LIMIT &&
-                    pCar->m_aRatioHistory[1] < BILLS_EXTENSION_LIMIT && pCar->GetDamageImpulseMagnitude() == 0.0f)
+                if (pCar->m_aRatioHistory[0] < BILLS_EXTENSION_LIMIT && pCar->m_aRatioHistory[1] < BILLS_EXTENSION_LIMIT && pCar->GetDamageImpulseMagnitude() == 0.0f)
                 {
                     nCarTwoWheelCounter += CTimer::GetTimeElapsedInMilliseconds();
                     fCarTwoWheelDist += pCar->m_fTrueDistanceTravelled;
@@ -899,11 +875,9 @@ void CPlayerInfo::Process(Int32 PlayerNumber)
                     nTempBufferCounter = 0;
                 }
             }
-            else if (pCar->m_aRatioHistory[0] == BILLS_EXTENSION_LIMIT &&
-                     pCar->m_aRatioHistory[1] == BILLS_EXTENSION_LIMIT)
+            else if (pCar->m_aRatioHistory[0] == BILLS_EXTENSION_LIMIT && pCar->m_aRatioHistory[1] == BILLS_EXTENSION_LIMIT)
             {
-                if (pCar->m_aRatioHistory[2] < BILLS_EXTENSION_LIMIT &&
-                    pCar->m_aRatioHistory[3] < BILLS_EXTENSION_LIMIT && pCar->GetDamageImpulseMagnitude() == 0.0f)
+                if (pCar->m_aRatioHistory[2] < BILLS_EXTENSION_LIMIT && pCar->m_aRatioHistory[3] < BILLS_EXTENSION_LIMIT && pCar->GetDamageImpulseMagnitude() == 0.0f)
                 {
                     nCarTwoWheelCounter += CTimer::GetTimeElapsedInMilliseconds();
                     fCarTwoWheelDist += pCar->m_fTrueDistanceTravelled;
@@ -940,14 +914,12 @@ void CPlayerInfo::Process(Int32 PlayerNumber)
         }
         else if (pPed->m_pMyVehicle->GetBaseVehicleType() == VEHICLE_TYPE_BIKE)
         {
-            CBike *pBike = (CBike *)pPed->m_pMyVehicle;
+            CBike* pBike = (CBike*)pPed->m_pMyVehicle;
 
-            if (pBike->m_aRatioHistory[0] == BILLS_EXTENSION_LIMIT &&
-                pBike->m_aRatioHistory[1] == BILLS_EXTENSION_LIMIT && nBikeFrontWheelCounter == 0)
+            if (pBike->m_aRatioHistory[0] == BILLS_EXTENSION_LIMIT && pBike->m_aRatioHistory[1] == BILLS_EXTENSION_LIMIT && nBikeFrontWheelCounter == 0)
             {
                 // wheelie
-                if (pBike->m_aRatioHistory[2] < BILLS_EXTENSION_LIMIT ||
-                    pBike->m_aRatioHistory[3] < BILLS_EXTENSION_LIMIT && pBike->GetDamageImpulseMagnitude() == 0.0f)
+                if (pBike->m_aRatioHistory[2] < BILLS_EXTENSION_LIMIT || pBike->m_aRatioHistory[3] < BILLS_EXTENSION_LIMIT && pBike->GetDamageImpulseMagnitude() == 0.0f)
                 {
                     nBikeRearWheelCounter += CTimer::GetTimeElapsedInMilliseconds();
                     fBikeRearWheelDist += pBike->m_fTrueDistanceTravelled;
@@ -978,12 +950,10 @@ void CPlayerInfo::Process(Int32 PlayerNumber)
                 fBikeRearWheelDist = 0.0f;
                 nTempBufferCounter = 0;
             }
-            else if (pBike->m_aRatioHistory[2] == BILLS_EXTENSION_LIMIT &&
-                     pBike->m_aRatioHistory[3] == BILLS_EXTENSION_LIMIT)
+            else if (pBike->m_aRatioHistory[2] == BILLS_EXTENSION_LIMIT && pBike->m_aRatioHistory[3] == BILLS_EXTENSION_LIMIT)
             {
                 // stoppie
-                if (pBike->m_aRatioHistory[0] < BILLS_EXTENSION_LIMIT ||
-                    pBike->m_aRatioHistory[1] < BILLS_EXTENSION_LIMIT && pBike->GetDamageImpulseMagnitude() == 0.0f)
+                if (pBike->m_aRatioHistory[0] < BILLS_EXTENSION_LIMIT || pBike->m_aRatioHistory[1] < BILLS_EXTENSION_LIMIT && pBike->GetDamageImpulseMagnitude() == 0.0f)
                 {
                     nBikeFrontWheelCounter += CTimer::GetTimeElapsedInMilliseconds();
                     fBikeFrontWheelDist += pBike->m_fTrueDistanceTravelled;
@@ -1072,8 +1042,7 @@ void CPlayerInfo::Process(Int32 PlayerNumber)
     {
         if (pPed->m_nPedFlags.bInVehicle)
         {
-            RoadDensityAroundPlayer =
-                ThePaths.CalcRoadDensity(pPed->m_pMyVehicle->GetPosition().x, pPed->m_pMyVehicle->GetPosition().y);
+            RoadDensityAroundPlayer = ThePaths.CalcRoadDensity(pPed->m_pMyVehicle->GetPosition().x, pPed->m_pMyVehicle->GetPosition().y);
         }
         else
         {
@@ -1087,8 +1056,7 @@ void CPlayerInfo::Process(Int32 PlayerNumber)
     // ME (#3296): libGTASA's CoopPassenger is mobile's co-op test here (`!TheCamera.IsTargetingActive(pPed) ||
     // CoopPassenger`, Android's text); PC tests the pad's target button (rvn2, 2026-11-21)
     if (!pPad->GetTarget() && pPed->m_nPedFlags.bCanExitCar && !pPed->m_nPedFlags.bUsingMobilePhone &&
-        (pPad->ExitVehicleJustDown() ||
-         (m_bTryingToExitCar && pPad->GetExitVehicle() && pPed->m_nPedFlags.bInVehicle)))
+        (pPad->ExitVehicleJustDown() || (m_bTryingToExitCar && pPad->GetExitVehicle() && pPed->m_nPedFlags.bInVehicle)))
     {
         m_bTryingToExitCar = false;
 
@@ -1098,11 +1066,10 @@ void CPlayerInfo::Process(Int32 PlayerNumber)
             if (pRemoteVehicle)
             {
             }
-            else if (pPed->m_pMyVehicle->GetStatus() != STATUS_WRECKED &&
-                     pPed->m_pMyVehicle->GetStatus() != STATUS_TRAIN_MOVING &&
+            else if (pPed->m_pMyVehicle->GetStatus() != STATUS_WRECKED && pPed->m_pMyVehicle->GetStatus() != STATUS_TRAIN_MOVING &&
                      pPed->m_pMyVehicle->m_eDoorLockState != CARLOCK_LOCKED_PLAYER_INSIDE)
             {
-                CTask *pTaskActive = pPed->GetPedIntelligence()->GetTaskActive();
+                CTask* pTaskActive = pPed->GetPedIntelligence()->GetTaskActive();
                 if (!pTaskActive || pTaskActive->MakeAbortable(pPed, CTask::ABORT_PRIORITY_URGENT, NULL))
                 {
                     // sa-mp: exit notification
@@ -1112,15 +1079,12 @@ void CPlayerInfo::Process(Int32 PlayerNumber)
                     }
                     else if (pPed->m_pMyVehicle->GetBaseVehicleType() == VEHICLE_TYPE_BOAT)
                     {
-                        pPed->GetPedIntelligence()->AddTaskPrimary(
-                            new CTaskComplexLeaveCar(pPed->m_pMyVehicle, 0, 0, true, false), false);
+                        pPed->GetPedIntelligence()->AddTaskPrimary(new CTaskComplexLeaveCar(pPed->m_pMyVehicle, 0, 0, true, false), false);
                         pPed->m_nPedFlags.bTryingToReachDryLand = true;
                     }
-                    else if (pPed->m_pMyVehicle->CanPedStepOutCar(false) ||
-                             pPed->m_pMyVehicle->CanPedJumpOutCar(pPed))
+                    else if (pPed->m_pMyVehicle->CanPedStepOutCar(false) || pPed->m_pMyVehicle->CanPedJumpOutCar(pPed))
                     {
-                        pPed->GetPedIntelligence()->AddTaskPrimary(
-                            new CTaskComplexLeaveCar(pPed->m_pMyVehicle, 0, 0, true, false), false);
+                        pPed->GetPedIntelligence()->AddTaskPrimary(new CTaskComplexLeaveCar(pPed->m_pMyVehicle, 0, 0, true, false), false);
                         m_bTryingToExitCar = true;
                         GivePlayerParachute();
                     }
@@ -1134,12 +1098,12 @@ void CPlayerInfo::Process(Int32 PlayerNumber)
         else if (!pPed->m_pAttachToEntity)
         {
             // get into a vehicle: no stealing objects, and holding something doesn't block it
-            CTask *pTask = pPed->GetPedIntelligence()->GetTaskManager().GetSimplestActiveTask();
+            CTask* pTask = pPed->GetPedIntelligence()->GetTaskManager().GetSimplestActiveTask();
 
             if (pTask->GetTaskType() != CTaskTypes::TASK_SIMPLE_CLIMB && !pPed->GetPedIntelligence()->GetTaskFighting())
             {
                 {
-                    CVehicle *pTargetVehicle = NULL;
+                    CVehicle* pTargetVehicle = NULL;
                     float CarCloseness = 0.0f;
 
                     MinX = pPed->GetPosition().x - 10.0f;
@@ -1158,29 +1122,26 @@ void CPlayerInfo::Process(Int32 PlayerNumber)
                     {
                         for (LoopX = nLeft; LoopX <= nRight; LoopX++)
                         {
-                            FindClosestCarSectorList(CWorld::GetRepeatSector(LoopX, LoopY).GetOverlapVehiclePtrList(),
-                                                     pPed, MinX, MinY, MaxX, MaxY, &CarCloseness, &pTargetVehicle);
+                            FindClosestCarSectorList(CWorld::GetRepeatSector(LoopX, LoopY).GetOverlapVehiclePtrList(), pPed, MinX, MinY, MaxX, MaxY, &CarCloseness,
+                                                     &pTargetVehicle);
                         }
                     }
 
-                    if (pTargetVehicle && pTargetVehicle->GetVehicleType() == VEHICLE_TYPE_TRAILER &&
-                        pTargetVehicle->m_pTowingVehicle)
+                    if (pTargetVehicle && pTargetVehicle->GetVehicleType() == VEHICLE_TYPE_TRAILER && pTargetVehicle->m_pTowingVehicle)
                         pTargetVehicle = pTargetVehicle->m_pTowingVehicle;
 
                     // ME (#3296): libGTASA's pWidgetButtonEnterCar and vecVehicle are mobile's enter-car widget for the
                     // jet pack here (Android's text); PC drops it once a drivable car is found (rvn2, 2026-11-21)
                     // sa-mp: server may refuse the entry (locked etc.)
-                    if (pTargetVehicle && pTargetVehicle->CanBeDriven() &&
-                        NetHook_LocalPlayerEnterVehicle(pTargetVehicle, false))
+                    if (pTargetVehicle && pTargetVehicle->CanBeDriven() && NetHook_LocalPlayerEnterVehicle(pTargetVehicle, false))
                     {
                         if (pPed->GetPedIntelligence()->GetTaskJetPack())
                             pPed->GetPedIntelligence()->GetTaskJetPack()->DropJetPack(pPed);
 
                         if (pTargetVehicle->GetBaseVehicleType() != VEHICLE_TYPE_BOAT)
                         {
-                            CTask *pTaskActive = pPed->GetPedIntelligence()->GetTaskActive();
-                            if (pTaskActive && pTaskActive->GetTaskType() == CTaskTypes::TASK_COMPLEX_IN_WATER &&
-                                pPed->GetPedIntelligence()->GetTaskSwim())
+                            CTask* pTaskActive = pPed->GetPedIntelligence()->GetTaskActive();
+                            if (pTaskActive && pTaskActive->GetTaskType() == CTaskTypes::TASK_COMPLEX_IN_WATER && pPed->GetPedIntelligence()->GetTaskSwim())
                             {
                                 if (pTargetVehicle->GetModelIndex() == MODEL_SKIMMER || pTargetVehicle->GetModelIndex() == MODEL_VORTEX ||
                                     pTargetVehicle->GetModelIndex() == MODEL_SEASPAR || pTargetVehicle->GetModelIndex() == MODEL_LEVIATHN)
@@ -1189,8 +1150,7 @@ void CPlayerInfo::Process(Int32 PlayerNumber)
                                     CVector vDoorPos;
                                     if (CCarEnterExit::GetNearestCarDoor(*pPed, *pTargetVehicle, vDoorPos, iDoor))
                                     {
-                                        pPed->GetPedIntelligence()->GetTaskSwim()->SetPlayerSwimToTarget(vDoorPos,
-                                                                                                         5000);
+                                        pPed->GetPedIntelligence()->GetTaskSwim()->SetPlayerSwimToTarget(vDoorPos, 5000);
                                         pTaskActive = NULL;
                                     }
                                 }
@@ -1199,20 +1159,16 @@ void CPlayerInfo::Process(Int32 PlayerNumber)
                             // ME (#3296): libGTASA's bFlameThrowerActive, bMinigunActive and bJetPackActive belong to
                             // mobile's extra guards on this test (widescreen, cutscene, firing, task types; Android's
                             // text); PC asks only whether the active task aborts (rvn2, 2026-11-21)
-                            if (!pTaskActive ||
-                                pTaskActive->MakeAbortable(pPed, CTask::ABORT_PRIORITY_URGENT, NULL))
+                            if (!pTaskActive || pTaskActive->MakeAbortable(pPed, CTask::ABORT_PRIORITY_URGENT, NULL))
                             {
-                                pPed->GetPedIntelligence()->AddTaskPrimary(
-                                    new CTaskComplexEnterCarAsDriver(pTargetVehicle), false);
+                                pPed->GetPedIntelligence()->AddTaskPrimary(new CTaskComplexEnterCarAsDriver(pTargetVehicle), false);
                             }
                         }
                         else if (!pTargetVehicle->pDriver)
                         {
-                            CTask *pTaskActive = pPed->GetPedIntelligence()->GetTaskActive();
-                            if (!pTaskActive ||
-                                pTaskActive->MakeAbortable(pPed, CTask::ABORT_PRIORITY_URGENT, NULL))
-                                pPed->GetPedIntelligence()->AddTaskPrimary(
-                                    new CTaskComplexEnterCarAsDriver(pTargetVehicle), false);
+                            CTask* pTaskActive = pPed->GetPedIntelligence()->GetTaskActive();
+                            if (!pTaskActive || pTaskActive->MakeAbortable(pPed, CTask::ABORT_PRIORITY_URGENT, NULL))
+                                pPed->GetPedIntelligence()->AddTaskPrimary(new CTaskComplexEnterCarAsDriver(pTargetVehicle), false);
                         }
                     }
                 }
@@ -1230,8 +1186,7 @@ void CPlayerInfo::Process(Int32 PlayerNumber)
         OldTimeSinceEvent = CTimer::GetPreviousTimeInMilliseconds() - TimeOfRemoteVehicleExplosion;
         TimeSinceEvent = CTimer::GetTimeInMilliseconds() - TimeOfRemoteVehicleExplosion;
         // a second after the explosion: fade out
-        if (OldTimeSinceEvent < 1000 && TimeSinceEvent >= 1000 && PlayerState == PLAYERSTATE_PLAYING &&
-            bFadeAfterRemoteVehicleExplosion)
+        if (OldTimeSinceEvent < 1000 && TimeSinceEvent >= 1000 && PlayerState == PLAYERSTATE_PLAYING && bFadeAfterRemoteVehicleExplosion)
         {
             TheCamera.SetFadeColour(0, 0, 0);
             TheCamera.Fade(1.0f, CCamera::FADE_OUT);
@@ -1262,11 +1217,8 @@ void CPlayerInfo::Process(Int32 PlayerNumber)
     // cars stuck upside down catch fire
     if (!(CTimer::m_FrameCounter & 0x1f))
     {
-        if (FindPlayerVehicle() && pPed->m_nPedFlags.bInVehicle &&
-            FindPlayerVehicle()->GetMatrix().GetUp().z < 0.0f &&
-            FindPlayerVehicle()->m_vecMoveSpeed.Magnitude() < 0.05f &&
-            (FindPlayerVehicle()->GetBaseVehicleType() == VEHICLE_TYPE_CAR ||
-             FindPlayerVehicle()->GetBaseVehicleType() == VEHICLE_TYPE_BOAT) &&
+        if (FindPlayerVehicle() && pPed->m_nPedFlags.bInVehicle && FindPlayerVehicle()->GetMatrix().GetUp().z < 0.0f && FindPlayerVehicle()->m_vecMoveSpeed.Magnitude() < 0.05f &&
+            (FindPlayerVehicle()->GetBaseVehicleType() == VEHICLE_TYPE_CAR || FindPlayerVehicle()->GetBaseVehicleType() == VEHICLE_TYPE_BOAT) &&
             !FindPlayerVehicle()->m_nPhysicalFlags.bIsInWater)
         {
             if (FindPlayerVehicle()->GetMatrix().GetUp().z < -0.5f)
@@ -1284,8 +1236,8 @@ void CPlayerInfo::Process(Int32 PlayerNumber)
                 FindPlayerVehicle()->m_nHealth = MIN(VEHICLE_HEALTH_ON_FIRE - 1.0f, FindPlayerVehicle()->m_nHealth);
                 if (FindPlayerVehicle()->GetBaseVehicleType() == VEHICLE_TYPE_CAR)
                 {
-                    ((CAutomobile *)FindPlayerVehicle())->Damage.SetEngineStatus(DT_ENGINE_ON_FIRE);
-                    ((CAutomobile *)FindPlayerVehicle())->pEntityThatSetUsOnFire = NULL;
+                    ((CAutomobile*)FindPlayerVehicle())->Damage.SetEngineStatus(DT_ENGINE_ON_FIRE);
+                    ((CAutomobile*)FindPlayerVehicle())->pEntityThatSetUsOnFire = NULL;
                 }
             }
         }
@@ -1297,19 +1249,19 @@ void CPlayerInfo::Process(Int32 PlayerNumber)
         {
             switch (FindPlayerVehicle()->GetVehicleAppearance())
             {
-            case APR_HELI:
-            case APR_PLANE:
-                CStats::UpdateStatsWhenFlying(FindPlayerVehicle());
-                break;
-            case APR_BOAT:
-                break;
-            case APR_BIKE:
-                if (FindPlayerVehicle()->GetVehicleType() != VEHICLE_TYPE_BMX)
-                    CStats::UpdateStatsWhenOnMotorBike((CBike *)FindPlayerVehicle());
-                break;
-            default:
-                CStats::UpdateStatsWhenDriving(FindPlayerVehicle());
-                break;
+                case APR_HELI:
+                case APR_PLANE:
+                    CStats::UpdateStatsWhenFlying(FindPlayerVehicle());
+                    break;
+                case APR_BOAT:
+                    break;
+                case APR_BIKE:
+                    if (FindPlayerVehicle()->GetVehicleType() != VEHICLE_TYPE_BMX)
+                        CStats::UpdateStatsWhenOnMotorBike((CBike*)FindPlayerVehicle());
+                    break;
+                default:
+                    CStats::UpdateStatsWhenDriving(FindPlayerVehicle());
+                    break;
             }
         }
     }

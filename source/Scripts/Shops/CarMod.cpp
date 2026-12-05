@@ -1,12 +1,10 @@
-#include <string.h>
 #include "CarMod.h"
-#include "../ScriptDraw.h"
+
 #include "../../Audio/AudioEngine.h"
 #include "../../Collision/ColStore.h"
 #include "../../Control/carctrl.h"
 #include "../../Control/entryexits.h"
 #include "../../Control/garages.h"
-#include "../ScriptState.h"
 #include "../../Control/shopping.h"
 #include "../../Core/Camera.h"
 #include "../../Core/Game.h"
@@ -36,6 +34,10 @@
 #include "../../Vehicles/Automobile.h"
 #include "../../Vehicles/handlingMgr.h"
 #include "../../skeleton/skeleton.h"
+#include "../ScriptDraw.h"
+#include "../ScriptState.h"
+
+#include <string.h>
 
 // is_button_pressed's buttons
 #define CARMOD_BUTTON_TRIANGLE 15
@@ -55,89 +57,63 @@
 static int NitroHelpState;
 
 CarModEventHandler CCarMod::ms_EventHandler;
-static CCarMod *pCarMod;
+static CCarMod* pCarMod;
 
 // each camera: position, then the point it looks at. The cameras are picked by mod type
 static const float StreetRacerCams[15][6] = {
-    {611.294f, -121.253f, 999.034f, 612.06f, -121.797f, 998.693f},
-    {612.551f, -126.877f, 997.675f, 613.169f, -126.092f, 997.632f},
-    {615.771f, -126.883f, 998.787f, 616.112f, -125.981f, 998.52f},
-    {612.551f, -126.877f, 997.675f, 613.169f, -126.092f, 997.632f},
-    {611.69f, -124.134f, 998.957f, 612.664f, -124.0f, 998.772f},
-    {610.869f, -123.946f, 998.829f, 611.82f, -123.847f, 998.537f},
-    {618.915f, -125.908f, 997.267f, 618.078f, -125.365f, 997.326f},
-    {611.384f, -122.433f, 997.429f, 612.226f, -122.972f, 997.436f},
-    {618.915f, -125.908f, 997.267f, 618.078f, -125.365f, 997.326f},
-    {611.137f, -124.28f, 998.132f, 612.136f, -124.23f, 998.148f},
-    {610.821f, -126.015f, 997.332f, 611.626f, -125.423f, 997.318f},
-    {619.001f, -126.195f, 997.444f, 618.342f, -125.443f, 997.461f},
-    {617.813f, -126.81f, 999.648f, 617.337f, -126.101f, 999.128f},
-    {611.294f, -121.253f, 999.034f, 612.06f, -121.797f, 998.693f},
+    {611.294f, -121.253f, 999.034f, 612.06f, -121.797f, 998.693f},  {612.551f, -126.877f, 997.675f, 613.169f, -126.092f, 997.632f},
+    {615.771f, -126.883f, 998.787f, 616.112f, -125.981f, 998.52f},  {612.551f, -126.877f, 997.675f, 613.169f, -126.092f, 997.632f},
+    {611.69f, -124.134f, 998.957f, 612.664f, -124.0f, 998.772f},    {610.869f, -123.946f, 998.829f, 611.82f, -123.847f, 998.537f},
+    {618.915f, -125.908f, 997.267f, 618.078f, -125.365f, 997.326f}, {611.384f, -122.433f, 997.429f, 612.226f, -122.972f, 997.436f},
+    {618.915f, -125.908f, 997.267f, 618.078f, -125.365f, 997.326f}, {611.137f, -124.28f, 998.132f, 612.136f, -124.23f, 998.148f},
+    {610.821f, -126.015f, 997.332f, 611.626f, -125.423f, 997.318f}, {619.001f, -126.195f, 997.444f, 618.342f, -125.443f, 997.461f},
+    {617.813f, -126.81f, 999.648f, 617.337f, -126.101f, 999.128f},  {611.294f, -121.253f, 999.034f, 612.06f, -121.797f, 998.693f},
     {611.294f, -121.253f, 999.034f, 612.06f, -121.797f, 998.693f},
 };
 
 // the last row is camera 14 for anything but the remington (534)
 static const float LowRiderCams[16][6] = {
-    {611.92f, -71.983f, 998.987f, 612.818f, -72.38f, 998.797f},
-    {613.505f, -77.61f, 997.677f, 614.004f, -76.753f, 997.802f},
-    {617.662f, -77.58f, 998.585f, 618.012f, -76.679f, 998.329f},
-    {616.065f, -77.465f, 998.157f, 616.652f, -76.69f, 997.924f},
-    {615.755f, -77.977f, 999.347f, 616.099f, -77.105f, 999.0f},
-    {612.339f, -74.645f, 998.718f, 613.331f, -74.593f, 998.606f},
-    {620.776f, -76.608f, 997.237f, 620.051f, -75.949f, 997.438f},
-    {612.114f, -74.496f, 997.782f, 613.111f, -74.454f, 997.711f},
-    {620.776f, -76.608f, 997.237f, 620.051f, -75.949f, 997.438f},
-    {612.114f, -74.496f, 997.782f, 613.111f, -74.454f, 997.711f},
-    {612.114f, -74.496f, 997.782f, 613.111f, -74.454f, 997.711f},
-    {620.846f, -76.877f, 997.351f, 620.213f, -76.111f, 997.463f},
-    {621.041f, -74.946f, 998.933f, 620.076f, -74.953f, 998.673f},
-    {612.258f, -72.185f, 998.882f, 613.129f, -72.67f, 998.796f},
-    {612.114f, -74.496f, 997.782f, 613.111f, -74.454f, 997.711f},
-    {615.737f, -77.256f, 998.634f, 616.234f, -76.403f, 998.472f},
+    {611.92f, -71.983f, 998.987f, 612.818f, -72.38f, 998.797f},   {613.505f, -77.61f, 997.677f, 614.004f, -76.753f, 997.802f},
+    {617.662f, -77.58f, 998.585f, 618.012f, -76.679f, 998.329f},  {616.065f, -77.465f, 998.157f, 616.652f, -76.69f, 997.924f},
+    {615.755f, -77.977f, 999.347f, 616.099f, -77.105f, 999.0f},   {612.339f, -74.645f, 998.718f, 613.331f, -74.593f, 998.606f},
+    {620.776f, -76.608f, 997.237f, 620.051f, -75.949f, 997.438f}, {612.114f, -74.496f, 997.782f, 613.111f, -74.454f, 997.711f},
+    {620.776f, -76.608f, 997.237f, 620.051f, -75.949f, 997.438f}, {612.114f, -74.496f, 997.782f, 613.111f, -74.454f, 997.711f},
+    {612.114f, -74.496f, 997.782f, 613.111f, -74.454f, 997.711f}, {620.846f, -76.877f, 997.351f, 620.213f, -76.111f, 997.463f},
+    {621.041f, -74.946f, 998.933f, 620.076f, -74.953f, 998.673f}, {612.258f, -72.185f, 998.882f, 613.129f, -72.67f, 998.796f},
+    {612.114f, -74.496f, 997.782f, 613.111f, -74.454f, 997.711f}, {615.737f, -77.256f, 998.634f, 616.234f, -76.403f, 998.472f},
 };
 
 static const float TransfenderCams[15][6] = {
-    {612.767f, 0.57f, 1002.11f, 613.666f, 0.164f, 1001.95f},
-    {614.438f, -4.576f, 1000.63f, 614.98f, -3.738f, 1000.57f},
-    {618.187f, -5.388f, 1002.42f, 618.481f, -4.49f, 1002.1f},
-    {615.667f, -4.542f, 1000.27f, 616.239f, -3.743f, 1000.45f},
-    {613.67f, -1.479f, 1002.23f, 614.647f, -1.531f, 1002.03f},
-    {613.535f, -1.792f, 1002.53f, 614.406f, -1.795f, 1002.03f},
-    {621.91f, -3.627f, 1000.41f, 621.047f, -3.13f, 1000.31f},
-    {611.612f, -1.485f, 1001.78f, 612.603f, -1.507f, 1001.64f},
-    {621.48f, -3.495f, 1000.33f, 620.591f, -3.05f, 1000.43f},
-    {612.612f, -1.765f, 1001.3f, 613.567f, -1.63f, 1001.04f},
-    {611.612f, -1.485f, 1001.78f, 612.603f, -1.507f, 1001.64f},
-    {621.48f, -3.495f, 1000.33f, 620.591f, -3.05f, 1000.43f},
-    {622.596f, -2.014f, 1003.02f, 621.766f, -2.017f, 1002.46f},
-    {612.767f, 0.57f, 1002.11f, 613.666f, 0.164f, 1001.95f},
+    {612.767f, 0.57f, 1002.11f, 613.666f, 0.164f, 1001.95f},    {614.438f, -4.576f, 1000.63f, 614.98f, -3.738f, 1000.57f},
+    {618.187f, -5.388f, 1002.42f, 618.481f, -4.49f, 1002.1f},   {615.667f, -4.542f, 1000.27f, 616.239f, -3.743f, 1000.45f},
+    {613.67f, -1.479f, 1002.23f, 614.647f, -1.531f, 1002.03f},  {613.535f, -1.792f, 1002.53f, 614.406f, -1.795f, 1002.03f},
+    {621.91f, -3.627f, 1000.41f, 621.047f, -3.13f, 1000.31f},   {611.612f, -1.485f, 1001.78f, 612.603f, -1.507f, 1001.64f},
+    {621.48f, -3.495f, 1000.33f, 620.591f, -3.05f, 1000.43f},   {612.612f, -1.765f, 1001.3f, 613.567f, -1.63f, 1001.04f},
+    {611.612f, -1.485f, 1001.78f, 612.603f, -1.507f, 1001.64f}, {621.48f, -3.495f, 1000.33f, 620.591f, -3.05f, 1000.43f},
+    {622.596f, -2.014f, 1003.02f, 621.766f, -2.017f, 1002.46f}, {612.767f, 0.57f, 1002.11f, 613.666f, 0.164f, 1001.95f},
     {613.584f, -0.713f, 1002.03f, 614.562f, -0.84f, 1001.86f},
 };
 
 // per mod type (get_vehicle_mod_type): the main menu's label and the camera that previews it, -1 for none
 static const struct
 {
-    const char *pLabel;
+    const char* pLabel;
     int Camera;
 } ModTypes[17] = {
-    {"CARM3", 5},  {"CARM17", 5}, {"CARM2", 2},  {"CARM4", 3},  {"CARM13", 10}, {"CARM14", 11},
-    {"CARM9", 9},  {"CARM10", 4}, {"CARM6", 12}, {"CARM18", 13}, {"CARM16", 13}, {NULL, -1},
-    {"CARM12", 1}, {"CARM5", 6},  {"CARM7", 7},  {"CARM8", 8},   {"CARM15", 14},
+    {"CARM3", 5},   {"CARM17", 5},  {"CARM2", 2}, {"CARM4", 3},  {"CARM13", 10}, {"CARM14", 11}, {"CARM9", 9}, {"CARM10", 4},  {"CARM6", 12},
+    {"CARM18", 13}, {"CARM16", 13}, {NULL, -1},   {"CARM12", 1}, {"CARM5", 6},   {"CARM7", 7},   {"CARM8", 8}, {"CARM15", 14},
 };
 // the order the script tests the types in, which is the order their entries reach the main menu
 static const int ModTypeOrder[16] = {12, 3, 7, 13, 8, 2, 0, 1, 14, 15, 6, 4, 5, 16, 9, 10};
 
 // models the colour menu offers one colour for, and models it offers two for; any other keeps the last count
-static const int32 OneColourModels[] = {
-    401, 402, 404, 405, 409, 410, 411, 412, 413, 415, 418, 419, 421, 426, 434, 436, 440, 444, 445, 451, 457,
-    458, 461, 462, 463, 468, 474, 475, 477, 478, 481, 482, 500, 506, 507, 510, 516, 518, 521, 526, 527, 529,
-    530, 531, 533, 534, 539, 540, 543, 545, 546, 547, 550, 551, 552, 555, 556, 559, 560, 561, 509, 562, 558,
-    565, 571, 572, 574, 579, 580, 581, 582, 585, 586, 589, 587, 600, 602, 420, 400, 439, 535, 542, 549, 438};
-static const int32 TwoColourModels[] = {422, 423, 424, 429, 442, 536, 466, 467, 471, 479, 483, 489,
-                                        491, 492, 494, 495, 496, 502, 503, 504, 517, 522, 525, 480,
-                                        541, 554, 567, 573, 575, 576, 583, 603, 557};
+static const int32 OneColourModels[] = {401, 402, 404, 405, 409, 410, 411, 412, 413, 415, 418, 419, 421, 426, 434, 436, 440, 444, 445, 451, 457, 458, 461, 462, 463, 468, 474, 475,
+                                        477, 478, 481, 482, 500, 506, 507, 510, 516, 518, 521, 526, 527, 529, 530, 531, 533, 534, 539, 540, 543, 545, 546, 547, 550, 551, 552, 555,
+                                        556, 559, 560, 561, 509, 562, 558, 565, 571, 572, 574, 579, 580, 581, 582, 585, 586, 589, 587, 600, 602, 420, 400, 439, 535, 542, 549, 438};
+static const int32 TwoColourModels[] = {422, 423, 424, 429, 442, 536, 466, 467, 471, 479, 483, 489, 491, 492, 494, 495, 496,
+                                        502, 503, 504, 517, 522, 525, 480, 541, 554, 567, 573, 575, 576, 583, 603, 557};
 
-static bool IsModelInList(int32 Model, const int32 *pList, int Count)
+static bool IsModelInList(int32 Model, const int32* pList, int Count)
 {
     for (int i = 0; i < Count; i++)
     {
@@ -151,23 +127,20 @@ static bool IsModelInList(int32 Model, const int32 *pList, int Count)
 
 static bool IsButtonPressed(int Button)
 {
-    CPad *pPad = CPad::GetPad(0);
+    CPad* pPad = CPad::GetPad(0);
     if (pPad->JustOutOfFrontEnd)
         return false;
     return Button == CARMOD_BUTTON_TRIANGLE ? pPad->GetButtonTriangle() != 0 : pPad->GetButtonCross() != 0;
 }
 
 // locate_stopped_char_in_car_3d and locate_char_in_car_3d. The id stands in for the script's address for the highlight
-static bool LocateCharInCar(CPed *pPed, float x, float y, float z, float dx, float dy, float dz, bool bStopped,
-                            u_native HighlightID)
+static bool LocateCharInCar(CPed* pPed, float x, float y, float z, float dx, float dy, float dz, bool bStopped, u_native HighlightID)
 {
-    const CVector CharPos = pPed->m_nPedFlags.bInVehicle && pPed->m_pMyVehicle ? pPed->m_pMyVehicle->GetPosition()
-                                                                               : pPed->GetPosition();
+    const CVector CharPos = pPed->m_nPedFlags.bInVehicle && pPed->m_pMyVehicle ? pPed->m_pMyVehicle->GetPosition() : pPed->GetPosition();
     bool bResult = false;
     if (!bStopped || CScriptState::IsPedStopped(pPed))
     {
-        if (CharPos.x >= x - dx && CharPos.x <= x + dx && CharPos.y >= y - dy && CharPos.y <= y + dy &&
-            CharPos.z >= z - dz && CharPos.z <= z + dz)
+        if (CharPos.x >= x - dx && CharPos.x <= x + dx && CharPos.y >= y - dy && CharPos.y <= y + dy && CharPos.z >= z - dz && CharPos.z <= z + dz)
             bResult = pPed->m_nPedFlags.bInVehicle != 0;
     }
     if (HighlightID)
@@ -175,16 +148,15 @@ static bool LocateCharInCar(CPed *pPed, float x, float y, float z, float dx, flo
     return bResult;
 }
 
-static bool IsCharSittingInCar(CPed *pPed, CVehicle *pVehicle)
+static bool IsCharSittingInCar(CPed* pPed, CVehicle* pVehicle)
 {
     if (!pPed->m_nPedFlags.bInVehicle || pPed->m_pMyVehicle != pVehicle)
         return false;
-    CTask *pTask = pPed->GetPedIntelligence()->GetTaskActiveSimplest();
-    return pTask && (pTask->GetTaskType() == CTaskTypes::TASK_SIMPLE_CAR_DRIVE ||
-                     pTask->GetTaskType() == CTaskTypes::TASK_SIMPLE_GANG_DRIVEBY);
+    CTask* pTask = pPed->GetPedIntelligence()->GetTaskActiveSimplest();
+    return pTask && (pTask->GetTaskType() == CTaskTypes::TASK_SIMPLE_CAR_DRIVE || pTask->GetTaskType() == CTaskTypes::TASK_SIMPLE_GANG_DRIVEBY);
 }
 
-static bool IsSuitableVehicle(CVehicle *pVehicle)
+static bool IsSuitableVehicle(CVehicle* pVehicle)
 {
     // is_char_in_flying_vehicle, is_char_in_any_boat, is_big_vehicle and is_emergency_services_vehicle
     const eVehicleAppearance Appearance = pVehicle->GetVehicleAppearance();
@@ -198,23 +170,23 @@ static bool IsSuitableVehicle(CVehicle *pVehicle)
     return Model != MODEL_AMBULAN && Model != MODEL_FIRETRUK && Model != MODEL_FIRELA;
 }
 
-static uint32 GetHandlingFlags(CVehicle *pVehicle)
+static uint32 GetHandlingFlags(CVehicle* pVehicle)
 {
-    CVehicleModelInfo *pModelInfo = (CVehicleModelInfo *)CModelInfo::GetModelInfo(pVehicle->GetModelIndex());
+    CVehicleModelInfo* pModelInfo = (CVehicleModelInfo*)CModelInfo::GetModelInfo(pVehicle->GetModelIndex());
     return mod_HandlingManager.GetPointer(pModelInfo->GetHandlingId())->hFlags;
 }
 
-static bool IsCarLowRider(CVehicle *pVehicle)
+static bool IsCarLowRider(CVehicle* pVehicle)
 {
     return (GetHandlingFlags(pVehicle) & HF_LOW_RIDER) != 0;
 }
 
-static bool IsCarStreetRacer(CVehicle *pVehicle)
+static bool IsCarStreetRacer(CVehicle* pVehicle)
 {
     return (GetHandlingFlags(pVehicle) & HF_STREET_RACER) != 0;
 }
 
-static bool IsCarDead(CVehicle *pVehicle)
+static bool IsCarDead(CVehicle* pVehicle)
 {
     return pVehicle == NULL || pVehicle->GetStatus() == STATUS_WRECKED || pVehicle->m_nVehicleFlags.bIsDrowning;
 }
@@ -222,119 +194,119 @@ static bool IsCarDead(CVehicle *pVehicle)
 // get_vehicle_mod_type: anything else gives back the model
 static int32 GetVehicleModType(int32 ModelIndex)
 {
-    CAtomicModelInfo *pUpgradeInfo = (CAtomicModelInfo *)CModelInfo::GetModelInfo(ModelIndex);
+    CAtomicModelInfo* pUpgradeInfo = (CAtomicModelInfo*)CModelInfo::GetModelInfo(ModelIndex);
     const uint32 UpgradeID = pUpgradeInfo->GetUpgradeId();
     if (pUpgradeInfo->GetIsReplacementUpgrade())
     {
         switch (UpgradeID)
         {
-        case CAR_CHASSIS:
-            return VEHICLE_REPLACEMENT_CHASSIS;
-        case CAR_WHEEL_RF:
-            return VEHICLE_REPLACEMENT_WHEEL;
-        case CAR_EXHAUST:
-            return VEHICLE_REPLACEMENT_EXHAUST;
-        case CAR_BUMPFRONT:
-            return VEHICLE_REPLACEMENT_FRONT_BUMPER;
-        case CAR_BUMPREAR:
-            return VEHICLE_REPLACEMENT_REAR_BUMPER;
-        case CAR_MISC_A:
-        case CAR_MISC_B:
-        case CAR_MISC_C:
-            return VEHICLE_REPLACEMENT_MISC;
+            case CAR_CHASSIS:
+                return VEHICLE_REPLACEMENT_CHASSIS;
+            case CAR_WHEEL_RF:
+                return VEHICLE_REPLACEMENT_WHEEL;
+            case CAR_EXHAUST:
+                return VEHICLE_REPLACEMENT_EXHAUST;
+            case CAR_BUMPFRONT:
+                return VEHICLE_REPLACEMENT_FRONT_BUMPER;
+            case CAR_BUMPREAR:
+                return VEHICLE_REPLACEMENT_REAR_BUMPER;
+            case CAR_MISC_A:
+            case CAR_MISC_B:
+            case CAR_MISC_C:
+                return VEHICLE_REPLACEMENT_MISC;
         }
     }
     else
     {
         switch (UpgradeID)
         {
-        case VEH_UPGRADE_BONNET:
-            return VEHICLE_UPGRADE_BONNET;
-        case VEH_UPGRADE_BONNET_LEFT:
-        case VEH_UPGRADE_BONNET_RIGHT:
-            return VEHICLE_UPGRADE_BONNET_LEFT_RIGHT;
-        case VEH_UPGRADE_SPOILER:
-            return VEHICLE_UPGRADE_SPOILER;
-        case VEH_UPGRADE_WING_LEFT:
-        case VEH_UPGRADE_WING_RIGHT:
-            return VEHICLE_UPGRADE_WING;
-        case VEH_UPGRADE_FRONTBULLBAR:
-            return VEHICLE_UPGRADE_FRONT_BULLBAR;
-        case VEH_UPGRADE_BACKBULLBAR:
-            return VEHICLE_UPGRADE_REAR_BULLBAR;
-        case VEH_UPGRADE_FRONTLIGHTS:
-            return VEHICLE_UPGRADE_FRONT_LIGHTS;
-        case VEH_UPGRADE_ROOF:
-            return VEHICLE_UPGRADE_ROOF;
-        case VEH_UPGRADE_NITRO:
-            return VEHICLE_UPGRADE_NITRO;
-        case VEH_UPGRADE_HYDRAULICS:
-            return VEHICLE_UPGRADE_HYDRAULICS;
-        case VEH_UPGRADE_STEREO:
-            return VEHICLE_UPGRADE_STEREO;
+            case VEH_UPGRADE_BONNET:
+                return VEHICLE_UPGRADE_BONNET;
+            case VEH_UPGRADE_BONNET_LEFT:
+            case VEH_UPGRADE_BONNET_RIGHT:
+                return VEHICLE_UPGRADE_BONNET_LEFT_RIGHT;
+            case VEH_UPGRADE_SPOILER:
+                return VEHICLE_UPGRADE_SPOILER;
+            case VEH_UPGRADE_WING_LEFT:
+            case VEH_UPGRADE_WING_RIGHT:
+                return VEHICLE_UPGRADE_WING;
+            case VEH_UPGRADE_FRONTBULLBAR:
+                return VEHICLE_UPGRADE_FRONT_BULLBAR;
+            case VEH_UPGRADE_BACKBULLBAR:
+                return VEHICLE_UPGRADE_REAR_BULLBAR;
+            case VEH_UPGRADE_FRONTLIGHTS:
+                return VEHICLE_UPGRADE_FRONT_LIGHTS;
+            case VEH_UPGRADE_ROOF:
+                return VEHICLE_UPGRADE_ROOF;
+            case VEH_UPGRADE_NITRO:
+                return VEHICLE_UPGRADE_NITRO;
+            case VEH_UPGRADE_HYDRAULICS:
+                return VEHICLE_UPGRADE_HYDRAULICS;
+            case VEH_UPGRADE_STEREO:
+                return VEHICLE_UPGRADE_STEREO;
         }
     }
     return ModelIndex;
 }
 
 // get_current_car_mod
-static int32 GetCurrentCarMod(CVehicle *pVehicle, int32 Type)
+static int32 GetCurrentCarMod(CVehicle* pVehicle, int32 Type)
 {
     int32 ModelIndex = -1;
     switch (Type)
     {
-    case VEHICLE_UPGRADE_BONNET:
-        ModelIndex = pVehicle->GetUpgrade(VEH_UPGRADE_BONNET);
-        break;
-    case VEHICLE_UPGRADE_BONNET_LEFT_RIGHT:
-        ModelIndex = pVehicle->GetUpgrade(VEH_UPGRADE_BONNET_LEFT);
-        if (ModelIndex == -1)
-            ModelIndex = pVehicle->GetUpgrade(VEH_UPGRADE_BONNET_RIGHT);
-        break;
-    case VEHICLE_UPGRADE_SPOILER:
-        ModelIndex = pVehicle->GetUpgrade(VEH_UPGRADE_SPOILER);
-        break;
-    case VEHICLE_UPGRADE_WING:
-        ModelIndex = pVehicle->GetUpgrade(VEH_UPGRADE_WING_LEFT);
-        if (ModelIndex == -1)
-            ModelIndex = pVehicle->GetUpgrade(VEH_UPGRADE_WING_RIGHT);
-        break;
-    case VEHICLE_UPGRADE_FRONT_BULLBAR:
-        ModelIndex = pVehicle->GetUpgrade(VEH_UPGRADE_FRONTBULLBAR);
-        break;
-    case VEHICLE_UPGRADE_REAR_BULLBAR:
-        ModelIndex = pVehicle->GetUpgrade(VEH_UPGRADE_BACKBULLBAR);
-        break;
-    case VEHICLE_UPGRADE_FRONT_LIGHTS:
-        ModelIndex = pVehicle->GetUpgrade(VEH_UPGRADE_FRONTLIGHTS);
-        break;
-    case VEHICLE_UPGRADE_ROOF:
-        ModelIndex = pVehicle->GetUpgrade(VEH_UPGRADE_ROOF);
-        break;
-    case VEHICLE_UPGRADE_NITRO:
-        ModelIndex = pVehicle->GetUpgrade(VEH_UPGRADE_NITRO);
-        break;
-    case VEHICLE_UPGRADE_HYDRAULICS:
-        ModelIndex = pVehicle->GetUpgrade(VEH_UPGRADE_HYDRAULICS);
-        break;
-    case VEHICLE_UPGRADE_STEREO:
-        ModelIndex = pVehicle->GetUpgrade(VEH_UPGRADE_STEREO);
-        break;
-    case VEHICLE_REPLACEMENT_WHEEL:
-        ModelIndex = pVehicle->GetReplacementUpgrade(CAR_WHEEL_RF);
-        break;
-    case VEHICLE_REPLACEMENT_EXHAUST:
-        ModelIndex = pVehicle->GetReplacementUpgrade(CAR_EXHAUST);
-        break;
-    case VEHICLE_REPLACEMENT_FRONT_BUMPER:
-        ModelIndex = pVehicle->GetReplacementUpgrade(CAR_BUMPFRONT);
-        break;
-    case VEHICLE_REPLACEMENT_REAR_BUMPER:
-        ModelIndex = pVehicle->GetReplacementUpgrade(CAR_BUMPREAR);
-        break;
-    case VEHICLE_REPLACEMENT_MISC:
-        ModelIndex = pVehicle->GetReplacementUpgrade(CAR_MISC_A);
-        break;
+        case VEHICLE_UPGRADE_BONNET:
+            ModelIndex = pVehicle->GetUpgrade(VEH_UPGRADE_BONNET);
+            break;
+        case VEHICLE_UPGRADE_BONNET_LEFT_RIGHT:
+            ModelIndex = pVehicle->GetUpgrade(VEH_UPGRADE_BONNET_LEFT);
+            if (ModelIndex == -1)
+                ModelIndex = pVehicle->GetUpgrade(VEH_UPGRADE_BONNET_RIGHT);
+            break;
+        case VEHICLE_UPGRADE_SPOILER:
+            ModelIndex = pVehicle->GetUpgrade(VEH_UPGRADE_SPOILER);
+            break;
+        case VEHICLE_UPGRADE_WING:
+            ModelIndex = pVehicle->GetUpgrade(VEH_UPGRADE_WING_LEFT);
+            if (ModelIndex == -1)
+                ModelIndex = pVehicle->GetUpgrade(VEH_UPGRADE_WING_RIGHT);
+            break;
+        case VEHICLE_UPGRADE_FRONT_BULLBAR:
+            ModelIndex = pVehicle->GetUpgrade(VEH_UPGRADE_FRONTBULLBAR);
+            break;
+        case VEHICLE_UPGRADE_REAR_BULLBAR:
+            ModelIndex = pVehicle->GetUpgrade(VEH_UPGRADE_BACKBULLBAR);
+            break;
+        case VEHICLE_UPGRADE_FRONT_LIGHTS:
+            ModelIndex = pVehicle->GetUpgrade(VEH_UPGRADE_FRONTLIGHTS);
+            break;
+        case VEHICLE_UPGRADE_ROOF:
+            ModelIndex = pVehicle->GetUpgrade(VEH_UPGRADE_ROOF);
+            break;
+        case VEHICLE_UPGRADE_NITRO:
+            ModelIndex = pVehicle->GetUpgrade(VEH_UPGRADE_NITRO);
+            break;
+        case VEHICLE_UPGRADE_HYDRAULICS:
+            ModelIndex = pVehicle->GetUpgrade(VEH_UPGRADE_HYDRAULICS);
+            break;
+        case VEHICLE_UPGRADE_STEREO:
+            ModelIndex = pVehicle->GetUpgrade(VEH_UPGRADE_STEREO);
+            break;
+        case VEHICLE_REPLACEMENT_WHEEL:
+            ModelIndex = pVehicle->GetReplacementUpgrade(CAR_WHEEL_RF);
+            break;
+        case VEHICLE_REPLACEMENT_EXHAUST:
+            ModelIndex = pVehicle->GetReplacementUpgrade(CAR_EXHAUST);
+            break;
+        case VEHICLE_REPLACEMENT_FRONT_BUMPER:
+            ModelIndex = pVehicle->GetReplacementUpgrade(CAR_BUMPFRONT);
+            break;
+        case VEHICLE_REPLACEMENT_REAR_BUMPER:
+            ModelIndex = pVehicle->GetReplacementUpgrade(CAR_BUMPREAR);
+            break;
+        case VEHICLE_REPLACEMENT_MISC:
+            ModelIndex = pVehicle->GetReplacementUpgrade(CAR_MISC_A);
+            break;
     }
     return ModelIndex;
 }
@@ -347,18 +319,18 @@ static void MarkVehicleModAsNoLongerNeeded(int32 ModelIndex)
         CStreaming::SetMissionDoesntRequireModel(OtherModel);
 }
 
-static void SetCarCoordinates(CVehicle *pVehicle, const CVector &Pos)
+static void SetCarCoordinates(CVehicle* pVehicle, const CVector& Pos)
 {
     CCarCtrl::SetCoordsOfScriptCar(pVehicle, Pos.x, Pos.y, Pos.z, false, true);
 }
 
-static void SetCarHeading(CVehicle *pVehicle, float fHeading)
+static void SetCarHeading(CVehicle* pVehicle, float fHeading)
 {
     pVehicle->SetHeading(DEGTORAD(fHeading));
 }
 
 // request_collision and load_scene
-static void LoadSceneAt(const CVector &Pos)
+static void LoadSceneAt(const CVector& Pos)
 {
     CColStore::RequestCollision(CVector(Pos.x, Pos.y, 0.0f), CGame::currArea);
     CTimer::Stop();
@@ -367,7 +339,7 @@ static void LoadSceneAt(const CVector &Pos)
 }
 
 // set_area_visible, set_char_area_visible and set_vehicle_area_visible for the player and his car
-static void SetAreaVisible(CPed *pPlayerPed, CVehicle *pVehicle, int32 Area)
+static void SetAreaVisible(CPed* pPlayerPed, CVehicle* pVehicle, int32 Area)
 {
     CGame::currArea = Area;
     CStreaming::RemoveBuildingsNotInArea(Area);
@@ -403,12 +375,12 @@ static void ReportAudioEvent(int Event)
     AudioEngine.ReportMissionAudioEvent(Event, Pos);
 }
 
-static void ClearThisPrint(const char *pKey)
+static void ClearThisPrint(const char* pKey)
 {
     CMessages::ClearThisPrint(TheText.Get(pKey));
 }
 
-static void CopyMenuLabel(char *pDest, const char *pLabel)
+static void CopyMenuLabel(char* pDest, const char* pLabel)
 {
     pDest[0] = '\0';
     if (pLabel && strcasecmp(pLabel, "DUMMY") != 0)
@@ -416,8 +388,7 @@ static void CopyMenuLabel(char *pDest, const char *pLabel)
 }
 
 // create_menu and create_menu_grid
-static uint8 CreateMenu(uint8 Type, const char *pTitle, float x, float y, float ColumnSize, int Columns, bool bInput,
-                        bool bBorder, int Orientation)
+static uint8 CreateMenu(uint8 Type, const char* pTitle, float x, float y, float ColumnSize, int Columns, bool bInput, bool bBorder, int Orientation)
 {
     char Title[10];
     CopyMenuLabel(Title, pTitle);
@@ -428,18 +399,17 @@ static uint8 CreateMenu(uint8 Type, const char *pTitle, float x, float y, float 
 }
 
 // set_menu_column: a header and twelve items, NULL or DUMMY for none
-static void SetMenuColumn(uint8 Menu, uint8 Column, const char *pHeader, const char *const *ppItems)
+static void SetMenuColumn(uint8 Menu, uint8 Column, const char* pHeader, const char* const* ppItems)
 {
     char Header[10];
     char Items[12][10];
     CopyMenuLabel(Header, pHeader);
     for (int i = 0; i < 12; i++)
         CopyMenuLabel(Items[i], ppItems[i]);
-    CMenuSystem::InsertMenu(Menu, Column, Header, Items[0], Items[1], Items[2], Items[3], Items[4], Items[5], Items[6],
-                            Items[7], Items[8], Items[9], Items[10], Items[11]);
+    CMenuSystem::InsertMenu(Menu, Column, Header, Items[0], Items[1], Items[2], Items[3], Items[4], Items[5], Items[6], Items[7], Items[8], Items[9], Items[10], Items[11]);
 }
 
-static void SetMenuItemWithNumber(uint8 Menu, uint8 Column, uint8 Row, const char *pKey, int32 Number)
+static void SetMenuItemWithNumber(uint8 Menu, uint8 Column, uint8 Row, const char* pKey, int32 Number)
 {
     char Key[10];
     strncpy(Key, pKey, 10);
@@ -458,7 +428,7 @@ static int GetMenuItemSelected(uint8 Menu)
     return Selected < 0 ? 0 : Selected;
 }
 
-static void DeleteMenu(uint8 &Menu, bool &bFlag)
+static void DeleteMenu(uint8& Menu, bool& bFlag)
 {
     if (bFlag)
     {
@@ -470,7 +440,7 @@ static void DeleteMenu(uint8 &Menu, bool &bFlag)
 // ---- the network commit point ----
 
 // the script's 09c6, a no-op in single player
-void CCarMod::CommitEvent(eCarModEvent Event, CVehicle *pVehicle, int32 Param1, int32 Param2)
+void CCarMod::CommitEvent(eCarModEvent Event, CVehicle* pVehicle, int32 Param1, int32 Param2)
 {
     if (ms_EventHandler && pVehicle)
         ms_EventHandler(Event, pVehicle, Param1, Param2);
@@ -563,9 +533,7 @@ CCarMod::CCarMod()
     m_CurrentMod = 0;
 }
 
-CCarMod::~CCarMod()
-{
-}
+CCarMod::~CCarMod() {}
 
 // ---- gosubs ----
 
@@ -574,7 +542,7 @@ int CCarMod::MenuY(int Language1Y, int OtherY) const
     return m_Language == 1 || m_Language == 2 ? Language1Y : OtherY;
 }
 
-void CCarMod::SetCamera(const CVector *pCam)
+void CCarMod::SetCamera(const CVector* pCam)
 {
     TheCamera.SetCamPositionForFixedMode(pCam[0], CVector(0.0f, 0.0f, 0.0f));
     TheCamera.TakeControlNoEntity(pCam[1], 2, 1);
@@ -583,30 +551,30 @@ void CCarMod::SetCamera(const CVector *pCam)
 // 2046: on foot, the last menu made goes
 void CCarMod::DeleteMenusOnFoot()
 {
-    CPed *pPlayerPed = CWorld::Players[0].pPed;
+    CPed* pPlayerPed = CWorld::Players[0].pPed;
     if (pPlayerPed && pPlayerPed->m_nPedFlags.bInVehicle)
         return;
     switch (m_LastMenuType)
     {
-    case 1:
-        CMenuSystem::SwitchOffMenu(m_MainMenu);
-        break;
-    case 2:
-        CMenuSystem::SwitchOffMenu(m_ItemMenu);
-        break;
-    case 3:
-        CMenuSystem::SwitchOffMenu(m_SlotMenu);
-        break;
-    case 4:
-        CMenuSystem::SwitchOffMenu(m_BuyMenu);
-        break;
+        case 1:
+            CMenuSystem::SwitchOffMenu(m_MainMenu);
+            break;
+        case 2:
+            CMenuSystem::SwitchOffMenu(m_ItemMenu);
+            break;
+        case 3:
+            CMenuSystem::SwitchOffMenu(m_SlotMenu);
+            break;
+        case 4:
+            CMenuSystem::SwitchOffMenu(m_BuyMenu);
+            break;
     }
 }
 
 // 24183
 void CCarMod::CountAvailableMods()
 {
-    CVehicleModelInfo *pModelInfo = (CVehicleModelInfo *)CModelInfo::GetModelInfo(m_pCar->GetModelIndex());
+    CVehicleModelInfo* pModelInfo = (CVehicleModelInfo*)CModelInfo::GetModelInfo(m_pCar->GetModelIndex());
     m_NumAvailableMods = 0;
     for (int i = 0; i < 16; i++)
     {
@@ -624,7 +592,7 @@ void CCarMod::BuildMainMenu()
     m_NumPaintjobs = 0;
     m_NumColours = 0;
 
-    CVehicleModelInfo *pModelInfo = (CVehicleModelInfo *)CModelInfo::GetModelInfo(m_pCar->GetModelIndex());
+    CVehicleModelInfo* pModelInfo = (CVehicleModelInfo*)CModelInfo::GetModelInfo(m_pCar->GetModelIndex());
     m_NumPaintjobs = pModelInfo->GetNumRemaps();
     if (m_NumPaintjobs != 0 && m_NumMainItems < MAX_MENU_ITEMS)
     {
@@ -726,7 +694,7 @@ void CCarMod::CreateMainMenu()
     m_MainMenu = CreateMenu(MENU_TYPE_STANDARD, "UPGRADE", 29.0f, (float)MenuY(165, 145), 186.0f, 1, true, true, 1);
     m_LastMenuType = 1;
     CMenuSystem::SetColumnOrientation(m_MainMenu, 0, 1);
-    const char *Items[MAX_MENU_ITEMS];
+    const char* Items[MAX_MENU_ITEMS];
     for (int i = 0; i < MAX_MENU_ITEMS; i++)
         Items[i] = m_Labels[i];
     SetMenuColumn(m_MainMenu, 0, "DUMMY", Items);
@@ -741,7 +709,7 @@ void CCarMod::CreateItemMenu()
     m_ItemMenu = CreateMenu(MENU_TYPE_STANDARD, "UPGRADE", 29.0f, (float)MenuY(165, 145), 186.0f, 1, true, true, 1);
     m_LastMenuType = 2;
     CMenuSystem::SetColumnOrientation(m_ItemMenu, 0, 1);
-    const char *Items[MAX_MENU_ITEMS];
+    const char* Items[MAX_MENU_ITEMS];
     for (int i = 0; i < MAX_MENU_ITEMS; i++)
         Items[i] = m_Labels[i];
     SetMenuColumn(m_ItemMenu, 0, "DUMMY", Items);
@@ -774,14 +742,14 @@ void CCarMod::CreateColourSlotMenu()
 {
     if (m_bSlotMenu)
         return;
-    const char *pSlot2 = m_NumColourSlots == 1 ? "DUMMY" : "CARCOL2";
+    const char* pSlot2 = m_NumColourSlots == 1 ? "DUMMY" : "CARCOL2";
     m_SlotMenu = CreateMenu(MENU_TYPE_STANDARD, "UPGRADE", 29.0f, (float)MenuY(165, 145), 93.0f, 2, true, true, 1);
     m_LastMenuType = 3;
     CMenuSystem::SetColumnOrientation(m_SlotMenu, 0, 1);
-    const char *Items[MAX_MENU_ITEMS] = {"CARCOL1", pSlot2, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL};
+    const char* Items[MAX_MENU_ITEMS] = {"CARCOL1", pSlot2, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL};
     SetMenuColumn(m_SlotMenu, 0, "UPGRADE", Items);
     CMenuSystem::SetColumnOrientation(m_SlotMenu, 1, 1);
-    const char *NoItems[MAX_MENU_ITEMS] = {NULL};
+    const char* NoItems[MAX_MENU_ITEMS] = {NULL};
     SetMenuColumn(m_SlotMenu, 1, "COST", NoItems);
     SetMenuItemWithNumber(m_SlotMenu, 1, 0, "DOLLAR", CARMOD_COLOUR_PRICE);
     if (m_NumColourSlots != 1)
@@ -796,16 +764,15 @@ void CCarMod::CreateBuyMenu()
 {
     if (!m_bBuyMenu)
     {
-        m_BuyMenu =
-            CreateMenu(MENU_TYPE_STANDARD, "UPGRADE", 29.0f, (float)MenuY(165, 145), 93.0f, 2, false, true, 1);
+        m_BuyMenu = CreateMenu(MENU_TYPE_STANDARD, "UPGRADE", 29.0f, (float)MenuY(165, 145), 93.0f, 2, false, true, 1);
         m_LastMenuType = 4;
         CMenuSystem::SetColumnOrientation(m_BuyMenu, 0, 1);
-        const char *Items[MAX_MENU_ITEMS] = {m_Labels[m_SelItem]};
+        const char* Items[MAX_MENU_ITEMS] = {m_Labels[m_SelItem]};
         SetMenuColumn(m_BuyMenu, 0, "UPGRADE", Items);
         if (m_MenuTypes[m_SelMain] == TYPE_PAINTJOB)
             SetMenuItemWithNumber(m_BuyMenu, 0, 0, "PJOB", m_PaintjobNumber);
         CMenuSystem::SetColumnOrientation(m_BuyMenu, 1, 2);
-        const char *NoItems[MAX_MENU_ITEMS] = {NULL};
+        const char* NoItems[MAX_MENU_ITEMS] = {NULL};
         SetMenuColumn(m_BuyMenu, 1, "COST", NoItems);
         SetMenuItemWithNumber(m_BuyMenu, 1, 0, "DOLLAR", m_Prices[m_SelItem]);
         SetMenuColumnWidth(m_BuyMenu, 0, 140);
@@ -814,10 +781,10 @@ void CCarMod::CreateBuyMenu()
     }
 
     // the script spins here, without waiting, until the player is in a car
-    CPed *pPlayerPed = CWorld::Players[0].pPed;
+    CPed* pPlayerPed = CWorld::Players[0].pPed;
     if (pPlayerPed && pPlayerPed->m_nPedFlags.bInVehicle && pPlayerPed->m_pMyVehicle)
     {
-        CVehicle *pVehicle = pPlayerPed->m_pMyVehicle;
+        CVehicle* pVehicle = pPlayerPed->m_pMyVehicle;
         CommitEvent(CARMOD_EVENT_COLOURS, pVehicle, pVehicle->m_colour1, pVehicle->m_colour2);
     }
 }
@@ -864,10 +831,10 @@ void CCarMod::CleanUp()
     {
         NitroHelpState = 2;
     }
-    CPed *pPlayerPed = CWorld::Players[0].pPed;
+    CPed* pPlayerPed = CWorld::Players[0].pPed;
     if (pPlayerPed && pPlayerPed->m_nPedFlags.bInVehicle && pPlayerPed->m_pMyVehicle)
     {
-        CVehicle *pVehicle = pPlayerPed->m_pMyVehicle;
+        CVehicle* pVehicle = pPlayerPed->m_pMyVehicle;
         CommitEvent(CARMOD_EVENT_COLOURS, pVehicle, pVehicle->m_colour1, pVehicle->m_colour2);
     }
 }
@@ -876,7 +843,7 @@ void CCarMod::CleanUp()
 
 static const struct
 {
-    const char *pName;
+    const char* pName;
     float Locations[3][3];
     int NumLocations;
     float Height;
@@ -884,26 +851,20 @@ static const struct
     int Area;
     CVector InteriorPos;
 } Garages[3] = {
-    {"CARMOD1",
-     {{1042.01f, -1019.93f, 31.127f}, {-1935.53f, 247.029f, 33.561f}, {2387.07f, 1050.51f, 9.812f}},
-     3,
-     2.0f,
-     1,
-     CVector(617.536f, -1.99f, 999.98f)},
+    {"CARMOD1", {{1042.01f, -1019.93f, 31.127f}, {-1935.53f, 247.029f, 33.561f}, {2387.07f, 1050.51f, 9.812f}}, 3, 2.0f, 1, CVector(617.536f, -1.99f, 999.98f)},
     {"CARMOD2", {{2645.11f, -2045.74f, 12.607f}}, 1, 4.0f, 2, CVector(616.783f, -74.815f, 997.014f)},
     {"CARMOD3", {{-2723.84f, 217.804f, 3.585f}}, 1, 1.0f, 3, CVector(615.286f, -124.239f, 996.995f)},
 };
 
 // the outside block of one garage (1 Transfender, 2 Loco Low Co., 3 Wheel Arch Angels)
-bool CCarMod::DetectGarage(int Garage, CPed *pPlayerPed)
+bool CCarMod::DetectGarage(int Garage, CPed* pPlayerPed)
 {
     const int g = Garage - 1;
     bool bAt = false;
     for (int i = 0; i < Garages[g].NumLocations; i++)
     {
-        const float *p = Garages[g].Locations[i];
-        if (LocateCharInCar(pPlayerPed, p[0], p[1], p[2], 4.0f, 4.0f, Garages[g].Height, true,
-                            (u_native)this + Garage * 8 + i))
+        const float* p = Garages[g].Locations[i];
+        if (LocateCharInCar(pPlayerPed, p[0], p[1], p[2], 4.0f, 4.0f, Garages[g].Height, true, (u_native)this + Garage * 8 + i))
             bAt = true;
     }
 
@@ -982,14 +943,14 @@ bool CCarMod::DetectGarage(int Garage, CPed *pPlayerPed)
 void CCarMod::EnterGarage(int Garage)
 {
     const int g = Garage - 1;
-    CPed *pPlayerPed = CWorld::Players[0].pPed;
+    CPed* pPlayerPed = CWorld::Players[0].pPed;
 
     // the exit is where the car stands; transfender looks for which of its doors, keeping the last when none
     if (Garage == 1)
     {
         for (int i = 0; i < 3; i++)
         {
-            const float *p = Garages[g].Locations[i];
+            const float* p = Garages[g].Locations[i];
             if (LocateCharInCar(pPlayerPed, p[0], p[1], p[2], 4.0f, 4.0f, 2.0f, true, 0))
             {
                 m_ExitPos = m_pCar->GetPosition();
@@ -1031,7 +992,7 @@ void CCarMod::SetUpCameras()
         pTable = TransfenderCams;
     for (int i = 0; i < NUM_CAMERAS; i++)
     {
-        const float *p = pTable[i];
+        const float* p = pTable[i];
         // loco low's camera 14 is its own for the remington
         if (pTable == LowRiderCams && i == 14 && m_CarModelAtEntry != MODEL_REMINGTN)
             p = LowRiderCams[15];
@@ -1052,7 +1013,7 @@ void CCarMod::SetUpCameras()
 // stage 5's cross on the buy box
 void CCarMod::Buy()
 {
-    CPlayerInfo &Player = CWorld::Players[0];
+    CPlayerInfo& Player = CWorld::Players[0];
     const int32 Score = Player.Score;
     const int32 Type = m_MenuTypes[m_SelMain];
 
@@ -1139,8 +1100,7 @@ void CCarMod::Buy()
                 m_CurrentMod = m_ModModel;
                 CommitEvent(CARMOD_EVENT_COMPONENT, m_pCar, m_ModModel, 0);
                 // the script tests the list's first label
-                if (NitroHelpState == 0 && (!strcasecmp(m_Labels[0], "BMBSM") || !strcasecmp(m_Labels[0], "BMBTN") ||
-                                            !strcasecmp(m_Labels[0], "BMBLN")))
+                if (NitroHelpState == 0 && (!strcasecmp(m_Labels[0], "BMBSM") || !strcasecmp(m_Labels[0], "BMBTN") || !strcasecmp(m_Labels[0], "BMBLN")))
                     NitroHelpState = 1;
                 BackToMainMenu();
             }
@@ -1166,8 +1126,8 @@ void CCarMod::Buy()
 
 bool CCarMod::Process()
 {
-    CPlayerInfo &Player = CWorld::Players[0];
-    CPed *pPlayerPed = Player.pPed;
+    CPlayerInfo& Player = CWorld::Players[0];
+    CPed* pPlayerPed = Player.pPed;
 
     if (Player.PlayerState != CPlayerInfo::PLAYERSTATE_PLAYING || pPlayerPed == NULL)
         return false;
@@ -1221,7 +1181,7 @@ bool CCarMod::Process()
             m_CarModel = m_pCar->GetModelIndex();
             // reset_vehicle_hydraulics
             if ((m_pCar->hFlagsLocal & HF_HYDRAULICS_INSTALLED) && m_pCar->GetBaseVehicleType() == VEHICLE_TYPE_CAR)
-                ((CAutomobile *)m_pCar)->m_nSuspensionHydraulics = 0;
+                ((CAutomobile*)m_pCar)->m_nSuspensionHydraulics = 0;
             CShopping::StoreVehicleMods();
             m_Step = 1;
         }
@@ -1322,8 +1282,7 @@ bool CCarMod::Process()
             CScriptState::bPlayerIsOffTheMap = false;
             m_Step = 4;
         }
-        if (m_Step == 4 && !LocateCharInCar(pPlayerPed, m_ExitPos.x, m_ExitPos.y, m_ExitPos.z, 4.0f, 4.0f, 4.0f,
-                                            false, 0))
+        if (m_Step == 4 && !LocateCharInCar(pPlayerPed, m_ExitPos.x, m_ExitPos.y, m_ExitPos.z, 4.0f, 4.0f, 4.0f, false, 0))
         {
             m_bRefusalShown = false;
             CleanUp();

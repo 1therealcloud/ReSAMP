@@ -1,59 +1,58 @@
-#include "../Control/shopping.h"
-#include "../Scripts/Shops/CarMod.h"
 #include "netgame.h"
-#include "netrpc.h"
-#include "scriptrpc.h"
-#include "../Peds/PlayerSlots.h"
-#include "../Core/ScriptCamera.h"
-#include "../Buildings/RemovedBuildings.h"
-#include "../Scripts/Checkpoints.h"
-#include "../GUI/gui.h"
-#include "../GUI/clientconfig.h"
-#include "playerpool.h"
-#include "localplayer.h"
-#include "remoteplayer.h"
-#include "vehiclepool.h"
-#include "objectpool.h"
-#include "pickuppool.h"
-#include "textdrawpool.h"
-#include "labelpool.h"
-#include "gangzonepool.h"
-#include "menupool.h"
-#include "actorpool.h"
+
 #include "../Audio/AudioStream.h"
-#include "../Peds/PedAttachments.h"
-#include "../Peds/PedSpecialActions.h"
-#include "../Objects/ObjectMaterial.h"
-
-#include <RakNetStatistics.h>
-
-#include "../Core/World.h"
-#include "../Core/Game.h"
+#include "../Buildings/RemovedBuildings.h"
+#include "../Control/entryexits.h"
+#include "../Control/shopping.h"
 #include "../Core/Camera.h"
 #include "../Core/Clock.h"
-#include "../Core/player.h"
-#include "../Core/Wanted.h"
+#include "../Core/Game.h"
+#include "../Core/ScriptCamera.h"
 #include "../Core/Stats.h"
-#include "../Scripts/ScriptState.h"
-#include "../Control/entryexits.h"
+#include "../Core/Wanted.h"
+#include "../Core/World.h"
+#include "../Core/player.h"
 #include "../FrontEnd/Frontend.h"
 #include "../FrontEnd/Radar.h"
 #include "../FrontEnd/hud.h"
+#include "../GUI/clientconfig.h"
+#include "../GUI/gui.h"
+#include "../Objects/ObjectMaterial.h"
+#include "../Peds/PedAttachments.h"
+#include "../Peds/PedSpecialActions.h"
 #include "../Peds/PlayerPed.h"
+#include "../Peds/PlayerSlots.h"
 #include "../Renderer/weather.h"
+#include "../Scripts/Checkpoints.h"
+#include "../Scripts/ScriptState.h"
+#include "../Scripts/Shops/CarMod.h"
 #include "../win/osw.h"
+#include "actorpool.h"
+#include "gangzonepool.h"
+#include "labelpool.h"
+#include "localplayer.h"
+#include "menupool.h"
+#include "netrpc.h"
+#include "objectpool.h"
+#include "pickuppool.h"
+#include "playerpool.h"
+#include "remoteplayer.h"
+#include "scriptrpc.h"
+#include "textdrawpool.h"
+#include "vehiclepool.h"
 
+#include <GetTime.h>
+#include <PacketEnumerations.h>
+#include <RakNetStatistics.h>
 #include <RakNetworkFactory.h>
 #include <SHA1.h>
-#include <PacketEnumerations.h>
-#include <GetTime.h>
 
 #include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
-CNetGame *pNetGame = nullptr;
+CNetGame* pNetGame = nullptr;
 
 static void NetProcessMapClick();
 
@@ -68,22 +67,18 @@ static DWORD dwPickupPoolCounter = 0;
 
 // auth key table: first 100 bytes of samp.saa entry 0xbaddea6b
 static const BYTE byteAuthTable[100] = {
-    0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0x00, 0x00, 0x00, 0x0d, 0x49, 0x48, 0x44, 0x52,
-    0x00, 0x00, 0x01, 0x00, 0x00, 0x00, 0x00, 0x80, 0x08, 0x06, 0x00, 0x00, 0x00, 0xe4, 0xb5, 0xb7,
-    0x0a, 0x00, 0x00, 0x00, 0x09, 0x70, 0x48, 0x59, 0x73, 0x00, 0x00, 0x0b, 0x13, 0x00, 0x00, 0x0b,
-    0x13, 0x01, 0x00, 0x9a, 0x9c, 0x18, 0x00, 0x00, 0x00, 0x04, 0x67, 0x41, 0x4d, 0x41, 0x00, 0x00,
-    0xb1, 0x8e, 0x7c, 0xfb, 0x51, 0x93, 0x00, 0x00, 0x00, 0x20, 0x63, 0x48, 0x52, 0x4d, 0x00, 0x00,
-    0x7a, 0x25, 0x00, 0x00, 0x80, 0x83, 0x00, 0x00, 0xf9, 0xff, 0x00, 0x00, 0x80, 0xe9, 0x00, 0x00,
-    0x75, 0x30, 0x00, 0x00,
+    0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0x00, 0x00, 0x00, 0x0d, 0x49, 0x48, 0x44, 0x52, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00, 0x00, 0x80, 0x08,
+    0x06, 0x00, 0x00, 0x00, 0xe4, 0xb5, 0xb7, 0x0a, 0x00, 0x00, 0x00, 0x09, 0x70, 0x48, 0x59, 0x73, 0x00, 0x00, 0x0b, 0x13, 0x00, 0x00, 0x0b, 0x13, 0x01,
+    0x00, 0x9a, 0x9c, 0x18, 0x00, 0x00, 0x00, 0x04, 0x67, 0x41, 0x4d, 0x41, 0x00, 0x00, 0xb1, 0x8e, 0x7c, 0xfb, 0x51, 0x93, 0x00, 0x00, 0x00, 0x20, 0x63,
+    0x48, 0x52, 0x4d, 0x00, 0x00, 0x7a, 0x25, 0x00, 0x00, 0x80, 0x83, 0x00, 0x00, 0xf9, 0xff, 0x00, 0x00, 0x80, 0xe9, 0x00, 0x00, 0x75, 0x30, 0x00, 0x00,
 };
 
 // the 20 code bytes at 0x4d3aa0 of a sa-mp patched gta_sa.exe
 static const BYTE byteAuthCode[20] = {
-    0xff, 0x25, 0x34, 0x39, 0x4d, 0x00, 0x90, 0x90, 0x90, 0x90,
-    0x56, 0x57, 0x50, 0x8b, 0x44, 0x24, 0x14, 0x8d, 0x0c, 0x80,
+    0xff, 0x25, 0x34, 0x39, 0x4d, 0x00, 0x90, 0x90, 0x90, 0x90, 0x56, 0x57, 0x50, 0x8b, 0x44, 0x24, 0x14, 0x8d, 0x0c, 0x80,
 };
 
-static void DigestToHex(char *szOut, const BYTE *pDigest)
+static void DigestToHex(char* szOut, const BYTE* pDigest)
 {
     static const char szHex[] = "0123456789ABCDEF";
     for (int i = 0; i < 20; i++)
@@ -94,10 +89,10 @@ static void DigestToHex(char *szOut, const BYTE *pDigest)
     szOut[40] = 0;
 }
 
-static void Sha1WordSwapped(const char *szText, BYTE *pOut)
+static void Sha1WordSwapped(const char* szText, BYTE* pOut)
 {
     CSHA1 sha1;
-    sha1.Update((unsigned char *)szText, (unsigned int)strlen(szText));
+    sha1.Update((unsigned char*)szText, (unsigned int)strlen(szText));
     sha1.Final();
     BYTE hash[20];
     sha1.GetHash(hash);
@@ -105,7 +100,7 @@ static void Sha1WordSwapped(const char *szText, BYTE *pOut)
         pOut[i] = hash[(i & ~3) + 3 - (i & 3)];
 }
 
-static void GenerateAuthKey(char *szOut, const char *szChallenge)
+static void GenerateAuthKey(char* szOut, const char* szChallenge)
 {
     static const BYTE byteGroupKeys[4] = {0x2f, 0x45, 0x6f, 0xdb};
     BYTE result[20];
@@ -120,7 +115,7 @@ static void GenerateAuthKey(char *szOut, const char *szChallenge)
     DigestToHex(szOut, result);
 }
 
-static void GenerateGpci(char (&szOut)[101], const char *szSeed, DWORD dwFactor)
+static void GenerateGpci(char (&szOut)[101], const char* szSeed, DWORD dwFactor)
 {
     BYTE t[20];
     Sha1WordSwapped(szSeed, t);
@@ -148,7 +143,7 @@ static void GenerateGpci(char (&szOut)[101], const char *szSeed, DWORD dwFactor)
     }
 
     static const char szHex[] = "0123456789ABCDEF";
-    char *p = szOut;
+    char* p = szOut;
     bool bStarted = false;
     for (int i = 0; i < 24; i++)
     {
@@ -167,7 +162,7 @@ static void GenerateGpci(char (&szOut)[101], const char *szSeed, DWORD dwFactor)
     *p = 0;
 }
 
-static void SetDefaultSettings(NETGAME_SETTINGS *s)
+static void SetDefaultSettings(NETGAME_SETTINGS* s)
 {
     memset(s, 0, sizeof(*s));
     s->bNameTagLOS = true;
@@ -184,7 +179,7 @@ static void SetDefaultSettings(NETGAME_SETTINGS *s)
     s->fWorldBoundaries[3] = -20000.0f;
 }
 
-CNetGame::CNetGame(const char *szHostOrIp, int iPort, const char *szPlayerName, const char *szPass)
+CNetGame::CNetGame(const char* szHostOrIp, int iPort, const char* szPlayerName, const char* szPass)
 {
     CCarMod::ms_EventHandler = NetCarModEvent;
     SetDefaultSettings(&m_Settings);
@@ -271,7 +266,7 @@ void CNetGame::InitPools()
     m_pActorPool = new CActorPool();
 }
 
-void CNetGame::SetHostName(const char *szName)
+void CNetGame::SetHostName(const char* szName)
 {
     strncpy_s(m_szHostName, szName, _TRUNCATE);
 }
@@ -308,7 +303,7 @@ void CNetGame::ProcessGameStuff()
     // with enter/exits disabled the shop loaded by the last one is dropped once the ped is out
     if (m_Settings.bDisableEnterExits)
     {
-        CPlayerPed *pLocalPed = GetLocalPed();
+        CPlayerPed* pLocalPed = GetLocalPed();
         if (pLocalPed && !pLocalPed->m_pLastEntryExit && strlen(CShopping::GetShopLoaded()))
             CShopping::LoadShop("");
     }
@@ -355,7 +350,7 @@ void CNetGame::UpdateNetwork()
 {
     if (!m_pRakClient)
         return;
-    Packet *p;
+    Packet* p;
     while ((p = m_pRakClient->Receive()) != nullptr)
     {
         BYTE id = p->data[0];
@@ -363,65 +358,65 @@ void CNetGame::UpdateNetwork()
             id = p->data[5];
         switch (id)
         {
-        case ID_NET_AUTH_KEY:
-            Packet_AuthKey(p);
-            break;
-        case ID_CONNECTION_ATTEMPT_FAILED:
-            if (pChatWindow)
-                pChatWindow->AddDebugMessage("The server didn't respond. Retrying..");
-            m_iGameState = GAMESTATE_WAIT_CONNECT;
-            break;
-        case ID_NO_FREE_INCOMING_CONNECTIONS:
-            if (pChatWindow)
-                pChatWindow->AddDebugMessage("The server is full. Retrying...");
-            m_iGameState = GAMESTATE_WAIT_CONNECT;
-            break;
-        case ID_DISCONNECTION_NOTIFICATION:
-            Packet_DisconnectionNotification(p);
-            break;
-        case ID_CONNECTION_LOST:
-            Packet_ConnectionLost(p);
-            break;
-        case ID_CONNECTION_REQUEST_ACCEPTED:
-            Packet_ConnectionSucceeded(p);
-            break;
-        case ID_INITIALIZE_ENCRYPTION:
-            if (pChatWindow)
-                pChatWindow->AddDebugMessage("Failed to initialize encryption.");
-            break;
-        case ID_CONNECTION_BANNED:
-            if (pChatWindow)
-                pChatWindow->AddDebugMessage("You are banned from this server.");
-            break;
-        case ID_INVALID_PASSWORD:
-            if (pChatWindow)
-                pChatWindow->AddDebugMessage("Wrong server password.");
-            m_pRakClient->Disconnect(0, 0);
-            break;
-        case ID_NET_VEHICLE_SYNC:
-            Packet_VehicleSync(p);
-            break;
-        case ID_NET_AIM_SYNC:
-            Packet_AimSync(p);
-            break;
-        case ID_NET_BULLET_SYNC:
-            Packet_BulletSync(p);
-            break;
-        case ID_NET_PLAYER_SYNC:
-            Packet_PlayerSync(p);
-            break;
-        case ID_NET_MARKERS_SYNC:
-            Packet_MarkersSync(p);
-            break;
-        case ID_NET_UNOCCUPIED_SYNC:
-            Packet_UnoccupiedSync(p);
-            break;
-        case ID_NET_TRAILER_SYNC:
-            Packet_TrailerSync(p);
-            break;
-        case ID_NET_PASSENGER_SYNC:
-            Packet_PassengerSync(p);
-            break;
+            case ID_NET_AUTH_KEY:
+                Packet_AuthKey(p);
+                break;
+            case ID_CONNECTION_ATTEMPT_FAILED:
+                if (pChatWindow)
+                    pChatWindow->AddDebugMessage("The server didn't respond. Retrying..");
+                m_iGameState = GAMESTATE_WAIT_CONNECT;
+                break;
+            case ID_NO_FREE_INCOMING_CONNECTIONS:
+                if (pChatWindow)
+                    pChatWindow->AddDebugMessage("The server is full. Retrying...");
+                m_iGameState = GAMESTATE_WAIT_CONNECT;
+                break;
+            case ID_DISCONNECTION_NOTIFICATION:
+                Packet_DisconnectionNotification(p);
+                break;
+            case ID_CONNECTION_LOST:
+                Packet_ConnectionLost(p);
+                break;
+            case ID_CONNECTION_REQUEST_ACCEPTED:
+                Packet_ConnectionSucceeded(p);
+                break;
+            case ID_INITIALIZE_ENCRYPTION:
+                if (pChatWindow)
+                    pChatWindow->AddDebugMessage("Failed to initialize encryption.");
+                break;
+            case ID_CONNECTION_BANNED:
+                if (pChatWindow)
+                    pChatWindow->AddDebugMessage("You are banned from this server.");
+                break;
+            case ID_INVALID_PASSWORD:
+                if (pChatWindow)
+                    pChatWindow->AddDebugMessage("Wrong server password.");
+                m_pRakClient->Disconnect(0, 0);
+                break;
+            case ID_NET_VEHICLE_SYNC:
+                Packet_VehicleSync(p);
+                break;
+            case ID_NET_AIM_SYNC:
+                Packet_AimSync(p);
+                break;
+            case ID_NET_BULLET_SYNC:
+                Packet_BulletSync(p);
+                break;
+            case ID_NET_PLAYER_SYNC:
+                Packet_PlayerSync(p);
+                break;
+            case ID_NET_MARKERS_SYNC:
+                Packet_MarkersSync(p);
+                break;
+            case ID_NET_UNOCCUPIED_SYNC:
+                Packet_UnoccupiedSync(p);
+                break;
+            case ID_NET_TRAILER_SYNC:
+                Packet_TrailerSync(p);
+                break;
+            case ID_NET_PASSENGER_SYNC:
+                Packet_PassengerSync(p);
+                break;
         }
         m_pRakClient->DeallocatePacket(p);
         if (!m_pRakClient)
@@ -429,7 +424,7 @@ void CNetGame::UpdateNetwork()
     }
 }
 
-void CNetGame::Packet_AuthKey(Packet *p)
+void CNetGame::Packet_AuthKey(Packet* p)
 {
     if (m_iGameState < GAMESTATE_WAIT_CONNECT || m_iGameState > GAMESTATE_AWAIT_JOIN)
         return;
@@ -454,7 +449,7 @@ void CNetGame::Packet_AuthKey(Packet *p)
     m_pRakClient->Send(&bsOut, SYSTEM_PRIORITY, RELIABLE, 0);
 }
 
-void CNetGame::Packet_ConnectionSucceeded(Packet *p)
+void CNetGame::Packet_ConnectionSucceeded(Packet* p)
 {
     RakNet::BitStream bsIn(p->data, p->length, true);
     BYTE byteId = 0;
@@ -472,10 +467,10 @@ void CNetGame::Packet_ConnectionSucceeded(Packet *p)
     m_iGameState = GAMESTATE_AWAIT_JOIN;
     m_pPlayerPool->SetLocalPlayerID(wPlayerID);
 
-    const char *szName = m_pPlayerPool->GetLocalPlayerName();
+    const char* szName = m_pPlayerPool->GetLocalPlayerName();
     char szGpci[101] = {0};
     // sa-mp seeds with the user files path from its 5th char (0xc9236c)
-    const char *szUserDir = InitUserDirectories();
+    const char* szUserDir = InitUserDirectories();
     GenerateGpci(szGpci, strlen(szUserDir) > 4 ? szUserDir + 4 : szUserDir, 1001);
 
     RakNet::BitStream bsOut;
@@ -495,7 +490,7 @@ void CNetGame::Packet_ConnectionSucceeded(Packet *p)
     m_pRakClient->RPC(&iRPC_ClientJoin, &bsOut, HIGH_PRIORITY, RELIABLE, 0, false);
 }
 
-void CNetGame::Packet_ConnectionLost(Packet *p)
+void CNetGame::Packet_ConnectionLost(Packet* p)
 {
     (void)p;
     m_pRakClient->Disconnect(0, 0);
@@ -509,7 +504,7 @@ void CNetGame::Packet_ConnectionLost(Packet *p)
     m_iGameState = GAMESTATE_WAIT_CONNECT;
 }
 
-void CNetGame::Packet_DisconnectionNotification(Packet *p)
+void CNetGame::Packet_DisconnectionNotification(Packet* p)
 {
     (void)p;
     if (pChatWindow)
@@ -519,12 +514,12 @@ void CNetGame::Packet_DisconnectionNotification(Packet *p)
 }
 
 // compressed sync reads shared by onfoot and incar
-static void ReadQuat(RakNet::BitStream *bs, CGameQuaternion *q)
+static void ReadQuat(RakNet::BitStream* bs, CGameQuaternion* q)
 {
     NetReadNormQuat(bs, q);
 }
 
-static void ReadHealthArmour(RakNet::BitStream *bs, BYTE *pHealth, BYTE *pArmour)
+static void ReadHealthArmour(RakNet::BitStream* bs, BYTE* pHealth, BYTE* pArmour)
 {
     BYTE byteHA = 0;
     bs->Read(byteHA);
@@ -533,7 +528,7 @@ static void ReadHealthArmour(RakNet::BitStream *bs, BYTE *pHealth, BYTE *pArmour
     *pHealth = h == 15 ? 100 : h * 7;
 }
 
-void CNetGame::Packet_PlayerSync(Packet *p)
+void CNetGame::Packet_PlayerSync(Packet* p)
 {
     if (m_iGameState != GAMESTATE_CONNECTED)
         return;
@@ -559,7 +554,7 @@ void CNetGame::Packet_PlayerSync(Packet *p)
     if (bPresent)
         bs.Read(ofSync.udAnalog);
     bs.Read(ofSync.wKeys);
-    bs.Read((char *)&ofSync.vecPos, sizeof(CVector));
+    bs.Read((char*)&ofSync.vecPos, sizeof(CVector));
     ReadQuat(&bs, &ofSync.quat);
     ReadHealthArmour(&bs, &ofSync.byteHealth, &ofSync.byteArmour);
     BYTE byteWeapon = 0;
@@ -571,7 +566,7 @@ void CNetGame::Packet_PlayerSync(Packet *p)
     if (bPresent)
     {
         bs.Read(ofSync.wSurfInfo);
-        bs.Read((char *)&ofSync.vecSurfOffsets, sizeof(CVector));
+        bs.Read((char*)&ofSync.vecSurfOffsets, sizeof(CVector));
     }
     else
         ofSync.wSurfInfo = INVALID_VEHICLE_ID;
@@ -579,12 +574,12 @@ void CNetGame::Packet_PlayerSync(Packet *p)
     if (bPresent)
         bs.Read(ofSync.iCurrentAnimationID);
 
-    CRemotePlayer *pRemote = m_pPlayerPool->GetAt(wPlayerID);
+    CRemotePlayer* pRemote = m_pPlayerPool->GetAt(wPlayerID);
     if (pRemote)
         pRemote->StoreSyncData(&ofSync, dwTime);
 }
 
-void CNetGame::Packet_VehicleSync(Packet *p)
+void CNetGame::Packet_VehicleSync(Packet* p)
 {
     if (m_iGameState != GAMESTATE_CONNECTED)
         return;
@@ -608,7 +603,7 @@ void CNetGame::Packet_VehicleSync(Packet *p)
     bs.Read(icSync.udAnalog);
     bs.Read(icSync.wKeys);
     ReadQuat(&bs, &icSync.quat);
-    bs.Read((char *)&icSync.vecPos, sizeof(CVector));
+    bs.Read((char*)&icSync.vecPos, sizeof(CVector));
     NetReadVector(&bs, &icSync.vecMoveSpeed);
     bs.Read(wVehicleHealth);
     icSync.fCarHealth = (float)wVehicleHealth;
@@ -629,12 +624,12 @@ void CNetGame::Packet_VehicleSync(Packet *p)
     if (bPresent)
         bs.Read(icSync.TrailerID);
 
-    CRemotePlayer *pRemote = m_pPlayerPool->GetAt(wPlayerID);
+    CRemotePlayer* pRemote = m_pPlayerPool->GetAt(wPlayerID);
     if (pRemote)
         pRemote->StoreInCarSyncData(&icSync, dwTime);
 }
 
-void CNetGame::Packet_PassengerSync(Packet *p)
+void CNetGame::Packet_PassengerSync(Packet* p)
 {
     if (m_iGameState != GAMESTATE_CONNECTED)
         return;
@@ -644,13 +639,13 @@ void CNetGame::Packet_PassengerSync(Packet *p)
     WORD wPlayerID = 0;
     bs.Read(byteId);
     bs.Read(wPlayerID);
-    bs.Read((char *)&psSync, sizeof(psSync));
-    CRemotePlayer *pRemote = m_pPlayerPool->GetAt(wPlayerID);
+    bs.Read((char*)&psSync, sizeof(psSync));
+    CRemotePlayer* pRemote = m_pPlayerPool->GetAt(wPlayerID);
     if (pRemote)
         pRemote->StorePassengerSyncData(&psSync);
 }
 
-void CNetGame::Packet_AimSync(Packet *p)
+void CNetGame::Packet_AimSync(Packet* p)
 {
     if (m_iGameState != GAMESTATE_CONNECTED)
         return;
@@ -660,13 +655,13 @@ void CNetGame::Packet_AimSync(Packet *p)
     WORD wPlayerID = 0;
     bs.Read(byteId);
     bs.Read(wPlayerID);
-    bs.Read((char *)&aimSync, sizeof(aimSync));
-    CRemotePlayer *pRemote = m_pPlayerPool->GetAt(wPlayerID);
+    bs.Read((char*)&aimSync, sizeof(aimSync));
+    CRemotePlayer* pRemote = m_pPlayerPool->GetAt(wPlayerID);
     if (pRemote)
         pRemote->StoreAimSyncData(&aimSync);
 }
 
-void CNetGame::Packet_BulletSync(Packet *p)
+void CNetGame::Packet_BulletSync(Packet* p)
 {
     if (m_iGameState != GAMESTATE_CONNECTED)
         return;
@@ -676,15 +671,15 @@ void CNetGame::Packet_BulletSync(Packet *p)
     WORD wPlayerID = 0;
     bs.Read(byteId);
     bs.Read(wPlayerID);
-    bs.Read((char *)&btSync, sizeof(btSync));
+    bs.Read((char*)&btSync, sizeof(btSync));
     if (!m_pPlayerPool->GetSlotState(wPlayerID))
         return;
-    CRemotePlayer *pRemote = m_pPlayerPool->GetAt(wPlayerID);
+    CRemotePlayer* pRemote = m_pPlayerPool->GetAt(wPlayerID);
     if (pRemote)
         pRemote->StoreBulletSyncData(&btSync);
 }
 
-void CNetGame::Packet_UnoccupiedSync(Packet *p)
+void CNetGame::Packet_UnoccupiedSync(Packet* p)
 {
     if (m_iGameState != GAMESTATE_CONNECTED)
         return;
@@ -695,13 +690,13 @@ void CNetGame::Packet_UnoccupiedSync(Packet *p)
     WORD wPlayerID = 0;
     bs.Read(byteId);
     bs.Read(wPlayerID);
-    bs.Read((char *)&unocSync, sizeof(unocSync));
-    CRemotePlayer *pRemote = m_pPlayerPool->GetAt(wPlayerID);
+    bs.Read((char*)&unocSync, sizeof(unocSync));
+    CRemotePlayer* pRemote = m_pPlayerPool->GetAt(wPlayerID);
     if (pRemote)
         pRemote->StoreUnoccupiedSyncData(&unocSync);
 }
 
-void CNetGame::Packet_TrailerSync(Packet *p)
+void CNetGame::Packet_TrailerSync(Packet* p)
 {
     if (m_iGameState != GAMESTATE_CONNECTED)
         return;
@@ -711,13 +706,13 @@ void CNetGame::Packet_TrailerSync(Packet *p)
     WORD wPlayerID = 0;
     bs.Read(byteId);
     bs.Read(wPlayerID);
-    bs.Read((char *)&trSync, sizeof(trSync));
-    CRemotePlayer *pRemote = m_pPlayerPool->GetAt(wPlayerID);
+    bs.Read((char*)&trSync, sizeof(trSync));
+    CRemotePlayer* pRemote = m_pPlayerPool->GetAt(wPlayerID);
     if (pRemote)
         pRemote->StoreTrailerSyncData(&trSync);
 }
 
-void CNetGame::Packet_MarkersSync(Packet *p)
+void CNetGame::Packet_MarkersSync(Packet* p)
 {
     if (m_iGameState != GAMESTATE_CONNECTED)
         return;
@@ -741,7 +736,7 @@ void CNetGame::Packet_MarkersSync(Packet *p)
         }
         if (m_pPlayerPool->GetSlotState(wPlayerID))
         {
-            CRemotePlayer *pRemote = m_pPlayerPool->GetAt(wPlayerID);
+            CRemotePlayer* pRemote = m_pPlayerPool->GetAt(wPlayerID);
             if (!pRemote)
                 continue;
             if (bActive)
@@ -766,7 +761,7 @@ void CNetGame::Connect()
 
 void CNetGame::SpawnScreen()
 {
-    CPlayerPed *pPed = GetLocalPed();
+    CPlayerPed* pPed = GetLocalPed();
     if (pPed)
     {
         if (pPed->m_nPedFlags.bInVehicle && pPed->m_pMyVehicle)
@@ -784,7 +779,7 @@ void CNetGame::ShutdownForGameModeRestart()
 {
     for (int i = 0; i < MAX_PLAYERS; i++)
     {
-        CRemotePlayer *pRemote = m_pPlayerPool->GetAt((WORD)i);
+        CRemotePlayer* pRemote = m_pPlayerPool->GetAt((WORD)i);
         if (pRemote)
         {
             pRemote->SetTeam(255);
@@ -792,7 +787,7 @@ void CNetGame::ShutdownForGameModeRestart()
             pRemote->ResetAllSyncAttributes();
         }
     }
-    CLocalPlayer *pLocal = m_pPlayerPool->GetLocalPlayer();
+    CLocalPlayer* pLocal = m_pPlayerPool->GetLocalPlayer();
     pLocal->ResetData();
     pLocal->ToggleSpectating(false);
     m_iGameState = GAMESTATE_RESTARTING;
@@ -815,7 +810,7 @@ void CNetGame::ShutdownForGameModeRestart()
     CHud::bScriptDontDisplayAreaName = true;
     FindPlayerWanted()->SetWantedLevel(0);
 
-    CPlayerPed *pPed = GetLocalPed();
+    CPlayerPed* pPed = GetLocalPed();
     if (pPed)
     {
         pPed->SetAreaCode(0);
@@ -844,19 +839,46 @@ void CNetGame::ShutdownForGameModeRestart()
         pChatWindow->AddInfoMessage("The server is restarting..");
 }
 
-#define RESET_POOL(member, type) \
-    delete member;               \
+#define RESET_POOL(member, type)                                                                                                                                                   \
+    delete member;                                                                                                                                                                 \
     member = new type()
 
-void CNetGame::ResetPlayerPool() { RESET_POOL(m_pPlayerPool, CPlayerPool); }
-void CNetGame::ResetVehiclePool() { RESET_POOL(m_pVehiclePool, CNetVehiclePool); }
-void CNetGame::ResetObjectPool() { RESET_POOL(m_pObjectPool, CNetObjectPool); }
-void CNetGame::ResetPickupPool() { RESET_POOL(m_pPickupPool, CPickupPool); }
-void CNetGame::ResetMenuPool() { RESET_POOL(m_pMenuPool, CMenuPool); }
-void CNetGame::ResetTextDrawPool() { RESET_POOL(m_pTextDrawPool, CTextDrawPool); }
-void CNetGame::ResetGangZonePool() { RESET_POOL(m_pGangZonePool, CGangZonePool); }
-void CNetGame::ResetLabelPool() { RESET_POOL(m_pLabelPool, CLabelPool); }
-void CNetGame::ResetActorPool() { RESET_POOL(m_pActorPool, CActorPool); }
+void CNetGame::ResetPlayerPool()
+{
+    RESET_POOL(m_pPlayerPool, CPlayerPool);
+}
+void CNetGame::ResetVehiclePool()
+{
+    RESET_POOL(m_pVehiclePool, CNetVehiclePool);
+}
+void CNetGame::ResetObjectPool()
+{
+    RESET_POOL(m_pObjectPool, CNetObjectPool);
+}
+void CNetGame::ResetPickupPool()
+{
+    RESET_POOL(m_pPickupPool, CPickupPool);
+}
+void CNetGame::ResetMenuPool()
+{
+    RESET_POOL(m_pMenuPool, CMenuPool);
+}
+void CNetGame::ResetTextDrawPool()
+{
+    RESET_POOL(m_pTextDrawPool, CTextDrawPool);
+}
+void CNetGame::ResetGangZonePool()
+{
+    RESET_POOL(m_pGangZonePool, CGangZonePool);
+}
+void CNetGame::ResetLabelPool()
+{
+    RESET_POOL(m_pLabelPool, CLabelPool);
+}
+void CNetGame::ResetActorPool()
+{
+    RESET_POOL(m_pActorPool, CActorPool);
+}
 
 // as COMMAND_REMOVE_BLIP
 void CNetGame::ResetMapIcons()
@@ -884,18 +906,18 @@ void CNetGame::SetMapIcon(BYTE byteIndex, float fX, float fY, float fZ, BYTE byt
     int iBlip;
     switch (iStyle)
     {
-    case 1:
-        iBlip = CRadar::SetCoordBlip(BLIPTYPE_COORDS, vecPos, 5, BLIPDISPLAY_BOTH, nullptr);
-        break;
-    case 2:
-        iBlip = CRadar::SetShortRangeCoordBlip(BLIPTYPE_CONTACT, vecPos, 2, BLIPDISPLAY_BOTH, nullptr);
-        break;
-    case 3:
-        iBlip = CRadar::SetCoordBlip(BLIPTYPE_CONTACT, vecPos, 2, BLIPDISPLAY_BOTH, nullptr);
-        break;
-    default:
-        iBlip = CRadar::SetShortRangeCoordBlip(BLIPTYPE_COORDS, vecPos, 5, BLIPDISPLAY_BOTH, nullptr);
-        break;
+        case 1:
+            iBlip = CRadar::SetCoordBlip(BLIPTYPE_COORDS, vecPos, 5, BLIPDISPLAY_BOTH, nullptr);
+            break;
+        case 2:
+            iBlip = CRadar::SetShortRangeCoordBlip(BLIPTYPE_CONTACT, vecPos, 2, BLIPDISPLAY_BOTH, nullptr);
+            break;
+        case 3:
+            iBlip = CRadar::SetCoordBlip(BLIPTYPE_CONTACT, vecPos, 2, BLIPDISPLAY_BOTH, nullptr);
+            break;
+        default:
+            iBlip = CRadar::SetShortRangeCoordBlip(BLIPTYPE_COORDS, vecPos, 5, BLIPDISPLAY_BOTH, nullptr);
+            break;
     }
     CRadar::SetBlipSprite(iBlip, byteIcon);
     if (byteIcon == 0)
@@ -928,7 +950,7 @@ void CNetGame::ToggleNameTagStatus()
 
 // bitstream helpers
 
-void NetReadNormQuat(RakNet::BitStream *bs, CGameQuaternion *q)
+void NetReadNormQuat(RakNet::BitStream* bs, CGameQuaternion* q)
 {
     bool bW, bX, bY, bZ;
     unsigned short cx = 0, cy = 0, cz = 0;
@@ -956,7 +978,7 @@ void NetReadNormQuat(RakNet::BitStream *bs, CGameQuaternion *q)
         q->w = -q->w;
 }
 
-void NetWriteNormQuat(RakNet::BitStream *bs, const CGameQuaternion *q)
+void NetWriteNormQuat(RakNet::BitStream* bs, const CGameQuaternion* q)
 {
     bs->Write(q->w < 0.0f);
     bs->Write(q->x < 0.0f);
@@ -967,7 +989,7 @@ void NetWriteNormQuat(RakNet::BitStream *bs, const CGameQuaternion *q)
     bs->Write((unsigned short)(fabsf(q->z) * 65535.0f));
 }
 
-void NetReadVector(RakNet::BitStream *bs, CVector *v)
+void NetReadVector(RakNet::BitStream* bs, CVector* v)
 {
     float fMagnitude = 0.0f;
     bs->Read(fMagnitude);
@@ -986,7 +1008,7 @@ void NetReadVector(RakNet::BitStream *bs, CVector *v)
     v->z = ((float)cz * (1.0f / 32767.5f) - 1.0f) * fMagnitude;
 }
 
-void NetWriteVector(RakNet::BitStream *bs, const CVector *v)
+void NetWriteVector(RakNet::BitStream* bs, const CVector* v)
 {
     float fMagnitude = sqrtf(v->x * v->x + v->y * v->y + v->z * v->z);
     bs->Write(fMagnitude);
@@ -999,19 +1021,19 @@ void NetWriteVector(RakNet::BitStream *bs, const CVector *v)
 
 // gui input box entry points
 
-void NetSendChat(const char *szText)
+void NetSendChat(const char* szText)
 {
     if (pNetGame && pNetGame->GetPlayerPool() && pNetGame->GetPlayerPool()->GetLocalPlayer())
         pNetGame->GetPlayerPool()->GetLocalPlayer()->Say(szText);
 }
 
-void NetSendCommand(const char *szCommand)
+void NetSendCommand(const char* szCommand)
 {
     if (pNetGame && pNetGame->GetPlayerPool() && pNetGame->GetPlayerPool()->GetLocalPlayer())
         pNetGame->GetPlayerPool()->GetLocalPlayer()->SendCommand(szCommand);
 }
 
-void NetSendRcon(const char *szCommand)
+void NetSendRcon(const char* szCommand)
 {
     if (!pNetGame || !pNetGame->GetRakClient())
         return;
@@ -1037,10 +1059,10 @@ struct NetLaunchArgs
     int iPort = 7777;
 };
 
-static void ReadCommandLine(NetLaunchArgs &args)
+static void ReadCommandLine(NetLaunchArgs& args)
 {
     int argc = 0;
-    LPWSTR *argv = CommandLineToArgvW(GetCommandLineW(), &argc);
+    LPWSTR* argv = CommandLineToArgvW(GetCommandLineW(), &argc);
     if (!argv)
         return;
     for (int i = 1; i < argc; i++)
@@ -1059,20 +1081,20 @@ static void ReadCommandLine(NetLaunchArgs &args)
         WideCharToMultiByte(CP_ACP, 0, argv[i + 1], -1, szValue, sizeof(szValue), nullptr, nullptr);
         switch (argv[i][1])
         {
-        case L'h':
-            strcpy_s(args.szHost, szValue);
-            break;
-        case L'p':
-            args.iPort = atoi(szValue);
-            break;
-        case L'n':
-            strncpy_s(args.szName, szValue, _TRUNCATE);
-            break;
-        case L'z':
-            strcpy_s(args.szPass, szValue);
-            break;
-        default:
-            continue;
+            case L'h':
+                strcpy_s(args.szHost, szValue);
+                break;
+            case L'p':
+                args.iPort = atoi(szValue);
+                break;
+            case L'n':
+                strncpy_s(args.szName, szValue, _TRUNCATE);
+                break;
+            case L'z':
+                strcpy_s(args.szPass, szValue);
+                break;
+            default:
+                continue;
         }
         i++;
     }
@@ -1098,13 +1120,12 @@ bool NetHook_UsePlayerPedAnims()
 
 bool NetCheckClientFiles()
 {
-    static const char *s_aszFiles[] = {
-        "sampgui.png", "mouse.png", "gtaweap3.ttf", "sampaux3.ttf", "samp.saa",
-        "SAMP/SAMP.img", "SAMP/SAMPCOL.img", "SAMP/SAMP.ide", "SAMP/SAMP.ipl",
-        "SAMP/CUSTOM.ide", "SAMP/custom.img", "SAMP/blanktex.txd", "SAMP/samaps.txd",
+    static const char* s_aszFiles[] = {
+        "sampgui.png",   "mouse.png",     "gtaweap3.ttf",    "sampaux3.ttf",    "samp.saa",          "SAMP/SAMP.img",   "SAMP/SAMPCOL.img",
+        "SAMP/SAMP.ide", "SAMP/SAMP.ipl", "SAMP/CUSTOM.ide", "SAMP/custom.img", "SAMP/blanktex.txd", "SAMP/samaps.txd",
     };
     char szMissing[512] = "";
-    for (const char *szFile : s_aszFiles)
+    for (const char* szFile : s_aszFiles)
     {
         if (GetFileAttributesA(szFile) != INVALID_FILE_ATTRIBUTES)
             continue;
@@ -1167,16 +1188,16 @@ void NetGameShutdown()
     GuiShutdown();
 }
 
-void NetGetStatisticsString(char *buffer, int size)
+void NetGetStatisticsString(char* buffer, int size)
 {
     if (size <= 0)
         return;
     buffer[0] = 0;
-    RakClientInterface *pRak = pNetGame ? pNetGame->GetRakClient() : nullptr;
+    RakClientInterface* pRak = pNetGame ? pNetGame->GetRakClient() : nullptr;
     // sa-mp's CNetStats::Draw skips the stats until connected
     if (!pRak || !pRak->IsConnected())
         return;
-    RakNetStatisticsStruct *pStats = pRak->GetStatistics();
+    RakNetStatisticsStruct* pStats = pRak->GetStatistics();
     if (!pStats)
         return;
     // StatisticsToString has no size parameter, verbosity 1 stays well under 2k
@@ -1187,7 +1208,7 @@ void NetGetStatisticsString(char *buffer, int size)
 
 // gui callbacks, each sends its rpc
 
-static void GuiDialogResponse(WORD wDialogID, BYTE byteButton, WORD wListItem, const char *szInput)
+static void GuiDialogResponse(WORD wDialogID, BYTE byteButton, WORD wListItem, const char* szInput)
 {
     if (!pNetGame || !pNetGame->GetRakClient())
         return;
@@ -1229,8 +1250,7 @@ static void GuiClickTextDraw(WORD wTextDrawID)
 // sa-mp's Present hook: right click in the pause menu while a waypoint exists sends the waypoint, ground z + 2
 static void NetProcessMapClick()
 {
-    if (!FrontEndMenuManager.m_field5c || !pNetGame || !FrontEndMenuManager.m_field2c ||
-        !(GetAsyncKeyState(VK_RBUTTON) & 1))
+    if (!FrontEndMenuManager.m_field5c || !pNetGame || !FrontEndMenuManager.m_field2c || !(GetAsyncKeyState(VK_RBUTTON) & 1))
         return;
     // sa-mp tests 0xba8298, DrawStandardMenus's static background kind that is 0 only on the map screen
     // (and pc's screen 0x26, which this menu has not got)
@@ -1240,9 +1260,9 @@ static void NetProcessMapClick()
     int iFound = -1;
     for (int i = 1; i < NUM_RADAR_TRACES; i++)
     {
-        const sRadarTrace &t = CRadar::ms_RadarTrace[i];
-        if (t.bBright && t.bTrackingBlip && !t.bShortRange && !t.bFriendly && !t.bBlipRemain && !t.bBlipFade &&
-            !t.nCoordBlipAppearance && t.nBlipDisplayFlag == BLIPDISPLAY_BLIPONLY && t.BlipType == BLIPTYPE_COORDS)
+        const sRadarTrace& t = CRadar::ms_RadarTrace[i];
+        if (t.bBright && t.bTrackingBlip && !t.bShortRange && !t.bFriendly && !t.bBlipRemain && !t.bBlipFade && !t.nCoordBlipAppearance &&
+            t.nBlipDisplayFlag == BLIPDISPLAY_BLIPONLY && t.BlipType == BLIPTYPE_COORDS)
             iFound = i;
     }
     // sa-mp sends uninitialised coordinates when nothing matches, we send nothing

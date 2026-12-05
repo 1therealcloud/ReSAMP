@@ -1,11 +1,12 @@
 // Partial: declarations are added as decompiled units need them.
 #pragma once
 
-#include <rwplcore.h>
-#include "FurnitureManager.h"
 #include "../Control/pathfind.h"
 #include "../Core/dma.h"
 #include "../Renderer/2DEffect.h"
+#include "FurnitureManager.h"
+
+#include <rwplcore.h>
 
 class CEntity;
 
@@ -13,24 +14,24 @@ class CVector;
 class InteriorGroup_c;
 
 // an interior's tile grid (m_tiles: 30 by 30 at most), and its goto points and exit points
-#define MAX_INTERIOR_TILES 30  // real name unknown
-#define MAX_INTERIOR_GOTO_PTS 16  // real name unknown
+#define MAX_INTERIOR_TILES 30    // real name unknown
+#define MAX_INTERIOR_GOTO_PTS 16 // real name unknown
 #define MAX_INTERIOR_EXIT_PTS 8  // real name unknown
 
 // Android's names (its Interior.h)
 // The statuses of Interior_c::m_tiles (SetTilesStatus, GetTileStatus). Not in the DWARF: names ours, from their uses
 // (unconfirmed). Nothing sets 1.
 #define TILE_EMPTY 0
-#define TILE_RESERVED 2  // kept free of furniture: corners, beside beds, rugs and the items left on the floor
-#define TILE_ROUTE 3  // the walkway the furnishing leaves, where the goto points go
-#define TILE_GOTO_PT 4  // a goto point's tile (AddGotoPt)
-#define TILE_FURNITURE 5  // under a piece of furniture
-#define TILE_TALL_FURNITURE 6  // under a tall one (Furniture_c::m_isTall)
-#define TILE_DOORWAY 7  // in front of the door
-#define TILE_DOOR 8  // a door in a side wall (CInteriorAttr's door ranges)
-#define TILE_WINDOW 9  // a window (CInteriorAttr's window ranges): furniture that fits may stand there
-#define TILE_FURNITURE_ON_WINDOW 10  // furniture placed on a window tile
-#define TILE_NOGO 11  // CInteriorAttr's no-go areas
+#define TILE_RESERVED 2             // kept free of furniture: corners, beside beds, rugs and the items left on the floor
+#define TILE_ROUTE 3                // the walkway the furnishing leaves, where the goto points go
+#define TILE_GOTO_PT 4              // a goto point's tile (AddGotoPt)
+#define TILE_FURNITURE 5            // under a piece of furniture
+#define TILE_TALL_FURNITURE 6       // under a tall one (Furniture_c::m_isTall)
+#define TILE_DOORWAY 7              // in front of the door
+#define TILE_DOOR 8                 // a door in a side wall (CInteriorAttr's door ranges)
+#define TILE_WINDOW 9               // a window (CInteriorAttr's window ranges): furniture that fits may stand there
+#define TILE_FURNITURE_ON_WINDOW 10 // furniture placed on a window tile
+#define TILE_NOGO 11                // CInteriorAttr's no-go areas
 
 typedef struct
 {
@@ -55,9 +56,9 @@ class Interior_c : public ListItem_c
 
 public:
     int32 m_id;
-    InteriorGroup_c *m_pInteriorGroup;
+    InteriorGroup_c* m_pInteriorGroup;
     int32 m_areaCode;
-    CInteriorAttr *m_box;
+    CInteriorAttr* m_box;
     RwMatrix m_mat;
     float m_distSq;
     List_c m_furnitureEntityList;
@@ -74,26 +75,25 @@ public:
     int8 m_style2;
     Interior_c();
     ~Interior_c();
-    int32 Init(RwV3d *pos);
+    int32 Init(RwV3d* pos);
     void Exit();
-    FurnitureEntity_c *GetFurnitureEntity(CEntity *pEntity);
-    bool8 GetBoundingBox(FurnitureEntity_c *pFurnitureEntity, CVector *pCorner);
-    void FindBoundingBox(int32 x, int32 y, int32 *minX, int32 *maxX, int32 *minY, int32 *maxY, int32 *tileInfo);
-    bool8 IsPtInside(RwV3d *pos, float widthBias, float depthBias, float heightBias);
+    FurnitureEntity_c* GetFurnitureEntity(CEntity* pEntity);
+    bool8 GetBoundingBox(FurnitureEntity_c* pFurnitureEntity, CVector* pCorner);
+    void FindBoundingBox(int32 x, int32 y, int32* minX, int32* maxX, int32* minY, int32* maxY, int32* tileInfo);
+    bool8 IsPtInside(RwV3d* pos, float widthBias, float depthBias, float heightBias);
+
 private:
-    void CalcMatrix(RwV3d *pos);
+    void CalcMatrix(RwV3d* pos);
     void CalcExitPts();
     bool8 IsVisible();
     void Furnish();
     void Unfurnish();
-    CEntity *PlaceFurniture(Furniture_c *pFurn, int32 x, int32 y, float z, int32 heightInfo, int32 dir, int32 *w,
-                            int32 *d, bool8 force);
-    CEntity *PlaceFurnitureOnWall(int32 interior, int32 subGroup, int32 type, float z, int32 heightInfo, int32 wallId,
-                                  int32 pos, int32 offset, int32 *retWallId, int32 *retPos, int32 *x, int32 *y,
-                                  int32 *w, int32 *d);
-    CEntity *PlaceFurnitureInCorner(int32 interior, int32 subGroup, int32 type, float z, int32 heightInfo, int32 wallId,
-                                    int32 offset, int32 *retWallId, int32 *x, int32 *y, int32 *w, int32 *d);
-    CEntity *PlaceObject(bool8 isStealable, Furniture_c *pFurn, float x, float y, float z, float rot);
+    CEntity* PlaceFurniture(Furniture_c* pFurn, int32 x, int32 y, float z, int32 heightInfo, int32 dir, int32* w, int32* d, bool8 force);
+    CEntity* PlaceFurnitureOnWall(int32 interior, int32 subGroup, int32 type, float z, int32 heightInfo, int32 wallId, int32 pos, int32 offset, int32* retWallId, int32* retPos,
+                                  int32* x, int32* y, int32* w, int32* d);
+    CEntity* PlaceFurnitureInCorner(int32 interior, int32 subGroup, int32 type, float z, int32 heightInfo, int32 wallId, int32 offset, int32* retWallId, int32* x, int32* y,
+                                    int32* w, int32* d);
+    CEntity* PlaceObject(bool8 isStealable, Furniture_c* pFurn, float x, float y, float z, float rot);
     void ResetTiles();
     bool8 CheckTilesEmpty(int32 x, int32 y, int32 w, int32 d, bool8 canPlaceOnWindow);
     void SetTilesStatus(int32 x, int32 y, int32 w, int32 d, int32 status, bool8 force);
@@ -101,9 +101,9 @@ private:
     int32 GetTileStatus(int32 x, int32 y);
     int32 GetNumEmptyTiles(int32 x, int32 y, int32 dir, int32 size);
     int32 FindFirstEmptyTile(int32 x, int32 y, int32 dir);
-    void GetRandomTile(int32 status, int32 *x, int32 *y);
-    void GetTileCentre(float x, float y, RwV3d *centre);
-    bool8 FindEmptyTiles(int32 w, int32 h, int32 *x, int32 *y);
+    void GetRandomTile(int32 status, int32* x, int32* y);
+    void GetTileCentre(float x, float y, RwV3d* centre);
+    bool8 FindEmptyTiles(int32 w, int32 h, int32* x, int32* y);
     void AddGotoPt(int32 tileX, int32 tileY, float offsetX, float offsetY);
     void FurnishShop(int32 subType);
     int32 Shop_PlaceCounter(bool8 onLeft);

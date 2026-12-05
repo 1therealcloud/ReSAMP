@@ -1,19 +1,18 @@
 #include "BoneNode.h"
+
 #include "../Animation/AnimManagerData.h"
 #include "../Animation/RpAnimBlend.h"
 #include "../Maths/Maths.h"
+
 #include <rtslerp.h>
+
 #include <math.h>
 
-BoneNode_c::BoneNode_c()
-{
-}
+BoneNode_c::BoneNode_c() {}
 
-BoneNode_c::~BoneNode_c()
-{
-}
+BoneNode_c::~BoneNode_c() {}
 
-bool8 BoneNode_c::Init(int32 boneTag, RpHAnimBlendInterpFrame *pAnimKeyFrame)
+bool8 BoneNode_c::Init(int32 boneTag, RpHAnimBlendInterpFrame* pAnimKeyFrame)
 {
     m_boneTag = boneTag;
     m_pAnimKeyFrame = pAnimKeyFrame;
@@ -29,7 +28,7 @@ bool8 BoneNode_c::Init(int32 boneTag, RpHAnimBlendInterpFrame *pAnimKeyFrame)
     return true;
 }
 
-void BoneNode_c::AddChild(BoneNode_c *pChildBoneNode)
+void BoneNode_c::AddChild(BoneNode_c* pChildBoneNode)
 {
     pChildBoneNode->m_parent = this;
     m_childList.AddItem(pChildBoneNode);
@@ -82,7 +81,7 @@ void BoneNode_c::ClampLimitsCurrent(bool8 xAxis, bool8 yAxis, bool8 zAxis)
     }
 }
 
-void BoneNode_c::GetLimits(int32 axis, float *min, float *max)
+void BoneNode_c::GetLimits(int32 axis, float* min, float* max)
 {
     if (axis == 0)
     {
@@ -205,7 +204,7 @@ BoneInfo_t BoneNodeManager_c::ms_boneInfos[32] = {
 
 BoneNodeManager_c g_boneNodeMan;
 
-void BoneNode_c::CalcWldMat(RwMatrix *pParentMat)
+void BoneNode_c::CalcWldMat(RwMatrix* pParentMat)
 {
     RwMatrix thisMat;
 
@@ -213,11 +212,11 @@ void BoneNode_c::CalcWldMat(RwMatrix *pParentMat)
     thisMat.pos = m_keyFrameTrans;
     RwMatrixMultiply(&m_wldMat, &thisMat, pParentMat);
 
-    BoneNode_c *pChildNode = (BoneNode_c *)m_childList.GetHead();
+    BoneNode_c* pChildNode = (BoneNode_c*)m_childList.GetHead();
     while (pChildNode)
     {
         pChildNode->CalcWldMat(&m_wldMat);
-        pChildNode = (BoneNode_c *)m_childList.GetNext(pChildNode);
+        pChildNode = (BoneNode_c*)m_childList.GetNext(pChildNode);
     }
 }
 
@@ -250,7 +249,7 @@ int32 BoneNode_c::GetIdFromBoneTag(int32 boneTag)
 }
 
 // keeps the x and z angles in floats like yr
-void BoneNode_c::QuatToEuler(RtQuat *quat, RwV3d *euler)
+void BoneNode_c::QuatToEuler(RtQuat* quat, RwV3d* euler)
 {
     float matrix[3][3];
     float cx, sx;
@@ -297,7 +296,7 @@ void BoneNode_c::QuatToEuler(RtQuat *quat, RwV3d *euler)
     }
 }
 
-void BoneNode_c::EulerToQuat(RwV3d *euler, RtQuat *quat)
+void BoneNode_c::EulerToQuat(RwV3d* euler, RtQuat* quat)
 {
     float rx, ry, rz;
     float tx, ty, tz;
@@ -331,8 +330,7 @@ void BoneNode_c::EulerToQuat(RwV3d *euler, RtQuat *quat)
     quat->imag.z = (cy * cs) - (sy * sc);
     quat->real = (cy * cc) + (sy * ss);
 
-    magnitude = quat->imag.x * quat->imag.x + quat->imag.y * quat->imag.y + quat->imag.z * quat->imag.z +
-                quat->real * quat->real;
+    magnitude = quat->imag.x * quat->imag.x + quat->imag.y * quat->imag.y + quat->imag.z * quat->imag.z + quat->real * quat->real;
 
     quat->imag.x /= magnitude;
     quat->imag.y /= magnitude;
@@ -340,13 +338,9 @@ void BoneNode_c::EulerToQuat(RwV3d *euler, RtQuat *quat)
     quat->real /= magnitude;
 }
 
-BoneNodeManager_c::BoneNodeManager_c()
-{
-}
+BoneNodeManager_c::BoneNodeManager_c() {}
 
-BoneNodeManager_c::~BoneNodeManager_c()
-{
-}
+BoneNodeManager_c::~BoneNodeManager_c() {}
 
 bool8 BoneNodeManager_c::Init()
 {
@@ -367,12 +361,12 @@ void BoneNodeManager_c::Reset()
     Init();
 }
 
-BoneNode_c *BoneNodeManager_c::GetBoneNode()
+BoneNode_c* BoneNodeManager_c::GetBoneNode()
 {
-    return (BoneNode_c *)m_boneNodePool.RemoveHead();
+    return (BoneNode_c*)m_boneNodePool.RemoveHead();
 }
 
-void BoneNodeManager_c::ReturnBoneNode(BoneNode_c *pBoneNode)
+void BoneNodeManager_c::ReturnBoneNode(BoneNode_c* pBoneNode)
 {
     m_boneNodePool.AddItem(pBoneNode);
 }

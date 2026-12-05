@@ -2,13 +2,13 @@
 
 #include <windows.h>
 
-#include <RakClientInterface.h>
+#include "../Maths/Vector.h"
+#include "rpcids.h"
+#include "synchronization.h"
+
 #include <BitStream.h>
 #include <NetworkTypes.h>
-
-#include "../Maths/Vector.h"
-#include "synchronization.h"
-#include "rpcids.h"
+#include <RakClientInterface.h>
 
 class CPlayerPool;
 class CNetVehiclePool;
@@ -20,7 +20,7 @@ class CGangZonePool;
 class CMenuPool;
 class CActorPool;
 
-#define NETGAME_VERSION 4057  // 0.3.7
+#define NETGAME_VERSION 4057 // 0.3.7
 #define NETGAME_CLIENT_VERSION_STRING "0.3.7-R5"
 
 #define MAX_PLAYERS 1004
@@ -85,32 +85,86 @@ struct NETGAME_SETTINGS
 class CNetGame
 {
 public:
-    CNetGame(const char *szHostOrIp, int iPort, const char *szPlayerName, const char *szPass);
+    CNetGame(const char* szHostOrIp, int iPort, const char* szPlayerName, const char* szPass);
     ~CNetGame();
 
     void Process();
     void ProcessGameStuff();
 
-    CPlayerPool *GetPlayerPool() { return m_pPlayerPool; }
-    CNetVehiclePool *GetVehiclePool() { return m_pVehiclePool; }
-    CNetObjectPool *GetObjectPool() { return m_pObjectPool; }
-    CPickupPool *GetPickupPool() { return m_pPickupPool; }
-    CTextDrawPool *GetTextDrawPool() { return m_pTextDrawPool; }
-    CLabelPool *GetLabelPool() { return m_pLabelPool; }
-    CGangZonePool *GetGangZonePool() { return m_pGangZonePool; }
-    CMenuPool *GetMenuPool() { return m_pMenuPool; }
-    CActorPool *GetActorPool() { return m_pActorPool; }
-    RakClientInterface *GetRakClient() { return m_pRakClient; }
-    NETGAME_SETTINGS *GetSettings() { return &m_Settings; }
+    CPlayerPool* GetPlayerPool()
+    {
+        return m_pPlayerPool;
+    }
+    CNetVehiclePool* GetVehiclePool()
+    {
+        return m_pVehiclePool;
+    }
+    CNetObjectPool* GetObjectPool()
+    {
+        return m_pObjectPool;
+    }
+    CPickupPool* GetPickupPool()
+    {
+        return m_pPickupPool;
+    }
+    CTextDrawPool* GetTextDrawPool()
+    {
+        return m_pTextDrawPool;
+    }
+    CLabelPool* GetLabelPool()
+    {
+        return m_pLabelPool;
+    }
+    CGangZonePool* GetGangZonePool()
+    {
+        return m_pGangZonePool;
+    }
+    CMenuPool* GetMenuPool()
+    {
+        return m_pMenuPool;
+    }
+    CActorPool* GetActorPool()
+    {
+        return m_pActorPool;
+    }
+    RakClientInterface* GetRakClient()
+    {
+        return m_pRakClient;
+    }
+    NETGAME_SETTINGS* GetSettings()
+    {
+        return &m_Settings;
+    }
 
-    int GetGameState() { return m_iGameState; }
-    void SetGameState(int iState) { m_iGameState = iState; }
-    const char *GetHostName() { return m_szHostName; }
-    void SetHostName(const char *szName);
-    const char *GetHostAddress() { return m_szHostOrIp; }
-    int GetHostPort() { return m_iPort; }
-    bool GetLanMode() { return m_bLanMode; }
-    void SetLanMode(bool bLanMode) { m_bLanMode = bLanMode; }
+    int GetGameState()
+    {
+        return m_iGameState;
+    }
+    void SetGameState(int iState)
+    {
+        m_iGameState = iState;
+    }
+    const char* GetHostName()
+    {
+        return m_szHostName;
+    }
+    void SetHostName(const char* szName);
+    const char* GetHostAddress()
+    {
+        return m_szHostOrIp;
+    }
+    int GetHostPort()
+    {
+        return m_iPort;
+    }
+    bool GetLanMode()
+    {
+        return m_bLanMode;
+    }
+    void SetLanMode(bool bLanMode)
+    {
+        m_bLanMode = bLanMode;
+    }
 
     void InitPools();
     void ResetVehiclePool();
@@ -130,7 +184,10 @@ public:
 
     void UpdatePlayerScoresAndPings();
     void ToggleNameTagStatus();
-    bool ShowNameTagStatus() { return m_bShowNameTagStatus; }
+    bool ShowNameTagStatus()
+    {
+        return m_bShowNameTagStatus;
+    }
 
     DWORD GetTime();
 
@@ -149,29 +206,29 @@ private:
     void SpawnScreen();
     void ApplyHeldWorldTime();
 
-    void Packet_AuthKey(Packet *p);
-    void Packet_ConnectionSucceeded(Packet *p);
-    void Packet_ConnectionLost(Packet *p);
-    void Packet_DisconnectionNotification(Packet *p);
-    void Packet_PlayerSync(Packet *p);
-    void Packet_VehicleSync(Packet *p);
-    void Packet_PassengerSync(Packet *p);
-    void Packet_AimSync(Packet *p);
-    void Packet_BulletSync(Packet *p);
-    void Packet_UnoccupiedSync(Packet *p);
-    void Packet_TrailerSync(Packet *p);
-    void Packet_MarkersSync(Packet *p);
+    void Packet_AuthKey(Packet* p);
+    void Packet_ConnectionSucceeded(Packet* p);
+    void Packet_ConnectionLost(Packet* p);
+    void Packet_DisconnectionNotification(Packet* p);
+    void Packet_PlayerSync(Packet* p);
+    void Packet_VehicleSync(Packet* p);
+    void Packet_PassengerSync(Packet* p);
+    void Packet_AimSync(Packet* p);
+    void Packet_BulletSync(Packet* p);
+    void Packet_UnoccupiedSync(Packet* p);
+    void Packet_TrailerSync(Packet* p);
+    void Packet_MarkersSync(Packet* p);
 
-    RakClientInterface *m_pRakClient;
-    CPlayerPool *m_pPlayerPool;
-    CNetVehiclePool *m_pVehiclePool;
-    CNetObjectPool *m_pObjectPool;
-    CPickupPool *m_pPickupPool;
-    CTextDrawPool *m_pTextDrawPool;
-    CLabelPool *m_pLabelPool;
-    CGangZonePool *m_pGangZonePool;
-    CMenuPool *m_pMenuPool;
-    CActorPool *m_pActorPool;
+    RakClientInterface* m_pRakClient;
+    CPlayerPool* m_pPlayerPool;
+    CNetVehiclePool* m_pVehiclePool;
+    CNetObjectPool* m_pObjectPool;
+    CPickupPool* m_pPickupPool;
+    CTextDrawPool* m_pTextDrawPool;
+    CLabelPool* m_pLabelPool;
+    CGangZonePool* m_pGangZonePool;
+    CMenuPool* m_pMenuPool;
+    CActorPool* m_pActorPool;
 
     NETGAME_SETTINGS m_Settings;
     int m_iGameState;
@@ -185,7 +242,7 @@ private:
     int m_iMapIcons[MAX_MAP_ICONS]; // radar blip handles, 0 when unused
 };
 
-extern CNetGame *pNetGame;
+extern CNetGame* pNetGame;
 
 // startup and per frame entry points called by the engine
 void NetGameStartup();
@@ -197,15 +254,15 @@ void NetGameProcess();
 void NetGameShutdown();
 
 // raknet statistics text for the gui's net stats window
-void NetGetStatisticsString(char *buffer, int size);
+void NetGetStatisticsString(char* buffer, int size);
 
 // shared bitstream helpers for compressed sync values (sa-mp 0.3.7 encoding)
-void NetReadNormQuat(RakNet::BitStream *bs, CGameQuaternion *q);
-void NetWriteNormQuat(RakNet::BitStream *bs, const CGameQuaternion *q);
-void NetReadVector(RakNet::BitStream *bs, CVector *v);
-void NetWriteVector(RakNet::BitStream *bs, const CVector *v);
+void NetReadNormQuat(RakNet::BitStream* bs, CGameQuaternion* q);
+void NetWriteNormQuat(RakNet::BitStream* bs, const CGameQuaternion* q);
+void NetReadVector(RakNet::BitStream* bs, CVector* v);
+void NetWriteVector(RakNet::BitStream* bs, const CVector* v);
 
 // chat entry points used by the gui input box
-void NetSendChat(const char *szText);
-void NetSendCommand(const char *szCommand);
-void NetSendRcon(const char *szCommand);
+void NetSendChat(const char* szText);
+void NetSendCommand(const char* szCommand);
+void NetSendRcon(const char* szCommand);

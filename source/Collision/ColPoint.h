@@ -40,6 +40,7 @@ class CColPoint
 public:
     // public: CPed::ProcessEntityCollision reads it directly
     CVector m_vecPosition;
+
 private:
     float pad;
     CVector m_vecNormal;
@@ -47,30 +48,97 @@ private:
     ColData m_dataA;
     ColData m_dataB;
     float m_fDepth;
+
 public:
-    void SetPosition(float x, float y, float z) { m_vecPosition = CVector(x, y, z); }
-    void SetPosition(const CVector &vec) { m_vecPosition = vec; }
-    CVector &GetPosition() { return m_vecPosition; }
-    void SetNormal(float x, float y, float z) { m_vecNormal = CVector(x, y, z); }
-    void SetNormal(const CVector &vec) { m_vecNormal = vec; }
-    CVector &GetNormal() { return m_vecNormal; }
-    void SetDataA(const ColData &data) { m_dataA = data; }
-    ColData GetDataA() { return m_dataA; }
-    void SetSurfaceTypeA(uint8 nSurfaceType) { m_dataA.m_nSurfaceType = nSurfaceType; }
-    uint8 GetSurfaceTypeA() { return m_dataA.m_nSurfaceType; }
-    void SetPieceTypeA(uint8 nPieceType) { m_dataA.m_nPieceType = nPieceType; }
-    uint8 GetPieceTypeA() { return m_dataA.m_nPieceType; }
+    void SetPosition(float x, float y, float z)
+    {
+        m_vecPosition = CVector(x, y, z);
+    }
+    void SetPosition(const CVector& vec)
+    {
+        m_vecPosition = vec;
+    }
+    CVector& GetPosition()
+    {
+        return m_vecPosition;
+    }
+    void SetNormal(float x, float y, float z)
+    {
+        m_vecNormal = CVector(x, y, z);
+    }
+    void SetNormal(const CVector& vec)
+    {
+        m_vecNormal = vec;
+    }
+    CVector& GetNormal()
+    {
+        return m_vecNormal;
+    }
+    void SetDataA(const ColData& data)
+    {
+        m_dataA = data;
+    }
+    ColData GetDataA()
+    {
+        return m_dataA;
+    }
+    void SetSurfaceTypeA(uint8 nSurfaceType)
+    {
+        m_dataA.m_nSurfaceType = nSurfaceType;
+    }
+    uint8 GetSurfaceTypeA()
+    {
+        return m_dataA.m_nSurfaceType;
+    }
+    void SetPieceTypeA(uint8 nPieceType)
+    {
+        m_dataA.m_nPieceType = nPieceType;
+    }
+    uint8 GetPieceTypeA()
+    {
+        return m_dataA.m_nPieceType;
+    }
     void SetLightingA(uint8);
     uint8 GetLightingA();
-    void SetDataB(const ColData &data) { m_dataB = data; }
-    ColData GetDataB() { return m_dataB; }
-    void SetSurfaceTypeB(uint8 nSurfaceType) { m_dataB.m_nSurfaceType = nSurfaceType; }
-    uint8 GetSurfaceTypeB() { return m_dataB.m_nSurfaceType; }
-    void SetPieceTypeB(uint8 nPieceType) { m_dataB.m_nPieceType = nPieceType; }
-    uint8 GetPieceTypeB() { return m_dataB.m_nPieceType; }
-    void SetLightingB(uint8 light) { m_dataB.m_lighting = light; }
-    uint8 GetLightingB() { return m_dataB.m_lighting; }
-    void SetDepth(float fDepth) { m_fDepth = fDepth; }
-    float GetDepth() { return m_fDepth; }
-    CColPoint &operator=(const CColPoint &p);
+    void SetDataB(const ColData& data)
+    {
+        m_dataB = data;
+    }
+    ColData GetDataB()
+    {
+        return m_dataB;
+    }
+    void SetSurfaceTypeB(uint8 nSurfaceType)
+    {
+        m_dataB.m_nSurfaceType = nSurfaceType;
+    }
+    uint8 GetSurfaceTypeB()
+    {
+        return m_dataB.m_nSurfaceType;
+    }
+    void SetPieceTypeB(uint8 nPieceType)
+    {
+        m_dataB.m_nPieceType = nPieceType;
+    }
+    uint8 GetPieceTypeB()
+    {
+        return m_dataB.m_nPieceType;
+    }
+    void SetLightingB(uint8 light)
+    {
+        m_dataB.m_lighting = light;
+    }
+    uint8 GetLightingB()
+    {
+        return m_dataB.m_lighting;
+    }
+    void SetDepth(float fDepth)
+    {
+        m_fDepth = fDepth;
+    }
+    float GetDepth()
+    {
+        return m_fDepth;
+    }
+    CColPoint& operator=(const CColPoint& p);
 };

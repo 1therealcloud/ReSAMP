@@ -1,8 +1,9 @@
 #pragma once
 
-#include "AEStreamingDecoder.h"
-#include "AEDataStream.h"
 #include <windows.h>
+
+#include "AEDataStream.h"
+#include "AEStreamingDecoder.h"
 
 class CAEDataStream;
 
@@ -26,18 +27,21 @@ typedef struct
 class CAEWaveDecoder : public CAEStreamingDecoder
 {
     bool m_bInitialised;
-    CAEDataStream *m_pStream;
+    CAEDataStream* m_pStream;
     WaveHeader m_header;
 
 public:
-    CAEWaveDecoder(CAEDataStream *);
+    CAEWaveDecoder(CAEDataStream*);
     virtual ~CAEWaveDecoder();
-    virtual long int FillBuffer(void *dest, long unsigned int destSize);
+    virtual long int FillBuffer(void* dest, long unsigned int destSize);
     virtual long int GetStreamLengthMs();
     virtual long int GetStreamPlayTimeMs();
     virtual void SetCursor(long unsigned int ms);
     virtual long int GetSampleRate();
     virtual bool Initialise();
     static bool IsAvailable();
-    virtual int GetStreamID() { return m_pStream->m_ID; }
+    virtual int GetStreamID()
+    {
+        return m_pStream->m_ID;
+    }
 };

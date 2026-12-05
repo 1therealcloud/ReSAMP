@@ -167,6 +167,4 @@ UInt16 MI_POOL_CUE_BALL = -1;
 UInt16 miPunchbagnu = -1;
 UInt16 miImyBbox = -1;
 
-void TestModelIndices()
-{
-}
+void TestModelIndices() {}

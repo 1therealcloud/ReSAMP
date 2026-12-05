@@ -9,16 +9,17 @@
 
 class FxMemoryPool_c
 {
-    uint8 *m_pMem;
+    uint8* m_pMem;
     uint32 m_size;
     uint32 m_currByte;
+
 public:
     FxMemoryPool_c();
     ~FxMemoryPool_c();
     bool8 Init();
     void Exit();
     // s_native: the effects' operator news give it a size_t, a 64-bit one in the port
-    uint8 *GetMem(s_native numBytes, int32 alignment);
+    uint8* GetMem(s_native numBytes, int32 alignment);
     void Optimise();
     void Reset();
 };

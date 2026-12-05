@@ -10,7 +10,7 @@ class CEntity;
 class CGarage;
 class CObject;
 class CPed;
-class CPtrList;  // FindDoorsEntitiesSectorList's parameter
+class CPtrList; // FindDoorsEntitiesSectorList's parameter
 class CVector;
 class CVehicle;
 
@@ -22,9 +22,9 @@ class CVehicle;
 #define GARAGE_MESSAGE_ID_SIZE 8
 
 // AddOne's FlagsFromMax bits
-#define GARAGE_FLAG_ROTATING_DOOR 1  // flags.bRotatyDoor
-#define GARAGE_FLAG_INVERT_ROTATION 2  // flags.bInvertRotation
-#define GARAGE_FLAG_LEAVE_CAMERA_ALONE 4  // flags.bLeaveCameraAlone
+#define GARAGE_FLAG_ROTATING_DOOR 1      // flags.bRotatyDoor
+#define GARAGE_FLAG_INVERT_ROTATION 2    // flags.bInvertRotation
+#define GARAGE_FLAG_LEAVE_CAMERA_ALONE 4 // flags.bLeaveCameraAlone
 
 // the doors: Openness per time step, the openness a rotating door loses its collision above and the one the controls
 // come back at, how a door moves with Openness (a rotating door rises by this share of its height, the others rise by
@@ -50,7 +50,7 @@ class CVehicle;
 
 // CGarage::Update's distances (from the garage's centre or, as squares, its rectangle), the frames it tests on and
 // the margins
-#define GARAGE_CLOSE_DISTANCE 30.0f  // a garage closes once the player is further away
+#define GARAGE_CLOSE_DISTANCE 30.0f // a garage closes once the player is further away
 #define GARAGE_CLOSE_CHECK_FRAME_MASK 31
 #define GARAGE_OPEN_FOR_CAR_DIST_SQR 64.0f
 
@@ -58,7 +58,7 @@ class CVehicle;
 // police's call-off area, and the respray's smoke (FxPrtMult_c's alpha, size and life, the particles, their spread and
 // rise)
 #define RESPRAY_COST 100
-#define RESPRAY_COST_STAT 100.0f  // SPRAYING_BUDGET's increment
+#define RESPRAY_COST_STAT 100.0f // SPRAYING_BUDGET's increment
 #define RESPRAY_CHARGE_HEALTH 970.0f
 #define RESPRAY_CALL_OFF_CHASE_DIST_SQR 64.0f
 #define RESPRAY_CALL_OFF_CHASE_MARGIN 10.0f
@@ -170,7 +170,7 @@ public:
 
     UInt32 TimeOfNextEvent;
 
-    CAutomobile *pCarToCollect;
+    CAutomobile* pCarToCollect;
 
     char Name[GARAGE_NAME_SIZE];
 
@@ -183,33 +183,39 @@ public:
     CAEDoorAudioEntity m_DoorAudioEntity;
 
     void Update(Int32 MyIndex);
-    bool RightModTypeForThisGarage(CVehicle *pVeh);
+    bool RightModTypeForThisGarage(CVehicle* pVeh);
     void InitDoorsAtStart();
     bool SlideDoorOpen();
     bool SlideDoorClosed();
     bool IsStaticPlayerCarEntirelyInside();
-    bool IsEntityEntirelyInside3D(CEntity *pEntity, float Margin);
-    bool IsEntityEntirelyOutside(CEntity *pEntity, float Margin);
+    bool IsEntityEntirelyInside3D(CEntity* pEntity, float Margin);
+    bool IsEntityEntirelyOutside(CEntity* pEntity, float Margin);
     bool IsPlayerOutsideGarage(float Margin);
-    bool IsEntityTouching3D(CEntity *pEntity);
-    bool IsAnyOtherCarTouchingGarage(CVehicle *pException);
-    void ThrowCarsNearDoorOutOfGarage(CVehicle *pException);
-    static void BuildRotatedDoorMatrix(CEntity *pDoor, float RotationAmount);
+    bool IsEntityTouching3D(CEntity* pEntity);
+    bool IsAnyOtherCarTouchingGarage(CVehicle* pException);
+    void ThrowCarsNearDoorOutOfGarage(CVehicle* pException);
+    static void BuildRotatedDoorMatrix(CEntity* pDoor, float RotationAmount);
     void OpenThisGarage();
     void CloseThisGarage();
     float CalcDistToGarageRectangleSquared(float X, float Y);
     void FindDoorsEntities();
-    void FindDoorsEntitiesSectorList(CPtrList &, bool);
+    void FindDoorsEntitiesSectorList(CPtrList&, bool);
     void TidyUpGarage();
     void TidyUpGarageClose();
     void PlayerArrestedOrDied();
     bool IsPointInsideGarage(CVector Point);
     bool IsPointInsideGarage(CVector Point, float Margin);
-    void FindDoorsWithGarage(CObject **ppDoor1, CObject **ppDoor2);
+    void FindDoorsWithGarage(CObject** ppDoor1, CObject** ppDoor2);
 
-    void SetState(UInt8 NewState) { State = NewState; }
+    void SetState(UInt8 NewState)
+    {
+        State = NewState;
+    }
 
-    UInt8 GetState() { return State; }
+    UInt8 GetState()
+    {
+        return State;
+    }
 };
 
 // what a save keeps of a CGarage
@@ -237,8 +243,8 @@ public:
     UInt32 TimeOfNextEvent;
     char Name[GARAGE_NAME_SIZE];
     UInt8 OriginalType;
-    void CopyGarageIntoSaveGarage(CGarage *pGarage);
-    void CopyGarageOutOfSaveGarage(CGarage *pGarage);
+    void CopyGarageIntoSaveGarage(CGarage* pGarage);
+    void CopyGarageOutOfSaveGarage(CGarage* pGarage);
 };
 
 class CGarages
@@ -262,13 +268,12 @@ public:
     static void Shutdown();
     static void Init_AfterRestart();
     static void Update();
-    static Int16 AddOne(float BaseX, float BaseY, float BaseZ, float Point1X, float Point1Y, float Point2X,
-                        float Point2Y, float CeilingZ, UInt8 Type, UInt32 ModelIndexToBeCollected, char *pName,
-                        UInt32 FlagsFromMax);
-    static Int16 FindGarageIndex(char *pName);
+    static Int16 AddOne(float BaseX, float BaseY, float BaseZ, float Point1X, float Point1Y, float Point2X, float Point2Y, float CeilingZ, UInt8 Type,
+                        UInt32 ModelIndexToBeCollected, char* pName, UInt32 FlagsFromMax);
+    static Int16 FindGarageIndex(char* pName);
     static void ChangeGarageType(Int16 NumGarage, UInt8 NewType, UInt32 ModelIndexToBeCollected);
     static void PrintMessages();
-    static void TriggerMessage(char *pMessageID, Int16 NumberInString, UInt16 Duration, Int16 NumberInString2);
+    static void TriggerMessage(char* pMessageID, Int16 NumberInString, UInt16 Duration, Int16 NumberInString2);
     static void DeActivateGarage(Int16 NumGarage);
     static void ActivateGarage(Int16 NumGarage);
     static bool IsGarageOpen(Int16 NumGarage);
@@ -278,7 +283,7 @@ public:
     static float FindDoorHeightForMI(UInt32 MI);
     static void PlayerArrestedOrDied();
     static bool IsModelIndexADoor(Int32 MI);
-    static bool IsPointWithinAnyGarage(CVector &Point);
-    static Int32 FindGarageForObject(CObject *pObject);
+    static bool IsPointWithinAnyGarage(CVector& Point);
+    static Int32 FindGarageForObject(CObject* pObject);
     static void AllRespraysCloseOrOpen(bool bOpen);
 };

@@ -38,11 +38,10 @@ class CAEAudioEnvironment
 public:
     CAEAudioEnvironment();
     ~CAEAudioEnvironment();
-    static float GetDopplerRelativeFrequency(float fOldDistance, float fNewDistance, UInt32 TimeOldDistanceUpdated,
-                                             UInt32 TimeNewDistanceUpdated, float fDopplerScale);
-    static void GetPositionRelativeToCamera(CVector *pRelativePosition, CVector *pOriginalPosition);
-    static void GetPositionRelativeToCamera(CVector *pRelativePosition, CPlaceable *pPlaceableObject);
+    static float GetDopplerRelativeFrequency(float fOldDistance, float fNewDistance, UInt32 TimeOldDistanceUpdated, UInt32 TimeNewDistanceUpdated, float fDopplerScale);
+    static void GetPositionRelativeToCamera(CVector* pRelativePosition, CVector* pOriginalPosition);
+    static void GetPositionRelativeToCamera(CVector* pRelativePosition, CPlaceable* pPlaceableObject);
     static float GetDistanceAttenuation(float fDistance);
-    static float GetDirectionalMikeAttenuation(const CVector &RelativePosition);
-    static void GetReverbEnvironmentAndDepth(Int8 *pEnvironment, Int32 *pDepth);
+    static float GetDirectionalMikeAttenuation(const CVector& RelativePosition);
+    static void GetReverbEnvironmentAndDepth(Int8* pEnvironment, Int32* pDepth);
 };

@@ -1,7 +1,5 @@
 #include "Interior.h"
-#include "FurnitureManager.h"
-#include "InteriorGroup.h"
-#include "InteriorManager.h"
+
 #include "../Buildings/Building.h"
 #include "../Collision/ColModel.h"
 #include "../Control/entryexits.h"
@@ -18,23 +16,22 @@
 #include "../ModelInfo/ModelInfo.h"
 #include "../Objects/Object.h"
 #include "../Peds/Ped.h"
+#include "../Peds/PedGeometryAnalyser.h"
 #include "../Peds/PlayerPed.h"
 #include "../Renderer/2DEffect.h"
-#include "../Weapons/WeaponInfo.h"
-#include <rwcore.h>
 #include "../Vehicles/handlingMgr.h"
+#include "../Weapons/WeaponInfo.h"
+#include "FurnitureManager.h"
+#include "InteriorGroup.h"
+#include "InteriorManager.h"
 
-#include "../Peds/PedGeometryAnalyser.h"
+#include <rwcore.h>
 
-Interior_c::Interior_c()
-{
-}
+Interior_c::Interior_c() {}
 
-Interior_c::~Interior_c()
-{
-}
+Interior_c::~Interior_c() {}
 
-int32 Interior_c::Init(RwV3d *pos)
+int32 Interior_c::Init(RwV3d* pos)
 {
     CalcMatrix(pos);
 
@@ -45,12 +42,8 @@ int32 Interior_c::Init(RwV3d *pos)
     {
         if (g_interiorMan.m_pEntryExit)
         {
-            uint32 intSeed = (int32)entityMat.GetTranslate().x * (int32)entityMat.GetTranslate().y *
-                                 (int32)entityMat.GetTranslate().z +
-                             (int32)g_interiorMan.m_pEntryExit->rect.left *
-                                 (int32)g_interiorMan.m_pEntryExit->rect.bottom *
-                                 (int32)g_interiorMan.m_pEntryExit->pz +
-                             m_box->m_seed;
+            uint32 intSeed = (int32)entityMat.GetTranslate().x * (int32)entityMat.GetTranslate().y * (int32)entityMat.GetTranslate().z +
+                             (int32)g_interiorMan.m_pEntryExit->rect.left * (int32)g_interiorMan.m_pEntryExit->rect.bottom * (int32)g_interiorMan.m_pEntryExit->pz + m_box->m_seed;
             CGeneral::SetRandomSeed(intSeed);
         }
         else
@@ -58,12 +51,9 @@ int32 Interior_c::Init(RwV3d *pos)
 #if defined(GTA_PORT)
             // cl converts a float to an unsigned through __ftol2's 64-bit integer, so a negative seed (a position's product)
             // wraps; clang leaves it undefined, and arm64 makes every negative one 0
-            CGeneral::SetRandomSeed((uint32)(Int64)(entityMat.GetTranslate().x * entityMat.GetTranslate().y *
-                                                        entityMat.GetTranslate().z +
-                                                    m_box->m_seed));
+            CGeneral::SetRandomSeed((uint32)(Int64)(entityMat.GetTranslate().x * entityMat.GetTranslate().y * entityMat.GetTranslate().z + m_box->m_seed));
 #else
-            CGeneral::SetRandomSeed(
-                entityMat.GetTranslate().x * entityMat.GetTranslate().y * entityMat.GetTranslate().z + m_box->m_seed);
+            CGeneral::SetRandomSeed(entityMat.GetTranslate().x * entityMat.GetTranslate().y * entityMat.GetTranslate().z + m_box->m_seed);
 #endif
         }
     }
@@ -93,22 +83,22 @@ void Interior_c::Exit()
     Unfurnish();
 }
 
-FurnitureEntity_c *Interior_c::GetFurnitureEntity(CEntity *pEntity)
+FurnitureEntity_c* Interior_c::GetFurnitureEntity(CEntity* pEntity)
 {
-    FurnitureEntity_c *pFurnEntity = (FurnitureEntity_c *)m_furnitureEntityList.GetHead();
+    FurnitureEntity_c* pFurnEntity = (FurnitureEntity_c*)m_furnitureEntityList.GetHead();
 
     while (pFurnEntity)
     {
         if (pFurnEntity->m_pData == pEntity)
             return pFurnEntity;
 
-        pFurnEntity = (FurnitureEntity_c *)m_furnitureEntityList.GetNext(pFurnEntity);
+        pFurnEntity = (FurnitureEntity_c*)m_furnitureEntityList.GetNext(pFurnEntity);
     }
 
     return NULL;
 }
 
-bool8 Interior_c::GetBoundingBox(FurnitureEntity_c *pFurnitureEntity, CVector *pCorner)
+bool8 Interior_c::GetBoundingBox(FurnitureEntity_c* pFurnitureEntity, CVector* pCorner)
 {
     if (m_box->m_type == IT_SHOP || m_box->m_type == IT_OFFICE || m_box->m_type == IT_OFFLICENSE)
     {
@@ -131,10 +121,10 @@ bool8 Interior_c::GetBoundingBox(FurnitureEntity_c *pFurnitureEntity, CVector *p
         FindBoundingBox(tileX, tileY, &minX, &maxX, &minY, &maxY, &tileInfo[0][0]);
 
         const float fTolerance = CPedGeometryAnalyser::ms_fPedNominalRadius;
-        GetTileCentre(minX - 0.5f - fTolerance, maxY + 0.5f + fTolerance, (RwV3d *)&pCorner[0]);
-        GetTileCentre(minX - 0.5f - fTolerance, minY - 0.5f - fTolerance, (RwV3d *)&pCorner[1]);
-        GetTileCentre(maxX + 0.5f + fTolerance, minY - 0.5f - fTolerance, (RwV3d *)&pCorner[2]);
-        GetTileCentre(maxX + 0.5f + fTolerance, maxY + 0.5f + fTolerance, (RwV3d *)&pCorner[3]);
+        GetTileCentre(minX - 0.5f - fTolerance, maxY + 0.5f + fTolerance, (RwV3d*)&pCorner[0]);
+        GetTileCentre(minX - 0.5f - fTolerance, minY - 0.5f - fTolerance, (RwV3d*)&pCorner[1]);
+        GetTileCentre(maxX + 0.5f + fTolerance, minY - 0.5f - fTolerance, (RwV3d*)&pCorner[2]);
+        GetTileCentre(maxX + 0.5f + fTolerance, maxY + 0.5f + fTolerance, (RwV3d*)&pCorner[3]);
 
         return true;
     }
@@ -142,7 +132,7 @@ bool8 Interior_c::GetBoundingBox(FurnitureEntity_c *pFurnitureEntity, CVector *p
     return false;
 }
 
-void Interior_c::FindBoundingBox(int32 x, int32 y, int32 *minX, int32 *maxX, int32 *minY, int32 *maxY, int32 *tileInfo)
+void Interior_c::FindBoundingBox(int32 x, int32 y, int32* minX, int32* maxX, int32* minY, int32* maxY, int32* tileInfo)
 {
     if (x > 0 && GetTileStatus(x - 1, y) == TILE_FURNITURE && tileInfo[(x - 1) * MAX_INTERIOR_TILES + y] == 0)
     {
@@ -152,8 +142,7 @@ void Interior_c::FindBoundingBox(int32 x, int32 y, int32 *minX, int32 *maxX, int
         FindBoundingBox(x - 1, y, minX, maxX, minY, maxY, tileInfo);
     }
 
-    if (y < MAX_INTERIOR_TILES - 1 && GetTileStatus(x, y + 1) == TILE_FURNITURE &&
-        tileInfo[x * MAX_INTERIOR_TILES + y + 1] == 0)
+    if (y < MAX_INTERIOR_TILES - 1 && GetTileStatus(x, y + 1) == TILE_FURNITURE && tileInfo[x * MAX_INTERIOR_TILES + y + 1] == 0)
     {
         tileInfo[x * MAX_INTERIOR_TILES + y + 1] = 1;
         if (y + 1 > *maxY)
@@ -161,8 +150,7 @@ void Interior_c::FindBoundingBox(int32 x, int32 y, int32 *minX, int32 *maxX, int
         FindBoundingBox(x, y + 1, minX, maxX, minY, maxY, tileInfo);
     }
 
-    if (x < MAX_INTERIOR_TILES - 1 && GetTileStatus(x + 1, y) == TILE_FURNITURE &&
-        tileInfo[(x + 1) * MAX_INTERIOR_TILES + y] == 0)
+    if (x < MAX_INTERIOR_TILES - 1 && GetTileStatus(x + 1, y) == TILE_FURNITURE && tileInfo[(x + 1) * MAX_INTERIOR_TILES + y] == 0)
     {
         tileInfo[(x + 1) * MAX_INTERIOR_TILES + y] = 1;
         if (x + 1 > *maxX)
@@ -179,7 +167,7 @@ void Interior_c::FindBoundingBox(int32 x, int32 y, int32 *minX, int32 *maxX, int
     }
 }
 
-bool8 Interior_c::IsPtInside(RwV3d *pos, float widthBias, float depthBias, float heightBias)
+bool8 Interior_c::IsPtInside(RwV3d* pos, float widthBias, float depthBias, float heightBias)
 {
     RwV3d vec;
     RwV3dSub(&vec, pos, &m_mat.pos);
@@ -188,14 +176,13 @@ bool8 Interior_c::IsPtInside(RwV3d *pos, float widthBias, float depthBias, float
     float dotDepth = CMaths::Abs(RwV3dDotProduct(&vec, &m_mat.up));
     float dotHeight = CMaths::Abs(RwV3dDotProduct(&vec, &m_mat.at));
 
-    if (dotWidth > m_box->m_width * 0.5f + widthBias || dotDepth > m_box->m_depth * 0.5f + depthBias ||
-        dotHeight > m_box->m_height * 0.5f + heightBias)
+    if (dotWidth > m_box->m_width * 0.5f + widthBias || dotDepth > m_box->m_depth * 0.5f + depthBias || dotHeight > m_box->m_height * 0.5f + heightBias)
         return false;
 
     return true;
 }
 
-void Interior_c::CalcMatrix(RwV3d *pos)
+void Interior_c::CalcMatrix(RwV3d* pos)
 {
     RwV3d rotAxis = {0.0f, 0.0f, 1.0f};
 
@@ -403,7 +390,7 @@ bool8 Interior_c::IsVisible()
 {
     CVector camPos = TheCamera.GetPosition();
 
-    if (IsPtInside((RwV3d *)&camPos, 5.0f, 5.0f, 0.0f))
+    if (IsPtInside((RwV3d*)&camPos, 5.0f, 5.0f, 0.0f))
         return true;
 
     if (m_box->m_door > 0)
@@ -435,24 +422,24 @@ void Interior_c::Furnish()
 
 void Interior_c::Unfurnish()
 {
-    FurnitureEntity_c *pFurnEntity = (FurnitureEntity_c *)m_furnitureEntityList.GetHead();
+    FurnitureEntity_c* pFurnEntity = (FurnitureEntity_c*)m_furnitureEntityList.GetHead();
 
     while (pFurnEntity)
     {
-        FurnitureEntity_c *pFurnEntityNext = (FurnitureEntity_c *)m_furnitureEntityList.GetNext(pFurnEntity);
+        FurnitureEntity_c* pFurnEntityNext = (FurnitureEntity_c*)m_furnitureEntityList.GetNext(pFurnEntity);
 
         bool8 deleteFromWorld = true;
-        CPed *pPlayerPed = FindPlayerPed();
+        CPed* pPlayerPed = FindPlayerPed();
         if (pPlayerPed)
         {
-            CEntity *pHoldEntity = pPlayerPed->GetEntityThatThisPedIsHolding();
+            CEntity* pHoldEntity = pPlayerPed->GetEntityThatThisPedIsHolding();
             if (pHoldEntity && pHoldEntity == pFurnEntity->m_pData && pHoldEntity->GetIsTypeObject())
             {
-                if (((CObject *)pHoldEntity)->m_nObjectFlags.bIsStealable)
+                if (((CObject*)pHoldEntity)->m_nObjectFlags.bIsStealable)
                 {
                     CObject::nNoTempObjects++;
-                    ((CObject *)pHoldEntity)->ObjectCreatedBy = TEMP_OBJECT;
-                    ((CObject *)pHoldEntity)->m_nEndOfLifeTime = CTimer::GetTimeInMilliseconds() + 99999999;
+                    ((CObject*)pHoldEntity)->ObjectCreatedBy = TEMP_OBJECT;
+                    ((CObject*)pHoldEntity)->m_nEndOfLifeTime = CTimer::GetTimeInMilliseconds() + 99999999;
                     deleteFromWorld = false;
                 }
             }
@@ -473,8 +460,7 @@ void Interior_c::Unfurnish()
     }
 }
 
-CEntity *Interior_c::PlaceFurniture(Furniture_c *pFurn, int32 x, int32 y, float z, int32 heightInfo, int32 dir,
-                                    int32 *w, int32 *d, bool8 force)
+CEntity* Interior_c::PlaceFurniture(Furniture_c* pFurn, int32 x, int32 y, float z, int32 heightInfo, int32 dir, int32* w, int32* d, bool8 force)
 {
     if (g_furnitureMan.m_furnitureEntityPool.GetNumItems() > 0)
     {
@@ -538,20 +524,16 @@ CEntity *Interior_c::PlaceFurniture(Furniture_c *pFurn, int32 x, int32 y, float 
 
             if (heightInfo == 1 || heightInfo == 2)
             {
-                objMat.Translate((-m_box->m_width  * 0.5f) + x + xOff + 0.5f,
-                                 (-m_box->m_depth  * 0.5f) + y + yOff + 0.5f,
-                                 (-m_box->m_height * 0.5f) + z);
+                objMat.Translate((-m_box->m_width * 0.5f) + x + xOff + 0.5f, (-m_box->m_depth * 0.5f) + y + yOff + 0.5f, (-m_box->m_height * 0.5f) + z);
             }
             else if (heightInfo == 0)
             {
-                objMat.Translate((-m_box->m_width  * 0.5f) + x + xOff + 0.5f,
-                                 (-m_box->m_depth  * 0.5f) + y + yOff + 0.5f,
-                                 m_box->m_height * 0.5f - z);
+                objMat.Translate((-m_box->m_width * 0.5f) + x + xOff + 0.5f, (-m_box->m_depth * 0.5f) + y + yOff + 0.5f, m_box->m_height * 0.5f - z);
             }
 
             finalMat = entityMat * objMat * rotMat;
 
-            FurnitureEntity_c *pFurnEntity = (FurnitureEntity_c *)g_furnitureMan.m_furnitureEntityPool.RemoveHead();
+            FurnitureEntity_c* pFurnEntity = (FurnitureEntity_c*)g_furnitureMan.m_furnitureEntityPool.RemoveHead();
 
             if (pFurnEntity)
             {
@@ -589,11 +571,10 @@ CEntity *Interior_c::PlaceFurniture(Furniture_c *pFurn, int32 x, int32 y, float 
     return NULL;
 }
 
-CEntity *Interior_c::PlaceFurnitureOnWall(int32 interior, int32 subGroup, int32 type, float z, int32 heightInfo,
-                                          int32 wallId, int32 pos, int32 offset, int32 *retWallId, int32 *retPos,
-                                          int32 *x, int32 *y, int32 *w, int32 *d)
+CEntity* Interior_c::PlaceFurnitureOnWall(int32 interior, int32 subGroup, int32 type, float z, int32 heightInfo, int32 wallId, int32 pos, int32 offset, int32* retWallId,
+                                          int32* retPos, int32* x, int32* y, int32* w, int32* d)
 {
-    Furniture_c *pFurn = g_furnitureMan.GetFurniture(interior, subGroup, type, m_box->m_status);
+    Furniture_c* pFurn = g_furnitureMan.GetFurniture(interior, subGroup, type, m_box->m_status);
     int32 wallIdOrig = wallId;
     int32 posOrig = pos;
     int32 countLimit = 100;
@@ -608,7 +589,7 @@ CEntity *Interior_c::PlaceFurnitureOnWall(int32 interior, int32 subGroup, int32 
         count = 0;
         while (count < countLimit)
         {
-            CEntity *pEntity;
+            CEntity* pEntity;
 
             if (wallIdOrig == -1)
                 wallId = CGeneral::GetRandomNumberInRange(0, 4);
@@ -678,11 +659,10 @@ CEntity *Interior_c::PlaceFurnitureOnWall(int32 interior, int32 subGroup, int32 
     return NULL;
 }
 
-CEntity *Interior_c::PlaceFurnitureInCorner(int32 interior, int32 subGroup, int32 type, float z, int32 heightInfo,
-                                            int32 wallId, int32 offset, int32 *retWallId, int32 *x, int32 *y, int32 *w,
-                                            int32 *d)
+CEntity* Interior_c::PlaceFurnitureInCorner(int32 interior, int32 subGroup, int32 type, float z, int32 heightInfo, int32 wallId, int32 offset, int32* retWallId, int32* x, int32* y,
+                                            int32* w, int32* d)
 {
-    Furniture_c *pFurn = g_furnitureMan.GetFurniture(interior, subGroup, type, m_box->m_status);
+    Furniture_c* pFurn = g_furnitureMan.GetFurniture(interior, subGroup, type, m_box->m_status);
     int32 wallIdOrig = wallId;
     int32 countLimit = 20;
 
@@ -696,7 +676,7 @@ CEntity *Interior_c::PlaceFurnitureInCorner(int32 interior, int32 subGroup, int3
         count = 0;
         while (count < countLimit)
         {
-            CEntity *pEntity;
+            CEntity* pEntity;
 
             if (wallIdOrig == -1)
                 wallId = CGeneral::GetRandomNumberInRange(0, 4);
@@ -751,15 +731,15 @@ CEntity *Interior_c::PlaceFurnitureInCorner(int32 interior, int32 subGroup, int3
     return NULL;
 }
 
-CEntity *Interior_c::PlaceObject(bool8 isStealable, Furniture_c *pFurn, float x, float y, float z, float rot)
+CEntity* Interior_c::PlaceObject(bool8 isStealable, Furniture_c* pFurn, float x, float y, float z, float rot)
 {
-    CColModel &colModel = CModelInfo::GetColModel(pFurn->m_modelIndex);
+    CColModel& colModel = CModelInfo::GetColModel(pFurn->m_modelIndex);
     CVector bbMin = colModel.GetBoundBox().m_vecMin;
     CVector bbMax = colModel.GetBoundBox().m_vecMax;
 
     CVector pos;
-    pos.x = (-m_box->m_width  * 0.5f) + x;
-    pos.y = (-m_box->m_depth  * 0.5f) + y;
+    pos.x = (-m_box->m_width * 0.5f) + x;
+    pos.y = (-m_box->m_depth * 0.5f) + y;
     pos.z = (-m_box->m_height * 0.5f) + z - bbMin.z;
 
     if (g_furnitureMan.m_furnitureEntityPool.GetNumItems() > 0)
@@ -771,7 +751,7 @@ CEntity *Interior_c::PlaceObject(bool8 isStealable, Furniture_c *pFurn, float x,
         objMat.Translate(pos.x, pos.y, pos.z);
         finalMat = entityMat * objMat;
 
-        FurnitureEntity_c *pFurnEntity = (FurnitureEntity_c *)g_furnitureMan.m_furnitureEntityPool.RemoveHead();
+        FurnitureEntity_c* pFurnEntity = (FurnitureEntity_c*)g_furnitureMan.m_furnitureEntityPool.RemoveHead();
 
         if (pFurnEntity)
         {
@@ -779,7 +759,7 @@ CEntity *Interior_c::PlaceObject(bool8 isStealable, Furniture_c *pFurn, float x,
             pFurnEntity->m_pData->SetMatrix(finalMat);
             pFurnEntity->m_pData->SetAreaCode(m_areaCode);
             pFurnEntity->m_pData->m_nFlags.bDontCastShadowsOn = true;
-            ((CObject *)pFurnEntity->m_pData)->ObjectCreatedBy = 5;
+            ((CObject*)pFurnEntity->m_pData)->ObjectCreatedBy = 5;
             pFurnEntity->m_pData->SetIsStatic(true);
             CWorld::Add(pFurnEntity->m_pData);
             pFurnEntity->m_tileX = x;
@@ -789,7 +769,7 @@ CEntity *Interior_c::PlaceObject(bool8 isStealable, Furniture_c *pFurn, float x,
 
             if (isStealable)
             {
-                ((CObject *)pFurnEntity->m_pData)->m_nObjectFlags.bIsStealable = true;
+                ((CObject*)pFurnEntity->m_pData)->m_nObjectFlags.bIsStealable = true;
 
                 bool8 stealDataSetup = g_interiorMan.HasInteriorHadStealDataSetup(this);
 
@@ -811,8 +791,7 @@ CEntity *Interior_c::PlaceObject(bool8 isStealable, Furniture_c *pFurn, float x,
                 if (!stealDataSetup)
                 {
                     g_interiorMan.m_stealableInfos[g_interiorMan.m_numStealableObjects].pEntity = pFurnEntity->m_pData;
-                    g_interiorMan.m_stealableInfos[g_interiorMan.m_numStealableObjects].modelIndex =
-                        pFurn->m_modelIndex;
+                    g_interiorMan.m_stealableInfos[g_interiorMan.m_numStealableObjects].modelIndex = pFurn->m_modelIndex;
                     g_interiorMan.m_stealableInfos[g_interiorMan.m_numStealableObjects].interiorId = m_id;
                     g_interiorMan.m_stealableInfos[g_interiorMan.m_numStealableObjects].pos = pos;
                     g_interiorMan.m_stealableInfos[g_interiorMan.m_numStealableObjects].isStolen = false;
@@ -853,44 +832,38 @@ void Interior_c::ResetTiles()
     if (m_box->m_rDoorStart != -1)
     {
         if (m_box->m_rDoorEnd - m_box->m_rDoorStart > 0)
-            SetTilesStatus(m_box->m_width - 1, m_box->m_rDoorStart, 1, m_box->m_rDoorEnd - m_box->m_rDoorStart,
-                           TILE_DOOR, false);
+            SetTilesStatus(m_box->m_width - 1, m_box->m_rDoorStart, 1, m_box->m_rDoorEnd - m_box->m_rDoorStart, TILE_DOOR, false);
     }
 
     if (m_box->m_tDoorStart != -1)
     {
         if (m_box->m_tDoorEnd - m_box->m_tDoorStart > 0)
-            SetTilesStatus(m_box->m_tDoorStart, m_box->m_depth - 1, m_box->m_tDoorEnd - m_box->m_tDoorStart, 1,
-                           TILE_DOOR, false);
+            SetTilesStatus(m_box->m_tDoorStart, m_box->m_depth - 1, m_box->m_tDoorEnd - m_box->m_tDoorStart, 1, TILE_DOOR, false);
     }
 
     if (m_box->m_lWindowStart != -1)
     {
         if (m_box->m_lWindowEnd - m_box->m_lWindowStart > 0)
-            SetTilesStatus(0, m_box->m_lWindowStart, 1, m_box->m_lWindowEnd - m_box->m_lWindowStart,
-                           TILE_WINDOW, false);
+            SetTilesStatus(0, m_box->m_lWindowStart, 1, m_box->m_lWindowEnd - m_box->m_lWindowStart, TILE_WINDOW, false);
     }
 
     if (m_box->m_rWindowStart != -1)
     {
         if (m_box->m_rWindowEnd - m_box->m_rWindowStart > 0)
-            SetTilesStatus(m_box->m_width - 1, m_box->m_rWindowStart, 1, m_box->m_rWindowEnd - m_box->m_rWindowStart,
-                           TILE_WINDOW, false);
+            SetTilesStatus(m_box->m_width - 1, m_box->m_rWindowStart, 1, m_box->m_rWindowEnd - m_box->m_rWindowStart, TILE_WINDOW, false);
     }
 
     if (m_box->m_tWindowStart != -1)
     {
         if (m_box->m_tWindowEnd - m_box->m_tWindowStart > 0)
-            SetTilesStatus(m_box->m_tWindowStart, m_box->m_depth - 1, m_box->m_tWindowEnd - m_box->m_tWindowStart, 1,
-                           TILE_WINDOW, false);
+            SetTilesStatus(m_box->m_tWindowStart, m_box->m_depth - 1, m_box->m_tWindowEnd - m_box->m_tWindowStart, 1, TILE_WINDOW, false);
     }
 
     for (int32 i = 0; i < 3; i++)
     {
         if (m_box->m_noGoLeft[i] != -1 && m_box->m_noGoBottom[i] != -1)
         {
-            SetTilesStatus(m_box->m_noGoLeft[i], m_box->m_noGoBottom[i], m_box->m_noGoWidth[i], m_box->m_noGoDepth[i],
-                           TILE_NOGO, false);
+            SetTilesStatus(m_box->m_noGoLeft[i], m_box->m_noGoBottom[i], m_box->m_noGoWidth[i], m_box->m_noGoDepth[i], TILE_NOGO, false);
         }
     }
 }
@@ -930,8 +903,7 @@ void Interior_c::SetTilesStatus(int32 x, int32 y, int32 w, int32 d, int32 status
             }
             else if (force)
             {
-                if (m_tiles[x + i][y + j] != TILE_FURNITURE && m_tiles[x + i][y + j] != TILE_DOORWAY &&
-                    m_tiles[x + i][y + j] != TILE_DOOR)
+                if (m_tiles[x + i][y + j] != TILE_FURNITURE && m_tiles[x + i][y + j] != TILE_DOORWAY && m_tiles[x + i][y + j] != TILE_DOOR)
                     m_tiles[x + i][y + j] = status;
             }
             else if (m_tiles[x + i][y + j] == 3)
@@ -1060,7 +1032,7 @@ int32 Interior_c::FindFirstEmptyTile(int32 x, int32 y, int32 dir)
     }
 }
 
-void Interior_c::GetRandomTile(int32 status, int32 *x, int32 *y)
+void Interior_c::GetRandomTile(int32 status, int32* x, int32* y)
 {
     int32 randX, randY;
     bool8 found = false;
@@ -1078,7 +1050,7 @@ void Interior_c::GetRandomTile(int32 status, int32 *x, int32 *y)
     *y = randY;
 }
 
-void Interior_c::GetTileCentre(float x, float y, RwV3d *centre)
+void Interior_c::GetTileCentre(float x, float y, RwV3d* centre)
 {
     centre->x = (-m_box->m_width * 0.5f) + x + 0.5f;
     centre->y = (-m_box->m_depth * 0.5f) + y + 0.5f;
@@ -1087,7 +1059,7 @@ void Interior_c::GetTileCentre(float x, float y, RwV3d *centre)
     RwV3dTransformPoints(centre, centre, 1, &m_mat);
 }
 
-bool8 Interior_c::FindEmptyTiles(int32 w, int32 h, int32 *x, int32 *y)
+bool8 Interior_c::FindEmptyTiles(int32 w, int32 h, int32* x, int32* y)
 {
     int32 tries = 0;
 

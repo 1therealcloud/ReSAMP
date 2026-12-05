@@ -1,8 +1,7 @@
 #include "WheelOfFortune.h"
-#include "../ScriptDraw.h"
+
 #include "../../Audio/AudioEngine.h"
 #include "../../Control/commands.h"
-#include "../ScriptState.h"
 #include "../../Core/Camera.h"
 #include "../../Core/General.h"
 #include "../../Core/Pad.h"
@@ -25,6 +24,8 @@
 #include "../../Text/messages.h"
 #include "../../Text/text.h"
 #include "../../Vehicles/Vehicle.h"
+#include "../ScriptDraw.h"
+#include "../ScriptState.h"
 
 // create_char 5 11: the croupier
 #define WOF_CROUPIER_PED_TYPE 5
@@ -59,37 +60,32 @@ enum
     NUM_WOF_MODELS
 };
 
-static const char *const ModelNames[NUM_WOF_MODELS] = {
-    "CHIP_STACK07", "CHIP_STACK08", "CHIP_STACK09",    "CHIP_STACK10",  "CHIP_STACK11", "CHIP_STACK12",
-    "CHIP_STACK13", "CHIP_STACK14", "ROULETTE_MARKER", "WHEEL_SUPPORT", "WHEEL_TABLE",  "CLICKER"};
+static const char* const ModelNames[NUM_WOF_MODELS] = {"CHIP_STACK07", "CHIP_STACK08", "CHIP_STACK09",    "CHIP_STACK10",  "CHIP_STACK11", "CHIP_STACK12",
+                                                       "CHIP_STACK13", "CHIP_STACK14", "ROULETTE_MARKER", "WHEEL_SUPPORT", "WHEEL_TABLE",  "CLICKER"};
 static int32 Models[NUM_WOF_MODELS];
 
 // the stacks by denomination ($9339 to $9381), their models and their offsets from the first stack
 static const int32 ChipValues[WOF_NUM_CHIP_STACKS] = {1, 5, 10, 50, 100, 200, 500, 1000};
-static const int ChipModels[WOF_NUM_CHIP_STACKS] = {MODEL_CHIP_STACK07, MODEL_CHIP_STACK08, MODEL_CHIP_STACK09,
-                                                    MODEL_CHIP_STACK10, MODEL_CHIP_STACK11, MODEL_CHIP_STACK12,
-                                                    MODEL_CHIP_STACK13, MODEL_CHIP_STACK14};
-static const float ChipOffsets[WOF_NUM_CHIP_STACKS][2] = {{0.0f, 0.0f},    {0.07f, 0.0f},  {-0.07f, 0.0f},
-                                                          {0.07f, 0.07f},  {0.07f, -0.07f}, {-0.07f, 0.07f},
-                                                          {-0.07f, -0.07f}, {0.0f, 0.07f}};
+static const int ChipModels[WOF_NUM_CHIP_STACKS] = {MODEL_CHIP_STACK07, MODEL_CHIP_STACK08, MODEL_CHIP_STACK09, MODEL_CHIP_STACK10,
+                                                    MODEL_CHIP_STACK11, MODEL_CHIP_STACK12, MODEL_CHIP_STACK13, MODEL_CHIP_STACK14};
+static const float ChipOffsets[WOF_NUM_CHIP_STACKS][2] = {{0.0f, 0.0f},    {0.07f, 0.0f},   {-0.07f, 0.0f},   {0.07f, 0.07f},
+                                                          {0.07f, -0.07f}, {-0.07f, 0.07f}, {-0.07f, -0.07f}, {0.0f, 0.07f}};
 // each bet's place on the table; the first stack is made at -0.634, the marker goes to -0.635
-static const float BetPositions[WOF_NUM_BETS][2] = {{-0.635f, 0.253f},  {-0.201f, 0.253f},  {0.243f, 0.253f},
-                                                    {-0.635f, -0.106f}, {-0.201f, -0.106f}, {0.243f, -0.106f}};
+static const float BetPositions[WOF_NUM_BETS][2] = {{-0.635f, 0.253f}, {-0.201f, 0.253f}, {0.243f, 0.253f}, {-0.635f, -0.106f}, {-0.201f, -0.106f}, {0.243f, -0.106f}};
 
 // the multiplier under each of the wheel's 54 segments
-static const int32 SegmentMultipliers[54] = {40, 2, 10, 1, 2,  1, 5,  1, 2, 10, 1, 2, 1, 5, 2, 1, 20, 1,
-                                             2,  5, 10, 1, 2,  1, 5,  1, 2, 1,  40, 2, 1, 2, 1, 2, 5, 1,
-                                             2,  1, 5,  1, 20, 1, 10, 1, 2, 1,  5, 1, 2, 1, 5, 1, 2, 1};
+static const int32 SegmentMultipliers[54] = {40, 2,  10, 1, 2, 1, 5, 1, 2, 10, 1, 2, 1, 5,  2, 1,  20, 1, 2, 5, 10, 1, 2, 1, 5, 1, 2,
+                                             1,  40, 2,  1, 2, 1, 2, 5, 1, 2,  1, 5, 1, 20, 1, 10, 1,  2, 1, 5, 1,  2, 1, 5, 1, 2, 1};
 
 // $9440, the wheel being played
-static CWheelOfFortune *pActiveWheel;
+static CWheelOfFortune* pActiveWheel;
 // $9450
 static int32 NumWheels;
 
 // was main.scm's global 9325
 static int32 s_WinStreak;
 
-static CPlayerInfo &GetPlayer()
+static CPlayerInfo& GetPlayer()
 {
     return CWorld::Players[0];
 }
@@ -102,52 +98,51 @@ static bool IsPlayerPlaying()
 // is_button_pressed
 static bool IsButtonPressed(int Button)
 {
-    CPad *pPad = CPad::GetPad(0);
+    CPad* pPad = CPad::GetPad(0);
     if (pPad->JustOutOfFrontEnd)
         return false;
     switch (Button)
     {
-    case 8:
-        return pPad->GetDPadUp() != 0;
-    case 9:
-        return pPad->GetDPadDown() != 0;
-    case 10:
-        return pPad->GetDPadLeft() != 0;
-    case 11:
-        return pPad->GetDPadRight() != 0;
-    case 14:
-        return pPad->GetButtonSquare() != 0;
-    case 15:
-        return pPad->GetButtonTriangle() != 0;
-    case 16:
-        return pPad->GetButtonCross() != 0;
-    case 17:
-        return pPad->GetButtonCircle() != 0;
+        case 8:
+            return pPad->GetDPadUp() != 0;
+        case 9:
+            return pPad->GetDPadDown() != 0;
+        case 10:
+            return pPad->GetDPadLeft() != 0;
+        case 11:
+            return pPad->GetDPadRight() != 0;
+        case 14:
+            return pPad->GetButtonSquare() != 0;
+        case 15:
+            return pPad->GetButtonTriangle() != 0;
+        case 16:
+            return pPad->GetButtonCross() != 0;
+        case 17:
+            return pPad->GetButtonCircle() != 0;
     }
     return false;
 }
 
-static bool IsPedDead(CPed *pPed)
+static bool IsPedDead(CPed* pPed)
 {
-    return pPed == NULL || pPed->GetPedState() == PED_DEAD || pPed->GetPedState() == PED_DIE ||
-           pPed->GetPedState() == PED_DIE_BY_STEALTH;
+    return pPed == NULL || pPed->GetPedState() == PED_DEAD || pPed->GetPedState() == PED_DIE || pPed->GetPedState() == PED_DIE_BY_STEALTH;
 }
 
-static CVector GetObjectOffsetInWorld(CObject *pObject, float x, float y, float z)
+static CVector GetObjectOffsetInWorld(CObject* pObject, float x, float y, float z)
 {
     CVector Coors = Multiply3x3(pObject->GetMatrix(), CVector(x, y, z));
     Coors += pObject->GetPosition();
     return Coors;
 }
 
-static float GetGroundZ(const CVector &Pos)
+static float GetGroundZ(const CVector& Pos)
 {
     bool bFound;
     return CWorld::FindGroundZFor3DCoord(Pos.x, Pos.y, Pos.z, &bFound, NULL);
 }
 
 // set_object_heading
-static void SetObjectHeading(CObject *pObject, float fHeading)
+static void SetObjectHeading(CObject* pObject, float fHeading)
 {
     CWorld::Remove(pObject);
     if (fHeading < 0.0f)
@@ -161,7 +156,7 @@ static void SetObjectHeading(CObject *pObject, float fHeading)
 }
 
 // set_object_rotation
-static void SetObjectRotation(CObject *pObject, float x, float y, float z)
+static void SetObjectRotation(CObject* pObject, float x, float y, float z)
 {
     CWorld::Remove(pObject);
     pObject->SetOrientation(DEGTORAD(x), DEGTORAD(y), DEGTORAD(z));
@@ -171,7 +166,7 @@ static void SetObjectRotation(CObject *pObject, float x, float y, float z)
 }
 
 // set_object_coordinates
-static void SetObjectCoordinates(CObject *pObject, CVector Pos)
+static void SetObjectCoordinates(CObject* pObject, CVector Pos)
 {
     if (Pos.z <= SCRIPT_FIND_GROUND_Z)
         Pos.z = CWorld::FindGroundZForCoord(Pos.x, Pos.y);
@@ -180,7 +175,7 @@ static void SetObjectCoordinates(CObject *pObject, CVector Pos)
 }
 
 // set_char_heading for a ped on foot
-static void SetPedHeading(CPed *pPed, float fHeading)
+static void SetPedHeading(CPed* pPed, float fHeading)
 {
     if (fHeading < 0.0f)
         fHeading += 360.0f;
@@ -195,13 +190,13 @@ static void SetPedHeading(CPed *pPed, float fHeading)
 }
 
 // set_char_coordinates for a ped on foot, as SetCharCoordinates with the gang warped and the offset
-static void SetPedCoordinates(CPed *pPed, CVector Pos)
+static void SetPedCoordinates(CPed* pPed, CVector Pos)
 {
     if (Pos.z <= SCRIPT_FIND_GROUND_Z)
         Pos.z = CWorld::FindGroundZForCoord(Pos.x, Pos.y);
     Pos.z += pPed->GetDistanceFromCentreOfMassToBaseOfModel();
     CScriptState::ClearSpaceForMissionEntity(Pos, pPed);
-    CPedGroup *pPedGroup = CPedGroups::GetPedsGroup(pPed);
+    CPedGroup* pPedGroup = CPedGroups::GetPedsGroup(pPed);
     if (pPedGroup && pPedGroup->GetGroupMembership()->IsLeader(pPed))
         pPedGroup->Teleport(Pos);
     else
@@ -209,40 +204,37 @@ static void SetPedCoordinates(CPed *pPed, CVector Pos)
 }
 
 // locate_char_on_foot_3d, not highlighted
-static bool IsPedOnFootInBox(CPed *pPed, const CVector &Pos, float dx, float dy, float dz)
+static bool IsPedOnFootInBox(CPed* pPed, const CVector& Pos, float dx, float dy, float dz)
 {
     if (pPed->m_nPedFlags.bInVehicle)
         return false;
-    const CVector &CharPos = pPed->GetPosition();
-    return CharPos.x >= Pos.x - dx && CharPos.x <= Pos.x + dx && CharPos.y >= Pos.y - dy && CharPos.y <= Pos.y + dy &&
-           CharPos.z >= Pos.z - dz && CharPos.z <= Pos.z + dz;
+    const CVector& CharPos = pPed->GetPosition();
+    return CharPos.x >= Pos.x - dx && CharPos.x <= Pos.x + dx && CharPos.y >= Pos.y - dy && CharPos.y <= Pos.y + dy && CharPos.z >= Pos.z - dz && CharPos.z <= Pos.z + dz;
 }
 
 // is_char_on_foot
-static bool IsPedOnFoot(CPed *pPed)
+static bool IsPedOnFoot(CPed* pPed)
 {
-    return !pPed->m_nPedFlags.bInVehicle &&
-           !pPed->GetPedIntelligence()->FindTaskActiveByType(CTaskTypes::TASK_COMPLEX_ENTER_CAR_AS_PASSENGER) &&
+    return !pPed->m_nPedFlags.bInVehicle && !pPed->GetPedIntelligence()->FindTaskActiveByType(CTaskTypes::TASK_COMPLEX_ENTER_CAR_AS_PASSENGER) &&
            !pPed->GetPedIntelligence()->FindTaskActiveByType(CTaskTypes::TASK_COMPLEX_ENTER_CAR_AS_DRIVER);
 }
 
 // locate_char_any_means_object_2d
-static bool IsPedNearObject2D(CPed *pPed, CObject *pObject, float dx, float dy)
+static bool IsPedNearObject2D(CPed* pPed, CObject* pObject, float dx, float dy)
 {
     CVector CharPos;
     if (pPed->m_nPedFlags.bInVehicle && pPed->m_pMyVehicle)
         CharPos = pPed->m_pMyVehicle->GetPosition();
     else
         CharPos = pPed->GetPosition();
-    const CVector &ObjectPos = pObject->GetPosition();
-    return CharPos.x >= ObjectPos.x - dx && CharPos.x <= ObjectPos.x + dx && CharPos.y >= ObjectPos.y - dy &&
-           CharPos.y <= ObjectPos.y + dy;
+    const CVector& ObjectPos = pObject->GetPosition();
+    return CharPos.x >= ObjectPos.x - dx && CharPos.x <= ObjectPos.x + dx && CharPos.y >= ObjectPos.y - dy && CharPos.y <= ObjectPos.y + dy;
 }
 
 // the style the script's text gosub sets before each line
-static intro_text_line &SetTextStyle()
+static intro_text_line& SetTextStyle()
 {
-    intro_text_line &Line = CScriptDraw::TextStyle();
+    intro_text_line& Line = CScriptDraw::TextStyle();
     Line.ScriptTextColor = CRGBA(180, 180, 180, 255);
     Line.ScriptTextXScale = 0.471f;
     Line.ScriptTextYScale = 2.508f;
@@ -269,18 +261,16 @@ void CWheelOfFortune::Register()
     NumWheels = 0;
 }
 
-CObjectBrain *CWheelOfFortune::Create(CObject *pObject)
+CObjectBrain* CWheelOfFortune::Create(CObject* pObject)
 {
     return new CWheelOfFortune(pObject);
 }
 
-CWheelOfFortune::CWheelOfFortune(CObject *pObject)
-    : CObjectBrain(pObject), m_State(STATE_SETUP), m_SubState(0), m_pClicker(NULL), m_pTable(NULL),
-      m_pSupport(NULL), m_pCroupier(NULL), m_fHeading(0.0f), m_fTargetAngle(0.0f), m_fAngle(0.0f), m_fSpeed(0.0f),
-      m_fAccel(0.0f), m_SpinState(-1), m_fClickerAngle(0.0f), m_bClicked(false), m_bQuit(false),
-      m_bTriangleHeld(false), m_CrossState(0), m_Direction(0), m_CircleState(0), m_MaxBet(0), m_TimerA(0), m_TimerB(0),
-      m_BetTotal(0), m_Selected(0), m_Multiplier(0), m_RoundStake(0), m_HeldStake(0), m_pMarker(NULL),
-      m_bModelsRequested(false), m_bPedModelRequested(false)
+CWheelOfFortune::CWheelOfFortune(CObject* pObject) :
+    CObjectBrain(pObject), m_State(STATE_SETUP), m_SubState(0), m_pClicker(NULL), m_pTable(NULL), m_pSupport(NULL), m_pCroupier(NULL), m_fHeading(0.0f), m_fTargetAngle(0.0f),
+    m_fAngle(0.0f), m_fSpeed(0.0f), m_fAccel(0.0f), m_SpinState(-1), m_fClickerAngle(0.0f), m_bClicked(false), m_bQuit(false), m_bTriangleHeld(false), m_CrossState(0),
+    m_Direction(0), m_CircleState(0), m_MaxBet(0), m_TimerA(0), m_TimerB(0), m_BetTotal(0), m_Selected(0), m_Multiplier(0), m_RoundStake(0), m_HeldStake(0), m_pMarker(NULL),
+    m_bModelsRequested(false), m_bPedModelRequested(false)
 {
     for (int i = 0; i < WOF_NUM_BETS; i++)
     {
@@ -302,15 +292,15 @@ CWheelOfFortune::~CWheelOfFortune()
     CleanUp();
 }
 
-CObject *CWheelOfFortune::CreateObject(int32 ModelIndex, const CVector &Pos, CObject **ppSlot)
+CObject* CWheelOfFortune::CreateObject(int32 ModelIndex, const CVector& Pos, CObject** ppSlot)
 {
     // create_object_no_offset
     *ppSlot = NULL;
     if (ModelIndex < 0 || !CStreaming::HasModelLoaded(ModelIndex))
         return NULL;
-    CBaseModelInfo *pModel = CModelInfo::GetModelInfo(ModelIndex);
+    CBaseModelInfo* pModel = CModelInfo::GetModelInfo(ModelIndex);
     pModel->SetAlpha(255);
-    CObject *pObject = CObject::Create(ModelIndex, false);
+    CObject* pObject = CObject::Create(ModelIndex, false);
     if (pObject == NULL)
         return NULL;
     pObject->ObjectCreatedBy = MISSION_BRAIN_OBJECT;
@@ -326,14 +316,14 @@ CObject *CWheelOfFortune::CreateObject(int32 ModelIndex, const CVector &Pos, COb
     CScriptState::ClearSpaceForMissionEntity(NewPos, pObject);
     CWorld::Add(pObject);
     *ppSlot = pObject;
-    REGISTER_REFERENCE(pObject, (CEntity **)ppSlot);
+    REGISTER_REFERENCE(pObject, (CEntity**)ppSlot);
     return pObject;
 }
 
 // delete_object
-void CWheelOfFortune::DeleteObject(CObject **ppObject)
+void CWheelOfFortune::DeleteObject(CObject** ppObject)
 {
-    CObject *pObject = *ppObject;
+    CObject* pObject = *ppObject;
     if (pObject == NULL)
         return;
     CLEAR_REFERENCE(*ppObject);
@@ -344,7 +334,7 @@ void CWheelOfFortune::DeleteObject(CObject **ppObject)
 }
 
 // mark_object_as_no_longer_needed
-void CWheelOfFortune::MarkObjectNoLongerNeeded(CObject **ppObject)
+void CWheelOfFortune::MarkObjectNoLongerNeeded(CObject** ppObject)
 {
     if (*ppObject == NULL)
         return;
@@ -372,24 +362,24 @@ void CWheelOfFortune::SayResult()
         return;
     switch (m_Multiplier)
     {
-    case 1:
-        CroupierSay(43655);
-        break;
-    case 2:
-        CroupierSay(43656);
-        break;
-    case 5:
-        CroupierSay(43657);
-        break;
-    case 10:
-        CroupierSay(43658);
-        break;
-    case 20:
-        CroupierSay(43659);
-        break;
-    case 40:
-        CroupierSay(CGeneral::GetRandomNumberInRange(0, 2) == 0 ? 43660 : 43661);
-        break;
+        case 1:
+            CroupierSay(43655);
+            break;
+        case 2:
+            CroupierSay(43656);
+            break;
+        case 5:
+            CroupierSay(43657);
+            break;
+        case 10:
+            CroupierSay(43658);
+            break;
+        case 20:
+            CroupierSay(43659);
+            break;
+        case 40:
+            CroupierSay(CGeneral::GetRandomNumberInRange(0, 2) == 0 ? 43660 : 43661);
+            break;
     }
 }
 
@@ -426,21 +416,21 @@ void CWheelOfFortune::SetMaxBet()
     }
     switch (CGeneral::GetRandomNumberInRange(0, 5))
     {
-    case 0:
-        m_MaxBet = 100;
-        break;
-    case 1:
-        m_MaxBet = 1000;
-        break;
-    case 2:
-        m_MaxBet = 10000;
-        break;
-    case 3:
-        m_MaxBet = 100000;
-        break;
-    case 4:
-        m_MaxBet = 1000000;
-        break;
+        case 0:
+            m_MaxBet = 100;
+            break;
+        case 1:
+            m_MaxBet = 1000;
+            break;
+        case 2:
+            m_MaxBet = 10000;
+            break;
+        case 3:
+            m_MaxBet = 100000;
+            break;
+        case 4:
+            m_MaxBet = 1000000;
+            break;
     }
 }
 
@@ -491,9 +481,8 @@ bool CWheelOfFortune::Process()
         if (m_State == STATE_WAITING)
             Idle();
 
-        CPed *pPlayerPed = GetPlayer().pPed;
-        if (TheCamera.IsSphereVisible(m_pObject->GetBoundCentre(), m_pObject->GetBoundRadius()) ||
-            IsPedNearObject2D(pPlayerPed, m_pObject, 5.0f, 5.0f))
+        CPed* pPlayerPed = GetPlayer().pPed;
+        if (TheCamera.IsSphereVisible(m_pObject->GetBoundCentre(), m_pObject->GetBoundRadius()) || IsPedNearObject2D(pPlayerPed, m_pObject, 5.0f, 5.0f))
             UpdateSpin();
     }
     else if (pActiveWheel == this && IsPlayerPlaying())
@@ -555,8 +544,7 @@ void CWheelOfFortune::Setup()
 
             // create_char
             m_pCroupier = new CCivilianPed((ePedType)WOF_CROUPIER_PED_TYPE, WOF_CROUPIER_MODEL);
-            m_pCroupier->GetPedIntelligence()->AddTaskDefault(
-                new CTaskSimpleStandStill(SCRIPT_STAND_STILL_FOREVER, true, false, 8.0f), false);
+            m_pCroupier->GetPedIntelligence()->AddTaskDefault(new CTaskSimpleStandStill(SCRIPT_STAND_STILL_FOREVER, true, false, 8.0f), false);
             m_pCroupier->SetCharCreatedBy(MISSION_CHAR);
             m_pCroupier->m_nPedFlags.bAllowMedicsToReviveMe = false;
             if (Pos.z <= SCRIPT_FIND_GROUND_Z)
@@ -567,10 +555,9 @@ void CWheelOfFortune::Setup()
             CScriptState::ClearSpaceForMissionEntity(Pos, m_pCroupier);
             CWorld::Add(m_pCroupier);
             CPopulation::ms_nTotalMissionPeds++;
-            REGISTER_REFERENCE(m_pCroupier, (CEntity **)&m_pCroupier);
+            REGISTER_REFERENCE(m_pCroupier, (CEntity**)&m_pCroupier);
 
-            m_pCroupier->GetPedIntelligence()->SetPedDecisionMakerType(
-                CScriptState::GetActualScriptThingIndex(WOF_CROUPIER_DECISION_MAKER, SCRIPT_THING_DECISION_MAKER));
+            m_pCroupier->GetPedIntelligence()->SetPedDecisionMakerType(CScriptState::GetActualScriptThingIndex(WOF_CROUPIER_DECISION_MAKER, SCRIPT_THING_DECISION_MAKER));
             SetPedHeading(m_pCroupier, m_fHeading + 180.0f);
             m_pCroupier->m_nPhysicalFlags.bNotDamagedByBullets = true;
             m_pCroupier->m_nPhysicalFlags.bNotDamagedByFlames = true;
@@ -616,25 +603,23 @@ void CWheelOfFortune::Setup()
 // the wheel idles, now and then spun by the croupier, until the player sits at the table
 void CWheelOfFortune::Idle()
 {
-    CPlayerInfo &Player = GetPlayer();
-    CPed *pPlayerPed = Player.pPed;
+    CPlayerInfo& Player = GetPlayer();
+    CPed* pPlayerPed = Player.pPed;
 
     if (IsCroupierAlive() && m_TimerA > 50000)
     {
-        GivePedTask(m_pCroupier,
-                    CreatePlayAnimTask("WOF", "CASINO", 4.0f, false, false, false, false, -1, false),
-                    COMMAND_TASK_PLAY_ANIM);
+        GivePedTask(m_pCroupier, CreatePlayAnimTask("WOF", "CASINO", 4.0f, false, false, false, false, -1, false), COMMAND_TASK_PLAY_ANIM);
         switch (CGeneral::GetRandomNumberInRange(0, 3))
         {
-        case 0:
-            CroupierSay(43608);
-            break;
-        case 1:
-            CroupierSay(43609);
-            break;
-        case 2:
-            CroupierSay(43610);
-            break;
+            case 0:
+                CroupierSay(43608);
+                break;
+            case 1:
+                CroupierSay(43609);
+                break;
+            case 2:
+                CroupierSay(43610);
+                break;
         }
         m_SpinState = 0;
         m_TimerA = 0;
@@ -661,8 +646,7 @@ void CWheelOfFortune::Idle()
         // the gambling stat must be high enough for the table's limit
         bool bRefused = false;
         const float fStat = CStats::GetStatValue(WOF_STAT_GAMBLING);
-        if ((m_MaxBet == 1000000 && fStat < 1000.0f) || (m_MaxBet == 100000 && fStat < 100.0f) ||
-            (m_MaxBet == 10000 && fStat < 10.0f) || (m_MaxBet == 1000 && fStat < 1.0f))
+        if ((m_MaxBet == 1000000 && fStat < 1000.0f) || (m_MaxBet == 100000 && fStat < 100.0f) || (m_MaxBet == 10000 && fStat < 10.0f) || (m_MaxBet == 1000 && fStat < 1.0f))
         {
             CScriptDraw::PrintNow("GAMBSTA", 5000, 1);
             SayRefused();
@@ -686,78 +670,78 @@ void CWheelOfFortune::UpdateSpin()
 
     switch (m_SpinState)
     {
-    case 0:
-        m_fAccel = CGeneral::GetRandomNumberInRange(0.1f, 0.15f);
-        m_TimerB = 0;
-        m_SpinState++;
-        break;
-    case 1:
-        m_fSpeed += m_fAccel * fTimeStep;
-        m_fAngle += m_fSpeed * fTimeStep;
-        if (m_TimerB > 500)
-        {
-            m_fAccel = -0.005f;
+        case 0:
+            m_fAccel = CGeneral::GetRandomNumberInRange(0.1f, 0.15f);
+            m_TimerB = 0;
             m_SpinState++;
-        }
-        break;
-    case 2:
-        m_fSpeed += m_fAccel * fTimeStep;
-        m_fAngle += m_fSpeed * fTimeStep;
-        if (m_fSpeed < 0.3f)
-        {
-            // aim at the next segment's edge
-            m_fTargetAngle = m_fAngle;
-            float f = m_fTargetAngle / WOF_SEGMENT;
-            f -= (float)(int32)f;
-            f += -1.0f;
-            f *= -1.0f;
-            f *= WOF_SEGMENT;
-            m_fTargetAngle += f;
-            if (m_fTargetAngle > 360.0f)
-                m_fTargetAngle += -360.0f;
-            m_SpinState++;
-        }
-        break;
-    case 3:
-    {
-        // rock about the target until it stops
-        float fDiff = m_fAngle - m_fTargetAngle;
-        if (fDiff < -180.0f)
-            fDiff += 360.0f;
-        if (fDiff > 180.0f)
-            fDiff += -360.0f;
-        if (m_fSpeed > 0.01f)
-        {
-            if (fDiff > WOF_HALF_SEGMENT)
+            break;
+        case 1:
+            m_fSpeed += m_fAccel * fTimeStep;
+            m_fAngle += m_fSpeed * fTimeStep;
+            if (m_TimerB > 500)
             {
-                m_fAngle = m_fTargetAngle + WOF_HALF_SEGMENT;
-                if (m_fAngle > 360.0f)
-                    m_fAngle += -360.0f;
-                m_fSpeed *= -1.0f;
-                m_fAccel *= -1.0f;
+                m_fAccel = -0.005f;
+                m_SpinState++;
             }
-        }
-        else if (m_fSpeed < -0.01f)
-        {
-            if (fDiff < -WOF_HALF_SEGMENT)
+            break;
+        case 2:
+            m_fSpeed += m_fAccel * fTimeStep;
+            m_fAngle += m_fSpeed * fTimeStep;
+            if (m_fSpeed < 0.3f)
             {
-                m_fAngle = m_fTargetAngle - WOF_HALF_SEGMENT;
-                if (m_fAngle < 0.0f)
-                    m_fAngle += 360.0f;
-                m_fSpeed *= -1.0f;
-                m_fAccel *= -1.0f;
+                // aim at the next segment's edge
+                m_fTargetAngle = m_fAngle;
+                float f = m_fTargetAngle / WOF_SEGMENT;
+                f -= (float)(int32)f;
+                f += -1.0f;
+                f *= -1.0f;
+                f *= WOF_SEGMENT;
+                m_fTargetAngle += f;
+                if (m_fTargetAngle > 360.0f)
+                    m_fTargetAngle += -360.0f;
+                m_SpinState++;
             }
-        }
-        else
+            break;
+        case 3:
         {
-            m_fSpeed = 0.0f;
-            m_fAccel = 0.0f;
-            m_SpinState++;
+            // rock about the target until it stops
+            float fDiff = m_fAngle - m_fTargetAngle;
+            if (fDiff < -180.0f)
+                fDiff += 360.0f;
+            if (fDiff > 180.0f)
+                fDiff += -360.0f;
+            if (m_fSpeed > 0.01f)
+            {
+                if (fDiff > WOF_HALF_SEGMENT)
+                {
+                    m_fAngle = m_fTargetAngle + WOF_HALF_SEGMENT;
+                    if (m_fAngle > 360.0f)
+                        m_fAngle += -360.0f;
+                    m_fSpeed *= -1.0f;
+                    m_fAccel *= -1.0f;
+                }
+            }
+            else if (m_fSpeed < -0.01f)
+            {
+                if (fDiff < -WOF_HALF_SEGMENT)
+                {
+                    m_fAngle = m_fTargetAngle - WOF_HALF_SEGMENT;
+                    if (m_fAngle < 0.0f)
+                        m_fAngle += 360.0f;
+                    m_fSpeed *= -1.0f;
+                    m_fAccel *= -1.0f;
+                }
+            }
+            else
+            {
+                m_fSpeed = 0.0f;
+                m_fAccel = 0.0f;
+                m_SpinState++;
+            }
+            m_fSpeed += m_fAccel * fTimeStep;
+            m_fAngle += m_fSpeed * fTimeStep;
+            break;
         }
-        m_fSpeed += m_fAccel * fTimeStep;
-        m_fAngle += m_fSpeed * fTimeStep;
-        break;
-    }
     }
 
     if (m_fSpeed != 0.0f)
@@ -826,45 +810,44 @@ void CWheelOfFortune::ProcessGame()
 {
     switch (m_State)
     {
-    case STATE_SETUP:
-        StartGame();
-        break;
-    case STATE_WAITING:
-        Betting();
-        break;
-    case STATE_SPIN:
-        Spin();
-        break;
-    case STATE_CAMERA:
-        // the camera follows the wheel down once it has slowed
-        if (m_fSpeed < 2.0f && m_SpinState > 1 && m_pSupport)
-        {
-            TheCamera.SetCamPositionForFixedMode(GetObjectOffsetInWorld(m_pSupport, -0.306f, -0.938f, 0.423f),
-                                                 CVector(0.0f, 0.0f, 0.0f));
-            TheCamera.SetParametersForScriptInterpolation(0.0f, 100.0f, 6000);
-            TheCamera.TakeControlNoEntity(GetObjectOffsetInWorld(m_pSupport, -0.03f, -0.052f, 0.793f), 1, 1);
-            m_State++;
-        }
-        break;
-    case STATE_WAIT_FOR_STOP:
-        if (m_SpinState == 4)
-        {
-            m_SubState = 0;
-            m_State++;
-        }
-        break;
-    case STATE_PAYOUT:
-        Payout();
-        break;
-    case STATE_PLAY_AGAIN:
-        if (IsButtonPressed(16))
-        {
-            m_CrossState = -1;
-            CMessages::ClearMessages(false);
-            m_State = STATE_WAITING;
-            m_SubState = 0;
-        }
-        break;
+        case STATE_SETUP:
+            StartGame();
+            break;
+        case STATE_WAITING:
+            Betting();
+            break;
+        case STATE_SPIN:
+            Spin();
+            break;
+        case STATE_CAMERA:
+            // the camera follows the wheel down once it has slowed
+            if (m_fSpeed < 2.0f && m_SpinState > 1 && m_pSupport)
+            {
+                TheCamera.SetCamPositionForFixedMode(GetObjectOffsetInWorld(m_pSupport, -0.306f, -0.938f, 0.423f), CVector(0.0f, 0.0f, 0.0f));
+                TheCamera.SetParametersForScriptInterpolation(0.0f, 100.0f, 6000);
+                TheCamera.TakeControlNoEntity(GetObjectOffsetInWorld(m_pSupport, -0.03f, -0.052f, 0.793f), 1, 1);
+                m_State++;
+            }
+            break;
+        case STATE_WAIT_FOR_STOP:
+            if (m_SpinState == 4)
+            {
+                m_SubState = 0;
+                m_State++;
+            }
+            break;
+        case STATE_PAYOUT:
+            Payout();
+            break;
+        case STATE_PLAY_AGAIN:
+            if (IsButtonPressed(16))
+            {
+                m_CrossState = -1;
+                CMessages::ClearMessages(false);
+                m_State = STATE_WAITING;
+                m_SubState = 0;
+            }
+            break;
     }
 
     UpdateChips();
@@ -895,12 +878,11 @@ void CWheelOfFortune::StartGame()
     {
         if (IsPlayerPlaying() && m_pTable)
         {
-            CPlayerInfo &Player = GetPlayer();
+            CPlayerInfo& Player = GetPlayer();
             CScriptState::bMiniGameInProgress = TRUE;
             Player.MakePlayerSafe(true, 10.0f);
             GivePedTask(Player.pPed,
-                        new CTaskComplexTurnToFaceEntityOrCoord(m_pObject->GetPosition(),
-                                                                CTaskSimpleAchieveHeading::ms_fHeadingChangeRateFrac,
+                        new CTaskComplexTurnToFaceEntityOrCoord(m_pObject->GetPosition(), CTaskSimpleAchieveHeading::ms_fHeadingChangeRateFrac,
                                                                 CTaskSimpleAchieveHeading::ms_fHeadingTolerance),
                         COMMAND_TASK_TURN_CHAR_TO_FACE_COORD);
             CScriptState::UseTextCommands = 2;
@@ -910,9 +892,7 @@ void CWheelOfFortune::StartGame()
 
             for (int i = 0; i < WOF_NUM_BETS; i++)
             {
-                const CVector Pos =
-                    GetObjectOffsetInWorld(m_pTable, i == 0 ? -0.634f : BetPositions[i][0], BetPositions[i][1],
-                                           WOF_CHIP_BASE_Z);
+                const CVector Pos = GetObjectOffsetInWorld(m_pTable, i == 0 ? -0.634f : BetPositions[i][0], BetPositions[i][1], WOF_CHIP_BASE_Z);
                 if (CreateObject(Models[MODEL_CHIP_STACK07], Pos, &m_apChips[0][i]))
                     SetObjectHeading(m_apChips[0][i], m_fHeading);
             }
@@ -922,14 +902,11 @@ void CWheelOfFortune::StartGame()
                 {
                     if (m_apChips[0][i] == NULL)
                         continue;
-                    CreateObject(Models[ChipModels[j]],
-                                 GetObjectOffsetInWorld(m_apChips[0][i], ChipOffsets[j][0], ChipOffsets[j][1], 0.0f),
-                                 &m_apChips[j][i]);
+                    CreateObject(Models[ChipModels[j]], GetObjectOffsetInWorld(m_apChips[0][i], ChipOffsets[j][0], ChipOffsets[j][1], 0.0f), &m_apChips[j][i]);
                 }
             }
             s_WinStreak = 0;
-            CreateObject(Models[MODEL_ROULETTE_MARKER], GetObjectOffsetInWorld(m_pTable, -0.635f, 0.253f, 0.041f),
-                         &m_pMarker);
+            CreateObject(Models[MODEL_ROULETTE_MARKER], GetObjectOffsetInWorld(m_pTable, -0.635f, 0.253f, 0.041f), &m_pMarker);
         }
         m_SubState++;
     }
@@ -949,8 +926,8 @@ void CWheelOfFortune::StartGame()
 
 void CWheelOfFortune::Betting()
 {
-    CPlayerInfo &Player = GetPlayer();
-    CPad *pPad = CPad::GetPad(0);
+    CPlayerInfo& Player = GetPlayer();
+    CPad* pPad = CPad::GetPad(0);
 
     if (m_SubState == 0)
     {
@@ -967,8 +944,7 @@ void CWheelOfFortune::Betting()
             Pos.z = GetGroundZ(Pos);
             SetPedCoordinates(Player.pPed, Pos);
             SetPedHeading(Player.pPed, m_fHeading);
-            TheCamera.SetCamPositionForFixedMode(GetObjectOffsetInWorld(m_pTable, -0.773f, -0.633f, 0.988f),
-                                                 CVector(0.0f, 0.0f, 0.0f));
+            TheCamera.SetCamPositionForFixedMode(GetObjectOffsetInWorld(m_pTable, -0.773f, -0.633f, 0.988f), CVector(0.0f, 0.0f, 0.0f));
             TheCamera.TakeControlNoEntity(GetObjectOffsetInWorld(m_pTable, -0.468f, -0.063f, 0.225f), 2, 1);
         }
         if (m_pMarker)
@@ -990,9 +966,8 @@ void CWheelOfFortune::Betting()
         const int32 StickY = pPad->NewState.LeftStickY;
         if (m_Direction != 0)
         {
-            const bool bHeld = IsButtonPressed(8) || IsButtonPressed(9) || IsButtonPressed(10) ||
-                               IsButtonPressed(11) || StickY > 100 || StickY < -100 || StickX > 100 ||
-                               StickX < -100;
+            const bool bHeld =
+                IsButtonPressed(8) || IsButtonPressed(9) || IsButtonPressed(10) || IsButtonPressed(11) || StickY > 100 || StickY < -100 || StickX > 100 || StickX < -100;
             if (!bHeld)
                 m_Direction = 0;
         }
@@ -1034,7 +1009,7 @@ void CWheelOfFortune::Betting()
             }
         }
 
-        int32 &Bet = m_aBets[m_Selected];
+        int32& Bet = m_aBets[m_Selected];
         if (IsButtonPressed(14))
         {
             // square raises the bet
@@ -1131,8 +1106,7 @@ void CWheelOfFortune::Betting()
             m_BetTotal += m_aBets[i];
 
         if (m_pMarker && m_pTable)
-            SetObjectCoordinates(m_pMarker, GetObjectOffsetInWorld(m_pTable, BetPositions[m_Selected][0],
-                                                                   BetPositions[m_Selected][1], 0.041f));
+            SetObjectCoordinates(m_pMarker, GetObjectOffsetInWorld(m_pTable, BetPositions[m_Selected][0], BetPositions[m_Selected][1], 0.041f));
 
         DrawBetWindow();
 
@@ -1164,12 +1138,11 @@ void CWheelOfFortune::Betting()
 void CWheelOfFortune::DrawBetWindow()
 {
     // get_current_language: the window is wider in one language
-    CScriptDraw::Window(29.0f, 220.0f, FrontEndMenuManager.m_PrefsLanguage == 3 ? 173.0f : 157.0f, 409.0f, "BJ_TITL",
-                        2);
+    CScriptDraw::Window(29.0f, 220.0f, FrontEndMenuManager.m_PrefsLanguage == 3 ? 173.0f : 157.0f, 409.0f, "BJ_TITL", 2);
 
     SetTextStyle().ScriptTextColor = CRGBA(134, 155, 184, 255);
     CScriptDraw::Text(36.0f, 240.0f, "WOF_04");
-    intro_text_line *pLine = &SetTextStyle();
+    intro_text_line* pLine = &SetTextStyle();
     pLine->ScriptTextXScale = 0.625f;
     pLine->ScriptTextYScale = 2.788f;
     CScriptDraw::Text(36.0f, 260.0f, "DOLLAR", m_aBets[m_Selected]);
@@ -1194,25 +1167,23 @@ void CWheelOfFortune::Spin()
 {
     if (!IsCroupierAlive())
         return;
-    GivePedTask(m_pCroupier, CreatePlayAnimTask("WOF", "CASINO", 4.0f, false, false, false, false, -1, false),
-                COMMAND_TASK_PLAY_ANIM);
+    GivePedTask(m_pCroupier, CreatePlayAnimTask("WOF", "CASINO", 4.0f, false, false, false, false, -1, false), COMMAND_TASK_PLAY_ANIM);
     switch (CGeneral::GetRandomNumberInRange(0, 3))
     {
-    case 0:
-        CroupierSay(43608);
-        break;
-    case 1:
-        CroupierSay(43609);
-        break;
-    case 2:
-        CroupierSay(43610);
-        break;
+        case 0:
+            CroupierSay(43608);
+            break;
+        case 1:
+            CroupierSay(43609);
+            break;
+        case 2:
+            CroupierSay(43610);
+            break;
     }
     m_SpinState = 0;
     if (m_pTable)
     {
-        TheCamera.SetCamPositionForFixedMode(GetObjectOffsetInWorld(m_pTable, -1.368f, -2.009f, 0.732f),
-                                             CVector(0.0f, 0.0f, 0.0f));
+        TheCamera.SetCamPositionForFixedMode(GetObjectOffsetInWorld(m_pTable, -1.368f, -2.009f, 0.732f), CVector(0.0f, 0.0f, 0.0f));
         TheCamera.TakeControlNoEntity(GetObjectOffsetInWorld(m_pTable, -0.815f, -1.175f, 0.74f), 2, 1);
     }
     if (m_pMarker)
@@ -1222,7 +1193,7 @@ void CWheelOfFortune::Spin()
 
 void CWheelOfFortune::Payout()
 {
-    CPlayerInfo &Player = GetPlayer();
+    CPlayerInfo& Player = GetPlayer();
 
     if (m_SubState == 0)
     {
@@ -1258,7 +1229,7 @@ void CWheelOfFortune::Payout()
         if (Winnings > 0)
         {
             const float fRatio = (float)Winnings / (float)m_MaxBet;
-            int32 &WinStreak = s_WinStreak;
+            int32& WinStreak = s_WinStreak;
             WinStreak += 1;
             if (WinStreak < 3)
             {
@@ -1268,6 +1239,28 @@ void CWheelOfFortune::Payout()
                     {
                         switch (CGeneral::GetRandomNumberInRange(0, 5))
                         {
+                            case 0:
+                                CroupierSay(43648);
+                                break;
+                            case 1:
+                                CroupierSay(43649);
+                                break;
+                            case 2:
+                                CroupierSay(43650);
+                                break;
+                            case 3:
+                                Player.pPed->Say(100, 0, 1.0f, false, false, false);
+                                break;
+                            default:
+                                SayResult();
+                                break;
+                        }
+                    }
+                }
+                else if (IsCroupierAlive())
+                {
+                    switch (CGeneral::GetRandomNumberInRange(0, 10))
+                    {
                         case 0:
                             CroupierSay(43648);
                             break;
@@ -1277,31 +1270,9 @@ void CWheelOfFortune::Payout()
                         case 2:
                             CroupierSay(43650);
                             break;
-                        case 3:
-                            Player.pPed->Say(100, 0, 1.0f, false, false, false);
-                            break;
                         default:
                             SayResult();
                             break;
-                        }
-                    }
-                }
-                else if (IsCroupierAlive())
-                {
-                    switch (CGeneral::GetRandomNumberInRange(0, 10))
-                    {
-                    case 0:
-                        CroupierSay(43648);
-                        break;
-                    case 1:
-                        CroupierSay(43649);
-                        break;
-                    case 2:
-                        CroupierSay(43650);
-                        break;
-                    default:
-                        SayResult();
-                        break;
                     }
                 }
             }
@@ -1311,15 +1282,15 @@ void CWheelOfFortune::Payout()
                 {
                     switch (CGeneral::GetRandomNumberInRange(0, 3))
                     {
-                    case 0:
-                        CroupierSay(43662);
-                        break;
-                    case 1:
-                        CroupierSay(43663);
-                        break;
-                    case 2:
-                        CroupierSay(43664);
-                        break;
+                        case 0:
+                            CroupierSay(43662);
+                            break;
+                        case 1:
+                            CroupierSay(43663);
+                            break;
+                        case 2:
+                            CroupierSay(43664);
+                            break;
                     }
                 }
                 WinStreak = 0;
@@ -1372,7 +1343,7 @@ void CWheelOfFortune::UpdateChips()
             fHeight += WOF_CHIP_BASE_Z;
             Remaining -= NumChips * ChipValues[j];
 
-            CObject *pChips = m_apChips[j][i];
+            CObject* pChips = m_apChips[j][i];
             if (pChips)
             {
                 CVector Pos = pChips->GetPosition();
@@ -1386,7 +1357,7 @@ void CWheelOfFortune::UpdateChips()
 // the player leaves the table: bets not yet placed come back
 void CWheelOfFortune::EndGame()
 {
-    CPlayerInfo &Player = GetPlayer();
+    CPlayerInfo& Player = GetPlayer();
 
     CScriptState::bMiniGameInProgress = FALSE;
     m_bQuit = false;

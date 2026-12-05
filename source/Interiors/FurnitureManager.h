@@ -76,7 +76,7 @@ class Furniture_c;
 class FurnitureEntity_c : public ListItem_c
 {
 public:
-    CEntity *m_pData;
+    CEntity* m_pData;
     uint16 m_tileX;
     uint16 m_tileY;
 };
@@ -105,7 +105,7 @@ public:
     bool8 m_isTall;
     bool8 m_isStealable;
     bool8 AddFurniture(uint16 modelIndex, int16 refId, uint8 minRating, uint8 maxRating, uint8 maxAngle);
-    Furniture_c *GetFurniture(int16 refId, uint8 rating);
+    Furniture_c* GetFurniture(int16 refId, uint8 rating);
     int32 GetRandomId(uint8 rating);
 };
 
@@ -115,11 +115,9 @@ public:
     List_c m_subGroupList;
     int32 Init();
     void Exit();
-    bool8 AddSubGroup(int32 subGroupId, int32 minW, int32 minD, int32 maxW, int32 maxD, bool8 onWindow, bool8 isTall,
-                      bool8 isStealable);
-    bool8 AddFurniture(int32 subGroupId, uint16 modelIndex, int16 refId, uint8 minRating, uint8 maxRating,
-                       uint8 maxAngle);
-    Furniture_c *GetFurniture(int32 subGroupId, int16 refId, uint8 rating);
+    bool8 AddSubGroup(int32 subGroupId, int32 minW, int32 minD, int32 maxW, int32 maxD, bool8 onWindow, bool8 isTall, bool8 isStealable);
+    bool8 AddFurniture(int32 subGroupId, uint16 modelIndex, int16 refId, uint8 minRating, uint8 maxRating, uint8 maxAngle);
+    Furniture_c* GetFurniture(int32 subGroupId, int16 refId, uint8 rating);
     int32 GetRandomId(int32 subGroupId, uint8 rating);
 };
 
@@ -131,11 +129,11 @@ public:
     List_c m_furnitureEntityPool;
     int32 Init();
     void Exit();
-    Furniture_c *GetFurniture(int32 groupId, int32 subGroupId, int16 refId, uint8 rating);
+    Furniture_c* GetFurniture(int32 groupId, int32 subGroupId, int16 refId, uint8 rating);
     int32 GetRandomId(int32 groupId, int32 subGroupId, uint8 rating);
     void LoadFurniture();
-    int32 GetGroupId(char *groupString);
-    int32 GetSubGroupId(char *subGroupString);
+    int32 GetGroupId(char* groupString);
+    int32 GetSubGroupId(char* subGroupString);
 };
 
 // defined in FurnitureManager.cpp

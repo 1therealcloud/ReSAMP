@@ -12,6 +12,6 @@ public:
     uint32 m_pad2;
 
     CColLine() {}
-    CColLine(const CVector &vecStart, const CVector &vecEnd);
-    void Set(const CVector &vecStart, const CVector &vecEnd);
+    CColLine(const CVector& vecStart, const CVector& vecEnd);
+    void Set(const CVector& vecStart, const CVector& vecEnd);
 };

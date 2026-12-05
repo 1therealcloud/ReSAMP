@@ -26,21 +26,21 @@ public:
     int m_nPlayerCount;
     float m_fX, m_fY, m_fScale, m_fWidth, m_fHeight, m_fHeaderHeight;
     float m_fIdWidthRatio, m_fScoreWidthRatio, m_fNameWidthRatio;
-    CDXUTDialog *m_pDialog;
-    CDXUTListBoxDL *m_pList;
-    int m_nSortMode;  // 0 id, 1 name, 2 score
+    CDXUTDialog* m_pDialog;
+    CDXUTListBoxDL* m_pList;
+    int m_nSortMode; // 0 id, 1 name, 2 score
     ScoreBoardClickProc m_pClickProc;
     ScoreBoardUpdateProc m_pUpdateProc;
 
     CScoreBoard();
     ~CScoreBoard();
 
-    void ResetDialogControls(CDXUTDialog *dialog);
+    void ResetDialogControls(CDXUTDialog* dialog);
     void Show(BOOL show);
     void Enable();
     void Close(bool restoreCursor);
     void Recalc();
-    void GetRect(RECT *rect);
+    void GetRect(RECT* rect);
     void UpdateList();
     void SendNotification();
     // the scoreboard's part of samp's wndproc while it is up, true when consumed
@@ -51,4 +51,4 @@ public:
 // the reconstruction's class name
 typedef CScoreBoard CScoreboard;
 
-extern CScoreBoard *pScoreBoard;
+extern CScoreBoard* pScoreBoard;

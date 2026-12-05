@@ -1,8 +1,9 @@
 #include "RpAnimBlend.h"
-#include "AnimBlendClumpData.h"
-#include <rtanim.h>
 
 #include "../RwStuff/NodeNamePlugin.h"
+#include "AnimBlendClumpData.h"
+
+#include <rtanim.h>
 
 #define rwID_ANIMBLENDPLUGIN 0x253f2fb
 
@@ -25,24 +26,24 @@ struct AnimBlendInterpolatorInfo
 
 RwInt32 ClumpOffset;
 
-const char *RpAnimBlendFrameGetName(RwFrame *pFrame)
+const char* RpAnimBlendFrameGetName(RwFrame* pFrame)
 {
     return GetFrameNodeName(pFrame);
 }
 
-RwFrame *RpAnimBlendFrameSetName(RwFrame *pFrame, char *pName)
+RwFrame* RpAnimBlendFrameSetName(RwFrame* pFrame, char* pName)
 {
     SetFrameNodeName(pFrame, pName);
     return pFrame;
 }
 
-static void *AnimBlendClumpDestroy(void *object, RwInt32 offset, RwInt32 size)
+static void* AnimBlendClumpDestroy(void* object, RwInt32 offset, RwInt32 size)
 {
-    CAnimBlendClumpData *pAnimBlendClump = RPANIMBLENDCLUMPDATAPTR(object);
+    CAnimBlendClumpData* pAnimBlendClump = RPANIMBLENDCLUMPDATAPTR(object);
 
     if (pAnimBlendClump)
     {
-        RpAnimBlendClumpRemoveAllAssociations((RpClump *)object);
+        RpAnimBlendClumpRemoveAllAssociations((RpClump*)object);
         delete pAnimBlendClump;
         RPANIMBLENDCLUMPDATAPTR(object) = NULL;
     }
@@ -50,26 +51,26 @@ static void *AnimBlendClumpDestroy(void *object, RwInt32 offset, RwInt32 size)
     return object;
 }
 
-static void *AnimBlendClumpCreate(void *object, RwInt32 offset, RwInt32 size)
+static void* AnimBlendClumpCreate(void* object, RwInt32 offset, RwInt32 size)
 {
-    *RWPLUGINOFFSET(CAnimBlendClumpData *, object, offset) = NULL;
+    *RWPLUGINOFFSET(CAnimBlendClumpData*, object, offset) = NULL;
     return object;
 }
 
-void RpAnimBlendAllocateData(RpClump *pClump)
+void RpAnimBlendAllocateData(RpClump* pClump)
 {
     RPANIMBLENDCLUMPDATAPTR(pClump) = new CAnimBlendClumpData;
 }
 
-static void *AnimBlendClumpCopy(void *dst, const void *src, RwInt32 offset, RwInt32 size)
+static void* AnimBlendClumpCopy(void* dst, const void* src, RwInt32 offset, RwInt32 size)
 {
     return NULL;
 }
 
-void RtAnimBlendKeyFrameApply(void *result, void *voidIFrame)
+void RtAnimBlendKeyFrameApply(void* result, void* voidIFrame)
 {
-    RpHAnimBlendInterpFrame *iFrame = (RpHAnimBlendInterpFrame *)voidIFrame;
-    RwMatrix *pMatrix = (RwMatrix *)result;
+    RpHAnimBlendInterpFrame* iFrame = (RpHAnimBlendInterpFrame*)voidIFrame;
+    RwMatrix* pMatrix = (RwMatrix*)result;
 
     RtQuatUnitConvertToMatrix(&iFrame->q, pMatrix);
 
@@ -78,9 +79,9 @@ void RtAnimBlendKeyFrameApply(void *result, void *voidIFrame)
     pMatrix->pos.z = iFrame->t.z;
 }
 
-void RpAnimBlendKeyFrameInterpolate(void *pVoidOut, void *pVoidIn1, void *pVoidIn2, RwReal time, void *customData)
+void RpAnimBlendKeyFrameInterpolate(void* pVoidOut, void* pVoidIn1, void* pVoidIn2, RwReal time, void* customData)
 {
-    RpHAnimBlendInterpFrame *pOut = (RpHAnimBlendInterpFrame *)pVoidOut;
+    RpHAnimBlendInterpFrame* pOut = (RpHAnimBlendInterpFrame*)pVoidOut;
 
     pOut->q.real = 1.0f;
     pOut->q.imag.x = 0.0f;
@@ -93,8 +94,7 @@ void RpAnimBlendKeyFrameInterpolate(void *pVoidOut, void *pVoidIn1, void *pVoidI
 
 RwBool RpAnimBlendPluginAttach()
 {
-    ClumpOffset = RpClumpRegisterPlugin(sizeof(CAnimBlendClumpData *), rwID_ANIMBLENDPLUGIN, AnimBlendClumpCreate,
-                                        AnimBlendClumpDestroy, AnimBlendClumpCopy);
+    ClumpOffset = RpClumpRegisterPlugin(sizeof(CAnimBlendClumpData*), rwID_ANIMBLENDPLUGIN, AnimBlendClumpCreate, AnimBlendClumpDestroy, AnimBlendClumpCopy);
 
     if (ClumpOffset < 0)
         return FALSE;
@@ -114,14 +114,14 @@ RwBool RpAnimBlendPluginAttach()
     interpInfo.keyFrameStreamGetSizeCB = RpHAnimKeyFrameStreamGetSize;
     interpInfo.customDataSize = 0;
 
-    RtAnimRegisterInterpolationScheme((RtAnimInterpolatorInfo *)&interpInfo);
+    RtAnimRegisterInterpolationScheme((RtAnimInterpolatorInfo*)&interpInfo);
 
     return TRUE;
 }
 
-RpHAnimAnimation *RpAnimBlendCreateAnimationForHierarchy(RpHAnimHierarchy *pHierarchy)
+RpHAnimAnimation* RpAnimBlendCreateAnimationForHierarchy(RpHAnimHierarchy* pHierarchy)
 {
-    RtAnimAnimation *pAnimation;
+    RtAnimAnimation* pAnimation;
 
     if (pHierarchy == NULL)
         return NULL;

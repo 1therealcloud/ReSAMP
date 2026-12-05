@@ -14,11 +14,11 @@ class CMatrix;
 struct NET_ATTACHED_OBJECT
 {
     int32_t iModel;
-    int32_t iBone;  // 1..18
+    int32_t iBone; // 1..18
     CVector vecOffset;
-    CVector vecRot;  // degrees
+    CVector vecRot; // degrees
     CVector vecScale;
-    uint32_t dwMaterialColor1;  // argb, 0 is none
+    uint32_t dwMaterialColor1; // argb, 0 is none
     uint32_t dwMaterialColor2;
 };
 #pragma pack(pop)
@@ -31,11 +31,11 @@ NET_WIRE_OFFSET(NET_ATTACHED_OBJECT, vecScale, 32);
 NET_WIRE_OFFSET(NET_ATTACHED_OBJECT, dwMaterialColor1, 44);
 NET_WIRE_OFFSET(NET_ATTACHED_OBJECT, dwMaterialColor2, 48);
 
-void PlayerAttachObject(WORD wPlayerID, int iIndex, const NET_ATTACHED_OBJECT *pInfo);
+void PlayerAttachObject(WORD wPlayerID, int iIndex, const NET_ATTACHED_OBJECT* pInfo);
 void PlayerRemoveAttachedObject(WORD wPlayerID, int iIndex);
 void PlayerRemoveAllAttachedObjects(WORD wPlayerID);
 void RemoveAllAttachedObjects();
 // every frame, after the peds are animated
 void ProcessAttachedObjects();
 // local player's slot for the object editor, the info is live and moves the object next frame
-NET_ATTACHED_OBJECT *GetLocalAttachedObject(int iIndex, CObject **ppObject, CMatrix *pBoneMatrix);
+NET_ATTACHED_OBJECT* GetLocalAttachedObject(int iIndex, CObject** ppObject, CMatrix* pBoneMatrix);

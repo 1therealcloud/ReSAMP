@@ -1,9 +1,10 @@
 // the animation groups' definitions and the arrays of names and descriptors they point to
-#include "AnimManager.h"
 #include "AnimManagerData.h"
-#include "../Core/dma.h"
 
-extern "C" const char *aStdAnimations[191];
+#include "../Core/dma.h"
+#include "AnimManager.h"
+
+extern "C" const char* aStdAnimations[191];
 
 CAnimManager::AnimDescriptor aStdAnimDescs[] = {
     {ANIM_STD_WALK, 0x162},
@@ -199,7 +200,7 @@ CAnimManager::AnimDescriptor aStdAnimDescs[] = {
     {ANIM_STD_GANG_WEAPON_IDLE, 0x6},
 };
 
-static const char *aDoorAnimations[] = {
+static const char* aDoorAnimations[] = {
     "DOOR_LHinge_O",
     "DOOR_RHinge_O",
 };
@@ -209,148 +210,48 @@ static CAnimManager::AnimDescriptor aDoorAnimDescs[] = {
     {ANIM_DOOR_OPENRIGHT, 0x8},
 };
 
-static const char *aSportsBikeAnimations[] = {
-    "BIKEs_Ride",
-    "BIKEs_Still",
-    "BIKEs_Left",
-    "BIKEs_Right",
-    "BIKEs_Back",
-    "BIKEs_Fwd",
-    "BIKEs_pushes",
-    "BIKEs_hit",
-    "BIKEs_drivebyLHS",
-    "BIKEs_drivebyRHS",
-    "BIKEs_drivebyFT",
-    "BIKEs_passenger",
+static const char* aSportsBikeAnimations[] = {
+    "BIKEs_Ride",   "BIKEs_Still", "BIKEs_Left",       "BIKEs_Right",      "BIKEs_Back",      "BIKEs_Fwd",
+    "BIKEs_pushes", "BIKEs_hit",   "BIKEs_drivebyLHS", "BIKEs_drivebyRHS", "BIKEs_drivebyFT", "BIKEs_passenger",
 };
 
-static const char *aVespaBikeAnimations[] = {
-    "BIKEv_Ride",
-    "BIKEv_Still",
-    "BIKEv_Left",
-    "BIKEv_Right",
-    "BIKEv_Back",
-    "BIKEv_Fwd",
-    "BIKEv_pushes",
-    "BIKEv_hit",
-    "BIKEv_drivebyLHS",
-    "BIKEv_drivebyRHS",
-    "BIKEv_drivebyFT",
-    "BIKEv_passenger",
+static const char* aVespaBikeAnimations[] = {
+    "BIKEv_Ride",   "BIKEv_Still", "BIKEv_Left",       "BIKEv_Right",      "BIKEv_Back",      "BIKEv_Fwd",
+    "BIKEv_pushes", "BIKEv_hit",   "BIKEv_drivebyLHS", "BIKEv_drivebyRHS", "BIKEv_drivebyFT", "BIKEv_passenger",
 };
 
-static const char *aHarleyBikeAnimations[] = {
-    "BIKEh_Ride",
-    "BIKEh_Still",
-    "BIKEh_Left",
-    "BIKEh_Right",
-    "BIKEh_Back",
-    "BIKEh_Fwd",
-    "BIKEh_pushes",
-    "BIKEh_hit",
-    "BIKEh_drivebyLHS",
-    "BIKEh_drivebyRHS",
-    "BIKEh_drivebyFT",
-    "BIKEh_passenger",
+static const char* aHarleyBikeAnimations[] = {
+    "BIKEh_Ride",   "BIKEh_Still", "BIKEh_Left",       "BIKEh_Right",      "BIKEh_Back",      "BIKEh_Fwd",
+    "BIKEh_pushes", "BIKEh_hit",   "BIKEh_drivebyLHS", "BIKEh_drivebyRHS", "BIKEh_drivebyFT", "BIKEh_passenger",
 };
 
-static const char *aDirtBikeAnimations[] = {
-    "BIKEd_Ride",
-    "BIKEd_Still",
-    "BIKEd_Left",
-    "BIKEd_Right",
-    "BIKEd_Back",
-    "BIKEd_Fwd",
-    "BIKEd_pushes",
-    "BIKEd_hit",
-    "BIKEd_drivebyLHS",
-    "BIKEd_drivebyRHS",
-    "BIKEd_drivebyFT",
-    "BIKEd_passenger",
+static const char* aDirtBikeAnimations[] = {
+    "BIKEd_Ride",   "BIKEd_Still", "BIKEd_Left",       "BIKEd_Right",      "BIKEd_Back",      "BIKEd_Fwd",
+    "BIKEd_pushes", "BIKEd_hit",   "BIKEd_drivebyLHS", "BIKEd_drivebyRHS", "BIKEd_drivebyFT", "BIKEd_passenger",
 };
 
-static const char *aWayfarerBikeAnimations[] = {
-    "WF_Ride",
-    "WF_Still",
-    "WF_Left",
-    "WF_Right",
-    "WF_Back",
-    "WF_Fwd",
-    "WF_pushes",
-    "WF_hit",
-    "WF_drivebyLHS",
-    "WF_drivebyRHS",
-    "WF_drivebyFT",
-    "WF_passenger",
+static const char* aWayfarerBikeAnimations[] = {
+    "WF_Ride", "WF_Still", "WF_Left", "WF_Right", "WF_Back", "WF_Fwd", "WF_pushes", "WF_hit", "WF_drivebyLHS", "WF_drivebyRHS", "WF_drivebyFT", "WF_passenger",
 };
 
-static const char *aBmxBikeAnimations[] = {
-    "BMX_Ride",
-    "BMX_still",
-    "BMX_Left",
-    "BMX_Right",
-    "BMX_back",
-    "BMX_fwd",
-    "BMX_pushes",
-    "BMX_still",
-    "BMX_driveby_LHS",
-    "BMX_driveby_RHS",
-    "BMX_drivebyFT",
-    "BMX_Ride",
-    "BMX_bunnyhop",
-    "BMX_pedal",
-    "BMX_sprint",
+static const char* aBmxBikeAnimations[] = {
+    "BMX_Ride",        "BMX_still",       "BMX_Left",      "BMX_Right", "BMX_back",     "BMX_fwd",   "BMX_pushes", "BMX_still",
+    "BMX_driveby_LHS", "BMX_driveby_RHS", "BMX_drivebyFT", "BMX_Ride",  "BMX_bunnyhop", "BMX_pedal", "BMX_sprint",
 };
 
-static const char *aMtbBikeAnimations[] = {
-    "MTB_Ride",
-    "MTB_still",
-    "MTB_Left",
-    "MTB_Right",
-    "MTB_back",
-    "MTB_fwd",
-    "MTB_pushes",
-    "MTB_still",
-    "MTB_driveby_LHS",
-    "MTB_driveby_RHS",
-    "MTB_drivebyFT",
-    "MTB_Ride",
-    "MTB_bunnyhop",
-    "MTB_pedal",
-    "MTB_sprint",
+static const char* aMtbBikeAnimations[] = {
+    "MTB_Ride",        "MTB_still",       "MTB_Left",      "MTB_Right", "MTB_back",     "MTB_fwd",   "MTB_pushes", "MTB_still",
+    "MTB_driveby_LHS", "MTB_driveby_RHS", "MTB_drivebyFT", "MTB_Ride",  "MTB_bunnyhop", "MTB_pedal", "MTB_sprint",
 };
 
-static const char *aChoppaBikeAnimations[] = {
-    "CHOPPA_Ride",
-    "CHOPPA_still",
-    "CHOPPA_Left",
-    "CHOPPA_Right",
-    "CHOPPA_back",
-    "CHOPPA_fwd",
-    "CHOPPA_pushes",
-    "CHOPPA_still",
-    "CHOPPA_driveby_LHS",
-    "CHOPPA_driveby_RHS",
-    "CHOPPA_drivebyFT",
-    "CHOPPA_Ride",
-    "CHOPPA_bunnyhop",
-    "CHOPPA_pedal",
-    "CHOPPA_sprint",
+static const char* aChoppaBikeAnimations[] = {
+    "CHOPPA_Ride",        "CHOPPA_still",       "CHOPPA_Left",      "CHOPPA_Right", "CHOPPA_back",     "CHOPPA_fwd",   "CHOPPA_pushes", "CHOPPA_still",
+    "CHOPPA_driveby_LHS", "CHOPPA_driveby_RHS", "CHOPPA_drivebyFT", "CHOPPA_Ride",  "CHOPPA_bunnyhop", "CHOPPA_pedal", "CHOPPA_sprint",
 };
 
-static const char *aQuadBikeAnimations[] = {
-    "QUAD_ride",
-    "QUAD_ride",
-    "QUAD_Left",
-    "QUAD_Right",
-    "QUAD_back",
-    "QUAD_FWD",
-    "QUAD_reverse",
-    "QUAD_ride",
-    "QUAD_driveby_LHS",
-    "QUAD_driveby_RHS",
-    "QUAD_driveby_FT",
-    "QUAD_passenger",
+static const char* aQuadBikeAnimations[] = {
+    "QUAD_ride",    "QUAD_ride", "QUAD_Left",        "QUAD_Right",       "QUAD_back",       "QUAD_FWD",
+    "QUAD_reverse", "QUAD_ride", "QUAD_driveby_LHS", "QUAD_driveby_RHS", "QUAD_driveby_FT", "QUAD_passenger",
 };
 
 static CAnimManager::AnimDescriptor aBikeAnimDescs[] = {
@@ -386,108 +287,108 @@ static CAnimManager::AnimDescriptor aQuadAnimDescs[] = {
     {ANIM_BIKE_RIDE_P, 0x4},
 };
 
-static const char *aPythonAnimations[] = {
+static const char* aPythonAnimations[] = {
     "python_fire",
     "python_crouchfire",
     "python_reload",
     "python_crouchreload",
 };
 
-static const char *aPythonPoorAnimations[] = {
+static const char* aPythonPoorAnimations[] = {
     "python_fire_poor",
     "python_crouchfire",
     "python_reload",
     "python_crouchreload",
 };
 
-static const char *aColtAnimations[] = {
+static const char* aColtAnimations[] = {
     "colt45_fire",
     "colt45_crouchfire",
     "colt45_reload",
     "colt45_crouchreload",
 };
 
-static const char *aColtCopAnimations[] = {
+static const char* aColtCopAnimations[] = {
     "colt45_fire_2hands",
     "colt45_crouchfire",
     "colt45_reload",
     "colt45_crouchreload",
 };
 
-static const char *aColtProAnimations[] = {
+static const char* aColtProAnimations[] = {
     "colt45_fire",
     "2guns_crouchfire",
     "colt45_reload",
     "colt45_crouchreload",
 };
 
-static const char *aSawnOffAnimations[] = {
+static const char* aSawnOffAnimations[] = {
     "colt45_fire",
     "colt45_crouchfire",
     "sawnoff_reload",
     "colt45_crouchreload",
 };
 
-static const char *aSawnOffProAnimations[] = {
+static const char* aSawnOffProAnimations[] = {
     "colt45_fire",
     "2guns_crouchfire",
     "sawnoff_reload",
     "colt45_crouchreload",
 };
 
-static const char *aSilencedAnimations[] = {
+static const char* aSilencedAnimations[] = {
     "Silence_fire",
     "SilenceCrouchFire",
     "Silence_reload",
     "CrouchReload",
 };
 
-static const char *aShotgunAnimations[] = {
+static const char* aShotgunAnimations[] = {
     "shotgun_fire",
     "shotgun_crouchfire",
 };
 
-static const char *aShotgunPoorAnimations[] = {
+static const char* aShotgunPoorAnimations[] = {
     "shotgun_fire_poor",
     "shotgun_crouchfire",
 };
 
-static const char *aBuddyAnimations[] = {
+static const char* aBuddyAnimations[] = {
     "buddy_fire",
     "buddy_crouchfire",
     "buddy_reload",
     "buddy_crouchreload",
 };
 
-static const char *aBuddyPoorAnimations[] = {
+static const char* aBuddyPoorAnimations[] = {
     "buddy_fire_poor",
     "buddy_crouchfire",
     "buddy_reload",
     "buddy_crouchreload",
 };
 
-static const char *aUziAnimations[] = {
+static const char* aUziAnimations[] = {
     "UZI_fire",
     "UZI_crouchfire",
     "UZI_reload",
     "UZI_crouchreload",
 };
 
-static const char *aUziPoorAnimations[] = {
+static const char* aUziPoorAnimations[] = {
     "UZI_fire_poor",
     "UZI_crouchfire",
     "UZI_reload",
     "UZI_crouchreload",
 };
 
-static const char *aRifleAnimations[] = {
+static const char* aRifleAnimations[] = {
     "RIFLE_fire",
     "RIFLE_crouchfire",
     "RIFLE_load",
     "RIFLE_crouchload",
 };
 
-static const char *aRiflePoorAnimations[] = {
+static const char* aRiflePoorAnimations[] = {
     "RIFLE_fire_poor",
     "RIFLE_crouchfire",
     "RIFLE_load",
@@ -495,57 +396,45 @@ static const char *aRiflePoorAnimations[] = {
 };
 
 // unused
-static const char *aSniperAnimations[] = {
+static const char* aSniperAnimations[] = {
     "WEAPON_sniper",
 };
 
-static const char *aGrenadeAnimations[] = {
+static const char* aGrenadeAnimations[] = {
     "WEAPON_start_throw",
     "WEAPON_throwu",
     "WEAPON_throw",
 };
 
-static const char *aFlameAnimations[] = {
+static const char* aFlameAnimations[] = {
     "FLAME_fire",
 };
 
-static const char *aRocketAnimations[] = {
+static const char* aRocketAnimations[] = {
     "RocketFire",
 };
 
-static const char *aSprayAnimations[] = {
+static const char* aSprayAnimations[] = {
     "spraycan_fire",
 };
 
-static const char *aGoggleAnimations[] = {
+static const char* aGoggleAnimations[] = {
     "goggles_put_on",
 };
 
 // unused
 static CAnimManager::AnimDescriptor aAttackAnimDescs[] = {
-    {ANIM_ATTACK_1, 0x18},
-    {ANIM_ATTACK_2, 0x18},
-    {ANIM_ATTACK_EXTRA1, 0x418},
-    {ANIM_ATTACK_EXTRA2, 0x2},
-    {ANIM_ATTACK_3, 0x58},
+    {ANIM_ATTACK_1, 0x18}, {ANIM_ATTACK_2, 0x18}, {ANIM_ATTACK_EXTRA1, 0x418}, {ANIM_ATTACK_EXTRA2, 0x2}, {ANIM_ATTACK_3, 0x58},
 };
 
 // unused
 static CAnimManager::AnimDescriptor aAttackAnimDescsAlt[] = {
-    {ANIM_ATTACK_1, 0x18},
-    {ANIM_ATTACK_2, 0x18},
-    {ANIM_ATTACK_EXTRA1, 0x18},
-    {ANIM_ATTACK_EXTRA2, 0x18},
-    {ANIM_ATTACK_3, 0x18},
+    {ANIM_ATTACK_1, 0x18}, {ANIM_ATTACK_2, 0x18}, {ANIM_ATTACK_EXTRA1, 0x18}, {ANIM_ATTACK_EXTRA2, 0x18}, {ANIM_ATTACK_3, 0x18},
 };
 
 // unused
 static CAnimManager::AnimDescriptor aAttackAnimDescsAlt2[] = {
-    {ANIM_ATTACK_1, 0x18},
-    {ANIM_ATTACK_2, 0x18},
-    {ANIM_ATTACK_EXTRA1, 0x18},
-    {ANIM_ATTACK_EXTRA2, 0x2},
-    {ANIM_ATTACK_3, 0x18},
+    {ANIM_ATTACK_1, 0x18}, {ANIM_ATTACK_2, 0x18}, {ANIM_ATTACK_EXTRA1, 0x18}, {ANIM_ATTACK_EXTRA2, 0x2}, {ANIM_ATTACK_3, 0x18},
 };
 
 static CAnimManager::AnimDescriptor aMovingGunAnimDescs[] = {
@@ -575,181 +464,65 @@ static CAnimManager::AnimDescriptor aThrowingAnimDescs[] = {
     {ANIM_WEAPON_THROW_HI, 0x1c},
 };
 
-static const char *aUnarmedLevel1[] = {
-    "FightA_1",
-    "FightA_2",
-    "FightA_3",
-    "FightA_G",
-    "FightA_M",
-    "HitA_1",
-    "HitA_2",
-    "HitA_3",
-    "FightA_Block",
-    "FIGHTIDLE",
+static const char* aUnarmedLevel1[] = {
+    "FightA_1", "FightA_2", "FightA_3", "FightA_G", "FightA_M", "HitA_1", "HitA_2", "HitA_3", "FightA_Block", "FIGHTIDLE",
 };
 
-static const char *aUnarmedLevel2[] = {
-    "FightB_1",
-    "FightB_2",
-    "FightB_3",
-    "FightB_G",
-    "FightB_M",
-    "HitB_1",
-    "HitB_2",
-    "HitB_3",
-    "FightB_Block",
-    "FightB_Idle",
+static const char* aUnarmedLevel2[] = {
+    "FightB_1", "FightB_2", "FightB_3", "FightB_G", "FightB_M", "HitB_1", "HitB_2", "HitB_3", "FightB_Block", "FightB_Idle",
 };
 
-static const char *aUnarmedLevel3[] = {
-    "FightC_1",
-    "FightC_2",
-    "FightC_3",
-    "FightC_G",
-    "FightC_M",
-    "HitC_1",
-    "HitC_2",
-    "HitC_3",
-    "FightC_Block",
-    "FightC_Idle",
+static const char* aUnarmedLevel3[] = {
+    "FightC_1", "FightC_2", "FightC_3", "FightC_G", "FightC_M", "HitC_1", "HitC_2", "HitC_3", "FightC_Block", "FightC_Idle",
 };
 
-static const char *aUnarmedLevel4[] = {
-    "FightD_1",
-    "FightD_2",
-    "FightD_3",
-    "FightD_G",
-    "FightD_M",
-    "HitD_1",
-    "HitD_2",
-    "HitD_3",
-    "FightD_Block",
-    "FightD_Idle",
+static const char* aUnarmedLevel4[] = {
+    "FightD_1", "FightD_2", "FightD_3", "FightD_G", "FightD_M", "HitD_1", "HitD_2", "HitD_3", "FightD_Block", "FightD_Idle",
 };
 
-static const char *aBBBatLevel1[] = {
-    "Bat_1",
-    "Bat_2",
-    "Bat_3",
-    "Bat_4",
-    "BAT_PART",
-    "Bat_Hit_1",
-    "Bat_Hit_2",
-    "Bat_Hit_3",
-    "Bat_Block",
-    "Bat_Idle",
+static const char* aBBBatLevel1[] = {
+    "Bat_1", "Bat_2", "Bat_3", "Bat_4", "BAT_PART", "Bat_Hit_1", "Bat_Hit_2", "Bat_Hit_3", "Bat_Block", "Bat_Idle",
 };
 
-static const char *aKnifeLevel1[] = {
-    "knife_1",
-    "knife_2",
-    "knife_3",
-    "knife_G",
-    "knife_part",
-    "knife_hit_1",
-    "knife_hit_2",
-    "knife_hit_3",
-    "knife_block",
-    "WEAPON_knifeidle",
+static const char* aKnifeLevel1[] = {
+    "knife_1", "knife_2", "knife_3", "knife_G", "knife_part", "knife_hit_1", "knife_hit_2", "knife_hit_3", "knife_block", "WEAPON_knifeidle",
 };
 
-static const char *aSwordLevel1[] = {
-    "sword_1",
-    "sword_2",
-    "sword_3",
-    "sword_4",
-    "sword_part",
-    "sword_Hit_1",
-    "sword_Hit_2",
-    "sword_Hit_3",
-    "sword_block",
-    "sword_idle",
+static const char* aSwordLevel1[] = {
+    "sword_1", "sword_2", "sword_3", "sword_4", "sword_part", "sword_Hit_1", "sword_Hit_2", "sword_Hit_3", "sword_block", "sword_idle",
 };
 
-static const char *aDildoLevel1[] = {
-    "Dildo_1",
-    "Dildo_2",
-    "Dildo_3",
-    "Dildo_G",
-    "Dildo_1",
-    "Dildo_Hit_1",
-    "Dildo_Hit_2",
-    "Dildo_Hit_3",
-    "Dildo_block",
-    "Dildo_idle",
+static const char* aDildoLevel1[] = {
+    "Dildo_1", "Dildo_2", "Dildo_3", "Dildo_G", "Dildo_1", "Dildo_Hit_1", "Dildo_Hit_2", "Dildo_Hit_3", "Dildo_block", "Dildo_idle",
 };
 
-static const char *aFlowersLevel1[] = {
-    "Flower_attack",
-    "Flower_attack",
-    "Flower_attack",
-    "Flower_attack",
-    "Flower_attack",
-    "Flower_hit",
-    "Flower_hit",
-    "Flower_hit",
+static const char* aFlowersLevel1[] = {
+    "Flower_attack", "Flower_attack", "Flower_attack", "Flower_attack", "Flower_attack", "Flower_hit", "Flower_hit", "Flower_hit",
 };
 
-static const char *aChainsawLevel1[] = {
-    "CSaw_1",
-    "CSaw_2",
-    "CSaw_3",
-    "CSaw_G",
-    "CSaw_Part",
-    "CSaw_Hit_1",
-    "CSaw_Hit_2",
-    "CSaw_Hit_3",
-    "CSaw_Part",
-    "Idle_CSaw",
+static const char* aChainsawLevel1[] = {
+    "CSaw_1", "CSaw_2", "CSaw_3", "CSaw_G", "CSaw_Part", "CSaw_Hit_1", "CSaw_Hit_2", "CSaw_Hit_3", "CSaw_Part", "Idle_CSaw",
 };
 
-static const char *aKickStd[] = {
-    "FIGHTkick",
-    "FIGHTkick_B",
-    "FIGHTkick",
-    "FIGHTkick",
-    "FIGHTkick",
-    "HIT_FightKick",
-    "Hit_FightKick_B",
+static const char* aKickStd[] = {
+    "FIGHTkick", "FIGHTkick_B", "FIGHTkick", "FIGHTkick", "FIGHTkick", "HIT_FightKick", "Hit_FightKick_B",
 };
 
-static const char *aPistolWhip[] = {
-    "GUN_BUTT",
-    "GUN_BUTT_crouch",
-    "GUN_BUTT",
-    "GUN_BUTT",
-    "GUN_BUTT",
-    "HIT_GUN_BUTT",
-    "HIT_GUN_BUTT",
+static const char* aPistolWhip[] = {
+    "GUN_BUTT", "GUN_BUTT_crouch", "GUN_BUTT", "GUN_BUTT", "GUN_BUTT", "HIT_GUN_BUTT", "HIT_GUN_BUTT",
 };
 
 static CAnimManager::AnimDescriptor aMeleeAnimDescs[] = {
-    {ANIM_MELEE_ATTACK_1, 0x58},
-    {ANIM_MELEE_ATTACK_2, 0x58},
-    {ANIM_MELEE_ATTACK_3, 0x58},
-    {ANIM_MELEE_GROUND, 0x18},
-    {ANIM_MELEE_RUNNING, 0x418},
-    {ANIM_MELEE_HIT_1, 0x58},
-    {ANIM_MELEE_HIT_2, 0x58},
-    {ANIM_MELEE_HIT_3, 0x58},
-    {ANIM_MELEE_BLOCK, 0x41c},
-    {ANIM_MELEE_IDLE, 0x42},
+    {ANIM_MELEE_ATTACK_1, 0x58}, {ANIM_MELEE_ATTACK_2, 0x58}, {ANIM_MELEE_ATTACK_3, 0x58}, {ANIM_MELEE_GROUND, 0x18}, {ANIM_MELEE_RUNNING, 0x418},
+    {ANIM_MELEE_HIT_1, 0x58},    {ANIM_MELEE_HIT_2, 0x58},    {ANIM_MELEE_HIT_3, 0x58},    {ANIM_MELEE_BLOCK, 0x41c}, {ANIM_MELEE_IDLE, 0x42},
 };
 
 static CAnimManager::AnimDescriptor aMeleeAnimDescsAlt[] = {
-    {ANIM_MELEE_ATTACK_1, 0x58},
-    {ANIM_MELEE_ATTACK_2, 0x58},
-    {ANIM_MELEE_ATTACK_3, 0x58},
-    {ANIM_MELEE_GROUND, 0x18},
-    {ANIM_MELEE_RUNNING, 0x58},
-    {ANIM_MELEE_HIT_1, 0x58},
-    {ANIM_MELEE_HIT_2, 0x58},
-    {ANIM_MELEE_HIT_3, 0x58},
-    {ANIM_MELEE_BLOCK, 0x41c},
-    {ANIM_MELEE_IDLE, 0x42},
+    {ANIM_MELEE_ATTACK_1, 0x58}, {ANIM_MELEE_ATTACK_2, 0x58}, {ANIM_MELEE_ATTACK_3, 0x58}, {ANIM_MELEE_GROUND, 0x18}, {ANIM_MELEE_RUNNING, 0x58},
+    {ANIM_MELEE_HIT_1, 0x58},    {ANIM_MELEE_HIT_2, 0x58},    {ANIM_MELEE_HIT_3, 0x58},    {ANIM_MELEE_BLOCK, 0x41c}, {ANIM_MELEE_IDLE, 0x42},
 };
 
-static const char *aStealthKnife[] = {
+static const char* aStealthKnife[] = {
     "KILL_Partial",
     "KILL_Knife_Player",
     "KILL_Knife_Ped_Damage",
@@ -763,32 +536,25 @@ static CAnimManager::AnimDescriptor aStealthAnimDescs[] = {
     {ANIM_STEALTH_HIT_PART2, 0x54},
 };
 
-static const char *aGangDbAnimations[] = {
-    "Gang_DrivebyLHS",
-    "Gang_DrivebyTop_LHS",
-    "Gang_DrivebyLHS_Fwd",
-    "Gang_DrivebyLHS_Bwd",
-    "Gang_DrivebyRHS",
-    "Gang_DrivebyTop_RHS",
-    "Gang_DrivebyRHS_Fwd",
-    "Gang_DrivebyRHS_Bwd",
+static const char* aGangDbAnimations[] = {
+    "Gang_DrivebyLHS", "Gang_DrivebyTop_LHS", "Gang_DrivebyLHS_Fwd", "Gang_DrivebyLHS_Bwd", "Gang_DrivebyRHS", "Gang_DrivebyTop_RHS", "Gang_DrivebyRHS_Fwd", "Gang_DrivebyRHS_Bwd",
 };
 
-static const char *aBikeDbAnimations[] = {
+static const char* aBikeDbAnimations[] = {
     "Pass_Driveby_LHS",
     "Pass_Driveby_RHS",
     "Pass_Driveby_FWD",
     "Pass_Driveby_BWD",
 };
 
-static const char *aCopDbAnimations[] = {
+static const char* aCopDbAnimations[] = {
     "COP_Dvby_L",
     "COP_Dvby_R",
     "COP_Dvby_FT",
     "COP_Dvby_B",
 };
 
-static const char *aQuadDbAnimations[] = {
+static const char* aQuadDbAnimations[] = {
     "Pass_Driveby_LHS",
     "Pass_Driveby_RHS",
     "Pass_Driveby_FWD",
@@ -796,135 +562,46 @@ static const char *aQuadDbAnimations[] = {
 };
 
 static CAnimManager::AnimDescriptor aGangDbDescs[] = {
-    {ANIM_GANGDB_WINDOW_LHS, 0x1c},
-    {ANIM_GANGDB_ROOF_LHS, 0x1c},
-    {ANIM_GANGDB_FWD_LHS, 0x1c},
-    {ANIM_GANGDB_BAK_LHS, 0x1c},
-    {ANIM_GANGDB_WINDOW_RHS, 0x1c},
-    {ANIM_GANGDB_ROOF_RHS, 0x1c},
-    {ANIM_GANGDB_FWD_RHS, 0x1c},
-    {ANIM_GANGDB_BAK_RHS, 0x1c},
+    {ANIM_GANGDB_WINDOW_LHS, 0x1c}, {ANIM_GANGDB_ROOF_LHS, 0x1c}, {ANIM_GANGDB_FWD_LHS, 0x1c}, {ANIM_GANGDB_BAK_LHS, 0x1c},
+    {ANIM_GANGDB_WINDOW_RHS, 0x1c}, {ANIM_GANGDB_ROOF_RHS, 0x1c}, {ANIM_GANGDB_FWD_RHS, 0x1c}, {ANIM_GANGDB_BAK_RHS, 0x1c},
 };
 
-static const char *aBeachAnimations[] = {
-    "ParkSit_M_Loop",
-    "Lay_Bac_Loop",
-    "ParkSit_W_Loop",
-    "bather",
-    "SitnWait_loop_W",
+static const char* aBeachAnimations[] = {
+    "ParkSit_M_Loop", "Lay_Bac_Loop", "ParkSit_W_Loop", "bather", "SitnWait_loop_W",
 };
 
 static CAnimManager::AnimDescriptor aBeachAnimDescs[] = {
-    {ANIM_BEACH_LIE_MALE_1, 0x12},
-    {ANIM_BEACH_LIE_MALE_2, 0x12},
-    {ANIM_BEACH_LIE_FEMALE_1, 0x12},
-    {ANIM_BEACH_LIE_FEMALE_2, 0x12},
-    {ANIM_BEACH_LIE_FEMALE_3, 0x12},
+    {ANIM_BEACH_LIE_MALE_1, 0x12}, {ANIM_BEACH_LIE_MALE_2, 0x12}, {ANIM_BEACH_LIE_FEMALE_1, 0x12}, {ANIM_BEACH_LIE_FEMALE_2, 0x12}, {ANIM_BEACH_LIE_FEMALE_3, 0x12},
 };
 
-static const char *aSunbatheAnimations[] = {
-    "ParkSit_M_in",
-    "Lay_Bac_in",
-    "ParkSit_W_in",
-    "batherdown",
-    "SitnWait_in_W",
-    "ParkSit_M_out",
-    "Lay_Bac_out",
-    "ParkSit_W_out",
-    "batherup",
-    "SitnWait_out_W",
-    "ParkSit_M_IdleA",
-    "ParkSit_M_IdleB",
-    "ParkSit_M_IdleC",
-    "ParkSit_W_IdleA",
-    "ParkSit_W_IdleB",
-    "ParkSit_W_IdleC",
+static const char* aSunbatheAnimations[] = {
+    "ParkSit_M_in", "Lay_Bac_in",     "ParkSit_W_in",    "batherdown",      "SitnWait_in_W",   "ParkSit_M_out",   "Lay_Bac_out",     "ParkSit_W_out",
+    "batherup",     "SitnWait_out_W", "ParkSit_M_IdleA", "ParkSit_M_IdleB", "ParkSit_M_IdleC", "ParkSit_W_IdleA", "ParkSit_W_IdleB", "ParkSit_W_IdleC",
 };
 
 static CAnimManager::AnimDescriptor aSunbatheAnimDescs[] = {
-    {ANIM_SUNBATHE_DOWN_MALE_1, 0xd0},
-    {ANIM_SUNBATHE_DOWN_MALE_2, 0xd0},
-    {ANIM_SUNBATHE_DOWN_FEMALE_1, 0xd0},
-    {ANIM_SUNBATHE_DOWN_FEMALE_2, 0xd0},
-    {ANIM_SUNBATHE_DOWN_FEMALE_3, 0xd0},
-    {ANIM_SUNBATHE_UP_MALE_1, 0xd0},
-    {ANIM_SUNBATHE_UP_MALE_2, 0xd0},
-    {ANIM_SUNBATHE_UP_FEMALE_1, 0xd0},
-    {ANIM_SUNBATHE_UP_FEMALE_2, 0xd0},
-    {ANIM_SUNBATHE_UP_FEMALE_3, 0xd0},
-    {ANIM_SUNBATHE_IDLEA_MALE_1, 0x10},
-    {ANIM_SUNBATHE_IDLEB_MALE_1, 0x10},
-    {ANIM_SUNBATHE_IDLEC_MALE_1, 0x10},
-    {ANIM_SUNBATHE_IDLEA_FEMALE_1, 0x10},
-    {ANIM_SUNBATHE_IDLEB_FEMALE_1, 0x10},
-    {ANIM_SUNBATHE_IDLEC_FEMALE_1, 0x10},
+    {ANIM_SUNBATHE_DOWN_MALE_1, 0xd0},   {ANIM_SUNBATHE_DOWN_MALE_2, 0xd0},    {ANIM_SUNBATHE_DOWN_FEMALE_1, 0xd0},  {ANIM_SUNBATHE_DOWN_FEMALE_2, 0xd0},
+    {ANIM_SUNBATHE_DOWN_FEMALE_3, 0xd0}, {ANIM_SUNBATHE_UP_MALE_1, 0xd0},      {ANIM_SUNBATHE_UP_MALE_2, 0xd0},      {ANIM_SUNBATHE_UP_FEMALE_1, 0xd0},
+    {ANIM_SUNBATHE_UP_FEMALE_2, 0xd0},   {ANIM_SUNBATHE_UP_FEMALE_3, 0xd0},    {ANIM_SUNBATHE_IDLEA_MALE_1, 0x10},   {ANIM_SUNBATHE_IDLEB_MALE_1, 0x10},
+    {ANIM_SUNBATHE_IDLEC_MALE_1, 0x10},  {ANIM_SUNBATHE_IDLEA_FEMALE_1, 0x10}, {ANIM_SUNBATHE_IDLEB_FEMALE_1, 0x10}, {ANIM_SUNBATHE_IDLEC_FEMALE_1, 0x10},
 };
 
-static const char *aGangAnimations[] = {
-    "prtial_gngtlkA",
-    "prtial_gngtlkB",
-    "prtial_gngtlkC",
-    "prtial_gngtlkD",
-    "prtial_gngtlkE",
-    "prtial_gngtlkF",
-    "prtial_gngtlkG",
-    "prtial_gngtlkH",
-    "dealer_deal",
-    "drugs_buy",
-    "hndshkaa",
-    "Hndshkba",
-    "Hndshkca",
-    "Hndshkcb",
-    "Hndshkda",
-    "Hndshkea",
-    "Hndshkfa",
-    "shake_cara",
-    "shake_carSH",
-    "shake_carK",
-    "drnkbr_prtl",
-    "smkcig_prtl",
-    "drnkbr_prtl_f",
-    "smkcig_prtl_f",
-    "leanIN",
-    "leanIDLE",
-    "leanOUT",
-    "Invite_yes",
-    "Invite_no",
+static const char* aGangAnimations[] = {
+    "prtial_gngtlkA", "prtial_gngtlkB", "prtial_gngtlkC", "prtial_gngtlkD", "prtial_gngtlkE", "prtial_gngtlkF", "prtial_gngtlkG", "prtial_gngtlkH", "dealer_deal", "drugs_buy",
+    "hndshkaa",       "Hndshkba",       "Hndshkca",       "Hndshkcb",       "Hndshkda",       "Hndshkea",       "Hndshkfa",       "shake_cara",     "shake_carSH", "shake_carK",
+    "drnkbr_prtl",    "smkcig_prtl",    "drnkbr_prtl_f",  "smkcig_prtl_f",  "leanIN",         "leanIDLE",       "leanOUT",        "Invite_yes",     "Invite_no",
 };
 
 static CAnimManager::AnimDescriptor aGangAnimDescs[] = {
-    {ANIM_GANG_TALK_A, 0x41c},
-    {ANIM_GANG_TALK_B, 0x41c},
-    {ANIM_GANG_TALK_C, 0x41c},
-    {ANIM_GANG_TALK_D, 0x41c},
-    {ANIM_GANG_TALK_E, 0x41c},
-    {ANIM_GANG_TALK_F, 0x41c},
-    {ANIM_GANG_TALK_G, 0x41c},
-    {ANIM_GANG_TALK_H, 0x41c},
-    {ANIM_GANG_DRUGS_DEAL, 0x1c},
-    {ANIM_GANG_DRUGS_BUY, 0x1c},
-    {ANIM_GANG_GREET_A, 0x1c},
-    {ANIM_GANG_GREET_B, 0x1c},
-    {ANIM_GANG_GREET_CA, 0x1c},
-    {ANIM_GANG_GREET_CB, 0x1c},
-    {ANIM_GANG_GREET_D, 0x1c},
-    {ANIM_GANG_GREET_E, 0x1c},
-    {ANIM_GANG_GREET_F, 0x1c},
-    {ANIM_GANG_SHAKE_CAR, 0x1c},
-    {ANIM_GANG_BARGE_CAR, 0x1c},
-    {ANIM_GANG_KICK_CAR, 0x1c},
-    {ANIM_GANG_DRINK, 0x41c},
-    {ANIM_GANG_SMOKE, 0x41c},
-    {ANIM_GANG_DRINK_FAT, 0x41c},
-    {ANIM_GANG_SMOKE_FAT, 0x41c},
-    {ANIM_GANG_CARLEAN_IN, 0x1c},
-    {ANIM_GANG_CARLEAN_LOOP, 0x1e},
-    {ANIM_GANG_CARLEAN_OUT, 0x1c},
-    {ANIM_GANG_JOIN_YES, 0x1c},
-    {ANIM_GANG_JOIN_NO, 0x1c},
+    {ANIM_GANG_TALK_A, 0x41c},      {ANIM_GANG_TALK_B, 0x41c},     {ANIM_GANG_TALK_C, 0x41c},    {ANIM_GANG_TALK_D, 0x41c},    {ANIM_GANG_TALK_E, 0x41c},
+    {ANIM_GANG_TALK_F, 0x41c},      {ANIM_GANG_TALK_G, 0x41c},     {ANIM_GANG_TALK_H, 0x41c},    {ANIM_GANG_DRUGS_DEAL, 0x1c}, {ANIM_GANG_DRUGS_BUY, 0x1c},
+    {ANIM_GANG_GREET_A, 0x1c},      {ANIM_GANG_GREET_B, 0x1c},     {ANIM_GANG_GREET_CA, 0x1c},   {ANIM_GANG_GREET_CB, 0x1c},   {ANIM_GANG_GREET_D, 0x1c},
+    {ANIM_GANG_GREET_E, 0x1c},      {ANIM_GANG_GREET_F, 0x1c},     {ANIM_GANG_SHAKE_CAR, 0x1c},  {ANIM_GANG_BARGE_CAR, 0x1c},  {ANIM_GANG_KICK_CAR, 0x1c},
+    {ANIM_GANG_DRINK, 0x41c},       {ANIM_GANG_SMOKE, 0x41c},      {ANIM_GANG_DRINK_FAT, 0x41c}, {ANIM_GANG_SMOKE_FAT, 0x41c}, {ANIM_GANG_CARLEAN_IN, 0x1c},
+    {ANIM_GANG_CARLEAN_LOOP, 0x1e}, {ANIM_GANG_CARLEAN_OUT, 0x1c}, {ANIM_GANG_JOIN_YES, 0x1c},   {ANIM_GANG_JOIN_NO, 0x1c},
 };
 
-static const char *aAttrAnimations[] = {
+static const char* aAttrAnimations[] = {
     "Stepsit_in",
     "Stepsit_out",
     "Stepsit_loop",
@@ -936,60 +613,29 @@ static CAnimManager::AnimDescriptor aAttrAnimDescs[] = {
     {ANIM_ATTR_SEATSTEP_IDLE, 0x1e},
 };
 
-static const char *aIntHouseAnimations[] = {
-    "BED_In_L",
-    "BED_Loop_L",
-    "BED_Out_L",
-    "BED_In_R",
-    "BED_Loop_R",
-    "BED_Out_R",
-    "LOU_In",
-    "LOU_Out",
-    "LOU_Loop",
-    "wash_up",
+static const char* aIntHouseAnimations[] = {
+    "BED_In_L", "BED_Loop_L", "BED_Out_L", "BED_In_R", "BED_Loop_R", "BED_Out_R", "LOU_In", "LOU_Out", "LOU_Loop", "wash_up",
 };
 
-static const char *aIntOfficeAnimations[] = {
-    "OFF_Sit_In",
-    "OFF_Sit_2Idle_180",
-    "OFF_Sit_Idle_Loop",
-    "OFF_Sit_Type_Loop",
-    "OFF_Sit_Bored_Loop",
-    "OFF_Sit_Crash",
-    "OFF_Sit_Drink",
-    "OFF_Sit_Read",
-    "OFF_Sit_Watch",
+static const char* aIntOfficeAnimations[] = {
+    "OFF_Sit_In", "OFF_Sit_2Idle_180", "OFF_Sit_Idle_Loop", "OFF_Sit_Type_Loop", "OFF_Sit_Bored_Loop", "OFF_Sit_Crash", "OFF_Sit_Drink", "OFF_Sit_Read", "OFF_Sit_Watch",
 };
 
-static const char *aIntShopAnimations[] = {
+static const char* aIntShopAnimations[] = {
     "shop_shelf",
     "shop_pay",
     "shop_cashier",
 };
 
 static CAnimManager::AnimDescriptor aIntHouseAnimDescs[] = {
-    {ANIM_INT_BEDRM_BED_IN_L, 0x1c},
-    {ANIM_INT_BEDRM_BED_LOOP_L, 0x1e},
-    {ANIM_INT_BEDRM_BED_OUT_L, 0x1c},
-    {ANIM_INT_BEDRM_BED_IN_R, 0x1c},
-    {ANIM_INT_BEDRM_BED_LOOP_R, 0x1e},
-    {ANIM_INT_BEDRM_BED_OUT_R, 0x1c},
-    {ANIM_INT_LOUNGE_CHAIR_IN, 0x1c},
-    {ANIM_INT_LOUNGE_CHAIR_OUT, 0x1c},
-    {ANIM_INT_LOUNGE_CHAIR_LOOP, 0x1e},
-    {ANIM_INT_KITCHEN_SINK, 0x1e},
+    {ANIM_INT_BEDRM_BED_IN_L, 0x1c},  {ANIM_INT_BEDRM_BED_LOOP_L, 0x1e}, {ANIM_INT_BEDRM_BED_OUT_L, 0x1c},  {ANIM_INT_BEDRM_BED_IN_R, 0x1c},    {ANIM_INT_BEDRM_BED_LOOP_R, 0x1e},
+    {ANIM_INT_BEDRM_BED_OUT_R, 0x1c}, {ANIM_INT_LOUNGE_CHAIR_IN, 0x1c},  {ANIM_INT_LOUNGE_CHAIR_OUT, 0x1c}, {ANIM_INT_LOUNGE_CHAIR_LOOP, 0x1e}, {ANIM_INT_KITCHEN_SINK, 0x1e},
 };
 
 static CAnimManager::AnimDescriptor aIntOfficeAnimDescs[] = {
-    {ANIM_INT_OFFICE_DESK_IN, 0x1c},
-    {ANIM_INT_OFFICE_DESK_OUT, 0x1c},
-    {ANIM_INT_OFFICE_DESK_IDLELOOP, 0x1e},
-    {ANIM_INT_OFFICE_DESK_TYPELOOP, 0x1e},
-    {ANIM_INT_OFFICE_DESK_BOREDLOOP, 0x1e},
-    {ANIM_INT_OFFICE_DESK_CRASH, 0x1c},
-    {ANIM_INT_OFFICE_DESK_DRINK, 0x1c},
-    {ANIM_INT_OFFICE_DESK_READ, 0x1c},
-    {ANIM_INT_OFFICE_DESK_WATCH, 0x1c},
+    {ANIM_INT_OFFICE_DESK_IN, 0x1c},       {ANIM_INT_OFFICE_DESK_OUT, 0x1c},       {ANIM_INT_OFFICE_DESK_IDLELOOP, 0x1e},
+    {ANIM_INT_OFFICE_DESK_TYPELOOP, 0x1e}, {ANIM_INT_OFFICE_DESK_BOREDLOOP, 0x1e}, {ANIM_INT_OFFICE_DESK_CRASH, 0x1c},
+    {ANIM_INT_OFFICE_DESK_DRINK, 0x1c},    {ANIM_INT_OFFICE_DESK_READ, 0x1c},      {ANIM_INT_OFFICE_DESK_WATCH, 0x1c},
 };
 
 static CAnimManager::AnimDescriptor aIntShopAnimDescs[] = {
@@ -998,7 +644,7 @@ static CAnimManager::AnimDescriptor aIntShopAnimDescs[] = {
     {ANIM_INT_SHOP_SERVE, 0x1c},
 };
 
-static const char *aMedicAnimations[] = {
+static const char* aMedicAnimations[] = {
     "CPR",
 };
 
@@ -1006,7 +652,7 @@ static CAnimManager::AnimDescriptor aMedicAnimDescs[] = {
     {ANIM_MEDIC_CPR, 0x18},
 };
 
-static const char *aPlayerIdleAnimations[] = {
+static const char* aPlayerIdleAnimations[] = {
     "stretch",
     "time",
     "shldr",
@@ -1020,286 +666,140 @@ static CAnimManager::AnimDescriptor aPlayerIdleAnimDescs[] = {
     {ANIM_PLAYER_IDLE4, 0x1c},
 };
 
-static const char *aRiotAnimations[] = {
-    "riot_angry",
-    "riot_angry_b",
-    "riot_chant",
-    "riot_punches",
-    "riot_shout",
-    "riot_challenge",
-    "riot_fuku",
+static const char* aRiotAnimations[] = {
+    "riot_angry", "riot_angry_b", "riot_chant", "riot_punches", "riot_shout", "riot_challenge", "riot_fuku",
 };
 
 static CAnimManager::AnimDescriptor aRiotAnimDescs[] = {
-    {ANIM_RIOT_ANGRY, 0x1a},
-    {ANIM_RIOT_ANGRY_B, 0x1a},
-    {ANIM_RIOT_CHANT, 0x1a},
-    {ANIM_RIOT_PUNCHES, 0x1a},
-    {ANIM_RIOT_SHOUT, 0x1a},
-    {ANIM_RIOT_CHALLENGE, 0x18},
-    {ANIM_RIOT_FUCKYOU, 0x18},
+    {ANIM_RIOT_ANGRY, 0x1a}, {ANIM_RIOT_ANGRY_B, 0x1a},   {ANIM_RIOT_CHANT, 0x1a},   {ANIM_RIOT_PUNCHES, 0x1a},
+    {ANIM_RIOT_SHOUT, 0x1a}, {ANIM_RIOT_CHALLENGE, 0x18}, {ANIM_RIOT_FUCKYOU, 0x18},
 };
 
-static const char *aStripperAnimations[] = {
-    "strip_A",
-    "strip_B",
-    "strip_C",
-    "strip_D",
-    "strip_E",
-    "strip_F",
-    "strip_G",
+static const char* aStripperAnimations[] = {
+    "strip_A", "strip_B", "strip_C", "strip_D", "strip_E", "strip_F", "strip_G",
 };
 
 static CAnimManager::AnimDescriptor aStripperAnimDescs[] = {
-    {ANIM_STRIP_A, 0x1a},
-    {ANIM_STRIP_B, 0x1a},
-    {ANIM_STRIP_C, 0x1a},
-    {ANIM_STRIP_D, 0x1a},
-    {ANIM_STRIP_E, 0x18},
-    {ANIM_STRIP_F, 0x1a},
-    {ANIM_STRIP_G, 0x18},
+    {ANIM_STRIP_A, 0x1a}, {ANIM_STRIP_B, 0x1a}, {ANIM_STRIP_C, 0x1a}, {ANIM_STRIP_D, 0x1a}, {ANIM_STRIP_E, 0x18}, {ANIM_STRIP_F, 0x1a}, {ANIM_STRIP_G, 0x18},
 };
 
-static const char *aHandSignalAnimations[] = {
-    "gsign1",
-    "gsign2",
-    "gsign3",
-    "gsign4",
-    "gsign5",
+static const char* aHandSignalAnimations[] = {
+    "gsign1", "gsign2", "gsign3", "gsign4", "gsign5",
 };
 
-static const char *aHandSignalAnimationsL[] = {
-    "gsign1LH",
-    "gsign2LH",
-    "gsign3LH",
-    "gsign4LH",
-    "gsign5LH",
+static const char* aHandSignalAnimationsL[] = {
+    "gsign1LH", "gsign2LH", "gsign3LH", "gsign4LH", "gsign5LH",
 };
 
-static const char *aLHandSignalAnimations[] = {
-    "lhgsign1",
-    "lhgsign2",
-    "lhgsign3",
-    "lhgsign4",
-    "lhgsign5",
+static const char* aLHandSignalAnimations[] = {
+    "lhgsign1", "lhgsign2", "lhgsign3", "lhgsign4", "lhgsign5",
 };
 
-static const char *aRHandSignalAnimations[] = {
-    "rhgsign1",
-    "rhgsign2",
-    "rhgsign3",
-    "rhgsign4",
-    "rhgsign5",
+static const char* aRHandSignalAnimations[] = {
+    "rhgsign1", "rhgsign2", "rhgsign3", "rhgsign4", "rhgsign5",
 };
 
 static CAnimManager::AnimDescriptor aHandSignalAnimDescs[] = {
-    {ANIM_HANDSIGNAL1, 0x18},
-    {ANIM_HANDSIGNAL2, 0x18},
-    {ANIM_HANDSIGNAL3, 0x18},
-    {ANIM_HANDSIGNAL4, 0x18},
-    {ANIM_HANDSIGNAL5, 0x18},
+    {ANIM_HANDSIGNAL1, 0x18}, {ANIM_HANDSIGNAL2, 0x18}, {ANIM_HANDSIGNAL3, 0x18}, {ANIM_HANDSIGNAL4, 0x18}, {ANIM_HANDSIGNAL5, 0x18},
 };
 
 static CAnimManager::AnimDescriptor aHandSignalAnimDescsL[] = {
-    {ANIM_HANDSIGNAL1, 0x18},
-    {ANIM_HANDSIGNAL2, 0x18},
-    {ANIM_HANDSIGNAL3, 0x18},
-    {ANIM_HANDSIGNAL4, 0x18},
-    {ANIM_HANDSIGNAL5, 0x18},
+    {ANIM_HANDSIGNAL1, 0x18}, {ANIM_HANDSIGNAL2, 0x18}, {ANIM_HANDSIGNAL3, 0x18}, {ANIM_HANDSIGNAL4, 0x18}, {ANIM_HANDSIGNAL5, 0x18},
 };
 
 static CAnimManager::AnimDescriptor aHandSignalHandAnimDescs[] = {
-    {ANIM_HANDSIGNAL1, 0x0},
-    {ANIM_HANDSIGNAL2, 0x0},
-    {ANIM_HANDSIGNAL3, 0x0},
-    {ANIM_HANDSIGNAL4, 0x0},
-    {ANIM_HANDSIGNAL5, 0x0},
+    {ANIM_HANDSIGNAL1, 0x0}, {ANIM_HANDSIGNAL2, 0x0}, {ANIM_HANDSIGNAL3, 0x0}, {ANIM_HANDSIGNAL4, 0x0}, {ANIM_HANDSIGNAL5, 0x0},
 };
 
-static const char *aPlayerAnimations[] = {
-    "walk_player",
-    "run_player",
-    "SPRINT_civi",
-    "IDLE_STANCE",
-    "roadcross",
-    "walk_start",
+static const char* aPlayerAnimations[] = {
+    "walk_player", "run_player", "SPRINT_civi", "IDLE_STANCE", "roadcross", "walk_start",
 };
 
-static const char *aFatPlayerAnimations[] = {
-    "fatwalk",
-    "fatrun",
-    "fatsprint",
-    "fatidle",
-    "fatidle",
-    "fatwalkstart",
+static const char* aFatPlayerAnimations[] = {
+    "fatwalk", "fatrun", "fatsprint", "fatidle", "fatidle", "fatwalkstart",
 };
 
-static const char *aMusclePlayerAnimations[] = {
-    "musclewalk",
-    "musclerun",
-    "musclesprint",
-    "muscleidle",
-    "muscleidle",
-    "musclewalkstart",
+static const char* aMusclePlayerAnimations[] = {
+    "musclewalk", "musclerun", "musclesprint", "muscleidle", "muscleidle", "musclewalkstart",
 };
 
-static const char *aPlayerWithRocketAnimations[] = {
-    "walk_rocket",
-    "run_rocket",
-    "run_rocket",
-    "idle_rocket",
-    "roadcross",
-    "walk_start_rocket",
+static const char* aPlayerWithRocketAnimations[] = {
+    "walk_rocket", "run_rocket", "run_rocket", "idle_rocket", "roadcross", "walk_start_rocket",
 };
 
-static const char *aFatPlayerWithRocketAnimations[] = {
-    "fatwalk_rocket",
-    "fatrun_rocket",
-    "fatrun_rocket",
-    "fatidle_rocket",
-    "fatidle_rocket",
-    "fatwalkst_rocket",
+static const char* aFatPlayerWithRocketAnimations[] = {
+    "fatwalk_rocket", "fatrun_rocket", "fatrun_rocket", "fatidle_rocket", "fatidle_rocket", "fatwalkst_rocket",
 };
 
-static const char *aMusclePlayerWithRocketAnimations[] = {
-    "musclewalk_rocket",
-    "mscle_rckt_run",
-    "mscle_rckt_run",
-    "muscleidle_rocket",
-    "muscleidle_rocket",
-    "mscle_rckt_walkst",
+static const char* aMusclePlayerWithRocketAnimations[] = {
+    "musclewalk_rocket", "mscle_rckt_run", "mscle_rckt_run", "muscleidle_rocket", "muscleidle_rocket", "mscle_rckt_walkst",
 };
 
-static const char *aPlayer2ArmedAnimations[] = {
-    "walk_armed",
-    "run_armed",
-    "run_armed",
-    "idle_armed",
-    "roadcross",
-    "walk_start_armed",
+static const char* aPlayer2ArmedAnimations[] = {
+    "walk_armed", "run_armed", "run_armed", "idle_armed", "roadcross", "walk_start_armed",
 };
 
-static const char *aFatPlayer2ArmedAnimations[] = {
-    "fatwalk_armed",
-    "fatrun_armed",
-    "fatrun_armed",
-    "fatidle_armed",
-    "fatidle_armed",
-    "fatwalkst_armed",
+static const char* aFatPlayer2ArmedAnimations[] = {
+    "fatwalk_armed", "fatrun_armed", "fatrun_armed", "fatidle_armed", "fatidle_armed", "fatwalkst_armed",
 };
 
-static const char *aMusclePlayer2ArmedAnimations[] = {
-    "musclewalk_armed",
-    "musclerun_armed",
-    "musclerun_armed",
-    "muscleidle_armed",
-    "muscleidle_armed",
-    "msclewalkst_armed",
+static const char* aMusclePlayer2ArmedAnimations[] = {
+    "musclewalk_armed", "musclerun_armed", "musclerun_armed", "muscleidle_armed", "muscleidle_armed", "msclewalkst_armed",
 };
 
-static const char *aPlayerBBBatAnimations[] = {
-    "walk_player",
-    "run_player",
-    "run_player",
-    "IDLE_STANCE",
-    "roadcross",
-    "walk_start",
+static const char* aPlayerBBBatAnimations[] = {
+    "walk_player", "run_player", "run_player", "IDLE_STANCE", "roadcross", "walk_start",
 };
 
-static const char *aFatPlayerBBBatAnimations[] = {
-    "fatwalk",
-    "fatrun",
-    "fatrun",
-    "fatidle",
-    "fatidle",
-    "fatwalkstart",
+static const char* aFatPlayerBBBatAnimations[] = {
+    "fatwalk", "fatrun", "fatrun", "fatidle", "fatidle", "fatwalkstart",
 };
 
-static const char *aMusclePlayerBBBatAnimations[] = {
-    "musclewalk",
-    "musclerun",
-    "musclerun",
-    "muscleidle",
-    "muscleidle",
-    "musclewalkstart",
+static const char* aMusclePlayerBBBatAnimations[] = {
+    "musclewalk", "musclerun", "musclerun", "muscleidle", "muscleidle", "musclewalkstart",
 };
 
-static const char *aPlayerCSawAnimations[] = {
-    "walk_csaw",
-    "run_csaw",
-    "run_csaw",
-    "IDLE_csaw",
-    "roadcross",
-    "walk_start_csaw",
+static const char* aPlayerCSawAnimations[] = {
+    "walk_csaw", "run_csaw", "run_csaw", "IDLE_csaw", "roadcross", "walk_start_csaw",
 };
 
-static const char *aFatPlayerCSawAnimations[] = {
-    "fatwalk_csaw",
-    "fatrun_csaw",
-    "fatrun_csaw",
-    "fatidle_csaw",
-    "fatidle_csaw",
-    "fatwalkstart_csaw",
+static const char* aFatPlayerCSawAnimations[] = {
+    "fatwalk_csaw", "fatrun_csaw", "fatrun_csaw", "fatidle_csaw", "fatidle_csaw", "fatwalkstart_csaw",
 };
 
-static const char *aMusclePlayerCSawAnimations[] = {
-    "musclewalk_csaw",
-    "mscle_run_csaw",
-    "mscle_run_csaw",
-    "muscleidle_csaw",
-    "muscleidle_csaw",
-    "msclewalkst_csaw",
+static const char* aMusclePlayerCSawAnimations[] = {
+    "musclewalk_csaw", "mscle_run_csaw", "mscle_run_csaw", "muscleidle_csaw", "muscleidle_csaw", "msclewalkst_csaw",
 };
 
-static const char *aPlayerSneakAnimations[] = {
-    "player_sneak",
-    "run_player",
-    "SPRINT_civi",
-    "IDLE_STANCE",
-    "roadcross",
-    "player_sneak_walkstart",
+static const char* aPlayerSneakAnimations[] = {
+    "player_sneak", "run_player", "SPRINT_civi", "IDLE_STANCE", "roadcross", "player_sneak_walkstart",
 };
 
-static const char *aPlayerJetpackAnimations[] = {
-    "walk_player",
-    "run_player",
-    "SPRINT_civi",
-    "Jetpack_Idle",
-    "roadcross",
-    "walk_start",
+static const char* aPlayerJetpackAnimations[] = {
+    "walk_player", "run_player", "SPRINT_civi", "Jetpack_Idle", "roadcross", "walk_start",
 };
 
-static const char *aSwimAnimations[] = {
-    "Swim_Breast",
-    "SWIM_crawl",
-    "Swim_Dive_Under",
-    "Swim_Under",
-    "Swim_Glide",
-    "Swim_jumpout",
+static const char* aSwimAnimations[] = {
+    "Swim_Breast", "SWIM_crawl", "Swim_Dive_Under", "Swim_Under", "Swim_Glide", "Swim_jumpout",
 };
 
 static CAnimManager::AnimDescriptor aSwimAnimDescs[] = {
-    {ANIM_SWIM_BREAST, 0x76},
-    {ANIM_SWIM_CRAWL, 0x76},
-    {ANIM_SWIM_DIVE, 0x58},
-    {ANIM_SWIM_UWATER, 0x54},
-    {ANIM_SWIM_UWATER_IDLE, 0x16},
-    {ANIM_SWIM_JUMP, 0x1c},
+    {ANIM_SWIM_BREAST, 0x76}, {ANIM_SWIM_CRAWL, 0x76}, {ANIM_SWIM_DIVE, 0x58}, {ANIM_SWIM_UWATER, 0x54}, {ANIM_SWIM_UWATER_IDLE, 0x16}, {ANIM_SWIM_JUMP, 0x1c},
 };
 
-static const char *aCarryAnimations[] = {
+static const char* aCarryAnimations[] = {
     "liftup",
     "crry_prtial",
     "putdwn",
 };
 
-static const char *aCarryAnimations05[] = {
+static const char* aCarryAnimations05[] = {
     "liftup05",
     "crry_prtial",
     "putdwn05",
 };
 
-static const char *aCarryAnimations105[] = {
+static const char* aCarryAnimations105[] = {
     "liftup105",
     "crry_prtial",
     "putdwn105",
@@ -1311,7 +811,7 @@ static CAnimManager::AnimDescriptor aCarryAnimDescs[] = {
     {ANIM_CARRY_PUTDOWN, 0x1c},
 };
 
-static const char *aFatTiredAnimations[] = {
+static const char* aFatTiredAnimations[] = {
     "idle_tired",
 };
 
@@ -1320,257 +820,139 @@ static CAnimManager::AnimDescriptor aFatTiredAnimDescs[] = {
 };
 
 // unused
-static const char *aPlayerBackAnimations[] = {
-    "walk_back",
-    "run_back",
-    "run_back",
-    "IDLE_STANCE",
-    "roadcross",
-    "walk_start_back",
+static const char* aPlayerBackAnimations[] = {
+    "walk_back", "run_back", "run_back", "IDLE_STANCE", "roadcross", "walk_start_back",
 };
 
 // unused
-static const char *aPlayerLeftAnimations[] = {
-    "walk_left",
-    "run_left",
-    "run_left",
-    "IDLE_STANCE",
-    "roadcross",
-    "walk_start_left",
+static const char* aPlayerLeftAnimations[] = {
+    "walk_left", "run_left", "run_left", "IDLE_STANCE", "roadcross", "walk_start_left",
 };
 
 // unused
-static const char *aPlayerRightAnimations[] = {
-    "walk_right",
-    "run_right",
-    "run_right",
-    "IDLE_STANCE",
-    "roadcross",
-    "walk_start_right",
+static const char* aPlayerRightAnimations[] = {
+    "walk_right", "run_right", "run_right", "IDLE_STANCE", "roadcross", "walk_start_right",
 };
 
 // unused
-static const char *aPlayerRocketBackAnimations[] = {
-    "walk_rocket_back",
-    "run_rocket_back",
-    "run_rocket_back",
-    "idle_rocket",
-    "roadcross",
-    "walkst_rocket_back",
+static const char* aPlayerRocketBackAnimations[] = {
+    "walk_rocket_back", "run_rocket_back", "run_rocket_back", "idle_rocket", "roadcross", "walkst_rocket_back",
 };
 
 // unused
-static const char *aPlayerRocketLeftAnimations[] = {
-    "walk_rocket_left",
-    "run_rocket_left",
-    "run_rocket_left",
-    "idle_rocket",
-    "roadcross",
-    "walkst_rocket_left",
+static const char* aPlayerRocketLeftAnimations[] = {
+    "walk_rocket_left", "run_rocket_left", "run_rocket_left", "idle_rocket", "roadcross", "walkst_rocket_left",
 };
 
 // unused
-static const char *aPlayerRocketRightAnimations[] = {
-    "walk_rocket_right",
-    "run_rocket_right",
-    "run_rocket_right",
-    "idle_rocket",
-    "roadcross",
-    "walkst_rocket_right",
+static const char* aPlayerRocketRightAnimations[] = {
+    "walk_rocket_right", "run_rocket_right", "run_rocket_right", "idle_rocket", "roadcross", "walkst_rocket_right",
 };
 
 // unused
-static const char *aPlayerCSawBackAnimations[] = {
-    "walk_csaw_back",
-    "run_csaw_back",
-    "run_csaw_back",
-    "idle_csaw",
-    "roadcross",
-    "walkst_csaw_back",
+static const char* aPlayerCSawBackAnimations[] = {
+    "walk_csaw_back", "run_csaw_back", "run_csaw_back", "idle_csaw", "roadcross", "walkst_csaw_back",
 };
 
 // unused
-static const char *aPlayerCSawLeftAnimations[] = {
-    "walk_csaw_left",
-    "run_csaw_left",
-    "run_csaw_left",
-    "idle_csaw",
-    "roadcross",
-    "walkst_csaw_left",
+static const char* aPlayerCSawLeftAnimations[] = {
+    "walk_csaw_left", "run_csaw_left", "run_csaw_left", "idle_csaw", "roadcross", "walkst_csaw_left",
 };
 
 // unused
-static const char *aPlayerCSawRightAnimations[] = {
-    "walk_csaw_right",
-    "run_csaw_right",
-    "run_csaw_right",
-    "idle_csaw",
-    "roadcross",
-    "walkst_csaw_right",
+static const char* aPlayerCSawRightAnimations[] = {
+    "walk_csaw_right", "run_csaw_right", "run_csaw_right", "idle_csaw", "roadcross", "walkst_csaw_right",
 };
 // unused
 static CAnimManager::AnimDescriptor aPlayerStrafeAnimDescs[] = {
-    {ANIM_STD_WALK, 0x1e2},
-    {ANIM_STD_RUN, 0x1e2},
-    {ANIM_STD_RUNFAST, 0x1e2},
-    {ANIM_STD_IDLE, 0x2},
-    {ANIM_STD_ROADCROSS, 0x1c},
-    {ANIM_STD_STARTWALK, 0xc0},
+    {ANIM_STD_WALK, 0x1e2}, {ANIM_STD_RUN, 0x1e2}, {ANIM_STD_RUNFAST, 0x1e2}, {ANIM_STD_IDLE, 0x2}, {ANIM_STD_ROADCROSS, 0x1c}, {ANIM_STD_STARTWALK, 0xc0},
 };
 
 // unused
-static const char *aMoveShuffleAnimations[] = {
-    "WALK_shuffle",
-    "RUN_civi",
-    "SPRINT_civi",
-    "IDLE_STANCE",
-    "roadcross",
+static const char* aMoveShuffleAnimations[] = {
+    "WALK_shuffle", "RUN_civi", "SPRINT_civi", "IDLE_STANCE", "roadcross",
 };
 
 // unused
-static const char *aMoveOldAnimations[] = {
-    "walk_old",
-    "run_civi",
-    "sprint_civi",
-    "idle_stance",
-    "roadcross",
+static const char* aMoveOldAnimations[] = {
+    "walk_old", "run_civi", "sprint_civi", "idle_stance", "roadcross",
 };
 
 // unused
-static const char *aMoveGang1Animations[] = {
-    "walk_gang1",
-    "run_gang1",
-    "sprint_civi",
-    "idle_stance",
-    "roadcross",
+static const char* aMoveGang1Animations[] = {
+    "walk_gang1", "run_gang1", "sprint_civi", "idle_stance", "roadcross",
 };
 
 // unused
-static const char *aMoveGang2Animations[] = {
-    "walk_gang2",
-    "run_gang1",
-    "sprint_civi",
-    "idle_stance",
-    "roadcross",
+static const char* aMoveGang2Animations[] = {
+    "walk_gang2", "run_gang1", "sprint_civi", "idle_stance", "roadcross",
 };
 
 // unused
-static const char *aMoveFatAnimations[] = {
-    "walk_fat",
-    "run_civi",
-    "woman_runpanic",
-    "idle_stance",
-    "roadcross",
+static const char* aMoveFatAnimations[] = {
+    "walk_fat", "run_civi", "woman_runpanic", "idle_stance", "roadcross",
 };
 
 // unused
-static const char *aMoveFatOldAnimations[] = {
-    "walk_fatold",
-    "run_fatold",
-    "woman_runpanic",
-    "idle_stance",
-    "roadcross",
+static const char* aMoveFatOldAnimations[] = {
+    "walk_fatold", "run_fatold", "woman_runpanic", "idle_stance", "roadcross",
 };
 
 // unused
-static const char *aMoveJogAnimations[] = {
-    "JOG_maleA",
-    "run_civi",
-    "sprint_civi",
-    "idle_stance",
-    "roadcross",
+static const char* aMoveJogAnimations[] = {
+    "JOG_maleA", "run_civi", "sprint_civi", "idle_stance", "roadcross",
 };
 
 // unused
-static const char *aMoveWomanAnimations[] = {
-    "woman_walknorm",
-    "woman_run",
-    "woman_runpanic",
-    "woman_idlestance",
-    "roadcross",
+static const char* aMoveWomanAnimations[] = {
+    "woman_walknorm", "woman_run", "woman_runpanic", "woman_idlestance", "roadcross",
 };
 
 // unused
-static const char *aMoveWomanShopAnimations[] = {
-    "woman_walkshop",
-    "woman_run",
-    "woman_run",
-    "woman_idlestance",
-    "roadcross",
+static const char* aMoveWomanShopAnimations[] = {
+    "woman_walkshop", "woman_run", "woman_run", "woman_idlestance", "roadcross",
 };
 
 // unused
-static const char *aMoveWomanBusyAnimations[] = {
-    "woman_walkbusy",
-    "woman_run",
-    "woman_runpanic",
-    "woman_idlestance",
-    "roadcross",
+static const char* aMoveWomanBusyAnimations[] = {
+    "woman_walkbusy", "woman_run", "woman_runpanic", "woman_idlestance", "roadcross",
 };
 
 // unused
-static const char *aMoveWomanSexyAnimations[] = {
-    "woman_walksexy",
-    "woman_run",
-    "woman_runpanic",
-    "woman_idlestance",
-    "roadcross",
+static const char* aMoveWomanSexyAnimations[] = {
+    "woman_walksexy", "woman_run", "woman_runpanic", "woman_idlestance", "roadcross",
 };
 
 // unused
-static const char *aMoveWomanOldAnimations[] = {
-    "woman_walkold",
-    "woman_run",
-    "woman_runpanic",
-    "woman_idlestance",
-    "roadcross",
+static const char* aMoveWomanOldAnimations[] = {
+    "woman_walkold", "woman_run", "woman_runpanic", "woman_idlestance", "roadcross",
 };
 
 // unused
-static const char *aMoveWomanFatAnimations[] = {
-    "walk_fat",
-    "woman_run",
-    "woman_runpanic",
-    "woman_idlestance",
-    "roadcross",
+static const char* aMoveWomanFatAnimations[] = {
+    "walk_fat", "woman_run", "woman_runpanic", "woman_idlestance", "roadcross",
 };
 
 // unused
-static const char *aMoveWomanJogAnimations[] = {
-    "JOG_maleB",
-    "woman_run",
-    "woman_runpanic",
-    "woman_idlestance",
-    "roadcross",
+static const char* aMoveWomanJogAnimations[] = {
+    "JOG_maleB", "woman_run", "woman_runpanic", "woman_idlestance", "roadcross",
 };
 
 // unused
-static const char *aMoveWomanFatOldAnimations[] = {
-    "run_fatold",
-    "woman_runpanic",
-    "woman_runpanic",
-    "idle_stance",
-    "roadcross",
+static const char* aMoveWomanFatOldAnimations[] = {
+    "run_fatold", "woman_runpanic", "woman_runpanic", "idle_stance", "roadcross",
 };
 
 // unused
-static const char *aMoveSkateAnimations[] = {
-    "skate_run",
-    "skate_sprint",
-    "skate_sprint",
-    "skate_idle",
-    "skate_idle",
+static const char* aMoveSkateAnimations[] = {
+    "skate_run", "skate_sprint", "skate_sprint", "skate_idle", "skate_idle",
 };
 
 // unused
-static const char *aMoveLimpAnimations[] = {
-    "LIMP",
-    "LIMP",
-    "LIMP",
-    "idle_tired",
-    "roadcross",
+static const char* aMoveLimpAnimations[] = {
+    "LIMP", "LIMP", "LIMP", "idle_tired", "roadcross",
 };
-static const char *aPedStdCarAnimations[] = {
+static const char* aPedStdCarAnimations[] = {
     "CAR_align_LHS",
     "CAR_align_RHS",
     "CAR_alignHI_LHS",
@@ -1613,7 +995,7 @@ static const char *aPedStdCarAnimations[] = {
     "CAR_doorlocked_RHS",
 };
 
-static const char *aPedLowCarAnimations[] = {
+static const char* aPedLowCarAnimations[] = {
     "CAR_align_LHS",
     "CAR_align_RHS",
     "CAR_alignHI_LHS",
@@ -1656,7 +1038,7 @@ static const char *aPedLowCarAnimations[] = {
     "CAR_doorlocked_RHS",
 };
 
-static const char *aPedTrkCarAnimations[] = {
+static const char* aPedTrkCarAnimations[] = {
     "TRUCK_ALIGN_LHS",
     "TRUCK_ALIGN_RHS",
     "TRUCK_ALIGN_LHS",
@@ -1699,7 +1081,7 @@ static const char *aPedTrkCarAnimations[] = {
     "",
 };
 
-static const char *aPedStdBikeAnimations[] = {
+static const char* aPedStdBikeAnimations[] = {
     "BIKE_pickupR",
     "BIKE_pickupL",
     "BIKE_pullupR",
@@ -1742,7 +1124,7 @@ static const char *aPedStdBikeAnimations[] = {
     "",
 };
 
-static const char *aPedSportBikeAnimations[] = {
+static const char* aPedSportBikeAnimations[] = {
     "",
     "",
     "",
@@ -1785,7 +1167,7 @@ static const char *aPedSportBikeAnimations[] = {
     "",
 };
 
-static const char *aPedVespaBikeAnimations[] = {
+static const char* aPedVespaBikeAnimations[] = {
     "",
     "",
     "",
@@ -1828,7 +1210,7 @@ static const char *aPedVespaBikeAnimations[] = {
     "",
 };
 
-static const char *aPedHarleyBikeAnimations[] = {
+static const char* aPedHarleyBikeAnimations[] = {
     "",
     "",
     "",
@@ -1871,7 +1253,7 @@ static const char *aPedHarleyBikeAnimations[] = {
     "",
 };
 
-static const char *aPedDirtBikeAnimations[] = {
+static const char* aPedDirtBikeAnimations[] = {
     "",
     "",
     "",
@@ -1914,7 +1296,7 @@ static const char *aPedDirtBikeAnimations[] = {
     "",
 };
 
-static const char *aPedWayfBikeAnimations[] = {
+static const char* aPedWayfBikeAnimations[] = {
     "",
     "",
     "",
@@ -1957,7 +1339,7 @@ static const char *aPedWayfBikeAnimations[] = {
     "",
 };
 
-static const char *aPedBmxBikeAnimations[] = {
+static const char* aPedBmxBikeAnimations[] = {
     "",
     "",
     "",
@@ -2000,7 +1382,7 @@ static const char *aPedBmxBikeAnimations[] = {
     "",
 };
 
-static const char *aPedMtbBikeAnimations[] = {
+static const char* aPedMtbBikeAnimations[] = {
     "",
     "",
     "",
@@ -2043,7 +1425,7 @@ static const char *aPedMtbBikeAnimations[] = {
     "",
 };
 
-static const char *aPedChoppaBikeAnimations[] = {
+static const char* aPedChoppaBikeAnimations[] = {
     "",
     "",
     "",
@@ -2086,7 +1468,7 @@ static const char *aPedChoppaBikeAnimations[] = {
     "",
 };
 
-static const char *aPedQuadBikeAnimations[] = {
+static const char* aPedQuadBikeAnimations[] = {
     "",
     "",
     "",
@@ -2129,7 +1511,7 @@ static const char *aPedQuadBikeAnimations[] = {
     "",
 };
 
-static const char *aPedVanCarAnimations[] = {
+static const char* aPedVanCarAnimations[] = {
     "",
     "",
     "",
@@ -2172,7 +1554,7 @@ static const char *aPedVanCarAnimations[] = {
     "",
 };
 
-static const char *aPedRustlerPlaneAnimations[] = {
+static const char* aPedRustlerPlaneAnimations[] = {
     "Plane_align_LHS",
     "",
     "",
@@ -2215,50 +1597,12 @@ static const char *aPedRustlerPlaneAnimations[] = {
     "",
 };
 
-static const char *aPedCoachAnimations[] = {
-    "",
-    "",
-    "",
-    "",
-    "COACH_opnL",
-    "COACH_opnR",
-    "COACH_opnL",
-    "COACH_opnR",
-    "COACH_inL",
-    "COACH_inR",
-    "COACH_inL",
-    "COACH_inR",
-    "",
-    "",
-    "",
-    "",
-    "",
-    "",
-    "",
-    "",
-    "",
-    "",
-    "COACH_outL",
-    "COACH_outR",
-    "COACH_outL",
-    "COACH_outR",
-    "",
-    "",
-    "",
-    "",
-    "",
-    "",
-    "",
-    "",
-    "",
-    "",
-    "",
-    "",
-    "",
-    "",
+static const char* aPedCoachAnimations[] = {
+    "", "", "",           "",           "COACH_opnL", "COACH_opnR", "COACH_opnL", "COACH_opnR", "COACH_inL", "COACH_inR", "COACH_inL", "COACH_inR", "", "", "", "", "", "", "", "",
+    "", "", "COACH_outL", "COACH_outR", "COACH_outL", "COACH_outR", "",           "",           "",          "",          "",          "",          "", "", "", "", "", "", "", "",
 };
 
-static const char *aPedBusAnimations[] = {
+static const char* aPedBusAnimations[] = {
     "",
     "",
     "",
@@ -2301,7 +1645,7 @@ static const char *aPedBusAnimations[] = {
     "",
 };
 
-static const char *aPedDozerAnimations[] = {
+static const char* aPedDozerAnimations[] = {
     "DOZER_align_LHS",
     "DOZER_align_RHS",
     "DOZER_align_LHS",
@@ -2344,7 +1688,7 @@ static const char *aPedDozerAnimations[] = {
     "",
 };
 
-static const char *aPedKartAnimations[] = {
+static const char* aPedKartAnimations[] = {
     "",
     "",
     "",
@@ -2387,7 +1731,7 @@ static const char *aPedKartAnimations[] = {
     "",
 };
 
-static const char *aPedConvertibleAnimations[] = {
+static const char* aPedConvertibleAnimations[] = {
     "CAR_align_LHS",
     "CAR_align_RHS",
     "CAR_alignHI_LHS",
@@ -2430,7 +1774,7 @@ static const char *aPedConvertibleAnimations[] = {
     "CAR_doorlocked_RHS",
 };
 
-static const char *aPedHoverAnimations[] = {
+static const char* aPedHoverAnimations[] = {
     "",
     "",
     "",
@@ -2473,7 +1817,7 @@ static const char *aPedHoverAnimations[] = {
     "",
 };
 
-static const char *aPedTankAnimations[] = {
+static const char* aPedTankAnimations[] = {
     "TANK_align_LHS",
     "",
     "",
@@ -2516,7 +1860,7 @@ static const char *aPedTankAnimations[] = {
     "",
 };
 
-static const char *aPedBfInjAnimations[] = {
+static const char* aPedBfInjAnimations[] = {
     "",
     "",
     "",
@@ -2559,7 +1903,7 @@ static const char *aPedBfInjAnimations[] = {
     "",
 };
 
-static const char *aPedLearPlaneAnimations[] = {
+static const char* aPedLearPlaneAnimations[] = {
     "SHAMAL_align",
     "",
     "",
@@ -2602,90 +1946,14 @@ static const char *aPedLearPlaneAnimations[] = {
     "",
 };
 
-static const char *aPedHarrierPlaneAnimations[] = {
-    "",
-    "",
-    "",
-    "",
-    "Plane_open",
-    "",
-    "",
-    "",
-    "Plane_getin",
-    "",
-    "",
-    "",
-    "",
-    "",
-    "",
-    "",
-    "Plane_close",
-    "",
-    "",
-    "",
-    "",
-    "",
-    "Plane_getout",
-    "",
-    "",
-    "",
-    "",
-    "",
-    "",
-    "",
-    "",
-    "",
-    "",
-    "",
-    "",
-    "Plane_close",
-    "",
-    "",
-    "",
-    "",
+static const char* aPedHarrierPlaneAnimations[] = {
+    "", "", "", "", "Plane_open", "", "", "", "Plane_getin", "", "", "", "", "", "", "", "Plane_close", "", "", "", "", "", "Plane_getout", "", "", "", "",
+    "", "", "", "", "",           "", "", "", "Plane_close", "", "", "", "",
 };
 
-static const char *aPedNevadaPlaneAnimations[] = {
-    "",
-    "",
-    "",
-    "",
-    "",
-    "",
-    "",
-    "",
-    "NEVADA_getin",
-    "",
-    "",
-    "",
-    "",
-    "",
-    "",
-    "",
-    "",
-    "",
-    "",
-    "",
-    "",
-    "",
-    "NEVADA_getout",
-    "",
-    "",
-    "",
-    "",
-    "",
-    "",
-    "",
-    "",
-    "",
-    "",
-    "",
-    "",
-    "",
-    "",
-    "",
-    "",
-    "",
+static const char* aPedNevadaPlaneAnimations[] = {
+    "", "", "", "", "", "", "", "", "NEVADA_getin", "", "", "", "", "", "", "", "", "", "", "", "", "", "NEVADA_getout", "", "", "", "", "", "", "", "", "",
+    "", "", "", "", "", "", "", "",
 };
 
 static CAnimManager::AnimDescriptor aPedStdCarAnimDescs[] = {
@@ -3024,82 +2292,80 @@ CAnimManager::AnimAssocDefinition CAnimManager::ms_aAnimAssocDefinitions[NUM_ANI
     {"nvadaplaneanims", "nevada", 7, 40, aPedNevadaPlaneAnimations, aPedVanCarAnimDescs},
 };
 
-int32 aBONETAG_ENUM_TAB[32] = {
-    BONETAG_ROOT,     BONETAG_PELVIS,    BONETAG_SPINE,      BONETAG_SPINE1,     BONETAG_NECK,       BONETAG_HEAD,
-    BONETAG_L_BROW,   BONETAG_R_BROW,    BONETAG_JAW,        BONETAG_R_CLAVICLE, BONETAG_R_UPPERARM, BONETAG_R_FOREARM,
-    BONETAG_R_HAND,   BONETAG_R_FINGERS, BONETAG_R_FINGER01, BONETAG_L_CLAVICLE, BONETAG_L_UPPERARM, BONETAG_L_FOREARM,
-    BONETAG_L_HAND,   BONETAG_L_FINGERS, BONETAG_L_FINGER01, BONETAG_L_THIGH,    BONETAG_L_CALF,     BONETAG_L_FOOT,
-    BONETAG_L_TOE,    BONETAG_R_THIGH,   BONETAG_R_CALF,     BONETAG_R_FOOT,     BONETAG_R_TOE,      BONETAG_L_BREAST,
-    BONETAG_R_BREAST, BONETAG_BELLY};
+int32 aBONETAG_ENUM_TAB[32] = {BONETAG_ROOT,       BONETAG_PELVIS,     BONETAG_SPINE,      BONETAG_SPINE1,     BONETAG_NECK,      BONETAG_HEAD,      BONETAG_L_BROW,
+                               BONETAG_R_BROW,     BONETAG_JAW,        BONETAG_R_CLAVICLE, BONETAG_R_UPPERARM, BONETAG_R_FOREARM, BONETAG_R_HAND,    BONETAG_R_FINGERS,
+                               BONETAG_R_FINGER01, BONETAG_L_CLAVICLE, BONETAG_L_UPPERARM, BONETAG_L_FOREARM,  BONETAG_L_HAND,    BONETAG_L_FINGERS, BONETAG_L_FINGER01,
+                               BONETAG_L_THIGH,    BONETAG_L_CALF,     BONETAG_L_FOOT,     BONETAG_L_TOE,      BONETAG_R_THIGH,   BONETAG_R_CALF,    BONETAG_R_FOOT,
+                               BONETAG_R_TOE,      BONETAG_L_BREAST,   BONETAG_R_BREAST,   BONETAG_BELLY};
 
-const char *ConvertBoneTag2BoneName(int32 boneTag)
+const char* ConvertBoneTag2BoneName(int32 boneTag)
 {
     switch (boneTag)
     {
-    case 5:
-        return "Head";
-    case 4:
-        return "Neck";
-    case 3:
-        return "Spine1";
-    case 2:
-        return "Spine";
-    case 1:
-        return "Pelvis";
-    case 0:
-        return "Root";
-    case 6:
-        return "L Brow";
-    case 7:
-        return "R Brow";
-    case 8:
-        return "Jaw";
-    case 21:
-        return "Bip01 R Clavicle";
-    case 22:
-        return "R UpperArm";
-    case 23:
-        return "R Forearm";
-    case 24:
-        return "R Hand";
-    case 25:
-        return "R Fingers";
-    case 26:
-        return "R Finger01";
-    case 31:
-        return "Bip01 L Clavicle";
-    case 32:
-        return "L UpperArm";
-    case 33:
-        return "L Forearm";
-    case 34:
-        return "L Hand";
-    case 35:
-        return "L Fingers";
-    case 36:
-        return "L Finger01";
-    case 41:
-        return "L Thigh";
-    case 42:
-        return "L Calf";
-    case 43:
-        return "L Foot";
-    case 44:
-        return "L Toe";
-    case 51:
-        return "R Thigh";
-    case 52:
-        return "R Calf";
-    case 53:
-        return "R Foot";
-    case 54:
-        return "R Toe";
-    case 302:
-        return "L Breast";
-    case 301:
-        return "R Breast";
-    case 201:
-        return "Belly";
+        case 5:
+            return "Head";
+        case 4:
+            return "Neck";
+        case 3:
+            return "Spine1";
+        case 2:
+            return "Spine";
+        case 1:
+            return "Pelvis";
+        case 0:
+            return "Root";
+        case 6:
+            return "L Brow";
+        case 7:
+            return "R Brow";
+        case 8:
+            return "Jaw";
+        case 21:
+            return "Bip01 R Clavicle";
+        case 22:
+            return "R UpperArm";
+        case 23:
+            return "R Forearm";
+        case 24:
+            return "R Hand";
+        case 25:
+            return "R Fingers";
+        case 26:
+            return "R Finger01";
+        case 31:
+            return "Bip01 L Clavicle";
+        case 32:
+            return "L UpperArm";
+        case 33:
+            return "L Forearm";
+        case 34:
+            return "L Hand";
+        case 35:
+            return "L Fingers";
+        case 36:
+            return "L Finger01";
+        case 41:
+            return "L Thigh";
+        case 42:
+            return "L Calf";
+        case 43:
+            return "L Foot";
+        case 44:
+            return "L Toe";
+        case 51:
+            return "R Thigh";
+        case 52:
+            return "R Calf";
+        case 53:
+            return "R Foot";
+        case 54:
+            return "R Toe";
+        case 302:
+            return "L Breast";
+        case 301:
+            return "R Breast";
+        case 201:
+            return "Belly";
     }
 
     return NULL;
@@ -3111,68 +2377,68 @@ int32 ConvertPedNode2BoneTag(int32 nPedNode)
 
     switch (nPedNode)
     {
-    case 1:
-        nBoneTag = 3;
-        break;
-    case 2:
-        nBoneTag = 5;
-        break;
-    case 3:
-        nBoneTag = 32;
-        break;
-    case 4:
-        nBoneTag = 22;
-        break;
-    case 5:
-        nBoneTag = 34;
-        break;
-    case 6:
-        nBoneTag = 24;
-        break;
-    case 7:
-        nBoneTag = 41;
-        break;
-    case 8:
-        nBoneTag = 51;
-        break;
-    case 9:
-        nBoneTag = 43;
-        break;
-    case 10:
-        nBoneTag = 53;
-        break;
-    case 12:
-        nBoneTag = 42;
-        break;
-    case 11:
-        nBoneTag = 52;
-        break;
-    case 13:
-        nBoneTag = 33;
-        break;
-    case 14:
-        nBoneTag = 23;
-        break;
-    case 15:
-        nBoneTag = 31;
-        break;
-    case 16:
-        nBoneTag = 21;
-        break;
-    case 17:
-        nBoneTag = 4;
-        break;
-    case 18:
-        nBoneTag = 8;
-        break;
+        case 1:
+            nBoneTag = 3;
+            break;
+        case 2:
+            nBoneTag = 5;
+            break;
+        case 3:
+            nBoneTag = 32;
+            break;
+        case 4:
+            nBoneTag = 22;
+            break;
+        case 5:
+            nBoneTag = 34;
+            break;
+        case 6:
+            nBoneTag = 24;
+            break;
+        case 7:
+            nBoneTag = 41;
+            break;
+        case 8:
+            nBoneTag = 51;
+            break;
+        case 9:
+            nBoneTag = 43;
+            break;
+        case 10:
+            nBoneTag = 53;
+            break;
+        case 12:
+            nBoneTag = 42;
+            break;
+        case 11:
+            nBoneTag = 52;
+            break;
+        case 13:
+            nBoneTag = 33;
+            break;
+        case 14:
+            nBoneTag = 23;
+            break;
+        case 15:
+            nBoneTag = 31;
+            break;
+        case 16:
+            nBoneTag = 21;
+            break;
+        case 17:
+            nBoneTag = 4;
+            break;
+        case 18:
+            nBoneTag = 8;
+            break;
     }
 
     return nBoneTag;
 }
 
-extern "C" const char *aStdAnimations[191];
+extern "C" const char* aStdAnimations[191];
 
-const char *aStdAnimations[191] = {
+const char* aStdAnimations[191] = {
     "Walk_civi",
     "run_civi",
     "sprint_panic",

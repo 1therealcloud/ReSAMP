@@ -1,8 +1,5 @@
 #include "fxEmitter.h"
-#include "fx.h"
-#include "fxManager.h"
-#include "fxSystem.h"
-#include "fxUtils.h"
+
 #include "../Core/Camera.h"
 #include "../Core/General.h"
 #include "../Core/Timer.h"
@@ -11,6 +8,11 @@
 #include "../Renderer/Sprite.h"
 #include "../Renderer/weather.h"
 #include "../Vehicles/WaterLevel.h"
+#include "fx.h"
+#include "fxManager.h"
+#include "fxSystem.h"
+#include "fxUtils.h"
+
 #include <math.h>
 #include <stdlib.h>
 
@@ -19,16 +21,16 @@
 #define FX_DIV64(x) ((x) / FX_LOD_SCALE)
 
 // in the reverse of the original's .bss order, as the precompiled header lays out the last defined first
-RwIm3DVertex *g_pVertex3d;
-RwMatrix *g_pMatrix;
-RwRaster *g_pRaster;
+RwIm3DVertex* g_pVertex3d;
+RwMatrix* g_pMatrix;
+RwRaster* g_pRaster;
 uint32 g_rwFlags;
 int g_numTris;
 int g_numVertices;
 
-void RenderBegin(RwRaster *pRaster, RwMatrix *pMatrix, UInt32 rwFlags)
+void RenderBegin(RwRaster* pRaster, RwMatrix* pMatrix, UInt32 rwFlags)
 {
-    void *currRaster;
+    void* currRaster;
 
     g_pRaster = pRaster;
     g_pMatrix = pMatrix;
@@ -45,9 +47,8 @@ void RenderBegin(RwRaster *pRaster, RwMatrix *pMatrix, UInt32 rwFlags)
         RwRenderStateSet(rwRENDERSTATETEXTURERASTER, pRaster);
 }
 
-void RenderAddTri(float x1, float y1, float z1, float x2, float y2, float z2, float x3, float y3, float z3, float u1,
-                  float v1, float u2, float v2, float u3, float v3, Int32 r1, Int32 g1, Int32 b1, Int32 a1, Int32 r2,
-                  Int32 g2, Int32 b2, Int32 a2, Int32 r3, Int32 g3, Int32 b3, Int32 a3)
+void RenderAddTri(float x1, float y1, float z1, float x2, float y2, float z2, float x3, float y3, float z3, float u1, float v1, float u2, float v2, float u3, float v3, Int32 r1,
+                  Int32 g1, Int32 b1, Int32 a1, Int32 r2, Int32 g2, Int32 b2, Int32 a2, Int32 r3, Int32 g3, Int32 b3, Int32 a3)
 {
     RwIm3DVertexSetPos(g_pVertex3d, x1, y1, z1);
     RwIm3DVertexSetRGBA(g_pVertex3d, r1, g1, b1, a1);
@@ -108,7 +109,7 @@ void RenderEnd()
     }
 }
 
-void RotateVecIntoVec(RwV3d *vecRes, RwV3d *vec, RwV3d *vecAlign)
+void RotateVecIntoVec(RwV3d* vecRes, RwV3d* vec, RwV3d* vecAlign)
 {
     RwV3d vecTest;
     RwV3d vecOrth1, vecOrth2;
@@ -121,7 +122,7 @@ void RotateVecIntoVec(RwV3d *vecRes, RwV3d *vec, RwV3d *vecAlign)
     RwV3dNormalize(&vecOrth1, &vecOrth1);
     RwV3dCrossProduct(&vecOrth2, vecAlign, &vecOrth1);
 
-    RwMatrix *pMat = g_fxMan.FxRwMatrixCreate();
+    RwMatrix* pMat = g_fxMan.FxRwMatrixCreate();
 
     pMat->right.x = vecOrth1.x;
     pMat->right.y = vecOrth1.y;
@@ -146,7 +147,7 @@ void RotateVecIntoVec(RwV3d *vecRes, RwV3d *vec, RwV3d *vecAlign)
     g_fxMan.FxRwMatrixDestroy(pMat);
 }
 
-void RotateVecAboutVec(RwV3d *vecRes, RwV3d *vec, RwV3d *axis, float angle)
+void RotateVecAboutVec(RwV3d* vecRes, RwV3d* vec, RwV3d* axis, float angle)
 {
     float c = CMaths::CosTabel(angle);
     float s = CMaths::SinTabel(angle);
@@ -181,7 +182,7 @@ void RotateVecAboutVec(RwV3d *vecRes, RwV3d *vec, RwV3d *axis, float angle)
     vecRes->z = vec->x * Cx + vec->y * Cy + vec->z * Cz;
 }
 
-void *FxEmitterPrt_c::operator new[](size_t nSize)
+void* FxEmitterPrt_c::operator new[](size_t nSize)
 {
     return g_fxMan.m_fxMemPool.GetMem(nSize, FX_MEM_ALIGN);
 }
@@ -191,20 +192,18 @@ FxEmitterBP_c::FxEmitterBP_c()
     m_type = FX_PRIM_EMITTER;
 }
 
-FxEmitterBP_c::~FxEmitterBP_c()
-{
-}
+FxEmitterBP_c::~FxEmitterBP_c() {}
 
-void *FxEmitterBP_c::operator new(size_t nSize)
+void* FxEmitterBP_c::operator new(size_t nSize)
 {
     return g_fxMan.m_fxMemPool.GetMem(nSize, FX_MEM_ALIGN);
 }
 
 // From here on in libGTASA's definition order (its fxEmitter.cpp:404-2179): the held functions then come out after
 // RenderHeatHaze's run, and the scalar deleting destructors' copies among them, as the original's do (#3751)
-FxPrim_c *FxEmitterBP_c::CreateInstance()
+FxPrim_c* FxEmitterBP_c::CreateInstance()
 {
-    FxEmitter_c *fxPrimPtr = new FxEmitter_c;
+    FxEmitter_c* fxPrimPtr = new FxEmitter_c;
     return fxPrimPtr;
 }
 
@@ -217,7 +216,7 @@ int32 FxEmitterBP_c::Update(float deltaTime)
         return numParticles;
     }
 
-    FxEmitterPrt_c *prtPtr = (FxEmitterPrt_c *)m_particleList.GetHead();
+    FxEmitterPrt_c* prtPtr = (FxEmitterPrt_c*)m_particleList.GetHead();
     while (prtPtr)
     {
         if (prtPtr->m_fxSysPtr->m_killStatus == FX_KILLED)
@@ -227,7 +226,7 @@ int32 FxEmitterBP_c::Update(float deltaTime)
         {
             if (UpdateParticle(deltaTime, prtPtr))
             {
-                FxEmitterPrt_c *nextPrtPtr = (FxEmitterPrt_c *)m_particleList.GetNext(prtPtr);
+                FxEmitterPrt_c* nextPrtPtr = (FxEmitterPrt_c*)m_particleList.GetNext(prtPtr);
 
                 m_particleList.RemoveItem(prtPtr);
 
@@ -237,12 +236,12 @@ int32 FxEmitterBP_c::Update(float deltaTime)
             }
             else
             {
-                prtPtr = (FxEmitterPrt_c *)m_particleList.GetNext(prtPtr);
+                prtPtr = (FxEmitterPrt_c*)m_particleList.GetNext(prtPtr);
             }
         }
         else
         {
-            prtPtr = (FxEmitterPrt_c *)m_particleList.GetNext(prtPtr);
+            prtPtr = (FxEmitterPrt_c*)m_particleList.GetNext(prtPtr);
         }
     }
 
@@ -251,7 +250,7 @@ int32 FxEmitterBP_c::Update(float deltaTime)
 
 // pos and the vecPos local are what gives this frame. The new raster is stored ahead of RenderBegin's call, as the
 // original has it (Android stores it after).
-void FxEmitterBP_c::Render(RwCamera *camPtr, uint32 txdHashKey, float brightness, bool8 doHeatHaze)
+void FxEmitterBP_c::Render(RwCamera* camPtr, uint32 txdHashKey, float brightness, bool8 doHeatHaze)
 {
     bool8 hasHeatHazeInfo = IsFxInfoPresent(FX_INFO_HEATHAZE_DATA);
 
@@ -282,38 +281,38 @@ void FxEmitterBP_c::Render(RwCamera *camPtr, uint32 txdHashKey, float brightness
 
     static RwImVertexIndex axisVertexIndices[4];
     RwV3d prtUp, prtRight, prtAt;
-    RwRaster *pRaster = RwTextureGetRaster(m_texturePtr);
-    RwRaster *pNewRaster;
+    RwRaster* pRaster = RwTextureGetRaster(m_texturePtr);
+    RwRaster* pNewRaster;
 
     if (m_particleList.GetNumItems() == 0)
     {
         return;
     }
 
-    RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void *)(RwInt32)m_alphaOn);
+    RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void*)(RwInt32)m_alphaOn);
     if (m_alphaOn)
     {
-        RwRenderStateSet(rwRENDERSTATESRCBLEND, (void *)g_blendFunctions[m_srcBlendId]);
-        RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void *)g_blendFunctions[m_dstBlendId]);
+        RwRenderStateSet(rwRENDERSTATESRCBLEND, (void*)g_blendFunctions[m_srcBlendId]);
+        RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void*)g_blendFunctions[m_dstBlendId]);
     }
     else
     {
-        RwRenderStateSet(rwRENDERSTATESRCBLEND, (void *)g_blendFunctions[1]);
-        RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void *)g_blendFunctions[0]);
+        RwRenderStateSet(rwRENDERSTATESRCBLEND, (void*)g_blendFunctions[1]);
+        RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void*)g_blendFunctions[0]);
     }
 
     RenderBegin(pRaster, NULL, rwIM3D_VERTEXUV);
 
-    RwMatrix *camMat = RwFrameGetMatrix(RwCameraGetFrame(camPtr));
+    RwMatrix* camMat = RwFrameGetMatrix(RwCameraGetFrame(camPtr));
 
-    FxEmitterPrt_c *prtPtr = (FxEmitterPrt_c *)m_particleList.GetHead();
+    FxEmitterPrt_c* prtPtr = (FxEmitterPrt_c*)m_particleList.GetHead();
     while (prtPtr)
     {
         RwV3d prtPos;
 
         if (prtPtr->m_localToSystem)
         {
-            RwMatrix *pSysMat = g_fxMan.FxRwMatrixCreate();
+            RwMatrix* pSysMat = g_fxMan.FxRwMatrixCreate();
 
             prtPtr->m_fxSysPtr->GetCompositeMatrix(pSysMat);
 
@@ -327,8 +326,7 @@ void FxEmitterBP_c::Render(RwCamera *camPtr, uint32 txdHashKey, float brightness
         }
 
         RenderInfo_t renderInfo;
-        m_fxInfoMan.ProcessRenderInfo(prtPtr->m_fxSysPtr->m_currTime, prtPtr->m_currLife / prtPtr->m_life, 0.0f,
-                                      prtPtr->m_fxSysPtr->m_bpPtr->m_length, false, &renderInfo);
+        m_fxInfoMan.ProcessRenderInfo(prtPtr->m_fxSysPtr->m_currTime, prtPtr->m_currLife / prtPtr->m_life, 0.0f, prtPtr->m_fxSysPtr->m_bpPtr->m_length, false, &renderInfo);
 
         if (renderInfo.smokeType > -1)
         {
@@ -352,11 +350,10 @@ void FxEmitterBP_c::Render(RwCamera *camPtr, uint32 txdHashKey, float brightness
 
             CVector pos = prtPtr->m_pos;
             CVector vel(0.0f, 0.0f, 0.0f);
-            g_fx.m_fxSysSmokeHuge->AddParticle(&pos, &vel, 0.0f, &fxMults, FX_NO_ZROT, FX_LIGHT_MULT_FULL,
-                                                 FX_LIGHT_MULT_LIMIT, false);
+            g_fx.m_fxSysSmokeHuge->AddParticle(&pos, &vel, 0.0f, &fxMults, FX_NO_ZROT, FX_LIGHT_MULT_FULL, FX_LIGHT_MULT_LIMIT, false);
         }
 
-        RwMatrix *pPrtMat = g_fxMan.FxRwMatrixCreate();
+        RwMatrix* pPrtMat = g_fxMan.FxRwMatrixCreate();
         RwMatrixSetIdentityMacro(pPrtMat);
 
         RwV3d prevToCurrVec;
@@ -365,7 +362,7 @@ void FxEmitterBP_c::Render(RwCamera *camPtr, uint32 txdHashKey, float brightness
         {
             if (renderInfo.trailId == FX_TRAIL_CAMERA_RELATIVE)
             {
-                CVector vecCurrOffset = CVector(prtPtr->m_pos) - *(CVector *)&camMat->pos;
+                CVector vecCurrOffset = CVector(prtPtr->m_pos) - *(CVector*)&camMat->pos;
                 // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #2387).
                 // vecPos isn't in the DWARF; CVector(prtPtr->m_pos) in place differs (81 bytes: the
                 // velocity's address isn't shared). The product is Android's `CVector(m_vel) * step`: libGTASA inlines
@@ -628,23 +625,17 @@ void FxEmitterBP_c::Render(RwCamera *camPtr, uint32 txdHashKey, float brightness
         RwV3dScale(&left, &prtRight, renderInfo.size.x * renderInfo.spriteRect.z);
         RwV3dScale(&right, &prtRight, renderInfo.size.x * renderInfo.spriteRect.w);
 
-        RenderAddTri(prtPos.x + top.x + left.x, prtPos.y + top.y + left.y, prtPos.z + top.z + left.z,
-                     prtPos.x + bottom.x + right.x, prtPos.y + bottom.y + right.y, prtPos.z + bottom.z + right.z,
-                     prtPos.x + top.x + right.x, prtPos.y + top.y + right.y, prtPos.z + top.z + right.z, 0.0f, 0.0f,
-                     1.0f, 1.0f, 1.0f, 0.0f, renderInfo.colour.red, renderInfo.colour.green, renderInfo.colour.blue,
-                     renderInfo.colour.alpha, renderInfo.colour.red, renderInfo.colour.green, renderInfo.colour.blue,
-                     renderInfo.colour.alpha, renderInfo.colour.red, renderInfo.colour.green, renderInfo.colour.blue,
-                     renderInfo.colour.alpha);
+        RenderAddTri(prtPos.x + top.x + left.x, prtPos.y + top.y + left.y, prtPos.z + top.z + left.z, prtPos.x + bottom.x + right.x, prtPos.y + bottom.y + right.y,
+                     prtPos.z + bottom.z + right.z, prtPos.x + top.x + right.x, prtPos.y + top.y + right.y, prtPos.z + top.z + right.z, 0.0f, 0.0f, 1.0f, 1.0f, 1.0f, 0.0f,
+                     renderInfo.colour.red, renderInfo.colour.green, renderInfo.colour.blue, renderInfo.colour.alpha, renderInfo.colour.red, renderInfo.colour.green,
+                     renderInfo.colour.blue, renderInfo.colour.alpha, renderInfo.colour.red, renderInfo.colour.green, renderInfo.colour.blue, renderInfo.colour.alpha);
 
-        RenderAddTri(prtPos.x + bottom.x + right.x, prtPos.y + bottom.y + right.y, prtPos.z + bottom.z + right.z,
-                     prtPos.x + top.x + left.x, prtPos.y + top.y + left.y, prtPos.z + top.z + left.z,
-                     prtPos.x + bottom.x + left.x, prtPos.y + bottom.y + left.y, prtPos.z + bottom.z + left.z, 1.0f,
-                     1.0f, 0.0f, 0.0f, 0.0f, 1.0f, renderInfo.colour.red, renderInfo.colour.green,
-                     renderInfo.colour.blue, renderInfo.colour.alpha, renderInfo.colour.red, renderInfo.colour.green,
-                     renderInfo.colour.blue, renderInfo.colour.alpha, renderInfo.colour.red, renderInfo.colour.green,
-                     renderInfo.colour.blue, renderInfo.colour.alpha);
+        RenderAddTri(prtPos.x + bottom.x + right.x, prtPos.y + bottom.y + right.y, prtPos.z + bottom.z + right.z, prtPos.x + top.x + left.x, prtPos.y + top.y + left.y,
+                     prtPos.z + top.z + left.z, prtPos.x + bottom.x + left.x, prtPos.y + bottom.y + left.y, prtPos.z + bottom.z + left.z, 1.0f, 1.0f, 0.0f, 0.0f, 0.0f, 1.0f,
+                     renderInfo.colour.red, renderInfo.colour.green, renderInfo.colour.blue, renderInfo.colour.alpha, renderInfo.colour.red, renderInfo.colour.green,
+                     renderInfo.colour.blue, renderInfo.colour.alpha, renderInfo.colour.red, renderInfo.colour.green, renderInfo.colour.blue, renderInfo.colour.alpha);
 
-        prtPtr = (FxEmitterPrt_c *)m_particleList.GetNext(prtPtr);
+        prtPtr = (FxEmitterPrt_c*)m_particleList.GetNext(prtPtr);
     }
 
     RenderEnd();
@@ -654,7 +645,7 @@ void FxEmitterBP_c::Render(RwCamera *camPtr, uint32 txdHashKey, float brightness
 // moves the numbers of the C2 temporaries made after it: the two triangles' shared bottom.x + right.x is tv1036 without
 // them and tv1040 with them, and as a temporary's rank is its number times 64 (16 bits), that's 0x300 against 0x400,
 // beside prtPos.x's 0x3a0 ($29): only the higher one is loaded first (opx, 2026-11-13, the logging compiler's commute lines).
-void FxEmitterBP_c::RenderHeatHaze(RwCamera *camPtr, uint32 txdHashKey, float brightness)
+void FxEmitterBP_c::RenderHeatHaze(RwCamera* camPtr, uint32 txdHashKey, float brightness)
 {
     if (m_particleList.GetNumItems() == 0)
     {
@@ -663,30 +654,30 @@ void FxEmitterBP_c::RenderHeatHaze(RwCamera *camPtr, uint32 txdHashKey, float br
 
     static RwImVertexIndex axisVertexIndices[4];
     RwV3d prtUp, prtRight, prtAt;
-    RwRaster *pRaster = RwTextureGetRaster(m_texturePtr);
-    RwRaster *pNewRaster;
+    RwRaster* pRaster = RwTextureGetRaster(m_texturePtr);
+    RwRaster* pNewRaster;
 
     if (m_particleList.GetNumItems() == 0)
     {
         return;
     }
 
-    RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void *)TRUE);
-    RwRenderStateSet(rwRENDERSTATESRCBLEND, (void *)rwBLENDSRCALPHA);
-    RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void *)rwBLENDONE);
+    RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void*)TRUE);
+    RwRenderStateSet(rwRENDERSTATESRCBLEND, (void*)rwBLENDSRCALPHA);
+    RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void*)rwBLENDONE);
 
     RenderBegin(pRaster, NULL, rwIM3D_VERTEXUV);
 
-    RwMatrix *camMat = RwFrameGetMatrix(RwCameraGetFrame(camPtr));
+    RwMatrix* camMat = RwFrameGetMatrix(RwCameraGetFrame(camPtr));
 
-    FxEmitterPrt_c *prtPtr = (FxEmitterPrt_c *)m_particleList.GetHead();
+    FxEmitterPrt_c* prtPtr = (FxEmitterPrt_c*)m_particleList.GetHead();
     while (prtPtr)
     {
         RwV3d prtPos;
 
         if (prtPtr->m_localToSystem)
         {
-            RwMatrix *pSysMat = g_fxMan.FxRwMatrixCreate();
+            RwMatrix* pSysMat = g_fxMan.FxRwMatrixCreate();
 
             prtPtr->m_fxSysPtr->GetCompositeMatrix(pSysMat);
 
@@ -700,10 +691,9 @@ void FxEmitterBP_c::RenderHeatHaze(RwCamera *camPtr, uint32 txdHashKey, float br
         }
 
         RenderInfo_t renderInfo;
-        m_fxInfoMan.ProcessRenderInfo(prtPtr->m_fxSysPtr->m_currTime, prtPtr->m_currLife / prtPtr->m_life, 0.0f,
-                                      prtPtr->m_fxSysPtr->m_bpPtr->m_length, false, &renderInfo);
+        m_fxInfoMan.ProcessRenderInfo(prtPtr->m_fxSysPtr->m_currTime, prtPtr->m_currLife / prtPtr->m_life, 0.0f, prtPtr->m_fxSysPtr->m_bpPtr->m_length, false, &renderInfo);
 
-        RwMatrix *pPrtMat = g_fxMan.FxRwMatrixCreate();
+        RwMatrix* pPrtMat = g_fxMan.FxRwMatrixCreate();
         RwMatrixSetIdentityMacro(pPrtMat);
 
         if (renderInfo.hasDir)
@@ -770,10 +760,8 @@ void FxEmitterBP_c::RenderHeatHaze(RwCamera *camPtr, uint32 txdHashKey, float br
 
         g_fxMan.FxRwMatrixDestroy(pPrtMat);
 
-        renderInfo.size.x =
-            renderInfo.size.x + (((prtPtr->m_randR / FX_PRT_MULT_SCALE) - 0.5f) * renderInfo.sizeBias.x);
-        renderInfo.size.y =
-            renderInfo.size.y + (((prtPtr->m_randG / FX_PRT_MULT_SCALE) - 0.5f) * renderInfo.sizeBias.y);
+        renderInfo.size.x = renderInfo.size.x + (((prtPtr->m_randR / FX_PRT_MULT_SCALE) - 0.5f) * renderInfo.sizeBias.x);
+        renderInfo.size.y = renderInfo.size.y + (((prtPtr->m_randG / FX_PRT_MULT_SCALE) - 0.5f) * renderInfo.sizeBias.y);
 
         if (prtPtr->m_multSize < FX_PRT_MULT_ONE)
         {
@@ -831,29 +819,23 @@ void FxEmitterBP_c::RenderHeatHaze(RwCamera *camPtr, uint32 txdHashKey, float br
         RwV3dScale(&left, &prtRight, renderInfo.size.x * renderInfo.spriteRect.z);
         RwV3dScale(&right, &prtRight, renderInfo.size.x * renderInfo.spriteRect.w);
 
-        RenderAddTri(prtPos.x + top.x + left.x, prtPos.y + top.y + left.y, prtPos.z + top.z + left.z,
-                     prtPos.x + bottom.x + right.x, prtPos.y + bottom.y + right.y, prtPos.z + bottom.z + right.z,
-                     prtPos.x + top.x + right.x, prtPos.y + top.y + right.y, prtPos.z + top.z + right.z, 0.0f, 0.0f,
-                     1.0f, 1.0f, 1.0f, 0.0f, renderInfo.colour.red, renderInfo.colour.green, renderInfo.colour.blue,
-                     renderInfo.colour.alpha, renderInfo.colour.red, renderInfo.colour.green, renderInfo.colour.blue,
-                     renderInfo.colour.alpha, renderInfo.colour.red, renderInfo.colour.green, renderInfo.colour.blue,
-                     renderInfo.colour.alpha);
+        RenderAddTri(prtPos.x + top.x + left.x, prtPos.y + top.y + left.y, prtPos.z + top.z + left.z, prtPos.x + bottom.x + right.x, prtPos.y + bottom.y + right.y,
+                     prtPos.z + bottom.z + right.z, prtPos.x + top.x + right.x, prtPos.y + top.y + right.y, prtPos.z + top.z + right.z, 0.0f, 0.0f, 1.0f, 1.0f, 1.0f, 0.0f,
+                     renderInfo.colour.red, renderInfo.colour.green, renderInfo.colour.blue, renderInfo.colour.alpha, renderInfo.colour.red, renderInfo.colour.green,
+                     renderInfo.colour.blue, renderInfo.colour.alpha, renderInfo.colour.red, renderInfo.colour.green, renderInfo.colour.blue, renderInfo.colour.alpha);
 
-        RenderAddTri(prtPos.x + bottom.x + right.x, prtPos.y + bottom.y + right.y, prtPos.z + bottom.z + right.z,
-                     prtPos.x + top.x + left.x, prtPos.y + top.y + left.y, prtPos.z + top.z + left.z,
-                     prtPos.x + bottom.x + left.x, prtPos.y + bottom.y + left.y, prtPos.z + bottom.z + left.z, 1.0f,
-                     1.0f, 0.0f, 0.0f, 0.0f, 1.0f, renderInfo.colour.red, renderInfo.colour.green,
-                     renderInfo.colour.blue, renderInfo.colour.alpha, renderInfo.colour.red, renderInfo.colour.green,
-                     renderInfo.colour.blue, renderInfo.colour.alpha, renderInfo.colour.red, renderInfo.colour.green,
-                     renderInfo.colour.blue, renderInfo.colour.alpha);
+        RenderAddTri(prtPos.x + bottom.x + right.x, prtPos.y + bottom.y + right.y, prtPos.z + bottom.z + right.z, prtPos.x + top.x + left.x, prtPos.y + top.y + left.y,
+                     prtPos.z + top.z + left.z, prtPos.x + bottom.x + left.x, prtPos.y + bottom.y + left.y, prtPos.z + bottom.z + left.z, 1.0f, 1.0f, 0.0f, 0.0f, 0.0f, 1.0f,
+                     renderInfo.colour.red, renderInfo.colour.green, renderInfo.colour.blue, renderInfo.colour.alpha, renderInfo.colour.red, renderInfo.colour.green,
+                     renderInfo.colour.blue, renderInfo.colour.alpha, renderInfo.colour.red, renderInfo.colour.green, renderInfo.colour.blue, renderInfo.colour.alpha);
 
-        prtPtr = (FxEmitterPrt_c *)m_particleList.GetNext(prtPtr);
+        prtPtr = (FxEmitterPrt_c*)m_particleList.GetNext(prtPtr);
     }
 
     RenderEnd();
 }
 
-bool8 FxEmitterBP_c::UpdateParticle(float deltaTime, FxEmitterPrt_c *prtPtr)
+bool8 FxEmitterBP_c::UpdateParticle(float deltaTime, FxEmitterPrt_c* prtPtr)
 {
     deltaTime = (prtPtr->m_fxSysPtr->m_timeMult_ui16 / FX_MULT_SCALE) * deltaTime;
 
@@ -872,16 +854,14 @@ bool8 FxEmitterBP_c::UpdateParticle(float deltaTime, FxEmitterPrt_c *prtPtr)
     movementInfo.pos = prtPtr->m_pos;
     movementInfo.vel = prtPtr->m_vel;
 
-    m_fxInfoMan.ProcessMovementInfo(prtPtr->m_fxSysPtr->m_currTime, prtPtr->m_currLife / prtPtr->m_life, deltaTime,
-                                    prtPtr->m_fxSysPtr->m_bpPtr->m_length, false, &movementInfo);
+    m_fxInfoMan.ProcessMovementInfo(prtPtr->m_fxSysPtr->m_currTime, prtPtr->m_currLife / prtPtr->m_life, deltaTime, prtPtr->m_fxSysPtr->m_bpPtr->m_length, false, &movementInfo);
     prtPtr->m_pos = movementInfo.pos;
     prtPtr->m_vel = movementInfo.vel;
 
     if (movementInfo.hasFloatInfo || movementInfo.hasUnderwaterInfo)
     {
         float waterLevel;
-        bool8 waterFound =
-            CWaterLevel::GetWaterLevel(prtPtr->m_pos.x, prtPtr->m_pos.y, prtPtr->m_pos.z, &waterLevel, true, NULL);
+        bool8 waterFound = CWaterLevel::GetWaterLevel(prtPtr->m_pos.x, prtPtr->m_pos.y, prtPtr->m_pos.z, &waterLevel, true, NULL);
 
         if (movementInfo.hasFloatInfo && waterFound)
         {
@@ -900,8 +880,7 @@ bool8 FxEmitterBP_c::UpdateParticle(float deltaTime, FxEmitterPrt_c *prtPtr)
         }
     }
 
-    if ((movementInfo.rot[0] > 0.0f || movementInfo.rot[1] > 0.0f) &&
-        (movementInfo.rot[2] > 0.0f || movementInfo.rot[3] > 0.0f))
+    if ((movementInfo.rot[0] > 0.0f || movementInfo.rot[1] > 0.0f) && (movementInfo.rot[2] > 0.0f || movementInfo.rot[3] > 0.0f))
     {
         if (prtPtr->m_randR < 128)
         {
@@ -949,13 +928,13 @@ bool8 FxEmitterBP_c::IsFxInfoPresent(int32 type)
     return false;
 }
 
-bool8 FxEmitterBP_c::FreePrtFromPrim(FxSystem_c *pFxSys)
+bool8 FxEmitterBP_c::FreePrtFromPrim(FxSystem_c* pFxSys)
 {
-    FxEmitterPrt_c *pPrt = (FxEmitterPrt_c *)m_particleList.GetHead();
+    FxEmitterPrt_c* pPrt = (FxEmitterPrt_c*)m_particleList.GetHead();
 
     while (pPrt)
     {
-        FxEmitterPrt_c *pPrtNext = (FxEmitterPrt_c *)m_particleList.GetNext(pPrt);
+        FxEmitterPrt_c* pPrtNext = (FxEmitterPrt_c*)m_particleList.GetNext(pPrt);
 
         if (pPrt->m_fxSysPtr == pFxSys)
         {
@@ -972,7 +951,7 @@ bool8 FxEmitterBP_c::FreePrtFromPrim(FxSystem_c *pFxSys)
     return false;
 }
 
-bool8 FxEmitter_c::Init(FxPrimBP_c *fxPrimBPPtr, FxSystem_c *fxSysPtr)
+bool8 FxEmitter_c::Init(FxPrimBP_c* fxPrimBPPtr, FxSystem_c* fxSysPtr)
 {
     m_bpPtr = fxPrimBPPtr;
     m_fxSysPtr = fxSysPtr;
@@ -998,16 +977,14 @@ void FxEmitter_c::Reset()
     m_particleCount = 0.0f;
 }
 
-void FxEmitter_c::AddParticle(RwV3d *pos, RwV3d *vel, float timeSince, FxPrtMult_c *fxMults, float zRot,
-                              float brightness, bool8 createLocal)
+void FxEmitter_c::AddParticle(RwV3d* pos, RwV3d* vel, float timeSince, FxPrtMult_c* fxMults, float zRot, float brightness, bool8 createLocal)
 {
     EmissionInfo_t emissionInfo;
-    m_bpPtr->m_fxInfoMan.ProcessEmissionInfo(0.0f, 0.0f, m_fxSysPtr->m_bpPtr->m_length, m_fxSysPtr->m_useConstTime,
-                                             &emissionInfo);
+    m_bpPtr->m_fxInfoMan.ProcessEmissionInfo(0.0f, 0.0f, m_fxSysPtr->m_bpPtr->m_length, m_fxSysPtr->m_useConstTime, &emissionInfo);
 
-    RwMatrix *pWldMat = g_fxMan.FxRwMatrixCreate();
-    RwMatrix *pCompositeMat = g_fxMan.FxRwMatrixCreate();
-    RwMatrix *pOffsetMat = g_fxMan.FxRwMatrixCreate();
+    RwMatrix* pWldMat = g_fxMan.FxRwMatrixCreate();
+    RwMatrix* pCompositeMat = g_fxMan.FxRwMatrixCreate();
+    RwMatrix* pOffsetMat = g_fxMan.FxRwMatrixCreate();
 
     RwMatrixSetIdentityMacro(pOffsetMat);
     pOffsetMat->pos.x = pos->x;
@@ -1024,12 +1001,12 @@ void FxEmitter_c::AddParticle(RwV3d *pos, RwV3d *vel, float timeSince, FxPrtMult
         RwMatrixMultiply(pCompositeMat, pOffsetMat, m_fxSysPtr->m_parentMat);
     }
 
-    RwMatrix *pRwMat = g_fxMan.FxRwMatrixCreate();
+    RwMatrix* pRwMat = g_fxMan.FxRwMatrixCreate();
     m_bpPtr->GetRWMatrix(pRwMat);
     RwMatrixMultiply(pWldMat, pRwMat, pCompositeMat);
     g_fxMan.FxRwMatrixDestroy(pRwMat);
 
-    FxEmitterPrt_c *prtPtr = CreateParticle(&emissionInfo, pWldMat, vel, timeSince, fxMults, brightness, createLocal);
+    FxEmitterPrt_c* prtPtr = CreateParticle(&emissionInfo, pWldMat, vel, timeSince, fxMults, brightness, createLocal);
     if (prtPtr && zRot >= 0.0f)
     {
         prtPtr->m_zRot = zRot * 0.5f;
@@ -1040,16 +1017,14 @@ void FxEmitter_c::AddParticle(RwV3d *pos, RwV3d *vel, float timeSince, FxPrtMult
     g_fxMan.FxRwMatrixDestroy(pWldMat);
 }
 
-void FxEmitter_c::AddParticle(RwMatrix *mat, RwV3d *vel, float timeSince, FxPrtMult_c *fxMults, float zRot,
-                              float brightness, bool8 createLocal)
+void FxEmitter_c::AddParticle(RwMatrix* mat, RwV3d* vel, float timeSince, FxPrtMult_c* fxMults, float zRot, float brightness, bool8 createLocal)
 {
     EmissionInfo_t emissionInfo;
-    m_bpPtr->m_fxInfoMan.ProcessEmissionInfo(0.0f, 0.0f, m_fxSysPtr->m_bpPtr->m_length, m_fxSysPtr->m_useConstTime,
-                                             &emissionInfo);
+    m_bpPtr->m_fxInfoMan.ProcessEmissionInfo(0.0f, 0.0f, m_fxSysPtr->m_bpPtr->m_length, m_fxSysPtr->m_useConstTime, &emissionInfo);
 
-    RwMatrix *pWldMat = g_fxMan.FxRwMatrixCreate();
-    RwMatrix *pCompositeMat = g_fxMan.FxRwMatrixCreate();
-    RwMatrix *pOffsetMat = g_fxMan.FxRwMatrixCreate();
+    RwMatrix* pWldMat = g_fxMan.FxRwMatrixCreate();
+    RwMatrix* pCompositeMat = g_fxMan.FxRwMatrixCreate();
+    RwMatrix* pOffsetMat = g_fxMan.FxRwMatrixCreate();
 
     RwMatrixSetIdentityMacro(pOffsetMat);
     *pOffsetMat = *mat;
@@ -1064,13 +1039,12 @@ void FxEmitter_c::AddParticle(RwMatrix *mat, RwV3d *vel, float timeSince, FxPrtM
         RwMatrixMultiply(pCompositeMat, pOffsetMat, m_fxSysPtr->m_parentMat);
     }
 
-
-    RwMatrix *pRwMat = g_fxMan.FxRwMatrixCreate();
+    RwMatrix* pRwMat = g_fxMan.FxRwMatrixCreate();
     m_bpPtr->GetRWMatrix(pRwMat);
     RwMatrixMultiply(pWldMat, pRwMat, pCompositeMat);
     g_fxMan.FxRwMatrixDestroy(pRwMat);
 
-    FxEmitterPrt_c *prtPtr = CreateParticle(&emissionInfo, pWldMat, vel, timeSince, fxMults, brightness, createLocal);
+    FxEmitterPrt_c* prtPtr = CreateParticle(&emissionInfo, pWldMat, vel, timeSince, fxMults, brightness, createLocal);
     if (prtPtr && zRot >= 0.0f)
     {
         prtPtr->m_zRot = zRot * 0.5f;
@@ -1084,14 +1058,13 @@ void FxEmitter_c::AddParticle(RwMatrix *mat, RwV3d *vel, float timeSince, FxPrtM
 void FxEmitter_c::CreateParticles(float currTime, float deltaTime)
 {
     EmissionInfo_t emissionInfo;
-    m_bpPtr->m_fxInfoMan.ProcessEmissionInfo(currTime, deltaTime, m_fxSysPtr->m_bpPtr->m_length,
-                                             m_fxSysPtr->m_useConstTime, &emissionInfo);
+    m_bpPtr->m_fxInfoMan.ProcessEmissionInfo(currTime, deltaTime, m_fxSysPtr->m_bpPtr->m_length, m_fxSysPtr->m_useConstTime, &emissionInfo);
 
     float rateMult = m_fxSysPtr->m_rateMult_ui16 / FX_MULT_SCALE;
 
     float fadeRatio;
-    float lodStart = FX_DIV64(((FxEmitterBP_c *)m_bpPtr)->m_lodStart_ui16);
-    float lodEnd = FX_DIV64(((FxEmitterBP_c *)m_bpPtr)->m_lodEnd_ui16);
+    float lodStart = FX_DIV64(((FxEmitterBP_c*)m_bpPtr)->m_lodStart_ui16);
+    float lodEnd = FX_DIV64(((FxEmitterBP_c*)m_bpPtr)->m_lodEnd_ui16);
 
     if (m_fxSysPtr->m_distToCam < lodStart)
     {
@@ -1123,8 +1096,8 @@ void FxEmitter_c::CreateParticles(float currTime, float deltaTime)
         return;
     }
 
-    RwMatrix *pWldMat = g_fxMan.FxRwMatrixCreate();
-    RwMatrix *pCompositeMat = g_fxMan.FxRwMatrixCreate();
+    RwMatrix* pWldMat = g_fxMan.FxRwMatrixCreate();
+    RwMatrix* pCompositeMat = g_fxMan.FxRwMatrixCreate();
 
     RwMatrixUpdate(&m_fxSysPtr->m_offsetMat);
 
@@ -1137,7 +1110,7 @@ void FxEmitter_c::CreateParticles(float currTime, float deltaTime)
         RwMatrixMultiply(pCompositeMat, &m_fxSysPtr->m_offsetMat, m_fxSysPtr->m_parentMat);
     }
 
-    RwMatrix *pRwMat = g_fxMan.FxRwMatrixCreate();
+    RwMatrix* pRwMat = g_fxMan.FxRwMatrixCreate();
     m_bpPtr->GetRWMatrix(pRwMat);
     RwMatrixMultiply(pWldMat, pRwMat, pCompositeMat);
     g_fxMan.FxRwMatrixDestroy(pRwMat);
@@ -1145,8 +1118,7 @@ void FxEmitter_c::CreateParticles(float currTime, float deltaTime)
     for (int32 i = 0; i < (int32)m_particleCount; i++)
     {
         FxPrtMult_c fxMult;
-        CreateParticle(&emissionInfo, pWldMat, NULL, (i / m_particleCount) * deltaTime, &fxMult, 1.2f,
-                       m_fxSysPtr->m_createLocal);
+        CreateParticle(&emissionInfo, pWldMat, NULL, (i / m_particleCount) * deltaTime, &fxMult, 1.2f, m_fxSysPtr->m_createLocal);
     }
 
     m_particleCount -= (int32)m_particleCount;
@@ -1155,21 +1127,20 @@ void FxEmitter_c::CreateParticles(float currTime, float deltaTime)
     g_fxMan.FxRwMatrixDestroy(pWldMat);
 }
 
-FxEmitterPrt_c *FxEmitter_c::CreateParticle(EmissionInfo_t *emissionInfo, RwMatrix *wldMat, RwV3d *velOverride,
-                                            float timeSince, FxPrtMult_c *fxMults, float brightness, bool8 createLocal)
+FxEmitterPrt_c* FxEmitter_c::CreateParticle(EmissionInfo_t* emissionInfo, RwMatrix* wldMat, RwV3d* velOverride, float timeSince, FxPrtMult_c* fxMults, float brightness,
+                                            bool8 createLocal)
 {
-    FxEmitterPrt_c *prtPtr = (FxEmitterPrt_c *)g_fxMan.GetParticle(FX_PRIM_EMITTER);
+    FxEmitterPrt_c* prtPtr = (FxEmitterPrt_c*)g_fxMan.GetParticle(FX_PRIM_EMITTER);
 
     if (prtPtr == NULL && m_fxSysPtr->m_mustCreatePrts)
     {
         g_fxMan.FreeUpParticle();
-        prtPtr = (FxEmitterPrt_c *)g_fxMan.GetParticle(FX_PRIM_EMITTER);
+        prtPtr = (FxEmitterPrt_c*)g_fxMan.GetParticle(FX_PRIM_EMITTER);
     }
 
     if (prtPtr)
     {
-        prtPtr->m_life =
-            fxMults->m_life * (emissionInfo->life.x + FX_RAND_SIGNED() * emissionInfo->life.y);
+        prtPtr->m_life = fxMults->m_life * (emissionInfo->life.x + FX_RAND_SIGNED() * emissionInfo->life.y);
         prtPtr->m_currLife = 0.0f;
         prtPtr->m_fxSysPtr = m_fxSysPtr;
         prtPtr->m_multR = fxMults->m_red * FX_PRT_MULT_SCALE;
@@ -1183,8 +1154,7 @@ FxEmitterPrt_c *FxEmitter_c::CreateParticle(EmissionInfo_t *emissionInfo, RwMatr
         prtPtr->m_randG = (0.0f + (rand() % 10000) * 0.0001f) * FX_PRT_MULT_SCALE;
         prtPtr->m_randB = (0.0f + (rand() % 10000) * 0.0001f) * FX_PRT_MULT_SCALE;
         prtPtr->m_brightness = brightness * FX_PRT_BRIGHTNESS_SCALE;
-        prtPtr->m_currRot =
-            emissionInfo->rot[0] + (0.0f + (rand() % 10000) * 0.0001f) * (emissionInfo->rot[1] - emissionInfo->rot[0]);
+        prtPtr->m_currRot = emissionInfo->rot[0] + (0.0f + (rand() % 10000) * 0.0001f) * (emissionInfo->rot[1] - emissionInfo->rot[0]);
         prtPtr->m_zRot = FX_PRT_NO_ZROT;
 
         if (prtPtr->m_localToSystem)
@@ -1217,12 +1187,9 @@ FxEmitterPrt_c *FxEmitter_c::CreateParticle(EmissionInfo_t *emissionInfo, RwMatr
         }
         else
         {
-            randX = emissionInfo->sizeMin.x +
-                    (0.0f + (rand() % 10000) * 0.0001f) * (emissionInfo->sizeMax.x - emissionInfo->sizeMin.x);
-            randY = emissionInfo->sizeMin.y +
-                    (0.0f + (rand() % 10000) * 0.0001f) * (emissionInfo->sizeMax.y - emissionInfo->sizeMin.y);
-            randZ = emissionInfo->sizeMin.z +
-                    (0.0f + (rand() % 10000) * 0.0001f) * (emissionInfo->sizeMax.z - emissionInfo->sizeMin.z);
+            randX = emissionInfo->sizeMin.x + (0.0f + (rand() % 10000) * 0.0001f) * (emissionInfo->sizeMax.x - emissionInfo->sizeMin.x);
+            randY = emissionInfo->sizeMin.y + (0.0f + (rand() % 10000) * 0.0001f) * (emissionInfo->sizeMax.y - emissionInfo->sizeMin.y);
+            randZ = emissionInfo->sizeMin.z + (0.0f + (rand() % 10000) * 0.0001f) * (emissionInfo->sizeMax.z - emissionInfo->sizeMin.z);
         }
 
         randX += emissionInfo->pos.x;
@@ -1240,10 +1207,8 @@ FxEmitterPrt_c *FxEmitter_c::CreateParticle(EmissionInfo_t *emissionInfo, RwMatr
         else
         {
             float theta = (0.0f + (rand() % 10000) * 0.0001f) * 6.28318f;
-            float phi =
-                (0.0f + (rand() % 10000) * 0.0001f) *
-                    (emissionInfo->angle.y * (3.14159f / 180.0f) - emissionInfo->angle.x * (3.14159f / 180.0f)) +
-                emissionInfo->angle.x * (3.14159f / 180.0f);
+            float phi = (0.0f + (rand() % 10000) * 0.0001f) * (emissionInfo->angle.y * (3.14159f / 180.0f) - emissionInfo->angle.x * (3.14159f / 180.0f)) +
+                        emissionInfo->angle.x * (3.14159f / 180.0f);
 
             RwV3d vecLcl;
             RwV3d vecWld;
@@ -1286,7 +1251,7 @@ FxEmitterPrt_c *FxEmitter_c::CreateParticle(EmissionInfo_t *emissionInfo, RwMatr
         prtPtr->m_vel.y += m_fxSysPtr->m_velAdd.y;
         prtPtr->m_vel.z += m_fxSysPtr->m_velAdd.z;
 
-        ((FxEmitterBP_c *)m_bpPtr)->UpdateParticle(timeSince, prtPtr);
+        ((FxEmitterBP_c*)m_bpPtr)->UpdateParticle(timeSince, prtPtr);
 
         m_bpPtr->m_particleList.AddItem(prtPtr);
     }

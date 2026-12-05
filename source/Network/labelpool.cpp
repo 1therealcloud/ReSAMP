@@ -1,13 +1,14 @@
 #include "labelpool.h"
-#include "../GUI/gui.h"
-#include "playerpool.h"
-#include "remoteplayer.h"
-#include "localplayer.h"
-#include "vehiclepool.h"
-#include "../GUI/chatwindow.h"
+
 #include "../Core/Camera.h"
+#include "../GUI/chatwindow.h"
+#include "../GUI/gui.h"
 #include "../Peds/PlayerPed.h"
 #include "../Vehicles/Vehicle.h"
+#include "localplayer.h"
+#include "playerpool.h"
+#include "remoteplayer.h"
+#include "vehiclepool.h"
 
 CLabelPool::CLabelPool()
 {
@@ -22,14 +23,14 @@ CLabelPool::~CLabelPool()
         Delete((WORD)i);
 }
 
-void CLabelPool::New(WORD wLabelID, const char *szText, DWORD dwColor, CVector vecPos, float fDrawDistance, bool bUseLOS, WORD wAttachedToPlayerID, WORD wAttachedToVehicleID)
+void CLabelPool::New(WORD wLabelID, const char* szText, DWORD dwColor, CVector vecPos, float fDrawDistance, bool bUseLOS, WORD wAttachedToPlayerID, WORD wAttachedToVehicleID)
 {
     if (wLabelID >= MAX_LABELS_TOTAL)
         return;
     if (m_bSlotState[wLabelID])
         Delete(wLabelID);
 
-    TEXT_LABELS *pLabel = &m_Labels[wLabelID];
+    TEXT_LABELS* pLabel = &m_Labels[wLabelID];
     size_t len = szText ? strlen(szText) : 0;
     pLabel->text = new char[len + 1];
     memcpy(pLabel->text, szText ? szText : "", len + 1);
@@ -58,10 +59,10 @@ void CLabelPool::Draw()
     if (!pLabel)
         return;
 
-    CPlayerPed *pLocalPed = pNetGame->GetPlayerPool()->GetLocalPlayer()->GetPed();
+    CPlayerPed* pLocalPed = pNetGame->GetPlayerPool()->GetLocalPlayer()->GetPed();
     if (!pLocalPed)
         return;
-    CLocalPlayer *pLocal = pNetGame->GetPlayerPool()->GetLocalPlayer();
+    CLocalPlayer* pLocal = pNetGame->GetPlayerPool()->GetLocalPlayer();
     CVector vecCam = TheCamera.GetPosition();
     // distance reference is the camera while spectating or in rc mode
     CVector vecRef = (pLocal->IsSpectating() || pLocal->IsInRCMode()) ? vecCam : pLocalPed->GetPosition();
@@ -71,7 +72,7 @@ void CLabelPool::Draw()
     {
         if (!m_bSlotState[i])
             continue;
-        TEXT_LABELS *pText = &m_Labels[i];
+        TEXT_LABELS* pText = &m_Labels[i];
         if (!pText->text || !*pText->text)
             continue;
         // sa-mp only shadows fully opaque labels
@@ -82,8 +83,8 @@ void CLabelPool::Draw()
         {
             if (pText->attachedToPlayerID == pNetGame->GetPlayerPool()->GetLocalPlayerID())
                 continue;
-            CRemotePlayer *pPlayer = pNetGame->GetPlayerPool()->GetAt(pText->attachedToPlayerID);
-            CPed *pPed = pPlayer ? (CPed *)pPlayer->GetPlayerPed() : nullptr;
+            CRemotePlayer* pPlayer = pNetGame->GetPlayerPool()->GetAt(pText->attachedToPlayerID);
+            CPed* pPed = pPlayer ? (CPed*)pPlayer->GetPlayerPed() : nullptr;
             if (!pPed)
                 continue;
             if ((pPed->GetPosition() - vecRef).Magnitude() > pText->drawDistance)
@@ -97,7 +98,7 @@ void CLabelPool::Draw()
         }
         else if (pText->attachedToVehicleID != INVALID_VEHICLE_ID)
         {
-            CVehicle *pVehicle = pNetGame->GetVehiclePool()->GetAt(pText->attachedToVehicleID);
+            CVehicle* pVehicle = pNetGame->GetVehiclePool()->GetAt(pText->attachedToVehicleID);
             if (!pVehicle)
                 continue;
             if ((pVehicle->GetPosition() - vecRef).Magnitude() > pText->drawDistance)

@@ -1,9 +1,9 @@
 // Partial: declarations are added as decompiled units need them.
 #pragma once
 
-#include "PedType.h"
 #include "../Core/dma.h"
 #include "../Core/zones.h"
+#include "PedType.h"
 
 // The DWARF's three anonymous enums of PopCycle.h (lines 13, 20 and 45): the population tables' dimensions. The gang
 // ped and car groups follow the type groups (CPopulation's group POPCYCLE_TYPEGROUPS + gang).
@@ -81,8 +81,8 @@ public:
     static Int32 m_nCurrentTimeIndex;
     static Int32 m_nCurrentTimeOfWeek;
     static Int32 m_nCurrentZoneType;
-    static CZoneInfo *m_pCurrZoneInfo;
-    static CZone *m_pCurrZone;
+    static CZoneInfo* m_pCurrZoneInfo;
+    static CZone* m_pCurrZone;
     static float m_fPercDealers;
     static float m_fPercCops;
     static float m_fPercOther;
@@ -92,7 +92,10 @@ public:
     static float m_NumDealers_Cars;
     static float m_NumCops_Cars;
     static float m_NumOther_Cars;
-    static bool ShouldDealerBeStreamedIn() { return m_NumDealers_Peds > POPCYCLE_MIN_DEALERS_TO_STREAM; }
+    static bool ShouldDealerBeStreamedIn()
+    {
+        return m_NumDealers_Peds > POPCYCLE_MIN_DEALERS_TO_STREAM;
+    }
     static void Update();
     static void Display();
     static void UpdatePercentages();

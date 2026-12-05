@@ -1,6 +1,6 @@
-#include "Interior.h"
-#include "FurnitureManager.h"
 #include "../Core/General.h"
+#include "FurnitureManager.h"
+#include "Interior.h"
 // the original's file works out Camera.h and handlingMgr.h's constants at startup (84f820-84f8c0, #383)
 #include "../Core/Camera.h"
 #include "../Vehicles/handlingMgr.h"
@@ -8,9 +8,9 @@
 bool8 Interior_c::Shop_Place3PieceUnit(int32 type, int32 x, int32 y, int32 dir, int32 len)
 {
     int32 w, d;
-    Furniture_c *pFurnL;
-    Furniture_c *pFurnM;
-    Furniture_c *pFurnR;
+    Furniture_c* pFurnL;
+    Furniture_c* pFurnM;
+    Furniture_c* pFurnR;
 
     if (dir == INTERIOR_DIR_POS_Y || dir == INTERIOR_DIR_NEG_X)
     {
@@ -112,8 +112,8 @@ int32 Interior_c::Shop_PlaceEdgeUnits(int32 type, int32 x, int32 y, int32 dir)
 int32 Interior_c::Shop_PlaceCounter(bool8 onLeft)
 {
     int32 w, d;
-    Furniture_c *pCheckout = g_furnitureMan.GetFurniture(IT_SHOP, SHOP_CHECKOUTS, -1, m_box->m_status);
-    Furniture_c *pBasket = g_furnitureMan.GetFurniture(IT_SHOP, SHOP_BASKETS, -1, m_box->m_status);
+    Furniture_c* pCheckout = g_furnitureMan.GetFurniture(IT_SHOP, SHOP_CHECKOUTS, -1, m_box->m_status);
+    Furniture_c* pBasket = g_furnitureMan.GetFurniture(IT_SHOP, SHOP_BASKETS, -1, m_box->m_status);
     int32 dir = CGeneral::GetRandomNumberInRange(0, 4);
 
     if (onLeft)
@@ -157,7 +157,6 @@ void Interior_c::Shop_PlaceFixedUnits()
     {
         shopKeeperX = Shop_PlaceCounter(true);
     }
-
 }
 
 int32 Interior_c::Shop_GetRandomUnitType()
@@ -185,12 +184,12 @@ int32 Interior_c::Shop_GetRandomUnitType()
 void Interior_c::Shop_FurnishCeiling()
 {
     // the original's body left no code, only these locals in the DWARF
-    Furniture_c *pFurn;
+    Furniture_c* pFurn;
 
-    int32 left = 0;  // unused (libGTASA's DWARF: const 0)
+    int32 left = 0; // unused (libGTASA's DWARF: const 0)
     int32 right;
 
-    int32 bottom = 0;  // unused
+    int32 bottom = 0; // unused
     int32 top;
 }
 

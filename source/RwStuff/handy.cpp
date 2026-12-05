@@ -1,143 +1,135 @@
 #include "handy.h"
 
-#include <rtanim.h>
-#include <string.h>
-
 #include "../Core/KeyGen.h"
 #include "../Core/TimeCycle.h"
 #include "../Maths/Vector.h"
 #include "../Renderer/2DEffect.h"
 
-void CreateDebugFont()
-{
-}
+#include <rtanim.h>
 
-void DestroyDebugFont()
-{
-}
+#include <string.h>
 
-void ObrsPrintfString(const char *pString, short X, short Y)
-{
-}
+void CreateDebugFont() {}
 
-void FlushObrsPrintfs()
-{
-}
+void DestroyDebugFont() {}
+
+void ObrsPrintfString(const char* pString, short X, short Y) {}
+
+void FlushObrsPrintfs() {}
 
 void DefinedState()
 {
-    RwRenderStateSet(rwRENDERSTATETEXTUREADDRESS, (void *)rwTEXTUREADDRESSWRAP);
-    RwRenderStateSet(rwRENDERSTATETEXTUREPERSPECTIVE, (void *)TRUE);
-    RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void *)TRUE);
-    RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void *)TRUE);
-    RwRenderStateSet(rwRENDERSTATESHADEMODE, (void *)rwSHADEMODEGOURAUD);
-    RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, (void *)rwFILTERLINEAR);
-    RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void *)FALSE);
-    RwRenderStateSet(rwRENDERSTATESRCBLEND, (void *)rwBLENDSRCALPHA);
-    RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void *)rwBLENDINVSRCALPHA);
-    RwRenderStateSet(rwRENDERSTATEBORDERCOLOR, (void *)RWRGBALONG(0, 0, 0, 255));
-    RwRenderStateSet(rwRENDERSTATEFOGENABLE, (void *)FALSE);
-    RwRenderStateSet(rwRENDERSTATEFOGCOLOR, (void *)RWRGBALONG(CTimeCycle::m_CurrentColours.m_nSkyBottomRed,
-                                                               CTimeCycle::m_CurrentColours.m_nSkyBottomGreen,
-                                                               CTimeCycle::m_CurrentColours.m_nSkyBottomBlue, 255));
-    RwRenderStateSet(rwRENDERSTATEFOGTYPE, (void *)rwFOGTYPELINEAR);
+    RwRenderStateSet(rwRENDERSTATETEXTUREADDRESS, (void*)rwTEXTUREADDRESSWRAP);
+    RwRenderStateSet(rwRENDERSTATETEXTUREPERSPECTIVE, (void*)TRUE);
+    RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void*)TRUE);
+    RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void*)TRUE);
+    RwRenderStateSet(rwRENDERSTATESHADEMODE, (void*)rwSHADEMODEGOURAUD);
+    RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, (void*)rwFILTERLINEAR);
+    RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void*)FALSE);
+    RwRenderStateSet(rwRENDERSTATESRCBLEND, (void*)rwBLENDSRCALPHA);
+    RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void*)rwBLENDINVSRCALPHA);
+    RwRenderStateSet(rwRENDERSTATEBORDERCOLOR, (void*)RWRGBALONG(0, 0, 0, 255));
+    RwRenderStateSet(rwRENDERSTATEFOGENABLE, (void*)FALSE);
+    RwRenderStateSet(rwRENDERSTATEFOGCOLOR, (void*)RWRGBALONG(CTimeCycle::m_CurrentColours.m_nSkyBottomRed, CTimeCycle::m_CurrentColours.m_nSkyBottomGreen,
+                                                              CTimeCycle::m_CurrentColours.m_nSkyBottomBlue, 255));
+    RwRenderStateSet(rwRENDERSTATEFOGTYPE, (void*)rwFOGTYPELINEAR);
 
-    RwRenderStateSet(rwRENDERSTATECULLMODE, (void *)rwCULLMODECULLNONE);
+    RwRenderStateSet(rwRENDERSTATECULLMODE, (void*)rwCULLMODECULLNONE);
 
-    RwRenderStateSet(rwRENDERSTATEALPHATESTFUNCTION, (void *)rwALPHATESTFUNCTIONGREATER);
-    RwRenderStateSet(rwRENDERSTATEALPHATESTFUNCTIONREF, (void *)2);
+    RwRenderStateSet(rwRENDERSTATEALPHATESTFUNCTION, (void*)rwALPHATESTFUNCTIONGREATER);
+    RwRenderStateSet(rwRENDERSTATEALPHATESTFUNCTIONREF, (void*)2);
 }
 
 void DefinedState2d()
 {
-    RwRenderStateSet(rwRENDERSTATETEXTUREADDRESS, (void *)rwTEXTUREADDRESSWRAP);
-    RwRenderStateSet(rwRENDERSTATETEXTUREPERSPECTIVE, (void *)FALSE);
-    RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void *)FALSE);
-    RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void *)FALSE);
-    RwRenderStateSet(rwRENDERSTATESHADEMODE, (void *)rwSHADEMODEGOURAUD);
-    RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, (void *)rwFILTERLINEAR);
-    RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void *)FALSE);
-    RwRenderStateSet(rwRENDERSTATESRCBLEND, (void *)rwBLENDSRCALPHA);
-    RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void *)rwBLENDINVSRCALPHA);
-    RwRenderStateSet(rwRENDERSTATEBORDERCOLOR, (void *)RWRGBALONG(0, 0, 0, 255));
-    RwRenderStateSet(rwRENDERSTATEFOGENABLE, (void *)FALSE);
+    RwRenderStateSet(rwRENDERSTATETEXTUREADDRESS, (void*)rwTEXTUREADDRESSWRAP);
+    RwRenderStateSet(rwRENDERSTATETEXTUREPERSPECTIVE, (void*)FALSE);
+    RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void*)FALSE);
+    RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void*)FALSE);
+    RwRenderStateSet(rwRENDERSTATESHADEMODE, (void*)rwSHADEMODEGOURAUD);
+    RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, (void*)rwFILTERLINEAR);
+    RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void*)FALSE);
+    RwRenderStateSet(rwRENDERSTATESRCBLEND, (void*)rwBLENDSRCALPHA);
+    RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void*)rwBLENDINVSRCALPHA);
+    RwRenderStateSet(rwRENDERSTATEBORDERCOLOR, (void*)RWRGBALONG(0, 0, 0, 255));
+    RwRenderStateSet(rwRENDERSTATEFOGENABLE, (void*)FALSE);
 
-    RwRenderStateSet(rwRENDERSTATECULLMODE, (void *)rwCULLMODECULLNONE);
+    RwRenderStateSet(rwRENDERSTATECULLMODE, (void*)rwCULLMODECULLNONE);
 
-    RwRenderStateSet(rwRENDERSTATEALPHATESTFUNCTION, (void *)rwALPHATESTFUNCTIONGREATER);
-    RwRenderStateSet(rwRENDERSTATEALPHATESTFUNCTIONREF, (void *)2);
+    RwRenderStateSet(rwRENDERSTATEALPHATESTFUNCTION, (void*)rwALPHATESTFUNCTIONGREATER);
+    RwRenderStateSet(rwRENDERSTATEALPHATESTFUNCTIONREF, (void*)2);
 }
 
-RpAtomic *GetFirstAtomicCallback(RpAtomic *pAtomic, void *pData)
+RpAtomic* GetFirstAtomicCallback(RpAtomic* pAtomic, void* pData)
 {
-    *(RpAtomic **)pData = pAtomic;
+    *(RpAtomic**)pData = pAtomic;
     return NULL;
 }
 
-RpAtomic *GetFirstAtomic(RpClump *pClump)
+RpAtomic* GetFirstAtomic(RpClump* pClump)
 {
-    RpAtomic *pAtomic = NULL;
+    RpAtomic* pAtomic = NULL;
 
     RpClumpForAllAtomics(pClump, GetFirstAtomicCallback, &pAtomic);
     return pAtomic;
 }
 
-RpAtomic *Get2DEffectAtomicCallback(RpAtomic *pAtomic, void *pData)
+RpAtomic* Get2DEffectAtomicCallback(RpAtomic* pAtomic, void* pData)
 {
     if (RpGeometryGetNum2dEffects(RpAtomicGetGeometry(pAtomic)) > 0)
     {
-        *(RpAtomic **)pData = pAtomic;
+        *(RpAtomic**)pData = pAtomic;
         return NULL;
     }
 
     return pAtomic;
 }
 
-RpAtomic *Get2DEffectAtomic(RpClump *pClump)
+RpAtomic* Get2DEffectAtomic(RpClump* pClump)
 {
-    RpAtomic *pAtomic = NULL;
+    RpAtomic* pAtomic = NULL;
 
     RpClumpForAllAtomics(pClump, Get2DEffectAtomicCallback, &pAtomic);
     return pAtomic;
 }
 
-RwObject *GetFirstObjectCallback(RwObject *pObject, void *pData)
+RwObject* GetFirstObjectCallback(RwObject* pObject, void* pData)
 {
-    *(RwObject **)pData = pObject;
+    *(RwObject**)pData = pObject;
     return NULL;
 }
 
-RwObject *GetFirstObject(RwFrame *pFrame)
+RwObject* GetFirstObject(RwFrame* pFrame)
 {
-    RwObject *pObject = NULL;
+    RwObject* pObject = NULL;
 
     RwFrameForAllObjects(pFrame, GetFirstObjectCallback, &pObject);
     return pObject;
 }
 
-RwFrame *GetFirstFrameCallback(RwFrame *pFrame, void *pData)
+RwFrame* GetFirstFrameCallback(RwFrame* pFrame, void* pData)
 {
-    *(RwFrame **)pData = pFrame;
+    *(RwFrame**)pData = pFrame;
     return NULL;
 }
 
-RwFrame *GetFirstChild(RwFrame *pFrame)
+RwFrame* GetFirstChild(RwFrame* pFrame)
 {
-    RwFrame *pChild = NULL;
+    RwFrame* pChild = NULL;
 
     RwFrameForAllChildren(pFrame, GetFirstFrameCallback, &pChild);
     return pChild;
 }
 
-RwTexture *GetFirstTextureCallback(RwTexture *pTexture, void *pData)
+RwTexture* GetFirstTextureCallback(RwTexture* pTexture, void* pData)
 {
-    *(RwTexture **)pData = pTexture;
+    *(RwTexture**)pData = pTexture;
     return NULL;
 }
 
-RwTexture *GetFirstTexture(RwTexDictionary *pTxd)
+RwTexture* GetFirstTexture(RwTexDictionary* pTxd)
 {
-    RwTexture *pTexture = NULL;
+    RwTexture* pTexture = NULL;
 
     RwTexDictionaryForAllTextures(pTxd, GetFirstTextureCallback, &pTexture);
     return pTexture;
@@ -145,21 +137,19 @@ RwTexture *GetFirstTexture(RwTexDictionary *pTxd)
 
 static bool b_cbsUseLTM = true;
 
-static RpAtomic *cbsCalcMeanBSphereCenterCB(RpAtomic *pAtomic, void *data)
+static RpAtomic* cbsCalcMeanBSphereCenterCB(RpAtomic* pAtomic, void* data)
 {
-    CVector *pCenter = (CVector *)data;
-    RpClump *pClump = pAtomic->clump;
+    CVector* pCenter = (CVector*)data;
+    RpClump* pClump = pAtomic->clump;
     CVector AtomicCenter;
 
     if (b_cbsUseLTM)
     {
-        RwV3dTransformPoints(&AtomicCenter, &RpAtomicGetBoundingSphere(pAtomic)->center, 1,
-                             RwFrameGetLTM(RpClumpGetFrame(pClump)));
+        RwV3dTransformPoints(&AtomicCenter, &RpAtomicGetBoundingSphere(pAtomic)->center, 1, RwFrameGetLTM(RpClumpGetFrame(pClump)));
     }
     else
     {
-        RwV3dTransformPoints(&AtomicCenter, &RpAtomicGetBoundingSphere(pAtomic)->center, 1,
-                             RwFrameGetMatrix(RpClumpGetFrame(pClump)));
+        RwV3dTransformPoints(&AtomicCenter, &RpAtomicGetBoundingSphere(pAtomic)->center, 1, RwFrameGetMatrix(RpClumpGetFrame(pClump)));
     }
 
     *pCenter += AtomicCenter;
@@ -170,22 +160,20 @@ static RpAtomic *cbsCalcMeanBSphereCenterCB(RpAtomic *pAtomic, void *data)
 // Definitions in libGTASA's order (its DWARF's decl_lines, as Android's handy.cpp has them). cl holds this function,
 // RpClumpGetBoundingSphere and the three Skin*BonePositions* ones for a later pass, so they come out last, where the
 // original has them.
-static RpAtomic *cbsCalcMeanBSphereRadiusCB(RpAtomic *pAtomic, void *data)
+static RpAtomic* cbsCalcMeanBSphereRadiusCB(RpAtomic* pAtomic, void* data)
 {
-    RwSphere *TestSphere = (RwSphere *)data;
-    RpClump *pClump = pAtomic->clump;
-    RwSphere *AtomicSphere = RpAtomicGetBoundingSphere(pAtomic);
+    RwSphere* TestSphere = (RwSphere*)data;
+    RpClump* pClump = pAtomic->clump;
+    RwSphere* AtomicSphere = RpAtomicGetBoundingSphere(pAtomic);
     CVector AtomicCenter;
 
     if (b_cbsUseLTM)
     {
-        RwV3dTransformPoints(&AtomicCenter, &RpAtomicGetBoundingSphere(pAtomic)->center, 1,
-                             RwFrameGetLTM(RpClumpGetFrame(pClump)));
+        RwV3dTransformPoints(&AtomicCenter, &RpAtomicGetBoundingSphere(pAtomic)->center, 1, RwFrameGetLTM(RpClumpGetFrame(pClump)));
     }
     else
     {
-        RwV3dTransformPoints(&AtomicCenter, &RpAtomicGetBoundingSphere(pAtomic)->center, 1,
-                             RwFrameGetMatrix(RpClumpGetFrame(pClump)));
+        RwV3dTransformPoints(&AtomicCenter, &RpAtomicGetBoundingSphere(pAtomic)->center, 1, RwFrameGetMatrix(RpClumpGetFrame(pClump)));
     }
 
     CVector PQ = AtomicCenter - CVector(TestSphere->center);
@@ -199,7 +187,7 @@ static RpAtomic *cbsCalcMeanBSphereRadiusCB(RpAtomic *pAtomic, void *data)
     return pAtomic;
 }
 
-RpClump *RpClumpGetBoundingSphere(RpClump *pClump, RwSphere *pSphere, bool bUseLTM)
+RpClump* RpClumpGetBoundingSphere(RpClump* pClump, RwSphere* pSphere, bool bUseLTM)
 {
     b_cbsUseLTM = bUseLTM;
 
@@ -237,24 +225,24 @@ RpClump *RpClumpGetBoundingSphere(RpClump *pClump, RwSphere *pSphere, bool bUseL
 }
 
 // libGTASA DWARF: handy.cpp:433 (was skinAtomicGetHAnimHierarchCB, the label's name)
-static RpAtomic *GetSkinHierarchy(RpAtomic *pAtomic, void *data)
+static RpAtomic* GetSkinHierarchy(RpAtomic* pAtomic, void* data)
 {
-    *(RpHAnimHierarchy **)data = RpSkinAtomicGetHAnimHierarchy(pAtomic);
+    *(RpHAnimHierarchy**)data = RpSkinAtomicGetHAnimHierarchy(pAtomic);
     return NULL;
 }
 
-RpHAnimHierarchy *GetAnimHierarchyFromSkinClump(RpClump *pClump)
+RpHAnimHierarchy* GetAnimHierarchyFromSkinClump(RpClump* pClump)
 {
-    RpHAnimHierarchy *pHierarchy = NULL;
+    RpHAnimHierarchy* pHierarchy = NULL;
 
     RpClumpForAllAtomics(pClump, GetSkinHierarchy, &pHierarchy);
     return pHierarchy;
 }
 
 // libGTASA DWARF: handy.cpp:462 (was frameGetHAnimHierarchyCB, the label's name)
-static RwFrame *GetChildFrameHierarchy(RwFrame *pFrame, void *data)
+static RwFrame* GetChildFrameHierarchy(RwFrame* pFrame, void* data)
 {
-    RpHAnimHierarchy *hierarchy = RpHAnimFrameGetHierarchy(pFrame);
+    RpHAnimHierarchy* hierarchy = RpHAnimFrameGetHierarchy(pFrame);
 
     if (hierarchy == NULL)
     {
@@ -262,16 +250,16 @@ static RwFrame *GetChildFrameHierarchy(RwFrame *pFrame, void *data)
     }
     else
     {
-        *(RpHAnimHierarchy **)data = hierarchy;
+        *(RpHAnimHierarchy**)data = hierarchy;
         pFrame = NULL;
     }
 
     return pFrame;
 }
 
-RpHAnimHierarchy *GetAnimHierarchyFromFrame(RwFrame *pFrame)
+RpHAnimHierarchy* GetAnimHierarchyFromFrame(RwFrame* pFrame)
 {
-    RpHAnimHierarchy *pHierarchy = NULL;
+    RpHAnimHierarchy* pHierarchy = NULL;
 
     GetChildFrameHierarchy(pFrame, &pHierarchy);
 
@@ -285,19 +273,19 @@ RpHAnimHierarchy *GetAnimHierarchyFromFrame(RwFrame *pFrame)
     return pHierarchy;
 }
 
-RpHAnimHierarchy *GetAnimHierarchyFromClump(RpClump *pClump)
+RpHAnimHierarchy* GetAnimHierarchyFromClump(RpClump* pClump)
 {
     return GetAnimHierarchyFromFrame(RpClumpGetFrame(pClump));
 }
 
-static void SkinGetSkinToBoneMatrix(RwMatrix *target, RpSkin *pSkin, RwInt32 index)
+static void SkinGetSkinToBoneMatrix(RwMatrix* target, RpSkin* pSkin, RwInt32 index)
 {
-    const RwMatrix *const SkinToBoneMatrices = RpSkinGetSkinToBoneMatrices(pSkin);
+    const RwMatrix* const SkinToBoneMatrices = RpSkinGetSkinToBoneMatrices(pSkin);
 
     *target = SkinToBoneMatrices[index];
 }
 
-static void SkinGetBoneToSkinMatrix(RwMatrix *target, RpSkin *pSkin, RwInt32 index)
+static void SkinGetBoneToSkinMatrix(RwMatrix* target, RpSkin* pSkin, RwInt32 index)
 {
     RwMatrix SkinToBone;
 
@@ -308,13 +296,13 @@ static void SkinGetBoneToSkinMatrix(RwMatrix *target, RpSkin *pSkin, RwInt32 ind
 
 struct _boneTranslation
 {
-    RwUInt32 parent;  // 0x0
-    RwV3d offset;  // 0x4
+    RwUInt32 parent; // 0x0
+    RwV3d offset;    // 0x4
 };
 
 static _boneTranslation BoneTranslations[64];
 
-void SkinGetBonePositions(RpClump *pClump)
+void SkinGetBonePositions(RpClump* pClump)
 {
     static bool bBoneTranslationsExtracted = false;
 
@@ -323,9 +311,9 @@ void SkinGetBonePositions(RpClump *pClump)
 
     bBoneTranslationsExtracted = true;
 
-    RpAtomic *pAtomic = GETATOMICFROMCLUMP(pClump);
-    RpSkin *pSkin = GETSKINFROMATOMIC(pAtomic);
-    RpHAnimHierarchy *pHierarchy = GETANIMHIERARCHYFROMSKINCLUMP(pClump);
+    RpAtomic* pAtomic = GETATOMICFROMCLUMP(pClump);
+    RpSkin* pSkin = GETSKINFROMATOMIC(pAtomic);
+    RpHAnimHierarchy* pHierarchy = GETANIMHIERARCHYFROMSKINCLUMP(pClump);
 
     uint32 stack[32];
     uint32 nStack = 0;
@@ -362,13 +350,13 @@ void SkinGetBonePositions(RpClump *pClump)
     }
 }
 
-void SkinSetBonePositions(RpClump *pClump)
+void SkinSetBonePositions(RpClump* pClump)
 {
-    RpAtomic *pAtomic = GETATOMICFROMCLUMP(pClump);
-    RpSkin *pSkin = GETSKINFROMATOMIC(pAtomic);
-    RpHAnimHierarchy *pHierarchy = GETANIMHIERARCHYFROMSKINCLUMP(pClump);
+    RpAtomic* pAtomic = GETATOMICFROMCLUMP(pClump);
+    RpSkin* pSkin = GETSKINFROMATOMIC(pAtomic);
+    RpHAnimHierarchy* pHierarchy = GETANIMHIERARCHYFROMSKINCLUMP(pClump);
 
-    RwMatrix *const matrices = RpHAnimHierarchyGetMatrixArray(pHierarchy);
+    RwMatrix* const matrices = RpHAnimHierarchyGetMatrixArray(pHierarchy);
 
     const int32 numBones = RpSkinGetNumBones(pSkin);
 
@@ -378,14 +366,14 @@ void SkinSetBonePositions(RpClump *pClump)
     }
 }
 
-void SkinGetBonePositionsToTable(RpClump *pClump, RwV3d *TransTable)
+void SkinGetBonePositionsToTable(RpClump* pClump, RwV3d* TransTable)
 {
     if (TransTable == NULL)
         return;
 
-    RpAtomic *pAtomic = GETATOMICFROMCLUMP(pClump);
-    RpSkin *pSkin = GETSKINFROMATOMIC(pAtomic);
-    RpHAnimHierarchy *pHierarchy = GETANIMHIERARCHYFROMSKINCLUMP(pClump);
+    RpAtomic* pAtomic = GETATOMICFROMCLUMP(pClump);
+    RpSkin* pSkin = GETSKINFROMATOMIC(pAtomic);
+    RpHAnimHierarchy* pHierarchy = GETANIMHIERARCHYFROMSKINCLUMP(pClump);
 
     uint32 stack[32];
     uint32 nStack = 0;
@@ -419,13 +407,13 @@ void SkinGetBonePositionsToTable(RpClump *pClump, RwV3d *TransTable)
     }
 }
 
-RpAtomic *AtomicRemoveAnimFromSkinCB(RpAtomic *pAtomic, void *data)
+RpAtomic* AtomicRemoveAnimFromSkinCB(RpAtomic* pAtomic, void* data)
 {
-    RpSkin *pSkin = RpSkinGeometryGetSkin(RpAtomicGetGeometry(pAtomic));
+    RpSkin* pSkin = RpSkinGeometryGetSkin(RpAtomicGetGeometry(pAtomic));
 
     if (pSkin)
     {
-        RpHAnimHierarchy *pHierarchy = GETANIMHIERARCHYFROMATOMIC(pAtomic);
+        RpHAnimHierarchy* pHierarchy = GETANIMHIERARCHYFROMATOMIC(pAtomic);
 
         if (pHierarchy)
         {
@@ -438,9 +426,9 @@ RpAtomic *AtomicRemoveAnimFromSkinCB(RpAtomic *pAtomic, void *data)
     return pAtomic;
 }
 
-bool RpAtomicConvertGeometryToTL(RpAtomic *pAtomic)
+bool RpAtomicConvertGeometryToTL(RpAtomic* pAtomic)
 {
-    RpGeometry *pGeom = RpAtomicGetGeometry(pAtomic);
+    RpGeometry* pGeom = RpAtomicGetGeometry(pAtomic);
 
     uint32 flags = RpGeometryGetFlags(pGeom);
 
@@ -459,9 +447,9 @@ bool RpAtomicConvertGeometryToTL(RpAtomic *pAtomic)
     return true;
 }
 
-bool RpAtomicConvertGeometryToTS(RpAtomic *pAtomic)
+bool RpAtomicConvertGeometryToTS(RpAtomic* pAtomic)
 {
-    RpGeometry *pGeom = RpAtomicGetGeometry(pAtomic);
+    RpGeometry* pGeom = RpAtomicGetGeometry(pAtomic);
 
     uint32 flags = RpGeometryGetFlags(pGeom);
 
@@ -480,9 +468,9 @@ bool RpAtomicConvertGeometryToTS(RpAtomic *pAtomic)
     return true;
 }
 
-static RpAtomic *atomicConvertToTLcb(RpAtomic *atomic, void *pData)
+static RpAtomic* atomicConvertToTLcb(RpAtomic* atomic, void* pData)
 {
-    bool *pretval = (bool *)pData;
+    bool* pretval = (bool*)pData;
 
     if (!RpAtomicConvertGeometryToTL(atomic))
     {
@@ -492,7 +480,7 @@ static RpAtomic *atomicConvertToTLcb(RpAtomic *atomic, void *pData)
     return atomic;
 }
 
-bool RpClumpConvertGeometryToTL(RpClump *pClump)
+bool RpClumpConvertGeometryToTL(RpClump* pClump)
 {
     bool bSuccess = true;
 
@@ -500,9 +488,9 @@ bool RpClumpConvertGeometryToTL(RpClump *pClump)
     return bSuccess;
 }
 
-static RpAtomic *atomicConvertToTScb(RpAtomic *atomic, void *pData)
+static RpAtomic* atomicConvertToTScb(RpAtomic* atomic, void* pData)
 {
-    bool *pretval = (bool *)pData;
+    bool* pretval = (bool*)pData;
 
     if (!RpAtomicConvertGeometryToTS(atomic))
     {
@@ -512,7 +500,7 @@ static RpAtomic *atomicConvertToTScb(RpAtomic *atomic, void *pData)
     return atomic;
 }
 
-bool RpClumpConvertGeometryToTS(RpClump *pClump)
+bool RpClumpConvertGeometryToTS(RpClump* pClump)
 {
     bool bSuccess = true;
 
@@ -520,9 +508,9 @@ bool RpClumpConvertGeometryToTS(RpClump *pClump)
     return bSuccess;
 }
 
-RpMaterial *forceLinearFilteringMatTexturesCB(RpMaterial *pMaterial, void *data)
+RpMaterial* forceLinearFilteringMatTexturesCB(RpMaterial* pMaterial, void* data)
 {
-    RwTexture *pTexture = pMaterial->texture;
+    RwTexture* pTexture = pMaterial->texture;
 
     if (pTexture)
     {
@@ -532,32 +520,31 @@ RpMaterial *forceLinearFilteringMatTexturesCB(RpMaterial *pMaterial, void *data)
     return pMaterial;
 }
 
-bool SetFilterModeOnAtomicsTextures(RpAtomic *pAtomic, RwTextureFilterMode filterMode)
+bool SetFilterModeOnAtomicsTextures(RpAtomic* pAtomic, RwTextureFilterMode filterMode)
 {
-    RpGeometry *pGeometry = RpAtomicGetGeometry(pAtomic);
+    RpGeometry* pGeometry = RpAtomicGetGeometry(pAtomic);
 
-    RpGeometryForAllMaterials(pGeometry, forceLinearFilteringMatTexturesCB, (void *)filterMode);
+    RpGeometryForAllMaterials(pGeometry, forceLinearFilteringMatTexturesCB, (void*)filterMode);
     return true;
 }
 
-RpAtomic *forceLinearFilteringAtomicsCB(RpAtomic *pAtomic, void *data)
+RpAtomic* forceLinearFilteringAtomicsCB(RpAtomic* pAtomic, void* data)
 {
-    RpGeometry *pGeometry = RpAtomicGetGeometry(pAtomic);
+    RpGeometry* pGeometry = RpAtomicGetGeometry(pAtomic);
 
     RpGeometryForAllMaterials(pGeometry, forceLinearFilteringMatTexturesCB, data);
     return pAtomic;
 }
 
-bool SetFilterModeOnClumpsTextures(RpClump *pClump, RwTextureFilterMode filterMode)
+bool SetFilterModeOnClumpsTextures(RpClump* pClump, RwTextureFilterMode filterMode)
 {
-    RpClumpForAllAtomics(pClump, forceLinearFilteringAtomicsCB, (void *)filterMode);
+    RpClumpForAllAtomics(pClump, forceLinearFilteringAtomicsCB, (void*)filterMode);
     return true;
 }
 
-bool8 RpGeometryReplaceOldMaterialWithNewMaterial(RpGeometry *pGeometry, RpMaterial *pOldMaterial,
-                                                  RpMaterial *pNewMaterial)
+bool8 RpGeometryReplaceOldMaterialWithNewMaterial(RpGeometry* pGeometry, RpMaterial* pOldMaterial, RpMaterial* pNewMaterial)
 {
-    RpMesh *pMesh = (RpMesh *)(pGeometry->mesh + 1);
+    RpMesh* pMesh = (RpMesh*)(pGeometry->mesh + 1);
     // libGTASA's DWARF has retval and the return type bool8 (lines 1008 and 999); retval bool8 under a bool return
     // is 19 bytes off (registers)
     bool8 retval = false;
@@ -583,9 +570,9 @@ bool8 RpGeometryReplaceOldMaterialWithNewMaterial(RpGeometry *pGeometry, RpMater
     return retval;
 }
 
-RwTexture *RwTexDictionaryFindHashNamedTexture(RwTexDictionary *pTxd, uint32 hashKey)
+RwTexture* RwTexDictionaryFindHashNamedTexture(RwTexDictionary* pTxd, uint32 hashKey)
 {
-    RwTexture *result;
+    RwTexture* result;
     RwLLLink *cur, *end;
 
     end = rwLinkListGetTerminator(&pTxd->texturesInDict);
@@ -606,24 +593,22 @@ RwTexture *RwTexDictionaryFindHashNamedTexture(RwTexDictionary *pTxd, uint32 has
     return NULL;
 }
 
-RwBool RwIm2DRenderPrimitive_BUGFIX(RwPrimitiveType primType, RwIm2DVertex *vertices, RwInt32 numVertices)
+RwBool RwIm2DRenderPrimitive_BUGFIX(RwPrimitiveType primType, RwIm2DVertex* vertices, RwInt32 numVertices)
 {
     return RwIm2DRenderPrimitive(primType, vertices, numVertices);
 }
 
-RwBool RwIm2DRenderIndexedPrimitive_BUGFIX(RwPrimitiveType primType, RwIm2DVertex *vertices, RwInt32 numVertices,
-                                           RwImVertexIndex *indices, RwInt32 numIndices)
+RwBool RwIm2DRenderIndexedPrimitive_BUGFIX(RwPrimitiveType primType, RwIm2DVertex* vertices, RwInt32 numVertices, RwImVertexIndex* indices, RwInt32 numIndices)
 {
     return RwIm2DRenderIndexedPrimitive(primType, vertices, numVertices, indices, numIndices);
 }
 
-RwBool RwIm2DRenderTriangle_BUGFIX(RwIm2DVertex *vertices, RwInt32 numVertices, RwInt32 vert1, RwInt32 vert2,
-                                   RwInt32 vert3)
+RwBool RwIm2DRenderTriangle_BUGFIX(RwIm2DVertex* vertices, RwInt32 numVertices, RwInt32 vert1, RwInt32 vert2, RwInt32 vert3)
 {
     return RwIm2DRenderTriangle(vertices, numVertices, vert1, vert2, vert3);
 }
 
-RwBool RwIm2DRenderLine_BUGFIX(RwIm2DVertex *vertices, RwInt32 numVertices, RwInt32 vert1, RwInt32 vert2)
+RwBool RwIm2DRenderLine_BUGFIX(RwIm2DVertex* vertices, RwInt32 numVertices, RwInt32 vert1, RwInt32 vert2)
 {
     return RwIm2DRenderLine(vertices, numVertices, vert1, vert2);
 }

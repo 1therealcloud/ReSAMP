@@ -2,8 +2,9 @@
 // CCustomBuildingDNPipeline's CustomPipeRenderCB call them. libGTASA has a CustomPipelinesCommon.cpp in Pipes/MBR with
 // no code (its driver is OpenGL), between CustomCarEnvMapPipeline.cpp and the removed plant renderer, and that is where the
 // original has these four functions (5da640-5daae0) and the data they use (8d12d8-8d132c).
-#include "CustomCarEnvMapPipeline.h"
 #include "CustomPipelinesCommon.h"
+
+#include "CustomCarEnvMapPipeline.h"
 
 // The DirectX 9.0b SDK's d3d9.h (#3339's way to deps), as CustomBuildingDNPipeline.cpp reads it; the original's file has
 // none of its IIDs (no <initguid.h>)
@@ -14,28 +15,25 @@
 // 0x8D12D8, 0x8D131C and 0x8D1328: the D3D9 material SetSurfacePropertiesWithSpecular fills in, and the surface
 // RestoreSurfaceProperties puts back. They're the file's .data (8d12d8-8d132c), in definition order; asm's unnamed
 // labels inside material were its colours' members, each colour's alpha 1.0f
-D3DMATERIAL9 material = {
-    {0.0f, 0.0f, 0.0f, 1.0f}, {0.0f, 0.0f, 0.0f, 1.0f}, {0.0f, 0.0f, 0.0f, 1.0f}, {0.0f, 0.0f, 0.0f, 1.0f}, 0.0f};
+D3DMATERIAL9 material = {{0.0f, 0.0f, 0.0f, 1.0f}, {0.0f, 0.0f, 0.0f, 1.0f}, {0.0f, 0.0f, 0.0f, 1.0f}, {0.0f, 0.0f, 0.0f, 1.0f}, 0.0f};
 RwSurfaceProperties surfaceProps = {1.0f, 0.0f, 0.0f};
 // real name unknown: named from its value and its use in RestoreSurfaceProperties (was unk_8d1328)
 RwRGBA whiteColour = {255, 255, 255, 255};
 
-void D3D9RenderNotLit(RxD3D9ResEntryHeader *resEntryHeader, RxD3D9InstanceData *instancedData)
+void D3D9RenderNotLit(RxD3D9ResEntryHeader* resEntryHeader, RxD3D9InstanceData* instancedData)
 {
     _rwD3D9SetPixelShader(NULL);
     _rwD3D9SetVertexShader(instancedData->vertexShader);
 
     if (resEntryHeader->indexBuffer != NULL)
-        _rwD3D9DrawIndexedPrimitive(resEntryHeader->primType, instancedData->baseIndex, 0, instancedData->numVertices,
-                                    instancedData->startIndex, instancedData->numPrimitives);
+        _rwD3D9DrawIndexedPrimitive(resEntryHeader->primType, instancedData->baseIndex, 0, instancedData->numVertices, instancedData->startIndex, instancedData->numPrimitives);
     else
         _rwD3D9DrawPrimitive(resEntryHeader->primType, instancedData->baseIndex, instancedData->numPrimitives);
 }
 
 // PreLit ends with NotLit's statements written out: by cl 13's inliner model (#2452) a call to NotLit here has
 // weight 77 at f = 1, over the 74 limit, and lowering its cost would inline the render callback's call too (#837)
-void D3D9RenderPreLit(RxD3D9ResEntryHeader *resEntryHeader, RxD3D9InstanceData *instancedData, RwUInt32 flags,
-                      RwTexture *texture)
+void D3D9RenderPreLit(RxD3D9ResEntryHeader* resEntryHeader, RxD3D9InstanceData* instancedData, RwUInt32 flags, RwTexture* texture)
 {
     if (flags & (rxGEOMETRY_TEXTURED | rxGEOMETRY_TEXTURED2))
     {
@@ -56,13 +54,11 @@ void D3D9RenderPreLit(RxD3D9ResEntryHeader *resEntryHeader, RxD3D9InstanceData *
         RwD3D9SetTextureStageState(0, D3DTSS_ALPHAARG2, D3DTA_DIFFUSE);
     }
 
-
     _rwD3D9SetPixelShader(NULL);
     _rwD3D9SetVertexShader(instancedData->vertexShader);
 
     if (resEntryHeader->indexBuffer != NULL)
-        _rwD3D9DrawIndexedPrimitive(resEntryHeader->primType, instancedData->baseIndex, 0, instancedData->numVertices,
-                                    instancedData->startIndex, instancedData->numPrimitives);
+        _rwD3D9DrawIndexedPrimitive(resEntryHeader->primType, instancedData->baseIndex, 0, instancedData->numVertices, instancedData->startIndex, instancedData->numPrimitives);
     else
         _rwD3D9DrawPrimitive(resEntryHeader->primType, instancedData->baseIndex, instancedData->numPrimitives);
 }
@@ -70,8 +66,7 @@ void D3D9RenderPreLit(RxD3D9ResEntryHeader *resEntryHeader, RxD3D9InstanceData *
 // 0x5DA790: sets the D3D9 material for a surface with the render callback's specular on top, the way
 // RwD3D9SetSurfaceProperties does it. Not in Android's source, so its name is invented
 // real name unknown: named from what it does, after RwD3D9SetSurfaceProperties (was sub_5da790)
-RwBool SetSurfacePropertiesWithSpecular(const RwSurfaceProperties *pSurfaceProps, const RwRGBA *pColor, RwUInt32 flags, float fSpecular,
-                  float fPower)
+RwBool SetSurfacePropertiesWithSpecular(const RwSurfaceProperties* pSurfaceProps, const RwRGBA* pColor, RwUInt32 flags, float fSpecular, float fPower)
 {
     material.Specular.b = fSpecular;
     material.Specular.g = fSpecular;
@@ -80,7 +75,7 @@ RwBool SetSurfacePropertiesWithSpecular(const RwSurfaceProperties *pSurfaceProps
 
     flags &= rxGEOMETRY_MODULATE | rxGEOMETRY_PRELIT;
 
-    if ((flags & rxGEOMETRY_MODULATE) && *(const RwUInt32 *)pColor != 0xFFFFFFFF)
+    if ((flags & rxGEOMETRY_MODULATE) && *(const RwUInt32*)pColor != 0xFFFFFFFF)
     {
         float fDiffuse = pSurfaceProps->diffuse * (1.0f / 255.0f);
         material.Diffuse.r = pColor->red * fDiffuse;
@@ -171,4 +166,3 @@ void RestoreSurfaceProperties() // real name unknown: named from what it does (w
 {
     RwD3D9SetSurfaceProperties(&surfaceProps, &whiteColour, rxGEOMETRY_MODULATE >> 1);
 }
-

@@ -11,14 +11,14 @@ class CVector;
 #define MAX_PLAYER_SLOTS 210
 
 // the local player's ped (CWorld::Players[0])
-CPlayerPed *GetLocalPed();
+CPlayerPed* GetLocalPed();
 void SetLocalControllable(bool bControllable);
 
 // remote player peds live in CWorld::Players[2..209]
 int AllocPlayerSlot();
 void FreePlayerSlot(int iSlot);
-CPlayerPed *CreatePlayerPedInSlot(int iSlot, int iSkin, const CVector &vecPos, float fRotation);
+CPlayerPed* CreatePlayerPedInSlot(int iSlot, int iSkin, const CVector& vecPos, float fRotation);
 void DestroyPlayerPedInSlot(int iSlot);
-int FindPlayerSlot(CPed *pPed); // -1 when not a player ped
+int FindPlayerSlot(CPed* pPed); // -1 when not a player ped
 // sa-mp's CGame::CountUsedPlayerSlots
 int CountUsedPlayerSlots();

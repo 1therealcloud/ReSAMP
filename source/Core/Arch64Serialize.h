@@ -7,12 +7,13 @@
 
 #if defined(GTA_PORT)
 
-#include <stddef.h>
-#include <string.h>
-#include "dma.h"
 #include "../Maths/Vector.h"
 #include "../Maths/matrix.h"
 #include "../Weapons/Weapon.h"
+#include "dma.h"
+
+#include <stddef.h>
+#include <string.h>
 
 // a pointer as PC's save stores it
 typedef uint32 fakePtr;
@@ -89,17 +90,17 @@ static_assert(sizeof(CWeaponSaveStructure) == 0x1c, "CWeapon is 0x1c bytes in PC
 static_assert(sizeof(sRadarTraceSerialize) == 0x28, "sRadarTrace is 0x28 bytes in PC's saves");
 static_assert(sizeof(CPickupSerialize) == 0x20, "CPickup is 0x20 bytes in PC's saves");
 
-inline void CopyToMatrixSerialize(CMatrixSerialize *pTo, const CMatrix &From)
+inline void CopyToMatrixSerialize(CMatrixSerialize* pTo, const CMatrix& From)
 {
     memcpy(pTo, &From, offsetof(CMatrixSerialize, m_pRwMat));
     pTo->m_pRwMat = 0;
     pTo->m_owner = 0;
 }
 
-inline void CopyFromMatrixSerialize(CMatrix *pTo, const CMatrixSerialize &From)
+inline void CopyFromMatrixSerialize(CMatrix* pTo, const CMatrixSerialize& From)
 {
     // CMatrix isn't trivially copyable (its destructor frees the RwMatrix); only its floats are copied
-    memcpy((void *)pTo, &From, offsetof(CMatrixSerialize, m_pRwMat));
+    memcpy((void*)pTo, &From, offsetof(CMatrixSerialize, m_pRwMat));
 }
 
 #endif

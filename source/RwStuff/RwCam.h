@@ -3,5 +3,5 @@
 
 #include <rwcore.h>
 
-void CameraSize(RwCamera *camera, RwRect *rect, RwReal viewWindow, RwReal aspectRatio);
-void CameraDestroy(RwCamera *camera);
+void CameraSize(RwCamera* camera, RwRect* rect, RwReal viewWindow, RwReal aspectRatio);
+void CameraDestroy(RwCamera* camera);

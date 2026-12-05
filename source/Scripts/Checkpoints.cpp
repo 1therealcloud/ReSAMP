@@ -1,8 +1,8 @@
 #include "Checkpoints.h"
 
-#include "ScriptState.h"
 #include "../FrontEnd/Radar.h"
 #include "../Renderer/specialfx.h"
+#include "ScriptState.h"
 
 #include <math.h>
 
@@ -17,7 +17,7 @@
 struct NetCheckpoint
 {
     bool bEnabled;
-    bool bPlaced;  // engine state matches the fields below
+    bool bPlaced; // engine state matches the fields below
     CVector vecPos;
     CVector vecNext;
     float fSize;
@@ -28,7 +28,7 @@ struct NetCheckpoint
 static NetCheckpoint s_Normal;
 static NetCheckpoint s_Race;
 
-static int CreateBlip(const CVector &vecPos)
+static int CreateBlip(const CVector& vecPos)
 {
     int iBlip = CRadar::SetCoordBlip(BLIPTYPE_COORDS, vecPos, 0, BLIPDISPLAY_BLIPONLY, NULL);
     CRadar::ChangeBlipColour(iBlip, NETCP_BLIP_COLOUR);
@@ -36,7 +36,7 @@ static int CreateBlip(const CVector &vecPos)
     return iBlip;
 }
 
-static void RemoveBlip(NetCheckpoint &cp)
+static void RemoveBlip(NetCheckpoint& cp)
 {
     if (cp.iBlip)
     {
@@ -54,7 +54,7 @@ static void RemoveRaceMarker()
     }
 }
 
-void CheckpointsSetNormal(const CVector &vecPos, float fSize)
+void CheckpointsSetNormal(const CVector& vecPos, float fSize)
 {
     RemoveBlip(s_Normal);
     s_Normal.vecPos = vecPos;
@@ -67,7 +67,7 @@ void CheckpointsDisableNormal()
     s_Normal.bEnabled = false;
 }
 
-void CheckpointsSetRace(unsigned char byteType, const CVector &vecPos, const CVector &vecNext, float fSize)
+void CheckpointsSetRace(unsigned char byteType, const CVector& vecPos, const CVector& vecNext, float fSize)
 {
     RemoveRaceMarker();
     RemoveBlip(s_Race);
@@ -88,9 +88,8 @@ void CheckpointsProcess()
     if (s_Normal.bEnabled)
     {
         // what LOCATE_CHAR_ANY_MEANS_3D draws with its highlight flag
-        CScriptState::HighlightImportantArea(NETCP_AREA_ID, s_Normal.vecPos.x - s_Normal.fSize,
-                                            s_Normal.vecPos.y - s_Normal.fSize, s_Normal.vecPos.x + s_Normal.fSize,
-                                            s_Normal.vecPos.y + s_Normal.fSize, s_Normal.vecPos.z);
+        CScriptState::HighlightImportantArea(NETCP_AREA_ID, s_Normal.vecPos.x - s_Normal.fSize, s_Normal.vecPos.y - s_Normal.fSize, s_Normal.vecPos.x + s_Normal.fSize,
+                                             s_Normal.vecPos.y + s_Normal.fSize, s_Normal.vecPos.z);
         if (!s_Normal.iBlip)
             s_Normal.iBlip = CreateBlip(s_Normal.vecPos);
     }
@@ -105,8 +104,7 @@ void CheckpointsProcess()
             CVector vecPos = s_Race.vecPos;
             CVector vecNext = s_Race.vecNext;
             unsigned char a = s_Race.byteType <= 2 ? 32 : 96;
-            CCheckpoints::PlaceMarker(NETCP_RACE_ID, s_Race.byteType, vecPos, vecNext, s_Race.fSize, 255, 0, 0, a,
-                                      1024, 0.075f, 0);
+            CCheckpoints::PlaceMarker(NETCP_RACE_ID, s_Race.byteType, vecPos, vecNext, s_Race.fSize, 255, 0, 0, a, 1024, 0.075f, 0);
             s_Race.bPlaced = true;
         }
         if (!s_Race.iBlip)

@@ -1,24 +1,25 @@
 // the original's file works out Camera.h and handlingMgr.h's constants at startup (8537c0-853860, #383)
-#include "../Core/Camera.h"
 #include "Floater.h"
-#include "Vehicle.h"
-#include "../ModelInfo/VehicleModelInfo.h"
-#include "WaterLevel.h"
-#include "handlingMgr.h"
-#include "../Collision/ColModel.h"
-#include "../Core/Physical.h"
-#include "../Core/Timer.h"
-#include "../Maths/Maths.h"
+
 #include "../Audio/AudioEngine.h"
 #include "../Audio/PC/GameAudioEvents.h"
+#include "../Collision/ColModel.h"
+#include "../Core/Camera.h"
 #include "../Core/General.h"
+#include "../Core/ModelIds.h"
+#include "../Core/Physical.h"
+#include "../Core/Timer.h"
 #include "../Core/player.h"
 #include "../Effects/fx.h"
 #include "../Effects/fxSystem.h"
 #include "../Effects/fxUtils.h"
+#include "../Maths/Maths.h"
+#include "../ModelInfo/VehicleModelInfo.h"
 #include "../Peds/Ped.h"
 #include "../Peds/PedIntelligence.h"
-#include "../Core/ModelIds.h"
+#include "Vehicle.h"
+#include "WaterLevel.h"
+#include "handlingMgr.h"
 
 // unused tweak values
 float fTweakLimitMaxY = 1.2f;
@@ -57,17 +58,13 @@ float BOAT_BUOYANCY_DAMPING = 3.5f;
 
 cBuoyancy mod_Buoyancy;
 
-cBuoyancy::cBuoyancy()
-{
-}
+cBuoyancy::cBuoyancy() {}
 
-bool cBuoyancy::ProcessBuoyancy(CPhysical *pPhysical, float fBouyConst, CVector *pCentreOfBuoyancy,
-                                CVector *pBuoyancyForce)
+bool cBuoyancy::ProcessBuoyancy(CPhysical* pPhysical, float fBouyConst, CVector* pCentreOfBuoyancy, CVector* pBuoyancyForce)
 {
     CVector vec = pPhysical->GetPosition();
 
-    if (CWaterLevel::GetWaterLevel(vec.x, vec.y, vec.z, &fWaterLevel, pPhysical->m_nPhysicalFlags.bForceFullWaterCheck,
-                                   NULL))
+    if (CWaterLevel::GetWaterLevel(vec.x, vec.y, vec.z, &fWaterLevel, pPhysical->m_nPhysicalFlags.bForceFullWaterCheck, NULL))
     {
         mat = pPhysical->GetMatrix();
 
@@ -75,7 +72,7 @@ bool cBuoyancy::ProcessBuoyancy(CPhysical *pPhysical, float fBouyConst, CVector 
 
         if (pPhysical->GetIsTypePed())
         {
-            CColModel &pedCol = pPhysical->GetColModel();
+            CColModel& pedCol = pPhysical->GetColModel();
             VolumeUnderWater = fWaterLevel - pPhysical->GetPosition().z - -1.0f;
 
             VolumeUnderWater *= 1.0f / 1.9f;
@@ -118,11 +115,11 @@ bool cBuoyancy::ProcessBuoyancy(CPhysical *pPhysical, float fBouyConst, CVector 
     return false;
 }
 
-void cBuoyancy::PreCalcSetup(CPhysical *pPhysical, float fBouyConst)
+void cBuoyancy::PreCalcSetup(CPhysical* pPhysical, float fBouyConst)
 {
     if (pPhysical->GetIsTypeVehicle())
     {
-        CVehicle *pTargetVehicle = (CVehicle *)pPhysical;
+        CVehicle* pTargetVehicle = (CVehicle*)pPhysical;
 
         if (pTargetVehicle->GetBaseVehicleType() == VEHICLE_TYPE_BOAT)
             bIsBoat = true;
@@ -132,7 +129,7 @@ void cBuoyancy::PreCalcSetup(CPhysical *pPhysical, float fBouyConst)
     else
         bIsBoat = false;
 
-    CColModel *pColModel = &pPhysical->GetColModel();
+    CColModel* pColModel = &pPhysical->GetColModel();
     MinLimits = pColModel->GetBoundBoxMin();
     MaxLimits = pColModel->GetBoundBoxMax();
 
@@ -140,48 +137,48 @@ void cBuoyancy::PreCalcSetup(CPhysical *pPhysical, float fBouyConst)
     {
         switch (pPhysical->GetModelIndex())
         {
-        case MODEL_SPEEDER:
-            MaxLimits.y *= 1.25f;
-            MinLimits.y *= 0.83f;
-            break;
-        case MODEL_REEFER:
-            MinLimits.y *= 0.9f;
-            break;
-        case MODEL_SQUALO:
-            MaxLimits.y *= 0.9f;
-            MinLimits.y *= 0.9f;
-            break;
-        case MODEL_TROPIC:
-            MaxLimits.y *= 1.3f;
-            MinLimits.y *= 0.82f;
-            MinLimits.z -= 0.2f;
-            break;
-        case MODEL_COASTG:
-            MaxLimits.y *= 1.1f;
-            MinLimits.y *= 0.9f;
-            MinLimits.z -= 0.3f;
-            break;
-        case MODEL_DINGHY:
-            MaxLimits.y *= 1.3f;
-            MinLimits.y *= 0.9f;
-            MinLimits.z -= 0.2f;
-            break;
-        case MODEL_MARQUIS:
-            MaxLimits.y *= 1.1f;
-            MinLimits.y *= 0.9f;
-            break;
-        case MODEL_JETMAX:
-            MinLimits.y *= 0.9f;
-            break;
-        case MODEL_LAUNCH:
-            MaxLimits.y *= 1.25f;
-            MinLimits.y *= 0.8f;
-            MinLimits.z -= 0.1f;
-            break;
-        default:
-            MaxLimits.y *= 1.05f;
-            MinLimits.y *= 0.9f;
-            break;
+            case MODEL_SPEEDER:
+                MaxLimits.y *= 1.25f;
+                MinLimits.y *= 0.83f;
+                break;
+            case MODEL_REEFER:
+                MinLimits.y *= 0.9f;
+                break;
+            case MODEL_SQUALO:
+                MaxLimits.y *= 0.9f;
+                MinLimits.y *= 0.9f;
+                break;
+            case MODEL_TROPIC:
+                MaxLimits.y *= 1.3f;
+                MinLimits.y *= 0.82f;
+                MinLimits.z -= 0.2f;
+                break;
+            case MODEL_COASTG:
+                MaxLimits.y *= 1.1f;
+                MinLimits.y *= 0.9f;
+                MinLimits.z -= 0.3f;
+                break;
+            case MODEL_DINGHY:
+                MaxLimits.y *= 1.3f;
+                MinLimits.y *= 0.9f;
+                MinLimits.z -= 0.2f;
+                break;
+            case MODEL_MARQUIS:
+                MaxLimits.y *= 1.1f;
+                MinLimits.y *= 0.9f;
+                break;
+            case MODEL_JETMAX:
+                MinLimits.y *= 0.9f;
+                break;
+            case MODEL_LAUNCH:
+                MaxLimits.y *= 1.25f;
+                MinLimits.y *= 0.8f;
+                MinLimits.z -= 0.1f;
+                break;
+            default:
+                MaxLimits.y *= 1.05f;
+                MinLimits.y *= 0.9f;
+                break;
         }
     }
     else if (pPhysical->GetModelIndex() == MODEL_LEVIATHN)
@@ -197,7 +194,7 @@ void cBuoyancy::PreCalcSetup(CPhysical *pPhysical, float fBouyConst)
         MinLimits.x *= 0.3f;
         MinLimits.z -= 0.1f;
     }
-    else if (pPhysical->GetIsTypeVehicle() && ((CVehicle *)pPhysical)->GetVehicleType() == VEHICLE_TYPE_HELI)
+    else if (pPhysical->GetIsTypeVehicle() && ((CVehicle*)pPhysical)->GetVehicleType() == VEHICLE_TYPE_HELI)
     {
         MinLimits.y = -MaxLimits.y;
         MaxLimits.z = MinLimits.z * -1.1f;
@@ -242,7 +239,7 @@ void cBuoyancy::PreCalcSetup(CPhysical *pPhysical, float fBouyConst)
     fWaterLevel += fWaveOffset;
 }
 
-bool cBuoyancy::CalcBuoyancyForce(CPhysical *pPhysical, CVector *pCentreOfBuoyancy, CVector *pBuoyancyForce)
+bool cBuoyancy::CalcBuoyancyForce(CPhysical* pPhysical, CVector* pCentreOfBuoyancy, CVector* pBuoyancyForce)
 {
     if (bBuoyancyCalcValid)
     {
@@ -264,7 +261,7 @@ bool cBuoyancy::CalcBuoyancyForce(CPhysical *pPhysical, CVector *pCentreOfBuoyan
     return false;
 }
 
-void cBuoyancy::FindWaterLevel(const CVector &ShipPos, CVector *pWaterLevelLocation, tWaterLevel *pWaterLevelStatus)
+void cBuoyancy::FindWaterLevel(const CVector& ShipPos, CVector* pWaterLevelLocation, tWaterLevel* pWaterLevelStatus)
 {
     *pWaterLevelStatus = IN_WATER;
 
@@ -287,8 +284,7 @@ void cBuoyancy::FindWaterLevel(const CVector &ShipPos, CVector *pWaterLevelLocat
     }
 }
 
-void cBuoyancy::FindWaterLevelNorm(const CVector &ShipPos, CVector *pWaterLevelLocation, tWaterLevel *pWaterLevelStatus,
-                                   CVector *pVecNormal)
+void cBuoyancy::FindWaterLevelNorm(const CVector& ShipPos, CVector* pWaterLevelLocation, tWaterLevel* pWaterLevelStatus, CVector* pVecNormal)
 {
     *pWaterLevelStatus = IN_WATER;
 
@@ -311,7 +307,7 @@ void cBuoyancy::FindWaterLevelNorm(const CVector &ShipPos, CVector *pWaterLevelL
     }
 }
 
-void cBuoyancy::SimpleCalcBuoyancy(CPhysical *pPhysical)
+void cBuoyancy::SimpleCalcBuoyancy(CPhysical* pPhysical)
 {
     tWaterLevel WaterLevelStatus;
     CVector WaterLoc;
@@ -353,13 +349,11 @@ void cBuoyancy::SimpleCalcBuoyancy(CPhysical *pPhysical)
 
     for (int32 x = 0; x < 2; x++)
     {
-        if (waterValues[x][0].z > zThresh && waterValues[x][0].z < MaxLimits.z && waterValues[x + 1][0].z > zThresh &&
-            waterValues[x + 1][0].z < MaxLimits.z)
+        if (waterValues[x][0].z > zThresh && waterValues[x][0].z < MaxLimits.z && waterValues[x + 1][0].z > zThresh && waterValues[x + 1][0].z < MaxLimits.z)
         {
             AddSplashParticles(pPhysical, waterValues[x][0], waterValues[x + 1][0], CVector(0.0f, -1.0f, 0.0f), false);
         }
-        if (waterValues[x][2].z > zThresh && waterValues[x][2].z < MaxLimits.z && waterValues[x + 1][2].z > zThresh &&
-            waterValues[x + 1][2].z < MaxLimits.z)
+        if (waterValues[x][2].z > zThresh && waterValues[x][2].z < MaxLimits.z && waterValues[x + 1][2].z > zThresh && waterValues[x + 1][2].z < MaxLimits.z)
         {
             AddSplashParticles(pPhysical, waterValues[x][2], waterValues[x + 1][2], CVector(0.0f, 1.0f, 0.0f), false);
         }
@@ -367,20 +361,18 @@ void cBuoyancy::SimpleCalcBuoyancy(CPhysical *pPhysical)
 
     for (int32 y = 0; y < 2; y++)
     {
-        if (waterValues[0][y].z > zThresh && waterValues[0][y].z < MaxLimits.z && waterValues[0][y + 1].z > zThresh &&
-            waterValues[0][y + 1].z < MaxLimits.z)
+        if (waterValues[0][y].z > zThresh && waterValues[0][y].z < MaxLimits.z && waterValues[0][y + 1].z > zThresh && waterValues[0][y + 1].z < MaxLimits.z)
         {
             AddSplashParticles(pPhysical, waterValues[0][y], waterValues[0][y + 1], CVector(-1.0f, 0.0f, 0.0f), false);
         }
-        if (waterValues[2][y].z > zThresh && waterValues[2][y].z < MaxLimits.z && waterValues[2][y + 1].z > zThresh &&
-            waterValues[2][y + 1].z < MaxLimits.z)
+        if (waterValues[2][y].z > zThresh && waterValues[2][y].z < MaxLimits.z && waterValues[2][y + 1].z > zThresh && waterValues[2][y + 1].z < MaxLimits.z)
         {
             AddSplashParticles(pPhysical, waterValues[2][y], waterValues[2][y + 1], CVector(1.0f, 0.0f, 0.0f), false);
         }
     }
 }
 
-float cBuoyancy::SimpleSumBuoyancyData(CVector &WaterLevelLocation, tWaterLevel WaterLevelStatus)
+float cBuoyancy::SimpleSumBuoyancyData(CVector& WaterLevelLocation, tWaterLevel WaterLevelStatus)
 {
     static float fFraction, fRemainingSlice, fThisVolume;
     static CVector AverageOfWaterLevel;
@@ -416,17 +408,13 @@ float cBuoyancy::SimpleSumBuoyancyData(CVector &WaterLevelLocation, tWaterLevel 
     return fThisVolume;
 }
 
-cBuoyancy::~cBuoyancy()
-{
-}
+cBuoyancy::~cBuoyancy() {}
 
-bool cBuoyancy::ProcessBuoyancyBoat(CVehicle *pVehicle, float fBouyConst, CVector *pCentreOfBuoyancy,
-                                    CVector *pBuoyancyForce, bool bCollidingWithMap)
+bool cBuoyancy::ProcessBuoyancyBoat(CVehicle* pVehicle, float fBouyConst, CVector* pCentreOfBuoyancy, CVector* pBuoyancyForce, bool bCollidingWithMap)
 {
     CVector vec = pVehicle->GetPosition();
 
-    if (CWaterLevel::GetWaterLevel(vec.x, vec.y, vec.z, &fWaterLevel, pVehicle->m_nPhysicalFlags.bForceFullWaterCheck,
-                                   NULL))
+    if (CWaterLevel::GetWaterLevel(vec.x, vec.y, vec.z, &fWaterLevel, pVehicle->m_nPhysicalFlags.bForceFullWaterCheck, NULL))
     {
         mat = pVehicle->GetMatrix();
 
@@ -458,22 +446,22 @@ bool cBuoyancy::ProcessBuoyancyBoat(CVehicle *pVehicle, float fBouyConst, CVecto
 
                 switch (pVehicle->GetModelIndex())
                 {
-                case MODEL_MARQUIS:
-                    fVolMultiplier = fBoatVolumeDistributionSail[j][i];
-                    break;
-                case MODEL_COASTG:
-                case MODEL_DINGHY:
-                    fVolMultiplier = fBoatVolumeDistributionDinghy[j][i];
-                    break;
-                case MODEL_SQUALO:
-                case MODEL_SPEEDER:
-                case MODEL_JETMAX:
-                case MODEL_LAUNCH:
-                    fVolMultiplier = fBoatVolumeDistributionSpeed[j][i];
-                    break;
-                default:
-                    fVolMultiplier = fBoatVolumeDistribution[j][i];
-                    break;
+                    case MODEL_MARQUIS:
+                        fVolMultiplier = fBoatVolumeDistributionSail[j][i];
+                        break;
+                    case MODEL_COASTG:
+                    case MODEL_DINGHY:
+                        fVolMultiplier = fBoatVolumeDistributionDinghy[j][i];
+                        break;
+                    case MODEL_SQUALO:
+                    case MODEL_SPEEDER:
+                    case MODEL_JETMAX:
+                    case MODEL_LAUNCH:
+                        fVolMultiplier = fBoatVolumeDistributionSpeed[j][i];
+                        break;
+                    default:
+                        fVolMultiplier = fBoatVolumeDistribution[j][i];
+                        break;
                 }
 
                 if (WaterLevelStatus != HIGH_N_DRY)
@@ -509,7 +497,7 @@ bool cBuoyancy::ProcessBuoyancyBoat(CVehicle *pVehicle, float fBouyConst, CVecto
     return false;
 }
 
-void cBuoyancy::AddSplashParticles(CPhysical *pPhysical, CVector pos1, CVector pos2, CVector normal, bool8 isPed)
+void cBuoyancy::AddSplashParticles(CPhysical* pPhysical, CVector pos1, CVector pos2, CVector normal, bool8 isPed)
 {
     CVector vec = pos2 - pos1;
     float vecLength = vec.Magnitude();
@@ -560,13 +548,12 @@ void cBuoyancy::AddSplashParticles(CPhysical *pPhysical, CVector pos1, CVector p
 
             pos += normal * CGeneral::GetRandomNumberInRange(0.0f, 0.5f);
 
-            g_fx.m_fxSysWaterSplash->AddParticle(&pos, &vel, 0.0f, &fxMults, FX_NO_ZROT, FX_LIGHT_MULT_FULL,
-                                                 FX_LIGHT_MULT_LIMIT, false);
+            g_fx.m_fxSysWaterSplash->AddParticle(&pos, &vel, 0.0f, &fxMults, FX_NO_ZROT, FX_LIGHT_MULT_FULL, FX_LIGHT_MULT_LIMIT, false);
         }
 
         if (pPhysical->GetIsTypePed())
         {
-            CPed *pPed = (CPed *)pPhysical;
+            CPed* pPed = (CPed*)pPhysical;
 
             CVector forward = pPhysical->GetMatrix().GetForward();
             float angle = CGeneral::GetAngleBetweenPoints(forward.x, forward.y, 0.0f, 0.0f);
@@ -587,8 +574,7 @@ void cBuoyancy::AddSplashParticles(CPhysical *pPhysical, CVector pos1, CVector p
                     pos.z += 0.5f;
                 }
 
-                g_fx.m_fxSysWake->AddParticle(&pos, &velWake, 0.0f, &fxMultsWake, angle, FX_LIGHT_MULT_FULL,
-                                              FX_LIGHT_MULT_LIMIT, false);
+                g_fx.m_fxSysWake->AddParticle(&pos, &velWake, 0.0f, &fxMultsWake, angle, FX_LIGHT_MULT_FULL, FX_LIGHT_MULT_LIMIT, false);
 
                 pPed->m_PedAudioEntity.AddAudioEvent(AUDIO_EVENT_PED_SWIM_WAKE, 0.0f, 1.0f, NULL, 0, 0, 0);
             }

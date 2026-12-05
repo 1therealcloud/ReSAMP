@@ -1,19 +1,20 @@
 #include "CustomBuildingDNPipeline.h"
+
+#include "../../Core/Camera.h"
+#include "../../RwStuff/MemoryMgr.h"
+#include "../../RwStuff/PipelinePlugin.h"
+#include "../../RwStuff/lights.h"
 #include "CustomCarEnvMapPipeline.h"
 #include "CustomPipelinesCommon.h"
-#include "../../RwStuff/PipelinePlugin.h"
-#include "../../RwStuff/MemoryMgr.h"
-#include "../../RwStuff/lights.h"
+
+#include <d3d9.h>
 #include <rpmatfx.h>
+
 #include <math.h>
 #include <string.h>
 
-#include <d3d9.h>
-#include "../../Core/Camera.h"
-
 // the geometry's day and night colour tables
-#define DNGEOMEXTENSION(_geometry) \
-    ((CDNGeomExtension *)((uint8 *)(_geometry) + CCustomBuildingDNPipeline::ms_extraVertColourPluginOffset))
+#define DNGEOMEXTENSION(_geometry) ((CDNGeomExtension*)((uint8*)(_geometry) + CCustomBuildingDNPipeline::ms_extraVertColourPluginOffset))
 // the geometry's night colour table
 #define DNGEOMNIGHTCOLTABLE(_geometry) (DNGEOMEXTENSION(_geometry)->m_pNightColTable)
 // the geometry's day colour table
@@ -22,17 +23,13 @@
 int32 CCustomBuildingDNPipeline::ms_extraVertColourPluginOffset = -1;
 float CCustomBuildingDNPipeline::m_fDNBalanceParam = 1.0f;
 RwBool CCustomBuildingDNPipeline::m_bDeviceSupportsVS11;
-RxPipeline *CCustomBuildingDNPipeline::ObjPipeline;
+RxPipeline* CCustomBuildingDNPipeline::ObjPipeline;
 uint32 CCustomBuildingDNPipeline::m_AtmDNWorkingIndex;
 RwBool CCustomBuildingDNPipeline::m_bCameraChange;
 
-CCustomBuildingDNPipeline::CCustomBuildingDNPipeline()
-{
-}
+CCustomBuildingDNPipeline::CCustomBuildingDNPipeline() {}
 
-CCustomBuildingDNPipeline::~CCustomBuildingDNPipeline()
-{
-}
+CCustomBuildingDNPipeline::~CCustomBuildingDNPipeline() {}
 
 void CCustomBuildingDNPipeline::DestroyPipe()
 {
@@ -43,9 +40,9 @@ void CCustomBuildingDNPipeline::DestroyPipe()
     }
 }
 
-RwBool CCustomBuildingDNPipeline::UsesThisPipeline(RpAtomic *pAtomic)
+RwBool CCustomBuildingDNPipeline::UsesThisPipeline(RpAtomic* pAtomic)
 {
-    RxPipeline *pPipeline;
+    RxPipeline* pPipeline;
 
     pPipeline = pAtomic->pipeline;
     if (ObjPipeline == pPipeline)
@@ -56,20 +53,20 @@ RwBool CCustomBuildingDNPipeline::UsesThisPipeline(RpAtomic *pAtomic)
 
 // D3D9 instancing of a building's vertices, with the prelit colours coming from the night table. Nothing refers to it:
 // CreateCustomObjPipe keeps the all-in-one node's own instance callback
-RwBool DNInstance(void *object, RxD3D9ResEntryHeader *resEntryHeader, RwBool reinstance)
+RwBool DNInstance(void* object, RxD3D9ResEntryHeader* resEntryHeader, RwBool reinstance)
 {
-    RpAtomic *atomic = (RpAtomic *)object;
-    RpGeometry *geometry = RpAtomicGetGeometry(atomic);
+    RpAtomic* atomic = (RpAtomic*)object;
+    RpGeometry* geometry = RpAtomicGetGeometry(atomic);
     RwUInt32 geometryFlags = RpGeometryGetFlags(geometry);
-    RpMorphTarget *morphTarget = &geometry->morphTarget[0];
+    RpMorphTarget* morphTarget = &geometry->morphTarget[0];
     bool textured = (geometryFlags & (rpGEOMETRYTEXTURED | rpGEOMETRYTEXTURED2)) != 0;
     bool normals = (geometryFlags & rpGEOMETRYNORMALS) != 0;
     bool prelit = (geometryFlags & rpGEOMETRYPRELIT) != 0;
     D3DVERTEXELEMENT9 declaration[5];
-    RxD3D9VertexStream *vertexStream;
-    RwUInt8 *lockedVertexBuffer;
+    RxD3D9VertexStream* vertexStream;
+    RwUInt8* lockedVertexBuffer;
     RwUInt32 lockFlags;
-    IDirect3DVertexBuffer9 *vertexBuffer;
+    IDirect3DVertexBuffer9* vertexBuffer;
     RwInt32 i;
 
     if (!reinstance)
@@ -77,15 +74,14 @@ RwBool DNInstance(void *object, RxD3D9ResEntryHeader *resEntryHeader, RwBool rei
         RwUInt32 declarationIndex;
         RwUInt32 offset;
         RwInt32 numMeshes;
-        RxD3D9InstanceData *instancedData;
+        RxD3D9InstanceData* instancedData;
 
         resEntryHeader->totalNumVertex = geometry->numVertices;
 
         vertexStream = &resEntryHeader->vertexStream[0];
         if (vertexStream->vertexBuffer != NULL)
         {
-            RwD3D9DestroyVertexBuffer(vertexStream->stride, vertexStream->stride * resEntryHeader->totalNumVertex,
-                                      vertexStream->vertexBuffer, vertexStream->offset);
+            RwD3D9DestroyVertexBuffer(vertexStream->stride, vertexStream->stride * resEntryHeader->totalNumVertex, vertexStream->vertexBuffer, vertexStream->offset);
             vertexStream->vertexBuffer = NULL;
         }
 
@@ -163,7 +159,7 @@ RwBool DNInstance(void *object, RxD3D9ResEntryHeader *resEntryHeader, RwBool rei
 
         resEntryHeader->useOffsets = FALSE;
 
-        instancedData = (RxD3D9InstanceData *)(resEntryHeader + 1);
+        instancedData = (RxD3D9InstanceData*)(resEntryHeader + 1);
         numMeshes = resEntryHeader->numMeshes;
         while (numMeshes-- > 0)
         {
@@ -174,7 +170,7 @@ RwBool DNInstance(void *object, RxD3D9ResEntryHeader *resEntryHeader, RwBool rei
     else
     {
         RwUInt32 numElements = 0;
-        IDirect3DVertexDeclaration9 *vertexDeclaration = (IDirect3DVertexDeclaration9 *)resEntryHeader->vertexDeclaration;
+        IDirect3DVertexDeclaration9* vertexDeclaration = (IDirect3DVertexDeclaration9*)resEntryHeader->vertexDeclaration;
         vertexDeclaration->GetDeclaration(declaration, &numElements);
     }
 
@@ -183,10 +179,8 @@ RwBool DNInstance(void *object, RxD3D9ResEntryHeader *resEntryHeader, RwBool rei
     {
         lockFlags = rpGEOMETRYLOCKALL;
         vertexStream = &resEntryHeader->vertexStream[0];
-        vertexBuffer = (IDirect3DVertexBuffer9 *)vertexStream->vertexBuffer;
-        vertexBuffer->Lock(vertexStream->offset,
-                                   vertexStream->stride * resEntryHeader->totalNumVertex, (void **)&lockedVertexBuffer,
-                                   D3DLOCK_NOSYSLOCK);
+        vertexBuffer = (IDirect3DVertexBuffer9*)vertexStream->vertexBuffer;
+        vertexBuffer->Lock(vertexStream->offset, vertexStream->stride * resEntryHeader->totalNumVertex, (void**)&lockedVertexBuffer, D3DLOCK_NOSYSLOCK);
     }
     else
     {
@@ -194,10 +188,8 @@ RwBool DNInstance(void *object, RxD3D9ResEntryHeader *resEntryHeader, RwBool rei
         vertexStream = &resEntryHeader->vertexStream[0];
         if (lockFlags == rpGEOMETRYLOCKALL || (lockFlags & vertexStream->geometryFlags))
         {
-            vertexBuffer = (IDirect3DVertexBuffer9 *)vertexStream->vertexBuffer;
-            vertexBuffer->Lock(vertexStream->offset,
-                                       vertexStream->stride * resEntryHeader->totalNumVertex,
-                                       (void **)&lockedVertexBuffer, D3DLOCK_NOSYSLOCK);
+            vertexBuffer = (IDirect3DVertexBuffer9*)vertexStream->vertexBuffer;
+            vertexBuffer->Lock(vertexStream->offset, vertexStream->stride * resEntryHeader->totalNumVertex, (void**)&lockedVertexBuffer, D3DLOCK_NOSYSLOCK);
         }
     }
 
@@ -206,49 +198,46 @@ RwBool DNInstance(void *object, RxD3D9ResEntryHeader *resEntryHeader, RwBool rei
 
     if (lockFlags & rpGEOMETRYLOCKVERTICES)
     {
-        const RwV3d *pos = morphTarget->verts;
+        const RwV3d* pos = morphTarget->verts;
 
         i = 0;
         while (declaration[i].Usage != D3DDECLUSAGE_POSITION || declaration[i].UsageIndex != 0)
             i++;
 
-        _rpD3D9VertexDeclarationInstV3d(declaration[i].Type, lockedVertexBuffer + declaration[i].Offset, pos,
-                                        resEntryHeader->totalNumVertex,
+        _rpD3D9VertexDeclarationInstV3d(declaration[i].Type, lockedVertexBuffer + declaration[i].Offset, pos, resEntryHeader->totalNumVertex,
                                         resEntryHeader->vertexStream[declaration[i].Stream].stride);
     }
 
     if (textured && (lockFlags & rpGEOMETRYLOCKTEXCOORDS))
     {
-        const RwV2d *texCoord = (const RwV2d *)geometry->texCoords[0];
+        const RwV2d* texCoord = (const RwV2d*)geometry->texCoords[0];
 
         i = 0;
         while (declaration[i].Usage != D3DDECLUSAGE_TEXCOORD || declaration[i].UsageIndex != 0)
             i++;
 
-        _rpD3D9VertexDeclarationInstV2d(declaration[i].Type, lockedVertexBuffer + declaration[i].Offset, texCoord,
-                                        resEntryHeader->totalNumVertex,
+        _rpD3D9VertexDeclarationInstV2d(declaration[i].Type, lockedVertexBuffer + declaration[i].Offset, texCoord, resEntryHeader->totalNumVertex,
                                         resEntryHeader->vertexStream[declaration[i].Stream].stride);
     }
 
     if (normals && (lockFlags & rpGEOMETRYLOCKNORMALS))
     {
-        const RwV3d *normal = morphTarget->normals;
+        const RwV3d* normal = morphTarget->normals;
 
         i = 0;
         while (declaration[i].Usage != D3DDECLUSAGE_NORMAL || declaration[i].UsageIndex != 0)
             i++;
 
-        _rpD3D9VertexDeclarationInstV3d(declaration[i].Type, lockedVertexBuffer + declaration[i].Offset, normal,
-                                        resEntryHeader->totalNumVertex,
+        _rpD3D9VertexDeclarationInstV3d(declaration[i].Type, lockedVertexBuffer + declaration[i].Offset, normal, resEntryHeader->totalNumVertex,
                                         resEntryHeader->vertexStream[declaration[i].Stream].stride);
     }
 
     if (prelit && (lockFlags & rpGEOMETRYLOCKPRELIGHT))
     {
-        const RwRGBA *color;
+        const RwRGBA* color;
         RwUInt32 stride;
         RwInt32 numMeshes;
-        RxD3D9InstanceData *instancedData;
+        RxD3D9InstanceData* instancedData;
 
         i = 0;
         while (declaration[i].Usage != D3DDECLUSAGE_COLOR || declaration[i].UsageIndex != 0)
@@ -257,19 +246,19 @@ RwBool DNInstance(void *object, RxD3D9ResEntryHeader *resEntryHeader, RwBool rei
         color = DNGEOMEXTENSION(geometry)->m_pNightColTable;
         stride = resEntryHeader->vertexStream[0].stride;
         numMeshes = resEntryHeader->numMeshes;
-        instancedData = (RxD3D9InstanceData *)(resEntryHeader + 1);
+        instancedData = (RxD3D9InstanceData*)(resEntryHeader + 1);
         do
         {
-            instancedData->vertexAlpha = _rpD3D9VertexDeclarationInstColor(
-                lockedVertexBuffer + declaration[i].Offset + instancedData->minVert * stride,
-                color + instancedData->minVert, instancedData->numVertices, stride);
+            instancedData->vertexAlpha = _rpD3D9VertexDeclarationInstColor(lockedVertexBuffer + declaration[i].Offset + instancedData->minVert * stride,
+                                                                           color + instancedData->minVert, instancedData->numVertices, stride);
             instancedData++;
-        } while (--numMeshes);
+        }
+        while (--numMeshes);
     }
 
     if (lockedVertexBuffer != NULL)
     {
-        vertexBuffer = (IDirect3DVertexBuffer9 *)vertexStream->vertexBuffer;
+        vertexBuffer = (IDirect3DVertexBuffer9*)vertexStream->vertexBuffer;
         vertexBuffer->Unlock();
     }
 
@@ -277,9 +266,9 @@ RwBool DNInstance(void *object, RxD3D9ResEntryHeader *resEntryHeader, RwBool rei
 }
 
 // the all-in-one node's reinstance callback
-static RwBool CustomPipeReinstanceCB(void *object, RwResEntry *resEntry, RxD3D9AllInOneInstanceCallBack instanceCallback)
+static RwBool CustomPipeReinstanceCB(void* object, RwResEntry* resEntry, RxD3D9AllInOneInstanceCallBack instanceCallback)
 {
-    if (instanceCallback && !instanceCallback(object, (RxD3D9ResEntryHeader *)(resEntry + 1), TRUE))
+    if (instanceCallback && !instanceCallback(object, (RxD3D9ResEntryHeader*)(resEntry + 1), TRUE))
         return FALSE;
 
     return TRUE;
@@ -287,11 +276,11 @@ static RwBool CustomPipeReinstanceCB(void *object, RwResEntry *resEntry, RxD3D9A
 
 // lights a building from the game's own ambient and directional lights, the way the D3D9 lighting callbacks do.
 // Nothing refers to it
-void SetupBuildingLighting(RpAtomic *pAtomic)
+void SetupBuildingLighting(RpAtomic* pAtomic)
 {
     if (RpGeometryGetFlags(RpAtomicGetGeometry(pAtomic)) & rpGEOMETRYLIGHT)
     {
-        const RwRGBAReal *pColor = RpLightGetColor(pAmbient);
+        const RwRGBAReal* pColor = RpLightGetColor(pAmbient);
         AmbientSaturated.red = pColor->red;
         AmbientSaturated.green = pColor->green;
         AmbientSaturated.blue = pColor->blue;
@@ -308,15 +297,15 @@ void SetupBuildingLighting(RpAtomic *pAtomic)
 }
 
 // D3D9 render callback
-void CCustomBuildingDNPipeline::CustomPipeRenderCB(RwResEntry *repEntry, void *object, RwUInt8 type, RwUInt32 flags)
+void CCustomBuildingDNPipeline::CustomPipeRenderCB(RwResEntry* repEntry, void* object, RwUInt8 type, RwUInt32 flags)
 {
-    RxD3D9ResEntryHeader *resEntryHeader;
-    RxD3D9InstanceData *instancedData;
+    RxD3D9ResEntryHeader* resEntryHeader;
+    RxD3D9InstanceData* instancedData;
     RwInt32 numMeshes;
     RwBool noLighting;
     RwUInt32 lighting = FALSE;
 
-    RpAtomic *atomic = (RpAtomic *)object;
+    RpAtomic* atomic = (RpAtomic*)object;
     _rwD3D9EnableClippingIfNeeded(atomic, type);
 
     RwD3D9GetRenderState(D3DRS_LIGHTING, &lighting);
@@ -336,8 +325,8 @@ void CCustomBuildingDNPipeline::CustomPipeRenderCB(RwResEntry *repEntry, void *o
         noLighting = FALSE;
     }
 
-    resEntryHeader = (RxD3D9ResEntryHeader *)(repEntry + 1);
-    instancedData = (RxD3D9InstanceData *)(resEntryHeader + 1);
+    resEntryHeader = (RxD3D9ResEntryHeader*)(repEntry + 1);
+    instancedData = (RxD3D9InstanceData*)(resEntryHeader + 1);
 
     if (resEntryHeader->indexBuffer != NULL)
         RwD3D9SetIndices(resEntryHeader->indexBuffer);
@@ -349,8 +338,8 @@ void CCustomBuildingDNPipeline::CustomPipeRenderCB(RwResEntry *repEntry, void *o
     numMeshes = resEntryHeader->numMeshes;
     while (numMeshes-- > 0)
     {
-        RpMaterial *material = instancedData->material;
-        CustomEnvMapPipeMaterialData *pEnvMatData = ENVMAPPIPEDATAPTR(material);
+        RpMaterial* material = instancedData->material;
+        CustomEnvMapPipeMaterialData* pEnvMatData = ENVMAPPIPEDATAPTR(material);
         const uint32 matPassMask = CBMATFX_GET_PASS_CFG(material);
         const bool envMap = matPassMask & CBMATFX_ENVMAP_PASS_BIT;
 
@@ -362,7 +351,7 @@ void CCustomBuildingDNPipeline::CustomPipeRenderCB(RwResEntry *repEntry, void *o
             // a texture transform for the environment map's stage, which nothing else reads
             static RwReal envMatrixDN[4][4];
 
-            RwRenderStateSet(rwRENDERSTATETEXTUREADDRESS, (void *)rwTEXTUREADDRESSWRAP);
+            RwRenderStateSet(rwRENDERSTATETEXTUREADDRESS, (void*)rwTEXTUREADDRESSWRAP);
 
             envMatrixDN[0][0] = pEnvMatData->GetfEnvScaleX();
             envMatrixDN[1][1] = pEnvMatData->GetfEnvScaleY();
@@ -395,8 +384,7 @@ void CCustomBuildingDNPipeline::CustomPipeRenderCB(RwResEntry *repEntry, void *o
         if (!noLighting)
         {
             if (lighting)
-                RwD3D9SetSurfaceProperties(&instancedData->material->surfaceProps, &instancedData->material->color,
-                                           flags);
+                RwD3D9SetSurfaceProperties(&instancedData->material->surfaceProps, &instancedData->material->color, flags);
 
             D3D9RenderPreLit(resEntryHeader, instancedData, flags, instancedData->material->texture);
         }
@@ -414,17 +402,17 @@ void CCustomBuildingDNPipeline::CustomPipeRenderCB(RwResEntry *repEntry, void *o
     RwD3D9SetTextureStageState(1, D3DTSS_TEXTURETRANSFORMFLAGS, D3DTTFF_DISABLE);
 }
 
-RxPipeline *CCustomBuildingDNPipeline::CreateCustomObjPipe()
+RxPipeline* CCustomBuildingDNPipeline::CreateCustomObjPipe()
 {
-    RxPipeline *pipe = RxPipelineCreate();
-    RxNodeDefinition *nodedef = RxNodeDefinitionGetD3D9AtomicAllInOne();
+    RxPipeline* pipe = RxPipelineCreate();
+    RxNodeDefinition* nodedef = RxNodeDefinitionGetD3D9AtomicAllInOne();
 
     if (pipe)
     {
-        RxLockedPipe *lpipe = RxPipelineLock(pipe);
+        RxLockedPipe* lpipe = RxPipelineLock(pipe);
         if (lpipe && RxLockedPipeAddFragment(lpipe, NULL, nodedef, NULL) && RxLockedPipeUnlock(lpipe))
         {
-            RxPipelineNode *allinone = RxPipelineFindNodeByName(pipe, nodedef->name, NULL, NULL);
+            RxPipelineNode* allinone = RxPipelineFindNodeByName(pipe, nodedef->name, NULL, NULL);
 
             if (m_bDeviceSupportsVS11)
             {
@@ -458,16 +446,16 @@ void UpdateDNWorkingIndex(uint32 index)
 }
 
 // blends the night and day tables into the geometry's prelit colours
-void UpdateAtomicPrelitColours(RpAtomic *pAtomic, float fBalance)
+void UpdateAtomicPrelitColours(RpAtomic* pAtomic, float fBalance)
 {
-    RpGeometry *pGeom = RpAtomicGetGeometry(pAtomic);
+    RpGeometry* pGeom = RpAtomicGetGeometry(pAtomic);
     DNGEOMEXTENSION(pGeom)->m_fCurrentDNValue = fBalance;
 
-    RwRGBA *pPrelit = pGeom->preLitLum;
-    RwRGBA *pNightTable = DNGEOMEXTENSION(pGeom)->m_pNightColTable;
-    RwRGBA *pDayTable = DNGEOMEXTENSION(pGeom)->m_pDayColTable;
+    RwRGBA* pPrelit = pGeom->preLitLum;
+    RwRGBA* pNightTable = DNGEOMEXTENSION(pGeom)->m_pNightColTable;
+    RwRGBA* pDayTable = DNGEOMEXTENSION(pGeom)->m_pDayColTable;
     int32 numVertices = pGeom->numVertices;
-    RpGeometry *pLocked = RpGeometryLock(pGeom, rpGEOMETRYLOCKPRELIGHT);
+    RpGeometry* pLocked = RpGeometryLock(pGeom, rpGEOMETRYLOCKPRELIGHT);
 
     if (fBalance < 0.0f)
         fBalance = 0.0f;
@@ -487,23 +475,23 @@ void UpdateAtomicPrelitColours(RpAtomic *pAtomic, float fBalance)
     RpGeometryUnlock(pLocked);
 }
 
-void *CCustomBuildingDNPipeline::pluginExtraVertColourConstructorCB(void *object, RwInt32 offset, RwInt32 size)
+void* CCustomBuildingDNPipeline::pluginExtraVertColourConstructorCB(void* object, RwInt32 offset, RwInt32 size)
 {
-    RpGeometry *pGeom = (RpGeometry *)object;
+    RpGeometry* pGeom = (RpGeometry*)object;
 
     if (ms_extraVertColourPluginOffset > 0)
     {
-        memset((uint8 *)pGeom + ms_extraVertColourPluginOffset, 0, sizeof(CDNGeomExtension));
+        memset((uint8*)pGeom + ms_extraVertColourPluginOffset, 0, sizeof(CDNGeomExtension));
     }
 
     return object;
 }
 
-void *CCustomBuildingDNPipeline::pluginExtraVertColourDestructorCB(void *object, RwInt32 offset, RwInt32 size)
+void* CCustomBuildingDNPipeline::pluginExtraVertColourDestructorCB(void* object, RwInt32 offset, RwInt32 size)
 {
-    RpGeometry *pGeom = (RpGeometry *)object;
+    RpGeometry* pGeom = (RpGeometry*)object;
 
-    RwRGBA *pTable = DNGEOMNIGHTCOLTABLE(pGeom);
+    RwRGBA* pTable = DNGEOMNIGHTCOLTABLE(pGeom);
     if (pTable)
     {
         CMemoryMgr::Free(pTable);
@@ -521,11 +509,10 @@ void *CCustomBuildingDNPipeline::pluginExtraVertColourDestructorCB(void *object,
 }
 
 // writes the table's first four bytes and then treats them as the pointer to write from
-RwStream *CCustomBuildingDNPipeline::pluginExtraVertColourStreamWriteCB(RwStream *pStream, RwInt32 len,
-                                                                        const void *pData, RwInt32 offset, RwInt32 size)
+RwStream* CCustomBuildingDNPipeline::pluginExtraVertColourStreamWriteCB(RwStream* pStream, RwInt32 len, const void* pData, RwInt32 offset, RwInt32 size)
 {
-    RpGeometry *pGeom = (RpGeometry *)pData;
-    uint8 **pInfo = (uint8 **)DNGEOMNIGHTCOLTABLE(pGeom);
+    RpGeometry* pGeom = (RpGeometry*)pData;
+    uint8** pInfo = (uint8**)DNGEOMNIGHTCOLTABLE(pGeom);
 
     RwStreamWrite(pStream, pInfo, sizeof(uint32));
 
@@ -537,9 +524,9 @@ RwStream *CCustomBuildingDNPipeline::pluginExtraVertColourStreamWriteCB(RwStream
     return pStream;
 }
 
-RwInt32 CCustomBuildingDNPipeline::pluginExtraVertColourStreamGetSizeCB(const void *pData, RwInt32 offset, RwInt32 size)
+RwInt32 CCustomBuildingDNPipeline::pluginExtraVertColourStreamGetSizeCB(const void* pData, RwInt32 offset, RwInt32 size)
 {
-    RpGeometry *pGeom = (RpGeometry *)pData;
+    RpGeometry* pGeom = (RpGeometry*)pData;
 
     if (pGeom == NULL)
         return 0;
@@ -548,30 +535,29 @@ RwInt32 CCustomBuildingDNPipeline::pluginExtraVertColourStreamGetSizeCB(const vo
     return uiSize;
 }
 
-RwStream *CCustomBuildingDNPipeline::pluginExtraVertColourStreamReadCB(RwStream *pStream, RwInt32 len, void *pData,
-                                                                       RwInt32 offset, RwInt32 size)
+RwStream* CCustomBuildingDNPipeline::pluginExtraVertColourStreamReadCB(RwStream* pStream, RwInt32 len, void* pData, RwInt32 offset, RwInt32 size)
 {
-    RpGeometry *pGeom = (RpGeometry *)pData;
-    CDNGeomExtension *pGeomExtension = DNGEOMEXTENSION(pGeom);
+    RpGeometry* pGeom = (RpGeometry*)pData;
+    CDNGeomExtension* pGeomExtension = DNGEOMEXTENSION(pGeom);
 
     uint32 trash;
     RwStreamRead(pStream, &trash, sizeof(uint32));
 
     if (trash)
     {
-        pGeomExtension->m_pNightColTable = (RwRGBA *)CMemoryMgr::Malloc(pGeom->numVertices * sizeof(RwRGBA), 0);
-        pGeomExtension->m_pDayColTable = (RwRGBA *)CMemoryMgr::Malloc(pGeom->numVertices * sizeof(RwRGBA), 0);
+        pGeomExtension->m_pNightColTable = (RwRGBA*)CMemoryMgr::Malloc(pGeom->numVertices * sizeof(RwRGBA), 0);
+        pGeomExtension->m_pDayColTable = (RwRGBA*)CMemoryMgr::Malloc(pGeom->numVertices * sizeof(RwRGBA), 0);
         pGeomExtension->m_fCurrentDNValue = 1.0f;
 
         RwStreamRead(pStream, pGeomExtension->m_pNightColTable, pGeom->numVertices * sizeof(RwRGBA));
 
         const int32 tableSize = pGeom->numVertices;
-        RwRGBA *pColourTable = pGeom->preLitLum;
+        RwRGBA* pColourTable = pGeom->preLitLum;
 
         if (pColourTable)
         {
-            RwRGBA *pDayTable = DNGEOMEXTENSION(pGeom)->m_pDayColTable;
-            RwRGBA *pNightTable = pColourTable;
+            RwRGBA* pDayTable = DNGEOMEXTENSION(pGeom)->m_pDayColTable;
+            RwRGBA* pNightTable = pColourTable;
 
             for (int32 i = 0; i < tableSize; i++)
             {
@@ -586,33 +572,32 @@ RwStream *CCustomBuildingDNPipeline::pluginExtraVertColourStreamReadCB(RwStream 
     return pStream;
 }
 
-uint8 *CCustomBuildingDNPipeline::GetExtraVertColourPtr(RpGeometry *pGeom)
+uint8* CCustomBuildingDNPipeline::GetExtraVertColourPtr(RpGeometry* pGeom)
 {
-    return (uint8 *)DNGEOMNIGHTCOLTABLE(pGeom);
+    return (uint8*)DNGEOMNIGHTCOLTABLE(pGeom);
 }
 
 // returns the address of what follows the tables. Nothing refers to it
-RwRGBA *GetExtraColorPtr(RpGeometry *pGeom)
+RwRGBA* GetExtraColorPtr(RpGeometry* pGeom)
 {
-    return (RwRGBA *)&DNGEOMEXTENSION(pGeom)->m_fCurrentDNValue;
+    return (RwRGBA*)&DNGEOMEXTENSION(pGeom)->m_fCurrentDNValue;
 }
 
 // the material's MatFX environment map texture (its second pass's)
-static RwTexture *GetFXMatEnvTexture(RpMaterial *pMaterial)
+static RwTexture* GetFXMatEnvTexture(RpMaterial* pMaterial)
 {
     if (!pMaterial)
         return NULL;
 
-    rpMatFXMaterialData *pMaterialData = *MATFXMATERIALGETDATA(pMaterial);
+    rpMatFXMaterialData* pMaterialData = *MATFXMATERIALGETDATA(pMaterial);
 
-    RwTexture *envTexture = pMaterialData->data[rpSECONDPASS].data.envMap.texture;
+    RwTexture* envTexture = pMaterialData->data[rpSECONDPASS].data.envMap.texture;
     return envTexture;
 }
 
-void CCustomBuildingDNPipeline::SetFxEnvTexture(RpMaterial *pMaterial, RwTexture *fxTexture)
+void CCustomBuildingDNPipeline::SetFxEnvTexture(RpMaterial* pMaterial, RwTexture* fxTexture)
 {
-    CustomEnvMapPipeMaterialData *pData =
-        CCustomCarEnvMapPipeline::DuplicateCustomEnvMapPipeMaterialData(ENVMAPPIPEDATAPTRPTR(pMaterial));
+    CustomEnvMapPipeMaterialData* pData = CCustomCarEnvMapPipeline::DuplicateCustomEnvMapPipeMaterialData(ENVMAPPIPEDATAPTRPTR(pMaterial));
     if (!pData)
         return;
 
@@ -622,7 +607,7 @@ void CCustomBuildingDNPipeline::SetFxEnvTexture(RpMaterial *pMaterial, RwTexture
     else
         pData->pEnvTexture = GetFXMatEnvTexture(pMaterial);
 
-    RwTexture *pTexture = pData->pEnvTexture;
+    RwTexture* pTexture = pData->pEnvTexture;
     if (pTexture)
     {
         RwTextureSetAddressing(pTexture, rwTEXTUREADDRESSWRAP);
@@ -630,19 +615,18 @@ void CCustomBuildingDNPipeline::SetFxEnvTexture(RpMaterial *pMaterial, RwTexture
     }
 }
 
-RwTexture *CCustomBuildingDNPipeline::GetFxEnvTexture(RpMaterial *pMaterial)
+RwTexture* CCustomBuildingDNPipeline::GetFxEnvTexture(RpMaterial* pMaterial)
 {
-    CustomEnvMapPipeMaterialData *pData = ENVMAPPIPEDATAPTR(pMaterial);
+    CustomEnvMapPipeMaterialData* pData = ENVMAPPIPEDATAPTR(pMaterial);
     if (!pData)
         return NULL;
 
     return pData->pEnvTexture;
 }
 
-void CCustomBuildingDNPipeline::SetFxEnvScale(RpMaterial *pMaterial, float envScaleX, float envScaleY)
+void CCustomBuildingDNPipeline::SetFxEnvScale(RpMaterial* pMaterial, float envScaleX, float envScaleY)
 {
-    CustomEnvMapPipeMaterialData *pData =
-        CCustomCarEnvMapPipeline::DuplicateCustomEnvMapPipeMaterialData(ENVMAPPIPEDATAPTRPTR(pMaterial));
+    CustomEnvMapPipeMaterialData* pData = CCustomCarEnvMapPipeline::DuplicateCustomEnvMapPipeMaterialData(ENVMAPPIPEDATAPTRPTR(pMaterial));
     if (!pData)
         return;
 
@@ -650,28 +634,27 @@ void CCustomBuildingDNPipeline::SetFxEnvScale(RpMaterial *pMaterial, float envSc
     pData->SetfEnvScaleY(envScaleY);
 }
 
-float CCustomBuildingDNPipeline::GetFxEnvScaleX(RpMaterial *pMaterial)
+float CCustomBuildingDNPipeline::GetFxEnvScaleX(RpMaterial* pMaterial)
 {
-    CustomEnvMapPipeMaterialData *pData = ENVMAPPIPEDATAPTR(pMaterial);
+    CustomEnvMapPipeMaterialData* pData = ENVMAPPIPEDATAPTR(pMaterial);
     if (!pData)
         return 0.0f;
 
     return pData->GetfEnvScaleX();
 }
 
-float CCustomBuildingDNPipeline::GetFxEnvScaleY(RpMaterial *pMaterial)
+float CCustomBuildingDNPipeline::GetFxEnvScaleY(RpMaterial* pMaterial)
 {
-    CustomEnvMapPipeMaterialData *pData = ENVMAPPIPEDATAPTR(pMaterial);
+    CustomEnvMapPipeMaterialData* pData = ENVMAPPIPEDATAPTR(pMaterial);
     if (!pData)
         return 0.0f;
 
     return pData->GetfEnvScaleY();
 }
 
-void CCustomBuildingDNPipeline::SetFxEnvTransScl(RpMaterial *pMaterial, float envTransX, float envTransY)
+void CCustomBuildingDNPipeline::SetFxEnvTransScl(RpMaterial* pMaterial, float envTransX, float envTransY)
 {
-    CustomEnvMapPipeMaterialData *pData =
-        CCustomCarEnvMapPipeline::DuplicateCustomEnvMapPipeMaterialData(ENVMAPPIPEDATAPTRPTR(pMaterial));
+    CustomEnvMapPipeMaterialData* pData = CCustomCarEnvMapPipeline::DuplicateCustomEnvMapPipeMaterialData(ENVMAPPIPEDATAPTRPTR(pMaterial));
     if (!pData)
         return;
 
@@ -679,35 +662,34 @@ void CCustomBuildingDNPipeline::SetFxEnvTransScl(RpMaterial *pMaterial, float en
     pData->SetfEnvTransSclY(envTransY);
 }
 
-float CCustomBuildingDNPipeline::GetFxEnvTransSclX(RpMaterial *pMaterial)
+float CCustomBuildingDNPipeline::GetFxEnvTransSclX(RpMaterial* pMaterial)
 {
-    CustomEnvMapPipeMaterialData *pData = ENVMAPPIPEDATAPTR(pMaterial);
+    CustomEnvMapPipeMaterialData* pData = ENVMAPPIPEDATAPTR(pMaterial);
     if (!pData)
         return 0.0f;
 
     return pData->GetfEnvTransSclX();
 }
 
-float CCustomBuildingDNPipeline::GetFxEnvTransSclY(RpMaterial *pMaterial)
+float CCustomBuildingDNPipeline::GetFxEnvTransSclY(RpMaterial* pMaterial)
 {
-    CustomEnvMapPipeMaterialData *pData = ENVMAPPIPEDATAPTR(pMaterial);
+    CustomEnvMapPipeMaterialData* pData = ENVMAPPIPEDATAPTR(pMaterial);
     if (!pData)
         return 0.0f;
 
     return pData->GetfEnvTransSclY();
 }
 
-void CCustomBuildingDNPipeline::SetFxEnvShininess(RpMaterial *pMaterial, float envShininess)
+void CCustomBuildingDNPipeline::SetFxEnvShininess(RpMaterial* pMaterial, float envShininess)
 {
-    CustomEnvMapPipeMaterialData *pData =
-        CCustomCarEnvMapPipeline::DuplicateCustomEnvMapPipeMaterialData(ENVMAPPIPEDATAPTRPTR(pMaterial));
+    CustomEnvMapPipeMaterialData* pData = CCustomCarEnvMapPipeline::DuplicateCustomEnvMapPipeMaterialData(ENVMAPPIPEDATAPTRPTR(pMaterial));
     if (pData)
         pData->SetfShininess(envShininess);
 }
 
-float CCustomBuildingDNPipeline::GetFxEnvShininess(RpMaterial *pMaterial)
+float CCustomBuildingDNPipeline::GetFxEnvShininess(RpMaterial* pMaterial)
 {
-    CustomEnvMapPipeMaterialData *pData = ENVMAPPIPEDATAPTR(pMaterial);
+    CustomEnvMapPipeMaterialData* pData = ENVMAPPIPEDATAPTR(pMaterial);
     if (!pData)
         return 0.0f;
 
@@ -723,7 +705,7 @@ RwBool CCustomBuildingDNPipeline::CreatePipe()
     return TRUE;
 }
 
-RpMaterial *CCustomBuildingDNPipeline::CustomPipeMaterialSetup(RpMaterial *pMaterial, void *__unused__)
+RpMaterial* CCustomBuildingDNPipeline::CustomPipeMaterialSetup(RpMaterial* pMaterial, void* __unused__)
 {
     CBMATFX_SET_PASS_CFG(pMaterial, 0);
 
@@ -744,9 +726,9 @@ RpMaterial *CCustomBuildingDNPipeline::CustomPipeMaterialSetup(RpMaterial *pMate
     return pMaterial;
 }
 
-RpAtomic *CCustomBuildingDNPipeline::CustomPipeAtomicSetup(RpAtomic *pAtomic)
+RpAtomic* CCustomBuildingDNPipeline::CustomPipeAtomicSetup(RpAtomic* pAtomic)
 {
-    RpGeometry *pGeometry = RpAtomicGetGeometry(pAtomic);
+    RpGeometry* pGeometry = RpAtomicGetGeometry(pAtomic);
 
     RpGeometryForAllMaterials(pGeometry, CustomPipeMaterialSetup, NULL);
     RpD3D9GeometrySetUsageFlags(pGeometry, rpD3D9GEOMETRYUSAGE_DYNAMICPRELIT);
@@ -757,7 +739,7 @@ RpAtomic *CCustomBuildingDNPipeline::CustomPipeAtomicSetup(RpAtomic *pAtomic)
 }
 
 // takes a share of the atomics each frame, chosen by their address, or them all at once when the balance moved further
-void nvc(RpAtomic *pAtomic, RwBool bForce)
+void nvc(RpAtomic* pAtomic, RwBool bForce)
 {
     if (pAtomic == NULL || CCustomBuildingDNPipeline::ObjPipeline != pAtomic->pipeline)
         return;
@@ -767,21 +749,21 @@ void nvc(RpAtomic *pAtomic, RwBool bForce)
 
     if (fDifference > 0.01f || bForce)
     {
-        if ((((uint32)pAtomic / sizeof(RpAtomic)) & 0xF) == CCustomBuildingDNPipeline::m_bCameraChange ||
-            CCustomBuildingDNPipeline::m_AtmDNWorkingIndex || bForce || fDifference > 0.3f)
+        if ((((uint32)pAtomic / sizeof(RpAtomic)) & 0xF) == CCustomBuildingDNPipeline::m_bCameraChange || CCustomBuildingDNPipeline::m_AtmDNWorkingIndex || bForce ||
+            fDifference > 0.3f)
             UpdateAtomicPrelitColours(pAtomic, CCustomBuildingDNPipeline::m_fDNBalanceParam);
     }
 }
 
 // calls nvc for each atomic
-static RpAtomic *nvcCB(RpAtomic *pAtomic, void *pData)
+static RpAtomic* nvcCB(RpAtomic* pAtomic, void* pData)
 {
-    nvc(pAtomic, *(RwBool *)pData);
+    nvc(pAtomic, *(RwBool*)pData);
     return pAtomic;
 }
 
 // nvc: the clump's version
-void nvcClump(RpClump *pClump, RwBool bForce)
+void nvcClump(RpClump* pClump, RwBool bForce)
 {
     RpClumpForAllAtomics(pClump, nvcCB, &bForce);
 }
@@ -791,12 +773,11 @@ RwBool CCustomBuildingDNPipeline::ExtraVertColourPluginAttach()
     ms_extraVertColourPluginOffset = -1;
 
     ms_extraVertColourPluginOffset =
-        RpGeometryRegisterPlugin(sizeof(CDNGeomExtension), rwID_EXTRAVERTCOLOURPLUGIN,
-                                 pluginExtraVertColourConstructorCB, pluginExtraVertColourDestructorCB, NULL);
+        RpGeometryRegisterPlugin(sizeof(CDNGeomExtension), rwID_EXTRAVERTCOLOURPLUGIN, pluginExtraVertColourConstructorCB, pluginExtraVertColourDestructorCB, NULL);
     if (ms_extraVertColourPluginOffset != -1)
     {
-        if (RpGeometryRegisterPluginStream(rwID_EXTRAVERTCOLOURPLUGIN, pluginExtraVertColourStreamReadCB,
-                                           pluginExtraVertColourStreamWriteCB, pluginExtraVertColourStreamGetSizeCB) < 0)
+        if (RpGeometryRegisterPluginStream(rwID_EXTRAVERTCOLOURPLUGIN, pluginExtraVertColourStreamReadCB, pluginExtraVertColourStreamWriteCB,
+                                           pluginExtraVertColourStreamGetSizeCB) < 0)
             ms_extraVertColourPluginOffset = -1;
     }
 

@@ -1,8 +1,9 @@
 // Partial: declarations are added as decompiled units need them.
 #pragma once
 
-#include "../Core/dma.h"
 #include <windows.h>
+
+#include "../Core/dma.h"
 
 // Android's OALSource. Here the calls go through IDirectSoundBuffer's vtable slots (GetStatus, GetVolume, SetVolume,
 // Stop, AddRef, Release), with its volumes in hundredths of a decibel
@@ -20,7 +21,7 @@ enum AE_FADE_STATE
 
 typedef struct
 {
-    IDirectSoundBuffer *oalSource;
+    IDirectSoundBuffer* oalSource;
     float startVol;
     float finishVol;
     float volDiff;
@@ -34,7 +35,7 @@ typedef struct
 class CAESmoothFadeThread
 {
     HANDLE m_Thread;
-    DWORD unk_4;  // the thread's id, from CreateThread; not in Android
+    DWORD unk_4; // the thread's id, from CreateThread; not in Android
     FadeRequest m_fadeRequests[MAX_SMOOTH_FADE_REQUESTS];
     bool m_bInitialised;
     bool m_bActive;
@@ -52,12 +53,15 @@ public:
     void WaitForExit();
     void Start();
     void Stop();
-    bool RequestFade(IDirectSoundBuffer *oalSource, float finishVolume, Int16 duration, bool shouldStop);
-    void CancelFade(IDirectSoundBuffer *oalSource);
-    void SetBufferVolume(IDirectSoundBuffer *oalSource, float volume);
+    bool RequestFade(IDirectSoundBuffer* oalSource, float finishVolume, Int16 duration, bool shouldStop);
+    void CancelFade(IDirectSoundBuffer* oalSource);
+    void SetBufferVolume(IDirectSoundBuffer* oalSource, float volume);
     void Enable();
     void Disable();
-    void SetSmoothFadeLimit(int nSmoothFades) { m_nSmoothFades = nSmoothFades; }
+    void SetSmoothFadeLimit(int nSmoothFades)
+    {
+        m_nSmoothFades = nSmoothFades;
+    }
     uint64 GetTimeInMilliseconds();
 
 private:

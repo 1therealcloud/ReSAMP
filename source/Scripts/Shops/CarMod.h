@@ -8,13 +8,13 @@ class CVehicle;
 // the events of sa-mp's opcode 09c6, which its carmod1 raises at every point the shop changes the car
 enum eCarModEvent
 {
-    CARMOD_EVENT_PAINTJOB = 1,  // param1: the paintjob, -1 for none
-    CARMOD_EVENT_COMPONENT,     // param1: the upgrade model bought
-    CARMOD_EVENT_COLOURS,       // param1, param2: the car's two colours
-    CARMOD_EVENT_SHOP,          // param1: 1 entering the shop, 0 leaving; param2: the shop's area
+    CARMOD_EVENT_PAINTJOB = 1, // param1: the paintjob, -1 for none
+    CARMOD_EVENT_COMPONENT,    // param1: the upgrade model bought
+    CARMOD_EVENT_COLOURS,      // param1, param2: the car's two colours
+    CARMOD_EVENT_SHOP,         // param1: 1 entering the shop, 0 leaving; param2: the shop's area
 };
 
-typedef void (*CarModEventHandler)(eCarModEvent Event, CVehicle *pVehicle, int32 Param1, int32 Param2);
+typedef void (*CarModEventHandler)(eCarModEvent Event, CVehicle* pVehicle, int32 Param1, int32 Param2);
 
 class CCarMod : public CBrain
 {
@@ -32,7 +32,7 @@ class CCarMod : public CBrain
     int m_Stage;
     int m_Step;
     // 10431, refetched every frame as the script does
-    CVehicle *m_pCar;
+    CVehicle* m_pCar;
     // 10428-10430 and which garage (10483-10485), for putting the car back outside
     CVector m_ExitPos;
     int m_Garage;
@@ -106,7 +106,7 @@ class CCarMod : public CBrain
     int32 m_ModModel;
     int32 m_CurrentMod;
 
-    bool DetectGarage(int Garage, CPed *pPlayerPed);
+    bool DetectGarage(int Garage, CPed* pPlayerPed);
     void EnterGarage(int Garage);
     void SetUpCameras();
 
@@ -126,13 +126,13 @@ class CCarMod : public CBrain
     void CleanUp();
 
     int MenuY(int Language1Y, int OtherY) const;
-    void SetCamera(const CVector *pCam);
+    void SetCamera(const CVector* pCam);
     void Buy();
 
 public:
     // sa-mp's network layer hooks this: every change the shop makes to the car goes through CommitEvent
     static CarModEventHandler ms_EventHandler;
-    static void CommitEvent(eCarModEvent Event, CVehicle *pVehicle, int32 Param1, int32 Param2);
+    static void CommitEvent(eCarModEvent Event, CVehicle* pVehicle, int32 Param1, int32 Param2);
 
     // main.scm's trigger: starts the brain while a mod garage is open, then ticks it
     static void Update();

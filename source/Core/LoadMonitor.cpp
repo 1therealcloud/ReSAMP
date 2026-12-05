@@ -1,9 +1,11 @@
 #include "LoadMonitor.h"
-#include "Timer.h"
-#include "player.h"
+
 #include "../Maths/Maths.h"
 #include "../Peds/PlayerPed.h"
 #include "../Vehicles/Vehicle.h"
+#include "Timer.h"
+#include "player.h"
+
 #include <string.h>
 
 CLoadMonitor g_LoadMonitor;
@@ -34,9 +36,7 @@ CLoadMonitor::CLoadMonitor()
     m_VarConsoleDisplayType = eNone;
 }
 
-CLoadMonitor::~CLoadMonitor()
-{
-}
+CLoadMonitor::~CLoadMonitor() {}
 
 void CLoadMonitor::BeginFrame()
 {
@@ -56,14 +56,12 @@ void CLoadMonitor::EndTimer(ELoadType type)
     m_iCyclesThisFrame[type] += CTimer::GetCurrentTimeInCycles() - m_iStartTimes[type];
 }
 
-void CLoadMonitor::Render()
-{
-}
+void CLoadMonitor::Render() {}
 
 void CLoadMonitor::EndFrame()
 {
     int t;
-    CPlayerPed *ped = FindPlayerPed();
+    CPlayerPed* ped = FindPlayerPed();
     CVector movevec;
     float movespeed;
 

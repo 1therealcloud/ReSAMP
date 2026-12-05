@@ -30,7 +30,7 @@ class CVideoPoker : public CObjectBrain
     // the first game frame has run, so quitting has something to undo
     bool m_bStarted;
 
-    bool IsPlayerAtMachine(CPed *pPlayerPed);
+    bool IsPlayerAtMachine(CPed* pPlayerPed);
     void Play();
     void Quit();
     void Draw();
@@ -44,9 +44,9 @@ class CVideoPoker : public CObjectBrain
 
 public:
     static void Register();
-    static CObjectBrain *Create(CObject *pObject);
+    static CObjectBrain* Create(CObject* pObject);
 
-    CVideoPoker(CObject *pObject);
+    CVideoPoker(CObject* pObject);
     virtual ~CVideoPoker();
     virtual bool Process();
 };

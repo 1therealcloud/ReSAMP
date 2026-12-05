@@ -12,11 +12,11 @@ public:
     static char ms_aTextBuffer[15][80];
     static int16 ms_nCurrentTextLine;
     static void DebugInitTextBuffer();
-    static void DebugAddText(const char *pText);
+    static void DebugAddText(const char* pText);
     static void DebugDisplayTextBuffer();
-    static void DebugMessage(const char *, ...);
-    static void DebugString(const char *, int32, int32);
-    static void DebugSystemError(const char *, int32);
+    static void DebugMessage(const char*, ...);
+    static void DebugString(const char*, int32, int32);
+    static void DebugSystemError(const char*, int32);
     static void DebugLine2D(float, float, float, float, int32, int32);
     static void DebugCircle2D(float, float, float, float, int32);
     // Declarations only. Neither PC nor libGTASA has either overload's code or a call to it (libGTASA has no symbol
@@ -25,14 +25,14 @@ public:
     // and every later function moved 0x10), and the original has none. The code-less functions that draw with them
     // (CRange2D/CRange3D::DebugShowRange, CPathFind::CheckGrid and Shutdown, CGlass::Update) call them in dead blocks
     static void DebugLine3D(float, float, float, float, float, float, UInt32, UInt32);
-    static void DebugLine3D(const CVector &, const CVector &, UInt32, UInt32);
+    static void DebugLine3D(const CVector&, const CVector&, UInt32, UInt32);
     static void RenderTheDebugLines();
     static void RenderTheDebugSpheres();
     static void RenderDebugSphere3D(float, float, float, float);
     static void RenderDebugSphere3DWithFaceTex(float, float, float, float);
     static void RenderTheDebugPolys();
     static void DebugPoly(float, float, float, float, float, float, float, float, float, UInt8, UInt8, UInt8, bool);
-    static void PrintToScreenCoors(char *, Int16, Int16);
+    static void PrintToScreenCoors(char*, Int16, Int16);
     static void PrintBufferedStringsToScreen();
     static void Open();
     static void Close();
@@ -40,8 +40,8 @@ public:
 };
 
 void SetupExceptionHandler();
-uint32 *GetReturnAddress();
-uint32 *GetStackPointer();
+uint32* GetReturnAddress();
+uint32* GetStackPointer();
 
 // Android has char gString[352], but here the next label is 356 bytes on, so the size is left out
 extern char gString[];

@@ -1,19 +1,16 @@
 #include "label.h"
-#include "DXUT/fontrender.h"
-#include "DXUT/guibase.h"
+
 #include "../Core/Camera.h"
 #include "../Core/World.h"
 #include "../Maths/Vector.h"
+#include "DXUT/fontrender.h"
+#include "DXUT/guibase.h"
 
-CLabel *pLabel;
+CLabel* pLabel;
 
-CLabel::CLabel()
-{
-}
+CLabel::CLabel() {}
 
-CLabel::~CLabel()
-{
-}
+CLabel::~CLabel() {}
 
 BOOL CLabel::HasLineOfSight(float x, float y, float z)
 {
@@ -21,15 +18,11 @@ BOOL CLabel::HasLineOfSight(float x, float y, float z)
     return CWorld::GetIsLineOfSightClear(TheCamera.GetPosition(), target, true, false, false, true, false, true, false);
 }
 
-void CLabel::Begin()
-{
-}
+void CLabel::Begin() {}
 
-void CLabel::End()
-{
-}
+void CLabel::End() {}
 
-void CLabel::Draw(const CVector *position, const char *text, DWORD color, BOOL shadow, BOOL testLOS)
+void CLabel::Draw(const CVector* position, const char* text, DWORD color, BOOL shadow, BOOL testLOS)
 {
     if (testLOS && !HasLineOfSight(position->x, position->y, position->z))
         return;

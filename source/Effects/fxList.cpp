@@ -8,9 +8,7 @@ ListItem_c::ListItem_c()
     m_next = NULL;
 }
 
-ListItem_c::~ListItem_c()
-{
-}
+ListItem_c::~ListItem_c() {}
 
 List_c::List_c()
 {
@@ -19,13 +17,11 @@ List_c::List_c()
     m_numItems = 0;
 }
 
-List_c::~List_c()
-{
-}
+List_c::~List_c() {}
 
-int32 List_c::AddItem(ListItem_c *item)
+int32 List_c::AddItem(ListItem_c* item)
 {
-    ListItem_c *headItem = m_head;
+    ListItem_c* headItem = m_head;
 
     m_head = item;
     item->m_prev = NULL;
@@ -39,10 +35,10 @@ int32 List_c::AddItem(ListItem_c *item)
     return m_numItems++;
 }
 
-int32 List_c::RemoveItem(ListItem_c *item)
+int32 List_c::RemoveItem(ListItem_c* item)
 {
-    ListItem_c *nextItem = item->m_next;
-    ListItem_c *prevItem = item->m_prev;
+    ListItem_c* nextItem = item->m_next;
+    ListItem_c* prevItem = item->m_prev;
 
     if (nextItem)
         nextItem->m_prev = prevItem;
@@ -57,9 +53,9 @@ int32 List_c::RemoveItem(ListItem_c *item)
     return m_numItems--;
 }
 
-ListItem_c *List_c::RemoveHead()
+ListItem_c* List_c::RemoveHead()
 {
-    ListItem_c *returnPtr = NULL;
+    ListItem_c* returnPtr = NULL;
 
     if (m_head)
     {
@@ -99,9 +95,9 @@ int32 List_c::GetNumItems()
     return m_numItems;
 }
 
-int32 List_c::AppendItem(ListItem_c *item)
+int32 List_c::AppendItem(ListItem_c* item)
 {
-    ListItem_c *tailItem = m_tail;
+    ListItem_c* tailItem = m_tail;
 
     m_tail = item;
     item->m_prev = tailItem;
@@ -115,16 +111,16 @@ int32 List_c::AppendItem(ListItem_c *item)
     return m_numItems++;
 }
 
-int32 List_c::InsertAfterItem(ListItem_c *item, ListItem_c *here)
+int32 List_c::InsertAfterItem(ListItem_c* item, ListItem_c* here)
 {
-    ListItem_c *itemPtr = m_head;
+    ListItem_c* itemPtr = m_head;
 
     while (itemPtr != NULL && here != itemPtr)
         itemPtr = itemPtr->m_next;
 
     if (itemPtr)
     {
-        ListItem_c *nextItem = itemPtr->m_next;
+        ListItem_c* nextItem = itemPtr->m_next;
 
         itemPtr->m_next = item;
         item->m_prev = itemPtr;
@@ -139,16 +135,16 @@ int32 List_c::InsertAfterItem(ListItem_c *item, ListItem_c *here)
     return m_numItems++;
 }
 
-int32 List_c::InsertBeforeItem(ListItem_c *item, ListItem_c *here)
+int32 List_c::InsertBeforeItem(ListItem_c* item, ListItem_c* here)
 {
-    ListItem_c *itemPtr = m_head;
+    ListItem_c* itemPtr = m_head;
 
     while (itemPtr != NULL && here != itemPtr)
         itemPtr = itemPtr->m_next;
 
     if (itemPtr)
     {
-        ListItem_c *prevItem = itemPtr->m_prev;
+        ListItem_c* prevItem = itemPtr->m_prev;
 
         itemPtr->m_prev = item;
         item->m_prev = prevItem;
@@ -163,9 +159,9 @@ int32 List_c::InsertBeforeItem(ListItem_c *item, ListItem_c *here)
     return m_numItems++;
 }
 
-ListItem_c *List_c::RemoveTail()
+ListItem_c* List_c::RemoveTail()
 {
-    ListItem_c *returnPtr = m_tail;
+    ListItem_c* returnPtr = m_tail;
 
     if (returnPtr)
     {
@@ -180,21 +176,21 @@ ListItem_c *List_c::RemoveTail()
     return NULL;
 }
 
-ListItem_c *List_c::GetTail()
+ListItem_c* List_c::GetTail()
 {
     return m_tail;
 }
 
-ListItem_c *List_c::GetPrev(ListItem_c *item)
+ListItem_c* List_c::GetPrev(ListItem_c* item)
 {
     return item->m_prev;
 }
 
-ListItem_c *List_c::GetItemOffset(bool8 head, int32 offset)
+ListItem_c* List_c::GetItemOffset(bool8 head, int32 offset)
 {
     if (head)
     {
-        ListItem_c *itemPtr = m_head;
+        ListItem_c* itemPtr = m_head;
         for (int32 i = 0; i < offset; i++)
         {
             if (itemPtr == NULL)
@@ -205,7 +201,7 @@ ListItem_c *List_c::GetItemOffset(bool8 head, int32 offset)
     }
     else
     {
-        ListItem_c *itemPtr = m_tail;
+        ListItem_c* itemPtr = m_tail;
         for (int32 i = 0; i < offset; i++)
         {
             if (itemPtr == NULL)

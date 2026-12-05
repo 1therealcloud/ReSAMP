@@ -1,14 +1,15 @@
 // camera.h ahead of handlingMgr.h (Automobile.h's)
-#include "../Core/Camera.h"
 #include "door.h"
-#include "Automobile.h"
-#include "../ModelInfo/VehicleModelInfo.h"
-#include "Vehicle.h"
+
+#include "../Core/Camera.h"
 #include "../Core/General.h"
+#include "../Core/ModelIds.h"
 #include "../Core/Timer.h"
 #include "../Maths/Maths.h"
 #include "../Maths/matrix.h"
-#include "../Core/ModelIds.h"
+#include "../ModelInfo/VehicleModelInfo.h"
+#include "Automobile.h"
+#include "Vehicle.h"
 
 float CDoor::DOOR_SPEED_MAX_CAPPED = 0.5f;
 float CBouncingPanel::BOUNCE_SPRING_DAMP_MULT = 0.95f;
@@ -34,7 +35,7 @@ static const float DOOR_SPEED_MAX_CAPPED_FIRETRUCK = 0.05f;
 static const float DOOR_SPRING_RATE_FIRETRUCK = 0.01f;
 static const float DOOR_SLAM_SHUT_SPEED = 0.1f;
 
-bool CDoor::Process(CVehicle *pVehicle, CVector &vecOldMoveSpeed, CVector &vecOldTurnSpeed, CVector &vecOffset)
+bool CDoor::Process(CVehicle* pVehicle, CVector& vecOldMoveSpeed, CVector& vecOldTurnSpeed, CVector& vecOffset)
 {
     CVector vecVelocity = pVehicle->GetSpeed(vecOffset);
     CVector vecOldVelocity = CrossProduct(vecOldTurnSpeed, vecOffset) + vecOldMoveSpeed;
@@ -52,24 +53,24 @@ bool CDoor::Process(CVehicle *pVehicle, CVector &vecOldMoveSpeed, CVector &vecOl
     uint8 nDirn = m_nDirn & DOOR_DIRN_MASK;
     switch (nDirn)
     {
-    case DOOR_DIRN_POS_X:
-        vecDirn.x = 1.0f;
-        break;
-    case DOOR_DIRN_NEG_X:
-        vecDirn.x = -1.0f;
-        break;
-    case DOOR_DIRN_POS_Y:
-        vecDirn.y = 1.0f;
-        break;
-    case DOOR_DIRN_NEG_Y:
-        vecDirn.y = -1.0f;
-        break;
-    case DOOR_DIRN_POS_Z:
-        vecDirn.z = 1.0f;
-        break;
-    case DOOR_DIRN_NEG_Z:
-        vecDirn.z = -1.0f;
-        break;
+        case DOOR_DIRN_POS_X:
+            vecDirn.x = 1.0f;
+            break;
+        case DOOR_DIRN_NEG_X:
+            vecDirn.x = -1.0f;
+            break;
+        case DOOR_DIRN_POS_Y:
+            vecDirn.y = 1.0f;
+            break;
+        case DOOR_DIRN_NEG_Y:
+            vecDirn.y = -1.0f;
+            break;
+        case DOOR_DIRN_POS_Z:
+            vecDirn.z = 1.0f;
+            break;
+        case DOOR_DIRN_NEG_Z:
+            vecDirn.z = -1.0f;
+            break;
     }
 
     float fSin = CMaths::Sin(m_fAngle);
@@ -78,20 +79,19 @@ bool CDoor::Process(CVehicle *pVehicle, CVector &vecOldMoveSpeed, CVector &vecOl
 
     switch (m_nAxis)
     {
-    case DOOR_AXIS_Z:
-        vecDirn = CVector(fCos * vecDirn.x - fSin * vecDirn.y, fSin * vecDirn.x + fCos * vecDirn.y, vecDirn.z);
-        fAngVel = CrossProduct(vecAcceleration, vecDirn).z;
-        break;
-    case DOOR_AXIS_X:
-        vecDirn = CVector(vecDirn.x, fCos * vecDirn.y - fSin * vecDirn.z, fSin * vecDirn.y + fCos * vecDirn.z);
-        fAngVel = CrossProduct(vecAcceleration, vecDirn).x;
-        break;
+        case DOOR_AXIS_Z:
+            vecDirn = CVector(fCos * vecDirn.x - fSin * vecDirn.y, fSin * vecDirn.x + fCos * vecDirn.y, vecDirn.z);
+            fAngVel = CrossProduct(vecAcceleration, vecDirn).z;
+            break;
+        case DOOR_AXIS_X:
+            vecDirn = CVector(vecDirn.x, fCos * vecDirn.y - fSin * vecDirn.z, fSin * vecDirn.y + fCos * vecDirn.z);
+            fAngVel = CrossProduct(vecAcceleration, vecDirn).x;
+            break;
     }
 
     if (m_nDirn & DOOR_FLAG_SPRING)
     {
-        if (TheCamera.m_WideScreenOn ||
-            (pVehicle->GetBaseVehicleType() == VEHICLE_TYPE_CAR && ((CAutomobile *)pVehicle)->nNoOfContactWheels == 0))
+        if (TheCamera.m_WideScreenOn || (pVehicle->GetBaseVehicleType() == VEHICLE_TYPE_CAR && ((CAutomobile*)pVehicle)->nNoOfContactWheels == 0))
             m_fAngVel = (fAngVel * DOOR_APPLY_RATE_CHASSIS_CUTSCENE) + m_fAngVel;
         else
             m_fAngVel = (fAngVel * DOOR_APPLY_RATE_CHASSIS) + m_fAngVel;
@@ -105,8 +105,7 @@ bool CDoor::Process(CVehicle *pVehicle, CVector &vecOldMoveSpeed, CVector &vecOl
     if (m_nDirn & DOOR_FLAG_SPRING)
     {
         float fRate = DOOR_DAMP_RATE_CHASSIS;
-        if (TheCamera.m_WideScreenOn ||
-            (pVehicle->GetBaseVehicleType() == VEHICLE_TYPE_CAR && ((CAutomobile *)pVehicle)->nNoOfContactWheels == 0))
+        if (TheCamera.m_WideScreenOn || (pVehicle->GetBaseVehicleType() == VEHICLE_TYPE_CAR && ((CAutomobile*)pVehicle)->nNoOfContactWheels == 0))
             fRate = DOOR_DAMP_RATE_CHASSIS_CUTSCENE;
         m_fAngVel *= CMaths::Pow(fRate, CTimer::GetTimeStep());
         m_fAngVel -= m_fAngle * DOOR_SPRING_RATE_CHASSIS * CTimer::GetTimeStep();
@@ -172,7 +171,7 @@ bool CDoor::Process(CVehicle *pVehicle, CVector &vecOldMoveSpeed, CVector &vecOl
     return false;
 }
 
-bool CDoor::ProcessImpact(CVehicle *pVehicle, CVector &vecOldMoveSpeed, CVector &vecOldTurnSpeed, CVector &vecOffset)
+bool CDoor::ProcessImpact(CVehicle* pVehicle, CVector& vecOldMoveSpeed, CVector& vecOldTurnSpeed, CVector& vecOffset)
 {
     CVector vecVelocity = pVehicle->GetSpeed(vecOffset);
     CVector vecOldVelocity = CrossProduct(vecOldTurnSpeed, vecOffset) + vecOldMoveSpeed;
@@ -185,35 +184,35 @@ bool CDoor::ProcessImpact(CVehicle *pVehicle, CVector &vecOldMoveSpeed, CVector 
     uint8 nDirn = m_nDirn & DOOR_DIRN_MASK;
     switch (nDirn)
     {
-    case DOOR_DIRN_POS_X:
-        vecDirection = pVehicle->GetMatrix().GetRight();
-        break;
-    case DOOR_DIRN_NEG_X:
-        vecDirection = -pVehicle->GetMatrix().GetRight();
-        break;
-    case DOOR_DIRN_POS_Y:
-        vecDirection = pVehicle->GetMatrix().GetForward();
-        break;
-    case DOOR_DIRN_NEG_Y:
-        vecDirection = -pVehicle->GetMatrix().GetForward();
-        break;
-    case DOOR_DIRN_POS_Z:
-        vecDirection = pVehicle->GetMatrix().GetUp();
-        break;
-    case DOOR_DIRN_NEG_Z:
-        vecDirection = -pVehicle->GetMatrix().GetUp();
-        break;
+        case DOOR_DIRN_POS_X:
+            vecDirection = pVehicle->GetMatrix().GetRight();
+            break;
+        case DOOR_DIRN_NEG_X:
+            vecDirection = -pVehicle->GetMatrix().GetRight();
+            break;
+        case DOOR_DIRN_POS_Y:
+            vecDirection = pVehicle->GetMatrix().GetForward();
+            break;
+        case DOOR_DIRN_NEG_Y:
+            vecDirection = -pVehicle->GetMatrix().GetForward();
+            break;
+        case DOOR_DIRN_POS_Z:
+            vecDirection = pVehicle->GetMatrix().GetUp();
+            break;
+        case DOOR_DIRN_NEG_Z:
+            vecDirection = -pVehicle->GetMatrix().GetUp();
+            break;
     }
 
     float fAngVel;
     switch (m_nAxis)
     {
-    case DOOR_AXIS_Z:
-        fAngVel = CrossProduct(vecAcceleration, vecDirection).z;
-        break;
-    case DOOR_AXIS_X:
-        fAngVel = CrossProduct(vecAcceleration, vecDirection).x;
-        break;
+        case DOOR_AXIS_Z:
+            fAngVel = CrossProduct(vecAcceleration, vecDirection).z;
+            break;
+        case DOOR_AXIS_X:
+            fAngVel = CrossProduct(vecAcceleration, vecDirection).x;
+            break;
     }
 
     // a function-local static (L254)
@@ -350,8 +349,7 @@ void CBouncingPanel::SetPanel(int16 nIndex, int16 nAxis, float fMult)
     m_vecBounceTurnSpeed = CVector(0.0f, 0.0f, 0.0f);
 }
 
-void CBouncingPanel::ProcessPanel(CVehicle *pVehicle, RwFrame *pNode, CVector vecOldMoveSpeed, CVector vecOldTurnSpeed,
-                                  float fReturnMult, float fDampMult)
+void CBouncingPanel::ProcessPanel(CVehicle* pVehicle, RwFrame* pNode, CVector vecOldMoveSpeed, CVector vecOldTurnSpeed, float fReturnMult, float fDampMult)
 {
     CMatrix matrix(RwFrameGetMatrix(pNode), false);
     CVector vecOffset = Multiply3x3(pVehicle->GetMatrix(), matrix.GetTranslate());
@@ -365,29 +363,23 @@ void CBouncingPanel::ProcessPanel(CVehicle *pVehicle, RwFrame *pNode, CVector ve
 
     if (m_nBounceAxis == 0)
     {
-        fLimit = m_fBounceApplyMult *
-                 MIN(BOUNCE_VEL_CHANGE_LIMIT, MAX(-BOUNCE_VEL_CHANGE_LIMIT, vecAccel.z));
+        fLimit = m_fBounceApplyMult * MIN(BOUNCE_VEL_CHANGE_LIMIT, MAX(-BOUNCE_VEL_CHANGE_LIMIT, vecAccel.z));
         m_vecBounceTurnSpeed.y += fLimit;
-        fLimit = m_fBounceApplyMult *
-                 MIN(BOUNCE_VEL_CHANGE_LIMIT, MAX(-BOUNCE_VEL_CHANGE_LIMIT, vecAccel.y));
+        fLimit = m_fBounceApplyMult * MIN(BOUNCE_VEL_CHANGE_LIMIT, MAX(-BOUNCE_VEL_CHANGE_LIMIT, vecAccel.y));
         m_vecBounceTurnSpeed.z += fLimit;
     }
     else if (m_nBounceAxis == 1)
     {
-        fLimit = m_fBounceApplyMult *
-                 MIN(BOUNCE_VEL_CHANGE_LIMIT, MAX(-BOUNCE_VEL_CHANGE_LIMIT, vecAccel.z));
+        fLimit = m_fBounceApplyMult * MIN(BOUNCE_VEL_CHANGE_LIMIT, MAX(-BOUNCE_VEL_CHANGE_LIMIT, vecAccel.z));
         m_vecBounceTurnSpeed.x += fLimit;
-        fLimit = m_fBounceApplyMult *
-                 MIN(BOUNCE_VEL_CHANGE_LIMIT, MAX(-BOUNCE_VEL_CHANGE_LIMIT, vecAccel.y));
+        fLimit = m_fBounceApplyMult * MIN(BOUNCE_VEL_CHANGE_LIMIT, MAX(-BOUNCE_VEL_CHANGE_LIMIT, vecAccel.y));
         m_vecBounceTurnSpeed.z += fLimit;
     }
     else if (m_nBounceAxis == 2)
     {
-        fLimit = m_fBounceApplyMult *
-                 MIN(BOUNCE_VEL_CHANGE_LIMIT, MAX(-BOUNCE_VEL_CHANGE_LIMIT, vecAccel.y));
+        fLimit = m_fBounceApplyMult * MIN(BOUNCE_VEL_CHANGE_LIMIT, MAX(-BOUNCE_VEL_CHANGE_LIMIT, vecAccel.y));
         m_vecBounceTurnSpeed.x += fLimit;
-        fLimit = m_fBounceApplyMult *
-                 MIN(BOUNCE_VEL_CHANGE_LIMIT, MAX(-BOUNCE_VEL_CHANGE_LIMIT, vecAccel.x));
+        fLimit = m_fBounceApplyMult * MIN(BOUNCE_VEL_CHANGE_LIMIT, MAX(-BOUNCE_VEL_CHANGE_LIMIT, vecAccel.x));
         m_vecBounceTurnSpeed.y += fLimit;
     }
 

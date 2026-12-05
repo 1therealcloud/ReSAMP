@@ -273,11 +273,12 @@ class SurfaceInfos_c
     // NUM_SURFACE_TYPES (179) on PC, where Android has 209: the original has CTimeCycle's .bss from
     // g_surfaceInfos + 0x8f8 (b79e30), and 0x90 + 179 * 12 is 0x8f4
     SurfaceInfo_t m_surfaceInfos[NUM_SURFACE_TYPES];
+
 public:
     SurfaceInfos_c();
     ~SurfaceInfos_c();
     void Init();
-    uint32 GetSurfaceIdFromName(char *surfaceName);
+    uint32 GetSurfaceIdFromName(char* surfaceName);
     int32 GetAdhesionGroup(uint32 surfaceId);
     float GetTyreGrip(uint32 surfaceId);
     float GetWetMultiplier(uint32 surfaceId);
@@ -322,12 +323,12 @@ public:
     bool8 IsAudioMetal(uint32 surfaceId);
     bool8 IsAudioLongGrass(uint32 surfaceId);
     bool8 IsAudioTile(uint32 surfaceId);
-    float GetAdhesiveLimit(CColPoint &colPoint);
+    float GetAdhesiveLimit(CColPoint& colPoint);
+
 private:
     void LoadAdhesiveLimits();
     void LoadSurfaceInfos();
     void LoadSurfaceAudioInfos();
 };
-
 
 extern SurfaceInfos_c g_surfaceInfos;

@@ -1,7 +1,9 @@
 #include "Accident.h"
+
 #include "../Peds/Ped.h"
 // the original's file works out Camera.h and handlingMgr.h's constants at startup (84ea60-84eb00, #383)
 #include "../Vehicles/handlingMgr.h"
+
 #include <float.h>
 
 // An accident is free for a medic while its injured ped is still there, nobody is dealing with it, it hasn't been
@@ -21,11 +23,9 @@ CAccidentManager::CAccidentManager()
     }
 }
 
-CAccidentManager::~CAccidentManager()
-{
-}
+CAccidentManager::~CAccidentManager() {}
 
-void CAccidentManager::ReportAccident(CPed *pInjuredPed)
+void CAccidentManager::ReportAccident(CPed* pInjuredPed)
 {
     if (pInjuredPed->GetCharCreatedBy() == MISSION_CHAR)
         return;
@@ -42,11 +42,11 @@ void CAccidentManager::ReportAccident(CPed *pInjuredPed)
     }
     if (iFreeSlot != -1)
     {
-        CAccident &accident = m_accidents[iFreeSlot];
+        CAccident& accident = m_accidents[iFreeSlot];
         accident.m_pInjuredPed = pInjuredPed;
         accident.m_bBeingDealtWith = false;
         accident.m_bHealed = false;
-        pInjuredPed->RegisterReference((CEntity **)&accident.m_pInjuredPed);
+        pInjuredPed->RegisterReference((CEntity**)&accident.m_pInjuredPed);
     }
 }
 
@@ -56,7 +56,7 @@ int CAccidentManager::ComputeNoOfFreeAccidents() const
     int iNoOfFreeAccidents = 0;
     while (i < MAX_NUM_ACCIDENTS)
     {
-        const CAccident &accident = m_accidents[i];
+        const CAccident& accident = m_accidents[i];
         i++;
         if (accident.IsFree())
             iNoOfFreeAccidents++;
@@ -64,28 +64,27 @@ int CAccidentManager::ComputeNoOfFreeAccidents() const
     return iNoOfFreeAccidents;
 }
 
-CAccidentManager *GetAccidentManager()
+CAccidentManager* GetAccidentManager()
 {
-    static CAccidentManager *spAccidentManager = NULL;
+    static CAccidentManager* spAccidentManager = NULL;
     if (!spAccidentManager)
         spAccidentManager = new CAccidentManager;
     return spAccidentManager;
 }
 
-CAccident *CAccidentManager::GetNearestFreeAccident(const CVector &vPos, bool bCorpseMustHaveHead)
+CAccident* CAccidentManager::GetNearestFreeAccident(const CVector& vPos, bool bCorpseMustHaveHead)
 {
     return GetNearestFreeAccidentExceptThisOne(vPos, NULL, bCorpseMustHaveHead);
 }
 
-CAccident *CAccidentManager::GetNearestFreeAccidentExceptThisOne(const CVector &vPos, CAccident *exclude,
-                                                                 bool bCorpseMustHaveHead)
+CAccident* CAccidentManager::GetNearestFreeAccidentExceptThisOne(const CVector& vPos, CAccident* exclude, bool bCorpseMustHaveHead)
 {
-    CAccident *pNearestAccident = NULL;
+    CAccident* pNearestAccident = NULL;
     float fMinDistSquared = FLT_MAX;
     int i = 0;
     while (i < MAX_NUM_ACCIDENTS)
     {
-        CAccident &accident = m_accidents[i];
+        CAccident& accident = m_accidents[i];
         i++;
         if (accident.IsFree())
         {

@@ -1,6 +1,6 @@
 #include "QuadTree.h"
 
-CPool<CQuadTreeNode, CQuadTreeNode> *CQuadTreeNode::ms_pQuadTreeNodePool;
+CPool<CQuadTreeNode, CQuadTreeNode>* CQuadTreeNode::ms_pQuadTreeNodePool;
 
 void CQuadTreeNode::InitPool()
 {
@@ -8,19 +8,17 @@ void CQuadTreeNode::InitPool()
         ms_pQuadTreeNodePool = new CPool<CQuadTreeNode, CQuadTreeNode>(NUM_QUADTREE_NODES, "QuadTreeNodes");
 }
 
-void *CQuadTreeNode::operator new(size_t nSize)
+void* CQuadTreeNode::operator new(size_t nSize)
 {
     return ms_pQuadTreeNodePool->New();
 }
 
-void CQuadTreeNode::operator delete(void *pVoid)
+void CQuadTreeNode::operator delete(void* pVoid)
 {
-    ms_pQuadTreeNodePool->Delete((CQuadTreeNode *)pVoid);
+    ms_pQuadTreeNodePool->Delete((CQuadTreeNode*)pVoid);
 }
 
-CQuadTreeNode::CQuadTreeNode(const CRect &bb, Int32 Depth)
-    : m_rect(bb),
-      m_Depth(Depth)
+CQuadTreeNode::CQuadTreeNode(const CRect& bb, Int32 Depth) : m_rect(bb), m_Depth(Depth)
 {
     for (Int32 i = 0; i < NUM_CHILDREN; i++)
         mp_Children[i] = NULL;
@@ -35,9 +33,9 @@ CQuadTreeNode::~CQuadTreeNode()
     }
 }
 
-void CQuadTreeNode::GetAll(CPtrListSingleLink &Matches)
+void CQuadTreeNode::GetAll(CPtrListSingleLink& Matches)
 {
-    CPtrNode *p_LinkNode = m_DataItems.GetHeadPtr();
+    CPtrNode* p_LinkNode = m_DataItems.GetHeadPtr();
 
     while (p_LinkNode)
     {
@@ -52,9 +50,9 @@ void CQuadTreeNode::GetAll(CPtrListSingleLink &Matches)
     }
 }
 
-void CQuadTreeNode::GetAllMatching(const CRect &bb, CPtrListSingleLink &Matches)
+void CQuadTreeNode::GetAllMatching(const CRect& bb, CPtrListSingleLink& Matches)
 {
-    CPtrNode *p_LinkNode = m_DataItems.GetHeadPtr();
+    CPtrNode* p_LinkNode = m_DataItems.GetHeadPtr();
 
     while (p_LinkNode)
     {
@@ -69,9 +67,9 @@ void CQuadTreeNode::GetAllMatching(const CRect &bb, CPtrListSingleLink &Matches)
     }
 }
 
-void CQuadTreeNode::GetAllMatching(const CVector2D &position, CPtrListSingleLink &matches)
+void CQuadTreeNode::GetAllMatching(const CVector2D& position, CPtrListSingleLink& matches)
 {
-    CPtrNode *p_LinkNode = m_DataItems.GetHeadPtr();
+    CPtrNode* p_LinkNode = m_DataItems.GetHeadPtr();
 
     while (p_LinkNode)
     {
@@ -84,9 +82,9 @@ void CQuadTreeNode::GetAllMatching(const CVector2D &position, CPtrListSingleLink
         mp_Children[ChildIndex]->GetAllMatching(position, matches);
 }
 
-void CQuadTreeNode::ForAllMatching(const CRect &bb, void (*fn)(const CRect &, void *))
+void CQuadTreeNode::ForAllMatching(const CRect& bb, void (*fn)(const CRect&, void*))
 {
-    CPtrNode *p_LinkNode = m_DataItems.GetHeadPtr();
+    CPtrNode* p_LinkNode = m_DataItems.GetHeadPtr();
 
     while (p_LinkNode)
     {
@@ -101,9 +99,9 @@ void CQuadTreeNode::ForAllMatching(const CRect &bb, void (*fn)(const CRect &, vo
     }
 }
 
-void CQuadTreeNode::ForAllMatching(const CVector2D &posn, void (*fn)(const CVector2D &, void *))
+void CQuadTreeNode::ForAllMatching(const CVector2D& posn, void (*fn)(const CVector2D&, void*))
 {
-    CPtrNode *p_LinkNode = m_DataItems.GetHeadPtr();
+    CPtrNode* p_LinkNode = m_DataItems.GetHeadPtr();
 
     while (p_LinkNode)
     {
@@ -116,12 +114,12 @@ void CQuadTreeNode::ForAllMatching(const CVector2D &posn, void (*fn)(const CVect
         mp_Children[ChildIndex]->ForAllMatching(posn, fn);
 }
 
-Int32 CQuadTreeNode::FindSector(const CRect &bb)
+Int32 CQuadTreeNode::FindSector(const CRect& bb)
 {
     float centreX = (m_rect.left + m_rect.right) * 0.5f;
     float centreY = (m_rect.bottom + m_rect.top) * 0.5f;
     bool bTop;
-    Int32 ChildIndex = -1;  // never holds a sector
+    Int32 ChildIndex = -1; // never holds a sector
 
     if (m_Depth == 0)
         return -1;
@@ -159,7 +157,7 @@ Int32 CQuadTreeNode::FindSector(const CRect &bb)
         return -1;
 }
 
-Int32 CQuadTreeNode::FindSector(const CVector2D &Position)
+Int32 CQuadTreeNode::FindSector(const CVector2D& Position)
 {
     float centreX = (m_rect.left + m_rect.right) * 0.5f;
     float centreY = (m_rect.bottom + m_rect.top) * 0.5f;
@@ -198,7 +196,7 @@ Int32 CQuadTreeNode::FindSector(const CVector2D &Position)
     }
 }
 
-bool CQuadTreeNode::InSector(const CRect &bb, int32 sectorIndex)
+bool CQuadTreeNode::InSector(const CRect& bb, int32 sectorIndex)
 {
     CRect newBB = m_rect;
 
@@ -207,22 +205,22 @@ bool CQuadTreeNode::InSector(const CRect &bb, int32 sectorIndex)
 
     switch (sectorIndex)
     {
-    case TOP_LEFT:
-        newBB.right = (newBB.right + newBB.left) * 0.5f;
-        newBB.bottom = (newBB.top + newBB.bottom) * 0.5f;
-        break;
-    case TOP_RIGHT:
-        newBB.left = (newBB.right + newBB.left) * 0.5f;
-        newBB.bottom = (newBB.top + newBB.bottom) * 0.5f;
-        break;
-    case BOTTOM_LEFT:
-        newBB.right = (newBB.right + newBB.left) * 0.5f;
-        newBB.top = (newBB.top + newBB.bottom) * 0.5f;
-        break;
-    case BOTTOM_RIGHT:
-        newBB.left = (newBB.right + newBB.left) * 0.5f;
-        newBB.top = (newBB.top + newBB.bottom) * 0.5f;
-        break;
+        case TOP_LEFT:
+            newBB.right = (newBB.right + newBB.left) * 0.5f;
+            newBB.bottom = (newBB.top + newBB.bottom) * 0.5f;
+            break;
+        case TOP_RIGHT:
+            newBB.left = (newBB.right + newBB.left) * 0.5f;
+            newBB.bottom = (newBB.top + newBB.bottom) * 0.5f;
+            break;
+        case BOTTOM_LEFT:
+            newBB.right = (newBB.right + newBB.left) * 0.5f;
+            newBB.top = (newBB.top + newBB.bottom) * 0.5f;
+            break;
+        case BOTTOM_RIGHT:
+            newBB.left = (newBB.right + newBB.left) * 0.5f;
+            newBB.top = (newBB.top + newBB.bottom) * 0.5f;
+            break;
     }
 
     if (newBB.DoesIntersect(bb))
@@ -231,7 +229,7 @@ bool CQuadTreeNode::InSector(const CRect &bb, int32 sectorIndex)
     return false;
 }
 
-void CQuadTreeNode::AddItem(void *p_vData, const CRect &bb)
+void CQuadTreeNode::AddItem(void* p_vData, const CRect& bb)
 {
     if (m_Depth == 0)
     {
@@ -248,22 +246,22 @@ void CQuadTreeNode::AddItem(void *p_vData, const CRect &bb)
                     CRect newBB = m_rect;
                     switch (i)
                     {
-                    case TOP_LEFT:
-                        newBB.right = (newBB.right + newBB.left) * 0.5f;
-                        newBB.bottom = (newBB.top + newBB.bottom) * 0.5f;
-                        break;
-                    case TOP_RIGHT:
-                        newBB.left = (newBB.right + newBB.left) * 0.5f;
-                        newBB.bottom = (newBB.top + newBB.bottom) * 0.5f;
-                        break;
-                    case BOTTOM_LEFT:
-                        newBB.right = (newBB.right + newBB.left) * 0.5f;
-                        newBB.top = (newBB.top + newBB.bottom) * 0.5f;
-                        break;
-                    case BOTTOM_RIGHT:
-                        newBB.left = (newBB.right + newBB.left) * 0.5f;
-                        newBB.top = (newBB.top + newBB.bottom) * 0.5f;
-                        break;
+                        case TOP_LEFT:
+                            newBB.right = (newBB.right + newBB.left) * 0.5f;
+                            newBB.bottom = (newBB.top + newBB.bottom) * 0.5f;
+                            break;
+                        case TOP_RIGHT:
+                            newBB.left = (newBB.right + newBB.left) * 0.5f;
+                            newBB.bottom = (newBB.top + newBB.bottom) * 0.5f;
+                            break;
+                        case BOTTOM_LEFT:
+                            newBB.right = (newBB.right + newBB.left) * 0.5f;
+                            newBB.top = (newBB.top + newBB.bottom) * 0.5f;
+                            break;
+                        case BOTTOM_RIGHT:
+                            newBB.left = (newBB.right + newBB.left) * 0.5f;
+                            newBB.top = (newBB.top + newBB.bottom) * 0.5f;
+                            break;
                     }
                     mp_Children[i] = new CQuadTreeNode(newBB, m_Depth - 1);
                 }
@@ -273,9 +271,9 @@ void CQuadTreeNode::AddItem(void *p_vData, const CRect &bb)
     }
 }
 
-void CQuadTreeNode::DeleteItem(void *p_vData)
+void CQuadTreeNode::DeleteItem(void* p_vData)
 {
-    CPtrNode *p_LinkNode = m_DataItems.GetHeadPtr();
+    CPtrNode* p_LinkNode = m_DataItems.GetHeadPtr();
     bool bFound = false;
 
     while (p_LinkNode)
@@ -298,9 +296,9 @@ void CQuadTreeNode::DeleteItem(void *p_vData)
     }
 }
 
-void CQuadTreeNode::DeleteItem(void *p_vData, const CRect &bb)
+void CQuadTreeNode::DeleteItem(void* p_vData, const CRect& bb)
 {
-    CPtrNode *p_LinkNode = m_DataItems.GetHeadPtr();
+    CPtrNode* p_LinkNode = m_DataItems.GetHeadPtr();
     bool bFound = false;
 
     while (p_LinkNode)

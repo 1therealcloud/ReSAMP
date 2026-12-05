@@ -31,17 +31,32 @@ class CAtomicModelInfo : public CBaseModelInfo
 {
 public:
     CAtomicModelInfo() {}
-    virtual CAtomicModelInfo *AsAtomicModelInfoPtr() { return this; }
+    virtual CAtomicModelInfo* AsAtomicModelInfoPtr()
+    {
+        return this;
+    }
     virtual void Init();
-    virtual RwObject *CreateInstance();
-    virtual RwObject *CreateInstance(RwMatrix *pMatrix);
+    virtual RwObject* CreateInstance();
+    virtual RwObject* CreateInstance(RwMatrix* pMatrix);
     virtual void DeleteRwObject();
-    virtual uint8 GetModelType() { return MI_TYPE_ATOMIC; }
-    virtual int32 GetRwModelType() { return rpATOMIC; }
-    virtual void SetAtomic(RpAtomic *pAtomic);
-    RpAtomic *GetAtomic() { return (RpAtomic *)m_pRwObject; }
-    RpAtomic *GetAtomicFromDistance(float dist);
-    uint32 GetWetRoadReflection() const { return m_flags & MI_WET_ROAD_REFLECTION; }
+    virtual uint8 GetModelType()
+    {
+        return MI_TYPE_ATOMIC;
+    }
+    virtual int32 GetRwModelType()
+    {
+        return rpATOMIC;
+    }
+    virtual void SetAtomic(RpAtomic* pAtomic);
+    RpAtomic* GetAtomic()
+    {
+        return (RpAtomic*)m_pRwObject;
+    }
+    RpAtomic* GetAtomicFromDistance(float dist);
+    uint32 GetWetRoadReflection() const
+    {
+        return m_flags & MI_WET_ROAD_REFLECTION;
+    }
     void SetWetRoadReflection(uint32 useWetRoadReflection)
     {
         if (useWetRoadReflection)
@@ -67,7 +82,10 @@ public:
         if (isGeneric)
             m_flags = (m_flags & ~MI_ATOMIC_SPECIAL_MASK) | MI_ATOMIC_ARTISTGLASS << MI_ATOMIC_SPECIAL_SHIFT;
     }
-    uint32 GetIsTag() const { return (m_flags & MI_ATOMIC_SPECIAL_MASK) == MI_ATOMIC_TAG << MI_ATOMIC_SPECIAL_SHIFT; }
+    uint32 GetIsTag() const
+    {
+        return (m_flags & MI_ATOMIC_SPECIAL_MASK) == MI_ATOMIC_TAG << MI_ATOMIC_SPECIAL_SHIFT;
+    }
     void SetIsTag(uint32 isGeneric)
     {
         if (isGeneric)
@@ -82,7 +100,10 @@ public:
         if (isGarageDoor)
             m_flags = (m_flags & ~MI_ATOMIC_SPECIAL_MASK) | MI_ATOMIC_GARAGEDOOR << MI_ATOMIC_SPECIAL_SHIFT;
     }
-    uint32 GetIsTree() const { return (m_flags & MI_ATOMIC_SPECIAL_MASK) == MI_ATOMIC_TREE << MI_ATOMIC_SPECIAL_SHIFT; }
+    uint32 GetIsTree() const
+    {
+        return (m_flags & MI_ATOMIC_SPECIAL_MASK) == MI_ATOMIC_TREE << MI_ATOMIC_SPECIAL_SHIFT;
+    }
     void SetIsTree(uint32 isGeneric)
     {
         if (isGeneric)
@@ -97,7 +118,10 @@ public:
         if (isGeneric)
             m_flags = (m_flags & ~MI_ATOMIC_SPECIAL_MASK) | MI_ATOMIC_PALMTREE << MI_ATOMIC_SPECIAL_SHIFT;
     }
-    uint32 GetDontCollideWithFlyer() const { return m_flags & MI_DONT_COLLIDE_WITH_FLYER; }
+    uint32 GetDontCollideWithFlyer() const
+    {
+        return m_flags & MI_DONT_COLLIDE_WITH_FLYER;
+    }
     void SetDontCollideWithFlyer(uint32 isGeneric)
     {
         if (isGeneric)
@@ -105,7 +129,10 @@ public:
         else
             m_flags &= ~MI_DONT_COLLIDE_WITH_FLYER;
     }
-    uint32 GetIsAnyTree() const { return GetIsTree() || GetIsPalmTree(); }
+    uint32 GetIsAnyTree() const
+    {
+        return GetIsTree() || GetIsPalmTree();
+    }
     uint32 GetIsCrane() const
     {
         return (m_flags & MI_ATOMIC_SPECIAL_MASK) == MI_ATOMIC_CRANE << MI_ATOMIC_SPECIAL_SHIFT;
@@ -129,25 +156,41 @@ public:
         if (Arg)
             m_flags = (m_flags & ~MI_ATOMIC_SPECIAL_MASK) | MI_ATOMIC_NO_COVER << MI_ATOMIC_SPECIAL_SHIFT;
     }
-    uint32 GetIsUpgrade() const { return m_flags & MI_IS_UPGRADE; }
-    uint32 GetIsReplacementUpgrade() const { return m_flags & MI_REPLACEMENT_UPGRADE; }
-    uint32 GetUpgradeId() const { return (m_flags & MI_UPGRADE_ID_MASK) >> MI_UPGRADE_ID_SHIFT; }
-    void SetupVehicleUpgradeFlags(const char *pName);
+    uint32 GetIsUpgrade() const
+    {
+        return m_flags & MI_IS_UPGRADE;
+    }
+    uint32 GetIsReplacementUpgrade() const
+    {
+        return m_flags & MI_REPLACEMENT_UPGRADE;
+    }
+    uint32 GetUpgradeId() const
+    {
+        return (m_flags & MI_UPGRADE_ID_MASK) >> MI_UPGRADE_ID_SHIFT;
+    }
+    void SetupVehicleUpgradeFlags(const char* pName);
 };
 
 class CDamageAtomicModelInfo : public CAtomicModelInfo
 {
 protected:
-    RpAtomic *m_pDamageAtomic;
+    RpAtomic* m_pDamageAtomic;
     static bool m_bCreateDamagedVersion;
+
 public:
-    static void SetCreateDamagedVersion(bool bDamaged) { m_bCreateDamagedVersion = bDamaged; }
+    static void SetCreateDamagedVersion(bool bDamaged)
+    {
+        m_bCreateDamagedVersion = bDamaged;
+    }
     CDamageAtomicModelInfo() {}
-    virtual CDamageAtomicModelInfo *AsDamageAtomicModelInfoPtr() { return this; }
+    virtual CDamageAtomicModelInfo* AsDamageAtomicModelInfoPtr()
+    {
+        return this;
+    }
     virtual void Init();
-    void SetDamagedAtomic(RpAtomic *pAtomic);
-    RpAtomic *GetDamagedAtomic();
-    virtual RwObject *CreateInstance();
-    virtual RwObject *CreateInstance(RwMatrix *pMatrix);
+    void SetDamagedAtomic(RpAtomic* pAtomic);
+    RpAtomic* GetDamagedAtomic();
+    virtual RwObject* CreateInstance();
+    virtual RwObject* CreateInstance(RwMatrix* pMatrix);
     virtual void DeleteRwObject();
 };

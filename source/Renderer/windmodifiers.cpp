@@ -23,7 +23,7 @@ void CWindModifiers::RegisterOne(CVector Coors, Int32 Type, float Multiplier)
     }
 }
 
-bool CWindModifiers::FindWindModifier(CVector Coors, float *pX, float *pY)
+bool CWindModifiers::FindWindModifier(CVector Coors, float* pX, float* pY)
 {
     Int32 C;
     CVector Diff;
@@ -35,39 +35,39 @@ bool CWindModifiers::FindWindModifier(CVector Coors, float *pX, float *pY)
     {
         switch (Array[C].Type)
         {
-        case CWindModifier::HELI:
-            HeightDist = ABS(Coors.z + WINDMODIFIER_HELI_HEIGHT_OFFSET - Array[C].Coors.z);
+            case CWindModifier::HELI:
+                HeightDist = ABS(Coors.z + WINDMODIFIER_HELI_HEIGHT_OFFSET - Array[C].Coors.z);
 
-            if (HeightDist < WINDMODIFIER_HELI_HEIGHT_RANGE)
-            {
-                HeightFactor = 1.0f - HeightDist / WINDMODIFIER_HELI_HEIGHT_RANGE;
-
-                Diff = Coors - Array[C].Coors;
-                Dist = Diff.Magnitude();
-
-                if (Dist < WINDMODIFIER_HELI_RANGE)
+                if (HeightDist < WINDMODIFIER_HELI_HEIGHT_RANGE)
                 {
-                    if (Dist < WINDMODIFIER_HELI_FULL_DIST)
+                    HeightFactor = 1.0f - HeightDist / WINDMODIFIER_HELI_HEIGHT_RANGE;
+
+                    Diff = Coors - Array[C].Coors;
+                    Dist = Diff.Magnitude();
+
+                    if (Dist < WINDMODIFIER_HELI_RANGE)
                     {
-                        Factor = 1.0f;
+                        if (Dist < WINDMODIFIER_HELI_FULL_DIST)
+                        {
+                            Factor = 1.0f;
+                        }
+                        else
+                        {
+                            Factor = 1.0f - (Dist - WINDMODIFIER_HELI_FULL_DIST) / WINDMODIFIER_HELI_FADE_DIST;
+                        }
+
+                        Factor *= Array[C].Multiplier;
+
+                        Factor *= WINDMODIFIER_HELI_STRENGTH * HeightFactor;
+
+                        // pushed away from the source (the last one in range wins)
+                        dX = Diff.x * Factor / Dist;
+                        dY = Diff.y * Factor / Dist;
+
+                        bSomeThingThere = true;
                     }
-                    else
-                    {
-                        Factor = 1.0f - (Dist - WINDMODIFIER_HELI_FULL_DIST) / WINDMODIFIER_HELI_FADE_DIST;
-                    }
-
-                    Factor *= Array[C].Multiplier;
-
-                    Factor *= WINDMODIFIER_HELI_STRENGTH * HeightFactor;
-
-                    // pushed away from the source (the last one in range wins)
-                    dX = Diff.x * Factor / Dist;
-                    dY = Diff.y * Factor / Dist;
-
-                    bSomeThingThere = true;
                 }
-            }
-            break;
+                break;
         }
     }
 

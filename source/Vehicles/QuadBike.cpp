@@ -1,28 +1,28 @@
 // Camera.h ahead of handlingMgr.h (QuadBike.h's): the original's .rdata has MAX_HORIZ_MOUSE_ACCEL ahead of 3.6f and 50.0f
 // (871ab0), and its initialisers have MIN_HORIZONTAL_ACCEL's first (853ae0)
 // (and .bss has MIN_HORIZONTAL_ACCEL in its place among the header constants, c1cb00-c1cb18)
-#include "../Core/Camera.h"
 #include "QuadBike.h"
-#include "handlingMgr.h"
-#include "../ModelInfo/ModelInfo.h"
-#include "../ModelInfo/VehicleModelInfo.h"
+
+#include "../Core/Camera.h"
 #include "../Core/Pad.h"
 #include "../Core/Timer.h"
 #include "../Maths/Maths.h"
+#include "../ModelInfo/ModelInfo.h"
+#include "../ModelInfo/VehicleModelInfo.h"
 #include "../Peds/Ped.h"
 #include "../Peds/PedIntelligence.h"
 #include "../Peds/PlayerPed.h"
 #include "../Task/TaskTypes.h"
+#include "handlingMgr.h"
 
 // libGTASA puts ProcessAI's steering-lock conversion (row 288:86) at one column, its start: Maths.h's one-column
 // DEGTORAD. cl folds it into PC's one multiply by PI / 180 (was pHandling->fSteeringLock * (PI / 180.0f))
 
 #include "Bike.h"
 
-CQuadBike::CQuadBike(int nModelIndex, UInt8 CreatedBy)
-    : CAutomobile(nModelIndex, CreatedBy, false)
+CQuadBike::CQuadBike(int nModelIndex, UInt8 CreatedBy) : CAutomobile(nModelIndex, CreatedBy, false)
 {
-    CVehicleModelInfo *pModelInfo = (CVehicleModelInfo *)CModelInfo::GetModelInfo(nModelIndex);
+    CVehicleModelInfo* pModelInfo = (CVehicleModelInfo*)CModelInfo::GetModelInfo(nModelIndex);
 
     RideAnimData.m_animGroup = ANIM_QUAD_PED;
 
@@ -41,9 +41,7 @@ CQuadBike::CQuadBike(int nModelIndex, UInt8 CreatedBy)
     bWheelieForCamera = false;
 }
 
-CQuadBike::~CQuadBike()
-{
-}
+CQuadBike::~CQuadBike() {}
 
 void CQuadBike::SetupSuspensionLines()
 {
@@ -85,8 +83,7 @@ void CQuadBike::ProcessControl()
 
             if ((m_aWheelRatios[REAR_LEFT_WHEEL] < 1.0f || m_aWheelRatios[REAR_RIGHT_WHEEL] < 1.0f) && GetMatrix().GetForward().z > 0.0f)
             {
-                TurnResistance.x -=
-                    MIN(0.07f, 0.25f * CMaths::Abs(pBikeHandling->fWheelieBalancePoint - GetMatrix().GetForward().z));
+                TurnResistance.x -= MIN(0.07f, 0.25f * CMaths::Abs(pBikeHandling->fWheelieBalancePoint - GetMatrix().GetForward().z));
             }
             else
             {
@@ -100,9 +97,7 @@ void CQuadBike::ProcessControl()
 
             if (GetMatrix().GetForward().z < 0.0f)
             {
-                TurnResistance.x *=
-                    MIN(0.1f, 0.3f * CMaths::Abs(pBikeHandling->fStoppieBalancePoint - GetMatrix().GetForward().z)) +
-                    0.9f;
+                TurnResistance.x *= MIN(0.1f, 0.3f * CMaths::Abs(pBikeHandling->fStoppieBalancePoint - GetMatrix().GetForward().z)) + 0.9f;
             }
         }
 
@@ -149,10 +144,9 @@ void CQuadBike::ProcessControlInputs(uint8 CtrlNum)
 
     if (CCamera::m_bUseMouse3rdPerson && CVehicle::m_bEnableMouseSteering)
     {
-        if (CPad::GetPad(CtrlNum)->GetAmountMouseMoved().x != 0.0f ||
-            CPad::GetPad(CtrlNum)->GetAmountMouseMoved().y != 0.0f ||
-            (CMaths::Abs(fSteer) > 0.0f && CVehicle::m_nLastControlInput == 2 &&
-             CPad::GetPad(CtrlNum)->GetSteeringLeftRight() == 0 && CPad::GetPad(CtrlNum)->GetSteeringUpDown() == 0))
+        if (CPad::GetPad(CtrlNum)->GetAmountMouseMoved().x != 0.0f || CPad::GetPad(CtrlNum)->GetAmountMouseMoved().y != 0.0f ||
+            (CMaths::Abs(fSteer) > 0.0f && CVehicle::m_nLastControlInput == 2 && CPad::GetPad(CtrlNum)->GetSteeringLeftRight() == 0 &&
+             CPad::GetPad(CtrlNum)->GetSteeringUpDown() == 0))
         {
             CVehicle::m_nLastControlInput = 2;
 
@@ -169,16 +163,12 @@ void CQuadBike::ProcessControlInputs(uint8 CtrlNum)
         else if (CPad::GetPad(CtrlNum)->GetSteeringUpDown() != 0 || CVehicle::m_nLastControlInput != 2)
         {
             CVehicle::m_nLastControlInput = 0;
-            RideAnimData.m_fLeanFwd +=
-                (-CPad::GetPad(CtrlNum)->GetSteeringUpDown() * (1.0f / PAD_STICK_RANGE) - RideAnimData.m_fLeanFwd) *
-                0.2f * CTimer::GetTimeStep();
+            RideAnimData.m_fLeanFwd += (-CPad::GetPad(CtrlNum)->GetSteeringUpDown() * (1.0f / PAD_STICK_RANGE) - RideAnimData.m_fLeanFwd) * 0.2f * CTimer::GetTimeStep();
         }
     }
     else
     {
-        RideAnimData.m_fLeanFwd +=
-            (-CPad::GetPad(CtrlNum)->GetSteeringUpDown() * (1.0f / PAD_STICK_RANGE) - RideAnimData.m_fLeanFwd) * 0.2f *
-            CTimer::GetTimeStep();
+        RideAnimData.m_fLeanFwd += (-CPad::GetPad(CtrlNum)->GetSteeringUpDown() * (1.0f / PAD_STICK_RANGE) - RideAnimData.m_fLeanFwd) * 0.2f * CTimer::GetTimeStep();
     }
 
     RideAnimData.m_fLeanFwd = MIN(MAX(RideAnimData.m_fLeanFwd, -1.0f), 1.0f);
@@ -194,7 +184,7 @@ void CQuadBike::ProcessSuspension()
     CAutomobile::ProcessSuspension();
 }
 
-void CQuadBike::ProcessDrivingAnims(CPed *pPed, bool8 playRadioAnim)
+void CQuadBike::ProcessDrivingAnims(CPed* pPed, bool8 playRadioAnim)
 {
     if (!m_nFlags.bOffscreen)
     {
@@ -207,18 +197,17 @@ void CQuadBike::ProcessDrivingAnims(CPed *pPed, bool8 playRadioAnim)
 // forces test for no wheels on the ground first, cap the speed with MIN and the constant first, and take the time step
 // in the call as Bike.cpp does (with Android's `fLeanForce *= CTimer::GetTimeStep();` the second one's fchs and fstp
 // are scheduled after the integer moves around them)
-bool CQuadBike::ProcessAI(uint32 &nProcContFlags)
+bool CQuadBike::ProcessAI(uint32& nProcContFlags)
 {
     if (GetStatus() != STATUS_PLAYER)
     {
         return CAutomobile::ProcessAI(nProcContFlags);
     }
 
-    CColModel *pColModel = &GetColModel();
+    CColModel* pColModel = &GetColModel();
 
     AutoPilot.SlowingDownForCar = false;
     AutoPilot.SlowingDownForPed = false;
-
 
     m_vecCOM = pHandling->CentreOfMass;
 
@@ -228,8 +217,7 @@ bool CQuadBike::ProcessAI(uint32 &nProcContFlags)
 
         if (pDriver->GetPedIntelligence()->FindTaskActiveByType(CTaskTypes::TASK_SIMPLE_CAR_WAIT_TO_SLOW_DOWN) ||
             pDriver->GetPedIntelligence()->FindTaskActiveByType(CTaskTypes::TASK_COMPLEX_CAR_SLOW_BE_DRAGGED_OUT) ||
-            pDriver->GetPedIntelligence()->FindTaskActiveByType(CTaskTypes::TASK_COMPLEX_CAR_QUICK_BE_DRAGGED_OUT) ||
-            pDriver->GetPedState() == PED_ARRESTED)
+            pDriver->GetPedIntelligence()->FindTaskActiveByType(CTaskTypes::TASK_COMPLEX_CAR_QUICK_BE_DRAGGED_OUT) || pDriver->GetPedState() == PED_ARRESTED)
         {
             SetIsHandbrakeOn(true);
             SetBrakePedal(1.0f);
@@ -237,12 +225,12 @@ bool CQuadBike::ProcessAI(uint32 &nProcContFlags)
         }
         else
         {
-            CPad *pPad = NULL;
+            CPad* pPad = NULL;
 
             if (pDriver && pDriver->IsPlayer())
             {
-                ProcessControlInputs(((CPlayerPed *)pDriver)->m_nPedType);
-                pPad = ((CPlayerPed *)pDriver)->GetPadFromPlayer();
+                ProcessControlInputs(((CPlayerPed*)pDriver)->m_nPedType);
+                pPad = ((CPlayerPed*)pDriver)->GetPadFromPlayer();
             }
 
             float fLeanForce = 0.0f;
@@ -256,12 +244,10 @@ bool CQuadBike::ProcessAI(uint32 &nProcContFlags)
                 }
                 else if (GetBrakePedal() == 0.0f && !GetIsHandbrakeOn())
                 {
-                    fLeanForce = RideAnimData.m_fLeanFwd * m_fTurnMass * pBikeHandling->fLeanBakForceMult *
-                                 MIN(0.1f, m_vecMoveSpeed.Magnitude());
+                    fLeanForce = RideAnimData.m_fLeanFwd * m_fTurnMass * pBikeHandling->fLeanBakForceMult * MIN(0.1f, m_vecMoveSpeed.Magnitude());
                 }
 
-                ApplyTurnForce(-fLeanForce * CTimer::GetTimeStep() * GetMatrix().GetUp(),
-                               m_vecCOM + GetMatrix().GetForward());
+                ApplyTurnForce(-fLeanForce * CTimer::GetTimeStep() * GetMatrix().GetUp(), m_vecCOM + GetMatrix().GetForward());
             }
             else if (RideAnimData.m_fLeanFwd > 0.0f && fRotSpeed > -pBikeHandling->fLeanFwdCOMMult)
             {
@@ -271,23 +257,20 @@ bool CQuadBike::ProcessAI(uint32 &nProcContFlags)
                 }
                 else if (GetBrakePedal() > 0.0f)
                 {
-                    fLeanForce = RideAnimData.m_fLeanFwd * m_fTurnMass * pBikeHandling->fLeanFwdForceMult *
-                                 MIN(0.1f, m_vecMoveSpeed.Magnitude());
+                    fLeanForce = RideAnimData.m_fLeanFwd * m_fTurnMass * pBikeHandling->fLeanFwdForceMult * MIN(0.1f, m_vecMoveSpeed.Magnitude());
                 }
 
-                ApplyTurnForce(-fLeanForce * CTimer::GetTimeStep() * GetMatrix().GetUp(),
-                               m_vecCOM + GetMatrix().GetForward());
+                ApplyTurnForce(-fLeanForce * CTimer::GetTimeStep() * GetMatrix().GetUp(), m_vecCOM + GetMatrix().GetForward());
             }
 
-            if (m_aWheelRatios[FRONT_LEFT_WHEEL] == 1.0f && m_aWheelRatios[REAR_LEFT_WHEEL] == 1.0f &&
-                m_aWheelRatios[FRONT_RIGHT_WHEEL] == 1.0f && m_aWheelRatios[REAR_RIGHT_WHEEL] == 1.0f && pPad)
+            if (m_aWheelRatios[FRONT_LEFT_WHEEL] == 1.0f && m_aWheelRatios[REAR_LEFT_WHEEL] == 1.0f && m_aWheelRatios[FRONT_RIGHT_WHEEL] == 1.0f &&
+                m_aWheelRatios[REAR_RIGHT_WHEEL] == 1.0f && pPad)
             {
                 float fStickX = pPad->GetSteeringLeftRight() * (1.0f / PAD_STICK_RANGE);
 
                 if (CCamera::m_bUseMouse3rdPerson && CMaths::Abs(fStickX) < 0.05f)
                 {
-                    fStickX =
-                        CMaths::Min(1.5f, CMaths::Max(-1.5f, pPad->GetAmountMouseMoved().x * QUAD_INAIR_MOUSE_MULT));
+                    fStickX = CMaths::Min(1.5f, CMaths::Max(-1.5f, pPad->GetAmountMouseMoved().x * QUAD_INAIR_MOUSE_MULT));
                 }
 
                 if (GetIsHandbrakeOn())
@@ -297,32 +280,25 @@ bool CQuadBike::ProcessAI(uint32 &nProcContFlags)
                     // writes the DotProduct in both tests: 389 bytes differ here, 293 below (430 both)
                     fRotSpeed = DotProduct(m_vecTurnSpeed, GetMatrix().GetUp());
 
-                    if ((fRotSpeed < QUAD_INAIR_ROTLIM && fStickX < 0.0f) ||
-                        (fRotSpeed > -QUAD_INAIR_ROTLIM && fStickX > 0.0f))
+                    if ((fRotSpeed < QUAD_INAIR_ROTLIM && fStickX < 0.0f) || (fRotSpeed > -QUAD_INAIR_ROTLIM && fStickX > 0.0f))
                     {
-                        ApplyTurnForce((CTimer::GetTimeStep() * m_fTurnMass * QUAD_INAIR_ROTF * fStickX) *
-                                           GetMatrix().GetRight(),
-                                       m_vecCOM + GetMatrix().GetForward());
+                        ApplyTurnForce((CTimer::GetTimeStep() * m_fTurnMass * QUAD_INAIR_ROTF * fStickX) * GetMatrix().GetRight(), m_vecCOM + GetMatrix().GetForward());
                     }
                 }
                 else if (!pPad->GetAccelerate())
                 {
                     fRotSpeed = DotProduct(m_vecTurnSpeed, GetMatrix().GetForward());
 
-                    if ((fRotSpeed < QUAD_INAIR_ROTLIM && fStickX < 0.0f) ||
-                        (fRotSpeed > -QUAD_INAIR_ROTLIM && fStickX > 0.0f))
+                    if ((fRotSpeed < QUAD_INAIR_ROTLIM && fStickX < 0.0f) || (fRotSpeed > -QUAD_INAIR_ROTLIM && fStickX > 0.0f))
                     {
-                        ApplyTurnForce((CTimer::GetTimeStep() * m_fTurnMass * QUAD_INAIR_ROTF * fStickX) *
-                                           GetMatrix().GetRight(),
-                                       m_vecCOM + GetMatrix().GetUp());
+                        ApplyTurnForce((CTimer::GetTimeStep() * m_fTurnMass * QUAD_INAIR_ROTF * fStickX) * GetMatrix().GetRight(), m_vecCOM + GetMatrix().GetUp());
                     }
                 }
             }
 
             float fLeanRateOfChange = CMaths::Pow(pBikeHandling->fDesLeanReturnFrac, CTimer::GetTimeStep());
-            RideAnimData.m_fLeanAngle = fLeanRateOfChange * RideAnimData.m_fLeanAngle -
-                                        (1.0f - fLeanRateOfChange) * (pBikeHandling->fFullAnimAngle * m_fSteerAngle /
-                                                                      DEGTORAD(pHandling->fSteeringLock));
+            RideAnimData.m_fLeanAngle =
+                fLeanRateOfChange * RideAnimData.m_fLeanAngle - (1.0f - fLeanRateOfChange) * (pBikeHandling->fFullAnimAngle * m_fSteerAngle / DEGTORAD(pHandling->fSteeringLock));
 
             DoDriveByShootings();
         }
@@ -337,15 +313,14 @@ void CQuadBike::PreRender()
 {
     CAutomobile::PreRender();
 
-    CVehicleModelInfo *pModelInfo = (CVehicleModelInfo *)CModelInfo::GetModelInfo(m_nModelIndex);
+    CVehicleModelInfo* pModelInfo = (CVehicleModelInfo*)CModelInfo::GetModelInfo(m_nModelIndex);
     float fDiffWheelZ;
     float fAngY;
     CMatrix matrix;
     CVector wheelPosn, posn;
 
     pModelInfo->GetWheelPosn(REAR_LEFT_WHEEL, wheelPosn, false);
-    SetTransmissionRotation(m_aCarNodes[QUAD_REAR_AXLE], m_aWheelSuspensionHeights[REAR_LEFT_WHEEL], m_aWheelSuspensionHeights[REAR_RIGHT_WHEEL], wheelPosn,
-                            false);
+    SetTransmissionRotation(m_aCarNodes[QUAD_REAR_AXLE], m_aWheelSuspensionHeights[REAR_LEFT_WHEEL], m_aWheelSuspensionHeights[REAR_RIGHT_WHEEL], wheelPosn, false);
 
     pModelInfo->GetWheelPosn(FRONT_LEFT_WHEEL, wheelPosn, false);
 
@@ -399,8 +374,7 @@ void CQuadBike::Fix()
 
     m_nVehicleFlags.bIsDamaged = false;
 
-    RpClumpForAllAtomics((RpClump *)m_pRwObject, CVehicleModelInfo::HideAllComponentsAtomicCB,
-                         (void *)VEHICLE_ATOMIC_DAMAGED);
+    RpClumpForAllAtomics((RpClump*)m_pRwObject, CVehicleModelInfo::HideAllComponentsAtomicCB, (void*)VEHICLE_ATOMIC_DAMAGED);
 
     Damage.SetWheelStatus(FRONT_LEFT_WHEEL, DT_WHEEL_INTACT);
     Damage.SetWheelStatus(REAR_LEFT_WHEEL, DT_WHEEL_INTACT);

@@ -8,7 +8,7 @@ class CVehicle;
 
 #define STAT_DAYS_PASSED_IN_GAME 134
 // the integer stats' first index (StatTypesInt[0]) and StatTypesInt's size
-#define FIRST_INT_STAT 120  // real name unknown
+#define FIRST_INT_STAT 120 // real name unknown
 #define MAX_INT_STATS 223  // real name unknown
 
 // The float stats' indices, from the DWARF: an anonymous enum in the original's Stats.h (line 62)
@@ -441,7 +441,7 @@ enum eStatModAbilities
 class CStats
 {
 public:
-    static bool8 m_byteB794D4;  // Init clears it
+    static bool8 m_byteB794D4; // Init clears it
     static float StatTypesFloat[MAX_FLOAT_STATS];
     static Int32 StatTypesInt[MAX_INT_STATS];
     static float StatReactionValue[MAX_REACTION_STATS];
@@ -464,13 +464,13 @@ public:
     static UInt32 m_MaxHealthCounter;
     static UInt32 m_AddToHealthCounter;
     static int32 m_LastWeaponTypeFired;
-    static char *GetStatID(UInt16 index);
+    static char* GetStatID(UInt16 index);
     static bool8 GetStatType(UInt16 index);
     static float GetStatValue(UInt16 index);
     static void SetStatValue(UInt16 index, float NewValue);
     static bool8 PopulateFavoriteRadioStationList();
     static float GetFavoriteRadioStationList(Int32 station);
-    static Int32 *GetFullFavoriteRadioStationList();
+    static Int32* GetFullFavoriteRadioStationList();
     static Int32 FindMostFavoriteRadioStation();
     static Int32 FindLeastFavoriteRadioStation();
     static void Init();
@@ -481,11 +481,11 @@ public:
     static void UpdateFatAndMuscleStats(uint32 nExerciseRate);
     static void UpdateStatsWhenSprinting();
     static void UpdateStatsWhenRunning();
-    static void UpdateStatsWhenCycling(bool bSprinting, CBmx *pBmx);
+    static void UpdateStatsWhenCycling(bool bSprinting, CBmx* pBmx);
     static void UpdateStatsWhenSwimming(bool bUnderWater, bool bSprinting);
-    static void UpdateStatsWhenDriving(CVehicle *pVehicle);
-    static void UpdateStatsWhenFlying(CVehicle *pVehicle);
-    static void UpdateStatsWhenOnMotorBike(CBike *pBike);
+    static void UpdateStatsWhenDriving(CVehicle* pVehicle);
+    static void UpdateStatsWhenFlying(CVehicle* pVehicle);
+    static void UpdateStatsWhenOnMotorBike(CBike* pBike);
     static void UpdateStatsWhenWeaponHit(int32 nWeaponType);
     static void UpdateStatsWhenFighting();
     static void UpdateStatsOnRespawn();

@@ -10,8 +10,8 @@ typedef int8 CompressedFloat8;
 // the compressed floats' units: a collision vector's (and a triangle plane's offset's) 1/128, a normal's 1/4096 and a
 // CompressedFloat8 translation's 1/8. Real names unknown: Android's CollisionFloat is a float, and it has the other two
 // as literals
-#define COMPRESSED_TRANSLATION_SCALE 128.0f  // real name unknown
-#define COMPRESSED_NORMAL_SCALE 4096.0f  // real name unknown
+#define COMPRESSED_TRANSLATION_SCALE 128.0f // real name unknown
+#define COMPRESSED_NORMAL_SCALE 4096.0f     // real name unknown
 #define COMPRESSED_TRANSLATION8_SCALE 8.0f  // real name unknown
 
 struct CompressedVector
@@ -54,7 +54,7 @@ inline float DecompressTranslationFloat(const CollisionFloat i)
     return i / COMPRESSED_TRANSLATION_SCALE;
 }
 
-inline void CompressTranslationVector(CollisionVector &cv, const CVector &v)
+inline void CompressTranslationVector(CollisionVector& cv, const CVector& v)
 {
     cv.x = v.x * COMPRESSED_TRANSLATION_SCALE;
     cv.y = v.y * COMPRESSED_TRANSLATION_SCALE;
@@ -64,7 +64,7 @@ inline void CompressTranslationVector(CollisionVector &cv, const CVector &v)
 // sub_411590 is an out-of-line copy of this: CGlass::CarWindscreenShatters inlines it
 // The parentheses round each quotient change cl's scheduling of the short loads around the fmuls: with them
 // CCollision::ProcessVerticalLineTriangle (4147e0) matches
-inline void DecompressTranslationVector(CVector &v, const CollisionVector &cv)
+inline void DecompressTranslationVector(CVector& v, const CollisionVector& cv)
 {
     v.x = (cv.x / COMPRESSED_TRANSLATION_SCALE);
     v.y = (cv.y / COMPRESSED_TRANSLATION_SCALE);
@@ -86,7 +86,7 @@ inline float DecompressNormalFloat(const CompressedFloat i)
 // The quaternion pair is defined here, after the normal floats it's made of, as libGTASA's DWARF has it
 // (CompressedFloat.h:104, :112; Quaternion.h, for QuaternionData, is among its includes). AnimBlendNode.obj then has
 // their copies ahead of DecompressAnimTranslationFloat/Vector, as the original's (4cfa30-4cfb10)
-inline void CompressQuaternion(CompressedQuat &cq, const QuaternionData &q)
+inline void CompressQuaternion(CompressedQuat& cq, const QuaternionData& q)
 {
     cq.x = CompressNormalFloat(q.v[0]);
     cq.y = CompressNormalFloat(q.v[1]);
@@ -94,7 +94,7 @@ inline void CompressQuaternion(CompressedQuat &cq, const QuaternionData &q)
     cq.w = CompressNormalFloat(q.v[3]);
 }
 
-inline void DecompressQuaternion(QuaternionData &q, const CompressedQuat &cq)
+inline void DecompressQuaternion(QuaternionData& q, const CompressedQuat& cq)
 {
     q.v[0] = DecompressNormalFloat(cq.x);
     q.v[1] = DecompressNormalFloat(cq.y);

@@ -1,87 +1,85 @@
 #include "gui.h"
-#include "DXUT/dxutgui.h"
-#include "cmdprocs.h"
-#include "clientconfig.h"
-#include "netapi.h"
-#include "model_preview.h"
-#include "../Peds/PedSpecialActions.h"
-#include "../FrontEnd/Hud.h"
-#include "../Peds/PlayerPed.h"
-#include "../Scripts/ScriptState.h"
+
 #include "../FrontEnd/Frontend.h"
+#include "../FrontEnd/Hud.h"
+#include "../Peds/PedSpecialActions.h"
+#include "../Peds/PlayerPed.h"
 #include "../Renderer/font.h"
+#include "../Scripts/ScriptState.h"
+#include "DXUT/dxutgui.h"
+#include "clientconfig.h"
+#include "cmdprocs.h"
+#include "model_preview.h"
+#include "netapi.h"
 
 static bool s_initialised;
 static int s_fontScreenWidth;
 
-CDXUTDialogResourceManager *g_pDialogResources;
-CDXUTDialog *g_pGameUiDialog;
-CDXUTDialog *g_pSpawnDialog;
-CDXUTDialog *g_pScoreboardDialog;
-CDXUTDialog *g_pServerDialog;
-CDXUTDialog *g_pDownloadDialog;
+CDXUTDialogResourceManager* g_pDialogResources;
+CDXUTDialog* g_pGameUiDialog;
+CDXUTDialog* g_pSpawnDialog;
+CDXUTDialog* g_pScoreboardDialog;
+CDXUTDialog* g_pServerDialog;
+CDXUTDialog* g_pDownloadDialog;
 
 // samp's dialog callbacks (gui.cpp ClientGui*Event)
 
-static void CALLBACK GuiScoreboardEvent(UINT event, int id, CDXUTControl *control, void *context)
+static void CALLBACK GuiScoreboardEvent(UINT event, int id, CDXUTControl* control, void* context)
 {
     if (event == EVENT_LISTBOX_ITEM_DBLCLK && pScoreBoard)
         pScoreBoard->SendNotification();
 }
 
-static void CALLBACK GuiInputEvent(UINT event, int id, CDXUTControl *control, void *context)
+static void CALLBACK GuiInputEvent(UINT event, int id, CDXUTControl* control, void* context)
 {
     if (id == 1 && event == EVENT_EDITBOX_STRING && pCmdWindow && !pCmdWindow->IsImeActive())
         pCmdWindow->ProcessInput();
 }
 
-static void CALLBACK GuiSpawnEvent(UINT event, int id, CDXUTControl *control, void *context)
+static void CALLBACK GuiSpawnEvent(UINT event, int id, CDXUTControl* control, void* context)
 {
     if (event == EVENT_BUTTON_CLICKED && pSpawnScreen)
         pSpawnScreen->OnButton(id);
 }
 
-static void CALLBACK GuiDialogEvent(UINT event, int id, CDXUTControl *control, void *context)
+static void CALLBACK GuiDialogEvent(UINT event, int id, CDXUTControl* control, void* context)
 {
     if (!pDialog)
         return;
     switch (id)
     {
-    case 19:
-        if (event == EVENT_EDITBOX_STRING)
-        {
-            if (!(pCmdWindow && pCmdWindow->IsImeActive()))
+        case 19:
+            if (event == EVENT_EDITBOX_STRING)
+            {
+                if (!(pCmdWindow && pCmdWindow->IsImeActive()))
+                    pDialog->Close(1);
+                return;
+            }
+            break;
+        case 20:
+            if (event == EVENT_BUTTON_CLICKED)
+            {
                 pDialog->Close(1);
-            return;
-        }
-        break;
-    case 20:
-        if (event == EVENT_BUTTON_CLICKED)
-        {
-            pDialog->Close(1);
-            return;
-        }
-        break;
-    case 21:
-        if (event == EVENT_BUTTON_CLICKED)
-        {
-            pDialog->Close(0);
-            return;
-        }
-        break;
+                return;
+            }
+            break;
+        case 21:
+            if (event == EVENT_BUTTON_CLICKED)
+            {
+                pDialog->Close(0);
+                return;
+            }
+            break;
     }
     if (event == EVENT_LISTBOX_ITEM_DBLCLK)
         pDialog->Close(1);
 }
 
-static void CALLBACK GuiDownloadEvent(UINT event, int id, CDXUTControl *control, void *context)
-{
-}
+static void CALLBACK GuiDownloadEvent(UINT event, int id, CDXUTControl* control, void* context) {}
 
-static CDXUTDialog *GuiCreateDialog(PCALLBACKDXUTGUIEVENT callback, int width, int height, D3DCOLOR background,
-                                    bool keyboard, bool visible)
+static CDXUTDialog* GuiCreateDialog(PCALLBACKDXUTGUIEVENT callback, int width, int height, D3DCOLOR background, bool keyboard, bool visible)
 {
-    CDXUTDialog *dialog = new CDXUTDialog;
+    CDXUTDialog* dialog = new CDXUTDialog;
     dialog->Init(g_pDialogResources);
     dialog->SetCallback(callback, nullptr);
     dialog->SetLocation(0, 0);
@@ -129,8 +127,8 @@ static void GuiShutdownDialogs()
 // samp's ClientRefreshGuiFonts
 static void GuiRefreshDialogFonts()
 {
-    CDXUTDialog *dialogs[] = {g_pScoreboardDialog, g_pGameUiDialog, g_pSpawnDialog, g_pServerDialog, g_pDownloadDialog};
-    for (CDXUTDialog *dialog : dialogs)
+    CDXUTDialog* dialogs[] = {g_pScoreboardDialog, g_pGameUiDialog, g_pSpawnDialog, g_pServerDialog, g_pDownloadDialog};
+    for (CDXUTDialog* dialog : dialogs)
         if (dialog)
             dialog->InitFont();
     if (pDownloadWindow)
@@ -144,8 +142,7 @@ bool GuiIsMenuVisible()
 
 bool GuiIsInputActive()
 {
-    return (pCmdWindow && pCmdWindow->IsActive()) || (pDialog && pDialog->IsActive()) ||
-           (pScoreBoard && pScoreBoard->m_bToggle);
+    return (pCmdWindow && pCmdWindow->IsActive()) || (pDialog && pDialog->IsActive()) || (pScoreBoard && pScoreBoard->m_bToggle);
 }
 
 void GuiInitialise()
@@ -262,7 +259,7 @@ void GuiPreRender()
 {
     if (!s_initialised || !pNetGame)
         return;
-    CTextDrawPool *textDraws = pNetGame->GetTextDrawPool();
+    CTextDrawPool* textDraws = pNetGame->GetTextDrawPool();
     if (!textDraws)
         return;
     if (s_bDeviceRestored)
@@ -281,7 +278,7 @@ void NetHook_DeviceRestored()
 static void GuiEndRender()
 {
     GuiDrawCursor();
-    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, (void *)NULL);
+    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, (void*)NULL);
 }
 
 // samp's present hook (IDirect3DDevice9Hook::Present) in its order, the order decides the cursor mode
@@ -297,10 +294,10 @@ bool NetHook_HudHidden()
         return true;
     if (pNetGame->GetGameState() != GAMESTATE_CONNECTED || pTextDrawSelection->IsActive())
         return true;
-    CLocalPlayer *pLocal = pNetGame->GetPlayerPool()->GetLocalPlayer();
+    CLocalPlayer* pLocal = pNetGame->GetPlayerPool()->GetLocalPlayer();
     if (pLocal->m_bClassSelectionActive || pLocal->IsSpectating())
         return true;
-    CPed *pPed = pLocal->GetPed();
+    CPed* pPed = pLocal->GetPed();
     return pPed && pPed->IsDancing();
 }
 
@@ -317,17 +314,17 @@ void GuiRender()
     if (GuiIsMenuVisible())
         return;
 
-    RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void *)FALSE);
-    RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void *)FALSE);
-    RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void *)TRUE);
-    RwRenderStateSet(rwRENDERSTATESRCBLEND, (void *)rwBLENDSRCALPHA);
-    RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void *)rwBLENDINVSRCALPHA);
-    RwRenderStateSet(rwRENDERSTATETEXTUREADDRESS, (void *)rwTEXTUREADDRESSCLAMP);
+    RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void*)FALSE);
+    RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void*)FALSE);
+    RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void*)TRUE);
+    RwRenderStateSet(rwRENDERSTATESRCBLEND, (void*)rwBLENDSRCALPHA);
+    RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void*)rwBLENDINVSRCALPHA);
+    RwRenderStateSet(rwRENDERSTATETEXTUREADDRESS, (void*)rwTEXTUREADDRESSCLAMP);
 
     if (pNetGame)
     {
         // samp draws the textdraws after Render2dStuff, the tags and labels ahead of the scoreboard
-        CTextDrawPool *textDraws = pNetGame->GetTextDrawPool();
+        CTextDrawPool* textDraws = pNetGame->GetTextDrawPool();
         if (textDraws)
         {
             textDraws->Draw();
@@ -362,7 +359,7 @@ void GuiRender()
             pHelpDialog->Show();
 
         pChatBubble->Draw();
-        CLabelPool *labels = pNetGame->GetLabelPool();
+        CLabelPool* labels = pNetGame->GetLabelPool();
         if (labels)
             labels->Draw();
     }
@@ -415,45 +412,45 @@ static void GuiHandleKeyRelease(WPARAM key)
 {
     switch (key)
     {
-    case VK_RETURN:
-        if (pDialog->IsActive())
-            pDialog->Close(1);
-        break;
-    case VK_ESCAPE:
-        if (pCmdWindow->IsActive() && !pCmdWindow->IsImeActive())
-            pCmdWindow->Close();
-        break;
-    case VK_PRIOR:
-        if (pNetGame && !pCmdWindow->IsImeActive())
-            pChatWindow->PageUp();
-        break;
-    case VK_NEXT:
-        if (pNetGame && !pCmdWindow->IsImeActive())
-            pChatWindow->PageDown();
-        break;
-    case VK_UP:
-        if (pCmdWindow->IsActive() && !pCmdWindow->IsImeActive())
-            pCmdWindow->RecallUp();
-        break;
-    case VK_DOWN:
-        if (pCmdWindow->IsActive() && !pCmdWindow->IsImeActive())
-            pCmdWindow->RecallDown();
-        break;
-    case VK_F6:
-        if (!pCmdWindow->IsActive())
-            pCmdWindow->Open();
-        else
-            pCmdWindow->Close();
-        break;
-    case VK_F7:
-        pChatWindow->SwitchMode();
-        break;
-    case VK_F8:
-        #pragma todo("sa-mp takes a screenshot on F8 (ClientCaptureScreenshot, screens\\sa-mp-%03i.png)")
-        break;
-    case VK_F9:
-        pDeathWindow->ToggleEnabled();
-        break;
+        case VK_RETURN:
+            if (pDialog->IsActive())
+                pDialog->Close(1);
+            break;
+        case VK_ESCAPE:
+            if (pCmdWindow->IsActive() && !pCmdWindow->IsImeActive())
+                pCmdWindow->Close();
+            break;
+        case VK_PRIOR:
+            if (pNetGame && !pCmdWindow->IsImeActive())
+                pChatWindow->PageUp();
+            break;
+        case VK_NEXT:
+            if (pNetGame && !pCmdWindow->IsImeActive())
+                pChatWindow->PageDown();
+            break;
+        case VK_UP:
+            if (pCmdWindow->IsActive() && !pCmdWindow->IsImeActive())
+                pCmdWindow->RecallUp();
+            break;
+        case VK_DOWN:
+            if (pCmdWindow->IsActive() && !pCmdWindow->IsImeActive())
+                pCmdWindow->RecallDown();
+            break;
+        case VK_F6:
+            if (!pCmdWindow->IsActive())
+                pCmdWindow->Open();
+            else
+                pCmdWindow->Close();
+            break;
+        case VK_F7:
+            pChatWindow->SwitchMode();
+            break;
+        case VK_F8:
+#pragma todo("sa-mp takes a screenshot on F8 (ClientCaptureScreenshot, screens\\sa-mp-%03i.png)")
+            break;
+        case VK_F9:
+            pDeathWindow->ToggleEnabled();
+            break;
     }
 }
 
@@ -509,8 +506,7 @@ bool GuiWndProc(HWND window, UINT message, WPARAM wparam, LPARAM lparam)
     }
     if (pSpawnScreen->IsVisible() && !menu)
         pSpawnScreen->MsgProc(message, wparam, dialogLparam);
-    if (pDialog->IsActive() && !pScoreBoard->m_bToggle && !pCmdWindow->IsActive() && !menu &&
-        pDialog->MsgProc(message, wparam, dialogLparam))
+    if (pDialog->IsActive() && !pScoreBoard->m_bToggle && !pCmdWindow->IsActive() && !menu && pDialog->MsgProc(message, wparam, dialogLparam))
     {
         // the input box takes escape's character, the dialog closes on it here
         if (message == WM_CHAR && wparam == VK_ESCAPE && !pDialog->IsInputHidden())
@@ -541,71 +537,70 @@ bool GuiWndProc(HWND window, UINT message, WPARAM wparam, LPARAM lparam)
 
     switch (message)
     {
-    case WM_KILLFOCUS:
-        pScoreBoard->Close(true);
-        pCmdWindow->Close();
-        if (pSpawnScreen->IsVisible())
-            GuiSetCursorMode(0, TRUE);
-        GuiProcessInputEnabling();
-        break;
-    case WM_KEYDOWN:
-        // escape would open the pause menu
-        if (wparam == VK_ESCAPE &&
-            (pCmdWindow->IsActive() || pScoreBoard->m_bToggle || pDialog->IsActive() || pSpawnScreen->IsVisible() ||
-             pObjectEdit->IsActive() || pObjectSelection->IsActive() || pTextDrawSelection->IsActive()))
-            return true;
-        break;
-    case WM_KEYUP:
-        GuiHandleKeyRelease(wparam);
-        break;
-    case WM_CHAR:
-        GuiHandleCharacter(wparam);
-        break;
-    case WM_LBUTTONUP:
-        if (s_inputOutsideClick)
-        {
-            pCmdWindow->Close();
-            s_inputOutsideClick = false;
-            return true;
-        }
-        if (s_scoreboardOutsideClick)
-        {
+        case WM_KILLFOCUS:
             pScoreBoard->Close(true);
-            s_scoreboardOutsideClick = false;
-            return true;
-        }
-        break;
-    case WM_LBUTTONDOWN:
-    {
-        POINT point = GuiMessagePoint(lparam);
-        RECT rect;
-        if (pScoreBoard->m_bToggle)
-        {
-            pScoreBoard->GetRect(&rect);
-            if (point.x < rect.left || point.x > rect.right || point.y < rect.top || point.y > rect.bottom)
+            pCmdWindow->Close();
+            if (pSpawnScreen->IsVisible())
+                GuiSetCursorMode(0, TRUE);
+            GuiProcessInputEnabling();
+            break;
+        case WM_KEYDOWN:
+            // escape would open the pause menu
+            if (wparam == VK_ESCAPE && (pCmdWindow->IsActive() || pScoreBoard->m_bToggle || pDialog->IsActive() || pSpawnScreen->IsVisible() || pObjectEdit->IsActive() ||
+                                        pObjectSelection->IsActive() || pTextDrawSelection->IsActive()))
+                return true;
+            break;
+        case WM_KEYUP:
+            GuiHandleKeyRelease(wparam);
+            break;
+        case WM_CHAR:
+            GuiHandleCharacter(wparam);
+            break;
+        case WM_LBUTTONUP:
+            if (s_inputOutsideClick)
             {
-                s_scoreboardOutsideClick = true;
+                pCmdWindow->Close();
+                s_inputOutsideClick = false;
                 return true;
             }
-        }
-        else if (pCmdWindow->IsActive() && !pObjectEdit->IsActive() && !pObjectSelection->IsActive())
-        {
-            pCmdWindow->GetRect(&rect);
-            if (point.x < rect.left || point.x > rect.right || point.y < rect.top || point.y > rect.bottom)
+            if (s_scoreboardOutsideClick)
             {
-                s_inputOutsideClick = true;
+                pScoreBoard->Close(true);
+                s_scoreboardOutsideClick = false;
                 return true;
             }
-        }
-        break;
-    }
-    case WM_MOUSEWHEEL:
-        if (pCmdWindow->IsActive() && pChatWindow->GetMode())
+            break;
+        case WM_LBUTTONDOWN:
         {
-            pChatWindow->Scroll((short)HIWORD(wparam) / WHEEL_DELTA);
-            return true;
+            POINT point = GuiMessagePoint(lparam);
+            RECT rect;
+            if (pScoreBoard->m_bToggle)
+            {
+                pScoreBoard->GetRect(&rect);
+                if (point.x < rect.left || point.x > rect.right || point.y < rect.top || point.y > rect.bottom)
+                {
+                    s_scoreboardOutsideClick = true;
+                    return true;
+                }
+            }
+            else if (pCmdWindow->IsActive() && !pObjectEdit->IsActive() && !pObjectSelection->IsActive())
+            {
+                pCmdWindow->GetRect(&rect);
+                if (point.x < rect.left || point.x > rect.right || point.y < rect.top || point.y > rect.bottom)
+                {
+                    s_inputOutsideClick = true;
+                    return true;
+                }
+            }
+            break;
         }
-        break;
+        case WM_MOUSEWHEEL:
+            if (pCmdWindow->IsActive() && pChatWindow->GetMode())
+            {
+                pChatWindow->Scroll((short)HIWORD(wparam) / WHEEL_DELTA);
+                return true;
+            }
+            break;
     }
     return false;
 }

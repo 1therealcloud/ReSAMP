@@ -3,8 +3,8 @@
 
 #include "../../Core/dma.h"
 
-#define MAX_CDIMAGES 32  // image files open at once
-#define CDSTREAM_SECTOR_SIZE 2048  // the unit of a stream position and size
+#define MAX_CDIMAGES 32           // image files open at once
+#define CDSTREAM_SECTOR_SIZE 2048 // the unit of a stream position and size
 // a stream position holds the image in its top 8 bits and the sector in the rest
 #define CDSTREAM_IMAGE_SHIFT 24
 #define CDSTREAM_SECTOR_MASK 0xffffff
@@ -19,8 +19,8 @@ extern char gCdImageNames[MAX_CDIMAGES][64];
 int32 GetGTA3ImgSize();
 void CdStreamInit(int numChannels);
 void CdStreamShutdown();
-int CdStreamOpen(const char *pFilename, bool bUseHardDrive);
-int CdStreamRead(int cid, void *pBuffer, unsigned int posn, unsigned int size);
+int CdStreamOpen(const char* pFilename, bool bUseHardDrive);
+int CdStreamRead(int cid, void* pBuffer, unsigned int posn, unsigned int size);
 int CdStreamGetStatus(int cid);
 int CdStreamGetLastPosn();
 int CdStreamSync(int cid);

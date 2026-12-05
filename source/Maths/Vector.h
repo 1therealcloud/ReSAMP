@@ -1,7 +1,8 @@
 #pragma once
 
-#include <rwplcore.h>
 #include "Maths.h"
+
+#include <rwplcore.h>
 
 class CMatrix;
 
@@ -15,57 +16,63 @@ public:
         this->y = y;
         this->z = z;
     }
-    CVector(const RwV3d &v)
-        : RwV3d(v)
-    {
-    }
+    CVector(const RwV3d& v) : RwV3d(v) {}
 
     void Normalise();
     float NormaliseAndMag();
 
-    float Magnitude() const { return CMaths::Sqrt(MagnitudeSqr()); }
-    float Magnitude2D() const { return CMaths::Sqrt(x * x + y * y); }
+    float Magnitude() const
+    {
+        return CMaths::Sqrt(MagnitudeSqr());
+    }
+    float Magnitude2D() const
+    {
+        return CMaths::Sqrt(x * x + y * y);
+    }
     float MagnitudeSqr() const;
-    float Magnitude2DSqr() const { return x * x + y * y; }
+    float Magnitude2DSqr() const
+    {
+        return x * x + y * y;
+    }
 
     // the returned sum is in parentheses, as RenderWare's RwV3dDotProductMacro has it
-    friend float DotProduct(const CVector &v1, const CVector &v2)
+    friend float DotProduct(const CVector& v1, const CVector& v2)
     {
         return (v1.x * v2.x + v1.y * v2.y + v1.z * v2.z);
     }
 
-    CVector &operator+=(const CVector &v);
-    CVector &operator-=(const CVector &v);
-    CVector &operator*=(const CVector &v);
-    CVector &operator*=(float f);
-    CVector &operator/=(float f);
+    CVector& operator+=(const CVector& v);
+    CVector& operator-=(const CVector& v);
+    CVector& operator*=(const CVector& v);
+    CVector& operator*=(float f);
+    CVector& operator/=(float f);
 
-    void FromAdd(const CVector &a, const CVector &b)
+    void FromAdd(const CVector& a, const CVector& b)
     {
         x = a.x + b.x;
         y = a.y + b.y;
         z = a.z + b.z;
     }
-    void FromSubtract(const CVector &a, const CVector &b)
+    void FromSubtract(const CVector& a, const CVector& b)
     {
         x = a.x - b.x;
         y = a.y - b.y;
         z = a.z - b.z;
     }
-    void FromMultiply(const CVector &a, const float f)
+    void FromMultiply(const CVector& a, const float f)
     {
         x = a.x * f;
         y = a.y * f;
         z = a.z * f;
     }
-    void FromCross(const CVector &a, const CVector &b)
+    void FromCross(const CVector& a, const CVector& b)
     {
         x = a.y * b.z - a.z * b.y;
         y = a.z * b.x - a.x * b.z;
         z = a.x * b.y - a.y * b.x;
     }
-    void FromMultiply(const CMatrix &m, const CVector &v);
-    void FromMultiply3X3(const CMatrix &m, const CVector &v);
+    void FromMultiply(const CMatrix& m, const CVector& v);
+    void FromMultiply3X3(const CMatrix& m, const CVector& v);
 
     void Set(const float xx, const float yy, const float zz)
     {
@@ -75,46 +82,46 @@ public:
     }
 };
 
-inline CVector operator-(const CVector &v)
+inline CVector operator-(const CVector& v)
 {
     return CVector(-v.x, -v.y, -v.z);
 }
-inline CVector operator+(const CVector &v1, const CVector &v2)
+inline CVector operator+(const CVector& v1, const CVector& v2)
 {
     return CVector(v1.x + v2.x, v1.y + v2.y, v1.z + v2.z);
 }
-inline CVector operator-(const CVector &v1, const CVector &v2)
+inline CVector operator-(const CVector& v1, const CVector& v2)
 {
     return CVector(v1.x - v2.x, v1.y - v2.y, v1.z - v2.z);
 }
-inline CVector operator*(float f, const CVector &v)
+inline CVector operator*(float f, const CVector& v)
 {
     return CVector(f * v.x, f * v.y, f * v.z);
 }
-inline CVector operator*(const CVector &v, float f)
+inline CVector operator*(const CVector& v, float f)
 {
     return f * v;
 }
-inline CVector operator*(const CVector &v1, const CVector &v2)
+inline CVector operator*(const CVector& v1, const CVector& v2)
 {
     return CVector(v1.x * v2.x, v1.y * v2.y, v1.z * v2.z);
 }
-inline CVector operator/(const CVector &v, float f)
+inline CVector operator/(const CVector& v, float f)
 {
     return v * (1.0f / f);
 }
 
-inline bool operator==(const CVector &v1, const CVector &v2)
+inline bool operator==(const CVector& v1, const CVector& v2)
 {
     return v1.x == v2.x && v1.y == v2.y && v1.z == v2.z;
 }
 
-inline bool operator!=(const CVector &v1, const CVector &v2)
+inline bool operator!=(const CVector& v1, const CVector& v2)
 {
     return !(v1 == v2);
 }
 
-inline CVector &CVector::operator+=(const CVector &v)
+inline CVector& CVector::operator+=(const CVector& v)
 {
     x += v.x;
     y += v.y;
@@ -122,7 +129,7 @@ inline CVector &CVector::operator+=(const CVector &v)
     return *this;
 }
 
-inline CVector &CVector::operator-=(const CVector &v)
+inline CVector& CVector::operator-=(const CVector& v)
 {
     x -= v.x;
     y -= v.y;
@@ -130,7 +137,7 @@ inline CVector &CVector::operator-=(const CVector &v)
     return *this;
 }
 
-inline CVector &CVector::operator*=(float f)
+inline CVector& CVector::operator*=(float f)
 {
     x *= f;
     y *= f;
@@ -138,7 +145,7 @@ inline CVector &CVector::operator*=(float f)
     return *this;
 }
 
-inline CVector &CVector::operator*=(const CVector &v)
+inline CVector& CVector::operator*=(const CVector& v)
 {
     x *= v.x;
     y *= v.y;
@@ -146,7 +153,7 @@ inline CVector &CVector::operator*=(const CVector &v)
     return *this;
 }
 
-inline CVector &CVector::operator/=(float f)
+inline CVector& CVector::operator/=(float f)
 {
     float oof = 1.0f / f;
     x *= oof;
@@ -160,7 +167,7 @@ inline float CVector::MagnitudeSqr() const
     return (x * x + y * y + z * z);
 }
 
-CVector CrossProduct(const CVector &v1, const CVector &v2);
+CVector CrossProduct(const CVector& v1, const CVector& v2);
 
-CVector Multiply3x3(const CMatrix &m, const CVector &v);
-CVector Multiply3x3(const CVector &v, const CMatrix &m);
+CVector Multiply3x3(const CMatrix& m, const CVector& v);
+CVector Multiply3x3(const CVector& v, const CMatrix& m);

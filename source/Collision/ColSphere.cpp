@@ -1,14 +1,15 @@
 #include "ColSphere.h"
+
 #include "../Core/General.h"
 #include "../Maths/Maths.h"
 
-void CSphere::Set(float fRadius, const CVector &vecCentre)
+void CSphere::Set(float fRadius, const CVector& vecCentre)
 {
     m_fRadius = fRadius;
     m_vecCentre = vecCentre;
 }
 
-void CColSphere::Set(float fRadius, const CVector &vecCentre, uint8 nSurfaceType, uint8 nPieceType, uint8 nLighting)
+void CColSphere::Set(float fRadius, const CVector& vecCentre, uint8 nSurfaceType, uint8 nPieceType, uint8 nLighting)
 {
     m_fRadius = fRadius;
     m_vecCentre = vecCentre;
@@ -18,8 +19,7 @@ void CColSphere::Set(float fRadius, const CVector &vecCentre, uint8 nSurfaceType
     m_data.m_lighting = nLighting;
 }
 
-void CColDisk::Set(float fRadius, const CVector &vecCentre, const CVector &vecThickness, float fThickness,
-                   uint8 nSurfaceType, uint8 nPieceType, uint8 nLighting)
+void CColDisk::Set(float fRadius, const CVector& vecCentre, const CVector& vecThickness, float fThickness, uint8 nSurfaceType, uint8 nPieceType, uint8 nLighting)
 {
     m_fRadius = fRadius;
     m_vecCentre = vecCentre;
@@ -31,9 +31,9 @@ void CColDisk::Set(float fRadius, const CVector &vecCentre, const CVector &vecTh
     m_data.m_lighting = nLighting;
 }
 
-bool CColSphere::IntersectRay(const CVector &v, const CVector &w, CVector &v1, CVector &v2) const
+bool CColSphere::IntersectRay(const CVector& v, const CVector& w, CVector& v1, CVector& v2) const
 {
-    const CVector &p = m_vecCentre;
+    const CVector& p = m_vecCentre;
     const float r = m_fRadius;
 
     const CVector vp = v - p;
@@ -54,7 +54,7 @@ bool CColSphere::IntersectRay(const CVector &v, const CVector &w, CVector &v1, C
     return true;
 }
 
-bool CColSphere::IntersectPoint(const CVector &v) const
+bool CColSphere::IntersectPoint(const CVector& v) const
 {
     CVector vDiff;
     vDiff.FromSubtract(m_vecCentre, v);
@@ -62,7 +62,7 @@ bool CColSphere::IntersectPoint(const CVector &v) const
     return vDiff.MagnitudeSqr() < m_fRadius * m_fRadius;
 }
 
-bool CColSphere::IntersectSphere(const CColSphere &otherSphere) const
+bool CColSphere::IntersectSphere(const CColSphere& otherSphere) const
 {
     CVector vDiff;
     vDiff.FromSubtract(m_vecCentre, otherSphere.m_vecCentre);
@@ -77,9 +77,9 @@ bool CColSphere::IntersectSphere(const CColSphere &otherSphere) const
     return bFlag;
 }
 
-bool CColSphere::IntersectEdge(const CVector &start, const CVector &end, CVector &v1, CVector &v2) const
+bool CColSphere::IntersectEdge(const CVector& start, const CVector& end, CVector& v1, CVector& v2) const
 {
-    const CVector &p = m_vecCentre;
+    const CVector& p = m_vecCentre;
     const float r = m_fRadius;
 
     CVector vp;

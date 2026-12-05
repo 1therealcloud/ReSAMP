@@ -1,14 +1,16 @@
 #include "FurnitureManager.h"
-#include "../Core/General.h"
-#include "InteriorManager.h"
+
+#include "../Collision/ColModel.h"
 #include "../Core/FileLoader.h"
 #include "../Core/FileMgr.h"
+#include "../Core/General.h"
 #include "../ModelInfo/ModelInfo.h"
-#include "../Collision/ColModel.h"
 #include "../Renderer/2DEffect.h"
+#include "../Vehicles/handlingMgr.h"
+#include "InteriorManager.h"
+
 #include <stdio.h>
 #include <string.h>
-#include "../Vehicles/handlingMgr.h"
 
 FurnitureManager_c g_furnitureMan;
 
@@ -18,16 +20,16 @@ FurnitureSubGroup_c g_subGroupStore[MAX_FURNITURE_SUBGROUPS];
 uint16 g_currFurnitureId;
 Furniture_c g_furnitureStore[MAX_FURNITURE];
 
-Furniture_c *FurnitureSubGroup_c::GetFurniture(int16 refId, uint8 rating)
+Furniture_c* FurnitureSubGroup_c::GetFurniture(int16 refId, uint8 rating)
 {
     if (refId > -1)
     {
-        Furniture_c *pFurn = (Furniture_c *)m_furnitureList.GetHead();
+        Furniture_c* pFurn = (Furniture_c*)m_furnitureList.GetHead();
         while (pFurn)
         {
             if (pFurn->m_refId == refId)
                 return pFurn;
-            pFurn = (Furniture_c *)m_furnitureList.GetNext(pFurn);
+            pFurn = (Furniture_c*)m_furnitureList.GetNext(pFurn);
         }
     }
     else
@@ -37,22 +39,22 @@ Furniture_c *FurnitureSubGroup_c::GetFurniture(int16 refId, uint8 rating)
         if (rating == -1)
         {
             int32 numItems = m_furnitureList.GetNumItems();
-            return (Furniture_c *)m_furnitureList.GetItemOffset(true, CGeneral::GetRandomNumberInRange(0, numItems));
+            return (Furniture_c*)m_furnitureList.GetItemOffset(true, CGeneral::GetRandomNumberInRange(0, numItems));
         }
         else
         {
-            Furniture_c *pFurn = (Furniture_c *)m_furnitureList.GetHead();
+            Furniture_c* pFurn = (Furniture_c*)m_furnitureList.GetHead();
             int32 numItems = 0;
             while (pFurn)
             {
                 if (rating >= pFurn->m_ratingMin && rating <= pFurn->m_ratingMax)
                     numItems++;
-                pFurn = (Furniture_c *)m_furnitureList.GetNext(pFurn);
+                pFurn = (Furniture_c*)m_furnitureList.GetNext(pFurn);
             }
 
             itemReqd = CGeneral::GetRandomNumberInRange(0, numItems);
 
-            pFurn = (Furniture_c *)m_furnitureList.GetHead();
+            pFurn = (Furniture_c*)m_furnitureList.GetHead();
             int32 currItem = 0;
             while (pFurn)
             {
@@ -62,7 +64,7 @@ Furniture_c *FurnitureSubGroup_c::GetFurniture(int16 refId, uint8 rating)
                         return pFurn;
                     currItem++;
                 }
-                pFurn = (Furniture_c *)m_furnitureList.GetNext(pFurn);
+                pFurn = (Furniture_c*)m_furnitureList.GetNext(pFurn);
             }
         }
     }
@@ -76,22 +78,22 @@ int32 FurnitureSubGroup_c::GetRandomId(uint8 rating)
     {
         int32 numItems = m_furnitureList.GetNumItems();
         int32 itemReqd = CGeneral::GetRandomNumberInRange(0, numItems);
-        return ((Furniture_c *)m_furnitureList.GetItemOffset(true, itemReqd))->m_refId;
+        return ((Furniture_c*)m_furnitureList.GetItemOffset(true, itemReqd))->m_refId;
     }
     else
     {
-        Furniture_c *pFurn = (Furniture_c *)m_furnitureList.GetHead();
+        Furniture_c* pFurn = (Furniture_c*)m_furnitureList.GetHead();
         int32 numItems = 0;
         while (pFurn)
         {
             if (rating >= pFurn->m_ratingMin && rating <= pFurn->m_ratingMax)
                 numItems++;
-            pFurn = (Furniture_c *)m_furnitureList.GetNext(pFurn);
+            pFurn = (Furniture_c*)m_furnitureList.GetNext(pFurn);
         }
 
         int32 itemReqd = CGeneral::GetRandomNumberInRange(0, numItems);
 
-        pFurn = (Furniture_c *)m_furnitureList.GetHead();
+        pFurn = (Furniture_c*)m_furnitureList.GetHead();
         int32 currItem = 0;
         while (pFurn)
         {
@@ -101,7 +103,7 @@ int32 FurnitureSubGroup_c::GetRandomId(uint8 rating)
                     return pFurn->m_refId;
                 currItem++;
             }
-            pFurn = (Furniture_c *)m_furnitureList.GetNext(pFurn);
+            pFurn = (Furniture_c*)m_furnitureList.GetNext(pFurn);
         }
 
         return -1;
@@ -115,22 +117,21 @@ int32 FurnitureGroup_c::Init()
 
 void FurnitureGroup_c::Exit()
 {
-    FurnitureSubGroup_c *pSubGroup = (FurnitureSubGroup_c *)m_subGroupList.GetHead();
+    FurnitureSubGroup_c* pSubGroup = (FurnitureSubGroup_c*)m_subGroupList.GetHead();
     while (pSubGroup)
     {
         pSubGroup->m_furnitureList.RemoveAll();
-        pSubGroup = (FurnitureSubGroup_c *)m_subGroupList.GetNext(pSubGroup);
+        pSubGroup = (FurnitureSubGroup_c*)m_subGroupList.GetNext(pSubGroup);
     }
 
     m_subGroupList.RemoveAll();
 }
 
-bool8 FurnitureGroup_c::AddSubGroup(int32 subGroupId, int32 minW, int32 minD, int32 maxW, int32 maxD, bool8 onWindow,
-                                    bool8 isTall, bool8 isStealable)
+bool8 FurnitureGroup_c::AddSubGroup(int32 subGroupId, int32 minW, int32 minD, int32 maxW, int32 maxD, bool8 onWindow, bool8 isTall, bool8 isStealable)
 {
     if (g_currSubGroupId < MAX_FURNITURE_SUBGROUPS)
     {
-        FurnitureSubGroup_c *pSubGroup = &g_subGroupStore[g_currSubGroupId++];
+        FurnitureSubGroup_c* pSubGroup = &g_subGroupStore[g_currSubGroupId++];
 
         pSubGroup->m_id = subGroupId;
         pSubGroup->m_onWindowTile = onWindow;
@@ -145,14 +146,14 @@ bool8 FurnitureGroup_c::AddSubGroup(int32 subGroupId, int32 minW, int32 minD, in
     return false;
 }
 
-Furniture_c *FurnitureGroup_c::GetFurniture(int32 subGroupId, int16 refId, uint8 rating)
+Furniture_c* FurnitureGroup_c::GetFurniture(int32 subGroupId, int16 refId, uint8 rating)
 {
-    FurnitureSubGroup_c *pSubGroup = (FurnitureSubGroup_c *)m_subGroupList.GetHead();
+    FurnitureSubGroup_c* pSubGroup = (FurnitureSubGroup_c*)m_subGroupList.GetHead();
     while (pSubGroup)
     {
         if (pSubGroup->m_id == subGroupId)
             return pSubGroup->GetFurniture(refId, rating);
-        pSubGroup = (FurnitureSubGroup_c *)m_subGroupList.GetNext(pSubGroup);
+        pSubGroup = (FurnitureSubGroup_c*)m_subGroupList.GetNext(pSubGroup);
     }
 
     return NULL;
@@ -160,12 +161,12 @@ Furniture_c *FurnitureGroup_c::GetFurniture(int32 subGroupId, int16 refId, uint8
 
 int32 FurnitureGroup_c::GetRandomId(int32 subGroupId, uint8 rating)
 {
-    FurnitureSubGroup_c *pSubGroup = (FurnitureSubGroup_c *)m_subGroupList.GetHead();
+    FurnitureSubGroup_c* pSubGroup = (FurnitureSubGroup_c*)m_subGroupList.GetHead();
     while (pSubGroup)
     {
         if (pSubGroup->m_id == subGroupId)
             return pSubGroup->GetRandomId(rating);
-        pSubGroup = (FurnitureSubGroup_c *)m_subGroupList.GetNext(pSubGroup);
+        pSubGroup = (FurnitureSubGroup_c*)m_subGroupList.GetNext(pSubGroup);
     }
 
     return -1;
@@ -179,7 +180,7 @@ void FurnitureManager_c::Exit()
         m_groups[i].Exit();
 }
 
-Furniture_c *FurnitureManager_c::GetFurniture(int32 groupId, int32 subGroupId, int16 refId, uint8 rating)
+Furniture_c* FurnitureManager_c::GetFurniture(int32 groupId, int32 subGroupId, int16 refId, uint8 rating)
 {
     return m_groups[groupId].GetFurniture(subGroupId, refId, rating);
 }
@@ -213,7 +214,7 @@ void FurnitureManager_c::LoadFurniture()
 {
     s_native fileId = CFileMgr::OpenFile("data\\furnitur.dat", "rb");
 
-    char *pLine;
+    char* pLine;
     int32 groupId = -1;
     int32 subGroupId = -1;
 
@@ -235,8 +236,7 @@ void FurnitureManager_c::LoadFurniture()
         {
             char subGroupString[64];
             int32 minW, maxW, minD, maxD, onWindow, isTall, isStealable;
-            sscanf(pLine, "%s %s %d %d %d %d %d %d %d", tag, subGroupString, &minW, &minD, &maxW, &maxD, &onWindow,
-                   &isTall, &isStealable);
+            sscanf(pLine, "%s %s %d %d %d %d %d %d %d", tag, subGroupString, &minW, &minD, &maxW, &maxD, &onWindow, &isTall, &isStealable);
             subGroupId = GetSubGroupId(subGroupString);
             m_groups[groupId].AddSubGroup(subGroupId, minW, minD, maxW, maxD, onWindow, isTall, isStealable);
         }
@@ -263,7 +263,7 @@ void FurnitureManager_c::LoadFurniture()
     CFileMgr::CloseFile(fileId);
 }
 
-int32 FurnitureManager_c::GetGroupId(char *groupString)
+int32 FurnitureManager_c::GetGroupId(char* groupString)
 {
     if (strcmp(groupString, "IT_SHOP") == 0)
     {
@@ -298,7 +298,7 @@ int32 FurnitureManager_c::GetGroupId(char *groupString)
     return -1;
 }
 
-int32 FurnitureManager_c::GetSubGroupId(char *subGroupString)
+int32 FurnitureManager_c::GetSubGroupId(char* subGroupString)
 {
     if (strcmp(subGroupString, "SHOP_UNIT1_L") == 0)
     {
@@ -510,10 +510,9 @@ int32 FurnitureManager_c::GetSubGroupId(char *subGroupString)
     }
 }
 
-bool8 FurnitureGroup_c::AddFurniture(int32 subGroupId, uint16 modelIndex, int16 refId, uint8 minRating, uint8 maxRating,
-                                     uint8 maxAngle)
+bool8 FurnitureGroup_c::AddFurniture(int32 subGroupId, uint16 modelIndex, int16 refId, uint8 minRating, uint8 maxRating, uint8 maxAngle)
 {
-    FurnitureSubGroup_c *pSubGroup = (FurnitureSubGroup_c *)m_subGroupList.GetHead();
+    FurnitureSubGroup_c* pSubGroup = (FurnitureSubGroup_c*)m_subGroupList.GetHead();
 
     while (pSubGroup)
     {
@@ -522,25 +521,24 @@ bool8 FurnitureGroup_c::AddFurniture(int32 subGroupId, uint16 modelIndex, int16 
             pSubGroup->AddFurniture(modelIndex, refId, minRating, maxRating, maxAngle);
         }
 
-        pSubGroup = (FurnitureSubGroup_c *)m_subGroupList.GetNext(pSubGroup);
+        pSubGroup = (FurnitureSubGroup_c*)m_subGroupList.GetNext(pSubGroup);
     }
 
     return true;
 }
 
-bool8 FurnitureSubGroup_c::AddFurniture(uint16 modelIndex, int16 refId, uint8 minRating, uint8 maxRating,
-                                        uint8 maxAngle)
+bool8 FurnitureSubGroup_c::AddFurniture(uint16 modelIndex, int16 refId, uint8 minRating, uint8 maxRating, uint8 maxAngle)
 {
     if (g_currFurnitureId < MAX_FURNITURE)
     {
-        Furniture_c *pFurn = &g_furnitureStore[g_currFurnitureId++];
+        Furniture_c* pFurn = &g_furnitureStore[g_currFurnitureId++];
 
         pFurn->m_modelIndex = modelIndex;
         pFurn->m_refId = refId;
 
         if (m_isStealable)
         {
-            CColModel &colModel = CModelInfo::GetColModel(modelIndex);
+            CColModel& colModel = CModelInfo::GetColModel(modelIndex);
             CVector bbMin = colModel.GetBoundBoxMin();
             CVector bbMax = colModel.GetBoundBoxMax();
 
@@ -561,7 +559,7 @@ bool8 FurnitureSubGroup_c::AddFurniture(uint16 modelIndex, int16 refId, uint8 mi
         }
         else
         {
-            CColModel &colModel = CModelInfo::GetColModel(modelIndex);
+            CColModel& colModel = CModelInfo::GetColModel(modelIndex);
             CVector bbMin = colModel.GetBoundBoxMin();
             CVector bbMax = colModel.GetBoundBoxMax();
 

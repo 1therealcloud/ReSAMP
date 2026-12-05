@@ -23,7 +23,7 @@ class CScrollBar
 {
 public:
     UInt32 TimerInString;
-    char *String;
+    char* String;
     CVector Coors;
     UInt32 CurrCharInString;
     UInt32 NumCharsInCurrString;
@@ -95,12 +95,12 @@ public:
 #define MAX_NUM_ESCALATOR_STEPS 42
 // a normal step's length; a bigger step (MI_ESCALATORSTEP8) is eight of them. Real name unknown
 #define ESCALATOR_STEP_LENGTH 0.4f
-#define ESCALATOR_BIG_STEP_LENGTH 3.2f  // 8 * ESCALATOR_STEP_LENGTH
+#define ESCALATOR_BIG_STEP_LENGTH 3.2f // 8 * ESCALATOR_STEP_LENGTH
 // CEscalator::Update: the steps move this fraction of a step per time step (their speed is that times the length),
 // are made when the camera comes within ACTIVATE_DIST of the escalator's sprite size, only while the object pool keeps
 // FREE_OBJECTS spaces over, and go beyond DEACTIVATE_DIST. Real names unknown: Android has the literals
 #define ESCALATOR_STEP_SHIFT_SPEED 0.04f
-#define ESCALATOR_STEP_SPEED 0.016f  // ESCALATOR_STEP_SHIFT_SPEED * ESCALATOR_STEP_LENGTH
+#define ESCALATOR_STEP_SPEED 0.016f // ESCALATOR_STEP_SHIFT_SPEED * ESCALATOR_STEP_LENGTH
 #define ESCALATOR_ACTIVATE_DIST 20.0f
 #define ESCALATOR_DEACTIVATE_DIST 23.0f
 #define ESCALATOR_FREE_OBJECTS 10
@@ -109,24 +109,24 @@ public:
 class CEscalator
 {
 public:
-    CVector Point1;  // 0x0
-    CVector Point2;  // 0xc
-    CVector Point3;  // 0x18
-    CVector Point4;  // 0x24
-    CMatrix StepMatrix;  // 0x30
-    bool bUsed;  // 0x78
-    bool bActive;  // 0x79
-    bool bGoingDown;  // 0x7a
+    CVector Point1;              // 0x0
+    CVector Point2;              // 0xc
+    CVector Point3;              // 0x18
+    CVector Point4;              // 0x24
+    CMatrix StepMatrix;          // 0x30
+    bool bUsed;                  // 0x78
+    bool bActive;                // 0x79
+    bool bGoingDown;             // 0x7a
     Int32 NumNormalStepsNeeded;  // 0x7c
-    Int32 NumBiggerStepsNeeded1;  // 0x80
-    Int32 NumBiggerStepsNeeded2;  // 0x84
+    Int32 NumBiggerStepsNeeded1; // 0x80
+    Int32 NumBiggerStepsNeeded2; // 0x84
     float FractionPoint2;
     float FractionPoint3;
-    CVector SpriteCenter;  // 0x90
-    float SpriteSize;  // 0x9c
-    float StepShift;  // 0xa0
-    CEntity *pOwnerEntity;  // 0xa4
-    CObject *pSteps[MAX_NUM_ESCALATOR_STEPS];  // 0xa8
+    CVector SpriteCenter;                     // 0x90
+    float SpriteSize;                         // 0x9c
+    float StepShift;                          // 0xa0
+    CEntity* pOwnerEntity;                    // 0xa4
+    CObject* pSteps[MAX_NUM_ESCALATOR_STEPS]; // 0xa8
     CEscalator()
     {
         bActive = false;
@@ -134,8 +134,7 @@ public:
             pSteps[C] = NULL;
     }
     ~CEscalator() {}
-    void AddThisOne(const CVector &ArgPoint1, const CVector &ArgPoint2, const CVector &ArgPoint3,
-                    const CVector &ArgPoint4, bool ArgGoingDown, CEntity *pOwner);
+    void AddThisOne(const CVector& ArgPoint1, const CVector& ArgPoint2, const CVector& ArgPoint3, const CVector& ArgPoint4, bool ArgGoingDown, CEntity* pOwner);
     void Update();
     void SwitchOff();
 };
@@ -147,6 +146,5 @@ public:
     static void Init();
     static void Update();
     static void Shutdown();
-    static void AddOne(const CVector &Point1, const CVector &Point2, const CVector &Point3, const CVector &Point4,
-                       bool ArgGoingDown, CEntity *pOwner);
+    static void AddOne(const CVector& Point1, const CVector& Point2, const CVector& Point3, const CVector& Point4, bool ArgGoingDown, CEntity* pOwner);
 };

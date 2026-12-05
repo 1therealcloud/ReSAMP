@@ -1,5 +1,7 @@
 #include "ClumpLoad.h"
+
 #include "MemoryMgr.h"
+
 #include <string.h>
 
 // RenderWare's own, from world/baclump.h, which isn't among the SDK's public headers
@@ -7,7 +9,7 @@ typedef struct rpGeometryList rpGeometryList;
 
 struct rpGeometryList
 {
-    RpGeometry **geometries;
+    RpGeometry** geometries;
     RwInt32 numGeoms;
 };
 
@@ -15,10 +17,10 @@ typedef struct rpAtomicBinary304 _rpAtomicBinary304;
 
 struct rpAtomicBinary304
 {
-    RwInt32 frameIndex;  // 0x0
+    RwInt32 frameIndex; // 0x0
     RwInt32 geomIndex;  // 0x4
-    RwInt32 flags;  // 0x8
-    RwInt32 unused;  // 0xc
+    RwInt32 flags;      // 0x8
+    RwInt32 unused;     // 0xc
 };
 
 // defined last to first of the original's .bss (c87ae8-c87b07), as the precompiled header lays out the last defined first
@@ -28,12 +30,12 @@ static rwFrameList gFrameList;
 static RpClumpChunkInfo gClumpInfo;
 static RwInt32 numberGeometrys = -1;
 
-bool RpClumpStreamReadAtomics(RwStream *pStream, LoadAtomicCallback atomCB)
+bool RpClumpStreamReadAtomics(RwStream* pStream, LoadAtomicCallback atomCB)
 {
     return true;
 }
 
-static rpGeometryList *GeometryListStreamRead(RwStream *pStream, rpGeometryList *geomList)
+static rpGeometryList* GeometryListStreamRead(RwStream* pStream, rpGeometryList* geomList)
 {
     RwInt32 i, gl;
     RwUInt32 size, version;
@@ -52,7 +54,7 @@ static rpGeometryList *GeometryListStreamRead(RwStream *pStream, rpGeometryList 
 
     if (gl > 0)
     {
-        geomList->geometries = (RpGeometry **)CMemoryMgr::Malloc(sizeof(RpGeometry *) * gl, 0);
+        geomList->geometries = (RpGeometry**)CMemoryMgr::Malloc(sizeof(RpGeometry*) * gl, 0);
         if (!geomList->geometries)
         {
             return NULL;
@@ -79,7 +81,7 @@ static rpGeometryList *GeometryListStreamRead(RwStream *pStream, rpGeometryList 
     return geomList;
 }
 
-static rpGeometryList *GeometryListStreamRead1(RwStream *pStream, rpGeometryList *geomList)
+static rpGeometryList* GeometryListStreamRead1(RwStream* pStream, rpGeometryList* geomList)
 {
     RwInt32 i, gl;
     RwUInt32 size, version;
@@ -101,13 +103,13 @@ static rpGeometryList *GeometryListStreamRead1(RwStream *pStream, rpGeometryList
 
     if (gl > 0)
     {
-        geomList->geometries = (RpGeometry **)CMemoryMgr::Malloc(sizeof(RpGeometry *) * gl, 0);
+        geomList->geometries = (RpGeometry**)CMemoryMgr::Malloc(sizeof(RpGeometry*) * gl, 0);
         if (!geomList->geometries)
         {
             return NULL;
         }
 
-        memset(geomList->geometries, 0, sizeof(RpGeometry *) * gl);
+        memset(geomList->geometries, 0, sizeof(RpGeometry*) * gl);
     }
     else
     {
@@ -130,7 +132,7 @@ static rpGeometryList *GeometryListStreamRead1(RwStream *pStream, rpGeometryList
     return geomList;
 }
 
-static rpGeometryList *GeometryListStreamRead2(RwStream *pStream, rpGeometryList *geomList)
+static rpGeometryList* GeometryListStreamRead2(RwStream* pStream, rpGeometryList* geomList)
 {
     RwInt32 i;
     RwUInt32 version;
@@ -151,11 +153,11 @@ static rpGeometryList *GeometryListStreamRead2(RwStream *pStream, rpGeometryList
     return geomList;
 }
 
-static RpAtomic *ClumpAtomicGtaStreamRead(RwStream *pStream, rwFrameList *fl, rpGeometryList *gl)
+static RpAtomic* ClumpAtomicGtaStreamRead(RwStream* pStream, rwFrameList* fl, rpGeometryList* gl)
 {
     RwUInt32 size;
     RwUInt32 version;
-    RpAtomic *pAtomic;
+    RpAtomic* pAtomic;
 
     if (!RwStreamFindChunk(pStream, rwID_STRUCT, &size, &version))
     {
@@ -164,7 +166,7 @@ static RpAtomic *ClumpAtomicGtaStreamRead(RwStream *pStream, rwFrameList *fl, rp
 
     {
         _rpAtomicBinary304 a304;
-        RpGeometry *geom;
+        RpGeometry* geom;
 
         if (size != RwStreamRead(pStream, &a304, size))
         {
@@ -212,7 +214,7 @@ static RpAtomic *ClumpAtomicGtaStreamRead(RwStream *pStream, rwFrameList *fl, rp
     }
 }
 
-static rpGeometryList *GeometryListDeinitialize(rpGeometryList *geomList)
+static rpGeometryList* GeometryListDeinitialize(rpGeometryList* geomList)
 {
     if (geomList->numGeoms)
     {
@@ -234,7 +236,7 @@ static rpGeometryList *GeometryListDeinitialize(rpGeometryList *geomList)
     return geomList;
 }
 
-RpClump *RpClumpGtaStreamRead(RwStream *pStream)
+RpClump* RpClumpGtaStreamRead(RwStream* pStream)
 {
     RwUInt32 size;
     RwUInt32 version;
@@ -245,8 +247,8 @@ RpClump *RpClumpGtaStreamRead(RwStream *pStream)
     }
 
     {
-        RpClump *pClump;
-        RpAtomic *pAtomic;
+        RpClump* pClump;
+        RpAtomic* pAtomic;
         RpClumpChunkInfo cl;
         rwFrameList fl;
         rpGeometryList gl;
@@ -320,7 +322,7 @@ RpClump *RpClumpGtaStreamRead(RwStream *pStream)
     }
 }
 
-bool RpClumpGtaStreamRead1(RwStream *pStream)
+bool RpClumpGtaStreamRead1(RwStream* pStream)
 {
     RwUInt32 size;
     RwUInt32 version;
@@ -366,12 +368,12 @@ bool RpClumpGtaStreamRead1(RwStream *pStream)
     }
 }
 
-RpClump *RpClumpGtaStreamRead2(RwStream *pStream)
+RpClump* RpClumpGtaStreamRead2(RwStream* pStream)
 {
     RwUInt32 version;
     int i;
-    RpClump *pClump;
-    RpAtomic *pAtomic;
+    RpClump* pClump;
+    RpAtomic* pAtomic;
 
     pClump = RpClumpCreate();
     if (!pClump)

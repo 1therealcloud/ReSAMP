@@ -1,7 +1,8 @@
 #include "audiozones.h"
-#include <string.h>
 
 #include "../Core/Timer.h"
+
+#include <string.h>
 // for MIN_HORIZONTAL_ACCEL: the original's file works it out at startup (84d5f0)
 #include "../Core/Camera.h"
 
@@ -54,8 +55,7 @@ void CAudioZones::Update(bool bForceUpdate, CVector TestCoors)
             {
                 if (m_aBoxes[b].GetMinY() < TestCoors.y && m_aBoxes[b].GetMaxY() > TestCoors.y)
                 {
-                    if (m_aBoxes[b].GetMinZ() < TestCoors.z && m_aBoxes[b].GetMaxZ() > TestCoors.z &&
-                        m_NumActiveBoxes < 10)
+                    if (m_aBoxes[b].GetMinZ() < TestCoors.z && m_aBoxes[b].GetMaxZ() > TestCoors.z && m_NumActiveBoxes < 10)
                     {
                         m_aActiveBoxes[m_NumActiveBoxes++] = b;
                     }
@@ -65,8 +65,7 @@ void CAudioZones::Update(bool bForceUpdate, CVector TestCoors)
     }
 }
 
-void CAudioZones::RegisterAudioSphere(char *pName, Int32 Sound, bool bActive, float CoorsX, float CoorsY, float CoorsZ,
-                                      float Range)
+void CAudioZones::RegisterAudioSphere(char* pName, Int32 Sound, bool bActive, float CoorsX, float CoorsY, float CoorsZ, float Range)
 {
     strcpy(m_aSpheres[m_NumSpheres].m_Name, pName);
     m_aSpheres[m_NumSpheres].m_Sound = Sound;
@@ -78,8 +77,7 @@ void CAudioZones::RegisterAudioSphere(char *pName, Int32 Sound, bool bActive, fl
     m_NumSpheres++;
 }
 
-void CAudioZones::RegisterAudioBox(char *pName, Int32 Sound, bool bActive, float MinCoorsX, float MinCoorsY,
-                                   float MinCoorsZ, float MaxCoorsX, float MaxCoorsY, float MaxCoorsZ)
+void CAudioZones::RegisterAudioBox(char* pName, Int32 Sound, bool bActive, float MinCoorsX, float MinCoorsY, float MinCoorsZ, float MaxCoorsX, float MaxCoorsY, float MaxCoorsZ)
 {
     strcpy(m_aBoxes[m_NumBoxes].m_Name, pName);
     m_aBoxes[m_NumBoxes].m_Sound = Sound;
@@ -89,7 +87,7 @@ void CAudioZones::RegisterAudioBox(char *pName, Int32 Sound, bool bActive, float
     m_NumBoxes++;
 }
 
-void CAudioZones::SwitchAudioZone(char *pName, bool bNewActive)
+void CAudioZones::SwitchAudioZone(char* pName, bool bNewActive)
 {
     bool bChangeMade = false;
 

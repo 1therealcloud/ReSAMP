@@ -6,22 +6,22 @@
 #include <rwcore.h>
 
 RwUInt32 psTimer();
-RwImage *psGrabScreen(RwCamera *camera);
+RwImage* psGrabScreen(RwCamera* camera);
 void psMouseSetVisibility(RwBool visible);
 RwBool psSelectDevice();
 RwBool psInstallFileSystem();
 RwBool psNativeTextureSupport();
-RwMemoryFunctions *psGetMemoryFunctions();
+RwMemoryFunctions* psGetMemoryFunctions();
 RwBool psInitialize();
 void psTerminate();
-void psErrorMessage(const RwChar *message);
-void psWarningMessage(const RwChar *message);
+void psErrorMessage(const RwChar* message);
+void psWarningMessage(const RwChar* message);
 RwChar psPathGetSeparator();
-void psCameraShowRaster(RwCamera *camera);
-RwBool psCameraBeginUpdate(RwCamera *pCamera);
+void psCameraShowRaster(RwCamera* camera);
+RwBool psCameraBeginUpdate(RwCamera* pCamera);
 RwBool psAlwaysOnTop(RwBool alwaysOnTop);
-void psPathnameDestroy(RwChar *buffer);
-RwChar *psPathnameCreate(const RwChar *srcBuffer);
+void psPathnameDestroy(RwChar* buffer);
+RwChar* psPathnameCreate(const RwChar* srcBuffer);
 // PC only: the names are the asm's labels
-void psWindowSetText(const RwChar *text);
-void psMouseSetPos(RwV2d *pos);
+void psWindowSetText(const RwChar* text);
+void psMouseSetPos(RwV2d* pos);

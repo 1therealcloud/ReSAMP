@@ -1,9 +1,9 @@
 // Partial: declarations are added as decompiled units need them.
 #pragma once
 
-#include "Ped.h"
 #include "../Core/Wanted.h"
 #include "../Core/player.h"
+#include "Ped.h"
 
 class CColPoint;
 class CEventDamage;
@@ -19,14 +19,14 @@ enum eSprintType
 
 // how long the player holds the group control (back or forward, on foot) to disband the group. Real name unknown:
 // Android has the literal
-#define PLAYER_GROUP_DISBAND_HOLD_TIME 1200  // real name unknown
+#define PLAYER_GROUP_DISBAND_HOLD_TIME 1200 // real name unknown
 
 class CPlayerPed : public CPed
 {
 public:
     static bool bHasDisplayedPlayerQuitEnterCarHelpText;
-    CPed *m_pMouseLockOnRecruitPed;  // 0x79c
-    int m_iMouseLockOnRecruitTimer;  // 0x7a0
+    CPed* m_pMouseLockOnRecruitPed; // 0x79c
+    int m_iMouseLockOnRecruitTimer; // 0x7a0
     CPlayerPed(int32 nPlayerInfoIndex);
     virtual ~CPlayerPed();
     virtual void ProcessControl();
@@ -39,22 +39,25 @@ public:
     void SetInitialState();
     bool IsHidden() const;
     void MakeChangesForNewWeapon(int weaponSlot);
-    static bool PedCanBeTargettedVehicleWise(CPed *pPed);
+    static bool PedCanBeTargettedVehicleWise(CPed* pPed);
     void Clear3rdPersonMouseTarget();
-    bool CanIKReachThisTarget(CVector Target, CWeapon *pWeapon, bool bTestYaw);
-    CPlayerInfo *GetPlayerInfoForThisPlayerPed();
+    bool CanIKReachThisTarget(CVector Target, CWeapon* pWeapon, bool bTestYaw);
+    CPlayerInfo* GetPlayerInfoForThisPlayerPed();
     void DoStuffToGoOnFire();
     void AnnoyPlayerPed(bool bUsingVees);
     void ClearAdrenaline();
     // libGTASA's DWARF declares this (PlayerPed.h:141); no libGTASA unit defines it: a payment (#3499)
     void SetNearbyPedsToInteractWithPlayer();
     // the body is from its inlined copy (CTaskComplexWaitForBus::CreateNextSubTask)
-    void CollectBusFare() { m_pPlayerData->m_busFaresCollected += 5; }
+    void CollectBusFare()
+    {
+        m_pPlayerData->m_busFaresCollected += 5;
+    }
     // libGTASA's DWARF declares these (PlayerPed.h:144-145); no libGTASA unit defines them: a payment (#3499)
     UInt32 GetCollectedBusFare();
     void ResetCollectedBusFare();
     void DisbandPlayerGroup();
-    void ProcessGroupBehaviour(CPad *pPad);
+    void ProcessGroupBehaviour(CPad* pPad);
     void MakePlayerGroupDisappear();
     void MakePlayerGroupReappear();
     bool HandleSprintEnergy(bool bSprint, float fRate);
@@ -63,36 +66,42 @@ public:
     void ResetPlayerBreath();
     void HandlePlayerBreath(bool bUnderwater, float fRate);
     // libGTASA's DWARF declares this (PlayerPed.h:88); no libGTASA unit defines it: a payment (#3499)
-    void PlayerControlRocketLauncher(CPad *);
+    void PlayerControlRocketLauncher(CPad*);
     // libGTASA's DWARF declares this (PlayerPed.h:90); no libGTASA unit defines it
-    void PlayIdleAnimations(CPad *);
+    void PlayIdleAnimations(CPad*);
     void SetRealMoveAnim();
-    void SetPlayerMoveBlendRatio(CVector *pvecTarget);
-    void MakeGroupRespondToPlayerTakingDamage(const CEventDamage &eventDamage);
+    void SetPlayerMoveBlendRatio(CVector* pvecTarget);
+    void MakeGroupRespondToPlayerTakingDamage(const CEventDamage& eventDamage);
     void ForceGroupToAlwaysFollow(bool bOn);
     void ForceGroupToNeverFollow(bool bOn);
     void TellGroupToStartFollowingPlayer(bool bFollow, bool bPlaySound, bool bChangeFollowEvenWhenEmpty);
     void PlayerHasJustAttackedSomeone();
     void PlayerWantsToAttack();
-    CPed *FindPedToAttack();
+    CPed* FindPedToAttack();
     bool MovementDisabledBecauseOfTargeting();
-    bool DoesTargetHaveToBeBroken(CEntity *pTargetEnt, CWeapon *pWeapon);
+    bool DoesTargetHaveToBeBroken(CEntity* pTargetEnt, CWeapon* pWeapon);
     void ReApplyMoveAnims();
     void ProcessAnimGroups();
-    void ProcessWeaponSwitch(CPad *pPad);
+    void ProcessWeaponSwitch(CPad* pPad);
     bool DoesPlayerWantNewWeapon(eWeaponType newWeapon, bool bInCar);
-    void ProcessPlayerWeapon(CPad *pPad);
-    void UpdateCameraWeaponModes(CPad *pPad);
+    void ProcessPlayerWeapon(CPad* pPad);
+    void UpdateCameraWeaponModes(CPad* pPad);
     float GetWeaponRadiusOnScreen();
     void Compute3rdPersonMouseTarget(bool bUseCrosshair);
     void DrawTriangleForMouseRecruitPed() const;
     void ResetSprintEnergy();
-    CPad *GetPadFromPlayer();
+    CPad* GetPadFromPlayer();
     Bool8 CanPlayerStartMission();
     void MakeChangesForNewWeapon(eWeaponType NewWeaponType);
     void ClearWeaponTarget();
-    void SetPlayerCanBeDamaged(Bool8 DmgeFlag) { m_pPlayerData->bCanBeDamaged = DmgeFlag; }
-    void SetDisablePlayerSprint(bool8 bSprintFlag) { m_pPlayerData->m_bPlayerSprintDisabled = bSprintFlag; }
+    void SetPlayerCanBeDamaged(Bool8 DmgeFlag)
+    {
+        m_pPlayerData->bCanBeDamaged = DmgeFlag;
+    }
+    void SetDisablePlayerSprint(bool8 bSprintFlag)
+    {
+        m_pPlayerData->m_bPlayerSprintDisabled = bSprintFlag;
+    }
     // libGTASA's DWARF declares this (PlayerPed.h:127); no libGTASA unit defines it: a payment (#3499)
     void DebugMarkVisiblePeds();
 };

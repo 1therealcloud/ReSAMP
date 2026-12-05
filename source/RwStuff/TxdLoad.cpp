@@ -1,8 +1,8 @@
-#include "../Core/dma.h"
 #include "../Core/Directory.h"
 #include "../Core/FileMgr.h"
 #include "../Core/Pad.h"
 #include "../Core/Timer.h"
+#include "../Core/dma.h"
 #include "../Effects/fx.h"
 #include "../FrontEnd/loadingscreen.h"
 #include "../Maths/Rect.h"
@@ -11,8 +11,9 @@
 #include "../Renderer/sprite2d.h"
 #include "../Text/text.h"
 #include "../skeleton/skeleton.h"
-#include <rwcore.h>
+
 #include <rpanisot.h>
+#include <rwcore.h>
 // the original's file works out Camera.h's constants at startup (8556a0, #383)
 #include "../Core/Camera.h"
 
@@ -26,8 +27,8 @@ typedef struct _rwStreamTexDictionary rwStreamTexDictionary;
 
 struct _rwStreamTexDictionary
 {
-    RwUInt16 numTextures;  // 0x0
-    RwUInt16 deviceId;  // 0x2
+    RwUInt16 numTextures; // 0x0
+    RwUInt16 deviceId;    // 0x2
 };
 
 // Android's, defined the other way round: the original's .bss (c87fe8-c88000) has them in Android's order, and the
@@ -43,17 +44,17 @@ float texLoadTime;
 static int32 numberTextures = -1;
 static int32 streamPosition;
 
-RwTexture *destroyTexture(RwTexture *pTexture, void *data)
+RwTexture* destroyTexture(RwTexture* pTexture, void* data)
 {
     RwTextureDestroy(pTexture);
 
     return NULL;
 }
 
-RwTexture *RwTextureGtaStreamRead(RwStream *stream)
+RwTexture* RwTextureGtaStreamRead(RwStream* stream)
 {
     RwUInt32 size, version;
-    RwTexture *pTexture;
+    RwTexture* pTexture;
 
     if (!RwStreamFindChunk(stream, rwID_TEXTURENATIVE, &size, &version))
     {
@@ -102,11 +103,11 @@ RwTexture *RwTextureGtaStreamRead(RwStream *stream)
     return pTexture;
 }
 
-RwTexDictionary *RwTexDictionaryGtaStreamRead(RwStream *pStream)
+RwTexDictionary* RwTexDictionaryGtaStreamRead(RwStream* pStream)
 {
     RwUInt32 size, version;
     rwStreamTexDictionary binTexDict;
-    RwTexDictionary *texDict;
+    RwTexDictionary* texDict;
 
     if (!RwStreamFindChunk(pStream, rwID_STRUCT, &size, &version))
     {
@@ -126,7 +127,7 @@ RwTexDictionary *RwTexDictionaryGtaStreamRead(RwStream *pStream)
 
     while (binTexDict.numTextures--)
     {
-        RwTexture *pTexture = RwTextureGtaStreamRead(pStream);
+        RwTexture* pTexture = RwTextureGtaStreamRead(pStream);
 
         if (!pTexture)
         {
@@ -141,11 +142,11 @@ RwTexDictionary *RwTexDictionaryGtaStreamRead(RwStream *pStream)
     return texDict;
 }
 
-RwTexDictionary *RwTexDictionaryGtaStreamRead1(RwStream *pStream)
+RwTexDictionary* RwTexDictionaryGtaStreamRead1(RwStream* pStream)
 {
     RwUInt32 size, version;
     rwStreamTexDictionary binTexDict;
-    RwTexDictionary *texDict;
+    RwTexDictionary* texDict;
 
     numberTextures = 0;
 
@@ -169,7 +170,7 @@ RwTexDictionary *RwTexDictionaryGtaStreamRead1(RwStream *pStream)
 
     while (binTexDict.numTextures > numberTextures)
     {
-        RwTexture *pTexture = RwTextureGtaStreamRead(pStream);
+        RwTexture* pTexture = RwTextureGtaStreamRead(pStream);
 
         if (!pTexture)
         {
@@ -188,13 +189,13 @@ RwTexDictionary *RwTexDictionaryGtaStreamRead1(RwStream *pStream)
     return texDict;
 }
 
-RwTexDictionary *RwTexDictionaryGtaStreamRead2(RwStream *pStream, RwTexDictionary *texDict)
+RwTexDictionary* RwTexDictionaryGtaStreamRead2(RwStream* pStream, RwTexDictionary* texDict)
 {
     RwStreamSkip(pStream, streamPosition - pStream->Type.memory.position);
 
     while (numberTextures--)
     {
-        RwTexture *pTexture = RwTextureGtaStreamRead(pStream);
+        RwTexture* pTexture = RwTextureGtaStreamRead(pStream);
 
         if (!pTexture)
         {
@@ -210,8 +211,7 @@ RwTexDictionary *RwTexDictionaryGtaStreamRead2(RwStream *pStream, RwTexDictionar
 }
 
 // PC's reads with CFileMgr::Read, where Android's uses ReadEndian
-void ReadVideoCardCapsFile(uint32 &regRasterType32, uint32 &regRasterType24, uint32 &regRasterType16,
-                           uint32 &regRasterType8)
+void ReadVideoCardCapsFile(uint32& regRasterType32, uint32& regRasterType24, uint32& regRasterType16, uint32& regRasterType8)
 {
     regRasterType32 = -1;
     regRasterType24 = -1;
@@ -221,10 +221,10 @@ void ReadVideoCardCapsFile(uint32 &regRasterType32, uint32 &regRasterType24, uin
     s_native fid = CFileMgr::OpenFile("DATA\\CAPS.DAT", "rb");
     if (fid)
     {
-        CFileMgr::Read(fid, (char *)&regRasterType32, 4);
-        CFileMgr::Read(fid, (char *)&regRasterType24, 4);
-        CFileMgr::Read(fid, (char *)&regRasterType16, 4);
-        CFileMgr::Read(fid, (char *)&regRasterType8, 4);
+        CFileMgr::Read(fid, (char*)&regRasterType32, 4);
+        CFileMgr::Read(fid, (char*)&regRasterType24, 4);
+        CFileMgr::Read(fid, (char*)&regRasterType16, 4);
+        CFileMgr::Read(fid, (char*)&regRasterType8, 4);
         CFileMgr::CloseFile(fid);
     }
 }
@@ -239,15 +239,13 @@ bool CheckVideoCardCaps()
     return true;
 }
 
-void WriteVideoCardCapsFile()
-{
-}
+void WriteVideoCardCapsFile() {}
 
 // PC's calls MessageLoop first, and its scales multiply by the screen size over 640 or 448 (Android's divide first and
 // multiply after, which cl folds into one constant)
-void ConvertingTexturesScreen(uint32 num, uint32 total, const char *pMsg)
+void ConvertingTexturesScreen(uint32 num, uint32 total, const char* pMsg)
 {
-    float y = 80.0f;  // unused: libGTASA's DWARF (439, its location list holds 80.0f)
+    float y = 80.0f; // unused: libGTASA's DWARF (439, its location list holds 80.0f)
 
     MessageLoop();
 
@@ -258,43 +256,36 @@ void ConvertingTexturesScreen(uint32 num, uint32 total, const char *pMsg)
 
         CLoadingScreen::RenderSplash();
 
-        CSprite2d::DrawRect(CRect(200.0f * (RsGlobal.screenWidth / DEFAULT_SCREEN_WIDTH),
-                                  240.0f * (RsGlobal.screenHeight / DEFAULT_SCREEN_HEIGHT),
-                                  440.0f * (RsGlobal.screenWidth / DEFAULT_SCREEN_WIDTH),
-                                  248.0f * (RsGlobal.screenHeight / DEFAULT_SCREEN_HEIGHT)),
+        CSprite2d::DrawRect(CRect(200.0f * (RsGlobal.screenWidth / DEFAULT_SCREEN_WIDTH), 240.0f * (RsGlobal.screenHeight / DEFAULT_SCREEN_HEIGHT),
+                                  440.0f * (RsGlobal.screenWidth / DEFAULT_SCREEN_WIDTH), 248.0f * (RsGlobal.screenHeight / DEFAULT_SCREEN_HEIGHT)),
                             CRGBA(64, 64, 64, 255));
 
         float barSize = (float)num / (float)total;
 
-        CSprite2d::DrawRect(CRect(200.0f * (RsGlobal.screenWidth / DEFAULT_SCREEN_WIDTH),
-                                  240.0f * (RsGlobal.screenHeight / DEFAULT_SCREEN_HEIGHT),
-                                  (200.0f + barSize * 240.0f) * (RsGlobal.screenWidth / DEFAULT_SCREEN_WIDTH),
-                                  248.0f * (RsGlobal.screenHeight / DEFAULT_SCREEN_HEIGHT)),
+        CSprite2d::DrawRect(CRect(200.0f * (RsGlobal.screenWidth / DEFAULT_SCREEN_WIDTH), 240.0f * (RsGlobal.screenHeight / DEFAULT_SCREEN_HEIGHT),
+                                  (200.0f + barSize * 240.0f) * (RsGlobal.screenWidth / DEFAULT_SCREEN_WIDTH), 248.0f * (RsGlobal.screenHeight / DEFAULT_SCREEN_HEIGHT)),
                             CRGBA(255, 217, 106, 255));
-        CSprite2d::DrawRect(CRect(120.0f * (RsGlobal.screenWidth / DEFAULT_SCREEN_WIDTH),
-                                  150.0f * (RsGlobal.screenHeight / DEFAULT_SCREEN_HEIGHT),
+        CSprite2d::DrawRect(CRect(120.0f * (RsGlobal.screenWidth / DEFAULT_SCREEN_WIDTH), 150.0f * (RsGlobal.screenHeight / DEFAULT_SCREEN_HEIGHT),
                                   RsGlobal.screenWidth - 120.0f * (RsGlobal.screenWidth / DEFAULT_SCREEN_WIDTH),
                                   RsGlobal.screenHeight - 220.0f * (RsGlobal.screenHeight / DEFAULT_SCREEN_HEIGHT)),
                             CRGBA(50, 50, 50, 210));
 
         CFont::SetBackground(false, false);
         CFont::SetProportional(true);
-        CFont::SetScale(0.45 * (RsGlobal.screenWidth / DEFAULT_SCREEN_WIDTH),
-                        0.7 * (RsGlobal.screenHeight / DEFAULT_SCREEN_HEIGHT));
+        CFont::SetScale(0.45 * (RsGlobal.screenWidth / DEFAULT_SCREEN_WIDTH), 0.7 * (RsGlobal.screenHeight / DEFAULT_SCREEN_HEIGHT));
         CFont::SetWrapx(RsGlobal.screenWidth - 170.0f * (RsGlobal.screenWidth / DEFAULT_SCREEN_WIDTH));
         CFont::SetOrientation(FO_LEFT);
         CFont::SetColor(CRGBA(255, 217, 106, 255));
         CFont::SetFontStyle(FO_FONT_STYLE_STANDARD);
 
-        CFont::PrintString(170.0f * (RsGlobal.screenWidth / DEFAULT_SCREEN_WIDTH),
-                           160.0f * (RsGlobal.screenHeight / DEFAULT_SCREEN_HEIGHT), TheText.Get(pMsg));
+        CFont::PrintString(170.0f * (RsGlobal.screenWidth / DEFAULT_SCREEN_WIDTH), 160.0f * (RsGlobal.screenHeight / DEFAULT_SCREEN_HEIGHT), TheText.Get(pMsg));
 
         RenderFontBuffer();
         DoRWStuffEndOfFrame();
     }
 }
 
-void DealWithTxdWriteError(uint32 num, uint32 total, const char *pError)
+void DealWithTxdWriteError(uint32 num, uint32 total, const char* pError)
 {
     while (!RsGlobal.quit)
     {
@@ -320,8 +311,8 @@ bool CreateTxdImageForVideoCard()
 {
     char filename[64];
     int32 i;
-    char *pZero = new char[2048];
-    CDirectory *pDirectory = new CDirectory(5000);
+    char* pZero = new char[2048];
+    CDirectory* pDirectory = new CDirectory(5000);
     CDirectory::DirectoryInfo dirInfo;
 
     // FAKEMATCH (#4216): a dead block that holds the function in cl's emission order (the bytes are the same without

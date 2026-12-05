@@ -1,7 +1,8 @@
 #pragma once
 
-#include <stddef.h>
 #include "EntryInfoList.h"
+
+#include <stddef.h>
 
 class CEntryInfoList;
 class CEntryInfoNode;
@@ -13,38 +14,57 @@ class CSector;
 class CEntryInfoNode
 {
 protected:
-    CPtrListDoubleLink *m_pList;
-    CPtrNodeDoubleLink *m_pNode;
+    CPtrListDoubleLink* m_pList;
+    CPtrNodeDoubleLink* m_pNode;
     union
     {
-        CSector *m_pStandardSector;
-        CRepeatSector *m_pRepeatSector;
+        CSector* m_pStandardSector;
+        CRepeatSector* m_pRepeatSector;
     } m_pSector;
-    CEntryInfoNode *m_pPrevious;
-    CEntryInfoNode *m_pNext;
+    CEntryInfoNode* m_pPrevious;
+    CEntryInfoNode* m_pNext;
+
 public:
     CEntryInfoNode();
-    CEntryInfoNode(CSector *, CPtrListDoubleLink *, CPtrNodeDoubleLink *);
-    CEntryInfoNode(CRepeatSector *pSector, CPtrListDoubleLink *pList, CPtrNodeDoubleLink *pNode)
+    CEntryInfoNode(CSector*, CPtrListDoubleLink*, CPtrNodeDoubleLink*);
+    CEntryInfoNode(CRepeatSector* pSector, CPtrListDoubleLink* pList, CPtrNodeDoubleLink* pNode)
     {
         m_pSector.m_pRepeatSector = pSector;
         m_pList = pList;
         m_pNode = pNode;
     }
-    static void *operator new(size_t nSize);
-    static void operator delete(void *pVoid);
-    CSector *GetSectorPtr();
-    CRepeatSector *GetRepeatSectorPtr() { return m_pSector.m_pRepeatSector; }
-    CPtrListDoubleLink *GetListPtr() { return m_pList; }
-    CPtrNodeDoubleLink *GetNodePtr() { return m_pNode; }
-    void SetSectorPtr(CSector *);
-    void SetSectorPtr(CRepeatSector *pSector) { m_pSector.m_pRepeatSector = pSector; }
-    void SetListPtr(CPtrListDoubleLink *pList) { m_pList = pList; }
-    CEntryInfoNode *GetPreviousPtr();
-    CEntryInfoNode *GetNextPtr() { return m_pNext; }
+    static void* operator new(size_t nSize);
+    static void operator delete(void* pVoid);
+    CSector* GetSectorPtr();
+    CRepeatSector* GetRepeatSectorPtr()
+    {
+        return m_pSector.m_pRepeatSector;
+    }
+    CPtrListDoubleLink* GetListPtr()
+    {
+        return m_pList;
+    }
+    CPtrNodeDoubleLink* GetNodePtr()
+    {
+        return m_pNode;
+    }
+    void SetSectorPtr(CSector*);
+    void SetSectorPtr(CRepeatSector* pSector)
+    {
+        m_pSector.m_pRepeatSector = pSector;
+    }
+    void SetListPtr(CPtrListDoubleLink* pList)
+    {
+        m_pList = pList;
+    }
+    CEntryInfoNode* GetPreviousPtr();
+    CEntryInfoNode* GetNextPtr()
+    {
+        return m_pNext;
+    }
     // PC clears m_pPrevious here, not in the constructor: CPhysical::RemoveAndAdd and Add store it after the new's
     // null check
-    void Add(CEntryInfoList &list)
+    void Add(CEntryInfoList& list)
     {
         m_pPrevious = NULL;
         m_pNext = list.m_pHead;
@@ -52,7 +72,7 @@ public:
             list.m_pHead->m_pPrevious = this;
         list.m_pHead = this;
     }
-    void Remove(CEntryInfoList &list)
+    void Remove(CEntryInfoList& list)
     {
         if (list.m_pHead == this)
             list.m_pHead = m_pNext;

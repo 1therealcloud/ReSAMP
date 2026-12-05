@@ -1,39 +1,41 @@
 #include <windows.h>
+
 #include <ddraw.h>
 #include <dsound.h>
-#include <string.h>
-#include <stdlib.h>
-#include <math.h>
 #include <rwcore.h>
 #include <rwplcore.h>
+
+#include <math.h>
 #include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
 // Direct3D 9 (the DirectX 9.0b SDK's)
 #include <d3d9.h>
 
 // the original's file works out Camera.h and handlingMgr.h's constants at startup (855f00-855fa0, #383); Camera.h first
 // for MIN_HORIZONTAL_ACCEL's place among them
 #include "../Core/Camera.h"
+#include "../Core/Pad.h"
+#include "../Core/controllerconfig.h"
+#include "../skeleton/platform.h"
+#include "../skeleton/skeleton.h"
 #include "GameState.h"
 #include "osw.h"
 #include "win.h"
-#include "../skeleton/skeleton.h"
-#include "../skeleton/platform.h"
-#include "../Core/controllerconfig.h"
-#include "../Core/Pad.h"
 // libGTASA's line table for osw.cpp names Ped.h
-#include "../Peds/Ped.h"
+#include "../Audio/AEAudioHardware.h"
+#include "../Audio/AudioEngine.h"
+#include "../Core/FileMgr.h"
+#include "../Core/Game.h"
 #include "../FrontEnd/Frontend.h"
 #include "../FrontEnd/loadingscreen.h"
+#include "../GUI/gui.h"
+#include "../Network/netgame.h"
+#include "../Peds/Ped.h"
+#include "../Renderer/PostEffects.h"
 #include "../RwStuff/MemoryMgr.h"
 #include "../RwStuff/setup.h"
 #include "../Text/text.h"
-#include "../Core/FileMgr.h"
-#include "../Core/Game.h"
-#include "../Audio/AudioEngine.h"
-#include "../Audio/AEAudioHardware.h"
-#include "../Renderer/PostEffects.h"
-#include "../GUI/gui.h"
-#include "../Network/netgame.h"
 
 // The file's .bss (c8cf68-c92164). Under the precompiled header its plain globals come out in the reverse of the order
 // they're first touched, so they're defined here, ahead of the code, from the original's last (c92118) to its first
@@ -41,8 +43,8 @@
 RwBool bMultipleMonitors; // real name unknown: named from its use in psSelectDevice (was unk_c92118)
 // real name unknown: nothing refers to them, named from their place (was unk_c9210c)
 RwUInt32 oswUnreferencedWords[3];
-RwUInt32 dwTimeStampLow; // real name unknown: named from its use in psSelectDevice (was unk_c92108)
-RwUInt32 dwTimeStampHigh; // real name unknown: named from its use in psSelectDevice (was unk_c92104)
+RwUInt32 dwTimeStampLow;       // real name unknown: named from its use in psSelectDevice (was unk_c92108)
+RwUInt32 dwTimeStampHigh;      // real name unknown: named from its use in psSelectDevice (was unk_c92104)
 RwUInt32 oswUnreferencedWord2; // real name unknown: nothing refers to it, named from its place (was unk_c92100)
 static RwBool multiMonitor;
 RwUInt32 oswUnreferencedWord1; // real name unknown: nothing refers to it, named from its place (was unk_c920f8)
@@ -54,7 +56,7 @@ RwBool bWindowActive;
 RwBool bRWInitialised;
 extern "C"
 {
-char **arrayOfVideomode;
+    char** arrayOfVideomode;
 }
 bool8 bGammaSaved; // real name unknown: named from its use in CGamma::setGamma (was unk_c920c8)
 // libGTASA's int PC_Scratch[16384] (osw.cpp:142); PC's is 16384 bytes (c8e0c8-c920c8, MemoryMgr's scratch heap over it
@@ -64,8 +66,8 @@ bool8 bGammaSaved; // real name unknown: named from its use in CGamma::setGamma 
 int32 PC_Scratch[4096];
 extern "C"
 {
-D3DGAMMARAMP gammaTable;
-D3DGAMMARAMP savedGamma;
+    D3DGAMMARAMP gammaTable;
+    D3DGAMMARAMP savedGamma;
 }
 uint32 gGameState;
 RwSubSystemInfo subsystemInfo[16];
@@ -88,7 +90,7 @@ DWORD dwTotalPhysMemory;
 #endif
 extern "C"
 {
-DWORD DXVersion;
+    DWORD DXVersion;
 }
 int windowsVersion;
 
@@ -97,8 +99,8 @@ int nCodeCheckEnabled = 32; // real name unknown: named from its use in CheckCod
 RwBool videoModeNotSelected = TRUE;
 RwBool ForegroundApp = TRUE;
 static RwInt32 GcurSelVM = -1;
-static RwBool s_bSaveDialogMode;  // the device dialog chose a new mode
-extern "C" char *AppClassName = "Grand theft auto San Andreas";
+static RwBool s_bSaveDialogMode; // the device dialog chose a new mode
+extern "C" char* AppClassName = "Grand theft auto San Andreas";
 RwMemoryFunctions memFuncs = {CMemoryMgr::Malloc, CMemoryMgr::Free, CMemoryMgr::Realloc, CMemoryMgr::Calloc};
 // real name unknown: named from GetCPUVendor, which cpuid fills (was cpuVendor)
 extern "C" char cpuVendor[16] = "UnknownVendr";
@@ -126,7 +128,7 @@ CJoySticks AllValidWinJoys;
 // those of plain classes are all placed elsewhere (506d80, 53ed40, 4102f0, 407320), so it's a PC-only class's
 // (journal 2026-11-18-2144).
 // real name unknown: named from what it does (PC only); nothing calls it (was sub_744DC0)
-char __fastcall GetFirstByte(const char *p)
+char __fastcall GetFirstByte(const char* p)
 {
     return *p;
 }
@@ -151,8 +153,7 @@ HKEY OpenSettingsRegistryKey() // real name unknown: named from what it does (PC
     DWORD disposition;
 
     if (RegOpenKeyExA(HKEY_CURRENT_USER, "SOFTWARE", 0, KEY_READ | KEY_WRITE, &software) == ERROR_SUCCESS &&
-        RegCreateKeyExA(software, "Rockstar North Ltd", 0, NULL, 0, KEY_READ | KEY_WRITE, NULL, &company, &disposition) ==
-            ERROR_SUCCESS)
+        RegCreateKeyExA(software, "Rockstar North Ltd", 0, NULL, 0, KEY_READ | KEY_WRITE, NULL, &company, &disposition) == ERROR_SUCCESS)
     {
         RegCreateKeyExA(company, "GTA:San Andreas", 0, NULL, 0, KEY_READ | KEY_WRITE, NULL, &game, &disposition);
     }
@@ -171,7 +172,7 @@ HKEY OpenSettingsRegistryKey() // real name unknown: named from what it does (PC
 }
 
 // real name unknown: named from what it does (PC only) (was sub_744EA0)
-LONG ReadRegistryValue(const char *name, void *data, DWORD *type, DWORD size)
+LONG ReadRegistryValue(const char* name, void* data, DWORD* type, DWORD size)
 {
     HKEY key = OpenSettingsRegistryKey();
 
@@ -188,13 +189,13 @@ LONG ReadRegistryValue(const char *name, void *data, DWORD *type, DWORD size)
 }
 
 // real name unknown: named from what it does (PC only) (was sub_744EE0)
-LONG WriteRegistryString(const char *name, const char *value)
+LONG WriteRegistryString(const char* name, const char* value)
 {
     HKEY key = OpenSettingsRegistryKey();
 
     if (key)
     {
-        LONG result = RegSetValueExA(key, name, 0, REG_SZ, (const BYTE *)value, (DWORD)strlen(value) + 1);
+        LONG result = RegSetValueExA(key, name, 0, REG_SZ, (const BYTE*)value, (DWORD)strlen(value) + 1);
 
         RegCloseKey(key);
 
@@ -205,13 +206,13 @@ LONG WriteRegistryString(const char *name, const char *value)
 }
 
 // real name unknown: named from what it does (PC only) (was sub_744F30)
-LONG WriteRegistryDword(const char *name, DWORD value)
+LONG WriteRegistryDword(const char* name, DWORD value)
 {
     HKEY key = OpenSettingsRegistryKey();
 
     if (key)
     {
-        LONG result = RegSetValueExA(key, name, 0, REG_DWORD, (const BYTE *)&value, sizeof(value));
+        LONG result = RegSetValueExA(key, name, 0, REG_DWORD, (const BYTE*)&value, sizeof(value));
 
         RegCloseKey(key);
 
@@ -221,10 +222,9 @@ LONG WriteRegistryDword(const char *name, DWORD value)
     return -1;
 }
 
-void CreateDirectoryIfMissing(const char *path) // real name unknown: named from what it does (PC only) (was sub_744F70)
+void CreateDirectoryIfMissing(const char* path) // real name unknown: named from what it does (PC only) (was sub_744F70)
 {
-    HANDLE file = CreateFileA(path, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING,
-                              FILE_FLAG_BACKUP_SEMANTICS | FILE_ATTRIBUTE_NORMAL, NULL);
+    HANDLE file = CreateFileA(path, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING, FILE_FLAG_BACKUP_SEMANTICS | FILE_ATTRIBUTE_NORMAL, NULL);
 
     if (file == INVALID_HANDLE_VALUE)
     {
@@ -236,18 +236,17 @@ void CreateDirectoryIfMissing(const char *path) // real name unknown: named from
     }
 }
 
-char *InitUserDirectories()
+char* InitUserDirectories()
 {
     // the original has these after the file's .bss, each 8-aligned, as a function's statics are
     static char gUserTracksDir[256]; // real name unknown: named from its use here (was unk_c92168)
-    static char gGalleryDir[256]; // real name unknown: named from its use here (was unk_c92268)
-    static char gUserFilesDir[256]; // real name unknown: named from its use here (was unk_c92368)
+    static char gGalleryDir[256];    // real name unknown: named from its use here (was unk_c92268)
+    static char gUserFilesDir[256];  // real name unknown: named from its use here (was unk_c92368)
     HKEY key = NULL;
     DWORD size;
     DWORD type;
 
-    if (RegOpenKeyExA(HKEY_CURRENT_USER, "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Shell Folders", 0, KEY_READ,
-                      &key) == ERROR_SUCCESS)
+    if (RegOpenKeyExA(HKEY_CURRENT_USER, "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Shell Folders", 0, KEY_READ, &key) == ERROR_SUCCESS)
     {
         size = sizeof(gUserFilesDir);
 
@@ -259,8 +258,7 @@ char *InitUserDirectories()
 
             strcat(gUserFilesDir, "\\GTA San Andreas User Files");
 
-            file = CreateFileA(gUserFilesDir, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING,
-                               FILE_FLAG_BACKUP_SEMANTICS | FILE_ATTRIBUTE_NORMAL, NULL);
+            file = CreateFileA(gUserFilesDir, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING, FILE_FLAG_BACKUP_SEMANTICS | FILE_ATTRIBUTE_NORMAL, NULL);
 
             if (file == INVALID_HANDLE_VALUE)
             {
@@ -274,8 +272,7 @@ char *InitUserDirectories()
             strcpy(gGalleryDir, gUserFilesDir);
             strcat(gGalleryDir, "\\Gallery");
 
-            file = CreateFileA(gGalleryDir, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING,
-                               FILE_FLAG_BACKUP_SEMANTICS | FILE_ATTRIBUTE_NORMAL, NULL);
+            file = CreateFileA(gGalleryDir, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING, FILE_FLAG_BACKUP_SEMANTICS | FILE_ATTRIBUTE_NORMAL, NULL);
 
             if (file == INVALID_HANDLE_VALUE)
             {
@@ -289,8 +286,7 @@ char *InitUserDirectories()
             strcpy(gUserTracksDir, gUserFilesDir);
             strcat(gUserTracksDir, "\\User Tracks");
 
-            file = CreateFileA(gUserTracksDir, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING,
-                               FILE_FLAG_BACKUP_SEMANTICS | FILE_ATTRIBUTE_NORMAL, NULL);
+            file = CreateFileA(gUserTracksDir, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING, FILE_FLAG_BACKUP_SEMANTICS | FILE_ATTRIBUTE_NORMAL, NULL);
 
             if (file == INVALID_HANDLE_VALUE)
             {
@@ -312,26 +308,26 @@ char *InitUserDirectories()
     return gUserFilesDir;
 }
 
-void psWindowSetText(const RwChar *text)
+void psWindowSetText(const RwChar* text)
 {
     SetWindowTextA((HWND)PSGLOBAL(m_field0), text);
 }
 
-void psErrorMessage(const RwChar *message)
+void psErrorMessage(const RwChar* message)
 {
     MessageBoxA(NULL, message, RsGlobal.appName, MB_ICONERROR | MB_TASKMODAL | MB_TOPMOST);
 }
 
-void psWarningMessage(const RwChar *message)
+void psWarningMessage(const RwChar* message)
 {
     MessageBoxA(NULL, message, RsGlobal.appName, MB_ICONWARNING | MB_TASKMODAL | MB_TOPMOST);
 }
 
-RwBool psCameraBeginUpdate(RwCamera *pCamera)
+RwBool psCameraBeginUpdate(RwCamera* pCamera)
 {
     if (!RwCameraBeginUpdate(Scene.camera))
     {
-        RsEventHandler(rsACTIVATE, (void *)FALSE);
+        RsEventHandler(rsACTIVATE, (void*)FALSE);
 
         return FALSE;
     }
@@ -339,7 +335,7 @@ RwBool psCameraBeginUpdate(RwCamera *pCamera)
     return TRUE;
 }
 
-void psCameraShowRaster(RwCamera *camera)
+void psCameraShowRaster(RwCamera* camera)
 {
     // no vsync, the frame limiter caps by time
     RwCameraShowRaster(camera, PSGLOBAL(m_field0), 0);
@@ -363,15 +359,15 @@ RwUInt32 psTimer()
 // order (#3736)
 #if defined(GTASA_RENDER_SETS)
 // modern.py --link's renderers (tools/modernrender.py): the one in use
-extern "C" const char *PortRenderSetSelected();
+extern "C" const char* PortRenderSetSelected();
 
 // The clang-built exe's OpenGL (and RWMBR's other renderers, #4725): no D3D9 front buffer to read. The camera raster's
 // pixels instead, which RWMBR's camera lock reads back from the frame being drawn (as D3D9's X8R8G8B8, #4579), as the
 // Linux port's psGrabScreen (port/linux/platform/osw_linux.cpp) takes them
-static RwImage *GrabCameraRaster(RwCamera *camera)
+static RwImage* GrabCameraRaster(RwCamera* camera)
 {
-    RwRaster *raster = camera ? RwCameraGetRaster(camera) : NULL;
-    RwImage *image;
+    RwRaster* raster = camera ? RwCameraGetRaster(camera) : NULL;
+    RwImage* image;
 
     if (raster == NULL || RwRasterGetWidth(raster) <= 0 || RwRasterGetHeight(raster) <= 0)
         return NULL;
@@ -388,14 +384,14 @@ static RwImage *GrabCameraRaster(RwCamera *camera)
 }
 #endif
 
-RwImage *psGrabScreen(RwCamera *camera)
+RwImage* psGrabScreen(RwCamera* camera)
 {
-    IDirect3DDevice9 *device = (IDirect3DDevice9 *)RwD3D9GetCurrentD3DDevice();
+    IDirect3DDevice9* device = (IDirect3DDevice9*)RwD3D9GetCurrentD3DDevice();
     D3DDISPLAYMODE mode;
-    IDirect3DSurface9 *surface;
+    IDirect3DSurface9* surface;
     D3DLOCKED_RECT locked;
     RECT rect;
-    RwImage *image;
+    RwImage* image;
 
 #if defined(GTASA_RENDER_SETS)
     if (strcmp(PortRenderSetSelected(), "d3d9") != 0)
@@ -424,11 +420,11 @@ RwImage *psGrabScreen(RwCamera *camera)
     {
         RwImageAllocatePixels(image);
 
-        RwUInt8 *dst = image->cpPixels;
+        RwUInt8* dst = image->cpPixels;
 
         for (UINT y = 0; y < mode.Height; y++)
         {
-            RwUInt8 *src = (RwUInt8 *)locked.pBits;
+            RwUInt8* src = (RwUInt8*)locked.pBits;
 
             for (UINT x = 0; x < mode.Width; x++)
             {
@@ -440,7 +436,7 @@ RwImage *psGrabScreen(RwCamera *camera)
                 src += 4;
             }
 
-            locked.pBits = (RwUInt8 *)locked.pBits + locked.Pitch;
+            locked.pBits = (RwUInt8*)locked.pBits + locked.Pitch;
         }
         return image;
     }
@@ -453,7 +449,7 @@ void psMouseSetVisibility(RwBool visible)
     ShowCursor(visible);
 }
 
-void psMouseSetPos(RwV2d *pos)
+void psMouseSetPos(RwV2d* pos)
 {
     POINT point;
     POINT lastPos;
@@ -475,12 +471,12 @@ void psMouseSetPos(RwV2d *pos)
     PSGLOBAL(lastMousePos).y = (RwReal)lastPos.y;
 }
 
-RwChar *psPathnameCreate(const RwChar *srcBuffer)
+RwChar* psPathnameCreate(const RwChar* srcBuffer)
 {
-    RwChar *dstBuffer;
-    RwChar *charToConvert;
+    RwChar* dstBuffer;
+    RwChar* charToConvert;
 
-    dstBuffer = (RwChar *)CMemoryMgr::Malloc(rwstrlen(srcBuffer) + 1, 0);
+    dstBuffer = (RwChar*)CMemoryMgr::Malloc(rwstrlen(srcBuffer) + 1, 0);
 
     if (dstBuffer)
     {
@@ -495,7 +491,7 @@ RwChar *psPathnameCreate(const RwChar *srcBuffer)
     return dstBuffer;
 }
 
-void psPathnameDestroy(RwChar *buffer)
+void psPathnameDestroy(RwChar* buffer)
 {
     if (buffer)
     {
@@ -508,7 +504,7 @@ RwChar psPathGetSeparator()
     return '\\';
 }
 
-RwMemoryFunctions *psGetMemoryFunctions()
+RwMemoryFunctions* psGetMemoryFunctions()
 {
     return &memFuncs;
 }
@@ -523,7 +519,7 @@ RwBool psNativeTextureSupport()
     return RwD3D9DeviceSupportsDXTTexture();
 }
 
-void psDebugMessageHandler(RwDebugType type, const RwChar *str)
+void psDebugMessageHandler(RwDebugType type, const RwChar* str)
 {
     OutputDebugStringA(str);
     OutputDebugStringA("\n");
@@ -540,8 +536,8 @@ HWND InitInstance(HANDLE instance)
 
     AdjustWindowRect(&rect, WS_OVERLAPPEDWINDOW, FALSE);
 
-    return CreateWindowExA(0, AppClassName, RsGlobal.appName, WS_OVERLAPPEDWINDOW, CW_USEDEFAULT, CW_USEDEFAULT,
-                           rect.right - rect.left, rect.bottom - rect.top, NULL, NULL, (HINSTANCE)instance, NULL);
+    return CreateWindowExA(0, AppClassName, RsGlobal.appName, WS_OVERLAPPEDWINDOW, CW_USEDEFAULT, CW_USEDEFAULT, rect.right - rect.left, rect.bottom - rect.top, NULL, NULL,
+                           (HINSTANCE)instance, NULL);
 }
 
 HRESULT ddrawGetAvailableVidMem(LPDWORD total, LPDWORD available)
@@ -550,7 +546,7 @@ HRESULT ddrawGetAvailableVidMem(LPDWORD total, LPDWORD available)
     DDSCAPS2 caps;
     HRESULT hr;
 
-    hr = DirectDrawCreateEx(NULL, (void **)&ddraw, IID_IDirectDraw7, NULL);
+    hr = DirectDrawCreateEx(NULL, (void**)&ddraw, IID_IDirectDraw7, NULL);
 
     if (FAILED(hr))
     {
@@ -571,7 +567,7 @@ DWORD GetDirectXVersion()
     HINSTANCE d3d8Dll;
     HINSTANCE dpnhpastDll;
     HINSTANCE d3d9Dll;
-    typedef HRESULT(WINAPI * DirectDrawCreateExFunc)(GUID *, void **, REFIID, IUnknown *);
+    typedef HRESULT(WINAPI * DirectDrawCreateExFunc)(GUID*, void**, REFIID, IUnknown*);
     DirectDrawCreateExFunc create;
     LPDIRECTDRAW7 ddraw;
 
@@ -588,12 +584,11 @@ DWORD GetDirectXVersion()
     if (!create)
     {
         FreeLibrary(ddrawDll);
-        OutputDebugStringA(
-            "Please check you have installed Direct X 9 correctly : Couldn't GetProcAddress DirectDrawCreateEx\r\n");
+        OutputDebugStringA("Please check you have installed Direct X 9 correctly : Couldn't GetProcAddress DirectDrawCreateEx\r\n");
         return 0;
     }
 
-    if (FAILED(create(NULL, (void **)&ddraw, IID_IDirectDraw7, NULL)))
+    if (FAILED(create(NULL, (void**)&ddraw, IID_IDirectDraw7, NULL)))
     {
         FreeLibrary(ddrawDll);
         OutputDebugStringA("Please check you have installed Direct X 9 correctly : Couldn't DirectDrawCreateEx\r\n");
@@ -639,7 +634,7 @@ DWORD GetDirectXVersion()
     return 0x900;
 }
 
-char *GetCPUVendor() // real name unknown: named from what it does (PC only) (was sub_745780)
+char* GetCPUVendor() // real name unknown: named from what it does (PC only) (was sub_745780)
 {
     __asm
     {
@@ -747,9 +742,7 @@ RwBool checkDirectSound()
     return result;
 }
 
-void psTerminate()
-{
-}
+void psTerminate() {}
 
 RwBool psAlwaysOnTop(RwBool alwaysOnTop)
 {
@@ -760,12 +753,10 @@ RwBool psAlwaysOnTop(RwBool alwaysOnTop)
 
     if (alwaysOnTop)
     {
-        return (RwBool)SetWindowPos(hwnd, HWND_TOPMOST, winRect.left, winRect.top, winRect.right - winRect.left,
-                                    winRect.bottom - winRect.top, 0);
+        return (RwBool)SetWindowPos(hwnd, HWND_TOPMOST, winRect.left, winRect.top, winRect.right - winRect.left, winRect.bottom - winRect.top, 0);
     }
 
-    return (RwBool)SetWindowPos(hwnd, HWND_NOTOPMOST, winRect.left, winRect.top, winRect.right - winRect.left,
-                                winRect.bottom - winRect.top, 0);
+    return (RwBool)SetWindowPos(hwnd, HWND_NOTOPMOST, winRect.left, winRect.top, winRect.right - winRect.left, winRect.bottom - winRect.top, 0);
 }
 
 // (yoda, 2026-11-17) Matches with the flag test written constant-first. With the constant on the right, cl 13 narrows
@@ -835,7 +826,7 @@ RwBool FreeVideoModeList()
     return TRUE;
 }
 
-extern "C" char **GetVideoModeStringArray_()
+extern "C" char** GetVideoModeStringArray_()
 {
     RwVideoMode vm;
 
@@ -853,7 +844,7 @@ extern "C" char **GetVideoModeStringArray_()
 
     RwInt32 numModes = RwEngineGetNumVideoModes();
 
-    arrayOfVideomode = (char **)CMemoryMgr::Calloc(numModes, sizeof(char *), 0);
+    arrayOfVideomode = (char**)CMemoryMgr::Calloc(numModes, sizeof(char*), 0);
 
     for (RwInt32 i = 0; i < numModes; i++)
     {
@@ -861,7 +852,7 @@ extern "C" char **GetVideoModeStringArray_()
 
         if ((vm.flags & rwVIDEOMODEEXCLUSIVE) && vm.width >= 640 && vm.height >= 480)
         {
-            char *text = (char *)CMemoryMgr::Calloc(100, 1, 0);
+            char* text = (char*)CMemoryMgr::Calloc(100, 1, 0);
 
             arrayOfVideomode[i] = text;
             rwsprintf(text, "%lu X %lu X %lu (FULLSCREEN)", vm.width, vm.height, vm.depth);
@@ -1008,16 +999,14 @@ static void SaveWindowedRect()
     placement.length = sizeof(placement);
     if (!GetWindowPlacement(window, &placement) || placement.showCmd == SW_SHOWMINIMIZED)
         return;
-    if (placement.rcNormalPosition.right - placement.rcNormalPosition.left < 100 ||
-        placement.rcNormalPosition.bottom - placement.rcNormalPosition.top < 100)
+    if (placement.rcNormalPosition.right - placement.rcNormalPosition.left < 100 || placement.rcNormalPosition.bottom - placement.rcNormalPosition.top < 100)
         return;
 
     // rcNormalPosition is in workspace coordinates: screen ones for SetWindowPos
     MONITORINFO info;
     info.cbSize = sizeof(info);
     if (GetMonitorInfoA(MonitorFromWindow(window, MONITOR_DEFAULTTONEAREST), &info))
-        OffsetRect(&placement.rcNormalPosition, info.rcWork.left - info.rcMonitor.left,
-                   info.rcWork.top - info.rcMonitor.top);
+        OffsetRect(&placement.rcNormalPosition, info.rcWork.left - info.rcMonitor.left, info.rcWork.top - info.rcMonitor.top);
 
     // session only, never written to the registry
     s_windowedRect = placement.rcNormalPosition;
@@ -1117,16 +1106,14 @@ void ToggleWindowedMode()
         // rw may have styled the window itself: ours wins
         SetWindowLongA(window, GWL_STYLE, WS_OVERLAPPEDWINDOW | WS_VISIBLE);
         SetWindowLongA(window, GWL_EXSTYLE, GetWindowLongA(window, GWL_EXSTYLE) & ~WS_EX_TOPMOST);
-        SetWindowPos(window, HWND_NOTOPMOST, rect.left, rect.top, rect.right - rect.left, rect.bottom - rect.top,
-                     SWP_FRAMECHANGED | SWP_SHOWWINDOW);
+        SetWindowPos(window, HWND_NOTOPMOST, rect.left, rect.top, rect.right - rect.left, rect.bottom - rect.top, SWP_FRAMECHANGED | SWP_SHOWWINDOW);
         ShowWindow(window, SW_SHOWNORMAL);
     }
     else
     {
         SaveWindowedRect();
 
-        RwInt32 fullscreenMode = FindFullscreenMode(s_fullscreenMode >= 0 ? s_fullscreenMode
-                                                                          : FrontEndMenuManager.m_PrefsResolution);
+        RwInt32 fullscreenMode = FindFullscreenMode(s_fullscreenMode >= 0 ? s_fullscreenMode : FrontEndMenuManager.m_PrefsResolution);
         if (fullscreenMode < 0)
         {
             s_toggling = FALSE;
@@ -1174,8 +1161,8 @@ void ToggleWindowedMode()
 // before RwEngineInit (GTASA_RENDER_SETS); any other build has D3D9 only (the forms below)
 static const struct
 {
-    const char *name;  // the registry's value, and the renderer's for PortRenderSetSelect
-    const char *label;
+    const char* name; // the registry's value, and the renderer's for PortRenderSetSelect
+    const char* label;
 } rendererOptions[] = {
     {"d3d9", "Direct3D 9"},
     {"opengl", "OpenGL"},
@@ -1184,21 +1171,21 @@ static const struct
 
 #if defined(GTASA_RENDER_SETS)
 // modern.py --link's dispatcher between the renderers (tools/modernrender.py)
-extern "C" int PortRenderSetLinked(const char *name);
-extern "C" int PortRenderSetSelect(const char *name);
-extern "C" const char *PortRenderSetFailure();
+extern "C" int PortRenderSetLinked(const char* name);
+extern "C" int PortRenderSetSelect(const char* name);
+extern "C" const char* PortRenderSetFailure();
 #else
-static int PortRenderSetLinked(const char *name)
+static int PortRenderSetLinked(const char* name)
 {
     return strcmp(name, "d3d9") == 0;
 }
 
-static int PortRenderSetSelect(const char *name)
+static int PortRenderSetSelect(const char* name)
 {
     return strcmp(name, "d3d9") == 0;
 }
 
-static const char *PortRenderSetFailure()
+static const char* PortRenderSetFailure()
 {
     return "";
 }
@@ -1227,7 +1214,7 @@ static RwBool deviceSelected;
 static char rendererNote[256];
 
 // the registry's string, or "" (its buffer holds size - 1 characters)
-static void ReadRegistryString(const char *name, char *value, DWORD size)
+static void ReadRegistryString(const char* name, char* value, DWORD size)
 {
     DWORD type;
 
@@ -1261,8 +1248,7 @@ static void ReadRendererNote()
     for (RwInt32 i = 0; i < (RwInt32)(sizeof(rendererOptions) / sizeof(rendererOptions[0])); i++)
     {
         if (strcmp(rendererOptions[i].name, starting) == 0)
-            sprintf(rendererNote, "%s stopped the game while starting (a crash in its driver?)",
-                    rendererOptions[i].label);
+            sprintf(rendererNote, "%s stopped the game while starting (a crash in its driver?)", rendererOptions[i].label);
     }
 }
 
@@ -1294,10 +1280,10 @@ static void RendererStartFailed()
 {
     WriteRegistryString(RENDERER_STARTING, "");
     if (rendererOpened && !deviceSelected)
-        return;  // EXIT, or a restart for another renderer
+        return; // EXIT, or a restart for another renderer
 
-    const char *label = rendererOptions[activeRenderer].label;
-    const char *why = PortRenderSetFailure();
+    const char* label = rendererOptions[activeRenderer].label;
+    const char* why = PortRenderSetFailure();
     char text[1024];
 
     if (!why || !why[0])
@@ -1320,7 +1306,7 @@ static void RendererStartFailed()
 static void ShowRendererNote(HWND hDlg)
 {
     static const int buttons[] = {IDOK, 1002};
-    RECT shift = {0, 0, 0, 36};  // the note's four lines, and a gap
+    RECT shift = {0, 0, 0, 36}; // the note's four lines, and a gap
     RECT rect;
     HWND note = GetDlgItem(hDlg, 1007);
 
@@ -1335,12 +1321,11 @@ static void ShowRendererNote(HWND hDlg)
         HWND button = GetDlgItem(hDlg, buttons[i]);
 
         GetWindowRect(button, &rect);
-        MapWindowPoints(NULL, hDlg, (POINT *)&rect, 2);
+        MapWindowPoints(NULL, hDlg, (POINT*)&rect, 2);
         SetWindowPos(button, NULL, rect.left, rect.top + shift.bottom, 0, 0, SWP_NOSIZE | SWP_NOZORDER);
     }
     GetWindowRect(hDlg, &rect);
-    SetWindowPos(hDlg, NULL, rect.left, rect.top - shift.bottom / 2, rect.right - rect.left,
-                 rect.bottom - rect.top + shift.bottom, SWP_NOZORDER);
+    SetWindowPos(hDlg, NULL, rect.left, rect.top - shift.bottom / 2, rect.right - rect.left, rect.bottom - rect.top + shift.bottom, SWP_NOZORDER);
 }
 
 // The environment a restart for another renderer gives the new process (RestartForRenderer): the old one's id, which
@@ -1431,8 +1416,7 @@ static void RendererChanged(HWND hWndRenderer)
     RwInt32 selection = (RwInt32)SendMessageA(hWndRenderer, CB_GETCURSEL, 0, 0);
     RwInt32 option = (RwInt32)SendMessageA(hWndRenderer, CB_GETITEMDATA, selection, 0);
 
-    if (option >= 0 && option < (RwInt32)(sizeof(rendererOptions) / sizeof(rendererOptions[0])) &&
-        RENDERER_AVAILABLE(option))
+    if (option >= 0 && option < (RwInt32)(sizeof(rendererOptions) / sizeof(rendererOptions[0])) && RENDERER_AVAILABLE(option))
     {
         selectedRenderer = option;
     }
@@ -1449,7 +1433,7 @@ static void RendererChanged(HWND hWndRenderer)
 #endif
 
 // the monitor's model from its EDID ("PG27UCDM"), instead of the video card's name, which every output of a card shares
-static bool GetMonitorName(IDirect3D9 *direct3d, UINT adapter, char *name, size_t nameSize)
+static bool GetMonitorName(IDirect3D9* direct3d, UINT adapter, char* name, size_t nameSize)
 {
     MONITORINFOEXA monitorInfo;
     DISPLAY_DEVICEA monitorDevice;
@@ -1466,14 +1450,13 @@ static bool GetMonitorName(IDirect3D9 *direct3d, UINT adapter, char *name, size_
     ZeroMemory(&monitorDevice, sizeof(monitorDevice));
     monitorDevice.cb = sizeof(monitorDevice);
 
-    if (!monitor || !GetMonitorInfoA(monitor, &monitorInfo) ||
-        !EnumDisplayDevicesA(monitorInfo.szDevice, 0, &monitorDevice, EDD_GET_DEVICE_INTERFACE_NAME))
+    if (!monitor || !GetMonitorInfoA(monitor, &monitorInfo) || !EnumDisplayDevicesA(monitorInfo.szDevice, 0, &monitorDevice, EDD_GET_DEVICE_INTERFACE_NAME))
     {
         return false;
     }
 
     // "\\?\DISPLAY#AUS27F5#5&14b0cd61&0&UID4355#{guid}" is the key "DISPLAY\AUS27F5\5&14b0cd61&0&UID4355"
-    const char *id = monitorDevice.DeviceID;
+    const char* id = monitorDevice.DeviceID;
     size_t length = strlen(registryPath);
 
     if (strncmp(id, "\\\\?\\", 4) == 0)
@@ -1504,7 +1487,7 @@ static bool GetMonitorName(IDirect3D9 *direct3d, UINT adapter, char *name, size_
     // four 18-byte descriptors from byte 54: the one that starts 00 00 00 FC holds the name, ended by 0A
     for (int offset = 54; offset <= 108; offset += 18)
     {
-        const BYTE *descriptor = edid + offset;
+        const BYTE* descriptor = edid + offset;
         size_t count = 0;
 
         if (descriptor[0] || descriptor[1] || descriptor[2] || descriptor[3] != 0xFC)
@@ -1534,16 +1517,13 @@ static void DialogInitDialog(HWND hDlg, UINT message, WPARAM wParam, LPARAM lPar
 {
     HWND hWndDevice = GetDlgItem(hDlg, 1000);
     HWND hWndVM = GetDlgItem(hDlg, 1001);
-    IDirect3D9 *direct3d = Direct3DCreate9(D3D_SDK_VERSION);
+    IDirect3D9* direct3d = Direct3DCreate9(D3D_SDK_VERSION);
 
     for (RwInt32 i = 0; i < monitorCount; i++)
     {
         char monitorName[64];
 
-        SendMessageA(hWndDevice, CB_ADDSTRING, 0,
-                     (LPARAM)(GetMonitorName(direct3d, (UINT)i, monitorName, sizeof(monitorName))
-                                  ? monitorName
-                                  : subsystemInfo[i].name));
+        SendMessageA(hWndDevice, CB_ADDSTRING, 0, (LPARAM)(GetMonitorName(direct3d, (UINT)i, monitorName, sizeof(monitorName)) ? monitorName : subsystemInfo[i].name));
         SendMessageA(hWndDevice, CB_SETITEMDATA, i, i);
     }
 
@@ -1556,10 +1536,9 @@ static void DialogInitDialog(HWND hDlg, UINT message, WPARAM wParam, LPARAM lPar
 
     Resolutions(hWndVM);
 
-    char **modes = GetVideoModeStringArray_();
+    char** modes = GetVideoModeStringArray_();
 
-    if (GcurSelVM == -1 && FrontEndMenuManager.m_PrefsResolutionDisp < RwEngineGetNumVideoModes() &&
-        modes[FrontEndMenuManager.m_PrefsResolutionDisp])
+    if (GcurSelVM == -1 && FrontEndMenuManager.m_PrefsResolutionDisp < RwEngineGetNumVideoModes() && modes[FrontEndMenuManager.m_PrefsResolutionDisp])
     {
         for (RwInt32 i = 0; i < RwEngineGetNumVideoModes(); i++)
         {
@@ -1632,60 +1611,60 @@ INT_PTR CALLBACK DialogFunc(HWND hDlg, UINT message, WPARAM wParam, LPARAM lPara
 {
     switch (message)
     {
-    case WM_INITDIALOG:
-        DialogInitDialog(hDlg, message, wParam, lParam);
-        return FALSE;
+        case WM_INITDIALOG:
+            DialogInitDialog(hDlg, message, wParam, lParam);
+            return FALSE;
 
-    case WM_COMMAND:
-        switch (LOWORD(wParam))
-        {
-        case 1000:
-            DialogCommandOk(hDlg, message, wParam, lParam);
-            return TRUE;
-
-        case 1001:
-            if (HIWORD(wParam) == CBN_SELCHANGE)
+        case WM_COMMAND:
+            switch (LOWORD(wParam))
             {
-                HWND hWndVM = GetDlgItem(hDlg, 1001);
-                RwInt32 selection = (RwInt32)SendMessageA(hWndVM, CB_GETCURSEL, 0, 0);
+                case 1000:
+                    DialogCommandOk(hDlg, message, wParam, lParam);
+                    return TRUE;
 
-                GcurSelVM = (RwInt32)SendMessageA(hWndVM, CB_GETITEMDATA, selection, 0);
-            }
+                case 1001:
+                    if (HIWORD(wParam) == CBN_SELCHANGE)
+                    {
+                        HWND hWndVM = GetDlgItem(hDlg, 1001);
+                        RwInt32 selection = (RwInt32)SendMessageA(hWndVM, CB_GETCURSEL, 0, 0);
 
-            return TRUE;
+                        GcurSelVM = (RwInt32)SendMessageA(hWndVM, CB_GETITEMDATA, selection, 0);
+                    }
+
+                    return TRUE;
 
 #if defined(NONMATCHING)
-        case 1003:
-            if (HIWORD(wParam) == CBN_SELCHANGE)
-                RendererChanged(GetDlgItem(hDlg, 1003));
+                case 1003:
+                    if (HIWORD(wParam) == CBN_SELCHANGE)
+                        RendererChanged(GetDlgItem(hDlg, 1003));
 
-            return TRUE;
+                    return TRUE;
 #endif
 
-        case IDOK:
-            if (HIWORD(wParam) == BN_CLICKED)
-            {
-                HWND hWndVM = GetDlgItem(hDlg, 1001);
-                RwInt32 selection = (RwInt32)SendMessageA(hWndVM, CB_GETCURSEL, 0, 0);
+                case IDOK:
+                    if (HIWORD(wParam) == BN_CLICKED)
+                    {
+                        HWND hWndVM = GetDlgItem(hDlg, 1001);
+                        RwInt32 selection = (RwInt32)SendMessageA(hWndVM, CB_GETCURSEL, 0, 0);
 
-                GcurSelVM = (RwInt32)SendMessageA(hWndVM, CB_GETITEMDATA, selection, 0);
+                        GcurSelVM = (RwInt32)SendMessageA(hWndVM, CB_GETITEMDATA, selection, 0);
 #if defined(NONMATCHING)
-                WriteRegistryString("Renderer", rendererOptions[selectedRenderer].name);
-                WriteRegistryDword("Adapter", uiAdapter);
+                        WriteRegistryString("Renderer", rendererOptions[selectedRenderer].name);
+                        WriteRegistryDword("Adapter", uiAdapter);
 #endif
-                EndDialog(hDlg, TRUE);
+                        EndDialog(hDlg, TRUE);
+                    }
+
+                    return TRUE;
+
+                case 1002:
+                    if (HIWORD(wParam) == BN_CLICKED)
+                    {
+                        EndDialog(hDlg, FALSE);
+                    }
+
+                    return TRUE;
             }
-
-            return TRUE;
-
-        case 1002:
-            if (HIWORD(wParam) == BN_CLICKED)
-            {
-                EndDialog(hDlg, FALSE);
-            }
-
-            return TRUE;
-        }
     }
 
     return FALSE;
@@ -1708,7 +1687,7 @@ RwBool IsForegroundAndInactive() // real name unknown: named from what it does (
 
 RwInt32 GetRefreshRate(RwUInt32 width, RwUInt32 height, RwUInt32 depth)
 {
-    IDirect3D9 *d3d = Direct3DCreate9(D3D_SDK_VERSION);
+    IDirect3D9* d3d = Direct3DCreate9(D3D_SDK_VERSION);
     RwUInt32 refreshRate = 0x7fffffff;
     D3DFORMAT format;
     D3DDISPLAYMODE mode;
@@ -1753,7 +1732,7 @@ RwInt32 GetRefreshRate(RwUInt32 width, RwUInt32 height, RwUInt32 depth)
     return refreshRate;
 }
 
-RwSubSystemInfo *GetCurrentSubSystemInfo() // real name unknown: named from what it does (PC only) (was sub_746170)
+RwSubSystemInfo* GetCurrentSubSystemInfo() // real name unknown: named from what it does (PC only) (was sub_746170)
 {
     return &subsystemInfo[uiAdapter];
 }
@@ -1807,9 +1786,9 @@ RwBool psSelectDevice()
         DWORD adapter;
         DWORD type;
 
-        selectedRenderer = activeRenderer;  // the one WinMain selected (SelectSavedRenderer)
-        if (ReadRegistryValue("Adapter", &adapter, &type, sizeof(adapter)) == ERROR_SUCCESS && type == REG_DWORD &&
-            (RwInt32)adapter < monitorCount && (RwInt32)adapter != uiAdapter && RwEngineSetSubSystem(adapter))
+        selectedRenderer = activeRenderer; // the one WinMain selected (SelectSavedRenderer)
+        if (ReadRegistryValue("Adapter", &adapter, &type, sizeof(adapter)) == ERROR_SUCCESS && type == REG_DWORD && (RwInt32)adapter < monitorCount &&
+            (RwInt32)adapter != uiAdapter && RwEngineSetSubSystem(adapter))
         {
             uiAdapter = adapter;
         }
@@ -1822,10 +1801,10 @@ RwBool psSelectDevice()
         rendererOpened = TRUE;
         bMultipleMonitors = monitorCount > 1;
         if (!multiMonitor)
-            WriteRegistryString(RENDERER_STARTING, "");  // opened; nothing to say if the game ends in the dialog
+            WriteRegistryString(RENDERER_STARTING, ""); // opened; nothing to say if the game ends in the dialog
 
         if (restartedMode >= 0)
-            GcurSelVM = restartedMode;  // chosen in the dialog before the restart
+            GcurSelVM = restartedMode; // chosen in the dialog before the restart
         else if (!multiMonitor && !DialogBoxParamA(hInstance, MAKEINTRESOURCE(104), hWnd, DialogFunc, 0))
             return FALSE;
 
@@ -1838,13 +1817,12 @@ RwBool psSelectDevice()
 
         deviceSelected = TRUE;
         if (!multiMonitor)
-            WriteRegistryString(RENDERER_STARTING, rendererOptions[activeRenderer].name);  // RwEngineStart next
+            WriteRegistryString(RENDERER_STARTING, rendererOptions[activeRenderer].name); // RwEngineStart next
 
         if (!RwEngineSetSubSystem(uiAdapter))
             return FALSE;
 
-        if (!multiMonitor && GcurSelVM >= 0 &&
-            (FrontEndMenuManager.m_PrefsResolution != GcurSelVM || FrontEndMenuManager.m_PrefsResolutionDisp != GcurSelVM))
+        if (!multiMonitor && GcurSelVM >= 0 && (FrontEndMenuManager.m_PrefsResolution != GcurSelVM || FrontEndMenuManager.m_PrefsResolutionDisp != GcurSelVM))
         {
             // the menu's resolution, which gta_sa.set keeps for the next start
             FrontEndMenuManager.m_PrefsResolution = FrontEndMenuManager.m_PrefsResolutionDisp = GcurSelVM;
@@ -1866,8 +1844,7 @@ RwBool psSelectDevice()
 
         // deviation: pc leaves the dialog's mode unsaved, so the next start offers the default again; saved by
         // WinMain once the controls are read back, as saving here would write the default controls
-        if (!multiMonitor && GcurSelVM >= 0 &&
-            (FrontEndMenuManager.m_PrefsResolution != GcurSelVM || FrontEndMenuManager.m_PrefsResolutionDisp != GcurSelVM))
+        if (!multiMonitor && GcurSelVM >= 0 && (FrontEndMenuManager.m_PrefsResolution != GcurSelVM || FrontEndMenuManager.m_PrefsResolutionDisp != GcurSelVM))
         {
             FrontEndMenuManager.m_PrefsResolution = FrontEndMenuManager.m_PrefsResolutionDisp = GcurSelVM;
             s_bSaveDialogMode = TRUE;
@@ -1885,7 +1862,7 @@ RwBool psSelectDevice()
 
         if (!multiMonitor)
         {
-            char **modes = GetVideoModeStringArray_();
+            char** modes = GetVideoModeStringArray_();
             RwInt32 numModes = RwEngineGetNumVideoModes();
             RwInt32 savedMode = FrontEndMenuManager.m_PrefsResolutionDisp;
             RwVideoMode savedVideoMode;
@@ -1995,16 +1972,16 @@ RwBool noXRef_MultiMonitorRelated(RwInt32 subSystem, RwInt32 videoMode)
     return TRUE;
 }
 
-static char **CommandLineToArgv(char *cmdLine, int *argCount)
+static char** CommandLineToArgv(char* cmdLine, int* argCount)
 {
     int numArgs = 0;
     int len = (int)strlen(cmdLine);
     int inString = FALSE;
     int inArg = FALSE;
     int i;
-    char *res;
-    char *str;
-    char **aptr;
+    char* res;
+    char* str;
+    char** aptr;
 
     for (i = 0; i <= len; i++)
     {
@@ -2027,9 +2004,9 @@ static char **CommandLineToArgv(char *cmdLine, int *argCount)
         }
     }
 
-    res = (char *)malloc(sizeof(char *) * numArgs + len + 1);
-    str = res + sizeof(char *) * numArgs;
-    aptr = (char **)res;
+    res = (char*)malloc(sizeof(char*) * numArgs + len + 1);
+    str = res + sizeof(char*) * numArgs;
+    aptr = (char**)res;
 
     strcpy(str, cmdLine);
 
@@ -2068,7 +2045,7 @@ static char **CommandLineToArgv(char *cmdLine, int *argCount)
 
     *argCount = numArgs;
 
-    return (char **)res;
+    return (char**)res;
 }
 
 void InitialiseLanguage()
@@ -2106,25 +2083,25 @@ void InitialiseLanguage()
 
     switch (layoutLanguage)
     {
-    case LANG_FRENCH:
-        FrontEndMenuManager.m_PrefsKeyboardLanguage = LANGUAGE_FRENCH;
-        break;
+        case LANG_FRENCH:
+            FrontEndMenuManager.m_PrefsKeyboardLanguage = LANGUAGE_FRENCH;
+            break;
 
-    case LANG_GERMAN:
-        FrontEndMenuManager.m_PrefsKeyboardLanguage = LANGUAGE_GERMAN;
-        break;
+        case LANG_GERMAN:
+            FrontEndMenuManager.m_PrefsKeyboardLanguage = LANGUAGE_GERMAN;
+            break;
 
-    case LANG_ITALIAN:
-        FrontEndMenuManager.m_PrefsKeyboardLanguage = LANGUAGE_ITALIAN;
-        break;
+        case LANG_ITALIAN:
+            FrontEndMenuManager.m_PrefsKeyboardLanguage = LANGUAGE_ITALIAN;
+            break;
 
-    case LANG_SPANISH:
-        FrontEndMenuManager.m_PrefsKeyboardLanguage = LANGUAGE_SPANISH;
-        break;
+        case LANG_SPANISH:
+            FrontEndMenuManager.m_PrefsKeyboardLanguage = LANGUAGE_SPANISH;
+            break;
 
-    default:
-        FrontEndMenuManager.m_PrefsKeyboardLanguage = LANGUAGE_ENGLISH;
-        break;
+        default:
+            FrontEndMenuManager.m_PrefsKeyboardLanguage = LANGUAGE_ENGLISH;
+            break;
     }
 
     FrontEndMenuManager.m_PrefsLanguage = language == LANG_SPANISH ? LANGUAGE_SPANISH : LANGUAGE_ENGLISH;
@@ -2136,7 +2113,7 @@ void InitialiseLanguage()
 // PC-only, with no name anywhere: adds up the low 24 bits of each dword in [start, end), which CheckCodeSum points at its
 // own code
 // real name unknown: named from what it does (PC only) (was sub_7467D0)
-UInt32 SumCodeDwords(UInt32 *start, UInt32 *end)
+UInt32 SumCodeDwords(UInt32* start, UInt32* end)
 {
     UInt32 sum = 0;
 
@@ -2146,7 +2123,6 @@ UInt32 SumCodeDwords(UInt32 *start, UInt32 *end)
     return sum;
 }
 
-
 // PC-only, SecuROM's: takes the addresses of two points in its own code, calls SecuROM's API by way of GetCurrentThread
 // (the magic numbers in eax and ecx) while nCodeCheckEnabled is set, and sums the code between the two points; nothing uses
 // the sum
@@ -2155,7 +2131,7 @@ void CheckCodeSum() // real name unknown: named from what it does (PC only) (was
     // Accepted as the original's, one of equal forms: class T, maintainer 2026-11-20 on #3296 (was FAKEMATCH #2869).
     // The frame says the two addresses are one 8-byte object below the sum: an array, where a struct of two members
     // gives the same frame and code
-    UInt32 *range[2];
+    UInt32* range[2];
     UInt32 sum;
 
 #if !defined(GTA_PORT)
@@ -2168,7 +2144,7 @@ void CheckCodeSum() // real name unknown: named from what it does (PC only) (was
         push eax
         push ebx
 #if defined(__clang__)
-        // clang leaves `offset label` an undefined __MSASMLABEL_ symbol; lea gives it the same address
+          // clang leaves `offset label` an undefined __MSASMLABEL_ symbol; lea gives it the same address
         lea eax, startLabel
 #else
         mov eax, offset startLabel
@@ -2197,7 +2173,7 @@ void CheckCodeSum() // real name unknown: named from what it does (PC only) (was
     }
 
     __asm
-    {
+        {
     endLabel:
         push eax
         push ebx
@@ -2210,7 +2186,7 @@ void CheckCodeSum() // real name unknown: named from what it does (PC only) (was
         mov dword ptr [ebx], eax
         pop ebx
         pop eax
-    }
+        }
 
     sum = SumCodeDwords(range[0], range[1]);
 #else
@@ -2264,7 +2240,7 @@ RwBool isAlreadyRunning()
 
 void isAnisotropySupported()
 {
-    anisotropySupported = (((D3DCAPS9 *)RwD3D9GetCaps())->RasterCaps >> 17) & 1;
+    anisotropySupported = (((D3DCAPS9*)RwD3D9GetCaps())->RasterCaps >> 17) & 1;
 }
 
 HRESULT unused_DiCreate8()
@@ -2298,7 +2274,7 @@ HRESULT DInput_InitMouseDevice(bool exclusive)
         flags = DISCL_FOREGROUND | DISCL_NONEXCLUSIVE;
     }
 
-    hr = PSDINPUT->CreateDevice(GUID_SysMouse, (LPDIRECTINPUTDEVICE8A *)&PSGLOBAL(m_field1c), NULL);
+    hr = PSDINPUT->CreateDevice(GUID_SysMouse, (LPDIRECTINPUTDEVICE8A*)&PSGLOBAL(m_field1c), NULL);
 
     if (FAILED(hr))
     {
@@ -2327,16 +2303,16 @@ HRESULT DInput_InitMouseDevice(bool exclusive)
 int CapturePad(unsigned int padID)
 {
     DIJOYSTATE2 state;
-    LPDIRECTINPUTDEVICE8A *pad = NULL;
+    LPDIRECTINPUTDEVICE8A* pad = NULL;
     HRESULT hr;
 
     if (padID == 0)
     {
-        pad = (LPDIRECTINPUTDEVICE8A *)&PSGLOBAL(m_field20);
+        pad = (LPDIRECTINPUTDEVICE8A*)&PSGLOBAL(m_field20);
     }
     else if (padID == 1)
     {
-        pad = (LPDIRECTINPUTDEVICE8A *)&PSGLOBAL(m_field24);
+        pad = (LPDIRECTINPUTDEVICE8A*)&PSGLOBAL(m_field24);
     }
 
     if (!*pad)
@@ -2419,7 +2395,7 @@ int CapturePad(unsigned int padID)
 
     padID = CPad::GetMapPadOneToPadTwo() != 0;
 
-    CPad *pPad = CPad::GetPad(padID);
+    CPad* pPad = CPad::GetPad(padID);
 
     if (fabs(padX1) > 0.3f)
     {
@@ -2550,7 +2526,7 @@ HRESULT diPadSetRanges(LPDIRECTINPUTDEVICE8A pad, DWORD padNum)
     return 0;
 }
 
-HRESULT DInput8_GetMouseState(DIMOUSESTATE2 *state)
+HRESULT DInput8_GetMouseState(DIMOUSESTATE2* state)
 {
     HRESULT hr;
 
@@ -2620,15 +2596,15 @@ BOOL CALLBACK diPadEnum(LPCDIDEVICEINSTANCEA instance, LPVOID context)
 {
     // a static of the function's, as the original has it after the file's .bss (c92468)
     static RwInt32 nPadsEnumerated; // real name unknown: named from its use here (was unk_c92468)
-    LPDIRECTINPUTDEVICE8A *pad = NULL;
+    LPDIRECTINPUTDEVICE8A* pad = NULL;
 
     if (nPadsEnumerated == 0)
     {
-        pad = (LPDIRECTINPUTDEVICE8A *)&PSGLOBAL(m_field20);
+        pad = (LPDIRECTINPUTDEVICE8A*)&PSGLOBAL(m_field20);
     }
     else if (nPadsEnumerated == 1)
     {
-        pad = (LPDIRECTINPUTDEVICE8A *)&PSGLOBAL(m_field24);
+        pad = (LPDIRECTINPUTDEVICE8A*)&PSGLOBAL(m_field24);
     }
 
     if (!PSDINPUT->CreateDevice(instance->guidInstance, pad, NULL))
@@ -2653,31 +2629,30 @@ BOOL CALLBACK diPadEnum(LPCDIDEVICEINSTANCEA instance, LPVOID context)
     return DIENUM_CONTINUE;
 }
 
-
 // real name unknown: named from what it does (PC only) (was sub_7470C0)
-bool TranslateShiftKey(RsKeyCodes *ck, WPARAM vk, bool down)
+bool TranslateShiftKey(RsKeyCodes* ck, WPARAM vk, bool down)
 {
     *ck = rsNULL;
 
     switch (vk)
     {
-    case VK_LSHIFT:
-        if ((((RwUInt32)GetKeyState(VK_LSHIFT) >> 15) & 1) == down)
-        {
-            *ck = rsLSHIFT;
-            return true;
-        }
+        case VK_LSHIFT:
+            if ((((RwUInt32)GetKeyState(VK_LSHIFT) >> 15) & 1) == down)
+            {
+                *ck = rsLSHIFT;
+                return true;
+            }
 
-        break;
+            break;
 
-    case VK_RSHIFT:
-        if ((((RwUInt32)GetKeyState(VK_RSHIFT) >> 15) & 1) == down)
-        {
-            *ck = rsRSHIFT;
-            return true;
-        }
+        case VK_RSHIFT:
+            if ((((RwUInt32)GetKeyState(VK_RSHIFT) >> 15) & 1) == down)
+            {
+                *ck = rsRSHIFT;
+                return true;
+            }
 
-        break;
+            break;
     }
 
     if (*ck != rsNULL)
@@ -2705,7 +2680,7 @@ bool IsExtendedKey(UInt32 n) // real name unknown: named from what it does (PC o
 // a signed char (char is unsigned here, /J), and the AND unsigned, as only that keeps the original's `movsx` before
 // `and eax, 0FFh`: an `int` AND, `p[2] & 0xFF`, folds both into a `movzx`.
 // real name unknown: named from what it does (PC only); nothing calls it (was sub_747140)
-UInt32 GetKeyScanCode(const Int8 *p)
+UInt32 GetKeyScanCode(const Int8* p)
 {
     return (UInt32)p[2] & 0xFF;
 }
@@ -2716,20 +2691,16 @@ UInt32 GetKeyScanCode(const Int8 *p)
 // refers to it, so its class, name and parameter are unknown, and only its address puts it here. It clears bit 29 of a
 // dword, a WM_KEY lParam's context code, read through a pointer whose type nobody names.
 // real name unknown: named from what it does (PC only); nothing calls it (was sub_747150)
-UInt32 ClearKeyContextBit(const UInt32 *p)
+UInt32 ClearKeyContextBit(const UInt32* p)
 {
     return *p & ~0x20000000;
 }
 
 // Defined here, ahead of init: the original has them at 747160 and 747170, among osw.cpp's own functions right ahead of
 // init, where an inline's copy in the header would come out at the head of the object instead
-CGamma::CGamma()
-{
-}
+CGamma::CGamma() {}
 
-CGamma::~CGamma()
-{
-}
+CGamma::~CGamma() {}
 
 void CGamma::init()
 {
@@ -2740,12 +2711,12 @@ void CGamma::init()
     m_field8 = -1000.0f;
     m_fieldc = 1000.0f;
 
-    IDirect3DDevice9 *device = (IDirect3DDevice9 *)RwD3D9GetCurrentD3DDevice();
+    IDirect3DDevice9* device = (IDirect3DDevice9*)RwD3D9GetCurrentD3DDevice();
     int count = 0;
 
     device->GetDeviceCaps(&caps);
 
-    D3DCAPS9 *deviceCaps = (D3DCAPS9 *)RwD3D9GetCaps();
+    D3DCAPS9* deviceCaps = (D3DCAPS9*)RwD3D9GetCaps();
 
     if (deviceCaps->DeclTypes & D3DDTCAPS_DEC3N)
     {
@@ -2785,7 +2756,7 @@ void CGamma::setGamma(float fGamma, bool bApply)
             return;
         }
 
-        IDirect3DDevice9 *device = (IDirect3DDevice9 *)RwD3D9GetCurrentD3DDevice();
+        IDirect3DDevice9* device = (IDirect3DDevice9*)RwD3D9GetCurrentD3DDevice();
 
         if (device)
         {
@@ -2794,7 +2765,7 @@ void CGamma::setGamma(float fGamma, bool bApply)
             if (!bGammaSaved)
             {
                 bGammaSaved = true;
-                ((IDirect3DDevice9 *)RwD3D9GetCurrentD3DDevice())->GetGammaRamp(0, &savedGamma);
+                ((IDirect3DDevice9*)RwD3D9GetCurrentD3DDevice())->GetGammaRamp(0, &savedGamma);
             }
 
             for (int i = 0; i < 256; i++)
@@ -2811,10 +2782,10 @@ void CGamma::setGamma(float fGamma, bool bApply)
     }
 }
 
-char *getDvdGamePath()
+char* getDvdGamePath()
 {
     char root[5];
-    char *result = NULL;
+    char* result = NULL;
     DWORD size;
     char volume[256];
     int length = 0;
@@ -2822,7 +2793,7 @@ char *getDvdGamePath()
     SetErrorMode(SEM_FAILCRITICALERRORS);
 
     DWORD needed = GetLogicalDriveStringsA(0, NULL);
-    char *drives = new char[needed];
+    char* drives = new char[needed];
 
     size = GetLogicalDriveStringsA(needed, drives);
 
@@ -2833,9 +2804,7 @@ char *getDvdGamePath()
 
         if (drives[i] == '\0')
         {
-            if (GetDriveTypeA(root) == DRIVE_CDROM &&
-                GetVolumeInformationA(root, volume, 255, NULL, NULL, NULL, NULL, 0) &&
-                strcmp(volume, "GTA_SAN_ANDREAS") == 0)
+            if (GetDriveTypeA(root) == DRIVE_CDROM && GetVolumeInformationA(root, volume, 255, NULL, NULL, NULL, NULL, 0) && strcmp(volume, "GTA_SAN_ANDREAS") == 0)
             {
                 result = new char[lstrlenA(root) + 33];
                 lstrcpyA(result, root);
@@ -2881,7 +2850,7 @@ RwBool psInitialize()
     gGameState = GS_START_UP;
 
     __asm
-    {
+        {
         mov eax, 1
         cpuid
         mov features, edx
@@ -2902,7 +2871,7 @@ RwBool psInitialize()
         mov dword ptr cpuVendor, ebx
         mov dword ptr cpuVendor + 4, edx
         mov dword ptr cpuVendor + 8, ecx
-    }
+        }
 
     version.dwOSVersionInfoSize = sizeof(version);
     GetVersionExA(&version);
@@ -2998,229 +2967,229 @@ HRESULT initPads()
 
 // The last test is for rsNULL, returning false: as `if (*ck != rsNULL) return true;` its return merges with VK_TAB's
 // where the original's merges with VK_RETURN's
-bool gtaTranslateKey(RsKeyCodes *ck, LPARAM lParam, UINT vk)
+bool gtaTranslateKey(RsKeyCodes* ck, LPARAM lParam, UINT vk)
 {
     *ck = rsNULL;
 
     switch (vk)
     {
-    case VK_SHIFT:
-        if (windowsVersion == 1)
+        case VK_SHIFT:
+            if (windowsVersion == 1)
+            {
+                *ck = rsSHIFT;
+            }
+
+            break;
+
+        case VK_RETURN:
+            *ck = lParam & 0x1000000 ? rsNUMPAD_ENTER : rsENTER;
+            return true;
+
+        case VK_CONTROL:
+            *ck = lParam & 0x1000000 ? rsRCTRL : rsLCTRL;
+            return true;
+
+        case VK_MENU:
+            *ck = lParam & 0x1000000 ? rsRALT : rsLALT;
+            return true;
+
+        case VK_APPS:
+            *ck = rsRIGHT_CLICK_MENU;
+            return true;
+
+        case VK_PAUSE:
+            *ck = rsPAUSE_BREAK;
+            return true;
+
+        case VK_CAPITAL:
+            *ck = rsCAPSLK;
+            return true;
+
+        case VK_ESCAPE:
+            *ck = rsESC;
+            return true;
+
+        case VK_PRIOR:
+            *ck = lParam & 0x1000000 ? rsPGUP : rsNUMPAD_NINE;
+            return true;
+
+        case VK_NEXT:
+            *ck = lParam & 0x1000000 ? rsPGDN : rsNUMPAD_THREE;
+            return true;
+
+        case VK_END:
+            *ck = lParam & 0x1000000 ? rsEND : rsNUMPAD_ONE;
+            return true;
+
+        case VK_HOME:
+            *ck = lParam & 0x1000000 ? rsHOME : rsNUMPAD_SEVEN;
+            return true;
+
+        case VK_LEFT:
+            *ck = lParam & 0x1000000 ? rsLEFT : rsNUMPAD_FOUR;
+            return true;
+
+        case VK_UP:
+            *ck = lParam & 0x1000000 ? rsUP : rsNUMPAD_EIGHT;
+            return true;
+
+        case VK_RIGHT:
+            *ck = lParam & 0x1000000 ? rsRIGHT : rsNUMPAD_SIX;
+            return true;
+
+        case VK_DOWN:
+            *ck = lParam & 0x1000000 ? rsDOWN : rsNUMPAD_TWO;
+            return true;
+
+        case VK_INSERT:
+            *ck = lParam & 0x1000000 ? rsINS : rsNUMPAD_ZERO;
+            return true;
+
+        case VK_DELETE:
+            *ck = lParam & 0x1000000 ? rsDEL : rsNUMPAD_DOT;
+            return true;
+
+        case VK_LWIN:
+            *ck = rsLEFT_WINDOW_KEY;
+            return true;
+
+        case VK_RWIN:
+            *ck = rsRIGHT_WINDOW_KEY;
+            return true;
+
+        case VK_NUMPAD0:
+            *ck = rsNUMPAD_ZERO;
+            return true;
+
+        case VK_NUMPAD1:
+            *ck = rsNUMPAD_ONE;
+            return true;
+
+        case VK_NUMPAD2:
+            *ck = rsNUMPAD_TWO;
+            return true;
+
+        case VK_NUMPAD3:
+            *ck = rsNUMPAD_THREE;
+            return true;
+
+        case VK_NUMPAD4:
+            *ck = rsNUMPAD_FOUR;
+            return true;
+
+        case VK_NUMPAD5:
+            *ck = rsNUMPAD_FIVE;
+            return true;
+
+        case VK_NUMPAD6:
+            *ck = rsNUMPAD_SIX;
+            return true;
+
+        case VK_NUMPAD7:
+            *ck = rsNUMPAD_SEVEN;
+            return true;
+
+        case VK_NUMPAD8:
+            *ck = rsNUMPAD_EIGHT;
+            return true;
+
+        case VK_NUMPAD9:
+            *ck = rsNUMPAD_NINE;
+            return true;
+
+        case VK_MULTIPLY:
+            *ck = rsNUMPAD_STAR;
+            return true;
+
+        case VK_DIVIDE:
+            *ck = rsNUMPAD_FRW_SLASH;
+            return true;
+
+        case VK_ADD:
+            *ck = rsNUMPAD_PLUS_SIGN;
+            return true;
+
+        case VK_SUBTRACT:
+            *ck = rsNUMPAD_MINUS;
+            return true;
+
+        case VK_DECIMAL:
+            *ck = rsNUMPAD_DOT;
+            return true;
+
+        case VK_F1:
+            *ck = rsF1;
+            return true;
+
+        case VK_F2:
+            *ck = rsF2;
+            return true;
+
+        case VK_F3:
+            *ck = rsF3;
+            return true;
+
+        case VK_F4:
+            *ck = rsF4;
+            return true;
+
+        case VK_F5:
+            *ck = rsF5;
+            return true;
+
+        case VK_F6:
+            *ck = rsF6;
+            return true;
+
+        case VK_F7:
+            *ck = rsF7;
+            return true;
+
+        case VK_F8:
+            *ck = rsF8;
+            return true;
+
+        case VK_F9:
+            *ck = rsF9;
+            return true;
+
+        case VK_F10:
+            *ck = rsF10;
+            return true;
+
+        case VK_F11:
+            *ck = rsF11;
+            return true;
+
+        case VK_F12:
+            *ck = rsF12;
+            return true;
+
+        case VK_NUMLOCK:
+            *ck = rsNUMLOCK;
+            return true;
+
+        case VK_SCROLL:
+            *ck = rsSCROLL_LOCK;
+            return true;
+
+        case VK_BACK:
+            *ck = rsBACKSP;
+            return true;
+
+        case VK_TAB:
+            *ck = rsTAB;
+            return true;
+
+        default:
         {
-            *ck = rsSHIFT;
+            int character = (WORD)MapVirtualKeyA(vk, 2);
+
+            if (character < 255)
+            {
+                *ck = (RsKeyCodes)character;
+            }
         }
-
-        break;
-
-    case VK_RETURN:
-        *ck = lParam & 0x1000000 ? rsNUMPAD_ENTER : rsENTER;
-        return true;
-
-    case VK_CONTROL:
-        *ck = lParam & 0x1000000 ? rsRCTRL : rsLCTRL;
-        return true;
-
-    case VK_MENU:
-        *ck = lParam & 0x1000000 ? rsRALT : rsLALT;
-        return true;
-
-    case VK_APPS:
-        *ck = rsRIGHT_CLICK_MENU;
-        return true;
-
-    case VK_PAUSE:
-        *ck = rsPAUSE_BREAK;
-        return true;
-
-    case VK_CAPITAL:
-        *ck = rsCAPSLK;
-        return true;
-
-    case VK_ESCAPE:
-        *ck = rsESC;
-        return true;
-
-    case VK_PRIOR:
-        *ck = lParam & 0x1000000 ? rsPGUP : rsNUMPAD_NINE;
-        return true;
-
-    case VK_NEXT:
-        *ck = lParam & 0x1000000 ? rsPGDN : rsNUMPAD_THREE;
-        return true;
-
-    case VK_END:
-        *ck = lParam & 0x1000000 ? rsEND : rsNUMPAD_ONE;
-        return true;
-
-    case VK_HOME:
-        *ck = lParam & 0x1000000 ? rsHOME : rsNUMPAD_SEVEN;
-        return true;
-
-    case VK_LEFT:
-        *ck = lParam & 0x1000000 ? rsLEFT : rsNUMPAD_FOUR;
-        return true;
-
-    case VK_UP:
-        *ck = lParam & 0x1000000 ? rsUP : rsNUMPAD_EIGHT;
-        return true;
-
-    case VK_RIGHT:
-        *ck = lParam & 0x1000000 ? rsRIGHT : rsNUMPAD_SIX;
-        return true;
-
-    case VK_DOWN:
-        *ck = lParam & 0x1000000 ? rsDOWN : rsNUMPAD_TWO;
-        return true;
-
-    case VK_INSERT:
-        *ck = lParam & 0x1000000 ? rsINS : rsNUMPAD_ZERO;
-        return true;
-
-    case VK_DELETE:
-        *ck = lParam & 0x1000000 ? rsDEL : rsNUMPAD_DOT;
-        return true;
-
-    case VK_LWIN:
-        *ck = rsLEFT_WINDOW_KEY;
-        return true;
-
-    case VK_RWIN:
-        *ck = rsRIGHT_WINDOW_KEY;
-        return true;
-
-    case VK_NUMPAD0:
-        *ck = rsNUMPAD_ZERO;
-        return true;
-
-    case VK_NUMPAD1:
-        *ck = rsNUMPAD_ONE;
-        return true;
-
-    case VK_NUMPAD2:
-        *ck = rsNUMPAD_TWO;
-        return true;
-
-    case VK_NUMPAD3:
-        *ck = rsNUMPAD_THREE;
-        return true;
-
-    case VK_NUMPAD4:
-        *ck = rsNUMPAD_FOUR;
-        return true;
-
-    case VK_NUMPAD5:
-        *ck = rsNUMPAD_FIVE;
-        return true;
-
-    case VK_NUMPAD6:
-        *ck = rsNUMPAD_SIX;
-        return true;
-
-    case VK_NUMPAD7:
-        *ck = rsNUMPAD_SEVEN;
-        return true;
-
-    case VK_NUMPAD8:
-        *ck = rsNUMPAD_EIGHT;
-        return true;
-
-    case VK_NUMPAD9:
-        *ck = rsNUMPAD_NINE;
-        return true;
-
-    case VK_MULTIPLY:
-        *ck = rsNUMPAD_STAR;
-        return true;
-
-    case VK_DIVIDE:
-        *ck = rsNUMPAD_FRW_SLASH;
-        return true;
-
-    case VK_ADD:
-        *ck = rsNUMPAD_PLUS_SIGN;
-        return true;
-
-    case VK_SUBTRACT:
-        *ck = rsNUMPAD_MINUS;
-        return true;
-
-    case VK_DECIMAL:
-        *ck = rsNUMPAD_DOT;
-        return true;
-
-    case VK_F1:
-        *ck = rsF1;
-        return true;
-
-    case VK_F2:
-        *ck = rsF2;
-        return true;
-
-    case VK_F3:
-        *ck = rsF3;
-        return true;
-
-    case VK_F4:
-        *ck = rsF4;
-        return true;
-
-    case VK_F5:
-        *ck = rsF5;
-        return true;
-
-    case VK_F6:
-        *ck = rsF6;
-        return true;
-
-    case VK_F7:
-        *ck = rsF7;
-        return true;
-
-    case VK_F8:
-        *ck = rsF8;
-        return true;
-
-    case VK_F9:
-        *ck = rsF9;
-        return true;
-
-    case VK_F10:
-        *ck = rsF10;
-        return true;
-
-    case VK_F11:
-        *ck = rsF11;
-        return true;
-
-    case VK_F12:
-        *ck = rsF12;
-        return true;
-
-    case VK_NUMLOCK:
-        *ck = rsNUMLOCK;
-        return true;
-
-    case VK_SCROLL:
-        *ck = rsSCROLL_LOCK;
-        return true;
-
-    case VK_BACK:
-        *ck = rsBACKSP;
-        return true;
-
-    case VK_TAB:
-        *ck = rsTAB;
-        return true;
-
-    default:
-    {
-        int character = (WORD)MapVirtualKeyA(vk, 2);
-
-        if (character < 255)
-        {
-            *ck = (RsKeyCodes)character;
-        }
-    }
     }
 
     if (*ck == rsNULL)
@@ -3231,7 +3200,7 @@ bool gtaTranslateKey(RsKeyCodes *ck, LPARAM lParam, UINT vk)
     return true;
 }
 
-extern "C" void gtaTranslateShiftKey(RsKeyCodes *ck, int down)
+extern "C" void gtaTranslateShiftKey(RsKeyCodes* ck, int down)
 {
     if (windowsVersion == 1)
     {
@@ -3291,7 +3260,6 @@ void SetGamma(float fGamma) // real name unknown: named from what it does (PC on
 {
     gamma.setGamma(fGamma, false);
 }
-
 
 // (tagacc, 2026-11-15) MATCHES with WM_CLOSE's `return 0` as a goto to a `return 0;` after the last DefWindowProcA:
 // the empty case merges into the latest `return 0` before it in the epilogue's jump list (reverse source order), so
@@ -3366,268 +3334,267 @@ LRESULT CALLBACK MainWndProc(HWND window, UINT message, WPARAM wParam, LPARAM lP
 
     switch (message)
     {
-    case WM_SIZE:
-    {
-        RwRect rect;
-
-        rect.x = 0;
-        rect.y = 0;
-        rect.w = LOWORD(lParam);
-        rect.h = HIWORD(lParam);
-
-        if (bRWInitialised && rect.h > 0 && rect.w > 0 && wParam != SIZE_MINIMIZED)
+        case WM_SIZE:
         {
-            RsEventHandler(rsCAMERASIZE, &rect);
+            RwRect rect;
 
-            // sa-mp: windowed, the post effects' buffers follow the client size (the fonts once the drag ends)
-            if (IsWindowedMode() && !s_toggling)
-                ScreenSizeChanged(!s_inSizeMove);
+            rect.x = 0;
+            rect.y = 0;
+            rect.w = LOWORD(lParam);
+            rect.h = HIWORD(lParam);
 
-            if (rect.w == LOWORD(lParam) || rect.h == HIWORD(lParam))
+            if (bRWInitialised && rect.h > 0 && rect.w > 0 && wParam != SIZE_MINIMIZED)
             {
-                bWindowResized = FALSE;
+                RsEventHandler(rsCAMERASIZE, &rect);
+
+                // sa-mp: windowed, the post effects' buffers follow the client size (the fonts once the drag ends)
+                if (IsWindowedMode() && !s_toggling)
+                    ScreenSizeChanged(!s_inSizeMove);
+
+                if (rect.w == LOWORD(lParam) || rect.h == HIWORD(lParam))
+                {
+                    bWindowResized = FALSE;
+                }
+                else
+                {
+                    WINDOWPLACEMENT placement;
+
+                    bWindowResized = TRUE;
+
+                    ReleaseCapture();
+                    GetWindowPlacement(window, &placement);
+
+                    if (placement.showCmd == SW_SHOWMAXIMIZED)
+                    {
+                        SendMessageA(window, WM_WINDOWPOSCHANGED, 0, 0);
+                    }
+                }
+            }
+
+            return 0;
+        }
+
+        case WM_ACTIVATE:
+            if (LOWORD(wParam) == WA_INACTIVE)
+            {
+                // sa-mp: windowed keeps its sound in the background, and lets go of the mouse
+                if (IsWindowedMode())
+                    ReleaseMouse();
+                else if (!s_soundsPaused)
+                {
+                    AudioEngine.PauseAllSounds();
+                    s_soundsPaused = TRUE;
+                }
+                ForegroundApp = FALSE;
+                SetTimer(window, 1, (UINT)(1000.0f / RsGlobal.maxFPS), NULL);
+                RsEventHandler(rsACTIVATE, (void*)FALSE);
             }
             else
             {
-                WINDOWPLACEMENT placement;
-
-                bWindowResized = TRUE;
-
-                ReleaseCapture();
-                GetWindowPlacement(window, &placement);
-
-                if (placement.showCmd == SW_SHOWMAXIMIZED)
+                if (s_soundsPaused)
                 {
-                    SendMessageA(window, WM_WINDOWPOSCHANGED, 0, 0);
+                    AudioEngine.ResumeAllSounds();
+                    s_soundsPaused = FALSE;
+                }
+                ShowCursor(FALSE);
+                RsEventHandler(rsACTIVATE, (void*)TRUE);
+                ForegroundApp = TRUE;
+            }
+
+            CPad::GetPad(0)->Clear(false, true);
+            CPad::GetPad(1)->Clear(false, true);
+            break;
+
+        case WM_ACTIVATEAPP:
+            if (bGammaSaved)
+            {
+                IDirect3DDevice9* device = (IDirect3DDevice9*)RwD3D9GetCurrentD3DDevice();
+
+                if (!wParam)
+                {
+                    if (device)
+                    {
+                        device->SetGammaRamp(0, D3DSGR_CALIBRATE, &savedGamma);
+                    }
+                }
+                else
+                {
+                    if (device)
+                    {
+                        device->SetGammaRamp(0, D3DSGR_CALIBRATE, &gammaTable);
+                    }
                 }
             }
-        }
 
-        return 0;
-    }
+            CPad::GetPad(0)->Clear(false, true);
+            CPad::GetPad(1)->Clear(false, true);
+            return 0;
 
-    case WM_ACTIVATE:
-        if (LOWORD(wParam) == WA_INACTIVE)
-        {
-            // sa-mp: windowed keeps its sound in the background, and lets go of the mouse
-            if (IsWindowedMode())
-                ReleaseMouse();
-            else if (!s_soundsPaused)
+        case WM_SETCURSOR:
+            // sa-mp: windowed, the frame and an unfocused window get the normal arrow
+            if (IsWindowedMode() && (LOWORD(lParam) != HTCLIENT || GetForegroundWindow() != window))
             {
-                AudioEngine.PauseAllSounds();
-                s_soundsPaused = TRUE;
-            }
-            ForegroundApp = FALSE;
-            SetTimer(window, 1, (UINT)(1000.0f / RsGlobal.maxFPS), NULL);
-            RsEventHandler(rsACTIVATE, (void *)FALSE);
-        }
-        else
-        {
-            if (s_soundsPaused)
-            {
-                AudioEngine.ResumeAllSounds();
-                s_soundsPaused = FALSE;
+                while (ShowCursor(TRUE) < 0)
+                    ;
+                break;
             }
             ShowCursor(FALSE);
-            RsEventHandler(rsACTIVATE, (void *)TRUE);
-            ForegroundApp = TRUE;
-        }
-
-        CPad::GetPad(0)->Clear(false, true);
-        CPad::GetPad(1)->Clear(false, true);
-        break;
-
-    case WM_ACTIVATEAPP:
-        if (bGammaSaved)
-        {
-            IDirect3DDevice9 *device = (IDirect3DDevice9 *)RwD3D9GetCurrentD3DDevice();
-
-            if (!wParam)
-            {
-                if (device)
-                {
-                    device->SetGammaRamp(0, D3DSGR_CALIBRATE, &savedGamma);
-                }
-            }
-            else
-            {
-                if (device)
-                {
-                    device->SetGammaRamp(0, D3DSGR_CALIBRATE, &gammaTable);
-                }
-            }
-        }
-
-        CPad::GetPad(0)->Clear(false, true);
-        CPad::GetPad(1)->Clear(false, true);
-        return 0;
-
-    case WM_SETCURSOR:
-        // sa-mp: windowed, the frame and an unfocused window get the normal arrow
-        if (IsWindowedMode() && (LOWORD(lParam) != HTCLIENT || GetForegroundWindow() != window))
-        {
-            while (ShowCursor(TRUE) < 0)
-                ;
+            SetCursor(NULL);
             break;
-        }
-        ShowCursor(FALSE);
-        SetCursor(NULL);
-        break;
 
-    case WM_SYSCHAR:
-        // no beep for alt+enter
-        if (wParam == VK_RETURN)
-            return 0;
-        break;
+        case WM_SYSCHAR:
+            // no beep for alt+enter
+            if (wParam == VK_RETURN)
+                return 0;
+            break;
 
-    case WM_SYSCOMMAND:
-        // alt alone would open the window menu, whose modal loop stops the game
-        if ((wParam & 0xfff0) == SC_KEYMENU)
-            return 0;
-        break;
+        case WM_SYSCOMMAND:
+            // alt alone would open the window menu, whose modal loop stops the game
+            if ((wParam & 0xfff0) == SC_KEYMENU)
+                return 0;
+            break;
 
-    case WM_ENTERSIZEMOVE:
-        // the drag's modal loop: a timer keeps the game (and the netcode) running through it
-        s_inSizeMove = TRUE;
-        SetTimer(window, 2, 15, NULL);
-        break;
+        case WM_ENTERSIZEMOVE:
+            // the drag's modal loop: a timer keeps the game (and the netcode) running through it
+            s_inSizeMove = TRUE;
+            SetTimer(window, 2, 15, NULL);
+            break;
 
-    case WM_EXITSIZEMOVE:
-        s_inSizeMove = FALSE;
-        KillTimer(window, 2);
-        if (IsWindowedMode() && bRWInitialised)
-        {
-            ScreenSizeChanged(TRUE);
-            SaveWindowedRect();
-        }
-        break;
-
-    case WM_GETMINMAXINFO:
-    {
-        MINMAXINFO *info = (MINMAXINFO *)lParam;
-        info->ptMinTrackSize.x = 320;
-        info->ptMinTrackSize.y = 240;
-        return 0;
-    }
-
-    case WM_KEYDOWN:
-    case WM_SYSKEYDOWN:
-    {
-        RsKeyCodes ck;
-
-        if (gtaTranslateKey(&ck, lParam, (UINT)wParam))
-        {
-            RsKeyboardEventHandler(rsKEYDOWN, &ck);
-        }
-
-        if (wParam == VK_SHIFT)
-        {
-            gtaTranslateShiftKey(&ck, TRUE);
-        }
-
-        return 0;
-    }
-
-    case WM_KEYUP:
-    case WM_SYSKEYUP:
-    {
-        RsKeyCodes ck;
-
-        if (gtaTranslateKey(&ck, lParam, (UINT)wParam))
-        {
-            RsKeyboardEventHandler(rsKEYUP, &ck);
-        }
-
-        if (wParam == VK_SHIFT)
-        {
-            gtaTranslateShiftKey(&ck, FALSE);
-        }
-
-        return 0;
-    }
-
-    case WM_SIZING:
-        // sa-mp: the drag sizes the window as windows does; WM_SIZE follows with the camera
-        break;
-
-    case WM_LBUTTONDOWN:
-    case WM_RBUTTONDOWN:
-    case WM_MBUTTONDOWN:
-        SetCapture(window);
-        return 0;
-
-    case WM_MOUSEMOVE:
-        FrontEndMenuManager.WinMousePosX = (short)LOWORD(lParam);
-        FrontEndMenuManager.WinMousePosY = (short)HIWORD(lParam);
-        return 0;
-
-    case WM_LBUTTONUP:
-    case WM_RBUTTONUP:
-    case WM_MBUTTONUP:
-        ReleaseCapture();
-        return 0;
-
-    case WM_TIMER:
-        if (wParam == 2 && s_inSizeMove && bRWInitialised && gGameState == GS_PLAYING_GAME)
-            RsEventHandler(rsIDLE, (void *)TRUE);
-        return 0;
-
-    case 0x20a:
-        return 0;
-
-    case WM_DEVICECHANGE:
-        if (wParam == 0x8004 && ((DWORD *)lParam)[1] == 2 && AEAudioHardware.m_bInitialised &&
-            AEAudioHardware.IsStreamingFromDVD() && (*(BYTE *)((char *)lParam + 0x10) & 1))
-        {
-            uint8 letter = AEAudioHardware.GetDVDDriveLetter();
-
-            if (letter >= 'A' && ((1 << (letter - 'A')) & ((DWORD *)lParam)[3]))
+        case WM_EXITSIZEMOVE:
+            s_inSizeMove = FALSE;
+            KillTimer(window, 2);
+            if (IsWindowedMode() && bRWInitialised)
             {
-                OutputDebugStringA("About to check CD drive...");
+                ScreenSizeChanged(TRUE);
+                SaveWindowedRect();
+            }
+            break;
 
-                CTimer::m_CodePause = true;
+        case WM_GETMINMAXINFO:
+        {
+            MINMAXINFO* info = (MINMAXINFO*)lParam;
+            info->ptMinTrackSize.x = 320;
+            info->ptMinTrackSize.y = 240;
+            return 0;
+        }
 
-                FrontEndMenuManager.DisplayNoCDScreen();
+        case WM_KEYDOWN:
+        case WM_SYSKEYDOWN:
+        {
+            RsKeyCodes ck;
 
-                while (true)
+            if (gtaTranslateKey(&ck, lParam, (UINT)wParam))
+            {
+                RsKeyboardEventHandler(rsKEYDOWN, &ck);
+            }
+
+            if (wParam == VK_SHIFT)
+            {
+                gtaTranslateShiftKey(&ck, TRUE);
+            }
+
+            return 0;
+        }
+
+        case WM_KEYUP:
+        case WM_SYSKEYUP:
+        {
+            RsKeyCodes ck;
+
+            if (gtaTranslateKey(&ck, lParam, (UINT)wParam))
+            {
+                RsKeyboardEventHandler(rsKEYUP, &ck);
+            }
+
+            if (wParam == VK_SHIFT)
+            {
+                gtaTranslateShiftKey(&ck, FALSE);
+            }
+
+            return 0;
+        }
+
+        case WM_SIZING:
+            // sa-mp: the drag sizes the window as windows does; WM_SIZE follows with the camera
+            break;
+
+        case WM_LBUTTONDOWN:
+        case WM_RBUTTONDOWN:
+        case WM_MBUTTONDOWN:
+            SetCapture(window);
+            return 0;
+
+        case WM_MOUSEMOVE:
+            FrontEndMenuManager.WinMousePosX = (short)LOWORD(lParam);
+            FrontEndMenuManager.WinMousePosY = (short)HIWORD(lParam);
+            return 0;
+
+        case WM_LBUTTONUP:
+        case WM_RBUTTONUP:
+        case WM_MBUTTONUP:
+            ReleaseCapture();
+            return 0;
+
+        case WM_TIMER:
+            if (wParam == 2 && s_inSizeMove && bRWInitialised && gGameState == GS_PLAYING_GAME)
+                RsEventHandler(rsIDLE, (void*)TRUE);
+            return 0;
+
+        case 0x20a:
+            return 0;
+
+        case WM_DEVICECHANGE:
+            if (wParam == 0x8004 && ((DWORD*)lParam)[1] == 2 && AEAudioHardware.m_bInitialised && AEAudioHardware.IsStreamingFromDVD() && (*(BYTE*)((char*)lParam + 0x10) & 1))
+            {
+                uint8 letter = AEAudioHardware.GetDVDDriveLetter();
+
+                if (letter >= 'A' && ((1 << (letter - 'A')) & ((DWORD*)lParam)[3]))
                 {
-                    if (FrontEndMenuManager.ExitToOS)
-                    {
-                        OutputDebugStringA("Exiting game as Audio CD was not inserted");
-                        break;
-                    }
+                    OutputDebugStringA("About to check CD drive...");
 
-                    if (AEAudioHardware.CheckDVD())
-                    {
-                        OutputDebugStringA("GTA Audio DVD has been inserted");
-                        CTimer::m_CodePause = false;
-                        break;
-                    }
+                    CTimer::m_CodePause = true;
 
                     FrontEndMenuManager.DisplayNoCDScreen();
+
+                    while (true)
+                    {
+                        if (FrontEndMenuManager.ExitToOS)
+                        {
+                            OutputDebugStringA("Exiting game as Audio CD was not inserted");
+                            break;
+                        }
+
+                        if (AEAudioHardware.CheckDVD())
+                        {
+                            OutputDebugStringA("GTA Audio DVD has been inserted");
+                            CTimer::m_CodePause = false;
+                            break;
+                        }
+
+                        FrontEndMenuManager.DisplayNoCDScreen();
+                    }
                 }
             }
-        }
 
-        break;
+            break;
 
-    case WM_DESTROY:
-    case WM_CLOSE:
-        SaveWindowedRect();
-        ClipCursor(NULL);
-        diRelease();
-        PostQuitMessage(0);
-        return 0;
+        case WM_DESTROY:
+        case WM_CLOSE:
+            SaveWindowedRect();
+            ClipCursor(NULL);
+            diRelease();
+            PostQuitMessage(0);
+            return 0;
 
-    case WM_KILLFOCUS:
-        ForegroundApp = FALSE;
-        ReleaseMouse();
-        break;
+        case WM_KILLFOCUS:
+            ForegroundApp = FALSE;
+            ReleaseMouse();
+            break;
 
-    case WM_SETFOCUS:
-        // no automatic menu on alt+tab
-        ForegroundApp = TRUE;
-        break;
+        case WM_SETFOCUS:
+            // no automatic menu on alt+tab
+            ForegroundApp = TRUE;
+            break;
     }
 
     return DefWindowProcA(window, message, wParam, lParam);
@@ -3713,7 +3680,7 @@ static BOOL InitApplication(HANDLE instance)
 int WINAPI WinMain(HINSTANCE instance, HINSTANCE prevInstance, LPSTR cmdLine, int cmdShow)
 {
     int argc;
-    char **argv;
+    char** argv;
     RwV2d pos;
     MSG message;
     WINDOWPLACEMENT placement;
@@ -3756,7 +3723,7 @@ int WINAPI WinMain(HINSTANCE instance, HINSTANCE prevInstance, LPSTR cmdLine, in
         return FALSE;
     }
 
-    char *commandLine = GetCommandLineA();
+    char* commandLine = GetCommandLineA();
 
     argv = CommandLineToArgv(commandLine, &argc);
 
@@ -3786,8 +3753,7 @@ int WINAPI WinMain(HINSTANCE instance, HINSTANCE prevInstance, LPSTR cmdLine, in
         diPadInit();
     }
 
-    ControlsManager.InitDefaultControlConfigMouse(MousePointerStateHelper.GetMouseSetUp(),
-                                                  FrontEndMenuManager.m_ControlMethod == CONTROL_METHOD_MOUSE_KEYBOARD);
+    ControlsManager.InitDefaultControlConfigMouse(MousePointerStateHelper.GetMouseSetUp(), FrontEndMenuManager.m_ControlMethod == CONTROL_METHOD_MOUSE_KEYBOARD);
 
 #if defined(NONMATCHING)
     // the saved renderer's driver, before RenderWare starts (#4688)
@@ -3814,15 +3780,13 @@ int WINAPI WinMain(HINSTANCE instance, HINSTANCE prevInstance, LPSTR cmdLine, in
         if (PSGLOBAL(fullScreen))
         {
             SetWindowLongA((HWND)PSGLOBAL(m_field0), GWL_STYLE, WS_POPUP);
-            SetWindowPos((HWND)PSGLOBAL(m_field0), NULL, 0, 0, 0, 0,
-                         SWP_FRAMECHANGED | SWP_NOMOVE | SWP_NOSIZE | SWP_NOZORDER);
+            SetWindowPos((HWND)PSGLOBAL(m_field0), NULL, 0, 0, 0, 0, SWP_FRAMECHANGED | SWP_NOMOVE | SWP_NOSIZE | SWP_NOZORDER);
         }
     }
     else
     {
         SetWindowLongA((HWND)PSGLOBAL(m_field0), GWL_STYLE, WS_POPUP);
-        SetWindowPos((HWND)PSGLOBAL(m_field0), NULL, 0, 0, 0, 0,
-                     SWP_FRAMECHANGED | SWP_NOMOVE | SWP_NOSIZE | SWP_NOZORDER);
+        SetWindowPos((HWND)PSGLOBAL(m_field0), NULL, 0, 0, 0, 0, SWP_FRAMECHANGED | SWP_NOMOVE | SWP_NOSIZE | SWP_NOZORDER);
     }
 
     for (i = 1; i < argc; i++)
@@ -3917,58 +3881,58 @@ int WINAPI WinMain(HINSTANCE instance, HINSTANCE prevInstance, LPSTR cmdLine, in
         {
             switch (gGameState)
             {
-            case GS_START_UP:
+                case GS_START_UP:
 #pragma todo("patched by SA-MP: remove startup movies and logo playback")
-                gGameState = GS_INIT_ONCE;
-                break;
+                    gGameState = GS_INIT_ONCE;
+                    break;
 
-            case GS_INIT_ONCE:
+                case GS_INIT_ONCE:
 #pragma todo("patched by SA-MP: no loading title during startup")
-                if (!CGame::InitialiseEssentialsAfterRW())
-                {
-                    RsGlobal.quit = TRUE;
-                }
+                    if (!CGame::InitialiseEssentialsAfterRW())
+                    {
+                        RsGlobal.quit = TRUE;
+                    }
 
-                CGame::InitialiseCoreDataAfterRW();
+                    CGame::InitialiseCoreDataAfterRW();
 
-                isAnisotropySupported();
+                    isAnisotropySupported();
 
-                FrontEndMenuManager.m_field33 = false;
-                FrontEndMenuManager.m_field5c = false;
-                FrontEndMenuManager.DoSettingsBeforeStartingAGame();
+                    FrontEndMenuManager.m_field33 = false;
+                    FrontEndMenuManager.m_field5c = false;
+                    FrontEndMenuManager.DoSettingsBeforeStartingAGame();
 
-                CPad::StopPadsShaking();
-                CTimer::Stop();
+                    CPad::StopPadsShaking();
+                    CTimer::Stop();
 
-                gGameState = GS_INIT_PLAYING_GAME;
-                break;
+                    gGameState = GS_INIT_PLAYING_GAME;
+                    break;
 
-            case GS_INIT_PLAYING_GAME:
+                case GS_INIT_PLAYING_GAME:
 #pragma todo("patched by SA-MP: show title only for game load; disable loading music")
-                CLoadingScreen::Init(false, false);
-                CLoadingScreen::DoPCTitleFadeIn();
-                InitialiseGame();
-                gGameState = GS_PLAYING_GAME;
-                AudioEngine.InitialisePostLoading();
-                break;
+                    CLoadingScreen::Init(false, false);
+                    CLoadingScreen::DoPCTitleFadeIn();
+                    InitialiseGame();
+                    gGameState = GS_PLAYING_GAME;
+                    AudioEngine.InitialisePostLoading();
+                    break;
 
-            case GS_PLAYING_GAME:
-            {
-                float cycles = (float)CTimer::GetCurrentTimeInCycles();
-                float ms = cycles / (float)CTimer::GetCyclesPerMillisecond();
-
-                if (bRWInitialised)
+                case GS_PLAYING_GAME:
                 {
-                    // sa-mp's /fpslimit: the menu frame limiter caps at RsGlobal.maxFPS, off is uncapped
-                    float period = 1000.0f / RsGlobal.maxFPS;
-                    if (!FrontEndMenuManager.m_PrefsFrameLimiter || period <= ms)
-                        RsEventHandler(rsIDLE, (void *)TRUE);
-                    else if (period - ms > 2.0f)
-                        Sleep((DWORD)(period - ms) - 1);
-                }
+                    float cycles = (float)CTimer::GetCurrentTimeInCycles();
+                    float ms = cycles / (float)CTimer::GetCyclesPerMillisecond();
 
-                break;
-            }
+                    if (bRWInitialised)
+                    {
+                        // sa-mp's /fpslimit: the menu frame limiter caps at RsGlobal.maxFPS, off is uncapped
+                        float period = 1000.0f / RsGlobal.maxFPS;
+                        if (!FrontEndMenuManager.m_PrefsFrameLimiter || period <= ms)
+                            RsEventHandler(rsIDLE, (void*)TRUE);
+                        else if (period - ms > 2.0f)
+                            Sleep((DWORD)(period - ms) - 1);
+                    }
+
+                    break;
+                }
             }
 
             if (!bWindowActive)

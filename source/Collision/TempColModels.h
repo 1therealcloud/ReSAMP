@@ -2,7 +2,7 @@
 
 class CColModel;
 
-#define NUM_CUTOBJ_COLMODELS 20  // name ours, not the original's (unconfirmed)
+#define NUM_CUTOBJ_COLMODELS 20 // name ours, not the original's (unconfirmed)
 
 class CTempColModels
 {

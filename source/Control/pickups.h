@@ -53,7 +53,7 @@ class CPickup
 {
 public:
     float CurrentValue;
-    CObject *pObject;
+    CObject* pObject;
     Int32 MonetaryValue;
     UInt32 RegenerationTime;
     Int16 CoorsX;
@@ -69,28 +69,40 @@ public:
     UInt8 bIsPickupNearby : 1;
     UInt8 TextIndex : 3;
 
-    bool Update(CPlayerPed *pPlayerPed, CVehicle *pPlayerVehicle, Int32 PlayerNum);
+    bool Update(CPlayerPed* pPlayerPed, CVehicle* pPlayerVehicle, Int32 PlayerNum);
     void Remove();
     void GetRidOfObjects();
-    void ProcessGunShot(CVector *pStart, CVector *pEnd);
-    void GiveUsAPickUpObject(CObject **ppObject, Int32 ForcedObjectIndex);
+    void ProcessGunShot(CVector* pStart, CVector* pEnd);
+    void GiveUsAPickUpObject(CObject** ppObject, Int32 ForcedObjectIndex);
     void SendUpdateToClients();
-    void ProcessUpdateFromServer(CMsgPickup *);
-    void ExtractAmmoFromPickup(CPlayerPed *pPlayerPed);
+    void ProcessUpdateFromServer(CMsgPickup*);
+    void ExtractAmmoFromPickup(CPlayerPed* pPlayerPed);
     void SetCoors(CVector NewCoordinates)
     {
         CoorsX = NewCoordinates.x * 8.0f;
         CoorsY = NewCoordinates.y * 8.0f;
         CoorsZ = NewCoordinates.z * 8.0f;
     }
-    CVector GetCoors() { return CVector(CoorsX / 8.0f, CoorsY / 8.0f, CoorsZ / 8.0f); }
-    float GetCoorsX() { return CoorsX / 8.0f; }
-    float GetCoorsY() { return CoorsY / 8.0f; }
-    float GetCoorsZ() { return CoorsZ / 8.0f; }
+    CVector GetCoors()
+    {
+        return CVector(CoorsX / 8.0f, CoorsY / 8.0f, CoorsZ / 8.0f);
+    }
+    float GetCoorsX()
+    {
+        return CoorsX / 8.0f;
+    }
+    float GetCoorsY()
+    {
+        return CoorsY / 8.0f;
+    }
+    float GetCoorsZ()
+    {
+        return CoorsZ / 8.0f;
+    }
     bool IsPickUpCloseEnoughForObjects();
     bool PickUpShouldBeInvisible();
-    static Int32 FindTextIndexForString(char *pString);
-    static char *FindStringForTextIndex(Int32 TextIndex);
+    static Int32 FindTextIndexForString(char* pString);
+    static char* FindStringForTextIndex(Int32 TextIndex);
 };
 
 struct CPickupMessage
@@ -108,7 +120,7 @@ struct CPickupMessage
     UInt8 bInsertAmountInString : 1;
     UInt8 MessageNumber;
     UInt32 Amount;
-    char *pGxtString;  // PC text is 8-bit
+    char* pGxtString; // PC text is 8-bit
 };
 
 class CPickups
@@ -120,7 +132,7 @@ public:
     static Int32 aPickUpsCollected[NUMCOLLECTEDPICKUPS];
     static UInt16 CollectedPickUpIndex;
     static bool bPickUpcamActivated;
-    static CEntity *pPlayerVehicle;
+    static CEntity* pPlayerVehicle;
     static CVector StaticCamCoors;
     static UInt32 StaticCamStartTime;
     static Int32 PlayerOnWeaponPickup;
@@ -128,27 +140,23 @@ public:
     static void Init();
     static void ReInit();
     static void Update();
-    static Int32 GenerateNewOne(CVector Coors, UInt32 ModelIndex, UInt8 Type, UInt32 ArgMonetaryValue,
-                                UInt32 ArgMoneyPerDay, bool bPingOutOfPlayer, char *pString);
-    static Int32 GenerateNewOne_WeaponType(CVector Coors, eWeaponType WeaponType, UInt8 Type, UInt32 Value,
-                                           bool bPingOutOfPlayer, char *pString);
-    static bool TryToMerge_WeaponType(CVector Coors, eWeaponType WeaponType, UInt8 Type, UInt32 Value,
-                                      bool bPingOutOfPlayer);
+    static Int32 GenerateNewOne(CVector Coors, UInt32 ModelIndex, UInt8 Type, UInt32 ArgMonetaryValue, UInt32 ArgMoneyPerDay, bool bPingOutOfPlayer, char* pString);
+    static Int32 GenerateNewOne_WeaponType(CVector Coors, eWeaponType WeaponType, UInt8 Type, UInt32 Value, bool bPingOutOfPlayer, char* pString);
+    static bool TryToMerge_WeaponType(CVector Coors, eWeaponType WeaponType, UInt8 Type, UInt32 Value, bool bPingOutOfPlayer);
     static Int32 ModelForWeapon(eWeaponType WeaponType);
     static eWeaponType WeaponForModel(Int32 MI);
     static bool IsPickUpPickedUp(Int32 PickUpNum);
     static void RemovePickUp(Int32 PickUpNum);
     static void UpdateMoneyPerDay(Int32 PickUpNum, UInt16 NewVal);
-    static void DetonateMinesHitByGunShot(CVector *pStart, CVector *pEnd);
+    static void DetonateMinesHitByGunShot(CVector* pStart, CVector* pEnd);
     static Int32 FindColourIndexForWeaponMI(Int32);
     static void RegisterLineEffect(CVector, UInt8, UInt8, UInt8, float, float, bool, bool);
-    static void DoPickUpEffects(CEntity *pEntity);
-    static void DoMoneyEffects(CEntity *pEntity);
-    static void DoMineEffects(CEntity *pEntity);
-    static void DoCollectableEffects(CEntity *pEntity);
+    static void DoPickUpEffects(CEntity* pEntity);
+    static void DoMoneyEffects(CEntity* pEntity);
+    static void DoMineEffects(CEntity* pEntity);
+    static void DoCollectableEffects(CEntity* pEntity);
     static void RenderPickUpText();
-    static void CreatePickupCoorsCloseToCoors(float InX, float InY, float InZ, float *pResultX, float *pResultY,
-                                              float *pResultZ);
+    static void CreatePickupCoorsCloseToCoors(float InX, float InY, float InZ, float* pResultX, float* pResultY, float* pResultZ);
     static bool TestForPickupsInBubble(CVector TestCoors, float Radius);
     static bool GivePlayerGoodiesWithPickUpMI(UInt16 MI, Int32 Player);
     static void PassTime(UInt32 MilliSeconds);
@@ -159,10 +167,10 @@ public:
     static bool Save();
     static bool Load();
     static void CreateSomeMoney(CVector PickUpCoors, Int32 Amount);
-    static CPickup *FindPickUpForThisObject(CObject *pObj);
-    static void RemoveUnnecessaryPickups(const CVector &Centre, float Radius);
+    static CPickup* FindPickUpForThisObject(CObject* pObj);
+    static void RemoveUnnecessaryPickups(const CVector& Centre, float Radius);
     static void SendUpdateToClients();
-    static void ProcessUpdateFromServer(UInt8 *);
+    static void ProcessUpdateFromServer(UInt8*);
     static void RemovePickupObjects();
     static bool PlayerCanPickUpThisWeaponTypeAtThisMoment(eWeaponType WeaponType);
     static void RemovePickUpsInArea(float MinX, float MaxX, float MinY, float MaxY, float MinZ, float MaxZ);

@@ -1,10 +1,10 @@
 // Partial: declarations are added as decompiled units need them.
 #pragma once
 
-#include "pathfind.h"
 #include "../Core/General.h"
 #include "../Core/Timer.h"
 #include "../Maths/Vector.h"
+#include "pathfind.h"
 
 class CEntity;
 
@@ -26,12 +26,12 @@ class CAutoPilot
 public:
     enum
     {
-        DRIVINGMODE_STOPFORCARS,  // stops for cars, peds and objects; stops at lights
-        DRIVINGMODE_SLOWDOWNFORCARS,  // slows down for cars, peds and objects; stops at lights
-        DRIVINGMODE_AVOIDCARS,  // weaves round cars and peds at cruise speed; ignores lights
-        DRIVINGMODE_PLOUGHTHROUGH,  // drives at cruise speed, round nothing; ignores lights
-        DRIVINGMODE_STOPFORCARS_IGNORELIGHTS,  // as DRIVINGMODE_STOPFORCARS, but ignores lights
-        DRIVINGMODE_AVOIDCARS_OBEYLIGHTS,  // as DRIVINGMODE_AVOIDCARS, but stops at lights
+        DRIVINGMODE_STOPFORCARS,              // stops for cars, peds and objects; stops at lights
+        DRIVINGMODE_SLOWDOWNFORCARS,          // slows down for cars, peds and objects; stops at lights
+        DRIVINGMODE_AVOIDCARS,                // weaves round cars and peds at cruise speed; ignores lights
+        DRIVINGMODE_PLOUGHTHROUGH,            // drives at cruise speed, round nothing; ignores lights
+        DRIVINGMODE_STOPFORCARS_IGNORELIGHTS, // as DRIVINGMODE_STOPFORCARS, but ignores lights
+        DRIVINGMODE_AVOIDCARS_OBEYLIGHTS,     // as DRIVINGMODE_AVOIDCARS, but stops at lights
         DRIVINGMODE_AVOIDCARS_STOPFORPEDS_OBEYLIGHTS,
     };
 
@@ -155,24 +155,24 @@ public:
     Int8 InvertDirVeryOldLink;
     Int8 InvertDirOldLink;
     Int8 InvertDirNewLink;
-    Int8 OldLane;  // 0x27
-    Int8 NewLane;  // 0x28
-    Int8 DrivingMode;  // 0x29
-    Int8 Mission;  // 0x2a
-    Int8 TempAction;  // 0x2b
-    UInt32 TempActionFinish;  // 0x2c
-    UInt32 LastTimeWeStartedTempActReverse;  // 0x30
-    UInt8 WhatToTryForReverse;  // 0x34
-    UInt8 NumTimesWantingToChangeNodes;  // 0x35
-    float ActualSpeed;  // 0x38
-    float MaxSpeedBuffer;  // 0x3c
-    UInt8 CruiseSpeed;  // 0x40
-    Int8 SpeedFromNodes;  // 0x41
-    float SpeedMultiplier;  // 0x44
-    UInt8 HooverDistFromTarget;  // 0x48
-    Int8 SpeedCheat;  // 0x49
-    Int8 AimAheadOfTarget;  // 0x4a
-    UInt8 SlowingDownForCar : 1;  // 0x4b
+    Int8 OldLane;                           // 0x27
+    Int8 NewLane;                           // 0x28
+    Int8 DrivingMode;                       // 0x29
+    Int8 Mission;                           // 0x2a
+    Int8 TempAction;                        // 0x2b
+    UInt32 TempActionFinish;                // 0x2c
+    UInt32 LastTimeWeStartedTempActReverse; // 0x30
+    UInt8 WhatToTryForReverse;              // 0x34
+    UInt8 NumTimesWantingToChangeNodes;     // 0x35
+    float ActualSpeed;                      // 0x38
+    float MaxSpeedBuffer;                   // 0x3c
+    UInt8 CruiseSpeed;                      // 0x40
+    Int8 SpeedFromNodes;                    // 0x41
+    float SpeedMultiplier;                  // 0x44
+    UInt8 HooverDistFromTarget;             // 0x48
+    Int8 SpeedCheat;                        // 0x49
+    Int8 AimAheadOfTarget;                  // 0x4a
+    UInt8 SlowingDownForCar : 1;            // 0x4b
     UInt8 SlowingDownForPed : 1;
     UInt8 AvoidLevelTransitions : 1;
     UInt8 bAlwaysInFastLane : 1;
@@ -180,25 +180,25 @@ public:
     UInt8 bWarnTargetEntity : 1;
     UInt8 bDontGoAgainstTraffic : 1;
     UInt8 bLeaveAfterAWhile : 1;
-    UInt8 bWaitForValidNodes : 1;  // 0x4c
+    UInt8 bWaitForValidNodes : 1; // 0x4c
     UInt8 bCarHasToReverseFirst : 1;
-    UInt8 AISwitchToStraightLineDistance;  // 0x4d
-    UInt8 FollowCarDistance;  // 0x4e
-    uint8 TargetReachedDist;  // 0x4f
-    Int8 LaneChangeCounter;  // 0x50
-    Int8 FramesFloating;  // 0x51
+    UInt8 AISwitchToStraightLineDistance; // 0x4d
+    UInt8 FollowCarDistance;              // 0x4e
+    uint8 TargetReachedDist;              // 0x4f
+    Int8 LaneChangeCounter;               // 0x50
+    Int8 FramesFloating;                  // 0x51
     // libGTASA's DWARF members after FramesFloating (was _pad52)
-    Int16 ConstrainAreaMinX;  // 0x52
-    Int16 ConstrainAreaMaxX;  // 0x54
-    Int16 ConstrainAreaMinY;  // 0x56
-    Int16 ConstrainAreaMaxY;  // 0x58
-    CVector TargetCoors;  // 0x5c
-    CNodeAddress aPathNodeList[CAR_NUM_PATHNODES_LOOKAHEAD];  // 0x68
-    Int16 NumPathNodes;  // 0x88
-    CEntity *pTargetEntity;  // 0x8c
-    CEntity *pObstructingEntity;  // 0x90
-    Int8 RecordingNumber;  // 0x94
-    Int8 Diversion;  // 0x95
+    Int16 ConstrainAreaMinX;                                 // 0x52
+    Int16 ConstrainAreaMaxX;                                 // 0x54
+    Int16 ConstrainAreaMinY;                                 // 0x56
+    Int16 ConstrainAreaMaxY;                                 // 0x58
+    CVector TargetCoors;                                     // 0x5c
+    CNodeAddress aPathNodeList[CAR_NUM_PATHNODES_LOOKAHEAD]; // 0x68
+    Int16 NumPathNodes;                                      // 0x88
+    CEntity* pTargetEntity;                                  // 0x8c
+    CEntity* pObstructingEntity;                             // 0x90
+    Int8 RecordingNumber;                                    // 0x94
+    Int8 Diversion;                                          // 0x95
     // out of line at 6d5e20, which CVehicle's constructor calls on its AutoPilot
     CAutoPilot()
     {
@@ -235,8 +235,7 @@ public:
         bLeaveAfterAWhile = false;
         bWaitForValidNodes = false;
         bCarHasToReverseFirst = false;
-        LaneChangeCounter =
-            (CGeneral::GetRandomNumber() & AUTOPILOT_LANE_CHANGE_RANDOM_MASK) + AUTOPILOT_LANE_CHANGE_MIN;
+        LaneChangeCounter = (CGeneral::GetRandomNumber() & AUTOPILOT_LANE_CHANGE_RANDOM_MASK) + AUTOPILOT_LANE_CHANGE_MIN;
         pObstructingEntity = NULL;
         MaxSpeedBuffer = 0.0f;
     }

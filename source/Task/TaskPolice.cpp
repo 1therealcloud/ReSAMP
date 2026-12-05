@@ -1,5 +1,5 @@
-#include <float.h>
 #include "TaskPolice.h"
+
 #include "../Animation/AnimBlendAssociation.h"
 #include "../Animation/AnimManager.h"
 #include "../Audio/PC/GlobalSpeechContexts.h"
@@ -13,13 +13,16 @@
 #include "../Event/EventGroup.h"
 #include "../Event/EventTypes.h"
 #include "../Event/Events.h"
+
+#include <float.h>
 // PedGroup.h for TaskSeekEntity.h's CTaskComplexSeekEntity<T>::ControlSubTask, which uses CPedGroups; right after
 // Events.h, whose end brought it in before
-#include "../Peds/PedGroup.h"
-#include "../ModelInfo/VehicleModelInfo.h"
+#include "../Core/LoadMonitor.h"
 #include "../Maths/Maths.h"
 #include "../ModelInfo/ModelInfo.h"
+#include "../ModelInfo/VehicleModelInfo.h"
 #include "../Peds/Ped.h"
+#include "../Peds/PedGroup.h"
 #include "../Peds/PedIntelligence.h"
 #include "../Peds/PlayerPed.h"
 #include "../Peds/copped.h"
@@ -32,20 +35,15 @@
 #include "TaskAttack.h"
 #include "TaskBasic.h"
 #include "TaskCar.h"
-#include "../Core/LoadMonitor.h"
 #include "TaskCarAccessories.h"
 #include "TaskCarUtils.h"
 #include "TaskJumpFall.h"
 #include "TaskSeekEntity.h"
 
-CTaskSimpleArrestPed::CTaskSimpleArrestPed(CPed *pArrestedPed)
-    : CTaskSimple(),
-      m_bIsFinished(false),
-      m_pArrestedPed(pArrestedPed),
-      m_pAnim(NULL)
+CTaskSimpleArrestPed::CTaskSimpleArrestPed(CPed* pArrestedPed) : CTaskSimple(), m_bIsFinished(false), m_pArrestedPed(pArrestedPed), m_pAnim(NULL)
 {
     if (m_pArrestedPed)
-        REGISTER_REFERENCE(m_pArrestedPed, (CEntity **)&m_pArrestedPed);
+        REGISTER_REFERENCE(m_pArrestedPed, (CEntity**)&m_pArrestedPed);
 }
 
 CTaskSimpleArrestPed::~CTaskSimpleArrestPed()
@@ -54,7 +52,7 @@ CTaskSimpleArrestPed::~CTaskSimpleArrestPed()
         m_pAnim->SetFinishCallback(CDefaultAnimCallback::DefaultAnimCB, NULL);
 
     if (m_pArrestedPed)
-        m_pArrestedPed->CleanUpOldReference((CEntity **)&m_pArrestedPed);
+        m_pArrestedPed->CleanUpOldReference((CEntity**)&m_pArrestedPed);
 
     if (m_pAnim)
     {
@@ -72,7 +70,7 @@ CTaskSimpleArrestPed::~CTaskSimpleArrestPed()
     }
 }
 
-bool CTaskSimpleArrestPed::MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent)
+bool CTaskSimpleArrestPed::MakeAbortable(CPed* pPed, const int iPriority, const CEvent* pEvent)
 {
     if (iPriority == ABORT_PRIORITY_IMMEDIATE)
     {
@@ -87,7 +85,7 @@ bool CTaskSimpleArrestPed::MakeAbortable(CPed *pPed, const int iPriority, const 
 
     if (pEvent && pEvent->GetEventType() == CEventTypes::EVENT_DAMAGE)
     {
-        CEventDamage *pEventDamage = (CEventDamage *)pEvent;
+        CEventDamage* pEventDamage = (CEventDamage*)pEvent;
         if (pEventDamage->HasKilledPed())
         {
             if (m_pArrestedPed->m_nPedFlags.bInVehicle)
@@ -102,16 +100,16 @@ bool CTaskSimpleArrestPed::MakeAbortable(CPed *pPed, const int iPriority, const 
     return false;
 }
 
-void CTaskSimpleArrestPed::FinishAnimArrestPedCB(CAnimBlendAssociation *pAnim, void *pData)
+void CTaskSimpleArrestPed::FinishAnimArrestPedCB(CAnimBlendAssociation* pAnim, void* pData)
 {
-    CTaskSimpleArrestPed *pTask = (CTaskSimpleArrestPed *)pData;
+    CTaskSimpleArrestPed* pTask = (CTaskSimpleArrestPed*)pData;
     pTask->m_bIsFinished = true;
     pTask->m_pAnim = NULL;
 }
 
-void CTaskSimpleArrestPed::StartAnim(CPed *pPed)
+void CTaskSimpleArrestPed::StartAnim(CPed* pPed)
 {
-    m_pAnim = CAnimManager::BlendAnimation((RpClump *)pPed->m_pRwObject, ANIM_STD_PED, ANIM_STD_ARREST, 4.0f);
+    m_pAnim = CAnimManager::BlendAnimation((RpClump*)pPed->m_pRwObject, ANIM_STD_PED, ANIM_STD_ARREST, 4.0f);
     m_pAnim->SetFlag(ABA_FLAG_ISPLAYING);
     m_pAnim->SetDeleteCallback(FinishAnimArrestPedCB, this);
 
@@ -121,14 +119,13 @@ void CTaskSimpleArrestPed::StartAnim(CPed *pPed)
     if (m_pArrestedPed->CanSetPedState())
         m_pArrestedPed->SetPedState(PED_ARRESTED);
 
-    if (pPed->GetPedType() == PEDTYPE_COP &&
-        (m_pArrestedPed->GetPedType() == PEDTYPE_PLAYER1 || m_pArrestedPed->GetPedType() == PEDTYPE_PLAYER2))
+    if (pPed->GetPedType() == PEDTYPE_COP && (m_pArrestedPed->GetPedType() == PEDTYPE_PLAYER1 || m_pArrestedPed->GetPedType() == PEDTYPE_PLAYER2))
     {
         if (m_pArrestedPed->GetPlayerData()->m_ArrestingOfficer == NULL)
         {
-            CPlayerPedData *pPlayerData = m_pArrestedPed->GetPlayerData();
-            pPlayerData->m_ArrestingOfficer = (CCopPed *)pPed;
-            REGISTER_REFERENCE(pPed, (CEntity **)&pPlayerData->m_ArrestingOfficer);
+            CPlayerPedData* pPlayerData = m_pArrestedPed->GetPlayerData();
+            pPlayerData->m_ArrestingOfficer = (CCopPed*)pPed;
+            REGISTER_REFERENCE(pPed, (CEntity**)&pPlayerData->m_ArrestingOfficer);
         }
     }
 
@@ -140,7 +137,7 @@ void CTaskSimpleArrestPed::StartAnim(CPed *pPed)
 const float CTaskComplexArrestPed::ms_fArrestRange = 3.0f;
 const float CTaskComplexArrestPed::ms_fArrestAssistRange = 4.0f;
 
-bool CTaskSimpleArrestPed::ProcessPed(CPed *pPed)
+bool CTaskSimpleArrestPed::ProcessPed(CPed* pPed)
 {
     if (m_bIsFinished)
         return false;
@@ -160,8 +157,7 @@ bool CTaskSimpleArrestPed::ProcessPed(CPed *pPed)
         if (m_pArrestedPed)
             m_pArrestedPed->GetBonePosition(vecArrestedPedTorsoPosn, BONETAG_SPINE1, false);
 
-        pPed->m_fDesiredHeading = CGeneral::GetRadianAngleBetweenPoints(
-            vecArrestedPedTorsoPosn.x, vecArrestedPedTorsoPosn.y, pPed->GetPosition().x, pPed->GetPosition().y);
+        pPed->m_fDesiredHeading = CGeneral::GetRadianAngleBetweenPoints(vecArrestedPedTorsoPosn.x, vecArrestedPedTorsoPosn.y, pPed->GetPosition().x, pPed->GetPosition().y);
         pPed->m_fCurrentHeading = pPed->m_fDesiredHeading;
         pPed->SetOrientation(0.0f, 0.0f, pPed->m_fCurrentHeading);
 
@@ -171,29 +167,26 @@ bool CTaskSimpleArrestPed::ProcessPed(CPed *pPed)
     return false;
 }
 
-CTaskComplexArrestPed::CTaskComplexArrestPed(CPed *pTargetPed)
-    : CTaskComplex(),
-      m_pTargetPed(pTargetPed),
-      m_pVehicleAttemptedWithLockedDoor(NULL)
+CTaskComplexArrestPed::CTaskComplexArrestPed(CPed* pTargetPed) : CTaskComplex(), m_pTargetPed(pTargetPed), m_pVehicleAttemptedWithLockedDoor(NULL)
 {
     if (m_pTargetPed)
-        REGISTER_REFERENCE(m_pTargetPed, (CEntity **)&m_pTargetPed);
+        REGISTER_REFERENCE(m_pTargetPed, (CEntity**)&m_pTargetPed);
 }
 
 CTaskComplexArrestPed::~CTaskComplexArrestPed()
 {
     if (m_pTargetPed)
-        CLEAN_UP_REFERENCE(m_pTargetPed, (CEntity **)&m_pTargetPed);
+        CLEAN_UP_REFERENCE(m_pTargetPed, (CEntity**)&m_pTargetPed);
 }
 
-bool CTaskComplexArrestPed::MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent)
+bool CTaskComplexArrestPed::MakeAbortable(CPed* pPed, const int iPriority, const CEvent* pEvent)
 {
     return m_pSubTask->MakeAbortable(pPed, iPriority, pEvent);
 }
 
-CTask *CTaskComplexArrestPed::CreateNextSubTask(CPed *pPed)
+CTask* CTaskComplexArrestPed::CreateNextSubTask(CPed* pPed)
 {
-    CTask *p = NULL;
+    CTask* p = NULL;
 
     if (m_pTargetPed == NULL)
         p = CreateSubTask(CTaskTypes::TASK_FINISHED, pPed);
@@ -201,7 +194,7 @@ CTask *CTaskComplexArrestPed::CreateNextSubTask(CPed *pPed)
     {
         if (m_pSubTask->GetTaskType() == CTaskTypes::TASK_COMPLEX_SEEK_ENTITY)
         {
-            if (((TTaskComplexSeekEntityStandard *)m_pSubTask)->AchievedSeekEntity())
+            if (((TTaskComplexSeekEntityStandard*)m_pSubTask)->AchievedSeekEntity())
                 p = CreateSubTask(CTaskTypes::TASK_SIMPLE_ARREST_PED, pPed);
             else
                 p = CreateSubTask(CTaskTypes::TASK_COMPLEX_SEEK_ENTITY, pPed);
@@ -213,127 +206,120 @@ CTask *CTaskComplexArrestPed::CreateNextSubTask(CPed *pPed)
     {
         switch (m_pSubTask->GetTaskType())
         {
-        case CTaskTypes::TASK_COMPLEX_CAR_OPEN_DRIVER_DOOR:
-            if (!((CTaskComplexOpenDriverDoor *)m_pSubTask)->AchievedOpenDriverDoor() && m_pTargetPed->m_pMyVehicle &&
-                !m_pTargetPed->m_pMyVehicle->CanPedOpenLocks(pPed))
-                m_pVehicleAttemptedWithLockedDoor = m_pTargetPed->m_pMyVehicle;
-            if (!m_pTargetPed->IsAlive())
-                p = CreateSubTask(CTaskTypes::TASK_SIMPLE_ARREST_PED, pPed);
-            else if (m_pTargetPed->m_nPedFlags.bInVehicle && ((CTaskComplexOpenDriverDoor *)m_pSubTask)->AchievedOpenDriverDoor())
-            {
-                if (m_pTargetPed->GetPedIntelligence()->FindTaskActiveByType(CTaskTypes::TASK_COMPLEX_LEAVE_CAR))
-                    p = CreateSubTask(CTaskTypes::TASK_COMPLEX_KILL_PED_ON_FOOT, pPed);
-                else
+            case CTaskTypes::TASK_COMPLEX_CAR_OPEN_DRIVER_DOOR:
+                if (!((CTaskComplexOpenDriverDoor*)m_pSubTask)->AchievedOpenDriverDoor() && m_pTargetPed->m_pMyVehicle && !m_pTargetPed->m_pMyVehicle->CanPedOpenLocks(pPed))
+                    m_pVehicleAttemptedWithLockedDoor = m_pTargetPed->m_pMyVehicle;
+                if (!m_pTargetPed->IsAlive())
                     p = CreateSubTask(CTaskTypes::TASK_SIMPLE_ARREST_PED, pPed);
-            }
-            else
-                p = CreateSubTask(CTaskTypes::TASK_COMPLEX_KILL_PED_ON_FOOT, pPed);
-            break;
-        case CTaskTypes::TASK_COMPLEX_CAR_OPEN_PASSENGER_DOOR:
-            if (!((CTaskComplexOpenPassengerDoor *)m_pSubTask)->AchievedOpenPassengerDoor() && m_pTargetPed->m_pMyVehicle &&
-                !m_pTargetPed->m_pMyVehicle->CanPedOpenLocks(pPed))
-                m_pVehicleAttemptedWithLockedDoor = m_pTargetPed->m_pMyVehicle;
-            if (!m_pTargetPed->IsAlive())
-                p = CreateSubTask(CTaskTypes::TASK_SIMPLE_ARREST_PED, pPed);
-            else if (m_pTargetPed->m_nPedFlags.bInVehicle && ((CTaskComplexOpenPassengerDoor *)m_pSubTask)->AchievedOpenPassengerDoor())
-            {
-                if (m_pTargetPed->GetPedIntelligence()->FindTaskActiveByType(CTaskTypes::TASK_COMPLEX_LEAVE_CAR))
-                    p = CreateSubTask(CTaskTypes::TASK_COMPLEX_KILL_PED_ON_FOOT, pPed);
-                else
-                    p = CreateSubTask(CTaskTypes::TASK_SIMPLE_ARREST_PED, pPed);
-            }
-            else
-                p = CreateSubTask(CTaskTypes::TASK_COMPLEX_KILL_PED_ON_FOOT, pPed);
-            break;
-        case CTaskTypes::TASK_COMPLEX_DRAG_PED_FROM_CAR:
-        {
-            CTaskComplexFallAndGetUp *pTaskFallAndGetUp =
-                (CTaskComplexFallAndGetUp *)m_pTargetPed->GetPedIntelligence()->FindTaskActiveByType(
-                    CTaskTypes::TASK_COMPLEX_FALL_AND_GET_UP);
-            if (pTaskFallAndGetUp && pTaskFallAndGetUp->IsFalling() &&
-                ((CTaskComplexDragPedFromCar *)m_pSubTask)->AchievedDragPedFromCar())
-            {
-                CVector vDiff;
-                vDiff.FromSubtract(m_pTargetPed->GetPosition(), pPed->GetPosition());
-                const float dz = CMaths::Abs(vDiff.z);
-                vDiff.z = 0.0f;
-                if (dz > ARREST_PED_MAX_HEIGHT_DIFF || vDiff.MagnitudeSqr() > ms_fArrestRange * ms_fArrestRange)
-                    p = CreateSubTask(CTaskTypes::TASK_COMPLEX_KILL_PED_ON_FOOT, pPed);
-                else
+                else if (m_pTargetPed->m_nPedFlags.bInVehicle && ((CTaskComplexOpenDriverDoor*)m_pSubTask)->AchievedOpenDriverDoor())
                 {
-                    pTaskFallAndGetUp->SetDownTime(ARREST_PED_TARGET_DOWN_TIME);
-                    p = CreateSubTask(CTaskTypes::TASK_SIMPLE_ARREST_PED, pPed);
-                }
-            }
-            else
-                p = CreateSubTask(CTaskTypes::TASK_COMPLEX_KILL_PED_ON_FOOT, pPed);
-            break;
-        }
-        case CTaskTypes::TASK_COMPLEX_SEEK_ENTITY:
-        {
-            CTaskComplexFallAndGetUp *pTaskFall =
-                (CTaskComplexFallAndGetUp *)m_pTargetPed->GetPedIntelligence()->FindTaskActiveByType(
-                    CTaskTypes::TASK_COMPLEX_FALL_AND_GET_UP);
-            if (pTaskFall && pTaskFall->IsFalling() && ((TTaskComplexSeekEntityStandard *)m_pSubTask)->AchievedSeekEntity())
-            {
-                CVector vDiff;
-                vDiff.FromSubtract(m_pTargetPed->GetPosition(), pPed->GetPosition());
-                const float dz = CMaths::Abs(vDiff.z);
-                vDiff.z = 0.0f;
-                if (dz > ARREST_PED_MAX_HEIGHT_DIFF || vDiff.MagnitudeSqr() > ms_fArrestRange * ms_fArrestRange)
-                    p = CreateSubTask(CTaskTypes::TASK_COMPLEX_KILL_PED_ON_FOOT, pPed);
-                else
-                {
-                    pTaskFall->SetDownTime(ARREST_PED_TARGET_DOWN_TIME);
-                    p = CreateSubTask(CTaskTypes::TASK_SIMPLE_ARREST_PED, pPed);
-                }
-            }
-            else
-                p = CreateSubTask(CTaskTypes::TASK_COMPLEX_KILL_PED_ON_FOOT, pPed);
-            break;
-        }
-        case CTaskTypes::TASK_SIMPLE_WAIT_UNTIL_PED_OUT_CAR:
-            p = CreateSubTask(CTaskTypes::TASK_COMPLEX_KILL_PED_ON_FOOT, pPed);
-            break;
-        case CTaskTypes::TASK_SIMPLE_ARREST_PED:
-            p = CreateSubTask(CTaskTypes::TASK_FINISHED, pPed);
-            break;
-        case CTaskTypes::TASK_COMPLEX_DESTROY_CAR:
-            p = CreateSubTask(CTaskTypes::TASK_FINISHED, pPed);
-            break;
-        case CTaskTypes::TASK_COMPLEX_KILL_PED_ON_FOOT:
-            if (m_pTargetPed->m_nHealth <= 0.0f)
-                p = CreateSubTask(CTaskTypes::TASK_SIMPLE_ARREST_PED, pPed);
-            else
-            {
-                CTaskComplexFallAndGetUp *pTaskFall =
-                    (CTaskComplexFallAndGetUp *)m_pTargetPed->GetPedIntelligence()->FindTaskActiveByType(
-                        CTaskTypes::TASK_COMPLEX_FALL_AND_GET_UP);
-                if (pTaskFall && pTaskFall->IsFalling())
-                {
-                CVector vDiff;
-                vDiff.FromSubtract(m_pTargetPed->GetPosition(), pPed->GetPosition());
-                const float dz = CMaths::Abs(vDiff.z);
-                vDiff.z = 0.0f;
-                if (dz > ARREST_PED_MAX_HEIGHT_DIFF || vDiff.MagnitudeSqr() > ms_fArrestRange * ms_fArrestRange)
-                    p = CreateSubTask(CTaskTypes::TASK_COMPLEX_SEEK_ENTITY, pPed);
-                else
-                {
-                    pTaskFall->SetDownTime(ARREST_PED_TARGET_DOWN_TIME);
-                    p = CreateSubTask(CTaskTypes::TASK_SIMPLE_ARREST_PED, pPed);
-                }
+                    if (m_pTargetPed->GetPedIntelligence()->FindTaskActiveByType(CTaskTypes::TASK_COMPLEX_LEAVE_CAR))
+                        p = CreateSubTask(CTaskTypes::TASK_COMPLEX_KILL_PED_ON_FOOT, pPed);
+                    else
+                        p = CreateSubTask(CTaskTypes::TASK_SIMPLE_ARREST_PED, pPed);
                 }
                 else
                     p = CreateSubTask(CTaskTypes::TASK_COMPLEX_KILL_PED_ON_FOOT, pPed);
+                break;
+            case CTaskTypes::TASK_COMPLEX_CAR_OPEN_PASSENGER_DOOR:
+                if (!((CTaskComplexOpenPassengerDoor*)m_pSubTask)->AchievedOpenPassengerDoor() && m_pTargetPed->m_pMyVehicle && !m_pTargetPed->m_pMyVehicle->CanPedOpenLocks(pPed))
+                    m_pVehicleAttemptedWithLockedDoor = m_pTargetPed->m_pMyVehicle;
+                if (!m_pTargetPed->IsAlive())
+                    p = CreateSubTask(CTaskTypes::TASK_SIMPLE_ARREST_PED, pPed);
+                else if (m_pTargetPed->m_nPedFlags.bInVehicle && ((CTaskComplexOpenPassengerDoor*)m_pSubTask)->AchievedOpenPassengerDoor())
+                {
+                    if (m_pTargetPed->GetPedIntelligence()->FindTaskActiveByType(CTaskTypes::TASK_COMPLEX_LEAVE_CAR))
+                        p = CreateSubTask(CTaskTypes::TASK_COMPLEX_KILL_PED_ON_FOOT, pPed);
+                    else
+                        p = CreateSubTask(CTaskTypes::TASK_SIMPLE_ARREST_PED, pPed);
+                }
+                else
+                    p = CreateSubTask(CTaskTypes::TASK_COMPLEX_KILL_PED_ON_FOOT, pPed);
+                break;
+            case CTaskTypes::TASK_COMPLEX_DRAG_PED_FROM_CAR:
+            {
+                CTaskComplexFallAndGetUp* pTaskFallAndGetUp =
+                    (CTaskComplexFallAndGetUp*)m_pTargetPed->GetPedIntelligence()->FindTaskActiveByType(CTaskTypes::TASK_COMPLEX_FALL_AND_GET_UP);
+                if (pTaskFallAndGetUp && pTaskFallAndGetUp->IsFalling() && ((CTaskComplexDragPedFromCar*)m_pSubTask)->AchievedDragPedFromCar())
+                {
+                    CVector vDiff;
+                    vDiff.FromSubtract(m_pTargetPed->GetPosition(), pPed->GetPosition());
+                    const float dz = CMaths::Abs(vDiff.z);
+                    vDiff.z = 0.0f;
+                    if (dz > ARREST_PED_MAX_HEIGHT_DIFF || vDiff.MagnitudeSqr() > ms_fArrestRange * ms_fArrestRange)
+                        p = CreateSubTask(CTaskTypes::TASK_COMPLEX_KILL_PED_ON_FOOT, pPed);
+                    else
+                    {
+                        pTaskFallAndGetUp->SetDownTime(ARREST_PED_TARGET_DOWN_TIME);
+                        p = CreateSubTask(CTaskTypes::TASK_SIMPLE_ARREST_PED, pPed);
+                    }
+                }
+                else
+                    p = CreateSubTask(CTaskTypes::TASK_COMPLEX_KILL_PED_ON_FOOT, pPed);
+                break;
             }
-            break;
+            case CTaskTypes::TASK_COMPLEX_SEEK_ENTITY:
+            {
+                CTaskComplexFallAndGetUp* pTaskFall = (CTaskComplexFallAndGetUp*)m_pTargetPed->GetPedIntelligence()->FindTaskActiveByType(CTaskTypes::TASK_COMPLEX_FALL_AND_GET_UP);
+                if (pTaskFall && pTaskFall->IsFalling() && ((TTaskComplexSeekEntityStandard*)m_pSubTask)->AchievedSeekEntity())
+                {
+                    CVector vDiff;
+                    vDiff.FromSubtract(m_pTargetPed->GetPosition(), pPed->GetPosition());
+                    const float dz = CMaths::Abs(vDiff.z);
+                    vDiff.z = 0.0f;
+                    if (dz > ARREST_PED_MAX_HEIGHT_DIFF || vDiff.MagnitudeSqr() > ms_fArrestRange * ms_fArrestRange)
+                        p = CreateSubTask(CTaskTypes::TASK_COMPLEX_KILL_PED_ON_FOOT, pPed);
+                    else
+                    {
+                        pTaskFall->SetDownTime(ARREST_PED_TARGET_DOWN_TIME);
+                        p = CreateSubTask(CTaskTypes::TASK_SIMPLE_ARREST_PED, pPed);
+                    }
+                }
+                else
+                    p = CreateSubTask(CTaskTypes::TASK_COMPLEX_KILL_PED_ON_FOOT, pPed);
+                break;
+            }
+            case CTaskTypes::TASK_SIMPLE_WAIT_UNTIL_PED_OUT_CAR:
+                p = CreateSubTask(CTaskTypes::TASK_COMPLEX_KILL_PED_ON_FOOT, pPed);
+                break;
+            case CTaskTypes::TASK_SIMPLE_ARREST_PED:
+                p = CreateSubTask(CTaskTypes::TASK_FINISHED, pPed);
+                break;
+            case CTaskTypes::TASK_COMPLEX_DESTROY_CAR:
+                p = CreateSubTask(CTaskTypes::TASK_FINISHED, pPed);
+                break;
+            case CTaskTypes::TASK_COMPLEX_KILL_PED_ON_FOOT:
+                if (m_pTargetPed->m_nHealth <= 0.0f)
+                    p = CreateSubTask(CTaskTypes::TASK_SIMPLE_ARREST_PED, pPed);
+                else
+                {
+                    CTaskComplexFallAndGetUp* pTaskFall =
+                        (CTaskComplexFallAndGetUp*)m_pTargetPed->GetPedIntelligence()->FindTaskActiveByType(CTaskTypes::TASK_COMPLEX_FALL_AND_GET_UP);
+                    if (pTaskFall && pTaskFall->IsFalling())
+                    {
+                        CVector vDiff;
+                        vDiff.FromSubtract(m_pTargetPed->GetPosition(), pPed->GetPosition());
+                        const float dz = CMaths::Abs(vDiff.z);
+                        vDiff.z = 0.0f;
+                        if (dz > ARREST_PED_MAX_HEIGHT_DIFF || vDiff.MagnitudeSqr() > ms_fArrestRange * ms_fArrestRange)
+                            p = CreateSubTask(CTaskTypes::TASK_COMPLEX_SEEK_ENTITY, pPed);
+                        else
+                        {
+                            pTaskFall->SetDownTime(ARREST_PED_TARGET_DOWN_TIME);
+                            p = CreateSubTask(CTaskTypes::TASK_SIMPLE_ARREST_PED, pPed);
+                        }
+                    }
+                    else
+                        p = CreateSubTask(CTaskTypes::TASK_COMPLEX_KILL_PED_ON_FOOT, pPed);
+                }
+                break;
         }
     }
 
     return p;
 }
 
-CTask *CTaskComplexArrestPed::CreateFirstSubTask(CPed *pPed)
+CTask* CTaskComplexArrestPed::CreateFirstSubTask(CPed* pPed)
 {
     if (m_pTargetPed == NULL)
         return NULL;
@@ -342,8 +328,7 @@ CTask *CTaskComplexArrestPed::CreateFirstSubTask(CPed *pPed)
 
     if (m_pTargetPed->m_nPedFlags.bInVehicle)
     {
-        if (m_pTargetPed->m_pMyVehicle->GetBaseVehicleType() == VEHICLE_TYPE_BIKE ||
-            m_pTargetPed->m_pMyVehicle->GetVehicleType() == VEHICLE_TYPE_QUADBIKE)
+        if (m_pTargetPed->m_pMyVehicle->GetBaseVehicleType() == VEHICLE_TYPE_BIKE || m_pTargetPed->m_pMyVehicle->GetVehicleType() == VEHICLE_TYPE_QUADBIKE)
             return CreateSubTask(CTaskTypes::TASK_COMPLEX_DRAG_PED_FROM_CAR, pPed);
 
         if (m_pTargetPed->m_pMyVehicle->GetVehicleType() == VEHICLE_TYPE_BOAT)
@@ -371,65 +356,63 @@ CTask *CTaskComplexArrestPed::CreateFirstSubTask(CPed *pPed)
     return CreateSubTask(CTaskTypes::TASK_COMPLEX_KILL_PED_ON_FOOT, pPed);
 }
 
-CTask *CTaskComplexArrestPed::CreateSubTask(int iSubTaskType, CPed *pPed)
+CTask* CTaskComplexArrestPed::CreateSubTask(int iSubTaskType, CPed* pPed)
 {
-    CTask *pSubTask = NULL;
+    CTask* pSubTask = NULL;
     switch (iSubTaskType)
     {
-    case CTaskTypes::TASK_COMPLEX_KILL_PED_ON_FOOT:
-        pSubTask = new CTaskComplexKillPedOnFoot(m_pTargetPed, -1, 0, 0, 0, 1);
-        break;
-    case CTaskTypes::TASK_COMPLEX_CAR_OPEN_DRIVER_DOOR:
-        pSubTask = new CTaskComplexOpenDriverDoor(m_pTargetPed->m_pMyVehicle);
-        break;
-    case CTaskTypes::TASK_COMPLEX_CAR_OPEN_PASSENGER_DOOR:
-        pSubTask = new CTaskComplexOpenPassengerDoor(m_pTargetPed->m_pMyVehicle, CAR_DOOR_RF);
-        break;
-    case CTaskTypes::TASK_COMPLEX_DRAG_PED_FROM_CAR:
-        pSubTask = new CTaskComplexDragPedFromCar(m_pTargetPed, ARREST_PED_TARGET_DOWN_TIME);
-        break;
-    case CTaskTypes::TASK_SIMPLE_ARREST_PED:
-        if (m_pTargetPed->m_pMyVehicle && m_pTargetPed->m_pMyVehicle->IsDriver(m_pTargetPed))
+        case CTaskTypes::TASK_COMPLEX_KILL_PED_ON_FOOT:
+            pSubTask = new CTaskComplexKillPedOnFoot(m_pTargetPed, -1, 0, 0, 0, 1);
+            break;
+        case CTaskTypes::TASK_COMPLEX_CAR_OPEN_DRIVER_DOOR:
+            pSubTask = new CTaskComplexOpenDriverDoor(m_pTargetPed->m_pMyVehicle);
+            break;
+        case CTaskTypes::TASK_COMPLEX_CAR_OPEN_PASSENGER_DOOR:
+            pSubTask = new CTaskComplexOpenPassengerDoor(m_pTargetPed->m_pMyVehicle, CAR_DOOR_RF);
+            break;
+        case CTaskTypes::TASK_COMPLEX_DRAG_PED_FROM_CAR:
+            pSubTask = new CTaskComplexDragPedFromCar(m_pTargetPed, ARREST_PED_TARGET_DOWN_TIME);
+            break;
+        case CTaskTypes::TASK_SIMPLE_ARREST_PED:
+            if (m_pTargetPed->m_pMyVehicle && m_pTargetPed->m_pMyVehicle->IsDriver(m_pTargetPed))
+            {
+                m_pTargetPed->m_pMyVehicle->SetIsHandbrakeOn(true);
+                m_pTargetPed->m_pMyVehicle->SetStatus(STATUS_PLAYER_DISABLED);
+            }
+            pSubTask = new CTaskSimpleArrestPed(m_pTargetPed);
+            break;
+        case CTaskTypes::TASK_COMPLEX_SEEK_ENTITY:
         {
-            m_pTargetPed->m_pMyVehicle->SetIsHandbrakeOn(true);
-            m_pTargetPed->m_pMyVehicle->SetStatus(STATUS_PLAYER_DISABLED);
+            float fTargetRadius = ms_fArrestRange;
+            if (m_pTargetPed->m_nPedFlags.bIsBeingArrested)
+                fTargetRadius = ms_fArrestAssistRange;
+            pSubTask = new TTaskComplexSeekEntityStandard(m_pTargetPed, 50000, 1000, fTargetRadius, TTaskComplexSeekEntityStandard::ms_fSlowDownDistance,
+                                                          TTaskComplexSeekEntityStandard::ms_fFollowNodeThresholdHeightChange, true, true);
+            break;
         }
-        pSubTask = new CTaskSimpleArrestPed(m_pTargetPed);
-        break;
-    case CTaskTypes::TASK_COMPLEX_SEEK_ENTITY:
-    {
-        float fTargetRadius = ms_fArrestRange;
-        if (m_pTargetPed->m_nPedFlags.bIsBeingArrested)
-            fTargetRadius = ms_fArrestAssistRange;
-        pSubTask = new TTaskComplexSeekEntityStandard(m_pTargetPed, 50000, 1000, fTargetRadius,
-                                                      TTaskComplexSeekEntityStandard::ms_fSlowDownDistance,
-                                                      TTaskComplexSeekEntityStandard::ms_fFollowNodeThresholdHeightChange,
-                                                      true, true);
-        break;
-    }
-    case CTaskTypes::TASK_COMPLEX_DESTROY_CAR:
-        pSubTask = new CTaskComplexDestroyCar(m_pTargetPed->m_pMyVehicle, 0, 0, 0);
-        break;
-    case CTaskTypes::TASK_SIMPLE_WAIT_UNTIL_PED_OUT_CAR:
-    {
-        CVector vDir = m_pTargetPed->GetPosition() - pPed->GetPosition();
-        pSubTask = new CTaskSimpleWaitUntilPedIsOutCar(m_pTargetPed, vDir);
-        break;
-    }
-    case CTaskTypes::TASK_FINISHED:
-        pSubTask = NULL;
-        break;
-    default:
-        pSubTask = NULL;
-        break;
+        case CTaskTypes::TASK_COMPLEX_DESTROY_CAR:
+            pSubTask = new CTaskComplexDestroyCar(m_pTargetPed->m_pMyVehicle, 0, 0, 0);
+            break;
+        case CTaskTypes::TASK_SIMPLE_WAIT_UNTIL_PED_OUT_CAR:
+        {
+            CVector vDir = m_pTargetPed->GetPosition() - pPed->GetPosition();
+            pSubTask = new CTaskSimpleWaitUntilPedIsOutCar(m_pTargetPed, vDir);
+            break;
+        }
+        case CTaskTypes::TASK_FINISHED:
+            pSubTask = NULL;
+            break;
+        default:
+            pSubTask = NULL;
+            break;
     }
     return pSubTask;
 }
 
-CTask *CTaskComplexArrestPed::ControlSubTask(CPed *pPed)
+CTask* CTaskComplexArrestPed::ControlSubTask(CPed* pPed)
 {
     int32 newTaskType = CTaskTypes::TASK_NONE;
-    CTask *pNewSubTask = m_pSubTask;
+    CTask* pNewSubTask = m_pSubTask;
     float d2;
 
     if (m_pTargetPed == NULL)
@@ -441,113 +424,104 @@ CTask *CTaskComplexArrestPed::ControlSubTask(CPed *pPed)
         if (m_pSubTask->MakeAbortable(pPed, ABORT_PRIORITY_URGENT, NULL))
             pNewSubTask = CreateFirstSubTask(pPed);
     }
-    else if (m_pTargetPed->m_nPedFlags.bIsBeingArrested &&
-             m_pSubTask->GetTaskType() != CTaskTypes::TASK_SIMPLE_ARREST_PED &&
+    else if (m_pTargetPed->m_nPedFlags.bIsBeingArrested && m_pSubTask->GetTaskType() != CTaskTypes::TASK_SIMPLE_ARREST_PED &&
              m_pSubTask->GetTaskType() != CTaskTypes::TASK_COMPLEX_SEEK_ENTITY)
         newTaskType = CTaskTypes::TASK_COMPLEX_SEEK_ENTITY;
     else
     {
         switch (m_pSubTask->GetTaskType())
         {
-        case CTaskTypes::TASK_COMPLEX_KILL_PED_ON_FOOT:
-        {
-            CTaskComplexFallAndGetUp *pTaskFallAndGetUp =
-                (CTaskComplexFallAndGetUp *)m_pTargetPed->GetPedIntelligence()->FindTaskActiveByType(
-                    CTaskTypes::TASK_COMPLEX_FALL_AND_GET_UP);
-            if (pTaskFallAndGetUp && pTaskFallAndGetUp->IsFalling())
+            case CTaskTypes::TASK_COMPLEX_KILL_PED_ON_FOOT:
             {
-                CVector vDiff;
-                vDiff.FromSubtract(pPed->GetPosition(), m_pTargetPed->GetPosition());
-                const float dz = CMaths::Abs(vDiff.z);
-                vDiff.z = 0.0f;
-                if (dz > ARREST_PED_MAX_HEIGHT_DIFF || vDiff.MagnitudeSqr() > ms_fArrestRange * ms_fArrestRange)
-                    newTaskType = CTaskTypes::TASK_COMPLEX_SEEK_ENTITY;
-                else
+                CTaskComplexFallAndGetUp* pTaskFallAndGetUp =
+                    (CTaskComplexFallAndGetUp*)m_pTargetPed->GetPedIntelligence()->FindTaskActiveByType(CTaskTypes::TASK_COMPLEX_FALL_AND_GET_UP);
+                if (pTaskFallAndGetUp && pTaskFallAndGetUp->IsFalling())
                 {
-                    pTaskFallAndGetUp->SetDownTime(ARREST_PED_TARGET_DOWN_TIME);
-                    newTaskType = CTaskTypes::TASK_SIMPLE_ARREST_PED;
-                }
-            }
-            else if (m_pTargetPed->m_nPedFlags.bInVehicle && m_pTargetPed->m_pMyVehicle)
-            {
-                if (m_pTargetPed->m_pMyVehicle->GetBaseVehicleType() == VEHICLE_TYPE_BOAT ||
-                    m_pTargetPed->m_pMyVehicle->GetVehicleType() == VEHICLE_TYPE_PLANE ||
-                    m_pTargetPed->m_pMyVehicle->GetVehicleType() == VEHICLE_TYPE_HELI)
-                {
-                    if (pPed->GetWeapon()->IsTypeMelee())
-                    {
-                        if (pPed->DoWeHaveWeaponAvailable(WEAPONTYPE_SHOTGUN))
-                            pPed->SetCurrentWeapon(WEAPONTYPE_SHOTGUN);
-                        else
-                            pPed->SetCurrentWeapon(WEAPONTYPE_PISTOL);
-                    }
-                    newTaskType = CTaskTypes::TASK_COMPLEX_DESTROY_CAR;
-                }
-                else if (!pPed->GetWeapon()->IsTypeMelee())
-                    newTaskType = CTaskTypes::TASK_COMPLEX_DESTROY_CAR;
-                else if (m_pVehicleAttemptedWithLockedDoor != m_pTargetPed->m_pMyVehicle &&
-                         m_pTargetPed->GetPedIntelligence()->FindTaskActiveByType(CTaskTypes::TASK_COMPLEX_LEAVE_CAR) ==
-                             NULL)
-                {
-                    if (m_pTargetPed->m_pMyVehicle->GetBaseVehicleType() == VEHICLE_TYPE_BIKE ||
-                        m_pTargetPed->m_pMyVehicle->GetVehicleType() == VEHICLE_TYPE_QUADBIKE)
-                        newTaskType = CTaskTypes::TASK_COMPLEX_DRAG_PED_FROM_CAR;
-                    else if (m_pTargetPed->m_pMyVehicle->IsUpsideDown() || m_pTargetPed->m_pMyVehicle->IsOnItsSide())
-                        newTaskType = CTaskTypes::TASK_COMPLEX_DESTROY_CAR;
+                    CVector vDiff;
+                    vDiff.FromSubtract(pPed->GetPosition(), m_pTargetPed->GetPosition());
+                    const float dz = CMaths::Abs(vDiff.z);
+                    vDiff.z = 0.0f;
+                    if (dz > ARREST_PED_MAX_HEIGHT_DIFF || vDiff.MagnitudeSqr() > ms_fArrestRange * ms_fArrestRange)
+                        newTaskType = CTaskTypes::TASK_COMPLEX_SEEK_ENTITY;
                     else
-                        newTaskType = CTaskTypes::TASK_COMPLEX_CAR_OPEN_DRIVER_DOOR;
-                }
-            }
-            break;
-        }
-        case CTaskTypes::TASK_COMPLEX_CAR_OPEN_DRIVER_DOOR:
-        {
-            CTaskComplexLeaveCar *leaveCarTask1 =
-                (CTaskComplexLeaveCar *)m_pTargetPed->GetPedIntelligence()->FindTaskActiveByType(
-                    CTaskTypes::TASK_COMPLEX_LEAVE_CAR);
-            d2 = (m_pTargetPed->GetPosition() - pPed->GetPosition()).MagnitudeSqr();
-            if (leaveCarTask1 && m_pTargetPed->m_nPedFlags.bInVehicle && d2 < ARREST_PED_WAIT_FOR_EXIT_RANGE_SQR)
-                newTaskType = CTaskTypes::TASK_SIMPLE_WAIT_UNTIL_PED_OUT_CAR;
-            else if (!m_pTargetPed->m_nPedFlags.bInVehicle)
-                newTaskType = CTaskTypes::TASK_COMPLEX_KILL_PED_ON_FOOT;
-            else if (!CCarEnterExit::IsRoomForPedToLeaveCar(*m_pTargetPed->m_pMyVehicle, CAR_DOOR_LF, NULL) &&
-                     CCarEnterExit::IsRoomForPedToLeaveCar(*m_pTargetPed->m_pMyVehicle, CAR_DOOR_RF, NULL))
-                newTaskType = CTaskTypes::TASK_COMPLEX_CAR_OPEN_PASSENGER_DOOR;
-            break;
-        }
-        case CTaskTypes::TASK_COMPLEX_CAR_OPEN_PASSENGER_DOOR:
-        {
-            CTaskComplexLeaveCar *leaveCarTask2 =
-                (CTaskComplexLeaveCar *)m_pTargetPed->GetPedIntelligence()->FindTaskActiveByType(
-                    CTaskTypes::TASK_COMPLEX_LEAVE_CAR);
-            d2 = (m_pTargetPed->GetPosition() - pPed->GetPosition()).MagnitudeSqr();
-            if (leaveCarTask2 && m_pTargetPed->m_nPedFlags.bInVehicle && d2 < ARREST_PED_WAIT_FOR_EXIT_RANGE_SQR)
-                newTaskType = CTaskTypes::TASK_SIMPLE_WAIT_UNTIL_PED_OUT_CAR;
-            else if (!m_pTargetPed->m_nPedFlags.bInVehicle)
-                newTaskType = CTaskTypes::TASK_COMPLEX_KILL_PED_ON_FOOT;
-            else if (!CCarEnterExit::IsRoomForPedToLeaveCar(*m_pTargetPed->m_pMyVehicle, CAR_DOOR_RF, NULL))
-            {
-                if (CCarEnterExit::IsRoomForPedToLeaveCar(*m_pTargetPed->m_pMyVehicle, CAR_DOOR_LF, NULL))
-                    newTaskType = CTaskTypes::TASK_COMPLEX_CAR_OPEN_DRIVER_DOOR;
-                else
-                {
-                    if (pPed->GetWeapon()->IsTypeMelee())
                     {
-                        if (pPed->DoWeHaveWeaponAvailable(WEAPONTYPE_SHOTGUN))
-                            pPed->SetCurrentWeapon(WEAPONTYPE_SHOTGUN);
-                        else
-                            pPed->SetCurrentWeapon(WEAPONTYPE_PISTOL);
+                        pTaskFallAndGetUp->SetDownTime(ARREST_PED_TARGET_DOWN_TIME);
+                        newTaskType = CTaskTypes::TASK_SIMPLE_ARREST_PED;
                     }
-                    newTaskType = CTaskTypes::TASK_COMPLEX_DESTROY_CAR;
                 }
+                else if (m_pTargetPed->m_nPedFlags.bInVehicle && m_pTargetPed->m_pMyVehicle)
+                {
+                    if (m_pTargetPed->m_pMyVehicle->GetBaseVehicleType() == VEHICLE_TYPE_BOAT || m_pTargetPed->m_pMyVehicle->GetVehicleType() == VEHICLE_TYPE_PLANE ||
+                        m_pTargetPed->m_pMyVehicle->GetVehicleType() == VEHICLE_TYPE_HELI)
+                    {
+                        if (pPed->GetWeapon()->IsTypeMelee())
+                        {
+                            if (pPed->DoWeHaveWeaponAvailable(WEAPONTYPE_SHOTGUN))
+                                pPed->SetCurrentWeapon(WEAPONTYPE_SHOTGUN);
+                            else
+                                pPed->SetCurrentWeapon(WEAPONTYPE_PISTOL);
+                        }
+                        newTaskType = CTaskTypes::TASK_COMPLEX_DESTROY_CAR;
+                    }
+                    else if (!pPed->GetWeapon()->IsTypeMelee())
+                        newTaskType = CTaskTypes::TASK_COMPLEX_DESTROY_CAR;
+                    else if (m_pVehicleAttemptedWithLockedDoor != m_pTargetPed->m_pMyVehicle &&
+                             m_pTargetPed->GetPedIntelligence()->FindTaskActiveByType(CTaskTypes::TASK_COMPLEX_LEAVE_CAR) == NULL)
+                    {
+                        if (m_pTargetPed->m_pMyVehicle->GetBaseVehicleType() == VEHICLE_TYPE_BIKE || m_pTargetPed->m_pMyVehicle->GetVehicleType() == VEHICLE_TYPE_QUADBIKE)
+                            newTaskType = CTaskTypes::TASK_COMPLEX_DRAG_PED_FROM_CAR;
+                        else if (m_pTargetPed->m_pMyVehicle->IsUpsideDown() || m_pTargetPed->m_pMyVehicle->IsOnItsSide())
+                            newTaskType = CTaskTypes::TASK_COMPLEX_DESTROY_CAR;
+                        else
+                            newTaskType = CTaskTypes::TASK_COMPLEX_CAR_OPEN_DRIVER_DOOR;
+                    }
+                }
+                break;
             }
-            break;
-        }
-        case CTaskTypes::TASK_COMPLEX_DRAG_PED_FROM_CAR:
-        case CTaskTypes::TASK_COMPLEX_DESTROY_CAR:
-            if (!m_pTargetPed->m_nPedFlags.bInVehicle)
-                newTaskType = CTaskTypes::TASK_COMPLEX_KILL_PED_ON_FOOT;
-            break;
+            case CTaskTypes::TASK_COMPLEX_CAR_OPEN_DRIVER_DOOR:
+            {
+                CTaskComplexLeaveCar* leaveCarTask1 = (CTaskComplexLeaveCar*)m_pTargetPed->GetPedIntelligence()->FindTaskActiveByType(CTaskTypes::TASK_COMPLEX_LEAVE_CAR);
+                d2 = (m_pTargetPed->GetPosition() - pPed->GetPosition()).MagnitudeSqr();
+                if (leaveCarTask1 && m_pTargetPed->m_nPedFlags.bInVehicle && d2 < ARREST_PED_WAIT_FOR_EXIT_RANGE_SQR)
+                    newTaskType = CTaskTypes::TASK_SIMPLE_WAIT_UNTIL_PED_OUT_CAR;
+                else if (!m_pTargetPed->m_nPedFlags.bInVehicle)
+                    newTaskType = CTaskTypes::TASK_COMPLEX_KILL_PED_ON_FOOT;
+                else if (!CCarEnterExit::IsRoomForPedToLeaveCar(*m_pTargetPed->m_pMyVehicle, CAR_DOOR_LF, NULL) &&
+                         CCarEnterExit::IsRoomForPedToLeaveCar(*m_pTargetPed->m_pMyVehicle, CAR_DOOR_RF, NULL))
+                    newTaskType = CTaskTypes::TASK_COMPLEX_CAR_OPEN_PASSENGER_DOOR;
+                break;
+            }
+            case CTaskTypes::TASK_COMPLEX_CAR_OPEN_PASSENGER_DOOR:
+            {
+                CTaskComplexLeaveCar* leaveCarTask2 = (CTaskComplexLeaveCar*)m_pTargetPed->GetPedIntelligence()->FindTaskActiveByType(CTaskTypes::TASK_COMPLEX_LEAVE_CAR);
+                d2 = (m_pTargetPed->GetPosition() - pPed->GetPosition()).MagnitudeSqr();
+                if (leaveCarTask2 && m_pTargetPed->m_nPedFlags.bInVehicle && d2 < ARREST_PED_WAIT_FOR_EXIT_RANGE_SQR)
+                    newTaskType = CTaskTypes::TASK_SIMPLE_WAIT_UNTIL_PED_OUT_CAR;
+                else if (!m_pTargetPed->m_nPedFlags.bInVehicle)
+                    newTaskType = CTaskTypes::TASK_COMPLEX_KILL_PED_ON_FOOT;
+                else if (!CCarEnterExit::IsRoomForPedToLeaveCar(*m_pTargetPed->m_pMyVehicle, CAR_DOOR_RF, NULL))
+                {
+                    if (CCarEnterExit::IsRoomForPedToLeaveCar(*m_pTargetPed->m_pMyVehicle, CAR_DOOR_LF, NULL))
+                        newTaskType = CTaskTypes::TASK_COMPLEX_CAR_OPEN_DRIVER_DOOR;
+                    else
+                    {
+                        if (pPed->GetWeapon()->IsTypeMelee())
+                        {
+                            if (pPed->DoWeHaveWeaponAvailable(WEAPONTYPE_SHOTGUN))
+                                pPed->SetCurrentWeapon(WEAPONTYPE_SHOTGUN);
+                            else
+                                pPed->SetCurrentWeapon(WEAPONTYPE_PISTOL);
+                        }
+                        newTaskType = CTaskTypes::TASK_COMPLEX_DESTROY_CAR;
+                    }
+                }
+                break;
+            }
+            case CTaskTypes::TASK_COMPLEX_DRAG_PED_FROM_CAR:
+            case CTaskTypes::TASK_COMPLEX_DESTROY_CAR:
+                if (!m_pTargetPed->m_nPedFlags.bInVehicle)
+                    newTaskType = CTaskTypes::TASK_COMPLEX_KILL_PED_ON_FOOT;
+                break;
         }
     }
 
@@ -560,31 +534,24 @@ CTask *CTaskComplexArrestPed::ControlSubTask(CPed *pPed)
     return pNewSubTask;
 }
 
-CTaskComplexKillCriminal::CTaskComplexKillCriminal(CPed *pCriminal, bool bRandomise)
-    : CTaskComplex(),
-      m_pCriminal(pCriminal),
-      m_pCopPed(NULL),
-      m_timeToGetOutOfCar(KILL_CRIMINAL_TIME_TO_GET_OUT_OF_CAR),
-      m_bRandomise(bRandomise),
-      m_bIAmFinished(false),
-      m_bCantGetInCar(false),
-      m_bSetUp(false)
+CTaskComplexKillCriminal::CTaskComplexKillCriminal(CPed* pCriminal, bool bRandomise) :
+    CTaskComplex(), m_pCriminal(pCriminal), m_pCopPed(NULL), m_timeToGetOutOfCar(KILL_CRIMINAL_TIME_TO_GET_OUT_OF_CAR), m_bRandomise(bRandomise), m_bIAmFinished(false),
+    m_bCantGetInCar(false), m_bSetUp(false)
 {
     if (m_pCriminal)
     {
-        if (m_pCriminal->IsPlayer() || m_pCriminal->GetPedType() == PEDTYPE_COP ||
-            m_pCriminal->GetPedType() == PEDTYPE_MEDIC || m_pCriminal->GetPedType() == PEDTYPE_FIRE ||
+        if (m_pCriminal->IsPlayer() || m_pCriminal->GetPedType() == PEDTYPE_COP || m_pCriminal->GetPedType() == PEDTYPE_MEDIC || m_pCriminal->GetPedType() == PEDTYPE_FIRE ||
             m_pCriminal->GetPedType() >= PEDTYPE_MISSION1 || m_pCriminal->GetCharCreatedBy() == MISSION_CHAR)
             m_pCriminal = NULL;
         else
-            REGISTER_REFERENCE(m_pCriminal, (CEntity **)&m_pCriminal);
+            REGISTER_REFERENCE(m_pCriminal, (CEntity**)&m_pCriminal);
     }
 }
 
 CTaskComplexKillCriminal::~CTaskComplexKillCriminal()
 {
     if (m_pCriminal)
-        CLEAN_UP_REFERENCE(m_pCriminal, (CEntity **)&m_pCriminal);
+        CLEAN_UP_REFERENCE(m_pCriminal, (CEntity**)&m_pCriminal);
 
     if (m_pCopPed)
     {
@@ -609,37 +576,33 @@ CTaskComplexKillCriminal::~CTaskComplexKillCriminal()
     }
 }
 
-bool CTaskComplexKillCriminal::MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent)
+bool CTaskComplexKillCriminal::MakeAbortable(CPed* pPed, const int iPriority, const CEvent* pEvent)
 {
     if (pEvent)
     {
         const int iEvent = pEvent->GetEventType();
         if (pEvent->GetSourceEntity() == m_pCriminal && m_pCriminal)
         {
-            if (iEvent == CEventTypes::EVENT_DAMAGE || iEvent == CEventTypes::EVENT_ACQUAINTANCE_PED_HATE ||
-                iEvent == CEventTypes::EVENT_VEHICLE_DAMAGE_WEAPON ||
-                iEvent == CEventTypes::EVENT_VEHICLE_DAMAGE_COLLISION || iEvent == CEventTypes::EVENT_GUN_AIMED_AT ||
-                iEvent == CEventTypes::EVENT_SHOT_FIRED)
+            if (iEvent == CEventTypes::EVENT_DAMAGE || iEvent == CEventTypes::EVENT_ACQUAINTANCE_PED_HATE || iEvent == CEventTypes::EVENT_VEHICLE_DAMAGE_WEAPON ||
+                iEvent == CEventTypes::EVENT_VEHICLE_DAMAGE_COLLISION || iEvent == CEventTypes::EVENT_GUN_AIMED_AT || iEvent == CEventTypes::EVENT_SHOT_FIRED)
             {
-                ((CEvent *)pEvent)->Tick();
+                ((CEvent*)pEvent)->Tick();
                 return false;
             }
         }
         else
         {
-            if (iEvent == CEventTypes::EVENT_ACQUAINTANCE_PED_HATE ||
-                iEvent == CEventTypes::EVENT_VEHICLE_DAMAGE_COLLISION)
+            if (iEvent == CEventTypes::EVENT_ACQUAINTANCE_PED_HATE || iEvent == CEventTypes::EVENT_VEHICLE_DAMAGE_COLLISION)
             {
-                ((CEvent *)pEvent)->Tick();
+                ((CEvent*)pEvent)->Tick();
                 return false;
             }
-            else if (iEvent == CEventTypes::EVENT_DAMAGE || iEvent == CEventTypes::EVENT_VEHICLE_DAMAGE_WEAPON ||
-                     iEvent == CEventTypes::EVENT_GUN_AIMED_AT || iEvent == CEventTypes::EVENT_SHOT_FIRED)
+            else if (iEvent == CEventTypes::EVENT_DAMAGE || iEvent == CEventTypes::EVENT_VEHICLE_DAMAGE_WEAPON || iEvent == CEventTypes::EVENT_GUN_AIMED_AT ||
+                     iEvent == CEventTypes::EVENT_SHOT_FIRED)
             {
-                if (pEvent->GetSourceEntity() && pEvent->GetSourceEntity()->GetType() == ENTITY_TYPE_PED &&
-                    !((CPed *)pEvent->GetSourceEntity())->IsPlayer() && m_pCopPed)
+                if (pEvent->GetSourceEntity() && pEvent->GetSourceEntity()->GetType() == ENTITY_TYPE_PED && !((CPed*)pEvent->GetSourceEntity())->IsPlayer() && m_pCopPed)
                 {
-                    if (m_pCopPed->AddCriminalToKill((CPed *)pEvent->GetSourceEntity()) &&
+                    if (m_pCopPed->AddCriminalToKill((CPed*)pEvent->GetSourceEntity()) &&
                         (iEvent == CEventTypes::EVENT_DAMAGE || iEvent == CEventTypes::EVENT_VEHICLE_DAMAGE_WEAPON))
                     {
                         if (m_pCriminal)
@@ -647,13 +610,13 @@ bool CTaskComplexKillCriminal::MakeAbortable(CPed *pPed, const int iPriority, co
                             CVector DirToTarget = m_pCriminal->GetPosition() - pPed->GetPosition();
                             float DistToTarget = DirToTarget.MagnitudeSqr();
                             if (DistToTarget < KILL_CRIMINAL_RANGE_SQR)
-                                ChangeTarget((CPed *)pEvent->GetSourceEntity());
+                                ChangeTarget((CPed*)pEvent->GetSourceEntity());
                         }
                         else
-                            ChangeTarget((CPed *)pEvent->GetSourceEntity());
+                            ChangeTarget((CPed*)pEvent->GetSourceEntity());
                     }
                 }
-                ((CEvent *)pEvent)->Tick();
+                ((CEvent*)pEvent)->Tick();
                 return false;
             }
         }
@@ -661,9 +624,9 @@ bool CTaskComplexKillCriminal::MakeAbortable(CPed *pPed, const int iPriority, co
     return m_pSubTask->MakeAbortable(pPed, iPriority, pEvent);
 }
 
-CTask *CTaskComplexKillCriminal::CreateFirstSubTask(CPed *pPed)
+CTask* CTaskComplexKillCriminal::CreateFirstSubTask(CPed* pPed)
 {
-    CTask *pSubTask = NULL;
+    CTask* pSubTask = NULL;
 
     if (!m_pCriminal || m_pCriminal->IsPlayer())
         return NULL;
@@ -678,21 +641,20 @@ CTask *CTaskComplexKillCriminal::CreateFirstSubTask(CPed *pPed)
             return NULL;
         for (int32 i = 0; i < m_pCriminal->m_pMyVehicle->m_nMaxPassengers; i++)
         {
-            CPed *pPassenger = m_pCriminal->m_pMyVehicle->pPassengers[i];
+            CPed* pPassenger = m_pCriminal->m_pMyVehicle->pPassengers[i];
             if (pPassenger && pPassenger->IsPlayer())
                 return NULL;
         }
     }
 
-    m_pCopPed = (CCopPed *)pPed;
-    REGISTER_REFERENCE(m_pCopPed, (CEntity **)&m_pCopPed);
+    m_pCopPed = (CCopPed*)pPed;
+    REGISTER_REFERENCE(m_pCopPed, (CEntity**)&m_pCopPed);
 
     if (m_bRandomise && !m_pCriminal->m_nPedFlags.bWantedByPolice)
     {
         int bProbabilityOfChase = 0;
 
-        if (m_pCriminal->m_nPedFlags.bInVehicle && m_pCriminal->m_pMyVehicle &&
-            m_pCriminal->m_pMyVehicle->m_nVehicleFlags.bMadDriver)
+        if (m_pCriminal->m_nPedFlags.bInVehicle && m_pCriminal->m_pMyVehicle && m_pCriminal->m_pMyVehicle->m_nVehicleFlags.bMadDriver)
             bProbabilityOfChase = CGeneral::GetRandomNumberInRange(0, KILL_CRIMINAL_MAD_DRIVER_CHASE_ODDS);
         else
         {
@@ -720,10 +682,10 @@ CTask *CTaskComplexKillCriminal::CreateFirstSubTask(CPed *pPed)
             {
                 for (int32 i = 0; i < m_pCopPed->m_pMyVehicle->m_nMaxPassengers; i++)
                 {
-                    CPed *pPassenger = m_pCopPed->m_pMyVehicle->pPassengers[i];
+                    CPed* pPassenger = m_pCopPed->m_pMyVehicle->pPassengers[i];
                     if (pPassenger && pPassenger->GetPedType() == PEDTYPE_COP)
                     {
-                        m_pCopPed->SetPartner((CCopPed *)pPassenger);
+                        m_pCopPed->SetPartner((CCopPed*)pPassenger);
                         break;
                     }
                 }
@@ -737,19 +699,18 @@ CTask *CTaskComplexKillCriminal::CreateFirstSubTask(CPed *pPed)
         }
         else
         {
-            CPed *pDriver = m_pCopPed->m_pMyVehicle->pDriver;
+            CPed* pDriver = m_pCopPed->m_pMyVehicle->pDriver;
             if (pDriver && pDriver->GetPedType() == PEDTYPE_COP)
             {
-                m_pCopPed->SetPartner((CCopPed *)pDriver);
-                ((CCopPed *)m_pCopPed->m_pMyVehicle->pDriver)->SetIAmDriver(true);
+                m_pCopPed->SetPartner((CCopPed*)pDriver);
+                ((CCopPed*)m_pCopPed->m_pMyVehicle->pDriver)->SetIAmDriver(true);
             }
             if (m_pCopPed->GetPartner())
             {
                 if (m_pCopPed->GetPartner()->IAmDriver())
                 {
-                    CTaskComplexKillCriminal *pDriverTask =
-                        (CTaskComplexKillCriminal *)m_pCopPed->GetPartner()->GetPedIntelligence()->FindTaskByType(
-                            CTaskTypes::TASK_COMPLEX_KILL_CRIMINAL);
+                    CTaskComplexKillCriminal* pDriverTask =
+                        (CTaskComplexKillCriminal*)m_pCopPed->GetPartner()->GetPedIntelligence()->FindTaskByType(CTaskTypes::TASK_COMPLEX_KILL_CRIMINAL);
                     if (!pDriverTask || pDriverTask->GetCriminal() != m_pCriminal)
                     {
                         CEventAcquaintancePedHate eventHate(m_pCriminal);
@@ -805,7 +766,7 @@ CTask *CTaskComplexKillCriminal::CreateFirstSubTask(CPed *pPed)
                 m_pCriminal->SetCurrentWeapon(WEAPONTYPE_PISTOL);
                 for (int32 i = 0; i < m_pCriminal->m_pMyVehicle->m_nMaxPassengers; i++)
                 {
-                    CPed *pPassenger = m_pCriminal->m_pMyVehicle->pPassengers[i];
+                    CPed* pPassenger = m_pCriminal->m_pMyVehicle->pPassengers[i];
                     if (pPassenger)
                     {
                         pPassenger->GiveWeapon(WEAPONTYPE_PISTOL, KILL_CRIMINAL_PISTOL_AMMO, true);
@@ -844,141 +805,136 @@ CTask *CTaskComplexKillCriminal::CreateFirstSubTask(CPed *pPed)
     return pSubTask;
 }
 
-CTask *CTaskComplexKillCriminal::CreateNextSubTask(CPed *pPed)
+CTask* CTaskComplexKillCriminal::CreateNextSubTask(CPed* pPed)
 {
-    CTask *pSubTask = NULL;
-    CPed *pNewTarget;
-    CCopPed *pPartner = m_pCopPed->GetPartner();
+    CTask* pSubTask = NULL;
+    CPed* pNewTarget;
+    CCopPed* pPartner = m_pCopPed->GetPartner();
 
     switch (m_pSubTask->GetTaskType())
     {
-    case CTaskTypes::TASK_COMPLEX_ENTER_CAR_AS_DRIVER:
-        if (!pPed->m_nPedFlags.bInVehicle)
-        {
-            m_bCantGetInCar = true;
-            if (!m_bIAmFinished && m_pCriminal && m_pCriminal->m_nHealth > 0.0f)
-                pSubTask = CreateSubTask(CTaskTypes::TASK_COMPLEX_KILL_PED_ON_FOOT, pPed, false);
-            else
-                pSubTask = CreateSubTask(CTaskTypes::TASK_FINISHED, pPed, false);
-        }
-        else
-        {
-            bool bCanDriveOff = (!pPartner || pPartner->m_nHealth <= 0.0f || pPartner->m_nPedFlags.bInVehicle);
-            if (m_bIAmFinished || !m_pCriminal || m_pCriminal->m_nHealth <= 0.0f)
+        case CTaskTypes::TASK_COMPLEX_ENTER_CAR_AS_DRIVER:
+            if (!pPed->m_nPedFlags.bInVehicle)
             {
-                pNewTarget = FindNextCriminalToKill(pPed, true);
-                if (pNewTarget && ChangeTarget(pNewTarget))
-                    pSubTask = CreateSubTask(CTaskTypes::TASK_COMPLEX_KILL_PED_ON_FOOT, pPed, true);
+                m_bCantGetInCar = true;
+                if (!m_bIAmFinished && m_pCriminal && m_pCriminal->m_nHealth > 0.0f)
+                    pSubTask = CreateSubTask(CTaskTypes::TASK_COMPLEX_KILL_PED_ON_FOOT, pPed, false);
                 else
+                    pSubTask = CreateSubTask(CTaskTypes::TASK_FINISHED, pPed, false);
+            }
+            else
+            {
+                bool bCanDriveOff = (!pPartner || pPartner->m_nHealth <= 0.0f || pPartner->m_nPedFlags.bInVehicle);
+                if (m_bIAmFinished || !m_pCriminal || m_pCriminal->m_nHealth <= 0.0f)
                 {
-                    if (pPed->m_nPedFlags.bInVehicle && pPed->m_pMyVehicle)
-                        pPed->m_pMyVehicle->m_nVehicleFlags.bSirenOrAlarm = false;
+                    pNewTarget = FindNextCriminalToKill(pPed, true);
+                    if (pNewTarget && ChangeTarget(pNewTarget))
+                        pSubTask = CreateSubTask(CTaskTypes::TASK_COMPLEX_KILL_PED_ON_FOOT, pPed, true);
+                    else
+                    {
+                        if (pPed->m_nPedFlags.bInVehicle && pPed->m_pMyVehicle)
+                            pPed->m_pMyVehicle->m_nVehicleFlags.bSirenOrAlarm = false;
+                        if (bCanDriveOff)
+                            pSubTask = CreateSubTask(CTaskTypes::TASK_FINISHED, pPed, false);
+                        else
+                            pSubTask = CreateSubTask(CTaskTypes::TASK_SIMPLE_CAR_DRIVE, pPed, false);
+                    }
+                }
+                else if (m_pCriminal->m_nPedFlags.bInVehicle && m_pCriminal->m_pMyVehicle)
+                {
                     if (bCanDriveOff)
-                        pSubTask = CreateSubTask(CTaskTypes::TASK_FINISHED, pPed, false);
+                        pSubTask = CreateSubTask(CTaskTypes::TASK_COMPLEX_CAR_DRIVE_MISSION, pPed, false);
                     else
                         pSubTask = CreateSubTask(CTaskTypes::TASK_SIMPLE_CAR_DRIVE, pPed, false);
                 }
-            }
-            else if (m_pCriminal->m_nPedFlags.bInVehicle && m_pCriminal->m_pMyVehicle)
-            {
-                if (bCanDriveOff)
-                    pSubTask = CreateSubTask(CTaskTypes::TASK_COMPLEX_CAR_DRIVE_MISSION, pPed, false);
+                else if (pPed->m_pMyVehicle && (pPed->m_pMyVehicle->GetPosition() - m_pCriminal->GetPosition()).MagnitudeSqr() > KILL_CRIMINAL_RANGE_SQR)
+                {
+                    if (bCanDriveOff)
+                        pSubTask = CreateSubTask(CTaskTypes::TASK_COMPLEX_CAR_DRIVE_MISSION, pPed, false);
+                    else
+                        pSubTask = CreateSubTask(CTaskTypes::TASK_SIMPLE_CAR_DRIVE, pPed, false);
+                }
                 else
-                    pSubTask = CreateSubTask(CTaskTypes::TASK_SIMPLE_CAR_DRIVE, pPed, false);
+                    pSubTask = CreateSubTask(CTaskTypes::TASK_COMPLEX_KILL_PED_ON_FOOT, pPed, false);
             }
-            else if (pPed->m_pMyVehicle &&
-                     (pPed->m_pMyVehicle->GetPosition() - m_pCriminal->GetPosition()).MagnitudeSqr() >
-                         KILL_CRIMINAL_RANGE_SQR)
+            break;
+        case CTaskTypes::TASK_COMPLEX_ENTER_CAR_AS_PASSENGER:
+            if (!pPed->m_nPedFlags.bInVehicle)
             {
-                if (bCanDriveOff)
-                    pSubTask = CreateSubTask(CTaskTypes::TASK_COMPLEX_CAR_DRIVE_MISSION, pPed, false);
+                m_bCantGetInCar = true;
+                if (!m_bIAmFinished && m_pCriminal && m_pCriminal->m_nHealth > 0.0f)
+                    pSubTask = CreateSubTask(CTaskTypes::TASK_COMPLEX_KILL_PED_ON_FOOT, pPed, false);
                 else
-                    pSubTask = CreateSubTask(CTaskTypes::TASK_SIMPLE_CAR_DRIVE, pPed, false);
+                    pSubTask = CreateSubTask(CTaskTypes::TASK_FINISHED, pPed, false);
             }
             else
-                pSubTask = CreateSubTask(CTaskTypes::TASK_COMPLEX_KILL_PED_ON_FOOT, pPed, false);
-        }
-        break;
-    case CTaskTypes::TASK_COMPLEX_ENTER_CAR_AS_PASSENGER:
-        if (!pPed->m_nPedFlags.bInVehicle)
-        {
-            m_bCantGetInCar = true;
-            if (!m_bIAmFinished && m_pCriminal && m_pCriminal->m_nHealth > 0.0f)
-                pSubTask = CreateSubTask(CTaskTypes::TASK_COMPLEX_KILL_PED_ON_FOOT, pPed, false);
-            else
-                pSubTask = CreateSubTask(CTaskTypes::TASK_FINISHED, pPed, false);
-        }
-        else
-            pSubTask = CreateSubTask(CTaskTypes::TASK_SIMPLE_CAR_DRIVE, pPed, false);
-        break;
+                pSubTask = CreateSubTask(CTaskTypes::TASK_SIMPLE_CAR_DRIVE, pPed, false);
+            break;
 
-    case CTaskTypes::TASK_COMPLEX_KILL_PED_ON_FOOT:
-        if (m_pCriminal && m_pCriminal->m_nHealth > 0.0f)
-            pNewTarget = m_pCriminal;
-        else
-            pNewTarget = FindNextCriminalToKill(pPed, true);
-        if (pNewTarget && ChangeTarget(pNewTarget))
-            pSubTask = CreateSubTask(CTaskTypes::TASK_COMPLEX_KILL_PED_ON_FOOT, pPed, true);
-        else
-        {
-            if (m_bCantGetInCar || !pPed->m_pMyVehicle)
-                pSubTask = CreateSubTask(CTaskTypes::TASK_FINISHED, pPed, false);
+        case CTaskTypes::TASK_COMPLEX_KILL_PED_ON_FOOT:
+            if (m_pCriminal && m_pCriminal->m_nHealth > 0.0f)
+                pNewTarget = m_pCriminal;
+            else
+                pNewTarget = FindNextCriminalToKill(pPed, true);
+            if (pNewTarget && ChangeTarget(pNewTarget))
+                pSubTask = CreateSubTask(CTaskTypes::TASK_COMPLEX_KILL_PED_ON_FOOT, pPed, true);
             else
             {
-                if (m_pCopPed->IAmDriver())
-                    pSubTask = CreateSubTask(CTaskTypes::TASK_COMPLEX_ENTER_CAR_AS_DRIVER, pPed, false);
+                if (m_bCantGetInCar || !pPed->m_pMyVehicle)
+                    pSubTask = CreateSubTask(CTaskTypes::TASK_FINISHED, pPed, false);
                 else
                 {
-                    if (!pPartner || pPartner->m_nHealth <= 0.0f)
-                    {
-                        m_pCopPed->SetIAmDriver(true);
-                        m_pCopPed->SetPartner(NULL);
+                    if (m_pCopPed->IAmDriver())
                         pSubTask = CreateSubTask(CTaskTypes::TASK_COMPLEX_ENTER_CAR_AS_DRIVER, pPed, false);
-                    }
                     else
-                        pSubTask = CreateSubTask(CTaskTypes::TASK_COMPLEX_ENTER_CAR_AS_PASSENGER, pPed, false);
+                    {
+                        if (!pPartner || pPartner->m_nHealth <= 0.0f)
+                        {
+                            m_pCopPed->SetIAmDriver(true);
+                            m_pCopPed->SetPartner(NULL);
+                            pSubTask = CreateSubTask(CTaskTypes::TASK_COMPLEX_ENTER_CAR_AS_DRIVER, pPed, false);
+                        }
+                        else
+                            pSubTask = CreateSubTask(CTaskTypes::TASK_COMPLEX_ENTER_CAR_AS_PASSENGER, pPed, false);
+                    }
                 }
+                m_bIAmFinished = true;
             }
-            m_bIAmFinished = true;
-        }
-        break;
-    case CTaskTypes::TASK_SIMPLE_GANG_DRIVEBY:
-        if (m_pCopPed->IAmDriver())
-            pSubTask = CreateSubTask(CTaskTypes::TASK_COMPLEX_CAR_DRIVE_MISSION, pPed, false);
-        else
-            pSubTask = CreateSubTask(CTaskTypes::TASK_SIMPLE_CAR_DRIVE, pPed, false);
-        break;
-    case CTaskTypes::TASK_COMPLEX_LEAVE_CAR:
-        if (pPed->m_pMyVehicle && !m_bCantGetInCar &&
-            (m_bIAmFinished || !m_pCriminal || m_pCriminal->m_nHealth <= 0.0f ||
-             (m_pCriminal->m_nPedFlags.bInVehicle && m_pCriminal->m_pMyVehicle) ||
-             (pPed->GetPosition() - m_pCriminal->GetPosition()).MagnitudeSqr() > KILL_CRIMINAL_RANGE_SQR))
-            pSubTask = CreateSubTask(CTaskTypes::TASK_COMPLEX_ENTER_CAR_AS_DRIVER, pPed, false);
-        else
-            pSubTask = CreateSubTask(CTaskTypes::TASK_COMPLEX_KILL_PED_ON_FOOT, pPed, false);
-        break;
+            break;
+        case CTaskTypes::TASK_SIMPLE_GANG_DRIVEBY:
+            if (m_pCopPed->IAmDriver())
+                pSubTask = CreateSubTask(CTaskTypes::TASK_COMPLEX_CAR_DRIVE_MISSION, pPed, false);
+            else
+                pSubTask = CreateSubTask(CTaskTypes::TASK_SIMPLE_CAR_DRIVE, pPed, false);
+            break;
+        case CTaskTypes::TASK_COMPLEX_LEAVE_CAR:
+            if (pPed->m_pMyVehicle && !m_bCantGetInCar &&
+                (m_bIAmFinished || !m_pCriminal || m_pCriminal->m_nHealth <= 0.0f || (m_pCriminal->m_nPedFlags.bInVehicle && m_pCriminal->m_pMyVehicle) ||
+                 (pPed->GetPosition() - m_pCriminal->GetPosition()).MagnitudeSqr() > KILL_CRIMINAL_RANGE_SQR))
+                pSubTask = CreateSubTask(CTaskTypes::TASK_COMPLEX_ENTER_CAR_AS_DRIVER, pPed, false);
+            else
+                pSubTask = CreateSubTask(CTaskTypes::TASK_COMPLEX_KILL_PED_ON_FOOT, pPed, false);
+            break;
     }
     return pSubTask;
 }
 
-CTask *CTaskComplexKillCriminal::ControlSubTask(CPed *pPed)
+CTask* CTaskComplexKillCriminal::ControlSubTask(CPed* pPed)
 {
     CTaskTypes::eTaskType newTaskType = CTaskTypes::TASK_NONE;
-    CTask *pReturnTask = m_pSubTask;
+    CTask* pReturnTask = m_pSubTask;
     CVector DirToTarget;
     float DistToTarget;
     int32 i;
 
-    if (m_pCriminal &&
-        (m_pCriminal->IsPlayer() || m_pCriminal->GetPedType() == PEDTYPE_COP ||
-         m_pCriminal->GetPedType() == PEDTYPE_MEDIC || m_pCriminal->GetPedType() == PEDTYPE_FIRE ||
-         m_pCriminal->GetPedType() >= PEDTYPE_MISSION1 || m_pCriminal->GetCharCreatedBy() == MISSION_CHAR))
+    if (m_pCriminal && (m_pCriminal->IsPlayer() || m_pCriminal->GetPedType() == PEDTYPE_COP || m_pCriminal->GetPedType() == PEDTYPE_MEDIC ||
+                        m_pCriminal->GetPedType() == PEDTYPE_FIRE || m_pCriminal->GetPedType() >= PEDTYPE_MISSION1 || m_pCriminal->GetCharCreatedBy() == MISSION_CHAR))
         return NULL;
 
     if (!g_LoadMonitor.IsAmbientCrimeEnabled())
         return NULL;
 
-    CCopPed *pPartner = m_pCopPed->GetPartner();
+    CCopPed* pPartner = m_pCopPed->GetPartner();
     if (!m_pCopPed->IAmDriver() && (!pPartner || pPartner->m_nHealth <= 0.0f))
     {
         m_pCopPed->SetIAmDriver(true);
@@ -996,21 +952,19 @@ CTask *CTaskComplexKillCriminal::ControlSubTask(CPed *pPed)
             bFinish = false;
         else
         {
-            CPed *pNewTarget = FindNextCriminalToKill(pPed, true);
+            CPed* pNewTarget = FindNextCriminalToKill(pPed, true);
             if (pNewTarget && ChangeTarget(pNewTarget))
                 bFinish = false;
         }
         if (bFinish)
         {
-            if (m_pSubTask->GetTaskType() != CTaskTypes::TASK_COMPLEX_ENTER_CAR_AS_PASSENGER &&
-                m_pSubTask->GetTaskType() != CTaskTypes::TASK_COMPLEX_ENTER_CAR_AS_DRIVER)
+            if (m_pSubTask->GetTaskType() != CTaskTypes::TASK_COMPLEX_ENTER_CAR_AS_PASSENGER && m_pSubTask->GetTaskType() != CTaskTypes::TASK_COMPLEX_ENTER_CAR_AS_DRIVER)
             {
                 if (!pPed->m_pMyVehicle || pPed->m_nPedFlags.bInVehicle || m_bCantGetInCar)
                 {
                     if (pPed->m_nPedFlags.bInVehicle && m_pSubTask->GetTaskType() == CTaskTypes::TASK_SIMPLE_CAR_DRIVE)
                     {
-                        bool bCanDriveOff =
-                            (!pPartner || pPartner->m_nHealth <= 0.0f || pPartner->m_nPedFlags.bInVehicle);
+                        bool bCanDriveOff = (!pPartner || pPartner->m_nHealth <= 0.0f || pPartner->m_nPedFlags.bInVehicle);
                         if (bCanDriveOff)
                             newTaskType = CTaskTypes::TASK_FINISHED;
                     }
@@ -1032,8 +986,7 @@ CTask *CTaskComplexKillCriminal::ControlSubTask(CPed *pPed)
         if (!m_pCopPed->IAmDriver())
         {
             newTaskType = CTaskTypes::TASK_COMPLEX_KILL_PED_ON_FOOT;
-            if (pPartner->m_nPedFlags.bInVehicle ||
-                pPartner->GetPedIntelligence()->FindTaskByType(CTaskTypes::TASK_COMPLEX_ENTER_CAR_AS_DRIVER))
+            if (pPartner->m_nPedFlags.bInVehicle || pPartner->GetPedIntelligence()->FindTaskByType(CTaskTypes::TASK_COMPLEX_ENTER_CAR_AS_DRIVER))
             {
                 if (pPed->m_pMyVehicle && !m_bCantGetInCar)
                 {
@@ -1066,23 +1019,19 @@ CTask *CTaskComplexKillCriminal::ControlSubTask(CPed *pPed)
 
                 if (pPed->m_nPedFlags.bInVehicle && pPed->m_pMyVehicle)
                 {
-                    if (m_pSubTask->GetTaskType() == CTaskTypes::TASK_COMPLEX_CAR_DRIVE_MISSION ||
-                        m_pSubTask->GetTaskType() == CTaskTypes::TASK_SIMPLE_GANG_DRIVEBY)
+                    if (m_pSubTask->GetTaskType() == CTaskTypes::TASK_COMPLEX_CAR_DRIVE_MISSION || m_pSubTask->GetTaskType() == CTaskTypes::TASK_SIMPLE_GANG_DRIVEBY)
                     {
                         if (m_pCriminal->m_pMyVehicle->m_vecMoveSpeed.Magnitude() < KILL_CRIMINAL_CAR_STOPPED_SPEED)
                         {
                             m_timeToGetOutOfCar -= CTimer::GetTimeStepInSeconds();
-                            if (m_timeToGetOutOfCar <= 0.0f &&
-                                m_pCriminal->GetPedIntelligence()->GetCurrentEventType() !=
-                                    CEventTypes::EVENT_ACQUAINTANCE_PED_HATE)
+                            if (m_timeToGetOutOfCar <= 0.0f && m_pCriminal->GetPedIntelligence()->GetCurrentEventType() != CEventTypes::EVENT_ACQUAINTANCE_PED_HATE)
                             {
-                                DirToTarget =
-                                    m_pCriminal->m_pMyVehicle->GetPosition() - pPed->m_pMyVehicle->GetPosition();
+                                DirToTarget = m_pCriminal->m_pMyVehicle->GetPosition() - pPed->m_pMyVehicle->GetPosition();
                                 DistToTarget = DirToTarget.MagnitudeSqr();
                                 if (DistToTarget < KILL_CRIMINAL_GET_OUT_RANGE_SQR)
                                 {
                                     newTaskType = CTaskTypes::TASK_COMPLEX_KILL_PED_ON_FOOT;
-                                    CPed *pNewTarget = FindNextCriminalToKill(pPed, false);
+                                    CPed* pNewTarget = FindNextCriminalToKill(pPed, false);
                                     if (pNewTarget)
                                         ChangeTarget(pNewTarget);
                                 }
@@ -1093,8 +1042,7 @@ CTask *CTaskComplexKillCriminal::ControlSubTask(CPed *pPed)
                     }
                     else if (m_pSubTask->GetTaskType() == CTaskTypes::TASK_SIMPLE_CAR_DRIVE)
                     {
-                        bool bCanDriveOff =
-                            (!pPartner || pPartner->m_nHealth <= 0.0f || pPartner->m_nPedFlags.bInVehicle);
+                        bool bCanDriveOff = (!pPartner || pPartner->m_nHealth <= 0.0f || pPartner->m_nPedFlags.bInVehicle);
                         if (bCanDriveOff)
                             newTaskType = CTaskTypes::TASK_COMPLEX_CAR_DRIVE_MISSION;
                     }
@@ -1113,14 +1061,12 @@ CTask *CTaskComplexKillCriminal::ControlSubTask(CPed *pPed)
                                 bEvacuateCar = true;
                         }
                     }
-                    else if (pPed->m_pMyVehicle && !m_bCantGetInCar &&
-                             m_pSubTask->GetTaskType() != CTaskTypes::TASK_COMPLEX_ENTER_CAR_AS_DRIVER &&
+                    else if (pPed->m_pMyVehicle && !m_bCantGetInCar && m_pSubTask->GetTaskType() != CTaskTypes::TASK_COMPLEX_ENTER_CAR_AS_DRIVER &&
                              m_pSubTask->GetTaskType() != CTaskTypes::TASK_COMPLEX_ENTER_CAR_AS_PASSENGER)
                     {
                         DirToTarget = m_pCriminal->m_pMyVehicle->GetPosition() - pPed->m_pMyVehicle->GetPosition();
                         DistToTarget = DirToTarget.MagnitudeSqr();
-                        if (m_pCriminal->m_pMyVehicle->m_vecMoveSpeed.Magnitude() >= KILL_CRIMINAL_CAR_SLOW_SPEED ||
-                            DistToTarget > KILL_CRIMINAL_RETURN_TO_CAR_RANGE_SQR)
+                        if (m_pCriminal->m_pMyVehicle->m_vecMoveSpeed.Magnitude() >= KILL_CRIMINAL_CAR_SLOW_SPEED || DistToTarget > KILL_CRIMINAL_RETURN_TO_CAR_RANGE_SQR)
                         {
                             if (m_pCopPed->IAmDriver())
                                 newTaskType = CTaskTypes::TASK_COMPLEX_ENTER_CAR_AS_DRIVER;
@@ -1141,12 +1087,11 @@ CTask *CTaskComplexKillCriminal::ControlSubTask(CPed *pPed)
                         event.SetResponseTaskType(CTaskTypes::TASK_COMPLEX_SMART_FLEE_ENTITY);
                     m_pCriminal->GetPedIntelligence()->AddEvent(event, false);
                     m_pCriminal->SetPedDefaultDecisionMaker();
-                    if (m_pCriminal != m_pCriminal->m_pMyVehicle->pDriver && m_pCriminal->m_pMyVehicle->pDriver &&
-                        !m_pCriminal->m_pMyVehicle->pDriver->IsPlayer())
+                    if (m_pCriminal != m_pCriminal->m_pMyVehicle->pDriver && m_pCriminal->m_pMyVehicle->pDriver && !m_pCriminal->m_pMyVehicle->pDriver->IsPlayer())
                         m_pCriminal->m_pMyVehicle->pDriver->GetPedIntelligence()->AddEvent(event, false);
                     for (int32 i = 0; i < m_pCriminal->m_pMyVehicle->m_nMaxPassengers; i++)
                     {
-                        CPed *pPassenger = m_pCriminal->m_pMyVehicle->pPassengers[i];
+                        CPed* pPassenger = m_pCriminal->m_pMyVehicle->pPassengers[i];
                         if (pPassenger && pPassenger != m_pCriminal && !pPassenger->IsPlayer())
                         {
                             pPassenger->GetPedIntelligence()->AddEvent(event, false);
@@ -1194,7 +1139,7 @@ CTask *CTaskComplexKillCriminal::ControlSubTask(CPed *pPed)
                     }
                     if (bCrimTooFarAway)
                     {
-                        CPed *pNewTarget = FindNextCriminalToKill(pPed, false);
+                        CPed* pNewTarget = FindNextCriminalToKill(pPed, false);
                         if (pNewTarget && ChangeTarget(pNewTarget))
                             newTaskType = CTaskTypes::TASK_COMPLEX_KILL_PED_ON_FOOT;
                         else
@@ -1214,15 +1159,13 @@ CTask *CTaskComplexKillCriminal::ControlSubTask(CPed *pPed)
                 if (DistToTarget < KILL_CRIMINAL_DRIVEBY_RANGE)
                     newTaskType = CTaskTypes::TASK_SIMPLE_GANG_DRIVEBY;
             }
-            if (newTaskType == CTaskTypes::TASK_SIMPLE_GANG_DRIVEBY ||
-                m_pSubTask->GetTaskType() == CTaskTypes::TASK_SIMPLE_GANG_DRIVEBY)
+            if (newTaskType == CTaskTypes::TASK_SIMPLE_GANG_DRIVEBY || m_pSubTask->GetTaskType() == CTaskTypes::TASK_SIMPLE_GANG_DRIVEBY)
             {
                 if (m_pCriminal->m_nPedFlags.bInVehicle && m_pCriminal->m_pMyVehicle)
                 {
                     pPed->m_pMyVehicle->SetStatus(STATUS_PHYSICS);
                     pPed->m_pMyVehicle->AutoPilot.Mission = CAutoPilot::MISSION_FOLLOWCAR_CLOSE;
-                    pPed->m_pMyVehicle->AutoPilot.CruiseSpeed =
-                        m_pCriminal->m_pMyVehicle->AutoPilot.CruiseSpeed + KILL_CRIMINAL_CHASE_EXTRA_SPEED;
+                    pPed->m_pMyVehicle->AutoPilot.CruiseSpeed = m_pCriminal->m_pMyVehicle->AutoPilot.CruiseSpeed + KILL_CRIMINAL_CHASE_EXTRA_SPEED;
                     pPed->m_pMyVehicle->AutoPilot.ActualSpeed = pPed->m_pMyVehicle->AutoPilot.CruiseSpeed;
                     pPed->m_pMyVehicle->AutoPilot.DrivingMode = CAutoPilot::DRIVINGMODE_AVOIDCARS;
                     pPed->m_pMyVehicle->AutoPilot.pTargetEntity = m_pCriminal->m_pMyVehicle;
@@ -1240,8 +1183,7 @@ CTask *CTaskComplexKillCriminal::ControlSubTask(CPed *pPed)
         }
     }
 
-    if (m_pCriminal && m_pCriminal->m_nPedFlags.bInVehicle && m_pCriminal->m_pMyVehicle &&
-        m_pCriminal->m_pMyVehicle->m_nNumPassengers > 0)
+    if (m_pCriminal && m_pCriminal->m_nPedFlags.bInVehicle && m_pCriminal->m_pMyVehicle && m_pCriminal->m_pMyVehicle->m_nNumPassengers > 0)
     {
         DirToTarget = m_pCriminal->m_pMyVehicle->GetPosition() - pPed->GetPosition();
         DistToTarget = DirToTarget.Magnitude();
@@ -1249,14 +1191,12 @@ CTask *CTaskComplexKillCriminal::ControlSubTask(CPed *pPed)
         {
             for (i = 0; i < m_pCriminal->m_pMyVehicle->m_nMaxPassengers; i++)
             {
-                CPed *pPassenger = m_pCriminal->m_pMyVehicle->pPassengers[i];
+                CPed* pPassenger = m_pCriminal->m_pMyVehicle->pPassengers[i];
                 if (pPassenger && pPassenger->m_nPedFlags.bInVehicle)
                 {
                     if (!pPassenger->GetPedIntelligence()->FindTaskByType(CTaskTypes::TASK_SIMPLE_GANG_DRIVEBY))
                     {
-                        CTask *pTask = new CTaskSimpleGangDriveBy(pPed, NULL, KILL_CRIMINAL_DRIVEBY_ABORT_RANGE,
-                                                                  KILL_CRIMINAL_DRIVEBY_FREQUENCY, DRIVEBY_AI_ALL_DIRN,
-                                                                  false);
+                        CTask* pTask = new CTaskSimpleGangDriveBy(pPed, NULL, KILL_CRIMINAL_DRIVEBY_ABORT_RANGE, KILL_CRIMINAL_DRIVEBY_FREQUENCY, DRIVEBY_AI_ALL_DIRN, false);
                         pPassenger->GetPedIntelligence()->AddTaskPrimary(pTask, false);
                     }
                 }
@@ -1273,70 +1213,65 @@ CTask *CTaskComplexKillCriminal::ControlSubTask(CPed *pPed)
     return pReturnTask;
 }
 
-CTask *CTaskComplexKillCriminal::CreateSubTask(const int iSubTaskType, CPed *pPed, bool bForce) const
+CTask* CTaskComplexKillCriminal::CreateSubTask(const int iSubTaskType, CPed* pPed, bool bForce) const
 {
-    CTask *pSubTask = NULL;
+    CTask* pSubTask = NULL;
     if (!bForce && m_pSubTask && m_pSubTask->GetTaskType() == iSubTaskType)
         return m_pSubTask;
 
     switch (iSubTaskType)
     {
-    case CTaskTypes::TASK_COMPLEX_CAR_DRIVE_MISSION:
-        if (pPed->m_pMyVehicle)
-        {
-            if (m_pCriminal->m_nPedFlags.bInVehicle && m_pCriminal->m_pMyVehicle)
+        case CTaskTypes::TASK_COMPLEX_CAR_DRIVE_MISSION:
+            if (pPed->m_pMyVehicle)
             {
-                if (pPed->m_pMyVehicle->GetBaseVehicleType() == VEHICLE_TYPE_BIKE)
-                    pSubTask = new CTaskComplexCarDriveMission(
-                        pPed->m_pMyVehicle, m_pCriminal->m_pMyVehicle, CAutoPilot::MISSION_FOLLOWCAR_CLOSE,
-                        CAutoPilot::DRIVINGMODE_AVOIDCARS,
-                        m_pCriminal->m_pMyVehicle->AutoPilot.CruiseSpeed + KILL_CRIMINAL_CHASE_EXTRA_SPEED);
+                if (m_pCriminal->m_nPedFlags.bInVehicle && m_pCriminal->m_pMyVehicle)
+                {
+                    if (pPed->m_pMyVehicle->GetBaseVehicleType() == VEHICLE_TYPE_BIKE)
+                        pSubTask =
+                            new CTaskComplexCarDriveMission(pPed->m_pMyVehicle, m_pCriminal->m_pMyVehicle, CAutoPilot::MISSION_FOLLOWCAR_CLOSE, CAutoPilot::DRIVINGMODE_AVOIDCARS,
+                                                            m_pCriminal->m_pMyVehicle->AutoPilot.CruiseSpeed + KILL_CRIMINAL_CHASE_EXTRA_SPEED);
+                    else
+                        pSubTask =
+                            new CTaskComplexCarDriveMission(pPed->m_pMyVehicle, m_pCriminal->m_pMyVehicle, CAutoPilot::MISSION_BLOCKCAR_CLOSE, CAutoPilot::DRIVINGMODE_AVOIDCARS,
+                                                            m_pCriminal->m_pMyVehicle->AutoPilot.CruiseSpeed + KILL_CRIMINAL_CHASE_EXTRA_SPEED);
+                }
                 else
-                    pSubTask = new CTaskComplexCarDriveMission(
-                        pPed->m_pMyVehicle, m_pCriminal->m_pMyVehicle, CAutoPilot::MISSION_BLOCKCAR_CLOSE,
-                        CAutoPilot::DRIVINGMODE_AVOIDCARS,
-                        m_pCriminal->m_pMyVehicle->AutoPilot.CruiseSpeed + KILL_CRIMINAL_CHASE_EXTRA_SPEED);
+                    pSubTask = new CTaskComplexCarDriveMission(pPed->m_pMyVehicle, m_pCriminal, CAutoPilot::MISSION_KILLPED_CLOSE, CAutoPilot::DRIVINGMODE_AVOIDCARS,
+                                                               KILL_CRIMINAL_KILLPED_DRIVE_SPEED);
             }
-            else
-                pSubTask = new CTaskComplexCarDriveMission(pPed->m_pMyVehicle, m_pCriminal,
-                                                           CAutoPilot::MISSION_KILLPED_CLOSE,
-                                                           CAutoPilot::DRIVINGMODE_AVOIDCARS,
-                                                           KILL_CRIMINAL_KILLPED_DRIVE_SPEED);
-        }
-        break;
-    case CTaskTypes::TASK_FINISHED:
-        if (m_pCriminal)
-            m_pCriminal->SetPedDefaultDecisionMaker();
-        pSubTask = NULL;
-        break;
-    case CTaskTypes::TASK_COMPLEX_KILL_PED_ON_FOOT:
-        pSubTask = new CTaskComplexKillPedOnFoot(m_pCriminal, -1, 0, 0, 0, 1);
-        pPed->SetCurrentWeapon(WEAPONTYPE_PISTOL);
-        break;
-    case CTaskTypes::TASK_COMPLEX_ENTER_CAR_AS_DRIVER:
-        pSubTask = new CTaskComplexEnterCarAsDriver(pPed->m_pMyVehicle);
-        break;
-    case CTaskTypes::TASK_COMPLEX_ENTER_CAR_AS_PASSENGER:
-        pSubTask = new CTaskComplexEnterCarAsPassenger(pPed->m_pMyVehicle, 0, false);
-        break;
-    case CTaskTypes::TASK_SIMPLE_CAR_DRIVE:
-        pSubTask = new CTaskSimpleCarDrive(pPed->m_pMyVehicle, NULL, false);
-        break;
-    case CTaskTypes::TASK_SIMPLE_GANG_DRIVEBY:
-        pSubTask = new CTaskSimpleGangDriveBy(m_pCriminal, NULL, KILL_CRIMINAL_DRIVEBY_ABORT_RANGE,
-                                              KILL_CRIMINAL_DRIVEBY_FREQUENCY, DRIVEBY_AI_ALL_DIRN, false);
-        pPed->SetCurrentWeapon(WEAPONTYPE_PISTOL);
-        break;
-    case CTaskTypes::TASK_COMPLEX_LEAVE_CAR:
-        pSubTask = new CTaskComplexLeaveCar(pPed->m_pMyVehicle, 0, 0, true, false);
-        break;
+            break;
+        case CTaskTypes::TASK_FINISHED:
+            if (m_pCriminal)
+                m_pCriminal->SetPedDefaultDecisionMaker();
+            pSubTask = NULL;
+            break;
+        case CTaskTypes::TASK_COMPLEX_KILL_PED_ON_FOOT:
+            pSubTask = new CTaskComplexKillPedOnFoot(m_pCriminal, -1, 0, 0, 0, 1);
+            pPed->SetCurrentWeapon(WEAPONTYPE_PISTOL);
+            break;
+        case CTaskTypes::TASK_COMPLEX_ENTER_CAR_AS_DRIVER:
+            pSubTask = new CTaskComplexEnterCarAsDriver(pPed->m_pMyVehicle);
+            break;
+        case CTaskTypes::TASK_COMPLEX_ENTER_CAR_AS_PASSENGER:
+            pSubTask = new CTaskComplexEnterCarAsPassenger(pPed->m_pMyVehicle, 0, false);
+            break;
+        case CTaskTypes::TASK_SIMPLE_CAR_DRIVE:
+            pSubTask = new CTaskSimpleCarDrive(pPed->m_pMyVehicle, NULL, false);
+            break;
+        case CTaskTypes::TASK_SIMPLE_GANG_DRIVEBY:
+            pSubTask = new CTaskSimpleGangDriveBy(m_pCriminal, NULL, KILL_CRIMINAL_DRIVEBY_ABORT_RANGE, KILL_CRIMINAL_DRIVEBY_FREQUENCY, DRIVEBY_AI_ALL_DIRN, false);
+            pPed->SetCurrentWeapon(WEAPONTYPE_PISTOL);
+            break;
+        case CTaskTypes::TASK_COMPLEX_LEAVE_CAR:
+            pSubTask = new CTaskComplexLeaveCar(pPed->m_pMyVehicle, 0, 0, true, false);
+            break;
     }
     return pSubTask;
 }
 
-CPed *CTaskComplexKillCriminal::FindNextCriminalToKill(CPed *pPed, bool bAny)
+CPed* CTaskComplexKillCriminal::FindNextCriminalToKill(CPed* pPed, bool bAny)
 {
-    CPed *pNextCrim = NULL;
+    CPed* pNextCrim = NULL;
     CVector dir;
     float thisDist;
     float closestDist = 0.0f;
@@ -1347,7 +1282,7 @@ CPed *CTaskComplexKillCriminal::FindNextCriminalToKill(CPed *pPed, bool bAny)
     }
     for (int32 i = 0; i < 5; i++)
     {
-        CPed *pCriminal = m_pCopPed->GetCriminalToKill(i);
+        CPed* pCriminal = m_pCopPed->GetCriminalToKill(i);
         if (pCriminal && pCriminal->m_nHealth > 0.0f && pCriminal != m_pCriminal)
         {
             thisDist = (pCriminal->GetPosition() - pPed->GetPosition()).MagnitudeSqr();
@@ -1358,7 +1293,7 @@ CPed *CTaskComplexKillCriminal::FindNextCriminalToKill(CPed *pPed, bool bAny)
     return pNextCrim;
 }
 
-bool CTaskComplexKillCriminal::ChangeTarget(CPed *pPed)
+bool CTaskComplexKillCriminal::ChangeTarget(CPed* pPed)
 {
     if (pPed == m_pCriminal)
         return true;
@@ -1375,25 +1310,23 @@ bool CTaskComplexKillCriminal::ChangeTarget(CPed *pPed)
     int32 i;
     for (i = 0; i < 5; i++)
     {
-        CPed *pCriminal = m_pCopPed->GetCriminalToKill(i);
+        CPed* pCriminal = m_pCopPed->GetCriminalToKill(i);
         if (pCriminal == pPed && pCriminal->m_nHealth > 0.0f)
         {
             if (m_pCriminal)
-                CLEAN_UP_REFERENCE(m_pCriminal, (CEntity **)&m_pCriminal);
+                CLEAN_UP_REFERENCE(m_pCriminal, (CEntity**)&m_pCriminal);
             m_pCriminal = pCriminal;
-            REGISTER_REFERENCE(m_pCriminal, (CEntity **)&m_pCriminal);
+            REGISTER_REFERENCE(m_pCriminal, (CEntity**)&m_pCriminal);
             break;
         }
     }
     if (i == 5)
         return false;
 
-    CCopPed *pPartner = m_pCopPed->GetPartner();
+    CCopPed* pPartner = m_pCopPed->GetPartner();
     if (pPartner && pPartner->m_nPedFlags.bInVehicle)
     {
-        CTaskComplexKillCriminal *pPartnersTask =
-            (CTaskComplexKillCriminal *)pPartner->GetPedIntelligence()->FindTaskByType(
-                CTaskTypes::TASK_COMPLEX_KILL_CRIMINAL);
+        CTaskComplexKillCriminal* pPartnersTask = (CTaskComplexKillCriminal*)pPartner->GetPedIntelligence()->FindTaskByType(CTaskTypes::TASK_COMPLEX_KILL_CRIMINAL);
         if (pPartnersTask)
             pPartnersTask->ChangeTarget(pPed);
     }

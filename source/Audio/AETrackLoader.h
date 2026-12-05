@@ -1,8 +1,8 @@
 // PC's track loader (AEPCTrackLoader.cpp), in Android's AEMP3TrackLoader.h's place, with its types.
 #pragma once
 
-#include "IOPAudioRPC.h"
 #include "../Core/dma.h"
+#include "IOPAudioRPC.h"
 
 class CAEDataStream;
 
@@ -40,10 +40,10 @@ class CAETrackLoader
     bool m_bInitialised;
     unsigned int m_numTracks;
     unsigned int m_numPacks;
-    tTrackLookup *m_pTrackLookupTable;
-    tStreamPackFile *m_pStreamPackTable;
+    tTrackLookup* m_pTrackLookupTable;
+    tStreamPackFile* m_pStreamPackTable;
     bool m_bStreamsOnDvd;
-    char *m_pDvdGamePath;
+    char* m_pDvdGamePath;
 
     friend class CAEAudioHardware;
 
@@ -51,16 +51,22 @@ public:
     CAETrackLoader();
     ~CAETrackLoader();
     // real name unknown: named from what it does: reads a track's tTrackHeader from its stream pack (was sub_4e0a70)
-    tTrackHeader *ReadTrackHeader(unsigned int TrackID);
+    tTrackHeader* ReadTrackHeader(unsigned int TrackID);
     bool isCurrentAudioStreamAvailable();
     bool Initialise();
-    CAEDataStream *GetDataStream(unsigned int TrackID);
+    CAEDataStream* GetDataStream(unsigned int TrackID);
     // the copies at 4d8380 and 4d8390, which CAEAudioHardware's IsStreamingFromDVD and GetDVDDriveLetter call; PC
     // only, and nothing names them, so the names follow #3299's rule and need no tag (#2977)
     // real name unknown: named after CAEAudioHardware::IsStreamingFromDVD, which returns it (was sub_4D8380)
-    bool IsStreamingFromDVD() { return m_bStreamsOnDvd; }
+    bool IsStreamingFromDVD()
+    {
+        return m_bStreamsOnDvd;
+    }
     // real name unknown: named after CAEAudioHardware::GetDVDDriveLetter, which returns it (was sub_4D8390)
-    char GetDVDDriveLetter() { return m_pDvdGamePath[0]; }
+    char GetDVDDriveLetter()
+    {
+        return m_pDvdGamePath[0];
+    }
 
 private:
     bool LoadStreamPackTable();

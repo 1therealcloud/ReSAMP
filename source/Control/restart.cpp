@@ -1,4 +1,5 @@
 #include "restart.h"
+
 #include "../Core/Stats.h"
 #include "../Core/zones.h"
 // for MIN_HORIZONTAL_ACCEL: the original's file works it out at startup (84a560)
@@ -23,7 +24,7 @@ void CRestart::Initialise()
 }
 
 // sa-mp adds its spawn point here on every spawn (opcode 0x16c): the point replaces slot 0, so the list never grows
-void CRestart::AddHospitalRestartPoint(const CVector &NewPoint, const float NewHeading, Int32 WhenToUse)
+void CRestart::AddHospitalRestartPoint(const CVector& NewPoint, const float NewHeading, Int32 WhenToUse)
 {
     HospitalRestartPoints[0] = NewPoint;
     HospitalRestartHeadings[0] = NewHeading;
@@ -31,7 +32,7 @@ void CRestart::AddHospitalRestartPoint(const CVector &NewPoint, const float NewH
     NumberOfHospitalRestarts = 1;
 }
 
-void CRestart::FindClosestHospitalRestartPoint(CVector TestPoint, CVector *ClosestPoint, float *pHeading)
+void CRestart::FindClosestHospitalRestartPoint(CVector TestPoint, CVector* ClosestPoint, float* pHeading)
 {
     float ClosestMag, DiffDist;
     Int16 ClosestIndex = -1;
@@ -47,8 +48,7 @@ void CRestart::FindClosestHospitalRestartPoint(CVector TestPoint, CVector *Close
 
         DiffDist = (TestPoint - HospitalRestartPoints[loop]).Magnitude();
 
-        if (LevelForTestPoint != LEVEL_GENERIC &&
-            LevelForTestPoint != CTheZones::GetLevelFromPosition(&HospitalRestartPoints[loop]))
+        if (LevelForTestPoint != LEVEL_GENERIC && LevelForTestPoint != CTheZones::GetLevelFromPosition(&HospitalRestartPoints[loop]))
             DiffDist *= RESTART_OTHER_LEVEL_DIST_MULT;
 
         if (DiffDist < ClosestMag)

@@ -5,7 +5,7 @@
 #include "../Maths/Vector.h"
 #include "Transmission.h"
 
-static const uint8 MAX_KEYWORD_LENGTH = 14;  // a handling.cfg vehicle name's size (VehicleNames' rows)
+static const uint8 MAX_KEYWORD_LENGTH = 14; // a handling.cfg vehicle name's size (VehicleNames' rows)
 
 // handling.cfg's units
 // 3.6f before 50.0f
@@ -13,7 +13,7 @@ static const float HEADER_CONST_3_6 = 3.6f;
 static const float HEADER_CONST_50 = 50.0f;
 static const float HEADER_CONST_1_50 = 1.0f / HEADER_CONST_50;
 static const float HEADER_CONST_100_3_6 = 100.0f / HEADER_CONST_3_6;
-static const float GAME_ACCELERATION_CONST = 1.0f / (HEADER_CONST_50 * HEADER_CONST_50);  // handling.cfg's accelerations to game units
+static const float GAME_ACCELERATION_CONST = 1.0f / (HEADER_CONST_50 * HEADER_CONST_50); // handling.cfg's accelerations to game units
 static const float G_fGravity = GAME_ACCELERATION_CONST * 10.0f;
 static const float GAME_VELOCITY_CONST = 0.277778f / HEADER_CONST_50;
 static const float GAME_AIR_RESISTANCE_MASS = 1000.0f;
@@ -437,7 +437,7 @@ struct tBoatHandlingData
     CVector vecTurnResistance;
 };
 
-#define FIRST_BIKE_HANDLING 162  // the bikes' handling ids follow the cars' (from GetBikePointer's code)
+#define FIRST_BIKE_HANDLING 162 // the bikes' handling ids follow the cars' (from GetBikePointer's code)
 // cHandlingDataMgr's bike, flying and boat data: one entry for each handling id from VT_BIKE to VT_FREEWAY, from
 // VT_SEAPLANE to VT_RCRAIDER and from VT_PREDATOR to VT_SEAPLANE (the seaplane is in both)
 #define NUM_BIKE_HANDLING_DATA 13
@@ -455,23 +455,37 @@ public:
     tBikeHandlingData m_aBikeHandlingData[NUM_BIKE_HANDLING_DATA];
     tFlyingHandlingData m_aFlyingHandlingData[NUM_FLYING_HANDLING_DATA];
     tBoatHandlingData m_aBoatHandlingData[NUM_BOAT_HANDLING_DATA];
+
 private:
-    int FindExactWord(char *szLine, char *szArray, int nWidth, int nMaxCount);
+    int FindExactWord(char* szLine, char* szArray, int nWidth, int nMaxCount);
     void LoadHandlingData();
-    void ConvertDataToWorldUnits(tHandlingData *pHand);
-    void ConvertDataToGameUnits(tHandlingData *pHand);
+    void ConvertDataToWorldUnits(tHandlingData* pHand);
+    void ConvertDataToGameUnits(tHandlingData* pHand);
+
 public:
     cHandlingDataMgr();
     void Initialise();
-    tHandlingData *GetPointer(uint8 vehicle) { return &m_aHandlingData[vehicle]; }
-    tBikeHandlingData *GetBikePointer(uint8 bike) { return &m_aBikeHandlingData[bike - FIRST_BIKE_HANDLING]; }
-    void ConvertBikeDataToWorldUnits(tBikeHandlingData *pBikeHand);
-    void ConvertBikeDataToGameUnits(tBikeHandlingData *pBikeHand);
-    tFlyingHandlingData *GetFlyingPointer(uint8 plane);
-    tBoatHandlingData *GetBoatPointer(uint8 boat);
-    bool IsFrontWheelDrive(uint8 vehicle) { return GetPointer(vehicle)->Transmission.m_nDriveType != 'R'; }
-    bool IsRearWheelDrive(uint8 vehicle) { return GetPointer(vehicle)->Transmission.m_nDriveType != 'F'; }
-    int32 GetHandlingId(const char *pName);
+    tHandlingData* GetPointer(uint8 vehicle)
+    {
+        return &m_aHandlingData[vehicle];
+    }
+    tBikeHandlingData* GetBikePointer(uint8 bike)
+    {
+        return &m_aBikeHandlingData[bike - FIRST_BIKE_HANDLING];
+    }
+    void ConvertBikeDataToWorldUnits(tBikeHandlingData* pBikeHand);
+    void ConvertBikeDataToGameUnits(tBikeHandlingData* pBikeHand);
+    tFlyingHandlingData* GetFlyingPointer(uint8 plane);
+    tBoatHandlingData* GetBoatPointer(uint8 boat);
+    bool IsFrontWheelDrive(uint8 vehicle)
+    {
+        return GetPointer(vehicle)->Transmission.m_nDriveType != 'R';
+    }
+    bool IsRearWheelDrive(uint8 vehicle)
+    {
+        return GetPointer(vehicle)->Transmission.m_nDriveType != 'F';
+    }
+    int32 GetHandlingId(const char* pName);
 };
 
 extern "C" cHandlingDataMgr mod_HandlingManager;

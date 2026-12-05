@@ -11,7 +11,7 @@ protected:
 
 public:
     static void Register();
-    static CPedBrain *Create(CPed *pPed, bool bCreatedAtAttractor);
+    static CPedBrain* Create(CPed* pPed, bool bCreatedAtAttractor);
 
-    COtbWatch(CPed *pPed, bool bCreatedAtAttractor);
+    COtbWatch(CPed* pPed, bool bCreatedAtAttractor);
 };

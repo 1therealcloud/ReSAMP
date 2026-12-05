@@ -16,7 +16,10 @@ public:
     CObjectSelection();
 
     void Enable(BOOL enable);
-    BOOL IsActive() { return m_bEnabled; }
+    BOOL IsActive()
+    {
+        return m_bEnabled;
+    }
     WORD DefineObject();
     void DrawLabels();
     void SendNotification();
@@ -62,21 +65,24 @@ public:
     CObjectEdit();
     ~CObjectEdit();
 
-    BOOL IsActive() { return m_bEditing; }
+    BOOL IsActive()
+    {
+        return m_bEditing;
+    }
     void EnterEditObject(WORD id, BOOL playerObject);
     void EnterEditAttachedObject(int index);
     void Disable(BOOL send);
     void SetEditMode(int mode);
     // axis lines through a matrix, also used by the selection highlight
-    BOOL RenderAxes(const CMatrix &matrix, float axisSize);
+    BOOL RenderAxes(const CMatrix& matrix, float axisSize);
     BOOL MsgProc(UINT message, WPARAM wparam, LPARAM lparam);
     void Process();
 
 private:
     void CreateFonts();
-    const char *GetRenderChar(int axis);
+    const char* GetRenderChar(int axis);
     void DrawButton(int control, float x, float y);
-    BOOL RenderControls(const CMatrix &matrix, float axisSize);
+    BOOL RenderControls(const CMatrix& matrix, float axisSize);
     void TryChangeProcessType();
     void ResetMousePos();
     void ProcessMouseMove();
@@ -87,5 +93,5 @@ private:
     void SendAttachedEditEndNotification(int status);
 };
 
-extern CObjectSelection *pObjectSelection;
-extern CObjectEdit *pObjectEdit;
+extern CObjectSelection* pObjectSelection;
+extern CObjectEdit* pObjectEdit;

@@ -1,13 +1,15 @@
 // config/functions.csv files these seven under localisation.cpp, as placeholders after its last function. They are
 // Android's obrstr.cpp, in its order (#176)
 #include "obrstr.h"
+
 #include "Debug.h"
+
 #include <string.h>
 
 char obrstr[128];
 char obrstr2[128];
 
-void IntToStr(Int32 InNum, char *pString)
+void IntToStr(Int32 InNum, char* pString)
 {
     Int16 Index = 0;
     Int16 Digits;

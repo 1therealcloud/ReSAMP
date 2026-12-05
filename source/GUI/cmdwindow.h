@@ -5,7 +5,7 @@
 class CDXUTDialog;
 class CDXUTIMEEditBox;
 
-typedef void (*CMDPROC)(char *params);
+typedef void (*CMDPROC)(char* params);
 typedef CMDPROC InputCommand;
 
 #define MAX_CMDS 144
@@ -17,8 +17,8 @@ typedef CMDPROC InputCommand;
 class CCmdWindow
 {
 public:
-    CDXUTDialog *m_pGameUi;
-    CDXUTIMEEditBox *m_pEditbox;
+    CDXUTDialog* m_pGameUi;
+    CDXUTIMEEditBox* m_pEditbox;
     CMDPROC m_pCommandProc[MAX_CMDS];
     char m_szCommandName[MAX_CMDS][MAX_CMD_STRLEN + 1];
     int m_nCommandCount;
@@ -35,34 +35,46 @@ public:
     CCmdWindow();
     ~CCmdWindow();
 
-    void ResetDialogControls(CDXUTDialog *dialog);
+    void ResetDialogControls(CDXUTDialog* dialog);
     // samp's game ui dialog rect, (0, 0) to its size takes clicks without closing
-    void GetRect(RECT *rect);
+    void GetRect(RECT* rect);
     void Open();
     void Close();
     // the game ui dialog is drawn by the gui, kept for callers
     void Draw() {}
     // samp: mode 2 every frame while open
     void EnableCursor();
-    void AddRecall(const char *text);
+    void AddRecall(const char* text);
     void RecallUp();
     void RecallDown();
-    CMDPROC GetCommandHandler(const char *name);
-    void SetDefaultCommand(CMDPROC command) { m_pDefaultCommand = command; }
-    void SetSendCommand(CMDPROC command) { m_pSendCommand = command; }
-    void AddCommand(const char *name, CMDPROC command);
+    CMDPROC GetCommandHandler(const char* name);
+    void SetDefaultCommand(CMDPROC command)
+    {
+        m_pDefaultCommand = command;
+    }
+    void SetSendCommand(CMDPROC command)
+    {
+        m_pSendCommand = command;
+    }
+    void AddCommand(const char* name, CMDPROC command);
     // samp's input dialog MsgProc while open, true when the edit box used the message
     BOOL MsgProc(UINT message, WPARAM wparam, LPARAM lparam);
-    void Send(const char *text);
+    void Send(const char* text);
     void ProcessInput();
     // the box is open, samp tests m_bEnabled for this
-    bool IsActive() { return m_bEnabled != FALSE; }
+    bool IsActive()
+    {
+        return m_bEnabled != FALSE;
+    }
     // samp's CInput::IsActive: an ime composition is running in the box
     bool IsImeActive();
-    DWORD GetEnabledState() { return m_bEnabled; }
+    DWORD GetEnabledState()
+    {
+        return m_bEnabled;
+    }
 };
 
 // the reconstruction's class name
 typedef CCmdWindow CInput;
 
-extern CCmdWindow *pCmdWindow;
+extern CCmdWindow* pCmdWindow;

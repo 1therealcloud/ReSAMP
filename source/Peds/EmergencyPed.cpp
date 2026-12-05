@@ -1,13 +1,13 @@
 #include "EmergencyPed.h"
-#include "PedType.h"
+
 #include "../Vehicles/Vehicle.h"
+#include "PedType.h"
 
 // PC-only stub with no name or use in any source (was FAKEMATCH #2919; closed as unimprovable, maintainer 2026-11-19)
 // EmptyEmergencyPedFunction is written as a free function with an invented name: nothing in
 // the exe refers to it, so its class, name and parameters are unknown, and only its address puts it here.
-void EmptyEmergencyPedFunction()  // an empty function nothing calls
-{
-}
+void EmptyEmergencyPedFunction() // an empty function nothing calls
+{}
 
 CEmergencyPed::CEmergencyPed(uint32 pedType, uint32 pedModelId) : CPed(pedType)
 {
@@ -33,31 +33,25 @@ void CEmergencyPed::ProcessControl()
     // IsPedInControl and drops the result
     switch (m_nPedType)
     {
-    case PEDTYPE_MEDIC:
-        MedicAI();
-        break;
-    case PEDTYPE_FIRE:
-        if (IsPedInControl())
-            FiremanAI();
-        break;
+        case PEDTYPE_MEDIC:
+            MedicAI();
+            break;
+        case PEDTYPE_FIRE:
+            if (IsPedInControl())
+                FiremanAI();
+            break;
     }
 }
 
-CEmergencyPed::~CEmergencyPed()
-{
-}
+CEmergencyPed::~CEmergencyPed() {}
 
 // empty here, as on Android
-void CEmergencyPed::MedicAI()
-{
-}
+void CEmergencyPed::MedicAI() {}
 
 // empty here, as on Android
-void CEmergencyPed::FiremanAI()
-{
-}
+void CEmergencyPed::FiremanAI() {}
 
-bool CEmergencyPed::InRange(CPed *pInjuredPed)
+bool CEmergencyPed::InRange(CPed* pInjuredPed)
 {
     CVector vecToAmbulance;
     if (m_pMyVehicle)

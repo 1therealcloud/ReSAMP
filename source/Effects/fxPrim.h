@@ -1,12 +1,12 @@
 // Partial: declarations are added as decompiled units need them.
 #pragma once
 
-#include <rwcore.h>
-
 #include "../Core/dma.h"
 #include "fxInfo.h"
 #include "fxList.h"
 #include "fxSystem.h"
+
+#include <rwcore.h>
 
 // FxPrimBP_c::m_type, the kind of primitive (and of particle FxManager_c::GetParticle hands out): only emitters exist
 // (name ours, not the original's (unconfirmed))
@@ -30,8 +30,7 @@ class FxSystem_c;
 extern RwBlendFunction g_blendFunctions[FX_NUM_BLEND_FUNCTIONS];
 
 class Particle_c : public ListItem_c
-{
-};
+{};
 
 class FxPrimBP_c
 {
@@ -48,23 +47,23 @@ protected:
     int8 m_srcBlendId;
     int8 m_dstBlendId;
     bool8 m_alphaOn;
-    int16 *m_matVals_i16;
-    RwTexture *m_texturePtr;
-    RwTexture *m_texturePtr2;
-    RwTexture *m_texturePtr3;
-    RwTexture *m_texturePtr4;
+    int16* m_matVals_i16;
+    RwTexture* m_texturePtr;
+    RwTexture* m_texturePtr2;
+    RwTexture* m_texturePtr3;
+    RwTexture* m_texturePtr4;
     int32 m_txdIndex;
     List_c m_particleList;
     FxInfoManager_c m_fxInfoMan;
     FxPrimBP_c();
     virtual ~FxPrimBP_c() = 0;
-    virtual bool8 Load(s_native fileId, int32 version, FxName32_t *textureInfo) = 0;
-    virtual bool8 LoadTextures(FxName32_t *, int32) = 0;
-    virtual FxPrim_c *CreateInstance() = 0;
+    virtual bool8 Load(s_native fileId, int32 version, FxName32_t* textureInfo) = 0;
+    virtual bool8 LoadTextures(FxName32_t*, int32) = 0;
+    virtual FxPrim_c* CreateInstance() = 0;
     virtual int32 Update(float) = 0;
-    virtual void Render(RwCamera *, uint32, float, bool8) = 0;
-    virtual bool8 FreePrtFromPrim(FxSystem_c *) = 0;
-    void GetRWMatrix(RwMatrix *mat);
+    virtual void Render(RwCamera*, uint32, float, bool8) = 0;
+    virtual bool8 FreePrtFromPrim(FxSystem_c*) = 0;
+    void GetRWMatrix(RwMatrix* mat);
 };
 
 class FxPrim_c
@@ -72,15 +71,15 @@ class FxPrim_c
     friend class FxSystem_c;
 
 protected:
-    FxPrimBP_c *m_bpPtr;
-    FxSystem_c *m_fxSysPtr;
+    FxPrimBP_c* m_bpPtr;
+    FxSystem_c* m_fxSysPtr;
     bool8 m_enabled;
     FxPrim_c();
     virtual ~FxPrim_c() = 0;
-    virtual bool8 Init(FxPrimBP_c *, FxSystem_c *) = 0;
+    virtual bool8 Init(FxPrimBP_c*, FxSystem_c*) = 0;
     virtual void Update(float, float) = 0;
     virtual void Reset() = 0;
-    virtual void AddParticle(RwV3d *, RwV3d *, float, FxPrtMult_c *, float, float, bool8) = 0;
-    virtual void AddParticle(RwMatrix *, RwV3d *, float, FxPrtMult_c *, float, float, bool8) = 0;
+    virtual void AddParticle(RwV3d*, RwV3d*, float, FxPrtMult_c*, float, float, bool8) = 0;
+    virtual void AddParticle(RwMatrix*, RwV3d*, float, FxPrtMult_c*, float, float, bool8) = 0;
     void Enable(bool8 on);
 };

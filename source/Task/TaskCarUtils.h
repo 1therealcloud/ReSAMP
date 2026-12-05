@@ -17,8 +17,8 @@ class CVehicle;
 #define CAR_DOOR_FLAG_RF 4
 #define CAR_DOOR_FLAG_RR 8
 #define CAR_DOOR_FLAG_LEFT_SIDE 3  // LF and LR
-#define CAR_DOOR_FLAG_FRONT_SEAT 5  // LF and RF
-#define CAR_DOOR_FLAG_REAR_SEAT 10  // LR and RR
+#define CAR_DOOR_FLAG_FRONT_SEAT 5 // LF and RF
+#define CAR_DOOR_FLAG_REAR_SEAT 10 // LR and RR
 
 // IsRoomForPedToLeaveCar: a bike's exit point raise, the test sphere's radius (also the raise above that and the
 // line's extension), the vertical tests' reach up and down, and the headroom a ped needs. GetPositionToOpenCarDoor's
@@ -68,44 +68,41 @@ public:
     static const float ms_fMaxSpeed_CanDragPedOut;
     static const float ms_fMaxSpeed_PlayerCanDragPedOut;
     static float ms_fPlayerMinQuitTime;
-    static bool GetNearestCarPassengerDoor(const CPed &ped, const CVehicle &vehicle, CVector &vDoorPos, int &iDoor,
-                                           const bool bRequireSeatNotBeingUsed, const bool bRequireDoorNotBeingUsed,
-                                           const bool bRequireDoorNotBlocked);
-    static bool GetNearestCarDoor(const CPed &ped, const CVehicle &vehicle, CVector &vDoorPos, int &iDoor);
-    static int ComputeDoorFlag(const CVehicle &vehicle, const int iDoor, const bool bSettingFlags);
-    static int ComputeOppositeDoorFlag(const CVehicle &vehicle, const int iDoor, const bool bSettingFlags);
-    static bool CarHasDoorToOpen(const CVehicle &vehicle, const int iDoor);
-    static bool IsCarDoorReady(const CVehicle &vehicle, const int iDoor);
-    static bool CarHasPartiallyOpenDoor(const CVehicle &vehicle, const int iDoor);
-    static bool IsDriverDoorFlag(const CVehicle &vehicle, const uint8 flag, const bool bSettingFlags);
-    static bool IsRoomForPedToLeaveCar(const CVehicle &vehicle, const int iDoor, CVector *pvecCarJackOffset);
-    static CVector GetPositionToOpenCarDoor(const CVehicle &vehicle, const int iDoor);
-    static bool CarHasOpenableDoor(const CVehicle &vehicle, const int iDoor, const CPed &ped);
-    static bool IsCarQuickJackPossible(const CVehicle &vehicle, const int iDoor, const CPed &ped);
-    static bool IsCarSlowJackRequired(const CVehicle &vehicle, const int iDoor, const CPed &ped);
-    static CPed *ComputeSlowJackedPed(const CVehicle &vehicle, const int iTargetDoor);
-    static bool CarHasDoorToClose(const CVehicle &vehicle, const int iDoor);
-    static bool IsCarDoorInUse(const CVehicle &vehicle, const int iDoor, const int iDoorOpposite);
-    static bool IsVehicleStealable(const CVehicle &vehicleToSteal, const CPed &ped);
-    static bool IsVehicleHealthy(const CVehicle &vehicle);
-    static bool IsPedHealthy(const CPed &ped);
-    static CPed *ComputeQuickJackedPed(const CVehicle &vehicle, const int iTargetDoor);
-    static bool IsClearToDriveAway(const CVehicle &vehicle);
-    static int ComputeTargetDoorToExit(const CVehicle &vehicle, const CPed &ped);
-    static int ComputeTargetDoorToEnterAsPassenger(const CVehicle &vehicle, const int iSeat);
-    static int ComputePassengerIndexFromCarDoor(const CVehicle &vehicle, const int iDoor);
-    static bool IsPlayerToQuitCarEnter(const CPed &ped, const CVehicle &vehicle, const int iEnterCarStartTime,
-                                       CTask *pSubTask);
-    static bool IsPathToDoorBlockedByVehicleCollisionModel(const CPed &ped, CVehicle &vehicle, const CVector &door_pos);
-    static void MakeUndraggedPassengerPedsLeaveCar(const CVehicle &vehicle, const CPed *pDraggedPed,
-                                                   const CPed *pDraggingPed);
-    static void MakeUndraggedDriverPedLeaveCar(const CVehicle &vehicle, const CPed &pedGettingIn);
-    static void RemoveCarSitAnim(const CPed &ped);
-    static void RemoveGetInAnims(const CPed &ped);
-    static void AddInCarAnim(const CVehicle &Vehicle, CPed *pPed, bool bDriver);
+    static bool GetNearestCarPassengerDoor(const CPed& ped, const CVehicle& vehicle, CVector& vDoorPos, int& iDoor, const bool bRequireSeatNotBeingUsed,
+                                           const bool bRequireDoorNotBeingUsed, const bool bRequireDoorNotBlocked);
+    static bool GetNearestCarDoor(const CPed& ped, const CVehicle& vehicle, CVector& vDoorPos, int& iDoor);
+    static int ComputeDoorFlag(const CVehicle& vehicle, const int iDoor, const bool bSettingFlags);
+    static int ComputeOppositeDoorFlag(const CVehicle& vehicle, const int iDoor, const bool bSettingFlags);
+    static bool CarHasDoorToOpen(const CVehicle& vehicle, const int iDoor);
+    static bool IsCarDoorReady(const CVehicle& vehicle, const int iDoor);
+    static bool CarHasPartiallyOpenDoor(const CVehicle& vehicle, const int iDoor);
+    static bool IsDriverDoorFlag(const CVehicle& vehicle, const uint8 flag, const bool bSettingFlags);
+    static bool IsRoomForPedToLeaveCar(const CVehicle& vehicle, const int iDoor, CVector* pvecCarJackOffset);
+    static CVector GetPositionToOpenCarDoor(const CVehicle& vehicle, const int iDoor);
+    static bool CarHasOpenableDoor(const CVehicle& vehicle, const int iDoor, const CPed& ped);
+    static bool IsCarQuickJackPossible(const CVehicle& vehicle, const int iDoor, const CPed& ped);
+    static bool IsCarSlowJackRequired(const CVehicle& vehicle, const int iDoor, const CPed& ped);
+    static CPed* ComputeSlowJackedPed(const CVehicle& vehicle, const int iTargetDoor);
+    static bool CarHasDoorToClose(const CVehicle& vehicle, const int iDoor);
+    static bool IsCarDoorInUse(const CVehicle& vehicle, const int iDoor, const int iDoorOpposite);
+    static bool IsVehicleStealable(const CVehicle& vehicleToSteal, const CPed& ped);
+    static bool IsVehicleHealthy(const CVehicle& vehicle);
+    static bool IsPedHealthy(const CPed& ped);
+    static CPed* ComputeQuickJackedPed(const CVehicle& vehicle, const int iTargetDoor);
+    static bool IsClearToDriveAway(const CVehicle& vehicle);
+    static int ComputeTargetDoorToExit(const CVehicle& vehicle, const CPed& ped);
+    static int ComputeTargetDoorToEnterAsPassenger(const CVehicle& vehicle, const int iSeat);
+    static int ComputePassengerIndexFromCarDoor(const CVehicle& vehicle, const int iDoor);
+    static bool IsPlayerToQuitCarEnter(const CPed& ped, const CVehicle& vehicle, const int iEnterCarStartTime, CTask* pSubTask);
+    static bool IsPathToDoorBlockedByVehicleCollisionModel(const CPed& ped, CVehicle& vehicle, const CVector& door_pos);
+    static void MakeUndraggedPassengerPedsLeaveCar(const CVehicle& vehicle, const CPed* pDraggedPed, const CPed* pDraggingPed);
+    static void MakeUndraggedDriverPedLeaveCar(const CVehicle& vehicle, const CPed& pedGettingIn);
+    static void RemoveCarSitAnim(const CPed& ped);
+    static void RemoveGetInAnims(const CPed& ped);
+    static void AddInCarAnim(const CVehicle& Vehicle, CPed* pPed, bool bDriver);
     static void SetAnimOffsetForEnterOrExitVehicle();
-    static void QuitEnteringCar(CPed *pPed, CVehicle *pVehicle, const int iTargetDoor, bool bCarJacker);
-    static bool SetPedInCarDirect(CPed *pPed, CVehicle *pVehicle, const int iTargetDoor, bool bDriver);
+    static void QuitEnteringCar(CPed* pPed, CVehicle* pVehicle, const int iTargetDoor, bool bCarJacker);
+    static bool SetPedInCarDirect(CPed* pPed, CVehicle* pVehicle, const int iTargetDoor, bool bDriver);
 };
 
 class CTaskUtilityLineUpPedWithCar
@@ -115,13 +112,23 @@ class CTaskUtilityLineUpPedWithCar
     int m_iBlendTime;
     int m_nZFlag;
     int m_iTargetDoor;
+
 public:
-    CTaskUtilityLineUpPedWithCar(const CVector &, const int, const int, const int);
+    CTaskUtilityLineUpPedWithCar(const CVector&, const int, const int, const int);
     ~CTaskUtilityLineUpPedWithCar();
-    bool ProcessPed(CPed *pPed, CVehicle *pVehicle, CAnimBlendAssociation *pAnim);
-    CVector GetPositionToOpenCarDoor(CVehicle *pVehicle, float XBlend, CAnimBlendAssociation *pAnim);
-    CVector GetLocalPositionToOpenCarDoor(CVehicle *pVehicle, float XBlend, CAnimBlendAssociation *pAnim);
-    void SetPedAndCarLinkState(int nState) { m_nZFlag = nState; }
-    int GetZFlag() { return m_nZFlag; }
-    int GetTargetDoor() { return m_iTargetDoor; }
+    bool ProcessPed(CPed* pPed, CVehicle* pVehicle, CAnimBlendAssociation* pAnim);
+    CVector GetPositionToOpenCarDoor(CVehicle* pVehicle, float XBlend, CAnimBlendAssociation* pAnim);
+    CVector GetLocalPositionToOpenCarDoor(CVehicle* pVehicle, float XBlend, CAnimBlendAssociation* pAnim);
+    void SetPedAndCarLinkState(int nState)
+    {
+        m_nZFlag = nState;
+    }
+    int GetZFlag()
+    {
+        return m_nZFlag;
+    }
+    int GetTargetDoor()
+    {
+        return m_iTargetDoor;
+    }
 };

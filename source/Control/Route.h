@@ -1,10 +1,11 @@
 // Partial: declarations are added as decompiled units need them.
 #pragma once
 
-#include <stddef.h>
-#include "pathfind.h"
 #include "../Maths/Vector.h"
 #include "../Task/TaskAnims.h"
+#include "pathfind.h"
+
+#include <stddef.h>
 
 class CPointRoute
 {
@@ -16,30 +17,31 @@ class CPointRoute
 
     int m_iRouteSize;
     CVector m_routePoints[MAX_NUM_ROUTE_ELEMENTS];
+
 public:
-    CPointRoute()
-        : m_iRouteSize(0)
+    CPointRoute() : m_iRouteSize(0) {}
+    CPointRoute(const CPointRoute& src)
     {
+        From(src);
     }
-    CPointRoute(const CPointRoute &src) { From(src); }
     // not in Android's header: PC has a scalar deleting destructor for it (63cf70), and each delete tests for NULL first
     ~CPointRoute() {}
-    CPointRoute &operator=(const CPointRoute &src)
+    CPointRoute& operator=(const CPointRoute& src)
     {
         From(src);
         return *this;
     }
     // the body is a guess from the code its users left: only the used points are copied
-    void From(const CPointRoute &src)
+    void From(const CPointRoute& src)
     {
         m_iRouteSize = src.m_iRouteSize;
         int i;
         for (i = 0; i < m_iRouteSize; i++)
             m_routePoints[i] = src.m_routePoints[i];
     }
-    static void *operator new(size_t nSize);
-    static void operator delete(void *pVoid);
-    bool operator==(const CPointRoute &src) const
+    static void* operator new(size_t nSize);
+    static void operator delete(void* pVoid);
+    bool operator==(const CPointRoute& src) const
     {
         if (m_iRouteSize != src.m_iRouteSize)
             return false;
@@ -50,9 +52,15 @@ public:
         }
         return true;
     }
-    bool operator!=(const CPointRoute &src) const { return !(*this == src); }
-    void Clear() { m_iRouteSize = 0; }
-    bool Add(const CVector &routeElement)
+    bool operator!=(const CPointRoute& src) const
+    {
+        return !(*this == src);
+    }
+    void Clear()
+    {
+        m_iRouteSize = 0;
+    }
+    bool Add(const CVector& routeElement)
     {
         if (m_iRouteSize < MAX_NUM_ROUTE_ELEMENTS)
         {
@@ -63,9 +71,15 @@ public:
         return false;
     }
     // libGTASA's DWARF declares this (Route.h:93); no libGTASA unit defines it
-    bool Insert(int, const CVector &);
-    const CVector &Get(const int i) const { return m_routePoints[i]; }
-    int GetSize() const { return m_iRouteSize; }
+    bool Insert(int, const CVector&);
+    const CVector& Get(const int i) const
+    {
+        return m_routePoints[i];
+    }
+    int GetSize() const
+    {
+        return m_iRouteSize;
+    }
     // libGTASA's DWARF declares this (Route.h:128); no libGTASA unit defines it
     void SetSize(const int);
     void Reverse()
@@ -99,24 +113,23 @@ class CPatrolRoute
     };
 
     int m_iRouteSize;
-    CAnimNameDescriptor m_anims[MAX_NUM_ROUTE_ELEMENTS];  // 0x04
-    CVector m_routePoints[MAX_NUM_ROUTE_ELEMENTS];  // 0x144
+    CAnimNameDescriptor m_anims[MAX_NUM_ROUTE_ELEMENTS]; // 0x04
+    CVector m_routePoints[MAX_NUM_ROUTE_ELEMENTS];       // 0x144
 public:
-    CPatrolRoute()
-        : m_iRouteSize(0)
+    CPatrolRoute() : m_iRouteSize(0)
     {
         for (int i = 0; i < MAX_NUM_ROUTE_ELEMENTS; i++)
             m_anims[i].Clear();
     }
     ~CPatrolRoute() {}
-    CPatrolRoute &operator=(const CPatrolRoute &src)
+    CPatrolRoute& operator=(const CPatrolRoute& src)
     {
         From(src);
         return *this;
     }
-    static void *operator new(size_t nSize);
-    static void operator delete(void *pVoid);
-    bool operator==(const CPatrolRoute &src) const
+    static void* operator new(size_t nSize);
+    static void operator delete(void* pVoid);
+    bool operator==(const CPatrolRoute& src) const
     {
         if (m_iRouteSize != src.m_iRouteSize)
             return false;
@@ -129,8 +142,11 @@ public:
         }
         return true;
     }
-    bool operator!=(const CPatrolRoute &src) const { return !(*this == src); }
-    void From(const CPatrolRoute &src)
+    bool operator!=(const CPatrolRoute& src) const
+    {
+        return !(*this == src);
+    }
+    void From(const CPatrolRoute& src)
     {
         m_iRouteSize = src.m_iRouteSize;
         int i;
@@ -140,9 +156,12 @@ public:
             m_anims[i] = src.m_anims[i];
         }
     }
-    void Clear() { m_iRouteSize = 0; }
+    void Clear()
+    {
+        m_iRouteSize = 0;
+    }
     // the full case first, as CPointRoute's: script10.cpp's copy (46ae80) keeps the false return at its end
-    bool Add(const CVector &routeElement, const CAnimNameDescriptor &animNameDescriptor)
+    bool Add(const CVector& routeElement, const CAnimNameDescriptor& animNameDescriptor)
     {
         if (m_iRouteSize < MAX_NUM_ROUTE_ELEMENTS)
         {
@@ -153,9 +172,18 @@ public:
         }
         return false;
     }
-    const CVector &Get(const int i) const { return m_routePoints[i]; }
-    const CAnimNameDescriptor &GetAnim(const int i) const { return m_anims[i]; }
-    int GetSize() const { return m_iRouteSize; }
+    const CVector& Get(const int i) const
+    {
+        return m_routePoints[i];
+    }
+    const CAnimNameDescriptor& GetAnim(const int i) const
+    {
+        return m_anims[i];
+    }
+    int GetSize() const
+    {
+        return m_iRouteSize;
+    }
     // libGTASA's DWARF declares this (Route.h:303); no libGTASA unit defines it
     void SetSize(const int);
     void Reverse()
@@ -188,21 +216,22 @@ class CNodeRoute
 
     int m_iRouteSize;
     CNodeAddress m_routePoints[MAX_NUM_ROUTE_ELEMENTS];
+
 public:
-    CNodeRoute()
-        : m_iRouteSize(0)
-    {
-    }
+    CNodeRoute() : m_iRouteSize(0) {}
     // not in Android's header: PC has a scalar deleting destructor for it (6694c0)
     ~CNodeRoute() {}
-    static void *operator new(size_t nSize);
-    static void operator delete(void *pVoid);
+    static void* operator new(size_t nSize);
+    static void operator delete(void* pVoid);
     // libGTASA's DWARF declares these (Route.h:389, :407, :412); no libGTASA unit defines them
-    bool operator==(const CNodeRoute &) const;
-    bool operator!=(const CNodeRoute &) const;
-    void From(const CNodeRoute &);
-    void Clear() { m_iRouteSize = 0; }
-    bool Add(const CNodeAddress &routeElement)
+    bool operator==(const CNodeRoute&) const;
+    bool operator!=(const CNodeRoute&) const;
+    void From(const CNodeRoute&);
+    void Clear()
+    {
+        m_iRouteSize = 0;
+    }
+    bool Add(const CNodeAddress& routeElement)
     {
         if (m_iRouteSize < MAX_NUM_ROUTE_ELEMENTS)
         {
@@ -212,8 +241,14 @@ public:
         }
         return false;
     }
-    const CNodeAddress &Get(const int i) const { return m_routePoints[i]; }
-    int GetSize() const { return m_iRouteSize; }
+    const CNodeAddress& Get(const int i) const
+    {
+        return m_routePoints[i];
+    }
+    int GetSize() const
+    {
+        return m_iRouteSize;
+    }
     void SetSize(const int iSize)
     {
         if (iSize <= MAX_NUM_ROUTE_ELEMENTS)

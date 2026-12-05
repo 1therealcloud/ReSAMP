@@ -1,9 +1,10 @@
 // Partial: declarations are added as decompiled units need them.
 #pragma once
 
-#include <rwcore.h>
 #include "../Core/dma.h"
 #include "Object.h"
+
+#include <rwcore.h>
 
 class CPed;
 
@@ -11,13 +12,13 @@ class CPed;
 class CHandObject : public CObject
 {
 private:
-    CPed *m_pOwner;  // 0x17c
-    int32 m_boneIndex;  // 0x180
-    RwTexture *m_pTexture;  // 0x184
-    bool8 m_firstFrame;  // 0x188
+    CPed* m_pOwner;        // 0x17c
+    int32 m_boneIndex;     // 0x180
+    RwTexture* m_pTexture; // 0x184
+    bool8 m_firstFrame;    // 0x188
 
 public:
-    CHandObject(int32, CPed *, bool);
+    CHandObject(int32, CPed*, bool);
     virtual void ProcessControl();
     virtual void PreRender();
     virtual void Render();

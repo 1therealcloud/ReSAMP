@@ -1,9 +1,8 @@
 // Partial: from the DWARF; declarations are added as decompiled units need them.
 #pragma once
 
-#include "AEVehicleAudioEntity.h"
-
 #include "../Core/dma.h"
+#include "AEVehicleAudioEntity.h"
 
 enum eRadioStatus
 {
@@ -112,8 +111,12 @@ class CAERadioTrackManager
     tRadioStationTracking m_StationTrackingList[14];
     UInt32 m_numInvalidTracks;
     int8 m_lastRadioMode;
+
 public:
-    CAERadioTrackManager() { m_nHardwareClientHandle = -1; }
+    CAERadioTrackManager()
+    {
+        m_nHardwareClientHandle = -1;
+    }
     ~CAERadioTrackManager() {}
     Bool8 Initialise(int HardwareClientHandle);
     void Service(int TrackPlayTime);
@@ -121,8 +124,8 @@ public:
     static bool Save();
     static bool Load();
     void StartRadio(Int8 Station, Int8 BassSetting, float BassFactor, Bool8 bSkipTrack);
-    void StartRadio(tVehicleAudioSettings *pSettings);
-    void StopRadio(tVehicleAudioSettings *pSettings, Bool8 bForceStop);
+    void StartRadio(tVehicleAudioSettings* pSettings);
+    void StopRadio(tVehicleAudioSettings* pSettings, Bool8 bForceStop);
     void RetuneRadio(Int8 Station);
     void SetRadioAutoRetuneOnOff(Bool8 On);
     void SetBassEnhanceOnOff(Bool8 On);
@@ -130,13 +133,14 @@ public:
     void InitialiseRadioStationID(Int8 Station);
     Bool8 IsRadioOn();
     Bool8 HasRadioRetuneJustStarted();
-    GxtChar *GetRadioStationName(Int8 Station);
-    void GetRadioStationNameKey(Int8 Station, char *KeyName);
-    Int32 *GetRadioStationListenTimes();
+    GxtChar* GetRadioStationName(Int8 Station);
+    void GetRadioStationNameKey(Int8 Station, char* KeyName);
+    Int32* GetRadioStationListenTimes();
     void DisplayRadioStationName();
     Int8 GetCurrentRadioStationID();
     void PlayRadioAnnouncement(UInt32 AnnouncementID);
     Bool8 IsVehicleRadioActive();
+
 private:
     void StartTrackPlayback();
     void UpdateRadioVolumes();
@@ -144,7 +148,7 @@ private:
     void CheckForStationRetuneDuringPause();
     Bool8 TrackRadioStation(Int8 Station, Bool8 bSkipTrack);
     void ChooseTracksForStation(Int8 Station);
-    Bool8 QueueUpTracksForStation(Int8 Station, Int8 *pTrackIndex, Int8 TrackType, tRadioSettings *pSettings);
+    Bool8 QueueUpTracksForStation(Int8 Station, Int8* pTrackIndex, Int8 TrackType, tRadioSettings* pSettings);
     void CheckForTrackConcatenation();
     Int8 ChooseMusicTrackIndex(Int8 Station);
     Int8 ChooseTalkRadioShow();

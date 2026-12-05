@@ -1,25 +1,18 @@
 #include "AESmoothFadeThread.h"
-#include "AEAudioUtility.h"
+
 #include "../Maths/Maths.h"
+#include "AEAudioChannel.h"
+#include "AEAudioUtility.h"
+
 #include <dsound.h>
 
-#include "AEAudioChannel.h"
-
-CAESmoothFadeThread::CAESmoothFadeThread()
-    : m_Thread(INVALID_HANDLE_VALUE),
-      unk_4(0),
-      m_bInitialised(false),
-      m_bActive(false),
-      m_numRequests(0),
-      m_lastRequest(0)
+CAESmoothFadeThread::CAESmoothFadeThread() : m_Thread(INVALID_HANDLE_VALUE), unk_4(0), m_bInitialised(false), m_bActive(false), m_numRequests(0), m_lastRequest(0)
 {
     m_currentTime = 0;
     m_nSmoothFades = 0;
 }
 
-CAESmoothFadeThread::~CAESmoothFadeThread()
-{
-}
+CAESmoothFadeThread::~CAESmoothFadeThread() {}
 
 void CAESmoothFadeThread::InitialiseRequestSlots()
 {
@@ -46,7 +39,7 @@ void CAESmoothFadeThread::WaitForExit()
     WaitForSingleObject(m_Thread, INFINITE);
 }
 
-void CAESmoothFadeThread::CancelFade(IDirectSoundBuffer *oalSource)
+void CAESmoothFadeThread::CancelFade(IDirectSoundBuffer* oalSource)
 {
     if (m_bSmoothFadesDisabled)
         return;
@@ -58,7 +51,7 @@ void CAESmoothFadeThread::CancelFade(IDirectSoundBuffer *oalSource)
     }
 }
 
-bool CAESmoothFadeThread::RequestFade(IDirectSoundBuffer *oalSource, float finishVolume, Int16 duration, bool shouldStop)
+bool CAESmoothFadeThread::RequestFade(IDirectSoundBuffer* oalSource, float finishVolume, Int16 duration, bool shouldStop)
 {
     bool foundSlot;
     float currentVol;
@@ -98,8 +91,7 @@ bool CAESmoothFadeThread::RequestFade(IDirectSoundBuffer *oalSource, float finis
         }
         else if (m_fadeRequests[i].state == AE_FADE_STATE_ACTIVE)
         {
-            if (m_fadeRequests[i].oalSource == oalSource &&
-                duration - (m_currentTime - m_fadeRequests[i].timeRequested) > 1)
+            if (m_fadeRequests[i].oalSource == oalSource && duration - (m_currentTime - m_fadeRequests[i].timeRequested) > 1)
             {
                 slot = i;
                 foundSlot = true;
@@ -130,18 +122,18 @@ bool CAESmoothFadeThread::RequestFade(IDirectSoundBuffer *oalSource, float finis
 
         switch (duration)
         {
-        case -1:
-            if ((status & DSBSTATUS_LOCHARDWARE) == DSBSTATUS_LOCHARDWARE)
-                duration = 20;
-            else
-                duration = 30;
-            break;
-        case -2:
-            if ((status & DSBSTATUS_LOCHARDWARE) == DSBSTATUS_LOCHARDWARE)
-                duration = 20;
-            else
-                duration = 28;
-            break;
+            case -1:
+                if ((status & DSBSTATUS_LOCHARDWARE) == DSBSTATUS_LOCHARDWARE)
+                    duration = 20;
+                else
+                    duration = 30;
+                break;
+            case -2:
+                if ((status & DSBSTATUS_LOCHARDWARE) == DSBSTATUS_LOCHARDWARE)
+                    duration = 20;
+                else
+                    duration = 28;
+                break;
         }
 
         m_fadeRequests[slot].duration = duration;
@@ -152,7 +144,7 @@ bool CAESmoothFadeThread::RequestFade(IDirectSoundBuffer *oalSource, float finis
     return foundSlot;
 }
 
-void CAESmoothFadeThread::SetBufferVolume(IDirectSoundBuffer *oalSource, float volume)
+void CAESmoothFadeThread::SetBufferVolume(IDirectSoundBuffer* oalSource, float volume)
 {
     if (!m_bSmoothFadesDisabled)
     {
@@ -193,8 +185,7 @@ void CAESmoothFadeThread::Service()
                     m_fadeRequests[i].oalSource->GetVolume(&volume);
                     currentVol = volume * 0.01f;
 
-                    if (m_fadeRequests[i].shouldStop || currentVol == m_fadeRequests[i].currentVol ||
-                        CMaths::Eq(currentVol, m_fadeRequests[i].currentVol, 0.01f))
+                    if (m_fadeRequests[i].shouldStop || currentVol == m_fadeRequests[i].currentVol || CMaths::Eq(currentVol, m_fadeRequests[i].currentVol, 0.01f))
                     {
                         m_fadeRequests[i].oalSource->SetVolume((LONG)(m_fadeRequests[i].finishVol * 100.0f));
 
@@ -214,10 +205,8 @@ void CAESmoothFadeThread::Service()
                 {
                     float LinearVolDiff = CMaths::Pow(10.0f, m_fadeRequests[i].volDiff / 20.0f) - 1.0f;
 
-                    currentVol =
-                        (float)(m_currentTime - m_fadeRequests[i].timeRequested) / m_fadeRequests[i].duration;
-                    m_fadeRequests[i].currentVol =
-                        m_fadeRequests[i].startVol + CMaths::Log10(currentVol * LinearVolDiff + 1.0f) * 20.0f;
+                    currentVol = (float)(m_currentTime - m_fadeRequests[i].timeRequested) / m_fadeRequests[i].duration;
+                    m_fadeRequests[i].currentVol = m_fadeRequests[i].startVol + CMaths::Log10(currentVol * LinearVolDiff + 1.0f) * 20.0f;
                     m_fadeRequests[i].oalSource->SetVolume((LONG)(m_fadeRequests[i].currentVol * 100.0f));
                 }
             }
@@ -238,7 +227,7 @@ void CAESmoothFadeThread::Service()
 DWORD CAESmoothFadeThread::SmoothFadeProc(LPVOID param)
 {
     // the thread's parameter is the object
-    CAESmoothFadeThread *_this = (CAESmoothFadeThread *)param;
+    CAESmoothFadeThread* _this = (CAESmoothFadeThread*)param;
 
     while (_this->m_bActive)
     {

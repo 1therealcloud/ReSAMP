@@ -1,6 +1,5 @@
-#include <new>
 #include "IKChain.h"
-#include "BoneNode.h"
+
 #include "../Animation/AnimBlendClumpData.h"
 #include "../Animation/RpAnimBlend.h"
 #include "../Core/Camera.h"
@@ -13,40 +12,36 @@
 #include "../Peds/PedIntelligence.h"
 #include "../RwStuff/handy.h"
 #include "../Task/TaskBasic.h"
+#include "BoneNode.h"
+
+#include <new>
 // the original's file works out Camera.h and handlingMgr.h's constants at startup (851a90-851b30, #383)
 #include "../Vehicles/handlingMgr.h"
 
 // Android calls it where the source has it, and it leaves nothing behind
 #define TestMatrix(m)
 
-IKChain_c::IKChain_c()
-{
-}
+IKChain_c::IKChain_c() {}
 
-IKChain_c::~IKChain_c()
-{
-}
+IKChain_c::~IKChain_c() {}
 
-bool8 IKChain_c::Init(char *idString, int32 slotId, CPed *pPed, int32 effectorBoneTag, RwV3d effectorVec,
-                      int32 pivotBoneTag, CEntity *pEntity, int32 offsetBoneTag, RwV3d offsetPos, float speed,
-                      int32 priority)
+bool8 IKChain_c::Init(char* idString, int32 slotId, CPed* pPed, int32 effectorBoneTag, RwV3d effectorVec, int32 pivotBoneTag, CEntity* pEntity, int32 offsetBoneTag,
+                      RwV3d offsetPos, float speed, int32 priority)
 {
     m_pPed = pPed;
 
-    CAnimBlendClumpData *pAnimBlendClump = *RWPLUGINOFFSET(CAnimBlendClumpData *, m_pPed->GetRwObject(), ClumpOffset);
-    AnimBlendFrameData *frameData = pAnimBlendClump->GetFrameDataArray();
+    CAnimBlendClumpData* pAnimBlendClump = *RWPLUGINOFFSET(CAnimBlendClumpData*, m_pPed->GetRwObject(), ClumpOffset);
+    AnimBlendFrameData* frameData = pAnimBlendClump->GetFrameDataArray();
 
-    if ((frameData->Flags & ANIMFRAME_UPDATED_OFFSCREEN) || !(frameData->Flags & ANIMFRAME_UPDATED) ||
-        !m_pPed->m_nPedFlags.bHasBeenRendered)
+    if ((frameData->Flags & ANIMFRAME_UPDATED_OFFSCREEN) || !(frameData->Flags & ANIMFRAME_UPDATED) || !m_pPed->m_nPedFlags.bHasBeenRendered)
         return false;
 
-    RpHAnimHierarchy *pHierarchy = GetAnimHierarchyFromSkinClump((RpClump *)m_pPed->GetRwObject());
+    RpHAnimHierarchy* pHierarchy = GetAnimHierarchyFromSkinClump((RpClump*)m_pPed->GetRwObject());
     int32 boneId = RpHAnimIDGetIndex(pHierarchy, effectorBoneTag);
-    if (frameData[boneId].pStdKeyFrame->t.x == 0.0f && frameData[boneId].pStdKeyFrame->t.y == 0.0f &&
-        frameData[boneId].pStdKeyFrame->t.z == 0.0f)
+    if (frameData[boneId].pStdKeyFrame->t.x == 0.0f && frameData[boneId].pStdKeyFrame->t.y == 0.0f && frameData[boneId].pStdKeyFrame->t.z == 0.0f)
         return false;
 
-    REGISTER_REFERENCE(m_pPed, (CEntity **)&m_pPed);
+    REGISTER_REFERENCE(m_pPed, (CEntity**)&m_pPed);
 
     m_ppBoneNodes = NULL;
     SetupBones(effectorBoneTag, effectorVec, pivotBoneTag, frameData);
@@ -81,7 +76,7 @@ void IKChain_c::Exit()
 
 void IKChain_c::Update(float deltaTime)
 {
-    RpHAnimHierarchy *pHierarchy = GetAnimHierarchyFromSkinClump((RpClump *)GetParentPed()->m_pRwObject);
+    RpHAnimHierarchy* pHierarchy = GetAnimHierarchyFromSkinClump((RpClump*)GetParentPed()->m_pRwObject);
     m_pPivotWldMat = &RpHAnimHierarchyGetMatrixArray(pHierarchy)[RpHAnimIDGetIndex(pHierarchy, m_pivotBoneTag)];
 
     m_ppBoneNodes[m_numBoneNodes - 1]->CalcWldMat(m_pPivotWldMat);
@@ -94,18 +89,18 @@ void IKChain_c::Update(float deltaTime)
 
 void IKChain_c::MoveBonesToTarget()
 {
-    BoneNode_c *pEffectorNode = m_ppBoneNodes[0];
+    BoneNode_c* pEffectorNode = m_ppBoneNodes[0];
 
     if (m_updateTarget)
     {
         if (m_pEntity)
         {
-            RwMatrix *pEntityMatrix = m_pEntity->GetRwMatrix();
+            RwMatrix* pEntityMatrix = m_pEntity->GetRwMatrix();
             TestMatrix(pEntityMatrix);
 
             if (m_offsetBoneTag != -1)
             {
-                ((CPed *)m_pEntity)->GetBonePosition(m_targetPos, m_offsetBoneTag, false);
+                ((CPed*)m_pEntity)->GetBonePosition(m_targetPos, m_offsetBoneTag, false);
                 if (pEntityMatrix)
                 {
                     TestMatrix(pEntityMatrix);
@@ -128,7 +123,7 @@ void IKChain_c::MoveBonesToTarget()
 
     for (int32 i = 0; i < m_numBoneNodes; i++)
     {
-        BoneNode_c *pCurrNode = m_ppBoneNodes[i];
+        BoneNode_c* pCurrNode = m_ppBoneNodes[i];
 
         RwV3d bonePos = pCurrNode->m_wldMat.pos;
 
@@ -203,7 +198,7 @@ void IKChain_c::SetOffsetPos(RwV3d offsetPos)
 
 void IKChain_c::ClampLimits(int32 boneTag, bool8 xAxis, bool8 yAxis, bool8 zAxis, int32 current)
 {
-    BoneNode_c *pBoneNode = GetBoneNodeFromTag(boneTag);
+    BoneNode_c* pBoneNode = GetBoneNodeFromTag(boneTag);
 
     if (current)
         pBoneNode->ClampLimitsCurrent(xAxis, yAxis, zAxis);
@@ -211,27 +206,27 @@ void IKChain_c::ClampLimits(int32 boneTag, bool8 xAxis, bool8 yAxis, bool8 zAxis
         pBoneNode->ClampLimitsDefault(xAxis, yAxis, zAxis);
 }
 
-void IKChain_c::GetLimits(int32 boneTag, int32 axis, float *min, float *max)
+void IKChain_c::GetLimits(int32 boneTag, int32 axis, float* min, float* max)
 {
-    BoneNode_c *pBoneNode = GetBoneNodeFromTag(boneTag);
+    BoneNode_c* pBoneNode = GetBoneNodeFromTag(boneTag);
     pBoneNode->GetLimits(axis, min, max);
 }
 
 void IKChain_c::SetLimits(int32 boneTag, int32 axis, float min, float max)
 {
-    BoneNode_c *pBoneNode = GetBoneNodeFromTag(boneTag);
+    BoneNode_c* pBoneNode = GetBoneNodeFromTag(boneTag);
     pBoneNode->SetLimits(axis, min, max);
 }
 
 float IKChain_c::GetBoneSpeed(int32 boneTag)
 {
-    BoneNode_c *pBoneNode = GetBoneNodeFromTag(boneTag);
+    BoneNode_c* pBoneNode = GetBoneNodeFromTag(boneTag);
     return pBoneNode->GetSpeed();
 }
 
 void IKChain_c::SetBoneSpeed(int32 boneTag, float speed)
 {
-    BoneNode_c *pBoneNode = GetBoneNodeFromTag(boneTag);
+    BoneNode_c* pBoneNode = GetBoneNodeFromTag(boneTag);
     pBoneNode->SetSpeed(speed);
 }
 
@@ -240,7 +235,7 @@ int32 IKChain_c::GetPriority()
     return m_priority;
 }
 
-BoneNode_c *IKChain_c::GetBoneNodeFromTag(int32 boneTag)
+BoneNode_c* IKChain_c::GetBoneNodeFromTag(int32 boneTag)
 {
     for (int32 i = 0; i < m_numBoneNodes; i++)
     {
@@ -251,13 +246,13 @@ BoneNode_c *IKChain_c::GetBoneNodeFromTag(int32 boneTag)
     return NULL;
 }
 
-void IKChain_c::SetupBones(int32 effectorBoneTag, RwV3d effectorVec, int32 pivotBoneTag, AnimBlendFrameData *frameData)
+void IKChain_c::SetupBones(int32 effectorBoneTag, RwV3d effectorVec, int32 pivotBoneTag, AnimBlendFrameData* frameData)
 {
-    BoneNode_c *tempBoneNodes[32];
+    BoneNode_c* tempBoneNodes[32];
 
     m_numBoneNodes = 0;
 
-    RpHAnimHierarchy *pHierarchy = GetAnimHierarchyFromSkinClump((RpClump *)m_pPed->GetRwObject());
+    RpHAnimHierarchy* pHierarchy = GetAnimHierarchyFromSkinClump((RpClump*)m_pPed->GetRwObject());
     int32 currNodeTag = effectorBoneTag;
 
     int32 boneId = RpHAnimIDGetIndex(pHierarchy, pivotBoneTag);
@@ -266,10 +261,10 @@ void IKChain_c::SetupBones(int32 effectorBoneTag, RwV3d effectorVec, int32 pivot
 
     while (currNodeTag != pivotBoneTag)
     {
-        BoneNode_c *pBoneNode = g_boneNodeMan.GetBoneNode();
+        BoneNode_c* pBoneNode = g_boneNodeMan.GetBoneNode();
 
         boneId = RpHAnimIDGetIndex(pHierarchy, currNodeTag);
-        RpHAnimBlendInterpFrame *pAnimKeyFrame = frameData[boneId].pStdKeyFrame;
+        RpHAnimBlendInterpFrame* pAnimKeyFrame = frameData[boneId].pStdKeyFrame;
         pBoneNode->Init(currNodeTag, pAnimKeyFrame);
 
         tempBoneNodes[m_numBoneNodes++] = pBoneNode;
@@ -277,25 +272,24 @@ void IKChain_c::SetupBones(int32 effectorBoneTag, RwV3d effectorVec, int32 pivot
         currNodeTag = BoneNodeManager_c::ms_boneInfos[BoneNode_c::GetIdFromBoneTag(currNodeTag)].parentBoneTag;
     }
 
-    m_ppBoneNodes = new BoneNode_c *[m_numBoneNodes];
+    m_ppBoneNodes = new BoneNode_c*[m_numBoneNodes];
 
     for (int32 i = 0; i < m_numBoneNodes; i++)
         m_ppBoneNodes[i] = tempBoneNodes[i];
 
     for (int32 i = 0; i < m_numBoneNodes; i++)
     {
-        int32 parentBoneTag =
-            BoneNodeManager_c::ms_boneInfos[BoneNode_c::GetIdFromBoneTag(m_ppBoneNodes[i]->m_boneTag)].parentBoneTag;
+        int32 parentBoneTag = BoneNodeManager_c::ms_boneInfos[BoneNode_c::GetIdFromBoneTag(m_ppBoneNodes[i]->m_boneTag)].parentBoneTag;
         if (parentBoneTag > -1)
         {
-            BoneNode_c *parentBoneNode = GetBoneNodeFromTag(parentBoneTag);
+            BoneNode_c* parentBoneNode = GetBoneNodeFromTag(parentBoneTag);
             if (parentBoneNode)
                 parentBoneNode->AddChild(m_ppBoneNodes[i]);
         }
     }
 }
 
-void IKChain_c::UpdateEntity(CEntity *pEntity)
+void IKChain_c::UpdateEntity(CEntity* pEntity)
 {
     m_pEntity = pEntity;
     if (pEntity)
@@ -332,7 +326,7 @@ bool8 IKChain_c::IsFacingTarget()
     return false;
 }
 
-bool8 IKChain_c::IsAtTarget(float range, float *dist)
+bool8 IKChain_c::IsAtTarget(float range, float* dist)
 {
     RwV3d effectorPos = m_ppBoneNodes[0]->m_wldMat.pos;
     RwV3d effectorToTargetVec;
@@ -351,13 +345,9 @@ bool8 IKChain_c::IsAtTarget(float range, float *dist)
 
 IKChainManager_c g_ikChainMan;
 
-IKChainManager_c::IKChainManager_c()
-{
-}
+IKChainManager_c::IKChainManager_c() {}
 
-IKChainManager_c::~IKChainManager_c()
-{
-}
+IKChainManager_c::~IKChainManager_c() {}
 
 bool8 IKChainManager_c::Init()
 {
@@ -369,12 +359,12 @@ bool8 IKChainManager_c::Init()
 
 void IKChainManager_c::Exit()
 {
-    IKChain_c *pIKChain = (IKChain_c *)m_ikChainList.GetHead();
+    IKChain_c* pIKChain = (IKChain_c*)m_ikChainList.GetHead();
 
     while (pIKChain)
     {
         pIKChain->Exit();
-        pIKChain = (IKChain_c *)m_ikChainList.GetNext(pIKChain);
+        pIKChain = (IKChain_c*)m_ikChainList.GetNext(pIKChain);
     }
 
     m_ikChainList.RemoveAll();
@@ -393,7 +383,7 @@ void IKChainManager_c::Update(float deltaTime)
     {
         CWorld::AdvanceCurrentScanCode();
 
-        IKChain_c *pIKChain = (IKChain_c *)m_ikChainList.GetHead();
+        IKChain_c* pIKChain = (IKChain_c*)m_ikChainList.GetHead();
         while (pIKChain)
         {
             if (i == pIKChain->m_slotId)
@@ -407,21 +397,19 @@ void IKChainManager_c::Update(float deltaTime)
                 pIKChain->Update(deltaTime);
             }
 
-            pIKChain = (IKChain_c *)m_ikChainList.GetNext(pIKChain);
+            pIKChain = (IKChain_c*)m_ikChainList.GetNext(pIKChain);
         }
     }
 }
 
-IKChain_c *IKChainManager_c::AddIKChain(char *idString, int32 slotId, CPed *pPed, int32 effectorBoneTag,
-                                        RwV3d effectorVec, int32 pivotBoneTag, CEntity *pEntity, int32 offsetBoneTag,
-                                        RwV3d offsetPos, float speed, int32 priority)
+IKChain_c* IKChainManager_c::AddIKChain(char* idString, int32 slotId, CPed* pPed, int32 effectorBoneTag, RwV3d effectorVec, int32 pivotBoneTag, CEntity* pEntity,
+                                        int32 offsetBoneTag, RwV3d offsetPos, float speed, int32 priority)
 {
-    IKChain_c *pIKChain = (IKChain_c *)m_ikChainPool.RemoveHead();
+    IKChain_c* pIKChain = (IKChain_c*)m_ikChainPool.RemoveHead();
 
     if (pIKChain)
     {
-        if (pIKChain->Init(idString, slotId, pPed, effectorBoneTag, effectorVec, pivotBoneTag, pEntity, offsetBoneTag,
-                           offsetPos, speed, priority))
+        if (pIKChain->Init(idString, slotId, pPed, effectorBoneTag, effectorVec, pivotBoneTag, pEntity, offsetBoneTag, offsetPos, speed, priority))
         {
             m_ikChainList.AddItem(pIKChain);
             return pIKChain;
@@ -433,14 +421,14 @@ IKChain_c *IKChainManager_c::AddIKChain(char *idString, int32 slotId, CPed *pPed
     return NULL;
 }
 
-void IKChainManager_c::RemoveIKChain(IKChain_c *pIKChain)
+void IKChainManager_c::RemoveIKChain(IKChain_c* pIKChain)
 {
     pIKChain->Exit();
     m_ikChainList.RemoveItem(pIKChain);
     m_ikChainPool.AddItem(pIKChain);
 }
 
-bool8 IKChainManager_c::CanAccept(CPed *pPed, float range)
+bool8 IKChainManager_c::CanAccept(CPed* pPed, float range)
 {
     if (!pPed->GetRwMatrix())
         return false;
@@ -459,7 +447,7 @@ bool8 IKChainManager_c::CanAccept(CPed *pPed, float range)
     return true;
 }
 
-bool8 IKChainManager_c::CanAcceptLookAt(CPed *pPed)
+bool8 IKChainManager_c::CanAcceptLookAt(CPed* pPed)
 {
     if (!CanAccept(pPed, 20.0f))
         return false;
@@ -474,25 +462,24 @@ bool8 IKChainManager_c::CanAcceptLookAt(CPed *pPed)
     if (pPed->m_ik.IsFlagSet(0x10))
         return false;
 
-    if (RpAnimBlendClumpGetAssociation((RpClump *)pPed->m_pRwObject, ANIM_GANG_DRINK))
+    if (RpAnimBlendClumpGetAssociation((RpClump*)pPed->m_pRwObject, ANIM_GANG_DRINK))
         return false;
 
-    if (RpAnimBlendClumpGetAssociation((RpClump *)pPed->m_pRwObject, ANIM_GANG_SMOKE))
+    if (RpAnimBlendClumpGetAssociation((RpClump*)pPed->m_pRwObject, ANIM_GANG_SMOKE))
         return false;
 
-    if (RpAnimBlendClumpGetAssociation((RpClump *)pPed->m_pRwObject, ANIM_GANG_DRINK_FAT))
+    if (RpAnimBlendClumpGetAssociation((RpClump*)pPed->m_pRwObject, ANIM_GANG_DRINK_FAT))
         return false;
 
-    if (RpAnimBlendClumpGetAssociation((RpClump *)pPed->m_pRwObject, ANIM_GANG_SMOKE_FAT))
+    if (RpAnimBlendClumpGetAssociation((RpClump*)pPed->m_pRwObject, ANIM_GANG_SMOKE_FAT))
         return false;
 
     return true;
 }
 
 // PC tests its bTestReturnFromLookAt global only for a call that isn't from a script
-void IKChainManager_c::LookAt(char *idString, CPed *pPed, CEntity *pEntity, int32 time, int32 offsetBoneTag,
-                              RwV3d *pOffsetPos, bool8 useTorso, float speed, int32 blendTime, int32 priority,
-                              bool8 fromScript)
+void IKChainManager_c::LookAt(char* idString, CPed* pPed, CEntity* pEntity, int32 time, int32 offsetBoneTag, RwV3d* pOffsetPos, bool8 useTorso, float speed, int32 blendTime,
+                              int32 priority, bool8 fromScript)
 {
     // Android's local; PC reads it from memory, and the original's .bss has it in a section of its own at c1542c,
     // ahead of the file's (whose g_ikChainMan then falls 8-aligned), as a function's static is
@@ -505,11 +492,11 @@ void IKChainManager_c::LookAt(char *idString, CPed *pPed, CEntity *pEntity, int3
             return;
     }
 
-    CTaskSimpleIKManager *pIKManagerTask = (CTaskSimpleIKManager *)pPed->GetPedIntelligence()->GetTaskSecondaryIK();
+    CTaskSimpleIKManager* pIKManagerTask = (CTaskSimpleIKManager*)pPed->GetPedIntelligence()->GetTaskSecondaryIK();
     if (!pIKManagerTask)
     {
         pPed->GetPedIntelligence()->AddTaskSecondaryIK(new CTaskSimpleIKManager());
-        pIKManagerTask = (CTaskSimpleIKManager *)pPed->GetPedIntelligence()->GetTaskSecondaryIK();
+        pIKManagerTask = (CTaskSimpleIKManager*)pPed->GetPedIntelligence()->GetTaskSecondaryIK();
     }
 
     RwV3d offsetPos;
@@ -519,7 +506,7 @@ void IKChainManager_c::LookAt(char *idString, CPed *pPed, CEntity *pEntity, int3
     if (pOffsetPos)
         offsetPos = *pOffsetPos;
 
-    CTaskSimpleIKLookAt *pTaskIKLookAt = (CTaskSimpleIKLookAt *)pIKManagerTask->GetTaskAtSlot(IK_SLOT_LOOK_AT);
+    CTaskSimpleIKLookAt* pTaskIKLookAt = (CTaskSimpleIKLookAt*)pIKManagerTask->GetTaskAtSlot(IK_SLOT_LOOK_AT);
     if (pTaskIKLookAt)
     {
         if (priority < pTaskIKLookAt->m_priority)
@@ -534,39 +521,37 @@ void IKChainManager_c::LookAt(char *idString, CPed *pPed, CEntity *pEntity, int3
             AbortLookAt(pPed);
             return;
         }
-        pTaskIKLookAt->UpdateLookAtInfo(idString, pPed, pEntity, time, offsetBoneTag, offsetPos, useTorso, speed,
-                                        blendTime, priority);
+        pTaskIKLookAt->UpdateLookAtInfo(idString, pPed, pEntity, time, offsetBoneTag, offsetPos, useTorso, speed, blendTime, priority);
     }
     else
     {
-        pTaskIKLookAt = new CTaskSimpleIKLookAt(idString, pEntity, time, offsetBoneTag, offsetPos, useTorso, speed,
-                                                blendTime, priority);
+        pTaskIKLookAt = new CTaskSimpleIKLookAt(idString, pEntity, time, offsetBoneTag, offsetPos, useTorso, speed, blendTime, priority);
         pIKManagerTask->AddIKChainTask(pTaskIKLookAt, IK_SLOT_LOOK_AT);
     }
 }
 
-bool8 IKChainManager_c::IsLooking(CPed *pPed)
+bool8 IKChainManager_c::IsLooking(CPed* pPed)
 {
-    CTaskSimpleIKManager *pIKManagerTask = (CTaskSimpleIKManager *)pPed->GetPedIntelligence()->GetTaskSecondaryIK();
-    CTaskSimpleIKLookAt *pTaskIKLookAt;
+    CTaskSimpleIKManager* pIKManagerTask = (CTaskSimpleIKManager*)pPed->GetPedIntelligence()->GetTaskSecondaryIK();
+    CTaskSimpleIKLookAt* pTaskIKLookAt;
 
     if (!pIKManagerTask)
         return false;
 
-    pTaskIKLookAt = (CTaskSimpleIKLookAt *)pIKManagerTask->GetTaskAtSlot(IK_SLOT_LOOK_AT);
+    pTaskIKLookAt = (CTaskSimpleIKLookAt*)pIKManagerTask->GetTaskAtSlot(IK_SLOT_LOOK_AT);
     if (pTaskIKLookAt)
         return true;
     return false;
 }
 
-CEntity *IKChainManager_c::GetLookAtEntity(CPed *pPed)
+CEntity* IKChainManager_c::GetLookAtEntity(CPed* pPed)
 {
-    CTaskSimpleIKManager *pIKManagerTask = (CTaskSimpleIKManager *)pPed->GetPedIntelligence()->GetTaskSecondaryIK();
+    CTaskSimpleIKManager* pIKManagerTask = (CTaskSimpleIKManager*)pPed->GetPedIntelligence()->GetTaskSecondaryIK();
 
     if (pIKManagerTask == NULL)
         return NULL;
 
-    CTaskSimpleIKLookAt *pTaskIKLookAt = (CTaskSimpleIKLookAt *)pIKManagerTask->GetTaskAtSlot(IK_SLOT_LOOK_AT);
+    CTaskSimpleIKLookAt* pTaskIKLookAt = (CTaskSimpleIKLookAt*)pIKManagerTask->GetTaskAtSlot(IK_SLOT_LOOK_AT);
     if (pTaskIKLookAt)
     {
         return pTaskIKLookAt->GetLookAtEntity();
@@ -575,9 +560,9 @@ CEntity *IKChainManager_c::GetLookAtEntity(CPed *pPed)
     return NULL;
 }
 
-void IKChainManager_c::GetLookAtOffset(CPed *pPed, CVector *pOffset)
+void IKChainManager_c::GetLookAtOffset(CPed* pPed, CVector* pOffset)
 {
-    CTaskSimpleIKManager *pIKManagerTask = (CTaskSimpleIKManager *)pPed->GetPedIntelligence()->GetTaskSecondaryIK();
+    CTaskSimpleIKManager* pIKManagerTask = (CTaskSimpleIKManager*)pPed->GetPedIntelligence()->GetTaskSecondaryIK();
 
     if (!pIKManagerTask)
     {
@@ -585,7 +570,7 @@ void IKChainManager_c::GetLookAtOffset(CPed *pPed, CVector *pOffset)
     }
     else
     {
-        CTaskSimpleIKLookAt *pTaskIKLookAt = (CTaskSimpleIKLookAt *)pIKManagerTask->GetTaskAtSlot(IK_SLOT_LOOK_AT);
+        CTaskSimpleIKLookAt* pTaskIKLookAt = (CTaskSimpleIKLookAt*)pIKManagerTask->GetTaskAtSlot(IK_SLOT_LOOK_AT);
         if (pTaskIKLookAt)
         {
             *pOffset = pTaskIKLookAt->GetLookAtOffset();
@@ -597,26 +582,25 @@ void IKChainManager_c::GetLookAtOffset(CPed *pPed, CVector *pOffset)
     }
 }
 
-void IKChainManager_c::AbortLookAt(CPed *pPed, int32 blendTime)
+void IKChainManager_c::AbortLookAt(CPed* pPed, int32 blendTime)
 {
-    CTaskSimpleIKManager *pIKManagerTask = (CTaskSimpleIKManager *)pPed->GetPedIntelligence()->GetTaskSecondaryIK();
-    CTaskSimpleIKLookAt *pTaskIKLookAt = (CTaskSimpleIKLookAt *)pIKManagerTask->GetTaskAtSlot(IK_SLOT_LOOK_AT);
+    CTaskSimpleIKManager* pIKManagerTask = (CTaskSimpleIKManager*)pPed->GetPedIntelligence()->GetTaskSecondaryIK();
+    CTaskSimpleIKLookAt* pTaskIKLookAt = (CTaskSimpleIKLookAt*)pIKManagerTask->GetTaskAtSlot(IK_SLOT_LOOK_AT);
 
     if (pTaskIKLookAt)
         pTaskIKLookAt->BlendOut(blendTime);
 }
 
-void IKChainManager_c::PointArm(char *idString, int32 armId, CPed *pPed, CEntity *pEntity, int32 offsetBoneTag,
-                                RwV3d *pOffsetPos, float speed, int32 blendTime, float cullDist)
+void IKChainManager_c::PointArm(char* idString, int32 armId, CPed* pPed, CEntity* pEntity, int32 offsetBoneTag, RwV3d* pOffsetPos, float speed, int32 blendTime, float cullDist)
 {
     if (!CanAccept(pPed, cullDist))
         return;
 
-    CTaskSimpleIKManager *pIKManagerTask = (CTaskSimpleIKManager *)pPed->GetPedIntelligence()->GetTaskSecondaryIK();
+    CTaskSimpleIKManager* pIKManagerTask = (CTaskSimpleIKManager*)pPed->GetPedIntelligence()->GetTaskSecondaryIK();
     if (!pIKManagerTask)
     {
         pPed->GetPedIntelligence()->AddTaskSecondaryIK(new CTaskSimpleIKManager());
-        pIKManagerTask = (CTaskSimpleIKManager *)pPed->GetPedIntelligence()->GetTaskSecondaryIK();
+        pIKManagerTask = (CTaskSimpleIKManager*)pPed->GetPedIntelligence()->GetTaskSecondaryIK();
     }
 
     RwV3d offsetPos;
@@ -626,8 +610,7 @@ void IKChainManager_c::PointArm(char *idString, int32 armId, CPed *pPed, CEntity
     if (pOffsetPos)
         offsetPos = *pOffsetPos;
 
-    CTaskSimpleIKPointArm *pTaskIKArm =
-        (CTaskSimpleIKPointArm *)pIKManagerTask->GetTaskAtSlot(armId + IK_SLOT_POINT_ARM);
+    CTaskSimpleIKPointArm* pTaskIKArm = (CTaskSimpleIKPointArm*)pIKManagerTask->GetTaskAtSlot(armId + IK_SLOT_POINT_ARM);
     if (pTaskIKArm)
     {
         pTaskIKArm->UpdatePointArmInfo(idString, pEntity, offsetBoneTag, offsetPos, speed, blendTime);
@@ -639,36 +622,34 @@ void IKChainManager_c::PointArm(char *idString, int32 armId, CPed *pPed, CEntity
     }
 }
 
-bool8 IKChainManager_c::IsArmPointing(int32 armId, CPed *pPed)
+bool8 IKChainManager_c::IsArmPointing(int32 armId, CPed* pPed)
 {
-    CTaskSimpleIKManager *pIKManagerTask = (CTaskSimpleIKManager *)pPed->GetPedIntelligence()->GetTaskSecondaryIK();
+    CTaskSimpleIKManager* pIKManagerTask = (CTaskSimpleIKManager*)pPed->GetPedIntelligence()->GetTaskSecondaryIK();
 
     if (!pIKManagerTask)
         return false;
 
-    CTaskSimpleIKPointArm *pTaskIKArm =
-        (CTaskSimpleIKPointArm *)pIKManagerTask->GetTaskAtSlot(armId + IK_SLOT_POINT_ARM);
+    CTaskSimpleIKPointArm* pTaskIKArm = (CTaskSimpleIKPointArm*)pIKManagerTask->GetTaskAtSlot(armId + IK_SLOT_POINT_ARM);
     return pTaskIKArm != NULL;
 }
 
-void IKChainManager_c::AbortPointArm(int32 armId, CPed *pPed, int32 blendTime)
+void IKChainManager_c::AbortPointArm(int32 armId, CPed* pPed, int32 blendTime)
 {
-    CTaskSimpleIKManager *pIKManagerTask = (CTaskSimpleIKManager *)pPed->GetPedIntelligence()->GetTaskSecondaryIK();
-    CTaskSimpleIKPointArm *pTaskIKArm =
-        (CTaskSimpleIKPointArm *)pIKManagerTask->GetTaskAtSlot(armId + IK_SLOT_POINT_ARM);
+    CTaskSimpleIKManager* pIKManagerTask = (CTaskSimpleIKManager*)pPed->GetPedIntelligence()->GetTaskSecondaryIK();
+    CTaskSimpleIKPointArm* pTaskIKArm = (CTaskSimpleIKPointArm*)pIKManagerTask->GetTaskAtSlot(armId + IK_SLOT_POINT_ARM);
 
     if (pTaskIKArm)
         pTaskIKArm->BlendOut(blendTime);
 }
 
-bool8 IKChainManager_c::IsFacingTarget(CPed *pPed, int32 slotId)
+bool8 IKChainManager_c::IsFacingTarget(CPed* pPed, int32 slotId)
 {
-    CTaskSimpleIKManager *pIKManagerTask = (CTaskSimpleIKManager *)pPed->GetPedIntelligence()->GetTaskSecondaryIK();
+    CTaskSimpleIKManager* pIKManagerTask = (CTaskSimpleIKManager*)pPed->GetPedIntelligence()->GetTaskSecondaryIK();
 
     if (pIKManagerTask == NULL)
         return false;
 
-    CTaskSimpleIKChain *pTaskIKChain = pIKManagerTask->GetTaskAtSlot(slotId);
+    CTaskSimpleIKChain* pTaskIKChain = pIKManagerTask->GetTaskAtSlot(slotId);
     if (pTaskIKChain)
     {
         return pTaskIKChain->GetIKChain()->IsFacingTarget();

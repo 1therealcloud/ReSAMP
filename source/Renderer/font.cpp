@@ -1,24 +1,24 @@
 #include "font.h"
 
-#include <rwcore.h>
-#include <stdio.h>
-#include <string.h>
-
-#include "sprite2d.h"
-#include "../Scripts/ScriptState.h"
-#include "../FrontEnd/hud_colour.h"
+#include "../Core/Camera.h"
+#include "../Core/Debug.h"
 #include "../Core/FileLoader.h"
 #include "../Core/FileMgr.h"
 #include "../FrontEnd/Frontend.h"
+#include "../FrontEnd/hud_colour.h"
 #include "../Maths/Rect.h"
 #include "../RwStuff/TxdStore.h"
-#include "../skeleton/skeleton.h"
+#include "../Scripts/ScriptState.h"
 #include "../Text/messages.h"
 #include "../Text/text.h"
-#include "../Core/Camera.h"
-#include "../Core/Debug.h"
-
+#include "../skeleton/skeleton.h"
 #include "Sprite.h"
+#include "sprite2d.h"
+
+#include <rwcore.h>
+
+#include <stdio.h>
+#include <string.h>
 
 bool8 CFont::NewLine;
 uint8 CFont::PS2Symbol;
@@ -30,20 +30,16 @@ CFontSize CFont::Size[NUM_FONT_TEXTURES];
 
 // entry 0x30 is 0
 extern "C" UInt16 foreign_table[128] = {
-    0,    0,    0,    0,    0,    0, 0,    0,    0,    0,    0,    0,    0,    0,    0,    0,
-    0,    0,    0,    0,    0,    0, 0,    0,    0,    0,    0,    0,    0,    0,    0,    0,
-    0,    0xb0, 0,    0,    0,    0, 0,    0,    0,    0,    0,    0,    0,    0,    0,    0,
-    0,    0,    0,    0,    0xb1, 0, 0,    0,    0,    0,    0x5f, 0,    0,    0,    0,    0xaf,
-    0x80, 0x81, 0x82, 0,    0x83, 0, 0x84, 0x85, 0x86, 0x87, 0x88, 0x89, 0x8a, 0x8b, 0x8c, 0x8d,
-    0,    0xad, 0x8e, 0x8f, 0x90, 0, 0x91, 0,    0,    0x92, 0x93, 0x94, 0x95, 0,    0,    0x96,
-    0x97, 0x98, 0x99, 0,    0x9a, 0, 0x9b, 0x9c, 0x9d, 0x9e, 0x9f, 0xa0, 0xa1, 0xa2, 0xa3, 0xa4,
-    0,    0xae, 0xa5, 0xa6, 0xa7, 0, 0xa8, 0,    0,    0xa9, 0xaa, 0xab, 0xac, 0,    0,    0,
+    0,    0,    0,    0, 0,    0, 0,    0,    0,    0,    0,    0,    0,    0,    0,    0,    0, 0,    0,    0,    0,    0, 0,    0, 0, 0,    0,    0,    0,    0, 0, 0,
+    0,    0xb0, 0,    0, 0,    0, 0,    0,    0,    0,    0,    0,    0,    0,    0,    0,    0, 0,    0,    0,    0xb1, 0, 0,    0, 0, 0,    0x5f, 0,    0,    0, 0, 0xaf,
+    0x80, 0x81, 0x82, 0, 0x83, 0, 0x84, 0x85, 0x86, 0x87, 0x88, 0x89, 0x8a, 0x8b, 0x8c, 0x8d, 0, 0xad, 0x8e, 0x8f, 0x90, 0, 0x91, 0, 0, 0x92, 0x93, 0x94, 0x95, 0, 0, 0x96,
+    0x97, 0x98, 0x99, 0, 0x9a, 0, 0x9b, 0x9c, 0x9d, 0x9e, 0x9f, 0xa0, 0xa1, 0xa2, 0xa3, 0xa4, 0, 0xae, 0xa5, 0xa6, 0xa7, 0, 0xa8, 0, 0, 0xa9, 0xaa, 0xab, 0xac, 0, 0, 0,
 };
 
 static char fontBuffer[FONT_BUFFER_SIZE];
-static char *pFontBufferPosn;
+static char* pFontBufferPosn;
 
-void AsciiToGxtChar(const Char *aStr, char *pOutput)
+void AsciiToGxtChar(const Char* aStr, char* pOutput)
 {
     if (!pOutput)
         return;
@@ -58,11 +54,11 @@ void AsciiToGxtChar(const Char *aStr, char *pOutput)
     *pOutput = 0;
 }
 
-char *GxtCharStrcat(char *Base, char *Tail)
+char* GxtCharStrcat(char* Base, char* Tail)
 {
-    char *base = Base;
-    char *tail = Tail;
-    char *ptr = base;
+    char* base = Base;
+    char* tail = Tail;
+    char* ptr = base;
     while (*ptr)
         ptr++;
     while (*tail)
@@ -71,17 +67,17 @@ char *GxtCharStrcat(char *Base, char *Tail)
     return Base;
 }
 
-char *GxtCharStrcpy(char *Dest, const char *Src)
+char* GxtCharStrcpy(char* Dest, const char* Src)
 {
-    char *dest = Dest;
-    const char *src = Src;
+    char* dest = Dest;
+    const char* src = Src;
     while (*src)
         *dest++ = *src++;
     *dest = 0;
     return Dest;
 }
 
-uint32 GxtCharStrlen(const char *str)
+uint32 GxtCharStrlen(const char* str)
 {
     uint32 i = 0;
     while (*str)
@@ -92,11 +88,11 @@ uint32 GxtCharStrlen(const char *str)
     return i;
 }
 
-char *GxtCharOvrStr(char *Base, char *Tail, int place)
+char* GxtCharOvrStr(char* Base, char* Tail, int place)
 {
-    char *base = Base;
-    char *tail = Tail;
-    char *ptr = base;
+    char* base = Base;
+    char* tail = Tail;
+    char* ptr = base;
     int count;
     for (count = 0; count < place; count++)
         ptr++;
@@ -106,10 +102,10 @@ char *GxtCharOvrStr(char *Base, char *Tail, int place)
     return Base;
 }
 
-char *GxtCharMakeUpperCase(char *Dest, const char *Src)
+char* GxtCharMakeUpperCase(char* Dest, const char* Src)
 {
-    char *dest = Dest;
-    char *src = (char *)Src;
+    char* dest = Dest;
+    char* src = (char*)Src;
     while (*src)
     {
         if (*src >= 'a' && *src <= 'z')
@@ -123,7 +119,7 @@ char *GxtCharMakeUpperCase(char *Dest, const char *Src)
     return Dest;
 }
 
-void MakeUpperCase(char *pString)
+void MakeUpperCase(char* pString)
 {
     while (*pString)
     {
@@ -133,7 +129,7 @@ void MakeUpperCase(char *pString)
     }
 }
 
-void MakeLowerCase(char *pString)
+void MakeLowerCase(char* pString)
 {
     while (*pString)
     {
@@ -170,18 +166,18 @@ float CFont::GetCharacterSizeFromScript(uint8 Character)
     edge = CScriptState::IntroTextLines[CScriptState::NumberOfIntroTextLinesThisFrame].ScriptTextEdge;
     switch (CScriptState::IntroTextLines[CScriptState::NumberOfIntroTextLinesThisFrame].ScriptTextFontStyle)
     {
-    case FO_FONT_STYLE_HEADING:
-        new_font = FO_FONT_STYLE_STANDARD;
-        extrafont = SUBFONT_STANDARD;
-        break;
-    case FO_FONT_STYLE_SPACEAGE:
-        new_font = FO_FONT_STYLE_BANK;
-        extrafont = SUBFONT_LETTERS_ONLY;
-        break;
-    default:
-        new_font = CScriptState::IntroTextLines[CScriptState::NumberOfIntroTextLinesThisFrame].ScriptTextFontStyle;
-        extrafont = SUBFONT_NOT_USED;
-        break;
+        case FO_FONT_STYLE_HEADING:
+            new_font = FO_FONT_STYLE_STANDARD;
+            extrafont = SUBFONT_STANDARD;
+            break;
+        case FO_FONT_STYLE_SPACEAGE:
+            new_font = FO_FONT_STYLE_BANK;
+            extrafont = SUBFONT_LETTERS_ONLY;
+            break;
+        default:
+            new_font = CScriptState::IntroTextLines[CScriptState::NumberOfIntroTextLinesThisFrame].ScriptTextFontStyle;
+            extrafont = SUBFONT_NOT_USED;
+            break;
     }
 
     if (extrafont)
@@ -218,7 +214,7 @@ void CFont::LoadFontValues()
     char title[32];
     uint8 font_number_in_use = 0;
     int32 num[8];
-    char *pLine;
+    char* pLine;
 
     CFileMgr::SetDir("");
     s_native fid = CFileMgr::OpenFile("DATA\\FONTS.DAT", "rb");
@@ -252,8 +248,7 @@ void CFont::LoadFontValues()
             for (uint16 char_num = 0; char_num < FONT_NUM_PROP_CHARACTERS; char_num += 8)
             {
                 pLine = CFileLoader::LoadLine(fid);
-                sscanf(pLine, "%d  %d  %d  %d  %d  %d  %d  %d", &num[0], &num[1], &num[2], &num[3], &num[4], &num[5],
-                       &num[6], &num[7]);
+                sscanf(pLine, "%d  %d  %d  %d  %d  %d  %d  %d", &num[0], &num[1], &num[2], &num[3], &num[4], &num[5], &num[6], &num[7]);
                 for (uint8 c = 0; c < 8; c++)
                     Size[font_number_in_use].x[char_num + c] = num[c];
             }
@@ -340,28 +335,22 @@ void CFont::PrintChar(float x, float y, uint8 Character)
             {
                 if (Character >= 192)
                 {
-                    CRect rect(x, y, x + RenderState.ScaleX * FONT_GLYPH_SIZE,
-                               y + HALF_GLYPH_HEIGHT(RenderState.ScaleY, FONT_GLYPH_SIZE));
-                    CSprite2d::AddToBuffer(rect, RenderState.Colour, Texx, Texy + 0.0021f, Texx + 0.0625f - 0.001f,
-                                           Texy + 0.0021f, Texx, Texy + 0.078125f - 0.016f, Texx + 0.0625f - 0.001f,
-                                           Texy + 0.078125f - 0.015f);
+                    CRect rect(x, y, x + RenderState.ScaleX * FONT_GLYPH_SIZE, y + HALF_GLYPH_HEIGHT(RenderState.ScaleY, FONT_GLYPH_SIZE));
+                    CSprite2d::AddToBuffer(rect, RenderState.Colour, Texx, Texy + 0.0021f, Texx + 0.0625f - 0.001f, Texy + 0.0021f, Texx, Texy + 0.078125f - 0.016f,
+                                           Texx + 0.0625f - 0.001f, Texy + 0.078125f - 0.015f);
                 }
                 else
                 {
-                    CRect rect(x, y, x + RenderState.ScaleX * FONT_GLYPH_SIZE,
-                               y + HALF_GLYPH_HEIGHT(RenderState.ScaleY, FONT_TALL_GLYPH_HEIGHT));
-                    CSprite2d::AddToBuffer(rect, RenderState.Colour, Texx, Texy + 0.0021f, Texx + 0.0625f - 0.001f,
-                                           Texy + 0.0021f, Texx, Texy + 0.078125f - 0.0021f, Texx + 0.0625f - 0.001f,
-                                           Texy + 0.078125f - 0.0021f);
+                    CRect rect(x, y, x + RenderState.ScaleX * FONT_GLYPH_SIZE, y + HALF_GLYPH_HEIGHT(RenderState.ScaleY, FONT_TALL_GLYPH_HEIGHT));
+                    CSprite2d::AddToBuffer(rect, RenderState.Colour, Texx, Texy + 0.0021f, Texx + 0.0625f - 0.001f, Texy + 0.0021f, Texx, Texy + 0.078125f - 0.0021f,
+                                           Texx + 0.0625f - 0.001f, Texy + 0.078125f - 0.0021f);
                 }
             }
             else if (!CharacterIsSpace)
             {
-                CRect rect(x, y + 0.015f, x + RenderState.ScaleX * FONT_GLYPH_SIZE,
-                           y + 0.015f + HALF_GLYPH_HEIGHT(RenderState.ScaleY, FONT_TALL_GLYPH_HEIGHT));
-                CSprite2d::AddToBuffer(rect, RenderState.Colour, Texx, Texy + 0.00055f, Texx + 0.0625f - 0.001f,
-                                       Texy + 0.0021f + 0.01f, Texx, Texy + 0.078125f - 0.009f, Texx + 0.0625f - 0.001f,
-                                       Texy + 0.078125f - 0.0021f + 0.01f);
+                CRect rect(x, y + 0.015f, x + RenderState.ScaleX * FONT_GLYPH_SIZE, y + 0.015f + HALF_GLYPH_HEIGHT(RenderState.ScaleY, FONT_TALL_GLYPH_HEIGHT));
+                CSprite2d::AddToBuffer(rect, RenderState.Colour, Texx, Texy + 0.00055f, Texx + 0.0625f - 0.001f, Texy + 0.0021f + 0.01f, Texx, Texy + 0.078125f - 0.009f,
+                                       Texx + 0.0625f - 0.001f, Texy + 0.078125f - 0.0021f + 0.01f);
             }
         }
         else
@@ -369,10 +358,9 @@ void CFont::PrintChar(float x, float y, uint8 Character)
             Texy = Texy / 16.0f;
             if (!CharacterIsSpace)
             {
-                CRect rect(x, y, x + Width * (RenderState.ScaleX * FONT_GLYPH_SIZE),
-                           y + HALF_GLYPH_HEIGHT(RenderState.ScaleY, FONT_GLYPH_SIZE));
-                CSprite2d::AddToBuffer(rect, RenderState.Colour, Texx, Texy, Texx + Width / 16.0f, Texy, Texx,
-                                       Texy + 0.0625f, Texx + Width / 16.0f - 0.0001f, Texy + 0.0625f - 0.0001f);
+                CRect rect(x, y, x + Width * (RenderState.ScaleX * FONT_GLYPH_SIZE), y + HALF_GLYPH_HEIGHT(RenderState.ScaleY, FONT_GLYPH_SIZE));
+                CSprite2d::AddToBuffer(rect, RenderState.Colour, Texx, Texy, Texx + Width / 16.0f, Texy, Texx, Texy + 0.0625f, Texx + Width / 16.0f - 0.0001f,
+                                       Texy + 0.0625f - 0.0001f);
             }
         }
     }
@@ -391,10 +379,10 @@ void CFont::RenderFontBuffer()
 
     Sprite[RenderState.Style].SetRenderState();
 
-    RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void *)TRUE);
+    RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void*)TRUE);
 
-    char *pBufferPosn = fontBuffer;
-    RenderState = *(CFontRenderState *)pBufferPosn;
+    char* pBufferPosn = fontBuffer;
+    RenderState = *(CFontRenderState*)pBufferPosn;
 
     float x = RenderState.x;
     float y = RenderState.y;
@@ -414,7 +402,7 @@ void CFont::RenderFontBuffer()
             if (pBufferPosn >= pFontBufferPosn)
                 break;
 
-            RenderState = *(CFontRenderState *)pBufferPosn;
+            RenderState = *(CFontRenderState*)pBufferPosn;
 
             x = RenderState.x;
             y = RenderState.y;
@@ -477,7 +465,7 @@ void CFont::RenderFontBuffer()
 
 // Every screen-scaled offset is skeleton.h's SCREEN_SCALE_X / SCREEN_SCALE_Y, bracketed whole as the macro expands:
 // without the outer brackets the fifth edge call loads RsGlobal.screenWidth after reloading y
-void CFont::RenderString(float x, float y, char *pCharacterStart, char *pCharacterEnd, float PixelsToAdd)
+void CFont::RenderString(float x, float y, char* pCharacterStart, char* pCharacterEnd, float PixelsToAdd)
 {
     CRGBA ColourInUse = Details.Color;
 
@@ -503,8 +491,7 @@ void CFont::RenderString(float x, float y, char *pCharacterStart, char *pCharact
             Details.SlopeRefY += SCREEN_SCALE_Y(dropAmount);
         }
 
-        RenderString(x + SCREEN_SCALE_X(dropAmount),
-                     y + SCREEN_SCALE_Y(dropAmount), pCharacterStart, pCharacterEnd, PixelsToAdd);
+        RenderString(x + SCREEN_SCALE_X(dropAmount), y + SCREEN_SCALE_Y(dropAmount), pCharacterStart, pCharacterEnd, PixelsToAdd);
 
         Details.Color = colour;
         Details.DropAmount = dropAmount;
@@ -526,23 +513,15 @@ void CFont::RenderString(float x, float y, char *pCharacterStart, char *pCharact
             Details.SlopeRefY += SCREEN_SCALE_Y(edgeAmount);
         }
 
-        RenderString(x + SCREEN_SCALE_X(edgeAmount),
-                     y - SCREEN_SCALE_Y(edgeAmount), pCharacterStart, pCharacterEnd, PixelsToAdd);
-        RenderString(x - SCREEN_SCALE_X(edgeAmount),
-                     y - SCREEN_SCALE_Y(edgeAmount), pCharacterStart, pCharacterEnd, PixelsToAdd);
-        RenderString(x + SCREEN_SCALE_X(edgeAmount),
-                     y + SCREEN_SCALE_Y(edgeAmount), pCharacterStart, pCharacterEnd, PixelsToAdd);
-        RenderString(x - SCREEN_SCALE_X(edgeAmount),
-                     y + SCREEN_SCALE_Y(edgeAmount), pCharacterStart, pCharacterEnd, PixelsToAdd);
+        RenderString(x + SCREEN_SCALE_X(edgeAmount), y - SCREEN_SCALE_Y(edgeAmount), pCharacterStart, pCharacterEnd, PixelsToAdd);
+        RenderString(x - SCREEN_SCALE_X(edgeAmount), y - SCREEN_SCALE_Y(edgeAmount), pCharacterStart, pCharacterEnd, PixelsToAdd);
+        RenderString(x + SCREEN_SCALE_X(edgeAmount), y + SCREEN_SCALE_Y(edgeAmount), pCharacterStart, pCharacterEnd, PixelsToAdd);
+        RenderString(x - SCREEN_SCALE_X(edgeAmount), y + SCREEN_SCALE_Y(edgeAmount), pCharacterStart, pCharacterEnd, PixelsToAdd);
 
-        RenderString(x + SCREEN_SCALE_X(edgeAmount), y, pCharacterStart, pCharacterEnd,
-                     PixelsToAdd);
-        RenderString(x - SCREEN_SCALE_X(edgeAmount), y, pCharacterStart, pCharacterEnd,
-                     PixelsToAdd);
-        RenderString(x, y + SCREEN_SCALE_Y(edgeAmount), pCharacterStart, pCharacterEnd,
-                     PixelsToAdd);
-        RenderString(x, y - SCREEN_SCALE_Y(edgeAmount), pCharacterStart, pCharacterEnd,
-                     PixelsToAdd);
+        RenderString(x + SCREEN_SCALE_X(edgeAmount), y, pCharacterStart, pCharacterEnd, PixelsToAdd);
+        RenderString(x - SCREEN_SCALE_X(edgeAmount), y, pCharacterStart, pCharacterEnd, PixelsToAdd);
+        RenderString(x, y + SCREEN_SCALE_Y(edgeAmount), pCharacterStart, pCharacterEnd, PixelsToAdd);
+        RenderString(x, y - SCREEN_SCALE_Y(edgeAmount), pCharacterStart, pCharacterEnd, PixelsToAdd);
 
         Details.Color = colour;
         Details.EdgeAmount = edgeAmount;
@@ -553,7 +532,7 @@ void CFont::RenderString(float x, float y, char *pCharacterStart, char *pCharact
     if (pFontBufferPosn >= &fontBuffer[FONT_BUFFER_SIZE] - (pCharacterEnd - pCharacterStart + 52))
         RenderFontBuffer();
 
-    CFontRenderState *pFontRenderState = (CFontRenderState *)pFontBufferPosn;
+    CFontRenderState* pFontRenderState = (CFontRenderState*)pFontBufferPosn;
     pFontRenderState->x = x;
     pFontRenderState->y = y;
     pFontRenderState->ScaleX = Details.ScaleX;
@@ -569,14 +548,14 @@ void CFont::RenderString(float x, float y, char *pCharacterStart, char *pCharact
     pFontRenderState->Shadow = Details.Shadow;
     pFontRenderState->EdgeAmount = Details.EdgeSpace;
 
-    pFontBufferPosn = (char *)((CFontRenderState *)pFontBufferPosn + 1);
+    pFontBufferPosn = (char*)((CFontRenderState*)pFontBufferPosn + 1);
 
     while (pCharacterStart < pCharacterEnd)
     {
         if (*pCharacterStart == '~')
         {
             CRGBA colour = Details.Color;
-            const char *pTokenEnd = ParseToken(pCharacterStart, colour, RenderState.Shadow, NULL);
+            const char* pTokenEnd = ParseToken(pCharacterStart, colour, RenderState.Shadow, NULL);
 
             if (!Details.Shadow && !PS2Symbol)
             {
@@ -604,7 +583,7 @@ void CFont::RenderString(float x, float y, char *pCharacterStart, char *pCharact
         Details.Color = ColourInUse;
 }
 
-void CFont::PrintStringFromBottom(float x, float Bottomy, char *pCharacters)
+void CFont::PrintStringFromBottom(float x, float Bottomy, char* pCharacters)
 {
     Int16 NumberLines;
 
@@ -618,7 +597,7 @@ void CFont::PrintStringFromBottom(float x, float Bottomy, char *pCharacters)
     PrintString(x, Bottomy, pCharacters);
 }
 
-void CFont::PrintString(float x, float y, char *pCharacters)
+void CFont::PrintString(float x, float y, char* pCharacters)
 {
     if (*pCharacters != '*' && *pCharacters != '\0')
     {
@@ -650,25 +629,25 @@ void CFont::PrintString(float x, float y, char *pCharacters)
     }
 }
 
-Int16 CFont::GetNumberLines(float x, float y, char *pCharacters)
+Int16 CFont::GetNumberLines(float x, float y, char* pCharacters)
 {
     return ProcessCurrentString(false, x, y, pCharacters);
 }
 
-void CFont::ProcessStringToDisplay(float x, float y, char *pCharacters)
+void CFont::ProcessStringToDisplay(float x, float y, char* pCharacters)
 {
     ProcessCurrentString(true, x, y, pCharacters);
 }
 
 // the loop's second term, `&& *pNewStringChars`, is redundant
-Int16 CFont::ProcessCurrentString(bool8 PrintTheString, float x, float y, char *NewStringChars)
+Int16 CFont::ProcessCurrentString(bool8 PrintTheString, float x, float y, char* NewStringChars)
 {
-    char *pNewStringChars = NewStringChars;
-    char NewTempChars[1024];  // sa-mp: long textdraws (original 256)
+    char* pNewStringChars = NewStringChars;
+    char NewTempChars[1024]; // sa-mp: long textdraws (original 256)
     bool8 FirstWord;
     Int16 NumberSpaces = 0;
     float LastWordEndx;
-    char *LineCharStart;
+    char* LineCharStart;
     float TempLengthTest;
     float TempCoorx;
     Int16 NumberLines = 0;
@@ -714,7 +693,7 @@ Int16 CFont::ProcessCurrentString(bool8 PrintTheString, float x, float y, char *
         if ((fCurrentX + WordWidth > TempLengthTest && !FirstWord) || NewLine)
         {
             float PixelsToAdd = 0.0f;
-            char *LastCharOfLine;
+            char* LastCharOfLine;
 
             if (PS2Symbol)
                 pNewStringChars -= 3;
@@ -829,7 +808,7 @@ Int16 CFont::ProcessCurrentString(bool8 PrintTheString, float x, float y, char *
     return NumberLines;
 }
 
-void CFont::GetTextRect(CRect *pRect, float x, float y, char *pCharacters)
+void CFont::GetTextRect(CRect* pRect, float x, float y, char* pCharacters)
 {
     UInt8 NumberLines = GetNumberLines(x, y, pCharacters);
 
@@ -850,14 +829,12 @@ void CFont::GetTextRect(CRect *pRect, float x, float y, char *pCharacters)
     }
 
     pRect->top = y - FONT_TEXT_RECT_MARGIN;
-    pRect->bottom =
-        y + (HALF_GLYPH_HEIGHT(Details.ScaleY, FONT_GLYPH_SIZE) + Details.ScaleY * FONT_LINE_SPACING) * NumberLines +
-        FONT_TEXT_RECT_MARGIN;
+    pRect->bottom = y + (HALF_GLYPH_HEIGHT(Details.ScaleY, FONT_GLYPH_SIZE) + Details.ScaleY * FONT_LINE_SPACING) * NumberLines + FONT_TEXT_RECT_MARGIN;
 }
 
-float CFont::GetStringWidth(char *pInCharacters, bool8 bIncludeSpaces, bool8 bUsingWithScriptValues)
+float CFont::GetStringWidth(char* pInCharacters, bool8 bIncludeSpaces, bool8 bUsingWithScriptValues)
 {
-    char *pCharacters = pInCharacters;
+    char* pCharacters = pInCharacters;
 
     float Width = 0.0f;
     bool8 FoundTilda = false;
@@ -867,9 +844,7 @@ float CFont::GetStringWidth(char *pInCharacters, bool8 bIncludeSpaces, bool8 bUs
 
     Int32 TotalLength = CMessages::GetGxtStringLength(pCharacters);
 
-    for (NewCharLoop = 0;
-         NewCharLoop < (TotalLength > FONT_MAX_WIDTH_STRING - 1 ? FONT_MAX_WIDTH_STRING - 1 : TotalLength);
-         NewCharLoop++)
+    for (NewCharLoop = 0; NewCharLoop < (TotalLength > FONT_MAX_WIDTH_STRING - 1 ? FONT_MAX_WIDTH_STRING - 1 : TotalLength); NewCharLoop++)
         TempString[NewCharLoop] = pCharacters[NewCharLoop];
     TempString[NewCharLoop] = 0;
 
@@ -910,7 +885,7 @@ float CFont::GetStringWidth(char *pInCharacters, bool8 bIncludeSpaces, bool8 bUs
     return Width;
 }
 
-char *CFont::GetNextSpace(char *pCharacters)
+char* CFont::GetNextSpace(char* pCharacters)
 {
     while (*pCharacters != ' ' && *pCharacters != '\0' && *pCharacters != '~')
         pCharacters++;
@@ -918,139 +893,139 @@ char *CFont::GetNextSpace(char *pCharacters)
     return pCharacters;
 }
 
-char *CFont::ParseToken(char *pCharacters, CRGBA &color, bool8 shadow, char *latest_token)
+char* CFont::ParseToken(char* pCharacters, CRGBA& color, bool8 shadow, char* latest_token)
 {
     pCharacters++;
 
     switch (*pCharacters)
     {
-    case 'R':
-    case 'r':
-        if (!shadow)
-            color = HudColour.GetRGB(HUD_COLOUR_RED, color.alpha);
-        if (latest_token)
-            *latest_token = *pCharacters;
-        break;
-    case 'G':
-    case 'g':
-        if (!shadow)
-            color = HudColour.GetRGB(HUD_COLOUR_GREEN, color.alpha);
-        if (latest_token)
-            *latest_token = *pCharacters;
-        break;
-    case 'B':
-    case 'b':
-        if (!shadow)
-            color = HudColour.GetRGB(HUD_COLOUR_DARKBLUE, color.alpha);
-        if (latest_token)
-            *latest_token = *pCharacters;
-        break;
-    case 'W':
-    case 'w':
-        if (!shadow)
-            color = HudColour.GetRGB(HUD_COLOUR_WHITE, color.alpha);
-        if (latest_token)
-            *latest_token = *pCharacters;
-        break;
-    case 'H':
-    case 'h':
-        if (!shadow)
-        {
-            uint32 r, g, b;
-            float fRed = color.red * FONT_HIGHLIGHT_SCALE;
-            r = CMaths::Min(fRed, 255.0f);
-            g = CMaths::Min(color.green * FONT_HIGHLIGHT_SCALE, 255.0f);
-            b = CMaths::Min(color.blue * FONT_HIGHLIGHT_SCALE, 255.0f);
-            color = CRGBA(r, g, b, color.alpha);
-        }
-        if (latest_token)
-            *latest_token = *pCharacters;
-        break;
-    case 'Y':
-    case 'y':
-        if (!shadow)
-            color = HudColour.GetRGB(HUD_COLOUR_LIGHTYELLOW, color.alpha);
-        if (latest_token)
-            *latest_token = *pCharacters;
-        break;
-    case 'P':
-    case 'p':
-        if (!shadow)
-            color = HudColour.GetRGB(HUD_COLOUR_PURPLE, color.alpha);
-        if (latest_token)
-            *latest_token = *pCharacters;
-        break;
-    case 'l':
-        if (!shadow)
-            color = HudColour.GetRGB(HUD_COLOUR_BLACK, color.alpha);
-        if (latest_token)
-            *latest_token = *pCharacters;
-        break;
-    case 'S':
-    case 's':
-        if (!shadow)
-            color = HudColour.GetRGB(HUD_COLOUR_WHITE, color.alpha);
-        if (latest_token)
-            *latest_token = *pCharacters;
-        break;
-    case 'Q':
-    case 'q':
-        PS2Symbol = FO_PS2_SQUARE;
-        break;
-    case 'T':
-    case 't':
-        PS2Symbol = FO_PS2_TRIANGLE;
-        break;
-    case 'O':
-    case 'o':
-        PS2Symbol = FO_PS2_CIRCLE;
-        break;
-    case 'X':
-    case 'x':
-        PS2Symbol = FO_PS2_CROSS;
-        break;
-    case '<':
-        PS2Symbol = FO_PS2_DPAD_LEFT;
-        break;
-    case '>':
-        PS2Symbol = FO_PS2_DPAD_RIGHT;
-        break;
-    case 'U':
-    case 'u':
-        PS2Symbol = FO_PS2_DPAD_UP;
-        break;
-    case 'D':
-    case 'd':
-        PS2Symbol = FO_PS2_DPAD_DOWN;
-        break;
-    case 'K':
-    case 'k':
-        PS2Symbol = FO_PS2_L1;
-        break;
-    case 'M':
-    case 'm':
-        PS2Symbol = FO_PS2_L2;
-        break;
-    case 'A':
-    case 'a':
-        PS2Symbol = FO_PS2_L3;
-        break;
-    case 'J':
-    case 'j':
-        PS2Symbol = FO_PS2_R1;
-        break;
-    case 'V':
-    case 'v':
-        PS2Symbol = FO_PS2_R2;
-        break;
-    case 'C':
-    case 'c':
-        PS2Symbol = FO_PS2_R3;
-        break;
-    case 'N':
-    case 'n':
-        NewLine = true;
-        break;
+        case 'R':
+        case 'r':
+            if (!shadow)
+                color = HudColour.GetRGB(HUD_COLOUR_RED, color.alpha);
+            if (latest_token)
+                *latest_token = *pCharacters;
+            break;
+        case 'G':
+        case 'g':
+            if (!shadow)
+                color = HudColour.GetRGB(HUD_COLOUR_GREEN, color.alpha);
+            if (latest_token)
+                *latest_token = *pCharacters;
+            break;
+        case 'B':
+        case 'b':
+            if (!shadow)
+                color = HudColour.GetRGB(HUD_COLOUR_DARKBLUE, color.alpha);
+            if (latest_token)
+                *latest_token = *pCharacters;
+            break;
+        case 'W':
+        case 'w':
+            if (!shadow)
+                color = HudColour.GetRGB(HUD_COLOUR_WHITE, color.alpha);
+            if (latest_token)
+                *latest_token = *pCharacters;
+            break;
+        case 'H':
+        case 'h':
+            if (!shadow)
+            {
+                uint32 r, g, b;
+                float fRed = color.red * FONT_HIGHLIGHT_SCALE;
+                r = CMaths::Min(fRed, 255.0f);
+                g = CMaths::Min(color.green * FONT_HIGHLIGHT_SCALE, 255.0f);
+                b = CMaths::Min(color.blue * FONT_HIGHLIGHT_SCALE, 255.0f);
+                color = CRGBA(r, g, b, color.alpha);
+            }
+            if (latest_token)
+                *latest_token = *pCharacters;
+            break;
+        case 'Y':
+        case 'y':
+            if (!shadow)
+                color = HudColour.GetRGB(HUD_COLOUR_LIGHTYELLOW, color.alpha);
+            if (latest_token)
+                *latest_token = *pCharacters;
+            break;
+        case 'P':
+        case 'p':
+            if (!shadow)
+                color = HudColour.GetRGB(HUD_COLOUR_PURPLE, color.alpha);
+            if (latest_token)
+                *latest_token = *pCharacters;
+            break;
+        case 'l':
+            if (!shadow)
+                color = HudColour.GetRGB(HUD_COLOUR_BLACK, color.alpha);
+            if (latest_token)
+                *latest_token = *pCharacters;
+            break;
+        case 'S':
+        case 's':
+            if (!shadow)
+                color = HudColour.GetRGB(HUD_COLOUR_WHITE, color.alpha);
+            if (latest_token)
+                *latest_token = *pCharacters;
+            break;
+        case 'Q':
+        case 'q':
+            PS2Symbol = FO_PS2_SQUARE;
+            break;
+        case 'T':
+        case 't':
+            PS2Symbol = FO_PS2_TRIANGLE;
+            break;
+        case 'O':
+        case 'o':
+            PS2Symbol = FO_PS2_CIRCLE;
+            break;
+        case 'X':
+        case 'x':
+            PS2Symbol = FO_PS2_CROSS;
+            break;
+        case '<':
+            PS2Symbol = FO_PS2_DPAD_LEFT;
+            break;
+        case '>':
+            PS2Symbol = FO_PS2_DPAD_RIGHT;
+            break;
+        case 'U':
+        case 'u':
+            PS2Symbol = FO_PS2_DPAD_UP;
+            break;
+        case 'D':
+        case 'd':
+            PS2Symbol = FO_PS2_DPAD_DOWN;
+            break;
+        case 'K':
+        case 'k':
+            PS2Symbol = FO_PS2_L1;
+            break;
+        case 'M':
+        case 'm':
+            PS2Symbol = FO_PS2_L2;
+            break;
+        case 'A':
+        case 'a':
+            PS2Symbol = FO_PS2_L3;
+            break;
+        case 'J':
+        case 'j':
+            PS2Symbol = FO_PS2_R1;
+            break;
+        case 'V':
+        case 'v':
+            PS2Symbol = FO_PS2_R2;
+            break;
+        case 'C':
+        case 'c':
+            PS2Symbol = FO_PS2_R3;
+            break;
+        case 'N':
+        case 'n':
+            NewLine = true;
+            break;
     }
 
     while (*pCharacters != '~')
@@ -1061,12 +1036,12 @@ char *CFont::ParseToken(char *pCharacters, CRGBA &color, bool8 shadow, char *lat
     return pCharacters + 1;
 }
 
-void CFont::FilterOutTokensFromString(char *String)
+void CFont::FilterOutTokensFromString(char* String)
 {
     char buf[256];
     GxtCharStrcpy(buf, String);
 
-    char *pCharacters = buf;
+    char* pCharacters = buf;
 
     int32 i = 0;
 
@@ -1169,18 +1144,18 @@ void CFont::SetScaleLang(float fWidth, float fHeight)
 {
     switch ((Int32)FrontEndMenuManager.m_PrefsLanguage)
     {
-    case LANGUAGE_FRENCH:
-        fWidth *= FONT_EUROPEAN_SCALE_X;
-        break;
-    case LANGUAGE_GERMAN:
-        fWidth *= FONT_EUROPEAN_SCALE_X;
-        break;
-    case LANGUAGE_ITALIAN:
-        fWidth *= FONT_EUROPEAN_SCALE_X;
-        break;
-    case LANGUAGE_SPANISH:
-        fWidth *= FONT_EUROPEAN_SCALE_X;
-        break;
+        case LANGUAGE_FRENCH:
+            fWidth *= FONT_EUROPEAN_SCALE_X;
+            break;
+        case LANGUAGE_GERMAN:
+            fWidth *= FONT_EUROPEAN_SCALE_X;
+            break;
+        case LANGUAGE_ITALIAN:
+            fWidth *= FONT_EUROPEAN_SCALE_X;
+            break;
+        case LANGUAGE_SPANISH:
+            fWidth *= FONT_EUROPEAN_SCALE_X;
+            break;
     }
 
     Details.ScaleX = fWidth;
@@ -1215,18 +1190,18 @@ void CFont::SetFontStyle(uint8 NewStyle)
 {
     switch (NewStyle)
     {
-    case FO_FONT_STYLE_SPACEAGE:
-        Details.Style = FO_FONT_STYLE_BANK;
-        Details.ExtraFont = SUBFONT_LETTERS_ONLY;
-        break;
-    case FO_FONT_STYLE_HEADING:
-        Details.Style = FO_FONT_STYLE_STANDARD;
-        Details.ExtraFont = SUBFONT_STANDARD;
-        break;
-    default:
-        Details.Style = NewStyle;
-        Details.ExtraFont = SUBFONT_NOT_USED;
-        break;
+        case FO_FONT_STYLE_SPACEAGE:
+            Details.Style = FO_FONT_STYLE_BANK;
+            Details.ExtraFont = SUBFONT_LETTERS_ONLY;
+            break;
+        case FO_FONT_STYLE_HEADING:
+            Details.Style = FO_FONT_STYLE_STANDARD;
+            Details.ExtraFont = SUBFONT_STANDARD;
+            break;
+        default:
+            Details.Style = NewStyle;
+            Details.ExtraFont = SUBFONT_NOT_USED;
+            break;
     }
 }
 
@@ -1302,18 +1277,18 @@ void CFont::SetOrientation(uint8 orientation)
 {
     switch (orientation)
     {
-    case FO_CENTRE:
-        Details.Centre = true;
-        Details.RightJustify = false;
-        break;
-    case FO_LEFT:
-        Details.Centre = false;
-        Details.RightJustify = false;
-        break;
-    case FO_RIGHT:
-        Details.Centre = false;
-        Details.RightJustify = true;
-        break;
+        case FO_CENTRE:
+            Details.Centre = true;
+            Details.RightJustify = false;
+            break;
+        case FO_LEFT:
+            Details.Centre = false;
+            Details.RightJustify = false;
+            break;
+        case FO_RIGHT:
+            Details.Centre = false;
+            Details.RightJustify = true;
+            break;
     }
 }
 

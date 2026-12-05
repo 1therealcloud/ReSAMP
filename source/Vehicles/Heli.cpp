@@ -1,18 +1,19 @@
 // Camera.h first, for MIN_HORIZONTAL_ACCEL's place among the header constants (c1c974); the original's .rdata has its
 // MAX_HORIZ_MOUSE_ACCEL ahead of handlingMgr.h's 3.6f and 50.0f (871668) too
-#include "../Core/Camera.h"
-#include <new>
 #include "Heli.h"
+
 #include "../Audio/AEVehicleAudioEntity.h"
 #include "../Audio/AudioEngine.h"
 #include "../Audio/PC/GameAudioEvents.h"
 #include "../Audio/PC/GlobalSpeechContexts.h"
 #include "../Collision/Collision.h"
 #include "../Control/carctrl.h"
+#include "../Core/Camera.h"
+#include "../Core/Clock.h"
 #include "../Core/Fire.h"
 #include "../Core/Game.h"
-#include "../Core/Clock.h"
 #include "../Core/General.h"
+#include "../Core/ModelIds.h"
 #include "../Core/Pad.h"
 #include "../Core/Stats.h"
 #include "../Core/Timer.h"
@@ -26,10 +27,13 @@
 #include "../ModelInfo/VehicleModelInfo.h"
 #include "../Peds/Ped.h"
 #include "../Peds/PedIntelligence.h"
-#include "../Peds/copped.h"
 #include "../Peds/PlayerPed.h"
+#include "../Peds/copped.h"
 #include "../Peds/population.h"
+#include "../Pipes/MBR/CustomBuildingDNPipeline.h"
+#include "../Renderer/Coronas.h"
 #include "../Renderer/Shadows.h"
+#include "../Renderer/Sprite.h"
 #include "../Renderer/Streaming.h"
 #include "../Renderer/weather.h"
 #include "../Renderer/windmodifiers.h"
@@ -38,14 +42,11 @@
 #include "../Task/TaskBasic.h"
 #include "../Task/TaskEmergencyServices.h"
 #include "../Task/TaskGoTo.h"
+#include "../Weapons/Weapon.h"
 #include "../Weapons/explosion.h"
 #include "WaterLevel.h"
-#include "../Pipes/MBR/CustomBuildingDNPipeline.h"
-#include "../Renderer/Coronas.h"
-#include "../Renderer/Sprite.h"
-#include "../Core/ModelIds.h"
 
-#include "../Weapons/Weapon.h"
+#include <new>
 
 // the plain ones the other way round from the original's .bss (c1c960-c1c974): the precompiled header lays out the
 // last defined first. bHeliControlsCheat (c1c970) follows NumberOfSearchLights (c1c96c), which Heli.h's inline
@@ -167,7 +168,7 @@ void CHeli::ProcessControl()
     if (pDriver && pDriver->GetPedType() == PEDTYPE_PLAYER2)
         playerId = 1;
 
-    CPad *pPad = CPad::GetPad(playerId);
+    CPad* pPad = CPad::GetPad(playerId);
 
     if (pPad->HornJustDown())
         m_bSearchLightOn = !m_bSearchLightOn;
@@ -177,21 +178,20 @@ void CHeli::ProcessControl()
 
     if (!m_nPhysicalFlags.bRenderScorched && !CCullZones::PlayerNoRain())
     {
-        CPhysical *pSearchLightTarget;
+        CPhysical* pSearchLightTarget;
 
         if (AutoPilot.Mission == CAutoPilot::MISSION_HELI_POLICE_BEHAVIOUR &&
-            !(FindPlayerVehicle() && (FindPlayerVehicle()->GetVehicleType() == VEHICLE_TYPE_HELI ||
-                                               FindPlayerVehicle()->GetVehicleType() == VEHICLE_TYPE_PLANE)))
+            !(FindPlayerVehicle() && (FindPlayerVehicle()->GetVehicleType() == VEHICLE_TYPE_HELI || FindPlayerVehicle()->GetVehicleType() == VEHICLE_TYPE_PLANE)))
         {
             bDoSearchLight = true;
             bFireSearchLightGun = true;
-            pSearchLightTarget = (CPhysical *)FindPlayerEntity();
+            pSearchLightTarget = (CPhysical*)FindPlayerEntity();
         }
         else if (AutoPilot.Mission == CAutoPilot::MISSION_HELI_FOLLOW_ENTITY && AutoPilot.pTargetEntity && m_nHeliFlags.bUseSearchLightOnTarget)
         {
             bDoSearchLight = true;
             bFireSearchLightGun = false;
-            pSearchLightTarget = (CPhysical *)AutoPilot.pTargetEntity;
+            pSearchLightTarget = (CPhysical*)AutoPilot.pTargetEntity;
         }
         else if (GetStatus() == STATUS_PLAYER && GetModelIndex() == MODEL_POLMAV && m_bSearchLightOn)
         {
@@ -242,8 +242,8 @@ void CHeli::ProcessControl()
             m_SearchLightY = m_OldSearchLightY[1] * Interp + m_OldSearchLightY[2] * (1.0f - Interp);
             m_SearchLightZ = TargetPos.z;
 
-            LightDist = CMaths::Sqrt((m_SearchLightX - GetPosition().x) * (m_SearchLightX - GetPosition().x) +
-                                     (m_SearchLightY - GetPosition().y) * (m_SearchLightY - GetPosition().y));
+            LightDist =
+                CMaths::Sqrt((m_SearchLightX - GetPosition().x) * (m_SearchLightX - GetPosition().x) + (m_SearchLightY - GetPosition().y) * (m_SearchLightY - GetPosition().y));
 
             if (LightDist > HELI_SEARCHLIGHT_MAX_RANGE)
                 m_LightBrightness = 0.0f;
@@ -282,21 +282,17 @@ void CHeli::ProcessControl()
                 {
                     CVector ShotOrigin = GetMatrix() * CVector(0.0f, 3.5f, -1.0f);
 
-                    if (CTimer::GetTimeInMilliseconds() >
-                            m_LastTimeSearchLightWasTooFarAwayToShoot + WaitBeforeOpeningFire &&
-                        CTimer::GetPreviousTimeInMilliseconds() <=
-                            m_LastTimeSearchLightWasTooFarAwayToShoot + WaitBeforeOpeningFire)
+                    if (CTimer::GetTimeInMilliseconds() > m_LastTimeSearchLightWasTooFarAwayToShoot + WaitBeforeOpeningFire &&
+                        CTimer::GetPreviousTimeInMilliseconds() <= m_LastTimeSearchLightWasTooFarAwayToShoot + WaitBeforeOpeningFire)
                     {
-                        if (!CWorld::GetIsLineOfSightClear(ShotOrigin, TargetPos, true, false, false, false, false,
-                                                           false, false))
+                        if (!CWorld::GetIsLineOfSightClear(ShotOrigin, TargetPos, true, false, false, false, false, false, false))
                         {
                             m_LastTimeSearchLightWasTooFarAwayToShoot = CTimer::GetTimeInMilliseconds();
                             m_LastTimeGunFired = m_LastTimeSearchLightWasTooFarAwayToShoot;
                         }
                     }
 
-                    if (CTimer::GetTimeInMilliseconds() >
-                        m_LastTimeSearchLightWasTooFarAwayToShoot + WaitBeforeOpeningFire)
+                    if (CTimer::GetTimeInMilliseconds() > m_LastTimeSearchLightWasTooFarAwayToShoot + WaitBeforeOpeningFire)
                     {
                         if (CTimer::GetTimeInMilliseconds() > m_LastTimeGunFired)
                         {
@@ -338,8 +334,7 @@ void CHeli::ProcessControl()
         if (m_SwatRopeActive[Rope])
         {
             m_SwatRopeActive[Rope]--;
-            CRopes::RegisterRope((u_native)this + Rope, ROPETYPE_OTHER, GetMatrix() * FindSwatPositionRelativeToHeli(Rope), false, 0,
-                                 false, NULL, HELI_SWAT_ROPE_LIFE_TIME);
+            CRopes::RegisterRope((u_native)this + Rope, ROPETYPE_OTHER, GetMatrix() * FindSwatPositionRelativeToHeli(Rope), false, 0, false, NULL, HELI_SWAT_ROPE_LIFE_TIME);
             if (!m_SwatRopeActive[Rope])
             {
                 CVector Temp = Multiply3x3(GetMatrix(), FindSwatPositionRelativeToHeli(Rope) * 0.05f);
@@ -367,17 +362,15 @@ static const float HELI_MOUSE_CONTROL_RETURN_RATE = 0.98f;
 // and turns with the look buttons
 void CHeli::ProcessControlInputs(uint8 CtrlNum)
 {
-    CPad *pPad = CPad::GetPad(CtrlNum);
+    CPad* pPad = CPad::GetPad(CtrlNum);
 
     m_fThrottleControl = (pPad->GetAccelerate() - pPad->GetBrake()) / 255.0f;
 
     if (CCamera::m_bUseMouse3rdPerson && CVehicle::m_bEnableMouseFlying)
     {
-        if (CPad::GetPad(CtrlNum)->GetAmountMouseMoved().x != 0.0f ||
-            CPad::GetPad(CtrlNum)->GetAmountMouseMoved().y != 0.0f ||
-            ((CMaths::Abs(m_fRollControl) > 0.0f || CMaths::Abs(m_fPitchControl) > 0.0f) &&
-             CVehicle::m_nLastControlInput == 2 && CPad::GetPad(CtrlNum)->GetSteeringLeftRight() == 0 &&
-             CPad::GetPad(CtrlNum)->GetSteeringUpDown() == 0))
+        if (CPad::GetPad(CtrlNum)->GetAmountMouseMoved().x != 0.0f || CPad::GetPad(CtrlNum)->GetAmountMouseMoved().y != 0.0f ||
+            ((CMaths::Abs(m_fRollControl) > 0.0f || CMaths::Abs(m_fPitchControl) > 0.0f) && CVehicle::m_nLastControlInput == 2 &&
+             CPad::GetPad(CtrlNum)->GetSteeringLeftRight() == 0 && CPad::GetPad(CtrlNum)->GetSteeringUpDown() == 0))
         {
             CVehicle::m_nLastControlInput = 2;
 
@@ -393,8 +386,7 @@ void CHeli::ProcessControlInputs(uint8 CtrlNum)
             if (CMaths::Abs(m_fPitchControl) < HELI_MOUSE_CONTROL_RETURN_LIMIT)
                 m_fPitchControl *= CMaths::Pow(HELI_MOUSE_CONTROL_RETURN_RATE, CTimer::GetTimeStep());
         }
-        else if (pPad->GetSteeringLeftRight() != 0 || pPad->GetSteeringUpDown() != 0 ||
-                 CVehicle::m_nLastControlInput != 2)
+        else if (pPad->GetSteeringLeftRight() != 0 || pPad->GetSteeringUpDown() != 0 || CVehicle::m_nLastControlInput != 2)
         {
             CVehicle::m_nLastControlInput = 0;
             m_fPitchControl = pPad->GetSteeringUpDown() / PAD_STICK_RANGE;
@@ -479,8 +471,7 @@ void CHeli::ProcessFlyingCarStuff()
             {
                 FlyingControl(FLIGHTMODEL_RCHELI, m_fYawControl, m_fPitchControl, m_fRollControl, m_fThrottleControl);
             }
-            else if (!(nNoOfContactWheels >= 4 || bSittingOnWater) || m_fThrottleControl > 0.0 ||
-                     CMaths::Abs(m_vecMoveSpeed.x) > 0.02f || CMaths::Abs(m_vecMoveSpeed.y) > 0.02f ||
+            else if (!(nNoOfContactWheels >= 4 || bSittingOnWater) || m_fThrottleControl > 0.0 || CMaths::Abs(m_vecMoveSpeed.x) > 0.02f || CMaths::Abs(m_vecMoveSpeed.y) > 0.02f ||
                      CMaths::Abs(m_vecMoveSpeed.z) > 0.02f)
             {
                 FlyingControl(FLIGHTMODEL_HELI, m_fYawControl, m_fPitchControl, m_fRollControl, m_fThrottleControl);
@@ -493,8 +484,8 @@ void CHeli::ProcessFlyingCarStuff()
             CMatrix matRotor;
             matRotor.Attach(RwFrameGetMatrix(m_aCarNodes[HELI_STATIC_ROTOR]), false);
 
-            RpAtomic *pRotorAtomic = NULL;
-            RpAtomic **ppAtomicData = &pRotorAtomic;
+            RpAtomic* pRotorAtomic = NULL;
+            RpAtomic** ppAtomicData = &pRotorAtomic;
             RwFrameForAllObjects(m_aCarNodes[HELI_STATIC_ROTOR], GetCurrentAtomicObjectCB, ppAtomicData);
             if (pRotorAtomic)
             {
@@ -517,8 +508,7 @@ void CHeli::ProcessFlyingCarStuff()
                 }
             }
 
-            if ((GetStatus() == STATUS_PLAYER || GetStatus() == STATUS_PHYSICS) &&
-                m_aWheelAngularVelocity[1] > HELI_ROTOR_FLYING_SPEED * 0.05f)
+            if ((GetStatus() == STATUS_PLAYER || GetStatus() == STATUS_PHYSICS) && m_aWheelAngularVelocity[1] > HELI_ROTOR_FLYING_SPEED * 0.05f)
                 CWindModifiers::RegisterOne(GetPosition(), CWindModifier::HELI, CMaths::Min(1.0f, m_aWheelAngularVelocity[1] / HELI_ROTOR_FLYING_SPEED));
             else if (GetStatus() == STATUS_SIMPLE)
                 CWindModifiers::RegisterOne(GetPosition(), CWindModifier::HELI, 1.0f);
@@ -544,8 +534,8 @@ void CHeli::ProcessFlyingCarStuff()
                 m_aWheelAngularVelocity[1] = 0.0f;
             }
 
-            if (GetModelIndex() != MODEL_RCRAIDER && GetModelIndex() != MODEL_RCGOBLIN &&
-                m_aWheelAngularVelocity[1] < HELI_ROTOR_WOOOP_MAX && m_aWheelAngularVelocity[1] > HELI_ROTOR_WOOOP_MIN)
+            if (GetModelIndex() != MODEL_RCRAIDER && GetModelIndex() != MODEL_RCGOBLIN && m_aWheelAngularVelocity[1] < HELI_ROTOR_WOOOP_MAX &&
+                m_aWheelAngularVelocity[1] > HELI_ROTOR_WOOOP_MIN)
                 bDoRotorWooop = true;
         }
     }
@@ -579,7 +569,7 @@ void CHeli::PreRender()
 {
     CVehicle::PreRender();
 
-    CVehicleModelInfo *pModelInfo = (CVehicleModelInfo *)CModelInfo::GetModelInfo(GetModelIndex());
+    CVehicleModelInfo* pModelInfo = (CVehicleModelInfo*)CModelInfo::GetModelInfo(GetModelIndex());
     CMatrix matrix;
     CVector posn;
 
@@ -588,12 +578,11 @@ void CHeli::PreRender()
         if (CClock::GetIsTimeInRange(HELI_SEARCHLIGHT_ON_HOUR, HELI_SEARCHLIGHT_OFF_HOUR))
         {
             CVector offsetVec(0.0f, 3.5f, -0.3f);
-            AddHeliSearchLight(GetMatrix() * offsetVec, CVector(m_SearchLightX, m_SearchLightY, m_SearchLightZ), 20.0f,
-                               m_LightBrightness, (u_native)this + 11, true, true);
+            AddHeliSearchLight(GetMatrix() * offsetVec, CVector(m_SearchLightX, m_SearchLightY, m_SearchLightZ), 20.0f, m_LightBrightness, (u_native)this + 11, true, true);
         }
     }
 
-    CColModel &colModel = GetColModel();
+    CColModel& colModel = GetColModel();
 
     if (m_nVehicleFlags.bVehicleColProcessed)
     {
@@ -610,8 +599,7 @@ void CHeli::PreRender()
             if (ratio > 0.0f)
                 fHeight -= ratio * m_fSuspensionLength[i];
 
-            if (fHeight > m_aWheelSuspensionHeights[i] ||
-                (m_nPhysicalFlags.bUsingSpecialColModel && (hFlagsLocal & HF_HYDRAULICS_INSTALLED)))
+            if (fHeight > m_aWheelSuspensionHeights[i] || (m_nPhysicalFlags.bUsingSpecialColModel && (hFlagsLocal & HF_HYDRAULICS_INSTALLED)))
                 m_aWheelSuspensionHeights[i] = fHeight;
             else
                 m_aWheelSuspensionHeights[i] += (fHeight - m_aWheelSuspensionHeights[i]) * 0.75f;
@@ -689,7 +677,7 @@ void CHeli::PreRender()
 
 void CHeli::Render()
 {
-    CVehicleModelInfo *pModelInfo = (CVehicleModelInfo *)CModelInfo::GetModelInfo(m_nModelIndex);
+    CVehicleModelInfo* pModelInfo = (CVehicleModelInfo*)CModelInfo::GetModelInfo(m_nModelIndex);
     DontUseSmallerRemovalRange = CTimer::GetTimeInMilliseconds() + 3000;
 
     pModelInfo->SetVehicleColour(m_colour1, m_colour2, m_colour3, m_colour4);
@@ -700,8 +688,8 @@ void CHeli::Render()
 
     {
         int32 alpha1 = ROTOR_MOVING_MAX_ALPHA, alpha2 = 0;
-        RpAtomic *pRotorAtomic = NULL;
-        RpAtomic **ppAtomicData = &pRotorAtomic;
+        RpAtomic* pRotorAtomic = NULL;
+        RpAtomic** ppAtomicData = &pRotorAtomic;
 
         if (m_aCarNodes[HELI_STATIC_ROTOR])
         {
@@ -773,8 +761,8 @@ void CHeli::UpdateHelis()
     NumberOfSearchLights = 0;
 }
 
-void CHeli::AddHeliSearchLight(const CVector &vecSource, const CVector &vecDest, const float radius,
-                               const float brightness, UInt32 UniqueID, bool8 clipIfColliding, bool8 bRenderGroundLight)
+void CHeli::AddHeliSearchLight(const CVector& vecSource, const CVector& vecDest, const float radius, const float brightness, UInt32 UniqueID, bool8 clipIfColliding,
+                               bool8 bRenderGroundLight)
 {
     HeliSearchLights[NumberOfSearchLights].vecSourcePosition.Set(vecSource.x, vecSource.y, vecSource.z);
     HeliSearchLights[NumberOfSearchLights].vecTargetPosition.Set(vecDest.x, vecDest.y, vecDest.z);
@@ -790,9 +778,7 @@ void CHeli::AddHeliSearchLight(const CVector &vecSource, const CVector &vecDest,
 // PC-only stub with no name or use in any source (was FAKEMATCH #2924; closed as unimprovable, maintainer 2026-11-19)
 // nullsub_428 is written as a free function with its placeholder name: nothing in the
 // exe refers to it, so its class, name and parameters are unknown, and only its address puts it here.
-void nullsub_428()
-{
-}
+void nullsub_428() {}
 
 void CHeli::RenderAllHeliSearchLights()
 {
@@ -800,12 +786,10 @@ void CHeli::RenderAllHeliSearchLights()
 
     for (loop = 0; loop < NumberOfSearchLights; loop++)
     {
-        SearchLightCone(HeliSearchLights[loop].UniqueID, HeliSearchLights[loop].vecSourcePosition,
-                        HeliSearchLights[loop].vecTargetPosition, HeliSearchLights[loop].radius,
-                        HeliSearchLights[loop].brightness, HeliSearchLights[loop].ClipIfColliding,
-                        HeliSearchLights[loop].bRenderGroundLight,
-                        &HeliSearchLights[loop].vecEllipseCentre, &HeliSearchLights[loop].vecEllipseForward,
-                        &HeliSearchLights[loop].vecEllipseSide, false, 0.05f, 0.0f, 0.0f, 1.0f);
+        SearchLightCone(HeliSearchLights[loop].UniqueID, HeliSearchLights[loop].vecSourcePosition, HeliSearchLights[loop].vecTargetPosition, HeliSearchLights[loop].radius,
+                        HeliSearchLights[loop].brightness, HeliSearchLights[loop].ClipIfColliding, HeliSearchLights[loop].bRenderGroundLight,
+                        &HeliSearchLights[loop].vecEllipseCentre, &HeliSearchLights[loop].vecEllipseForward, &HeliSearchLights[loop].vecEllipseSide, false, 0.05f, 0.0f, 0.0f,
+                        1.0f);
     }
 }
 
@@ -814,10 +798,9 @@ void CHeli::RenderAllHeliSearchLights()
 // y (docs/symptoms/2026-11-11-1525-*). PC's corona is at the light itself (Android's is 15 towards the camera), only
 // cornerVertices 2 and 3 are stored, as only they're read, and the cone's alpha uses CCustomBuildingDNPipeline's
 // balance where Android calls cbrGetDayNightBalanceParam.
-void CHeli::SearchLightCone(Int32 UniqueID, CVector position, CVector targetPos, float radius, float brightness,
-                            bool8 clipIfColliding, bool8 doGroundLight, CVector *pVecEllipseCentre,
-                            CVector *pVecEllipseForward, CVector *pVecEllipseSide, bool bFromScript, float topRadius,
-                            float normalX, float normalY, float normalZ)
+void CHeli::SearchLightCone(Int32 UniqueID, CVector position, CVector targetPos, float radius, float brightness, bool8 clipIfColliding, bool8 doGroundLight,
+                            CVector* pVecEllipseCentre, CVector* pVecEllipseForward, CVector* pVecEllipseSide, bool bFromScript, float topRadius, float normalX, float normalY,
+                            float normalZ)
 {
     CVector cornerVertices[4];
     float vertexAlphas[82];
@@ -830,9 +813,8 @@ void CHeli::SearchLightCone(Int32 UniqueID, CVector position, CVector targetPos,
         targetPos += targetVec * 3.0f;
 
         CColPoint colPoint;
-        CEntity *pEntity;
-        if (CWorld::ProcessLineOfSight(position, targetPos, colPoint, pEntity, true, false, false, false, false, false,
-                                       false, false))
+        CEntity* pEntity;
+        if (CWorld::ProcessLineOfSight(position, targetPos, colPoint, pEntity, true, false, false, false, false, false, false, false))
             targetPos = colPoint.GetPosition();
 
         CVector fakePos = position + targetVec * 100.0f;
@@ -846,11 +828,9 @@ void CHeli::SearchLightCone(Int32 UniqueID, CVector position, CVector targetPos,
         dotBrightness = dotBrightness * dotBrightness * dotBrightness * dotBrightness * dotBrightness * dotBrightness;
 
         // PC's corona is at the light itself, where Android's is 15 towards the camera
-        CCoronas::RegisterCorona(UniqueID, NULL, 200, 200, 255, (UInt8)(dotBrightness * 255.0f), position,
-                                 dotBrightness * 20.0f, 100.0f, CCoronas::CORONATYPE_SHINYSTAR,
-                                 CCoronas::FLARETYPE_NONE, CCoronas::CORREFL_SIMPLE, CCoronas::LOSCHECK_OFF,
-                                 CCoronas::TRAIL_OFF, 0.0f, false, CORONA_DEFAULT_PULL_TOWARDS_CAM, false,
-                                 CORONA_DEFAULT_FADE_SPEED, false, false);
+        CCoronas::RegisterCorona(UniqueID, NULL, 200, 200, 255, (UInt8)(dotBrightness * 255.0f), position, dotBrightness * 20.0f, 100.0f, CCoronas::CORONATYPE_SHINYSTAR,
+                                 CCoronas::FLARETYPE_NONE, CCoronas::CORREFL_SIMPLE, CCoronas::LOSCHECK_OFF, CCoronas::TRAIL_OFF, 0.0f, false, CORONA_DEFAULT_PULL_TOWARDS_CAM,
+                                 false, CORONA_DEFAULT_FADE_SPEED, false, false);
 
         float maxAlphaMult = 0.0f;
 
@@ -939,14 +919,12 @@ void CHeli::SearchLightCone(Int32 UniqueID, CVector position, CVector targetPos,
         for (int32 i = 0; i < TempBufferVerticesStored; i++)
         {
             float colMult = vertexAlphas[i] * vertexAlphaMults[i] / maxAlphaMult;
-            RwIm3DVertexSetRGBA(&TempVertexBuffer.m_3d[i], (UInt8)(colMult * 200.0f), (UInt8)(colMult * 200.0f),
-                                (UInt8)(colMult * 255.0f), 0);
+            RwIm3DVertexSetRGBA(&TempVertexBuffer.m_3d[i], (UInt8)(colMult * 200.0f), (UInt8)(colMult * 200.0f), (UInt8)(colMult * 255.0f), 0);
         }
 
         if (TempBufferIndicesStored > 0)
         {
-            if (RwIm3DTransform(TempVertexBuffer.m_3d, TempBufferVerticesStored, NULL,
-                                rwIM3D_VERTEXXYZ | rwIM3D_VERTEXRGBA))
+            if (RwIm3DTransform(TempVertexBuffer.m_3d, TempBufferVerticesStored, NULL, rwIM3D_VERTEXXYZ | rwIM3D_VERTEXRGBA))
             {
                 RwIm3DRenderIndexedPrimitive(rwPRIMTYPETRILIST, TempBufferRenderIndexList, TempBufferIndicesStored);
                 RwIm3DEnd();
@@ -979,10 +957,9 @@ void CHeli::SearchLightCone(Int32 UniqueID, CVector position, CVector targetPos,
                 {
                     brightness *= 1.0f - distToCam * 0.04f;
                     brightness *= 0.5f;
-                    CShadows::StoreShadowToBeRendered(
-                        SHAD_TYPE_ADDITIVE, gpShadowExplosionTex, &shadowPos, forward.x, forward.y, side.x, side.y,
-                        (Int16)(brightness * 128.0f), (UInt8)(brightness * 200.0f), (UInt8)(brightness * 200.0f),
-                        (UInt8)(brightness * 255.0f), SHADOW_DEFAULT_DEPTH, true, 1.0f, NULL, false);
+                    CShadows::StoreShadowToBeRendered(SHAD_TYPE_ADDITIVE, gpShadowExplosionTex, &shadowPos, forward.x, forward.y, side.x, side.y, (Int16)(brightness * 128.0f),
+                                                      (UInt8)(brightness * 200.0f), (UInt8)(brightness * 200.0f), (UInt8)(brightness * 255.0f), SHADOW_DEFAULT_DEPTH, true, 1.0f,
+                                                      NULL, false);
                 }
             }
         }
@@ -991,55 +968,53 @@ void CHeli::SearchLightCone(Int32 UniqueID, CVector position, CVector targetPos,
 
 void CHeli::Pre_SearchLightCone()
 {
-    RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void *)FALSE);
-    RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void *)TRUE);
-    RwRenderStateSet(rwRENDERSTATESRCBLEND, (void *)rwBLENDONE);
-    RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void *)rwBLENDONE);
-    RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void *)TRUE);
-    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, (void *)NULL);
-    RwRenderStateSet(rwRENDERSTATEFOGENABLE, (void *)FALSE);
+    RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void*)FALSE);
+    RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void*)TRUE);
+    RwRenderStateSet(rwRENDERSTATESRCBLEND, (void*)rwBLENDONE);
+    RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void*)rwBLENDONE);
+    RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void*)TRUE);
+    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, (void*)NULL);
+    RwRenderStateSet(rwRENDERSTATEFOGENABLE, (void*)FALSE);
 
-    RwRenderStateSet(rwRENDERSTATESHADEMODE, (void *)rwSHADEMODEGOURAUD);
+    RwRenderStateSet(rwRENDERSTATESHADEMODE, (void*)rwSHADEMODEGOURAUD);
 
-    RwRenderStateSet(rwRENDERSTATEALPHATESTFUNCTION, (void *)rwALPHATESTFUNCTIONGREATEREQUAL);
-    RwRenderStateSet(rwRENDERSTATEALPHATESTFUNCTIONREF, (void *)0);
+    RwRenderStateSet(rwRENDERSTATEALPHATESTFUNCTION, (void*)rwALPHATESTFUNCTIONGREATEREQUAL);
+    RwRenderStateSet(rwRENDERSTATEALPHATESTFUNCTIONREF, (void*)0);
 }
 
 void CHeli::Post_SearchLightCone()
 {
-    RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void *)TRUE);
-    RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void *)TRUE);
-    RwRenderStateSet(rwRENDERSTATESRCBLEND, (void *)rwBLENDSRCALPHA);
-    RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void *)rwBLENDINVSRCALPHA);
-    RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void *)FALSE);
-    RwRenderStateSet(rwRENDERSTATECULLMODE, (void *)2);
+    RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void*)TRUE);
+    RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void*)TRUE);
+    RwRenderStateSet(rwRENDERSTATESRCBLEND, (void*)rwBLENDSRCALPHA);
+    RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void*)rwBLENDINVSRCALPHA);
+    RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void*)FALSE);
+    RwRenderStateSet(rwRENDERSTATECULLMODE, (void*)2);
 
-    RwRenderStateSet(rwRENDERSTATEALPHATESTFUNCTION, (void *)rwALPHATESTFUNCTIONGREATER);
-    RwRenderStateSet(rwRENDERSTATEALPHATESTFUNCTIONREF, (void *)2);
+    RwRenderStateSet(rwRENDERSTATEALPHATESTFUNCTION, (void*)rwALPHATESTFUNCTIONGREATER);
+    RwRenderStateSet(rwRENDERSTATEALPHATESTFUNCTIONREF, (void*)2);
 }
 
-void CHeli::SpecialHeliPreRender()
-{
-}
+void CHeli::SpecialHeliPreRender() {}
 
 CVector CHeli::FindSwatPositionRelativeToHeli(Int32 SwatNumber)
 {
     switch (SwatNumber)
     {
-    case 3:
-        return CVector(1.2f, 1.0f, -0.5f);
-    case 2:
-        return CVector(-1.2f, 1.0f, -0.5f);
-    case 1:
-        return CVector(1.2f, -1.0f, -0.5f);
-    case 0:
-        return CVector(-1.2f, -1.0f, -0.5f);
+        case 3:
+            return CVector(1.2f, 1.0f, -0.5f);
+        case 2:
+            return CVector(-1.2f, 1.0f, -0.5f);
+        case 1:
+            return CVector(1.2f, -1.0f, -0.5f);
+        case 0:
+            return CVector(-1.2f, -1.0f, -0.5f);
     }
 
     return CVector(0.0f, 0.0f, 0.0f);
 }
 
-void CHeli::BlowUpCar(CEntity *pCulprit, Bool8 bInACutscene)
+void CHeli::BlowUpCar(CEntity* pCulprit, Bool8 bInACutscene)
 {
     if (!m_nVehicleFlags.bCanBeDamaged)
         return;
@@ -1057,7 +1032,6 @@ void CHeli::BlowUpCar(CEntity *pCulprit, Bool8 bInACutscene)
         CWorld::Players[CWorld::PlayerInFocus].CurrentChaseValue += 10.0f;
     }
 
-
     if (GetStatus() == STATUS_PLAYER)
     {
         m_nFlags.bUsesCollision = false;
@@ -1070,7 +1044,7 @@ void CHeli::BlowUpCar(CEntity *pCulprit, Bool8 bInACutscene)
     m_nPhysicalFlags.bRenderScorched = true;
     m_nTimeOfDeath = CTimer::GetTimeInMilliseconds();
 
-    CVisibilityPlugins::SetClumpForAllAtomicsFlag((RpClump *)m_pRwObject, VEHICLE_ATOMIC_PIPE_NO_EXTRA_PASSES);
+    CVisibilityPlugins::SetClumpForAllAtomicsFlag((RpClump*)m_pRwObject, VEHICLE_ATOMIC_PIPE_NO_EXTRA_PASSES);
 
     Damage.FuckCarCompletely(false);
 
@@ -1089,8 +1063,8 @@ void CHeli::BlowUpCar(CEntity *pCulprit, Bool8 bInACutscene)
 
         SpawnFlyingComponent(CAR_WHEEL_LF, CG_WHEEL);
 
-        RpAtomic *pCurrentAtomic = NULL;
-        RpAtomic **ppAtomicData = &pCurrentAtomic;
+        RpAtomic* pCurrentAtomic = NULL;
+        RpAtomic** ppAtomicData = &pCurrentAtomic;
 
         RwFrameForAllObjects(m_aCarNodes[CAR_WHEEL_LF], GetCurrentAtomicObjectCB, ppAtomicData);
         if (pCurrentAtomic)
@@ -1103,7 +1077,7 @@ void CHeli::BlowUpCar(CEntity *pCulprit, Bool8 bInACutscene)
 
     TheCamera.CamShake(0.4f, GetPosition().x, GetPosition().y, GetPosition().z);
 
-    CVector Temp;  // unused: libGTASA's DWARF declares it here, with no location
+    CVector Temp; // unused: libGTASA's DWARF declares it here, with no location
 
     KillPedsInVehicle();
 

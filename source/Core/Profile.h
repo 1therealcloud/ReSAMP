@@ -20,9 +20,10 @@ class CProfile
     static float ms_afEndTime[PROFILE_LAST_PROFILE];
     static float ms_afCumulativeTime[PROFILE_LAST_PROFILE];
     static uint32 ms_aBarColours[PROFILE_LAST_PROFILE];
-    static char *ms_pProfileString[PROFILE_LAST_PROFILE];
+    static char* ms_pProfileString[PROFILE_LAST_PROFILE];
     static float ms_afMaxEndTime[PROFILE_LAST_PROFILE];
     static float ms_afMaxCumulativeTime[PROFILE_LAST_PROFILE];
+
 public:
     static void Initialise();
     static void StartProfile(eProfile);

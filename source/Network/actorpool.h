@@ -26,7 +26,7 @@ NET_WIRE_OFFSET(NEW_ACTOR, bInvulnerable, 26);
 
 struct NetActor
 {
-    CPed *pPed;
+    CPed* pPed;
     int iSkin;
     float fHealth;
     bool bInvulnerable;
@@ -38,17 +38,29 @@ public:
     CActorPool();
     ~CActorPool();
 
-    bool New(NEW_ACTOR *pNewActor);
+    bool New(NEW_ACTOR* pNewActor);
     bool Delete(WORD wActorID);
 
-    CPed *GetAt(WORD wActorID) { return wActorID < MAX_ACTORS && m_bActorSlotState[wActorID] ? m_Actors[wActorID].pPed : nullptr; }
-    NetActor *GetNetActor(WORD wActorID) { return wActorID < MAX_ACTORS && m_bActorSlotState[wActorID] ? &m_Actors[wActorID] : nullptr; }
-    bool GetSlotState(WORD wActorID) { return wActorID < MAX_ACTORS && m_bActorSlotState[wActorID]; }
-    WORD FindIDFromGtaPtr(CPed *pGtaPed);
-    WORD FindInRay(float fMaxCameraDistance, const CVector &vecOrigin, const CVector &vecEnd);
-    int GetLastActorId() { return m_iLastActorId; }
+    CPed* GetAt(WORD wActorID)
+    {
+        return wActorID < MAX_ACTORS && m_bActorSlotState[wActorID] ? m_Actors[wActorID].pPed : nullptr;
+    }
+    NetActor* GetNetActor(WORD wActorID)
+    {
+        return wActorID < MAX_ACTORS && m_bActorSlotState[wActorID] ? &m_Actors[wActorID] : nullptr;
+    }
+    bool GetSlotState(WORD wActorID)
+    {
+        return wActorID < MAX_ACTORS && m_bActorSlotState[wActorID];
+    }
+    WORD FindIDFromGtaPtr(CPed* pGtaPed);
+    WORD FindInRay(float fMaxCameraDistance, const CVector& vecOrigin, const CVector& vecEnd);
+    int GetLastActorId()
+    {
+        return m_iLastActorId;
+    }
 
-    void ApplyAnimation(WORD wActorID, const char *szAnimLib, const char *szAnimName, float fDelta, bool bLoop, bool bLockX, bool bLockY, bool bFreeze, int iTime);
+    void ApplyAnimation(WORD wActorID, const char* szAnimLib, const char* szAnimName, float fDelta, bool bLoop, bool bLockX, bool bLockY, bool bFreeze, int iTime);
     void ClearAnimations(WORD wActorID);
     void SetFacingAngle(WORD wActorID, float fAngle);
     void SetPos(WORD wActorID, CVector vecPos);

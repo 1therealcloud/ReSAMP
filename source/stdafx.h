@@ -7,7 +7,7 @@
 #define FILE_LINE __FILE__ "(" STR(__LINE__) ") : "
 
 // usage: #pragma todo("text")
-#define todo(msg)  message(FILE_LINE "TODO: " msg)
+#define todo(msg) message(FILE_LINE "TODO: " msg)
 #define fixme(msg) message(FILE_LINE "FIXME: " msg)
 
 // Ensure OutputDebugString() is disabled on release builds
@@ -24,22 +24,22 @@
 
 #endif
 
-#include "Core/Timer.h"
+#include "Animation/AnimManager.h"
+#include "Collision/ColStore.h"
+#include "Control/entryexits.h"
+#include "Control/shopping.h"
 #include "Core/Clock.h"
 #include "Core/FileMgr.h"
-#include "Renderer/Draw.h"
-#include "Maths/matrix.h"
-#include "Renderer/color.h"
-#include "Maths/Quaternion.h"
-#include "RwStuff/TxdStore.h"
-#include "Animation/AnimManager.h"
 #include "Core/Renderer.h"
-#include "Renderer/specialfx.h"
-#include "Renderer/pointlights.h"
-#include "Renderer/weather.h"
-#include "Pipes/MBR/CustomCarEnvMapPipeline.h"
-#include "Control/entryexits.h"
-#include "Renderer/Streaming.h"
-#include "Control/shopping.h"
-#include "Collision/ColStore.h"
+#include "Core/Timer.h"
 #include "FrontEnd/loadingscreen.h"
+#include "Maths/Quaternion.h"
+#include "Maths/matrix.h"
+#include "Pipes/MBR/CustomCarEnvMapPipeline.h"
+#include "Renderer/Draw.h"
+#include "Renderer/Streaming.h"
+#include "Renderer/color.h"
+#include "Renderer/pointlights.h"
+#include "Renderer/specialfx.h"
+#include "Renderer/weather.h"
+#include "RwStuff/TxdStore.h"

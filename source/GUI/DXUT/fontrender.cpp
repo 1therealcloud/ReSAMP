@@ -1,12 +1,13 @@
 #include "fontrender.h"
-#include "guibase.h"
-#include "../clientconfig.h"
 
-#include <string.h>
+#include "../clientconfig.h"
+#include "guibase.h"
+
 #include <stdlib.h>
+#include <string.h>
 #include <vector>
 
-CFonts *pDefaultFont;
+CFonts* pDefaultFont;
 
 // samp's CFontWrapper scratch (d3dhook/ID3DXFontHook.cpp)
 static char s_fontOriginalText[100001];
@@ -46,7 +47,7 @@ struct CGuiFont::ColorWalker
         return (c >= '0' && c <= '9') || (c >= 'A' && c <= 'F') || (c >= 'a' && c <= 'f');
     }
 
-    static unsigned long ParseWideTag(const wchar_t *text)
+    static unsigned long ParseWideTag(const wchar_t* text)
     {
         if (text[0] != L'{')
             return 0xffffffff;
@@ -63,7 +64,7 @@ struct CGuiFont::ColorWalker
 };
 
 // FontAnsiToWide
-static void FontAnsiToWide(const char *text, wchar_t *output, int capacity)
+static void FontAnsiToWide(const char* text, wchar_t* output, int capacity)
 {
     memset(output, 0, capacity * sizeof(wchar_t));
     int length = MultiByteToWideChar(CP_ACP, 0, text, (int)strlen(text), nullptr, 0);
@@ -73,9 +74,7 @@ static void FontAnsiToWide(const char *text, wchar_t *output, int capacity)
 
 static std::vector<CGuiFont::GlyphQuad> s_fontQuads;
 
-CGuiFont::CGuiFont()
-    : m_hDC(nullptr), m_hFont(nullptr), m_hOldFont(nullptr), m_nHeight(0), m_nCharset(DEFAULT_CHARSET), m_bAntialiased(true),
-      m_bColorTags(false), m_nPages(0)
+CGuiFont::CGuiFont() : m_hDC(nullptr), m_hFont(nullptr), m_hOldFont(nullptr), m_nHeight(0), m_nCharset(DEFAULT_CHARSET), m_bAntialiased(true), m_bColorTags(false), m_nPages(0)
 {
     memset(&m_tm, 0, sizeof(m_tm));
     memset(m_pGlyphBlocks, 0, sizeof(m_pGlyphBlocks));
@@ -115,14 +114,13 @@ void CGuiFont::Release()
     }
 }
 
-bool CGuiFont::Create(int height, int width, int weight, BYTE charset, BYTE quality, const char *face)
+bool CGuiFont::Create(int height, int width, int weight, BYTE charset, BYTE quality, const char* face)
 {
     Release();
     m_hDC = CreateCompatibleDC(nullptr);
     if (!m_hDC)
         return false;
-    m_hFont = CreateFontA(height, width, 0, 0, weight, FALSE, FALSE, FALSE, charset, OUT_DEFAULT_PRECIS, CLIP_DEFAULT_PRECIS,
-                          quality, DEFAULT_PITCH, face);
+    m_hFont = CreateFontA(height, width, 0, 0, weight, FALSE, FALSE, FALSE, charset, OUT_DEFAULT_PRECIS, CLIP_DEFAULT_PRECIS, quality, DEFAULT_PITCH, face);
     if (!m_hFont)
     {
         DeleteDC(m_hDC);
@@ -152,11 +150,11 @@ HDC CGuiFont::GetDC()
     return m_hDC;
 }
 
-bool CGuiFont::AllocGlyph(int w, int h, Glyph &glyph)
+bool CGuiFont::AllocGlyph(int w, int h, Glyph& glyph)
 {
     if (w + 2 > PAGE_SIZE || h + 2 > PAGE_SIZE)
         return false;
-    Page *page = m_nPages ? &m_pages[m_nPages - 1] : nullptr;
+    Page* page = m_nPages ? &m_pages[m_nPages - 1] : nullptr;
     if (page && page->cursorX + w + 1 > PAGE_SIZE)
     {
         page->cursorX = 1;
@@ -167,12 +165,12 @@ bool CGuiFont::AllocGlyph(int w, int h, Glyph &glyph)
     {
         if (m_nPages == MAX_PAGES)
             return false;
-        RwRaster *raster = RwRasterCreate(PAGE_SIZE, PAGE_SIZE, 32, rwRASTERTYPETEXTURE | rwRASTERFORMAT8888);
+        RwRaster* raster = RwRasterCreate(PAGE_SIZE, PAGE_SIZE, 32, rwRASTERTYPETEXTURE | rwRASTERFORMAT8888);
         if (!raster)
             return false;
         page = &m_pages[m_nPages++];
         page->raster = raster;
-        page->alpha = (BYTE *)calloc(PAGE_SIZE, PAGE_SIZE);
+        page->alpha = (BYTE*)calloc(PAGE_SIZE, PAGE_SIZE);
         page->cursorX = page->cursorY = 1;
         page->rowHeight = 0;
         page->dirty = true;
@@ -188,15 +186,15 @@ bool CGuiFont::AllocGlyph(int w, int h, Glyph &glyph)
     return true;
 }
 
-const CGuiFont::Glyph &CGuiFont::GetGlyph(WCHAR ch)
+const CGuiFont::Glyph& CGuiFont::GetGlyph(WCHAR ch)
 {
-    Glyph *&block = m_pGlyphBlocks[ch >> 8];
+    Glyph*& block = m_pGlyphBlocks[ch >> 8];
     if (!block)
     {
         block = new Glyph[256];
         memset(block, 0, sizeof(Glyph) * 256);
     }
-    Glyph &glyph = block[ch & 0xff];
+    Glyph& glyph = block[ch & 0xff];
     if (glyph.loaded)
         return glyph;
     glyph.loaded = true;
@@ -241,12 +239,12 @@ const CGuiFont::Glyph &CGuiFont::GetGlyph(WCHAR ch)
     int w = gm.gmBlackBoxX, h = gm.gmBlackBoxY;
     if (!AllocGlyph(w, h, glyph))
         return glyph;
-    Page &page = m_pages[glyph.page];
+    Page& page = m_pages[glyph.page];
     int pitch = m_bAntialiased ? ((w + 3) & ~3) : (((w + 31) / 32) * 4);
     for (int y = 0; y < h; y++)
     {
-        BYTE *out = page.alpha + (glyph.y + y) * PAGE_SIZE + glyph.x;
-        const BYTE *row = bits.data() + y * pitch;
+        BYTE* out = page.alpha + (glyph.y + y) * PAGE_SIZE + glyph.x;
+        const BYTE* row = bits.data() + y * pitch;
         for (int x = 0; x < w; x++)
         {
             if (m_bAntialiased)
@@ -259,7 +257,7 @@ const CGuiFont::Glyph &CGuiFont::GetGlyph(WCHAR ch)
     return glyph;
 }
 
-INT CGuiFont::Layout(const WCHAR *text, INT count, RECT *rect, DWORD format, DWORD color, ColorWalker *walker)
+INT CGuiFont::Layout(const WCHAR* text, INT count, RECT* rect, DWORD format, DWORD color, ColorWalker* walker)
 {
     if (!m_hDC || !text || !rect)
         return 0;
@@ -332,7 +330,7 @@ INT CGuiFont::Layout(const WCHAR *text, INT count, RECT *rect, DWORD format, DWO
 
     for (size_t l = 0; l < lines.size(); l++, y += lineHeight)
     {
-        const Line &line = lines[l];
+        const Line& line = lines[l];
         int x = rect->left;
         if (format & DT_CENTER)
             x = (rect->left + rect->right - line.width) / 2;
@@ -350,7 +348,7 @@ INT CGuiFont::Layout(const WCHAR *text, INT count, RECT *rect, DWORD format, DWO
                     penX = x + ((penX - x) / tabWidth + 1) * tabWidth;
                 continue;
             }
-            const Glyph &glyph = GetGlyph(ch);
+            const Glyph& glyph = GetGlyph(ch);
             if (walker && ch != L' ')
                 walker->Next();
             if (glyph.page >= 0 && glyph.w > 0 && glyph.h > 0)
@@ -409,17 +407,17 @@ void CGuiFont::Flush()
 
     for (int p = 0; p < m_nPages; p++)
     {
-        Page &page = m_pages[p];
+        Page& page = m_pages[p];
         if (!page.dirty)
             continue;
-        RwUInt8 *pixels = RwRasterLock(page.raster, 0, rwRASTERLOCKWRITE);
+        RwUInt8* pixels = RwRasterLock(page.raster, 0, rwRASTERLOCKWRITE);
         if (pixels)
         {
             int stride = RwRasterGetStride(page.raster);
             for (int y = 0; y < PAGE_SIZE; y++)
             {
-                DWORD *row = (DWORD *)(pixels + y * stride);
-                const BYTE *alpha = page.alpha + y * PAGE_SIZE;
+                DWORD* row = (DWORD*)(pixels + y * stride);
+                const BYTE* alpha = page.alpha + y * PAGE_SIZE;
                 for (int x = 0; x < PAGE_SIZE; x++)
                     row[x] = ((DWORD)alpha[x] << 24) | 0xffffff;
             }
@@ -428,21 +426,21 @@ void CGuiFont::Flush()
         page.dirty = false;
     }
 
-    RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void *)TRUE);
-    RwRenderStateSet(rwRENDERSTATESRCBLEND, (void *)rwBLENDSRCALPHA);
-    RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void *)rwBLENDINVSRCALPHA);
-    RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, (void *)rwFILTERNEAREST);
-    RwRenderStateSet(rwRENDERSTATETEXTUREADDRESS, (void *)rwTEXTUREADDRESSCLAMP);
+    RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void*)TRUE);
+    RwRenderStateSet(rwRENDERSTATESRCBLEND, (void*)rwBLENDSRCALPHA);
+    RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void*)rwBLENDINVSRCALPHA);
+    RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, (void*)rwFILTERNEAREST);
+    RwRenderStateSet(rwRENDERSTATETEXTUREADDRESS, (void*)rwTEXTUREADDRESSCLAMP);
 
     const int batch = 256;
     static RwIm2DVertex verts[batch * 6];
     for (int p = 0; p < m_nPages; p++)
     {
         int n = 0;
-        RwRenderStateSet(rwRENDERSTATETEXTURERASTER, (void *)m_pages[p].raster);
+        RwRenderStateSet(rwRENDERSTATETEXTURERASTER, (void*)m_pages[p].raster);
         for (size_t i = 0; i < s_fontQuads.size(); i++)
         {
-            const GlyphQuad &q = s_fontQuads[i];
+            const GlyphQuad& q = s_fontQuads[i];
             if (q.page != p)
                 continue;
             // d3d9 pixel centres sit on integers, -0.5 maps texels 1:1
@@ -466,18 +464,18 @@ void CGuiFont::Flush()
     s_fontQuads.clear();
 }
 
-INT CGuiFont::DrawTextW(bool sprite, const WCHAR *text, INT count, RECT *rect, DWORD format, DWORD color)
+INT CGuiFont::DrawTextW(bool sprite, const WCHAR* text, INT count, RECT* rect, DWORD format, DWORD color)
 {
     return Layout(text, count, rect, format, color, nullptr);
 }
 
-INT CGuiFont::DrawTextA(bool sprite, const char *text, INT count, RECT *rect, DWORD format, DWORD color)
+INT CGuiFont::DrawTextA(bool sprite, const char* text, INT count, RECT* rect, DWORD format, DWORD color)
 {
     if (!text)
         return 0;
     ColorWalker walker;
-    ColorWalker *colors = nullptr;
-    const char *source = text;
+    ColorWalker* colors = nullptr;
+    const char* source = text;
     if (sprite && m_bColorTags)
     {
         // CFontWrapper::DrawTextA: lay out the stripped text, colour glyphs from the tagged one
@@ -508,11 +506,11 @@ INT CGuiFont::DrawTextA(bool sprite, const char *text, INT count, RECT *rect, DW
 
 // CFonts
 
-CFonts::CFonts()
-    : m_pFont(nullptr), m_pLittleFont(nullptr), m_pShadow(nullptr), m_pLittleShadow(nullptr), m_pLicensePlateFont(nullptr),
-      m_szTempBuffer(nullptr), m_nFontHeight(0), m_nLittleFontHeight(0)
+CFonts::CFonts() :
+    m_pFont(nullptr), m_pLittleFont(nullptr), m_pShadow(nullptr), m_pLittleShadow(nullptr), m_pLicensePlateFont(nullptr), m_szTempBuffer(nullptr), m_nFontHeight(0),
+    m_nLittleFontHeight(0)
 {
-    m_szTempBuffer = (char *)calloc(1, 100001);
+    m_szTempBuffer = (char*)calloc(1, 100001);
     Reset();
 }
 
@@ -537,7 +535,7 @@ void CFonts::Reset()
     int height = FontGetHeight();
     int smallHeight = height - 2;
     int weight = FontGetWeight();
-    const char *face = FontGetFace();
+    const char* face = FontGetFace();
     m_pFont = new CGuiFont;
     m_pFont->Create(height, 0, weight, DEFAULT_CHARSET, ANTIALIASED_QUALITY, face);
     m_pFont->SetColorTags(true);
@@ -555,7 +553,7 @@ void CFonts::Reset()
     m_nLittleFontHeight = GetLittleTextScreenSize("Y", 0).cy;
 }
 
-FontSize CFonts::GetTextScreenSize(const char *text, int format)
+FontSize CFonts::GetTextScreenSize(const char* text, int format)
 {
     FontSize size = {0, 0};
     if (strlen(text) > 100000)
@@ -569,7 +567,7 @@ FontSize CFonts::GetTextScreenSize(const char *text, int format)
     return size;
 }
 
-FontSize CFonts::GetLittleTextScreenSize(const char *text, int format)
+FontSize CFonts::GetLittleTextScreenSize(const char* text, int format)
 {
     FontSize size = {0, 0};
     if (strlen(text) > 100000)
@@ -583,7 +581,7 @@ FontSize CFonts::GetLittleTextScreenSize(const char *text, int format)
     return size;
 }
 
-void CFonts::DrawText(const char *text, RECT rect, DWORD color, BOOL shadow)
+void CFonts::DrawText(const char* text, RECT rect, DWORD color, BOOL shadow)
 {
     if (!text || !*text)
         return;
@@ -608,7 +606,7 @@ void CFonts::DrawText(const char *text, RECT rect, DWORD color, BOOL shadow)
     m_pFont->DrawTextA(true, text, -1, &rect, DT_NOCLIP, color);
 }
 
-void CFonts::DrawLittleText(const char *text, RECT rect, int format, DWORD color, BOOL shadow)
+void CFonts::DrawLittleText(const char* text, RECT rect, int format, DWORD color, BOOL shadow)
 {
     if (!text || !*text)
         return;
@@ -633,7 +631,7 @@ void CFonts::DrawLittleText(const char *text, RECT rect, int format, DWORD color
     m_pLittleFont->DrawTextA(true, text, -1, &rect, format, color);
 }
 
-void CFonts::DrawLicensePlateText(const char *text, RECT rect, DWORD color)
+void CFonts::DrawLicensePlateText(const char* text, RECT rect, DWORD color)
 {
     if (!text || !*text)
         return;
@@ -684,7 +682,7 @@ int FontGetWeight()
     return g_guiSettings.fontWeight == 1 ? 400 : 700;
 }
 
-const char *FontGetFace()
+const char* FontGetFace()
 {
     return g_guiSettings.fontFace[0] ? g_guiSettings.fontFace : "Arial";
 }
@@ -699,7 +697,7 @@ static int IsHexDigit(char value)
     return (value >= '0' && value <= '9') || (value >= 'A' && value <= 'F') || (value >= 'a' && value <= 'f');
 }
 
-unsigned long ChatParseColorTag(const char *text)
+unsigned long ChatParseColorTag(const char* text)
 {
     if (text[0] != '{')
         return 0xffffffff;
@@ -714,7 +712,7 @@ unsigned long ChatParseColorTag(const char *text)
     return strtoul(digits, nullptr, 16);
 }
 
-void ChatStripColorTags(char *text)
+void ChatStripColorTags(char* text)
 {
     while (*text)
     {

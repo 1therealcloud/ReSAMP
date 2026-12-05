@@ -18,7 +18,7 @@ class CVendingMachine : public CObjectBrain
     // 2@
     UInt32 m_Timer;
     // 3@, the can
-    CObject *m_pCan;
+    CObject* m_pCan;
 
     bool IsSnackMachine() const;
     void LoadAudio();
@@ -26,9 +26,9 @@ class CVendingMachine : public CObjectBrain
 
 public:
     static void Register();
-    static CObjectBrain *Create(CObject *pObject);
+    static CObjectBrain* Create(CObject* pObject);
 
-    CVendingMachine(CObject *pObject);
+    CVendingMachine(CObject* pObject);
     virtual ~CVendingMachine();
     virtual bool Process();
 };

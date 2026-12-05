@@ -1,8 +1,6 @@
-#include <stdio.h>
 #include "Blackjack.h"
-#include "../ScriptDraw.h"
+
 #include "../../Control/commands.h"
-#include "../ScriptState.h"
 #include "../../Core/Camera.h"
 #include "../../Core/General.h"
 #include "../../Core/Pad.h"
@@ -29,6 +27,10 @@
 #include "../../Task/TaskSecondary.h"
 #include "../../Text/messages.h"
 #include "../../Text/text.h"
+#include "../ScriptDraw.h"
+#include "../ScriptState.h"
+
+#include <stdio.h>
 
 // the dealer: create_char 19 with model 171
 #define BLACKJACK_DEALER_PED_TYPE 19
@@ -65,9 +67,9 @@ struct BlackjackGame
 };
 
 static BlackjackGame Game;
-static CBlackjack *pActiveTable;
+static CBlackjack* pActiveTable;
 static int32 NumTables;
-static CObject *pChips[BLACKJACK_NUM_CHIPS];
+static CObject* pChips[BLACKJACK_NUM_CHIPS];
 static int32 ChipModels[BLACKJACK_NUM_CHIPS] = {-1, -1, -1, -1, -1, -1, -1, -1};
 
 static float CardWidth, CardHeight, CardGap;
@@ -142,25 +144,25 @@ static int Rand(int Min, int Max)
 // is_button_pressed 0
 static bool IsButtonPressed(int Button)
 {
-    CPad *pPad = CPad::GetPad(0);
+    CPad* pPad = CPad::GetPad(0);
     int32 State = 0;
     switch (Button)
     {
-    case 7:
-        State = pPad->GetRightShoulder2();
-        break;
-    case 14:
-        State = pPad->GetButtonSquare();
-        break;
-    case 15:
-        State = pPad->GetButtonTriangle();
-        break;
-    case 16:
-        State = pPad->GetButtonCross();
-        break;
-    case 17:
-        State = pPad->GetButtonCircle();
-        break;
+        case 7:
+            State = pPad->GetRightShoulder2();
+            break;
+        case 14:
+            State = pPad->GetButtonSquare();
+            break;
+        case 15:
+            State = pPad->GetButtonTriangle();
+            break;
+        case 16:
+            State = pPad->GetButtonCross();
+            break;
+        case 17:
+            State = pPad->GetButtonCircle();
+            break;
     }
     return State && !pPad->JustOutOfFrontEnd;
 }
@@ -170,37 +172,34 @@ static bool IsMessageShown()
     return CMessages::BriefMessages[0].pMessage != NULL;
 }
 
-static bool IsPedDead(CPed *pPed)
+static bool IsPedDead(CPed* pPed)
 {
-    return pPed->GetPedState() == PED_DEAD || pPed->GetPedState() == PED_DIE ||
-           pPed->GetPedState() == PED_DIE_BY_STEALTH;
+    return pPed->GetPedState() == PED_DEAD || pPed->GetPedState() == PED_DIE || pPed->GetPedState() == PED_DIE_BY_STEALTH;
 }
 
-static bool IsCharOnFootInBox(CPed *pPed, const CVector &Pos, float x, float y, float z)
+static bool IsCharOnFootInBox(CPed* pPed, const CVector& Pos, float x, float y, float z)
 {
     // locate_char_on_foot_3d without a sphere
-    const CVector &CharPos = pPed->GetPosition();
+    const CVector& CharPos = pPed->GetPosition();
     if (pPed->m_nPedFlags.bInVehicle)
         return false;
-    return CharPos.x >= Pos.x - x && CharPos.x <= Pos.x + x && CharPos.y >= Pos.y - y && CharPos.y <= Pos.y + y &&
-           CharPos.z >= Pos.z - z && CharPos.z <= Pos.z + z;
+    return CharPos.x >= Pos.x - x && CharPos.x <= Pos.x + x && CharPos.y >= Pos.y - y && CharPos.y <= Pos.y + y && CharPos.z >= Pos.z - z && CharPos.z <= Pos.z + z;
 }
 
-static bool IsCharOnFoot(CPed *pPed)
+static bool IsCharOnFoot(CPed* pPed)
 {
-    return !pPed->m_nPedFlags.bInVehicle &&
-           !pPed->GetPedIntelligence()->FindTaskActiveByType(CTaskTypes::TASK_COMPLEX_ENTER_CAR_AS_PASSENGER) &&
+    return !pPed->m_nPedFlags.bInVehicle && !pPed->GetPedIntelligence()->FindTaskActiveByType(CTaskTypes::TASK_COMPLEX_ENTER_CAR_AS_PASSENGER) &&
            !pPed->GetPedIntelligence()->FindTaskActiveByType(CTaskTypes::TASK_COMPLEX_ENTER_CAR_AS_DRIVER);
 }
 
 // set_char_coordinates for a ped on foot
-static void SetCharCoordinates(CPed *pPed, CVector Pos)
+static void SetCharCoordinates(CPed* pPed, CVector Pos)
 {
     if (Pos.z <= SCRIPT_FIND_GROUND_Z)
         Pos.z = CWorld::FindGroundZForCoord(Pos.x, Pos.y);
     Pos.z += pPed->GetDistanceFromCentreOfMassToBaseOfModel();
     CScriptState::ClearSpaceForMissionEntity(Pos, pPed);
-    CPedGroup *pPedGroup = CPedGroups::GetPedsGroup(pPed);
+    CPedGroup* pPedGroup = CPedGroups::GetPedsGroup(pPed);
     if (pPedGroup && pPedGroup->GetGroupMembership()->IsLeader(pPed))
         pPedGroup->Teleport(Pos);
     else
@@ -208,7 +207,7 @@ static void SetCharCoordinates(CPed *pPed, CVector Pos)
 }
 
 // set_char_heading
-static void SetCharHeading(CPed *pPed, float fHeading)
+static void SetCharHeading(CPed* pPed, float fHeading)
 {
     if (fHeading < 0.0f)
         fHeading += 360.0f;
@@ -223,20 +222,20 @@ static void SetCharHeading(CPed *pPed, float fHeading)
 }
 
 // get_ground_z_for_3d_coord
-static float GetGroundZ(const CVector &Pos)
+static float GetGroundZ(const CVector& Pos)
 {
     bool bFound;
     return CWorld::FindGroundZFor3DCoord(Pos.x, Pos.y, Pos.z, &bFound, NULL);
 }
 
 // create_object_no_offset from a brain
-static CObject *CreateObjectNoOffset(int32 ModelIndex, const CVector &Pos)
+static CObject* CreateObjectNoOffset(int32 ModelIndex, const CVector& Pos)
 {
     if (ModelIndex < 0)
         return NULL;
-    CBaseModelInfo *pModel = CModelInfo::GetModelInfo(ModelIndex);
+    CBaseModelInfo* pModel = CModelInfo::GetModelInfo(ModelIndex);
     pModel->SetAlpha(255);
-    CObject *pObject = CObject::Create(ModelIndex, false);
+    CObject* pObject = CObject::Create(ModelIndex, false);
     if (pObject == NULL)
         return NULL;
     pObject->ObjectCreatedBy = MISSION_BRAIN_OBJECT;
@@ -252,7 +251,7 @@ static CObject *CreateObjectNoOffset(int32 ModelIndex, const CVector &Pos)
 }
 
 // set_object_heading
-static void SetObjectHeading(CObject *pObject, float fHeading)
+static void SetObjectHeading(CObject* pObject, float fHeading)
 {
     CWorld::Remove(pObject);
     if (fHeading < 0.0f)
@@ -269,7 +268,7 @@ static void DeleteChips()
 {
     for (int i = 0; i < BLACKJACK_NUM_CHIPS; i++)
     {
-        CObject *pChip = pChips[i];
+        CObject* pChip = pChips[i];
         if (pChip == NULL)
             continue;
         CLEAR_REFERENCE(pChips[i]);
@@ -308,9 +307,9 @@ static void SetRectBeforeFade(bool bBeforeFade)
 }
 
 // the script's text style, then its colour for a label or its scale for a number
-static intro_text_line &BaseTextStyle()
+static intro_text_line& BaseTextStyle()
 {
-    intro_text_line &Line = CScriptDraw::TextStyle();
+    intro_text_line& Line = CScriptDraw::TextStyle();
     Line.ScriptTextColor = CRGBA(180, 180, 180, 255);
     Line.ScriptTextXScale = 0.471f;
     Line.ScriptTextYScale = 2.508f;
@@ -323,7 +322,7 @@ static intro_text_line &BaseTextStyle()
     return Line;
 }
 
-static void LabelText(int Index, const char *pKey)
+static void LabelText(int Index, const char* pKey)
 {
     BaseTextStyle().ScriptTextColor = CRGBA(134, 155, 184, 255);
     CScriptDraw::Text(TextX[Index], TextY[Index], pKey);
@@ -331,7 +330,7 @@ static void LabelText(int Index, const char *pKey)
 
 static void NumberTextStyle()
 {
-    intro_text_line &Line = BaseTextStyle();
+    intro_text_line& Line = BaseTextStyle();
     Line.ScriptTextXScale = 0.625f;
     Line.ScriptTextYScale = 2.788f;
 }
@@ -350,7 +349,7 @@ static void HandTotalText(int Index, int32 Total, int32 Soft)
         CScriptDraw::Text(TextX[Index + 1], TextY[Index + 1], "BJ_OR2", Total, Soft);
 }
 
-static void AddCardToTotal(int32 Card, int32 &Total, int32 &Soft, int32 &Ace)
+static void AddCardToTotal(int32 Card, int32& Total, int32& Soft, int32& Ace)
 {
     if (Card == 0)
         return;
@@ -373,7 +372,7 @@ static void AddCardToTotal(int32 Card, int32 &Total, int32 &Soft, int32 &Ace)
     }
 }
 
-static void SettleTotal(int32 &Total, int32 &Soft)
+static void SettleTotal(int32& Total, int32& Soft)
 {
     if (Total > Soft)
     {
@@ -406,7 +405,7 @@ static void ComputeTotals()
     SettleTotal(Game.Total2, Game.Soft2);
 }
 
-static void PutCardInHand(int32 *pHand, int32 Card, int &Step)
+static void PutCardInHand(int32* pHand, int32 Card, int& Step)
 {
     for (int i = 0; i < BLACKJACK_HAND_SIZE; i++)
     {
@@ -429,12 +428,10 @@ static void SetUpLayout()
     DealerX[0] = 226.0f;
     DealerY[0] = 60.0f;
 
-    static const float BaseX[27] = {29.0f, 157.0f, 36.0f, 36.0f, 36.0f, 36.0f, 36.0f,  36.0f,  29.0f,
-                                    157.0f, 36.0f,  36.0f, 36.0f, 40.0f, 40.0f, 36.0f, 40.0f,  40.0f,
-                                    40.0f,  40.0f,  40.0f, 40.0f, 209.0f, 209.0f, 1.0f, 320.0f, 320.0f};
-    static const float BaseY[27] = {220.0f, 409.0f, 240.0f, 260.0f, 290.0f, 310.0f, 340.0f, 360.0f, 220.0f,
-                                    409.0f, 240.0f, 260.0f, 290.0f, 310.0f, 310.0f, 340.0f, 360.0f, 360.0f,
-                                    360.0f, 360.0f, 382.0f, 382.0f, 293.0f, 361.0f, 4.0f,   197.0f, 233.0f};
+    static const float BaseX[27] = {29.0f, 157.0f, 36.0f, 36.0f, 36.0f, 36.0f, 36.0f, 36.0f, 29.0f,  157.0f, 36.0f, 36.0f,  36.0f, 40.0f,
+                                    40.0f, 36.0f,  40.0f, 40.0f, 40.0f, 40.0f, 40.0f, 40.0f, 209.0f, 209.0f, 1.0f,  320.0f, 320.0f};
+    static const float BaseY[27] = {220.0f, 409.0f, 240.0f, 260.0f, 290.0f, 310.0f, 340.0f, 360.0f, 220.0f, 409.0f, 240.0f, 260.0f, 290.0f, 310.0f,
+                                    310.0f, 340.0f, 360.0f, 360.0f, 360.0f, 360.0f, 382.0f, 382.0f, 293.0f, 361.0f, 4.0f,   197.0f, 233.0f};
     for (int i = 0; i < 27; i++)
     {
         TextX[i] = BaseX[i];
@@ -443,20 +440,20 @@ static void SetUpLayout()
     // the windows widen for the longer languages
     switch (FrontEndMenuManager.m_PrefsLanguage)
     {
-    case 3:
-        TextX[1] = 173.98f;
-        break;
+        case 3:
+            TextX[1] = 173.98f;
+            break;
     }
     switch (FrontEndMenuManager.m_PrefsLanguage)
     {
-    case 1:
-        TextX[9] = 177.0f;
-        break;
-    case 2:
-    case 3:
-    case 4:
-        TextX[9] = 169.0f;
-        break;
+        case 1:
+            TextX[9] = 177.0f;
+            break;
+        case 2:
+        case 3:
+        case 4:
+            TextX[9] = 169.0f;
+            break;
     }
 
     Hand2X[0] = Hand1X[0];
@@ -497,25 +494,22 @@ void CBlackjack::Register()
     // main.scm's 0929: 100%, range 70
     CBrains::RegisterObjectBrain("BLCK_JACK", Create, 70.0f, 100);
 
-    static const char *const ChipNames[BLACKJACK_NUM_CHIPS] = {"CHIP_STACK07", "CHIP_STACK08", "CHIP_STACK09",
-                                                               "CHIP_STACK10", "CHIP_STACK11", "CHIP_STACK12",
-                                                               "CHIP_STACK13", "CHIP_STACK14"};
+    static const char* const ChipNames[BLACKJACK_NUM_CHIPS] = {"CHIP_STACK07", "CHIP_STACK08", "CHIP_STACK09", "CHIP_STACK10",
+                                                               "CHIP_STACK11", "CHIP_STACK12", "CHIP_STACK13", "CHIP_STACK14"};
     for (int i = 0; i < BLACKJACK_NUM_CHIPS; i++)
         CModelInfo::GetModelInfo(ChipNames[i], &ChipModels[i]);
 }
 
-CObjectBrain *CBlackjack::Create(CObject *pObject)
+CObjectBrain* CBlackjack::Create(CObject* pObject)
 {
     return new CBlackjack(pObject);
 }
 
-CBlackjack::CBlackjack(CObject *pObject)
-    : CObjectBrain(pObject), m_pDealer(NULL), m_Stage(0), m_SubStage(0), m_Step(0), m_bQuit(false), m_HelpState(0),
-      m_TriangleState(0), m_CrossState(0), m_SquareState(0), m_CircleState(0), m_DealerModel(BLACKJACK_DEALER_MODEL),
-      m_bDealerModelRequested(false), m_bTableModelRequested(false), m_MaxBet(-99), m_MinBet(0), m_Timer(0),
-      m_bMiniGame(false)
-{
-}
+CBlackjack::CBlackjack(CObject* pObject) :
+    CObjectBrain(pObject), m_pDealer(NULL), m_Stage(0), m_SubStage(0), m_Step(0), m_bQuit(false), m_HelpState(0), m_TriangleState(0), m_CrossState(0), m_SquareState(0),
+    m_CircleState(0), m_DealerModel(BLACKJACK_DEALER_MODEL), m_bDealerModelRequested(false), m_bTableModelRequested(false), m_MaxBet(-99), m_MinBet(0), m_Timer(0),
+    m_bMiniGame(false)
+{}
 
 CBlackjack::~CBlackjack()
 {
@@ -564,11 +558,10 @@ void CBlackjack::DealerSay(int Phrase)
 
 void CBlackjack::DealerFacialTalk(int Time)
 {
-    ((CTaskComplexFacial *)m_pDealer->GetPedIntelligence()->GetTaskSecondaryFacialComplex())
-        ->SetRequest(CTaskSimpleFacial::FACIAL_TALKING, Time, -1, 0);
+    ((CTaskComplexFacial*)m_pDealer->GetPedIntelligence()->GetTaskSecondaryFacialComplex())->SetRequest(CTaskSimpleFacial::FACIAL_TALKING, Time, -1, 0);
 }
 
-void CBlackjack::PlayerCash(int32 &Cash) const
+void CBlackjack::PlayerCash(int32& Cash) const
 {
     Cash = CWorld::Players[0].Score + GetCreditLimit();
 }
@@ -583,7 +576,7 @@ bool CBlackjack::Process()
 {
     m_Timer += CTimer::GetTimeElapsedInMillisecondsNonClipped();
 
-    CPlayerInfo &Player = CWorld::Players[0];
+    CPlayerInfo& Player = CWorld::Players[0];
     const bool bPlaying = Player.PlayerState == CPlayerInfo::PLAYERSTATE_PLAYING && Player.pPed != NULL;
 
     if (pActiveTable == NULL)
@@ -608,8 +601,8 @@ bool CBlackjack::Process()
 // stages 0 and 1 while no table runs the game: the dealer waits for the player
 void CBlackjack::ProcessIdle()
 {
-    CPlayerInfo &Player = CWorld::Players[0];
-    CPed *pPlayerPed = Player.pPed;
+    CPlayerInfo& Player = CWorld::Players[0];
+    CPed* pPlayerPed = Player.pPed;
 
     if (m_Stage == 0)
     {
@@ -668,13 +661,12 @@ void CBlackjack::ProcessIdle()
                 Pos.z = GetGroundZ(Pos);
 
                 // create_char
-                CPed *pPed;
+                CPed* pPed;
                 if (BLACKJACK_DEALER_PED_TYPE == PEDTYPE_MEDIC || BLACKJACK_DEALER_PED_TYPE == PEDTYPE_FIRE)
                     pPed = new CEmergencyPed(BLACKJACK_DEALER_PED_TYPE, m_DealerModel);
                 else
                     pPed = new CCivilianPed((ePedType)BLACKJACK_DEALER_PED_TYPE, m_DealerModel);
-                pPed->GetPedIntelligence()->AddTaskDefault(
-                    new CTaskSimpleStandStill(SCRIPT_STAND_STILL_FOREVER, true, false, 8.0f), false);
+                pPed->GetPedIntelligence()->AddTaskDefault(new CTaskSimpleStandStill(SCRIPT_STAND_STILL_FOREVER, true, false, 8.0f), false);
                 pPed->SetCharCreatedBy(MISSION_CHAR);
                 pPed->m_nPedFlags.bAllowMedicsToReviveMe = false;
                 if (Pos.z <= SCRIPT_FIND_GROUND_Z)
@@ -686,7 +678,7 @@ void CBlackjack::ProcessIdle()
                 CWorld::Add(pPed);
                 CPopulation::ms_nTotalMissionPeds++;
                 m_pDealer = pPed;
-                REGISTER_REFERENCE(m_pDealer, (CEntity **)&m_pDealer);
+                REGISTER_REFERENCE(m_pDealer, (CEntity**)&m_pDealer);
 
                 // set_char_proofs 1 1 1 1 1
                 pPed->m_nPhysicalFlags.bNotDamagedByBullets = true;
@@ -695,8 +687,7 @@ void CBlackjack::ProcessIdle()
                 pPed->m_nPhysicalFlags.bNotDamagedByCollisions = true;
                 pPed->m_nPhysicalFlags.bNotDamagedByMelee = true;
 
-                pPed->GetPedIntelligence()->SetPedDecisionMakerType(
-                    CScriptState::GetActualScriptThingIndex(BLACKJACK_DEALER_DECISION_MAKER, SCRIPT_THING_DECISION_MAKER));
+                pPed->GetPedIntelligence()->SetPedDecisionMakerType(CScriptState::GetActualScriptThingIndex(BLACKJACK_DEALER_DECISION_MAKER, SCRIPT_THING_DECISION_MAKER));
                 SetCharHeading(pPed, GetHeading() + 180.0f);
 
                 if (m_bDealerModelRequested)
@@ -712,8 +703,7 @@ void CBlackjack::ProcessIdle()
     if (m_Stage != 1 || IsDealerDead())
         return;
 
-    if (IsCharOnFootInBox(m_pDealer, GetOffsetInWorld(0.0f, 0.4f, 0.0f), 0.4f, 0.4f, 2.0f) &&
-        IsCharOnFootInBox(pPlayerPed, GetOffsetInWorld(0.0f, -1.5f, 0.0f), 0.5f, 0.5f, 2.0f))
+    if (IsCharOnFootInBox(m_pDealer, GetOffsetInWorld(0.0f, 0.4f, 0.0f), 0.4f, 0.4f, 2.0f) && IsCharOnFootInBox(pPlayerPed, GetOffsetInWorld(0.0f, -1.5f, 0.0f), 0.5f, 0.5f, 2.0f))
     {
         if (!IsCharOnFoot(pPlayerPed))
             return;
@@ -731,18 +721,18 @@ void CBlackjack::ProcessIdle()
                     float fNeeded = 0.0f;
                     switch (m_MaxBet)
                     {
-                    case 1000000:
-                        fNeeded = 1000.0f;
-                        break;
-                    case 100000:
-                        fNeeded = 100.0f;
-                        break;
-                    case 10000:
-                        fNeeded = 10.0f;
-                        break;
-                    case 1000:
-                        fNeeded = 1.0f;
-                        break;
+                        case 1000000:
+                            fNeeded = 1000.0f;
+                            break;
+                        case 100000:
+                            fNeeded = 100.0f;
+                            break;
+                        case 10000:
+                            fNeeded = 10.0f;
+                            break;
+                        case 1000:
+                            fNeeded = 1.0f;
+                            break;
                     }
                     const bool bTooLow = fNeeded > fGambling;
                     if (bTooLow)
@@ -792,31 +782,31 @@ void CBlackjack::ProcessIdle()
 // the game, while this table runs it
 void CBlackjack::ProcessGame()
 {
-    CPlayerInfo &Player = CWorld::Players[0];
+    CPlayerInfo& Player = CWorld::Players[0];
 
     switch (m_Stage)
     {
-    case 0:
-        StageSetUp();
-        break;
-    case 1:
-        StageBet();
-        break;
-    case 2:
-        StageDeal();
-        break;
-    case 3:
-        StageCheckBlackjack();
-        break;
-    case 4:
-        StagePlay();
-        break;
-    case 5:
-        StageDealer();
-        break;
-    case 6:
-        StageResult();
-        break;
+        case 0:
+            StageSetUp();
+            break;
+        case 1:
+            StageBet();
+            break;
+        case 2:
+            StageDeal();
+            break;
+        case 3:
+            StageCheckBlackjack();
+            break;
+        case 4:
+            StagePlay();
+            break;
+        case 5:
+            StageDealer();
+            break;
+        case 6:
+            StageResult();
+            break;
     }
 
     // triangle quits, but not while the cards are dealt; an unplaced bet comes back
@@ -843,7 +833,7 @@ void CBlackjack::ProcessGame()
 // the script's end of the game
 void CBlackjack::EndGame()
 {
-    CPlayerInfo &Player = CWorld::Players[0];
+    CPlayerInfo& Player = CWorld::Players[0];
 
     CScriptState::bMiniGameInProgress = FALSE;
     m_bMiniGame = false;
@@ -873,14 +863,12 @@ void CBlackjack::FetchCard()
 {
     Game.Card = FetchNextCard();
     if (!IsDealerDead())
-        GivePedTask(m_pDealer, CreatePlayAnimTask("DEALONE", "CASINO", 6.0f, false, false, false, false, 500, false),
-                    COMMAND_TASK_PLAY_ANIM);
+        GivePedTask(m_pDealer, CreatePlayAnimTask("DEALONE", "CASINO", 6.0f, false, false, false, false, 500, false), COMMAND_TASK_PLAY_ANIM);
 }
 
 bool CBlackjack::HasDealerDealt() const
 {
-    return !IsDealerDead() &&
-           GetPedTaskStatus(m_pDealer, COMMAND_TASK_PLAY_ANIM) == CPedScriptedTaskRecordData::MAX_NUM_STAGES;
+    return !IsDealerDead() && GetPedTaskStatus(m_pDealer, COMMAND_TASK_PLAY_ANIM) == CPedScriptedTaskRecordData::MAX_NUM_STAGES;
 }
 
 // the dealer calls the player's hand
@@ -1003,15 +991,12 @@ void CBlackjack::DrawCards()
 
     SetRectBeforeFade(true);
     if (Game.HasSplit == 0)
-        CScriptDraw::Window(Hand1X[0] - HalfW - CardGap, Hand1Y[0] - HalfH - CardGap, Hand1X[4] + HalfW + CardGap,
-                            Hand1Y[4] + HalfH + CardGap, "DUMMY", 0);
+        CScriptDraw::Window(Hand1X[0] - HalfW - CardGap, Hand1Y[0] - HalfH - CardGap, Hand1X[4] + HalfW + CardGap, Hand1Y[4] + HalfH + CardGap, "DUMMY", 0);
     else
-        CScriptDraw::Window(SplitX[0] - HalfW - CardGap, SplitY[0] - HalfH - CardGap, Hand2X[4] + HalfW + CardGap,
-                            Hand2Y[4] + HalfH + CardGap, "DUMMY", 0);
+        CScriptDraw::Window(SplitX[0] - HalfW - CardGap, SplitY[0] - HalfH - CardGap, Hand2X[4] + HalfW + CardGap, Hand2Y[4] + HalfH + CardGap, "DUMMY", 0);
 
     SetRectBeforeFade(true);
-    CScriptDraw::Window(DealerX[0] - HalfW - CardGap, DealerY[0] - HalfH - CardGap, DealerX[4] + HalfW + CardGap,
-                        DealerY[4] + HalfH + CardGap, "DUMMY", 0);
+    CScriptDraw::Window(DealerX[0] - HalfW - CardGap, DealerY[0] - HalfH - CardGap, DealerX[4] + HalfW + CardGap, DealerY[4] + HalfH + CardGap, "DUMMY", 0);
 
     for (int i = 0; i < BLACKJACK_HAND_SIZE; i++)
     {
@@ -1052,8 +1037,8 @@ void CBlackjack::DrawCards()
 // stage 0: the table, camera, cards and chips are set up
 void CBlackjack::StageSetUp()
 {
-    CPlayerInfo &Player = CWorld::Players[0];
-    CPed *pPlayerPed = Player.pPed;
+    CPlayerInfo& Player = CWorld::Players[0];
+    CPed* pPlayerPed = Player.pPed;
 
     if (m_SubStage == 0)
     {
@@ -1109,9 +1094,7 @@ void CBlackjack::StageSetUp()
         if (!IsDealerDead())
         {
             GivePedTask(pPlayerPed,
-                        new CTaskComplexTurnToFaceEntityOrCoord(m_pDealer,
-                                                                CTaskSimpleAchieveHeading::ms_fHeadingChangeRateFrac,
-                                                                CTaskSimpleAchieveHeading::ms_fHeadingTolerance),
+                        new CTaskComplexTurnToFaceEntityOrCoord(m_pDealer, CTaskSimpleAchieveHeading::ms_fHeadingChangeRateFrac, CTaskSimpleAchieveHeading::ms_fHeadingTolerance),
                         COMMAND_TASK_TURN_CHAR_TO_FACE_CHAR);
         }
 
@@ -1123,7 +1106,7 @@ void CBlackjack::StageSetUp()
             pChips[i] = CreateObjectNoOffset(ChipModels[i], GetOffsetInWorld(ChipX[i], ChipY[i], ChipZ));
             if (pChips[i])
             {
-                REGISTER_REFERENCE(pChips[i], (CEntity **)&pChips[i]);
+                REGISTER_REFERENCE(pChips[i], (CEntity**)&pChips[i]);
                 SetObjectHeading(pChips[i], fHeading);
             }
         }
@@ -1142,7 +1125,7 @@ void CBlackjack::StageSetUp()
 // stage 1: the bet. Square raises it, circle lowers it and cross places it
 void CBlackjack::StageBet()
 {
-    CPlayerInfo &Player = CWorld::Players[0];
+    CPlayerInfo& Player = CWorld::Players[0];
     int32 Cash;
 
     if (m_SubStage == 0)
@@ -1442,7 +1425,7 @@ void CBlackjack::StagePlay()
 
         if (Game.CannotDouble == 0)
         {
-            const int32 *pHand = Game.HasSplit == 0 || Game.Stuck1 == 0 ? Game.Hand1 : Game.Hand2;
+            const int32* pHand = Game.HasSplit == 0 || Game.Stuck1 == 0 ? Game.Hand1 : Game.Hand2;
             const int32 Bet = Game.HasSplit == 0 || Game.Stuck1 == 0 ? Game.Bet1 : Game.Bet2;
             if (pHand[2] != 0)
             {
@@ -1749,7 +1732,7 @@ void CBlackjack::StagePlay()
 
     if (Game.HasSplit == 1)
     {
-        intro_text_line &Line = CScriptDraw::TextStyle();
+        intro_text_line& Line = CScriptDraw::TextStyle();
         Line.ScriptTextColor = CRGBA(255, 255, 0, 255);
         Line.ScriptTextDropShadowColour = CRGBA(0, 0, 0, 255);
         Line.ScriptTextEdge = 2;
@@ -1860,7 +1843,7 @@ static int32 GetHandResult(int32 Total, bool bNatural)
 // stage 6: the payout, 3 to 2 on a natural, 1 to 1 on a win
 void CBlackjack::StageResult()
 {
-    CPlayerInfo &Player = CWorld::Players[0];
+    CPlayerInfo& Player = CWorld::Players[0];
 
     if (m_SubStage == 0)
     {

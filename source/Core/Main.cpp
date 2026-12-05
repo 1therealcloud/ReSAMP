@@ -1,76 +1,83 @@
-#include <stdio.h>
-#include <string.h>
-#include <rwcore.h>
-#include <rpworld.h>
+#include "../Audio/AudioEngine.h"
+#include "../Collision/CollisionPlugin.h"
+#include "../Control/garages.h"
+#include "../Control/pickups.h"
+#include "../Effects/fx.h"
+#include "../FrontEnd/Frontend.h"
+#include "../FrontEnd/hud.h"
+#include "../FrontEnd/loadingscreen.h"
+#include "../GUI/gui.h"
+#include "../Maths/Maths.h"
+#include "../Maths/Rect.h"
+#include "../Objects/BreakObject.h"
+#include "../Peds/PlayerPed.h"
+#include "../Peds/PopCycle.h"
+#include "../Pipes/CarFXRenderer.h"
+#include "../Pipes/CustomBuildingRenderer.h"
+#include "../Renderer/2DEffect.h"
+#include "../Renderer/Coronas.h"
+#include "../Renderer/Draw.h"
+#include "../Renderer/PostEffects.h"
+#include "../Renderer/RealTimeShadow.h"
+#include "../Renderer/Shadows.h"
+#include "../Renderer/Sprite.h"
+#include "../Renderer/birds.h"
+#include "../Renderer/clouds.h"
+#include "../Renderer/color.h"
+#include "../Renderer/fluff.h"
+#include "../Renderer/font.h"
+#include "../Renderer/glass.h"
+#include "../Renderer/pointlights.h"
+#include "../Renderer/skidmarks.h"
+#include "../Renderer/specialfx.h"
+#include "../Renderer/sprite2d.h"
+#include "../Renderer/watercannon.h"
+#include "../Renderer/weather.h"
+#include "../RwStuff/PipelinePlugin.h"
+#include "../RwStuff/TxdStore.h"
+#include "../RwStuff/VisibilityPlugins.h"
+#include "../RwStuff/handy.h"
+#include "../RwStuff/lights.h"
+#include "../RwStuff/setup.h"
+#include "../Scripts/ScriptState.h"
+#include "../Text/messages.h"
+#include "../Vehicles/Heli.h"
+#include "../Vehicles/WaterLevel.h"
+#include "../Weapons/WeaponEffects.h"
+#include "../skeleton/skeleton.h"
 #include "Camera.h"
+#include "Debug.h"
 #include "Game.h"
 #include "Pad.h"
+#include "Renderer.h"
 #include "TimeCycle.h"
 #include "Timer.h"
 #include "World.h"
 #include "player.h"
-#include "../Audio/AudioEngine.h"
-#include "../FrontEnd/Frontend.h"
-#include "../Maths/Maths.h"
-#include "../Maths/Rect.h"
-#include "../Peds/PlayerPed.h"
-#include "../Renderer/Draw.h"
-#include "../Renderer/color.h"
-#include "../Renderer/pointlights.h"
-#include "../Renderer/Sprite.h"
-#include "../Renderer/sprite2d.h"
-#include "../RwStuff/setup.h"
-#include "../skeleton/skeleton.h"
-#include "../FrontEnd/loadingscreen.h"
-#include "../Renderer/specialfx.h"
-#include "Renderer.h"
-#include "../RwStuff/TxdStore.h"
-#include "../Renderer/weather.h"
-
-#include "../Renderer/2DEffect.h"
-#include "../GUI/gui.h"
-#include "../Renderer/birds.h"
-#include "../Pipes/CarFXRenderer.h"
-#include "../Renderer/clouds.h"
-#include "../Collision/CollisionPlugin.h"
-#include "../Renderer/Coronas.h"
-#include "../Pipes/CustomBuildingRenderer.h"
-#include "Debug.h"
-#include "../Renderer/font.h"
-#include "../Control/garages.h"
-#include "../Renderer/glass.h"
-#include "../Vehicles/Heli.h"
-#include "../FrontEnd/hud.h"
-#include "../Text/messages.h"
-#include "../Renderer/fluff.h"
-#include "../Control/pickups.h"
-#include "../Peds/PopCycle.h"
-#include "../Renderer/PostEffects.h"
-#include "../Renderer/RealTimeShadow.h"
 #include "ropes.h"
-#include "../Renderer/Shadows.h"
-#include "../Renderer/skidmarks.h"
-#include "../Scripts/ScriptState.h"
 #include "user.h"
-#include "../RwStuff/VisibilityPlugins.h"
-#include "../Renderer/watercannon.h"
-#include "../Vehicles/WaterLevel.h"
-#include "../Weapons/WeaponEffects.h"
-#include "../Objects/BreakObject.h"
-#include "../Effects/fx.h"
-#include "../RwStuff/handy.h"
-#include "../RwStuff/lights.h"
-#include "../RwStuff/PipelinePlugin.h"
-#include <rpskin.h>
-#include <rtanim.h>
+
+#include <rpanisot.h>
 #include <rphanim.h>
 #include <rpmatfx.h>
+#include <rpskin.h>
 #include <rpuvanim.h>
-#include <rpanisot.h>
+#include <rpworld.h>
+#include <rtanim.h>
 #include <rtbmp.h>
+#include <rwcore.h>
 
-class CWeapon_ { public: };
-class CWorldPeds { public: };
+#include <stdio.h>
+#include <string.h>
+
+class CWeapon_
+{
+public:
+};
+class CWorldPeds
+{
+public:
+};
 
 // d3d9.h for Terminate3D's device, its gamma ramp and D3DSGR_CALIBRATE
 #ifdef PLATFORM_LINUX // the Linux port's stand-in (port/linux/include), until its GL renderer gives the ramp
@@ -80,16 +87,15 @@ class CWorldPeds { public: };
 #endif
 
 // savedGamma, the gamma ramp that was in use before the game changed it, and bGammaSaved, whether it has
-#include "../win/osw.h"
-
-#include "../RwStuff/NodeNamePlugin.h"
 #include "../Animation/RpAnimBlend.h"
-#include "../win/event.h"
-#include "../RwStuff/RwCam.h"
-#include "../win/protCheck.h"
-#include "../Renderer/StencilShadows.h"
-#include "../Network/netgame.h" // sa-mp
+#include "../Network/netgame.h"        // sa-mp
 #include "../Objects/ObjectMaterial.h" // sa-mp
+#include "../Renderer/StencilShadows.h"
+#include "../RwStuff/NodeNamePlugin.h"
+#include "../RwStuff/RwCam.h"
+#include "../win/event.h"
+#include "../win/osw.h"
+#include "../win/protCheck.h"
 
 // RenderScene's black borders around the sniper's and the rocket launcher's first-person scopes, in 640x448 units from
 // the screen's centre: the clear area's half width, the sniper's half height, and the rocket's top and bottom
@@ -113,23 +119,20 @@ CRGBA gColourTop;
 CRGBA gColourBottom;
 uint16 version_number;
 char version_name[64];
-bool DoRWStuffStartOfFrame_Horizon(Int16 TopRed, Int16 TopGreen, Int16 TopBlue, Int16 BottomRed, Int16 BottomGreen,
-                                   Int16 BottomBlue, Int16 alpha);
+bool DoRWStuffStartOfFrame_Horizon(Int16 TopRed, Int16 TopGreen, Int16 TopBlue, Int16 BottomRed, Int16 BottomGreen, Int16 BottomBlue, Int16 alpha);
 
-void IdleThread(void *pData)
+void IdleThread(void* pData)
 {
     while (true)
         ;
 }
 
-void CreateIdleThread()
-{
-}
+void CreateIdleThread() {}
 
-RwBool RwGrabScreen(RwCamera *camera, RwChar *filename)
+RwBool RwGrabScreen(RwCamera* camera, RwChar* filename)
 {
     char temp[255];
-    RwImage *pImage = RsGrabScreen(camera);
+    RwImage* pImage = RsGrabScreen(camera);
     RwBool rt = TRUE;
 
     if (pImage)
@@ -146,15 +149,14 @@ RwBool RwGrabScreen(RwCamera *camera, RwChar *filename)
     return FALSE;
 }
 
-bool TakeJPegPhoto(RwCamera *pCamera)
+bool TakeJPegPhoto(RwCamera* pCamera)
 {
     if (CWeapon::ms_bTakePhoto)
         return true;
     return false;
 }
 
-bool DoRWStuffStartOfFrame(Int16 TopRed, Int16 TopGreen, Int16 TopBlue, Int16 BottomRed, Int16 BottomGreen,
-                           Int16 BottomBlue, Int16 alpha)
+bool DoRWStuffStartOfFrame(Int16 TopRed, Int16 TopGreen, Int16 TopBlue, Int16 BottomRed, Int16 BottomGreen, Int16 BottomBlue, Int16 alpha)
 {
     CDraw::CalculateAspectRatio();
     CRGBA ColourTop;
@@ -177,7 +179,7 @@ bool DoRWStuffStartOfFrame(Int16 TopRed, Int16 TopGreen, Int16 TopBlue, Int16 Bo
 
     CVisibilityPlugins::SetRenderWareCamera(Scene.camera);
 
-    RwCameraClear(Scene.camera, (RwRGBA *)&ColourTop, rwCAMERACLEARZ);
+    RwCameraClear(Scene.camera, (RwRGBA*)&ColourTop, rwCAMERACLEARZ);
 
     if (!RsCameraBeginUpdate(Scene.camera))
         return false;
@@ -186,15 +188,13 @@ bool DoRWStuffStartOfFrame(Int16 TopRed, Int16 TopGreen, Int16 TopBlue, Int16 Bo
 
     if (alpha != 0)
     {
-        CSprite2d::DrawRect(CRect(0.0f, 0.0f, RsGlobal.screenWidth, RsGlobal.screenHeight), ColourBottom, ColourBottom,
-                            ColourTop, ColourTop);
+        CSprite2d::DrawRect(CRect(0.0f, 0.0f, RsGlobal.screenWidth, RsGlobal.screenHeight), ColourBottom, ColourBottom, ColourTop, ColourTop);
     }
 
     return true;
 }
 
-bool DoRWStuffStartOfFrame_Horizon(Int16 TopRed, Int16 TopGreen, Int16 TopBlue, Int16 BottomRed, Int16 BottomGreen,
-                                   Int16 BottomBlue, Int16 alpha)
+bool DoRWStuffStartOfFrame_Horizon(Int16 TopRed, Int16 TopGreen, Int16 TopBlue, Int16 BottomRed, Int16 BottomGreen, Int16 BottomBlue, Int16 alpha)
 {
     float ViewWindow = CMaths::Tan((CDraw::GetFOV() * (PI / 360.0f)));
 
@@ -204,7 +204,7 @@ bool DoRWStuffStartOfFrame_Horizon(Int16 TopRed, Int16 TopGreen, Int16 TopBlue, 
 
     CVisibilityPlugins::SetRenderWareCamera(Scene.camera);
 
-    RwCameraClear(Scene.camera, (RwRGBA *)&gColourTop, rwCAMERACLEARZ | rwCAMERACLEARSTENCIL);
+    RwCameraClear(Scene.camera, (RwRGBA*)&gColourTop, rwCAMERACLEARZ | rwCAMERACLEARSTENCIL);
 
     if (!RsCameraBeginUpdate(Scene.camera))
         return false;
@@ -217,9 +217,7 @@ bool DoRWStuffStartOfFrame_Horizon(Int16 TopRed, Int16 TopGreen, Int16 TopBlue, 
     return true;
 }
 
-void PrintMetrics()
-{
-}
+void PrintMetrics() {}
 
 void DoRWStuffEndOfFrame()
 {
@@ -231,7 +229,6 @@ void DoRWStuffEndOfFrame()
 
     RsCameraShowRaster(Scene.camera);
 }
-
 
 RwBool PluginAttach()
 {
@@ -288,13 +285,13 @@ RwBool PluginAttach()
     return TRUE;
 }
 
-void Terminate3D(void *param)
+void Terminate3D(void* param)
 {
     CGame::ShutdownRenderWare();
 
     if (bGammaSaved)
     {
-        IDirect3DDevice9 *pDevice = (IDirect3DDevice9 *)RwD3D9GetCurrentD3DDevice();
+        IDirect3DDevice9* pDevice = (IDirect3DDevice9*)RwD3D9GetCurrentD3DDevice();
         if (pDevice)
             pDevice->SetGammaRamp(0, D3DSGR_CALIBRATE, &savedGamma);
         bGammaSaved = false;
@@ -303,18 +300,18 @@ void Terminate3D(void *param)
     RsRwTerminate();
 }
 
-RwCamera *NewTileRendererCB(RwCamera *camera, RwInt32 x, RwInt32 y, void *data)
+RwCamera* NewTileRendererCB(RwCamera* camera, RwInt32 x, RwInt32 y, void* data)
 {
-    RwCamera *SaveCamera = Scene.camera;
+    RwCamera* SaveCamera = Scene.camera;
     Scene.camera = camera;
     CDraw::CalculateAspectRatio();
 
-    RpWorld *CamTileWorld = RpWorldAddCamera(Scene.world, Scene.camera);
+    RpWorld* CamTileWorld = RpWorldAddCamera(Scene.world, Scene.camera);
 
     UInt8 alpha;
     CVisibilityPlugins::SetRenderWareCamera(Scene.camera);
 
-    RwCameraClear(Scene.camera, (RwRGBA *)&gColourTop, rwCAMERACLEARZ | rwCAMERACLEARSTENCIL);
+    RwCameraClear(Scene.camera, (RwRGBA*)&gColourTop, rwCAMERACLEARZ | rwCAMERACLEARSTENCIL);
 
     RsCameraBeginUpdate(Scene.camera);
 
@@ -331,22 +328,20 @@ RwCamera *NewTileRendererCB(RwCamera *camera, RwInt32 x, RwInt32 y, void *data)
         gColourBottom.blue = CTimeCycle::GetFogBlue();
         gColourBottom.alpha = 255;
 
-        CSprite2d::DrawRect(CRect(0.0f, 0.0f, RsGlobal.screenWidth, RsGlobal.screenHeight), gColourBottom,
-                            gColourBottom, gColourTop, gColourTop);
+        CSprite2d::DrawRect(CRect(0.0f, 0.0f, RsGlobal.screenWidth, RsGlobal.screenHeight), gColourBottom, gColourBottom, gColourTop, gColourTop);
     }
     else if (gHorZ > RsGlobal.screenHeight)
     {
         gColourTop.red = CTimeCycle::GetSkyTopRed();
         gColourTop.green = CTimeCycle::GetSkyTopGreen();
         gColourTop.blue = CTimeCycle::GetSkyTopBlue();
-gColourTop.alpha = 255;
+        gColourTop.alpha = 255;
         gColourBottom.red = CTimeCycle::GetSkyBottomRed();
         gColourBottom.green = CTimeCycle::GetSkyBottomGreen();
         gColourBottom.blue = CTimeCycle::GetSkyBottomBlue();
-gColourBottom.alpha = 255;
+        gColourBottom.alpha = 255;
 
-        CSprite2d::DrawRect(CRect(0.0f, 0.0f, RsGlobal.screenWidth, gHorZ), gColourBottom, gColourBottom, gColourTop,
-                            gColourTop);
+        CSprite2d::DrawRect(CRect(0.0f, 0.0f, RsGlobal.screenWidth, gHorZ), gColourBottom, gColourBottom, gColourTop, gColourTop);
     }
     else
     {
@@ -355,30 +350,28 @@ gColourBottom.alpha = 255;
             gColourTop.red = CTimeCycle::GetSkyTopRed();
             gColourTop.green = CTimeCycle::GetSkyTopGreen();
             gColourTop.blue = CTimeCycle::GetSkyTopBlue();
-gColourTop.alpha = 255;
+            gColourTop.alpha = 255;
             gColourBottom.red = CTimeCycle::GetSkyBottomRed();
             gColourBottom.green = CTimeCycle::GetSkyBottomGreen();
             gColourBottom.blue = CTimeCycle::GetSkyBottomBlue();
-gColourBottom.alpha = 255;
+            gColourBottom.alpha = 255;
 
-            CSprite2d::DrawRect(CRect(0.0f, -RsGlobal.screenHeight, RsGlobal.screenWidth,
-                                      gHorZ + 4.0f < RsGlobal.screenWidth ? gHorZ + 4.0f : RsGlobal.screenWidth),
-                                gColourBottom, gColourBottom, gColourTop, gColourTop);
+            CSprite2d::DrawRect(CRect(0.0f, -RsGlobal.screenHeight, RsGlobal.screenWidth, gHorZ + 4.0f < RsGlobal.screenWidth ? gHorZ + 4.0f : RsGlobal.screenWidth), gColourBottom,
+                                gColourBottom, gColourTop, gColourTop);
         }
         else
         {
             gColourTop.red = CTimeCycle::GetSkyTopRed();
             gColourTop.green = CTimeCycle::GetSkyTopGreen();
             gColourTop.blue = CTimeCycle::GetSkyTopBlue();
-gColourTop.alpha = 255;
+            gColourTop.alpha = 255;
             gColourBottom.red = CTimeCycle::GetSkyBottomRed();
             gColourBottom.green = CTimeCycle::GetSkyBottomGreen();
             gColourBottom.blue = CTimeCycle::GetSkyBottomBlue();
-gColourBottom.alpha = 255;
+            gColourBottom.alpha = 255;
 
-            CSprite2d::DrawRect(CRect(0.0f, 0.0f, RsGlobal.screenWidth,
-                                      gHorZ + 4.0f < RsGlobal.screenWidth ? gHorZ + 4.0f : RsGlobal.screenWidth),
-                                gColourBottom, gColourBottom, gColourTop, gColourTop);
+            CSprite2d::DrawRect(CRect(0.0f, 0.0f, RsGlobal.screenWidth, gHorZ + 4.0f < RsGlobal.screenWidth ? gHorZ + 4.0f : RsGlobal.screenWidth), gColourBottom, gColourBottom,
+                                gColourTop, gColourTop);
         }
 
         gColourTop.red = CTimeCycle::GetFogRed();
@@ -407,10 +400,9 @@ gColourBottom.alpha = 255;
     RwCameraSetFarClipPlane(Scene.camera, CTimeCycle::GetFarClip());
     Scene.camera->fogPlane = CTimeCycle::GetFogStart();
 
-    RwRenderStateSet(rwRENDERSTATEFOGENABLE, (void *)TRUE);
-    RwRenderStateSet(rwRENDERSTATEFOGTYPE, (void *)rwFOGTYPELINEAR);
-    RwRenderStateSet(rwRENDERSTATEFOGCOLOR, (void *)RWRGBALONG(CTimeCycle::GetFogRed(), CTimeCycle::GetFogGreen(),
-                                                               CTimeCycle::GetFogBlue(), 255));
+    RwRenderStateSet(rwRENDERSTATEFOGENABLE, (void*)TRUE);
+    RwRenderStateSet(rwRENDERSTATEFOGTYPE, (void*)rwFOGTYPELINEAR);
+    RwRenderStateSet(rwRENDERSTATEFOGCOLOR, (void*)RWRGBALONG(CTimeCycle::GetFogRed(), CTimeCycle::GetFogGreen(), CTimeCycle::GetFogBlue(), 255));
 
     CRenderer::RenderEverythingBarRoads();
 
@@ -473,14 +465,14 @@ gColourBottom.alpha = 255;
     return camera;
 }
 
-char *GetLevelSplashScreen(int32 level)
+char* GetLevelSplashScreen(int32 level)
 {
-    static char *splashScreens[4] = {NULL, "splash1", "splash2", "splash3"};
+    static char* splashScreens[4] = {NULL, "splash1", "splash2", "splash3"};
 
     return splashScreens[level];
 }
 
-void LoadingScreen(const char *pMsg, const char *pMsg2, const char *pSplashName)
+void LoadingScreen(const char* pMsg, const char* pMsg2, const char* pSplashName)
 {
     if (pMsg)
         CLoadingScreen::SetLoadingBarMsg(pMsg, pMsg2);
@@ -488,13 +480,9 @@ void LoadingScreen(const char *pMsg, const char *pMsg2, const char *pSplashName)
     CLoadingScreen::NewChunkLoaded();
 }
 
-void PrintRwUsageInfo()
-{
-}
+void PrintRwUsageInfo() {}
 
-void MemoryCardVersionCheck()
-{
-}
+void MemoryCardVersionCheck() {}
 
 void TheGame()
 {
@@ -514,10 +502,10 @@ void RenderScene()
     static float gBufferFixAmount = 2.0f;
     static float smallestZUnit = 1.0f / 16777216.0f;
 
-    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, (void *)NULL);
-    RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void *)FALSE);
-    RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void *)FALSE);
-    RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void *)FALSE);
+    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, (void*)NULL);
+    RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void*)FALSE);
+    RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void*)FALSE);
+    RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void*)FALSE);
 
     if (CMirrors::TypeOfMirror == CMirrors::MIRTYPE_NONE)
     {
@@ -525,9 +513,9 @@ void RenderScene()
         CClouds::Render();
     }
 
-    RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void *)TRUE);
-    RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void *)TRUE);
-    RwRenderStateSet(rwRENDERSTATESHADEMODE, (void *)rwSHADEMODEGOURAUD);
+    RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void*)TRUE);
+    RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void*)TRUE);
+    RwRenderStateSet(rwRENDERSTATESHADEMODE, (void*)rwSHADEMODEGOURAUD);
 
     DoRWRenderHorizon();
 
@@ -543,9 +531,9 @@ void RenderScene()
 
     if (!bUnderWater)
     {
-        RwRenderStateSet(rwRENDERSTATECULLMODE, (void *)rwCULLMODECULLNONE);
+        RwRenderStateSet(rwRENDERSTATECULLMODE, (void*)rwCULLMODECULLNONE);
         CWaterLevel::RenderWater();
-        RwRenderStateSet(rwRENDERSTATECULLMODE, (void *)rwCULLMODECULLBACK);
+        RwRenderStateSet(rwRENDERSTATECULLMODE, (void*)rwCULLMODECULLBACK);
     }
 
     CRenderer::RenderFadingInEntities();
@@ -573,8 +561,7 @@ void RenderScene()
 
     g_breakMan.Render(true);
 
-
-    RwRenderStateSet(rwRENDERSTATECULLMODE, (void *)rwCULLMODECULLNONE);
+    RwRenderStateSet(rwRENDERSTATECULLMODE, (void*)rwCULLMODECULLNONE);
 
     if (CMirrors::TypeOfMirror == CMirrors::MIRTYPE_NONE)
     {
@@ -585,17 +572,15 @@ void RenderScene()
 
     if (bUnderWater)
     {
-        RwRenderStateSet(rwRENDERSTATECULLMODE, (void *)rwCULLMODECULLNONE);
+        RwRenderStateSet(rwRENDERSTATECULLMODE, (void*)rwCULLMODECULLNONE);
         CWaterLevel::RenderWater();
-        RwRenderStateSet(rwRENDERSTATECULLMODE, (void *)rwCULLMODECULLBACK);
+        RwRenderStateSet(rwRENDERSTATECULLMODE, (void*)rwCULLMODECULLBACK);
     }
 
     RenderStencilShadows();
 }
 
-void RenderDebugShit()
-{
-}
+void RenderDebugShit() {}
 
 void RenderEffects()
 {
@@ -646,15 +631,14 @@ void RenderEffects()
 
 void Render2dStuff()
 {
-    RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void *)FALSE);
-    RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void *)FALSE);
-    RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void *)TRUE);
-    RwRenderStateSet(rwRENDERSTATESRCBLEND, (void *)rwBLENDSRCALPHA);
-    RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void *)rwBLENDINVSRCALPHA);
-    RwRenderStateSet(rwRENDERSTATEFOGENABLE, (void *)FALSE);
+    RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void*)FALSE);
+    RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void*)FALSE);
+    RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void*)TRUE);
+    RwRenderStateSet(rwRENDERSTATESRCBLEND, (void*)rwBLENDSRCALPHA);
+    RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void*)rwBLENDINVSRCALPHA);
+    RwRenderStateSet(rwRENDERSTATEFOGENABLE, (void*)FALSE);
 
-    RwRenderStateSet(rwRENDERSTATECULLMODE, (void *)rwCULLMODECULLNONE);
-
+    RwRenderStateSet(rwRENDERSTATECULLMODE, (void*)rwCULLMODECULLNONE);
 
     CPopCycle::Display();
 
@@ -666,15 +650,14 @@ void Render2dStuff()
     }
 
     eWeaponType weaponType;
-    CPed *pPed = FindPlayerPed();
+    CPed* pPed = FindPlayerPed();
     if (pPed)
         weaponType = pPed->GetWeapon()->m_eWeaponType;
 
     Int16 mode = TheCamera.Cams[TheCamera.ActiveCam].Mode;
     bool bFirstPersonWeapon = false;
-    if (mode == CCam::MODE_SNIPER || mode == CCam::MODE_SNIPER_RUNABOUT || mode == CCam::MODE_ROCKETLAUNCHER ||
-        mode == CCam::MODE_ROCKETLAUNCHER_RUNABOUT || mode == CCam::MODE_CAMERA ||
-        mode == CCam::MODE_HELICANNON_1STPERSON)
+    if (mode == CCam::MODE_SNIPER || mode == CCam::MODE_SNIPER_RUNABOUT || mode == CCam::MODE_ROCKETLAUNCHER || mode == CCam::MODE_ROCKETLAUNCHER_RUNABOUT ||
+        mode == CCam::MODE_CAMERA || mode == CCam::MODE_HELICANNON_1STPERSON)
         bFirstPersonWeapon = true;
 
     if ((weaponType == WEAPONTYPE_SNIPERRIFLE || weaponType == WEAPONTYPE_ROCKET) && bFirstPersonWeapon)
@@ -683,28 +666,16 @@ void Render2dStuff()
 
         if (weaponType == WEAPONTYPE_ROCKET)
         {
-            CSprite2d::DrawRect(CRect(0.0f, 0.0f, RsGlobal.screenWidth,
-                                      RsGlobal.screenHeight / 2 - SCREEN_SCALE_Y(ROCKET_SCOPE_CLEAR_TOP)),
-                                black);
-            CSprite2d::DrawRect(CRect(0.0f, RsGlobal.screenHeight / 2 + SCREEN_SCALE_Y(ROCKET_SCOPE_CLEAR_BOTTOM),
-                                      RsGlobal.screenWidth, RsGlobal.screenHeight),
-                                black);
+            CSprite2d::DrawRect(CRect(0.0f, 0.0f, RsGlobal.screenWidth, RsGlobal.screenHeight / 2 - SCREEN_SCALE_Y(ROCKET_SCOPE_CLEAR_TOP)), black);
+            CSprite2d::DrawRect(CRect(0.0f, RsGlobal.screenHeight / 2 + SCREEN_SCALE_Y(ROCKET_SCOPE_CLEAR_BOTTOM), RsGlobal.screenWidth, RsGlobal.screenHeight), black);
         }
         else
         {
-            CSprite2d::DrawRect(CRect(0.0f, 0.0f, RsGlobal.screenWidth,
-                                      RsGlobal.screenHeight / 2 - SCREEN_SCALE_Y(SNIPER_SCOPE_CLEAR_HALF_HEIGHT)),
-                                black);
-            CSprite2d::DrawRect(CRect(0.0f, RsGlobal.screenHeight / 2 + SCREEN_SCALE_Y(SNIPER_SCOPE_CLEAR_HALF_HEIGHT),
-                                      RsGlobal.screenWidth, RsGlobal.screenHeight),
-                                black);
+            CSprite2d::DrawRect(CRect(0.0f, 0.0f, RsGlobal.screenWidth, RsGlobal.screenHeight / 2 - SCREEN_SCALE_Y(SNIPER_SCOPE_CLEAR_HALF_HEIGHT)), black);
+            CSprite2d::DrawRect(CRect(0.0f, RsGlobal.screenHeight / 2 + SCREEN_SCALE_Y(SNIPER_SCOPE_CLEAR_HALF_HEIGHT), RsGlobal.screenWidth, RsGlobal.screenHeight), black);
         }
-        CSprite2d::DrawRect(CRect(0.0f, 0.0f, RsGlobal.screenWidth / 2 - SCREEN_SCALE_X(SCOPE_CLEAR_HALF_WIDTH),
-                                  RsGlobal.screenHeight),
-                            black);
-        CSprite2d::DrawRect(CRect(RsGlobal.screenWidth / 2 + SCREEN_SCALE_X(SCOPE_CLEAR_HALF_WIDTH), 0.0f,
-                                  RsGlobal.screenWidth, RsGlobal.screenHeight),
-                            black);
+        CSprite2d::DrawRect(CRect(0.0f, 0.0f, RsGlobal.screenWidth / 2 - SCREEN_SCALE_X(SCOPE_CLEAR_HALF_WIDTH), RsGlobal.screenHeight), black);
+        CSprite2d::DrawRect(CRect(RsGlobal.screenWidth / 2 + SCREEN_SCALE_X(SCOPE_CLEAR_HALF_WIDTH), 0.0f, RsGlobal.screenWidth, RsGlobal.screenHeight), black);
     }
 
     AudioEngine.DisplayRadioStationName();
@@ -737,15 +708,14 @@ void Render2dStuffAfterFade()
 // unused
 void InitialiseGame()
 {
-    char *MultiPlayerMapDatFiles[8];
+    char* MultiPlayerMapDatFiles[8];
 
     version_number = 78;
 
     CGame::Initialise("DATA\\GTA.DAT");
 
     AudioEngine.Restart();
-
-    }
+}
 
 void DoFade()
 {
@@ -785,7 +755,7 @@ void DoFade()
     }
 }
 
-void Idle(void *param)
+void Idle(void* param)
 {
     static uint32 lastTickTime;
     uint32 timeNow = CTimer::GetCurrentTimeInMilleseconds();
@@ -838,10 +808,9 @@ void Idle(void *param)
         }
         else
         {
-            if (!DoRWStuffStartOfFrame_Horizon(
-                    CTimeCycle::m_CurrentColours.m_nSkyTopRed, CTimeCycle::m_CurrentColours.m_nSkyTopGreen,
-                    CTimeCycle::m_CurrentColours.m_nSkyTopBlue, CTimeCycle::m_CurrentColours.m_nSkyBottomRed,
-                    CTimeCycle::m_CurrentColours.m_nSkyBottomGreen, CTimeCycle::m_CurrentColours.m_nSkyBottomBlue, 255))
+            if (!DoRWStuffStartOfFrame_Horizon(CTimeCycle::m_CurrentColours.m_nSkyTopRed, CTimeCycle::m_CurrentColours.m_nSkyTopGreen, CTimeCycle::m_CurrentColours.m_nSkyTopBlue,
+                                               CTimeCycle::m_CurrentColours.m_nSkyBottomRed, CTimeCycle::m_CurrentColours.m_nSkyBottomGreen,
+                                               CTimeCycle::m_CurrentColours.m_nSkyBottomBlue, 255))
                 return;
         }
 
@@ -871,14 +840,14 @@ void Idle(void *param)
         CDraw::CalculateAspectRatio();
         CameraSize(Scene.camera, NULL, CMaths::Tan(CDraw::GetFOV() * (PI / 360.0f)), CDraw::GetAspectRatio());
         CVisibilityPlugins::SetRenderWareCamera(Scene.camera);
-        RwCameraClear(Scene.camera, (RwRGBA *)&gColourTop, rwCAMERACLEARZ);
+        RwCameraClear(Scene.camera, (RwRGBA*)&gColourTop, rwCAMERACLEARZ);
         if (!RsCameraBeginUpdate(Scene.camera))
             return;
     }
 
     drawMenu();
 
-    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, (void *)NULL);
+    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, (void*)NULL);
     DoFade();
 
     Render2dStuffAfterFade();
@@ -886,50 +855,50 @@ void Idle(void *param)
     DoRWStuffEndOfFrame();
 }
 
-RsEventStatus AppEventHandler(RsEvent event, void *param)
+RsEventStatus AppEventHandler(RsEvent event, void* param)
 {
     switch (event)
     {
-    case rsINITIALIZE:
-        CGame::InitialiseOnceBeforeRW();
-        return RsInitialize() ? rsEVENTPROCESSED : rsEVENTERROR;
+        case rsINITIALIZE:
+            CGame::InitialiseOnceBeforeRW();
+            return RsInitialize() ? rsEVENTPROCESSED : rsEVENTERROR;
 
-    case rsCAMERASIZE:
-    {
-        float ViewWindow = CMaths::Tan(CDraw::GetFOV() * (PI / 360.0f));
-        CameraSize(Scene.camera, (RwRect *)param, ViewWindow, 4.0f / 3.0f);
-        return rsEVENTPROCESSED;
-    }
+        case rsCAMERASIZE:
+        {
+            float ViewWindow = CMaths::Tan(CDraw::GetFOV() * (PI / 360.0f));
+            CameraSize(Scene.camera, (RwRect*)param, ViewWindow, 4.0f / 3.0f);
+            return rsEVENTPROCESSED;
+        }
 
-    case rsRWINITIALIZE:
-    {
-        RwBool rt = Initialise3D(param);
-        return rt ? rsEVENTPROCESSED : rsEVENTERROR;
-    }
+        case rsRWINITIALIZE:
+        {
+            RwBool rt = Initialise3D(param);
+            return rt ? rsEVENTPROCESSED : rsEVENTERROR;
+        }
 
-    case rsRWTERMINATE:
-        Terminate3D(param);
-        return rsEVENTPROCESSED;
+        case rsRWTERMINATE:
+            Terminate3D(param);
+            return rsEVENTPROCESSED;
 
-    case rsTERMINATE:
-        CGame::FinalShutdown();
-        return rsEVENTPROCESSED;
+        case rsTERMINATE:
+            CGame::FinalShutdown();
+            return rsEVENTPROCESSED;
 
-    case rsPLUGINATTACH:
-        return PluginAttach() ? rsEVENTPROCESSED : rsEVENTERROR;
+        case rsPLUGINATTACH:
+            return PluginAttach() ? rsEVENTPROCESSED : rsEVENTERROR;
 
-    case rsINPUTDEVICEATTACH:
-        AttachInputDevices();
-        return rsEVENTPROCESSED;
+        case rsINPUTDEVICEATTACH:
+            AttachInputDevices();
+            return rsEVENTPROCESSED;
 
-    case rsIDLE:
-        Idle(param);
-        return rsEVENTPROCESSED;
+        case rsIDLE:
+            Idle(param);
+            return rsEVENTPROCESSED;
 
-    case rsACTIVATE:
-        return rsEVENTPROCESSED;
+        case rsACTIVATE:
+            return rsEVENTPROCESSED;
 
-    default:
-        return rsEVENTNOTPROCESSED;
+        default:
+            return rsEVENTNOTPROCESSED;
     }
 }

@@ -1,23 +1,24 @@
 #include "objectedit.h"
-#include "cmdwindow.h"
-#include "DXUT/fontrender.h"
-#include "DXUT/guibase.h"
-#include "label.h"
-#include "netapi.h"
-#include "../Network/objectpool.h"
-#include "../Peds/PedAttachments.h"
+
+#include "../Collision/ColPoint.h"
 #include "../Core/Camera.h"
 #include "../Core/Pad.h"
 #include "../Core/World.h"
-#include "../Collision/ColPoint.h"
+#include "../Network/objectpool.h"
 #include "../Objects/Object.h"
+#include "../Peds/PedAttachments.h"
+#include "DXUT/fontrender.h"
+#include "DXUT/guibase.h"
+#include "cmdwindow.h"
+#include "label.h"
+#include "netapi.h"
 
 #include <math.h>
 #include <stdio.h>
 #include <string.h>
 
-CObjectSelection *pObjectSelection;
-CObjectEdit *pObjectEdit;
+CObjectSelection* pObjectSelection;
+CObjectEdit* pObjectEdit;
 
 static const float OBJECT_SELECTION_MAX_DISTANCE = 150.0f;
 static const float OBJECT_EDIT_DISTANCE_SCALE = 0.125f;
@@ -35,12 +36,12 @@ static float NormalizeAngle(float angle)
     return angle;
 }
 
-static CNetObjectPool *GetObjectPool()
+static CNetObjectPool* GetObjectPool()
 {
     return pNetGame ? pNetGame->GetObjectPool() : nullptr;
 }
 
-static float DistanceToCamera(CEntity *entity)
+static float DistanceToCamera(CEntity* entity)
 {
     return (entity->GetPosition() - TheCamera.GetPosition()).Magnitude();
 }
@@ -61,7 +62,7 @@ static void ReopenCmdWindow()
 }
 
 // samp's ObjectEditBuildCursorRay, inverse of CSprite::CalcScreenCoors
-static void BuildCursorRay(float length, CVector *origin, CVector *end)
+static void BuildCursorRay(float length, CVector* origin, CVector* end)
 {
     CVector view(g_guiMouse.x / GuiScreenWidth(), g_guiMouse.y / GuiScreenHeight(), 1.0f);
     CMatrix inverse = Invert(TheCamera.GetViewMatrix());
@@ -74,7 +75,7 @@ static void BuildCursorRay(float length, CVector *origin, CVector *end)
     *end = *origin + dir * length;
 }
 
-static BOOL LineHitsSphere(const CVector &a, const CVector &b, const CVector &centre, float radius)
+static BOOL LineHitsSphere(const CVector& a, const CVector& b, const CVector& centre, float radius)
 {
     CVector dir = b - a;
     float len2 = DotProduct(dir, dir);
@@ -88,23 +89,22 @@ static BOOL LineHitsSphere(const CVector &a, const CVector &b, const CVector &ce
 }
 
 // samp's CObjectPool::FindInRay: closest object hit by its collision, or a 1m sphere when it has none
-static WORD FindObjectInRay(float maxDistance, const CVector &origin, const CVector &end)
+static WORD FindObjectInRay(float maxDistance, const CVector& origin, const CVector& end)
 {
-    CNetObjectPool *pool = GetObjectPool();
+    CNetObjectPool* pool = GetObjectPool();
     if (!pool)
         return INVALID_OBJECT_ID;
     WORD losHit = INVALID_OBJECT_ID;
     CColPoint colPoint;
-    CEntity *hitEntity = nullptr;
-    if (CWorld::ProcessLineOfSight(origin, end, colPoint, hitEntity, false, false, false, true, false, false, false, false) &&
-        hitEntity)
+    CEntity* hitEntity = nullptr;
+    if (CWorld::ProcessLineOfSight(origin, end, colPoint, hitEntity, false, false, false, true, false, false, false, false) && hitEntity)
         losHit = pool->FindIDFromGtaPtr(hitEntity);
 
     WORD selected = INVALID_OBJECT_ID;
     float closest = maxDistance;
     for (int i = 0; i <= pool->GetLastObjectId(); i++)
     {
-        CObject *object = pool->GetAt((WORD)i);
+        CObject* object = pool->GetAt((WORD)i);
         if (!object || !object->m_pRwObject || object->GetModelIndex() == 19300)
             continue;
         float distance = (object->GetPosition() - origin).Magnitude();
@@ -137,9 +137,7 @@ static void GuiDrawLine(float x0, float y0, float x1, float y1, float width, DWO
 
 // CObjectSelection
 
-CObjectSelection::CObjectSelection() : m_bEnabled(FALSE), m_wObjectId(INVALID_OBJECT_ID)
-{
-}
+CObjectSelection::CObjectSelection() : m_bEnabled(FALSE), m_wObjectId(INVALID_OBJECT_ID) {}
 
 void CObjectSelection::Enable(BOOL enable)
 {
@@ -171,8 +169,8 @@ WORD CObjectSelection::DefineObject()
 
 void CObjectSelection::DrawLabels()
 {
-    CNetObjectPool *pool = GetObjectPool();
-    CObject *object = pool ? pool->GetAt(m_wObjectId) : nullptr;
+    CNetObjectPool* pool = GetObjectPool();
+    CObject* object = pool ? pool->GetAt(m_wObjectId) : nullptr;
     if (!object)
         return;
     float distance = DistanceToCamera(object);
@@ -181,16 +179,15 @@ void CObjectSelection::DrawLabels()
     if (pObjectEdit)
         pObjectEdit->RenderAxes(object->GetMatrix(), 1.0f);
     char text[256];
-    snprintf(text, sizeof(text), "[id: %d, type: %d]\nDistance: %.2fm\n", (int)m_wObjectId, (int)object->GetModelIndex(),
-             distance);
+    snprintf(text, sizeof(text), "[id: %d, type: %d]\nDistance: %.2fm\n", (int)m_wObjectId, (int)object->GetModelIndex(), distance);
     CVector position = object->GetPosition();
     pLabel->Draw(&position, text, 0xffd47b75, TRUE, FALSE);
 }
 
 void CObjectSelection::SendNotification()
 {
-    CNetObjectPool *pool = GetObjectPool();
-    CObject *object = pool ? pool->GetAt(m_wObjectId) : nullptr;
+    CNetObjectPool* pool = GetObjectPool();
+    CObject* object = pool ? pool->GetAt(m_wObjectId) : nullptr;
     if (!object || !pNetGame->GetRakClient())
         return;
     CVector position = object->GetPosition();
@@ -231,8 +228,8 @@ void CObjectSelection::Process()
     if (!GuiGetCursorMode())
         return;
     WORD id = DefineObject();
-    CNetObjectPool *pool = GetObjectPool();
-    CObject *object = pool ? pool->GetAt(id) : nullptr;
+    CNetObjectPool* pool = GetObjectPool();
+    CObject* object = pool ? pool->GetAt(id) : nullptr;
     if (!object || !(DistanceToCamera(object) <= OBJECT_SELECTION_MAX_DISTANCE))
         return;
     m_wObjectId = id;
@@ -241,11 +238,9 @@ void CObjectSelection::Process()
 
 // CObjectEdit
 
-CObjectEdit::CObjectEdit()
-    : m_nButtonW(0), m_nButtonH(0), m_nTarget(OBJECT_EDIT_NONE), m_nMode(0), m_bEditing(FALSE), m_bControlsVisible(FALSE),
-      m_wObjectId(INVALID_OBJECT_ID), m_iAttachedSlot(0), m_bPlayerObject(FALSE), m_dwLastTick(GetTickCount()),
-      m_bShowScale(FALSE), m_bDragging(FALSE), m_nHovered(OBJECT_EDIT_CTRL_NONE), m_pSmallFont(nullptr),
-      m_pLargeFont(nullptr)
+CObjectEdit::CObjectEdit() :
+    m_nButtonW(0), m_nButtonH(0), m_nTarget(OBJECT_EDIT_NONE), m_nMode(0), m_bEditing(FALSE), m_bControlsVisible(FALSE), m_wObjectId(INVALID_OBJECT_ID), m_iAttachedSlot(0),
+    m_bPlayerObject(FALSE), m_dwLastTick(GetTickCount()), m_bShowScale(FALSE), m_bDragging(FALSE), m_nHovered(OBJECT_EDIT_CTRL_NONE), m_pSmallFont(nullptr), m_pLargeFont(nullptr)
 {
     memset(m_rcButtons, 0, sizeof(m_rcButtons));
     memset(m_fRotation, 0, sizeof(m_fRotation));
@@ -286,8 +281,8 @@ void CObjectEdit::EnterEditObject(WORD id, BOOL playerObject)
     m_bDragging = FALSE;
     GuiSetCursorMode(0, TRUE);
     GuiForceInputEnabling();
-    CNetObjectPool *pool = GetObjectPool();
-    NetObject *net = pool ? pool->GetNetObject(id) : nullptr;
+    CNetObjectPool* pool = GetObjectPool();
+    NetObject* net = pool ? pool->GetNetObject(id) : nullptr;
     if (net && net->pObject)
     {
         m_fRotation[0] = net->vecTargetRot.x;
@@ -331,22 +326,22 @@ void CObjectEdit::SetEditMode(int mode)
     m_nMode = mode;
 }
 
-const char *CObjectEdit::GetRenderChar(int axis)
+const char* CObjectEdit::GetRenderChar(int axis)
 {
-    static const char *glyphs[3][3] = {{"6", "3", "9"}, {"7", "4", "A"}, {"8", "5", "B"}};
+    static const char* glyphs[3][3] = {{"6", "3", "9"}, {"7", "4", "A"}, {"8", "5", "B"}};
     if (axis < 0 || axis > 2 || m_nMode < 0 || m_nMode > 2)
         return "0";
     return glyphs[axis][m_nMode];
 }
 
-BOOL CObjectEdit::RenderAxes(const CMatrix &matrix, float axisSize)
+BOOL CObjectEdit::RenderAxes(const CMatrix& matrix, float axisSize)
 {
     for (int axis = 0; axis < 3; axis++)
     {
         CVector delta(0.0f, 0.0f, 0.0f);
-        ((float *)&delta)[axis] = axisSize;
+        ((float*)&delta)[axis] = axisSize;
         CVector p0 = matrix * delta;
-        ((float *)&delta)[axis] = -axisSize;
+        ((float*)&delta)[axis] = -axisSize;
         CVector p1 = matrix * delta;
         float x0, y0, x1, y1;
         if (!GuiWorldToScreen(p0, &x0, &y0) || !GuiWorldToScreen(p1, &x1, &y1))
@@ -361,7 +356,7 @@ void CObjectEdit::DrawButton(int control, float x, float y)
 {
     DWORD background = 0x99222222, foreground = 0xff999999;
     int slot;
-    const char *glyph;
+    const char* glyph;
     if (control >= 0 && control <= 2)
     {
         slot = control;
@@ -377,7 +372,7 @@ void CObjectEdit::DrawButton(int control, float x, float y)
             background = 0xffaaaaaa;
         if (m_nMode == control - OBJECT_EDIT_CTRL_MOVE)
             background = 0xff774444;
-        static const char *modeGlyphs[3] = {"2", "0", "1"};
+        static const char* modeGlyphs[3] = {"2", "0", "1"};
         glyph = modeGlyphs[control - OBJECT_EDIT_CTRL_MOVE];
     }
     else if (control == OBJECT_EDIT_CTRL_SAVE)
@@ -393,7 +388,7 @@ void CObjectEdit::DrawButton(int control, float x, float y)
     RECT point = {(LONG)x, (LONG)y, (LONG)x, (LONG)y};
     m_pLargeFont->DrawTextA(true, "C", 1, &point, DT_NOCLIP | DT_VCENTER | DT_CENTER, background);
     m_pSmallFont->DrawTextA(true, glyph, 1, &point, DT_NOCLIP | DT_VCENTER | DT_CENTER, foreground);
-    RECT &rect = m_rcButtons[slot];
+    RECT& rect = m_rcButtons[slot];
     rect.left = (LONG)x - m_nButtonW / 2;
     rect.right = rect.left + m_nButtonW;
     rect.top = (LONG)y - m_nButtonH / 2;
@@ -401,16 +396,16 @@ void CObjectEdit::DrawButton(int control, float x, float y)
 }
 
 // samp's RenderControlsForObject
-BOOL CObjectEdit::RenderControls(const CMatrix &matrix, float axisSize)
+BOOL CObjectEdit::RenderControls(const CMatrix& matrix, float axisSize)
 {
     CreateFonts();
     float x0 = 0.0f, y0 = 0.0f, x1 = 0.0f, y1 = 0.0f;
     for (int axis = 0; axis < 3; axis++)
     {
         CVector delta(0.0f, 0.0f, 0.0f);
-        ((float *)&delta)[axis] = axisSize;
+        ((float*)&delta)[axis] = axisSize;
         CVector p0 = matrix * delta;
-        ((float *)&delta)[axis] = -axisSize;
+        ((float*)&delta)[axis] = -axisSize;
         CVector p1 = matrix * delta;
         if (!GuiWorldToScreen(p0, &x0, &y0) || !GuiWorldToScreen(p1, &x1, &y1))
             return FALSE;
@@ -448,8 +443,7 @@ void CObjectEdit::TryChangeProcessType()
         return;
     POINT point;
     GuiGetCursorPos(&point);
-    static const int controls[7] = {0, 1, 2, OBJECT_EDIT_CTRL_MOVE, OBJECT_EDIT_CTRL_ROTATE, OBJECT_EDIT_CTRL_SCALE,
-                                    OBJECT_EDIT_CTRL_SAVE};
+    static const int controls[7] = {0, 1, 2, OBJECT_EDIT_CTRL_MOVE, OBJECT_EDIT_CTRL_ROTATE, OBJECT_EDIT_CTRL_SCALE, OBJECT_EDIT_CTRL_SAVE};
     for (int i = 0; i < 7; i++)
     {
         if (PtInRect(&m_rcButtons[i], point))
@@ -503,14 +497,14 @@ void CObjectEdit::ApplyChanges(int axis, float difference)
 
 void CObjectEdit::ApplyObjectChanges(int axis, float difference)
 {
-    CNetObjectPool *pool = GetObjectPool();
-    CObject *object = pool ? pool->GetAt(m_wObjectId) : nullptr;
+    CNetObjectPool* pool = GetObjectPool();
+    CObject* object = pool ? pool->GetAt(m_wObjectId) : nullptr;
     if (!object || axis < 0 || axis > 2)
         return;
     if (m_nMode == 0)
     {
         CVector delta(0.0f, 0.0f, 0.0f);
-        ((float *)&delta)[axis] = difference;
+        ((float*)&delta)[axis] = difference;
         pool->StopObject(m_wObjectId);
         pool->SetPosition(m_wObjectId, object->GetMatrix() * delta);
     }
@@ -525,19 +519,19 @@ void CObjectEdit::ApplyObjectChanges(int axis, float difference)
 
 void CObjectEdit::ApplyAttachedChanges(int axis, float difference)
 {
-    NET_ATTACHED_OBJECT *info = GetLocalAttachedObject(m_iAttachedSlot, nullptr, nullptr);
+    NET_ATTACHED_OBJECT* info = GetLocalAttachedObject(m_iAttachedSlot, nullptr, nullptr);
     if (!info || axis < 0 || axis > 2)
         return;
     if (m_nMode == 0)
-        ((float *)&info->vecOffset)[axis] += difference * OBJECT_EDIT_MUTATION_STEP;
+        ((float*)&info->vecOffset)[axis] += difference * OBJECT_EDIT_MUTATION_STEP;
     else if (m_nMode == 1)
     {
-        float *value = &((float *)&info->vecRot)[axis];
+        float* value = &((float*)&info->vecRot)[axis];
         *value = NormalizeAngle(difference * OBJECT_EDIT_ROTATION_FACTOR + *value);
     }
     else if (m_nMode == 2)
     {
-        float *value = &((float *)&info->vecScale)[axis];
+        float* value = &((float*)&info->vecScale)[axis];
         *value += difference * OBJECT_EDIT_MUTATION_STEP;
         if (*value < 0.0f)
             *value = 0.0f;
@@ -547,8 +541,8 @@ void CObjectEdit::ApplyAttachedChanges(int axis, float difference)
 // status 0 cancel, 1 final, 2 update (throttled to 250ms)
 void CObjectEdit::SendEditEndNotification(int status)
 {
-    CNetObjectPool *pool = GetObjectPool();
-    CObject *object = pool ? pool->GetAt(m_wObjectId) : nullptr;
+    CNetObjectPool* pool = GetObjectPool();
+    CObject* object = pool ? pool->GetAt(m_wObjectId) : nullptr;
     if (!object || !pNetGame->GetRakClient())
         return;
     if (status == 2 && (LONG)(GetTickCount() - m_dwLastTick) < 250)
@@ -574,11 +568,11 @@ void CObjectEdit::SendAttachedEditEndNotification(int status)
         return;
     NET_ATTACHED_OBJECT empty;
     memset(&empty, 0, sizeof(empty));
-    NET_ATTACHED_OBJECT *info = GetLocalAttachedObject(m_iAttachedSlot, nullptr, nullptr);
+    NET_ATTACHED_OBJECT* info = GetLocalAttachedObject(m_iAttachedSlot, nullptr, nullptr);
     RakNet::BitStream bs;
     bs.Write((DWORD)status);
     bs.Write((DWORD)m_iAttachedSlot);
-    bs.Write((const char *)(info ? info : &empty), sizeof(NET_ATTACHED_OBJECT));
+    bs.Write((const char*)(info ? info : &empty), sizeof(NET_ATTACHED_OBJECT));
     pNetGame->GetRakClient()->RPC(&RPC_EditAttachedObject, &bs, HIGH_PRIORITY, RELIABLE_ORDERED, 0, false);
 }
 
@@ -623,18 +617,18 @@ BOOL CObjectEdit::MsgProc(UINT message, WPARAM wparam, LPARAM lparam)
         }
         switch (m_nHovered)
         {
-        case OBJECT_EDIT_CTRL_MOVE:
-            SetEditMode(0);
-            return TRUE;
-        case OBJECT_EDIT_CTRL_ROTATE:
-            SetEditMode(1);
-            return TRUE;
-        case OBJECT_EDIT_CTRL_SCALE:
-            SetEditMode(2);
-            return TRUE;
-        case OBJECT_EDIT_CTRL_SAVE:
-            Disable(TRUE);
-            return TRUE;
+            case OBJECT_EDIT_CTRL_MOVE:
+                SetEditMode(0);
+                return TRUE;
+            case OBJECT_EDIT_CTRL_ROTATE:
+                SetEditMode(1);
+                return TRUE;
+            case OBJECT_EDIT_CTRL_SCALE:
+                SetEditMode(2);
+                return TRUE;
+            case OBJECT_EDIT_CTRL_SAVE:
+                Disable(TRUE);
+                return TRUE;
         }
     }
     else if (message == WM_MOUSEMOVE && m_bDragging)
@@ -665,16 +659,16 @@ void CObjectEdit::Process()
 
     if (m_nTarget == OBJECT_EDIT_OBJECT)
     {
-        CNetObjectPool *pool = GetObjectPool();
-        CObject *object = pool ? pool->GetAt(m_wObjectId) : nullptr;
+        CNetObjectPool* pool = GetObjectPool();
+        CObject* object = pool ? pool->GetAt(m_wObjectId) : nullptr;
         if (object && RenderControls(object->GetMatrix(), DistanceToCamera(object) * OBJECT_EDIT_DISTANCE_SCALE))
             m_bControlsVisible = TRUE;
     }
     else if (m_nTarget == OBJECT_EDIT_ATTACHED)
     {
-        CObject *object = nullptr;
+        CObject* object = nullptr;
         CMatrix bone;
-        NET_ATTACHED_OBJECT *info = GetLocalAttachedObject(m_iAttachedSlot, &object, &bone);
+        NET_ATTACHED_OBJECT* info = GetLocalAttachedObject(m_iAttachedSlot, &object, &bone);
         if (info && object)
         {
             CMatrix matrix(object->GetMatrix());

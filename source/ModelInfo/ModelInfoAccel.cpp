@@ -1,5 +1,7 @@
 #include "ModelInfoAccel.h"
+
 #include "../Core/FileMgr.h"
+
 #include <string.h>
 // the original's file works out Camera.h's constants at startup (84bd10, #383)
 #include "../Core/Camera.h"
@@ -9,9 +11,7 @@ CModelInfoAccelerator::CModelInfoAccelerator()
     Init();
 }
 
-CModelInfoAccelerator::~CModelInfoAccelerator()
-{
-}
+CModelInfoAccelerator::~CModelInfoAccelerator() {}
 
 void CModelInfoAccelerator::Init()
 {
@@ -32,8 +32,8 @@ bool CModelInfoAccelerator::GetModelInfoIdFile()
 
     if (m_bFileFound)
     {
-        int32 sizeRead = NUM_MODEL_INFO_IDS * sizeof(uint16);  // libGTASA's DWARF (66, const 41100)
-        CFileMgr::Read(fd, (char *)m_pArrayModelInfoIds, sizeRead);
+        int32 sizeRead = NUM_MODEL_INFO_IDS * sizeof(uint16); // libGTASA's DWARF (66, const 41100)
+        CFileMgr::Read(fd, (char*)m_pArrayModelInfoIds, sizeRead);
         CFileMgr::CloseFile(fd);
     }
 
@@ -48,8 +48,8 @@ void CModelInfoAccelerator::EndOfLoadPhase()
 
         if (fd > 0)
         {
-            int32 sizeWrite = NUM_MODEL_INFO_IDS * sizeof(uint16);  // libGTASA's DWARF (90, const 41100)
-            CFileMgr::Write(fd, (char *)m_pArrayModelInfoIds, sizeWrite);
+            int32 sizeWrite = NUM_MODEL_INFO_IDS * sizeof(uint16); // libGTASA's DWARF (90, const 41100)
+            CFileMgr::Write(fd, (char*)m_pArrayModelInfoIds, sizeWrite);
             CFileMgr::CloseFile(fd);
         }
     }
@@ -84,11 +84,9 @@ void CModelInfoAccelerator::FreeModelInfoIds()
 }
 
 // empty here: Android's looks the model up, by the file's index or by name
-void CModelInfoAccelerator::GetEntry(CBaseModelInfo **ppModelInfo, int32 *pIndex, char *pName)
-{
-}
+void CModelInfoAccelerator::GetEntry(CBaseModelInfo** ppModelInfo, int32* pIndex, char* pName) {}
 
-void CModelInfoAccelerator::Begin(char *pFileName)
+void CModelInfoAccelerator::Begin(char* pFileName)
 {
     strcpy(m_FileName, pFileName);
 
@@ -97,6 +95,4 @@ void CModelInfoAccelerator::Begin(char *pFileName)
 }
 
 // empty here: Android's writes the file once, through EndOfLoadPhase
-void CModelInfoAccelerator::End(char *pFileName)
-{
-}
+void CModelInfoAccelerator::End(char* pFileName) {}

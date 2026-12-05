@@ -5,7 +5,7 @@
 #include "../Maths/Vector.h"
 
 // Names ours, not the original's (unconfirmed)
-#define NUM_WATERCANNON_POINTS 32  // a cannon's jet: a ring buffer of drops
+#define NUM_WATERCANNON_POINTS 32 // a cannon's jet: a ring buffer of drops
 #define NUM_WATERCANNONS 3
 // a jet is drawn as this many crossed quads between each pair of drops. Real name unknown: Android has the literal
 #define NUM_WATERCANNON_QUADS 3
@@ -34,7 +34,7 @@ public:
     CAEWaterCannonAudioEntity m_AEWaterCannonAudioEntity;
     void Init();
     void Update_OncePerFrame(Int16 StreamNumber);
-    void Update_NewInput(CVector *pCoors, CVector *pSpeed);
+    void Update_NewInput(CVector* pCoors, CVector* pSpeed);
     void Render();
     void PushPeds();
 };
@@ -44,7 +44,7 @@ class CWaterCannons
 public:
     static CWaterCannon aCannons[NUM_WATERCANNONS];
     static void Init();
-    static void UpdateOne(UInt32 ID, CVector *pCoors, CVector *pSpeed);
+    static void UpdateOne(UInt32 ID, CVector* pCoors, CVector* pSpeed);
     static void Update();
     static void Render();
 };

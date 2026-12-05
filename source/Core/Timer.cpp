@@ -1,7 +1,8 @@
 #include "Timer.h"
 #include <windows.h>
-#include "../Renderer/specialfx.h"
+
 #include "../Maths/Maths.h"
+#include "../Renderer/specialfx.h"
 #include "../skeleton/skeleton.h"
 
 struct TimerDefinition
@@ -48,9 +49,7 @@ uint64 GetMillisecondTime()
     return RsTimer();
 }
 
-void SetupPerformanceCounters()
-{
-}
+void SetupPerformanceCounters() {}
 
 void CTimer::Initialise()
 {
@@ -62,8 +61,7 @@ void CTimer::Initialise()
     bSkipProcessThisFrame = false;
     m_snTimeInMillisecondsNonClipped = 1;
     m_snTimeInMillisecondsPauseMode = 1;
-    m_snPreviousTimeInMilliseconds = m_snPPreviousTimeInMilliseconds = m_snPPPreviousTimeInMilliseconds =
-        m_snPPPPreviousTimeInMilliseconds = 0;
+    m_snPreviousTimeInMilliseconds = m_snPPreviousTimeInMilliseconds = m_snPPPreviousTimeInMilliseconds = m_snPPPPreviousTimeInMilliseconds = 0;
     m_snPreviousTimeInMillisecondsNonClipped = 0;
     ms_fTimeStep = ms_fTimeScale = 1.0f;
     ms_fOldTimeStep = 1.0f;
@@ -192,8 +190,7 @@ uint32 CTimer::GetCurrentTimeInCycles()
 
 void CTimer::Stop()
 {
-    m_snPreviousTimeInMilliseconds = m_snPPreviousTimeInMilliseconds = m_snPPPreviousTimeInMilliseconds =
-        m_snPPPPreviousTimeInMilliseconds = m_snTimeInMilliseconds;
+    m_snPreviousTimeInMilliseconds = m_snPPreviousTimeInMilliseconds = m_snPPPreviousTimeInMilliseconds = m_snPPPPreviousTimeInMilliseconds = m_snTimeInMilliseconds;
     gTimerRunning = false;
     m_snPreviousTimeInMillisecondsNonClipped = m_snTimeInMillisecondsNonClipped;
 }

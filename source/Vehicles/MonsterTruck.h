@@ -11,8 +11,8 @@ class CEntity;
 class CMonsterTruck : public CAutomobile
 {
 public:
-    float m_aBigTyreCompression[MAX_WHEELS];  // 0x988
-    float m_fWheelRadius;  // 0x998
+    float m_aBigTyreCompression[MAX_WHEELS]; // 0x988
+    float m_fWheelRadius;                    // 0x998
     static float DUMPER_COL_ANGLEMULT;
     CMonsterTruck(int, UInt8);
     virtual ~CMonsterTruck();
@@ -22,10 +22,16 @@ public:
     virtual void ProcessControlCollisionCheck(bool bDoMovement);
     virtual void ProcessSuspension();
     virtual void PreRender();
-    virtual bool SetUpWheelColModel(CColModel *pColModel) { return false; }
-    virtual bool BurstTyre(uint8 nWheelPieceType, bool bApplyForce) { return false; }
+    virtual bool SetUpWheelColModel(CColModel* pColModel)
+    {
+        return false;
+    }
+    virtual bool BurstTyre(uint8 nWheelPieceType, bool bApplyForce)
+    {
+        return false;
+    }
     void ExtendSuspension();
 
 protected:
-    virtual int32 ProcessEntityCollision(CEntity *pEntity, CColPoint *aColPoints);
+    virtual int32 ProcessEntityCollision(CEntity* pEntity, CColPoint* aColPoints);
 };

@@ -1,4 +1,5 @@
 #include "pedpath.h"
+
 #include "../Collision/ColModel.h"
 #include "../Core/Entity.h"
 #include "../Core/PtrList.h"
@@ -16,20 +17,19 @@
 // definition because cl emits it in place here, where in pathfind.cpp the original would have had to hold it behind
 // LoadPathFindData(int), the end of that unit's deepest chain (#3750).
 void EmptyPedPathFunction() // real name unknown: an empty function nothing calls (was sub_452F90)
-{
-}
+{}
 
 // Android has these three as inlines after CalcPedRoute. PC has an out-of-line copy of each at the front of the file
 // (452fa0, 452fc0, 453000), RemoveNodeFromList and AddNodeToList with no callers, and CalcPedRoute calls
 // PossiblyAddThisNode, so they're plain functions here, in PC's order.
-void CPedPath::RemoveNodeFromList(CPedPathNode *pNode)
+void CPedPath::RemoveNodeFromList(CPedPathNode* pNode)
 {
     pNode->pPrevious->pNext = pNode->pNext;
     if (pNode->pNext)
         pNode->pNext->pPrevious = pNode->pPrevious;
 }
 
-void CPedPath::AddNodeToList(CPedPathNode *pNode, Int16 Dist, CPedPathNode *pDistList)
+void CPedPath::AddNodeToList(CPedPathNode* pNode, Int16 Dist, CPedPathNode* pDistList)
 {
     pNode->pNext = pDistList[Dist].pNext;
     pNode->pPrevious = &pDistList[Dist];
@@ -41,7 +41,7 @@ void CPedPath::AddNodeToList(CPedPathNode *pNode, Int16 Dist, CPedPathNode *pDis
 
 // Move an unblocked node into the bucket for Distance if that's shorter than what it has (LARGESTPOSSIBLEDISTANCE: not
 // reached yet)
-void CPedPath::PossiblyAddThisNode(CPedPathNode *pNode, Int16 Distance, CPedPathNode *pDistList)
+void CPedPath::PossiblyAddThisNode(CPedPathNode* pNode, Int16 Distance, CPedPathNode* pDistList)
 {
     if (!pNode->BlockedState && Distance < pNode->DistanceToTarget)
     {
@@ -51,7 +51,7 @@ void CPedPath::PossiblyAddThisNode(CPedPathNode *pNode, Int16 Distance, CPedPath
     }
 }
 
-void CPedPath::AddBlockade(CEntity *pEntity, CPedPathNode (*aNodes)[PEDPATH_GRID_SIZE], CVector *pTopLeftPoint)
+void CPedPath::AddBlockade(CEntity* pEntity, CPedPathNode (*aNodes)[PEDPATH_GRID_SIZE], CVector* pTopLeftPoint)
 {
     CVector Forward, Side;
     float DeltaX, DeltaY, DeltaThingX, DeltaThingY;
@@ -71,8 +71,7 @@ void CPedPath::AddBlockade(CEntity *pEntity, CPedPathNode (*aNodes)[PEDPATH_GRID
     DeltaThingX = pTopLeftPoint->x - pEntity->GetMatrix().GetTranslate().x;
     DeltaThingY = pTopLeftPoint->y - pEntity->GetMatrix().GetTranslate().y;
 
-    if (pEntity->GetBoundCentre().x + pEntity->GetBoundRadius() < pTopLeftPoint->x ||
-        pEntity->GetBoundCentre().y + pEntity->GetBoundRadius() < pTopLeftPoint->y ||
+    if (pEntity->GetBoundCentre().x + pEntity->GetBoundRadius() < pTopLeftPoint->x || pEntity->GetBoundCentre().y + pEntity->GetBoundRadius() < pTopLeftPoint->y ||
         pEntity->GetBoundCentre().x - pEntity->GetBoundRadius() > pTopLeftPoint->x + PEDPATH_GRID_WIDTH ||
         pEntity->GetBoundCentre().y - pEntity->GetBoundRadius() > pTopLeftPoint->y + PEDPATH_GRID_WIDTH)
         return;
@@ -100,13 +99,13 @@ void CPedPath::AddBlockade(CEntity *pEntity, CPedPathNode (*aNodes)[PEDPATH_GRID
     }
 }
 
-void CPedPath::AddBlockadeSectorList(CPtrList &list, CPedPathNode (*aNodes)[PEDPATH_GRID_SIZE], CVector *pTopLeftPoint)
+void CPedPath::AddBlockadeSectorList(CPtrList& list, CPedPathNode (*aNodes)[PEDPATH_GRID_SIZE], CVector* pTopLeftPoint)
 {
-    CPtrNode *pNode = list.GetHeadPtr();
+    CPtrNode* pNode = list.GetHeadPtr();
 
     while (pNode)
     {
-        CEntity *pEntity = (CEntity *)pNode->GetPtr();
+        CEntity* pEntity = (CEntity*)pNode->GetPtr();
         pNode = pNode->GetNextPtr();
 
         if (pEntity->GetScanCode() != CWorld::GetCurrentScanCode() && pEntity->GetUsesCollision())
@@ -117,7 +116,7 @@ void CPedPath::AddBlockadeSectorList(CPtrList &list, CPedPathNode (*aNodes)[PEDP
     }
 }
 
-void CPedPath::AddBuildingBlockade(CEntity *pEntity, CPedPathNode (*aNodes)[PEDPATH_GRID_SIZE], CVector *pTopLeftPoint)
+void CPedPath::AddBuildingBlockade(CEntity* pEntity, CPedPathNode (*aNodes)[PEDPATH_GRID_SIZE], CVector* pTopLeftPoint)
 {
     CVector Forward, Side;
     float DeltaX, DeltaY, DeltaThingX, DeltaThingY;
@@ -140,8 +139,7 @@ void CPedPath::AddBuildingBlockade(CEntity *pEntity, CPedPathNode (*aNodes)[PEDP
     DeltaThingX = pTopLeftPoint->x - pEntity->GetMatrix().GetTranslate().x;
     DeltaThingY = pTopLeftPoint->y - pEntity->GetMatrix().GetTranslate().y;
 
-    if (pEntity->GetBoundCentre().x + pEntity->GetBoundRadius() < pTopLeftPoint->x ||
-        pEntity->GetBoundCentre().y + pEntity->GetBoundRadius() < pTopLeftPoint->y ||
+    if (pEntity->GetBoundCentre().x + pEntity->GetBoundRadius() < pTopLeftPoint->x || pEntity->GetBoundCentre().y + pEntity->GetBoundRadius() < pTopLeftPoint->y ||
         pEntity->GetBoundCentre().x - pEntity->GetBoundRadius() > pTopLeftPoint->x + PEDPATH_GRID_WIDTH ||
         pEntity->GetBoundCentre().y - pEntity->GetBoundRadius() > pTopLeftPoint->y + PEDPATH_GRID_WIDTH)
         return;
@@ -169,14 +167,13 @@ void CPedPath::AddBuildingBlockade(CEntity *pEntity, CPedPathNode (*aNodes)[PEDP
     }
 }
 
-void CPedPath::AddBuildingBlockadeSectorList(CPtrList &list, CPedPathNode (*aNodes)[PEDPATH_GRID_SIZE],
-                                             CVector *pTopLeftPoint)
+void CPedPath::AddBuildingBlockadeSectorList(CPtrList& list, CPedPathNode (*aNodes)[PEDPATH_GRID_SIZE], CVector* pTopLeftPoint)
 {
-    CPtrNode *pNode = list.GetHeadPtr();
+    CPtrNode* pNode = list.GetHeadPtr();
 
     while (pNode)
     {
-        CEntity *pEntity = (CEntity *)pNode->GetPtr();
+        CEntity* pEntity = (CEntity*)pNode->GetPtr();
         pNode = pNode->GetNextPtr();
 
         if (pEntity->GetScanCode() != CWorld::GetCurrentScanCode() && pEntity->GetUsesCollision())
@@ -203,8 +200,7 @@ void CPedPath::AddBuildingBlockadeSectorList(CPtrList &list, CPedPathNode (*aNod
 // inside that loop, and a loop with two exit tests counts for less
 // (docs/symptoms/2026-11-13-0801-the-inline-weight-*). So the sector and aDistList loops can't be Android's `for`s,
 // while the node loop is one, as AdvanceCurrentScanCode is inlined after it.
-UInt8 CPedPath::CalcPedRoute(UInt8 Flag, CVector StartCoors, CVector TargetCoors, CVector *pCoorsList,
-                             Int16 *pNumNodesGiven, Int16 NumNodesRequested)
+UInt8 CPedPath::CalcPedRoute(UInt8 Flag, CVector StartCoors, CVector TargetCoors, CVector* pCoorsList, Int16* pNumNodesGiven, Int16 NumNodesRequested)
 {
     CPedPathNode aNodes[PEDPATH_GRID_SIZE][PEDPATH_GRID_SIZE];
     Int16 CountX, CountY, StartX, StartY, TargetX, TargetY;
@@ -273,7 +269,7 @@ UInt8 CPedPath::CalcPedRoute(UInt8 Flag, CVector StartCoors, CVector TargetCoors
             LoopX = nLeft;
             while (LoopX <= nRight)
             {
-                CRepeatSector &rsector = CWorld::GetRepeatSector(LoopX, LoopY);
+                CRepeatSector& rsector = CWorld::GetRepeatSector(LoopX, LoopY);
                 AddBlockadeSectorList(rsector.GetOverlapVehiclePtrList(), aNodes, &TopLeftPoint);
                 AddBlockadeSectorList(rsector.GetOverlapObjectPtrList(), aNodes, &TopLeftPoint);
                 LoopX++;
@@ -349,28 +345,19 @@ UInt8 CPedPath::CalcPedRoute(UInt8 Flag, CVector StartCoors, CVector TargetCoors
         while (pCurrentNode != pTargetNode && *pNumNodesGiven < NumNodesRequested)
         {
             pNextNode = NULL;
-            if (pCurrentNode->X > 0 &&
-                (pCurrentNode - PEDPATH_GRID_SIZE)->DistanceToTarget + PEDPATH_STEP_DIST ==
-                    pCurrentNode->DistanceToTarget)
+            if (pCurrentNode->X > 0 && (pCurrentNode - PEDPATH_GRID_SIZE)->DistanceToTarget + PEDPATH_STEP_DIST == pCurrentNode->DistanceToTarget)
                 pNextNode = pCurrentNode - PEDPATH_GRID_SIZE;
-            else if (pCurrentNode->X < PEDPATH_GRID_LAST &&
-                     (pCurrentNode + PEDPATH_GRID_SIZE)->DistanceToTarget + PEDPATH_STEP_DIST ==
-                         pCurrentNode->DistanceToTarget)
+            else if (pCurrentNode->X < PEDPATH_GRID_LAST && (pCurrentNode + PEDPATH_GRID_SIZE)->DistanceToTarget + PEDPATH_STEP_DIST == pCurrentNode->DistanceToTarget)
                 pNextNode = pCurrentNode + PEDPATH_GRID_SIZE;
-            else if (pCurrentNode->Y > 0 &&
-                     (pCurrentNode - 1)->DistanceToTarget + PEDPATH_STEP_DIST == pCurrentNode->DistanceToTarget)
+            else if (pCurrentNode->Y > 0 && (pCurrentNode - 1)->DistanceToTarget + PEDPATH_STEP_DIST == pCurrentNode->DistanceToTarget)
                 pNextNode = pCurrentNode - 1;
-            else if (pCurrentNode->Y < PEDPATH_GRID_LAST &&
-                     (pCurrentNode + 1)->DistanceToTarget + PEDPATH_STEP_DIST == pCurrentNode->DistanceToTarget)
+            else if (pCurrentNode->Y < PEDPATH_GRID_LAST && (pCurrentNode + 1)->DistanceToTarget + PEDPATH_STEP_DIST == pCurrentNode->DistanceToTarget)
                 pNextNode = pCurrentNode + 1;
-            else if (pCurrentNode->X > 0 && pCurrentNode->Y > 0 &&
-                     (pCurrentNode - 41)->DistanceToTarget + PEDPATH_DIAG_STEP_DIST == pCurrentNode->DistanceToTarget)
+            else if (pCurrentNode->X > 0 && pCurrentNode->Y > 0 && (pCurrentNode - 41)->DistanceToTarget + PEDPATH_DIAG_STEP_DIST == pCurrentNode->DistanceToTarget)
                 pNextNode = pCurrentNode - 41;
-            else if (pCurrentNode->X > 0 && pCurrentNode->Y < PEDPATH_GRID_LAST &&
-                     (pCurrentNode - 39)->DistanceToTarget + PEDPATH_DIAG_STEP_DIST == pCurrentNode->DistanceToTarget)
+            else if (pCurrentNode->X > 0 && pCurrentNode->Y < PEDPATH_GRID_LAST && (pCurrentNode - 39)->DistanceToTarget + PEDPATH_DIAG_STEP_DIST == pCurrentNode->DistanceToTarget)
                 pNextNode = pCurrentNode - 39;
-            else if (pCurrentNode->X < PEDPATH_GRID_LAST && pCurrentNode->Y > 0 &&
-                     (pCurrentNode + 39)->DistanceToTarget + PEDPATH_DIAG_STEP_DIST == pCurrentNode->DistanceToTarget)
+            else if (pCurrentNode->X < PEDPATH_GRID_LAST && pCurrentNode->Y > 0 && (pCurrentNode + 39)->DistanceToTarget + PEDPATH_DIAG_STEP_DIST == pCurrentNode->DistanceToTarget)
                 pNextNode = pCurrentNode + 39;
             else if (pCurrentNode->X < PEDPATH_GRID_LAST && pCurrentNode->Y < PEDPATH_GRID_LAST &&
                      (pCurrentNode + 41)->DistanceToTarget + PEDPATH_DIAG_STEP_DIST == pCurrentNode->DistanceToTarget)

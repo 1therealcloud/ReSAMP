@@ -34,7 +34,7 @@ public:
 
     void Process();
 
-    void New(PICKUP *pPickup, int iPickup);
+    void New(PICKUP* pPickup, int iPickup);
     void Destroy(int iPickup);
     void NewWeaponPickup(int iModel, float fX, float fY, float fZ, int iAmmo, WORD wFromPlayer);
     void DestroyDropped(WORD wFromPlayer);
@@ -47,8 +47,8 @@ private:
     void SendNotification(int iPickup);
 
     int m_iPickupCount;
-    int m_dwHnd[MAX_PICKUPS];     // engine pickup handles, 0 when unused
-    int m_iTimer[MAX_PICKUPS];    // pickup tick of the last collection, throttles notifications
+    int m_dwHnd[MAX_PICKUPS];  // engine pickup handles, 0 when unused
+    int m_iTimer[MAX_PICKUPS]; // pickup tick of the last collection, throttles notifications
     DROPPED_WEAPON m_droppedWeapon[MAX_PICKUPS];
     PICKUP m_Pickups[MAX_PICKUPS];
 };

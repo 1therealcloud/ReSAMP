@@ -2,35 +2,26 @@
 // ClearListLink/RemoveListLink (4ce800/4ce820), then CAnimBlendNode's Set/GetSequence and SetAssociation (4ce850-4ce870),
 // the precompiled CAnimBlendSequence/CAnimBlendHierarchy copies (4ce880-4ce900), and only then
 // CAnimBlendAssociation::IsFlagSet (4ce910) and CAnimBlendClumpData's (4ce920/4ce930)
-#include "List.h"
-#include "AnimBlendNode.h"
 #include "AnimBlendAssociation.h"
+
+#include "../RwStuff/MemoryMgr.h"
 #include "AnimBlendClumpData.h"
 #include "AnimBlendHierarchy.h"
+#include "AnimBlendNode.h"
 #include "AnimBlendSequence.h"
 #include "AnimManager.h"
+#include "List.h"
 #include "RpAnimBlend.h"
-#include "../RwStuff/MemoryMgr.h"
 
 // Android's and libGTASA's (AnimBlendAssociation.cpp:25) global, which nothing on PC reads: this file's whole .bss
 // (b4ea08). The Camera.h constant before it (b4ea04, written by 84bed0) is AnimBlendAssocGroup.cpp's, which reads
 // Camera.h through BaseModelInfo.h; this file reads no Camera.h, as in Android's
 bool gbInAnimCallback;
 
-CAnimBlendStaticAssociation::CAnimBlendStaticAssociation()
-    : m_bitsFlag(0),
-      m_animId(-1),
-      m_animGrp(-1),
-      m_pAnimBlendSequences(NULL),
-      m_pAnimBlendHierarchy(NULL)
-{
-}
+CAnimBlendStaticAssociation::CAnimBlendStaticAssociation() : m_bitsFlag(0), m_animId(-1), m_animGrp(-1), m_pAnimBlendSequences(NULL), m_pAnimBlendHierarchy(NULL) {}
 
-CAnimBlendStaticAssociation::CAnimBlendStaticAssociation(RpClump *pClump, CAnimBlendHierarchy *pAnimBlendHierarchy)
-    : m_bitsFlag(0),
-      m_animId(-1),
-      m_animGrp(-1),
-      m_pAnimBlendSequences(NULL)
+CAnimBlendStaticAssociation::CAnimBlendStaticAssociation(RpClump* pClump, CAnimBlendHierarchy* pAnimBlendHierarchy) :
+    m_bitsFlag(0), m_animId(-1), m_animGrp(-1), m_pAnimBlendSequences(NULL)
 {
     Init(pClump, pAnimBlendHierarchy);
 }
@@ -40,7 +31,7 @@ CAnimBlendStaticAssociation::~CAnimBlendStaticAssociation()
     FreeSequenceArray();
 }
 
-void CAnimBlendStaticAssociation::Init(RpClump *pClump, CAnimBlendHierarchy *pAnimBlendHierarchy)
+void CAnimBlendStaticAssociation::Init(RpClump* pClump, CAnimBlendHierarchy* pAnimBlendHierarchy)
 {
     int32 i;
 
@@ -50,7 +41,7 @@ void CAnimBlendStaticAssociation::Init(RpClump *pClump, CAnimBlendHierarchy *pAn
         return;
     }
 
-    CAnimBlendClumpData *pAnimBlendClump = RPANIMBLENDCLUMPDATAPTR(pClump);
+    CAnimBlendClumpData* pAnimBlendClump = RPANIMBLENDCLUMPDATAPTR(pClump);
 
     m_iNumAnimBlendNodes = pAnimBlendClump->GetNumberOfBones();
 
@@ -60,8 +51,8 @@ void CAnimBlendStaticAssociation::Init(RpClump *pClump, CAnimBlendHierarchy *pAn
 
     for (i = 0; i < pAnimBlendHierarchy->GetNumSequences(); i++)
     {
-        CAnimBlendSequence *pSeq = pAnimBlendHierarchy->GetAnimSequence(i);
-        AnimBlendFrameData *pFrameData;
+        CAnimBlendSequence* pSeq = pAnimBlendHierarchy->GetAnimSequence(i);
+        AnimBlendFrameData* pFrameData;
 
         if (pSeq->HasBoneTag())
             pFrameData = RpAnimBlendClumpFindBone(pClump, pSeq->GetBoneTag());
@@ -79,7 +70,7 @@ void CAnimBlendStaticAssociation::Init(RpClump *pClump, CAnimBlendHierarchy *pAn
 
 void CAnimBlendStaticAssociation::AllocateSequenceArray(int32 num)
 {
-    m_pAnimBlendSequences = (CAnimBlendSequence **)CMemoryMgr::Malloc(num * sizeof(CAnimBlendSequence *), 0);
+    m_pAnimBlendSequences = (CAnimBlendSequence**)CMemoryMgr::Malloc(num * sizeof(CAnimBlendSequence*), 0);
     for (int32 i = 0; i < num; i++)
         m_pAnimBlendSequences[i] = NULL;
 }
@@ -90,47 +81,24 @@ void CAnimBlendStaticAssociation::FreeSequenceArray()
         CMemoryMgr::Free(m_pAnimBlendSequences);
 }
 
-CAnimBlendAssociation::CAnimBlendAssociation()
-    : m_bitsFlag(0),
-      m_fTimeStep(0.0f),
-      m_fBlendAmount(1.0f),
-      m_fBlendDelta(0.0f),
-      m_fCurrentTime(0.0f),
-      m_fSpeed(1.0f),
-      m_animId(-1),
-      m_animGrp(-1),
-      m_cbType(ABCB_NONE),
-      m_pAnimBlendNodes(NULL),
-      m_pAnimBlendHierarchy(NULL)
+CAnimBlendAssociation::CAnimBlendAssociation() :
+    m_bitsFlag(0), m_fTimeStep(0.0f), m_fBlendAmount(1.0f), m_fBlendDelta(0.0f), m_fCurrentTime(0.0f), m_fSpeed(1.0f), m_animId(-1), m_animGrp(-1), m_cbType(ABCB_NONE),
+    m_pAnimBlendNodes(NULL), m_pAnimBlendHierarchy(NULL)
 {
     ClearListLink(&m_list);
 }
 
-CAnimBlendAssociation::CAnimBlendAssociation(RpClump *pClump, CAnimBlendHierarchy *pAnimBlendHierarchy)
-    : m_bitsFlag(0),
-      m_fTimeStep(0.0f),
-      m_fBlendAmount(1.0f),
-      m_fBlendDelta(0.0f),
-      m_fCurrentTime(0.0f),
-      m_fSpeed(1.0f),
-      m_animId(-1),
-      m_animGrp(-1),
-      m_cbType(ABCB_NONE),
-      m_pAnimBlendNodes(NULL)
+CAnimBlendAssociation::CAnimBlendAssociation(RpClump* pClump, CAnimBlendHierarchy* pAnimBlendHierarchy) :
+    m_bitsFlag(0), m_fTimeStep(0.0f), m_fBlendAmount(1.0f), m_fBlendDelta(0.0f), m_fCurrentTime(0.0f), m_fSpeed(1.0f), m_animId(-1), m_animGrp(-1), m_cbType(ABCB_NONE),
+    m_pAnimBlendNodes(NULL)
 {
     ClearListLink(&m_list);
 
     Init(pClump, pAnimBlendHierarchy);
 }
 
-CAnimBlendAssociation::CAnimBlendAssociation(CAnimBlendAssociation &assoc)
-    : m_fTimeStep(0.0f),
-      m_fBlendAmount(1.0f),
-      m_fBlendDelta(0.0f),
-      m_fCurrentTime(0.0f),
-      m_fSpeed(1.0f),
-      m_cbType(ABCB_NONE),
-      m_pAnimBlendNodes(NULL)
+CAnimBlendAssociation::CAnimBlendAssociation(CAnimBlendAssociation& assoc) :
+    m_fTimeStep(0.0f), m_fBlendAmount(1.0f), m_fBlendDelta(0.0f), m_fCurrentTime(0.0f), m_fSpeed(1.0f), m_cbType(ABCB_NONE), m_pAnimBlendNodes(NULL)
 {
     ClearListLink(&m_list);
 
@@ -139,14 +107,8 @@ CAnimBlendAssociation::CAnimBlendAssociation(CAnimBlendAssociation &assoc)
     ReferenceAnimBlock();
 }
 
-CAnimBlendAssociation::CAnimBlendAssociation(CAnimBlendStaticAssociation &assoc)
-    : m_fTimeStep(0.0f),
-      m_fBlendAmount(1.0f),
-      m_fBlendDelta(0.0f),
-      m_fCurrentTime(0.0f),
-      m_fSpeed(1.0f),
-      m_cbType(ABCB_NONE),
-      m_pAnimBlendNodes(NULL)
+CAnimBlendAssociation::CAnimBlendAssociation(CAnimBlendStaticAssociation& assoc) :
+    m_fTimeStep(0.0f), m_fBlendAmount(1.0f), m_fBlendDelta(0.0f), m_fCurrentTime(0.0f), m_fSpeed(1.0f), m_cbType(ABCB_NONE), m_pAnimBlendNodes(NULL)
 {
     ClearListLink(&m_list);
 
@@ -165,11 +127,11 @@ CAnimBlendAssociation::~CAnimBlendAssociation()
         CAnimManager::RemoveAnimBlockRef(m_pAnimBlendHierarchy->GetAnimBlock());
 }
 
-void CAnimBlendAssociation::Init(RpClump *pClump, CAnimBlendHierarchy *pAnimBlendHierarchy)
+void CAnimBlendAssociation::Init(RpClump* pClump, CAnimBlendHierarchy* pAnimBlendHierarchy)
 {
     int32 i;
 
-    CAnimBlendClumpData *pAnimBlendClump = RPANIMBLENDCLUMPDATAPTR(pClump);
+    CAnimBlendClumpData* pAnimBlendClump = RPANIMBLENDCLUMPDATAPTR(pClump);
 
     m_iNumAnimBlendNodes = pAnimBlendClump->GetNumberOfBones();
 
@@ -182,8 +144,8 @@ void CAnimBlendAssociation::Init(RpClump *pClump, CAnimBlendHierarchy *pAnimBlen
 
     for (i = 0; i < pAnimBlendHierarchy->GetNumSequences(); i++)
     {
-        CAnimBlendSequence *pSeq = pAnimBlendHierarchy->GetAnimSequence(i);
-        AnimBlendFrameData *pFrameData;
+        CAnimBlendSequence* pSeq = pAnimBlendHierarchy->GetAnimSequence(i);
+        AnimBlendFrameData* pFrameData;
 
         if (pSeq->HasBoneTag())
             pFrameData = RpAnimBlendClumpFindBone(pClump, pSeq->GetBoneTag());
@@ -199,7 +161,7 @@ void CAnimBlendAssociation::Init(RpClump *pClump, CAnimBlendHierarchy *pAnimBlen
     }
 }
 
-void CAnimBlendAssociation::Init(CAnimBlendAssociation &assoc)
+void CAnimBlendAssociation::Init(CAnimBlendAssociation& assoc)
 {
     m_pAnimBlendHierarchy = assoc.m_pAnimBlendHierarchy;
     m_iNumAnimBlendNodes = assoc.m_iNumAnimBlendNodes;
@@ -216,7 +178,7 @@ void CAnimBlendAssociation::Init(CAnimBlendAssociation &assoc)
     }
 }
 
-void CAnimBlendAssociation::Init(CAnimBlendStaticAssociation &assoc)
+void CAnimBlendAssociation::Init(CAnimBlendStaticAssociation& assoc)
 {
     m_pAnimBlendHierarchy = assoc.m_pAnimBlendHierarchy;
     m_iNumAnimBlendNodes = assoc.m_iNumAnimBlendNodes;
@@ -235,9 +197,7 @@ void CAnimBlendAssociation::Init(CAnimBlendStaticAssociation &assoc)
 
 void CAnimBlendAssociation::AllocateAnimBlendNodeArray(int32 num)
 {
-    m_pAnimBlendNodes = (CAnimBlendNode *)CMemoryMgr::MallocAlign(
-        ((num * sizeof(CAnimBlendNode) - 1) / ANIM_BLEND_ALIGNMENT + 1) * ANIM_BLEND_ALIGNMENT,
-        ANIM_BLEND_ALIGNMENT, 0);
+    m_pAnimBlendNodes = (CAnimBlendNode*)CMemoryMgr::MallocAlign(((num * sizeof(CAnimBlendNode) - 1) / ANIM_BLEND_ALIGNMENT + 1) * ANIM_BLEND_ALIGNMENT, ANIM_BLEND_ALIGNMENT, 0);
 
     for (int32 i = 0; i < num; i++)
         m_pAnimBlendNodes[i].Init();
@@ -293,13 +253,13 @@ void CAnimBlendAssociation::SetCurrentTime(float fCurrentTime)
     }
 }
 
-void CAnimBlendAssociation::SyncAnimation(CAnimBlendAssociation *pAssociation)
+void CAnimBlendAssociation::SyncAnimation(CAnimBlendAssociation* pAssociation)
 {
     float timeRatio = pAssociation->GetCurrentTime() / pAssociation->GetTotalTime();
     SetCurrentTime(timeRatio * GetTotalTime());
 }
 
-CAnimBlendNode *CAnimBlendAssociation::GetNode(int32 iNodeNum)
+CAnimBlendNode* CAnimBlendAssociation::GetNode(int32 iNodeNum)
 {
     return &m_pAnimBlendNodes[iNodeNum];
 }
@@ -321,14 +281,14 @@ void CAnimBlendAssociation::SetBlend(float fBlendAmount, float fBlendDelta)
     SetBlendDelta(fBlendDelta);
 }
 
-void CAnimBlendAssociation::SetDeleteCallback(CAnimBlendAssocationCallback cb, void *pData)
+void CAnimBlendAssociation::SetDeleteCallback(CAnimBlendAssocationCallback cb, void* pData)
 {
     m_cbType = ABCB_DELETE;
     m_cb = cb;
     m_pCBData = pData;
 }
 
-void CAnimBlendAssociation::SetFinishCallback(CAnimBlendAssocationCallback cb, void *pData)
+void CAnimBlendAssociation::SetFinishCallback(CAnimBlendAssocationCallback cb, void* pData)
 {
     m_cbType = ABCB_FINISH;
     m_cb = cb;

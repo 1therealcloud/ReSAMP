@@ -1,10 +1,11 @@
 // Partial: declarations are added as decompiled units need them. The virtuals are in the order of _ZTV7CObject.
 #pragma once
 
-#include <stddef.h>
 #include "../Core/Physical.h"
 #include "../Core/dma.h"
 #include "../Weapons/WeaponInfo.h"
+
+#include <stddef.h>
 
 class CDummyObject;
 class CFire;
@@ -60,50 +61,50 @@ enum
 
 // CObject::nNoTempObjects' caps: no temporary object is made at MAX_TEMP_OBJECTS, and a beach towel only while five
 // are spare. Real names unknown: Android has the literals
-#define MAX_TEMP_OBJECTS 150  // real name unknown
-#define MAX_TEMP_OBJECTS_FOR_TOWELS 145  // real name unknown
+#define MAX_TEMP_OBJECTS 150            // real name unknown
+#define MAX_TEMP_OBJECTS_FOR_TOWELS 145 // real name unknown
 // the temporary objects (and water creatures) CObject::Create frees when the object pool is full
-#define NUM_TEMP_OBJECTS_TO_FREE 5  // real name unknown
+#define NUM_TEMP_OBJECTS_TO_FREE 5 // real name unknown
 
 // CObject::m_fHealth's starting value
-#define OBJECT_HEALTH_FULL 1000.0f  // real name unknown
+#define OBJECT_HEALTH_FULL 1000.0f // real name unknown
 // CObject::m_fOriginalAngle, a door's closed heading: OBJECT_ANGLE_NOT_SET until SetIsStatic(false) first stores it;
 // anything above OBJECT_ANGLE_SET_ABOVE is a stored heading
-#define OBJECT_ANGLE_NOT_SET -1001.0f  // real name unknown
-#define OBJECT_ANGLE_SET_ABOVE -1000.0f  // real name unknown
+#define OBJECT_ANGLE_NOT_SET -1001.0f   // real name unknown
+#define OBJECT_ANGLE_SET_ABOVE -1000.0f // real name unknown
 // PreRender's alpha step for a clump that fades out
-#define OBJECT_FADE_OUT_STEP 16  // real name unknown
+#define OBJECT_FADE_OUT_STEP 16 // real name unknown
 // CanBeUsedToTakeCoverBehind: an upright object between these heights is cover
-#define COVER_OBJECT_MIN_HEIGHT 0.75f  // real name unknown
-#define COVER_OBJECT_MAX_HEIGHT 1.25f  // real name unknown
+#define COVER_OBJECT_MIN_HEIGHT 0.75f // real name unknown
+#define COVER_OBJECT_MAX_HEIGHT 1.25f // real name unknown
 
 // ObjectDamage: the impulse (times the object's m_fCollisionDamageMultiplier) that damages it, and the one that plays
 // an on-hit effect (OBJECT_FX_ON_HIT)
-#define OBJECT_DAMAGE_IMPULSE 150.0f  // real name unknown
+#define OBJECT_DAMAGE_IMPULSE 150.0f // real name unknown
 #define OBJECT_FX_HIT_IMPULSE 30.0f  // real name unknown
 // CObjectInfo::m_fxOffset.x below this: the effect plays at the hit point, not at the offset
-#define OBJECT_FX_AT_HIT_POINT_BELOW -500.0f  // real name unknown
+#define OBJECT_FX_AT_HIT_POINT_BELOW -500.0f // real name unknown
 // ObjectFireDamage: how long a burning grass plant smokes after each hit, in ms
-#define OBJECT_BURN_TIME 3000  // real name unknown
+#define OBJECT_BURN_TIME 3000 // real name unknown
 
 // the SAM sites (ProcessSamSiteBehaviour): the aircraft carrier's is the one west of SAMSITE_CARRIER_X_BELOW, neither
 // targets anything north of SAMSITE_MAX_TARGET_Y, and each fires a rocket every SAMSITE_FIRE_INTERVAL ms at a target in
 // SAMSITE_RANGE that it aims at to within SAMSITE_AIM_TOLERANCE (radians)
-#define SAMSITE_CARRIER_X_BELOW -1000.0f  // real name unknown
-#define SAMSITE_MAX_TARGET_Y 2100.0f  // real name unknown
-#define SAMSITE_TURN_SPEED 0.05f  // real name unknown
-#define SAMSITE_IDLE_TURN_SPEED 0.005f  // real name unknown
-#define SAMSITE_RANGE 120.0f  // real name unknown
-#define SAMSITE_AIM_TOLERANCE 0.1f  // real name unknown
-#define SAMSITE_FIRE_INTERVAL 4000  // real name unknown
+#define SAMSITE_CARRIER_X_BELOW -1000.0f // real name unknown
+#define SAMSITE_MAX_TARGET_Y 2100.0f     // real name unknown
+#define SAMSITE_TURN_SPEED 0.05f         // real name unknown
+#define SAMSITE_IDLE_TURN_SPEED 0.005f   // real name unknown
+#define SAMSITE_RANGE 120.0f             // real name unknown
+#define SAMSITE_AIM_TOLERANCE 0.1f       // real name unknown
+#define SAMSITE_FIRE_INTERVAL 4000       // real name unknown
 
 // the train crossings (ProcessTrainCrossingBehaviour): a train within TRAINCROSSING_TRAIN_RANGE closes them, and the
 // lights' crossing switches the path links within TRAINCROSSING_LIGHTS_RANGE of it. The barrier turns at
 // TRAINCROSSING_BARRIER_SPEED (radians a step) up to TRAINCROSSING_BARRIER_OPEN_ANGLE
-#define TRAINCROSSING_TRAIN_RANGE 120.0f  // real name unknown
-#define TRAINCROSSING_LIGHTS_RANGE 12.0f  // real name unknown
-#define TRAINCROSSING_BARRIER_SPEED 0.005f  // real name unknown
-#define TRAINCROSSING_BARRIER_OPEN_ANGLE 1.3508849f  // real name unknown
+#define TRAINCROSSING_TRAIN_RANGE 120.0f            // real name unknown
+#define TRAINCROSSING_LIGHTS_RANGE 12.0f            // real name unknown
+#define TRAINCROSSING_BARRIER_SPEED 0.005f          // real name unknown
+#define TRAINCROSSING_BARRIER_OPEN_ANGLE 1.3508849f // real name unknown
 
 // 0x17c bytes: CObject::Init writes m_pControlListNode at 0x138 and ObjectCreatedBy at 0x13c
 class CObject : public CPhysical
@@ -116,10 +117,10 @@ public:
         OBJECT_WAITING_FOR_SCRIPT_BRAIN_TO_LOAD,
         OBJECT_RUNNING_SCRIPT_BRAIN,
     };
-    CPtrNodeDoubleLink *m_pControlListNode;  // 0x138
-    UInt8 ObjectCreatedBy;  // 0x13c
-    UInt8 ObjectMessage;  // 0x13d
-    UInt16 ObjectMessageAmount;  // 0x13e
+    CPtrNodeDoubleLink* m_pControlListNode; // 0x138
+    UInt8 ObjectCreatedBy;                  // 0x13c
+    UInt8 ObjectMessage;                    // 0x13d
+    UInt16 ObjectMessageAmount;             // 0x13e
     struct CObjectFlags
     {
         uint32 bIsPickUp : 1;
@@ -148,34 +149,37 @@ public:
         uint32 bEnableDisabledAttractors : 1;
         uint32 bDoPreRenderButDontRender : 1;
     };
-    CObject::CObjectFlags m_nObjectFlags;  // 0x140
-    uint8 m_nCollisionDamageEffect;  // 0x144
-    UInt8 m_nStoredCollisionDamageEffect;  // 0x145
-    UInt8 KeepieUppyCounter;  // 0x146
-    Int8 m_Garage;  // 0x147
-    int8 LastDamagedWeaponType;  // 0x148
-    uint8 m_storedCollisionLighting;  // 0x149
-    int16 m_nParentModelIndex;  // 0x14a
-    uint8 m_colour1;  // 0x14c
-    uint8 m_colour2;  // 0x14d
-    uint8 m_colour3;  // 0x14e
-    uint8 m_colour4;  // 0x14f
-    UInt32 m_nEndOfLifeTime;  // 0x150
-    float m_fHealth;  // 0x154
-    float m_fOriginalAngle;  // 0x158
-    float m_fScale;  // 0x15c
-    CObjectInfo *m_pObjectInfo;  // 0x160
-    CFire *m_pFire;  // 0x164
-    Int16 StreamedScriptBrainToLoad;  // 0x168
-    int16 m_remapTxdIndex;  // 0x16a: a name in Android's, an index here (SetRemapTexture)
+    CObject::CObjectFlags m_nObjectFlags; // 0x140
+    uint8 m_nCollisionDamageEffect;       // 0x144
+    UInt8 m_nStoredCollisionDamageEffect; // 0x145
+    UInt8 KeepieUppyCounter;              // 0x146
+    Int8 m_Garage;                        // 0x147
+    int8 LastDamagedWeaponType;           // 0x148
+    uint8 m_storedCollisionLighting;      // 0x149
+    int16 m_nParentModelIndex;            // 0x14a
+    uint8 m_colour1;                      // 0x14c
+    uint8 m_colour2;                      // 0x14d
+    uint8 m_colour3;                      // 0x14e
+    uint8 m_colour4;                      // 0x14f
+    UInt32 m_nEndOfLifeTime;              // 0x150
+    float m_fHealth;                      // 0x154
+    float m_fOriginalAngle;               // 0x158
+    float m_fScale;                       // 0x15c
+    CObjectInfo* m_pObjectInfo;           // 0x160
+    CFire* m_pFire;                       // 0x164
+    Int16 StreamedScriptBrainToLoad;      // 0x168
+    int16 m_remapTxdIndex;                // 0x16a: a name in Android's, an index here (SetRemapTexture)
 private:
-    RwTexture *m_pRemapTexture;  // 0x16c
-    CDummyObject *m_pRelatedDummy;  // 0x170
-    int32 m_burnTimer;  // 0x174
-    float m_burnMult;  // 0x178
+    RwTexture* m_pRemapTexture;    // 0x16c
+    CDummyObject* m_pRelatedDummy; // 0x170
+    int32 m_burnTimer;             // 0x174
+    float m_burnMult;              // 0x178
 public:
-    CDummyObject *GetRelatedDummy() { return m_pRelatedDummy; }
-    void SetRelatedDummy(CDummyObject *pDummy);
+    CDummyObject* GetRelatedDummy()
+    {
+        return m_pRelatedDummy;
+    }
+    void SetRelatedDummy(CDummyObject* pDummy);
 
     Bool8 CanBeDeleted();
 
@@ -187,24 +191,23 @@ public:
 
     CObject();
     CObject(int32 nModelIndex, bool bCreate);
-    CObject(CDummyObject *pDummy);
-    static void *operator new(size_t nSize);
-    static void *operator new(size_t nSize, int32 index);
+    CObject(CDummyObject* pDummy);
+    static void* operator new(size_t nSize);
+    static void* operator new(size_t nSize, int32 index);
     virtual ~CObject();
-    static CObject *Create(int32 nModelIndex, bool CreateRWObject);
-    static CObject *Create(CDummyObject *pDummy);
+    static CObject* Create(int32 nModelIndex, bool CreateRWObject);
+    static CObject* Create(CDummyObject* pDummy);
     void ProcessGarageDoorBehaviour();
     void Init();
     void ProcessControlLogic();
-    static void SetMatrixForTrainCrossing(CMatrix *pMatr, float Angle);
+    static void SetMatrixForTrainCrossing(CMatrix* pMatr, float Angle);
     void ProcessSamSiteBehaviour();
     void ProcessTrainCrossingBehaviour();
-    void ObjectFireDamage(float Amount, CEntity *pEntityResponsible);
+    void ObjectFireDamage(float Amount, CEntity* pEntityResponsible);
     void GetLightingFromCollisionBelow();
     bool8 TryToExplode();
     void Explode();
-    void ObjectDamage(float fImpulse, CVector *colPos, CVector *colNormal, CEntity *pEntityResponsible,
-                      eWeaponType WeaponUsed);
+    void ObjectDamage(float fImpulse, CVector* colPos, CVector* colNormal, CEntity* pEntityResponsible, eWeaponType WeaponUsed);
     bool8 IsObjectDamaged()
     {
         if (m_nFlags.bRenderDamaged || !m_nFlags.bIsVisible)
@@ -218,59 +221,62 @@ public:
     static void DeleteAllTempObjects();
     static void DeleteAllTempObjectsInArea(CVector Centre, float Radius);
     static void DeleteAllMissionObjects();
-    void SetRemapTexture(RwTexture *pTexture, int32 txdIndex);
+    void SetRemapTexture(RwTexture* pTexture, int32 txdIndex);
     void AddToControlCodeList();
     void RemoveFromControlCodeList();
-    void SetObjectScale(float scale) { m_fScale = scale; }
+    void SetObjectScale(float scale)
+    {
+        m_fScale = scale;
+    }
     float GetRopeHeight();
     void SetRopeHeight(float Val);
-    CPhysical *GetObjectCarriedWithRope();
+    CPhysical* GetObjectCarriedWithRope();
     void ReleaseObjectCarriedWithRope();
-    void GrabObjectToCarryWithRope(CPhysical *pTarget);
+    void GrabObjectToCarryWithRope(CPhysical* pTarget);
     bool CanBeUsedToTakeCoverBehind();
     void ResetDoorAngle();
     void LockDoor();
     void DoBurnEffect();
-    void SetDamageEffect(int nEffect) { m_nCollisionDamageEffect = nEffect; }
-    static void operator delete(void *pVoid);
+    void SetDamageEffect(int nEffect)
+    {
+        m_nCollisionDamageEffect = nEffect;
+    }
+    static void operator delete(void* pVoid);
     virtual bool SetupLighting();
     virtual void RemoveLighting(bool reset);
     virtual void CreateRwObject();
     virtual void ProcessControl();
     virtual void PreRender();
     virtual void Render();
-    virtual void SpecialEntityPreCollisionStuff(CPhysical *pPhysical, bool bDoingShift, bool &bSkipTestEntirely,
-                                                bool &bSkipCol, bool &bForceBuildingCol,
-                                                bool &bForceSoftCol);
-    virtual uint8 SpecialEntityCalcCollisionSteps(bool &bDoPreCheckAtFullSpeed,
-                                                  bool &bDoPreCheckAtHalfSpeed);
+    virtual void SpecialEntityPreCollisionStuff(CPhysical* pPhysical, bool bDoingShift, bool& bSkipTestEntirely, bool& bSkipCol, bool& bForceBuildingCol, bool& bForceSoftCol);
+    virtual uint8 SpecialEntityCalcCollisionSteps(bool& bDoPreCheckAtFullSpeed, bool& bDoPreCheckAtHalfSpeed);
     virtual void SetIsStatic(bool bIsStatic);
     virtual void Teleport(CVector NewCoors, Bool8 bClearOrientation);
 
     // sa-mp's CObject wrappers (ObjectScript.cpp)
-    static CObject *CreateScriptObject(int iModel, const CVector &vecPos, const CVector &vecRot, float fDrawDistance);
-    static void DestroyScriptObject(CObject *pObject);
+    static CObject* CreateScriptObject(int iModel, const CVector& vecPos, const CVector& vecRot, float fDrawDistance);
+    static void DestroyScriptObject(CObject* pObject);
     // as sa-mp's CEntity::ApplyMatrix
-    void ApplyScriptMatrix(const CMatrix &mat);
+    void ApplyScriptMatrix(const CMatrix& mat);
     // as COMMAND_SET_OBJECT_COORDINATES / COMMAND_SET_OBJECT_ROTATION, rotation in degrees
-    void PlaceAt(const CVector &vecPos, const CVector &vecRot);
+    void PlaceAt(const CVector& vecPos, const CVector& vecRot);
     // as sa-mp's CObject::Stop
     void StopMoving();
-    void SetNoCameraCollision(CObjectInfo *pInfo);
-    void UpdateAttachRotation(const CVector &vecAttachRot);
-    void AttachToEntityDeg(CEntity *pParent, const CVector &vecOffset, const CVector &vecRotDeg);
+    void SetNoCameraCollision(CObjectInfo* pInfo);
+    void UpdateAttachRotation(const CVector& vecAttachRot);
+    void AttachToEntityDeg(CEntity* pParent, const CVector& vecOffset, const CVector& vecRotDeg);
     // sa-mp's CEntity::GetEulerInverted, degrees
-    void GetEulerInverted(float *x, float *y, float *z);
+    void GetEulerInverted(float* x, float* y, float* z);
 };
 
 // the object pool's slot, 0x19c bytes: CObject plus the removed CCutsceneObject's members, kept for the pool's stride
 class CObjectPoolSlot : public CObject
 {
-    void *m_pad17c;  // 0x17c
-    void *m_pad180;  // 0x180
-    float m_pad184[6];  // 0x184
+    void* m_pad17c;    // 0x17c
+    void* m_pad180;    // 0x180
+    float m_pad184[6]; // 0x184
 };
 
-bool IsObjectPointerValid(CObject *pObject);
+bool IsObjectPointerValid(CObject* pObject);
 // IsObjectPointerValid_NotInWorld isn't declared here: Android declares it in Object.cpp, ahead of
 // IsObjectPointerValid, and nothing outside Object.cpp calls it

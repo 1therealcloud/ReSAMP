@@ -16,52 +16,52 @@ struct RpClump;
 
 // Peds/PlayerPed.cpp CPlayerPed::ProcessControl: swap in a remote player's synced pad/aim around its processing
 // returns true when state was swapped and NetHook_PlayerPedProcessControlEnd must be called (remoteplayer.cpp)
-bool NetHook_PlayerPedProcessControlBegin(CPlayerPed *pPed);
-void NetHook_PlayerPedProcessControlEnd(CPlayerPed *pPed);
+bool NetHook_PlayerPedProcessControlBegin(CPlayerPed* pPed);
+void NetHook_PlayerPedProcessControlEnd(CPlayerPed* pPed);
 // Core/World.cpp CWorld::Process: same swap around a remote-driven vehicle's ProcessControl (remoteplayer.cpp)
-bool NetHook_VehicleProcessControlBegin(CVehicle *pVehicle);
-void NetHook_VehicleProcessControlEnd(CVehicle *pVehicle);
+bool NetHook_VehicleProcessControlBegin(CVehicle* pVehicle);
+void NetHook_VehicleProcessControlEnd(CVehicle* pVehicle);
 
 // local player asks to enter a vehicle as driver; false cancels it (locked, etc.) (localplayer.cpp)
-bool NetHook_LocalPlayerEnterVehicle(CVehicle *pVehicle, bool bPassenger);
+bool NetHook_LocalPlayerEnterVehicle(CVehicle* pVehicle, bool bPassenger);
 // local player starts leaving its vehicle (localplayer.cpp); true when it was warped out of a train instead and the
 // engine must not queue the leave task
-bool NetHook_LocalPlayerExitVehicle(CVehicle *pVehicle);
+bool NetHook_LocalPlayerExitVehicle(CVehicle* pVehicle);
 
 // damage dealt to pVictim by pAttacker; true blocks the engine from applying it (localplayer.cpp)
-bool NetHook_PedDamage(CPed *pVictim, CEntity *pAttacker, int iWeapon, float fDamage, int iBodyPart);
+bool NetHook_PedDamage(CPed* pVictim, CEntity* pAttacker, int iWeapon, float fDamage, int iBodyPart);
 
 // sa-mp's shot hooks (Weapons/PedShots.cpp): CWeapon::Fire's instant hit and sniper calls, true when they were taken over
-bool NetHook_WeaponFire(CEntity *pShooter);
+bool NetHook_WeaponFire(CEntity* pShooter);
 // around the shot line of sight in FireInstantHit and CBulletInfo::Update, true clears the result
-void NetHook_ShotLineBegin(const CVector &vecOrigin, CVector &vecTarget);
-bool NetHook_ShotLineEnd(const CVector &vecOrigin, CColPoint &colPoint, CEntity *&pHit);
+void NetHook_ShotLineBegin(const CVector& vecOrigin, CVector& vecTarget);
+bool NetHook_ShotLineEnd(const CVector& vecOrigin, CColPoint& colPoint, CEntity*& pHit);
 // FireSniper's AddBullet, true when the bullet was added and run
-bool NetHook_SniperBullet(CEntity *pOwner, int iWeaponType, const CVector &vecPos, const CVector &vecVelocity);
+bool NetHook_SniperBullet(CEntity* pOwner, int iWeaponType, const CVector& vecPos, const CVector& vecVelocity);
 
 // Control/pickups.cpp: the local player collected engine pickup slot iIndex (pickuppool.cpp)
 void NetHook_PickupCollected(int iIndex);
 
 // Vehicles/Vehicle.cpp CVehicle::InflictDamage: true when vehicle friendly fire blocks a teammate hurting the
 // vehicle the local player drives (vehiclepool.cpp)
-bool NetHook_BlockVehicleDamage(CVehicle *pVehicle, CEntity *pInflictor);
+bool NetHook_BlockVehicleDamage(CVehicle* pVehicle, CEntity* pInflictor);
 
 // Vehicles/Vehicle.cpp, Automobile.cpp, AEVehicleAudioEntity.cpp: true for a server vehicle created with a siren (vehiclepool.cpp)
-bool NetHook_VehicleHasSiren(const CVehicle *pVehicle);
+bool NetHook_VehicleHasSiren(const CVehicle* pVehicle);
 
 // Vehicles/Automobile.cpp, Bike.cpp, Core/Physical.cpp ProcessEntityCollision: true when two driven vehicles must not collide (vehiclepool.cpp)
-bool NetHook_BlockVehicleCollision(CEntity *pThis, CEntity *pOther);
+bool NetHook_BlockVehicleCollision(CEntity* pThis, CEntity* pOther);
 
 // Text/Text.cpp CText::Get: text for the SAMPHED/SAMPRW1/SAMPRW2/SAMPcrr menu keys, null for any other key (menupool.cpp)
-char *NetHook_MenuText(const char *szKey);
+char* NetHook_MenuText(const char* szKey);
 
 // Objects/Object.cpp CObject::Render: swap in SetObjectMaterial overrides around the render; true when swapped and
 // NetHook_ObjectRenderEnd must be called (Objects/ObjectMaterial.cpp)
-bool NetHook_ObjectRenderBegin(CObject *pObject);
-void NetHook_ObjectRenderEnd(CObject *pObject);
+bool NetHook_ObjectRenderBegin(CObject* pObject);
+void NetHook_ObjectRenderEnd(CObject* pObject);
 // Animation/AnimManager.cpp AddAnimation/BlendAnimation by group and id: the local ped's last queued anim,
 // packed by sa-mp when no named anim task runs (Animation/PedAnims.cpp); fDelta < 0 keeps the last blend
-void NetHook_PedAnimationQueued(RpClump *pClump, int iGroup, int iAnim, float fDelta);
+void NetHook_PedAnimationQueued(RpClump* pClump, int iGroup, int iAnim, float fDelta);
 
 // FrontEnd/hud.cpp CHud::Draw: /hudscalefix around the radar and the crosshair; true when the scale changed and
 // NetHook_HudScaleFixEnd must be called (cmdprocs.cpp)
@@ -81,23 +81,23 @@ bool NetHook_GuiCursorVisible();
 // rendered again (gui.cpp)
 void NetHook_DeviceRestored();
 // Core/Renderer.cpp CObject::SetupLighting: false when /togobjlight turned script object lighting off (cmdprocs.cpp)
-bool NetHook_ObjectLighting(CObject *pObject);
+bool NetHook_ObjectLighting(CObject* pObject);
 
 // radar draw: gang zones are drawn under the blips (gangzonepool.cpp)
 void NetHook_DrawRadarAreas();
 
 // Peds/Ped.cpp CPed::GetWeaponSkill: a remote player ped's own skill stat; false uses CStats (Peds/PedSpecialActions.cpp)
-bool NetHook_PedWeaponSkillStat(CPed *pPed, int iStatIndex, float *pfValue);
+bool NetHook_PedWeaponSkillStat(CPed* pPed, int iStatIndex, float* pfValue);
 // Buildings/IplStore.cpp: RemoveBuildingForPlayer (Buildings/RemovedBuildings.cpp). IplEntityAdding is false when a removal covers an
 // ipl entity being streamed in (it stays out of the world); IsEntityRemoved guards re-adds; EntityDeleting drops a
 // deleted entity from the removed list
-bool NetHook_IplEntityAdding(CEntity *pEntity);
-bool NetHook_IsEntityRemoved(CEntity *pEntity);
-void NetHook_EntityDeleting(CEntity *pEntity);
+bool NetHook_IplEntityAdding(CEntity* pEntity);
+bool NetHook_IsEntityRemoved(CEntity* pEntity);
+void NetHook_EntityDeleting(CEntity* pEntity);
 
 // FrontEnd/Radar.cpp CRadar::GetRadarTraceColour: sa-mp replaces it with its player colour table lookup; false when
 // not connected (playerpool.cpp)
-bool NetHook_RadarTraceColour(unsigned int nColourIndex, unsigned int *pColour);
+bool NetHook_RadarTraceColour(unsigned int nColourIndex, unsigned int* pColour);
 
 // Core/World.cpp CWorld::Process, after ProcessAttachedEntities: the local player's surfing physics (localplayer.cpp)
 void NetHook_WorldAttachedEntitiesProcessed();
@@ -112,12 +112,12 @@ unsigned short NetHook_GetLocalPlayerID();
 int NetHook_GetLastPlayerID();
 bool NetHook_IsPlayerSlotUsed(unsigned short wPlayerID);
 // the ped of remote player wPlayerID, null when there is none
-CPed *NetHook_GetRemotePlayerPed(unsigned short wPlayerID);
+CPed* NetHook_GetRemotePlayerPed(unsigned short wPlayerID);
 // CPed::FireWeapon: swap in the synced control state of the remote player owning pPed; true when swapped and
 // NetHook_RemoteShotEnd must be called
-bool NetHook_RemoteShotBegin(CPed *pPed);
-void NetHook_RemoteShotEnd(CPed *pPed);
+bool NetHook_RemoteShotBegin(CPed* pPed);
+void NetHook_RemoteShotEnd(CPed* pPed);
 // CLocalPlayer::SendBullet; false when there is no local player
-bool NetHook_SendBullet(CEntity *pHit, const CVector &vecOrigin, const CVector &vecTarget, const CVector &vecOffset);
+bool NetHook_SendBullet(CEntity* pHit, const CVector& vecOrigin, const CVector& vecTarget, const CVector& vecOffset);
 // the object with server id wObjectID, null when not connected or not there (objectpool.cpp)
-CObject *NetHook_GetObjectByID(unsigned short wObjectID);
+CObject* NetHook_GetObjectByID(unsigned short wObjectID);

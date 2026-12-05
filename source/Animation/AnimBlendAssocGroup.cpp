@@ -1,11 +1,13 @@
 #include "AnimBlendAssocGroup.h"
+
+#include "../Core/KeyGen.h"
+#include "../ModelInfo/BaseModelInfo.h"
+#include "../ModelInfo/ModelInfo.h"
+#include "../RwStuff/handy.h"
 #include "AnimBlendAssociation.h"
 #include "AnimManager.h"
 #include "RpAnimBlend.h"
-#include "../Core/KeyGen.h"
-#include "../ModelInfo/ModelInfo.h"
-#include "../ModelInfo/BaseModelInfo.h"
-#include "../RwStuff/handy.h"
+
 #include <ctype.h>
 
 /* The out-of-line copies of the inlines this file uses (4cdde0-4cde60: GetAnimBlock, CAnimBlendStaticAssociation's
@@ -26,7 +28,7 @@ CAnimBlendAssocGroup::~CAnimBlendAssocGroup()
     DestroyAssociations();
 }
 
-bool strcmpIgnoringDigits(const char *pStr1, const char *pStr2)
+bool strcmpIgnoringDigits(const char* pStr1, const char* pStr2)
 {
     while (*pStr1 != '\0' || *pStr2 != '\0')
     {
@@ -55,13 +57,13 @@ bool strcmpIgnoringDigits(const char *pStr1, const char *pStr2)
     return true;
 }
 
-CBaseModelInfo *GetModelFromName(const char *pName)
+CBaseModelInfo* GetModelFromName(const char* pName)
 {
     CModelInfo::ResetModelInfoSearch();
     return CModelInfo::GetModelInfo(pName, NULL);
 }
 
-void CAnimBlendAssocGroup::CreateAssociations(const char *pAnimBlockName)
+void CAnimBlendAssocGroup::CreateAssociations(const char* pAnimBlockName)
 {
     int32 i;
 
@@ -73,16 +75,16 @@ void CAnimBlendAssocGroup::CreateAssociations(const char *pAnimBlockName)
 
     for (i = 0; i < m_pAnimBlock->m_numAnims; i++)
     {
-        CAnimBlendHierarchy *pHierarchy = CAnimManager::GetAnimation(i + m_pAnimBlock->m_animIndex);
+        CAnimBlendHierarchy* pHierarchy = CAnimManager::GetAnimation(i + m_pAnimBlock->m_animIndex);
 
-        CBaseModelInfo *pModelInfo = CModelInfo::GetModelInfoFromHashKey(pHierarchy->GetHashKey(), NULL);
+        CBaseModelInfo* pModelInfo = CModelInfo::GetModelInfoFromHashKey(pHierarchy->GetHashKey(), NULL);
         if (!pModelInfo)
         {
             m_numAssociations++;
             continue;
         }
 
-        RpClump *pClump = (RpClump *)pModelInfo->CreateInstance();
+        RpClump* pClump = (RpClump*)pModelInfo->CreateInstance();
         RpAnimBlendClumpInit(pClump);
 
         m_aAssociationArray[i].Init(pClump, pHierarchy);
@@ -99,8 +101,7 @@ void CAnimBlendAssocGroup::CreateAssociations(const char *pAnimBlockName)
     m_numAssociations = m_pAnimBlock->m_numAnims;
 }
 
-void CAnimBlendAssocGroup::CreateAssociations(const char *pAnimBlockName, const char *pAnimNames,
-                                              const char *pModelNames, int32 iElementSize)
+void CAnimBlendAssocGroup::CreateAssociations(const char* pAnimBlockName, const char* pAnimNames, const char* pModelNames, int32 iElementSize)
 {
     int32 i, j;
 
@@ -118,13 +119,13 @@ void CAnimBlendAssocGroup::CreateAssociations(const char *pAnimBlockName, const 
     m_aAssociationArray = new CAnimBlendStaticAssociation[m_pAnimBlock->m_numAnims];
     m_numAssociations = 0;
 
-    const char *pCurrModelName;
-    const char *pCurrAnimName;
+    const char* pCurrModelName;
+    const char* pCurrAnimName;
     int32 iCrossRefIndex;
 
     for (i = 0; i < m_pAnimBlock->m_numAnims; i++)
     {
-        CAnimBlendHierarchy *pHierarchy = CAnimManager::GetAnimation(i + m_pAnimBlock->m_animIndex);
+        CAnimBlendHierarchy* pHierarchy = CAnimManager::GetAnimation(i + m_pAnimBlock->m_animIndex);
 
         pCurrAnimName = pAnimNames;
         iCrossRefIndex = -1;
@@ -142,11 +143,11 @@ void CAnimBlendAssocGroup::CreateAssociations(const char *pAnimBlockName, const 
         pCurrModelName = pModelNames + iCrossRefIndex * iElementSize;
 
         CModelInfo::ResetModelInfoSearch();
-        CBaseModelInfo *pModelInfo = CModelInfo::GetModelInfo(pCurrModelName, NULL);
+        CBaseModelInfo* pModelInfo = CModelInfo::GetModelInfo(pCurrModelName, NULL);
         if (pModelInfo == NULL)
             continue;
 
-        RpClump *pClump = (RpClump *)pModelInfo->CreateInstance();
+        RpClump* pClump = (RpClump*)pModelInfo->CreateInstance();
         RpAnimBlendClumpInit(pClump);
 
         m_aAssociationArray[m_numAssociations].Init(pClump, pHierarchy);
@@ -162,7 +163,7 @@ void CAnimBlendAssocGroup::CreateAssociations(const char *pAnimBlockName, const 
     }
 }
 
-void CAnimBlendAssocGroup::CreateAssociations(const char *pAnimBlockName, RpClump *pClump)
+void CAnimBlendAssocGroup::CreateAssociations(const char* pAnimBlockName, RpClump* pClump)
 {
     DestroyAssociations();
 
@@ -172,7 +173,7 @@ void CAnimBlendAssocGroup::CreateAssociations(const char *pAnimBlockName, RpClum
 
     for (int32 i = 0; i < m_pAnimBlock->m_numAnims; i++)
     {
-        CAnimBlendHierarchy *pHierarchy = CAnimManager::GetAnimation(i + m_pAnimBlock->m_animIndex);
+        CAnimBlendHierarchy* pHierarchy = CAnimManager::GetAnimation(i + m_pAnimBlock->m_animIndex);
         m_aAssociationArray[i].Init(pClump, pHierarchy);
         m_aAssociationArray[i].SetAnimId(i + m_idOffset);
         m_aAssociationArray[i].SetAnimGrp(m_grpId);
@@ -183,8 +184,7 @@ void CAnimBlendAssocGroup::CreateAssociations(const char *pAnimBlockName, RpClum
     m_numAssociations = m_pAnimBlock->m_numAnims;
 }
 
-void CAnimBlendAssocGroup::CreateAssociations(const char *pAnimBlockName, RpClump *pClump, const char **ppRequiredAnims,
-                                              int32 num)
+void CAnimBlendAssocGroup::CreateAssociations(const char* pAnimBlockName, RpClump* pClump, const char** ppRequiredAnims, int32 num)
 {
     DestroyAssociations();
 
@@ -196,7 +196,7 @@ void CAnimBlendAssocGroup::CreateAssociations(const char *pAnimBlockName, RpClum
     {
         if (ppRequiredAnims[i][0] != '\0')
         {
-            CAnimBlendHierarchy *pHierarchy = CAnimManager::GetAnimation(ppRequiredAnims[i], m_pAnimBlock);
+            CAnimBlendHierarchy* pHierarchy = CAnimManager::GetAnimation(ppRequiredAnims[i], m_pAnimBlock);
 
             m_aAssociationArray[i].Init(pClump, pHierarchy);
             m_aAssociationArray[i].SetAnimId(i + m_idOffset);
@@ -215,7 +215,7 @@ void CAnimBlendAssocGroup::CreateAssociations(const char *pAnimBlockName, RpClum
     m_numAssociations = num;
 }
 
-void CAnimBlendAssocGroup::InitEmptyAssociations(RpClump *pClump)
+void CAnimBlendAssocGroup::InitEmptyAssociations(RpClump* pClump)
 {
     for (int32 i = 0; i < m_numAssociations; i++)
     {
@@ -234,7 +234,7 @@ void CAnimBlendAssocGroup::DestroyAssociations()
     }
 }
 
-CAnimBlendStaticAssociation *CAnimBlendAssocGroup::GetAnimation(const char *pName)
+CAnimBlendStaticAssociation* CAnimBlendAssocGroup::GetAnimation(const char* pName)
 {
     uint32 hashKey = CKeyGen::GetUppercaseKey(pName);
 
@@ -247,16 +247,16 @@ CAnimBlendStaticAssociation *CAnimBlendAssocGroup::GetAnimation(const char *pNam
     return NULL;
 }
 
-CAnimBlendStaticAssociation *CAnimBlendAssocGroup::GetAnimation(uint32 id)
+CAnimBlendStaticAssociation* CAnimBlendAssocGroup::GetAnimation(uint32 id)
 {
     id -= m_idOffset;
 
     return &m_aAssociationArray[id];
 }
 
-CAnimBlendAssociation *CAnimBlendAssocGroup::CopyAnimation(const char *pName)
+CAnimBlendAssociation* CAnimBlendAssocGroup::CopyAnimation(const char* pName)
 {
-    CAnimBlendStaticAssociation *pAssoc = GetAnimation(pName);
+    CAnimBlendStaticAssociation* pAssoc = GetAnimation(pName);
 
     if (pAssoc == NULL)
         return NULL;
@@ -265,9 +265,9 @@ CAnimBlendAssociation *CAnimBlendAssocGroup::CopyAnimation(const char *pName)
     return new CAnimBlendAssociation(*pAssoc);
 }
 
-CAnimBlendAssociation *CAnimBlendAssocGroup::CopyAnimation(uint32 id)
+CAnimBlendAssociation* CAnimBlendAssocGroup::CopyAnimation(uint32 id)
 {
-    CAnimBlendStaticAssociation *pAssoc = GetAnimation(id);
+    CAnimBlendStaticAssociation* pAssoc = GetAnimation(id);
 
     if (pAssoc == NULL)
         return NULL;
@@ -276,9 +276,9 @@ CAnimBlendAssociation *CAnimBlendAssocGroup::CopyAnimation(uint32 id)
     return new CAnimBlendAssociation(*pAssoc);
 }
 
-uint32 CAnimBlendAssocGroup::GetAnimationId(const char *pName)
+uint32 CAnimBlendAssocGroup::GetAnimationId(const char* pName)
 {
-    CAnimBlendStaticAssociation *pAnim = GetAnimation(pName);
+    CAnimBlendStaticAssociation* pAnim = GetAnimation(pName);
 
     if (pAnim)
         return pAnim->GetAnimId();

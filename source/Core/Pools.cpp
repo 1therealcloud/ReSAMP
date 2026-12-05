@@ -1,44 +1,45 @@
-#include <new>
-#include <stdio.h>
-#include <string.h>
 #include "Pools.h"
-#include "Dummy.h"
-#include "EntryInfoNode.h"
-#include "PtrList.h"
-#include "World.h"
+
+#include "../Buildings/Building.h"
 #include "../Collision/ColModel.h"
 #include "../Control/Route.h"
 #include "../Objects/Object.h"
 #include "../Peds/PedIntelligence.h"
 #include "../Peds/copped.h"
 #include "../Task/Task.h"
-#include "../Vehicles/Heli.h"
-
-#include "../Buildings/Building.h"
 #include "../Task/TaskAllocator/taskallocator.h"
+#include "../Vehicles/Heli.h"
 #include "../Weapons/ProjectileInfo.h"
+#include "Dummy.h"
+#include "EntryInfoNode.h"
+#include "PtrList.h"
+#include "World.h"
+
+#include <new>
+#include <stdio.h>
+#include <string.h>
 
 // The original's .bss (b74484-b744c8) has these in this order, Android's: cl lays out globals with an initialiser
 // after the others, in definition order (docs/decompiling.md, "The order of a file's .bss"), where without one
 // Pools.h's inlines, which read them all, would decide it. Android has none on them; the `= NULL`s stand for what the
 // PC binary shows and neither binary can spell out.
-CPtrNodeSingleLinkPool *CPools::ms_pPtrNodeSingleLinkPool = NULL;
-CPtrNodeDoubleLinkPool *CPools::ms_pPtrNodeDoubleLinkPool = NULL;
-CEntryInfoNodePool *CPools::ms_pEntryInfoNodePool = NULL;
-CPedPool *CPools::ms_pPedPool = NULL;
-CVehiclePool *CPools::ms_pVehiclePool = NULL;
-CBuildingPool *CPools::ms_pBuildingPool = NULL;
-CObjectPool *CPools::ms_pObjectPool = NULL;
-CDummyPool *CPools::ms_pDummyPool = NULL;
-CColModelPool *CPools::ms_pColModelPool = NULL;
-CTaskPool *CPools::ms_pTaskPool = NULL;
-CEventPool *CPools::ms_pEventPool = NULL;
-CPointRoutePool *CPools::ms_pPointRoutePool = NULL;
-CPatrolRoutePool *CPools::ms_pPatrolRoutePool = NULL;
-CNodeRoutePool *CPools::ms_pNodeRoutePool = NULL;
-CTaskAllocatorPool *CPools::ms_pTaskAllocatorPool = NULL;
-CPedIntelligencePool *CPools::ms_pPedIntelligencePool = NULL;
-CPedAttractorPool *CPools::ms_pPedAttractorPool = NULL;
+CPtrNodeSingleLinkPool* CPools::ms_pPtrNodeSingleLinkPool = NULL;
+CPtrNodeDoubleLinkPool* CPools::ms_pPtrNodeDoubleLinkPool = NULL;
+CEntryInfoNodePool* CPools::ms_pEntryInfoNodePool = NULL;
+CPedPool* CPools::ms_pPedPool = NULL;
+CVehiclePool* CPools::ms_pVehiclePool = NULL;
+CBuildingPool* CPools::ms_pBuildingPool = NULL;
+CObjectPool* CPools::ms_pObjectPool = NULL;
+CDummyPool* CPools::ms_pDummyPool = NULL;
+CColModelPool* CPools::ms_pColModelPool = NULL;
+CTaskPool* CPools::ms_pTaskPool = NULL;
+CEventPool* CPools::ms_pEventPool = NULL;
+CPointRoutePool* CPools::ms_pPointRoutePool = NULL;
+CPatrolRoutePool* CPools::ms_pPatrolRoutePool = NULL;
+CNodeRoutePool* CPools::ms_pNodeRoutePool = NULL;
+CTaskAllocatorPool* CPools::ms_pTaskAllocatorPool = NULL;
+CPedIntelligencePool* CPools::ms_pPedIntelligencePool = NULL;
+CPedAttractorPool* CPools::ms_pPedAttractorPool = NULL;
 
 // In Android's order: with Initialise first, cl writes the CPool copies class by class in Initialise's order, as the
 // original's object has them (54f6d0-54ff10, 550180-550ef0)
@@ -116,8 +117,8 @@ void CPools::CheckPoolsEmpty()
     spaces = ms_pPedIntelligencePool->GetNoOfUsedSpaces();
     spaces = ms_pPedAttractorPool->GetNoOfUsedSpaces();
 
-    CObjectPool &pool = GetObjectPool();
-    CObject *pObject;
+    CObjectPool& pool = GetObjectPool();
+    CObject* pObject;
     int32 i = pool.GetSize();
 
     while (i--)
@@ -125,40 +126,39 @@ void CPools::CheckPoolsEmpty()
         pObject = pool.GetSlot(i);
         if (pObject && pObject->ObjectCreatedBy == GAME_OBJECT)
         {
-            printf("Offending object: MI:%d Coors:%f %f %f\n", pObject->GetModelIndex(), pObject->GetPosition().x,
-                   pObject->GetPosition().y, pObject->GetPosition().z);
+            printf("Offending object: MI:%d Coors:%f %f %f\n", pObject->GetModelIndex(), pObject->GetPosition().x, pObject->GetPosition().y, pObject->GetPosition().z);
         }
     }
 
     printf("pools have been cleared \n");
 }
 
-int32 CPools::GetPedRef(CPed *pPed)
+int32 CPools::GetPedRef(CPed* pPed)
 {
     return ms_pPedPool->GetIndex(pPed);
 }
 
-CPed *CPools::GetPed(int32 nRef)
+CPed* CPools::GetPed(int32 nRef)
 {
     return ms_pPedPool->GetAt(nRef);
 }
 
-int32 CPools::GetVehicleRef(CVehicle *pVehicle)
+int32 CPools::GetVehicleRef(CVehicle* pVehicle)
 {
     return ms_pVehiclePool->GetIndex(pVehicle);
 }
 
-CVehicle *CPools::GetVehicle(int32 nRef)
+CVehicle* CPools::GetVehicle(int32 nRef)
 {
     return ms_pVehiclePool->GetAt(nRef);
 }
 
-int32 CPools::GetObjectRef(CObject *pObject)
+int32 CPools::GetObjectRef(CObject* pObject)
 {
     return ms_pObjectPool->GetIndex(pObject);
 }
 
-CObject *CPools::GetObject(int32 nRef)
+CObject* CPools::GetObject(int32 nRef)
 {
     return ms_pObjectPool->GetAt(nRef);
 }
@@ -167,7 +167,7 @@ void CPools::MakeSureSlotInObjectPoolIsEmpty(Int32 Slot)
 {
     if (!GetObjectPool().GetIsFree(Slot))
     {
-        CObject *pOldObject = GetObjectPool().GetSlot(Slot);
+        CObject* pOldObject = GetObjectPool().GetSlot(Slot);
         if (pOldObject->ObjectCreatedBy == TEMP_OBJECT)
         {
             CWorld::Remove(pOldObject);
@@ -175,11 +175,11 @@ void CPools::MakeSureSlotInObjectPoolIsEmpty(Int32 Slot)
         }
         else if (!CProjectileInfo::RemoveIfThisIsAProjectile(pOldObject))
         {
-            CObject *pNewObject = new CObject(pOldObject->GetModelIndex(), false);
+            CObject* pNewObject = new CObject(pOldObject->GetModelIndex(), false);
             CWorld::Remove(pOldObject);
             // a whole pool slot (CObjectPoolSlot's size): the original's object has GetStorageSize's copy (54f690,
             // mov eax, 19Ch) first in the object pool's run, so the size is read through it
-            memcpy((void *)pNewObject, (void *)pOldObject, CObjectPool::GetStorageSize());
+            memcpy((void*)pNewObject, (void*)pOldObject, CObjectPool::GetStorageSize());
             CWorld::Add(pNewObject);
             pOldObject->m_pRwObject = NULL;
             delete pOldObject;
@@ -190,8 +190,8 @@ void CPools::MakeSureSlotInObjectPoolIsEmpty(Int32 Slot)
 
 Int32 CPools::CheckBuildingAtomics()
 {
-    CBuildingPool &pool = GetBuildingPool();
-    CEntity *pEntity;
+    CBuildingPool& pool = GetBuildingPool();
+    CEntity* pEntity;
 
     UInt32 i;
 
@@ -212,10 +212,8 @@ Int32 CPools::CheckBuildingAtomics()
 #include "../Vehicles/Planes.h"
 static_assert(sizeof(CTaskSimpleSlideToCoord) <= sizeof(CTaskPool::StorageType), "CTaskPool's slot is too small");
 static_assert(sizeof(CEventDamage) <= sizeof(CEventPool::StorageType), "CEventPool's slot is too small");
-static_assert(sizeof(CPedScriptedAttractor) <= sizeof(CPedAttractorPool::StorageType),
-              "CPedAttractorPool's slot is too small");
-static_assert(sizeof(CPedTriggerScriptAttractor) <= sizeof(CPedAttractorPool::StorageType),
-              "CPedAttractorPool's slot is too small");
+static_assert(sizeof(CPedScriptedAttractor) <= sizeof(CPedAttractorPool::StorageType), "CPedAttractorPool's slot is too small");
+static_assert(sizeof(CPedTriggerScriptAttractor) <= sizeof(CPedAttractorPool::StorageType), "CPedAttractorPool's slot is too small");
 static_assert(sizeof(CPlane) <= sizeof(CVehiclePool::StorageType), "CVehiclePool's slot is too small");
 static_assert(sizeof(CHeli) <= sizeof(CVehiclePool::StorageType), "CVehiclePool's slot is too small");
 #endif

@@ -50,28 +50,28 @@ enum eWeatherRegion
 // CWeather::Update: the weather region is looked up every WEATHER_REGION_FRAME_MASK + 1 frames; above World.h's
 // WORLD_INTERIOR_MIN_Z the weather list doesn't move on, and above WEATHER_NO_RAIN_HEIGHT no rain falls; rain and
 // sand storms change by WEATHER_RAIN_CHANGE_RATE per time step. Real names unknown: Android has the literals
-#define WEATHER_REGION_FRAME_MASK 15  // real name unknown
-#define WEATHER_NO_RAIN_HEIGHT 900.0f  // real name unknown
-#define WEATHER_RAIN_CHANGE_RATE 0.005f  // real name unknown
+#define WEATHER_REGION_FRAME_MASK 15    // real name unknown
+#define WEATHER_NO_RAIN_HEIGHT 900.0f   // real name unknown
+#define WEATHER_RAIN_CHANGE_RATE 0.005f // real name unknown
 // a lightning flash switches on or off at most every LIGHTNING_FLASH_CHANGE_TIME ms, and its thunder is heard
 // LIGHTNING_SOUND_DELAY_PER_FRAME ms later for every frame the burst falls short of 20. Real names unknown
-#define LIGHTNING_FLASH_CHANGE_TIME 50  // real name unknown
-#define LIGHTNING_SOUND_DELAY_PER_FRAME 150  // real name unknown
+#define LIGHTNING_FLASH_CHANGE_TIME 50      // real name unknown
+#define LIGHTNING_SOUND_DELAY_PER_FRAME 150 // real name unknown
 // the wind's variations (Update's WindVariation and DyingDown tables). Real name unknown
-#define NUM_WIND_VARIATIONS 16  // real name unknown
+#define NUM_WIND_VARIATIONS 16 // real name unknown
 // wind above this blows a sand storm's particles (AddRain). Real name unknown
-#define WEATHER_SANDSTORM_MIN_WIND 1.01f  // real name unknown
+#define WEATHER_SANDSTORM_MIN_WIND 1.01f // real name unknown
 // AddRain: how many calls the streams after rain keep going. Real name unknown
-#define WEATHER_STREAM_AFTER_RAIN_TIME 800  // real name unknown
+#define WEATHER_STREAM_AFTER_RAIN_TIME 800 // real name unknown
 // RenderRainStreaks: a streak further than RAIN_STREAK_MAX_DIST from the camera starts again RAIN_STREAK_AHEAD_DIST
 // ahead of it, up to RAIN_STREAK_SCATTER off each way. Real names unknown: Android has the literals
-#define RAIN_STREAK_MAX_DIST 8.0f  // real name unknown
-#define RAIN_STREAK_AHEAD_DIST 6.0f  // real name unknown
-#define RAIN_STREAK_SCATTER 2.5f  // real name unknown
+#define RAIN_STREAK_MAX_DIST 8.0f   // real name unknown
+#define RAIN_STREAK_AHEAD_DIST 6.0f // real name unknown
+#define RAIN_STREAK_SCATTER 2.5f    // real name unknown
 // UpdateInTunnelness: a tunnel's light at its ends is seen from this far, and InTunnelness changes this much per time
 // step. Real names unknown
-#define TUNNEL_LIGHT_DIST 100.0f  // real name unknown
-#define TUNNEL_CHANGE_RATE 0.01f  // real name unknown
+#define TUNNEL_LIGHT_DIST 100.0f // real name unknown
+#define TUNNEL_CHANGE_RATE 0.01f // real name unknown
 
 class CWeather
 {
@@ -116,20 +116,22 @@ public:
     static float Earthquake;
     static Int32 StreamAfterRainTimer;
     static float TrafficLightsBrightness;
+
 private:
     // Android's: PC defines them (c813ec, c8133c) but nothing reads them
     static CVector TwisterPos[3];
     static Int32 TwisterIndex;
     static CAEWeatherAudioEntity m_WeatherAudioEntity;
+
 public:
     static void Init();
     static void Update();
-    static void UpdateWeatherRegion(CVector *pCoors);
+    static void UpdateWeatherRegion(CVector* pCoors);
     static void UpdateInTunnelness();
     static void ForceWeather(Int16 Type);
     static void ForceWeatherNow(Int16 Type);
     static void ReleaseWeather();
-    static Int8 *FindWeatherTypesList();
+    static Int8* FindWeatherTypesList();
     static void SetWeatherToAppropriateTypeNow();
     static void AddStreamAfterRain();
     static void AddSandStormParticles();
@@ -137,7 +139,10 @@ public:
     static void AddHeatHaze();
     static void RenderRainStreaks();
     static bool ForecastWeather(Int32 WeatherType, Int32 HoursAhead);
-    static bool IsRaining() { return Rain >= 0.2f; }
+    static bool IsRaining()
+    {
+        return Rain >= 0.2f;
+    }
 };
 
 inline bool IsSandStorm(Int16 WeatherType)
@@ -149,23 +154,20 @@ inline bool IsSandStorm(Int16 WeatherType)
 // in CWeather::Update and IsCloudy's own copy, 0x72a410)
 inline bool IsSunny(Int16 WeatherType)
 {
-    return WeatherType == WEATHER_SUNNY_LA || WeatherType == WEATHER_SUNNY_SMOG_LA ||
-           WeatherType == WEATHER_SUNNY_COUNTRYSIDE || WeatherType == WEATHER_SUNNY_SF ||
+    return WeatherType == WEATHER_SUNNY_LA || WeatherType == WEATHER_SUNNY_SMOG_LA || WeatherType == WEATHER_SUNNY_COUNTRYSIDE || WeatherType == WEATHER_SUNNY_SF ||
            WeatherType == WEATHER_SUNNY_VEGAS || WeatherType == WEATHER_SUNNY_DESERT;
 }
 
 // the countryside's test comes third here, sixth in Android's (CClouds::Render)
 inline bool IsExtraSunny(Int16 WeatherType)
 {
-    return WeatherType == WEATHER_EXTRASUNNY_LA || WeatherType == WEATHER_EXTRASUNNY_SMOG_LA ||
-           WeatherType == WEATHER_EXTRASUNNY_COUNTRYSIDE || WeatherType == WEATHER_EXTRASUNNY_SF ||
-           WeatherType == WEATHER_EXTRASUNNY_VEGAS || WeatherType == WEATHER_EXTRASUNNY_DESERT;
+    return WeatherType == WEATHER_EXTRASUNNY_LA || WeatherType == WEATHER_EXTRASUNNY_SMOG_LA || WeatherType == WEATHER_EXTRASUNNY_COUNTRYSIDE ||
+           WeatherType == WEATHER_EXTRASUNNY_SF || WeatherType == WEATHER_EXTRASUNNY_VEGAS || WeatherType == WEATHER_EXTRASUNNY_DESERT;
 }
 
 inline bool IsCloudy(Int16 WeatherType)
 {
-    return WeatherType == WEATHER_CLOUDY_LA || WeatherType == WEATHER_CLOUDY_COUNTRYSIDE ||
-           WeatherType == WEATHER_CLOUDY_VEGAS || WeatherType == WEATHER_CLOUDY_SF;
+    return WeatherType == WEATHER_CLOUDY_LA || WeatherType == WEATHER_CLOUDY_COUNTRYSIDE || WeatherType == WEATHER_CLOUDY_VEGAS || WeatherType == WEATHER_CLOUDY_SF;
 }
 
 inline bool IsRainy(Int16 WeatherType)

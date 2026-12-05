@@ -1,8 +1,10 @@
 #include "menupool.h"
+
 #include "../Core/Pad.h"
 #include "../FrontEnd/menusystem.h"
 #include "../skeleton/skeleton.h"
 #include "nethooks.h"
+
 #include <stdio.h>
 #include <string.h>
 
@@ -24,14 +26,14 @@ CMenuPool::~CMenuPool()
         Delete((BYTE)i);
 }
 
-NetMenu *CMenuPool::New(BYTE byteMenuID, const char *szTitle, float fX, float fY, BYTE byteColumns, float fCol1Width, float fCol2Width, MENU_INT *pInteraction)
+NetMenu* CMenuPool::New(BYTE byteMenuID, const char* szTitle, float fX, float fY, BYTE byteColumns, float fCol1Width, float fCol2Width, MENU_INT* pInteraction)
 {
     if (byteMenuID >= MAX_MENUS)
         return nullptr;
     if (m_bMenuSlotState[byteMenuID])
         Delete(byteMenuID);
 
-    NetMenu *pMenu = new NetMenu;
+    NetMenu* pMenu = new NetMenu;
     memset(pMenu, 0, sizeof(NetMenu));
     pMenu->byteMenuID = byteMenuID;
     strncpy(pMenu->szTitle, szTitle ? szTitle : "", MAX_MENU_LINE - 1);
@@ -62,17 +64,17 @@ bool CMenuPool::Delete(BYTE byteMenuID)
     return true;
 }
 
-void CMenuPool::SetColumnTitle(BYTE byteMenuID, BYTE byteColumn, const char *szTitle)
+void CMenuPool::SetColumnTitle(BYTE byteMenuID, BYTE byteColumn, const char* szTitle)
 {
-    NetMenu *pMenu = GetAt(byteMenuID);
+    NetMenu* pMenu = GetAt(byteMenuID);
     if (!pMenu || byteColumn >= MAX_COLUMNS)
         return;
     strncpy(pMenu->szHeaders[byteColumn], szTitle ? szTitle : "", MAX_MENU_LINE - 1);
 }
 
-void CMenuPool::AddMenuItem(BYTE byteMenuID, BYTE byteColumn, const char *szText)
+void CMenuPool::AddMenuItem(BYTE byteMenuID, BYTE byteColumn, const char* szText)
 {
-    NetMenu *pMenu = GetAt(byteMenuID);
+    NetMenu* pMenu = GetAt(byteMenuID);
     if (!pMenu || byteColumn >= MAX_COLUMNS)
         return;
     BYTE row = pMenu->byteColCount[byteColumn];
@@ -84,7 +86,7 @@ void CMenuPool::AddMenuItem(BYTE byteMenuID, BYTE byteColumn, const char *szText
 
 void CMenuPool::ShowMenu(BYTE byteMenuID)
 {
-    NetMenu *pMenu = GetAt(byteMenuID);
+    NetMenu* pMenu = GetAt(byteMenuID);
     if (!pMenu)
         return;
     if (m_byteCurrentMenu != MAX_MENUS)
@@ -96,10 +98,8 @@ void CMenuPool::ShowMenu(BYTE byteMenuID)
     float fScaleX = RsGlobal.screenWidth / DEFAULT_SCREEN_WIDTH;
     float fScaleY = RsGlobal.screenHeight / DEFAULT_SCREEN_HEIGHT;
     m_byteCurrentMenu = byteMenuID;
-    m_iEngineMenu = CMenuSystem::CreateNewMenu(MENU_TYPE_STANDARD, "SAMPHED", pMenu->fXPos * fScaleX,
-                                               pMenu->fYPos * fScaleY,
-                                               (pMenu->fCol1Width + pMenu->fCol2Width) / pMenu->byteColumns * fScaleX,
-                                               pMenu->byteColumns, pMenu->interaction.bMenu != 0, true, 1);
+    m_iEngineMenu = CMenuSystem::CreateNewMenu(MENU_TYPE_STANDARD, "SAMPHED", pMenu->fXPos * fScaleX, pMenu->fYPos * fScaleY,
+                                               (pMenu->fCol1Width + pMenu->fCol2Width) / pMenu->byteColumns * fScaleX, pMenu->byteColumns, pMenu->interaction.bMenu != 0, true, 1);
     if (m_iEngineMenu < 0 || m_iEngineMenu >= MAX_NUM_MENUS)
     {
         m_iEngineMenu = -1;
@@ -133,9 +133,9 @@ void CMenuPool::ShowMenu(BYTE byteMenuID)
 }
 
 // as sa-mp's CMenuPool::GetTextPointer, szSuffix is the key past "SAMP"
-char *CMenuPool::GetTextPointer(const char *szSuffix)
+char* CMenuPool::GetTextPointer(const char* szSuffix)
 {
-    NetMenu *pMenu = m_byteCurrentMenu != MAX_MENUS ? GetAt(m_byteCurrentMenu) : nullptr;
+    NetMenu* pMenu = m_byteCurrentMenu != MAX_MENUS ? GetAt(m_byteCurrentMenu) : nullptr;
     if (!pMenu)
         return nullptr;
     if (!strcmp(szSuffix, "HED"))
@@ -145,8 +145,7 @@ char *CMenuPool::GetTextPointer(const char *szSuffix)
     if (!strcmp(szSuffix, "RW2"))
         return pMenu->szHeaders[1];
     // c then rr
-    if ((szSuffix[0] == '0' || szSuffix[0] == '1') && szSuffix[1] >= '0' && szSuffix[1] <= '9' && szSuffix[2] >= '0' &&
-        szSuffix[2] <= '9' && !szSuffix[3])
+    if ((szSuffix[0] == '0' || szSuffix[0] == '1') && szSuffix[1] >= '0' && szSuffix[1] <= '9' && szSuffix[2] >= '0' && szSuffix[2] <= '9' && !szSuffix[3])
     {
         int col = szSuffix[0] - '0';
         int row = (szSuffix[1] - '0') * 10 + (szSuffix[2] - '0');
@@ -156,11 +155,11 @@ char *CMenuPool::GetTextPointer(const char *szSuffix)
     return nullptr;
 }
 
-char *NetHook_MenuText(const char *szKey)
+char* NetHook_MenuText(const char* szKey)
 {
     if (!pNetGame || strncmp(szKey, "SAMP", 4))
         return nullptr;
-    CMenuPool *pMenuPool = pNetGame->GetMenuPool();
+    CMenuPool* pMenuPool = pNetGame->GetMenuPool();
     return pMenuPool ? pMenuPool->GetTextPointer(szKey + 4) : nullptr;
 }
 
@@ -182,8 +181,8 @@ void CMenuPool::Process()
 {
     if (m_byteCurrentMenu == MAX_MENUS)
         return;
-    NetMenu *pMenu = GetAt(m_byteCurrentMenu);
-    CPad *pPad = CPad::GetPad(0);
+    NetMenu* pMenu = GetAt(m_byteCurrentMenu);
+    CPad* pPad = CPad::GetPad(0);
     if (pPad->ButtonCrossJustDown())
     {
         // CMenu::GetActiveRow, COMMAND_GET_MENU_ITEM_SELECTED for an interactive menu

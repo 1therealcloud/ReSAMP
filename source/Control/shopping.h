@@ -26,6 +26,7 @@ class CShopping
 {
     static int32 ms_priceSectionLoaded;
     static int32 ms_numPrices;
+
 public:
     typedef struct
     {
@@ -55,24 +56,28 @@ public:
         };
         char nameTag[8];
     } ItemPrice;
+
 private:
     static CShopping::ItemPrice ms_prices[300];
     static int32 ms_numPriceModifiers;
+
 public:
     typedef struct
     {
         uint32 key;
         uint32 price;
     } PriceModifier;
+
 private:
     static CShopping::PriceModifier ms_priceModifiers[20];
     static int32 ms_shopType;
     static char ms_shopLoaded[24];
     static int32 ms_numItemsInShop;
     static uint32 ms_shopContents[300];
-    static const char *ms_sectionNames[];
+    static const char* ms_sectionNames[];
     static uint32 ms_numBuyableItems;
     static uint32 ms_keys[560];
+
 public:
     typedef struct
     {
@@ -81,45 +86,60 @@ public:
         int8 stat2;
         int8 stat2Change;
     } StatModifier;
+
 private:
     static CShopping::StatModifier ms_statModifiers[560];
     static bool ms_bHasBought[560];
+
 public:
     static void Init();
-    static void LoadPrices(const char *pSectionName);
-    static void LoadShop(const char *pShopName);
+    static void LoadPrices(const char* pSectionName);
+    static void LoadShop(const char* pShopName);
     static void LoadStats();
     static int32 GetPrice(uint32 key);
     static void Buy(uint32 key, int32 extraInfo);
     static int32 GetExtraInfo(uint32 key, int32 index);
-    static const char *GetNameTag(uint32 key);
+    static const char* GetNameTag(uint32 key);
     // inline: script10.cpp's copies are at shopping.h:95 and :96
-    static int32 GetNumItemsInShop() { return ms_numItemsInShop; }
-    static int32 GetItemInShop(int32 index) { return ms_shopContents[index]; }
-    static const char *GetShopLoaded() { return ms_shopLoaded; }
+    static int32 GetNumItemsInShop()
+    {
+        return ms_numItemsInShop;
+    }
+    static int32 GetItemInShop(int32 index)
+    {
+        return ms_shopContents[index];
+    }
+    static const char* GetShopLoaded()
+    {
+        return ms_shopLoaded;
+    }
     static void RemoveLoadedShop();
     static void RemoveLoadedPrices();
-    static int32 GetPriceSectionFromName(const char *pSectionName);
+    static int32 GetPriceSectionFromName(const char* pSectionName);
     // inline: its users' copies are at shopping.h:103
-    static const char *GetPriceSectionName(int32 i) { return ms_sectionNames[i]; }
-    static void SetCurrentProperty(CMultiBuilding *pProperty);
+    static const char* GetPriceSectionName(int32 i)
+    {
+        return ms_sectionNames[i];
+    }
+    static void SetCurrentProperty(CMultiBuilding* pProperty);
     static void StoreVehicleMods();
     static void RestoreVehicleMods();
     static bool HasPlayerBought(uint32 key);
-    static void AddPriceModifier(const char *pName, const char *pSection, int32 price);
+    static void AddPriceModifier(const char* pName, const char* pSection, int32 price);
     static void AddPriceModifier(uint32 key, int32 price);
-    static void RemovePriceModifier(const char *pName, const char *pSection);
+    static void RemovePriceModifier(const char* pName, const char* pSection);
     static void RemovePriceModifier(uint32 key);
     static bool Save();
     static bool Load();
+
 private:
-    static uint32 GetKey(const char *pTag, int32 section);
+    static uint32 GetKey(const char* pTag, int32 section);
     static int32 FindItem(uint32 key);
     static int32 GetItemIndex(uint32 key);
-    static bool FindSection(s_native fid, const char *pSectionName);
-    static const char *GetNextSection(s_native fid);
-    static bool FindSectionInSection(s_native fid, const char *pParentSectionName, const char *pSectionName);
+    static bool FindSection(s_native fid, const char* pSectionName);
+    static const char* GetNextSection(s_native fid);
+    static bool FindSectionInSection(s_native fid, const char* pParentSectionName, const char* pSectionName);
 };
 
-int32 GetChangingStatIndex(const char *pString);
-bool IsValidModForVehicle(uint32 modelId, CVehicle *pVehicle);
+int32 GetChangingStatIndex(const char* pString);
+bool IsValidModForVehicle(uint32 modelId, CVehicle* pVehicle);

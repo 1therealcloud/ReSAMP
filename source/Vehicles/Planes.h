@@ -23,35 +23,35 @@ class CPlane : public CAutomobile
 {
 public:
     static float ANDROM_COL_ANGLE_MULT;
-    float m_fYawControl;  // 0x988
-    float m_fPitchControl;  // 0x98c
-    float m_fRollControl;  // 0x990
-    float m_fThrottleControl;  // 0x994
-    float m_fScriptThrottleControl;  // 0x998
-    float m_fPreviousRoll;  // 0x99c
-    uint32 m_nStallCounter;  // 0x9a0
-    float m_TakeOffDirection;  // 0x9a4
-    float m_LowestFlightHeight;  // 0x9a8
-    float m_DesiredHeight;  // 0x9ac
-    float m_MinHeightAboveTerrain;  // 0x9b0
-    float m_FlightDirection;  // 0x9b4
-    float m_FlightDirectionAvoidingTerrain;  // 0x9b8
-    float m_OldTilt;  // 0x9bc
-    UInt32 m_OnGroundTimer;  // 0x9c0
-    float m_fEngineSpeed;  // 0x9c4
-    float m_fPropellerAngle;  // 0x9c8
-    float m_fLGearAngle;  // 0x9cc
-    uint32 m_nDamageControlWaveCounter;  // 0x9d0
-    FxSystem_c **m_GunflashFxPtrs;  // 0x9d4
-    uint8 m_FiringRateMultiplier;  // 0x9d8
-    uint32 m_FireMissilePressedTime;  // 0x9dc
-    CEntity *m_pLastMissileTarget;  // 0x9e0
-    uint32 m_LastHSMissileLOSTime : 31;  // 0x9e4
+    float m_fYawControl;                    // 0x988
+    float m_fPitchControl;                  // 0x98c
+    float m_fRollControl;                   // 0x990
+    float m_fThrottleControl;               // 0x994
+    float m_fScriptThrottleControl;         // 0x998
+    float m_fPreviousRoll;                  // 0x99c
+    uint32 m_nStallCounter;                 // 0x9a0
+    float m_TakeOffDirection;               // 0x9a4
+    float m_LowestFlightHeight;             // 0x9a8
+    float m_DesiredHeight;                  // 0x9ac
+    float m_MinHeightAboveTerrain;          // 0x9b0
+    float m_FlightDirection;                // 0x9b4
+    float m_FlightDirectionAvoidingTerrain; // 0x9b8
+    float m_OldTilt;                        // 0x9bc
+    UInt32 m_OnGroundTimer;                 // 0x9c0
+    float m_fEngineSpeed;                   // 0x9c4
+    float m_fPropellerAngle;                // 0x9c8
+    float m_fLGearAngle;                    // 0x9cc
+    uint32 m_nDamageControlWaveCounter;     // 0x9d0
+    FxSystem_c** m_GunflashFxPtrs;          // 0x9d4
+    uint8 m_FiringRateMultiplier;           // 0x9d8
+    uint32 m_FireMissilePressedTime;        // 0x9dc
+    CEntity* m_pLastMissileTarget;          // 0x9e0
+    uint32 m_LastHSMissileLOSTime : 31;     // 0x9e4
     uint32 m_bLastHSMissileLOS : 1;
-    FxSystem_c *m_fxSysNozzle[HARRIER_NUM_NOZZLES];  // 0x9e8
-    FxSystem_c *m_fxSysFire;  // 0x9f8
-    int32 m_fireTime;  // 0x9fc
-    bool8 m_fxActive;  // 0xa00
+    FxSystem_c* m_fxSysNozzle[HARRIER_NUM_NOZZLES]; // 0x9e8
+    FxSystem_c* m_fxSysFire;                        // 0x9f8
+    int32 m_fireTime;                               // 0x9fc
+    bool8 m_fxActive;                               // 0xa00
 
     static int16 HARRIER_NOZZLE_ROTATE_LIMIT;
     static int16 HARRIER_NOZZLE_SWITCH_LIMIT;
@@ -68,15 +68,19 @@ public:
     virtual void PreRender();
     virtual void Render();
     void IsAlreadyFlying();
-    virtual void VehicleDamage(float fImpulse, uint16 nPieceType, CEntity *pDamageEntity, CVector *pVecDamagePos,
-                               CVector *pVecDamageNormal, eWeaponType weaponType);
+    virtual void VehicleDamage(float fImpulse, uint16 nPieceType, CEntity* pDamageEntity, CVector* pVecDamagePos, CVector* pVecDamageNormal, eWeaponType weaponType);
     void SetGearUp();
     void SetGearDown();
-    virtual bool SetUpWheelColModel(CColModel *pColModel) { return false; }
-    virtual bool BurstTyre(uint8 nWheelPieceType, bool bApplyForce) { return false; }
-    virtual void OpenDoor(CPed *pPed, int32 index, eDoors DoorID, float timeRatio,
-                          bool bPlaySoundSample);
-    virtual void BlowUpCar(CEntity *pCulprit, Bool8 bInACutscene);
+    virtual bool SetUpWheelColModel(CColModel* pColModel)
+    {
+        return false;
+    }
+    virtual bool BurstTyre(uint8 nWheelPieceType, bool bApplyForce)
+    {
+        return false;
+    }
+    virtual void OpenDoor(CPed* pPed, int32 index, eDoors DoorID, float timeRatio, bool bPlaySoundSample);
+    virtual void BlowUpCar(CEntity* pCulprit, Bool8 bInACutscene);
     virtual void Fix();
     virtual void SetupDamageAfterLoad();
 };

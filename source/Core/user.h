@@ -7,12 +7,13 @@ class CZone;
 
 class CPlaceName
 {
-    CZone *pNavZone;
+    CZone* pNavZone;
     UInt16 Timer;
+
 public:
     CPlaceName();
     void Init();
-    GxtChar *GetForMap(float x, float y);
+    GxtChar* GetForMap(float x, float y);
     void Process();
     void ProcessAfterFrontEndShutDown();
     void Display();
@@ -20,7 +21,8 @@ public:
 
 class CCurrentVehicle
 {
-    CVehicle *pCurrentVehicle;
+    CVehicle* pCurrentVehicle;
+
 public:
     CCurrentVehicle();
     void Init();

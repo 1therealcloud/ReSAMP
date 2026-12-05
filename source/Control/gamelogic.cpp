@@ -9,58 +9,58 @@
 // (docs/symptoms/2026-11-25-1428-*, 2026-11-26-1812-a-header-inline-waits-*), and so does UpdateSkip, its only
 // out-of-line caller: the original has GetHeading's copy at 441db0, first of the file's late batch, with UpdateSkip
 // in the batch
+#include "../Audio/AudioEngine.h"
+#include "../Audio/PC/GlobalSpeechContexts.h"
+#include "../Audio/audiozones.h"
+#include "../Collision/Collision.h"
 #include "../Core/Camera.h"
-#include "../Core/Pad.h"
-#include "../Text/messages.h"
-#include "../Text/text.h"
-#include "../Core/references.h"
-#include "carctrl.h"
-#include "pickups.h"
 #include "../Core/Clock.h"
+#include "../Core/Fire.h"
 #include "../Core/Game.h"
+#include "../Core/General.h"
+#include "../Core/Pad.h"
 #include "../Core/Stats.h"
+#include "../Core/TimeCycle.h"
 #include "../Core/Timer.h"
 #include "../Core/World.h"
-#include "../Core/General.h"
-#include "../Weapons/WeaponEffects.h"
-#include "restart.h"
-#include "../Collision/Collision.h"
-#include "../Core/TimeCycle.h"
-#include "../Audio/AudioEngine.h"
-#include "../Audio/audiozones.h"
-#include "../Audio/PC/GlobalSpeechContexts.h"
-#include "../Core/Fire.h"
-#include "../Renderer/mblur.h"
-#include "../Vehicles/WaterLevel.h"
-#include "garages.h"
-#include "shopping.h"
+#include "../Core/player.h"
+#include "../Core/references.h"
 #include "../FrontEnd/hud.h"
-#include "../Scripts/ScriptState.h"
-#include "../Task/TaskTypes.h"
-#include "../Vehicles/Automobile.h"
+#include "../Maths/Maths.h"
 #include "../ModelInfo/VehicleModelInfo.h"
 #include "../Peds/population.h"
+#include "../Renderer/mblur.h"
+#include "../Scripts/ScriptState.h"
+#include "../Task/TaskTypes.h"
+#include "../Text/messages.h"
+#include "../Text/text.h"
+#include "../Vehicles/Automobile.h"
 #include "../Vehicles/Bike.h"
-#include "../Core/player.h"
-#include "../Maths/Maths.h"
+#include "../Vehicles/WaterLevel.h"
+#include "../Weapons/WeaponEffects.h"
+#include "carctrl.h"
+#include "garages.h"
+#include "pickups.h"
+#include "restart.h"
+#include "shopping.h"
 // Weapon.h and clothes.h here, ahead of Ped.h, are placed by the original's layout: gamelogic.obj's copies run
 // Weapon.h's ~CWeapon and SetFirstPersonWeaponMode (4411a0, 4411b0), then CPedClothesDesc::GetModel (4411c0), then
 // Ped.h's GetIsStanding (4411d0). With clothes.h alone here, Weapon.h comes in later, through Ped.h, so its copies
 // follow GetModel; with Weapon.h alone here, clothes.h's old line (after pickups.h) puts GetModel ahead of the run
-#include "../Weapons/Weapon.h"
 #include "../Clothes/clothes.h"
 #include "../Peds/Ped.h"
 #include "../Peds/PedIntelligence.h"
 #include "../Renderer/PostEffects.h"
+#include "../Weapons/Weapon.h"
 // entryexits.h after PostEffects.h: the unit parses it itself (build.SHORT_PCH_UNITS), and the original's copy run
 // has CEntryExitManager::ClearEntryExitStack (441200) after CPostEffects::EffectsOff (4411f0), last ahead of the
 // file's own functions (an include fitted to the original's layout, #3751 fpa)
-#include "entryexits.h"
+#include "../Core/Renderer.h"
 #include "../Peds/PlayerPed.h"
 #include "../Renderer/Streaming.h"
 #include "../Vehicles/Vehicle.h"
 #include "../Weapons/WeaponInfo.h"
-#include "../Core/Renderer.h"
+#include "entryexits.h"
 
 // The DirectX 9.0b SDK's headers (#3339's way to deps). The original's file has d3d9.h's 17 IIDs and ddraw.h's 16
 // GUIDs, as <initguid.h> makes them (selectany), ahead of its MAX_HORIZ_MOUSE_ACCEL (859814): 859604-859814, ddraw.h's
@@ -72,9 +72,10 @@
 // would be made too
 #ifndef PLATFORM_LINUX // the Linux port defines no DirectX GUIDs (docs/linux-port.md)
 #include <windows.h>
-#include <initguid.h>
+
 #include <d3d9.h>
 #include <ddraw.h>
+#include <initguid.h>
 #endif
 
 // Maths.h's DEGTORAD and RADTODEG, which Android's file defines itself: libGTASA puts both of RADTODEG's operations at
@@ -106,42 +107,39 @@ void CGameLogic::InitAtStartOfGame()
 
 void CGameLogic::ResetStuffUponResurrection()
 {
-    CPlayerInfo *pPlayerInfo = &CWorld::Players[CWorld::PlayerInFocus];
+    CPlayerInfo* pPlayerInfo = &CWorld::Players[CWorld::PlayerInFocus];
 
     CMessages::ClearMessages(false);
     CCarCtrl::ClearInterestingVehicleList();
     CWorld::ClearExcitingStuffFromArea(pPlayerInfo->GetPos(), RESTART_CLEAR_AREA_RANGE, true);
     PassTime(RESTART_PASS_TIME_MINUTES);
-    RestorePlayerStuffDuringResurrection(pPlayerInfo->pPed, pPlayerInfo->pPed->GetPosition(),
-                                         RADTODEG(pPlayerInfo->pPed->m_fCurrentHeading));
+    RestorePlayerStuffDuringResurrection(pPlayerInfo->pPed, pPlayerInfo->pPed->GetPosition(), RADTODEG(pPlayerInfo->pPed->m_fCurrentHeading));
     SortOutStreamingAndMemory(pPlayerInfo->pPed->GetPosition(), pPlayerInfo->pPed->GetHeading());
     TheCamera.ResetCamShakeForce();
     TheCamera.SetMotionBlur(0, 0, 0, 0, 0);
     CPad::GetPad(0)->StopShaking(0);
     CReferences::RemoveReferencesToPlayer();
     CPad::GetPad(CWorld::PlayerInFocus)->DisablePlayerControls = 0;
-    pPlayerInfo->pPed->ClearWeapons();  // PC only
+    pPlayerInfo->pPed->ClearWeapons(); // PC only
     GameState = GAMESTATE_PLAYING;
     TimeOfLastEvent = 0;
 }
 
 void CGameLogic::Update()
 {
-    CPlayerInfo *pPlayerInfo;
+    CPlayerInfo* pPlayerInfo;
     UInt32 TimeSinceEvent, OldTimeSinceEvent;
     float NewHeading;
     CVector vCurrentPos;
-
 
     for (Int32 P = 0; P < 2; P++)
     {
         pPlayerInfo = &CWorld::Players[P];
         if (pPlayerInfo->pPed && pPlayerInfo->PlayerState == CPlayerInfo::PLAYERSTATE_PLAYING)
         {
-            const CTask *pTaskSimplest = pPlayerInfo->pPed->GetPedIntelligence()->GetTaskActiveSimplest();
+            const CTask* pTaskSimplest = pPlayerInfo->pPed->GetPedIntelligence()->GetTaskActiveSimplest();
 
-            if (pPlayerInfo->pPed->GetPedState() == PED_DEAD ||
-                (pPlayerInfo->pPed->GetPedState() == PED_DIE && pPlayerInfo->pPed->m_nPedFlags.bIsDyingStuck))
+            if (pPlayerInfo->pPed->GetPedState() == PED_DEAD || (pPlayerInfo->pPed->GetPedState() == PED_DIE && pPlayerInfo->pPed->m_nPedFlags.bIsDyingStuck))
             {
                 pPlayerInfo->pPed->ClearAdrenaline();
                 pPlayerInfo->KillPlayer();
@@ -154,107 +152,107 @@ void CGameLogic::Update()
     pPlayerInfo = &CWorld::Players[0];
     switch (GameState)
     {
-    case GAMESTATE_PLAYING:
-        break;
-    case GAMESTATE_DEATH:
-    {
-        CWeaponEffects::ClearCrossHairs();
-
-        OldTimeSinceEvent = CTimer::GetPreviousTimeInMilliseconds() - TimeOfLastEvent;
-        TimeSinceEvent = CTimer::GetTimeInMilliseconds() - TimeOfLastEvent;
-
-        // (rvs) PC tests TimeSinceEvent first and only then reads the previous time (442dc1/4430d5/443467). libGTASA's
-        // order is the same: r15c compiles this `&&` to libGTASA's code, the OldTimeSinceEvent compare first (309:35,
-        // here and at 429/633) and the TimeSinceEvent one at line 0, both at the `&&`'s column, and that column is the
-        // same as the next test's (315:35, `TimeSinceEvent > 3000 &&`), which Android's `OldTimeSinceEvent <= 3000 &&`
-        // order can't give (4 apart). Ours sit 6 columns left of libGTASA's on all six of these lines, as if the first
-        // operand were spelt longer (counted with the literal 3000, now RESTART_WAIT_BEFORE_FADE). Was an RV note
-        // (rvn), which read the source order from the instruction order
-        if (TimeSinceEvent > RESTART_WAIT_BEFORE_FADE && OldTimeSinceEvent <= RESTART_WAIT_BEFORE_FADE)
+        case GAMESTATE_PLAYING:
+            break;
+        case GAMESTATE_DEATH:
         {
-            TheCamera.SetFadeColour(0, 0, 0);
-            TheCamera.Fade(RESTART_FADE_OUT_TIME, CCamera::FADE_OUT);
-        }
+            CWeaponEffects::ClearCrossHairs();
 
-        if (TimeSinceEvent > RESTART_WAIT_BEFORE_FADE && !TheCamera.m_bFading)
-        {
-            CVector Temp;
+            OldTimeSinceEvent = CTimer::GetPreviousTimeInMilliseconds() - TimeOfLastEvent;
+            TimeSinceEvent = CTimer::GetTimeInMilliseconds() - TimeOfLastEvent;
 
-            if (bPenaltyForDeathApplies)
+            // (rvs) PC tests TimeSinceEvent first and only then reads the previous time (442dc1/4430d5/443467). libGTASA's
+            // order is the same: r15c compiles this `&&` to libGTASA's code, the OldTimeSinceEvent compare first (309:35,
+            // here and at 429/633) and the TimeSinceEvent one at line 0, both at the `&&`'s column, and that column is the
+            // same as the next test's (315:35, `TimeSinceEvent > 3000 &&`), which Android's `OldTimeSinceEvent <= 3000 &&`
+            // order can't give (4 apart). Ours sit 6 columns left of libGTASA's on all six of these lines, as if the first
+            // operand were spelt longer (counted with the literal 3000, now RESTART_WAIT_BEFORE_FADE). Was an RV note
+            // (rvn), which read the source order from the instruction order
+            if (TimeSinceEvent > RESTART_WAIT_BEFORE_FADE && OldTimeSinceEvent <= RESTART_WAIT_BEFORE_FADE)
             {
-                if (pPlayerInfo->bFreeHealthCare)
-                {
-                    pPlayerInfo->bFreeHealthCare = false;
-                }
-                else
-                {
-                    if (pPlayerInfo->Score > 0)
-                    {
-                        pPlayerInfo->Score = MAX(0, pPlayerInfo->Score - DEATH_HOSPITAL_FEE);
-                    }
-                    pPlayerInfo->pPed->ClearWeapons();  // PC only
-                }
+                TheCamera.SetFadeColour(0, 0, 0);
+                TheCamera.Fade(RESTART_FADE_OUT_TIME, CCamera::FADE_OUT);
             }
 
-            pPlayerInfo->PlayerState = CPlayerInfo::PLAYERSTATE_PLAYING;
-            GameState = GAMESTATE_PLAYING;
-
-            if (pPlayerInfo->pPed->m_nPedFlags.bInVehicle && pPlayerInfo->pPed->m_pMyVehicle)
+            if (TimeSinceEvent > RESTART_WAIT_BEFORE_FADE && !TheCamera.m_bFading)
             {
-                if (pPlayerInfo->pPed->m_pMyVehicle->pDriver == pPlayerInfo->pPed)
-                {
-                    CLEAR_REFERENCE(pPlayerInfo->pPed->m_pMyVehicle->pDriver);
-                    pPlayerInfo->pPed->m_pMyVehicle->pDriver = NULL;
+                CVector Temp;
 
-                    if (pPlayerInfo->pPed->m_pMyVehicle->GetStatus() != STATUS_WRECKED)
+                if (bPenaltyForDeathApplies)
+                {
+                    if (pPlayerInfo->bFreeHealthCare)
                     {
-                        pPlayerInfo->pPed->m_pMyVehicle->SetStatus(STATUS_ABANDONED);
+                        pPlayerInfo->bFreeHealthCare = false;
+                    }
+                    else
+                    {
+                        if (pPlayerInfo->Score > 0)
+                        {
+                            pPlayerInfo->Score = MAX(0, pPlayerInfo->Score - DEATH_HOSPITAL_FEE);
+                        }
+                        pPlayerInfo->pPed->ClearWeapons(); // PC only
                     }
                 }
-                else
+
+                pPlayerInfo->PlayerState = CPlayerInfo::PLAYERSTATE_PLAYING;
+                GameState = GAMESTATE_PLAYING;
+
+                if (pPlayerInfo->pPed->m_nPedFlags.bInVehicle && pPlayerInfo->pPed->m_pMyVehicle)
                 {
-                    pPlayerInfo->pPed->m_pMyVehicle->RemovePassenger(pPlayerInfo->pPed);
+                    if (pPlayerInfo->pPed->m_pMyVehicle->pDriver == pPlayerInfo->pPed)
+                    {
+                        CLEAR_REFERENCE(pPlayerInfo->pPed->m_pMyVehicle->pDriver);
+                        pPlayerInfo->pPed->m_pMyVehicle->pDriver = NULL;
+
+                        if (pPlayerInfo->pPed->m_pMyVehicle->GetStatus() != STATUS_WRECKED)
+                        {
+                            pPlayerInfo->pPed->m_pMyVehicle->SetStatus(STATUS_ABANDONED);
+                        }
+                    }
+                    else
+                    {
+                        pPlayerInfo->pPed->m_pMyVehicle->RemovePassenger(pPlayerInfo->pPed);
+                    }
                 }
+
+                CMessages::ClearMessages(false);
+                CCarCtrl::ClearInterestingVehicleList();
+                CWorld::ClearExcitingStuffFromArea(pPlayerInfo->GetPos(), RESTART_CLEAR_AREA_RANGE, true);
+
+                vCurrentPos = pPlayerInfo->pPed->GetPosition();
+                if (pPlayerInfo->pPed->m_pLastEntryExit)
+                {
+                    pPlayerInfo->pPed->m_pLastEntryExit->GetPositionRelativeToOutsideWorld(vCurrentPos);
+                }
+
+                CRestart::FindClosestHospitalRestartPoint(vCurrentPos, &Temp, &NewHeading);
+
+                PassTime(RESTART_PASS_TIME_MINUTES);
+
+                CWorld::Players[CWorld::PlayerInFocus].TimeLastEaten = 0;
+
+                RestorePlayerStuffDuringResurrection(pPlayerInfo->pPed, Temp, NewHeading);
+
+                SortOutStreamingAndMemory(pPlayerInfo->pPed->GetPosition(), pPlayerInfo->pPed->GetHeading());
+                TheCamera.ResetCamShakeForce();
+                TheCamera.SetMotionBlur(0, 0, 0, 0, 0);
+                CPad::GetPad(0)->StopShaking(0);
+
+                CReferences::RemoveReferencesToPlayer();
+
+                CPad::GetPad(CWorld::PlayerInFocus)->DisablePlayerControls = 0;
+
+                TheCamera.SetFadeColour(0, 0, 0);
+                TheCamera.Fade(RESTART_FADE_IN_TIME, CCamera::FADE_IN);
             }
-
-            CMessages::ClearMessages(false);
-            CCarCtrl::ClearInterestingVehicleList();
-            CWorld::ClearExcitingStuffFromArea(pPlayerInfo->GetPos(), RESTART_CLEAR_AREA_RANGE, true);
-
-            vCurrentPos = pPlayerInfo->pPed->GetPosition();
-            if (pPlayerInfo->pPed->m_pLastEntryExit)
-            {
-                pPlayerInfo->pPed->m_pLastEntryExit->GetPositionRelativeToOutsideWorld(vCurrentPos);
-            }
-
-            CRestart::FindClosestHospitalRestartPoint(vCurrentPos, &Temp, &NewHeading);
-
-            PassTime(RESTART_PASS_TIME_MINUTES);
-
-            CWorld::Players[CWorld::PlayerInFocus].TimeLastEaten = 0;
-
-            RestorePlayerStuffDuringResurrection(pPlayerInfo->pPed, Temp, NewHeading);
-
-            SortOutStreamingAndMemory(pPlayerInfo->pPed->GetPosition(), pPlayerInfo->pPed->GetHeading());
-            TheCamera.ResetCamShakeForce();
-            TheCamera.SetMotionBlur(0, 0, 0, 0, 0);
-            CPad::GetPad(0)->StopShaking(0);
-
-            CReferences::RemoveReferencesToPlayer();
-
-            CPad::GetPad(CWorld::PlayerInFocus)->DisablePlayerControls = 0;
-
-            TheCamera.SetFadeColour(0, 0, 0);
-            TheCamera.Fade(RESTART_FADE_IN_TIME, CCamera::FADE_IN);
+            break;
         }
-        break;
-    }
     }
 }
 
 void CGameLogic::ForceDeathRestart()
 {
-    CPlayerInfo *pPlayerInfo = &CWorld::Players[CWorld::PlayerInFocus];
+    CPlayerInfo* pPlayerInfo = &CWorld::Players[CWorld::PlayerInFocus];
 
     pPlayerInfo->PlayerState = CPlayerInfo::PLAYERSTATE_HASDIED;
     GameState = GAMESTATE_DEATH;
@@ -263,7 +261,7 @@ void CGameLogic::ForceDeathRestart()
     TheCamera.Fade(FORCE_DEATH_FADE_OUT_TIME, CCamera::FADE_OUT);
 }
 
-void CGameLogic::SortOutStreamingAndMemory(const CVector &posn, float heading)
+void CGameLogic::SortOutStreamingAndMemory(const CVector& posn, float heading)
 {
     CTimer::Stop();
     float farClip = CTimeCycle::FindFarClipForCoors(posn);
@@ -278,9 +276,9 @@ void CGameLogic::SortOutStreamingAndMemory(const CVector &posn, float heading)
     CTimer::Update();
 }
 
-void CGameLogic::RestorePlayerStuffDuringResurrection(CPlayerPed *pPlayerPed, CVector NewCoors, float NewHeading)
+void CGameLogic::RestorePlayerStuffDuringResurrection(CPlayerPed* pPlayerPed, CVector NewCoors, float NewHeading)
 {
-    CPlayerInfo *pPlayer;
+    CPlayerInfo* pPlayer;
 
     if (pPlayerPed->m_nHealth <= 0.0f)
         CStats::UpdateStatsOnRespawn();
@@ -396,16 +394,14 @@ void CGameLogic::PassTime(UInt32 GameMinutes)
     CPickups::PassTime(GameMinutes * PASS_TIME_PICKUP_MS_PER_MINUTE);
 }
 
-bool CGameLogic::IsPointWithinLineArea(CVector *pPointArray, Int32 NumPoints, CVector TestPoint)
+bool CGameLogic::IsPointWithinLineArea(CVector* pPointArray, Int32 NumPoints, CVector TestPoint)
 {
     Int32 NumTimesLineCrossed = 0;
 
     for (Int32 C = 0; C < NumPoints; C++)
     {
-        if (CCollision::Test2DLineAgainst2DLine(TestPoint.x, TestPoint.y, LINE_AREA_TEST_LINE_LENGTH, 0.0f,
-                                                pPointArray[C].x, pPointArray[C].y,
-                                                pPointArray[(C + 1) % NumPoints].x - pPointArray[C].x,
-                                                pPointArray[(C + 1) % NumPoints].y - pPointArray[C].y))
+        if (CCollision::Test2DLineAgainst2DLine(TestPoint.x, TestPoint.y, LINE_AREA_TEST_LINE_LENGTH, 0.0f, pPointArray[C].x, pPointArray[C].y,
+                                                pPointArray[(C + 1) % NumPoints].x - pPointArray[C].x, pPointArray[(C + 1) % NumPoints].y - pPointArray[C].y))
             NumTimesLineCrossed++;
     }
 
@@ -413,20 +409,16 @@ bool CGameLogic::IsPointWithinLineArea(CVector *pPointArray, Int32 NumPoints, CV
 }
 
 static CVector AreaSanFran[NUM_AREA_SANFRAN_POINTS] = {
-    CVector(28.0f, -3000.0f, 0.0f),   CVector(-30.0f, -1280.0f, 0.0f),  CVector(-148.0f, -911.0f, 0.0f),
-    CVector(-487.0f, -372.0f, 0.0f),  CVector(-1028.0f, -424.0f, 0.0f), CVector(-1145.0f, 479.0f, 0.0f),
-    CVector(-1461.0f, 1488.0f, 0.0f), CVector(-3000.0f, 1668.0f, 0.0f), CVector(-3000.0f, -3000.0f, 0.0f),
+    CVector(28.0f, -3000.0f, 0.0f),  CVector(-30.0f, -1280.0f, 0.0f),  CVector(-148.0f, -911.0f, 0.0f),  CVector(-487.0f, -372.0f, 0.0f),   CVector(-1028.0f, -424.0f, 0.0f),
+    CVector(-1145.0f, 479.0f, 0.0f), CVector(-1461.0f, 1488.0f, 0.0f), CVector(-3000.0f, 1668.0f, 0.0f), CVector(-3000.0f, -3000.0f, 0.0f),
 };
 
 static CVector AreaLasVegas[NUM_AREA_LASVEGAS_POINTS] = {
-    CVector(3000.0f, 535.0f, 0.0f),   CVector(1759.0f, 576.0f, 0.0f),   CVector(989.0f, 693.0f, 0.0f),
-    CVector(-128.0f, 490.0f, 0.0f),   CVector(-845.0f, 707.0f, 0.0f),   CVector(-1477.0f, 1677.0f, 0.0f),
-    CVector(-2154.0f, 2497.0f, 0.0f), CVector(-2971.0f, 2180.0f, 0.0f), CVector(-3000.0f, 3000.0f, 0.0f),
-    CVector(3000.0f, 3000.0f, 0.0f),
+    CVector(3000.0f, 535.0f, 0.0f),   CVector(1759.0f, 576.0f, 0.0f),   CVector(989.0f, 693.0f, 0.0f),    CVector(-128.0f, 490.0f, 0.0f),   CVector(-845.0f, 707.0f, 0.0f),
+    CVector(-1477.0f, 1677.0f, 0.0f), CVector(-2154.0f, 2497.0f, 0.0f), CVector(-2971.0f, 2180.0f, 0.0f), CVector(-3000.0f, 3000.0f, 0.0f), CVector(3000.0f, 3000.0f, 0.0f),
 };
 
-float CGameLogic::CalcDistanceToForbiddenTrainCrossing(CVector Point, CVector Forward, bool bIgnoreSpeed,
-                                                       CVector *pVecToBarrier)
+float CGameLogic::CalcDistanceToForbiddenTrainCrossing(CVector Point, CVector Forward, bool bIgnoreSpeed, CVector* pVecToBarrier)
 {
     float MinDistance = 100000.0f, Dist;
     CVector Bridge;

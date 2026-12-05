@@ -1,6 +1,6 @@
 #include "ColBox.h"
 
-void CBox::Set(const CVector &vecMin, const CVector &vecMax)
+void CBox::Set(const CVector& vecMin, const CVector& vecMax)
 {
     m_vecMin = vecMin;
     m_vecMax = vecMax;
@@ -30,7 +30,7 @@ void CBox::Recalc()
     }
 }
 
-void CColBox::Set(const CVector &vecMin, const CVector &vecMax, uint8 nSurfaceType, uint8 nPieceType, uint8 nLighting)
+void CColBox::Set(const CVector& vecMin, const CVector& vecMax, uint8 nSurfaceType, uint8 nPieceType, uint8 nLighting)
 {
     m_vecMin = vecMin;
     m_vecMax = vecMax;
@@ -40,7 +40,7 @@ void CColBox::Set(const CVector &vecMin, const CVector &vecMax, uint8 nSurfaceTy
     m_data.m_lighting = nLighting;
 }
 
-CColBox &CColBox::operator=(const CColBox &s)
+CColBox& CColBox::operator=(const CColBox& s)
 {
     m_vecMin = s.m_vecMin;
     m_vecMax = s.m_vecMax;

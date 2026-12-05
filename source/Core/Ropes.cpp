@@ -1,35 +1,36 @@
 #include "ropes.h"
-#include <rwcore.h>
+
+#include "../Audio/AudioEngine.h"
+#include "../Audio/PC/GameAudioEvents.h"
+#include "../Collision/ColModel.h"
+#include "../ModelInfo/BaseModelInfo.h"
+#include "../ModelInfo/ModelInfo.h"
+#include "../ModelInfo/VehicleModelInfo.h"
+#include "../Objects/Object.h"
+#include "../Peds/Ped.h"
+#include "../Peds/copped.h"
+#include "../Renderer/Sprite.h"
+#include "../RwStuff/handy.h"
+#include "../Scripts/ScriptState.h"
+#include "../Vehicles/Heli.h"
+#include "../Vehicles/Vehicle.h"
 #include "Camera.h"
 #include "General.h"
-#include "Timer.h"
-#include "World.h"
+#include "ModelIds.h"
 #include "ModelIndices.h"
 #include "Pad.h"
 #include "Pools.h"
-#include "../ModelInfo/ModelInfo.h"
-#include "../ModelInfo/BaseModelInfo.h"
-#include "../Collision/ColModel.h"
-#include "../Objects/Object.h"
-#include "../Vehicles/Vehicle.h"
-#include "../ModelInfo/VehicleModelInfo.h"
-#include "../Vehicles/Heli.h"
-#include "../Peds/Ped.h"
-#include "../Peds/copped.h"
-#include "../Audio/AudioEngine.h"
-#include "../Audio/PC/GameAudioEvents.h"
-#include "../Scripts/ScriptState.h"
-#include "../Renderer/Sprite.h"
-#include "../RwStuff/handy.h"
-#include "ModelIds.h"
+#include "Timer.h"
+#include "World.h"
+
+#include <rwcore.h>
 
 CRope CRopes::aRopes[MAX_ROPES];
 Int32 CRopes::PlayerControlsCrane;
 
 RwImVertexIndex RopeIndices[64] = {
-    0,  1,  1,  2,  2,  3,  3,  4,  4,  5,  5,  6,  6,  7,  7,  8,  8,  9,  9,  10, 10, 11,
-    11, 12, 12, 13, 13, 14, 14, 15, 15, 16, 16, 17, 17, 18, 18, 19, 19, 20, 20, 21, 21, 22,
-    22, 23, 23, 24, 24, 25, 25, 26, 26, 27, 27, 28, 28, 29, 29, 30, 30, 31, 31, 32,
+    0,  1,  1,  2,  2,  3,  3,  4,  4,  5,  5,  6,  6,  7,  7,  8,  8,  9,  9,  10, 10, 11, 11, 12, 12, 13, 13, 14, 14, 15, 15, 16,
+    16, 17, 17, 18, 18, 19, 19, 20, 20, 21, 21, 22, 22, 23, 23, 24, 24, 25, 25, 26, 26, 27, 27, 28, 28, 29, 29, 30, 30, 31, 31, 32,
 };
 
 void CRopes::Init()
@@ -54,7 +55,7 @@ void CRopes::SetSpeedOfTopNode(u_native ID, CVector Speed)
     }
 }
 
-bool CRopes::FindCoorsAlongRope(u_native ID, float DistAlongRope, CVector *pResult, CVector *pResultSpeed)
+bool CRopes::FindCoorsAlongRope(u_native ID, float DistAlongRope, CVector* pResult, CVector* pResultSpeed)
 {
     Int32 C, Node1, Node2;
     float Node1Float, Inter;
@@ -80,7 +81,7 @@ bool CRopes::FindCoorsAlongRope(u_native ID, float DistAlongRope, CVector *pResu
     return false;
 }
 
-bool CRopes::IsCarriedByRope(CPhysical *pPhysical)
+bool CRopes::IsCarriedByRope(CPhysical* pPhysical)
 {
     if (!pPhysical)
         return false;
@@ -96,15 +97,10 @@ bool CRopes::IsCarriedByRope(CPhysical *pPhysical)
 bool CRope::DoControlsApply()
 {
     bool bCraneControlled = (RopeType == ROPETYPE_CRANEDOCKS && CRopes::PlayerControlsCrane == CONTROL_DOCKCRANE) ||
-                            (RopeType == ROPETYPE_CRANEBUILDINGSITE &&
-                             CRopes::PlayerControlsCrane == CONTROL_BUILDINGSITECRANE) ||
-                            (RopeType == ROPETYPE_CRANELASVEGAS &&
-                             CRopes::PlayerControlsCrane == CONTROL_LASVEGASCRANE) ||
+                            (RopeType == ROPETYPE_CRANEBUILDINGSITE && CRopes::PlayerControlsCrane == CONTROL_BUILDINGSITECRANE) ||
+                            (RopeType == ROPETYPE_CRANELASVEGAS && CRopes::PlayerControlsCrane == CONTROL_LASVEGASCRANE) ||
                             (RopeType == ROPETYPE_CRANEQUARRY && CRopes::PlayerControlsCrane == CONTROL_QUARRYCRANE);
-    return (bCraneControlled || RopeType == ROPETYPE_WINCHMAGNET || RopeType == ROPETYPE_RCHELI ||
-            RopeType == ROPETYPE_WINCHPEOPLEPICKUP)
-               ? true
-               : false;
+    return (bCraneControlled || RopeType == ROPETYPE_WINCHMAGNET || RopeType == ROPETYPE_RCHELI || RopeType == ROPETYPE_WINCHPEOPLEPICKUP) ? true : false;
 }
 
 Int32 CRopes::FindRope(u_native ID)
@@ -127,27 +123,27 @@ void CRope::CreateHookObjectForRope()
 
     switch (RopeType)
     {
-    case ROPETYPE_WINCHMAGNET:
-    case ROPETYPE_CRANEDOCKS:
-    case ROPETYPE_CRANEQUARRY:
-    case ROPETYPE_CRANELASVEGAS:
-        MI = MI_CRANE_MAGNET;
-        break;
-    case ROPETYPE_WINCHPEOPLEPICKUP:
-        MI = MI_CRANE_HARNESS;
-        break;
-    case ROPETYPE_CRANEBUILDINGSITE:
-        MI = MI_WRECKING_BALL;
-        break;
-    case ROPETYPE_RCHELI:
-        MI = MI_MINI_MAGNET;
-        break;
-    default:
-        return;
+        case ROPETYPE_WINCHMAGNET:
+        case ROPETYPE_CRANEDOCKS:
+        case ROPETYPE_CRANEQUARRY:
+        case ROPETYPE_CRANELASVEGAS:
+            MI = MI_CRANE_MAGNET;
+            break;
+        case ROPETYPE_WINCHPEOPLEPICKUP:
+            MI = MI_CRANE_HARNESS;
+            break;
+        case ROPETYPE_CRANEBUILDINGSITE:
+            MI = MI_WRECKING_BALL;
+            break;
+        case ROPETYPE_RCHELI:
+            MI = MI_MINI_MAGNET;
+            break;
+        default:
+            return;
     }
 
     m_pWinchHookObject = new CObject(MI, true);
-    REGISTER_REFERENCE(m_pWinchHookObject, (CEntity **)&m_pWinchHookObject);
+    REGISTER_REFERENCE(m_pWinchHookObject, (CEntity**)&m_pWinchHookObject);
     m_pWinchHookObject->SetPosition(aCoors[31]);
     m_pWinchHookObject->ObjectCreatedBy = GAME_OBJECT;
     m_pWinchHookObject->SetIsStatic(false);
@@ -157,7 +153,7 @@ void CRope::CreateHookObjectForRope()
     m_WinchDisabled = 0;
 }
 
-bool CRope::UpdateWeightInRope(CVector WeightCoors, float RelativeWeight, CVector *pNewWeightCoors)
+bool CRope::UpdateWeightInRope(CVector WeightCoors, float RelativeWeight, CVector* pNewWeightCoors)
 {
     Int32 i;
     CVector RopeBase = aCoors[FixedAtNode];
@@ -178,8 +174,7 @@ bool CRope::UpdateWeightInRope(CVector WeightCoors, float RelativeWeight, CVecto
                 if ((aCoors[Point] - aCoors[Point - 1]).Magnitude() > m_SegmentLength)
                 {
                     DistBetweenLinks = (aCoors[Point] - aCoors[Point - 1]).Magnitude();
-                    aCoors[Point - 1] =
-                        aCoors[Point] + (aCoors[Point - 1] - aCoors[Point]) * (m_SegmentLength / DistBetweenLinks);
+                    aCoors[Point - 1] = aCoors[Point] + (aCoors[Point - 1] - aCoors[Point]) * (m_SegmentLength / DistBetweenLinks);
                     aSpeeds[Point - 1] = (aCoors[Point - 1] - OldCoors) / CTimer::GetTimeStep();
                 }
                 else
@@ -192,8 +187,7 @@ bool CRope::UpdateWeightInRope(CVector WeightCoors, float RelativeWeight, CVecto
                 if ((aCoors[Point] - aCoors[Point - 1]).Magnitude() > m_SegmentLength)
                 {
                     DistBetweenLinks = (aCoors[Point] - aCoors[Point - 1]).Magnitude();
-                    aCoors[Point] =
-                        aCoors[Point - 1] + (aCoors[Point] - aCoors[Point - 1]) * (m_SegmentLength / DistBetweenLinks);
+                    aCoors[Point] = aCoors[Point - 1] + (aCoors[Point] - aCoors[Point - 1]) * (m_SegmentLength / DistBetweenLinks);
                 }
             }
         }
@@ -204,8 +198,7 @@ bool CRope::UpdateWeightInRope(CVector WeightCoors, float RelativeWeight, CVecto
             if ((aCoors[Point] - aCoors[Point - 1]).Magnitude() > m_SegmentLength)
             {
                 DistBetweenLinks = (aCoors[Point] - aCoors[Point - 1]).Magnitude();
-                aCoors[Point - 1] =
-                    aCoors[Point] + (aCoors[Point - 1] - aCoors[Point]) * (m_SegmentLength / DistBetweenLinks);
+                aCoors[Point - 1] = aCoors[Point] + (aCoors[Point - 1] - aCoors[Point]) * (m_SegmentLength / DistBetweenLinks);
             }
             else
                 break;
@@ -223,7 +216,7 @@ bool CRope::UpdateWeightInRope(CVector WeightCoors, float RelativeWeight, CVecto
     return true;
 }
 
-float CRopes::FindPickUpHeight(CEntity *pCarried)
+float CRopes::FindPickUpHeight(CEntity* pCarried)
 {
     return (CModelInfo::GetColModel(pCarried->GetModelIndex()).GetBoundBoxMax().z);
 }
@@ -269,12 +262,12 @@ void CRope::Render()
                 RwIm3DVertexSetRGBA(&TempVertexBuffer.m_3d[C], 0, 0, 0, 128);
                 RwIm3DVertexSetPos(&TempVertexBuffer.m_3d[C], aCoors[C].x, aCoors[C].y, aCoors[C].z);
             }
-            RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void *)TRUE);
-            RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void *)TRUE);
-            RwRenderStateSet(rwRENDERSTATESRCBLEND, (void *)rwBLENDSRCALPHA);
-            RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void *)rwBLENDINVSRCALPHA);
-            RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, (void *)rwFILTERLINEAR);
-            RwRenderStateSet(rwRENDERSTATETEXTURERASTER, (void *)NULL);
+            RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void*)TRUE);
+            RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void*)TRUE);
+            RwRenderStateSet(rwRENDERSTATESRCBLEND, (void*)rwBLENDSRCALPHA);
+            RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void*)rwBLENDINVSRCALPHA);
+            RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, (void*)rwFILTERLINEAR);
+            RwRenderStateSet(rwRENDERSTATETEXTURERASTER, (void*)NULL);
             if (RwIm3DTransform(TempVertexBuffer.m_3d, ROPE_NUM_POINTS, NULL, 0))
             {
                 RwIm3DRenderIndexedPrimitive(rwPRIMTYPELINELIST, RopeIndices, 2 * (ROPE_NUM_POINTS - 1));
@@ -296,7 +289,7 @@ void CRope::Render()
     }
 }
 
-void CRope::PickUpObject(CEntity *pToBePickedUp)
+void CRope::PickUpObject(CEntity* pToBePickedUp)
 {
     if (m_pWinchCarriedObject == pToBePickedUp)
         return;
@@ -304,29 +297,29 @@ void CRope::PickUpObject(CEntity *pToBePickedUp)
     if (m_pWinchCarriedObject)
         ReleasePickedUpObject();
 
-    m_pWinchCarriedObject = (CPhysical *)pToBePickedUp;
-    REGISTER_REFERENCE(m_pWinchCarriedObject, (CEntity **)&m_pWinchCarriedObject);
-    m_pWinchHookObject->SetPosition(m_pWinchCarriedObject->GetMatrix() *
-                                    CVector(0.0f, 0.0f, CRopes::FindPickUpHeight(pToBePickedUp)));
+    m_pWinchCarriedObject = (CPhysical*)pToBePickedUp;
+    REGISTER_REFERENCE(m_pWinchCarriedObject, (CEntity**)&m_pWinchCarriedObject);
+    m_pWinchHookObject->SetPosition(m_pWinchCarriedObject->GetMatrix() * CVector(0.0f, 0.0f, CRopes::FindPickUpHeight(pToBePickedUp)));
     m_pWinchHookObject->SetUsesCollision(false);
     m_pWinchCarriedObject->SetNeverGoStatic(true);
 
     switch (pToBePickedUp->GetType())
     {
-    case ENTITY_TYPE_VEHICLE:
-    {
-        CVehicle *pVeh = (CVehicle *)pToBePickedUp;
-        if (pVeh->GetStatus() == STATUS_SIMPLE) pVeh->SetStatus(STATUS_PHYSICS);
-        break;
-    }
-    case ENTITY_TYPE_OBJECT:
-        if (m_pWinchCarriedObject->GetIsStatic())
+        case ENTITY_TYPE_VEHICLE:
         {
-            m_pWinchCarriedObject->SetIsStatic(false);
-            m_pWinchCarriedObject->AddToMovingList();
-            m_pWinchCarriedObject->m_nNoOfStaticFrames = 0;
+            CVehicle* pVeh = (CVehicle*)pToBePickedUp;
+            if (pVeh->GetStatus() == STATUS_SIMPLE)
+                pVeh->SetStatus(STATUS_PHYSICS);
+            break;
         }
-        break;
+        case ENTITY_TYPE_OBJECT:
+            if (m_pWinchCarriedObject->GetIsStatic())
+            {
+                m_pWinchCarriedObject->SetIsStatic(false);
+                m_pWinchCarriedObject->AddToMovingList();
+                m_pWinchCarriedObject->m_nNoOfStaticFrames = 0;
+            }
+            break;
     }
 }
 
@@ -351,8 +344,8 @@ void CRopes::Shutdown()
     }
 }
 
-Int32 CRopes::RegisterRope(u_native ID, UInt32 ArgRopeType, CVector Coors, bool bKeepAliveForAWhile,
-                           UInt8 ArgFixedAtNode, bool bArgSitOnGround, CPhysical *pArgConnectedTo, Int32 LifeTime)
+Int32 CRopes::RegisterRope(u_native ID, UInt32 ArgRopeType, CVector Coors, bool bKeepAliveForAWhile, UInt8 ArgFixedAtNode, bool bArgSitOnGround, CPhysical* pArgConnectedTo,
+                           Int32 LifeTime)
 {
     Int32 C, Point;
 
@@ -396,7 +389,7 @@ Int32 CRopes::RegisterRope(u_native ID, UInt32 ArgRopeType, CVector Coors, bool 
             aRopes[C].pConnectedTo = pArgConnectedTo;
             aRopes[C].RopeType = ArgRopeType;
             if (pArgConnectedTo)
-                REGISTER_REFERENCE(aRopes[C].pConnectedTo, (CEntity **)&aRopes[C].pConnectedTo);
+                REGISTER_REFERENCE(aRopes[C].pConnectedTo, (CEntity**)&aRopes[C].pConnectedTo);
             if (bKeepAliveForAWhile)
                 aRopes[C].TimeToBeKeptAliveTill = CTimer::GetTimeInMilliseconds() + LifeTime;
             else
@@ -404,42 +397,39 @@ Int32 CRopes::RegisterRope(u_native ID, UInt32 ArgRopeType, CVector Coors, bool 
 
             switch (aRopes[C].RopeType)
             {
-            case ROPETYPE_CRANEDOCKS:
-                aRopes[C].m_RopeLength = 50.0f;
-                aRopes[C].m_SegmentLength = 50.0f / 31.0f;
-                break;
-            case ROPETYPE_CRANEBUILDINGSITE:
-            case ROPETYPE_CRANEQUARRY:
-            case ROPETYPE_CRANELASVEGAS:
-                aRopes[C].m_RopeLength = 68.0f;
-                aRopes[C].m_SegmentLength = 68.0f / 31.0f;
-                break;
-            case ROPETYPE_RCHELI:
-                aRopes[C].m_RopeLength = 10.0f;
-                aRopes[C].m_SegmentLength = 10.0f / 31.0f;
-                break;
-            default:
-                aRopes[C].m_RopeLength = 20.0f;
-                aRopes[C].m_SegmentLength = 20.0f / 31.0f;
-                break;
+                case ROPETYPE_CRANEDOCKS:
+                    aRopes[C].m_RopeLength = 50.0f;
+                    aRopes[C].m_SegmentLength = 50.0f / 31.0f;
+                    break;
+                case ROPETYPE_CRANEBUILDINGSITE:
+                case ROPETYPE_CRANEQUARRY:
+                case ROPETYPE_CRANELASVEGAS:
+                    aRopes[C].m_RopeLength = 68.0f;
+                    aRopes[C].m_SegmentLength = 68.0f / 31.0f;
+                    break;
+                case ROPETYPE_RCHELI:
+                    aRopes[C].m_RopeLength = 10.0f;
+                    aRopes[C].m_SegmentLength = 10.0f / 31.0f;
+                    break;
+                default:
+                    aRopes[C].m_RopeLength = 20.0f;
+                    aRopes[C].m_SegmentLength = 20.0f / 31.0f;
+                    break;
             }
 
             if (aRopes[C].RopeType >= ROPETYPE_CRANEDOCKS && aRopes[C].RopeType <= ROPETYPE_CRANELASVEGAS)
             {
                 for (Point = 1; Point < ROPE_NUM_POINTS; Point++)
-                    aRopes[C].aCoors[Point] =
-                        aRopes[C].aCoors[Point - 1] - CVector(0.0f, 0.0f, aRopes[C].m_SegmentLength);
+                    aRopes[C].aCoors[Point] = aRopes[C].aCoors[Point - 1] - CVector(0.0f, 0.0f, aRopes[C].m_SegmentLength);
             }
             else
             {
                 for (Point = 1; Point < ROPE_NUM_POINTS; Point++)
                 {
                     if (Point & 1)
-                        aRopes[C].aCoors[Point] =
-                            aRopes[C].aCoors[Point - 1] + CVector(aRopes[C].m_SegmentLength, 0.0f, 0.0f);
+                        aRopes[C].aCoors[Point] = aRopes[C].aCoors[Point - 1] + CVector(aRopes[C].m_SegmentLength, 0.0f, 0.0f);
                     else
-                        aRopes[C].aCoors[Point] =
-                            aRopes[C].aCoors[Point - 1] - CVector(aRopes[C].m_SegmentLength, 0.0f, 0.0f);
+                        aRopes[C].aCoors[Point] = aRopes[C].aCoors[Point - 1] - CVector(aRopes[C].m_SegmentLength, 0.0f, 0.0f);
                     aRopes[C].aSpeeds[Point] = CVector(0.0f, 0.0f, 0.0f);
                 }
             }
@@ -456,7 +446,7 @@ void CRope::Update()
     Int32 Point;
     CVector OldCoors;
     float DampingFactor = CMaths::Pow(0.8f, CTimer::GetTimeStep());
-    CPhysical *pWeightPhys;
+    CPhysical* pWeightPhys;
     float fMoveDistance, RelHookWeight, GapZ;
     CVector NewWeightCoors, CarriedObjectCoors, RoofCoors;
     CVector EndOfRopeCoors, EndOfRopeSpeed, EndOfRopeCoorsLittleHigher, ObjUp;
@@ -473,10 +463,8 @@ void CRope::Update()
         if (bSitOnGround && (CTimer::m_FrameCounter & 7) == 2)
             GroundHeight = CWorld::FindGroundZFor3DCoord(aCoors[0].x, aCoors[0].y, aCoors[0].z, NULL, NULL);
         if (bSitOnGround && m_pWinchCarriedObject &&
-            (m_pWinchCarriedObject->GetIsTypeVehicle() ||
-             m_pWinchCarriedObject->GetModelIndex() == MI_OBJECTFORMAGNOCRANE1 ||
-             m_pWinchCarriedObject->GetModelIndex() == MI_OBJECTFORMAGNOCRANE2 ||
-             m_pWinchCarriedObject->GetModelIndex() == MI_OBJECTFORMAGNOCRANE3 ||
+            (m_pWinchCarriedObject->GetIsTypeVehicle() || m_pWinchCarriedObject->GetModelIndex() == MI_OBJECTFORMAGNOCRANE1 ||
+             m_pWinchCarriedObject->GetModelIndex() == MI_OBJECTFORMAGNOCRANE2 || m_pWinchCarriedObject->GetModelIndex() == MI_OBJECTFORMAGNOCRANE3 ||
              m_pWinchCarriedObject->GetModelIndex() == MI_OBJECTFORMAGNOCRANE5))
             GroundHeight = m_pWinchHookObject->GetPosition().z - 0.5f;
 
@@ -492,13 +480,11 @@ void CRope::Update()
             aCoors[Point].z -= CTimer::GetTimeStep() * 0.15f;
             if (bSitOnGround)
                 aCoors[Point].z = MAX(aCoors[Point].z, GroundHeight + 0.3f);
-            aCoors[Point] = aCoors[Point - 1] + (aCoors[Point] - aCoors[Point - 1]) *
-                                                    (m_SegmentLength / (aCoors[Point] - aCoors[Point - 1]).Magnitude());
+            aCoors[Point] = aCoors[Point - 1] + (aCoors[Point] - aCoors[Point - 1]) * (m_SegmentLength / (aCoors[Point] - aCoors[Point - 1]).Magnitude());
             aSpeeds[Point] = (aCoors[Point] - OldCoors) / CTimer::GetTimeStep();
         }
 
-        if (RopeType == ROPETYPE_WINCHMAGNET || RopeType == ROPETYPE_WINCHPEOPLEPICKUP ||
-            RopeType == ROPETYPE_CRANEDOCKS || RopeType == ROPETYPE_CRANEBUILDINGSITE ||
+        if (RopeType == ROPETYPE_WINCHMAGNET || RopeType == ROPETYPE_WINCHPEOPLEPICKUP || RopeType == ROPETYPE_CRANEDOCKS || RopeType == ROPETYPE_CRANEBUILDINGSITE ||
             RopeType == ROPETYPE_CRANELASVEGAS || RopeType == ROPETYPE_CRANEQUARRY || RopeType == ROPETYPE_RCHELI)
         {
             // m_fWinchHeight is how far the hook is wound up, as a fraction of the rope's length (0.01 to 0.9): the
@@ -506,12 +492,10 @@ void CRope::Update()
             // only while the scripts allow it
             if (DoControlsApply())
             {
-                if (RopeType == ROPETYPE_WINCHMAGNET || RopeType == ROPETYPE_WINCHPEOPLEPICKUP ||
-                    RopeType == ROPETYPE_RCHELI)
+                if (RopeType == ROPETYPE_WINCHMAGNET || RopeType == ROPETYPE_WINCHPEOPLEPICKUP || RopeType == ROPETYPE_RCHELI)
                 {
                     int16 PadPosition = CPad::GetPad(0)->GetCarGunUpDown();
-                    if ((PadPosition < 0 && CScriptState::bEnableCraneRaise) ||
-                        (PadPosition > 0 && CScriptState::bEnableCraneLower))
+                    if ((PadPosition < 0 && CScriptState::bEnableCraneRaise) || (PadPosition > 0 && CScriptState::bEnableCraneLower))
                         m_fWinchHeight -= CTimer::GetTimeStep() * PadPosition * 0.00001f;
                     m_fWinchHeight = CMaths::Min(0.84f, m_fWinchHeight);
                 }
@@ -520,26 +504,22 @@ void CRope::Update()
                     if (CScriptState::bEnableCraneRaise)
                     {
                         fMoveDistance = CTimer::GetTimeStep() * CPad::GetPad(0)->GetButtonSquare() * 0.00001f;
-                        if ((RopeType == ROPETYPE_CRANEDOCKS || RopeType == ROPETYPE_CRANEBUILDINGSITE ||
-                             RopeType == ROPETYPE_CRANELASVEGAS || RopeType == ROPETYPE_CRANEQUARRY) &&
+                        if ((RopeType == ROPETYPE_CRANEDOCKS || RopeType == ROPETYPE_CRANEBUILDINGSITE || RopeType == ROPETYPE_CRANELASVEGAS || RopeType == ROPETYPE_CRANEQUARRY) &&
                             fMoveDistance > 0.0f)
                         {
                             if (m_fWinchHeight + fMoveDistance < 0.9f)
-                                AudioEngine.ReportMissionAudioEvent(AUDIO_EVENT_CRANE_WINCH_MOVE, pConnectedTo, 0.0f,
-                                                                    1.0f);
+                                AudioEngine.ReportMissionAudioEvent(AUDIO_EVENT_CRANE_WINCH_MOVE, pConnectedTo, 0.0f, 1.0f);
                         }
                         m_fWinchHeight += fMoveDistance;
                     }
                     if (CScriptState::bEnableCraneLower)
                     {
                         fMoveDistance = CTimer::GetTimeStep() * CPad::GetPad(0)->GetButtonCross() * 0.00001f;
-                        if ((RopeType == ROPETYPE_CRANEDOCKS || RopeType == ROPETYPE_CRANEBUILDINGSITE ||
-                             RopeType == ROPETYPE_CRANELASVEGAS || RopeType == ROPETYPE_CRANEQUARRY) &&
+                        if ((RopeType == ROPETYPE_CRANEDOCKS || RopeType == ROPETYPE_CRANEBUILDINGSITE || RopeType == ROPETYPE_CRANELASVEGAS || RopeType == ROPETYPE_CRANEQUARRY) &&
                             fMoveDistance > 0.0f)
                         {
                             if (m_fWinchHeight - fMoveDistance > 0.01f)
-                                AudioEngine.ReportMissionAudioEvent(AUDIO_EVENT_CRANE_WINCH_MOVE, pConnectedTo, 0.0f,
-                                                                    1.0f);
+                                AudioEngine.ReportMissionAudioEvent(AUDIO_EVENT_CRANE_WINCH_MOVE, pConnectedTo, 0.0f, 1.0f);
                         }
                         m_fWinchHeight -= fMoveDistance;
                     }
@@ -574,8 +554,7 @@ void CRope::Update()
                     CVector WeightSpeed = pWeightPhys->GetMoveSpeed();
                     CVector OffsetOfRope = aCoors[0] - pConnectedTo->GetPosition();
                     CVector RopeBaseSpeed = pConnectedTo->GetSpeed(OffsetOfRope);
-                    if (RopeType == ROPETYPE_CRANEDOCKS || RopeType == ROPETYPE_CRANEBUILDINGSITE ||
-                        RopeType == ROPETYPE_CRANEQUARRY || RopeType == ROPETYPE_CRANELASVEGAS)
+                    if (RopeType == ROPETYPE_CRANEDOCKS || RopeType == ROPETYPE_CRANEBUILDINGSITE || RopeType == ROPETYPE_CRANEQUARRY || RopeType == ROPETYPE_CRANELASVEGAS)
                         RopeBaseSpeed = CVector(0.0f, 0.0f, 0.0f);
                     // relative to the rope's base, the weight may not move away from it (the rope doesn't stretch):
                     // drop the speed's outward part, and share the change between the weight and what holds the rope
@@ -613,9 +592,7 @@ void CRope::Update()
                 {
                     m_pWinchHookObject->GetMatrix() = m_pWinchCarriedObject->GetMatrix();
                     m_pWinchHookObject->SetMoveSpeed(m_pWinchCarriedObject->GetMoveSpeed());
-                    m_pWinchHookObject->SetPosition(
-                        m_pWinchCarriedObject->GetMatrix() *
-                        CVector(0.0f, 0.0f, CRopes::FindPickUpHeight(m_pWinchCarriedObject)));
+                    m_pWinchHookObject->SetPosition(m_pWinchCarriedObject->GetMatrix() * CVector(0.0f, 0.0f, CRopes::FindPickUpHeight(m_pWinchCarriedObject)));
                 }
             }
 
@@ -629,7 +606,7 @@ void CRope::Update()
                     ReleasePickedUpObject();
                 if (m_pWinchCarriedObject && m_pWinchCarriedObject->GetIsTypeVehicle())
                 {
-                    CVehicle *pCarriedVehicle = (CVehicle *)m_pWinchCarriedObject;
+                    CVehicle* pCarriedVehicle = (CVehicle*)m_pWinchCarriedObject;
                     if (pCarriedVehicle->GetVehicleType() == VEHICLE_TYPE_BIKE && pCarriedVehicle->pDriver)
                         ReleasePickedUpObject();
                 }
@@ -654,68 +631,62 @@ void CRope::Update()
                     // what each rope can pick up: bPickUpObjects1-7 are the object models tested below
                     switch (RopeType)
                     {
-                    case ROPETYPE_WINCHMAGNET:
-                        bPickUpCars = true;
-                        break;
-                    case ROPETYPE_WINCHPEOPLEPICKUP:
-                        bPickUpPeds = true;
-                        break;
-                    case ROPETYPE_CRANEDOCKS:
-                        bPickUpCars = true;
-                        bPickUpObjects1 = true;
-                        break;
-                    case ROPETYPE_CRANEBUILDINGSITE:
-                        break;
-                    case ROPETYPE_CRANELASVEGAS:
-                        bPickUpObjects2 = true;
-                        break;
-                    case ROPETYPE_CRANEQUARRY:
-                        bPickUpCars = true;
-                        bPickUpObjects3 = true;
-                        break;
-                    case ROPETYPE_RCHELI:
-                        bPickUpObjects4 = true;
-                        bPickUpObjects5 = true;
-                        bPickUpObjects6 = true;
-                        bPickUpObjects7 = true;
-                        bPickUpRCTiger = true;
-                        break;
+                        case ROPETYPE_WINCHMAGNET:
+                            bPickUpCars = true;
+                            break;
+                        case ROPETYPE_WINCHPEOPLEPICKUP:
+                            bPickUpPeds = true;
+                            break;
+                        case ROPETYPE_CRANEDOCKS:
+                            bPickUpCars = true;
+                            bPickUpObjects1 = true;
+                            break;
+                        case ROPETYPE_CRANEBUILDINGSITE:
+                            break;
+                        case ROPETYPE_CRANELASVEGAS:
+                            bPickUpObjects2 = true;
+                            break;
+                        case ROPETYPE_CRANEQUARRY:
+                            bPickUpCars = true;
+                            bPickUpObjects3 = true;
+                            break;
+                        case ROPETYPE_RCHELI:
+                            bPickUpObjects4 = true;
+                            bPickUpObjects5 = true;
+                            bPickUpObjects6 = true;
+                            bPickUpObjects7 = true;
+                            bPickUpRCTiger = true;
+                            break;
                     }
 
                     if (bPickUpCars || bPickUpRCTiger)
                     {
-                        CVehiclePool &VehPool = CPools::GetVehiclePool();
-                        CVehicle *pVehicle;
+                        CVehiclePool& VehPool = CPools::GetVehiclePool();
+                        CVehicle* pVehicle;
                         i = VehPool.GetSize();
                         while (i--)
                         {
                             pVehicle = VehPool.GetSlot(i);
                             if (pVehicle &&
-                                (pVehicle->GetVehicleType() == VEHICLE_TYPE_CAR ||
-                                 (pVehicle->GetVehicleType() == VEHICLE_TYPE_BIKE && !pVehicle->pDriver) ||
-                                 pVehicle->GetVehicleType() == VEHICLE_TYPE_MONSTERTRUCK ||
-                                 pVehicle->GetModelIndex() == MODEL_DINGHY || pVehicle->GetModelIndex() == MODEL_VORTEX) &&
-                                !pVehicle->m_nPhysicalFlags.bRenderScorched &&
-                                pVehicle->m_nVehicleFlags.bWinchCanPickMeUp)
+                                (pVehicle->GetVehicleType() == VEHICLE_TYPE_CAR || (pVehicle->GetVehicleType() == VEHICLE_TYPE_BIKE && !pVehicle->pDriver) ||
+                                 pVehicle->GetVehicleType() == VEHICLE_TYPE_MONSTERTRUCK || pVehicle->GetModelIndex() == MODEL_DINGHY ||
+                                 pVehicle->GetModelIndex() == MODEL_VORTEX) &&
+                                !pVehicle->m_nPhysicalFlags.bRenderScorched && pVehicle->m_nVehicleFlags.bWinchCanPickMeUp)
                             {
                                 if (!bPickUpRCTiger || pVehicle->GetModelIndex() == MODEL_RCTIGER)
                                 {
                                     if (pVehicle->WinchType == WINCHTYPE_NONE)
                                     {
-                                        RoofCoors = pVehicle->GetMatrix() *
-                                                    CVector(0.0f, 0.0f, CRopes::FindPickUpHeight(pVehicle));
+                                        RoofCoors = pVehicle->GetMatrix() * CVector(0.0f, 0.0f, CRopes::FindPickUpHeight(pVehicle));
                                         float Dist = (RoofCoors - EndOfRopeCoors).Magnitude();
                                         if (Dist < 2.5f)
                                         {
                                             m_pWinchCarriedObject = pVehicle;
-                                            REGISTER_REFERENCE(m_pWinchCarriedObject,
-                                                (CEntity **)&m_pWinchCarriedObject);
+                                            REGISTER_REFERENCE(m_pWinchCarriedObject, (CEntity**)&m_pWinchCarriedObject);
                                             m_pWinchCarriedObject->m_nPhysicalFlags.bCarriedByRope = true;
                                             if (pVehicle->GetStatus() == STATUS_SIMPLE)
                                                 pVehicle->SetStatus(STATUS_PHYSICS);
-                                            m_pWinchHookObject->SetPosition(
-                                                m_pWinchCarriedObject->GetMatrix() *
-                                                CVector(0.0f, 0.0f, CRopes::FindPickUpHeight(pVehicle)));
+                                            m_pWinchHookObject->SetPosition(m_pWinchCarriedObject->GetMatrix() * CVector(0.0f, 0.0f, CRopes::FindPickUpHeight(pVehicle)));
                                             m_pWinchHookObject->SetUsesCollision(false);
                                             GapZ = EndOfRopeCoors.z - RoofCoors.z;
                                             if (GapZ > 0.0f)
@@ -734,25 +705,22 @@ void CRope::Update()
 
                     if (bPickUpPeds && !m_pWinchCarriedObject)
                     {
-                        CPedPool &PedPool = CPools::GetPedPool();
-                        CPed *pPed;
+                        CPedPool& PedPool = CPools::GetPedPool();
+                        CPed* pPed;
                         i = PedPool.GetSize();
                         while (i--)
                         {
                             pPed = PedPool.GetSlot(i);
-                            if (pPed && pPed->GetPedState() != PED_DEAD && !pPed->IsPlayer() &&
-                                !pPed->m_nPedFlags.bInVehicle)
+                            if (pPed && pPed->GetPedState() != PED_DEAD && !pPed->IsPlayer() && !pPed->m_nPedFlags.bInVehicle)
                             {
                                 CVector PickUpCoors = pPed->GetPosition();
                                 float Dist = (PickUpCoors - EndOfRopeCoors).Magnitude();
                                 if (Dist < 2.5f)
                                 {
                                     m_pWinchCarriedObject = pPed;
-                                    REGISTER_REFERENCE(m_pWinchCarriedObject, (CEntity **)&m_pWinchCarriedObject);
+                                    REGISTER_REFERENCE(m_pWinchCarriedObject, (CEntity**)&m_pWinchCarriedObject);
                                     m_pWinchCarriedObject->m_nPhysicalFlags.bCarriedByRope = true;
-                                    m_pWinchHookObject->SetPosition(
-                                        m_pWinchCarriedObject->GetMatrix() *
-                                        CVector(0.0f, 0.0f, CRopes::FindPickUpHeight(pPed)));
+                                    m_pWinchHookObject->SetPosition(m_pWinchCarriedObject->GetMatrix() * CVector(0.0f, 0.0f, CRopes::FindPickUpHeight(pPed)));
                                     m_pWinchHookObject->SetUsesCollision(false);
                                     GapZ = EndOfRopeCoors.z - RoofCoors.z;
                                     if (GapZ > 0.0f)
@@ -767,62 +735,49 @@ void CRope::Update()
                         }
                     }
 
-                    if ((bPickUpObjects1 || bPickUpObjects2 || bPickUpObjects3 || bPickUpObjects4 || bPickUpObjects5 ||
-                         bPickUpObjects6 || bPickUpObjects7) &&
+                    if ((bPickUpObjects1 || bPickUpObjects2 || bPickUpObjects3 || bPickUpObjects4 || bPickUpObjects5 || bPickUpObjects6 || bPickUpObjects7) &&
                         !m_pWinchCarriedObject)
                     {
-                        CObjectPool &ObjectPool = CPools::GetObjectPool();
-                        CObject *pObject;
+                        CObjectPool& ObjectPool = CPools::GetObjectPool();
+                        CObject* pObject;
                         i = ObjectPool.GetSize();
                         while (i--)
                         {
                             pObject = ObjectPool.GetSlot(i);
                             if (pObject && pObject->m_nObjectFlags.bWinchCanPickMeUp)
                             {
-                                if ((bPickUpObjects1 && (pObject->GetModelIndex() == MI_OBJECTFORMAGNOCRANE1 ||
-                                                         pObject->GetModelIndex() == MI_OBJECTFORMAGNOCRANE2 ||
-                                                         pObject->GetModelIndex() == MI_OBJECTFORMAGNOCRANE3 ||
-                                                         pObject->GetModelIndex() == MI_OBJECTFORMAGNOCRANE4 ||
+                                if ((bPickUpObjects1 && (pObject->GetModelIndex() == MI_OBJECTFORMAGNOCRANE1 || pObject->GetModelIndex() == MI_OBJECTFORMAGNOCRANE2 ||
+                                                         pObject->GetModelIndex() == MI_OBJECTFORMAGNOCRANE3 || pObject->GetModelIndex() == MI_OBJECTFORMAGNOCRANE4 ||
                                                          pObject->GetModelIndex() == MI_OBJECTFORMAGNOCRANE5)) ||
                                     (bPickUpObjects2 && pObject->GetModelIndex() == MI_OBJECTFORBUILDINGSITECRANE1) ||
                                     (bPickUpObjects3 &&
-                                     (pObject->GetModelIndex() == MI_QUARY_ROCK1 ||
-                                      pObject->GetModelIndex() == MI_QUARY_ROCK2 ||
-                                      pObject->GetModelIndex() == MI_QUARY_ROCK3 ||
+                                     (pObject->GetModelIndex() == MI_QUARY_ROCK1 || pObject->GetModelIndex() == MI_QUARY_ROCK2 || pObject->GetModelIndex() == MI_QUARY_ROCK3 ||
                                       pObject->GetModelIndex() == MI_DEAD_TIED_COP) &&
                                      !pObject->m_pAttachToEntity) ||
-                                    (bPickUpObjects4 && (pObject->GetModelIndex() == MI_WONG_DISH)) ||
-                                    (bPickUpObjects5 && (pObject->GetModelIndex() == MI_KMB_ROCK)) ||
-                                    (bPickUpObjects6 && (pObject->GetModelIndex() == MI_KMB_PLANK)) ||
-                                    (bPickUpObjects7 && (pObject->GetModelIndex() == MI_KMB_BOMB)))
+                                    (bPickUpObjects4 && (pObject->GetModelIndex() == MI_WONG_DISH)) || (bPickUpObjects5 && (pObject->GetModelIndex() == MI_KMB_ROCK)) ||
+                                    (bPickUpObjects6 && (pObject->GetModelIndex() == MI_KMB_PLANK)) || (bPickUpObjects7 && (pObject->GetModelIndex() == MI_KMB_BOMB)))
                                 {
-                                    RoofCoors =
-                                        pObject->GetMatrix() * CVector(0.0f, 0.0f, CRopes::FindPickUpHeight(pObject));
+                                    RoofCoors = pObject->GetMatrix() * CVector(0.0f, 0.0f, CRopes::FindPickUpHeight(pObject));
                                     // the magnet crane's crates can be grabbed by whichever side is uppermost:
                                     // Orientation counts the quarter turns about their forward axis (applied once
                                     // picked up) that bring that side to the top
                                     Int32 Orientation = 0;
-                                    if (pObject->GetModelIndex() == MI_OBJECTFORMAGNOCRANE1 ||
-                                        pObject->GetModelIndex() == MI_OBJECTFORMAGNOCRANE2 ||
-                                        pObject->GetModelIndex() == MI_OBJECTFORMAGNOCRANE3 ||
-                                        pObject->GetModelIndex() == MI_OBJECTFORMAGNOCRANE5)
+                                    if (pObject->GetModelIndex() == MI_OBJECTFORMAGNOCRANE1 || pObject->GetModelIndex() == MI_OBJECTFORMAGNOCRANE2 ||
+                                        pObject->GetModelIndex() == MI_OBJECTFORMAGNOCRANE3 || pObject->GetModelIndex() == MI_OBJECTFORMAGNOCRANE5)
                                     {
-                                        CVector RoofCoors2 = pObject->GetMatrix() *
-                                                             CVector(0.0f, 0.0f, -CRopes::FindPickUpHeight(pObject));
+                                        CVector RoofCoors2 = pObject->GetMatrix() * CVector(0.0f, 0.0f, -CRopes::FindPickUpHeight(pObject));
                                         if (RoofCoors2.z > RoofCoors.z)
                                         {
                                             RoofCoors = RoofCoors2;
                                             Orientation = 2;
                                         }
-                                        RoofCoors2 = pObject->GetMatrix() *
-                                                     CVector(CRopes::FindPickUpHeight(pObject), 0.0f, 0.0f);
+                                        RoofCoors2 = pObject->GetMatrix() * CVector(CRopes::FindPickUpHeight(pObject), 0.0f, 0.0f);
                                         if (RoofCoors2.z > RoofCoors.z)
                                         {
                                             RoofCoors = RoofCoors2;
                                             Orientation = 3;
                                         }
-                                        RoofCoors2 = pObject->GetMatrix() *
-                                                     CVector(-CRopes::FindPickUpHeight(pObject), 0.0f, 0.0f);
+                                        RoofCoors2 = pObject->GetMatrix() * CVector(-CRopes::FindPickUpHeight(pObject), 0.0f, 0.0f);
                                         if (RoofCoors2.z > RoofCoors.z)
                                         {
                                             RoofCoors = RoofCoors2;
@@ -833,11 +788,9 @@ void CRope::Update()
                                     if (Dist < 2.5f)
                                     {
                                         m_pWinchCarriedObject = pObject;
-                                        REGISTER_REFERENCE(m_pWinchCarriedObject, (CEntity **)&m_pWinchCarriedObject);
+                                        REGISTER_REFERENCE(m_pWinchCarriedObject, (CEntity**)&m_pWinchCarriedObject);
                                         m_pWinchCarriedObject->m_nPhysicalFlags.bCarriedByRope = true;
-                                        m_pWinchHookObject->SetPosition(
-                                            m_pWinchCarriedObject->GetMatrix() *
-                                            CVector(0.0f, 0.0f, CRopes::FindPickUpHeight(pObject)));
+                                        m_pWinchHookObject->SetPosition(m_pWinchCarriedObject->GetMatrix() * CVector(0.0f, 0.0f, CRopes::FindPickUpHeight(pObject)));
                                         m_pWinchHookObject->SetUsesCollision(false);
                                         if (m_pWinchCarriedObject->GetIsStatic())
                                         {
@@ -856,8 +809,7 @@ void CRope::Update()
                                         {
                                             Orientation--;
                                             CVector Temp = m_pWinchCarriedObject->GetMatrix().GetRight();
-                                            m_pWinchCarriedObject->GetMatrix().GetRight() =
-                                                m_pWinchCarriedObject->GetMatrix().GetUp();
+                                            m_pWinchCarriedObject->GetMatrix().GetRight() = m_pWinchCarriedObject->GetMatrix().GetUp();
                                             m_pWinchCarriedObject->GetMatrix().GetUp() = -Temp;
                                         }
                                         break;
@@ -875,7 +827,7 @@ void CRope::Update()
     }
 }
 
-int CRopes::CreateRopeForSwatPed(const CVector &Coors)
+int CRopes::CreateRopeForSwatPed(const CVector& Coors)
 {
     static UInt32 RopeNum = 0;
     int iRopeID = RopeNum + 100;

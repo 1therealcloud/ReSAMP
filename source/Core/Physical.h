@@ -1,13 +1,14 @@
 // Partial: declarations are added as decompiled units need them. The virtuals are in the order of _ZTV9CPhysical.
 #pragma once
 
-#include <rwcore.h>
-#include <rtquat.h>
+#include "../Maths/Vector.h"
+#include "../Weapons/WeaponInfo.h"
 #include "Entity.h"
 #include "EntryInfoList.h"
 #include "dma.h"
-#include "../Maths/Vector.h"
-#include "../Weapons/WeaponInfo.h"
+
+#include <rtquat.h>
+#include <rwcore.h>
 
 class CColPoint;
 class CPtrNodeDoubleLink;
@@ -33,8 +34,8 @@ extern float PHYSICAL_GRAVITY;
 class CPhysical : public CEntity
 {
 public:
-    float m_fPrevDistFromCam;  // 0x38
-    UInt32 m_LastCollisionTime;  // 0x3c
+    float m_fPrevDistFromCam;   // 0x38
+    UInt32 m_LastCollisionTime; // 0x3c
     struct CPhysicalFlags
     {
         uint32 bExtraHeavy : 1;
@@ -70,43 +71,46 @@ public:
         uint32 bDoorHitEndStop : 1;
         uint32 bCarriedByRope : 1;
     };
-    CPhysical::CPhysicalFlags m_nPhysicalFlags;  // 0x40
-    CVector m_vecMoveSpeed;  // 0x44
-    CVector &GetMoveSpeed() { return m_vecMoveSpeed; }
-    bool GetHasCollidedWith(CEntity *pEntity);
-    CVector m_vecTurnSpeed;  // 0x50
-    CVector m_vecMoveFriction;  // 0x5c
-    CVector m_vecTurnFriction;  // 0x68
-    CVector m_vecAverageMoveSpeed;  // 0x74
-    CVector m_vecAverageTurnSpeed;  // 0x80
-    float m_fMass;  // 0x8c
-    float m_fTurnMass;  // 0x90
-    float m_fMassMultiplier;  // 0x94
-    float m_fAirResistance;  // 0x98
-    float m_fElasticity;  // 0x9c
-    float m_fBuoyancyConstant;  // 0xa0
-    CVector m_vecCOM;  // 0xa4
-    CEntryInfoList m_listEntryInfo;  // 0xb0
-    CPtrNodeDoubleLink *m_pMovingListNode;  // 0xb4
-    uint8 m_nNoOfStaticFrames;  // 0xb8
-    uint8 m_nNoOfCollisionRecords;  // 0xb9
-    UInt8 m_LastMaterialToHaveBeenStandingOn;  // 0xba
-    CEntity *m_aCollisionRecordPtrs[PHYSICAL_MAX_COLLISION_RECORDS];  // 0xbc
-    float m_fTrueDistanceTravelled;  // 0xd4
-    float m_fDamageImpulseMagnitude;  // 0xd8
-    CEntity *m_pDamageEntity;  // 0xdc
-    CVector m_vecDamageNormal;  // 0xe0
-    CVector m_vecDamagePos;  // 0xec
-    uint16 m_nDamagedPieceType;  // 0xf8
-    CEntity *m_pAttachToEntity;  // 0xfc
-    CVector m_vecAttachPosnOffset;  // 0x100
-    CVector m_vecAttachTiltOffset;  // 0x10c
-    RtQuat m_AttachQuat;  // 0x118
-    CEntity *m_pNOCollisionVehicle;  // 0x128
-    float m_lightingFromCollision;  // 0x12c
-    float m_lightingFromPointLights;  // 0x130
+    CPhysical::CPhysicalFlags m_nPhysicalFlags; // 0x40
+    CVector m_vecMoveSpeed;                     // 0x44
+    CVector& GetMoveSpeed()
+    {
+        return m_vecMoveSpeed;
+    }
+    bool GetHasCollidedWith(CEntity* pEntity);
+    CVector m_vecTurnSpeed;                                          // 0x50
+    CVector m_vecMoveFriction;                                       // 0x5c
+    CVector m_vecTurnFriction;                                       // 0x68
+    CVector m_vecAverageMoveSpeed;                                   // 0x74
+    CVector m_vecAverageTurnSpeed;                                   // 0x80
+    float m_fMass;                                                   // 0x8c
+    float m_fTurnMass;                                               // 0x90
+    float m_fMassMultiplier;                                         // 0x94
+    float m_fAirResistance;                                          // 0x98
+    float m_fElasticity;                                             // 0x9c
+    float m_fBuoyancyConstant;                                       // 0xa0
+    CVector m_vecCOM;                                                // 0xa4
+    CEntryInfoList m_listEntryInfo;                                  // 0xb0
+    CPtrNodeDoubleLink* m_pMovingListNode;                           // 0xb4
+    uint8 m_nNoOfStaticFrames;                                       // 0xb8
+    uint8 m_nNoOfCollisionRecords;                                   // 0xb9
+    UInt8 m_LastMaterialToHaveBeenStandingOn;                        // 0xba
+    CEntity* m_aCollisionRecordPtrs[PHYSICAL_MAX_COLLISION_RECORDS]; // 0xbc
+    float m_fTrueDistanceTravelled;                                  // 0xd4
+    float m_fDamageImpulseMagnitude;                                 // 0xd8
+    CEntity* m_pDamageEntity;                                        // 0xdc
+    CVector m_vecDamageNormal;                                       // 0xe0
+    CVector m_vecDamagePos;                                          // 0xec
+    uint16 m_nDamagedPieceType;                                      // 0xf8
+    CEntity* m_pAttachToEntity;                                      // 0xfc
+    CVector m_vecAttachPosnOffset;                                   // 0x100
+    CVector m_vecAttachTiltOffset;                                   // 0x10c
+    RtQuat m_AttachQuat;                                             // 0x118
+    CEntity* m_pNOCollisionVehicle;                                  // 0x128
+    float m_lightingFromCollision;                                   // 0x12c
+    float m_lightingFromPointLights;                                 // 0x130
     float GetLightingFromCol(bool bLightForRender) const;
-    CRealTimeShadow *m_pRealTimeShadow;  // 0x134
+    CRealTimeShadow* m_pRealTimeShadow; // 0x134
 
     CPhysical();
     virtual ~CPhysical();
@@ -118,44 +122,113 @@ public:
     virtual void ProcessCollision();
     virtual void ProcessShift();
     virtual bool TestCollision(bool bApplySpeed);
-    virtual int32 ProcessEntityCollision(CEntity *pEntity, CColPoint *aColPoints);
+    virtual int32 ProcessEntityCollision(CEntity* pEntity, CColPoint* aColPoints);
     void AddToMovingList();
     void RemoveFromMovingList();
-    CMatrix &GetMatrix() { return *m_pMat; }
-    const CMatrix &GetMatrix() const { return *m_pMat; }
-    void SetMoveSpeed(const CVector &vecMoveSpeed) { m_vecMoveSpeed = vecMoveSpeed; }
-    void SetMoveSpeed(float x, float y, float z) { m_vecMoveSpeed = CVector(x, y, z); }
-    void SetTurnSpeed(float x, float y, float z) { m_vecTurnSpeed = CVector(x, y, z); }
-    void SetTurnSpeed(const CVector &vecTurnSpeed) { m_vecTurnSpeed = vecTurnSpeed; }
-    const CVector &GetTurnSpeed() const { return m_vecTurnSpeed; }
-    void SetMass(float fMass) { m_fMass = fMass; }
-    float GetMass() { return m_fMass; }
-    void SetTurnMass(float fTurnMass) { m_fTurnMass = fTurnMass; }
-    float GetTurnMass() { return m_fTurnMass; }
+    CMatrix& GetMatrix()
+    {
+        return *m_pMat;
+    }
+    const CMatrix& GetMatrix() const
+    {
+        return *m_pMat;
+    }
+    void SetMoveSpeed(const CVector& vecMoveSpeed)
+    {
+        m_vecMoveSpeed = vecMoveSpeed;
+    }
+    void SetMoveSpeed(float x, float y, float z)
+    {
+        m_vecMoveSpeed = CVector(x, y, z);
+    }
+    void SetTurnSpeed(float x, float y, float z)
+    {
+        m_vecTurnSpeed = CVector(x, y, z);
+    }
+    void SetTurnSpeed(const CVector& vecTurnSpeed)
+    {
+        m_vecTurnSpeed = vecTurnSpeed;
+    }
+    const CVector& GetTurnSpeed() const
+    {
+        return m_vecTurnSpeed;
+    }
+    void SetMass(float fMass)
+    {
+        m_fMass = fMass;
+    }
+    float GetMass()
+    {
+        return m_fMass;
+    }
+    void SetTurnMass(float fTurnMass)
+    {
+        m_fTurnMass = fTurnMass;
+    }
+    float GetTurnMass()
+    {
+        return m_fTurnMass;
+    }
     // PC has no GetAirResistance, GetElasticity or GetBuoyancyConstant: no function in the exe and nothing calls one.
     // libGTASA's DWARF declares them (Physical.h:179, 181, 183) and no libGTASA unit defines one
-    void SetAirResistance(float fAirResistance) { m_fAirResistance = fAirResistance; }
-    void SetElasticity(float fElasticity) { m_fElasticity = fElasticity; }
-    void SetBuoyancyConstant(float fBuoyancyConstant) { m_fBuoyancyConstant = fBuoyancyConstant; }
-    void SetCentreOfMass(float x, float y, float z) { m_vecCOM = CVector(x, y, z); }
-    void SetCentreOfMass(const CVector &);
+    void SetAirResistance(float fAirResistance)
+    {
+        m_fAirResistance = fAirResistance;
+    }
+    void SetElasticity(float fElasticity)
+    {
+        m_fElasticity = fElasticity;
+    }
+    void SetBuoyancyConstant(float fBuoyancyConstant)
+    {
+        m_fBuoyancyConstant = fBuoyancyConstant;
+    }
+    void SetCentreOfMass(float x, float y, float z)
+    {
+        m_vecCOM = CVector(x, y, z);
+    }
+    void SetCentreOfMass(const CVector&);
     // libGTASA's order (Physical.h:187-192), as Physical.cpp's copies have it: GetIgnoresExplosions 5420b0 ahead of
     // SetNeverGoStatic 5420c0
-    void SetIgnoresExplosions(bool bIgnore) { m_nPhysicalFlags.bIgnoresExplosions = bIgnore; }
-    bool GetIgnoresExplosions() const { return m_nPhysicalFlags.bIgnoresExplosions; }
-    void SetNeverGoStatic(bool bArg) { m_nPhysicalFlags.bNeverGoStatic = bArg; }
-    bool GetNeverGoStatic() const { return m_nPhysicalFlags.bNeverGoStatic; }
-    void SetUsesCollisionRecords(bool bUsesCollRecords) { m_nPhysicalFlags.bUsesCollisionRecords = bUsesCollRecords; }
+    void SetIgnoresExplosions(bool bIgnore)
+    {
+        m_nPhysicalFlags.bIgnoresExplosions = bIgnore;
+    }
+    bool GetIgnoresExplosions() const
+    {
+        return m_nPhysicalFlags.bIgnoresExplosions;
+    }
+    void SetNeverGoStatic(bool bArg)
+    {
+        m_nPhysicalFlags.bNeverGoStatic = bArg;
+    }
+    bool GetNeverGoStatic() const
+    {
+        return m_nPhysicalFlags.bNeverGoStatic;
+    }
+    void SetUsesCollisionRecords(bool bUsesCollRecords)
+    {
+        m_nPhysicalFlags.bUsesCollisionRecords = bUsesCollRecords;
+    }
     // Android declares it with no body, and libGTASA has none; PC's copy (5420e0) is among Physical.cpp's head copies of
     // this class's inlines, between SetNeverGoStatic's and FlushCollisionRecords'
-    bool GetUsesCollisionRecords() const { return m_nPhysicalFlags.bUsesCollisionRecords; }
+    bool GetUsesCollisionRecords() const
+    {
+        return m_nPhysicalFlags.bUsesCollisionRecords;
+    }
     void SkipPhysics();
-    void FlushCollisionRecords() { m_nNoOfCollisionRecords = 0; }
-    void AddCollisionRecord(CEntity *pEntity);
+    void FlushCollisionRecords()
+    {
+        m_nNoOfCollisionRecords = 0;
+    }
+    void AddCollisionRecord(CEntity* pEntity);
     bool GetHasCollidedWithAnyObject();
     // ahead of FlushDamagedPieceRecord, where libGTASA has it after (:208, :212): Physical.cpp's copies run
     // FlushCollisionRecords 5420f0, GetDamageImpulseMagnitude 542100, FlushDamagedPieceRecord 542110
-    float GetDamageImpulseMagnitude() const { return m_fDamageImpulseMagnitude; }
+    float GetDamageImpulseMagnitude() const
+    {
+        return m_fDamageImpulseMagnitude;
+    }
     void FlushDamagedPieceRecord()
     {
         m_nDamagedPieceType = 0;
@@ -164,12 +237,21 @@ public:
             m_pDamageEntity->CleanUpOldReference(&m_pDamageEntity);
         m_pDamageEntity = NULL;
     }
-    void SetDamagedPieceRecord(float fImpulseMagnitude, CEntity *pEntity, CColPoint &colPoint, float fReverseNormal);
-    uint16 GetDamagedPieceType() const { return m_nDamagedPieceType; }
-    CEntity *GetDamageEntity() const { return m_pDamageEntity; }
+    void SetDamagedPieceRecord(float fImpulseMagnitude, CEntity* pEntity, CColPoint& colPoint, float fReverseNormal);
+    uint16 GetDamagedPieceType() const
+    {
+        return m_nDamagedPieceType;
+    }
+    CEntity* GetDamageEntity() const
+    {
+        return m_pDamageEntity;
+    }
     void ApplyMoveForce(CVector vecForce);
     // Android's inlines, which cl doesn't inline anywhere (their copies are 4abba0 and 65da70)
-    void ApplyMoveForce(float fx, float fy, float fz) { ApplyMoveForce(CVector(fx, fy, fz)); }
+    void ApplyMoveForce(float fx, float fy, float fz)
+    {
+        ApplyMoveForce(CVector(fx, fy, fz));
+    }
     void ApplyTurnForce(CVector vecForce, CVector vecOffset);
     void ApplyTurnForce(float fx, float fy, float fz, float ox, float oy, float oz)
     {
@@ -177,15 +259,20 @@ public:
     }
     void ApplyForce(float, float, float, float, float, float);
     void ApplyForce(CVector vecForce, CVector vecOffset, bool bValidTorque);
-    CVector GetSpeed(float xo, float yo, float zo) { return GetSpeed(CVector(xo, yo, zo)); }
+    CVector GetSpeed(float xo, float yo, float zo)
+    {
+        return GetSpeed(CVector(xo, yo, zo));
+    }
     CVector GetSpeed(CVector vecOffset);
-    float GetDistanceTravelled() { return m_fTrueDistanceTravelled; }
-    void RemoveRefsToEntity(CEntity *pEntity);
-    static void PlacePhysicalRelativeToOtherPhysical(CPhysical *pBasePhysical, CPhysical *pToBePlacedPhysical,
-                                                     CVector Offset);
-    float ApplyScriptCollision(CVector vecColNormal, float fElasticity, float fAdhesiveLimit, CVector *pVecColPos);
-    CEntity *AttachEntityToEntity(CEntity *pEnt, CVector *pVecPos, RtQuat *pQuat);
-    CEntity *AttachEntityToEntity(CEntity *pEnt, CVector vecPos, CVector vecTilt);
+    float GetDistanceTravelled()
+    {
+        return m_fTrueDistanceTravelled;
+    }
+    void RemoveRefsToEntity(CEntity* pEntity);
+    static void PlacePhysicalRelativeToOtherPhysical(CPhysical* pBasePhysical, CPhysical* pToBePlacedPhysical, CVector Offset);
+    float ApplyScriptCollision(CVector vecColNormal, float fElasticity, float fAdhesiveLimit, CVector* pVecColPos);
+    CEntity* AttachEntityToEntity(CEntity* pEnt, CVector* pVecPos, RtQuat* pQuat);
+    CEntity* AttachEntityToEntity(CEntity* pEnt, CVector vecPos, CVector vecTilt);
     void DettachEntityFromEntity(float height, float direction, float strength, bool bMakeSpin);
     void DettachAutoAttachedEntity();
     void PositionAttachedEntity();
@@ -194,37 +281,31 @@ public:
     void ApplySpeed();
     void UnsetIsInSafePosition();
     float GetLightingTotal() const;
-    Bool8 CanPhysicalBeDamaged(eWeaponType WeaponUsed, Bool8 *pBeingShotAt);
+    Bool8 CanPhysicalBeDamaged(eWeaponType WeaponUsed, Bool8* pBeingShotAt);
     void ApplyGravity();
     void ApplyFriction();
     void ApplyAirResistance();
     bool CheckCollision();
     bool CheckCollision_SimpleCar();
-    bool ApplyCollision(CEntity *pEntity, CColPoint &colPoint, float &fImpulseMagnitude);
-    bool ApplyCollision(CPhysical *pPhysical, CColPoint &colPoint, float &fImpulseMagnitudeA, float &fImpulseMagnitudeB);
-    bool ApplyCollisionAlt(CEntity *pEntity, CColPoint &colPoint, float &fImpulseMagnitude, CVector &vecMoveInc,
-                           CVector &vecTurnInc);
-    bool ApplySoftCollision(CEntity *pEntity, CColPoint &colPoint, float &fImpulseMagnitude);
-    bool ApplySoftCollision(CPhysical *pPhysical, CColPoint &colPoint, float &fImpulseMagnitudeA,
-                            float &fImpulseMagnitudeB);
-    bool ApplySpringCollision(float fSpringStrength, CVector &vecDirection, CVector &vecOffset, float fCompressionRatio,
-                              float fSuspensionBias, float &fImpulseMagnitude);
-    bool ApplySpringCollisionAlt(float fSpringStrength, CVector &vecDirection, CVector &vecOffset,
-                                 float fCompressionRatio, float fSuspensionBias, CVector &vecColNormal,
-                                 float &fImpulseMagnitude);
-    bool ApplySpringDampening(float fDampeningScalar, float fSpringForce, CVector &vecDirection, CVector &vecOffset,
-                              CVector &vecSpeed);
-    bool ApplySpringDampeningOld(float fDampeningScalar, float fSpringForce, CVector &vecDirection, CVector &vecOffset,
-                                 CVector &vecSpeed);
+    bool ApplyCollision(CEntity* pEntity, CColPoint& colPoint, float& fImpulseMagnitude);
+    bool ApplyCollision(CPhysical* pPhysical, CColPoint& colPoint, float& fImpulseMagnitudeA, float& fImpulseMagnitudeB);
+    bool ApplyCollisionAlt(CEntity* pEntity, CColPoint& colPoint, float& fImpulseMagnitude, CVector& vecMoveInc, CVector& vecTurnInc);
+    bool ApplySoftCollision(CEntity* pEntity, CColPoint& colPoint, float& fImpulseMagnitude);
+    bool ApplySoftCollision(CPhysical* pPhysical, CColPoint& colPoint, float& fImpulseMagnitudeA, float& fImpulseMagnitudeB);
+    bool ApplySpringCollision(float fSpringStrength, CVector& vecDirection, CVector& vecOffset, float fCompressionRatio, float fSuspensionBias, float& fImpulseMagnitude);
+    bool ApplySpringCollisionAlt(float fSpringStrength, CVector& vecDirection, CVector& vecOffset, float fCompressionRatio, float fSuspensionBias, CVector& vecColNormal,
+                                 float& fImpulseMagnitude);
+    bool ApplySpringDampening(float fDampeningScalar, float fSpringForce, CVector& vecDirection, CVector& vecOffset, CVector& vecSpeed);
+    bool ApplySpringDampeningOld(float fDampeningScalar, float fSpringForce, CVector& vecDirection, CVector& vecOffset, CVector& vecSpeed);
     void ApplyFrictionMoveForce(float, float, float);
     void ApplyFrictionMoveForce(CVector vecForce);
     void ApplyFrictionTurnForce(float, float, float, float, float, float);
     void ApplyFrictionTurnForce(CVector vecForce, CVector vecOffset);
     void ApplyFrictionForce(float, float, float, float, float, float);
     void ApplyFrictionForce(CVector vecForce, CVector vecOffset);
-    bool ApplyFriction(float fAdhesiveLimit, CColPoint &colPoint);
-    bool ApplyFriction(CPhysical *pPhysical, float fAdhesiveLimit, CColPoint &colPoint);
+    bool ApplyFriction(float fAdhesiveLimit, CColPoint& colPoint);
+    bool ApplyFriction(CPhysical* pPhysical, float fAdhesiveLimit, CColPoint& colPoint);
     bool ProcessCollisionSectorList(Int32 x, Int32 y);
     bool ProcessShiftSectorList(Int32 x, Int32 y);
-    bool ProcessCollisionSectorList_SimpleCar(CRepeatSector *pSectorList);
+    bool ProcessCollisionSectorList_SimpleCar(CRepeatSector* pSectorList);
 };

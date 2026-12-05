@@ -43,30 +43,30 @@ class CRope
 {
 public:
     CVector aCoors[ROPE_NUM_POINTS];  // 0x000
-    CVector aSpeeds[ROPE_NUM_POINTS];  // 0x180
-    u_native ID;  // 0x300
-    float GroundHeight;  // 0x304
-    float m_RopeLength;  // 0x308
-    float m_SegmentLength;  // 0x30c
-    CPhysical *pConnectedTo;  // 0x310
-    CObject *m_pWinchHookObject;  // 0x314
-    CPhysical *m_pWinchCarriedObject;  // 0x318
-    float m_fWinchHeight;  // 0x31c
-    UInt32 TimeToBeKeptAliveTill;  // 0x320
-    UInt8 FixedAtNode;  // 0x324
-    UInt8 RopeType;  // 0x325
-    UInt8 m_WinchDisabled;  // 0x326
-    UInt8 bUpdatedThisFrame : 1;  // 0x327
+    CVector aSpeeds[ROPE_NUM_POINTS]; // 0x180
+    u_native ID;                      // 0x300
+    float GroundHeight;               // 0x304
+    float m_RopeLength;               // 0x308
+    float m_SegmentLength;            // 0x30c
+    CPhysical* pConnectedTo;          // 0x310
+    CObject* m_pWinchHookObject;      // 0x314
+    CPhysical* m_pWinchCarriedObject; // 0x318
+    float m_fWinchHeight;             // 0x31c
+    UInt32 TimeToBeKeptAliveTill;     // 0x320
+    UInt8 FixedAtNode;                // 0x324
+    UInt8 RopeType;                   // 0x325
+    UInt8 m_WinchDisabled;            // 0x326
+    UInt8 bUpdatedThisFrame : 1;      // 0x327
     UInt8 bWeightInRope : 1;
     UInt8 bSitOnGround : 1;
     bool DoControlsApply();
     void Update();
     void Render();
     void Remove();
-    bool UpdateWeightInRope(CVector WeightCoors, float RelativeWeight, CVector *pNewWeightCoors);
+    bool UpdateWeightInRope(CVector WeightCoors, float RelativeWeight, CVector* pNewWeightCoors);
     void CreateHookObjectForRope();
     void ReleasePickedUpObject();
-    void PickUpObject(CEntity *pToBePickedUp);
+    void PickUpObject(CEntity* pToBePickedUp);
 };
 
 class CRopes
@@ -78,18 +78,36 @@ public:
     static void Update();
     static void Render();
     static void Shutdown();
-    static Int32 RegisterRope(u_native ID, UInt32 ArgRopeType, CVector Coors, bool bKeepAliveForAWhile,
-                              UInt8 ArgFixedAtNode, bool bArgSitOnGround, CPhysical *pArgConnectedTo, Int32 LifeTime);
+    static Int32 RegisterRope(u_native ID, UInt32 ArgRopeType, CVector Coors, bool bKeepAliveForAWhile, UInt8 ArgFixedAtNode, bool bArgSitOnGround, CPhysical* pArgConnectedTo,
+                              Int32 LifeTime);
     static void SetSpeedOfTopNode(u_native ID, CVector Speed);
-    static bool FindCoorsAlongRope(u_native ID, float DistAlongRope, CVector *pResult, CVector *pResultSpeed);
-    static bool IsCarriedByRope(CPhysical *pPhysical);
+    static bool FindCoorsAlongRope(u_native ID, float DistAlongRope, CVector* pResult, CVector* pResultSpeed);
+    static bool IsCarriedByRope(CPhysical* pPhysical);
     static Int32 FindRope(u_native ID);
-    static float FindPickUpHeight(CEntity *pCarried);
-    static int CreateRopeForSwatPed(const CVector &Coors);
-    static bool IsPlayerControllingACrane() { return PlayerControlsCrane != CONTROL_NONE; }
-    static void GetPlayerToControlDockCrane() { PlayerControlsCrane = CONTROL_DOCKCRANE; }
-    static void GetPlayerToControlBuildingSiteCrane() { PlayerControlsCrane = CONTROL_BUILDINGSITECRANE; }
-    static void GetPlayerToControlQuarryCrane() { PlayerControlsCrane = CONTROL_QUARRYCRANE; }
-    static void GetPlayerToControlLasVegasCrane() { PlayerControlsCrane = CONTROL_LASVEGASCRANE; }
-    static void GetPlayerToNotControlAnyCranes() { PlayerControlsCrane = CONTROL_NONE; }
+    static float FindPickUpHeight(CEntity* pCarried);
+    static int CreateRopeForSwatPed(const CVector& Coors);
+    static bool IsPlayerControllingACrane()
+    {
+        return PlayerControlsCrane != CONTROL_NONE;
+    }
+    static void GetPlayerToControlDockCrane()
+    {
+        PlayerControlsCrane = CONTROL_DOCKCRANE;
+    }
+    static void GetPlayerToControlBuildingSiteCrane()
+    {
+        PlayerControlsCrane = CONTROL_BUILDINGSITECRANE;
+    }
+    static void GetPlayerToControlQuarryCrane()
+    {
+        PlayerControlsCrane = CONTROL_QUARRYCRANE;
+    }
+    static void GetPlayerToControlLasVegasCrane()
+    {
+        PlayerControlsCrane = CONTROL_LASVEGASCRANE;
+    }
+    static void GetPlayerToNotControlAnyCranes()
+    {
+        PlayerControlsCrane = CONTROL_NONE;
+    }
 };

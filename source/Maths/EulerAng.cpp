@@ -1,6 +1,7 @@
 // Euler angles in any order, after Ken Shoemake's "Euler Angle Conversion" (Graphics Gems IV).
-#include <float.h>
 #include "matrix.h"
+
+#include <float.h>
 
 #define EulFrmS 0
 #define EulFrmR 1
@@ -11,22 +12,22 @@
 #define EulSafe "\000\001\002\000"
 #define EulNext "\001\002\000\001"
 // unpack an order: inner axis i, parity n, repetition s, frame f, and the other axes j, k (and h)
-#define EulGetOrd(ord, i, j, k, h, n, s, f) \
-    { \
-        unsigned o = ord; \
-        f = o & 1; \
-        o >>= 1; \
-        s = o & 1; \
-        o >>= 1; \
-        n = o & 1; \
-        o >>= 1; \
-        i = EulSafe[o & 3]; \
-        j = EulNext[i + n]; \
-        k = EulNext[i + 1 - n]; \
-        h = s ? k : i; \
+#define EulGetOrd(ord, i, j, k, h, n, s, f)                                                                                                                                        \
+    {                                                                                                                                                                              \
+        unsigned o = ord;                                                                                                                                                          \
+        f = o & 1;                                                                                                                                                                 \
+        o >>= 1;                                                                                                                                                                   \
+        s = o & 1;                                                                                                                                                                 \
+        o >>= 1;                                                                                                                                                                   \
+        n = o & 1;                                                                                                                                                                 \
+        o >>= 1;                                                                                                                                                                   \
+        i = EulSafe[o & 3];                                                                                                                                                        \
+        j = EulNext[i + n];                                                                                                                                                        \
+        k = EulNext[i + 1 - n];                                                                                                                                                    \
+        h = s ? k : i;                                                                                                                                                             \
     }
 
-void CMatrix::ConvertToEulerAngles(float &x, float &y, float &z, int32 order)
+void CMatrix::ConvertToEulerAngles(float& x, float& y, float& z, int32 order)
 {
     float m[3][3];
     m[0][0] = xx;

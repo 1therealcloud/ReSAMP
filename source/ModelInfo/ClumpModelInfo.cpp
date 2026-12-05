@@ -1,21 +1,21 @@
-#include "../Renderer/2DEffect.h"
 #include "ClumpModelInfo.h"
+
 #include "../Animation/AnimBlendAssociation.h"
 #include "../Animation/AnimManager.h"
 #include "../Animation/RpAnimBlend.h"
 #include "../Core/General.h"
 #include "../Pipes/CarFXRenderer.h"
 #include "../Pipes/CustomBuildingRenderer.h"
+#include "../Renderer/2DEffect.h"
+#include "../RwStuff/NodeNamePlugin.h"
 #include "../RwStuff/VisibilityPlugins.h"
 #include "../RwStuff/handy.h"
+
 #include <rtanim.h>
+
 #include <string.h>
 
-#include "../RwStuff/NodeNamePlugin.h"
-
-void CheckBones(RpHAnimHierarchy *pHier)
-{
-}
+void CheckBones(RpHAnimHierarchy* pHier) {}
 
 void CClumpModelInfo::Init()
 {
@@ -33,15 +33,15 @@ void CClumpModelInfo::DeleteRwObject()
 {
     if (m_pRwObject)
     {
-        RpAtomic *pAtomic = Get2DEffectAtomic((RpClump *)m_pRwObject);
+        RpAtomic* pAtomic = Get2DEffectAtomic((RpClump*)m_pRwObject);
         if (pAtomic)
         {
-            RpGeometry *pGeom = RpAtomicGetGeometry(pAtomic);
+            RpGeometry* pGeom = RpAtomicGetGeometry(pAtomic);
 
             m_num2dEffects -= RpGeometryGetNum2dEffects(pGeom);
         }
 
-        RpClumpDestroy((RpClump *)m_pRwObject);
+        RpClumpDestroy((RpClump*)m_pRwObject);
         m_pRwObject = NULL;
 
         RemoveTexDictionaryRef();
@@ -53,24 +53,24 @@ void CClumpModelInfo::DeleteRwObject()
     }
 }
 
-static RpAtomic *SetHierarchyForSkinAtomic(RpAtomic *pAtomic, void *data)
+static RpAtomic* SetHierarchyForSkinAtomic(RpAtomic* pAtomic, void* data)
 {
     if (data)
     {
-        RpSkinAtomicSetHAnimHierarchy(pAtomic, (RpHAnimHierarchy *)data);
+        RpSkinAtomicSetHAnimHierarchy(pAtomic, (RpHAnimHierarchy*)data);
         return NULL;
     }
 
-    RpHAnimHierarchy *pHierarchy = GetAnimHierarchyFromFrame(RpAtomicGetFrame(pAtomic));
+    RpHAnimHierarchy* pHierarchy = GetAnimHierarchyFromFrame(RpAtomicGetFrame(pAtomic));
 
     RpSkinAtomicSetHAnimHierarchy(pAtomic, pHierarchy);
 
     return pAtomic;
 }
 
-static RpAtomic *SetAtomicPipeCB(RpAtomic *pAtomic, void *data)
+static RpAtomic* SetAtomicPipeCB(RpAtomic* pAtomic, void* data)
 {
-    CClumpModelInfo *clumpMI = (CClumpModelInfo *)data;
+    CClumpModelInfo* clumpMI = (CClumpModelInfo*)data;
 
     if (CCustomBuildingRenderer::IsCBPCPipelineAttached(pAtomic))
     {
@@ -84,13 +84,13 @@ static RpAtomic *SetAtomicPipeCB(RpAtomic *pAtomic, void *data)
     return pAtomic;
 }
 
-void CClumpModelInfo::SetClump(RpClump *pClump)
+void CClumpModelInfo::SetClump(RpClump* pClump)
 {
-    RpGeometry *pGeom;
+    RpGeometry* pGeom;
 
     if (m_pRwObject)
     {
-        RpAtomic *pAtomic = Get2DEffectAtomic((RpClump *)m_pRwObject);
+        RpAtomic* pAtomic = Get2DEffectAtomic((RpClump*)m_pRwObject);
         if (pAtomic)
         {
             pGeom = RpAtomicGetGeometry(pAtomic);
@@ -99,11 +99,11 @@ void CClumpModelInfo::SetClump(RpClump *pClump)
         }
     }
 
-    m_pRwObject = (RwObject *)pClump;
+    m_pRwObject = (RwObject*)pClump;
 
     if (pClump)
     {
-        RpAtomic *pAtomic = Get2DEffectAtomic(pClump);
+        RpAtomic* pAtomic = Get2DEffectAtomic(pClump);
         if (pAtomic)
         {
             pGeom = RpAtomicGetGeometry(pAtomic);
@@ -112,7 +112,7 @@ void CClumpModelInfo::SetClump(RpClump *pClump)
         }
     }
 
-    CVisibilityPlugins::SetClumpModelInfo((RpClump *)m_pRwObject, this);
+    CVisibilityPlugins::SetClumpModelInfo((RpClump*)m_pRwObject, this);
 
     AddTexDictionaryRef();
     if (GetAnimFileIndex() != -1)
@@ -128,22 +128,22 @@ void CClumpModelInfo::SetClump(RpClump *pClump)
             return;
         }
 
-        RwFrame *pFrame;  // unused
+        RwFrame* pFrame; // unused
 
-        RpAtomic *pAtomic = GetFirstAtomic(pClump);
-        RpGeometry *pGeom = RpAtomicGetGeometry(pAtomic);
+        RpAtomic* pAtomic = GetFirstAtomic(pClump);
+        RpGeometry* pGeom = RpAtomicGetGeometry(pAtomic);
         RpGeometryGetMorphTarget(pGeom, 0)->boundingSphere.radius *= MI_SKINNED_BOUND_SPHERE_SCALE;
 
-        RpHAnimHierarchy *pHierarchy = GETANIMHIERARCHYFROMCLUMP(pClump);
+        RpHAnimHierarchy* pHierarchy = GETANIMHIERARCHYFROMCLUMP(pClump);
         RpClumpForAllAtomics(pClump, SetHierarchyForSkinAtomic, pHierarchy);
 
         pAtomic = GETATOMICFROMCLUMP(pClump);
-        RpSkin *pSkin = RpSkinGeometryGetSkin(RpAtomicGetGeometry(pAtomic));
+        RpSkin* pSkin = RpSkinGeometryGetSkin(RpAtomicGetGeometry(pAtomic));
         pGeom = RpAtomicGetGeometry(pAtomic);
         for (int32 i = 0; i < pGeom->numVertices; i++)
         {
             // the PC SDK's RpSkinGetVertexBoneWeights returns a const pointer
-            RwMatrixWeights *pW = (RwMatrixWeights *)&RpSkinGetVertexBoneWeights(pSkin)[i];
+            RwMatrixWeights* pW = (RwMatrixWeights*)&RpSkinGetVertexBoneWeights(pSkin)[i];
             // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #628).
             // Android sums the four with no parentheses, which cl reorders as w2, w0, w3, w1
             const float w = (pW->w0 + pW->w1 + pW->w2) + pW->w3;
@@ -157,33 +157,33 @@ void CClumpModelInfo::SetClump(RpClump *pClump)
     }
 }
 
-RwObject *CClumpModelInfo::CreateInstance(RwMatrix *pMatrix)
+RwObject* CClumpModelInfo::CreateInstance(RwMatrix* pMatrix)
 {
     if (m_pRwObject == NULL)
         return NULL;
 
-    RpClump *pClump = (RpClump *)CreateInstance();
-    RwFrame *pFrame = RpClumpGetFrame(pClump);
+    RpClump* pClump = (RpClump*)CreateInstance();
+    RwFrame* pFrame = RpClumpGetFrame(pClump);
     *RwFrameGetMatrix(pFrame) = *pMatrix;
 
-    return (RwObject *)pClump;
+    return (RwObject*)pClump;
 }
 
-RwObject *CClumpModelInfo::CreateInstance()
+RwObject* CClumpModelInfo::CreateInstance()
 {
     if (m_pRwObject == NULL)
         return NULL;
 
     AddRef();
 
-    RpClump *pClump = RpClumpClone((RpClump *)m_pRwObject);
+    RpClump* pClump = RpClumpClone((RpClump*)m_pRwObject);
 
     if (IsClumpSkinned(pClump) && !GetHasComplexHierarchy())
     {
-        RpHAnimHierarchy *pHierarchy = GETANIMHIERARCHYFROMCLUMP(pClump);
+        RpHAnimHierarchy* pHierarchy = GETANIMHIERARCHYFROMCLUMP(pClump);
         RpClumpForAllAtomics(pClump, SetHierarchyForSkinAtomic, pHierarchy);
 
-        RpHAnimAnimation *pAnim = RpAnimBlendCreateAnimationForHierarchy(pHierarchy);
+        RpHAnimAnimation* pAnim = RpAnimBlendCreateAnimationForHierarchy(pHierarchy);
 
         RtAnimInterpolatorSetCurrentAnim(pHierarchy->currentAnim, pAnim);
 
@@ -194,9 +194,9 @@ RwObject *CClumpModelInfo::CreateInstance()
     {
         RpAnimBlendClumpInit(pClump);
 
-        CAnimBlock *pAnimBlock = CAnimManager::GetAnimationBlock((int32)m_animFileIndex);
+        CAnimBlock* pAnimBlock = CAnimManager::GetAnimationBlock((int32)m_animFileIndex);
 
-        CAnimBlendHierarchy *pHier = CAnimManager::GetAnimation(GetHashKey(), pAnimBlock);
+        CAnimBlendHierarchy* pHier = CAnimManager::GetAnimation(GetHashKey(), pAnimBlock);
 
         if (pHier)
             CAnimManager::BlendAnimation(pClump, pHier, ABA_FLAG_ISLOOPED, 1.0f);
@@ -204,16 +204,16 @@ RwObject *CClumpModelInfo::CreateInstance()
 
     RemoveRef();
 
-    return (RwObject *)pClump;
+    return (RwObject*)pClump;
 }
 
-void CClumpModelInfo::SetAnimFile(const char *pName)
+void CClumpModelInfo::SetAnimFile(const char* pName)
 {
     if (!stricmp(pName, "null"))
         return;
 
     m_animFileIndex = (s_native) new char[strlen(pName) + 1];
-    strcpy((char *)m_animFileIndex, pName);
+    strcpy((char*)m_animFileIndex, pName);
 }
 
 void CClumpModelInfo::ConvertAnimFileIndex()
@@ -221,77 +221,76 @@ void CClumpModelInfo::ConvertAnimFileIndex()
     if (m_animFileIndex == -1)
         return;
 
-    int32 index = CAnimManager::GetAnimationBlockIndex((char *)m_animFileIndex);
+    int32 index = CAnimManager::GetAnimationBlockIndex((char*)m_animFileIndex);
 
-    delete[] (char *)m_animFileIndex;
+    delete[] (char*)m_animFileIndex;
     m_animFileIndex = index;
 }
 
-RpAtomic *CClumpModelInfo::SetAtomicRendererCB(RpAtomic *pAtomic, void *pData)
+RpAtomic* CClumpModelInfo::SetAtomicRendererCB(RpAtomic* pAtomic, void* pData)
 {
     CVisibilityPlugins::SetAtomicRenderCallback(pAtomic, (RpAtomicCallBackRender)pData);
 
     return pAtomic;
 }
 
-RwFrame *CClumpModelInfo::FindFrameFromNameCB(RwFrame *pFrame, void *pData)
+RwFrame* CClumpModelInfo::FindFrameFromNameCB(RwFrame* pFrame, void* pData)
 {
-    if (CGeneral::faststricmp(((RwObjectNameAssoc *)pData)->pName, GetFrameNodeName(pFrame)) == 0)
+    if (CGeneral::faststricmp(((RwObjectNameAssoc*)pData)->pName, GetFrameNodeName(pFrame)) == 0)
     {
-        ((RwObjectNameAssoc *)pData)->pObject = (RwObject *)pFrame;
+        ((RwObjectNameAssoc*)pData)->pObject = (RwObject*)pFrame;
         return NULL;
     }
 
     RwFrameForAllChildren(pFrame, FindFrameFromNameCB, pData);
-    if (((RwObjectNameAssoc *)pData)->pObject)
+    if (((RwObjectNameAssoc*)pData)->pObject)
         return NULL;
 
     return pFrame;
 }
 
-RwFrame *CClumpModelInfo::FindFrameFromNameWithoutIdCB(RwFrame *pFrame, void *pData)
+RwFrame* CClumpModelInfo::FindFrameFromNameWithoutIdCB(RwFrame* pFrame, void* pData)
 {
-    if (CVisibilityPlugins::GetFrameHierarchyId(pFrame) == 0 &&
-        CGeneral::faststricmp(((RwObjectNameAssoc *)pData)->pName, GetFrameNodeName(pFrame)) == 0)
+    if (CVisibilityPlugins::GetFrameHierarchyId(pFrame) == 0 && CGeneral::faststricmp(((RwObjectNameAssoc*)pData)->pName, GetFrameNodeName(pFrame)) == 0)
     {
-        ((RwObjectNameAssoc *)pData)->pObject = (RwObject *)pFrame;
+        ((RwObjectNameAssoc*)pData)->pObject = (RwObject*)pFrame;
         return NULL;
     }
 
     RwFrameForAllChildren(pFrame, FindFrameFromNameWithoutIdCB, pData);
-    if (((RwObjectNameAssoc *)pData)->pObject)
+    if (((RwObjectNameAssoc*)pData)->pObject)
         return NULL;
 
     return pFrame;
 }
 
-RwFrame *CClumpModelInfo::FindFrameFromIdCB(RwFrame *pFrame, void *pData)
+RwFrame* CClumpModelInfo::FindFrameFromIdCB(RwFrame* pFrame, void* pData)
 {
-    if (((RwObjectIdAssoc *)pData)->id == CVisibilityPlugins::GetFrameHierarchyId(pFrame))
+    if (((RwObjectIdAssoc*)pData)->id == CVisibilityPlugins::GetFrameHierarchyId(pFrame))
     {
-        ((RwObjectIdAssoc *)pData)->pObject = (RwObject *)pFrame;
+        ((RwObjectIdAssoc*)pData)->pObject = (RwObject*)pFrame;
         return NULL;
     }
 
     RwFrameForAllChildren(pFrame, FindFrameFromIdCB, pData);
-    if (((RwObjectIdAssoc *)pData)->pObject)
+    if (((RwObjectIdAssoc*)pData)->pObject)
         return NULL;
 
     return pFrame;
 }
 
-RwFrame *CClumpModelInfo::FillFrameArrayCB(RwFrame *pFrame, void *pData)
+RwFrame* CClumpModelInfo::FillFrameArrayCB(RwFrame* pFrame, void* pData)
 {
     s_native id = CVisibilityPlugins::GetFrameHierarchyId(pFrame);
     if (id > 0)
-        ((RwFrame **)pData)[id] = pFrame;
+        ((RwFrame**)pData)[id] = pFrame;
 
     RwFrameForAllChildren(pFrame, FillFrameArrayCB, pData);
 
     return pFrame;
 }
 
-RwFrame *CClumpModelInfo::GetFrameFromId(RpClump *pClump, int32 id)
+RwFrame* CClumpModelInfo::GetFrameFromId(RpClump* pClump, int32 id)
 {
     RwObjectIdAssoc assoc;
 
@@ -300,10 +299,10 @@ RwFrame *CClumpModelInfo::GetFrameFromId(RpClump *pClump, int32 id)
 
     RwFrameForAllChildren(RpClumpGetFrame(pClump), FindFrameFromIdCB, &assoc);
 
-    return (RwFrame *)assoc.pObject;
+    return (RwFrame*)assoc.pObject;
 }
 
-RwFrame *CClumpModelInfo::GetFrameFromName(RpClump *pClump, const char *pName)
+RwFrame* CClumpModelInfo::GetFrameFromName(RpClump* pClump, const char* pName)
 {
     RwObjectNameAssoc assoc;
 
@@ -312,15 +311,15 @@ RwFrame *CClumpModelInfo::GetFrameFromName(RpClump *pClump, const char *pName)
 
     RwFrameForAllChildren(RpClumpGetFrame(pClump), FindFrameFromNameCB, &assoc);
 
-    return (RwFrame *)assoc.pObject;
+    return (RwFrame*)assoc.pObject;
 }
 
-void CClumpModelInfo::FillFrameArray(RpClump *pClump, RwFrame **ppFrame)
+void CClumpModelInfo::FillFrameArray(RpClump* pClump, RwFrame** ppFrame)
 {
     RwFrameForAllChildren(RpClumpGetFrame(pClump), FillFrameArrayCB, ppFrame);
 }
 
-void CClumpModelInfo::SetFrameIds(RwObjectNameIdAssocation *pAssocArray)
+void CClumpModelInfo::SetFrameIds(RwObjectNameIdAssocation* pAssocArray)
 {
     int32 i;
 
@@ -333,10 +332,10 @@ void CClumpModelInfo::SetFrameIds(RwObjectNameIdAssocation *pAssocArray)
             nameAssoc.pObject = NULL;
             nameAssoc.pName = pAssocArray[i].pName;
 
-            RwFrameForAllChildren(RpClumpGetFrame((RpClump *)m_pRwObject), FindFrameFromNameWithoutIdCB, &nameAssoc);
+            RwFrameForAllChildren(RpClumpGetFrame((RpClump*)m_pRwObject), FindFrameFromNameWithoutIdCB, &nameAssoc);
 
             if (nameAssoc.pObject)
-                CVisibilityPlugins::SetFrameHierarchyId((RwFrame *)nameAssoc.pObject, pAssocArray[i].hierId);
+                CVisibilityPlugins::SetFrameHierarchyId((RwFrame*)nameAssoc.pObject, pAssocArray[i].hierId);
         }
     }
 }

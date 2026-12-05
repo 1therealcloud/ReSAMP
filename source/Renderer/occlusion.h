@@ -10,44 +10,98 @@ class CMatrix;
 // 0x12 bytes (AddOne's index * 18)
 class COccluder
 {
-    Int16 iCenterX;  // 0x0
-    Int16 iCenterY;  // 0x2
-    Int16 iCenterZ;  // 0x4
+    Int16 iCenterX; // 0x0
+    Int16 iCenterY; // 0x2
+    Int16 iCenterZ; // 0x4
     Int16 iLength;  // 0x6
-    Int16 iWidth;  // 0x8
+    Int16 iWidth;   // 0x8
     Int16 iHeight;  // 0xa
-    UInt8 iRotZ;  // 0xc
-    UInt8 iRotY;  // 0xd
-    UInt8 iRotX;  // 0xe
+    UInt8 iRotZ;    // 0xc
+    UInt8 iRotY;    // 0xd
+    UInt8 iRotX;    // 0xe
 
 public:
-    Int16 NextInList : 15;  // 0x10
+    Int16 NextInList : 15; // 0x10
     Int16 bDontStream : 1;
 
-    bool ProcessOneOccluder(CActiveOccluder *pActive);
-    bool ProcessLineSegment(Int32 Pnt1, Int32 Pnt2, CActiveOccluder *pActive);
+    bool ProcessOneOccluder(CActiveOccluder* pActive);
+    bool ProcessLineSegment(Int32 Pnt1, Int32 Pnt2, CActiveOccluder* pActive);
     bool NearCamera();
 
-    float GetCenterX() { return iCenterX / 4.0f; }
-    float GetCenterY() { return iCenterY / 4.0f; }
-    float GetCenterZ() { return iCenterZ / 4.0f; }
-    void SetCenterX(float Val) { iCenterX = Val * 4.0f; }
-    void SetCenterY(float Val) { iCenterY = Val * 4.0f; }
-    void SetCenterZ(float Val) { iCenterZ = Val * 4.0f; }
+    float GetCenterX()
+    {
+        return iCenterX / 4.0f;
+    }
+    float GetCenterY()
+    {
+        return iCenterY / 4.0f;
+    }
+    float GetCenterZ()
+    {
+        return iCenterZ / 4.0f;
+    }
+    void SetCenterX(float Val)
+    {
+        iCenterX = Val * 4.0f;
+    }
+    void SetCenterY(float Val)
+    {
+        iCenterY = Val * 4.0f;
+    }
+    void SetCenterZ(float Val)
+    {
+        iCenterZ = Val * 4.0f;
+    }
 
-    float GetLength() { return iLength / 4.0f; }
-    float GetWidth() { return iWidth / 4.0f; }
-    float GetHeight() { return iHeight / 4.0f; }
-    void SetLength(float Val) { iLength = Val * 4.0f; }
-    void SetWidth(float Val) { iWidth = Val * 4.0f; }
-    void SetHeight(float Val) { iHeight = Val * 4.0f; }
+    float GetLength()
+    {
+        return iLength / 4.0f;
+    }
+    float GetWidth()
+    {
+        return iWidth / 4.0f;
+    }
+    float GetHeight()
+    {
+        return iHeight / 4.0f;
+    }
+    void SetLength(float Val)
+    {
+        iLength = Val * 4.0f;
+    }
+    void SetWidth(float Val)
+    {
+        iWidth = Val * 4.0f;
+    }
+    void SetHeight(float Val)
+    {
+        iHeight = Val * 4.0f;
+    }
 
-    float GetRotX() { return iRotX * (TWOPI / 256.0f); }
-    float GetRotY() { return iRotY * (TWOPI / 256.0f); }
-    float GetRotZ() { return iRotZ * (TWOPI / 256.0f); }
-    void SetRotX(float Val) { iRotX = Val * (256.0f / TWOPI); }
-    void SetRotY(float Val) { iRotY = Val * (256.0f / TWOPI); }
-    void SetRotZ(float Val) { iRotZ = Val * (256.0f / TWOPI); }
+    float GetRotX()
+    {
+        return iRotX * (TWOPI / 256.0f);
+    }
+    float GetRotY()
+    {
+        return iRotY * (TWOPI / 256.0f);
+    }
+    float GetRotZ()
+    {
+        return iRotZ * (TWOPI / 256.0f);
+    }
+    void SetRotX(float Val)
+    {
+        iRotX = Val * (256.0f / TWOPI);
+    }
+    void SetRotY(float Val)
+    {
+        iRotY = Val * (256.0f / TWOPI);
+    }
+    void SetRotZ(float Val)
+    {
+        iRotZ = Val * (256.0f / TWOPI);
+    }
 };
 
 struct COcclusionLine
@@ -68,12 +122,12 @@ struct COcclusionLine
 class CActiveOccluder
 {
 public:
-    COcclusionLine Lines[MAX_ACTIVE_OCCLUDER_LINES];  // 0x0
-    Int16 DistToCam;  // 0x78
-    Int8 LinesUsed;  // 0x7a
-    Int8 FacesUsed;  // 0x7b
+    COcclusionLine Lines[MAX_ACTIVE_OCCLUDER_LINES]; // 0x0
+    Int16 DistToCam;                                 // 0x78
+    Int8 LinesUsed;                                  // 0x7a
+    Int8 FacesUsed;                                  // 0x7b
     CVector FaceNormals[MAX_ACTIVE_OCCLUDER_FACES];  // 0x7c
-    float FaceOffset[MAX_ACTIVE_OCCLUDER_FACES];  // 0xa0
+    float FaceOffset[MAX_ACTIVE_OCCLUDER_FACES];     // 0xa0
 
     bool IsPointWithinOcclusionArea(float PointX, float PointY, float Radius);
     bool IsPointBehindOccluder(CVector Pos, float Radius);
@@ -127,9 +181,8 @@ public:
 
     static void Init();
     static void AddOne(CMatrix);
-    static void AddOne(float X, float Y, float Z, float ArgWidth, float ArgLength, float ArgHeight, float ZRot,
-                       float YRot, float XRot, UInt32 Flags, bool bInterior);
+    static void AddOne(float X, float Y, float Z, float ArgWidth, float ArgLength, float ArgHeight, float ZRot, float YRot, float XRot, UInt32 Flags, bool bInterior);
     static void ProcessBeforeRendering();
-    static bool OccluderHidesBehind(CActiveOccluder *pTestOcc, CActiveOccluder *pHideOcc);
+    static bool OccluderHidesBehind(CActiveOccluder* pTestOcc, CActiveOccluder* pHideOcc);
     static bool IsPositionOccluded(CVector Pos, float Radius);
 };

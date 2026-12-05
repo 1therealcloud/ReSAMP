@@ -1,11 +1,9 @@
-#include <string.h>
 #include "AmmuNation.h"
-#include "../ScriptDraw.h"
+
 #include "../../Animation/RpAnimBlend.h"
 #include "../../Audio/AudioEngine.h"
 #include "../../Control/commands.h"
 #include "../../Control/entryexits.h"
-#include "../ScriptState.h"
 #include "../../Control/shopping.h"
 #include "../../Core/Camera.h"
 #include "../../Core/Pad.h"
@@ -37,6 +35,10 @@
 #include "../../Vehicles/Vehicle.h"
 #include "../../Weapons/WeaponInfo.h"
 #include "../../skeleton/skeleton.h"
+#include "../ScriptDraw.h"
+#include "../ScriptState.h"
+
+#include <string.h>
 
 // $2415, the clerk, and create_char's ped type
 #define AMMU_CLERK_MODEL 179
@@ -67,37 +69,36 @@ static const int32 Models[] = {346, 372, 352, 349, 342, 373, 353, 350, 347, 363,
 #define AMMU_NUM_MODELS ((int)(sizeof(Models) / sizeof(Models[0])))
 
 // the categories: $9617 GUN1 .. $9632 GUN8, each with the script's array size
-static const char *const GroupKeys[AMMU_NUM_GROUPS] = {"GUN1", "GUN2", "GUN3", "GUN4", "GUN5", "GUN8"};
+static const char* const GroupKeys[AMMU_NUM_GROUPS] = {"GUN1", "GUN2", "GUN3", "GUN4", "GUN5", "GUN8"};
 static const int GroupSizes[AMMU_NUM_GROUPS] = {3, 3, 2, 1, 2, 1};
 
-static CAmmuNation *pCounter;
+static CAmmuNation* pCounter;
 // INTMAN's 0@ and $1251
 static int IntManState;
 static int IntManArea;
 
-static void CopyLabel(char *pDest, const char *pSrc)
+static void CopyLabel(char* pDest, const char* pSrc)
 {
     strncpy(pDest, pSrc, 8);
     pDest[7] = '\0';
 }
 
 // create_menu, set_menu_column and the like turn "DUMMY" into an empty entry
-static void MenuLabel(char *pDest, const char *pSrc)
+static void MenuLabel(char* pDest, const char* pSrc)
 {
     pDest[0] = '\0';
     if (strcasecmp(pSrc, "DUMMY") != 0)
         strcpy(pDest, pSrc);
 }
 
-static void SetMenuColumn(int Menu, int Column, const char *pHeader, const char *const *pItems)
+static void SetMenuColumn(int Menu, int Column, const char* pHeader, const char* const* pItems)
 {
     char Header[10];
     char Items[AMMU_NUM_LABELS][10];
     MenuLabel(Header, pHeader);
     for (int i = 0; i < AMMU_NUM_LABELS; i++)
         MenuLabel(Items[i], pItems[i]);
-    CMenuSystem::InsertMenu(Menu, Column, Header, Items[0], Items[1], Items[2], Items[3], Items[4], Items[5], Items[6],
-                            Items[7], Items[8], Items[9], Items[10], Items[11]);
+    CMenuSystem::InsertMenu(Menu, Column, Header, Items[0], Items[1], Items[2], Items[3], Items[4], Items[5], Items[6], Items[7], Items[8], Items[9], Items[10], Items[11]);
 }
 
 static void SetMenuColumnWidth(int Menu, int Column, int Width)
@@ -107,7 +108,7 @@ static void SetMenuColumnWidth(int Menu, int Column, int Width)
     CMenuSystem::SetColumnWidth(Menu, Column, width);
 }
 
-static void SetMenuItemWithNumber(int Menu, int Column, int Row, const char *pKey, int Number)
+static void SetMenuItemWithNumber(int Menu, int Column, int Row, const char* pKey, int Number)
 {
     char Label[10];
     strcpy(Label, pKey);
@@ -115,18 +116,18 @@ static void SetMenuItemWithNumber(int Menu, int Column, int Row, const char *pKe
 }
 
 // SetCharCoordinates for a ped on foot
-static void SetCharCoordinates(CPed *pPed, CVector Pos, bool bWarpGang)
+static void SetCharCoordinates(CPed* pPed, CVector Pos, bool bWarpGang)
 {
     Pos.z += pPed->GetDistanceFromCentreOfMassToBaseOfModel();
     CScriptState::ClearSpaceForMissionEntity(Pos, pPed);
-    CPedGroup *pPedGroup = CPedGroups::GetPedsGroup(pPed);
+    CPedGroup* pPedGroup = CPedGroups::GetPedsGroup(pPed);
     if (pPedGroup && pPedGroup->GetGroupMembership()->IsLeader(pPed) && bWarpGang)
         pPedGroup->Teleport(Pos);
     else
         pPed->Teleport(Pos, false);
 }
 
-static void SetCharHeading(CPed *pPed, float fHeading)
+static void SetCharHeading(CPed* pPed, float fHeading)
 {
     if (fHeading < 0.0f)
         fHeading += 360.0f;
@@ -141,7 +142,7 @@ static void SetCharHeading(CPed *pPed, float fHeading)
 }
 
 // locate_char_on_foot_3d and locate_stopped_char_on_foot_3d
-static bool LocateCharOnFoot(CPed *pPed, const CVector &Target, float Width, float Depth, float Height, bool bStopped)
+static bool LocateCharOnFoot(CPed* pPed, const CVector& Target, float Width, float Depth, float Height, bool bStopped)
 {
     CVector CharPos;
     if (pPed->m_nPedFlags.bInVehicle && pPed->m_pMyVehicle)
@@ -152,16 +153,14 @@ static bool LocateCharOnFoot(CPed *pPed, const CVector &Target, float Width, flo
         return false;
     if (pPed->m_nPedFlags.bInVehicle)
         return false;
-    return CharPos.x >= Target.x - Width && CharPos.x <= Target.x + Width && CharPos.y >= Target.y - Depth &&
-           CharPos.y <= Target.y + Depth && CharPos.z >= Target.z - Height && CharPos.z <= Target.z + Height;
+    return CharPos.x >= Target.x - Width && CharPos.x <= Target.x + Width && CharPos.y >= Target.y - Depth && CharPos.y <= Target.y + Depth && CharPos.z >= Target.z - Height &&
+           CharPos.z <= Target.z + Height;
 }
 
-CAmmuNation::CAmmuNation()
-    : m_State(0), m_SubState(0), m_PlayerHeading(0.0f), m_ClerkHeading(0.0f), m_pClerk(NULL), m_pGun(NULL),
-      m_NumItems(0), m_CategoryMenu(0), m_bCategoryMenu(false), m_ItemMenu(0), m_bItemMenu(false), m_BuyMenu(0),
-      m_bBuyMenu(false), m_BoughtMenu(0), m_bBoughtMenu(false), m_NumCategories(0), m_Item(0), m_Price(0),
-      m_WeaponSlot(0), m_WeaponModel(0), m_AnimTime(0.0f), m_bNoMoneySaid(false), m_bRefusedSaid(false),
-      m_Timer32(0), m_Timer33(0), m_bCleanedUp(false)
+CAmmuNation::CAmmuNation() :
+    m_State(0), m_SubState(0), m_PlayerHeading(0.0f), m_ClerkHeading(0.0f), m_pClerk(NULL), m_pGun(NULL), m_NumItems(0), m_CategoryMenu(0), m_bCategoryMenu(false), m_ItemMenu(0),
+    m_bItemMenu(false), m_BuyMenu(0), m_bBuyMenu(false), m_BoughtMenu(0), m_bBoughtMenu(false), m_NumCategories(0), m_Item(0), m_Price(0), m_WeaponSlot(0), m_WeaponModel(0),
+    m_AnimTime(0.0f), m_bNoMoneySaid(false), m_bRefusedSaid(false), m_Timer32(0), m_Timer33(0), m_bCleanedUp(false)
 {
     m_ShopName[0] = '\0';
     m_Category[0] = '\0';
@@ -213,27 +212,25 @@ bool CAmmuNation::IsClerkDead() const
 {
     if (m_pClerk == NULL)
         return true;
-    return m_pClerk->GetPedState() == PED_DEAD || m_pClerk->GetPedState() == PED_DIE ||
-           m_pClerk->GetPedState() == PED_DIE_BY_STEALTH;
+    return m_pClerk->GetPedState() == PED_DEAD || m_pClerk->GetPedState() == PED_DIE || m_pClerk->GetPedState() == PED_DIE_BY_STEALTH;
 }
 
 // task_play_anim_non_interruptable clerk name WEAPONS 1000.0 loop 0 0 !loop -1
-void CAmmuNation::PlayClerkAnim(const char *pAnimName, bool bLoop)
+void CAmmuNation::PlayClerkAnim(const char* pAnimName, bool bLoop)
 {
     int32 flags = ABA_FLAG_ISPARTIAL;
     if (bLoop)
         flags |= ABA_FLAG_ISLOOPED | ABA_FLAG_ISFINISHAUTOREMOVE;
     const bool bRunInSequence = CTaskSequences::ms_iActiveSequence >= 0;
-    CTask *pTask =
-        new CTaskSimpleRunNamedAnim(pAnimName, "WEAPONS", flags, 1000.0f, -1, true, bRunInSequence, false, false);
+    CTask* pTask = new CTaskSimpleRunNamedAnim(pAnimName, "WEAPONS", flags, 1000.0f, -1, true, bRunInSequence, false, false);
     GivePedTask(m_pClerk, pTask, COMMAND_TASK_PLAY_ANIM_NON_INTERRUPTABLE);
     m_AnimTime = 0.0f;
 }
 
 // is_char_playing_anim then get_char_anim_current_time
-void CAmmuNation::UpdateClerkAnimTime(const char *pAnimName)
+void CAmmuNation::UpdateClerkAnimTime(const char* pAnimName)
 {
-    CAnimBlendAssociation *pAnim = RpAnimBlendClumpGetAssociation((RpClump *)m_pClerk->m_pRwObject, pAnimName);
+    CAnimBlendAssociation* pAnim = RpAnimBlendClumpGetAssociation((RpClump*)m_pClerk->m_pRwObject, pAnimName);
     if (pAnim)
         m_AnimTime = pAnim->GetCurrentTime() / pAnim->GetTotalTime();
 }
@@ -246,7 +243,7 @@ void CAmmuNation::ClerkSay(int Phrase)
 
 void CAmmuNation::ClearPrints()
 {
-    static const char *const Keys[] = {"AMMUA", "SHOPNO", "AMMUC", "AMMUD"};
+    static const char* const Keys[] = {"AMMUA", "SHOPNO", "AMMUC", "AMMUD"};
     for (int i = 0; i < 4; i++)
         CMessages::ClearThisPrint(TheText.Get(Keys[i]));
 }
@@ -264,22 +261,22 @@ void CAmmuNation::SetMinigameInProgress(bool bOn)
 // set_current_char_weapon player 0
 void CAmmuNation::DisarmPlayer()
 {
-    CPed *pPlayerPed = CWorld::Players[0].pPed;
+    CPed* pPlayerPed = CWorld::Players[0].pPed;
     if (pPlayerPed)
         pPlayerPed->GetPlayerData()->m_nChosenWeapon = WEAPONSLOT_TYPE_UNARMED;
 }
 
 // create_object at the clerk
-CObject *CAmmuNation::CreateGun()
+CObject* CAmmuNation::CreateGun()
 {
     if (!CStreaming::HasModelLoaded(m_WeaponModel))
     {
         CStreaming::RequestModel(m_WeaponModel, STRFLAG_MISSION_REQUIRED | STRFLAG_FORCE_LOAD);
         CStreaming::LoadAllRequestedModels(false);
     }
-    CBaseModelInfo *pModel = CModelInfo::GetModelInfo(m_WeaponModel);
+    CBaseModelInfo* pModel = CModelInfo::GetModelInfo(m_WeaponModel);
     pModel->SetAlpha(255);
-    CObject *pObject = CObject::Create(m_WeaponModel, false);
+    CObject* pObject = CObject::Create(m_WeaponModel, false);
     if (pObject == NULL)
         return NULL;
     pObject->ObjectCreatedBy = MISSION_BRAIN_OBJECT;
@@ -300,7 +297,7 @@ void CAmmuNation::DeleteGun()
 {
     if (m_pGun == NULL)
         return;
-    CObject *pObject = m_pGun;
+    CObject* pObject = m_pGun;
     CLEAR_REFERENCE(m_pGun);
     m_pGun = NULL;
     CWorld::Remove(pObject);
@@ -314,7 +311,7 @@ void CAmmuNation::PickUpGun()
     if (m_pGun == NULL)
         return;
     CVector Offset(0.0f, 0.0f, 0.0f);
-    CTask *pTask = new CTaskSimpleHoldEntity(m_pGun, &Offset, 6, 16, ANIM_STD_NUM, ANIM_STD_PED, false);
+    CTask* pTask = new CTaskSimpleHoldEntity(m_pGun, &Offset, 6, 16, ANIM_STD_NUM, ANIM_STD_PED, false);
     m_pClerk->GetPedIntelligence()->AddTaskSecondaryPartialAnim(pTask);
     const int iVacantSlot = CPedScriptedTaskRecord::GetVacantSlot();
     CPedScriptedTaskRecord::ms_scriptedTasks[iVacantSlot].Set(m_pClerk, COMMAND_TASK_PICK_UP_OBJECT, pTask);
@@ -345,7 +342,7 @@ int CAmmuNation::CreateMenu(float x, float y, float ColumnSize, int NumColumns, 
     return CMenuSystem::CreateNewMenu(MENU_TYPE_STANDARD, Title, x, y, ColumnSize, NumColumns, bInput, true, 1);
 }
 
-void CAmmuNation::DeleteMenu(int &Menu, bool &bShown)
+void CAmmuNation::DeleteMenu(int& Menu, bool& bShown)
 {
     if (!bShown)
         return;
@@ -383,12 +380,10 @@ void CAmmuNation::ShowBuyMenu()
         return;
     m_BuyMenu = CreateMenu(29.0f, 95.0f, 93.0f, 2, false);
     CMenuSystem::SetColumnOrientation(m_BuyMenu, 0, 1);
-    const char *const Column0[AMMU_NUM_LABELS] = {m_ItemName, "DUMMY", "DUMMY", "DUMMY", "DUMMY", "DUMMY",
-                                                  "DUMMY",    "DUMMY", "DUMMY", "DUMMY", "DUMMY", "DUMMY"};
+    const char* const Column0[AMMU_NUM_LABELS] = {m_ItemName, "DUMMY", "DUMMY", "DUMMY", "DUMMY", "DUMMY", "DUMMY", "DUMMY", "DUMMY", "DUMMY", "DUMMY", "DUMMY"};
     SetMenuColumn(m_BuyMenu, 0, "WEAPON", Column0);
     CMenuSystem::SetColumnOrientation(m_BuyMenu, 1, 0);
-    const char *const Column1[AMMU_NUM_LABELS] = {"DUMMY", "DUMMY", "DUMMY", "DUMMY", "DUMMY", "DUMMY",
-                                                  "DUMMY", "DUMMY", "DUMMY", "DUMMY", "DUMMY", "DUMMY"};
+    const char* const Column1[AMMU_NUM_LABELS] = {"DUMMY", "DUMMY", "DUMMY", "DUMMY", "DUMMY", "DUMMY", "DUMMY", "DUMMY", "DUMMY", "DUMMY", "DUMMY", "DUMMY"};
     SetMenuColumn(m_BuyMenu, 1, "COST", Column1);
     SetMenuItemWithNumber(m_BuyMenu, 1, 0, "DOLLAR", m_Price);
     SetMenuColumnWidth(m_BuyMenu, 0, 140);
@@ -438,7 +433,7 @@ void CAmmuNation::CleanUp()
     CStreaming::SetMissionDoesntRequireModel(AMMU_CLERK_MODEL);
     if (m_pClerk)
     {
-        CPed *pClerk = m_pClerk;
+        CPed* pClerk = m_pClerk;
         CLEAR_REFERENCE(m_pClerk);
         m_pClerk = NULL;
         CScriptState::RemoveThisPed(pClerk);
@@ -455,41 +450,41 @@ void CAmmuNation::SetLiftAnims()
     float OffsetX, OffsetY, OffsetZ;
     switch (m_WeaponModel)
     {
-    case 349:
-    case 351:
-    case 355:
-    case 356:
-    case 358:
-    case 357:
-    case 350:
-        strcpy(m_LiftAnim, "SHP_2H_LIFT");
-        strcpy(m_LiftEndAnim, "SHP_2H_LIFT_END");
-        OffsetX = 0.231f;
-        OffsetY = 0.636f;
-        OffsetZ = 1.053f;
-        break;
-    case 346:
-    case 347:
-    case 348:
-    case 352:
-    case 353:
-    case 363:
-    case 372:
-        strcpy(m_LiftAnim, "SHP_1H_LIFT");
-        strcpy(m_LiftEndAnim, "SHP_1H_LIFT_END");
-        OffsetX = 0.108f;
-        OffsetY = 0.654f;
-        OffsetZ = 1.053f;
-        break;
-    case AMMU_ARMOUR_MODEL:
-        strcpy(m_LiftAnim, "SHP_AR_LIFT");
-        strcpy(m_LiftEndAnim, "SHP_AR_LIFT_END");
-        OffsetX = 0.175f;
-        OffsetY = 0.676f;
-        OffsetZ = 1.5f;
-        break;
-    default:
-        return;
+        case 349:
+        case 351:
+        case 355:
+        case 356:
+        case 358:
+        case 357:
+        case 350:
+            strcpy(m_LiftAnim, "SHP_2H_LIFT");
+            strcpy(m_LiftEndAnim, "SHP_2H_LIFT_END");
+            OffsetX = 0.231f;
+            OffsetY = 0.636f;
+            OffsetZ = 1.053f;
+            break;
+        case 346:
+        case 347:
+        case 348:
+        case 352:
+        case 353:
+        case 363:
+        case 372:
+            strcpy(m_LiftAnim, "SHP_1H_LIFT");
+            strcpy(m_LiftEndAnim, "SHP_1H_LIFT_END");
+            OffsetX = 0.108f;
+            OffsetY = 0.654f;
+            OffsetZ = 1.053f;
+            break;
+        case AMMU_ARMOUR_MODEL:
+            strcpy(m_LiftAnim, "SHP_AR_LIFT");
+            strcpy(m_LiftEndAnim, "SHP_AR_LIFT_END");
+            OffsetX = 0.175f;
+            OffsetY = 0.676f;
+            OffsetZ = 1.5f;
+            break;
+        default:
+            return;
     }
     m_GunPos = m_ClerkPos + CVector(OffsetX, OffsetY, OffsetZ);
 }
@@ -498,30 +493,30 @@ void CAmmuNation::SetReturnAnims()
 {
     switch (m_WeaponModel)
     {
-    case 349:
-    case 351:
-    case 355:
-    case 356:
-    case 358:
-    case 357:
-    case 350:
-        strcpy(m_ReturnStartAnim, "SHP_2H_RET_S");
-        strcpy(m_ReturnAnim, "SHP_2H_RET");
-        break;
-    case 346:
-    case 347:
-    case 348:
-    case 352:
-    case 353:
-    case 363:
-    case 372:
-        strcpy(m_ReturnStartAnim, "SHP_1H_RET_S");
-        strcpy(m_ReturnAnim, "SHP_1H_RET");
-        break;
-    case AMMU_ARMOUR_MODEL:
-        strcpy(m_ReturnStartAnim, "SHP_AR_RET_S");
-        strcpy(m_ReturnAnim, "SHP_AR_RET");
-        break;
+        case 349:
+        case 351:
+        case 355:
+        case 356:
+        case 358:
+        case 357:
+        case 350:
+            strcpy(m_ReturnStartAnim, "SHP_2H_RET_S");
+            strcpy(m_ReturnAnim, "SHP_2H_RET");
+            break;
+        case 346:
+        case 347:
+        case 348:
+        case 352:
+        case 353:
+        case 363:
+        case 372:
+            strcpy(m_ReturnStartAnim, "SHP_1H_RET_S");
+            strcpy(m_ReturnAnim, "SHP_1H_RET");
+            break;
+        case AMMU_ARMOUR_MODEL:
+            strcpy(m_ReturnStartAnim, "SHP_AR_RET_S");
+            strcpy(m_ReturnAnim, "SHP_AR_RET");
+            break;
     }
 }
 
@@ -537,33 +532,33 @@ void CAmmuNation::BuildCategories()
         int Group;
         switch (Item)
         {
-        case 22:
-        case 23:
-        case 24:
-            Group = 0;
-            break;
-        case 25:
-        case 26:
-        case 27:
-            Group = 1;
-            break;
-        case 28:
-        case 32:
-            Group = 2;
-            break;
-        case 29:
-            Group = 3;
-            break;
-        case 30:
-        case 31:
-            Group = 4;
-            break;
-        case AMMU_ITEM_ARMOUR:
-            Group = 5;
-            break;
-        default:
-            // 16, 33, 34 and 39 aren't sold at the counter
-            continue;
+            case 22:
+            case 23:
+            case 24:
+                Group = 0;
+                break;
+            case 25:
+            case 26:
+            case 27:
+                Group = 1;
+                break;
+            case 28:
+            case 32:
+                Group = 2;
+                break;
+            case 29:
+                Group = 3;
+                break;
+            case 30:
+            case 31:
+                Group = 4;
+                break;
+            case AMMU_ITEM_ARMOUR:
+                Group = 5;
+                break;
+            default:
+                // 16, 33, 34 and 39 aren't sold at the counter
+                continue;
         }
         // the script's arrays would overrun into the next ones
         if (m_GroupCount[Group] < GroupSizes[Group])
@@ -587,7 +582,7 @@ void CAmmuNation::ShowCategoryMenu()
     const float y = FrontEndMenuManager.m_PrefsLanguage == 2 ? 165.0f : 145.0f;
     m_CategoryMenu = CreateMenu(29.0f, y, 186.0f, 1, true);
     CMenuSystem::SetColumnOrientation(m_CategoryMenu, 0, 1);
-    const char *Rows[AMMU_NUM_LABELS];
+    const char* Rows[AMMU_NUM_LABELS];
     for (int i = 0; i < AMMU_NUM_LABELS; i++)
         Rows[i] = m_Labels[i];
     SetMenuColumn(m_CategoryMenu, 0, "DUMMY", Rows);
@@ -616,7 +611,7 @@ void CAmmuNation::ShowItemMenu()
     const float y = FrontEndMenuManager.m_PrefsLanguage == 2 ? 165.0f : 145.0f;
     m_ItemMenu = CreateMenu(29.0f, y, 186.0f, 1, true);
     CMenuSystem::SetColumnOrientation(m_ItemMenu, 0, 1);
-    const char *Rows[AMMU_NUM_LABELS];
+    const char* Rows[AMMU_NUM_LABELS];
     for (int i = 0; i < AMMU_NUM_LABELS; i++)
         Rows[i] = m_Labels[i];
     SetMenuColumn(m_ItemMenu, 0, "DUMMY", Rows);
@@ -630,8 +625,8 @@ bool CAmmuNation::Process()
 
 bool CAmmuNation::ProcessCounter()
 {
-    CPlayerInfo &Player = CWorld::Players[0];
-    CPed *pPlayerPed = Player.pPed;
+    CPlayerInfo& Player = CWorld::Players[0];
+    CPed* pPlayerPed = Player.pPed;
 
     if (Player.PlayerState != CPlayerInfo::PLAYERSTATE_PLAYING || pPlayerPed == NULL || m_LoadedShop[0] == '\0')
     {
@@ -664,15 +659,14 @@ bool CAmmuNation::ProcessCounter()
         CStats::bShowUpdateStats = FALSE;
 
         // create_char 19 clerk at the counter
-        CPed *pPed;
+        CPed* pPed;
         if (AMMU_CLERK_PEDTYPE == PEDTYPE_COP)
             pPed = new CCopPed(COPTYPE_NORMAL);
         else if (AMMU_CLERK_PEDTYPE == PEDTYPE_MEDIC || AMMU_CLERK_PEDTYPE == PEDTYPE_FIRE)
             pPed = new CEmergencyPed(AMMU_CLERK_PEDTYPE, AMMU_CLERK_MODEL);
         else
             pPed = new CCivilianPed((ePedType)AMMU_CLERK_PEDTYPE, AMMU_CLERK_MODEL);
-        pPed->GetPedIntelligence()->AddTaskDefault(
-            new CTaskSimpleStandStill(SCRIPT_STAND_STILL_FOREVER, true, false, 8.0f), false);
+        pPed->GetPedIntelligence()->AddTaskDefault(new CTaskSimpleStandStill(SCRIPT_STAND_STILL_FOREVER, true, false, 8.0f), false);
         pPed->SetCharCreatedBy(MISSION_CHAR);
         pPed->m_nPedFlags.bAllowMedicsToReviveMe = false;
         CVector Pos = m_ClerkPos;
@@ -683,7 +677,7 @@ bool CAmmuNation::ProcessCounter()
         CWorld::Add(pPed);
         CPopulation::ms_nTotalMissionPeds++;
         m_pClerk = pPed;
-        REGISTER_REFERENCE(m_pClerk, (CEntity **)&m_pClerk);
+        REGISTER_REFERENCE(m_pClerk, (CEntity**)&m_pClerk);
 
         SetCharHeading(m_pClerk, m_ClerkHeading);
         m_pClerk->m_nPhysicalFlags.bOnlyDamagedByPlayer = true;
@@ -695,8 +689,7 @@ bool CAmmuNation::ProcessCounter()
 
         // set_char_decision_maker clerk 65542: the script thing index of decision maker 6
         int iDecisionMaker = AMMU_CLERK_DECISION_MAKER & 0xFFFF;
-        if (CDecisionMakerTypes::ScriptReferenceIndex[iDecisionMaker] != (AMMU_CLERK_DECISION_MAKER >> 16) ||
-            !CDecisionMakerTypes::m_bIsActive[iDecisionMaker])
+        if (CDecisionMakerTypes::ScriptReferenceIndex[iDecisionMaker] != (AMMU_CLERK_DECISION_MAKER >> 16) || !CDecisionMakerTypes::m_bIsActive[iDecisionMaker])
             iDecisionMaker = -1;
         m_pClerk->GetPedIntelligence()->SetPedDecisionMakerType(iDecisionMaker);
 
@@ -722,15 +715,13 @@ bool CAmmuNation::ProcessCounter()
             m_SubState = 1;
         }
 
-        if (LocateCharOnFoot(pPlayerPed, m_CounterPos, 1.0f, 1.0f, 4.0f, true) &&
-            ((CPlayerPed *)pPlayerPed)->CanPlayerStartMission())
+        if (LocateCharOnFoot(pPlayerPed, m_CounterPos, 1.0f, 1.0f, 4.0f, true) && ((CPlayerPed*)pPlayerPed)->CanPlayerStartMission())
         {
             m_SubState = 0;
             m_State = 3;
         }
         // the locate's highlight, by this brain and the command's offset
-        CScriptState::HighlightImportantArea((u_native)this + 2429, m_CounterPos.x - 1.0f, m_CounterPos.y - 1.0f,
-                                            m_CounterPos.x + 1.0f, m_CounterPos.y + 1.0f, m_CounterPos.z);
+        CScriptState::HighlightImportantArea((u_native)this + 2429, m_CounterPos.x - 1.0f, m_CounterPos.y - 1.0f, m_CounterPos.x + 1.0f, m_CounterPos.y + 1.0f, m_CounterPos.z);
     }
 
     if (m_State == 3)
@@ -872,7 +863,7 @@ bool CAmmuNation::ProcessCounter()
             m_Price = CShopping::GetPrice(m_Item);
             if (m_Item != AMMU_ITEM_ARMOUR)
             {
-                CWeaponInfo *pInfo = CWeaponInfo::GetWeaponInfo((eWeaponType)m_Item, 1);
+                CWeaponInfo* pInfo = CWeaponInfo::GetWeaponInfo((eWeaponType)m_Item, 1);
                 m_WeaponSlot = pInfo->m_nWeaponSlot;
                 m_WeaponModel = pInfo->GetModelId();
             }
@@ -893,11 +884,11 @@ bool CAmmuNation::ProcessCounter()
 
         if (m_SubState == 4)
         {
-            CObject *pGun = CreateGun();
+            CObject* pGun = CreateGun();
             DeleteGun();
             m_pGun = pGun;
             if (m_pGun)
-                REGISTER_REFERENCE(m_pGun, (CEntity **)&m_pGun);
+                REGISTER_REFERENCE(m_pGun, (CEntity**)&m_pGun);
             SetLiftAnims();
             SetReturnAnims();
             PickUpGun();
@@ -930,7 +921,7 @@ bool CAmmuNation::ProcessCounter()
                 if (m_Item != AMMU_ITEM_ARMOUR)
                 {
                     // get_char_weapon_in_slot player slot + 1: another gun in the slot is swapped out
-                    const CWeapon &Weapon = pPlayerPed->m_WeaponSlots[m_WeaponSlot];
+                    const CWeapon& Weapon = pPlayerPed->m_WeaponSlots[m_WeaponSlot];
                     if (Weapon.m_eWeaponType != m_Item && Weapon.m_nAmmoTotal > 0)
                         CScriptDraw::PrintNow("AMMUA", 5000, 1);
                 }
@@ -1079,12 +1070,10 @@ bool CAmmuNation::ProcessCounter()
             {
                 m_BoughtMenu = CreateMenu(29.0f, 20.0f, 93.0f, 2, false);
                 CMenuSystem::SetColumnOrientation(m_BoughtMenu, 0, 1);
-                const char *const Column0[AMMU_NUM_LABELS] = {"BOUGHT", "DUMMY", "DUMMY", "DUMMY", "DUMMY", "DUMMY",
-                                                              "DUMMY",  "DUMMY", "DUMMY", "DUMMY", "DUMMY", "DUMMY"};
+                const char* const Column0[AMMU_NUM_LABELS] = {"BOUGHT", "DUMMY", "DUMMY", "DUMMY", "DUMMY", "DUMMY", "DUMMY", "DUMMY", "DUMMY", "DUMMY", "DUMMY", "DUMMY"};
                 SetMenuColumn(m_BoughtMenu, 0, "WEAPON", Column0);
                 CMenuSystem::SetColumnOrientation(m_BoughtMenu, 1, 0);
-                const char *const Column1[AMMU_NUM_LABELS] = {"DUMMY", "DUMMY", "DUMMY", "DUMMY", "DUMMY", "DUMMY",
-                                                              "DUMMY", "DUMMY", "DUMMY", "DUMMY", "DUMMY", "DUMMY"};
+                const char* const Column1[AMMU_NUM_LABELS] = {"DUMMY", "DUMMY", "DUMMY", "DUMMY", "DUMMY", "DUMMY", "DUMMY", "DUMMY", "DUMMY", "DUMMY", "DUMMY", "DUMMY"};
                 SetMenuColumn(m_BoughtMenu, 1, "COST", Column1);
                 SetMenuItemWithNumber(m_BoughtMenu, 1, 0, "DOLLAR", m_Price);
                 SetMenuColumnWidth(m_BoughtMenu, 0, 140);
@@ -1109,8 +1098,8 @@ bool CAmmuNation::ProcessCounter()
 
 void CAmmuNation::Update()
 {
-    CPlayerInfo &Player = CWorld::Players[0];
-    CPed *pPlayerPed = Player.pPed;
+    CPlayerInfo& Player = CWorld::Players[0];
+    CPed* pPlayerPed = Player.pPed;
 
     // INTMAN: get_char_area_visible and get_name_of_entry_exit_char_used, while the player plays
     if (Player.PlayerState == CPlayerInfo::PLAYERSTATE_PLAYING && pPlayerPed)
@@ -1118,12 +1107,11 @@ void CAmmuNation::Update()
         const int Area = pPlayerPed->GetAreaCode();
         if (IntManState == 0)
         {
-            const char *pTitle = pPlayerPed->m_pLastEntryExit ? pPlayerPed->m_pLastEntryExit->cTitle : "";
+            const char* pTitle = pPlayerPed->m_pLastEntryExit ? pPlayerPed->m_pLastEntryExit->cTitle : "";
             if (Area != 0 && pTitle[0] != '\0')
             {
                 IntManArea = Area;
-                if (strncmp(pTitle, "AMMUN", 5) == 0 && pTitle[5] >= '1' && pTitle[5] <= '5' && pTitle[6] == '\0' &&
-                    pCounter == NULL)
+                if (strncmp(pTitle, "AMMUN", 5) == 0 && pTitle[5] >= '1' && pTitle[5] <= '5' && pTitle[6] == '\0' && pCounter == NULL)
                 {
                     pCounter = new CAmmuNation();
                     IntManState = 1;

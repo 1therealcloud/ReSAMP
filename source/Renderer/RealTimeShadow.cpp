@@ -1,17 +1,19 @@
 #include "RealTimeShadow.h"
-#include "color.h"
-#include "Shadows.h"
+
 #include "../Core/Camera.h"
 #include "../Core/Physical.h"
 #include "../Core/TimeCycle.h"
 #include "../Core/World.h"
+#include "../Effects/fx.h"
 #include "../Maths/Maths.h"
 #include "../Peds/Ped.h"
 #include "../Peds/PedIntelligence.h"
-#include "../Effects/fx.h"
 #include "../RwStuff/handy.h"
 #include "../Vehicles/Vehicle.h"
 #include "../Weapons/Weapon.h"
+#include "Shadows.h"
+#include "color.h"
+
 #include <stdlib.h>
 
 CRealTimeShadowManager g_realTimeShadowMan;
@@ -34,7 +36,7 @@ CShadowCamera::~CShadowCamera()
     Destroy();
 }
 
-RwCamera *CShadowCamera::Create(RwInt32 res)
+RwCamera* CShadowCamera::Create(RwInt32 res)
 {
     const int size = 1 << res;
 
@@ -44,7 +46,7 @@ RwCamera *CShadowCamera::Create(RwInt32 res)
         RwCameraSetFrame(m_pShadowCamera, RwFrameCreate());
         if (RwCameraGetFrame(m_pShadowCamera))
         {
-            RwRaster *raster;
+            RwRaster* raster;
             raster = RwRasterCreate(size, size, 0, rwRASTERTYPECAMERATEXTURE);
 
             // libGTASA's Destroy(); return NULL; is a line-0 row (copies merged): one per failure, in the four-line gaps
@@ -80,14 +82,14 @@ void CShadowCamera::Destroy()
 {
     if (m_pShadowCamera)
     {
-        RwFrame *frame = RwCameraGetFrame(m_pShadowCamera);
+        RwFrame* frame = RwCameraGetFrame(m_pShadowCamera);
         if (frame)
         {
             RwCameraSetFrame(m_pShadowCamera, NULL);
             RwFrameDestroy(frame);
         }
 
-        RwRaster *raster = RwCameraGetRaster(m_pShadowCamera);
+        RwRaster* raster = RwCameraGetRaster(m_pShadowCamera);
         if (raster)
         {
             RwCameraSetRaster(m_pShadowCamera, NULL);
@@ -108,21 +110,21 @@ void CShadowCamera::Destroy()
 
 void CShadowCamera::ReInitRasters()
 {
-    RwRaster *pRaster = RwCameraGetRaster(m_pShadowCamera);
+    RwRaster* pRaster = RwCameraGetRaster(m_pShadowCamera);
 
     int32 size = RwRasterGetWidth(pRaster);
 
     RwCameraSetRaster(m_pShadowCamera, NULL);
     RwRasterDestroy(pRaster);
 
-    RwRaster *pNewRaster;
+    RwRaster* pNewRaster;
     pNewRaster = RwRasterCreate(size, size, 0, rwRASTERTYPECAMERATEXTURE);
 
     RwCameraSetRaster(m_pShadowCamera, pNewRaster);
     RwTextureSetRaster(m_pShadowTexture, pNewRaster);
 }
 
-RwCamera *CShadowCamera::SetFrustum(RwReal objectRadius)
+RwCamera* CShadowCamera::SetFrustum(RwReal objectRadius)
 {
     RwCameraSetFarClipPlane(m_pShadowCamera, 2.0f * objectRadius);
     RwCameraSetNearClipPlane(m_pShadowCamera, objectRadius * 0.001f);
@@ -136,12 +138,12 @@ RwCamera *CShadowCamera::SetFrustum(RwReal objectRadius)
     return m_pShadowCamera;
 }
 
-RwCamera *CShadowCamera::SetLight(RpLight *light)
+RwCamera* CShadowCamera::SetLight(RpLight* light)
 {
-    RwFrame *camFrame = RwCameraGetFrame(m_pShadowCamera);
-    RwFrame *lightFrame = RpLightGetFrame(light);
-    RwMatrix *camMatrix = RwFrameGetMatrix(camFrame);
-    RwMatrix *lightMatrix = RwFrameGetMatrix(lightFrame);
+    RwFrame* camFrame = RwCameraGetFrame(m_pShadowCamera);
+    RwFrame* lightFrame = RpLightGetFrame(light);
+    RwMatrix* camMatrix = RwFrameGetMatrix(camFrame);
+    RwMatrix* lightMatrix = RwFrameGetMatrix(lightFrame);
 
     camMatrix->right = lightMatrix->right;
     camMatrix->up = lightMatrix->up;
@@ -153,14 +155,14 @@ RwCamera *CShadowCamera::SetLight(RpLight *light)
     return m_pShadowCamera;
 }
 
-RwCamera *CShadowCamera::SetCenter(RwV3d *center)
+RwCamera* CShadowCamera::SetCenter(RwV3d* center)
 {
-    RwFrame *camFrame = RwCameraGetFrame(m_pShadowCamera);
-    RwMatrix *camMatrix = RwFrameGetMatrix(camFrame);
+    RwFrame* camFrame = RwCameraGetFrame(m_pShadowCamera);
+    RwMatrix* camMatrix = RwFrameGetMatrix(camFrame);
 
     // the original's DWARF declares camPos (RealTimeShadow.cpp:203, no location), and its line table has the copy's
     // `=` at 205:13, `*camPos = *center;`'s column; Android writes camMatrix->pos twice, which swaps two registers here
-    RwV3d *camPos = &camMatrix->pos;
+    RwV3d* camPos = &camMatrix->pos;
     *camPos = *center;
     RwV3dIncrementScaled(camPos, &camMatrix->at, -0.5f * RwCameraGetFarClipPlane(m_pShadowCamera));
 
@@ -171,7 +173,7 @@ RwCamera *CShadowCamera::SetCenter(RwV3d *center)
     return m_pShadowCamera;
 }
 
-static RpAtomic *ShCamStdClumpRenderCB(RpAtomic *pAtomic, void *pData)
+static RpAtomic* ShCamStdClumpRenderCB(RpAtomic* pAtomic, void* pData)
 {
     RpAtomicCallBackRender pOldCB = RpAtomicGetRenderCallBack(pAtomic);
     RpAtomicSetRenderCallBack(pAtomic, AtomicDefaultRenderCallBack);
@@ -181,7 +183,7 @@ static RpAtomic *ShCamStdClumpRenderCB(RpAtomic *pAtomic, void *pData)
     return pAtomic;
 }
 
-RwCamera *CShadowCamera::Update(RpClump *pClump)
+RwCamera* CShadowCamera::Update(RpClump* pClump)
 {
     // RV: libGTASA declares bgColor as a CRGBA (DWARF line 259, in mobile's Update(RpClump *, bool, CPed *); Android's
     // CRGBA bgColor(255, 255, 255, 0)); declared so, it calls PC's out-of-line CRGBA::CRGBA(r, g, b, a) (7170c0), and
@@ -196,13 +198,12 @@ RwCamera *CShadowCamera::Update(RpClump *pClump)
 
     if (RwCameraBeginUpdate(m_pShadowCamera))
     {
-        RpGeometry *pGeometry = RpAtomicGetGeometry(GetFirstAtomic(pClump));
+        RpGeometry* pGeometry = RpAtomicGetGeometry(GetFirstAtomic(pClump));
 
         RwUInt32 flags, oldFlags;
         flags = oldFlags = RpGeometryGetFlags(pGeometry);
 
-        flags &= ~(rpGEOMETRYTEXTURED | rpGEOMETRYPRELIT | rpGEOMETRYLIGHT | rpGEOMETRYMODULATEMATERIALCOLOR |
-                   rpGEOMETRYTEXTURED2);
+        flags &= ~(rpGEOMETRYTEXTURED | rpGEOMETRYPRELIT | rpGEOMETRYLIGHT | rpGEOMETRYMODULATEMATERIALCOLOR | rpGEOMETRYTEXTURED2);
 
         RpGeometrySetFlags(pGeometry, flags);
 
@@ -218,7 +219,7 @@ RwCamera *CShadowCamera::Update(RpClump *pClump)
     return m_pShadowCamera;
 }
 
-RwCamera *CShadowCamera::Update(RpAtomic *pAtomic)
+RwCamera* CShadowCamera::Update(RpAtomic* pAtomic)
 {
     // RV: as the RpClump overload's bgColor (here DWARF line 356): PC's function makes no call to CRGBA::CRGBA (7170c0)
     RwRGBA bgColor;
@@ -231,12 +232,11 @@ RwCamera *CShadowCamera::Update(RpAtomic *pAtomic)
 
     if (RwCameraBeginUpdate(m_pShadowCamera))
     {
-        RpGeometry *pGeometry = RpAtomicGetGeometry(pAtomic);
+        RpGeometry* pGeometry = RpAtomicGetGeometry(pAtomic);
 
         RwUInt32 flags, oldFlags;
         flags = oldFlags = RpGeometryGetFlags(pGeometry);
-        flags &= ~(rpGEOMETRYTEXTURED | rpGEOMETRYPRELIT | rpGEOMETRYNORMALS | rpGEOMETRYLIGHT |
-                   rpGEOMETRYMODULATEMATERIALCOLOR | rpGEOMETRYTEXTURED2);
+        flags &= ~(rpGEOMETRYTEXTURED | rpGEOMETRYPRELIT | rpGEOMETRYNORMALS | rpGEOMETRYLIGHT | rpGEOMETRYMODULATEMATERIALCOLOR | rpGEOMETRYTEXTURED2);
 
         RpGeometrySetFlags(pGeometry, flags);
 
@@ -257,7 +257,7 @@ RwCamera *CShadowCamera::Update(RpAtomic *pAtomic)
 
 void CShadowCamera::InvertRaster()
 {
-    RwRaster *camRas = RwCameraGetRaster(m_pShadowCamera);
+    RwRaster* camRas = RwCameraGetRaster(m_pShadowCamera);
     RwReal crw = (RwReal)RwRasterGetWidth(camRas);
     RwReal crh = (RwReal)RwRasterGetHeight(camRas);
 
@@ -288,34 +288,34 @@ void CShadowCamera::InvertRaster()
     RwIm2DVertexSetRecipCameraZ(&vx[3], recipZ);
     RwIm2DVertexSetIntRGBA(&vx[3], 255, 255, 255, 255);
 
-    RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void *)FALSE);
-    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, (void *)NULL);
-    RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void *)TRUE);
-    RwRenderStateSet(rwRENDERSTATESRCBLEND, (void *)rwBLENDINVDESTCOLOR);
-    RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void *)rwBLENDZERO);
+    RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void*)FALSE);
+    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, (void*)NULL);
+    RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void*)TRUE);
+    RwRenderStateSet(rwRENDERSTATESRCBLEND, (void*)rwBLENDINVDESTCOLOR);
+    RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void*)rwBLENDZERO);
 
     RwIm2DRenderPrimitive_BUGFIX(rwPRIMTYPETRISTRIP, vx, 4);
 
-    RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void *)TRUE);
-    RwRenderStateSet(rwRENDERSTATESRCBLEND, (void *)rwBLENDSRCALPHA);
-    RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void *)rwBLENDINVSRCALPHA);
+    RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void*)TRUE);
+    RwRenderStateSet(rwRENDERSTATESRCBLEND, (void*)rwBLENDSRCALPHA);
+    RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void*)rwBLENDINVSRCALPHA);
 }
 
 // PC's differs from Android's: the two colours are statics (8d5218, 8d521c), the step is (end - start) / Height added
 // each line, the lines stop short of Height and the right end is at Width - 1
-RwRaster *CShadowCamera::MakeGradientRaster()
+RwRaster* CShadowCamera::MakeGradientRaster()
 {
     if (!m_pShadowCamera)
         return NULL;
 
     RwIm2DVertex vertex[2];
-    RwIm2DVertex *v0 = &vertex[0];
-    RwIm2DVertex *v1 = &vertex[1];
+    RwIm2DVertex* v0 = &vertex[0];
+    RwIm2DVertex* v1 = &vertex[1];
 
     const float RecipCamZ = 1.0f / RwCameraGetNearClipPlane(m_pShadowCamera);
     const float VertZ = RwIm2DGetNearScreenZ();
 
-    RwRaster *pRaster = GetRwRenderRaster();
+    RwRaster* pRaster = GetRwRenderRaster();
     const int Width = RwRasterGetWidth(pRaster);
     const int Height = RwRasterGetHeight(pRaster);
 
@@ -324,12 +324,12 @@ RwRaster *CShadowCamera::MakeGradientRaster()
 
     if (RwCameraBeginUpdate(m_pShadowCamera))
     {
-        RwRenderStateSet(rwRENDERSTATETEXTURERASTER, (void *)NULL);
-        RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void *)FALSE);
-        RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void *)FALSE);
-        RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void *)rwBLENDZERO);
-        RwRenderStateSet(rwRENDERSTATESRCBLEND, (void *)rwBLENDINVDESTCOLOR);
-        RwRenderStateSet(rwRENDERSTATESHADEMODE, (void *)rwSHADEMODEFLAT);
+        RwRenderStateSet(rwRENDERSTATETEXTURERASTER, (void*)NULL);
+        RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void*)FALSE);
+        RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void*)FALSE);
+        RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void*)rwBLENDZERO);
+        RwRenderStateSet(rwRENDERSTATESRCBLEND, (void*)rwBLENDINVDESTCOLOR);
+        RwRenderStateSet(rwRENDERSTATESHADEMODE, (void*)rwSHADEMODEFLAT);
 
         static int startColor = 128;
         static int endColor = 64;
@@ -359,10 +359,10 @@ RwRaster *CShadowCamera::MakeGradientRaster()
             currColor += stepColor;
         }
 
-        RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void *)TRUE);
-        RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void *)rwBLENDINVSRCALPHA);
-        RwRenderStateSet(rwRENDERSTATESRCBLEND, (void *)rwBLENDSRCALPHA);
-        RwRenderStateSet(rwRENDERSTATESHADEMODE, (void *)rwSHADEMODEGOURAUD);
+        RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void*)TRUE);
+        RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void*)rwBLENDINVSRCALPHA);
+        RwRenderStateSet(rwRENDERSTATESRCBLEND, (void*)rwBLENDSRCALPHA);
+        RwRenderStateSet(rwRENDERSTATESHADEMODE, (void*)rwSHADEMODEGOURAUD);
 
         RwCameraEndUpdate(m_pShadowCamera);
     }
@@ -372,14 +372,14 @@ RwRaster *CShadowCamera::MakeGradientRaster()
 
 void CShadowCamera::ApplyAlphaMapToRaster()
 {
-    RwRaster *pRaster = GetRwRenderRaster();
+    RwRaster* pRaster = GetRwRenderRaster();
 
     if (pRaster)
     {
         int32 x = RwRasterGetWidth(pRaster);
         int32 y = RwRasterGetHeight(pRaster);
 
-        RwImage *pImage = RwImageCreate(x, y, 32);
+        RwImage* pImage = RwImageCreate(x, y, 32);
         if (pImage)
         {
             RwImageAllocatePixels(pImage);
@@ -393,7 +393,7 @@ void CShadowCamera::ApplyAlphaMapToRaster()
     }
 }
 
-RwRaster *CShadowCamera::ShadowRasterRender(RwV2d *_vx)
+RwRaster* CShadowCamera::ShadowRasterRender(RwV2d* _vx)
 {
     RwV2d vx[2];
     vx[0].x = 0.83f;
@@ -407,37 +407,35 @@ RwRaster *CShadowCamera::ShadowRasterRender(RwV2d *_vx)
         vx[1] = _vx[1];
     }
 
-    RwCamera *camera = RwCameraGetCurrentCamera();
+    RwCamera* camera = RwCameraGetCurrentCamera();
 
-    RwRaster *camRas = RwCameraGetRaster(camera);
+    RwRaster* camRas = RwCameraGetRaster(camera);
     RwReal crw = (RwReal)RwRasterGetWidth(camRas);
     RwReal crh = (RwReal)RwRasterGetHeight(camRas);
 
     RwReal recipCamZ = 1.0f / RwCameraGetNearClipPlane(camera);
 
-    RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void *)rwBLENDZERO);
-    RwRenderStateSet(rwRENDERSTATESRCBLEND, (void *)rwBLENDONE);
-    RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, (void *)rwFILTERLINEAR);
-    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, (void *)GetRwRenderRaster());
+    RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void*)rwBLENDZERO);
+    RwRenderStateSet(rwRENDERSTATESRCBLEND, (void*)rwBLENDONE);
+    RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, (void*)rwFILTERLINEAR);
+    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, (void*)GetRwRenderRaster());
 
     // the products are the call's arguments, over three lines: libGTASA has two on each of 551 and 552 (13 columns
     // apart) and RwIm2DGetNearScreenZ() on 553, where Android's four `*=` statements would put them on four lines
-    Im2DRenderQuad(vx[0].x * crw, vx[0].y * crh,
-                   vx[1].x * crw, vx[1].y * crh,
-                   RwIm2DGetNearScreenZ(), recipCamZ, 0.0f);
+    Im2DRenderQuad(vx[0].x * crw, vx[0].y * crh, vx[1].x * crw, vx[1].y * crh, RwIm2DGetNearScreenZ(), recipCamZ, 0.0f);
 
-    RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void *)rwBLENDINVSRCALPHA);
-    RwRenderStateSet(rwRENDERSTATESRCBLEND, (void *)rwBLENDSRCALPHA);
+    RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void*)rwBLENDINVSRCALPHA);
+    RwRenderStateSet(rwRENDERSTATESRCBLEND, (void*)rwBLENDSRCALPHA);
 
     return camRas;
 }
 
-RwRaster *CShadowCamera::GetRwRenderRaster()
+RwRaster* CShadowCamera::GetRwRenderRaster()
 {
     return RwCameraGetRaster(m_pShadowCamera);
 }
 
-RwTexture *CShadowCamera::GetRwRenderTexture()
+RwTexture* CShadowCamera::GetRwRenderTexture()
 {
     return m_pShadowTexture;
 }
@@ -445,12 +443,12 @@ RwTexture *CShadowCamera::GetRwRenderTexture()
 // Android's name; 0.0f there, D3D9's half texel here. cl reads it from .rdata (872670) rather than folding it
 const float TEXELOFFSET = 0.5f;
 
-RwRaster *CShadowCamera::RasterResample(RwRaster *pSourceRaster)
+RwRaster* CShadowCamera::RasterResample(RwRaster* pSourceRaster)
 {
     if (!m_pShadowCamera)
         return NULL;
 
-    RwRaster *destRaster = GetRwRenderRaster();
+    RwRaster* destRaster = GetRwRenderRaster();
 
     float size = (float)RwRasterGetWidth(destRaster);
     float uvOffset = TEXELOFFSET / size;
@@ -458,17 +456,17 @@ RwRaster *CShadowCamera::RasterResample(RwRaster *pSourceRaster)
 
     if (RwCameraBeginUpdate(m_pShadowCamera))
     {
-        RwRenderStateSet(rwRENDERSTATESRCBLEND, (void *)rwBLENDONE);
-        RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void *)rwBLENDZERO);
-        RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void *)FALSE);
-        RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, (void *)rwFILTERLINEAR);
-        RwRenderStateSet(rwRENDERSTATETEXTURERASTER, (void *)pSourceRaster);
+        RwRenderStateSet(rwRENDERSTATESRCBLEND, (void*)rwBLENDONE);
+        RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void*)rwBLENDZERO);
+        RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void*)FALSE);
+        RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, (void*)rwFILTERLINEAR);
+        RwRenderStateSet(rwRENDERSTATETEXTURERASTER, (void*)pSourceRaster);
 
         Im2DRenderQuad(0.0f, 0.0f, size, size, RwIm2DGetNearScreenZ(), recipCamZ, uvOffset);
 
-        RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void *)TRUE);
-        RwRenderStateSet(rwRENDERSTATESRCBLEND, (void *)rwBLENDSRCALPHA);
-        RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void *)rwBLENDINVSRCALPHA);
+        RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void*)TRUE);
+        RwRenderStateSet(rwRENDERSTATESRCBLEND, (void*)rwBLENDSRCALPHA);
+        RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void*)rwBLENDINVSRCALPHA);
 
         RwCameraEndUpdate(m_pShadowCamera);
     }
@@ -476,12 +474,12 @@ RwRaster *CShadowCamera::RasterResample(RwRaster *pSourceRaster)
     return destRaster;
 }
 
-RwRaster *CShadowCamera::RasterBlur(RwRaster *pSourceRaster, int numPass)
+RwRaster* CShadowCamera::RasterBlur(RwRaster* pSourceRaster, int numPass)
 {
     if (m_pShadowCamera == NULL)
         return NULL;
 
-    RwRaster *destRaster = RwCameraGetRaster(m_pShadowCamera);
+    RwRaster* destRaster = RwCameraGetRaster(m_pShadowCamera);
     float size = (float)RwRasterGetWidth(pSourceRaster);
     float texel = 1.0f / size;
     float recipCamZ = 1.0f / RwCameraGetNearClipPlane(m_pShadowCamera);
@@ -494,13 +492,13 @@ RwRaster *CShadowCamera::RasterBlur(RwRaster *pSourceRaster, int numPass)
         {
             if (i == 0)
             {
-                RwRenderStateSet(rwRENDERSTATESRCBLEND, (void *)rwBLENDONE);
-                RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void *)rwBLENDZERO);
-                RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void *)FALSE);
-                RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, (void *)rwFILTERLINEAR);
+                RwRenderStateSet(rwRENDERSTATESRCBLEND, (void*)rwBLENDONE);
+                RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void*)rwBLENDZERO);
+                RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void*)FALSE);
+                RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, (void*)rwFILTERLINEAR);
             }
 
-            RwRenderStateSet(rwRENDERSTATETEXTURERASTER, (void *)pSourceRaster);
+            RwRenderStateSet(rwRENDERSTATETEXTURERASTER, (void*)pSourceRaster);
 
             Im2DRenderQuad(0.0f, 0.0f, size, size, RwIm2DGetNearScreenZ(), recipCamZ, (TEXELOFFSET + 0.5f) * texel);
 
@@ -511,15 +509,15 @@ RwRaster *CShadowCamera::RasterBlur(RwRaster *pSourceRaster, int numPass)
 
         if (RwCameraBeginUpdate(m_pShadowCamera))
         {
-            RwRenderStateSet(rwRENDERSTATETEXTURERASTER, (void *)destRaster);
+            RwRenderStateSet(rwRENDERSTATETEXTURERASTER, (void*)destRaster);
 
             Im2DRenderQuad(0.0f, 0.0f, size, size, RwIm2DGetNearScreenZ(), recipCamZ, (TEXELOFFSET - 0.5f) * texel);
 
             if (i == numPass - 1)
             {
-                RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void *)TRUE);
-                RwRenderStateSet(rwRENDERSTATESRCBLEND, (void *)rwBLENDSRCALPHA);
-                RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void *)rwBLENDINVSRCALPHA);
+                RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void*)TRUE);
+                RwRenderStateSet(rwRENDERSTATESRCBLEND, (void*)rwBLENDSRCALPHA);
+                RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void*)rwBLENDINVSRCALPHA);
             }
 
             RwCameraEndUpdate(m_pShadowCamera);
@@ -531,10 +529,10 @@ RwRaster *CShadowCamera::RasterBlur(RwRaster *pSourceRaster, int numPass)
     return pSourceRaster;
 }
 
-RwRaster *CShadowCamera::RasterGradient(RwRaster *pSourceRaster)
+RwRaster* CShadowCamera::RasterGradient(RwRaster* pSourceRaster)
 {
-    RwRaster *shadowRaster = pSourceRaster;
-    RwRaster *gradientRaster = GetRwRenderRaster();
+    RwRaster* shadowRaster = pSourceRaster;
+    RwRaster* gradientRaster = GetRwRenderRaster();
 
     float size = (float)RwRasterGetWidth(pSourceRaster);
     float recipCamZ = 1.0f / RwCameraGetNearClipPlane(m_pShadowCamera);
@@ -543,17 +541,17 @@ RwRaster *CShadowCamera::RasterGradient(RwRaster *pSourceRaster)
 
     if (RwCameraBeginUpdate(m_pShadowCamera))
     {
-        RwRenderStateSet(rwRENDERSTATESRCBLEND, (void *)rwBLENDZERO);
-        RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void *)rwBLENDSRCCOLOR);
-        RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void *)FALSE);
-        RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, (void *)rwFILTERLINEAR);
-        RwRenderStateSet(rwRENDERSTATETEXTURERASTER, (void *)gradientRaster);
+        RwRenderStateSet(rwRENDERSTATESRCBLEND, (void*)rwBLENDZERO);
+        RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void*)rwBLENDSRCCOLOR);
+        RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void*)FALSE);
+        RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, (void*)rwFILTERLINEAR);
+        RwRenderStateSet(rwRENDERSTATETEXTURERASTER, (void*)gradientRaster);
 
         Im2DRenderQuad(0.0f, 0.0f, size, size, RwIm2DGetNearScreenZ(), recipCamZ, 0.0f);
 
-        RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void *)TRUE);
-        RwRenderStateSet(rwRENDERSTATESRCBLEND, (void *)rwBLENDSRCALPHA);
-        RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void *)rwBLENDINVSRCALPHA);
+        RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void*)TRUE);
+        RwRenderStateSet(rwRENDERSTATESRCBLEND, (void*)rwBLENDSRCALPHA);
+        RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void*)rwBLENDINVSRCALPHA);
 
         RwCameraEndUpdate(m_pShadowCamera);
     }
@@ -565,9 +563,9 @@ RwRaster *CShadowCamera::RasterGradient(RwRaster *pSourceRaster)
 
 // From the binary: Android's has another shape, four quads drawn with no camera update, which faults here as nothing's being rendered to.
 // Each vertex is set in full (position, depth, colour, then its 1/z), and the indices only after them
-RwRaster *CShadowCamera::DrawOutlineBorder(const RwRGBA &color)
+RwRaster* CShadowCamera::DrawOutlineBorder(const RwRGBA& color)
 {
-    RwRaster *pRaster = RwCameraGetRaster(m_pShadowCamera);
+    RwRaster* pRaster = RwCameraGetRaster(m_pShadowCamera);
     const float size = (float)RwRasterGetWidth(pRaster) - 1.0f;
     const float screenZ = RwIm2DGetNearScreenZ();
     const float recipCamZ = 1.0f / RwCameraGetNearClipPlane(m_pShadowCamera);
@@ -602,14 +600,14 @@ RwRaster *CShadowCamera::DrawOutlineBorder(const RwRGBA &color)
 
     if (RwCameraBeginUpdate(m_pShadowCamera))
     {
-        RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void *)FALSE);
-        RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void *)FALSE);
-        RwRenderStateSet(rwRENDERSTATETEXTURERASTER, (void *)NULL);
+        RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void*)FALSE);
+        RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void*)FALSE);
+        RwRenderStateSet(rwRENDERSTATETEXTURERASTER, (void*)NULL);
 
         RwIm2DRenderIndexedPrimitive_BUGFIX(rwPRIMTYPEPOLYLINE, verts, 4, indices, 5);
 
-        RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void *)TRUE);
-        RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void *)TRUE);
+        RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void*)TRUE);
+        RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void*)TRUE);
 
         RwCameraEndUpdate(m_pShadowCamera);
     }
@@ -670,10 +668,10 @@ bool CRealTimeShadow::Create(bool bResampleRaster, int NumBlurPass, bool bGradie
     return true;
 }
 
-bool CRealTimeShadow::SetShadowedObject(CPhysical *pPhysical)
+bool CRealTimeShadow::SetShadowedObject(CPhysical* pPhysical)
 {
     m_pPhysical = pPhysical;
-    RwObject *pShadowedObject = pPhysical->GetRwObject();
+    RwObject* pShadowedObject = pPhysical->GetRwObject();
 
     if (pShadowedObject == NULL)
         return false;
@@ -688,26 +686,24 @@ bool CRealTimeShadow::SetShadowedObject(CPhysical *pPhysical)
 
     switch (m_rpObjectType)
     {
-    case rpCLUMP:
-    {
-        RpClump *pClump = (RpClump *)pShadowedObject;
-        RpClumpGetBoundingSphere(pClump, &m_ClumpBoundingSphere, true);
+        case rpCLUMP:
+        {
+            RpClump* pClump = (RpClump*)pShadowedObject;
+            RpClumpGetBoundingSphere(pClump, &m_ClumpBoundingSphere, true);
 
-        m_ClumpWorldBoundingSphere.radius = m_ClumpBoundingSphere.radius;
-        RwV3dTransformPoints(&m_ClumpWorldBoundingSphere.center, &m_ClumpBoundingSphere.center, 1,
-                             RwFrameGetMatrix(RpClumpGetFrame(pClump)));
-    }
-    break;
-    case rpATOMIC:
-    {
-        RpAtomic *pAtomic = (RpAtomic *)pShadowedObject;
-        m_ClumpBoundingSphere = *RpAtomicGetBoundingSphere(pAtomic);
+            m_ClumpWorldBoundingSphere.radius = m_ClumpBoundingSphere.radius;
+            RwV3dTransformPoints(&m_ClumpWorldBoundingSphere.center, &m_ClumpBoundingSphere.center, 1, RwFrameGetMatrix(RpClumpGetFrame(pClump)));
+        }
+        break;
+        case rpATOMIC:
+        {
+            RpAtomic* pAtomic = (RpAtomic*)pShadowedObject;
+            m_ClumpBoundingSphere = *RpAtomicGetBoundingSphere(pAtomic);
 
-        m_ClumpWorldBoundingSphere.radius = m_ClumpBoundingSphere.radius;
-        RwV3dTransformPoints(&m_ClumpWorldBoundingSphere.center, &m_ClumpBoundingSphere.center, 1,
-                             RwFrameGetMatrix(RpAtomicGetFrame(pAtomic)));
-    }
-    break;
+            m_ClumpWorldBoundingSphere.radius = m_ClumpBoundingSphere.radius;
+            RwV3dTransformPoints(&m_ClumpWorldBoundingSphere.center, &m_ClumpBoundingSphere.center, 1, RwFrameGetMatrix(RpAtomicGetFrame(pAtomic)));
+        }
+        break;
     }
 
     m_ShadowCamera.SetFrustum(1.1f * m_ClumpBoundingSphere.radius);
@@ -716,12 +712,12 @@ bool CRealTimeShadow::SetShadowedObject(CPhysical *pPhysical)
     return true;
 }
 
-RwFrame *CRealTimeShadow::SetLightProperties(float Azimuth, float Elevation, bool bUpdateCamera)
+RwFrame* CRealTimeShadow::SetLightProperties(float Azimuth, float Elevation, bool bUpdateCamera)
 {
     const RwV3d Xaxis = {1.0f, 0.0f, 0.0f};
     const RwV3d Yaxis = {0.0f, 1.0f, 0.0f};
 
-    RwFrame *pFrame = RpLightGetFrame(m_pDirectionalLight);
+    RwFrame* pFrame = RpLightGetFrame(m_pDirectionalLight);
     if (!pFrame)
         return NULL;
 
@@ -744,7 +740,7 @@ void CRealTimeShadow::Destroy()
 
     if (m_pDirectionalLight)
     {
-        RwFrame *frame = RpLightGetFrame(m_pDirectionalLight);
+        RwFrame* frame = RpLightGetFrame(m_pDirectionalLight);
         RpLightSetFrame(m_pDirectionalLight, NULL);
         RwFrameDestroy(frame);
         RpLightDestroy(m_pDirectionalLight);
@@ -752,46 +748,46 @@ void CRealTimeShadow::Destroy()
     }
 }
 
-CShadowCamera *CRealTimeShadow::GetShadowCamera()
+CShadowCamera* CRealTimeShadow::GetShadowCamera()
 {
     return &m_ShadowCamera;
 }
 
-RwTexture *CRealTimeShadow::Update()
+RwTexture* CRealTimeShadow::Update()
 {
     switch (m_rpObjectType)
     {
-    case rpCLUMP:
-    {
-        RpAtomic *pAtomic = (RpAtomic *)m_pPhysical->GetRwObject();
-        RwFrame *frame = RpAtomicGetFrame(pAtomic);
-        RwMatrix *matrix = RwFrameGetMatrix(frame);
-        RwV3dTransformPoints(&m_ClumpWorldBoundingSphere.center, &m_ClumpBoundingSphere.center, 1, matrix);
-    }
-    break;
-    case rpATOMIC:
-    {
-        RpAtomic *pAtomic = (RpAtomic *)m_pPhysical->GetRwObject();
-        RwFrame *frame = RpAtomicGetFrame(pAtomic);
-        RwMatrix *matrix = RwFrameGetMatrix(frame);
-        RwV3dTransformPoints(&m_ClumpWorldBoundingSphere.center, &m_ClumpBoundingSphere.center, 1, matrix);
-    }
-    break;
+        case rpCLUMP:
+        {
+            RpAtomic* pAtomic = (RpAtomic*)m_pPhysical->GetRwObject();
+            RwFrame* frame = RpAtomicGetFrame(pAtomic);
+            RwMatrix* matrix = RwFrameGetMatrix(frame);
+            RwV3dTransformPoints(&m_ClumpWorldBoundingSphere.center, &m_ClumpBoundingSphere.center, 1, matrix);
+        }
+        break;
+        case rpATOMIC:
+        {
+            RpAtomic* pAtomic = (RpAtomic*)m_pPhysical->GetRwObject();
+            RwFrame* frame = RpAtomicGetFrame(pAtomic);
+            RwMatrix* matrix = RwFrameGetMatrix(frame);
+            RwV3dTransformPoints(&m_ClumpWorldBoundingSphere.center, &m_ClumpBoundingSphere.center, 1, matrix);
+        }
+        break;
     }
 
     m_ShadowCamera.SetCenter(&m_ClumpWorldBoundingSphere.center);
 
     switch (m_rpObjectType)
     {
-    case rpCLUMP:
-        m_ShadowCamera.Update((RpClump *)m_pPhysical->GetRwObject());
-        break;
-    case rpATOMIC:
-        m_ShadowCamera.Update((RpAtomic *)m_pPhysical->GetRwObject());
-        break;
+        case rpCLUMP:
+            m_ShadowCamera.Update((RpClump*)m_pPhysical->GetRwObject());
+            break;
+        case rpATOMIC:
+            m_ShadowCamera.Update((RpAtomic*)m_pPhysical->GetRwObject());
+            break;
     }
 
-    RwRaster *shadowRaster = m_ShadowCamera.GetRwRenderRaster();
+    RwRaster* shadowRaster = m_ShadowCamera.GetRwRenderRaster();
 
     if (m_bAAResample)
         shadowRaster = m_ResampleCamera.RasterResample(shadowRaster);
@@ -805,7 +801,7 @@ RwTexture *CRealTimeShadow::Update()
     return GetShadowRwTexture();
 }
 
-RwTexture *CRealTimeShadow::GetShadowRwTexture()
+RwTexture* CRealTimeShadow::GetShadowRwTexture()
 {
     if (m_bAAResample)
         return m_ResampleCamera.GetRwRenderTexture();
@@ -813,7 +809,7 @@ RwTexture *CRealTimeShadow::GetShadowRwTexture()
     return m_ShadowCamera.GetRwRenderTexture();
 }
 
-void CRealTimeShadow::DrawBorderAroundTexture(const RwRGBA &borderColor)
+void CRealTimeShadow::DrawBorderAroundTexture(const RwRGBA& borderColor)
 {
     if (m_bAAResample)
         m_ResampleCamera.DrawOutlineBorder(borderColor);
@@ -890,9 +886,7 @@ CRealTimeShadowManager::CRealTimeShadowManager()
     }
 }
 
-CRealTimeShadowManager::~CRealTimeShadowManager()
-{
-}
+CRealTimeShadowManager::~CRealTimeShadowManager() {}
 
 void CRealTimeShadowManager::Init()
 {
@@ -941,15 +935,12 @@ void CRealTimeShadowManager::Update()
         if (m_pRealTimeShadows[i]->m_pPhysical)
         {
             if (m_pRealTimeShadows[i]->m_usedThisFrame)
-                m_pRealTimeShadows[i]->m_fadeVal =
-                    m_pRealTimeShadows[i]->m_fadeVal + REALTIME_SHADOW_FADE_STEP < REALTIME_SHADOW_FADE_MAX
-                        ? m_pRealTimeShadows[i]->m_fadeVal + REALTIME_SHADOW_FADE_STEP
-                        : REALTIME_SHADOW_FADE_MAX;
+                m_pRealTimeShadows[i]->m_fadeVal = m_pRealTimeShadows[i]->m_fadeVal + REALTIME_SHADOW_FADE_STEP < REALTIME_SHADOW_FADE_MAX
+                                                       ? m_pRealTimeShadows[i]->m_fadeVal + REALTIME_SHADOW_FADE_STEP
+                                                       : REALTIME_SHADOW_FADE_MAX;
             else
                 m_pRealTimeShadows[i]->m_fadeVal =
-                    m_pRealTimeShadows[i]->m_fadeVal - REALTIME_SHADOW_FADE_STEP > 0
-                        ? m_pRealTimeShadows[i]->m_fadeVal - REALTIME_SHADOW_FADE_STEP
-                        : 0;
+                    m_pRealTimeShadows[i]->m_fadeVal - REALTIME_SHADOW_FADE_STEP > 0 ? m_pRealTimeShadows[i]->m_fadeVal - REALTIME_SHADOW_FADE_STEP : 0;
 
             if (m_pRealTimeShadows[i]->m_fadeVal == 0)
             {
@@ -958,12 +949,9 @@ void CRealTimeShadowManager::Update()
             else
             {
                 m_pRealTimeShadows[i]->Update();
-                CShadows::StoreRealTimeShadow(m_pRealTimeShadows[i]->m_pPhysical,
-                                              CTimeCycle::m_fShadowDisplacementX[CTimeCycle::m_CurrentStoredValue],
-                                              CTimeCycle::m_fShadowDisplacementY[CTimeCycle::m_CurrentStoredValue],
-                                              CTimeCycle::m_fShadowFrontX[CTimeCycle::m_CurrentStoredValue],
-                                              CTimeCycle::m_fShadowFrontY[CTimeCycle::m_CurrentStoredValue],
-                                              CTimeCycle::m_fShadowSideX[CTimeCycle::m_CurrentStoredValue],
+                CShadows::StoreRealTimeShadow(m_pRealTimeShadows[i]->m_pPhysical, CTimeCycle::m_fShadowDisplacementX[CTimeCycle::m_CurrentStoredValue],
+                                              CTimeCycle::m_fShadowDisplacementY[CTimeCycle::m_CurrentStoredValue], CTimeCycle::m_fShadowFrontX[CTimeCycle::m_CurrentStoredValue],
+                                              CTimeCycle::m_fShadowFrontY[CTimeCycle::m_CurrentStoredValue], CTimeCycle::m_fShadowSideX[CTimeCycle::m_CurrentStoredValue],
                                               CTimeCycle::m_fShadowSideY[CTimeCycle::m_CurrentStoredValue]);
             }
         }
@@ -989,11 +977,11 @@ void CRealTimeShadowManager::ReInit()
     m_IPCameraGradient.MakeGradientRaster();
 }
 
-void CRealTimeShadowManager::DoShadowThisFrame(CPhysical *pPhysical)
+void CRealTimeShadowManager::DoShadowThisFrame(CPhysical* pPhysical)
 {
     bool8 isPlayer = false;
     if (pPhysical->GetIsTypePed())
-        isPlayer = ((CPed *)pPhysical)->GetPedType() == PEDTYPE_PLAYER1;
+        isPlayer = ((CPed*)pPhysical)->GetPedType() == PEDTYPE_PLAYER1;
 
     if (g_fx.GetFxQuality() == FX_QUALITY_VERY_HIGH || (g_fx.GetFxQuality() == FX_QUALITY_HIGH && isPlayer))
     {
@@ -1004,18 +992,18 @@ void CRealTimeShadowManager::DoShadowThisFrame(CPhysical *pPhysical)
     }
 }
 
-CRealTimeShadow *CRealTimeShadowManager::GetRealTimeShadow(CPhysical *pPhysical)
+CRealTimeShadow* CRealTimeShadowManager::GetRealTimeShadow(CPhysical* pPhysical)
 {
-    CRealTimeShadow *pRealTimeShadow = NULL;
+    CRealTimeShadow* pRealTimeShadow = NULL;
     bool8 shadowsAllowed = true;
     bool8 isPlayer = false;
     if (pPhysical->GetIsTypePed())
-        isPlayer = ((CPed *)pPhysical)->GetPedType() == PEDTYPE_PLAYER1;
+        isPlayer = ((CPed*)pPhysical)->GetPedType() == PEDTYPE_PLAYER1;
 
     if (!isPlayer)
     {
-        CPed *pPlayerPed = (CPed *)CWorld::Players[CWorld::PlayerInFocus].pPed;
-        CVehicle *pVehicle = pPlayerPed->m_pMyVehicle;
+        CPed* pPlayerPed = (CPed*)CWorld::Players[CWorld::PlayerInFocus].pPed;
+        CVehicle* pVehicle = pPlayerPed->m_pMyVehicle;
         if (pPlayerPed->m_nPedFlags.bInVehicle && pVehicle && pVehicle->m_vecMoveSpeed.MagnitudeSqr() > 0.09f)
             shadowsAllowed = false;
     }
@@ -1047,9 +1035,9 @@ CRealTimeShadow *CRealTimeShadowManager::GetRealTimeShadow(CPhysical *pPhysical)
     return pRealTimeShadow;
 }
 
-void CRealTimeShadowManager::ReturnRealTimeShadow(CRealTimeShadow *pRealTimeShadow)
+void CRealTimeShadowManager::ReturnRealTimeShadow(CRealTimeShadow* pRealTimeShadow)
 {
-    bool8 isPlayer = false;  // unused: libGTASA's DWARF (1512, const 0)
+    bool8 isPlayer = false; // unused: libGTASA's DWARF (1512, const 0)
 
     if (m_initialised)
     {
@@ -1057,4 +1045,3 @@ void CRealTimeShadowManager::ReturnRealTimeShadow(CRealTimeShadow *pRealTimeShad
         pRealTimeShadow->m_pPhysical = NULL;
     }
 }
-

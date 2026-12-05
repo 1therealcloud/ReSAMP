@@ -42,23 +42,29 @@ public:
     CMenuPool();
     ~CMenuPool();
 
-    NetMenu *New(BYTE byteMenuID, const char *szTitle, float fX, float fY, BYTE byteColumns, float fCol1Width, float fCol2Width, MENU_INT *pInteraction);
+    NetMenu* New(BYTE byteMenuID, const char* szTitle, float fX, float fY, BYTE byteColumns, float fCol1Width, float fCol2Width, MENU_INT* pInteraction);
     bool Delete(BYTE byteMenuID);
     void ShowMenu(BYTE byteMenuID);
     void HideMenu(BYTE byteMenuID);
     void Process();
 
-    NetMenu *GetAt(BYTE byteMenuID) { return byteMenuID < MAX_MENUS && m_bMenuSlotState[byteMenuID] ? m_pMenus[byteMenuID] : nullptr; }
-    bool GetSlotState(BYTE byteMenuID) { return byteMenuID < MAX_MENUS && m_bMenuSlotState[byteMenuID]; }
+    NetMenu* GetAt(BYTE byteMenuID)
+    {
+        return byteMenuID < MAX_MENUS && m_bMenuSlotState[byteMenuID] ? m_pMenus[byteMenuID] : nullptr;
+    }
+    bool GetSlotState(BYTE byteMenuID)
+    {
+        return byteMenuID < MAX_MENUS && m_bMenuSlotState[byteMenuID];
+    }
 
-    void SetColumnTitle(BYTE byteMenuID, BYTE byteColumn, const char *szTitle);
-    void AddMenuItem(BYTE byteMenuID, BYTE byteColumn, const char *szText);
-    char *GetTextPointer(const char *szSuffix);
+    void SetColumnTitle(BYTE byteMenuID, BYTE byteColumn, const char* szTitle);
+    void AddMenuItem(BYTE byteMenuID, BYTE byteColumn, const char* szText);
+    char* GetTextPointer(const char* szSuffix);
 
 private:
-    NetMenu *m_pMenus[MAX_MENUS];
+    NetMenu* m_pMenus[MAX_MENUS];
     bool m_bMenuSlotState[MAX_MENUS];
-    BYTE m_byteCurrentMenu;   // MAX_MENUS when none
-    bool m_bPendingClose;     // a row was picked or the menu quit, it hides next frame
-    int m_iEngineMenu;        // CMenuSystem panel id, -1 when none
+    BYTE m_byteCurrentMenu; // MAX_MENUS when none
+    bool m_bPendingClose;   // a row was picked or the menu quit, it hides next frame
+    int m_iEngineMenu;      // CMenuSystem panel id, -1 when none
 };

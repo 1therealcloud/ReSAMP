@@ -91,10 +91,10 @@ enum eWeaponType
 #define NUM_WEAPON_TYPES_WITH_SKILL (WEAPONTYPE_TEC9 - WEAPONTYPE_PISTOL + 1)
 // aWeaponInfo's entries (80): one per weapon type up to the parachute, then the poor, pro and special skill levels'
 // entries of the weapons with skills (GetWeaponInfo). Real name unknown: Android has the literal
-#define NUM_WEAPON_INFOS (WEAPONTYPE_LAST_WEAPONTYPE + 3 * NUM_WEAPON_TYPES_WITH_SKILL)  // real name unknown
+#define NUM_WEAPON_INFOS (WEAPONTYPE_LAST_WEAPONTYPE + 3 * NUM_WEAPON_TYPES_WITH_SKILL) // real name unknown
 // ms_aWeaponAimOffsets' entries (21): one per attack anim group, from the python's to the spray can's
 // (LoadWeaponData). Real name unknown: Android has the literal
-#define NUM_WEAPON_AIM_OFFSETS (ANIM_ATTACK_SPRAYCAN - ANIM_ATTACK_PYTHON + 1)  // real name unknown
+#define NUM_WEAPON_AIM_OFFSETS (ANIM_ATTACK_SPRAYCAN - ANIM_ATTACK_PYTHON + 1) // real name unknown
 
 enum eWeaponSkill
 {
@@ -147,16 +147,16 @@ typedef struct
 #define WEAPONINFO_RANDSPEED 0x20000
 // a gun whose use-gun task, told to stop, plays its anim on from the loop's end, where the others blend it out
 // (CTaskSimpleUseGun::ProcessPed). Real name unknown: Android has the literal
-#define WEAPONINFO_PLAYS_ANIM_OUT 0x40000  // real name unknown
+#define WEAPONINFO_PLAYS_ANIM_OUT 0x40000 // real name unknown
 #define WEAPONINFO_EXPANDS 0x80000
 
 // GetWeaponReloadTime's times, in milliseconds: a reloading weapon's (the twin pistols' twice as long), and for the
 // others the shortest, which their reload samples' times plus a margin can lengthen. Real names unknown: Android has
 // the literals
-#define WEAPON_RELOAD_TIME 1000  // real name unknown
-#define WEAPON_TWIN_PISTOL_RELOAD_TIME 2000  // real name unknown
-#define WEAPON_MIN_RELOAD_TIME 400  // real name unknown
-#define WEAPON_RELOAD_SAMPLE_MARGIN 100  // real name unknown
+#define WEAPON_RELOAD_TIME 1000             // real name unknown
+#define WEAPON_TWIN_PISTOL_RELOAD_TIME 2000 // real name unknown
+#define WEAPON_MIN_RELOAD_TIME 400          // real name unknown
+#define WEAPON_RELOAD_SAMPLE_MARGIN 100     // real name unknown
 
 class CWeaponInfo
 {
@@ -172,14 +172,14 @@ public:
         int32 m_nFlags;
         struct
         {
-            uint32 bCanAim : 1;  // WEAPONINFO_CANAIM
+            uint32 bCanAim : 1;      // WEAPONINFO_CANAIM
             uint32 bAimWithArm : 1;  // WEAPONINFO_AIMWITHARM
-            uint32 bFirstPerson : 1;  // WEAPONINFO_FIRSTPERSON
-            uint32 bOnlyFreeAim : 1;  // WEAPONINFO_ONLYFREEAIM
+            uint32 bFirstPerson : 1; // WEAPONINFO_FIRSTPERSON
+            uint32 bOnlyFreeAim : 1; // WEAPONINFO_ONLYFREEAIM
             uint32 : 5;
-            uint32 bHeavy : 1;  // WEAPONINFO_HEAVY
+            uint32 bHeavy : 1; // WEAPONINFO_HEAVY
             uint32 : 3;
-            uint32 bCrouchFire : 1;  // WEAPONINFO_CROUCHFIRE
+            uint32 bCrouchFire : 1; // WEAPONINFO_CROUCHFIRE
         };
     };
     AssocGroupId m_animGroup;
@@ -204,7 +204,7 @@ public:
     int16 m_nAimOffsetIndex;
     int8 m_defaultCombo;
     int8 m_nCombosAvailable;
-    static char *ms_aWeaponNames[];
+    static char* ms_aWeaponNames[];
     static tAnimAimOffsets ms_aWeaponAimOffsets[NUM_WEAPON_AIM_OFFSETS];
     // the member functions in libGTASA's DWARF declaration order, which cl writes the copies out in: the original's
     // runs of them follow it (PlayerPed.cpp's GetWeaponAmmo to GetMeleeCombo at 608ee0-608f40, TaskAttack.cpp's
@@ -214,86 +214,159 @@ public:
     static void Initialise();
     static void Shutdown();
     static void LoadWeaponData();
-    static eWeaponType FindWeaponType(const char *pString);
-    static eFireType FindWeaponFireType(const char *pString);
-    static CWeaponInfo *GetWeaponInfo(eWeaponType WeaponType, int8 nSkillLevel);
+    static eWeaponType FindWeaponType(const char* pString);
+    static eFireType FindWeaponFireType(const char* pString);
+    static CWeaponInfo* GetWeaponInfo(eWeaponType WeaponType, int8 nSkillLevel);
     static int32 GetRequiredSkillStat(eWeaponType WeaponType, int8 nSkillLevel)
     {
         return GetWeaponInfo(WeaponType, nSkillLevel)->m_nReqStatLevel;
     }
     static int32 GetSkillStatIndex(eWeaponType WeaponType);
-    eFireType GetWeaponFireType() { return m_eFireType; }
-    float GetTargetRange() { return m_fTargetRange; }
-    float GetWeaponRange() { return m_fWeaponRange; }
-    int32 GetModelId() { return m_modelId; }
-    int32 GetModelId2() { return m_modelId2; }
-    int32 GetWeaponFlags() { return m_nFlags; }
+    eFireType GetWeaponFireType()
+    {
+        return m_eFireType;
+    }
+    float GetTargetRange()
+    {
+        return m_fTargetRange;
+    }
+    float GetWeaponRange()
+    {
+        return m_fWeaponRange;
+    }
+    int32 GetModelId()
+    {
+        return m_modelId;
+    }
+    int32 GetModelId2()
+    {
+        return m_modelId2;
+    }
+    int32 GetWeaponFlags()
+    {
+        return m_nFlags;
+    }
     // ?: rather than != 0: pickups.cpp's copy (454910) tests and setne's, where != 0 gives neg/sbb. PC's callers read
     // the flags through it (a bool) even where Android's text has `m_nFlags & ...` (Camera.cpp, PlayerPed.cpp,
     // TaskJumpFall.cpp): that form tests the dword and doesn't match there (was FAKEMATCH #2625)
-    bool IsWeaponFlagSet(uint32 flag) { return (m_nFlags & flag) ? true : false; }
-    AssocGroupId GetAnimGroup() { return m_animGroup; }
-    int16 GetWeaponAmmo() { return m_nAmmo; }
-    int16 GetWeaponDamage() { return m_nDamage; }
-    CVector GetWeaponFireOffset() { return m_vecFireOffset; }
+    bool IsWeaponFlagSet(uint32 flag)
+    {
+        return (m_nFlags & flag) ? true : false;
+    }
+    AssocGroupId GetAnimGroup()
+    {
+        return m_animGroup;
+    }
+    int16 GetWeaponAmmo()
+    {
+        return m_nAmmo;
+    }
+    int16 GetWeaponDamage()
+    {
+        return m_nDamage;
+    }
+    CVector GetWeaponFireOffset()
+    {
+        return m_vecFireOffset;
+    }
     // libGTASA's DWARF declares this (WeaponInfo.h:324); no libGTASA unit defines it
     eWeaponSkill GetSkillLevel();
-    float GetAccuracy() { return m_fAccuracy; }
-    float GetMoveSpeed() { return m_fMoveSpeed; }
+    float GetAccuracy()
+    {
+        return m_fAccuracy;
+    }
+    float GetMoveSpeed()
+    {
+        return m_fMoveSpeed;
+    }
     float GetTargetHeadRange();
-    float GetAnimLoopStart(bool bSet2) { return bSet2 ? m_anim2LoopStart : m_animLoopStart; }
-    float GetAnimLoopEnd(bool bSet2) { return bSet2 ? m_anim2LoopEnd : m_animLoopEnd; }
-    float GetAnimFireTime(bool bSet2) { return bSet2 ? m_anim2FireTime : m_animFireTime; }
+    float GetAnimLoopStart(bool bSet2)
+    {
+        return bSet2 ? m_anim2LoopStart : m_animLoopStart;
+    }
+    float GetAnimLoopEnd(bool bSet2)
+    {
+        return bSet2 ? m_anim2LoopEnd : m_animLoopEnd;
+    }
+    float GetAnimFireTime(bool bSet2)
+    {
+        return bSet2 ? m_anim2FireTime : m_animFireTime;
+    }
     // libGTASA's DWARF declares these (WeaponInfo.h:334-335); no libGTASA unit defines them: a payment (#3499)
     float GetAnim2LoopStart();
     float GetAnim2LoopEnd();
     // in the class, where libGTASA's DWARF declares it (WeaponInfo.h:336); TaskAttack.cpp emits PC's copy (61c170)
-    float GetAnim2FireTime() { return m_anim2FireTime; }
+    float GetAnim2FireTime()
+    {
+        return m_anim2FireTime;
+    }
     // libGTASA's DWARF declares this (WeaponInfo.h:338); no libGTASA unit defines it: a payment (#3499)
     float GetAnimBreakoutTime();
-    float GetWeaponSpeed() { return m_fSpeed; }
-    float GetWeaponRadius() { return m_fRadius; }
-    float GetWeaponLifeSpan() { return m_fLifeSpan; }
-    float GetWeaponSpread() { return m_fSpread; }
+    float GetWeaponSpeed()
+    {
+        return m_fSpeed;
+    }
+    float GetWeaponRadius()
+    {
+        return m_fRadius;
+    }
+    float GetWeaponLifeSpan()
+    {
+        return m_fLifeSpan;
+    }
+    float GetWeaponSpread()
+    {
+        return m_fSpread;
+    }
     // libGTASA's DWARF declares this (WeaponInfo.h:346); no libGTASA unit defines it
     AnimationId GetAnimation();
-    AnimationId GetReloadAnim() { return IsWeaponFlagSet(WEAPONINFO_RELOAD) ? ANIM_WEAPON_RELOAD : ANIM_STD_WALK; }
+    AnimationId GetReloadAnim()
+    {
+        return IsWeaponFlagSet(WEAPONINFO_RELOAD) ? ANIM_WEAPON_RELOAD : ANIM_STD_WALK;
+    }
     // libGTASA's DWARF declares this (WeaponInfo.h:348); no libGTASA unit defines it: a payment (#3499)
     AnimationId GetCrouchFireAnim();
     AnimationId GetCrouchReloadAnim()
     {
-        return IsWeaponFlagSet(WEAPONINFO_CROUCHFIRE) && IsWeaponFlagSet(WEAPONINFO_RELOAD) ? ANIM_WEAPON_RELOAD_CROUCH
-                                                                                            : ANIM_STD_WALK;
+        return IsWeaponFlagSet(WEAPONINFO_CROUCHFIRE) && IsWeaponFlagSet(WEAPONINFO_RELOAD) ? ANIM_WEAPON_RELOAD_CROUCH : ANIM_STD_WALK;
     }
     // libGTASA declares it (WeaponInfo.h:351) and defines it nowhere, and Android declares it with no body; PC's
     // out-of-line copy is script9.cpp's (492c80)
-    bool IsThrowWeapon() { return IsWeaponFlagSet(WEAPONINFO_THROW); }
+    bool IsThrowWeapon()
+    {
+        return IsWeaponFlagSet(WEAPONINFO_THROW);
+    }
     // libGTASA's DWARF declares this (WeaponInfo.h:352); no libGTASA unit defines it: a payment (#3499)
     static bool IsWeaponAGift(eWeaponType);
-    int32 GetWeaponFiringRate() { return (m_animLoopEnd - m_animLoopStart) * 900.0f; }
+    int32 GetWeaponFiringRate()
+    {
+        return (m_animLoopEnd - m_animLoopStart) * 900.0f;
+    }
     int32 GetWeaponReloadTime();
     float GetAimOffsetX(bool bDucking)
     {
-        return bDucking ? ms_aWeaponAimOffsets[m_nAimOffsetIndex].fDuckAimX
-                        : ms_aWeaponAimOffsets[m_nAimOffsetIndex].fAimFromX;
+        return bDucking ? ms_aWeaponAimOffsets[m_nAimOffsetIndex].fDuckAimX : ms_aWeaponAimOffsets[m_nAimOffsetIndex].fAimFromX;
     }
     float GetAimOffsetZ(bool bDucking)
     {
-        return bDucking ? ms_aWeaponAimOffsets[m_nAimOffsetIndex].fDuckAimZ
-                        : ms_aWeaponAimOffsets[m_nAimOffsetIndex].fAimFromZ;
+        return bDucking ? ms_aWeaponAimOffsets[m_nAimOffsetIndex].fDuckAimZ : ms_aWeaponAimOffsets[m_nAimOffsetIndex].fAimFromZ;
     }
     uint16 GetReloadSampleTimeA(bool bDucking)
     {
-        return bDucking ? ms_aWeaponAimOffsets[m_nAimOffsetIndex].nReloadSampleCrouchedA
-                        : ms_aWeaponAimOffsets[m_nAimOffsetIndex].nReloadSampleA;
+        return bDucking ? ms_aWeaponAimOffsets[m_nAimOffsetIndex].nReloadSampleCrouchedA : ms_aWeaponAimOffsets[m_nAimOffsetIndex].nReloadSampleA;
     }
     uint16 GetReloadSampleTimeB(bool bDucking)
     {
-        return bDucking ? ms_aWeaponAimOffsets[m_nAimOffsetIndex].nReloadSampleCrouchedB
-                        : ms_aWeaponAimOffsets[m_nAimOffsetIndex].nReloadSampleB;
+        return bDucking ? ms_aWeaponAimOffsets[m_nAimOffsetIndex].nReloadSampleCrouchedB : ms_aWeaponAimOffsets[m_nAimOffsetIndex].nReloadSampleB;
     }
-    AssocGroupId GetStealthAnimGroup() { return m_animGroup; }
-    int8 GetMeleeCombo() { return m_defaultCombo; }
+    AssocGroupId GetStealthAnimGroup()
+    {
+        return m_animGroup;
+    }
+    int8 GetMeleeCombo()
+    {
+        return m_defaultCombo;
+    }
     // libGTASA's DWARF declares this (WeaponInfo.h:370); no libGTASA unit defines it: a payment (#3499)
     int8 GetNumMeleeCombos();
 };

@@ -1,32 +1,33 @@
 #include "PedAttachments.h"
+
+#include "../Animation/AnimBlendClumpData.h"
+#include "../Core/Pools.h"
+#include "../Core/World.h"
+#include "../ModelInfo/ModelInfo.h"
+#include "../ModelInfo/ModelUtil.h"
 #include "../Network/nethooks.h"
 #include "../Network/objectpool.h"
+#include "../Objects/Object.h"
 #include "../Objects/ObjectMaterial.h"
-#include "../ModelInfo/ModelUtil.h"
+#include "../RwStuff/handy.h"
+#include "PlayerPed.h"
 #include "PlayerSlots.h"
 
-#include "../Core/World.h"
-#include "../Core/Pools.h"
-#include "../Animation/AnimBlendClumpData.h"
-#include "../ModelInfo/ModelInfo.h"
-#include "../Objects/Object.h"
-#include "PlayerPed.h"
-#include "../RwStuff/handy.h"
-
 #include <rphanim.h>
+
 #include <string.h>
 
 struct NetPedAttachment
 {
     NET_ATTACHED_OBJECT info;
-    NetObject *pNet;  // the object, with the material colours for ObjectMaterial.cpp
-    int32 iPedRef;  // sa-mp keeps accessories on the ped, they die with it
+    NetObject* pNet; // the object, with the material colours for ObjectMaterial.cpp
+    int32 iPedRef;   // sa-mp keeps accessories on the ped, they die with it
 };
 
-static NetPedAttachment *s_pAttachments[MAX_PLAYERS][MAX_PLAYER_ATTACHED_OBJECTS];
+static NetPedAttachment* s_pAttachments[MAX_PLAYERS][MAX_PLAYER_ATTACHED_OBJECTS];
 static int s_iHighestPlayer = -1;
 
-static CPed *GetPlayerPed(WORD wPlayerID)
+static CPed* GetPlayerPed(WORD wPlayerID)
 {
     if (!NetHook_PlayerPoolActive())
         return nullptr;
@@ -35,12 +36,12 @@ static CPed *GetPlayerPed(WORD wPlayerID)
     return NetHook_GetRemotePlayerPed(wPlayerID);
 }
 
-static void DestroyAttachment(NetPedAttachment *pAttach)
+static void DestroyAttachment(NetPedAttachment* pAttach)
 {
-    NetObject *pNet = pAttach->pNet;
+    NetObject* pNet = pAttach->pNet;
     for (int i = 0; i < MAX_OBJECT_MATERIALS; i++)
         ObjectMaterialRelease(pNet, &pNet->Materials[i]);
-    if (CObject *pObject = pNet->pObject)
+    if (CObject* pObject = pNet->pObject)
     {
         CWorld::Remove(pObject);
         CWorld::RemoveReferencesToDeletedObject(pObject);
@@ -54,7 +55,7 @@ void PlayerRemoveAttachedObject(WORD wPlayerID, int iIndex)
 {
     if (wPlayerID >= MAX_PLAYERS || iIndex < 0 || iIndex >= MAX_PLAYER_ATTACHED_OBJECTS)
         return;
-    if (NetPedAttachment *pAttach = s_pAttachments[wPlayerID][iIndex])
+    if (NetPedAttachment* pAttach = s_pAttachments[wPlayerID][iIndex])
     {
         DestroyAttachment(pAttach);
         s_pAttachments[wPlayerID][iIndex] = nullptr;
@@ -75,13 +76,13 @@ void RemoveAllAttachedObjects()
 }
 
 // as sa-mp's CPed::AddAccessory
-void PlayerAttachObject(WORD wPlayerID, int iIndex, const NET_ATTACHED_OBJECT *pInfo)
+void PlayerAttachObject(WORD wPlayerID, int iIndex, const NET_ATTACHED_OBJECT* pInfo)
 {
     if (wPlayerID >= MAX_PLAYERS || iIndex < 0 || iIndex >= MAX_PLAYER_ATTACHED_OBJECTS)
         return;
     if (pInfo->iBone <= 0 || pInfo->iBone > 18)
         return;
-    CPed *pPed = GetPlayerPed(wPlayerID);
+    CPed* pPed = GetPlayerPed(wPlayerID);
     if (!pPed || !pPed->m_pRwObject)
         return;
     PlayerRemoveAttachedObject(wPlayerID, iIndex);
@@ -94,11 +95,11 @@ void PlayerAttachObject(WORD wPlayerID, int iIndex, const NET_ATTACHED_OBJECT *p
         return;
 
     // as sa-mp's object constructor with draw distance 200, which goes on an object model
-    CBaseModelInfo *pModel = CModelInfo::GetModelInfo(iModel);
+    CBaseModelInfo* pModel = CModelInfo::GetModelInfo(iModel);
     uint8 modelType = pModel->GetModelType();
     if (modelType == MI_TYPE_ATOMIC || modelType == MI_TYPE_TIME || modelType == MI_TYPE_LOD)
         pModel->SetLodDistance(200.0f);
-    CObject *pObject = CObject::Create(iModel, false);
+    CObject* pObject = CObject::Create(iModel, false);
     if (!pObject)
         return;
     pObject->ObjectCreatedBy = MISSION_OBJECT;
@@ -108,7 +109,7 @@ void PlayerAttachObject(WORD wPlayerID, int iIndex, const NET_ATTACHED_OBJECT *p
     pObject->SetUsesCollision(false);
     CWorld::Add(pObject);
 
-    NetPedAttachment *pAttach = new NetPedAttachment;
+    NetPedAttachment* pAttach = new NetPedAttachment;
     pAttach->info = *pInfo;
     pAttach->info.iModel = iModel;
     pAttach->iPedRef = CPools::GetPedRef(pPed);
@@ -124,7 +125,7 @@ void PlayerAttachObject(WORD wPlayerID, int iIndex, const NET_ATTACHED_OBJECT *p
         DWORD dwColor = i ? pInfo->dwMaterialColor2 : pInfo->dwMaterialColor1;
         if (!dwColor)
             continue;
-        NetObjectMaterial *pMat = &pAttach->pNet->Materials[i];
+        NetObjectMaterial* pMat = &pAttach->pNet->Materials[i];
         pMat->byteType = 1;
         pMat->iModel = -1;
         pMat->dwColor = dwColor;
@@ -135,10 +136,10 @@ void PlayerAttachObject(WORD wPlayerID, int iIndex, const NET_ATTACHED_OBJECT *p
         s_iHighestPlayer = wPlayerID;
 }
 
-static void PlaceOnBone(CPed *pPed, RpHAnimHierarchy *pHierarchy, NetPedAttachment *pAttach)
+static void PlaceOnBone(CPed* pPed, RpHAnimHierarchy* pHierarchy, NetPedAttachment* pAttach)
 {
-    CObject *pObject = pAttach->pNet->pObject;
-    AnimBlendFrameData *pFrame = pPed->m_aPedFrames[pAttach->info.iBone];
+    CObject* pObject = pAttach->pNet->pObject;
+    AnimBlendFrameData* pFrame = pPed->m_aPedFrames[pAttach->info.iBone];
     if (!pFrame)
         return;
     int32 index = RpHAnimIDGetIndex(pHierarchy, pFrame->boneTag);
@@ -187,29 +188,29 @@ void ProcessAttachedObjects()
             PlayerRemoveAllAttachedObjects(wPlayerID);
             continue;
         }
-        CPed *pPed = GetPlayerPed(wPlayerID);
+        CPed* pPed = GetPlayerPed(wPlayerID);
         // as sa-mp's CPed::Destroy, a removed or respawned ped deletes the objects it carried
         for (int i = 0; i < MAX_PLAYER_ATTACHED_OBJECTS; i++)
         {
-            NetPedAttachment *pAttach = s_pAttachments[p][i];
+            NetPedAttachment* pAttach = s_pAttachments[p][i];
             if (pAttach && (!pPed || CPools::GetPedRef(pPed) != pAttach->iPedRef))
                 PlayerRemoveAttachedObject(wPlayerID, i);
         }
-        RpHAnimHierarchy *pHierarchy = nullptr;
+        RpHAnimHierarchy* pHierarchy = nullptr;
         if (pPed && pPed->m_pRwObject)
         {
             pPed->UpdateRpHAnim();
-            pHierarchy = GetAnimHierarchyFromSkinClump((RpClump *)pPed->m_pRwObject);
+            pHierarchy = GetAnimHierarchyFromSkinClump((RpClump*)pPed->m_pRwObject);
         }
         for (int i = 0; i < MAX_PLAYER_ATTACHED_OBJECTS; i++)
         {
-            NetPedAttachment *pAttach = s_pAttachments[p][i];
+            NetPedAttachment* pAttach = s_pAttachments[p][i];
             if (!pAttach || !pAttach->pNet->pObject)
                 continue;
             if (!pHierarchy)
             {
                 // sa-mp parks them at the origin while the ped has no model
-                CObject *pObject = pAttach->pNet->pObject;
+                CObject* pObject = pAttach->pNet->pObject;
                 CWorld::Remove(pObject);
                 pObject->SetPosition(CVector(0.0f, 0.0f, 0.0f));
                 pObject->UpdateRwMatrix();
@@ -222,14 +223,14 @@ void ProcessAttachedObjects()
     }
 }
 
-NET_ATTACHED_OBJECT *GetLocalAttachedObject(int iIndex, CObject **ppObject, CMatrix *pBoneMatrix)
+NET_ATTACHED_OBJECT* GetLocalAttachedObject(int iIndex, CObject** ppObject, CMatrix* pBoneMatrix)
 {
     if (!NetHook_PlayerPoolActive() || iIndex < 0 || iIndex >= MAX_PLAYER_ATTACHED_OBJECTS)
         return nullptr;
     WORD wPlayerID = NetHook_GetLocalPlayerID();
     if (wPlayerID >= MAX_PLAYERS)
         return nullptr;
-    NetPedAttachment *pAttach = s_pAttachments[wPlayerID][iIndex];
+    NetPedAttachment* pAttach = s_pAttachments[wPlayerID][iIndex];
     if (!pAttach)
         return nullptr;
     if (ppObject)
@@ -237,9 +238,9 @@ NET_ATTACHED_OBJECT *GetLocalAttachedObject(int iIndex, CObject **ppObject, CMat
     if (pBoneMatrix)
     {
         pBoneMatrix->SetUnity();
-        CPed *pPed = GetPlayerPed(wPlayerID);
-        RpHAnimHierarchy *pHierarchy = pPed && pPed->m_pRwObject ? GetAnimHierarchyFromSkinClump((RpClump *)pPed->m_pRwObject) : nullptr;
-        AnimBlendFrameData *pFrame = pHierarchy ? pPed->m_aPedFrames[pAttach->info.iBone] : nullptr;
+        CPed* pPed = GetPlayerPed(wPlayerID);
+        RpHAnimHierarchy* pHierarchy = pPed && pPed->m_pRwObject ? GetAnimHierarchyFromSkinClump((RpClump*)pPed->m_pRwObject) : nullptr;
+        AnimBlendFrameData* pFrame = pHierarchy ? pPed->m_aPedFrames[pAttach->info.iBone] : nullptr;
         int32 index = pFrame ? RpHAnimIDGetIndex(pHierarchy, pFrame->boneTag) : -1;
         if (index >= 0)
         {

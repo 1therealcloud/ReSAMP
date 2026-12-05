@@ -1,11 +1,11 @@
 #ifndef PLATFORM_LINUX // nothing here reads it; the Linux port has no DirectX SDK (docs/linux-port.md)
 #include "d3d9.h"
 #endif
-#include <rwcore.h>
-
 #include "../skeleton/skeleton.h"
 
-void CameraSize(RwCamera *camera, RwRect *rect, RwReal viewWindow, RwReal aspectRatio)
+#include <rwcore.h>
+
+void CameraSize(RwCamera* camera, RwRect* rect, RwReal viewWindow, RwReal aspectRatio)
 {
     if (camera)
     {
@@ -38,8 +38,8 @@ void CameraSize(RwCamera *camera, RwRect *rect, RwReal viewWindow, RwReal aspect
 
         if (origSize.w != rect->w || origSize.h != rect->h)
         {
-            RwRaster *raster;
-            RwRaster *zRaster;
+            RwRaster* raster;
+            RwRaster* zRaster;
 
             raster = RwCameraGetRaster(camera);
             zRaster = RwCameraGetZRaster(camera);
@@ -71,10 +71,10 @@ void CameraSize(RwCamera *camera, RwRect *rect, RwReal viewWindow, RwReal aspect
     }
 }
 
-void CameraDestroy(RwCamera *camera)
+void CameraDestroy(RwCamera* camera)
 {
     RwRaster *raster, *tmpRaster;
-    RwFrame *frame;
+    RwFrame* frame;
 
     if (camera)
     {

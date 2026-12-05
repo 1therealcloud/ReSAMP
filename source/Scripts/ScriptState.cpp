@@ -1,6 +1,7 @@
 // what is left of CTheScripts once the scm interpreter is gone: the state the engine, the native brains and the
 // network code still read or write
 #include "ScriptState.h"
+
 #include "../Animation/RpAnimBlend.h"
 #include "../Collision/ColModel.h"
 #include "../Collision/ColPoint.h"
@@ -33,7 +34,6 @@
 #include "../Renderer/font.h"
 #include "../Renderer/sprite2d.h"
 #include "../RwStuff/TxdStore.h"
-#include "../skeleton/skeleton.h"
 #include "../Task/TaskBasic.h"
 #include "../Task/TaskCar.h"
 #include "../Task/TaskCarAccessories.h"
@@ -43,6 +43,7 @@
 #include "../Vehicles/Heli.h"
 #include "../Vehicles/Planes.h"
 #include "../Vehicles/Vehicle.h"
+#include "../skeleton/skeleton.h"
 
 // Camera.cpp
 extern "C" bool gAllowScriptedFixedCameraCollision;
@@ -78,7 +79,7 @@ Int16 CScriptState::CardStackPosition;
 script_searchlight_struct CScriptState::ScriptSearchLightArray[NUM_SCRIPT_SEARCHLIGHTS];
 UInt16 CScriptState::NumberOfScriptSearchLights;
 
-static void ResetIntroTextLine(intro_text_line &Line, float WrapX, float CentreSize)
+static void ResetIntroTextLine(intro_text_line& Line, float WrapX, float CentreSize)
 {
     Line.ScriptTextXScale = INTRO_TEXT_X_SCALE;
     Line.ScriptTextYScale = INTRO_TEXT_Y_SCALE;
@@ -107,7 +108,6 @@ static void ResetIntroTextLine(intro_text_line &Line, float WrapX, float CentreS
 void CScriptState::Init()
 {
     UInt16 Counter;
-
 
     bMiniGameInProgress = false;
     bPlayerIsOffTheMap = false;
@@ -220,17 +220,16 @@ void CScriptState::Process()
     }
 }
 
-Bool8 CUpsideDownCarCheck::IsCarUpsideDown(const CVehicle *pVehicleToCheck)
+Bool8 CUpsideDownCarCheck::IsCarUpsideDown(const CVehicle* pVehicleToCheck)
 {
     uint32 nNumWheelsOnGround = 0;
 
     if (pVehicleToCheck->GetBaseVehicleType() == VEHICLE_TYPE_CAR)
-        nNumWheelsOnGround = ((CAutomobile *)pVehicleToCheck)->nNoOfContactWheels;
+        nNumWheelsOnGround = ((CAutomobile*)pVehicleToCheck)->nNoOfContactWheels;
     else if (pVehicleToCheck->GetBaseVehicleType() == VEHICLE_TYPE_BIKE)
-        nNumWheelsOnGround = ((CBike *)pVehicleToCheck)->nNoOfContactWheels;
+        nNumWheelsOnGround = ((CBike*)pVehicleToCheck)->nNoOfContactWheels;
 
-    if ((pVehicleToCheck->GetMatrix().GetUp().z < UPSIDEDOWN_CAR_MAX_UP_Z && nNumWheelsOnGround < 4) ||
-        pVehicleToCheck->GetMatrix().GetUp().z < 0.0f)
+    if ((pVehicleToCheck->GetMatrix().GetUp().z < UPSIDEDOWN_CAR_MAX_UP_Z && nNumWheelsOnGround < 4) || pVehicleToCheck->GetMatrix().GetUp().z < 0.0f)
     {
         if (pVehicleToCheck->CanPedStepOutCar(false))
             return true;
@@ -251,74 +250,69 @@ void CScriptState::DrawScriptSpritesAndRectangles(Bool8 bBeforeFade)
         {
             switch (IntroRectangles[loop].eWindowType)
             {
-            case WINDOW_NONE:
-                break;
+                case WINDOW_NONE:
+                    break;
 
-            case WINDOW_HEADER_AND_TEXT:
-                FrontEndMenuManager.DrawWindowedText(IntroRectangles[loop].ScriptRectMinX,
-                                                     IntroRectangles[loop].ScriptRectMinY,
-                                                     IntroRectangles[loop].ScriptRectMaxX, IntroRectangles[loop].pTitle,
-                                                     IntroRectangles[loop].pMessage, IntroRectangles[loop].nAlignment);
-                break;
+                case WINDOW_HEADER_AND_TEXT:
+                    FrontEndMenuManager.DrawWindowedText(IntroRectangles[loop].ScriptRectMinX, IntroRectangles[loop].ScriptRectMinY, IntroRectangles[loop].ScriptRectMaxX,
+                                                         IntroRectangles[loop].pTitle, IntroRectangles[loop].pMessage, IntroRectangles[loop].nAlignment);
+                    break;
 
-            case WINDOW_HEADER_NO_TEXT:
-                FrontEndMenuManager.DrawWindow(
-                    CRect(IntroRectangles[loop].ScriptRectMinX, IntroRectangles[loop].ScriptRectMinY,
-                          IntroRectangles[loop].ScriptRectMaxX, IntroRectangles[loop].ScriptRectMaxY),
-                    IntroRectangles[loop].pTitle, 0, CRGBA(0, 0, 0, 190), IntroRectangles[loop].nSwirl, true);
-                break;
+                case WINDOW_HEADER_NO_TEXT:
+                    FrontEndMenuManager.DrawWindow(CRect(IntroRectangles[loop].ScriptRectMinX, IntroRectangles[loop].ScriptRectMinY, IntroRectangles[loop].ScriptRectMaxX,
+                                                         IntroRectangles[loop].ScriptRectMaxY),
+                                                   IntroRectangles[loop].pTitle, 0, CRGBA(0, 0, 0, 190), IntroRectangles[loop].nSwirl, true);
+                    break;
 
-            case WINDOW_SOLID_COLOUR:
-                CSprite2d::DrawRect(CRect(IntroRectangles[loop].ScriptRectMinX, IntroRectangles[loop].ScriptRectMinY,
-                                          IntroRectangles[loop].ScriptRectMaxX, IntroRectangles[loop].ScriptRectMaxY),
-                                    IntroRectangles[loop].ScriptRectColour);
-                break;
+                case WINDOW_SOLID_COLOUR:
+                    CSprite2d::DrawRect(CRect(IntroRectangles[loop].ScriptRectMinX, IntroRectangles[loop].ScriptRectMinY, IntroRectangles[loop].ScriptRectMaxX,
+                                              IntroRectangles[loop].ScriptRectMaxY),
+                                        IntroRectangles[loop].ScriptRectColour);
+                    break;
 
-            case WINDOW_SPRITE_NO_ROTATION:
-                ScriptSprites[IntroRectangles[loop].ScriptSpriteIndex].Draw(
-                    CRect(IntroRectangles[loop].ScriptRectMinX, IntroRectangles[loop].ScriptRectMinY,
-                          IntroRectangles[loop].ScriptRectMaxX, IntroRectangles[loop].ScriptRectMaxY),
-                    IntroRectangles[loop].ScriptRectColour);
-                break;
+                case WINDOW_SPRITE_NO_ROTATION:
+                    ScriptSprites[IntroRectangles[loop].ScriptSpriteIndex].Draw(CRect(IntroRectangles[loop].ScriptRectMinX, IntroRectangles[loop].ScriptRectMinY,
+                                                                                      IntroRectangles[loop].ScriptRectMaxX, IntroRectangles[loop].ScriptRectMaxY),
+                                                                                IntroRectangles[loop].ScriptRectColour);
+                    break;
 
-            case WINDOW_SPRITE_WITH_ROTATION:
-                CentreX = (IntroRectangles[loop].ScriptRectMinX + IntroRectangles[loop].ScriptRectMaxX) * 0.5f;
-                CentreY = (IntroRectangles[loop].ScriptRectMinY + IntroRectangles[loop].ScriptRectMaxY) * 0.5f;
-                Width = CentreX - IntroRectangles[loop].ScriptRectMinX;
-                Height = CentreY - IntroRectangles[loop].ScriptRectMinY;
+                case WINDOW_SPRITE_WITH_ROTATION:
+                    CentreX = (IntroRectangles[loop].ScriptRectMinX + IntroRectangles[loop].ScriptRectMaxX) * 0.5f;
+                    CentreY = (IntroRectangles[loop].ScriptRectMinY + IntroRectangles[loop].ScriptRectMaxY) * 0.5f;
+                    Width = CentreX - IntroRectangles[loop].ScriptRectMinX;
+                    Height = CentreY - IntroRectangles[loop].ScriptRectMinY;
 
-                cos_float = CMaths::Cos(IntroRectangles[loop].ScriptRectRotation);
-                sin_float = CMaths::Sin(IntroRectangles[loop].ScriptRectRotation);
+                    cos_float = CMaths::Cos(IntroRectangles[loop].ScriptRectRotation);
+                    sin_float = CMaths::Sin(IntroRectangles[loop].ScriptRectRotation);
 
-                // the parentheses keep -Width * cos_float and -Width * sin_float whole, so each is worked out once and
-                // added, as the original does: without them cl turns the additions into subtractions. The second
-                // products' brackets are libGTASA's too (rows 3058/3059: their vmul at :42, one column after the bare
-                // product's `*`)
-                x1 = (-Width * cos_float) + (Height * sin_float);
-                y1 = (-Width * sin_float) - (Height * cos_float);
-                x1 += CentreX;
-                y1 += CentreY;
+                    // the parentheses keep -Width * cos_float and -Width * sin_float whole, so each is worked out once and
+                    // added, as the original does: without them cl turns the additions into subtractions. The second
+                    // products' brackets are libGTASA's too (rows 3058/3059: their vmul at :42, one column after the bare
+                    // product's `*`)
+                    x1 = (-Width * cos_float) + (Height * sin_float);
+                    y1 = (-Width * sin_float) - (Height * cos_float);
+                    x1 += CentreX;
+                    y1 += CentreY;
 
-                // The brackets round the first products are libGTASA's (rows 3063/3064: the `*` at :18 and the
-                // `+`/`-` at :31, one and two columns after where the bare sum puts them)
-                x2 = (Width * cos_float) + Height * sin_float;
-                y2 = (Width * sin_float) - Height * cos_float;
-                x2 += CentreX;
-                y2 += CentreY;
+                    // The brackets round the first products are libGTASA's (rows 3063/3064: the `*` at :18 and the
+                    // `+`/`-` at :31, one and two columns after where the bare sum puts them)
+                    x2 = (Width * cos_float) + Height * sin_float;
+                    y2 = (Width * sin_float) - Height * cos_float;
+                    x2 += CentreX;
+                    y2 += CentreY;
 
-                x3 = (-Width * cos_float) - Height * sin_float;
-                y3 = (-Width * sin_float) + Height * cos_float;
-                x3 += CentreX;
-                y3 += CentreY;
+                    x3 = (-Width * cos_float) - Height * sin_float;
+                    y3 = (-Width * sin_float) + Height * cos_float;
+                    x3 += CentreX;
+                    y3 += CentreY;
 
-                x4 = Width * cos_float - Height * sin_float;
-                y4 = Width * sin_float + Height * cos_float;
-                x4 += CentreX;
-                y4 += CentreY;
+                    x4 = Width * cos_float - Height * sin_float;
+                    y4 = Width * sin_float + Height * cos_float;
+                    x4 += CentreX;
+                    y4 += CentreY;
 
-                ScriptSprites[IntroRectangles[loop].ScriptSpriteIndex].Draw(x1, y1, x2, y2, x3, y3, x4, y4,
-                                                                            IntroRectangles[loop].ScriptRectColour);
-                break;
+                    ScriptSprites[IntroRectangles[loop].ScriptSpriteIndex].Draw(x1, y1, x2, y2, x3, y3, x4, y4, IntroRectangles[loop].ScriptRectColour);
+                    break;
             }
         }
     }
@@ -351,43 +345,41 @@ int32 CScriptState::GetNewUniqueScriptThingIndex(int32 ArrayIndex, UInt8 ArrayTo
 
     switch (ArrayToUse)
     {
-    case SCRIPT_THING_SEARCHLIGHT:
-        if (ScriptSearchLightArray[ArrayIndex].ReferenceIndex < SCRIPT_THING_MAX_REFERENCE)
-            ScriptSearchLightArray[ArrayIndex].ReferenceIndex++;
-        else
-            ScriptSearchLightArray[ArrayIndex].ReferenceIndex = 1;
-        UniqueId = (ScriptSearchLightArray[ArrayIndex].ReferenceIndex << SCRIPT_THING_REFERENCE_SHIFT) | ArrayIndex;
-        break;
-    case SCRIPT_THING_FIRE:
-        if (gFireManager.m_Fires[ArrayIndex].ScriptReferenceIndex < SCRIPT_THING_MAX_REFERENCE)
-            gFireManager.m_Fires[ArrayIndex].ScriptReferenceIndex++;
-        else
-            gFireManager.m_Fires[ArrayIndex].ScriptReferenceIndex = 1;
-        UniqueId = (gFireManager.m_Fires[ArrayIndex].ScriptReferenceIndex << SCRIPT_THING_REFERENCE_SHIFT) | ArrayIndex;
-        break;
-    case SCRIPT_THING_2D_EFFECT:
-        if (CScripted2dEffects::ScriptReferenceIndex[ArrayIndex] < SCRIPT_THING_MAX_REFERENCE)
-            CScripted2dEffects::ScriptReferenceIndex[ArrayIndex]++;
-        else
-            CScripted2dEffects::ScriptReferenceIndex[ArrayIndex] = 1;
-        UniqueId = (CScripted2dEffects::ScriptReferenceIndex[ArrayIndex] << SCRIPT_THING_REFERENCE_SHIFT) | ArrayIndex;
-        break;
-    case SCRIPT_THING_DECISION_MAKER:
-        if (CDecisionMakerTypes::GetDecisionMakerTypes()->ScriptReferenceIndex[ArrayIndex] < SCRIPT_THING_MAX_REFERENCE)
-            CDecisionMakerTypes::GetDecisionMakerTypes()->ScriptReferenceIndex[ArrayIndex]++;
-        else
-            CDecisionMakerTypes::GetDecisionMakerTypes()->ScriptReferenceIndex[ArrayIndex] = 1;
-        UniqueId = (CDecisionMakerTypes::GetDecisionMakerTypes()->ScriptReferenceIndex[ArrayIndex]
-                    << SCRIPT_THING_REFERENCE_SHIFT) |
-                   ArrayIndex;
-        break;
-    case SCRIPT_THING_PED_GROUP:
-        if (CPedGroups::ScriptReferenceIndex[ArrayIndex] < SCRIPT_THING_MAX_REFERENCE)
-            CPedGroups::ScriptReferenceIndex[ArrayIndex]++;
-        else
-            CPedGroups::ScriptReferenceIndex[ArrayIndex] = 1;
-        UniqueId = (CPedGroups::ScriptReferenceIndex[ArrayIndex] << SCRIPT_THING_REFERENCE_SHIFT) | ArrayIndex;
-        break;
+        case SCRIPT_THING_SEARCHLIGHT:
+            if (ScriptSearchLightArray[ArrayIndex].ReferenceIndex < SCRIPT_THING_MAX_REFERENCE)
+                ScriptSearchLightArray[ArrayIndex].ReferenceIndex++;
+            else
+                ScriptSearchLightArray[ArrayIndex].ReferenceIndex = 1;
+            UniqueId = (ScriptSearchLightArray[ArrayIndex].ReferenceIndex << SCRIPT_THING_REFERENCE_SHIFT) | ArrayIndex;
+            break;
+        case SCRIPT_THING_FIRE:
+            if (gFireManager.m_Fires[ArrayIndex].ScriptReferenceIndex < SCRIPT_THING_MAX_REFERENCE)
+                gFireManager.m_Fires[ArrayIndex].ScriptReferenceIndex++;
+            else
+                gFireManager.m_Fires[ArrayIndex].ScriptReferenceIndex = 1;
+            UniqueId = (gFireManager.m_Fires[ArrayIndex].ScriptReferenceIndex << SCRIPT_THING_REFERENCE_SHIFT) | ArrayIndex;
+            break;
+        case SCRIPT_THING_2D_EFFECT:
+            if (CScripted2dEffects::ScriptReferenceIndex[ArrayIndex] < SCRIPT_THING_MAX_REFERENCE)
+                CScripted2dEffects::ScriptReferenceIndex[ArrayIndex]++;
+            else
+                CScripted2dEffects::ScriptReferenceIndex[ArrayIndex] = 1;
+            UniqueId = (CScripted2dEffects::ScriptReferenceIndex[ArrayIndex] << SCRIPT_THING_REFERENCE_SHIFT) | ArrayIndex;
+            break;
+        case SCRIPT_THING_DECISION_MAKER:
+            if (CDecisionMakerTypes::GetDecisionMakerTypes()->ScriptReferenceIndex[ArrayIndex] < SCRIPT_THING_MAX_REFERENCE)
+                CDecisionMakerTypes::GetDecisionMakerTypes()->ScriptReferenceIndex[ArrayIndex]++;
+            else
+                CDecisionMakerTypes::GetDecisionMakerTypes()->ScriptReferenceIndex[ArrayIndex] = 1;
+            UniqueId = (CDecisionMakerTypes::GetDecisionMakerTypes()->ScriptReferenceIndex[ArrayIndex] << SCRIPT_THING_REFERENCE_SHIFT) | ArrayIndex;
+            break;
+        case SCRIPT_THING_PED_GROUP:
+            if (CPedGroups::ScriptReferenceIndex[ArrayIndex] < SCRIPT_THING_MAX_REFERENCE)
+                CPedGroups::ScriptReferenceIndex[ArrayIndex]++;
+            else
+                CPedGroups::ScriptReferenceIndex[ArrayIndex] = 1;
+            UniqueId = (CPedGroups::ScriptReferenceIndex[ArrayIndex] << SCRIPT_THING_REFERENCE_SHIFT) | ArrayIndex;
+            break;
     }
     return UniqueId;
 }
@@ -406,36 +398,36 @@ int32 CScriptState::GetActualScriptThingIndex(int32 Index, UInt8 ArrayToUse)
     // a miss breaks out to the one `return -1`: the original has a single exit for every miss, and its own return for each hit
     switch (ArrayToUse)
     {
-    case SCRIPT_THING_SEARCHLIGHT:
-        if (ReferenceIndexOfThisThing != ScriptSearchLightArray[ArrayIndex].ReferenceIndex)
-            break;
-        if (ScriptSearchLightArray[ArrayIndex].bUsed == FALSE)
-            break;
-        return ArrayIndex;
-    case SCRIPT_THING_FIRE:
-        if (ReferenceIndexOfThisThing != gFireManager.m_Fires[ArrayIndex].ScriptReferenceIndex)
-            break;
-        if (gFireManager.m_Fires[ArrayIndex].m_bCreatedByScript == FALSE)
-            break;
-        return ArrayIndex;
-    case SCRIPT_THING_2D_EFFECT:
-        if (ReferenceIndexOfThisThing != CScripted2dEffects::ScriptReferenceIndex[ArrayIndex])
-            break;
-        if (CScripted2dEffects::ms_activated[ArrayIndex] == FALSE)
-            break;
-        return ArrayIndex;
-    case SCRIPT_THING_DECISION_MAKER:
-        if (ReferenceIndexOfThisThing != CDecisionMakerTypes::GetDecisionMakerTypes()->ScriptReferenceIndex[ArrayIndex])
-            break;
-        if (CDecisionMakerTypes::GetDecisionMakerTypes()->m_bIsActive[ArrayIndex] == FALSE)
-            break;
-        return ArrayIndex;
-    case SCRIPT_THING_PED_GROUP:
-        if (ReferenceIndexOfThisThing != CPedGroups::ScriptReferenceIndex[ArrayIndex])
-            break;
-        if (CPedGroups::ms_activeGroups[ArrayIndex] == FALSE)
-            break;
-        return ArrayIndex;
+        case SCRIPT_THING_SEARCHLIGHT:
+            if (ReferenceIndexOfThisThing != ScriptSearchLightArray[ArrayIndex].ReferenceIndex)
+                break;
+            if (ScriptSearchLightArray[ArrayIndex].bUsed == FALSE)
+                break;
+            return ArrayIndex;
+        case SCRIPT_THING_FIRE:
+            if (ReferenceIndexOfThisThing != gFireManager.m_Fires[ArrayIndex].ScriptReferenceIndex)
+                break;
+            if (gFireManager.m_Fires[ArrayIndex].m_bCreatedByScript == FALSE)
+                break;
+            return ArrayIndex;
+        case SCRIPT_THING_2D_EFFECT:
+            if (ReferenceIndexOfThisThing != CScripted2dEffects::ScriptReferenceIndex[ArrayIndex])
+                break;
+            if (CScripted2dEffects::ms_activated[ArrayIndex] == FALSE)
+                break;
+            return ArrayIndex;
+        case SCRIPT_THING_DECISION_MAKER:
+            if (ReferenceIndexOfThisThing != CDecisionMakerTypes::GetDecisionMakerTypes()->ScriptReferenceIndex[ArrayIndex])
+                break;
+            if (CDecisionMakerTypes::GetDecisionMakerTypes()->m_bIsActive[ArrayIndex] == FALSE)
+                break;
+            return ArrayIndex;
+        case SCRIPT_THING_PED_GROUP:
+            if (ReferenceIndexOfThisThing != CPedGroups::ScriptReferenceIndex[ArrayIndex])
+                break;
+            if (CPedGroups::ms_activeGroups[ArrayIndex] == FALSE)
+                break;
+            return ArrayIndex;
     }
     return -1;
 }
@@ -475,11 +467,10 @@ void CScriptState::HighlightImportantArea(u_native AreaID, float X1, float Y1, f
     else
         Temp.z = CentreZ;
 
-    CShadows::RenderIndicatorShadow(AreaID, SHAD_TYPE_ADDITIVE, NULL, &Temp, MaxX - Temp.x, 0.0f, 0.0f, Temp.y - MaxY,
-                                    0);
+    CShadows::RenderIndicatorShadow(AreaID, SHAD_TYPE_ADDITIVE, NULL, &Temp, MaxX - Temp.x, 0.0f, 0.0f, Temp.y - MaxY, 0);
 }
 
-Bool8 CScriptState::IsPedStopped(CPed *pPedToCheck)
+Bool8 CScriptState::IsPedStopped(CPed* pPedToCheck)
 {
     eMoveState PedMoveState;
 
@@ -492,18 +483,18 @@ Bool8 CScriptState::IsPedStopped(CPed *pPedToCheck)
     {
         if (pPedToCheck->IsPlayer())
         {
-            CAnimBlendAssociation *pTempAnim;
+            CAnimBlendAssociation* pTempAnim;
 
-            pTempAnim = RpAnimBlendClumpGetAssociation((RpClump *)pPedToCheck->m_pRwObject, ANIM_STD_RUNSTOP1);
+            pTempAnim = RpAnimBlendClumpGetAssociation((RpClump*)pPedToCheck->m_pRwObject, ANIM_STD_RUNSTOP1);
             if (pTempAnim)
                 return FALSE;
-            pTempAnim = RpAnimBlendClumpGetAssociation((RpClump *)pPedToCheck->m_pRwObject, ANIM_STD_RUNSTOP2);
+            pTempAnim = RpAnimBlendClumpGetAssociation((RpClump*)pPedToCheck->m_pRwObject, ANIM_STD_RUNSTOP2);
             if (pTempAnim)
                 return FALSE;
-            pTempAnim = RpAnimBlendClumpGetAssociation((RpClump *)pPedToCheck->m_pRwObject, ANIM_STD_JUMP_LAUNCH);
+            pTempAnim = RpAnimBlendClumpGetAssociation((RpClump*)pPedToCheck->m_pRwObject, ANIM_STD_JUMP_LAUNCH);
             if (pTempAnim)
                 return FALSE;
-            pTempAnim = RpAnimBlendClumpGetAssociation((RpClump *)pPedToCheck->m_pRwObject, ANIM_STD_JUMP_GLIDE);
+            pTempAnim = RpAnimBlendClumpGetAssociation((RpClump*)pPedToCheck->m_pRwObject, ANIM_STD_JUMP_GLIDE);
             if (pTempAnim)
                 return FALSE;
         }
@@ -513,8 +504,7 @@ Bool8 CScriptState::IsPedStopped(CPed *pPedToCheck)
         if (PedMoveState >= PEDMOVE_WALK)
             return FALSE;
 
-        if (!pPedToCheck->m_nPedFlags.bIsInTheAir && !pPedToCheck->m_nPedFlags.bIsLanding &&
-            pPedToCheck->m_nPedFlags.bIsStanding)
+        if (!pPedToCheck->m_nPedFlags.bIsInTheAir && !pPedToCheck->m_nPedFlags.bIsLanding && pPedToCheck->m_nPedFlags.bIsStanding)
         {
             if (pPedToCheck->m_extractedVelocity.x == 0.0f && pPedToCheck->m_extractedVelocity.y == 0.0f)
                 return TRUE;
@@ -524,7 +514,7 @@ Bool8 CScriptState::IsPedStopped(CPed *pPedToCheck)
     return FALSE;
 }
 
-void CScriptState::RemoveThisPed(CPed *pPed)
+void CScriptState::RemoveThisPed(CPed* pPed)
 {
     if (pPed)
     {
@@ -559,9 +549,9 @@ void CScriptState::RemoveThisPed(CPed *pPed)
     }
 }
 
-void CScriptState::CleanUpThisPed(CPed *pPed)
+void CScriptState::CleanUpThisPed(CPed* pPed)
 {
-    CPedGroup *pPedGroup;
+    CPedGroup* pPedGroup;
     Bool8 bTellPedToWander = true;
 
     if (pPed)
@@ -580,20 +570,19 @@ void CScriptState::CleanUpThisPed(CPed *pPed)
                         if (pPed->m_pMyVehicle->GetVehicleType() == VEHICLE_TYPE_HELI)
                         {
                             // send it away high over the edge of the map
-                            CHeli *pHeli = (CHeli *)pPed->m_pMyVehicle;
+                            CHeli* pHeli = (CHeli*)pPed->m_pMyVehicle;
                             pHeli->AutoPilot.SetMission(CAutoPilot::MISSION_HELI_FLYTOCOORS);
                             pHeli->AutoPilot.TargetCoors = CVector(10000.0f, -10000.0f, 1000.0f);
                             pHeli->m_LowestFlightHeight = pHeli->m_MinHeightAboveTerrain = 1000.0f;
                         }
                         else if (pPed->m_pMyVehicle->GetVehicleType() == VEHICLE_TYPE_PLANE)
                         {
-                            CPlane *pPlane = (CPlane *)pPed->m_pMyVehicle;
+                            CPlane* pPlane = (CPlane*)pPed->m_pMyVehicle;
                             pPlane->AutoPilot.SetMission(CAutoPilot::MISSION_PLANE_FLYTOCOORS);
                             pPlane->AutoPilot.TargetCoors = CVector(10000.0f, 10000.0f, 1000.0f);
                             pPlane->m_LowestFlightHeight = pPlane->m_MinHeightAboveTerrain = 1000.0f;
                         }
-                        else if (pPed->m_pMyVehicle->GetBaseVehicleType() == VEHICLE_TYPE_CAR ||
-                                 pPed->m_pMyVehicle->GetBaseVehicleType() == VEHICLE_TYPE_BIKE)
+                        else if (pPed->m_pMyVehicle->GetBaseVehicleType() == VEHICLE_TYPE_CAR || pPed->m_pMyVehicle->GetBaseVehicleType() == VEHICLE_TYPE_BIKE)
                         {
                             CCarCtrl::JoinCarWithRoadSystem(pPed->m_pMyVehicle);
                             pPed->m_pMyVehicle->AutoPilot.SetMission(CAutoPilot::MISSION_CRUISE);
@@ -616,27 +605,27 @@ void CScriptState::CleanUpThisPed(CPed *pPed)
                     {
                         bool bAlreadyAdded = false;
 
-                        CEvent *pEvent = pPed->GetPedIntelligence()->GetEventOfType(CEventTypes::EVENT_SCRIPT_COMMAND);
+                        CEvent* pEvent = pPed->GetPedIntelligence()->GetEventOfType(CEventTypes::EVENT_SCRIPT_COMMAND);
                         if (pEvent)
                         {
-                            CEventScriptCommand *pEventScript = (CEventScriptCommand *)pEvent;
-                            CTask *pTask = pEventScript->GetTask();
+                            CEventScriptCommand* pEventScript = (CEventScriptCommand*)pEvent;
+                            CTask* pTask = pEventScript->GetTask();
                             if (pTask && pTask->GetTaskType() == CTaskTypes::TASK_COMPLEX_SEQUENCE)
                                 bAlreadyAdded = true;
                         }
 
                         if (!bAlreadyAdded)
                         {
-                            CTask *pTask = pPed->GetPedIntelligence()->GetTaskPrimary();
+                            CTask* pTask = pPed->GetPedIntelligence()->GetTaskPrimary();
                             if (pTask && pTask->GetTaskType() == CTaskTypes::TASK_COMPLEX_SEQUENCE)
                                 bAlreadyAdded = true;
                         }
 
                         if (!bAlreadyAdded)
                         {
-                            CTaskComplexSequence *pTaskSequence = new CTaskComplexSequence;
-                            CTaskComplexLeaveAnyCar *pTaskLeaveAnyCar = new CTaskComplexLeaveAnyCar(0, true, false);
-                            CTaskComplexWander *pTaskWander = CTaskComplexWander::GetWanderTaskByPedType(*pPed);
+                            CTaskComplexSequence* pTaskSequence = new CTaskComplexSequence;
+                            CTaskComplexLeaveAnyCar* pTaskLeaveAnyCar = new CTaskComplexLeaveAnyCar(0, true, false);
+                            CTaskComplexWander* pTaskWander = CTaskComplexWander::GetWanderTaskByPedType(*pPed);
                             pTaskSequence->AddTask(pTaskLeaveAnyCar);
                             pTaskSequence->AddTask(pTaskWander);
                             CEventScriptCommand event(TASK_PRIORITY_PRIMARY, pTaskSequence, false);
@@ -647,25 +636,25 @@ void CScriptState::CleanUpThisPed(CPed *pPed)
                     {
                         bool bAlreadyAdded = false;
 
-                        CEvent *pEvent = pPed->GetPedIntelligence()->GetEventOfType(CEventTypes::EVENT_SCRIPT_COMMAND);
+                        CEvent* pEvent = pPed->GetPedIntelligence()->GetEventOfType(CEventTypes::EVENT_SCRIPT_COMMAND);
                         if (pEvent)
                         {
-                            CEventScriptCommand *pEventScript = (CEventScriptCommand *)pEvent;
-                            CTask *pTask = pEventScript->GetTask();
+                            CEventScriptCommand* pEventScript = (CEventScriptCommand*)pEvent;
+                            CTask* pTask = pEventScript->GetTask();
                             if (pTask && pTask->GetTaskType() == CTaskTypes::TASK_COMPLEX_WANDER)
                                 bAlreadyAdded = true;
                         }
 
                         if (!bAlreadyAdded)
                         {
-                            CTask *pTask = pPed->GetPedIntelligence()->GetTaskPrimary();
+                            CTask* pTask = pPed->GetPedIntelligence()->GetTaskPrimary();
                             if (pTask && pTask->GetTaskType() == CTaskTypes::TASK_COMPLEX_WANDER)
                                 bAlreadyAdded = true;
                         }
 
                         if (!bAlreadyAdded)
                         {
-                            CTaskComplexWander *pTaskWander = CTaskComplexWander::GetWanderTaskByPedType(*pPed);
+                            CTaskComplexWander* pTaskWander = CTaskComplexWander::GetWanderTaskByPedType(*pPed);
                             CEventScriptCommand event(TASK_PRIORITY_PRIMARY, pTaskWander, false);
                             pPed->GetPedIntelligence()->AddEvent(event, false);
                         }
@@ -678,7 +667,7 @@ void CScriptState::CleanUpThisPed(CPed *pPed)
     }
 }
 
-void CScriptState::CleanUpThisVehicle(CVehicle *pVehicle)
+void CScriptState::CleanUpThisVehicle(CVehicle* pVehicle)
 {
     if (pVehicle)
     {
@@ -694,14 +683,14 @@ void CScriptState::CleanUpThisVehicle(CVehicle *pVehicle)
     }
 }
 
-void CScriptState::CleanUpThisObject(CObject *pObj)
+void CScriptState::CleanUpThisObject(CObject* pObj)
 {
     if (pObj)
     {
         if (pObj->ObjectCreatedBy == MISSION_OBJECT || pObj->ObjectCreatedBy == MISSION_BRAIN_OBJECT)
         {
             pObj->ObjectCreatedBy = TEMP_OBJECT;
-            pObj->m_nEndOfLifeTime = CTimer::GetTimeInMilliseconds() + 20000000;  // about five and a half hours
+            pObj->m_nEndOfLifeTime = CTimer::GetTimeInMilliseconds() + 20000000; // about five and a half hours
             pObj->m_nParentModelIndex = -1;
             pObj->m_nObjectFlags.bParentIsACar = FALSE;
             CObject::nNoTempObjects++;
@@ -709,28 +698,27 @@ void CScriptState::CleanUpThisObject(CObject *pObj)
     }
 }
 
-void CScriptState::ClearSpaceForMissionEntity(const CVector &Coors, CEntity *pEnt)
+void CScriptState::ClearSpaceForMissionEntity(const CVector& Coors, CEntity* pEnt)
 {
     static CColPoint aTempColPoints[MAX_COLLISION_POINTS];
 
     float Range;
     Int16 NumberOfCollisions;
     Int32 NumOfCollisionsForCurrentEnt;
-    CEntity *pCollidingEnts[SCRIPT_MAX_ENTITIES_FOUND];
-    CEntity *pCurrentEnt;
+    CEntity* pCollidingEnts[SCRIPT_MAX_ENTITIES_FOUND];
+    CEntity* pCurrentEnt;
 
-    CPed *pPed;
-    CVehicle *pVehicle;
+    CPed* pPed;
+    CVehicle* pVehicle;
     UInt16 loop;
 
-    CBaseModelInfo *pModelInfo;  // unused
+    CBaseModelInfo* pModelInfo; // unused
 
     Range = pEnt->GetBoundRadius();
 
     NumberOfCollisions = 0;
 
-    CWorld::FindObjectsKindaColliding(Coors, Range, false, &NumberOfCollisions, SCRIPT_MAX_ENTITIES_FOUND, pCollidingEnts,
-                                      false, true, true, false, false);
+    CWorld::FindObjectsKindaColliding(Coors, Range, false, &NumberOfCollisions, SCRIPT_MAX_ENTITIES_FOUND, pCollidingEnts, false, true, true, false, false);
 
     if (NumberOfCollisions > 0)
     {
@@ -745,12 +733,12 @@ void CScriptState::ClearSpaceForMissionEntity(const CVector &Coors, CEntity *pEn
                 // one level deeper (6071:11, 6073:29)
                 switch (pCurrentEnt->GetType())
                 {
-                case ENTITY_TYPE_PED:
-                    pPed = (CPed *)pCurrentEnt;
+                    case ENTITY_TYPE_PED:
+                        pPed = (CPed*)pCurrentEnt;
 
-                    if (pPed->m_nPedFlags.bInVehicle)
-                        pCollidingEnts[loop] = NULL;
-                    break;
+                        if (pPed->m_nPedFlags.bInVehicle)
+                            pCollidingEnts[loop] = NULL;
+                        break;
                 }
             }
         }
@@ -761,8 +749,8 @@ void CScriptState::ClearSpaceForMissionEntity(const CVector &Coors, CEntity *pEn
 
             if (pCurrentEnt != pEnt && pCurrentEnt != NULL)
             {
-                CColModel &colModel = pEnt->GetColModel();
-                CCollisionData *pColData = colModel.GetCollisionData();
+                CColModel& colModel = pEnt->GetColModel();
+                CCollisionData* pColData = colModel.GetCollisionData();
 
                 if (pColData)
                 {
@@ -771,8 +759,7 @@ void CScriptState::ClearSpaceForMissionEntity(const CVector &Coors, CEntity *pEn
                         pColData->m_nNoOfLines = 0;
 
                     NumOfCollisionsForCurrentEnt =
-                        CCollision::ProcessColModels(pEnt->GetMatrix(), colModel, pCurrentEnt->GetMatrix(),
-                                                     pCurrentEnt->GetColModel(), aTempColPoints, NULL, NULL, false);
+                        CCollision::ProcessColModels(pEnt->GetMatrix(), colModel, pCurrentEnt->GetMatrix(), pCurrentEnt->GetColModel(), aTempColPoints, NULL, NULL, false);
 
                     if (nStoreLines > 0)
                         pColData->m_nNoOfLines = nStoreLines;
@@ -781,42 +768,42 @@ void CScriptState::ClearSpaceForMissionEntity(const CVector &Coors, CEntity *pEn
                     {
                         switch (pCurrentEnt->GetType())
                         {
-                        case 2:  // ENTITY_TYPE_VEHICLE
-                            pVehicle = (CVehicle *)pCurrentEnt;
+                            case 2: // ENTITY_TYPE_VEHICLE
+                                pVehicle = (CVehicle*)pCurrentEnt;
 
-                            if (!pVehicle->m_nVehicleFlags.bIsLocked && pVehicle->CanBeDeleted())
-                            {
-                                if (pVehicle->pDriver)
+                                if (!pVehicle->m_nVehicleFlags.bIsLocked && pVehicle->CanBeDeleted())
                                 {
-                                    CPopulation::RemovePed(pVehicle->pDriver);
-                                    CLEAR_REFERENCE(pVehicle->pDriver);
-                                    pVehicle->pDriver = NULL;
-                                }
-
-                                for (int i = 0; i < pVehicle->m_nMaxPassengers; i++)
-                                {
-                                    if (pVehicle->pPassengers[i])
+                                    if (pVehicle->pDriver)
                                     {
-                                        CPed *pTempPed = pVehicle->pPassengers[i];
-
-                                        pVehicle->RemovePassenger(pTempPed);
-                                        CPopulation::RemovePed(pTempPed);
+                                        CPopulation::RemovePed(pVehicle->pDriver);
+                                        CLEAR_REFERENCE(pVehicle->pDriver);
+                                        pVehicle->pDriver = NULL;
                                     }
+
+                                    for (int i = 0; i < pVehicle->m_nMaxPassengers; i++)
+                                    {
+                                        if (pVehicle->pPassengers[i])
+                                        {
+                                            CPed* pTempPed = pVehicle->pPassengers[i];
+
+                                            pVehicle->RemovePassenger(pTempPed);
+                                            CPopulation::RemovePed(pTempPed);
+                                        }
+                                    }
+
+                                    CCarCtrl::RemoveFromInterestingVehicleList(pVehicle);
+
+                                    CWorld::Remove(pVehicle);
+                                    delete pVehicle;
                                 }
+                                break;
 
-                                CCarCtrl::RemoveFromInterestingVehicleList(pVehicle);
+                            case ENTITY_TYPE_PED:
+                                pPed = (CPed*)pCurrentEnt;
 
-                                CWorld::Remove(pVehicle);
-                                delete pVehicle;
-                            }
-                            break;
-
-                        case ENTITY_TYPE_PED:
-                            pPed = (CPed *)pCurrentEnt;
-
-                            if (!pPed->IsPlayer() && pPed->CanBeDeleted())
-                                CPopulation::RemovePed(pPed);
-                            break;
+                                if (!pPed->IsPlayer() && pPed->CanBeDeleted())
+                                    CPopulation::RemovePed(pPed);
+                                break;
                         }
                     }
                 }
@@ -825,9 +812,8 @@ void CScriptState::ClearSpaceForMissionEntity(const CVector &Coors, CEntity *pEn
     }
 }
 
-int32 CScriptState::AddScriptSearchLight(float NewSourceX, float NewSourceY, float NewSourceZ, CEntity *pSourceEntity,
-                                        float NewPointAtX, float NewPointAtY, float NewPointAtZ, float NewRadius,
-                                        float NewSourceRadius)
+int32 CScriptState::AddScriptSearchLight(float NewSourceX, float NewSourceY, float NewSourceZ, CEntity* pSourceEntity, float NewPointAtX, float NewPointAtY, float NewPointAtZ,
+                                         float NewRadius, float NewSourceRadius)
 {
     UInt32 Index = 0;
 
@@ -906,7 +892,7 @@ void CScriptState::RemoveScriptSearchLight(int32 ScriptSearchLightIndex)
     }
 }
 
-Bool8 CScriptState::IsPointWithinSearchLight(CVector &Position, Int32 ActualSearchlightIndex)
+Bool8 CScriptState::IsPointWithinSearchLight(CVector& Position, Int32 ActualSearchlightIndex)
 {
     CVector ForwardEllipseUnitVector, SideEllipseUnitVector, vecCentreOfEllipseToPoint;
     float fLengthOfForwardVector, fLengthOfSideVector;
@@ -927,9 +913,7 @@ Bool8 CScriptState::IsPointWithinSearchLight(CVector &Position, Int32 ActualSear
     ComponentOfVectorAlongForward /= fLengthOfForwardVector;
     ComponentOfVectorAlongSide /= fLengthOfSideVector;
 
-    if (ComponentOfVectorAlongForward * ComponentOfVectorAlongForward +
-            ComponentOfVectorAlongSide * ComponentOfVectorAlongSide <=
-        1.0f)
+    if (ComponentOfVectorAlongForward * ComponentOfVectorAlongForward + ComponentOfVectorAlongSide * ComponentOfVectorAlongSide <= 1.0f)
     {
         ReturnValue = TRUE;
     }
@@ -937,7 +921,7 @@ Bool8 CScriptState::IsPointWithinSearchLight(CVector &Position, Int32 ActualSear
     return ReturnValue;
 }
 
-Bool8 CScriptState::IsEntityWithinSearchLight(int32 ScriptSearchLightIndex, CEntity *pEntityToCheck)
+Bool8 CScriptState::IsEntityWithinSearchLight(int32 ScriptSearchLightIndex, CEntity* pEntityToCheck)
 {
     int32 ActualIndex;
     CVector EntityPos;
@@ -957,7 +941,7 @@ Bool8 CScriptState::IsEntityWithinSearchLight(int32 ScriptSearchLightIndex, CEnt
     return FALSE;
 }
 
-Bool8 CScriptState::IsEntityWithinAnySearchLight(CEntity *pEntityToCheck, Int32 *pSearchLightIndex)
+Bool8 CScriptState::IsEntityWithinAnySearchLight(CEntity* pEntityToCheck, Int32* pSearchLightIndex)
 {
     Int32 ArrayIndex;
     CVector EntityPos;
@@ -973,8 +957,7 @@ Bool8 CScriptState::IsEntityWithinAnySearchLight(CEntity *pEntityToCheck, Int32 
         {
             if (IsPointWithinSearchLight(EntityPos, ArrayIndex))
             {
-                *pSearchLightIndex =
-                    ArrayIndex | (ScriptSearchLightArray[ArrayIndex].ReferenceIndex << SCRIPT_THING_REFERENCE_SHIFT);
+                *pSearchLightIndex = ArrayIndex | (ScriptSearchLightArray[ArrayIndex].ReferenceIndex << SCRIPT_THING_REFERENCE_SHIFT);
                 return TRUE;
             }
         }
@@ -984,11 +967,10 @@ Bool8 CScriptState::IsEntityWithinAnySearchLight(CEntity *pEntityToCheck, Int32 
     return FALSE;
 }
 
-void CScriptState::MoveSearchLightBetweenTwoPoints(int32 ScriptSearchLightIndex, float X1, float Y1, float Z1, float X2,
-                                                  float Y2, float Z2, float Speed)
+void CScriptState::MoveSearchLightBetweenTwoPoints(int32 ScriptSearchLightIndex, float X1, float Y1, float Z1, float X2, float Y2, float Z2, float Speed)
 {
     int32 ActualIndex;
-    script_searchlight_struct *pSearchLight;
+    script_searchlight_struct* pSearchLight;
     float XDiff, YDiff, DistanceToPoint1Sqr, DistanceToPoint2Sqr;
 
     ActualIndex = GetActualScriptThingIndex(ScriptSearchLightIndex, SCRIPT_THING_SEARCHLIGHT);
@@ -1024,11 +1006,10 @@ void CScriptState::MoveSearchLightBetweenTwoPoints(int32 ScriptSearchLightIndex,
     }
 }
 
-void CScriptState::MoveSearchLightToEntity(int32 ScriptSearchLightIndex, CEntity *pNewSearchLightTargetEntity,
-                                          float Speed)
+void CScriptState::MoveSearchLightToEntity(int32 ScriptSearchLightIndex, CEntity* pNewSearchLightTargetEntity, float Speed)
 {
     int32 ActualIndex;
-    script_searchlight_struct *pSearchLight;
+    script_searchlight_struct* pSearchLight;
 
     ActualIndex = GetActualScriptThingIndex(ScriptSearchLightIndex, SCRIPT_THING_SEARCHLIGHT);
 
@@ -1050,7 +1031,7 @@ void CScriptState::MoveSearchLightToEntity(int32 ScriptSearchLightIndex, CEntity
 void CScriptState::MoveSearchLightToPointAndStop(int32 ScriptSearchLightIndex, float X1, float Y1, float Z1, float Speed)
 {
     int32 ActualIndex;
-    script_searchlight_struct *pSearchLight;
+    script_searchlight_struct* pSearchLight;
 
     ActualIndex = GetActualScriptThingIndex(ScriptSearchLightIndex, SCRIPT_THING_SEARCHLIGHT);
 
@@ -1068,12 +1049,11 @@ void CScriptState::MoveSearchLightToPointAndStop(int32 ScriptSearchLightIndex, f
     }
 }
 
-void CScriptState::AttachSearchlightToSearchlightObject(int32 ScriptSearchLightIndex, CObject *pBaseObject,
-                                                       CObject *pHousingObject, CObject *pBulbObject, float OffsetX,
-                                                       float OffsetY, float OffsetZ)
+void CScriptState::AttachSearchlightToSearchlightObject(int32 ScriptSearchLightIndex, CObject* pBaseObject, CObject* pHousingObject, CObject* pBulbObject, float OffsetX,
+                                                        float OffsetY, float OffsetZ)
 {
     int32 ActualIndex;
-    script_searchlight_struct *pSearchLight;
+    script_searchlight_struct* pSearchLight;
 
     ActualIndex = GetActualScriptThingIndex(ScriptSearchLightIndex, SCRIPT_THING_SEARCHLIGHT);
 
@@ -1090,21 +1070,21 @@ void CScriptState::AttachSearchlightToSearchlightObject(int32 ScriptSearchLightI
         pSearchLight->pSearchLightBase = pBaseObject;
         if (pBaseObject)
         {
-            REGISTER_REFERENCE(pBaseObject, (CEntity **)&pSearchLight->pSearchLightBase);
+            REGISTER_REFERENCE(pBaseObject, (CEntity**)&pSearchLight->pSearchLightBase);
         }
 
         CLEAR_REFERENCE(pSearchLight->pSearchLightHousing);
         pSearchLight->pSearchLightHousing = pHousingObject;
         if (pHousingObject)
         {
-            REGISTER_REFERENCE(pHousingObject, (CEntity **)&pSearchLight->pSearchLightHousing);
+            REGISTER_REFERENCE(pHousingObject, (CEntity**)&pSearchLight->pSearchLightHousing);
         }
 
         CLEAR_REFERENCE(pSearchLight->pSearchLightBulb);
         pSearchLight->pSearchLightBulb = pBulbObject;
         if (pBulbObject)
         {
-            REGISTER_REFERENCE(pBulbObject, (CEntity **)&pSearchLight->pSearchLightBulb);
+            REGISTER_REFERENCE(pBulbObject, (CEntity**)&pSearchLight->pSearchLightBulb);
         }
     }
 }
@@ -1112,7 +1092,7 @@ void CScriptState::AttachSearchlightToSearchlightObject(int32 ScriptSearchLightI
 void CScriptState::ProcessAllSearchLights()
 {
     UInt8 loop;
-    script_searchlight_struct *pSearchLight;
+    script_searchlight_struct* pSearchLight;
     CVector vecDiff, vecTranslation;
     float DistanceToPoint;
 
@@ -1125,69 +1105,69 @@ void CScriptState::ProcessAllSearchLights()
             {
                 switch (pSearchLight->SearchLightState & ~SEARCHLIGHT_STATE_ACTIVE)
                 {
-                case SEARCHLIGHT_STATIONARY:
-                    break;
-                case SEARCHLIGHT_MOVING_TOWARDS_POINT1:
-                    vecDiff = pSearchLight->SearchLightPoint1 - pSearchLight->SearchLightPointAt;
-                    DistanceToPoint = vecDiff.Magnitude();
-                    if (DistanceToPoint <= pSearchLight->MoveSpeed)
-                    {
-                        pSearchLight->SearchLightPointAt = pSearchLight->SearchLightPoint1;
-                        pSearchLight->SearchLightState = SEARCHLIGHT_STATE_ACTIVE | SEARCHLIGHT_MOVING_TOWARDS_POINT2;
-                    }
-                    else
-                    {
-                        vecDiff.Normalise();
-                        vecDiff *= pSearchLight->MoveSpeed;
-                        pSearchLight->SearchLightPointAt += vecDiff;
-                    }
-                    break;
-                case SEARCHLIGHT_MOVING_TOWARDS_POINT2:
-                    vecDiff = pSearchLight->SearchLightPoint2 - pSearchLight->SearchLightPointAt;
-                    DistanceToPoint = vecDiff.Magnitude();
-                    if (DistanceToPoint <= pSearchLight->MoveSpeed)
-                    {
-                        pSearchLight->SearchLightPointAt = pSearchLight->SearchLightPoint2;
-                        pSearchLight->SearchLightState = SEARCHLIGHT_STATE_ACTIVE | SEARCHLIGHT_MOVING_TOWARDS_POINT1;
-                    }
-                    else
-                    {
-                        vecDiff.Normalise();
-                        vecDiff *= pSearchLight->MoveSpeed;
-                        pSearchLight->SearchLightPointAt += vecDiff;
-                    }
-                    break;
-                case SEARCHLIGHT_MOVING_TOWARDS_TARGET_ENTITY:
-                    vecDiff = pSearchLight->pSearchLightTargetEntity->GetPosition() - pSearchLight->SearchLightPointAt;
-                    DistanceToPoint = vecDiff.Magnitude();
-                    if (DistanceToPoint <= pSearchLight->MoveSpeed)
-                    {
-                        pSearchLight->SearchLightPointAt = pSearchLight->pSearchLightTargetEntity->GetPosition();
-                    }
-                    else
-                    {
-                        vecDiff.Normalise();
-                        vecDiff *= pSearchLight->MoveSpeed;
-                        pSearchLight->SearchLightPointAt += vecDiff;
-                    }
-                    break;
-                case SEARCHLIGHT_MOVING_TOWARDS_POINT1_TO_STOP:
-                    vecDiff = pSearchLight->SearchLightPoint1 - pSearchLight->SearchLightPointAt;
-                    DistanceToPoint = vecDiff.Magnitude();
-                    if (DistanceToPoint <= pSearchLight->MoveSpeed)
-                    {
-                        pSearchLight->SearchLightPointAt = pSearchLight->SearchLightPoint1;
-                        pSearchLight->SearchLightState = SEARCHLIGHT_STATE_ACTIVE | SEARCHLIGHT_STATIONARY;
-                        pSearchLight->SearchLightPoint1.Set(0.0f, 0.0f, 0.0f);
-                        pSearchLight->MoveSpeed = 0.0f;
-                    }
-                    else
-                    {
-                        vecDiff.Normalise();
-                        vecDiff *= pSearchLight->MoveSpeed;
-                        pSearchLight->SearchLightPointAt += vecDiff;
-                    }
-                    break;
+                    case SEARCHLIGHT_STATIONARY:
+                        break;
+                    case SEARCHLIGHT_MOVING_TOWARDS_POINT1:
+                        vecDiff = pSearchLight->SearchLightPoint1 - pSearchLight->SearchLightPointAt;
+                        DistanceToPoint = vecDiff.Magnitude();
+                        if (DistanceToPoint <= pSearchLight->MoveSpeed)
+                        {
+                            pSearchLight->SearchLightPointAt = pSearchLight->SearchLightPoint1;
+                            pSearchLight->SearchLightState = SEARCHLIGHT_STATE_ACTIVE | SEARCHLIGHT_MOVING_TOWARDS_POINT2;
+                        }
+                        else
+                        {
+                            vecDiff.Normalise();
+                            vecDiff *= pSearchLight->MoveSpeed;
+                            pSearchLight->SearchLightPointAt += vecDiff;
+                        }
+                        break;
+                    case SEARCHLIGHT_MOVING_TOWARDS_POINT2:
+                        vecDiff = pSearchLight->SearchLightPoint2 - pSearchLight->SearchLightPointAt;
+                        DistanceToPoint = vecDiff.Magnitude();
+                        if (DistanceToPoint <= pSearchLight->MoveSpeed)
+                        {
+                            pSearchLight->SearchLightPointAt = pSearchLight->SearchLightPoint2;
+                            pSearchLight->SearchLightState = SEARCHLIGHT_STATE_ACTIVE | SEARCHLIGHT_MOVING_TOWARDS_POINT1;
+                        }
+                        else
+                        {
+                            vecDiff.Normalise();
+                            vecDiff *= pSearchLight->MoveSpeed;
+                            pSearchLight->SearchLightPointAt += vecDiff;
+                        }
+                        break;
+                    case SEARCHLIGHT_MOVING_TOWARDS_TARGET_ENTITY:
+                        vecDiff = pSearchLight->pSearchLightTargetEntity->GetPosition() - pSearchLight->SearchLightPointAt;
+                        DistanceToPoint = vecDiff.Magnitude();
+                        if (DistanceToPoint <= pSearchLight->MoveSpeed)
+                        {
+                            pSearchLight->SearchLightPointAt = pSearchLight->pSearchLightTargetEntity->GetPosition();
+                        }
+                        else
+                        {
+                            vecDiff.Normalise();
+                            vecDiff *= pSearchLight->MoveSpeed;
+                            pSearchLight->SearchLightPointAt += vecDiff;
+                        }
+                        break;
+                    case SEARCHLIGHT_MOVING_TOWARDS_POINT1_TO_STOP:
+                        vecDiff = pSearchLight->SearchLightPoint1 - pSearchLight->SearchLightPointAt;
+                        DistanceToPoint = vecDiff.Magnitude();
+                        if (DistanceToPoint <= pSearchLight->MoveSpeed)
+                        {
+                            pSearchLight->SearchLightPointAt = pSearchLight->SearchLightPoint1;
+                            pSearchLight->SearchLightState = SEARCHLIGHT_STATE_ACTIVE | SEARCHLIGHT_STATIONARY;
+                            pSearchLight->SearchLightPoint1.Set(0.0f, 0.0f, 0.0f);
+                            pSearchLight->MoveSpeed = 0.0f;
+                        }
+                        else
+                        {
+                            vecDiff.Normalise();
+                            vecDiff *= pSearchLight->MoveSpeed;
+                            pSearchLight->SearchLightPointAt += vecDiff;
+                        }
+                        break;
                 }
 
                 if (pSearchLight->pSearchLightBulb)
@@ -1221,7 +1201,7 @@ void CScriptState::ProcessAllSearchLights()
 void CScriptState::RenderAllSearchLights()
 {
     UInt8 loop;
-    CEntity *pLightSource;
+    CEntity* pLightSource;
     CVector vecSearchLightSource;
 
     for (loop = 0; loop < NUM_SCRIPT_SEARCHLIGHTS; loop++)
@@ -1236,13 +1216,10 @@ void CScriptState::RenderAllSearchLights()
 
             if (pLightSource == NULL)
             {
-                CHeli::SearchLightCone(
-                    534 + loop, ScriptSearchLightArray[loop].SearchLightSource,
-                    ScriptSearchLightArray[loop].SearchLightPointAt, ScriptSearchLightArray[loop].Radius, 1.0f,
-                    ScriptSearchLightArray[loop].bClipIfColliding, ScriptSearchLightArray[loop].bRenderGroundLight,
-                    &ScriptSearchLightArray[loop].vecEllipseCentre, &ScriptSearchLightArray[loop].vecEllipseForward,
-                    &ScriptSearchLightArray[loop].vecEllipseSide, true, ScriptSearchLightArray[loop].SourceRadius, 0.0f,
-                    0.0f, 1.0f);
+                CHeli::SearchLightCone(534 + loop, ScriptSearchLightArray[loop].SearchLightSource, ScriptSearchLightArray[loop].SearchLightPointAt,
+                                       ScriptSearchLightArray[loop].Radius, 1.0f, ScriptSearchLightArray[loop].bClipIfColliding, ScriptSearchLightArray[loop].bRenderGroundLight,
+                                       &ScriptSearchLightArray[loop].vecEllipseCentre, &ScriptSearchLightArray[loop].vecEllipseForward,
+                                       &ScriptSearchLightArray[loop].vecEllipseSide, true, ScriptSearchLightArray[loop].SourceRadius, 0.0f, 0.0f, 1.0f);
             }
             else
             {
@@ -1250,12 +1227,10 @@ void CScriptState::RenderAllSearchLights()
                 vecSearchLightSource = Multiply3x3(pLightSource->GetMatrix(), vecSearchLightSource);
                 vecSearchLightSource += pLightSource->GetPosition();
 
-                CHeli::SearchLightCone(
-                    534 + loop, vecSearchLightSource, ScriptSearchLightArray[loop].SearchLightPointAt,
-                    ScriptSearchLightArray[loop].Radius, 1.0f, ScriptSearchLightArray[loop].bClipIfColliding,
-                    ScriptSearchLightArray[loop].bRenderGroundLight, &ScriptSearchLightArray[loop].vecEllipseCentre,
-                    &ScriptSearchLightArray[loop].vecEllipseForward, &ScriptSearchLightArray[loop].vecEllipseSide, true,
-                    ScriptSearchLightArray[loop].SourceRadius, 0.0f, 0.0f, 1.0f);
+                CHeli::SearchLightCone(534 + loop, vecSearchLightSource, ScriptSearchLightArray[loop].SearchLightPointAt, ScriptSearchLightArray[loop].Radius, 1.0f,
+                                       ScriptSearchLightArray[loop].bClipIfColliding, ScriptSearchLightArray[loop].bRenderGroundLight,
+                                       &ScriptSearchLightArray[loop].vecEllipseCentre, &ScriptSearchLightArray[loop].vecEllipseForward,
+                                       &ScriptSearchLightArray[loop].vecEllipseSide, true, ScriptSearchLightArray[loop].SourceRadius, 0.0f, 0.0f, 1.0f);
             }
         }
     }

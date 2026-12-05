@@ -1,14 +1,16 @@
-#include <string.h>
 #include "matrix.h"
+
 #include "Maths.h"
 #include "Quaternion.h"
 
-CMatrix::CMatrix(const CMatrix &m) : m_pRwMat(NULL), m_owner(false)
+#include <string.h>
+
+CMatrix::CMatrix(const CMatrix& m) : m_pRwMat(NULL), m_owner(false)
 {
     *this = m;
 }
 
-CMatrix::CMatrix(RwMatrix *pRwMat, bool owner)
+CMatrix::CMatrix(RwMatrix* pRwMat, bool owner)
 {
     m_pRwMat = NULL;
     Attach(pRwMat, owner);
@@ -20,7 +22,7 @@ CMatrix::~CMatrix()
         RwMatrixDestroy(m_pRwMat);
 }
 
-void CMatrix::Attach(RwMatrix *pRwMat, bool owner)
+void CMatrix::Attach(RwMatrix* pRwMat, bool owner)
 {
     if (m_pRwMat && m_owner)
         RwMatrixDestroy(m_pRwMat);
@@ -29,7 +31,7 @@ void CMatrix::Attach(RwMatrix *pRwMat, bool owner)
     Update();
 }
 
-void CMatrix::AttachRW(RwMatrix *pRwMat, bool owner)
+void CMatrix::AttachRW(RwMatrix* pRwMat, bool owner)
 {
     if (m_pRwMat && m_owner)
         RwMatrixDestroy(m_pRwMat);
@@ -45,7 +47,7 @@ void CMatrix::Detach()
     m_pRwMat = NULL;
 }
 
-void CMatrix::UpdateMatrix(RwMatrix *pMatrix)
+void CMatrix::UpdateMatrix(RwMatrix* pMatrix)
 {
     xx = pMatrix->right.x;
     yx = pMatrix->right.y;
@@ -61,7 +63,7 @@ void CMatrix::UpdateMatrix(RwMatrix *pMatrix)
     tz = pMatrix->pos.z;
 }
 
-void CMatrix::UpdateRwMatrix(RwMatrix *pRwMatrix) const
+void CMatrix::UpdateRwMatrix(RwMatrix* pRwMatrix) const
 {
     pRwMatrix->right.x = xx;
     pRwMatrix->right.y = yx;
@@ -78,12 +80,12 @@ void CMatrix::UpdateRwMatrix(RwMatrix *pRwMatrix) const
     RwMatrixUpdate(pRwMatrix);
 }
 
-void CMatrix::CopyOnlyMatrix(const CMatrix &m)
+void CMatrix::CopyOnlyMatrix(const CMatrix& m)
 {
     memcpy(this, &m, sizeof(RwMatrix));
 }
 
-CMatrix &CMatrix::operator+=(const CMatrix &m)
+CMatrix& CMatrix::operator+=(const CMatrix& m)
 {
     xx += m.xx;
     xy += m.xy;
@@ -102,10 +104,18 @@ CMatrix &CMatrix::operator+=(const CMatrix &m)
 
 void CMatrix::SetUnity()
 {
-    xx = 1.0f; yx = 0.0f; zx = 0.0f;
-    xy = 0.0f; yy = 1.0f; zy = 0.0f;
-    xz = 0.0f; yz = 0.0f; zz = 1.0f;
-    tx = 0.0f; ty = 0.0f; tz = 0.0f;
+    xx = 1.0f;
+    yx = 0.0f;
+    zx = 0.0f;
+    xy = 0.0f;
+    yy = 1.0f;
+    zy = 0.0f;
+    xz = 0.0f;
+    yz = 0.0f;
+    zz = 1.0f;
+    tx = 0.0f;
+    ty = 0.0f;
+    tz = 0.0f;
 }
 
 void CMatrix::ResetOrientation()
@@ -462,32 +472,30 @@ void CMatrix::ForceUpVector(CVector NewUp)
 }
 
 // named from what it does; nothing calls it
-void *__fastcall MatrixReturnThis(void *p)
+void* __fastcall MatrixReturnThis(void* p)
 {
     return p;
 }
 
-void CMatrix::CheckIntegrity()
-{
-}
+void CMatrix::CheckIntegrity() {}
 
-CMatrix Invert(const CMatrix &m)
+CMatrix Invert(const CMatrix& m)
 {
     CMatrix mat;
     return Invert(m, mat);
 }
 
-RwMatrix *CMatrix::CopyToRwMatrix(RwMatrix *pMatrix) const
+RwMatrix* CMatrix::CopyToRwMatrix(RwMatrix* pMatrix) const
 {
-    pMatrix->right = *(const RwV3d *)&xx;
-    pMatrix->up = *(const RwV3d *)&xy;
-    pMatrix->at = *(const RwV3d *)&xz;
-    pMatrix->pos = *(const RwV3d *)&tx;
+    pMatrix->right = *(const RwV3d*)&xx;
+    pMatrix->up = *(const RwV3d*)&xy;
+    pMatrix->at = *(const RwV3d*)&xz;
+    pMatrix->pos = *(const RwV3d*)&tx;
     RwMatrixUpdate(pMatrix);
     return pMatrix;
 }
 
-CMatrix &Invert(const CMatrix &m, CMatrix &output)
+CMatrix& Invert(const CMatrix& m, CMatrix& output)
 {
     output.tx = 0.0f;
     output.ty = 0.0f;
@@ -516,7 +524,7 @@ CMatrix &Invert(const CMatrix &m, CMatrix &output)
     return output;
 }
 
-CMatrix operator*(const CMatrix &m1, const CMatrix &m2)
+CMatrix operator*(const CMatrix& m1, const CMatrix& m2)
 {
     CMatrix mat;
     mat.xx = m1.xx * m2.xx + m1.xy * m2.yx + m1.xz * m2.zx;
@@ -534,7 +542,7 @@ CMatrix operator*(const CMatrix &m1, const CMatrix &m2)
     return mat;
 }
 
-CMatrix operator+(const CMatrix &m1, const CMatrix &m2)
+CMatrix operator+(const CMatrix& m1, const CMatrix& m2)
 {
     CMatrix mat;
     mat.xx = m1.xx + m2.xx;
@@ -553,7 +561,7 @@ CMatrix operator+(const CMatrix &m1, const CMatrix &m2)
 }
 
 // the up axis is their cross product, and Reorthogonalise squares the three up again
-void CCompressedMatrixNotAligned::DecompressIntoFullMatrix(CMatrix &Matrix)
+void CCompressedMatrixNotAligned::DecompressIntoFullMatrix(CMatrix& Matrix)
 {
     CVector ThirdVec;
 
@@ -576,7 +584,7 @@ void CCompressedMatrixNotAligned::DecompressIntoFullMatrix(CMatrix &Matrix)
     Matrix.Reorthogonalise();
 }
 
-void CCompressedMatrixNotAligned::CompressFromFullMatrix(CMatrix &Matrix)
+void CCompressedMatrixNotAligned::CompressFromFullMatrix(CMatrix& Matrix)
 {
     Matrix_xx = (Int8)(Matrix.xx * COMPRESSED_MATRIX_SCALE);
     Matrix_yx = (Int8)(Matrix.yx * COMPRESSED_MATRIX_SCALE);
@@ -600,7 +608,7 @@ void CMatrix::UpdateRW() const
         UpdateRwMatrix(m_pRwMat);
 }
 
-CMatrix &CMatrix::operator=(const CMatrix &m)
+CMatrix& CMatrix::operator=(const CMatrix& m)
 {
     // the 16 floats, keeping this matrix's own RwMatrix pointer and owner flag
     memcpy(this, &m, sizeof(RwMatrix));
@@ -608,7 +616,7 @@ CMatrix &CMatrix::operator=(const CMatrix &m)
     return *this;
 }
 
-void CMatrix::SetRotate(const CQuaternion &q)
+void CMatrix::SetRotate(const CQuaternion& q)
 {
     float x = q.x;
     float y = q.y;

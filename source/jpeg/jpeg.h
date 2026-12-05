@@ -1,9 +1,9 @@
 #pragma once
 
-#include <rwcore.h>
-
 #include "../Core/dma.h"
 #include "jpeglib.h"
+
+#include <rwcore.h>
 
 // Names Android's, not the original's (unconfirmed): fixed buffers and the copied scanline interval in jpeg.cpp.
 #define JPEG_BUFFER_SIZE 204800
@@ -15,10 +15,10 @@
 // is built with RGB_PIXELSIZE 4 (thirdparty/patches/jpeg-6b/jmorecfg.h.patch), which jpeglib.h here doesn't declare
 #define JPEG_BYTES_PER_PIXEL 4
 
-extern char **g_tmp_buffer;
+extern char** g_tmp_buffer;
 extern unsigned int g_tmp_buffer_size;
 extern unsigned int g_tmp_buffer_offset;
-extern uint32 *pDst;
+extern uint32* pDst;
 
 void InitSource(j_decompress_ptr cinfo);
 void TermSource(j_decompress_ptr cinfo);
@@ -32,9 +32,9 @@ void HDSkipInputData(j_decompress_ptr cinfo, long int numBytes);
 void InitDestination(j_compress_ptr cinfo);
 boolean HDEmptyOutputBuffer(j_compress_ptr cinfo);
 void HDTermDestination(j_compress_ptr cinfo);
-void JPegCompressScreen(RwCamera *pCamera, jpeg_destination_mgr &dest_mgr);
-bool CopyCameraRasterScanlineToTexture(RwRaster *pRaster, int32 scanline, uint32 start_x, uint32 end_x);
-bool8 JPegDecompressToRaster(RwRaster *pRaster, jpeg_source_mgr &src_mgr);
-void JPegCompressScreenToBuffer(RwCamera *pCamera, char **buffer, unsigned int *size);
-bool8 JPegDecompressToVramFromBuffer(RwRaster *pRaster, char **buffer);
-void JPegCompressScreenToFile(RwCamera *pCamera, const char *pFilename);
+void JPegCompressScreen(RwCamera* pCamera, jpeg_destination_mgr& dest_mgr);
+bool CopyCameraRasterScanlineToTexture(RwRaster* pRaster, int32 scanline, uint32 start_x, uint32 end_x);
+bool8 JPegDecompressToRaster(RwRaster* pRaster, jpeg_source_mgr& src_mgr);
+void JPegCompressScreenToBuffer(RwCamera* pCamera, char** buffer, unsigned int* size);
+bool8 JPegDecompressToVramFromBuffer(RwRaster* pRaster, char** buffer);
+void JPegCompressScreenToFile(RwCamera* pCamera, const char* pFilename);

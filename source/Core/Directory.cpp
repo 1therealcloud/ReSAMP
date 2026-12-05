@@ -1,6 +1,8 @@
 #include "Directory.h"
+
 #include "FileMgr.h"
 #include "KeyGen.h"
+
 #include <stdio.h>
 #include <string.h>
 
@@ -25,15 +27,15 @@ CDirectory::~CDirectory()
         delete[] m_pDirInfo;
 }
 
-void CDirectory::Init(int32 size, void *pBuffer)
+void CDirectory::Init(int32 size, void* pBuffer)
 {
     m_number = 0;
     m_size = size;
-    m_pDirInfo = (DirectoryInfo *)pBuffer;
+    m_pDirInfo = (DirectoryInfo*)pBuffer;
     m_bOwnBuffer = false;
 }
 
-void CDirectory::AddItem(const CDirectory::DirectoryInfo &dirInfo)
+void CDirectory::AddItem(const CDirectory::DirectoryInfo& dirInfo)
 {
     if (m_number < m_size)
         m_pDirInfo[m_number++] = dirInfo;
@@ -42,7 +44,7 @@ void CDirectory::AddItem(const CDirectory::DirectoryInfo &dirInfo)
 }
 
 // A .dir/.img directory: a 4-byte tag, the entry count, then the entries
-void CDirectory::ReadDirFile(const char *pFilename)
+void CDirectory::ReadDirFile(const char* pFilename)
 {
     s_native fid;
     DirectoryInfo info;
@@ -52,29 +54,29 @@ void CDirectory::ReadDirFile(const char *pFilename)
     char tag[5] = "";
     int32 numEntries;
     CFileMgr::Read(fid, tag, 4);
-    CFileMgr::Read(fid, (char *)&numEntries, sizeof(numEntries));
+    CFileMgr::Read(fid, (char*)&numEntries, sizeof(numEntries));
     while (numEntries--)
     {
-        CFileMgr::Read(fid, (char *)&info, sizeof(info));
+        CFileMgr::Read(fid, (char*)&info, sizeof(info));
         AddItem(info);
     }
     CFileMgr::CloseFile(fid);
 }
 
-bool CDirectory::WriteDirFile(const char *pFilename)
+bool CDirectory::WriteDirFile(const char* pFilename)
 {
     s_native fid;
     int32 size;
 
     fid = CFileMgr::OpenFileForWriting(pFilename);
-    size = CFileMgr::Write(fid, (char *)m_pDirInfo, sizeof(DirectoryInfo) * m_number);
+    size = CFileMgr::Write(fid, (char*)m_pDirInfo, sizeof(DirectoryInfo) * m_number);
     CFileMgr::CloseFile(fid);
     if (size == sizeof(DirectoryInfo) * m_number)
         return true;
     return false;
 }
 
-CDirectory::DirectoryInfo *CDirectory::FindItem(const char *pFilename)
+CDirectory::DirectoryInfo* CDirectory::FindItem(const char* pFilename)
 {
     int32 i;
     for (i = 0; i < m_number; i++)
@@ -85,9 +87,9 @@ CDirectory::DirectoryInfo *CDirectory::FindItem(const char *pFilename)
     return NULL;
 }
 
-bool CDirectory::FindItem(const char *pFilename, uint32 &posn, uint32 &size)
+bool CDirectory::FindItem(const char* pFilename, uint32& posn, uint32& size)
 {
-    DirectoryInfo *pDirInfo = FindItem(pFilename);
+    DirectoryInfo* pDirInfo = FindItem(pFilename);
     if (pDirInfo)
     {
         size = pDirInfo->size;
@@ -97,7 +99,7 @@ bool CDirectory::FindItem(const char *pFilename, uint32 &posn, uint32 &size)
     return false;
 }
 
-bool CDirectory::FindItem(uint32 key, uint32 &posn, uint32 &size)
+bool CDirectory::FindItem(uint32 key, uint32& posn, uint32& size)
 {
     int32 i;
     for (i = 0; i < m_number; i++)

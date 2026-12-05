@@ -67,15 +67,19 @@ class CLoadingScreen
     static int m_numChunksLoaded;
     static int m_chunkBarAppeared;
     static float m_timeSinceLastScreen;
+
 public:
-    static bool IsActive() { return m_bActive; }
+    static bool IsActive()
+    {
+        return m_bActive;
+    }
     static void LoadSplashes(bool8 use_splash_id, uint8 id);
     static void Init(bool bLegalScreen, bool dont_reload);
     static void Shutdown(bool bForce);
     static void Pause();
     static void Continue();
-    static void SetLoadingBarMsg(const char *pMsg, const char *pMsg2);
-    static void DisplayMessage(const char *pMsg);
+    static void SetLoadingBarMsg(const char* pMsg, const char* pMsg2);
+    static void DisplayMessage(const char* pMsg);
     static void DisplayNextSplash();
     static void RenderSplash();
     static void NewChunkLoaded();
@@ -84,6 +88,7 @@ public:
     // PC's takes one argument: every caller pushes one, and the body has no other
     static void DoPCScreenChange(Bool bLastOne);
     static void Update();
+
 private:
     static void DisplayPCScreen();
     static void RenderLoadingBar();

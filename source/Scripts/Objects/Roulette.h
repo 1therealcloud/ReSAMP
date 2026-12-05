@@ -43,9 +43,9 @@ class CRoulette : public CObjectBrain
     float m_fWheelSpeed;
     float m_fWheelAngle;
     // 26@
-    CPed *m_pCroupier;
+    CPed* m_pCroupier;
     // 27@
-    CObject *m_pWheel;
+    CObject* m_pWheel;
     // 28@
     bool m_bSaidCredit;
     bool m_bModelRequested;
@@ -61,9 +61,9 @@ class CRoulette : public CObjectBrain
 
 public:
     static void Register();
-    static CObjectBrain *Create(CObject *pObject);
+    static CObjectBrain* Create(CObject* pObject);
 
-    CRoulette(CObject *pObject);
+    CRoulette(CObject* pObject);
     virtual ~CRoulette();
     virtual bool Process();
 };

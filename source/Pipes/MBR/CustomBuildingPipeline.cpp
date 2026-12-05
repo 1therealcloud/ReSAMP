@@ -1,25 +1,23 @@
 #include "CustomBuildingPipeline.h"
+
+#include "../../RwStuff/PipelinePlugin.h"
 #include "CustomCarEnvMapPipeline.h"
 #include "CustomPipelinesCommon.h"
-#include "../../RwStuff/PipelinePlugin.h"
+
 #include <rpmatfx.h>
 
 // The DirectX 9.0b SDK's d3d9.h (#3339's way to deps), as CustomBuildingDNPipeline.cpp reads it; the original's file has
 // none of its IIDs (no <initguid.h>)
 #include "d3d9.h"
 
-RxPipeline *CCustomBuildingPipeline::ObjPipeline;
+RxPipeline* CCustomBuildingPipeline::ObjPipeline;
 
 // 0x5D7360 and 0x5D7370, filed under CustomBuildingDNPipeline.cpp's chunk: cl emits a function that calls one defined
 // further down after it, so CreatePipe, CustomPipeMaterialSetup and CustomPipeAtomicSetup come out last and these two
 // first, right before DestroyPipe
-CCustomBuildingPipeline::CCustomBuildingPipeline()
-{
-}
+CCustomBuildingPipeline::CCustomBuildingPipeline() {}
 
-CCustomBuildingPipeline::~CCustomBuildingPipeline()
-{
-}
+CCustomBuildingPipeline::~CCustomBuildingPipeline() {}
 
 RwBool CCustomBuildingPipeline::CreatePipe()
 {
@@ -39,7 +37,7 @@ void CCustomBuildingPipeline::DestroyPipe()
     }
 }
 
-RpMaterial *CCustomBuildingPipeline::CustomPipeMaterialSetup(RpMaterial *pMaterial, void *__unused__)
+RpMaterial* CCustomBuildingPipeline::CustomPipeMaterialSetup(RpMaterial* pMaterial, void* __unused__)
 {
     CBMATFX_SET_PASS_CFG(pMaterial, 0);
 
@@ -60,9 +58,9 @@ RpMaterial *CCustomBuildingPipeline::CustomPipeMaterialSetup(RpMaterial *pMateri
     return pMaterial;
 }
 
-RpAtomic *CCustomBuildingPipeline::CustomPipeAtomicSetup(RpAtomic *pAtomic)
+RpAtomic* CCustomBuildingPipeline::CustomPipeAtomicSetup(RpAtomic* pAtomic)
 {
-    RpGeometry *pGeometry = RpAtomicGetGeometry(pAtomic);
+    RpGeometry* pGeometry = RpAtomicGetGeometry(pAtomic);
 
     RpGeometryForAllMaterials(pGeometry, CustomPipeMaterialSetup, NULL);
     pAtomic->pipeline = ObjPipeline;
@@ -75,20 +73,20 @@ RpAtomic *CCustomBuildingPipeline::CustomPipeAtomicSetup(RpAtomic *pAtomic)
 // one stream). Not in Android's source, which has OpenGL's, so its name is invented. Nothing refers to it:
 // CreateCustomObjPipe keeps the all-in-one node's own instance callback
 // real name unknown: named from what it is: a D3D9 instance callback (not in Android, which has OpenGL's); nothing refers to it (was sub_5D73A0)
-RwBool CustomBuildingPipeInstanceD3D9CB(void *object, RxD3D9ResEntryHeader *resEntryHeader, RwBool reinstance)
+RwBool CustomBuildingPipeInstanceD3D9CB(void* object, RxD3D9ResEntryHeader* resEntryHeader, RwBool reinstance)
 {
-    RpAtomic *atomic = (RpAtomic *)object;
-    RpGeometry *geometry = RpAtomicGetGeometry(atomic);
+    RpAtomic* atomic = (RpAtomic*)object;
+    RpGeometry* geometry = RpAtomicGetGeometry(atomic);
     RwUInt32 geometryFlags = RpGeometryGetFlags(geometry);
-    RpMorphTarget *morphTarget = &geometry->morphTarget[0];
+    RpMorphTarget* morphTarget = &geometry->morphTarget[0];
     bool textured = (geometryFlags & (rpGEOMETRYTEXTURED | rpGEOMETRYTEXTURED2)) != 0;
     bool normals = (geometryFlags & rpGEOMETRYNORMALS) != 0;
     bool prelit = (geometryFlags & rpGEOMETRYPRELIT) != 0;
     D3DVERTEXELEMENT9 declaration[5];
-    RxD3D9VertexStream *vertexStream;
-    RwUInt8 *lockedVertexBuffer;
+    RxD3D9VertexStream* vertexStream;
+    RwUInt8* lockedVertexBuffer;
     RwUInt32 lockFlags;
-    IDirect3DVertexBuffer9 *vertexBuffer;
+    IDirect3DVertexBuffer9* vertexBuffer;
     RwInt32 i;
 
     if (!reinstance)
@@ -96,15 +94,14 @@ RwBool CustomBuildingPipeInstanceD3D9CB(void *object, RxD3D9ResEntryHeader *resE
         RwUInt32 declarationIndex;
         RwUInt32 offset;
         RwInt32 numMeshes;
-        RxD3D9InstanceData *instancedData;
+        RxD3D9InstanceData* instancedData;
 
         resEntryHeader->totalNumVertex = geometry->numVertices;
 
         vertexStream = &resEntryHeader->vertexStream[0];
         if (vertexStream->vertexBuffer != NULL)
         {
-            RwD3D9DestroyVertexBuffer(vertexStream->stride, vertexStream->stride * resEntryHeader->totalNumVertex,
-                                      vertexStream->vertexBuffer, vertexStream->offset);
+            RwD3D9DestroyVertexBuffer(vertexStream->stride, vertexStream->stride * resEntryHeader->totalNumVertex, vertexStream->vertexBuffer, vertexStream->offset);
             vertexStream->vertexBuffer = NULL;
         }
 
@@ -185,7 +182,7 @@ RwBool CustomBuildingPipeInstanceD3D9CB(void *object, RxD3D9ResEntryHeader *resE
 
         resEntryHeader->useOffsets = FALSE;
 
-        instancedData = (RxD3D9InstanceData *)(resEntryHeader + 1);
+        instancedData = (RxD3D9InstanceData*)(resEntryHeader + 1);
         numMeshes = resEntryHeader->numMeshes;
         while (numMeshes-- > 0)
         {
@@ -196,7 +193,7 @@ RwBool CustomBuildingPipeInstanceD3D9CB(void *object, RxD3D9ResEntryHeader *resE
     else
     {
         RwUInt32 numElements = 0;
-        IDirect3DVertexDeclaration9 *vertexDeclaration = (IDirect3DVertexDeclaration9 *)resEntryHeader->vertexDeclaration;
+        IDirect3DVertexDeclaration9* vertexDeclaration = (IDirect3DVertexDeclaration9*)resEntryHeader->vertexDeclaration;
         vertexDeclaration->GetDeclaration(declaration, &numElements);
     }
 
@@ -205,9 +202,8 @@ RwBool CustomBuildingPipeInstanceD3D9CB(void *object, RxD3D9ResEntryHeader *resE
     {
         lockFlags = rpGEOMETRYLOCKALL;
         vertexStream = &resEntryHeader->vertexStream[0];
-        vertexBuffer = (IDirect3DVertexBuffer9 *)vertexStream->vertexBuffer;
-        vertexBuffer->Lock(vertexStream->offset, vertexStream->stride * resEntryHeader->totalNumVertex,
-                           (void **)&lockedVertexBuffer, D3DLOCK_NOSYSLOCK);
+        vertexBuffer = (IDirect3DVertexBuffer9*)vertexStream->vertexBuffer;
+        vertexBuffer->Lock(vertexStream->offset, vertexStream->stride * resEntryHeader->totalNumVertex, (void**)&lockedVertexBuffer, D3DLOCK_NOSYSLOCK);
     }
     else
     {
@@ -215,9 +211,8 @@ RwBool CustomBuildingPipeInstanceD3D9CB(void *object, RxD3D9ResEntryHeader *resE
         vertexStream = &resEntryHeader->vertexStream[0];
         if (lockFlags == rpGEOMETRYLOCKALL || (lockFlags & vertexStream->geometryFlags))
         {
-            vertexBuffer = (IDirect3DVertexBuffer9 *)vertexStream->vertexBuffer;
-            vertexBuffer->Lock(vertexStream->offset, vertexStream->stride * resEntryHeader->totalNumVertex,
-                               (void **)&lockedVertexBuffer, D3DLOCK_NOSYSLOCK);
+            vertexBuffer = (IDirect3DVertexBuffer9*)vertexStream->vertexBuffer;
+            vertexBuffer->Lock(vertexStream->offset, vertexStream->stride * resEntryHeader->totalNumVertex, (void**)&lockedVertexBuffer, D3DLOCK_NOSYSLOCK);
         }
     }
 
@@ -226,49 +221,46 @@ RwBool CustomBuildingPipeInstanceD3D9CB(void *object, RxD3D9ResEntryHeader *resE
 
     if (lockFlags & rpGEOMETRYLOCKVERTICES)
     {
-        const RwV3d *pos = morphTarget->verts;
+        const RwV3d* pos = morphTarget->verts;
 
         i = 0;
         while (declaration[i].Usage != D3DDECLUSAGE_POSITION || declaration[i].UsageIndex != 0)
             i++;
 
-        _rpD3D9VertexDeclarationInstV3d(declaration[i].Type, lockedVertexBuffer + declaration[i].Offset, pos,
-                                        resEntryHeader->totalNumVertex,
+        _rpD3D9VertexDeclarationInstV3d(declaration[i].Type, lockedVertexBuffer + declaration[i].Offset, pos, resEntryHeader->totalNumVertex,
                                         resEntryHeader->vertexStream[declaration[i].Stream].stride);
     }
 
     if (textured && (lockFlags & rpGEOMETRYLOCKTEXCOORDS))
     {
-        const RwV2d *texCoord = (const RwV2d *)geometry->texCoords[0];
+        const RwV2d* texCoord = (const RwV2d*)geometry->texCoords[0];
 
         i = 0;
         while (declaration[i].Usage != D3DDECLUSAGE_TEXCOORD || declaration[i].UsageIndex != 0)
             i++;
 
-        _rpD3D9VertexDeclarationInstV2d(declaration[i].Type, lockedVertexBuffer + declaration[i].Offset, texCoord,
-                                        resEntryHeader->totalNumVertex,
+        _rpD3D9VertexDeclarationInstV2d(declaration[i].Type, lockedVertexBuffer + declaration[i].Offset, texCoord, resEntryHeader->totalNumVertex,
                                         resEntryHeader->vertexStream[declaration[i].Stream].stride);
     }
 
     if (normals && (lockFlags & rpGEOMETRYLOCKNORMALS))
     {
-        const RwV3d *normal = morphTarget->normals;
+        const RwV3d* normal = morphTarget->normals;
 
         i = 0;
         while (declaration[i].Usage != D3DDECLUSAGE_NORMAL || declaration[i].UsageIndex != 0)
             i++;
 
-        _rpD3D9VertexDeclarationInstV3d(declaration[i].Type, lockedVertexBuffer + declaration[i].Offset, normal,
-                                        resEntryHeader->totalNumVertex,
+        _rpD3D9VertexDeclarationInstV3d(declaration[i].Type, lockedVertexBuffer + declaration[i].Offset, normal, resEntryHeader->totalNumVertex,
                                         resEntryHeader->vertexStream[declaration[i].Stream].stride);
     }
 
     if (prelit && (lockFlags & rpGEOMETRYLOCKPRELIGHT))
     {
-        const RwRGBA *color;
+        const RwRGBA* color;
         RwUInt32 stride;
         RwInt32 numMeshes;
-        RxD3D9InstanceData *instancedData;
+        RxD3D9InstanceData* instancedData;
 
         i = 0;
         while (declaration[i].Usage != D3DDECLUSAGE_COLOR || declaration[i].UsageIndex != 0)
@@ -277,19 +269,19 @@ RwBool CustomBuildingPipeInstanceD3D9CB(void *object, RxD3D9ResEntryHeader *resE
         color = geometry->preLitLum;
         stride = resEntryHeader->vertexStream[0].stride;
         numMeshes = resEntryHeader->numMeshes;
-        instancedData = (RxD3D9InstanceData *)(resEntryHeader + 1);
+        instancedData = (RxD3D9InstanceData*)(resEntryHeader + 1);
         do
         {
-            instancedData->vertexAlpha = _rpD3D9VertexDeclarationInstColor(
-                lockedVertexBuffer + declaration[i].Offset + instancedData->minVert * stride,
-                color + instancedData->minVert, instancedData->numVertices, stride);
+            instancedData->vertexAlpha = _rpD3D9VertexDeclarationInstColor(lockedVertexBuffer + declaration[i].Offset + instancedData->minVert * stride,
+                                                                           color + instancedData->minVert, instancedData->numVertices, stride);
             instancedData++;
-        } while (--numMeshes);
+        }
+        while (--numMeshes);
     }
 
     if (lockedVertexBuffer != NULL)
     {
-        vertexBuffer = (IDirect3DVertexBuffer9 *)vertexStream->vertexBuffer;
+        vertexBuffer = (IDirect3DVertexBuffer9*)vertexStream->vertexBuffer;
         vertexBuffer->Unlock();
     }
 
@@ -298,19 +290,19 @@ RwBool CustomBuildingPipeInstanceD3D9CB(void *object, RxD3D9ResEntryHeader *resE
 
 // 0x5D77A0: the all-in-one node's reinstance callback. Not in Android's source, so its name is invented
 // real name unknown: named from what it is: the all-in-one node's reinstance callback (was sub_5d77a0)
-static RwBool CustomPipeReinstanceCB(void *object, RwResEntry *resEntry, RxD3D9AllInOneInstanceCallBack instanceCallback)
+static RwBool CustomPipeReinstanceCB(void* object, RwResEntry* resEntry, RxD3D9AllInOneInstanceCallBack instanceCallback)
 {
-    if (instanceCallback && !instanceCallback(object, (RxD3D9ResEntryHeader *)(resEntry + 1), TRUE))
+    if (instanceCallback && !instanceCallback(object, (RxD3D9ResEntryHeader*)(resEntry + 1), TRUE))
         return FALSE;
 
     return TRUE;
 }
 
 // PC's D3D9 render callback: Android's is OpenGL's, so only the name and signature carry over and the body is the asm's
-void CCustomBuildingPipeline::CustomPipeRenderCB(RwResEntry *repEntry, void *object, RwUInt8 type, RwUInt32 flags)
+void CCustomBuildingPipeline::CustomPipeRenderCB(RwResEntry* repEntry, void* object, RwUInt8 type, RwUInt32 flags)
 {
-    RxD3D9ResEntryHeader *resEntryHeader;
-    RxD3D9InstanceData *instancedData;
+    RxD3D9ResEntryHeader* resEntryHeader;
+    RxD3D9InstanceData* instancedData;
     RwInt32 numMeshes;
     RwBool noLighting;
     RwUInt32 lighting = FALSE;
@@ -318,7 +310,7 @@ void CCustomBuildingPipeline::CustomPipeRenderCB(RwResEntry *repEntry, void *obj
     // The SDK's own render callbacks start with this copy (nodeD3D9AtomicAllInOne.c), and the original's frame shows it
     // (#687): passing object straight on gives C2 the same frame list and lifetimes (frame log) but leaves object's
     // argument slot to itself, so the mesh loop's temporaries need a slot of their own (sub esp, 8 for push ecx)
-    RpAtomic *atomic = (RpAtomic *)object;
+    RpAtomic* atomic = (RpAtomic*)object;
     _rwD3D9EnableClippingIfNeeded(atomic, type);
 
     RwD3D9GetRenderState(D3DRS_LIGHTING, &lighting);
@@ -338,8 +330,8 @@ void CCustomBuildingPipeline::CustomPipeRenderCB(RwResEntry *repEntry, void *obj
         noLighting = FALSE;
     }
 
-    resEntryHeader = (RxD3D9ResEntryHeader *)(repEntry + 1);
-    instancedData = (RxD3D9InstanceData *)(resEntryHeader + 1);
+    resEntryHeader = (RxD3D9ResEntryHeader*)(repEntry + 1);
+    instancedData = (RxD3D9InstanceData*)(resEntryHeader + 1);
 
     if (resEntryHeader->indexBuffer != NULL)
         RwD3D9SetIndices(resEntryHeader->indexBuffer);
@@ -351,8 +343,8 @@ void CCustomBuildingPipeline::CustomPipeRenderCB(RwResEntry *repEntry, void *obj
     numMeshes = resEntryHeader->numMeshes;
     while (numMeshes-- > 0)
     {
-        RpMaterial *material = instancedData->material;
-        CustomEnvMapPipeMaterialData *pData = ENVMAPPIPEDATAPTR(material);
+        RpMaterial* material = instancedData->material;
+        CustomEnvMapPipeMaterialData* pData = ENVMAPPIPEDATAPTR(material);
         // Android's pass mask and bool (#687, as CustomBuildingDNPipeline.cpp's #800): the bool's test of bit 0 is cl's
         // byte load and `and bl, 1`
         const uint32 matPassMask = CBMATFX_GET_PASS_CFG(material);
@@ -370,7 +362,7 @@ void CCustomBuildingPipeline::CustomPipeRenderCB(RwResEntry *repEntry, void *obj
             // real name unknown: named from its use in CCustomBuildingPipeline::CustomPipeRenderCB, after the car pipeline's matrix (was unk_c02c70)
             static RwReal envMatrixBuilding[4][4];
 
-            RwRenderStateSet(rwRENDERSTATETEXTUREADDRESS, (void *)rwTEXTUREADDRESSWRAP);
+            RwRenderStateSet(rwRENDERSTATETEXTUREADDRESS, (void*)rwTEXTUREADDRESSWRAP);
 
             envMatrixBuilding[0][0] = pData->GetfEnvScaleX();
             envMatrixBuilding[1][1] = pData->GetfEnvScaleY();
@@ -406,8 +398,7 @@ void CCustomBuildingPipeline::CustomPipeRenderCB(RwResEntry *repEntry, void *obj
         if (!noLighting)
         {
             if (lighting)
-                RwD3D9SetSurfaceProperties(&instancedData->material->surfaceProps, &instancedData->material->color,
-                                           flags);
+                RwD3D9SetSurfaceProperties(&instancedData->material->surfaceProps, &instancedData->material->color, flags);
 
             D3D9RenderPreLit(resEntryHeader, instancedData, flags, instancedData->material->texture);
         }
@@ -425,17 +416,17 @@ void CCustomBuildingPipeline::CustomPipeRenderCB(RwResEntry *repEntry, void *obj
     RwD3D9SetTextureStageState(1, D3DTSS_TEXTURETRANSFORMFLAGS, D3DTTFF_DISABLE);
 }
 
-RxPipeline *CCustomBuildingPipeline::CreateCustomObjPipe()
+RxPipeline* CCustomBuildingPipeline::CreateCustomObjPipe()
 {
-    RxPipeline *pipe = RxPipelineCreate();
-    RxNodeDefinition *nodedef = RxNodeDefinitionGetD3D9AtomicAllInOne();
+    RxPipeline* pipe = RxPipelineCreate();
+    RxNodeDefinition* nodedef = RxNodeDefinitionGetD3D9AtomicAllInOne();
 
     if (pipe)
     {
-        RxLockedPipe *lpipe = RxPipelineLock(pipe);
+        RxLockedPipe* lpipe = RxPipelineLock(pipe);
         if (lpipe && RxLockedPipeAddFragment(lpipe, NULL, nodedef, NULL) && RxLockedPipeUnlock(lpipe))
         {
-            RxPipelineNode *allinone = RxPipelineFindNodeByName(pipe, nodedef->name, NULL, NULL);
+            RxPipelineNode* allinone = RxPipelineFindNodeByName(pipe, nodedef->name, NULL, NULL);
 
             RxD3D9AllInOneSetInstanceCallBack(allinone, RxD3D9AllInOneGetInstanceCallBack(allinone));
             RxD3D9AllInOneSetReinstanceCallBack(allinone, CustomPipeReinstanceCB);
@@ -455,21 +446,20 @@ RxPipeline *CCustomBuildingPipeline::CreateCustomObjPipe()
 
 // the material's MatFX environment map texture (its second pass's). cl gives the out-of-line copy (0x5D7B40) its argument
 // in eax
-static RwTexture *GetFXMatEnvTexture(RpMaterial *pMaterial)
+static RwTexture* GetFXMatEnvTexture(RpMaterial* pMaterial)
 {
     if (!pMaterial)
         return NULL;
 
-    rpMatFXMaterialData *pMaterialData = *MATFXMATERIALGETDATA(pMaterial);
+    rpMatFXMaterialData* pMaterialData = *MATFXMATERIALGETDATA(pMaterial);
 
-    RwTexture *envTexture = pMaterialData->data[rpSECONDPASS].data.envMap.texture;
+    RwTexture* envTexture = pMaterialData->data[rpSECONDPASS].data.envMap.texture;
     return envTexture;
 }
 
-void CCustomBuildingPipeline::SetFxEnvTexture(RpMaterial *pMaterial, RwTexture *fxTexture)
+void CCustomBuildingPipeline::SetFxEnvTexture(RpMaterial* pMaterial, RwTexture* fxTexture)
 {
-    CustomEnvMapPipeMaterialData *pData =
-        CCustomCarEnvMapPipeline::DuplicateCustomEnvMapPipeMaterialData(ENVMAPPIPEDATAPTRPTR(pMaterial));
+    CustomEnvMapPipeMaterialData* pData = CCustomCarEnvMapPipeline::DuplicateCustomEnvMapPipeMaterialData(ENVMAPPIPEDATAPTRPTR(pMaterial));
     if (!pData)
         return;
 
@@ -480,7 +470,7 @@ void CCustomBuildingPipeline::SetFxEnvTexture(RpMaterial *pMaterial, RwTexture *
     else
         pData->pEnvTexture = GetFXMatEnvTexture(pMaterial);
 
-    RwTexture *pTexture = pData->pEnvTexture;
+    RwTexture* pTexture = pData->pEnvTexture;
     if (pTexture)
     {
         RwTextureSetAddressing(pTexture, rwTEXTUREADDRESSWRAP);
@@ -488,19 +478,18 @@ void CCustomBuildingPipeline::SetFxEnvTexture(RpMaterial *pMaterial, RwTexture *
     }
 }
 
-RwTexture *CCustomBuildingPipeline::GetFxEnvTexture(RpMaterial *pMaterial)
+RwTexture* CCustomBuildingPipeline::GetFxEnvTexture(RpMaterial* pMaterial)
 {
-    CustomEnvMapPipeMaterialData *pData = ENVMAPPIPEDATAPTR(pMaterial);
+    CustomEnvMapPipeMaterialData* pData = ENVMAPPIPEDATAPTR(pMaterial);
     if (!pData)
         return NULL;
 
     return pData->pEnvTexture;
 }
 
-void CCustomBuildingPipeline::SetFxEnvScale(RpMaterial *pMaterial, float envScaleX, float envScaleY)
+void CCustomBuildingPipeline::SetFxEnvScale(RpMaterial* pMaterial, float envScaleX, float envScaleY)
 {
-    CustomEnvMapPipeMaterialData *pData =
-        CCustomCarEnvMapPipeline::DuplicateCustomEnvMapPipeMaterialData(ENVMAPPIPEDATAPTRPTR(pMaterial));
+    CustomEnvMapPipeMaterialData* pData = CCustomCarEnvMapPipeline::DuplicateCustomEnvMapPipeMaterialData(ENVMAPPIPEDATAPTRPTR(pMaterial));
     if (!pData)
         return;
 
@@ -508,28 +497,27 @@ void CCustomBuildingPipeline::SetFxEnvScale(RpMaterial *pMaterial, float envScal
     pData->SetfEnvScaleY(envScaleY);
 }
 
-float CCustomBuildingPipeline::GetFxEnvScaleX(RpMaterial *pMaterial)
+float CCustomBuildingPipeline::GetFxEnvScaleX(RpMaterial* pMaterial)
 {
-    CustomEnvMapPipeMaterialData *pData = ENVMAPPIPEDATAPTR(pMaterial);
+    CustomEnvMapPipeMaterialData* pData = ENVMAPPIPEDATAPTR(pMaterial);
     if (!pData)
         return 0.0f;
 
     return pData->GetfEnvScaleX();
 }
 
-float CCustomBuildingPipeline::GetFxEnvScaleY(RpMaterial *pMaterial)
+float CCustomBuildingPipeline::GetFxEnvScaleY(RpMaterial* pMaterial)
 {
-    CustomEnvMapPipeMaterialData *pData = ENVMAPPIPEDATAPTR(pMaterial);
+    CustomEnvMapPipeMaterialData* pData = ENVMAPPIPEDATAPTR(pMaterial);
     if (!pData)
         return 0.0f;
 
     return pData->GetfEnvScaleY();
 }
 
-void CCustomBuildingPipeline::SetFxEnvTransScl(RpMaterial *pMaterial, float envTransX, float envTransY)
+void CCustomBuildingPipeline::SetFxEnvTransScl(RpMaterial* pMaterial, float envTransX, float envTransY)
 {
-    CustomEnvMapPipeMaterialData *pData =
-        CCustomCarEnvMapPipeline::DuplicateCustomEnvMapPipeMaterialData(ENVMAPPIPEDATAPTRPTR(pMaterial));
+    CustomEnvMapPipeMaterialData* pData = CCustomCarEnvMapPipeline::DuplicateCustomEnvMapPipeMaterialData(ENVMAPPIPEDATAPTRPTR(pMaterial));
     if (!pData)
         return;
 
@@ -537,35 +525,34 @@ void CCustomBuildingPipeline::SetFxEnvTransScl(RpMaterial *pMaterial, float envT
     pData->SetfEnvTransSclY(envTransY);
 }
 
-float CCustomBuildingPipeline::GetFxEnvTransSclX(RpMaterial *pMaterial)
+float CCustomBuildingPipeline::GetFxEnvTransSclX(RpMaterial* pMaterial)
 {
-    CustomEnvMapPipeMaterialData *pData = ENVMAPPIPEDATAPTR(pMaterial);
+    CustomEnvMapPipeMaterialData* pData = ENVMAPPIPEDATAPTR(pMaterial);
     if (!pData)
         return 0.0f;
 
     return pData->GetfEnvTransSclX();
 }
 
-float CCustomBuildingPipeline::GetFxEnvTransSclY(RpMaterial *pMaterial)
+float CCustomBuildingPipeline::GetFxEnvTransSclY(RpMaterial* pMaterial)
 {
-    CustomEnvMapPipeMaterialData *pData = ENVMAPPIPEDATAPTR(pMaterial);
+    CustomEnvMapPipeMaterialData* pData = ENVMAPPIPEDATAPTR(pMaterial);
     if (!pData)
         return 0.0f;
 
     return pData->GetfEnvTransSclY();
 }
 
-void CCustomBuildingPipeline::SetFxEnvShininess(RpMaterial *pMaterial, float envShininess)
+void CCustomBuildingPipeline::SetFxEnvShininess(RpMaterial* pMaterial, float envShininess)
 {
-    CustomEnvMapPipeMaterialData *pData =
-        CCustomCarEnvMapPipeline::DuplicateCustomEnvMapPipeMaterialData(ENVMAPPIPEDATAPTRPTR(pMaterial));
+    CustomEnvMapPipeMaterialData* pData = CCustomCarEnvMapPipeline::DuplicateCustomEnvMapPipeMaterialData(ENVMAPPIPEDATAPTRPTR(pMaterial));
     if (pData)
         pData->SetfShininess(envShininess);
 }
 
-float CCustomBuildingPipeline::GetFxEnvShininess(RpMaterial *pMaterial)
+float CCustomBuildingPipeline::GetFxEnvShininess(RpMaterial* pMaterial)
 {
-    CustomEnvMapPipeMaterialData *pData = ENVMAPPIPEDATAPTR(pMaterial);
+    CustomEnvMapPipeMaterialData* pData = ENVMAPPIPEDATAPTR(pMaterial);
     if (!pData)
         return 0.0f;
 

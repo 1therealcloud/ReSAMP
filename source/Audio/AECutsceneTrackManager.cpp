@@ -1,8 +1,9 @@
 #include "AECutsceneTrackManager.h"
+
+#include "../Core/Timer.h"
 #include "AEAudioHardware.h"
 #include "AEStreamingChannel.h"
 #include "AudioTracks.h"
-#include "../Core/Timer.h"
 // for MIN_HORIZONTAL_ACCEL and handling.cfg's units, which the original's file works out at startup (84c430-84c4d0,
 // ahead of its own initialiser): in every section the original has their initialisers, .rdata (85f0b0), .CRT$XCU
 // entries (8a46a0) and .bss (b612c0) between AECollisionAudioEntity.cpp's and this file's own, where LINK puts this
@@ -46,8 +47,8 @@ void CAECutsceneTrackManager::StopCutsceneTrack()
 {
     // An if chain, where Android has a switch: the original compares each status for equality in turn, and cl turns
     // any switch over these four (labels in any order, with or without a default) into a range check
-    if (m_nCutsceneStatus == CUTSCENE_STARTING || m_nCutsceneStatus == CUTSCENE_WAITING_TO_PLAY ||
-        m_nCutsceneStatus == CUTSCENE_READY_TO_PLAY || m_nCutsceneStatus == CUTSCENE_PLAYING)
+    if (m_nCutsceneStatus == CUTSCENE_STARTING || m_nCutsceneStatus == CUTSCENE_WAITING_TO_PLAY || m_nCutsceneStatus == CUTSCENE_READY_TO_PLAY ||
+        m_nCutsceneStatus == CUTSCENE_PLAYING)
         m_nCutsceneStatus = CUTSCENE_STOPPING;
 
     m_bStartCutscenePlayback = false;
@@ -65,25 +66,25 @@ Int8 CAECutsceneTrackManager::GetCutsceneTrackStatus()
 
     switch (m_nCutsceneStatus)
     {
-    case CUTSCENE_STARTING:
-    case CUTSCENE_WAITING_TO_PLAY:
-        TrackStatus = CUTSCENE_TRACK_LOADING;
-        break;
-    case CUTSCENE_READY_TO_PLAY:
-        TrackStatus = CUTSCENE_TRACK_LOADED;
-        break;
-    case CUTSCENE_PLAYING:
-        TrackStatus = CUTSCENE_TRACK_PLAYING;
-        break;
-    case CUTSCENE_STOPPING:
-    case CUTSCENE_STOPPING_SILENCED:
-    case CUTSCENE_STOPPING_CHANNELS_STOPPED:
-    case CUTSCENE_WAITING_TO_STOP:
-        TrackStatus = CUTSCENE_TRACK_STOPPING;
-        break;
-    default:
-        TrackStatus = CUTSCENE_TRACK_STOPPED;
-        break;
+        case CUTSCENE_STARTING:
+        case CUTSCENE_WAITING_TO_PLAY:
+            TrackStatus = CUTSCENE_TRACK_LOADING;
+            break;
+        case CUTSCENE_READY_TO_PLAY:
+            TrackStatus = CUTSCENE_TRACK_LOADED;
+            break;
+        case CUTSCENE_PLAYING:
+            TrackStatus = CUTSCENE_TRACK_PLAYING;
+            break;
+        case CUTSCENE_STOPPING:
+        case CUTSCENE_STOPPING_SILENCED:
+        case CUTSCENE_STOPPING_CHANNELS_STOPPED:
+        case CUTSCENE_WAITING_TO_STOP:
+            TrackStatus = CUTSCENE_TRACK_STOPPING;
+            break;
+        default:
+            TrackStatus = CUTSCENE_TRACK_STOPPED;
+            break;
     }
 
     return TrackStatus;
@@ -116,7 +117,7 @@ void CAECutsceneTrackManager::CheckForPause()
 
 void CAECutsceneTrackManager::Service(int TrackPlayTime)
 {
-    int StreamIndex = 0;  // unused: libGTASA's DWARF (66, const 0)
+    int StreamIndex = 0; // unused: libGTASA's DWARF (66, const 0)
     // Android has OldPlayTime as an unused local. PC keeps the last play time in a static that starts at -1
     static int OldPlayTime = -1;
 
@@ -127,49 +128,48 @@ void CAECutsceneTrackManager::Service(int TrackPlayTime)
 
     switch (m_nCutsceneStatus)
     {
-    case CUTSCENE_STARTING:
-        AEAudioHardware.PlayTrack(m_RequestedSettings.TrackID, -1, m_RequestedSettings.PlayTime,
-                                  m_RequestedSettings.TrackFlags, false, false);
-        m_nCutsceneStatus = CUTSCENE_WAITING_TO_PLAY;
-        break;
-    case CUTSCENE_WAITING_TO_PLAY:
-        if (m_ActiveSettings.PlayTime == STREAM_STATUS_READY)
-            m_nCutsceneStatus = CUTSCENE_READY_TO_PLAY;
-        break;
-    case CUTSCENE_READY_TO_PLAY:
-        if (m_bStartCutscenePlayback)
-        {
-            StartTrackPlayback();
-            m_nCutsceneStatus = CUTSCENE_PLAYING;
-            m_bStartCutscenePlayback = false;
-        }
-        break;
-    case CUTSCENE_STOPPING:
-        AEAudioHardware.StopTrack();
-        m_nCutsceneStatus = CUTSCENE_WAITING_TO_STOP;
-        break;
-    case CUTSCENE_STOPPING_SILENCED:
-        AEAudioHardware.StopSound(m_nHardwareClientHandle, CUTSCENE_STREAM);
-        m_nCutsceneStatus = CUTSCENE_STOPPING_CHANNELS_STOPPED;
-        break;
-    case CUTSCENE_STOPPING_CHANNELS_STOPPED:
-        AEAudioHardware.StopTrack();
-        m_nCutsceneStatus = CUTSCENE_WAITING_TO_STOP;
-        break;
-    case CUTSCENE_WAITING_TO_STOP:
-        // An if chain, where Android has a switch: the original tests STOPPED, READY and then PAUSED, and cl compares
-        // a switch's cases in value order whatever their order, default or type
-        if (m_ActiveSettings.PlayTime == STREAM_STATUS_STOPPED)
-            m_nCutsceneStatus = CUTSCENE_STOPPED;
-        // the stream is still prepared or paused, so the stop hasn't taken yet: send it again
-        else if (m_ActiveSettings.PlayTime == STREAM_STATUS_READY || m_ActiveSettings.PlayTime == STREAM_STATUS_PAUSED)
+        case CUTSCENE_STARTING:
+            AEAudioHardware.PlayTrack(m_RequestedSettings.TrackID, -1, m_RequestedSettings.PlayTime, m_RequestedSettings.TrackFlags, false, false);
+            m_nCutsceneStatus = CUTSCENE_WAITING_TO_PLAY;
+            break;
+        case CUTSCENE_WAITING_TO_PLAY:
+            if (m_ActiveSettings.PlayTime == STREAM_STATUS_READY)
+                m_nCutsceneStatus = CUTSCENE_READY_TO_PLAY;
+            break;
+        case CUTSCENE_READY_TO_PLAY:
+            if (m_bStartCutscenePlayback)
+            {
+                StartTrackPlayback();
+                m_nCutsceneStatus = CUTSCENE_PLAYING;
+                m_bStartCutscenePlayback = false;
+            }
+            break;
+        case CUTSCENE_STOPPING:
             AEAudioHardware.StopTrack();
-        break;
-    case CUTSCENE_PLAYING:
-        CheckForPause();
-        if (m_ActiveSettings.PlayTime == STREAM_STATUS_STOPPED)
-            m_nCutsceneStatus = CUTSCENE_STOPPED;
-        break;
+            m_nCutsceneStatus = CUTSCENE_WAITING_TO_STOP;
+            break;
+        case CUTSCENE_STOPPING_SILENCED:
+            AEAudioHardware.StopSound(m_nHardwareClientHandle, CUTSCENE_STREAM);
+            m_nCutsceneStatus = CUTSCENE_STOPPING_CHANNELS_STOPPED;
+            break;
+        case CUTSCENE_STOPPING_CHANNELS_STOPPED:
+            AEAudioHardware.StopTrack();
+            m_nCutsceneStatus = CUTSCENE_WAITING_TO_STOP;
+            break;
+        case CUTSCENE_WAITING_TO_STOP:
+            // An if chain, where Android has a switch: the original tests STOPPED, READY and then PAUSED, and cl compares
+            // a switch's cases in value order whatever their order, default or type
+            if (m_ActiveSettings.PlayTime == STREAM_STATUS_STOPPED)
+                m_nCutsceneStatus = CUTSCENE_STOPPED;
+            // the stream is still prepared or paused, so the stop hasn't taken yet: send it again
+            else if (m_ActiveSettings.PlayTime == STREAM_STATUS_READY || m_ActiveSettings.PlayTime == STREAM_STATUS_PAUSED)
+                AEAudioHardware.StopTrack();
+            break;
+        case CUTSCENE_PLAYING:
+            CheckForPause();
+            if (m_ActiveSettings.PlayTime == STREAM_STATUS_STOPPED)
+                m_nCutsceneStatus = CUTSCENE_STOPPED;
+            break;
     }
 }
 

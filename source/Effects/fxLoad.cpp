@@ -1,19 +1,18 @@
-#include <stdio.h>
-#include <string.h>
-
+#include "../Core/KeyGen.h"
+#include "../RwStuff/TxdStore.h"
 #include "fxEmitter.h"
 #include "fxInfo.h"
 #include "fxInterp.h"
 #include "fxManager.h"
 #include "fxUtils.h"
-#include "../Core/KeyGen.h"
-#include "../RwStuff/TxdStore.h"
+
+#include <stdio.h>
+#include <string.h>
 // the original's file works out Camera.h's constants at startup (850540, #383)
 #include "../Core/Camera.h"
-
 #include "fxUtils.h"
 
-bool8 FxSystemBP_c::Load(char *filename, s_native fileId, int32 version)
+bool8 FxSystemBP_c::Load(char* filename, s_native fileId, int32 version)
 {
     char lineBuff[FX_LINE_LENGTH];
     char charBuff[32];
@@ -74,7 +73,7 @@ bool8 FxSystemBP_c::Load(char *filename, s_native fileId, int32 version)
     sscanf(lineBuff, "%s %d", charBuff, &intVar);
     m_numFxPrimBPs = intVar;
 
-    m_fxPrimBPPtrs = (FxPrimBP_c **)g_fxMan.m_fxMemPool.GetMem(m_numFxPrimBPs * sizeof(FxPrimBP_c *), FX_MEM_ALIGN);
+    m_fxPrimBPPtrs = (FxPrimBP_c**)g_fxMan.m_fxMemPool.GetMem(m_numFxPrimBPs * sizeof(FxPrimBP_c*), FX_MEM_ALIGN);
 
     FxName32_t textureInfo[FX_MAX_PRIMS][FX_NUM_PRIM_TEXTURES];
 
@@ -86,16 +85,14 @@ bool8 FxSystemBP_c::Load(char *filename, s_native fileId, int32 version)
         if (strcmp(charBuff, "FX_PRIM_EMITTER_DATA:") == 0)
         {
             m_fxPrimBPPtrs[i] = new FxEmitterBP_c;
-            ((FxEmitterBP_c *)m_fxPrimBPPtrs[i])->m_hasFlatFxInfo = false;
-            ((FxEmitterBP_c *)m_fxPrimBPPtrs[i])->m_hasHeatHazeFxInfo = false;
+            ((FxEmitterBP_c*)m_fxPrimBPPtrs[i])->m_hasFlatFxInfo = false;
+            ((FxEmitterBP_c*)m_fxPrimBPPtrs[i])->m_hasHeatHazeFxInfo = false;
 
             ReadLine(fileId, lineBuff, FX_LINE_LENGTH);
             m_fxPrimBPPtrs[i]->Load(fileId, version, textureInfo[i]);
 
-            ((FxEmitterBP_c *)m_fxPrimBPPtrs[i])->m_hasFlatFxInfo =
-                ((FxEmitterBP_c *)m_fxPrimBPPtrs[i])->IsFxInfoPresent(FX_INFO_FLAT_DATA);
-            ((FxEmitterBP_c *)m_fxPrimBPPtrs[i])->m_hasHeatHazeFxInfo =
-                ((FxEmitterBP_c *)m_fxPrimBPPtrs[i])->IsFxInfoPresent(FX_INFO_HEATHAZE_DATA);
+            ((FxEmitterBP_c*)m_fxPrimBPPtrs[i])->m_hasFlatFxInfo = ((FxEmitterBP_c*)m_fxPrimBPPtrs[i])->IsFxInfoPresent(FX_INFO_FLAT_DATA);
+            ((FxEmitterBP_c*)m_fxPrimBPPtrs[i])->m_hasHeatHazeFxInfo = ((FxEmitterBP_c*)m_fxPrimBPPtrs[i])->IsFxInfoPresent(FX_INFO_HEATHAZE_DATA);
         }
     }
 
@@ -119,7 +116,7 @@ bool8 FxSystemBP_c::Load(char *filename, s_native fileId, int32 version)
     return false;
 }
 
-bool8 FxEmitterBP_c::LoadTextures(FxName32_t *textureInfo, int32 version)
+bool8 FxEmitterBP_c::LoadTextures(FxName32_t* textureInfo, int32 version)
 {
     char maskName[64];
 
@@ -171,7 +168,7 @@ void FxInfoManager_c::Load(s_native fileId, int32 version)
     m_movementOffset = -1;
     m_renderOffset = -1;
 
-    m_fxInfoPtrs = (FxInfo_c **)g_fxMan.m_fxMemPool.GetMem(m_numFxInfos * sizeof(FxInfo_c *), FX_MEM_ALIGN);
+    m_fxInfoPtrs = (FxInfo_c**)g_fxMan.m_fxMemPool.GetMem(m_numFxInfos * sizeof(FxInfo_c*), FX_MEM_ALIGN);
 
     for (i = 0; i < m_numFxInfos; i++)
     {
@@ -559,9 +556,9 @@ void FxInterpInfoFloat_c::Load(s_native fileId)
         m_numKeys = intVar;
 
         if (i == 0)
-            m_times = (uint16 *)g_fxMan.m_fxMemPool.GetMem(m_numKeys * sizeof(uint16), 2);
+            m_times = (uint16*)g_fxMan.m_fxMemPool.GetMem(m_numKeys * sizeof(uint16), 2);
 
-        m_keys[i] = (float *)g_fxMan.m_fxMemPool.GetMem(m_numKeys * sizeof(float), FX_MEM_ALIGN);
+        m_keys[i] = (float*)g_fxMan.m_fxMemPool.GetMem(m_numKeys * sizeof(float), FX_MEM_ALIGN);
 
         for (int32 j = 0; j < m_numKeys; j++)
         {
@@ -602,9 +599,9 @@ void FxInterpInfoU255_c::Load(s_native fileId)
         m_numKeys = intVar;
 
         if (i == 0)
-            m_times = (uint16 *)g_fxMan.m_fxMemPool.GetMem(m_numKeys * sizeof(uint16), 2);
+            m_times = (uint16*)g_fxMan.m_fxMemPool.GetMem(m_numKeys * sizeof(uint16), 2);
 
-        m_keys[i] = (uint16 *)g_fxMan.m_fxMemPool.GetMem(m_numKeys * sizeof(uint16), 2);
+        m_keys[i] = (uint16*)g_fxMan.m_fxMemPool.GetMem(m_numKeys * sizeof(uint16), 2);
 
         for (int32 j = 0; j < m_numKeys; j++)
         {
@@ -646,9 +643,9 @@ void FxInterpInfo32_c::Load(s_native fileId)
         m_numKeys = intVar;
 
         if (i == 0)
-            m_times = (uint16 *)g_fxMan.m_fxMemPool.GetMem(m_numKeys * sizeof(uint16), 2);
+            m_times = (uint16*)g_fxMan.m_fxMemPool.GetMem(m_numKeys * sizeof(uint16), 2);
 
-        m_keys[i] = (int16 *)g_fxMan.m_fxMemPool.GetMem(m_numKeys * sizeof(int16), 2);
+        m_keys[i] = (int16*)g_fxMan.m_fxMemPool.GetMem(m_numKeys * sizeof(int16), 2);
 
         for (int32 j = 0; j < m_numKeys; j++)
         {
@@ -690,9 +687,9 @@ void FxInterpInfo255_c::Load(s_native fileId)
         m_numKeys = intVar;
 
         if (i == 0)
-            m_times = (uint16 *)g_fxMan.m_fxMemPool.GetMem(m_numKeys * sizeof(uint16), 2);
+            m_times = (uint16*)g_fxMan.m_fxMemPool.GetMem(m_numKeys * sizeof(uint16), 2);
 
-        m_keys[i] = (int16 *)g_fxMan.m_fxMemPool.GetMem(m_numKeys * sizeof(int16), 2);
+        m_keys[i] = (int16*)g_fxMan.m_fxMemPool.GetMem(m_numKeys * sizeof(int16), 2);
 
         for (int32 j = 0; j < m_numKeys; j++)
         {
@@ -710,9 +707,9 @@ void FxInterpInfo255_c::Load(s_native fileId)
     }
 }
 
-FxSystemBP_c *FxManager_c::LoadFxSystemBP(char *filename, s_native fileId)
+FxSystemBP_c* FxManager_c::LoadFxSystemBP(char* filename, s_native fileId)
 {
-    FxSystemBP_c *fxSysBPPtr;
+    FxSystemBP_c* fxSysBPPtr;
     int32 version;
     char lineBuff[FX_LINE_LENGTH];
 
@@ -728,7 +725,7 @@ FxSystemBP_c *FxManager_c::LoadFxSystemBP(char *filename, s_native fileId)
 }
 
 // fxLoad.cpp's in Android, and the original's is among this file's code (5c2010) and its .rdata (86b2c0)
-bool8 FxPrimBP_c::Load(s_native fileId, int32 version, FxName32_t *textureInfo)
+bool8 FxPrimBP_c::Load(s_native fileId, int32 version, FxName32_t* textureInfo)
 {
     char lineBuff[FX_LINE_LENGTH];
     char charBuff[128];
@@ -742,19 +739,17 @@ bool8 FxPrimBP_c::Load(s_native fileId, int32 version, FxName32_t *textureInfo)
     sscanf(lineBuff, "%s %s", charBuff, charBuff);
 
     ReadLine(fileId, lineBuff, FX_LINE_LENGTH);
-    sscanf(lineBuff, "%s %f %f %f %f %f %f %f %f %f %f %f %f", charBuff, &matTemp[0], &matTemp[1], &matTemp[2],
-           &matTemp[3], &matTemp[4], &matTemp[5], &matTemp[6], &matTemp[7], &matTemp[8], &matTemp[9], &matTemp[10],
-           &matTemp[11]);
+    sscanf(lineBuff, "%s %f %f %f %f %f %f %f %f %f %f %f %f", charBuff, &matTemp[0], &matTemp[1], &matTemp[2], &matTemp[3], &matTemp[4], &matTemp[5], &matTemp[6], &matTemp[7],
+           &matTemp[8], &matTemp[9], &matTemp[10], &matTemp[11]);
 
-    if (matTemp[0] == 1.0f && matTemp[1] == 0.0f && matTemp[2] == 0.0f && matTemp[3] == 0.0f && matTemp[4] == 1.0f &&
-        matTemp[5] == 0.0f && matTemp[6] == 0.0f && matTemp[7] == 0.0f && matTemp[8] == 1.0f && matTemp[9] == 0.0f &&
-        matTemp[10] == 0.0f && matTemp[11] == 0.0f)
+    if (matTemp[0] == 1.0f && matTemp[1] == 0.0f && matTemp[2] == 0.0f && matTemp[3] == 0.0f && matTemp[4] == 1.0f && matTemp[5] == 0.0f && matTemp[6] == 0.0f &&
+        matTemp[7] == 0.0f && matTemp[8] == 1.0f && matTemp[9] == 0.0f && matTemp[10] == 0.0f && matTemp[11] == 0.0f)
     {
         m_matVals_i16 = NULL;
     }
     else
     {
-        m_matVals_i16 = (int16 *)g_fxMan.m_fxMemPool.GetMem(FX_NUM_MATRIX_VALUES * sizeof(int16), 2);
+        m_matVals_i16 = (int16*)g_fxMan.m_fxMemPool.GetMem(FX_NUM_MATRIX_VALUES * sizeof(int16), 2);
 
         for (int32 i = 0; i < FX_NUM_MATRIX_VALUES; i++)
             m_matVals_i16[i] = matTemp[i] * FX_MATRIX_SCALE;
@@ -792,7 +787,7 @@ bool8 FxPrimBP_c::Load(s_native fileId, int32 version, FxName32_t *textureInfo)
     return true;
 }
 
-bool8 FxManager_c::LoadFxProject(char *filename)
+bool8 FxManager_c::LoadFxProject(char* filename)
 {
     char txdFilename[128];
 
@@ -847,7 +842,7 @@ bool8 FxManager_c::LoadFxProject(char *filename)
     return true;
 }
 
-bool8 FxEmitterBP_c::Load(s_native fileId, int32 version, FxName32_t *textureInfo)
+bool8 FxEmitterBP_c::Load(s_native fileId, int32 version, FxName32_t* textureInfo)
 {
     char lineBuff[FX_LINE_LENGTH];
     char charBuff[128];

@@ -1,11 +1,11 @@
 #include "TaskManager.h"
+
 #include "Task.h"
 // the original's file works out Camera.h and handlingMgr.h's constants at startup (852a90-852b30, #383)
 #include "../Core/Camera.h"
 #include "../Vehicles/handlingMgr.h"
 
-CTaskManager::CTaskManager(CPed *pPed)
-    : m_pPed(pPed)
+CTaskManager::CTaskManager(CPed* pPed) : m_pPed(pPed)
 {
     int i;
     for (i = 0; i < TASK_PRIORITY_MAX; i++)
@@ -33,7 +33,7 @@ CTaskManager::~CTaskManager()
     }
 }
 
-void CTaskManager::SetTask(CTask *pTask, const int iPriority, const bool bForceNewTask)
+void CTaskManager::SetTask(CTask* pTask, const int iPriority, const bool bForceNewTask)
 {
     if (!pTask && m_tasks[iPriority])
     {
@@ -48,7 +48,7 @@ void CTaskManager::SetTask(CTask *pTask, const int iPriority, const bool bForceN
 
         if (m_tasks[iPriority])
         {
-            CTask *pSimplestTask = GetSimplestTask(m_tasks[iPriority]);
+            CTask* pSimplestTask = GetSimplestTask(m_tasks[iPriority]);
             if (!pSimplestTask->IsSimpleTask())
             {
                 delete m_tasks[iPriority];
@@ -58,7 +58,7 @@ void CTaskManager::SetTask(CTask *pTask, const int iPriority, const bool bForceN
     }
 }
 
-CTask *CTaskManager::GetActiveTask() const
+CTask* CTaskManager::GetActiveTask() const
 {
     int i;
     for (i = 0; i < TASK_PRIORITY_MAX; i++)
@@ -71,20 +71,20 @@ CTask *CTaskManager::GetActiveTask() const
     return NULL;
 }
 
-CTask *CTaskManager::GetSimplestActiveTask() const
+CTask* CTaskManager::GetSimplestActiveTask() const
 {
     return GetSimplestTask(GetActiveTask());
 }
 
-CTask *CTaskManager::GetSimplestTask(const int iPriority) const
+CTask* CTaskManager::GetSimplestTask(const int iPriority) const
 {
     return GetSimplestTask(m_tasks[iPriority]);
 }
 
-CTask *CTaskManager::FindActiveTaskByType(const int iTaskType) const
+CTask* CTaskManager::FindActiveTaskByType(const int iTaskType) const
 {
-    CTask *pTaskOfType = NULL;
-    CTask *pTask;
+    CTask* pTaskOfType = NULL;
+    CTask* pTask;
     pTask = GetActiveTask();
 
     while (pTask && !pTaskOfType)
@@ -117,10 +117,10 @@ CTask *CTaskManager::FindActiveTaskByType(const int iTaskType) const
     return pTaskOfType;
 }
 
-CTask *CTaskManager::FindTaskByType(const int iPriority, const int iTaskType) const
+CTask* CTaskManager::FindTaskByType(const int iPriority, const int iTaskType) const
 {
-    CTask *pTaskOfType = NULL;
-    CTask *pTask;
+    CTask* pTaskOfType = NULL;
+    CTask* pTask;
 
     pTask = m_tasks[iPriority];
     while (pTask && !pTaskOfType)
@@ -135,7 +135,7 @@ CTask *CTaskManager::FindTaskByType(const int iPriority, const int iTaskType) co
     return pTaskOfType;
 }
 
-void CTaskManager::SetTaskSecondary(CTask *pTaskSecondary, const int iType)
+void CTaskManager::SetTaskSecondary(CTask* pTaskSecondary, const int iType)
 {
     if (m_tasksSecondary[iType] != pTaskSecondary)
     {
@@ -145,7 +145,7 @@ void CTaskManager::SetTaskSecondary(CTask *pTaskSecondary, const int iType)
 
         if (m_tasksSecondary[iType])
         {
-            CTask *pSimplestTask = GetSimplestTask(m_tasksSecondary[iType]);
+            CTask* pSimplestTask = GetSimplestTask(m_tasksSecondary[iType]);
             if (!pSimplestTask->IsSimpleTask())
             {
                 delete m_tasksSecondary[iType];
@@ -155,12 +155,12 @@ void CTaskManager::SetTaskSecondary(CTask *pTaskSecondary, const int iType)
     }
 }
 
-CTask *CTaskManager::GetTaskSecondary(const int iType) const
+CTask* CTaskManager::GetTaskSecondary(const int iType) const
 {
     return m_tasksSecondary[iType];
 }
 
-bool CTaskManager::HasTaskSecondary(const CTask *pTaskSecondary) const
+bool CTaskManager::HasTaskSecondary(const CTask* pTaskSecondary) const
 {
     bool b = false;
     int i;
@@ -187,12 +187,12 @@ void CTaskManager::ClearTaskEventResponse()
     }
 }
 
-void CTaskManager::AddSubTasks(CTask *pTask)
+void CTaskManager::AddSubTasks(CTask* pTask)
 {
     while (pTask && !pTask->IsSimpleTask())
     {
-        CTaskComplex *pComplexTask = (CTaskComplex *)pTask;
-        CTask *pSubTask = pComplexTask->CreateFirstSubTask(m_pPed);
+        CTaskComplex* pComplexTask = (CTaskComplex*)pTask;
+        CTask* pSubTask = pComplexTask->CreateFirstSubTask(m_pPed);
         if (pSubTask)
         {
             pComplexTask->SetSubTask(pSubTask);
@@ -208,7 +208,7 @@ void CTaskManager::AddSubTasks(CTask *pTask)
 void CTaskManager::ManageTasks()
 {
     int i;
-    CTask *pSimplestTask;
+    CTask* pSimplestTask;
     int iPriority = -1;
 
     for (i = 0; i < TASK_PRIORITY_MAX; i++)
@@ -256,7 +256,7 @@ void CTaskManager::ManageTasks()
             }
 
             pSimplestTask = GetSimplestTask(m_tasks[iPriority]);
-            if (((CTaskSimple *)pSimplestTask)->ProcessPed(m_pPed))
+            if (((CTaskSimple*)pSimplestTask)->ProcessPed(m_pPed))
             {
                 SetNextSubTask(pSimplestTask->GetParent());
                 if (!m_tasks[iPriority]->GetSubTask())
@@ -275,7 +275,7 @@ void CTaskManager::ManageTasks()
 
     for (i = 0; i < TASK_SECONDARY_MAX; i++)
     {
-        CTask *pTaskSecondary = m_tasksSecondary[i];
+        CTask* pTaskSecondary = m_tasksSecondary[i];
         if (pTaskSecondary)
         {
             bool bFoundSimpleTaskThatIsntFinished = false;
@@ -293,7 +293,7 @@ void CTaskManager::ManageTasks()
                 else
                 {
                     pSimplestTask = GetSimplestTask(pTaskSecondary);
-                    if (((CTaskSimple *)pSimplestTask)->ProcessPed(m_pPed))
+                    if (((CTaskSimple*)pSimplestTask)->ProcessPed(m_pPed))
                     {
                         SetNextSubTask(pSimplestTask->GetParent());
                         if (!pTaskSecondary->GetSubTask())
@@ -355,13 +355,13 @@ void CTaskManager::FlushImmediately()
     }
 }
 
-void CTaskManager::SetNextSubTask(CTask *pTask)
+void CTaskManager::SetNextSubTask(CTask* pTask)
 {
     if (pTask == NULL)
         return;
 
-    CTaskComplex *pComplexTask = (CTaskComplex *)pTask;
-    CTask *pSubTask = pComplexTask->CreateNextSubTask(m_pPed);
+    CTaskComplex* pComplexTask = (CTaskComplex*)pTask;
+    CTask* pSubTask = pComplexTask->CreateNextSubTask(m_pPed);
 
     if (pSubTask)
     {
@@ -375,9 +375,9 @@ void CTaskManager::SetNextSubTask(CTask *pTask)
     }
 }
 
-CTask *CTaskManager::GetSimplestTask(CTask *pTask)
+CTask* CTaskManager::GetSimplestTask(CTask* pTask)
 {
-    CTask *pSimplestTask = NULL;
+    CTask* pSimplestTask = NULL;
     while (pTask)
     {
         pSimplestTask = pTask;
@@ -386,7 +386,7 @@ CTask *CTaskManager::GetSimplestTask(CTask *pTask)
     return pSimplestTask;
 }
 
-void CTaskManager::ParentsControlChildren(CTask *pTask)
+void CTaskManager::ParentsControlChildren(CTask* pTask)
 {
     if (pTask == NULL)
         return;
@@ -394,9 +394,9 @@ void CTaskManager::ParentsControlChildren(CTask *pTask)
     if (pTask->IsSimpleTask())
         return;
 
-    CTaskComplex *pComplexTask = (CTaskComplex *)pTask;
-    CTask *pOldSubTask = pComplexTask->GetSubTask();
-    CTask *pNewSubTask = pComplexTask->ControlSubTask(m_pPed);
+    CTaskComplex* pComplexTask = (CTaskComplex*)pTask;
+    CTask* pOldSubTask = pComplexTask->GetSubTask();
+    CTask* pNewSubTask = pComplexTask->ControlSubTask(m_pPed);
 
     if (pOldSubTask != pNewSubTask)
     {
@@ -410,12 +410,12 @@ void CTaskManager::ParentsControlChildren(CTask *pTask)
     }
 }
 
-void CTaskManager::StopTimers(const CEvent *pEvent)
+void CTaskManager::StopTimers(const CEvent* pEvent)
 {
     int i;
     for (i = 0; i < TASK_PRIORITY_MAX; i++)
     {
-        CTask *pTask = m_tasks[i];
+        CTask* pTask = m_tasks[i];
         if (pTask)
         {
             pTask->StopTimer(pEvent);

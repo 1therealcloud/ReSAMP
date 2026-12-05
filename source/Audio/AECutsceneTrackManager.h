@@ -42,8 +42,12 @@ class CAECutsceneTrackManager
     int m_nCutsceneStatus;
     tCutsceneSettings m_RequestedSettings;
     tCutsceneSettings m_ActiveSettings;
+
 public:
-    CAECutsceneTrackManager() { m_nHardwareClientHandle = -1; }
+    CAECutsceneTrackManager()
+    {
+        m_nHardwareClientHandle = -1;
+    }
     ~CAECutsceneTrackManager() {}
     Bool8 Initialise(int HardwareClientHandle);
     void Service(int TrackPlayTime);
@@ -54,6 +58,7 @@ public:
     Int8 GetCutsceneTrackStatus();
     void PreloadBeatTrack(Int16 TrackID, Bool8 bWaitForPreload);
     void PauseTrack(Bool8 On);
+
 private:
     void StartTrackPlayback();
     void CheckForPause();

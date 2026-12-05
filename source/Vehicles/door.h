@@ -1,10 +1,12 @@
 // Partial: declarations are added as decompiled units need them.
 #pragma once
 
-#include <rwcore.h>
-#include <string.h>
 #include "../Core/dma.h"
 #include "../Maths/Vector.h"
+
+#include <rwcore.h>
+
+#include <string.h>
 
 class CVector;
 class CVehicle;
@@ -23,7 +25,10 @@ public:
     float m_fTransVel;
     void Open(float fRatio);
     float RetDoorTransVel() const;
-    float RetDoorTrans() const { return m_fTrans; }
+    float RetDoorTrans() const
+    {
+        return m_fTrans;
+    }
     float RetTranslationWhenClosed() const;
     float RetTranslationWhenOpen() const;
     bool IsClosed() const;
@@ -74,7 +79,10 @@ class CDoor
 {
 public:
     // clears the door with a memset
-    CDoor() { memset(this, 0, sizeof(CDoor)); }
+    CDoor()
+    {
+        memset(this, 0, sizeof(CDoor));
+    }
     float m_fOpenAngle;
     float m_fClosedAngle;
     uint16 m_nDirn;
@@ -91,17 +99,29 @@ public:
         m_nAxis = nAxis;
         m_nDirn = nDirn + nExtraFlags;
     }
-    bool Process(CVehicle *pVehicle, CVector &vecOldMoveSpeed, CVector &vecOldTurnSpeed, CVector &vecOffset);
-    bool ProcessImpact(CVehicle *pVehicle, CVector &vecOldMoveSpeed, CVector &vecOldTurnSpeed, CVector &vecOffset);
+    bool Process(CVehicle* pVehicle, CVector& vecOldMoveSpeed, CVector& vecOldTurnSpeed, CVector& vecOffset);
+    bool ProcessImpact(CVehicle* pVehicle, CVector& vecOldMoveSpeed, CVector& vecOldTurnSpeed, CVector& vecOffset);
     void Open(float fAngRatio);
     float RetDoorAngVel() const;
-    float RetDoorAngle() const { return m_fAngle; }
-    float RetAngleWhenClosed() const { return m_fClosedAngle; }
-    float RetAngleWhenOpen() const { return m_fOpenAngle; }
+    float RetDoorAngle() const
+    {
+        return m_fAngle;
+    }
+    float RetAngleWhenClosed() const
+    {
+        return m_fClosedAngle;
+    }
+    float RetAngleWhenOpen() const
+    {
+        return m_fOpenAngle;
+    }
     float GetAngleOpenRatio() const;
     bool IsClosed() const;
     bool IsFullyOpen() const;
-    uint8 RetAxes() const { return m_nAxis; }
+    uint8 RetAxes() const
+    {
+        return m_nAxis;
+    }
     UInt8 RetDoorState() const;
     // a van's rear doors keep the extra wheels' ratios in their angles (ProcessEntityCollision)
     void SetExtraWheelPositions(float fWheel1, float fWheel2, float fWheel3, float fWheel4)
@@ -111,7 +131,7 @@ public:
         m_fAngle = fWheel3;
         m_fPrevAngle = fWheel4;
     }
-    void GetExtraWheelPositions(float &fWheel1, float &fWheel2, float &fWheel3, float &fWheel4)
+    void GetExtraWheelPositions(float& fWheel1, float& fWheel2, float& fWheel3, float& fWheel4)
     {
         fWheel1 = m_fOpenAngle;
         fWheel2 = m_fClosedAngle;
@@ -123,7 +143,10 @@ public:
 class CBouncingPanel
 {
 public:
-    CBouncingPanel() { m_nComponentIndex = -1; }
+    CBouncingPanel()
+    {
+        m_nComponentIndex = -1;
+    }
     int16 m_nComponentIndex;
     int16 m_nBounceAxis;
     float m_fBounceApplyMult;
@@ -136,7 +159,9 @@ public:
     static float BOUNCE_HANGING_RETURN_MULT;
     void ResetPanel();
     void SetPanel(int16 nIndex, int16 nAxis, float fMult);
-    int16 GetCompIndex() const { return m_nComponentIndex; }
-    void ProcessPanel(CVehicle *pVehicle, RwFrame *pNode, CVector vecOldMoveSpeed, CVector vecOldTurnSpeed,
-                      float fReturnMult, float fDampMult);
+    int16 GetCompIndex() const
+    {
+        return m_nComponentIndex;
+    }
+    void ProcessPanel(CVehicle* pVehicle, RwFrame* pNode, CVector vecOldMoveSpeed, CVector vecOldTurnSpeed, float fReturnMult, float fDampMult);
 };

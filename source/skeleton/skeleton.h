@@ -61,26 +61,26 @@ enum RsEvent
     rsSETMEMORYFUNCS,
 };
 
-typedef RsEventStatus (*RsInputEventHandler)(RsEvent, void *);
+typedef RsEventStatus (*RsInputEventHandler)(RsEvent, void*);
 
 struct RsInputDevice
 {
-    RsInputDeviceType inputDeviceType;  // 0x0
-    RwBool used;  // 0x4
-    RsInputEventHandler inputEventHandler;  // 0x8
+    RsInputDeviceType inputDeviceType;     // 0x0
+    RwBool used;                           // 0x4
+    RsInputEventHandler inputEventHandler; // 0x8
 };
 
 struct RsGlobalType
 {
-    const RwChar *appName;  // 0x0
-    RwInt32 screenWidth;  // 0x4
-    RwInt32 screenHeight;  // 0x8
-    RwInt32 maxFPS;  // 0xc
-    RwBool quit;  // 0x10
-    void *ps;  // 0x14: the platform's globals (psGlobalType)
-    RsInputDevice keyboard;  // 0x18
-    RsInputDevice mouse;  // 0x24
-    RsInputDevice pad;  // 0x30
+    const RwChar* appName;  // 0x0
+    RwInt32 screenWidth;    // 0x4
+    RwInt32 screenHeight;   // 0x8
+    RwInt32 maxFPS;         // 0xc
+    RwBool quit;            // 0x10
+    void* ps;               // 0x14: the platform's globals (psGlobalType)
+    RsInputDevice keyboard; // 0x18
+    RsInputDevice mouse;    // 0x24
+    RsInputDevice pad;      // 0x30
 };
 
 extern RsGlobalType RsGlobal;
@@ -166,44 +166,44 @@ struct RsKeyStatus
     RwInt32 keyCharCode;
 };
 
-RsEventStatus RsEventHandler(RsEvent event, void *param);
+RsEventStatus RsEventHandler(RsEvent event, void* param);
 
 RwUInt8 RsKeyFromScanCode(RwUInt8 scan, RwBool shiftKeyDown);
 
 RwBool RsInputDeviceAttach(RsInputDeviceType inputDevice, RsInputEventHandler inputEventHandler);
 RwUInt32 RsTimer();
-void RsCameraShowRaster(RwCamera *camera);
-RwImage *RsGrabScreen(RwCamera *camera);
+void RsCameraShowRaster(RwCamera* camera);
+RwImage* RsGrabScreen(RwCamera* camera);
 
 // defined in Core/Main.cpp
-RsEventStatus AppEventHandler(RsEvent event, void *param);
+RsEventStatus AppEventHandler(RsEvent event, void* param);
 
-void RsWindowSetText(const RwChar *text);
-void RsErrorMessage(const RwChar *text);
-void RsWarningMessage(const RwChar *text);
+void RsWindowSetText(const RwChar* text);
+void RsErrorMessage(const RwChar* text);
+void RsWarningMessage(const RwChar* text);
 RwChar RsPathGetSeparator();
-RwBool RsCameraBeginUpdate(RwCamera *camera);
+RwBool RsCameraBeginUpdate(RwCamera* camera);
 RwBool RsAlwaysOnTop(RwBool alwaysOnTop);
 RwBool RsRegisterImageLoader();
 void RsMouseSetVisibility(RwBool visible);
-void RsMouseSetPos(RwV2d *pos);
+void RsMouseSetPos(RwV2d* pos);
 // sa-mp: its cursor modes turn RsMouseSetPos into a ret (0x6194a0)
 extern bool gbMouseSetPosDisabled;
 RwBool RsSelectDevice();
-RsEventStatus RsKeyboardEventHandler(RsEvent event, void *param);
-RsEventStatus RsMouseEventHandler(RsEvent event, void *param);
-RsEventStatus RsPadEventHandler(RsEvent event, void *param);
-void RsPathnameDestroy(RwChar *buffer);
-RwChar *RsPathnameCreate(const RwChar *srcBuffer);
+RsEventStatus RsKeyboardEventHandler(RsEvent event, void* param);
+RsEventStatus RsMouseEventHandler(RsEvent event, void* param);
+RsEventStatus RsPadEventHandler(RsEvent event, void* param);
+void RsPathnameDestroy(RwChar* buffer);
+RwChar* RsPathnameCreate(const RwChar* srcBuffer);
 void RsRwTerminate();
-RwBool RsRwInitialize(void *displayID);
+RwBool RsRwInitialize(void* displayID);
 void RsTerminate();
 RwBool RsInitialize();
-RwBool RsSetModelTexturePath(const RwChar *objectPathName);
-RwBool RsSetPresetView(RwCamera *camera, RwInt32 viewNum);
-RwBool RsSetNextPresetView(RwCamera *camera);
-RwBool RsSetPreviousPresetView(RwCamera *camera);
+RwBool RsSetModelTexturePath(const RwChar* objectPathName);
+RwBool RsSetPresetView(RwCamera* camera, RwInt32 viewNum);
+RwBool RsSetNextPresetView(RwCamera* camera);
+RwBool RsSetPreviousPresetView(RwCamera* camera);
 RwBool RsDestroyPresetViews();
 RwBool RsLoadPresetViews();
-RwChar *RsGetPresetViewDescription();
-RwBool RsSavePresetView(RwCamera *camera);
+RwChar* RsGetPresetViewDescription();
+RwBool RsSavePresetView(RwCamera* camera);

@@ -11,20 +11,16 @@ FxInterpInfo_c::FxInterpInfo_c()
     m_times = NULL;
 }
 
-FxInterpInfo_c::~FxInterpInfo_c()
-{
-}
+FxInterpInfo_c::~FxInterpInfo_c() {}
 
 FxInterpInfoFloat_c::FxInterpInfoFloat_c()
 {
     m_keys = NULL;
 }
 
-FxInterpInfoFloat_c::~FxInterpInfoFloat_c()
-{
-}
+FxInterpInfoFloat_c::~FxInterpInfoFloat_c() {}
 
-void FxInterpInfoFloat_c::GetVal(float *values, float t)
+void FxInterpInfoFloat_c::GetVal(float* values, float t)
 {
     if (m_numKeys == 1)
     {
@@ -127,11 +123,9 @@ FxInterpInfoU255_c::FxInterpInfoU255_c()
     m_keys = NULL;
 }
 
-FxInterpInfoU255_c::~FxInterpInfoU255_c()
-{
-}
+FxInterpInfoU255_c::~FxInterpInfoU255_c() {}
 
-void FxInterpInfoU255_c::GetVal(float *values, float t)
+void FxInterpInfoU255_c::GetVal(float* values, float t)
 {
     if (m_numKeys == 1)
     {
@@ -169,11 +163,9 @@ FxInterpInfo32_c::FxInterpInfo32_c()
     m_keys = NULL;
 }
 
-FxInterpInfo32_c::~FxInterpInfo32_c()
-{
-}
+FxInterpInfo32_c::~FxInterpInfo32_c() {}
 
-void FxInterpInfo32_c::GetVal(float *values, float t)
+void FxInterpInfo32_c::GetVal(float* values, float t)
 {
     if (m_numKeys == 1)
     {
@@ -197,8 +189,7 @@ void FxInterpInfo32_c::GetVal(float *values, float t)
             float timeLast = FX_DIV256(m_times[i - 1]);
             float d = (t - timeLast) / (timeThis - timeLast);
             for (int32 v = 0; v < m_numAttribs; v++)
-                values[v] = m_keys[v][i - 1] / FX_KEY32_SCALE +
-                            d * (m_keys[v][i] / FX_KEY32_SCALE - m_keys[v][i - 1] / FX_KEY32_SCALE);
+                values[v] = m_keys[v][i - 1] / FX_KEY32_SCALE + d * (m_keys[v][i] / FX_KEY32_SCALE - m_keys[v][i - 1] / FX_KEY32_SCALE);
             return;
         }
     }
@@ -212,11 +203,9 @@ FxInterpInfo255_c::FxInterpInfo255_c()
     m_keys = NULL;
 }
 
-FxInterpInfo255_c::~FxInterpInfo255_c()
-{
-}
+FxInterpInfo255_c::~FxInterpInfo255_c() {}
 
-void FxInterpInfo255_c::GetVal(float *values, float t)
+void FxInterpInfo255_c::GetVal(float* values, float t)
 {
     if (m_numKeys == 1)
     {
@@ -240,8 +229,7 @@ void FxInterpInfo255_c::GetVal(float *values, float t)
             float timeLast = FX_DIV256(m_times[i - 1]);
             float d = (t - timeLast) / (timeThis - timeLast);
             for (int32 v = 0; v < m_numAttribs; v++)
-                values[v] = m_keys[v][i - 1] / FX_KEY255_SCALE +
-                            d * (m_keys[v][i] / FX_KEY255_SCALE - m_keys[v][i - 1] / FX_KEY255_SCALE);
+                values[v] = m_keys[v][i - 1] / FX_KEY255_SCALE + d * (m_keys[v][i] / FX_KEY255_SCALE - m_keys[v][i - 1] / FX_KEY255_SCALE);
             return;
         }
     }

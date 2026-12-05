@@ -1,16 +1,11 @@
 #include "PedParachute.h"
-#include "Ped.h"
-#include "PedGroup.h"
-#include "PedIntelligence.h"
-#include "PlayerPed.h"
-#include "PedTaskRecord.h"
+
 #include "../Animation/AnimManager.h"
 #include "../Animation/RpAnimBlend.h"
 #include "../Audio/AudioEngine.h"
 #include "../Audio/ScriptAudioEvents.h"
 #include "../Control/commands.h"
 #include "../Control/gamelogic.h"
-#include "../Scripts/ScriptState.h"
 #include "../Core/ModelIds.h"
 #include "../Core/Pad.h"
 #include "../Core/Timer.h"
@@ -22,6 +17,7 @@
 #include "../Objects/Object.h"
 #include "../Renderer/Streaming.h"
 #include "../RwStuff/VisibilityPlugins.h"
+#include "../Scripts/ScriptState.h"
 #include "../Task/TaskAnims.h"
 #include "../Task/TaskBasic.h"
 #include "../Task/TaskTypes.h"
@@ -29,14 +25,19 @@
 #include "../Text/text.h"
 #include "../Vehicles/train.h"
 #include "../Weapons/WeaponInfo.h"
+#include "Ped.h"
+#include "PedGroup.h"
+#include "PedIntelligence.h"
+#include "PedTaskRecord.h"
+#include "PlayerPed.h"
 
 // main.scm's tuning globals
-#define PARACHUTE_FLOAT_SPEED 5.0f  // $1500
-#define PARACHUTE_SINK_SPEED -5.0f  // $1501
+#define PARACHUTE_FLOAT_SPEED 5.0f        // $1500
+#define PARACHUTE_SINK_SPEED -5.0f        // $1501
 #define PARACHUTE_DECEL_SINK_SPEED -1.5f  // $1503
-#define PARACHUTE_SKYDIVE_MAX_FALL -30.0f  // $1504
-#define PARACHUTE_SKYDIVE_SPEED 32.0f  // $1505
-#define PARACHUTE_SKYDIVE_DRIFT_Y 0.0f  // $1506
+#define PARACHUTE_SKYDIVE_MAX_FALL -30.0f // $1504
+#define PARACHUTE_SKYDIVE_SPEED 32.0f     // $1505
+#define PARACHUTE_SKYDIVE_DRIFT_Y 0.0f    // $1506
 
 #define PARACHUTE_STICK_DEADZONE 40
 #define PARACHUTE_ANIM_BLOCK "PARACHUTE"
@@ -75,17 +76,16 @@ static int32 GetParachuteAnimBlockIndex()
 
 static bool HaveParachuteAnimsLoaded()
 {
-    CAnimBlock *pBlock = CAnimManager::GetAnimationBlock(PARACHUTE_ANIM_BLOCK);
+    CAnimBlock* pBlock = CAnimManager::GetAnimationBlock(PARACHUTE_ANIM_BLOCK);
     return pBlock && pBlock->m_loaded;
 }
 
-static bool IsPedDeadForScript(CPed *pPed)
+static bool IsPedDeadForScript(CPed* pPed)
 {
-    return pPed->GetPedState() == PED_DEAD || pPed->GetPedState() == PED_DIE ||
-           pPed->GetPedState() == PED_DIE_BY_STEALTH;
+    return pPed->GetPedState() == PED_DEAD || pPed->GetPedState() == PED_DIE || pPed->GetPedState() == PED_DIE_BY_STEALTH;
 }
 
-static bool HasParachuteWeapon(CPed *pPed)
+static bool HasParachuteWeapon(CPed* pPed)
 {
     for (int32 i = 0; i < NUM_WEAPON_SLOTS; i++)
     {
@@ -96,13 +96,13 @@ static bool HasParachuteWeapon(CPed *pPed)
 }
 
 // IS_CHAR_IN_AIR
-static bool IsPedInAir(CPed *pPed)
+static bool IsPedInAir(CPed* pPed)
 {
     if (pPed->m_nPedFlags.bIsInTheAir)
         return true;
     if (!pPed->m_nPedFlags.bIsStanding && (pPed->m_nPedFlags.bKnockedUpIntoAir || pPed->m_nPedFlags.bKnockedOffBike))
     {
-        CTask *pTask = pPed->GetPedIntelligence()->GetTaskActiveSimplest();
+        CTask* pTask = pPed->GetPedIntelligence()->GetTaskActiveSimplest();
         if (pTask && pTask->GetTaskType() == CTaskTypes::TASK_SIMPLE_FALL)
             return true;
     }
@@ -110,33 +110,32 @@ static bool IsPedInAir(CPed *pPed)
 }
 
 // GET_CHAR_HEIGHT_ABOVE_GROUND
-static float GetHeightAboveGround(CPed *pPed)
+static float GetHeightAboveGround(CPed* pPed)
 {
-    const CVector &pos = pPed->GetPosition();
+    const CVector& pos = pPed->GetPosition();
     return pos.z - CWorld::FindGroundZFor3DCoord(pos.x, pos.y, pos.z, NULL, NULL);
 }
 
 // GET_CHAR_VELOCITY, in units a second
-static CVector GetPedVelocity(CPed *pPed)
+static CVector GetPedVelocity(CPed* pPed)
 {
     return pPed->GetMoveSpeed() * TIMER_STEPS_PER_SECOND;
 }
 
 // the else branch of CRunningScript::GivePedScriptedTask, so GET_SCRIPT_TASK_STATUS-style checks still work
-static void GiveParachuteTask(CPed *pPed, CTask *pTask, int32 command)
+static void GiveParachuteTask(CPed* pPed, CTask* pTask, int32 command)
 {
     CEventScriptCommand event(TASK_PRIORITY_PRIMARY, pTask, false);
-    CEvent *pEvent = pPed->GetPedIntelligence()->AddEvent(event, false);
+    CEvent* pEvent = pPed->GetPedIntelligence()->AddEvent(event, false);
     if (pEvent)
     {
         const int iVacantSlot = CPedScriptedTaskRecord::GetVacantSlot();
-        CPedScriptedTaskRecord::ms_scriptedTasks[iVacantSlot].Set(pPed, command, (const CEventScriptCommand *)pEvent);
+        CPedScriptedTaskRecord::ms_scriptedTasks[iVacantSlot].Set(pPed, command, (const CEventScriptCommand*)pEvent);
     }
 }
 
 // TASK_PLAY_ANIM_NON_INTERRUPTABLE's task (CRunningScript::PlayAnimScriptCommand)
-static CTask *CreateNamedAnimTask(const char *pAnim, const char *pBlock, float blend, bool bLoop, bool bLockX,
-                                  bool bLockY, bool bHoldLastFrame, int32 time, bool bInSequence)
+static CTask* CreateNamedAnimTask(const char* pAnim, const char* pBlock, float blend, bool bLoop, bool bLockX, bool bLockY, bool bHoldLastFrame, int32 time, bool bInSequence)
 {
     int32 flags = ABA_FLAG_ISPARTIAL;
     if (bLoop || (time > 0 && !bHoldLastFrame))
@@ -147,20 +146,16 @@ static CTask *CreateNamedAnimTask(const char *pAnim, const char *pBlock, float b
         flags |= ABA_FLAG_CANEXTRACTXVELOCITY;
     if (!bHoldLastFrame)
         flags |= ABA_FLAG_ISFINISHAUTOREMOVE;
-    return new CTaskSimpleRunNamedAnim(pAnim, pBlock, flags, blend, time > 0 ? time : -1, true, bInSequence, false,
-                                       false);
+    return new CTaskSimpleRunNamedAnim(pAnim, pBlock, flags, blend, time > 0 ? time : -1, true, bInSequence, false, false);
 }
 
-static void PlayPedAnim(CPed *pPed, const char *pAnim, const char *pBlock, float blend, bool bLoop, bool bLockX,
-                        bool bLockY, bool bHoldLastFrame, int32 time)
+static void PlayPedAnim(CPed* pPed, const char* pAnim, const char* pBlock, float blend, bool bLoop, bool bLockX, bool bLockY, bool bHoldLastFrame, int32 time)
 {
-    GiveParachuteTask(pPed,
-                      CreateNamedAnimTask(pAnim, pBlock, blend, bLoop, bLockX, bLockY, bHoldLastFrame, time, false),
-                      COMMAND_TASK_PLAY_ANIM_NON_INTERRUPTABLE);
+    GiveParachuteTask(pPed, CreateNamedAnimTask(pAnim, pBlock, blend, bLoop, bLockX, bLockY, bHoldLastFrame, time, false), COMMAND_TASK_PLAY_ANIM_NON_INTERRUPTABLE);
 }
 
 // GET_SCRIPT_TASK_STATUS ped TASK_PLAY_ANIM_NON_INTERRUPTABLE == 7
-static bool HasPedAnimTaskFinished(CPed *pPed)
+static bool HasPedAnimTaskFinished(CPed* pPed)
 {
     int32 status = CPedScriptedTaskRecord::GetStatus(pPed, COMMAND_TASK_PLAY_ANIM_NON_INTERRUPTABLE);
     if (status == -1)
@@ -169,12 +164,12 @@ static bool HasPedAnimTaskFinished(CPed *pPed)
 }
 
 // PLAY_OBJECT_ANIM
-static void PlayObjectAnim(CObject *pObj, const char *pAnim, float blend, bool bLoop, bool bHoldLastFrame)
+static void PlayObjectAnim(CObject* pObj, const char* pAnim, float blend, bool bLoop, bool bHoldLastFrame)
 {
     if (!pObj || !pObj->m_pRwObject)
         return;
-    CAnimBlock *pAnimBlock = CAnimManager::GetAnimationBlock(PARACHUTE_ANIM_BLOCK);
-    CAnimBlendHierarchy *pHier = CAnimManager::GetAnimation(pAnim, pAnimBlock);
+    CAnimBlock* pAnimBlock = CAnimManager::GetAnimationBlock(PARACHUTE_ANIM_BLOCK);
+    CAnimBlendHierarchy* pHier = CAnimManager::GetAnimation(pAnim, pAnimBlock);
     if (!pHier)
         return;
     int32 flags = 0;
@@ -182,34 +177,33 @@ static void PlayObjectAnim(CObject *pObj, const char *pAnim, float blend, bool b
         flags |= ABA_FLAG_ISLOOPED;
     if (!bHoldLastFrame)
         flags |= ABA_FLAG_ISFINISHAUTOREMOVE;
-    if (!RpAnimBlendClumpIsInitialized((RpClump *)pObj->m_pRwObject))
-        RpAnimBlendClumpInit((RpClump *)pObj->GetRwObject());
-    CAnimManager::BlendAnimation((RpClump *)pObj->m_pRwObject, pHier, flags, blend);
+    if (!RpAnimBlendClumpIsInitialized((RpClump*)pObj->m_pRwObject))
+        RpAnimBlendClumpInit((RpClump*)pObj->GetRwObject());
+    CAnimManager::BlendAnimation((RpClump*)pObj->m_pRwObject, pHier, flags, blend);
 }
 
 // IS_OBJECT_PLAYING_ANIM
-static bool IsObjectPlayingAnim(CObject *pObj, const char *pAnim)
+static bool IsObjectPlayingAnim(CObject* pObj, const char* pAnim)
 {
-    return pObj && pObj->m_pRwObject && RwObjectGetType(pObj->m_pRwObject) == rpCLUMP &&
-           RpAnimBlendClumpIsInitialized((RpClump *)pObj->m_pRwObject) &&
-           RpAnimBlendClumpGetAssociation((RpClump *)pObj->m_pRwObject, pAnim);
+    return pObj && pObj->m_pRwObject && RwObjectGetType(pObj->m_pRwObject) == rpCLUMP && RpAnimBlendClumpIsInitialized((RpClump*)pObj->m_pRwObject) &&
+           RpAnimBlendClumpGetAssociation((RpClump*)pObj->m_pRwObject, pAnim);
 }
 
 // GET_OBJECT_ANIM_CURRENT_TIME, 0 to 1
-static float GetObjectAnimTime(CObject *pObj, const char *pAnim)
+static float GetObjectAnimTime(CObject* pObj, const char* pAnim)
 {
-    CAnimBlendAssociation *pAnimAssoc = RpAnimBlendClumpGetAssociation((RpClump *)pObj->m_pRwObject, pAnim);
+    CAnimBlendAssociation* pAnimAssoc = RpAnimBlendClumpGetAssociation((RpClump*)pObj->m_pRwObject, pAnim);
     if (!pAnimAssoc)
         return 0.0f;
     return pAnimAssoc->GetCurrentTime() / pAnimAssoc->GetTotalTime();
 }
 
 // CREATE_OBJECT, as a streamed script's
-static CObject *CreateParachuteObject(int32 model, const CVector &pos)
+static CObject* CreateParachuteObject(int32 model, const CVector& pos)
 {
-    CBaseModelInfo *pModel = CModelInfo::GetModelInfo(model);
+    CBaseModelInfo* pModel = CModelInfo::GetModelInfo(model);
     pModel->SetAlpha(255);
-    CObject *pObject = CObject::Create(model, false);
+    CObject* pObject = CObject::Create(model, false);
     pObject->ObjectCreatedBy = MISSION_BRAIN_OBJECT;
     CVector posn = pos;
     posn.z += pObject->GetDistanceFromCentreOfMassToBaseOfModel();
@@ -225,7 +219,7 @@ static CObject *CreateParachuteObject(int32 model, const CVector &pos)
 }
 
 // SET_OBJECT_COORDINATES_AND_VELOCITY
-static void MoveObjectWithVelocity(CObject *pObj, const CVector &pos)
+static void MoveObjectWithVelocity(CObject* pObj, const CVector& pos)
 {
     CVector speed = (pos - pObj->GetPosition()) / CTimer::GetTimeStep();
     speed.x = CMaths::Clamp(speed.x, -1.0f, 1.0f);
@@ -238,7 +232,7 @@ static void MoveObjectWithVelocity(CObject *pObj, const CVector &pos)
 }
 
 // SET_CHAR_HEADING
-static void SetPedHeadingDegrees(CPed *pPed, float heading)
+static void SetPedHeadingDegrees(CPed* pPed, float heading)
 {
     if (heading < 0.0f)
         heading += 360.0f;
@@ -261,7 +255,7 @@ static float WrapHeading180(float heading)
     return heading;
 }
 
-CPedParachute *CPedParachute::Find(const CPed *pPed)
+CPedParachute* CPedParachute::Find(const CPed* pPed)
 {
     for (int32 i = 0; i < MAX_PARACHUTES; i++)
     {
@@ -271,11 +265,11 @@ CPedParachute *CPedParachute::Find(const CPed *pPed)
     return NULL;
 }
 
-CPedParachute *CPedParachute::Add(CPed *pPed)
+CPedParachute* CPedParachute::Add(CPed* pPed)
 {
     for (int32 i = 0; i < MAX_PARACHUTES; i++)
     {
-        CPedParachute *pChute = &ms_aParachutes[i];
+        CPedParachute* pChute = &ms_aParachutes[i];
         if (!pChute->m_pPed)
         {
             pChute->Reset();
@@ -315,9 +309,9 @@ void CPedParachute::Reset()
     m_bHasAnims = false;
 }
 
-void CPedParachute::Update(CPed *pPed, CPad *pPad)
+void CPedParachute::Update(CPed* pPed, CPad* pPad)
 {
-    CPedParachute *pChute = Find(pPed);
+    CPedParachute* pChute = Find(pPed);
     if (!pChute)
     {
         // main.scm only starts the script once the player has the parachute
@@ -333,9 +327,9 @@ void CPedParachute::Update(CPed *pPed, CPad *pPad)
         pChute->Reset();
 }
 
-void CPedParachute::Remove(CPed *pPed)
+void CPedParachute::Remove(CPed* pPed)
 {
-    CPedParachute *pChute = Find(pPed);
+    CPedParachute* pChute = Find(pPed);
     if (!pChute)
         return;
     pChute->DeleteObjects();
@@ -396,16 +390,15 @@ void CPedParachute::DeleteObjects()
             m_pChute->DettachEntityFromEntity(0.0f, 0.0f, 0.0f, false);
         CScriptState::CleanUpThisObject(m_pChute);
         if (m_pChute->GetRwObject())
-            RpClumpForAllAtomics((RpClump *)m_pChute->m_pRwObject, CClumpModelInfo::SetAtomicRendererCB,
-                                 (void *)CVisibilityPlugins::RenderFadingClumpCB);
+            RpClumpForAllAtomics((RpClump*)m_pChute->m_pRwObject, CClumpModelInfo::SetAtomicRendererCB, (void*)CVisibilityPlugins::RenderFadingClumpCB);
         m_pChute->m_nObjectFlags.bFadeOut = TRUE;
-        m_pChute->CleanUpOldReference((CEntity **)&m_pChute);
+        m_pChute->CleanUpOldReference((CEntity**)&m_pChute);
         m_pChute = NULL;
     }
     if (m_pCollision)
     {
-        CObject *pObj = m_pCollision;
-        pObj->CleanUpOldReference((CEntity **)&m_pCollision);
+        CObject* pObj = m_pCollision;
+        pObj->CleanUpOldReference((CEntity**)&m_pCollision);
         m_pCollision = NULL;
         CWorld::Remove(pObj);
         CWorld::RemoveReferencesToDeletedObject(pObj);
@@ -416,7 +409,7 @@ void CPedParachute::DeleteObjects()
 // the script's gosub to its end (@L5736): drops everything and terminates
 void CPedParachute::Terminate()
 {
-    CPed *pPed = m_pPed;
+    CPed* pPed = m_pPed;
     DeleteObjects();
     pPed->ClearWeapon(WEAPONTYPE_PARACHUTE);
     ReleaseChuteModel();
@@ -425,7 +418,7 @@ void CPedParachute::Terminate()
     if (m_pPad)
         m_pPad->bDisablePlayerCycleWeapon = FALSE;
     // TERMINATE_THIS_SCRIPT: main.scm starts it again with fresh locals
-    CPad *pPad = m_pPad;
+    CPad* pPad = m_pPad;
     Reset();
     m_pPed = pPed;
     m_pPad = pPad;
@@ -443,9 +436,9 @@ void CPedParachute::EndSkydive()
         m_pPad->bDisablePlayerCycleWeapon = FALSE;
 }
 
-void CPedParachute::Process(CPad *pPad)
+void CPedParachute::Process(CPad* pPad)
 {
-    CPed *pPed = m_pPed;
+    CPed* pPed = m_pPed;
     m_pPad = pPad;
     m_timer += CTimer::GetTimeElapsedInMillisecondsNonClipped();
 
@@ -479,7 +472,7 @@ void CPedParachute::Process(CPad *pPad)
     if (m_objectState == CHUTE_MODEL_REQUESTED && CStreaming::HasModelLoaded(MODEL_PARACHUTE))
     {
         m_pChute = CreateParachuteObject(MODEL_PARACHUTE, pPed->GetPosition());
-        m_pChute->RegisterReference((CEntity **)&m_pChute);
+        m_pChute->RegisterReference((CEntity**)&m_pChute);
         m_pChute->AttachEntityToEntity(pPed, CVector(0.0f, 0.0f, 0.0f), CVector(0.0f, 0.0f, 0.0f));
         m_pChute->m_nFlags.bIsVisible = false;
         m_objectState = CHUTE_ATTACHED;
@@ -518,18 +511,12 @@ void CPedParachute::Process(CPad *pPad)
         if (HaveParachuteAnimsLoaded())
         {
             SetPedHeadingDegrees(pPed, m_heading);
-            GiveParachuteTask(pPed,
-                              new CTaskSimpleDie("FALL_SKYDIVE_DIE", PARACHUTE_ANIM_BLOCK, ABA_FLAG_ISPARTIAL, 1000.0f,
-                                                 1.0f),
-                              COMMAND_TASK_DIE_NAMED_ANIM);
+            GiveParachuteTask(pPed, new CTaskSimpleDie("FALL_SKYDIVE_DIE", PARACHUTE_ANIM_BLOCK, ABA_FLAG_ISPARTIAL, 1000.0f, 1.0f), COMMAND_TASK_DIE_NAMED_ANIM);
             AudioEngine.ReportMissionAudioEvent(SOUND_PED_DEATH_CRUNCH, pPed);
         }
         else
         {
-            GiveParachuteTask(pPed,
-                              new CTaskComplexDie(WEAPONTYPE_UNARMED, ANIM_STD_PED, ANIM_STD_KO_FRONT, 4.0f, 0.0f,
-                                                  false, false, 0, false),
-                              COMMAND_TASK_DIE);
+            GiveParachuteTask(pPed, new CTaskComplexDie(WEAPONTYPE_UNARMED, ANIM_STD_PED, ANIM_STD_KO_FRONT, 4.0f, 0.0f, false, false, 0, false), COMMAND_TASK_DIE);
         }
         Terminate();
         return;
@@ -546,9 +533,9 @@ void CPedParachute::Process(CPad *pPad)
 }
 
 // $1513 == 1
-void CPedParachute::ProcessSkydive(CPad *pPad)
+void CPedParachute::ProcessSkydive(CPad* pPad)
 {
-    CPed *pPed = m_pPed;
+    CPed* pPed = m_pPed;
 
     if (m_step == 0)
         m_step = 2;
@@ -664,8 +651,7 @@ void CPedParachute::ProcessSkydive(CPad *pPad)
     }
 
     // fire (circle) opens the chute
-    if (pPad && pPad->GetButtonCircle() && !CPad::GetPad(0)->JustOutOfFrontEnd && HaveParachuteAnimsLoaded() &&
-        m_objectState == CHUTE_ARMED)
+    if (pPad && pPad->GetButtonCircle() && !CPad::GetPad(0)->JustOutOfFrontEnd && HaveParachuteAnimsLoaded() && m_objectState == CHUTE_ARMED)
     {
         PlayPedAnim(pPed, "PARA_OPEN", PARACHUTE_ANIM_BLOCK, 8.0f, false, false, false, true, -2);
         AudioEngine.ReportMissionAudioEvent(SOUND_FREEFALL_STOP, PARACHUTE_FRONTEND_SOUND_POS);
@@ -676,9 +662,9 @@ void CPedParachute::ProcessSkydive(CPad *pPad)
 }
 
 // $1513 == 3, from the top or after the wait in the opening
-void CPedParachute::ProcessOpen(CPad *pPad, bool bResumed)
+void CPedParachute::ProcessOpen(CPad* pPad, bool bResumed)
 {
-    CPed *pPed = m_pPed;
+    CPed* pPed = m_pPed;
 
     if (!bResumed)
     {
@@ -742,7 +728,7 @@ void CPedParachute::ProcessOpen(CPad *pPad, bool bResumed)
     if (m_step == 5)
     {
         m_pCollision = CreateParachuteObject(MODEL_PARA_COLLISION, CVector(0.0f, 0.0f, 0.0f));
-        m_pCollision->RegisterReference((CEntity **)&m_pCollision);
+        m_pCollision->RegisterReference((CEntity**)&m_pCollision);
         m_pCollision->m_nFlags.bIsVisible = false;
         // SET_OBJECT_DYNAMIC
         if (m_pCollision->m_nFlags.bIsStatic)
@@ -877,7 +863,7 @@ void CPedParachute::ProcessOpen(CPad *pPad, bool bResumed)
 // $1513 4 to 7 and the per-frame velocity
 void CPedParachute::ProcessLand()
 {
-    CPed *pPed = m_pPed;
+    CPed* pPed = m_pPed;
 
     if (m_state == PARACHUTE_LAND)
     {
@@ -888,7 +874,7 @@ void CPedParachute::ProcessLand()
             pos.z -= 1.0f;
             pos.z += pPed->GetDistanceFromCentreOfMassToBaseOfModel();
             CScriptState::ClearSpaceForMissionEntity(pos, pPed);
-            CPedGroup *pPedGroup = CPedGroups::GetPedsGroup(pPed);
+            CPedGroup* pPedGroup = CPedGroups::GetPedsGroup(pPed);
             if (pPedGroup && pPedGroup->GetGroupMembership()->IsLeader(pPed))
                 pPedGroup->Teleport(pos);
             else
@@ -904,11 +890,9 @@ void CPedParachute::ProcessLand()
                 if (-4.0f > m_velocity.z)
                 {
                     // a hard landing: fall over and get up
-                    CTaskComplexSequence *pSequence = new CTaskComplexSequence();
-                    pSequence->AddTask(CreateNamedAnimTask("FALL_FRONT", "PED", 20.0f, false, false, false, true, 700,
-                                                           true));
-                    pSequence->AddTask(CreateNamedAnimTask("GETUP_FRONT", "PED", 8.0f, false, true, false, false, -2,
-                                                           true));
+                    CTaskComplexSequence* pSequence = new CTaskComplexSequence();
+                    pSequence->AddTask(CreateNamedAnimTask("FALL_FRONT", "PED", 20.0f, false, false, false, true, 700, true));
+                    pSequence->AddTask(CreateNamedAnimTask("GETUP_FRONT", "PED", 8.0f, false, true, false, false, -2, true));
                     GiveParachuteTask(pPed, pSequence, COMMAND_PERFORM_SEQUENCE_TASK);
                 }
                 else
@@ -920,8 +904,7 @@ void CPedParachute::ProcessLand()
                 m_pChute->DettachEntityFromEntity(0.0f, 0.0f, 0.0f, false);
             m_time18 = m_timer + 1000;
         }
-        if (m_step == 1 && IsObjectPlayingAnim(m_pChute, "PARA_LAND_O") &&
-            GetObjectAnimTime(m_pChute, "PARA_LAND_O") == 1.0f)
+        if (m_step == 1 && IsObjectPlayingAnim(m_pChute, "PARA_LAND_O") && GetObjectAnimTime(m_pChute, "PARA_LAND_O") == 1.0f)
         {
             Terminate();
             return;

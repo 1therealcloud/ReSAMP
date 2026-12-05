@@ -4,8 +4,10 @@
 #pragma once
 
 #include <windows.h>
-#include <vector>
+
 #include "../Core/dma.h"
+
+#include <vector>
 
 class CAEStreamingDecoder;
 
@@ -41,14 +43,14 @@ struct tUserTrackInfo
 class CUserTracksStuff
 {
 public:
-    tUserTrackInfo *m_pTrackInfo;  // 0x00: sa-utrax.dat
-    bool m_bTracksLoaded;  // 0x04
-    bool m_bInitialised;  // 0x05
-    UInt16 m_nNumTracks;  // 0x06
-    bool m_bDecoderAvailable[NUM_USER_TRACK_TYPES];  // 0x08
-    DWORD m_ThreadID;  // 0x10
-    HANDLE m_hThread;  // 0x14
-    Int32 m_nScanState;  // 0x18: 1 while the scan runs, 2 when it worked and 3 when it failed
+    tUserTrackInfo* m_pTrackInfo;                   // 0x00: sa-utrax.dat
+    bool m_bTracksLoaded;                           // 0x04
+    bool m_bInitialised;                            // 0x05
+    UInt16 m_nNumTracks;                            // 0x06
+    bool m_bDecoderAvailable[NUM_USER_TRACK_TYPES]; // 0x08
+    DWORD m_ThreadID;                               // 0x10
+    HANDLE m_hThread;                               // 0x14
+    Int32 m_nScanState;                             // 0x18: 1 while the scan runs, 2 when it worked and 3 when it failed
 
     // the copy at 4d83b0 (AEAudioHardwarePC.cpp's), the scan's result, cleared once it's read as finished; PC only, and
     // nothing names it, so the name follows #3299's rule and needs no tag (CONTRIBUTING.md; #2977)
@@ -64,30 +66,35 @@ public:
     // and nothing names them, so the names follow #3299's rule and need no tag (#2977). The second calling the first is
     // what emits both
     // real name unknown: named from what it does (CUserTracksStuff is PC only) (was sub_4E7F60)
-    Int32 GetNumTracks() { return m_nNumTracks; }
+    Int32 GetNumTracks()
+    {
+        return m_nNumTracks;
+    }
     // real name unknown: named from what it does (CUserTracksStuff is PC only) (was sub_4E7F70)
-    bool HasTracks() { return GetNumTracks() > 0; }
+    bool HasTracks()
+    {
+        return GetNumTracks() > 0;
+    }
 
     CUserTracksStuff();
     ~CUserTracksStuff();
     void SetScanState(Int32 state);
     void Func4f2fb0();
     bool readSaUtraxDat();
-    char *GetTrackPath(Int32 TrackID);
-    char *RetrievePathFromShortcutFile(const char *pShortcut);
-    Int32 getAudioFileTypeByName(const char *pName);
+    char* GetTrackPath(Int32 TrackID);
+    char* RetrievePathFromShortcutFile(const char* pShortcut);
+    Int32 getAudioFileTypeByName(const char* pName);
     // real name unknown: named from what it does: the next track by the play mode (PC only) (was sub_4f3250)
     Int32 GetNextTrackID();
-    bool IsShortcutFile(const char *pName);
+    bool IsShortcutFile(const char* pName);
     void CancelScan();
     // real name unknown: named from what it does: the front end's play mode (PC only) (was sub_4F3330)
     Int8 GetPlayMode();
     void SetLastTrackID(Int32 TrackID); // real name unknown: named from what it does (PC only) (was sub_4F3340)
     bool InitializeUtrax();
     // real name unknown: named from what it does: a decoder for one of the tracks (PC only) (was sub_4f35f0)
-    CAEStreamingDecoder *CreateDecoder(Int32 TrackID);
-    Int32 writeSaUtraxDat(char *pPath, std::vector<tUserTrackInfo *> *pTracks, s_native file, Int32 *pOffset,
-                          Int32 depth);
+    CAEStreamingDecoder* CreateDecoder(Int32 TrackID);
+    Int32 writeSaUtraxDat(char* pPath, std::vector<tUserTrackInfo*>* pTracks, s_native file, Int32* pOffset, Int32 depth);
     bool startUtraxThread();
 };
 

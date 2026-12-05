@@ -1,10 +1,10 @@
 // Partial: declarations are added as decompiled units need them.
 #pragma once
 
-#include "PedType.h"
-#include "../Core/dma.h"
 #include "../Core/Game.h"
+#include "../Core/dma.h"
 #include "../Maths/Vector.h"
+#include "PedType.h"
 
 class CObject;
 class CPed;
@@ -34,7 +34,7 @@ enum
 // one), the gangs' and the special ones after them, and the most models one group holds; a group's empty slots hold
 // POP_GROUP_EMPTY_SLOT
 #define NUM_PED_GROUPS 57
-#define NUM_POP_PED_GROUPS 33  // m_TranslationArray's rows, the ped groups before the world zones
+#define NUM_POP_PED_GROUPS 33 // m_TranslationArray's rows, the ped groups before the world zones
 #define MAX_PEDS_IN_PED_GROUP 21
 #define NUM_CAR_GROUPS 34
 #define MAX_CARS_IN_CAR_GROUP 23
@@ -86,7 +86,7 @@ public:
     static bool m_bMoreCarsAndFewerPeds;
     static float PedDensityMultiplier;
     static void Initialise();
-    static Int32 FindPedRaceFromName(char *NameString);
+    static Int32 FindPedRaceFromName(char* NameString);
     static void ManageAllPopulation();
     static void LoadPedGroups();
     static void LoadCarGroups();
@@ -95,27 +95,29 @@ public:
     static bool PedMICanBeCreatedInInterior(Int32 MI);
     static bool IsMale(const Int32 iOccupation);
     static bool IsFemale(const Int32 iOccupation);
-    static bool IsSkateable(const CVector &vPos);
+    static bool IsSkateable(const CVector& vPos);
     static float PedCreationDistMultiplier();
     static bool IsSunbather(const Int32 iModelID);
     static Int32 FindSpecificDriverModelForCar_ToUse(Int32 CarMI);
     static void RemoveSpecificDriverModelsForCar(Int32 CarMI);
     static void RemoveAllRandomPeds();
     static void ConvertAllObjectsToDummyObjects();
-    static void ConvertToDummyObject(CObject *pObject);
-    static void ConvertToRealObject(class CDummyObject *pDummyObject);
-    static bool TestRoomForDummyObject(CObject *pObject);
+    static void ConvertToDummyObject(CObject* pObject);
+    static void ConvertToRealObject(class CDummyObject* pDummyObject);
+    static bool TestRoomForDummyObject(CObject* pObject);
     static void RemovePedsIfThePoolGetsFull();
-    static void ManageDummy(class CDummy *pDummy, const CVector &vecCentre);
-    static void ManagePed(CPed *pPed, const CVector &vecCentre);
-    static void ManageObject(CObject *pObj, const CVector &vecCentre);
-    static void UpdatePedCount(CPed *pPed, UInt8 AddOrSub);
-    static bool TestSafeForRealObject(class CDummyObject *pDummy);
+    static void ManageDummy(class CDummy* pDummy, const CVector& vecCentre);
+    static void ManagePed(CPed* pPed, const CVector& vecCentre);
+    static void ManageObject(CObject* pObj, const CVector& vecCentre);
+    static void UpdatePedCount(CPed* pPed, UInt8 AddOrSub);
+    static bool TestSafeForRealObject(class CDummyObject* pDummy);
     static Int32 MaxNumberOfPedsInUse;
     static Int32 NumMiamiViceCops;
     static UInt16 m_PedGroups[NUM_PED_GROUPS][MAX_PEDS_IN_PED_GROUP];
+
 private:
     static Int16 m_nNumPedsInGroup[NUM_PED_GROUPS];
+
 public:
     static UInt32 m_TranslationArray[NUM_POP_PED_GROUPS][POP_WORLD_ZONES];
     static Int32 CurrentWorldZone;
@@ -128,14 +130,15 @@ public:
     static bool m_bOnlyCreateRandomGangMembers;
     static bool m_bDontCreateRandomGangMembers;
     static bool m_bDontCreateRandomCops;
-    static CPed *AddPed(ePedType PedType, UInt32 PedOcc, const CVector &vecPosition, bool bGiveDefaultTask);
-    static void RemovePed(CPed *pPed);
-    static Int32 ChooseCivilianOccupation(bool bMustBeMale, bool bMustBeFemale, Int32 MustHaveAnimGroup,
-                                          Int32 AvoidThisOccupation, Int32 compatibleWithThisPedStat, bool bOnlyOnFoots,
-                                          bool bTestForUsedOccupations, bool bAtAttractor, char *pAttractorScriptName);
+    static CPed* AddPed(ePedType PedType, UInt32 PedOcc, const CVector& vecPosition, bool bGiveDefaultTask);
+    static void RemovePed(CPed* pPed);
+    static Int32 ChooseCivilianOccupation(bool bMustBeMale, bool bMustBeFemale, Int32 MustHaveAnimGroup, Int32 AvoidThisOccupation, Int32 compatibleWithThisPedStat,
+                                          bool bOnlyOnFoots, bool bTestForUsedOccupations, bool bAtAttractor, char* pAttractorScriptName);
+
 private:
     static UInt16 m_CarGroups[NUM_CAR_GROUPS][MAX_CARS_IN_CAR_GROUP];
     static Int16 m_nNumCarsInGroup[NUM_CAR_GROUPS];
+
 public:
     static CLoadedCarGroup m_AppropriateLoadedCars;
     static CLoadedCarGroup m_InAppropriateLoadedCars;
@@ -149,13 +152,13 @@ public:
     static void Update();
     static void ManagePopulation();
     static bool8 ArePedStatsCompatible(int32 pedStat1, int32 pedStat2);
-    static bool PedMICanBeCreatedAtThisAttractor(Int32 MI, char *pBrain);
-    static int32 ChooseCivilianOccupationForVehicle(bool bMustBeMale, CVehicle *pVeh);
+    static bool PedMICanBeCreatedAtThisAttractor(Int32 MI, char* pBrain);
+    static int32 ChooseCivilianOccupationForVehicle(bool bMustBeMale, CVehicle* pVeh);
     static void MoveCarsAndPedsOutOfAbandonedZones();
     // declared only
-    static void FindCollisionZoneForCoors(CVector *, Int32 *, eLevelName *);
-    static bool IsPointInSafeZone(CVector *);
-    static void FindClosestZoneForCoors(CVector *, Int32 *, eLevelName, eLevelName);
+    static void FindCollisionZoneForCoors(CVector*, Int32*, eLevelName*);
+    static bool IsPointInSafeZone(CVector*);
+    static void FindClosestZoneForCoors(CVector*, Int32*, eLevelName, eLevelName);
     // the group accessors
     static Int32 GetPedGroupPed(Int32 PedGroup, Int32 PedWithinGroup, Int32 WorldZone)
     {

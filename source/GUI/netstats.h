@@ -8,7 +8,10 @@ public:
     BOOL m_bVisible;
 
     CNetStats();
-    void Toggle() { m_bVisible = !m_bVisible; }
+    void Toggle()
+    {
+        m_bVisible = !m_bVisible;
+    }
     void Draw();
 };
 
@@ -20,9 +23,9 @@ public:
     char m_szText[4096];
 
     CSvrNetStats();
-    void SetText(const char *text);
+    void SetText(const char* text);
     void Draw();
 };
 
-extern CNetStats *pNetStats;
-extern CSvrNetStats *pSvrNetStats;
+extern CNetStats* pNetStats;
+extern CSvrNetStats* pSvrNetStats;

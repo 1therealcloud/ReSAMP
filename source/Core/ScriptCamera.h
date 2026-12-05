@@ -7,7 +7,7 @@ class CVector;
 // scripted camera: interpolation and AttachCameraToObject
 void ScriptCameraStop();
 void ScriptCameraRestore();
-void ScriptCameraMoveVector(const CVector &vecFrom, const CVector &vecTo, int iTime, int iMode);
-void ScriptCameraTrackVector(const CVector &vecFrom, const CVector &vecTo, int iTime, int iMode);
+void ScriptCameraMoveVector(const CVector& vecFrom, const CVector& vecTo, int iTime, int iMode);
+void ScriptCameraTrackVector(const CVector& vecFrom, const CVector& vecTo, int iTime, int iMode);
 void ScriptCameraAttachToObject(WORD wObjectID);
 void ProcessScriptCamera();

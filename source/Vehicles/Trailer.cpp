@@ -1,10 +1,12 @@
 // Camera.h ahead of handlingMgr.h (Trailer.h's): the original's .rdata has MAX_HORIZ_MOUSE_ACCEL ahead of 3.6f and 50.0f
 // (871c04), and its initialisers have MIN_HORIZONTAL_ACCEL's first (853ba0)
-#include "../Core/Camera.h"
 #include "Trailer.h"
+
 #include "../Audio/PC/GameAudioEvents.h"
 #include "../Collision/ColLine.h"
 #include "../Collision/ColModel.h"
+#include "../Collision/Collision.h"
+#include "../Core/Camera.h"
 #include "../Core/ModelIds.h"
 #include "../Core/Timer.h"
 #include "../Core/World.h"
@@ -13,9 +15,6 @@
 #include "../ModelInfo/VehicleModelInfo.h"
 #include "../RwStuff/MemoryMgr.h"
 #include "handlingMgr.h"
-
-
-#include "../Collision/Collision.h"
 
 // Android has literals, but these are constants of this file: other files' 0.002f, 1.0f and so on are elsewhere, and two of
 // these hold the same value
@@ -29,8 +28,7 @@ const float TRAILER_TOWBAR_OFFSET_Y = -0.05f;
 float CTrailer::m_fTrailerSuspensionForce = 1.5f;
 float CTrailer::m_fTrailerDampingForce = 0.1f;
 
-CTrailer::CTrailer(int nModelIndex, UInt8 CreatedBy)
-    : CAutomobile(nModelIndex, CreatedBy, false)
+CTrailer::CTrailer(int nModelIndex, UInt8 CreatedBy) : CAutomobile(nModelIndex, CreatedBy, false)
 {
     m_vehicleType = VEHICLE_TYPE_TRAILER;
 
@@ -49,12 +47,9 @@ CTrailer::CTrailer(int nModelIndex, UInt8 CreatedBy)
     SetStatus(STATUS_ABANDONED);
 }
 
-CTrailer::~CTrailer()
-{
-}
+CTrailer::~CTrailer() {}
 
 float TRAILER_TOWED_MINRATIO = 0.9f;
-
 
 float RELINK_TRAILER_DIFF_LIMIT_XY = 0.4f;
 float RELINK_TRAILER_DIFF_LIMIT_Z = 1.0f;
@@ -66,9 +61,9 @@ float RELINK_TRAILER_DIFF_LIMIT_Z = 1.0f;
 // The Abs's sum in parentheses puts `pop edi` and `mov ecx, 4` where the original has them (38 bytes without).
 void CTrailer::SetupSuspensionLines()
 {
-    CVehicleModelInfo *pModelInfo = (CVehicleModelInfo *)CModelInfo::GetModelInfo(GetModelIndex());
-    CColModel &colModel = GetColModel();
-    CCollisionData *pColData = colModel.GetCollisionData();
+    CVehicleModelInfo* pModelInfo = (CVehicleModelInfo*)CModelInfo::GetModelInfo(GetModelIndex());
+    CColModel& colModel = GetColModel();
+    CCollisionData* pColData = colModel.GetCollisionData();
 
     if (m_fSupportExtension == TRAILER_NO_SUPPORTS)
     {
@@ -79,7 +74,7 @@ void CTrailer::SetupSuspensionLines()
     if (pColData->m_pLineArray == NULL)
     {
         pColData->m_nNoOfLines = NUM_TRAILER_LINES;
-        pColData->m_pLineArray = (CColLine *)CMemoryMgr::Malloc(NUM_TRAILER_LINES * sizeof(CColLine), 0);
+        pColData->m_pLineArray = (CColLine*)CMemoryMgr::Malloc(NUM_TRAILER_LINES * sizeof(CColLine), 0);
     }
 
     CVector posn;
@@ -116,8 +111,8 @@ void CTrailer::SetupSuspensionLines()
     if (m_aCarNodes[CAR_MISC_A])
     {
         RwMatrix tempNodeMatrx;
-        RwFrame *pFrame = m_aCarNodes[CAR_MISC_A];
-        RwFrame *pParentFrame = pFrame;
+        RwFrame* pFrame = m_aCarNodes[CAR_MISC_A];
+        RwFrame* pParentFrame = pFrame;
 
         RwMatrixCopy(&tempNodeMatrx, RwFrameGetMatrix(pFrame));
 
@@ -161,21 +156,17 @@ void CTrailer::SetupSuspensionLines()
     float fStart = pColData->m_pLineArray[0].m_vecStart.z;
     float fLength = m_fSuspensionLength[0];
 
-    float fFracOnWheels =
-        CMaths::Abs((pColData->m_pLineArray[0].m_vecStart.y + pColData->m_pLineArray[1].m_vecStart.y)) * 0.5f;
-    fFracOnWheels = CMaths::Abs(pColData->m_pLineArray[TRAILER_SUPPORT_LINE_LEFT].m_vecStart.y) /
-                    (CMaths::Abs(pColData->m_pLineArray[TRAILER_SUPPORT_LINE_LEFT].m_vecStart.y) + fFracOnWheels);
+    float fFracOnWheels = CMaths::Abs((pColData->m_pLineArray[0].m_vecStart.y + pColData->m_pLineArray[1].m_vecStart.y)) * 0.5f;
+    fFracOnWheels =
+        CMaths::Abs(pColData->m_pLineArray[TRAILER_SUPPORT_LINE_LEFT].m_vecStart.y) / (CMaths::Abs(pColData->m_pLineArray[TRAILER_SUPPORT_LINE_LEFT].m_vecStart.y) + fFracOnWheels);
 
-    m_fHeightAboveRoad = fLength * (1.0f - fFracOnWheels / (pHandling->fSuspensionForce * 4.0f)) +
-                         (pModelInfo->m_wheelScale * 0.5f - fStart);
+    m_fHeightAboveRoad = fLength * (1.0f - fFracOnWheels / (pHandling->fSuspensionForce * 4.0f)) + (pModelInfo->m_wheelScale * 0.5f - fStart);
 
     m_fRearHeightAboveRoad = m_fHeightAboveRoad;
 
     fStart = pColData->m_pLineArray[TRAILER_SUPPORT_LINE_LEFT].m_vecStart.z;
-    pColData->m_pLineArray[TRAILER_SUPPORT_LINE_LEFT].m_vecEnd.z =
-        fStart - (fStart + m_fHeightAboveRoad) / (1.0f - (1.0f - fFracOnWheels) / (m_fTrailerSuspensionForce * 2.0f));
-    pColData->m_pLineArray[TRAILER_SUPPORT_LINE_RIGHT].m_vecEnd.z =
-        pColData->m_pLineArray[TRAILER_SUPPORT_LINE_LEFT].m_vecEnd.z;
+    pColData->m_pLineArray[TRAILER_SUPPORT_LINE_LEFT].m_vecEnd.z = fStart - (fStart + m_fHeightAboveRoad) / (1.0f - (1.0f - fFracOnWheels) / (m_fTrailerSuspensionForce * 2.0f));
+    pColData->m_pLineArray[TRAILER_SUPPORT_LINE_RIGHT].m_vecEnd.z = pColData->m_pLineArray[TRAILER_SUPPORT_LINE_LEFT].m_vecEnd.z;
 
     for (i = 0; i < MAX_WHEELS; i++)
     {
@@ -228,7 +219,7 @@ void CTrailer::ProcessControl()
     m_aSupportRatios[1] = m_fSupportMinRatio;
 }
 
-bool CTrailer::ProcessAI(uint32 &nProcContFlags)
+bool CTrailer::ProcessAI(uint32& nProcContFlags)
 {
     bool nReturnValue = CAutomobile::ProcessAI(nProcContFlags);
 
@@ -295,8 +286,7 @@ void CTrailer::ProcessSuspension()
 
             aOffsets[i] = m_aSupportColPoints[i].GetPosition() - GetPosition();
 
-            ApplySpringCollisionAlt(m_fTrailerSuspensionForce, vecDirn, aOffsets[i], fTempSupportRatio, 1.0f,
-                                    m_aSupportColPoints[i].GetNormal(), aWheelSpringForces[i]);
+            ApplySpringCollisionAlt(m_fTrailerSuspensionForce, vecDirn, aOffsets[i], fTempSupportRatio, 1.0f, m_aSupportColPoints[i].GetNormal(), aWheelSpringForces[i]);
         }
     }
 
@@ -357,14 +347,14 @@ void CTrailer::PreRender()
 {
     CAutomobile::PreRender();
 
-    CColModel &colModel = CModelInfo::GetColModel(GetModelIndex());
-    CCollisionData *pColData = colModel.GetCollisionData();
+    CColModel& colModel = CModelInfo::GetColModel(GetModelIndex());
+    CCollisionData* pColData = colModel.GetCollisionData();
     CMatrix matrix;
     CVector posn;
 
     if (m_aCarNodes[CAR_MISC_A] && pColData->m_nNoOfLines > MAX_WHEELS &&
-        (m_vecMoveSpeed.x != 0.0f || m_vecMoveSpeed.y != 0.0f || m_vecMoveSpeed.z != 0.0 || m_vecTurnSpeed.x != 0.0f ||
-         m_vecTurnSpeed.y != 0.0f || m_vecTurnSpeed.z != 0.0f || !m_nNoOfStaticFrames))
+        (m_vecMoveSpeed.x != 0.0f || m_vecMoveSpeed.y != 0.0f || m_vecMoveSpeed.z != 0.0 || m_vecTurnSpeed.x != 0.0f || m_vecTurnSpeed.y != 0.0f || m_vecTurnSpeed.z != 0.0f ||
+         !m_nNoOfStaticFrames))
     {
         matrix.Attach(RwFrameGetMatrix(m_aCarNodes[CAR_MISC_A]), false);
 
@@ -379,8 +369,7 @@ void CTrailer::PreRender()
         float fAvePosY = posn.y / pColData->m_pLineArray[TRAILER_SUPPORT_LINE_LEFT].m_vecStart.y;
 
         posn.z = pColData->m_pLineArray[TRAILER_SUPPORT_LINE_LEFT].m_vecStart.z +
-                 fAveSupportRatio * (pColData->m_pLineArray[TRAILER_SUPPORT_LINE_LEFT].m_vecEnd.z -
-                                     pColData->m_pLineArray[TRAILER_SUPPORT_LINE_LEFT].m_vecStart.z);
+                 fAveSupportRatio * (pColData->m_pLineArray[TRAILER_SUPPORT_LINE_LEFT].m_vecEnd.z - pColData->m_pLineArray[TRAILER_SUPPORT_LINE_LEFT].m_vecStart.z);
         posn.z = fAvePosY * posn.z - (1.0f - fAvePosY) * m_fHeightAboveRoad;
 
         if (posn.z > m_fSupportStartZ)
@@ -404,8 +393,7 @@ void CTrailer::PreRender()
         // One statement, as the original's line table has it (Trailer.cpp:453: PropRotate's store at column 30, the
         // subtraction at 43, the clamp's compare and the time step's product on the same line), with fRotCarbAngle
         // declared on its own line ahead of the TWOPI test (450) and passed as the angle
-        fRotCarbAngle = PropRotate =
-            PropRotate - CLAMP(DotProduct(m_vecMoveSpeed, GetMatrix().GetForward()), 0.0f, 0.1f) * CTimer::GetTimeStep();
+        fRotCarbAngle = PropRotate = PropRotate - CLAMP(DotProduct(m_vecMoveSpeed, GetMatrix().GetForward()), 0.0f, 0.1f) * CTimer::GetTimeStep();
         SetComponentRotation(m_aCarNodes[CAR_MISC_B], ROT_AXIS_X, fRotCarbAngle, true);
     }
 }
@@ -427,9 +415,9 @@ void CTrailer::ResetSuspension()
     }
 }
 
-bool CTrailer::GetTowHitchPos(CVector &vecResult, bool bGenericPosOk, CVehicle *pVeh)
+bool CTrailer::GetTowHitchPos(CVector& vecResult, bool bGenericPosOk, CVehicle* pVeh)
 {
-    CVehicleModelInfo *pModelInfo = (CVehicleModelInfo *)CModelInfo::GetModelInfo(GetModelIndex());
+    CVehicleModelInfo* pModelInfo = (CVehicleModelInfo*)CModelInfo::GetModelInfo(GetModelIndex());
 
     vecResult = pModelInfo->GetPosnOnVehicle(VEHICLE_HOOKUP_POSN);
 
@@ -459,7 +447,7 @@ bool CTrailer::GetTowHitchPos(CVector &vecResult, bool bGenericPosOk, CVehicle *
     return false;
 }
 
-bool CTrailer::GetTowBarPos(CVector &vecResult, bool bGenericPosOk, CVehicle *pVeh)
+bool CTrailer::GetTowBarPos(CVector& vecResult, bool bGenericPosOk, CVehicle* pVeh)
 {
     if (bGenericPosOk || GetModelIndex() == MODEL_BAGBOXA || GetModelIndex() == MODEL_BAGBOXB)
     {
@@ -475,7 +463,7 @@ bool CTrailer::GetTowBarPos(CVector &vecResult, bool bGenericPosOk, CVehicle *pV
     return false;
 }
 
-bool CTrailer::SetTowLink(CVehicle *pTractor, bool bWarpPosition)
+bool CTrailer::SetTowLink(CVehicle* pTractor, bool bWarpPosition)
 {
     if (!pTractor)
     {
@@ -489,10 +477,10 @@ bool CTrailer::SetTowLink(CVehicle *pTractor, bool bWarpPosition)
         SetStatus(STATUS_TRAILER);
 
         m_pTowingVehicle = pTractor;
-        REGISTER_REFERENCE(m_pTowingVehicle, (CEntity **)&m_pTowingVehicle);
+        REGISTER_REFERENCE(m_pTowingVehicle, (CEntity**)&m_pTowingVehicle);
 
         pTractor->m_pVehicleBeingTowed = this;
-        RegisterReference((CEntity **)&pTractor->m_pVehicleBeingTowed);
+        RegisterReference((CEntity**)&pTractor->m_pVehicleBeingTowed);
 
         RemoveFromMovingList();
         pTractor->RemoveFromMovingList();
@@ -553,12 +541,11 @@ bool CTrailer::BreakTowLink()
     {
         if (m_pTowingVehicle->m_pVehicleBeingTowed)
         {
-            m_pTowingVehicle->m_pVehicleBeingTowed->CleanUpOldReference(
-                (CEntity **)&m_pTowingVehicle->m_pVehicleBeingTowed);
+            m_pTowingVehicle->m_pVehicleBeingTowed->CleanUpOldReference((CEntity**)&m_pTowingVehicle->m_pVehicleBeingTowed);
             m_pTowingVehicle->m_pVehicleBeingTowed = NULL;
         }
 
-        m_pTowingVehicle->CleanUpOldReference((CEntity **)&m_pTowingVehicle);
+        m_pTowingVehicle->CleanUpOldReference((CEntity**)&m_pTowingVehicle);
         m_pTowingVehicle = NULL;
     }
 
@@ -590,24 +577,22 @@ void CTrailer::ScanForTowLink()
         return;
 
     // pFoundEntity and the outer vecDiff are unused: libGTASA's DWARF declares both at function scope (648, 653)
-    CEntity *ppResults[TRAILER_TOW_SCAN_MAX_ENTITIES];
-    CEntity *pFoundEntity;
+    CEntity* ppResults[TRAILER_TOW_SCAN_MAX_ENTITIES];
+    CEntity* pFoundEntity;
     int16 nNum, i;
-    CWorld::FindObjectsInRange(vecTowHitchPos, TRAILER_TOW_SCAN_RANGE, true, &nNum, TRAILER_TOW_SCAN_MAX_ENTITIES,
-                               ppResults, false, true, false, false, false);
+    CWorld::FindObjectsInRange(vecTowHitchPos, TRAILER_TOW_SCAN_RANGE, true, &nNum, TRAILER_TOW_SCAN_MAX_ENTITIES, ppResults, false, true, false, false, false);
 
-    CVehicle *pVehicle;
+    CVehicle* pVehicle;
     CVector vecDiff;
     for (i = 0; i < nNum; i++)
     {
-        pVehicle = (CVehicle *)ppResults[i];
+        pVehicle = (CVehicle*)ppResults[i];
 
         if (pVehicle != this && pVehicle->GetTowBarPos(vecTowBarPos, false, this))
         {
             CVector vecDiff = vecTowHitchPos - vecTowBarPos;
 
-            if (vecDiff.Magnitude2D() < RELINK_TRAILER_DIFF_LIMIT_XY &&
-                CMaths::Abs(vecDiff.z) < RELINK_TRAILER_DIFF_LIMIT_Z)
+            if (vecDiff.Magnitude2D() < RELINK_TRAILER_DIFF_LIMIT_XY && CMaths::Abs(vecDiff.z) < RELINK_TRAILER_DIFF_LIMIT_Z)
             {
                 SetTowLink(pVehicle, false);
 
@@ -617,7 +602,7 @@ void CTrailer::ScanForTowLink()
     }
 }
 
-int32 CTrailer::ProcessEntityCollision(CEntity *pEntity, CColPoint *aColPoints)
+int32 CTrailer::ProcessEntityCollision(CEntity* pEntity, CColPoint* aColPoints)
 {
     if (m_fSupportExtension == TRAILER_NO_SUPPORTS)
     {
@@ -631,19 +616,17 @@ int32 CTrailer::ProcessEntityCollision(CEntity *pEntity, CColPoint *aColPoints)
 
     // libGTASA's DWARF has colModel and the rest in one block (699-776) that no test row opens
     {
-        CColModel &colModel = GetColModel();
-        CCollisionData *pColData = colModel.GetCollisionData();
+        CColModel& colModel = GetColModel();
+        CCollisionData* pColData = colModel.GetCollisionData();
 
         int32 nNoOfCollisions = 0; // libGTASA's location list starts at 0
         int32 nNoOfWheelCollisions = 0;
 
-        float aWheelRatios[NUM_TRAILER_LINES] = {m_aWheelRatios[0], m_aWheelRatios[1],   m_aWheelRatios[2],
-                                 m_aWheelRatios[3], m_aSupportRatios[0], m_aSupportRatios[1]};
+        float aWheelRatios[NUM_TRAILER_LINES] = {m_aWheelRatios[0], m_aWheelRatios[1], m_aWheelRatios[2], m_aWheelRatios[3], m_aSupportRatios[0], m_aSupportRatios[1]};
 
         CColPoint aWheelColPoints[NUM_TRAILER_LINES];
 
-        if (m_nPhysicalFlags.bSkipLineCol || m_nPhysicalFlags.bHalfSpeedCollision || pEntity->GetIsTypePed() ||
-            pEntity->GetIsTypeVehicle())
+        if (m_nPhysicalFlags.bSkipLineCol || m_nPhysicalFlags.bHalfSpeedCollision || pEntity->GetIsTypePed() || pEntity->GetIsTypeVehicle())
         {
             pColData->m_nNoOfLines = 0;
         }
@@ -660,9 +643,7 @@ int32 CTrailer::ProcessEntityCollision(CEntity *pEntity, CColPoint *aColPoints)
             pEntity->GetColModel().GetCollisionData()->m_nNoOfTriangles = 0;
         }
 
-        nNoOfCollisions =
-            CCollision::ProcessColModels(GetMatrix(), colModel, pEntity->GetMatrix(), pEntity->GetColModel(),
-                                         aColPoints, aWheelColPoints, aWheelRatios, false);
+        nNoOfCollisions = CCollision::ProcessColModels(GetMatrix(), colModel, pEntity->GetMatrix(), pEntity->GetColModel(), aColPoints, aWheelColPoints, aWheelRatios, false);
 
         if (nNoOfTris >= 0)
         {
@@ -692,8 +673,8 @@ int32 CTrailer::ProcessEntityCollision(CEntity *pEntity, CColPoint *aColPoints)
 
                     if (pEntity->GetIsTypeVehicle() || pEntity->GetIsTypeObject())
                     {
-                        m_aGroundPhysicalPtrs[i] = (CPhysical *)pEntity;
-                        REGISTER_REFERENCE(pEntity, (CEntity **)&m_aGroundPhysicalPtrs[i]);
+                        m_aGroundPhysicalPtrs[i] = (CPhysical*)pEntity;
+                        REGISTER_REFERENCE(pEntity, (CEntity**)&m_aGroundPhysicalPtrs[i]);
 
                         m_aGroundOffsets[i] = m_aWheelColPoints[i].GetPosition() - pEntity->GetPosition();
                     }
@@ -712,8 +693,7 @@ int32 CTrailer::ProcessEntityCollision(CEntity *pEntity, CColPoint *aColPoints)
             // the support lines are 4 and 5
             for (int i = 0; i < NUM_TRAILER_SUPPORTS; i++)
             {
-                if (aWheelRatios[i + TRAILER_SUPPORT_LINE_LEFT] < TRAILER_BILLS_EXTENSION_LIMIT &&
-                    aWheelRatios[i + TRAILER_SUPPORT_LINE_LEFT] < m_aSupportRatios[i])
+                if (aWheelRatios[i + TRAILER_SUPPORT_LINE_LEFT] < TRAILER_BILLS_EXTENSION_LIMIT && aWheelRatios[i + TRAILER_SUPPORT_LINE_LEFT] < m_aSupportRatios[i])
                 {
                     nNoOfWheelCollisions++;
 
@@ -729,13 +709,12 @@ int32 CTrailer::ProcessEntityCollision(CEntity *pEntity, CColPoint *aColPoints)
 
             if (!pEntity->GetIsTypeBuilding())
             {
-                ((CPhysical *)pEntity)->AddCollisionRecord(this);
+                ((CPhysical*)pEntity)->AddCollisionRecord(this);
             }
 
             if (nNoOfCollisions > 0)
             {
-                if (pEntity->GetIsTypeBuilding() ||
-                    (pEntity->GetIsTypeObject() && ((CPhysical *)pEntity)->m_nPhysicalFlags.bInfiniteMass))
+                if (pEntity->GetIsTypeBuilding() || (pEntity->GetIsTypeObject() && ((CPhysical*)pEntity)->m_nPhysicalFlags.bInfiniteMass))
                 {
                     SetHasHitWall(true);
                 }

@@ -1,8 +1,8 @@
 // Partial: declarations are added as decompiled units need them.
 #pragma once
 
-#include "IOPAudioRPC.h"
 #include "../Core/dma.h"
+#include "IOPAudioRPC.h"
 
 // Android's AEBankLoader.h (its name, unconfirmed): the most sounds a bank holds
 #define SFX_BANK_MAX_SOUNDS 400
@@ -41,11 +41,11 @@ typedef struct
 
 typedef struct
 {
-    tBankSlot *pBankSlot;
+    tBankSlot* pBankSlot;
     UInt32 Offset;
     UInt32 NumBytes;
-    char *pData;
-    void *pBuffer;
+    char* pData;
+    void* pBuffer;
     int32 Status;
     Int16 Bank;
     Int16 BankSlot;
@@ -64,23 +64,23 @@ typedef struct
 class CAEBankLoader
 {
 protected:
-    tBankSlot *m_pBankSlotData;
-    tBankLookup *m_pBankLookupData;
-    tSfxPackFile *m_pSfxPakLookupData;
+    tBankSlot* m_pBankSlotData;
+    tBankLookup* m_pBankLookupData;
+    tSfxPackFile* m_pSfxPakLookupData;
     Int16 m_nBankSlotCount;
     Int16 m_nBankCount;
     Int16 m_nSfxPakCount;
     Int16 m_lastBankSlotLoaded;
     Bool8 m_bInitialised;
     UInt32 field_18;
-    char *field_1c;
-    int32 *field_20;
+    char* field_1c;
+    int32* field_20;
     tBankRequest field_24[50];
     Int16 field_664;
     Int16 field_666;
     Int16 field_668;
     Int16 field_66a;
-    Int16 field_66c[60];  // a bank slot's: 60 from the 0x6e4 bytes CAEAudioHardware::Initialise allocates
+    Int16 field_66c[60]; // a bank slot's: 60 from the 0x6e4 bytes CAEAudioHardware::Initialise allocates
 
 public:
     CAEBankLoader();
@@ -88,12 +88,12 @@ public:
     Bool8 Initialise();
     void readAudioStreams();
     // real name unknown: named from what it does: a bank slot's buffer and size (was sub_4DFDE0)
-    char *GetBankSlotBuffer(UInt16 BankSlotID, UInt32 *pNumBytes);
+    char* GetBankSlotBuffer(UInt16 BankSlotID, UInt32* pNumBytes);
     float GetSoundHeadroom(UInt16 SoundID, Int16 BankSlotID);
-    void UpdateVirtualChannels(tVirtualChannelSettings *pSettings, Int16 *pSoundLengths, Int16 *pLoopTimes);
+    void UpdateVirtualChannels(tVirtualChannelSettings* pSettings, Int16* pSoundLengths, Int16* pLoopTimes);
 
 protected:
-    tBankLookup *GetBankLookup(UInt16 BankID);
+    tBankLookup* GetBankLookup(UInt16 BankID);
     Bool8 LoadBankSlotFile();
     Bool8 LoadBankLookupFile();
     Bool8 LoadSFXPakLookupFile();

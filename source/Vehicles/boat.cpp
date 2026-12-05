@@ -1,11 +1,11 @@
-#include <string.h>
-#include <stdio.h>
-#include "../Core/Camera.h"
 #include "Boat.h"
-#include "Heli.h"
+
 #include "../Audio/AEVehicleAudioEntity.h"
 #include "../Audio/PC/GlobalSpeechContexts.h"
+#include "../Control/carai.h"
+#include "../Control/carctrl.h"
 #include "../Core/Camera.h"
+#include "../Core/ModelIds.h"
 #include "../Core/Pad.h"
 #include "../Core/Pools.h"
 #include "../Core/Stats.h"
@@ -16,20 +16,20 @@
 #include "../Effects/fxSystem.h"
 #include "../Event/EventGroup.h"
 #include "../Event/Events.h"
-#include "../Peds/PlayerPed.h"
-#include "Planes.h"
-#include "../Control/carai.h"
-#include "../Control/carctrl.h"
 #include "../Maths/Maths.h"
 #include "../ModelInfo/ClumpModelInfo.h"
 #include "../ModelInfo/ModelInfo.h"
 #include "../ModelInfo/VehicleModelInfo.h"
 #include "../Objects/Object.h"
+#include "../Peds/PlayerPed.h"
 #include "../RwStuff/VisibilityPlugins.h"
 #include "../RwStuff/handy.h"
 #include "../Weapons/explosion.h"
-#include "../Core/ModelIds.h"
+#include "Heli.h"
+#include "Planes.h"
 
+#include <stdio.h>
+#include <string.h>
 
 // gpWaterRaster, the water's raster
 #include "WaterLevel.h"
@@ -47,22 +47,21 @@ float fRangeMult = 0.6f;
 float fTimeMult = 1.2f / CBoat::WAKE_LIFETIME;
 static int16 nWakeSkipCounterVertex[NUM_WAKE_QUADRANTS];
 static int16 nWakeSkipCounters[NUM_WAKE_QUADRANTS];
-CBoat *CBoat::apFrameWakeGeneratingBoats[MAX_WAKE_GENERATING_BOATS];
+CBoat* CBoat::apFrameWakeGeneratingBoats[MAX_WAKE_GENERATING_BOATS];
 static RwImVertexIndex KeepWaterOutIndices[6];
 static RxObjSpace3DVertex KeepWaterOutVertices[4];
 
-RwObject *GetBoatAtomicObjectCB(RwObject *pObject, void *data)
+RwObject* GetBoatAtomicObjectCB(RwObject* pObject, void* data)
 {
     if (RpAtomicGetFlags(pObject) & rpATOMICRENDER)
-        *(RpAtomic **)data = (RpAtomic *)pObject;
+        *(RpAtomic**)data = (RpAtomic*)pObject;
 
     return pObject;
 }
 
-CBoat::CBoat(int nModelIndex, UInt8 CreatedBy)
-    : CVehicle(CreatedBy)
+CBoat::CBoat(int nModelIndex, UInt8 CreatedBy) : CVehicle(CreatedBy)
 {
-    CVehicleModelInfo *pModelInfo = (CVehicleModelInfo *)CModelInfo::GetModelInfo(nModelIndex);
+    CVehicleModelInfo* pModelInfo = (CVehicleModelInfo*)CModelInfo::GetModelInfo(nModelIndex);
     int32 nHandlingIndex = pModelInfo->GetHandlingId();
 
     m_baseVehicleType = m_vehicleType = VEHICLE_TYPE_BOAT;
@@ -173,8 +172,8 @@ void CBoat::PreRender()
 
     CMatrix matrix;
     CVector posn;
-    RpAtomic *pRotorAtomic = NULL;
-    RpAtomic **ppAtomicData = &pRotorAtomic;
+    RpAtomic* pRotorAtomic = NULL;
+    RpAtomic** ppAtomicData = &pRotorAtomic;
 
     SetComponentRotation(m_aBoatNodes[BOAT_RUDDER], ROT_AXIS_Z, -m_fSteerAngle, true);
     SetComponentRotation(m_aBoatNodes[BOAT_REARFLAP_LEFT], ROT_AXIS_Z, -m_fSteerAngle, true);
@@ -221,22 +220,22 @@ void CBoat::PreRender()
 
     switch (GetModelIndex())
     {
-    case MODEL_MARQUIS:
-        if (m_aBoatNodes[BOAT_FLAP_LEFT])
-        {
-            matrix.Attach(RwFrameGetMatrix(m_aBoatNodes[BOAT_FLAP_LEFT]), false);
-            posn = matrix.GetTranslate();
+        case MODEL_MARQUIS:
+            if (m_aBoatNodes[BOAT_FLAP_LEFT])
+            {
+                matrix.Attach(RwFrameGetMatrix(m_aBoatNodes[BOAT_FLAP_LEFT]), false);
+                posn = matrix.GetTranslate();
 
-            float orien[3] = {0.0f, 0.0f, 0.0f};
-            CVector vecDoorOffset = Multiply3x3(GetMatrix(), posn);
-            BoatDoor.Process(this, m_vecOldMoveSpeed, m_vecOldTurnSpeed, vecDoorOffset);
-            orien[BoatDoor.m_nAxis] = BoatDoor.RetDoorAngle();
+                float orien[3] = {0.0f, 0.0f, 0.0f};
+                CVector vecDoorOffset = Multiply3x3(GetMatrix(), posn);
+                BoatDoor.Process(this, m_vecOldMoveSpeed, m_vecOldTurnSpeed, vecDoorOffset);
+                orien[BoatDoor.m_nAxis] = BoatDoor.RetDoorAngle();
 
-            matrix.SetRotate(orien[0], orien[1], orien[2]);
-            matrix.Translate(posn);
-            matrix.UpdateRW();
-        }
-        break;
+                matrix.SetRotate(orien[0], orien[1], orien[2]);
+                matrix.Translate(posn);
+                matrix.UpdateRW();
+            }
+            break;
     }
 
     if (GetModelIndex() == MODEL_PREDATOR || GetModelIndex() == MODEL_REEFER || GetModelIndex() == MODEL_TROPIC)
@@ -256,7 +255,7 @@ void CBoat::PreRender()
     for (int32 i = 0; i < 2; i++)
     {
         RwV3d propPos;
-        RwMatrix *pParentMat = GetRwMatrix();
+        RwMatrix* pParentMat = GetRwMatrix();
 
         if (m_fxSysProp[i] == NULL && pParentMat)
         {
@@ -311,16 +310,16 @@ void CBoat::PreRender()
 
 void CBoat::SetupModelNodes()
 {
-    CVehicleModelInfo *pModelInfo;
+    CVehicleModelInfo* pModelInfo;
 
     for (int32 i = 0; i < MAX_BOAT_NODES; i++)
         m_aBoatNodes[i] = NULL;
-    CClumpModelInfo::FillFrameArray((RpClump *)m_pRwObject, m_aBoatNodes);
+    CClumpModelInfo::FillFrameArray((RpClump*)m_pRwObject, m_aBoatNodes);
 }
 
-void CBoat::GetComponentWorldPosition(int32 component, CVector &posn)
+void CBoat::GetComponentWorldPosition(int32 component, CVector& posn)
 {
-    RwMatrix *pMatrix;
+    RwMatrix* pMatrix;
     pMatrix = RwFrameGetLTM(m_aBoatNodes[component]);
     posn = pMatrix->pos;
 }
@@ -345,58 +344,58 @@ void CBoat::ProcessControl()
     ProcessCarAlarm();
     switch (GetStatus())
     {
-    case STATUS_PLAYER:
-        m_nBoatFlags.bLockedToXY = false;
-        fLockedHeading = BOAT_NO_LOCKED_HEADING;
+        case STATUS_PLAYER:
+            m_nBoatFlags.bLockedToXY = false;
+            fLockedHeading = BOAT_NO_LOCKED_HEADING;
 
-        if (pDriver)
-            ProcessControlInputs(pDriver->GetPedType());
+            if (pDriver)
+                ProcessControlInputs(pDriver->GetPedType());
 
-        if (GetModelIndex() == MODEL_PREDATOR)
-            DoFixedMachineGuns();
+            if (GetModelIndex() == MODEL_PREDATOR)
+                DoFixedMachineGuns();
 
-        DoDriveByShootings();
-        break;
-    case STATUS_SIMPLE:
-        m_nBoatFlags.bLockedToXY = false;
-        fLockedHeading = BOAT_NO_LOCKED_HEADING;
+            DoDriveByShootings();
+            break;
+        case STATUS_SIMPLE:
+            m_nBoatFlags.bLockedToXY = false;
+            fLockedHeading = BOAT_NO_LOCKED_HEADING;
 
-        CCarAI::UpdateCarAI(this);
-        CPhysical::ProcessControl();
-        m_nBoatFlags.bBoatInWater = true;
-        m_nBoatFlags.bBoatEngineInWater = true;
-        m_nPhysicalFlags.bIsInWater = true;
-        return;
-    case STATUS_PHYSICS:
-        m_nBoatFlags.bLockedToXY = false;
-        fLockedHeading = BOAT_NO_LOCKED_HEADING;
-
-        CCarAI::UpdateCarAI(this);
-        CCarCtrl::SteerAICarWithPhysics(this);
-        break;
-    case STATUS_ABANDONED:
-    case STATUS_WRECKED:
-    {
-        m_nBoatFlags.bBoatInWater = true;
-        m_nBoatFlags.bBoatEngineInWater = true;
-        m_nPhysicalFlags.bIsInWater = true;
-
-        SetSteerAngle(0.0f);
-        SetIsHandbrakeOn(false);
-        SetBrakePedal(0.5f);
-        SetGasPedal(0.0f);
-
-        CVector vecTemp = GetPosition() - FindPlayerCentreOfWorld_NoSniperShift(0);
-        if (vecTemp.Magnitude() > SECOND_LOD_DISTANCE)
-        {
-            m_vecMoveSpeed = CVector(0.0f, 0.0f, 0.0f);
-            m_vecTurnSpeed = CVector(0.0f, 0.0f, 0.0f);
+            CCarAI::UpdateCarAI(this);
+            CPhysical::ProcessControl();
+            m_nBoatFlags.bBoatInWater = true;
+            m_nBoatFlags.bBoatEngineInWater = true;
+            m_nPhysicalFlags.bIsInWater = true;
             return;
+        case STATUS_PHYSICS:
+            m_nBoatFlags.bLockedToXY = false;
+            fLockedHeading = BOAT_NO_LOCKED_HEADING;
+
+            CCarAI::UpdateCarAI(this);
+            CCarCtrl::SteerAICarWithPhysics(this);
+            break;
+        case STATUS_ABANDONED:
+        case STATUS_WRECKED:
+        {
+            m_nBoatFlags.bBoatInWater = true;
+            m_nBoatFlags.bBoatEngineInWater = true;
+            m_nPhysicalFlags.bIsInWater = true;
+
+            SetSteerAngle(0.0f);
+            SetIsHandbrakeOn(false);
+            SetBrakePedal(0.5f);
+            SetGasPedal(0.0f);
+
+            CVector vecTemp = GetPosition() - FindPlayerCentreOfWorld_NoSniperShift(0);
+            if (vecTemp.Magnitude() > SECOND_LOD_DISTANCE)
+            {
+                m_vecMoveSpeed = CVector(0.0f, 0.0f, 0.0f);
+                m_vecTurnSpeed = CVector(0.0f, 0.0f, 0.0f);
+                return;
+            }
+            break;
         }
-        break;
-    }
-    default:
-        break;
+        default:
+            break;
     }
 
     if (GetStatus() == STATUS_PLAYER || GetStatus() == STATUS_PLAYER_REMOTE || GetStatus() == STATUS_PHYSICS)
@@ -410,11 +409,9 @@ void CBoat::ProcessControl()
             fRateOfChange = CPlane::PLANE_ROC_PROP_SPEED * 5.0f;
 
         if (m_fGasPedal > 0.0f)
-            fDesEngineSpeed = CPlane::PLANE_STD_PROP_SPEED +
-                              m_fGasPedal * (CPlane::PLANE_MAX_PROP_SPEED - CPlane::PLANE_STD_PROP_SPEED);
+            fDesEngineSpeed = CPlane::PLANE_STD_PROP_SPEED + m_fGasPedal * (CPlane::PLANE_MAX_PROP_SPEED - CPlane::PLANE_STD_PROP_SPEED);
         else if (m_fGasPedal < 0.0f)
-            fDesEngineSpeed = CPlane::PLANE_STD_PROP_SPEED +
-                              m_fGasPedal * (CPlane::PLANE_STD_PROP_SPEED - CPlane::PLANE_MIN_PROP_SPEED);
+            fDesEngineSpeed = CPlane::PLANE_STD_PROP_SPEED + m_fGasPedal * (CPlane::PLANE_STD_PROP_SPEED - CPlane::PLANE_MIN_PROP_SPEED);
 
         m_fEngineSpeed += (fDesEngineSpeed - m_fEngineSpeed) * CTimer::GetTimeStep() * fRateOfChange;
     }
@@ -455,22 +452,21 @@ void CBoat::ProcessControl()
 
     if (m_nHealth <= BOAT_DAMAGE_SMOKE_HEALTH && GetStatus() != STATUS_WRECKED)
     {
-        if (ABS(GetPosition().x - TheCamera.GetPosition().x) < BOAT_DAMAGE_FX_RANGE &&
-            ABS(GetPosition().y - TheCamera.GetPosition().y) < BOAT_DAMAGE_FX_RANGE)
+        if (ABS(GetPosition().x - TheCamera.GetPosition().x) < BOAT_DAMAGE_FX_RANGE && ABS(GetPosition().y - TheCamera.GetPosition().y) < BOAT_DAMAGE_FX_RANGE)
         {
             CVector DamagePosition;
 
             switch (m_nModelIndex)
             {
-            case MODEL_SPEEDER:
-                DamagePosition = CVector(0.4f, -2.4f, 0.8f);
-                break;
-            case MODEL_REEFER:
-                DamagePosition = CVector(2.0f, -1.0f, 0.5f);
-                break;
-            default:
-                DamagePosition = CVector(-1.5f, -0.5f, 1.2f);
-                break;
+                case MODEL_SPEEDER:
+                    DamagePosition = CVector(0.4f, -2.4f, 0.8f);
+                    break;
+                case MODEL_REEFER:
+                    DamagePosition = CVector(2.0f, -1.0f, 0.5f);
+                    break;
+                default:
+                    DamagePosition = CVector(-1.5f, -0.5f, 1.2f);
+                    break;
             }
 
             DamagePosition.z += 1.0f;
@@ -479,7 +475,7 @@ void CBoat::ProcessControl()
             {
                 if (m_fxSysEngFire == NULL)
                 {
-                    RwMatrix *pParentMat = GetRwMatrix();
+                    RwMatrix* pParentMat = GetRwMatrix();
                     if (pParentMat)
                     {
                         m_fxSysEngFire = g_fxMan.CreateFxSystem("fire_car", &DamagePosition, pParentMat, false);
@@ -523,8 +519,7 @@ void CBoat::ProcessControl()
     if (GetModelIndex() == MODEL_SKIMMER)
     {
         if (m_fEngineSpeed > CPlane::PLANE_MIN_PROP_SPEED || m_vecMoveSpeed.MagnitudeSqr() > 0.05)
-            FlyingControl(FLIGHTMODEL_PLANE, FLYING_CONTROL_FROM_PAD, FLYING_CONTROL_FROM_PAD, FLYING_CONTROL_FROM_PAD,
-                          FLYING_CONTROL_FROM_PAD);
+            FlyingControl(FLIGHTMODEL_PLANE, FLYING_CONTROL_FROM_PAD, FLYING_CONTROL_FROM_PAD, FLYING_CONTROL_FROM_PAD, FLYING_CONTROL_FROM_PAD);
     }
 
     if (m_nBoatFlags.bLockedToXY)
@@ -553,7 +548,6 @@ bool CBoat::IsComponentPresent(int32 component) const
     return true;
 }
 
-
 void CBoat::Render()
 {
     DontUseSmallerRemovalRange = CTimer::GetTimeInMilliseconds() + 3000;
@@ -577,62 +571,62 @@ void CBoat::Render()
 
     switch (m_nModelIndex)
     {
-    case MODEL_SPEEDER:
-        RwIm3DVertexSetPos(&KeepWaterOutVertices[0], -1.15f, 3.61f, 1.03f);
-        RwIm3DVertexSetPos(&KeepWaterOutVertices[1], 1.15f, 3.61f, 1.03f);
-        RwIm3DVertexSetPos(&KeepWaterOutVertices[2], -1.15f, 0.06f, 1.03f);
-        RwIm3DVertexSetPos(&KeepWaterOutVertices[3], 1.15f, 0.06f, 1.03f);
-        break;
-    case MODEL_REEFER:
-        RwIm3DVertexSetPos(&KeepWaterOutVertices[2], -1.9f, 2.83f, 1.0f);
-        RwIm3DVertexSetPos(&KeepWaterOutVertices[3], 1.9f, 2.83f, 1.0f);
-        RwIm3DVertexSetPos(&KeepWaterOutVertices[0], -1.66f, -4.48f, 0.83f);
-        RwIm3DVertexSetPos(&KeepWaterOutVertices[1], 1.66f, -4.48f, 0.83f);
-        break;
-    case MODEL_PREDATOR:
-        RwIm3DVertexSetPos(&KeepWaterOutVertices[0], -1.45f, 1.9f, 0.96f);
-        RwIm3DVertexSetPos(&KeepWaterOutVertices[1], 1.45f, 1.9f, 0.96f);
-        RwIm3DVertexSetPos(&KeepWaterOutVertices[2], -1.45f, -3.75f, 0.96f);
-        RwIm3DVertexSetPos(&KeepWaterOutVertices[3], 1.45f, -3.75f, 0.96f);
-        break;
-    case MODEL_DINGHY:
-        RwIm3DVertexSetPos(&KeepWaterOutVertices[0], -0.797f, 1.641f, 0.573f);
-        RwIm3DVertexSetPos(&KeepWaterOutVertices[1], 0.797f, 1.641f, 0.573f);
-        RwIm3DVertexSetPos(&KeepWaterOutVertices[2], -0.865f, -1.444f, 0.509f);
-        RwIm3DVertexSetPos(&KeepWaterOutVertices[3], 0.865f, -1.444f, 0.509f);
-        break;
-    case MODEL_COASTG:
-        RwIm3DVertexSetPos(&KeepWaterOutVertices[0], -0.663f, 3.565f, 0.382f);
-        RwIm3DVertexSetPos(&KeepWaterOutVertices[1], 0.663f, 3.565f, 0.382f);
-        RwIm3DVertexSetPos(&KeepWaterOutVertices[2], -1.087f, 0.831f, 0.381f);
-        RwIm3DVertexSetPos(&KeepWaterOutVertices[3], 1.087f, 0.831f, 0.381f);
-        break;
-    case MODEL_SQUALO:
-        RwIm3DVertexSetPos(&KeepWaterOutVertices[0], -1.222f, 2.004f, 1.409f);
-        RwIm3DVertexSetPos(&KeepWaterOutVertices[1], 1.222f, 2.004f, 1.409f);
-        RwIm3DVertexSetPos(&KeepWaterOutVertices[2], -1.24f, -1.367f, 0.846f);
-        RwIm3DVertexSetPos(&KeepWaterOutVertices[3], 1.24f, -1.367f, 0.846f);
-        break;
-    case MODEL_MARQUIS:
-        RwIm3DVertexSetPos(&KeepWaterOutVertices[0], -1.246f, -1.373f, 0.787f);
-        RwIm3DVertexSetPos(&KeepWaterOutVertices[1], 1.246f, -1.373f, 0.787f);
-        RwIm3DVertexSetPos(&KeepWaterOutVertices[2], -1.023f, -5.322f, 0.787f);
-        RwIm3DVertexSetPos(&KeepWaterOutVertices[3], 1.023f, -5.322f, 0.787f);
-        break;
-    case MODEL_TROPIC:
-        RwIm3DVertexSetPos(&KeepWaterOutVertices[0], -1.886f, -2.347f, 0.787f);
-        RwIm3DVertexSetPos(&KeepWaterOutVertices[1], 1.886f, -2.347f, 0.787f);
-        RwIm3DVertexSetPos(&KeepWaterOutVertices[2], -1.886f, -4.67f, 0.842f);
-        RwIm3DVertexSetPos(&KeepWaterOutVertices[3], 1.886f, -4.67f, 0.842f);
-        break;
-    case MODEL_LAUNCH:
-        RwIm3DVertexSetPos(&KeepWaterOutVertices[0], -1.0f, 2.5f, 0.3f);
-        RwIm3DVertexSetPos(&KeepWaterOutVertices[1], 1.0f, 2.5f, 0.3f);
-        RwIm3DVertexSetPos(&KeepWaterOutVertices[2], -1.0f, -5.4f, 0.3f);
-        RwIm3DVertexSetPos(&KeepWaterOutVertices[3], 1.0f, -5.4f, 0.3f);
-        break;
-    default:
-        return;
+        case MODEL_SPEEDER:
+            RwIm3DVertexSetPos(&KeepWaterOutVertices[0], -1.15f, 3.61f, 1.03f);
+            RwIm3DVertexSetPos(&KeepWaterOutVertices[1], 1.15f, 3.61f, 1.03f);
+            RwIm3DVertexSetPos(&KeepWaterOutVertices[2], -1.15f, 0.06f, 1.03f);
+            RwIm3DVertexSetPos(&KeepWaterOutVertices[3], 1.15f, 0.06f, 1.03f);
+            break;
+        case MODEL_REEFER:
+            RwIm3DVertexSetPos(&KeepWaterOutVertices[2], -1.9f, 2.83f, 1.0f);
+            RwIm3DVertexSetPos(&KeepWaterOutVertices[3], 1.9f, 2.83f, 1.0f);
+            RwIm3DVertexSetPos(&KeepWaterOutVertices[0], -1.66f, -4.48f, 0.83f);
+            RwIm3DVertexSetPos(&KeepWaterOutVertices[1], 1.66f, -4.48f, 0.83f);
+            break;
+        case MODEL_PREDATOR:
+            RwIm3DVertexSetPos(&KeepWaterOutVertices[0], -1.45f, 1.9f, 0.96f);
+            RwIm3DVertexSetPos(&KeepWaterOutVertices[1], 1.45f, 1.9f, 0.96f);
+            RwIm3DVertexSetPos(&KeepWaterOutVertices[2], -1.45f, -3.75f, 0.96f);
+            RwIm3DVertexSetPos(&KeepWaterOutVertices[3], 1.45f, -3.75f, 0.96f);
+            break;
+        case MODEL_DINGHY:
+            RwIm3DVertexSetPos(&KeepWaterOutVertices[0], -0.797f, 1.641f, 0.573f);
+            RwIm3DVertexSetPos(&KeepWaterOutVertices[1], 0.797f, 1.641f, 0.573f);
+            RwIm3DVertexSetPos(&KeepWaterOutVertices[2], -0.865f, -1.444f, 0.509f);
+            RwIm3DVertexSetPos(&KeepWaterOutVertices[3], 0.865f, -1.444f, 0.509f);
+            break;
+        case MODEL_COASTG:
+            RwIm3DVertexSetPos(&KeepWaterOutVertices[0], -0.663f, 3.565f, 0.382f);
+            RwIm3DVertexSetPos(&KeepWaterOutVertices[1], 0.663f, 3.565f, 0.382f);
+            RwIm3DVertexSetPos(&KeepWaterOutVertices[2], -1.087f, 0.831f, 0.381f);
+            RwIm3DVertexSetPos(&KeepWaterOutVertices[3], 1.087f, 0.831f, 0.381f);
+            break;
+        case MODEL_SQUALO:
+            RwIm3DVertexSetPos(&KeepWaterOutVertices[0], -1.222f, 2.004f, 1.409f);
+            RwIm3DVertexSetPos(&KeepWaterOutVertices[1], 1.222f, 2.004f, 1.409f);
+            RwIm3DVertexSetPos(&KeepWaterOutVertices[2], -1.24f, -1.367f, 0.846f);
+            RwIm3DVertexSetPos(&KeepWaterOutVertices[3], 1.24f, -1.367f, 0.846f);
+            break;
+        case MODEL_MARQUIS:
+            RwIm3DVertexSetPos(&KeepWaterOutVertices[0], -1.246f, -1.373f, 0.787f);
+            RwIm3DVertexSetPos(&KeepWaterOutVertices[1], 1.246f, -1.373f, 0.787f);
+            RwIm3DVertexSetPos(&KeepWaterOutVertices[2], -1.023f, -5.322f, 0.787f);
+            RwIm3DVertexSetPos(&KeepWaterOutVertices[3], 1.023f, -5.322f, 0.787f);
+            break;
+        case MODEL_TROPIC:
+            RwIm3DVertexSetPos(&KeepWaterOutVertices[0], -1.886f, -2.347f, 0.787f);
+            RwIm3DVertexSetPos(&KeepWaterOutVertices[1], 1.886f, -2.347f, 0.787f);
+            RwIm3DVertexSetPos(&KeepWaterOutVertices[2], -1.886f, -4.67f, 0.842f);
+            RwIm3DVertexSetPos(&KeepWaterOutVertices[3], 1.886f, -4.67f, 0.842f);
+            break;
+        case MODEL_LAUNCH:
+            RwIm3DVertexSetPos(&KeepWaterOutVertices[0], -1.0f, 2.5f, 0.3f);
+            RwIm3DVertexSetPos(&KeepWaterOutVertices[1], 1.0f, 2.5f, 0.3f);
+            RwIm3DVertexSetPos(&KeepWaterOutVertices[2], -1.0f, -5.4f, 0.3f);
+            RwIm3DVertexSetPos(&KeepWaterOutVertices[3], 1.0f, -5.4f, 0.3f);
+            break;
+        default:
+            return;
     }
 
     RwIm3DVertexSetU(&KeepWaterOutVertices[0], 0.0f);
@@ -645,11 +639,11 @@ void CBoat::Render()
     RwIm3DVertexSetV(&KeepWaterOutVertices[3], 1.0f);
 
     RwRenderStateSet(rwRENDERSTATETEXTURERASTER, gpWaterRaster);
-    RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void *)TRUE);
-    RwRenderStateSet(rwRENDERSTATEFOGENABLE, (void *)FALSE);
+    RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void*)TRUE);
+    RwRenderStateSet(rwRENDERSTATEFOGENABLE, (void*)FALSE);
 
-    RwRenderStateSet(rwRENDERSTATESRCBLEND, (void *)rwBLENDZERO);
-    RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void *)rwBLENDONE);
+    RwRenderStateSet(rwRENDERSTATESRCBLEND, (void*)rwBLENDZERO);
+    RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void*)rwBLENDONE);
 
     RwMatrix TempMat;
     GetMatrix().UpdateRwMatrix(&TempMat);
@@ -659,36 +653,36 @@ void CBoat::Render()
         RwIm3DEnd();
     }
 
-    bool bDoSecondPoly = false;  // unused
+    bool bDoSecondPoly = false; // unused
     switch (m_nModelIndex)
     {
-    case MODEL_COASTG:
-        RwIm3DVertexSetPos(&KeepWaterOutVertices[0], -1.087f, 0.831f, 0.381f);
-        RwIm3DVertexSetPos(&KeepWaterOutVertices[1], 1.087f, 0.831f, 0.381f);
-        RwIm3DVertexSetPos(&KeepWaterOutVertices[2], -1.097f, -2.977f, 0.381f);
-        RwIm3DVertexSetPos(&KeepWaterOutVertices[3], 1.097f, -2.977f, 0.381f);
+        case MODEL_COASTG:
+            RwIm3DVertexSetPos(&KeepWaterOutVertices[0], -1.087f, 0.831f, 0.381f);
+            RwIm3DVertexSetPos(&KeepWaterOutVertices[1], 1.087f, 0.831f, 0.381f);
+            RwIm3DVertexSetPos(&KeepWaterOutVertices[2], -1.097f, -2.977f, 0.381f);
+            RwIm3DVertexSetPos(&KeepWaterOutVertices[3], 1.097f, -2.977f, 0.381f);
 
-        RwIm3DVertexSetU(&KeepWaterOutVertices[0], 0.0f);
-        RwIm3DVertexSetV(&KeepWaterOutVertices[0], 0.0f);
-        RwIm3DVertexSetU(&KeepWaterOutVertices[1], 1.0f);
-        RwIm3DVertexSetV(&KeepWaterOutVertices[1], 0.0f);
-        RwIm3DVertexSetU(&KeepWaterOutVertices[2], 0.0f);
-        RwIm3DVertexSetV(&KeepWaterOutVertices[2], 1.0f);
-        RwIm3DVertexSetU(&KeepWaterOutVertices[3], 1.0f);
-        RwIm3DVertexSetV(&KeepWaterOutVertices[3], 1.0f);
+            RwIm3DVertexSetU(&KeepWaterOutVertices[0], 0.0f);
+            RwIm3DVertexSetV(&KeepWaterOutVertices[0], 0.0f);
+            RwIm3DVertexSetU(&KeepWaterOutVertices[1], 1.0f);
+            RwIm3DVertexSetV(&KeepWaterOutVertices[1], 0.0f);
+            RwIm3DVertexSetU(&KeepWaterOutVertices[2], 0.0f);
+            RwIm3DVertexSetV(&KeepWaterOutVertices[2], 1.0f);
+            RwIm3DVertexSetU(&KeepWaterOutVertices[3], 1.0f);
+            RwIm3DVertexSetV(&KeepWaterOutVertices[3], 1.0f);
 
-        RwMatrix TempMat;
-        GetMatrix().UpdateRwMatrix(&TempMat);
-        if (RwIm3DTransform(KeepWaterOutVertices, 4, &TempMat, rwIM3D_VERTEXUV))
-        {
-            RwIm3DRenderIndexedPrimitive(rwPRIMTYPETRILIST, KeepWaterOutIndices, 6);
-            RwIm3DEnd();
-        }
+            RwMatrix TempMat;
+            GetMatrix().UpdateRwMatrix(&TempMat);
+            if (RwIm3DTransform(KeepWaterOutVertices, 4, &TempMat, rwIM3D_VERTEXUV))
+            {
+                RwIm3DRenderIndexedPrimitive(rwPRIMTYPETRILIST, KeepWaterOutIndices, 6);
+                RwIm3DEnd();
+            }
     }
 
-    RwRenderStateSet(rwRENDERSTATEFOGENABLE, (void *)TRUE);
-    RwRenderStateSet(rwRENDERSTATESRCBLEND, (void *)rwBLENDSRCALPHA);
-    RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void *)rwBLENDINVSRCALPHA);
+    RwRenderStateSet(rwRENDERSTATEFOGENABLE, (void*)TRUE);
+    RwRenderStateSet(rwRENDERSTATESRCBLEND, (void*)rwBLENDSRCALPHA);
+    RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void*)rwBLENDINVSRCALPHA);
 }
 
 static const float BOAT_STEER_SMOOTH_RATE = 0.2f;
@@ -721,8 +715,7 @@ void CBoat::ProcessControlInputs(uint8 CtrlNum)
     if (CCamera::m_bUseMouse3rdPerson && CVehicle::m_bEnableMouseSteering)
     {
         if (CPad::GetPad(CtrlNum)->GetAmountMouseMoved().x != 0.0f ||
-            (CMaths::Abs(fSteer) > 0.0f && CVehicle::m_nLastControlInput == 2 &&
-             CPad::GetPad(CtrlNum)->GetSteeringLeftRight() == 0))
+            (CMaths::Abs(fSteer) > 0.0f && CVehicle::m_nLastControlInput == 2 && CPad::GetPad(CtrlNum)->GetSteeringLeftRight() == 0))
         {
             if (!CPad::GetPad(CtrlNum)->NewState.m_bVehicleMouseLook)
                 fSteer += CPad::GetPad(CtrlNum)->GetAmountMouseMoved().x * BOAT_MOUSE_STEER_MULT;
@@ -734,15 +727,13 @@ void CBoat::ProcessControlInputs(uint8 CtrlNum)
         }
         else if (CPad::GetPad(CtrlNum)->GetSteeringLeftRight() != 0 || CVehicle::m_nLastControlInput != 2)
         {
-            fSteer += (-CPad::GetPad(CtrlNum)->GetSteeringLeftRight() / PAD_STICK_RANGE - fSteer) *
-                      BOAT_STEER_SMOOTH_RATE * CTimer::GetTimeStep();
+            fSteer += (-CPad::GetPad(CtrlNum)->GetSteeringLeftRight() / PAD_STICK_RANGE - fSteer) * BOAT_STEER_SMOOTH_RATE * CTimer::GetTimeStep();
             CVehicle::m_nLastControlInput = 0;
         }
     }
     else
     {
-        fSteer += (-CPad::GetPad(CtrlNum)->GetSteeringLeftRight() / PAD_STICK_RANGE - fSteer) * BOAT_STEER_SMOOTH_RATE *
-                  CTimer::GetTimeStep();
+        fSteer += (-CPad::GetPad(CtrlNum)->GetSteeringLeftRight() / PAD_STICK_RANGE - fSteer) * BOAT_STEER_SMOOTH_RATE * CTimer::GetTimeStep();
         CVehicle::m_nLastControlInput = 0;
     }
 
@@ -754,10 +745,9 @@ void CBoat::ProcessControlInputs(uint8 CtrlNum)
 
 void CBoat::DebugCode()
 {
-    if (FindPlayerVehicle() == this && !CPad::GetPad(nPadNum)->GetStart() &&
-        CPad::GetPad(0)->DPadLeftJustDown())
+    if (FindPlayerVehicle() == this && !CPad::GetPad(nPadNum)->GetStart() && CPad::GetPad(0)->DPadLeftJustDown())
     {
-        CVehicleModelInfo *pModelInfo = (CVehicleModelInfo *)CModelInfo::GetModelInfo(m_nModelIndex);
+        CVehicleModelInfo* pModelInfo = (CVehicleModelInfo*)CModelInfo::GetModelInfo(m_nModelIndex);
         uint16 nHandlingIndex = pModelInfo->GetHandlingId();
         pHandling = mod_HandlingManager.GetPointer(nHandlingIndex);
         SetupModelNodes();
@@ -781,30 +771,30 @@ void CBoat::Teleport(CVector NewCoors, Bool8 bClearOrientation)
 void CBoat::DisplayHandlingData()
 {
     char szBuffer[64];
-    int x = 1, y = 3;  // unused
+    int x = 1, y = 3; // unused
 
     sprintf(szBuffer, "Thrust %3.2f", pHandling->Transmission.m_fEngineAcceleration * pHandling->fMass);
 
     sprintf(szBuffer, "Rudder Angle  %3.2f", pHandling->fSteeringLock);
 }
 
-void CBoat::ModifyHandlingValue(const bool &bPlus)
+void CBoat::ModifyHandlingValue(const bool& bPlus)
 {
     float fSign = -1.0f;
-    int nSign = 1;  // unused
+    int nSign = 1; // unused
 
     if (bPlus)
         fSign = 1.0f;
 
     switch (nCurrentField)
     {
-    case 4:
-        pHandling->fSteeringLock += fSign;
-        break;
+        case 4:
+            pHandling->fSteeringLock += fSign;
+            break;
     }
 }
 
-void CBoat::BlowUpCar(CEntity *pCulprit, Bool8 bInACutscene)
+void CBoat::BlowUpCar(CEntity* pCulprit, Bool8 bInACutscene)
 {
     if (!m_nVehicleFlags.bCanBeDamaged)
         return;
@@ -814,7 +804,7 @@ void CBoat::BlowUpCar(CEntity *pCulprit, Bool8 bInACutscene)
     SetStatus(STATUS_WRECKED);
     m_nPhysicalFlags.bRenderScorched = true;
 
-    CVisibilityPlugins::SetClumpForAllAtomicsFlag((RpClump *)m_pRwObject, VEHICLE_ATOMIC_PIPE_NO_EXTRA_PASSES);
+    CVisibilityPlugins::SetClumpForAllAtomicsFlag((RpClump*)m_pRwObject, VEHICLE_ATOMIC_PIPE_NO_EXTRA_PASSES);
 
     m_nHealth = 0.0f;
     DelayedExplosion = 0;
@@ -833,14 +823,14 @@ void CBoat::BlowUpCar(CEntity *pCulprit, Bool8 bInACutscene)
 
     if (m_aBoatNodes[BOAT_MOVING])
     {
-        RpAtomic *pCurrentAtomic = NULL;
-        RpAtomic **ppAtomicData = &pCurrentAtomic;
+        RpAtomic* pCurrentAtomic = NULL;
+        RpAtomic** ppAtomicData = &pCurrentAtomic;
 
         RwFrameForAllObjects(m_aBoatNodes[BOAT_MOVING], GetBoatAtomicObjectCB, ppAtomicData);
         if (pCurrentAtomic == NULL)
             return;
 
-        CObject *pComponent = new CObject();
+        CObject* pComponent = new CObject();
 
         if (pComponent == NULL)
             return;
@@ -849,8 +839,8 @@ void CBoat::BlowUpCar(CEntity *pCulprit, Bool8 bInACutscene)
 
         pComponent->RefModelInfo(m_nModelIndex);
 
-        RwMatrix *pMatrix = RwFrameGetLTM(m_aBoatNodes[BOAT_MOVING]);
-        RwFrame *pFrame = RwFrameCreate();
+        RwMatrix* pMatrix = RwFrameGetLTM(m_aBoatNodes[BOAT_MOVING]);
+        RwFrame* pFrame = RwFrameCreate();
 
         pCurrentAtomic = RpAtomicClone(pCurrentAtomic);
         *RwFrameGetMatrix(pFrame) = *pMatrix;
@@ -858,7 +848,7 @@ void CBoat::BlowUpCar(CEntity *pCulprit, Bool8 bInACutscene)
 
         CVisibilityPlugins::SetAtomicRenderCallback(pCurrentAtomic, NULL);
 
-        pComponent->AttachToRwObject((RwObject *)pCurrentAtomic, true);
+        pComponent->AttachToRwObject((RwObject*)pCurrentAtomic, true);
         pComponent->m_nFlags.bDontStream = true;
 
         pComponent->SetMass(10.0f);
@@ -924,10 +914,10 @@ void CBoat::PruneWakeTrail()
     }
 }
 
-bool CBoat::IsSectorAffectedByWake(CVector2D CentreCoords, float SemiSize, CBoat **apBoatList)
+bool CBoat::IsSectorAffectedByWake(CVector2D CentreCoords, float SemiSize, CBoat** apBoatList)
 {
     UInt8 nFoundBoats = 0;
-    CBoat *pBoat;
+    CBoat* pBoat;
     float fRadius;
 
     if (apFrameWakeGeneratingBoats[0] == NULL)
@@ -942,8 +932,7 @@ bool CBoat::IsSectorAffectedByWake(CVector2D CentreCoords, float SemiSize, CBoat
         for (int16 j = 0; j < pBoat->m_nNumWakeCoords; j++)
         {
             fRadius = fShapeLength * j + fShapeTime * (WAKE_LIFETIME - pBoat->m_fWakePtCounters[j]);
-            if (CMaths::Abs(pBoat->m_vecWakeCoords[j].x - CentreCoords.x) < fRadius + SemiSize &&
-                CMaths::Abs(pBoat->m_vecWakeCoords[j].y - CentreCoords.y) < fRadius + SemiSize)
+            if (CMaths::Abs(pBoat->m_vecWakeCoords[j].x - CentreCoords.x) < fRadius + SemiSize && CMaths::Abs(pBoat->m_vecWakeCoords[j].y - CentreCoords.y) < fRadius + SemiSize)
             {
                 apBoatList[nFoundBoats] = pBoat;
                 nFoundBoats = 1;
@@ -1016,24 +1005,23 @@ void CBoat::FillBoatList()
         fCamForwardY /= fCamForwardMag;
     }
 
-    CVehiclePool &VehPool = CPools::GetVehiclePool();
-    CVehicle *pVehicle;
+    CVehiclePool& VehPool = CPools::GetVehiclePool();
+    CVehicle* pVehicle;
     int32 i = VehPool.GetSize();
     while (i--)
     {
         pVehicle = VehPool.GetSlot(i);
 
-        if (pVehicle && pVehicle->GetBaseVehicleType() == VEHICLE_TYPE_BOAT && ((CBoat *)pVehicle)->m_nNumWakeCoords > 0)
+        if (pVehicle && pVehicle->GetBaseVehicleType() == VEHICLE_TYPE_BOAT && ((CBoat*)pVehicle)->m_nNumWakeCoords > 0)
         {
             fBoatOffsetX = pVehicle->GetPosition().x - fCamX;
             fBoatOffsetY = pVehicle->GetPosition().y - fCamY;
             fBoatCamDotProd = fCamForwardX * fBoatOffsetX + fCamForwardY * fBoatOffsetY;
-            if (!(fBoatCamDotProd > 100.0f) && !(fBoatCamDotProd < -15.0f) &&
-                !((fBoatCamDistSqr = fBoatOffsetX * fBoatOffsetX + fBoatOffsetY * fBoatOffsetY) > 6400.0f))
+            if (!(fBoatCamDotProd > 100.0f) && !(fBoatCamDotProd < -15.0f) && !((fBoatCamDistSqr = fBoatOffsetX * fBoatOffsetX + fBoatOffsetY * fBoatOffsetY) > 6400.0f))
             {
                 if (nBoats < MAX_WAKE_GENERATING_BOATS)
                 {
-                    apFrameWakeGeneratingBoats[nBoats] = (CBoat *)pVehicle;
+                    apFrameWakeGeneratingBoats[nBoats] = (CBoat*)pVehicle;
                     nBoats++;
                 }
                 else
@@ -1047,24 +1035,22 @@ void CBoat::FillBoatList()
                     {
                         fTestBoatOffsetX = apFrameWakeGeneratingBoats[j]->GetPosition().x - fCamX;
                         fTestBoatOffsetY = apFrameWakeGeneratingBoats[j]->GetPosition().y - fCamY;
-                        if ((fBoatDistSqr = fTestBoatOffsetX * fTestBoatOffsetX + fTestBoatOffsetY * fTestBoatOffsetY) <
-                            fClosestBoatDistSqr)
+                        if ((fBoatDistSqr = fTestBoatOffsetX * fTestBoatOffsetX + fTestBoatOffsetY * fTestBoatOffsetY) < fClosestBoatDistSqr)
                         {
                             fClosestBoatDistSqr = fBoatDistSqr;
                             nClosestBoat = j;
                         }
                     }
 
-                    if (nClosestBoat != -1 &&
-                        (fBoatCamDistSqr < fClosestBoatDistSqr || pVehicle->GetStatus() == STATUS_PLAYER))
-                        apFrameWakeGeneratingBoats[nClosestBoat] = (CBoat *)pVehicle;
+                    if (nClosestBoat != -1 && (fBoatCamDistSqr < fClosestBoatDistSqr || pVehicle->GetStatus() == STATUS_PLAYER))
+                        apFrameWakeGeneratingBoats[nClosestBoat] = (CBoat*)pVehicle;
                 }
             }
         }
     }
 }
 
-float CBoat::IsVertexAffectedByWake(CVector Coords, CBoat *pBoat, int16 nWakeQuadrant, bool bForceCheck)
+float CBoat::IsVertexAffectedByWake(CVector Coords, CBoat* pBoat, int16 nWakeQuadrant, bool bForceCheck)
 {
     float fRadius, fRadiusSqr;
     float xdiff, ydiff;
@@ -1093,17 +1079,14 @@ float CBoat::IsVertexAffectedByWake(CVector Coords, CBoat *pBoat, int16 nWakeQua
         if (fRangeSqr < fRadiusSqr)
         {
             nWakeSkipCounterVertex[nWakeQuadrant] = 0;
-            return 1.0f - MIN(1.0f, CMaths::Sqrt(fRangeSqr / fRadiusSqr) * fRangeMult +
-                                  fTimeMult * (WAKE_LIFETIME - pBoat->m_fWakePtCounters[j]));
+            return 1.0f - MIN(1.0f, CMaths::Sqrt(fRangeSqr / fRadiusSqr) * fRangeMult + fTimeMult * (WAKE_LIFETIME - pBoat->m_fWakePtCounters[j]));
         }
 
         fRangeDiffApprox = fRangeSqr - fRadiusSqr;
         if (fRangeDiffApprox > 20.0f)
-            nWakeSkipCounterVertex[nWakeQuadrant] =
-                nWakeSkipCounterVertex[nWakeQuadrant] > 3 ? 3 : nWakeSkipCounterVertex[nWakeQuadrant];
+            nWakeSkipCounterVertex[nWakeQuadrant] = nWakeSkipCounterVertex[nWakeQuadrant] > 3 ? 3 : nWakeSkipCounterVertex[nWakeQuadrant];
         else if (fRangeDiffApprox > 10.0f)
-            nWakeSkipCounterVertex[nWakeQuadrant] =
-                nWakeSkipCounterVertex[nWakeQuadrant] > 2 ? 2 : nWakeSkipCounterVertex[nWakeQuadrant];
+            nWakeSkipCounterVertex[nWakeQuadrant] = nWakeSkipCounterVertex[nWakeQuadrant] > 2 ? 2 : nWakeSkipCounterVertex[nWakeQuadrant];
     }
 
     return 0.0f;

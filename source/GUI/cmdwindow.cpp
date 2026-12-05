@@ -1,13 +1,14 @@
 #include "cmdwindow.h"
-#include "chatwindow.h"
-#include "clientconfig.h"
+
 #include "DXUT/dxutgui.h"
 #include "DXUT/fontrender.h"
+#include "chatwindow.h"
+#include "clientconfig.h"
 #include "gui.h"
 
 #include <string.h>
 
-CCmdWindow *pCmdWindow;
+CCmdWindow* pCmdWindow;
 
 CCmdWindow::CCmdWindow()
 {
@@ -24,11 +25,9 @@ CCmdWindow::CCmdWindow()
     memset(m_szCurrentBuffer, 0, sizeof(m_szCurrentBuffer));
 }
 
-CCmdWindow::~CCmdWindow()
-{
-}
+CCmdWindow::~CCmdWindow() {}
 
-void CCmdWindow::ResetDialogControls(CDXUTDialog *dialog)
+void CCmdWindow::ResetDialogControls(CDXUTDialog* dialog)
 {
     m_pGameUi = dialog;
     if (!dialog)
@@ -48,7 +47,7 @@ void CCmdWindow::ResetDialogControls(CDXUTDialog *dialog)
     m_pEditbox->SetVisible(false);
 }
 
-void CCmdWindow::GetRect(RECT *rect)
+void CCmdWindow::GetRect(RECT* rect)
 {
     memset(rect, 0, sizeof(*rect));
     if (m_pGameUi)
@@ -93,7 +92,7 @@ void CCmdWindow::Close()
     m_bEnabled = FALSE;
 }
 
-void CCmdWindow::AddRecall(const char *text)
+void CCmdWindow::AddRecall(const char* text)
 {
     for (int i = MAX_RECALLS - 2; i >= 0; --i)
         strncpy_s(m_szRecallBuffer[i + 1], m_szRecallBuffer[i], _TRUNCATE);
@@ -131,7 +130,7 @@ void CCmdWindow::EnableCursor()
         GuiSetCursorMode(2, FALSE);
 }
 
-CMDPROC CCmdWindow::GetCommandHandler(const char *name)
+CMDPROC CCmdWindow::GetCommandHandler(const char* name)
 {
     for (int i = 0; i < m_nCommandCount; ++i)
         if (!_stricmp(name, m_szCommandName[i]))
@@ -139,7 +138,7 @@ CMDPROC CCmdWindow::GetCommandHandler(const char *name)
     return nullptr;
 }
 
-void CCmdWindow::AddCommand(const char *name, CMDPROC command)
+void CCmdWindow::AddCommand(const char* name, CMDPROC command)
 {
     if (m_nCommandCount < MAX_CMDS && strlen(name) < MAX_CMD_STRLEN)
     {
@@ -162,10 +161,10 @@ BOOL CCmdWindow::MsgProc(UINT message, WPARAM wparam, LPARAM lparam)
     return m_pGameUi->MsgProc(DXUTGetHWND(), message, wparam, lparam);
 }
 
-void CCmdWindow::Send(const char *text)
+void CCmdWindow::Send(const char* text)
 {
     if (m_pSendCommand)
-        m_pSendCommand((char *)text);
+        m_pSendCommand((char*)text);
 }
 
 void CCmdWindow::ProcessInput()
@@ -186,11 +185,11 @@ void CCmdWindow::ProcessInput()
         {
             char full[MAX_CMD_INPUT + 1];
             strcpy_s(full, m_szInput);
-            char *name = m_szInput + 1;
-            char *space = name;
+            char* name = m_szInput + 1;
+            char* space = name;
             while (*space && *space != ' ')
                 ++space;
-            char *params = (char *)"";
+            char* params = (char*)"";
             if (*space)
             {
                 *space = 0;

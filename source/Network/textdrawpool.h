@@ -30,7 +30,7 @@ struct TEXT_DRAW_TRANSMIT
     int16_t wModelID;
     CVector vecRot;
     float fZoom;
-    int16_t wColor1;  // -1 is the model's own colour
+    int16_t wColor1; // -1 is the model's own colour
     int16_t wColor2;
 };
 #pragma pack(pop)
@@ -67,17 +67,20 @@ class CTextDrawPool
 {
 public:
     DWORD active[MAX_TEXT_DRAWS_TOTAL];
-    CTextDraw *draws[MAX_TEXT_DRAWS_TOTAL];
+    CTextDraw* draws[MAX_TEXT_DRAWS_TOTAL];
 
     CTextDrawPool();
     ~CTextDrawPool();
 
     void Delete(WORD id);
-    CTextDraw *Create(WORD id, const TextDrawTransmit *info, const char *text);
+    CTextDraw* Create(WORD id, const TextDrawTransmit* info, const char* text);
     void Draw();
     void PrepareModelPreviews();
     void OnLostDevice();
 
     // ScrTextDrawSetString's active and draws checks
-    CTextDraw *GetAt(WORD id) { return id < MAX_TEXT_DRAWS_TOTAL && active[id] ? draws[id] : nullptr; }
+    CTextDraw* GetAt(WORD id)
+    {
+        return id < MAX_TEXT_DRAWS_TOTAL && active[id] ? draws[id] : nullptr;
+    }
 };

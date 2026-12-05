@@ -1,19 +1,15 @@
 // stream track loader
-#include "AETrackLoader.h"
+#include "../Core/Camera.h"
 #include "../Core/FileMgr.h"
 #include "../RwStuff/MemoryMgr.h"
-#include "AEDataStream.h"
-#include "../Core/Camera.h"
 #include "../Vehicles/handlingMgr.h"
+#include "AEDataStream.h"
+#include "AETrackLoader.h"
 
 // getDvdGamePath
 #include "../win/osw.h"
 
-CAETrackLoader::CAETrackLoader()
-    : m_bInitialised(false),
-      m_pDvdGamePath(NULL)
-{
-}
+CAETrackLoader::CAETrackLoader() : m_bInitialised(false), m_pDvdGamePath(NULL) {}
 
 CAETrackLoader::~CAETrackLoader()
 {
@@ -37,7 +33,7 @@ bool CAETrackLoader::Initialise()
 
     m_bStreamsOnDvd = false;
 
-    char *fileName = new char[lstrlenA(m_pStreamPackTable->BaseFilename) + 47];
+    char* fileName = new char[lstrlenA(m_pStreamPackTable->BaseFilename) + 47];
 
     lstrcpyA(fileName, "AUDIO\\STREAMS\\");
     lstrcatA(fileName, m_pStreamPackTable->BaseFilename);
@@ -97,7 +93,7 @@ bool CAETrackLoader::LoadStreamPackTable()
 
     dwSize = GetFileSize(file, NULL);
 
-    m_pStreamPackTable = (tStreamPackFile *)CMemoryMgr::Malloc(dwSize, 0);
+    m_pStreamPackTable = (tStreamPackFile*)CMemoryMgr::Malloc(dwSize, 0);
 
     ReadFile(file, m_pStreamPackTable, dwSize, &dwSize, NULL);
 
@@ -118,7 +114,7 @@ bool CAETrackLoader::LoadTrackLookupTable()
 
     DWORD dwSize = GetFileSize(file, NULL);
 
-    m_pTrackLookupTable = (tTrackLookup *)CMemoryMgr::Malloc(dwSize, 0);
+    m_pTrackLookupTable = (tTrackLookup*)CMemoryMgr::Malloc(dwSize, 0);
 
     ReadFile(file, m_pTrackLookupTable, dwSize, &dwRead, NULL);
 
@@ -129,9 +125,9 @@ bool CAETrackLoader::LoadTrackLookupTable()
     return true;
 }
 
-CAEDataStream *CAETrackLoader::GetDataStream(unsigned int TrackID)
+CAEDataStream* CAETrackLoader::GetDataStream(unsigned int TrackID)
 {
-    char *fileName;
+    char* fileName;
 
     if (TrackID >= m_numTracks)
         return NULL;
@@ -142,8 +138,7 @@ CAEDataStream *CAETrackLoader::GetDataStream(unsigned int TrackID)
     unsigned int size;
 
     if (m_bStreamsOnDvd)
-        size = lstrlenA(m_pStreamPackTable[m_pTrackLookupTable[TrackID].PackFile].BaseFilename) +
-               lstrlenA(m_pDvdGamePath) + 21;
+        size = lstrlenA(m_pStreamPackTable[m_pTrackLookupTable[TrackID].PackFile].BaseFilename) + lstrlenA(m_pDvdGamePath) + 21;
     else
         size = lstrlenA(m_pStreamPackTable[m_pTrackLookupTable[TrackID].PackFile].BaseFilename) + 21;
 
@@ -159,9 +154,7 @@ CAEDataStream *CAETrackLoader::GetDataStream(unsigned int TrackID)
 
     lstrcatA(fileName, m_pStreamPackTable[m_pTrackLookupTable[TrackID].PackFile].BaseFilename);
 
-    CAEDataStream *stream =
-        new CAEDataStream(TrackID, fileName, m_pTrackLookupTable[TrackID].FileOffset + sizeof(tTrackHeader),
-                          m_pTrackLookupTable[TrackID].NumBytes, true);
+    CAEDataStream* stream = new CAEDataStream(TrackID, fileName, m_pTrackLookupTable[TrackID].FileOffset + sizeof(tTrackHeader), m_pTrackLookupTable[TrackID].NumBytes, true);
 
     CFileMgr::SetDir("");
 
@@ -176,9 +169,9 @@ CAEDataStream *CAETrackLoader::GetDataStream(unsigned int TrackID)
     return stream;
 }
 
-tTrackHeader *CAETrackLoader::ReadTrackHeader(unsigned int TrackID)
+tTrackHeader* CAETrackLoader::ReadTrackHeader(unsigned int TrackID)
 {
-    char *fileName;
+    char* fileName;
 
     if (TrackID > m_numTracks)
         return NULL;
@@ -189,8 +182,7 @@ tTrackHeader *CAETrackLoader::ReadTrackHeader(unsigned int TrackID)
     int size;
 
     if (m_bStreamsOnDvd)
-        size = lstrlenA(m_pStreamPackTable[m_pTrackLookupTable[TrackID].PackFile].BaseFilename) +
-               lstrlenA(m_pDvdGamePath) + 21;
+        size = lstrlenA(m_pStreamPackTable[m_pTrackLookupTable[TrackID].PackFile].BaseFilename) + lstrlenA(m_pDvdGamePath) + 21;
     else
         size = lstrlenA(m_pStreamPackTable[m_pTrackLookupTable[TrackID].PackFile].BaseFilename) + 21;
 
@@ -206,10 +198,9 @@ tTrackHeader *CAETrackLoader::ReadTrackHeader(unsigned int TrackID)
 
     lstrcatA(fileName, m_pStreamPackTable[m_pTrackLookupTable[TrackID].PackFile].BaseFilename);
 
-    tTrackHeader *header = new tTrackHeader;
+    tTrackHeader* header = new tTrackHeader;
 
-    CAEDataStream *stream = new CAEDataStream(TrackID, fileName, m_pTrackLookupTable[TrackID].FileOffset,
-                                              m_pTrackLookupTable[TrackID].NumBytes, true);
+    CAEDataStream* stream = new CAEDataStream(TrackID, fileName, m_pTrackLookupTable[TrackID].FileOffset, m_pTrackLookupTable[TrackID].NumBytes, true);
 
     stream->Initialise();
     stream->FillBuffer(header, sizeof(tTrackHeader));

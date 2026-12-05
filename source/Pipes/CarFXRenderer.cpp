@@ -2,14 +2,14 @@
 // Ahead of the others: the original's CVehicleModelInfo::GetDirtMaterial copy (5d5a90) comes ahead of the precompiled
 // CCustomCarEnvMapPipeline::SetEnvMapLightingMult and GetEnvMapLightingMult (5d5aa0/5d5ab0), so the unit's own text
 // ahead of it was shorter than those copies' offset in the precompiled header
-#include "../ModelInfo/VehicleModelInfo.h"
-#include "MBR/CustomCarEnvMapPipeline.h"
 #include "../Clothes/ClothesBuilder.h"
+#include "../ModelInfo/VehicleModelInfo.h"
 #include "../Renderer/clouds.h"
 #include "../RwStuff/PipelinePlugin.h"
 #include "../RwStuff/TxdStore.h"
+#include "MBR/CustomCarEnvMapPipeline.h"
 
-RwTexture *CCarFXRenderer::ms_aDirtTextures[NUM_DIRT_TEXTURES];
+RwTexture* CCarFXRenderer::ms_aDirtTextures[NUM_DIRT_TEXTURES];
 
 RwBool CCarFXRenderer::Initialise()
 {
@@ -46,31 +46,31 @@ void DoRWRenderHorizon()
     CClouds::RenderHorizon();
 }
 
-RpAtomic *CCarFXRenderer::CustomCarPipeAtomicSetup(RpAtomic *pAtomic)
+RpAtomic* CCarFXRenderer::CustomCarPipeAtomicSetup(RpAtomic* pAtomic)
 {
     return CCustomCarEnvMapPipeline::CustomPipeAtomicSetup(pAtomic);
 }
 
-static RpAtomic *customCarPipelineSetupAtomicCB(RpAtomic *pAtomic, void *data)
+static RpAtomic* customCarPipelineSetupAtomicCB(RpAtomic* pAtomic, void* data)
 {
     return CCarFXRenderer::CustomCarPipeAtomicSetup(pAtomic);
 }
 
-RpClump *CCarFXRenderer::CustomCarPipeClumpSetup(RpClump *pClump)
+RpClump* CCarFXRenderer::CustomCarPipeClumpSetup(RpClump* pClump)
 {
     RpClumpForAllAtomics(pClump, customCarPipelineSetupAtomicCB, NULL);
 
     return pClump;
 }
 
-RpAtomic *CCarFXRenderer::SetCustomFXAtomicRenderPipelinesVMICB(RpAtomic *pAtomic, void *pData)
+RpAtomic* CCarFXRenderer::SetCustomFXAtomicRenderPipelinesVMICB(RpAtomic* pAtomic, void* pData)
 {
     CustomCarPipeAtomicSetup(pAtomic);
 
     return pAtomic;
 }
 
-RwBool CCarFXRenderer::IsCCPCPipelineAttached(RpAtomic *pAtomic)
+RwBool CCarFXRenderer::IsCCPCPipelineAttached(RpAtomic* pAtomic)
 {
     uint32 pipeID = GetPipelineID(pAtomic);
     if (pipeID == CUSTOM_CAR_ENVMAP_PIPE_ID)
@@ -94,11 +94,11 @@ RwBool CCarFXRenderer::InitialiseDirtTexture()
     CTxdStore::PushCurrentTxd();
     CTxdStore::SetCurrentTxd(vehicleTxdId);
 
-    RwTexture *pDirtTex;
+    RwTexture* pDirtTex;
     pDirtTex = RwTextureRead("vehiclegrunge256", NULL);
     RwTextureSetFilterMode(pDirtTex, rwFILTERLINEAR);
 
-    RwRaster *pOldDirtRaster = RwTextureGetRaster(pDirtTex);
+    RwRaster* pOldDirtRaster = RwTextureGetRaster(pDirtTex);
 
     const int32 drDepth = 4;
     const int32 drWidth = RwRasterGetWidth(pOldDirtRaster);
@@ -109,8 +109,8 @@ RwBool CCarFXRenderer::InitialiseDirtTexture()
         ms_aDirtTextures[i] = CClothesBuilder::CopyTexture(pDirtTex);
         RwTextureSetName(ms_aDirtTextures[i], "vehiclegrunge256");
 
-        RwRaster *pDirtRaster = RwTextureGetRaster(ms_aDirtTextures[i]);
-        RwUInt8 *pPixelData = RwRasterLock(pDirtRaster, 0, rwRASTERLOCKREADWRITE);
+        RwRaster* pDirtRaster = RwTextureGetRaster(ms_aDirtTextures[i]);
+        RwUInt8* pPixelData = RwRasterLock(pDirtRaster, 0, rwRASTERLOCKREADWRITE);
 
         UInt32 pixelIndex = 0;
         float scale, invScale;
@@ -123,12 +123,9 @@ RwBool CCarFXRenderer::InitialiseDirtTexture()
             {
                 pixelIndex = (j * drWidth + k) * drDepth;
 
-                pPixelData[pixelIndex] =
-                    pPixelData[pixelIndex] * i / NUM_DIRT_TEXTURES + (NUM_DIRT_TEXTURES - i) * 255 / NUM_DIRT_TEXTURES;
-                pPixelData[pixelIndex + 1] = pPixelData[pixelIndex + 1] * i / NUM_DIRT_TEXTURES +
-                                             (NUM_DIRT_TEXTURES - i) * 255 / NUM_DIRT_TEXTURES;
-                pPixelData[pixelIndex + 2] = pPixelData[pixelIndex + 2] * i / NUM_DIRT_TEXTURES +
-                                             (NUM_DIRT_TEXTURES - i) * 255 / NUM_DIRT_TEXTURES;
+                pPixelData[pixelIndex] = pPixelData[pixelIndex] * i / NUM_DIRT_TEXTURES + (NUM_DIRT_TEXTURES - i) * 255 / NUM_DIRT_TEXTURES;
+                pPixelData[pixelIndex + 1] = pPixelData[pixelIndex + 1] * i / NUM_DIRT_TEXTURES + (NUM_DIRT_TEXTURES - i) * 255 / NUM_DIRT_TEXTURES;
+                pPixelData[pixelIndex + 2] = pPixelData[pixelIndex + 2] * i / NUM_DIRT_TEXTURES + (NUM_DIRT_TEXTURES - i) * 255 / NUM_DIRT_TEXTURES;
                 // Not in Android's source, but the original's: it computes a pointer for the alpha byte in the loop's
                 // preheader and throws it away, which only a store of the byte's own value gives (cl deletes it after
                 // strength reduction), and libGTASA's rows leave room for one more statement at line 261
@@ -145,10 +142,10 @@ RwBool CCarFXRenderer::InitialiseDirtTexture()
 }
 
 // pData is the dirt level: the index of the dirt texture to use
-RpMaterial *CCarFXRenderer::MaterialRemapDirtCB(RpMaterial *pMaterial, void *pData)
+RpMaterial* CCarFXRenderer::MaterialRemapDirtCB(RpMaterial* pMaterial, void* pData)
 {
     UInt32 dirtLevel = (UInt32)(u_native)pData;
-    RwTexture *pTexture = RpMaterialGetTexture(pMaterial);
+    RwTexture* pTexture = RpMaterialGetTexture(pMaterial);
 
     if (pTexture)
     {
@@ -161,20 +158,20 @@ RpMaterial *CCarFXRenderer::MaterialRemapDirtCB(RpMaterial *pMaterial, void *pDa
     return pMaterial;
 }
 
-RpAtomic *CCarFXRenderer::AtomicRemapDirtCB(RpAtomic *pAtomic, void *pData)
+RpAtomic* CCarFXRenderer::AtomicRemapDirtCB(RpAtomic* pAtomic, void* pData)
 {
-    RpGeometry *pGeom = RpAtomicGetGeometry(pAtomic);
+    RpGeometry* pGeom = RpAtomicGetGeometry(pAtomic);
     RpGeometryForAllMaterials(pGeom, MaterialRemapDirtCB, pData);
 
     return pAtomic;
 }
 
-void CCarFXRenderer::RemapDirt(CVehicleModelInfo *pModelInfo, UInt32 dirtLevel)
+void CCarFXRenderer::RemapDirt(CVehicleModelInfo* pModelInfo, UInt32 dirtLevel)
 {
     // every slot of the model's dirt materials (m_aDirtMaterials): 16 here, where Android has 64
     for (int32 i = 0; i < 16; i++)
     {
-        RpMaterial *pMaterial = pModelInfo->GetDirtMaterial(i);
+        RpMaterial* pMaterial = pModelInfo->GetDirtMaterial(i);
 
         if (pMaterial)
             RpMaterialSetTexture(pMaterial, ms_aDirtTextures[dirtLevel]);

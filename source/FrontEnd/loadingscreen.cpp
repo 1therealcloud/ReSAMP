@@ -1,5 +1,6 @@
 #include "loadingscreen.h"
-#include "hud_colour.h"
+#include <windows.h>
+
 #include "../Core/Camera.h"
 #include "../Core/FileMgr.h"
 #include "../Core/General.h"
@@ -8,10 +9,10 @@
 #include "../RwStuff/handy.h"
 #include "../RwStuff/setup.h"
 #include "../skeleton/skeleton.h"
+#include "hud_colour.h"
 
 #include <stdio.h>
 #include <stdlib.h>
-#include <windows.h>
 
 CSprite2d CLoadingScreen::m_aSplashes[NUM_LOADING_SPLASHES];
 float CLoadingScreen::m_timeSinceLastScreen;
@@ -78,8 +79,7 @@ void CLoadingScreen::NewChunkLoaded()
 
 #if defined(GTA_FIXES)
     if (m_currDisplayedSplash < NUM_LOADING_SPLASHES - 1 &&
-        ((m_currDisplayedSplash == 0 && timeSince >= LOADING_FIRST_SPLASH_TIME) ||
-         (m_currDisplayedSplash != 0 && timeSince >= LOADING_SPLASH_TIME)))
+        ((m_currDisplayedSplash == 0 && timeSince >= LOADING_FIRST_SPLASH_TIME) || (m_currDisplayedSplash != 0 && timeSince >= LOADING_SPLASH_TIME)))
 #else
     if ((m_currDisplayedSplash == 0 && timeSince >= LOADING_FIRST_SPLASH_TIME) || (m_currDisplayedSplash != 0 && timeSince >= LOADING_SPLASH_TIME))
 #endif
@@ -103,7 +103,7 @@ void CLoadingScreen::RenderSplash()
     CRect ScreenRect(-5.0f, -5.0f, RsGlobal.screenWidth + 5, RsGlobal.screenHeight + 5);
     CRGBA ScreenColor(255, 255, 255, 255);
 
-    RwRenderStateSet(rwRENDERSTATETEXTUREADDRESS, (void *)rwTEXTUREADDRESSCLAMP);
+    RwRenderStateSet(rwRENDERSTATETEXTUREADDRESS, (void*)rwTEXTUREADDRESSCLAMP);
 
     // Keep the single title image; never index into the random/legal splash sequence.
 #pragma todo("patched by SA-MP: display only title during loading")
@@ -130,12 +130,12 @@ void CLoadingScreen::LoadSplashes(bool8 use_splash_id, uint8 id)
     CFileMgr::SetDir("");
 }
 
-void CLoadingScreen::DisplayMessage(const char *pMsg)
+void CLoadingScreen::DisplayMessage(const char* pMsg)
 {
     strcpy(m_PopUpMessage, pMsg);
 }
 
-void CLoadingScreen::SetLoadingBarMsg(const char *pMsg, const char *pMsg2)
+void CLoadingScreen::SetLoadingBarMsg(const char* pMsg, const char* pMsg2)
 {
     if (pMsg)
         AsciiToGxtChar(pMsg, m_LoadingGxtMsg1);
@@ -172,9 +172,7 @@ void CLoadingScreen::Init(bool bLegalScreen, bool dont_reload)
     m_bActive = true;
 }
 
-void CLoadingScreen::Pause()
-{
-}
+void CLoadingScreen::Pause() {}
 
 void CLoadingScreen::Continue()
 {
@@ -216,7 +214,7 @@ void CLoadingScreen::DisplayPCScreen()
     if (RwCameraBeginUpdate(Scene.camera))
     {
         DefinedState2d();
-        RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void *)TRUE);
+        RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void*)TRUE);
         RenderSplash();
         RwCameraEndUpdate(Scene.camera);
         RsCameraShowRaster(Scene.camera);
@@ -228,8 +226,7 @@ void CLoadingScreen::Update()
     if (m_TimeBarAppeared > 0.0f)
     {
         float clockTime = GetClockTime(false);
-        m_PercentLoaded =
-            (clockTime - m_TimeBarAppeared) * 100.0f / (LOADING_ESTIMATED_TIME - (m_TimeBarAppeared - m_TimeStartedLoading));
+        m_PercentLoaded = (clockTime - m_TimeBarAppeared) * 100.0f / (LOADING_ESTIMATED_TIME - (m_TimeBarAppeared - m_TimeStartedLoading));
         if (m_PercentLoaded > 100.0f)
             m_PercentLoaded = 100.0f;
     }
@@ -288,7 +285,6 @@ void CLoadingScreen::Update()
     {
         m_FadeAlpha = 255;
     }
-
 }
 
 void CLoadingScreen::DoPCTitleFadeIn()

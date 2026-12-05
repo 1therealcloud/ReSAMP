@@ -1,9 +1,10 @@
 // the original's file works out Camera.h and handlingMgr.h's constants at startup (853700-8537a0, #383)
-#include "../Core/Camera.h"
 #include "DamageMgr.h"
-#include "Automobile.h"
+
+#include "../Core/Camera.h"
 #include "../Core/General.h"
 #include "../Renderer/HierarchyIds.h"
+#include "Automobile.h"
 
 const float DAMAGE_THESHOLD = 150.0f;
 // Android's (DamageMgr.cpp:8, DWARF :19) has it static, which cl drops as nothing reads it; the original has it in the
@@ -13,7 +14,7 @@ const float DAMAGE_ENGINE_THRESHOLD = 220.0f;
 
 float G_aComponentDamage[CG_MAX] = {2.5f, 1.25f, 3.2f, 1.4f, 2.5f, 2.8f, 0.5f};
 
-bool CDamageManager::GetComponentGroup(tComponent Component, tComponentGroup *pComponentGroup, uint8 *pComponentNumber)
+bool CDamageManager::GetComponentGroup(tComponent Component, tComponentGroup* pComponentGroup, uint8* pComponentNumber)
 {
     *pComponentNumber = DAMAGE_COMPONENT_NONE;
 
@@ -123,18 +124,18 @@ void CDamageManager::SetDoorStatus(int32 iDoorIndex, uint32 Status)
 {
     switch (iDoorIndex)
     {
-    case CAR_DOOR_LF:
-        SetDoorStatus(FRONT_LEFT_DOOR, Status);
-        break;
-    case CAR_DOOR_RF:
-        SetDoorStatus(FRONT_RIGHT_DOOR, Status);
-        break;
-    case CAR_DOOR_LR:
-        SetDoorStatus(REAR_LEFT_DOOR, Status);
-        break;
-    case CAR_DOOR_RR:
-        SetDoorStatus(REAR_RIGHT_DOOR, Status);
-        break;
+        case CAR_DOOR_LF:
+            SetDoorStatus(FRONT_LEFT_DOOR, Status);
+            break;
+        case CAR_DOOR_RF:
+            SetDoorStatus(FRONT_RIGHT_DOOR, Status);
+            break;
+        case CAR_DOOR_LR:
+            SetDoorStatus(REAR_LEFT_DOOR, Status);
+            break;
+        case CAR_DOOR_RR:
+            SetDoorStatus(REAR_RIGHT_DOOR, Status);
+            break;
     }
 }
 
@@ -157,21 +158,21 @@ uint32 CDamageManager::GetDoorStatus(int32 iDoorIndex) const
     uint32 r = DT_DOOR_MISSING;
     switch (iDoorIndex)
     {
-    case CAR_DOOR_LF:
-        r = GetDoorStatus(FRONT_LEFT_DOOR);
-        break;
-    case CAR_DOOR_RF:
-        r = GetDoorStatus(FRONT_RIGHT_DOOR);
-        break;
-    case CAR_DOOR_LR:
-        r = GetDoorStatus(REAR_LEFT_DOOR);
-        break;
-    case CAR_DOOR_RR:
-        r = GetDoorStatus(REAR_RIGHT_DOOR);
-        break;
-    default:
-        r = DT_DOOR_MISSING;
-        break;
+        case CAR_DOOR_LF:
+            r = GetDoorStatus(FRONT_LEFT_DOOR);
+            break;
+        case CAR_DOOR_RF:
+            r = GetDoorStatus(FRONT_RIGHT_DOOR);
+            break;
+        case CAR_DOOR_LR:
+            r = GetDoorStatus(REAR_LEFT_DOOR);
+            break;
+        case CAR_DOOR_RR:
+            r = GetDoorStatus(REAR_RIGHT_DOOR);
+            break;
+        default:
+            r = DT_DOOR_MISSING;
+            break;
     }
     return r;
 }
@@ -207,7 +208,7 @@ uint32 CDamageManager::GetAeroplaneCompStatus(int32 CompID) const
     return (m_Panels >> Shift) & DT_PLANE_STATUS_MASK;
 }
 
-bool CDamageManager::ProgressDoorDamage(uint8 ComponentNumber, CAutomobile *pCar)
+bool CDamageManager::ProgressDoorDamage(uint8 ComponentNumber, CAutomobile* pCar)
 {
     uint32 Status = GetDoorStatus((eDoors)ComponentNumber);
 
@@ -216,21 +217,21 @@ bool CDamageManager::ProgressDoorDamage(uint8 ComponentNumber, CAutomobile *pCar
 
     switch (Status)
     {
-    case DT_DOOR_INTACT:
-    case DT_DOOR_SWINGING_FREE:
-        Status = DT_DOOR_BASHED;
-        pCar->Door[ComponentNumber].Open(0.0f);
-        break;
-    case DT_DOOR_BASHED:
-        Status = DT_DOOR_BASHED_AND_SWINGING_FREE;
-        break;
-    case DT_DOOR_BASHED_AND_SWINGING_FREE:
-        if (CGeneral::GetRandomNumber() & 7)
+        case DT_DOOR_INTACT:
+        case DT_DOOR_SWINGING_FREE:
+            Status = DT_DOOR_BASHED;
+            pCar->Door[ComponentNumber].Open(0.0f);
+            break;
+        case DT_DOOR_BASHED:
+            Status = DT_DOOR_BASHED_AND_SWINGING_FREE;
+            break;
+        case DT_DOOR_BASHED_AND_SWINGING_FREE:
+            if (CGeneral::GetRandomNumber() & 7)
+                return false;
+            Status = DT_DOOR_MISSING;
+            break;
+        case DT_DOOR_MISSING:
             return false;
-        Status = DT_DOOR_MISSING;
-        break;
-    case DT_DOOR_MISSING:
-        return false;
     }
 
     SetDoorStatus((eDoors)ComponentNumber, Status);
@@ -285,7 +286,7 @@ bool CDamageManager::ProgressAeroplaneDamage(uint8 ComponentNumber)
     return true;
 }
 
-bool CDamageManager::ApplyDamage(CAutomobile *pAutomobile, tComponent Component, float fImpact, float fDamageMultiplier)
+bool CDamageManager::ApplyDamage(CAutomobile* pAutomobile, tComponent Component, float fImpact, float fDamageMultiplier)
 {
     tComponentGroup ComponentGroup;
     uint8 ComponentNumber;
@@ -304,28 +305,28 @@ bool CDamageManager::ApplyDamage(CAutomobile *pAutomobile, tComponent Component,
     {
         switch (ComponentGroup)
         {
-        case CG_WHEEL:
-            ProgressWheelDamage(ComponentNumber);
-            break;
-        case CG_DOOR:
-        case CG_BONNET:
-        case CG_BOOT:
-            if (ProgressDoorDamage(ComponentNumber, pAutomobile))
-                pAutomobile->SetDoorDamage((eDoors)ComponentNumber, false);
-            break;
-        case CG_PANEL:
-            SetLightStatus((eLights)ComponentNumber, DT_LIGHT_SMASHED);
-        case CG_BUMPER:
-            if (ProgressPanelDamage(ComponentNumber))
-            {
-                if (ComponentGroup == CG_BUMPER)
-                    pAutomobile->SetBumperDamage((ePanels)ComponentNumber, false);
-                else
-                    pAutomobile->SetPanelDamage((ePanels)ComponentNumber, false);
-            }
-            break;
-        default:
-            break;
+            case CG_WHEEL:
+                ProgressWheelDamage(ComponentNumber);
+                break;
+            case CG_DOOR:
+            case CG_BONNET:
+            case CG_BOOT:
+                if (ProgressDoorDamage(ComponentNumber, pAutomobile))
+                    pAutomobile->SetDoorDamage((eDoors)ComponentNumber, false);
+                break;
+            case CG_PANEL:
+                SetLightStatus((eLights)ComponentNumber, DT_LIGHT_SMASHED);
+            case CG_BUMPER:
+                if (ProgressPanelDamage(ComponentNumber))
+                {
+                    if (ComponentGroup == CG_BUMPER)
+                        pAutomobile->SetBumperDamage((ePanels)ComponentNumber, false);
+                    else
+                        pAutomobile->SetPanelDamage((ePanels)ComponentNumber, false);
+                }
+                break;
+            default:
+                break;
         }
 
         return true;
@@ -361,21 +362,21 @@ int32 CDamageManager::GetCarNodeIndexFromPanel(ePanels PanelIndex)
 
     switch (PanelIndex)
     {
-    case FRONT_LEFT_PANEL:
-        CarNodeIndex = CAR_WING_LF;
-        break;
-    case FRONT_RIGHT_PANEL:
-        CarNodeIndex = CAR_WING_RF;
-        break;
-    case WINDSCREEN_PANEL:
-        CarNodeIndex = CAR_WINDSCREEN;
-        break;
-    case FRONT_BUMPER:
-        CarNodeIndex = CAR_BUMPFRONT;
-        break;
-    case REAR_BUMPER:
-        CarNodeIndex = CAR_BUMPREAR;
-        break;
+        case FRONT_LEFT_PANEL:
+            CarNodeIndex = CAR_WING_LF;
+            break;
+        case FRONT_RIGHT_PANEL:
+            CarNodeIndex = CAR_WING_RF;
+            break;
+        case WINDSCREEN_PANEL:
+            CarNodeIndex = CAR_WINDSCREEN;
+            break;
+        case FRONT_BUMPER:
+            CarNodeIndex = CAR_BUMPFRONT;
+            break;
+        case REAR_BUMPER:
+            CarNodeIndex = CAR_BUMPREAR;
+            break;
     }
 
     return CarNodeIndex;
@@ -387,24 +388,24 @@ int32 CDamageManager::GetCarNodeIndexFromDoor(eDoors DoorIndex)
 
     switch (DoorIndex)
     {
-    case BONNET:
-        CarNodeIndex = CAR_BONNET;
-        break;
-    case BOOT:
-        CarNodeIndex = CAR_BOOT;
-        break;
-    case FRONT_LEFT_DOOR:
-        CarNodeIndex = CAR_DOOR_LF;
-        break;
-    case FRONT_RIGHT_DOOR:
-        CarNodeIndex = CAR_DOOR_RF;
-        break;
-    case REAR_LEFT_DOOR:
-        CarNodeIndex = CAR_DOOR_LR;
-        break;
-    case REAR_RIGHT_DOOR:
-        CarNodeIndex = CAR_DOOR_RR;
-        break;
+        case BONNET:
+            CarNodeIndex = CAR_BONNET;
+            break;
+        case BOOT:
+            CarNodeIndex = CAR_BOOT;
+            break;
+        case FRONT_LEFT_DOOR:
+            CarNodeIndex = CAR_DOOR_LF;
+            break;
+        case FRONT_RIGHT_DOOR:
+            CarNodeIndex = CAR_DOOR_RF;
+            break;
+        case REAR_LEFT_DOOR:
+            CarNodeIndex = CAR_DOOR_LR;
+            break;
+        case REAR_RIGHT_DOOR:
+            CarNodeIndex = CAR_DOOR_RR;
+            break;
     }
 
     return CarNodeIndex;

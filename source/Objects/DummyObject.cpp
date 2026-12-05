@@ -1,17 +1,16 @@
 #include "DummyObject.h"
-#include "Object.h"
+
 #include "../Buildings/IplStore.h"
-#include "../Scripts/ScriptState.h"
 #include "../Scripts/Brains.h"
+#include "../Scripts/ScriptState.h"
+#include "Object.h"
 // the original's file works out Camera.h and handlingMgr.h's constants at startup (84faa0-84fb40, #383)
 #include "../Core/Camera.h"
 #include "../Vehicles/handlingMgr.h"
 
-CDummyObject::CDummyObject()
-{
-}
+CDummyObject::CDummyObject() {}
 
-CDummyObject::CDummyObject(CObject *pObject)
+CDummyObject::CDummyObject(CObject* pObject)
 {
     SetModelIndexNoCreate(pObject->GetModelIndex());
 
@@ -25,14 +24,12 @@ CDummyObject::CDummyObject(CObject *pObject)
     CIplStore::IncludeEntity(GetIplIndex(), this);
 }
 
-CDummyObject::~CDummyObject()
-{
-}
+CDummyObject::~CDummyObject() {}
 
-CObject *CDummyObject::CreateObject()
+CObject* CDummyObject::CreateObject()
 {
     m_nFlags.bImBeingRendered = true;
-    CObject *pObject = CObject::Create(this);
+    CObject* pObject = CObject::Create(this);
     m_nFlags.bImBeingRendered = false;
 
     if (pObject == NULL)
@@ -50,7 +47,7 @@ CObject *CDummyObject::CreateObject()
     return pObject;
 }
 
-void CDummyObject::UpdateFromObject(CObject *pObject)
+void CDummyObject::UpdateFromObject(CObject* pObject)
 {
     m_nFlags.bIsVisible = true;
     m_nFlags.bUsesCollision = true;

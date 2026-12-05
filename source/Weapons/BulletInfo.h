@@ -16,7 +16,7 @@ class CBulletInfo
 {
 public:
     eWeaponType m_eBulletType;
-    CEntity *m_pEntBulletOwner;
+    CEntity* m_pEntBulletOwner;
     float m_fTimeExpires;
     bool m_bBulletActive;
     CVector m_vecPosition;
@@ -25,6 +25,5 @@ public:
     static void Initialise();
     static void Shutdown();
     static void Update();
-    static bool AddBullet(CEntity *pEntBulletOwner, eWeaponType BulletType, CVector vecInitialPosition,
-                          CVector vecInitialVelocity);
+    static bool AddBullet(CEntity* pEntBulletOwner, eWeaponType BulletType, CVector vecInitialPosition, CVector vecInitialVelocity);
 };

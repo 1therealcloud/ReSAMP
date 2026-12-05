@@ -9,17 +9,17 @@
 
 // the restart after a death or a mission's end (Update, ResetStuffUponResurrection,
 // RestorePlayerStuffDuringResurrection, ForceDeathRestart): waits in ms, fades in seconds
-#define RESTART_WAIT_BEFORE_FADE 3000  // from the death or the mission's end to the fade out
+#define RESTART_WAIT_BEFORE_FADE 3000 // from the death or the mission's end to the fade out
 #define RESTART_FADE_OUT_TIME 2.0f
 #define RESTART_FADE_IN_TIME 3.0f
-#define RESTART_CLEAR_AREA_RANGE 4000.0f  // ClearExcitingStuffFromArea's range
-#define RESTART_PASS_TIME_MINUTES 720  // the 12 game hours a death takes
-#define FORCE_DEATH_TIME_PAST_EVENT 3001  // just past RESTART_WAIT_BEFORE_FADE
+#define RESTART_CLEAR_AREA_RANGE 4000.0f // ClearExcitingStuffFromArea's range
+#define RESTART_PASS_TIME_MINUTES 720    // the 12 game hours a death takes
+#define FORCE_DEATH_TIME_PAST_EVENT 3001 // just past RESTART_WAIT_BEFORE_FADE
 #define FORCE_DEATH_FADE_OUT_TIME 4.0f
 
 #define DEATH_HOSPITAL_FEE 100
 
-#define PASS_TIME_PICKUP_MS_PER_MINUTE 1000  // what PassTime hands CPickups::PassTime per minute
+#define PASS_TIME_PICKUP_MS_PER_MINUTE 1000 // what PassTime hands CPickups::PassTime per minute
 
 // the forbidden territories: the test line's length, the areas' point counts, the 32-frame cycle's frame and the
 // height above which the player is in an interior
@@ -57,12 +57,11 @@ public:
     static void InitAtStartOfGame();
     static void Update();
     static void ForceDeathRestart();
-    static void SortOutStreamingAndMemory(const CVector &posn, float heading);
-    static void RestorePlayerStuffDuringResurrection(CPlayerPed *pPlayerPed, CVector NewCoors, float NewHeading);
+    static void SortOutStreamingAndMemory(const CVector& posn, float heading);
+    static void RestorePlayerStuffDuringResurrection(CPlayerPed* pPlayerPed, CVector NewCoors, float NewHeading);
     static void ResetStuffUponResurrection();
     static void PassTime(UInt32 GameMinutes);
-    static bool IsPointWithinLineArea(CVector *pPointArray, Int32 NumPoints, CVector TestPoint);
-    static float CalcDistanceToForbiddenTrainCrossing(CVector Point, CVector Forward, bool bIgnoreSpeed,
-                                                      CVector *pVecToBarrier);
+    static bool IsPointWithinLineArea(CVector* pPointArray, Int32 NumPoints, CVector TestPoint);
+    static float CalcDistanceToForbiddenTrainCrossing(CVector Point, CVector Forward, bool bIgnoreSpeed, CVector* pVecToBarrier);
     static Int32 FindCityClosestToPoint(CVector Point);
 };

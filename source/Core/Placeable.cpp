@@ -1,11 +1,14 @@
 #include "Placeable.h"
-#include <stdio.h>
+
 #include "Game.h"
+
 #include <rwcore.h>
+
+#include <stdio.h>
 
 CMatrix gDummyMatrix(1.0f);
 
-void CMatrixLink::Insert(CMatrixLink *pLink)
+void CMatrixLink::Insert(CMatrixLink* pLink)
 {
     pLink->m_pNext = m_pNext;
     m_pNext->m_pPrev = pLink;
@@ -40,9 +43,9 @@ void CMatrixLinkList::Shutdown()
     m_pStore = NULL;
 }
 
-CMatrixLink *CMatrixLinkList::AddToList1()
+CMatrixLink* CMatrixLinkList::AddToList1()
 {
-    CMatrixLink *pNewLink = m_firstFreeLink.m_pNext;
+    CMatrixLink* pNewLink = m_firstFreeLink.m_pNext;
     if (pNewLink != &m_lastFreeLink)
     {
         pNewLink->Remove();
@@ -52,9 +55,9 @@ CMatrixLink *CMatrixLinkList::AddToList1()
     return NULL;
 }
 
-CMatrixLink *CMatrixLinkList::AddToList2()
+CMatrixLink* CMatrixLinkList::AddToList2()
 {
-    CMatrixLink *pNewLink = m_firstFreeLink.m_pNext;
+    CMatrixLink* pNewLink = m_firstFreeLink.m_pNext;
     if (pNewLink != &m_lastFreeLink)
     {
         pNewLink->Remove();
@@ -64,19 +67,19 @@ CMatrixLink *CMatrixLinkList::AddToList2()
     return NULL;
 }
 
-void CMatrixLinkList::MoveToList1(CMatrixLink *pLink)
+void CMatrixLinkList::MoveToList1(CMatrixLink* pLink)
 {
     pLink->Remove();
     m_firstLink1.Insert(pLink);
 }
 
-void CMatrixLinkList::MoveToList2(CMatrixLink *pLink)
+void CMatrixLinkList::MoveToList2(CMatrixLink* pLink)
 {
     pLink->Remove();
     m_firstLink2.Insert(pLink);
 }
 
-void CMatrixLinkList::MoveToFreeList(CMatrixLink *pLink)
+void CMatrixLinkList::MoveToFreeList(CMatrixLink* pLink)
 {
     pLink->Remove();
     m_firstFreeLink.Insert(pLink);
@@ -85,7 +88,7 @@ void CMatrixLinkList::MoveToFreeList(CMatrixLink *pLink)
 int32 CMatrixLinkList::GetNumFree()
 {
     int32 count = 0;
-    CMatrixLink *pLink = m_firstFreeLink.m_pNext;
+    CMatrixLink* pLink = m_firstFreeLink.m_pNext;
     while (pLink != &m_lastFreeLink)
     {
         count++;
@@ -97,7 +100,7 @@ int32 CMatrixLinkList::GetNumFree()
 int32 CMatrixLinkList::GetNumUsed1()
 {
     int32 count = 0;
-    CMatrixLink *pLink = m_firstLink1.m_pNext;
+    CMatrixLink* pLink = m_firstLink1.m_pNext;
     while (pLink != &m_lastLink1)
     {
         count++;
@@ -109,7 +112,7 @@ int32 CMatrixLinkList::GetNumUsed1()
 int32 CMatrixLinkList::GetNumUsed2()
 {
     int32 count = 0;
-    CMatrixLink *pLink = m_firstLink2.m_pNext;
+    CMatrixLink* pLink = m_firstLink2.m_pNext;
     while (pLink != &m_lastLink2)
     {
         count++;
@@ -120,13 +123,12 @@ int32 CMatrixLinkList::GetNumUsed2()
 
 CMatrixLinkList gMatrixList;
 
-void PrintNumMatrices(char *pChar)
+void PrintNumMatrices(char* pChar)
 {
-    sprintf(pChar, "Free %d, Used %d, Used2 %d", gMatrixList.GetNumFree(), gMatrixList.GetNumUsed1(),
-            gMatrixList.GetNumUsed2());
+    sprintf(pChar, "Free %d, Used %d, Used2 %d", gMatrixList.GetNumFree(), gMatrixList.GetNumUsed1(), gMatrixList.GetNumUsed2());
 }
 
-RwV3d TransformPoint(const CSimpleTransform &t, const RwV3d &v)
+RwV3d TransformPoint(const CSimpleTransform& t, const RwV3d& v)
 {
     RwV3d result;
     float c = CMaths::Cos(t.GetHeading());
@@ -137,7 +139,7 @@ RwV3d TransformPoint(const CSimpleTransform &t, const RwV3d &v)
     return result;
 }
 
-void TransformPoint(RwV3d &result, const CSimpleTransform &t, const RwV3d &v)
+void TransformPoint(RwV3d& result, const CSimpleTransform& t, const RwV3d& v)
 {
     float c = CMaths::Cos(t.GetHeading());
     float s = CMaths::Sin(t.GetHeading());
@@ -146,7 +148,7 @@ void TransformPoint(RwV3d &result, const CSimpleTransform &t, const RwV3d &v)
     result.z = v.z + t.GetTranslate().z;
 }
 
-void TransformPoints(RwV3d *pResult, int32 num, const CSimpleTransform &t, const RwV3d *pSource)
+void TransformPoints(RwV3d* pResult, int32 num, const CSimpleTransform& t, const RwV3d* pSource)
 {
     float c = CMaths::Cos(t.GetHeading());
     float s = CMaths::Sin(t.GetHeading());
@@ -160,7 +162,7 @@ void TransformPoints(RwV3d *pResult, int32 num, const CSimpleTransform &t, const
     }
 }
 
-RwV3d TransformVector(const CSimpleTransform &t, const RwV3d &v)
+RwV3d TransformVector(const CSimpleTransform& t, const RwV3d& v)
 {
     RwV3d result;
     float c = CMaths::Cos(t.GetHeading());
@@ -171,7 +173,7 @@ RwV3d TransformVector(const CSimpleTransform &t, const RwV3d &v)
     return result;
 }
 
-void TransformVector(RwV3d &result, const CSimpleTransform &t, const RwV3d &v)
+void TransformVector(RwV3d& result, const CSimpleTransform& t, const RwV3d& v)
 {
     float c = CMaths::Cos(t.GetHeading());
     float s = CMaths::Sin(t.GetHeading());
@@ -180,7 +182,7 @@ void TransformVector(RwV3d &result, const CSimpleTransform &t, const RwV3d &v)
     result.z = v.z;
 }
 
-void TransformVectors(RwV3d *pResult, int32 num, const CSimpleTransform &t, const RwV3d *pSource)
+void TransformVectors(RwV3d* pResult, int32 num, const CSimpleTransform& t, const RwV3d* pSource)
 {
     float c = CMaths::Cos(t.GetHeading());
     float s = CMaths::Sin(t.GetHeading());
@@ -194,7 +196,7 @@ void TransformVectors(RwV3d *pResult, int32 num, const CSimpleTransform &t, cons
     }
 }
 
-void TransformVectors(RwV3d *pResult, int32 num, const CMatrix &m, const RwV3d *pSource)
+void TransformVectors(RwV3d* pResult, int32 num, const CMatrix& m, const RwV3d* pSource)
 {
     m.CopyToRwMatrix(CGame::m_pWorkingMatrix1);
     RwMatrixUpdate(CGame::m_pWorkingMatrix1);
@@ -206,7 +208,7 @@ void TransformVectors(RwV3d *pResult, int32 num, const CMatrix &m, const RwV3d *
     }
 }
 
-void TransformPoints(RwV3d *pResult, int32 num, const CMatrix &m, const RwV3d *pSource)
+void TransformPoints(RwV3d* pResult, int32 num, const CMatrix& m, const RwV3d* pSource)
 {
     m.CopyToRwMatrix(CGame::m_pWorkingMatrix1);
     RwMatrixUpdate(CGame::m_pWorkingMatrix1);
@@ -218,7 +220,7 @@ void TransformPoints(RwV3d *pResult, int32 num, const CMatrix &m, const RwV3d *p
     }
 }
 
-void CSimpleTransform::UpdateRwMatrix(RwMatrix *pMatrix) const
+void CSimpleTransform::UpdateRwMatrix(RwMatrix* pMatrix) const
 {
     float c = CMaths::Cos(m_heading);
     float s = CMaths::Sin(m_heading);
@@ -237,7 +239,7 @@ void CSimpleTransform::UpdateRwMatrix(RwMatrix *pMatrix) const
     RwMatrixUpdate(pMatrix);
 }
 
-void CSimpleTransform::UpdateMatrix(CMatrix *pMatrix) const
+void CSimpleTransform::UpdateMatrix(CMatrix* pMatrix) const
 {
     pMatrix->SetTranslate(m_translate);
     pMatrix->SetRotateZOnly(m_heading);
@@ -250,7 +252,7 @@ CPlaceable::CPlaceable()
     m_pMat = NULL;
 }
 
-void CSimpleTransform::Invert(const CSimpleTransform &orig)
+void CSimpleTransform::Invert(const CSimpleTransform& orig)
 {
     float c = CMaths::Cos(orig.m_heading);
     float s = CMaths::Sin(orig.m_heading);
@@ -260,7 +262,7 @@ void CSimpleTransform::Invert(const CSimpleTransform &orig)
     m_heading = -orig.m_heading;
 }
 
-void CPlaceable::SetMatrix(const CMatrix &mat)
+void CPlaceable::SetMatrix(const CMatrix& mat)
 {
     if (!m_pMat)
     {
@@ -336,7 +338,7 @@ void CPlaceable::ShutdownMatrixArray()
 // CMatrix(float) (54f050), only when it's defined ahead of the destructor
 void CPlaceable::FreeStaticMatrix()
 {
-    CMatrixLink *pLink = (CMatrixLink *)m_pMat;
+    CMatrixLink* pLink = (CMatrixLink*)m_pMat;
 
     gMatrixList.MoveToList1(pLink);
 }
@@ -354,10 +356,10 @@ void CPlaceable::AllocateStaticMatrix()
 {
     if (m_pMat)
     {
-        gMatrixList.MoveToList2((CMatrixLink *)m_pMat);
+        gMatrixList.MoveToList2((CMatrixLink*)m_pMat);
         return;
     }
-    CMatrixLink *pLink = gMatrixList.AddToList2();
+    CMatrixLink* pLink = gMatrixList.AddToList2();
     if (!pLink)
     {
         pLink = gMatrixList.GetLastInList1()->GetPrevious();
@@ -375,7 +377,7 @@ void CPlaceable::AllocateMatrix()
     if (m_pMat)
         return;
 
-    CMatrixLink *pLink = gMatrixList.AddToList1();
+    CMatrixLink* pLink = gMatrixList.AddToList1();
     if (!pLink)
     {
         pLink = gMatrixList.GetLastInList1()->GetPrevious();
@@ -388,7 +390,7 @@ void CPlaceable::AllocateMatrix()
 
 void CPlaceable::RemoveMatrix()
 {
-    CMatrixLink *pLink = (CMatrixLink *)m_pMat;
+    CMatrixLink* pLink = (CMatrixLink*)m_pMat;
     m_transform = CSimpleTransform(*m_pMat);
     m_pMat = NULL;
     pLink->pPlaceable = NULL;

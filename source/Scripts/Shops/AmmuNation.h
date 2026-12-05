@@ -30,8 +30,8 @@ class CAmmuNation : public CBrain
     float m_ClerkHeading;
 
     // $9540 and $9543
-    CPed *m_pClerk;
-    CObject *m_pGun;
+    CPed* m_pClerk;
+    CObject* m_pGun;
 
     // $9542
     int m_NumItems;
@@ -86,8 +86,8 @@ class CAmmuNation : public CBrain
 
     void SetUpCounter(float OffsetX, float OffsetY, float OffsetZ);
     bool IsClerkDead() const;
-    void PlayClerkAnim(const char *pAnimName, bool bLoop);
-    void UpdateClerkAnimTime(const char *pAnimName);
+    void PlayClerkAnim(const char* pAnimName, bool bLoop);
+    void UpdateClerkAnimTime(const char* pAnimName);
     void ClerkSay(int Phrase);
     void ClearPrints();
     void ReadLoadedShop();
@@ -95,23 +95,23 @@ class CAmmuNation : public CBrain
     void SetPlayerControl(bool bOn);
     void SetMinigameInProgress(bool bOn);
     void DisarmPlayer();
-    CObject *CreateGun();
+    CObject* CreateGun();
     void DeleteGun();
     void PickUpGun();
     void DropGun();
     int CreateMenu(float x, float y, float ColumnSize, int NumColumns, bool bInput);
-    void DeleteMenu(int &Menu, bool &bShown);
+    void DeleteMenu(int& Menu, bool& bShown);
     void DeleteMenus();
 
     // the gosubs
-    void ShowBuyMenu();          // L7252
-    void ResetCounter();         // L7893
-    void CleanUp();              // L8155
-    void SetLiftAnims();         // L8579
-    void SetReturnAnims();       // L9226
-    void BuildCategories();      // L9583
-    void ShowCategoryMenu();     // L10451
-    void ShowItemMenu();         // L10853
+    void ShowBuyMenu();      // L7252
+    void ResetCounter();     // L7893
+    void CleanUp();          // L8155
+    void SetLiftAnims();     // L8579
+    void SetReturnAnims();   // L9226
+    void BuildCategories();  // L9583
+    void ShowCategoryMenu(); // L10451
+    void ShowItemMenu();     // L10853
 
     // L7893 then the shop check: false once the script terminates
     bool ResetAndCheckShop();

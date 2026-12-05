@@ -1,35 +1,36 @@
 #include "PtrList.h"
-#include "Pools.h"
-#include "Camera.h"
-#include "../Vehicles/handlingMgr.h"
 
-void *CPtrNodeSingleLink::operator new(size_t nSize)
+#include "../Vehicles/handlingMgr.h"
+#include "Camera.h"
+#include "Pools.h"
+
+void* CPtrNodeSingleLink::operator new(size_t nSize)
 {
     return CPools::GetPtrNodeSingleLinkPool().New();
 }
 
-void CPtrNodeSingleLink::operator delete(void *pVoid)
+void CPtrNodeSingleLink::operator delete(void* pVoid)
 {
-    CPools::GetPtrNodeSingleLinkPool().Delete((CPtrNodeSingleLink *)pVoid);
+    CPools::GetPtrNodeSingleLinkPool().Delete((CPtrNodeSingleLink*)pVoid);
 }
 
-void *CPtrNodeDoubleLink::operator new(size_t nSize)
+void* CPtrNodeDoubleLink::operator new(size_t nSize)
 {
     return CPools::GetPtrNodeDoubleLinkPool().New();
 }
 
-void CPtrNodeDoubleLink::operator delete(void *pVoid)
+void CPtrNodeDoubleLink::operator delete(void* pVoid)
 {
-    CPools::GetPtrNodeDoubleLinkPool().Delete((CPtrNodeDoubleLink *)pVoid);
+    CPools::GetPtrNodeDoubleLinkPool().Delete((CPtrNodeDoubleLink*)pVoid);
 }
 
 void CPtrListSingleLink::Flush()
 {
-    CPtrNodeSingleLink *pNode = (CPtrNodeSingleLink *)m_pHead;
+    CPtrNodeSingleLink* pNode = (CPtrNodeSingleLink*)m_pHead;
     while (pNode)
     {
-        CPtrNodeSingleLink *pOldNode = pNode;
-        pNode = (CPtrNodeSingleLink *)pNode->GetNextPtr();
+        CPtrNodeSingleLink* pOldNode = pNode;
+        pNode = (CPtrNodeSingleLink*)pNode->GetNextPtr();
         pOldNode->Remove(*this);
         delete pOldNode;
     }
@@ -37,11 +38,11 @@ void CPtrListSingleLink::Flush()
 
 void CPtrListDoubleLink::Flush()
 {
-    CPtrNodeDoubleLink *pNode = (CPtrNodeDoubleLink *)m_pHead;
+    CPtrNodeDoubleLink* pNode = (CPtrNodeDoubleLink*)m_pHead;
     while (pNode)
     {
-        CPtrNodeDoubleLink *pOldNode = pNode;
-        pNode = (CPtrNodeDoubleLink *)pNode->GetNextPtr();
+        CPtrNodeDoubleLink* pOldNode = pNode;
+        pNode = (CPtrNodeDoubleLink*)pNode->GetNextPtr();
         pOldNode->Remove(*this);
         delete pOldNode;
     }
@@ -50,16 +51,16 @@ void CPtrListDoubleLink::Flush()
 Int32 CPtrList::CountElements()
 {
     Int32 Result = 0;
-    CPtrNode *pNode;
+    CPtrNode* pNode;
 
     for (pNode = GetHeadPtr(); pNode; pNode = pNode->GetNextPtr())
         Result++;
     return Result;
 }
 
-bool CPtrList::IsMemberOfList(void *pMember)
+bool CPtrList::IsMemberOfList(void* pMember)
 {
-    CPtrNode *pNode;
+    CPtrNode* pNode;
 
     for (pNode = GetHeadPtr(); pNode; pNode = pNode->GetNextPtr())
     {

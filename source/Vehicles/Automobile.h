@@ -2,11 +2,11 @@
 #pragma once
 
 #include "../Collision/ColPoint.h"
+#include "../Renderer/HierarchyIds.h"
 #include "../Renderer/skidmarks.h"
 #include "DamageMgr.h"
 #include "Vehicle.h"
 #include "door.h"
-#include "../Renderer/HierarchyIds.h"
 
 class CFire;
 class CPtrList;
@@ -38,7 +38,7 @@ static const float BILLS_EXTENSION_LIMIT = 1.0f;
 #define WHEELMATRIX_NO_HOVER_TILT 4
 #define WHEELMATRIX_NO_HOVER_SPRAY 8
 
-RwObject *GetCurrentAtomicObjectCB(RwObject *pObject, void *data);
+RwObject* GetCurrentAtomicObjectCB(RwObject* pObject, void* data);
 
 class CAutomobile : public CVehicle
 {
@@ -55,68 +55,68 @@ public:
         UInt8 bIsMonsterTruck : 1;
     };
 
-    CDamageManager Damage;  // 0x5a0
-    CDoor Door[MAX_DOORS];  // 0x5b8
-    RwFrame *m_aCarNodes[MAX_CAR_NODES];  // 0x648
-    CBouncingPanel BouncingPanels[NUM_BOUNCING_PANELS];  // 0x6ac
-    CDoor ChassisDoor;  // 0x70c
-    CColPoint m_aWheelColPoints[MAX_WHEELS];  // 0x724
-    float m_aWheelRatios[MAX_WHEELS];  // 0x7d4
-    float m_aRatioHistory[MAX_WHEELS];  // 0x7e4
-    float m_aWheelCounts[MAX_WHEELS];  // 0x7f4
-    float fBrakeCount;  // 0x804
-    float m_fEngineRevs;  // 0x808
-    float m_fEngineForce;  // 0x80c
-    eSkidmarkType aWheelSkidmarkType[MAX_WHEELS];  // 0x810
-    bool bWheelBloody[MAX_WHEELS];  // 0x820
-    bool bMoreSkidMarks[MAX_WHEELS];  // 0x824
-    float m_aWheelPitchAngles[MAX_WHEELS];  // 0x828
-    float m_aWheelSuspensionHeights[MAX_WHEELS];  // 0x838
-    float m_aWheelAngularVelocity[MAX_WHEELS];  // 0x848
-    float m_aWheelLongitudinalSlip[MAX_WHEELS];  // 0x858
-    CAutomobileFlags m_nAutomobileFlags;  // 0x868
-    UInt16 nBrakesOn;  // 0x86a
-    UInt16 m_nSuspensionHydraulics;  // 0x86c
-    UInt16 m_nOldSuspensionHydraulics;  // 0x86e
-    UInt32 m_nBusDoorTimer;  // 0x870
-    UInt32 m_nBusDoorStart;  // 0x874
-    float m_fSuspensionLength[MAX_WHEELS];  // 0x878
-    float m_fLineLength[MAX_WHEELS];  // 0x888
-    float m_fHeightAboveRoad;  // 0x898
-    float m_fRearHeightAboveRoad;  // 0x89c
-    float m_fExtraTractionMult;  // 0x8a0
-    float m_fTyreTemp;  // 0x8a4
-    float ZRot;  // 0x8a8
-    float ZRotSpeed;  // 0x8ac
-    float fPrevSpeed;  // 0x8b0
-    CVector m_vecOldMoveSpeed;  // 0x8b4
-    CVector m_vecOldTurnSpeed;  // 0x8c0
-    float DoorRotation[MAX_DOORS];  // 0x8cc
-    float m_BlowUpTimer;  // 0x8e4
-    CPhysical *m_aGroundPhysicalPtrs[MAX_WHEELS];  // 0x8e8
-    CVector m_aGroundOffsets[MAX_WHEELS];  // 0x8f8
-    CEntity *pEntityThatSetUsOnFire;  // 0x928
-    float m_fTransformPosition;  // 0x92c
-    int16 m_nTransformState;  // 0x930
-    float m_fBasePositions[4];  // 0x934
-    float LeftDoorOpenForDriveBys;  // 0x944
-    float RightDoorOpenForDriveBys;  // 0x948
-    float GunOrientation;  // 0x94c
-    float GunElevation;  // 0x950
-    float HeliRequestedOrientation;  // 0x954
-    float PropRotate;  // 0x958
-    float CumulativeDamage;  // 0x95c
-    UInt8 nNoOfContactWheels;  // 0x960
-    UInt8 m_nDriveWheelsOnGround;  // 0x961
-    UInt8 m_nDriveWheelsOnGroundLastFrame;  // 0x962
-    float m_fGasPedalAudioRevs;  // 0x964
+    CDamageManager Damage;                              // 0x5a0
+    CDoor Door[MAX_DOORS];                              // 0x5b8
+    RwFrame* m_aCarNodes[MAX_CAR_NODES];                // 0x648
+    CBouncingPanel BouncingPanels[NUM_BOUNCING_PANELS]; // 0x6ac
+    CDoor ChassisDoor;                                  // 0x70c
+    CColPoint m_aWheelColPoints[MAX_WHEELS];            // 0x724
+    float m_aWheelRatios[MAX_WHEELS];                   // 0x7d4
+    float m_aRatioHistory[MAX_WHEELS];                  // 0x7e4
+    float m_aWheelCounts[MAX_WHEELS];                   // 0x7f4
+    float fBrakeCount;                                  // 0x804
+    float m_fEngineRevs;                                // 0x808
+    float m_fEngineForce;                               // 0x80c
+    eSkidmarkType aWheelSkidmarkType[MAX_WHEELS];       // 0x810
+    bool bWheelBloody[MAX_WHEELS];                      // 0x820
+    bool bMoreSkidMarks[MAX_WHEELS];                    // 0x824
+    float m_aWheelPitchAngles[MAX_WHEELS];              // 0x828
+    float m_aWheelSuspensionHeights[MAX_WHEELS];        // 0x838
+    float m_aWheelAngularVelocity[MAX_WHEELS];          // 0x848
+    float m_aWheelLongitudinalSlip[MAX_WHEELS];         // 0x858
+    CAutomobileFlags m_nAutomobileFlags;                // 0x868
+    UInt16 nBrakesOn;                                   // 0x86a
+    UInt16 m_nSuspensionHydraulics;                     // 0x86c
+    UInt16 m_nOldSuspensionHydraulics;                  // 0x86e
+    UInt32 m_nBusDoorTimer;                             // 0x870
+    UInt32 m_nBusDoorStart;                             // 0x874
+    float m_fSuspensionLength[MAX_WHEELS];              // 0x878
+    float m_fLineLength[MAX_WHEELS];                    // 0x888
+    float m_fHeightAboveRoad;                           // 0x898
+    float m_fRearHeightAboveRoad;                       // 0x89c
+    float m_fExtraTractionMult;                         // 0x8a0
+    float m_fTyreTemp;                                  // 0x8a4
+    float ZRot;                                         // 0x8a8
+    float ZRotSpeed;                                    // 0x8ac
+    float fPrevSpeed;                                   // 0x8b0
+    CVector m_vecOldMoveSpeed;                          // 0x8b4
+    CVector m_vecOldTurnSpeed;                          // 0x8c0
+    float DoorRotation[MAX_DOORS];                      // 0x8cc
+    float m_BlowUpTimer;                                // 0x8e4
+    CPhysical* m_aGroundPhysicalPtrs[MAX_WHEELS];       // 0x8e8
+    CVector m_aGroundOffsets[MAX_WHEELS];               // 0x8f8
+    CEntity* pEntityThatSetUsOnFire;                    // 0x928
+    float m_fTransformPosition;                         // 0x92c
+    int16 m_nTransformState;                            // 0x930
+    float m_fBasePositions[4];                          // 0x934
+    float LeftDoorOpenForDriveBys;                      // 0x944
+    float RightDoorOpenForDriveBys;                     // 0x948
+    float GunOrientation;                               // 0x94c
+    float GunElevation;                                 // 0x950
+    float HeliRequestedOrientation;                     // 0x954
+    float PropRotate;                                   // 0x958
+    float CumulativeDamage;                             // 0x95c
+    UInt8 nNoOfContactWheels;                           // 0x960
+    UInt8 m_nDriveWheelsOnGround;                       // 0x961
+    UInt8 m_nDriveWheelsOnGroundLastFrame;              // 0x962
+    float m_fGasPedalAudioRevs;                         // 0x964
     uint32 m_aWheelState[MAX_WHEELS];
-    FxSystem_c *m_pFxSysNitro1;  // 0x978
-    FxSystem_c *m_pFxSysNitro2;  // 0x97c
-    UInt8 m_HarvesterTimer;  // 0x980
-    uint8 m_statusWhenEngineBlown;  // 0x981
+    FxSystem_c* m_pFxSysNitro1;    // 0x978
+    FxSystem_c* m_pFxSysNitro2;    // 0x97c
+    UInt8 m_HarvesterTimer;        // 0x980
+    uint8 m_statusWhenEngineBlown; // 0x981
 protected:
-    float m_heliDustRatio;  // 0x984
+    float m_heliDustRatio; // 0x984
 public:
     CAutomobile(int, UInt8, UInt8);
     // both override CVehicle's, so their slots don't move
@@ -126,35 +126,41 @@ public:
     virtual void Teleport(CVector NewCoors, Bool8 bClearOrientation);
     virtual void PreRender();
     virtual void Render();
-    virtual int32 ProcessEntityCollision(CEntity *pEntity, CColPoint *aColPoints);
+    virtual int32 ProcessEntityCollision(CEntity* pEntity, CColPoint* aColPoints);
     virtual void ProcessControlCollisionCheck(bool bDoMovement);
     virtual void ProcessControlInputs(uint8 CtrlNum);
-    virtual void GetComponentWorldPosition(int32 component, CVector &posn);
+    virtual void GetComponentWorldPosition(int32 component, CVector& posn);
     virtual bool IsComponentPresent(int32 component) const;
-    virtual int GetNumContactWheels() { return nNoOfContactWheels; }
-    virtual float GetHeightAboveRoad() const { return m_fHeightAboveRoad; }
-    virtual void OpenDoor(CPed *pPed, int32 index, eDoors DoorID, float timeRatio, bool bPlaySoundSample);
+    virtual int GetNumContactWheels()
+    {
+        return nNoOfContactWheels;
+    }
+    virtual float GetHeightAboveRoad() const
+    {
+        return m_fHeightAboveRoad;
+    }
+    virtual void OpenDoor(CPed* pPed, int32 index, eDoors DoorID, float timeRatio, bool bPlaySoundSample);
     virtual float GetDooorAngleOpenRatio(const eDoors DoorId) const;
     virtual float GetDooorAngleOpenRatio(uint32 iDoorIndex) const
     {
         float f = 0.0f;
         switch (iDoorIndex)
         {
-        case CAR_DOOR_LF:
-            f = GetDooorAngleOpenRatio(FRONT_LEFT_DOOR);
-            break;
-        case CAR_DOOR_RF:
-            f = GetDooorAngleOpenRatio(FRONT_RIGHT_DOOR);
-            break;
-        case CAR_DOOR_LR:
-            f = GetDooorAngleOpenRatio(REAR_LEFT_DOOR);
-            break;
-        case CAR_DOOR_RR:
-            f = GetDooorAngleOpenRatio(REAR_RIGHT_DOOR);
-            break;
-        case CAR_WINDSCREEN:
-            f = 0.0f;
-            break;
+            case CAR_DOOR_LF:
+                f = GetDooorAngleOpenRatio(FRONT_LEFT_DOOR);
+                break;
+            case CAR_DOOR_RF:
+                f = GetDooorAngleOpenRatio(FRONT_RIGHT_DOOR);
+                break;
+            case CAR_DOOR_LR:
+                f = GetDooorAngleOpenRatio(REAR_LEFT_DOOR);
+                break;
+            case CAR_DOOR_RR:
+                f = GetDooorAngleOpenRatio(REAR_RIGHT_DOOR);
+                break;
+            case CAR_WINDSCREEN:
+                f = 0.0f;
+                break;
         }
         return f;
     }
@@ -165,21 +171,21 @@ public:
         bool b = false;
         switch (iDoorIndex)
         {
-        case CAR_DOOR_LF:
-            b = IsDoorReady(FRONT_LEFT_DOOR);
-            break;
-        case CAR_DOOR_RF:
-            b = IsDoorReady(FRONT_RIGHT_DOOR);
-            break;
-        case CAR_DOOR_LR:
-            b = IsDoorReady(REAR_LEFT_DOOR);
-            break;
-        case CAR_DOOR_RR:
-            b = IsDoorReady(REAR_RIGHT_DOOR);
-            break;
-        case CAR_WINDSCREEN:
-            b = true;
-            break;
+            case CAR_DOOR_LF:
+                b = IsDoorReady(FRONT_LEFT_DOOR);
+                break;
+            case CAR_DOOR_RF:
+                b = IsDoorReady(FRONT_RIGHT_DOOR);
+                break;
+            case CAR_DOOR_LR:
+                b = IsDoorReady(REAR_LEFT_DOOR);
+                break;
+            case CAR_DOOR_RR:
+                b = IsDoorReady(REAR_RIGHT_DOOR);
+                break;
+            case CAR_WINDSCREEN:
+                b = true;
+                break;
         }
         return b;
     }
@@ -189,21 +195,21 @@ public:
         bool b = false;
         switch (iDoorIndex)
         {
-        case CAR_DOOR_LF:
-            b = IsDoorFullyOpen(FRONT_LEFT_DOOR);
-            break;
-        case CAR_DOOR_RF:
-            b = IsDoorFullyOpen(FRONT_RIGHT_DOOR);
-            break;
-        case CAR_DOOR_LR:
-            b = IsDoorFullyOpen(REAR_LEFT_DOOR);
-            break;
-        case CAR_DOOR_RR:
-            b = IsDoorFullyOpen(REAR_RIGHT_DOOR);
-            break;
-        case CAR_WINDSCREEN:
-            b = false;
-            break;
+            case CAR_DOOR_LF:
+                b = IsDoorFullyOpen(FRONT_LEFT_DOOR);
+                break;
+            case CAR_DOOR_RF:
+                b = IsDoorFullyOpen(FRONT_RIGHT_DOOR);
+                break;
+            case CAR_DOOR_LR:
+                b = IsDoorFullyOpen(REAR_LEFT_DOOR);
+                break;
+            case CAR_DOOR_RR:
+                b = IsDoorFullyOpen(REAR_RIGHT_DOOR);
+                break;
+            case CAR_WINDSCREEN:
+                b = false;
+                break;
         }
         return b;
     }
@@ -213,21 +219,21 @@ public:
         bool b = false;
         switch (iDoorIndex)
         {
-        case CAR_DOOR_LF:
-            b = IsDoorClosed(FRONT_LEFT_DOOR);
-            break;
-        case CAR_DOOR_RF:
-            b = IsDoorClosed(FRONT_RIGHT_DOOR);
-            break;
-        case CAR_DOOR_LR:
-            b = IsDoorClosed(REAR_LEFT_DOOR);
-            break;
-        case CAR_DOOR_RR:
-            b = IsDoorClosed(REAR_RIGHT_DOOR);
-            break;
-        case CAR_WINDSCREEN:
-            b = false;
-            break;
+            case CAR_DOOR_LF:
+                b = IsDoorClosed(FRONT_LEFT_DOOR);
+                break;
+            case CAR_DOOR_RF:
+                b = IsDoorClosed(FRONT_RIGHT_DOOR);
+                break;
+            case CAR_DOOR_LR:
+                b = IsDoorClosed(REAR_LEFT_DOOR);
+                break;
+            case CAR_DOOR_RR:
+                b = IsDoorClosed(REAR_RIGHT_DOOR);
+                break;
+            case CAR_WINDSCREEN:
+                b = false;
+                break;
         }
         return b;
     }
@@ -238,61 +244,58 @@ public:
         bool b = false;
         switch (iDoorIndex)
         {
-        case CAR_DOOR_LF:
-            b = IsDoorMissing(FRONT_LEFT_DOOR);
-            break;
-        case CAR_DOOR_RF:
-            b = IsDoorMissing(FRONT_RIGHT_DOOR);
-            break;
-        case CAR_DOOR_LR:
-            b = IsDoorMissing(REAR_LEFT_DOOR);
-            break;
-        case CAR_DOOR_RR:
-            b = IsDoorMissing(REAR_RIGHT_DOOR);
-            break;
-        case CAR_WINDSCREEN:
-            b = true;
-            break;
+            case CAR_DOOR_LF:
+                b = IsDoorMissing(FRONT_LEFT_DOOR);
+                break;
+            case CAR_DOOR_RF:
+                b = IsDoorMissing(FRONT_RIGHT_DOOR);
+                break;
+            case CAR_DOOR_LR:
+                b = IsDoorMissing(REAR_LEFT_DOOR);
+                break;
+            case CAR_DOOR_RR:
+                b = IsDoorMissing(REAR_RIGHT_DOOR);
+                break;
+            case CAR_WINDSCREEN:
+                b = true;
+                break;
         }
         return b;
     }
     virtual bool IsOpenTopCar() const;
-    virtual void RemoveRefsToVehicle(CEntity *pEntity);
-    virtual void BlowUpCar(CEntity *pCulprit, Bool8 bInACutscene);
-    virtual void BlowUpCarCutSceneNoExtras(bool bDontShakeCam, bool bDontSpawnStuff, bool bNoExplosion,
-                                           bool bMakeSound);
-    virtual bool SetUpWheelColModel(CColModel *pColModel);
+    virtual void RemoveRefsToVehicle(CEntity* pEntity);
+    virtual void BlowUpCar(CEntity* pCulprit, Bool8 bInACutscene);
+    virtual void BlowUpCarCutSceneNoExtras(bool bDontShakeCam, bool bDontSpawnStuff, bool bNoExplosion, bool bMakeSound);
+    virtual bool SetUpWheelColModel(CColModel* pColModel);
     virtual bool BurstTyre(uint8 nWheelPieceType, bool bApplyForce);
-    virtual bool IsRoomForPedToLeaveCar(uint32 nDoor, CVector *pvecCarJackOffset);
+    virtual bool IsRoomForPedToLeaveCar(uint32 nDoor, CVector* pvecCarJackOffset);
     virtual void SetupSuspensionLines();
-    virtual CVector AddMovingCollisionSpeed(CVector &vecOffset);
+    virtual CVector AddMovingCollisionSpeed(CVector& vecOffset);
     virtual void Fix();
     virtual void SetupDamageAfterLoad();
     virtual void DoBurstAndSoftGroundRatios();
     virtual void PlayCarHorn();
-    virtual void VehicleDamage(float fImpulse, uint16 nPieceType, CEntity *pDamageEntity, CVector *pVecDamagePos,
-                               CVector *pVecDamageNormal, eWeaponType weaponType);
-    virtual bool GetTowHitchPos(CVector &vecResult, bool bGenericPosOk, CVehicle *pVeh);
-    virtual bool GetTowBarPos(CVector &vecResult, bool bGenericPosOk, CVehicle *pVeh);
-    virtual bool SetTowLink(CVehicle *pTractor, bool bWarpPosition);
+    virtual void VehicleDamage(float fImpulse, uint16 nPieceType, CEntity* pDamageEntity, CVector* pVecDamagePos, CVector* pVecDamageNormal, eWeaponType weaponType);
+    virtual bool GetTowHitchPos(CVector& vecResult, bool bGenericPosOk, CVehicle* pVeh);
+    virtual bool GetTowBarPos(CVector& vecResult, bool bGenericPosOk, CVehicle* pVeh);
+    virtual bool SetTowLink(CVehicle* pTractor, bool bWarpPosition);
     virtual bool BreakTowLink();
     virtual float FindWheelWidth(bool bRear);
-    virtual bool ProcessAI(uint32 &nProcContFlags);
+    virtual bool ProcessAI(uint32& nProcContFlags);
     virtual void ResetSuspension();
     virtual void ProcessFlyingCarStuff();
     virtual void DoHoverSuspensionRatios();
     virtual void ProcessSuspension();
     void PlaceOnRoadProperly();
-    void ProcessCarWheelPair(int32 nWheel1, int32 nWheel2, float fSteerAngle, CVector *aWheelSpeeds,
-                             CVector *aWheelOffsets, float fAdhesiveScalar, float fDriveForce, float fFrictionForce,
-                             bool bFrontWheels);
+    void ProcessCarWheelPair(int32 nWheel1, int32 nWheel2, float fSteerAngle, CVector* aWheelSpeeds, CVector* aWheelOffsets, float fAdhesiveScalar, float fDriveForce,
+                             float fFrictionForce, bool bFrontWheels);
     void FixTyre(eWheels tyre);
     void FixDoor(int32 index, eDoors iDoor);
     void FixPanel(int32 index, ePanels iPanel);
     void SetDoorDamage(eDoors DoorID, bool bDontSpawnStuff);
     void SetBumperDamage(ePanels PanelID, bool bDontSpawnStuff);
     void SetPanelDamage(ePanels PanelID, bool bDontSpawnStuff);
-    void FireTruckControl(CFire *pFire);
+    void FireTruckControl(CFire* pFire);
     void UpdateWheelMatrix(int32 nWheelIndex, int32 nOptionFlags);
     void DoHeliDustEffect(float power, float radiusMult);
     void HydraulicControl();
@@ -301,7 +304,7 @@ public:
     void TankControl();
     void ProcessHarvester();
     void ProcessCarOnFireAndExplode(bool8 forceExplode);
-    void dmgDrawCarCollidingParticles(const CVector &DamagePosition, float fImpulse, eWeaponType weaponType);
+    void dmgDrawCarCollidingParticles(const CVector& DamagePosition, float fImpulse, eWeaponType weaponType);
     static Bool8 m_sAllTaxiLights;
     static CVector vecHunterGunPos;
     void SetupModelNodes();
@@ -309,17 +312,15 @@ public:
     {
         return m_fRearHeightAboveRoad;
     }
-    void TellHeliToGoToCoors(float TargetX, float TargetY, float TargetZ, float MinHeightAboveTerrain,
-                             float LowestFlightHeight);
-    void TellPlaneToGoToCoors(float TargetX, float TargetY, float TargetZ, float MinHeightAboveTerrain,
-                              float LowestFlightHeight);
+    void TellHeliToGoToCoors(float TargetX, float TargetY, float TargetZ, float MinHeightAboveTerrain, float LowestFlightHeight);
+    void TellPlaneToGoToCoors(float TargetX, float TargetY, float TargetZ, float MinHeightAboveTerrain, float LowestFlightHeight);
     void SetHeliOrientation(float Orientation);
     void ClearHeliOrientation();
     void HideAllComps();
     void ShowAllComps();
     void ReduceHornCounter();
-    void CustomCarPlate_BeforeRenderingStart(CVehicleModelInfo *pModelInfo);
-    void CustomCarPlate_AfterRenderingStop(CVehicleModelInfo *pModelInfo);
+    void CustomCarPlate_BeforeRenderingStart(CVehicleModelInfo* pModelInfo);
+    void CustomCarPlate_AfterRenderingStop(CVehicleModelInfo* pModelInfo);
     Bool8 GetAllWheelsOffGround() const;
     void DebugCode();
     void SetTaxiLight(bool State);
@@ -328,9 +329,9 @@ public:
     void PopBootUsingPhysics();
     void CloseAllDoors();
     void ProcessSwingingDoor(int32 index, eDoors DoorID);
-    void DoSoftGroundResistance(uint32 &nProcContFlags);
+    void DoSoftGroundResistance(uint32& nProcContFlags);
     bool16 RcbanditCheckHitWheels() const;
-    bool16 RcbanditCheck1CarWheels(CPtrList &list) const;
+    bool16 RcbanditCheck1CarWheels(CPtrList& list) const;
     void SetRandomDamage(bool bLotsOfDamage);
     void SetTotalDamage(bool bRemoveStuff);
     void PopBoot();
@@ -340,8 +341,8 @@ public:
     void NitrousControl(int8 nGiveBoosts);
     void DoNitroEffect(float keyframeTime);
     void TowTruckControl();
-    CPhysical *SpawnFlyingComponent(int32 index, uint32 type);
-    CPhysical *RemoveBonnetInPedCollision();
+    CPhysical* SpawnFlyingComponent(int32 index, uint32 type);
+    CPhysical* RemoveBonnetInPedCollision();
     void PopDoor(int32 index, eDoors iDoor, bool bSpawnStuff);
     void PopPanel(int32 index, ePanels iPanel, bool bSpawnStuff);
     void ScanForCrimes();
@@ -349,7 +350,7 @@ public:
     void PlayHornIfNecessary();
     bool HasCarStoppedBecauseOfLight() const;
     void SetBusDoorTimer(uint32 nTime, uint8 nStatus);
-    CPed *KnockPedOutCar(eWeaponType nHitType, uint16 nDoor, CPed *pPed);
+    CPed* KnockPedOutCar(eWeaponType nHitType, uint16 nDoor, CPed* pPed);
     float GetCarRoll();
     float GetCarPitch();
     bool8 IsInAir();

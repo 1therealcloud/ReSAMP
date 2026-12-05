@@ -1,6 +1,6 @@
 #include "Quaternion.h"
 
-void CQuaternion::Get(RwMatrix *pmat) const
+void CQuaternion::Get(RwMatrix* pmat) const
 {
     float x2 = x + x, y2 = y + y, z2 = z + z;
     float xx = x * x2, xy = x * y2, xz = x * z2;
@@ -17,7 +17,7 @@ void CQuaternion::Get(RwMatrix *pmat) const
     pmat->at.z = 1.0f - (xx + yy);
 }
 
-void CQuaternion::Get(float *pax, float *pay, float *paz) const
+void CQuaternion::Get(float* pax, float* pay, float* paz) const
 {
     RwMatrix mat;
     Get(&mat);
@@ -37,7 +37,7 @@ void CQuaternion::Get(float *pax, float *pay, float *paz) const
         *pay += TWOPI;
 }
 
-void CQuaternion::Get(RwV3d *pVec, float *fRotation) const
+void CQuaternion::Get(RwV3d* pVec, float* fRotation) const
 {
     *fRotation = CMaths::ACos(2.0f * w);
     float fOOSinRotation = 1.0f / CMaths::Sin(*fRotation);
@@ -46,7 +46,7 @@ void CQuaternion::Get(RwV3d *pVec, float *fRotation) const
     pVec->z = z * fOOSinRotation;
 }
 
-void CQuaternion::Multiply(const CQuaternion &quat1, const CQuaternion &quat2)
+void CQuaternion::Multiply(const CQuaternion& quat1, const CQuaternion& quat2)
 {
     x = quat1.y * quat2.z - quat2.y * quat1.z;
     y = quat1.z * quat2.x - quat2.z * quat1.x;
@@ -57,8 +57,7 @@ void CQuaternion::Multiply(const CQuaternion &quat1, const CQuaternion &quat2)
     w = quat1.w * quat2.w - (quat1.x * quat2.x + quat1.y * quat2.y + quat1.z * quat2.z);
 }
 
-void CQuaternion::Slerp(const CQuaternion &quatStart, const CQuaternion &quatEnd, float fTheta, float fOOSinTheta,
-                        float fInterpValue)
+void CQuaternion::Slerp(const CQuaternion& quatStart, const CQuaternion& quatEnd, float fTheta, float fOOSinTheta, float fInterpValue)
 {
     // fBeta weighs quatStart and fAlpha quatEnd: libGTASA's location lists have fAlpha in d0, the value that multiplies
     // quatEnd, and fBeta in d1, which multiplies quatStart; its rows 269, 274 and 278 put a five-letter name first
@@ -86,7 +85,7 @@ void CQuaternion::Slerp(const CQuaternion &quatStart, const CQuaternion &quatEnd
     }
 }
 
-void CQuaternion::Set(const RwMatrix &mat)
+void CQuaternion::Set(const RwMatrix& mat)
 {
     // libGTASA's DWARF: t (9) then rs (10), declared before the first test; each test assigns t on its row (12, 23, 34:
     // the third's operators sit at -mat.right.x + mat.up.y's columns), as an r15c splice of this form shows
@@ -152,7 +151,7 @@ void CQuaternion::Set(float ax, float ay, float az)
     z = cz * cxsy - sz * sxcy;
 }
 
-void CQuaternion::Set(RwV3d *pVec, float fRotation)
+void CQuaternion::Set(RwV3d* pVec, float fRotation)
 {
     float fCosRotation = CMaths::Cos(fRotation * 0.5f);
     float fSinRotation = CMaths::Sin(fRotation * 0.5f);
@@ -163,7 +162,7 @@ void CQuaternion::Set(RwV3d *pVec, float fRotation)
     w = fCosRotation;
 }
 
-void CQuaternion::Slerp(const CQuaternion &quatStart, const CQuaternion &quatEnd, float fInterpValue)
+void CQuaternion::Slerp(const CQuaternion& quatStart, const CQuaternion& quatEnd, float fInterpValue)
 {
     float fTheta, fOOSinTheta;
     InitSlerp(quatStart, quatEnd, &fTheta, &fOOSinTheta);

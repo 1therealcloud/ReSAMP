@@ -1,4 +1,5 @@
 #include <rwcore.h>
+
 #include <string.h>
 
 #define rwID_NODENAMEPLUGIN 0x0253F2FE
@@ -8,11 +9,11 @@
 
 static RwInt32 gPluginOffset;
 
-static void *NodeNameConstructor(void *frame, RwInt32 offset, RwInt32 size)
+static void* NodeNameConstructor(void* frame, RwInt32 offset, RwInt32 size)
 {
     if (gPluginOffset > 0)
     {
-        char *pExtData = (char *)frame + gPluginOffset;
+        char* pExtData = (char*)frame + gPluginOffset;
 
         pExtData[0] = '\0';
     }
@@ -20,29 +21,29 @@ static void *NodeNameConstructor(void *frame, RwInt32 offset, RwInt32 size)
     return frame;
 }
 
-static void *NodeNameDestructor(void *frame, RwInt32 offset, RwInt32 size)
+static void* NodeNameDestructor(void* frame, RwInt32 offset, RwInt32 size)
 {
     return frame;
 }
 
-static void *NodeNameCopy(void *pDst, const void *pSrc, RwInt32 offset, RwInt32 size)
+static void* NodeNameCopy(void* pDst, const void* pSrc, RwInt32 offset, RwInt32 size)
 {
-    strncpy((char *)pDst + gPluginOffset, (const char *)pSrc + gPluginOffset, NODE_NAME_SIZE - 1);
+    strncpy((char*)pDst + gPluginOffset, (const char*)pSrc + gPluginOffset, NODE_NAME_SIZE - 1);
     return pDst;
 }
 
-static RwStream *NodeNameStreamWrite(RwStream *pStream, RwInt32 len, const void *pData, RwInt32 offset, RwInt32 size)
+static RwStream* NodeNameStreamWrite(RwStream* pStream, RwInt32 len, const void* pData, RwInt32 offset, RwInt32 size)
 {
-    char *pExtData = (char *)pData + gPluginOffset;
+    char* pExtData = (char*)pData + gPluginOffset;
 
     RwStreamWrite(pStream, pExtData, len);
 
     return pStream;
 }
 
-static RwStream *NodeNameStreamRead(RwStream *pStream, RwInt32 len, void *pData, RwInt32 offset, RwInt32 size)
+static RwStream* NodeNameStreamRead(RwStream* pStream, RwInt32 len, void* pData, RwInt32 offset, RwInt32 size)
 {
-    char *pExtData = (char *)pData + gPluginOffset;
+    char* pExtData = (char*)pData + gPluginOffset;
 
     RwStreamRead(pStream, pExtData, len);
 
@@ -51,9 +52,9 @@ static RwStream *NodeNameStreamRead(RwStream *pStream, RwInt32 len, void *pData,
     return pStream;
 }
 
-static RwInt32 NodeNameStreamGetSize(const void *pData, RwInt32 offset, RwInt32 size)
+static RwInt32 NodeNameStreamGetSize(const void* pData, RwInt32 offset, RwInt32 size)
 {
-    char *pExtData = (char *)pData + gPluginOffset;
+    char* pExtData = (char*)pData + gPluginOffset;
 
     if (pExtData)
     {
@@ -65,17 +66,16 @@ static RwInt32 NodeNameStreamGetSize(const void *pData, RwInt32 offset, RwInt32 
 
 RwBool NodeNamePluginAttach()
 {
-    gPluginOffset = RwFrameRegisterPlugin(NODE_NAME_SIZE, rwID_NODENAMEPLUGIN, NodeNameConstructor, NodeNameDestructor,
-                                          NodeNameCopy);
+    gPluginOffset = RwFrameRegisterPlugin(NODE_NAME_SIZE, rwID_NODENAMEPLUGIN, NodeNameConstructor, NodeNameDestructor, NodeNameCopy);
 
     RwFrameRegisterPluginStream(rwID_NODENAMEPLUGIN, NodeNameStreamRead, NodeNameStreamWrite, NodeNameStreamGetSize);
 
     return gPluginOffset != -1;
 }
 
-void SetFrameNodeName(RwFrame *pFrame, const char *pName)
+void SetFrameNodeName(RwFrame* pFrame, const char* pName)
 {
-    char *pExtData = (char *)pFrame + gPluginOffset;
+    char* pExtData = (char*)pFrame + gPluginOffset;
 
     if (gPluginOffset > 0)
     {
@@ -84,9 +84,9 @@ void SetFrameNodeName(RwFrame *pFrame, const char *pName)
     }
 }
 
-const char *GetFrameNodeName(RwFrame *pFrame)
+const char* GetFrameNodeName(RwFrame* pFrame)
 {
-    char *pExtData = RWPLUGINOFFSET(char, pFrame, gPluginOffset);
+    char* pExtData = RWPLUGINOFFSET(char, pFrame, gPluginOffset);
 
     if (gPluginOffset > 0)
         return pExtData;

@@ -1,20 +1,20 @@
 // PC only: the Ogg Vorbis decoder, for the radio's streams and the user's tracks, through vorbisfile. Android has
 // CAEMP3Decoder in its place. Written from the asm.
-#include "AEDataStream.h"
 #include "AEVorbisDecoder.h"
+
+#include "AEDataStream.h"
 
 // PC only, so the original's layout is the evidence for this place: its constructor (5026b0) comes out after every
 // other function and `??_G` (502700) right after it, so the constructor was defined first, making the vtable's first
 // store, and waited on the four callbacks it takes the addresses of, defined after it
 // (docs/symptoms/2026-11-28-0533-cpx-a-g-that-waits-*)
-size_t vorbisReadCB(void *ptr, size_t size, size_t nmemb, void *datasource);
-int vorbisSeekCB(void *datasource, ogg_int64_t offset, int whence);
-int vorbisCloseCB(void *datasource);
-long vorbisTellCB(void *datasource);
+size_t vorbisReadCB(void* ptr, size_t size, size_t nmemb, void* datasource);
+int vorbisSeekCB(void* datasource, ogg_int64_t offset, int whence);
+int vorbisCloseCB(void* datasource);
+long vorbisTellCB(void* datasource);
 
-CAEVorbisDecoder::CAEVorbisDecoder(CAEDataStream *dataStream, bool bStream)
-    : CAEStreamingDecoder(dataStream), m_bInitialised(false), m_bCheckLength(bStream), m_pDataStream(dataStream),
-      m_pInfo(NULL)
+CAEVorbisDecoder::CAEVorbisDecoder(CAEDataStream* dataStream, bool bStream) :
+    CAEStreamingDecoder(dataStream), m_bInitialised(false), m_bCheckLength(bStream), m_pDataStream(dataStream), m_pInfo(NULL)
 {
     m_pOggFile = NULL;
     m_Callbacks.read_func = vorbisReadCB;
@@ -37,14 +37,14 @@ int CAEVorbisDecoder::GetStreamID()
     return m_pDataStream->m_ID;
 }
 
-long CAEVorbisDecoder::FillBuffer(void *pBuffer, unsigned long size)
+long CAEVorbisDecoder::FillBuffer(void* pBuffer, unsigned long size)
 {
     int bitstream = -1;
     unsigned long total = 0;
 
     while (total < size)
     {
-        long read = ov_read(m_pOggFile, (char *)pBuffer + total, size - total, 0, 2, 1, &bitstream);
+        long read = ov_read(m_pOggFile, (char*)pBuffer + total, size - total, 0, 2, 1, &bitstream);
 
         if (read <= 0)
             break;
@@ -82,34 +82,34 @@ long CAEVorbisDecoder::GetSampleRate()
     return -1;
 }
 
-size_t vorbisReadCB(void *ptr, size_t size, size_t nmemb, void *datasource)
+size_t vorbisReadCB(void* ptr, size_t size, size_t nmemb, void* datasource)
 {
     if (!datasource)
         return 0;
-    return ((CAEDataStream *)datasource)->FillBuffer(ptr, size * nmemb) / size;
+    return ((CAEDataStream*)datasource)->FillBuffer(ptr, size * nmemb) / size;
 }
 
-int vorbisSeekCB(void *datasource, ogg_int64_t offset, int whence)
+int vorbisSeekCB(void* datasource, ogg_int64_t offset, int whence)
 {
     if (!datasource)
         return -1;
-    return ((CAEDataStream *)datasource)->Seek((long)offset, whence);
+    return ((CAEDataStream*)datasource)->Seek((long)offset, whence);
 }
 
 #pragma warning(disable : 4715)
 // the original returns nothing after the close: its result is what Close leaves in eax
-int vorbisCloseCB(void *datasource)
+int vorbisCloseCB(void* datasource)
 {
     if (!datasource)
         return -1;
-    ((CAEDataStream *)datasource)->Close();
+    ((CAEDataStream*)datasource)->Close();
 }
 
-long vorbisTellCB(void *datasource)
+long vorbisTellCB(void* datasource)
 {
     if (!datasource)
         return -1;
-    return ((CAEDataStream *)datasource)->GetCurrentPosition();
+    return ((CAEDataStream*)datasource)->GetCurrentPosition();
 }
 
 long CAEVorbisDecoder::GetStreamLengthMs()

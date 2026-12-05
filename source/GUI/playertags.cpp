@@ -1,48 +1,37 @@
 #include "playertags.h"
-#include "cmdprocs.h"
-#include "DXUT/fontrender.h"
-#include "DXUT/guibase.h"
-#include "deathwindow.h"
-#include "netapi.h"
+
+#include "../Animation/AnimManagerData.h"
 #include "../Core/Camera.h"
 #include "../Core/World.h"
 #include "../Core/player.h"
 #include "../Peds/PlayerPed.h"
-#include "../Animation/AnimManagerData.h"
+#include "DXUT/fontrender.h"
+#include "DXUT/guibase.h"
+#include "cmdprocs.h"
+#include "deathwindow.h"
+#include "netapi.h"
 
 #include <stdio.h>
 
-CPlayerTags *pPlayerTags;
+CPlayerTags* pPlayerTags;
 
 static const float s_distanceHeight = 0.0475f;
 static const float s_heightLift = 0.2f;
 static const float s_fillScale = 0.38461539f;
 
-CPlayerTags::CPlayerTags()
-{
-}
+CPlayerTags::CPlayerTags() {}
 
-CPlayerTags::~CPlayerTags()
-{
-}
+CPlayerTags::~CPlayerTags() {}
 
-void CPlayerTags::BeginHealthBar()
-{
-}
+void CPlayerTags::BeginHealthBar() {}
 
-void CPlayerTags::EndHealthBar()
-{
-}
+void CPlayerTags::EndHealthBar() {}
 
-void CPlayerTags::BeginLabel()
-{
-}
+void CPlayerTags::BeginLabel() {}
 
-void CPlayerTags::EndLabel()
-{
-}
+void CPlayerTags::EndLabel() {}
 
-static bool ProjectTag(const CVector *position, float distance, float *x, float *y)
+static bool ProjectTag(const CVector* position, float distance, float* x, float* y)
 {
     RwV3d point = {position->x, position->y, position->z + distance * s_distanceHeight + s_heightLift};
     float sx, sy;
@@ -53,7 +42,7 @@ static bool ProjectTag(const CVector *position, float distance, float *x, float 
     return true;
 }
 
-void CPlayerTags::DrawHealthBar(const CVector *position, float health, float armour, float distance)
+void CPlayerTags::DrawHealthBar(const CVector* position, float health, float armour, float distance)
 {
     float x, y;
     if (!ProjectTag(position, distance, &x, &y))
@@ -76,8 +65,7 @@ void CPlayerTags::DrawHealthBar(const CVector *position, float health, float arm
     }
 }
 
-void CPlayerTags::DrawLabel(const CVector *position, const char *text, DWORD color, float distance, BYTE drawStatus,
-                            int status)
+void CPlayerTags::DrawLabel(const CVector* position, const char* text, DWORD color, float distance, BYTE drawStatus, int status)
 {
     float x, y;
     if (!ProjectTag(position, distance, &x, &y))
@@ -109,21 +97,22 @@ void CPlayerTags::DrawLabel(const CVector *position, const char *text, DWORD col
 }
 
 // shared walk over visible remote players
-template <typename F> static void ForEachTaggedPlayer(F draw)
+template <typename F>
+static void ForEachTaggedPlayer(F draw)
 {
     if (!pNetGame || !pNetGame->GetSettings()->bShowNameTags || !pPlayerTags)
         return;
-    CPlayerPool *players = pNetGame->GetPlayerPool();
+    CPlayerPool* players = pNetGame->GetPlayerPool();
     if (!players || !FindPlayerPed())
         return;
     CVector camera = TheCamera.GetPosition();
     float drawDistance = pNetGame->GetSettings()->fNameTagDrawDistance;
     for (int id = 0; id <= players->GetLastPlayerId() && id < MAX_PLAYERS; id++)
     {
-        CRemotePlayer *remote = players->GetSlotState((WORD)id) ? players->GetAt((WORD)id) : nullptr;
+        CRemotePlayer* remote = players->GetSlotState((WORD)id) ? players->GetAt((WORD)id) : nullptr;
         if (!remote)
             continue;
-        CPed *ped = (CPed *)remote->GetPlayerPed();
+        CPed* ped = (CPed*)remote->GetPlayerPed();
         if (!ped || !remote->GetState())
             continue;
         float distance = (ped->GetPosition() - camera).Magnitude();
@@ -141,7 +130,7 @@ template <typename F> static void ForEachTaggedPlayer(F draw)
 void ClientDrawPlayerTags()
 {
     pPlayerTags->BeginHealthBar();
-    ForEachTaggedPlayer([](int, CPlayerPool *, CRemotePlayer *remote, const CVector &position, float distance) {
+    ForEachTaggedPlayer([](int, CPlayerPool*, CRemotePlayer* remote, const CVector& position, float distance) {
         pPlayerTags->DrawHealthBar(&position, remote->GetReportedHealth(), remote->GetReportedArmour(), distance);
     });
     pPlayerTags->EndHealthBar();
@@ -150,11 +139,10 @@ void ClientDrawPlayerTags()
 void ClientDrawLabels()
 {
     pPlayerTags->BeginLabel();
-    ForEachTaggedPlayer([](int id, CPlayerPool *players, CRemotePlayer *remote, const CVector &position, float distance) {
+    ForEachTaggedPlayer([](int id, CPlayerPool* players, CRemotePlayer* remote, const CVector& position, float distance) {
         char name[64];
         sprintf_s(name, "%s (%d)", players->GetPlayerName((WORD)id), id);
-        pPlayerTags->DrawLabel(&position, name, remote->GetPlayerColorAsARGB(), distance, pNetGame->ShowNameTagStatus(),
-                               remote->IsPaused() ? 2 : 0);
+        pPlayerTags->DrawLabel(&position, name, remote->GetPlayerColorAsARGB(), distance, pNetGame->ShowNameTagStatus(), remote->IsPaused() ? 2 : 0);
     });
     pPlayerTags->EndLabel();
 }

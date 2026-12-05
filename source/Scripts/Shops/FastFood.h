@@ -56,7 +56,7 @@ class CFastFood : public CBrain
     bool m_bTerminated;
 
     // the wait loops' parameters: the anim whose time is read, the timer, the button and the locate
-    const char *m_pWaitAnim;
+    const char* m_pWaitAnim;
     UInt32 m_WaitStart;
     UInt32 m_WaitTime;
     int m_WaitButton;
@@ -73,10 +73,10 @@ class CFastFood : public CBrain
     // $10046
     int m_Stage;
     // $10032 and $10033
-    CPed *m_pKeeper;
+    CPed* m_pKeeper;
     bool m_bKeeperCreated;
     // $10037, the item on the tray
-    CObject *m_pItem;
+    CObject* m_pItem;
     // $10036, $10042, $45, $10034 and s$10039
     int32 m_NumItems;
     int32 m_ItemIndex;
@@ -98,7 +98,7 @@ class CFastFood : public CBrain
     float m_fAnimTime;
     // $10056 and $10048
     int m_VomitStage;
-    FxSystem_c *m_pPuke;
+    FxSystem_c* m_pPuke;
     // $10054
     int32 m_StoredHealth;
     // $10061-$10064
@@ -109,7 +109,7 @@ class CFastFood : public CBrain
     CVector m_MenuCamPos, m_MenuCamLook, m_VomitCamPos, m_VomitCamLook;
     CVector m_CounterPos, m_TrayPos, m_PlayerPos;
 
-    static CFastFood *ms_pBrain;
+    static CFastFood* ms_pBrain;
     // INTMAN's 0@ for the fast food shops and $1251
     static bool ms_bInShop;
     static int32 ms_ShopArea;
@@ -117,12 +117,12 @@ class CFastFood : public CBrain
     bool IsPlayerPlaying() const;
     bool IsKeeperDead() const;
     bool ShopChanged() const;
-    bool IsShop(const char *pName) const;
+    bool IsShop(const char* pName) const;
     bool IsButtonPressed(int Button) const;
     bool IsPlayerAtCounter(bool bStopped, bool bSphere);
 
-    void PlayKeeperAnim(const char *pAnim, float fBlendDelta, bool bLoop, bool bHold);
-    void ReadAnimTime(CPed *pPed, const char *pAnim);
+    void PlayKeeperAnim(const char* pAnim, float fBlendDelta, bool bLoop, bool bHold);
+    void ReadAnimTime(CPed* pPed, const char* pAnim);
     void KeeperSay(int Context);
     void CreateItem();
     void DeleteItem();
@@ -139,8 +139,8 @@ class CFastFood : public CBrain
     bool Abort();
 
     bool Wait(int Step);
-    bool WaitAnim(const char *pAnim, int Next);
-    bool WaitTime(UInt32 Time, int Next, const char *pAnim = NULL);
+    bool WaitAnim(const char* pAnim, int Next);
+    bool WaitTime(UInt32 Time, int Next, const char* pAnim = NULL);
     bool EndLoop();
     bool MissionFade();
 

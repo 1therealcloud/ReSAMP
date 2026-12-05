@@ -9,9 +9,16 @@ class CSector
 protected:
     CPtrListSingleLink m_buildingPtrListArray;
     CPtrListDoubleLink m_dummyPtrListArray;
+
 public:
-    CPtrListSingleLink &GetOverlapBuildingPtrList() { return m_buildingPtrListArray; }
-    CPtrListDoubleLink &GetOverlapDummyPtrList() { return m_dummyPtrListArray; }
+    CPtrListSingleLink& GetOverlapBuildingPtrList()
+    {
+        return m_buildingPtrListArray;
+    }
+    CPtrListDoubleLink& GetOverlapDummyPtrList()
+    {
+        return m_dummyPtrListArray;
+    }
 };
 
 // 12 bytes: CWorld::ms_aRepeatSectors is 16 x 16 of them
@@ -19,9 +26,22 @@ class CRepeatSector
 {
 protected:
     CPtrListDoubleLink m_ptrListArray[3];
+
 public:
-    CPtrListDoubleLink *GetPtrListArray() { return m_ptrListArray; }
-    CPtrListDoubleLink &GetOverlapVehiclePtrList() { return m_ptrListArray[0]; }
-    CPtrListDoubleLink &GetOverlapPedPtrList() { return m_ptrListArray[1]; }
-    CPtrListDoubleLink &GetOverlapObjectPtrList() { return m_ptrListArray[2]; }
+    CPtrListDoubleLink* GetPtrListArray()
+    {
+        return m_ptrListArray;
+    }
+    CPtrListDoubleLink& GetOverlapVehiclePtrList()
+    {
+        return m_ptrListArray[0];
+    }
+    CPtrListDoubleLink& GetOverlapPedPtrList()
+    {
+        return m_ptrListArray[1];
+    }
+    CPtrListDoubleLink& GetOverlapObjectPtrList()
+    {
+        return m_ptrListArray[2];
+    }
 };

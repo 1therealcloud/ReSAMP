@@ -10,8 +10,7 @@
 // (8cc208), and its GUIDs are AEUserRadioTrackManager.cpp's, the first file to define them
 #include <wmsdk.h>
 
-typedef HRESULT(STDMETHODCALLTYPE *WMCreateSyncReaderFunc)(IUnknown *pUnkCert, DWORD dwRights,
-                                                           IWMSyncReader **ppSyncReader);
+typedef HRESULT(STDMETHODCALLTYPE* WMCreateSyncReaderFunc)(IUnknown* pUnkCert, DWORD dwRights, IWMSyncReader** ppSyncReader);
 
 // the two the other way round from before: the precompiled header lays out the last defined first, and the original
 // has hWmvcore first (b6bad4)
@@ -22,22 +21,22 @@ HMODULE hWmvcore;
 // 0x20038 bytes
 class CAEWMADecoder : public CAEStreamingDecoder
 {
-    bool m_bInitialised;  // 0x08
-    QWORD m_cnsSampleTime;  // 0x10: the last sample's
-    QWORD m_cnsSampleDuration;  // 0x18
-    uint8 m_Buffer[0x20000];  // 0x20: what was left of the last sample
-    unsigned long m_nBufferedBytes;  // 0x20020
-    WORD m_wAudioStreamNum;  // 0x20024
-    long m_nSampleRate;  // 0x20028
-    long m_nLengthMs;  // 0x2002c
-    IWMSyncReader *m_pReader;  // 0x20030
+    bool m_bInitialised;            // 0x08
+    QWORD m_cnsSampleTime;          // 0x10: the last sample's
+    QWORD m_cnsSampleDuration;      // 0x18
+    uint8 m_Buffer[0x20000];        // 0x20: what was left of the last sample
+    unsigned long m_nBufferedBytes; // 0x20020
+    WORD m_wAudioStreamNum;         // 0x20024
+    long m_nSampleRate;             // 0x20028
+    long m_nLengthMs;               // 0x2002c
+    IWMSyncReader* m_pReader;       // 0x20030
 
-    HRESULT GetAudioStreamNumber(IWMProfile *pProfile);
+    HRESULT GetAudioStreamNumber(IWMProfile* pProfile);
 
 public:
-    CAEWMADecoder(CAEDataStream *dataStream);
+    CAEWMADecoder(CAEDataStream* dataStream);
     virtual bool Initialise();
-    virtual long FillBuffer(void *, unsigned long);
+    virtual long FillBuffer(void*, unsigned long);
     virtual long GetStreamLengthMs();
     virtual long GetStreamPlayTimeMs();
     virtual void SetCursor(unsigned long);
@@ -46,7 +45,7 @@ public:
     virtual int GetStreamID();
 };
 
-CAEWMADecoder::CAEWMADecoder(CAEDataStream *dataStream) : CAEStreamingDecoder(dataStream)
+CAEWMADecoder::CAEWMADecoder(CAEDataStream* dataStream) : CAEStreamingDecoder(dataStream)
 {
     m_bInitialised = false;
     m_nBufferedBytes = 0;
@@ -69,15 +68,15 @@ CAEWMADecoder::~CAEWMADecoder()
 // The loop tests hr first: cl rotates that test and then threads both copies away (hr is known at each of them), so
 // `total < size` stays one test at the loop's top and the arm that sets total = size goes through it
 // (docs/symptoms/2026-11-15-0431-a-loop-whose-first-test-is-known-keeps-its-second-test-at-the-top.md)
-long CAEWMADecoder::FillBuffer(void *pBuffer, unsigned long size)
+long CAEWMADecoder::FillBuffer(void* pBuffer, unsigned long size)
 {
-    INSSBuffer *pSample = NULL;
+    INSSBuffer* pSample = NULL;
     DWORD dwFlags = 0;
     DWORD dwOutputNum = 0;
     WORD wStreamNum = 0;
     DWORD cbSample = 0;
     unsigned long total = 0;
-    BYTE *pSampleData = NULL;
+    BYTE* pSampleData = NULL;
     HRESULT hr = S_OK;
 
     if (m_nBufferedBytes > 0 && m_nBufferedBytes < size)
@@ -96,13 +95,12 @@ long CAEWMADecoder::FillBuffer(void *pBuffer, unsigned long size)
 
     while (SUCCEEDED(hr) && total < size)
     {
-        hr = m_pReader->GetNextSample(m_wAudioStreamNum, &pSample, &m_cnsSampleTime, &m_cnsSampleDuration, &dwFlags,
-                                      &dwOutputNum, &wStreamNum);
+        hr = m_pReader->GetNextSample(m_wAudioStreamNum, &pSample, &m_cnsSampleTime, &m_cnsSampleDuration, &dwFlags, &dwOutputNum, &wStreamNum);
         if (SUCCEEDED(hr) && m_wAudioStreamNum == wStreamNum)
         {
             unsigned long left = size - total;
             pSample->GetBufferAndLength(&pSampleData, &cbSample);
-            memcpy((uint8 *)pBuffer + total, pSampleData, cbSample < left ? cbSample : left);
+            memcpy((uint8*)pBuffer + total, pSampleData, cbSample < left ? cbSample : left);
             if (cbSample > left)
             {
                 m_nBufferedBytes = cbSample - left;
@@ -124,13 +122,13 @@ long CAEWMADecoder::FillBuffer(void *pBuffer, unsigned long size)
 bool CAEWMADecoder::Initialise()
 {
     bool bResult = false;
-    IWMProfile *pProfile = NULL;
+    IWMProfile* pProfile = NULL;
     WMT_STREAM_SELECTION selection = WMT_ON;
     WMT_ATTR_DATATYPE type = WMT_TYPE_QWORD;
     DWORD dwOutputNum;
-    IWMOutputMediaProps *pProps;
+    IWMOutputMediaProps* pProps;
     DWORD cbMediaType;
-    IWMHeaderInfo3 *pHeaderInfo;
+    IWMHeaderInfo3* pHeaderInfo;
     WORD wCount;
     DWORD cbDuration;
     QWORD cnsDuration;
@@ -140,7 +138,7 @@ bool CAEWMADecoder::Initialise()
     {
         if (SUCCEEDED(m_pReader->OpenStream(m_pStream)))
         {
-            if (SUCCEEDED(m_pReader->QueryInterface(IID_IWMProfile, (void **)&pProfile)))
+            if (SUCCEEDED(m_pReader->QueryInterface(IID_IWMProfile, (void**)&pProfile)))
             {
                 HRESULT hr = GetAudioStreamNumber(pProfile);
                 if (pProfile)
@@ -155,20 +153,19 @@ bool CAEWMADecoder::Initialise()
                     if (SUCCEEDED(m_pReader->GetOutputProps(dwOutputNum, &pProps)))
                     {
                         pProps->GetMediaType(NULL, &cbMediaType);
-                        WM_MEDIA_TYPE *pMediaType = (WM_MEDIA_TYPE *)CMemoryMgr::Malloc(cbMediaType, 0);
+                        WM_MEDIA_TYPE* pMediaType = (WM_MEDIA_TYPE*)CMemoryMgr::Malloc(cbMediaType, 0);
                         pProps->GetMediaType(pMediaType, &cbMediaType);
-                        WAVEFORMATEX *pFormat = (WAVEFORMATEX *)pMediaType->pbFormat;
+                        WAVEFORMATEX* pFormat = (WAVEFORMATEX*)pMediaType->pbFormat;
                         if (pFormat && pFormat->nChannels == 2 && pFormat->wBitsPerSample == 16)
                         {
                             m_nSampleRate = pFormat->nSamplesPerSec;
-                            if (SUCCEEDED(m_pReader->QueryInterface(IID_IWMHeaderInfo3, (void **)&pHeaderInfo)))
+                            if (SUCCEEDED(m_pReader->QueryInterface(IID_IWMHeaderInfo3, (void**)&pHeaderInfo)))
                             {
                                 cbDuration = sizeof(cnsDuration);
                                 pHeaderInfo->GetAttributeIndices(0, L"Duration", NULL, NULL, &wCount);
-                                WORD *pIndices = (WORD *)operator new(wCount * sizeof(WORD));
+                                WORD* pIndices = (WORD*)operator new(wCount * sizeof(WORD));
                                 pHeaderInfo->GetAttributeIndices(0, L"Duration", NULL, pIndices, &wCount);
-                                pHeaderInfo->GetAttributeByIndexEx(0, pIndices[0], NULL, &wCount, &type, NULL,
-                                                                   (BYTE *)&cnsDuration, &cbDuration);
+                                pHeaderInfo->GetAttributeByIndexEx(0, pIndices[0], NULL, &wCount, &type, NULL, (BYTE*)&cnsDuration, &cbDuration);
                                 m_nLengthMs = (long)(cnsDuration / 10000);
                                 operator delete(pIndices);
                                 pHeaderInfo->Release();
@@ -195,9 +192,9 @@ bool CAEWMADecoder::Initialise()
 }
 
 // the SDK's samples' GetStreamNumbers, for the audio stream alone
-HRESULT CAEWMADecoder::GetAudioStreamNumber(IWMProfile *pProfile)
+HRESULT CAEWMADecoder::GetAudioStreamNumber(IWMProfile* pProfile)
 {
-    IWMStreamConfig *pStream = NULL;
+    IWMStreamConfig* pStream = NULL;
     DWORD dwStreams = 0;
     GUID streamType;
     HRESULT hr;
@@ -269,7 +266,7 @@ void CAEWMADecoder::SetCursor(unsigned long ms)
 
 bool loadWmvcore()
 {
-    IWMSyncReader *pReader;
+    IWMSyncReader* pReader;
 
     if (wmvcoreLoaded)
         return true;
@@ -304,7 +301,7 @@ void unloadWmvcore()
 }
 
 // WMCreateSyncReader through the loaded DLL; nothing calls it
-HRESULT CreateSyncReader(IUnknown *pUnkCert, DWORD dwRights, IWMSyncReader **ppSyncReader)
+HRESULT CreateSyncReader(IUnknown* pUnkCert, DWORD dwRights, IWMSyncReader** ppSyncReader)
 {
     if (!wmvcoreLoaded)
         return E_UNEXPECTED;

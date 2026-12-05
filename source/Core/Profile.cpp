@@ -1,12 +1,13 @@
 #include "Profile.h"
-#include "Debug.h"
+
 #include "../Maths/Maths.h"
+#include "Debug.h"
 
 float CProfile::ms_afStartTime[PROFILE_LAST_PROFILE];
 float CProfile::ms_afEndTime[PROFILE_LAST_PROFILE];
 float CProfile::ms_afCumulativeTime[PROFILE_LAST_PROFILE];
 uint32 CProfile::ms_aBarColours[PROFILE_LAST_PROFILE];
-char *CProfile::ms_pProfileString[PROFILE_LAST_PROFILE];
+char* CProfile::ms_pProfileString[PROFILE_LAST_PROFILE];
 float CProfile::ms_afMaxEndTime[PROFILE_LAST_PROFILE];
 float CProfile::ms_afMaxCumulativeTime[PROFILE_LAST_PROFILE];
 
@@ -16,8 +17,7 @@ void CProfile::ShowResults()
     {
         // MAX, twice: libGTASA's rows 78 and 79 have no column for the compare (written out, each compare adds one)
         ms_afMaxEndTime[i] = MAX(ms_afEndTime[i], ms_afMaxEndTime[i]);
-        ms_afMaxCumulativeTime[i] =
-            MAX(ms_afCumulativeTime[i], ms_afMaxCumulativeTime[i]);
+        ms_afMaxCumulativeTime[i] = MAX(ms_afCumulativeTime[i], ms_afMaxCumulativeTime[i]);
     }
 
     float fTime;

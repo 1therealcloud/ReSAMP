@@ -8,9 +8,9 @@ struct NetObject;
 struct NetObjectMaterial;
 
 // loads the texture / marks the text for rendering, after the material fields are written
-void ObjectMaterialApply(NetObject *pNetObject, NetObjectMaterial *pMaterial);
+void ObjectMaterialApply(NetObject* pNetObject, NetObjectMaterial* pMaterial);
 // frees what the material holds, before it is overwritten or the object deleted
-void ObjectMaterialRelease(NetObject *pNetObject, NetObjectMaterial *pMaterial);
+void ObjectMaterialRelease(NetObject* pNetObject, NetObjectMaterial* pMaterial);
 // renders the text materials of streamed in objects, before the main camera update
 void ObjectMaterialsPreRender();
 void ObjectMaterialsShutdown();

@@ -1,4 +1,5 @@
 #include "TempColModels.h"
+
 #include "ColModel.h"
 // for MIN_HORIZONTAL_ACCEL: the original's file works it out at startup (849450)
 #include "../Core/Camera.h"

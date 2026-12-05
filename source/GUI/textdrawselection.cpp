@@ -1,17 +1,15 @@
 #include "textdrawselection.h"
-#include "cmdwindow.h"
-#include "DXUT/guibase.h"
-#include "netapi.h"
-#include "textdraw.h"
+
 #include "../FrontEnd/Hud.h"
 #include "../Scripts/ScriptState.h"
+#include "DXUT/guibase.h"
+#include "cmdwindow.h"
+#include "netapi.h"
+#include "textdraw.h"
 
-CTextDrawSelection *pTextDrawSelection;
+CTextDrawSelection* pTextDrawSelection;
 
-CTextDrawSelection::CTextDrawSelection()
-    : m_bEnabled(FALSE), m_wHoveredId(0xffff), m_dwHoverColor(0xffffffff), m_pClickProc(nullptr)
-{
-}
+CTextDrawSelection::CTextDrawSelection() : m_bEnabled(FALSE), m_wHoveredId(0xffff), m_dwHoverColor(0xffffffff), m_pClickProc(nullptr) {}
 
 void CTextDrawSelection::Enable(DWORD color)
 {
@@ -37,12 +35,12 @@ void CTextDrawSelection::Disable()
 
 void CTextDrawSelection::ResetTextDraws()
 {
-    CTextDrawPool *pool = pNetGame ? pNetGame->GetTextDrawPool() : nullptr;
+    CTextDrawPool* pool = pNetGame ? pNetGame->GetTextDrawPool() : nullptr;
     if (!pool)
         return;
     for (int id = 0; id != MAX_TEXT_DRAWS_TOTAL; id++)
     {
-        CTextDraw *textDraw = pool->GetAt((WORD)id);
+        CTextDraw* textDraw = pool->GetAt((WORD)id);
         if (!textDraw)
             continue;
         textDraw->data.hovered = 0;
@@ -55,13 +53,13 @@ void CTextDrawSelection::UpdateHovered()
     // samp reads the system cursor here
     POINT point;
     GuiGetCursorPos(&point);
-    CTextDrawPool *pool = pNetGame ? pNetGame->GetTextDrawPool() : nullptr;
+    CTextDrawPool* pool = pNetGame ? pNetGame->GetTextDrawPool() : nullptr;
     if (!pool)
         return;
     m_wHoveredId = 0xffff;
     for (int id = 0; id != MAX_TEXT_DRAWS_TOTAL; id++)
     {
-        CTextDraw *textDraw = pool->GetAt((WORD)id);
+        CTextDraw* textDraw = pool->GetAt((WORD)id);
         if (!textDraw)
             continue;
         textDraw->data.hovered = 0;

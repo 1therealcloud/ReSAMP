@@ -1,23 +1,21 @@
 #include "playerpool.h"
-#include "localplayer.h"
-#include "remoteplayer.h"
-#include "../Peds/PlayerSlots.h"
-#include "nethooks.h"
 
 #include "../Peds/PlayerPed.h"
+#include "../Peds/PlayerSlots.h"
+#include "localplayer.h"
+#include "nethooks.h"
+#include "remoteplayer.h"
 
 // sa-mp's 1000 entry default table is these 100 colours ten times over
 static const DWORD s_dwDefaultPlayerColors[100] = {
-    0xff8c13ff, 0xc715ffff, 0x20b2aaff, 0xdc143cff, 0x6495edff, 0xf0e68cff, 0x778899ff, 0xff1493ff, 0xf4a460ff, 0xee82eeff,
-    0xffd720ff, 0x8b4513ff, 0x4949a0ff, 0x148b8bff, 0x14ff7fff, 0x556b2fff, 0x0fd9faff, 0x10dc29ff, 0x534081ff, 0x0495cdff,
-    0xef6ce8ff, 0xbd34daff, 0x247c1bff, 0x0c8e5dff, 0x635b03ff, 0xcb7ed3ff, 0x65adebff, 0x5c1accff, 0xf2f853ff, 0x11f891ff,
-    0x7b39aaff, 0x53eb10ff, 0x54137dff, 0x275222ff, 0xf09f5bff, 0x3d0a4fff, 0x22f767ff, 0xd63034ff, 0x9a6980ff, 0xdfb935ff,
-    0x3793faff, 0x90239dff, 0xe9ab2fff, 0xaf2ff3ff, 0x057f94ff, 0xb98519ff, 0x388eeaff, 0x028151ff, 0xa55043ff, 0x0de018ff,
-    0x93ab1cff, 0x95baf0ff, 0x369976ff, 0x18f71fff, 0x4b8987ff, 0x491b9eff, 0x829dc7ff, 0xbce635ff, 0xcea6dfff, 0x20d4adff,
-    0x2d74fdff, 0x3c1c0dff, 0x12d6d4ff, 0x48c000ff, 0x2a51e2ff, 0xe3ac12ff, 0xfc42a8ff, 0x2fc827ff, 0x1a30bfff, 0xb740c2ff,
-    0x42acf5ff, 0x2fd9deff, 0xfafb71ff, 0x05d1cdff, 0xc471bdff, 0x94436eff, 0xc1f7ecff, 0xce79eeff, 0xbd1ef2ff, 0x93b7e4ff,
-    0x3214aaff, 0x184d3bff, 0xae4b99ff, 0x7e49d7ff, 0x4c436eff, 0xfa24ccff, 0xce76beff, 0xa04e0aff, 0x9f945cff, 0xdcde3dff,
-    0x10c9c5ff, 0x70524dff, 0x0be472ff, 0x8a2cd7ff, 0x6152c2ff, 0xcf72a9ff, 0xe59338ff, 0xeedc2dff, 0xd8c762ff, 0x3fe65cff,
+    0xff8c13ff, 0xc715ffff, 0x20b2aaff, 0xdc143cff, 0x6495edff, 0xf0e68cff, 0x778899ff, 0xff1493ff, 0xf4a460ff, 0xee82eeff, 0xffd720ff, 0x8b4513ff, 0x4949a0ff,
+    0x148b8bff, 0x14ff7fff, 0x556b2fff, 0x0fd9faff, 0x10dc29ff, 0x534081ff, 0x0495cdff, 0xef6ce8ff, 0xbd34daff, 0x247c1bff, 0x0c8e5dff, 0x635b03ff, 0xcb7ed3ff,
+    0x65adebff, 0x5c1accff, 0xf2f853ff, 0x11f891ff, 0x7b39aaff, 0x53eb10ff, 0x54137dff, 0x275222ff, 0xf09f5bff, 0x3d0a4fff, 0x22f767ff, 0xd63034ff, 0x9a6980ff,
+    0xdfb935ff, 0x3793faff, 0x90239dff, 0xe9ab2fff, 0xaf2ff3ff, 0x057f94ff, 0xb98519ff, 0x388eeaff, 0x028151ff, 0xa55043ff, 0x0de018ff, 0x93ab1cff, 0x95baf0ff,
+    0x369976ff, 0x18f71fff, 0x4b8987ff, 0x491b9eff, 0x829dc7ff, 0xbce635ff, 0xcea6dfff, 0x20d4adff, 0x2d74fdff, 0x3c1c0dff, 0x12d6d4ff, 0x48c000ff, 0x2a51e2ff,
+    0xe3ac12ff, 0xfc42a8ff, 0x2fc827ff, 0x1a30bfff, 0xb740c2ff, 0x42acf5ff, 0x2fd9deff, 0xfafb71ff, 0x05d1cdff, 0xc471bdff, 0x94436eff, 0xc1f7ecff, 0xce79eeff,
+    0xbd1ef2ff, 0x93b7e4ff, 0x3214aaff, 0x184d3bff, 0xae4b99ff, 0x7e49d7ff, 0x4c436eff, 0xfa24ccff, 0xce76beff, 0xa04e0aff, 0x9f945cff, 0xdcde3dff, 0x10c9c5ff,
+    0x70524dff, 0x0be472ff, 0x8a2cd7ff, 0x6152c2ff, 0xcf72a9ff, 0xe59338ff, 0xeedc2dff, 0xd8c762ff, 0x3fe65cff,
 };
 
 // sa-mp's table only covers ids below 1000
@@ -48,7 +46,7 @@ DWORD NetGetPlayerColor(DWORD dwIndex)
     return dwIndex;
 }
 
-bool NetHook_RadarTraceColour(unsigned int nColourIndex, unsigned int *pColour)
+bool NetHook_RadarTraceColour(unsigned int nColourIndex, unsigned int* pColour)
 {
     if (!pNetGame)
         return false;
@@ -56,7 +54,7 @@ bool NetHook_RadarTraceColour(unsigned int nColourIndex, unsigned int *pColour)
     return true;
 }
 
-CNetPlayerInfo::CNetPlayerInfo(const char *szName, bool bIsNPC)
+CNetPlayerInfo::CNetPlayerInfo(const char* szName, bool bIsNPC)
 {
     m_strName = szName;
     m_iScore = 0;
@@ -105,14 +103,14 @@ bool CPlayerPool::Process()
     return true;
 }
 
-bool CPlayerPool::New(WORD wPlayerID, const char *szPlayerName, bool bIsNPC)
+bool CPlayerPool::New(WORD wPlayerID, const char* szPlayerName, bool bIsNPC)
 {
     if (wPlayerID >= MAX_PLAYERS)
         return false;
     if (m_pPlayers[wPlayerID])
         Delete(wPlayerID, 0);
     m_pPlayers[wPlayerID] = new CNetPlayerInfo(szPlayerName, bIsNPC);
-    CRemotePlayer *pRemote = m_pPlayers[wPlayerID]->GetRemotePlayer();
+    CRemotePlayer* pRemote = m_pPlayers[wPlayerID]->GetRemotePlayer();
     pRemote->SetID(wPlayerID);
     if (bIsNPC)
         pRemote->SetNPC(true);
@@ -136,14 +134,14 @@ bool CPlayerPool::Delete(WORD wPlayerID, BYTE byteReason)
     return true;
 }
 
-CRemotePlayer *CPlayerPool::GetAt(WORD wPlayerID)
+CRemotePlayer* CPlayerPool::GetAt(WORD wPlayerID)
 {
     if (wPlayerID >= MAX_PLAYERS || !m_pPlayers[wPlayerID])
         return nullptr;
     return m_pPlayers[wPlayerID]->GetRemotePlayer();
 }
 
-const char *CPlayerPool::GetPlayerName(WORD wPlayerID)
+const char* CPlayerPool::GetPlayerName(WORD wPlayerID)
 {
     if (wPlayerID == m_wLocalPlayerID)
         return m_strLocalPlayerName.c_str();
@@ -152,7 +150,7 @@ const char *CPlayerPool::GetPlayerName(WORD wPlayerID)
     return m_pPlayers[wPlayerID]->GetName();
 }
 
-void CPlayerPool::SetPlayerName(WORD wPlayerID, const char *szName)
+void CPlayerPool::SetPlayerName(WORD wPlayerID, const char* szName)
 {
     if (wPlayerID < MAX_PLAYERS && m_pPlayers[wPlayerID])
         m_pPlayers[wPlayerID]->SetName(szName);
@@ -199,21 +197,21 @@ bool CPlayerPool::IsNPC(WORD wPlayerID)
     return wPlayerID < MAX_PLAYERS && m_pPlayers[wPlayerID] && m_pPlayers[wPlayerID]->IsNPC();
 }
 
-WORD CPlayerPool::FindRemotePlayerIDFromPed(CPed *pPed)
+WORD CPlayerPool::FindRemotePlayerIDFromPed(CPed* pPed)
 {
     if (!pPed)
         return INVALID_PLAYER_ID;
-    if (pPed == (CPed *)GetLocalPed())
+    if (pPed == (CPed*)GetLocalPed())
         return m_wLocalPlayerID;
     for (int i = 0; i <= m_iLastPlayerId; i++)
     {
-        if (m_bPlayerSlotState[i] && m_pPlayers[i] && (CPed *)m_pPlayers[i]->GetRemotePlayer()->GetPlayerPed() == pPed)
+        if (m_bPlayerSlotState[i] && m_pPlayers[i] && (CPed*)m_pPlayers[i]->GetRemotePlayer()->GetPlayerPed() == pPed)
             return (WORD)i;
     }
     return INVALID_PLAYER_ID;
 }
 
-CRemotePlayer *CPlayerPool::FindRemotePlayerFromGameSlot(int iSlot)
+CRemotePlayer* CPlayerPool::FindRemotePlayerFromGameSlot(int iSlot)
 {
     if (iSlot < FIRST_REMOTE_PLAYER_SLOT)
         return nullptr;
@@ -253,7 +251,7 @@ void CPlayerPool::DeactivateAll()
     {
         if (m_bPlayerSlotState[i] && m_pPlayers[i])
         {
-            CRemotePlayer *pRemote = m_pPlayers[i]->GetRemotePlayer();
+            CRemotePlayer* pRemote = m_pPlayers[i]->GetRemotePlayer();
             pRemote->SetState(PLAYER_STATE_NONE);
             pRemote->ShowNameTag(true);
         }
@@ -285,31 +283,31 @@ bool NetHook_IsPlayerSlotUsed(unsigned short wPlayerID)
     return pNetGame->GetPlayerPool()->GetSlotState(wPlayerID) != 0;
 }
 
-CPed *NetHook_GetRemotePlayerPed(unsigned short wPlayerID)
+CPed* NetHook_GetRemotePlayerPed(unsigned short wPlayerID)
 {
-    CRemotePlayer *pRemote = pNetGame->GetPlayerPool()->GetAt(wPlayerID);
+    CRemotePlayer* pRemote = pNetGame->GetPlayerPool()->GetAt(wPlayerID);
     return pRemote ? pRemote->GetPlayerPed() : nullptr;
 }
 
-bool NetHook_RemoteShotBegin(CPed *pPed)
+bool NetHook_RemoteShotBegin(CPed* pPed)
 {
-    CRemotePlayer *pRemote = pNetGame->GetPlayerPool()->FindRemotePlayerFromGameSlot(FindPlayerSlot(pPed));
+    CRemotePlayer* pRemote = pNetGame->GetPlayerPool()->FindRemotePlayerFromGameSlot(FindPlayerSlot(pPed));
     if (!pRemote || pRemote->IsControlStateApplied())
         return false;
     pRemote->ApplyControlState(false);
     return true;
 }
 
-void NetHook_RemoteShotEnd(CPed *pPed)
+void NetHook_RemoteShotEnd(CPed* pPed)
 {
-    CRemotePlayer *pRemote = pNetGame->GetPlayerPool()->FindRemotePlayerFromGameSlot(FindPlayerSlot(pPed));
+    CRemotePlayer* pRemote = pNetGame->GetPlayerPool()->FindRemotePlayerFromGameSlot(FindPlayerSlot(pPed));
     if (pRemote)
         pRemote->RestoreControlState();
 }
 
-bool NetHook_SendBullet(CEntity *pHit, const CVector &vecOrigin, const CVector &vecTarget, const CVector &vecOffset)
+bool NetHook_SendBullet(CEntity* pHit, const CVector& vecOrigin, const CVector& vecTarget, const CVector& vecOffset)
 {
-    CLocalPlayer *pLocal = pNetGame->GetPlayerPool()->GetLocalPlayer();
+    CLocalPlayer* pLocal = pNetGame->GetPlayerPool()->GetLocalPlayer();
     if (!pLocal)
         return false;
     pLocal->SendBullet(pHit, vecOrigin, vecTarget, vecOffset);

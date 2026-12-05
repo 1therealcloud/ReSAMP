@@ -1,15 +1,16 @@
 #pragma once
 
-#include <stddef.h>
 #include "../Core/dma.h"
+
+#include <stddef.h>
 
 // a slot's flag byte: the top bit says it's free, the low seven count its reuses, and a handle (GetIndex) is the slot's
 // index above that byte
 #define POOL_FLAG_IS_FREE 0x80
-#define POOL_FLAG_IS_FREE_SHIFT 7  // the free bit's number
+#define POOL_FLAG_IS_FREE_SHIFT 7 // the free bit's number
 #define POOL_FLAG_REFERENCE_MASK 0x7f
-#define POOL_INDEX_SHIFT 8  // a handle's slot index is above its flag byte
-#define POOL_INDEX_FLAGS_MASK 0xff  // a handle's flag byte
+#define POOL_INDEX_SHIFT 8         // a handle's slot index is above its flag byte
+#define POOL_INDEX_FLAGS_MASK 0xff // a handle's flag byte
 
 template <typename T, typename S>
 class CPool
@@ -17,47 +18,68 @@ class CPool
 public:
     typedef T ReturnType;
     typedef uint8 StorageType[sizeof(S)];
+
 protected:
-    StorageType *m_aStorage;
-    uint8 *m_aFlags;
+    StorageType* m_aStorage;
+    uint8* m_aFlags;
     int32 m_nSize;
     int32 m_nFreeIndex;
     bool m_bOwnsArrays;
     bool m_bDealWithNoMemory;
+
 public:
-    CPool(const char *pName);
-    CPool(int32 nSize, const char *pName);
-    CPool(int32, ReturnType *, uint8 *, const char *);
+    CPool(const char* pName);
+    CPool(int32 nSize, const char* pName);
+    CPool(int32, ReturnType*, uint8*, const char*);
     ~CPool();
     void SavePool();
     void LoadPool();
-    static int32 GetStorageSize() { return sizeof(S); }
-    int32 GetSize() { return m_nSize; }
+    static int32 GetStorageSize()
+    {
+        return sizeof(S);
+    }
+    int32 GetSize()
+    {
+        return m_nSize;
+    }
     int32 GetFreeIndex();
     int32 GetNoOfUsedSpaces();
-    int32 GetNoOfFreeSpaces() { return m_nSize - GetNoOfUsedSpaces(); }
-    void Init(int32 nSize, ReturnType *pPool, uint8 *pFlags);
+    int32 GetNoOfFreeSpaces()
+    {
+        return m_nSize - GetNoOfUsedSpaces();
+    }
+    void Init(int32 nSize, ReturnType* pPool, uint8* pFlags);
     void Flush();
     void Empty();
-    T *New();
-    T *New(int32 index);
-    void Delete(T *pT);
-    T *GetAt(int32 index);
+    T* New();
+    T* New(int32 index);
+    void Delete(T* pT);
+    T* GetAt(int32 index);
     void SetNotFreeAt(int32 index);
-    int32 GetIndex(T *pT);
-    int32 GetJustIndex(T *pT);
-    int32 GetJustIndex_NoFreeAssert(T *pT);
+    int32 GetIndex(T* pT);
+    int32 GetJustIndex(T* pT);
+    int32 GetJustIndex_NoFreeAssert(T* pT);
     void SetFlagsValue(Int32, UInt8);
-    void StoreInMem(UInt8 **, UInt8 **);
-    void CopyBackFromMem(UInt8 **, UInt8 **);
-    void RemoveTempMem(UInt8 **, UInt8 **);
-    T *GetSlot(int32 index);
+    void StoreInMem(UInt8**, UInt8**);
+    void CopyBackFromMem(UInt8**, UInt8**);
+    void RemoveTempMem(UInt8**, UInt8**);
+    T* GetSlot(int32 index);
     // the original has mov al, [flags + index]; shr al, 7 in every pool
-    bool GetIsFree(int32 index) { return m_aFlags[index] >> POOL_FLAG_IS_FREE_SHIFT; }
-    int32 GetReference(int32 index) { return m_aFlags[index] & POOL_FLAG_REFERENCE_MASK; }
+    bool GetIsFree(int32 index)
+    {
+        return m_aFlags[index] >> POOL_FLAG_IS_FREE_SHIFT;
+    }
+    int32 GetReference(int32 index)
+    {
+        return m_aFlags[index] & POOL_FLAG_REFERENCE_MASK;
+    }
     UInt8 GetFlags(int32);
-    bool IsValidPtr(T *pPtr);
-    void SetCanDealWithNoMemory(bool b) { m_bDealWithNoMemory = b; }
+    bool IsValidPtr(T* pPtr);
+    void SetCanDealWithNoMemory(bool b)
+    {
+        m_bDealWithNoMemory = b;
+    }
+
 protected:
     void SetIsFree(int32 index, bool bIsFree)
     {
@@ -73,7 +95,7 @@ protected:
 };
 
 template <typename T, typename S>
-inline CPool<T, S>::CPool(const char *pName)
+inline CPool<T, S>::CPool(const char* pName)
 {
     m_aStorage = NULL;
     m_aFlags = NULL;
@@ -82,7 +104,7 @@ inline CPool<T, S>::CPool(const char *pName)
 }
 
 template <typename T, typename S>
-inline CPool<T, S>::CPool(int32 nSize, const char *pName)
+inline CPool<T, S>::CPool(int32 nSize, const char* pName)
 {
     m_aStorage = new StorageType[nSize];
     m_aFlags = new uint8[nSize];
@@ -115,9 +137,9 @@ inline int32 CPool<T, S>::GetNoOfUsedSpaces()
 }
 
 template <typename T, typename S>
-inline void CPool<T, S>::Init(int32 nSize, ReturnType *pPool, uint8 *pFlags)
+inline void CPool<T, S>::Init(int32 nSize, ReturnType* pPool, uint8* pFlags)
 {
-    m_aStorage = (StorageType *)pPool;
+    m_aStorage = (StorageType*)pPool;
     m_aFlags = pFlags;
     m_bOwnsArrays = false;
     m_nSize = nSize;
@@ -157,7 +179,7 @@ inline void CPool<T, S>::Empty()
 }
 
 template <typename T, typename S>
-inline T *CPool<T, S>::New()
+inline T* CPool<T, S>::New()
 {
     bool wrap = false;
     do
@@ -169,43 +191,44 @@ inline T *CPool<T, S>::New()
                 return NULL;
             wrap = true;
         }
-    } while (!GetIsFree(m_nFreeIndex));
+    }
+    while (!GetIsFree(m_nFreeIndex));
     SetIsFree(m_nFreeIndex, false);
     SetReference(m_nFreeIndex, GetReference(m_nFreeIndex) + 1);
-    return (T *)&m_aStorage[m_nFreeIndex];
+    return (T*)&m_aStorage[m_nFreeIndex];
 }
 
 template <typename T, typename S>
-inline T *CPool<T, S>::New(int32 index)
+inline T* CPool<T, S>::New(int32 index)
 {
-    StorageType *pT = &m_aStorage[index >> POOL_INDEX_SHIFT];
+    StorageType* pT = &m_aStorage[index >> POOL_INDEX_SHIFT];
     SetNotFreeAt(index);
-    return (T *)pT;
+    return (T*)pT;
 }
 
 template <typename T, typename S>
-inline void CPool<T, S>::Delete(T *pT)
+inline void CPool<T, S>::Delete(T* pT)
 {
-    int32 index = (int32)((StorageType *)pT - m_aStorage);
+    int32 index = (int32)((StorageType*)pT - m_aStorage);
     SetIsFree(index, true);
     if (index < m_nFreeIndex)
         m_nFreeIndex = index;
 }
 
 template <typename T, typename S>
-inline T *CPool<T, S>::GetSlot(int32 index)
+inline T* CPool<T, S>::GetSlot(int32 index)
 {
     if (m_aFlags[index] & POOL_FLAG_IS_FREE)
         return NULL;
-    return (T *)&m_aStorage[index];
+    return (T*)&m_aStorage[index];
 }
 
 // no test of the index for being negative
 template <typename T, typename S>
-inline T *CPool<T, S>::GetAt(int32 index)
+inline T* CPool<T, S>::GetAt(int32 index)
 {
     if (m_aFlags[index >> POOL_INDEX_SHIFT] == (index & POOL_INDEX_FLAGS_MASK))
-        return (T *)&m_aStorage[index >> POOL_INDEX_SHIFT];
+        return (T*)&m_aStorage[index >> POOL_INDEX_SHIFT];
     return NULL;
 }
 
@@ -221,30 +244,30 @@ inline void CPool<T, S>::SetNotFreeAt(int32 index)
 }
 
 template <typename T, typename S>
-inline int32 CPool<T, S>::GetIndex(T *pT)
+inline int32 CPool<T, S>::GetIndex(T* pT)
 {
-    int32 index = (int32)((StorageType *)pT - m_aStorage);
+    int32 index = (int32)((StorageType*)pT - m_aStorage);
     return (index << POOL_INDEX_SHIFT) + m_aFlags[index];
 }
 
 template <typename T, typename S>
-inline int32 CPool<T, S>::GetJustIndex(T *pT)
+inline int32 CPool<T, S>::GetJustIndex(T* pT)
 {
-    int32 index = (int32)((StorageType *)pT - m_aStorage);
+    int32 index = (int32)((StorageType*)pT - m_aStorage);
     return index;
 }
 
 template <typename T, typename S>
-inline int32 CPool<T, S>::GetJustIndex_NoFreeAssert(T *pT)
+inline int32 CPool<T, S>::GetJustIndex_NoFreeAssert(T* pT)
 {
-    int32 index = (int32)((StorageType *)pT - m_aStorage);
+    int32 index = (int32)((StorageType*)pT - m_aStorage);
     return index;
 }
 
 template <typename T, typename S>
-inline bool CPool<T, S>::IsValidPtr(T *pPtr)
+inline bool CPool<T, S>::IsValidPtr(T* pPtr)
 {
-    int32 index = (int32)((StorageType *)pPtr - m_aStorage);
+    int32 index = (int32)((StorageType*)pPtr - m_aStorage);
     if (index < 0 || index >= m_nSize)
         return false;
     if (GetIsFree(index))

@@ -1,22 +1,5 @@
 #include "World.h"
-#include "../Peds/copped.h"
-#include <stdio.h>
-#include "Debug.h"
-#include "Dummy.h"
-#include "Entity.h"
-#include "Fire.h"
-#include "LoadMonitor.h"
-#include "Physical.h"
-#include "ModelIndices.h"
-#include "Pools.h"
-#include "player.h"
-#include "references.h"
-#include "Timer.h"
-#include "../Maths/Maths.h"
-#include "../Maths/matrix.h"
-#include "../ModelInfo/AtomicModelInfo.h"
-#include "../ModelInfo/ModelInfo.h"
-#include "../ModelInfo/PedModelInfo.h"
+
 #include "../Buildings/IplStore.h"
 #include "../Collision/ColBox.h"
 #include "../Collision/ColLine.h"
@@ -24,34 +7,53 @@
 #include "../Collision/ColPoint.h"
 #include "../Collision/ColSphere.h"
 #include "../Collision/Collision.h"
-#include "../Event/EventGroup.h"
-#include "../Event/Events.h"
-#include "../ModelInfo/VehicleModelInfo.h"
 #include "../Control/carctrl.h"
 #include "../Control/garages.h"
 #include "../Control/pickups.h"
 #include "../Effects/fx.h"
+#include "../Event/EventGroup.h"
+#include "../Event/Events.h"
+#include "../Maths/Maths.h"
+#include "../Maths/matrix.h"
+#include "../ModelInfo/AtomicModelInfo.h"
+#include "../ModelInfo/ModelInfo.h"
+#include "../ModelInfo/PedModelInfo.h"
+#include "../ModelInfo/VehicleModelInfo.h"
+#include "../Network/nethooks.h" // sa-mp
 #include "../Objects/Object.h"
 #include "../Objects/ObjectData.h"
 #include "../Peds/Ped.h"
 #include "../Peds/PedGroup.h"
 #include "../Peds/PedIntelligence.h"
-#include "../Peds/PlayerPed.h"
-#include "../Peds/population.h"
 #include "../Peds/PedTaskRecord.h"
+#include "../Peds/PlayerPed.h"
+#include "../Peds/copped.h"
+#include "../Peds/population.h"
+#include "../Ragdoll/IKChain.h"
+#include "../Renderer/Shadows.h"
+#include "../Renderer/glass.h"
 #include "../Task/TaskAttack.h"
 #include "../Task/TaskBasic.h"
 #include "../Task/TaskTypes.h"
+#include "../Text/messages.h"
 #include "../Vehicles/Heli.h"
 #include "../Vehicles/Vehicle.h"
-#include "../Ragdoll/IKChain.h"
-#include "../Renderer/glass.h"
-#include "../Renderer/Shadows.h"
-#include "../Text/messages.h"
-#include "../Weapons/explosion.h"
 #include "../Weapons/ProjectileInfo.h"
 #include "../Weapons/Weapon.h"
-#include "../Network/nethooks.h" // sa-mp
+#include "../Weapons/explosion.h"
+#include "Debug.h"
+#include "Dummy.h"
+#include "Entity.h"
+#include "Fire.h"
+#include "LoadMonitor.h"
+#include "ModelIndices.h"
+#include "Physical.h"
+#include "Pools.h"
+#include "Timer.h"
+#include "player.h"
+#include "references.h"
+
+#include <stdio.h>
 
 CPlayerInfo CWorld::Players[WORLD_MAX_PLAYERS];
 uint8 CWorld::PlayerInFocus;
@@ -63,7 +65,7 @@ bool8 CWorld::bIncludeBikers;
 bool8 CWorld::bForceProcessControl;
 bool8 CWorld::bProcessCutsceneOnly;
 bool8 CWorld::bSecondShift;
-CEntity *CWorld::pIgnoreEntity;
+CEntity* CWorld::pIgnoreEntity;
 float CWorld::fWeaponSpreadRate;
 uint32 CWorld::ms_iProcessLineNumCrossings;
 uint16 CWorld::ms_nCurrentScanCode;
@@ -76,8 +78,6 @@ CColPoint CWorld::m_aTempColPts[MAX_COLLISION_POINTS];
 
 int FilledColPointIndex = 0;
 
-
-
 float WORLD_PLAYER_SHIFT_DAMPING = 0.707f;
 
 CVector CWorld::SnookerTableMax(2497.7925f, -1670.3999f, 13.19f);
@@ -85,7 +85,7 @@ CVector CWorld::SnookerTableMin(2495.8525f, -1671.4099f, 12.9f);
 
 CColPoint gaTempSphereColPoints[MAX_COLLISION_POINTS];
 
-static UInt32 MIs[NUM_VEHICLES];  // one per vehicle pool slot
+static UInt32 MIs[NUM_VEHICLES]; // one per vehicle pool slot
 
 void CWorld::ResetLineTestOptions()
 {
@@ -113,8 +113,8 @@ void CWorld::Initialise()
 
 void CWorld::ShutDown()
 {
-    CPtrNode *pNode;
-    CPtrNode *pNextNode;
+    CPtrNode* pNode;
+    CPtrNode* pNextNode;
 
     CIplStore::Shutdown();
 
@@ -124,22 +124,22 @@ void CWorld::ShutDown()
         while (pNode)
         {
             pNextNode = pNode->GetNextPtr();
-            Remove((CEntity *)pNode->GetPtr());
-            delete (CEntity *)pNode->GetPtr();
+            Remove((CEntity*)pNode->GetPtr());
+            delete (CEntity*)pNode->GetPtr();
             pNode = pNextNode;
         }
     }
 
     for (int32 i = 0; i < NUM_REPEAT_SECTORS_X * NUM_REPEAT_SECTORS_Y; i++)
     {
-        CRepeatSector &sector = ms_aRepeatSectors[i];
+        CRepeatSector& sector = ms_aRepeatSectors[i];
 
         pNode = sector.GetOverlapVehiclePtrList().GetHeadPtr();
         while (pNode)
         {
             pNextNode = pNode->GetNextPtr();
-            Remove((CEntity *)pNode->GetPtr());
-            delete (CEntity *)pNode->GetPtr();
+            Remove((CEntity*)pNode->GetPtr());
+            delete (CEntity*)pNode->GetPtr();
             pNode = pNextNode;
         }
 
@@ -147,8 +147,8 @@ void CWorld::ShutDown()
         while (pNode)
         {
             pNextNode = pNode->GetNextPtr();
-            Remove((CEntity *)pNode->GetPtr());
-            delete (CEntity *)pNode->GetPtr();
+            Remove((CEntity*)pNode->GetPtr());
+            delete (CEntity*)pNode->GetPtr();
             pNode = pNextNode;
         }
 
@@ -156,22 +156,22 @@ void CWorld::ShutDown()
         while (pNode)
         {
             pNextNode = pNode->GetNextPtr();
-            Remove((CEntity *)pNode->GetPtr());
-            delete (CEntity *)pNode->GetPtr();
+            Remove((CEntity*)pNode->GetPtr());
+            delete (CEntity*)pNode->GetPtr();
             pNode = pNextNode;
         }
     }
 
     for (int32 i = 0; i < NUM_SECTORS_X * NUM_SECTORS_Y; i++)
     {
-        CSector &sector = ms_aSectors[i];
+        CSector& sector = ms_aSectors[i];
 
         pNode = sector.GetOverlapBuildingPtrList().GetHeadPtr();
         while (pNode)
         {
             pNextNode = pNode->GetNextPtr();
-            Remove((CEntity *)pNode->GetPtr());
-            delete (CEntity *)pNode->GetPtr();
+            Remove((CEntity*)pNode->GetPtr());
+            delete (CEntity*)pNode->GetPtr();
             pNode = pNextNode;
         }
 
@@ -179,8 +179,8 @@ void CWorld::ShutDown()
         while (pNode)
         {
             pNextNode = pNode->GetNextPtr();
-            Remove((CEntity *)pNode->GetPtr());
-            delete (CEntity *)pNode->GetPtr();
+            Remove((CEntity*)pNode->GetPtr());
+            delete (CEntity*)pNode->GetPtr();
             pNode = pNextNode;
         }
 
@@ -190,7 +190,7 @@ void CWorld::ShutDown()
 
     for (int32 i = 0; i < NUM_SECTORS_X * NUM_SECTORS_Y; i++)
     {
-        CSector &sector = ms_aSectors[i];
+        CSector& sector = ms_aSectors[i];
 
         if (sector.GetOverlapBuildingPtrList().GetHeadPtr())
         {
@@ -206,7 +206,7 @@ void CWorld::ShutDown()
 
     for (int32 i = 0; i < NUM_REPEAT_SECTORS_X * NUM_REPEAT_SECTORS_Y; i++)
     {
-        CRepeatSector &sector = ms_aRepeatSectors[i];
+        CRepeatSector& sector = ms_aRepeatSectors[i];
 
         if (sector.GetOverlapVehiclePtrList().GetHeadPtr())
         {
@@ -233,7 +233,7 @@ void CWorld::ShutDown()
         Players[i].PlayerPedData.DeAllocateData();
 }
 
-void CWorld::Add(CEntity *pEntity)
+void CWorld::Add(CEntity* pEntity)
 {
     pEntity->UpdateRwMatrix();
     pEntity->UpdateRwFrame();
@@ -241,24 +241,22 @@ void CWorld::Add(CEntity *pEntity)
     pEntity->Add();
 
     if (!pEntity->GetIsTypeBuilding() && !pEntity->GetIsTypeDummy() && !pEntity->GetIsStatic())
-        ((CPhysical *)pEntity)->AddToMovingList();
+        ((CPhysical*)pEntity)->AddToMovingList();
 }
 
-void CWorld::Remove(CEntity *pEntity)
+void CWorld::Remove(CEntity* pEntity)
 {
     pEntity->Remove();
 
     if (pEntity->GetIsPhysical())
-        ((CPhysical *)pEntity)->RemoveFromMovingList();
+        ((CPhysical*)pEntity)->RemoveFromMovingList();
 }
-
 
 // walks the sectors under the line until one blocks it. a line within a row or a column of sectors is a plain loop;
 // otherwise DiCo, the line's slope, gives the Y at which it leaves each column, and that column's run of Y tiles is
 // tested. ProcessLineOfSight walks the same way
-bool CWorld::GetIsLineOfSightClear(const CVector &vecStart, const CVector &vecEnd, bool bCheckBuildings,
-                                   bool bCheckVehicles, bool bCheckPeds, bool bCheckObjects, bool bCheckDummies,
-                                   bool bSeeThroughStuff, bool bIgnoreSomeObjectsForCamera)
+bool CWorld::GetIsLineOfSightClear(const CVector& vecStart, const CVector& vecEnd, bool bCheckBuildings, bool bCheckVehicles, bool bCheckPeds, bool bCheckObjects,
+                                   bool bCheckDummies, bool bSeeThroughStuff, bool bIgnoreSomeObjectsForCamera)
 {
     AdvanceCurrentScanCode();
 
@@ -269,9 +267,8 @@ bool CWorld::GetIsLineOfSightClear(const CVector &vecStart, const CVector &vecEn
 
     if (nStartX == nEndX && nStartY == nEndY)
     {
-        bool ret = GetIsLineOfSightSectorClear(
-            GetSector(nStartX, nStartY), GetRepeatSector(nStartX, nStartY), CColLine(vecStart, vecEnd), bCheckBuildings,
-            bCheckVehicles, bCheckPeds, bCheckObjects, bCheckDummies, bSeeThroughStuff, bIgnoreSomeObjectsForCamera);
+        bool ret = GetIsLineOfSightSectorClear(GetSector(nStartX, nStartY), GetRepeatSector(nStartX, nStartY), CColLine(vecStart, vecEnd), bCheckBuildings, bCheckVehicles,
+                                               bCheckPeds, bCheckObjects, bCheckDummies, bSeeThroughStuff, bIgnoreSomeObjectsForCamera);
         return ret;
     }
     else if (nStartX == nEndX)
@@ -280,10 +277,8 @@ bool CWorld::GetIsLineOfSightClear(const CVector &vecStart, const CVector &vecEn
         {
             for (int32 y = nStartY; y <= nEndY; y++)
             {
-                if (!GetIsLineOfSightSectorClear(GetSector(nStartX, y), GetRepeatSector(nStartX, y),
-                                                 CColLine(vecStart, vecEnd), bCheckBuildings, bCheckVehicles,
-                                                 bCheckPeds, bCheckObjects, bCheckDummies, bSeeThroughStuff,
-                                                 bIgnoreSomeObjectsForCamera))
+                if (!GetIsLineOfSightSectorClear(GetSector(nStartX, y), GetRepeatSector(nStartX, y), CColLine(vecStart, vecEnd), bCheckBuildings, bCheckVehicles, bCheckPeds,
+                                                 bCheckObjects, bCheckDummies, bSeeThroughStuff, bIgnoreSomeObjectsForCamera))
                     return false;
             }
         }
@@ -291,10 +286,8 @@ bool CWorld::GetIsLineOfSightClear(const CVector &vecStart, const CVector &vecEn
         {
             for (int32 y = nStartY; y >= nEndY; y--)
             {
-                if (!GetIsLineOfSightSectorClear(GetSector(nStartX, y), GetRepeatSector(nStartX, y),
-                                                 CColLine(vecStart, vecEnd), bCheckBuildings, bCheckVehicles,
-                                                 bCheckPeds, bCheckObjects, bCheckDummies, bSeeThroughStuff,
-                                                 bIgnoreSomeObjectsForCamera))
+                if (!GetIsLineOfSightSectorClear(GetSector(nStartX, y), GetRepeatSector(nStartX, y), CColLine(vecStart, vecEnd), bCheckBuildings, bCheckVehicles, bCheckPeds,
+                                                 bCheckObjects, bCheckDummies, bSeeThroughStuff, bIgnoreSomeObjectsForCamera))
                     return false;
             }
         }
@@ -305,10 +298,8 @@ bool CWorld::GetIsLineOfSightClear(const CVector &vecStart, const CVector &vecEn
         {
             for (int32 x = nStartX; x <= nEndX; x++)
             {
-                if (!GetIsLineOfSightSectorClear(GetSector(x, nStartY), GetRepeatSector(x, nStartY),
-                                                 CColLine(vecStart, vecEnd), bCheckBuildings, bCheckVehicles,
-                                                 bCheckPeds, bCheckObjects, bCheckDummies, bSeeThroughStuff,
-                                                 bIgnoreSomeObjectsForCamera))
+                if (!GetIsLineOfSightSectorClear(GetSector(x, nStartY), GetRepeatSector(x, nStartY), CColLine(vecStart, vecEnd), bCheckBuildings, bCheckVehicles, bCheckPeds,
+                                                 bCheckObjects, bCheckDummies, bSeeThroughStuff, bIgnoreSomeObjectsForCamera))
                     return false;
             }
         }
@@ -316,10 +307,8 @@ bool CWorld::GetIsLineOfSightClear(const CVector &vecStart, const CVector &vecEn
         {
             for (int32 x = nStartX; x >= nEndX; x--)
             {
-                if (!GetIsLineOfSightSectorClear(GetSector(x, nStartY), GetRepeatSector(x, nStartY),
-                                                 CColLine(vecStart, vecEnd), bCheckBuildings, bCheckVehicles,
-                                                 bCheckPeds, bCheckObjects, bCheckDummies, bSeeThroughStuff,
-                                                 bIgnoreSomeObjectsForCamera))
+                if (!GetIsLineOfSightSectorClear(GetSector(x, nStartY), GetRepeatSector(x, nStartY), CColLine(vecStart, vecEnd), bCheckBuildings, bCheckVehicles, bCheckPeds,
+                                                 bCheckObjects, bCheckDummies, bSeeThroughStuff, bIgnoreSomeObjectsForCamera))
                     return false;
             }
         }
@@ -342,10 +331,8 @@ bool CWorld::GetIsLineOfSightClear(const CVector &vecStart, const CVector &vecEn
             {
                 for (int32 LoopYTile = CurrentYTile; LoopYTile <= NextYTile; LoopYTile++)
                 {
-                    if (!GetIsLineOfSightSectorClear(GetSector(StartTileX, LoopYTile),
-                                                     GetRepeatSector(StartTileX, LoopYTile), CColLine(vecStart, vecEnd),
-                                                     bCheckBuildings, bCheckVehicles, bCheckPeds, bCheckObjects,
-                                                     bCheckDummies, bSeeThroughStuff, bIgnoreSomeObjectsForCamera))
+                    if (!GetIsLineOfSightSectorClear(GetSector(StartTileX, LoopYTile), GetRepeatSector(StartTileX, LoopYTile), CColLine(vecStart, vecEnd), bCheckBuildings,
+                                                     bCheckVehicles, bCheckPeds, bCheckObjects, bCheckDummies, bSeeThroughStuff, bIgnoreSomeObjectsForCamera))
                         return false;
                 }
             }
@@ -353,10 +340,8 @@ bool CWorld::GetIsLineOfSightClear(const CVector &vecStart, const CVector &vecEn
             {
                 for (int32 LoopYTile = CurrentYTile; LoopYTile >= NextYTile; LoopYTile--)
                 {
-                    if (!GetIsLineOfSightSectorClear(GetSector(StartTileX, LoopYTile),
-                                                     GetRepeatSector(StartTileX, LoopYTile), CColLine(vecStart, vecEnd),
-                                                     bCheckBuildings, bCheckVehicles, bCheckPeds, bCheckObjects,
-                                                     bCheckDummies, bSeeThroughStuff, bIgnoreSomeObjectsForCamera))
+                    if (!GetIsLineOfSightSectorClear(GetSector(StartTileX, LoopYTile), GetRepeatSector(StartTileX, LoopYTile), CColLine(vecStart, vecEnd), bCheckBuildings,
+                                                     bCheckVehicles, bCheckPeds, bCheckObjects, bCheckDummies, bSeeThroughStuff, bIgnoreSomeObjectsForCamera))
                         return false;
                 }
             }
@@ -372,10 +357,8 @@ bool CWorld::GetIsLineOfSightClear(const CVector &vecStart, const CVector &vecEn
                 {
                     for (int32 LoopYTile = CurrentYTile; LoopYTile <= NextYTile; LoopYTile++)
                     {
-                        if (!GetIsLineOfSightSectorClear(
-                                GetSector(LoopXTile, LoopYTile), GetRepeatSector(LoopXTile, LoopYTile),
-                                CColLine(vecStart, vecEnd), bCheckBuildings, bCheckVehicles, bCheckPeds, bCheckObjects,
-                                bCheckDummies, bSeeThroughStuff, bIgnoreSomeObjectsForCamera))
+                        if (!GetIsLineOfSightSectorClear(GetSector(LoopXTile, LoopYTile), GetRepeatSector(LoopXTile, LoopYTile), CColLine(vecStart, vecEnd), bCheckBuildings,
+                                                         bCheckVehicles, bCheckPeds, bCheckObjects, bCheckDummies, bSeeThroughStuff, bIgnoreSomeObjectsForCamera))
                             return false;
                     }
                 }
@@ -383,10 +366,8 @@ bool CWorld::GetIsLineOfSightClear(const CVector &vecStart, const CVector &vecEn
                 {
                     for (int32 LoopYTile = CurrentYTile; LoopYTile >= NextYTile; LoopYTile--)
                     {
-                        if (!GetIsLineOfSightSectorClear(
-                                GetSector(LoopXTile, LoopYTile), GetRepeatSector(LoopXTile, LoopYTile),
-                                CColLine(vecStart, vecEnd), bCheckBuildings, bCheckVehicles, bCheckPeds, bCheckObjects,
-                                bCheckDummies, bSeeThroughStuff, bIgnoreSomeObjectsForCamera))
+                        if (!GetIsLineOfSightSectorClear(GetSector(LoopXTile, LoopYTile), GetRepeatSector(LoopXTile, LoopYTile), CColLine(vecStart, vecEnd), bCheckBuildings,
+                                                         bCheckVehicles, bCheckPeds, bCheckObjects, bCheckDummies, bSeeThroughStuff, bIgnoreSomeObjectsForCamera))
                             return false;
                     }
                 }
@@ -398,10 +379,8 @@ bool CWorld::GetIsLineOfSightClear(const CVector &vecStart, const CVector &vecEn
             {
                 for (int32 LoopYTile = CurrentYTile; LoopYTile <= LastYTile; LoopYTile++)
                 {
-                    if (!GetIsLineOfSightSectorClear(GetSector(EndTileX, LoopYTile),
-                                                     GetRepeatSector(EndTileX, LoopYTile), CColLine(vecStart, vecEnd),
-                                                     bCheckBuildings, bCheckVehicles, bCheckPeds, bCheckObjects,
-                                                     bCheckDummies, bSeeThroughStuff, bIgnoreSomeObjectsForCamera))
+                    if (!GetIsLineOfSightSectorClear(GetSector(EndTileX, LoopYTile), GetRepeatSector(EndTileX, LoopYTile), CColLine(vecStart, vecEnd), bCheckBuildings,
+                                                     bCheckVehicles, bCheckPeds, bCheckObjects, bCheckDummies, bSeeThroughStuff, bIgnoreSomeObjectsForCamera))
                         return false;
                 }
             }
@@ -409,10 +388,8 @@ bool CWorld::GetIsLineOfSightClear(const CVector &vecStart, const CVector &vecEn
             {
                 for (int32 LoopYTile = CurrentYTile; LoopYTile >= LastYTile; LoopYTile--)
                 {
-                    if (!GetIsLineOfSightSectorClear(GetSector(EndTileX, LoopYTile),
-                                                     GetRepeatSector(EndTileX, LoopYTile), CColLine(vecStart, vecEnd),
-                                                     bCheckBuildings, bCheckVehicles, bCheckPeds, bCheckObjects,
-                                                     bCheckDummies, bSeeThroughStuff, bIgnoreSomeObjectsForCamera))
+                    if (!GetIsLineOfSightSectorClear(GetSector(EndTileX, LoopYTile), GetRepeatSector(EndTileX, LoopYTile), CColLine(vecStart, vecEnd), bCheckBuildings,
+                                                     bCheckVehicles, bCheckPeds, bCheckObjects, bCheckDummies, bSeeThroughStuff, bIgnoreSomeObjectsForCamera))
                         return false;
                 }
             }
@@ -433,10 +410,8 @@ bool CWorld::GetIsLineOfSightClear(const CVector &vecStart, const CVector &vecEn
             {
                 for (int32 LoopYTile = CurrentYTile; LoopYTile <= NextYTile; LoopYTile++)
                 {
-                    if (!GetIsLineOfSightSectorClear(GetSector(StartTileX, LoopYTile),
-                                                     GetRepeatSector(StartTileX, LoopYTile), CColLine(vecStart, vecEnd),
-                                                     bCheckBuildings, bCheckVehicles, bCheckPeds, bCheckObjects,
-                                                     bCheckDummies, bSeeThroughStuff, bIgnoreSomeObjectsForCamera))
+                    if (!GetIsLineOfSightSectorClear(GetSector(StartTileX, LoopYTile), GetRepeatSector(StartTileX, LoopYTile), CColLine(vecStart, vecEnd), bCheckBuildings,
+                                                     bCheckVehicles, bCheckPeds, bCheckObjects, bCheckDummies, bSeeThroughStuff, bIgnoreSomeObjectsForCamera))
                         return false;
                 }
             }
@@ -444,10 +419,8 @@ bool CWorld::GetIsLineOfSightClear(const CVector &vecStart, const CVector &vecEn
             {
                 for (int32 LoopYTile = CurrentYTile; LoopYTile >= NextYTile; LoopYTile--)
                 {
-                    if (!GetIsLineOfSightSectorClear(GetSector(StartTileX, LoopYTile),
-                                                     GetRepeatSector(StartTileX, LoopYTile), CColLine(vecStart, vecEnd),
-                                                     bCheckBuildings, bCheckVehicles, bCheckPeds, bCheckObjects,
-                                                     bCheckDummies, bSeeThroughStuff, bIgnoreSomeObjectsForCamera))
+                    if (!GetIsLineOfSightSectorClear(GetSector(StartTileX, LoopYTile), GetRepeatSector(StartTileX, LoopYTile), CColLine(vecStart, vecEnd), bCheckBuildings,
+                                                     bCheckVehicles, bCheckPeds, bCheckObjects, bCheckDummies, bSeeThroughStuff, bIgnoreSomeObjectsForCamera))
                         return false;
                 }
             }
@@ -463,10 +436,8 @@ bool CWorld::GetIsLineOfSightClear(const CVector &vecStart, const CVector &vecEn
                 {
                     for (int32 LoopYTile = CurrentYTile; LoopYTile <= NextYTile; LoopYTile++)
                     {
-                        if (!GetIsLineOfSightSectorClear(
-                                GetSector(LoopXTile, LoopYTile), GetRepeatSector(LoopXTile, LoopYTile),
-                                CColLine(vecStart, vecEnd), bCheckBuildings, bCheckVehicles, bCheckPeds, bCheckObjects,
-                                bCheckDummies, bSeeThroughStuff, bIgnoreSomeObjectsForCamera))
+                        if (!GetIsLineOfSightSectorClear(GetSector(LoopXTile, LoopYTile), GetRepeatSector(LoopXTile, LoopYTile), CColLine(vecStart, vecEnd), bCheckBuildings,
+                                                         bCheckVehicles, bCheckPeds, bCheckObjects, bCheckDummies, bSeeThroughStuff, bIgnoreSomeObjectsForCamera))
                             return false;
                     }
                 }
@@ -474,10 +445,8 @@ bool CWorld::GetIsLineOfSightClear(const CVector &vecStart, const CVector &vecEn
                 {
                     for (int32 LoopYTile = CurrentYTile; LoopYTile >= NextYTile; LoopYTile--)
                     {
-                        if (!GetIsLineOfSightSectorClear(
-                                GetSector(LoopXTile, LoopYTile), GetRepeatSector(LoopXTile, LoopYTile),
-                                CColLine(vecStart, vecEnd), bCheckBuildings, bCheckVehicles, bCheckPeds, bCheckObjects,
-                                bCheckDummies, bSeeThroughStuff, bIgnoreSomeObjectsForCamera))
+                        if (!GetIsLineOfSightSectorClear(GetSector(LoopXTile, LoopYTile), GetRepeatSector(LoopXTile, LoopYTile), CColLine(vecStart, vecEnd), bCheckBuildings,
+                                                         bCheckVehicles, bCheckPeds, bCheckObjects, bCheckDummies, bSeeThroughStuff, bIgnoreSomeObjectsForCamera))
                             return false;
                     }
                 }
@@ -489,10 +458,8 @@ bool CWorld::GetIsLineOfSightClear(const CVector &vecStart, const CVector &vecEn
             {
                 for (int32 LoopYTile = CurrentYTile; LoopYTile <= LastYTile; LoopYTile++)
                 {
-                    if (!GetIsLineOfSightSectorClear(GetSector(EndTileX, LoopYTile),
-                                                     GetRepeatSector(EndTileX, LoopYTile), CColLine(vecStart, vecEnd),
-                                                     bCheckBuildings, bCheckVehicles, bCheckPeds, bCheckObjects,
-                                                     bCheckDummies, bSeeThroughStuff, bIgnoreSomeObjectsForCamera))
+                    if (!GetIsLineOfSightSectorClear(GetSector(EndTileX, LoopYTile), GetRepeatSector(EndTileX, LoopYTile), CColLine(vecStart, vecEnd), bCheckBuildings,
+                                                     bCheckVehicles, bCheckPeds, bCheckObjects, bCheckDummies, bSeeThroughStuff, bIgnoreSomeObjectsForCamera))
                         return false;
                 }
             }
@@ -500,10 +467,8 @@ bool CWorld::GetIsLineOfSightClear(const CVector &vecStart, const CVector &vecEn
             {
                 for (int32 LoopYTile = CurrentYTile; LoopYTile >= LastYTile; LoopYTile--)
                 {
-                    if (!GetIsLineOfSightSectorClear(GetSector(EndTileX, LoopYTile),
-                                                     GetRepeatSector(EndTileX, LoopYTile), CColLine(vecStart, vecEnd),
-                                                     bCheckBuildings, bCheckVehicles, bCheckPeds, bCheckObjects,
-                                                     bCheckDummies, bSeeThroughStuff, bIgnoreSomeObjectsForCamera))
+                    if (!GetIsLineOfSightSectorClear(GetSector(EndTileX, LoopYTile), GetRepeatSector(EndTileX, LoopYTile), CColLine(vecStart, vecEnd), bCheckBuildings,
+                                                     bCheckVehicles, bCheckPeds, bCheckObjects, bCheckDummies, bSeeThroughStuff, bIgnoreSomeObjectsForCamera))
                         return false;
                 }
             }
@@ -515,10 +480,8 @@ bool CWorld::GetIsLineOfSightClear(const CVector &vecStart, const CVector &vecEn
 
 // the nearest hit along the line: every sector is searched, as fRatio (the hit's position along the line) keeps the
 // nearest one, and colPoint and refEntityPtr are that hit's
-bool CWorld::ProcessLineOfSight(const CVector &vecStart, const CVector &vecEnd, CColPoint &colPoint,
-                                CEntity *&refEntityPtr, bool bCheckBuildings, bool bCheckVehicles, bool bCheckPeds,
-                                bool bCheckObjects, bool bCheckDummies, bool bSeeThroughStuff,
-                                bool bIgnoreSomeObjectsForCamera, bool bShootThroughStuff)
+bool CWorld::ProcessLineOfSight(const CVector& vecStart, const CVector& vecEnd, CColPoint& colPoint, CEntity*& refEntityPtr, bool bCheckBuildings, bool bCheckVehicles,
+                                bool bCheckPeds, bool bCheckObjects, bool bCheckDummies, bool bSeeThroughStuff, bool bIgnoreSomeObjectsForCamera, bool bShootThroughStuff)
 {
     AdvanceCurrentScanCode();
 
@@ -534,10 +497,9 @@ bool CWorld::ProcessLineOfSight(const CVector &vecStart, const CVector &vecEnd, 
 
     if (nStartX == nEndX && nStartY == nEndY)
     {
-        bool ret = ProcessLineOfSightSector(GetSector(nStartX, nStartY), GetRepeatSector(nStartX, nStartY),
-                                            CColLine(vecStart, vecEnd), colPoint, fRatio, refEntityPtr, bCheckBuildings,
-                                            bCheckVehicles, bCheckPeds, bCheckObjects, bCheckDummies, bSeeThroughStuff,
-                                            bIgnoreSomeObjectsForCamera, bShootThroughStuff);
+        bool ret =
+            ProcessLineOfSightSector(GetSector(nStartX, nStartY), GetRepeatSector(nStartX, nStartY), CColLine(vecStart, vecEnd), colPoint, fRatio, refEntityPtr, bCheckBuildings,
+                                     bCheckVehicles, bCheckPeds, bCheckObjects, bCheckDummies, bSeeThroughStuff, bIgnoreSomeObjectsForCamera, bShootThroughStuff);
         return ret;
     }
     else if (nStartX == nEndX)
@@ -546,20 +508,16 @@ bool CWorld::ProcessLineOfSight(const CVector &vecStart, const CVector &vecEnd, 
         {
             for (int32 y = nStartY; y <= nEndY; y++)
             {
-                ProcessLineOfSightSector(GetSector(nStartX, y), GetRepeatSector(nStartX, y), CColLine(vecStart, vecEnd),
-                                         colPoint, fRatio, refEntityPtr, bCheckBuildings, bCheckVehicles, bCheckPeds,
-                                         bCheckObjects, bCheckDummies, bSeeThroughStuff, bIgnoreSomeObjectsForCamera,
-                                         bShootThroughStuff);
+                ProcessLineOfSightSector(GetSector(nStartX, y), GetRepeatSector(nStartX, y), CColLine(vecStart, vecEnd), colPoint, fRatio, refEntityPtr, bCheckBuildings,
+                                         bCheckVehicles, bCheckPeds, bCheckObjects, bCheckDummies, bSeeThroughStuff, bIgnoreSomeObjectsForCamera, bShootThroughStuff);
             }
         }
         else
         {
             for (int32 y = nStartY; y >= nEndY; y--)
             {
-                ProcessLineOfSightSector(GetSector(nStartX, y), GetRepeatSector(nStartX, y), CColLine(vecStart, vecEnd),
-                                         colPoint, fRatio, refEntityPtr, bCheckBuildings, bCheckVehicles, bCheckPeds,
-                                         bCheckObjects, bCheckDummies, bSeeThroughStuff, bIgnoreSomeObjectsForCamera,
-                                         bShootThroughStuff);
+                ProcessLineOfSightSector(GetSector(nStartX, y), GetRepeatSector(nStartX, y), CColLine(vecStart, vecEnd), colPoint, fRatio, refEntityPtr, bCheckBuildings,
+                                         bCheckVehicles, bCheckPeds, bCheckObjects, bCheckDummies, bSeeThroughStuff, bIgnoreSomeObjectsForCamera, bShootThroughStuff);
             }
         }
         return fRatio < 1.0f;
@@ -570,20 +528,16 @@ bool CWorld::ProcessLineOfSight(const CVector &vecStart, const CVector &vecEnd, 
         {
             for (int32 x = nStartX; x <= nEndX; x++)
             {
-                ProcessLineOfSightSector(GetSector(x, nStartY), GetRepeatSector(x, nStartY), CColLine(vecStart, vecEnd),
-                                         colPoint, fRatio, refEntityPtr, bCheckBuildings, bCheckVehicles, bCheckPeds,
-                                         bCheckObjects, bCheckDummies, bSeeThroughStuff, bIgnoreSomeObjectsForCamera,
-                                         bShootThroughStuff);
+                ProcessLineOfSightSector(GetSector(x, nStartY), GetRepeatSector(x, nStartY), CColLine(vecStart, vecEnd), colPoint, fRatio, refEntityPtr, bCheckBuildings,
+                                         bCheckVehicles, bCheckPeds, bCheckObjects, bCheckDummies, bSeeThroughStuff, bIgnoreSomeObjectsForCamera, bShootThroughStuff);
             }
         }
         else
         {
             for (int32 x = nStartX; x >= nEndX; x--)
             {
-                ProcessLineOfSightSector(GetSector(x, nStartY), GetRepeatSector(x, nStartY), CColLine(vecStart, vecEnd),
-                                         colPoint, fRatio, refEntityPtr, bCheckBuildings, bCheckVehicles, bCheckPeds,
-                                         bCheckObjects, bCheckDummies, bSeeThroughStuff, bIgnoreSomeObjectsForCamera,
-                                         bShootThroughStuff);
+                ProcessLineOfSightSector(GetSector(x, nStartY), GetRepeatSector(x, nStartY), CColLine(vecStart, vecEnd), colPoint, fRatio, refEntityPtr, bCheckBuildings,
+                                         bCheckVehicles, bCheckPeds, bCheckObjects, bCheckDummies, bSeeThroughStuff, bIgnoreSomeObjectsForCamera, bShootThroughStuff);
             }
         }
         return fRatio < 1.0f;
@@ -606,20 +560,18 @@ bool CWorld::ProcessLineOfSight(const CVector &vecStart, const CVector &vecEnd, 
             {
                 for (int32 LoopYTile = CurrentYTile; LoopYTile <= NextYTile; LoopYTile++)
                 {
-                    ProcessLineOfSightSector(GetSector(StartTileX, LoopYTile), GetRepeatSector(StartTileX, LoopYTile),
-                                             CColLine(vecStart, vecEnd), colPoint, fRatio, refEntityPtr,
-                                             bCheckBuildings, bCheckVehicles, bCheckPeds, bCheckObjects, bCheckDummies,
-                                             bSeeThroughStuff, bIgnoreSomeObjectsForCamera, bShootThroughStuff);
+                    ProcessLineOfSightSector(GetSector(StartTileX, LoopYTile), GetRepeatSector(StartTileX, LoopYTile), CColLine(vecStart, vecEnd), colPoint, fRatio, refEntityPtr,
+                                             bCheckBuildings, bCheckVehicles, bCheckPeds, bCheckObjects, bCheckDummies, bSeeThroughStuff, bIgnoreSomeObjectsForCamera,
+                                             bShootThroughStuff);
                 }
             }
             else
             {
                 for (int32 LoopYTile = CurrentYTile; LoopYTile >= NextYTile; LoopYTile--)
                 {
-                    ProcessLineOfSightSector(GetSector(StartTileX, LoopYTile), GetRepeatSector(StartTileX, LoopYTile),
-                                             CColLine(vecStart, vecEnd), colPoint, fRatio, refEntityPtr,
-                                             bCheckBuildings, bCheckVehicles, bCheckPeds, bCheckObjects, bCheckDummies,
-                                             bSeeThroughStuff, bIgnoreSomeObjectsForCamera, bShootThroughStuff);
+                    ProcessLineOfSightSector(GetSector(StartTileX, LoopYTile), GetRepeatSector(StartTileX, LoopYTile), CColLine(vecStart, vecEnd), colPoint, fRatio, refEntityPtr,
+                                             bCheckBuildings, bCheckVehicles, bCheckPeds, bCheckObjects, bCheckDummies, bSeeThroughStuff, bIgnoreSomeObjectsForCamera,
+                                             bShootThroughStuff);
                 }
             }
 
@@ -634,10 +586,8 @@ bool CWorld::ProcessLineOfSight(const CVector &vecStart, const CVector &vecEnd, 
                 {
                     for (int32 LoopYTile = CurrentYTile; LoopYTile <= NextYTile; LoopYTile++)
                     {
-                        ProcessLineOfSightSector(GetSector(LoopXTile, LoopYTile), GetRepeatSector(LoopXTile, LoopYTile),
-                                                 CColLine(vecStart, vecEnd), colPoint, fRatio, refEntityPtr,
-                                                 bCheckBuildings, bCheckVehicles, bCheckPeds, bCheckObjects,
-                                                 bCheckDummies, bSeeThroughStuff, bIgnoreSomeObjectsForCamera,
+                        ProcessLineOfSightSector(GetSector(LoopXTile, LoopYTile), GetRepeatSector(LoopXTile, LoopYTile), CColLine(vecStart, vecEnd), colPoint, fRatio, refEntityPtr,
+                                                 bCheckBuildings, bCheckVehicles, bCheckPeds, bCheckObjects, bCheckDummies, bSeeThroughStuff, bIgnoreSomeObjectsForCamera,
                                                  bShootThroughStuff);
                     }
                 }
@@ -645,10 +595,8 @@ bool CWorld::ProcessLineOfSight(const CVector &vecStart, const CVector &vecEnd, 
                 {
                     for (int32 LoopYTile = CurrentYTile; LoopYTile >= NextYTile; LoopYTile--)
                     {
-                        ProcessLineOfSightSector(GetSector(LoopXTile, LoopYTile), GetRepeatSector(LoopXTile, LoopYTile),
-                                                 CColLine(vecStart, vecEnd), colPoint, fRatio, refEntityPtr,
-                                                 bCheckBuildings, bCheckVehicles, bCheckPeds, bCheckObjects,
-                                                 bCheckDummies, bSeeThroughStuff, bIgnoreSomeObjectsForCamera,
+                        ProcessLineOfSightSector(GetSector(LoopXTile, LoopYTile), GetRepeatSector(LoopXTile, LoopYTile), CColLine(vecStart, vecEnd), colPoint, fRatio, refEntityPtr,
+                                                 bCheckBuildings, bCheckVehicles, bCheckPeds, bCheckObjects, bCheckDummies, bSeeThroughStuff, bIgnoreSomeObjectsForCamera,
                                                  bShootThroughStuff);
                     }
                 }
@@ -660,20 +608,18 @@ bool CWorld::ProcessLineOfSight(const CVector &vecStart, const CVector &vecEnd, 
             {
                 for (int32 LoopYTile = CurrentYTile; LoopYTile <= LastYTile; LoopYTile++)
                 {
-                    ProcessLineOfSightSector(GetSector(EndTileX, LoopYTile), GetRepeatSector(EndTileX, LoopYTile),
-                                             CColLine(vecStart, vecEnd), colPoint, fRatio, refEntityPtr,
-                                             bCheckBuildings, bCheckVehicles, bCheckPeds, bCheckObjects, bCheckDummies,
-                                             bSeeThroughStuff, bIgnoreSomeObjectsForCamera, bShootThroughStuff);
+                    ProcessLineOfSightSector(GetSector(EndTileX, LoopYTile), GetRepeatSector(EndTileX, LoopYTile), CColLine(vecStart, vecEnd), colPoint, fRatio, refEntityPtr,
+                                             bCheckBuildings, bCheckVehicles, bCheckPeds, bCheckObjects, bCheckDummies, bSeeThroughStuff, bIgnoreSomeObjectsForCamera,
+                                             bShootThroughStuff);
                 }
             }
             else
             {
                 for (int32 LoopYTile = CurrentYTile; LoopYTile >= LastYTile; LoopYTile--)
                 {
-                    ProcessLineOfSightSector(GetSector(EndTileX, LoopYTile), GetRepeatSector(EndTileX, LoopYTile),
-                                             CColLine(vecStart, vecEnd), colPoint, fRatio, refEntityPtr,
-                                             bCheckBuildings, bCheckVehicles, bCheckPeds, bCheckObjects, bCheckDummies,
-                                             bSeeThroughStuff, bIgnoreSomeObjectsForCamera, bShootThroughStuff);
+                    ProcessLineOfSightSector(GetSector(EndTileX, LoopYTile), GetRepeatSector(EndTileX, LoopYTile), CColLine(vecStart, vecEnd), colPoint, fRatio, refEntityPtr,
+                                             bCheckBuildings, bCheckVehicles, bCheckPeds, bCheckObjects, bCheckDummies, bSeeThroughStuff, bIgnoreSomeObjectsForCamera,
+                                             bShootThroughStuff);
                 }
             }
         }
@@ -693,20 +639,18 @@ bool CWorld::ProcessLineOfSight(const CVector &vecStart, const CVector &vecEnd, 
             {
                 for (int32 LoopYTile = CurrentYTile; LoopYTile <= NextYTile; LoopYTile++)
                 {
-                    ProcessLineOfSightSector(GetSector(StartTileX, LoopYTile), GetRepeatSector(StartTileX, LoopYTile),
-                                             CColLine(vecStart, vecEnd), colPoint, fRatio, refEntityPtr,
-                                             bCheckBuildings, bCheckVehicles, bCheckPeds, bCheckObjects, bCheckDummies,
-                                             bSeeThroughStuff, bIgnoreSomeObjectsForCamera, bShootThroughStuff);
+                    ProcessLineOfSightSector(GetSector(StartTileX, LoopYTile), GetRepeatSector(StartTileX, LoopYTile), CColLine(vecStart, vecEnd), colPoint, fRatio, refEntityPtr,
+                                             bCheckBuildings, bCheckVehicles, bCheckPeds, bCheckObjects, bCheckDummies, bSeeThroughStuff, bIgnoreSomeObjectsForCamera,
+                                             bShootThroughStuff);
                 }
             }
             else
             {
                 for (int32 LoopYTile = CurrentYTile; LoopYTile >= NextYTile; LoopYTile--)
                 {
-                    ProcessLineOfSightSector(GetSector(StartTileX, LoopYTile), GetRepeatSector(StartTileX, LoopYTile),
-                                             CColLine(vecStart, vecEnd), colPoint, fRatio, refEntityPtr,
-                                             bCheckBuildings, bCheckVehicles, bCheckPeds, bCheckObjects, bCheckDummies,
-                                             bSeeThroughStuff, bIgnoreSomeObjectsForCamera, bShootThroughStuff);
+                    ProcessLineOfSightSector(GetSector(StartTileX, LoopYTile), GetRepeatSector(StartTileX, LoopYTile), CColLine(vecStart, vecEnd), colPoint, fRatio, refEntityPtr,
+                                             bCheckBuildings, bCheckVehicles, bCheckPeds, bCheckObjects, bCheckDummies, bSeeThroughStuff, bIgnoreSomeObjectsForCamera,
+                                             bShootThroughStuff);
                 }
             }
 
@@ -721,10 +665,8 @@ bool CWorld::ProcessLineOfSight(const CVector &vecStart, const CVector &vecEnd, 
                 {
                     for (int32 LoopYTile = CurrentYTile; LoopYTile <= NextYTile; LoopYTile++)
                     {
-                        ProcessLineOfSightSector(GetSector(LoopXTile, LoopYTile), GetRepeatSector(LoopXTile, LoopYTile),
-                                                 CColLine(vecStart, vecEnd), colPoint, fRatio, refEntityPtr,
-                                                 bCheckBuildings, bCheckVehicles, bCheckPeds, bCheckObjects,
-                                                 bCheckDummies, bSeeThroughStuff, bIgnoreSomeObjectsForCamera,
+                        ProcessLineOfSightSector(GetSector(LoopXTile, LoopYTile), GetRepeatSector(LoopXTile, LoopYTile), CColLine(vecStart, vecEnd), colPoint, fRatio, refEntityPtr,
+                                                 bCheckBuildings, bCheckVehicles, bCheckPeds, bCheckObjects, bCheckDummies, bSeeThroughStuff, bIgnoreSomeObjectsForCamera,
                                                  bShootThroughStuff);
                     }
                 }
@@ -732,10 +674,8 @@ bool CWorld::ProcessLineOfSight(const CVector &vecStart, const CVector &vecEnd, 
                 {
                     for (int32 LoopYTile = CurrentYTile; LoopYTile >= NextYTile; LoopYTile--)
                     {
-                        ProcessLineOfSightSector(GetSector(LoopXTile, LoopYTile), GetRepeatSector(LoopXTile, LoopYTile),
-                                                 CColLine(vecStart, vecEnd), colPoint, fRatio, refEntityPtr,
-                                                 bCheckBuildings, bCheckVehicles, bCheckPeds, bCheckObjects,
-                                                 bCheckDummies, bSeeThroughStuff, bIgnoreSomeObjectsForCamera,
+                        ProcessLineOfSightSector(GetSector(LoopXTile, LoopYTile), GetRepeatSector(LoopXTile, LoopYTile), CColLine(vecStart, vecEnd), colPoint, fRatio, refEntityPtr,
+                                                 bCheckBuildings, bCheckVehicles, bCheckPeds, bCheckObjects, bCheckDummies, bSeeThroughStuff, bIgnoreSomeObjectsForCamera,
                                                  bShootThroughStuff);
                     }
                 }
@@ -747,20 +687,18 @@ bool CWorld::ProcessLineOfSight(const CVector &vecStart, const CVector &vecEnd, 
             {
                 for (int32 LoopYTile = CurrentYTile; LoopYTile <= LastYTile; LoopYTile++)
                 {
-                    ProcessLineOfSightSector(GetSector(EndTileX, LoopYTile), GetRepeatSector(EndTileX, LoopYTile),
-                                             CColLine(vecStart, vecEnd), colPoint, fRatio, refEntityPtr,
-                                             bCheckBuildings, bCheckVehicles, bCheckPeds, bCheckObjects, bCheckDummies,
-                                             bSeeThroughStuff, bIgnoreSomeObjectsForCamera, bShootThroughStuff);
+                    ProcessLineOfSightSector(GetSector(EndTileX, LoopYTile), GetRepeatSector(EndTileX, LoopYTile), CColLine(vecStart, vecEnd), colPoint, fRatio, refEntityPtr,
+                                             bCheckBuildings, bCheckVehicles, bCheckPeds, bCheckObjects, bCheckDummies, bSeeThroughStuff, bIgnoreSomeObjectsForCamera,
+                                             bShootThroughStuff);
                 }
             }
             else
             {
                 for (int32 LoopYTile = CurrentYTile; LoopYTile >= LastYTile; LoopYTile--)
                 {
-                    ProcessLineOfSightSector(GetSector(EndTileX, LoopYTile), GetRepeatSector(EndTileX, LoopYTile),
-                                             CColLine(vecStart, vecEnd), colPoint, fRatio, refEntityPtr,
-                                             bCheckBuildings, bCheckVehicles, bCheckPeds, bCheckObjects, bCheckDummies,
-                                             bSeeThroughStuff, bIgnoreSomeObjectsForCamera, bShootThroughStuff);
+                    ProcessLineOfSightSector(GetSector(EndTileX, LoopYTile), GetRepeatSector(EndTileX, LoopYTile), CColLine(vecStart, vecEnd), colPoint, fRatio, refEntityPtr,
+                                             bCheckBuildings, bCheckVehicles, bCheckPeds, bCheckObjects, bCheckDummies, bSeeThroughStuff, bIgnoreSomeObjectsForCamera,
+                                             bShootThroughStuff);
                 }
             }
         }
@@ -769,11 +707,9 @@ bool CWorld::ProcessLineOfSight(const CVector &vecStart, const CVector &vecEnd, 
     return fRatio < 1.0f;
 }
 
-bool CWorld::ProcessLineOfSightSector(CSector &sector, CRepeatSector &rsector, const CColLine &line,
-                                      CColPoint &colPoint, float &fCollisionRatio, CEntity *&refEntityPtr,
-                                      bool bCheckBuildings, bool bCheckVehicles, bool bCheckPeds, bool bCheckObjects,
-                                      bool bCheckDummies, bool bSeeThroughStuff, bool bIgnoreSomeObjectsForCamera,
-                                      bool bShootThroughStuff)
+bool CWorld::ProcessLineOfSightSector(CSector& sector, CRepeatSector& rsector, const CColLine& line, CColPoint& colPoint, float& fCollisionRatio, CEntity*& refEntityPtr,
+                                      bool bCheckBuildings, bool bCheckVehicles, bool bCheckPeds, bool bCheckObjects, bool bCheckDummies, bool bSeeThroughStuff,
+                                      bool bIgnoreSomeObjectsForCamera, bool bShootThroughStuff)
 {
     float fRatio = fCollisionRatio;
 
@@ -789,8 +725,7 @@ bool CWorld::ProcessLineOfSightSector(CSector &sector, CRepeatSector &rsector, c
 
     if (bCheckBuildings)
     {
-        ProcessLineOfSightSectorList(sector.GetOverlapBuildingPtrList(), line, colPoint, fRatio, refEntityPtr,
-                                     bSeeThroughStuff, false, bShootThroughStuff);
+        ProcessLineOfSightSectorList(sector.GetOverlapBuildingPtrList(), line, colPoint, fRatio, refEntityPtr, bSeeThroughStuff, false, bShootThroughStuff);
     }
 
     if (fSpread > 0.0f)
@@ -798,8 +733,7 @@ bool CWorld::ProcessLineOfSightSector(CSector &sector, CRepeatSector &rsector, c
 
     if (bCheckVehicles)
     {
-        ProcessLineOfSightSectorList(rsector.GetOverlapVehiclePtrList(), line, colPoint, fRatio, refEntityPtr,
-                                     bSeeThroughStuff, false, bShootThroughStuff);
+        ProcessLineOfSightSectorList(rsector.GetOverlapVehiclePtrList(), line, colPoint, fRatio, refEntityPtr, bSeeThroughStuff, false, bShootThroughStuff);
     }
 
     if (bCheckPeds)
@@ -808,22 +742,19 @@ bool CWorld::ProcessLineOfSightSector(CSector &sector, CRepeatSector &rsector, c
             bIncludeDeadPeds = true;
         if (bBikers)
             bIncludeBikers = true;
-        ProcessLineOfSightSectorList(rsector.GetOverlapPedPtrList(), line, colPoint, fRatio, refEntityPtr,
-                                     bSeeThroughStuff, false, bShootThroughStuff);
+        ProcessLineOfSightSectorList(rsector.GetOverlapPedPtrList(), line, colPoint, fRatio, refEntityPtr, bSeeThroughStuff, false, bShootThroughStuff);
         bIncludeDeadPeds = false;
         bIncludeBikers = false;
     }
 
     if (bCheckObjects)
     {
-        ProcessLineOfSightSectorList(rsector.GetOverlapObjectPtrList(), line, colPoint, fRatio, refEntityPtr,
-                                     bSeeThroughStuff, bIgnoreSomeObjectsForCamera, bShootThroughStuff);
+        ProcessLineOfSightSectorList(rsector.GetOverlapObjectPtrList(), line, colPoint, fRatio, refEntityPtr, bSeeThroughStuff, bIgnoreSomeObjectsForCamera, bShootThroughStuff);
     }
 
     if (bCheckDummies)
     {
-        ProcessLineOfSightSectorList(sector.GetOverlapDummyPtrList(), line, colPoint, fRatio, refEntityPtr,
-                                     bSeeThroughStuff, false, bShootThroughStuff);
+        ProcessLineOfSightSectorList(sector.GetOverlapDummyPtrList(), line, colPoint, fRatio, refEntityPtr, bSeeThroughStuff, false, bShootThroughStuff);
     }
 
     bIncludeDeadPeds = bDeadPeds;
@@ -838,14 +769,13 @@ bool CWorld::ProcessLineOfSightSector(CSector &sector, CRepeatSector &rsector, c
 }
 
 // ProcessLineOfSightSector calls it for each list
-bool CWorld::ProcessLineOfSightSectorList(CPtrList &list, const CColLine &line, CColPoint &colPoint,
-                                          float &fCollisionRatio, CEntity *&refEntityPtr, bool bSeeThroughStuff,
+bool CWorld::ProcessLineOfSightSectorList(CPtrList& list, const CColLine& line, CColPoint& colPoint, float& fCollisionRatio, CEntity*& refEntityPtr, bool bSeeThroughStuff,
                                           bool bIgnoreSomeObjectsForCamera, bool bShootThroughStuff)
 {
     float fRatio = fCollisionRatio;
     bool8 bProcessDeadPeds = false;
     bool8 bProcessBikers = false;
-    CPtrNode *pNode = list.GetHeadPtr();
+    CPtrNode* pNode = list.GetHeadPtr();
 
     CColPoint TempColPoint;
     bool bDoingCarTyres = false;
@@ -855,7 +785,7 @@ bool CWorld::ProcessLineOfSightSectorList(CPtrList &list, const CColLine &line, 
 
     // A list holds one kind of entity, so its head tells which. Tyres are a col model of their own, of six spheres that
     // SetUpWheelColModel fills in for each vehicle.
-    if (bIncludeCarTyres && pNode && ((CEntity *)pNode->GetPtr())->GetIsTypeVehicle())
+    if (bIncludeCarTyres && pNode && ((CEntity*)pNode->GetPtr())->GetIsTypeVehicle())
     {
         bDoingCarTyres = true;
         TempCol.m_pColData = &TempColData;
@@ -866,22 +796,21 @@ bool CWorld::ProcessLineOfSightSectorList(CPtrList &list, const CColLine &line, 
         TempColData.m_nNoOfTriangles = 0;
     }
 
-    if (pNode && bIncludeDeadPeds && ((CEntity *)pNode->GetPtr())->GetIsTypePed())
+    if (pNode && bIncludeDeadPeds && ((CEntity*)pNode->GetPtr())->GetIsTypePed())
         bProcessDeadPeds = true;
-    if (pNode && bIncludeBikers && ((CEntity *)pNode->GetPtr())->GetIsTypePed())
+    if (pNode && bIncludeBikers && ((CEntity*)pNode->GetPtr())->GetIsTypePed())
         bProcessBikers = true;
 
     while (pNode)
     {
-        CEntity *pEntity8 = (CEntity *)pNode->GetPtr();
+        CEntity* pEntity8 = (CEntity*)pNode->GetPtr();
         pNode = pNode->GetNextPtr();
 
-        if (pEntity8->GetScanCode() != GetCurrentScanCode() && pEntity8 != pIgnoreEntity &&
-            (pEntity8->GetUsesCollision() || bProcessDeadPeds || bProcessBikers))
+        if (pEntity8->GetScanCode() != GetCurrentScanCode() && pEntity8 != pIgnoreEntity && (pEntity8->GetUsesCollision() || bProcessDeadPeds || bProcessBikers))
         {
             if (!(bIgnoreSomeObjectsForCamera && CameraToIgnoreThisObject(pEntity8)))
             {
-                CColModel *pColModel = NULL;
+                CColModel* pColModel = NULL;
                 float fStoredRatio;
 
                 pEntity8->SetScanCode(GetCurrentScanCode());
@@ -890,16 +819,14 @@ bool CWorld::ProcessLineOfSightSectorList(CPtrList &list, const CColLine &line, 
                 // A ped is tested against its animated spheres; the options reach peds with their collision off
                 if (pEntity8->GetIsTypePed())
                 {
-                    if (pEntity8->GetUsesCollision() || ((CPed *)pEntity8)->m_pAttachToEntity ||
-                        (bProcessDeadPeds && !((CPed *)pEntity8)->IsAlive()) ||
-                        (bProcessBikers && ((CPed *)pEntity8)->m_nPedFlags.bTestForShotInVehicle))
-                        pColModel = ((CPedModelInfo *)CModelInfo::GetModelInfo(pEntity8->GetModelIndex()))
-                                        ->AnimatePedColModelSkinned((RpClump *)pEntity8->m_pRwObject);
+                    if (pEntity8->GetUsesCollision() || ((CPed*)pEntity8)->m_pAttachToEntity || (bProcessDeadPeds && !((CPed*)pEntity8)->IsAlive()) ||
+                        (bProcessBikers && ((CPed*)pEntity8)->m_nPedFlags.bTestForShotInVehicle))
+                        pColModel = ((CPedModelInfo*)CModelInfo::GetModelInfo(pEntity8->GetModelIndex()))->AnimatePedColModelSkinned((RpClump*)pEntity8->m_pRwObject);
                 }
                 else if (pEntity8->GetUsesCollision())
                     pColModel = &pEntity8->GetColModel();
 
-                CCollisionData *pColData;
+                CCollisionData* pColData;
                 if (pColModel && (pColData = pColModel->GetCollisionData()) != NULL)
                 {
                     float fConeRadius = 0.0f;
@@ -919,8 +846,7 @@ bool CWorld::ProcessLineOfSightSectorList(CPtrList &list, const CColLine &line, 
                             pColData->m_pSphereArray[i].m_fRadius += fConeRadius;
                     }
 
-                    if (CCollision::ProcessLineOfSight(line, pEntity8->GetMatrix(), *pColModel, colPoint, fRatio,
-                                                       bSeeThroughStuff, bShootThroughStuff))
+                    if (CCollision::ProcessLineOfSight(line, pEntity8->GetMatrix(), *pColModel, colPoint, fRatio, bSeeThroughStuff, bShootThroughStuff))
                     {
                         refEntityPtr = pEntity8;
                         ms_iProcessLineNumCrossings += CCollision::ms_iProcessLineNumCrossings;
@@ -940,10 +866,9 @@ bool CWorld::ProcessLineOfSightSectorList(CPtrList &list, const CColLine &line, 
                     }
                 }
 
-                if (bDoingCarTyres && ((CVehicle *)pEntity8)->SetUpWheelColModel(&TempCol))
+                if (bDoingCarTyres && ((CVehicle*)pEntity8)->SetUpWheelColModel(&TempCol))
                 {
-                    if (CCollision::ProcessLineOfSight(line, pEntity8->GetMatrix(), TempCol, TempColPoint, fStoredRatio,
-                                                       false, bShootThroughStuff))
+                    if (CCollision::ProcessLineOfSight(line, pEntity8->GetMatrix(), TempCol, TempColPoint, fStoredRatio, false, bShootThroughStuff))
                     {
                         ms_iProcessLineNumCrossings += CCollision::ms_iProcessLineNumCrossings;
 
@@ -957,12 +882,9 @@ bool CWorld::ProcessLineOfSightSectorList(CPtrList &list, const CColLine &line, 
                         {
                             // A tyre behind what the shot hit still counts if it's on the side the shot comes
                             // from, and the shot comes in at least 30 degrees off the car's length
-                            float fDotProdShot =
-                                DotProduct(line.m_vecEnd - line.m_vecStart, pEntity8->GetMatrix().GetRight());
-                            float fDotProdHit = DotProduct(TempColPoint.GetPosition() - pEntity8->GetPosition(),
-                                                            pEntity8->GetMatrix().GetRight());
-                            if ((fDotProdShot < 0.0f && fDotProdHit > 0.0f) ||
-                                (fDotProdShot > 0.0f && fDotProdHit < 0.0f))
+                            float fDotProdShot = DotProduct(line.m_vecEnd - line.m_vecStart, pEntity8->GetMatrix().GetRight());
+                            float fDotProdHit = DotProduct(TempColPoint.GetPosition() - pEntity8->GetPosition(), pEntity8->GetMatrix().GetRight());
+                            if ((fDotProdShot < 0.0f && fDotProdHit > 0.0f) || (fDotProdShot > 0.0f && fDotProdHit < 0.0f))
                             {
                                 if (CMaths::Abs(fDotProdShot) / (line.m_vecEnd - line.m_vecStart).Magnitude() > 0.5f)
                                 {
@@ -989,9 +911,8 @@ bool CWorld::ProcessLineOfSightSectorList(CPtrList &list, const CColLine &line, 
     return false;
 }
 
-bool CWorld::ProcessVerticalLine(const CVector &vecStart, float zEnd, CColPoint &colPoint, CEntity *&refEntityPtr,
-                                 bool bCheckBuildings, bool bCheckVehicles, bool bCheckPeds, bool bCheckObjects,
-                                 bool bCheckDummies, bool bSeeThroughStuff, CStoredCollPoly *pStoredPoly)
+bool CWorld::ProcessVerticalLine(const CVector& vecStart, float zEnd, CColPoint& colPoint, CEntity*& refEntityPtr, bool bCheckBuildings, bool bCheckVehicles, bool bCheckPeds,
+                                 bool bCheckObjects, bool bCheckDummies, bool bSeeThroughStuff, CStoredCollPoly* pStoredPoly)
 {
     AdvanceCurrentScanCode();
 
@@ -1000,18 +921,14 @@ bool CWorld::ProcessVerticalLine(const CVector &vecStart, float zEnd, CColPoint 
     int32 nStartX = SECTOR_FROM_COORD(vecStart.x);
     int32 nStartY = SECTOR_FROM_COORD(vecStart.y);
 
-    bool ret = ProcessVerticalLineSector(GetSector(nStartX, nStartY), GetRepeatSector(nStartX, nStartY),
-                                         CColLine(vecStart, CVector(vecStart.x, vecStart.y, zEnd)), colPoint,
-                                         refEntityPtr, bCheckBuildings, bCheckVehicles, bCheckPeds, bCheckObjects,
-                                         bCheckDummies, bSeeThroughStuff, pStoredPoly);
+    bool ret = ProcessVerticalLineSector(GetSector(nStartX, nStartY), GetRepeatSector(nStartX, nStartY), CColLine(vecStart, CVector(vecStart.x, vecStart.y, zEnd)), colPoint,
+                                         refEntityPtr, bCheckBuildings, bCheckVehicles, bCheckPeds, bCheckObjects, bCheckDummies, bSeeThroughStuff, pStoredPoly);
 
     return ret;
 }
 
-bool CWorld::ProcessVerticalLine_FillGlobeColPoints(const CVector &vecStart, float zEnd, CEntity *&refEntityPtr,
-                                                    bool bCheckBuildings, bool bCheckVehicles, bool bCheckPeds,
-                                                    bool bCheckObjects, bool bCheckDummies, bool bSeeThroughStuff,
-                                                    CStoredCollPoly *pStoredPoly)
+bool CWorld::ProcessVerticalLine_FillGlobeColPoints(const CVector& vecStart, float zEnd, CEntity*& refEntityPtr, bool bCheckBuildings, bool bCheckVehicles, bool bCheckPeds,
+                                                    bool bCheckObjects, bool bCheckDummies, bool bSeeThroughStuff, CStoredCollPoly* pStoredPoly)
 {
     AdvanceCurrentScanCode();
 
@@ -1019,17 +936,13 @@ bool CWorld::ProcessVerticalLine_FillGlobeColPoints(const CVector &vecStart, flo
     int32 nStartY = SECTOR_FROM_COORD(vecStart.y);
     FilledColPointIndex = 0;
 
-    return ProcessVerticalLineSector_FillGlobeColPoints(GetSector(nStartX, nStartY), GetRepeatSector(nStartX, nStartY),
-                                                        CColLine(vecStart, CVector(vecStart.x, vecStart.y, zEnd)),
-                                                        refEntityPtr, bCheckBuildings, bCheckVehicles, bCheckPeds,
-                                                        bCheckObjects, bCheckDummies, bSeeThroughStuff, pStoredPoly);
+    return ProcessVerticalLineSector_FillGlobeColPoints(GetSector(nStartX, nStartY), GetRepeatSector(nStartX, nStartY), CColLine(vecStart, CVector(vecStart.x, vecStart.y, zEnd)),
+                                                        refEntityPtr, bCheckBuildings, bCheckVehicles, bCheckPeds, bCheckObjects, bCheckDummies, bSeeThroughStuff, pStoredPoly);
 }
 
-bool CWorld::ProcessVerticalLineSector_FillGlobeColPoints(CSector &sector, CRepeatSector &rsector, const CColLine &Line,
-                                                          CEntity *&refEntityPtr, bool bCheckBuildings,
-                                                          bool bCheckVehicles, bool bCheckPeds, bool bCheckObjects,
-                                                          bool bCheckDummies, bool bSeeThroughStuff,
-                                                          CStoredCollPoly *pStoredPoly)
+bool CWorld::ProcessVerticalLineSector_FillGlobeColPoints(CSector& sector, CRepeatSector& rsector, const CColLine& Line, CEntity*& refEntityPtr, bool bCheckBuildings,
+                                                          bool bCheckVehicles, bool bCheckPeds, bool bCheckObjects, bool bCheckDummies, bool bSeeThroughStuff,
+                                                          CStoredCollPoly* pStoredPoly)
 {
     float fRatio = 1.0f;
     bool result = false;
@@ -1037,40 +950,35 @@ bool CWorld::ProcessVerticalLineSector_FillGlobeColPoints(CSector &sector, CRepe
 
     if (bCheckBuildings)
     {
-        result = ProcessVerticalLineSectorList_FillGlobeColPoints(sector.GetOverlapBuildingPtrList(), Line,
-                                                                  refEntityPtr, bSeeThroughStuff, pStoredPoly);
+        result = ProcessVerticalLineSectorList_FillGlobeColPoints(sector.GetOverlapBuildingPtrList(), Line, refEntityPtr, bSeeThroughStuff, pStoredPoly);
         if (result)
             collided = true;
     }
 
     if (bCheckVehicles)
     {
-        result = ProcessVerticalLineSectorList_FillGlobeColPoints(rsector.GetOverlapVehiclePtrList(), Line,
-                                                                  refEntityPtr, bSeeThroughStuff, pStoredPoly);
+        result = ProcessVerticalLineSectorList_FillGlobeColPoints(rsector.GetOverlapVehiclePtrList(), Line, refEntityPtr, bSeeThroughStuff, pStoredPoly);
         if (result)
             collided = true;
     }
 
     if (bCheckPeds)
     {
-        result = ProcessVerticalLineSectorList_FillGlobeColPoints(rsector.GetOverlapPedPtrList(), Line, refEntityPtr,
-                                                                  bSeeThroughStuff, pStoredPoly);
+        result = ProcessVerticalLineSectorList_FillGlobeColPoints(rsector.GetOverlapPedPtrList(), Line, refEntityPtr, bSeeThroughStuff, pStoredPoly);
         if (result)
             collided = true;
     }
 
     if (bCheckObjects)
     {
-        result = ProcessVerticalLineSectorList_FillGlobeColPoints(rsector.GetOverlapObjectPtrList(), Line, refEntityPtr,
-                                                                  bSeeThroughStuff, pStoredPoly);
+        result = ProcessVerticalLineSectorList_FillGlobeColPoints(rsector.GetOverlapObjectPtrList(), Line, refEntityPtr, bSeeThroughStuff, pStoredPoly);
         if (result)
             collided = true;
     }
 
     if (bCheckDummies)
     {
-        result = ProcessVerticalLineSectorList_FillGlobeColPoints(sector.GetOverlapDummyPtrList(), Line, refEntityPtr,
-                                                                  bSeeThroughStuff, pStoredPoly);
+        result = ProcessVerticalLineSectorList_FillGlobeColPoints(sector.GetOverlapDummyPtrList(), Line, refEntityPtr, bSeeThroughStuff, pStoredPoly);
         if (result)
             collided = true;
     }
@@ -1078,41 +986,34 @@ bool CWorld::ProcessVerticalLineSector_FillGlobeColPoints(CSector &sector, CRepe
     return collided;
 }
 
-bool CWorld::ProcessVerticalLineSector(CSector &sector, CRepeatSector &rsector, const CColLine &Line,
-                                       CColPoint &colPoint, CEntity *&refEntityPtr, bool bCheckBuildings,
-                                       bool bCheckVehicles, bool bCheckPeds, bool bCheckObjects, bool bCheckDummies,
-                                       bool bSeeThroughStuff, CStoredCollPoly *pStoredPoly)
+bool CWorld::ProcessVerticalLineSector(CSector& sector, CRepeatSector& rsector, const CColLine& Line, CColPoint& colPoint, CEntity*& refEntityPtr, bool bCheckBuildings,
+                                       bool bCheckVehicles, bool bCheckPeds, bool bCheckObjects, bool bCheckDummies, bool bSeeThroughStuff, CStoredCollPoly* pStoredPoly)
 {
     float fRatio = 1.0f;
 
     if (bCheckBuildings)
     {
-        ProcessVerticalLineSectorList(sector.GetOverlapBuildingPtrList(), Line, colPoint, fRatio, refEntityPtr,
-                                      bSeeThroughStuff, pStoredPoly);
+        ProcessVerticalLineSectorList(sector.GetOverlapBuildingPtrList(), Line, colPoint, fRatio, refEntityPtr, bSeeThroughStuff, pStoredPoly);
     }
 
     if (bCheckVehicles)
     {
-        ProcessVerticalLineSectorList(rsector.GetOverlapVehiclePtrList(), Line, colPoint, fRatio, refEntityPtr,
-                                      bSeeThroughStuff, pStoredPoly);
+        ProcessVerticalLineSectorList(rsector.GetOverlapVehiclePtrList(), Line, colPoint, fRatio, refEntityPtr, bSeeThroughStuff, pStoredPoly);
     }
 
     if (bCheckPeds)
     {
-        ProcessVerticalLineSectorList(rsector.GetOverlapPedPtrList(), Line, colPoint, fRatio, refEntityPtr,
-                                      bSeeThroughStuff, pStoredPoly);
+        ProcessVerticalLineSectorList(rsector.GetOverlapPedPtrList(), Line, colPoint, fRatio, refEntityPtr, bSeeThroughStuff, pStoredPoly);
     }
 
     if (bCheckObjects)
     {
-        ProcessVerticalLineSectorList(rsector.GetOverlapObjectPtrList(), Line, colPoint, fRatio, refEntityPtr,
-                                      bSeeThroughStuff, pStoredPoly);
+        ProcessVerticalLineSectorList(rsector.GetOverlapObjectPtrList(), Line, colPoint, fRatio, refEntityPtr, bSeeThroughStuff, pStoredPoly);
     }
 
     if (bCheckDummies)
     {
-        ProcessVerticalLineSectorList(sector.GetOverlapDummyPtrList(), Line, colPoint, fRatio, refEntityPtr,
-                                      bSeeThroughStuff, pStoredPoly);
+        ProcessVerticalLineSectorList(sector.GetOverlapDummyPtrList(), Line, colPoint, fRatio, refEntityPtr, bSeeThroughStuff, pStoredPoly);
     }
 
     if (fRatio < 1.0f)
@@ -1120,25 +1021,22 @@ bool CWorld::ProcessVerticalLineSector(CSector &sector, CRepeatSector &rsector, 
     return false;
 }
 
-bool CWorld::ProcessVerticalLineSectorList(CPtrList &list, const CColLine &Line, CColPoint &colPoint,
-                                           float &fCollisionRatio, CEntity *&refEntityPtr, bool bSeeThroughStuff,
-                                           CStoredCollPoly *pStoredPoly)
+bool CWorld::ProcessVerticalLineSectorList(CPtrList& list, const CColLine& Line, CColPoint& colPoint, float& fCollisionRatio, CEntity*& refEntityPtr, bool bSeeThroughStuff,
+                                           CStoredCollPoly* pStoredPoly)
 {
     float fRatio = fCollisionRatio;
 
-    CPtrNode *pNode = list.GetHeadPtr();
+    CPtrNode* pNode = list.GetHeadPtr();
     while (pNode)
     {
-        CEntity *pEntity9 = (CEntity *)pNode->GetPtr();
+        CEntity* pEntity9 = (CEntity*)pNode->GetPtr();
         pNode = pNode->GetNextPtr();
 
-        if (pEntity9->GetScanCode() != GetCurrentScanCode() && pEntity9->GetUsesCollision() &&
-            pEntity9 != pIgnoreEntity)
+        if (pEntity9->GetScanCode() != GetCurrentScanCode() && pEntity9->GetUsesCollision() && pEntity9 != pIgnoreEntity)
         {
             pEntity9->SetScanCode(GetCurrentScanCode());
 
-            if (CCollision::ProcessVerticalLine(Line, pEntity9->GetMatrix(), pEntity9->GetColModel(), colPoint, fRatio,
-                                                bSeeThroughStuff, false, pStoredPoly))
+            if (CCollision::ProcessVerticalLine(Line, pEntity9->GetMatrix(), pEntity9->GetColModel(), colPoint, fRatio, bSeeThroughStuff, false, pStoredPoly))
             {
                 refEntityPtr = pEntity9;
                 ms_iProcessLineNumCrossings += CCollision::ms_iProcessLineNumCrossings;
@@ -1155,8 +1053,7 @@ bool CWorld::ProcessVerticalLineSectorList(CPtrList &list, const CColLine &Line,
     return false;
 }
 
-void CWorld::TriggerExplosion(const CVector &vecPosition, float fEffectRadius, float fImpulseMagnitude,
-                              CEntity *pExplodingEntity, CEntity *pExplosionOwner, bool BlowUpQuick,
+void CWorld::TriggerExplosion(const CVector& vecPosition, float fEffectRadius, float fImpulseMagnitude, CEntity* pExplodingEntity, CEntity* pExplosionOwner, bool BlowUpQuick,
                               float DamagePercentage)
 {
     int32 nLeft = SECTOR_FROM_COORD(vecPosition.x - fEffectRadius);
@@ -1168,31 +1065,29 @@ void CWorld::TriggerExplosion(const CVector &vecPosition, float fEffectRadius, f
     {
         for (int32 x = nLeft; x <= nRight; x++)
         {
-            CRepeatSector &rsector = GetRepeatSector(x, y);
+            CRepeatSector& rsector = GetRepeatSector(x, y);
 
-            TriggerExplosionSectorList(rsector.GetOverlapVehiclePtrList(), vecPosition, fEffectRadius,
-                                       fImpulseMagnitude, pExplodingEntity, pExplosionOwner, BlowUpQuick,
+            TriggerExplosionSectorList(rsector.GetOverlapVehiclePtrList(), vecPosition, fEffectRadius, fImpulseMagnitude, pExplodingEntity, pExplosionOwner, BlowUpQuick,
                                        DamagePercentage);
-            TriggerExplosionSectorList(rsector.GetOverlapPedPtrList(), vecPosition, fEffectRadius, fImpulseMagnitude,
-                                       pExplodingEntity, pExplosionOwner, BlowUpQuick, DamagePercentage);
-            TriggerExplosionSectorList(rsector.GetOverlapObjectPtrList(), vecPosition, fEffectRadius, fImpulseMagnitude,
-                                       pExplodingEntity, pExplosionOwner, BlowUpQuick, DamagePercentage);
+            TriggerExplosionSectorList(rsector.GetOverlapPedPtrList(), vecPosition, fEffectRadius, fImpulseMagnitude, pExplodingEntity, pExplosionOwner, BlowUpQuick,
+                                       DamagePercentage);
+            TriggerExplosionSectorList(rsector.GetOverlapObjectPtrList(), vecPosition, fEffectRadius, fImpulseMagnitude, pExplodingEntity, pExplosionOwner, BlowUpQuick,
+                                       DamagePercentage);
         }
     }
 }
 
 // LocalStrength is (r - d) / r * 2, the damage LocalStrength * DamagePercentage * 1100, the vehicle's push
 // Min(1, mass / std) * LocalStrength * impulse, and a ped's fall time step * mass * 0.008
-void CWorld::TriggerExplosionSectorList(CPtrList &list, const CVector &vecPosition, float fEffectRadius,
-                                        float fImpulseMagnitude, CEntity *pExplodingEntity, CEntity *pExplosionOwner,
-                                        bool BlowUpQuick, float DamagePercentage)
+void CWorld::TriggerExplosionSectorList(CPtrList& list, const CVector& vecPosition, float fEffectRadius, float fImpulseMagnitude, CEntity* pExplodingEntity,
+                                        CEntity* pExplosionOwner, bool BlowUpQuick, float DamagePercentage)
 {
     float LocalStrength;
 
-    CPtrNode *pNode = list.GetHeadPtr();
+    CPtrNode* pNode = list.GetHeadPtr();
     while (pNode)
     {
-        CPhysical *pPhysical = (CPhysical *)pNode->GetPtr();
+        CPhysical* pPhysical = (CPhysical*)pNode->GetPtr();
         pNode = pNode->GetNextPtr();
 
         CVector vecPhysicalPosition = pPhysical->GetPosition();
@@ -1202,20 +1097,18 @@ void CWorld::TriggerExplosionSectorList(CPtrList &list, const CVector &vecPositi
         if (fDistance < fEffectRadius)
         {
             if (pPhysical->GetIsTypeObject())
-                ((CObject *)pPhysical)->TryToExplode();
+                ((CObject*)pPhysical)->TryToExplode();
 
             if (!pPhysical->GetIgnoresExplosions())
             {
-                if (!pPhysical->GetIsTypePed() || !((CPed *)pPhysical)->m_nPedFlags.bInVehicle)
+                if (!pPhysical->GetIsTypePed() || !((CPed*)pPhysical)->m_nPedFlags.bInVehicle)
                 {
                     if (pPhysical->GetIsStatic())
                     {
                         if (pPhysical->GetIsTypeObject())
                         {
-                            if (!pPhysical->m_nPhysicalFlags.bInfiniteMass &&
-                                (fImpulseMagnitude > ((CObject *)pPhysical)->m_pObjectInfo->m_fUprootLimit ||
-                                 pPhysical->GetModelIndex() == miBarBarrier10 ||
-                                 pPhysical->GetModelIndex() == miBarBarrier12))
+                            if (!pPhysical->m_nPhysicalFlags.bInfiniteMass && (fImpulseMagnitude > ((CObject*)pPhysical)->m_pObjectInfo->m_fUprootLimit ||
+                                                                               pPhysical->GetModelIndex() == miBarBarrier10 || pPhysical->GetModelIndex() == miBarBarrier12))
                             {
                                 if (CGlass::IsObjectGlass(pPhysical))
                                 {
@@ -1226,16 +1119,14 @@ void CWorld::TriggerExplosionSectorList(CPtrList &list, const CVector &vecPositi
                                     pPhysical->SetIsStatic(false);
                                     pPhysical->AddToMovingList();
 
-                                    if (pPhysical->GetModelIndex() == miFireHydrant &&
-                                        !((CObject *)pPhysical)->m_nObjectFlags.bHasExploded)
+                                    if (pPhysical->GetModelIndex() == miFireHydrant && !((CObject*)pPhysical)->m_nObjectFlags.bHasExploded)
                                     {
                                         g_fx.TriggerWaterHydrant(pPhysical->GetPosition());
-                                        ((CObject *)pPhysical)->m_nObjectFlags.bHasExploded = true;
+                                        ((CObject*)pPhysical)->m_nObjectFlags.bHasExploded = true;
                                     }
-                                    else if (pPhysical->GetIsTypeObject() &&
-                                             !((CObject *)pPhysical)->m_pObjectInfo->m_causesExplosion)
+                                    else if (pPhysical->GetIsTypeObject() && !((CObject*)pPhysical)->m_pObjectInfo->m_causesExplosion)
                                     {
-                                        ((CObject *)pPhysical)->m_nObjectFlags.bHasExploded = true;
+                                        ((CObject*)pPhysical)->m_nObjectFlags.bHasExploded = true;
                                     }
                                 }
                             }
@@ -1244,15 +1135,13 @@ void CWorld::TriggerExplosionSectorList(CPtrList &list, const CVector &vecPositi
                             {
                                 // original bug: LocalStrength isn't set for this entity yet, so this is whatever the
                                 // last entity left in it, or garbage for the first
-                                ((CObject *)pPhysical)->m_fHealth -= 2.0f * LocalStrength;
+                                ((CObject*)pPhysical)->m_fHealth -= 2.0f * LocalStrength;
                             }
 
                             if (pPhysical->GetIsStatic())
                             {
                                 LocalStrength = MIN(2.0f * (fEffectRadius - fDistance) / fEffectRadius, 1.0f);
-                                ((CObject *)pPhysical)
-                                    ->ObjectDamage(LocalStrength * 300.0f, NULL, NULL, pExplosionOwner,
-                                                   WEAPONTYPE_EXPLOSION);
+                                ((CObject*)pPhysical)->ObjectDamage(LocalStrength * 300.0f, NULL, NULL, pExplosionOwner, WEAPONTYPE_EXPLOSION);
                             }
                         }
                         else if (pPhysical->GetUsesCollision())
@@ -1273,26 +1162,22 @@ void CWorld::TriggerExplosionSectorList(CPtrList &list, const CVector &vecPositi
 
                         if (pPhysical->GetIsTypeVehicle())
                         {
-                            CVehicle *pVehicle = (CVehicle *)pPhysical;
+                            CVehicle* pVehicle = (CVehicle*)pPhysical;
 
                             if (pVehicle->GetVehicleType() == VEHICLE_TYPE_BMX && pVehicle->pDriver)
                             {
-                                CEventKnockOffBike event(pVehicle, pVehicle->m_vecMoveSpeed, vecForce, 0.0f, 0.0f,
-                                                         WEAPONTYPE_EXPLOSION, 0, 0, NULL, true, false);
+                                CEventKnockOffBike event(pVehicle, pVehicle->m_vecMoveSpeed, vecForce, 0.0f, 0.0f, WEAPONTYPE_EXPLOSION, 0, 0, NULL, true, false);
                                 pVehicle->pDriver->GetPedIntelligence()->AddEvent(event, false);
 
                                 int32 dir = pVehicle->pDriver->GetLocalDirection(CVector2D(vecForce));
-                                CWeapon::GenerateDamageEvent(pVehicle->pDriver, pVehicle, WEAPONTYPE_EXPLOSION,
-                                                             (int32)(LocalStrength * DamagePercentage * 1100.0f),
+                                CWeapon::GenerateDamageEvent(pVehicle->pDriver, pVehicle, WEAPONTYPE_EXPLOSION, (int32)(LocalStrength * DamagePercentage * 1100.0f),
                                                              PED_SPHERE_CHEST, dir);
                             }
 
                             if (pVehicle->GetStatus() == STATUS_SIMPLE)
                                 CCarCtrl::SwitchVehicleToRealPhysics(pVehicle);
 
-                            pVehicle->InflictDamage(pExplosionOwner, WEAPONTYPE_EXPLOSION,
-                                                    LocalStrength * DamagePercentage * 1100.0f,
-                                                    CVector(0.0f, 0.0f, 0.0f));
+                            pVehicle->InflictDamage(pExplosionOwner, WEAPONTYPE_EXPLOSION, LocalStrength * DamagePercentage * 1100.0f, CVector(0.0f, 0.0f, 0.0f));
 
                             if (BlowUpQuick && pVehicle->DelayedExplosion > 0)
                                 pVehicle->DelayedExplosion = pVehicle->DelayedExplosion / 10 + 1;
@@ -1302,8 +1187,7 @@ void CWorld::TriggerExplosionSectorList(CPtrList &list, const CVector &vecPositi
                             CColSphere sphere;
                             sphere.Set(fDistance, Multiply3x3(-vecDistance, pVehicle->GetMatrix()), 0, 0, 255);
                             CColBox box;
-                            box.Set(pVehicle->GetColModel().GetBoundBoxMin(), pVehicle->GetColModel().GetBoundBoxMax(),
-                                    0, 0, 255);
+                            box.Set(pVehicle->GetColModel().GetBoundBoxMin(), pVehicle->GetColModel().GetBoundBoxMax(), 0, 0, 255);
                             float fDistanceSqr = 100000.0f;
                             CColPoint colPoint;
 
@@ -1326,11 +1210,9 @@ void CWorld::TriggerExplosionSectorList(CPtrList &list, const CVector &vecPositi
                                     LocalStrength *= VEHICLE_EXPLOSION_THIS_EXPLODING_MULT;
 
                                 static float VEHICLE_EXPLOSION_STD_MASS = 3000.0f;
-                                LocalStrength = CMaths::Min(1.0f, pVehicle->m_fMass / VEHICLE_EXPLOSION_STD_MASS) *
-                                                LocalStrength * fImpulseMagnitude;
+                                LocalStrength = CMaths::Min(1.0f, pVehicle->m_fMass / VEHICLE_EXPLOSION_STD_MASS) * LocalStrength * fImpulseMagnitude;
 
-                                float fDrag =
-                                    DotProduct(vecForce, pVehicle->GetSpeed(vecApplyPoint)) * pVehicle->m_fMass;
+                                float fDrag = DotProduct(vecForce, pVehicle->GetSpeed(vecApplyPoint)) * pVehicle->m_fMass;
                                 if (fDrag > LocalStrength * 3.0f)
                                     LocalStrength = CMaths::Max(0.0f, LocalStrength - fDrag);
 
@@ -1345,26 +1227,21 @@ void CWorld::TriggerExplosionSectorList(CPtrList &list, const CVector &vecPositi
                                 vecApplyPoint += pVehicle->GetPosition();
                                 CVector vecNormal = -colPoint.GetNormal();
 
-                                pVehicle->VehicleDamage(1000.0f, 0, pExplosionOwner, &vecApplyPoint, &vecNormal,
-                                                        WEAPONTYPE_EXPLOSION);
+                                pVehicle->VehicleDamage(1000.0f, 0, pExplosionOwner, &vecApplyPoint, &vecNormal, WEAPONTYPE_EXPLOSION);
                             }
                         }
                         else if (pPhysical->GetIsTypePed())
                         {
-                            CPed *pPed = (CPed *)pPhysical;
+                            CPed* pPed = (CPed*)pPhysical;
                             int32 dir = pPed->GetLocalDirection(CVector2D(-vecForce.x, -vecForce.y));
 
-                            if (pPed->m_pAttachToEntity && pPed->m_pAttachToEntity->GetIsTypeVehicle() &&
-                                pPed->m_pAttachToEntity->GetStatus() == STATUS_WRECKED)
+                            if (pPed->m_pAttachToEntity && pPed->m_pAttachToEntity->GetIsTypeVehicle() && pPed->m_pAttachToEntity->GetStatus() == STATUS_WRECKED)
                             {
-                                CPedDamageResponseCalculator damageResponseCalculator(
-                                    pExplosionOwner, 1000.0f, WEAPONTYPE_EXPLOSION, PED_SPHERE_CHEST, false);
-                                CEventDamage event(pExplosionOwner, CTimer::GetTimeInMilliseconds(),
-                                                   WEAPONTYPE_EXPLOSION, PED_SPHERE_CHEST, dir, false,
+                                CPedDamageResponseCalculator damageResponseCalculator(pExplosionOwner, 1000.0f, WEAPONTYPE_EXPLOSION, PED_SPHERE_CHEST, false);
+                                CEventDamage event(pExplosionOwner, CTimer::GetTimeInMilliseconds(), WEAPONTYPE_EXPLOSION, PED_SPHERE_CHEST, dir, false,
                                                    pPed->m_nPedFlags.bInVehicle);
                                 if (event.AffectsPed(pPed))
-                                    damageResponseCalculator.ComputeDamageResponse(pPed, event.m_pedDamageResponse,
-                                                                                   true);
+                                    damageResponseCalculator.ComputeDamageResponse(pPed, event.m_pedDamageResponse, true);
                                 else
                                     event.m_pedDamageResponse.SetDamageCalculated();
                                 pPed->GetPedIntelligence()->AddEvent(event, false);
@@ -1395,15 +1272,11 @@ void CWorld::TriggerExplosionSectorList(CPtrList &list, const CVector &vecPositi
                                     pPed->ApplyMoveForce(vecForce);
                                 }
 
-                                CPedDamageResponseCalculator damageResponseCalculator(
-                                    pExplosionOwner, LocalStrength * 250.0f, WEAPONTYPE_EXPLOSION, PED_SPHERE_CHEST,
-                                    false);
-                                CEventDamage event(pExplosionOwner, CTimer::GetTimeInMilliseconds(),
-                                                   WEAPONTYPE_EXPLOSION, PED_SPHERE_CHEST, dir, false,
+                                CPedDamageResponseCalculator damageResponseCalculator(pExplosionOwner, LocalStrength * 250.0f, WEAPONTYPE_EXPLOSION, PED_SPHERE_CHEST, false);
+                                CEventDamage event(pExplosionOwner, CTimer::GetTimeInMilliseconds(), WEAPONTYPE_EXPLOSION, PED_SPHERE_CHEST, dir, false,
                                                    pPed->m_nPedFlags.bInVehicle);
                                 if (event.AffectsPed(pPed))
-                                    damageResponseCalculator.ComputeDamageResponse(pPed, event.m_pedDamageResponse,
-                                                                                   true);
+                                    damageResponseCalculator.ComputeDamageResponse(pPed, event.m_pedDamageResponse, true);
                                 else
                                     event.m_pedDamageResponse.SetDamageCalculated();
                                 pPed->GetPedIntelligence()->AddEvent(event, false);
@@ -1411,8 +1284,7 @@ void CWorld::TriggerExplosionSectorList(CPtrList &list, const CVector &vecPositi
                         }
                         else if (pPhysical->GetIsTypeObject())
                         {
-                            if (!pPhysical->m_nPhysicalFlags.bInfiniteMass &&
-                                !pPhysical->m_nPhysicalFlags.bPoolBallPhysics)
+                            if (!pPhysical->m_nPhysicalFlags.bInfiniteMass && !pPhysical->m_nPhysicalFlags.bPoolBallPhysics)
                             {
                                 if (vecForce.z < 0.1f)
                                     vecForce.z = 0.2f;
@@ -1431,9 +1303,7 @@ void CWorld::TriggerExplosionSectorList(CPtrList &list, const CVector &vecPositi
                                 pPhysical->ApplyTurnForce(vecForce, vecOffset);
                             }
 
-                            ((CObject *)pPhysical)
-                                ->ObjectDamage(LocalStrength * 300.0f, NULL, NULL, pExplosionOwner,
-                                               WEAPONTYPE_EXPLOSION);
+                            ((CObject*)pPhysical)->ObjectDamage(LocalStrength * 300.0f, NULL, NULL, pExplosionOwner, WEAPONTYPE_EXPLOSION);
                         }
                     }
                 }
@@ -1455,21 +1325,21 @@ void CWorld::CastShadow(float xmin, float ymin, float xmax, float ymax)
     {
         for (int32 x = nLeft; x <= nRight; x++)
         {
-            CSector &sector = GetSector(x, y);
+            CSector& sector = GetSector(x, y);
 
             CastShadowSectorList(sector.GetOverlapBuildingPtrList(), xmin, ymin, xmax, ymax);
         }
     }
 }
 
-void CWorld::CastShadowSectorList(CPtrList &list, float xmin, float ymin, float xmax, float ymax)
+void CWorld::CastShadowSectorList(CPtrList& list, float xmin, float ymin, float xmax, float ymax)
 {
     // Nothing's cast here: the walk only stamps the entities
-    CPtrNode *pNode = list.GetHeadPtr();
+    CPtrNode* pNode = list.GetHeadPtr();
 
     while (pNode)
     {
-        CEntity *pEntity10 = (CEntity *)pNode->GetPtr();
+        CEntity* pEntity10 = (CEntity*)pNode->GetPtr();
         pNode = pNode->GetNextPtr();
 
         if (pEntity10->GetScanCode() != GetCurrentScanCode() && pEntity10->GetUsesCollision())
@@ -1481,12 +1351,12 @@ void CWorld::CastShadowSectorList(CPtrList &list, float xmin, float ymin, float 
 
 void CWorld::ProcessForAnimViewer()
 {
-    CPtrNode *pNode = ms_listMovingEntityPtrs.GetHeadPtr();
-    CEntity *pEntity;
+    CPtrNode* pNode = ms_listMovingEntityPtrs.GetHeadPtr();
+    CEntity* pEntity;
 
     while (pNode)
     {
-        pEntity = (CEntity *)pNode->GetPtr();
+        pEntity = (CEntity*)pNode->GetPtr();
         pNode = pNode->GetNextPtr();
 
         if (!pEntity->m_nFlags.bRemoveFromWorld)
@@ -1499,29 +1369,29 @@ void CWorld::ProcessForAnimViewer()
 }
 
 // sa-mp: a remote-driven vehicle processes with its driver's synced pad
-static void ProcessEntityControl(CEntity *pEntity)
+static void ProcessEntityControl(CEntity* pEntity)
 {
-    bool bNet = pEntity->GetIsTypeVehicle() && NetHook_VehicleProcessControlBegin((CVehicle *)pEntity);
+    bool bNet = pEntity->GetIsTypeVehicle() && NetHook_VehicleProcessControlBegin((CVehicle*)pEntity);
     pEntity->ProcessControl();
     if (bNet)
-        NetHook_VehicleProcessControlEnd((CVehicle *)pEntity);
+        NetHook_VehicleProcessControlEnd((CVehicle*)pEntity);
 }
 
 void CWorld::Process()
 {
-    CPtrNode *pNode = ms_listMovingEntityPtrs.GetHeadPtr();
-    CEntity *pEntity;
-    CObject *pObj;
+    CPtrNode* pNode = ms_listMovingEntityPtrs.GetHeadPtr();
+    CEntity* pEntity;
+    CObject* pObj;
 
     // Out of the global event group, into every ped's and group's own events
     while (pNode)
     {
-        pEntity = (CEntity *)pNode->GetPtr();
+        pEntity = (CEntity*)pNode->GetPtr();
         pNode = pNode->GetNextPtr();
 
         if (pEntity->GetType() == ENTITY_TYPE_PED)
         {
-            CPed *pPed = (CPed *)pEntity;
+            CPed* pPed = (CPed*)pEntity;
             GetEventGlobalGroup()->AddEventsToPed(pPed);
         }
     }
@@ -1530,7 +1400,7 @@ void CWorld::Process()
     {
         if (CPedGroups::ms_activeGroups[i])
         {
-            CPedGroup *pPedGroup = &CPedGroups::ms_groups[i];
+            CPedGroup* pPedGroup = &CPedGroups::ms_groups[i];
             GetEventGlobalGroup()->AddEventsToGroup(pPedGroup);
         }
     }
@@ -1548,7 +1418,7 @@ void CWorld::Process()
     pNode = ms_listMovingEntityPtrs.GetHeadPtr();
     while (pNode)
     {
-        pEntity = (CEntity *)pNode->GetPtr();
+        pEntity = (CEntity*)pNode->GetPtr();
         pNode = pNode->GetNextPtr();
 
         if (!pEntity->m_nFlags.bRemoveFromWorld)
@@ -1558,7 +1428,7 @@ void CWorld::Process()
     pNode = ms_listMovingEntityPtrs.GetHeadPtr();
     while (pNode)
     {
-        pEntity = (CEntity *)pNode->GetPtr();
+        pEntity = (CEntity*)pNode->GetPtr();
         pNode = pNode->GetNextPtr();
 
         if (pEntity->m_nFlags.bRemoveFromWorld)
@@ -1570,7 +1440,7 @@ void CWorld::Process()
             ProcessEntityControl(pEntity);
 
             if (pEntity->GetIsStatic())
-                ((CPhysical *)pEntity)->RemoveFromMovingList();
+                ((CPhysical*)pEntity)->RemoveFromMovingList();
         }
     }
 
@@ -1580,7 +1450,7 @@ void CWorld::Process()
     pNode = ms_listMovingEntityPtrs.GetHeadPtr();
     while (pNode)
     {
-        pEntity = (CEntity *)pNode->GetPtr();
+        pEntity = (CEntity*)pNode->GetPtr();
         pNode = pNode->GetNextPtr();
 
         if (pEntity->GetWasPostponed())
@@ -1594,7 +1464,7 @@ void CWorld::Process()
                 ProcessEntityControl(pEntity);
 
                 if (pEntity->GetIsStatic())
-                    ((CPhysical *)pEntity)->RemoveFromMovingList();
+                    ((CPhysical*)pEntity)->RemoveFromMovingList();
             }
         }
     }
@@ -1604,7 +1474,7 @@ void CWorld::Process()
     pNode = ms_listObjectsWithControlCode.GetHeadPtr();
     while (pNode)
     {
-        pObj = (CObject *)pNode->GetPtr();
+        pObj = (CObject*)pNode->GetPtr();
         pNode = pNode->GetNextPtr();
 
         pObj->ProcessControlLogic();
@@ -1619,7 +1489,7 @@ void CWorld::Process()
     pNode = ms_listMovingEntityPtrs.GetHeadPtr();
     while (pNode)
     {
-        pEntity = (CEntity *)pNode->GetPtr();
+        pEntity = (CEntity*)pNode->GetPtr();
         pNode = pNode->GetNextPtr();
 
         if (!pEntity->GetIsInSafePosition())
@@ -1637,7 +1507,7 @@ void CWorld::Process()
         pNode = ms_listMovingEntityPtrs.GetHeadPtr();
         while (pNode)
         {
-            pEntity = (CEntity *)pNode->GetPtr();
+            pEntity = (CEntity*)pNode->GetPtr();
             pNode = pNode->GetNextPtr();
 
             if (!pEntity->GetIsInSafePosition())
@@ -1652,7 +1522,7 @@ void CWorld::Process()
     pNode = ms_listMovingEntityPtrs.GetHeadPtr();
     while (pNode)
     {
-        pEntity = (CEntity *)pNode->GetPtr();
+        pEntity = (CEntity*)pNode->GetPtr();
         pNode = pNode->GetNextPtr();
 
         if (!pEntity->GetIsInSafePosition())
@@ -1674,7 +1544,7 @@ void CWorld::Process()
     pNode = ms_listMovingEntityPtrs.GetHeadPtr();
     while (pNode)
     {
-        pEntity = (CEntity *)pNode->GetPtr();
+        pEntity = (CEntity*)pNode->GetPtr();
         pNode = pNode->GetNextPtr();
 
         if (!pEntity->GetIsInSafePosition())
@@ -1693,7 +1563,7 @@ void CWorld::Process()
     pNode = ms_listMovingEntityPtrs.GetHeadPtr();
     while (pNode)
     {
-        pEntity = (CEntity *)pNode->GetPtr();
+        pEntity = (CEntity*)pNode->GetPtr();
         pNode = pNode->GetNextPtr();
 
         if (!pEntity->GetIsInSafePosition())
@@ -1708,9 +1578,8 @@ void CWorld::Process()
 
                 if (pEntity->TreatAsPlayerForCollisions())
                 {
-                    CPhysical *pPhysicalTemp = (CPhysical *)pEntity;
-                    pPhysicalTemp->m_vecMoveSpeed *=
-                        CMaths::Pow(WORLD_PLAYER_SHIFT_DAMPING, CTimer::GetTimeStep());
+                    CPhysical* pPhysicalTemp = (CPhysical*)pEntity;
+                    pPhysicalTemp->m_vecMoveSpeed *= CMaths::Pow(WORLD_PLAYER_SHIFT_DAMPING, CTimer::GetTimeStep());
                     pPhysicalTemp->ApplyMoveSpeed();
                     pPhysicalTemp->ApplyTurnSpeed();
                 }
@@ -1720,7 +1589,6 @@ void CWorld::Process()
 
     g_LoadMonitor.EndTimer(eCollision);
 
-
     g_ikChainMan.Update(CTimer::GetTimeStepInSeconds());
 
     ProcessAttachedEntities();
@@ -1729,12 +1597,12 @@ void CWorld::Process()
     pNode = ms_listMovingEntityPtrs.GetHeadPtr();
     while (pNode)
     {
-        pEntity = (CEntity *)pNode->GetPtr();
+        pEntity = (CEntity*)pNode->GetPtr();
         pNode = pNode->GetNextPtr();
 
         if (pEntity->GetType() == ENTITY_TYPE_PED)
         {
-            CPed *pPed = (CPed *)pEntity;
+            CPed* pPed = (CPed*)pEntity;
             pPed->GetPedIntelligence()->ProcessAfterProcCol();
 
             if (pPed->m_pAttachToEntity)
@@ -1768,8 +1636,8 @@ void CWorld::Process()
 
 void CWorld::ProcessAttachedEntities()
 {
-    CVehiclePool &VehPool = CPools::GetVehiclePool();
-    CVehicle *pVehicle;
+    CVehiclePool& VehPool = CPools::GetVehiclePool();
+    CVehicle* pVehicle;
     int32 i = VehPool.GetSize();
     while (i--)
     {
@@ -1784,8 +1652,8 @@ void CWorld::ProcessAttachedEntities()
         }
     }
 
-    CObjectPool &ObjPool = CPools::GetObjectPool();
-    CObject *pObject;
+    CObjectPool& ObjPool = CPools::GetObjectPool();
+    CObject* pObject;
     i = ObjPool.GetSize();
     while (i--)
     {
@@ -1810,15 +1678,15 @@ void CWorld::ProcessPedsAfterPreRender()
     if (CTimer::bSkipProcessThisFrame)
         return;
 
-    CPtrNode *pNode = ms_listMovingEntityPtrs.GetHeadPtr();
+    CPtrNode* pNode = ms_listMovingEntityPtrs.GetHeadPtr();
     while (pNode)
     {
-        CEntity *pEntity = (CEntity *)pNode->GetPtr();
+        CEntity* pEntity = (CEntity*)pNode->GetPtr();
         pNode = pNode->GetNextPtr();
 
         if (pEntity->GetType() == ENTITY_TYPE_PED)
         {
-            CPed *pPed = (CPed *)pEntity;
+            CPed* pPed = (CPed*)pEntity;
             pPed->GetPedIntelligence()->ProcessAfterPreRender();
         }
     }
@@ -1829,53 +1697,52 @@ void CWorld::ClearScanCodes()
 {
     for (int32 i = 0; i < NUM_SECTORS_X * NUM_SECTORS_Y; i++)
     {
-        CSector &sector = ms_aSectors[i];
+        CSector& sector = ms_aSectors[i];
 
-        CPtrNode *pNode = sector.GetOverlapBuildingPtrList().GetHeadPtr();
+        CPtrNode* pNode = sector.GetOverlapBuildingPtrList().GetHeadPtr();
         while (pNode)
         {
-            ((CEntity *)pNode->GetPtr())->SetScanCode(0);
+            ((CEntity*)pNode->GetPtr())->SetScanCode(0);
             pNode = pNode->GetNextPtr();
         }
 
         pNode = sector.GetOverlapDummyPtrList().GetHeadPtr();
         while (pNode)
         {
-            ((CEntity *)pNode->GetPtr())->SetScanCode(0);
+            ((CEntity*)pNode->GetPtr())->SetScanCode(0);
             pNode = pNode->GetNextPtr();
         }
     }
 
     for (int32 i = 0; i < NUM_REPEAT_SECTORS_X * NUM_REPEAT_SECTORS_Y; i++)
     {
-        CRepeatSector &rsector = ms_aRepeatSectors[i];
+        CRepeatSector& rsector = ms_aRepeatSectors[i];
 
-        CPtrNode *pNode = rsector.GetOverlapVehiclePtrList().GetHeadPtr();
+        CPtrNode* pNode = rsector.GetOverlapVehiclePtrList().GetHeadPtr();
         while (pNode)
         {
-            ((CEntity *)pNode->GetPtr())->SetScanCode(0);
+            ((CEntity*)pNode->GetPtr())->SetScanCode(0);
             pNode = pNode->GetNextPtr();
         }
 
         pNode = rsector.GetOverlapPedPtrList().GetHeadPtr();
         while (pNode)
         {
-            ((CEntity *)pNode->GetPtr())->SetScanCode(0);
+            ((CEntity*)pNode->GetPtr())->SetScanCode(0);
             pNode = pNode->GetNextPtr();
         }
 
         pNode = rsector.GetOverlapObjectPtrList().GetHeadPtr();
         while (pNode)
         {
-            ((CEntity *)pNode->GetPtr())->SetScanCode(0);
+            ((CEntity*)pNode->GetPtr())->SetScanCode(0);
             pNode = pNode->GetNextPtr();
         }
     }
 }
 
-bool CWorld::GetIsLineOfSightSectorClear(CSector &sector, CRepeatSector &rsector, const CColLine &line,
-                                         bool bCheckBuildings, bool bCheckVehicles, bool bCheckPeds, bool bCheckObjects,
-                                         bool bCheckDummies, bool bSeeThroughStuff, bool bIgnoreSomeObjectsForCamera)
+bool CWorld::GetIsLineOfSightSectorClear(CSector& sector, CRepeatSector& rsector, const CColLine& line, bool bCheckBuildings, bool bCheckVehicles, bool bCheckPeds,
+                                         bool bCheckObjects, bool bCheckDummies, bool bSeeThroughStuff, bool bIgnoreSomeObjectsForCamera)
 {
     if (bCheckBuildings)
     {
@@ -1897,8 +1764,7 @@ bool CWorld::GetIsLineOfSightSectorClear(CSector &sector, CRepeatSector &rsector
 
     if (bCheckObjects)
     {
-        if (!GetIsLineOfSightSectorListClear(rsector.GetOverlapObjectPtrList(), line, bSeeThroughStuff,
-                                             bIgnoreSomeObjectsForCamera))
+        if (!GetIsLineOfSightSectorListClear(rsector.GetOverlapObjectPtrList(), line, bSeeThroughStuff, bIgnoreSomeObjectsForCamera))
             return false;
     }
 
@@ -1911,14 +1777,13 @@ bool CWorld::GetIsLineOfSightSectorClear(CSector &sector, CRepeatSector &rsector
     return true;
 }
 
-bool CWorld::GetIsLineOfSightSectorListClear(CPtrList &list, const CColLine &line, bool bSeeThroughStuff,
-                                             bool bIgnoreSomeObjectsForCamera)
+bool CWorld::GetIsLineOfSightSectorListClear(CPtrList& list, const CColLine& line, bool bSeeThroughStuff, bool bIgnoreSomeObjectsForCamera)
 {
-    CPtrNode *pNode = list.GetHeadPtr();
+    CPtrNode* pNode = list.GetHeadPtr();
 
     while (pNode)
     {
-        CEntity *pEntity7 = (CEntity *)pNode->GetPtr();
+        CEntity* pEntity7 = (CEntity*)pNode->GetPtr();
         pNode = pNode->GetNextPtr();
 
         if (pEntity7->GetScanCode() != GetCurrentScanCode() && pEntity7->GetUsesCollision())
@@ -1929,8 +1794,7 @@ bool CWorld::GetIsLineOfSightSectorListClear(CPtrList &list, const CColLine &lin
             {
                 if (!(bIgnoreSomeObjectsForCamera && CameraToIgnoreThisObject(pEntity7)))
                 {
-                    if (CCollision::TestLineOfSight(line, pEntity7->GetMatrix(), pEntity7->GetColModel(),
-                                                    bSeeThroughStuff, false))
+                    if (CCollision::TestLineOfSight(line, pEntity7->GetMatrix(), pEntity7->GetColModel(), bSeeThroughStuff, false))
                         return false;
                 }
             }
@@ -1940,9 +1804,8 @@ bool CWorld::GetIsLineOfSightSectorListClear(CPtrList &list, const CColLine &lin
     return true;
 }
 
-void CWorld::FindObjectsInRange(const CVector &Coors, float Range, bool Dist2D, Int16 *pNum, Int16 MaxNum,
-                                CEntity **ppResults, bool bCheckBuildings, bool bCheckVehicles, bool bCheckPeds,
-                                bool bCheckObjects, bool bCheckDummies)
+void CWorld::FindObjectsInRange(const CVector& Coors, float Range, bool Dist2D, Int16* pNum, Int16 MaxNum, CEntity** ppResults, bool bCheckBuildings, bool bCheckVehicles,
+                                bool bCheckPeds, bool bCheckObjects, bool bCheckDummies)
 {
     int32 nLeft = SECTOR_FROM_COORD(Coors.x - Range);
     int32 nBottom = SECTOR_FROM_COORD(Coors.y - Range);
@@ -1957,50 +1820,44 @@ void CWorld::FindObjectsInRange(const CVector &Coors, float Range, bool Dist2D, 
     {
         for (int32 x = nLeft; x <= nRight; x++)
         {
-            CSector &sector = GetSector(x, y);
-            CRepeatSector &rsector = GetRepeatSector(x, y);
+            CSector& sector = GetSector(x, y);
+            CRepeatSector& rsector = GetRepeatSector(x, y);
 
             if (bCheckBuildings)
             {
-                FindObjectsInRangeSectorList(sector.GetOverlapBuildingPtrList(), Coors, Range, Dist2D, pNum, MaxNum,
-                                             ppResults);
+                FindObjectsInRangeSectorList(sector.GetOverlapBuildingPtrList(), Coors, Range, Dist2D, pNum, MaxNum, ppResults);
             }
             if (bCheckVehicles)
             {
-                FindObjectsInRangeSectorList(rsector.GetOverlapVehiclePtrList(), Coors, Range, Dist2D, pNum, MaxNum,
-                                             ppResults);
+                FindObjectsInRangeSectorList(rsector.GetOverlapVehiclePtrList(), Coors, Range, Dist2D, pNum, MaxNum, ppResults);
             }
             if (bCheckPeds)
             {
-                FindObjectsInRangeSectorList(rsector.GetOverlapPedPtrList(), Coors, Range, Dist2D, pNum, MaxNum,
-                                             ppResults);
+                FindObjectsInRangeSectorList(rsector.GetOverlapPedPtrList(), Coors, Range, Dist2D, pNum, MaxNum, ppResults);
             }
             if (bCheckObjects)
             {
-                FindObjectsInRangeSectorList(rsector.GetOverlapObjectPtrList(), Coors, Range, Dist2D, pNum, MaxNum,
-                                             ppResults);
+                FindObjectsInRangeSectorList(rsector.GetOverlapObjectPtrList(), Coors, Range, Dist2D, pNum, MaxNum, ppResults);
             }
             if (bCheckDummies)
             {
-                FindObjectsInRangeSectorList(sector.GetOverlapDummyPtrList(), Coors, Range, Dist2D, pNum, MaxNum,
-                                             ppResults);
+                FindObjectsInRangeSectorList(sector.GetOverlapDummyPtrList(), Coors, Range, Dist2D, pNum, MaxNum, ppResults);
             }
         }
     }
 }
 
-void CWorld::FindObjectsInRangeSectorList(CPtrList &list, const CVector &Coors, float Range, bool Dist2D, Int16 *pNum,
-                                          Int16 MaxNum, CEntity **ppResults)
+void CWorld::FindObjectsInRangeSectorList(CPtrList& list, const CVector& Coors, float Range, bool Dist2D, Int16* pNum, Int16 MaxNum, CEntity** ppResults)
 {
     float Distance;
     CVector Diff;
 
     Range = Range * Range;
 
-    CPtrNode *pNode = list.GetHeadPtr();
+    CPtrNode* pNode = list.GetHeadPtr();
     while (pNode)
     {
-        CEntity *pEntity11 = (CEntity *)pNode->GetPtr();
+        CEntity* pEntity11 = (CEntity*)pNode->GetPtr();
         pNode = pNode->GetNextPtr();
 
         if (pEntity11->GetScanCode() != GetCurrentScanCode())
@@ -2028,9 +1885,8 @@ void CWorld::FindObjectsInRangeSectorList(CPtrList &list, const CVector &Coors, 
     }
 }
 
-void CWorld::FindObjectsOfTypeInRange(uint32 ModelIndx, const CVector &Coors, float Range, bool Dist2D, Int16 *pNum,
-                                      Int16 MaxNum, CEntity **ppResults, bool bCheckBuildings, bool bCheckVehicles,
-                                      bool bCheckPeds, bool bCheckObjects, bool bCheckDummies)
+void CWorld::FindObjectsOfTypeInRange(uint32 ModelIndx, const CVector& Coors, float Range, bool Dist2D, Int16* pNum, Int16 MaxNum, CEntity** ppResults, bool bCheckBuildings,
+                                      bool bCheckVehicles, bool bCheckPeds, bool bCheckObjects, bool bCheckDummies)
 {
     int32 nLeft = SECTOR_FROM_COORD(Coors.x - Range);
     int32 nBottom = SECTOR_FROM_COORD(Coors.y - Range);
@@ -2045,40 +1901,34 @@ void CWorld::FindObjectsOfTypeInRange(uint32 ModelIndx, const CVector &Coors, fl
     {
         for (int32 x = nLeft; x <= nRight; x++)
         {
-            CSector &sector = GetSector(x, y);
-            CRepeatSector &rsector = GetRepeatSector(x, y);
+            CSector& sector = GetSector(x, y);
+            CRepeatSector& rsector = GetRepeatSector(x, y);
 
             if (bCheckBuildings)
             {
-                FindObjectsOfTypeInRangeSectorList(ModelIndx, sector.GetOverlapBuildingPtrList(), Coors, Range, Dist2D,
-                                                   pNum, MaxNum, ppResults);
+                FindObjectsOfTypeInRangeSectorList(ModelIndx, sector.GetOverlapBuildingPtrList(), Coors, Range, Dist2D, pNum, MaxNum, ppResults);
             }
             if (bCheckVehicles)
             {
-                FindObjectsOfTypeInRangeSectorList(ModelIndx, rsector.GetOverlapVehiclePtrList(), Coors, Range, Dist2D,
-                                                   pNum, MaxNum, ppResults);
+                FindObjectsOfTypeInRangeSectorList(ModelIndx, rsector.GetOverlapVehiclePtrList(), Coors, Range, Dist2D, pNum, MaxNum, ppResults);
             }
             if (bCheckPeds)
             {
-                FindObjectsOfTypeInRangeSectorList(ModelIndx, rsector.GetOverlapPedPtrList(), Coors, Range, Dist2D,
-                                                   pNum, MaxNum, ppResults);
+                FindObjectsOfTypeInRangeSectorList(ModelIndx, rsector.GetOverlapPedPtrList(), Coors, Range, Dist2D, pNum, MaxNum, ppResults);
             }
             if (bCheckObjects)
             {
-                FindObjectsOfTypeInRangeSectorList(ModelIndx, rsector.GetOverlapObjectPtrList(), Coors, Range, Dist2D,
-                                                   pNum, MaxNum, ppResults);
+                FindObjectsOfTypeInRangeSectorList(ModelIndx, rsector.GetOverlapObjectPtrList(), Coors, Range, Dist2D, pNum, MaxNum, ppResults);
             }
             if (bCheckDummies)
             {
-                FindObjectsOfTypeInRangeSectorList(ModelIndx, sector.GetOverlapDummyPtrList(), Coors, Range, Dist2D,
-                                                   pNum, MaxNum, ppResults);
+                FindObjectsOfTypeInRangeSectorList(ModelIndx, sector.GetOverlapDummyPtrList(), Coors, Range, Dist2D, pNum, MaxNum, ppResults);
             }
         }
     }
 }
 
-void CWorld::FindLodOfTypeInRange(uint32 ModelIndx, const CVector &Coors, float Range, bool Dist2D, Int16 *pNum,
-                                  Int16 MaxNum, CEntity **ppResults)
+void CWorld::FindLodOfTypeInRange(uint32 ModelIndx, const CVector& Coors, float Range, bool Dist2D, Int16* pNum, Int16 MaxNum, CEntity** ppResults)
 {
     int32 nLeft = WORLD_TO_LOD_SECTOR(Coors.x - Range);
     int32 nBottom = WORLD_TO_LOD_SECTOR(Coors.y - Range);
@@ -2093,24 +1943,22 @@ void CWorld::FindLodOfTypeInRange(uint32 ModelIndx, const CVector &Coors, float 
     {
         for (int32 x = nLeft; x <= nRight; x++)
         {
-            FindObjectsOfTypeInRangeSectorList(ModelIndx, GetLodPtrList(x, y), Coors, Range, Dist2D, pNum, MaxNum,
-                                               ppResults);
+            FindObjectsOfTypeInRangeSectorList(ModelIndx, GetLodPtrList(x, y), Coors, Range, Dist2D, pNum, MaxNum, ppResults);
         }
     }
 }
 
-void CWorld::FindObjectsOfTypeInRangeSectorList(uint32 ModelIndx, CPtrList &list, const CVector &Coors, float Range,
-                                                bool Dist2D, Int16 *pNum, Int16 MaxNum, CEntity **ppResults)
+void CWorld::FindObjectsOfTypeInRangeSectorList(uint32 ModelIndx, CPtrList& list, const CVector& Coors, float Range, bool Dist2D, Int16* pNum, Int16 MaxNum, CEntity** ppResults)
 {
     float Distance;
     CVector Diff;
 
     Range = Range * Range;
 
-    CPtrNode *pNode = list.GetHeadPtr();
+    CPtrNode* pNode = list.GetHeadPtr();
     while (pNode)
     {
-        CEntity *pEntity11 = (CEntity *)pNode->GetPtr();
+        CEntity* pEntity11 = (CEntity*)pNode->GetPtr();
         pNode = pNode->GetNextPtr();
 
         if (pEntity11->GetScanCode() != GetCurrentScanCode())
@@ -2141,9 +1989,8 @@ void CWorld::FindObjectsOfTypeInRangeSectorList(uint32 ModelIndx, CPtrList &list
     }
 }
 
-void CWorld::FindObjectsKindaColliding(const CVector &Coors, float Range, bool Dist2D, Int16 *pNum, Int16 MaxNum,
-                                       CEntity **ppResults, bool bCheckBuildings, bool bCheckVehicles, bool bCheckPeds,
-                                       bool bCheckObjects, bool bCheckDummies)
+void CWorld::FindObjectsKindaColliding(const CVector& Coors, float Range, bool Dist2D, Int16* pNum, Int16 MaxNum, CEntity** ppResults, bool bCheckBuildings, bool bCheckVehicles,
+                                       bool bCheckPeds, bool bCheckObjects, bool bCheckDummies)
 {
     int32 nLeft = SECTOR_FROM_COORD(Coors.x - Range);
     int32 nBottom = SECTOR_FROM_COORD(Coors.y - Range);
@@ -2158,8 +2005,8 @@ void CWorld::FindObjectsKindaColliding(const CVector &Coors, float Range, bool D
     {
         for (int32 x = nLeft; x <= nRight; x++)
         {
-            CSector &sector = GetSector(x, y);
-            CRepeatSector &rsector = GetRepeatSector(x, y);
+            CSector& sector = GetSector(x, y);
+            CRepeatSector& rsector = GetRepeatSector(x, y);
 
             if (bCheckBuildings)
                 FindObjectsKindaCollidingSectorList(sector.GetOverlapBuildingPtrList(), Coors, Range, Dist2D, pNum, MaxNum, ppResults);
@@ -2175,16 +2022,15 @@ void CWorld::FindObjectsKindaColliding(const CVector &Coors, float Range, bool D
     }
 }
 
-void CWorld::FindObjectsKindaCollidingSectorList(CPtrList &list, const CVector &Coors, float Range, bool Dist2D,
-                                                 Int16 *pNum, Int16 MaxNum, CEntity **ppResults)
+void CWorld::FindObjectsKindaCollidingSectorList(CPtrList& list, const CVector& Coors, float Range, bool Dist2D, Int16* pNum, Int16 MaxNum, CEntity** ppResults)
 {
     float Distance;
     CVector Diff;
 
-    CPtrNode *pNode = list.GetHeadPtr();
+    CPtrNode* pNode = list.GetHeadPtr();
     while (pNode)
     {
-        CEntity *pEntity11 = (CEntity *)pNode->GetPtr();
+        CEntity* pEntity11 = (CEntity*)pNode->GetPtr();
         pNode = pNode->GetNextPtr();
 
         if (pEntity11->GetScanCode() != GetCurrentScanCode())
@@ -2214,9 +2060,8 @@ void CWorld::FindObjectsKindaCollidingSectorList(CPtrList &list, const CVector &
     }
 }
 
-void CWorld::FindObjectsIntersectingCube(const CVector &CoorsMin, const CVector &CoorsMax, Int16 *pNum, Int16 MaxNum,
-                                         CEntity **ppResults, bool bCheckBuildings, bool bCheckVehicles,
-                                         bool bCheckPeds, bool bCheckObjects, bool bCheckDummies)
+void CWorld::FindObjectsIntersectingCube(const CVector& CoorsMin, const CVector& CoorsMax, Int16* pNum, Int16 MaxNum, CEntity** ppResults, bool bCheckBuildings,
+                                         bool bCheckVehicles, bool bCheckPeds, bool bCheckObjects, bool bCheckDummies)
 {
     int32 nLeft = SECTOR_FROM_COORD(CoorsMin.x);
     int32 nBottom = SECTOR_FROM_COORD(CoorsMin.y);
@@ -2231,8 +2076,8 @@ void CWorld::FindObjectsIntersectingCube(const CVector &CoorsMin, const CVector 
     {
         for (int32 x = nLeft; x <= nRight; x++)
         {
-            CSector &sector = GetSector(x, y);
-            CRepeatSector &rsector = GetRepeatSector(x, y);
+            CSector& sector = GetSector(x, y);
+            CRepeatSector& rsector = GetRepeatSector(x, y);
 
             if (bCheckBuildings)
                 FindObjectsIntersectingCubeSectorList(sector.GetOverlapBuildingPtrList(), CoorsMin, CoorsMax, pNum, MaxNum, ppResults);
@@ -2248,28 +2093,24 @@ void CWorld::FindObjectsIntersectingCube(const CVector &CoorsMin, const CVector 
     }
 }
 
-void CWorld::FindObjectsIntersectingCubeSectorList(CPtrList &list, const CVector &CoorsMin, const CVector &CoorsMax,
-                                                   Int16 *pNum, Int16 MaxNum, CEntity **ppResults)
+void CWorld::FindObjectsIntersectingCubeSectorList(CPtrList& list, const CVector& CoorsMin, const CVector& CoorsMax, Int16* pNum, Int16 MaxNum, CEntity** ppResults)
 {
     CVector Diff;
-    CEntity *pEntity;
+    CEntity* pEntity;
 
-    CPtrNode *pNode = list.GetHeadPtr();
+    CPtrNode* pNode = list.GetHeadPtr();
     while (pNode)
     {
-        pEntity = (CEntity *)pNode->GetPtr();
+        pEntity = (CEntity*)pNode->GetPtr();
         pNode = pNode->GetNextPtr();
 
         if (pEntity->GetScanCode() != GetCurrentScanCode())
         {
             pEntity->SetScanCode(GetCurrentScanCode());
 
-            if (pEntity->GetPosition().x + pEntity->GetBoundRadius() >= CoorsMin.x &&
-                pEntity->GetPosition().x - pEntity->GetBoundRadius() <= CoorsMax.x &&
-                pEntity->GetPosition().y + pEntity->GetBoundRadius() >= CoorsMin.y &&
-                pEntity->GetPosition().y - pEntity->GetBoundRadius() <= CoorsMax.y &&
-                pEntity->GetPosition().z + pEntity->GetBoundRadius() >= CoorsMin.z &&
-                pEntity->GetPosition().z - pEntity->GetBoundRadius() <= CoorsMax.z)
+            if (pEntity->GetPosition().x + pEntity->GetBoundRadius() >= CoorsMin.x && pEntity->GetPosition().x - pEntity->GetBoundRadius() <= CoorsMax.x &&
+                pEntity->GetPosition().y + pEntity->GetBoundRadius() >= CoorsMin.y && pEntity->GetPosition().y - pEntity->GetBoundRadius() <= CoorsMax.y &&
+                pEntity->GetPosition().z + pEntity->GetBoundRadius() >= CoorsMin.z && pEntity->GetPosition().z - pEntity->GetBoundRadius() <= CoorsMax.z)
             {
                 if (*pNum < MaxNum)
                 {
@@ -2283,10 +2124,8 @@ void CWorld::FindObjectsIntersectingCubeSectorList(CPtrList &list, const CVector
     }
 }
 
-void CWorld::FindObjectsIntersectingAngledCollisionBox(const CBox &Box, const CMatrix &RotationOfBoxMatrix,
-                                                       const CVector &BoxCentre, float MinX, float MinY, float MaxX,
-                                                       float MaxY, Int16 *pNum, Int16 MaxNum, CEntity **ppResults,
-                                                       bool bCheckBuildings, bool bCheckVehicles, bool bCheckPeds,
+void CWorld::FindObjectsIntersectingAngledCollisionBox(const CBox& Box, const CMatrix& RotationOfBoxMatrix, const CVector& BoxCentre, float MinX, float MinY, float MaxX,
+                                                       float MaxY, Int16* pNum, Int16 MaxNum, CEntity** ppResults, bool bCheckBuildings, bool bCheckVehicles, bool bCheckPeds,
                                                        bool bCheckObjects, bool bCheckDummies)
 {
     int32 nLeft, nBottom, nRight, nTop;
@@ -2305,8 +2144,8 @@ void CWorld::FindObjectsIntersectingAngledCollisionBox(const CBox &Box, const CM
     {
         for (x = nLeft; x <= nRight; x++)
         {
-            CSector &sector = GetSector(x, y);
-            CRepeatSector &rsector = GetRepeatSector(x, y);
+            CSector& sector = GetSector(x, y);
+            CRepeatSector& rsector = GetRepeatSector(x, y);
 
             if (bCheckBuildings)
                 FindObjectsIntersectingAngledCollisionBoxSectorList(sector.GetOverlapBuildingPtrList(), Box, RotationOfBoxMatrix, BoxCentre, pNum, MaxNum, ppResults);
@@ -2322,18 +2161,16 @@ void CWorld::FindObjectsIntersectingAngledCollisionBox(const CBox &Box, const CM
     }
 }
 
-void CWorld::FindObjectsIntersectingAngledCollisionBoxSectorList(CPtrList &list, const CBox &Box,
-                                                                 const CMatrix &RotationOfBoxMatrix,
-                                                                 const CVector &BoxCentre, Int16 *pNum, Int16 MaxNum,
-                                                                 CEntity **ppResults)
+void CWorld::FindObjectsIntersectingAngledCollisionBoxSectorList(CPtrList& list, const CBox& Box, const CMatrix& RotationOfBoxMatrix, const CVector& BoxCentre, Int16* pNum,
+                                                                 Int16 MaxNum, CEntity** ppResults)
 {
-    CEntity *pEntity;
+    CEntity* pEntity;
     CColSphere Sphere;
 
-    CPtrNode *pNode = list.GetHeadPtr();
+    CPtrNode* pNode = list.GetHeadPtr();
     while (pNode)
     {
-        pEntity = (CEntity *)pNode->GetPtr();
+        pEntity = (CEntity*)pNode->GetPtr();
         pNode = pNode->GetNextPtr();
 
         if (pEntity->GetScanCode() != GetCurrentScanCode())
@@ -2361,8 +2198,7 @@ void CWorld::FindObjectsIntersectingAngledCollisionBoxSectorList(CPtrList &list,
     }
 }
 
-void CWorld::FindMissionEntitiesIntersectingCube(const CVector &CoorsMin, const CVector &CoorsMax, Int16 *pNum,
-                                                 Int16 MaxNum, CEntity **ppResults, bool bCheckVehicles,
+void CWorld::FindMissionEntitiesIntersectingCube(const CVector& CoorsMin, const CVector& CoorsMax, Int16* pNum, Int16 MaxNum, CEntity** ppResults, bool bCheckVehicles,
                                                  bool bCheckPeds, bool bCheckObjects)
 {
     int32 nLeft = SECTOR_FROM_COORD(CoorsMin.x);
@@ -2378,41 +2214,36 @@ void CWorld::FindMissionEntitiesIntersectingCube(const CVector &CoorsMin, const 
     {
         for (int32 x = nLeft; x <= nRight; x++)
         {
-            CRepeatSector &rsector = GetRepeatSector(x, y);
+            CRepeatSector& rsector = GetRepeatSector(x, y);
 
             if (bCheckVehicles)
             {
-                FindMissionEntitiesIntersectingCubeSectorList(rsector.GetOverlapVehiclePtrList(), CoorsMin, CoorsMax,
-                                                              pNum, MaxNum, ppResults, true, false, false);
+                FindMissionEntitiesIntersectingCubeSectorList(rsector.GetOverlapVehiclePtrList(), CoorsMin, CoorsMax, pNum, MaxNum, ppResults, true, false, false);
             }
             if (bCheckPeds)
             {
-                FindMissionEntitiesIntersectingCubeSectorList(rsector.GetOverlapPedPtrList(), CoorsMin, CoorsMax, pNum,
-                                                              MaxNum, ppResults, false, true, false);
+                FindMissionEntitiesIntersectingCubeSectorList(rsector.GetOverlapPedPtrList(), CoorsMin, CoorsMax, pNum, MaxNum, ppResults, false, true, false);
             }
             if (bCheckObjects)
             {
-                FindMissionEntitiesIntersectingCubeSectorList(rsector.GetOverlapObjectPtrList(), CoorsMin, CoorsMax,
-                                                              pNum, MaxNum, ppResults, false, false, true);
+                FindMissionEntitiesIntersectingCubeSectorList(rsector.GetOverlapObjectPtrList(), CoorsMin, CoorsMax, pNum, MaxNum, ppResults, false, false, true);
             }
         }
     }
 }
 
 // Diff is unused
-void CWorld::FindMissionEntitiesIntersectingCubeSectorList(CPtrList &list, const CVector &CoorsMin,
-                                                           const CVector &CoorsMax, Int16 *pNum, Int16 MaxNum,
-                                                           CEntity **ppResults, bool EntitiesAreVehicles,
-                                                           bool EntitiesArePeds, bool EntitiesAreObjects)
+void CWorld::FindMissionEntitiesIntersectingCubeSectorList(CPtrList& list, const CVector& CoorsMin, const CVector& CoorsMax, Int16* pNum, Int16 MaxNum, CEntity** ppResults,
+                                                           bool EntitiesAreVehicles, bool EntitiesArePeds, bool EntitiesAreObjects)
 {
     CVector Diff;
-    CEntity *pEntity;
+    CEntity* pEntity;
     Bool8 IsAMissionEntity;
 
-    CPtrNode *pNode = list.GetHeadPtr();
+    CPtrNode* pNode = list.GetHeadPtr();
     while (pNode)
     {
-        pEntity = (CEntity *)pNode->GetPtr();
+        pEntity = (CEntity*)pNode->GetPtr();
         pNode = pNode->GetNextPtr();
 
         if (pEntity->GetScanCode() != GetCurrentScanCode())
@@ -2422,29 +2253,25 @@ void CWorld::FindMissionEntitiesIntersectingCubeSectorList(CPtrList &list, const
             IsAMissionEntity = FALSE;
             if (EntitiesAreVehicles)
             {
-                if (((CVehicle *)pEntity)->GetVehicleCreatedBy() == MISSION_VEHICLE)
+                if (((CVehicle*)pEntity)->GetVehicleCreatedBy() == MISSION_VEHICLE)
                     IsAMissionEntity = TRUE;
             }
             else if (EntitiesArePeds)
             {
-                if (((CPed *)pEntity)->GetCharCreatedBy() == MISSION_CHAR)
+                if (((CPed*)pEntity)->GetCharCreatedBy() == MISSION_CHAR)
                     IsAMissionEntity = TRUE;
             }
             else
             {
-                if (((CObject *)pEntity)->ObjectCreatedBy == MISSION_OBJECT ||
-                    ((CObject *)pEntity)->ObjectCreatedBy == MISSION_BRAIN_OBJECT)
+                if (((CObject*)pEntity)->ObjectCreatedBy == MISSION_OBJECT || ((CObject*)pEntity)->ObjectCreatedBy == MISSION_BRAIN_OBJECT)
                     IsAMissionEntity = TRUE;
             }
 
             if (IsAMissionEntity)
             {
-                if (pEntity->GetPosition().x + pEntity->GetBoundRadius() >= CoorsMin.x &&
-                    pEntity->GetPosition().x - pEntity->GetBoundRadius() <= CoorsMax.x &&
-                    pEntity->GetPosition().y + pEntity->GetBoundRadius() >= CoorsMin.y &&
-                    pEntity->GetPosition().y - pEntity->GetBoundRadius() <= CoorsMax.y &&
-                    pEntity->GetPosition().z + pEntity->GetBoundRadius() >= CoorsMin.z &&
-                    pEntity->GetPosition().z - pEntity->GetBoundRadius() <= CoorsMax.z)
+                if (pEntity->GetPosition().x + pEntity->GetBoundRadius() >= CoorsMin.x && pEntity->GetPosition().x - pEntity->GetBoundRadius() <= CoorsMax.x &&
+                    pEntity->GetPosition().y + pEntity->GetBoundRadius() >= CoorsMin.y && pEntity->GetPosition().y - pEntity->GetBoundRadius() <= CoorsMax.y &&
+                    pEntity->GetPosition().z + pEntity->GetBoundRadius() >= CoorsMin.z && pEntity->GetPosition().z - pEntity->GetBoundRadius() <= CoorsMax.z)
                 {
                     if (*pNum < MaxNum)
                     {
@@ -2459,9 +2286,8 @@ void CWorld::FindMissionEntitiesIntersectingCubeSectorList(CPtrList &list, const
     }
 }
 
-CEntity *CWorld::FindNearestObjectOfType(Int32 ModelIndex, const CVector &Coors, float Range, bool Dist2D,
-                                         bool bCheckBuildings, bool bCheckVehicles, bool bCheckPeds, bool bCheckObjects,
-                                         bool bCheckDummies)
+CEntity* CWorld::FindNearestObjectOfType(Int32 ModelIndex, const CVector& Coors, float Range, bool Dist2D, bool bCheckBuildings, bool bCheckVehicles, bool bCheckPeds,
+                                         bool bCheckObjects, bool bCheckDummies)
 {
     int32 nLeft = SECTOR_FROM_COORD(Coors.x - Range);
     int32 nBottom = SECTOR_FROM_COORD(Coors.y - Range);
@@ -2470,42 +2296,37 @@ CEntity *CWorld::FindNearestObjectOfType(Int32 ModelIndex, const CVector &Coors,
 
     AdvanceCurrentScanCode();
 
-    CEntity *pResult = NULL;
+    CEntity* pResult = NULL;
     float NearestDist = Range;
 
     for (int32 y = nBottom; y <= nTop; y++)
     {
         for (int32 x = nLeft; x <= nRight; x++)
         {
-            CSector &sector = GetSector(x, y);
-            CRepeatSector &rsector = GetRepeatSector(x, y);
+            CSector& sector = GetSector(x, y);
+            CRepeatSector& rsector = GetRepeatSector(x, y);
 
             if (bCheckBuildings)
             {
                 // the buildings' search is the one that passes the nearest distance so far as its range (the original
                 // pushes NearestDist here, Range in the other four)
-                FindNearestObjectOfTypeSectorList(ModelIndex, sector.GetOverlapBuildingPtrList(), Coors, NearestDist,
-                                                  Dist2D, &pResult, &NearestDist);
+                FindNearestObjectOfTypeSectorList(ModelIndex, sector.GetOverlapBuildingPtrList(), Coors, NearestDist, Dist2D, &pResult, &NearestDist);
             }
             if (bCheckVehicles)
             {
-                FindNearestObjectOfTypeSectorList(ModelIndex, rsector.GetOverlapVehiclePtrList(), Coors, Range, Dist2D,
-                                                  &pResult, &NearestDist);
+                FindNearestObjectOfTypeSectorList(ModelIndex, rsector.GetOverlapVehiclePtrList(), Coors, Range, Dist2D, &pResult, &NearestDist);
             }
             if (bCheckPeds)
             {
-                FindNearestObjectOfTypeSectorList(ModelIndex, rsector.GetOverlapPedPtrList(), Coors, Range, Dist2D,
-                                                  &pResult, &NearestDist);
+                FindNearestObjectOfTypeSectorList(ModelIndex, rsector.GetOverlapPedPtrList(), Coors, Range, Dist2D, &pResult, &NearestDist);
             }
             if (bCheckObjects)
             {
-                FindNearestObjectOfTypeSectorList(ModelIndex, rsector.GetOverlapObjectPtrList(), Coors, Range, Dist2D,
-                                                  &pResult, &NearestDist);
+                FindNearestObjectOfTypeSectorList(ModelIndex, rsector.GetOverlapObjectPtrList(), Coors, Range, Dist2D, &pResult, &NearestDist);
             }
             if (bCheckDummies)
             {
-                FindNearestObjectOfTypeSectorList(ModelIndex, sector.GetOverlapDummyPtrList(), Coors, Range, Dist2D,
-                                                  &pResult, &NearestDist);
+                FindNearestObjectOfTypeSectorList(ModelIndex, sector.GetOverlapDummyPtrList(), Coors, Range, Dist2D, &pResult, &NearestDist);
             }
         }
     }
@@ -2513,15 +2334,14 @@ CEntity *CWorld::FindNearestObjectOfType(Int32 ModelIndex, const CVector &Coors,
     return pResult;
 }
 
-void CWorld::FindNearestObjectOfTypeSectorList(Int32 ModelIndex, CPtrList &list, const CVector &Coors, float Range,
-                                               bool Dist2D, CEntity **ppResult, float *pNearestDist)
+void CWorld::FindNearestObjectOfTypeSectorList(Int32 ModelIndex, CPtrList& list, const CVector& Coors, float Range, bool Dist2D, CEntity** ppResult, float* pNearestDist)
 {
     float Distance;
 
-    CPtrNode *pNode = list.GetHeadPtr();
+    CPtrNode* pNode = list.GetHeadPtr();
     while (pNode)
     {
-        CEntity *pEntity = (CEntity *)pNode->GetPtr();
+        CEntity* pEntity = (CEntity*)pNode->GetPtr();
         pNode = pNode->GetNextPtr();
 
         if (pEntity->GetScanCode() != GetCurrentScanCode())
@@ -2551,15 +2371,14 @@ float CWorld::FindGroundZForCoord(float x, float y)
 {
     CVector TestCoors;
     CColPoint TestColPoint;
-    CEntity *TestEntity;
+    CEntity* TestEntity;
     bool ReturnValue = false;
 
     TestCoors.x = x;
     TestCoors.y = y;
     TestCoors.z = WORLD_LINE_TEST_TOP_Z;
 
-    ReturnValue = ProcessVerticalLine(TestCoors, WORLD_LINE_TEST_BOTTOM_Z, TestColPoint, TestEntity, true, false, false,
-                                      false, true, false, NULL);
+    ReturnValue = ProcessVerticalLine(TestCoors, WORLD_LINE_TEST_BOTTOM_Z, TestColPoint, TestEntity, true, false, false, false, true, false, NULL);
 
     if (ReturnValue == false)
         return WORLD_DEFAULT_GROUND_Z;
@@ -2567,19 +2386,18 @@ float CWorld::FindGroundZForCoord(float x, float y)
     return TestColPoint.GetPosition().z;
 }
 
-float CWorld::FindGroundZFor3DCoord(float x, float y, float z, bool *pBool, CEntity **ppEnt)
+float CWorld::FindGroundZFor3DCoord(float x, float y, float z, bool* pBool, CEntity** ppEnt)
 {
     CVector TestCoors;
     CColPoint TestColPoint;
-    CEntity *TestEntity;
+    CEntity* TestEntity;
     bool ReturnValue = false;
 
     TestCoors.x = x;
     TestCoors.y = y;
     TestCoors.z = z;
 
-    ReturnValue = ProcessVerticalLine(TestCoors, WORLD_LINE_TEST_BOTTOM_Z, TestColPoint, TestEntity, true, false, false,
-                                      false, false, false, NULL);
+    ReturnValue = ProcessVerticalLine(TestCoors, WORLD_LINE_TEST_BOTTOM_Z, TestColPoint, TestEntity, true, false, false, false, false, false, NULL);
 
     if (ReturnValue == false)
     {
@@ -2600,25 +2418,23 @@ float CWorld::FindGroundZFor3DCoord(float x, float y, float z, bool *pBool, CEnt
 }
 
 // Up from the point: the first surface above it. PC prints when there's nowhere to put the answer
-float CWorld::FindRoofZFor3DCoord(float x, float y, float z, bool *pBool)
+float CWorld::FindRoofZFor3DCoord(float x, float y, float z, bool* pBool)
 {
     CVector TestCoors;
     CColPoint TestColPoint;
-    CEntity *TestEntity;
+    CEntity* TestEntity;
     bool ReturnValue = false;
 
     TestCoors.x = x;
     TestCoors.y = y;
     TestCoors.z = z;
 
-    ReturnValue = ProcessVerticalLine(TestCoors, WORLD_LINE_TEST_TOP_Z, TestColPoint, TestEntity, true, false, false,
-                                      false, true, false, NULL);
+    ReturnValue = ProcessVerticalLine(TestCoors, WORLD_LINE_TEST_TOP_Z, TestColPoint, TestEntity, true, false, false, false, true, false, NULL);
 
     if (ReturnValue == false)
     {
         if (pBool == NULL)
-            printf("THERE IS NO MAP BELOW THE FOLLOWING COORS:%f %f %f. (FindGroundZFor3DCoord)\n", TestCoors.x,
-                   TestCoors.y, TestCoors.z);
+            printf("THERE IS NO MAP BELOW THE FOLLOWING COORS:%f %f %f. (FindGroundZFor3DCoord)\n", TestCoors.x, TestCoors.y, TestCoors.z);
         else
             *pBool = false;
         return WORLD_DEFAULT_GROUND_Z;
@@ -2636,15 +2452,14 @@ float CWorld::FindLowestZForCoord(float x, float y)
 {
     CVector TestCoors;
     CColPoint TestColPoint;
-    CEntity *TestEntity;
+    CEntity* TestEntity;
     bool ReturnValue = false;
 
     TestCoors.x = x;
     TestCoors.y = y;
     TestCoors.z = WORLD_LINE_TEST_BOTTOM_Z;
 
-    ReturnValue = ProcessVerticalLine(TestCoors, WORLD_LINE_TEST_TOP_Z, TestColPoint, TestEntity, true, false, false,
-                                      false, true, false, NULL);
+    ReturnValue = ProcessVerticalLine(TestCoors, WORLD_LINE_TEST_TOP_Z, TestColPoint, TestEntity, true, false, false, false, true, false, NULL);
 
     if (ReturnValue == false)
         return WORLD_DEFAULT_GROUND_Z;
@@ -2652,14 +2467,12 @@ float CWorld::FindLowestZForCoord(float x, float y)
     return TestColPoint.GetPosition().z;
 }
 
-void CWorld::CheckBlockListIntegrity()
-{
-}
+void CWorld::CheckBlockListIntegrity() {}
 
-void CWorld::RemoveReferencesToDeletedObject(CEntity *pToBeDeletedEntity)
+void CWorld::RemoveReferencesToDeletedObject(CEntity* pToBeDeletedEntity)
 {
-    CPedPool &PedPool = CPools::GetPedPool();
-    CPed *pPed;
+    CPedPool& PedPool = CPools::GetPedPool();
+    CPed* pPed;
     int32 i = PedPool.GetSize();
     while (i--)
     {
@@ -2674,8 +2487,8 @@ void CWorld::RemoveReferencesToDeletedObject(CEntity *pToBeDeletedEntity)
         }
     }
 
-    CVehiclePool &VehPool = CPools::GetVehiclePool();
-    CVehicle *pVehicle;
+    CVehiclePool& VehPool = CPools::GetVehiclePool();
+    CVehicle* pVehicle;
     i = VehPool.GetSize();
     while (i--)
     {
@@ -2688,8 +2501,8 @@ void CWorld::RemoveReferencesToDeletedObject(CEntity *pToBeDeletedEntity)
         }
     }
 
-    CObjectPool &ObjPool = CPools::GetObjectPool();
-    CObject *pObject;
+    CObjectPool& ObjPool = CPools::GetObjectPool();
+    CObject* pObject;
     i = ObjPool.GetSize();
     while (i--)
     {
@@ -2702,17 +2515,16 @@ void CWorld::RemoveReferencesToDeletedObject(CEntity *pToBeDeletedEntity)
     }
 }
 
-void CWorld::SetPedsOnFire(float CenterX, float CenterY, float CenterZ, float Radius, CEntity *pCulprit)
+void CWorld::SetPedsOnFire(float CenterX, float CenterY, float CenterZ, float Radius, CEntity* pCulprit)
 {
-    CPedPool &pool = CPools::GetPedPool();
-    CPed *pPed;
+    CPedPool& pool = CPools::GetPedPool();
+    CPed* pPed;
     int32 i = pool.GetSize();
     while (i--)
     {
         pPed = pool.GetSlot(i);
 
-        if (pPed && pPed->GetPedState() != PED_DEAD && !pPed->m_nPedFlags.bInVehicle && !pPed->m_pFire &&
-            !pPed->m_nPhysicalFlags.bNotDamagedByFlames)
+        if (pPed && pPed->GetPedState() != PED_DEAD && !pPed->m_nPedFlags.bInVehicle && !pPed->m_pFire && !pPed->m_nPhysicalFlags.bNotDamagedByFlames)
         {
             if (ABS(pPed->GetPosition().z - CenterZ) < 5.0f)
             {
@@ -2720,11 +2532,9 @@ void CWorld::SetPedsOnFire(float CenterX, float CenterY, float CenterZ, float Ra
                 if (pPed == pCulprit)
                     RadiusMultiplier = 0.5f;
 
-                if (ABS(pPed->GetPosition().x - CenterX) < Radius * RadiusMultiplier &&
-                    ABS(pPed->GetPosition().y - CenterY) < Radius * RadiusMultiplier)
+                if (ABS(pPed->GetPosition().x - CenterX) < Radius * RadiusMultiplier && ABS(pPed->GetPosition().y - CenterY) < Radius * RadiusMultiplier)
                 {
-                    if (!pPed->m_nPhysicalFlags.bOnlyDamagedByPlayer || !pCulprit ||
-                        (pCulprit->GetIsTypePed() && ((CPed *)pCulprit)->IsPlayer()))
+                    if (!pPed->m_nPhysicalFlags.bOnlyDamagedByPlayer || !pCulprit || (pCulprit->GetIsTypePed() && ((CPed*)pCulprit)->IsPlayer()))
                     {
                         gFireManager.StartFire(pPed, pCulprit, FIRE_DEFAULT_SIZE, true, FIRE_ENTITY_BURN_TIME, 2);
                     }
@@ -2734,22 +2544,21 @@ void CWorld::SetPedsOnFire(float CenterX, float CenterY, float CenterZ, float Ra
     }
 }
 
-void CWorld::SetPedsChoking(float CenterX, float CenterY, float CenterZ, float Radius, CEntity *pCulprit)
+void CWorld::SetPedsChoking(float CenterX, float CenterY, float CenterZ, float Radius, CEntity* pCulprit)
 {
-    CPedPool &pool = CPools::GetPedPool();
-    CPed *pPed;
+    CPedPool& pool = CPools::GetPedPool();
+    CPed* pPed;
     int32 i = pool.GetSize();
     while (i--)
     {
         pPed = pool.GetSlot(i);
 
-        if (pPed && pPed->GetPedState() != PED_DEAD && !pPed->m_nPedFlags.bInVehicle && !pPed->m_pFire &&
-            !pPed->m_nPhysicalFlags.bNotDamagedByFlames && pPed->GetCharCreatedBy() != MISSION_CHAR)
+        if (pPed && pPed->GetPedState() != PED_DEAD && !pPed->m_nPedFlags.bInVehicle && !pPed->m_pFire && !pPed->m_nPhysicalFlags.bNotDamagedByFlames &&
+            pPed->GetCharCreatedBy() != MISSION_CHAR)
         {
-            if (ABS(pPed->GetPosition().z - CenterZ) < 5.0f && ABS(pPed->GetPosition().x - CenterX) < Radius &&
-                ABS(pPed->GetPosition().y - CenterY) < Radius)
+            if (ABS(pPed->GetPosition().z - CenterZ) < 5.0f && ABS(pPed->GetPosition().x - CenterX) < Radius && ABS(pPed->GetPosition().y - CenterY) < Radius)
             {
-                CVector teargasPos;  // unused
+                CVector teargasPos; // unused
                 int32 dir = pPed->GetLocalDirection(CVector2D(pPed->GetPosition() - CVector(CenterX, CenterY, CenterZ)));
                 CWeapon::GenerateDamageEvent(pPed, pCulprit, WEAPONTYPE_TEARGAS, 1, PED_SPHERE_CHEST, dir);
             }
@@ -2757,33 +2566,30 @@ void CWorld::SetPedsChoking(float CenterX, float CenterY, float CenterZ, float R
     }
 }
 
-void CWorld::SetCarsOnFire(float CenterX, float CenterY, float CenterZ, float Radius, CEntity *pCulprit)
+void CWorld::SetCarsOnFire(float CenterX, float CenterY, float CenterZ, float Radius, CEntity* pCulprit)
 {
-    CVehiclePool &pool = CPools::GetVehiclePool();
-    CVehicle *pVehicle;
+    CVehiclePool& pool = CPools::GetVehiclePool();
+    CVehicle* pVehicle;
     int32 i = pool.GetSize();
     while (i--)
     {
         pVehicle = pool.GetSlot(i);
 
-        if (pVehicle && pVehicle->GetStatus() != STATUS_WRECKED && !pVehicle->m_pFire &&
-            !pVehicle->m_nPhysicalFlags.bNotDamagedByFlames)
+        if (pVehicle && pVehicle->GetStatus() != STATUS_WRECKED && !pVehicle->m_pFire && !pVehicle->m_nPhysicalFlags.bNotDamagedByFlames)
         {
-            if (ABS(pVehicle->GetPosition().z - CenterZ) < 5.0f && ABS(pVehicle->GetPosition().x - CenterX) < Radius &&
-                ABS(pVehicle->GetPosition().y - CenterY) < Radius)
+            if (ABS(pVehicle->GetPosition().z - CenterZ) < 5.0f && ABS(pVehicle->GetPosition().x - CenterX) < Radius && ABS(pVehicle->GetPosition().y - CenterY) < Radius)
             {
-                gFireManager.StartFire(pVehicle, pCulprit, FIRE_DEFAULT_SIZE, true, FIRE_ENTITY_BURN_TIME,
-                                       FIRE_DEFAULT_GENERATIONS);
+                gFireManager.StartFire(pVehicle, pCulprit, FIRE_DEFAULT_SIZE, true, FIRE_ENTITY_BURN_TIME, FIRE_DEFAULT_GENERATIONS);
             }
         }
     }
 }
 
-void CWorld::SetWorldOnFire(float CenterX, float CenterY, float CenterZ, float Radius, CEntity *pCulprit)
+void CWorld::SetWorldOnFire(float CenterX, float CenterY, float CenterZ, float Radius, CEntity* pCulprit)
 {
     CVector pos(CenterX, CenterY, CenterZ);
 
-    CEntity *colEntity = TestSphereAgainstWorld(pos, Radius, NULL, true, false, false, true, false, false);
+    CEntity* colEntity = TestSphereAgainstWorld(pos, Radius, NULL, true, false, false, true, false, false);
 
     if (colEntity)
     {
@@ -2796,8 +2602,8 @@ void CWorld::SetWorldOnFire(float CenterX, float CenterY, float CenterZ, float R
 
 void CWorld::RemoveFallenPeds()
 {
-    CPedPool &pool = CPools::GetPedPool();
-    CPed *pPed;
+    CPedPool& pool = CPools::GetPedPool();
+    CPed* pPed;
     int32 i = pool.GetSize();
     while (i--)
     {
@@ -2814,8 +2620,7 @@ void CWorld::RemoveFallenPeds()
                 }
                 else
                 {
-                    CNodeAddress NearestNode = ThePaths.FindNodeClosestToCoors(pPed->GetPosition(), 1, PF_HUGE_DIST,
-                                                                               false, false, false, false, false);
+                    CNodeAddress NearestNode = ThePaths.FindNodeClosestToCoors(pPed->GetPosition(), 1, PF_HUGE_DIST, false, false, false, false, false);
                     if (NearestNode.IsEmpty())
                     {
                         pPed->GetMatrix().tz = WORLD_FALLEN_PED_RESET_Z;
@@ -2823,8 +2628,7 @@ void CWorld::RemoveFallenPeds()
                     }
                     else
                     {
-                        pPed->Teleport(CVector(ThePaths.FindNodePointer(NearestNode)->GetCoors().x,
-                                               ThePaths.FindNodePointer(NearestNode)->GetCoors().y,
+                        pPed->Teleport(CVector(ThePaths.FindNodePointer(NearestNode)->GetCoors().x, ThePaths.FindNodePointer(NearestNode)->GetCoors().y,
                                                ThePaths.FindNodePointer(NearestNode)->GetCoors().z + 2.0f),
                                        false);
                         pPed->SetMoveSpeed(0.0f, 0.0f, 0.0f);
@@ -2837,8 +2641,8 @@ void CWorld::RemoveFallenPeds()
 
 void CWorld::RemoveFallenCars()
 {
-    CVehiclePool &pool = CPools::GetVehiclePool();
-    CVehicle *pVehicle;
+    CVehiclePool& pool = CPools::GetVehiclePool();
+    CVehicle* pVehicle;
     int32 i = pool.GetSize();
     while (i--)
     {
@@ -2849,27 +2653,23 @@ void CWorld::RemoveFallenCars()
             // Fell through the world: the cars that matter are put back, random and parked ones go
             if (pVehicle->GetPosition().z < WORLD_FALLEN_Z)
             {
-                if ((pVehicle->GetVehicleCreatedBy() == MISSION_VEHICLE &&
-                     !pVehicle->m_nPhysicalFlags.bRenderScorched) ||
-                    pVehicle == FindPlayerVehicle() || (pVehicle->pDriver && pVehicle->pDriver->IsPlayer()))
+                if ((pVehicle->GetVehicleCreatedBy() == MISSION_VEHICLE && !pVehicle->m_nPhysicalFlags.bRenderScorched) || pVehicle == FindPlayerVehicle() ||
+                    (pVehicle->pDriver && pVehicle->pDriver->IsPlayer()))
                 {
-                    CNodeAddress NearestNode = ThePaths.FindNodeClosestToCoors(pVehicle->GetPosition(), 0, PF_HUGE_DIST,
-                                                                               false, false, false, false, false);
+                    CNodeAddress NearestNode = ThePaths.FindNodeClosestToCoors(pVehicle->GetPosition(), 0, PF_HUGE_DIST, false, false, false, false, false);
                     if (NearestNode.IsEmpty())
                     {
                         pVehicle->Teleport(CVector(pVehicle->GetPosition().x, pVehicle->GetPosition().y, 0.0f), true);
                     }
                     else
                     {
-                        pVehicle->Teleport(CVector(ThePaths.FindNodePointer(NearestNode)->GetCoors().x,
-                                                   ThePaths.FindNodePointer(NearestNode)->GetCoors().y,
+                        pVehicle->Teleport(CVector(ThePaths.FindNodePointer(NearestNode)->GetCoors().x, ThePaths.FindNodePointer(NearestNode)->GetCoors().y,
                                                    ThePaths.FindNodePointer(NearestNode)->GetCoors().z + 3.0f),
                                            true);
                     }
                     pVehicle->SetMoveSpeed(0.0f, 0.0f, 0.0f);
                 }
-                else if (pVehicle->GetVehicleCreatedBy() == RANDOM_VEHICLE ||
-                         pVehicle->GetVehicleCreatedBy() == PARKED_VEHICLE)
+                else if (pVehicle->GetVehicleCreatedBy() == RANDOM_VEHICLE || pVehicle->GetVehicleCreatedBy() == PARKED_VEHICLE)
                 {
                     Remove(pVehicle);
                     delete pVehicle;
@@ -2881,8 +2681,8 @@ void CWorld::RemoveFallenCars()
 
 void CWorld::RepositionCertainDynamicObjects()
 {
-    CDummyPool &DummyPool = CPools::GetDummyPool();
-    CDummy *pDummy;
+    CDummyPool& DummyPool = CPools::GetDummyPool();
+    CDummy* pDummy;
     Int32 i = DummyPool.GetSize();
     while (i--)
     {
@@ -2893,46 +2693,37 @@ void CWorld::RepositionCertainDynamicObjects()
     }
 }
 
-void CWorld::RepositionOneObject(CEntity *pEntity)
+void CWorld::RepositionOneObject(CEntity* pEntity)
 {
-    if (pEntity->GetModelIndex() == MI_PARKINGMETER || pEntity->GetModelIndex() == MI_PHONEBOOTH1 ||
-        pEntity->GetModelIndex() == miWastebin || pEntity->GetModelIndex() == miBin1 ||
-        pEntity->GetModelIndex() == miPostbox1 || pEntity->GetModelIndex() == miNewsstand1 ||
-        pEntity->GetModelIndex() == miTrafficcone || pEntity->GetModelIndex() == miDump1 ||
-        pEntity->GetModelIndex() == MI_ROADWORKBARRIER1 || pEntity->GetModelIndex() == MI_ROADBLOCKFUCKEDCAR1 ||
-        pEntity->GetModelIndex() == MI_ROADBLOCKFUCKEDCAR2 || pEntity->GetModelIndex() == miBussign1 ||
-        pEntity->GetModelIndex() == miNoparkingsign || pEntity->GetModelIndex() == miPhonesign ||
-        pEntity->GetModelIndex() == miFireHydrant || pEntity->GetModelIndex() == miBollardlight ||
-        pEntity->GetModelIndex() == miParktable1 || pEntity->GetModelIndex() == miParkingmeterG ||
-        pEntity->GetModelIndex() == miTelgrphpole02 || pEntity->GetModelIndex() == MI_PARKBENCH ||
-        pEntity->GetModelIndex() == miRoadworkbarrier ||
-        ((CAtomicModelInfo *)CModelInfo::GetModelInfo(pEntity->GetModelIndex()))->GetIsAnyTree())
+    if (pEntity->GetModelIndex() == MI_PARKINGMETER || pEntity->GetModelIndex() == MI_PHONEBOOTH1 || pEntity->GetModelIndex() == miWastebin || pEntity->GetModelIndex() == miBin1 ||
+        pEntity->GetModelIndex() == miPostbox1 || pEntity->GetModelIndex() == miNewsstand1 || pEntity->GetModelIndex() == miTrafficcone || pEntity->GetModelIndex() == miDump1 ||
+        pEntity->GetModelIndex() == MI_ROADWORKBARRIER1 || pEntity->GetModelIndex() == MI_ROADBLOCKFUCKEDCAR1 || pEntity->GetModelIndex() == MI_ROADBLOCKFUCKEDCAR2 ||
+        pEntity->GetModelIndex() == miBussign1 || pEntity->GetModelIndex() == miNoparkingsign || pEntity->GetModelIndex() == miPhonesign ||
+        pEntity->GetModelIndex() == miFireHydrant || pEntity->GetModelIndex() == miBollardlight || pEntity->GetModelIndex() == miParktable1 ||
+        pEntity->GetModelIndex() == miParkingmeterG || pEntity->GetModelIndex() == miTelgrphpole02 || pEntity->GetModelIndex() == MI_PARKBENCH ||
+        pEntity->GetModelIndex() == miRoadworkbarrier || ((CAtomicModelInfo*)CModelInfo::GetModelInfo(pEntity->GetModelIndex()))->GetIsAnyTree())
     {
-        float ObjectHeight = CModelInfo::GetColModel(pEntity->GetModelIndex()).GetBoundBox().m_vecMax.z -
-                             CModelInfo::GetColModel(pEntity->GetModelIndex()).GetBoundBox().m_vecMin.z;
+        float ObjectHeight =
+            CModelInfo::GetColModel(pEntity->GetModelIndex()).GetBoundBox().m_vecMax.z - CModelInfo::GetColModel(pEntity->GetModelIndex()).GetBoundBox().m_vecMin.z;
         ObjectHeight = MAX(2.0f, ObjectHeight);
 
-        pEntity->GetMatrix().tz = FindGroundZFor3DCoord(pEntity->GetMatrix().tx, pEntity->GetMatrix().ty,
-                                                        pEntity->GetMatrix().tz + ObjectHeight, NULL, NULL) -
+        pEntity->GetMatrix().tz = FindGroundZFor3DCoord(pEntity->GetMatrix().tx, pEntity->GetMatrix().ty, pEntity->GetMatrix().tz + ObjectHeight, NULL, NULL) -
                                   CModelInfo::GetColModel(pEntity->GetModelIndex()).GetBoundBox().m_vecMin.z;
         pEntity->UpdateRwMatrix();
         pEntity->UpdateRwFrame();
     }
-    else if (pEntity->GetModelIndex() == miLamppost1 || pEntity->GetModelIndex() == miLamppost2 ||
-             pEntity->GetModelIndex() == miLamppost3 || pEntity->GetModelIndex() == MI_TRAFFICLIGHTS_MIAMI ||
-             pEntity->GetModelIndex() == MI_TRAFFICLIGHTS_VEGAS ||
-             pEntity->GetModelIndex() == MI_TRAFFICLIGHTS_TWOVERTICAL ||
-             pEntity->GetModelIndex() == MI_TRAFFICLIGHTS_3 || pEntity->GetModelIndex() == MI_TRAFFICLIGHTS_4 ||
-             pEntity->GetModelIndex() == MI_TRAFFICLIGHTS_5 || pEntity->GetModelIndex() == miMlamppost ||
-             pEntity->GetModelIndex() == miStreetlamp1 || pEntity->GetModelIndex() == miStreetlamp2)
+    else if (pEntity->GetModelIndex() == miLamppost1 || pEntity->GetModelIndex() == miLamppost2 || pEntity->GetModelIndex() == miLamppost3 ||
+             pEntity->GetModelIndex() == MI_TRAFFICLIGHTS_MIAMI || pEntity->GetModelIndex() == MI_TRAFFICLIGHTS_VEGAS || pEntity->GetModelIndex() == MI_TRAFFICLIGHTS_TWOVERTICAL ||
+             pEntity->GetModelIndex() == MI_TRAFFICLIGHTS_3 || pEntity->GetModelIndex() == MI_TRAFFICLIGHTS_4 || pEntity->GetModelIndex() == MI_TRAFFICLIGHTS_5 ||
+             pEntity->GetModelIndex() == miMlamppost || pEntity->GetModelIndex() == miStreetlamp1 || pEntity->GetModelIndex() == miStreetlamp2)
     {
-        float ObjectHeight = CModelInfo::GetColModel(pEntity->GetModelIndex()).GetBoundBox().m_vecMax.z -
-                             CModelInfo::GetColModel(pEntity->GetModelIndex()).GetBoundBox().m_vecMin.z;
+        float ObjectHeight =
+            CModelInfo::GetColModel(pEntity->GetModelIndex()).GetBoundBox().m_vecMax.z - CModelInfo::GetColModel(pEntity->GetModelIndex()).GetBoundBox().m_vecMin.z;
         ObjectHeight = MAX(2.0f, ObjectHeight);
 
         CVector vecBestPos = pEntity->GetPosition();
-        CColModel *pColModel = &CModelInfo::GetColModel(pEntity->GetModelIndex());
-        CCollisionData *pColData = pColModel->GetCollisionData();
+        CColModel* pColModel = &CModelInfo::GetColModel(pEntity->GetModelIndex());
+        CCollisionData* pColData = pColModel->GetCollisionData();
         if (pColData)
         {
             if (pColData->m_nNoOfBoxes == 1)
@@ -2955,9 +2746,8 @@ void CWorld::RepositionOneObject(CEntity *pEntity)
                     vecBestPos = pEntity->GetMatrix() * vecBestPos;
             }
 
-            pEntity->GetMatrix().tz =
-                FindGroundZFor3DCoord(vecBestPos.x, vecBestPos.y, pEntity->GetMatrix().tz + ObjectHeight, NULL, NULL) -
-                CModelInfo::GetColModel(pEntity->GetModelIndex()).GetBoundBox().m_vecMin.z;
+            pEntity->GetMatrix().tz = FindGroundZFor3DCoord(vecBestPos.x, vecBestPos.y, pEntity->GetMatrix().tz + ObjectHeight, NULL, NULL) -
+                                      CModelInfo::GetColModel(pEntity->GetModelIndex()).GetBoundBox().m_vecMin.z;
             pEntity->UpdateRwMatrix();
             pEntity->UpdateRwFrame();
         }
@@ -2970,26 +2760,24 @@ void CWorld::RepositionOneObject(CEntity *pEntity)
         float fWaterLevel = 0.0f;
         float fGroundLevel = -100.0f;
 
-        fGroundLevel = FindGroundZFor3DCoord(pEntity->GetMatrix().tx, pEntity->GetMatrix().ty,
-                                             pEntity->GetMatrix().tz + 2.0f, &bOnGround, NULL);
+        fGroundLevel = FindGroundZFor3DCoord(pEntity->GetMatrix().tx, pEntity->GetMatrix().ty, pEntity->GetMatrix().tz + 2.0f, &bOnGround, NULL);
 
         fWaterLevel = 6.0f;
 
         {
-            CColModel &cCol = CModelInfo::GetColModel(pEntity->GetModelIndex());
+            CColModel& cCol = CModelInfo::GetColModel(pEntity->GetModelIndex());
 
-            pEntity->GetMatrix().tz = fWaterLevel - 0.5f * (cCol.GetBoundBoxMax().z - cCol.GetBoundBoxMin().z) +
-                                      0.2f * (cCol.GetBoundBoxMax().z - cCol.GetBoundBoxMin().z);
+            pEntity->GetMatrix().tz = fWaterLevel - 0.5f * (cCol.GetBoundBoxMax().z - cCol.GetBoundBoxMin().z) + 0.2f * (cCol.GetBoundBoxMax().z - cCol.GetBoundBoxMin().z);
         }
     }
 }
 
-void CWorld::UseDetonator(CEntity *pUser)
+void CWorld::UseDetonator(CEntity* pUser)
 {
-    CVehiclePool &VehiclePool = CPools::GetVehiclePool();
-    CVehicle *pVeh;
+    CVehiclePool& VehiclePool = CPools::GetVehiclePool();
+    CVehicle* pVeh;
     Int32 i = VehiclePool.GetSize();
-    Int16 Count = 0;  // unused
+    Int16 Count = 0; // unused
     while (i--)
     {
         pVeh = VehiclePool.GetSlot(i);
@@ -3011,11 +2799,10 @@ void CWorld::UseDetonator(CEntity *pUser)
     CProjectileInfo::RemoveDetonatorProjectiles();
 }
 
-CEntity *CWorld::TestSphereAgainstWorld(CVector Coors, float Radius, CEntity *pException, bool bCheckBuildings,
-                                        bool bCheckVehicles, bool bCheckPeds, bool bCheckObjects, bool bCheckDummies,
-                                        bool bCamIgnoreCertainObjects)
+CEntity* CWorld::TestSphereAgainstWorld(CVector Coors, float Radius, CEntity* pException, bool bCheckBuildings, bool bCheckVehicles, bool bCheckPeds, bool bCheckObjects,
+                                        bool bCheckDummies, bool bCamIgnoreCertainObjects)
 {
-    CEntity *pColEnt = NULL;
+    CEntity* pColEnt = NULL;
     int32 nLeft = SECTOR_FROM_COORD(Coors.x - Radius);
     int32 nBottom = SECTOR_FROM_COORD(Coors.y - Radius);
     int32 nRight = SECTOR_FROM_COORD(Coors.x + Radius);
@@ -3027,20 +2814,18 @@ CEntity *CWorld::TestSphereAgainstWorld(CVector Coors, float Radius, CEntity *pE
     {
         for (int32 x = nLeft; x <= nRight; x++)
         {
-            CSector &sector = GetSector(x, y);
-            CRepeatSector &rsector = GetRepeatSector(x, y);
+            CSector& sector = GetSector(x, y);
+            CRepeatSector& rsector = GetRepeatSector(x, y);
 
             if (bCheckBuildings)
             {
-                pColEnt =
-                    TestSphereAgainstSectorList(sector.GetOverlapBuildingPtrList(), Coors, Radius, pException, false);
+                pColEnt = TestSphereAgainstSectorList(sector.GetOverlapBuildingPtrList(), Coors, Radius, pException, false);
                 if (pColEnt)
                     return pColEnt;
             }
             if (bCheckVehicles)
             {
-                pColEnt =
-                    TestSphereAgainstSectorList(rsector.GetOverlapVehiclePtrList(), Coors, Radius, pException, false);
+                pColEnt = TestSphereAgainstSectorList(rsector.GetOverlapVehiclePtrList(), Coors, Radius, pException, false);
                 if (pColEnt)
                     return pColEnt;
             }
@@ -3052,15 +2837,13 @@ CEntity *CWorld::TestSphereAgainstWorld(CVector Coors, float Radius, CEntity *pE
             }
             if (bCheckObjects)
             {
-                pColEnt = TestSphereAgainstSectorList(rsector.GetOverlapObjectPtrList(), Coors, Radius, pException,
-                                                      bCamIgnoreCertainObjects);
+                pColEnt = TestSphereAgainstSectorList(rsector.GetOverlapObjectPtrList(), Coors, Radius, pException, bCamIgnoreCertainObjects);
                 if (pColEnt)
                     return pColEnt;
             }
             if (bCheckDummies)
             {
-                pColEnt =
-                    TestSphereAgainstSectorList(sector.GetOverlapDummyPtrList(), Coors, Radius, pException, false);
+                pColEnt = TestSphereAgainstSectorList(sector.GetOverlapDummyPtrList(), Coors, Radius, pException, false);
                 if (pColEnt)
                     return pColEnt;
             }
@@ -3070,8 +2853,7 @@ CEntity *CWorld::TestSphereAgainstWorld(CVector Coors, float Radius, CEntity *pE
     return pColEnt;
 }
 
-CEntity *CWorld::TestSphereAgainstSectorList(CPtrList &list, CVector Coors, float Radius, CEntity *pException,
-                                             bool bCamIgnoreCertainObjects)
+CEntity* CWorld::TestSphereAgainstSectorList(CPtrList& list, CVector Coors, float Radius, CEntity* pException, bool bCamIgnoreCertainObjects)
 {
     float Distance;
     CVector Diff;
@@ -3102,33 +2884,27 @@ CEntity *CWorld::TestSphereAgainstSectorList(CPtrList &list, CVector Coors, floa
 
     OurMat.SetTranslate(Coors);
 
-    CPtrNode *pNode = list.GetHeadPtr();
+    CPtrNode* pNode = list.GetHeadPtr();
     while (pNode)
     {
-        CEntity *pEntity = (CEntity *)pNode->GetPtr();
+        CEntity* pEntity = (CEntity*)pNode->GetPtr();
         pNode = pNode->GetNextPtr();
 
         if (pEntity->GetScanCode() != GetCurrentScanCode())
         {
             pEntity->SetScanCode(GetCurrentScanCode());
 
-            if (pEntity != pException && pEntity->GetUsesCollision() &&
-                !(bCamIgnoreCertainObjects && CameraToIgnoreThisObject(pEntity)))
+            if (pEntity != pException && pEntity->GetUsesCollision() && !(bCamIgnoreCertainObjects && CameraToIgnoreThisObject(pEntity)))
             {
                 Diff = Coors - pEntity->GetBoundCentre();
                 Distance = Diff.Magnitude();
 
                 if (Distance < pEntity->GetBoundRadius() + Radius)
                 {
-                    NumCols =
-                        CCollision::ProcessColModels(OurMat, OurColModel, pEntity->GetMatrix(), pEntity->GetColModel(),
-                                                     gaTempSphereColPoints, NULL, NULL, false);
+                    NumCols = CCollision::ProcessColModels(OurMat, OurColModel, pEntity->GetMatrix(), pEntity->GetColModel(), gaTempSphereColPoints, NULL, NULL, false);
                     // PC only: the second test is never true, as one member can't be both
-                    if (NumCols ||
-                        (pEntity->GetIsTypeVehicle() &&
-                         ((CVehicle *)pEntity)->GetBaseVehicleType() == VEHICLE_TYPE_CAR &&
-                         ((CVehicle *)pEntity)->GetBaseVehicleType() == VEHICLE_TYPE_PLANE &&
-                         Radius + pEntity->GetColModel().GetBoundBox().m_vecMax.x > Distance))
+                    if (NumCols || (pEntity->GetIsTypeVehicle() && ((CVehicle*)pEntity)->GetBaseVehicleType() == VEHICLE_TYPE_CAR &&
+                                    ((CVehicle*)pEntity)->GetBaseVehicleType() == VEHICLE_TYPE_PLANE && Radius + pEntity->GetColModel().GetBoundBox().m_vecMax.x > Distance))
                     {
                         OurColModel.m_pColData = NULL;
                         return pEntity;
@@ -3142,16 +2918,14 @@ CEntity *CWorld::TestSphereAgainstSectorList(CPtrList &list, CVector Coors, floa
     return NULL;
 }
 
-bool CWorld::ProcessVerticalLineSectorList_FillGlobeColPoints(CPtrList &list, const CColLine &Line,
-                                                              CEntity *&refEntityPtr, bool bSeeThroughStuff,
-                                                              CStoredCollPoly *pStoredPoly)
+bool CWorld::ProcessVerticalLineSectorList_FillGlobeColPoints(CPtrList& list, const CColLine& Line, CEntity*& refEntityPtr, bool bSeeThroughStuff, CStoredCollPoly* pStoredPoly)
 {
     float fCollisionRatio = 1.0f;
     CColPoint colPoint;
-    CPtrNode *pNode = list.GetHeadPtr();
+    CPtrNode* pNode = list.GetHeadPtr();
     CColLine LocalLine = Line;
     bool KeepUsingThisEntity = false;
-    CEntity *pEntity9 = NULL;
+    CEntity* pEntity9 = NULL;
     int Sign = -1;
 
     if ((LocalLine.m_vecEnd.z - LocalLine.m_vecStart.z) >= 0.0f)
@@ -3161,7 +2935,7 @@ bool CWorld::ProcessVerticalLineSectorList_FillGlobeColPoints(CPtrList &list, co
     {
         if (!KeepUsingThisEntity)
         {
-            pEntity9 = (CEntity *)pNode->GetPtr();
+            pEntity9 = (CEntity*)pNode->GetPtr();
             pNode = pNode->GetNextPtr();
 
             LocalLine = Line;
@@ -3173,8 +2947,7 @@ bool CWorld::ProcessVerticalLineSectorList_FillGlobeColPoints(CPtrList &list, co
             pEntity9->SetScanCode(GetCurrentScanCode());
 
             fCollisionRatio = 1.0f;
-            if (CCollision::ProcessVerticalLine(LocalLine, pEntity9->GetMatrix(), pEntity9->GetColModel(), colPoint,
-                                                fCollisionRatio, bSeeThroughStuff, false, NULL))
+            if (CCollision::ProcessVerticalLine(LocalLine, pEntity9->GetMatrix(), pEntity9->GetColModel(), colPoint, fCollisionRatio, bSeeThroughStuff, false, NULL))
             {
                 if (FilledColPointIndex < MAX_COLLISION_POINTS)
                 {
@@ -3217,10 +2990,10 @@ bool CWorld::ProcessVerticalLineSectorList_FillGlobeColPoints(CPtrList &list, co
 
 void CWorld::PrintCarChanges()
 {
-    CVehiclePool &VehiclePool = CPools::GetVehiclePool();
-    CVehicle *pVeh;
+    CVehiclePool& VehiclePool = CPools::GetVehiclePool();
+    CVehicle* pVeh;
     Int32 i = VehiclePool.GetSize();
-    Int16 Count = 0;  // unused
+    Int16 Count = 0; // unused
     UInt32 MINow;
     while (i--)
     {
@@ -3241,19 +3014,19 @@ void CWorld::PrintCarChanges()
 
 void CWorld::RemoveStaticObjects()
 {
-    CPtrNode *pNode;
-    CPtrNode *pNextNode;
+    CPtrNode* pNode;
+    CPtrNode* pNextNode;
 
     for (int32 i = 0; i < NUM_SECTORS_X * NUM_SECTORS_Y; i++)
     {
-        CSector &sector = ms_aSectors[i];
+        CSector& sector = ms_aSectors[i];
 
         pNode = sector.GetOverlapBuildingPtrList().GetHeadPtr();
         while (pNode)
         {
             pNextNode = pNode->GetNextPtr();
-            Remove((CEntity *)pNode->GetPtr());
-            delete (CEntity *)pNode->GetPtr();
+            Remove((CEntity*)pNode->GetPtr());
+            delete (CEntity*)pNode->GetPtr();
             pNode = pNextNode;
         }
 
@@ -3261,8 +3034,8 @@ void CWorld::RemoveStaticObjects()
         while (pNode)
         {
             pNextNode = pNode->GetNextPtr();
-            Remove((CEntity *)pNode->GetPtr());
-            delete (CEntity *)pNode->GetPtr();
+            Remove((CEntity*)pNode->GetPtr());
+            delete (CEntity*)pNode->GetPtr();
             pNode = pNextNode;
         }
 
@@ -3272,14 +3045,14 @@ void CWorld::RemoveStaticObjects()
 
     for (int32 i = 0; i < NUM_REPEAT_SECTORS_X * NUM_REPEAT_SECTORS_Y; i++)
     {
-        CRepeatSector &rsector = ms_aRepeatSectors[i];
+        CRepeatSector& rsector = ms_aRepeatSectors[i];
 
         pNode = rsector.GetOverlapObjectPtrList().GetHeadPtr();
         while (pNode)
         {
             pNextNode = pNode->GetNextPtr();
-            Remove((CEntity *)pNode->GetPtr());
-            delete (CEntity *)pNode->GetPtr();
+            Remove((CEntity*)pNode->GetPtr());
+            delete (CEntity*)pNode->GetPtr();
             pNode = pNextNode;
         }
     }
@@ -3292,7 +3065,7 @@ void CWorld::TestForBuildingsOnTopOfEachOther()
     {
         for (int32 x = 0; x < NUM_SECTORS_X; x++)
         {
-            CSector &sector = GetSector(x, y);
+            CSector& sector = GetSector(x, y);
             TestForBuildingsOnTopOfEachOther(sector.GetOverlapBuildingPtrList());
             TestForBuildingsOnTopOfEachOther(sector.GetOverlapDummyPtrList());
         }
@@ -3300,24 +3073,24 @@ void CWorld::TestForBuildingsOnTopOfEachOther()
 }
 
 // the comparison is compiled out: only the walk over the pairs is left
-void CWorld::TestForBuildingsOnTopOfEachOther(CPtrList &list)
+void CWorld::TestForBuildingsOnTopOfEachOther(CPtrList& list)
 {
-    CPtrNode *pNode = list.GetHeadPtr();
-    CPtrNode *pCompare;
+    CPtrNode* pNode = list.GetHeadPtr();
+    CPtrNode* pCompare;
     bool bDebug = false;
 
     while (pNode)
     {
-        CEntity *pEntity = (CEntity *)pNode->GetPtr();
+        CEntity* pEntity = (CEntity*)pNode->GetPtr();
         CVector posn = pEntity->GetPosition();
 
         pCompare = pNode->GetNextPtr();
         while (pCompare)
         {
-            CEntity *pEntity2 = (CEntity *)pCompare->GetPtr();
+            CEntity* pEntity2 = (CEntity*)pCompare->GetPtr();
             CVector posn2 = pEntity2->GetPosition();
             float fDist;
-            CBaseModelInfo *pModelInfo;
+            CBaseModelInfo* pModelInfo;
 
             if (posn.x > posn2.x)
                 fDist = posn.x - posn2.x;
@@ -3351,20 +3124,20 @@ void CWorld::TestForUnusedModels()
     {
         for (int32 x = 0; x < NUM_SECTORS_X; x++)
         {
-            CSector &sector = GetSector(x, y);
+            CSector& sector = GetSector(x, y);
             TestForUnusedModels(sector.GetOverlapBuildingPtrList(), modelCounts);
             TestForUnusedModels(sector.GetOverlapDummyPtrList(), modelCounts);
         }
     }
 }
 
-void CWorld::TestForUnusedModels(CPtrList &list, int32 *modelCounts)
+void CWorld::TestForUnusedModels(CPtrList& list, int32* modelCounts)
 {
-    CPtrNode *pNode = list.GetHeadPtr();
+    CPtrNode* pNode = list.GetHeadPtr();
 
     while (pNode)
     {
-        CEntity *pEntity = (CEntity *)pNode->GetPtr();
+        CEntity* pEntity = (CEntity*)pNode->GetPtr();
 
         if (pEntity->GetScanCode() != GetCurrentScanCode())
         {
@@ -3376,35 +3149,35 @@ void CWorld::TestForUnusedModels(CPtrList &list, int32 *modelCounts)
     }
 }
 
-void CWorld::RemoveEntityInsteadOfProcessingIt(CEntity *pEntityToRemove)
+void CWorld::RemoveEntityInsteadOfProcessingIt(CEntity* pEntityToRemove)
 {
     switch (pEntityToRemove->GetType())
     {
-    case ENTITY_TYPE_PED:
-        if (FindPlayerPed() == pEntityToRemove)
+        case ENTITY_TYPE_PED:
+            if (FindPlayerPed() == pEntityToRemove)
+                Remove(pEntityToRemove);
+            else
+                CPopulation::RemovePed((CPed*)pEntityToRemove);
+            break;
+        default:
             Remove(pEntityToRemove);
-        else
-            CPopulation::RemovePed((CPed *)pEntityToRemove);
-        break;
-    default:
-        Remove(pEntityToRemove);
-        delete pEntityToRemove;
-        break;
+            delete pEntityToRemove;
+            break;
     }
 }
 
-void CWorld::ClearExcitingStuffFromArea(const CVector &Centre, float Radius, Bool8 bRemoveProjectiles)
+void CWorld::ClearExcitingStuffFromArea(const CVector& Centre, float Radius, Bool8 bRemoveProjectiles)
 {
     int32 nPoolSize;
     int32 loop;
     float DistSqr;
     CVector vecPos;
-    CPed *pPed;
-    CPedPool &pPedPool = CPools::GetPedPool();
-    CVehicle *pVehicle;
-    CVehiclePool &pVehPool = CPools::GetVehiclePool();
-    CDummyPool &pDummyPool = CPools::GetDummyPool();
-    CDummy *pDummy;
+    CPed* pPed;
+    CPedPool& pPedPool = CPools::GetPedPool();
+    CVehicle* pVehicle;
+    CVehiclePool& pVehPool = CPools::GetVehiclePool();
+    CDummyPool& pDummyPool = CPools::GetDummyPool();
+    CDummy* pDummy;
 
     nPoolSize = pPedPool.GetSize();
     for (loop = 0; loop < nPoolSize; loop++)
@@ -3420,7 +3193,7 @@ void CWorld::ClearExcitingStuffFromArea(const CVector &Centre, float Radius, Boo
 
                 if (DistSqr < Radius * Radius)
                 {
-                    CPedGroup *pPlayerGroup = CPedGroups::GetPedsGroup(FindPlayerPed());
+                    CPedGroup* pPlayerGroup = CPedGroups::GetPedsGroup(FindPlayerPed());
                     if (!pPlayerGroup || !pPlayerGroup->GetGroupMembership()->IsFollower(pPed))
                         CPopulation::RemovePed(pPed);
                 }
@@ -3436,11 +3209,11 @@ void CWorld::ClearExcitingStuffFromArea(const CVector &Centre, float Radius, Boo
         if (pVehicle)
         {
             bool bIsInPlayerGroup = false;
-            CPedGroup *pPlayerGroup = CPedGroups::GetPedsGroup(FindPlayerPed());
+            CPedGroup* pPlayerGroup = CPedGroups::GetPedsGroup(FindPlayerPed());
             int i;
             for (i = 0; i < pVehicle->m_nMaxPassengers; i++)
             {
-                CPed *pPassenger = pVehicle->pPassengers[i];
+                CPed* pPassenger = pVehicle->pPassengers[i];
                 if (pPassenger && pPlayerGroup && pPlayerGroup->GetGroupMembership()->IsFollower(pPassenger))
                 {
                     bIsInPlayerGroup = true;
@@ -3451,12 +3224,10 @@ void CWorld::ClearExcitingStuffFromArea(const CVector &Centre, float Radius, Boo
             // Stays: a car with the player's followers in it, or a boat the player's standing on
             if (!bIsInPlayerGroup)
             {
-                if (pVehicle != FindPlayerPed()->m_pEntityStandingOn ||
-                    pVehicle->GetBaseVehicleType() != VEHICLE_TYPE_BOAT)
+                if (pVehicle != FindPlayerPed()->m_pEntityStandingOn || pVehicle->GetBaseVehicleType() != VEHICLE_TYPE_BOAT)
                 {
                     vecPos = pVehicle->GetPosition();
-                    DistSqr =
-                        (vecPos.x - Centre.x) * (vecPos.x - Centre.x) + (vecPos.y - Centre.y) * (vecPos.y - Centre.y);
+                    DistSqr = (vecPos.x - Centre.x) * (vecPos.x - Centre.x) + (vecPos.y - Centre.y) * (vecPos.y - Centre.y);
 
                     if (DistSqr < Radius * Radius)
                     {
@@ -3473,7 +3244,7 @@ void CWorld::ClearExcitingStuffFromArea(const CVector &Centre, float Radius, Boo
                             {
                                 if (pVehicle->pPassengers[i])
                                 {
-                                    CPed *pTempPed = pVehicle->pPassengers[i];
+                                    CPed* pTempPed = pVehicle->pPassengers[i];
                                     pVehicle->RemovePassenger(pTempPed);
                                     CPopulation::RemovePed(pTempPed);
                                 }
@@ -3512,8 +3283,8 @@ void CWorld::ClearCarsFromArea(float MinX, float MinY, float MinZ, float MaxX, f
     int32 nPoolSize;
     int32 loop;
     CVector vecPos;
-    CVehicle *pVehicle;
-    CVehiclePool &pVehPool = CPools::GetVehiclePool();
+    CVehicle* pVehicle;
+    CVehiclePool& pVehPool = CPools::GetVehiclePool();
 
     nPoolSize = pVehPool.GetSize();
 
@@ -3524,13 +3295,11 @@ void CWorld::ClearCarsFromArea(float MinX, float MinY, float MinZ, float MaxX, f
         if (pVehicle)
         {
             // A boat the player's standing on stays
-            if (pVehicle != FindPlayerPed()->m_pEntityStandingOn ||
-                pVehicle->GetBaseVehicleType() != VEHICLE_TYPE_BOAT)
+            if (pVehicle != FindPlayerPed()->m_pEntityStandingOn || pVehicle->GetBaseVehicleType() != VEHICLE_TYPE_BOAT)
             {
                 vecPos = pVehicle->GetPosition();
 
-                if (vecPos.x >= MinX && vecPos.x <= MaxX && vecPos.y >= MinY && vecPos.y <= MaxY && vecPos.z >= MinZ &&
-                    vecPos.z <= MaxZ)
+                if (vecPos.x >= MinX && vecPos.x <= MaxX && vecPos.y >= MinY && vecPos.y <= MaxY && vecPos.z >= MinZ && vecPos.z <= MaxZ)
                 {
                     if (!pVehicle->m_nVehicleFlags.bIsLocked && pVehicle->CanBeDeleted())
                     {
@@ -3545,7 +3314,7 @@ void CWorld::ClearCarsFromArea(float MinX, float MinY, float MinZ, float MaxX, f
                         {
                             if (pVehicle->pPassengers[i])
                             {
-                                CPed *pTempPed = pVehicle->pPassengers[i];
+                                CPed* pTempPed = pVehicle->pPassengers[i];
                                 pVehicle->RemovePassenger(pTempPed);
                                 CPopulation::RemovePed(pTempPed);
                             }
@@ -3567,8 +3336,8 @@ void CWorld::ClearPedsFromArea(float MinX, float MinY, float MinZ, float MaxX, f
     int32 nPoolSize;
     int32 loop;
     CVector vecPos;
-    CPed *pPed;
-    CPedPool &pPedPool = CPools::GetPedPool();
+    CPed* pPed;
+    CPedPool& pPedPool = CPools::GetPedPool();
 
     nPoolSize = pPedPool.GetSize();
 
@@ -3582,8 +3351,7 @@ void CWorld::ClearPedsFromArea(float MinX, float MinY, float MinZ, float MaxX, f
             {
                 vecPos = pPed->GetPosition();
 
-                if (vecPos.x >= MinX && vecPos.x <= MaxX && vecPos.y >= MinY && vecPos.y <= MaxY && vecPos.z >= MinZ &&
-                    vecPos.z <= MaxZ)
+                if (vecPos.x >= MinX && vecPos.x <= MaxX && vecPos.y >= MinY && vecPos.y <= MaxY && vecPos.z >= MinZ && vecPos.z <= MaxZ)
                 {
                     CPopulation::RemovePed(pPed);
                 }
@@ -3596,8 +3364,8 @@ void CWorld::SetAllCarsCanBeDamaged(bool DmgeFlag)
 {
     int32 nPoolSize;
     int32 loop;
-    CVehicle *pVehicle;
-    CVehiclePool &pVehPool = CPools::GetVehiclePool();
+    CVehicle* pVehicle;
+    CVehiclePool& pVehPool = CPools::GetVehiclePool();
 
     nPoolSize = pVehPool.GetSize();
 
@@ -3614,8 +3382,8 @@ void CWorld::ExtinguishAllCarFiresInArea(CVector Centre, float Radius)
 {
     int32 nPoolSize;
     int32 loop;
-    CVehicle *pVehicle;
-    CVehiclePool &pVehPool = CPools::GetVehiclePool();
+    CVehicle* pVehicle;
+    CVehiclePool& pVehPool = CPools::GetVehiclePool();
     float DistSqr;
 
     nPoolSize = pVehPool.GetSize();
@@ -3658,32 +3426,29 @@ void CWorld::CallOffChaseForArea(float MinX, float MinY, float MaxX, float MaxY)
     {
         for (int32 x = nLeft; x <= nRight; x++)
         {
-            CRepeatSector &rsector = GetRepeatSector(x, y);
+            CRepeatSector& rsector = GetRepeatSector(x, y);
 
-            CallOffChaseForAreaSectorListVehicles(rsector.GetOverlapVehiclePtrList(), MinX, MinY, MaxX, MaxY,
-                                                  BiggerMinX, BiggerMinY, BiggerMaxX, BiggerMaxY);
-            CallOffChaseForAreaSectorListPeds(rsector.GetOverlapPedPtrList(), MinX, MinY, MaxX, MaxY, BiggerMinX,
-                                              BiggerMinY, BiggerMaxX, BiggerMaxY);
+            CallOffChaseForAreaSectorListVehicles(rsector.GetOverlapVehiclePtrList(), MinX, MinY, MaxX, MaxY, BiggerMinX, BiggerMinY, BiggerMaxX, BiggerMaxY);
+            CallOffChaseForAreaSectorListPeds(rsector.GetOverlapPedPtrList(), MinX, MinY, MaxX, MaxY, BiggerMinX, BiggerMinY, BiggerMaxX, BiggerMaxY);
         }
     }
 }
 
-void CWorld::CallOffChaseForAreaSectorListVehicles(CPtrList &list, float MinX, float MinY, float MaxX, float MaxY,
-                                                   float BiggerMinX, float BiggerMinY, float BiggerMaxX,
+void CWorld::CallOffChaseForAreaSectorListVehicles(CPtrList& list, float MinX, float MinY, float MaxX, float MaxY, float BiggerMinX, float BiggerMinY, float BiggerMaxX,
                                                    float BiggerMaxY)
 {
-    CPtrNode *pNode = list.GetHeadPtr();
-    CEntity *pEntity;
-    CVehicle *pVehicle;
+    CPtrNode* pNode = list.GetHeadPtr();
+    CEntity* pEntity;
+    CVehicle* pVehicle;
     bool bTouching;
     Int32 ColSphere;
-    CColModel *pColModel;
-    CCollisionData *pColData;
+    CColModel* pColModel;
+    CCollisionData* pColData;
     CVector Center;
 
     while (pNode)
     {
-        pVehicle = (CVehicle *)pNode->GetPtr();
+        pVehicle = (CVehicle*)pNode->GetPtr();
         pNode = pNode->GetNextPtr();
 
         if (pVehicle->GetScanCode() != GetCurrentScanCode())
@@ -3692,17 +3457,14 @@ void CWorld::CallOffChaseForAreaSectorListVehicles(CPtrList &list, float MinX, f
 
             if (pVehicle != FindPlayerVehicle())
             {
-                if (pVehicle->GetPosition().x > BiggerMinX && pVehicle->GetPosition().x < BiggerMaxX &&
-                    pVehicle->GetPosition().y > BiggerMinY && pVehicle->GetPosition().y < BiggerMaxY)
+                if (pVehicle->GetPosition().x > BiggerMinX && pVehicle->GetPosition().x < BiggerMaxX && pVehicle->GetPosition().y > BiggerMinY &&
+                    pVehicle->GetPosition().y < BiggerMaxY)
                 {
                     if (pVehicle->GetIsLawEnforcer())
                     {
-                        if (pVehicle->AutoPilot.Mission == CAutoPilot::MISSION_RAMPLAYER_FARAWAY ||
-                            pVehicle->AutoPilot.Mission == CAutoPilot::MISSION_RAMPLAYER_CLOSE ||
-                            pVehicle->AutoPilot.Mission == CAutoPilot::MISSION_BLOCKPLAYER_FARAWAY ||
-                            pVehicle->AutoPilot.Mission == CAutoPilot::MISSION_BLOCKPLAYER_CLOSE ||
-                            pVehicle->AutoPilot.Mission == CAutoPilot::MISSION_DO_DRIVEBY_FARAWAY ||
-                            pVehicle->AutoPilot.Mission == CAutoPilot::MISSION_DO_DRIVEBY_CLOSE)
+                        if (pVehicle->AutoPilot.Mission == CAutoPilot::MISSION_RAMPLAYER_FARAWAY || pVehicle->AutoPilot.Mission == CAutoPilot::MISSION_RAMPLAYER_CLOSE ||
+                            pVehicle->AutoPilot.Mission == CAutoPilot::MISSION_BLOCKPLAYER_FARAWAY || pVehicle->AutoPilot.Mission == CAutoPilot::MISSION_BLOCKPLAYER_CLOSE ||
+                            pVehicle->AutoPilot.Mission == CAutoPilot::MISSION_DO_DRIVEBY_FARAWAY || pVehicle->AutoPilot.Mission == CAutoPilot::MISSION_DO_DRIVEBY_CLOSE)
                         {
                             // The cop waits for two seconds and, if touching the area, can't move further into it
                             pVehicle->AutoPilot.TempAction = CAutoPilot::TEMPACT_WAIT;
@@ -3716,10 +3478,8 @@ void CWorld::CallOffChaseForAreaSectorListVehicles(CPtrList &list, float MinX, f
                             for (ColSphere = 0; ColSphere < pColData->GetNoOfSpheres(); ColSphere++)
                             {
                                 Center = pVehicle->GetMatrix() * pColData->GetSphere(ColSphere).m_vecCentre;
-                                if (Center.x + pColData->GetSphere(ColSphere).m_fRadius > MinX &&
-                                    Center.x - pColData->GetSphere(ColSphere).m_fRadius < MaxX &&
-                                    Center.y + pColData->GetSphere(ColSphere).m_fRadius > MinY &&
-                                    Center.y - pColData->GetSphere(ColSphere).m_fRadius < MaxY)
+                                if (Center.x + pColData->GetSphere(ColSphere).m_fRadius > MinX && Center.x - pColData->GetSphere(ColSphere).m_fRadius < MaxX &&
+                                    Center.y + pColData->GetSphere(ColSphere).m_fRadius > MinY && Center.y - pColData->GetSphere(ColSphere).m_fRadius < MaxY)
                                     bTouching = true;
                             }
 
@@ -3743,50 +3503,43 @@ void CWorld::CallOffChaseForAreaSectorListVehicles(CPtrList &list, float MinX, f
     }
 }
 
-void CWorld::CallOffChaseForAreaSectorListPeds(CPtrList &list, float MinX, float MinY, float MaxX, float MaxY,
-                                               float BiggerMinX, float BiggerMinY, float BiggerMaxX, float BiggerMaxY)
+void CWorld::CallOffChaseForAreaSectorListPeds(CPtrList& list, float MinX, float MinY, float MaxX, float MaxY, float BiggerMinX, float BiggerMinY, float BiggerMaxX,
+                                               float BiggerMaxY)
 {
-    CPtrNode *pNode = list.GetHeadPtr();
-    CEntity *pEntity;  // set, never read
-    CPed *pPed;
+    CPtrNode* pNode = list.GetHeadPtr();
+    CEntity* pEntity; // set, never read
+    CPed* pPed;
 
     while (pNode)
     {
-        pEntity = (CEntity *)pNode->GetPtr();
-        pPed = (CPed *)pNode->GetPtr();
+        pEntity = (CEntity*)pNode->GetPtr();
+        pPed = (CPed*)pNode->GetPtr();
         pNode = pNode->GetNextPtr();
 
         if (pPed->GetScanCode() != GetCurrentScanCode())
         {
             pPed->SetScanCode(GetCurrentScanCode());
 
-            CPedGroup *pPedGroup = CPedGroups::GetPedsGroup(pPed);
-            CPed *pLeader = pPedGroup ? pPedGroup->GetGroupMembership()->GetLeader() : NULL;
+            CPedGroup* pPedGroup = CPedGroups::GetPedsGroup(pPed);
+            CPed* pLeader = pPedGroup ? pPedGroup->GetGroupMembership()->GetLeader() : NULL;
 
             if (pPed != FindPlayerPed() && pLeader != FindPlayerPed())
             {
-                if (pPed->GetPosition().x > MinX && pPed->GetPosition().x < MaxX && pPed->GetPosition().y > MinY &&
-                    pPed->GetPosition().y < MaxY)
+                if (pPed->GetPosition().x > MinX && pPed->GetPosition().x < MaxX && pPed->GetPosition().y > MinY && pPed->GetPosition().y < MaxY)
                 {
                     // Those after the player or the player's vehicle stand still
-                    CTaskComplexKillPedOnFoot *pTaskKill =
-                        (CTaskComplexKillPedOnFoot *)pPed->GetPedIntelligence()->FindTaskActiveByType(
-                            CTaskTypes::TASK_COMPLEX_KILL_PED_ON_FOOT);
-                    CPed *pObjectivePed = pTaskKill ? pTaskKill->GetTargetPed() : NULL;
+                    CTaskComplexKillPedOnFoot* pTaskKill = (CTaskComplexKillPedOnFoot*)pPed->GetPedIntelligence()->FindTaskActiveByType(CTaskTypes::TASK_COMPLEX_KILL_PED_ON_FOOT);
+                    CPed* pObjectivePed = pTaskKill ? pTaskKill->GetTargetPed() : NULL;
 
-                    CTaskComplexDestroyCar *pTaskDestroy =
-                        (CTaskComplexDestroyCar *)pPed->GetPedIntelligence()->FindTaskActiveByType(
-                            CTaskTypes::TASK_COMPLEX_DESTROY_CAR);
-                    CVehicle *pObjectiveVehicle = pTaskDestroy ? pTaskDestroy->GetTargetVehicle() : NULL;
+                    CTaskComplexDestroyCar* pTaskDestroy = (CTaskComplexDestroyCar*)pPed->GetPedIntelligence()->FindTaskActiveByType(CTaskTypes::TASK_COMPLEX_DESTROY_CAR);
+                    CVehicle* pObjectiveVehicle = pTaskDestroy ? pTaskDestroy->GetTargetVehicle() : NULL;
 
-                    if (pObjectivePed == FindPlayerPed() ||
-                        (pObjectiveVehicle && pObjectiveVehicle == FindPlayerVehicle()))
+                    if (pObjectivePed == FindPlayerPed() || (pObjectiveVehicle && pObjectiveVehicle == FindPlayerVehicle()))
                     {
                         if (pPed->IsAlive())
                         {
                             {
-                                CTaskSimpleStandStill *pTaskStandStill =
-                                    new CTaskSimpleStandStill(0, true, false, 8.0f);
+                                CTaskSimpleStandStill* pTaskStandStill = new CTaskSimpleStandStill(0, true, false, 8.0f);
                                 CEventScriptCommand event(TASK_PRIORITY_PRIMARY, pTaskStandStill, false);
                                 pPed->GetPedIntelligence()->AddEvent(event, false);
                             }
@@ -3798,18 +3551,14 @@ void CWorld::CallOffChaseForAreaSectorListPeds(CPtrList &list, float MinX, float
     }
 }
 
-void CWorld::HandleCollisionZoneChange(eLevelName OldZone, eLevelName NewZone)
-{
-}
+void CWorld::HandleCollisionZoneChange(eLevelName OldZone, eLevelName NewZone) {}
 
-void CWorld::DoZoneTestForChaser(CPhysical *pPhysical)
-{
-}
+void CWorld::DoZoneTestForChaser(CPhysical* pPhysical) {}
 
 void CWorld::StopAllLawEnforcersInTheirTracks()
 {
-    CVehiclePool &VehPool = CPools::GetVehiclePool();
-    CVehicle *pVehicle;
+    CVehiclePool& VehPool = CPools::GetVehiclePool();
+    CVehicle* pVehicle;
     Int32 i = VehPool.GetSize();
     while (i--)
     {
@@ -3820,9 +3569,9 @@ void CWorld::StopAllLawEnforcersInTheirTracks()
     }
 }
 
-bool CWorld::CameraToIgnoreThisObject(CEntity *pObject)
+bool CWorld::CameraToIgnoreThisObject(CEntity* pObject)
 {
-    CObject *ObTest;
+    CObject* ObTest;
 
     if (CGarages::IsModelIndexADoor(pObject->GetModelIndex()))
     {
@@ -3830,26 +3579,26 @@ bool CWorld::CameraToIgnoreThisObject(CEntity *pObject)
     }
     else
     {
-        uint8 flagCollide = ((CObject *)pObject)->m_pObjectInfo->m_CamAvoidThis;
+        uint8 flagCollide = ((CObject*)pObject)->m_pObjectInfo->m_CamAvoidThis;
 
-        bool bPedMode = gCurCamColVars < CAM_COL_VARS_FOLLOW_CAR_NEAR_RANGE;  // Camera.h's enum
+        bool bPedMode = gCurCamColVars < CAM_COL_VARS_FOLLOW_CAR_NEAR_RANGE; // Camera.h's enum
 
         switch (flagCollide)
         {
-        case CAMERA_DISALLOW_COLLISION:
-            return true;
-        case CAMERA_ALLOW_COLLISION_PED_ONLY:
-            return !bPedMode;
-        case CAMERA_ALLOW_COLLISION:
-            return false;
-        case CAMERA_ALLOW_COLLISION_VEHICLE_ONLY:
-            return bPedMode;
+            case CAMERA_DISALLOW_COLLISION:
+                return true;
+            case CAMERA_ALLOW_COLLISION_PED_ONLY:
+                return !bPedMode;
+            case CAMERA_ALLOW_COLLISION:
+                return false;
+            case CAMERA_ALLOW_COLLISION_VEHICLE_ONLY:
+                return bPedMode;
         }
     }
     return true;
 }
 
-Int32 CWorld::FindPlayerSlotWithPedPointer(void *pPlayersPed)
+Int32 CWorld::FindPlayerSlotWithPedPointer(void* pPlayersPed)
 {
     Int32 C;
 
@@ -3861,7 +3610,7 @@ Int32 CWorld::FindPlayerSlotWithPedPointer(void *pPlayersPed)
     return -1;
 }
 
-Int32 CWorld::FindPlayerSlotWithRemoteVehiclePointer(void *pRemote)
+Int32 CWorld::FindPlayerSlotWithRemoteVehiclePointer(void* pRemote)
 {
     Int32 C;
 
@@ -3873,7 +3622,7 @@ Int32 CWorld::FindPlayerSlotWithRemoteVehiclePointer(void *pRemote)
     return -1;
 }
 
-Int32 CWorld::FindPlayerSlotWithVehiclePointer(CEntity *pVehicle)
+Int32 CWorld::FindPlayerSlotWithVehiclePointer(CEntity* pVehicle)
 {
     Int32 C;
 
@@ -3882,23 +3631,22 @@ Int32 CWorld::FindPlayerSlotWithVehiclePointer(CEntity *pVehicle)
         if (Players[C].pPed && Players[C].pPed->m_pMyVehicle == pVehicle)
             return C;
     }
-    return 0;  // the first player, not the other two's -1
+    return 0; // the first player, not the other two's -1
 }
 
-CVehicle *CWorld::FindUnsuspectingTargetCar(CVector Coors, CVector AimTowardsCoors)
+CVehicle* CWorld::FindUnsuspectingTargetCar(CVector Coors, CVector AimTowardsCoors)
 {
-    CVehicle *pCar = NULL;
+    CVehicle* pCar = NULL;
     float ClosestDist = 9999.9f;
 
-    CVehiclePool &VehPool = CPools::GetVehiclePool();
-    CVehicle *pVehicle;
+    CVehiclePool& VehPool = CPools::GetVehiclePool();
+    CVehicle* pVehicle;
     int32 i = VehPool.GetSize();
     while (i--)
     {
         pVehicle = VehPool.GetSlot(i);
 
-        if (pVehicle && pVehicle->GetVehicleType() == VEHICLE_TYPE_CAR &&
-            pVehicle->GetVehicleCreatedBy() == RANDOM_VEHICLE &&
+        if (pVehicle && pVehicle->GetVehicleType() == VEHICLE_TYPE_CAR && pVehicle->GetVehicleCreatedBy() == RANDOM_VEHICLE &&
             (pVehicle->GetStatus() == STATUS_SIMPLE || pVehicle->GetStatus() == STATUS_PHYSICS))
         {
             float Dist = (Coors - pVehicle->GetPosition()).Magnitude2D();
@@ -3920,13 +3668,13 @@ CVehicle *CWorld::FindUnsuspectingTargetCar(CVector Coors, CVector AimTowardsCoo
 }
 
 // The nearest random civilian or gang member facing AimTowardsCoors, not wandering
-CPed *CWorld::FindUnsuspectingTargetPed(CVector Coors, CVector AimTowardsCoors)
+CPed* CWorld::FindUnsuspectingTargetPed(CVector Coors, CVector AimTowardsCoors)
 {
-    CPed *pClosestPed = NULL;
+    CPed* pClosestPed = NULL;
     float ClosestDist = 9999.9f;
 
-    CPedPool &PedPool = CPools::GetPedPool();
-    CPed *pPed;
+    CPedPool& PedPool = CPools::GetPedPool();
+    CPed* pPed;
     int32 i = PedPool.GetSize();
     while (i--)
     {
@@ -3938,7 +3686,7 @@ CPed *CWorld::FindUnsuspectingTargetPed(CVector Coors, CVector AimTowardsCoors)
 
             if ((PedType >= PEDTYPE_GANG1 && PedType <= PEDTYPE_GANG10) || PedType == PEDTYPE_CIVMALE)
             {
-                CTask *pTaskActive = pPed->GetPedIntelligence()->GetTaskActive();
+                CTask* pTaskActive = pPed->GetPedIntelligence()->GetTaskActive();
 
                 if (!pTaskActive || pTaskActive->GetTaskType() != CTaskTypes::TASK_COMPLEX_WANDER)
                 {

@@ -1,7 +1,8 @@
 #include "Vector.h"
+
 #include "matrix.h"
 
-CVector CrossProduct(const CVector &v1, const CVector &v2)
+CVector CrossProduct(const CVector& v1, const CVector& v2)
 {
     CVector vec;
     vec.x = v1.y * v2.z - v1.z * v2.y;
@@ -10,7 +11,7 @@ CVector CrossProduct(const CVector &v1, const CVector &v2)
     return vec;
 }
 
-CVector Multiply3x3(const CMatrix &m, const CVector &v)
+CVector Multiply3x3(const CMatrix& m, const CVector& v)
 {
     CVector vec;
     vec.x = m.xx * v.x + m.xy * v.y + m.xz * v.z;
@@ -19,7 +20,7 @@ CVector Multiply3x3(const CMatrix &m, const CVector &v)
     return vec;
 }
 
-CVector Multiply3x3(const CVector &v, const CMatrix &m)
+CVector Multiply3x3(const CVector& v, const CMatrix& m)
 {
     CVector vec;
     vec.x = m.xx * v.x + m.yx * v.y + m.zx * v.z;
@@ -28,21 +29,21 @@ CVector Multiply3x3(const CVector &v, const CMatrix &m)
     return vec;
 }
 
-void CVector::FromMultiply(const CMatrix &m, const CVector &v)
+void CVector::FromMultiply(const CMatrix& m, const CVector& v)
 {
     x = m.tx + m.xx * v.x + m.xy * v.y + m.xz * v.z;
     y = m.ty + m.yx * v.x + m.yy * v.y + m.yz * v.z;
     z = m.tz + m.zx * v.x + m.zy * v.y + m.zz * v.z;
 }
 
-void CVector::FromMultiply3X3(const CMatrix &m, const CVector &v)
+void CVector::FromMultiply3X3(const CMatrix& m, const CVector& v)
 {
     x = m.xx * v.x + m.xy * v.y + m.xz * v.z;
     y = m.yx * v.x + m.yy * v.y + m.yz * v.z;
     z = m.zx * v.x + m.zy * v.y + m.zz * v.z;
 }
 
-CVector operator*(const CMatrix &m, const CVector &v)
+CVector operator*(const CMatrix& m, const CVector& v)
 {
     CVector vec;
     vec.x = m.xx * v.x + m.xy * v.y + m.xz * v.z + m.tx;

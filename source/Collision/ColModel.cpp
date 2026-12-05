@@ -1,11 +1,12 @@
 #include "ColModel.h"
-#include "ColTriangle.h"
-#include "Collision.h"
+
+#include "../Core/Camera.h"
 #include "../Core/General.h"
 #include "../Core/Pools.h"
 #include "../RwStuff/MemoryMgr.h"
-#include "../Core/Camera.h"
 #include "../Vehicles/handlingMgr.h"
+#include "ColTriangle.h"
+#include "Collision.h"
 
 CBoundingBox::CBoundingBox()
 {
@@ -13,26 +14,11 @@ CBoundingBox::CBoundingBox()
     m_boxBound.m_vecMax = CVector(-1.0f, -1.0f, -1.0f);
 }
 
-CCollisionData::CCollisionData()
-    : m_nNoOfSpheres(0),
-      m_pSphereArray(NULL),
-      m_nNoOfLines(0),
-      m_pLineArray(NULL),
-      m_nNoOfBoxes(0),
-      m_pBoxArray(NULL),
-      m_nNoOfTriangles(0),
-      m_pTriCompressedVectorArray(NULL),
-      m_pTriangleArray(NULL),
-      m_pTrianglePlaneArray(NULL),
-      m_useDisksNotLines(false),
-      m_useColModelSections(false),
-      m_hasShadowTris(false),
-      m_nNoOfShadTriangles(0),
-      m_nNoOfShadTriangleVerts(0),
-      m_pTriCompressedShadVectorArray(NULL),
-      m_pShadTriangleArray(NULL)
-{
-}
+CCollisionData::CCollisionData() :
+    m_nNoOfSpheres(0), m_pSphereArray(NULL), m_nNoOfLines(0), m_pLineArray(NULL), m_nNoOfBoxes(0), m_pBoxArray(NULL), m_nNoOfTriangles(0), m_pTriCompressedVectorArray(NULL),
+    m_pTriangleArray(NULL), m_pTrianglePlaneArray(NULL), m_useDisksNotLines(false), m_useColModelSections(false), m_hasShadowTris(false), m_nNoOfShadTriangles(0),
+    m_nNoOfShadTriangleVerts(0), m_pTriCompressedShadVectorArray(NULL), m_pShadTriangleArray(NULL)
+{}
 
 void CCollisionData::RemoveCollisionVolumes()
 {
@@ -74,7 +60,7 @@ void CCollisionData::RemoveCollisionVolumes()
     m_pTriCompressedShadVectorArray = NULL;
 }
 
-CCollisionData &CCollisionData::Copy(const CCollisionData &cCol)
+CCollisionData& CCollisionData::Copy(const CCollisionData& cCol)
 {
     uint32 i;
 
@@ -92,7 +78,7 @@ CCollisionData &CCollisionData::Copy(const CCollisionData &cCol)
             m_nNoOfSpheres = cCol.m_nNoOfSpheres;
             if (m_pSphereArray)
                 CMemoryMgr::Free(m_pSphereArray);
-            m_pSphereArray = (CColSphere *)CMemoryMgr::Malloc(m_nNoOfSpheres * sizeof(CColSphere), 0);
+            m_pSphereArray = (CColSphere*)CMemoryMgr::Malloc(m_nNoOfSpheres * sizeof(CColSphere), 0);
         }
         for (i = 0; i < m_nNoOfSpheres; i++)
             m_pSphereArray[i] = cCol.m_pSphereArray[i];
@@ -112,7 +98,7 @@ CCollisionData &CCollisionData::Copy(const CCollisionData &cCol)
             m_nNoOfDisks = cCol.m_nNoOfDisks;
             if (m_pDiskArray)
                 CMemoryMgr::Free(m_pDiskArray);
-            m_pDiskArray = (CColDisk *)CMemoryMgr::Malloc(m_nNoOfDisks * sizeof(CColDisk), 0);
+            m_pDiskArray = (CColDisk*)CMemoryMgr::Malloc(m_nNoOfDisks * sizeof(CColDisk), 0);
         }
         for (i = 0; i < m_nNoOfDisks; i++)
             m_pDiskArray[i] = cCol.m_pDiskArray[i];
@@ -124,7 +110,7 @@ CCollisionData &CCollisionData::Copy(const CCollisionData &cCol)
             m_nNoOfLines = cCol.m_nNoOfLines;
             if (m_pLineArray)
                 CMemoryMgr::Free(m_pLineArray);
-            m_pLineArray = (CColLine *)CMemoryMgr::Malloc(m_nNoOfLines * sizeof(CColLine), 0);
+            m_pLineArray = (CColLine*)CMemoryMgr::Malloc(m_nNoOfLines * sizeof(CColLine), 0);
         }
         for (i = 0; i < m_nNoOfLines; i++)
             m_pLineArray[i] = cCol.m_pLineArray[i];
@@ -147,7 +133,7 @@ CCollisionData &CCollisionData::Copy(const CCollisionData &cCol)
             m_nNoOfBoxes = cCol.m_nNoOfBoxes;
             if (m_pBoxArray)
                 CMemoryMgr::Free(m_pBoxArray);
-            m_pBoxArray = (CColBox *)CMemoryMgr::Malloc(m_nNoOfBoxes * sizeof(CColBox), 0);
+            m_pBoxArray = (CColBox*)CMemoryMgr::Malloc(m_nNoOfBoxes * sizeof(CColBox), 0);
         }
         for (i = 0; i < m_nNoOfBoxes; i++)
             m_pBoxArray[i] = cCol.m_pBoxArray[i];
@@ -182,8 +168,7 @@ CCollisionData &CCollisionData::Copy(const CCollisionData &cCol)
 
         if (nCompressedEntries > 0)
         {
-            m_pTriCompressedVectorArray =
-                (CollisionVector *)CMemoryMgr::Malloc(nCompressedEntries * sizeof(CollisionVector), 0);
+            m_pTriCompressedVectorArray = (CollisionVector*)CMemoryMgr::Malloc(nCompressedEntries * sizeof(CollisionVector), 0);
             for (i = 0; i < nCompressedEntries; i++)
                 m_pTriCompressedVectorArray[i] = cCol.m_pTriCompressedVectorArray[i];
         }
@@ -193,7 +178,7 @@ CCollisionData &CCollisionData::Copy(const CCollisionData &cCol)
             m_nNoOfTriangles = cCol.m_nNoOfTriangles;
             if (m_pTriangleArray)
                 CMemoryMgr::Free(m_pTriangleArray);
-            m_pTriangleArray = (CColTriangle *)CMemoryMgr::Malloc(m_nNoOfTriangles * sizeof(CColTriangle), 0);
+            m_pTriangleArray = (CColTriangle*)CMemoryMgr::Malloc(m_nNoOfTriangles * sizeof(CColTriangle), 0);
         }
         for (i = 0; i < m_nNoOfTriangles; i++)
             m_pTriangleArray[i] = cCol.m_pTriangleArray[i];
@@ -231,8 +216,7 @@ CCollisionData &CCollisionData::Copy(const CCollisionData &cCol)
 
         if (nCompressedEntries > 0)
         {
-            m_pTriCompressedShadVectorArray =
-                (CollisionVector *)CMemoryMgr::Malloc(nCompressedEntries * sizeof(CollisionVector), 0);
+            m_pTriCompressedShadVectorArray = (CollisionVector*)CMemoryMgr::Malloc(nCompressedEntries * sizeof(CollisionVector), 0);
             for (i = 0; i < nCompressedEntries; i++)
                 m_pTriCompressedShadVectorArray[i] = cCol.m_pTriCompressedShadVectorArray[i];
         }
@@ -242,8 +226,7 @@ CCollisionData &CCollisionData::Copy(const CCollisionData &cCol)
             m_nNoOfShadTriangles = cCol.m_nNoOfShadTriangles;
             if (m_pShadTriangleArray)
                 CMemoryMgr::Free(m_pShadTriangleArray);
-            m_pShadTriangleArray =
-                (CColTriangle *)CMemoryMgr::Malloc(m_nNoOfShadTriangles * sizeof(CColTriangle), 0);
+            m_pShadTriangleArray = (CColTriangle*)CMemoryMgr::Malloc(m_nNoOfShadTriangles * sizeof(CColTriangle), 0);
         }
         for (i = 0; i < m_nNoOfShadTriangles; i++)
             m_pShadTriangleArray[i] = cCol.m_pShadTriangleArray[i];
@@ -257,12 +240,12 @@ CCollisionData &CCollisionData::Copy(const CCollisionData &cCol)
 void CCollisionData::CalculateTrianglePlanes()
 {
     // room for the link pointer after the planes (SetLinkPtr)
-    m_pTrianglePlaneArray = (CColTrianglePlane *)CMemoryMgr::Malloc(
+    m_pTrianglePlaneArray = (CColTrianglePlane*)CMemoryMgr::Malloc(
 #if !defined(GTA_PORT)
         m_nNoOfTriangles * sizeof(CColTrianglePlane) + sizeof(CColTrianglePlane), 0);
 #else
         // room for an 8-byte link pointer at an 8-byte boundary too
-        m_nNoOfTriangles * sizeof(CColTrianglePlane) + sizeof(CColTrianglePlane) + sizeof(void *), 0);
+        m_nNoOfTriangles * sizeof(CColTrianglePlane) + sizeof(CColTrianglePlane) + sizeof(void*), 0);
 #endif
 
     for (int32 i = 0; i < m_nNoOfTriangles; i++)
@@ -270,14 +253,14 @@ void CCollisionData::CalculateTrianglePlanes()
 }
 
 // the vectors are compressed here, 1/128 to a unit (CompressedFloat.h)
-void CCollisionData::GetTrianglePoint(CVector &pt, int32 index) const
+void CCollisionData::GetTrianglePoint(CVector& pt, int32 index) const
 {
     pt.x = DecompressTranslationFloat(m_pTriCompressedVectorArray[index].x);
     pt.y = DecompressTranslationFloat(m_pTriCompressedVectorArray[index].y);
     pt.z = DecompressTranslationFloat(m_pTriCompressedVectorArray[index].z);
 }
 
-void CCollisionData::GetShadTrianglePoint(CVector &pt, int32 index) const
+void CCollisionData::GetShadTrianglePoint(CVector& pt, int32 index) const
 {
     pt.x = DecompressTranslationFloat(m_pTriCompressedShadVectorArray[index].x);
     pt.y = DecompressTranslationFloat(m_pTriCompressedShadVectorArray[index].y);
@@ -291,28 +274,28 @@ void CCollisionData::RemoveTrianglePlanes()
     m_pTrianglePlaneArray = NULL;
 }
 
-void CCollisionData::SetLinkPtr(CLink<CCollisionData *> *pLink)
+void CCollisionData::SetLinkPtr(CLink<CCollisionData*>* pLink)
 {
     u_native ptr = (u_native)&m_pTrianglePlaneArray[m_nNoOfTriangles];
 #if !defined(GTA_PORT)
     ptr = (ptr + 3) & ~3;
 #else
     // aligned to a pointer's size
-    ptr = (ptr + sizeof(void *) - 1) & ~(u_native)(sizeof(void *) - 1);
+    ptr = (ptr + sizeof(void*) - 1) & ~(u_native)(sizeof(void*) - 1);
 #endif
-    *(CLink<CCollisionData *> **)ptr = pLink;
+    *(CLink<CCollisionData*>**)ptr = pLink;
 }
 
-CLink<CCollisionData *> *CCollisionData::GetLinkPtr()
+CLink<CCollisionData*>* CCollisionData::GetLinkPtr()
 {
     u_native ptr = (u_native)&m_pTrianglePlaneArray[m_nNoOfTriangles];
 #if !defined(GTA_PORT)
     ptr = (ptr + 3) & ~3;
 #else
     // aligned to a pointer's size
-    ptr = (ptr + sizeof(void *) - 1) & ~(u_native)(sizeof(void *) - 1);
+    ptr = (ptr + sizeof(void*) - 1) & ~(u_native)(sizeof(void*) - 1);
 #endif
-    return *(CLink<CCollisionData *> **)ptr;
+    return *(CLink<CCollisionData*>**)ptr;
 }
 
 // the m_deleteUncompressed bit decides whether the data is freed at all
@@ -338,7 +321,7 @@ void CColModel::MakeMultipleAlloc()
     if (!m_useSingleAlloc)
         return;
 
-    CCollisionData *p_newCollData = new CCollisionData;
+    CCollisionData* p_newCollData = new CCollisionData;
 
     p_newCollData->Copy(*m_pColData);
 
@@ -347,7 +330,7 @@ void CColModel::MakeMultipleAlloc()
     m_useSingleAlloc = false;
 }
 
-CColModel &CColModel::operator=(const CColModel &cCol)
+CColModel& CColModel::operator=(const CColModel& cCol)
 {
     GetBoundSphere() = cCol.GetBoundSphere();
     GetBoundBox() = cCol.GetBoundBox();
@@ -365,8 +348,7 @@ void CColModel::AllocateData()
     m_pColData = new CCollisionData;
 }
 
-void CColModel::AllocateData(int32 numSpheres, int32 numBoxes, int32 numLines, int32 numVertices, int32 numTriangles,
-                             bool bUseDisksNotLines)
+void CColModel::AllocateData(int32 numSpheres, int32 numBoxes, int32 numLines, int32 numVertices, int32 numTriangles, bool bUseDisksNotLines)
 {
     int32 size;
     int32 offset;
@@ -384,19 +366,19 @@ void CColModel::AllocateData(int32 numSpheres, int32 numBoxes, int32 numLines, i
     size = align4bytes(size);
     size += sizeof(CColTriangle) * numTriangles;
 
-    m_pColData = (CCollisionData *)CMemoryMgr::Malloc(size, 0);
+    m_pColData = (CCollisionData*)CMemoryMgr::Malloc(size, 0);
     m_pColData->m_nNoOfSpheres = numSpheres;
     m_pColData->m_nNoOfLines = numLines;
     m_pColData->m_nNoOfBoxes = numBoxes;
     m_pColData->m_nNoOfTriangles = numTriangles;
 
     offset = sizeof(CCollisionData);
-    m_pColData->m_pSphereArray = (CColSphere *)((uint8 *)m_pColData + offset);
+    m_pColData->m_pSphereArray = (CColSphere*)((uint8*)m_pColData + offset);
     offset += numSpheres * sizeof(CColSphere);
 
     if (numLines)
     {
-        m_pColData->m_pLineArray = (CColLine *)((uint8 *)m_pColData + offset);
+        m_pColData->m_pLineArray = (CColLine*)((uint8*)m_pColData + offset);
         if (bUseDisksNotLines)
             offset += numLines * sizeof(CColDisk);
         else
@@ -409,7 +391,7 @@ void CColModel::AllocateData(int32 numSpheres, int32 numBoxes, int32 numLines, i
 
     if (numBoxes)
     {
-        m_pColData->m_pBoxArray = (CColBox *)((uint8 *)m_pColData + offset);
+        m_pColData->m_pBoxArray = (CColBox*)((uint8*)m_pColData + offset);
         offset += numBoxes * sizeof(CColBox);
     }
     else
@@ -419,7 +401,7 @@ void CColModel::AllocateData(int32 numSpheres, int32 numBoxes, int32 numLines, i
 
     if (numVertices)
     {
-        m_pColData->m_pTriCompressedVectorArray = (CollisionVector *)((uint8 *)m_pColData + offset);
+        m_pColData->m_pTriCompressedVectorArray = (CollisionVector*)((uint8*)m_pColData + offset);
         offset = align4bytes(offset + numVertices * sizeof(CollisionVector));
     }
     else
@@ -428,7 +410,7 @@ void CColModel::AllocateData(int32 numSpheres, int32 numBoxes, int32 numLines, i
     }
 
     if (numTriangles)
-        m_pColData->m_pTriangleArray = (CColTriangle *)((uint8 *)m_pColData + offset);
+        m_pColData->m_pTriangleArray = (CColTriangle*)((uint8*)m_pColData + offset);
     else
         m_pColData->m_pTriangleArray = NULL;
 
@@ -440,7 +422,7 @@ void CColModel::AllocateData(int32 size)
 {
     m_useSingleAlloc = true;
 
-    m_pColData = (CCollisionData *)CMemoryMgr::Malloc(size, 0);
+    m_pColData = (CCollisionData*)CMemoryMgr::Malloc(size, 0);
 }
 
 void CColModel::RemoveCollisionVolumes()
@@ -475,21 +457,17 @@ void CColModel::RemoveTrianglePlanes()
 }
 
 // the third bit starts set
-CColModel::CColModel()
-    : m_pColData(NULL),
-      m_level(0),
-      m_hasCollisionVolumes(false),
-      m_useSingleAlloc(false)
+CColModel::CColModel() : m_pColData(NULL), m_level(0), m_hasCollisionVolumes(false), m_useSingleAlloc(false)
 {
     m_deleteUncompressed = true;
 }
 
-void *CColModel::operator new(size_t nSize)
+void* CColModel::operator new(size_t nSize)
 {
     return CPools::GetColModelPool().New();
 }
 
-void CColModel::operator delete(void *pVoid)
+void CColModel::operator delete(void* pVoid)
 {
-    CPools::GetColModelPool().Delete((CColModel *)pVoid);
+    CPools::GetColModelPool().Delete((CColModel*)pVoid);
 }

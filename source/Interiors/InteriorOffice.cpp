@@ -1,15 +1,15 @@
-#include "Interior.h"
-#include "FurnitureManager.h"
+#include "../Core/Camera.h"
 #include "../Core/General.h"
 #include "../Maths/Maths.h"
-#include "../Core/Camera.h"
 #include "../Vehicles/handlingMgr.h"
+#include "FurnitureManager.h"
+#include "Interior.h"
 
 int32 Interior_c::Office_PlaceEdgeFillers(int32 type, int32 x, int32 y, int32 dir, int32 wall)
 {
     static bool8 placedWater = false;
     int32 rand = CGeneral::GetRandomNumberInRange(0, 100);
-    Furniture_c *pFurn;
+    Furniture_c* pFurn;
     int32 w, d;
 
     int32 dir2;
@@ -62,7 +62,7 @@ int32 Interior_c::Office_PlaceEdgeFillers(int32 type, int32 x, int32 y, int32 di
 int32 Interior_c::Office_PlaceDesk(int32 tileX, int32 tileY, int32 dir, int32 pedChance, bool8 lShape, int32 type)
 {
     int32 w, d;
-    Furniture_c *pFurn;
+    Furniture_c* pFurn;
 
     int32 furnDir = (dir + 2) & 3;
 
@@ -81,7 +81,7 @@ int32 Interior_c::Office_PlaceDesk(int32 tileX, int32 tileY, int32 dir, int32 pe
 
     pFurn = g_furnitureMan.GetFurniture(IT_OFFICE, OFFICE_DESKS, type, m_box->m_status);
 
-    CEntity *pDeskEntity = PlaceFurniture(pFurn, deskX, deskY, 0.0f, 1, furnDir, &w, &d, false);
+    CEntity* pDeskEntity = PlaceFurniture(pFurn, deskX, deskY, 0.0f, 1, furnDir, &w, &d, false);
 
     if (pDeskEntity != NULL)
     {
@@ -155,7 +155,7 @@ int32 Interior_c::Office_PlaceEdgeDesks(int32 type, int32 x, int32 y, int32 dir,
     for (int32 i = 0; i < numDesks; i++)
     {
         int32 deskDir = (dir + 2) & 3;
-        bool8 check1 = false;  // check1, check2 unused
+        bool8 check1 = false; // check1, check2 unused
         bool8 check2 = false;
 
         if (wall == 0)

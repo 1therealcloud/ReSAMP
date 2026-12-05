@@ -1,28 +1,29 @@
 #include "actorpool.h"
-#include "../GUI/gui.h"
-#include "../ModelInfo/ModelUtil.h"
-#include "../Core/Timer.h"
-#include "../Core/Camera.h"
-#include "../Collision/Collision.h"
-#include "../Collision/ColLine.h"
-#include "../Collision/ColSphere.h"
-#include "../Collision/ColModel.h"
-#include "../ModelInfo/ModelInfo.h"
-#include "../Core/World.h"
-#include "../Core/Pools.h"
-#include "../Event/Events.h"
-#include "../Scripts/ScriptState.h"
-#include "../Weapons/WeaponInfo.h"
-#include "../Maths/Maths.h"
+
 #include "../Animation/AnimBlendAssociation.h"
 #include "../Animation/AnimManager.h"
+#include "../Collision/ColLine.h"
+#include "../Collision/ColModel.h"
+#include "../Collision/ColSphere.h"
+#include "../Collision/Collision.h"
+#include "../Core/Camera.h"
+#include "../Core/Pools.h"
+#include "../Core/Timer.h"
+#include "../Core/World.h"
+#include "../Event/Events.h"
+#include "../GUI/gui.h"
+#include "../Maths/Maths.h"
+#include "../ModelInfo/ModelInfo.h"
+#include "../ModelInfo/ModelUtil.h"
 #include "../Peds/CivilianPed.h"
 #include "../Peds/PedIntelligence.h"
 #include "../Peds/Population.h"
 #include "../Renderer/Streaming.h"
+#include "../Scripts/ScriptState.h"
 #include "../Task/TaskAnims.h"
 #include "../Task/TaskBasic.h"
 #include "../Task/TaskManager.h"
+#include "../Weapons/WeaponInfo.h"
 
 CActorPool::CActorPool()
 {
@@ -46,7 +47,7 @@ void CActorPool::UpdateLastActorId()
             m_iLastActorId = i;
 }
 
-bool CActorPool::New(NEW_ACTOR *pNewActor)
+bool CActorPool::New(NEW_ACTOR* pNewActor)
 {
     WORD wActorID = pNewActor->wActorID;
     if (wActorID >= MAX_ACTORS)
@@ -60,12 +61,12 @@ bool CActorPool::New(NEW_ACTOR *pNewActor)
     if (!LoadModel(pNewActor->iSkinID))
         return false;
 
-    CPed *pPed = CPed::CreateScriptActor(pNewActor->iSkinID, pNewActor->vecPos, pNewActor->fRotation);
+    CPed* pPed = CPed::CreateScriptActor(pNewActor->iSkinID, pNewActor->vecPos, pNewActor->fRotation);
 
     pPed->SetActorHealth(pNewActor->fHealth);
     pPed->SetActorProofs(pNewActor->bInvulnerable != 0);
 
-    NetActor *pNet = &m_Actors[wActorID];
+    NetActor* pNet = &m_Actors[wActorID];
     pNet->pPed = pPed;
     pNet->iSkin = pNewActor->iSkinID;
     pNet->fHealth = pNewActor->fHealth;
@@ -82,7 +83,7 @@ bool CActorPool::Delete(WORD wActorID)
         return false;
 
     // CScriptState::RemoveThisPed, actors never sit in vehicles
-    CPed *pPed = m_Actors[wActorID].pPed;
+    CPed* pPed = m_Actors[wActorID].pPed;
     if (pPed)
         CPed::DestroyScriptActor(pPed);
     memset(&m_Actors[wActorID], 0, sizeof(NetActor));
@@ -91,7 +92,7 @@ bool CActorPool::Delete(WORD wActorID)
     return true;
 }
 
-WORD CActorPool::FindIDFromGtaPtr(CPed *pGtaPed)
+WORD CActorPool::FindIDFromGtaPtr(CPed* pGtaPed)
 {
     for (int i = 0; i <= m_iLastActorId; i++)
         if (m_bActorSlotState[i] && m_Actors[i].pPed == pGtaPed)
@@ -100,11 +101,11 @@ WORD CActorPool::FindIDFromGtaPtr(CPed *pGtaPed)
 }
 
 // sa-mp's GameTestEntityLineSphere: the ray against a sphere round the entity's bound centre
-static bool TestEntityLineSphere(const CVector &vecOrigin, const CVector &vecEnd, CEntity *pEntity, const CVector &vecCentre, float fScale)
+static bool TestEntityLineSphere(const CVector& vecOrigin, const CVector& vecEnd, CEntity* pEntity, const CVector& vecCentre, float fScale)
 {
     if (!pEntity->m_pRwObject)
         return false;
-    CBaseModelInfo *pModel = CModelInfo::GetModelInfo(pEntity->m_nModelIndex);
+    CBaseModelInfo* pModel = CModelInfo::GetModelInfo(pEntity->m_nModelIndex);
     if (!pModel || !pModel->HasColModel())
         return false;
     float fBoundRadius = pModel->GetColModel().GetBoundSphere().m_fRadius;
@@ -127,13 +128,13 @@ static bool TestEntityLineSphere(const CVector &vecOrigin, const CVector &vecEnd
 }
 
 // sa-mp's CActorPool::FindInRay: the nearest actor within maxCameraDistance whose bound sphere the ray crosses
-WORD CActorPool::FindInRay(float fMaxCameraDistance, const CVector &vecOrigin, const CVector &vecEnd)
+WORD CActorPool::FindInRay(float fMaxCameraDistance, const CVector& vecOrigin, const CVector& vecEnd)
 {
     float fClosest = 100000.0f;
     WORD wSelected = INVALID_ACTOR_ID;
     for (int i = 0; i <= m_iLastActorId; i++)
     {
-        CPed *pPed = GetAt((WORD)i);
+        CPed* pPed = GetAt((WORD)i);
         if (!pPed || !pPed->m_pRwObject)
             continue;
         if (!((pPed->GetPosition() - TheCamera.GetPosition()).Magnitude() < fMaxCameraDistance))
@@ -152,16 +153,16 @@ WORD CActorPool::FindInRay(float fMaxCameraDistance, const CVector &vecOrigin, c
     return wSelected;
 }
 
-void CActorPool::ApplyAnimation(WORD wActorID, const char *szAnimLib, const char *szAnimName, float fDelta, bool bLoop, bool bLockX, bool bLockY, bool bFreeze, int iTime)
+void CActorPool::ApplyAnimation(WORD wActorID, const char* szAnimLib, const char* szAnimName, float fDelta, bool bLoop, bool bLockX, bool bLockY, bool bFreeze, int iTime)
 {
-    CPed *pPed = GetAt(wActorID);
+    CPed* pPed = GetAt(wActorID);
     if (pPed)
         pPed->ApplyScriptAnimation(szAnimLib, szAnimName, fDelta, bLoop, bLockX, bLockY, bFreeze, iTime);
 }
 
 void CActorPool::ClearAnimations(WORD wActorID)
 {
-    CPed *pPed = GetAt(wActorID);
+    CPed* pPed = GetAt(wActorID);
     if (!pPed)
         return;
     pPed->ClearTasksImmediately();
@@ -169,7 +170,7 @@ void CActorPool::ClearAnimations(WORD wActorID)
 
 void CActorPool::SetFacingAngle(WORD wActorID, float fAngle)
 {
-    CPed *pPed = GetAt(wActorID);
+    CPed* pPed = GetAt(wActorID);
     if (!pPed)
         return;
     pPed->SetActorRotation(fAngle);
@@ -177,14 +178,14 @@ void CActorPool::SetFacingAngle(WORD wActorID, float fAngle)
 
 void CActorPool::SetPos(WORD wActorID, CVector vecPos)
 {
-    CPed *pPed = GetAt(wActorID);
+    CPed* pPed = GetAt(wActorID);
     if (pPed)
         pPed->TeleportTo(vecPos);
 }
 
 void CActorPool::SetHealth(WORD wActorID, float fHealth)
 {
-    NetActor *pNet = GetNetActor(wActorID);
+    NetActor* pNet = GetNetActor(wActorID);
     if (!pNet || !pNet->pPed)
         return;
     pNet->fHealth = fHealth;

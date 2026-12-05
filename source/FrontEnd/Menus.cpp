@@ -142,9 +142,7 @@ sMenuScreen aScreens[] = {
          {MENUOPT_BACK, "FEDS_TB", TI_ENTER, SCR_CONTROLLER_CONFIG_PC, 0, 320, 270, {MENU_ALIGN_CENTRE, 0}},
      }},
     // 13
-    {"FET_CTL",
-     SCR_REDEFINE_CHOICE,
-     0},
+    {"FET_CTL", SCR_REDEFINE_CHOICE, 0},
     // 14
     {"FEC_MOU",
      SCR_CONTROLLER_CONFIG_PC,

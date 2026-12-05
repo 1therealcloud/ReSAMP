@@ -1,4 +1,5 @@
 #include "localisation.h"
+
 #include "../FrontEnd/Frontend.h"
 
 bool8 CLocalisation::frenchGame;

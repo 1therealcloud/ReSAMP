@@ -1,6 +1,7 @@
 #pragma once
 
 #include <windows.h>
+
 #include <rwcore.h>
 
 enum
@@ -18,9 +19,8 @@ public:
     ~CObjectMaterialText();
 
     // colors are argb; materialSize is samp's OBJECT_MATERIAL_SIZE_* (10..140)
-    RwTexture *Create(const char *text, const char *fontFace, BYTE fontSize, BYTE materialSize, DWORD fontColor,
-                      DWORD backgroundColor, BYTE bold, BYTE align);
-    static void GetMaterialSize(BYTE materialSize, int *width, int *height);
+    RwTexture* Create(const char* text, const char* fontFace, BYTE fontSize, BYTE materialSize, DWORD fontColor, DWORD backgroundColor, BYTE bold, BYTE align);
+    static void GetMaterialSize(BYTE materialSize, int* width, int* height);
 };
 
-extern CObjectMaterialText *pObjectMaterialText;
+extern CObjectMaterialText* pObjectMaterialText;

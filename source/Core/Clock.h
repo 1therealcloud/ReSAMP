@@ -28,11 +28,26 @@ public:
     static void NormaliseGameClock();
     static uint32 GetGameClockMinutesUntil(uint8 nHours, uint8 nMinutes);
     static void Update();
-    static uint8 GetGameClockMonths() { return ms_nGameClockMonths; }
-    static uint8 GetGameClockDays() { return ms_nGameClockDays; }
-    static uint8 GetGameClockHours() { return ms_nGameClockHours; }
-    static uint8 GetGameClockMinutes() { return ms_nGameClockMinutes; }
-    static uint8 GetGameClockSeconds() { return ms_nGameClockSeconds; }
+    static uint8 GetGameClockMonths()
+    {
+        return ms_nGameClockMonths;
+    }
+    static uint8 GetGameClockDays()
+    {
+        return ms_nGameClockDays;
+    }
+    static uint8 GetGameClockHours()
+    {
+        return ms_nGameClockHours;
+    }
+    static uint8 GetGameClockMinutes()
+    {
+        return ms_nGameClockMinutes;
+    }
+    static uint8 GetGameClockSeconds()
+    {
+        return ms_nGameClockSeconds;
+    }
     static bool GetIsTimeInRange(uint8 nStartHour, uint8 nEndHour);
     static float GetMinutesSinceMidnight()
     {

@@ -1,37 +1,38 @@
-#include "../Task/TaskAttack.h"
-#include <stdio.h>
-#include <rwcore.h>
-#include <rpworld.h>
-#include <rphanim.h>
-#include "Ped.h"
 #include "../Animation/AnimBlendClumpData.h"
 #include "../Animation/RpAnimBlend.h"
 #include "../Collision/ColPoint.h"
+#include "../Task/TaskAttack.h"
+#include "Ped.h"
+
+#include <rphanim.h>
+#include <rpworld.h>
+#include <rwcore.h>
+
+#include <stdio.h>
 // the original's file works out Camera.h and handlingMgr.h's constants at startup (851030-8510d0, #383)
 #include "../Core/localisation.h"
 // for KillPedWithCar
-#include "../Vehicles/handlingMgr.h"
-#include "PedIntelligence.h"
+#include "../Audio/PC/GameAudioEvents.h"
+#include "../Audio/PC/GlobalSpeechContexts.h"
 #include "../Collision/ColModel.h"
 #include "../Core/General.h"
 #include "../Core/Pad.h"
-#include "../Core/player.h"
 #include "../Core/Timer.h"
-#include "../Audio/PC/GameAudioEvents.h"
-#include "../Audio/PC/GlobalSpeechContexts.h"
+#include "../Core/player.h"
 #include "../Event/Events.h"
-#include "../ModelInfo/VehicleModelInfo.h"
 #include "../Maths/Maths.h"
-#include "../Vehicles/Automobile.h"
-#include "../Vehicles/Vehicle.h"
-
+#include "../ModelInfo/VehicleModelInfo.h"
 #include "../RwStuff/VisibilityPlugins.h"
 #include "../RwStuff/handy.h"
+#include "../Vehicles/Automobile.h"
+#include "../Vehicles/Vehicle.h"
+#include "../Vehicles/handlingMgr.h"
+#include "PedIntelligence.h"
 
 // nothing in the original refers to c09898-c0989b, after pNastyClump in .bss: a placeholder for what's there, defined
 // first so that it comes last
 int32 unk_c09898;
-RpClump *pNastyClump;
+RpClump* pNastyClump;
 // The file's .data (8d21f8, 8-aligned as cl aligns an array), ahead of KillPedWithCar's statics. LINK lays out an
 // object's .data in one run, and the original has these between Ped.cpp's and PedGeometryAnalyser.cpp's, around
 // gArse1, so they're this file's. Nothing reads the two arrays, and neither Android nor libGTASA has them.
@@ -44,53 +45,49 @@ float gArse2 = 30.0f;
 // real name unknown: named from its values, the fight and weapon group anims and the fight and weapon moves, without
 // ANIM_STD_DETONATE and ANIM_STD_WEAPON_2IDLE (was unk_8d2218). One array: the second row has no padding ahead of it
 int32 gaUnusedFightAnims[2][17] = {
-    {ANIM_MELEE_ATTACK_1, ANIM_MELEE_ATTACK_2, ANIM_MELEE_ATTACK_3, ANIM_MELEE_GROUND, ANIM_MELEE_RUNNING,
-     ANIM_MELEE_HIT_1, ANIM_MELEE_HIT_2, ANIM_MELEE_HIT_3, ANIM_MELEE_BLOCK, ANIM_MELEE_IDLE, ANIM_WEAPON_ATTACK,
-     ANIM_WEAPON_ATTACK_CROUCH, ANIM_WEAPON_RELOAD, ANIM_WEAPON_RELOAD_CROUCH, ANIM_WEAPON_THROW_START,
-     ANIM_WEAPON_THROW_LO, ANIM_WEAPON_THROW_HI},
-    {ANIM_STD_MELEE_FWD, ANIM_STD_MELEE_LEFT, ANIM_STD_MELEE_BACK, ANIM_STD_MELEE_RIGHT, ANIM_STD_FIGHT_SHUFFLE_F,
-     ANIM_STD_FIGHT_SHUFFLE_B, ANIM_STD_FIGHT_2IDLE, ANIM_STD_WEAPON_STANCE, ANIM_STD_WEAPON_FWD, ANIM_STD_WEAPON_LEFT,
-     ANIM_STD_WEAPON_BACK, ANIM_STD_WEAPON_RIGHT, ANIM_STD_WEAPON_CROUCH, ANIM_STD_WEAPON_CROUCH_FWD,
+    {ANIM_MELEE_ATTACK_1, ANIM_MELEE_ATTACK_2, ANIM_MELEE_ATTACK_3, ANIM_MELEE_GROUND, ANIM_MELEE_RUNNING, ANIM_MELEE_HIT_1, ANIM_MELEE_HIT_2, ANIM_MELEE_HIT_3, ANIM_MELEE_BLOCK,
+     ANIM_MELEE_IDLE, ANIM_WEAPON_ATTACK, ANIM_WEAPON_ATTACK_CROUCH, ANIM_WEAPON_RELOAD, ANIM_WEAPON_RELOAD_CROUCH, ANIM_WEAPON_THROW_START, ANIM_WEAPON_THROW_LO,
+     ANIM_WEAPON_THROW_HI},
+    {ANIM_STD_MELEE_FWD, ANIM_STD_MELEE_LEFT, ANIM_STD_MELEE_BACK, ANIM_STD_MELEE_RIGHT, ANIM_STD_FIGHT_SHUFFLE_F, ANIM_STD_FIGHT_SHUFFLE_B, ANIM_STD_FIGHT_2IDLE,
+     ANIM_STD_WEAPON_STANCE, ANIM_STD_WEAPON_FWD, ANIM_STD_WEAPON_LEFT, ANIM_STD_WEAPON_BACK, ANIM_STD_WEAPON_RIGHT, ANIM_STD_WEAPON_CROUCH, ANIM_STD_WEAPON_CROUCH_FWD,
      ANIM_STD_WEAPON_CROUCH_LEFT, ANIM_STD_WEAPON_CROUCH_BACK, ANIM_STD_WEAPON_CROUCH_RIGHT},
 };
 
 // PC-only stub with no name or use in any source (was FAKEMATCH #2921; closed as unimprovable, maintainer 2026-11-19)
 // nullsub_388 is written as a free function with its placeholder name: nothing in the
 // exe refers to it, so its class, name and parameters are unknown, and only its address puts it here.
-void __stdcall nullsub_388(int)
-{
-}
+void __stdcall nullsub_388(int) {}
 
-RwObject *SetPedAtomicVisibilityCB(RwObject *pObject, void *pData)
+RwObject* SetPedAtomicVisibilityCB(RwObject* pObject, void* pData)
 {
     if (pData == NULL)
         rwObjectSetFlags(pObject, 0);
     return pObject;
 }
 
-RwFrame *RecurseFrameChildrenVisibilityCB(RwFrame *pFrame, void *pData)
+RwFrame* RecurseFrameChildrenVisibilityCB(RwFrame* pFrame, void* pData)
 {
     RwFrameForAllObjects(pFrame, SetPedAtomicVisibilityCB, pData);
     RwFrameForAllChildren(pFrame, RecurseFrameChildrenVisibilityCB, NULL);
     return pFrame;
 }
 
-RwObject *CloneAtomicToFrameCB(RwObject *pObject, void *pData)
+RwObject* CloneAtomicToFrameCB(RwObject* pObject, void* pData)
 {
-    RpAtomic *pCurrentAtomic;
-    pCurrentAtomic = RpAtomicClone((RpAtomic *)pObject);
-    RpAtomicSetFrame(pCurrentAtomic, (RwFrame *)pData);
+    RpAtomic* pCurrentAtomic;
+    pCurrentAtomic = RpAtomicClone((RpAtomic*)pObject);
+    RpAtomicSetFrame(pCurrentAtomic, (RwFrame*)pData);
     RpClumpAddAtomic(pNastyClump, pCurrentAtomic);
     CVisibilityPlugins::SetAtomicRenderCallback(pCurrentAtomic, NULL);
     return pObject;
 }
 
-RwFrame *RecurseFrameChildrenToCloneCB(RwFrame *pFrame, void *pData)
+RwFrame* RecurseFrameChildrenToCloneCB(RwFrame* pFrame, void* pData)
 {
-    RwFrame *pParentCloneFrame = (RwFrame *)pData;
-    RwFrame *pNewCloneFrame = RwFrameCreate();
+    RwFrame* pParentCloneFrame = (RwFrame*)pData;
+    RwFrame* pNewCloneFrame = RwFrameCreate();
     RwFrameAddChild(pParentCloneFrame, pNewCloneFrame);
-    RwMatrix *pMatrix = RwFrameGetMatrix(pFrame);
+    RwMatrix* pMatrix = RwFrameGetMatrix(pFrame);
     RwFrameTransform(pNewCloneFrame, pMatrix, rwCOMBINEREPLACE);
     RwFrameForAllObjects(pFrame, CloneAtomicToFrameCB, pNewCloneFrame);
     RwFrameForAllChildren(pFrame, RecurseFrameChildrenToCloneCB, pNewCloneFrame);
@@ -112,17 +109,15 @@ void CPed::RemoveBodyPart(int32 index, int8 dirn)
     }
 }
 
-void CPed::SpawnFlyingComponent(int32 index, int8 dirn)
-{
-}
+void CPed::SpawnFlyingComponent(int32 index, int8 dirn) {}
 
-uint8 CPed::DoesLOSBulletHitPed(CColPoint &colPoint)
+uint8 CPed::DoesLOSBulletHitPed(CColPoint& colPoint)
 {
     CVector vec(0.0f, 0.0f, 0.0f);
-    RpHAnimHierarchy *pHierarchy = GetAnimHierarchyFromSkinClump((RpClump *)m_pRwObject);
+    RpHAnimHierarchy* pHierarchy = GetAnimHierarchyFromSkinClump((RpClump*)m_pRwObject);
     int32 bone = RpHAnimIDGetIndex(pHierarchy, m_aPedFrames[PED_HEAD]->boneTag);
-    RwMatrix *pMatrix = RpHAnimHierarchyGetMatrixArray(pHierarchy) + bone;
-    RwV3dTransformPoints((RwV3d *)&vec, (RwV3d *)&vec, 1, pMatrix);
+    RwMatrix* pMatrix = RpHAnimHierarchyGetMatrixArray(pHierarchy) + bone;
+    RwV3dTransformPoints((RwV3d*)&vec, (RwV3d*)&vec, 1, pMatrix);
 
     if (m_nPedState != PED_FALL)
     {
@@ -138,12 +133,12 @@ uint8 CPed::DoesLOSBulletHitPed(CColPoint &colPoint)
 
 void CPed::RemoveWeaponAnims(int32 nWeaponType, float fBlendDelta)
 {
-    CAnimBlendAssociation *pAnim;
+    CAnimBlendAssociation* pAnim;
     bool bFoundNonPartial = false;
 
     for (int32 i = 0; i < 34; i++)
     {
-        pAnim = RpAnimBlendClumpGetAssociation((RpClump *)m_pRwObject, ANIM_WEAPON_ATTACK);
+        pAnim = RpAnimBlendClumpGetAssociation((RpClump*)m_pRwObject, ANIM_WEAPON_ATTACK);
         if (pAnim)
         {
             pAnim->SetFlag(ABA_FLAG_ISBLENDAUTOREMOVE);
@@ -155,16 +150,16 @@ void CPed::RemoveWeaponAnims(int32 nWeaponType, float fBlendDelta)
     }
 
     if (bFoundNonPartial)
-        CAnimManager::BlendAnimation((RpClump *)m_pRwObject, m_motionAnimGroup, ANIM_STD_IDLE, -fBlendDelta);
+        CAnimManager::BlendAnimation((RpClump*)m_pRwObject, m_motionAnimGroup, ANIM_STD_IDLE, -fBlendDelta);
 }
 
 uint8 CPed::IsPedHeadAbovePos(float fTestHeight)
 {
     CVector vec(0.0f, 0.0f, 0.0f);
-    RpHAnimHierarchy *pHierarchy = GetAnimHierarchyFromSkinClump((RpClump *)m_pRwObject);
+    RpHAnimHierarchy* pHierarchy = GetAnimHierarchyFromSkinClump((RpClump*)m_pRwObject);
     int32 bone = RpHAnimIDGetIndex(pHierarchy, m_aPedFrames[PED_HEAD]->boneTag);
-    RwMatrix *pMatrix = RpHAnimHierarchyGetMatrixArray(pHierarchy) + bone;
-    RwV3dTransformPoints((RwV3d *)&vec, (RwV3d *)&vec, 1, pMatrix);
+    RwMatrix* pMatrix = RpHAnimHierarchyGetMatrixArray(pHierarchy) + bone;
+    RwV3dTransformPoints((RwV3d*)&vec, (RwV3d*)&vec, 1, pMatrix);
 
     if (vec.z > GetPosition().z + fTestHeight)
         return true;
@@ -191,7 +186,7 @@ uint8 CPed::IsPedHeadAbovePos(float fTestHeight)
 // first is an out-of-line call, to operator*(const CVector &, float) (40fec0), so the asm shows this binary's
 // `vecTrainMove * dot`; Android's form calls 40fe90 there (27 bytes off). Android's force product is 30 bytes off
 // (the scalars' scheduling), with or without the pad.
-void CPed::KillPedWithCar(CVehicle *pVehicle, float fImpulse, bool bAddAnims)
+void CPed::KillPedWithCar(CVehicle* pVehicle, float fImpulse, bool bAddAnims)
 {
     const float fCarriedSpeedMult = 0.9f;
     int nActiveTaskType = CTaskTypes::TASK_NONE;
@@ -209,18 +204,15 @@ void CPed::KillPedWithCar(CVehicle *pVehicle, float fImpulse, bool bAddAnims)
 
     if (m_pEntityStandingOn && m_pEntityStandingOn->GetIsTypeVehicle())
     {
-        if (((CVehicle *)m_pEntityStandingOn)->GetBaseVehicleType() == VEHICLE_TYPE_BOAT)
+        if (((CVehicle*)m_pEntityStandingOn)->GetBaseVehicleType() == VEHICLE_TYPE_BOAT)
             return;
         if (IsPlayer())
             return;
     }
-    else if (m_pMyVehicle && m_pMyVehicle == pVehicle &&
-             (pVehicle->GetBaseVehicleType() == VEHICLE_TYPE_BOAT || pVehicle->GetVehicleType() == VEHICLE_TYPE_PLANE))
+    else if (m_pMyVehicle && m_pMyVehicle == pVehicle && (pVehicle->GetBaseVehicleType() == VEHICLE_TYPE_BOAT || pVehicle->GetVehicleType() == VEHICLE_TYPE_PLANE))
         return;
 
-    CTaskComplexDestroyCarMelee *taskDestroyCar =
-        (CTaskComplexDestroyCarMelee *)GetPedIntelligence()->FindTaskActiveByType(
-            CTaskTypes::TASK_COMPLEX_DESTROY_CAR_MELEE);
+    CTaskComplexDestroyCarMelee* taskDestroyCar = (CTaskComplexDestroyCarMelee*)GetPedIntelligence()->FindTaskActiveByType(CTaskTypes::TASK_COMPLEX_DESTROY_CAR_MELEE);
     if (taskDestroyCar)
     {
         if (taskDestroyCar->GetVehicle() == pVehicle)
@@ -245,8 +237,7 @@ void CPed::KillPedWithCar(CVehicle *pVehicle, float fImpulse, bool bAddAnims)
 
         if (pVehicle == FindPlayerVehicle())
         {
-            uint8 nFreq = MIN(250.0f, pVehicle->m_vecMoveSpeed.Magnitude() * 100.0f * 2000.0f / pVehicle->m_fMass +
-                                          80.0f);
+            uint8 nFreq = MIN(250.0f, pVehicle->m_vecMoveSpeed.Magnitude() * 100.0f * 2000.0f / pVehicle->m_fMass + 80.0f);
             uint16 nLength = 40000 / nFreq;
             CPad::GetPad(0)->StartShake(nLength, nFreq, 0);
         }
@@ -285,8 +276,7 @@ void CPed::KillPedWithCar(CVehicle *pVehicle, float fImpulse, bool bAddAnims)
                 else
                     nUDLR = 3;
 
-                if (CMaths::Abs(DotProduct(vecDelta, pVehicle->GetMatrix().GetForward())) <
-                    pVehicle->GetColModel().GetBoundBox().m_vecMax.y * 0.85f)
+                if (CMaths::Abs(DotProduct(vecDelta, pVehicle->GetMatrix().GetForward())) < pVehicle->GetColModel().GetBoundBox().m_vecMax.y * 0.85f)
                 {
                     nHitType = WEAPONTYPE_RUNOVERBYCAR;
                     m_vecMoveSpeed = pVehicle->m_vecMoveSpeed * fCarriedSpeedMult;
@@ -298,8 +288,7 @@ void CPed::KillPedWithCar(CVehicle *pVehicle, float fImpulse, bool bAddAnims)
                 if (CLocalisation::KnockDownPeds())
                     pVehicle->m_VehicleAudioEntity.AddAudioEvent(AUDIO_EVENT_PED_CRUNCH, 0.0f);
             }
-            else if ((nForceUD == 0 || (fPedRelativeHeight > 0.1f && nForceUD > 1)) &&
-                     !(pVehicle->pHandling->mFlags & 8))
+            else if ((nForceUD == 0 || (fPedRelativeHeight > 0.1f && nForceUD > 1)) && !(pVehicle->pHandling->mFlags & 8))
             {
                 nUDLR = 1;
                 float fVehicleFront = pVehicle->GetColModel().GetBoundBox().m_vecMax.y;
@@ -308,16 +297,12 @@ void CPed::KillPedWithCar(CVehicle *pVehicle, float fImpulse, bool bAddAnims)
 
                 if (pVehicle->GetMatrix().GetForward().z < -0.2f)
                 {
-                    fVehicleTop = (pVehicle->GetPosition() + fVehicleTop * pVehicle->GetMatrix().GetUp() +
-                                   fVehicleRear * pVehicle->GetMatrix().GetForward())
-                                      .z;
+                    fVehicleTop = (pVehicle->GetPosition() + fVehicleTop * pVehicle->GetMatrix().GetUp() + fVehicleRear * pVehicle->GetMatrix().GetForward()).z;
                     fVehicleRear = fVehicleFront - fVehicleRear;
                 }
                 else if (pVehicle->GetMatrix().GetForward().z > 0.1f)
                 {
-                    fVehicleTop = (pVehicle->GetPosition() + fVehicleTop * pVehicle->GetMatrix().GetUp() +
-                                   fVehicleFront * pVehicle->GetMatrix().GetForward())
-                                      .z;
+                    fVehicleTop = (pVehicle->GetPosition() + fVehicleTop * pVehicle->GetMatrix().GetUp() + fVehicleFront * pVehicle->GetMatrix().GetForward()).z;
                     fVehicleRear = fVehicleFront;
                     if (fVehicleTop - GetPosition().z > 0.0f)
                     {
@@ -346,17 +331,14 @@ void CPed::KillPedWithCar(CVehicle *pVehicle, float fImpulse, bool bAddAnims)
 
                 if (pVehicle->GetBaseVehicleType() == VEHICLE_TYPE_CAR)
                 {
-                    CPhysical *pBonnet = ((CAutomobile *)pVehicle)->RemoveBonnetInPedCollision();
+                    CPhysical* pBonnet = ((CAutomobile*)pVehicle)->RemoveBonnetInPedCollision();
                     if (pBonnet)
                     {
                         if (CGeneral::GetRandomNumber() & 1)
-                            pBonnet->SetMoveSpeed(GetMoveSpeed() + 0.1f * pVehicle->GetMatrix().GetRight() +
-                                                  0.5f * pVehicle->GetMatrix().GetUp());
+                            pBonnet->SetMoveSpeed(GetMoveSpeed() + 0.1f * pVehicle->GetMatrix().GetRight() + 0.5f * pVehicle->GetMatrix().GetUp());
                         else
-                            pBonnet->SetMoveSpeed(GetMoveSpeed() - 0.1f * pVehicle->GetMatrix().GetRight() +
-                                                  0.5f * pVehicle->GetMatrix().GetUp());
-                        pBonnet->ApplyTurnForce(10.0f * pVehicle->GetMatrix().GetUp(),
-                                                pVehicle->GetMatrix().GetForward());
+                            pBonnet->SetMoveSpeed(GetMoveSpeed() - 0.1f * pVehicle->GetMatrix().GetRight() + 0.5f * pVehicle->GetMatrix().GetUp());
+                        pBonnet->ApplyTurnForce(10.0f * pVehicle->GetMatrix().GetUp(), pVehicle->GetMatrix().GetForward());
                     }
                 }
 
@@ -378,34 +360,33 @@ void CPed::KillPedWithCar(CVehicle *pVehicle, float fImpulse, bool bAddAnims)
         }
 
         CPedDamageResponseCalculator damageResponseCalculator(pVehicle, 1000.0f, nHitType, PED_SPHERE_CHEST, false);
-        CEventDamage event(pVehicle, CTimer::GetTimeInMilliseconds(), nHitType, PED_SPHERE_CHEST, dirOffset, false,
-                           m_nPedFlags.bInVehicle);
+        CEventDamage event(pVehicle, CTimer::GetTimeInMilliseconds(), nHitType, PED_SPHERE_CHEST, dirOffset, false, m_nPedFlags.bInVehicle);
 
         uint8 nRand = CGeneral::GetRandomNumber() & 3;
         switch (dirOffset)
         {
-        case 0:
-            if (nUDLR == 3 && nRand > 1)
-                nAnim = ANIM_STD_HIGHIMPACT_LEFT;
-            else if (nUDLR == 4 && nRand > 1)
-                nAnim = ANIM_STD_HIGHIMPACT_RIGHT;
-            else
-                nAnim = ANIM_STD_HIGHIMPACT_FRONT;
-            break;
-        case 1:
-            nAnim = ANIM_STD_SPINFORWARD_LEFT;
-            break;
-        case 2:
-            if (nUDLR == 3 && nRand > 1)
+            case 0:
+                if (nUDLR == 3 && nRand > 1)
+                    nAnim = ANIM_STD_HIGHIMPACT_LEFT;
+                else if (nUDLR == 4 && nRand > 1)
+                    nAnim = ANIM_STD_HIGHIMPACT_RIGHT;
+                else
+                    nAnim = ANIM_STD_HIGHIMPACT_FRONT;
+                break;
+            case 1:
                 nAnim = ANIM_STD_SPINFORWARD_LEFT;
-            else if (nUDLR == 4 && nRand > 1)
+                break;
+            case 2:
+                if (nUDLR == 3 && nRand > 1)
+                    nAnim = ANIM_STD_SPINFORWARD_LEFT;
+                else if (nUDLR == 4 && nRand > 1)
+                    nAnim = ANIM_STD_SPINFORWARD_RIGHT;
+                else
+                    nAnim = ANIM_STD_HIGHIMPACT_BACK;
+                break;
+            case 3:
                 nAnim = ANIM_STD_SPINFORWARD_RIGHT;
-            else
-                nAnim = ANIM_STD_HIGHIMPACT_BACK;
-            break;
-        case 3:
-            nAnim = ANIM_STD_SPINFORWARD_RIGHT;
-            break;
+                break;
         }
 
         if (event.AffectsPed(this))
@@ -422,8 +403,7 @@ void CPed::KillPedWithCar(CVehicle *pVehicle, float fImpulse, bool bAddAnims)
             event.SetAnimInfo(ANIM_STD_PED, nAnim, fAnimBlendSpeed, fAnimPlaySpeed);
             if (bAddAnims)
             {
-                CAnimBlendAssociation *pAnim =
-                    CAnimManager::BlendAnimation((RpClump *)m_pRwObject, ANIM_STD_PED, nAnim, fAnimBlendSpeed);
+                CAnimBlendAssociation* pAnim = CAnimManager::BlendAnimation((RpClump*)m_pRwObject, ANIM_STD_PED, nAnim, fAnimBlendSpeed);
                 pAnim->SetSpeed(fAnimPlaySpeed);
                 event.SetAnimAdded();
             }
@@ -456,10 +436,8 @@ void CPed::KillPedWithCar(CVehicle *pVehicle, float fImpulse, bool bAddAnims)
         if (IsPlayer() && pVehicle->GetVehicleType() == VEHICLE_TYPE_TRAIN)
             fDamage = 150.0f;
 
-        CPedDamageResponseCalculator damageResponseCalculator(pVehicle, fDamage, WEAPONTYPE_RAMMEDBYCAR,
-                                                              PED_SPHERE_CHEST, false);
-        CEventDamage event(pVehicle, CTimer::GetTimeInMilliseconds(), WEAPONTYPE_RAMMEDBYCAR, PED_SPHERE_CHEST,
-                           dirOffset, false, m_nPedFlags.bInVehicle);
+        CPedDamageResponseCalculator damageResponseCalculator(pVehicle, fDamage, WEAPONTYPE_RAMMEDBYCAR, PED_SPHERE_CHEST, false);
+        CEventDamage event(pVehicle, CTimer::GetTimeInMilliseconds(), WEAPONTYPE_RAMMEDBYCAR, PED_SPHERE_CHEST, dirOffset, false, m_nPedFlags.bInVehicle);
         nAnim = (AnimationId)(ANIM_STD_HIGHIMPACT_FRONT + dirOffset);
 
         bool bAffectsPed = false;
@@ -470,15 +448,13 @@ void CPed::KillPedWithCar(CVehicle *pVehicle, float fImpulse, bool bAddAnims)
             event.SetAnimInfo(ANIM_STD_PED, nAnim, 8.0f, 1.0f);
             if (bAddAnims)
             {
-                CAnimBlendAssociation *pAnim =
-                    CAnimManager::BlendAnimation((RpClump *)m_pRwObject, ANIM_STD_PED, nAnim, 8.0f);
+                CAnimBlendAssociation* pAnim = CAnimManager::BlendAnimation((RpClump*)m_pRwObject, ANIM_STD_PED, nAnim, 8.0f);
                 pAnim->SetSpeed(1.0f);
                 event.SetAnimAdded();
             }
             GetPedIntelligence()->AddEvent(event, false);
 
-            if (!IsPlayer() || m_nFlags.bHasHitWall || pVehicle->GetVehicleType() == VEHICLE_TYPE_TRAIN ||
-                m_vecDamageNormal.z < -0.8f)
+            if (!IsPlayer() || m_nFlags.bHasHitWall || pVehicle->GetVehicleType() == VEHICLE_TYPE_TRAIN || m_vecDamageNormal.z < -0.8f)
                 m_pNOCollisionVehicle = pVehicle;
             GetPedIntelligence()->GetCollisionScanner()->SetHitByCar();
         }
@@ -526,8 +502,7 @@ void CPed::KillPedWithCar(CVehicle *pVehicle, float fImpulse, bool bAddAnims)
             fImpactSpeed *= fScaleImpactBikes;
         else
             fImpactSpeed *= fScaleImpact;
-        pVehicle->ApplyForce(CMaths::Min(pVehicle->m_fMass, fScaleMass) * fImpactSpeed *
-                                 CMaths::Min(1.0f, pVehicle->m_fMass / fScaleMass) * vecImpact,
-                             vecDelta * fScaleOffset, true);
+        pVehicle->ApplyForce(CMaths::Min(pVehicle->m_fMass, fScaleMass) * fImpactSpeed * CMaths::Min(1.0f, pVehicle->m_fMass / fScaleMass) * vecImpact, vecDelta * fScaleOffset,
+                             true);
     }
 }

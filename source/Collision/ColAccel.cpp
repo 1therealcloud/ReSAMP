@@ -1,24 +1,26 @@
-#include <new>
 #include "ColAccel.h"
+
 #include "../Core/Entity.h"
-#include "../Core/Pools.h"
 #include "../Core/FileMgr.h"
+#include "../Core/Pools.h"
 #include "../ModelInfo/BaseModelInfo.h"
 #include "../ModelInfo/ModelInfo.h"
 #include "../Vehicles/handlingMgr.h"
 
+#include <new>
+
 CColAccel::CacheState CColAccel::m_iCacheState = STATE_NONE;
-char *CColAccel::mp_cCacheName = "MODELS\\CINFO.BIN";
-CColAccelItem *CColAccel::mp_caccColItems = NULL;
+char* CColAccel::mp_cCacheName = "MODELS\\CINFO.BIN";
+CColAccelItem* CColAccel::mp_caccColItems = NULL;
 int32 CColAccel::m_iNumColItems = 0;
 int32 CColAccel::m_iCachingColSize;
-CIplAccelItem *CColAccel::mp_caccIPLItems = NULL;
+CIplAccelItem* CColAccel::mp_caccIPLItems = NULL;
 int32 CColAccel::m_iNumIPLItems = 0;
 int32 CColAccel::m_iCachingIPLSize = 20000;
 int32 CColAccel::m_iNumSections = 0;
-int32 *CColAccel::m_iSectionSize;
-IplDef *CColAccel::m_iplDefs;
-CColDefAccelItem *CColAccel::m_colBounds;
+int32* CColAccel::m_iSectionSize;
+IplDef* CColAccel::m_iplDefs;
+CColDefAccelItem* CColAccel::m_colBounds;
 int32 CColAccel::m_iNumColBounds = 0;
 
 void CColAccel::startCache()
@@ -45,24 +47,24 @@ void CColAccel::endCache()
     {
         s_native fd = CFileMgr::OpenFileForWriting(mp_cCacheName);
 
-        CFileMgr::Write(fd, (char *)&m_iNumColItems, sizeof(int32));
+        CFileMgr::Write(fd, (char*)&m_iNumColItems, sizeof(int32));
         int32 writeSize = m_iNumColItems * sizeof(CColAccelItem);
-        int32 outputSize = CFileMgr::Write(fd, (char *)mp_caccColItems, writeSize);
+        int32 outputSize = CFileMgr::Write(fd, (char*)mp_caccColItems, writeSize);
 
-        CFileMgr::Write(fd, (char *)&m_iNumSections, sizeof(int32));
+        CFileMgr::Write(fd, (char*)&m_iNumSections, sizeof(int32));
         writeSize = m_iNumSections * sizeof(int32);
-        outputSize = CFileMgr::Write(fd, (char *)m_iSectionSize, writeSize);
+        outputSize = CFileMgr::Write(fd, (char*)m_iSectionSize, writeSize);
 
         writeSize = MAX_IPLDEFS * sizeof(IplDef);
-        outputSize = CFileMgr::Write(fd, (char *)m_iplDefs, writeSize);
+        outputSize = CFileMgr::Write(fd, (char*)m_iplDefs, writeSize);
 
-        CFileMgr::Write(fd, (char *)&m_iNumColBounds, sizeof(int32));
+        CFileMgr::Write(fd, (char*)&m_iNumColBounds, sizeof(int32));
         writeSize = m_iNumColBounds * sizeof(CColDefAccelItem);
-        outputSize = CFileMgr::Write(fd, (char *)m_colBounds, writeSize);
+        outputSize = CFileMgr::Write(fd, (char*)m_colBounds, writeSize);
 
-        CFileMgr::Write(fd, (char *)&m_iNumIPLItems, sizeof(int32));
+        CFileMgr::Write(fd, (char*)&m_iNumIPLItems, sizeof(int32));
         writeSize = m_iNumIPLItems * sizeof(CIplAccelItem);
-        outputSize = CFileMgr::Write(fd, (char *)mp_caccIPLItems, writeSize);
+        outputSize = CFileMgr::Write(fd, (char*)mp_caccIPLItems, writeSize);
 
         CFileMgr::CloseFile(fd);
     }
@@ -89,7 +91,7 @@ void CColAccel::endCache()
     m_iCacheState = STATE_NONE;
 }
 
-void CColAccel::addCacheCol(int32 iModelIndex, const CColModel &r_colModel)
+void CColAccel::addCacheCol(int32 iModelIndex, const CColModel& r_colModel)
 {
     if (m_iCacheState == STATE_SAVING)
     {
@@ -104,7 +106,7 @@ void CColAccel::addCacheCol(int32 iModelIndex, const CColModel &r_colModel)
 
 void CColAccel::cacheLoadCol()
 {
-    CBaseModelInfo *pModel;
+    CBaseModelInfo* pModel;
 
     if (m_iCacheState == STATE_LOADING)
     {
@@ -112,9 +114,9 @@ void CColAccel::cacheLoadCol()
         {
             pModel = CModelInfo::GetModelInfo(mp_caccColItems[i].m_iModelIndex);
 
-            CColModel *pColModel = new CColModel;
+            CColModel* pColModel = new CColModel;
 
-            *(CBoundingBox *)pColModel = mp_caccColItems[i].m_bounds;
+            *(CBoundingBox*)pColModel = mp_caccColItems[i].m_bounds;
             pColModel->SetLevel(mp_caccColItems[i].m_level);
             pColModel->m_hasCollisionVolumes = mp_caccColItems[i].m_hasCollisionVols;
 
@@ -136,7 +138,7 @@ void CColAccel::addColDef(ColDef colDef)
     m_iNumColBounds++;
 }
 
-void CColAccel::getColDef(ColDef &colDef)
+void CColAccel::getColDef(ColDef& colDef)
 {
     CColDefAccelItem ret = m_colBounds[m_iNumColBounds];
 
@@ -159,7 +161,7 @@ IplDef CColAccel::getIplDef(int32 index)
     return m_iplDefs[index];
 }
 
-void CColAccel::cacheIPLSection(CEntity **ppListIn, int32 iListSize)
+void CColAccel::cacheIPLSection(CEntity** ppListIn, int32 iListSize)
 {
     if (m_iCacheState == STATE_LOADING)
     {
@@ -175,14 +177,13 @@ void CColAccel::cacheIPLSection(CEntity **ppListIn, int32 iListSize)
 
             if (mp_caccIPLItems[m_iNumIPLItems].m_iActions & IPLACTION_LOD_DISTANCE)
             {
-                CModelInfo::GetModelInfo(mp_caccIPLItems[m_iNumIPLItems].m_iModelIndex)
-                    ->SetLodDistance(IPL_LOD_CHILD_DRAW_DISTANCE);
+                CModelInfo::GetModelInfo(mp_caccIPLItems[m_iNumIPLItems].m_iModelIndex)->SetLodDistance(IPL_LOD_CHILD_DRAW_DISTANCE);
             }
 
             if (mp_caccIPLItems[m_iNumIPLItems].m_iActions & IPLACTION_SHARE_LOD_COL)
             {
-                CBaseModelInfo *pModelInfo = CModelInfo::GetModelInfo(mp_caccIPLItems[m_iNumIPLItems].m_iModelIndex);
-                CBaseModelInfo *pLodModelInfo = CModelInfo::GetModelInfo(mp_caccIPLItems[m_iNumIPLItems].m_iLodModelIndex);
+                CBaseModelInfo* pModelInfo = CModelInfo::GetModelInfo(mp_caccIPLItems[m_iNumIPLItems].m_iModelIndex);
+                CBaseModelInfo* pLodModelInfo = CModelInfo::GetModelInfo(mp_caccIPLItems[m_iNumIPLItems].m_iLodModelIndex);
 
                 pLodModelInfo->DeleteCollisionModel();
                 pLodModelInfo->SetColModel(&pModelInfo->GetColModel(), false);
@@ -197,23 +198,22 @@ void CColAccel::cacheIPLSection(CEntity **ppListIn, int32 iListSize)
     }
 }
 
-void CColAccel::addIPLEntity(CEntity **ppListIn, int32 iListSize, int32 iEntityIndex)
+void CColAccel::addIPLEntity(CEntity** ppListIn, int32 iListSize, int32 iEntityIndex)
 {
     CIplAccelItem add;
 
     if (m_iCacheState != STATE_SAVING)
         return;
 
-    CEntity *pEntity = ppListIn[iEntityIndex];
-    CEntity *pLod = pEntity->GetLod();
+    CEntity* pEntity = ppListIn[iEntityIndex];
+    CEntity* pLod = pEntity->GetLod();
 
     add.m_iIndex = iEntityIndex;
     add.m_iActions = 0;
     add.m_iModelIndex = pEntity->GetModelIndex();
     add.m_iLodModelIndex = pLod->GetModelIndex();
 
-    if (pEntity->GetNumLodChildren() > 0 ||
-        CModelInfo::GetModelInfo(pEntity->GetModelIndex())->GetLodDistance() > IPL_LOD_MIN_DRAW_DISTANCE)
+    if (pEntity->GetNumLodChildren() > 0 || CModelInfo::GetModelInfo(pEntity->GetModelIndex())->GetLodDistance() > IPL_LOD_MIN_DRAW_DISTANCE)
         add.m_iActions = IPLACTION_IS_LOD;
 
     add.m_iLodIndex = -1;
@@ -226,8 +226,8 @@ void CColAccel::addIPLEntity(CEntity **ppListIn, int32 iListSize, int32 iEntityI
         }
     }
 
-    CBaseModelInfo *pModelInfo = CModelInfo::GetModelInfo(add.m_iModelIndex);
-    CBaseModelInfo *pLodModelInfo = CModelInfo::GetModelInfo(add.m_iLodModelIndex);
+    CBaseModelInfo* pModelInfo = CModelInfo::GetModelInfo(add.m_iModelIndex);
+    CBaseModelInfo* pLodModelInfo = CModelInfo::GetModelInfo(add.m_iLodModelIndex);
 
     if (pLod->GetNumLodChildren() == 1)
     {

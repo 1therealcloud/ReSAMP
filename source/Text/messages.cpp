@@ -1,14 +1,15 @@
 #include "messages.h"
-#include "../Scripts/ScriptState.h"
+
+#include "../Core/Camera.h"
 #include "../Core/Timer.h"
+#include "../Core/controllerconfig.h"
 #include "../FrontEnd/hud.h"
 #include "../Renderer/font.h"
+#include "../Scripts/ScriptState.h"
+
 #include <stddef.h>
 #include <stdio.h>
 #include <string.h>
-#include "../Core/Camera.h"
-
-#include "../Core/controllerconfig.h"
 
 extern float BigMessageInUse[NUM_BIG_MESSAGE_ROWS];
 UInt32 TextColourTable[7] = {0xffb0b0b0, 0xffff0000, 0xff00ff00, 0xff3979a0, 0xffff00ff, 0xffffff00, 0xff000000};
@@ -40,9 +41,9 @@ void CMessages::Init()
     ClearPreviousBriefArray();
 }
 
-UInt16 CMessages::GetGxtStringLength(char *pGxtString)
+UInt16 CMessages::GetGxtStringLength(char* pGxtString)
 {
-    char *pCurrChar = pGxtString;
+    char* pCurrChar = pGxtString;
     UInt16 StringLength = 0;
 
     while (*pCurrChar != 0)
@@ -54,7 +55,7 @@ UInt16 CMessages::GetGxtStringLength(char *pGxtString)
     return StringLength;
 }
 
-void CMessages::GxtStringCopy(char *pDest, char *pSource, UInt16 MaxLength)
+void CMessages::GxtStringCopy(char* pDest, char* pSource, UInt16 MaxLength)
 {
     UInt16 loop = 0;
 
@@ -78,7 +79,7 @@ void CMessages::GxtStringCopy(char *pDest, char *pSource, UInt16 MaxLength)
     pDest[loop] = 0;
 }
 
-Bool8 CMessages::GxtStringCompare(char *pGxtString1, char *pGxtString2, UInt16 NumOfCharsToCompare)
+Bool8 CMessages::GxtStringCompare(char* pGxtString1, char* pGxtString2, UInt16 NumOfCharsToCompare)
 {
     UInt16 loop = 0;
     UInt16 FirstLength, SecondLength;
@@ -109,14 +110,12 @@ void CMessages::Process()
     {
         if (BIGMessages[BigMessageRow][0].pMessage != NULL)
         {
-            if (CTimer::GetTimeInMilliseconds() >
-                BIGMessages[BigMessageRow][0].WhenStarted + BIGMessages[BigMessageRow][0].Duration)
+            if (CTimer::GetTimeInMilliseconds() > BIGMessages[BigMessageRow][0].WhenStarted + BIGMessages[BigMessageRow][0].Duration)
             {
                 BIGMessages[BigMessageRow][0].pMessage = NULL;
 
                 CopyIndex = 0;
-                while (CopyIndex < MAX_NUM_BIG_MESSAGES - 1 &&
-                       BIGMessages[BigMessageRow][CopyIndex + 1].pMessage != NULL)
+                while (CopyIndex < MAX_NUM_BIG_MESSAGES - 1 && BIGMessages[BigMessageRow][CopyIndex + 1].pMessage != NULL)
                 {
                     BIGMessages[BigMessageRow][CopyIndex] = BIGMessages[BigMessageRow][CopyIndex + 1];
                     CopyIndex++;
@@ -148,11 +147,8 @@ void CMessages::Process()
 
             if (BriefMessages[0].pMessage != NULL && BriefMessages[0].bAddToPreviousBriefs)
             {
-                AddToPreviousBriefArray(BriefMessages[0].pMessage,
-                                        BriefMessages[0].NumberToInsert, BriefMessages[0].NumberToInsert2,
-                                        BriefMessages[0].NumberToInsert3, BriefMessages[0].NumberToInsert4,
-                                        BriefMessages[0].NumberToInsert5, BriefMessages[0].NumberToInsert6,
-                                        BriefMessages[0].pShortMessage);
+                AddToPreviousBriefArray(BriefMessages[0].pMessage, BriefMessages[0].NumberToInsert, BriefMessages[0].NumberToInsert2, BriefMessages[0].NumberToInsert3,
+                                        BriefMessages[0].NumberToInsert4, BriefMessages[0].NumberToInsert5, BriefMessages[0].NumberToInsert6, BriefMessages[0].pShortMessage);
             }
         }
     }
@@ -167,11 +163,9 @@ void CMessages::Display(Bool8 bBeforeFade)
     {
         for (BigMessageRow = 0; BigMessageRow < NUM_BIG_MESSAGE_ROWS; BigMessageRow++)
         {
-            InsertNumberInString(
-                BIGMessages[BigMessageRow][0].pMessage, BIGMessages[BigMessageRow][0].NumberToInsert,
-                BIGMessages[BigMessageRow][0].NumberToInsert2, BIGMessages[BigMessageRow][0].NumberToInsert3,
-                BIGMessages[BigMessageRow][0].NumberToInsert4, BIGMessages[BigMessageRow][0].NumberToInsert5,
-                BIGMessages[BigMessageRow][0].NumberToInsert6, StringToDisplay);
+            InsertNumberInString(BIGMessages[BigMessageRow][0].pMessage, BIGMessages[BigMessageRow][0].NumberToInsert, BIGMessages[BigMessageRow][0].NumberToInsert2,
+                                 BIGMessages[BigMessageRow][0].NumberToInsert3, BIGMessages[BigMessageRow][0].NumberToInsert4, BIGMessages[BigMessageRow][0].NumberToInsert5,
+                                 BIGMessages[BigMessageRow][0].NumberToInsert6, StringToDisplay);
 
             InsertStringInString(StringToDisplay, BIGMessages[BigMessageRow][0].pShortMessage);
             InsertPlayerControlKeysInString(StringToDisplay);
@@ -181,10 +175,8 @@ void CMessages::Display(Bool8 bBeforeFade)
 
     if (bBeforeFade == CScriptState::bDrawSubtitlesBeforeFade)
     {
-        InsertNumberInString(BriefMessages[0].pMessage, BriefMessages[0].NumberToInsert,
-                             BriefMessages[0].NumberToInsert2, BriefMessages[0].NumberToInsert3,
-                             BriefMessages[0].NumberToInsert4, BriefMessages[0].NumberToInsert5,
-                             BriefMessages[0].NumberToInsert6, StringToDisplay);
+        InsertNumberInString(BriefMessages[0].pMessage, BriefMessages[0].NumberToInsert, BriefMessages[0].NumberToInsert2, BriefMessages[0].NumberToInsert3,
+                             BriefMessages[0].NumberToInsert4, BriefMessages[0].NumberToInsert5, BriefMessages[0].NumberToInsert6, StringToDisplay);
 
         InsertStringInString(StringToDisplay, BriefMessages[0].pShortMessage);
         InsertPlayerControlKeysInString(StringToDisplay);
@@ -193,7 +185,7 @@ void CMessages::Display(Bool8 bBeforeFade)
     }
 }
 
-Int16 CMessages::CutString(Int16 CharNum, char *pInString, char **ppCutStrings)
+Int16 CMessages::CutString(Int16 CharNum, char* pInString, char** ppCutStrings)
 {
     Int16 NumStrings = 0;
     Int16 Pos = 0;
@@ -226,11 +218,9 @@ Int16 CMessages::CutString(Int16 CharNum, char *pInString, char **ppCutStrings)
     return NumStrings;
 }
 
-void CMessages::AddMessage(GxtChar *pText, UInt32 Duration, UInt16 Colour, bool bAddToPrevBriefs)
-{
-}
+void CMessages::AddMessage(GxtChar* pText, UInt32 Duration, UInt16 Colour, bool bAddToPrevBriefs) {}
 
-void CMessages::AddMessage(char *pText, UInt32 Duration, UInt16 Colour, bool bAddToPrevBriefs)
+void CMessages::AddMessage(char* pText, UInt32 Duration, UInt16 Colour, bool bAddToPrevBriefs)
 {
     Int16 Index;
     char TestString[MAX_MESSAGE_LENGTH * 2];
@@ -260,15 +250,13 @@ void CMessages::AddMessage(char *pText, UInt32 Duration, UInt16 Colour, bool bAd
 
         if (Index == 0 && bAddToPrevBriefs)
         {
-            AddToPreviousBriefArray(
- BriefMessages[0].pMessage, BriefMessages[0].NumberToInsert,
-                BriefMessages[0].NumberToInsert2, BriefMessages[0].NumberToInsert3, BriefMessages[0].NumberToInsert4,
-                BriefMessages[0].NumberToInsert5, BriefMessages[0].NumberToInsert6, BriefMessages[0].pShortMessage);
+            AddToPreviousBriefArray(BriefMessages[0].pMessage, BriefMessages[0].NumberToInsert, BriefMessages[0].NumberToInsert2, BriefMessages[0].NumberToInsert3,
+                                    BriefMessages[0].NumberToInsert4, BriefMessages[0].NumberToInsert5, BriefMessages[0].NumberToInsert6, BriefMessages[0].pShortMessage);
         }
     }
 }
 
-void CMessages::AddMessageJumpQ(char *pText, UInt32 Duration, UInt16 Colour, bool bAddToPrevBriefs)
+void CMessages::AddMessageJumpQ(char* pText, UInt32 Duration, UInt16 Colour, bool bAddToPrevBriefs)
 {
     char TestString[MAX_MESSAGE_LENGTH * 2];
 
@@ -328,7 +316,7 @@ void CMessages::ClearSmallMessagesOnly()
     }
 }
 
-void CMessages::AddBigMessage(char *pText, UInt32 Duration, UInt16 Row)
+void CMessages::AddBigMessage(char* pText, UInt32 Duration, UInt16 Row)
 {
     char TestString[MAX_MESSAGE_LENGTH * 2];
 
@@ -349,7 +337,7 @@ void CMessages::AddBigMessage(char *pText, UInt32 Duration, UInt16 Row)
     BIGMessages[Row][0].pShortMessage = NULL;
 }
 
-void CMessages::AddBigMessageQ(char *pText, UInt32 Duration, UInt16 Row)
+void CMessages::AddBigMessageQ(char* pText, UInt32 Duration, UInt16 Row)
 {
     Int16 Index;
     char TestString[MAX_MESSAGE_LENGTH * 2];
@@ -378,23 +366,18 @@ void CMessages::AddBigMessageQ(char *pText, UInt32 Duration, UInt16 Row)
     }
 }
 
-void CMessages::AddToPreviousBriefArray(char *pText, Int32 NumToInsert, Int32 NumToInsert2,
-                                        Int32 NumToInsert3, Int32 NumToInsert4, Int32 NumToInsert5, Int32 NumToInsert6,
-                                        char *pShortText)
+void CMessages::AddToPreviousBriefArray(char* pText, Int32 NumToInsert, Int32 NumToInsert2, Int32 NumToInsert3, Int32 NumToInsert4, Int32 NumToInsert5, Int32 NumToInsert6,
+                                        char* pShortText)
 {
     UInt16 NumberOfPreviousBriefs = 0;
     Int16 copy_loop;
 
     while (PreviousBriefs[NumberOfPreviousBriefs].pMessage != NULL && NumberOfPreviousBriefs < MAX_NUM_PREVIOUS_BRIEFS)
     {
-        if (PreviousBriefs[NumberOfPreviousBriefs].NumberToInsert == NumToInsert &&
-            PreviousBriefs[NumberOfPreviousBriefs].NumberToInsert2 == NumToInsert2 &&
-            PreviousBriefs[NumberOfPreviousBriefs].NumberToInsert3 == NumToInsert3 &&
-            PreviousBriefs[NumberOfPreviousBriefs].NumberToInsert4 == NumToInsert4 &&
-            PreviousBriefs[NumberOfPreviousBriefs].NumberToInsert5 == NumToInsert5 &&
-            PreviousBriefs[NumberOfPreviousBriefs].NumberToInsert6 == NumToInsert6 &&
-            PreviousBriefs[NumberOfPreviousBriefs].pMessage == pText &&
-            PreviousBriefs[NumberOfPreviousBriefs].pShortMessage == pShortText)
+        if (PreviousBriefs[NumberOfPreviousBriefs].NumberToInsert == NumToInsert && PreviousBriefs[NumberOfPreviousBriefs].NumberToInsert2 == NumToInsert2 &&
+            PreviousBriefs[NumberOfPreviousBriefs].NumberToInsert3 == NumToInsert3 && PreviousBriefs[NumberOfPreviousBriefs].NumberToInsert4 == NumToInsert4 &&
+            PreviousBriefs[NumberOfPreviousBriefs].NumberToInsert5 == NumToInsert5 && PreviousBriefs[NumberOfPreviousBriefs].NumberToInsert6 == NumToInsert6 &&
+            PreviousBriefs[NumberOfPreviousBriefs].pMessage == pText && PreviousBriefs[NumberOfPreviousBriefs].pShortMessage == pShortText)
         {
             return;
         }
@@ -433,15 +416,14 @@ void CMessages::ClearPreviousBriefArray()
     }
 }
 
-void CMessages::InsertNumberInString(char *pOriginalString, Int32 NumberToInsert, Int32 NumberToInsert2,
-                                     Int32 NumberToInsert3, Int32 NumberToInsert4, Int32 NumberToInsert5,
-                                     Int32 NumberToInsert6, char *pNewString)
+void CMessages::InsertNumberInString(char* pOriginalString, Int32 NumberToInsert, Int32 NumberToInsert2, Int32 NumberToInsert3, Int32 NumberToInsert4, Int32 NumberToInsert5,
+                                     Int32 NumberToInsert6, char* pNewString)
 {
     char NumberAsAsciiString[10];
     char NumberAsGxtString[10];
     UInt32 NumberStringLength, OriginalStringLength, UpdatedStringLength;
     UInt32 CharLoop, NewCharLoop, NumberCharLoop;
-    char *pCurrChar;
+    char* pCurrChar;
     UInt8 NumberOfNumbersInserted;
 
     if (pOriginalString == NULL)
@@ -469,8 +451,7 @@ void CMessages::InsertNumberInString(char *pOriginalString, Int32 NumberToInsert
     CharLoop = 0;
     while (CharLoop < UpdatedStringLength)
     {
-        if (pOriginalString[CharLoop] == '~' && pOriginalString[CharLoop + 1] == '1' &&
-            pOriginalString[CharLoop + 2] == '~')
+        if (pOriginalString[CharLoop] == '~' && pOriginalString[CharLoop + 1] == '1' && pOriginalString[CharLoop + 2] == '~')
         {
             CharLoop += 3;
             for (NumberCharLoop = 0; NumberCharLoop < NumberStringLength; NumberCharLoop++)
@@ -482,21 +463,21 @@ void CMessages::InsertNumberInString(char *pOriginalString, Int32 NumberToInsert
 
             switch (NumberOfNumbersInserted)
             {
-            case 1:
-                sprintf(NumberAsAsciiString, "%d", NumberToInsert2);
-                break;
-            case 2:
-                sprintf(NumberAsAsciiString, "%d", NumberToInsert3);
-                break;
-            case 3:
-                sprintf(NumberAsAsciiString, "%d", NumberToInsert4);
-                break;
-            case 4:
-                sprintf(NumberAsAsciiString, "%d", NumberToInsert5);
-                break;
-            case 5:
-                sprintf(NumberAsAsciiString, "%d", NumberToInsert6);
-                break;
+                case 1:
+                    sprintf(NumberAsAsciiString, "%d", NumberToInsert2);
+                    break;
+                case 2:
+                    sprintf(NumberAsAsciiString, "%d", NumberToInsert3);
+                    break;
+                case 3:
+                    sprintf(NumberAsAsciiString, "%d", NumberToInsert4);
+                    break;
+                case 4:
+                    sprintf(NumberAsAsciiString, "%d", NumberToInsert5);
+                    break;
+                case 5:
+                    sprintf(NumberAsAsciiString, "%d", NumberToInsert6);
+                    break;
             }
 
             NumberStringLength = (UInt32)strlen(NumberAsAsciiString);
@@ -511,13 +492,13 @@ void CMessages::InsertNumberInString(char *pOriginalString, Int32 NumberToInsert
     pNewString[NewCharLoop] = 0;
 }
 
-void CMessages::InsertStringInString(char *pBigString, char *pSmallString)
+void CMessages::InsertStringInString(char* pBigString, char* pSmallString)
 {
     char TotalString[MAX_MESSAGE_LENGTH];
     UInt8 NumberOfSubstringsInserted;
     UInt16 BigStringLength, SmallStringLength, TotalLength;
     UInt16 CharLoop, NewCharLoop, SmallStringCharLoop;
-    char *pCurrChar;
+    char* pCurrChar;
 
     if (pBigString == NULL || pSmallString == NULL)
         return;
@@ -575,7 +556,7 @@ void CMessages::InsertStringInString(char *pBigString, char *pSmallString)
     }
 }
 
-void CMessages::InsertPlayerControlKeysInString(char *pString)
+void CMessages::InsertPlayerControlKeysInString(char* pString)
 {
     char TotalString[MAX_MESSAGE_LENGTH];
     char KeyString[MAX_MESSAGE_LENGTH];
@@ -586,7 +567,7 @@ void CMessages::InsertPlayerControlKeysInString(char *pString)
     if (pString == NULL)
         return;
 
-    char *pCurrChar;
+    char* pCurrChar;
     StringLength = 0;
     pCurrChar = pString;
     while (*pCurrChar != 0)
@@ -616,8 +597,7 @@ void CMessages::InsertPlayerControlKeysInString(char *pString)
                     pCurrChar++;
                 }
 
-                if (NameLength > 0 && GxtStringCompare(&pString[CharLoop], ControlsManager.m_arrControllerActionName[Action], NameLength) &&
-                    pString[CharLoop + NameLength] == '~')
+                if (NameLength > 0 && GxtStringCompare(&pString[CharLoop], ControlsManager.m_arrControllerActionName[Action], NameLength) && pString[CharLoop + NameLength] == '~')
                 {
                     Found = true;
                     ControlsManager.GetGxtStringOfCommandKeys(Action, KeyString, MAX_MESSAGE_LENGTH);
@@ -653,15 +633,13 @@ void CMessages::InsertPlayerControlKeysInString(char *pString)
     }
 }
 
-void CMessages::AddMessageWithNumber(char *pText, UInt32 Duration, UInt16 Colour,
-                                     Int32 NumToInsert, Int32 NumToInsert2, Int32 NumToInsert3, Int32 NumToInsert4,
-                                     Int32 NumToInsert5, Int32 NumToInsert6, bool bAddToPrevBriefs)
+void CMessages::AddMessageWithNumber(char* pText, UInt32 Duration, UInt16 Colour, Int32 NumToInsert, Int32 NumToInsert2, Int32 NumToInsert3, Int32 NumToInsert4, Int32 NumToInsert5,
+                                     Int32 NumToInsert6, bool bAddToPrevBriefs)
 {
     Int16 Index;
     char TestString[MAX_MESSAGE_LENGTH * 2];
 
-    InsertNumberInString(pText, NumToInsert, NumToInsert2, NumToInsert3, NumToInsert4, NumToInsert5, NumToInsert6,
-                         TestString);
+    InsertNumberInString(pText, NumToInsert, NumToInsert2, NumToInsert3, NumToInsert4, NumToInsert5, NumToInsert6, TestString);
     InsertPlayerControlKeysInString(TestString);
     GetGxtStringLength(TestString);
 
@@ -686,22 +664,18 @@ void CMessages::AddMessageWithNumber(char *pText, UInt32 Duration, UInt16 Colour
 
         if (Index == 0 && bAddToPrevBriefs)
         {
-            AddToPreviousBriefArray(
- BriefMessages[0].pMessage, BriefMessages[0].NumberToInsert,
-                BriefMessages[0].NumberToInsert2, BriefMessages[0].NumberToInsert3, BriefMessages[0].NumberToInsert4,
-                BriefMessages[0].NumberToInsert5, BriefMessages[0].NumberToInsert6, BriefMessages[0].pShortMessage);
+            AddToPreviousBriefArray(BriefMessages[0].pMessage, BriefMessages[0].NumberToInsert, BriefMessages[0].NumberToInsert2, BriefMessages[0].NumberToInsert3,
+                                    BriefMessages[0].NumberToInsert4, BriefMessages[0].NumberToInsert5, BriefMessages[0].NumberToInsert6, BriefMessages[0].pShortMessage);
         }
     }
 }
 
-void CMessages::AddMessageJumpQWithNumber(char *pText, UInt32 Duration, UInt16 Colour, Int32 NumToInsert,
-                                          Int32 NumToInsert2, Int32 NumToInsert3, Int32 NumToInsert4,
+void CMessages::AddMessageJumpQWithNumber(char* pText, UInt32 Duration, UInt16 Colour, Int32 NumToInsert, Int32 NumToInsert2, Int32 NumToInsert3, Int32 NumToInsert4,
                                           Int32 NumToInsert5, Int32 NumToInsert6, bool bAddToPrevBriefs)
 {
     char TestString[MAX_MESSAGE_LENGTH * 2];
 
-    InsertNumberInString(pText, NumToInsert, NumToInsert2, NumToInsert3, NumToInsert4, NumToInsert5, NumToInsert6,
-                         TestString);
+    InsertNumberInString(pText, NumToInsert, NumToInsert2, NumToInsert3, NumToInsert4, NumToInsert5, NumToInsert6, TestString);
     InsertPlayerControlKeysInString(TestString);
     GetGxtStringLength(TestString);
 
@@ -720,19 +694,16 @@ void CMessages::AddMessageJumpQWithNumber(char *pText, UInt32 Duration, UInt16 C
 
     if (bAddToPrevBriefs)
     {
-        AddToPreviousBriefArray(pText, NumToInsert, NumToInsert2, NumToInsert3,
-                                NumToInsert4, NumToInsert5, NumToInsert6, NULL);
+        AddToPreviousBriefArray(pText, NumToInsert, NumToInsert2, NumToInsert3, NumToInsert4, NumToInsert5, NumToInsert6, NULL);
     }
 }
 
-void CMessages::AddBigMessageWithNumber(char *pText, UInt32 Duration, UInt16 Row, Int32 NumToInsert,
-                                        Int32 NumToInsert2, Int32 NumToInsert3, Int32 NumToInsert4, Int32 NumToInsert5,
+void CMessages::AddBigMessageWithNumber(char* pText, UInt32 Duration, UInt16 Row, Int32 NumToInsert, Int32 NumToInsert2, Int32 NumToInsert3, Int32 NumToInsert4, Int32 NumToInsert5,
                                         Int32 NumToInsert6)
 {
     char TestString[MAX_MESSAGE_LENGTH * 2];
 
-    InsertNumberInString(pText, NumToInsert, NumToInsert2, NumToInsert3, NumToInsert4, NumToInsert5, NumToInsert6,
-                         TestString);
+    InsertNumberInString(pText, NumToInsert, NumToInsert2, NumToInsert3, NumToInsert4, NumToInsert5, NumToInsert6, TestString);
     InsertPlayerControlKeysInString(TestString);
     GetGxtStringLength(TestString);
 
@@ -749,15 +720,13 @@ void CMessages::AddBigMessageWithNumber(char *pText, UInt32 Duration, UInt16 Row
     BIGMessages[Row][0].pShortMessage = NULL;
 }
 
-void CMessages::AddBigMessageWithNumberQ(char *pText, UInt32 Duration, UInt16 Row, Int32 NumToInsert,
-                                         Int32 NumToInsert2, Int32 NumToInsert3, Int32 NumToInsert4, Int32 NumToInsert5,
-                                         Int32 NumToInsert6)
+void CMessages::AddBigMessageWithNumberQ(char* pText, UInt32 Duration, UInt16 Row, Int32 NumToInsert, Int32 NumToInsert2, Int32 NumToInsert3, Int32 NumToInsert4,
+                                         Int32 NumToInsert5, Int32 NumToInsert6)
 {
     Int16 Index;
     char TestString[MAX_MESSAGE_LENGTH * 2];
 
-    InsertNumberInString(pText, NumToInsert, NumToInsert2, NumToInsert3, NumToInsert4, NumToInsert5, NumToInsert6,
-                         TestString);
+    InsertNumberInString(pText, NumToInsert, NumToInsert2, NumToInsert3, NumToInsert4, NumToInsert5, NumToInsert6, TestString);
     InsertPlayerControlKeysInString(TestString);
     GetGxtStringLength(TestString);
 
@@ -781,8 +750,7 @@ void CMessages::AddBigMessageWithNumberQ(char *pText, UInt32 Duration, UInt16 Ro
     }
 }
 
-void CMessages::AddMessageWithString(char *pText, UInt32 Duration, UInt16 Colour, char *pShortText,
-                                     bool bAddToPrevBriefs)
+void CMessages::AddMessageWithString(char* pText, UInt32 Duration, UInt16 Colour, char* pShortText, bool bAddToPrevBriefs)
 {
     Int16 Index;
     char TestString[MAX_MESSAGE_LENGTH * 2];
@@ -813,16 +781,13 @@ void CMessages::AddMessageWithString(char *pText, UInt32 Duration, UInt16 Colour
 
         if (Index == 0 && bAddToPrevBriefs)
         {
-            AddToPreviousBriefArray(
- BriefMessages[0].pMessage, BriefMessages[0].NumberToInsert,
-                BriefMessages[0].NumberToInsert2, BriefMessages[0].NumberToInsert3, BriefMessages[0].NumberToInsert4,
-                BriefMessages[0].NumberToInsert5, BriefMessages[0].NumberToInsert6, BriefMessages[0].pShortMessage);
+            AddToPreviousBriefArray(BriefMessages[0].pMessage, BriefMessages[0].NumberToInsert, BriefMessages[0].NumberToInsert2, BriefMessages[0].NumberToInsert3,
+                                    BriefMessages[0].NumberToInsert4, BriefMessages[0].NumberToInsert5, BriefMessages[0].NumberToInsert6, BriefMessages[0].pShortMessage);
         }
     }
 }
 
-void CMessages::AddMessageJumpQWithString(char *pText, UInt32 Duration, UInt16 Colour, char *pShortText,
-                                          bool bAddToPrevBriefs)
+void CMessages::AddMessageJumpQWithString(char* pText, UInt32 Duration, UInt16 Colour, char* pShortText, bool bAddToPrevBriefs)
 {
     char TestString[MAX_MESSAGE_LENGTH * 2];
 
@@ -850,7 +815,7 @@ void CMessages::AddMessageJumpQWithString(char *pText, UInt32 Duration, UInt16 C
     }
 }
 
-void CMessages::ClearThisPrint(char *pText)
+void CMessages::ClearThisPrint(char* pText)
 {
     Int16 CopyIndex, Index;
     Bool8 bAStringHasBeenCleared, bStringsMatch;
@@ -904,11 +869,8 @@ void CMessages::ClearThisPrint(char *pText)
 
                 if (BriefMessages[0].pMessage != NULL && BriefMessages[0].bAddToPreviousBriefs)
                 {
-                    AddToPreviousBriefArray(BriefMessages[0].pMessage,
-                                            BriefMessages[0].NumberToInsert, BriefMessages[0].NumberToInsert2,
-                                            BriefMessages[0].NumberToInsert3, BriefMessages[0].NumberToInsert4,
-                                            BriefMessages[0].NumberToInsert5, BriefMessages[0].NumberToInsert6,
-                                            BriefMessages[0].pShortMessage);
+                    AddToPreviousBriefArray(BriefMessages[0].pMessage, BriefMessages[0].NumberToInsert, BriefMessages[0].NumberToInsert2, BriefMessages[0].NumberToInsert3,
+                                            BriefMessages[0].NumberToInsert4, BriefMessages[0].NumberToInsert5, BriefMessages[0].NumberToInsert6, BriefMessages[0].pShortMessage);
                 }
             }
             else
@@ -928,7 +890,7 @@ void CMessages::ClearThisPrint(char *pText)
     }
 }
 
-void CMessages::ClearThisBigPrint(char *pText)
+void CMessages::ClearThisBigPrint(char* pText)
 {
     Int16 CopyIndex, Index, RowIndex;
     Bool8 bAStringHasBeenCleared, bStringsMatch;

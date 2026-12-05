@@ -1,16 +1,16 @@
 #include "CustomRoadsignMgr.h"
 
-#include <string.h>
-
-#include "color.h"
 #include "../Maths/Vector.h"
 #include "../RwStuff/TxdStore.h"
+#include "color.h"
 
-static RwUInt8 *pLockedCharsetPalette;
+#include <string.h>
 
-static RwUInt8 *pLockedCharsetRaster;
+static RwUInt8* pLockedCharsetPalette;
 
-RwTexture *CCustomRoadsignMgr::pCharsetTex;
+static RwUInt8* pLockedCharsetRaster;
+
+RwTexture* CCustomRoadsignMgr::pCharsetTex;
 
 bool8 CCustomRoadsignMgr::Initialise()
 {
@@ -20,7 +20,7 @@ bool8 CCustomRoadsignMgr::Initialise()
     CTxdStore::SetCurrentTxd(particleTxdId);
 
     {
-        RwTexture *texture;
+        RwTexture* texture;
         texture = RwTextureRead("roadsignfont", NULL);
         RwTextureSetFilterMode(texture, rwFILTERNEAREST);
         RwTextureSetAddressing(texture, rwTEXTUREADDRESSCLAMP);
@@ -29,7 +29,7 @@ bool8 CCustomRoadsignMgr::Initialise()
 
     CTxdStore::PopCurrentTxd();
 
-    RwRaster *pCharsetRaster = RwTextureGetRaster(pCharsetTex);
+    RwRaster* pCharsetRaster = RwTextureGetRaster(pCharsetTex);
 
     pLockedCharsetRaster = RwRasterLock(pCharsetRaster, 0, rwRASTERLOCKREAD);
 
@@ -40,7 +40,7 @@ void CCustomRoadsignMgr::Shutdown()
 {
     if (pCharsetTex)
     {
-        RwRaster *pCharsetRaster = RwTextureGetRaster(pCharsetTex);
+        RwRaster* pCharsetRaster = RwTextureGetRaster(pCharsetTex);
 
         if (pLockedCharsetPalette)
         {
@@ -59,28 +59,26 @@ void CCustomRoadsignMgr::Shutdown()
     }
 }
 
-bool8 CCustomRoadsignMgr::RenderTest(const CVector &campos)
+bool8 CCustomRoadsignMgr::RenderTest(const CVector& campos)
 {
     return TRUE;
 }
 
-void CCustomRoadsignMgr::DebugDrawInternalTexture()
-{
-}
+void CCustomRoadsignMgr::DebugDrawInternalTexture() {}
 
-static RpMaterial *SetTextureMatCB(RpMaterial *pMaterial, void *pData)
+static RpMaterial* SetTextureMatCB(RpMaterial* pMaterial, void* pData)
 {
-    RwTexture *pNewTexture = (RwTexture *)pData;
+    RwTexture* pNewTexture = (RwTexture*)pData;
     RpMaterialSetTexture(pMaterial, pNewTexture);
 
     return pMaterial;
 }
 
-RpAtomic *CCustomRoadsignMgr::SetupRoadsignAtomic(RpAtomic *pAtomic, char *RoadsignText, int32 nNumLetters)
+RpAtomic* CCustomRoadsignMgr::SetupRoadsignAtomic(RpAtomic* pAtomic, char* RoadsignText, int32 nNumLetters)
 {
-    RpGeometry *pGeometry = RpAtomicGetGeometry(pAtomic);
+    RpGeometry* pGeometry = RpAtomicGetGeometry(pAtomic);
 
-    RwTexture *pTexture = CreateRoadsignTexture(RoadsignText, nNumLetters);
+    RwTexture* pTexture = CreateRoadsignTexture(RoadsignText, nNumLetters);
     if (!pTexture)
         return NULL;
 
@@ -89,10 +87,10 @@ RpAtomic *CCustomRoadsignMgr::SetupRoadsignAtomic(RpAtomic *pAtomic, char *Roads
     return pAtomic;
 }
 
-static RpMaterial *SetMaterialAlphaCB(RpMaterial *pMaterial, void *data)
+static RpMaterial* SetMaterialAlphaCB(RpMaterial* pMaterial, void* data)
 {
     uint32 alpha = (uint32)(u_native)data;
-    RwRGBA *matCol = RpMaterialGetColor(pMaterial);
+    RwRGBA* matCol = RpMaterialGetColor(pMaterial);
     RwRGBA color = *matCol;
     color.alpha = alpha;
     RpMaterialSetColor(pMaterial, &color);
@@ -100,57 +98,59 @@ static RpMaterial *SetMaterialAlphaCB(RpMaterial *pMaterial, void *data)
     return pMaterial;
 }
 
-RpAtomic *CCustomRoadsignMgr::SetAtomicAlpha(RpAtomic *pAtomic, uint8 alpha)
+RpAtomic* CCustomRoadsignMgr::SetAtomicAlpha(RpAtomic* pAtomic, uint8 alpha)
 {
-    RpGeometry *pGeometry = RpAtomicGetGeometry(pAtomic);
+    RpGeometry* pGeometry = RpAtomicGetGeometry(pAtomic);
 
-    RpGeometryForAllMaterials(pGeometry, SetMaterialAlphaCB, (void *)(uint32)alpha);
+    RpGeometryForAllMaterials(pGeometry, SetMaterialAlphaCB, (void*)(uint32)alpha);
 
     return pAtomic;
 }
 
-#define DESTROY_ROADSIGN_PARTS()                                                                                       \
-    do                                                                                                                 \
-    {                                                                                                                  \
-        for (int32 i = 0; i < 4; i++)                                                                                  \
-        {                                                                                                              \
-            if (pMaterials[i])                                                                                         \
-                RpMaterialDestroy(pMaterials[i]);                                                                      \
-        }                                                                                                              \
-        if (pGeometry)                                                                                                 \
-            RpGeometryDestroy(pGeometry);                                                                              \
-        if (pAtomic)                                                                                                   \
-            RpAtomicDestroy(pAtomic);                                                                                  \
-    } while (0)
-#define COPY_VERTEX(o, a)                                                                                              \
-    do                                                                                                                 \
-    {                                                                                                                  \
-        (o)->x = (a)->x;                                                                                               \
-        (o)->y = (a)->y;                                                                                               \
-        (o)->z = (a)->z;                                                                                               \
-    } while (0)
-#define SCALE_VERTEX(o, a, s)                                                                                          \
-    do                                                                                                                 \
-    {                                                                                                                  \
-        (o)->x = ((a)->x) * ((s)->x);                                                                                  \
-        (o)->y = ((a)->y) * ((s)->y);                                                                                  \
-        (o)->z = ((a)->z) * ((s)->z);                                                                                  \
-    } while (0)
-RpAtomic *CCustomRoadsignMgr::CreateRoadsignAtomicA(float fRsWidth, float fRsHeight, int32 nNumLines,
-                                                    char *RoadsignText1, char *RoadsignText2, char *RoadsignText3,
-                                                    char *RoadsignText4, int32 nNumLettersInLine, uint8 nPalID)
+#define DESTROY_ROADSIGN_PARTS()                                                                                                                                                   \
+    do                                                                                                                                                                             \
+    {                                                                                                                                                                              \
+        for (int32 i = 0; i < 4; i++)                                                                                                                                              \
+        {                                                                                                                                                                          \
+            if (pMaterials[i])                                                                                                                                                     \
+                RpMaterialDestroy(pMaterials[i]);                                                                                                                                  \
+        }                                                                                                                                                                          \
+        if (pGeometry)                                                                                                                                                             \
+            RpGeometryDestroy(pGeometry);                                                                                                                                          \
+        if (pAtomic)                                                                                                                                                               \
+            RpAtomicDestroy(pAtomic);                                                                                                                                              \
+    }                                                                                                                                                                              \
+    while (0)
+#define COPY_VERTEX(o, a)                                                                                                                                                          \
+    do                                                                                                                                                                             \
+    {                                                                                                                                                                              \
+        (o)->x = (a)->x;                                                                                                                                                           \
+        (o)->y = (a)->y;                                                                                                                                                           \
+        (o)->z = (a)->z;                                                                                                                                                           \
+    }                                                                                                                                                                              \
+    while (0)
+#define SCALE_VERTEX(o, a, s)                                                                                                                                                      \
+    do                                                                                                                                                                             \
+    {                                                                                                                                                                              \
+        (o)->x = ((a)->x) * ((s)->x);                                                                                                                                              \
+        (o)->y = ((a)->y) * ((s)->y);                                                                                                                                              \
+        (o)->z = ((a)->z) * ((s)->z);                                                                                                                                              \
+    }                                                                                                                                                                              \
+    while (0)
+RpAtomic* CCustomRoadsignMgr::CreateRoadsignAtomicA(float fRsWidth, float fRsHeight, int32 nNumLines, char* RoadsignText1, char* RoadsignText2, char* RoadsignText3,
+                                                    char* RoadsignText4, int32 nNumLettersInLine, uint8 nPalID)
 {
-    RpAtomic *pAtomic = NULL;
-    RwFrame *pFrame;
+    RpAtomic* pAtomic = NULL;
+    RwFrame* pFrame;
 
-    char *pTextsTab[4] = {RoadsignText1, RoadsignText2, RoadsignText3, RoadsignText4};
-    RpMaterial *pMaterials[4] = {NULL};
-    RpGeometry *pGeometry = NULL;
+    char* pTextsTab[4] = {RoadsignText1, RoadsignText2, RoadsignText3, RoadsignText4};
+    RpMaterial* pMaterials[4] = {NULL};
+    RpGeometry* pGeometry = NULL;
 
     for (int32 i = 0; i < nNumLines; i++)
     {
-        RwTexture *pTexture;
-        RpMaterial *pMaterial = RpMaterialCreate();
+        RwTexture* pTexture;
+        RpMaterial* pMaterial = RpMaterialCreate();
         if (!pMaterial)
         {
             DESTROY_ROADSIGN_PARTS();
@@ -160,26 +160,26 @@ RpAtomic *CCustomRoadsignMgr::CreateRoadsignAtomicA(float fRsWidth, float fRsHei
         RwRGBA matColor = {255, 255, 255, 255};
         switch (nPalID)
         {
-        case ROADSIGN_PAL_BLACK:
-            matColor.red = 0;
-            matColor.green = 0;
-            matColor.blue = 0;
-            break;
-        case ROADSIGN_PAL_GREY:
-            matColor.red = 128;
-            matColor.green = 128;
-            matColor.blue = 128;
-            break;
-        case ROADSIGN_PAL_RED:
-            matColor.red = 255;
-            matColor.green = 0;
-            matColor.blue = 0;
-            break;
-        default:
-            matColor.red = 255;
-            matColor.green = 255;
-            matColor.blue = 255;
-            break;
+            case ROADSIGN_PAL_BLACK:
+                matColor.red = 0;
+                matColor.green = 0;
+                matColor.blue = 0;
+                break;
+            case ROADSIGN_PAL_GREY:
+                matColor.red = 128;
+                matColor.green = 128;
+                matColor.blue = 128;
+                break;
+            case ROADSIGN_PAL_RED:
+                matColor.red = 255;
+                matColor.green = 0;
+                matColor.blue = 0;
+                break;
+            default:
+                matColor.red = 255;
+                matColor.green = 255;
+                matColor.blue = 255;
+                break;
         }
 
         RpMaterialSetColor(pMaterial, &matColor);
@@ -205,36 +205,32 @@ RpAtomic *CCustomRoadsignMgr::CreateRoadsignAtomicA(float fRsWidth, float fRsHei
 
     const int32 numVerts = nNumLines * 4;
     const int32 numTris = nNumLines * 2;
-    pGeometry =
-        RpGeometryCreate(numVerts, numTris,
-                         rpGEOMETRYPOSITIONS | rpGEOMETRYTEXTURED | rpGEOMETRYPRELIT | rpGEOMETRYMODULATEMATERIALCOLOR);
+    pGeometry = RpGeometryCreate(numVerts, numTris, rpGEOMETRYPOSITIONS | rpGEOMETRYTEXTURED | rpGEOMETRYPRELIT | rpGEOMETRYMODULATEMATERIALCOLOR);
     if (!pGeometry)
     {
         DESTROY_ROADSIGN_PARTS();
         return NULL;
     }
 
-    RpMorphTarget *pMorphTarget = RpGeometryGetMorphTarget(pGeometry, 0);
-    RwV3d *verts = RpMorphTargetGetVertices(pMorphTarget);
+    RpMorphTarget* pMorphTarget = RpGeometryGetMorphTarget(pGeometry, 0);
+    RwV3d* verts = RpMorphTargetGetVertices(pMorphTarget);
 
     const float SCALE_X = 1.0f;
     const float SCALE_Y = 1.0f;
     const float SCALE_Z = 1.0f;
-    CVector vtab[4] = {CVector(0.0f, 0.0f, 0.0f), CVector(1.0f, 0.0f, 0.0f), CVector(1.0f, 1.0f, 0.0f),
-                       CVector(0.0f, 1.0f, 0.0f)};
+    CVector vtab[4] = {CVector(0.0f, 0.0f, 0.0f), CVector(1.0f, 0.0f, 0.0f), CVector(1.0f, 1.0f, 0.0f), CVector(0.0f, 1.0f, 0.0f)};
 
     const float LineHeight = fRsHeight / float(nNumLines);
     const RwV3d scale = {fRsWidth * SCALE_X, LineHeight * 0.95f * SCALE_Y, SCALE_Z};
 
     for (int32 i = 0; i < nNumLines; i++)
     {
-        RwV3d *currVerts = &verts[i * 4];
+        RwV3d* currVerts = &verts[i * 4];
 
         COPY_VERTEX(&currVerts[0], &vtab[0]);
         COPY_VERTEX(&currVerts[1], &vtab[1]);
         COPY_VERTEX(&currVerts[2], &vtab[2]);
         COPY_VERTEX(&currVerts[3], &vtab[3]);
-
 
         SCALE_VERTEX(&currVerts[0], &currVerts[0], &scale);
         SCALE_VERTEX(&currVerts[1], &currVerts[1], &scale);
@@ -247,51 +243,51 @@ RpAtomic *CCustomRoadsignMgr::CreateRoadsignAtomicA(float fRsWidth, float fRsHei
         // each line's height on the sign, the lines centred as a block
         switch (nNumLines)
         {
-        case 4:
-            switch (i)
-            {
-            case 0:
-                trans.y = LineHeight * 1.0f;
-                break;
-            case 1:
-                trans.y = LineHeight * 0.0f;
-                break;
-            case 2:
-                trans.y = LineHeight * -1.0f;
+            case 4:
+                switch (i)
+                {
+                    case 0:
+                        trans.y = LineHeight * 1.0f;
+                        break;
+                    case 1:
+                        trans.y = LineHeight * 0.0f;
+                        break;
+                    case 2:
+                        trans.y = LineHeight * -1.0f;
+                        break;
+                    case 3:
+                        trans.y = LineHeight * -2.0f;
+                        break;
+                }
                 break;
             case 3:
-                trans.y = LineHeight * -2.0f;
-                break;
-            }
-            break;
-        case 3:
-            switch (i)
-            {
-            case 0:
-                trans.y = LineHeight * 0.5f;
-                break;
-            case 1:
-                trans.y = LineHeight * -0.5f;
+                switch (i)
+                {
+                    case 0:
+                        trans.y = LineHeight * 0.5f;
+                        break;
+                    case 1:
+                        trans.y = LineHeight * -0.5f;
+                        break;
+                    case 2:
+                        trans.y = LineHeight * -1.5;
+                        break;
+                }
                 break;
             case 2:
-                trans.y = LineHeight * -1.5;
-                break;
-            }
-            break;
-        case 2:
-            switch (i)
-            {
-            case 0:
-                trans.y = LineHeight * 0.0f;
+                switch (i)
+                {
+                    case 0:
+                        trans.y = LineHeight * 0.0f;
+                        break;
+                    case 1:
+                        trans.y = LineHeight * -1.0f;
+                        break;
+                }
                 break;
             case 1:
-                trans.y = LineHeight * -1.0f;
+                trans.y = LineHeight * TRANS_Y;
                 break;
-            }
-            break;
-        case 1:
-            trans.y = LineHeight * TRANS_Y;
-            break;
         }
 
         RwV3dAdd(&currVerts[0], &currVerts[0], &trans);
@@ -300,10 +296,10 @@ RpAtomic *CCustomRoadsignMgr::CreateRoadsignAtomicA(float fRsWidth, float fRsHei
         RwV3dAdd(&currVerts[3], &currVerts[3], &trans);
     }
 
-    RwTexCoords *texCoord = RpGeometryGetVertexTexCoords(pGeometry, rwTEXTURECOORDINATEINDEX0);
+    RwTexCoords* texCoord = RpGeometryGetVertexTexCoords(pGeometry, rwTEXTURECOORDINATEINDEX0);
     for (int32 i = 0; i < nNumLines; i++)
     {
-        RwTexCoords *currTC = &texCoord[i * 4];
+        RwTexCoords* currTC = &texCoord[i * 4];
 
         currTC[0].u = 0.0f;
         currTC[0].v = 1.0f;
@@ -315,10 +311,10 @@ RpAtomic *CCustomRoadsignMgr::CreateRoadsignAtomicA(float fRsWidth, float fRsHei
         currTC[3].v = 0.0f;
     }
 
-    RwRGBA *prelitColors = RpGeometryGetPreLightColors(pGeometry);
+    RwRGBA* prelitColors = RpGeometryGetPreLightColors(pGeometry);
     for (int32 i = 0; i < nNumLines; i++)
     {
-        RwRGBA *currCol = &prelitColors[i * 4];
+        RwRGBA* currCol = &prelitColors[i * 4];
 
         currCol[0].blue = 255;
         currCol[0].green = 255;
@@ -338,7 +334,7 @@ RpAtomic *CCustomRoadsignMgr::CreateRoadsignAtomicA(float fRsWidth, float fRsHei
         currCol[3].alpha = 255;
     }
 
-    RpTriangle *tlist = RpGeometryGetTriangles(pGeometry);
+    RpTriangle* tlist = RpGeometryGetTriangles(pGeometry);
     for (int32 i = 0; i < nNumLines; i++)
     {
         RpGeometryTriangleSetVertexIndices(pGeometry, &tlist[i * 2], i * 4, i * 4 + 1, i * 4 + 2);
@@ -384,15 +380,14 @@ RpAtomic *CCustomRoadsignMgr::CreateRoadsignAtomicA(float fRsWidth, float fRsHei
 #undef COPY_VERTEX
 #undef DESTROY_ROADSIGN_PARTS
 
-RpAtomic *CCustomRoadsignMgr::CreateRoadsignAtomic(float rsWidth, float rsHeight, int32 nNumLines, char *text1,
-                                                   char *text2, char *text3, char *text4, int32 nNumLettersInLine,
+RpAtomic* CCustomRoadsignMgr::CreateRoadsignAtomic(float rsWidth, float rsHeight, int32 nNumLines, char* text1, char* text2, char* text3, char* text4, int32 nNumLettersInLine,
                                                    uint8 nPalID)
 {
     char dummyLine[16] = {' '};
 
-    RpAtomic *pClump;
-    RwFrame *clFrame;
-    RpAtomic *pAtomic1;
+    RpAtomic* pClump;
+    RwFrame* clFrame;
+    RpAtomic* pAtomic1;
 
     if (!text1)
         text1 = dummyLine;
@@ -403,17 +398,16 @@ RpAtomic *CCustomRoadsignMgr::CreateRoadsignAtomic(float rsWidth, float rsHeight
     if (!text4)
         text4 = dummyLine;
 
-    pAtomic1 =
-        CreateRoadsignAtomicA(rsWidth, rsHeight, nNumLines, text1, text2, text3, text4, nNumLettersInLine, nPalID);
+    pAtomic1 = CreateRoadsignAtomicA(rsWidth, rsHeight, nNumLines, text1, text2, text3, text4, nNumLettersInLine, nPalID);
 
     return pAtomic1;
 }
 
-RpAtomic *CCustomRoadsignMgr::RenderRoadsignAtomic(RpAtomic *pAtomic, const CVector &camPos)
+RpAtomic* CCustomRoadsignMgr::RenderRoadsignAtomic(RpAtomic* pAtomic, const CVector& camPos)
 {
-    RwFrame *pFrame = RpAtomicGetFrame(pAtomic);
-    RwMatrix *pMat = RwFrameGetMatrix(pFrame);
-    RwV3d *pAtmPos = RwMatrixGetPos(pMat);
+    RwFrame* pFrame = RpAtomicGetFrame(pAtomic);
+    RwMatrix* pMat = RwFrameGetMatrix(pFrame);
+    RwV3d* pAtmPos = RwMatrixGetPos(pMat);
 
     const CVector vecDist(camPos.x - pAtmPos->x, camPos.y - pAtmPos->y, camPos.z - pAtmPos->z);
     const float distSqr = vecDist.MagnitudeSqr();
@@ -430,7 +424,7 @@ RpAtomic *CCustomRoadsignMgr::RenderRoadsignAtomic(RpAtomic *pAtomic, const CVec
     }
     else
     {
-        RwRenderStateSet(rwRENDERSTATEALPHATESTFUNCTIONREF, (void *)ROADSIGN_ALPHA_REF);
+        RwRenderStateSet(rwRENDERSTATEALPHATESTFUNCTIONREF, (void*)ROADSIGN_ALPHA_REF);
         SetAtomicAlpha(pAtomic, 255);
         RpAtomicRender(pAtomic);
     }
@@ -438,374 +432,373 @@ RpAtomic *CCustomRoadsignMgr::RenderRoadsignAtomic(RpAtomic *pAtomic, const CVec
     return pAtomic;
 }
 
-static void getCharPXPY(uint8 letter, int32 *PX, int32 *PY)
+static void getCharPXPY(uint8 letter, int32* PX, int32* PY)
 {
     int32 px, py;
 
     switch (letter)
     {
-    case '!':
-        px = 0;
-        py = 0;
-        break;
-    case '&':
-        px = 2;
-        py = 0;
-        break;
-    case '(':
-        px = 0;
-        py = 1;
-        break;
-    case ')':
-        px = 1;
-        py = 1;
-        break;
-    case '+':
-        px = 2;
-        py = 1;
-        break;
-    case '-':
-        px = 0;
-        py = 2;
-        break;
-    case '.':
-        px = 1;
-        py = 2;
-        break;
-    case '0':
-        px = 3;
-        py = 2;
-        break;
-    case '1':
-        px = 0;
-        py = 3;
-        break;
-    case '2':
-        px = 1;
-        py = 3;
-        break;
-    case '3':
-        px = 2;
-        py = 3;
-        break;
-    case '4':
-        px = 3;
-        py = 3;
-        break;
-    case '5':
-        px = 0;
-        py = 4;
-        break;
-    case '6':
-        px = 1;
-        py = 4;
-        break;
-    case '7':
-        px = 2;
-        py = 4;
-        break;
-    case '8':
-        px = 3;
-        py = 4;
-        break;
-    case '9':
-        px = 0;
-        py = 5;
-        break;
-    case ';':
-        px = 1;
-        py = 5;
-        break;
-    case ':':
-        px = 2;
-        py = 5;
-        break;
-    case '?':
-        px = 3;
-        py = 5;
-        break;
-    case 'A':
-        px = 0;
-        py = 6;
-        break;
-    case 'B':
-        px = 1;
-        py = 6;
-        break;
-    case 'C':
-        px = 2;
-        py = 6;
-        break;
-    case 'D':
-        px = 3;
-        py = 6;
-        break;
-    case 'E':
-        px = 0;
-        py = 7;
-        break;
-    case 'F':
-        px = 1;
-        py = 7;
-        break;
-    case 'G':
-        px = 2;
-        py = 7;
-        break;
-    case 'H':
-        px = 3;
-        py = 7;
-        break;
-    case 'I':
-        px = 0;
-        py = 8;
-        break;
-    case 'J':
-        px = 1;
-        py = 8;
-        break;
-    case 'K':
-        px = 2;
-        py = 8;
-        break;
-    case 'L':
-        px = 3;
-        py = 8;
-        break;
-    case 'M':
-        px = 0;
-        py = 9;
-        break;
-    case 'N':
-        px = 1;
-        py = 9;
-        break;
-    case 'O':
-        px = 2;
-        py = 9;
-        break;
-    case 'P':
-        px = 3;
-        py = 9;
-        break;
-    case 'Q':
-        px = 0;
-        py = 10;
-        break;
-    case 'R':
-        px = 1;
-        py = 10;
-        break;
-    case 'S':
-        px = 2;
-        py = 10;
-        break;
-    case 'T':
-        px = 3;
-        py = 10;
-        break;
-    case 'U':
-        px = 0;
-        py = 11;
-        break;
-    case 'V':
-        px = 1;
-        py = 11;
-        break;
-    case 'W':
-        px = 2;
-        py = 11;
-        break;
-    case 'X':
-        px = 3;
-        py = 11;
-        break;
-    case 'Y':
-        px = 0;
-        py = 12;
-        break;
-    case 'Z':
-        px = 1;
-        py = 12;
-        break;
-    case '[':
-        px = 2;
-        py = 12;
-        break;
-    case ']':
-        px = 0;
-        py = 13;
-        break;
-    case 'a':
-        px = 1;
-        py = 13;
-        break;
-    case 'b':
-        px = 2;
-        py = 13;
-        break;
-    case 'c':
-        px = 3;
-        py = 13;
-        break;
-    case 'd':
-        px = 0;
-        py = 14;
-        break;
-    case 'e':
-        px = 1;
-        py = 14;
-        break;
-    case 'f':
-        px = 2;
-        py = 14;
-        break;
-    case 'g':
-        px = 3;
-        py = 14;
-        break;
-    case 'h':
-        px = 0;
-        py = 15;
-        break;
-    case 'i':
-        px = 1;
-        py = 15;
-        break;
-    case 'j':
-        px = 2;
-        py = 15;
-        break;
-    case 'k':
-        px = 3;
-        py = 15;
-        break;
-    case 'l':
-        px = 0;
-        py = 16;
-        break;
-    case 'm':
-        px = 1;
-        py = 16;
-        break;
-    case 'n':
-        px = 2;
-        py = 16;
-        break;
-    case 'o':
-        px = 3;
-        py = 16;
-        break;
-    case 'p':
-        px = 0;
-        py = 17;
-        break;
-    case 'q':
-        px = 1;
-        py = 17;
-        break;
-    case 'r':
-        px = 2;
-        py = 17;
-        break;
-    case 's':
-        px = 3;
-        py = 17;
-        break;
-    case 't':
-        px = 0;
-        py = 18;
-        break;
-    case 'u':
-        px = 1;
-        py = 18;
-        break;
-    case 'v':
-        px = 2;
-        py = 18;
-        break;
-    case 'w':
-        px = 3;
-        py = 18;
-        break;
-    case 'x':
-        px = 0;
-        py = 19;
-        break;
-    case 'y':
-        px = 1;
-        py = 19;
-        break;
-    case 'z':
-        px = 2;
-        py = 19;
-        break;
-    case '<':
-        px = 2;
-        py = 20;
-        break;
-    case '>':
-        px = 3;
-        py = 20;
-        break;
-    case '^':
-        px = 0;
-        py = 21;
-        break;
-    case '~':
-        px = 1;
-        py = 21;
-        break;
-    case '%':
-        px = 2;
-        py = 21;
-        break;
-    case '#':
-        px = 3;
-        py = 21;
-        break;
-    case '$':
-        px = 0;
-        py = 22;
-        break;
-    case '*':
-        px = 1;
-        py = 22;
-        break;
-    case '@':
-        px = 2;
-        py = 22;
-        break;
-    case '|':
-        px = 3;
-        py = 22;
-        break;
-    case '{':
-        px = 0;
-        py = 23;
-        break;
-    case '}':
-        px = 2;
-        py = 23;
-        break;
-    default:
-        px = 0;
-        py = 26;
-        break;
+        case '!':
+            px = 0;
+            py = 0;
+            break;
+        case '&':
+            px = 2;
+            py = 0;
+            break;
+        case '(':
+            px = 0;
+            py = 1;
+            break;
+        case ')':
+            px = 1;
+            py = 1;
+            break;
+        case '+':
+            px = 2;
+            py = 1;
+            break;
+        case '-':
+            px = 0;
+            py = 2;
+            break;
+        case '.':
+            px = 1;
+            py = 2;
+            break;
+        case '0':
+            px = 3;
+            py = 2;
+            break;
+        case '1':
+            px = 0;
+            py = 3;
+            break;
+        case '2':
+            px = 1;
+            py = 3;
+            break;
+        case '3':
+            px = 2;
+            py = 3;
+            break;
+        case '4':
+            px = 3;
+            py = 3;
+            break;
+        case '5':
+            px = 0;
+            py = 4;
+            break;
+        case '6':
+            px = 1;
+            py = 4;
+            break;
+        case '7':
+            px = 2;
+            py = 4;
+            break;
+        case '8':
+            px = 3;
+            py = 4;
+            break;
+        case '9':
+            px = 0;
+            py = 5;
+            break;
+        case ';':
+            px = 1;
+            py = 5;
+            break;
+        case ':':
+            px = 2;
+            py = 5;
+            break;
+        case '?':
+            px = 3;
+            py = 5;
+            break;
+        case 'A':
+            px = 0;
+            py = 6;
+            break;
+        case 'B':
+            px = 1;
+            py = 6;
+            break;
+        case 'C':
+            px = 2;
+            py = 6;
+            break;
+        case 'D':
+            px = 3;
+            py = 6;
+            break;
+        case 'E':
+            px = 0;
+            py = 7;
+            break;
+        case 'F':
+            px = 1;
+            py = 7;
+            break;
+        case 'G':
+            px = 2;
+            py = 7;
+            break;
+        case 'H':
+            px = 3;
+            py = 7;
+            break;
+        case 'I':
+            px = 0;
+            py = 8;
+            break;
+        case 'J':
+            px = 1;
+            py = 8;
+            break;
+        case 'K':
+            px = 2;
+            py = 8;
+            break;
+        case 'L':
+            px = 3;
+            py = 8;
+            break;
+        case 'M':
+            px = 0;
+            py = 9;
+            break;
+        case 'N':
+            px = 1;
+            py = 9;
+            break;
+        case 'O':
+            px = 2;
+            py = 9;
+            break;
+        case 'P':
+            px = 3;
+            py = 9;
+            break;
+        case 'Q':
+            px = 0;
+            py = 10;
+            break;
+        case 'R':
+            px = 1;
+            py = 10;
+            break;
+        case 'S':
+            px = 2;
+            py = 10;
+            break;
+        case 'T':
+            px = 3;
+            py = 10;
+            break;
+        case 'U':
+            px = 0;
+            py = 11;
+            break;
+        case 'V':
+            px = 1;
+            py = 11;
+            break;
+        case 'W':
+            px = 2;
+            py = 11;
+            break;
+        case 'X':
+            px = 3;
+            py = 11;
+            break;
+        case 'Y':
+            px = 0;
+            py = 12;
+            break;
+        case 'Z':
+            px = 1;
+            py = 12;
+            break;
+        case '[':
+            px = 2;
+            py = 12;
+            break;
+        case ']':
+            px = 0;
+            py = 13;
+            break;
+        case 'a':
+            px = 1;
+            py = 13;
+            break;
+        case 'b':
+            px = 2;
+            py = 13;
+            break;
+        case 'c':
+            px = 3;
+            py = 13;
+            break;
+        case 'd':
+            px = 0;
+            py = 14;
+            break;
+        case 'e':
+            px = 1;
+            py = 14;
+            break;
+        case 'f':
+            px = 2;
+            py = 14;
+            break;
+        case 'g':
+            px = 3;
+            py = 14;
+            break;
+        case 'h':
+            px = 0;
+            py = 15;
+            break;
+        case 'i':
+            px = 1;
+            py = 15;
+            break;
+        case 'j':
+            px = 2;
+            py = 15;
+            break;
+        case 'k':
+            px = 3;
+            py = 15;
+            break;
+        case 'l':
+            px = 0;
+            py = 16;
+            break;
+        case 'm':
+            px = 1;
+            py = 16;
+            break;
+        case 'n':
+            px = 2;
+            py = 16;
+            break;
+        case 'o':
+            px = 3;
+            py = 16;
+            break;
+        case 'p':
+            px = 0;
+            py = 17;
+            break;
+        case 'q':
+            px = 1;
+            py = 17;
+            break;
+        case 'r':
+            px = 2;
+            py = 17;
+            break;
+        case 's':
+            px = 3;
+            py = 17;
+            break;
+        case 't':
+            px = 0;
+            py = 18;
+            break;
+        case 'u':
+            px = 1;
+            py = 18;
+            break;
+        case 'v':
+            px = 2;
+            py = 18;
+            break;
+        case 'w':
+            px = 3;
+            py = 18;
+            break;
+        case 'x':
+            px = 0;
+            py = 19;
+            break;
+        case 'y':
+            px = 1;
+            py = 19;
+            break;
+        case 'z':
+            px = 2;
+            py = 19;
+            break;
+        case '<':
+            px = 2;
+            py = 20;
+            break;
+        case '>':
+            px = 3;
+            py = 20;
+            break;
+        case '^':
+            px = 0;
+            py = 21;
+            break;
+        case '~':
+            px = 1;
+            py = 21;
+            break;
+        case '%':
+            px = 2;
+            py = 21;
+            break;
+        case '#':
+            px = 3;
+            py = 21;
+            break;
+        case '$':
+            px = 0;
+            py = 22;
+            break;
+        case '*':
+            px = 1;
+            py = 22;
+            break;
+        case '@':
+            px = 2;
+            py = 22;
+            break;
+        case '|':
+            px = 3;
+            py = 22;
+            break;
+        case '{':
+            px = 0;
+            py = 23;
+            break;
+        case '}':
+            px = 2;
+            py = 23;
+            break;
+        default:
+            px = 0;
+            py = 26;
+            break;
     }
 
     *PX = px;
     *PY = py;
 }
 
-static bool8 drawPlateTextEE(char *TheText, int32 nNumLetters, RwRaster *pCharsetRaster, uint16 *pPalette1555,
-                             RwRaster *pPlateRaster)
+static bool8 drawPlateTextEE(char* TheText, int32 nNumLetters, RwRaster* pCharsetRaster, uint16* pPalette1555, RwRaster* pPlateRaster)
 {
-    uint8 *pDestRaster = RwRasterLock(pPlateRaster, 0, rwRASTERLOCKWRITE | rwRASTERLOCKNOFETCH);
+    uint8* pDestRaster = RwRasterLock(pPlateRaster, 0, rwRASTERLOCKWRITE | rwRASTERLOCKNOFETCH);
     if (!pDestRaster)
         return FALSE;
 
-    uint8 *pCharset = pLockedCharsetRaster;
+    uint8* pCharset = pLockedCharsetRaster;
     if (!pCharset)
         return FALSE;
 
@@ -822,13 +815,13 @@ static bool8 drawPlateTextEE(char *TheText, int32 nNumLetters, RwRaster *pCharse
         int32 PX = 1, PY = 1;
         getCharPXPY(TheText[LETTER], &PX, &PY);
 
-        uint8 *Src = pCharset + PY * ROADSIGN_CHAR_HEIGHT * ROADSIGN_CHARSET_STRIDE + PX * ROADSIGN_CHAR_BYTES;
-        uint8 *Dst = pDestRaster + LETTER * ROADSIGN_CHAR_BYTES;
+        uint8* Src = pCharset + PY * ROADSIGN_CHAR_HEIGHT * ROADSIGN_CHARSET_STRIDE + PX * ROADSIGN_CHAR_BYTES;
+        uint8* Dst = pDestRaster + LETTER * ROADSIGN_CHAR_BYTES;
 
         for (int32 j = 0; j < ROADSIGN_CHAR_HEIGHT; j++)
         {
-            uint64 *_src64 = (uint64 *)Src;
-            uint64 *_dst64 = (uint64 *)Dst;
+            uint64* _src64 = (uint64*)Src;
+            uint64* _dst64 = (uint64*)Dst;
 
             *_dst64++ = *_src64++;
             *_dst64++ = *_src64++;
@@ -845,9 +838,9 @@ static bool8 drawPlateTextEE(char *TheText, int32 nNumLetters, RwRaster *pCharse
     return TRUE;
 }
 
-RwTexture *CCustomRoadsignMgr::CreateRoadsignTexture(char *PlateText, int32 numLettersInLine)
+RwTexture* CCustomRoadsignMgr::CreateRoadsignTexture(char* PlateText, int32 numLettersInLine)
 {
-    RwRaster *plateRaster;
+    RwRaster* plateRaster;
     const uint32 BPP = 32;
     const uint32 flags = rwRASTERTYPETEXTURE | rwRASTERFORMAT8888;
 
@@ -855,7 +848,7 @@ RwTexture *CCustomRoadsignMgr::CreateRoadsignTexture(char *PlateText, int32 numL
     if (!plateRaster)
         return NULL;
 
-    RwRaster *pCharsetRaster = RwTextureGetRaster(pCharsetTex);
+    RwRaster* pCharsetRaster = RwTextureGetRaster(pCharsetTex);
     if (!pCharsetRaster)
     {
         RwRasterDestroy(plateRaster);
@@ -868,7 +861,7 @@ RwTexture *CCustomRoadsignMgr::CreateRoadsignTexture(char *PlateText, int32 numL
         return NULL;
     }
 
-    RwTexture *pTex = RwTextureCreate(plateRaster);
+    RwTexture* pTex = RwTextureCreate(plateRaster);
     if (!pTex)
     {
         RwRasterDestroy(plateRaster);

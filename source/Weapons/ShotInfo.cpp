@@ -1,5 +1,5 @@
 #include "ShotInfo.h"
-#include "Weapon.h"
+
 #include "../Audio/AudioEngine.h"
 #include "../Audio/PC/GameAudioEvents.h"
 #include "../Core/Fire.h"
@@ -12,6 +12,7 @@
 #include "../Peds/Ped.h"
 #include "../Peds/PedIntelligence.h"
 #include "../Peds/PlayerPed.h"
+#include "Weapon.h"
 
 static CShotInfo gaShotInfo[MAX_SHOTS];
 float CShotInfo::ms_afRandTable[NUM_SHOT_RAND_VALUES];
@@ -40,16 +41,13 @@ void CShotInfo::Initialise()
     }
 }
 
-void CShotInfo::Shutdown()
-{
-}
+void CShotInfo::Shutdown() {}
 
-bool CShotInfo::AddShot(CEntity *pEntShotOwner, eWeaponType eShotType, CVector vecInitialPosition,
-                        CVector vecTargetPosition)
+bool CShotInfo::AddShot(CEntity* pEntShotOwner, eWeaponType eShotType, CVector vecInitialPosition, CVector vecTargetPosition)
 {
     int32 i = 0;
     int32 nRandTableIndex;
-    CWeaponInfo *pWeaponInfo = CWeaponInfo::GetWeaponInfo(eShotType, WEAPONSKILL_STD);
+    CWeaponInfo* pWeaponInfo = CWeaponInfo::GetWeaponInfo(eShotType, WEAPONSKILL_STD);
 
     while (gaShotInfo[i].m_bShotActive && i < MAX_SHOTS)
     {
@@ -96,16 +94,15 @@ bool CShotInfo::AddShot(CEntity *pEntShotOwner, eWeaponType eShotType, CVector v
 
 void CShotInfo::Update()
 {
-    CWeaponInfo *pWeaponInfo;
-    CShotInfo *pShotInfo;
+    CWeaponInfo* pWeaponInfo;
+    CShotInfo* pShotInfo;
     int32 i, nNumNearbyPeds;
 
     for (i = 0; i < MAX_SHOTS; i++)
     {
         pShotInfo = &gaShotInfo[i];
 
-        if (pShotInfo->m_pEntShotOwner && pShotInfo->m_pEntShotOwner->GetType() == ENTITY_TYPE_PED &&
-            !((CPed *)pShotInfo->m_pEntShotOwner)->IsPointerValid())
+        if (pShotInfo->m_pEntShotOwner && pShotInfo->m_pEntShotOwner->GetType() == ENTITY_TYPE_PED && !((CPed*)pShotInfo->m_pEntShotOwner)->IsPointerValid())
             pShotInfo->m_pEntShotOwner = NULL;
 
         if (!pShotInfo->m_bShotActive)
@@ -128,7 +125,7 @@ void CShotInfo::Update()
         if (pShotInfo->m_pEntShotOwner)
         {
             float fRadSqr;
-            CPed *pThisPed;
+            CPed* pThisPed;
             CVector vecPedPos;
 
             fRadSqr = pShotInfo->m_fShotRadius;
@@ -136,11 +133,11 @@ void CShotInfo::Update()
                 fRadSqr = 1.0f;
 
             nNumNearbyPeds = CEntityScanner::MAX_NUM_ENTITIES;
-            CEntity **ppNearbyPeds = ((CPed *)pShotInfo->m_pEntShotOwner)->GetPedIntelligence()->GetNearbyPeds();
+            CEntity** ppNearbyPeds = ((CPed*)pShotInfo->m_pEntShotOwner)->GetPedIntelligence()->GetNearbyPeds();
 
             while (nNumNearbyPeds > 0)
             {
-                pThisPed = (CPed *)ppNearbyPeds[nNumNearbyPeds];
+                pThisPed = (CPed*)ppNearbyPeds[nNumNearbyPeds];
                 nNumNearbyPeds--;
 
                 if (!pThisPed || !pThisPed->IsPointerValid() || pThisPed->m_nPedFlags.bInVehicle)
@@ -148,25 +145,20 @@ void CShotInfo::Update()
 
                 vecPedPos = pThisPed->GetPosition() - pShotInfo->m_vecShotPosition;
 
-                if (!pThisPed->m_nPhysicalFlags.bNotDamagedByFlames && pThisPed->IsPedInControl() &&
-                    vecPedPos.MagnitudeSqr() < fRadSqr)
+                if (!pThisPed->m_nPhysicalFlags.bNotDamagedByFlames && pThisPed->IsPedInControl() && vecPedPos.MagnitudeSqr() < fRadSqr)
                 {
-                    if (pShotInfo->m_eShotType == WEAPONTYPE_SPRAYCAN ||
-                        pShotInfo->m_eShotType == WEAPONTYPE_EXTINGUISHER)
+                    if (pShotInfo->m_eShotType == WEAPONTYPE_SPRAYCAN || pShotInfo->m_eShotType == WEAPONTYPE_EXTINGUISHER)
                     {
                         if (!pShotInfo->m_bSprayPaintDone)
                         {
-                            CVector2D vec2dPedDist =
-                                pShotInfo->m_pEntShotOwner->GetPosition() - pThisPed->GetPosition();
+                            CVector2D vec2dPedDist = pShotInfo->m_pEntShotOwner->GetPosition() - pThisPed->GetPosition();
                             int32 dir = pThisPed->GetLocalDirection(vec2dPedDist);
-                            CWeapon::GenerateDamageEvent(pThisPed, pShotInfo->m_pEntShotOwner, pShotInfo->m_eShotType,
-                                                         pWeaponInfo->m_nDamage, PED_SPHERE_CHEST, dir);
+                            CWeapon::GenerateDamageEvent(pThisPed, pShotInfo->m_pEntShotOwner, pShotInfo->m_eShotType, pWeaponInfo->m_nDamage, PED_SPHERE_CHEST, dir);
                             pShotInfo->m_bSprayPaintDone = true;
                         }
                     }
                     else
-                        gFireManager.StartFire(pThisPed, pShotInfo->m_pEntShotOwner, FIRE_DEFAULT_SIZE, 1,
-                                               FIRE_ENTITY_BURN_TIME, FIRE_DEFAULT_GENERATIONS);
+                        gFireManager.StartFire(pThisPed, pShotInfo->m_pEntShotOwner, FIRE_DEFAULT_SIZE, 1, FIRE_ENTITY_BURN_TIME, FIRE_DEFAULT_GENERATIONS);
                 }
             }
         }
@@ -177,22 +169,19 @@ void CShotInfo::Update()
         }
         else if (pShotInfo->m_eShotType == WEAPONTYPE_EXTINGUISHER)
         {
-            if (!pShotInfo->m_bSprayPaintDone &&
-                gFireManager.ExtinguishPointWithWater(pShotInfo->m_vecShotPosition, pShotInfo->m_fShotRadius, 2.0f))
+            if (!pShotInfo->m_bSprayPaintDone && gFireManager.ExtinguishPointWithWater(pShotInfo->m_vecShotPosition, pShotInfo->m_fShotRadius, 2.0f))
                 pShotInfo->m_bSprayPaintDone = true;
         }
         else
         {
             if (((CTimer::m_FrameCounter + i) & 3) == 0)
-                CWorld::SetCarsOnFire(pShotInfo->m_vecShotPosition.x, pShotInfo->m_vecShotPosition.y,
-                                      pShotInfo->m_vecShotPosition.z, 4.0f, pShotInfo->m_pEntShotOwner);
-            CWorld::SetWorldOnFire(pShotInfo->m_vecShotPosition.x, pShotInfo->m_vecShotPosition.y,
-                                   pShotInfo->m_vecShotPosition.z, 0.1f, pShotInfo->m_pEntShotOwner);
+                CWorld::SetCarsOnFire(pShotInfo->m_vecShotPosition.x, pShotInfo->m_vecShotPosition.y, pShotInfo->m_vecShotPosition.z, 4.0f, pShotInfo->m_pEntShotOwner);
+            CWorld::SetWorldOnFire(pShotInfo->m_vecShotPosition.x, pShotInfo->m_vecShotPosition.y, pShotInfo->m_vecShotPosition.z, 0.1f, pShotInfo->m_pEntShotOwner);
         }
     }
 }
 
-Bool8 CShotInfo::GetPositionOfPossibleFlame(UInt8 ShotIndex, CVector &vecFlamePosition)
+Bool8 CShotInfo::GetPositionOfPossibleFlame(UInt8 ShotIndex, CVector& vecFlamePosition)
 {
     vecFlamePosition = CVector(0.0f, 0.0f, 0.0f);
 

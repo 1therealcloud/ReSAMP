@@ -1,13 +1,15 @@
 #include "dxutgui.h"
-#include "fontrender.h"
-#include "guibase.h"
+
 #include "../../skeleton/skeleton.h"
 #include "../../win/win.h"
+#include "fontrender.h"
+#include "guibase.h"
+
+#include <strsafe.h>
 
 #include <assert.h>
 #include <math.h>
 #include <stdlib.h>
-#include <strsafe.h>
 
 #pragma comment(lib, "usp10.lib")
 
@@ -21,15 +23,15 @@ bool g_dxutListScrollInitialized;
 #define DXUT_MAX_EDITBOXLENGTH 0xFFFF
 
 double CDXUTDialog::s_fTimeRefresh = 0.0f;
-CDXUTControl *CDXUTDialog::s_pControlFocus = nullptr;
-CDXUTControl *CDXUTDialog::s_pControlPressed = nullptr;
+CDXUTControl* CDXUTDialog::s_pControlFocus = nullptr;
+CDXUTControl* CDXUTDialog::s_pControlPressed = nullptr;
 bool CDXUTEditBox::s_bHideCaret;
 
-inline int RectWidth(RECT &rc)
+inline int RectWidth(RECT& rc)
 {
     return ((rc).right - (rc).left);
 }
-inline int RectHeight(RECT &rc)
+inline int RectHeight(RECT& rc)
 {
     return ((rc).bottom - (rc).top);
 }
@@ -59,23 +61,23 @@ DXUTColor::operator DWORD() const
 }
 
 // one quad through rw im2d, raster null for untextured
-static void DXUTDrawQuad(RwRaster *raster, float x0, float y0, float x1, float y1, float u0, float v0, float u1,
-                         float v1, DWORD topLeft, DWORD topRight, DWORD bottomRight, DWORD bottomLeft)
+static void DXUTDrawQuad(RwRaster* raster, float x0, float y0, float x1, float y1, float u0, float v0, float u1, float v1, DWORD topLeft, DWORD topRight, DWORD bottomRight,
+                         DWORD bottomLeft)
 {
     RwIm2DVertex verts[4];
     GuiSetVertex(verts[0], x0, y0, u0, v0, topLeft);
     GuiSetVertex(verts[1], x1, y0, u1, v0, topRight);
     GuiSetVertex(verts[2], x1, y1, u1, v1, bottomRight);
     GuiSetVertex(verts[3], x0, y1, u0, v1, bottomLeft);
-    RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void *)TRUE);
-    RwRenderStateSet(rwRENDERSTATESRCBLEND, (void *)rwBLENDSRCALPHA);
-    RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void *)rwBLENDINVSRCALPHA);
-    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, (void *)raster);
+    RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void*)TRUE);
+    RwRenderStateSet(rwRENDERSTATESRCBLEND, (void*)rwBLENDSRCALPHA);
+    RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void*)rwBLENDINVSRCALPHA);
+    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, (void*)raster);
     if (raster)
     {
         // id3dxsprite samples linear with mips and clamps
-        RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, (void *)rwFILTERLINEARMIPLINEAR);
-        RwRenderStateSet(rwRENDERSTATETEXTUREADDRESS, (void *)rwTEXTUREADDRESSCLAMP);
+        RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, (void*)rwFILTERLINEARMIPLINEAR);
+        RwRenderStateSet(rwRENDERSTATETEXTUREADDRESS, (void*)rwTEXTUREADDRESSCLAMP);
     }
     RwIm2DRenderPrimitive(rwPRIMTYPETRIFAN, verts, 4);
 }
@@ -127,34 +129,35 @@ CDXUTDialog::~CDXUTDialog()
     m_DefaultElements.RemoveAll();
 }
 
-void CDXUTDialog::Init(CDXUTDialogResourceManager *pManager)
+void CDXUTDialog::Init(CDXUTDialogResourceManager* pManager)
 {
     m_pManager = pManager;
     InitDefaultElements();
 }
 
-void CDXUTDialog::SetCallback(PCALLBACKDXUTGUIEVENT pCallback, void *pUserContext)
+void CDXUTDialog::SetCallback(PCALLBACKDXUTGUIEVENT pCallback, void* pUserContext)
 {
     m_pCallbackEvent = pCallback;
     m_pCallbackEventUserContext = pUserContext;
 }
 
-void CDXUTDialog::SetCaptionText(const char *text)
+void CDXUTDialog::SetCaptionText(const char* text)
 {
-    char *output = m_wszCaption;
+    char* output = m_wszCaption;
     char value;
     do
     {
         value = *text++;
         *output++ = value;
-    } while (value);
+    }
+    while (value);
 }
 
 void CDXUTDialog::RemoveControl(int ID)
 {
     for (int i = 0; i < m_Controls.GetSize(); i++)
     {
-        CDXUTControl *pControl = m_Controls.GetAt(i);
+        CDXUTControl* pControl = m_Controls.GetAt(i);
         if (pControl->GetID() == ID)
         {
             ClearFocus();
@@ -215,8 +218,8 @@ HRESULT CDXUTDialog::OnRender(float fElapsedTime)
 
     // the background is a plain colour fan at the dialog's integer coords
     if (!m_bMinimized)
-        DXUTDrawQuad(nullptr, (float)m_x, (float)m_y, (float)m_x + m_width, (float)m_y + m_height, 0.0f, 0.5f, 1.0f,
-                     1.0f, m_colorTopLeft, m_colorTopRight, m_colorBottomRight, m_colorBottomLeft);
+        DXUTDrawQuad(nullptr, (float)m_x, (float)m_y, (float)m_x + m_width, (float)m_y + m_height, 0.0f, 0.5f, 1.0f, 1.0f, m_colorTopLeft, m_colorTopRight, m_colorBottomRight,
+                     m_colorBottomLeft);
 
     if (m_bCaption)
     {
@@ -232,7 +235,7 @@ HRESULT CDXUTDialog::OnRender(float fElapsedTime)
     {
         for (int i = 0; i < m_Controls.GetSize(); i++)
         {
-            CDXUTControl *pControl = m_Controls.GetAt(i);
+            CDXUTControl* pControl = m_Controls.GetAt(i);
             // focused control is drawn last
             if (pControl == s_pControlFocus)
                 continue;
@@ -244,7 +247,7 @@ HRESULT CDXUTDialog::OnRender(float fElapsedTime)
     return S_OK;
 }
 
-void CDXUTDialog::SendEvent(UINT nEvent, bool bTriggeredByUser, CDXUTControl *pControl)
+void CDXUTDialog::SendEvent(UINT nEvent, bool bTriggeredByUser, CDXUTControl* pControl)
 {
     if (m_pCallbackEvent == nullptr)
         return;
@@ -253,14 +256,14 @@ void CDXUTDialog::SendEvent(UINT nEvent, bool bTriggeredByUser, CDXUTControl *pC
     m_pCallbackEvent(nEvent, pControl->GetID(), pControl, m_pCallbackEventUserContext);
 }
 
-DXUTFontNode *CDXUTDialog::GetFont(UINT index)
+DXUTFontNode* CDXUTDialog::GetFont(UINT index)
 {
     if (m_pManager == nullptr)
         return nullptr;
     return m_pManager->GetFontNode(m_Fonts.GetAt(index));
 }
 
-DXUTTextureNode *CDXUTDialog::GetTexture(UINT index)
+DXUTTextureNode* CDXUTDialog::GetTexture(UINT index)
 {
     if (m_pManager == nullptr)
         return nullptr;
@@ -285,148 +288,147 @@ bool CDXUTDialog::MsgProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam)
 
     switch (uMsg)
     {
-    case WM_SIZE:
-    case WM_MOVE:
-    {
-        POINT pt = {-1, -1};
-        OnMouseMove(pt);
-        break;
-    }
-
-    case WM_ACTIVATEAPP:
-        if (s_pControlFocus && s_pControlFocus->m_pDialog == this && s_pControlFocus->GetEnabled())
+        case WM_SIZE:
+        case WM_MOVE:
         {
-            if (wParam)
-                s_pControlFocus->OnFocusIn();
-            else
-                s_pControlFocus->OnFocusOut();
-        }
-        break;
-
-    case WM_KEYDOWN:
-    case WM_SYSKEYDOWN:
-    case WM_KEYUP:
-    case WM_SYSKEYUP:
-    {
-        if (s_pControlFocus && s_pControlFocus->m_pDialog == this && s_pControlFocus->GetEnabled())
-        {
-            if (s_pControlFocus->HandleKeyboard(uMsg, wParam, lParam))
-                return true;
+            POINT pt = {-1, -1};
+            OnMouseMove(pt);
+            break;
         }
 
-        // hotkeys are not checked while an edit box has focus
-        if (uMsg == WM_KEYDOWN && (!s_pControlFocus || (s_pControlFocus->GetType() != DXUT_CONTROL_EDITBOX &&
-                                                         s_pControlFocus->GetType() != DXUT_CONTROL_IMEEDITBOX)))
-        {
-            for (int i = 0; i < m_Controls.GetSize(); i++)
+        case WM_ACTIVATEAPP:
+            if (s_pControlFocus && s_pControlFocus->m_pDialog == this && s_pControlFocus->GetEnabled())
             {
-                CDXUTControl *pControl = m_Controls.GetAt(i);
-                if (pControl->GetHotkey() == wParam)
-                {
-                    pControl->OnHotkey();
+                if (wParam)
+                    s_pControlFocus->OnFocusIn();
+                else
+                    s_pControlFocus->OnFocusOut();
+            }
+            break;
+
+        case WM_KEYDOWN:
+        case WM_SYSKEYDOWN:
+        case WM_KEYUP:
+        case WM_SYSKEYUP:
+        {
+            if (s_pControlFocus && s_pControlFocus->m_pDialog == this && s_pControlFocus->GetEnabled())
+            {
+                if (s_pControlFocus->HandleKeyboard(uMsg, wParam, lParam))
                     return true;
+            }
+
+            // hotkeys are not checked while an edit box has focus
+            if (uMsg == WM_KEYDOWN && (!s_pControlFocus || (s_pControlFocus->GetType() != DXUT_CONTROL_EDITBOX && s_pControlFocus->GetType() != DXUT_CONTROL_IMEEDITBOX)))
+            {
+                for (int i = 0; i < m_Controls.GetSize(); i++)
+                {
+                    CDXUTControl* pControl = m_Controls.GetAt(i);
+                    if (pControl->GetHotkey() == wParam)
+                    {
+                        pControl->OnHotkey();
+                        return true;
+                    }
                 }
             }
+
+            if (uMsg == WM_KEYDOWN)
+            {
+                if (!m_bKeyboardInput)
+                    return false;
+
+                switch (wParam)
+                {
+                    case VK_RIGHT:
+                    case VK_DOWN:
+                        if (s_pControlFocus != nullptr)
+                            return OnCycleFocus(true);
+                        break;
+
+                    case VK_LEFT:
+                    case VK_UP:
+                        if (s_pControlFocus != nullptr)
+                            return OnCycleFocus(false);
+                        break;
+
+                    case VK_TAB:
+                        if (s_pControlFocus == nullptr)
+                        {
+                            FocusDefaultControl();
+                        }
+                        else
+                        {
+                            bool bShiftDown = ((GetAsyncKeyState(VK_SHIFT) & 0x8000) != 0);
+                            return OnCycleFocus(!bShiftDown);
+                        }
+                        return true;
+                }
+            }
+            break;
         }
 
-        if (uMsg == WM_KEYDOWN)
+        case WM_MOUSEMOVE:
+        case WM_LBUTTONDOWN:
+        case WM_LBUTTONUP:
+        case WM_MBUTTONDOWN:
+        case WM_MBUTTONUP:
+        case WM_RBUTTONDOWN:
+        case WM_RBUTTONUP:
+        case WM_XBUTTONDOWN:
+        case WM_XBUTTONUP:
+        case WM_LBUTTONDBLCLK:
+        case WM_MBUTTONDBLCLK:
+        case WM_RBUTTONDBLCLK:
+        case WM_MOUSEWHEEL:
         {
-            if (!m_bKeyboardInput)
+            if (!m_bMouseInput)
                 return false;
 
-            switch (wParam)
+            POINT mousePoint = {short(LOWORD(lParam)), short(HIWORD(lParam))};
+            mousePoint.x -= m_x;
+            mousePoint.y -= m_y;
+            if (m_bCaption)
+                mousePoint.y -= m_nCaptionHeight;
+
+            if (s_pControlFocus && s_pControlFocus->m_pDialog == this && s_pControlFocus->GetEnabled())
             {
-            case VK_RIGHT:
-            case VK_DOWN:
-                if (s_pControlFocus != nullptr)
-                    return OnCycleFocus(true);
-                break;
-
-            case VK_LEFT:
-            case VK_UP:
-                if (s_pControlFocus != nullptr)
-                    return OnCycleFocus(false);
-                break;
-
-            case VK_TAB:
-                if (s_pControlFocus == nullptr)
-                {
-                    FocusDefaultControl();
-                }
-                else
-                {
-                    bool bShiftDown = ((GetAsyncKeyState(VK_SHIFT) & 0x8000) != 0);
-                    return OnCycleFocus(!bShiftDown);
-                }
-                return true;
+                if (s_pControlFocus->HandleMouse(uMsg, mousePoint, wParam, lParam))
+                    return true;
             }
-        }
-        break;
-    }
 
-    case WM_MOUSEMOVE:
-    case WM_LBUTTONDOWN:
-    case WM_LBUTTONUP:
-    case WM_MBUTTONDOWN:
-    case WM_MBUTTONUP:
-    case WM_RBUTTONDOWN:
-    case WM_RBUTTONUP:
-    case WM_XBUTTONDOWN:
-    case WM_XBUTTONUP:
-    case WM_LBUTTONDBLCLK:
-    case WM_MBUTTONDBLCLK:
-    case WM_RBUTTONDBLCLK:
-    case WM_MOUSEWHEEL:
-    {
-        if (!m_bMouseInput)
-            return false;
-
-        POINT mousePoint = {short(LOWORD(lParam)), short(HIWORD(lParam))};
-        mousePoint.x -= m_x;
-        mousePoint.y -= m_y;
-        if (m_bCaption)
-            mousePoint.y -= m_nCaptionHeight;
-
-        if (s_pControlFocus && s_pControlFocus->m_pDialog == this && s_pControlFocus->GetEnabled())
-        {
-            if (s_pControlFocus->HandleMouse(uMsg, mousePoint, wParam, lParam))
-                return true;
-        }
-
-        CDXUTControl *pControl = GetControlAtPoint(mousePoint);
-        if (pControl != nullptr && pControl->GetEnabled())
-        {
-            bHandled = pControl->HandleMouse(uMsg, mousePoint, wParam, lParam);
-            if (bHandled)
-                return true;
-        }
-        else
-        {
-            // clicking empty space drops this dialog's focus
-            if (uMsg == WM_LBUTTONDOWN && s_pControlFocus && s_pControlFocus->m_pDialog == this)
+            CDXUTControl* pControl = GetControlAtPoint(mousePoint);
+            if (pControl != nullptr && pControl->GetEnabled())
             {
-                s_pControlFocus->OnFocusOut();
-                s_pControlFocus = nullptr;
+                bHandled = pControl->HandleMouse(uMsg, mousePoint, wParam, lParam);
+                if (bHandled)
+                    return true;
             }
-        }
+            else
+            {
+                // clicking empty space drops this dialog's focus
+                if (uMsg == WM_LBUTTONDOWN && s_pControlFocus && s_pControlFocus->m_pDialog == this)
+                {
+                    s_pControlFocus->OnFocusOut();
+                    s_pControlFocus = nullptr;
+                }
+            }
 
-        switch (uMsg)
-        {
-        case WM_MOUSEMOVE:
-            OnMouseMove(mousePoint);
-            return false;
+            switch (uMsg)
+            {
+                case WM_MOUSEMOVE:
+                    OnMouseMove(mousePoint);
+                    return false;
+            }
+            break;
         }
-        break;
-    }
     }
     return false;
 }
 
-CDXUTControl *CDXUTDialog::GetControlAtPoint(POINT pt)
+CDXUTControl* CDXUTDialog::GetControlAtPoint(POINT pt)
 {
     for (int i = 0; i < m_Controls.GetSize(); i++)
     {
-        CDXUTControl *pControl = m_Controls.GetAt(i);
+        CDXUTControl* pControl = m_Controls.GetAt(i);
         if (pControl == nullptr)
             continue;
         if (pControl->ContainsPoint(pt) && pControl->GetEnabled() && pControl->GetVisible())
@@ -443,7 +445,7 @@ void CDXUTDialog::OnMouseUp(POINT pt)
 
 void CDXUTDialog::OnMouseMove(POINT pt)
 {
-    CDXUTControl *pControl = GetControlAtPoint(pt);
+    CDXUTControl* pControl = GetControlAtPoint(pt);
     if (pControl == m_pControlMouseOver)
         return;
     if (m_pControlMouseOver)
@@ -453,18 +455,18 @@ void CDXUTDialog::OnMouseMove(POINT pt)
         m_pControlMouseOver->OnMouseEnter();
 }
 
-HRESULT CDXUTDialog::SetDefaultElement(UINT nControlType, UINT iElement, CDXUTElement *pElement)
+HRESULT CDXUTDialog::SetDefaultElement(UINT nControlType, UINT iElement, CDXUTElement* pElement)
 {
     for (int i = 0; i < m_DefaultElements.GetSize(); i++)
     {
-        DXUTElementHolder *pElementHolder = m_DefaultElements.GetAt(i);
+        DXUTElementHolder* pElementHolder = m_DefaultElements.GetAt(i);
         if (pElementHolder->nControlType == nControlType && pElementHolder->iElement == iElement)
         {
             pElementHolder->Element = *pElement;
             return S_OK;
         }
     }
-    DXUTElementHolder *pNewHolder = new DXUTElementHolder;
+    DXUTElementHolder* pNewHolder = new DXUTElementHolder;
     pNewHolder->nControlType = nControlType;
     pNewHolder->iElement = iElement;
     pNewHolder->Element = *pElement;
@@ -472,18 +474,18 @@ HRESULT CDXUTDialog::SetDefaultElement(UINT nControlType, UINT iElement, CDXUTEl
     return S_OK;
 }
 
-CDXUTElement *CDXUTDialog::GetDefaultElement(UINT nControlType, UINT iElement)
+CDXUTElement* CDXUTDialog::GetDefaultElement(UINT nControlType, UINT iElement)
 {
     for (int i = 0; i < m_DefaultElements.GetSize(); i++)
     {
-        DXUTElementHolder *pElementHolder = m_DefaultElements.GetAt(i);
+        DXUTElementHolder* pElementHolder = m_DefaultElements.GetAt(i);
         if (pElementHolder->nControlType == nControlType && pElementHolder->iElement == iElement)
             return &pElementHolder->Element;
     }
     return nullptr;
 }
 
-HRESULT CDXUTDialog::InitControl(CDXUTControl *pControl)
+HRESULT CDXUTDialog::InitControl(CDXUTControl* pControl)
 {
     if (pControl == nullptr)
         return E_INVALIDARG;
@@ -492,14 +494,14 @@ HRESULT CDXUTDialog::InitControl(CDXUTControl *pControl)
 
     for (int i = 0; i < m_DefaultElements.GetSize(); i++)
     {
-        DXUTElementHolder *pElementHolder = m_DefaultElements.GetAt(i);
+        DXUTElementHolder* pElementHolder = m_DefaultElements.GetAt(i);
         if (pElementHolder->nControlType == pControl->GetType())
             pControl->SetElement(pElementHolder->iElement, &pElementHolder->Element);
     }
     return pControl->OnInit();
 }
 
-HRESULT CDXUTDialog::AddControl(CDXUTControl *pControl)
+HRESULT CDXUTDialog::AddControl(CDXUTControl* pControl)
 {
     HRESULT hr = InitControl(pControl);
     if (FAILED(hr))
@@ -507,10 +509,9 @@ HRESULT CDXUTDialog::AddControl(CDXUTControl *pControl)
     return m_Controls.Add(pControl);
 }
 
-HRESULT CDXUTDialog::AddIMEEditBox(int id, const char *text, int x, int y, int width, int height, bool isDefault,
-                                   CDXUTIMEEditBox **created)
+HRESULT CDXUTDialog::AddIMEEditBox(int id, const char* text, int x, int y, int width, int height, bool isDefault, CDXUTIMEEditBox** created)
 {
-    CDXUTIMEEditBox *edit = new CDXUTIMEEditBox(this);
+    CDXUTIMEEditBox* edit = new CDXUTIMEEditBox(this);
     if (created)
         *created = edit;
     HRESULT result = AddControl(edit);
@@ -525,32 +526,32 @@ HRESULT CDXUTDialog::AddIMEEditBox(int id, const char *text, int x, int y, int w
     return S_OK;
 }
 
-CDXUTControl *CDXUTDialog::GetControl(int ID)
+CDXUTControl* CDXUTDialog::GetControl(int ID)
 {
     for (int i = 0; i < m_Controls.GetSize(); i++)
     {
-        CDXUTControl *pControl = m_Controls.GetAt(i);
+        CDXUTControl* pControl = m_Controls.GetAt(i);
         if (pControl->GetID() == ID)
             return pControl;
     }
     return nullptr;
 }
 
-CDXUTControl *CDXUTDialog::GetControl(int ID, UINT nControlType)
+CDXUTControl* CDXUTDialog::GetControl(int ID, UINT nControlType)
 {
     for (int i = 0; i < m_Controls.GetSize(); i++)
     {
-        CDXUTControl *pControl = m_Controls.GetAt(i);
+        CDXUTControl* pControl = m_Controls.GetAt(i);
         if (pControl->GetID() == ID && pControl->GetType() == nControlType)
             return pControl;
     }
     return nullptr;
 }
 
-CDXUTControl *CDXUTDialog::GetNextControl(CDXUTControl *pControl)
+CDXUTControl* CDXUTDialog::GetNextControl(CDXUTControl* pControl)
 {
     int index = pControl->m_Index + 1;
-    CDXUTDialog *pDialog = pControl->m_pDialog;
+    CDXUTDialog* pDialog = pControl->m_pDialog;
     // wrap into the next dialog in the chain
     while (index >= (int)pDialog->m_Controls.GetSize())
     {
@@ -560,10 +561,10 @@ CDXUTControl *CDXUTDialog::GetNextControl(CDXUTControl *pControl)
     return pDialog->m_Controls.GetAt(index);
 }
 
-CDXUTControl *CDXUTDialog::GetPrevControl(CDXUTControl *pControl)
+CDXUTControl* CDXUTDialog::GetPrevControl(CDXUTControl* pControl)
 {
     int index = pControl->m_Index - 1;
-    CDXUTDialog *pDialog = pControl->m_pDialog;
+    CDXUTDialog* pDialog = pControl->m_pDialog;
     while (index < 0)
     {
         pDialog = pDialog->m_pPrevDialog;
@@ -574,7 +575,7 @@ CDXUTControl *CDXUTDialog::GetPrevControl(CDXUTControl *pControl)
     return pDialog->m_Controls.GetAt(index);
 }
 
-void CDXUTDialog::RequestFocus(CDXUTControl *pControl)
+void CDXUTDialog::RequestFocus(CDXUTControl* pControl)
 {
     if (s_pControlFocus == pControl)
         return;
@@ -586,18 +587,18 @@ void CDXUTDialog::RequestFocus(CDXUTControl *pControl)
     s_pControlFocus = pControl;
 }
 
-HRESULT CDXUTDialog::DrawRect(RECT *pRect, D3DCOLOR color)
+HRESULT CDXUTDialog::DrawRect(RECT* pRect, D3DCOLOR color)
 {
     RECT rcScreen = *pRect;
     OffsetRect(&rcScreen, m_x, m_y);
     if (m_bCaption)
         OffsetRect(&rcScreen, 0, m_nCaptionHeight);
-    DXUTDrawQuad(nullptr, (float)rcScreen.left - 0.5f, (float)rcScreen.top - 0.5f, (float)rcScreen.right - 0.5f,
-                 (float)rcScreen.bottom - 0.5f, 0, 0, 0, 0, color, color, color, color);
+    DXUTDrawQuad(nullptr, (float)rcScreen.left - 0.5f, (float)rcScreen.top - 0.5f, (float)rcScreen.right - 0.5f, (float)rcScreen.bottom - 0.5f, 0, 0, 0, 0, color, color, color,
+                 color);
     return S_OK;
 }
 
-HRESULT CDXUTDialog::DrawSprite(CDXUTElement *pElement, RECT *prcDest)
+HRESULT CDXUTDialog::DrawSprite(CDXUTElement* pElement, RECT* prcDest)
 {
     if (pElement->TextureColor.Current.a == 0)
         return S_OK;
@@ -608,7 +609,7 @@ HRESULT CDXUTDialog::DrawSprite(CDXUTElement *pElement, RECT *prcDest)
     if (m_bCaption)
         OffsetRect(&rcScreen, 0, m_nCaptionHeight);
 
-    DXUTTextureNode *pTextureNode = GetTexture(pElement->iTexture);
+    DXUTTextureNode* pTextureNode = GetTexture(pElement->iTexture);
     if (pTextureNode == nullptr)
         return E_FAIL;
     if (!pTextureNode->pTexture || !RectWidth(rcTexture) || !RectHeight(rcTexture))
@@ -621,14 +622,14 @@ HRESULT CDXUTDialog::DrawSprite(CDXUTElement *pElement, RECT *prcDest)
     float x1 = x0 + RectWidth(rcTexture) * fScaleX, y1 = y0 + RectHeight(rcTexture) * fScaleY;
     float tw = (float)pTextureNode->nRasterWidth, th = (float)pTextureNode->nRasterHeight;
     DWORD color = pElement->TextureColor.Current;
-    DXUTDrawQuad(pTextureNode->pTexture, x0 - 0.5f, y0 - 0.5f, x1 - 0.5f, y1 - 0.5f, rcTexture.left / tw,
-                 rcTexture.top / th, rcTexture.right / tw, rcTexture.bottom / th, color, color, color, color);
+    DXUTDrawQuad(pTextureNode->pTexture, x0 - 0.5f, y0 - 0.5f, x1 - 0.5f, y1 - 0.5f, rcTexture.left / tw, rcTexture.top / th, rcTexture.right / tw, rcTexture.bottom / th, color,
+                 color, color, color);
     return S_OK;
 }
 
-HRESULT CDXUTDialog::CalcTextRect(LPCWSTR strText, CDXUTElement *pElement, RECT *prcDest, int nCount)
+HRESULT CDXUTDialog::CalcTextRect(LPCWSTR strText, CDXUTElement* pElement, RECT* prcDest, int nCount)
 {
-    DXUTFontNode *pFontNode = GetFont(pElement->iFont);
+    DXUTFontNode* pFontNode = GetFont(pElement->iFont);
     if (pFontNode == nullptr)
         return E_FAIL;
     DWORD dwTextFormat = pElement->dwTextFormat | DT_CALCRECT;
@@ -638,7 +639,7 @@ HRESULT CDXUTDialog::CalcTextRect(LPCWSTR strText, CDXUTElement *pElement, RECT 
     return S_OK;
 }
 
-HRESULT CDXUTDialog::DrawTextW(LPCWSTR strText, CDXUTElement *pElement, RECT *prcDest, bool bShadow, int nCount)
+HRESULT CDXUTDialog::DrawTextW(LPCWSTR strText, CDXUTElement* pElement, RECT* prcDest, bool bShadow, int nCount)
 {
     if (pElement->FontColor.Current.a == 0)
         return S_OK;
@@ -648,7 +649,7 @@ HRESULT CDXUTDialog::DrawTextW(LPCWSTR strText, CDXUTElement *pElement, RECT *pr
     if (m_bCaption)
         OffsetRect(&rcScreen, 0, m_nCaptionHeight);
 
-    DXUTFontNode *pFontNode = GetFont(pElement->iFont);
+    DXUTFontNode* pFontNode = GetFont(pElement->iFont);
     if (!pFontNode->pFont)
     {
         m_pManager->CreateFont(pElement->iFont);
@@ -658,14 +659,13 @@ HRESULT CDXUTDialog::DrawTextW(LPCWSTR strText, CDXUTElement *pElement, RECT *pr
     {
         RECT rcShadow = rcScreen;
         OffsetRect(&rcShadow, 1, 1);
-        pFontNode->pFont->DrawTextW(true, strText, nCount, &rcShadow, pElement->dwTextFormat,
-                                    (DWORD)(pElement->FontColor.Current.a * 255) << 24);
+        pFontNode->pFont->DrawTextW(true, strText, nCount, &rcShadow, pElement->dwTextFormat, (DWORD)(pElement->FontColor.Current.a * 255) << 24);
     }
     pFontNode->pFont->DrawTextW(true, strText, nCount, &rcScreen, pElement->dwTextFormat, pElement->FontColor.Current);
     return S_OK;
 }
 
-HRESULT CDXUTDialog::DrawTextA(const char *strText, CDXUTElement *pElement, RECT *prcDest, bool bShadow, int nCount)
+HRESULT CDXUTDialog::DrawTextA(const char* strText, CDXUTElement* pElement, RECT* prcDest, bool bShadow, int nCount)
 {
     if (pElement->FontColor.Current.a == 0)
         return S_OK;
@@ -675,7 +675,7 @@ HRESULT CDXUTDialog::DrawTextA(const char *strText, CDXUTElement *pElement, RECT
     if (m_bCaption)
         OffsetRect(&rcScreen, 0, m_nCaptionHeight);
 
-    DXUTFontNode *pFontNode = GetFont(pElement->iFont);
+    DXUTFontNode* pFontNode = GetFont(pElement->iFont);
     if (!pFontNode->pFont)
     {
         m_pManager->CreateFont(pElement->iFont);
@@ -685,15 +685,13 @@ HRESULT CDXUTDialog::DrawTextA(const char *strText, CDXUTElement *pElement, RECT
     {
         RECT rcShadow = rcScreen;
         OffsetRect(&rcShadow, 1, 1);
-        pFontNode->pFont->DrawTextA(true, strText, nCount, &rcShadow, pElement->dwTextFormat,
-                                    (DWORD)(pElement->FontColor.Current.a * 255) << 24);
+        pFontNode->pFont->DrawTextA(true, strText, nCount, &rcShadow, pElement->dwTextFormat, (DWORD)(pElement->FontColor.Current.a * 255) << 24);
     }
     pFontNode->pFont->DrawTextA(true, strText, nCount, &rcScreen, pElement->dwTextFormat, pElement->FontColor.Current);
     return S_OK;
 }
 
-void CDXUTDialog::SetBackgroundColors(D3DCOLOR colorTopLeft, D3DCOLOR colorTopRight, D3DCOLOR colorBottomLeft,
-                                      D3DCOLOR colorBottomRight)
+void CDXUTDialog::SetBackgroundColors(D3DCOLOR colorTopLeft, D3DCOLOR colorTopRight, D3DCOLOR colorBottomLeft, D3DCOLOR colorBottomRight)
 {
     m_colorTopLeft = colorTopLeft;
     m_colorTopRight = colorTopRight;
@@ -715,7 +713,7 @@ void CDXUTDialog::FocusDefaultControl()
 {
     for (int i = 0; i < m_Controls.GetSize(); i++)
     {
-        CDXUTControl *pControl = m_Controls.GetAt(i);
+        CDXUTControl* pControl = m_Controls.GetAt(i);
         if (pControl->m_bIsDefault)
         {
             ClearFocus();
@@ -731,7 +729,7 @@ bool CDXUTDialog::OnCycleFocus(bool bForward)
     if (s_pControlFocus == nullptr || s_pControlFocus->m_pDialog != this)
         return false;
 
-    CDXUTControl *pControl = s_pControlFocus;
+    CDXUTControl* pControl = s_pControlFocus;
     for (int i = 0; i < 0xffff; i++)
     {
         pControl = (bForward) ? GetNextControl(pControl) : GetPrevControl(pControl);
@@ -748,7 +746,7 @@ bool CDXUTDialog::OnCycleFocus(bool bForward)
     return false;
 }
 
-HRESULT CDXUTDialog::SetFont(UINT index, const char *face, LONG height, LONG weight)
+HRESULT CDXUTDialog::SetFont(UINT index, const char* face, LONG height, LONG weight)
 {
     for (UINT i = m_Fonts.GetSize(); i <= index; ++i)
         m_Fonts.Add(-1);
@@ -757,7 +755,7 @@ HRESULT CDXUTDialog::SetFont(UINT index, const char *face, LONG height, LONG wei
     return S_OK;
 }
 
-HRESULT CDXUTDialog::SetTexture(UINT index, const char *strFilename)
+HRESULT CDXUTDialog::SetTexture(UINT index, const char* strFilename)
 {
     for (UINT i = m_Textures.GetSize(); i <= index; i++)
         m_Textures.Add(-1);
@@ -998,28 +996,28 @@ void CDXUTDialogResourceManager::OnDestroyDevice()
     m_bDevice = false;
     for (int i = 0; i < m_FontCache.GetSize(); i++)
     {
-        DXUTFontNode *pFontNode = m_FontCache.GetAt(i);
+        DXUTFontNode* pFontNode = m_FontCache.GetAt(i);
         delete pFontNode->pFont;
         pFontNode->pFont = nullptr;
     }
     for (int i = 0; i < m_TextureCache.GetSize(); i++)
     {
-        DXUTTextureNode *pTextureNode = m_TextureCache.GetAt(i);
+        DXUTTextureNode* pTextureNode = m_TextureCache.GetAt(i);
         if (pTextureNode->pTexture)
             RwRasterDestroy(pTextureNode->pTexture);
         pTextureNode->pTexture = nullptr;
     }
 }
 
-int CDXUTDialogResourceManager::AddFont(const char *face, LONG height, LONG weight)
+int CDXUTDialogResourceManager::AddFont(const char* face, LONG height, LONG weight)
 {
     for (int i = 0; i < m_FontCache.GetSize(); ++i)
     {
-        DXUTFontNode *node = m_FontCache.GetAt(i);
+        DXUTFontNode* node = m_FontCache.GetAt(i);
         if (!_strnicmp(node->strFace, face, MAX_PATH - 1) && node->nHeight == height && node->nWeight == weight)
             return i;
     }
-    DXUTFontNode *node = new DXUTFontNode;
+    DXUTFontNode* node = new DXUTFontNode;
     ZeroMemory(node, sizeof(DXUTFontNode));
     StringCchCopyA(node->strFace, MAX_PATH, face);
     node->nHeight = height;
@@ -1033,7 +1031,7 @@ int CDXUTDialogResourceManager::AddFont(const char *face, LONG height, LONG weig
 
 HRESULT CDXUTDialogResourceManager::CreateFont(UINT index)
 {
-    DXUTFontNode *node = m_FontCache.GetAt(index);
+    DXUTFontNode* node = m_FontCache.GetAt(index);
     delete node->pFont;
     node->pFont = new CGuiFont;
     node->pFont->Create(node->nHeight, 0, node->nWeight, DEFAULT_CHARSET, DEFAULT_QUALITY, node->strFace);
@@ -1042,15 +1040,15 @@ HRESULT CDXUTDialogResourceManager::CreateFont(UINT index)
     return S_OK;
 }
 
-int CDXUTDialogResourceManager::AddTexture(const char *strFilename)
+int CDXUTDialogResourceManager::AddTexture(const char* strFilename)
 {
     for (int i = 0; i < m_TextureCache.GetSize(); i++)
     {
-        DXUTTextureNode *pTextureNode = m_TextureCache.GetAt(i);
+        DXUTTextureNode* pTextureNode = m_TextureCache.GetAt(i);
         if (0 == _strnicmp(pTextureNode->strFilename, strFilename, MAX_PATH - 1))
             return i;
     }
-    DXUTTextureNode *pNewTextureNode = new DXUTTextureNode();
+    DXUTTextureNode* pNewTextureNode = new DXUTTextureNode();
     ZeroMemory(pNewTextureNode, sizeof(DXUTTextureNode));
     StringCchCopyA(pNewTextureNode->strFilename, MAX_PATH, strFilename);
     m_TextureCache.Add(pNewTextureNode);
@@ -1062,7 +1060,7 @@ int CDXUTDialogResourceManager::AddTexture(const char *strFilename)
 
 HRESULT CDXUTDialogResourceManager::CreateTexture(UINT iTexture)
 {
-    DXUTTextureNode *pTextureNode = m_TextureCache.GetAt(iTexture);
+    DXUTTextureNode* pTextureNode = m_TextureCache.GetAt(iTexture);
     if (pTextureNode->strFilename[0] == 0)
         return S_OK;
     if (pTextureNode->pTexture)
@@ -1102,7 +1100,7 @@ void DXUTBlendColor::Blend(UINT iState, float fElapsedTime, float fRate)
     Current.a += s * (destColor.a - Current.a);
 }
 
-void CDXUTElement::SetTexture(UINT iTexture, RECT *prcTexture, D3DCOLOR defaultTextureColor)
+void CDXUTElement::SetTexture(UINT iTexture, RECT* prcTexture, D3DCOLOR defaultTextureColor)
 {
     this->iTexture = iTexture;
     if (prcTexture)
@@ -1127,7 +1125,7 @@ void CDXUTElement::Refresh()
 
 // CDXUTControl
 
-CDXUTControl::CDXUTControl(CDXUTDialog *pDialog)
+CDXUTControl::CDXUTControl(CDXUTDialog* pDialog)
 {
     m_Type = DXUT_CONTROL_BUTTON;
     m_pDialog = pDialog;
@@ -1163,18 +1161,18 @@ CDXUTControl::~CDXUTControl()
 
 void CDXUTControl::SetTextColor(D3DCOLOR Color)
 {
-    CDXUTElement *pElement = m_Elements.GetSize() ? m_Elements.GetAt(0) : nullptr;
+    CDXUTElement* pElement = m_Elements.GetSize() ? m_Elements.GetAt(0) : nullptr;
     if (pElement)
         pElement->FontColor.States[DXUT_STATE_NORMAL] = Color;
 }
 
-HRESULT CDXUTControl::SetElement(UINT iElement, CDXUTElement *pElement)
+HRESULT CDXUTControl::SetElement(UINT iElement, CDXUTElement* pElement)
 {
     if (pElement == nullptr)
         return E_INVALIDARG;
     for (UINT i = m_Elements.GetSize(); i <= iElement; i++)
     {
-        CDXUTElement *pNewElement = new CDXUTElement();
+        CDXUTElement* pNewElement = new CDXUTElement();
         memset(pNewElement, 0, sizeof(CDXUTElement));
         m_Elements.Add(pNewElement);
     }
@@ -1197,7 +1195,7 @@ void CDXUTControl::UpdateRects()
 
 // CDXUTScrollBar
 
-CDXUTScrollBar::CDXUTScrollBar(CDXUTDialog *pDialog)
+CDXUTScrollBar::CDXUTScrollBar(CDXUTDialog* pDialog)
 {
     m_Type = DXUT_CONTROL_SCROLLBAR;
     m_pDialog = pDialog;
@@ -1224,10 +1222,8 @@ void CDXUTScrollBar::UpdateRects()
     CDXUTControl::UpdateRects();
 
     // the arrows are square, the track fills the rest
-    SetRect(&m_rcUpButton, m_rcBoundingBox.left, m_rcBoundingBox.top, m_rcBoundingBox.right,
-            m_rcBoundingBox.top + RectWidth(m_rcBoundingBox));
-    SetRect(&m_rcDownButton, m_rcBoundingBox.left, m_rcBoundingBox.bottom - RectWidth(m_rcBoundingBox),
-            m_rcBoundingBox.right, m_rcBoundingBox.bottom);
+    SetRect(&m_rcUpButton, m_rcBoundingBox.left, m_rcBoundingBox.top, m_rcBoundingBox.right, m_rcBoundingBox.top + RectWidth(m_rcBoundingBox));
+    SetRect(&m_rcDownButton, m_rcBoundingBox.left, m_rcBoundingBox.bottom - RectWidth(m_rcBoundingBox), m_rcBoundingBox.right, m_rcBoundingBox.bottom);
     SetRect(&m_rcTrack, m_rcUpButton.left, m_rcUpButton.bottom, m_rcDownButton.right, m_rcDownButton.top);
     m_rcThumb.left = m_rcUpButton.left;
     m_rcThumb.right = m_rcUpButton.right;
@@ -1241,8 +1237,7 @@ void CDXUTScrollBar::UpdateThumbRect()
     {
         int nThumbHeight = __max(RectHeight(m_rcTrack) * m_nPageSize / (m_nEnd - m_nStart), SCROLLBAR_MINTHUMBSIZE);
         int nMaxPosition = m_nEnd - m_nStart - m_nPageSize;
-        m_rcThumb.top =
-            m_rcTrack.top + (m_nPosition - m_nStart) * (RectHeight(m_rcTrack) - nThumbHeight) / nMaxPosition;
+        m_rcThumb.top = m_rcTrack.top + (m_nPosition - m_nStart) * (RectHeight(m_rcTrack) - nThumbHeight) / nMaxPosition;
         m_rcThumb.bottom = m_rcThumb.top + nThumbHeight;
         m_bShowThumb = true;
     }
@@ -1284,85 +1279,83 @@ bool CDXUTScrollBar::HandleMouse(UINT uMsg, POINT pt, WPARAM wParam, LPARAM lPar
     m_LastMouse = pt;
     switch (uMsg)
     {
-    case WM_LBUTTONDOWN:
-    case WM_LBUTTONDBLCLK:
-    {
-        if (PtInRect(&m_rcUpButton, pt))
+        case WM_LBUTTONDOWN:
+        case WM_LBUTTONDBLCLK:
         {
-            DXUTSetCapture();
-            if (m_nPosition > m_nStart)
-                --m_nPosition;
-            UpdateThumbRect();
-            m_Arrow = CLICKED_UP;
-            m_dArrowTS = DXUTGetTime();
-            return true;
-        }
-        if (PtInRect(&m_rcDownButton, pt))
-        {
-            DXUTSetCapture();
-            if (m_nPosition + m_nPageSize < m_nEnd)
-                ++m_nPosition;
-            UpdateThumbRect();
-            m_Arrow = CLICKED_DOWN;
-            m_dArrowTS = DXUTGetTime();
-            return true;
-        }
-        if (PtInRect(&m_rcThumb, pt))
-        {
-            DXUTSetCapture();
-            g_dxutScrollThumbOffsetY = pt.y - m_rcThumb.top;
-            g_dxutScrollDragging = true;
-            return true;
-        }
-        // a click on the track pages
-        if (m_rcThumb.left <= pt.x && m_rcThumb.right > pt.x)
-        {
-            DXUTSetCapture();
-            if (m_rcThumb.top > pt.y && m_rcTrack.top <= pt.y)
+            if (PtInRect(&m_rcUpButton, pt))
             {
-                Scroll(-(m_nPageSize - 1));
+                DXUTSetCapture();
+                if (m_nPosition > m_nStart)
+                    --m_nPosition;
+                UpdateThumbRect();
+                m_Arrow = CLICKED_UP;
+                m_dArrowTS = DXUTGetTime();
                 return true;
             }
-            else if (m_rcThumb.bottom <= pt.y && m_rcTrack.bottom > pt.y)
+            if (PtInRect(&m_rcDownButton, pt))
             {
-                Scroll(m_nPageSize - 1);
+                DXUTSetCapture();
+                if (m_nPosition + m_nPageSize < m_nEnd)
+                    ++m_nPosition;
+                UpdateThumbRect();
+                m_Arrow = CLICKED_DOWN;
+                m_dArrowTS = DXUTGetTime();
                 return true;
             }
+            if (PtInRect(&m_rcThumb, pt))
+            {
+                DXUTSetCapture();
+                g_dxutScrollThumbOffsetY = pt.y - m_rcThumb.top;
+                g_dxutScrollDragging = true;
+                return true;
+            }
+            // a click on the track pages
+            if (m_rcThumb.left <= pt.x && m_rcThumb.right > pt.x)
+            {
+                DXUTSetCapture();
+                if (m_rcThumb.top > pt.y && m_rcTrack.top <= pt.y)
+                {
+                    Scroll(-(m_nPageSize - 1));
+                    return true;
+                }
+                else if (m_rcThumb.bottom <= pt.y && m_rcTrack.bottom > pt.y)
+                {
+                    Scroll(m_nPageSize - 1);
+                    return true;
+                }
+            }
+            break;
         }
-        break;
-    }
 
-    case WM_LBUTTONUP:
-    {
-        g_dxutScrollDragging = false;
-        DXUTReleaseCapture();
-        UpdateThumbRect();
-        m_Arrow = CLEAR;
-        break;
-    }
-
-    case WM_MOUSEMOVE:
-    {
-        if (g_dxutScrollDragging)
+        case WM_LBUTTONUP:
         {
-            m_rcThumb.bottom += pt.y - g_dxutScrollThumbOffsetY - m_rcThumb.top;
-            m_rcThumb.top = pt.y - g_dxutScrollThumbOffsetY;
-            if (m_rcThumb.top < m_rcTrack.top)
-                OffsetRect(&m_rcThumb, 0, m_rcTrack.top - m_rcThumb.top);
-            else if (m_rcThumb.bottom > m_rcTrack.bottom)
-                OffsetRect(&m_rcThumb, 0, m_rcTrack.bottom - m_rcThumb.bottom);
-
-            int nMaxFirstItem = m_nEnd - m_nStart - m_nPageSize;
-            int nMaxThumb = RectHeight(m_rcTrack) - RectHeight(m_rcThumb);
-            // dxut divides by these unchecked, a full track would crash
-            if (nMaxFirstItem > 0 && nMaxThumb > 0)
-                m_nPosition =
-                    m_nStart + (m_rcThumb.top - m_rcTrack.top + nMaxThumb / (nMaxFirstItem * 2)) * nMaxFirstItem /
-                                   nMaxThumb;
-            return true;
+            g_dxutScrollDragging = false;
+            DXUTReleaseCapture();
+            UpdateThumbRect();
+            m_Arrow = CLEAR;
+            break;
         }
-        break;
-    }
+
+        case WM_MOUSEMOVE:
+        {
+            if (g_dxutScrollDragging)
+            {
+                m_rcThumb.bottom += pt.y - g_dxutScrollThumbOffsetY - m_rcThumb.top;
+                m_rcThumb.top = pt.y - g_dxutScrollThumbOffsetY;
+                if (m_rcThumb.top < m_rcTrack.top)
+                    OffsetRect(&m_rcThumb, 0, m_rcTrack.top - m_rcThumb.top);
+                else if (m_rcThumb.bottom > m_rcTrack.bottom)
+                    OffsetRect(&m_rcThumb, 0, m_rcTrack.bottom - m_rcThumb.bottom);
+
+                int nMaxFirstItem = m_nEnd - m_nStart - m_nPageSize;
+                int nMaxThumb = RectHeight(m_rcTrack) - RectHeight(m_rcThumb);
+                // dxut divides by these unchecked, a full track would crash
+                if (nMaxFirstItem > 0 && nMaxThumb > 0)
+                    m_nPosition = m_nStart + (m_rcThumb.top - m_rcTrack.top + nMaxThumb / (nMaxFirstItem * 2)) * nMaxFirstItem / nMaxThumb;
+                return true;
+            }
+            break;
+        }
     }
     return false;
 }
@@ -1377,46 +1370,46 @@ void CDXUTScrollBar::Render(float fElapsedTime)
         {
             switch (m_Arrow)
             {
-            case CLICKED_UP:
-                if (SCROLLBAR_ARROWCLICK_DELAY < dCurrTime - m_dArrowTS)
-                {
-                    Scroll(-1);
-                    m_Arrow = HELD_UP;
-                    m_dArrowTS = dCurrTime;
-                }
-                break;
-            case HELD_UP:
-                if (SCROLLBAR_ARROWCLICK_REPEAT < dCurrTime - m_dArrowTS)
-                {
-                    Scroll(-1);
-                    m_dArrowTS = dCurrTime;
-                }
-                break;
-            default:
-                break;
+                case CLICKED_UP:
+                    if (SCROLLBAR_ARROWCLICK_DELAY < dCurrTime - m_dArrowTS)
+                    {
+                        Scroll(-1);
+                        m_Arrow = HELD_UP;
+                        m_dArrowTS = dCurrTime;
+                    }
+                    break;
+                case HELD_UP:
+                    if (SCROLLBAR_ARROWCLICK_REPEAT < dCurrTime - m_dArrowTS)
+                    {
+                        Scroll(-1);
+                        m_dArrowTS = dCurrTime;
+                    }
+                    break;
+                default:
+                    break;
             }
         }
         else if (PtInRect(&m_rcDownButton, m_LastMouse))
         {
             switch (m_Arrow)
             {
-            case CLICKED_DOWN:
-                if (SCROLLBAR_ARROWCLICK_DELAY < dCurrTime - m_dArrowTS)
-                {
-                    Scroll(1);
-                    m_Arrow = HELD_DOWN;
-                    m_dArrowTS = dCurrTime;
-                }
-                break;
-            case HELD_DOWN:
-                if (SCROLLBAR_ARROWCLICK_REPEAT < dCurrTime - m_dArrowTS)
-                {
-                    Scroll(1);
-                    m_dArrowTS = dCurrTime;
-                }
-                break;
-            default:
-                break;
+                case CLICKED_DOWN:
+                    if (SCROLLBAR_ARROWCLICK_DELAY < dCurrTime - m_dArrowTS)
+                    {
+                        Scroll(1);
+                        m_Arrow = HELD_DOWN;
+                        m_dArrowTS = dCurrTime;
+                    }
+                    break;
+                case HELD_DOWN:
+                    if (SCROLLBAR_ARROWCLICK_REPEAT < dCurrTime - m_dArrowTS)
+                    {
+                        Scroll(1);
+                        m_dArrowTS = dCurrTime;
+                    }
+                    break;
+                default:
+                    break;
             }
         }
     }
@@ -1433,7 +1426,7 @@ void CDXUTScrollBar::Render(float fElapsedTime)
 
     float fBlendRate = (iState == DXUT_STATE_PRESSED) ? 0.0f : 0.8f;
 
-    CDXUTElement *pElement = m_Elements.GetAt(0);
+    CDXUTElement* pElement = m_Elements.GetAt(0);
     pElement->TextureColor.Blend(iState, fElapsedTime, fBlendRate);
     m_pDialog->DrawSprite(pElement, &m_rcTrack);
 
@@ -1509,12 +1502,11 @@ bool CUniBuffer::SetBufferSize(int nNewSize)
     if (m_nBufferSize == DXUT_MAX_EDITBOXLENGTH)
         return false;
 
-    int nAllocateSize = (nNewSize == -1 || nNewSize < m_nBufferSize * 2) ? (m_nBufferSize ? m_nBufferSize * 2 : 256)
-                                                                         : nNewSize * 2;
+    int nAllocateSize = (nNewSize == -1 || nNewSize < m_nBufferSize * 2) ? (m_nBufferSize ? m_nBufferSize * 2 : 256) : nNewSize * 2;
     if (nAllocateSize > DXUT_MAX_EDITBOXLENGTH)
         nAllocateSize = DXUT_MAX_EDITBOXLENGTH;
 
-    WCHAR *pTempBuffer = new WCHAR[nAllocateSize];
+    WCHAR* pTempBuffer = new WCHAR[nAllocateSize];
     if (m_pwszBuffer)
     {
         CopyMemory(pTempBuffer, m_pwszBuffer, m_nBufferSize * sizeof(WCHAR));
@@ -1544,20 +1536,19 @@ HRESULT CUniBuffer::Analyse()
         return E_FAIL;
 
     const bool masked = m_nativeMaskText;
-    CGuiFont *font = m_pFontNode->pFont;
+    CGuiFont* font = m_pFontNode->pFont;
     HDC dc = font ? font->GetDC() : nullptr;
-    const WCHAR *text = masked ? InputMaskWideText(m_pwszBuffer) : m_pwszBuffer;
+    const WCHAR* text = masked ? InputMaskWideText(m_pwszBuffer) : m_pwszBuffer;
     int glyphCount = lstrlenW(text) * 3 / 2 + 16;
     int characterCount = lstrlenW(text) + 1;
-    HRESULT result = ScriptStringAnalyse(dc, text, characterCount, glyphCount, -1,
-                                         SSA_BREAK | SSA_GLYPHS | SSA_FALLBACK | SSA_LINK, 0, &control, &state, nullptr,
-                                         nullptr, nullptr, &m_Analysis);
+    HRESULT result = ScriptStringAnalyse(dc, text, characterCount, glyphCount, -1, SSA_BREAK | SSA_GLYPHS | SSA_FALLBACK | SSA_LINK, 0, &control, &state, nullptr, nullptr, nullptr,
+                                         &m_Analysis);
     if (SUCCEEDED(result))
         m_bAnalyseRequired = false;
     return result;
 }
 
-WCHAR &CUniBuffer::operator[](int n)
+WCHAR& CUniBuffer::operator[](int n)
 {
     m_bAnalyseRequired = true;
     return m_pwszBuffer[n];
@@ -1570,7 +1561,7 @@ void CUniBuffer::Clear()
 }
 
 // returns false while a dbcs lead byte waits for its trail
-bool CUniBuffer::AnsiCharToWide(char value, WCHAR *out)
+bool CUniBuffer::AnsiCharToWide(char value, WCHAR* out)
 {
     UINT cp = InputCharCodePage();
     DWORD wide = 0;
@@ -1634,9 +1625,9 @@ bool CUniBuffer::InsertChar(int nIndex, WCHAR wChar)
     }
 
     // shift the tail right by one, terminator included
-    WCHAR *dest = m_pwszBuffer + lstrlenW(m_pwszBuffer) + 1;
-    WCHAR *stop = m_pwszBuffer + nIndex;
-    WCHAR *src = dest - 1;
+    WCHAR* dest = m_pwszBuffer + lstrlenW(m_pwszBuffer) + 1;
+    WCHAR* stop = m_pwszBuffer + nIndex;
+    WCHAR* src = dest - 1;
     while (dest > stop)
         *dest-- = *src--;
 
@@ -1654,7 +1645,7 @@ bool CUniBuffer::RemoveChar(int nIndex)
     return true;
 }
 
-bool CUniBuffer::InsertString(int nIndex, const WCHAR *pStr, int nCount)
+bool CUniBuffer::InsertString(int nIndex, const WCHAR* pStr, int nCount)
 {
     if (nIndex > lstrlenW(m_pwszBuffer))
         return false;
@@ -1667,14 +1658,13 @@ bool CUniBuffer::InsertString(int nIndex, const WCHAR *pStr, int nCount)
         if (!SetBufferSize(lstrlenW(m_pwszBuffer) + nCount + 1))
             return false;
     }
-    MoveMemory(m_pwszBuffer + nIndex + nCount, m_pwszBuffer + nIndex,
-               sizeof(WCHAR) * (lstrlenW(m_pwszBuffer) - nIndex + 1));
+    MoveMemory(m_pwszBuffer + nIndex + nCount, m_pwszBuffer + nIndex, sizeof(WCHAR) * (lstrlenW(m_pwszBuffer) - nIndex + 1));
     CopyMemory(m_pwszBuffer + nIndex, pStr, nCount * sizeof(WCHAR));
     m_bAnalyseRequired = true;
     return true;
 }
 
-bool CUniBuffer::SetText(const char *text)
+bool CUniBuffer::SetText(const char* text)
 {
     if (lstrlenA(text) > 1024)
         return false;
@@ -1701,7 +1691,7 @@ bool CUniBuffer::SetText(LPCWSTR wszText)
     return false;
 }
 
-HRESULT CUniBuffer::CPtoX(int nCP, BOOL bTrail, int *pX)
+HRESULT CUniBuffer::CPtoX(int nCP, BOOL bTrail, int* pX)
 {
     *pX = 0;
     HRESULT hr = S_OK;
@@ -1712,7 +1702,7 @@ HRESULT CUniBuffer::CPtoX(int nCP, BOOL bTrail, int *pX)
     return hr;
 }
 
-HRESULT CUniBuffer::XtoCP(int nX, int *pCP, int *pnTrail)
+HRESULT CUniBuffer::XtoCP(int nX, int* pCP, int* pnTrail)
 {
     *pCP = 0;
     *pnTrail = FALSE;
@@ -1736,14 +1726,14 @@ HRESULT CUniBuffer::XtoCP(int nX, int *pCP, int *pnTrail)
     return hr;
 }
 
-void CUniBuffer::GetPriorItemPos(int nCP, int *pPrior)
+void CUniBuffer::GetPriorItemPos(int nCP, int* pPrior)
 {
     *pPrior = nCP;
     if (m_bAnalyseRequired)
         if (FAILED(Analyse()))
             return;
 
-    const SCRIPT_LOGATTR *pLogAttr = ScriptString_pLogAttr(m_Analysis);
+    const SCRIPT_LOGATTR* pLogAttr = ScriptString_pLogAttr(m_Analysis);
     if (!pLogAttr)
         return;
     if (!ScriptString_pcOutChars(m_Analysis))
@@ -1760,7 +1750,7 @@ void CUniBuffer::GetPriorItemPos(int nCP, int *pPrior)
     *pPrior = 0;
 }
 
-void CUniBuffer::GetNextItemPos(int nCP, int *pPrior)
+void CUniBuffer::GetNextItemPos(int nCP, int* pPrior)
 {
     *pPrior = nCP;
     HRESULT hr = S_OK;
@@ -1769,7 +1759,7 @@ void CUniBuffer::GetNextItemPos(int nCP, int *pPrior)
     if (FAILED(hr))
         return;
 
-    const SCRIPT_LOGATTR *pLogAttr = ScriptString_pLogAttr(m_Analysis);
+    const SCRIPT_LOGATTR* pLogAttr = ScriptString_pLogAttr(m_Analysis);
     if (!pLogAttr)
         return;
     if (!ScriptString_pcOutChars(m_Analysis))
@@ -1795,7 +1785,7 @@ void CUniBuffer::GetNextItemPos(int nCP, int *pPrior)
 
 // CDXUTEditBox
 
-CDXUTEditBox::CDXUTEditBox(CDXUTDialog *pDialog)
+CDXUTEditBox::CDXUTEditBox(CDXUTDialog* pDialog)
 {
     m_Type = DXUT_CONTROL_EDITBOX;
     m_pDialog = pDialog;
@@ -1869,7 +1859,7 @@ void CDXUTEditBox::SetText(LPCWSTR wszText, bool bSelected)
     m_nSelStart = bSelected ? 0 : m_nCaret;
 }
 
-void CDXUTEditBox::SetText(const char *text, bool selected)
+void CDXUTEditBox::SetText(const char* text, bool selected)
 {
     m_Buffer.SetText(text);
     m_nFirstVisible = 0;
@@ -1877,7 +1867,7 @@ void CDXUTEditBox::SetText(const char *text, bool selected)
     m_nSelStart = selected ? 0 : m_nCaret;
 }
 
-const char *CDXUTEditBox::GetText()
+const char* CDXUTEditBox::GetText()
 {
     return InputWideToAnsi(m_Buffer.GetBuffer());
 }
@@ -1927,7 +1917,7 @@ void CDXUTEditBox::CopyToClipboard()
         HGLOBAL hBlock = GlobalAlloc(GMEM_MOVEABLE, sizeof(WCHAR) * (m_Buffer.GetTextSize() + 1));
         if (hBlock)
         {
-            WCHAR *pwszText = (WCHAR *)GlobalLock(hBlock);
+            WCHAR* pwszText = (WCHAR*)GlobalLock(hBlock);
             if (pwszText)
             {
                 int nFirst = __min(m_nCaret, m_nSelStart);
@@ -1953,7 +1943,7 @@ void CDXUTEditBox::PasteFromClipboard()
         HANDLE handle = GetClipboardData(CF_UNICODETEXT);
         if (handle)
         {
-            WCHAR *pwszText = (WCHAR *)GlobalLock(handle);
+            WCHAR* pwszText = (WCHAR*)GlobalLock(handle);
             if (pwszText)
             {
                 if (m_Buffer.InsertString(m_nCaret, pwszText))
@@ -1974,92 +1964,92 @@ bool CDXUTEditBox::HandleKeyboard(UINT uMsg, WPARAM wParam, LPARAM lParam)
     bool bHandled = false;
     switch (uMsg)
     {
-    case WM_KEYDOWN:
-    {
-        switch (wParam)
+        case WM_KEYDOWN:
         {
-        case VK_TAB:
-            // the dialog cycles focus
-            break;
-
-        case VK_HOME:
-            PlaceCaret(0);
-            if (GetKeyState(VK_SHIFT) >= 0)
-                m_nSelStart = m_nCaret;
-            ResetCaretBlink();
-            bHandled = true;
-            break;
-
-        case VK_END:
-            PlaceCaret(m_Buffer.GetTextSize());
-            if (GetKeyState(VK_SHIFT) >= 0)
-                m_nSelStart = m_nCaret;
-            ResetCaretBlink();
-            bHandled = true;
-            break;
-
-        case VK_INSERT:
-            if (GetKeyState(VK_CONTROL) < 0)
-                CopyToClipboard();
-            else if (GetKeyState(VK_SHIFT) < 0)
-                PasteFromClipboard();
-            else
-                m_bInsertMode = !m_bInsertMode;
-            break;
-
-        case VK_DELETE:
-            if (m_nCaret != m_nSelStart)
+            switch (wParam)
             {
-                DeleteSelectionText();
-                m_pDialog->SendEvent(EVENT_EDITBOX_CHANGE, true, this);
-            }
-            else
-            {
-                if (m_Buffer.RemoveChar(m_nCaret))
-                    m_pDialog->SendEvent(EVENT_EDITBOX_CHANGE, true, this);
-            }
-            ResetCaretBlink();
-            bHandled = true;
-            break;
+                case VK_TAB:
+                    // the dialog cycles focus
+                    break;
 
-        case VK_LEFT:
-            if (GetKeyState(VK_CONTROL) < 0)
-            {
-                m_Buffer.GetPriorItemPos(m_nCaret, &m_nCaret);
-                PlaceCaret(m_nCaret);
+                case VK_HOME:
+                    PlaceCaret(0);
+                    if (GetKeyState(VK_SHIFT) >= 0)
+                        m_nSelStart = m_nCaret;
+                    ResetCaretBlink();
+                    bHandled = true;
+                    break;
+
+                case VK_END:
+                    PlaceCaret(m_Buffer.GetTextSize());
+                    if (GetKeyState(VK_SHIFT) >= 0)
+                        m_nSelStart = m_nCaret;
+                    ResetCaretBlink();
+                    bHandled = true;
+                    break;
+
+                case VK_INSERT:
+                    if (GetKeyState(VK_CONTROL) < 0)
+                        CopyToClipboard();
+                    else if (GetKeyState(VK_SHIFT) < 0)
+                        PasteFromClipboard();
+                    else
+                        m_bInsertMode = !m_bInsertMode;
+                    break;
+
+                case VK_DELETE:
+                    if (m_nCaret != m_nSelStart)
+                    {
+                        DeleteSelectionText();
+                        m_pDialog->SendEvent(EVENT_EDITBOX_CHANGE, true, this);
+                    }
+                    else
+                    {
+                        if (m_Buffer.RemoveChar(m_nCaret))
+                            m_pDialog->SendEvent(EVENT_EDITBOX_CHANGE, true, this);
+                    }
+                    ResetCaretBlink();
+                    bHandled = true;
+                    break;
+
+                case VK_LEFT:
+                    if (GetKeyState(VK_CONTROL) < 0)
+                    {
+                        m_Buffer.GetPriorItemPos(m_nCaret, &m_nCaret);
+                        PlaceCaret(m_nCaret);
+                    }
+                    else if (m_nCaret > 0)
+                        PlaceCaret(m_nCaret - 1);
+                    if (GetKeyState(VK_SHIFT) >= 0)
+                        m_nSelStart = m_nCaret;
+                    ResetCaretBlink();
+                    bHandled = true;
+                    break;
+
+                case VK_RIGHT:
+                    if (GetKeyState(VK_CONTROL) < 0)
+                    {
+                        m_Buffer.GetNextItemPos(m_nCaret, &m_nCaret);
+                        PlaceCaret(m_nCaret);
+                    }
+                    else if (m_nCaret < m_Buffer.GetTextSize())
+                        PlaceCaret(m_nCaret + 1);
+                    if (GetKeyState(VK_SHIFT) >= 0)
+                        m_nSelStart = m_nCaret;
+                    ResetCaretBlink();
+                    bHandled = true;
+                    break;
+
+                case VK_UP:
+                case VK_DOWN:
+                    // trapped so focus does not cycle
+                    bHandled = true;
+                    break;
+
+                default:
+                    bHandled = wParam != VK_ESCAPE;
             }
-            else if (m_nCaret > 0)
-                PlaceCaret(m_nCaret - 1);
-            if (GetKeyState(VK_SHIFT) >= 0)
-                m_nSelStart = m_nCaret;
-            ResetCaretBlink();
-            bHandled = true;
-            break;
-
-        case VK_RIGHT:
-            if (GetKeyState(VK_CONTROL) < 0)
-            {
-                m_Buffer.GetNextItemPos(m_nCaret, &m_nCaret);
-                PlaceCaret(m_nCaret);
-            }
-            else if (m_nCaret < m_Buffer.GetTextSize())
-                PlaceCaret(m_nCaret + 1);
-            if (GetKeyState(VK_SHIFT) >= 0)
-                m_nSelStart = m_nCaret;
-            ResetCaretBlink();
-            bHandled = true;
-            break;
-
-        case VK_UP:
-        case VK_DOWN:
-            // trapped so focus does not cycle
-            bHandled = true;
-            break;
-
-        default:
-            bHandled = wParam != VK_ESCAPE;
         }
-    }
     }
     return bHandled;
 }
@@ -2071,38 +2061,16 @@ bool CDXUTEditBox::HandleMouse(UINT uMsg, POINT pt, WPARAM wParam, LPARAM lParam
 
     switch (uMsg)
     {
-    case WM_LBUTTONDOWN:
-    case WM_LBUTTONDBLCLK:
-    {
-        if (!m_bHasFocus)
-            m_pDialog->RequestFocus(this);
-        if (!ContainsPoint(pt))
-            return false;
-
-        m_bMouseDrag = true;
-        DXUTSetCapture();
-        int nCP, nTrail, nX1st;
-        m_Buffer.CPtoX(m_nFirstVisible, FALSE, &nX1st);
-        if (SUCCEEDED(m_Buffer.XtoCP(pt.x - m_rcText.left + nX1st, &nCP, &nTrail)))
+        case WM_LBUTTONDOWN:
+        case WM_LBUTTONDBLCLK:
         {
-            if (nTrail && nCP < m_Buffer.GetTextSize())
-                PlaceCaret(nCP + 1);
-            else
-                PlaceCaret(nCP);
-            m_nSelStart = m_nCaret;
-            ResetCaretBlink();
-        }
-        return true;
-    }
+            if (!m_bHasFocus)
+                m_pDialog->RequestFocus(this);
+            if (!ContainsPoint(pt))
+                return false;
 
-    case WM_LBUTTONUP:
-        DXUTReleaseCapture();
-        m_bMouseDrag = false;
-        break;
-
-    case WM_MOUSEMOVE:
-        if (m_bMouseDrag)
-        {
+            m_bMouseDrag = true;
+            DXUTSetCapture();
             int nCP, nTrail, nX1st;
             m_Buffer.CPtoX(m_nFirstVisible, FALSE, &nX1st);
             if (SUCCEEDED(m_Buffer.XtoCP(pt.x - m_rcText.left + nX1st, &nCP, &nTrail)))
@@ -2111,9 +2079,31 @@ bool CDXUTEditBox::HandleMouse(UINT uMsg, POINT pt, WPARAM wParam, LPARAM lParam
                     PlaceCaret(nCP + 1);
                 else
                     PlaceCaret(nCP);
+                m_nSelStart = m_nCaret;
+                ResetCaretBlink();
             }
+            return true;
         }
-        break;
+
+        case WM_LBUTTONUP:
+            DXUTReleaseCapture();
+            m_bMouseDrag = false;
+            break;
+
+        case WM_MOUSEMOVE:
+            if (m_bMouseDrag)
+            {
+                int nCP, nTrail, nX1st;
+                m_Buffer.CPtoX(m_nFirstVisible, FALSE, &nX1st);
+                if (SUCCEEDED(m_Buffer.XtoCP(pt.x - m_rcText.left + nX1st, &nCP, &nTrail)))
+                {
+                    if (nTrail && nCP < m_Buffer.GetTextSize())
+                        PlaceCaret(nCP + 1);
+                    else
+                        PlaceCaret(nCP);
+                }
+            }
+            break;
     }
     return false;
 }
@@ -2147,82 +2137,82 @@ bool CDXUTEditBox::MsgProc(UINT message, WPARAM wparam, LPARAM lparam)
     WCHAR value = (WCHAR)wparam;
     switch (value)
     {
-    case VK_BACK:
-        if (m_nCaret != m_nSelStart)
-        {
-            DeleteSelectionText();
-            m_pDialog->SendEvent(EVENT_EDITBOX_CHANGE, true, this);
-        }
-        else if (m_nCaret > 0)
-        {
-            PlaceCaret(m_nCaret - 1);
-            m_nSelStart = m_nCaret;
-            m_Buffer.RemoveChar(m_nCaret);
-            m_pDialog->SendEvent(EVENT_EDITBOX_CHANGE, true, this);
-        }
-        ResetCaretBlink();
-        break;
-
-    case 3: // ctrl-c
-    case 24: // ctrl-x
-        CopyToClipboard();
-        if (value == 24)
-        {
-            DeleteSelectionText();
-            m_pDialog->SendEvent(EVENT_EDITBOX_CHANGE, true, this);
-        }
-        break;
-
-    case 22: // ctrl-v
-        PasteFromClipboard();
-        m_pDialog->SendEvent(EVENT_EDITBOX_CHANGE, true, this);
-        break;
-
-    case 1: // ctrl-a
-        if (m_nSelStart == m_nCaret)
-        {
-            m_nSelStart = 0;
-            PlaceCaret(m_Buffer.GetTextSize());
-        }
-        break;
-
-    default:
-    {
-        // other control characters
-        if (value >= 2 && value <= 29)
-            break;
-        if (m_nCaret != m_nSelStart)
-            DeleteSelectionText();
-        // samp caps the text at 128 bytes in the ansi code page
-        if (strlen(InputWideToAnsi(m_Buffer.GetBuffer())) >= 128)
-            break;
-        bool inserted;
-        if (!m_bInsertMode && m_nCaret < m_Buffer.GetTextSize())
-        {
-            if (value > 255)
+        case VK_BACK:
+            if (m_nCaret != m_nSelStart)
             {
-                m_Buffer[m_nCaret] = value;
-                inserted = true;
+                DeleteSelectionText();
+                m_pDialog->SendEvent(EVENT_EDITBOX_CHANGE, true, this);
+            }
+            else if (m_nCaret > 0)
+            {
+                PlaceCaret(m_nCaret - 1);
+                m_nSelStart = m_nCaret;
+                m_Buffer.RemoveChar(m_nCaret);
+                m_pDialog->SendEvent(EVENT_EDITBOX_CHANGE, true, this);
+            }
+            ResetCaretBlink();
+            break;
+
+        case 3:  // ctrl-c
+        case 24: // ctrl-x
+            CopyToClipboard();
+            if (value == 24)
+            {
+                DeleteSelectionText();
+                m_pDialog->SendEvent(EVENT_EDITBOX_CHANGE, true, this);
+            }
+            break;
+
+        case 22: // ctrl-v
+            PasteFromClipboard();
+            m_pDialog->SendEvent(EVENT_EDITBOX_CHANGE, true, this);
+            break;
+
+        case 1: // ctrl-a
+            if (m_nSelStart == m_nCaret)
+            {
+                m_nSelStart = 0;
+                PlaceCaret(m_Buffer.GetTextSize());
+            }
+            break;
+
+        default:
+        {
+            // other control characters
+            if (value >= 2 && value <= 29)
+                break;
+            if (m_nCaret != m_nSelStart)
+                DeleteSelectionText();
+            // samp caps the text at 128 bytes in the ansi code page
+            if (strlen(InputWideToAnsi(m_Buffer.GetBuffer())) >= 128)
+                break;
+            bool inserted;
+            if (!m_bInsertMode && m_nCaret < m_Buffer.GetTextSize())
+            {
+                if (value > 255)
+                {
+                    m_Buffer[m_nCaret] = value;
+                    inserted = true;
+                }
+                else
+                    inserted = m_Buffer.OverwriteAnsiChar(m_nCaret, (char)wparam);
             }
             else
-                inserted = m_Buffer.OverwriteAnsiChar(m_nCaret, (char)wparam);
+            {
+                if (value > 255)
+                    inserted = m_Buffer.InsertChar(m_nCaret, value);
+                else
+                    inserted = m_Buffer.InsertChar(m_nCaret, (char)wparam);
+            }
+            if (inserted)
+            {
+                PlaceCaret(m_nCaret + 1);
+                m_nSelStart = m_nCaret;
+            }
+            ResetCaretBlink();
+            m_pDialog->SendEvent(EVENT_EDITBOX_CHANGE, true, this);
+            break;
         }
-        else
-        {
-            if (value > 255)
-                inserted = m_Buffer.InsertChar(m_nCaret, value);
-            else
-                inserted = m_Buffer.InsertChar(m_nCaret, (char)wparam);
-        }
-        if (inserted)
-        {
-            PlaceCaret(m_nCaret + 1);
-            m_nSelStart = m_nCaret;
-        }
-        ResetCaretBlink();
-        m_pDialog->SendEvent(EVENT_EDITBOX_CHANGE, true, this);
-        break;
-    }
     }
     return true;
 }
@@ -2233,7 +2223,7 @@ void CDXUTEditBox::Render(float fElapsedTime)
         return;
 
     int selectionX = 0, caretX = 0;
-    CDXUTElement *element = m_Elements.GetAt(0);
+    CDXUTElement* element = m_Elements.GetAt(0);
     if (element)
     {
         m_Buffer.SetFontNode(m_pDialog->GetFont(element->iFont));
@@ -2272,7 +2262,7 @@ void CDXUTEditBox::Render(float fElapsedTime)
     }
 
     m_Elements.GetAt(0)->FontColor.Current = m_TextColor;
-    const WCHAR *text = m_Buffer.GetBuffer() + m_nFirstVisible;
+    const WCHAR* text = m_Buffer.GetBuffer() + m_nFirstVisible;
     if (m_nativeFlag126)
         text = InputMaskWideText(text);
     m_pDialog->DrawTextW(text, m_Elements.GetAt(0), &m_rcText, false, -1);
@@ -2291,8 +2281,7 @@ void CDXUTEditBox::Render(float fElapsedTime)
     // samp drops the caret blink, it is drawn every frame
     if (m_bVisible && m_bEnabled)
     {
-        RECT caret = {m_rcText.left - firstX + caretX - 1, m_rcText.top, m_rcText.left - firstX + caretX + 1,
-                      m_rcText.bottom};
+        RECT caret = {m_rcText.left - firstX + caretX - 1, m_rcText.top, m_rcText.left - firstX + caretX + 1, m_rcText.bottom};
         if (!m_bInsertMode)
         {
             int right;
@@ -2305,7 +2294,7 @@ void CDXUTEditBox::Render(float fElapsedTime)
 
 // CDXUTStaticDL / CDXUTButtonDL
 
-CDXUTStaticDL::CDXUTStaticDL(CDXUTDialog *parent) : CDXUTControl(nullptr)
+CDXUTStaticDL::CDXUTStaticDL(CDXUTDialog* parent) : CDXUTControl(nullptr)
 {
     m_pDialog = parent;
     m_Type = DXUT_CONTROL_STATIC;
@@ -2327,12 +2316,12 @@ void CDXUTStaticDL::Render(float elapsed)
     if (!m_bVisible)
         return;
     UINT state = m_bEnabled ? DXUT_STATE_NORMAL : DXUT_STATE_DISABLED;
-    CDXUTElement *element = m_Elements.GetAt(0);
+    CDXUTElement* element = m_Elements.GetAt(0);
     element->FontColor.Blend(state, elapsed, 0.7f);
     m_pDialog->DrawTextA(text, element, &m_rcBoundingBox, true, -1);
 }
 
-HRESULT CDXUTStaticDL::SetText(const char *value)
+HRESULT CDXUTStaticDL::SetText(const char* value)
 {
     if (!value)
     {
@@ -2343,7 +2332,7 @@ HRESULT CDXUTStaticDL::SetText(const char *value)
     return S_OK;
 }
 
-CDXUTButtonDL::CDXUTButtonDL(CDXUTDialog *parent) : CDXUTStaticDL(nullptr)
+CDXUTButtonDL::CDXUTButtonDL(CDXUTDialog* parent) : CDXUTStaticDL(nullptr)
 {
     m_pDialog = parent;
     m_Type = DXUT_CONTROL_BUTTON;
@@ -2441,7 +2430,7 @@ void CDXUTButtonDL::Render(float elapsed)
     else if (m_bHasFocus)
         state = DXUT_STATE_FOCUS;
 
-    CDXUTElement *element = m_Elements.GetAt(0);
+    CDXUTElement* element = m_Elements.GetAt(0);
     float rate = state == DXUT_STATE_PRESSED ? 0.0f : 0.8f;
     RECT rect = m_rcBoundingBox;
     OffsetRect(&rect, offsetX, offsetY);
@@ -2458,15 +2447,14 @@ void CDXUTButtonDL::Render(float elapsed)
     m_pDialog->DrawTextA(text, element, &rect, false, -1);
 }
 
-CDXUTButtonDL *CDXUTDialogDL::GetButton(CDXUTDialog *dialog, int id)
+CDXUTButtonDL* CDXUTDialogDL::GetButton(CDXUTDialog* dialog, int id)
 {
-    return (CDXUTButtonDL *)dialog->GetControl(id, DXUT_CONTROL_BUTTON);
+    return (CDXUTButtonDL*)dialog->GetControl(id, DXUT_CONTROL_BUTTON);
 }
 
-HRESULT CDXUTDialogDL::AddButton(CDXUTDialog *dialog, int id, const char *text, int x, int y, int width, int height,
-                                 UINT hotkey, bool isDefault, CDXUTButtonDL **created)
+HRESULT CDXUTDialogDL::AddButton(CDXUTDialog* dialog, int id, const char* text, int x, int y, int width, int height, UINT hotkey, bool isDefault, CDXUTButtonDL** created)
 {
-    CDXUTButtonDL *button = new CDXUTButtonDL(dialog);
+    CDXUTButtonDL* button = new CDXUTButtonDL(dialog);
     if (created)
         *created = button;
     HRESULT result = dialog->AddControl(button);
@@ -2483,7 +2471,7 @@ HRESULT CDXUTDialogDL::AddButton(CDXUTDialog *dialog, int id, const char *text, 
 
 // CDXUTListBoxDL
 
-CDXUTListBoxDL::CDXUTListBoxDL(CDXUTDialog *parent) : CDXUTControl(nullptr), scrollBar(parent)
+CDXUTListBoxDL::CDXUTListBoxDL(CDXUTDialog* parent) : CDXUTControl(nullptr), scrollBar(parent)
 {
     m_pDialog = parent;
     style = 0;
@@ -2516,15 +2504,15 @@ bool CDXUTListBoxDL::HandleKeyboard(UINT message, WPARAM key, LPARAM lparam)
         return false;
     switch (key)
     {
-    case VK_UP:
-    case VK_DOWN:
-    case VK_NEXT:
-    case VK_PRIOR:
-    case VK_HOME:
-    case VK_END:
-        break;
-    default:
-        return false;
+        case VK_UP:
+        case VK_DOWN:
+        case VK_NEXT:
+        case VK_PRIOR:
+        case VK_HOME:
+        case VK_END:
+            break;
+        default:
+            return false;
     }
     int count = items.GetSize();
     if (!count)
@@ -2532,24 +2520,24 @@ bool CDXUTListBoxDL::HandleKeyboard(UINT message, WPARAM key, LPARAM lparam)
     int old = selected;
     switch (key)
     {
-    case VK_UP:
-        --selected;
-        break;
-    case VK_DOWN:
-        ++selected;
-        break;
-    case VK_NEXT:
-        selected += scrollBar.m_nPageSize - 1;
-        break;
-    case VK_PRIOR:
-        selected -= scrollBar.m_nPageSize - 1;
-        break;
-    case VK_HOME:
-        selected = 0;
-        break;
-    case VK_END:
-        selected = count - 1;
-        break;
+        case VK_UP:
+            --selected;
+            break;
+        case VK_DOWN:
+            ++selected;
+            break;
+        case VK_NEXT:
+            selected += scrollBar.m_nPageSize - 1;
+            break;
+        case VK_PRIOR:
+            selected -= scrollBar.m_nPageSize - 1;
+            break;
+        case VK_HOME:
+            selected = 0;
+            break;
+        case VK_END:
+            selected = count - 1;
+            break;
     }
     if (selected < 0)
         selected = 0;
@@ -2597,126 +2585,124 @@ bool CDXUTListBoxDL::HandleMouse(UINT message, POINT point, WPARAM keys, LPARAM 
         return true;
     switch (message)
     {
-    case WM_LBUTTONDOWN:
-    case WM_LBUTTONDBLCLK:
-        if (items.GetSize() > 0 && PtInRect(&selectionRect, point))
-        {
-            int clicked = textHeight ? scrollBar.m_nPosition + (point.y - textRect.top) / textHeight : -1;
-            if (clicked < scrollBar.m_nPosition || clicked >= items.GetSize() ||
-                clicked >= scrollBar.m_nPosition + scrollBar.m_nPageSize)
-                return true;
-            DXUTSetCapture();
-            if (message == WM_LBUTTONDBLCLK)
+        case WM_LBUTTONDOWN:
+        case WM_LBUTTONDBLCLK:
+            if (items.GetSize() > 0 && PtInRect(&selectionRect, point))
             {
-                m_pDialog->SendEvent(EVENT_LISTBOX_ITEM_DBLCLK, true, this);
+                int clicked = textHeight ? scrollBar.m_nPosition + (point.y - textRect.top) / textHeight : -1;
+                if (clicked < scrollBar.m_nPosition || clicked >= items.GetSize() || clicked >= scrollBar.m_nPosition + scrollBar.m_nPageSize)
+                    return true;
+                DXUTSetCapture();
+                if (message == WM_LBUTTONDBLCLK)
+                {
+                    m_pDialog->SendEvent(EVENT_LISTBOX_ITEM_DBLCLK, true, this);
+                    return true;
+                }
+                selected = clicked;
+                if (!(keys & MK_SHIFT))
+                    selectionStart = clicked;
+                if (style & 1)
+                {
+                    DXUTListBoxItemDL* item = items[clicked];
+                    int modifiers = keys & (MK_SHIFT | MK_CONTROL);
+                    if (modifiers == MK_CONTROL)
+                        item->selected = !item->selected;
+                    else if (modifiers == MK_SHIFT)
+                    {
+                        int first = selectionStart, last = clicked;
+                        if (first > last)
+                        {
+                            int swap = first;
+                            first = last;
+                            last = swap;
+                        }
+                        for (int i = 0; i < first; ++i)
+                            items[i]->selected = false;
+                        for (int i = last + 1; i < items.GetSize(); ++i)
+                            items[i]->selected = false;
+                        for (int i = first; i <= last; ++i)
+                            items[i]->selected = true;
+                    }
+                    else if (modifiers == (MK_SHIFT | MK_CONTROL))
+                    {
+                        int first = selectionStart, last = clicked;
+                        if (first > last)
+                        {
+                            int swap = first;
+                            first = last;
+                            last = swap;
+                        }
+                        bool state = items[selectionStart]->selected;
+                        for (int i = first + 1; i < last; ++i)
+                            items[i]->selected = state;
+                        item->selected = true;
+                        selected = selectionStart;
+                    }
+                    else
+                    {
+                        for (int i = 0; i < items.GetSize(); ++i)
+                            items[i]->selected = false;
+                        item->selected = true;
+                    }
+                }
+                m_pDialog->SendEvent(EVENT_LISTBOX_SELECTION, true, this);
                 return true;
             }
-            selected = clicked;
-            if (!(keys & MK_SHIFT))
-                selectionStart = clicked;
-            if (style & 1)
+            break;
+
+        case WM_LBUTTONUP:
+            DXUTReleaseCapture();
+            drag = false;
+            if (selected < items.GetSize() && selected != -1)
             {
-                DXUTListBoxItemDL *item = items[clicked];
-                int modifiers = keys & (MK_SHIFT | MK_CONTROL);
-                if (modifiers == MK_CONTROL)
-                    item->selected = !item->selected;
-                else if (modifiers == MK_SHIFT)
+                int first = selectionStart, last = selected;
+                if (first > last)
                 {
-                    int first = selectionStart, last = clicked;
-                    if (first > last)
-                    {
-                        int swap = first;
-                        first = last;
-                        last = swap;
-                    }
-                    for (int i = 0; i < first; ++i)
-                        items[i]->selected = false;
-                    for (int i = last + 1; i < items.GetSize(); ++i)
-                        items[i]->selected = false;
-                    for (int i = first; i <= last; ++i)
-                        items[i]->selected = true;
+                    int swap = first;
+                    first = last;
+                    last = swap;
                 }
-                else if (modifiers == (MK_SHIFT | MK_CONTROL))
+                for (int i = first + 1; i < last; ++i)
+                    items[i]->selected = items[selectionStart]->selected;
+                items[selected]->selected = items[selectionStart]->selected;
+                if (selectionStart != selected)
+                    m_pDialog->SendEvent(EVENT_LISTBOX_SELECTION, true, this);
+            }
+            break;
+
+        case WM_MOUSEMOVE:
+            if (drag)
+            {
+                int item = textHeight ? scrollBar.m_nPosition + (point.y - textRect.top) / textHeight : -1;
+                if (item >= scrollBar.m_nPosition && item < items.GetSize() && item < scrollBar.m_nPosition + scrollBar.m_nPageSize)
+                    selected = item;
+                else if (item < scrollBar.m_nPosition)
                 {
-                    int first = selectionStart, last = clicked;
-                    if (first > last)
-                    {
-                        int swap = first;
-                        first = last;
-                        last = swap;
-                    }
-                    bool state = items[selectionStart]->selected;
-                    for (int i = first + 1; i < last; ++i)
-                        items[i]->selected = state;
-                    item->selected = true;
-                    selected = selectionStart;
+                    scrollBar.Scroll(-1);
+                    selected = scrollBar.m_nPosition;
+                }
+                else if (item >= scrollBar.m_nPosition + scrollBar.m_nPageSize)
+                {
+                    scrollBar.Scroll(1);
+                    int last = scrollBar.m_nPosition + scrollBar.m_nPageSize;
+                    if (items.GetSize() < last)
+                        last = items.GetSize();
+                    selected = last - 1;
                 }
                 else
-                {
-                    for (int i = 0; i < items.GetSize(); ++i)
-                        items[i]->selected = false;
-                    item->selected = true;
-                }
+                    break;
+                m_pDialog->SendEvent(EVENT_LISTBOX_SELECTION, true, this);
             }
-            m_pDialog->SendEvent(EVENT_LISTBOX_SELECTION, true, this);
+            break;
+
+        case WM_MOUSEWHEEL:
+        {
+            UINT lines = 3;
+            SystemParametersInfoA(SPI_GETWHEELSCROLLLINES, 0, &lines, 0);
+            int amount = (short)HIWORD(keys) / WHEEL_DELTA * lines;
+            scrollBar.Scroll(-amount);
             return true;
         }
-        break;
-
-    case WM_LBUTTONUP:
-        DXUTReleaseCapture();
-        drag = false;
-        if (selected < items.GetSize() && selected != -1)
-        {
-            int first = selectionStart, last = selected;
-            if (first > last)
-            {
-                int swap = first;
-                first = last;
-                last = swap;
-            }
-            for (int i = first + 1; i < last; ++i)
-                items[i]->selected = items[selectionStart]->selected;
-            items[selected]->selected = items[selectionStart]->selected;
-            if (selectionStart != selected)
-                m_pDialog->SendEvent(EVENT_LISTBOX_SELECTION, true, this);
-        }
-        break;
-
-    case WM_MOUSEMOVE:
-        if (drag)
-        {
-            int item = textHeight ? scrollBar.m_nPosition + (point.y - textRect.top) / textHeight : -1;
-            if (item >= scrollBar.m_nPosition && item < items.GetSize() &&
-                item < scrollBar.m_nPosition + scrollBar.m_nPageSize)
-                selected = item;
-            else if (item < scrollBar.m_nPosition)
-            {
-                scrollBar.Scroll(-1);
-                selected = scrollBar.m_nPosition;
-            }
-            else if (item >= scrollBar.m_nPosition + scrollBar.m_nPageSize)
-            {
-                scrollBar.Scroll(1);
-                int last = scrollBar.m_nPosition + scrollBar.m_nPageSize;
-                if (items.GetSize() < last)
-                    last = items.GetSize();
-                selected = last - 1;
-            }
-            else
-                break;
-            m_pDialog->SendEvent(EVENT_LISTBOX_SELECTION, true, this);
-        }
-        break;
-
-    case WM_MOUSEWHEEL:
-    {
-        UINT lines = 3;
-        SystemParametersInfoA(SPI_GETWHEELSCROLLLINES, 0, &lines, 0);
-        int amount = (short)HIWORD(keys) / WHEEL_DELTA * lines;
-        scrollBar.Scroll(-amount);
-        return true;
-    }
     }
     return false;
 }
@@ -2725,10 +2711,10 @@ void CDXUTListBoxDL::Render(float elapsed)
 {
     if (!m_bVisible)
         return;
-    CDXUTElement *normal = m_Elements.GetAt(0);
+    CDXUTElement* normal = m_Elements.GetAt(0);
     normal->TextureColor.Blend(DXUT_STATE_NORMAL, elapsed, 0.7f);
     normal->FontColor.Blend(DXUT_STATE_NORMAL, elapsed, 0.7f);
-    CDXUTElement *selection = m_Elements.GetAt(1);
+    CDXUTElement* selection = m_Elements.GetAt(1);
     selection->TextureColor.Blend(DXUT_STATE_NORMAL, elapsed, 0.7f);
     selection->FontColor.Blend(DXUT_STATE_NORMAL, elapsed, 0.7f);
     m_pDialog->DrawSprite(normal, &m_rcBoundingBox);
@@ -2746,8 +2732,7 @@ void CDXUTListBoxDL::Render(float elapsed)
         // samp sizes the page once per process from the first list drawn
         if (!g_dxutListScrollInitialized)
         {
-            scrollBar.m_nPageSize =
-                textHeight ? (textRect.bottom - textRect.top) / textHeight : textRect.bottom - textRect.top;
+            scrollBar.m_nPageSize = textHeight ? (textRect.bottom - textRect.top) / textHeight : textRect.bottom - textRect.top;
             scrollBar.Cap();
             scrollBar.UpdateThumbRect();
             g_dxutListScrollInitialized = true;
@@ -2757,7 +2742,7 @@ void CDXUTListBoxDL::Render(float elapsed)
         {
             if (text.bottom > textRect.bottom)
                 break;
-            DXUTListBoxItemDL *item = items[i];
+            DXUTListBoxItemDL* item = items[i];
             bool selectedStyle = false;
             if (!(style & 1) && i == selected)
                 selectedStyle = true;
@@ -2768,7 +2753,7 @@ void CDXUTListBoxDL::Render(float elapsed)
                 else if (item->selected)
                     selectedStyle = true;
             }
-            CDXUTElement *element = normal;
+            CDXUTElement* element = normal;
             if (!item->flag && selectedStyle)
             {
                 highlight.top = text.top;
@@ -2822,7 +2807,7 @@ void CDXUTListBoxDL::UpdateRects()
     InflateRect(&textRect, -margin, 0);
     scrollBar.SetLocation(m_rcBoundingBox.right - scrollBarWidth, m_rcBoundingBox.top);
     scrollBar.SetSize(scrollBarWidth, m_height);
-    DXUTFontNode *font = m_pDialog->GetFont(GetElement(0)->iFont);
+    DXUTFontNode* font = m_pDialog->GetFont(GetElement(0)->iFont);
     if (font && font->nHeight)
     {
         scrollBar.m_nPageSize = (textRect.bottom - textRect.top) / font->nHeight;
@@ -2832,9 +2817,9 @@ void CDXUTListBoxDL::UpdateRects()
     }
 }
 
-HRESULT CDXUTListBoxDL::AddItem(const char *value, void *data, int row)
+HRESULT CDXUTListBoxDL::AddItem(const char* value, void* data, int row)
 {
-    DXUTListBoxItemDL *item = new DXUTListBoxItemDL;
+    DXUTListBoxItemDL* item = new DXUTListBoxItemDL;
     StringCchCopyA(item->text, 256, value);
     item->data = data;
     SetRect(&item->activeRect, 0, 0, 0, 0);
@@ -2852,7 +2837,7 @@ HRESULT CDXUTListBoxDL::AddItem(const char *value, void *data, int row)
     return result;
 }
 
-void CDXUTListBoxDL::SetSubItemText(int row, int column, const char *value)
+void CDXUTListBoxDL::SetSubItemText(int row, int column, const char* value)
 {
     if (row < 0 || row >= items.GetSize() || column < 0 || column >= columnCount)
         return;
@@ -2860,7 +2845,7 @@ void CDXUTListBoxDL::SetSubItemText(int row, int column, const char *value)
     strncpy_s(items[row]->subitems[column], value, 128);
 }
 
-DXUTListBoxItemDL *CDXUTListBoxDL::GetItem(int row)
+DXUTListBoxItemDL* CDXUTListBoxDL::GetItem(int row)
 {
     if (row < 0 || row >= items.GetSize())
         return nullptr;
@@ -2927,7 +2912,7 @@ int CDXUTListBoxDL::GetSelectedIndex(int previous)
 
 char g_inputAnsiText[2049];
 
-const char *InputWideToAnsi(const wchar_t *text)
+const char* InputWideToAnsi(const wchar_t* text)
 {
     memset(g_inputAnsiText, 0, 2048);
     int length = WideCharToMultiByte(CP_ACP, 0, text, (int)wcslen(text), nullptr, 0, nullptr, nullptr);
@@ -2939,7 +2924,7 @@ const char *InputWideToAnsi(const wchar_t *text)
     return g_inputAnsiText;
 }
 
-void InputBufferAnsiToWide(const char *text, wchar_t *output, int capacity)
+void InputBufferAnsiToWide(const char* text, wchar_t* output, int capacity)
 {
     memset(output, 0, capacity * sizeof(wchar_t));
     int length = MultiByteToWideChar(CP_ACP, 0, text, (int)strlen(text), nullptr, 0);
@@ -2949,7 +2934,7 @@ void InputBufferAnsiToWide(const char *text, wchar_t *output, int capacity)
 
 wchar_t g_inputMaskedText[256];
 
-const wchar_t *InputMaskWideText(const wchar_t *text)
+const wchar_t* InputMaskWideText(const wchar_t* text)
 {
     memset(g_inputMaskedText, 0, 511);
     int length = (int)wcslen(text);

@@ -1,11 +1,11 @@
 // PC's bank loader: what Android splits between AEBankLoader.cpp and AEMP3BankLoader.cpp; the class names are Android's
-#include <string.h>
-
-#include "AEMP3BankLoader.h"
-#include "AEAudioUtility.h"
 #include "../Core/FileMgr.h"
-#include "../RwStuff/MemoryMgr.h"
 #include "../IOP/cdstream/CdStream.h"
+#include "../RwStuff/MemoryMgr.h"
+#include "AEAudioUtility.h"
+#include "AEMP3BankLoader.h"
+
+#include <string.h>
 
 CAEBankLoader::CAEBankLoader()
 {
@@ -70,7 +70,7 @@ Bool8 CAEBankLoader::LoadBankLookupFile()
     m_nBankCount = dwFileSize / sizeof(tBankLookup);
     m_pBankLookupData = new tBankLookup[m_nBankCount];
 
-    dwBytesRead = CFileMgr::Read(hFile, (char *)m_pBankLookupData, dwFileSize);
+    dwBytesRead = CFileMgr::Read(hFile, (char*)m_pBankLookupData, dwFileSize);
 
     if (dwFileSize != dwBytesRead)
     {
@@ -105,7 +105,7 @@ Bool8 CAEBankLoader::LoadSFXPakLookupFile()
     m_nSfxPakCount = dwFileSize / sizeof(tSfxPackFile);
     m_pSfxPakLookupData = new tSfxPackFile[m_nSfxPakCount];
 
-    dwBytesRead = CFileMgr::Read(hFile, (char *)m_pSfxPakLookupData, dwFileSize);
+    dwBytesRead = CFileMgr::Read(hFile, (char*)m_pSfxPakLookupData, dwFileSize);
 
     CFileMgr::CloseFile(hFile);
 
@@ -131,7 +131,7 @@ Bool8 CAEBankLoader::LoadSFXPakLookupFile()
     return true;
 }
 
-char *CAEBankLoader::GetBankSlotBuffer(UInt16 BankSlotID, UInt32 *pNumBytes)
+char* CAEBankLoader::GetBankSlotBuffer(UInt16 BankSlotID, UInt32* pNumBytes)
 {
     if (!m_bInitialised)
         return NULL;
@@ -163,55 +163,27 @@ void CAEBankLoader::readAudioStreams()
     for (int Age = 0; Age < 50; Age++)
     {
         int i = (field_668 + Age) % 50;
-        tBankRequest *pRequest = &field_24[i];
+        tBankRequest* pRequest = &field_24[i];
 #else
     for (int i = 0; i < 50; i++)
     {
-        tBankRequest *pRequest = &field_24[i];
+        tBankRequest* pRequest = &field_24[i];
 #endif
 
         switch (pRequest->Status)
         {
-        case 3:
+            case 3:
 #if defined(GTA_FIXES)
-            if (ChannelStatus == 0 && pRequest->Sound != -1)
+                if (ChannelStatus == 0 && pRequest->Sound != -1)
 #else
-            if (CdStreamGetStatus(field_66a) == 0 && pRequest->Sound != -1)
+                if (CdStreamGetStatus(field_66a) == 0 && pRequest->Sound != -1)
 #endif
-            {
-                memcpy(pRequest->pBankSlot->SRAMAddress + field_1c, pRequest->pData, pRequest->NumBytes);
-                m_pBankSlotData[pRequest->BankSlot].Bank = pRequest->Bank;
-                m_pBankSlotData[pRequest->BankSlot].Sounds[pRequest->Sound].BankOffset = 0;
-                m_pBankSlotData[pRequest->BankSlot].Sounds[(pRequest->Sound + 1) % SFX_BANK_MAX_SOUNDS].BankOffset =
-                    pRequest->NumBytes;
-                field_66c[pRequest->BankSlot] = pRequest->Sound;
-                CMemoryMgr::Free(pRequest->pBuffer);
-                pRequest->Bank = -1;
-                pRequest->BankSlot = -1;
-                pRequest->Sound = -1;
-                pRequest->pBuffer = NULL;
-                pRequest->Status = 0;
-                field_666--;
-                if (field_664 == i)
-                    field_664 = (field_664 + 1) % 50;
-            }
-            break;
-        case 2:
-#if defined(GTA_FIXES)
-            if (ChannelStatus == 0)
-#else
-            if (CdStreamGetStatus(field_66a) == 0)
-#endif
-            {
-                if (pRequest->Sound == -1)
                 {
-                    memcpy(pRequest->pBankSlot->SRAMAddress + field_1c, pRequest->pData + sizeof(tBankHeader),
-                           pRequest->NumBytes);
-                    memcpy(m_pBankSlotData[pRequest->BankSlot].Sounds, ((tBankHeader *)pRequest->pData)->Sounds,
-                           sizeof(tSound) * SFX_BANK_MAX_SOUNDS);
+                    memcpy(pRequest->pBankSlot->SRAMAddress + field_1c, pRequest->pData, pRequest->NumBytes);
                     m_pBankSlotData[pRequest->BankSlot].Bank = pRequest->Bank;
-                    m_pBankSlotData[pRequest->BankSlot].NumSounds = ((tBankHeader *)pRequest->pData)->NumSounds;
-                    field_66c[pRequest->BankSlot] = -1;
+                    m_pBankSlotData[pRequest->BankSlot].Sounds[pRequest->Sound].BankOffset = 0;
+                    m_pBankSlotData[pRequest->BankSlot].Sounds[(pRequest->Sound + 1) % SFX_BANK_MAX_SOUNDS].BankOffset = pRequest->NumBytes;
+                    field_66c[pRequest->BankSlot] = pRequest->Sound;
                     CMemoryMgr::Free(pRequest->pBuffer);
                     pRequest->Bank = -1;
                     pRequest->BankSlot = -1;
@@ -219,76 +191,98 @@ void CAEBankLoader::readAudioStreams()
                     pRequest->pBuffer = NULL;
                     pRequest->Status = 0;
                     field_666--;
+                    if (field_664 == i)
+                        field_664 = (field_664 + 1) % 50;
                 }
-                else
+                break;
+            case 2:
+#if defined(GTA_FIXES)
+                if (ChannelStatus == 0)
+#else
+                if (CdStreamGetStatus(field_66a) == 0)
+#endif
                 {
-                    memcpy(m_pBankSlotData[pRequest->BankSlot].Sounds, ((tBankHeader *)pRequest->pData)->Sounds,
-                           sizeof(tSound) * SFX_BANK_MAX_SOUNDS);
-                    m_pBankSlotData[pRequest->BankSlot].Bank = -1;
-                    m_pBankSlotData[pRequest->BankSlot].NumSounds = -1;
-                    field_66c[pRequest->BankSlot] = -1;
-
-                    tBankHeader *pHeader = (tBankHeader *)pRequest->pData;
-                    tSound *pSound;
-
-                    if (pRequest->Sound < pHeader->NumSounds - 1)
+                    if (pRequest->Sound == -1)
                     {
-                        pSound = &pHeader->Sounds[pRequest->Sound];
-                        pRequest->NumBytes = pHeader->Sounds[pRequest->Sound + 1].BankOffset - pSound->BankOffset;
+                        memcpy(pRequest->pBankSlot->SRAMAddress + field_1c, pRequest->pData + sizeof(tBankHeader), pRequest->NumBytes);
+                        memcpy(m_pBankSlotData[pRequest->BankSlot].Sounds, ((tBankHeader*)pRequest->pData)->Sounds, sizeof(tSound) * SFX_BANK_MAX_SOUNDS);
+                        m_pBankSlotData[pRequest->BankSlot].Bank = pRequest->Bank;
+                        m_pBankSlotData[pRequest->BankSlot].NumSounds = ((tBankHeader*)pRequest->pData)->NumSounds;
+                        field_66c[pRequest->BankSlot] = -1;
+                        CMemoryMgr::Free(pRequest->pBuffer);
+                        pRequest->Bank = -1;
+                        pRequest->BankSlot = -1;
+                        pRequest->Sound = -1;
+                        pRequest->pBuffer = NULL;
+                        pRequest->Status = 0;
+                        field_666--;
                     }
                     else
                     {
-                        pSound = &pHeader->Sounds[pRequest->Sound];
-                        pRequest->NumBytes = m_pBankLookupData[pRequest->Bank].NumBytes - pSound->BankOffset;
-                    }
+                        memcpy(m_pBankSlotData[pRequest->BankSlot].Sounds, ((tBankHeader*)pRequest->pData)->Sounds, sizeof(tSound) * SFX_BANK_MAX_SOUNDS);
+                        m_pBankSlotData[pRequest->BankSlot].Bank = -1;
+                        m_pBankSlotData[pRequest->BankSlot].NumSounds = -1;
+                        field_66c[pRequest->BankSlot] = -1;
 
-                    UInt32 NumSectors = (pRequest->NumBytes >> 11) + 2;
-                    pRequest->Offset += pSound->BankOffset + sizeof(tBankHeader);
+                        tBankHeader* pHeader = (tBankHeader*)pRequest->pData;
+                        tSound* pSound;
+
+                        if (pRequest->Sound < pHeader->NumSounds - 1)
+                        {
+                            pSound = &pHeader->Sounds[pRequest->Sound];
+                            pRequest->NumBytes = pHeader->Sounds[pRequest->Sound + 1].BankOffset - pSound->BankOffset;
+                        }
+                        else
+                        {
+                            pSound = &pHeader->Sounds[pRequest->Sound];
+                            pRequest->NumBytes = m_pBankLookupData[pRequest->Bank].NumBytes - pSound->BankOffset;
+                        }
+
+                        UInt32 NumSectors = (pRequest->NumBytes >> 11) + 2;
+                        pRequest->Offset += pSound->BankOffset + sizeof(tBankHeader);
+                        UInt32 Sector = pRequest->Offset >> 11;
+
+                        CMemoryMgr::Free(pRequest->pBuffer);
+                        pRequest->pBuffer = CMemoryMgr::Malloc(NumSectors << 11, 0);
+                        pRequest->pData = (char*)pRequest->pBuffer + (pRequest->Offset - (Sector << 11));
+                        CdStreamRead(field_66a, pRequest->pBuffer, field_20[pRequest->PackFile] | (Sector & 0xffffff), NumSectors);
+                        pRequest->Status = 3;
+#if defined(GTA_FIXES)
+                        ChannelStatus = CDSTREAM_STATUS_READING;
+#endif
+                    }
+                }
+                break;
+            case 1:
+#if defined(GTA_FIXES)
+                if (ChannelStatus == 0)
+#else
+                if (CdStreamGetStatus(field_66a) == 0)
+#endif
+                {
+                    UInt32 NumSectors;
+
+                    if (pRequest->Sound == -1)
+                        NumSectors = ((pRequest->NumBytes + sizeof(tBankHeader)) >> 11) + 2;
+                    else
+                        NumSectors = 4;
+
                     UInt32 Sector = pRequest->Offset >> 11;
 
-                    CMemoryMgr::Free(pRequest->pBuffer);
                     pRequest->pBuffer = CMemoryMgr::Malloc(NumSectors << 11, 0);
-                    pRequest->pData = (char *)pRequest->pBuffer + (pRequest->Offset - (Sector << 11));
-                    CdStreamRead(field_66a, pRequest->pBuffer, field_20[pRequest->PackFile] | (Sector & 0xffffff),
-                                 NumSectors);
-                    pRequest->Status = 3;
+                    pRequest->pData = (char*)pRequest->pBuffer + (pRequest->Offset - (Sector << 11));
+                    CdStreamRead(field_66a, pRequest->pBuffer, field_20[pRequest->PackFile] | (Sector & 0xffffff), NumSectors);
+                    pRequest->Status = 2;
 #if defined(GTA_FIXES)
                     ChannelStatus = CDSTREAM_STATUS_READING;
 #endif
                 }
-            }
-            break;
-        case 1:
-#if defined(GTA_FIXES)
-            if (ChannelStatus == 0)
-#else
-            if (CdStreamGetStatus(field_66a) == 0)
-#endif
-            {
-                UInt32 NumSectors;
-
-                if (pRequest->Sound == -1)
-                    NumSectors = ((pRequest->NumBytes + sizeof(tBankHeader)) >> 11) + 2;
-                else
-                    NumSectors = 4;
-
-                UInt32 Sector = pRequest->Offset >> 11;
-
-                pRequest->pBuffer = CMemoryMgr::Malloc(NumSectors << 11, 0);
-                pRequest->pData = (char *)pRequest->pBuffer + (pRequest->Offset - (Sector << 11));
-                CdStreamRead(field_66a, pRequest->pBuffer, field_20[pRequest->PackFile] | (Sector & 0xffffff),
-                             NumSectors);
-                pRequest->Status = 2;
-#if defined(GTA_FIXES)
-                ChannelStatus = CDSTREAM_STATUS_READING;
-#endif
-            }
-            break;
+                break;
         }
     }
 }
 
-tBankLookup *CAEBankLoader::GetBankLookup(UInt16 BankID)
+tBankLookup* CAEBankLoader::GetBankLookup(UInt16 BankID)
 {
     if (!m_bInitialised)
         return NULL;
@@ -323,25 +317,21 @@ bool CAEMP3BankLoader::GetSoundBankLoadingStatus(UInt16 BankID, Int16 BankSlotID
     return IsSoundBankLoaded(BankID, BankSlotID);
 }
 
-void *CAEMP3BankLoader::GetSoundBuffer(UInt16 SoundID, Int16 BankSlotID, UInt32 *pNumBytes, UInt16 *pFrequency)
+void* CAEMP3BankLoader::GetSoundBuffer(UInt16 SoundID, Int16 BankSlotID, UInt32* pNumBytes, UInt16* pFrequency)
 {
     if (!m_bInitialised)
         return NULL;
 
     short Bank = m_pBankSlotData[BankSlotID].Bank;
 
-    if (Bank == -1 ||
-        (m_pBankSlotData[BankSlotID].NumSounds != -1 && m_pBankSlotData[BankSlotID].NumSounds <= SoundID) ||
+    if (Bank == -1 || (m_pBankSlotData[BankSlotID].NumSounds != -1 && m_pBankSlotData[BankSlotID].NumSounds <= SoundID) ||
         (m_pBankSlotData[BankSlotID].NumSounds == -1 && field_66c[BankSlotID] != SoundID))
         return NULL;
 
-    if ((SoundID < SFX_BANK_MAX_SOUNDS && m_pBankSlotData[BankSlotID].NumSounds == -1) ||
-        SoundID < m_pBankSlotData[BankSlotID].NumSounds - 1)
-        *pNumBytes = m_pBankSlotData[BankSlotID].Sounds[(SoundID + 1) % SFX_BANK_MAX_SOUNDS].BankOffset -
-                     m_pBankSlotData[BankSlotID].Sounds[SoundID].BankOffset;
+    if ((SoundID < SFX_BANK_MAX_SOUNDS && m_pBankSlotData[BankSlotID].NumSounds == -1) || SoundID < m_pBankSlotData[BankSlotID].NumSounds - 1)
+        *pNumBytes = m_pBankSlotData[BankSlotID].Sounds[(SoundID + 1) % SFX_BANK_MAX_SOUNDS].BankOffset - m_pBankSlotData[BankSlotID].Sounds[SoundID].BankOffset;
     else
-        *pNumBytes = m_pBankLookupData[m_pBankSlotData[BankSlotID].Bank].NumBytes -
-                     m_pBankSlotData[BankSlotID].Sounds[SoundID].BankOffset;
+        *pNumBytes = m_pBankLookupData[m_pBankSlotData[BankSlotID].Bank].NumBytes - m_pBankSlotData[BankSlotID].Sounds[SoundID].BankOffset;
 
     *pFrequency = m_pBankSlotData[BankSlotID].Sounds[SoundID].Frequency;
 
@@ -372,7 +362,7 @@ UInt8 CAEMP3BankLoader::GetSoundLoadingStatus(UInt16 BankID, UInt16 SoundID, Int
     return 0;
 }
 
-void CAEBankLoader::UpdateVirtualChannels(tVirtualChannelSettings *pSettings, Int16 *pSoundLengths, Int16 *pLoopTimes)
+void CAEBankLoader::UpdateVirtualChannels(tVirtualChannelSettings* pSettings, Int16* pSoundLengths, Int16* pLoopTimes)
 {
     // a dead debug block, folded away with no code
     bool bDebug = false;
@@ -452,13 +442,10 @@ void CAEBankLoader::UpdateVirtualChannels(tVirtualChannelSettings *pSettings, In
                             SoundBytes = m_pBankLookupData[Bank].NumBytes - m_pBankSlotData[curBankSlot].Sounds[curSound].BankOffset;
                         else
                             SoundBytes = m_pBankSlotData[curBankSlot].Sounds[curSound + 1].BankOffset - m_pBankSlotData[curBankSlot].Sounds[curSound].BankOffset;
-                        Int16 SoundLength = CAEAudioUtility::ConvertFromBytesToMS(SoundBytes,
-                            m_pBankSlotData[curBankSlot].Sounds[curSound].Frequency, 1);
+                        Int16 SoundLength = CAEAudioUtility::ConvertFromBytesToMS(SoundBytes, m_pBankSlotData[curBankSlot].Sounds[curSound].Frequency, 1);
                         Int16 LoopStartTime;
 
-                        int LoopStartOffset = m_pBankSlotData[pSettings->BankSlotIDs[VirtualChannel]]
-                                             .Sounds[pSettings->SoundIDs[VirtualChannel]]
-                                             .LoopStartOffset;
+                        int LoopStartOffset = m_pBankSlotData[pSettings->BankSlotIDs[VirtualChannel]].Sounds[pSettings->SoundIDs[VirtualChannel]].LoopStartOffset;
 
                         if (LoopStartOffset == -1)
                             LoopStartTime = -1;
@@ -466,11 +453,7 @@ void CAEBankLoader::UpdateVirtualChannels(tVirtualChannelSettings *pSettings, In
                         {
                             LoopStartOffset *= 2;
                             LoopStartTime = CAEAudioUtility::ConvertFromBytesToMS(
-                                LoopStartOffset,
-                                m_pBankSlotData[pSettings->BankSlotIDs[VirtualChannel]]
-                                    .Sounds[pSettings->SoundIDs[VirtualChannel]]
-                                    .Frequency,
-                                1);
+                                LoopStartOffset, m_pBankSlotData[pSettings->BankSlotIDs[VirtualChannel]].Sounds[pSettings->SoundIDs[VirtualChannel]].Frequency, 1);
                         }
 
                         // a dead store, overwritten below
@@ -505,7 +488,7 @@ Bool8 CAEBankLoader::LoadBankSlotFile()
         return false;
     }
 
-    CFileMgr::Read(hFile, (char *)&m_nBankSlotCount, sizeof(m_nBankSlotCount));
+    CFileMgr::Read(hFile, (char*)&m_nBankSlotCount, sizeof(m_nBankSlotCount));
 
     m_pBankSlotData = new tBankSlot[m_nBankSlotCount];
 
@@ -515,7 +498,7 @@ Bool8 CAEBankLoader::LoadBankSlotFile()
         return false;
     }
 
-    dwBytesRead = CFileMgr::Read(hFile, (char *)m_pBankSlotData, dwFileSize - 2);
+    dwBytesRead = CFileMgr::Read(hFile, (char*)m_pBankSlotData, dwFileSize - 2);
 
     if (dwFileSize - 2 != dwBytesRead)
     {
@@ -530,7 +513,7 @@ Bool8 CAEBankLoader::LoadBankSlotFile()
     CalculateBankSlotAddresses();
 
     field_18 = m_pBankSlotData[m_nBankSlotCount - 1].SRAMAddress + m_pBankSlotData[m_nBankSlotCount - 1].NumBytes;
-    field_1c = (char *)CMemoryMgr::Malloc(field_18, 0);
+    field_1c = (char*)CMemoryMgr::Malloc(field_18, 0);
 
     return true;
 }
@@ -555,7 +538,7 @@ void CAEMP3BankLoader::LoadSoundBank(UInt16 BankID, Int16 BankSlotID)
         i++;
     }
 
-    tBankLookup *pLookup = GetBankLookup(BankID);
+    tBankLookup* pLookup = GetBankLookup(BankID);
 
     field_24[field_668].Bank = BankID;
     field_24[field_668].BankSlot = BankSlotID;
@@ -588,7 +571,7 @@ void CAEMP3BankLoader::LoadSound(UInt16 BankID, UInt16 SoundID, Int16 BankSlotID
         i++;
     }
 
-    tBankLookup *pLookup = GetBankLookup(BankID);
+    tBankLookup* pLookup = GetBankLookup(BankID);
 
     field_24[field_668].Bank = BankID;
     field_24[field_668].BankSlot = BankSlotID;

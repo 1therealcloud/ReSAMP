@@ -1,13 +1,14 @@
 #include "AEDoorAudioEntity.h"
+
+#include "../Core/Physical.h"
+#include "../Core/Timer.h"
+#include "../Maths/Vector.h"
+#include "AEAudioHardware.h"
+#include "AESoundManager.h"
 #include "PC/GameAudioEvents.h"
 #include "PC/SoundBankSlots.h"
 #include "PC/SoundBanks.h"
 #include "PC/Sounds.h"
-#include "AEAudioHardware.h"
-#include "AESoundManager.h"
-#include "../Core/Physical.h"
-#include "../Core/Timer.h"
-#include "../Maths/Vector.h"
 // Android's file reaches Camera.h through Physical.h, Entity.h, ModelInfo.h and BaseModelInfo.h, and the original's works
 // out its MIN_HORIZONTAL_ACCEL at startup (84c520, #383): its 0.005 at 85f0f4 is the first .rdata after AEDataStream.cpp's
 // and its store, b612e8, the first .bss after it
@@ -21,78 +22,75 @@ void CAEDoorAudioEntity::Reset()
     AESoundManager.CancelSoundsOwnedByAudioEntity(this, true);
 }
 
-void CAEDoorAudioEntity::AddAudioEvent(tAudioEvent AudioEvent, CVector &vPosition, float fVolumeOffsetdB,
-                                       float fFrequencyScaling)
+void CAEDoorAudioEntity::AddAudioEvent(tAudioEvent AudioEvent, CVector& vPosition, float fVolumeOffsetdB, float fFrequencyScaling)
 {
     UInt32 CurrentTimeMs = CTimer::GetTimeInMilliseconds();
 
     switch (AudioEvent)
     {
-    case AUDIO_EVENT_GARAGE_DOOR_OPENING:
-        if (!AESoundManager.AreSoundsOfThisEventPlayingForThisEntity(AudioEvent, this))
-        {
-            AESoundManager.CancelSoundsOwnedByAudioEntity(this, true);
-
-            if (CurrentTimeMs > m_nLastGarageDoorEventTimeMs + 300)
-                PlayDoorSound(SND_GENRL_DOORS_GARAGE_DOOR_LIMITS, AudioEvent, vPosition, fVolumeOffsetdB, 0.79f);
-
-            PlayDoorSound(SND_GENRL_DOORS_GARAGE_DOOR_LOOP, AudioEvent, vPosition, fVolumeOffsetdB, fFrequencyScaling);
-        }
-        m_nLastGarageDoorEventTimeMs = CurrentTimeMs;
-        break;
-    case AUDIO_EVENT_GARAGE_DOOR_OPENED:
-        if (!AESoundManager.AreSoundsOfThisEventPlayingForThisEntity(AudioEvent, this))
-        {
-            if (AESoundManager.AreSoundsOfThisEventPlayingForThisEntity(AUDIO_EVENT_GARAGE_DOOR_OPENING, this))
+        case AUDIO_EVENT_GARAGE_DOOR_OPENING:
+            if (!AESoundManager.AreSoundsOfThisEventPlayingForThisEntity(AudioEvent, this))
             {
                 AESoundManager.CancelSoundsOwnedByAudioEntity(this, true);
-                PlayDoorSound(SND_GENRL_DOORS_GARAGE_DOOR_LIMITS, AudioEvent, vPosition, fVolumeOffsetdB, 1.0f);
-            }
-        }
-        m_nLastGarageDoorEventTimeMs = CurrentTimeMs;
-        break;
-    case AUDIO_EVENT_GARAGE_DOOR_CLOSING:
-        if (!AESoundManager.AreSoundsOfThisEventPlayingForThisEntity(AudioEvent, this))
-        {
-            if (CurrentTimeMs > m_nLastGarageDoorEventTimeMs + 300)
-                PlayDoorSound(SND_GENRL_DOORS_GARAGE_DOOR_LIMITS, AudioEvent, vPosition, fVolumeOffsetdB, 1.0f);
 
-            PlayDoorSound(SND_GENRL_DOORS_GARAGE_DOOR_LOOP, AudioEvent, vPosition, fVolumeOffsetdB, fFrequencyScaling);
-        }
-        m_nLastGarageDoorEventTimeMs = CurrentTimeMs;
-        break;
-    case AUDIO_EVENT_GARAGE_DOOR_CLOSED:
-        if (!AESoundManager.AreSoundsOfThisEventPlayingForThisEntity(AudioEvent, this))
-        {
-            if (AESoundManager.AreSoundsOfThisEventPlayingForThisEntity(AUDIO_EVENT_GARAGE_DOOR_CLOSING, this))
-            {
-                AESoundManager.CancelSoundsOwnedByAudioEntity(this, true);
-                PlayDoorSound(SND_GENRL_DOORS_GARAGE_DOOR_LIMITS, AudioEvent, vPosition, fVolumeOffsetdB, 0.79f);
+                if (CurrentTimeMs > m_nLastGarageDoorEventTimeMs + 300)
+                    PlayDoorSound(SND_GENRL_DOORS_GARAGE_DOOR_LIMITS, AudioEvent, vPosition, fVolumeOffsetdB, 0.79f);
+
+                PlayDoorSound(SND_GENRL_DOORS_GARAGE_DOOR_LOOP, AudioEvent, vPosition, fVolumeOffsetdB, fFrequencyScaling);
             }
-        }
-        m_nLastGarageDoorEventTimeMs = CurrentTimeMs;
-        break;
+            m_nLastGarageDoorEventTimeMs = CurrentTimeMs;
+            break;
+        case AUDIO_EVENT_GARAGE_DOOR_OPENED:
+            if (!AESoundManager.AreSoundsOfThisEventPlayingForThisEntity(AudioEvent, this))
+            {
+                if (AESoundManager.AreSoundsOfThisEventPlayingForThisEntity(AUDIO_EVENT_GARAGE_DOOR_OPENING, this))
+                {
+                    AESoundManager.CancelSoundsOwnedByAudioEntity(this, true);
+                    PlayDoorSound(SND_GENRL_DOORS_GARAGE_DOOR_LIMITS, AudioEvent, vPosition, fVolumeOffsetdB, 1.0f);
+                }
+            }
+            m_nLastGarageDoorEventTimeMs = CurrentTimeMs;
+            break;
+        case AUDIO_EVENT_GARAGE_DOOR_CLOSING:
+            if (!AESoundManager.AreSoundsOfThisEventPlayingForThisEntity(AudioEvent, this))
+            {
+                if (CurrentTimeMs > m_nLastGarageDoorEventTimeMs + 300)
+                    PlayDoorSound(SND_GENRL_DOORS_GARAGE_DOOR_LIMITS, AudioEvent, vPosition, fVolumeOffsetdB, 1.0f);
+
+                PlayDoorSound(SND_GENRL_DOORS_GARAGE_DOOR_LOOP, AudioEvent, vPosition, fVolumeOffsetdB, fFrequencyScaling);
+            }
+            m_nLastGarageDoorEventTimeMs = CurrentTimeMs;
+            break;
+        case AUDIO_EVENT_GARAGE_DOOR_CLOSED:
+            if (!AESoundManager.AreSoundsOfThisEventPlayingForThisEntity(AudioEvent, this))
+            {
+                if (AESoundManager.AreSoundsOfThisEventPlayingForThisEntity(AUDIO_EVENT_GARAGE_DOOR_CLOSING, this))
+                {
+                    AESoundManager.CancelSoundsOwnedByAudioEntity(this, true);
+                    PlayDoorSound(SND_GENRL_DOORS_GARAGE_DOOR_LIMITS, AudioEvent, vPosition, fVolumeOffsetdB, 0.79f);
+                }
+            }
+            m_nLastGarageDoorEventTimeMs = CurrentTimeMs;
+            break;
     }
 }
 
-void CAEDoorAudioEntity::AddAudioEvent(tAudioEvent AudioEvent, CPhysical *pPhysical)
+void CAEDoorAudioEntity::AddAudioEvent(tAudioEvent AudioEvent, CPhysical* pPhysical)
 {
     UInt32 CurrentTimeMs = CTimer::GetTimeInMilliseconds();
 
     if (AudioEvent == AUDIO_EVENT_ENTRY_EXIT_DOOR_MOVING)
     {
-        if (!AESoundManager.AreSoundsOfThisEventPlayingForThisEntity(AUDIO_EVENT_ENTRY_EXIT_DOOR_MOVING, this) &&
-            CurrentTimeMs > m_nLastEntryExitDoorEventTimeMs + 4000)
+        if (!AESoundManager.AreSoundsOfThisEventPlayingForThisEntity(AUDIO_EVENT_ENTRY_EXIT_DOOR_MOVING, this) && CurrentTimeMs > m_nLastEntryExitDoorEventTimeMs + 4000)
         {
-            PlayDoorSound(SND_GENRL_DOORS_DOOR_OPEN, AUDIO_EVENT_ENTRY_EXIT_DOOR_MOVING,
-                          pPhysical->GetPosition(), 0.0f, 1.0f);
+            PlayDoorSound(SND_GENRL_DOORS_DOOR_OPEN, AUDIO_EVENT_ENTRY_EXIT_DOOR_MOVING, pPhysical->GetPosition(), 0.0f, 1.0f);
 
             m_nLastEntryExitDoorEventTimeMs = CurrentTimeMs;
         }
     }
 }
 
-void CAEDoorAudioEntity::UpdateParameters(CAESound *pSound, Int16 PlayTime)
+void CAEDoorAudioEntity::UpdateParameters(CAESound* pSound, Int16 PlayTime)
 {
     UInt32 CurrentTimeMs = CTimer::GetTimeInMilliseconds();
 
@@ -123,8 +121,7 @@ void CAEDoorAudioEntity::UpdateParameters(CAESound *pSound, Int16 PlayTime)
 
 // libGTASA's order (its AEDoorAudioEntity.cpp:37, 44, 112, 149, 192): PlayDoorSound last, so both AddAudioEvents call
 // it ahead of its definition and wait a pass with UpdateParameters, as the original has them (4dc860, 4dc9f0, 4dca60)
-void CAEDoorAudioEntity::PlayDoorSound(short SoundID, tAudioEvent AudioEvent, CVector &vPosition, float fVolumeOffsetdB,
-                                       float fFrequencyScaling)
+void CAEDoorAudioEntity::PlayDoorSound(short SoundID, tAudioEvent AudioEvent, CVector& vPosition, float fVolumeOffsetdB, float fFrequencyScaling)
 {
     Bool8 bFrontend = false;
     float fEventVolume;
@@ -147,8 +144,7 @@ void CAEDoorAudioEntity::PlayDoorSound(short SoundID, tAudioEvent AudioEvent, CV
     else
         vSoundPosition = vPosition;
 
-    LocalSound.Initialise(SND_BANK_SLOT_DOORS, SoundID, this,
-                          vSoundPosition, fEventVolume, 2.0f, fFrequencyScaling, 1.0f, 0, 4, 0.0f, 0);
+    LocalSound.Initialise(SND_BANK_SLOT_DOORS, SoundID, this, vSoundPosition, fEventVolume, 2.0f, fFrequencyScaling, 1.0f, 0, 4, 0.0f, 0);
     LocalSound.SetIndividualEnvironment(1, bFrontend);
     LocalSound.SetAudioEvent(AudioEvent);
     AESoundManager.RequestNewSound(&LocalSound);

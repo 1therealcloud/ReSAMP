@@ -1,14 +1,15 @@
 #include "fxUtils.h"
-#include "../Core/FileMgr.h"
+
 #include "../Core/Camera.h"
+#include "../Core/FileMgr.h"
 #include "../Vehicles/handlingMgr.h"
 
-s_native OpenFile(const char *pFilename, const char *pReadString)
+s_native OpenFile(const char* pFilename, const char* pReadString)
 {
     return CFileMgr::OpenFile(pFilename, pReadString);
 }
 
-bool8 ReadLine(s_native id, char *pLine, int32 maxLen)
+bool8 ReadLine(s_native id, char* pLine, int32 maxLen)
 {
     return CFileMgr::ReadLine(id, pLine, maxLen);
 }

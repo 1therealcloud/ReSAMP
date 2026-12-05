@@ -1,8 +1,9 @@
 // Partial: declarations are added as decompiled units need them.
 #pragma once
 
-#include <rwplcore.h>
 #include "../Core/dma.h"
+
+#include <rwplcore.h>
 
 class CPed;
 class CSprite2d;
@@ -22,8 +23,8 @@ enum
 // a sprite's texture and mask names (the DWARF's, hud.h:10)
 typedef struct sFilename
 {
-    char *pBitmapFileName;
-    char *pMaskFileName;
+    char* pBitmapFileName;
+    char* pMaskFileName;
 } sFilename;
 
 typedef enum
@@ -43,10 +44,10 @@ typedef enum
 // The HUD items' places and sizes on the 640 x 448 screen that SCREEN_SCALE_X and SCREEN_SCALE_Y scale from, the x's
 // measured from the screen's right edge. Real names unknown: Android's HUD is the touch widgets', and PC's literals
 // have no names in libGTASA's DWARF
-#define HUD_RIGHT_MARGIN 32.0f  // the clock's, the money's and the weapon icon's right edge
+#define HUD_RIGHT_MARGIN 32.0f // the clock's, the money's and the weapon icon's right edge
 #define HUD_CLOCK_Y 22.0f
 #define HUD_MONEY_Y 89.0f
-#define HUD_NUMBERS_SCALE_X 0.55f  // the clock's and the money's font scale
+#define HUD_NUMBERS_SCALE_X 0.55f // the clock's and the money's font scale
 #define HUD_NUMBERS_SCALE_Y 1.1f
 #define HUD_HEALTH_X 141.0f
 #define HUD_HEALTH_Y 77.0f
@@ -54,20 +55,20 @@ typedef enum
 #define HUD_ARMOUR_Y 48.0f
 #define HUD_BREATH_X 94.0f
 #define HUD_BREATH_Y 62.0f
-#define HUD_HEALTH_BAR_WIDTH 109.0f  // at the default maximum health
+#define HUD_HEALTH_BAR_WIDTH 109.0f // at the default maximum health
 #define HUD_ARMOUR_BAR_WIDTH 62.0f
 #define HUD_BREATH_BAR_WIDTH 62.0f
-#define HUD_BAR_HEIGHT 9.0f  // the health, armour and breath bars'
+#define HUD_BAR_HEIGHT 9.0f // the health, armour and breath bars'
 #define HUD_WEAPON_Y 20.0f  // the weapon icon's top
 #define HUD_WEAPON_ICON_WIDTH 47.0f
 #define HUD_WEAPON_ICON_HEIGHT 58.0f
-#define HUD_AMMO_Y_OFFSET 43.0f  // the ammo count, below the weapon icon's top
+#define HUD_AMMO_Y_OFFSET 43.0f // the ammo count, below the weapon icon's top
 // the second player's (a co-op game's), below the first's
 #define HUD_PLAYER2_HEALTH_Y 194.0f
 #define HUD_PLAYER2_ARMOUR_Y 164.0f
 #define HUD_PLAYER2_BREATH_Y 179.0f
 #define HUD_PLAYER2_WEAPON_Y 138.0f
-#define HUD_PLAYER2_WEAPON_X_OFFSET 111.0f  // in pixels, unscaled
+#define HUD_PLAYER2_WEAPON_X_OFFSET 111.0f // in pixels, unscaled
 // the wanted stars, right to left from HUD_WANTED_X
 #define HUD_WANTED_X 29.0f
 #define HUD_WANTED_Y 114.0f
@@ -75,7 +76,7 @@ typedef enum
 #define HUD_WANTED_SCALE_X 0.605f
 #define HUD_WANTED_SCALE_Y 1.21f
 #define HUD_NUM_WANTED_STARS 6
-#define HUD_WANTED_FLASH_TIME 2000  // the stars flash this long (ms) after the level changes
+#define HUD_WANTED_FLASH_TIME 2000 // the stars flash this long (ms) after the level changes
 
 // the health bar flashes below this much health, and the breath bar stays this long (ms) after the breath is last used
 #define HUD_HEALTH_FLASH_LEVEL 10
@@ -110,16 +111,16 @@ public:
     static void GetRidOfAllHudMessages(bool8 bIgnoreMissionTitle);
     // the label's name, not Android's (PC only)
     static float GetYPosBasedOnHealth(uint8 player, float initial_pos, int8 adjuster);
-    static void SetZoneName(char *pZoneName, bool8 forced);
-    static void SetVehicleName(char *pVehName);
-    static void SetMessage(char *pMessage);
-    static void SetBigMessage(char *pMessage, UInt16 Row);
+    static void SetZoneName(char* pZoneName, bool8 forced);
+    static void SetVehicleName(char* pVehName);
+    static void SetMessage(char* pMessage);
+    static void SetBigMessage(char* pMessage, UInt16 Row);
     static void ResetWastedText();
     // the labels' names, not Android's (PC only)
     static void PrintArmourForPlayer(Int32 player, Int32 x, Int32 y);
     static void PrintBreathForPlayer(Int32 player, Int32 x, Int32 y);
     static void PrintHealthForPlayer(Int32 player, Int32 x, Int32 y);
-    static void DrawWeaponAmmo(CPed *pPed, Int32 x, Int32 y, float fAlpha);
+    static void DrawWeaponAmmo(CPed* pPed, Int32 x, Int32 y, float fAlpha);
     static void Initialise();
     static void Draw();
     static float DrawFadeState(DRAW_FADE_STATE flag, RwBool change);
@@ -136,11 +137,11 @@ public:
     static void DrawMissionTitle();
     static void DrawPlayerInfo();
     static void DrawWanted();
-    static void DrawWeaponIcon(CPed *pPed, Int32 x, Int32 y, float fAlpha);
+    static void DrawWeaponIcon(CPed* pPed, Int32 x, Int32 y, float fAlpha);
 
-    static char *m_pZoneName;  // labelled ZoneToPrint
-    static char *m_pLastZoneName;
-    static char *m_ZoneToPrint;
+    static char* m_pZoneName; // labelled ZoneToPrint
+    static char* m_pLastZoneName;
+    static char* m_ZoneToPrint;
     static char m_Message[400];
     static char m_BigMessage[7][128];
     static Int32 m_ZoneNameTimer;
@@ -149,12 +150,12 @@ public:
     static bool m_Wants_To_Draw_Hud;
     static bool m_Wants_To_Draw_3dMarkers;
     static Int16 m_ItemToFlash;
-    static char *m_pVehicleName;
-    static char *m_pLastVehicleName;
+    static char* m_pVehicleName;
+    static char* m_pLastVehicleName;
     static Int32 m_VehicleNameTimer;
     static Int32 m_VehicleFadeTimer;
     static Int32 m_VehicleState;
-    static char *m_pVehicleNameToPrint;
+    static char* m_pVehicleNameToPrint;
     static Int32 m_LastTimeEnergyLost;
     static Int32 m_EnergyLostTimer;
     static Int32 m_EnergyLostFadeTimer;
@@ -171,7 +172,7 @@ public:
     static Int32 m_WeaponTimer;
     static Int32 m_WeaponFadeTimer;
     static Int32 m_WeaponState;
-    static Int32 m_ClockState;  // labelled EnableClock
+    static Int32 m_ClockState; // labelled EnableClock
     static UInt32 m_LastBreathTime;
     static CSprite2d Sprites[HUD_END];
     static bool8 bScriptDontDisplayRadar;

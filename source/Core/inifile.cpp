@@ -1,7 +1,9 @@
 #include "inifile.h"
+
+#include "../Peds/population.h"
 #include "Debug.h"
 #include "FileMgr.h"
-#include "../Peds/population.h"
+
 #include <stdio.h>
 
 float CIniFile::PedNumberMultiplier = 1.0f;

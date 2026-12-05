@@ -3,10 +3,10 @@
 
 #include "../Core/dma.h"
 #include "../Effects/fxList.h"
-#include "Interior.h"
-#include "InteriorGroup.h"
 #include "../Maths/Rect.h"
 #include "../Maths/Vector.h"
+#include "Interior.h"
+#include "InteriorGroup.h"
 
 class C2dEffect;
 class CEntity;
@@ -17,18 +17,18 @@ class Interior_c;
 
 // the interior manager's interiors and groups, the interiors that set up stealable objects and the stealable objects,
 // an interior effect's 2d effects, and the effects InteriorManager_c::Update looks at
-#define MAX_INTERIORS 8  // real name unknown
-#define MAX_INTERIOR_GROUPS 8  // real name unknown
-#define MAX_STEAL_INFO_SETUP_IDS 64  // real name unknown
-#define MAX_STEALABLE_INFOS 32  // real name unknown
-#define MAX_INTERIOR_EFFECT_PARTS 8  // real name unknown
-#define MAX_VISIBLE_INTERIOR_EFFECTS 32  // real name unknown
+#define MAX_INTERIORS 8                 // real name unknown
+#define MAX_INTERIOR_GROUPS 8           // real name unknown
+#define MAX_STEAL_INFO_SETUP_IDS 64     // real name unknown
+#define MAX_STEALABLE_INFOS 32          // real name unknown
+#define MAX_INTERIOR_EFFECT_PARTS 8     // real name unknown
+#define MAX_VISIBLE_INTERIOR_EFFECTS 32 // real name unknown
 
 typedef struct
 {
-    CEntity *pEntity;
+    CEntity* pEntity;
     int32 numEffects;
-    C2dEffect *pEffects[MAX_INTERIOR_EFFECT_PARTS];
+    C2dEffect* pEffects[MAX_INTERIOR_EFFECT_PARTS];
     int32 effectIds[MAX_INTERIOR_EFFECT_PARTS];
     float distSq;
     bool8 culled;
@@ -36,7 +36,7 @@ typedef struct
 
 typedef struct
 {
-    CEntity *pEntity;
+    CEntity* pEntity;
     int32 modelIndex;
     int32 interiorId;
     CVector pos;
@@ -58,33 +58,34 @@ class InteriorManager_c
     int32 m_stealInfoSetupIds[MAX_STEAL_INFO_SETUP_IDS];
     int32 m_numStealableObjects;
     StealableInfo_t m_stealableInfos[MAX_STEALABLE_INFOS];
-    CEntryExit *m_pEntryExit;
+    CEntryExit* m_pEntryExit;
     CRect m_entryExitRect;
     bool8 m_freeze;
     bool8 m_active;
     int32 m_timeLastPickupsGenerated;
+
 public:
     bool8 Init();
     void Exit();
     bool Update();
     void Freeze(bool8 freeze);
     void Activate(bool8 active);
-    bool8 GetBoundingBox(CEntity *pEntity, CVector *pCorners);
-    void SetEntryExitPtr(CEntryExit *pEntryExit);
-    Interior_c *GetVectorsInterior(CVector *pVector);
+    bool8 GetBoundingBox(CEntity* pEntity, CVector* pCorners);
+    void SetEntryExitPtr(CEntryExit* pEntryExit);
+    Interior_c* GetVectorsInterior(CVector* pVector);
     bool8 IsGroupActive(int32 groupId);
-    bool8 HasInteriorHadStealDataSetup(Interior_c *pInterior);
+    bool8 HasInteriorHadStealDataSetup(Interior_c* pInterior);
     int32 FindStealableObjectId(int32 interiorId, int32 modelIndex, CVector pos);
-    int32 FindStealableObjectId(CEntity *pEntity);
-    void SetStealableObjectStolen(CEntity *pEntity, bool8 isStolen);
-    Interior_c *GetInteriorFromPool();
-    void ReturnInteriorToPool(Interior_c *pInterior);
+    int32 FindStealableObjectId(CEntity* pEntity);
+    void SetStealableObjectStolen(CEntity* pEntity, bool8 isStolen);
+    Interior_c* GetInteriorFromPool();
+    void ReturnInteriorToPool(Interior_c* pInterior);
+
 private:
-    int32 GetVisibleEffects(InteriorEffectInfo_t *pInteriorEffectInfos, int32 maxSize);
-    bool8 IsInteriorEffectVisible(C2dEffect *pEffect, CEntity *pEntity);
-    void AddSameGroupEffectInfos(InteriorEffectInfo_t *pInteriorEffectInfo, int32 maxSize);
-    void PruneVisibleEffects(InteriorEffectInfo_t *pInteriorEffectInfos, int32 numInfos, int32 reqdNumInfos,
-                             float maxDist);
+    int32 GetVisibleEffects(InteriorEffectInfo_t* pInteriorEffectInfos, int32 maxSize);
+    bool8 IsInteriorEffectVisible(C2dEffect* pEffect, CEntity* pEntity);
+    void AddSameGroupEffectInfos(InteriorEffectInfo_t* pInteriorEffectInfo, int32 maxSize);
+    void PruneVisibleEffects(InteriorEffectInfo_t* pInteriorEffectInfos, int32 numInfos, int32 reqdNumInfos, float maxDist);
 };
 
 // defined in InteriorManager.cpp

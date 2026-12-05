@@ -2,14 +2,14 @@
 // helpers the engine, the native brains and the network code use
 #pragma once
 
-#include <rwcore.h>
-#include <string.h>
-
-#include "../Renderer/color.h"
-
+#include "../Core/Debug.h"
 #include "../Core/dma.h"
 #include "../Maths/Vector.h"
-#include "../Core/Debug.h"
+#include "../Renderer/color.h"
+
+#include <rwcore.h>
+
+#include <string.h>
 
 class CEntity;
 class CObject;
@@ -21,7 +21,7 @@ class CVehicle;
 #define NUM_INTRO_TEXT_LINES 96
 #define NUM_INTRO_RECTANGLES 128
 #define NUM_SCRIPT_SPRITES 128
-#define NUM_CARDS_IN_STACK 312  // six decks of 52
+#define NUM_CARDS_IN_STACK 312 // six decks of 52
 #define NUM_CARDS_IN_DECK 52
 #define NUM_SCRIPT_SEARCHLIGHTS 8
 
@@ -41,7 +41,7 @@ class CVehicle;
 #define INTRO_TEXT_WRAP_X 182.0f
 #define INTRO_TEXT_CENTRE_SIZE DEFAULT_SCREEN_WIDTH
 
-#define SCRIPT_STAND_STILL_FOREVER 999999  // a stand still time that never runs out
+#define SCRIPT_STAND_STILL_FOREVER 999999 // a stand still time that never runs out
 #define SCRIPT_MAX_ENTITIES_FOUND 16
 #define SCRIPT_LOOK_AT_FOREVER 0x7fffffff
 
@@ -80,7 +80,7 @@ enum EScriptCrossHair
 class CUpsideDownCarCheck
 {
 public:
-    Bool8 IsCarUpsideDown(const CVehicle *pVehicleToCheck);
+    Bool8 IsCarUpsideDown(const CVehicle* pVehicleToCheck);
 };
 
 struct intro_text_line
@@ -161,11 +161,11 @@ struct script_searchlight_struct
     CVector SearchLightPoint1;
     CVector SearchLightPoint2;
     float MoveSpeed;
-    CEntity *pSearchLightSourceEntity;
-    CEntity *pSearchLightTargetEntity;
-    CObject *pSearchLightBase;
-    CObject *pSearchLightHousing;
-    CObject *pSearchLightBulb;
+    CEntity* pSearchLightSourceEntity;
+    CEntity* pSearchLightTargetEntity;
+    CObject* pSearchLightBase;
+    CObject* pSearchLightHousing;
+    CObject* pSearchLightBulb;
     CVector vecEllipseCentre;
     CVector vecEllipseForward;
     CVector vecEllipseSide;
@@ -173,10 +173,10 @@ struct script_searchlight_struct
 
 // GetNewUniqueScriptThingIndex's and GetActualScriptThingIndex's ArrayToUse
 #define SCRIPT_THING_SEARCHLIGHT 2
-#define SCRIPT_THING_FIRE 5  // gFireManager.m_Fires
-#define SCRIPT_THING_2D_EFFECT 6  // CScripted2dEffects (attractors)
-#define SCRIPT_THING_DECISION_MAKER 7  // CDecisionMakerTypes
-#define SCRIPT_THING_PED_GROUP 8  // CPedGroups
+#define SCRIPT_THING_FIRE 5           // gFireManager.m_Fires
+#define SCRIPT_THING_2D_EFFECT 6      // CScripted2dEffects (attractors)
+#define SCRIPT_THING_DECISION_MAKER 7 // CDecisionMakerTypes
+#define SCRIPT_THING_PED_GROUP 8      // CPedGroups
 
 class CScriptState
 {
@@ -215,37 +215,39 @@ public:
 
     static void Init();
     static void Process();
-    static void Shutdown() { RemoveScriptTextureDictionary(); }
+    static void Shutdown()
+    {
+        RemoveScriptTextureDictionary();
+    }
     static void RemoveScriptTextureDictionary();
     static void DrawScriptSpritesAndRectangles(Bool8 bBeforeFade);
 
-    static void ClearSpaceForMissionEntity(const CVector &Coors, CEntity *pEnt);
+    static void ClearSpaceForMissionEntity(const CVector& Coors, CEntity* pEnt);
     static void HighlightImportantArea(u_native AreaID, float X1, float Y1, float X2, float Y2, float CentreZ);
-    static Bool8 IsPedStopped(CPed *pPedToCheck);
-    static void RemoveThisPed(CPed *pPed);
-    static void CleanUpThisPed(CPed *pPed);
-    static void CleanUpThisVehicle(CVehicle *pVehicle);
-    static void CleanUpThisObject(CObject *pObj);
+    static Bool8 IsPedStopped(CPed* pPedToCheck);
+    static void RemoveThisPed(CPed* pPed);
+    static void CleanUpThisPed(CPed* pPed);
+    static void CleanUpThisVehicle(CVehicle* pVehicle);
+    static void CleanUpThisObject(CObject* pObj);
     static int32 GetNewUniqueScriptThingIndex(int32 ArrayIndex, UInt8 ArrayToUse);
     static int32 GetActualScriptThingIndex(int32 Index, UInt8 ArrayToUse);
 
-    static int32 AddScriptSearchLight(float NewSourceX, float NewSourceY, float NewSourceZ, CEntity *pSourceEntity,
-                                      float NewPointAtX, float NewPointAtY, float NewPointAtZ, float NewRadius,
-                                      float NewSourceRadius);
+    static int32 AddScriptSearchLight(float NewSourceX, float NewSourceY, float NewSourceZ, CEntity* pSourceEntity, float NewPointAtX, float NewPointAtY, float NewPointAtZ,
+                                      float NewRadius, float NewSourceRadius);
     static void RemoveScriptSearchLight(int32 ScriptSearchLightIndex);
-    static Bool8 IsPointWithinSearchLight(CVector &Position, Int32 ActualSearchlightIndex);
-    static Bool8 IsEntityWithinSearchLight(int32 ScriptSearchLightIndex, CEntity *pEntityToCheck);
-    static Bool8 IsEntityWithinAnySearchLight(CEntity *pEntityToCheck, Int32 *pSearchLightIndex);
-    static void MoveSearchLightBetweenTwoPoints(int32 ScriptSearchLightIndex, float X1, float Y1, float Z1, float X2,
-                                                float Y2, float Z2, float Speed);
-    static void MoveSearchLightToEntity(int32 ScriptSearchLightIndex, CEntity *pNewSearchLightTargetEntity,
-                                        float Speed);
+    static Bool8 IsPointWithinSearchLight(CVector& Position, Int32 ActualSearchlightIndex);
+    static Bool8 IsEntityWithinSearchLight(int32 ScriptSearchLightIndex, CEntity* pEntityToCheck);
+    static Bool8 IsEntityWithinAnySearchLight(CEntity* pEntityToCheck, Int32* pSearchLightIndex);
+    static void MoveSearchLightBetweenTwoPoints(int32 ScriptSearchLightIndex, float X1, float Y1, float Z1, float X2, float Y2, float Z2, float Speed);
+    static void MoveSearchLightToEntity(int32 ScriptSearchLightIndex, CEntity* pNewSearchLightTargetEntity, float Speed);
     static void MoveSearchLightToPointAndStop(int32 ScriptSearchLightIndex, float X1, float Y1, float Z1, float Speed);
     static void ProcessAllSearchLights();
     static void RenderAllSearchLights();
-    static UInt16 GetNumberOfSearchLights() { return NumberOfScriptSearchLights; }
-    static void AttachSearchlightToSearchlightObject(int32 ScriptSearchLightIndex, CObject *pBaseObject,
-                                                     CObject *pHousingObject, CObject *pBulbObject, float OffsetX,
+    static UInt16 GetNumberOfSearchLights()
+    {
+        return NumberOfScriptSearchLights;
+    }
+    static void AttachSearchlightToSearchlightObject(int32 ScriptSearchLightIndex, CObject* pBaseObject, CObject* pHousingObject, CObject* pBulbObject, float OffsetX,
                                                      float OffsetY, float OffsetZ);
 
     static void ScriptConnectLodsFunction(Int32 ObjectId1, Int32 ObjectId2);

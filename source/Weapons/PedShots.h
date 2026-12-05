@@ -10,7 +10,7 @@ class CColPoint;
 struct ShotData
 {
     CVector vecOrigin, vecTarget, vecOffset;
-    CEntity *pEntity;
+    CEntity* pEntity;
 };
 
 // lag compensation mode from InitGame, the shot hooks stay once a lag compensated server installed them

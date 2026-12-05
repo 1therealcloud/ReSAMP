@@ -1,24 +1,22 @@
 #include "CustomCarPlateMgr.h"
 
-#include <stdlib.h>
-#include <string.h>
-
-#include "weather.h"
 #include "../Core/FileLoader.h"
 #include "../Core/FileMgr.h"
 #include "../Core/General.h"
 #include "../RwStuff/TxdStore.h"
-#include "color.h"
-
 #include "../RwStuff/handy.h"
+#include "color.h"
+#include "weather.h"
+
+#include <stdlib.h>
+#include <string.h>
 
 static uint8 currentCarPlateDesign;
-static RpMaterial *pPlateMaterial;
-static uint8 *pLockedCharsetRaster;
-uint16 *CCustomCarPlateMgr::pPalette1555Tab[CARPLATEMGR_PLATEDESIGN_NUM];
-RwTexture *CCustomCarPlateMgr::pPlatebackTexTab[CARPLATEMGR_PLATEDESIGN_NUM];
-RwTexture *CCustomCarPlateMgr::pCharsetTex;
-
+static RpMaterial* pPlateMaterial;
+static uint8* pLockedCharsetRaster;
+uint16* CCustomCarPlateMgr::pPalette1555Tab[CARPLATEMGR_PLATEDESIGN_NUM];
+RwTexture* CCustomCarPlateMgr::pPlatebackTexTab[CARPLATEMGR_PLATEDESIGN_NUM];
+RwTexture* CCustomCarPlateMgr::pCharsetTex;
 
 bool8 CCustomCarPlateMgr::Initialise()
 {
@@ -28,7 +26,7 @@ bool8 CCustomCarPlateMgr::Initialise()
     CTxdStore::SetCurrentTxd(particleTxdId);
 
     {
-        RwTexture *texture;
+        RwTexture* texture;
         texture = RwTextureRead("platecharset", NULL);
         RwTextureSetFilterMode(texture, rwFILTERNEAREST);
         RwTextureSetAddressing(texture, rwTEXTUREADDRESSCLAMP);
@@ -52,14 +50,14 @@ bool8 CCustomCarPlateMgr::Initialise()
 
     CTxdStore::PopCurrentTxd();
 
-    RwRaster *pCharsetRaster = RwTextureGetRaster(pCharsetTex);
+    RwRaster* pCharsetRaster = RwTextureGetRaster(pCharsetTex);
 
     pLockedCharsetRaster = RwRasterLock(pCharsetRaster, 0, rwRASTERLOCKREAD);
 
     return pLockedCharsetRaster != NULL;
 }
 
-bool8 CCustomCarPlateMgr::GeneratePlateText(char *pDestBuf, int32 maxNumChars)
+bool8 CCustomCarPlateMgr::GeneratePlateText(char* pDestBuf, int32 maxNumChars)
 {
     if (maxNumChars < 4)
         return FALSE;
@@ -84,7 +82,7 @@ void CCustomCarPlateMgr::Shutdown()
 {
     if (pCharsetTex)
     {
-        RwRaster *pCharsetRaster = RwTextureGetRaster(pCharsetTex);
+        RwRaster* pCharsetRaster = RwTextureGetRaster(pCharsetTex);
         RwRasterUnlock(pCharsetRaster);
         pLockedCharsetRaster = NULL;
 
@@ -108,222 +106,221 @@ void CCustomCarPlateMgr::Shutdown()
 
 uint8 CCustomCarPlateMgr::GetMapRegionPlateDesign()
 {
-    uint8 plateDesign = 0;  // unused
+    uint8 plateDesign = 0; // unused
     switch (CWeather::WeatherRegion)
     {
-    case WEATHERREGION_LA:
-        return CARPLATE_DESIGN_LA;
-    case WEATHERREGION_VEGAS:
-    case WEATHERREGION_DESERT:
-        return CARPLATE_DESIGN_VEGAS;
+        case WEATHERREGION_LA:
+            return CARPLATE_DESIGN_LA;
+        case WEATHERREGION_VEGAS:
+        case WEATHERREGION_DESERT:
+            return CARPLATE_DESIGN_VEGAS;
     }
 
     return CARPLATE_DESIGN_SF;
 }
 
 // returns the character's cell in the charset, which the caller scales
-static void getCharPXPY(uint8 letter, int32 *PX, int32 *PY)
+static void getCharPXPY(uint8 letter, int32* PX, int32* PY)
 {
     int32 px, py;
 
     switch (letter)
     {
-    case 'A':
-    case 'a':
-        px = 0;
-        py = 0;
-        break;
-    case 'B':
-    case 'b':
-        px = 1;
-        py = 0;
-        break;
-    case 'C':
-    case 'c':
-        px = 2;
-        py = 0;
-        break;
-    case 'D':
-    case 'd':
-        px = 3;
-        py = 0;
-        break;
-    case 'E':
-    case 'e':
-        px = 0;
-        py = 1;
-        break;
-    case 'F':
-    case 'f':
-        px = 1;
-        py = 1;
-        break;
-    case 'G':
-    case 'g':
-        px = 2;
-        py = 1;
-        break;
-    case 'H':
-    case 'h':
-        px = 3;
-        py = 1;
-        break;
-    case 'I':
-    case 'i':
-        px = 0;
-        py = 2;
-        break;
-    case 'J':
-    case 'j':
-        px = 1;
-        py = 2;
-        break;
-    case 'K':
-    case 'k':
-        px = 2;
-        py = 2;
-        break;
-    case 'L':
-    case 'l':
-        px = 3;
-        py = 2;
-        break;
-    case 'M':
-    case 'm':
-        px = 0;
-        py = 3;
-        break;
-    case 'N':
-    case 'n':
-        px = 1;
-        py = 3;
-        break;
-    case 'O':
-    case 'o':
-        px = 2;
-        py = 3;
-        break;
-    case 'P':
-    case 'p':
-        px = 3;
-        py = 3;
-        break;
-    case 'Q':
-    case 'q':
-        px = 0;
-        py = 4;
-        break;
-    case 'R':
-    case 'r':
-        px = 1;
-        py = 4;
-        break;
-    case 'S':
-    case 's':
-        px = 2;
-        py = 4;
-        break;
-    case 'T':
-    case 't':
-        px = 3;
-        py = 4;
-        break;
-    case 'U':
-    case 'u':
-        px = 0;
-        py = 5;
-        break;
-    case 'V':
-    case 'v':
-        px = 1;
-        py = 5;
-        break;
-    case 'W':
-    case 'w':
-        px = 2;
-        py = 5;
-        break;
-    case 'X':
-    case 'x':
-        px = 3;
-        py = 5;
-        break;
-    case 'Y':
-    case 'y':
-        px = 0;
-        py = 6;
-        break;
-    case 'Z':
-    case 'z':
-        px = 1;
-        py = 6;
-        break;
-    case '0':
-        px = 2;
-        py = 6;
-        break;
-    case '1':
-        px = 3;
-        py = 6;
-        break;
-    case '2':
-        px = 0;
-        py = 7;
-        break;
-    case '3':
-        px = 1;
-        py = 7;
-        break;
-    case '4':
-        px = 2;
-        py = 7;
-        break;
-    case '5':
-        px = 3;
-        py = 7;
-        break;
-    case '6':
-        px = 0;
-        py = 8;
-        break;
-    case '7':
-        px = 1;
-        py = 8;
-        break;
-    case '8':
-        px = 2;
-        py = 8;
-        break;
-    case '9':
-        px = 3;
-        py = 8;
-        break;
-    case ' ':
-        px = 0;
-        py = 9;
-        break;
-    default:
-        px = 0;
-        py = 9;
-        break;
+        case 'A':
+        case 'a':
+            px = 0;
+            py = 0;
+            break;
+        case 'B':
+        case 'b':
+            px = 1;
+            py = 0;
+            break;
+        case 'C':
+        case 'c':
+            px = 2;
+            py = 0;
+            break;
+        case 'D':
+        case 'd':
+            px = 3;
+            py = 0;
+            break;
+        case 'E':
+        case 'e':
+            px = 0;
+            py = 1;
+            break;
+        case 'F':
+        case 'f':
+            px = 1;
+            py = 1;
+            break;
+        case 'G':
+        case 'g':
+            px = 2;
+            py = 1;
+            break;
+        case 'H':
+        case 'h':
+            px = 3;
+            py = 1;
+            break;
+        case 'I':
+        case 'i':
+            px = 0;
+            py = 2;
+            break;
+        case 'J':
+        case 'j':
+            px = 1;
+            py = 2;
+            break;
+        case 'K':
+        case 'k':
+            px = 2;
+            py = 2;
+            break;
+        case 'L':
+        case 'l':
+            px = 3;
+            py = 2;
+            break;
+        case 'M':
+        case 'm':
+            px = 0;
+            py = 3;
+            break;
+        case 'N':
+        case 'n':
+            px = 1;
+            py = 3;
+            break;
+        case 'O':
+        case 'o':
+            px = 2;
+            py = 3;
+            break;
+        case 'P':
+        case 'p':
+            px = 3;
+            py = 3;
+            break;
+        case 'Q':
+        case 'q':
+            px = 0;
+            py = 4;
+            break;
+        case 'R':
+        case 'r':
+            px = 1;
+            py = 4;
+            break;
+        case 'S':
+        case 's':
+            px = 2;
+            py = 4;
+            break;
+        case 'T':
+        case 't':
+            px = 3;
+            py = 4;
+            break;
+        case 'U':
+        case 'u':
+            px = 0;
+            py = 5;
+            break;
+        case 'V':
+        case 'v':
+            px = 1;
+            py = 5;
+            break;
+        case 'W':
+        case 'w':
+            px = 2;
+            py = 5;
+            break;
+        case 'X':
+        case 'x':
+            px = 3;
+            py = 5;
+            break;
+        case 'Y':
+        case 'y':
+            px = 0;
+            py = 6;
+            break;
+        case 'Z':
+        case 'z':
+            px = 1;
+            py = 6;
+            break;
+        case '0':
+            px = 2;
+            py = 6;
+            break;
+        case '1':
+            px = 3;
+            py = 6;
+            break;
+        case '2':
+            px = 0;
+            py = 7;
+            break;
+        case '3':
+            px = 1;
+            py = 7;
+            break;
+        case '4':
+            px = 2;
+            py = 7;
+            break;
+        case '5':
+            px = 3;
+            py = 7;
+            break;
+        case '6':
+            px = 0;
+            py = 8;
+            break;
+        case '7':
+            px = 1;
+            py = 8;
+            break;
+        case '8':
+            px = 2;
+            py = 8;
+            break;
+        case '9':
+            px = 3;
+            py = 8;
+            break;
+        case ' ':
+            px = 0;
+            py = 9;
+            break;
+        default:
+            px = 0;
+            py = 9;
+            break;
     }
 
     *PX = px;
     *PY = py;
 }
 
-bool8 CCustomCarPlateMgr::LoadPlatecharsetDat(const char *pFilename, uint8 *pDstPal, int32 maxNumPalettes,
-                                              int32 maxNumPalColors)
+bool8 CCustomCarPlateMgr::LoadPlatecharsetDat(const char* pFilename, uint8* pDstPal, int32 maxNumPalettes, int32 maxNumPalColors)
 {
     CFileMgr::SetDir("DATA");
     s_native fid = CFileMgr::OpenFile(pFilename, "r");
     CFileMgr::SetDir("");
 
     const uint32 maxDestPalCount = maxNumPalettes * maxNumPalColors;
-    uint32 *pDestPal = (uint32 *)pDstPal;
+    uint32* pDestPal = (uint32*)pDstPal;
     uint32 pDestPalCount = 0;
 
-    char *pLine;
+    char* pLine;
     uint32 tokenCount = 0;
     int32 lineCount = 0;
 
@@ -337,36 +334,37 @@ bool8 CCustomCarPlateMgr::LoadPlatecharsetDat(const char *pFilename, uint8 *pDst
 
         tokenCount = 0;
         char seps[] = " \t";
-        char *token = strtok(pLine, seps);
+        char* token = strtok(pLine, seps);
         RwRGBA rgba;
 
         do
         {
             switch (tokenCount)
             {
-            case 0:
-            {
-                uint16 r = atoi(token);
-                rgba.red = r > 255 ? 255 : r;
-                break;
-            }
-            case 1:
-            {
-                uint16 g = atoi(token);
-                rgba.green = g > 255 ? 255 : g;
-                break;
-            }
-            case 2:
-            {
-                uint16 b = atoi(token);
-                rgba.blue = b > 255 ? 255 : b;
-                break;
-            }
+                case 0:
+                {
+                    uint16 r = atoi(token);
+                    rgba.red = r > 255 ? 255 : r;
+                    break;
+                }
+                case 1:
+                {
+                    uint16 g = atoi(token);
+                    rgba.green = g > 255 ? 255 : g;
+                    break;
+                }
+                case 2:
+                {
+                    uint16 b = atoi(token);
+                    rgba.blue = b > 255 ? 255 : b;
+                    break;
+                }
             }
 
             token = strtok(NULL, seps);
             tokenCount++;
-        } while (token);
+        }
+        while (token);
 
         if (tokenCount < 3)
             return FALSE;
@@ -384,13 +382,13 @@ bool8 CCustomCarPlateMgr::LoadPlatecharsetDat(const char *pFilename, uint8 *pDst
 }
 
 // no palette, doesn't set rwRASTERDECALZ, and the charset raster stays locked from Initialise
-static bool8 drawPlateTextEE(char *TheText, RwRaster *pCharsetRaster, uint16 *pPalette1555, RwRaster *pPlateRaster)
+static bool8 drawPlateTextEE(char* TheText, RwRaster* pCharsetRaster, uint16* pPalette1555, RwRaster* pPlateRaster)
 {
-    uint8 *pDestRaster = RwRasterLock(pPlateRaster, 0, rwRASTERLOCKWRITE | rwRASTERLOCKNOFETCH);
+    uint8* pDestRaster = RwRasterLock(pPlateRaster, 0, rwRASTERLOCKWRITE | rwRASTERLOCKNOFETCH);
     if (!pDestRaster)
         return FALSE;
 
-    uint8 *pCharset = pLockedCharsetRaster;
+    uint8* pCharset = pLockedCharsetRaster;
     if (!pCharset)
         return FALSE;
 
@@ -408,13 +406,13 @@ static bool8 drawPlateTextEE(char *TheText, RwRaster *pCharsetRaster, uint16 *pP
         int32 PX = 1, PY = 1;
         getCharPXPY(TheText[LETTER], &PX, &PY);
 
-        uint8 *Src = pCharset + (PY * 64 + PX) * CARPLATE_CHAR_BYTES;
-        uint8 *Dst = &pDestRaster[LETTER * CARPLATE_CHAR_BYTES];
+        uint8* Src = pCharset + (PY * 64 + PX) * CARPLATE_CHAR_BYTES;
+        uint8* Dst = &pDestRaster[LETTER * CARPLATE_CHAR_BYTES];
 
         for (int32 j = 0; j < CARPLATE_CHAR_HEIGHT; j++)
         {
-            uint8 *_src8 = Src;
-            uint8 *_dst8 = Dst;
+            uint8* _src8 = Src;
+            uint8* _dst8 = Dst;
             for (int32 k = 0; k < CARPLATE_CHAR_BYTES; k++)
                 *_dst8++ = *_src8++;
 
@@ -428,7 +426,7 @@ static bool8 drawPlateTextEE(char *TheText, RwRaster *pCharsetRaster, uint16 *pP
     return TRUE;
 }
 
-RpMaterial *CCustomCarPlateMgr::SetupMaterialPlatebackTexture(RpMaterial *pMaterial, uint8 plateDesign)
+RpMaterial* CCustomCarPlateMgr::SetupMaterialPlatebackTexture(RpMaterial* pMaterial, uint8 plateDesign)
 {
     if (plateDesign == CARPLATE_DESIGN_DEFAULT)
         plateDesign = GetMapRegionPlateDesign();
@@ -439,12 +437,12 @@ RpMaterial *CCustomCarPlateMgr::SetupMaterialPlatebackTexture(RpMaterial *pMater
 }
 
 // picks the region's design itself, makes a 24-bit raster and has no flag 0x1000
-RwTexture *CCustomCarPlateMgr::CreatePlateTexture(char *PlateText, uint8 plateDesign)
+RwTexture* CCustomCarPlateMgr::CreatePlateTexture(char* PlateText, uint8 plateDesign)
 {
     if (plateDesign == CARPLATE_DESIGN_DEFAULT)
         plateDesign = GetMapRegionPlateDesign();
 
-    RwRaster *plateRaster;
+    RwRaster* plateRaster;
     const uint32 BPP = 32;
     const uint32 flags = rwRASTERTYPETEXTURE | rwRASTERFORMAT888;
 
@@ -452,7 +450,7 @@ RwTexture *CCustomCarPlateMgr::CreatePlateTexture(char *PlateText, uint8 plateDe
     if (!plateRaster)
         return NULL;
 
-    RwRaster *pCharsetRaster = RwTextureGetRaster(pCharsetTex);
+    RwRaster* pCharsetRaster = RwTextureGetRaster(pCharsetTex);
     if (!pCharsetRaster)
     {
         RwRasterDestroy(plateRaster);
@@ -465,7 +463,7 @@ RwTexture *CCustomCarPlateMgr::CreatePlateTexture(char *PlateText, uint8 plateDe
         return NULL;
     }
 
-    RwTexture *pTex = RwTextureCreate(plateRaster);
+    RwTexture* pTex = RwTextureCreate(plateRaster);
     if (!pTex)
         return NULL;
 
@@ -475,16 +473,15 @@ RwTexture *CCustomCarPlateMgr::CreatePlateTexture(char *PlateText, uint8 plateDe
     return pTex;
 }
 
-static RpMaterial *SetCarPlateMatAfterUpgradeCB(RpMaterial *pMaterial, void *pData)
+static RpMaterial* SetCarPlateMatAfterUpgradeCB(RpMaterial* pMaterial, void* pData)
 {
-    RwTexture *pTexture = RpMaterialGetTexture(pMaterial);
-    char *pName;
+    RwTexture* pTexture = RpMaterialGetTexture(pMaterial);
+    char* pName;
     if (pTexture && (pName = RwTextureGetName(pTexture)) != NULL)
     {
-
         if (!_stricmp("carplate", pName))
         {
-            RpGeometryReplaceOldMaterialWithNewMaterial((RpGeometry *)pData, pMaterial, pPlateMaterial);
+            RpGeometryReplaceOldMaterialWithNewMaterial((RpGeometry*)pData, pMaterial, pPlateMaterial);
         }
         else if (!_stricmp("carpback", pName))
         {
@@ -495,16 +492,15 @@ static RpMaterial *SetCarPlateMatAfterUpgradeCB(RpMaterial *pMaterial, void *pDa
     return pMaterial;
 }
 
-static RpAtomic *SetCustomCarPlateAfterUpgradeCB(RpAtomic *pAtomic, void *pData)
+static RpAtomic* SetCustomCarPlateAfterUpgradeCB(RpAtomic* pAtomic, void* pData)
 {
-    RpGeometry *pGeom = RpAtomicGetGeometry(pAtomic);
+    RpGeometry* pGeom = RpAtomicGetGeometry(pAtomic);
     RpGeometryForAllMaterials(pGeom, SetCarPlateMatAfterUpgradeCB, pGeom);
 
     return pAtomic;
 }
 
-bool8 CCustomCarPlateMgr::SetupClumpAfterVehicleUpgrade(RpClump *pClump, RpMaterial *pCarPlateMaterial,
-                                                        uint8 plateDesign)
+bool8 CCustomCarPlateMgr::SetupClumpAfterVehicleUpgrade(RpClump* pClump, RpMaterial* pCarPlateMaterial, uint8 plateDesign)
 {
     if (!pCarPlateMaterial)
         return FALSE;
@@ -517,12 +513,12 @@ bool8 CCustomCarPlateMgr::SetupClumpAfterVehicleUpgrade(RpClump *pClump, RpMater
     return TRUE;
 }
 
-RpMaterial *CCustomCarPlateMgr::SetupMaterialPlateTexture(RpMaterial *pMaterial, char *PlateText, uint8 plateDesign)
+RpMaterial* CCustomCarPlateMgr::SetupMaterialPlateTexture(RpMaterial* pMaterial, char* PlateText, uint8 plateDesign)
 {
     if (!pMaterial)
         return NULL;
 
-    RwTexture *newPlateTex = CreatePlateTexture(PlateText, plateDesign);
+    RwTexture* newPlateTex = CreatePlateTexture(PlateText, plateDesign);
     if (!newPlateTex)
         return NULL;
 
@@ -532,15 +528,14 @@ RpMaterial *CCustomCarPlateMgr::SetupMaterialPlateTexture(RpMaterial *pMaterial,
     return pMaterial;
 }
 
-static RpMaterial *SetCarPlateMatCB(RpMaterial *pMaterial, void *pData)
+static RpMaterial* SetCarPlateMatCB(RpMaterial* pMaterial, void* pData)
 {
-    char *pText = (char *)pData;
+    char* pText = (char*)pData;
 
-    RwTexture *pTexture = RpMaterialGetTexture(pMaterial);
-    char *pName;
+    RwTexture* pTexture = RpMaterialGetTexture(pMaterial);
+    char* pName;
     if (pTexture && (pName = RwTextureGetName(pTexture)) != NULL)
     {
-
         if (!_stricmp("carplate", pName))
         {
             pPlateMaterial = pMaterial;
@@ -555,15 +550,15 @@ static RpMaterial *SetCarPlateMatCB(RpMaterial *pMaterial, void *pData)
     return pMaterial;
 }
 
-static RpAtomic *SetCustomCarPlateCB(RpAtomic *pAtomic, void *pData)
+static RpAtomic* SetCustomCarPlateCB(RpAtomic* pAtomic, void* pData)
 {
-    RpGeometry *pGeom = RpAtomicGetGeometry(pAtomic);
+    RpGeometry* pGeom = RpAtomicGetGeometry(pAtomic);
     RpGeometryForAllMaterials(pGeom, SetCarPlateMatCB, pData);
 
     return pAtomic;
 }
 
-RpMaterial *CCustomCarPlateMgr::SetupClump(RpClump *pClump, char *pText, uint8 plateDesign)
+RpMaterial* CCustomCarPlateMgr::SetupClump(RpClump* pClump, char* pText, uint8 plateDesign)
 {
     currentCarPlateDesign = plateDesign;
     pPlateMaterial = NULL;

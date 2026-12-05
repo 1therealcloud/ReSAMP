@@ -3,6 +3,6 @@
 
 #include <rwcore.h>
 
-RwTexDictionary *RwTexDictionaryGtaStreamRead(RwStream *pStream);
-RwTexDictionary *RwTexDictionaryGtaStreamRead1(RwStream *pStream);
-RwTexDictionary *RwTexDictionaryGtaStreamRead2(RwStream *pStream, RwTexDictionary *texDict);
+RwTexDictionary* RwTexDictionaryGtaStreamRead(RwStream* pStream);
+RwTexDictionary* RwTexDictionaryGtaStreamRead1(RwStream* pStream);
+RwTexDictionary* RwTexDictionaryGtaStreamRead2(RwStream* pStream, RwTexDictionary* texDict);

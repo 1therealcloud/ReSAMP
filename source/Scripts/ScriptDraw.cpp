@@ -1,14 +1,16 @@
-#include <string.h>
 #include "ScriptDraw.h"
-#include "ScriptState.h"
-#include "../FrontEnd/Frontend.h"
+
 #include "../Core/General.h"
+#include "../FrontEnd/Frontend.h"
 #include "../FrontEnd/hud.h"
 #include "../Renderer/font.h"
 #include "../RwStuff/TxdStore.h"
 #include "../Text/messages.h"
 #include "../Text/text.h"
 #include "../skeleton/skeleton.h"
+#include "ScriptState.h"
+
+#include <string.h>
 
 // for now the lines and rectangles go through the interpreter's per-frame arrays, which CHud::DrawScriptText draws
 // and CScriptState::Process clears while UseTextCommands is set
@@ -19,22 +21,21 @@ static void UseTextCommands()
         CScriptState::UseTextCommands = 1;
 }
 
-void CScriptDraw::PrintNow(const char *pKey, int Time, int Flag)
+void CScriptDraw::PrintNow(const char* pKey, int Time, int Flag)
 {
-    char *pString = TheText.Get(pKey);
+    char* pString = TheText.Get(pKey);
     // "~z~" lines are subtitles
-    if (!pString || pString[0] != '~' || pString[1] != 'z' || pString[2] != '~' ||
-        FrontEndMenuManager.m_PrefsShowSubtitles)
+    if (!pString || pString[0] != '~' || pString[1] != 'z' || pString[2] != '~' || FrontEndMenuManager.m_PrefsShowSubtitles)
         CMessages::AddMessageJumpQ(pString, Time, Flag, CScriptState::bAddNextMessageToPreviousBriefs != FALSE);
     CScriptState::bAddNextMessageToPreviousBriefs = true;
 }
 
-void CScriptDraw::PrintBig(const char *pKey, int Time, int Style)
+void CScriptDraw::PrintBig(const char* pKey, int Time, int Style)
 {
     CMessages::AddBigMessage(TheText.Get(pKey), Time, Style - 1);
 }
 
-intro_text_line &CScriptDraw::TextStyle()
+intro_text_line& CScriptDraw::TextStyle()
 {
     static intro_text_line Overflow;
     UseTextCommands();
@@ -43,11 +44,11 @@ intro_text_line &CScriptDraw::TextStyle()
     return CScriptState::IntroTextLines[CScriptState::NumberOfIntroTextLinesThisFrame];
 }
 
-void CScriptDraw::Text(float x, float y, const char *pKey, int Number1, int Number2)
+void CScriptDraw::Text(float x, float y, const char* pKey, int Number1, int Number2)
 {
     if (CScriptState::NumberOfIntroTextLinesThisFrame >= NUM_INTRO_TEXT_LINES)
         return;
-    intro_text_line &Line = TextStyle();
+    intro_text_line& Line = TextStyle();
     Line.ScriptTextAtX = x;
     Line.ScriptTextAtY = y;
     strncpy(Line.ScriptTextLabel, pKey, SCRIPT_TEXT_LABEL_LENGTH);
@@ -56,7 +57,7 @@ void CScriptDraw::Text(float x, float y, const char *pKey, int Number1, int Numb
     CScriptState::NumberOfIntroTextLinesThisFrame++;
 }
 
-void CScriptDraw::LoadTextureDictionary(const char *pName)
+void CScriptDraw::LoadTextureDictionary(const char* pName)
 {
     char FileName[64];
     strcpy(FileName, "models\\txd\\");
@@ -69,7 +70,7 @@ void CScriptDraw::LoadTextureDictionary(const char *pName)
     CTxdStore::AddRef(txdIndex);
 }
 
-void CScriptDraw::LoadSprite(int Slot, const char *pName)
+void CScriptDraw::LoadSprite(int Slot, const char* pName)
 {
     char FileName[16];
     int i;
@@ -88,12 +89,12 @@ void CScriptDraw::RemoveTextureDictionary()
     CScriptState::RemoveScriptTextureDictionary();
 }
 
-static intro_script_rectangle *NextRectangle(float MinX, float MinY, float MaxX, float MaxY)
+static intro_script_rectangle* NextRectangle(float MinX, float MinY, float MaxX, float MaxY)
 {
     if (CScriptState::NumberOfIntroRectanglesThisFrame >= NUM_INTRO_RECTANGLES)
         return NULL;
     UseTextCommands();
-    intro_script_rectangle *pRect = &CScriptState::IntroRectangles[CScriptState::NumberOfIntroRectanglesThisFrame++];
+    intro_script_rectangle* pRect = &CScriptState::IntroRectangles[CScriptState::NumberOfIntroRectanglesThisFrame++];
     pRect->ScriptRectMinX = MinX * (RsGlobal.screenWidth * (1.0f / DEFAULT_SCREEN_WIDTH));
     pRect->ScriptRectMinY = MinY * (RsGlobal.screenHeight * (1.0f / DEFAULT_SCREEN_HEIGHT));
     pRect->ScriptRectMaxX = MaxX * (RsGlobal.screenWidth * (1.0f / DEFAULT_SCREEN_WIDTH));
@@ -108,7 +109,7 @@ void CScriptDraw::Sprite(int Slot, float CentreX, float CentreY, float Width, fl
 {
     Width *= 0.5f;
     Height *= 0.5f;
-    intro_script_rectangle *pRect = NextRectangle(CentreX - Width, CentreY - Height, CentreX + Width, CentreY + Height);
+    intro_script_rectangle* pRect = NextRectangle(CentreX - Width, CentreY - Height, CentreX + Width, CentreY + Height);
     if (pRect == NULL)
         return;
     pRect->eWindowType = WINDOW_SPRITE_NO_ROTATION;
@@ -120,16 +121,16 @@ void CScriptDraw::Rect(float CentreX, float CentreY, float Width, float Height, 
 {
     Width *= 0.5f;
     Height *= 0.5f;
-    intro_script_rectangle *pRect = NextRectangle(CentreX - Width, CentreY - Height, CentreX + Width, CentreY + Height);
+    intro_script_rectangle* pRect = NextRectangle(CentreX - Width, CentreY - Height, CentreX + Width, CentreY + Height);
     if (pRect == NULL)
         return;
     pRect->eWindowType = WINDOW_SOLID_COLOUR;
     pRect->ScriptRectColour = Colour;
 }
 
-void CScriptDraw::Window(float MinX, float MinY, float MaxX, float MaxY, const char *pTitleKey, int Swirl)
+void CScriptDraw::Window(float MinX, float MinY, float MaxX, float MaxY, const char* pTitleKey, int Swirl)
 {
-    intro_script_rectangle *pRect = NextRectangle(MinX, MinY, MaxX, MaxY);
+    intro_script_rectangle* pRect = NextRectangle(MinX, MinY, MaxX, MaxY);
     if (pRect == NULL)
         return;
     pRect->eWindowType = WINDOW_HEADER_NO_TEXT;

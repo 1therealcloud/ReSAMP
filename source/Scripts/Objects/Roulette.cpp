@@ -1,8 +1,7 @@
 #include "Roulette.h"
-#include "../ScriptDraw.h"
+
 #include "../../Audio/AudioEngine.h"
 #include "../../Control/commands.h"
-#include "../ScriptState.h"
 #include "../../Core/Camera.h"
 #include "../../Core/General.h"
 #include "../../Core/ModelIds.h"
@@ -23,6 +22,8 @@
 #include "../../Renderer/Streaming.h"
 #include "../../Task/TaskBasic.h"
 #include "../../Task/TaskGoTo.h"
+#include "../ScriptDraw.h"
+#include "../ScriptState.h"
 
 #define ROULETTE_AUDIO_SLOT (4 - 1)
 #define ROULETTE_AUDIO_BANK 1813
@@ -617,178 +618,36 @@ static const PayoutOp PayoutOps[521] = {
     {150, 6, 150},
 };
 static const int16 PayoutFirst[38] = {
-    0, 1, 12, 25, 36, 50, 67, 81, 95, 112, 126, 140, 157,
-    171, 185, 202, 216, 230, 247, 261, 275, 292, 306, 320, 337, 351,
-    365, 382, 396, 410, 427, 441, 455, 472, 486, 497, 510, 521,
+    0,   1,   12,  25,  36,  50,  67,  81,  95,  112, 126, 140, 157, 171, 185, 202, 216, 230, 247,
+    261, 275, 292, 306, 320, 337, 351, 365, 382, 396, 410, 427, 441, 455, 472, 486, 497, 510, 521,
 };
 static const float BetGrid[151][2] = {
-    {-2.0f, 2.0f},
-    {0.0f, 0.0f},
-    {-2.0f, 0.0f},
-    {-4.0f, 0.0f},
-    {0.0f, -2.0f},
-    {-2.0f, -2.0f},
-    {-4.0f, -2.0f},
-    {0.0f, -4.0f},
-    {-2.0f, -4.0f},
-    {-4.0f, -4.0f},
-    {0.0f, -6.0f},
-    {-2.0f, -6.0f},
-    {-4.0f, -6.0f},
-    {0.0f, -8.0f},
-    {-2.0f, -8.0f},
-    {-4.0f, -8.0f},
-    {0.0f, -10.0f},
-    {-2.0f, -10.0f},
-    {-4.0f, -10.0f},
-    {0.0f, -12.0f},
-    {-2.0f, -12.0f},
-    {-4.0f, -12.0f},
-    {0.0f, -14.0f},
-    {-2.0f, -14.0f},
-    {-4.0f, -14.0f},
-    {0.0f, -16.0f},
-    {-2.0f, -16.0f},
-    {-4.0f, -16.0f},
-    {0.0f, -18.0f},
-    {-2.0f, -18.0f},
-    {-4.0f, -18.0f},
-    {0.0f, -20.0f},
-    {-2.0f, -20.0f},
-    {-4.0f, -20.0f},
-    {0.0f, -22.0f},
-    {-2.0f, -22.0f},
-    {-4.0f, -22.0f},
-    {-1.0f, 0.0f},
-    {-3.0f, 0.0f},
-    {-1.0f, -2.0f},
-    {-3.0f, -2.0f},
-    {-1.0f, -4.0f},
-    {-3.0f, -4.0f},
-    {-1.0f, -6.0f},
-    {-3.0f, -6.0f},
-    {-1.0f, -8.0f},
-    {-3.0f, -8.0f},
-    {-1.0f, -10.0f},
-    {-3.0f, -10.0f},
-    {-1.0f, -12.0f},
-    {-3.0f, -12.0f},
-    {-1.0f, -14.0f},
-    {-3.0f, -14.0f},
-    {-1.0f, -16.0f},
-    {-3.0f, -16.0f},
-    {-1.0f, -18.0f},
-    {-3.0f, -18.0f},
-    {-1.0f, -20.0f},
-    {-3.0f, -20.0f},
-    {-1.0f, -22.0f},
-    {-3.0f, -22.0f},
-    {0.0f, -1.0f},
-    {-2.0f, -1.0f},
-    {-4.0f, -1.0f},
-    {0.0f, -3.0f},
-    {-2.0f, -3.0f},
-    {-4.0f, -3.0f},
-    {0.0f, -5.0f},
-    {-2.0f, -5.0f},
-    {-4.0f, -5.0f},
-    {0.0f, -7.0f},
-    {-2.0f, -7.0f},
-    {-4.0f, -7.0f},
-    {0.0f, -9.0f},
-    {-2.0f, -9.0f},
-    {-4.0f, -9.0f},
-    {0.0f, -11.0f},
-    {-2.0f, -11.0f},
-    {-4.0f, -11.0f},
-    {0.0f, -13.0f},
-    {-2.0f, -13.0f},
-    {-4.0f, -13.0f},
-    {0.0f, -15.0f},
-    {-2.0f, -15.0f},
-    {-4.0f, -15.0f},
-    {0.0f, -17.0f},
-    {-2.0f, -17.0f},
-    {-4.0f, -17.0f},
-    {0.0f, -19.0f},
-    {-2.0f, -19.0f},
-    {-4.0f, -19.0f},
-    {0.0f, -21.0f},
-    {-2.0f, -21.0f},
-    {-4.0f, -21.0f},
-    {-5.0f, 0.0f},
-    {-5.0f, -2.0f},
-    {-5.0f, -4.0f},
-    {-5.0f, -6.0f},
-    {-5.0f, -8.0f},
-    {-5.0f, -10.0f},
-    {-5.0f, -12.0f},
-    {-5.0f, -14.0f},
-    {-5.0f, -16.0f},
-    {-5.0f, -18.0f},
-    {-5.0f, -20.0f},
-    {-5.0f, -22.0f},
-    {-1.0f, -1.0f},
-    {-3.0f, -1.0f},
-    {-1.0f, -3.0f},
-    {-3.0f, -3.0f},
-    {-1.0f, -5.0f},
-    {-3.0f, -5.0f},
-    {-1.0f, -7.0f},
-    {-3.0f, -7.0f},
-    {-1.0f, -9.0f},
-    {-3.0f, -9.0f},
-    {-1.0f, -11.0f},
-    {-3.0f, -11.0f},
-    {-1.0f, -13.0f},
-    {-3.0f, -13.0f},
-    {-1.0f, -15.0f},
-    {-3.0f, -15.0f},
-    {-1.0f, -17.0f},
-    {-3.0f, -17.0f},
-    {-1.0f, -19.0f},
-    {-3.0f, -19.0f},
-    {-1.0f, -21.0f},
-    {-3.0f, -21.0f},
-    {0.0f, -24.0f},
-    {-2.0f, -24.0f},
-    {-4.0f, -24.0f},
-    {2.0f, -3.0f},
-    {2.0f, -11.0f},
-    {2.0f, -19.0f},
-    {4.0f, -1.0f},
-    {4.0f, -21.0f},
-    {4.0f, -5.0f},
-    {4.0f, -17.0f},
-    {4.0f, -9.0f},
-    {4.0f, -13.0f},
-    {-5.0f, -1.0f},
-    {-5.0f, -3.0f},
-    {-5.0f, -5.0f},
-    {-5.0f, -7.0f},
-    {-5.0f, -9.0f},
-    {-5.0f, -11.0f},
-    {-5.0f, -13.0f},
-    {-5.0f, -15.0f},
-    {-5.0f, -17.0f},
-    {-5.0f, -19.0f},
+    {-2.0f, 2.0f},   {0.0f, 0.0f},    {-2.0f, 0.0f},   {-4.0f, 0.0f},   {0.0f, -2.0f},   {-2.0f, -2.0f},  {-4.0f, -2.0f},  {0.0f, -4.0f},   {-2.0f, -4.0f},  {-4.0f, -4.0f},
+    {0.0f, -6.0f},   {-2.0f, -6.0f},  {-4.0f, -6.0f},  {0.0f, -8.0f},   {-2.0f, -8.0f},  {-4.0f, -8.0f},  {0.0f, -10.0f},  {-2.0f, -10.0f}, {-4.0f, -10.0f}, {0.0f, -12.0f},
+    {-2.0f, -12.0f}, {-4.0f, -12.0f}, {0.0f, -14.0f},  {-2.0f, -14.0f}, {-4.0f, -14.0f}, {0.0f, -16.0f},  {-2.0f, -16.0f}, {-4.0f, -16.0f}, {0.0f, -18.0f},  {-2.0f, -18.0f},
+    {-4.0f, -18.0f}, {0.0f, -20.0f},  {-2.0f, -20.0f}, {-4.0f, -20.0f}, {0.0f, -22.0f},  {-2.0f, -22.0f}, {-4.0f, -22.0f}, {-1.0f, 0.0f},   {-3.0f, 0.0f},   {-1.0f, -2.0f},
+    {-3.0f, -2.0f},  {-1.0f, -4.0f},  {-3.0f, -4.0f},  {-1.0f, -6.0f},  {-3.0f, -6.0f},  {-1.0f, -8.0f},  {-3.0f, -8.0f},  {-1.0f, -10.0f}, {-3.0f, -10.0f}, {-1.0f, -12.0f},
+    {-3.0f, -12.0f}, {-1.0f, -14.0f}, {-3.0f, -14.0f}, {-1.0f, -16.0f}, {-3.0f, -16.0f}, {-1.0f, -18.0f}, {-3.0f, -18.0f}, {-1.0f, -20.0f}, {-3.0f, -20.0f}, {-1.0f, -22.0f},
+    {-3.0f, -22.0f}, {0.0f, -1.0f},   {-2.0f, -1.0f},  {-4.0f, -1.0f},  {0.0f, -3.0f},   {-2.0f, -3.0f},  {-4.0f, -3.0f},  {0.0f, -5.0f},   {-2.0f, -5.0f},  {-4.0f, -5.0f},
+    {0.0f, -7.0f},   {-2.0f, -7.0f},  {-4.0f, -7.0f},  {0.0f, -9.0f},   {-2.0f, -9.0f},  {-4.0f, -9.0f},  {0.0f, -11.0f},  {-2.0f, -11.0f}, {-4.0f, -11.0f}, {0.0f, -13.0f},
+    {-2.0f, -13.0f}, {-4.0f, -13.0f}, {0.0f, -15.0f},  {-2.0f, -15.0f}, {-4.0f, -15.0f}, {0.0f, -17.0f},  {-2.0f, -17.0f}, {-4.0f, -17.0f}, {0.0f, -19.0f},  {-2.0f, -19.0f},
+    {-4.0f, -19.0f}, {0.0f, -21.0f},  {-2.0f, -21.0f}, {-4.0f, -21.0f}, {-5.0f, 0.0f},   {-5.0f, -2.0f},  {-5.0f, -4.0f},  {-5.0f, -6.0f},  {-5.0f, -8.0f},  {-5.0f, -10.0f},
+    {-5.0f, -12.0f}, {-5.0f, -14.0f}, {-5.0f, -16.0f}, {-5.0f, -18.0f}, {-5.0f, -20.0f}, {-5.0f, -22.0f}, {-1.0f, -1.0f},  {-3.0f, -1.0f},  {-1.0f, -3.0f},  {-3.0f, -3.0f},
+    {-1.0f, -5.0f},  {-3.0f, -5.0f},  {-1.0f, -7.0f},  {-3.0f, -7.0f},  {-1.0f, -9.0f},  {-3.0f, -9.0f},  {-1.0f, -11.0f}, {-3.0f, -11.0f}, {-1.0f, -13.0f}, {-3.0f, -13.0f},
+    {-1.0f, -15.0f}, {-3.0f, -15.0f}, {-1.0f, -17.0f}, {-3.0f, -17.0f}, {-1.0f, -19.0f}, {-3.0f, -19.0f}, {-1.0f, -21.0f}, {-3.0f, -21.0f}, {0.0f, -24.0f},  {-2.0f, -24.0f},
+    {-4.0f, -24.0f}, {2.0f, -3.0f},   {2.0f, -11.0f},  {2.0f, -19.0f},  {4.0f, -1.0f},   {4.0f, -21.0f},  {4.0f, -5.0f},   {4.0f, -17.0f},  {4.0f, -9.0f},   {4.0f, -13.0f},
+    {-5.0f, -1.0f},  {-5.0f, -3.0f},  {-5.0f, -5.0f},  {-5.0f, -7.0f},  {-5.0f, -9.0f},  {-5.0f, -11.0f}, {-5.0f, -13.0f}, {-5.0f, -15.0f}, {-5.0f, -17.0f}, {-5.0f, -19.0f},
     {-5.0f, -21.0f},
 };
 static const int32 SpeechFemale[59] = {
-    5408, 5409, 5410, 5405, 5406, 5407, 5451, 5452, 0, 5448,
-    5449, 5450, 5462, 5463, 5464, 5453, 5454, 5400, 5401, 5438,
-    5439, 5440, 5441, 5442, 5443, 5444, 5445, 5446, 5447, 5411,
-    5412, 5413, 5414, 5415, 5416, 5417, 5418, 5419, 5420, 5421,
-    5422, 5423, 5424, 5425, 5426, 5427, 5428, 5429, 5430, 5431,
-    5432, 5433, 5434, 5435, 5436, 5437, 5402, 5403, 5404,
+    5408, 5409, 5410, 5405, 5406, 5407, 5451, 5452, 0,    5448, 5449, 5450, 5462, 5463, 5464, 5453, 5454, 5400, 5401, 5438,
+    5439, 5440, 5441, 5442, 5443, 5444, 5445, 5446, 5447, 5411, 5412, 5413, 5414, 5415, 5416, 5417, 5418, 5419, 5420, 5421,
+    5422, 5423, 5424, 5425, 5426, 5427, 5428, 5429, 5430, 5431, 5432, 5433, 5434, 5435, 5436, 5437, 5402, 5403, 5404,
 };
 static const int32 SpeechMale[59] = {
-    43608, 43609, 43610, 43605, 43606, 43607, 43651, 43652, 0, 43648,
-    43649, 43650, 43662, 43663, 43664, 43653, 43654, 43600, 43601, 43638,
-    43639, 43640, 43641, 43642, 43643, 43644, 43645, 43646, 43647, 43611,
-    43612, 43613, 43614, 43615, 43616, 43617, 43618, 43619, 43620, 43621,
-    43622, 43623, 43624, 43625, 43626, 43627, 43628, 43629, 43630, 43631,
-    43632, 43633, 43634, 43635, 43636, 43637, 43602, 43603, 43604,
+    43608, 43609, 43610, 43605, 43606, 43607, 43651, 43652, 0,     43648, 43649, 43650, 43662, 43663, 43664, 43653, 43654, 43600, 43601, 43638,
+    43639, 43640, 43641, 43642, 43643, 43644, 43645, 43646, 43647, 43611, 43612, 43613, 43614, 43615, 43616, 43617, 43618, 43619, 43620, 43621,
+    43622, 43623, 43624, 43625, 43626, 43627, 43628, 43629, 43630, 43631, 43632, 43633, 43634, 43635, 43636, 43637, 43602, 43603, 43604,
 };
 
 // the board's corners in the table's space, as main.scm sets $3490 to $3498
@@ -838,8 +697,8 @@ static int32 Bets[NUM_BET_SPOTS];
 static int32 Won;
 static int32 Staked;
 // $8552, the marker, and $8561, the chip stacks
-static CObject *pMarker;
-static CObject *Chips[NUM_BET_SPOTS];
+static CObject* pMarker;
+static CObject* Chips[NUM_BET_SPOTS];
 // $9325, the run of wins, which blackjack and the wheel of fortune also clear
 static int32 WinRun;
 static int32 ModelRefs[2];
@@ -859,19 +718,19 @@ void CRoulette::Register()
     CModelInfo::GetModelInfo("CHIP_STACK11", &ChipModels[4]);
 }
 
-CObjectBrain *CRoulette::Create(CObject *pObject)
+CObjectBrain* CRoulette::Create(CObject* pObject)
 {
     return new CRoulette(pObject);
 }
 
 // create_object_no_offset
-static CObject *CreateObject(int32 ModelIndex, const CVector &Pos, CObject **ppRef)
+static CObject* CreateObject(int32 ModelIndex, const CVector& Pos, CObject** ppRef)
 {
     if (ModelIndex < 0 || !CStreaming::HasModelLoaded(ModelIndex))
         return NULL;
-    CBaseModelInfo *pModel = CModelInfo::GetModelInfo(ModelIndex);
+    CBaseModelInfo* pModel = CModelInfo::GetModelInfo(ModelIndex);
     pModel->SetAlpha(255);
-    CObject *pObject = CObject::Create(ModelIndex, false);
+    CObject* pObject = CObject::Create(ModelIndex, false);
     if (pObject == NULL)
         return NULL;
     pObject->ObjectCreatedBy = MISSION_BRAIN_OBJECT;
@@ -884,14 +743,14 @@ static CObject *CreateObject(int32 ModelIndex, const CVector &Pos, CObject **ppR
     CScriptState::ClearSpaceForMissionEntity(Pos, pObject);
     CWorld::Add(pObject);
     *ppRef = pObject;
-    REGISTER_REFERENCE(*ppRef, (CEntity **)ppRef);
+    REGISTER_REFERENCE(*ppRef, (CEntity**)ppRef);
     return pObject;
 }
 
 // delete_object
-static void DeleteObject(CObject **ppRef)
+static void DeleteObject(CObject** ppRef)
 {
-    CObject *pObject = *ppRef;
+    CObject* pObject = *ppRef;
     if (pObject == NULL)
         return;
     CLEAR_REFERENCE(*ppRef);
@@ -904,34 +763,34 @@ static void DeleteObject(CObject **ppRef)
 // is_button_pressed
 static bool IsButtonPressed(int Button)
 {
-    CPad *pPad = CPad::GetPad(0);
+    CPad* pPad = CPad::GetPad(0);
     Int16 State = 0;
     switch (Button)
     {
-    case 8:
-        State = pPad->GetDPadUp();
-        break;
-    case 9:
-        State = pPad->GetDPadDown();
-        break;
-    case 10:
-        State = pPad->GetDPadLeft();
-        break;
-    case 11:
-        State = pPad->GetDPadRight();
-        break;
-    case 14:
-        State = pPad->GetButtonSquare();
-        break;
-    case 15:
-        State = pPad->GetButtonTriangle();
-        break;
-    case 16:
-        State = pPad->GetButtonCross();
-        break;
-    case 17:
-        State = pPad->GetButtonCircle();
-        break;
+        case 8:
+            State = pPad->GetDPadUp();
+            break;
+        case 9:
+            State = pPad->GetDPadDown();
+            break;
+        case 10:
+            State = pPad->GetDPadLeft();
+            break;
+        case 11:
+            State = pPad->GetDPadRight();
+            break;
+        case 14:
+            State = pPad->GetButtonSquare();
+            break;
+        case 15:
+            State = pPad->GetButtonTriangle();
+            break;
+        case 16:
+            State = pPad->GetButtonCross();
+            break;
+        case 17:
+            State = pPad->GetButtonCircle();
+            break;
     }
     return State && !pPad->JustOutOfFrontEnd;
 }
@@ -948,9 +807,9 @@ static void PlayCasinoSound(int Event)
 }
 
 // the L18207 gosub: the default line style
-static intro_text_line &DefaultTextStyle()
+static intro_text_line& DefaultTextStyle()
 {
-    intro_text_line &Line = CScriptDraw::TextStyle();
+    intro_text_line& Line = CScriptDraw::TextStyle();
     Line.ScriptTextColor = CRGBA(180, 180, 180, 255);
     Line.ScriptTextXScale = LabelScaleX;
     Line.ScriptTextYScale = LabelScaleY;
@@ -982,17 +841,32 @@ static bool IsRed(int Number)
 {
     switch (Number)
     {
-    case 1: case 3: case 5: case 7: case 9: case 12: case 14: case 16: case 18:
-    case 19: case 21: case 23: case 25: case 27: case 30: case 32: case 34: case 36:
-        return true;
+        case 1:
+        case 3:
+        case 5:
+        case 7:
+        case 9:
+        case 12:
+        case 14:
+        case 16:
+        case 18:
+        case 19:
+        case 21:
+        case 23:
+        case 25:
+        case 27:
+        case 30:
+        case 32:
+        case 34:
+        case 36:
+            return true;
     }
     return false;
 }
 
-CRoulette::CRoulette(CObject *pObject)
-    : CObjectBrain(pObject), m_State(STATE_REQUEST_CROUPIER), m_RemoveTimer(0), m_RemoveDelay(500), m_CrossHeld(0),
-      m_PlaceTimer(0), m_PlaceDelay(500), m_TriangleHeld(0), m_Number(0), m_ThisBet(0), m_fWheelSpeed(0.0f),
-      m_fWheelAngle(0.0f), m_pCroupier(NULL), m_pWheel(NULL), m_bSaidCredit(false), m_bModelRequested(false)
+CRoulette::CRoulette(CObject* pObject) :
+    CObjectBrain(pObject), m_State(STATE_REQUEST_CROUPIER), m_RemoveTimer(0), m_RemoveDelay(500), m_CrossHeld(0), m_PlaceTimer(0), m_PlaceDelay(500), m_TriangleHeld(0),
+    m_Number(0), m_ThisBet(0), m_fWheelSpeed(0.0f), m_fWheelAngle(0.0f), m_pCroupier(NULL), m_pWheel(NULL), m_bSaidCredit(false), m_bModelRequested(false)
 {
     for (int i = 0; i < 4; i++)
     {
@@ -1080,7 +954,7 @@ void CRoulette::CroupierSay(int Line)
 {
     if (!IsCroupierAlive())
         return;
-    const int32 *pTable = m_CroupierModel == MODEL_VBFYCRP ? SpeechFemale : SpeechMale;
+    const int32* pTable = m_CroupierModel == MODEL_VBFYCRP ? SpeechFemale : SpeechMale;
     m_pCroupier->SayScript((tAudioEvent)pTable[Line], true, true, false);
 }
 
@@ -1092,7 +966,7 @@ void CRoulette::CleanUp()
         return;
     if (m_pCroupier)
     {
-        CPed *pCroupier = m_pCroupier;
+        CPed* pCroupier = m_pCroupier;
         CLEAR_REFERENCE(m_pCroupier);
         m_pCroupier = NULL;
         CScriptState::RemoveThisPed(pCroupier);
@@ -1100,7 +974,7 @@ void CRoulette::CleanUp()
     if (m_bModelRequested)
     {
         m_bModelRequested = false;
-        int &Refs = ModelRefs[m_CroupierModel == MODEL_VBFYCRP ? 0 : 1];
+        int& Refs = ModelRefs[m_CroupierModel == MODEL_VBFYCRP ? 0 : 1];
         if (--Refs == 0)
             CStreaming::SetMissionDoesntRequireModel(m_CroupierModel);
     }
@@ -1114,7 +988,7 @@ void CRoulette::CleanUp()
 // the player walks away with his stake: the triangle in the betting stage
 void CRoulette::EndGame()
 {
-    CPlayerInfo &Player = CWorld::Players[0];
+    CPlayerInfo& Player = CWorld::Players[0];
 
     SpinStage = 0;
     m_State = STATE_WAIT_FOR_PLAYER;
@@ -1140,7 +1014,7 @@ void CRoulette::EndGame()
 // the L8037 gosub: square adds a chip and circle takes one back from the spot under the cursor
 void CRoulette::PlaceAndRemoveBets(int32 Now)
 {
-    CPlayerInfo &Player = CWorld::Players[0];
+    CPlayerInfo& Player = CWorld::Players[0];
 
     for (int i = 0; i < NUM_BET_SPOTS; i++)
     {
@@ -1252,7 +1126,7 @@ void CRoulette::PayOut()
 // the d-pad and left stick walk the cursor over the board's spots, repeating every 80ms
 void CRoulette::MoveCursor(int32 Now)
 {
-    CPad *pPad = CPad::GetPad(0);
+    CPad* pPad = CPad::GetPad(0);
     const int32 StickX = pPad->NewState.LeftStickX;
     const int32 StickY = pPad->NewState.LeftStickY;
 
@@ -1439,7 +1313,7 @@ void CRoulette::DrawBoard()
             Sprite = 2;
         CScriptDraw::Sprite(Sprite, ResultX, ResultY, 64.0f, 64.0f, CRGBA(180, 180, 180, 255));
 
-        intro_text_line &Line = DefaultTextStyle();
+        intro_text_line& Line = DefaultTextStyle();
         Line.ScriptTextXScale = 0.942f;
         Line.ScriptTextYScale = 4.231f;
         Line.ScriptTextCentre = true;
@@ -1448,7 +1322,7 @@ void CRoulette::DrawBoard()
 
     CScriptDraw::Window(WindowMinX, WindowMinY, WindowMaxX, WindowMaxY, "ROUWAGE", 2);
 
-    intro_text_line *pLine = &DefaultTextStyle();
+    intro_text_line* pLine = &DefaultTextStyle();
     pLine->ScriptTextColor = CRGBA(134, 155, 184, 255);
     // main.scm's $154, the language at start up
     if (FrontEndMenuManager.m_PrefsLanguage == 3)
@@ -1487,21 +1361,20 @@ void CRoulette::DrawBoard()
     CScriptDraw::Text(WindowTextX, y, "DOLLAR", SpinStage > 0 ? Won : m_ThisBet);
 }
 
-static bool IsPlayerAtTable(CPed *pPlayerPed, const CVector &Corner1, const CVector &Corner2)
+static bool IsPlayerAtTable(CPed* pPlayerPed, const CVector& Corner1, const CVector& Corner2)
 {
     // is_char_in_area_on_foot_3d
     if (pPlayerPed->m_nPedFlags.bInVehicle)
         return false;
-    const CVector &Pos = pPlayerPed->GetPosition();
-    return Pos.x >= MIN(Corner1.x, Corner2.x) && Pos.x <= MAX(Corner1.x, Corner2.x) &&
-           Pos.y >= MIN(Corner1.y, Corner2.y) && Pos.y <= MAX(Corner1.y, Corner2.y) &&
+    const CVector& Pos = pPlayerPed->GetPosition();
+    return Pos.x >= MIN(Corner1.x, Corner2.x) && Pos.x <= MAX(Corner1.x, Corner2.x) && Pos.y >= MIN(Corner1.y, Corner2.y) && Pos.y <= MAX(Corner1.y, Corner2.y) &&
            Pos.z >= MIN(Corner1.z, Corner2.z) && Pos.z <= MAX(Corner1.z, Corner2.z);
 }
 
 bool CRoulette::Process()
 {
-    CPlayerInfo &Player = CWorld::Players[0];
-    CPed *pPlayerPed = Player.pPed;
+    CPlayerInfo& Player = CWorld::Players[0];
+    CPed* pPlayerPed = Player.pPed;
     // $16
     const int32 Now = (int32)CTimer::GetTimeInMilliseconds();
 
@@ -1513,10 +1386,9 @@ bool CRoulette::Process()
     }
 
     // locate_char_on_foot_object_2d 5 5
-    const CVector &TablePos = m_pObject->GetPosition();
-    const CVector &PlayerPos = pPlayerPed->GetPosition();
-    const bool bNearTable = !pPlayerPed->m_nPedFlags.bInVehicle && PlayerPos.x >= TablePos.x - 5.0f &&
-                            PlayerPos.x <= TablePos.x + 5.0f && PlayerPos.y >= TablePos.y - 5.0f &&
+    const CVector& TablePos = m_pObject->GetPosition();
+    const CVector& PlayerPos = pPlayerPed->GetPosition();
+    const bool bNearTable = !pPlayerPed->m_nPedFlags.bInVehicle && PlayerPos.x >= TablePos.x - 5.0f && PlayerPos.x <= TablePos.x + 5.0f && PlayerPos.y >= TablePos.y - 5.0f &&
                             PlayerPos.y <= TablePos.y + 5.0f;
 
     if (m_State == STATE_REQUEST_CROUPIER)
@@ -1538,9 +1410,8 @@ bool CRoulette::Process()
             // create_char 5 at the table's side, facing it
             CVector Pos = GetOffsetInWorld(1.208f, 0.571f, -1.144f);
             Pos.z += 1.0f;
-            CPed *pPed = new CCivilianPed((ePedType)5, m_CroupierModel);
-            pPed->GetPedIntelligence()->AddTaskDefault(
-                new CTaskSimpleStandStill(SCRIPT_STAND_STILL_FOREVER, true, false, 8.0f), false);
+            CPed* pPed = new CCivilianPed((ePedType)5, m_CroupierModel);
+            pPed->GetPedIntelligence()->AddTaskDefault(new CTaskSimpleStandStill(SCRIPT_STAND_STILL_FOREVER, true, false, 8.0f), false);
             pPed->SetCharCreatedBy(MISSION_CHAR);
             pPed->m_nPedFlags.bAllowMedicsToReviveMe = false;
             pPed->SetPosition(Pos);
@@ -1549,7 +1420,7 @@ bool CRoulette::Process()
             CWorld::Add(pPed);
             CPopulation::ms_nTotalMissionPeds++;
             m_pCroupier = pPed;
-            REGISTER_REFERENCE(m_pCroupier, (CEntity **)&m_pCroupier);
+            REGISTER_REFERENCE(m_pCroupier, (CEntity**)&m_pCroupier);
 
             pPed->m_nPhysicalFlags.bNotDamagedByBullets = true;
             pPed->m_nPhysicalFlags.bNotDamagedByFlames = true;
@@ -1565,8 +1436,7 @@ bool CRoulette::Process()
             pPed->SetHeading(DEGTORAD(fHeading));
             pPed->UpdateRwMatrix();
 
-            pPed->GetPedIntelligence()->SetPedDecisionMakerType(
-                CScriptState::GetActualScriptThingIndex(ROULETTE_DECISION_MAKER, SCRIPT_THING_DECISION_MAKER));
+            pPed->GetPedIntelligence()->SetPedDecisionMakerType(CScriptState::GetActualScriptThingIndex(ROULETTE_DECISION_MAKER, SCRIPT_THING_DECISION_MAKER));
             m_pObject->m_nObjectFlags.bEnableDisabledAttractors = true;
             m_State++;
         }
@@ -1597,7 +1467,7 @@ bool CRoulette::Process()
     {
         if (IsPlayerAtTable(pPlayerPed, AreaMin, AreaMax))
         {
-            if (((CPlayerPed *)pPlayerPed)->CanPlayerStartMission())
+            if (((CPlayerPed*)pPlayerPed)->CanPlayerStartMission())
             {
                 if (IsButtonPressed(15))
                 {
@@ -1605,8 +1475,7 @@ bool CRoulette::Process()
                     {
                         // the dearer tables want a gambling stat
                         const int32 Gambling = (int32)CStats::GetStatValue(ROULETTE_GAMBLING_STAT);
-                        if ((m_ChipValue == 20 && !(Gambling >= 1)) || (m_ChipValue == 200 && !(Gambling >= 10)) ||
-                            (m_ChipValue == 2000 && !(Gambling >= 100)) ||
+                        if ((m_ChipValue == 20 && !(Gambling >= 1)) || (m_ChipValue == 200 && !(Gambling >= 10)) || (m_ChipValue == 2000 && !(Gambling >= 100)) ||
                             (m_ChipValue == 20000 && !(Gambling > 999)))
                         {
                             CScriptDraw::PrintNow("GAMBSTA", 4000, 1);
@@ -1620,9 +1489,8 @@ bool CRoulette::Process()
                         CWorld::SetAllCarsCanBeDamaged(false);
                         CWorld::ExtinguishAllCarFiresInArea(FindPlayerCoors(), 4000.0f);
                         GivePedTask(pPlayerPed,
-                                    new CTaskComplexTurnToFaceEntityOrCoord(
-                                        TablePos, CTaskSimpleAchieveHeading::ms_fHeadingChangeRateFrac,
-                                        CTaskSimpleAchieveHeading::ms_fHeadingTolerance),
+                                    new CTaskComplexTurnToFaceEntityOrCoord(TablePos, CTaskSimpleAchieveHeading::ms_fHeadingChangeRateFrac,
+                                                                            CTaskSimpleAchieveHeading::ms_fHeadingTolerance),
                                     COMMAND_TASK_TURN_CHAR_TO_FACE_COORD);
 
                         CVector CamPos, CamTarget;
@@ -1750,7 +1618,7 @@ bool CRoulette::Process()
         if (SpinStage == 3)
         {
             int32 Net = Won - Staked;
-            intro_text_line &Line = DefaultTextStyle();
+            intro_text_line& Line = DefaultTextStyle();
             Line.ScriptTextXScale = 1.3f;
             Line.ScriptTextYScale = 3.36f;
             Line.ScriptTextCentre = true;

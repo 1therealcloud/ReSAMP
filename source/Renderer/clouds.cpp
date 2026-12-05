@@ -1,27 +1,30 @@
 #include "clouds.h"
-#include <rpworld.h>
-#include <string.h>
-#include "Coronas.h"
-#include "specialfx.h"
-#include "Draw.h"
-#include "PostEffects.h"
-#include "Sprite.h"
-#include "weather.h"
-#include "zonecull.h"
+
 #include "../Core/Camera.h"
 #include "../Core/Clock.h"
 #include "../Core/Game.h"
 #include "../Core/General.h"
 #include "../Core/TimeCycle.h"
-#include "../Effects/fx.h"
-#include "../Core/player.h"
 #include "../Core/Timer.h"
+#include "../Core/player.h"
+#include "../Effects/fx.h"
 #include "../Maths/Maths.h"
 #include "../Peds/PlayerPed.h"
 #include "../RwStuff/TxdStore.h"
 #include "../RwStuff/lights.h"
 #include "../RwStuff/setup.h"
 #include "../Vehicles/Vehicle.h"
+#include "Coronas.h"
+#include "Draw.h"
+#include "PostEffects.h"
+#include "Sprite.h"
+#include "specialfx.h"
+#include "weather.h"
+#include "zonecull.h"
+
+#include <rpworld.h>
+
+#include <string.h>
 
 static UInt8 BowRed[NUM_RAINBOW_BANDS] = {30, 30, 30, 10, 0, 15};
 static UInt8 BowGreen[NUM_RAINBOW_BANDS] = {0, 15, 30, 30, 0, 0};
@@ -33,8 +36,8 @@ float CClouds::m_fVolumetricCloudWindMoveFactor = 0.1f;
 
 int32 cloudsUnreferencedWord;
 
-RwTexture *gpCloudTex[2];
-RwTexture *gpMoonMask;
+RwTexture* gpCloudTex[2];
+RwTexture* gpMoonMask;
 float CClouds::CloudRotation;
 UInt32 CClouds::IndividualRotation;
 CRGBA CClouds::ms_colourTop;
@@ -52,27 +55,24 @@ static float LowCloudsX[NUM_LOW_CLOUDS] = {1.0f, 0.7f, 0.0f, -0.7f, -1.0f, -0.7f
 static float LowCloudsY[NUM_LOW_CLOUDS] = {0.0f, -0.7f, -1.0f, -0.7f, 0.0f, 0.7f, 1.0f, 0.7f, 0.4f, 0.4f, -0.8f, -0.8f};
 static float LowCloudsZ[NUM_LOW_CLOUDS] = {0.0f, 1.0f, 0.5f, 0.0f, 1.0f, 0.3f, 0.9f, 0.4f, 1.3f, 1.4f, 1.2f, 1.7f};
 
-float aUnusedCloudValues[113] = {
-    0.0f,   60.0f,  72.0f,  48.0f,  21.0f,  12.0f,  9.0f,   -3.0f,  -8.4f,  -18.0f, -15.0f, -36.0f, -40.0f, -48.0f, -60.0f,
-    -24.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f, -30.0f, -20.0f, 10.0f,  30.0f,
-    0.0f,   -100.0f, -100.0f, -100.0f, -100.0f, -100.0f, -100.0f, 0.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f,
-    100.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f, -30.0f, 10.0f,  -25.0f, -5.0f,  28.0f,
-    -10.0f, 10.0f,  0.0f,   15.0f,  40.0f,  -100.0f, -100.0f, -100.0f, -100.0f, -100.0f, -40.0f, -20.0f, 0.0f, 10.0f,
-    30.0f,  35.0f,  0.0f,   2.0f,   1.0f,   0.0f,   0.3f,   0.7f,   1.4f,   1.7f,   0.24f,  0.7f,   1.3f,   1.6f,   1.0f,
-    1.2f,   0.3f,   0.7f,   1.4f,   0.0f,   0.1f,   0.5f,   0.4f,   0.55f,  0.75f,  1.0f,   1.4f,   1.7f,   2.0f,   2.0f,
-    2.3f,   1.9f,   2.4f,   2.0f,   2.0f,   1.5f,   1.2f,   1.7f,   1.5f,   2.1f};
+float aUnusedCloudValues[113] = {0.0f,    60.0f,   72.0f,   48.0f,  21.0f,  12.0f,  9.0f,   -3.0f,  -8.4f,  -18.0f, -15.0f, -36.0f, -40.0f, -48.0f,  -60.0f,  -24.0f,  100.0f,
+                                 100.0f,  100.0f,  100.0f,  100.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f, -30.0f, -20.0f, 10.0f,  30.0f,  0.0f,    -100.0f, -100.0f, -100.0f,
+                                 -100.0f, -100.0f, -100.0f, 0.0f,   100.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f, 100.0f,  100.0f,  100.0f,  100.0f,
+                                 100.0f,  100.0f,  100.0f,  -30.0f, 10.0f,  -25.0f, -5.0f,  28.0f,  -10.0f, 10.0f,  0.0f,   15.0f,  40.0f,  -100.0f, -100.0f, -100.0f, -100.0f,
+                                 -100.0f, -40.0f,  -20.0f,  0.0f,   10.0f,  30.0f,  35.0f,  0.0f,   2.0f,   1.0f,   0.0f,   0.3f,   0.7f,   1.4f,    1.7f,    0.24f,   0.7f,
+                                 1.3f,    1.6f,    1.0f,    1.2f,   0.3f,   0.7f,   1.4f,   0.0f,   0.1f,   0.5f,   0.4f,   0.55f,  0.75f,  1.0f,    1.4f,    1.7f,    2.0f,
+                                 2.0f,    2.3f,    1.9f,    2.4f,   2.0f,   2.0f,   1.5f,   1.2f,   1.7f,   1.5f,   2.1f};
 
 static float StarCoorsX[NUM_STAR_POSITIONS] = {0.0f, 0.05f, 0.13f, 0.4f, 0.7f, 0.6f, 0.27f, 0.55f, 0.75f};
 static float StarCoorsY[NUM_STAR_POSITIONS] = {0.0f, 0.45f, 0.9f, 1.0f, 0.85f, 0.52f, 0.48f, 0.35f, 0.2f};
 static float StarSizes[NUM_STAR_POSITIONS] = {1.0f, 1.4f, 0.9f, 1.0f, 0.6f, 1.5f, 1.3f, 1.0f, 0.8f};
 
 // only RenderBottomFromHeight's draft uses it so far
-static float RandomArray[NUM_CLOUD_RANDOM_VALUES] = {
-    0.36f, 0.12f, 0.94f, 0.34f, 0.83f, 0.75f, 0.28f, 0.1f,  0.03f, 0.85f, 0.52f, 0.92f, 0.36f, 0.83f, 0.09f, 0.26f,
-    0.43f, 0.27f, 0.95f, 0.02f, 0.64f, 0.23f, 0.49f, 0.55f, 0.3f,  0.88f, 0.37f, 0.94f, 0.58f, 0.67f, 0.21f, 0.47f,
-    0.38f, 0.03f, 0.26f, 0.96f, 0.74f, 0.66f, 0.99f, 0.11f, 0.85f, 0.29f, 0.58f, 0.3f,  0.3f,  0.36f, 0.39f, 0.08f,
-    0.58f, 0.33f, 0.16f, 0.76f, 0.34f, 0.96f, 0.69f, 0.71f, 0.75f, 0.39f, 0.48f, 0.9f,  0.8f,  0.76f, 0.69f, 0.28f,
-    0.23f, 0.29f, 0.75f, 0.72f, 0.14f, 0.73f, 0.59f, 0.35f, 0.9f,  0.18f, 0.77f, 0.04f, 0.48f, 0.37f, 0.81f, 0.67f};
+static float RandomArray[NUM_CLOUD_RANDOM_VALUES] = {0.36f, 0.12f, 0.94f, 0.34f, 0.83f, 0.75f, 0.28f, 0.1f,  0.03f, 0.85f, 0.52f, 0.92f, 0.36f, 0.83f, 0.09f, 0.26f,
+                                                     0.43f, 0.27f, 0.95f, 0.02f, 0.64f, 0.23f, 0.49f, 0.55f, 0.3f,  0.88f, 0.37f, 0.94f, 0.58f, 0.67f, 0.21f, 0.47f,
+                                                     0.38f, 0.03f, 0.26f, 0.96f, 0.74f, 0.66f, 0.99f, 0.11f, 0.85f, 0.29f, 0.58f, 0.3f,  0.3f,  0.36f, 0.39f, 0.08f,
+                                                     0.58f, 0.33f, 0.16f, 0.76f, 0.34f, 0.96f, 0.69f, 0.71f, 0.75f, 0.39f, 0.48f, 0.9f,  0.8f,  0.76f, 0.69f, 0.28f,
+                                                     0.23f, 0.29f, 0.75f, 0.72f, 0.14f, 0.73f, 0.59f, 0.35f, 0.9f,  0.18f, 0.77f, 0.04f, 0.48f, 0.37f, 0.81f, 0.67f};
 
 static float fgMovingFogAlphaFader = 1.0f;
 
@@ -109,7 +109,6 @@ void CClouds::Update()
     IndividualRotation += 60.0f * (CTimer::GetTimeStep() * CWeather::Wind * 0.5f + 0.3f);
 }
 
-
 void CClouds::Render()
 {
     static RwImVertexIndex LTrailIndices[2] = {0, 1};
@@ -122,12 +121,12 @@ void CClouds::Render()
 
     CCoronas::SunBlockedByClouds = false;
 
-    RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void *)FALSE);
-    RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void *)FALSE);
-    RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void *)TRUE);
+    RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void*)FALSE);
+    RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void*)FALSE);
+    RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void*)TRUE);
 
-    RwRenderStateSet(rwRENDERSTATESRCBLEND, (void *)rwBLENDONE);
-    RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void *)rwBLENDONE);
+    RwRenderStateSet(rwRENDERSTATESRCBLEND, (void*)rwBLENDONE);
+    RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void*)rwBLENDONE);
 
     CSprite::InitSpriteBuffer();
 
@@ -148,41 +147,35 @@ void CClouds::Render()
                 float LunarCycle = CClock::GetGameClockDays() / MOON_CYCLE_DAYS;
 
                 RwRenderStateSet(rwRENDERSTATETEXTURERASTER, NULL);
-                RwRenderStateSet(rwRENDERSTATESRCBLEND, (void *)rwBLENDSRCALPHA);
-                RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void *)rwBLENDONE);
+                RwRenderStateSet(rwRENDERSTATESRCBLEND, (void*)rwBLENDSRCALPHA);
+                RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void*)rwBLENDONE);
 
-                CSprite::RenderOneXLUSprite(ScreenCoors.x, ScreenCoors.y, CDraw::GetFarClipZ(),
-                                            (4.0f + CCoronas::MoonSize * 2.0f) * ScaleX,
-                                            (4.0f + CCoronas::MoonSize * 2.0f) * ScaleY, 0, 0, 0, 255,
-                                            1.0f / CDraw::GetFarClipZ(), 255, 0, 0);
+                CSprite::RenderOneXLUSprite(ScreenCoors.x, ScreenCoors.y, CDraw::GetFarClipZ(), (4.0f + CCoronas::MoonSize * 2.0f) * ScaleX,
+                                            (4.0f + CCoronas::MoonSize * 2.0f) * ScaleY, 0, 0, 0, 255, 1.0f / CDraw::GetFarClipZ(), 255, 0, 0);
 
                 RwRenderStateSet(rwRENDERSTATETEXTURERASTER, RwTextureGetRaster(gpMoonMask));
-                RwRenderStateSet(rwRENDERSTATESRCBLEND, (void *)rwBLENDSRCALPHA);
-                RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void *)rwBLENDONE);
+                RwRenderStateSet(rwRENDERSTATESRCBLEND, (void*)rwBLENDSRCALPHA);
+                RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void*)rwBLENDONE);
 
                 float ShadowTravelX = ScaleX * (4.0f + CCoronas::MoonSize * 2.0f) * 2.7f * 2.0f;
                 LunarCycle = (LunarCycle - 0.5f) * ShadowTravelX;
                 float ShadowTravelY = ScaleY * (4.0f + CCoronas::MoonSize * 2.0f) * 0.70000005f;
 
-                CSprite::RenderOneXLUSprite(ScreenCoors.x + LunarCycle, ScreenCoors.y + ShadowTravelY,
-                                            CDraw::GetFarClipZ(), ScaleX * (4.0f + CCoronas::MoonSize * 2.0f) * 1.7f,
-                                            ScaleY * (4.0f + CCoronas::MoonSize * 2.0f) * 1.7f, 0, 0, 0, 0,
-                                            1.0f / CDraw::GetFarClipZ(), 255, 0, 0);
+                CSprite::RenderOneXLUSprite(ScreenCoors.x + LunarCycle, ScreenCoors.y + ShadowTravelY, CDraw::GetFarClipZ(), ScaleX * (4.0f + CCoronas::MoonSize * 2.0f) * 1.7f,
+                                            ScaleY * (4.0f + CCoronas::MoonSize * 2.0f) * 1.7f, 0, 0, 0, 0, 1.0f / CDraw::GetFarClipZ(), 255, 0, 0);
 
-                RwRenderStateSet(rwRENDERSTATESRCBLEND, (void *)rwBLENDDESTALPHA);
-                RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void *)rwBLENDONE);
+                RwRenderStateSet(rwRENDERSTATESRCBLEND, (void*)rwBLENDDESTALPHA);
+                RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void*)rwBLENDONE);
 
-                RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void *)FALSE);
-                RwRenderStateSet(rwRENDERSTATETEXTURERASTER,
-                                 RwTextureGetRaster(gpCoronaTexture[CCoronas::CORONATYPE_MOON]));
+                RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void*)FALSE);
+                RwRenderStateSet(rwRENDERSTATETEXTURERASTER, RwTextureGetRaster(gpCoronaTexture[CCoronas::CORONATYPE_MOON]));
 
-                CSprite::RenderOneXLUSprite(
-                    ScreenCoors.x, ScreenCoors.y, CDraw::GetFarClipZ(), (4.0f + CCoronas::MoonSize * 2.0f) * ScaleX,
-                    (4.0f + CCoronas::MoonSize * 2.0f) * ScaleY, MoonBrightNess, MoonBrightNess, MoonBrightNess * 0.85f,
-                    255, 1.0f / CDraw::GetFarClipZ(), 255, 0, 0);
+                CSprite::RenderOneXLUSprite(ScreenCoors.x, ScreenCoors.y, CDraw::GetFarClipZ(), (4.0f + CCoronas::MoonSize * 2.0f) * ScaleX,
+                                            (4.0f + CCoronas::MoonSize * 2.0f) * ScaleY, MoonBrightNess, MoonBrightNess, MoonBrightNess * 0.85f, 255, 1.0f / CDraw::GetFarClipZ(),
+                                            255, 0, 0);
 
-                RwRenderStateSet(rwRENDERSTATESRCBLEND, (void *)rwBLENDONE);
-                RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void *)rwBLENDONE);
+                RwRenderStateSet(rwRENDERSTATESRCBLEND, (void*)rwBLENDONE);
+                RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void*)rwBLENDONE);
             }
         }
     }
@@ -201,8 +194,7 @@ void CClouds::Render()
         {
             StarsBrightNess *= (1.0f - MAX(CWeather::CloudCoverage, CWeather::Foggyness));
 
-            RwRenderStateSet(rwRENDERSTATETEXTURERASTER,
-                             RwTextureGetRaster(gpCoronaTexture[CCoronas::CORONATYPE_SHINYSTAR]));
+            RwRenderStateSet(rwRENDERSTATETEXTURERASTER, RwTextureGetRaster(gpCoronaTexture[CCoronas::CORONATYPE_SHINYSTAR]));
 
             // eleven stars from nine positions: the last two mirror the first two to the other side
             for (int32 Stars = 0; Stars < NUM_STARS; Stars++)
@@ -219,11 +211,9 @@ void CClouds::Render()
                 {
                     const float RecipZ = 1.0f / ScreenCoors.z;
                     ThisStarsBrightNess = StarsBrightNess * (1.0f - (CGeneral::GetRandomNumber() & 31) * 0.015f);
-                    CSprite::RenderBufferedOneXLUSprite(ScreenCoors.x, ScreenCoors.y, ScreenCoors.z,
-                                                        StarSizes[Stars % NUM_STAR_POSITIONS] * 0.8f * ScaleX,
-                                                        StarSizes[Stars % NUM_STAR_POSITIONS] * 0.8f * ScaleY,
-                                                        ThisStarsBrightNess, ThisStarsBrightNess, ThisStarsBrightNess,
-                                                        255, RecipZ, 255);
+                    CSprite::RenderBufferedOneXLUSprite(ScreenCoors.x, ScreenCoors.y, ScreenCoors.z, StarSizes[Stars % NUM_STAR_POSITIONS] * 0.8f * ScaleX,
+                                                        StarSizes[Stars % NUM_STAR_POSITIONS] * 0.8f * ScaleY, ThisStarsBrightNess, ThisStarsBrightNess, ThisStarsBrightNess, 255,
+                                                        RecipZ, 255);
                 }
             }
 
@@ -237,9 +227,8 @@ void CClouds::Render()
             if (CSprite::CalcScreenCoors(Coors, &ScreenCoors, &ScaleX, &ScaleY, false, true))
             {
                 const float RecipZ = 1.0f / ScreenCoors.z;
-                CSprite::RenderOneXLUSprite(ScreenCoors.x, ScreenCoors.y, ScreenCoors.z, ScaleX * 5.0f, ScaleY * 5.0f,
-                                            ThisStarsBrightNess, ThisStarsBrightNess, ThisStarsBrightNess, 255, RecipZ,
-                                            255, 0, 0);
+                CSprite::RenderOneXLUSprite(ScreenCoors.x, ScreenCoors.y, ScreenCoors.z, ScaleX * 5.0f, ScaleY * 5.0f, ThisStarsBrightNess, ThisStarsBrightNess,
+                                            ThisStarsBrightNess, 255, RecipZ, 255, 0, 0);
             }
 
             CSprite::FlushSpriteBuffer();
@@ -265,17 +254,15 @@ void CClouds::Render()
         if (CSprite::CalcScreenCoors(Coors, &ScreenCoors, &ScaleX, &ScaleY, false, true))
         {
             const float RecipZ = 1.0f / ScreenCoors.z;
-            CSprite::RenderBufferedOneXLUSprite_Rotate_Dimension(ScreenCoors.x, ScreenCoors.y, ScreenCoors.z,
-                                                                 ScaleX * 320.0f, ScaleY * 40.0f, CloudRed, CloudGreen,
-                                                                 CloudBlue, 255, RecipZ, ms_cameraRoll, 255);
+            CSprite::RenderBufferedOneXLUSprite_Rotate_Dimension(ScreenCoors.x, ScreenCoors.y, ScreenCoors.z, ScaleX * 320.0f, ScaleY * 40.0f, CloudRed, CloudGreen, CloudBlue, 255,
+                                                                 RecipZ, ms_cameraRoll, 255);
         }
     }
     CSprite::FlushSpriteBuffer();
 
     if (CWeather::Rainbow != 0.0f)
     {
-        RwRenderStateSet(rwRENDERSTATETEXTURERASTER,
-                         RwTextureGetRaster(gpCoronaTexture[CCoronas::CORONATYPE_SHINYSTAR]));
+        RwRenderStateSet(rwRENDERSTATETEXTURERASTER, RwTextureGetRaster(gpCoronaTexture[CCoronas::CORONATYPE_SHINYSTAR]));
 
         for (int32 Bit = 0; Bit < NUM_RAINBOW_BANDS; Bit++)
         {
@@ -285,20 +272,17 @@ void CClouds::Render()
             if (CSprite::CalcScreenCoors(Coors, &ScreenCoors, &ScaleX, &ScaleY, false, true))
             {
                 const float RecipZ = 1.0f / ScreenCoors.z;
-                CSprite::RenderBufferedOneXLUSprite(ScreenCoors.x, ScreenCoors.y, ScreenCoors.z, ScaleX * 2.0f,
-                                                    ScaleY * 50.0f, BowRed[Bit] * CWeather::Rainbow,
-                                                    BowGreen[Bit] * CWeather::Rainbow, BowBlue[Bit] * CWeather::Rainbow,
-                                                    255, RecipZ, 255);
+                CSprite::RenderBufferedOneXLUSprite(ScreenCoors.x, ScreenCoors.y, ScreenCoors.z, ScaleX * 2.0f, ScaleY * 50.0f, BowRed[Bit] * CWeather::Rainbow,
+                                                    BowGreen[Bit] * CWeather::Rainbow, BowBlue[Bit] * CWeather::Rainbow, 255, RecipZ, 255);
             }
         }
         CSprite::FlushSpriteBuffer();
     }
 
-    RwRenderStateSet(rwRENDERSTATESRCBLEND, (void *)rwBLENDSRCALPHA);
-    RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void *)rwBLENDINVSRCALPHA);
+    RwRenderStateSet(rwRENDERSTATESRCBLEND, (void*)rwBLENDSRCALPHA);
+    RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void*)rwBLENDINVSRCALPHA);
 
-    if (CClock::GetGameClockHours() < 5 && IsExtraSunny(CWeather::OldWeatherType) &&
-        IsExtraSunny(CWeather::NewWeatherType))
+    if (CClock::GetGameClockHours() < 5 && IsExtraSunny(CWeather::OldWeatherType) && IsExtraSunny(CWeather::NewWeatherType))
     {
         // a shooting star for 800 ms of every 8.192 s, its path picked by which period it is
         Int32 StarTime = CTimer::GetTimeInMilliseconds() & 8191;
@@ -332,8 +316,8 @@ void CClouds::Render()
     }
 }
 
-void CClouds::SetUpOneSkyPoly(CVector Coors1, CVector Coors2, CVector Coors3, CVector Coors4, UInt8 R_1and2,
-                              UInt8 G_1and2, UInt8 B_1and2, UInt8 R_3and4, UInt8 G_3and4, UInt8 B_3and4)
+void CClouds::SetUpOneSkyPoly(CVector Coors1, CVector Coors2, CVector Coors3, CVector Coors4, UInt8 R_1and2, UInt8 G_1and2, UInt8 B_1and2, UInt8 R_3and4, UInt8 G_3and4,
+                              UInt8 B_3and4)
 {
     RwIm3DVertexSetRGBA(&TempVertexBuffer.m_3d[TempBufferVerticesStored + 0], R_1and2, G_1and2, B_1and2, 255);
     RwIm3DVertexSetPos(&TempVertexBuffer.m_3d[TempBufferVerticesStored + 0], Coors1.x, Coors1.y, Coors1.z);
@@ -380,57 +364,44 @@ void CClouds::RenderSkyPolys()
     CRGBA InterpolatedGreyColour;
     float I = CMaths::Max(0.0f, CMaths::Min(1.0f, (TheCamera.GetPosition().z - 25.0f) / 80.0f));
     I = CMaths::Max(I, CWeather::Foggyness);
-    InterpolatedGreyColour.red = CMaths::MultNorm(CTimeCycle::GetBelowHorizonGreyRed(), (1.0f - I)) +
-                                 CMaths::MultNorm(CTimeCycle::GetFogRed(), I);
-    InterpolatedGreyColour.green = CMaths::MultNorm(CTimeCycle::GetBelowHorizonGreyGreen(), (1.0f - I)) +
-                                   CMaths::MultNorm(CTimeCycle::GetFogGreen(), I);
-    InterpolatedGreyColour.blue = CMaths::MultNorm(CTimeCycle::GetBelowHorizonGreyBlue(), (1.0f - I)) +
-                                  CMaths::MultNorm(CTimeCycle::GetFogBlue(), I);
+    InterpolatedGreyColour.red = CMaths::MultNorm(CTimeCycle::GetBelowHorizonGreyRed(), (1.0f - I)) + CMaths::MultNorm(CTimeCycle::GetFogRed(), I);
+    InterpolatedGreyColour.green = CMaths::MultNorm(CTimeCycle::GetBelowHorizonGreyGreen(), (1.0f - I)) + CMaths::MultNorm(CTimeCycle::GetFogGreen(), I);
+    InterpolatedGreyColour.blue = CMaths::MultNorm(CTimeCycle::GetBelowHorizonGreyBlue(), (1.0f - I)) + CMaths::MultNorm(CTimeCycle::GetFogBlue(), I);
 
     RwRenderStateSet(rwRENDERSTATETEXTURERASTER, NULL);
-    RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void *)FALSE);
-    RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void *)FALSE);
-    RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void *)FALSE);
-    RwRenderStateSet(rwRENDERSTATESRCBLEND, (void *)rwBLENDSRCALPHA);
-    RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void *)rwBLENDINVSRCALPHA);
-    RwRenderStateSet(rwRENDERSTATEFOGENABLE, (void *)FALSE);
-    RwRenderStateSet(rwRENDERSTATECULLMODE, (void *)rwCULLMODECULLNONE);
+    RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void*)FALSE);
+    RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void*)FALSE);
+    RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void*)FALSE);
+    RwRenderStateSet(rwRENDERSTATESRCBLEND, (void*)rwBLENDSRCALPHA);
+    RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void*)rwBLENDINVSRCALPHA);
+    RwRenderStateSet(rwRENDERSTATEFOGENABLE, (void*)FALSE);
+    RwRenderStateSet(rwRENDERSTATECULLMODE, (void*)rwCULLMODECULLNONE);
 
     TempBufferIndicesStored = 0;
     TempBufferVerticesStored = 0;
 
-    SetUpOneSkyPoly(Center + (Forward - Right * 1.4f + CVector(0.0f, 0.0f, 0.5f)) * 30.0f,
-                    Center + (Right * 1.4f + Forward + CVector(0.0f, 0.0f, 0.5f)) * 30.0f, Center + (Forward - Right * 1.4f) * 30.0f,
-                    Center + (Right * 1.4f + Forward) * 30.0f, CTimeCycle::GetSkyTopRed(), CTimeCycle::GetSkyTopGreen(),
-                    CTimeCycle::GetSkyTopBlue(), CTimeCycle::GetFogRed(), CTimeCycle::GetFogGreen(),
-                    CTimeCycle::GetFogBlue());
+    SetUpOneSkyPoly(Center + (Forward - Right * 1.4f + CVector(0.0f, 0.0f, 0.5f)) * 30.0f, Center + (Right * 1.4f + Forward + CVector(0.0f, 0.0f, 0.5f)) * 30.0f,
+                    Center + (Forward - Right * 1.4f) * 30.0f, Center + (Right * 1.4f + Forward) * 30.0f, CTimeCycle::GetSkyTopRed(), CTimeCycle::GetSkyTopGreen(),
+                    CTimeCycle::GetSkyTopBlue(), CTimeCycle::GetFogRed(), CTimeCycle::GetFogGreen(), CTimeCycle::GetFogBlue());
 
-    SetUpOneSkyPoly(Center + (Forward - Right * 1.4f) * 30.0f, Center + (Right * 1.4f + Forward) * 30.0f,
-                    Center + (Forward - Right * 1.4f - CVector(0.0f, 0.0f, 0.1f)) * 30.0f,
-                    Center + (Right * 1.4f + Forward - CVector(0.0f, 0.0f, 0.1f)) * 30.0f, CTimeCycle::GetFogRed(),
-                    CTimeCycle::GetFogGreen(), CTimeCycle::GetFogBlue(), CTimeCycle::GetFogRed(),
-                    CTimeCycle::GetFogGreen(), CTimeCycle::GetFogBlue());
+    SetUpOneSkyPoly(Center + (Forward - Right * 1.4f) * 30.0f, Center + (Right * 1.4f + Forward) * 30.0f, Center + (Forward - Right * 1.4f - CVector(0.0f, 0.0f, 0.1f)) * 30.0f,
+                    Center + (Right * 1.4f + Forward - CVector(0.0f, 0.0f, 0.1f)) * 30.0f, CTimeCycle::GetFogRed(), CTimeCycle::GetFogGreen(), CTimeCycle::GetFogBlue(),
+                    CTimeCycle::GetFogRed(), CTimeCycle::GetFogGreen(), CTimeCycle::GetFogBlue());
 
-    SetUpOneSkyPoly(Center + (Forward - Right * 1.4f - CVector(0.0f, 0.0f, 0.1f)) * 30.0f,
-                    Center + (Right * 1.4f + Forward - CVector(0.0f, 0.0f, 0.1f)) * 30.0f,
-                    Center + (Forward - Right * 1.4f - CVector(0.0f, 0.0f, 0.3f)) * 30.0f,
-                    Center + (Right * 1.4f + Forward - CVector(0.0f, 0.0f, 0.3f)) * 30.0f, CTimeCycle::GetFogRed(),
-                    CTimeCycle::GetFogGreen(), CTimeCycle::GetFogBlue(), InterpolatedGreyColour.red,
-                    InterpolatedGreyColour.green, InterpolatedGreyColour.blue);
+    SetUpOneSkyPoly(Center + (Forward - Right * 1.4f - CVector(0.0f, 0.0f, 0.1f)) * 30.0f, Center + (Right * 1.4f + Forward - CVector(0.0f, 0.0f, 0.1f)) * 30.0f,
+                    Center + (Forward - Right * 1.4f - CVector(0.0f, 0.0f, 0.3f)) * 30.0f, Center + (Right * 1.4f + Forward - CVector(0.0f, 0.0f, 0.3f)) * 30.0f,
+                    CTimeCycle::GetFogRed(), CTimeCycle::GetFogGreen(), CTimeCycle::GetFogBlue(), InterpolatedGreyColour.red, InterpolatedGreyColour.green,
+                    InterpolatedGreyColour.blue);
 
-    SetUpOneSkyPoly(Center + (Forward - Right * 1.4f + CVector(0.0f, 0.0f, 0.5f)) * 30.0f,
-                    Center + (Right * 1.4f + Forward + CVector(0.0f, 0.0f, 0.5f)) * 30.0f,
-                    Center + (-Forward - Right * 1.4f + CVector(0.0f, 0.0f, 0.5f)) * 30.0f,
-                    Center + (-Forward + Right * 1.4f + CVector(0.0f, 0.0f, 0.5f)) * 30.0f, CTimeCycle::GetSkyTopRed(),
-                    CTimeCycle::GetSkyTopGreen(), CTimeCycle::GetSkyTopBlue(), CTimeCycle::GetSkyTopRed(),
-                    CTimeCycle::GetSkyTopGreen(), CTimeCycle::GetSkyTopBlue());
+    SetUpOneSkyPoly(Center + (Forward - Right * 1.4f + CVector(0.0f, 0.0f, 0.5f)) * 30.0f, Center + (Right * 1.4f + Forward + CVector(0.0f, 0.0f, 0.5f)) * 30.0f,
+                    Center + (-Forward - Right * 1.4f + CVector(0.0f, 0.0f, 0.5f)) * 30.0f, Center + (-Forward + Right * 1.4f + CVector(0.0f, 0.0f, 0.5f)) * 30.0f,
+                    CTimeCycle::GetSkyTopRed(), CTimeCycle::GetSkyTopGreen(), CTimeCycle::GetSkyTopBlue(), CTimeCycle::GetSkyTopRed(), CTimeCycle::GetSkyTopGreen(),
+                    CTimeCycle::GetSkyTopBlue());
 
-    SetUpOneSkyPoly(Center + (Forward - Right * 1.4f - CVector(0.0f, 0.0f, 0.3f)) * 30.0f,
-                    Center + (Right * 1.4f + Forward - CVector(0.0f, 0.0f, 0.3f)) * 30.0f,
-                    Center + (-Forward - Right * 1.4f - CVector(0.0f, 0.0f, 0.3f)) * 30.0f,
-                    Center + (-Forward + Right * 1.4f - CVector(0.0f, 0.0f, 0.3f)) * 30.0f, InterpolatedGreyColour.red,
-                    InterpolatedGreyColour.green, InterpolatedGreyColour.blue, InterpolatedGreyColour.red,
-                    InterpolatedGreyColour.green, InterpolatedGreyColour.blue);
+    SetUpOneSkyPoly(Center + (Forward - Right * 1.4f - CVector(0.0f, 0.0f, 0.3f)) * 30.0f, Center + (Right * 1.4f + Forward - CVector(0.0f, 0.0f, 0.3f)) * 30.0f,
+                    Center + (-Forward - Right * 1.4f - CVector(0.0f, 0.0f, 0.3f)) * 30.0f, Center + (-Forward + Right * 1.4f - CVector(0.0f, 0.0f, 0.3f)) * 30.0f,
+                    InterpolatedGreyColour.red, InterpolatedGreyColour.green, InterpolatedGreyColour.blue, InterpolatedGreyColour.red, InterpolatedGreyColour.green,
+                    InterpolatedGreyColour.blue);
 
     CBrightLights::RenderOutGeometryBuffer();
 }
@@ -465,12 +436,12 @@ void CClouds::RenderBottomFromHeight()
     static float WindShift;
     WindShift += CWeather::Wind * CTimer::GetTimeStep() * 0.25f;
 
-    RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void *)FALSE);
-    RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void *)TRUE);
-    RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void *)TRUE);
-    RwRenderStateSet(rwRENDERSTATEFOGENABLE, (void *)FALSE);
-    RwRenderStateSet(rwRENDERSTATESRCBLEND, (void *)rwBLENDSRCALPHA);
-    RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void *)rwBLENDINVSRCALPHA);
+    RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void*)FALSE);
+    RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void*)TRUE);
+    RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void*)TRUE);
+    RwRenderStateSet(rwRENDERSTATEFOGENABLE, (void*)FALSE);
+    RwRenderStateSet(rwRENDERSTATESRCBLEND, (void*)rwBLENDSRCALPHA);
+    RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void*)rwBLENDINVSRCALPHA);
     RwRenderStateSet(rwRENDERSTATETEXTURERASTER, RwTextureGetRaster(gpCloudTex[1]));
 
     Int32 Alpha;
@@ -493,8 +464,7 @@ void CClouds::RenderBottomFromHeight()
             VecToY -= ((Int32)VecToY & ~511) + 256;
 
             Coors = CVector(TheCamera.GetPosition().x + VecToX, TheCamera.GetPosition().y + VecToY,
-                            LayerLowerHeight +
-                                (LayerTopHeight - LayerLowerHeight) * RandomArray[(i + 2) % NUM_CLOUD_RANDOM_VALUES]);
+                            LayerLowerHeight + (LayerTopHeight - LayerLowerHeight) * RandomArray[(i + 2) % NUM_CLOUD_RANDOM_VALUES]);
 
             HeightDiff = Coors.z - TheCamera.GetPosition().z;
             if (HeightDiff > 0.0f)
@@ -523,25 +493,17 @@ void CClouds::RenderBottomFromHeight()
                     TempBufferRenderIndexList[TempBufferIndicesStored + 4] = TempBufferVerticesStored + 3;
                     TempBufferRenderIndexList[TempBufferIndicesStored + 5] = TempBufferVerticesStored + 1;
 
-                    RwIm3DVertexSetRGBA(&TempVertexBuffer.m_3d[TempBufferVerticesStored + 0], CloudsR_Highlight,
-                                        CloudsG_Highlight, CloudsB_Highlight, Alpha);
-                    RwIm3DVertexSetPos(&TempVertexBuffer.m_3d[TempBufferVerticesStored + 0],
-                                       Coors.x - Offset1.x + Offset2.x, Coors.y - Offset1.y + Offset2.y, Coors.z);
+                    RwIm3DVertexSetRGBA(&TempVertexBuffer.m_3d[TempBufferVerticesStored + 0], CloudsR_Highlight, CloudsG_Highlight, CloudsB_Highlight, Alpha);
+                    RwIm3DVertexSetPos(&TempVertexBuffer.m_3d[TempBufferVerticesStored + 0], Coors.x - Offset1.x + Offset2.x, Coors.y - Offset1.y + Offset2.y, Coors.z);
 
-                    RwIm3DVertexSetRGBA(&TempVertexBuffer.m_3d[TempBufferVerticesStored + 1], CloudsR, CloudsG, CloudsB,
-                                        Alpha);
-                    RwIm3DVertexSetPos(&TempVertexBuffer.m_3d[TempBufferVerticesStored + 1],
-                                       Coors.x + Offset1.x + Offset2.x, Coors.y + Offset1.y + Offset2.y, Coors.z);
+                    RwIm3DVertexSetRGBA(&TempVertexBuffer.m_3d[TempBufferVerticesStored + 1], CloudsR, CloudsG, CloudsB, Alpha);
+                    RwIm3DVertexSetPos(&TempVertexBuffer.m_3d[TempBufferVerticesStored + 1], Coors.x + Offset1.x + Offset2.x, Coors.y + Offset1.y + Offset2.y, Coors.z);
 
-                    RwIm3DVertexSetRGBA(&TempVertexBuffer.m_3d[TempBufferVerticesStored + 2], CloudsR, CloudsG, CloudsB,
-                                        Alpha);
-                    RwIm3DVertexSetPos(&TempVertexBuffer.m_3d[TempBufferVerticesStored + 2],
-                                       Coors.x - Offset1.x - Offset2.x, Coors.y - Offset1.y - Offset2.y, Coors.z);
+                    RwIm3DVertexSetRGBA(&TempVertexBuffer.m_3d[TempBufferVerticesStored + 2], CloudsR, CloudsG, CloudsB, Alpha);
+                    RwIm3DVertexSetPos(&TempVertexBuffer.m_3d[TempBufferVerticesStored + 2], Coors.x - Offset1.x - Offset2.x, Coors.y - Offset1.y - Offset2.y, Coors.z);
 
-                    RwIm3DVertexSetRGBA(&TempVertexBuffer.m_3d[TempBufferVerticesStored + 3], CloudsR, CloudsG, CloudsB,
-                                        Alpha);
-                    RwIm3DVertexSetPos(&TempVertexBuffer.m_3d[TempBufferVerticesStored + 3],
-                                       Coors.x + Offset1.x - Offset2.x, Coors.y + Offset1.y - Offset2.y, Coors.z);
+                    RwIm3DVertexSetRGBA(&TempVertexBuffer.m_3d[TempBufferVerticesStored + 3], CloudsR, CloudsG, CloudsB, Alpha);
+                    RwIm3DVertexSetPos(&TempVertexBuffer.m_3d[TempBufferVerticesStored + 3], Coors.x + Offset1.x - Offset2.x, Coors.y + Offset1.y - Offset2.y, Coors.z);
 
                     RwIm3DVertexSetU(&TempVertexBuffer.m_3d[TempBufferVerticesStored + 0], 0.0f);
                     RwIm3DVertexSetV(&TempVertexBuffer.m_3d[TempBufferVerticesStored + 0], 0.0f);
@@ -560,8 +522,7 @@ void CClouds::RenderBottomFromHeight()
 
         if (TempBufferIndicesStored != 0)
         {
-            if (RwIm3DTransform(TempVertexBuffer.m_3d, TempBufferVerticesStored, NULL,
-                                rwIM3D_VERTEXUV | rwIM3D_VERTEXXYZ | rwIM3D_VERTEXRGBA))
+            if (RwIm3DTransform(TempVertexBuffer.m_3d, TempBufferVerticesStored, NULL, rwIM3D_VERTEXUV | rwIM3D_VERTEXXYZ | rwIM3D_VERTEXRGBA))
             {
                 RwIm3DRenderIndexedPrimitive(rwPRIMTYPETRILIST, TempBufferRenderIndexList, TempBufferIndicesStored);
                 RwIm3DEnd();
@@ -576,14 +537,10 @@ void CClouds::RenderBottomFromHeight()
 
     if (Alpha2 > 0)
     {
-        static float FluffyCloudsY[NUM_FLUFFY_CLOUDS] = {54.0f,  105.0f, 203.0f, 65.0f,  213.0f, 154.0f, 169.0f, 54.0f,
-                                          76.0f,  10.0f,  119.0f, 204.0f, 176.0f, 154.0f, 132.0f, 190.0f,
-                                          200.0f, 37.0f,  193.0f, 154.0f, 71.0f,  111.0f, 234.0f, 12.0f,
-                                          195.0f, 165.0f, 104.0f, 94.0f,  23.0f,  222.0f};
-        static float FluffyCloudsX[NUM_FLUFFY_CLOUDS] = {100.0f, 50.0f,  156.0f, 123.0f, 232.0f, 12.0f,  76.0f,  203.0f,
-                                          164.0f, 120.0f, 64.0f,  164.0f, 94.0f,  195.0f, 125.0f, 71.0f,
-                                          243.0f, 123.0f, 176.0f, 65.0f,  132.0f, 54.0f,  94.0f,  12.0f,
-                                          234.0f, 167.0f, 165.0f, 200.0f, 100.0f, 40.0f};
+        static float FluffyCloudsY[NUM_FLUFFY_CLOUDS] = {54.0f,  105.0f, 203.0f, 65.0f,  213.0f, 154.0f, 169.0f, 54.0f,  76.0f, 10.0f,  119.0f, 204.0f, 176.0f, 154.0f, 132.0f,
+                                                         190.0f, 200.0f, 37.0f,  193.0f, 154.0f, 71.0f,  111.0f, 234.0f, 12.0f, 195.0f, 165.0f, 104.0f, 94.0f,  23.0f,  222.0f};
+        static float FluffyCloudsX[NUM_FLUFFY_CLOUDS] = {100.0f, 50.0f,  156.0f, 123.0f, 232.0f, 12.0f,  76.0f, 203.0f, 164.0f, 120.0f, 64.0f,  164.0f, 94.0f,  195.0f, 125.0f,
+                                                         71.0f,  243.0f, 123.0f, 176.0f, 65.0f,  132.0f, 54.0f, 94.0f,  12.0f,  234.0f, 167.0f, 165.0f, 200.0f, 100.0f, 40.0f};
 
         for (Int32 C = 0; C < NUM_FLUFFY_CLOUDS; C++)
         {
@@ -618,9 +575,8 @@ void CClouds::RenderBottomFromHeight()
                     if (CSprite::CalcScreenCoors(Coors, &ScreenCoors, &ScaleX, &ScaleY, false, true))
                     {
                         const float RecipZ = 1.0f / ScreenCoors.z;
-                        CSprite::RenderBufferedOneXLUSprite(ScreenCoors.x, ScreenCoors.y, ScreenCoors.z,
-                                                            ScaleX * CloudSize, ScaleY * CloudSize, CloudsR, CloudsG,
-                                                            CloudsB, 256, RecipZ, Alpha);
+                        CSprite::RenderBufferedOneXLUSprite(ScreenCoors.x, ScreenCoors.y, ScreenCoors.z, ScaleX * CloudSize, ScaleY * CloudSize, CloudsR, CloudsG, CloudsB, 256,
+                                                            RecipZ, Alpha);
                     }
                 }
             }
@@ -629,9 +585,9 @@ void CClouds::RenderBottomFromHeight()
     CSprite::FlushSpriteBuffer();
 
     RwRenderStateSet(rwRENDERSTATETEXTURERASTER, NULL);
-    RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void *)FALSE);
-    RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void *)TRUE);
-    RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void *)TRUE);
+    RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void*)FALSE);
+    RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void*)TRUE);
+    RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void*)TRUE);
 }
 
 void CClouds::VolumetricCloudsInit()
@@ -815,7 +771,7 @@ void CClouds::VolumetricClouds_Delete(Int32 id)
     ms_vc.bJustCreated[id] = false;
 }
 
-Int32 CClouds::VolumetricClouds_Create(CVector *pPos)
+Int32 CClouds::VolumetricClouds_Create(CVector* pPos)
 {
     float fSizeFactor = CGeneral::GetRandomNumberInRange(1.0f, 5.0f);
 
@@ -949,20 +905,20 @@ void CClouds::VolumetricCloudsRender()
     CPostEffects::ImmediateModeRenderStatesStore();
     CPostEffects::ImmediateModeRenderStatesSet();
 
-    RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void *)TRUE);
+    RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void*)TRUE);
 
-    RwTexture *pTexture = ms_vc.pTexture[V_CLOUD_TEXTURE_1];
-    RwRaster *pRaster = RwTextureGetRaster(pTexture);
+    RwTexture* pTexture = ms_vc.pTexture[V_CLOUD_TEXTURE_1];
+    RwRaster* pRaster = RwTextureGetRaster(pTexture);
 
     RwRenderStateSet(rwRENDERSTATETEXTURERASTER, pRaster);
-    RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, (void *)rwFILTERLINEAR);
+    RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, (void*)rwFILTERLINEAR);
 
     RwUInt32 transformFlags = rwIM3D_VERTEXUV | rwIM3D_VERTEXXYZ;
 
     RwReal x, y, z;
     RwReal sx, sy, sz;
 
-    CVehicle *pVehicle = FindPlayerVehicle();
+    CVehicle* pVehicle = FindPlayerVehicle();
 
     CVector posPlayer = FindPlayerCoors();
     static CVector gPosLastPlayer;
@@ -983,14 +939,12 @@ void CClouds::VolumetricCloudsRender()
 
         if (pVehicle)
         {
-            posCreate =
-                pVehicle->GetMatrix().GetForward() * (m_fVolumetricCloudMaxDistance + VOLUMETRIC_CLOUD_CREATE_AHEAD);
+            posCreate = pVehicle->GetMatrix().GetForward() * (m_fVolumetricCloudMaxDistance + VOLUMETRIC_CLOUD_CREATE_AHEAD);
             posCreate += pVehicle->GetPosition();
         }
         else
         {
-            posCreate =
-                TheCamera.m_cameraMatrix.GetForward() * (m_fVolumetricCloudMaxDistance + VOLUMETRIC_CLOUD_CREATE_AHEAD);
+            posCreate = TheCamera.m_cameraMatrix.GetForward() * (m_fVolumetricCloudMaxDistance + VOLUMETRIC_CLOUD_CREATE_AHEAD);
             posCreate += posCamera;
         }
 
@@ -1005,10 +959,9 @@ void CClouds::VolumetricCloudsRender()
         VolumetricClouds_Create(&posCreate);
     }
 
-    Int32 intensity =
-        (CTimeCycle::GetSkyTopRed() + CTimeCycle::GetSkyTopGreen() + CTimeCycle::GetSkyTopBlue() +
-         CTimeCycle::GetSkyBottomRed() + CTimeCycle::GetSkyBottomGreen() + CTimeCycle::GetSkyBottomBlue()) /
-        6;
+    Int32 intensity = (CTimeCycle::GetSkyTopRed() + CTimeCycle::GetSkyTopGreen() + CTimeCycle::GetSkyTopBlue() + CTimeCycle::GetSkyBottomRed() + CTimeCycle::GetSkyBottomGreen() +
+                       CTimeCycle::GetSkyBottomBlue()) /
+                      6;
 
     int32 rgb = intensity + 64;
     if (rgb > 255)
@@ -1037,8 +990,7 @@ void CClouds::VolumetricCloudsRender()
                 continue;
             }
 
-            if (fCloudDistance < m_fVolumetricCloudMaxDistance ||
-                fCloudDistance > m_fVolumetricCloudMaxDistance + VOLUMETRIC_CLOUD_CREATE_AHEAD)
+            if (fCloudDistance < m_fVolumetricCloudMaxDistance || fCloudDistance > m_fVolumetricCloudMaxDistance + VOLUMETRIC_CLOUD_CREATE_AHEAD)
                 ms_vc.bJustCreated[c] = false;
 
             Int32 alphaCloud = ms_vc.alpha[c];
@@ -1102,10 +1054,8 @@ void CClouds::VolumetricCloudsRender()
 
             for (Int32 i = 0; i < NUM_VOLUMETRIC_CLOUD_VERTICES; i++)
             {
-                RwIm3DVertexSetPos(&TempVertexBuffer.m_3d[n], x + sx * ms_vc.modelX[i], y + sy * ms_vc.modelY[i],
-                                   z + sz * ms_vc.modelZ[i]);
-                RwIm3DVertexSetRGBA(&TempVertexBuffer.m_3d[n], color[colorIndex].red, color[colorIndex].green,
-                                    color[colorIndex].blue, color[colorIndex].alpha);
+                RwIm3DVertexSetPos(&TempVertexBuffer.m_3d[n], x + sx * ms_vc.modelX[i], y + sy * ms_vc.modelY[i], z + sz * ms_vc.modelZ[i]);
+                RwIm3DVertexSetRGBA(&TempVertexBuffer.m_3d[n], color[colorIndex].red, color[colorIndex].green, color[colorIndex].blue, color[colorIndex].alpha);
 
                 colorIndexCount++;
                 if (colorIndexCount == 6)
@@ -1191,7 +1141,7 @@ void CClouds::MovingFog_Delete(Int32 id)
     ms_mf.bUsed[id] = false;
 }
 
-void CClouds::MovingFog_Create(CVector *pPos)
+void CClouds::MovingFog_Create(CVector* pPos)
 {
     Int32 i = MovingFog_GetFirstFreeSlot();
     if (i == -1)
@@ -1291,13 +1241,13 @@ void CClouds::MovingFogRender()
     CPostEffects::ImmediateModeRenderStatesStore();
     CPostEffects::ImmediateModeRenderStatesSet();
 
-    RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void *)TRUE);
+    RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void*)TRUE);
 
-    RwTexture *pTexture = gpCloudTex[1];
-    RwRaster *pRaster = RwTextureGetRaster(pTexture);
+    RwTexture* pTexture = gpCloudTex[1];
+    RwRaster* pRaster = RwTextureGetRaster(pTexture);
 
     RwRenderStateSet(rwRENDERSTATETEXTURERASTER, pRaster);
-    RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, (void *)rwFILTERLINEAR);
+    RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, (void*)rwFILTERLINEAR);
 
     RwUInt32 transformFlags = rwIM3D_VERTEXUV | rwIM3D_VERTEXXYZ;
 

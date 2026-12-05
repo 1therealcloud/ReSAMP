@@ -1,7 +1,7 @@
 #pragma once
 
-#include "../Core/dma.h"
 #include "../Core/Timer.h"
+#include "../Core/dma.h"
 
 class CTaskTimer
 {
@@ -9,6 +9,7 @@ class CTaskTimer
     int m_iDuration;
     uint8 m_bIsActive;
     uint8 m_bIsStopped;
+
 public:
     CTaskTimer()
     {
@@ -24,9 +25,18 @@ public:
         m_iDuration = iDuration;
         m_bIsActive = true;
     }
-    void AddTime(const int iExtraTime) { Set(CTimer::GetTimeInMilliseconds(), iExtraTime); }
-    void Unset() { m_bIsActive = false; }
-    bool IsSet() const { return m_bIsActive; }
+    void AddTime(const int iExtraTime)
+    {
+        Set(CTimer::GetTimeInMilliseconds(), iExtraTime);
+    }
+    void Unset()
+    {
+        m_bIsActive = false;
+    }
+    bool IsSet() const
+    {
+        return m_bIsActive;
+    }
     bool IsOutOfTime() const
     {
         if (m_bIsActive)
@@ -34,8 +44,8 @@ public:
             // a stopped timer restarts when asked (const, but it writes)
             if (m_bIsStopped)
             {
-                const_cast<CTaskTimer *>(this)->m_iStartTime = CTimer::GetTimeInMilliseconds();
-                const_cast<CTaskTimer *>(this)->m_bIsStopped = false;
+                const_cast<CTaskTimer*>(this)->m_iStartTime = CTimer::GetTimeInMilliseconds();
+                const_cast<CTaskTimer*>(this)->m_bIsStopped = false;
             }
             return (uint32)(m_iStartTime + m_iDuration) <= CTimer::GetTimeInMilliseconds();
         }
@@ -70,6 +80,7 @@ class CTickCounter
 {
     int m_iCount;
     int m_iPeriod;
+
 public:
     CTickCounter()
     {
@@ -77,7 +88,10 @@ public:
         m_iPeriod = 0;
     }
     ~CTickCounter() {}
-    void SetPeriod(const int iPeriod) { m_iPeriod = iPeriod; }
+    void SetPeriod(const int iPeriod)
+    {
+        m_iPeriod = iPeriod;
+    }
     bool Tick()
     {
         bool bReturnValue = false;
@@ -88,6 +102,12 @@ public:
             m_iCount = 0;
         return bReturnValue;
     }
-    int GetPeriod() { return m_iPeriod; }
-    void SetCount(int c) { m_iCount = c; }
+    int GetPeriod()
+    {
+        return m_iPeriod;
+    }
+    void SetCount(int c)
+    {
+        m_iCount = c;
+    }
 };

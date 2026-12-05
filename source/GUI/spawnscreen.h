@@ -19,21 +19,27 @@ class CSpawnScreen
 {
 public:
     BOOL m_bEnabled;
-    CDXUTDialog *m_pDialog;
+    CDXUTDialog* m_pDialog;
     SpawnScreenButtonProc m_pButtonProc;
 
     CSpawnScreen();
     ~CSpawnScreen();
 
-    void ResetDialogControls(CDXUTDialog *dialog);
+    void ResetDialogControls(CDXUTDialog* dialog);
     void Show(BOOL show);
-    BOOL IsVisible() { return m_bEnabled; }
+    BOOL IsVisible()
+    {
+        return m_bEnabled;
+    }
     BOOL MsgProc(UINT message, WPARAM wparam, LPARAM lparam);
     // the dialog is drawn by the gui, kept for callers
     void Draw() {}
-    void SetButtonHandler(SpawnScreenButtonProc proc) { m_pButtonProc = proc; }
+    void SetButtonHandler(SpawnScreenButtonProc proc)
+    {
+        m_pButtonProc = proc;
+    }
     // samp's ClientGuiSpawnEvent
     void OnButton(int id);
 };
 
-extern CSpawnScreen *pSpawnScreen;
+extern CSpawnScreen* pSpawnScreen;

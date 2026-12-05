@@ -1,48 +1,48 @@
-#include "../Collision/Collision.h"
 #include "localplayer.h"
-#include "../Peds/PlayerSlots.h"
-#include "../ModelInfo/ModelUtil.h"
-#include "../Text/GameText.h"
-#include "nethooks.h"
-#include "playerpool.h"
-#include "remoteplayer.h"
-#include "vehiclepool.h"
-#include "objectpool.h"
-#include "../Peds/PedAttachments.h"
-#include "actorpool.h"
-#include "../GUI/gui.h"
-#include "../GUI/DXUT/guibase.h"
-#include "../Animation/PedAnims.h"
-#include "../Peds/PedSpecialActions.h"
 
-#include "../Core/World.h"
-#include "../Core/Pad.h"
-#include "../Core/Camera.h"
-#include "../Core/player.h"
-#include "../Core/Game.h"
-#include "../Core/Pools.h"
+#include "../Animation/PedAnims.h"
+#include "../Audio/AudioEngine.h"
+#include "../Collision/Collision.h"
 #include "../Control/restart.h"
+#include "../Core/Camera.h"
+#include "../Core/Game.h"
+#include "../Core/Pad.h"
+#include "../Core/Pools.h"
+#include "../Core/World.h"
+#include "../Core/player.h"
 #include "../FrontEnd/Hud.h"
+#include "../GUI/DXUT/guibase.h"
+#include "../GUI/gui.h"
+#include "../ModelInfo/ModelUtil.h"
+#include "../ModelInfo/VehicleModelInfo.h"
+#include "../Objects/Object.h"
+#include "../Peds/PedAttachments.h"
+#include "../Peds/PedIntelligence.h"
+#include "../Peds/PedSpecialActions.h"
+#include "../Peds/PedType.h"
+#include "../Peds/PlayerPed.h"
+#include "../Peds/PlayerSlots.h"
 #include "../Renderer/Draw.h"
 #include "../Scripts/ScriptState.h"
-#include "../Audio/AudioEngine.h"
-#include "../Peds/PlayerPed.h"
-#include "../Peds/PedIntelligence.h"
-#include "../Peds/PedType.h"
-#include "../ModelInfo/VehicleModelInfo.h"
-#include "../Vehicles/Vehicle.h"
+#include "../Task/TaskAnims.h"
+#include "../Task/TaskBasic.h"
+#include "../Task/TaskCar.h"
+#include "../Task/TaskJumpFall.h"
+#include "../Task/TaskTypes.h"
+#include "../Text/GameText.h"
 #include "../Vehicles/Automobile.h"
 #include "../Vehicles/Bike.h"
 #include "../Vehicles/Planes.h"
+#include "../Vehicles/Vehicle.h"
 #include "../Vehicles/train.h"
-#include "../Objects/Object.h"
 #include "../Weapons/Weapon.h"
 #include "../Weapons/WeaponInfo.h"
-#include "../Task/TaskTypes.h"
-#include "../Task/TaskCar.h"
-#include "../Task/TaskAnims.h"
-#include "../Task/TaskBasic.h"
-#include "../Task/TaskJumpFall.h"
+#include "actorpool.h"
+#include "nethooks.h"
+#include "objectpool.h"
+#include "playerpool.h"
+#include "remoteplayer.h"
+#include "vehiclepool.h"
 
 #include <math.h>
 #include <string.h>
@@ -87,7 +87,7 @@ int iNetModeSendMultiplier = 2;
 #define MODEL_TRAIN_TRAM 449
 #define MODEL_NO_ENTRY 570
 
-static RakClientInterface *Rak()
+static RakClientInterface* Rak()
 {
     return pNetGame->GetRakClient();
 }
@@ -101,7 +101,7 @@ static BYTE PackFloat(float f)
 // sa-mp's CPed::GetAim: conversation yes, no and group back keys
 static BYTE GetAim()
 {
-    const CControllerState &s = CPad::GetPad(0)->NewState;
+    const CControllerState& s = CPad::GetPad(0)->NewState;
     if (s.DPadRight)
         return 1;
     if (s.DPadLeft)
@@ -110,15 +110,15 @@ static BYTE GetAim()
 }
 
 // sa-mp's CPlayerPool::Find, remote players only
-static WORD FindRemotePlayer(CEntity *pEntity)
+static WORD FindRemotePlayer(CEntity* pEntity)
 {
-    if (!pEntity || !pEntity->GetIsTypePed() || pEntity == (CEntity *)GetLocalPed())
+    if (!pEntity || !pEntity->GetIsTypePed() || pEntity == (CEntity*)GetLocalPed())
         return INVALID_PLAYER_ID;
-    return pNetGame->GetPlayerPool()->FindRemotePlayerIDFromPed((CPed *)pEntity);
+    return pNetGame->GetPlayerPool()->FindRemotePlayerIDFromPed((CPed*)pEntity);
 }
 
 // sa-mp's GameResolveDamagePlayer: a vehicle resolves to the first player in it
-static WORD ResolveDamagePlayer(CEntity *pEntity)
+static WORD ResolveDamagePlayer(CEntity* pEntity)
 {
     if (!pEntity)
         return INVALID_PLAYER_ID;
@@ -128,10 +128,10 @@ static WORD ResolveDamagePlayer(CEntity *pEntity)
     WORD wVehicle = pNetGame->GetVehiclePool()->FindIDFromGtaPtr(pEntity);
     if (wVehicle == INVALID_VEHICLE_ID)
         return INVALID_PLAYER_ID;
-    CPlayerPool *pPool = pNetGame->GetPlayerPool();
+    CPlayerPool* pPool = pNetGame->GetPlayerPool();
     for (int i = 0; i <= pPool->GetLastPlayerId(); i++)
     {
-        CRemotePlayer *pRemote = pPool->GetSlotState((WORD)i) ? pPool->GetAt((WORD)i) : nullptr;
+        CRemotePlayer* pRemote = pPool->GetSlotState((WORD)i) ? pPool->GetAt((WORD)i) : nullptr;
         if (pRemote && pRemote->GetVehicleID() == wVehicle)
             return (WORD)i;
     }
@@ -144,7 +144,6 @@ static void PlaySound(int iSound)
     CVector vecZero(0.0f, 0.0f, 0.0f);
     AudioEngine.ReportMissionAudioEvent((UInt16)iSound, vecZero);
 }
-
 
 CLocalPlayer::CLocalPlayer()
 {
@@ -162,9 +161,7 @@ CLocalPlayer::CLocalPlayer()
     ResetData();
 }
 
-CLocalPlayer::~CLocalPlayer()
-{
-}
+CLocalPlayer::~CLocalPlayer() {}
 
 void CLocalPlayer::ResetData()
 {
@@ -233,15 +230,15 @@ void CLocalPlayer::ResetData()
     m_byteLastSpecWeapon = 0;
 }
 
-CPlayerPed *CLocalPlayer::GetPed()
+CPlayerPed* CLocalPlayer::GetPed()
 {
     return GetLocalPed();
 }
 
-WORD CLocalPlayer::GetKeys(WORD *pLR, WORD *pUD)
+WORD CLocalPlayer::GetKeys(WORD* pLR, WORD* pUD)
 {
-    CPad *pPad = CPad::GetPad(0);
-    CControllerState &s = pPad->NewState;
+    CPad* pPad = CPad::GetPad(0);
+    CControllerState& s = pPad->NewState;
     WORD wKeys = 0;
 
     if (pLR)
@@ -251,15 +248,15 @@ WORD CLocalPlayer::GetKeys(WORD *pLR, WORD *pUD)
 
     // sa-mp reads the local ped: look keys only in a vehicle, no secondary attack on a jetpack, no fire on an
     // empty ammo weapon
-    CPlayerPed *pPed = GetLocalPed();
+    CPlayerPed* pPed = GetLocalPed();
     bool bInVehicle = pPed && pPed->m_nPedFlags.bInVehicle;
     bool bJetpack = false;
     bool bCanFire = true;
     if (pPed)
     {
-        CTask *pPrimary = bInVehicle ? nullptr : pPed->GetPedIntelligence()->GetTaskPrimary();
+        CTask* pPrimary = bInVehicle ? nullptr : pPed->GetPedIntelligence()->GetTaskPrimary();
         bJetpack = pPrimary && pPrimary->GetTaskType() == CTaskTypes::TASK_SIMPLE_JETPACK;
-        CWeapon *pWeapon = pPed->GetWeapon();
+        CWeapon* pWeapon = pPed->GetWeapon();
         DWORD dwWeapon = (DWORD)pWeapon->m_eWeaponType;
         bCanFire = !(dwWeapon > 15 && dwWeapon != WEAPONTYPE_PARACHUTE && !pWeapon->m_nAmmoTotal);
     }
@@ -298,7 +295,7 @@ WORD CLocalPlayer::GetKeys(WORD *pLR, WORD *pUD)
 }
 
 // one tick shared by on foot, in car, passenger, aim and trailer data, as sa-mp
-bool CLocalPlayer::HasDataChanged(const void *pNew, void *pOld, int iSize)
+bool CLocalPlayer::HasDataChanged(const void* pNew, void* pOld, int iSize)
 {
     DWORD dwNow = GetTickCount();
     if (dwNow - m_dwLastChangedDataTick > 500 || memcmp(pNew, pOld, iSize))
@@ -311,10 +308,9 @@ bool CLocalPlayer::HasDataChanged(const void *pNew, void *pOld, int iSize)
 }
 
 // keep the old quaternion when it barely moved, as sa-mp does
-static void StabiliseQuat(CGameQuaternion *pNew, const CGameQuaternion *pOld)
+static void StabiliseQuat(CGameQuaternion* pNew, const CGameQuaternion* pOld)
 {
-    if (fabsf(pNew->w - pOld->w) < 0.00001f && fabsf(pNew->x - pOld->x) < 0.00001f &&
-        fabsf(pNew->y - pOld->y) < 0.00001f && fabsf(pNew->z - pOld->z) < 0.00001f)
+    if (fabsf(pNew->w - pOld->w) < 0.00001f && fabsf(pNew->x - pOld->x) < 0.00001f && fabsf(pNew->y - pOld->y) < 0.00001f && fabsf(pNew->z - pOld->z) < 0.00001f)
         *pNew = *pOld;
 }
 
@@ -338,10 +334,10 @@ int CLocalPlayer::GetOptimumInCarSendRate()
 
 BYTE CLocalPlayer::GetSpecialAction()
 {
-    CPlayerPed *pPed = GetPed();
+    CPlayerPed* pPed = GetPed();
     if (!pPed)
         return SPECIAL_ACTION_NONE;
-    CPedIntelligence *pIntel = pPed->GetPedIntelligence();
+    CPedIntelligence* pIntel = pPed->GetPedIntelligence();
 
     if (pPed->HasJetpack())
         return SPECIAL_ACTION_USEJETPACK;
@@ -356,12 +352,11 @@ BYTE CLocalPlayer::GetSpecialAction()
     if (pPed->m_nPedFlags.bIsDucking)
         return SPECIAL_ACTION_DUCK;
 
-    CTask *pPrimary = pIntel->GetTaskPrimary();
+    CTask* pPrimary = pIntel->GetTaskPrimary();
     if (pPrimary)
     {
         int iType = pPrimary->GetTaskType();
-        if (iType == CTaskTypes::TASK_COMPLEX_ENTER_CAR_AS_DRIVER ||
-            iType == CTaskTypes::TASK_COMPLEX_ENTER_CAR_AS_PASSENGER)
+        if (iType == CTaskTypes::TASK_COMPLEX_ENTER_CAR_AS_DRIVER || iType == CTaskTypes::TASK_COMPLEX_ENTER_CAR_AS_PASSENGER)
             return SPECIAL_ACTION_ENTER_VEHICLE;
         if (iType == CTaskTypes::TASK_COMPLEX_LEAVE_CAR)
             return SPECIAL_ACTION_EXIT_VEHICLE;
@@ -369,14 +364,14 @@ BYTE CLocalPlayer::GetSpecialAction()
 
     switch (pPed->GetStuff())
     {
-    case STUFF_BEER:
-        return SPECIAL_ACTION_DRINK_BEER;
-    case STUFF_WINE:
-        return SPECIAL_ACTION_DRINK_WINE;
-    case STUFF_SPRUNK:
-        return SPECIAL_ACTION_DRINK_SPRUNK;
-    case STUFF_CIGAR:
-        return SPECIAL_ACTION_SMOKE_CIGGY;
+        case STUFF_BEER:
+            return SPECIAL_ACTION_DRINK_BEER;
+        case STUFF_WINE:
+            return SPECIAL_ACTION_DRINK_WINE;
+        case STUFF_SPRUNK:
+            return SPECIAL_ACTION_DRINK_SPRUNK;
+        case STUFF_CIGAR:
+            return SPECIAL_ACTION_SMOKE_CIGGY;
     }
     if (pPed->IsCuffed())
         return SPECIAL_ACTION_CUFFED;
@@ -387,72 +382,72 @@ BYTE CLocalPlayer::GetSpecialAction()
 
 void CLocalPlayer::ApplySpecialAction(BYTE byteSpecialAction)
 {
-    CPlayerPed *pPed = GetPed();
+    CPlayerPed* pPed = GetPed();
     if (!pPed)
         return;
     bool bInVehicle = pPed->m_nPedFlags.bInVehicle;
 
     switch (byteSpecialAction)
     {
-    case SPECIAL_ACTION_NONE:
-        if (pPed->IsDancing())
-            pPed->StopDancing();
-        if (pPed->UsingCellphone())
+        case SPECIAL_ACTION_NONE:
+            if (pPed->IsDancing())
+                pPed->StopDancing();
+            if (pPed->UsingCellphone())
+                pPed->SetCellphone(false);
+            if (pPed->IsUrinating())
+                pPed->StopUrinating();
+            if (pPed->GetStuff())
+                pPed->DropStuff();
+            if (pPed->HasJetpack())
+                pPed->SetJetpack(false);
+            pPed->SetCuffed(false);
+            pPed->SetCarrying(false);
+            break;
+        case SPECIAL_ACTION_USEJETPACK:
+            pPed->SetJetpack(true);
+            break;
+        case SPECIAL_ACTION_DANCE1:
+        case SPECIAL_ACTION_DANCE2:
+        case SPECIAL_ACTION_DANCE3:
+        case SPECIAL_ACTION_DANCE4:
+            pPed->StartDancing(byteSpecialAction - SPECIAL_ACTION_DANCE1, true);
+            break;
+        case SPECIAL_ACTION_HANDSUP:
+            pPed->SetHandsUp(true);
+            break;
+        case SPECIAL_ACTION_USECELLPHONE:
+            if (!bInVehicle)
+                pPed->SetCellphone(true);
+            break;
+        case SPECIAL_ACTION_STOPUSECELLPHONE:
             pPed->SetCellphone(false);
-        if (pPed->IsUrinating())
-            pPed->StopUrinating();
-        if (pPed->GetStuff())
-            pPed->DropStuff();
-        if (pPed->HasJetpack())
-            pPed->SetJetpack(false);
-        pPed->SetCuffed(false);
-        pPed->SetCarrying(false);
-        break;
-    case SPECIAL_ACTION_USEJETPACK:
-        pPed->SetJetpack(true);
-        break;
-    case SPECIAL_ACTION_DANCE1:
-    case SPECIAL_ACTION_DANCE2:
-    case SPECIAL_ACTION_DANCE3:
-    case SPECIAL_ACTION_DANCE4:
-        pPed->StartDancing(byteSpecialAction - SPECIAL_ACTION_DANCE1, true);
-        break;
-    case SPECIAL_ACTION_HANDSUP:
-        pPed->SetHandsUp(true);
-        break;
-    case SPECIAL_ACTION_USECELLPHONE:
-        if (!bInVehicle)
-            pPed->SetCellphone(true);
-        break;
-    case SPECIAL_ACTION_STOPUSECELLPHONE:
-        pPed->SetCellphone(false);
-        break;
-    case SPECIAL_ACTION_DRINK_BEER:
-        if (!bInVehicle)
-            pPed->GiveStuff(STUFF_BEER);
-        break;
-    case SPECIAL_ACTION_SMOKE_CIGGY:
-        if (!bInVehicle)
-            pPed->GiveStuff(STUFF_CIGAR);
-        break;
-    case SPECIAL_ACTION_DRINK_WINE:
-        if (!bInVehicle)
-            pPed->GiveStuff(STUFF_WINE);
-        break;
-    case SPECIAL_ACTION_DRINK_SPRUNK:
-        if (!bInVehicle)
-            pPed->GiveStuff(STUFF_SPRUNK);
-        break;
-    case SPECIAL_ACTION_CUFFED:
-        pPed->SetCuffed(true);
-        break;
-    case SPECIAL_ACTION_CARRY:
-        pPed->SetCarrying(true);
-        break;
-    case SPECIAL_ACTION_URINATE:
-        if (!bInVehicle)
-            pPed->StartUrinating(true);
-        break;
+            break;
+        case SPECIAL_ACTION_DRINK_BEER:
+            if (!bInVehicle)
+                pPed->GiveStuff(STUFF_BEER);
+            break;
+        case SPECIAL_ACTION_SMOKE_CIGGY:
+            if (!bInVehicle)
+                pPed->GiveStuff(STUFF_CIGAR);
+            break;
+        case SPECIAL_ACTION_DRINK_WINE:
+            if (!bInVehicle)
+                pPed->GiveStuff(STUFF_WINE);
+            break;
+        case SPECIAL_ACTION_DRINK_SPRUNK:
+            if (!bInVehicle)
+                pPed->GiveStuff(STUFF_SPRUNK);
+            break;
+        case SPECIAL_ACTION_CUFFED:
+            pPed->SetCuffed(true);
+            break;
+        case SPECIAL_ACTION_CARRY:
+            pPed->SetCarrying(true);
+            break;
+        case SPECIAL_ACTION_URINATE:
+            if (!bInVehicle)
+                pPed->StartUrinating(true);
+            break;
     }
     m_byteSpecialAction = byteSpecialAction;
 }
@@ -460,10 +455,10 @@ void CLocalPlayer::ApplySpecialAction(BYTE byteSpecialAction)
 // per frame upkeep of the special actions (sa-mp's CLocalPlayer::Process)
 void CLocalPlayer::ProcessSpecialActions()
 {
-    CPlayerPed *pPed = GetPed();
+    CPlayerPed* pPed = GetPed();
     if (!pPed)
         return;
-    const CControllerState &pad = CPad::GetPad(0)->NewState;
+    const CControllerState& pad = CPad::GetPad(0)->NewState;
     bool bTriangle = pad.ButtonTriangle != 0;
     bool bInVehicle = pPed->m_nPedFlags.bInVehicle;
     if (pPed->IsDancing())
@@ -487,7 +482,7 @@ void CLocalPlayer::ProcessSpecialActions()
 
 void CLocalPlayer::SendOnFootFullSyncData()
 {
-    CPlayerPed *pPed = GetPed();
+    CPlayerPed* pPed = GetPed();
     if (!pPed)
         return;
 
@@ -518,17 +513,17 @@ void CLocalPlayer::SendOnFootFullSyncData()
     {
         RakNet::BitStream bs;
         bs.Write((BYTE)ID_NET_PLAYER_SYNC);
-        bs.Write((char *)&ofSync, sizeof(ofSync));
+        bs.Write((char*)&ofSync, sizeof(ofSync));
         Rak()->Send(&bs, HIGH_PRIORITY, UNRELIABLE_SEQUENCED, 1);
     }
 }
 
 void CLocalPlayer::SendInCarFullSyncData()
 {
-    CPlayerPed *pPed = GetPed();
+    CPlayerPed* pPed = GetPed();
     if (!pPed || !pPed->m_nPedFlags.bInVehicle || !pPed->m_pMyVehicle)
         return;
-    CVehicle *pVehicle = pPed->m_pMyVehicle;
+    CVehicle* pVehicle = pPed->m_pMyVehicle;
     WORD wVehicleID = pNetGame->GetVehiclePool()->FindIDFromGtaPtr(pVehicle);
     if (wVehicleID == INVALID_VEHICLE_ID)
         return;
@@ -551,10 +546,10 @@ void CLocalPlayer::SendInCarFullSyncData()
     int iModel = pVehicle->GetModelIndex();
     int iType = pVehicle->GetVehicleType();
     if (iType == VEHICLE_TYPE_PLANE)
-        icSync.byteLandingGearState = ((CPlane *)pVehicle)->m_fLGearAngle != 0.0f ? 1 : 0;
+        icSync.byteLandingGearState = ((CPlane*)pVehicle)->m_fLGearAngle != 0.0f ? 1 : 0;
 
     WORD wTrailerID = INVALID_VEHICLE_ID;
-    CVehicle *pTrailer = pVehicle->m_pVehicleBeingTowed;
+    CVehicle* pTrailer = pVehicle->m_pVehicleBeingTowed;
     if (pTrailer && pTrailer->m_pTowingVehicle == pVehicle)
         wTrailerID = pNetGame->GetVehiclePool()->FindIDFromGtaPtr(pTrailer);
     icSync.TrailerID = wTrailerID == INVALID_VEHICLE_ID ? 0 : wTrailerID;
@@ -563,16 +558,16 @@ void CLocalPlayer::SendInCarFullSyncData()
     if (iModel == MODEL_HYDRA)
     {
         // nozzle angle and its previous value, as one dword
-        memcpy(&icSync.fTrainSpeed, &((CAutomobile *)pVehicle)->m_nSuspensionHydraulics, 4);
+        memcpy(&icSync.fTrainSpeed, &((CAutomobile*)pVehicle)->m_nSuspensionHydraulics, 4);
     }
     else if (IsTrainVehicleModel(iModel))
     {
-        fExtra = ((CTrain *)pVehicle)->LinearSpeed;
+        fExtra = ((CTrain*)pVehicle)->LinearSpeed;
         memcpy(&icSync.fTrainSpeed, &fExtra, 4);
     }
     else if (iType == VEHICLE_TYPE_BIKE || iType == VEHICLE_TYPE_BMX)
     {
-        fExtra = ((CBike *)pVehicle)->RideAnimData.m_fLeanAngle;
+        fExtra = ((CBike*)pVehicle)->RideAnimData.m_fLeanAngle;
         memcpy(&icSync.fTrainSpeed, &fExtra, 4);
     }
 
@@ -580,7 +575,7 @@ void CLocalPlayer::SendInCarFullSyncData()
     {
         RakNet::BitStream bs;
         bs.Write((BYTE)ID_NET_VEHICLE_SYNC);
-        bs.Write((char *)&icSync, sizeof(icSync));
+        bs.Write((char*)&icSync, sizeof(icSync));
         Rak()->Send(&bs, HIGH_PRIORITY, UNRELIABLE_SEQUENCED, 1);
     }
 
@@ -598,7 +593,7 @@ void CLocalPlayer::SendInCarFullSyncData()
 
 void CLocalPlayer::SendTrailerData(WORD wTrailerID)
 {
-    CVehicle *pTrailer = pNetGame->GetVehiclePool()->GetAt(wTrailerID);
+    CVehicle* pTrailer = pNetGame->GetVehiclePool()->GetAt(wTrailerID);
     if (!pTrailer)
         return;
 
@@ -614,15 +609,15 @@ void CLocalPlayer::SendTrailerData(WORD wTrailerID)
     {
         RakNet::BitStream bs;
         bs.Write((BYTE)ID_NET_TRAILER_SYNC);
-        bs.Write((char *)&trSync, sizeof(trSync));
+        bs.Write((char*)&trSync, sizeof(trSync));
         Rak()->Send(&bs, HIGH_PRIORITY, UNRELIABLE_SEQUENCED, 1);
     }
 }
 
 // sa-mp's CPed::GetVehicleSeatIndex: driver 0, passengers 1..7, -1 when not driving
-BYTE CLocalPlayer::GetPassengerSeat(CVehicle *pVehicle)
+BYTE CLocalPlayer::GetPassengerSeat(CVehicle* pVehicle)
 {
-    CPlayerPed *pPed = GetPed();
+    CPlayerPed* pPed = GetPed();
     if (pPed->GetPedState() != PED_DRIVING || !pVehicle)
         return 0xFF;
     if (pVehicle->pDriver == pPed)
@@ -635,10 +630,10 @@ BYTE CLocalPlayer::GetPassengerSeat(CVehicle *pVehicle)
 
 void CLocalPlayer::SendPassengerFullSyncData()
 {
-    CPlayerPed *pPed = GetPed();
+    CPlayerPed* pPed = GetPed();
     if (!pPed || !pPed->m_pMyVehicle)
         return;
-    CVehicle *pVehicle = pPed->m_pMyVehicle;
+    CVehicle* pVehicle = pPed->m_pMyVehicle;
     WORD wVehicleID = pNetGame->GetVehiclePool()->FindIDFromGtaPtr(pVehicle);
     if (wVehicleID == INVALID_VEHICLE_ID)
         return;
@@ -657,7 +652,7 @@ void CLocalPlayer::SendPassengerFullSyncData()
     {
         RakNet::BitStream bs;
         bs.Write((BYTE)ID_NET_PASSENGER_SYNC);
-        bs.Write((char *)&psSync, sizeof(psSync));
+        bs.Write((char*)&psSync, sizeof(psSync));
         Rak()->Send(&bs, HIGH_PRIORITY, UNRELIABLE_SEQUENCED, 1);
     }
 
@@ -671,12 +666,12 @@ void CLocalPlayer::SendPassengerFullSyncData()
 
 void CLocalPlayer::SendAimSyncData()
 {
-    CPlayerPed *pPed = GetPed();
+    CPlayerPed* pPed = GetPed();
     if (!pPed)
         return;
 
     // sa-mp reads Cams[0] (0xb6f1a8 mode, 0xb6f32c front and source), not the active cam
-    CCam &cam = TheCamera.Cams[0];
+    CCam& cam = TheCamera.Cams[0];
     AIM_SYNC_DATA aimSync;
     memset(&aimSync, 0, sizeof(aimSync));
     aimSync.byteCamMode = (BYTE)cam.Mode;
@@ -690,7 +685,7 @@ void CLocalPlayer::SendAimSyncData()
     aimSync.aspect_ratio = (BYTE)(DWORD)(__int64)((double)(CDraw::GetAspectRatio() - 1.0f) * 255.0);
 
     // reloading 3, otherwise the ammo in the clip capped at 2
-    CWeapon *pWeapon = pPed->GetWeapon();
+    CWeapon* pWeapon = pPed->GetWeapon();
     DWORD dwState;
     if (pWeapon->m_eState == WEAPONSTATE_RELOADING)
         dwState = 3;
@@ -706,20 +701,20 @@ void CLocalPlayer::SendAimSyncData()
     {
         RakNet::BitStream bs;
         bs.Write((BYTE)ID_NET_AIM_SYNC);
-        bs.Write((char *)&aimSync, sizeof(aimSync));
+        bs.Write((char*)&aimSync, sizeof(aimSync));
         Rak()->Send(&bs, HIGH_PRIORITY, UNRELIABLE_SEQUENCED, 1);
     }
 }
 
 void CLocalPlayer::SendUnoccupiedData(WORD wVehicleID, BYTE byteSeat)
 {
-    CVehicle *pVehicle = pNetGame->GetVehiclePool()->GetAt(wVehicleID);
-    CPlayerPed *pPed = GetPed();
+    CVehicle* pVehicle = pNetGame->GetVehiclePool()->GetAt(wVehicleID);
+    CPlayerPed* pPed = GetPed();
     if (!pVehicle || !pPed)
         return;
     UNOCCUPIED_SYNC_DATA unSync;
     memset(&unSync, 0, sizeof(unSync));
-    CMatrix &mat = pVehicle->GetMatrix();
+    CMatrix& mat = pVehicle->GetMatrix();
     unSync.VehicleID = wVehicleID;
     unSync.byteSeatID = byteSeat;
     unSync.vecRoll = mat.GetRight();
@@ -731,10 +726,10 @@ void CLocalPlayer::SendUnoccupiedData(WORD wVehicleID, BYTE byteSeat)
 
     RakNet::BitStream bs;
     bs.Write((BYTE)ID_NET_UNOCCUPIED_SYNC);
-    bs.Write((char *)&unSync, sizeof(unSync));
+    bs.Write((char*)&unSync, sizeof(unSync));
     Rak()->Send(&bs, HIGH_PRIORITY, UNRELIABLE_SEQUENCED, 1);
 
-    if (NetVehicle *pNet = pNetGame->GetVehiclePool()->GetNetVehicle(wVehicleID))
+    if (NetVehicle* pNet = pNetGame->GetVehiclePool()->GetNetVehicle(wVehicleID))
     {
         pNet->wUnoccupiedSyncer = pNetGame->GetPlayerPool()->GetLocalPlayerID();
         pNet->bLocalUnoccupiedSync = true;
@@ -742,9 +737,9 @@ void CLocalPlayer::SendUnoccupiedData(WORD wVehicleID, BYTE byteSeat)
 }
 
 // sa-mp: a passenger syncs the vehicle it sits in, otherwise the closest player within 90 does
-bool CLocalPlayer::ProcessUnoccupiedSync(WORD wVehicleID, CVehicle *pVehicle)
+bool CLocalPlayer::ProcessUnoccupiedSync(WORD wVehicleID, CVehicle* pVehicle)
 {
-    CPlayerPed *pPed = GetPed();
+    CPlayerPed* pPed = GetPed();
     if (!pVehicle || !pPed || IsTrainPartModel(pVehicle->GetModelIndex()))
         return false;
     bool bClear = pVehicle->pDriver && pVehicle->pDriver->m_nPedFlags.bInVehicle;
@@ -754,19 +749,18 @@ bool CLocalPlayer::ProcessUnoccupiedSync(WORD wVehicleID, CVehicle *pVehicle)
         CVector vecFrom = (m_bIsSpectating || m_bInRCMode) ? TheCamera.GetPosition() : pPed->GetPosition();
         CVector vecSpeed = pVehicle->GetMoveSpeed();
         bool bStill = vecSpeed.x == 0.0f && vecSpeed.y == 0.0f && vecSpeed.z == 0.0f;
-        bClear = (pVehicle->GetPosition() - vecFrom).Magnitude() > UNOCCUPIED_SYNC_RANGE || bStill ||
-                 pVehicle->m_pTowingVehicle;
+        bClear = (pVehicle->GetPosition() - vecFrom).Magnitude() > UNOCCUPIED_SYNC_RANGE || bStill || pVehicle->m_pTowingVehicle;
     }
     if (bClear)
     {
-        if (NetVehicle *pNet = pNetGame->GetVehiclePool()->GetNetVehicle(wVehicleID))
+        if (NetVehicle* pNet = pNetGame->GetVehiclePool()->GetNetVehicle(wVehicleID))
             pNet->bLocalUnoccupiedSync = pNet->bRemoteUnoccupiedSync = false;
         return false;
     }
     // the first player ped passenger syncs it
     for (int i = 0; i < 8; i++)
     {
-        CPed *pPassenger = pVehicle->pPassengers[i];
+        CPed* pPassenger = pVehicle->pPassengers[i];
         if (pPassenger && pPassenger->GetPedType() == PEDTYPE_PLAYER1)
         {
             if (pPassenger != pPed)
@@ -776,19 +770,19 @@ bool CLocalPlayer::ProcessUnoccupiedSync(WORD wVehicleID, CVehicle *pVehicle)
         }
     }
     // closest player, ties go to the lower id; id 0 always sets the first distance
-    CPlayerPool *pPool = pNetGame->GetPlayerPool();
+    CPlayerPool* pPool = pNetGame->GetPlayerPool();
     int iLocal = pPool->GetLocalPlayerID();
     int iLargest = pPool->GetLastPlayerId() < iLocal ? iLocal : pPool->GetLastPlayerId();
     int iClosest = 0;
     float fBest = 100000.0f;
     for (int i = 0; i <= iLargest; i++)
     {
-        CPed *pCheck;
+        CPed* pCheck;
         if (i == iLocal)
             pCheck = pPed;
         else
         {
-            CRemotePlayer *pRemote = pPool->GetSlotState((WORD)i) ? pPool->GetAt((WORD)i) : nullptr;
+            CRemotePlayer* pRemote = pPool->GetSlotState((WORD)i) ? pPool->GetAt((WORD)i) : nullptr;
             pCheck = pRemote ? pRemote->GetPlayerPed() : nullptr;
         }
         if (!pCheck)
@@ -818,7 +812,7 @@ void CLocalPlayer::SendSpectatorData()
 
     RakNet::BitStream bs;
     bs.Write((BYTE)ID_NET_SPECTATOR_SYNC);
-    bs.Write((char *)&spSync, sizeof(spSync));
+    bs.Write((char*)&spSync, sizeof(spSync));
     Rak()->Send(&bs, HIGH_PRIORITY, UNRELIABLE, 1);
 }
 
@@ -834,17 +828,17 @@ void CLocalPlayer::SendStatsUpdate()
 }
 
 // sa-mp's CPed::GetDeathInfo
-BYTE CLocalPlayer::GetDeathInfo(WORD *pKiller)
+BYTE CLocalPlayer::GetDeathInfo(WORD* pKiller)
 {
     *pKiller = INVALID_PLAYER_ID;
-    CPlayerPed *pPed = GetPed();
+    CPlayerPed* pPed = GetPed();
     if (!pPed)
         return 0xFF;
     BYTE byteReason = (BYTE)pPed->LastDamagedWeaponType;
     if (byteReason == WEAPONTYPE_DROWNING)
         return byteReason;
     bool bDirect = byteReason < 43 || byteReason == 50 || byteReason == 51;
-    CEntity *pDamager = pPed->pLastDamageEntity;
+    CEntity* pDamager = pPed->pLastDamageEntity;
     if (!(bDirect || byteReason == 49 || byteReason == 54) || !pDamager)
         return 0xFF;
     if (bDirect)
@@ -858,7 +852,7 @@ BYTE CLocalPlayer::GetDeathInfo(WORD *pKiller)
     }
     if (pDamager->GetIsTypeVehicle() && pNetGame->GetVehiclePool()->FindIDFromGtaPtr(pDamager) != INVALID_VEHICLE_ID)
     {
-        WORD wID = FindRemotePlayer(((CVehicle *)pDamager)->pDriver);
+        WORD wID = FindRemotePlayer(((CVehicle*)pDamager)->pDriver);
         if (wID != INVALID_PLAYER_ID)
         {
             *pKiller = wID;
@@ -881,11 +875,11 @@ void CLocalPlayer::SendWastedNotification()
     Rak()->RPC(&RPC_Death, &bs, HIGH_PRIORITY, RELIABLE_ORDERED, 0, false);
 }
 
-void CLocalPlayer::SendBulletSyncData(BULLET_SYNC_DATA *pData)
+void CLocalPlayer::SendBulletSyncData(BULLET_SYNC_DATA* pData)
 {
     RakNet::BitStream bs;
     bs.Write((BYTE)ID_NET_BULLET_SYNC);
-    bs.Write((char *)pData, sizeof(BULLET_SYNC_DATA));
+    bs.Write((char*)pData, sizeof(BULLET_SYNC_DATA));
     Rak()->Send(&bs, HIGH_PRIORITY, UNRELIABLE_SEQUENCED, 0);
 }
 
@@ -929,7 +923,7 @@ void CLocalPlayer::SendEnterVehicleNotification(WORD wVehicleID, bool bPassenger
     bs.Write((BYTE)(bPassenger ? 1 : 0));
     Rak()->RPC(&RPC_EnterVehicle, &bs, HIGH_PRIORITY, RELIABLE_SEQUENCED, 0, false);
 
-    CVehicle *pVehicle = pNetGame->GetVehiclePool()->GetAt(wVehicleID);
+    CVehicle* pVehicle = pNetGame->GetVehiclePool()->GetAt(wVehicleID);
     if (pVehicle && IsTrainPartModel(pVehicle->GetModelIndex()))
     {
         // opcode 0158, follow the train while boarding
@@ -940,8 +934,8 @@ void CLocalPlayer::SendEnterVehicleNotification(WORD wVehicleID, bool bPassenger
 
 void CLocalPlayer::SendExitVehicleNotification(WORD wVehicleID)
 {
-    CPlayerPed *pPed = GetPed();
-    CVehicle *pVehicle = pNetGame->GetVehiclePool()->GetAt(wVehicleID);
+    CPlayerPed* pPed = GetPed();
+    CVehicle* pVehicle = pNetGame->GetVehiclePool()->GetAt(wVehicleID);
     if (!pVehicle)
         return;
 
@@ -966,7 +960,7 @@ void CLocalPlayer::SendInteriorChange(BYTE byteInterior)
 
 void CLocalPlayer::SendVehicleDamage(WORD wVehicleID)
 {
-    CVehicle *pVehicle = pNetGame->GetVehiclePool()->GetAt(wVehicleID);
+    CVehicle* pVehicle = pNetGame->GetVehiclePool()->GetAt(wVehicleID);
     if (!pVehicle)
         return;
 
@@ -975,16 +969,15 @@ void CLocalPlayer::SendVehicleDamage(WORD wVehicleID)
     BYTE byteLights = 0, byteTires = 0;
     if (pVehicle->GetVehicleType() == VEHICLE_TYPE_CAR)
     {
-        CDamageManager &dm = ((CAutomobile *)pVehicle)->Damage;
+        CDamageManager& dm = ((CAutomobile*)pVehicle)->Damage;
         dwPanels = dm.m_Panels;
         dwDoors = dm.m_Door[0] | (dm.m_Door[1] << 8) | (dm.m_Door[2] << 16) | (dm.m_Door[3] << 24);
         byteLights = (BYTE)dm.m_Lights;
-        byteTires = (BYTE)(((dm.m_Wheel[0] ? 1 : 0) << 3) | ((dm.m_Wheel[1] ? 1 : 0) << 2) |
-                           ((dm.m_Wheel[2] ? 1 : 0) << 1) | (dm.m_Wheel[3] ? 1 : 0));
+        byteTires = (BYTE)(((dm.m_Wheel[0] ? 1 : 0) << 3) | ((dm.m_Wheel[1] ? 1 : 0) << 2) | ((dm.m_Wheel[2] ? 1 : 0) << 1) | (dm.m_Wheel[3] ? 1 : 0));
     }
     else if (pVehicle->GetVehicleType() == VEHICLE_TYPE_BIKE)
     {
-        CBike *pBike = (CBike *)pVehicle;
+        CBike* pBike = (CBike*)pVehicle;
         byteTires = (BYTE)(((pBike->m_nWheelStatus[0] ? 1 : 0) << 1) | (pBike->m_nWheelStatus[1] ? 1 : 0));
     }
 
@@ -998,8 +991,7 @@ void CLocalPlayer::SendVehicleDamage(WORD wVehicleID)
         m_byteLastTireDamage = byteTires;
         return;
     }
-    if (dwPanels == m_dwLastPanelDamage && dwDoors == m_dwLastDoorDamage && byteLights == m_byteLastLightDamage &&
-        byteTires == m_byteLastTireDamage)
+    if (dwPanels == m_dwLastPanelDamage && dwDoors == m_dwLastDoorDamage && byteLights == m_byteLastLightDamage && byteTires == m_byteLastTireDamage)
         return;
 
     m_dwLastPanelDamage = dwPanels;
@@ -1018,12 +1010,12 @@ void CLocalPlayer::SendVehicleDamage(WORD wVehicleID)
 
 void CLocalPlayer::UpdateWeapons()
 {
-    CPlayerPed *pPed = GetPed();
+    CPlayerPed* pPed = GetPed();
     if (!pPed)
         return;
 
     // sa-mp's CPed::GetAimedPed: the free aim target at 0x79c, only with a clump
-    CPed *pTarget = pPed->GetRwObject() ? pPed->m_pMouseLockOnRecruitPed : nullptr;
+    CPed* pTarget = pPed->GetRwObject() ? pPed->m_pMouseLockOnRecruitPed : nullptr;
     WORD wPlayer = FindRemotePlayer(pTarget);
     WORD wActor = INVALID_ACTOR_ID;
     if (pTarget && pNetGame->GetActorPool())
@@ -1069,14 +1061,13 @@ void CLocalPlayer::UpdateWeapons()
 }
 
 // sa-mp's CVehiclePool/CPlayerPool/CActorPool/CObjectPool::FindInRay
-static float DistanceToCamera(CEntity *pEntity)
+static float DistanceToCamera(CEntity* pEntity)
 {
     return (pEntity->GetPosition() - TheCamera.GetPosition()).Magnitude();
 }
 
 // sa-mp's GameTestEntityLineSphere with the camera check on
-static bool TestEntityLineSphere(const CVector &vecOrigin, const CVector &vecEnd, CEntity *pEntity,
-                                 const CVector &vecCentre, float fScale)
+static bool TestEntityLineSphere(const CVector& vecOrigin, const CVector& vecEnd, CEntity* pEntity, const CVector& vecCentre, float fScale)
 {
     if (!pEntity->m_pMat)
         return false;
@@ -1094,14 +1085,14 @@ static bool TestEntityLineSphere(const CVector &vecOrigin, const CVector &vecEnd
     return CCollision::TestLineSphere(line, sphere);
 }
 
-static WORD FindVehicleInRay(float fMaxCameraDistance, const CVector &vecOrigin, const CVector &vecEnd)
+static WORD FindVehicleInRay(float fMaxCameraDistance, const CVector& vecOrigin, const CVector& vecEnd)
 {
-    CNetVehiclePool *pPool = pNetGame->GetVehiclePool();
+    CNetVehiclePool* pPool = pNetGame->GetVehiclePool();
     WORD wSelected = INVALID_VEHICLE_ID;
     float fClosest = 100000.0f;
     for (int i = 0; i <= pPool->GetLastVehicleId(); i++)
     {
-        CVehicle *pVehicle = pPool->GetAt((WORD)i);
+        CVehicle* pVehicle = pPool->GetAt((WORD)i);
         if (!pVehicle || !(DistanceToCamera(pVehicle) < fMaxCameraDistance) || pVehicle->pDriver)
             continue;
         CVector vecCentre;
@@ -1118,15 +1109,15 @@ static WORD FindVehicleInRay(float fMaxCameraDistance, const CVector &vecOrigin,
     return wSelected;
 }
 
-static WORD FindPlayerInRay(float fMaxCameraDistance, const CVector &vecOrigin, const CVector &vecEnd)
+static WORD FindPlayerInRay(float fMaxCameraDistance, const CVector& vecOrigin, const CVector& vecEnd)
 {
-    CPlayerPool *pPool = pNetGame->GetPlayerPool();
+    CPlayerPool* pPool = pNetGame->GetPlayerPool();
     WORD wSelected = INVALID_PLAYER_ID;
     float fClosest = 100000.0f;
     for (int i = 0; i <= pPool->GetLastPlayerId(); i++)
     {
-        CRemotePlayer *pRemote = pPool->GetSlotState((WORD)i) ? pPool->GetAt((WORD)i) : nullptr;
-        CPed *pPed = pRemote ? pRemote->GetPlayerPed() : nullptr;
+        CRemotePlayer* pRemote = pPool->GetSlotState((WORD)i) ? pPool->GetAt((WORD)i) : nullptr;
+        CPed* pPed = pRemote ? pRemote->GetPlayerPed() : nullptr;
         if (!pPed || !(DistanceToCamera(pPed) < fMaxCameraDistance))
             continue;
         CVector vecCentre;
@@ -1143,14 +1134,14 @@ static WORD FindPlayerInRay(float fMaxCameraDistance, const CVector &vecOrigin, 
     return wSelected;
 }
 
-static WORD FindActorInRay(float fMaxCameraDistance, const CVector &vecOrigin, const CVector &vecEnd)
+static WORD FindActorInRay(float fMaxCameraDistance, const CVector& vecOrigin, const CVector& vecEnd)
 {
-    CActorPool *pPool = pNetGame->GetActorPool();
+    CActorPool* pPool = pNetGame->GetActorPool();
     WORD wSelected = INVALID_ACTOR_ID;
     float fClosest = 100000.0f;
     for (int i = 0; i <= pPool->GetLastActorId(); i++)
     {
-        CPed *pPed = pPool->GetAt((WORD)i);
+        CPed* pPed = pPool->GetAt((WORD)i);
         if (!pPed || !(DistanceToCamera(pPed) < fMaxCameraDistance))
             continue;
         CVector vecCentre;
@@ -1167,14 +1158,14 @@ static WORD FindActorInRay(float fMaxCameraDistance, const CVector &vecOrigin, c
     return wSelected;
 }
 
-static WORD FindObjectInRay(float fMaxDistance, const CVector &vecOrigin, const CVector &vecEnd)
+static WORD FindObjectInRay(float fMaxDistance, const CVector& vecOrigin, const CVector& vecEnd)
 {
-    CNetObjectPool *pPool = pNetGame->GetObjectPool();
+    CNetObjectPool* pPool = pNetGame->GetObjectPool();
     WORD wSelected = INVALID_OBJECT_ID;
     float fClosest = fMaxDistance;
     for (int i = 0; i <= pPool->GetLastObjectId(); i++)
     {
-        CObject *pObject = pPool->GetAt((WORD)i);
+        CObject* pObject = pPool->GetAt((WORD)i);
         if (!pObject)
             continue;
         float fDist = (pObject->GetPosition() - vecOrigin).Magnitude();
@@ -1183,8 +1174,7 @@ static WORD FindObjectInRay(float fMaxDistance, const CVector &vecOrigin, const 
             continue;
         bool bHit;
         if (pObject->GetUsesCollision() && pObject->GetColModel().m_pColData)
-            bHit = CCollision::TestLineOfSight(CColLine(vecOrigin, vecEnd), *pObject->m_pMat, pObject->GetColModel(),
-                                               false, false);
+            bHit = CCollision::TestLineOfSight(CColLine(vecOrigin, vecEnd), *pObject->m_pMat, pObject->GetColModel(), false, false);
         else
             bHit = TestEntityLineSphere(vecOrigin, vecEnd, pObject, pObject->GetBoundCentre(), 1.0f);
         if (bHit)
@@ -1210,20 +1200,17 @@ void CLocalPlayer::UpdateCameraTarget()
     m_dwLastCameraTargetTick = dwNow;
 
     // sa-mp's internal aim is Cams[0]; the ray starts one unit along front
-    CCam &cam = TheCamera.Cams[0];
+    CCam& cam = TheCamera.Cams[0];
     CVector vecOrigin = cam.Source + cam.Front;
     CColPoint colPoint;
-    CEntity *pHit = nullptr;
-    WORD wObject = INVALID_OBJECT_ID, wVehicle = INVALID_VEHICLE_ID, wPlayer = INVALID_PLAYER_ID,
-         wActor = INVALID_ACTOR_ID;
+    CEntity* pHit = nullptr;
+    WORD wObject = INVALID_OBJECT_ID, wVehicle = INVALID_VEHICLE_ID, wPlayer = INVALID_PLAYER_ID, wActor = INVALID_ACTOR_ID;
 
     // 3 rays (buildings, +objects, +vehicles); the hit entity is left from the previous ray when one misses
     for (int iStage = 0; iStage < 3; iStage++)
     {
         CVector vecEnd = cam.Source + cam.Front * CAMERA_TARGET_RANGE;
-        if (CWorld::ProcessLineOfSight(vecOrigin, vecEnd, colPoint, pHit, true, iStage == 2, false, iStage != 0, false,
-                                       false, false, false) &&
-            pHit)
+        if (CWorld::ProcessLineOfSight(vecOrigin, vecEnd, colPoint, pHit, true, iStage == 2, false, iStage != 0, false, false, false, false) && pHit)
             vecEnd = colPoint.m_vecPosition;
         if (iStage == 0)
         {
@@ -1240,8 +1227,7 @@ void CLocalPlayer::UpdateCameraTarget()
         }
     }
 
-    if (wObject == m_wCameraTarget[0] && wVehicle == m_wCameraTarget[1] && wPlayer == m_wCameraTarget[2] &&
-        wActor == m_wCameraTarget[3])
+    if (wObject == m_wCameraTarget[0] && wVehicle == m_wCameraTarget[1] && wPlayer == m_wCameraTarget[2] && wActor == m_wCameraTarget[3])
         return;
     m_wCameraTarget[0] = wObject;
     m_wCameraTarget[1] = wVehicle;
@@ -1256,7 +1242,7 @@ void CLocalPlayer::UpdateCameraTarget()
     Rak()->RPC(&RPC_CameraTarget, &bs, HIGH_PRIORITY, RELIABLE_ORDERED, 0, false);
 }
 
-void CLocalPlayer::SetSpawnInfo(PLAYER_SPAWN_INFO *pSpawn)
+void CLocalPlayer::SetSpawnInfo(PLAYER_SPAWN_INFO* pSpawn)
 {
     memcpy(&m_SpawnInfo, pSpawn, sizeof(PLAYER_SPAWN_INFO));
     m_bHasSpawnInfo = true;
@@ -1273,7 +1259,7 @@ bool CLocalPlayer::Spawn()
 {
     if (!m_bHasSpawnInfo)
         return false;
-    CPlayerPed *pPed = GetPed();
+    CPlayerPed* pPed = GetPed();
     if (!pPed)
         return false;
 
@@ -1284,7 +1270,7 @@ bool CLocalPlayer::Spawn()
         pPed->SetInitialState();
     m_bFirstSpawn = false;
     pPed->m_nPedFlags.bNoCriticalHits = true;
-    #pragma todo("sa-mp loads the world around the spawn first (CGame::RefreshRenderer)")
+#pragma todo("sa-mp loads the world around the spawn first (CGame::RefreshRenderer)")
     // sa-mp's CPed::SetSpawnInfo (opcode 016c): the engine's death restart puts the ped back here
     CRestart::AddHospitalRestartPoint(m_SpawnInfo.vecPos, m_SpawnInfo.fRotation, 0);
     if (pPed->IsCuffed())
@@ -1348,7 +1334,7 @@ void CLocalPlayer::RequestSpawn()
 
 static void OnSpawnScreenButton(int iButton)
 {
-    CLocalPlayer *pLocal = pNetGame ? pNetGame->GetPlayerPool()->GetLocalPlayer() : nullptr;
+    CLocalPlayer* pLocal = pNetGame ? pNetGame->GetPlayerPool()->GetLocalPlayer() : nullptr;
     if (pLocal)
         pLocal->HandleSpawnScreenButton(iButton);
 }
@@ -1357,7 +1343,7 @@ static void OnSpawnScreenButton(int iButton)
 void CLocalPlayer::HandleClassSelection()
 {
     m_bClearedToSpawn = false;
-    CPlayerPed *pPed = GetPed();
+    CPlayerPed* pPed = GetPed();
     if (pPed)
     {
         // not sa-mp, its vehicle pool already took the ped out
@@ -1376,7 +1362,7 @@ void CLocalPlayer::HandleClassSelectionOutcome(bool bOutcome)
 {
     if (!bOutcome)
         return;
-    CPlayerPed *pPed = GetPed();
+    CPlayerPed* pPed = GetPed();
     if (pPed)
     {
         pPed->ClearWeapons();
@@ -1474,19 +1460,19 @@ void CLocalPlayer::HandleSpawnScreenButton(int iButton)
 {
     switch (iButton)
     {
-    case SPAWN_BUTTON_PREV:
-        SelectPrevClass();
-        break;
-    case SPAWN_BUTTON_NEXT:
-        SelectNextClass();
-        break;
-    case SPAWN_BUTTON_SPAWN:
-        RequestSpawn();
-        break;
+        case SPAWN_BUTTON_PREV:
+            SelectPrevClass();
+            break;
+        case SPAWN_BUTTON_NEXT:
+            SelectNextClass();
+            break;
+        case SPAWN_BUTTON_SPAWN:
+            RequestSpawn();
+            break;
     }
 }
 
-void CLocalPlayer::Say(const char *szText)
+void CLocalPlayer::Say(const char* szText)
 {
     if (!szText)
         return;
@@ -1497,7 +1483,7 @@ void CLocalPlayer::Say(const char *szText)
     Rak()->RPC(&RPC_Chat, &bs, HIGH_PRIORITY, RELIABLE, 0, false);
 }
 
-void CLocalPlayer::SendCommand(const char *szCmd)
+void CLocalPlayer::SendCommand(const char* szCmd)
 {
     if (!szCmd)
         return;
@@ -1528,7 +1514,7 @@ void CLocalPlayer::ToggleSpectating(bool bToggle)
 
 void CLocalPlayer::SpectatePlayer(WORD wPlayerID)
 {
-    CRemotePlayer *pRemote = pNetGame->GetPlayerPool()->GetAt(wPlayerID);
+    CRemotePlayer* pRemote = pNetGame->GetPlayerPool()->GetAt(wPlayerID);
     if (!pRemote)
         return;
     // no ped is fine here, ProcessSpectating drops back to the fixed camera
@@ -1551,7 +1537,7 @@ void CLocalPlayer::SpectateVehicle(WORD wVehicleID)
 
 void CLocalPlayer::ProcessSpectating()
 {
-    CPlayerPed *pPed = GetPed();
+    CPlayerPed* pPed = GetPed();
     DWORD dwNow = GetTickCount();
 
     if (dwNow - m_dwLastSendSpecTick > (DWORD)GetOptimumOnFootSendRate())
@@ -1575,7 +1561,7 @@ void CLocalPlayer::ProcessSpectating()
 
     if (m_byteSpectateType == 1)
     {
-        CRemotePlayer *pRemote = pNetGame->GetPlayerPool()->GetAt((WORD)m_dwSpectateID);
+        CRemotePlayer* pRemote = pNetGame->GetPlayerPool()->GetAt((WORD)m_dwSpectateID);
         if (!pRemote || !pRemote->GetPlayerPed() || pRemote->GetState() == PLAYER_STATE_NONE || pRemote->GetState() == PLAYER_STATE_WASTED)
         {
             m_byteSpectateType = 0;
@@ -1596,7 +1582,7 @@ void CLocalPlayer::ProcessSpectating()
     }
     else if (m_byteSpectateType == 1)
     {
-        CRemotePlayer *pRemote = pNetGame->GetPlayerPool()->GetAt((WORD)m_dwSpectateID);
+        CRemotePlayer* pRemote = pNetGame->GetPlayerPool()->GetAt((WORD)m_dwSpectateID);
         if (!pRemote || !pRemote->GetPlayerPed())
             return;
         // opcode 0159
@@ -1605,7 +1591,7 @@ void CLocalPlayer::ProcessSpectating()
     }
     else if (m_byteSpectateType == 2)
     {
-        CVehicle *pVehicle = pNetGame->GetVehiclePool()->GetAt((WORD)m_dwSpectateID);
+        CVehicle* pVehicle = pNetGame->GetVehiclePool()->GetAt((WORD)m_dwSpectateID);
         if (!pVehicle)
             return;
         // opcode 0158
@@ -1631,7 +1617,7 @@ DWORD CLocalPlayer::GetPlayerColorAsARGB()
     return (GetPlayerColorAsRGBA() >> 8) | 0xff000000;
 }
 
-void CLocalPlayer::ClearSurfing(CEntity *pEntity)
+void CLocalPlayer::ClearSurfing(CEntity* pEntity)
 {
     if (pEntity && pEntity != m_pSurfingEntity)
         return;
@@ -1643,12 +1629,12 @@ void CLocalPlayer::ClearSurfing(CEntity *pEntity)
 
 void CLocalPlayer::ProcessSurfing()
 {
-    CPlayerPed *pPed = GetPed();
+    CPlayerPed* pPed = GetPed();
     if (!pPed)
         return;
-    CEntity *pFloor = pPed->GetFloor();
-    CNetVehiclePool *pVehicles = pNetGame->GetVehiclePool();
-    CNetObjectPool *pObjects = pNetGame->GetObjectPool();
+    CEntity* pFloor = pPed->GetFloor();
+    CNetVehiclePool* pVehicles = pNetGame->GetVehiclePool();
+    CNetObjectPool* pObjects = pNetGame->GetObjectPool();
     WORD wVehicleID = INVALID_VEHICLE_ID, wObjectID = INVALID_OBJECT_ID;
     int iMode = 0;
 
@@ -1657,7 +1643,7 @@ void CLocalPlayer::ProcessSurfing()
         wVehicleID = pVehicles->FindIDFromGtaPtr(pFloor);
         if (wVehicleID && wVehicleID != INVALID_VEHICLE_ID)
         {
-            CVehicle *pVehicle = pVehicles->GetAt(wVehicleID);
+            CVehicle* pVehicle = pVehicles->GetAt(wVehicleID);
             if (pVehicle && (pVehicle->pDriver || pVehicle->m_nModelIndex == 569 || pVehicle->m_nModelIndex == 570))
             {
                 if ((pVehicle->GetPosition() - pPed->GetPosition()).Magnitude() < SURFING_MAX_DISTANCE)
@@ -1669,13 +1655,13 @@ void CLocalPlayer::ProcessSurfing()
             wObjectID = pObjects->FindIDFromGtaPtr(pFloor);
             if (wObjectID && wObjectID != INVALID_OBJECT_ID)
             {
-                NetObject *pNet = pObjects->GetNetObject(wObjectID);
+                NetObject* pNet = pObjects->GetNetObject(wObjectID);
                 if (pNet && pNet->pObject)
                 {
                     bool bMoving = pNet->bIsMoving || pNet->wAttachedVehicleID != INVALID_VEHICLE_ID;
                     if (pNet->wAttachedObjectID != INVALID_OBJECT_ID)
                     {
-                        NetObject *pAttached = pObjects->GetNetObject(pNet->wAttachedObjectID);
+                        NetObject* pAttached = pObjects->GetNetObject(pNet->wAttachedObjectID);
                         bMoving = pAttached && pAttached->bIsMoving;
                     }
                     if (bMoving)
@@ -1716,8 +1702,7 @@ void CLocalPlayer::ProcessSurfing()
         if (m_byteSurfMode == 1 && dwNow - m_dwLastSurfTick < SURFING_TIMEOUT)
         {
             WORD wID = m_wSurfingID;
-            CEntity *pEntity = wID < MAX_VEHICLES ? (CEntity *)pVehicles->GetAt(wID)
-                                                  : (pObjects ? (CEntity *)pObjects->GetAt((WORD)(wID - MAX_VEHICLES)) : nullptr);
+            CEntity* pEntity = wID < MAX_VEHICLES ? (CEntity*)pVehicles->GetAt(wID) : (pObjects ? (CEntity*)pObjects->GetAt((WORD)(wID - MAX_VEHICLES)) : nullptr);
             if (pEntity)
             {
                 m_pSurfingEntity = pEntity;
@@ -1734,7 +1719,7 @@ void CLocalPlayer::ProcessSurfing()
     {
         m_wSurfingID = wVehicleID;
         m_dwLastSurfTick = dwNow;
-        CEntity *pEntity = (CEntity *)pVehicles->GetAt(m_wSurfingID);
+        CEntity* pEntity = (CEntity*)pVehicles->GetAt(m_wSurfingID);
         if (!m_byteSurfMode)
         {
             m_pSurfingEntity = pEntity;
@@ -1749,7 +1734,7 @@ void CLocalPlayer::ProcessSurfing()
     {
         m_wSurfingID = (WORD)(wObjectID + MAX_VEHICLES);
         m_dwLastSurfTick = dwNow;
-        CEntity *pEntity = (CEntity *)pObjects->GetAt(wObjectID);
+        CEntity* pEntity = (CEntity*)pObjects->GetAt(wObjectID);
         if (pEntity)
         {
             if (!m_byteSurfMode)
@@ -1768,8 +1753,8 @@ void CLocalPlayer::ProcessSurfing()
 
 void CLocalPlayer::ApplySurfingPhysics()
 {
-    CPlayerPed *pPed = GetPed();
-    CPhysical *pEnt = (CPhysical *)m_pSurfingEntity;
+    CPlayerPed* pPed = GetPed();
+    CPhysical* pEnt = (CPhysical*)m_pSurfingEntity;
     if (!pPed || !pEnt)
         return;
 
@@ -1794,16 +1779,16 @@ void NetHook_WorldAttachedEntitiesProcessed()
 
 void CLocalPlayer::ProcessPassengerEntry()
 {
-    CPlayerPed *pPed = GetPed();
+    CPlayerPed* pPed = GetPed();
     if (!pPed || pPed->m_nPedFlags.bInVehicle)
         return;
     // sa-mp: group control forward (dpad up) just pressed, no lock or model checks
-    CPad *pPad = CPad::GetPad(0);
+    CPad* pPad = CPad::GetPad(0);
     if (!pPad->NewState.DPadUp || pPad->OldState.DPadUp)
         return;
 
     WORD wID = pNetGame->GetVehiclePool()->FindNearestToLocalPlayerPed();
-    CVehicle *pVehicle = pNetGame->GetVehiclePool()->GetAt(wID);
+    CVehicle* pVehicle = pNetGame->GetVehiclePool()->GetAt(wID);
     if (!pVehicle || !((pVehicle->GetPosition() - pPed->GetPosition()).Magnitude() < PASSENGER_ENTRY_RANGE))
         return;
 
@@ -1817,8 +1802,8 @@ void CLocalPlayer::ProcessPassengerEntry()
 
 void CLocalPlayer::ProcessOnFootWorldBounds()
 {
-    CPlayerPed *pPed = GetPed();
-    float *fB = pNetGame->GetSettings()->fWorldBoundaries;
+    CPlayerPed* pPed = GetPed();
+    float* fB = pNetGame->GetSettings()->fWorldBoundaries;
     if (CGame::currArea)
         return;
     if (!pPed || (fB[0] == 0.0f && fB[1] == 0.0f && fB[2] == 0.0f && fB[3] == 0.0f))
@@ -1854,9 +1839,9 @@ void CLocalPlayer::ProcessOnFootWorldBounds()
     }
 }
 
-void CLocalPlayer::ProcessVehicleWorldBounds(CVehicle *pVehicle)
+void CLocalPlayer::ProcessVehicleWorldBounds(CVehicle* pVehicle)
 {
-    float *fB = pNetGame->GetSettings()->fWorldBoundaries;
+    float* fB = pNetGame->GetSettings()->fWorldBoundaries;
     if (CGame::currArea)
         return;
     if (fB[0] == 0.0f && fB[1] == 0.0f && fB[2] == 0.0f && fB[3] == 0.0f)
@@ -1884,7 +1869,7 @@ void CLocalPlayer::ProcessVehicleWorldBounds(CVehicle *pVehicle)
 
 bool CLocalPlayer::Process()
 {
-    CPlayerPed *pPed = GetPed();
+    CPlayerPed* pPed = GetPed();
     DWORD dwNow = GetTickCount();
 
     if (m_bIsActive && pPed)
@@ -1903,7 +1888,7 @@ bool CLocalPlayer::Process()
             m_byteSpectateType = 0;
             m_dwSpectateID = 0xFFFFFFFF;
             m_bSpectateProcessed = false;
-            #pragma todo("sa-mp stops dancing, cellphone and urinating and drops held stuff here")
+#pragma todo("sa-mp stops dancing, cellphone and urinating and drops held stuff here")
             SetDrunkLevel(0);
             ProcessDrunk(pPed);
             SetLocalControllable(true);
@@ -1913,7 +1898,7 @@ bool CLocalPlayer::Process()
                 SendInCarFullSyncData();
                 m_wLastVehicleID = pNetGame->GetVehiclePool()->FindIDFromGtaPtr(pPed->m_pMyVehicle);
             }
-            #pragma todo("sa-mp extinguishes the ped and vehicle fire here")
+#pragma todo("sa-mp extinguishes the ped and vehicle fire here")
             SendWastedNotification();
             m_bIsActive = false;
             m_bIsWasted = true;
@@ -1972,10 +1957,10 @@ bool CLocalPlayer::Process()
         }
         else if (pPed->m_nPedFlags.bInVehicle && pPed->m_pMyVehicle && !pPed->IsPassenger())
         {
-            CVehicle *pVehicle = pPed->m_pMyVehicle;
+            CVehicle* pVehicle = pPed->m_pMyVehicle;
             m_pSurfingEntity = nullptr;
             m_bPassengerDriveByMode = false;
-            #pragma todo("sa-mp calls CPed::RemoveWeaponWhenEnteringVehicle (0x5e6370) every frame here")
+#pragma todo("sa-mp calls CPed::RemoveWeaponWhenEnteringVehicle (0x5e6370) every frame here")
 
             ProcessVehicleWorldBounds(pVehicle);
 
@@ -2004,15 +1989,14 @@ bool CLocalPlayer::Process()
             // passenger
             m_pSurfingEntity = nullptr;
             // sa-mp starts the drive-by on the look-behind/aim key, stops it when unarmed or out of ammo
-            CWeapon *pWeapon = pPed->GetWeapon();
+            CWeapon* pWeapon = pPed->GetWeapon();
             if (!m_bPassengerDriveByMode)
             {
                 if (CPad::GetPad(0)->NewState.ShockButtonL && pPed->StartDriveBy())
                     m_bPassengerDriveByMode = true;
             }
             else if (pWeapon->m_eWeaponType == WEAPONTYPE_UNARMED ||
-                     ((int)pWeapon->m_eWeaponType > 15 && pWeapon->m_eWeaponType != WEAPONTYPE_PARACHUTE &&
-                      pWeapon->m_nAmmoTotal == 0))
+                     ((int)pWeapon->m_eWeaponType > 15 && pWeapon->m_eWeaponType != WEAPONTYPE_PARACHUTE && pWeapon->m_nAmmoTotal == 0))
             {
                 pPed->StopDriveBy();
                 m_bPassengerDriveByMode = false;
@@ -2039,8 +2023,7 @@ bool CLocalPlayer::Process()
 
             WORD wLR, wUD;
             WORD wKeys = GetKeys(&wLR, &wUD);
-            if (wKeys != m_OnFootData.wKeys || wUD != m_OnFootData.udAnalog || wLR != m_OnFootData.lrAnalog ||
-                dwNow - m_dwLastSendTick > (DWORD)GetOptimumOnFootSendRate())
+            if (wKeys != m_OnFootData.wKeys || wUD != m_OnFootData.udAnalog || wLR != m_OnFootData.lrAnalog || dwNow - m_dwLastSendTick > (DWORD)GetOptimumOnFootSendRate())
             {
                 m_dwLastSendTick = dwNow;
                 SendOnFootFullSyncData();
@@ -2048,9 +2031,7 @@ bool CLocalPlayer::Process()
 
             // fire or aim held: 100ms with lag compensation (sa-mp's shot comp mode 0/1), the firing rate without (mode 2)
             int iLagComp = pNetGame->GetSettings()->iLagCompensation;
-            DWORD dwAimRate = !(wKeys & (KEY_FIRE | KEY_HANDBRAKE)) ? 1000
-                              : (iLagComp == 1 || iLagComp == 2) ? 100
-                                                                  : (DWORD)iNetModeFiringSendRate;
+            DWORD dwAimRate = !(wKeys & (KEY_FIRE | KEY_HANDBRAKE)) ? 1000 : (iLagComp == 1 || iLagComp == 2) ? 100 : (DWORD)iNetModeFiringSendRate;
             if (dwNow - m_dwLastAimSendTick > dwAimRate)
             {
                 m_dwLastAimSendTick = dwNow;
@@ -2101,20 +2082,19 @@ bool CLocalPlayer::Process()
         return true;
     }
 
-    if (pPed->GetPedState() != PED_DIE && pPed->GetPedState() != PED_DEAD &&
-        pNetGame->GetGameState() == GAMESTATE_CONNECTED && !m_bIsActive && !m_bIsSpectating)
+    if (pPed->GetPedState() != PED_DIE && pPed->GetPedState() != PED_DEAD && pNetGame->GetGameState() == GAMESTATE_CONNECTED && !m_bIsActive && !m_bIsSpectating)
         ProcessClassSelection();
     return true;
 }
 
-void CLocalPlayer::OnEnterVehicle(CVehicle *pVehicle, bool bPassenger)
+void CLocalPlayer::OnEnterVehicle(CVehicle* pVehicle, bool bPassenger)
 {
     WORD wID = pNetGame->GetVehiclePool()->FindIDFromGtaPtr(pVehicle);
     if (wID != INVALID_VEHICLE_ID)
         SendEnterVehicleNotification(wID, bPassenger);
 }
 
-bool CLocalPlayer::OnExitVehicle(CVehicle *pVehicle)
+bool CLocalPlayer::OnExitVehicle(CVehicle* pVehicle)
 {
     WORD wID = pNetGame->GetVehiclePool()->FindIDFromGtaPtr(pVehicle);
     if (wID == INVALID_VEHICLE_ID || !pNetGame->GetVehiclePool()->GetAt(wID))
@@ -2132,13 +2112,13 @@ bool CLocalPlayer::OnExitVehicle(CVehicle *pVehicle)
     return false;
 }
 
-bool CLocalPlayer::OnPedDamage(CPed *pVictim, CEntity *pAttacker, int iWeapon, float fDamage, int iBodyPart)
+bool CLocalPlayer::OnPedDamage(CPed* pVictim, CEntity* pAttacker, int iWeapon, float fDamage, int iBodyPart)
 {
     // sa-mp's GameNotifyPedDamage, true blocks the damage
-    CPlayerPed *pLocal = GetPed();
-    CPlayerPool *pPlayerPool = pNetGame->GetPlayerPool();
+    CPlayerPed* pLocal = GetPed();
+    CPlayerPool* pPlayerPool = pNetGame->GetPlayerPool();
     WORD wActor = pNetGame->GetActorPool() ? pNetGame->GetActorPool()->FindIDFromGtaPtr(pVictim) : INVALID_ACTOR_ID;
-    bool bAttackerIsLocal = pAttacker && pAttacker == (CEntity *)pLocal;
+    bool bAttackerIsLocal = pAttacker && pAttacker == (CEntity*)pLocal;
 
     // actors only take damage from us (sa-mp tests the civilian ped vtable)
     if (!bAttackerIsLocal && wActor != INVALID_ACTOR_ID)
@@ -2152,7 +2132,7 @@ bool CLocalPlayer::OnPedDamage(CPed *pVictim, CEntity *pAttacker, int iWeapon, f
             return true;
         WORD wAttacker = ResolveDamagePlayer(pAttacker);
         SendTakeDamage(wAttacker, fDamage * DAMAGE_SCALE, iWeapon, iBodyPart);
-        CRemotePlayer *pRemote = wAttacker != INVALID_PLAYER_ID ? pPlayerPool->GetAt(wAttacker) : nullptr;
+        CRemotePlayer* pRemote = wAttacker != INVALID_PLAYER_ID ? pPlayerPool->GetAt(wAttacker) : nullptr;
         if (m_byteTeam != 0xFF && pRemote && pRemote->GetTeam() == m_byteTeam)
             return true;
         return false;
@@ -2165,7 +2145,7 @@ bool CLocalPlayer::OnPedDamage(CPed *pVictim, CEntity *pAttacker, int iWeapon, f
         SendGiveDamage(wVictim, fDamage * DAMAGE_SCALE, iWeapon, iBodyPart);
         if (pPlayerPool->IsNPC(wVictim))
             return true;
-        CRemotePlayer *pRemote = pPlayerPool->GetAt(wVictim);
+        CRemotePlayer* pRemote = pPlayerPool->GetAt(wVictim);
         if (m_byteTeam != 0xFF && pRemote && pRemote->GetTeam() == m_byteTeam)
             return true;
         return false;
@@ -2179,9 +2159,9 @@ bool CLocalPlayer::OnPedDamage(CPed *pVictim, CEntity *pAttacker, int iWeapon, f
 }
 
 // sa-mp's CLocalPlayer::SendBullet, from the local shot's line of sight (Weapons/PedShots.cpp)
-void CLocalPlayer::SendBullet(CEntity *pEntity, const CVector &vecOrigin, const CVector &vecTarget, CVector vecOffset)
+void CLocalPlayer::SendBullet(CEntity* pEntity, const CVector& vecOrigin, const CVector& vecTarget, CVector vecOffset)
 {
-    CPlayerPed *pPed = GetPed();
+    CPlayerPed* pPed = GetPed();
     if (!pPed)
         return;
     if (pPed->GetWeapon()->m_eWeaponType == WEAPONTYPE_SNIPERRIFLE && !pEntity)
@@ -2196,8 +2176,7 @@ void CLocalPlayer::SendBullet(CEntity *pEntity, const CVector &vecOrigin, const 
             bullet.byteHitType = BULLET_HIT_TYPE_PLAYER;
         else if ((wID = pNetGame->GetVehiclePool()->FindIDFromGtaPtr(pEntity)) != INVALID_VEHICLE_ID)
             bullet.byteHitType = BULLET_HIT_TYPE_VEHICLE;
-        else if (pNetGame->GetObjectPool() &&
-                 (wID = pNetGame->GetObjectPool()->FindIDFromGtaPtr(pEntity)) != INVALID_OBJECT_ID)
+        else if (pNetGame->GetObjectPool() && (wID = pNetGame->GetObjectPool()->FindIDFromGtaPtr(pEntity)) != INVALID_OBJECT_ID)
             bullet.byteHitType = BULLET_HIT_TYPE_OBJECT;
         else
         {
@@ -2216,30 +2195,30 @@ void CLocalPlayer::SendBullet(CEntity *pEntity, const CVector &vecOrigin, const 
 
 // engine hooks (nethooks.h)
 
-static CLocalPlayer *NetLocal()
+static CLocalPlayer* NetLocal()
 {
     if (!pNetGame || !pNetGame->GetPlayerPool())
         return nullptr;
     return pNetGame->GetPlayerPool()->GetLocalPlayer();
 }
 
-bool NetHook_LocalPlayerEnterVehicle(CVehicle *pVehicle, bool bPassenger)
+bool NetHook_LocalPlayerEnterVehicle(CVehicle* pVehicle, bool bPassenger)
 {
-    CLocalPlayer *pLocal = NetLocal();
+    CLocalPlayer* pLocal = NetLocal();
     if (!pLocal || !pVehicle)
         return true;
 
     WORD wID = pNetGame->GetVehiclePool()->FindIDFromGtaPtr(pVehicle);
     if (wID == INVALID_VEHICLE_ID)
         return false;
-    NetVehicle *pNet = pNetGame->GetVehiclePool()->GetNetVehicle(wID);
+    NetVehicle* pNet = pNetGame->GetVehiclePool()->GetNetVehicle(wID);
     if (pNet && pNet->bLocked)
         return false;
     if (pVehicle->GetModelIndex() == MODEL_NO_ENTRY)
         return false;
     if (pLocal->GetPed() && pLocal->GetPed()->IsCuffed())
         return false;
-    #pragma todo("sa-mp also refuses while carrying and when the driver's ped type is not PLAYER1")
+#pragma todo("sa-mp also refuses while carrying and when the driver's ped type is not PLAYER1")
     if (pVehicle->pDriver && !bPassenger)
     {
         WORD wDriver = pNetGame->GetPlayerPool()->FindRemotePlayerIDFromPed(pVehicle->pDriver);
@@ -2247,7 +2226,7 @@ bool NetHook_LocalPlayerEnterVehicle(CVehicle *pVehicle, bool bPassenger)
             return false;
     }
 
-    CPlayerPed *pPed = pLocal->GetPed();
+    CPlayerPed* pPed = pLocal->GetPed();
     if (pPed && pPed->GetWeapon()->m_eWeaponType == WEAPONTYPE_PARACHUTE)
         pPed->SetCurrentWeapon(WEAPONTYPE_UNARMED);
 
@@ -2255,19 +2234,18 @@ bool NetHook_LocalPlayerEnterVehicle(CVehicle *pVehicle, bool bPassenger)
     return true;
 }
 
-bool NetHook_LocalPlayerExitVehicle(CVehicle *pVehicle)
+bool NetHook_LocalPlayerExitVehicle(CVehicle* pVehicle)
 {
-    CLocalPlayer *pLocal = NetLocal();
+    CLocalPlayer* pLocal = NetLocal();
     if (pLocal && pVehicle)
         return pLocal->OnExitVehicle(pVehicle);
     return false;
 }
 
-bool NetHook_PedDamage(CPed *pVictim, CEntity *pAttacker, int iWeapon, float fDamage, int iBodyPart)
+bool NetHook_PedDamage(CPed* pVictim, CEntity* pAttacker, int iWeapon, float fDamage, int iBodyPart)
 {
-    CLocalPlayer *pLocal = NetLocal();
+    CLocalPlayer* pLocal = NetLocal();
     if (!pLocal || !pVictim)
         return false;
     return pLocal->OnPedDamage(pVictim, pAttacker, iWeapon, fDamage, iBodyPart);
 }
-

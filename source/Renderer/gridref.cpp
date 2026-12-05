@@ -1,8 +1,10 @@
 #include "gridref.h"
-#include "../Core/FileMgr.h"
+
 #include "../Core/FileLoader.h"
+#include "../Core/FileMgr.h"
 #include "../Core/player.h"
 #include "../Maths/Vector.h"
+
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -20,7 +22,7 @@ void CGridRef::Init()
     char name[GRIDREF_NAME_LENGTH];
     char NewGridX = 0;
     int32 NewGridY = 0;
-    char *pLine;
+    char* pLine;
     s_native fid;
 
     CFileMgr::SetDir("");
@@ -43,20 +45,20 @@ void CGridRef::Init()
 
 // The map (-3000 to 3000 on both axes) as a 10 by 10 grid of 600-unit squares: columns from the west, rows from the
 // north (GRIDREF.DAT's lines name a square as a letter and a row number, "A1" its first)
-void CGridRef::GetGridRefPositions(CVector Coors, uint8 *pGridX, uint8 *pGridY)
+void CGridRef::GetGridRefPositions(CVector Coors, uint8* pGridX, uint8* pGridY)
 {
     *pGridX = (Coors.x + GRIDREF_MAP_HALF_WIDTH) / GRIDREF_SQUARE_SIZE;
     *pGridY = GRIDREF_NUM_SQUARES - 1 - (uint8)((Coors.y + GRIDREF_MAP_HALF_WIDTH) / GRIDREF_SQUARE_SIZE);
 }
 
-void CGridRef::GetGridRefPositions(uint8 *pGridX, uint8 *pGridY)
+void CGridRef::GetGridRefPositions(uint8* pGridX, uint8* pGridY)
 {
     CVector posn = FindPlayerCoors();
 
     GetGridRefPositions(FindPlayerCoors(), pGridX, pGridY);
 }
 
-char *CGridRef::GetAreaName(uint8 grid_pos_x, uint8 grid_pos_y)
+char* CGridRef::GetAreaName(uint8 grid_pos_x, uint8 grid_pos_y)
 {
     if (grid_pos_x >= GRIDREF_NUM_SQUARES || grid_pos_y >= GRIDREF_NUM_SQUARES)
     {

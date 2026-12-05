@@ -1,8 +1,7 @@
 #include "VendingMachine.h"
-#include "../ScriptDraw.h"
+
 #include "../../Audio/AudioEngine.h"
 #include "../../Control/commands.h"
-#include "../ScriptState.h"
 #include "../../Core/Pad.h"
 #include "../../Core/Stats.h"
 #include "../../Core/Timer.h"
@@ -16,6 +15,8 @@
 #include "../../Renderer/Streaming.h"
 #include "../../Task/TaskBasic.h"
 #include "../../Task/TaskGoTo.h"
+#include "../ScriptDraw.h"
+#include "../ScriptState.h"
 
 // mission audio slot 4 and its two samples
 #define VENDING_AUDIO_SLOT (4 - 1)
@@ -33,8 +34,7 @@ static int32 CanModel = -1;
 void CVendingMachine::Register()
 {
     // main.scm's 0929s: 100%, range 6
-    static const char *const Models[] = {"VENDMACHFD", "VENDMACH",     "VENDIN3",      "CJ_SPRUNK1",
-                                         "CJ_CANDYVENDOR", "CJ_EXT_CANDY", "CJ_EXT_SPRUNK"};
+    static const char* const Models[] = {"VENDMACHFD", "VENDMACH", "VENDIN3", "CJ_SPRUNK1", "CJ_CANDYVENDOR", "CJ_EXT_CANDY", "CJ_EXT_SPRUNK"};
     for (int i = 0; i < (int)(sizeof(Models) / sizeof(Models[0])); i++)
         CBrains::RegisterObjectBrain(Models[i], Create, 6.0f);
 
@@ -44,15 +44,12 @@ void CVendingMachine::Register()
     CModelInfo::GetModelInfo("CJ_JUICE_CAN", &CanModel);
 }
 
-CObjectBrain *CVendingMachine::Create(CObject *pObject)
+CObjectBrain* CVendingMachine::Create(CObject* pObject)
 {
     return new CVendingMachine(pObject);
 }
 
-CVendingMachine::CVendingMachine(CObject *pObject)
-    : CObjectBrain(pObject), m_State(STATE_REQUEST_ANIMS), m_Timer(0), m_pCan(NULL)
-{
-}
+CVendingMachine::CVendingMachine(CObject* pObject) : CObjectBrain(pObject), m_State(STATE_REQUEST_ANIMS), m_Timer(0), m_pCan(NULL) {}
 
 CVendingMachine::~CVendingMachine()
 {
@@ -90,21 +87,21 @@ void CVendingMachine::CleanUp()
     }
 }
 
-static bool IsPlayerOnFootAt(CPed *pPed, const CVector &Pos)
+static bool IsPlayerOnFootAt(CPed* pPed, const CVector& Pos)
 {
     // locate_char_on_foot_3d with a 0.6 x 0.6 x 1 box
-    const CVector &CharPos = pPed->GetPosition();
+    const CVector& CharPos = pPed->GetPosition();
     if (pPed->m_nPedFlags.bInVehicle)
         return false;
-    return CharPos.x >= Pos.x - 0.6f && CharPos.x <= Pos.x + 0.6f && CharPos.y >= Pos.y - 0.6f &&
-           CharPos.y <= Pos.y + 0.6f && CharPos.z >= Pos.z - 1.0f && CharPos.z <= Pos.z + 1.0f;
+    return CharPos.x >= Pos.x - 0.6f && CharPos.x <= Pos.x + 0.6f && CharPos.y >= Pos.y - 0.6f && CharPos.y <= Pos.y + 0.6f && CharPos.z >= Pos.z - 1.0f &&
+           CharPos.z <= Pos.z + 1.0f;
 }
 
 bool CVendingMachine::Process()
 {
-    CPlayerInfo &Player = CWorld::Players[0];
-    CPed *pPlayerPed = Player.pPed;
-    CPad *pPad = CPad::GetPad(0);
+    CPlayerInfo& Player = CWorld::Players[0];
+    CPed* pPlayerPed = Player.pPed;
+    CPad* pPad = CPad::GetPad(0);
 
     if (Player.PlayerState != CPlayerInfo::PLAYERSTATE_PLAYING || pPlayerPed == NULL)
     {
@@ -142,8 +139,7 @@ bool CVendingMachine::Process()
             LoadAudio();
             if (IsPlayerOnFootAt(pPlayerPed, StandPos))
             {
-                if (pPad->GetButtonTriangle() && !pPad->JustOutOfFrontEnd &&
-                    ((CPlayerPed *)pPlayerPed)->CanPlayerStartMission())
+                if (pPad->GetButtonTriangle() && !pPad->JustOutOfFrontEnd && ((CPlayerPed*)pPlayerPed)->CanPlayerStartMission())
                 {
                     if (Player.Score > 0)
                     {
@@ -165,7 +161,7 @@ bool CVendingMachine::Process()
                                     m_pCan->UpdateRwFrame();
                                     CScriptState::ClearSpaceForMissionEntity(CVector(0.0f, 0.0f, 0.0f), m_pCan);
                                     CWorld::Add(m_pCan);
-                                    REGISTER_REFERENCE(m_pCan, (CEntity **)&m_pCan);
+                                    REGISTER_REFERENCE(m_pCan, (CEntity**)&m_pCan);
                                 }
                             }
 
@@ -174,33 +170,21 @@ bool CVendingMachine::Process()
                             {
                                 // task_char_slide_to_coord_and_play_anim -1 .. 0.4 VEND_USE VENDING 4.0 0 0 0 1 0
                                 const CVector SlidePos = GetOffsetInWorld(0.2f, -1.0f, 0.0f);
-                                CTaskComplexSequence *pSlide = new CTaskComplexSequence;
-                                pSlide->AddTask(new CTaskComplexGoToPointAndStandStill(
-                                    PEDMOVE_WALK, SlidePos, CTaskComplexGoToPointAndStandStill::ms_fTargetRadius,
-                                    CTaskComplexGoToPointAndStandStill::ms_fSlowDownDistance, false, false));
-                                pSlide->AddTask(new CTaskSimpleSlideToCoord(SlidePos, DEGTORAD(fHeading), 0.4f,
-                                                                            "VEND_USE", "VENDING", ABA_FLAG_ISPARTIAL,
-                                                                            4.0f, true, -1));
+                                CTaskComplexSequence* pSlide = new CTaskComplexSequence;
+                                pSlide->AddTask(new CTaskComplexGoToPointAndStandStill(PEDMOVE_WALK, SlidePos, CTaskComplexGoToPointAndStandStill::ms_fTargetRadius,
+                                                                                       CTaskComplexGoToPointAndStandStill::ms_fSlowDownDistance, false, false));
+                                pSlide->AddTask(new CTaskSimpleSlideToCoord(SlidePos, DEGTORAD(fHeading), 0.4f, "VEND_USE", "VENDING", ABA_FLAG_ISPARTIAL, 4.0f, true, -1));
                                 GivePedTask(NULL, pSlide, COMMAND_TASK_CHAR_SLIDE_TO_COORD_AND_PLAY_ANIM);
 
                                 // the script's get_model_dimensions for the drink is dead: its results go unused
                                 if (IsSnackMachine())
                                 {
-                                    GivePedTask(NULL,
-                                                CreatePlayAnimTask("VEND_EAT_P", "VENDING", 4.0f, false, false, false,
-                                                                   false, -1, true),
-                                                COMMAND_TASK_PLAY_ANIM_SECONDARY);
+                                    GivePedTask(NULL, CreatePlayAnimTask("VEND_EAT_P", "VENDING", 4.0f, false, false, false, false, -1, true), COMMAND_TASK_PLAY_ANIM_SECONDARY);
                                 }
                                 else
                                 {
-                                    GivePedTask(NULL,
-                                                CreatePlayAnimTask("VEND_USE_PT2", "VENDING", 4.0f, false, false,
-                                                                   false, false, -1, true),
-                                                COMMAND_TASK_PLAY_ANIM_SECONDARY);
-                                    GivePedTask(NULL,
-                                                CreatePlayAnimTask("VEND_DRINK2_P", "VENDING", 4.0f, false, false,
-                                                                   false, false, -1, true),
-                                                COMMAND_TASK_PLAY_ANIM_SECONDARY);
+                                    GivePedTask(NULL, CreatePlayAnimTask("VEND_USE_PT2", "VENDING", 4.0f, false, false, false, false, -1, true), COMMAND_TASK_PLAY_ANIM_SECONDARY);
+                                    GivePedTask(NULL, CreatePlayAnimTask("VEND_DRINK2_P", "VENDING", 4.0f, false, false, false, false, -1, true), COMMAND_TASK_PLAY_ANIM_SECONDARY);
                                 }
                                 CloseSequence(iSequence);
                                 PerformSequence(pPlayerPed, iSequence);
@@ -239,7 +223,6 @@ bool CVendingMachine::Process()
     {
         if (GetPedTaskStatus(pPlayerPed, COMMAND_PERFORM_SEQUENCE_TASK) == CPedScriptedTaskRecordData::MAX_NUM_STAGES)
         {
-
             // get_char_health truncates to an int; set_char_health caps the player at his max
             const int32 Health = (int32)pPlayerPed->m_nHealth + VENDING_HEALTH;
             pPlayerPed->m_nHealth = MIN(Player.MaxHealth, Health);

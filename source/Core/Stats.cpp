@@ -1,35 +1,36 @@
 // Not Android's include order (Android Stats.cpp:18-48): in that order the header constants' initialisers this file
 // emits (84e620-) come out in another order (pay10: 31 bytes differ), so the original read them in this one
 #include "Stats.h"
-#include "../Network/nethooks.h"
-#include "Timer.h"
-#include "World.h"
-#include "player.h"
+
+#include "../Audio/AudioEngine.h"
+#include "../Audio/RadioStations.h"
+#include "../Control/gamelogic.h"
+#include "../FrontEnd/hud.h"
+#include "../FrontEnd/menusystem.h"
 #include "../Maths/Maths.h"
-#include "../Peds/PlayerPed.h"
-#include "../Vehicles/Automobile.h"
+#include "../ModelInfo/ModelInfo.h"
 #include "../ModelInfo/VehicleModelInfo.h"
+#include "../Network/nethooks.h"
+#include "../Peds/PedType.h"
+#include "../Peds/PlayerPed.h"
+#include "../Renderer/font.h"
+#include "../Text/text.h"
+#include "../Vehicles/Automobile.h"
 #include "../Vehicles/Bike.h"
 #include "../Vehicles/Bmx.h"
-#include "../Control/gamelogic.h"
+#include "../Weapons/WeaponInfo.h"
+#include "Debug.h"
 #include "FileLoader.h"
 #include "FileMgr.h"
-#include "localisation.h"
-#include "../Weapons/WeaponInfo.h"
-#include "../Audio/RadioStations.h"
-#include "../FrontEnd/hud.h"
 #include "Game.h"
-#include "../Audio/AudioEngine.h"
 #include "Pad.h"
-#include "../FrontEnd/menusystem.h"
-#include "../Text/text.h"
-#include "../Renderer/font.h"
-#include "Debug.h"
-#include "../ModelInfo/ModelInfo.h"
-#include "../Peds/PedType.h"
+#include "Timer.h"
+#include "World.h"
+#include "localisation.h"
+#include "player.h"
+
 #include <stdio.h>
 #include <string.h>
-
 
 float CStats::StatTypesFloat[MAX_FLOAT_STATS];
 Int32 CStats::StatTypesInt[MAX_INT_STATS];
@@ -75,7 +76,6 @@ void CStats::Init()
     for (i = 0; i < 32; i++)
         PedsKilledOfThisType[i] = 0;
 
-
     PopulateFavoriteRadioStationList();
 
     LoadActionReactionStats();
@@ -91,7 +91,7 @@ void CStats::Init()
     m_RunningCounter = 0;
 }
 
-char *CStats::GetStatID(UInt16 index)
+char* CStats::GetStatID(UInt16 index)
 {
     if (index < MAX_FLOAT_STATS)
         sprintf(gString, "stat_f_%d", index);
@@ -131,7 +131,7 @@ void CStats::SetStatValue(UInt16 index, float NewValue)
 bool8 CStats::PopulateFavoriteRadioStationList()
 {
     Bool8 bStillZero = true;
-    Int32 *pStationListenTimes = AudioEngine.GetRadioStationListenTimes();
+    Int32* pStationListenTimes = AudioEngine.GetRadioStationListenTimes();
 
     for (int i = 0; i < NUM_RADIO_STATIONS; i++)
     {
@@ -148,7 +148,7 @@ float CStats::GetFavoriteRadioStationList(Int32 station)
     return 0.0f;
 }
 
-Int32 *CStats::GetFullFavoriteRadioStationList()
+Int32* CStats::GetFullFavoriteRadioStationList()
 {
     return FavoriteRadioStationList;
 }
@@ -187,13 +187,12 @@ Int32 CStats::FindLeastFavoriteRadioStation()
     return LeastFavouriteStation;
 }
 
-
 void CStats::LoadActionReactionStats()
 {
     char name[80];
     float value = 0.0f;
     int32 num = 0;
-    char *pLine;
+    char* pLine;
     s_native fid;
 
     CFileMgr::SetDir("");
@@ -281,15 +280,14 @@ static TweakFloat CYCLE_SKILL_INC_STD = 1.0f;
 static TweakFloat CYCLE_SKILL_INC_SPRINT = 1.5f;
 static TweakFloat CYCLE_SKILL_INC_SPECIAL = 3.0f;
 
-void CStats::UpdateStatsWhenCycling(bool bSprinting, CBmx *pBmx)
+void CStats::UpdateStatsWhenCycling(bool bSprinting, CBmx* pBmx)
 {
     // StatReactionValue: [27] and [26] STAT_EXERCISE_RATE_CYCLE_SPRINT and _CYCLE, [33] STAT_TIMELIMIT_CYCLE_STAMINA,
     // [0] STAT_INC_CYCLE_STAMINA, [39] STAT_TIMELIMIT_CYCLE_SKILL, [6] STAT_INC_CYCLE_SKILL; stats 22 STAMINA and 230
     // CYCLE_SKILL. PC takes the gas pedal's absolute value, and tests fIncMult before adding it
     if (CMaths::Abs(pBmx->m_fGasPedal) > 0.0f || bSprinting)
     {
-        UpdateFatAndMuscleStats(bSprinting ? StatReactionValue[STAT_EXERCISE_RATE_CYCLE_SPRINT]
-                                           : StatReactionValue[STAT_EXERCISE_RATE_CYCLE]);
+        UpdateFatAndMuscleStats(bSprinting ? StatReactionValue[STAT_EXERCISE_RATE_CYCLE_SPRINT] : StatReactionValue[STAT_EXERCISE_RATE_CYCLE]);
 
         if (m_CycleStaminaCounter > StatReactionValue[STAT_TIMELIMIT_CYCLE_STAMINA] * 1000.0f)
         {
@@ -306,8 +304,7 @@ void CStats::UpdateStatsWhenCycling(bool bSprinting, CBmx *pBmx)
     else
     {
         float fIncMult = 0.0f;
-        if (pBmx->nNoOfContactWheels < 2 &&
-            pBmx->m_vecMoveSpeed.MagnitudeSqr() > CYCLE_SKILL_SPEED_INAIR * CYCLE_SKILL_SPEED_INAIR)
+        if (pBmx->nNoOfContactWheels < 2 && pBmx->m_vecMoveSpeed.MagnitudeSqr() > CYCLE_SKILL_SPEED_INAIR * CYCLE_SKILL_SPEED_INAIR)
             fIncMult = CYCLE_SKILL_INC_SPECIAL;
         else if (pBmx->m_vecMoveSpeed.MagnitudeSqr() > CYCLE_SKILL_SPEED_STD * CYCLE_SKILL_SPEED_STD)
         {
@@ -325,8 +322,7 @@ void CStats::UpdateStatsWhenCycling(bool bSprinting, CBmx *pBmx)
 void CStats::UpdateStatsWhenSwimming(bool bUnderWater, bool bSprinting)
 {
     // StatReactionValue[29] and [28]: STAT_EXERCISE_RATE_SWIM_SPRINT and STAT_EXERCISE_RATE_SWIM
-    UpdateFatAndMuscleStats((bUnderWater || bSprinting) ? StatReactionValue[STAT_EXERCISE_RATE_SWIM_SPRINT]
-                                                        : StatReactionValue[STAT_EXERCISE_RATE_SWIM]);
+    UpdateFatAndMuscleStats((bUnderWater || bSprinting) ? StatReactionValue[STAT_EXERCISE_RATE_SWIM_SPRINT] : StatReactionValue[STAT_EXERCISE_RATE_SWIM]);
 
     if (m_SwimStaminaCounter > StatReactionValue[STAT_TIMELIMIT_SWIM_STAMINA] * 1000.0f)
     {
@@ -335,7 +331,7 @@ void CStats::UpdateStatsWhenSwimming(bool bUnderWater, bool bSprinting)
     else
         m_SwimStaminaCounter += CTimer::GetTimeElapsedInMilliseconds();
 
-    if (bUnderWater)  // no == true here
+    if (bUnderWater) // no == true here
     {
         if (m_SwimUnderWaterCounter > StatReactionValue[STAT_TIMELIMIT_BREATH_UNDERWATER] * 1000.0f)
         {
@@ -352,11 +348,11 @@ static TweakFloat DRIVING_STD_STAT_RATE = 0.5f;
 static TweakFloat DRIVING_FAST_STAT_SPEED = 0.8f;
 static TweakFloat DRIVING_FAST_STAT_RATE = 1.5f;
 
-void CStats::UpdateStatsWhenDriving(CVehicle *pVehicle)
+void CStats::UpdateStatsWhenDriving(CVehicle* pVehicle)
 {
-    CAutomobile *pCar = NULL;
+    CAutomobile* pCar = NULL;
     if (pVehicle->GetBaseVehicleType() == VEHICLE_TYPE_CAR)
-        pCar = (CAutomobile *)pVehicle;
+        pCar = (CAutomobile*)pVehicle;
 
     if (m_DrivingCounter > StatReactionValue[STAT_TIMELIMIT_DRIVING_SKILL] * 1000.0f)
     {
@@ -378,12 +374,12 @@ static TweakFloat FLYING_STD_STAT_RATE = 0.5f;
 static TweakFloat FLYING_FAST_STAT_SPEED = 1.3f;
 static TweakFloat FLYING_FAST_STAT_RATE = 1.5f;
 
-void CStats::UpdateStatsWhenFlying(CVehicle *pVehicle)
+void CStats::UpdateStatsWhenFlying(CVehicle* pVehicle)
 {
     if (pVehicle->GetBaseVehicleType() != VEHICLE_TYPE_CAR)
         return;
 
-    CAutomobile *pCar = (CAutomobile *)pVehicle;
+    CAutomobile* pCar = (CAutomobile*)pVehicle;
 
     if (m_FlyingCounter > StatReactionValue[STAT_TIMELIMIT_FLYING_SKILL] * 1000.0f)
     {
@@ -406,7 +402,7 @@ static TweakFloat MOTORBIKE_FAST_STAT_SPEED = 0.6f;
 static TweakFloat MOTORBIKE_FAST_STAT_RATE = 1.5f;
 static TweakFloat MOTORBIKE_STD_STAT_SPEED_MIN = 0.1f;
 
-void CStats::UpdateStatsWhenOnMotorBike(CBike *pBike)
+void CStats::UpdateStatsWhenOnMotorBike(CBike* pBike)
 {
     if (m_BikeCounter > StatReactionValue[STAT_TIMELIMIT_MOTORBIKE_SKILL] * 1000.0f)
     {
@@ -416,8 +412,7 @@ void CStats::UpdateStatsWhenOnMotorBike(CBike *pBike)
     {
         // the wheels before the speed here, where Android tests the speed first
         float fSpeed = pBike->m_vecMoveSpeed.Magnitude();
-        if (fSpeed > MOTORBIKE_FAST_STAT_SPEED ||
-            (pBike->nNoOfContactWheels < 3 && fSpeed > MOTORBIKE_STD_STAT_SPEED_MIN))
+        if (fSpeed > MOTORBIKE_FAST_STAT_SPEED || (pBike->nNoOfContactWheels < 3 && fSpeed > MOTORBIKE_STD_STAT_SPEED_MIN))
             m_BikeCounter += MOTORBIKE_FAST_STAT_RATE * CTimer::GetTimeElapsedInMilliseconds();
         else if (fSpeed > MOTORBIKE_STD_STAT_SPEED)
             m_BikeCounter += MOTORBIKE_STD_STAT_RATE * CTimer::GetTimeElapsedInMilliseconds();
@@ -494,148 +489,142 @@ float CStats::GetFatAndMuscleModifier(eStatModAbilities nAbility)
 
     switch (nAbility)
     {
-    case STAT_MODIFIER_CLIMB_HEIGHT:
-        if (GetStatValue(FAT) > 800.0f)
-            fModifier = 2.0f;
-        else if (GetStatValue(FAT) > 400.0f)
-            fModifier = 1.0f;
-        else
-            fModifier = 0.0f;
-        break;
-    case STAT_MODIFIER_CLIMB_SPEED:
-    {
-        static float CLIMB_FAT_MULT = -0.4f;
-        static float CLIMB_MUSCLE_MULT = 0.2f;
-        fModifier = 1.0f + CLIMB_FAT_MULT * CMaths::Max(0.0f, (GetStatValue(FAT) - BASE_FAT_LEVEL) /
-                                                                  (1000.0f - BASE_FAT_LEVEL));
-        fModifier += (GetStatValue(BODY_MUSCLE) - BASE_MUSCLE_LEVEL) * CLIMB_MUSCLE_MULT / (1000.0f - BASE_MUSCLE_LEVEL);
-        if (fModifier < 0.7f)
-            fModifier = 0.7f;
-        break;
-    }
-    case STAT_MODIFIER_JUMP_SPEED:
-    {
-        static float JUMP_FAT_MULT = -0.2f;
-        static float JUMP_MUSCLE_MULT = -0.1f;
-        fModifier = 1.0f + JUMP_FAT_MULT * CMaths::Max(0.0f, (GetStatValue(FAT) - BASE_FAT_LEVEL) /
-                                                                 (1000.0f - BASE_FAT_LEVEL));
-        fModifier += JUMP_MUSCLE_MULT * (GetStatValue(BODY_MUSCLE) - BASE_MUSCLE_LEVEL) / (1000.0f - BASE_MUSCLE_LEVEL);
-        if (fModifier < 0.8f)
-            fModifier = 0.8f;
-        break;
-    }
-    case STAT_MODIFIER_FIGHT_SPEED:
-    {
-        static float FIGHT_FAT_MULT = -0.2f;
-        static float FIGHT_MUSCLE_MULT = -0.1f;
-        fModifier = 1.0f + (GetStatValue(FAT) - BASE_FAT_LEVEL) * FIGHT_FAT_MULT / (1000.0f - BASE_FAT_LEVEL);
-        fModifier += (GetStatValue(BODY_MUSCLE) - BASE_MUSCLE_LEVEL) * FIGHT_MUSCLE_MULT / (1000.0f - BASE_MUSCLE_LEVEL);
-        if (fModifier < 0.8f)
-            fModifier = 0.8f;
-        // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #3818).
-        // libGTASA puts every epilogue on 3042:2, a one-tab `return fModifier;`, so the original
-        // returns once; `break;` here is 46 bytes off from +10b (this case's tail lands after the next case's code)
-        return fModifier;
-    }
-    case STAT_MODIFIER_FIGHT_DAMAGE:
-    {
-        static float FIGHTDAM_FAT_MULT = 0.5f;
-        static float FIGHTDAM_MUSCLE_MULT = 1.0f;
-        fModifier = 1.0f + (GetStatValue(FAT) - BASE_FAT_LEVEL) * FIGHTDAM_FAT_MULT / (1000.0f - BASE_FAT_LEVEL);
-        fModifier +=
-            (GetStatValue(BODY_MUSCLE) - BASE_MUSCLE_LEVEL) * FIGHTDAM_MUSCLE_MULT / (1000.0f - BASE_MUSCLE_LEVEL);
-        if (fModifier > 2.0f)
-            fModifier = 2.0f;
-        break;
-    }
-    case STAT_MODIFIER_BMX_SPRINT_SPEED:
-    {
-        static float BMXSPRINT_FAT_MULT = -1.0f;
-        static float BMXSPRINT_MUSCLE_MULT = 0.5f;
-        static float BMXSPRINT_STAMINA_MULT = 0.5f;
-        static float BMXSPRINT_SKILL_MULT = 1.0f;
-        fModifier = 1.0f + (GetStatValue(FAT) - BASE_FAT_LEVEL) * BMXSPRINT_FAT_MULT / (1000.0f - BASE_FAT_LEVEL);
-        fModifier +=
-            (GetStatValue(BODY_MUSCLE) - BASE_MUSCLE_LEVEL) * BMXSPRINT_MUSCLE_MULT / (1000.0f - BASE_MUSCLE_LEVEL);
-        fModifier += (GetStatValue(STAMINA) / 1000.0f) * BMXSPRINT_STAMINA_MULT;
-        fModifier += (GetStatValue(CYCLE_SKILL) / 1000.0f) * BMXSPRINT_SKILL_MULT;
-        if (fModifier > 2.0f)
-            fModifier = 2.0f;
-        else if (fModifier < 0.25f)
-            fModifier = 0.25f;
-        break;
-    }
-    case STAT_MODIFIER_BMX_BUNNYHOP:
-    {
-        static float BMXHOP_FAT_MULT = -0.5f;
-        static float BMXHOP_SKILL_MULT = 1.0f;
-        fModifier = 1.0f + (GetStatValue(FAT) - BASE_FAT_LEVEL) * BMXHOP_FAT_MULT / (1000.0f - BASE_FAT_LEVEL);
-        fModifier += (GetStatValue(CYCLE_SKILL) / 1000.0f) * BMXHOP_SKILL_MULT;
-        if (fModifier > 2.0f)
-            fModifier = 2.0f;
-        else if (fModifier < 0.5f)
-            fModifier = 0.5f;
-        break;
-    }
-    case STAT_MODIFIER_SPRINT_ENERGY:
-    {
-        static float SPRINT_MAX_TIME = 3000.0f;
-        fModifier = (GetStatValue(STAMINA) / 1000.0f) * SPRINT_MAX_TIME + 150.0f;
-        break;
-    }
-    case STAT_MODIFIER_BREATH_UNDERWATER:
-    {
-        static float BREATH_MAX_TIME = 3000.0f;
-        fModifier =
-            ((GetStatValue(UNDERWATER_BREATH_STAMINA) + GetStatValue(STAMINA)) / 2000.0f) * BREATH_MAX_TIME + 1000.0f;
-        break;
-    }
-    case STAT_MODIFIER_MAX_HEALTH:
-        fModifier = (GetStatValue(MAX_HEALTH) / 1000.0f) * MAX_HEALTH_MULT;
-        break;
-    case STAT_MODIFIER_MAX_HEALTH_LIMIT:
-        fModifier = MAX_HEALTH_MULT;
-        break;
-    case STAT_MODIFIER_BIKE_WHEELIE_MULT:
-    {
-        static float BIKE_WHEELIE_FORCE_MULT = 0.5f;
-        fModifier = 1.0f + CMaths::Min(1.0f, GetStatValue(BIKE_SKILL) / 1000.0f) * BIKE_WHEELIE_FORCE_MULT;
-        break;
-    }
-    case STAT_MODIFIER_BIKE_BALANCE_FORCE:
-    {
-        static float BIKE_BALANCE_FORCE_MULT = 0.3f;
-        fModifier = 1.0f + CMaths::Min(1.0f, GetStatValue(BIKE_SKILL) / 1000.0f) * BIKE_BALANCE_FORCE_MULT;
-        break;
-    }
-    case STAT_MODIFIER_BIKE_BALANCE_DAMPING:
-    {
-        static float BIKE_BALANCE_DAMP_MULT = 0.25f;
-        fModifier = 1.0f + CMaths::Min(1.0f, GetStatValue(BIKE_SKILL) / 1000.0f) * BIKE_BALANCE_DAMP_MULT;
-        break;
-    }
-    case STAT_MODIFIER_CAR_INAIR_BALANCE:
-    {
-        static float INAIR_DRIVING_SKILL_MULT = 0.5f;
-        static float INAIR_FAT_MULT = 0.5f;
-        fModifier = 1.0f + (GetStatValue(DRIVING_SKILL) / 1000.0f) * INAIR_DRIVING_SKILL_MULT;
-        fModifier += (GetStatValue(FAT) - BASE_FAT_LEVEL) * INAIR_FAT_MULT / (1000.0f - BASE_FAT_LEVEL);
-        if (fModifier > 1.0f)
-            fModifier = 1.0f;
-        break;
-    }
-    case STAT_MODIFIER_TAKE_DAMAGE_MULT:
-    {
-        static float TAKE_DAMAGE_FAT_MULT = -0.5f;
-        static float TAKE_DAMAGE_MUSCLE_MULT = -0.25f;
-        fModifier += TAKE_DAMAGE_FAT_MULT * (GetStatValue(FAT) - BASE_FAT_LEVEL) / (1000.0f - BASE_FAT_LEVEL);
-        fModifier +=
-            TAKE_DAMAGE_MUSCLE_MULT * (GetStatValue(BODY_MUSCLE) - BASE_MUSCLE_LEVEL) / (1000.0f - BASE_MUSCLE_LEVEL);
-        static float TAKE_DAMAGE_MIN_MOD = 0.5f;
-        if (fModifier < TAKE_DAMAGE_MIN_MOD)
-            fModifier = TAKE_DAMAGE_MIN_MOD;
-        break;
-    }
+        case STAT_MODIFIER_CLIMB_HEIGHT:
+            if (GetStatValue(FAT) > 800.0f)
+                fModifier = 2.0f;
+            else if (GetStatValue(FAT) > 400.0f)
+                fModifier = 1.0f;
+            else
+                fModifier = 0.0f;
+            break;
+        case STAT_MODIFIER_CLIMB_SPEED:
+        {
+            static float CLIMB_FAT_MULT = -0.4f;
+            static float CLIMB_MUSCLE_MULT = 0.2f;
+            fModifier = 1.0f + CLIMB_FAT_MULT * CMaths::Max(0.0f, (GetStatValue(FAT) - BASE_FAT_LEVEL) / (1000.0f - BASE_FAT_LEVEL));
+            fModifier += (GetStatValue(BODY_MUSCLE) - BASE_MUSCLE_LEVEL) * CLIMB_MUSCLE_MULT / (1000.0f - BASE_MUSCLE_LEVEL);
+            if (fModifier < 0.7f)
+                fModifier = 0.7f;
+            break;
+        }
+        case STAT_MODIFIER_JUMP_SPEED:
+        {
+            static float JUMP_FAT_MULT = -0.2f;
+            static float JUMP_MUSCLE_MULT = -0.1f;
+            fModifier = 1.0f + JUMP_FAT_MULT * CMaths::Max(0.0f, (GetStatValue(FAT) - BASE_FAT_LEVEL) / (1000.0f - BASE_FAT_LEVEL));
+            fModifier += JUMP_MUSCLE_MULT * (GetStatValue(BODY_MUSCLE) - BASE_MUSCLE_LEVEL) / (1000.0f - BASE_MUSCLE_LEVEL);
+            if (fModifier < 0.8f)
+                fModifier = 0.8f;
+            break;
+        }
+        case STAT_MODIFIER_FIGHT_SPEED:
+        {
+            static float FIGHT_FAT_MULT = -0.2f;
+            static float FIGHT_MUSCLE_MULT = -0.1f;
+            fModifier = 1.0f + (GetStatValue(FAT) - BASE_FAT_LEVEL) * FIGHT_FAT_MULT / (1000.0f - BASE_FAT_LEVEL);
+            fModifier += (GetStatValue(BODY_MUSCLE) - BASE_MUSCLE_LEVEL) * FIGHT_MUSCLE_MULT / (1000.0f - BASE_MUSCLE_LEVEL);
+            if (fModifier < 0.8f)
+                fModifier = 0.8f;
+            // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #3818).
+            // libGTASA puts every epilogue on 3042:2, a one-tab `return fModifier;`, so the original
+            // returns once; `break;` here is 46 bytes off from +10b (this case's tail lands after the next case's code)
+            return fModifier;
+        }
+        case STAT_MODIFIER_FIGHT_DAMAGE:
+        {
+            static float FIGHTDAM_FAT_MULT = 0.5f;
+            static float FIGHTDAM_MUSCLE_MULT = 1.0f;
+            fModifier = 1.0f + (GetStatValue(FAT) - BASE_FAT_LEVEL) * FIGHTDAM_FAT_MULT / (1000.0f - BASE_FAT_LEVEL);
+            fModifier += (GetStatValue(BODY_MUSCLE) - BASE_MUSCLE_LEVEL) * FIGHTDAM_MUSCLE_MULT / (1000.0f - BASE_MUSCLE_LEVEL);
+            if (fModifier > 2.0f)
+                fModifier = 2.0f;
+            break;
+        }
+        case STAT_MODIFIER_BMX_SPRINT_SPEED:
+        {
+            static float BMXSPRINT_FAT_MULT = -1.0f;
+            static float BMXSPRINT_MUSCLE_MULT = 0.5f;
+            static float BMXSPRINT_STAMINA_MULT = 0.5f;
+            static float BMXSPRINT_SKILL_MULT = 1.0f;
+            fModifier = 1.0f + (GetStatValue(FAT) - BASE_FAT_LEVEL) * BMXSPRINT_FAT_MULT / (1000.0f - BASE_FAT_LEVEL);
+            fModifier += (GetStatValue(BODY_MUSCLE) - BASE_MUSCLE_LEVEL) * BMXSPRINT_MUSCLE_MULT / (1000.0f - BASE_MUSCLE_LEVEL);
+            fModifier += (GetStatValue(STAMINA) / 1000.0f) * BMXSPRINT_STAMINA_MULT;
+            fModifier += (GetStatValue(CYCLE_SKILL) / 1000.0f) * BMXSPRINT_SKILL_MULT;
+            if (fModifier > 2.0f)
+                fModifier = 2.0f;
+            else if (fModifier < 0.25f)
+                fModifier = 0.25f;
+            break;
+        }
+        case STAT_MODIFIER_BMX_BUNNYHOP:
+        {
+            static float BMXHOP_FAT_MULT = -0.5f;
+            static float BMXHOP_SKILL_MULT = 1.0f;
+            fModifier = 1.0f + (GetStatValue(FAT) - BASE_FAT_LEVEL) * BMXHOP_FAT_MULT / (1000.0f - BASE_FAT_LEVEL);
+            fModifier += (GetStatValue(CYCLE_SKILL) / 1000.0f) * BMXHOP_SKILL_MULT;
+            if (fModifier > 2.0f)
+                fModifier = 2.0f;
+            else if (fModifier < 0.5f)
+                fModifier = 0.5f;
+            break;
+        }
+        case STAT_MODIFIER_SPRINT_ENERGY:
+        {
+            static float SPRINT_MAX_TIME = 3000.0f;
+            fModifier = (GetStatValue(STAMINA) / 1000.0f) * SPRINT_MAX_TIME + 150.0f;
+            break;
+        }
+        case STAT_MODIFIER_BREATH_UNDERWATER:
+        {
+            static float BREATH_MAX_TIME = 3000.0f;
+            fModifier = ((GetStatValue(UNDERWATER_BREATH_STAMINA) + GetStatValue(STAMINA)) / 2000.0f) * BREATH_MAX_TIME + 1000.0f;
+            break;
+        }
+        case STAT_MODIFIER_MAX_HEALTH:
+            fModifier = (GetStatValue(MAX_HEALTH) / 1000.0f) * MAX_HEALTH_MULT;
+            break;
+        case STAT_MODIFIER_MAX_HEALTH_LIMIT:
+            fModifier = MAX_HEALTH_MULT;
+            break;
+        case STAT_MODIFIER_BIKE_WHEELIE_MULT:
+        {
+            static float BIKE_WHEELIE_FORCE_MULT = 0.5f;
+            fModifier = 1.0f + CMaths::Min(1.0f, GetStatValue(BIKE_SKILL) / 1000.0f) * BIKE_WHEELIE_FORCE_MULT;
+            break;
+        }
+        case STAT_MODIFIER_BIKE_BALANCE_FORCE:
+        {
+            static float BIKE_BALANCE_FORCE_MULT = 0.3f;
+            fModifier = 1.0f + CMaths::Min(1.0f, GetStatValue(BIKE_SKILL) / 1000.0f) * BIKE_BALANCE_FORCE_MULT;
+            break;
+        }
+        case STAT_MODIFIER_BIKE_BALANCE_DAMPING:
+        {
+            static float BIKE_BALANCE_DAMP_MULT = 0.25f;
+            fModifier = 1.0f + CMaths::Min(1.0f, GetStatValue(BIKE_SKILL) / 1000.0f) * BIKE_BALANCE_DAMP_MULT;
+            break;
+        }
+        case STAT_MODIFIER_CAR_INAIR_BALANCE:
+        {
+            static float INAIR_DRIVING_SKILL_MULT = 0.5f;
+            static float INAIR_FAT_MULT = 0.5f;
+            fModifier = 1.0f + (GetStatValue(DRIVING_SKILL) / 1000.0f) * INAIR_DRIVING_SKILL_MULT;
+            fModifier += (GetStatValue(FAT) - BASE_FAT_LEVEL) * INAIR_FAT_MULT / (1000.0f - BASE_FAT_LEVEL);
+            if (fModifier > 1.0f)
+                fModifier = 1.0f;
+            break;
+        }
+        case STAT_MODIFIER_TAKE_DAMAGE_MULT:
+        {
+            static float TAKE_DAMAGE_FAT_MULT = -0.5f;
+            static float TAKE_DAMAGE_MUSCLE_MULT = -0.25f;
+            fModifier += TAKE_DAMAGE_FAT_MULT * (GetStatValue(FAT) - BASE_FAT_LEVEL) / (1000.0f - BASE_FAT_LEVEL);
+            fModifier += TAKE_DAMAGE_MUSCLE_MULT * (GetStatValue(BODY_MUSCLE) - BASE_MUSCLE_LEVEL) / (1000.0f - BASE_MUSCLE_LEVEL);
+            static float TAKE_DAMAGE_MIN_MOD = 0.5f;
+            if (fModifier < TAKE_DAMAGE_MIN_MOD)
+                fModifier = TAKE_DAMAGE_MIN_MOD;
+            break;
+        }
     }
 
     return fModifier;

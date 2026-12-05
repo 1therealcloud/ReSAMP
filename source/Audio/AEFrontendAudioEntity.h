@@ -1,10 +1,10 @@
 // Partial: declarations are added as decompiled units need them.
 #pragma once
 
+#include "../Core/dma.h"
 #include "AEAudioEntity.h"
 #include "AEBasicDefinitions.h"
 #include "AETwinLoopSoundManager.h"
-#include "../Core/dma.h"
 
 class CAESound;
 
@@ -20,9 +20,10 @@ class CAEFrontendAudioEntity : public CAEAudioEntity
     UInt32 m_LastBulletPassEventFrame;
     UInt32 m_nResprayStartTimeMs;
     UInt32 m_nLastFrontendTimerCountTimeMs;
-    CAESound *m_pWakeupAmplifierSound;
+    CAESound* m_pWakeupAmplifierSound;
     CAETwinLoopSoundEntity m_RadioTuneSound;
     CAETwinLoopSoundEntity m_RadioTuneSoundInPause;
+
 public:
     CAEFrontendAudioEntity() {}
     ~CAEFrontendAudioEntity() {}
@@ -31,6 +32,6 @@ public:
     void Reset();
     Bool8 IsLoadingTuneActive();
     void AddAudioEvent(tAudioEvent AudioEvent, float fVolumeOffsetdB, float fFrequencyScaling);
-    virtual void UpdateParameters(CAESound *pSound, Int16 PlayTime);
+    virtual void UpdateParameters(CAESound* pSound, Int16 PlayTime);
     Bool8 IsRadioTuneSoundActive();
 };

@@ -20,7 +20,7 @@ void ProcessPedPoses();
 DWORD GetDrunkLevel();
 void SetDrunkLevel(DWORD dwLevel);
 // per frame while spawned: decays the level, drives the engine's drunkenness and drunk steering
-void ProcessDrunk(CPed *pPed);
+void ProcessDrunk(CPed* pPed);
 
 // weapon skill stats 0..10 (pistol .. sniper), as SetPlayerSkillLevel; the local ped's go to CStats, remote
 // player peds keep their own (sa-mp's per player skill swap), read back by CPed::GetWeaponSkill

@@ -1,9 +1,8 @@
 #include "VideoPoker.h"
-#include "../ScriptDraw.h"
+
 #include "../../Audio/AudioEngine.h"
 #include "../../Collision/ColModel.h"
 #include "../../Control/commands.h"
-#include "../ScriptState.h"
 #include "../../Core/Camera.h"
 #include "../../Core/General.h"
 #include "../../Core/Pad.h"
@@ -16,6 +15,8 @@
 #include "../../Peds/PlayerPed.h"
 #include "../../Task/TaskGoTo.h"
 #include "../../Text/messages.h"
+#include "../ScriptDraw.h"
+#include "../ScriptState.h"
 
 #define VIDPOK_AUDIO_SLOT (4 - 1)
 #define VIDPOK_AUDIO 1800
@@ -34,7 +35,7 @@
 
 // script globals, shared by every machine as in main.scm
 // $8867, the machine being played
-static CVideoPoker *pActiveMachine;
+static CVideoPoker* pActiveMachine;
 // $8826, coins bet
 static int32 BetCoins;
 // $8844, the selected hold button, 5 the deal button. In the bet stage 0 is bet and 1 deal
@@ -77,16 +78,14 @@ static const float TableColumnX[5] = {239.0f, 286.0f, 330.0f, 378.0f, 450.0f};
 static const float HighlightX[5] = {222.0f, 269.0f, 314.0f, 360.0f, 421.0f};
 static const float HighlightWidth[5] = {49.0f, 46.0f, 48.0f, 46.0f, 72.0f};
 static const float TableLines[9][4] = {
-    {384.0f, 131.0f, 2.0f, 152.0f}, {458.0f, 131.0f, 2.0f, 154.0f}, {267.0f, 207.0f, 382.0f, 2.0f},
-    {77.0f, 131.0f, 2.0f, 152.0f},  {267.0f, 54.0f, 383.0f, 2.0f},  {199.0f, 131.0f, 2.0f, 152.0f},
-    {246.0f, 131.0f, 2.0f, 152.0f}, {292.0f, 131.0f, 2.0f, 153.0f}, {338.0f, 131.0f, 2.0f, 153.0f},
+    {384.0f, 131.0f, 2.0f, 152.0f}, {458.0f, 131.0f, 2.0f, 154.0f}, {267.0f, 207.0f, 382.0f, 2.0f}, {77.0f, 131.0f, 2.0f, 152.0f},  {267.0f, 54.0f, 383.0f, 2.0f},
+    {199.0f, 131.0f, 2.0f, 152.0f}, {246.0f, 131.0f, 2.0f, 152.0f}, {292.0f, 131.0f, 2.0f, 153.0f}, {338.0f, 131.0f, 2.0f, 153.0f},
 };
 
 // pays per coin for each hand, royal flush first, by coins bet
 static const int32 PayTable[9][5] = {
-    {250, 500, 750, 1000, 4000}, {50, 100, 150, 200, 250}, {25, 50, 75, 100, 125},
-    {9, 18, 27, 36, 45},         {6, 12, 18, 24, 30},      {4, 8, 12, 16, 20},
-    {3, 6, 9, 12, 15},           {2, 4, 6, 8, 10},         {1, 2, 3, 4, 5},
+    {250, 500, 750, 1000, 4000}, {50, 100, 150, 200, 250}, {25, 50, 75, 100, 125}, {9, 18, 27, 36, 45}, {6, 12, 18, 24, 30},
+    {4, 8, 12, 16, 20},          {3, 6, 9, 12, 15},        {2, 4, 6, 8, 10},       {1, 2, 3, 4, 5},
 };
 
 // the six text styles of the script's style gosubs
@@ -100,15 +99,14 @@ struct VidpokTextStyle
     uint8 er, eg, eb;
 };
 static const VidpokTextStyle TextStyles[6] = {
-    {0.82f, 3.02f, 128, 0, 0, 1, true, 1, 200, 200, 0},  {0.52f, 2.39f, 128, 0, 0, 1, false, 1, 200, 200, 0},
-    {0.36f, 1.53f, 200, 200, 0, 1, false, 1, 0, 0, 0},   {0.36f, 1.72f, 200, 200, 0, 1, false, 1, 0, 0, 0},
-    {0.42f, 1.6f, 200, 200, 0, 1, false, 1, 0, 0, 0},    {0.44f, 1.35f, 200, 200, 0, 1, true, 1, 0, 0, 0},
+    {0.82f, 3.02f, 128, 0, 0, 1, true, 1, 200, 200, 0}, {0.52f, 2.39f, 128, 0, 0, 1, false, 1, 200, 200, 0}, {0.36f, 1.53f, 200, 200, 0, 1, false, 1, 0, 0, 0},
+    {0.36f, 1.72f, 200, 200, 0, 1, false, 1, 0, 0, 0},  {0.42f, 1.6f, 200, 200, 0, 1, false, 1, 0, 0, 0},    {0.44f, 1.35f, 200, 200, 0, 1, true, 1, 0, 0, 0},
 };
 
-static intro_text_line &SetTextStyle(int Style)
+static intro_text_line& SetTextStyle(int Style)
 {
-    const VidpokTextStyle &s = TextStyles[Style];
-    intro_text_line &Line = CScriptDraw::TextStyle();
+    const VidpokTextStyle& s = TextStyles[Style];
+    intro_text_line& Line = CScriptDraw::TextStyle();
     Line.ScriptTextXScale = s.XScale;
     Line.ScriptTextYScale = s.YScale;
     Line.ScriptTextColor = CRGBA(s.r, s.g, s.b, 255);
@@ -125,16 +123,28 @@ static intro_text_line &SetTextStyle(int Style)
 // is_button_pressed 0: GetPadState and not just out of the frontend
 static bool IsButtonPressed(int Button)
 {
-    CPad *pPad = CPad::GetPad(0);
+    CPad* pPad = CPad::GetPad(0);
     int32 State = 0;
     switch (Button)
     {
-    case 8: State = pPad->GetDPadUp(); break;
-    case 9: State = pPad->GetDPadDown(); break;
-    case 10: State = pPad->GetDPadLeft(); break;
-    case 11: State = pPad->GetDPadRight(); break;
-    case 15: State = pPad->GetButtonTriangle(); break;
-    case 16: State = pPad->GetButtonCross(); break;
+        case 8:
+            State = pPad->GetDPadUp();
+            break;
+        case 9:
+            State = pPad->GetDPadDown();
+            break;
+        case 10:
+            State = pPad->GetDPadLeft();
+            break;
+        case 11:
+            State = pPad->GetDPadRight();
+            break;
+        case 15:
+            State = pPad->GetButtonTriangle();
+            break;
+        case 16:
+            State = pPad->GetButtonCross();
+            break;
     }
     return State && !pPad->JustOutOfFrontEnd;
 }
@@ -241,14 +251,12 @@ void CVideoPoker::Register()
     CBrains::RegisterObjectBrain("CJ_SLOT_BANK", Create, 4.0f);
 }
 
-CObjectBrain *CVideoPoker::Create(CObject *pObject)
+CObjectBrain* CVideoPoker::Create(CObject* pObject)
 {
     return new CVideoPoker(pObject);
 }
 
-CVideoPoker::CVideoPoker(CObject *pObject)
-    : CObjectBrain(pObject), m_Stage(STAGE_INIT), m_Step(0), m_CoinValue(0), m_bQuit(false),
-      m_Payout(0), m_Timer(0), m_bStarted(false)
+CVideoPoker::CVideoPoker(CObject* pObject) : CObjectBrain(pObject), m_Stage(STAGE_INIT), m_Step(0), m_CoinValue(0), m_bQuit(false), m_Payout(0), m_Timer(0), m_bStarted(false)
 {
     // the coin, rolled once from the player's money
     if (CWorld::Players[0].PlayerState == CPlayerInfo::PLAYERSTATE_PLAYING)
@@ -283,19 +291,18 @@ CVideoPoker::~CVideoPoker()
     }
 }
 
-static bool IsCharOnFootInBox(CPed *pPed, const CVector &Pos, float rx, float ry, float rz)
+static bool IsCharOnFootInBox(CPed* pPed, const CVector& Pos, float rx, float ry, float rz)
 {
-    const CVector &CharPos = pPed->GetPosition();
+    const CVector& CharPos = pPed->GetPosition();
     if (pPed->m_nPedFlags.bInVehicle)
         return false;
-    return CharPos.x >= Pos.x - rx && CharPos.x <= Pos.x + rx && CharPos.y >= Pos.y - ry &&
-           CharPos.y <= Pos.y + ry && CharPos.z >= Pos.z - rz && CharPos.z <= Pos.z + rz;
+    return CharPos.x >= Pos.x - rx && CharPos.x <= Pos.x + rx && CharPos.y >= Pos.y - ry && CharPos.y <= Pos.y + ry && CharPos.z >= Pos.z - rz && CharPos.z <= Pos.z + rz;
 }
 
-bool CVideoPoker::IsPlayerAtMachine(CPed *pPlayerPed)
+bool CVideoPoker::IsPlayerAtMachine(CPed* pPlayerPed)
 {
     // a bank of machines has five seats
-    const CBox &Box = CModelInfo::GetColModel(m_pObject->GetModelIndex()).GetBoundBox();
+    const CBox& Box = CModelInfo::GetColModel(m_pObject->GetModelIndex()).GetBoundBox();
     if (Box.m_vecMax.x - Box.m_vecMin.x > 4.0f)
     {
         static const float Seats[5] = {0.0f, -0.838f, -1.676f, 0.838f, 1.676f};
@@ -311,18 +318,17 @@ bool CVideoPoker::IsPlayerAtMachine(CPed *pPlayerPed)
 
 bool CVideoPoker::Process()
 {
-    CPlayerInfo &Player = CWorld::Players[0];
-    CPed *pPlayerPed = Player.pPed;
+    CPlayerInfo& Player = CWorld::Players[0];
+    CPed* pPlayerPed = Player.pPed;
     m_Timer += CTimer::GetTimeElapsedInMillisecondsNonClipped();
 
     if (pActiveMachine == NULL)
     {
         // the script terminates here; the native brain waits instead, as it would be restarted at once
-        const CVector &CharPos = pPlayerPed ? pPlayerPed->GetPosition() : CVector(0.0f, 0.0f, 0.0f);
-        const CVector &ObjPos = m_pObject->GetPosition();
-        if (Player.PlayerState != CPlayerInfo::PLAYERSTATE_PLAYING || pPlayerPed == NULL ||
-            pPlayerPed->m_nPedFlags.bInVehicle || CharPos.x < ObjPos.x - 5.0f || CharPos.x > ObjPos.x + 5.0f ||
-            CharPos.y < ObjPos.y - 5.0f || CharPos.y > ObjPos.y + 5.0f)
+        const CVector& CharPos = pPlayerPed ? pPlayerPed->GetPosition() : CVector(0.0f, 0.0f, 0.0f);
+        const CVector& ObjPos = m_pObject->GetPosition();
+        if (Player.PlayerState != CPlayerInfo::PLAYERSTATE_PLAYING || pPlayerPed == NULL || pPlayerPed->m_nPedFlags.bInVehicle || CharPos.x < ObjPos.x - 5.0f ||
+            CharPos.x > ObjPos.x + 5.0f || CharPos.y < ObjPos.y - 5.0f || CharPos.y > ObjPos.y + 5.0f)
             return true;
 
         if (IsPlayerAtMachine(pPlayerPed))
@@ -400,7 +406,7 @@ void CVideoPoker::Quit()
 
 void CVideoPoker::ProcessInit()
 {
-    CPed *pPlayerPed = CWorld::Players[0].pPed;
+    CPed* pPlayerPed = CWorld::Players[0].pPed;
 
     if (m_Step == 0)
     {
@@ -408,8 +414,7 @@ void CVideoPoker::ProcessInit()
         const float fHeading = GetHeading();
         CWorld::Players[0].MakePlayerSafe(true, 10.0f);
         GivePedTask(pPlayerPed,
-                    new CTaskSimpleAchieveHeading(DEGTORAD(fHeading), CTaskSimpleAchieveHeading::ms_fHeadingChangeRateFrac,
-                                                  CTaskSimpleAchieveHeading::ms_fHeadingTolerance),
+                    new CTaskSimpleAchieveHeading(DEGTORAD(fHeading), CTaskSimpleAchieveHeading::ms_fHeadingChangeRateFrac, CTaskSimpleAchieveHeading::ms_fHeadingTolerance),
                     COMMAND_TASK_ACHIEVE_HEADING);
         CScriptState::bDisplayHud = FALSE;
         m_Step++;
@@ -426,12 +431,10 @@ void CVideoPoker::ProcessInit()
     }
     if (m_Step == 3)
     {
-        static const char *const SpriteNames[] = {
-            "CD1C", "CD2C", "CD3C", "CD4C", "CD5C", "CD6C", "CD7C", "CD8C", "CD9C", "CD10C", "CD11C", "CD12C", "CD13C",
-            "CD1D", "CD2D", "CD3D", "CD4D", "CD5D", "CD6D", "CD7D", "CD8D", "CD9D", "CD10D", "CD11D", "CD12D", "CD13D",
-            "CD1S", "CD2S", "CD3S", "CD4S", "CD5S", "CD6S", "CD7S", "CD8S", "CD9S", "CD10S", "CD11S", "CD12S", "CD13S",
-            "CD1H", "CD2H", "CD3H", "CD4H", "CD5H", "CD6H", "CD7H", "CD8H", "CD9H", "CD10H", "CD11H", "CD12H", "CD13H",
-            "CDBACK", "ADDCOIN"};
+        static const char* const SpriteNames[] = {"CD1C", "CD2C", "CD3C", "CD4C", "CD5C", "CD6C", "CD7C",  "CD8C",  "CD9C",  "CD10C", "CD11C",  "CD12C",  "CD13C", "CD1D",
+                                                  "CD2D", "CD3D", "CD4D", "CD5D", "CD6D", "CD7D", "CD8D",  "CD9D",  "CD10D", "CD11D", "CD12D",  "CD13D",  "CD1S",  "CD2S",
+                                                  "CD3S", "CD4S", "CD5S", "CD6S", "CD7S", "CD8S", "CD9S",  "CD10S", "CD11S", "CD12S", "CD13S",  "CD1H",   "CD2H",  "CD3H",
+                                                  "CD4H", "CD5H", "CD6H", "CD7H", "CD8H", "CD9H", "CD10H", "CD11H", "CD12H", "CD13H", "CDBACK", "ADDCOIN"};
         CScriptState::UseTextCommands = 2;
         CScriptDraw::LoadTextureDictionary("LD_POKE");
         for (int i = 0; i < (int)(sizeof(SpriteNames) / sizeof(SpriteNames[0])); i++)
@@ -828,8 +831,7 @@ void CVideoPoker::ProcessEvaluate()
 
         if (Suits[0] == Suits[1] && Suits[1] == Suits[2] && Suits[2] == Suits[3] && Suits[3] == Suits[4])
             bFlush = true;
-        if (Ranks[0] + 1 == Ranks[1] && Ranks[1] + 1 == Ranks[2] && Ranks[2] + 1 == Ranks[3] &&
-            Ranks[3] + 1 == Ranks[4])
+        if (Ranks[0] + 1 == Ranks[1] && Ranks[1] + 1 == Ranks[2] && Ranks[2] + 1 == Ranks[3] && Ranks[3] + 1 == Ranks[4])
         {
             bStraight = true;
             if (bFlush)
@@ -950,7 +952,7 @@ void CVideoPoker::ProcessPayout()
 }
 
 // draw_rect pairs and the label of the hold, bet and deal buttons by their look
-static void DrawButton(float x, float y, float Width, float Height, int32 Look, const char *pKey)
+static void DrawButton(float x, float y, float Width, float Height, int32 Look, const char* pKey)
 {
     const CRGBA Black(0, 0, 0, 255);
     const CRGBA FlashColour(255, Flash, 0, 255);
@@ -961,17 +963,44 @@ static void DrawButton(float x, float y, float Width, float Height, int32 Look, 
     bool bFaintEdge = false;
     switch (Look)
     {
-    case 0: Border = CRGBA(0, 0, 0, 128); Fill = Grey; Text = Grey; bFaintEdge = true; break;
-    case 1: Border = CRGBA(255, Flash, 0, 128); Fill = Grey; Text = Grey; bFaintEdge = true; break;
-    case 2: Border = Black; Fill = Green; Text = CRGBA(0, 255, 0, 255); break;
-    case 3: Border = FlashColour; Fill = Green; Text = CRGBA(200, Flash, 0, 255); break;
-    case 4: Border = Black; Fill = Red; Text = CRGBA(255, 0, 0, 255); break;
-    case 5: Border = FlashColour; Fill = Red; Text = CRGBA(200, Flash, 0, 255); break;
-    default: return;
+        case 0:
+            Border = CRGBA(0, 0, 0, 128);
+            Fill = Grey;
+            Text = Grey;
+            bFaintEdge = true;
+            break;
+        case 1:
+            Border = CRGBA(255, Flash, 0, 128);
+            Fill = Grey;
+            Text = Grey;
+            bFaintEdge = true;
+            break;
+        case 2:
+            Border = Black;
+            Fill = Green;
+            Text = CRGBA(0, 255, 0, 255);
+            break;
+        case 3:
+            Border = FlashColour;
+            Fill = Green;
+            Text = CRGBA(200, Flash, 0, 255);
+            break;
+        case 4:
+            Border = Black;
+            Fill = Red;
+            Text = CRGBA(255, 0, 0, 255);
+            break;
+        case 5:
+            Border = FlashColour;
+            Fill = Red;
+            Text = CRGBA(200, Flash, 0, 255);
+            break;
+        default:
+            return;
     }
     CScriptDraw::Rect(x, y, Width + ButtonBorder, Height + ButtonBorder, Border);
     CScriptDraw::Rect(x, y, Width, Height, Fill);
-    intro_text_line &Line = SetTextStyle(5);
+    intro_text_line& Line = SetTextStyle(5);
     Line.ScriptTextColor = Text;
     if (bFaintEdge)
     {
@@ -1011,7 +1040,7 @@ void CVideoPoker::Draw()
     CScriptDraw::Sprite(TVCORN_SPRITE, 480.0f, 336.0f, -320.0f, -224.0f, Tint);
     CScriptDraw::Sprite(TVCORN_SPRITE, 160.0f, 336.0f, 320.0f, -224.0f, Tint);
 
-    intro_text_line *pLine = &SetTextStyle(1);
+    intro_text_line* pLine = &SetTextStyle(1);
     pLine->ScriptTextRightJustify = false;
     pLine->ScriptTextCentre = true;
     CScriptDraw::Text(529.0f, 57.0f, "VP02");
@@ -1053,8 +1082,7 @@ void CVideoPoker::Draw()
         if (HandRank != 0)
         {
             if (BetCoins >= 1 && BetCoins <= 5)
-                CScriptDraw::Rect(HighlightX[BetCoins - 1], TableRowY[10 - HandRank] + 9.0f,
-                                  HighlightWidth[BetCoins - 1], 18.0f, CRGBA(255, Flash, 0, 255));
+                CScriptDraw::Rect(HighlightX[BetCoins - 1], TableRowY[10 - HandRank] + 9.0f, HighlightWidth[BetCoins - 1], 18.0f, CRGBA(255, Flash, 0, 255));
         }
         else
             m_Payout = 0;
@@ -1065,7 +1093,7 @@ void CVideoPoker::Draw()
     }
 
     // the paytable: hand names, the coins header and the pays
-    static const char *const HandKeys[9] = {"VP06", "VP07", "VP08", "VP09", "VP10", "VP11", "VP12", "VP13", "VP14"};
+    static const char* const HandKeys[9] = {"VP06", "VP07", "VP08", "VP09", "VP10", "VP11", "VP12", "VP13", "VP14"};
     for (int Row = 0; Row < 9; Row++)
     {
         SetTextStyle(2);
@@ -1088,14 +1116,12 @@ void CVideoPoker::Draw()
     }
 
     for (int i = 0; i < 9; i++)
-        CScriptDraw::Rect(TableLines[i][0], TableLines[i][1], TableLines[i][2], TableLines[i][3],
-                          CRGBA(200, 200, 0, 255));
+        CScriptDraw::Rect(TableLines[i][0], TableLines[i][1], TableLines[i][2], TableLines[i][3], CRGBA(200, 200, 0, 255));
 
     const CRGBA CardTint(128, 128, 128, 255);
     for (int i = 0; i < NUM_CARDS; i++)
     {
-        CScriptDraw::Sprite(Cards[i] == 0 ? CARD_BACK_SPRITE : Cards[i], CardX[i], CardY, CardWidth, CardHeight,
-                            CardTint);
+        CScriptDraw::Sprite(Cards[i] == 0 ? CARD_BACK_SPRITE : Cards[i], CardX[i], CardY, CardWidth, CardHeight, CardTint);
         DrawButton(CardX[i], CardY + HoldOffsetY, HoldWidth, HoldHeight, HoldButton[i], "VP19");
     }
     DrawButton(BetX, BetY, BetWidth, BetHeight, BetButton, "VP20");

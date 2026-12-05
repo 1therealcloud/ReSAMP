@@ -1,16 +1,17 @@
 #include "ObjectData.h"
-#include "Object.h"
+
 #include "../Collision/ColModel.h"
 #include "../ModelInfo/BaseModelInfo.h"
 #include "../ModelInfo/ModelInfo.h"
+#include "Object.h"
 
 CObjectInfo CObjectData::ms_aObjectInfo[NUM_OBJECT_INFOS];
 
-void CObjectData::SetObjectData(int32 nModelIndex, CObject &obj)
+void CObjectData::SetObjectData(int32 nModelIndex, CObject& obj)
 {
     if (CModelInfo::GetModelInfo(nModelIndex)->IsDynamic())
     {
-        CObjectInfo &info = ms_aObjectInfo[CModelInfo::GetModelInfo(nModelIndex)->GetDynamicIndex()];
+        CObjectInfo& info = ms_aObjectInfo[CModelInfo::GetModelInfo(nModelIndex)->GetDynamicIndex()];
         obj.m_pObjectInfo = &info;
 
         obj.SetMass(info.m_fMass);
@@ -59,7 +60,7 @@ void CObjectData::SetObjectData(int32 nModelIndex, CObject &obj)
     else
     {
         obj.m_pObjectInfo = &ms_aObjectInfo[0];
-        obj.m_fMass = OBJECT_INFINITE_MASS;  // not SetMass: the original inlines no SetMass here (its DWARF)
+        obj.m_fMass = OBJECT_INFINITE_MASS; // not SetMass: the original inlines no SetMass here (its DWARF)
         obj.SetTurnMass(OBJECT_INFINITE_MASS);
         obj.m_nPhysicalFlags.bInfiniteMass = true;
         obj.m_nPhysicalFlags.bInfiniteMassFixed = true;

@@ -25,7 +25,7 @@ public:
     void Draw(bool bFullMap = false);
 
 private:
-    GANG_ZONE *m_pGangZone[MAX_GANG_ZONES];
+    GANG_ZONE* m_pGangZone[MAX_GANG_ZONES];
     bool m_bSlotState[MAX_GANG_ZONES];
 };
 

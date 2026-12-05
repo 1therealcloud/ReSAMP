@@ -2,10 +2,11 @@
 #include "fontrender.h"
 
 #include <immdev.h>
+#include <strsafe.h>
+
 #include <assert.h>
 #include <stdlib.h>
 #include <wctype.h>
-#include <strsafe.h>
 
 // imm32 and version are linked directly instead of dxut's GetProcAddress dummies
 #pragma comment(lib, "imm32.lib")
@@ -41,8 +42,8 @@
 
 // traditional chinese ime reading string api, loaded from the current ime module
 static HINSTANCE s_hDllIme;
-static UINT(WINAPI *_GetReadingString)(HIMC, UINT, LPWSTR, PINT, BOOL *, PUINT);
-static BOOL(WINAPI *_ShowReadingWindow)(HIMC, BOOL);
+static UINT(WINAPI* _GetReadingString)(HIMC, UINT, LPWSTR, PINT, BOOL*, PUINT);
+static BOOL(WINAPI* _ShowReadingWindow)(HIMC, BOOL);
 static bool s_bImeInitialized;
 
 HKL CDXUTIMEEditBox::s_hklCurrent;
@@ -70,7 +71,7 @@ CGrowableArray<CDXUTIMEEditBox::CInputLocale> CDXUTIMEEditBox::s_Locale;
 
 DWORD g_inputImeActivityTick;
 
-CDXUTIMEEditBox::CDXUTIMEEditBox(CDXUTDialog *pDialog)
+CDXUTIMEEditBox::CDXUTIMEEditBox(CDXUTDialog* pDialog)
 {
     CDXUTIMEEditBox::Initialize();
 
@@ -183,20 +184,16 @@ DWORD CDXUTIMEEditBox::GetImeId(UINT uIndex)
             {
                 if (VerQueryValueA(lpVerBuffer, "\\", &lpVerData, &cbVerData))
                 {
-                    DWORD dwVer = ((VS_FIXEDFILEINFO *)lpVerData)->dwFileVersionMS;
+                    DWORD dwVer = ((VS_FIXEDFILEINFO*)lpVerData)->dwFileVersionMS;
                     dwVer = (dwVer & 0x00ff0000) << 8 | (dwVer & 0x000000ff) << 16;
                     if (_GetReadingString ||
                         (GetLanguage() == LANG_CHT &&
-                         (dwVer == MAKEIMEVERSION(4, 2) || dwVer == MAKEIMEVERSION(4, 3) ||
-                          dwVer == MAKEIMEVERSION(4, 4) || dwVer == MAKEIMEVERSION(5, 0) ||
-                          dwVer == MAKEIMEVERSION(5, 1) || dwVer == MAKEIMEVERSION(5, 2) ||
-                          dwVer == MAKEIMEVERSION(6, 0))) ||
-                        (GetLanguage() == LANG_CHS && (dwVer == MAKEIMEVERSION(4, 1) ||
-                                                       dwVer == MAKEIMEVERSION(4, 2) ||
-                                                       dwVer == MAKEIMEVERSION(5, 3))))
+                         (dwVer == MAKEIMEVERSION(4, 2) || dwVer == MAKEIMEVERSION(4, 3) || dwVer == MAKEIMEVERSION(4, 4) || dwVer == MAKEIMEVERSION(5, 0) ||
+                          dwVer == MAKEIMEVERSION(5, 1) || dwVer == MAKEIMEVERSION(5, 2) || dwVer == MAKEIMEVERSION(6, 0))) ||
+                        (GetLanguage() == LANG_CHS && (dwVer == MAKEIMEVERSION(4, 1) || dwVer == MAKEIMEVERSION(4, 2) || dwVer == MAKEIMEVERSION(5, 3))))
                     {
                         dwID[0] = dwVer | GetLanguage();
-                        dwID[1] = ((VS_FIXEDFILEINFO *)lpVerData)->dwFileVersionLS;
+                        dwID[1] = ((VS_FIXEDFILEINFO*)lpVerData)->dwFileVersionLS;
                     }
                 }
             }
@@ -217,32 +214,32 @@ void CDXUTIMEEditBox::CheckInputLocale()
     hklPrev = s_hklCurrent;
     switch (GetPrimaryLanguage())
     {
-    case LANG_CHINESE:
-        s_bVerticalCand = true;
-        switch (GetSubLanguage())
-        {
-        case SUBLANG_CHINESE_SIMPLIFIED:
-            s_wszCurrIndicator = s_aszIndicator[INDICATOR_CHS];
-            s_bVerticalCand = GetImeId() == 0;
+        case LANG_CHINESE:
+            s_bVerticalCand = true;
+            switch (GetSubLanguage())
+            {
+                case SUBLANG_CHINESE_SIMPLIFIED:
+                    s_wszCurrIndicator = s_aszIndicator[INDICATOR_CHS];
+                    s_bVerticalCand = GetImeId() == 0;
+                    break;
+                case SUBLANG_CHINESE_TRADITIONAL:
+                    s_wszCurrIndicator = s_aszIndicator[INDICATOR_CHT];
+                    break;
+                default:
+                    s_wszCurrIndicator = s_aszIndicator[INDICATOR_NON_IME];
+                    break;
+            }
             break;
-        case SUBLANG_CHINESE_TRADITIONAL:
-            s_wszCurrIndicator = s_aszIndicator[INDICATOR_CHT];
+        case LANG_KOREAN:
+            s_wszCurrIndicator = s_aszIndicator[INDICATOR_KOREAN];
+            s_bVerticalCand = false;
+            break;
+        case LANG_JAPANESE:
+            s_wszCurrIndicator = s_aszIndicator[INDICATOR_JAPANESE];
+            s_bVerticalCand = true;
             break;
         default:
             s_wszCurrIndicator = s_aszIndicator[INDICATOR_NON_IME];
-            break;
-        }
-        break;
-    case LANG_KOREAN:
-        s_wszCurrIndicator = s_aszIndicator[INDICATOR_KOREAN];
-        s_bVerticalCand = false;
-        break;
-    case LANG_JAPANESE:
-        s_wszCurrIndicator = s_aszIndicator[INDICATOR_JAPANESE];
-        s_bVerticalCand = true;
-        break;
-    default:
-        s_wszCurrIndicator = s_aszIndicator[INDICATOR_NON_IME];
     }
 
     // non ime: the language abbreviation
@@ -300,9 +297,8 @@ void CDXUTIMEEditBox::SetupImeApi()
     s_hDllIme = LoadLibraryA(szImeFile);
     if (!s_hDllIme)
         return;
-    _GetReadingString =
-        (UINT(WINAPI *)(HIMC, UINT, LPWSTR, PINT, BOOL *, PUINT))(GetProcAddress(s_hDllIme, "GetReadingString"));
-    _ShowReadingWindow = (BOOL(WINAPI *)(HIMC, BOOL))(GetProcAddress(s_hDllIme, "ShowReadingWindow"));
+    _GetReadingString = (UINT(WINAPI*)(HIMC, UINT, LPWSTR, PINT, BOOL*, PUINT))(GetProcAddress(s_hDllIme, "GetReadingString"));
+    _ShowReadingWindow = (BOOL(WINAPI*)(HIMC, BOOL))(GetProcAddress(s_hDllIme, "ShowReadingWindow"));
 }
 
 void CDXUTIMEEditBox::ResetCompositionString()
@@ -404,8 +400,7 @@ void CDXUTIMEEditBox::GetReadingWindowOrientation(DWORD dwId)
             if (lRc == ERROR_SUCCESS)
             {
                 if ((dwVer <= MAKEIMEVERSION(5, 0) && ((BYTE)dwMapping == 0x22 || (BYTE)dwMapping == 0x23)) ||
-                    ((dwVer == MAKEIMEVERSION(5, 1) || dwVer == MAKEIMEVERSION(5, 2)) && (BYTE)dwMapping >= 0x22 &&
-                     (BYTE)dwMapping <= 0x24))
+                    ((dwVer == MAKEIMEVERSION(5, 1) || dwVer == MAKEIMEVERSION(5, 2)) && (BYTE)dwMapping >= 0x22 && (BYTE)dwMapping <= 0x24))
                 {
                     s_bHorizontalReading = true;
                 }
@@ -434,10 +429,10 @@ void CDXUTIMEEditBox::GetPrivateReadingString()
 
     DWORD dwReadingStrLen = 0;
     DWORD dwErr = 0;
-    WCHAR *pwszReadingStringBuffer = nullptr;
-    WCHAR *wstr = 0;
+    WCHAR* pwszReadingStringBuffer = nullptr;
+    WCHAR* wstr = 0;
     bool bUnicodeIme = false;
-    INPUTCONTEXT *lpIC = nullptr;
+    INPUTCONTEXT* lpIC = nullptr;
 
     if (_GetReadingString)
     {
@@ -446,8 +441,7 @@ void CDXUTIMEEditBox::GetPrivateReadingString()
         dwReadingStrLen = _GetReadingString(hImc, 0, nullptr, (PINT)&dwErr, &bVertical, &uMaxUiLen);
         if (dwReadingStrLen)
         {
-            wstr = pwszReadingStringBuffer =
-                (LPWSTR)HeapAlloc(GetProcessHeap(), 0, sizeof(WCHAR) * dwReadingStrLen);
+            wstr = pwszReadingStringBuffer = (LPWSTR)HeapAlloc(GetProcessHeap(), 0, sizeof(WCHAR) * dwReadingStrLen);
             if (!pwszReadingStringBuffer)
             {
                 ImmReleaseContext(DXUTGetHWND(), hImc);
@@ -467,72 +461,72 @@ void CDXUTIMEEditBox::GetPrivateReadingString()
         LPBYTE p = 0;
         switch (dwId)
         {
-        case IMEID_CHT_VER42:
-        case IMEID_CHT_VER43:
-        case IMEID_CHT_VER44:
-            p = *(LPBYTE *)((LPBYTE)ImmLockIMCC(lpIC->hPrivate) + 24);
-            if (!p)
+            case IMEID_CHT_VER42:
+            case IMEID_CHT_VER43:
+            case IMEID_CHT_VER44:
+                p = *(LPBYTE*)((LPBYTE)ImmLockIMCC(lpIC->hPrivate) + 24);
+                if (!p)
+                    break;
+                dwReadingStrLen = *(DWORD*)(p + 7 * 4 + 32 * 4);
+                dwErr = *(DWORD*)(p + 8 * 4 + 32 * 4);
+                wstr = (WCHAR*)(p + 56);
+                bUnicodeIme = true;
                 break;
-            dwReadingStrLen = *(DWORD *)(p + 7 * 4 + 32 * 4);
-            dwErr = *(DWORD *)(p + 8 * 4 + 32 * 4);
-            wstr = (WCHAR *)(p + 56);
-            bUnicodeIme = true;
-            break;
 
-        case IMEID_CHT_VER50:
-            p = *(LPBYTE *)((LPBYTE)ImmLockIMCC(lpIC->hPrivate) + 3 * 4);
-            if (!p)
+            case IMEID_CHT_VER50:
+                p = *(LPBYTE*)((LPBYTE)ImmLockIMCC(lpIC->hPrivate) + 3 * 4);
+                if (!p)
+                    break;
+                p = *(LPBYTE*)((LPBYTE)p + 1 * 4 + 5 * 4 + 4 * 2);
+                if (!p)
+                    break;
+                dwReadingStrLen = *(DWORD*)(p + 1 * 4 + (16 * 2 + 2 * 4) + 5 * 4 + 16);
+                dwErr = *(DWORD*)(p + 1 * 4 + (16 * 2 + 2 * 4) + 5 * 4 + 16 + 1 * 4);
+                wstr = (WCHAR*)(p + 1 * 4 + (16 * 2 + 2 * 4) + 5 * 4);
+                bUnicodeIme = false;
                 break;
-            p = *(LPBYTE *)((LPBYTE)p + 1 * 4 + 5 * 4 + 4 * 2);
-            if (!p)
-                break;
-            dwReadingStrLen = *(DWORD *)(p + 1 * 4 + (16 * 2 + 2 * 4) + 5 * 4 + 16);
-            dwErr = *(DWORD *)(p + 1 * 4 + (16 * 2 + 2 * 4) + 5 * 4 + 16 + 1 * 4);
-            wstr = (WCHAR *)(p + 1 * 4 + (16 * 2 + 2 * 4) + 5 * 4);
-            bUnicodeIme = false;
-            break;
 
-        case IMEID_CHT_VER51:
-        case IMEID_CHT_VER52:
-        case IMEID_CHS_VER53:
-            p = *(LPBYTE *)((LPBYTE)ImmLockIMCC(lpIC->hPrivate) + 4);
-            if (!p)
+            case IMEID_CHT_VER51:
+            case IMEID_CHT_VER52:
+            case IMEID_CHS_VER53:
+                p = *(LPBYTE*)((LPBYTE)ImmLockIMCC(lpIC->hPrivate) + 4);
+                if (!p)
+                    break;
+                p = *(LPBYTE*)((LPBYTE)p + 1 * 4 + 5 * 4);
+                if (!p)
+                    break;
+                dwReadingStrLen = *(DWORD*)(p + 1 * 4 + (16 * 2 + 2 * 4) + 5 * 4 + 16 * 2);
+                dwErr = *(DWORD*)(p + 1 * 4 + (16 * 2 + 2 * 4) + 5 * 4 + 16 * 2 + 1 * 4);
+                wstr = (WCHAR*)(p + 1 * 4 + (16 * 2 + 2 * 4) + 5 * 4);
+                bUnicodeIme = true;
                 break;
-            p = *(LPBYTE *)((LPBYTE)p + 1 * 4 + 5 * 4);
-            if (!p)
-                break;
-            dwReadingStrLen = *(DWORD *)(p + 1 * 4 + (16 * 2 + 2 * 4) + 5 * 4 + 16 * 2);
-            dwErr = *(DWORD *)(p + 1 * 4 + (16 * 2 + 2 * 4) + 5 * 4 + 16 * 2 + 1 * 4);
-            wstr = (WCHAR *)(p + 1 * 4 + (16 * 2 + 2 * 4) + 5 * 4);
-            bUnicodeIme = true;
-            break;
 
-        case IMEID_CHS_VER41:
-        {
-            int nOffset = (GetImeId(1) >= 0x00000002) ? 8 : 7;
-            p = *(LPBYTE *)((LPBYTE)ImmLockIMCC(lpIC->hPrivate) + nOffset * 4);
-            if (!p)
+            case IMEID_CHS_VER41:
+            {
+                int nOffset = (GetImeId(1) >= 0x00000002) ? 8 : 7;
+                p = *(LPBYTE*)((LPBYTE)ImmLockIMCC(lpIC->hPrivate) + nOffset * 4);
+                if (!p)
+                    break;
+                dwReadingStrLen = *(DWORD*)(p + 7 * 4 + 16 * 2 * 4);
+                dwErr = *(DWORD*)(p + 8 * 4 + 16 * 2 * 4);
+                dwErr = __min(dwErr, dwReadingStrLen);
+                wstr = (WCHAR*)(p + 6 * 4 + 16 * 2 * 1);
+                bUnicodeIme = true;
                 break;
-            dwReadingStrLen = *(DWORD *)(p + 7 * 4 + 16 * 2 * 4);
-            dwErr = *(DWORD *)(p + 8 * 4 + 16 * 2 * 4);
-            dwErr = __min(dwErr, dwReadingStrLen);
-            wstr = (WCHAR *)(p + 6 * 4 + 16 * 2 * 1);
-            bUnicodeIme = true;
-            break;
-        }
+            }
 
-        case IMEID_CHS_VER42:
-        {
-            // every supported windows is nt, dxut asks GetVersionEx here
-            int nTcharSize = sizeof(WCHAR);
-            p = *(LPBYTE *)((LPBYTE)ImmLockIMCC(lpIC->hPrivate) + 1 * 4 + 1 * 4 + 6 * 4);
-            if (!p)
-                break;
-            dwReadingStrLen = *(DWORD *)(p + 1 * 4 + (16 * 2 + 2 * 4) + 5 * 4 + 16 * nTcharSize);
-            dwErr = *(DWORD *)(p + 1 * 4 + (16 * 2 + 2 * 4) + 5 * 4 + 16 * nTcharSize + 1 * 4);
-            wstr = (WCHAR *)(p + 1 * 4 + (16 * 2 + 2 * 4) + 5 * 4);
-            bUnicodeIme = true;
-        }
+            case IMEID_CHS_VER42:
+            {
+                // every supported windows is nt, dxut asks GetVersionEx here
+                int nTcharSize = sizeof(WCHAR);
+                p = *(LPBYTE*)((LPBYTE)ImmLockIMCC(lpIC->hPrivate) + 1 * 4 + 1 * 4 + 6 * 4);
+                if (!p)
+                    break;
+                dwReadingStrLen = *(DWORD*)(p + 1 * 4 + (16 * 2 + 2 * 4) + 5 * 4 + 16 * nTcharSize);
+                dwErr = *(DWORD*)(p + 1 * 4 + (16 * 2 + 2 * 4) + 5 * 4 + 16 * nTcharSize + 1 * 4);
+                wstr = (WCHAR*)(p + 1 * 4 + (16 * 2 + 2 * 4) + 5 * 4);
+                bUnicodeIme = true;
+            }
         }
     }
 
@@ -557,7 +551,7 @@ void CDXUTIMEEditBox::GetPrivateReadingString()
     }
     else
     {
-        char *p = (char *)wstr;
+        char* p = (char*)wstr;
         DWORD i, j;
         for (i = 0, j = 0; i < dwReadingStrLen; ++i, ++j)
         {
@@ -565,13 +559,11 @@ void CDXUTIMEEditBox::GetPrivateReadingString()
                 s_CandList.dwSelection = j;
             WCHAR wszCodePage[8];
             UINT uCodePage = CP_ACP;
-            if (GetLocaleInfoW(MAKELCID(GetLanguage(), SORT_DEFAULT), LOCALE_IDEFAULTANSICODEPAGE, wszCodePage,
-                               sizeof(wszCodePage) / sizeof(wszCodePage[0])))
+            if (GetLocaleInfoW(MAKELCID(GetLanguage(), SORT_DEFAULT), LOCALE_IDEFAULTANSICODEPAGE, wszCodePage, sizeof(wszCodePage) / sizeof(wszCodePage[0])))
             {
                 uCodePage = wcstoul(wszCodePage, nullptr, 0);
             }
-            MultiByteToWideChar(uCodePage, 0, p + i, IsDBCSLeadByteEx(uCodePage, p[i]) ? 2 : 1,
-                                s_CandList.awszCandidate[j], 1);
+            MultiByteToWideChar(uCodePage, 0, p + i, IsDBCSLeadByteEx(uCodePage, p[i]) ? 2 : 1, s_CandList.awszCandidate[j], 1);
             if (IsDBCSLeadByteEx(uCodePage, p[i]))
                 ++i;
         }
@@ -647,118 +639,115 @@ bool CDXUTIMEEditBox::StaticMsgProc(UINT uMsg, WPARAM wParam, LPARAM lParam)
 
     switch (uMsg)
     {
-    case WM_ACTIVATEAPP:
-        if (wParam)
-        {
-            // list of installed keyboard layouts
-            UINT cKL = GetKeyboardLayoutList(0, nullptr);
-            s_Locale.RemoveAll();
-            HKL *phKL = new HKL[cKL];
-            if (phKL)
+        case WM_ACTIVATEAPP:
+            if (wParam)
             {
-                GetKeyboardLayoutList(cKL, phKL);
-                for (UINT i = 0; i < cKL; ++i)
+                // list of installed keyboard layouts
+                UINT cKL = GetKeyboardLayoutList(0, nullptr);
+                s_Locale.RemoveAll();
+                HKL* phKL = new HKL[cKL];
+                if (phKL)
                 {
-                    CInputLocale Locale;
-
-                    // east asian layouts without an ime are skipped
-                    if ((PRIMARYLANGID(LOWORD(phKL[i])) == LANG_CHINESE ||
-                         PRIMARYLANGID(LOWORD(phKL[i])) == LANG_JAPANESE ||
-                         PRIMARYLANGID(LOWORD(phKL[i])) == LANG_KOREAN) &&
-                        !ImmIsIME(phKL[i]))
-                        continue;
-
-                    // dxut stops at the first duplicate language instead of skipping it
-                    bool bBreak = false;
-                    for (int e = 0; e < s_Locale.GetSize(); ++e)
-                        if (LOWORD(s_Locale.GetAt(e).m_hKL) == LOWORD(phKL[i]))
-                        {
-                            bBreak = true;
-                            break;
-                        }
-                    if (bBreak)
-                        break;
-
-                    Locale.m_hKL = phKL[i];
-                    WCHAR wszDesc[128] = L"";
-                    switch (PRIMARYLANGID(LOWORD(phKL[i])))
+                    GetKeyboardLayoutList(cKL, phKL);
+                    for (UINT i = 0; i < cKL; ++i)
                     {
-                    case LANG_CHINESE:
-                        switch (SUBLANGID(LOWORD(phKL[i])))
+                        CInputLocale Locale;
+
+                        // east asian layouts without an ime are skipped
+                        if ((PRIMARYLANGID(LOWORD(phKL[i])) == LANG_CHINESE || PRIMARYLANGID(LOWORD(phKL[i])) == LANG_JAPANESE || PRIMARYLANGID(LOWORD(phKL[i])) == LANG_KOREAN) &&
+                            !ImmIsIME(phKL[i]))
+                            continue;
+
+                        // dxut stops at the first duplicate language instead of skipping it
+                        bool bBreak = false;
+                        for (int e = 0; e < s_Locale.GetSize(); ++e)
+                            if (LOWORD(s_Locale.GetAt(e).m_hKL) == LOWORD(phKL[i]))
+                            {
+                                bBreak = true;
+                                break;
+                            }
+                        if (bBreak)
+                            break;
+
+                        Locale.m_hKL = phKL[i];
+                        WCHAR wszDesc[128] = L"";
+                        switch (PRIMARYLANGID(LOWORD(phKL[i])))
                         {
-                        case SUBLANG_CHINESE_SIMPLIFIED:
-                            StringCchCopyW(Locale.m_wszLangAbb, 3, s_aszIndicator[INDICATOR_CHS]);
-                            break;
-                        case SUBLANG_CHINESE_TRADITIONAL:
-                            StringCchCopyW(Locale.m_wszLangAbb, 3, s_aszIndicator[INDICATOR_CHT]);
-                            break;
-                        default:
-                            GetLocaleInfoW(MAKELCID(LOWORD(phKL[i]), SORT_DEFAULT), LOCALE_SABBREVLANGNAME, wszDesc,
-                                           128);
-                            Locale.m_wszLangAbb[0] = wszDesc[0];
-                            Locale.m_wszLangAbb[1] = towlower(wszDesc[1]);
-                            Locale.m_wszLangAbb[2] = L'\0';
-                            break;
+                            case LANG_CHINESE:
+                                switch (SUBLANGID(LOWORD(phKL[i])))
+                                {
+                                    case SUBLANG_CHINESE_SIMPLIFIED:
+                                        StringCchCopyW(Locale.m_wszLangAbb, 3, s_aszIndicator[INDICATOR_CHS]);
+                                        break;
+                                    case SUBLANG_CHINESE_TRADITIONAL:
+                                        StringCchCopyW(Locale.m_wszLangAbb, 3, s_aszIndicator[INDICATOR_CHT]);
+                                        break;
+                                    default:
+                                        GetLocaleInfoW(MAKELCID(LOWORD(phKL[i]), SORT_DEFAULT), LOCALE_SABBREVLANGNAME, wszDesc, 128);
+                                        Locale.m_wszLangAbb[0] = wszDesc[0];
+                                        Locale.m_wszLangAbb[1] = towlower(wszDesc[1]);
+                                        Locale.m_wszLangAbb[2] = L'\0';
+                                        break;
+                                }
+                                break;
+                            case LANG_KOREAN:
+                                StringCchCopyW(Locale.m_wszLangAbb, 3, s_aszIndicator[INDICATOR_KOREAN]);
+                                break;
+                            case LANG_JAPANESE:
+                                StringCchCopyW(Locale.m_wszLangAbb, 3, s_aszIndicator[INDICATOR_JAPANESE]);
+                                break;
+                            default:
+                                GetLocaleInfoW(MAKELCID(LOWORD(phKL[i]), SORT_DEFAULT), LOCALE_SABBREVLANGNAME, wszDesc, 128);
+                                Locale.m_wszLangAbb[0] = wszDesc[0];
+                                Locale.m_wszLangAbb[1] = towlower(wszDesc[1]);
+                                Locale.m_wszLangAbb[2] = L'\0';
+                                break;
                         }
-                        break;
-                    case LANG_KOREAN:
-                        StringCchCopyW(Locale.m_wszLangAbb, 3, s_aszIndicator[INDICATOR_KOREAN]);
-                        break;
-                    case LANG_JAPANESE:
-                        StringCchCopyW(Locale.m_wszLangAbb, 3, s_aszIndicator[INDICATOR_JAPANESE]);
-                        break;
-                    default:
-                        GetLocaleInfoW(MAKELCID(LOWORD(phKL[i]), SORT_DEFAULT), LOCALE_SABBREVLANGNAME, wszDesc, 128);
-                        Locale.m_wszLangAbb[0] = wszDesc[0];
-                        Locale.m_wszLangAbb[1] = towlower(wszDesc[1]);
-                        Locale.m_wszLangAbb[2] = L'\0';
-                        break;
+
+                        GetLocaleInfoW(MAKELCID(LOWORD(phKL[i]), SORT_DEFAULT), LOCALE_SLANGUAGE, wszDesc, 128);
+                        StringCchCopyW(Locale.m_wszLang, 64, wszDesc);
+
+                        s_Locale.Add(Locale);
                     }
-
-                    GetLocaleInfoW(MAKELCID(LOWORD(phKL[i]), SORT_DEFAULT), LOCALE_SLANGUAGE, wszDesc, 128);
-                    StringCchCopyW(Locale.m_wszLang, 64, wszDesc);
-
-                    s_Locale.Add(Locale);
+                    delete[] phKL;
                 }
-                delete[] phKL;
             }
-        }
-        break;
+            break;
 
-    case WM_INPUTLANGCHANGE:
-    {
-        UINT uLang = GetPrimaryLanguage();
-        CheckToggleState();
-        // korean ime always inserts on keystroke
-        if (uLang != GetPrimaryLanguage())
-            s_bInsertOnType = (GetPrimaryLanguage() == LANG_KOREAN);
-
-        SetupImeApi();
-        if (_ShowReadingWindow)
+        case WM_INPUTLANGCHANGE:
         {
-            if (nullptr != (hImc = ImmGetContext(DXUTGetHWND())))
+            UINT uLang = GetPrimaryLanguage();
+            CheckToggleState();
+            // korean ime always inserts on keystroke
+            if (uLang != GetPrimaryLanguage())
+                s_bInsertOnType = (GetPrimaryLanguage() == LANG_KOREAN);
+
+            SetupImeApi();
+            if (_ShowReadingWindow)
             {
-                _ShowReadingWindow(hImc, false);
-                ImmReleaseContext(DXUTGetHWND(), hImc);
+                if (nullptr != (hImc = ImmGetContext(DXUTGetHWND())))
+                {
+                    _ShowReadingWindow(hImc, false);
+                    ImmReleaseContext(DXUTGetHWND(), hImc);
+                }
             }
         }
-    }
-        return true;
+            return true;
 
-    case WM_IME_SETCONTEXT:
-        // dxut clears lparam here, a no-op since it is passed by value
-        lParam = 0;
-        return false;
+        case WM_IME_SETCONTEXT:
+            // dxut clears lparam here, a no-op since it is passed by value
+            lParam = 0;
+            return false;
 
-    // kept from the default ime handler while the game runs fullscreen
-    case WM_IME_STARTCOMPOSITION:
-        ResetCompositionString();
-        // the comp string has its own caret
-        s_bHideCaret = true;
-        return true;
+        // kept from the default ime handler while the game runs fullscreen
+        case WM_IME_STARTCOMPOSITION:
+            ResetCompositionString();
+            // the comp string has its own caret
+            s_bHideCaret = true;
+            return true;
 
-    case WM_IME_COMPOSITION:
-        return true;
+        case WM_IME_COMPOSITION:
+            return true;
     }
 
     return false;
@@ -771,142 +760,141 @@ bool CDXUTIMEEditBox::HandleMouse(UINT uMsg, POINT pt, WPARAM wParam, LPARAM lPa
 
     switch (uMsg)
     {
-    case WM_LBUTTONDOWN:
-    case WM_LBUTTONDBLCLK:
-    {
-        DXUTFontNode *pFont = m_pDialog->GetFont(m_Elements.GetAt(9)->iFont);
-
-        // click on the composition string
-        int nCompStrWidth;
-        s_CompString.CPtoX(s_CompString.GetTextSize(), FALSE, &nCompStrWidth);
-
-        if (s_ptCompString.x <= pt.x && s_ptCompString.y <= pt.y && s_ptCompString.x + nCompStrWidth > pt.x &&
-            s_ptCompString.y + pFont->nHeight > pt.y)
+        case WM_LBUTTONDOWN:
+        case WM_LBUTTONDBLCLK:
         {
-            int nCharBodyHit, nCharHit;
-            int nTrail;
+            DXUTFontNode* pFont = m_pDialog->GetFont(m_Elements.GetAt(9)->iFont);
 
-            s_CompString.XtoCP(pt.x - s_ptCompString.x, &nCharBodyHit, &nTrail);
-            if (nTrail && nCharBodyHit < s_CompString.GetTextSize())
-                nCharHit = nCharBodyHit + 1;
-            else
-                nCharHit = nCharBodyHit;
+            // click on the composition string
+            int nCompStrWidth;
+            s_CompString.CPtoX(s_CompString.GetTextSize(), FALSE, &nCompStrWidth);
 
-            // move the comp caret with keypresses, close the candidate window first
-            HIMC hImc = ImmGetContext(DXUTGetHWND());
-            if (!hImc)
-                return true;
-
-            ImmNotifyIME(hImc, NI_CLOSECANDIDATE, 0, 0);
-            ImmReleaseContext(DXUTGetHWND(), hImc);
-
-            switch (GetPrimaryLanguage())
+            if (s_ptCompString.x <= pt.x && s_ptCompString.y <= pt.y && s_ptCompString.x + nCompStrWidth > pt.x && s_ptCompString.y + pFont->nHeight > pt.y)
             {
-            case LANG_JAPANESE:
-                // converted: move by clause
-                if (s_nFirstTargetConv != -1)
-                {
-                    int nClauseClicked = 0;
-                    while ((int)s_adwCompStringClause[nClauseClicked + 1] <= nCharBodyHit)
-                        ++nClauseClicked;
-
-                    int nClauseSelected = 0;
-                    while ((int)s_adwCompStringClause[nClauseSelected + 1] <= s_nFirstTargetConv)
-                        ++nClauseSelected;
-
-                    BYTE nVirtKey = nClauseClicked > nClauseSelected ? VK_RIGHT : VK_LEFT;
-                    int nSendCount = abs(nClauseClicked - nClauseSelected);
-                    while (nSendCount-- > 0)
-                        SendKey(nVirtKey);
-
-                    return true;
-                }
-                // not converted yet, same as chinese
-                [[fallthrough]];
-
-            case LANG_CHINESE:
-            {
-                BYTE nVirtKey = nCharHit > s_nCompCaret ? VK_RIGHT : VK_LEFT;
-                int nSendCount = abs(nCharHit - s_nCompCaret);
-                while (nSendCount-- > 0)
-                    SendKey(nVirtKey);
-                break;
-            }
-            }
-
-            return true;
-        }
-
-        // click on the candidate window
-        if (s_CandList.bShowWindow && PtInRect(&s_CandList.rcCandidate, pt))
-        {
-            if (s_bVerticalCand)
-            {
-                int nRow = (pt.y - s_CandList.rcCandidate.top) / pFont->nHeight;
-
-                if (nRow < (int)s_CandList.dwCount)
-                {
-                    switch (GetPrimaryLanguage())
-                    {
-                    case LANG_CHINESE:
-                    case LANG_KOREAN:
-                        SendKey((BYTE)('0' + nRow + 1));
-                        break;
-
-                    case LANG_JAPANESE:
-                    {
-                        // move the selection, then right + left closes the window without ending composition
-                        BYTE nVirtKey;
-                        if (nRow > (int)s_CandList.dwSelection)
-                            nVirtKey = VK_DOWN;
-                        else
-                            nVirtKey = VK_UP;
-                        int nNumToHit = abs(int(nRow - s_CandList.dwSelection));
-                        for (int nStrike = 0; nStrike < nNumToHit; ++nStrike)
-                            SendKey(nVirtKey);
-
-                        SendKey(VK_RIGHT);
-                        SendKey(VK_LEFT);
-                        break;
-                    }
-                    }
-                }
-            }
-            else
-            {
-                // horizontal window: find the entry the character belongs to
-                int nCharHit;
+                int nCharBodyHit, nCharHit;
                 int nTrail;
-                s_CandList.HoriCand.XtoCP(pt.x - s_CandList.rcCandidate.left, &nCharHit, &nTrail);
 
-                int nCandidate = s_CandList.dwCount - 1;
+                s_CompString.XtoCP(pt.x - s_ptCompString.x, &nCharBodyHit, &nTrail);
+                if (nTrail && nCharBodyHit < s_CompString.GetTextSize())
+                    nCharHit = nCharBodyHit + 1;
+                else
+                    nCharHit = nCharBodyHit;
 
-                int nEntryStart = 0;
-                for (UINT i = 0; i < s_CandList.dwCount; ++i)
-                {
-                    if (nCharHit >= nEntryStart)
-                    {
-                        nEntryStart += lstrlenW(s_CandList.awszCandidate[i]) + 1;
-                    }
-                    else
-                    {
-                        nCandidate = i - 1;
-                        break;
-                    }
-                }
+                // move the comp caret with keypresses, close the candidate window first
+                HIMC hImc = ImmGetContext(DXUTGetHWND());
+                if (!hImc)
+                    return true;
+
+                ImmNotifyIME(hImc, NI_CLOSECANDIDATE, 0, 0);
+                ImmReleaseContext(DXUTGetHWND(), hImc);
 
                 switch (GetPrimaryLanguage())
                 {
-                case LANG_CHINESE:
-                case LANG_KOREAN:
-                    SendKey((BYTE)('0' + nCandidate + 1));
-                    break;
+                    case LANG_JAPANESE:
+                        // converted: move by clause
+                        if (s_nFirstTargetConv != -1)
+                        {
+                            int nClauseClicked = 0;
+                            while ((int)s_adwCompStringClause[nClauseClicked + 1] <= nCharBodyHit)
+                                ++nClauseClicked;
+
+                            int nClauseSelected = 0;
+                            while ((int)s_adwCompStringClause[nClauseSelected + 1] <= s_nFirstTargetConv)
+                                ++nClauseSelected;
+
+                            BYTE nVirtKey = nClauseClicked > nClauseSelected ? VK_RIGHT : VK_LEFT;
+                            int nSendCount = abs(nClauseClicked - nClauseSelected);
+                            while (nSendCount-- > 0)
+                                SendKey(nVirtKey);
+
+                            return true;
+                        }
+                        // not converted yet, same as chinese
+                        [[fallthrough]];
+
+                    case LANG_CHINESE:
+                    {
+                        BYTE nVirtKey = nCharHit > s_nCompCaret ? VK_RIGHT : VK_LEFT;
+                        int nSendCount = abs(nCharHit - s_nCompCaret);
+                        while (nSendCount-- > 0)
+                            SendKey(nVirtKey);
+                        break;
+                    }
                 }
+
+                return true;
             }
 
-            return true;
+            // click on the candidate window
+            if (s_CandList.bShowWindow && PtInRect(&s_CandList.rcCandidate, pt))
+            {
+                if (s_bVerticalCand)
+                {
+                    int nRow = (pt.y - s_CandList.rcCandidate.top) / pFont->nHeight;
+
+                    if (nRow < (int)s_CandList.dwCount)
+                    {
+                        switch (GetPrimaryLanguage())
+                        {
+                            case LANG_CHINESE:
+                            case LANG_KOREAN:
+                                SendKey((BYTE)('0' + nRow + 1));
+                                break;
+
+                            case LANG_JAPANESE:
+                            {
+                                // move the selection, then right + left closes the window without ending composition
+                                BYTE nVirtKey;
+                                if (nRow > (int)s_CandList.dwSelection)
+                                    nVirtKey = VK_DOWN;
+                                else
+                                    nVirtKey = VK_UP;
+                                int nNumToHit = abs(int(nRow - s_CandList.dwSelection));
+                                for (int nStrike = 0; nStrike < nNumToHit; ++nStrike)
+                                    SendKey(nVirtKey);
+
+                                SendKey(VK_RIGHT);
+                                SendKey(VK_LEFT);
+                                break;
+                            }
+                        }
+                    }
+                }
+                else
+                {
+                    // horizontal window: find the entry the character belongs to
+                    int nCharHit;
+                    int nTrail;
+                    s_CandList.HoriCand.XtoCP(pt.x - s_CandList.rcCandidate.left, &nCharHit, &nTrail);
+
+                    int nCandidate = s_CandList.dwCount - 1;
+
+                    int nEntryStart = 0;
+                    for (UINT i = 0; i < s_CandList.dwCount; ++i)
+                    {
+                        if (nCharHit >= nEntryStart)
+                        {
+                            nEntryStart += lstrlenW(s_CandList.awszCandidate[i]) + 1;
+                        }
+                        else
+                        {
+                            nCandidate = i - 1;
+                            break;
+                        }
+                    }
+
+                    switch (GetPrimaryLanguage())
+                    {
+                        case LANG_CHINESE:
+                        case LANG_KOREAN:
+                            SendKey((BYTE)('0' + nCandidate + 1));
+                            break;
+                    }
+                }
+
+                return true;
+            }
         }
-    }
     }
 
     return CDXUTEditBox::HandleMouse(uMsg, pt, wParam, lParam);
@@ -930,305 +918,303 @@ bool CDXUTIMEEditBox::MsgProc(UINT uMsg, WPARAM wParam, LPARAM lParam)
 
     switch (uMsg)
     {
-    case WM_IME_COMPOSITION:
-    {
-        LONG lRet;
-        WCHAR wszCompStr[MAX_COMPSTRING_SIZE];
-
-        trapped = true;
-        if (nullptr == (hImc = ImmGetContext(window)))
-            break;
-
-        if (lParam & GCS_CURSORPOS)
+        case WM_IME_COMPOSITION:
         {
-            s_nCompCaret = ImmGetCompositionStringW(hImc, GCS_CURSORPOS, nullptr, 0);
-            if (s_nCompCaret < 0)
-                s_nCompCaret = 0;
-        }
+            LONG lRet;
+            WCHAR wszCompStr[MAX_COMPSTRING_SIZE];
 
-        // the result string goes first, cht sends result and comp together on enter
-        if (lParam & GCS_RESULTSTR)
-        {
-            lRet = ImmGetCompositionStringW(hImc, GCS_RESULTSTR, wszCompStr, sizeof(wszCompStr));
-            if (lRet > 0)
-            {
-                lRet /= sizeof(WCHAR);
-                wszCompStr[lRet] = 0;
-                TruncateCompString(false, (int)wcslen(wszCompStr));
-                s_CompString.SetText(wszCompStr);
-                SendCompString();
-                ResetCompositionString();
-            }
-        }
-
-        if (lParam & GCS_COMPSTR)
-        {
-            lRet = ImmGetCompositionStringW(hImc, GCS_COMPSTR, wszCompStr, sizeof(wszCompStr));
-            if (lRet > 0)
-            {
-                lRet /= sizeof(WCHAR);
-                wszCompStr[lRet] = 0;
-                TruncateCompString(false, (int)wcslen(wszCompStr));
-
-                s_CompString.SetText(wszCompStr);
-
-                // older cht ime uses the composition string as reading string
-                if (GetLanguage() == LANG_CHT && !GetImeId())
-                {
-                    if (lstrlenW(s_CompString.GetBuffer()))
-                    {
-                        s_CandList.dwCount = 4;
-                        s_CandList.dwSelection = (DWORD)-1;
-
-                        for (int i = 3; i >= 0; --i)
-                        {
-                            if (i > lstrlenW(s_CompString.GetBuffer()) - 1)
-                                s_CandList.awszCandidate[i][0] = 0;
-                            else
-                            {
-                                s_CandList.awszCandidate[i][0] = s_CompString[i];
-                                s_CandList.awszCandidate[i][1] = 0;
-                            }
-                        }
-                        s_CandList.dwPageSize = MAX_CANDLIST;
-                        ZeroMemory((LPVOID)s_CompString.GetBuffer(), 4 * sizeof(WCHAR));
-                        s_bShowReadingWindow = true;
-                        GetReadingWindowOrientation(0);
-                        if (s_bHorizontalReading)
-                        {
-                            s_CandList.nReadingError = -1;
-                            s_wszReadingString[0] = 0;
-                            for (UINT i = 0; i < s_CandList.dwCount; ++i)
-                            {
-                                if (s_CandList.dwSelection == i)
-                                    s_CandList.nReadingError = lstrlenW(s_wszReadingString);
-                                StringCchCatW(s_wszReadingString, 32, s_CandList.awszCandidate[i]);
-                            }
-                        }
-                    }
-                    else
-                    {
-                        s_CandList.dwCount = 0;
-                        s_bShowReadingWindow = false;
-                    }
-                }
-
-                if (s_bInsertOnType)
-                {
-                    // send it to the edit box, then put the caret back
-                    SendCompString();
-                    int nCount = lstrlenW(s_CompString.GetBuffer() + s_nCompCaret);
-                    for (int i = 0; i < nCount; ++i)
-                        SendMessageA(window, WM_KEYDOWN, VK_LEFT, 0);
-                    SendMessageA(window, WM_KEYUP, VK_LEFT, 0);
-                }
-            }
-
-            ResetCaretBlink();
-        }
-
-        if (lParam & GCS_COMPATTR)
-        {
-            lRet = ImmGetCompositionStringW(hImc, GCS_COMPATTR, s_abCompStringAttr, sizeof(s_abCompStringAttr));
-            if (lRet > 0)
-                s_abCompStringAttr[lRet] = 0;
-        }
-
-        if (lParam & GCS_COMPCLAUSE)
-        {
-            lRet = ImmGetCompositionStringW(hImc, GCS_COMPCLAUSE, s_adwCompStringClause, sizeof(s_adwCompStringClause));
-            s_adwCompStringClause[lRet / sizeof(DWORD)] = 0;
-        }
-
-        ImmReleaseContext(window, hImc);
-    }
-    break;
-
-    case WM_IME_ENDCOMPOSITION:
-        TruncateCompString();
-        ResetCompositionString();
-        s_bHideCaret = false;
-        s_bShowReadingWindow = false;
-        // samp: chat enter / escape are ignored for 300 ms after ime activity
-        g_inputImeActivityTick = GetTickCount();
-        break;
-
-    case WM_IME_NOTIFY:
-        switch (wParam)
-        {
-        case IMN_SETCONVERSIONMODE:
-        case IMN_SETOPENSTATUS:
-            CheckToggleState();
-            break;
-
-        case IMN_OPENCANDIDATE:
-        case IMN_CHANGECANDIDATE:
-        {
-            s_CandList.bShowWindow = true;
-            g_inputImeActivityTick = GetTickCount();
             trapped = true;
             if (nullptr == (hImc = ImmGetContext(window)))
                 break;
 
-            LPCANDIDATELIST lpCandList = nullptr;
-            DWORD dwLenRequired;
-
-            s_bShowReadingWindow = false;
-            dwLenRequired = ImmGetCandidateListW(hImc, 0, nullptr, 0);
-            if (dwLenRequired)
+            if (lParam & GCS_CURSORPOS)
             {
-                lpCandList = (LPCANDIDATELIST)HeapAlloc(GetProcessHeap(), 0, dwLenRequired);
-                dwLenRequired = ImmGetCandidateListW(hImc, 0, lpCandList, dwLenRequired);
+                s_nCompCaret = ImmGetCompositionStringW(hImc, GCS_CURSORPOS, nullptr, 0);
+                if (s_nCompCaret < 0)
+                    s_nCompCaret = 0;
             }
 
-            // dxut leaks the context when there is no list, kept
-            if (lpCandList)
+            // the result string goes first, cht sends result and comp together on enter
+            if (lParam & GCS_RESULTSTR)
             {
-                s_CandList.dwSelection = lpCandList->dwSelection;
-                s_CandList.dwCount = lpCandList->dwCount;
-
-                int nPageTopIndex = 0;
-                s_CandList.dwPageSize = __min(lpCandList->dwPageSize, MAX_CANDLIST);
-                if (GetPrimaryLanguage() == LANG_JAPANESE)
+                lRet = ImmGetCompositionStringW(hImc, GCS_RESULTSTR, wszCompStr, sizeof(wszCompStr));
+                if (lRet > 0)
                 {
-                    // japanese pages the list differently
-                    nPageTopIndex = (s_CandList.dwSelection / s_CandList.dwPageSize) * s_CandList.dwPageSize;
+                    lRet /= sizeof(WCHAR);
+                    wszCompStr[lRet] = 0;
+                    TruncateCompString(false, (int)wcslen(wszCompStr));
+                    s_CompString.SetText(wszCompStr);
+                    SendCompString();
+                    ResetCompositionString();
                 }
-                else
-                    nPageTopIndex = lpCandList->dwPageStart;
+            }
 
-                s_CandList.dwSelection =
-                    (GetLanguage() == LANG_CHS && !GetImeId()) ? (DWORD)-1 : s_CandList.dwSelection - nPageTopIndex;
-
-                ZeroMemory(s_CandList.awszCandidate, sizeof(s_CandList.awszCandidate));
-                for (UINT i = nPageTopIndex, j = 0; (DWORD)i < lpCandList->dwCount && j < s_CandList.dwPageSize;
-                     i++, j++)
+            if (lParam & GCS_COMPSTR)
+            {
+                lRet = ImmGetCompositionStringW(hImc, GCS_COMPSTR, wszCompStr, sizeof(wszCompStr));
+                if (lRet > 0)
                 {
-                    // vertical: index space string, horizontal: index string space
-                    LPWSTR pwsz = s_CandList.awszCandidate[j];
-                    *pwsz++ = (WCHAR)(L'0' + ((j + 1) % 10));
-                    if (s_bVerticalCand)
-                        *pwsz++ = L' ';
-                    WCHAR *pwszNewCand = (LPWSTR)((LPBYTE)lpCandList + lpCandList->dwOffset[i]);
-                    while (*pwszNewCand)
-                        *pwsz++ = *pwszNewCand++;
-                    if (!s_bVerticalCand)
-                        *pwsz++ = L' ';
-                    *pwsz = 0;
-                }
+                    lRet /= sizeof(WCHAR);
+                    wszCompStr[lRet] = 0;
+                    TruncateCompString(false, (int)wcslen(wszCompStr));
 
-                s_CandList.dwCount = lpCandList->dwCount - lpCandList->dwPageStart;
-                if (s_CandList.dwCount > lpCandList->dwPageSize)
-                    s_CandList.dwCount = lpCandList->dwPageSize;
+                    s_CompString.SetText(wszCompStr);
 
-                HeapFree(GetProcessHeap(), 0, lpCandList);
-                ImmReleaseContext(window, hImc);
-
-                // korean and old chinese ime have no selection
-                if (GetPrimaryLanguage() == LANG_KOREAN || (GetLanguage() == LANG_CHT && !GetImeId()))
-                    s_CandList.dwSelection = (DWORD)-1;
-
-                if (!s_bVerticalCand)
-                {
-                    WCHAR wszCand[256] = L"";
-
-                    s_CandList.nFirstSelected = 0;
-                    s_CandList.nHoriSelectedLen = 0;
-                    for (UINT i = 0; i < MAX_CANDLIST; ++i)
+                    // older cht ime uses the composition string as reading string
+                    if (GetLanguage() == LANG_CHT && !GetImeId())
                     {
-                        if (s_CandList.awszCandidate[i][0] == L'\0')
+                        if (lstrlenW(s_CompString.GetBuffer()))
+                        {
+                            s_CandList.dwCount = 4;
+                            s_CandList.dwSelection = (DWORD)-1;
+
+                            for (int i = 3; i >= 0; --i)
+                            {
+                                if (i > lstrlenW(s_CompString.GetBuffer()) - 1)
+                                    s_CandList.awszCandidate[i][0] = 0;
+                                else
+                                {
+                                    s_CandList.awszCandidate[i][0] = s_CompString[i];
+                                    s_CandList.awszCandidate[i][1] = 0;
+                                }
+                            }
+                            s_CandList.dwPageSize = MAX_CANDLIST;
+                            ZeroMemory((LPVOID)s_CompString.GetBuffer(), 4 * sizeof(WCHAR));
+                            s_bShowReadingWindow = true;
+                            GetReadingWindowOrientation(0);
+                            if (s_bHorizontalReading)
+                            {
+                                s_CandList.nReadingError = -1;
+                                s_wszReadingString[0] = 0;
+                                for (UINT i = 0; i < s_CandList.dwCount; ++i)
+                                {
+                                    if (s_CandList.dwSelection == i)
+                                        s_CandList.nReadingError = lstrlenW(s_wszReadingString);
+                                    StringCchCatW(s_wszReadingString, 32, s_CandList.awszCandidate[i]);
+                                }
+                            }
+                        }
+                        else
+                        {
+                            s_CandList.dwCount = 0;
+                            s_bShowReadingWindow = false;
+                        }
+                    }
+
+                    if (s_bInsertOnType)
+                    {
+                        // send it to the edit box, then put the caret back
+                        SendCompString();
+                        int nCount = lstrlenW(s_CompString.GetBuffer() + s_nCompCaret);
+                        for (int i = 0; i < nCount; ++i)
+                            SendMessageA(window, WM_KEYDOWN, VK_LEFT, 0);
+                        SendMessageA(window, WM_KEYUP, VK_LEFT, 0);
+                    }
+                }
+
+                ResetCaretBlink();
+            }
+
+            if (lParam & GCS_COMPATTR)
+            {
+                lRet = ImmGetCompositionStringW(hImc, GCS_COMPATTR, s_abCompStringAttr, sizeof(s_abCompStringAttr));
+                if (lRet > 0)
+                    s_abCompStringAttr[lRet] = 0;
+            }
+
+            if (lParam & GCS_COMPCLAUSE)
+            {
+                lRet = ImmGetCompositionStringW(hImc, GCS_COMPCLAUSE, s_adwCompStringClause, sizeof(s_adwCompStringClause));
+                s_adwCompStringClause[lRet / sizeof(DWORD)] = 0;
+            }
+
+            ImmReleaseContext(window, hImc);
+        }
+        break;
+
+        case WM_IME_ENDCOMPOSITION:
+            TruncateCompString();
+            ResetCompositionString();
+            s_bHideCaret = false;
+            s_bShowReadingWindow = false;
+            // samp: chat enter / escape are ignored for 300 ms after ime activity
+            g_inputImeActivityTick = GetTickCount();
+            break;
+
+        case WM_IME_NOTIFY:
+            switch (wParam)
+            {
+                case IMN_SETCONVERSIONMODE:
+                case IMN_SETOPENSTATUS:
+                    CheckToggleState();
+                    break;
+
+                case IMN_OPENCANDIDATE:
+                case IMN_CHANGECANDIDATE:
+                {
+                    s_CandList.bShowWindow = true;
+                    g_inputImeActivityTick = GetTickCount();
+                    trapped = true;
+                    if (nullptr == (hImc = ImmGetContext(window)))
+                        break;
+
+                    LPCANDIDATELIST lpCandList = nullptr;
+                    DWORD dwLenRequired;
+
+                    s_bShowReadingWindow = false;
+                    dwLenRequired = ImmGetCandidateListW(hImc, 0, nullptr, 0);
+                    if (dwLenRequired)
+                    {
+                        lpCandList = (LPCANDIDATELIST)HeapAlloc(GetProcessHeap(), 0, dwLenRequired);
+                        dwLenRequired = ImmGetCandidateListW(hImc, 0, lpCandList, dwLenRequired);
+                    }
+
+                    // dxut leaks the context when there is no list, kept
+                    if (lpCandList)
+                    {
+                        s_CandList.dwSelection = lpCandList->dwSelection;
+                        s_CandList.dwCount = lpCandList->dwCount;
+
+                        int nPageTopIndex = 0;
+                        s_CandList.dwPageSize = __min(lpCandList->dwPageSize, MAX_CANDLIST);
+                        if (GetPrimaryLanguage() == LANG_JAPANESE)
+                        {
+                            // japanese pages the list differently
+                            nPageTopIndex = (s_CandList.dwSelection / s_CandList.dwPageSize) * s_CandList.dwPageSize;
+                        }
+                        else
+                            nPageTopIndex = lpCandList->dwPageStart;
+
+                        s_CandList.dwSelection = (GetLanguage() == LANG_CHS && !GetImeId()) ? (DWORD)-1 : s_CandList.dwSelection - nPageTopIndex;
+
+                        ZeroMemory(s_CandList.awszCandidate, sizeof(s_CandList.awszCandidate));
+                        for (UINT i = nPageTopIndex, j = 0; (DWORD)i < lpCandList->dwCount && j < s_CandList.dwPageSize; i++, j++)
+                        {
+                            // vertical: index space string, horizontal: index string space
+                            LPWSTR pwsz = s_CandList.awszCandidate[j];
+                            *pwsz++ = (WCHAR)(L'0' + ((j + 1) % 10));
+                            if (s_bVerticalCand)
+                                *pwsz++ = L' ';
+                            WCHAR* pwszNewCand = (LPWSTR)((LPBYTE)lpCandList + lpCandList->dwOffset[i]);
+                            while (*pwszNewCand)
+                                *pwsz++ = *pwszNewCand++;
+                            if (!s_bVerticalCand)
+                                *pwsz++ = L' ';
+                            *pwsz = 0;
+                        }
+
+                        s_CandList.dwCount = lpCandList->dwCount - lpCandList->dwPageStart;
+                        if (s_CandList.dwCount > lpCandList->dwPageSize)
+                            s_CandList.dwCount = lpCandList->dwPageSize;
+
+                        HeapFree(GetProcessHeap(), 0, lpCandList);
+                        ImmReleaseContext(window, hImc);
+
+                        // korean and old chinese ime have no selection
+                        if (GetPrimaryLanguage() == LANG_KOREAN || (GetLanguage() == LANG_CHT && !GetImeId()))
+                            s_CandList.dwSelection = (DWORD)-1;
+
+                        if (!s_bVerticalCand)
+                        {
+                            WCHAR wszCand[256] = L"";
+
+                            s_CandList.nFirstSelected = 0;
+                            s_CandList.nHoriSelectedLen = 0;
+                            for (UINT i = 0; i < MAX_CANDLIST; ++i)
+                            {
+                                if (s_CandList.awszCandidate[i][0] == L'\0')
+                                    break;
+
+                                WCHAR wszEntry[32];
+                                StringCchPrintfW(wszEntry, 32, L"%s ", s_CandList.awszCandidate[i]);
+                                if (s_CandList.dwSelection == i)
+                                {
+                                    s_CandList.nFirstSelected = lstrlenW(wszCand);
+                                    s_CandList.nHoriSelectedLen = lstrlenW(wszEntry) - 1;
+                                }
+                                StringCchCatW(wszCand, 256, wszEntry);
+                            }
+                            wszCand[lstrlenW(wszCand) - 1] = L'\0';
+                            s_CandList.HoriCand.SetText(wszCand);
+                        }
+                    }
+                    break;
+                }
+
+                case IMN_CLOSECANDIDATE:
+                    s_CandList.bShowWindow = false;
+                    g_inputImeActivityTick = GetTickCount();
+                    if (!s_bShowReadingWindow)
+                    {
+                        s_CandList.dwCount = 0;
+                        ZeroMemory(s_CandList.awszCandidate, sizeof(s_CandList.awszCandidate));
+                    }
+                    trapped = true;
+                    break;
+
+                case IMN_PRIVATE:
+                {
+                    if (!s_CandList.bShowWindow)
+                        GetPrivateReadingString();
+
+                    // trap the messages that would show the ime's own reading window
+                    DWORD dwId = GetImeId();
+                    switch (dwId)
+                    {
+                        case IMEID_CHT_VER42:
+                        case IMEID_CHT_VER43:
+                        case IMEID_CHT_VER44:
+                        case IMEID_CHS_VER41:
+                        case IMEID_CHS_VER42:
+                            if ((lParam == 1) || (lParam == 2))
+                                trapped = true;
                             break;
 
-                        WCHAR wszEntry[32];
-                        StringCchPrintfW(wszEntry, 32, L"%s ", s_CandList.awszCandidate[i]);
-                        if (s_CandList.dwSelection == i)
-                        {
-                            s_CandList.nFirstSelected = lstrlenW(wszCand);
-                            s_CandList.nHoriSelectedLen = lstrlenW(wszEntry) - 1;
-                        }
-                        StringCchCatW(wszCand, 256, wszEntry);
+                        case IMEID_CHT_VER50:
+                        case IMEID_CHT_VER51:
+                        case IMEID_CHT_VER52:
+                        case IMEID_CHT_VER60:
+                        case IMEID_CHS_VER53:
+                            if ((lParam == 16) || (lParam == 17) || (lParam == 26) || (lParam == 27) || (lParam == 28))
+                                trapped = true;
+                            break;
                     }
-                    wszCand[lstrlenW(wszCand) - 1] = L'\0';
-                    s_CandList.HoriCand.SetText(wszCand);
                 }
-            }
-            break;
-        }
-
-        case IMN_CLOSECANDIDATE:
-            s_CandList.bShowWindow = false;
-            g_inputImeActivityTick = GetTickCount();
-            if (!s_bShowReadingWindow)
-            {
-                s_CandList.dwCount = 0;
-                ZeroMemory(s_CandList.awszCandidate, sizeof(s_CandList.awszCandidate));
-            }
-            trapped = true;
-            break;
-
-        case IMN_PRIVATE:
-        {
-            if (!s_CandList.bShowWindow)
-                GetPrivateReadingString();
-
-            // trap the messages that would show the ime's own reading window
-            DWORD dwId = GetImeId();
-            switch (dwId)
-            {
-            case IMEID_CHT_VER42:
-            case IMEID_CHT_VER43:
-            case IMEID_CHT_VER44:
-            case IMEID_CHS_VER41:
-            case IMEID_CHS_VER42:
-                if ((lParam == 1) || (lParam == 2))
-                    trapped = true;
                 break;
 
-            case IMEID_CHT_VER50:
-            case IMEID_CHT_VER51:
-            case IMEID_CHT_VER52:
-            case IMEID_CHT_VER60:
-            case IMEID_CHS_VER53:
-                if ((lParam == 16) || (lParam == 17) || (lParam == 26) || (lParam == 27) || (lParam == 28))
+                default:
                     trapped = true;
-                break;
+                    break;
             }
-        }
-        break;
+            break;
 
+        // with tsf the first released key of alt+shift / ctrl+shift sends no keyup, synthesise it
+        case WM_KEYUP:
+        case WM_SYSKEYUP:
+            if (!(lAlt & 0x80000000) && wParam != VK_MENU && (GetAsyncKeyState(VK_MENU) & 0x8000) == 0)
+                PostMessageW(GetFocus(), WM_KEYUP, (WPARAM)VK_MENU, (lAlt & 0x01ff0000) | 0xC0000001);
+            else if (!(lCtrl & 0x80000000) && wParam != VK_CONTROL && (GetAsyncKeyState(VK_CONTROL) & 0x8000) == 0)
+                PostMessageW(GetFocus(), WM_KEYUP, (WPARAM)VK_CONTROL, (lCtrl & 0x01ff0000) | 0xC0000001);
+            else if (!(lShift & 0x80000000) && wParam != VK_SHIFT && (GetAsyncKeyState(VK_SHIFT) & 0x8000) == 0)
+                PostMessageW(GetFocus(), WM_KEYUP, (WPARAM)VK_SHIFT, (lShift & 0x01ff0000) | 0xC0000001);
+            [[fallthrough]];
+        case WM_KEYDOWN:
+        case WM_SYSKEYDOWN:
+            switch (wParam)
+            {
+                case VK_MENU:
+                    lAlt = lParam;
+                    break;
+                case VK_SHIFT:
+                    lShift = lParam;
+                    break;
+                case VK_CONTROL:
+                    lCtrl = lParam;
+                    break;
+            }
+            [[fallthrough]];
         default:
-            trapped = true;
-            break;
-        }
-        break;
-
-    // with tsf the first released key of alt+shift / ctrl+shift sends no keyup, synthesise it
-    case WM_KEYUP:
-    case WM_SYSKEYUP:
-        if (!(lAlt & 0x80000000) && wParam != VK_MENU && (GetAsyncKeyState(VK_MENU) & 0x8000) == 0)
-            PostMessageW(GetFocus(), WM_KEYUP, (WPARAM)VK_MENU, (lAlt & 0x01ff0000) | 0xC0000001);
-        else if (!(lCtrl & 0x80000000) && wParam != VK_CONTROL && (GetAsyncKeyState(VK_CONTROL) & 0x8000) == 0)
-            PostMessageW(GetFocus(), WM_KEYUP, (WPARAM)VK_CONTROL, (lCtrl & 0x01ff0000) | 0xC0000001);
-        else if (!(lShift & 0x80000000) && wParam != VK_SHIFT && (GetAsyncKeyState(VK_SHIFT) & 0x8000) == 0)
-            PostMessageW(GetFocus(), WM_KEYUP, (WPARAM)VK_SHIFT, (lShift & 0x01ff0000) | 0xC0000001);
-        [[fallthrough]];
-    case WM_KEYDOWN:
-    case WM_SYSKEYDOWN:
-        switch (wParam)
-        {
-        case VK_MENU:
-            lAlt = lParam;
-            break;
-        case VK_SHIFT:
-            lShift = lParam;
-            break;
-        case VK_CONTROL:
-            lCtrl = lParam;
-            break;
-        }
-        [[fallthrough]];
-    default:
-        return CDXUTEditBox::MsgProc(uMsg, wParam, lParam);
+            return CDXUTEditBox::MsgProc(uMsg, wParam, lParam);
     }
 
     return trapped;
@@ -1295,8 +1281,7 @@ void CDXUTIMEEditBox::RenderCandidateReadingWindow(float fElapsedTime, bool bRea
     }
 
     // samp keeps the window below the composition line even past the dialog bottom, only the right edge is clamped
-    SetRect(&rc, s_ptCompString.x + nXComp, s_ptCompString.y + m_rcText.bottom - m_rcText.top,
-            s_ptCompString.x + nXComp + nWidthRequired,
+    SetRect(&rc, s_ptCompString.x + nXComp, s_ptCompString.y + m_rcText.bottom - m_rcText.top, s_ptCompString.x + nXComp + nWidthRequired,
             s_ptCompString.y + m_rcText.bottom - m_rcText.top + nHeightRequired);
     if (rc.right > m_pDialog->GetWidth())
     {
@@ -1346,8 +1331,7 @@ void CDXUTIMEEditBox::RenderCandidateReadingWindow(float fElapsedTime, bool bRea
             rc.left += nXLeft;
             m_pDialog->DrawRect(&rc, SelBkColor);
             m_Elements.GetAt(1)->FontColor.Current = SelTextColor;
-            m_pDialog->DrawTextW(s_CandList.HoriCand.GetBuffer() + s_CandList.nFirstSelected, m_Elements.GetAt(1),
-                                 &rc, false, s_CandList.nHoriSelectedLen);
+            m_pDialog->DrawTextW(s_CandList.HoriCand.GetBuffer() + s_CandList.nFirstSelected, m_Elements.GetAt(1), &rc, false, s_CandList.nHoriSelectedLen);
         }
     }
 }
@@ -1358,7 +1342,7 @@ void CDXUTIMEEditBox::RenderComposition(float fElapsedTime)
     int nX, nXFirst;
     m_Buffer.CPtoX(m_nCaret, FALSE, &nX);
     m_Buffer.CPtoX(m_nFirstVisible, FALSE, &nXFirst);
-    CDXUTElement *pElement = m_Elements.GetAt(1);
+    CDXUTElement* pElement = m_Elements.GetAt(1);
 
     RECT rc = {m_rcText.left + nX - nXFirst, m_rcText.top, m_rcText.left + nX - nXFirst, m_rcText.bottom};
     m_pDialog->CalcTextRect(s_CompString.GetBuffer(), pElement, &rc);
@@ -1375,7 +1359,7 @@ void CDXUTIMEEditBox::RenderComposition(float fElapsedTime)
 
     D3DCOLOR TextColor = m_CompColor;
     pElement->FontColor.Current = TextColor;
-    const WCHAR *pwszComp = s_CompString.GetBuffer();
+    const WCHAR* pwszComp = s_CompString.GetBuffer();
     int nCharLeft = s_CompString.GetTextSize();
     for (;;)
     {
@@ -1416,8 +1400,8 @@ void CDXUTIMEEditBox::RenderComposition(float fElapsedTime)
     int nCharFirst = 0;
     nXFirst = 0;
     s_nFirstTargetConv = -1;
-    BYTE *pAttr;
-    const WCHAR *pcComp;
+    BYTE* pAttr;
+    const WCHAR* pcComp;
     for (pcComp = s_CompString.GetBuffer(), pAttr = s_abCompStringAttr; *pcComp != L'\0'; ++pcComp, ++pAttr)
     {
         D3DCOLOR bkColor;
@@ -1482,17 +1466,16 @@ void CDXUTIMEEditBox::RenderComposition(float fElapsedTime)
 
 void CDXUTIMEEditBox::RenderIndicator(float fElapsedTime)
 {
-    CDXUTElement *pElement = m_Elements.GetAt(9);
+    CDXUTElement* pElement = m_Elements.GetAt(9);
     pElement->TextureColor.Blend(DXUT_STATE_NORMAL, fElapsedTime);
 
     m_pDialog->DrawSprite(pElement, &m_rcIndicator);
     RECT rc = m_rcIndicator;
     InflateRect(&rc, -m_nSpacing, -m_nSpacing);
-    pElement->FontColor.Current =
-        s_ImeState == IMEUI_STATE_ON && s_bEnableImeSystem ? m_IndicatorImeColor : m_IndicatorEngColor;
+    pElement->FontColor.Current = s_ImeState == IMEUI_STATE_ON && s_bEnableImeSystem ? m_IndicatorImeColor : m_IndicatorEngColor;
     RECT rcCalc = {0, 0, 0, 0};
     // ime system off: english indicator
-    WCHAR *pwszIndicator = s_bEnableImeSystem ? s_wszCurrIndicator : s_aszIndicator[0];
+    WCHAR* pwszIndicator = s_bEnableImeSystem ? s_wszCurrIndicator : s_aszIndicator[0];
 
     m_pDialog->CalcTextRect(pwszIndicator, pElement, &rcCalc);
     m_pDialog->DrawTextW(pwszIndicator, pElement, &rc);
@@ -1517,7 +1500,7 @@ void CDXUTIMEEditBox::Render(float fElapsedTime)
 
     CDXUTEditBox::Render(fElapsedTime);
 
-    CDXUTElement *pElement = GetElement(1);
+    CDXUTElement* pElement = GetElement(1);
     if (pElement)
     {
         s_CompString.SetFontNode(m_pDialog->GetFont(pElement->iFont));

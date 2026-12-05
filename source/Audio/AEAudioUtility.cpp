@@ -1,13 +1,13 @@
+#include "AEAudioUtility.h"
 #include <windows.h>
 
-#include "AEAudioUtility.h"
-#include "PC/SoundBanks.h"
 #include "../Core/General.h"
 #include "../Core/Physical.h"
 #include "../Core/World.h"
 #include "../Core/player.h"
 #include "../Maths/Maths.h"
 #include "../Peds/PlayerPed.h"
+#include "PC/SoundBanks.h"
 // the original's file works out Camera.h and handlingMgr.h's constants at startup (84c2b0-84c350, #383)
 #include "../Vehicles/handlingMgr.h"
 
@@ -55,8 +55,7 @@ Bool8 CAEAudioUtility::ResolveProbability(float Probability)
     return GetRandomNumberInRange(0.0f, 1.0f) < Probability;
 }
 
-Bool8 CAEAudioUtility::GetBankAndSoundFromScriptSlotAudioEvent(tAudioEvent *pScriptSlotAudioEvent, int *pBankID,
-                                                               int *pSoundID, int Slot)
+Bool8 CAEAudioUtility::GetBankAndSoundFromScriptSlotAudioEvent(tAudioEvent* pScriptSlotAudioEvent, int* pBankID, int* pSoundID, int Slot)
 {
     if (*pScriptSlotAudioEvent < 1800)
         return false;
@@ -109,10 +108,10 @@ float CAEAudioUtility::GetPiecewiseLinear(float fRatio, Int16 Nodes, float (*Gra
     return fOutput;
 }
 
-CVehicle *CAEAudioUtility::FindVehicleOfPlayer()
+CVehicle* CAEAudioUtility::FindVehicleOfPlayer()
 {
-    CVehicle *pVehicle;
-    CPed *pPlayerPed;
+    CVehicle* pVehicle;
+    CPed* pPlayerPed;
 
     pVehicle = FindPlayerVehicle(CWorld::PlayerInFocus, true);
     pPlayerPed = FindPlayerPed();
@@ -120,7 +119,7 @@ CVehicle *CAEAudioUtility::FindVehicleOfPlayer()
     if (!pVehicle && pPlayerPed && pPlayerPed->m_pAttachToEntity)
     {
         if (pPlayerPed->m_pAttachToEntity->GetIsTypeVehicle())
-            pVehicle = (CVehicle *)pPlayerPed->m_pAttachToEntity;
+            pVehicle = (CVehicle*)pPlayerPed->m_pAttachToEntity;
     }
 
     return pVehicle;

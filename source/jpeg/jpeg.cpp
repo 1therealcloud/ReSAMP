@@ -1,11 +1,11 @@
 #include "jpeg.h"
 
-#include <stdio.h>
-#include <string.h>
-
 #include "../Core/FileMgr.h"
 #include "../FrontEnd/Frontend.h"
 #include "../skeleton/skeleton.h"
+
+#include <stdio.h>
+#include <string.h>
 // the original's file works out Camera.h and handlingMgr.h's constants at startup (850560-850600, #383)
 #include "../Core/Camera.h"
 #include "../Vehicles/handlingMgr.h"
@@ -13,21 +13,17 @@
 // defined last to first of the original's .bss (bd0160-c02b84): the precompiled header lays out the last defined first
 unsigned int g_tmp_buffer_offset;
 unsigned int g_tmp_buffer_size;
-char **g_tmp_buffer;
+char** g_tmp_buffer;
 static unsigned char jpegBuffer[JPEG_BUFFER_SIZE];
 static s_native gFileId;
 static int32 gBufferId;
 static __declspec(align(16)) uint8 gJPegScanline[JPEG_SCANLINE_BUFFER_SIZE];
 
-uint32 *pDst;
+uint32* pDst;
 
-void InitSource(j_decompress_ptr cinfo)
-{
-}
+void InitSource(j_decompress_ptr cinfo) {}
 
-void TermSource(j_decompress_ptr cinfo)
-{
-}
+void TermSource(j_decompress_ptr cinfo) {}
 
 void BufferInitDestination(j_compress_ptr cinfo)
 {
@@ -65,7 +61,7 @@ void BufferTermDestination(j_compress_ptr cinfo)
 
 boolean BufferFillInputBuffer(j_decompress_ptr cinfo)
 {
-    int32 bytes = sizeof(jpegBuffer);  // unused: libGTASA's DWARF (190, const 204800)
+    int32 bytes = sizeof(jpegBuffer); // unused: libGTASA's DWARF (190, const 204800)
 
     memcpy(jpegBuffer, FrontEndMenuManager.gallery_image_buffer + gBufferId, sizeof(jpegBuffer));
 
@@ -77,13 +73,11 @@ boolean BufferFillInputBuffer(j_decompress_ptr cinfo)
     return TRUE;
 }
 
-void BufferSkipInputData(j_decompress_ptr cinfo, long int numBytes)
-{
-}
+void BufferSkipInputData(j_decompress_ptr cinfo, long int numBytes) {}
 
 boolean HDFillInputBuffer(j_decompress_ptr cinfo)
 {
-    int32 bytes = CFileMgr::Read(gFileId, (char *)jpegBuffer, sizeof(jpegBuffer));
+    int32 bytes = CFileMgr::Read(gFileId, (char*)jpegBuffer, sizeof(jpegBuffer));
 
     if (bytes <= 0)
         return FALSE;
@@ -106,7 +100,7 @@ void InitDestination(j_compress_ptr cinfo)
 
 boolean HDEmptyOutputBuffer(j_compress_ptr cinfo)
 {
-    CFileMgr::Write(gFileId, (char *)jpegBuffer, sizeof(jpegBuffer));
+    CFileMgr::Write(gFileId, (char*)jpegBuffer, sizeof(jpegBuffer));
 
     cinfo->dest->next_output_byte = jpegBuffer;
     cinfo->dest->free_in_buffer = sizeof(jpegBuffer);
@@ -118,15 +112,15 @@ void HDTermDestination(j_compress_ptr cinfo)
     int32 size = (int32)(cinfo->dest->next_output_byte - jpegBuffer);
 
     if (size > 0)
-        CFileMgr::Write(gFileId, (char *)jpegBuffer, size);
+        CFileMgr::Write(gFileId, (char*)jpegBuffer, size);
 }
 
-void JPegCompressScreen(RwCamera *pCamera, jpeg_destination_mgr &dest_mgr)
+void JPegCompressScreen(RwCamera* pCamera, jpeg_destination_mgr& dest_mgr)
 {
     jpeg_compress_struct cinfo;
     jpeg_error_mgr jerr;
 
-    RwImage *pImage = RsGrabScreen(pCamera);
+    RwImage* pImage = RsGrabScreen(pCamera);
 
     cinfo.err = jpeg_std_error(&jerr);
 
@@ -145,9 +139,9 @@ void JPegCompressScreen(RwCamera *pCamera, jpeg_destination_mgr &dest_mgr)
     jpeg_start_compress(&cinfo, TRUE);
 
     int32 scanline = 0;
-    uint8 *pBuffer = pImage->cpPixels;
+    uint8* pBuffer = pImage->cpPixels;
 
-    uint8 *pScanBuffer = pBuffer;
+    uint8* pScanBuffer = pBuffer;
     while (cinfo.next_scanline < cinfo.image_height)
     {
         pScanBuffer = pBuffer + scanline * pImage->width * JPEG_BYTES_PER_PIXEL;
@@ -163,15 +157,14 @@ void JPegCompressScreen(RwCamera *pCamera, jpeg_destination_mgr &dest_mgr)
         RwImageDestroy(pImage);
 }
 
-bool CopyCameraRasterScanlineToTexture(RwRaster *pRaster, int32 scanline, uint32 start_x, uint32 end_x)
+bool CopyCameraRasterScanlineToTexture(RwRaster* pRaster, int32 scanline, uint32 start_x, uint32 end_x)
 {
     for (uint32 i = start_x; i < end_x; i++)
     {
         // RV: libGTASA declares rgb as a CRGBA (DWARF line 739; Android's CRGBA rgb(r, g, b, 255)); declared so, it
         // calls PC's out-of-line CRGBA::CRGBA(r, g, b, a) (7170c0), and PC's function makes no such call, so PC's
         // source didn't have it
-        RwRGBA rgb = {gJPegScanline[i * JPEG_BYTES_PER_PIXEL], gJPegScanline[i * JPEG_BYTES_PER_PIXEL + 1],
-                      gJPegScanline[i * JPEG_BYTES_PER_PIXEL + 2], 255};
+        RwRGBA rgb = {gJPegScanline[i * JPEG_BYTES_PER_PIXEL], gJPegScanline[i * JPEG_BYTES_PER_PIXEL + 1], gJPegScanline[i * JPEG_BYTES_PER_PIXEL + 2], 255};
         *pDst = RwRGBAToPixel(&rgb, RwRasterGetFormat(pRaster));
         pDst++;
     }
@@ -179,7 +172,7 @@ bool CopyCameraRasterScanlineToTexture(RwRaster *pRaster, int32 scanline, uint32
     return true;
 }
 
-bool8 JPegDecompressToRaster(RwRaster *pRaster, jpeg_source_mgr &src_mgr)
+bool8 JPegDecompressToRaster(RwRaster* pRaster, jpeg_source_mgr& src_mgr)
 {
     jpeg_decompress_struct cinfo;
     jpeg_error_mgr jerr;
@@ -204,10 +197,10 @@ bool8 JPegDecompressToRaster(RwRaster *pRaster, jpeg_source_mgr &src_mgr)
     }
 
     int32 scanline = 0;
-    uint8 *pBuffer;
+    uint8* pBuffer;
     bool8 success = false;
 
-    pDst = (uint32 *)RwRasterLock(pRaster, 0, rwRASTERLOCKWRITE);
+    pDst = (uint32*)RwRasterLock(pRaster, 0, rwRASTERLOCKWRITE);
 
     while (cinfo.output_scanline < cinfo.output_height)
     {
@@ -234,7 +227,7 @@ bool8 JPegDecompressToRaster(RwRaster *pRaster, jpeg_source_mgr &src_mgr)
     return success;
 }
 
-void JPegCompressScreenToBuffer(RwCamera *pCamera, char **buffer, unsigned int *size)
+void JPegCompressScreenToBuffer(RwCamera* pCamera, char** buffer, unsigned int* size)
 {
     g_tmp_buffer = buffer;
     g_tmp_buffer_size = *size;
@@ -253,7 +246,7 @@ void JPegCompressScreenToBuffer(RwCamera *pCamera, char **buffer, unsigned int *
 
 // Decodes the menu's gallery image: buffer is only checked for NULL, the data comes from
 // FrontEndMenuManager.gallery_image_buffer, read sizeof(jpegBuffer) at a time
-bool8 JPegDecompressToVramFromBuffer(RwRaster *pRaster, char **buffer)
+bool8 JPegDecompressToVramFromBuffer(RwRaster* pRaster, char** buffer)
 {
     jpeg_source_mgr src_mgr;
 
@@ -262,7 +255,7 @@ bool8 JPegDecompressToVramFromBuffer(RwRaster *pRaster, char **buffer)
 
     gBufferId = 0;
 
-    int32 bytes = sizeof(jpegBuffer);  // unused: libGTASA's DWARF (451, const 204800)
+    int32 bytes = sizeof(jpegBuffer); // unused: libGTASA's DWARF (451, const 204800)
     memcpy(jpegBuffer, FrontEndMenuManager.gallery_image_buffer, sizeof(jpegBuffer));
 
     src_mgr.init_source = InitSource;
@@ -278,7 +271,7 @@ bool8 JPegDecompressToVramFromBuffer(RwRaster *pRaster, char **buffer)
     return true;
 }
 
-void JPegCompressScreenToFile(RwCamera *pCamera, const char *pFilename)
+void JPegCompressScreenToFile(RwCamera* pCamera, const char* pFilename)
 {
     jpeg_destination_mgr dest_mgr;
 

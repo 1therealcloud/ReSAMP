@@ -1,34 +1,32 @@
-#include <string.h>
 #include "WeaponInfo.h"
-#include "../Core/Entity.h"  // as Android's (TweakFloat's: libGTASA's DWARF has the typedef from Entity.h here)
+
+#include "../Core/Entity.h" // as Android's (TweakFloat's: libGTASA's DWARF has the typedef from Entity.h here)
+
+#include <string.h>
 // the original's file works out Camera.h and handlingMgr.h's constants at startup (855d50-855df0, #383)
 #include "../Core/Camera.h"
-#include "../Vehicles/handlingMgr.h"
 #include "../Core/Stats.h"
+#include "../Vehicles/handlingMgr.h"
 
 CWeaponInfo aWeaponInfo[NUM_WEAPON_INFOS];
 
 tAnimAimOffsets CWeaponInfo::ms_aWeaponAimOffsets[NUM_WEAPON_AIM_OFFSETS];
 
-char *CWeaponInfo::ms_aWeaponNames[] = {
-    "UNARMED",      "BRASSKNUCKLE", "GOLFCLUB",    "NIGHTSTICK",     "KNIFE",       "BASEBALLBAT",
-    "SHOVEL",       "POOLCUE",      "KATANA",      "CHAINSAW",       "DILDO1",      "DILDO2",
-    "VIBE1",        "VIBE2",        "FLOWERS",     "CANE",           "GRENADE",     "TEARGAS",
-    "MOLOTOV",      "ROCKET",       "ROCKET_HS",   "FREEFALL_BOMB",  "PISTOL",      "PISTOL_SILENCED",
-    "DESERT_EAGLE", "SHOTGUN",      "SAWNOFF",     "SPAS12",         "MICRO_UZI",   "MP5",
-    "AK47",         "M4",           "TEC9",        "COUNTRYRIFLE",   "SNIPERRIFLE", "RLAUNCHER",
-    "RLAUNCHER_HS", "FTHROWER",     "MINIGUN",     "SATCHEL_CHARGE", "DETONATOR",   "SPRAYCAN",
-    "EXTINGUISHER", "CAMERA",       "NIGHTVISION", "INFRARED",       "PARACHUTE",   "",
+char* CWeaponInfo::ms_aWeaponNames[] = {
+    "UNARMED",      "BRASSKNUCKLE", "GOLFCLUB",     "NIGHTSTICK", "KNIFE",        "BASEBALLBAT",   "SHOVEL",    "POOLCUE",
+    "KATANA",       "CHAINSAW",     "DILDO1",       "DILDO2",     "VIBE1",        "VIBE2",         "FLOWERS",   "CANE",
+    "GRENADE",      "TEARGAS",      "MOLOTOV",      "ROCKET",     "ROCKET_HS",    "FREEFALL_BOMB", "PISTOL",    "PISTOL_SILENCED",
+    "DESERT_EAGLE", "SHOTGUN",      "SAWNOFF",      "SPAS12",     "MICRO_UZI",    "MP5",           "AK47",      "M4",
+    "TEC9",         "COUNTRYRIFLE", "SNIPERRIFLE",  "RLAUNCHER",  "RLAUNCHER_HS", "FTHROWER",      "MINIGUN",   "SATCHEL_CHARGE",
+    "DETONATOR",    "SPRAYCAN",     "EXTINGUISHER", "CAMERA",     "NIGHTVISION",  "INFRARED",      "PARACHUTE", "",
     "ARMOUR",
 };
 
-void CWeaponInfo::Shutdown()
-{
-}
+void CWeaponInfo::Shutdown() {}
 
 // An if chain where libGTASA has a switch (its tbb on 128): PC's compares each jump past their arm, and under cl 13 any
 // switch on the four skill levels is a jump table, so PC's text isn't mobile's switch (docs/symptoms 2026-11-21-0448)
-CWeaponInfo *CWeaponInfo::GetWeaponInfo(eWeaponType WeaponType, int8 nSkillLevel)
+CWeaponInfo* CWeaponInfo::GetWeaponInfo(eWeaponType WeaponType, int8 nSkillLevel)
 {
     // the skill levels' entries follow the standard ones: poor, pro and special for the 11 weapons from the pistol
     int16 WeaponTypeSlot = WEAPONTYPE_LAST_WEAPONTYPE;
@@ -60,12 +58,12 @@ int32 CWeaponInfo::GetSkillStatIndex(eWeaponType WeaponType)
     {
         switch (WeaponType)
         {
-        case WEAPONTYPE_TEC9:
-            nWeaponIndex = WEAPONTYPE_MICRO_UZI - WEAPONTYPE_PISTOL;
-            break;
-        case WEAPONTYPE_COUNTRYRIFLE:
-            nWeaponIndex = WEAPONTYPE_SNIPERRIFLE - WEAPONTYPE_PISTOL;
-            break;
+            case WEAPONTYPE_TEC9:
+                nWeaponIndex = WEAPONTYPE_MICRO_UZI - WEAPONTYPE_PISTOL;
+                break;
+            case WEAPONTYPE_COUNTRYRIFLE:
+                nWeaponIndex = WEAPONTYPE_SNIPERRIFLE - WEAPONTYPE_PISTOL;
+                break;
         }
     }
     else
@@ -74,7 +72,7 @@ int32 CWeaponInfo::GetSkillStatIndex(eWeaponType WeaponType)
     return nWeaponIndex + WEAPONTYPE_PISTOL_SKILL;
 }
 
-eWeaponType CWeaponInfo::FindWeaponType(const char *pString)
+eWeaponType CWeaponInfo::FindWeaponType(const char* pString)
 {
     for (int32 i = 0; i <= WEAPONTYPE_ARMOUR; i++)
     {

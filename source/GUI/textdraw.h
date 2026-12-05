@@ -1,8 +1,10 @@
 #pragma once
 
 #include <windows.h>
-#include <stddef.h>
+
 #include <rwcore.h>
+
+#include <stddef.h>
 
 #define MAX_TEXT_DRAW_TEXTURES 200
 
@@ -10,7 +12,7 @@
 // wire layout of RPC_ShowTextDraw
 struct TextDrawTransmit
 {
-    BYTE flags;  // 1 box, 2 left, 4 right, 8 center, 16 proportional
+    BYTE flags; // 1 box, 2 left, 4 right, 8 center, 16 proportional
     float letterWidth, letterHeight;
     DWORD letterColor;
     float lineWidth, lineHeight;
@@ -66,10 +68,10 @@ class CTextDraw
 public:
     TextDrawState data;
 
-    CTextDraw(const TextDrawTransmit *info, const char *text);
+    CTextDraw(const TextDrawTransmit* info, const char* text);
     ~CTextDraw();
 
-    void SetText(const char *text);
+    void SetText(const char* text);
     void LoadTexture();
     void Draw();
     void PrepareModelPreview();
@@ -87,10 +89,10 @@ static_assert(offsetof(TextDrawState, hovered) == 0x9d1, "TextDrawState::hovered
 static_assert(sizeof(CTextDraw) == 0x9d6, "CTextDraw size");
 
 // texture slots shared by style 4 sprites and style 5 previews, each a CSprite2d's texture
-extern RwTexture *g_textDrawTextures[MAX_TEXT_DRAW_TEXTURES];
+extern RwTexture* g_textDrawTextures[MAX_TEXT_DRAW_TEXTURES];
 extern DWORD g_textDrawTextureUsed[MAX_TEXT_DRAW_TEXTURES];
 
 int GameAllocateTextDrawTexture();
 void GameReleaseTextDrawTexture(int slot);
-void GameDestroyTextDrawTexture(RwTexture *texture);
+void GameDestroyTextDrawTexture(RwTexture* texture);
 BOOL GameInitializeTextDrawTextures();

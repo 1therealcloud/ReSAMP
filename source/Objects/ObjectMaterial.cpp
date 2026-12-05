@@ -1,45 +1,47 @@
 #include "ObjectMaterial.h"
-#include "../Network/objectpool.h"
+
 #include "../Network/nethooks.h"
-#include "Object.h"
+#include "../Network/objectpool.h"
+#include "../Pipes/MBR/CustomBuildingDNPipeline.h"
+#include "../Renderer/Streaming.h"
 #include "../Renderer/font.h"
 #include "../Renderer/sprite2d.h"
-#include "../Renderer/Streaming.h"
 #include "../RwStuff/TxdStore.h"
 #include "../RwStuff/setup.h"
-#include "../Pipes/MBR/CustomBuildingDNPipeline.h"
+#include "Object.h"
 
 #include <rpworld.h>
-#include <string.h>
-#include <ctype.h>
 #include <unordered_map>
+
+#include <ctype.h>
+#include <string.h>
 #include <vector>
 
 #define MATERIAL_TEXT_MAX_SIZE 512
 
 // objects holding any material, looked up from their render
-static std::unordered_map<CObject *, NetObject *> s_objects;
+static std::unordered_map<CObject*, NetObject*> s_objects;
 
 // state the render swap saves, restored after
 struct SavedMaterial
 {
-    RpMaterial *pMaterial;
-    RwTexture *pTexture;
+    RpMaterial* pMaterial;
+    RwTexture* pTexture;
     RwRGBA color;
 };
 struct SavedGeometry
 {
-    RpGeometry *pGeometry;
+    RpGeometry* pGeometry;
     RwUInt32 flags;
 };
 static std::vector<SavedMaterial> s_savedMaterials;
 static std::vector<SavedGeometry> s_savedGeometries;
-static NetObject *s_pRendering;
+static NetObject* s_pRendering;
 
-static RwCamera *s_pTextCamera;
-static RwRaster *s_pTextZRaster;
+static RwCamera* s_pTextCamera;
+static RwRaster* s_pTextZRaster;
 
-static bool HasMaterials(NetObject *pNet)
+static bool HasMaterials(NetObject* pNet)
 {
     for (int i = 0; i < MAX_OBJECT_MATERIALS; i++)
         if (pNet->Materials[i].byteType)
@@ -47,7 +49,7 @@ static bool HasMaterials(NetObject *pNet)
     return false;
 }
 
-static void UpdateRegistration(NetObject *pNet)
+static void UpdateRegistration(NetObject* pNet)
 {
     if (!pNet->pObject)
         return;
@@ -58,10 +60,10 @@ static void UpdateRegistration(NetObject *pNet)
 }
 
 // sa-mp's OBJECT_MATERIAL_SIZE_* (10 to 140 in steps of 10)
-static bool GetMaterialSize(BYTE byteSize, int *w, int *h)
+static bool GetMaterialSize(BYTE byteSize, int* w, int* h)
 {
-    static const int sizes[14][2] = {{32, 32},   {64, 32},   {64, 64},   {128, 32},  {128, 64},  {128, 128}, {256, 32},
-                                     {256, 64},  {256, 128}, {256, 256}, {512, 64},  {512, 128}, {512, 256}, {512, 512}};
+    static const int sizes[14][2] = {{32, 32},  {64, 32},   {64, 64},   {128, 32}, {128, 64},  {128, 128}, {256, 32},
+                                     {256, 64}, {256, 128}, {256, 256}, {512, 64}, {512, 128}, {512, 256}, {512, 512}};
     int i = byteSize / 10 - 1;
     if (byteSize % 10 || i < 0 || i >= 14)
         return false;
@@ -71,7 +73,7 @@ static bool GetMaterialSize(BYTE byteSize, int *w, int *h)
 }
 
 // windows font faces onto the game's four fonts
-static uint8 GetFontStyle(const char *szFont)
+static uint8 GetFontStyle(const char* szFont)
 {
     char face[64];
     size_t i;
@@ -80,8 +82,7 @@ static uint8 GetFontStyle(const char *szFont)
     face[i] = 0;
     if (strstr(face, "pricedown") || strstr(face, "impact"))
         return FO_FONT_STYLE_HEADING;
-    if (strstr(face, "gothic") || strstr(face, "diploma") || strstr(face, "times") || strstr(face, "georgia") ||
-        strstr(face, "serif") && !strstr(face, "sans"))
+    if (strstr(face, "gothic") || strstr(face, "diploma") || strstr(face, "times") || strstr(face, "georgia") || strstr(face, "serif") && !strstr(face, "sans"))
         return FO_FONT_STYLE_BANK;
     if (strstr(face, "courier") || strstr(face, "mono") || strstr(face, "lucida console") || strstr(face, "consol"))
         return FO_FONT_STYLE_SPACEAGE;
@@ -94,10 +95,10 @@ static CRGBA ArgbToRGBA(DWORD argb)
 }
 
 // sa-mp text: {RRGGBB} embeds become cfont colour tokens where they match one, newlines become ~n~
-static void ConvertText(const char *szIn, char *szOut, size_t size)
+static void ConvertText(const char* szIn, char* szOut, size_t size)
 {
     size_t o = 0;
-    for (const char *p = szIn; *p && o + 4 < size; p++)
+    for (const char* p = szIn; *p && o + 4 < size; p++)
     {
         if (*p == '\n')
         {
@@ -123,7 +124,7 @@ static void ConvertText(const char *szIn, char *szOut, size_t size)
     szOut[o] = 0;
 }
 
-static void ReleaseTexture(NetObjectMaterial *pMat)
+static void ReleaseTexture(NetObjectMaterial* pMat)
 {
     // drops our ref on a txd texture, destroys a text texture with its raster
     if (pMat->pTexture)
@@ -138,7 +139,7 @@ static void ReleaseTexture(NetObjectMaterial *pMat)
     }
 }
 
-static void LoadTexture(NetObjectMaterial *pMat)
+static void LoadTexture(NetObjectMaterial* pMat)
 {
     pMat->iTxdSlot = -1;
     if (!pMat->szTxd[0] || !_stricmp(pMat->szTxd, "none") || !pMat->szTexture[0])
@@ -164,7 +165,7 @@ static void LoadTexture(NetObjectMaterial *pMat)
         if (!CTxdStore::GetTxd(slot))
             return;
     }
-    RwTexture *pTex = RwTexDictionaryFindNamedTexture(CTxdStore::GetTxd(slot), pMat->szTexture);
+    RwTexture* pTex = RwTexDictionaryFindNamedTexture(CTxdStore::GetTxd(slot), pMat->szTexture);
     if (!pTex)
         return;
     // the ref keeps the txd from being streamed out while the object uses it
@@ -174,13 +175,13 @@ static void LoadTexture(NetObjectMaterial *pMat)
     pMat->pTexture = pTex;
 }
 
-static void CreateTextTexture(NetObjectMaterial *pMat)
+static void CreateTextTexture(NetObjectMaterial* pMat)
 {
     int w, h;
     // an unknown size gets no text texture, as sa-mp's ConstructMaterialText
     if (!GetMaterialSize(pMat->byteMaterialSize, &w, &h))
         return;
-    RwRaster *pRaster = RwRasterCreate(w, h, 32, rwRASTERTYPECAMERATEXTURE | rwRASTERFORMAT8888);
+    RwRaster* pRaster = RwRasterCreate(w, h, 32, rwRASTERTYPECAMERATEXTURE | rwRASTERFORMAT8888);
     if (!pRaster)
         return;
     pMat->pTexture = RwTextureCreate(pRaster);
@@ -192,7 +193,7 @@ static void CreateTextTexture(NetObjectMaterial *pMat)
     RwTextureSetFilterMode(pMat->pTexture, rwFILTERLINEAR);
 }
 
-void ObjectMaterialApply(NetObject *pNet, NetObjectMaterial *pMat)
+void ObjectMaterialApply(NetObject* pNet, NetObjectMaterial* pMat)
 {
     pMat->iTxdSlot = -1;
     pMat->pTexture = nullptr;
@@ -203,7 +204,7 @@ void ObjectMaterialApply(NetObject *pNet, NetObjectMaterial *pMat)
     UpdateRegistration(pNet);
 }
 
-void ObjectMaterialRelease(NetObject *pNet, NetObjectMaterial *pMat)
+void ObjectMaterialRelease(NetObject* pNet, NetObjectMaterial* pMat)
 {
     if (pMat->byteType)
         ReleaseTexture(pMat);
@@ -240,7 +241,7 @@ void ObjectMaterialsShutdown()
 {
     if (!s_pTextCamera)
         return;
-    RwFrame *pFrame = RwCameraGetFrame(s_pTextCamera);
+    RwFrame* pFrame = RwCameraGetFrame(s_pTextCamera);
     RwCameraSetFrame(s_pTextCamera, nullptr);
     if (pFrame)
         RwFrameDestroy(pFrame);
@@ -254,9 +255,9 @@ void ObjectMaterialsShutdown()
 }
 
 // draws one text material with cfont into its raster
-static void RenderText(NetObjectMaterial *pMat)
+static void RenderText(NetObjectMaterial* pMat)
 {
-    RwRaster *pRaster = RwTextureGetRaster(pMat->pTexture);
+    RwRaster* pRaster = RwTextureGetRaster(pMat->pTexture);
     float w = (float)RwRasterGetWidth(pRaster), h = (float)RwRasterGetHeight(pRaster);
 
     RwCameraSetRaster(s_pTextCamera, pRaster);
@@ -268,11 +269,11 @@ static void RenderText(NetObjectMaterial *pMat)
         RwCameraSetRaster(s_pTextCamera, nullptr);
         return;
     }
-    RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void *)FALSE);
-    RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void *)FALSE);
-    RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void *)TRUE);
-    RwRenderStateSet(rwRENDERSTATESRCBLEND, (void *)rwBLENDSRCALPHA);
-    RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void *)rwBLENDINVSRCALPHA);
+    RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void*)FALSE);
+    RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void*)FALSE);
+    RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void*)TRUE);
+    RwRenderStateSet(rwRENDERSTATESRCBLEND, (void*)rwBLENDSRCALPHA);
+    RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void*)rwBLENDINVSRCALPHA);
 
     static char szText[2048 + 512];
     ConvertText(pMat->szText ? pMat->szText : "", szText, sizeof(szText));
@@ -295,21 +296,21 @@ static void RenderText(NetObjectMaterial *pMat)
     float x;
     switch (pMat->byteAlignment)
     {
-    case 0:  // left
-        CFont::SetOrientation(FO_LEFT);
-        CFont::SetWrapx(w);
-        x = 0.0f;
-        break;
-    case 2:  // right
-        CFont::SetOrientation(FO_RIGHT);
-        CFont::SetRightJustifyWrap(0.0f);
-        x = w;
-        break;
-    default:  // centre
-        CFont::SetOrientation(FO_CENTRE);
-        CFont::SetCentreSize(w);
-        x = w * 0.5f;
-        break;
+        case 0: // left
+            CFont::SetOrientation(FO_LEFT);
+            CFont::SetWrapx(w);
+            x = 0.0f;
+            break;
+        case 2: // right
+            CFont::SetOrientation(FO_RIGHT);
+            CFont::SetRightJustifyWrap(0.0f);
+            x = w;
+            break;
+        default: // centre
+            CFont::SetOrientation(FO_CENTRE);
+            CFont::SetCentreSize(w);
+            x = w * 0.5f;
+            break;
     }
     // centred vertically as sa-mp's DT_VCENTER
     int lines = CFont::GetNumberLines(x, 0.0f, szText);
@@ -327,15 +328,15 @@ void ObjectMaterialsPreRender()
     if (s_objects.empty() || !Scene.camera)
         return;
     bool bCamera = false;
-    for (auto &it : s_objects)
+    for (auto& it : s_objects)
     {
-        NetObject *pNet = it.second;
+        NetObject* pNet = it.second;
         // only streamed in objects draw, a lost render target is filled again on the next frame
         if (!pNet->pObject || !pNet->pObject->m_pRwObject)
             continue;
         for (int i = 0; i < MAX_OBJECT_MATERIALS; i++)
         {
-            NetObjectMaterial *pMat = &pNet->Materials[i];
+            NetObjectMaterial* pMat = &pNet->Materials[i];
             if (pMat->byteType != 2 || !pMat->pTexture)
                 continue;
             if (!bCamera)
@@ -350,20 +351,20 @@ void ObjectMaterialsPreRender()
 }
 
 // swaps one atomic's materials for the object's overrides
-static RpAtomic *SwapAtomicMaterials(RpAtomic *pAtomic, void *data)
+static RpAtomic* SwapAtomicMaterials(RpAtomic* pAtomic, void* data)
 {
-    NetObject *pNet = (NetObject *)data;
-    RpGeometry *pGeometry = RpAtomicGetGeometry(pAtomic);
+    NetObject* pNet = (NetObject*)data;
+    RpGeometry* pGeometry = RpAtomicGetGeometry(pAtomic);
     if (!pGeometry)
         return pAtomic;
     bool bColour = false;
     int count = RpGeometryGetNumMaterials(pGeometry);
     for (int i = 0; i < count && i < MAX_OBJECT_MATERIALS; i++)
     {
-        NetObjectMaterial *pMat = &pNet->Materials[i];
+        NetObjectMaterial* pMat = &pNet->Materials[i];
         if (!pMat->byteType)
             continue;
-        RpMaterial *pMaterial = RpGeometryGetMaterial(pGeometry, i);
+        RpMaterial* pMaterial = RpGeometryGetMaterial(pGeometry, i);
         SavedMaterial saved = {pMaterial, RpMaterialGetTexture(pMaterial), *RpMaterialGetColor(pMaterial)};
         // as the car plate swap, the extra ref keeps the original alive while it is out of the material
         if (saved.pTexture)
@@ -393,7 +394,7 @@ static RpAtomic *SwapAtomicMaterials(RpAtomic *pAtomic, void *data)
     return pAtomic;
 }
 
-bool NetHook_ObjectRenderBegin(CObject *pObject)
+bool NetHook_ObjectRenderBegin(CObject* pObject)
 {
     if (s_objects.empty() || s_pRendering)
         return false;
@@ -402,17 +403,17 @@ bool NetHook_ObjectRenderBegin(CObject *pObject)
         return false;
     s_pRendering = it->second;
     if (RwObjectGetType(pObject->m_pRwObject) == rpCLUMP)
-        RpClumpForAllAtomics((RpClump *)pObject->m_pRwObject, SwapAtomicMaterials, s_pRendering);
+        RpClumpForAllAtomics((RpClump*)pObject->m_pRwObject, SwapAtomicMaterials, s_pRendering);
     else
-        SwapAtomicMaterials((RpAtomic *)pObject->m_pRwObject, s_pRendering);
+        SwapAtomicMaterials((RpAtomic*)pObject->m_pRwObject, s_pRendering);
     return true;
 }
 
-void NetHook_ObjectRenderEnd(CObject *pObject)
+void NetHook_ObjectRenderEnd(CObject* pObject)
 {
     for (size_t i = s_savedMaterials.size(); i-- > 0;)
     {
-        SavedMaterial &saved = s_savedMaterials[i];
+        SavedMaterial& saved = s_savedMaterials[i];
         RpMaterialSetTexture(saved.pMaterial, saved.pTexture);
         if (saved.pTexture)
             RwTextureDestroy(saved.pTexture);

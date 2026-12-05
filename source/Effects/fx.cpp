@@ -1,19 +1,21 @@
 #include "fx.h"
-#include "fxManager.h"
-#include "fxSystem.h"
-#include "fxUtils.h"
+
 #include "../Core/Camera.h"
 #include "../Core/General.h"
+#include "../Core/SurfaceTable.h"
 #include "../Core/Timer.h"
 #include "../Core/localisation.h"
 #include "../Core/player.h"
-#include "../Core/SurfaceTable.h"
 #include "../Maths/Maths.h"
+#include "../ModelInfo/VehicleModelInfo.h"
 #include "../Peds/PlayerPed.h"
 #include "../Renderer/Shadows.h"
-#include "../Vehicles/Vehicle.h"
-#include "../ModelInfo/VehicleModelInfo.h"
 #include "../Renderer/weather.h"
+#include "../Vehicles/Vehicle.h"
+#include "fxManager.h"
+#include "fxSystem.h"
+#include "fxUtils.h"
+
 #include <stdlib.h>
 
 // how far back along this frame's move the i-th of n particles goes, as AddSparks, AddWheelSand and AddWheelDust write it
@@ -28,13 +30,9 @@ Fx_c g_fx;
 RwV3d g_windDir = {1.0f, 0.0f, 0.0f};
 float g_windStrength = 1.0f;
 
-Fx_c::Fx_c()
-{
-}
+Fx_c::Fx_c() {}
 
-Fx_c::~Fx_c()
-{
-}
+Fx_c::~Fx_c() {}
 
 bool8 Fx_c::Init()
 {
@@ -59,12 +57,12 @@ void Fx_c::Exit()
     g_fxMan.Exit();
 }
 
-void Fx_c::Update(RwCamera *camPtr, float deltaTime)
+void Fx_c::Update(RwCamera* camPtr, float deltaTime)
 {
     g_fxMan.Update(camPtr, deltaTime);
 }
 
-void Fx_c::Render(RwCamera *camPtr, bool8 doHeatHaze)
+void Fx_c::Render(RwCamera* camPtr, bool8 doHeatHaze)
 {
     g_fxMan.Render(camPtr, doHeatHaze);
 }
@@ -121,7 +119,7 @@ void Fx_c::ExitStaticSystems()
     g_fxMan.DestroyFxSystem(m_fxSysGlass);
 }
 
-void Fx_c::AddBlood(CVector &pos, CVector &dir, int32 num, float lightMult)
+void Fx_c::AddBlood(CVector& pos, CVector& dir, int32 num, float lightMult)
 {
     if (!CLocalisation::Blood())
     {
@@ -167,7 +165,7 @@ void Fx_c::AddBlood(CVector &pos, CVector &dir, int32 num, float lightMult)
     }
 }
 
-void Fx_c::AddWood(CVector &pos, CVector &dir, int32 num, float lightMult)
+void Fx_c::AddWood(CVector& pos, CVector& dir, int32 num, float lightMult)
 {
     CVector vec = TheCamera.GetPosition() - pos;
     if (vec.MagnitudeSqr() > FX_CULL_DIST * FX_CULL_DIST)
@@ -194,8 +192,7 @@ void Fx_c::AddWood(CVector &pos, CVector &dir, int32 num, float lightMult)
     }
 }
 
-void Fx_c::AddSparks(CVector &pos, CVector &dir, float speed, int32 num, CVector vecMoveSpeed, bool8 useGravity,
-                     float sparkSpread, float lifeMult)
+void Fx_c::AddSparks(CVector& pos, CVector& dir, float speed, int32 num, CVector vecMoveSpeed, bool8 useGravity, float sparkSpread, float lifeMult)
 {
     CVector vec = TheCamera.GetPosition() - pos;
     float magSqr = vec.MagnitudeSqr();
@@ -229,18 +226,16 @@ void Fx_c::AddSparks(CVector &pos, CVector &dir, float speed, int32 num, CVector
 
         if (useGravity)
         {
-            g_fx.m_fxSysSpark->AddParticle(&pos2, &vel, d * 0.05f, &fxMults,
-                                           FX_NO_ZROT, FX_LIGHT_MULT_FULL, FX_LIGHT_MULT_LIMIT, false);
+            g_fx.m_fxSysSpark->AddParticle(&pos2, &vel, d * 0.05f, &fxMults, FX_NO_ZROT, FX_LIGHT_MULT_FULL, FX_LIGHT_MULT_LIMIT, false);
         }
         else
         {
-            g_fx.m_fxSysSpark2->AddParticle(&pos2, &vel, d * 0.05f, &fxMults,
-                                            FX_NO_ZROT, FX_LIGHT_MULT_FULL, FX_LIGHT_MULT_LIMIT, false);
+            g_fx.m_fxSysSpark2->AddParticle(&pos2, &vel, d * 0.05f, &fxMults, FX_NO_ZROT, FX_LIGHT_MULT_FULL, FX_LIGHT_MULT_LIMIT, false);
         }
     }
 }
 
-void Fx_c::AddTyreBurst(CVector &pos, CVector &dir)
+void Fx_c::AddTyreBurst(CVector& pos, CVector& dir)
 {
     CVector vec = TheCamera.GetPosition() - pos;
     if (vec.MagnitudeSqr() > FX_CULL_DIST * FX_CULL_DIST)
@@ -252,12 +247,11 @@ void Fx_c::AddTyreBurst(CVector &pos, CVector &dir)
 
     for (int32 j = 0; j < 4; j++)
     {
-        g_fx.m_fxSysSmoke2->AddParticle(&pos, &dir, j * 0.05f, &fxMults,
-                                        FX_NO_ZROT, FX_LIGHT_MULT_FULL, FX_LIGHT_MULT_LIMIT, false);
+        g_fx.m_fxSysSmoke2->AddParticle(&pos, &dir, j * 0.05f, &fxMults, FX_NO_ZROT, FX_LIGHT_MULT_FULL, FX_LIGHT_MULT_LIMIT, false);
     }
 }
 
-void Fx_c::AddBulletImpact(CVector &pos, CVector &dir, int32 surfaceId, int32 num, float lightMult)
+void Fx_c::AddBulletImpact(CVector& pos, CVector& dir, int32 surfaceId, int32 num, float lightMult)
 {
     int32 bulletFx = g_surfaceInfos.GetBulletFx(surfaceId);
 
@@ -286,8 +280,7 @@ void Fx_c::AddBulletImpact(CVector &pos, CVector &dir, int32 surfaceId, int32 nu
 
         for (int32 i = 0; i < numLoops; i++)
         {
-            g_fx.m_fxSysSmoke2->AddParticle(&pos, &dir, 0.0f + i * 0.05f, &fxMultsSmoke,
-                                            FX_NO_ZROT, lightMult, FX_LIGHT_MULT_LIMIT, false);
+            g_fx.m_fxSysSmoke2->AddParticle(&pos, &dir, 0.0f + i * 0.05f, &fxMultsSmoke, FX_NO_ZROT, lightMult, FX_LIGHT_MULT_LIMIT, false);
         }
     }
     else if (bulletFx == BULLETFX_SAND || bulletFx == BULLETFX_DUST)
@@ -309,8 +302,7 @@ void Fx_c::AddBulletImpact(CVector &pos, CVector &dir, int32 surfaceId, int32 nu
         for (int32 i = 0; i < numLoops; i++)
         {
             CVector speed = dir * 0.3f;
-            g_fx.m_fxSysSand->AddParticle(&pos, &speed, 0.0f + i * 0.05f, &fxMultsDust,
-                                          FX_NO_ZROT, lightMult, FX_LIGHT_MULT_LIMIT, false);
+            g_fx.m_fxSysSand->AddParticle(&pos, &speed, 0.0f + i * 0.05f, &fxMultsDust, FX_NO_ZROT, lightMult, FX_LIGHT_MULT_LIMIT, false);
         }
     }
     else if (bulletFx == BULLETFX_WOOD)
@@ -319,7 +311,7 @@ void Fx_c::AddBulletImpact(CVector &pos, CVector &dir, int32 surfaceId, int32 nu
     }
 }
 
-void Fx_c::AddPunchImpact(CVector &pos, CVector &dir, int32 num)
+void Fx_c::AddPunchImpact(CVector& pos, CVector& dir, int32 num)
 {
     CVector vec = TheCamera.GetPosition() - pos;
     if (vec.MagnitudeSqr() > FX_CULL_DIST * FX_CULL_DIST)
@@ -329,13 +321,11 @@ void Fx_c::AddPunchImpact(CVector &pos, CVector &dir, int32 num)
 
     FxPrtMult_c fxMults(1.0f, 1.0f, 1.0f, 0.4f, 0.1f, 0.0f, 0.1f);
 
-    g_fx.m_fxSysSmoke2->AddParticle(&pos, &dir, 0.0f, &fxMults,
-                                    FX_NO_ZROT, FX_LIGHT_MULT_FULL, FX_LIGHT_MULT_LIMIT, false);
-    g_fx.m_fxSysSmoke2->AddParticle(&pos, &dir, 0.05f, &fxMults,
-                                    FX_NO_ZROT, FX_LIGHT_MULT_FULL, FX_LIGHT_MULT_LIMIT, false);
+    g_fx.m_fxSysSmoke2->AddParticle(&pos, &dir, 0.0f, &fxMults, FX_NO_ZROT, FX_LIGHT_MULT_FULL, FX_LIGHT_MULT_LIMIT, false);
+    g_fx.m_fxSysSmoke2->AddParticle(&pos, &dir, 0.05f, &fxMults, FX_NO_ZROT, FX_LIGHT_MULT_FULL, FX_LIGHT_MULT_LIMIT, false);
 }
 
-void Fx_c::AddDebris(CVector &pos, RwRGBA &col, float sizeScale, int32 num)
+void Fx_c::AddDebris(CVector& pos, RwRGBA& col, float sizeScale, int32 num)
 {
     CVector vec = TheCamera.GetPosition() - pos;
     if (vec.MagnitudeSqr() > FX_CULL_DIST * FX_CULL_DIST)
@@ -367,14 +357,13 @@ void Fx_c::AddDebris(CVector &pos, RwRGBA &col, float sizeScale, int32 num)
         g_fx.m_fxSysDebris->EnablePrim(3, false);
         g_fx.m_fxSysDebris->EnablePrim(debrisId, true);
 
-        g_fx.m_fxSysDebris->AddParticle(&pos, &vel, 0.0f, &fxMults,
-                                        FX_NO_ZROT, FX_LIGHT_MULT_FULL, FX_LIGHT_MULT_LIMIT, false);
+        g_fx.m_fxSysDebris->AddParticle(&pos, &vel, 0.0f, &fxMults, FX_NO_ZROT, FX_LIGHT_MULT_FULL, FX_LIGHT_MULT_LIMIT, false);
 
         debrisId = (debrisId + 1) & 3;
     }
 }
 
-void Fx_c::AddGlass(CVector &pos, RwRGBA &col, float sizeScale, int32 num)
+void Fx_c::AddGlass(CVector& pos, RwRGBA& col, float sizeScale, int32 num)
 {
     CVector vec = TheCamera.GetPosition() - pos;
     if (vec.MagnitudeSqr() > FX_CULL_DIST * FX_CULL_DIST)
@@ -398,14 +387,13 @@ void Fx_c::AddGlass(CVector &pos, RwRGBA &col, float sizeScale, int32 num)
         vel.y = 20.0f * CGeneral::GetRandomNumberInRange(-0.25f, 0.25f);
         vel.z = 20.0f * CGeneral::GetRandomNumberInRange(0.1f, 0.25f);
 
-        g_fx.m_fxSysGlass->AddParticle(&pos, &vel, 0.0f, &fxMults,
-                                       FX_NO_ZROT, FX_LIGHT_MULT_FULL, FX_LIGHT_MULT_LIMIT, false);
+        g_fx.m_fxSysGlass->AddParticle(&pos, &vel, 0.0f, &fxMults, FX_NO_ZROT, FX_LIGHT_MULT_FULL, FX_LIGHT_MULT_LIMIT, false);
     }
 }
 
-void Fx_c::AddWheelSpray(CVehicle *pVeh, CVector pos, bool8 bWheelsSpinning, bool8 bInWater, float lightMult)
+void Fx_c::AddWheelSpray(CVehicle* pVeh, CVector pos, bool8 bWheelsSpinning, bool8 bInWater, float lightMult)
 {
-    CVehicle *pPlayerVehicle = FindPlayerVehicle();
+    CVehicle* pPlayerVehicle = FindPlayerVehicle();
 
     CVector vec = TheCamera.GetPosition() - pos;
     float distSqr = vec.MagnitudeSqr();
@@ -463,27 +451,25 @@ void Fx_c::AddWheelSpray(CVehicle *pVeh, CVector pos, bool8 bWheelsSpinning, boo
 
             for (int32 i = 0; i < numParticles; i++)
             {
-                RwV3d pos2 = pos - pVeh->m_vecMoveSpeed / (float)numParticles * (float)i * CTimer::GetTimeStep() +
-                             CVector(0.0f, 0.0f, 0.25f);
+                RwV3d pos2 = pos - pVeh->m_vecMoveSpeed / (float)numParticles * (float)i * CTimer::GetTimeStep() + CVector(0.0f, 0.0f, 0.25f);
                 RwV3d vel2 = vel;
 
                 vel2.z += ratio * CGeneral::GetRandomNumberInRange(1.0f, 2.0f);
 
-                g_fx.m_fxSysBoatSplash->AddParticle(&pos2, &vel2, 0.0f, &fxMults,
-                                                    FX_NO_ZROT, lightMult, FX_LIGHT_MULT_LIMIT, false);
+                g_fx.m_fxSysBoatSplash->AddParticle(&pos2, &vel2, 0.0f, &fxMults, FX_NO_ZROT, lightMult, FX_LIGHT_MULT_LIMIT, false);
             }
         }
     }
 }
 
-void Fx_c::AddWheelGrass(CVehicle *pVeh, CVector pos, bool8 bWheelsSpinning, float lightMult)
+void Fx_c::AddWheelGrass(CVehicle* pVeh, CVector pos, bool8 bWheelsSpinning, float lightMult)
 {
     if (pVeh->pDriver != FindPlayerPed(0) && pVeh->pDriver != FindPlayerPed(1))
     {
         return;
     }
 
-    CVehicle *pPlayerVehicle = FindPlayerVehicle();
+    CVehicle* pPlayerVehicle = FindPlayerVehicle();
 
     CVector vec = TheCamera.GetPosition() - pos;
     float distSqr = vec.MagnitudeSqr();
@@ -520,20 +506,19 @@ void Fx_c::AddWheelGrass(CVehicle *pVeh, CVector pos, bool8 bWheelsSpinning, flo
             pos2.x += CGeneral::GetRandomNumberInRange(-0.2f, 0.2f);
             pos2.y += CGeneral::GetRandomNumberInRange(-0.2f, 0.2f);
 
-            g_fx.m_fxSysWheelDirt->AddParticle(&pos2, &vel, 0.0f, &fxMults,
-                                               FX_NO_ZROT, lightMult, FX_LIGHT_MULT_LIMIT, false);
+            g_fx.m_fxSysWheelDirt->AddParticle(&pos2, &vel, 0.0f, &fxMults, FX_NO_ZROT, lightMult, FX_LIGHT_MULT_LIMIT, false);
         }
     }
 }
 
-void Fx_c::AddWheelGravel(CVehicle *pVeh, CVector pos, bool8 bWheelsSpinning, float lightMult)
+void Fx_c::AddWheelGravel(CVehicle* pVeh, CVector pos, bool8 bWheelsSpinning, float lightMult)
 {
     if (pVeh->pDriver != FindPlayerPed(0) && pVeh->pDriver != FindPlayerPed(1))
     {
         return;
     }
 
-    CVehicle *pPlayerVehicle = FindPlayerVehicle();
+    CVehicle* pPlayerVehicle = FindPlayerVehicle();
 
     CVector vec = TheCamera.GetPosition() - pos;
     float distSqr = vec.MagnitudeSqr();
@@ -570,20 +555,19 @@ void Fx_c::AddWheelGravel(CVehicle *pVeh, CVector pos, bool8 bWheelsSpinning, fl
             pos2.x += CGeneral::GetRandomNumberInRange(-0.2f, 0.2f);
             pos2.y += CGeneral::GetRandomNumberInRange(-0.2f, 0.2f);
 
-            g_fx.m_fxSysWheelDirt->AddParticle(&pos2, &vel, 0.0f, &fxMults,
-                                               FX_NO_ZROT, lightMult, FX_LIGHT_MULT_LIMIT, false);
+            g_fx.m_fxSysWheelDirt->AddParticle(&pos2, &vel, 0.0f, &fxMults, FX_NO_ZROT, lightMult, FX_LIGHT_MULT_LIMIT, false);
         }
     }
 }
 
-void Fx_c::AddWheelMud(CVehicle *pVeh, CVector pos, bool8 bWheelsSpinning, float lightMult)
+void Fx_c::AddWheelMud(CVehicle* pVeh, CVector pos, bool8 bWheelsSpinning, float lightMult)
 {
     if (pVeh->pDriver != FindPlayerPed(0) && pVeh->pDriver != FindPlayerPed(1))
     {
         return;
     }
 
-    CVehicle *pPlayerVehicle = FindPlayerVehicle();
+    CVehicle* pPlayerVehicle = FindPlayerVehicle();
 
     CVector vec = TheCamera.GetPosition() - pos;
     float distSqr = vec.MagnitudeSqr();
@@ -620,15 +604,14 @@ void Fx_c::AddWheelMud(CVehicle *pVeh, CVector pos, bool8 bWheelsSpinning, float
             pos2.x += CGeneral::GetRandomNumberInRange(-0.2f, 0.2f);
             pos2.y += CGeneral::GetRandomNumberInRange(-0.2f, 0.2f);
 
-            g_fx.m_fxSysWheelDirt->AddParticle(&pos2, &vel, 0.0f, &fxMults,
-                                               FX_NO_ZROT, lightMult, FX_LIGHT_MULT_LIMIT, false);
+            g_fx.m_fxSysWheelDirt->AddParticle(&pos2, &vel, 0.0f, &fxMults, FX_NO_ZROT, lightMult, FX_LIGHT_MULT_LIMIT, false);
         }
     }
 }
 
-void Fx_c::AddWheelSand(CVehicle *pVeh, CVector pos, bool8 bWheelsSpinning, float lightMult)
+void Fx_c::AddWheelSand(CVehicle* pVeh, CVector pos, bool8 bWheelsSpinning, float lightMult)
 {
-    CVehicle *pPlayerVehicle = FindPlayerVehicle();
+    CVehicle* pPlayerVehicle = FindPlayerVehicle();
 
     CVector vec = TheCamera.GetPosition() - pos;
     float distSqr = vec.MagnitudeSqr();
@@ -717,9 +700,9 @@ void Fx_c::AddWheelSand(CVehicle *pVeh, CVector pos, bool8 bWheelsSpinning, floa
     }
 }
 
-void Fx_c::AddWheelDust(CVehicle *pVeh, CVector pos, bool8 bWheelsSpinning, float lightMult)
+void Fx_c::AddWheelDust(CVehicle* pVeh, CVector pos, bool8 bWheelsSpinning, float lightMult)
 {
-    CVehicle *pPlayerVehicle = FindPlayerVehicle();
+    CVehicle* pPlayerVehicle = FindPlayerVehicle();
 
     CVector vec = TheCamera.GetPosition() - pos;
     float distSqr = vec.MagnitudeSqr();
@@ -808,7 +791,7 @@ void Fx_c::AddWheelDust(CVehicle *pVeh, CVector pos, bool8 bWheelsSpinning, floa
     }
 }
 
-void Fx_c::TriggerWaterHydrant(CVector &pos)
+void Fx_c::TriggerWaterHydrant(CVector& pos)
 {
     CVector vec = TheCamera.GetPosition() - pos;
     if (vec.MagnitudeSqr() > FX_CULL_DIST * FX_CULL_DIST)
@@ -816,14 +799,14 @@ void Fx_c::TriggerWaterHydrant(CVector &pos)
         return;
     }
 
-    FxSystem_c *fxSysPtr = g_fxMan.CreateFxSystem("water_hydrant", &pos, NULL, false);
+    FxSystem_c* fxSysPtr = g_fxMan.CreateFxSystem("water_hydrant", &pos, NULL, false);
     if (fxSysPtr)
     {
         fxSysPtr->PlayAndKill();
     }
 }
 
-void Fx_c::TriggerGunshot(CEntity *pEntity, CVector &pos, CVector &dir, bool bDoFlash)
+void Fx_c::TriggerGunshot(CEntity* pEntity, CVector& pos, CVector& dir, bool bDoFlash)
 {
     CVector vec = TheCamera.GetPosition() - pos;
     if (vec.MagnitudeSqr() > FX_CULL_DIST * FX_CULL_DIST)
@@ -832,8 +815,8 @@ void Fx_c::TriggerGunshot(CEntity *pEntity, CVector &pos, CVector &dir, bool bDo
     }
 
     RwV3d offset;
-    RwMatrix *pMatrix;
-    RwMatrix *pAimMat = NULL;
+    RwMatrix* pMatrix;
+    RwMatrix* pAimMat = NULL;
 
     if (pEntity)
     {
@@ -849,7 +832,7 @@ void Fx_c::TriggerGunshot(CEntity *pEntity, CVector &pos, CVector &dir, bool bDo
         pMatrix = pAimMat;
     }
 
-    FxSystem_c *fxSysPtr;
+    FxSystem_c* fxSysPtr;
 
     if (pMatrix)
     {
@@ -885,7 +868,7 @@ void Fx_c::TriggerGunshot(CEntity *pEntity, CVector &pos, CVector &dir, bool bDo
     }
 }
 
-void Fx_c::TriggerTankFire(CVector &pos, CVector &dir)
+void Fx_c::TriggerTankFire(CVector& pos, CVector& dir)
 {
     CVector vec = TheCamera.GetPosition() - pos;
     if (vec.MagnitudeSqr() > FX_CULL_DIST * FX_CULL_DIST)
@@ -893,12 +876,12 @@ void Fx_c::TriggerTankFire(CVector &pos, CVector &dir)
         return;
     }
 
-    RwMatrix *pAimMat = g_fxMan.FxRwMatrixCreate();
+    RwMatrix* pAimMat = g_fxMan.FxRwMatrixCreate();
     CreateMatFromVec(pAimMat, &pos, &dir);
 
     RwV3d offset = {0.0f, 0.0f, 0.0f};
 
-    FxSystem_c *fxSysPtr = g_fxMan.CreateFxSystem("tank_fire", &offset, pAimMat, false);
+    FxSystem_c* fxSysPtr = g_fxMan.CreateFxSystem("tank_fire", &offset, pAimMat, false);
     if (fxSysPtr)
     {
         fxSysPtr->CopyParentMatrix();
@@ -908,7 +891,7 @@ void Fx_c::TriggerTankFire(CVector &pos, CVector &dir)
     g_fxMan.FxRwMatrixDestroy(pAimMat);
 }
 
-void Fx_c::TriggerWaterSplash(CVector &pos)
+void Fx_c::TriggerWaterSplash(CVector& pos)
 {
     CVector vec = TheCamera.GetPosition() - pos;
     if (vec.MagnitudeSqr() > FX_CULL_DIST * FX_CULL_DIST)
@@ -916,14 +899,14 @@ void Fx_c::TriggerWaterSplash(CVector &pos)
         return;
     }
 
-    FxSystem_c *fxSysPtr = g_fxMan.CreateFxSystem("water_splash_big", &pos, NULL, false);
+    FxSystem_c* fxSysPtr = g_fxMan.CreateFxSystem("water_splash_big", &pos, NULL, false);
     if (fxSysPtr)
     {
         fxSysPtr->PlayAndKill();
     }
 }
 
-void Fx_c::TriggerBulletSplash(CVector &pos)
+void Fx_c::TriggerBulletSplash(CVector& pos)
 {
     CVector vec = TheCamera.GetPosition() - pos;
     if (vec.MagnitudeSqr() > FX_CULL_DIST * FX_CULL_DIST)
@@ -931,14 +914,14 @@ void Fx_c::TriggerBulletSplash(CVector &pos)
         return;
     }
 
-    FxSystem_c *fxSysPtr = g_fxMan.CreateFxSystem("water_splash", &pos, NULL, false);
+    FxSystem_c* fxSysPtr = g_fxMan.CreateFxSystem("water_splash", &pos, NULL, false);
     if (fxSysPtr)
     {
         fxSysPtr->PlayAndKill();
     }
 }
 
-void Fx_c::TriggerFootSplash(CVector &pos)
+void Fx_c::TriggerFootSplash(CVector& pos)
 {
     CVector vec = TheCamera.GetPosition() - pos;
     if (vec.MagnitudeSqr() > FX_CULL_DIST * FX_CULL_DIST)
@@ -946,14 +929,14 @@ void Fx_c::TriggerFootSplash(CVector &pos)
         return;
     }
 
-    FxSystem_c *fxSysPtr = g_fxMan.CreateFxSystem("water_splsh_sml", &pos, NULL, false);
+    FxSystem_c* fxSysPtr = g_fxMan.CreateFxSystem("water_splsh_sml", &pos, NULL, false);
     if (fxSysPtr)
     {
         fxSysPtr->PlayAndKill();
     }
 }
 
-void Fx_c::CreateMatFromVec(RwMatrix *resMat, CVector *pos, CVector *dir)
+void Fx_c::CreateMatFromVec(RwMatrix* resMat, CVector* pos, CVector* dir)
 {
     RwV3d randVec;
     randVec.x = 0.0f;
@@ -981,16 +964,14 @@ FxQuality_e Fx_c::GetFxQuality()
     return m_fxQuality;
 }
 
-void Fx_c::InitEntitySystems()
-{
-}
+void Fx_c::InitEntitySystems() {}
 
 void Fx_c::ExitEntitySystems()
 {
-    FxEntitySystem_c *fxEntityPtr = (FxEntitySystem_c *)m_entityFxList.GetHead();
+    FxEntitySystem_c* fxEntityPtr = (FxEntitySystem_c*)m_entityFxList.GetHead();
     while (fxEntityPtr)
     {
-        FxEntitySystem_c *fxEntityPtrNext = (FxEntitySystem_c *)m_entityFxList.GetNext(fxEntityPtr);
+        FxEntitySystem_c* fxEntityPtrNext = (FxEntitySystem_c*)m_entityFxList.GetNext(fxEntityPtr);
 
         m_entityFxList.RemoveItem(fxEntityPtr);
 
@@ -1001,13 +982,13 @@ void Fx_c::ExitEntitySystems()
     }
 }
 
-void Fx_c::CreateEntityFx(CEntity *pEntity, char *bpName, RwV3d *offsetPos, RwMatrix *parentMat)
+void Fx_c::CreateEntityFx(CEntity* pEntity, char* bpName, RwV3d* offsetPos, RwMatrix* parentMat)
 {
-    FxSystem_c *fxSysPtr = g_fxMan.CreateFxSystem(bpName, offsetPos, parentMat, true);
+    FxSystem_c* fxSysPtr = g_fxMan.CreateFxSystem(bpName, offsetPos, parentMat, true);
 
     if (fxSysPtr)
     {
-        FxEntitySystem_c *fxEntitySysPtr = new FxEntitySystem_c;
+        FxEntitySystem_c* fxEntitySysPtr = new FxEntitySystem_c;
 
         fxEntitySysPtr->pFxSys = fxSysPtr;
         fxEntitySysPtr->pEntity = pEntity;
@@ -1018,12 +999,12 @@ void Fx_c::CreateEntityFx(CEntity *pEntity, char *bpName, RwV3d *offsetPos, RwMa
     }
 }
 
-void Fx_c::DestroyEntityFx(CEntity *pEntity)
+void Fx_c::DestroyEntityFx(CEntity* pEntity)
 {
-    FxEntitySystem_c *fxEntityPtr = (FxEntitySystem_c *)m_entityFxList.GetHead();
+    FxEntitySystem_c* fxEntityPtr = (FxEntitySystem_c*)m_entityFxList.GetHead();
     while (fxEntityPtr)
     {
-        FxEntitySystem_c *fxEntityPtrNext = (FxEntitySystem_c *)m_entityFxList.GetNext(fxEntityPtr);
+        FxEntitySystem_c* fxEntityPtrNext = (FxEntitySystem_c*)m_entityFxList.GetNext(fxEntityPtr);
 
         if (fxEntityPtr->pEntity == pEntity)
         {

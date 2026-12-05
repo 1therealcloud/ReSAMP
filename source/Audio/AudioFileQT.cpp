@@ -1,10 +1,12 @@
 // the QuickTime decoder, for user tracks that Windows Media and the others can't read, through QuickTime for
 // Windows (QTML) and a sound converter on the movie's first sound track
-#include <stddef.h>
+#include "AudioFileQT.h"
+
+#include "../Core/Camera.h"
 #include "AEDataStream.h"
 #include "AEStreamingDecoder.h"
-#include "../Core/Camera.h"
-#include "AudioFileQT.h"
+
+#include <stddef.h>
 
 // the rest of QuickTime 6's, as far as the decoder goes: QTML's functions are C ones
 enum
@@ -64,7 +66,7 @@ struct SoundDescription
 };
 #pragma pack(pop)
 
-typedef SoundDescription **SoundDescriptionHandle;
+typedef SoundDescription** SoundDescriptionHandle;
 
 extern "C" OSErr InitializeQTML(long flag);
 extern "C" void TerminateQTML();
@@ -80,51 +82,45 @@ extern "C" void HUnlock(Handle h);
 extern "C" void MoveHHi(Handle h);
 extern "C" Ptr NewPtr(long byteCount);
 extern "C" void DisposePtr(Ptr p);
-extern "C" void BlockMoveData(const void *srcPtr, void *destPtr, long byteCount);
-extern "C" OSErr NativePathNameToFSSpec(char *inName, FSSpec *outFile, long flags);
-extern "C" OSErr FSpGetFInfo(const FSSpec *spec, FInfo *fndrInfo);
-extern "C" OSErr OpenMovieFile(const FSSpec *fileSpec, short *resRefNum, signed char permission);
+extern "C" void BlockMoveData(const void* srcPtr, void* destPtr, long byteCount);
+extern "C" OSErr NativePathNameToFSSpec(char* inName, FSSpec* outFile, long flags);
+extern "C" OSErr FSpGetFInfo(const FSSpec* spec, FInfo* fndrInfo);
+extern "C" OSErr OpenMovieFile(const FSSpec* fileSpec, short* resRefNum, signed char permission);
 extern "C" OSErr CloseMovieFile(short resRefNum);
-extern "C" OSErr NewMovieFromFile(Movie *theMovie, short resRefNum, short *resId, unsigned char *resName,
-                                  short newMovieFlags, Boolean *dataRefWasChanged);
+extern "C" OSErr NewMovieFromFile(Movie* theMovie, short resRefNum, short* resId, unsigned char* resName, short newMovieFlags, Boolean* dataRefWasChanged);
 extern "C" void DisposeMovie(Movie theMovie);
 extern "C" Track GetMovieIndTrackType(Movie theMovie, long index, OSType trackType, long flags);
 extern "C" Media GetTrackMedia(Track theTrack);
 extern "C" TimeValue GetMediaDuration(Media theMedia);
 extern "C" void GetMediaSampleDescription(Media theMedia, long index, SoundDescriptionHandle descH);
-extern "C" OSErr GetMediaSample(Media theMedia, Handle dataOut, long maxSizeToGrow, long *size, TimeValue time,
-                                TimeValue *sampleTime, TimeValue *durationPerSample, Handle sampleDescriptionH,
-                                long *sampleDescriptionIndex, long maxNumberOfSamples, long *numberOfSamples,
-                                short *sampleFlags);
-extern "C" OSErr GetSoundDescriptionExtension(SoundDescriptionHandle desc, Handle *extension, OSType idType);
-extern "C" OSErr SoundConverterOpen(const SoundComponentData *inputFormat, const SoundComponentData *outputFormat,
-                                    SoundConverter *sc);
+extern "C" OSErr GetMediaSample(Media theMedia, Handle dataOut, long maxSizeToGrow, long* size, TimeValue time, TimeValue* sampleTime, TimeValue* durationPerSample,
+                                Handle sampleDescriptionH, long* sampleDescriptionIndex, long maxNumberOfSamples, long* numberOfSamples, short* sampleFlags);
+extern "C" OSErr GetSoundDescriptionExtension(SoundDescriptionHandle desc, Handle* extension, OSType idType);
+extern "C" OSErr SoundConverterOpen(const SoundComponentData* inputFormat, const SoundComponentData* outputFormat, SoundConverter* sc);
 extern "C" OSErr SoundConverterClose(SoundConverter sc);
-extern "C" OSErr SoundConverterSetInfo(SoundConverter sc, OSType selector, void *infoPtr);
+extern "C" OSErr SoundConverterSetInfo(SoundConverter sc, OSType selector, void* infoPtr);
 extern "C" OSErr SoundConverterBeginConversion(SoundConverter sc);
-extern "C" OSErr SoundConverterFillBuffer(SoundConverter sc, SoundConverterFillBufferDataUPP fillBufferDataUPP,
-                                          void *fillBufferDataRefCon, void *outputBuffer,
-                                          unsigned long outputBufferByteSize, unsigned long *bytesWritten,
-                                          unsigned long *framesWritten, unsigned long *outputFlags);
+extern "C" OSErr SoundConverterFillBuffer(SoundConverter sc, SoundConverterFillBufferDataUPP fillBufferDataUPP, void* fillBufferDataRefCon, void* outputBuffer,
+                                          unsigned long outputBufferByteSize, unsigned long* bytesWritten, unsigned long* framesWritten, unsigned long* outputFlags);
 
 // what the sound track's description gives, where the decoder reads it
 struct tQTSoundInfo
 {
     long _pad0;
-    long numChannels;  // 0x04
-    UnsignedFixed sampleRate;  // 0x08
+    long numChannels;         // 0x04
+    UnsignedFixed sampleRate; // 0x08
     unsigned char _padC[0x28 - 0xc];
-    OSType format;  // 0x28
+    OSType format; // 0x28
     unsigned char _pad2C[0x38 - 0x2c];
-    short compressionID;  // 0x38
+    short compressionID; // 0x38
     unsigned char _pad3A[0x3e - 0x3a];
-    short sampleSize;  // 0x3e
+    short sampleSize; // 0x3e
     long _pad40;
 };
 
 bool g_quickTimeLoaded;
 
-CAudioFileQT::CAudioFileQT(char *pPath, int TrackID) : CAEStreamingDecoder(NULL)
+CAudioFileQT::CAudioFileQT(char* pPath, int TrackID) : CAEStreamingDecoder(NULL)
 {
     m_pPath = pPath;
     m_bInitialised = false;
@@ -151,9 +147,9 @@ CAudioFileQT::~CAudioFileQT()
 }
 
 OSErr StartQuickTime();
-OSErr GetMovieMedia(char *pPath, Movie *outMovie, Media *outMedia);
-OSErr GetSoundDescription(Media media, Ptr *outAtom, tQTSoundInfo *outInfo);
-Boolean FillBufferDataProc(SoundComponentData **outData, void *inRefCon);
+OSErr GetMovieMedia(char* pPath, Movie* outMovie, Media* outMedia);
+OSErr GetSoundDescription(Media media, Ptr* outAtom, tQTSoundInfo* outInfo);
+Boolean FillBufferDataProc(SoundComponentData** outData, void* inRefCon);
 
 bool loadQuickTime()
 {
@@ -199,7 +195,7 @@ bool CAudioFileQT::Initialise()
     if (SoundConverterOpen(&m_InputFormat, &m_OutputFormat, &m_SoundConverter) != noErr)
         return false;
 
-    SoundConverterSetInfo(m_SoundConverter, siClientAcceptsVBR, (void *)true);
+    SoundConverterSetInfo(m_SoundConverter, siClientAcceptsVBR, (void*)true);
     OSErr err = SoundConverterSetInfo(m_SoundConverter, siDecompressionParams, pAtom);
     if (pAtom)
         DisposePtr(pAtom);
@@ -221,7 +217,7 @@ bool CAudioFileQT::Initialise()
     HLock(m_FillData.hSource);
 
     m_FillData.compData.desc = m_InputFormat;
-    m_FillData.compData.desc.buffer = (unsigned char *)*m_FillData.hSource;
+    m_FillData.compData.desc.buffer = (unsigned char*)*m_FillData.hSource;
     m_FillData.compData.desc.flags = kExtendedSoundData;
     m_FillData.compData.recordSize = sizeof(ExtendedSoundComponentData);
     m_FillData.compData.extendedFlags = kExtendedSoundSampleCountNotValid | kExtendedSoundBufferSizeValid;
@@ -240,7 +236,7 @@ bool CAudioFileQT::Initialise()
     return m_bInitialised;
 }
 
-long CAudioFileQT::FillBuffer(void *pBuffer, unsigned long size)
+long CAudioFileQT::FillBuffer(void* pBuffer, unsigned long size)
 {
     unsigned long bytesWritten = 0;
     unsigned long framesWritten = 0;
@@ -249,8 +245,7 @@ long CAudioFileQT::FillBuffer(void *pBuffer, unsigned long size)
     if (!m_bInitialised)
         return -1;
 
-    SoundConverterFillBuffer(m_SoundConverter, m_FillBufferUPP, &m_FillData, pBuffer, size, &bytesWritten,
-                             &framesWritten, &outputFlags);
+    SoundConverterFillBuffer(m_SoundConverter, m_FillBufferUPP, &m_FillData, pBuffer, size, &bytesWritten, &framesWritten, &outputFlags);
     return bytesWritten;
 }
 
@@ -301,7 +296,7 @@ OSErr StartQuickTime()
 }
 
 // the movie in the file at the path, and its first sound track's media
-OSErr GetMovieMedia(char *pPath, Movie *outMovie, Media *outMedia)
+OSErr GetMovieMedia(char* pPath, Movie* outMovie, Media* outMedia)
 {
     FSSpec file;
     FInfo info;
@@ -341,7 +336,7 @@ bail:
 }
 
 // the sound track's format, and its decompression atom if it has one
-OSErr GetSoundDescription(Media media, Ptr *outAtom, tQTSoundInfo *outInfo)
+OSErr GetSoundDescription(Media media, Ptr* outAtom, tQTSoundInfo* outInfo)
 {
     Handle extension;
     OSErr err;
@@ -379,9 +374,9 @@ OSErr GetSoundDescription(Media media, Ptr *outAtom, tQTSoundInfo *outInfo)
 }
 
 // the sound converter's callback: the next samples of the sound track
-Boolean FillBufferDataProc(SoundComponentData **outData, void *inRefCon)
+Boolean FillBufferDataProc(SoundComponentData** outData, void* inRefCon)
 {
-    tQTFillBufferData *pFillData = (tQTFillBufferData *)inRefCon;
+    tQTFillBufferData* pFillData = (tQTFillBufferData*)inRefCon;
 
     if (pFillData->getMediaAtThisTime >= pFillData->sourceDuration)
     {
@@ -399,8 +394,7 @@ Boolean FillBufferDataProc(SoundComponentData **outData, void *inRefCon)
         TimeValue sourceReturnedTime;
         TimeValue durationPerSample;
 
-        OSErr err = GetMediaSample(pFillData->sourceMedia, pFillData->hSource, pFillData->maxBufferSize,
-                                   &sourceBytesReturned, pFillData->getMediaAtThisTime, &sourceReturnedTime,
+        OSErr err = GetMediaSample(pFillData->sourceMedia, pFillData->hSource, pFillData->maxBufferSize, &sourceBytesReturned, pFillData->getMediaAtThisTime, &sourceReturnedTime,
                                    &durationPerSample, NULL, NULL, 0, &numberOfSamples, NULL);
         if (err != noErr || sourceBytesReturned == 0)
         {

@@ -1,9 +1,10 @@
 // Partial: declarations are added as decompiled units need them.
 #pragma once
 
-#include <rwplcore.h>
-#include <rtquat.h>
 #include "Maths.h"
+
+#include <rtquat.h>
+#include <rwplcore.h>
 
 typedef struct
 {
@@ -19,16 +20,22 @@ public:
     float w;
 
     CQuaternion() {}
-    CQuaternion(const RtQuat &);
-    CQuaternion(const RwMatrix &);
+    CQuaternion(const RtQuat&);
+    CQuaternion(const RwMatrix&);
     CQuaternion(float, float, float);
-    CQuaternion(float ax, float ay, float az, float aw) { Set(ax, ay, az, aw); }
-    explicit CQuaternion(const RwV3d &);
-    CQuaternion(const CQuaternion &);
-    CQuaternion(const QuaternionData &q) { Set(q.v[0], q.v[1], q.v[2], q.v[3]); }
+    CQuaternion(float ax, float ay, float az, float aw)
+    {
+        Set(ax, ay, az, aw);
+    }
+    explicit CQuaternion(const RwV3d&);
+    CQuaternion(const CQuaternion&);
+    CQuaternion(const QuaternionData& q)
+    {
+        Set(q.v[0], q.v[1], q.v[2], q.v[3]);
+    }
     ~CQuaternion() {}
 
-    void Set(const RwMatrix &mat);
+    void Set(const RwMatrix& mat);
     void Set(float ax, float ay, float az);
     void Set(float ax, float ay, float az, float aw)
     {
@@ -37,22 +44,25 @@ public:
         z = az;
         w = aw;
     }
-    void Set(const RwV3d &);
-    void Set(RwV3d *pVec, float fRotation);
-    void Get(RwMatrix *pmat) const;
-    void Get(float *pax, float *pay, float *paz) const;
-    void Get(RwV3d *) const;
-    void Get(RwV3d *pVec, float *fRotation) const;
+    void Set(const RwV3d&);
+    void Set(RwV3d* pVec, float fRotation);
+    void Get(RwMatrix* pmat) const;
+    void Get(float* pax, float* pay, float* paz) const;
+    void Get(RwV3d*) const;
+    void Get(RwV3d* pVec, float* fRotation) const;
 
-    float GetLengthSquared() { return x * x + y * y + z * z + w * w; }
+    float GetLengthSquared()
+    {
+        return x * x + y * y + z * z + w * w;
+    }
     void Invert()
     {
         x = -x;
         y = -y;
         z = -z;
     }
-    void Multiply(const CQuaternion &quat1, const CQuaternion &quat2);
-    void Copy(const CQuaternion &quat)
+    void Multiply(const CQuaternion& quat1, const CQuaternion& quat2);
+    void Copy(const CQuaternion& quat)
     {
         x = quat.x;
         y = quat.y;
@@ -80,16 +90,15 @@ public:
         z *= det;
         w *= det;
     }
-    void Slerp(const CQuaternion &quatStart, const CQuaternion &quatEnd, float fInterpValue);
-    void Slerp(const CQuaternion &quatStart, const CQuaternion &quatEnd, float fTheta, float fOOSinTheta,
-               float fInterpValue);
+    void Slerp(const CQuaternion& quatStart, const CQuaternion& quatEnd, float fInterpValue);
+    void Slerp(const CQuaternion& quatStart, const CQuaternion& quatEnd, float fTheta, float fOOSinTheta, float fInterpValue);
 
-    CQuaternion &operator=(const CQuaternion &q)
+    CQuaternion& operator=(const CQuaternion& q)
     {
         Copy(q);
         return *this;
     }
-    CQuaternion &operator+=(const CQuaternion &q)
+    CQuaternion& operator+=(const CQuaternion& q)
     {
         x += q.x;
         y += q.y;
@@ -97,7 +106,7 @@ public:
         w += q.w;
         return *this;
     }
-    CQuaternion &operator-=(const CQuaternion &q)
+    CQuaternion& operator-=(const CQuaternion& q)
     {
         x -= q.x;
         y -= q.y;
@@ -105,16 +114,16 @@ public:
         w -= q.w;
         return *this;
     }
-    CQuaternion &operator*=(const float);
-    CQuaternion &operator/=(const float);
+    CQuaternion& operator*=(const float);
+    CQuaternion& operator/=(const float);
 };
 
-inline float DotProduct(const CQuaternion &quat1, const CQuaternion &quat2)
+inline float DotProduct(const CQuaternion& quat1, const CQuaternion& quat2)
 {
     return quat1.x * quat2.x + quat1.y * quat2.y + quat1.z * quat2.z + quat1.w * quat2.w;
 }
 
-inline void InitSlerp(const CQuaternion &quatStart, const CQuaternion &quatEnd, float *pTheta, float *pOOSinTheta)
+inline void InitSlerp(const CQuaternion& quatStart, const CQuaternion& quatEnd, float* pTheta, float* pOOSinTheta)
 {
     float fCosT = DotProduct(quatStart, quatEnd);
     if (fCosT > 1.0f)

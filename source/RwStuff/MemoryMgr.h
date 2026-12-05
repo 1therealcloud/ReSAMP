@@ -1,9 +1,13 @@
 // Partial: declarations are added as decompiled units need them.
 #pragma once
 
-#include <stddef.h>
+// windows.h defines MoveMemory as a macro, it would rename CMemoryMgr::MoveMemory
+#undef MoveMemory
+
 #include "../Core/dma.h"
 #include "../Templates/gtastack.h"
+
+#include <stddef.h>
 
 class CMemoryMgr
 {
@@ -13,28 +17,28 @@ class CMemoryMgr
     static int32 m_memUsed;
     static CStack<int, 16> m_idStack;
     static int32 m_id;
-    static int32 *m_pMemUsedArray;
+    static int32* m_pMemUsedArray;
     static int32 m_blocksUsed;
-    static int32 *m_pBlockArray;
+    static int32* m_pBlockArray;
     static bool m_bMallocHintDebugging;
 
 public:
     static void Init();
     static void Shutdown();
     // its name and type are unknown
-    static void *Malloc(size_t size, uint32);
-    static void *Calloc(size_t numObj, size_t sizeObj, uint32);
-    static void *Realloc(void *pMem, size_t size, uint32);
-    static void *MallocAlign(size_t size, size_t align, uint32);
-    static void Free(void *pMem);
-    static void FreeAlign(void *pMem);
+    static void* Malloc(size_t size, uint32);
+    static void* Calloc(size_t numObj, size_t sizeObj, uint32);
+    static void* Realloc(void* pMem, size_t size, uint32);
+    static void* MallocAlign(size_t size, size_t align, uint32);
+    static void Free(void* pMem);
+    static void FreeAlign(void* pMem);
     static void InitScratchPad();
-    static void *MallocFromScratchPad(size_t size);
-    static void *MallocAlignFromScratchPad(size_t size, size_t align);
+    static void* MallocFromScratchPad(size_t size);
+    static void* MallocAlignFromScratchPad(size_t size, size_t align);
     static void LockScratchPad();
     static void ReleaseScratchPad();
-    static void *MoveMemory(void *pMem);
-    static void *MoveMemory(void *pMem, void **pMemAlign, int32 align);
+    static void* MoveMemory(void* pMem);
+    static void* MoveMemory(void* pMem, void** pMemAlign, int32 align);
     static void SetRestrictMemoryMove(bool bRestrict);
     static void InitMemoryTracking(int32 numIds);
     static int32 GetMemoryUsed();
@@ -54,8 +58,8 @@ public:
     static void EnableMallocHintDebugging(bool);
 
 private:
-    static void *InternalMalloc(size_t size);
-    static void *InternalRealloc(void *pMem, size_t size);
-    static void RegisterMalloc(void *pMem);
-    static void RegisterFree(void *pMem);
+    static void* InternalMalloc(size_t size);
+    static void* InternalRealloc(void* pMem, size_t size);
+    static void RegisterMalloc(void* pMem);
+    static void RegisterFree(void* pMem);
 };

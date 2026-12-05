@@ -14,7 +14,7 @@
 #define WINDMODIFIER_HELI_HEIGHT_RANGE 40.0f
 #define WINDMODIFIER_HELI_RANGE 50.0f
 #define WINDMODIFIER_HELI_FULL_DIST 20.0f
-#define WINDMODIFIER_HELI_FADE_DIST 30.0f  // WINDMODIFIER_HELI_RANGE - WINDMODIFIER_HELI_FULL_DIST
+#define WINDMODIFIER_HELI_FADE_DIST 30.0f // WINDMODIFIER_HELI_RANGE - WINDMODIFIER_HELI_FULL_DIST
 #define WINDMODIFIER_HELI_STRENGTH 0.2f
 
 class CWindModifier
@@ -27,9 +27,9 @@ public:
         HELI,
     };
 
-    CVector Coors;  // 0x0
-    Int32 Type;  // 0xc
-    float Multiplier;  // 0x10
+    CVector Coors;    // 0x0
+    Int32 Type;       // 0xc
+    float Multiplier; // 0x10
 };
 
 class CWindModifiers
@@ -38,7 +38,10 @@ public:
     static Int32 Number;
     static CWindModifier Array[NUM_WINDMODIFIERS];
 
-    static void Update() { Number = 0; }
+    static void Update()
+    {
+        Number = 0;
+    }
     static void RegisterOne(CVector Coors, Int32 Type, float Multiplier);
-    static bool FindWindModifier(CVector Coors, float *pX, float *pY);
+    static bool FindWindModifier(CVector Coors, float* pX, float* pY);
 };

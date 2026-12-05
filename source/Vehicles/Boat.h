@@ -34,37 +34,37 @@ class FxSystem_c;
 class CBoat : public CVehicle
 {
 public:
-    float m_fScan;  // 0x5a0
-    float m_fEngineSpeed;  // 0x5a4
-    float m_fPropellerAngle;  // 0x5a8
+    float m_fScan;           // 0x5a0
+    float m_fEngineSpeed;    // 0x5a4
+    float m_fPropellerAngle; // 0x5a8
     struct CBoatFlags
     {
         UInt8 bBoatInWater : 1;
         UInt8 bBoatEngineInWater : 1;
         UInt8 bLockedToXY : 1;
     };
-    CBoat::CBoatFlags m_nBoatFlags;  // 0x5ac
-    uint8 nCurrentLOD;  // 0x5ad
-    RwFrame *m_aBoatNodes[12];  // 0x5b0
-    CDoor BoatDoor;  // 0x5e0
-    tBoatHandlingData *pBoatHandling;  // 0x5f8
-    float fLockedHeading;  // 0x5fc
-    UInt32 m_nNextTalkTimer;  // 0x600
-    UInt32 TimeOfLastParticle;  // 0x604
-    float m_BlowUpTimer;  // 0x608
-    CEntity *pEntityThatSetUsOnFire;  // 0x60c
-    CVector m_vecOldMoveSpeed;  // 0x610
-    CVector m_vecOldTurnSpeed;  // 0x61c
-    FxSystem_c *m_fxSysProp[2];  // 0x628
-    CVector m_fxBuoyancyForce;  // 0x630
-    uint8 nCurrentField;  // 0x63c
-    uint8 nPadNum;  // 0x63d
-    float fPrevVolume;  // 0x640
-    uint16 m_nNumWakeCoords;  // 0x644
-    CVector2D m_vecWakeCoords[NUM_BOAT_WAKE_POINTS];  // 0x648
-    float m_fWakePtCounters[NUM_BOAT_WAKE_POINTS];  // 0x748
-    uint8 m_fWakeBoatSpeed[NUM_BOAT_WAKE_POINTS];  // 0x7c8
-    static CBoat *apFrameWakeGeneratingBoats[MAX_WAKE_GENERATING_BOATS];
+    CBoat::CBoatFlags m_nBoatFlags;                  // 0x5ac
+    uint8 nCurrentLOD;                               // 0x5ad
+    RwFrame* m_aBoatNodes[12];                       // 0x5b0
+    CDoor BoatDoor;                                  // 0x5e0
+    tBoatHandlingData* pBoatHandling;                // 0x5f8
+    float fLockedHeading;                            // 0x5fc
+    UInt32 m_nNextTalkTimer;                         // 0x600
+    UInt32 TimeOfLastParticle;                       // 0x604
+    float m_BlowUpTimer;                             // 0x608
+    CEntity* pEntityThatSetUsOnFire;                 // 0x60c
+    CVector m_vecOldMoveSpeed;                       // 0x610
+    CVector m_vecOldTurnSpeed;                       // 0x61c
+    FxSystem_c* m_fxSysProp[2];                      // 0x628
+    CVector m_fxBuoyancyForce;                       // 0x630
+    uint8 nCurrentField;                             // 0x63c
+    uint8 nPadNum;                                   // 0x63d
+    float fPrevVolume;                               // 0x640
+    uint16 m_nNumWakeCoords;                         // 0x644
+    CVector2D m_vecWakeCoords[NUM_BOAT_WAKE_POINTS]; // 0x648
+    float m_fWakePtCounters[NUM_BOAT_WAKE_POINTS];   // 0x748
+    uint8 m_fWakeBoatSpeed[NUM_BOAT_WAKE_POINTS];    // 0x7c8
+    static CBoat* apFrameWakeGeneratingBoats[MAX_WAKE_GENERATING_BOATS];
     static float MAX_WAKE_LENGTH;
     static float MIN_WAKE_INTERVAL;
     static float WAKE_LIFETIME;
@@ -77,20 +77,19 @@ public:
     virtual void PreRender();
     virtual void Render();
     virtual void ProcessControlInputs(uint8 CtrlNum);
-    virtual void GetComponentWorldPosition(int32 component, CVector &posn);
+    virtual void GetComponentWorldPosition(int32 component, CVector& posn);
     virtual bool IsComponentPresent(int32 component) const;
-    virtual void ProcessOpenDoor(CPed *pPed, uint32 nDoor, uint32 nimGroupId, uint32 nAnimId, float fCurrTime) {
-    }
-    virtual void BlowUpCar(CEntity *pCulprit, Bool8 bInACutscene);
+    virtual void ProcessOpenDoor(CPed* pPed, uint32 nDoor, uint32 nimGroupId, uint32 nAnimId, float fCurrTime) {}
+    virtual void BlowUpCar(CEntity* pCulprit, Bool8 bInACutscene);
     void SetupModelNodes();
     void DisplayHandlingData();
-    void ModifyHandlingValue(const bool &bPlus);
+    void ModifyHandlingValue(const bool& bPlus);
     // not declared
     void DebugCode();
     void PruneWakeTrail();
     void AddWakePoint(CVector pos);
     static void FillBoatList();
-    static bool IsSectorAffectedByWake(CVector2D CentreCoords, float SemiSize, CBoat **apBoatList);
-    static float IsVertexAffectedByWake(CVector Coords, CBoat *pBoat, int16 nWakeQuadrant, bool bForceCheck);
+    static bool IsSectorAffectedByWake(CVector2D CentreCoords, float SemiSize, CBoat** apBoatList);
+    static float IsVertexAffectedByWake(CVector Coords, CBoat* pBoat, int16 nWakeQuadrant, bool bForceCheck);
     static void CheckForSkippingCalculations();
 };

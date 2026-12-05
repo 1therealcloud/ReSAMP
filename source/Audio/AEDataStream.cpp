@@ -1,22 +1,15 @@
 #include "AEDataStream.h"
-#include "AEStreamTransformer.h"
+
 #include "../Maths/Maths.h"
+#include "AEStreamTransformer.h"
 
 CAEStreamTransformer AEStreamTransformer;
 
 // First, as libGTASA defines it (AEDataStream.cpp:17, FillBuffer :46): IUnknown's implicit constructor then comes out
 // at its slot, ahead of FillBuffer, as the original's 4dc1b0 does, and the constructor waits for it (4dc620)
-CAEDataStream::CAEDataStream(int ID, char *file, int start, int size, bool encrypted)
-    : m_bInitialised(false),
-      m_pFileName(file),
-      m_ID(ID),
-      m_start(start),
-      m_size(size),
-      m_cur(0),
-      m_cRefs(1),
-      m_bEncrypted(encrypted)
-{
-}
+CAEDataStream::CAEDataStream(int ID, char* file, int start, int size, bool encrypted) :
+    m_bInitialised(false), m_pFileName(file), m_ID(ID), m_start(start), m_size(size), m_cur(0), m_cRefs(1), m_bEncrypted(encrypted)
+{}
 
 // Second, as libGTASA defines it (AEDataStream.cpp:31): it inlines Close, defined later, so it waits a round and comes
 // out after ISequentialStream(), with its vtable's in-class methods and ??_G (4dc480-4dc550); Release, which inlines
@@ -33,7 +26,7 @@ CAEDataStream::~CAEDataStream()
     }
 }
 
-size_t CAEDataStream::FillBuffer(void *dest, size_t destSize)
+size_t CAEDataStream::FillBuffer(void* dest, size_t destSize)
 {
     DWORD dwBytes;
 
@@ -59,13 +52,13 @@ int CAEDataStream::Seek(long pos, int whence)
 {
     switch (whence)
     {
-    case FILE_BEGIN:
-        pos += m_start;
-        break;
-    case FILE_END:
-        pos = m_size + m_start - pos;
-        whence = FILE_BEGIN;
-        break;
+        case FILE_BEGIN:
+            pos += m_start;
+            break;
+        case FILE_END:
+            pos = m_size + m_start - pos;
+            whence = FILE_BEGIN;
+            break;
     }
 
     m_cur = SetFilePointer(m_File, pos, NULL, whence);
@@ -101,13 +94,13 @@ bool CAEDataStream::Initialise()
     return ret;
 }
 
-HRESULT CAEDataStream::Read(void *pv, ULONG cb, ULONG *pcbRead)
+HRESULT CAEDataStream::Read(void* pv, ULONG cb, ULONG* pcbRead)
 {
     *pcbRead = (ULONG)FillBuffer(pv, cb);
     return S_OK;
 }
 
-HRESULT CAEDataStream::Seek(LARGE_INTEGER dlibMove, DWORD dwOrigin, ULARGE_INTEGER *plibNewPosition)
+HRESULT CAEDataStream::Seek(LARGE_INTEGER dlibMove, DWORD dwOrigin, ULARGE_INTEGER* plibNewPosition)
 {
     int pos = Seek(dlibMove.LowPart, dwOrigin);
 
@@ -120,7 +113,7 @@ HRESULT CAEDataStream::Seek(LARGE_INTEGER dlibMove, DWORD dwOrigin, ULARGE_INTEG
     return S_OK;
 }
 
-HRESULT CAEDataStream::Stat(STATSTG *pstatstg, DWORD grfStatFlag)
+HRESULT CAEDataStream::Stat(STATSTG* pstatstg, DWORD grfStatFlag)
 {
     if (pstatstg == NULL || grfStatFlag != STATFLAG_NONAME)
         return E_INVALIDARG;
@@ -137,7 +130,7 @@ HRESULT CAEDataStream::Stat(STATSTG *pstatstg, DWORD grfStatFlag)
     return S_OK;
 }
 
-HRESULT CAEDataStream::QueryInterface(REFIID riid, void **ppvObject)
+HRESULT CAEDataStream::QueryInterface(REFIID riid, void** ppvObject)
 {
     if (IID_IUnknown == riid || IID_IStream == riid)
     {

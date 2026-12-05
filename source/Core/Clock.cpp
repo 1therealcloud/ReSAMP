@@ -1,8 +1,9 @@
 #include "Clock.h"
+
+#include "../Vehicles/handlingMgr.h"
+#include "Camera.h"
 #include "Stats.h"
 #include "Timer.h"
-#include "Camera.h"
-#include "../Vehicles/handlingMgr.h"
 
 uint8 CClock::daysInMonth[12] = {31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31};
 uint32 CClock::ms_nMillisecondsPerGameMinute;

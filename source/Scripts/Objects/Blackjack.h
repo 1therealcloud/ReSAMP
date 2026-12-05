@@ -6,7 +6,7 @@
 class CBlackjack : public CObjectBrain
 {
     // 1@, the dealer
-    CPed *m_pDealer;
+    CPed* m_pDealer;
     // 2@, the stage: 0 and 1 while idle, 0 to 6 while this table runs the game
     int m_Stage;
     // 3@ and 4@
@@ -37,7 +37,7 @@ class CBlackjack : public CObjectBrain
     bool IsDealerDead() const;
     void DealerSay(int Phrase);
     void DealerFacialTalk(int Time);
-    void PlayerCash(int32 &Cash) const;
+    void PlayerCash(int32& Cash) const;
 
     void ProcessIdle();
     void ProcessGame();
@@ -63,9 +63,9 @@ class CBlackjack : public CObjectBrain
 
 public:
     static void Register();
-    static CObjectBrain *Create(CObject *pObject);
+    static CObjectBrain* Create(CObject* pObject);
 
-    CBlackjack(CObject *pObject);
+    CBlackjack(CObject* pObject);
     virtual ~CBlackjack();
     virtual bool Process();
 };

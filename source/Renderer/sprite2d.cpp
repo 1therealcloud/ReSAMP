@@ -1,15 +1,16 @@
 #include "sprite2d.h"
 
-#include <rwcore.h>
-#include <stdio.h>
-#include <string.h>
-
-#include "font.h"
-#include "Sprite.h"
 #include "../Maths/Maths.h"
 #include "../RwStuff/handy.h"
 #include "../RwStuff/setup.h"
 #include "../skeleton/skeleton.h"
+#include "Sprite.h"
+#include "font.h"
+
+#include <rwcore.h>
+
+#include <stdio.h>
+#include <string.h>
 // the original's file works out Camera.h's constants at startup (855340, #383)
 #include "../Core/Camera.h"
 
@@ -38,11 +39,9 @@ void CSprite2d::Delete()
     }
 }
 
-void CSprite2d::SetRecipNearClip()
-{
-}
+void CSprite2d::SetRecipNearClip() {}
 
-void CSprite2d::SetTexture(char *pFilename)
+void CSprite2d::SetTexture(char* pFilename)
 {
     Delete();
 
@@ -52,18 +51,18 @@ void CSprite2d::SetTexture(char *pFilename)
     }
 }
 
-void CSprite2d::SetTexture(char *pFilename, char *pMaskFilename)
+void CSprite2d::SetTexture(char* pFilename, char* pMaskFilename)
 {
     if (pFilename && pMaskFilename)
         mpTexture = RwTextureRead(pFilename, pMaskFilename);
 }
 
-RwTexture *CSprite2d::SetAddressingUV(RwTextureAddressMode addressU, RwTextureAddressMode addressV)
+RwTexture* CSprite2d::SetAddressingUV(RwTextureAddressMode addressU, RwTextureAddressMode addressV)
 {
     if (mpTexture)
     {
-        RwTexture *tex1 = RwTextureSetAddressingU(mpTexture, addressU);
-        RwTexture *tex2 = RwTextureSetAddressingV(mpTexture, addressV);
+        RwTexture* tex1 = RwTextureSetAddressingU(mpTexture, addressU);
+        RwTexture* tex2 = RwTextureSetAddressingV(mpTexture, addressV);
 
         return tex1;
     }
@@ -71,7 +70,7 @@ RwTexture *CSprite2d::SetAddressingUV(RwTextureAddressMode addressU, RwTextureAd
     return NULL;
 }
 
-RwTexture *CSprite2d::SetAddressing(RwTextureAddressMode address)
+RwTexture* CSprite2d::SetAddressing(RwTextureAddressMode address)
 {
     if (mpTexture)
     {
@@ -92,11 +91,9 @@ void CSprite2d::InitPerFrame()
     NearScreenZ = RwIm2DGetNearScreenZ();
 }
 
-void CSprite2d::AddToBuffer(const CRect &Rectangle, const CRGBA &rgba, float tu1, float tv1, float tu2, float tv2,
-                            float tu3, float tv3, float tu4, float tv4)
+void CSprite2d::AddToBuffer(const CRect& Rectangle, const CRGBA& rgba, float tu1, float tv1, float tu2, float tv2, float tu3, float tv3, float tu4, float tv4)
 {
-    SetVertices(&TempVertexBuffer.m_2d[nextBufferVertex], Rectangle, rgba, rgba, rgba, rgba, tu1, tv1, tu2, tv2, tu3,
-                tv3, tu4, tv4);
+    SetVertices(&TempVertexBuffer.m_2d[nextBufferVertex], Rectangle, rgba, rgba, rgba, rgba, tu1, tv1, tu2, tv2, tu3, tv3, tu4, tv4);
     AddTrilistIndices(&TempBufferRenderIndexList[nextBufferIndex], nextBufferVertex);
 
     nextBufferIndex += 6;
@@ -121,33 +118,32 @@ void CSprite2d::RenderVertexBuffer()
 {
     if (nextBufferVertex > 0)
     {
-        RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, (void *)rwFILTERLINEAR);
-        RwIm2DRenderIndexedPrimitive_BUGFIX(rwPRIMTYPETRILIST, TempVertexBuffer.m_2d, nextBufferVertex,
-                                            TempBufferRenderIndexList, nextBufferIndex);
+        RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, (void*)rwFILTERLINEAR);
+        RwIm2DRenderIndexedPrimitive_BUGFIX(rwPRIMTYPETRILIST, TempVertexBuffer.m_2d, nextBufferVertex, TempBufferRenderIndexList, nextBufferIndex);
         nextBufferVertex = 0;
         nextBufferIndex = 0;
     }
 }
 
-void CSprite2d::Draw(float x, float y, float Width, float Height, const CRGBA &rgba)
+void CSprite2d::Draw(float x, float y, float Width, float Height, const CRGBA& rgba)
 {
     SetVertices(CRect(x, y, x + Width, y + Height), rgba, rgba, rgba, rgba);
     SetRenderState();
     RwIm2DRenderPrimitive_BUGFIX(rwPRIMTYPETRIFAN, maVertices, 4);
-    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, (void *)NULL);
+    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, (void*)NULL);
 }
 
-void CSprite2d::Draw(const CRect &Rectangle, const CRGBA &rgba)
+void CSprite2d::Draw(const CRect& Rectangle, const CRGBA& rgba)
 {
     SetVertices(Rectangle, rgba, rgba, rgba, rgba);
     SetRenderState();
     RwIm2DRenderPrimitive_BUGFIX(rwPRIMTYPETRIFAN, maVertices, 4);
-    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, (void *)NULL);
+    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, (void*)NULL);
 }
 
-void CSprite2d::DrawWithBilinearOffset(const CRect &Rectangle, const CRGBA &rgba)
+void CSprite2d::DrawWithBilinearOffset(const CRect& Rectangle, const CRGBA& rgba)
 {
-    RwRaster *pRaster = RwTextureGetRaster(mpTexture);
+    RwRaster* pRaster = RwTextureGetRaster(mpTexture);
 
     SetVertices(Rectangle, rgba, rgba, rgba, rgba);
     OffsetTexCoordForBilinearFiltering(RwRasterGetWidth(pRaster), RwRasterGetHeight(pRaster));
@@ -155,44 +151,41 @@ void CSprite2d::DrawWithBilinearOffset(const CRect &Rectangle, const CRGBA &rgba
     RwIm2DRenderPrimitive_BUGFIX(rwPRIMTYPETRIFAN, maVertices, 4);
 }
 
-void CSprite2d::Draw(const CRect &Rectangle, const CRGBA &rgba, float tu1, float tv1, float tu2, float tv2, float tu3,
-                     float tv3, float tu4, float tv4)
+void CSprite2d::Draw(const CRect& Rectangle, const CRGBA& rgba, float tu1, float tv1, float tu2, float tv2, float tu3, float tv3, float tu4, float tv4)
 {
     SetVertices(Rectangle, rgba, rgba, rgba, rgba, tu1, tv1, tu2, tv2, tu3, tv3, tu4, tv4);
     SetRenderState();
     RwIm2DRenderPrimitive_BUGFIX(rwPRIMTYPETRIFAN, maVertices, 4);
-    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, (void *)NULL);
+    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, (void*)NULL);
 }
 
-void CSprite2d::Draw(const CRect &Rectangle, const CRGBA &TopLeftrgba, const CRGBA &TopRightrgba,
-                     const CRGBA &BottomLeftrgba, const CRGBA &BottomRightrgba)
+void CSprite2d::Draw(const CRect& Rectangle, const CRGBA& TopLeftrgba, const CRGBA& TopRightrgba, const CRGBA& BottomLeftrgba, const CRGBA& BottomRightrgba)
 {
     SetVertices(Rectangle, TopLeftrgba, TopRightrgba, BottomLeftrgba, BottomRightrgba);
     SetRenderState();
     RwIm2DRenderPrimitive_BUGFIX(rwPRIMTYPETRIFAN, maVertices, 4);
-    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, (void *)NULL);
+    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, (void*)NULL);
 }
 
-void CSprite2d::Draw(float x1, float y1, float x2, float y2, float x3, float y3, float x4, float y4, const CRGBA &rgba)
+void CSprite2d::Draw(float x1, float y1, float x2, float y2, float x3, float y3, float x4, float y4, const CRGBA& rgba)
 {
     SetVertices(x1, y1, x2, y2, x3, y3, x4, y4, rgba, rgba, rgba, rgba);
     SetRenderState();
     RwIm2DRenderPrimitive_BUGFIX(rwPRIMTYPETRIFAN, maVertices, 4);
-    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, (void *)NULL);
+    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, (void*)NULL);
 }
 
-void CSprite2d::Draw2DPolygon(float x1, float y1, float x2, float y2, float x3, float y3, float x4, float y4,
-                              const CRGBA &rgba)
+void CSprite2d::Draw2DPolygon(float x1, float y1, float x2, float y2, float x3, float y3, float x4, float y4, const CRGBA& rgba)
 {
     SetVertices(x1, y1, x2, y2, x3, y3, x4, y4, rgba, rgba, rgba, rgba);
 
-    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, (void *)NULL);
-    RwRenderStateSet(rwRENDERSTATESHADEMODE, (void *)rwSHADEMODEFLAT);
+    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, (void*)NULL);
+    RwRenderStateSet(rwRENDERSTATESHADEMODE, (void*)rwSHADEMODEFLAT);
 
     if (rgba.alpha == 255)
-        RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void *)FALSE);
+        RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void*)FALSE);
     else
-        RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void *)TRUE);
+        RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void*)TRUE);
 
     RwIm2DRenderPrimitive_BUGFIX(rwPRIMTYPETRIFAN, maVertices, 4);
 }
@@ -203,23 +196,19 @@ void CSprite2d::Draw2DPolygon(float x1, float y1, float x2, float y2, float x3, 
 #define BORDER_HEIGHT (2.0f * (RsGlobal.screenHeight * (1.0f / DEFAULT_SCREEN_HEIGHT)))
 #define BORDER_WIDTH (2.0f * (RsGlobal.screenWidth * (1.0f / DEFAULT_SCREEN_WIDTH)))
 
-void CSprite2d::DrawBarChart(float x, float y, uint16 w, uint8 h, float value, int8 increase, bool legend,
-                             bool border, CRGBA c, CRGBA c2)
+void CSprite2d::DrawBarChart(float x, float y, uint16 w, uint8 h, float value, int8 increase, bool legend, bool border, CRGBA c, CRGBA c2)
 {
-    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, (void *)NULL);
-    RwRenderStateSet(rwRENDERSTATESHADEMODE, (void *)rwSHADEMODEFLAT);
+    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, (void*)NULL);
+    RwRenderStateSet(rwRENDERSTATESHADEMODE, (void*)rwSHADEMODEFLAT);
 
     if (value < 0.0f)
         value = 0.0f;
 
     DrawRect(CRect(x, y, CMaths::Min(BAR_END, x + w), y + h), c);
-    DrawRect(CRect(CMaths::Min(BAR_END, x + w), y, x + w, y + h),
-             CRGBA(c.red * 0.5f, c.green * 0.5f, c.blue * 0.5f, c.alpha));
+    DrawRect(CRect(CMaths::Min(BAR_END, x + w), y, x + w, y + h), CRGBA(c.red * 0.5f, c.green * 0.5f, c.blue * 0.5f, c.alpha));
 
     if (increase)
-        DrawRect(CRect(CMaths::Max(CMaths::Min(BAR_END, x + w) - increase, x - 1.0f), y, CMaths::Min(BAR_END, x + w),
-                       y + h),
-                 CRGBA(c2.red, c2.green, c2.blue, c.alpha));
+        DrawRect(CRect(CMaths::Max(CMaths::Min(BAR_END, x + w) - increase, x - 1.0f), y, CMaths::Min(BAR_END, x + w), y + h), CRGBA(c2.red, c2.green, c2.blue, c.alpha));
 
     if (border)
     {
@@ -261,8 +250,7 @@ void CSprite2d::DrawBarChart(float x, float y, uint16 w, uint8 h, float value, i
     }
 }
 
-void CSprite2d::SetVertices(const CRect &Rectangle, const CRGBA &TopLeftrgba, const CRGBA &TopRightrgba,
-                            const CRGBA &BottomLeftrgba, const CRGBA &BottomRightrgba)
+void CSprite2d::SetVertices(const CRect& Rectangle, const CRGBA& TopLeftrgba, const CRGBA& TopRightrgba, const CRGBA& BottomLeftrgba, const CRGBA& BottomRightrgba)
 {
     float fScreenZ = NearScreenZ;
     float fRecipCameraZ = RecipNearClip;
@@ -273,8 +261,7 @@ void CSprite2d::SetVertices(const CRect &Rectangle, const CRGBA &TopLeftrgba, co
     RwIm2DVertexSetRecipCameraZ(&maVertices[0], fRecipCameraZ);
     RwIm2DVertexSetU(&maVertices[0], 0.0009765625f, fRecipCameraZ);
     RwIm2DVertexSetV(&maVertices[0], 0.0009765625f, fRecipCameraZ);
-    RwIm2DVertexSetIntRGBA(&maVertices[0], BottomLeftrgba.red, BottomLeftrgba.green, BottomLeftrgba.blue,
-                           BottomLeftrgba.alpha);
+    RwIm2DVertexSetIntRGBA(&maVertices[0], BottomLeftrgba.red, BottomLeftrgba.green, BottomLeftrgba.blue, BottomLeftrgba.alpha);
 
     RwIm2DVertexSetScreenX(&maVertices[1], Rectangle.right);
     RwIm2DVertexSetScreenY(&maVertices[1], Rectangle.bottom);
@@ -282,8 +269,7 @@ void CSprite2d::SetVertices(const CRect &Rectangle, const CRGBA &TopLeftrgba, co
     RwIm2DVertexSetRecipCameraZ(&maVertices[1], fRecipCameraZ);
     RwIm2DVertexSetU(&maVertices[1], 1.0009765625f, fRecipCameraZ);
     RwIm2DVertexSetV(&maVertices[1], 0.0009765625f, fRecipCameraZ);
-    RwIm2DVertexSetIntRGBA(&maVertices[1], BottomRightrgba.red, BottomRightrgba.green, BottomRightrgba.blue,
-                           BottomRightrgba.alpha);
+    RwIm2DVertexSetIntRGBA(&maVertices[1], BottomRightrgba.red, BottomRightrgba.green, BottomRightrgba.blue, BottomRightrgba.alpha);
 
     RwIm2DVertexSetScreenX(&maVertices[2], Rectangle.right);
     RwIm2DVertexSetScreenY(&maVertices[2], Rectangle.top);
@@ -302,9 +288,8 @@ void CSprite2d::SetVertices(const CRect &Rectangle, const CRGBA &TopLeftrgba, co
     RwIm2DVertexSetIntRGBA(&maVertices[3], TopLeftrgba.red, TopLeftrgba.green, TopLeftrgba.blue, TopLeftrgba.alpha);
 }
 
-void CSprite2d::SetVertices(float x1, float y1, float x2, float y2, float x3, float y3, float x4, float y4,
-                            const CRGBA &TopLeftrgba, const CRGBA &TopRightrgba, const CRGBA &BottomLeftrgba,
-                            const CRGBA &BottomRightrgba)
+void CSprite2d::SetVertices(float x1, float y1, float x2, float y2, float x3, float y3, float x4, float y4, const CRGBA& TopLeftrgba, const CRGBA& TopRightrgba,
+                            const CRGBA& BottomLeftrgba, const CRGBA& BottomRightrgba)
 {
     float fNearScreenZ = NearScreenZ;
 
@@ -314,8 +299,7 @@ void CSprite2d::SetVertices(float x1, float y1, float x2, float y2, float x3, fl
     RwIm2DVertexSetRecipCameraZ(&maVertices[0], RecipNearClip);
     RwIm2DVertexSetU(&maVertices[0], 0.0f, RecipNearClip);
     RwIm2DVertexSetV(&maVertices[0], 0.0f, RecipNearClip);
-    RwIm2DVertexSetIntRGBA(&maVertices[0], BottomLeftrgba.red, BottomLeftrgba.green, BottomLeftrgba.blue,
-                           BottomLeftrgba.alpha);
+    RwIm2DVertexSetIntRGBA(&maVertices[0], BottomLeftrgba.red, BottomLeftrgba.green, BottomLeftrgba.blue, BottomLeftrgba.alpha);
 
     RwIm2DVertexSetScreenX(&maVertices[1], x4);
     RwIm2DVertexSetScreenY(&maVertices[1], y4);
@@ -323,8 +307,7 @@ void CSprite2d::SetVertices(float x1, float y1, float x2, float y2, float x3, fl
     RwIm2DVertexSetRecipCameraZ(&maVertices[1], RecipNearClip);
     RwIm2DVertexSetU(&maVertices[1], 1.0f, RecipNearClip);
     RwIm2DVertexSetV(&maVertices[1], 0.0f, RecipNearClip);
-    RwIm2DVertexSetIntRGBA(&maVertices[1], BottomRightrgba.red, BottomRightrgba.green, BottomRightrgba.blue,
-                           BottomRightrgba.alpha);
+    RwIm2DVertexSetIntRGBA(&maVertices[1], BottomRightrgba.red, BottomRightrgba.green, BottomRightrgba.blue, BottomRightrgba.alpha);
 
     RwIm2DVertexSetScreenX(&maVertices[2], x2);
     RwIm2DVertexSetScreenY(&maVertices[2], y2);
@@ -343,9 +326,8 @@ void CSprite2d::SetVertices(float x1, float y1, float x2, float y2, float x3, fl
     RwIm2DVertexSetIntRGBA(&maVertices[3], TopLeftrgba.red, TopLeftrgba.green, TopLeftrgba.blue, TopLeftrgba.alpha);
 }
 
-void CSprite2d::SetVertices(const CRect &Rectangle, const CRGBA &TopLeftrgba, const CRGBA &TopRightrgba,
-                            const CRGBA &BottomLeftrgba, const CRGBA &BottomRightrgba, float tu1, float tv1, float tu2,
-                            float tv2, float tu3, float tv3, float tu4, float tv4)
+void CSprite2d::SetVertices(const CRect& Rectangle, const CRGBA& TopLeftrgba, const CRGBA& TopRightrgba, const CRGBA& BottomLeftrgba, const CRGBA& BottomRightrgba, float tu1,
+                            float tv1, float tu2, float tv2, float tu3, float tv3, float tu4, float tv4)
 {
     float fNearScreenZ = NearScreenZ;
 
@@ -355,8 +337,7 @@ void CSprite2d::SetVertices(const CRect &Rectangle, const CRGBA &TopLeftrgba, co
     RwIm2DVertexSetRecipCameraZ(&maVertices[0], RecipNearClip);
     RwIm2DVertexSetU(&maVertices[0], tu1, RecipNearClip);
     RwIm2DVertexSetV(&maVertices[0], tv1, RecipNearClip);
-    RwIm2DVertexSetIntRGBA(&maVertices[0], BottomLeftrgba.red, BottomLeftrgba.green, BottomLeftrgba.blue,
-                           BottomLeftrgba.alpha);
+    RwIm2DVertexSetIntRGBA(&maVertices[0], BottomLeftrgba.red, BottomLeftrgba.green, BottomLeftrgba.blue, BottomLeftrgba.alpha);
 
     RwIm2DVertexSetScreenX(&maVertices[1], Rectangle.right);
     RwIm2DVertexSetScreenY(&maVertices[1], Rectangle.bottom);
@@ -364,8 +345,7 @@ void CSprite2d::SetVertices(const CRect &Rectangle, const CRGBA &TopLeftrgba, co
     RwIm2DVertexSetRecipCameraZ(&maVertices[1], RecipNearClip);
     RwIm2DVertexSetU(&maVertices[1], tu2, RecipNearClip);
     RwIm2DVertexSetV(&maVertices[1], tv2, RecipNearClip);
-    RwIm2DVertexSetIntRGBA(&maVertices[1], BottomRightrgba.red, BottomRightrgba.green, BottomRightrgba.blue,
-                           BottomRightrgba.alpha);
+    RwIm2DVertexSetIntRGBA(&maVertices[1], BottomRightrgba.red, BottomRightrgba.green, BottomRightrgba.blue, BottomRightrgba.alpha);
 
     RwIm2DVertexSetScreenX(&maVertices[2], Rectangle.right);
     RwIm2DVertexSetScreenY(&maVertices[2], Rectangle.top);
@@ -384,7 +364,7 @@ void CSprite2d::SetVertices(const CRect &Rectangle, const CRGBA &TopLeftrgba, co
     RwIm2DVertexSetIntRGBA(&maVertices[3], TopLeftrgba.red, TopLeftrgba.green, TopLeftrgba.blue, TopLeftrgba.alpha);
 }
 
-void CSprite2d::SetVertices(int32 number, float *pVert, float *pTc, const CRGBA &rgba)
+void CSprite2d::SetVertices(int32 number, float* pVert, float* pTc, const CRGBA& rgba)
 {
     float fNearScreenZ = NearScreenZ;
 
@@ -400,7 +380,7 @@ void CSprite2d::SetVertices(int32 number, float *pVert, float *pTc, const CRGBA 
     }
 }
 
-void CSprite2d::SetVertices(int32 number, float *pVert, CRGBA *pRGBA)
+void CSprite2d::SetVertices(int32 number, float* pVert, CRGBA* pRGBA)
 {
     float fNearScreenZ = NearScreenZ;
 
@@ -416,7 +396,7 @@ void CSprite2d::SetVertices(int32 number, float *pVert, CRGBA *pRGBA)
     }
 }
 
-void CSprite2d::SetMaskVertices(int32 number, float *pVert, float z)
+void CSprite2d::SetMaskVertices(int32 number, float* pVert, float z)
 {
     for (int32 i = 0; i < number; i++)
     {
@@ -428,9 +408,8 @@ void CSprite2d::SetMaskVertices(int32 number, float *pVert, float z)
     }
 }
 
-void CSprite2d::SetVertices(RwIm2DVertex *pVerts, const CRect &Rectangle, const CRGBA &TopLeftrgba,
-                            const CRGBA &TopRightrgba, const CRGBA &BottomLeftrgba, const CRGBA &BottomRightrgba,
-                            float tu1, float tv1, float tu2, float tv2, float tu3, float tv3, float tu4, float tv4)
+void CSprite2d::SetVertices(RwIm2DVertex* pVerts, const CRect& Rectangle, const CRGBA& TopLeftrgba, const CRGBA& TopRightrgba, const CRGBA& BottomLeftrgba,
+                            const CRGBA& BottomRightrgba, float tu1, float tv1, float tu2, float tv2, float tu3, float tv3, float tu4, float tv4)
 {
     float fNearScreenZ = NearScreenZ;
 
@@ -440,8 +419,7 @@ void CSprite2d::SetVertices(RwIm2DVertex *pVerts, const CRect &Rectangle, const 
     RwIm2DVertexSetRecipCameraZ(&pVerts[0], RecipNearClip);
     RwIm2DVertexSetU(&pVerts[0], tu1, RecipNearClip);
     RwIm2DVertexSetV(&pVerts[0], tv1, RecipNearClip);
-    RwIm2DVertexSetIntRGBA(&pVerts[0], BottomLeftrgba.red, BottomLeftrgba.green, BottomLeftrgba.blue,
-                           BottomLeftrgba.alpha);
+    RwIm2DVertexSetIntRGBA(&pVerts[0], BottomLeftrgba.red, BottomLeftrgba.green, BottomLeftrgba.blue, BottomLeftrgba.alpha);
 
     RwIm2DVertexSetScreenX(&pVerts[1], Rectangle.right);
     RwIm2DVertexSetScreenY(&pVerts[1], Rectangle.bottom);
@@ -449,8 +427,7 @@ void CSprite2d::SetVertices(RwIm2DVertex *pVerts, const CRect &Rectangle, const 
     RwIm2DVertexSetRecipCameraZ(&pVerts[1], RecipNearClip);
     RwIm2DVertexSetU(&pVerts[1], tu2, RecipNearClip);
     RwIm2DVertexSetV(&pVerts[1], tv2, RecipNearClip);
-    RwIm2DVertexSetIntRGBA(&pVerts[1], BottomRightrgba.red, BottomRightrgba.green, BottomRightrgba.blue,
-                           BottomRightrgba.alpha);
+    RwIm2DVertexSetIntRGBA(&pVerts[1], BottomRightrgba.red, BottomRightrgba.green, BottomRightrgba.blue, BottomRightrgba.alpha);
 
     RwIm2DVertexSetScreenX(&pVerts[2], Rectangle.right);
     RwIm2DVertexSetScreenY(&pVerts[2], Rectangle.top);
@@ -472,64 +449,62 @@ void CSprite2d::SetVertices(RwIm2DVertex *pVerts, const CRect &Rectangle, const 
 void CSprite2d::SetRenderState()
 {
     if (mpTexture == NULL)
-        RwRenderStateSet(rwRENDERSTATETEXTURERASTER, (void *)NULL);
+        RwRenderStateSet(rwRENDERSTATETEXTURERASTER, (void*)NULL);
     else
         RwRenderStateSet(rwRENDERSTATETEXTURERASTER, RwTextureGetRaster(mpTexture));
 }
 
-void CSprite2d::DrawRect(const CRect &Rectangle, const CRGBA &rgba)
+void CSprite2d::DrawRect(const CRect& Rectangle, const CRGBA& rgba)
 {
-    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, (void *)NULL);
+    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, (void*)NULL);
 
     SetVertices(Rectangle, rgba, rgba, rgba, rgba);
 
     if (rgba.alpha == 255)
-        RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void *)FALSE);
+        RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void*)FALSE);
     else
-        RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void *)TRUE);
+        RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void*)TRUE);
 
     RwIm2DRenderPrimitive_BUGFIX(rwPRIMTYPETRIFAN, maVertices, 4);
 
-    RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void *)FALSE);
+    RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void*)FALSE);
 }
 
-void CSprite2d::DrawTxRect(const CRect &Rectangle, const CRGBA &rgba)
+void CSprite2d::DrawTxRect(const CRect& Rectangle, const CRGBA& rgba)
 {
     SetVertices(Rectangle, rgba, rgba, rgba, rgba);
     RwIm2DRenderPrimitive_BUGFIX(rwPRIMTYPETRIFAN, maVertices, 4);
 }
 
-void CSprite2d::DrawRect(const CRect &Rectangle, const CRGBA &topleftrgba, const CRGBA &toprightrgba,
-                         const CRGBA &bottomleftrgba, const CRGBA &bottomrightrgba)
+void CSprite2d::DrawRect(const CRect& Rectangle, const CRGBA& topleftrgba, const CRGBA& toprightrgba, const CRGBA& bottomleftrgba, const CRGBA& bottomrightrgba)
 {
-    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, (void *)NULL);
+    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, (void*)NULL);
 
     SetVertices(Rectangle, topleftrgba, toprightrgba, bottomleftrgba, bottomrightrgba);
 
     RwIm2DRenderPrimitive_BUGFIX(rwPRIMTYPETRIFAN, maVertices, 4);
 }
 
-void CSprite2d::DrawRectXLU(const CRect &Rectangle, const CRGBA &topleftrgba, const CRGBA &toprightrgba,
-                            const CRGBA &bottomleftrgba, const CRGBA &bottomrightrgba)
+void CSprite2d::DrawRectXLU(const CRect& Rectangle, const CRGBA& topleftrgba, const CRGBA& toprightrgba, const CRGBA& bottomleftrgba, const CRGBA& bottomrightrgba)
 {
     SetVertices(Rectangle, topleftrgba, toprightrgba, bottomleftrgba, bottomrightrgba);
 
-    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, (void *)NULL);
-    RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void *)TRUE);
-    RwRenderStateSet(rwRENDERSTATESRCBLEND, (void *)rwBLENDSRCALPHA);
-    RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void *)rwBLENDINVSRCALPHA);
+    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, (void*)NULL);
+    RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void*)TRUE);
+    RwRenderStateSet(rwRENDERSTATESRCBLEND, (void*)rwBLENDSRCALPHA);
+    RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void*)rwBLENDINVSRCALPHA);
     RwIm2DRenderPrimitive_BUGFIX(rwPRIMTYPETRIFAN, maVertices, 4);
 }
 
-void CSprite2d::DrawAnyRect(float X1, float Y1, float X2, float Y2, float X3, float Y3, float X4, float Y4,
-                            const CRGBA &RGBA1, const CRGBA &RGBA2, const CRGBA &RGBA3, const CRGBA &RGBA4)
+void CSprite2d::DrawAnyRect(float X1, float Y1, float X2, float Y2, float X3, float Y3, float X4, float Y4, const CRGBA& RGBA1, const CRGBA& RGBA2, const CRGBA& RGBA3,
+                            const CRGBA& RGBA4)
 {
     SetVertices(X1, Y1, X2, Y2, X3, Y3, X4, Y4, RGBA1, RGBA2, RGBA3, RGBA4);
 
     if (RGBA1.alpha == 255 && RGBA2.alpha == 255 && RGBA3.alpha == 255 && RGBA4.alpha == 255)
-        RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void *)FALSE);
+        RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void*)FALSE);
     else
-        RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void *)TRUE);
+        RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void*)TRUE);
 
     RwIm2DRenderPrimitive_BUGFIX(rwPRIMTYPETRIFAN, maVertices, 4);
 }
@@ -541,8 +516,7 @@ void CSprite2d::DrawAnyRect(float X1, float Y1, float X2, float Y2, float X3, fl
 // that keeps a float product from being re-associated is a pseudo-instruction in cl's scheduler, and its regions are
 // 80 instructions long, so two more of them moved the loop's region break two instructions earlier, leaving the
 // colour's first `or`/`shl` to the next region, after the fld of the cosine (logging compiler, `sched region`).
-void CSprite2d::DrawCircleAtNearClip(const CVector2D &CenterOfCircle, float Radius, const CRGBA &rgba,
-                                     int NumOfSectionsToCircle)
+void CSprite2d::DrawCircleAtNearClip(const CVector2D& CenterOfCircle, float Radius, const CRGBA& rgba, int NumOfSectionsToCircle)
 {
     int counter;
     float AngleWeAreAt = 0.0f;
@@ -558,8 +532,8 @@ void CSprite2d::DrawCircleAtNearClip(const CVector2D &CenterOfCircle, float Radi
 
     NumDegreesEachSection = 360 / NumOfSectionsToCircle;
 
-    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, (void *)NULL);
-    RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void *)TRUE);
+    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, (void*)NULL);
+    RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void*)TRUE);
 
     for (counter = 0; counter < NumOfSectionsToCircle; counter++)
     {
@@ -567,38 +541,29 @@ void CSprite2d::DrawCircleAtNearClip(const CVector2D &CenterOfCircle, float Radi
         // nor an inline of the file's own (the original has no copy of one) fits
         AngleWeAreAt = DEGTORAD(counter * NumDegreesEachSection) * (SIN_TABLE_SIZE / TWOPI);
 
-        RwIm2DVertexSetScreenX(&maVertices[1],
-                               CenterOfCircle.x + CMaths::ms_SinTable[(Int32)(AngleWeAreAt + SIN_TABLE_SIZE / 4) & 0xff] * Radius);
-        RwIm2DVertexSetScreenY(&maVertices[1],
-                               CenterOfCircle.y + CMaths::ms_SinTable[(Int32)AngleWeAreAt & 0xff] * Radius);
+        RwIm2DVertexSetScreenX(&maVertices[1], CenterOfCircle.x + CMaths::ms_SinTable[(Int32)(AngleWeAreAt + SIN_TABLE_SIZE / 4) & 0xff] * Radius);
+        RwIm2DVertexSetScreenY(&maVertices[1], CenterOfCircle.y + CMaths::ms_SinTable[(Int32)AngleWeAreAt & 0xff] * Radius);
         RwIm2DVertexSetScreenZ(&maVertices[1], NearScreenZ);
         RwIm2DVertexSetRecipCameraZ(&maVertices[1], RecipNearClip);
         RwIm2DVertexSetIntRGBA(&maVertices[1], rgba.red, rgba.green, rgba.blue, rgba.alpha);
-        RwIm2DVertexSetU(&maVertices[1], (CMaths::ms_SinTable[(Int32)(AngleWeAreAt + SIN_TABLE_SIZE / 4) & 0xff] + 1.0f) * 0.5f,
-                         RecipNearClip);
-        RwIm2DVertexSetV(&maVertices[1], (CMaths::ms_SinTable[(Int32)AngleWeAreAt & 0xff] + 1.0f) * 0.5f,
-                         RecipNearClip);
+        RwIm2DVertexSetU(&maVertices[1], (CMaths::ms_SinTable[(Int32)(AngleWeAreAt + SIN_TABLE_SIZE / 4) & 0xff] + 1.0f) * 0.5f, RecipNearClip);
+        RwIm2DVertexSetV(&maVertices[1], (CMaths::ms_SinTable[(Int32)AngleWeAreAt & 0xff] + 1.0f) * 0.5f, RecipNearClip);
 
         AngleWeAreAt += DEGTORAD(NumDegreesEachSection) * (SIN_TABLE_SIZE / TWOPI);
 
-        RwIm2DVertexSetScreenX(&maVertices[2],
-                               CenterOfCircle.x + CMaths::ms_SinTable[(Int32)(AngleWeAreAt + SIN_TABLE_SIZE / 4) & 0xff] * Radius);
-        RwIm2DVertexSetScreenY(&maVertices[2],
-                               CenterOfCircle.y + CMaths::ms_SinTable[(Int32)AngleWeAreAt & 0xff] * Radius);
+        RwIm2DVertexSetScreenX(&maVertices[2], CenterOfCircle.x + CMaths::ms_SinTable[(Int32)(AngleWeAreAt + SIN_TABLE_SIZE / 4) & 0xff] * Radius);
+        RwIm2DVertexSetScreenY(&maVertices[2], CenterOfCircle.y + CMaths::ms_SinTable[(Int32)AngleWeAreAt & 0xff] * Radius);
         RwIm2DVertexSetScreenZ(&maVertices[2], NearScreenZ);
         RwIm2DVertexSetRecipCameraZ(&maVertices[2], RecipNearClip);
         RwIm2DVertexSetIntRGBA(&maVertices[2], rgba.red, rgba.green, rgba.blue, rgba.alpha);
-        RwIm2DVertexSetU(&maVertices[2], (CMaths::ms_SinTable[(Int32)(AngleWeAreAt + SIN_TABLE_SIZE / 4) & 0xff] + 1.0f) * 0.5f,
-                         RecipNearClip);
-        RwIm2DVertexSetV(&maVertices[2], (CMaths::ms_SinTable[(Int32)AngleWeAreAt & 0xff] + 1.0f) * 0.5f,
-                         RecipNearClip);
+        RwIm2DVertexSetU(&maVertices[2], (CMaths::ms_SinTable[(Int32)(AngleWeAreAt + SIN_TABLE_SIZE / 4) & 0xff] + 1.0f) * 0.5f, RecipNearClip);
+        RwIm2DVertexSetV(&maVertices[2], (CMaths::ms_SinTable[(Int32)AngleWeAreAt & 0xff] + 1.0f) * 0.5f, RecipNearClip);
 
         RwIm2DRenderTriangle(maVertices, 3, 2, 1, 0);
     }
 }
 
-void CSprite2d::SetVerticesForSniper(const CRect &Rectangle, const CRGBA &TopLeftrgba, const CRGBA &TopRightrgba,
-                                     const CRGBA &BottomLeftrgba, const CRGBA &BottomRightrgba)
+void CSprite2d::SetVerticesForSniper(const CRect& Rectangle, const CRGBA& TopLeftrgba, const CRGBA& TopRightrgba, const CRGBA& BottomLeftrgba, const CRGBA& BottomRightrgba)
 {
     float fRecipCameraZ, fScreenZ;
 
@@ -611,8 +576,7 @@ void CSprite2d::SetVerticesForSniper(const CRect &Rectangle, const CRGBA &TopLef
     RwIm2DVertexSetRecipCameraZ(&maVertices[0], fRecipCameraZ);
     RwIm2DVertexSetU(&maVertices[0], 0.0f, fRecipCameraZ);
     RwIm2DVertexSetV(&maVertices[0], 0.0f, fRecipCameraZ);
-    RwIm2DVertexSetIntRGBA(&maVertices[0], BottomLeftrgba.red, BottomLeftrgba.green, BottomLeftrgba.blue,
-                           BottomLeftrgba.alpha);
+    RwIm2DVertexSetIntRGBA(&maVertices[0], BottomLeftrgba.red, BottomLeftrgba.green, BottomLeftrgba.blue, BottomLeftrgba.alpha);
 
     RwIm2DVertexSetScreenX(&maVertices[1], Rectangle.right);
     RwIm2DVertexSetScreenY(&maVertices[1], Rectangle.bottom);
@@ -620,8 +584,7 @@ void CSprite2d::SetVerticesForSniper(const CRect &Rectangle, const CRGBA &TopLef
     RwIm2DVertexSetRecipCameraZ(&maVertices[1], fRecipCameraZ);
     RwIm2DVertexSetU(&maVertices[1], 1.0f, fRecipCameraZ);
     RwIm2DVertexSetV(&maVertices[1], 0.0f, fRecipCameraZ);
-    RwIm2DVertexSetIntRGBA(&maVertices[1], BottomRightrgba.red, BottomRightrgba.green, BottomRightrgba.blue,
-                           BottomRightrgba.alpha);
+    RwIm2DVertexSetIntRGBA(&maVertices[1], BottomRightrgba.red, BottomRightrgba.green, BottomRightrgba.blue, BottomRightrgba.alpha);
 
     RwIm2DVertexSetScreenX(&maVertices[2], Rectangle.right);
     RwIm2DVertexSetScreenY(&maVertices[2], Rectangle.top);

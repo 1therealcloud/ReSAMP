@@ -1,18 +1,18 @@
-#include <rwcore.h>
 #include "Lines.h"
-#include "Sprite.h"
-#include "../Maths/Maths.h"
+
 #include "../Core/Camera.h"
+#include "../Maths/Maths.h"
+#include "Sprite.h"
+
+#include <rwcore.h>
 
 // LittleTest
 #include "../Core/Pad.h"
-
 #include "../RwStuff/handy.h"
 
 RwIm3DVertex v[2];
 
-void CLines::RenderLineNoClipping(float StartX, float StartY, float StartZ, float EndX, float EndY, float EndZ,
-                                  UInt32 Colour1, UInt32 Colour2)
+void CLines::RenderLineNoClipping(float StartX, float StartY, float StartZ, float EndX, float EndY, float EndZ, UInt32 Colour1, UInt32 Colour2)
 {
     RwIm3DVertexSetRGBA(&v[0], Colour1 >> 24, Colour1 >> 16, Colour1 >> 8, Colour1);
     RwIm3DVertexSetRGBA(&v[1], Colour2 >> 24, Colour2 >> 16, Colour2 >> 8, Colour2);
@@ -31,8 +31,7 @@ void CLines::RenderLineNoClipping(float StartX, float StartY, float StartZ, floa
 
 static RwImVertexIndex LIndices[21] = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20};
 
-void CLines::RenderLineWithClipping(float StartX, float StartY, float StartZ, float EndX, float EndY, float EndZ,
-                                    UInt32 Colour1, UInt32 Colour2)
+void CLines::RenderLineWithClipping(float StartX, float StartY, float StartZ, float EndX, float EndY, float EndZ, UInt32 Colour1, UInt32 Colour2)
 {
     float Length, Interp1, Interp2;
     float SegmentStartX, SegmentStartY, SegmentStartZ;
@@ -43,8 +42,7 @@ void CLines::RenderLineWithClipping(float StartX, float StartY, float StartZ, fl
     UInt8 StartRedI, StartGreenI, StartBlueI, StartAlphaI;
     UInt8 EndRedI, EndGreenI, EndBlueI, EndAlphaI;
 
-    Length = CMaths::Sqrt((StartX - EndX) * (StartX - EndX) + (StartY - EndY) * (StartY - EndY) +
-                          (StartZ - EndZ) * (StartZ - EndZ));
+    Length = CMaths::Sqrt((StartX - EndX) * (StartX - EndX) + (StartY - EndY) * (StartY - EndY) + (StartZ - EndZ) * (StartZ - EndZ));
 
     NumSegments = MIN(LINES_MAX_SEGMENTS, Length / LINES_SEGMENT_LENGTH + 1.0f);
 
@@ -98,16 +96,16 @@ void CLines::RenderLineWithClipping(float StartX, float StartY, float StartZ, fl
 
 RwIm2DVertex LinesVertexBuffer[2];
 
-void CLines::ImmediateLine2D(Int32 StartX, Int32 StartY, Int32 EndX, Int32 EndY, UInt8 Red1, UInt8 Green1, UInt8 Blue1,
-                             UInt8 Alpha1, UInt8 Red2, UInt8 Green2, UInt8 Blue2, UInt8 Alpha2)
+void CLines::ImmediateLine2D(Int32 StartX, Int32 StartY, Int32 EndX, Int32 EndY, UInt8 Red1, UInt8 Green1, UInt8 Blue1, UInt8 Alpha1, UInt8 Red2, UInt8 Green2, UInt8 Blue2,
+                             UInt8 Alpha2)
 {
-    RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void *)TRUE);
-    RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void *)FALSE);
-    RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void *)TRUE);
-    RwRenderStateSet(rwRENDERSTATESRCBLEND, (void *)rwBLENDSRCALPHA);
-    RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void *)rwBLENDINVSRCALPHA);
-    RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, (void *)rwFILTERLINEAR);
-    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, (void *)NULL);
+    RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void*)TRUE);
+    RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void*)FALSE);
+    RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void*)TRUE);
+    RwRenderStateSet(rwRENDERSTATESRCBLEND, (void*)rwBLENDSRCALPHA);
+    RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void*)rwBLENDINVSRCALPHA);
+    RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, (void*)rwFILTERLINEAR);
+    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, (void*)NULL);
 
     RwIm2DVertexSetScreenX(&LinesVertexBuffer[0], StartX);
     RwIm2DVertexSetScreenY(&LinesVertexBuffer[0], StartY);
@@ -119,7 +117,7 @@ void CLines::ImmediateLine2D(Int32 StartX, Int32 StartY, Int32 EndX, Int32 EndY,
 
     RwIm2DRenderLine_BUGFIX(LinesVertexBuffer, 2, 0, 1);
 
-    RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void *)FALSE);
-    RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void *)TRUE);
-    RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void *)TRUE);
+    RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void*)FALSE);
+    RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void*)TRUE);
+    RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void*)TRUE);
 }

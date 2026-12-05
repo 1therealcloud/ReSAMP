@@ -1,13 +1,13 @@
 // Partial: declarations are added as decompiled units need them.
 #pragma once
 
-#include <rwcore.h>
-#include <rpworld.h>
-
-#include "color.h"
 #include "../Core/dma.h"
 #include "../Maths/Vector.h"
 #include "../Maths/matrix.h"
+#include "color.h"
+
+#include <rpworld.h>
+#include <rwcore.h>
 
 class CEntity;
 
@@ -55,8 +55,8 @@ class CBulletTraces
 public:
     static CBulletTrace aTraces[MAX_NUM_BULLET_TRACES];
     static void Init();
-    static void AddTrace(CVector *pStart, CVector *pEnd, Int32 WeaponType, CEntity *pFiredByEntity);
-    static void AddTrace(CVector *pStart, CVector *pEnd, float SizeArg, UInt32 LifeTimeArg, UInt8 OpaquenessArg);
+    static void AddTrace(CVector* pStart, CVector* pEnd, Int32 WeaponType, CEntity* pFiredByEntity);
+    static void AddTrace(CVector* pStart, CVector* pEnd, float SizeArg, UInt32 LifeTimeArg, UInt8 OpaquenessArg);
     static void Render();
     static void Update();
 };
@@ -133,8 +133,7 @@ public:
     static void Init();
     static void Render();
     static void RenderOutGeometryBuffer();
-    static void RegisterOne(CVector Coors, CVector Up, CVector Side, CVector Front, UInt8 Type, UInt8 Red, UInt8 Green,
-                            UInt8 Blue);
+    static void RegisterOne(CVector Coors, CVector Up, CVector Side, CVector Front, UInt8 Type, UInt8 Red, UInt8 Green, UInt8 Blue);
 };
 
 class CShinyText
@@ -177,9 +176,8 @@ public:
     static void Init();
     static void Render();
     static void RenderOutGeometryBuffer();
-    static void RegisterOne(CVector Coors1, CVector Coors2, CVector Coors3, CVector Coors4, float Tex1U, float Tex1V,
-                            float Tex2U, float Tex2V, float Tex3U, float Tex3V, float Tex4U, float Tex4V, UInt8 Type,
-                            UInt8 Red, UInt8 Green, UInt8 Blue, float Range);
+    static void RegisterOne(CVector Coors1, CVector Coors2, CVector Coors3, CVector Coors4, float Tex1U, float Tex1V, float Tex2U, float Tex2V, float Tex3U, float Tex3V,
+                            float Tex4U, float Tex4V, UInt8 Type, UInt8 Red, UInt8 Green, UInt8 Blue, float Range);
 };
 
 // nothing reads the arrow
@@ -205,8 +203,8 @@ class C3dMarker
 {
 public:
     CMatrix m_mat;
-    RwObject *m_pRwObject;
-    RpMaterial *m_pMaterial;
+    RwObject* m_pRwObject;
+    RpMaterial* m_pMaterial;
     uint16 m_nType;
     bool m_bIsUsed;
     bool m_bIsActive;
@@ -227,8 +225,7 @@ public:
     float m_roofHeight;
     CVector m_lastPosition;
     uint32 m_OnScreenTestTime;
-    bool8 AddMarker(u_native nIdentifier, uint16 nType, float fSize, uint8 setr, uint8 setg, uint8 setb, uint8 seta,
-                    uint16 nPeriod, float fPulseFrac, int16 nRotRate);
+    bool8 AddMarker(u_native nIdentifier, uint16 nType, float fSize, uint8 setr, uint8 setg, uint8 setb, uint8 seta, uint16 nPeriod, float fPulseFrac, int16 nRotRate);
     void DeleteMarkerObject();
     void Render();
     void UpdateZCoordinate(CVector vecTempPlayerPos, float fSize);
@@ -257,7 +254,7 @@ public:
     static void User3dMarkerDelete(Int32 n);
     static void User3dMarkerDeleteAll();
     static void User3dMarkersDraw();
-    static RpAtomic *User3dMarkerAtomicCB(RpAtomic *pAtomic, void *pData);
+    static RpAtomic* User3dMarkerAtomicCB(RpAtomic* pAtomic, void* pData);
     static bool LoadUser3dMarkers();
     static bool SaveUser3dMarkers();
     struct directionArrows
@@ -274,10 +271,9 @@ public:
     static directionArrows ms_directionArrows[MAX_NUM_DIRECTION_ARROWS];
     static void DirectionArrowsInit();
     static Int32 DirectionArrowFindFirstFreeSlot();
-    static void DirectionArrowSet(CVector pos, float fSize, Int32 r, Int32 g, Int32 b, Int32 a, float normalX,
-                                  float normalY, float normalZ);
+    static void DirectionArrowSet(CVector pos, float fSize, Int32 r, Int32 g, Int32 b, Int32 a, float normalX, float normalY, float normalZ);
     static void DirectionArrowsDraw();
-    static RpClump *m_pRpClumpArray[MARKER3D_NUM];
+    static RpClump* m_pRpClumpArray[MARKER3D_NUM];
     static C3dMarker m_aMarkerArray[MAX_NUM_3DMARKERS];
     static int32 NumActiveMarkers;
     static RwRGBA m_colDiamond;
@@ -289,14 +285,13 @@ public:
     static void Update();
     static void Render();
     static void ForceRender(bool8 value);
-    static RpClump *LoadMarker(const char *name);
-    static void PlaceMarkerCone(u_native nIdentifier, CVector &vecPosition, float fSize, uint8 r, uint8 g, uint8 b,
-                                uint8 a, uint16 nPeriod, float fPulseFrac, int16 nRotRate, bool8 useCollision);
-    static C3dMarker *PlaceMarker(u_native nIdentifier, uint16 nType, CVector &vecPosition, float fSize, uint8 r, uint8 g,
-                                  uint8 b, uint8 a, uint16 nPeriod, float fPulseFrac, int16 nRotRate, float normalX,
-                                  float normalY, float normalZ, bool zCheck);
-    static C3dMarker *PlaceMarkerSet(u_native nIdentifier, uint16 nType, CVector &vecPosition, float fSize, uint8 r,
-                                     uint8 g, uint8 b, uint8 a, uint16 nPeriod, float fPulseFrac, int16 nRotRate);
+    static RpClump* LoadMarker(const char* name);
+    static void PlaceMarkerCone(u_native nIdentifier, CVector& vecPosition, float fSize, uint8 r, uint8 g, uint8 b, uint8 a, uint16 nPeriod, float fPulseFrac, int16 nRotRate,
+                                bool8 useCollision);
+    static C3dMarker* PlaceMarker(u_native nIdentifier, uint16 nType, CVector& vecPosition, float fSize, uint8 r, uint8 g, uint8 b, uint8 a, uint16 nPeriod, float fPulseFrac,
+                                  int16 nRotRate, float normalX, float normalY, float normalZ, bool zCheck);
+    static C3dMarker* PlaceMarkerSet(u_native nIdentifier, uint16 nType, CVector& vecPosition, float fSize, uint8 r, uint8 g, uint8 b, uint8 a, uint16 nPeriod, float fPulseFrac,
+                                     int16 nRotRate);
 };
 
 // CCheckpoint::m_nType's values; a free checkpoint has type 257
@@ -341,12 +336,11 @@ public:
     static void Init();
     static void Shutdown();
     static void Update();
-    static void UpdatePos(uint32 nIdentifier, CVector &newPos);
+    static void UpdatePos(uint32 nIdentifier, CVector& newPos);
     static void SetHeading(uint32 nIdentifier, float fHeading);
     static void Render();
-    static CCheckpoint *PlaceMarker(uint32 nIdentifier, uint16 nType, CVector &vecPosition, CVector &pointDir,
-                                    float fSize, uint8 r, uint8 g, uint8 b, uint8 a, uint16 nPeriod, float fPulseFrac,
-                                    int16 nRotRate);
+    static CCheckpoint* PlaceMarker(uint32 nIdentifier, uint16 nType, CVector& vecPosition, CVector& pointDir, float fSize, uint8 r, uint8 g, uint8 b, uint8 a, uint16 nPeriod,
+                                    float fPulseFrac, int16 nRotRate);
     static void DeleteCP(uint32 nIdentifier, uint16 nType);
 };
 
@@ -368,9 +362,8 @@ public:
     float sizeXMax;
     float sizeYMin;
     float sizeYMax;
-    void DrawQuad(float, float, float, float, float, float, float, float, float, float, float, float, float, UInt8,
-                  UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8,
-                  UInt8);
+    void DrawQuad(float, float, float, float, float, float, float, float, float, float, float, float, float, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8,
+                  UInt8, UInt8, UInt8, UInt8, UInt8, UInt8);
 };
 
 // data members only
@@ -380,7 +373,7 @@ public:
     static CLightFx m_aLightFxArray[MAX_NUM_LIGHTFXS];
     // unread
     static int32 NumActiveLightFxs;
-    static RwRaster *backBufferRas;
+    static RwRaster* backBufferRas;
 };
 
 class CSpecialFX
@@ -415,9 +408,9 @@ public:
         MIRTYPE_SPHEREMAP,
     };
 
-    static RwRaster *pBuffer;
-    static RwRaster *pZBuffer;
-    static RwRaster *reflBuffer[2];
+    static RwRaster* pBuffer;
+    static RwRaster* pZBuffer;
+    static RwRaster* reflBuffer[2];
     static float MirrorV;
     static CVector MirrorNormal;
     static Int32 TypeOfMirror;
@@ -430,8 +423,8 @@ public:
     static void BeforeMainRender();
     static void CreateBuffer();
     static void RenderMirrorBuffer();
-    static void BuildCameraMatrixForScreens(CMatrix *pCamMatrix);
-    static void BuildCamMatrix(CMatrix *pCamMatrix, CVector Source, CVector Dest);
+    static void BuildCameraMatrixForScreens(CMatrix* pCamMatrix);
+    static void BuildCamMatrix(CMatrix* pCamMatrix, CVector Source, CVector Dest);
 };
 
 struct CScreenDefinition

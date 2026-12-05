@@ -1,9 +1,9 @@
 // Partial: declarations are added as decompiled units need them.
 #pragma once
 
+#include "../Core/dma.h"
 #include "AEAudioEntity.h"
 #include "AEBasicDefinitions.h"
-#include "../Core/dma.h"
 
 class CAESound;
 class CPhysical;
@@ -14,6 +14,7 @@ class CAEDoorAudioEntity : public CAEAudioEntity
     UInt32 m_nLastGarageDoorEventTimeMs;
     UInt32 m_nLastEntryExitDoorEventTimeMs;
     float m_fDoorTurnSpeedLastFrame;
+
 public:
     CAEDoorAudioEntity()
     {
@@ -24,10 +25,10 @@ public:
     ~CAEDoorAudioEntity() {}
     static void StaticInitialise();
     void Reset();
-    void AddAudioEvent(tAudioEvent AudioEvent, CVector &vPosition, float fVolumeOffsetdB, float fFrequencyScaling);
-    void AddAudioEvent(tAudioEvent AudioEvent, CPhysical *pPhysical);
-    virtual void UpdateParameters(CAESound *pSound, Int16 PlayTime);
+    void AddAudioEvent(tAudioEvent AudioEvent, CVector& vPosition, float fVolumeOffsetdB, float fFrequencyScaling);
+    void AddAudioEvent(tAudioEvent AudioEvent, CPhysical* pPhysical);
+    virtual void UpdateParameters(CAESound* pSound, Int16 PlayTime);
+
 private:
-    void PlayDoorSound(short SoundID, tAudioEvent AudioEvent, CVector &vPosition, float fVolumeOffsetdB,
-                       float fFrequencyScaling);
+    void PlayDoorSound(short SoundID, tAudioEvent AudioEvent, CVector& vPosition, float fVolumeOffsetdB, float fFrequencyScaling);
 };

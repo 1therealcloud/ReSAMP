@@ -1,8 +1,9 @@
 #pragma once
 
 #include <windows.h>
-#include <rwcore.h>
+
 #include <rpworld.h>
+#include <rwcore.h>
 
 class CVector;
 
@@ -10,20 +11,19 @@ class CVector;
 class CModelPreview
 {
 public:
-    RwCamera *camera;
-    RwFrame *frame;
-    RpLight *light;
-    RwTexture *texture;
+    RwCamera* camera;
+    RwFrame* frame;
+    RpLight* light;
+    RwTexture* texture;
     RwRaster *colorRaster, *depthRaster;
     DWORD unknown18;
 
     CModelPreview();
 
     bool Reset();
-    RwTexture *RenderPed(int model, DWORD background, const CVector *rotation, float zoom);
-    RwTexture *RenderVehicle(int model, DWORD background, const CVector *rotation, float zoom, int primary,
-                             int secondary);
-    RwTexture *RenderObject(int model, DWORD background, const CVector *rotation, float zoom);
+    RwTexture* RenderPed(int model, DWORD background, const CVector* rotation, float zoom);
+    RwTexture* RenderVehicle(int model, DWORD background, const CVector* rotation, float zoom, int primary, int secondary);
+    RwTexture* RenderObject(int model, DWORD background, const CVector* rotation, float zoom);
 };
 
-extern CModelPreview *g_modelPreview;
+extern CModelPreview* g_modelPreview;

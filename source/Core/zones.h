@@ -1,7 +1,7 @@
 #pragma once
 
-#include "dma.h"
 #include "Game.h"
+#include "dma.h"
 
 class CVector;
 class CZone;
@@ -75,7 +75,7 @@ public:
     UInt16 ZoneInfoIndex;
     UInt8 ZoneType;
     UInt8 Level;
-    GxtChar *GetTranslatedName();
+    GxtChar* GetTranslatedName();
 };
 
 // CTheZones' navigation, zone-info, and map-zone tables (info.zon's).
@@ -87,6 +87,7 @@ class CTheZones
 {
 private:
     static eLevelName m_CurrLevel;
+
 public:
     static CZone NavigationZoneArray[MAX_NAVIGATION_ZONES];
     static CZoneInfo ZoneInfoArray[MAX_ZONE_INFOS];
@@ -94,31 +95,35 @@ public:
     static UInt16 TotalNumberOfZoneInfos;
     static CZone MapZoneArray[MAX_MAP_ZONES];
     static UInt16 TotalNumberOfMapZones;
+
 private:
-    static Bool8 ZoneIsEntirelyContainedWithinOtherZone(CZone *pSmallZone, CZone *pBigZone);
+    static Bool8 ZoneIsEntirelyContainedWithinOtherZone(CZone* pSmallZone, CZone* pBigZone);
+
 public:
-    static eLevelName GetLevelPlayerIsIn() { return m_CurrLevel; }
+    static eLevelName GetLevelPlayerIsIn()
+    {
+        return m_CurrLevel;
+    }
     static void Init();
     static void InitZonesPopulationSettings();
     static void Update();
     static void UpdateCurrentLevel();
-    static void CreateZone(Char *pNewInfoLabel, eZoneType NewZoneType, float NewX1, float NewY1, float NewZ1,
-                           float NewX2, float NewY2, float NewZ2, eLevelName level, Char *pTextLabel);
+    static void CreateZone(Char* pNewInfoLabel, eZoneType NewZoneType, float NewX1, float NewY1, float NewZ1, float NewX2, float NewY2, float NewZ2, eLevelName level,
+                           Char* pTextLabel);
     static void AssignZoneInfoForThisZone(UInt16 NewZoneIndex);
     static void CheckZonesForOverlap();
     static void PostZoneCreation();
-    static Bool8 PointLiesWithinZone(const CVector *pPoint, CZone *pZone);
-    static Bool8 DoesPointLieWithinZoneWithGivenName(const CVector *pPoint, UInt64 FindZoneInt, eZoneType ZType);
-    static Int16 FindZoneByLabelAndReturnIndex(Char *FindLabel, eZoneType ZType);
-    static eLevelName GetLevelFromPosition(const CVector *pPoint);
-    static CZone *FindSmallestZoneForPosition(const CVector *pPoint, Bool8 bCheckForNavigationZonesOnly);
-    static CZoneInfo *GetZoneInfo(const CVector *pPoint, CZone **ppZoneReturn);
-    static void SetZoneRadarColours(const int32 ZoneIndex, const UInt8 ArgRadarMode, const UInt8 ArgRadarRed,
-                                    const UInt8 ArgRadarGreen, const UInt8 ArgRadarBlue);
-    static CZone *GetNavigationZone(const UInt16 Index);
-    static CZone *GetMapZone(const UInt16 Index);
+    static Bool8 PointLiesWithinZone(const CVector* pPoint, CZone* pZone);
+    static Bool8 DoesPointLieWithinZoneWithGivenName(const CVector* pPoint, UInt64 FindZoneInt, eZoneType ZType);
+    static Int16 FindZoneByLabelAndReturnIndex(Char* FindLabel, eZoneType ZType);
+    static eLevelName GetLevelFromPosition(const CVector* pPoint);
+    static CZone* FindSmallestZoneForPosition(const CVector* pPoint, Bool8 bCheckForNavigationZonesOnly);
+    static CZoneInfo* GetZoneInfo(const CVector* pPoint, CZone** ppZoneReturn);
+    static void SetZoneRadarColours(const int32 ZoneIndex, const UInt8 ArgRadarMode, const UInt8 ArgRadarRed, const UInt8 ArgRadarGreen, const UInt8 ArgRadarBlue);
+    static CZone* GetNavigationZone(const UInt16 Index);
+    static CZone* GetMapZone(const UInt16 Index);
     static bool Save();
     static bool Load();
     static float PickZoneToAttack();
-    static float Calc2DDistanceBetween2Zones(CZone *pZone1, CZone *pZone2);
+    static float Calc2DDistanceBetween2Zones(CZone* pZone1, CZone* pZone2);
 };

@@ -1,18 +1,19 @@
 #include "chatwindow.h"
-#include "cmdwindow.h"
-#include "DXUT/fontrender.h"
-#include "DXUT/dxutgui.h"
-#include "gui.h"
-#include "DXUT/guibase.h"
+
 #include "../Text/messages.h"
+#include "DXUT/dxutgui.h"
+#include "DXUT/fontrender.h"
+#include "DXUT/guibase.h"
+#include "cmdwindow.h"
+#include "gui.h"
 
 #include <stdarg.h>
 #include <stdio.h>
 #include <string.h>
 
-CChatWindow *pChatWindow;
+CChatWindow* pChatWindow;
 
-CChatWindow::CChatWindow(CFonts *fonts, const char *logPath)
+CChatWindow::CChatWindow(CFonts* fonts, const char* logPath)
 {
     m_pFontRenderer = fonts;
     m_nMode = g_guiSettings.chatMode;
@@ -28,7 +29,7 @@ CChatWindow::CChatWindow(CFonts *fonts, const char *logPath)
     if (logPath && *logPath)
     {
         strncpy_s(m_szLogPath, logPath, _TRUNCATE);
-        FILE *file = nullptr;
+        FILE* file = nullptr;
         fopen_s(&file, m_szLogPath, "w");
         if (file)
         {
@@ -41,11 +42,9 @@ CChatWindow::CChatWindow(CFonts *fonts, const char *logPath)
     RecalcFontSize();
 }
 
-CChatWindow::~CChatWindow()
-{
-}
+CChatWindow::~CChatWindow() {}
 
-void CChatWindow::ResetDialogControls(CDXUTDialog *dialog)
+void CChatWindow::ResetDialogControls(CDXUTDialog* dialog)
 {
     m_pGameUi = dialog;
     if (!dialog)
@@ -143,7 +142,7 @@ void CChatWindow::Scroll(int delta)
     }
 }
 
-void CChatWindow::FilterOutInvalidChars(char *text)
+void CChatWindow::FilterOutInvalidChars(char* text)
 {
     for (; *text; ++text)
         if (*text > 0 && *text < ' ')
@@ -156,11 +155,11 @@ void CChatWindow::PushBack()
     memset(&m_entry[MAX_MESSAGES - 1], 0, sizeof(ChatEntry));
 }
 
-void CChatWindow::Log(int type, const char *text, const char *prefix)
+void CChatWindow::Log(int type, const char* text, const char* prefix)
 {
     if (!m_bDoesLogExist)
         return;
-    FILE *file = nullptr;
+    FILE* file = nullptr;
     fopen_s(&file, m_szLogPath, "a");
     if (!file)
         return;
@@ -176,13 +175,13 @@ void CChatWindow::Log(int type, const char *text, const char *prefix)
     fclose(file);
 }
 
-void CChatWindow::AddEntry(int type, const char *text, const char *prefix, DWORD color, DWORD prefixColor)
+void CChatWindow::AddEntry(int type, const char* text, const char* prefix, DWORD color, DWORD prefixColor)
 {
     // samp pushes before the prefix check, a long prefix leaves an empty line
     PushBack();
     if (prefix && strlen(prefix) > 24)
         return;
-    ChatEntry *entry = &m_entry[MAX_MESSAGES - 1];
+    ChatEntry* entry = &m_entry[MAX_MESSAGES - 1];
     entry->type = type;
     entry->textColor = color;
     entry->prefixColor = prefixColor;
@@ -219,7 +218,7 @@ void CChatWindow::AddEntry(int type, const char *text, const char *prefix, DWORD
         strncpy_s(entry->text, text, _TRUNCATE);
 }
 
-void CChatWindow::AddChatMessage(const char *prefix, DWORD prefixColor, const char *text)
+void CChatWindow::AddChatMessage(const char* prefix, DWORD prefixColor, const char* text)
 {
     char buffer[MAX_MESSAGE_LENGTH + 1];
     strncpy_s(buffer, text, _TRUNCATE);
@@ -227,7 +226,7 @@ void CChatWindow::AddChatMessage(const char *prefix, DWORD prefixColor, const ch
     AddEntry(ENTRY_TYPE_CHAT, buffer, prefix, m_textColor, prefixColor);
 }
 
-void CChatWindow::AddClientMessage(DWORD color, const char *text)
+void CChatWindow::AddClientMessage(DWORD color, const char* text)
 {
     if (strlen(text) > MAX_MESSAGE_LENGTH)
         return;
@@ -238,7 +237,7 @@ void CChatWindow::AddClientMessage(DWORD color, const char *text)
     AddEntry(ENTRY_TYPE_INFO, buffer, nullptr, (color >> 8) | 0xff000000, 0);
 }
 
-void CChatWindow::AddInfoMessage(const char *format, ...)
+void CChatWindow::AddInfoMessage(const char* format, ...)
 {
     char text[512];
     va_list args;
@@ -249,7 +248,7 @@ void CChatWindow::AddInfoMessage(const char *format, ...)
     AddEntry(ENTRY_TYPE_INFO, text, nullptr, m_infoColor, 0);
 }
 
-void CChatWindow::AddDebugMessage(const char *format, ...)
+void CChatWindow::AddDebugMessage(const char* format, ...)
 {
     char text[512];
     va_list args;
@@ -260,10 +259,10 @@ void CChatWindow::AddDebugMessage(const char *format, ...)
     AddEntry(ENTRY_TYPE_DEBUG, text, nullptr, m_debugColor, 0);
 }
 
-void CChatWindow::RenderEntry(const char *text, RECT rect, DWORD color)
+void CChatWindow::RenderEntry(const char* text, RECT rect, DWORD color)
 {
-    CGuiFont *shadow = m_pFontRenderer->m_pShadow;
-    CGuiFont *font = m_pFontRenderer->m_pFont;
+    CGuiFont* shadow = m_pFontRenderer->m_pShadow;
+    CGuiFont* font = m_pFontRenderer->m_pFont;
     const DWORD format = DT_NOCLIP | DT_SINGLELINE;
     if (m_nMode == CHAT_WINDOW_MODE_FULL)
     {
@@ -274,7 +273,7 @@ void CChatWindow::RenderEntry(const char *text, RECT rect, DWORD color)
         // black outline from the plain text, two pixels wide above 1280
         static const POINT thin[] = {{0, -1}, {0, 1}, {-1, 0}, {1, 0}};
         static const POINT thick[] = {{0, -2}, {-1, -1}, {1, -1}, {0, 2}, {-1, 1}, {1, 1}, {-2, 0}, {2, 0}};
-        const POINT *offsets = thin;
+        const POINT* offsets = thin;
         int count = 4;
         if (GuiScreenWidth() > 1280)
         {
@@ -302,7 +301,7 @@ void CChatWindow::Render()
         pos = 1;
     for (unsigned int line = 0; line < m_nPageSize && pos < MAX_MESSAGES; ++line, ++pos)
     {
-        ChatEntry &entry = m_entry[pos];
+        ChatEntry& entry = m_entry[pos];
         stamp[0] = 0;
         if (m_bTimestamps)
         {
@@ -312,30 +311,30 @@ void CChatWindow::Render()
         }
         switch (entry.type)
         {
-        case ENTRY_TYPE_CHAT:
-            if (m_bTimestamps && stamp[0] && entry.prefix[0])
-            {
-                RenderEntry(stamp, rect, entry.textColor);
-                rect.left = m_nTimestampWidth + 50;
-            }
-            if (entry.prefix[0])
-            {
-                measure = rect;
-                m_pFontRenderer->m_pFont->DrawTextA(false, entry.prefix, -1, &measure, DT_CALCRECT, 0xff000000);
-                RenderEntry(entry.prefix, rect, entry.prefixColor);
-                rect.left += measure.right - measure.left + 5;
-            }
-            RenderEntry(entry.text, rect, entry.textColor);
-            break;
-        case ENTRY_TYPE_INFO:
-        case ENTRY_TYPE_DEBUG:
-            if (m_bTimestamps && stamp[0])
-            {
-                RenderEntry(stamp, rect, entry.textColor);
-                rect.left = m_nTimestampWidth + 50;
-            }
-            RenderEntry(entry.text, rect, entry.textColor);
-            break;
+            case ENTRY_TYPE_CHAT:
+                if (m_bTimestamps && stamp[0] && entry.prefix[0])
+                {
+                    RenderEntry(stamp, rect, entry.textColor);
+                    rect.left = m_nTimestampWidth + 50;
+                }
+                if (entry.prefix[0])
+                {
+                    measure = rect;
+                    m_pFontRenderer->m_pFont->DrawTextA(false, entry.prefix, -1, &measure, DT_CALCRECT, 0xff000000);
+                    RenderEntry(entry.prefix, rect, entry.prefixColor);
+                    rect.left += measure.right - measure.left + 5;
+                }
+                RenderEntry(entry.text, rect, entry.textColor);
+                break;
+            case ENTRY_TYPE_INFO:
+            case ENTRY_TYPE_DEBUG:
+                if (m_bTimestamps && stamp[0])
+                {
+                    RenderEntry(stamp, rect, entry.textColor);
+                    rect.left = m_nTimestampWidth + 50;
+                }
+                RenderEntry(entry.text, rect, entry.textColor);
+                break;
         }
         rect.top += m_nCharHeight + 1;
         rect.bottom = rect.top + m_nCharHeight + 1;
@@ -358,7 +357,7 @@ void CChatWindow::Draw()
         Render();
 }
 
-int ChatPrepareMessage(char *text, int maximumLength)
+int ChatPrepareMessage(char* text, int maximumLength)
 {
     // expands ~k~ key tokens with the game's own routine
     if (!text || strlen(text) >= 400 || !strstr(text, "~k~"))

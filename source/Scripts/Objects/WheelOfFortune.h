@@ -24,10 +24,10 @@ class CWheelOfFortune : public CObjectBrain
     int m_SubState;
 
     // 1@, 2@, 4@ and 7@
-    CObject *m_pClicker;
-    CObject *m_pTable;
-    CObject *m_pSupport;
-    CPed *m_pCroupier;
+    CObject* m_pClicker;
+    CObject* m_pTable;
+    CObject* m_pSupport;
+    CPed* m_pCroupier;
 
     // 20@ to 27@: heading, target, angle, speed and acceleration of the wheel, its spin stage and the clicker
     float m_fHeading;
@@ -61,16 +61,16 @@ class CWheelOfFortune : public CObjectBrain
     int32 m_HeldStake;
 
     // $9339 to $9381 by denomination, and $9436
-    CObject *m_apChips[WOF_NUM_CHIP_STACKS][WOF_NUM_BETS];
-    CObject *m_pMarker;
+    CObject* m_apChips[WOF_NUM_CHIP_STACKS][WOF_NUM_BETS];
+    CObject* m_pMarker;
 
     // the models the brain asked for
     bool m_bModelsRequested;
     bool m_bPedModelRequested;
 
-    CObject *CreateObject(int32 ModelIndex, const CVector &Pos, CObject **ppSlot);
-    static void DeleteObject(CObject **ppObject);
-    static void MarkObjectNoLongerNeeded(CObject **ppObject);
+    CObject* CreateObject(int32 ModelIndex, const CVector& Pos, CObject** ppSlot);
+    static void DeleteObject(CObject** ppObject);
+    static void MarkObjectNoLongerNeeded(CObject** ppObject);
     bool IsCroupierAlive() const;
     void CroupierSay(int Sample);
     void SayResult();
@@ -93,9 +93,9 @@ class CWheelOfFortune : public CObjectBrain
 
 public:
     static void Register();
-    static CObjectBrain *Create(CObject *pObject);
+    static CObjectBrain* Create(CObject* pObject);
 
-    CWheelOfFortune(CObject *pObject);
+    CWheelOfFortune(CObject* pObject);
     virtual ~CWheelOfFortune();
     virtual bool Process();
 };

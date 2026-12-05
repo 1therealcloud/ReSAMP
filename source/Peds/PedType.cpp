@@ -1,7 +1,9 @@
 #include "PedType.h"
+
 #include "../Core/FileLoader.h"
-#include "../Core/General.h"
 #include "../Core/FileMgr.h"
+#include "../Core/General.h"
+
 #include <new>
 #include <stdio.h>
 #include <string.h>
@@ -9,15 +11,14 @@
 #include "../Core/Camera.h"
 #include "../Vehicles/handlingMgr.h"
 
-char *aPedTypeNames[PEDTYPE_LAST_PEDTYPE] = {
-    "PLAYER1",  "PLAYER2",  "PLAYER_NETWORK", "PLAYER_UNUSED", "CIVMALE",  "CIVFEMALE", "COP",        "GANG1",
-    "GANG2",    "GANG3",    "GANG4",          "GANG5",         "GANG6",    "GANG7",     "GANG8",      "GANG9",
-    "GANG10",   "DEALER",   "MEDIC",          "FIREMAN",       "CRIMINAL", "BUM",       "PROSTITUTE", "SPECIAL",
-    "MISSION1", "MISSION2", "MISSION3",       "MISSION4",      "MISSION5", "MISSION6",  "MISSION7",   "MISSION8",
+char* aPedTypeNames[PEDTYPE_LAST_PEDTYPE] = {
+    "PLAYER1",    "PLAYER2", "PLAYER_NETWORK", "PLAYER_UNUSED", "CIVMALE",  "CIVFEMALE", "COP",      "GANG1",    "GANG2",    "GANG3",    "GANG4",
+    "GANG5",      "GANG6",   "GANG7",          "GANG8",         "GANG9",    "GANG10",    "DEALER",   "MEDIC",    "FIREMAN",  "CRIMINAL", "BUM",
+    "PROSTITUTE", "SPECIAL", "MISSION1",       "MISSION2",      "MISSION3", "MISSION4",  "MISSION5", "MISSION6", "MISSION7", "MISSION8",
 };
 
-CPedType *CPedType::ms_apPedTypes;
-CPedStats *CPedStats::ms_apPedStats;
+CPedType* CPedType::ms_apPedTypes;
+CPedStats* CPedStats::ms_apPedStats;
 
 void CPedType::Initialise()
 {
@@ -37,10 +38,10 @@ void CPedType::Shutdown()
 void CPedType::LoadPedData()
 {
     s_native fid;
-    char *pLine;
-    char *pToken;
+    char* pLine;
+    char* pToken;
     char aString[32];
-    char *seps = (char *)" ,\t";
+    char* seps = (char*)" ,\t";
     uint32 nHates = 0;
     uint32 nDislikes = 0;
     uint32 nLikes = 0;
@@ -97,7 +98,7 @@ void CPedType::LoadPedData()
     CFileMgr::CloseFile(fid);
 }
 
-ePedType CPedType::FindPedType(char *pString)
+ePedType CPedType::FindPedType(char* pString)
 {
     for (int i = 0; i < PEDTYPE_LAST_PEDTYPE; i++)
     {
@@ -125,7 +126,7 @@ void CPedStats::Shutdown()
     delete[] ms_apPedStats;
 }
 
-CPedStats *CPedStats::GetPedStatInfo(char *pString)
+CPedStats* CPedStats::GetPedStatInfo(char* pString)
 {
     for (uint16 i = 0; i < PEDSTAT_NUM; i++)
     {
@@ -136,7 +137,7 @@ CPedStats *CPedStats::GetPedStatInfo(char *pString)
     return NULL;
 }
 
-ePedStats CPedStats::GetPedStatType(char *pString)
+ePedStats CPedStats::GetPedStatType(char* pString)
 {
     for (uint16 i = 0; i < PEDSTAT_NUM; i++)
     {
@@ -147,7 +148,7 @@ ePedStats CPedStats::GetPedStatType(char *pString)
     return PEDSTAT_SENSIBLE_GUY;
 }
 
-Int32 CPedStats::FindIndexWithPedStat(CPedStats *pTestPointer)
+Int32 CPedStats::FindIndexWithPedStat(CPedStats* pTestPointer)
 {
     for (Int32 C = 0; C < PEDSTAT_NUM; C++)
     {
@@ -193,7 +194,7 @@ void CAcquaintance::ClearAcquaintances(int32 AcquaintanceType)
     m_nAcquaintances[AcquaintanceType] = 0;
 }
 
-const CAcquaintance &CPedType::GetPedTypeAcquaintances(int32 PedType)
+const CAcquaintance& CPedType::GetPedTypeAcquaintances(int32 PedType)
 {
     return ms_apPedTypes[PedType].m_acquaintances;
 }
@@ -220,6 +221,5 @@ void CPedType::ClearPedTypeAcquaintances(int32 AcquaintanceType, int32 PedType)
 
 bool CPedType::PoliceDontCareAboutCrimesAgainstPedType(Int32 PedType)
 {
-    return (PedType >= PEDTYPE_GANG1 && PedType <= PEDTYPE_GANG10) || PedType == PEDTYPE_CRIMINAL ||
-           PedType == PEDTYPE_DEALER;
+    return (PedType >= PEDTYPE_GANG1 && PedType <= PEDTYPE_GANG10) || PedType == PEDTYPE_CRIMINAL || PedType == PEDTYPE_DEALER;
 }

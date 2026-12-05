@@ -1,13 +1,13 @@
 // Partial: declarations are added as decompiled units need them.
 #pragma once
 
-#include <rwcore.h>
-#include <rpworld.h>
 #include "../Core/dma.h"
-
 #include "../Maths/Vector.h"
 #include "../RwStuff/MemoryMgr.h"
 #include "../RwStuff/handy.h"
+
+#include <rpworld.h>
+#include <rwcore.h>
 
 // the 2d effects' names as the model files have them: a light's corona and shadow textures, a particle effect's name, a
 // ped queue's script, an entry-exit's title, and a roadsign's text (its four lines of up to 16 letters). Real names
@@ -15,7 +15,7 @@
 #define EFFECT_TEXTURE_NAME_LENGTH 24
 #define EFFECT_PARTICLE_NAME_LENGTH 24
 #define PEDQUEUE_SCRIPT_NAME_LENGTH 8
-#define ENTRYEXIT_TITLE_LENGTH 8  // control/entryexits.h defines it too, identically
+#define ENTRYEXIT_TITLE_LENGTH 8 // control/entryexits.h defines it too, identically
 #define ROADSIGN_TEXT_SIZE 64
 // the older light format's direction, which has none: straight up (CLightAttr::m_lightDirZ is in hundredths)
 #define EFFECT_LIGHT_DEFAULT_DIR_Z 100
@@ -118,7 +118,7 @@ struct CLightAttr
     float m_size;
     float m_coronaSize;
     float m_shadowSize;
-    uint16 m_flags;  // 0x14 in the union
+    uint16 m_flags; // 0x14 in the union
     uint8 m_flashiness;
     uint8 m_reflectionType;
     uint8 m_lensFlareType;
@@ -127,8 +127,8 @@ struct CLightAttr
     int8 m_lightDirX;
     int8 m_lightDirY;
     int8 m_lightDirZ;
-    RwTexture *m_pCoronaTex;  // 0x20
-    RwTexture *m_pShadowTex;
+    RwTexture* m_pCoronaTex; // 0x20
+    RwTexture* m_pShadowTex;
 };
 
 struct CParticleAttr
@@ -141,7 +141,7 @@ struct CPedQueueAttr
     RwV3d m_queueDir;
     RwV3d m_useDir;
     RwV3d m_forwardDir;
-    uint8 m_type;  // 0x24 in the union
+    uint8 m_type; // 0x24 in the union
     uint8 m_interest;
     uint8 m_lookAt;
     uint8 m_flags;
@@ -187,11 +187,11 @@ struct CEntryExitAttr
     float spawny;
     float spawnz;
     float spawnrot;
-    int16 areacode;  // 0x1c
+    int16 areacode; // 0x1c
     uint8 flags;
     uint8 extracol;
-    char cTitle[ENTRYEXIT_TITLE_LENGTH];  // 0x20
-    uint8 openTime;  // 0x28
+    char cTitle[ENTRYEXIT_TITLE_LENGTH]; // 0x20
+    uint8 openTime;                      // 0x28
     uint8 shutTime;
     uint8 extraFlags;
 };
@@ -213,11 +213,11 @@ struct CRoadsignAttr
     float rotZ;
     union
     {
-        uint16 flags;  // 0x14
+        uint16 flags; // 0x14
         CRoadsignAttrFlags rsFlags;
     };
-    char *textTabPtr;  // 0x18
-    RpAtomic *m_rsAtomic;
+    char* textTabPtr; // 0x18
+    RpAtomic* m_rsAtomic;
 };
 
 struct CTriggerPointAttr
@@ -243,14 +243,14 @@ struct CEscalatorAttr
     float Coors3X;
     float Coors3Y;
     float Coors3Z;
-    bool bGoingUp;  // 0x24
+    bool bGoingUp; // 0x24
 };
 
 class C2dEffect
 {
 public:
     CVector m_posn;
-    uint8 m_type;  // 0x0c
+    uint8 m_type; // 0x0c
     union
     {
         CLightAttr l;
@@ -262,7 +262,7 @@ public:
         CTriggerPointAttr t;
         CCoverPointAttr c;
         CEscalatorAttr es;
-    } attr;  // 0x10, to 0x40
+    } attr; // 0x10, to 0x40
     void Shutdown();
     static bool PluginAttach();
     static uint16 Roadsign_GetNumLinesFromFlags(CRoadsignAttrFlags rsFlags);
@@ -281,12 +281,15 @@ public:
     enum
     {
         EMPTY_SLOT = -1,
-        SLOT_IS_PEDTYPE = -2,  // m_userTypesByPedType has the ped type
+        SLOT_IS_PEDTYPE = -2, // m_userTypesByPedType has the ped type
     };
     int m_userTypes[MAX_NUM_USER_TYPES];
     int m_userTypesByPedType[MAX_NUM_USER_TYPES];
-    bool m_bUseList;  // 0x20
-    CEffectUserList() { Flush(); }
+    bool m_bUseList; // 0x20
+    CEffectUserList()
+    {
+        Flush();
+    }
     ~CEffectUserList() {}
     void Flush();
     bool AddUserByModel(const int);
@@ -357,7 +360,7 @@ public:
     int m_iWaitingTask2;
     int m_iPartnerTask2;
     int m_iPartnerUseMode2;
-    bool m_bUsePartnerImmediately;  // 0x20
+    bool m_bUsePartnerImmediately; // 0x20
     CScriptedEffectPair();
     ~CScriptedEffectPair();
     void Flush();
@@ -374,7 +377,7 @@ public:
     CScriptedEffectPair m_pairs[MAX_NUM_EFFECT_PAIRS];
     CScriptedEffectPairs();
     ~CScriptedEffectPairs();
-    void AddPair(const CScriptedEffectPair &a);
+    void AddPair(const CScriptedEffectPair& a);
     void Flush();
 };
 
@@ -394,10 +397,10 @@ public:
     static CScriptedEffectPairs ms_effectPairs[MAX_NUM_SCRIPTED_EFFECTS];
     static bool ms_useAgainFlags[MAX_NUM_SCRIPTED_EFFECTS];
     static float ms_radii[MAX_NUM_SCRIPTED_EFFECTS];
-    static const CScriptedEffectPairs &GetEffectPairs(const C2dEffect *pEffect);
+    static const CScriptedEffectPairs& GetEffectPairs(const C2dEffect* pEffect);
     static int32 AddScripted2DEffect(const float fRadius);
     static void ReturnScripted2DEffect(int32 id);
-    static int GetIndex(const C2dEffect *pEffect);
+    static int GetIndex(const C2dEffect* pEffect);
     static void Init();
 };
 
@@ -446,15 +449,15 @@ inline void CEffectUserList::Flush()
 
 extern RwInt32 g2dEffectPluginOffset;
 
-inline uint32 RpGeometryGetNum2dEffects(RpGeometry *pGeom)
+inline uint32 RpGeometryGetNum2dEffects(RpGeometry* pGeom)
 {
-    if (*RWPLUGINOFFSET(uint32 *, pGeom, g2dEffectPluginOffset))
-        return **RWPLUGINOFFSET(uint32 *, pGeom, g2dEffectPluginOffset);
+    if (*RWPLUGINOFFSET(uint32*, pGeom, g2dEffectPluginOffset))
+        return **RWPLUGINOFFSET(uint32*, pGeom, g2dEffectPluginOffset);
     return 0;
 }
 
-inline C2dEffect *RpGeometryGet2dEffect(RpGeometry *pGeom, uint32 index)
+inline C2dEffect* RpGeometryGet2dEffect(RpGeometry* pGeom, uint32 index)
 {
-    C2dEffect *pEffects = (C2dEffect *)(*RWPLUGINOFFSET(uint8 *, pGeom, g2dEffectPluginOffset) + 4);
+    C2dEffect* pEffects = (C2dEffect*)(*RWPLUGINOFFSET(uint8*, pGeom, g2dEffectPluginOffset) + 4);
     return &pEffects[index];
 }

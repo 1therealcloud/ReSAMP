@@ -1,8 +1,5 @@
 #include "fluff.h"
-#include "Coronas.h"
-#include "Sprite.h"
-#include "pointlights.h"
-#include "weather.h"
+
 #include "../Collision/ColModel.h"
 #include "../Core/Camera.h"
 #include "../Core/Clock.h"
@@ -17,27 +14,26 @@
 #include "../ModelInfo/BaseModelInfo.h"
 #include "../ModelInfo/ModelInfo.h"
 #include "../Objects/Object.h"
+#include "Coronas.h"
+#include "Sprite.h"
+#include "pointlights.h"
+#include "weather.h"
 // the original's file works out Camera.h and handlingMgr.h's constants at startup (854c90-854d30, #383)
 #include "../Vehicles/handlingMgr.h"
 
 // Android's (fluff.cpp:21), the original's at 8d5890 with these bytes; nothing on PC reads it
-UInt8 ScrollCharSet[295] = {
-    0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x1d, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x0a, 0x1f, 0x0a, 0x1f,
-    0x0a, 0x00, 0x09, 0x1f, 0x12, 0x00, 0x18, 0x18, 0x00, 0x03, 0x03, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
-    0x00, 0x00, 0x01, 0x02, 0x04, 0x08, 0x10, 0x00, 0x00, 0x18, 0x00, 0x00, 0x15, 0x04, 0x1f, 0x04, 0x15, 0x00, 0x04,
-    0x0e, 0x04, 0x00, 0x00, 0x00, 0x03, 0x00, 0x00, 0x00, 0x04, 0x04, 0x04, 0x00, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00,
-    0x00, 0x00, 0x00, 0x00, 0x0e, 0x11, 0x11, 0x11, 0x0e, 0x01, 0x09, 0x1f, 0x01, 0x01, 0x03, 0x15, 0x15, 0x15, 0x09,
-    0x11, 0x11, 0x15, 0x15, 0x0a, 0x02, 0x06, 0x0a, 0x1f, 0x02, 0x1d, 0x15, 0x15, 0x15, 0x12, 0x0e, 0x15, 0x15, 0x15,
-    0x12, 0x18, 0x10, 0x13, 0x14, 0x18, 0x0a, 0x15, 0x15, 0x15, 0x0a, 0x08, 0x15, 0x15, 0x15, 0x0e, 0x00, 0x00, 0x0a,
-    0x00, 0x00, 0x18, 0x18, 0x00, 0x03, 0x03, 0x04, 0x08, 0x1f, 0x08, 0x04, 0x00, 0x0a, 0x0a, 0x0a, 0x00, 0x04, 0x02,
-    0x1f, 0x02, 0x04, 0x10, 0x10, 0x15, 0x14, 0x1d, 0x00, 0x1c, 0x14, 0x1c, 0x00, 0x0f, 0x12, 0x12, 0x12, 0x0f, 0x1f,
-    0x15, 0x15, 0x15, 0x0a, 0x0e, 0x11, 0x11, 0x11, 0x0a, 0x1f, 0x11, 0x11, 0x11, 0x0e, 0x1f, 0x15, 0x15, 0x11, 0x11,
-    0x1f, 0x14, 0x14, 0x10, 0x10, 0x0e, 0x11, 0x15, 0x15, 0x06, 0x1f, 0x04, 0x04, 0x04, 0x1f, 0x11, 0x11, 0x1f, 0x11,
-    0x11, 0x02, 0x01, 0x01, 0x01, 0x1e, 0x1f, 0x04, 0x0c, 0x12, 0x01, 0x1f, 0x01, 0x01, 0x01, 0x01, 0x1f, 0x08, 0x06,
-    0x08, 0x1f, 0x1f, 0x08, 0x04, 0x02, 0x1f, 0x0e, 0x11, 0x11, 0x11, 0x0e, 0x1f, 0x12, 0x12, 0x12, 0x0c, 0x0c, 0x12,
-    0x12, 0x13, 0x0d, 0x1f, 0x14, 0x14, 0x16, 0x09, 0x09, 0x15, 0x15, 0x15, 0x02, 0x10, 0x10, 0x1f, 0x10, 0x10, 0x1e,
-    0x01, 0x01, 0x01, 0x1e, 0x1c, 0x02, 0x01, 0x02, 0x1c, 0x1e, 0x01, 0x06, 0x01, 0x1e, 0x11, 0x0a, 0x04, 0x0a, 0x11,
-    0x18, 0x04, 0x03, 0x04, 0x18, 0x11, 0x13, 0x15, 0x19, 0x11};
+UInt8 ScrollCharSet[295] = {0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x1d, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x0a, 0x1f, 0x0a, 0x1f, 0x0a, 0x00, 0x09, 0x1f, 0x12, 0x00,
+                            0x18, 0x18, 0x00, 0x03, 0x03, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x01, 0x02, 0x04, 0x08, 0x10, 0x00, 0x00, 0x18, 0x00, 0x00,
+                            0x15, 0x04, 0x1f, 0x04, 0x15, 0x00, 0x04, 0x0e, 0x04, 0x00, 0x00, 0x00, 0x03, 0x00, 0x00, 0x00, 0x04, 0x04, 0x04, 0x00, 0x00, 0x00, 0x01, 0x00, 0x00,
+                            0x00, 0x00, 0x00, 0x00, 0x00, 0x0e, 0x11, 0x11, 0x11, 0x0e, 0x01, 0x09, 0x1f, 0x01, 0x01, 0x03, 0x15, 0x15, 0x15, 0x09, 0x11, 0x11, 0x15, 0x15, 0x0a,
+                            0x02, 0x06, 0x0a, 0x1f, 0x02, 0x1d, 0x15, 0x15, 0x15, 0x12, 0x0e, 0x15, 0x15, 0x15, 0x12, 0x18, 0x10, 0x13, 0x14, 0x18, 0x0a, 0x15, 0x15, 0x15, 0x0a,
+                            0x08, 0x15, 0x15, 0x15, 0x0e, 0x00, 0x00, 0x0a, 0x00, 0x00, 0x18, 0x18, 0x00, 0x03, 0x03, 0x04, 0x08, 0x1f, 0x08, 0x04, 0x00, 0x0a, 0x0a, 0x0a, 0x00,
+                            0x04, 0x02, 0x1f, 0x02, 0x04, 0x10, 0x10, 0x15, 0x14, 0x1d, 0x00, 0x1c, 0x14, 0x1c, 0x00, 0x0f, 0x12, 0x12, 0x12, 0x0f, 0x1f, 0x15, 0x15, 0x15, 0x0a,
+                            0x0e, 0x11, 0x11, 0x11, 0x0a, 0x1f, 0x11, 0x11, 0x11, 0x0e, 0x1f, 0x15, 0x15, 0x11, 0x11, 0x1f, 0x14, 0x14, 0x10, 0x10, 0x0e, 0x11, 0x15, 0x15, 0x06,
+                            0x1f, 0x04, 0x04, 0x04, 0x1f, 0x11, 0x11, 0x1f, 0x11, 0x11, 0x02, 0x01, 0x01, 0x01, 0x1e, 0x1f, 0x04, 0x0c, 0x12, 0x01, 0x1f, 0x01, 0x01, 0x01, 0x01,
+                            0x1f, 0x08, 0x06, 0x08, 0x1f, 0x1f, 0x08, 0x04, 0x02, 0x1f, 0x0e, 0x11, 0x11, 0x11, 0x0e, 0x1f, 0x12, 0x12, 0x12, 0x0c, 0x0c, 0x12, 0x12, 0x13, 0x0d,
+                            0x1f, 0x14, 0x14, 0x16, 0x09, 0x09, 0x15, 0x15, 0x15, 0x02, 0x10, 0x10, 0x1f, 0x10, 0x10, 0x1e, 0x01, 0x01, 0x01, 0x1e, 0x1c, 0x02, 0x01, 0x02, 0x1c,
+                            0x1e, 0x01, 0x06, 0x01, 0x1e, 0x11, 0x0a, 0x04, 0x0a, 0x11, 0x18, 0x04, 0x03, 0x04, 0x18, 0x11, 0x13, 0x15, 0x19, 0x11};
 
 // The scroll bars' messages, in the original's .data between ScrollCharSet and TrailIndices (8d59b8-8d5b98) as char
 // arrays (in .data, each 4-aligned, and nothing on PC reads them). Android has none of them; real names unknown:
@@ -54,8 +50,7 @@ char ScrollMessageTime[] = "THE TIME IS 12:34    ";
 char ScrollTimeString[] = "12:34";
 char ScrollDotsString[] = ". ";
 
-RwImVertexIndex TrailIndices[NUM_PLANE_TRAIL_POINTS * 2] = {0, 1, 1, 2,  2,  3,  3,  4,  4,  5,  5,  6,  6,  7,  7,  8,
-                                    8, 9, 9, 10, 10, 11, 11, 12, 12, 13, 13, 14, 14, 15, 15, 16};
+RwImVertexIndex TrailIndices[NUM_PLANE_TRAIL_POINTS * 2] = {0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6, 7, 7, 8, 8, 9, 9, 10, 10, 11, 11, 12, 12, 13, 13, 14, 14, 15, 15, 16};
 
 CEscalator CEscalators::aArray[NUM_ESCALATORS];
 CPlaneTrail CPlaneTrails::aArray[NUM_PLANE_TRAILS];
@@ -88,9 +83,7 @@ void CMovingThings::Render_BeforeClouds()
     CPlaneTrails::Render();
 }
 
-void CMovingThings::Render()
-{
-}
+void CMovingThings::Render() {}
 
 void CPlaneTrail::Init()
 {
@@ -121,17 +114,16 @@ void CPlaneTrail::Render(float WeatherAlpha)
                 // subtract, divide and vmin at one column (24)
                 Alpha2 = Alpha * MIN(1.0f, (30000.0f - Age) / 10000.0f);
                 RwIm3DVertexSetRGBA(&TempVertexBuffer.m_3d[PointsOnLine], 255, 255, 255, Alpha2);
-                RwIm3DVertexSetPos(&TempVertexBuffer.m_3d[PointsOnLine], aPoints[Segment].x, aPoints[Segment].y,
-                                   aPoints[Segment].z);
+                RwIm3DVertexSetPos(&TempVertexBuffer.m_3d[PointsOnLine], aPoints[Segment].x, aPoints[Segment].y, aPoints[Segment].z);
                 PointsOnLine++;
             }
         }
 
         if (PointsOnLine > 1)
         {
-            RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void *)TRUE);
-            RwRenderStateSet(rwRENDERSTATESRCBLEND, (void *)rwBLENDSRCALPHA);
-            RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void *)rwBLENDINVSRCALPHA);
+            RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void*)TRUE);
+            RwRenderStateSet(rwRENDERSTATESRCBLEND, (void*)rwBLENDSRCALPHA);
+            RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void*)rwBLENDINVSRCALPHA);
             RwRenderStateSet(rwRENDERSTATETEXTURERASTER, NULL);
 
             if (RwIm3DTransform(TempVertexBuffer.m_3d, PointsOnLine, NULL, rwIM3D_VERTEXXYZ | rwIM3D_VERTEXRGBA))
@@ -176,9 +168,9 @@ void CPlaneTrails::Render()
 
     WeatherAlpha = MIN(1.0f - CWeather::CloudCoverage, 1.0f - CWeather::Foggyness);
     WeatherAlpha = MIN(WeatherAlpha, 1.0f - CWeather::Rain);
-    WeatherAlpha = MIN(WeatherAlpha, MAX(MAX(CTimeCycle::m_CurrentColours.m_nSkyBottomRed, CTimeCycle::m_CurrentColours.m_nSkyBottomGreen),
-                                         CTimeCycle::m_CurrentColours.m_nSkyBottomBlue) /
-                                         256.0f);
+    WeatherAlpha =
+        MIN(WeatherAlpha,
+            MAX(MAX(CTimeCycle::m_CurrentColours.m_nSkyBottomRed, CTimeCycle::m_CurrentColours.m_nSkyBottomGreen), CTimeCycle::m_CurrentColours.m_nSkyBottomBlue) / 256.0f);
 
     if (WeatherAlpha > 0.0001f)
     {
@@ -197,82 +189,57 @@ void CPlaneTrails::Update()
     CVector Coors;
 
     Coors = CVector(2590.0f * CMaths::Sin((CTimer::GetTimeInMilliseconds() & 0x1ffff) * (TWOPI / 0x20000)),
-                    2200.0f * CMaths::Cos((CTimer::GetTimeInMilliseconds() & 0x1ffff) * (TWOPI / 0x20000)),
-                    550.0f);
+                    2200.0f * CMaths::Cos((CTimer::GetTimeInMilliseconds() & 0x1ffff) * (TWOPI / 0x20000)), 550.0f);
     RegisterPoint(Coors, 0);
     if (CClock::ms_nGameClockHours > 22 || CClock::ms_nGameClockHours < 7)
     {
         if (CTimer::GetTimeInMilliseconds() & 0x200)
-            CCoronas::RegisterCorona(101, NULL, 255, 0, 0, 255, Coors, 5.0f, 2000.0f, CCoronas::CORONATYPE_HEADLIGHT,
-                                     CCoronas::FLARETYPE_NONE, CCoronas::CORREFL_NONE, CCoronas::LOSCHECK_OFF,
-                                     CCoronas::TRAIL_OFF, 0.0f, false, CORONA_DEFAULT_PULL_TOWARDS_CAM, false,
-                                     CORONA_DEFAULT_FADE_SPEED, false, false);
+            CCoronas::RegisterCorona(101, NULL, 255, 0, 0, 255, Coors, 5.0f, 2000.0f, CCoronas::CORONATYPE_HEADLIGHT, CCoronas::FLARETYPE_NONE, CCoronas::CORREFL_NONE,
+                                     CCoronas::LOSCHECK_OFF, CCoronas::TRAIL_OFF, 0.0f, false, CORONA_DEFAULT_PULL_TOWARDS_CAM, false, CORONA_DEFAULT_FADE_SPEED, false, false);
         else
             CCoronas::UpdateCoronaCoors(101, Coors, 2000.0f, 0.0f);
     }
 
     Coors = CVector(2000.0f * CMaths::Sin((CTimer::GetTimeInMilliseconds() & 0x1ffff) * (TWOPI / 0x20000)),
-                    -2600.0f * CMaths::Cos((CTimer::GetTimeInMilliseconds() & 0x1ffff) * (TWOPI / 0x20000)),
-                    500.0f);
+                    -2600.0f * CMaths::Cos((CTimer::GetTimeInMilliseconds() & 0x1ffff) * (TWOPI / 0x20000)), 500.0f);
     RegisterPoint(Coors, 1);
     if (CClock::ms_nGameClockHours > 21 || CClock::ms_nGameClockHours < 7)
     {
         if ((CTimer::GetTimeInMilliseconds() + 350) & 0x200)
-            CCoronas::RegisterCorona(102, NULL, 255, 255, 128, 255, Coors, 5.0f, 2000.0f,
-                                     CCoronas::CORONATYPE_HEADLIGHT, CCoronas::FLARETYPE_NONE, CCoronas::CORREFL_NONE,
-                                     CCoronas::LOSCHECK_OFF, CCoronas::TRAIL_OFF, 0.0f, false,
-                                     CORONA_DEFAULT_PULL_TOWARDS_CAM, false, CORONA_DEFAULT_FADE_SPEED, false, false);
+            CCoronas::RegisterCorona(102, NULL, 255, 255, 128, 255, Coors, 5.0f, 2000.0f, CCoronas::CORONATYPE_HEADLIGHT, CCoronas::FLARETYPE_NONE, CCoronas::CORREFL_NONE,
+                                     CCoronas::LOSCHECK_OFF, CCoronas::TRAIL_OFF, 0.0f, false, CORONA_DEFAULT_PULL_TOWARDS_CAM, false, CORONA_DEFAULT_FADE_SPEED, false, false);
         else
             CCoronas::UpdateCoronaCoors(102, Coors, 2000.0f, 0.0f);
     }
 
     Coors = CVector(2100.0f * CMaths::Cos((CTimer::GetTimeInMilliseconds() & 0x1ffff) * (TWOPI / 0x20000)),
-                    1300.0f * CMaths::Sin((CTimer::GetTimeInMilliseconds() & 0x1ffff) * (TWOPI / 0x20000)),
-                    600.0f);
+                    1300.0f * CMaths::Sin((CTimer::GetTimeInMilliseconds() & 0x1ffff) * (TWOPI / 0x20000)), 600.0f);
     RegisterPoint(Coors, 2);
     if (CClock::ms_nGameClockHours > 20 || CClock::ms_nGameClockHours < 6)
     {
         if ((CTimer::GetTimeInMilliseconds() + 200) & 0x200)
-            CCoronas::RegisterCorona(103, NULL, 255, 255, 255, 255, Coors, 5.0f, 2000.0f,
-                                     CCoronas::CORONATYPE_HEADLIGHT, CCoronas::FLARETYPE_NONE, CCoronas::CORREFL_NONE,
-                                     CCoronas::LOSCHECK_OFF, CCoronas::TRAIL_OFF, 0.0f, false,
-                                     CORONA_DEFAULT_PULL_TOWARDS_CAM, false, CORONA_DEFAULT_FADE_SPEED, false, false);
+            CCoronas::RegisterCorona(103, NULL, 255, 255, 255, 255, Coors, 5.0f, 2000.0f, CCoronas::CORONATYPE_HEADLIGHT, CCoronas::FLARETYPE_NONE, CCoronas::CORREFL_NONE,
+                                     CCoronas::LOSCHECK_OFF, CCoronas::TRAIL_OFF, 0.0f, false, CORONA_DEFAULT_PULL_TOWARDS_CAM, false, CORONA_DEFAULT_FADE_SPEED, false, false);
         else
             CCoronas::UpdateCoronaCoors(103, Coors, 2000.0f, 0.0f);
     }
 }
 
-void CPlaneBanner::Init()
-{
-}
+void CPlaneBanner::Init() {}
 
-void CPlaneBanner::Render()
-{
-}
+void CPlaneBanner::Render() {}
 
-void CPlaneBanner::Update()
-{
-}
+void CPlaneBanner::Update() {}
 
-void CPlaneBanner::RegisterPoint(CVector Coors)
-{
-}
+void CPlaneBanner::RegisterPoint(CVector Coors) {}
 
-void CPlaneBanners::Init()
-{
-}
+void CPlaneBanners::Init() {}
 
-void CPlaneBanners::Render()
-{
-}
+void CPlaneBanners::Render() {}
 
-void CPlaneBanners::Update()
-{
-}
+void CPlaneBanners::Update() {}
 
-void CPlaneBanners::RegisterPoint(CVector Coors, UInt32 ID)
-{
-}
+void CPlaneBanners::RegisterPoint(CVector Coors, UInt32 ID) {}
 
 void CEscalators::Init()
 {
@@ -313,8 +280,7 @@ void CEscalators::Shutdown()
     }
 }
 
-void CEscalators::AddOne(const CVector &Point1, const CVector &Point2, const CVector &Point3, const CVector &Point4,
-                         bool ArgGoingDown, CEntity *pOwner)
+void CEscalators::AddOne(const CVector& Point1, const CVector& Point2, const CVector& Point3, const CVector& Point4, bool ArgGoingDown, CEntity* pOwner)
 {
     for (Int32 Slot = 0; Slot < NUM_ESCALATORS; Slot++)
     {
@@ -327,8 +293,7 @@ void CEscalators::AddOne(const CVector &Point1, const CVector &Point2, const CVe
 }
 
 // StepMatrix.xz is stored between yx and xy, as the original schedules it.
-void CEscalator::AddThisOne(const CVector &ArgPoint1, const CVector &ArgPoint2, const CVector &ArgPoint3,
-                            const CVector &ArgPoint4, bool ArgGoingDown, CEntity *pOwner)
+void CEscalator::AddThisOne(const CVector& ArgPoint1, const CVector& ArgPoint2, const CVector& ArgPoint3, const CVector& ArgPoint4, bool ArgGoingDown, CEntity* pOwner)
 {
     float ZShift, LengthA, LengthB, LengthC;
     CVector Forward;
@@ -389,8 +354,7 @@ void CEscalator::Update()
     {
         if ((TheCamera.GetPosition() - SpriteCenter).Magnitude() < SpriteSize + ESCALATOR_ACTIVATE_DIST)
         {
-            if (CPools::GetObjectPool().GetNoOfFreeSpaces() >
-                NumBiggerStepsNeeded1 + NumNormalStepsNeeded + NumBiggerStepsNeeded2 + ESCALATOR_FREE_OBJECTS)
+            if (CPools::GetObjectPool().GetNoOfFreeSpaces() > NumBiggerStepsNeeded1 + NumNormalStepsNeeded + NumBiggerStepsNeeded2 + ESCALATOR_FREE_OBJECTS)
             {
                 bActive = true;
                 StepShift = 0.0f;

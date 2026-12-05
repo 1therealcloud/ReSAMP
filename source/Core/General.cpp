@@ -1,4 +1,5 @@
 #include "General.h"
+
 #include "../Maths/Maths.h"
 
 float CGeneral::GetAngleBetweenPoints(float fX1, float fY1, float fX2, float fY2)
@@ -139,7 +140,7 @@ uint16 CGeneral::GetNodeHeadingFromVector(float x, float y)
     return CMaths::Floor(8.0f * (fHeading / TWOPI));
 }
 
-bool CGeneral::SolveQuadratic(const float a, const float b, const float c, float &xminus, float &xplus)
+bool CGeneral::SolveQuadratic(const float a, const float b, const float c, float& xminus, float& xplus)
 {
     const float alpha = b * b - 4.0f * a * c;
     if (alpha < 0.0f)

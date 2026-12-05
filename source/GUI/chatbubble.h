@@ -20,8 +20,8 @@ public:
 
     CChatBubble();
     // color is rgba as sent by RPC_ChatBubble
-    void Add(WORD player, const char *text, DWORD color, float drawDistance, int lifespan);
+    void Add(WORD player, const char* text, DWORD color, float drawDistance, int lifespan);
     void Draw();
 };
 
-extern CChatBubble *pChatBubble;
+extern CChatBubble* pChatBubble;

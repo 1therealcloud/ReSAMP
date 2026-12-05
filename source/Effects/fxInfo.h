@@ -1,12 +1,13 @@
 // Partial: declarations are added as decompiled units need them.
 #pragma once
 
-#include <stddef.h>
-#include <rwcore.h>
-
 #include "../Core/dma.h"
 #include "fxInterp.h"
 #include "fxManager.h"
+
+#include <rwcore.h>
+
+#include <stddef.h>
 
 class FxInfo_c;
 
@@ -22,7 +23,7 @@ class FxInfo_c;
 #define FX_INFO_EMISSION_GROUP 0x1000
 #define FX_INFO_MOVEMENT_GROUP 0x2000
 #define FX_INFO_RENDER_GROUP 0x4000  // the first render group (0x8000 is the other)
-#define FX_INFO_RENDER_GROUP2 0x8000  // the other render group (smoke). Real name unknown
+#define FX_INFO_RENDER_GROUP2 0x8000 // the other render group (smoke). Real name unknown
 #define FX_INFO_RENDER_GROUPS 0xC000
 #define FX_INFO_EMRATE_DATA 0x1001
 #define FX_INFO_EMSIZE_DATA 0x1004
@@ -86,14 +87,14 @@ typedef struct
 // FxInfoColourRange_c/FxInfoColourBright_c::GetValue and FxEmitterBP_c::Render (were 0-2)
 #define FX_COLOUR_PLAIN 0
 #define FX_COLOUR_RANGE 1  // FxInfoColourRange_c: a random blend towards colour2
-#define FX_COLOUR_BRIGHT 2  // FxInfoColourBright_c: a random brightness change of up to colour2.alpha
+#define FX_COLOUR_BRIGHT 2 // FxInfoColourBright_c: a random brightness change of up to colour2.alpha
 
 // RenderInfo_t::trailId.
 // real names unknown: named as Android's fxInfo.h:85-88, which marks them its own, from their use in
 // FxInfoTrail_c::GetValue and FxEmitterBP_c::Render (were 0-2)
 #define FX_TRAIL_NONE 0
 #define FX_TRAIL 1
-#define FX_TRAIL_CAMERA_RELATIVE 2  // the trail's previous point follows the camera's movement
+#define FX_TRAIL_CAMERA_RELATIVE 2 // the trail's previous point follows the camera's movement
 
 typedef struct
 {
@@ -135,7 +136,7 @@ protected:
     bool8 m_timeModeParticle;
     virtual ~FxInfo_c() = 0;
     virtual void Load(s_native, int32) = 0;
-    virtual void GetValue(float, float, float, float, bool8, void *) = 0;
+    virtual void GetValue(float, float, float, float, bool8, void*) = 0;
 };
 
 class FxInfoManager_c
@@ -144,366 +145,527 @@ class FxInfoManager_c
     friend class FxEmitterBP_c;
 
     int32 m_numFxInfos;
-    FxInfo_c **m_fxInfoPtrs;
+    FxInfo_c** m_fxInfoPtrs;
     int8 m_movementOffset;
     int8 m_renderOffset;
+
 public:
     ~FxInfoManager_c();
     void Load(s_native fileId, int32 version);
-    FxInfo_c *AddFxInfo(int32 type);
-    void ProcessEmissionInfo(float st, float dt, float len, bool8 useConst, EmissionInfo_t *emissionInfo);
-    void ProcessMovementInfo(float st, float pt, float dt, float len, bool8 useConst, MovementInfo_t *movementInfo);
-    void ProcessRenderInfo(float st, float pt, float dt, float len, bool8 useConst, RenderInfo_t *renderInfo);
+    FxInfo_c* AddFxInfo(int32 type);
+    void ProcessEmissionInfo(float st, float dt, float len, bool8 useConst, EmissionInfo_t* emissionInfo);
+    void ProcessMovementInfo(float st, float pt, float dt, float len, bool8 useConst, MovementInfo_t* movementInfo);
+    void ProcessRenderInfo(float st, float pt, float dt, float len, bool8 useConst, RenderInfo_t* renderInfo);
 };
 
 class FxInfoEmRate_c : public FxInfo_c
 {
     FxInterpInfoFloat_c m_interpInfo;
+
 public:
     FxInfoEmRate_c();
-    static void *operator new(size_t nSize) { return g_fxMan.m_fxMemPool.GetMem(nSize, FX_MEM_ALIGN); }
+    static void* operator new(size_t nSize)
+    {
+        return g_fxMan.m_fxMemPool.GetMem(nSize, FX_MEM_ALIGN);
+    }
+
 private:
     virtual void Load(s_native fileId, int32 version);
-    virtual void GetValue(float st, float pt, float dt, float len, bool8 useConst, void *settings);
+    virtual void GetValue(float st, float pt, float dt, float len, bool8 useConst, void* settings);
 };
 
 class FxInfoEmSize_c : public FxInfo_c
 {
     FxInterpInfo32_c m_interpInfo;
+
 public:
     FxInfoEmSize_c();
-    static void *operator new(size_t nSize) { return g_fxMan.m_fxMemPool.GetMem(nSize, FX_MEM_ALIGN); }
+    static void* operator new(size_t nSize)
+    {
+        return g_fxMan.m_fxMemPool.GetMem(nSize, FX_MEM_ALIGN);
+    }
+
 private:
     virtual void Load(s_native fileId, int32 version);
-    virtual void GetValue(float st, float pt, float dt, float len, bool8 useConst, void *settings);
+    virtual void GetValue(float st, float pt, float dt, float len, bool8 useConst, void* settings);
 };
 
 class FxInfoEmSpeed_c : public FxInfo_c
 {
     FxInterpInfo32_c m_interpInfo;
+
 public:
     FxInfoEmSpeed_c();
-    static void *operator new(size_t nSize) { return g_fxMan.m_fxMemPool.GetMem(nSize, FX_MEM_ALIGN); }
+    static void* operator new(size_t nSize)
+    {
+        return g_fxMan.m_fxMemPool.GetMem(nSize, FX_MEM_ALIGN);
+    }
+
 private:
     virtual void Load(s_native fileId, int32 version);
-    virtual void GetValue(float st, float pt, float dt, float len, bool8 useConst, void *settings);
+    virtual void GetValue(float st, float pt, float dt, float len, bool8 useConst, void* settings);
 };
 
 class FxInfoEmDir_c : public FxInfo_c
 {
     FxInterpInfo32_c m_interpInfo;
+
 public:
     FxInfoEmDir_c();
-    static void *operator new(size_t nSize) { return g_fxMan.m_fxMemPool.GetMem(nSize, FX_MEM_ALIGN); }
+    static void* operator new(size_t nSize)
+    {
+        return g_fxMan.m_fxMemPool.GetMem(nSize, FX_MEM_ALIGN);
+    }
+
 private:
     virtual void Load(s_native fileId, int32 version);
-    virtual void GetValue(float st, float pt, float dt, float len, bool8 useConst, void *settings);
+    virtual void GetValue(float st, float pt, float dt, float len, bool8 useConst, void* settings);
 };
 
 class FxInfoEmAngle_c : public FxInfo_c
 {
     FxInterpInfoFloat_c m_interpInfo;
+
 public:
     FxInfoEmAngle_c();
-    static void *operator new(size_t nSize) { return g_fxMan.m_fxMemPool.GetMem(nSize, FX_MEM_ALIGN); }
+    static void* operator new(size_t nSize)
+    {
+        return g_fxMan.m_fxMemPool.GetMem(nSize, FX_MEM_ALIGN);
+    }
+
 private:
     virtual void Load(s_native fileId, int32 version);
-    virtual void GetValue(float st, float pt, float dt, float len, bool8 useConst, void *settings);
+    virtual void GetValue(float st, float pt, float dt, float len, bool8 useConst, void* settings);
 };
 
 class FxInfoEmLife_c : public FxInfo_c
 {
     FxInterpInfoU255_c m_interpInfo;
+
 public:
     FxInfoEmLife_c();
-    static void *operator new(size_t nSize) { return g_fxMan.m_fxMemPool.GetMem(nSize, FX_MEM_ALIGN); }
+    static void* operator new(size_t nSize)
+    {
+        return g_fxMan.m_fxMemPool.GetMem(nSize, FX_MEM_ALIGN);
+    }
+
 private:
     virtual void Load(s_native fileId, int32 version);
-    virtual void GetValue(float st, float pt, float dt, float len, bool8 useConst, void *settings);
+    virtual void GetValue(float st, float pt, float dt, float len, bool8 useConst, void* settings);
 };
 
 class FxInfoEmPos_c : public FxInfo_c
 {
     FxInterpInfoFloat_c m_interpInfo;
+
 public:
     FxInfoEmPos_c();
-    static void *operator new(size_t nSize) { return g_fxMan.m_fxMemPool.GetMem(nSize, FX_MEM_ALIGN); }
+    static void* operator new(size_t nSize)
+    {
+        return g_fxMan.m_fxMemPool.GetMem(nSize, FX_MEM_ALIGN);
+    }
+
 private:
     virtual void Load(s_native fileId, int32 version);
-    virtual void GetValue(float st, float pt, float dt, float len, bool8 useConst, void *settings);
+    virtual void GetValue(float st, float pt, float dt, float len, bool8 useConst, void* settings);
 };
 
 class FxInfoEmWeather_c : public FxInfo_c
 {
     FxInterpInfoFloat_c m_interpInfo;
+
 public:
     FxInfoEmWeather_c();
-    static void *operator new(size_t nSize) { return g_fxMan.m_fxMemPool.GetMem(nSize, FX_MEM_ALIGN); }
+    static void* operator new(size_t nSize)
+    {
+        return g_fxMan.m_fxMemPool.GetMem(nSize, FX_MEM_ALIGN);
+    }
+
 private:
     virtual void Load(s_native fileId, int32 version);
-    virtual void GetValue(float st, float pt, float dt, float len, bool8 useConst, void *settings);
+    virtual void GetValue(float st, float pt, float dt, float len, bool8 useConst, void* settings);
 };
 
 class FxInfoEmRotation_c : public FxInfo_c
 {
     FxInterpInfoFloat_c m_interpInfo;
+
 public:
     FxInfoEmRotation_c();
-    static void *operator new(size_t nSize) { return g_fxMan.m_fxMemPool.GetMem(nSize, FX_MEM_ALIGN); }
+    static void* operator new(size_t nSize)
+    {
+        return g_fxMan.m_fxMemPool.GetMem(nSize, FX_MEM_ALIGN);
+    }
+
 private:
     virtual void Load(s_native fileId, int32 version);
-    virtual void GetValue(float st, float pt, float dt, float len, bool8 useConst, void *settings);
+    virtual void GetValue(float st, float pt, float dt, float len, bool8 useConst, void* settings);
 };
 
 class FxInfoNoise_c : public FxInfo_c
 {
     FxInterpInfo32_c m_interpInfo;
+
 public:
     FxInfoNoise_c();
-    static void *operator new(size_t nSize) { return g_fxMan.m_fxMemPool.GetMem(nSize, FX_MEM_ALIGN); }
+    static void* operator new(size_t nSize)
+    {
+        return g_fxMan.m_fxMemPool.GetMem(nSize, FX_MEM_ALIGN);
+    }
+
 private:
     virtual void Load(s_native fileId, int32 version);
-    virtual void GetValue(float st, float pt, float dt, float len, bool8 useConst, void *settings);
+    virtual void GetValue(float st, float pt, float dt, float len, bool8 useConst, void* settings);
 };
 
 class FxInfoForce_c : public FxInfo_c
 {
     FxInterpInfo32_c m_interpInfo;
+
 public:
     FxInfoForce_c();
-    static void *operator new(size_t nSize) { return g_fxMan.m_fxMemPool.GetMem(nSize, FX_MEM_ALIGN); }
+    static void* operator new(size_t nSize)
+    {
+        return g_fxMan.m_fxMemPool.GetMem(nSize, FX_MEM_ALIGN);
+    }
+
 private:
     virtual void Load(s_native fileId, int32 version);
-    virtual void GetValue(float st, float pt, float dt, float len, bool8 useConst, void *settings);
+    virtual void GetValue(float st, float pt, float dt, float len, bool8 useConst, void* settings);
 };
 
 class FxInfoFriction_c : public FxInfo_c
 {
     FxInterpInfo32_c m_interpInfo;
+
 public:
     FxInfoFriction_c();
-    static void *operator new(size_t nSize) { return g_fxMan.m_fxMemPool.GetMem(nSize, FX_MEM_ALIGN); }
+    static void* operator new(size_t nSize)
+    {
+        return g_fxMan.m_fxMemPool.GetMem(nSize, FX_MEM_ALIGN);
+    }
+
 private:
     virtual void Load(s_native fileId, int32 version);
-    virtual void GetValue(float st, float pt, float dt, float len, bool8 useConst, void *settings);
+    virtual void GetValue(float st, float pt, float dt, float len, bool8 useConst, void* settings);
 };
 
 class FxInfoAttractPt_c : public FxInfo_c
 {
     FxInterpInfo32_c m_interpInfo;
+
 public:
     FxInfoAttractPt_c();
-    static void *operator new(size_t nSize) { return g_fxMan.m_fxMemPool.GetMem(nSize, FX_MEM_ALIGN); }
+    static void* operator new(size_t nSize)
+    {
+        return g_fxMan.m_fxMemPool.GetMem(nSize, FX_MEM_ALIGN);
+    }
+
 private:
     virtual void Load(s_native fileId, int32 version);
-    virtual void GetValue(float st, float pt, float dt, float len, bool8 useConst, void *settings);
+    virtual void GetValue(float st, float pt, float dt, float len, bool8 useConst, void* settings);
 };
 
 class FxInfoAttractLine_c : public FxInfo_c
 {
     FxInterpInfo32_c m_interpInfo;
+
 public:
     FxInfoAttractLine_c();
-    static void *operator new(size_t nSize) { return g_fxMan.m_fxMemPool.GetMem(nSize, FX_MEM_ALIGN); }
+    static void* operator new(size_t nSize)
+    {
+        return g_fxMan.m_fxMemPool.GetMem(nSize, FX_MEM_ALIGN);
+    }
+
 private:
     virtual void Load(s_native fileId, int32 version);
-    virtual void GetValue(float st, float pt, float dt, float len, bool8 useConst, void *settings);
+    virtual void GetValue(float st, float pt, float dt, float len, bool8 useConst, void* settings);
 };
 
 class FxInfoGroundCollide_c : public FxInfo_c
 {
     FxInterpInfo32_c m_interpInfo;
+
 public:
     FxInfoGroundCollide_c();
-    static void *operator new(size_t nSize) { return g_fxMan.m_fxMemPool.GetMem(nSize, FX_MEM_ALIGN); }
+    static void* operator new(size_t nSize)
+    {
+        return g_fxMan.m_fxMemPool.GetMem(nSize, FX_MEM_ALIGN);
+    }
+
 private:
     virtual void Load(s_native fileId, int32 version);
-    virtual void GetValue(float st, float pt, float dt, float len, bool8 useConst, void *settings);
+    virtual void GetValue(float st, float pt, float dt, float len, bool8 useConst, void* settings);
 };
 
 class FxInfoWind_c : public FxInfo_c
 {
     FxInterpInfo32_c m_interpInfo;
+
 public:
     FxInfoWind_c();
-    static void *operator new(size_t nSize) { return g_fxMan.m_fxMemPool.GetMem(nSize, FX_MEM_ALIGN); }
+    static void* operator new(size_t nSize)
+    {
+        return g_fxMan.m_fxMemPool.GetMem(nSize, FX_MEM_ALIGN);
+    }
+
 private:
     virtual void Load(s_native fileId, int32 version);
-    virtual void GetValue(float st, float pt, float dt, float len, bool8 useConst, void *settings);
+    virtual void GetValue(float st, float pt, float dt, float len, bool8 useConst, void* settings);
 };
 
 class FxInfoJitter_c : public FxInfo_c
 {
     FxInterpInfo32_c m_interpInfo;
+
 public:
     FxInfoJitter_c();
-    static void *operator new(size_t nSize) { return g_fxMan.m_fxMemPool.GetMem(nSize, FX_MEM_ALIGN); }
+    static void* operator new(size_t nSize)
+    {
+        return g_fxMan.m_fxMemPool.GetMem(nSize, FX_MEM_ALIGN);
+    }
+
 private:
     virtual void Load(s_native fileId, int32 version);
-    virtual void GetValue(float st, float pt, float dt, float len, bool8 useConst, void *settings);
+    virtual void GetValue(float st, float pt, float dt, float len, bool8 useConst, void* settings);
 };
 
 class FxInfoRotSpeed_c : public FxInfo_c
 {
     FxInterpInfoFloat_c m_interpInfo;
+
 public:
     FxInfoRotSpeed_c();
-    static void *operator new(size_t nSize) { return g_fxMan.m_fxMemPool.GetMem(nSize, FX_MEM_ALIGN); }
+    static void* operator new(size_t nSize)
+    {
+        return g_fxMan.m_fxMemPool.GetMem(nSize, FX_MEM_ALIGN);
+    }
+
 private:
     virtual void Load(s_native fileId, int32 version);
-    virtual void GetValue(float st, float pt, float dt, float len, bool8 useConst, void *settings);
+    virtual void GetValue(float st, float pt, float dt, float len, bool8 useConst, void* settings);
 };
 
 class FxInfoFloat_c : public FxInfo_c
 {
     FxInterpInfoFloat_c m_interpInfo;
+
 public:
     FxInfoFloat_c();
-    static void *operator new(size_t nSize) { return g_fxMan.m_fxMemPool.GetMem(nSize, FX_MEM_ALIGN); }
+    static void* operator new(size_t nSize)
+    {
+        return g_fxMan.m_fxMemPool.GetMem(nSize, FX_MEM_ALIGN);
+    }
+
 private:
     virtual void Load(s_native fileId, int32 version);
-    virtual void GetValue(float st, float pt, float dt, float len, bool8 useConst, void *settings);
+    virtual void GetValue(float st, float pt, float dt, float len, bool8 useConst, void* settings);
 };
 
 class FxInfoUnderwater_c : public FxInfo_c
 {
     FxInterpInfoU255_c m_interpInfo;
+
 public:
     FxInfoUnderwater_c();
-    static void *operator new(size_t nSize) { return g_fxMan.m_fxMemPool.GetMem(nSize, FX_MEM_ALIGN); }
+    static void* operator new(size_t nSize)
+    {
+        return g_fxMan.m_fxMemPool.GetMem(nSize, FX_MEM_ALIGN);
+    }
+
 private:
     virtual void Load(s_native fileId, int32 version);
-    virtual void GetValue(float st, float pt, float dt, float len, bool8 useConst, void *settings);
+    virtual void GetValue(float st, float pt, float dt, float len, bool8 useConst, void* settings);
 };
 
 class FxInfoColour_c : public FxInfo_c
 {
     FxInterpInfoU255_c m_interpInfo;
+
 public:
     FxInfoColour_c();
-    static void *operator new(size_t nSize) { return g_fxMan.m_fxMemPool.GetMem(nSize, FX_MEM_ALIGN); }
+    static void* operator new(size_t nSize)
+    {
+        return g_fxMan.m_fxMemPool.GetMem(nSize, FX_MEM_ALIGN);
+    }
+
 private:
     virtual void Load(s_native fileId, int32 version);
-    virtual void GetValue(float st, float pt, float dt, float len, bool8 useConst, void *settings);
+    virtual void GetValue(float st, float pt, float dt, float len, bool8 useConst, void* settings);
 };
 
 class FxInfoSize_c : public FxInfo_c
 {
     FxInterpInfo32_c m_interpInfo;
+
 public:
     FxInfoSize_c();
-    static void *operator new(size_t nSize) { return g_fxMan.m_fxMemPool.GetMem(nSize, FX_MEM_ALIGN); }
+    static void* operator new(size_t nSize)
+    {
+        return g_fxMan.m_fxMemPool.GetMem(nSize, FX_MEM_ALIGN);
+    }
+
 private:
     virtual void Load(s_native fileId, int32 version);
-    virtual void GetValue(float st, float pt, float dt, float len, bool8 useConst, void *settings);
+    virtual void GetValue(float st, float pt, float dt, float len, bool8 useConst, void* settings);
 };
 
 class FxInfoSpriteRect_c : public FxInfo_c
 {
     FxInterpInfo255_c m_interpInfo;
+
 public:
     FxInfoSpriteRect_c();
-    static void *operator new(size_t nSize) { return g_fxMan.m_fxMemPool.GetMem(nSize, FX_MEM_ALIGN); }
+    static void* operator new(size_t nSize)
+    {
+        return g_fxMan.m_fxMemPool.GetMem(nSize, FX_MEM_ALIGN);
+    }
+
 private:
     virtual void Load(s_native fileId, int32 version);
-    virtual void GetValue(float st, float pt, float dt, float len, bool8 useConst, void *settings);
+    virtual void GetValue(float st, float pt, float dt, float len, bool8 useConst, void* settings);
 };
 
 class FxInfoHeatHaze_c : public FxInfo_c
 {
     FxInterpInfo255_c m_interpInfo;
+
 public:
     FxInfoHeatHaze_c();
-    static void *operator new(size_t nSize) { return g_fxMan.m_fxMemPool.GetMem(nSize, FX_MEM_ALIGN); }
+    static void* operator new(size_t nSize)
+    {
+        return g_fxMan.m_fxMemPool.GetMem(nSize, FX_MEM_ALIGN);
+    }
+
 private:
     virtual void Load(s_native fileId, int32 version);
-    virtual void GetValue(float st, float pt, float dt, float len, bool8 useConst, void *settings);
+    virtual void GetValue(float st, float pt, float dt, float len, bool8 useConst, void* settings);
 };
 
 class FxInfoTrail_c : public FxInfo_c
 {
     FxInterpInfoU255_c m_interpInfo;
+
 public:
     FxInfoTrail_c();
-    static void *operator new(size_t nSize) { return g_fxMan.m_fxMemPool.GetMem(nSize, FX_MEM_ALIGN); }
+    static void* operator new(size_t nSize)
+    {
+        return g_fxMan.m_fxMemPool.GetMem(nSize, FX_MEM_ALIGN);
+    }
+
 private:
     virtual void Load(s_native fileId, int32 version);
-    virtual void GetValue(float st, float pt, float dt, float len, bool8 useConst, void *settings);
+    virtual void GetValue(float st, float pt, float dt, float len, bool8 useConst, void* settings);
 };
 
 class FxInfoFlat_c : public FxInfo_c
 {
     FxInterpInfoFloat_c m_interpInfo;
+
 public:
     FxInfoFlat_c();
-    static void *operator new(size_t nSize) { return g_fxMan.m_fxMemPool.GetMem(nSize, FX_MEM_ALIGN); }
+    static void* operator new(size_t nSize)
+    {
+        return g_fxMan.m_fxMemPool.GetMem(nSize, FX_MEM_ALIGN);
+    }
+
 private:
     virtual void Load(s_native fileId, int32 version);
-    virtual void GetValue(float st, float pt, float dt, float len, bool8 useConst, void *settings);
+    virtual void GetValue(float st, float pt, float dt, float len, bool8 useConst, void* settings);
 };
 
 class FxInfoDir_c : public FxInfo_c
 {
     FxInterpInfoFloat_c m_interpInfo;
+
 public:
     FxInfoDir_c();
-    static void *operator new(size_t nSize) { return g_fxMan.m_fxMemPool.GetMem(nSize, FX_MEM_ALIGN); }
+    static void* operator new(size_t nSize)
+    {
+        return g_fxMan.m_fxMemPool.GetMem(nSize, FX_MEM_ALIGN);
+    }
+
 private:
     virtual void Load(s_native fileId, int32 version);
-    virtual void GetValue(float st, float pt, float dt, float len, bool8 useConst, void *settings);
+    virtual void GetValue(float st, float pt, float dt, float len, bool8 useConst, void* settings);
 };
 
 class FxInfoAnimTexture_c : public FxInfo_c
 {
     FxInterpInfo32_c m_interpInfo;
+
 public:
     FxInfoAnimTexture_c();
-    static void *operator new(size_t nSize) { return g_fxMan.m_fxMemPool.GetMem(nSize, FX_MEM_ALIGN); }
+    static void* operator new(size_t nSize)
+    {
+        return g_fxMan.m_fxMemPool.GetMem(nSize, FX_MEM_ALIGN);
+    }
+
 private:
     virtual void Load(s_native fileId, int32 version);
-    virtual void GetValue(float st, float pt, float dt, float len, bool8 useConst, void *settings);
+    virtual void GetValue(float st, float pt, float dt, float len, bool8 useConst, void* settings);
 };
 
 class FxInfoColourRange_c : public FxInfo_c
 {
     FxInterpInfoU255_c m_interpInfo;
+
 public:
     FxInfoColourRange_c();
-    static void *operator new(size_t nSize) { return g_fxMan.m_fxMemPool.GetMem(nSize, FX_MEM_ALIGN); }
+    static void* operator new(size_t nSize)
+    {
+        return g_fxMan.m_fxMemPool.GetMem(nSize, FX_MEM_ALIGN);
+    }
+
 private:
     virtual void Load(s_native fileId, int32 version);
-    virtual void GetValue(float st, float pt, float dt, float len, bool8 useConst, void *settings);
+    virtual void GetValue(float st, float pt, float dt, float len, bool8 useConst, void* settings);
 };
 
 class FxInfoSelfLit_c : public FxInfo_c
 {
     FxInterpInfoU255_c m_interpInfo;
+
 public:
     FxInfoSelfLit_c();
-    static void *operator new(size_t nSize) { return g_fxMan.m_fxMemPool.GetMem(nSize, FX_MEM_ALIGN); }
+    static void* operator new(size_t nSize)
+    {
+        return g_fxMan.m_fxMemPool.GetMem(nSize, FX_MEM_ALIGN);
+    }
+
 private:
     virtual void Load(s_native fileId, int32 version);
-    virtual void GetValue(float st, float pt, float dt, float len, bool8 useConst, void *settings);
+    virtual void GetValue(float st, float pt, float dt, float len, bool8 useConst, void* settings);
 };
 
 class FxInfoColourBright_c : public FxInfo_c
 {
     FxInterpInfoU255_c m_interpInfo;
+
 public:
     FxInfoColourBright_c();
-    static void *operator new(size_t nSize) { return g_fxMan.m_fxMemPool.GetMem(nSize, FX_MEM_ALIGN); }
+    static void* operator new(size_t nSize)
+    {
+        return g_fxMan.m_fxMemPool.GetMem(nSize, FX_MEM_ALIGN);
+    }
+
 private:
     virtual void Load(s_native fileId, int32 version);
-    virtual void GetValue(float st, float pt, float dt, float len, bool8 useConst, void *settings);
+    virtual void GetValue(float st, float pt, float dt, float len, bool8 useConst, void* settings);
 };
 
 class FxInfoSmoke_c : public FxInfo_c
 {
     FxInterpInfoU255_c m_interpInfo;
+
 public:
     FxInfoSmoke_c();
-    static void *operator new(size_t nSize) { return g_fxMan.m_fxMemPool.GetMem(nSize, FX_MEM_ALIGN); }
+    static void* operator new(size_t nSize)
+    {
+        return g_fxMan.m_fxMemPool.GetMem(nSize, FX_MEM_ALIGN);
+    }
+
 private:
     virtual void Load(s_native fileId, int32 version);
-    virtual void GetValue(float st, float pt, float dt, float len, bool8 useConst, void *settings);
+    virtual void GetValue(float st, float pt, float dt, float len, bool8 useConst, void* settings);
 };

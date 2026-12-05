@@ -1,4 +1,5 @@
 #include "GameQuaternion.h"
+
 #include "matrix.h"
 
 #include <math.h>
@@ -11,11 +12,11 @@ static float QuatTerm(float fTerm, float fSign)
 
 // sa-mp's GameMatrixComponentsToQuaternion: the wire quaternion is the conjugate of the standard one (w >= 0),
 // normalised as sa-mp does after every conversion
-void CGameQuaternion::Set(const CMatrix &mat)
+void CGameQuaternion::Set(const CMatrix& mat)
 {
-    const CVector &r = mat.GetRight();
-    const CVector &u = mat.GetForward();
-    const CVector &a = mat.GetUp();
+    const CVector& r = mat.GetRight();
+    const CVector& u = mat.GetForward();
+    const CVector& a = mat.GetUp();
     w = QuatTerm(r.x + u.y + a.z + 1.0f, 1.0f);
     x = QuatTerm(r.x + 1.0f - u.y - a.z, a.y - u.z);
     y = QuatTerm(1.0f - r.x + u.y - a.z, r.z - a.x);
@@ -24,7 +25,7 @@ void CGameQuaternion::Set(const CMatrix &mat)
 }
 
 // sa-mp's GameQuaternionComponentsToMatrix
-void CGameQuaternion::Get(CMatrix *mat) const
+void CGameQuaternion::Get(CMatrix* mat) const
 {
     float ww = w * w, xx = x * x, yy = y * y, zz = z * z;
     mat->GetRight() = CVector(xx - yy - zz + ww, 2.0f * (x * y - w * z), 2.0f * (w * y + x * z));
@@ -47,7 +48,7 @@ void CGameQuaternion::Normalise()
     z /= fLen;
 }
 
-void CGameQuaternion::Slerp(const CGameQuaternion &a, const CGameQuaternion &b, float t)
+void CGameQuaternion::Slerp(const CGameQuaternion& a, const CGameQuaternion& b, float t)
 {
     CGameQuaternion bb = b;
     float fCos = a.w * bb.w + a.x * bb.x + a.y * bb.y + a.z * bb.z;

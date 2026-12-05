@@ -7,9 +7,8 @@
 extern "C" bool8 g_bUsingAnimViewer;
 extern char version_name[64];
 
-bool DoRWStuffStartOfFrame(Int16 TopRed, Int16 TopGreen, Int16 TopBlue, Int16 BottomRed, Int16 BottomGreen,
-                           Int16 BottomBlue, Int16 alpha);
+bool DoRWStuffStartOfFrame(Int16 TopRed, Int16 TopGreen, Int16 TopBlue, Int16 BottomRed, Int16 BottomGreen, Int16 BottomBlue, Int16 alpha);
 void DoRWStuffEndOfFrame();
-void LoadingScreen(const char *pMsg, const char *pMsg2, const char *pSplashName);
+void LoadingScreen(const char* pMsg, const char* pMsg2, const char* pSplashName);
 void RenderScene();
 void InitialiseGame();

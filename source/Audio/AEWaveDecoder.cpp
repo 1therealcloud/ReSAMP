@@ -1,6 +1,8 @@
 #include "AEWaveDecoder.h"
-#include <stdio.h>
+
 #include "../Core/dma.h"
+
+#include <stdio.h>
 
 // real names unknown
 #define SUPPORTED_BITS_PER_SAMPLE 16
@@ -9,17 +11,11 @@
 #define BYTES_PER_FRAME (BYTES_PER_SAMPLE * SUPPORTED_CHANNELS)
 #define MIN_STREAM_LENGTH_MS 7000
 
-CAEWaveDecoder::CAEWaveDecoder(CAEDataStream *stream) : CAEStreamingDecoder(stream),
-    m_bInitialised(false),
-    m_pStream(stream)
-{
-}
+CAEWaveDecoder::CAEWaveDecoder(CAEDataStream* stream) : CAEStreamingDecoder(stream), m_bInitialised(false), m_pStream(stream) {}
 
-CAEWaveDecoder::~CAEWaveDecoder()
-{
-}
+CAEWaveDecoder::~CAEWaveDecoder() {}
 
-long int CAEWaveDecoder::FillBuffer(void *dest, long unsigned int destSize)
+long int CAEWaveDecoder::FillBuffer(void* dest, long unsigned int destSize)
 {
     return (long)m_pStream->FillBuffer(dest, destSize);
 }
@@ -63,8 +59,7 @@ long int CAEWaveDecoder::GetStreamLengthMs()
 long int CAEWaveDecoder::GetStreamPlayTimeMs()
 {
     if (m_bInitialised)
-        return (long int)((float)(m_pStream->GetCurrentPosition() - sizeof(WaveHeader)) /
-                          (float)(m_header.dwSRate * BYTES_PER_FRAME) * 1000.0f);
+        return (long int)((float)(m_pStream->GetCurrentPosition() - sizeof(WaveHeader)) / (float)(m_header.dwSRate * BYTES_PER_FRAME) * 1000.0f);
 
     return -1;
 }

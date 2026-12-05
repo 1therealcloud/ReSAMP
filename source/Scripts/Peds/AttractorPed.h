@@ -23,7 +23,7 @@ public:
     // $1256, the shop decision maker handle
     static int ms_iShopDecisionMaker;
 
-    CAttractorPed(CPed *pPed, bool bCreatedAtAttractor, const char *pAnimBlock, int Gate);
+    CAttractorPed(CPed* pPed, bool bCreatedAtAttractor, const char* pAnimBlock, int Gate);
     virtual bool Process();
 
 protected:
@@ -38,8 +38,7 @@ protected:
     virtual void Leave();
 
     // task_play_anim on the brain ped
-    void PlayAnim(const char *pAnimName, const char *pGroupName, float fBlendDelta, bool bLoop, bool bLockX,
-                  bool bLockY, bool bHoldLastFrame, int iTime);
+    void PlayAnim(const char* pAnimName, const char* pGroupName, float fBlendDelta, bool bLoop, bool bLockX, bool bLockY, bool bHoldLastFrame, int iTime);
     // get_script_task_status for task_play_anim into 2@, true once it is done
     bool IsAnimDone();
     // generate_random_int_in_range into 2@
@@ -47,9 +46,9 @@ protected:
     // set_char_say_context into 2@
     void Say(int iContext);
     // task_use_closest_map_attractor from a brain: ends the brain when one is found
-    void UseClosestAttractor(float fRadius, const char *pScriptName);
+    void UseClosestAttractor(float fRadius, const char* pScriptName);
 
-    const char *m_pAnimBlock;
+    const char* m_pAnimBlock;
 
 private:
     enum

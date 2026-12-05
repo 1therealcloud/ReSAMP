@@ -1,19 +1,20 @@
 // Partial: declarations are added as decompiled units need them.
 #pragma once
 
-#include <rwcore.h>
 #include "../Core/dma.h"
 #include "../Maths/Vector.h"
 #include "color.h"
 
+#include <rwcore.h>
+
 // defined in clouds.cpp; that this header declares them is unconfirmed
-extern RwTexture *gpMoonMask;
+extern RwTexture* gpMoonMask;
 
 // Names ours, not the original's (unconfirmed)
 #define NUM_VOLUMETRIC_CLOUDS 180
-#define NUM_VOLUMETRIC_CLOUD_VERTICES 18  // three crossed quads, two triangles (six vertices) each
-#define NUM_MOVING_FOG 350  // 50 on Android: MovingFogInit clears 350 bytes of bUsed here
-#define NUM_MOVING_FOG_VERTICES 6  // a quad, two triangles
+#define NUM_VOLUMETRIC_CLOUD_VERTICES 18 // three crossed quads, two triangles (six vertices) each
+#define NUM_MOVING_FOG 350               // 50 on Android: MovingFogInit clears 350 bytes of bUsed here
+#define NUM_MOVING_FOG_VERTICES 6        // a quad, two triangles
 
 // CClouds::Render's sky: the low clouds round the horizon, the star positions (NUM_STARS stars cycle through them),
 // the rainbow's bands, and RenderBottomFromHeight's table of random values, its bottom clouds and its fluffy clouds.
@@ -48,7 +49,7 @@ extern RwTexture *gpMoonMask;
 #define MOVING_FOG_SPREAD_Z 5.0f
 #define MOVING_FOG_FADE_TIME 300.0f
 
-extern RwTexture *gpCloudTex[2];
+extern RwTexture* gpCloudTex[2];
 
 class CClouds
 {
@@ -74,8 +75,8 @@ public:
     static void Update();
     static void Render();
     static void RenderHorizon();
-    static void SetUpOneSkyPoly(CVector Coors1, CVector Coors2, CVector Coors3, CVector Coors4, UInt8 R_1and2,
-                                UInt8 G_1and2, UInt8 B_1and2, UInt8 R_3and4, UInt8 G_3and4, UInt8 B_3and4);
+    static void SetUpOneSkyPoly(CVector Coors1, CVector Coors2, CVector Coors3, CVector Coors4, UInt8 R_1and2, UInt8 G_1and2, UInt8 B_1and2, UInt8 R_3and4, UInt8 G_3and4,
+                                UInt8 B_3and4);
     static void RenderSkyPolys();
     static void RenderBottomFromHeight();
     static float m_fVolumetricCloudDensity;
@@ -86,38 +87,38 @@ public:
     // 0x16a8 bytes, at c6aab0 (the asm's label for it, _ZN7CClouds5ms_vcE, is on pTexture)
     struct volumeClouds
     {
-        bool bUsed[NUM_VOLUMETRIC_CLOUDS];  // 0x0
-        bool bJustCreated[NUM_VOLUMETRIC_CLOUDS];  // 0xb4
-        CVector pos[NUM_VOLUMETRIC_CLOUDS];  // 0x168
-        CVector size[NUM_VOLUMETRIC_CLOUDS];  // 0x9d8
-        Int32 alpha[NUM_VOLUMETRIC_CLOUDS];  // 0x1248
-        RwTexture *pTexture[V_CLOUD_TEXTURES_TOTAL];  // 0x1518
-        CVector quadNormal[3];  // 0x151c
-        RwReal modelX[NUM_VOLUMETRIC_CLOUD_VERTICES];  // 0x1540
-        RwReal modelY[NUM_VOLUMETRIC_CLOUD_VERTICES];  // 0x1588
-        RwReal modelZ[NUM_VOLUMETRIC_CLOUD_VERTICES];  // 0x15d0
-        RwReal modelU[NUM_VOLUMETRIC_CLOUD_VERTICES];  // 0x1618
-        RwReal modelV[NUM_VOLUMETRIC_CLOUD_VERTICES];  // 0x1660
+        bool bUsed[NUM_VOLUMETRIC_CLOUDS];            // 0x0
+        bool bJustCreated[NUM_VOLUMETRIC_CLOUDS];     // 0xb4
+        CVector pos[NUM_VOLUMETRIC_CLOUDS];           // 0x168
+        CVector size[NUM_VOLUMETRIC_CLOUDS];          // 0x9d8
+        Int32 alpha[NUM_VOLUMETRIC_CLOUDS];           // 0x1248
+        RwTexture* pTexture[V_CLOUD_TEXTURES_TOTAL];  // 0x1518
+        CVector quadNormal[3];                        // 0x151c
+        RwReal modelX[NUM_VOLUMETRIC_CLOUD_VERTICES]; // 0x1540
+        RwReal modelY[NUM_VOLUMETRIC_CLOUD_VERTICES]; // 0x1588
+        RwReal modelZ[NUM_VOLUMETRIC_CLOUD_VERTICES]; // 0x15d0
+        RwReal modelU[NUM_VOLUMETRIC_CLOUD_VERTICES]; // 0x1618
+        RwReal modelV[NUM_VOLUMETRIC_CLOUD_VERTICES]; // 0x1660
     };
     static CClouds::volumeClouds ms_vc;
     static void VolumetricCloudsInit();
     static Int32 VolumetricClouds_GetFirstFreeSlot();
     static void VolumetricClouds_Delete(Int32 id);
-    static Int32 VolumetricClouds_Create(CVector *pPos);
+    static Int32 VolumetricClouds_Create(CVector* pPos);
     static float VolumetricCloudsGetMaxDistance();
     static void VolumetricCloudsRender();
     // 0x27fc bytes, at c6c158
     struct movingFog
     {
-        bool bUsed[NUM_MOVING_FOG];  // 0x0
-        CVector pos[NUM_MOVING_FOG];  // 0x160
-        RwReal fSize[NUM_MOVING_FOG];  // 0x11c8
-        float fAlpha[NUM_MOVING_FOG];  // 0x1740
-        float fAlphaMax[NUM_MOVING_FOG];  // 0x1cb8
-        CVector windVector;  // 0x2230
-        float fSpeedFactor[NUM_MOVING_FOG];  // 0x223c
-        RwReal modelU[NUM_MOVING_FOG_VERTICES];  // 0x27b4
-        RwReal modelV[NUM_MOVING_FOG_VERTICES];  // 0x27cc
+        bool bUsed[NUM_MOVING_FOG];             // 0x0
+        CVector pos[NUM_MOVING_FOG];            // 0x160
+        RwReal fSize[NUM_MOVING_FOG];           // 0x11c8
+        float fAlpha[NUM_MOVING_FOG];           // 0x1740
+        float fAlphaMax[NUM_MOVING_FOG];        // 0x1cb8
+        CVector windVector;                     // 0x2230
+        float fSpeedFactor[NUM_MOVING_FOG];     // 0x223c
+        RwReal modelU[NUM_MOVING_FOG_VERTICES]; // 0x27b4
+        RwReal modelV[NUM_MOVING_FOG_VERTICES]; // 0x27cc
         Int32 quadVT[NUM_MOVING_FOG_VERTICES];  // 0x27e4
     };
     static CClouds::movingFog ms_mf;
@@ -126,7 +127,7 @@ public:
     static CVector MovingFog_GetWind();
     static Int32 MovingFog_GetFirstFreeSlot();
     static void MovingFog_Delete(Int32 id);
-    static void MovingFog_Create(CVector *pPos);
+    static void MovingFog_Create(CVector* pPos);
     static void MovingFog_Update();
     static void MovingFogRender();
 };

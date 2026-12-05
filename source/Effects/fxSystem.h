@@ -1,12 +1,13 @@
 // Partial: declarations are added as decompiled units need them.
 #pragma once
 
-#include <stddef.h>
-#include <rwcore.h>
-
-#include "fxList.h"
 #include "../Audio/AEFireAudioEntity.h"
 #include "../Core/dma.h"
+#include "fxList.h"
+
+#include <rwcore.h>
+
+#include <stddef.h>
 
 class CEntity;
 class CVector;
@@ -15,7 +16,7 @@ class FxPrim_c;
 class FxPrtMult_c;
 class Particle_c;
 
-typedef void (*particleCB)(Particle_c *, int32, void **);
+typedef void (*particleCB)(Particle_c*, int32, void**);
 
 typedef struct
 {
@@ -48,10 +49,10 @@ public:
     float m_radius;
     int32 m_lastPlaneRejected;
     FxSphere_c();
-    static void *operator new(size_t nSize, int32 allocMethod);
-    static void operator delete(void *pMem);
-    bool8 IsCollision(FxSphere_c *sphere);
-    float GetDistToPlane(FxPlane_c *plane);
+    static void* operator new(size_t nSize, int32 allocMethod);
+    static void operator delete(void* pMem);
+    bool8 IsCollision(FxSphere_c* sphere);
+    float GetDistToPlane(FxPlane_c* plane);
 };
 
 // FxFrustumInfo_c's planes: the camera's four side planes (RwCamera's frustumPlanes from the third). Real name unknown
@@ -62,15 +63,15 @@ class FxFrustumInfo_c
 public:
     FxSphere_c m_boundingSphere;
     FxPlane_c m_planes[FX_NUM_FRUSTUM_PLANES];
-    int32 IsCollision(FxSphere_c *sphere);
+    int32 IsCollision(FxSphere_c* sphere);
 };
 
 // FxSystemBP_c::m_playMode, what a system does at the end of its length.
 // real names unknown: named as Android's fxSystem.h:72-76, which marks them its own (the DWARF's m_playMode is a
 // plain int8), from their use in FxSystem_c::Update (were 0-3)
-#define FX_PLAY_ONCE 0  // stops (and is never culled by distance)
-#define FX_PLAY_ONCE_HOLD 1  // stays on its last frame
-#define FX_PLAY_LOOP 2  // starts again, after a random interval if the blueprint has one
+#define FX_PLAY_ONCE 0      // stops (and is never culled by distance)
+#define FX_PLAY_ONCE_HOLD 1 // stays on its last frame
+#define FX_PLAY_LOOP 2      // starts again, after a random interval if the blueprint has one
 #define FX_PLAY_IN_RANGE 3  // stops, and plays again when the camera comes back within its cull distance
 
 // FxSystem_c::m_playStatus and m_killStatus.
@@ -80,9 +81,9 @@ public:
 #define FX_STOPPED 1
 #define FX_PAUSED 2
 #define FX_NOT_KILLED 0
-#define FX_KILL_WHEN_DONE 1  // PlayAndKill: killed once it stops
-#define FX_KILL 2  // to be killed: the next update marks it killed
-#define FX_KILLED 3  // the manager deletes it (an emitter's live particles set it back to FX_KILL)
+#define FX_KILL_WHEN_DONE 1 // PlayAndKill: killed once it stops
+#define FX_KILL 2           // to be killed: the next update marks it killed
+#define FX_KILLED 3         // the manager deletes it (an emitter's live particles set it back to FX_KILL)
 
 // 0x24 bytes (FxManager_c::LoadFxSystemBP's operator new)
 class FxSystemBP_c : public ListItem_c
@@ -101,21 +102,24 @@ class FxSystemBP_c : public ListItem_c
     uint16 m_cullDist_ui16;
     int8 m_playMode;
     int8 m_numFxPrimBPs;
-    FxPrimBP_c **m_fxPrimBPPtrs;
-    FxSphere_c *m_boundingSphere;
+    FxPrimBP_c** m_fxPrimBPPtrs;
+    FxSphere_c* m_boundingSphere;
+
 public:
     FxSystemBP_c();
     ~FxSystemBP_c();
-    static void *operator new(size_t nSize);
+    static void* operator new(size_t nSize);
+
 private:
-    bool8 Load(char *filename, s_native fileId, int32 version);
+    bool8 Load(char* filename, s_native fileId, int32 version);
     void Unload();
     int32 Update(float deltaTime);
-    void Render(RwCamera *camPtr, float brightness, bool8 doHeatHaze);
-    bool8 FreePrtFromSystem(FxSystem_c *pFxSys);
+    void Render(RwCamera* camPtr, float brightness, bool8 doHeatHaze);
+    bool8 FreePrtFromSystem(FxSystem_c* pFxSys);
+
 public:
-    FxSphere_c *GetBoundingSphere();
-    void SetBoundingSphere(RwV3d *center, float radius);
+    FxSphere_c* GetBoundingSphere();
+    void SetBoundingSphere(RwV3d* center, float radius);
 };
 
 // 0x104 bytes (FxManager_c::CreateFxSystem's operator new). PC has no m_pEntity: m_offsetMat is at 0x10
@@ -146,8 +150,8 @@ class FxSystem_c : public ListItem_c
     friend class FxEmitterBP_c;
     friend class FxEmitter_c;
 
-    FxSystemBP_c *m_bpPtr;
-    RwMatrix *m_parentMat;
+    FxSystemBP_c* m_bpPtr;
+    RwMatrix* m_parentMat;
     RwMatrix m_offsetMat;
     int8 m_playStatus;
     int8 m_killStatus;
@@ -165,9 +169,10 @@ class FxSystem_c : public ListItem_c
     bool8 m_mustCreatePrts : 1;
     float m_loopInterval;
     RwV3d m_velAdd;
-    FxSphere_c *m_boundingSphere;
-    FxPrim_c **m_fxPrimPtrs;
+    FxSphere_c* m_boundingSphere;
+    FxPrim_c** m_fxPrimPtrs;
     CAEFireAudioEntity m_FireAudioEntity;
+
 public:
     FxSystem_c();
     ~FxSystem_c();
@@ -176,36 +181,35 @@ public:
     void Stop();
     void PlayAndKill();
     void Kill();
-    void AttachToBone(CEntity *pEntity, int32 boneTag);
-    void AddParticle(RwV3d *pos, RwV3d *vel, float timeSince, FxPrtMult_c *fxMults, float zRot, float lightMult,
-                     float lightMultLimit, bool8 createLocal);
-    void AddParticle(RwMatrix *mat, RwV3d *vel, float timeSince, FxPrtMult_c *fxMults, float zRot, float lightMult,
-                     float lightMultLimit, bool8 createLocal);
+    void AttachToBone(CEntity* pEntity, int32 boneTag);
+    void AddParticle(RwV3d* pos, RwV3d* vel, float timeSince, FxPrtMult_c* fxMults, float zRot, float lightMult, float lightMultLimit, bool8 createLocal);
+    void AddParticle(RwMatrix* mat, RwV3d* vel, float timeSince, FxPrtMult_c* fxMults, float zRot, float lightMult, float lightMultLimit, bool8 createLocal);
     void EnablePrim(int32 primId, bool8 on);
-    void SetMatrix(RwMatrix *mat);
-    void SetOffsetPos(RwV3d *pos);
-    void AddOffsetPos(RwV3d *pos);
+    void SetMatrix(RwMatrix* mat);
+    void SetOffsetPos(RwV3d* pos);
+    void AddOffsetPos(RwV3d* pos);
     void SetConstTime(bool8 on, float time);
     void SetRateMult(float rateMult);
     void SetTimeMult(float timeMult);
-    void SetVelAdd(RwV3d *vel);
+    void SetVelAdd(RwV3d* vel);
     void CopyParentMatrix();
-    void GetCompositeMatrix(RwMatrix *compMat);
+    void GetCompositeMatrix(RwMatrix* compMat);
     int32 GetPlayStatus();
     void SetLocalParticles(bool8 on);
-    int32 ForAllParticles(particleCB particleCB, void *userPtr);
-    static void UpdateBoundingBoxCB(Particle_c *prtPtr, int32 type, void **userPtr);
-    void GetBoundingBox(FxBox_c *bBox);
-    bool8 GetBoundingSphereWld(FxSphere_c *bSphere);
-    bool8 GetBoundingSphereLcl(FxSphere_c *bSphere);
-    void SetBoundingSphere(FxSphere_c *bSphere);
+    int32 ForAllParticles(particleCB particleCB, void* userPtr);
+    static void UpdateBoundingBoxCB(Particle_c* prtPtr, int32 type, void** userPtr);
+    void GetBoundingBox(FxBox_c* bBox);
+    bool8 GetBoundingSphereWld(FxSphere_c* bSphere);
+    bool8 GetBoundingSphereLcl(FxSphere_c* bSphere);
+    void SetBoundingSphere(FxSphere_c* bSphere);
     void ResetBoundingSphere();
     void SetZTestEnable(bool8 on);
     void SetMustCreatePrts(bool8 on);
+
 private:
-    bool8 Init(FxSystemBP_c *fxSysBPPtr, RwMatrix *offsetMat, RwMatrix *parentMat);
+    bool8 Init(FxSystemBP_c* fxSysBPPtr, RwMatrix* offsetMat, RwMatrix* parentMat);
     void Exit();
-    bool8 Update(RwCamera *camPtr, float deltaTime);
+    bool8 Update(RwCamera* camPtr, float deltaTime);
     bool8 IsVisible();
     void DoFxAudio(CVector fxPos);
 };

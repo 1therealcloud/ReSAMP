@@ -1,10 +1,11 @@
 #include "ScriptCamera.h"
-#include "Camera.h"
-#include "../Objects/Object.h"
+
 #include "../Network/nethooks.h"
+#include "../Objects/Object.h"
+#include "Camera.h"
 
 // ---- scripted camera (sa-mp's CCamera wrapper) ----
-static WORD s_wCameraObject = 0xFFFF;  // AttachCameraToObject target
+static WORD s_wCameraObject = 0xFFFF; // AttachCameraToObject target
 
 // sa-mp's g_cameraStop (opcode 0x925): drop any running vector move/track
 void ScriptCameraStop()
@@ -21,7 +22,7 @@ void ScriptCameraRestore()
 }
 
 // InterpolateCameraPos: opcodes 0x925, 0x930 and 0x936; the mode goes in as the smooth-ends flag
-void ScriptCameraMoveVector(const CVector &vecFrom, const CVector &vecTo, int iTime, int iMode)
+void ScriptCameraMoveVector(const CVector& vecFrom, const CVector& vecTo, int iTime, int iMode)
 {
     TheCamera.InitialiseScriptableComponents();
     TheCamera.PersistPosition(true);
@@ -30,14 +31,14 @@ void ScriptCameraMoveVector(const CVector &vecFrom, const CVector &vecTo, int iT
 }
 
 // InterpolateCameraLookAt: opcodes 0x92f and 0x920
-void ScriptCameraTrackVector(const CVector &vecFrom, const CVector &vecTo, int iTime, int iMode)
+void ScriptCameraTrackVector(const CVector& vecFrom, const CVector& vecTo, int iTime, int iMode)
 {
     TheCamera.PersistLookAt(true);
     CVector from = vecFrom, to = vecTo;
     TheCamera.VectorTrackLinear(&to, &from, (float)iTime, iMode != 0);
 }
 
-static bool IsCameraPointValid(const CVector &v)
+static bool IsCameraPointValid(const CVector& v)
 {
     return v.x < 20000.0f && v.x > -20000.0f && v.y < 20000.0f && v.y > -20000.0f && v.z < 100000.0f && v.z > -10000.0f;
 }
@@ -53,7 +54,7 @@ void ProcessScriptCamera()
 {
     if (s_wCameraObject == 0xFFFF)
         return;
-    CObject *pObject = NetHook_GetObjectByID(s_wCameraObject);
+    CObject* pObject = NetHook_GetObjectByID(s_wCameraObject);
     if (!pObject)
     {
         s_wCameraObject = 0xFFFF;

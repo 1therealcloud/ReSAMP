@@ -1,4 +1,5 @@
 #include "AnimBlendSequence.h"
+
 #include "../Core/KeyGen.h"
 #include "../RwStuff/MemoryMgr.h"
 
@@ -23,7 +24,7 @@ CAnimBlendSequence::~CAnimBlendSequence()
     }
 }
 
-void CAnimBlendSequence::SetName(const char *pName)
+void CAnimBlendSequence::SetName(const char* pName)
 {
     m_nameHashKey = CKeyGen::GetUppercaseKey(pName);
 }
@@ -55,7 +56,7 @@ uint32 CAnimBlendSequence::GetDataSize(bool bAsCompressed)
     }
 }
 
-void CAnimBlendSequence::SetNumFrames(int32 iNumKeyFrames, bool bHasTranslation, bool bCompressed, uint8 *pKeyMem)
+void CAnimBlendSequence::SetNumFrames(int32 iNumKeyFrames, bool bHasTranslation, bool bCompressed, uint8* pKeyMem)
 {
     if (bHasTranslation)
     {
@@ -64,9 +65,9 @@ void CAnimBlendSequence::SetNumFrames(int32 iNumKeyFrames, bool bHasTranslation,
         if (pKeyMem == NULL)
         {
             if (bCompressed)
-                pKeyMem = (uint8 *)CMemoryMgr::Malloc(iNumKeyFrames * sizeof(CCompressedAnimBlendKeyFrame), 0);
+                pKeyMem = (uint8*)CMemoryMgr::Malloc(iNumKeyFrames * sizeof(CCompressedAnimBlendKeyFrame), 0);
             else
-                pKeyMem = (uint8 *)CMemoryMgr::Malloc(iNumKeyFrames * sizeof(CAnimBlendKeyFrame), 0);
+                pKeyMem = (uint8*)CMemoryMgr::Malloc(iNumKeyFrames * sizeof(CAnimBlendKeyFrame), 0);
         }
     }
     else
@@ -76,9 +77,9 @@ void CAnimBlendSequence::SetNumFrames(int32 iNumKeyFrames, bool bHasTranslation,
         if (pKeyMem == NULL)
         {
             if (bCompressed)
-                pKeyMem = (uint8 *)CMemoryMgr::Malloc(iNumKeyFrames * sizeof(CCompressedAnimBlendKeyFrameNoTrans), 0);
+                pKeyMem = (uint8*)CMemoryMgr::Malloc(iNumKeyFrames * sizeof(CCompressedAnimBlendKeyFrameNoTrans), 0);
             else
-                pKeyMem = (uint8 *)CMemoryMgr::Malloc(iNumKeyFrames * sizeof(CAnimBlendKeyFrameNoTrans), 0);
+                pKeyMem = (uint8*)CMemoryMgr::Malloc(iNumKeyFrames * sizeof(CAnimBlendKeyFrameNoTrans), 0);
         }
     }
 
@@ -97,7 +98,7 @@ void CAnimBlendSequence::RemoveQuaternionFlips()
 
     for (int32 i = 1; i < m_iNumKeyFrames; i++)
     {
-        CAnimBlendKeyFrame &key2 = GetKeyFrame(i);
+        CAnimBlendKeyFrame& key2 = GetKeyFrame(i);
 
         float fCosT = DotProduct(q, key2.m_quatRotation);
         if (fCosT < 0.0f)
@@ -111,7 +112,7 @@ void CAnimBlendSequence::RemoveQuaternionFlips()
     }
 }
 
-void CAnimBlendSequence::Uncompress(uint8 *pDataBlock)
+void CAnimBlendSequence::Uncompress(uint8* pDataBlock)
 {
     int32 i;
 
@@ -120,13 +121,13 @@ void CAnimBlendSequence::Uncompress(uint8 *pDataBlock)
 
     if (IsFlagSet(ABS_FLAG_HASTRANSLATION))
     {
-        CAnimBlendKeyFrame *pKeys;
+        CAnimBlendKeyFrame* pKeys;
         if (pDataBlock)
-            pKeys = (CAnimBlendKeyFrame *)pDataBlock;
+            pKeys = (CAnimBlendKeyFrame*)pDataBlock;
         else
-            pKeys = (CAnimBlendKeyFrame *)CMemoryMgr::Malloc(m_iNumKeyFrames * sizeof(CAnimBlendKeyFrame), 0);
+            pKeys = (CAnimBlendKeyFrame*)CMemoryMgr::Malloc(m_iNumKeyFrames * sizeof(CAnimBlendKeyFrame), 0);
 
-        CCompressedAnimBlendKeyFrame *pCompKeys = (CCompressedAnimBlendKeyFrame *)m_pKeyFrames;
+        CCompressedAnimBlendKeyFrame* pCompKeys = (CCompressedAnimBlendKeyFrame*)m_pKeyFrames;
         for (i = 0; i < m_iNumKeyFrames; i++)
         {
             DecompressQuaternion(pKeys[i].m_quatRotation, pCompKeys[i].m_quatRotation);
@@ -136,18 +137,17 @@ void CAnimBlendSequence::Uncompress(uint8 *pDataBlock)
 
         if (!IsFlagSet(ABS_FLAG_DOESNT_OWN_KEYMEM))
             CMemoryMgr::Free(m_pKeyFrames);
-        m_pKeyFrames = (uint8 *)pKeys;
+        m_pKeyFrames = (uint8*)pKeys;
     }
     else
     {
-        CAnimBlendKeyFrameNoTrans *pKeys;
+        CAnimBlendKeyFrameNoTrans* pKeys;
         if (pDataBlock)
-            pKeys = (CAnimBlendKeyFrameNoTrans *)pDataBlock;
+            pKeys = (CAnimBlendKeyFrameNoTrans*)pDataBlock;
         else
-            pKeys =
-                (CAnimBlendKeyFrameNoTrans *)CMemoryMgr::Malloc(m_iNumKeyFrames * sizeof(CAnimBlendKeyFrameNoTrans), 0);
+            pKeys = (CAnimBlendKeyFrameNoTrans*)CMemoryMgr::Malloc(m_iNumKeyFrames * sizeof(CAnimBlendKeyFrameNoTrans), 0);
 
-        CCompressedAnimBlendKeyFrameNoTrans *pCompKeys = (CCompressedAnimBlendKeyFrameNoTrans *)m_pKeyFrames;
+        CCompressedAnimBlendKeyFrameNoTrans* pCompKeys = (CCompressedAnimBlendKeyFrameNoTrans*)m_pKeyFrames;
         for (i = 0; i < m_iNumKeyFrames; i++)
         {
             DecompressQuaternion(pKeys[i].m_quatRotation, pCompKeys[i].m_quatRotation);
@@ -156,7 +156,7 @@ void CAnimBlendSequence::Uncompress(uint8 *pDataBlock)
 
         if (!IsFlagSet(ABS_FLAG_DOESNT_OWN_KEYMEM))
             CMemoryMgr::Free(m_pKeyFrames);
-        m_pKeyFrames = (uint8 *)pKeys;
+        m_pKeyFrames = (uint8*)pKeys;
     }
 
     if (pDataBlock)
@@ -166,7 +166,7 @@ void CAnimBlendSequence::Uncompress(uint8 *pDataBlock)
     ClearFlag(ABS_FLAG_ISCOMPRESSED);
 }
 
-void CAnimBlendSequence::RemoveUncompressedData(uint8 *pDataBlock)
+void CAnimBlendSequence::RemoveUncompressedData(uint8* pDataBlock)
 {
     if (m_iNumKeyFrames == 0)
         return;
@@ -174,7 +174,7 @@ void CAnimBlendSequence::RemoveUncompressedData(uint8 *pDataBlock)
     CompressKeyframes(pDataBlock);
 }
 
-void CAnimBlendSequence::CompressKeyframes(uint8 *pDataBlock)
+void CAnimBlendSequence::CompressKeyframes(uint8* pDataBlock)
 {
     int32 i;
 
@@ -183,14 +183,13 @@ void CAnimBlendSequence::CompressKeyframes(uint8 *pDataBlock)
 
     if (IsFlagSet(ABS_FLAG_HASTRANSLATION))
     {
-        CCompressedAnimBlendKeyFrame *pCompKeys;
+        CCompressedAnimBlendKeyFrame* pCompKeys;
         if (pDataBlock)
-            pCompKeys = (CCompressedAnimBlendKeyFrame *)pDataBlock;
+            pCompKeys = (CCompressedAnimBlendKeyFrame*)pDataBlock;
         else
-            pCompKeys = (CCompressedAnimBlendKeyFrame *)CMemoryMgr::Malloc(
-                m_iNumKeyFrames * sizeof(CCompressedAnimBlendKeyFrame), 0);
+            pCompKeys = (CCompressedAnimBlendKeyFrame*)CMemoryMgr::Malloc(m_iNumKeyFrames * sizeof(CCompressedAnimBlendKeyFrame), 0);
 
-        CAnimBlendKeyFrame *pKeys = (CAnimBlendKeyFrame *)m_pKeyFrames;
+        CAnimBlendKeyFrame* pKeys = (CAnimBlendKeyFrame*)m_pKeyFrames;
         for (i = 0; i < m_iNumKeyFrames; i++)
         {
             CompressQuaternion(pCompKeys[i].m_quatRotation, pKeys[i].m_quatRotation);
@@ -200,18 +199,17 @@ void CAnimBlendSequence::CompressKeyframes(uint8 *pDataBlock)
 
         if (!IsFlagSet(ABS_FLAG_DOESNT_OWN_KEYMEM))
             CMemoryMgr::Free(m_pKeyFrames);
-        m_pKeyFrames = (uint8 *)pCompKeys;
+        m_pKeyFrames = (uint8*)pCompKeys;
     }
     else
     {
-        CCompressedAnimBlendKeyFrameNoTrans *pCompKeys;
+        CCompressedAnimBlendKeyFrameNoTrans* pCompKeys;
         if (pDataBlock)
-            pCompKeys = (CCompressedAnimBlendKeyFrameNoTrans *)pDataBlock;
+            pCompKeys = (CCompressedAnimBlendKeyFrameNoTrans*)pDataBlock;
         else
-            pCompKeys = (CCompressedAnimBlendKeyFrameNoTrans *)CMemoryMgr::Malloc(
-                m_iNumKeyFrames * sizeof(CCompressedAnimBlendKeyFrameNoTrans), 0);
+            pCompKeys = (CCompressedAnimBlendKeyFrameNoTrans*)CMemoryMgr::Malloc(m_iNumKeyFrames * sizeof(CCompressedAnimBlendKeyFrameNoTrans), 0);
 
-        CAnimBlendKeyFrameNoTrans *pKeys = (CAnimBlendKeyFrameNoTrans *)m_pKeyFrames;
+        CAnimBlendKeyFrameNoTrans* pKeys = (CAnimBlendKeyFrameNoTrans*)m_pKeyFrames;
         for (i = 0; i < m_iNumKeyFrames; i++)
         {
             CompressQuaternion(pCompKeys[i].m_quatRotation, pKeys[i].m_quatRotation);
@@ -220,7 +218,7 @@ void CAnimBlendSequence::CompressKeyframes(uint8 *pDataBlock)
 
         if (!IsFlagSet(ABS_FLAG_DOESNT_OWN_KEYMEM))
             CMemoryMgr::Free(m_pKeyFrames);
-        m_pKeyFrames = (uint8 *)pCompKeys;
+        m_pKeyFrames = (uint8*)pCompKeys;
     }
 
     if (pDataBlock)
@@ -236,7 +234,7 @@ bool CAnimBlendSequence::MoveMemory()
     {
         if (m_pKeyFrames)
         {
-            uint8 *pNewKeyFrames = (uint8 *)CMemoryMgr::MoveMemory(m_pKeyFrames);
+            uint8* pNewKeyFrames = (uint8*)CMemoryMgr::MoveMemory(m_pKeyFrames);
             if (pNewKeyFrames != m_pKeyFrames)
             {
                 m_pKeyFrames = pNewKeyFrames;
@@ -248,6 +246,4 @@ bool CAnimBlendSequence::MoveMemory()
     return false;
 }
 
-void CAnimBlendSequence::Print()
-{
-}
+void CAnimBlendSequence::Print() {}

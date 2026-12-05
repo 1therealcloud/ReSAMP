@@ -6,8 +6,8 @@ struct RwCamera;
 
 struct GlobalSceneTag
 {
-    RpWorld *world;
-    RwCamera *camera;
+    RpWorld* world;
+    RwCamera* camera;
 };
 
 typedef struct GlobalSceneTag GlobalScene;

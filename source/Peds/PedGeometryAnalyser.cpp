@@ -1,14 +1,10 @@
 #include "PedGeometryAnalyser.h"
-#include <float.h>
-#include "PedGroup.h"
-#include "Ped.h"
-#include "PedIntelligence.h"
-#include "copped.h"
+
 #include "../Collision/ColLine.h"
 #include "../Collision/ColModel.h"
 #include "../Collision/ColPoint.h"
 #include "../Collision/ColSphere.h"
-
+#include "../Collision/Collision.h"
 #include "../Control/Route.h"
 #include "../Core/Entity.h"
 #include "../Core/Physical.h"
@@ -26,8 +22,12 @@
 #include "../Task/TaskTypes.h"
 #include "../Vehicles/WaterLevel.h"
 #include "../Vehicles/handlingMgr.h"
+#include "Ped.h"
+#include "PedGroup.h"
+#include "PedIntelligence.h"
+#include "copped.h"
 
-#include "../Collision/Collision.h"
+#include <float.h>
 
 const bool CPedGeometryAnalyser::ms_bUseEntityBoundsCaching = false;
 const bool CPedGeometryAnalyser::ms_bUseLineOfSightCaching = false;
@@ -42,14 +42,11 @@ int gs_iNumWorldProcessLineOfSightUnCached;
 static const float ms_EntityIsTall = 6.0f;
 
 // empty, no callers
-void ResetDebugPedAICounters()
-{
-}
+void ResetDebugPedAICounters() {}
 
-int CPedGeometryAnalyser::ComputePedShotSide(const CPed &ped, const CVector &ShotOrigin)
+int CPedGeometryAnalyser::ComputePedShotSide(const CPed& ped, const CVector& ShotOrigin)
 {
-    CVector2D vec2DPedDist(ShotOrigin.x - ped.GetPosition().x,
-                           ShotOrigin.y - ped.GetPosition().y);
+    CVector2D vec2DPedDist(ShotOrigin.x - ped.GetPosition().x, ShotOrigin.y - ped.GetPosition().y);
 
     float theta = CMaths::ATan2(-vec2DPedDist.x, vec2DPedDist.y);
 
@@ -65,8 +62,7 @@ int CPedGeometryAnalyser::ComputePedShotSide(const CPed &ped, const CVector &Sho
     return quadrant;
 }
 
-int CPedGeometryAnalyser::ComputeEntityHitSide(const CVector &vPos, const CVector *segmentplane_normals,
-                                               const float *segmentplane_ds)
+int CPedGeometryAnalyser::ComputeEntityHitSide(const CVector& vPos, const CVector* segmentplane_normals, const float* segmentplane_ds)
 {
     // counts the sides modulo 4 from i + 4, as ComputeRouteRoundEntityBoundingBox does, and returns that
     int iDir = 0;
@@ -86,18 +82,17 @@ int CPedGeometryAnalyser::ComputeEntityHitSide(const CVector &vPos, const CVecto
     return iDir;
 }
 
-void CPedGeometryAnalyser::ComputeEntityDirs(const CEntity &entity, CVector *dirs)
+void CPedGeometryAnalyser::ComputeEntityDirs(const CEntity& entity, CVector* dirs)
 {
-    const CVector &vEntityForward = entity.GetForward();
-    const CVector &vEntityRight = entity.GetRight();
+    const CVector& vEntityForward = entity.GetForward();
+    const CVector& vEntityRight = entity.GetRight();
     dirs[0] = vEntityForward;
     dirs[1].FromMultiply(vEntityRight, -1.0f);
     dirs[2].FromMultiply(vEntityForward, -1.0f);
     dirs[3] = vEntityRight;
 }
 
-void CPedGeometryAnalyser::ComputeEntityBoundingBoxCentreUncached(const float fHeight, const CVector *corners,
-                                                                  CVector &vCentre)
+void CPedGeometryAnalyser::ComputeEntityBoundingBoxCentreUncached(const float fHeight, const CVector* corners, CVector& vCentre)
 {
     vCentre.x = vCentre.y = 0.0f;
     vCentre.z = fHeight;
@@ -110,14 +105,13 @@ void CPedGeometryAnalyser::ComputeEntityBoundingBoxCentreUncached(const float fH
     vCentre.y *= 0.25f;
 }
 
-void CPedGeometryAnalyser::ComputeEntityBoundingBoxPlanesUncached(const float fHeight, const CVector *in_corners,
-                                                                  CVector *out_normals, float *out_ds)
+void CPedGeometryAnalyser::ComputeEntityBoundingBoxPlanesUncached(const float fHeight, const CVector* in_corners, CVector* out_normals, float* out_ds)
 {
     CVector v0 = in_corners[3];
     int i;
     for (i = 0; i < 4; i++)
     {
-        const CVector &v1 = in_corners[i];
+        const CVector& v1 = in_corners[i];
         CVector w = v1 - v0;
         w.Normalise();
         out_normals[i] = CVector(w.y, -w.x, 0.0f);
@@ -126,8 +120,7 @@ void CPedGeometryAnalyser::ComputeEntityBoundingBoxPlanesUncached(const float fH
     }
 }
 
-void CPedGeometryAnalyser::ComputeEntityBoundingBoxSegmentPlanesUncached(const CVector *in_corners, CVector &in_center,
-                                                                         CVector *normals, float *ds)
+void CPedGeometryAnalyser::ComputeEntityBoundingBoxSegmentPlanesUncached(const CVector* in_corners, CVector& in_center, CVector* normals, float* ds)
 {
     int i;
     for (i = 0; i < 4; i++)
@@ -139,13 +132,12 @@ void CPedGeometryAnalyser::ComputeEntityBoundingBoxSegmentPlanesUncached(const C
     }
 }
 
-bool CPedGeometryAnalyser::ComputeRouteRoundSphere(const CPed &ped, const CColSphere &sphere,
-                                                   const CVector &vStartPoint, const CVector &vTarget,
-                                                   CVector &vNewTarget, CVector &vDetourTarget)
+bool CPedGeometryAnalyser::ComputeRouteRoundSphere(const CPed& ped, const CColSphere& sphere, const CVector& vStartPoint, const CVector& vTarget, CVector& vNewTarget,
+                                                   CVector& vDetourTarget)
 {
     CVector v1;
     CVector v2;
-    const CVector &v = ped.GetPosition();
+    const CVector& v = ped.GetPosition();
     CVector w;
 
     vNewTarget = vTarget;
@@ -190,21 +182,21 @@ bool CPedGeometryAnalyser::ComputeRouteRoundSphere(const CPed &ped, const CColSp
     return true;
 }
 
-bool CPedGeometryAnalyser::CanPedJumpObstacle(const CPed &ped, const CEntity &entity)
+bool CPedGeometryAnalyser::CanPedJumpObstacle(const CPed& ped, const CEntity& entity)
 {
     if (entity.m_nFlags.bIsTempBuilding)
         return false;
 
-    const CVector &v1 = ped.GetPosition();
-    const CVector &vDir = ped.GetMatrix().GetForward();
+    const CVector& v1 = ped.GetPosition();
+    const CVector& vDir = ped.GetMatrix().GetForward();
     CVector v2;
     v2.FromAdd(v1, vDir);
     return CWorld::GetIsLineOfSightClear(v1, v2, true, false, false, true, false, false, false);
 }
 
-bool CPedGeometryAnalyser::CanPedTargetPoint(const CPed &ped, const CVector &vTarget, const bool bUseDirectionTest)
+bool CPedGeometryAnalyser::CanPedTargetPoint(const CPed& ped, const CVector& vTarget, const bool bUseDirectionTest)
 {
-    const CVector &vPedDir = ped.GetMatrix().GetForward();
+    const CVector& vPedDir = ped.GetMatrix().GetForward();
     CVector vDiff;
     vDiff.FromSubtract(vTarget, ped.GetPosition());
     if (bUseDirectionTest && DotProduct(vDiff, vPedDir) < 0.0f)
@@ -216,7 +208,7 @@ bool CPedGeometryAnalyser::CanPedTargetPoint(const CPed &ped, const CVector &vTa
     return CWorld::GetIsLineOfSightClear(vEye, vTarget, true, false, false, true, false, true, false);
 }
 
-bool CPedGeometryAnalyser::CanPedTargetPed(CPed &targetter, CPed &targettee, const bool bUseDirectionTest)
+bool CPedGeometryAnalyser::CanPedTargetPed(CPed& targetter, CPed& targettee, const bool bUseDirectionTest)
 {
     CVector vEye = targettee.GetPosition() + CVector(0.0f, 0.0f, 0.75f);
     if (targettee.GetPedIntelligence()->GetTaskSecondaryDuck())
@@ -224,7 +216,7 @@ bool CPedGeometryAnalyser::CanPedTargetPed(CPed &targetter, CPed &targettee, con
     return CanPedTargetPoint(targetter, vEye, bUseDirectionTest);
 }
 
-void CPedGeometryAnalyser::ComputeEntityBoundingSphere(const CPed &ped, CEntity &entity, CColSphere &sphere)
+void CPedGeometryAnalyser::ComputeEntityBoundingSphere(const CPed& ped, CEntity& entity, CColSphere& sphere)
 {
     CVector corners[4];
     ComputeEntityBoundingBoxCorners(ped.GetPosition().z, entity, corners);
@@ -242,8 +234,7 @@ void CPedGeometryAnalyser::ComputeEntityBoundingSphere(const CPed &ped, CEntity 
     sphere.Set(fRadius, vCentre, 0, 0, 255);
 }
 
-int CPedGeometryAnalyser::ComputeRouteRoundEntityBoundingBox(const CPed &ped, const CVector &vStartPos, CEntity &entity,
-                                                             const CVector &vTargetPos, CPointRoute &route,
+int CPedGeometryAnalyser::ComputeRouteRoundEntityBoundingBox(const CPed& ped, const CVector& vStartPos, CEntity& entity, const CVector& vTargetPos, CPointRoute& route,
                                                              int iForceDirection)
 {
     route.Clear();
@@ -416,14 +407,14 @@ int CPedGeometryAnalyser::ComputeRouteRoundEntityBoundingBox(const CPed &ped, co
             vCentre += corners[k];
         vCentre *= 0.25f;
 
-        CEntity *pHitEntity1 = NULL;
+        CEntity* pHitEntity1 = NULL;
         int iPath1Block = iPath1Size;
         bool bIsPath1Clear = true;
         {
             CVector v0 = vPath1[0];
             for (k = 1; k < iPath1Size; k++)
             {
-                const CVector &v1 = vPath1[k];
+                const CVector& v1 = vPath1[k];
                 CVector vDir = v1 - v0;
                 vDir.z = 0.0f;
                 vDir.Normalise();
@@ -434,18 +425,16 @@ int CPedGeometryAnalyser::ComputeRouteRoundEntityBoundingBox(const CPed &ped, co
                 CVector v0prime = v0 + vDir;
                 CVector v1prime = v1 + vDir;
                 CColPoint colPoint;
-                bool bHit = CWorld::ProcessLineOfSight(v0, v1, colPoint, pHitEntity1, true, true, true, true, false,
-                                                       false, false, false);
+                bool bHit = CWorld::ProcessLineOfSight(v0, v1, colPoint, pHitEntity1, true, true, true, true, false, false, false, false);
                 if (!bHit)
-                    bHit = CWorld::ProcessLineOfSight(v0prime, v1prime, colPoint, pHitEntity1, true, true, true, true,
-                                                      false, false, false, false);
+                    bHit = CWorld::ProcessLineOfSight(v0prime, v1prime, colPoint, pHitEntity1, true, true, true, true, false, false, false, false);
                 if (bHit)
                 {
-                    if (pHitEntity1 != &entity && pHitEntity1 != (const CEntity *)&ped)
+                    if (pHitEntity1 != &entity && pHitEntity1 != (const CEntity*)&ped)
                     {
                         if (pHitEntity1->GetType() == ENTITY_TYPE_PED)
                         {
-                            if (((CPed *)pHitEntity1)->GetMoveState() == PEDMOVE_STILL)
+                            if (((CPed*)pHitEntity1)->GetMoveState() == PEDMOVE_STILL)
                             {
                                 bIsPath1Clear = false;
                                 iPath1Block = k;
@@ -476,14 +465,14 @@ int CPedGeometryAnalyser::ComputeRouteRoundEntityBoundingBox(const CPed &ped, co
             }
         }
 
-        CEntity *pHitEntity2 = NULL;
+        CEntity* pHitEntity2 = NULL;
         int iPath2Block = iPath2Size;
         bool bIsPath2Clear = true;
         {
             CVector v0 = vPath2[0];
             for (k = 1; k < iPath2Size; k++)
             {
-                const CVector &v1 = vPath2[k];
+                const CVector& v1 = vPath2[k];
                 CVector vDir = v1 - v0;
                 vDir.z = 0.0f;
                 vDir.Normalise();
@@ -494,18 +483,16 @@ int CPedGeometryAnalyser::ComputeRouteRoundEntityBoundingBox(const CPed &ped, co
                 CVector v0prime = v0 + vDir;
                 CVector v1prime = v1 + vDir;
                 CColPoint colPoint;
-                bool bHit = CWorld::ProcessLineOfSight(v0, v1, colPoint, pHitEntity2, true, true, true, true, false,
-                                                       false, false, false);
+                bool bHit = CWorld::ProcessLineOfSight(v0, v1, colPoint, pHitEntity2, true, true, true, true, false, false, false, false);
                 if (!bHit)
-                    bHit = CWorld::ProcessLineOfSight(v0prime, v1prime, colPoint, pHitEntity2, true, true, true, true,
-                                                      false, false, false, false);
+                    bHit = CWorld::ProcessLineOfSight(v0prime, v1prime, colPoint, pHitEntity2, true, true, true, true, false, false, false, false);
                 if (bHit)
                 {
-                    if (pHitEntity2 != &entity && pHitEntity2 != (const CEntity *)&ped)
+                    if (pHitEntity2 != &entity && pHitEntity2 != (const CEntity*)&ped)
                     {
                         if (pHitEntity2->GetType() == ENTITY_TYPE_PED)
                         {
-                            if (((CPed *)pHitEntity2)->GetMoveState() == PEDMOVE_STILL)
+                            if (((CPed*)pHitEntity2)->GetMoveState() == PEDMOVE_STILL)
                             {
                                 bIsPath2Clear = false;
                                 iPath2Block = k;
@@ -563,10 +550,8 @@ int CPedGeometryAnalyser::ComputeRouteRoundEntityBoundingBox(const CPed &ped, co
         }
         else
         {
-            const float fRadiusBlockage1 =
-                CModelInfo::GetColModel(pHitEntity1->GetModelIndex()).GetBoundSphere().m_fRadius;
-            const float fRadiusBlockage2 =
-                CModelInfo::GetColModel(pHitEntity2->GetModelIndex()).GetBoundSphere().m_fRadius;
+            const float fRadiusBlockage1 = CModelInfo::GetColModel(pHitEntity1->GetModelIndex()).GetBoundSphere().m_fRadius;
+            const float fRadiusBlockage2 = CModelInfo::GetColModel(pHitEntity2->GetModelIndex()).GetBoundSphere().m_fRadius;
             if (fRadiusBlockage1 < fRadiusBlockage2)
                 iChosenPath = 1;
             else
@@ -587,13 +572,13 @@ int CPedGeometryAnalyser::ComputeRouteRoundEntityBoundingBox(const CPed &ped, co
             route.Add(vPath2[i]);
     }
 
-    const CVector &vStartPos2 = vStartPos;
+    const CVector& vStartPos2 = vStartPos;
     route.Add(vTargetPos);
     if (route.GetSize() > 1)
     {
-        const CVector &v0 = vStartPos2;
-        const CVector &v1 = route.Get(0);
-        const CVector &v2 = route.Get(1);
+        const CVector& v0 = vStartPos2;
+        const CVector& v1 = route.Get(0);
+        const CVector& v2 = route.Get(1);
         const int iSide0 = ComputeEntityHitSide(v0, entity);
         const int iSide2 = ComputeEntityHitSide(v2, entity);
         if (iSide0 == iSide2)
@@ -604,68 +589,60 @@ int CPedGeometryAnalyser::ComputeRouteRoundEntityBoundingBox(const CPed &ped, co
     return iChosenPath == 1 ? 1 : 2;
 }
 
-bool CPedGeometryAnalyser::IsInAir(const CPed &ped)
+bool CPedGeometryAnalyser::IsInAir(const CPed& ped)
 {
     if (ped.m_nPedFlags.bInVehicle ||
-        (ped.GetPedIntelligence()->GetTaskActive() &&
-         (ped.GetPedIntelligence()->GetTaskSwim() || ped.GetPedIntelligence()->GetTaskJetPack() ||
-          ped.GetPedIntelligence()->GetTaskActiveSimplest()->GetTaskType() == CTaskTypes::TASK_SIMPLE_CLIMB)))
+        (ped.GetPedIntelligence()->GetTaskActive() && (ped.GetPedIntelligence()->GetTaskSwim() || ped.GetPedIntelligence()->GetTaskJetPack() ||
+                                                       ped.GetPedIntelligence()->GetTaskActiveSimplest()->GetTaskType() == CTaskTypes::TASK_SIMPLE_CLIMB)))
         return false;
     else
     {
         bool bIsJumping = false;
-        if (ped.GetPedIntelligence()->GetTaskActive() &&
-            ped.GetPedIntelligence()->GetTaskActive()->GetTaskType() == CTaskTypes::TASK_COMPLEX_JUMP)
+        if (ped.GetPedIntelligence()->GetTaskActive() && ped.GetPedIntelligence()->GetTaskActive()->GetTaskType() == CTaskTypes::TASK_COMPLEX_JUMP)
             bIsJumping = true;
         CVector vecStart = ped.GetPosition();
         float fEndZ = ped.GetPosition().z - ms_fInAirOffset;
         CColPoint colPoint;
-        CEntity *pEntity;
-        bool bGetGround = CWorld::ProcessVerticalLine(vecStart, fEndZ, colPoint, pEntity, true, true, false, true,
-                                                      false, false, NULL);
+        CEntity* pEntity;
+        bool bGetGround = CWorld::ProcessVerticalLine(vecStart, fEndZ, colPoint, pEntity, true, true, false, true, false, false, NULL);
         if (!bGetGround && !bIsJumping)
         {
             vecStart.z -= 1.0f;
-            if (CWorld::TestSphereAgainstWorld(vecStart, 0.15f, (CEntity *)&ped, true, false, false, false, false,
-                                               false))
+            if (CWorld::TestSphereAgainstWorld(vecStart, 0.15f, (CEntity*)&ped, true, false, false, false, false, false))
                 bGetGround = true;
         }
         return !bGetGround;
     }
 }
 
-int CPedGeometryAnalyser::ComputeBuildingHitPoints(const CVector &vStart, const CVector &vTarget)
+int CPedGeometryAnalyser::ComputeBuildingHitPoints(const CVector& vStart, const CVector& vTarget)
 {
     CColPoint colPointTmp;
-    CEntity *pHitEntityTmp;
-    CWorld::ProcessLineOfSight(vStart, vTarget, colPointTmp, pHitEntityTmp, true, false, false, false, true, false,
-                               false, false);
+    CEntity* pHitEntityTmp;
+    CWorld::ProcessLineOfSight(vStart, vTarget, colPointTmp, pHitEntityTmp, true, false, false, false, true, false, false, false);
     int iNoOfHitPoints = CWorld::ms_iProcessLineNumCrossings;
     return iNoOfHitPoints;
 }
 
-bool CPedGeometryAnalyser::ComputeEntityBoundingBoxCornersUncached(const float fHeight, CEntity &entity,
-                                                                   CVector *corners)
+bool CPedGeometryAnalyser::ComputeEntityBoundingBoxCornersUncached(const float fHeight, CEntity& entity, CVector* corners)
 {
     CVector bbmin, bbmax;
     int i;
 
-    if (entity.GetType() == ENTITY_TYPE_BUILDING && entity.m_nFlags.bIsTempBuilding &&
-        g_interiorMan.GetBoundingBox(&entity, corners))
+    if (entity.GetType() == ENTITY_TYPE_BUILDING && entity.m_nFlags.bIsTempBuilding && g_interiorMan.GetBoundingBox(&entity, corners))
     {
         for (i = 0; i < 4; i++)
             corners[i].z = fHeight;
     }
     else
     {
-        const CMatrix &mat = entity.GetMatrix();
-        CColModel &colModel = CModelInfo::GetColModel(entity.GetModelIndex());
-        CCollisionData *pColData = colModel.GetCollisionData();
+        const CMatrix& mat = entity.GetMatrix();
+        CColModel& colModel = CModelInfo::GetColModel(entity.GetModelIndex());
+        CCollisionData* pColData = colModel.GetCollisionData();
 
         bool is_tall = ((colModel.GetBoundBox().m_vecMax.z - colModel.GetBoundBox().m_vecMin.z) > ms_EntityIsTall);
 
-        if (entity.GetType() != ENTITY_TYPE_OBJECT || pColData == NULL || !is_tall ||
-            (!pColData->m_nNoOfBoxes && !pColData->m_nNoOfSpheres))
+        if (entity.GetType() != ENTITY_TYPE_OBJECT || pColData == NULL || !is_tall || (!pColData->m_nNoOfBoxes && !pColData->m_nNoOfSpheres))
         {
             bbmin = colModel.GetBoundBox().m_vecMin;
             bbmax = colModel.GetBoundBox().m_vecMax;
@@ -718,18 +695,12 @@ bool CPedGeometryAnalyser::ComputeEntityBoundingBoxCornersUncached(const float f
                 if (wld_min.z > ped_top && wld_max.z > ped_top)
                     continue;
 
-                bbmin.x = CMaths::Min(bbmin.x, pColData->m_pSphereArray[i].m_vecCentre.x -
-                                                   pColData->m_pSphereArray[i].m_fRadius);
-                bbmin.y = CMaths::Min(bbmin.y, pColData->m_pSphereArray[i].m_vecCentre.y -
-                                                   pColData->m_pSphereArray[i].m_fRadius);
-                bbmin.z = CMaths::Min(bbmin.z, pColData->m_pSphereArray[i].m_vecCentre.z -
-                                                   pColData->m_pSphereArray[i].m_fRadius);
-                bbmax.x = CMaths::Max(bbmax.x, pColData->m_pSphereArray[i].m_vecCentre.x +
-                                                   pColData->m_pSphereArray[i].m_fRadius);
-                bbmax.y = CMaths::Max(bbmax.y, pColData->m_pSphereArray[i].m_vecCentre.y +
-                                                   pColData->m_pSphereArray[i].m_fRadius);
-                bbmax.z = CMaths::Max(bbmax.z, pColData->m_pSphereArray[i].m_vecCentre.z +
-                                                   pColData->m_pSphereArray[i].m_fRadius);
+                bbmin.x = CMaths::Min(bbmin.x, pColData->m_pSphereArray[i].m_vecCentre.x - pColData->m_pSphereArray[i].m_fRadius);
+                bbmin.y = CMaths::Min(bbmin.y, pColData->m_pSphereArray[i].m_vecCentre.y - pColData->m_pSphereArray[i].m_fRadius);
+                bbmin.z = CMaths::Min(bbmin.z, pColData->m_pSphereArray[i].m_vecCentre.z - pColData->m_pSphereArray[i].m_fRadius);
+                bbmax.x = CMaths::Max(bbmax.x, pColData->m_pSphereArray[i].m_vecCentre.x + pColData->m_pSphereArray[i].m_fRadius);
+                bbmax.y = CMaths::Max(bbmax.y, pColData->m_pSphereArray[i].m_vecCentre.y + pColData->m_pSphereArray[i].m_fRadius);
+                bbmax.z = CMaths::Max(bbmax.z, pColData->m_pSphereArray[i].m_vecCentre.z + pColData->m_pSphereArray[i].m_fRadius);
             }
         }
 
@@ -814,16 +785,14 @@ bool CPedGeometryAnalyser::ComputeEntityBoundingBoxCornersUncached(const float f
     return true;
 }
 
-void CPedGeometryAnalyser::ComputeEntityBoundingBoxPlanesUncachedAll(const float fHeight, CEntity &entity,
-                                                                     CVector *out_normals, float *out_ds)
+void CPedGeometryAnalyser::ComputeEntityBoundingBoxPlanesUncachedAll(const float fHeight, CEntity& entity, CVector* out_normals, float* out_ds)
 {
     CVector corners[4];
     ComputeEntityBoundingBoxCornersUncached(fHeight, entity, corners);
     ComputeEntityBoundingBoxPlanesUncached(fHeight, corners, out_normals, out_ds);
 }
 
-void CPedGeometryAnalyser::ComputeEntityBoundingBoxSegmentPlanesUncachedAll(const float fHeight, CEntity &entity,
-                                                                            CVector *normals, float *ds)
+void CPedGeometryAnalyser::ComputeEntityBoundingBoxSegmentPlanesUncachedAll(const float fHeight, CEntity& entity, CVector* normals, float* ds)
 {
     CVector corners[4];
     ComputeEntityBoundingBoxCornersUncached(fHeight, entity, corners);
@@ -832,8 +801,7 @@ void CPedGeometryAnalyser::ComputeEntityBoundingBoxSegmentPlanesUncachedAll(cons
     ComputeEntityBoundingBoxSegmentPlanesUncached(corners, vCenter, normals, ds);
 }
 
-bool CPedGeometryAnalyser::ComputeClosestSurfacePoint(const CVector &pos, const CVector *corners,
-                                                      CVector &vClosestPoint)
+bool CPedGeometryAnalyser::ComputeClosestSurfacePoint(const CVector& pos, const CVector* corners, CVector& vClosestPoint)
 {
     bool bFoundPoint = false;
     float fMin2 = FLT_MAX;
@@ -843,8 +811,8 @@ bool CPedGeometryAnalyser::ComputeClosestSurfacePoint(const CVector &pos, const 
     {
         const int i0 = i % 4;
         const int i1 = (i + 1) % 4;
-        const CVector &v0 = corners[i0];
-        const CVector &v1 = corners[i1];
+        const CVector& v0 = corners[i0];
+        const CVector& v1 = corners[i1];
         CVector w;
         w.FromSubtract(v1, v0);
         const float l = w.Magnitude();
@@ -889,15 +857,13 @@ bool CPedGeometryAnalyser::ComputeClosestSurfacePoint(const CVector &pos, const 
     return bFoundPoint;
 }
 
-bool CPedGeometryAnalyser::GetIsLineOfSightClear(const CVector &vStart, const CVector &vTarget, CEntity &entity)
+bool CPedGeometryAnalyser::GetIsLineOfSightClear(const CVector& vStart, const CVector& vTarget, CEntity& entity)
 {
     CColLine line(vStart, vTarget);
-    return !CCollision::TestLineOfSight(line, entity.GetMatrix(), CModelInfo::GetColModel(entity.GetModelIndex()),
-                                        false, false);
+    return !CCollision::TestLineOfSight(line, entity.GetMatrix(), CModelInfo::GetColModel(entity.GetModelIndex()), false, false);
 }
 
-int CPedGeometryAnalyser::IsWanderPathClear(const CVector &vStart, const CVector &vEnd, const float fMaxHeightChange,
-                                            const int iMaxNoOfSamples)
+int CPedGeometryAnalyser::IsWanderPathClear(const CVector& vStart, const CVector& vEnd, const float fMaxHeightChange, const int iMaxNoOfSamples)
 {
     if (CMaths::Abs(vStart.z - vEnd.z) > fMaxHeightChange)
         return WANDER_PATH_BLOCKED_HEIGHT;
@@ -905,8 +871,7 @@ int CPedGeometryAnalyser::IsWanderPathClear(const CVector &vStart, const CVector
     const float fHeight = vStart.z < vEnd.z ? vStart.z : vEnd.z;
     CVector startPos(vStart.x, vStart.y, fHeight);
     CVector endPos(vEnd.x, vEnd.y, fHeight);
-    if (!CWorld::GetIsLineOfSightClear(CVector(startPos), CVector(endPos), true, false, false, false, false, false,
-                                       false))
+    if (!CWorld::GetIsLineOfSightClear(CVector(startPos), CVector(endPos), true, false, false, false, false, false, false))
         return WANDER_PATH_BLOCKED_LOS;
 
     CVector w = vEnd - vStart;
@@ -928,17 +893,15 @@ int CPedGeometryAnalyser::IsWanderPathClear(const CVector &vStart, const CVector
             const CVector vWaterPos(v.x, v.y, fWaterZ);
             const float fEndZ = vStart.z > vEnd.z ? vStart.z : vEnd.z;
             CColPoint colPoint;
-            CEntity *pHitEntity = NULL;
-            if (!CWorld::ProcessVerticalLine(vWaterPos, fEndZ, colPoint, pHitEntity, true, false, false, false, false,
-                                             false, NULL))
+            CEntity* pHitEntity = NULL;
+            if (!CWorld::ProcessVerticalLine(vWaterPos, fEndZ, colPoint, pHitEntity, true, false, false, false, false, false, NULL))
                 return WANDER_PATH_BLOCKED_WATER;
         }
     }
 
     CColPoint colPoint;
-    CEntity *pHitEntity = NULL;
-    if (!CWorld::ProcessVerticalLine(vStart, vStart.z - 5.0f, colPoint, pHitEntity, true, false, false, false, false,
-                                     false, NULL))
+    CEntity* pHitEntity = NULL;
+    if (!CWorld::ProcessVerticalLine(vStart, vStart.z - 5.0f, colPoint, pHitEntity, true, false, false, false, false, false, NULL))
         return WANDER_PATH_BLOCKED_SHARP_DROP;
 
     float z = colPoint.GetPosition().z + 0.5f;
@@ -946,8 +909,7 @@ int CPedGeometryAnalyser::IsWanderPathClear(const CVector &vStart, const CVector
     {
         CVector v1 = vStart + w * (float)i;
         v1.z = z;
-        if (!CWorld::ProcessVerticalLine(v1, v1.z - 2.0f, colPoint, pHitEntity, true, false, false, false, false, false,
-                                         NULL))
+        if (!CWorld::ProcessVerticalLine(v1, v1.z - 2.0f, colPoint, pHitEntity, true, false, false, false, false, false, NULL))
             return WANDER_PATH_BLOCKED_SHARP_DROP;
         if (CMaths::Abs(colPoint.GetPosition().z - z) > 1.0f)
             return WANDER_PATH_BLOCKED_SHARP_DROP;
@@ -957,8 +919,7 @@ int CPedGeometryAnalyser::IsWanderPathClear(const CVector &vStart, const CVector
     return WANDER_PATH_CLEAR;
 }
 
-bool CPedGeometryAnalyser::CanPedJumpObstacle(const CPed &ped, const CEntity &entity, const CVector &vContactNormal,
-                                              const CVector &vContactPos)
+bool CPedGeometryAnalyser::CanPedJumpObstacle(const CPed& ped, const CEntity& entity, const CVector& vContactNormal, const CVector& vContactPos)
 {
     CVector vecWaistPos, vecTestAheadPos;
     vecWaistPos = ped.GetPosition();
@@ -975,10 +936,9 @@ bool CPedGeometryAnalyser::CanPedJumpObstacle(const CPed &ped, const CEntity &en
         if (vContactNormal.z > 0.9f)
             return false;
 
-        CColModel &PedCol = CModelInfo::GetColModel(ped.GetModelIndex());
-        CCollisionData *pPedColData = PedCol.GetCollisionData();
-        vecWaistPos.z +=
-            pPedColData->m_pSphereArray[0].m_vecCentre.z - vContactNormal.z * pPedColData->m_pSphereArray[0].m_fRadius;
+        CColModel& PedCol = CModelInfo::GetColModel(ped.GetModelIndex());
+        CCollisionData* pPedColData = PedCol.GetCollisionData();
+        vecWaistPos.z += pPedColData->m_pSphereArray[0].m_vecCentre.z - vContactNormal.z * pPedColData->m_pSphereArray[0].m_fRadius;
 
         float fHorizontalNormalMag = vContactNormal.Magnitude2D();
         if (vContactNormal.z > 0.5f)
@@ -999,13 +959,11 @@ bool CPedGeometryAnalyser::CanPedJumpObstacle(const CPed &ped, const CEntity &en
             vecWaistPos.z += -0.15f;
     }
 
-    if (CWorld::GetIsLineOfSightClear(vecWaistPos, vecWaistPos + vecTestAheadPos, true, false, false, true, false,
-                                      false, false))
+    if (CWorld::GetIsLineOfSightClear(vecWaistPos, vecWaistPos + vecTestAheadPos, true, false, false, true, false, false, false))
     {
         CVector vLandTestPos = vecTestAheadPos * 3.0f + vecWaistPos;
         bool bGroundFound = false;
-        const float fGroundZ =
-            CWorld::FindGroundZFor3DCoord(vLandTestPos.x, vLandTestPos.y, vLandTestPos.z, &bGroundFound, NULL);
+        const float fGroundZ = CWorld::FindGroundZFor3DCoord(vLandTestPos.x, vLandTestPos.y, vLandTestPos.z, &bGroundFound, NULL);
         const float fDiff = vLandTestPos.z - fGroundZ;
         if (bGroundFound && fDiff < 3.0f)
             return true;
@@ -1014,15 +972,15 @@ bool CPedGeometryAnalyser::CanPedJumpObstacle(const CPed &ped, const CEntity &en
     return false;
 }
 
-const CPed *CPedGeometryAnalyser::GetNearestPed(const CVector &vPos)
+const CPed* CPedGeometryAnalyser::GetNearestPed(const CVector& vPos)
 {
-    CPed *pNearestPed = NULL;
+    CPed* pNearestPed = NULL;
     float fNearestDist2 = FLT_MAX;
-    CPedPool &pool = CPools::GetPedPool();
+    CPedPool& pool = CPools::GetPedPool();
     int32 i = pool.GetSize();
     while (i--)
     {
-        CPed *pPed = pool.GetSlot(i);
+        CPed* pPed = pool.GetSlot(i);
         if (pPed)
         {
             CVector vDiff;
@@ -1038,12 +996,12 @@ const CPed *CPedGeometryAnalyser::GetNearestPed(const CVector &vPos)
     return pNearestPed;
 }
 
-int CPedGeometryAnalyser::ComputePedHitSide(const CPed &ped, const CPhysical &physical)
+int CPedGeometryAnalyser::ComputePedHitSide(const CPed& ped, const CPhysical& physical)
 {
     return ComputePedHitSide(ped, physical.m_vecMoveSpeed);
 }
 
-int CPedGeometryAnalyser::ComputePedHitSide(const CPed &ped, const CVector &vHitVel)
+int CPedGeometryAnalyser::ComputePedHitSide(const CPed& ped, const CVector& vHitVel)
 {
     CVector vPhysicalDir;
     vPhysicalDir.FromMultiply(vHitVel, -1.0f);
@@ -1068,31 +1026,29 @@ int CPedGeometryAnalyser::ComputePedHitSide(const CPed &ped, const CVector &vHit
     return iDir;
 }
 
-void CPedGeometryAnalyser::ComputeEntityBoundingBoxCorners(const float fHeight, CEntity &entity, CVector *corners)
+void CPedGeometryAnalyser::ComputeEntityBoundingBoxCorners(const float fHeight, CEntity& entity, CVector* corners)
 {
     ComputeEntityBoundingBoxCornersUncached(fHeight, entity, corners);
 }
 
-void CPedGeometryAnalyser::ComputeEntityBoundingBoxPlanes(const float fHeight, CEntity &entity, CVector *out_normals,
-                                                          float *out_ds)
+void CPedGeometryAnalyser::ComputeEntityBoundingBoxPlanes(const float fHeight, CEntity& entity, CVector* out_normals, float* out_ds)
 {
     ComputeEntityBoundingBoxPlanesUncachedAll(fHeight, entity, out_normals, out_ds);
 }
 
-void CPedGeometryAnalyser::ComputeEntityBoundingBoxSegmentPlanes(const float fHeight, CEntity &entity, CVector *normals,
-                                                                 float *ds)
+void CPedGeometryAnalyser::ComputeEntityBoundingBoxSegmentPlanes(const float fHeight, CEntity& entity, CVector* normals, float* ds)
 {
     ComputeEntityBoundingBoxSegmentPlanesUncachedAll(fHeight, entity, normals, ds);
 }
 
-bool CPedGeometryAnalyser::ComputeClosestSurfacePoint(const CVector &pos, CEntity &entity, CVector &vClosestPoint)
+bool CPedGeometryAnalyser::ComputeClosestSurfacePoint(const CVector& pos, CEntity& entity, CVector& vClosestPoint)
 {
     CVector corners[4];
     ComputeEntityBoundingBoxCorners(pos.z, entity, corners);
     return ComputeClosestSurfacePoint(pos, corners, vClosestPoint);
 }
 
-void CPedGeometryAnalyser::ComputeMoveDirToAvoidEntity(const CPed &ped, CEntity &entity, CVector &vMoveDir)
+void CPedGeometryAnalyser::ComputeMoveDirToAvoidEntity(const CPed& ped, CEntity& entity, CVector& vMoveDir)
 {
     CVector normals[4];
     float ds[4];
@@ -1111,7 +1067,7 @@ void CPedGeometryAnalyser::ComputeMoveDirToAvoidEntity(const CPed &ped, CEntity 
         vMoveDir = normals[3];
 }
 
-bool CPedGeometryAnalyser::LiesInsideBoundingBox(const CPed &ped, const CVector &vPos, CEntity &entity)
+bool CPedGeometryAnalyser::LiesInsideBoundingBox(const CPed& ped, const CVector& vPos, CEntity& entity)
 {
     CVector vDiff;
     vDiff.FromSubtract(vPos, entity.GetPosition());
@@ -1133,7 +1089,7 @@ bool CPedGeometryAnalyser::LiesInsideBoundingBox(const CPed &ped, const CVector 
     return false;
 }
 
-bool CPedGeometryAnalyser::IsEntityBlockingTarget(CEntity *pEntity, const CVector &pos, float radius)
+bool CPedGeometryAnalyser::IsEntityBlockingTarget(CEntity* pEntity, const CVector& pos, float radius)
 {
     CVector vDiff = pEntity->GetPosition() - pos;
     if (CMaths::Abs(vDiff.z) > 3.0f)
@@ -1155,7 +1111,7 @@ bool CPedGeometryAnalyser::IsEntityBlockingTarget(CEntity *pEntity, const CVecto
     return true;
 }
 
-int CPedGeometryAnalyser::ComputeEntityHitSide(const CVector &vPos, CEntity &entity)
+int CPedGeometryAnalyser::ComputeEntityHitSide(const CVector& vPos, CEntity& entity)
 {
     CVector normals[4];
     float ds[4];
@@ -1163,30 +1119,29 @@ int CPedGeometryAnalyser::ComputeEntityHitSide(const CVector &vPos, CEntity &ent
     return ComputeEntityHitSide(vPos, normals, ds);
 }
 
-void CPedGeometryAnalyser::ComputeEntityBoundingBoxCentreUncachedAll(float fHeight, CEntity &entity, CVector &vCentre)
+void CPedGeometryAnalyser::ComputeEntityBoundingBoxCentreUncachedAll(float fHeight, CEntity& entity, CVector& vCentre)
 {
     CVector corners[4];
     ComputeEntityBoundingBoxCorners(fHeight, entity, corners);
     ComputeEntityBoundingBoxCentreUncached(fHeight, corners, vCentre);
 }
 
-bool CPedGeometryAnalyser::ComputeClosestSurfacePoint(const CPed &ped, CEntity &entity, CVector &vClosestPoint)
+bool CPedGeometryAnalyser::ComputeClosestSurfacePoint(const CPed& ped, CEntity& entity, CVector& vClosestPoint)
 {
     return ComputeClosestSurfacePoint(ped.GetPosition(), entity, vClosestPoint);
 }
 
-int CPedGeometryAnalyser::ComputeEntityHitSide(const CPed &ped, CEntity &entity)
+int CPedGeometryAnalyser::ComputeEntityHitSide(const CPed& ped, CEntity& entity)
 {
     return ComputeEntityHitSide(ped.GetPosition(), entity);
 }
 
-void CPedGeometryAnalyser::ComputeEntityBoundingBoxCentre(const float fHeight, CEntity &entity, CVector &vCentre)
+void CPedGeometryAnalyser::ComputeEntityBoundingBoxCentre(const float fHeight, CEntity& entity, CVector& vCentre)
 {
     ComputeEntityBoundingBoxCentreUncachedAll(fHeight, entity, vCentre);
 }
 
-bool CPedGeometryAnalyser::GetIsLineOfSightClear(const CPed &ped, const CVector &vTarget, CEntity &entity,
-                                                 float &fIntersectionLength)
+bool CPedGeometryAnalyser::GetIsLineOfSightClear(const CPed& ped, const CVector& vTarget, CEntity& entity, float& fIntersectionLength)
 {
     CVector v1 = ped.GetPosition();
     CVector v2 = vTarget;
@@ -1266,18 +1221,18 @@ bool CPedGeometryAnalyser::GetIsLineOfSightClear(const CPed &ped, const CVector 
     return !bIntersection;
 }
 
-void CPedGeometryAnalyser::ComputeClearTarget(const CPed &ped, const CVector &vTarget, CVector &vClearTarget)
+void CPedGeometryAnalyser::ComputeClearTarget(const CPed& ped, const CVector& vTarget, CVector& vClearTarget)
 {
     vClearTarget = vTarget;
-    const CVector &vStart = ped.GetPosition();
+    const CVector& vStart = ped.GetPosition();
 
     {
-        CEntity **ppVehicles = ped.GetPedIntelligence()->GetNearbyVehicles();
+        CEntity** ppVehicles = ped.GetPedIntelligence()->GetNearbyVehicles();
         const int N = ped.GetPedIntelligence()->GetMaxNumVehiclesInRange();
         int i;
         for (i = 0; i < N; i++)
         {
-            CEntity *p = ppVehicles[i];
+            CEntity* p = ppVehicles[i];
             if (p)
             {
                 CVector w;
@@ -1302,12 +1257,12 @@ void CPedGeometryAnalyser::ComputeClearTarget(const CPed &ped, const CVector &vT
     }
 
     {
-        CEntity **ppPeds = ped.GetPedIntelligence()->GetNearbyPeds();
+        CEntity** ppPeds = ped.GetPedIntelligence()->GetNearbyPeds();
         const int N = 16;
         int i;
         for (i = 0; i < N; i++)
         {
-            CEntity *p = ppPeds[i];
+            CEntity* p = ppPeds[i];
             if (p)
             {
                 CVector w;
@@ -1358,9 +1313,7 @@ void CPedGeometryAnalyser::ComputeClearTarget(const CPed &ped, const CVector &vT
     }
 }
 
-int CPedGeometryAnalyser::ComputeRouteRoundEntityBoundingBox(const CPed &ped, CEntity &entity,
-                                                             const CVector &vTargetPos, CPointRoute &route,
-                                                             int iForceDirection)
+int CPedGeometryAnalyser::ComputeRouteRoundEntityBoundingBox(const CPed& ped, CEntity& entity, const CVector& vTargetPos, CPointRoute& route, int iForceDirection)
 {
     return ComputeRouteRoundEntityBoundingBox(ped, ped.GetPosition(), entity, vTargetPos, route, iForceDirection);
 }

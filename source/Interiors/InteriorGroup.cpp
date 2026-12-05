@@ -1,23 +1,25 @@
 #include "InteriorGroup.h"
-#include "Interior.h"
-#include "InteriorManager.h"
+
 #include "../Animation/AnimManager.h"
 #include "../Control/pathfind.h"
-#include "../Scripts/ScriptState.h"
 #include "../Core/Clock.h"
 #include "../Core/Entity.h"
 #include "../Core/General.h"
 #include "../Maths/Maths.h"
 #include "../Maths/Vector.h"
-#include "../ModelInfo/ModelInfo.h"
 #include "../ModelInfo/ClumpModelInfo.h"
+#include "../ModelInfo/ModelInfo.h"
 #include "../Peds/Ped.h"
 #include "../Renderer/2DEffect.h"
 #include "../Renderer/Streaming.h"
+#include "../Scripts/ScriptState.h"
 #include "../Vehicles/handlingMgr.h"
+#include "Interior.h"
+#include "InteriorManager.h"
+
 #include <stddef.h>
 
-void InteriorGroup_c::Init(CEntity *pEntity, int32 groupId)
+void InteriorGroup_c::Init(CEntity* pEntity, int32 groupId)
 {
     for (int32 i = 0; i < 8; i++)
     {
@@ -60,7 +62,7 @@ void InteriorGroup_c::Update()
     ReferenceAnims();
 }
 
-void InteriorGroup_c::AddInterior(Interior_c *pInterior)
+void InteriorGroup_c::AddInterior(Interior_c* pInterior)
 {
     for (int32 i = 0; i < 8; i++)
     {
@@ -73,7 +75,7 @@ void InteriorGroup_c::AddInterior(Interior_c *pInterior)
     }
 }
 
-bool8 InteriorGroup_c::RemoveInterior(Interior_c *pInterior)
+bool8 InteriorGroup_c::RemoveInterior(Interior_c* pInterior)
 {
     int32 i;
     for (i = 0; i < 8; i++)
@@ -99,12 +101,12 @@ bool8 InteriorGroup_c::RemoveInterior(Interior_c *pInterior)
     return isEmpty;
 }
 
-CEntity *InteriorGroup_c::GetEntity()
+CEntity* InteriorGroup_c::GetEntity()
 {
     return m_pEntity;
 }
 
-CEntryExit *InteriorGroup_c::GetEntryExitPtr()
+CEntryExit* InteriorGroup_c::GetEntryExitPtr()
 {
     return m_pEntryExit;
 }
@@ -177,23 +179,20 @@ void InteriorGroup_c::SetupPaths()
             if (m_pInteriors[i])
             {
                 nodeOffsets[i] = nodeOffset;
-                Interior_c *pInterior = m_pInteriors[i];
+                Interior_c* pInterior = m_pInteriors[i];
 
                 if (pInterior->m_numGotoPts > 2)
                 {
-                    ThePaths.AddNodeToNewInterior(pInterior->m_gotoPts[0].pos.x, pInterior->m_gotoPts[0].pos.y,
-                                                  pInterior->m_gotoPts[0].pos.z, false, -1, -1, -1, -1, -1, -1);
+                    ThePaths.AddNodeToNewInterior(pInterior->m_gotoPts[0].pos.x, pInterior->m_gotoPts[0].pos.y, pInterior->m_gotoPts[0].pos.z, false, -1, -1, -1, -1, -1, -1);
                     currNode++;
 
-                    ThePaths.AddNodeToNewInterior(pInterior->m_gotoPts[1].pos.x, pInterior->m_gotoPts[1].pos.y,
-                                                  pInterior->m_gotoPts[1].pos.z, false, -1, -1, -1, -1, -1, -1);
+                    ThePaths.AddNodeToNewInterior(pInterior->m_gotoPts[1].pos.x, pInterior->m_gotoPts[1].pos.y, pInterior->m_gotoPts[1].pos.z, false, -1, -1, -1, -1, -1, -1);
                     ThePaths.AddInteriorLink(currNode, nodeOffset);
                     currNode++;
 
                     for (int32 j = 2; j < pInterior->m_numGotoPts; j++)
                     {
-                        ThePaths.AddNodeToNewInterior(pInterior->m_gotoPts[j].pos.x, pInterior->m_gotoPts[j].pos.y,
-                                                      pInterior->m_gotoPts[j].pos.z, false, -1, -1, -1, -1, -1, -1);
+                        ThePaths.AddNodeToNewInterior(pInterior->m_gotoPts[j].pos.x, pInterior->m_gotoPts[j].pos.y, pInterior->m_gotoPts[j].pos.z, false, -1, -1, -1, -1, -1, -1);
                         ThePaths.AddInteriorLink(currNode, nodeOffset + j - 2);
                         if (j % 2)
                         {
@@ -219,14 +218,13 @@ void InteriorGroup_c::SetupPaths()
             if (m_pInteriors[i])
             {
                 int32 mainNode, leftNode, topNode, rightNode;
-                Interior_c *pInterior = m_pInteriors[i];
+                Interior_c* pInterior = m_pInteriors[i];
                 bool8 setupDoorNode = false;
 
                 if (pInterior->m_box->m_door > -1)
                 {
                     nodeAddr =
-                        ThePaths.AddNodeToNewInterior(pInterior->m_exitPts[0].pos.x, pInterior->m_exitPts[0].pos.y,
-                                                      pInterior->m_exitPts[0].pos.z, false, -1, -1, -1, -1, -1, -1);
+                        ThePaths.AddNodeToNewInterior(pInterior->m_exitPts[0].pos.x, pInterior->m_exitPts[0].pos.y, pInterior->m_exitPts[0].pos.z, false, -1, -1, -1, -1, -1, -1);
                     if (pInterior->m_exitPts[0].link1 > -1)
                     {
                         ThePaths.AddInteriorLink(node, nodeOffsets[i] + pInterior->m_exitPts[0].link1);
@@ -243,8 +241,7 @@ void InteriorGroup_c::SetupPaths()
 
                     node++;
 
-                    ThePaths.AddNodeToNewInterior(pInterior->m_exitPts[1].pos.x, pInterior->m_exitPts[1].pos.y,
-                                                  pInterior->m_exitPts[1].pos.z, m_groupType != 0, -1, -1, -1, -1, -1,
+                    ThePaths.AddNodeToNewInterior(pInterior->m_exitPts[1].pos.x, pInterior->m_exitPts[1].pos.y, pInterior->m_exitPts[1].pos.z, m_groupType != 0, -1, -1, -1, -1, -1,
                                                   -1);
                     ThePaths.AddInteriorLink(node, node - 1);
 
@@ -281,8 +278,7 @@ void InteriorGroup_c::SetupPaths()
                 if (pInterior->m_box->m_lDoorStart > -1)
                 {
                     nodeAddr =
-                        ThePaths.AddNodeToNewInterior(pInterior->m_exitPts[2].pos.x, pInterior->m_exitPts[2].pos.y,
-                                                      pInterior->m_exitPts[2].pos.z, false, -1, -1, -1, -1, -1, -1);
+                        ThePaths.AddNodeToNewInterior(pInterior->m_exitPts[2].pos.x, pInterior->m_exitPts[2].pos.y, pInterior->m_exitPts[2].pos.z, false, -1, -1, -1, -1, -1, -1);
                     if (pInterior->m_exitPts[2].link1 != -1)
                     {
                         ThePaths.AddInteriorLink(node, nodeOffsets[i] + pInterior->m_exitPts[2].link1);
@@ -302,8 +298,7 @@ void InteriorGroup_c::SetupPaths()
 
                     node++;
 
-                    ThePaths.AddNodeToNewInterior(pInterior->m_exitPts[3].pos.x, pInterior->m_exitPts[3].pos.y,
-                                                  pInterior->m_exitPts[3].pos.z, false, -1, -1, -1, -1, -1, -1);
+                    ThePaths.AddNodeToNewInterior(pInterior->m_exitPts[3].pos.x, pInterior->m_exitPts[3].pos.y, pInterior->m_exitPts[3].pos.z, false, -1, -1, -1, -1, -1, -1);
                     ThePaths.AddInteriorLink(node, node - 1);
 
                     CNodeAddress exitNode = ThePaths.FindNearestExteriorNodeToInteriorNode(node);
@@ -339,8 +334,7 @@ void InteriorGroup_c::SetupPaths()
                 if (pInterior->m_box->m_tDoorStart > -1)
                 {
                     nodeAddr =
-                        ThePaths.AddNodeToNewInterior(pInterior->m_exitPts[4].pos.x, pInterior->m_exitPts[4].pos.y,
-                                                      pInterior->m_exitPts[4].pos.z, false, -1, -1, -1, -1, -1, -1);
+                        ThePaths.AddNodeToNewInterior(pInterior->m_exitPts[4].pos.x, pInterior->m_exitPts[4].pos.y, pInterior->m_exitPts[4].pos.z, false, -1, -1, -1, -1, -1, -1);
                     if (pInterior->m_exitPts[4].link1 != -1)
                     {
                         ThePaths.AddInteriorLink(node, nodeOffsets[i] + pInterior->m_exitPts[4].link1);
@@ -360,8 +354,7 @@ void InteriorGroup_c::SetupPaths()
 
                     node++;
 
-                    ThePaths.AddNodeToNewInterior(pInterior->m_exitPts[5].pos.x, pInterior->m_exitPts[5].pos.y,
-                                                  pInterior->m_exitPts[5].pos.z, false, -1, -1, -1, -1, -1, -1);
+                    ThePaths.AddNodeToNewInterior(pInterior->m_exitPts[5].pos.x, pInterior->m_exitPts[5].pos.y, pInterior->m_exitPts[5].pos.z, false, -1, -1, -1, -1, -1, -1);
                     ThePaths.AddInteriorLink(node, node - 1);
 
                     CNodeAddress exitNode = ThePaths.FindNearestExteriorNodeToInteriorNode(node);
@@ -397,8 +390,7 @@ void InteriorGroup_c::SetupPaths()
                 if (pInterior->m_box->m_rDoorStart > -1)
                 {
                     nodeAddr =
-                        ThePaths.AddNodeToNewInterior(pInterior->m_exitPts[6].pos.x, pInterior->m_exitPts[6].pos.y,
-                                                      pInterior->m_exitPts[6].pos.z, false, -1, -1, -1, -1, -1, -1);
+                        ThePaths.AddNodeToNewInterior(pInterior->m_exitPts[6].pos.x, pInterior->m_exitPts[6].pos.y, pInterior->m_exitPts[6].pos.z, false, -1, -1, -1, -1, -1, -1);
                     if (pInterior->m_exitPts[6].link1 != -1)
                     {
                         ThePaths.AddInteriorLink(node, nodeOffsets[i] + pInterior->m_exitPts[6].link1);
@@ -418,8 +410,7 @@ void InteriorGroup_c::SetupPaths()
 
                     node++;
 
-                    ThePaths.AddNodeToNewInterior(pInterior->m_exitPts[7].pos.x, pInterior->m_exitPts[7].pos.y,
-                                                  pInterior->m_exitPts[7].pos.z, false, -1, -1, -1, -1, -1, -1);
+                    ThePaths.AddNodeToNewInterior(pInterior->m_exitPts[7].pos.x, pInterior->m_exitPts[7].pos.y, pInterior->m_exitPts[7].pos.z, false, -1, -1, -1, -1, -1, -1);
                     ThePaths.AddInteriorLink(node, node - 1);
 
                     CNodeAddress exitNode = ThePaths.FindNearestExteriorNodeToInteriorNode(node);
@@ -533,7 +524,7 @@ void InteriorGroup_c::ReferenceAnims()
         else if (m_groupType == 2)
             blockIndex = CAnimManager::GetAnimationBlockIndex("int_office");
 
-        CAnimBlock *pAnimBlock = &CAnimManager::ms_aAnimBlocks[blockIndex];
+        CAnimBlock* pAnimBlock = &CAnimManager::ms_aAnimBlocks[blockIndex];
         if (pAnimBlock->m_loaded != true)
         {
             CStreaming::RequestAnimations(blockIndex, STRFLAG_FORCE_LOAD);

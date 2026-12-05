@@ -1,16 +1,16 @@
 #include "shopping.h"
 // ahead of what brings in handlingMgr.h, as the original's .bss has Camera.h's MIN_HORIZONTAL_ACCEL first (a9a7f4)
-#include "../Core/Camera.h"
 #include "../Animation/AnimManager.h"
 #include "../Audio/AERadioTrackManager.h"
 #include "../Clothes/clothes.h"
+#include "../Core/Camera.h"
 #include "../Core/FileLoader.h"
+#include "../Core/FileMgr.h"
 #include "../Core/KeyGen.h"
 #include "../Core/Stats.h"
 #include "../Core/Timer.h"
 #include "../Core/Wanted.h"
 #include "../Core/World.h"
-#include "../Core/FileMgr.h"
 #include "../Core/player.h"
 #include "../Core/zones.h"
 #include "../ModelInfo/AtomicModelInfo.h"
@@ -21,8 +21,9 @@
 #include "../Renderer/Streaming.h"
 #include "../Vehicles/Automobile.h"
 #include "../Weapons/WeaponInfo.h"
-#include <string.h>
+
 #include <stdlib.h>
+#include <string.h>
 
 int32 CShopping::ms_numItemsInShop;
 char CShopping::ms_shopLoaded[24];
@@ -37,15 +38,14 @@ CShopping::PriceModifier CShopping::ms_priceModifiers[20];
 uint32 CShopping::ms_keys[560];
 CShopping::StatModifier CShopping::ms_statModifiers[560];
 bool CShopping::ms_bHasBought[560];
-static CMultiBuilding *gpCurrentProperty;
+static CMultiBuilding* gpCurrentProperty;
 static int16 gStoredVehicleMods[15];
 static int8 gComponentDamageState[MAX_CAR_NODES];
-const char *CShopping::ms_sectionNames[] = {"None",    "CarMods", "CarPaintJobs", "Furniture", "Clothes", "Haircuts",
-                                            "Tattoos", "Gifts",   "Food",         "Weapons",   "Property"};
+const char* CShopping::ms_sectionNames[] = {"None", "CarMods", "CarPaintJobs", "Furniture", "Clothes", "Haircuts", "Tattoos", "Gifts", "Food", "Weapons", "Property"};
 
 static float gPriceMultipliers[4] = {1.0f, 1.0f, 1.0f, 1.2f};
 
-int32 CShopping::GetPriceSectionFromName(const char *pSectionName)
+int32 CShopping::GetPriceSectionFromName(const char* pSectionName)
 {
     for (int32 i = 0; i < NumberOfPrices; i++)
     {
@@ -79,7 +79,7 @@ int32 CShopping::GetItemIndex(uint32 key)
 }
 
 // Android returns from each branch; one return of key gives LoadStats's inlined copy the original's stack slot for it
-uint32 CShopping::GetKey(const char *pTag, int32 section)
+uint32 CShopping::GetKey(const char* pTag, int32 section)
 {
     uint32 key;
 
@@ -90,13 +90,13 @@ uint32 CShopping::GetKey(const char *pTag, int32 section)
     else if (section != CarPaintJobPrices)
     {
         key = -1;
-        CModelInfo::GetModelInfo(pTag, (int32 *)&key);
+        CModelInfo::GetModelInfo(pTag, (int32*)&key);
     }
 
     return key;
 }
 
-int32 GetChangingStatIndex(const char *pString)
+int32 GetChangingStatIndex(const char* pString)
 {
     if (!strcmp("-", pString))
         return -1;
@@ -124,20 +124,20 @@ void CShopping::LoadStats()
 
     ms_numBuyableItems = 0;
 
-    const char *pSectionName;
+    const char* pSectionName;
     while ((pSectionName = GetNextSection(fid)) != NULL)
     {
         int32 priceSection = GetPriceSectionFromName(pSectionName);
-        char *pLine;
-        char *pItem;
-        char *pNameTag;
-        char *pExtra1;
-        char *pExtra2;
-        char *pStat1;
-        char *pStat1Change;
+        char* pLine;
+        char* pItem;
+        char* pNameTag;
+        char* pExtra1;
+        char* pExtra2;
+        char* pStat1;
+        char* pStat1Change;
         int32 stat1Change;
-        char *pStat2;
-        char *pStat2Change;
+        char* pStat2;
+        char* pStat2Change;
         int32 stat2Change;
 
         while ((pLine = CFileLoader::LoadLine(fid)) != NULL)
@@ -157,15 +157,15 @@ void CShopping::LoadStats()
 
             switch (priceSection)
             {
-            case ClothesPrices:
-            case HaircutPrices:
-            case TattoosPrices:
-                pExtra1 = strtok(NULL, " \t,");
-                pExtra2 = strtok(NULL, " \t,");
-                break;
-            case WeaponsPrices:
-                pExtra1 = strtok(NULL, " \t,");
-                break;
+                case ClothesPrices:
+                case HaircutPrices:
+                case TattoosPrices:
+                    pExtra1 = strtok(NULL, " \t,");
+                    pExtra2 = strtok(NULL, " \t,");
+                    break;
+                case WeaponsPrices:
+                    pExtra1 = strtok(NULL, " \t,");
+                    break;
             }
 
             pStat1 = strtok(NULL, " \t,");
@@ -189,7 +189,7 @@ void CShopping::LoadStats()
     CFileMgr::CloseFile(fid);
 }
 
-void CShopping::LoadPrices(const char *pSectionName)
+void CShopping::LoadPrices(const char* pSectionName)
 {
     int32 section = GetPriceSectionFromName(pSectionName);
 
@@ -210,16 +210,16 @@ void CShopping::LoadPrices(const char *pSectionName)
 
     FindSectionInSection(fid, "prices", pSectionName);
 
-    char *pLine;
-    char *pItem;
-    char *pPrice;
-    char *pNameTag;
-    char *pExtra1;
-    char *pExtra2;
-    char *pStat1;
-    char *pStat1Change;
-    char *pStat2;
-    char *pStat2Change;
+    char* pLine;
+    char* pItem;
+    char* pPrice;
+    char* pNameTag;
+    char* pExtra1;
+    char* pExtra2;
+    char* pStat1;
+    char* pStat1Change;
+    char* pStat2;
+    char* pStat2Change;
 
     while ((pLine = CFileLoader::LoadLine(fid)) != NULL)
     {
@@ -238,29 +238,29 @@ void CShopping::LoadPrices(const char *pSectionName)
 
         switch (ms_priceSectionLoaded)
         {
-        case WeaponsPrices:
-            pExtra1 = strtok(NULL, " \t,");
+            case WeaponsPrices:
+                pExtra1 = strtok(NULL, " \t,");
 
-            ms_prices[ms_numPrices].weapon.ammo = atoi(pExtra1);
-            break;
-        case ClothesPrices:
-        case HaircutPrices:
-            pExtra1 = strtok(NULL, " \t,");
-            pExtra2 = strtok(NULL, " \t,");
+                ms_prices[ms_numPrices].weapon.ammo = atoi(pExtra1);
+                break;
+            case ClothesPrices:
+            case HaircutPrices:
+                pExtra1 = strtok(NULL, " \t,");
+                pExtra2 = strtok(NULL, " \t,");
 
-            ms_prices[ms_numPrices].clothes.modelKey = CKeyGen::GetUppercaseKey(pExtra1);
-            ms_prices[ms_numPrices].clothes.type = atoi(pExtra2);
-            break;
-        case TattoosPrices:
-            pExtra1 = strtok(NULL, " \t,");
-            pExtra2 = strtok(NULL, " \t,");
+                ms_prices[ms_numPrices].clothes.modelKey = CKeyGen::GetUppercaseKey(pExtra1);
+                ms_prices[ms_numPrices].clothes.type = atoi(pExtra2);
+                break;
+            case TattoosPrices:
+                pExtra1 = strtok(NULL, " \t,");
+                pExtra2 = strtok(NULL, " \t,");
 
-            if (*pExtra1 == '-')
-                ms_prices[ms_numPrices].tattoos.type1 = -1;
-            else
-                ms_prices[ms_numPrices].tattoos.type1 = atoi(pExtra1);
-            ms_prices[ms_numPrices].tattoos.texKey = CKeyGen::GetUppercaseKey(pExtra2);
-            break;
+                if (*pExtra1 == '-')
+                    ms_prices[ms_numPrices].tattoos.type1 = -1;
+                else
+                    ms_prices[ms_numPrices].tattoos.type1 = atoi(pExtra1);
+                ms_prices[ms_numPrices].tattoos.texKey = CKeyGen::GetUppercaseKey(pExtra2);
+                break;
         }
 
         pStat1 = strtok(NULL, " \t,");
@@ -286,15 +286,14 @@ void CShopping::LoadPrices(const char *pSectionName)
     int32 animBlockId = CAnimManager::GetAnimationBlockIndex(GetPriceSectionName(ms_priceSectionLoaded));
     if (animBlockId != -1)
     {
-        CStreaming::RequestAnimations(animBlockId,
-                                      STRFLAG_FORCE_LOAD | STRFLAG_PRIORITY_LOAD | STRFLAG_DONTDELETE);
+        CStreaming::RequestAnimations(animBlockId, STRFLAG_FORCE_LOAD | STRFLAG_PRIORITY_LOAD | STRFLAG_DONTDELETE);
         CStreaming::LoadAllRequestedModels(true);
     }
 
     CTimer::Resume();
 }
 
-void CShopping::LoadShop(const char *pShopName)
+void CShopping::LoadShop(const char* pShopName)
 {
     if (!stricmp(pShopName, ms_shopLoaded))
         return;
@@ -321,11 +320,11 @@ void CShopping::LoadShop(const char *pShopName)
 
     FindSectionInSection(fid, "shops", pShopName);
 
-    char *pToken;
+    char* pToken;
     char sectionName[32];
     int32 key;
     int32 type;
-    char *pLine;
+    char* pLine;
 
     while ((pLine = CFileLoader::LoadLine(fid)) != NULL)
     {
@@ -351,7 +350,7 @@ void CShopping::LoadShop(const char *pShopName)
 
             if (ms_priceSectionLoaded == CarModsPrices)
             {
-                CVehicle *pVehicle = FindPlayerVehicle();
+                CVehicle* pVehicle = FindPlayerVehicle();
 
                 if (!IsValidModForVehicle(key, pVehicle))
                     continue;
@@ -376,7 +375,7 @@ void CShopping::RemoveLoadedPrices()
     ms_priceSectionLoaded = NoPrices;
 }
 
-void CShopping::AddPriceModifier(const char *pName, const char *pSection, int32 price)
+void CShopping::AddPriceModifier(const char* pName, const char* pSection, int32 price)
 {
     int32 section = GetPriceSectionFromName(pSection);
 
@@ -410,7 +409,7 @@ void CShopping::AddPriceModifier(uint32 key, int32 price)
         ms_prices[index].price = price;
 }
 
-void CShopping::RemovePriceModifier(const char *pName, const char *pSection)
+void CShopping::RemovePriceModifier(const char* pName, const char* pSection)
 {
     int32 section = GetPriceSectionFromName(pSection);
 
@@ -457,7 +456,7 @@ int32 CShopping::GetPrice(uint32 key)
     return price * gPriceMultipliers[level];
 }
 
-const char *CShopping::GetNameTag(uint32 key)
+const char* CShopping::GetNameTag(uint32 key)
 {
     int32 item = FindItem(key);
 
@@ -471,12 +470,12 @@ int32 CShopping::GetExtraInfo(uint32 key, int32 index)
     int32 info = 0;
     switch (index)
     {
-    case 0:
-        info = ms_prices[item].general.extra1;
-        break;
-    case 1:
-        info = ms_prices[item].general.extra2;
-        break;
+        case 0:
+            info = ms_prices[item].general.extra1;
+            break;
+        case 1:
+            info = ms_prices[item].general.extra2;
+            break;
     }
 
     return info;
@@ -490,13 +489,13 @@ void CShopping::RemoveLoadedShop()
 
 // Equivalent: The same instructions, but for the padding ahead of the loop: lea ecx, [ecx] is two bytes here, 8d 09, and three in ours, so
 // everything after it is a byte off. cl doesn't choose that form itself, so the original looks rewritten after compiling
-bool CShopping::FindSection(s_native fid, const char *pSectionName)
+bool CShopping::FindSection(s_native fid, const char* pSectionName)
 {
-    const char *seps = " \t";
-    char *pToken;
+    const char* seps = " \t";
+    char* pToken;
     int32 inSection = 0;
     int32 inParentSection = 0;
-    char *pLine;
+    char* pLine;
 
     while ((pLine = CFileLoader::LoadLine(fid)) != NULL)
     {
@@ -526,12 +525,12 @@ bool CShopping::FindSection(s_native fid, const char *pSectionName)
 
 // Equivalent: The same instructions, but the original has shr ebp, 0 (c1 ed 00) at the start of the last block, which does nothing and which
 // cl wouldn't write, so it looks rewritten after compiling
-const char *CShopping::GetNextSection(s_native fid)
+const char* CShopping::GetNextSection(s_native fid)
 {
     // inSection and inParentSection are unused: libGTASA's DWARF (742/743, const 0)
     int32 inSection = 0;
     int32 inParentSection = 0;
-    char *pLine;
+    char* pLine;
 
     while ((pLine = CFileLoader::LoadLine(fid)) != NULL)
     {
@@ -551,7 +550,7 @@ const char *CShopping::GetNextSection(s_native fid)
     return NULL;
 }
 
-bool CShopping::FindSectionInSection(s_native fid, const char *pParentSectionName, const char *pSectionName)
+bool CShopping::FindSectionInSection(s_native fid, const char* pParentSectionName, const char* pSectionName)
 {
     if (FindSection(fid, pParentSectionName))
     {
@@ -565,10 +564,10 @@ bool CShopping::FindSectionInSection(s_native fid, const char *pParentSectionNam
 // Equivalent (and CVehicleModelInfo::GetWheelUpgradeClass is only emitted because this uses it). One byte: the original has
 // cmp cl, al as 38 c1 for BassSetting != 1, and ours is 3a c8. Its labels for GetWheelUpgrade and GetNumWheelUpgrades look
 // swapped: the one called GetWheelUpgrade takes one argument, which this file's aliases follow
-bool IsValidModForVehicle(uint32 modelId, CVehicle *pVehicle)
+bool IsValidModForVehicle(uint32 modelId, CVehicle* pVehicle)
 {
-    CVehicleModelInfo *pVehicleModelInfo = (CVehicleModelInfo *)CModelInfo::GetModelInfo(pVehicle->GetModelIndex());
-    CAtomicModelInfo *pModelInfo = (CAtomicModelInfo *)CModelInfo::GetModelInfo(modelId);
+    CVehicleModelInfo* pVehicleModelInfo = (CVehicleModelInfo*)CModelInfo::GetModelInfo(pVehicle->GetModelIndex());
+    CAtomicModelInfo* pModelInfo = (CAtomicModelInfo*)CModelInfo::GetModelInfo(modelId);
 
     if (pModelInfo->GetIsReplacementUpgrade() && pModelInfo->GetUpgradeId() == CAR_WHEEL_RF)
     {
@@ -582,7 +581,8 @@ bool IsValidModForVehicle(uint32 modelId, CVehicle *pVehicle)
     }
     else if (!pModelInfo->GetIsReplacementUpgrade() && pModelInfo->GetUpgradeId() == VEH_UPGRADE_STEREO)
     {
-        if (pVehicle->m_VehicleAudioEntity.m_VehicleAudioSetting.RadioType == 0 && (pVehicle->m_VehicleAudioEntity.m_VehicleAudioSetting.BassSetting != BASS_BOOST || pVehicle->m_nVehicleFlags.bUpgradedStereo))
+        if (pVehicle->m_VehicleAudioEntity.m_VehicleAudioSetting.RadioType == 0 &&
+            (pVehicle->m_VehicleAudioEntity.m_VehicleAudioSetting.BassSetting != BASS_BOOST || pVehicle->m_nVehicleFlags.bUpgradedStereo))
             return true;
         return false;
     }
@@ -600,15 +600,15 @@ bool IsValidModForVehicle(uint32 modelId, CVehicle *pVehicle)
 
 static void BuyCarMod(uint32 modelId)
 {
-    CVehicle *pVehicle = FindPlayerVehicle();
-    CVehicleModelInfo *pVehicleModelInfo = (CVehicleModelInfo *)CModelInfo::GetModelInfo(pVehicle->GetModelIndex());
-    CAtomicModelInfo *pModelInfo = (CAtomicModelInfo *)CModelInfo::GetModelInfo(modelId);
+    CVehicle* pVehicle = FindPlayerVehicle();
+    CVehicleModelInfo* pVehicleModelInfo = (CVehicleModelInfo*)CModelInfo::GetModelInfo(pVehicle->GetModelIndex());
+    CAtomicModelInfo* pModelInfo = (CAtomicModelInfo*)CModelInfo::GetModelInfo(modelId);
 
     pVehicle->AddVehicleUpgrade(modelId);
 
     if (pVehicle->GetBaseVehicleType() == VEHICLE_TYPE_CAR)
     {
-        CAutomobile *pCar = (CAutomobile *)pVehicle;
+        CAutomobile* pCar = (CAutomobile*)pVehicle;
         int32 comp;
 
         if (pModelInfo->GetIsReplacementUpgrade())
@@ -618,24 +618,24 @@ static void BuyCarMod(uint32 modelId)
 
         switch (comp)
         {
-        case CAR_WHEEL_RF:
-            pCar->FixTyre(FRONT_LEFT_WHEEL);
-            pCar->FixTyre(FRONT_RIGHT_WHEEL);
-            pCar->FixTyre(REAR_LEFT_WHEEL);
-            pCar->FixTyre(REAR_RIGHT_WHEEL);
-            break;
-        case CAR_BUMPFRONT:
-            pCar->FixPanel(CAR_BUMPFRONT, FRONT_BUMPER);
-            break;
-        case CAR_BUMPREAR:
-            pCar->FixPanel(CAR_BUMPREAR, REAR_BUMPER);
-            break;
-        case CAR_BONNET:
-            pCar->FixDoor(CAR_BONNET, BONNET);
-            break;
-        case CAR_BOOT:
-            pCar->FixDoor(CAR_BOOT, BOOT);
-            break;
+            case CAR_WHEEL_RF:
+                pCar->FixTyre(FRONT_LEFT_WHEEL);
+                pCar->FixTyre(FRONT_RIGHT_WHEEL);
+                pCar->FixTyre(REAR_LEFT_WHEEL);
+                pCar->FixTyre(REAR_RIGHT_WHEEL);
+                break;
+            case CAR_BUMPFRONT:
+                pCar->FixPanel(CAR_BUMPFRONT, FRONT_BUMPER);
+                break;
+            case CAR_BUMPREAR:
+                pCar->FixPanel(CAR_BUMPREAR, REAR_BUMPER);
+                break;
+            case CAR_BONNET:
+                pCar->FixDoor(CAR_BONNET, BONNET);
+                break;
+            case CAR_BOOT:
+                pCar->FixDoor(CAR_BOOT, BOOT);
+                break;
         }
     }
 }
@@ -644,7 +644,7 @@ void CShopping::Buy(uint32 key, int32 extraInfo)
 {
     int32 index = FindItem(key);
     int32 keyIndex = GetItemIndex(ms_prices[index].key);
-    CPlayerPed *pPlayer = CWorld::Players[CWorld::PlayerInFocus].pPed;
+    CPlayerPed* pPlayer = CWorld::Players[CWorld::PlayerInFocus].pPed;
     int32 level;
 
     int32 price = GetPrice(key);
@@ -654,38 +654,38 @@ void CShopping::Buy(uint32 key, int32 extraInfo)
 
     switch (ms_priceSectionLoaded)
     {
-    case CarModsPrices:
-        BuyCarMod(key);
-        break;
-    case CarPaintJobPrices:
-        break;
-    case GiftsPrices:
-        pPlayer->GiveWeapon(WEAPONTYPE_FLOWERS, 0, false);
-        break;
-    case FoodPrices:
-        break;
-    case WeaponsPrices:
-        if (key == WEAPONTYPE_ARMOUR)
-        {
-            pPlayer->m_nArmour = CWorld::Players[CWorld::PlayerInFocus].MaxArmour;
-        }
-        else
-        {
-            pPlayer->GiveWeapon((eWeaponType)key, ms_prices[index].weapon.ammo, false);
-            pPlayer->SetCurrentWeapon(pPlayer->GetWeaponSlot((eWeaponType)key));
-        }
-        break;
+        case CarModsPrices:
+            BuyCarMod(key);
+            break;
+        case CarPaintJobPrices:
+            break;
+        case GiftsPrices:
+            pPlayer->GiveWeapon(WEAPONTYPE_FLOWERS, 0, false);
+            break;
+        case FoodPrices:
+            break;
+        case WeaponsPrices:
+            if (key == WEAPONTYPE_ARMOUR)
+            {
+                pPlayer->m_nArmour = CWorld::Players[CWorld::PlayerInFocus].MaxArmour;
+            }
+            else
+            {
+                pPlayer->GiveWeapon((eWeaponType)key, ms_prices[index].weapon.ammo, false);
+                pPlayer->SetCurrentWeapon(pPlayer->GetWeaponSlot((eWeaponType)key));
+            }
+            break;
     }
 }
 
-void CShopping::SetCurrentProperty(CMultiBuilding *pProperty)
+void CShopping::SetCurrentProperty(CMultiBuilding* pProperty)
 {
     gpCurrentProperty = pProperty;
 }
 
 void CShopping::StoreVehicleMods()
 {
-    CVehicle *pVehicle = FindPlayerVehicle();
+    CVehicle* pVehicle = FindPlayerVehicle();
     int32 i;
 
     for (i = 0; i < 15; i++)
@@ -693,39 +693,39 @@ void CShopping::StoreVehicleMods()
 
     if (pVehicle->GetBaseVehicleType() == VEHICLE_TYPE_CAR)
     {
-        CAutomobile *pCar = (CAutomobile *)pVehicle;
+        CAutomobile* pCar = (CAutomobile*)pVehicle;
 
         for (i = 0; i < MAX_CAR_NODES; i++)
         {
             switch (i)
             {
-            case CAR_WHEEL_LF:
-                gComponentDamageState[i] = pCar->Damage.GetWheelStatus(FRONT_LEFT_WHEEL);
-                break;
-            case CAR_WHEEL_LR:
-                gComponentDamageState[i] = pCar->Damage.GetWheelStatus(REAR_LEFT_WHEEL);
-                break;
-            case CAR_WHEEL_RF:
-                gComponentDamageState[i] = pCar->Damage.GetWheelStatus(FRONT_RIGHT_WHEEL);
-                break;
-            case CAR_WHEEL_RR:
-                gComponentDamageState[i] = pCar->Damage.GetWheelStatus(REAR_RIGHT_WHEEL);
-                break;
-            case CAR_BUMPFRONT:
-                gComponentDamageState[i] = pCar->Damage.GetPanelStatus(FRONT_BUMPER);
-                break;
-            case CAR_BUMPREAR:
-                gComponentDamageState[i] = pCar->Damage.GetPanelStatus(REAR_BUMPER);
-                break;
-            case CAR_BONNET:
-                gComponentDamageState[i] = pCar->Damage.GetDoorStatus(BONNET);
-                break;
-            case CAR_BOOT:
-                gComponentDamageState[i] = pCar->Damage.GetDoorStatus(BOOT);
-                break;
-            default:
-                gComponentDamageState[i] = 0;
-                break;
+                case CAR_WHEEL_LF:
+                    gComponentDamageState[i] = pCar->Damage.GetWheelStatus(FRONT_LEFT_WHEEL);
+                    break;
+                case CAR_WHEEL_LR:
+                    gComponentDamageState[i] = pCar->Damage.GetWheelStatus(REAR_LEFT_WHEEL);
+                    break;
+                case CAR_WHEEL_RF:
+                    gComponentDamageState[i] = pCar->Damage.GetWheelStatus(FRONT_RIGHT_WHEEL);
+                    break;
+                case CAR_WHEEL_RR:
+                    gComponentDamageState[i] = pCar->Damage.GetWheelStatus(REAR_RIGHT_WHEEL);
+                    break;
+                case CAR_BUMPFRONT:
+                    gComponentDamageState[i] = pCar->Damage.GetPanelStatus(FRONT_BUMPER);
+                    break;
+                case CAR_BUMPREAR:
+                    gComponentDamageState[i] = pCar->Damage.GetPanelStatus(REAR_BUMPER);
+                    break;
+                case CAR_BONNET:
+                    gComponentDamageState[i] = pCar->Damage.GetDoorStatus(BONNET);
+                    break;
+                case CAR_BOOT:
+                    gComponentDamageState[i] = pCar->Damage.GetDoorStatus(BOOT);
+                    break;
+                default:
+                    gComponentDamageState[i] = 0;
+                    break;
             }
         }
     }
@@ -733,7 +733,7 @@ void CShopping::StoreVehicleMods()
 
 void CShopping::RestoreVehicleMods()
 {
-    CVehicle *pVehicle = FindPlayerVehicle();
+    CVehicle* pVehicle = FindPlayerVehicle();
     int32 i;
 
     for (i = 0; i < 15; i++)
@@ -743,8 +743,7 @@ void CShopping::RestoreVehicleMods()
 
         pVehicle->m_upgrades[i] = gStoredVehicleMods[i];
         if (gStoredVehicleMods[i] != -1)
-            CStreaming::RequestVehicleUpgrade(gStoredVehicleMods[i],
-                                              STRFLAG_FORCE_LOAD | STRFLAG_DONTDELETE);
+            CStreaming::RequestVehicleUpgrade(gStoredVehicleMods[i], STRFLAG_FORCE_LOAD | STRFLAG_DONTDELETE);
     }
 
     CStreaming::LoadAllRequestedModels(false);
@@ -759,56 +758,56 @@ void CShopping::RestoreVehicleMods()
 
     if (pVehicle->GetBaseVehicleType() == VEHICLE_TYPE_CAR)
     {
-        CAutomobile *pCar = (CAutomobile *)pVehicle;
+        CAutomobile* pCar = (CAutomobile*)pVehicle;
 
         for (int32 i = 0; i < MAX_CAR_NODES; i++)
         {
             switch (i)
             {
-            case CAR_WHEEL_LF:
-                if (gComponentDamageState[i] > 0)
-                    pCar->Damage.SetWheelStatus(FRONT_LEFT_WHEEL, gComponentDamageState[i]);
-                break;
-            case CAR_WHEEL_LR:
-                if (gComponentDamageState[i] > 0)
-                    pCar->Damage.SetWheelStatus(REAR_LEFT_WHEEL, gComponentDamageState[i]);
-                break;
-            case CAR_WHEEL_RF:
-                if (gComponentDamageState[i] > 0)
-                    pCar->Damage.SetWheelStatus(FRONT_RIGHT_WHEEL, gComponentDamageState[i]);
-                break;
-            case CAR_WHEEL_RR:
-                if (gComponentDamageState[i] > 0)
-                    pCar->Damage.SetWheelStatus(REAR_RIGHT_WHEEL, gComponentDamageState[i]);
-                break;
-            case CAR_BUMPFRONT:
-                if (gComponentDamageState[i] > 0)
-                {
-                    pCar->Damage.SetPanelStatus(FRONT_BUMPER, gComponentDamageState[i]);
-                    pCar->SetPanelDamage(FRONT_BUMPER, true);
-                }
-                break;
-            case CAR_BUMPREAR:
-                if (gComponentDamageState[i] > 0)
-                {
-                    pCar->Damage.SetPanelStatus(REAR_BUMPER, gComponentDamageState[i]);
-                    pCar->SetPanelDamage(REAR_BUMPER, true);
-                }
-                break;
-            case CAR_BONNET:
-                if (gComponentDamageState[i] > 0)
-                {
-                    pCar->Damage.SetDoorStatus(BONNET, gComponentDamageState[i]);
-                    pCar->SetDoorDamage(BONNET, true);
-                }
-                break;
-            case CAR_BOOT:
-                if (gComponentDamageState[i] > 0)
-                {
-                    pCar->Damage.SetDoorStatus(BOOT, gComponentDamageState[i]);
-                    pCar->SetDoorDamage(BOOT, true);
-                }
-                break;
+                case CAR_WHEEL_LF:
+                    if (gComponentDamageState[i] > 0)
+                        pCar->Damage.SetWheelStatus(FRONT_LEFT_WHEEL, gComponentDamageState[i]);
+                    break;
+                case CAR_WHEEL_LR:
+                    if (gComponentDamageState[i] > 0)
+                        pCar->Damage.SetWheelStatus(REAR_LEFT_WHEEL, gComponentDamageState[i]);
+                    break;
+                case CAR_WHEEL_RF:
+                    if (gComponentDamageState[i] > 0)
+                        pCar->Damage.SetWheelStatus(FRONT_RIGHT_WHEEL, gComponentDamageState[i]);
+                    break;
+                case CAR_WHEEL_RR:
+                    if (gComponentDamageState[i] > 0)
+                        pCar->Damage.SetWheelStatus(REAR_RIGHT_WHEEL, gComponentDamageState[i]);
+                    break;
+                case CAR_BUMPFRONT:
+                    if (gComponentDamageState[i] > 0)
+                    {
+                        pCar->Damage.SetPanelStatus(FRONT_BUMPER, gComponentDamageState[i]);
+                        pCar->SetPanelDamage(FRONT_BUMPER, true);
+                    }
+                    break;
+                case CAR_BUMPREAR:
+                    if (gComponentDamageState[i] > 0)
+                    {
+                        pCar->Damage.SetPanelStatus(REAR_BUMPER, gComponentDamageState[i]);
+                        pCar->SetPanelDamage(REAR_BUMPER, true);
+                    }
+                    break;
+                case CAR_BONNET:
+                    if (gComponentDamageState[i] > 0)
+                    {
+                        pCar->Damage.SetDoorStatus(BONNET, gComponentDamageState[i]);
+                        pCar->SetDoorDamage(BONNET, true);
+                    }
+                    break;
+                case CAR_BOOT:
+                    if (gComponentDamageState[i] > 0)
+                    {
+                        pCar->Damage.SetDoorStatus(BOOT, gComponentDamageState[i]);
+                        pCar->SetDoorDamage(BOOT, true);
+                    }
+                    break;
             }
         }
     }

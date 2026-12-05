@@ -1,7 +1,7 @@
 #pragma once
 
-#include "dma.h"
 #include "../Maths/Vector2D.h"
+#include "dma.h"
 
 class CRange2D
 {

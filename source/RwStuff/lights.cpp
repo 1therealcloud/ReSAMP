@@ -1,5 +1,6 @@
 #include "lights.h"
 
+#include "../Core/Camera.h"
 #include "../Core/Game.h"
 #include "../Core/TimeCycle.h"
 #include "../Core/Timer.h"
@@ -8,13 +9,12 @@
 #include "../Renderer/Coronas.h"
 #include "../Renderer/PostEffects.h"
 #include "../Renderer/weather.h"
-#include "../Core/Camera.h"
 #include "../Vehicles/handlingMgr.h"
 
 int32 NumExtraDirLightsInWorld;
-RpLight *pExtraDirectionals[6];
-RpLight *pDirect;
-RpLight *pAmbient;
+RpLight* pExtraDirectionals[6];
+RpLight* pDirect;
+RpLight* pAmbient;
 RwBool Lighting;
 RwRGBAReal AmbientLightColourForFrame;
 RwRGBAReal AmbientLightColourForFrame_PedsCarsAndObjects;
@@ -24,7 +24,7 @@ RwRGBAReal FullLight = {1.0f, 1.0f, 1.0f, 1.0f};
 static RwRGBAReal AmbientLightColour;
 static RwRGBAReal DirectionalLightColour;
 
-void SetLightsWithTimeOfDayColour(RpWorld *world)
+void SetLightsWithTimeOfDayColour(RpWorld* world)
 {
     RwMatrix Matrix;
     CVector OtherVec1, OtherVec2;
@@ -35,18 +35,14 @@ void SetLightsWithTimeOfDayColour(RpWorld *world)
         AmbientLightColourForFrame.green = CMaths::MultNorm(CTimeCycle::GetAmbientGreen(), CCoronas::LightsMult);
         AmbientLightColourForFrame.blue = CMaths::MultNorm(CTimeCycle::GetAmbientBlue(), CCoronas::LightsMult);
 
-        AmbientLightColourForFrame_PedsCarsAndObjects.red =
-            CMaths::MultNorm(CTimeCycle::GetAmbientRed_Obj(), CCoronas::LightsMult);
-        AmbientLightColourForFrame_PedsCarsAndObjects.green =
-            CMaths::MultNorm(CTimeCycle::GetAmbientGreen_Obj(), CCoronas::LightsMult);
-        AmbientLightColourForFrame_PedsCarsAndObjects.blue =
-            CMaths::MultNorm(CTimeCycle::GetAmbientBlue_Obj(), CCoronas::LightsMult);
+        AmbientLightColourForFrame_PedsCarsAndObjects.red = CMaths::MultNorm(CTimeCycle::GetAmbientRed_Obj(), CCoronas::LightsMult);
+        AmbientLightColourForFrame_PedsCarsAndObjects.green = CMaths::MultNorm(CTimeCycle::GetAmbientGreen_Obj(), CCoronas::LightsMult);
+        AmbientLightColourForFrame_PedsCarsAndObjects.blue = CMaths::MultNorm(CTimeCycle::GetAmbientBlue_Obj(), CCoronas::LightsMult);
 
         if (CWeather::LightningFlash)
         {
             AmbientLightColourForFrame.red = AmbientLightColourForFrame.green = AmbientLightColourForFrame.blue = 1.0f;
-            AmbientLightColourForFrame_PedsCarsAndObjects.red = AmbientLightColourForFrame_PedsCarsAndObjects.green =
-                AmbientLightColourForFrame_PedsCarsAndObjects.blue = 1.0f;
+            AmbientLightColourForFrame_PedsCarsAndObjects.red = AmbientLightColourForFrame_PedsCarsAndObjects.green = AmbientLightColourForFrame_PedsCarsAndObjects.blue = 1.0f;
         }
 
         RpLightSetColor(pAmbient, &AmbientLightColourForFrame);
@@ -54,12 +50,9 @@ void SetLightsWithTimeOfDayColour(RpWorld *world)
 
     if (pDirect)
     {
-        DirectionalLightColourForFrame.red =
-            CMaths::MultNorm(CTimeCycle::GetDirectionalRed(), CCoronas::LightsMult);
-        DirectionalLightColourForFrame.green =
-            CMaths::MultNorm(CTimeCycle::GetDirectionalGreen(), CCoronas::LightsMult);
-        DirectionalLightColourForFrame.blue =
-            CMaths::MultNorm(CTimeCycle::GetDirectionalBlue(), CCoronas::LightsMult);
+        DirectionalLightColourForFrame.red = CMaths::MultNorm(CTimeCycle::GetDirectionalRed(), CCoronas::LightsMult);
+        DirectionalLightColourForFrame.green = CMaths::MultNorm(CTimeCycle::GetDirectionalGreen(), CCoronas::LightsMult);
+        DirectionalLightColourForFrame.blue = CMaths::MultNorm(CTimeCycle::GetDirectionalBlue(), CCoronas::LightsMult);
 
         RpLightSetColor(pDirect, &DirectionalLightColourForFrame);
 
@@ -83,11 +76,9 @@ void SetLightsWithTimeOfDayColour(RpWorld *world)
     }
 }
 
-void LightsEnable(RwBool enable)
-{
-}
+void LightsEnable(RwBool enable) {}
 
-RpWorld *LightsDestroy(RpWorld *world)
+RpWorld* LightsDestroy(RpWorld* world)
 {
     Int16 ExtraDirNum;
 
@@ -123,7 +114,7 @@ RpWorld *LightsDestroy(RpWorld *world)
     return world;
 }
 
-void WorldReplaceNormalLightsWithScorched(RpWorld *world, float Darkness)
+void WorldReplaceNormalLightsWithScorched(RpWorld* world, float Darkness)
 {
     RwRGBAReal color;
 
@@ -134,7 +125,7 @@ void WorldReplaceNormalLightsWithScorched(RpWorld *world, float Darkness)
     RpLightSetFlags(pDirect, 0);
 }
 
-void WorldReplaceScorchedLightsWithNormal(RpWorld *world)
+void WorldReplaceScorchedLightsWithNormal(RpWorld* world)
 {
     RpLightSetColor(pAmbient, &AmbientLightColourForFrame);
     RpLightSetFlags(pDirect, rpLIGHTLIGHTATOMICS);
@@ -142,12 +133,12 @@ void WorldReplaceScorchedLightsWithNormal(RpWorld *world)
 
 float LightStrengths[6];
 
-void AddAnExtraDirectionalLight(RpWorld *world, float DirX, float DirY, float DirZ, float R, float G, float B)
+void AddAnExtraDirectionalLight(RpWorld* world, float DirX, float DirY, float DirZ, float R, float G, float B)
 {
     RwRGBAReal color;
     CVector OtherVec1, OtherVec2;
-    RwFrame *pFrame;
-    RwMatrix *pMatrix;
+    RwFrame* pFrame;
+    RwMatrix* pMatrix;
     float OurStrength, LowestStrength;
     Int32 SlotToBeAdded;
     Int32 C;
@@ -204,7 +195,7 @@ void AddAnExtraDirectionalLight(RpWorld *world, float DirX, float DirY, float Di
     }
 }
 
-void RemoveExtraDirectionalLights(RpWorld *world)
+void RemoveExtraDirectionalLights(RpWorld* world)
 {
     Int32 C;
 
@@ -320,12 +311,12 @@ void SetAmbientColours()
     RpLightSetColor(pAmbient, &AmbientLightColourForFrame);
 }
 
-void SetAmbientColours(RwRGBAReal *pRgba)
+void SetAmbientColours(RwRGBAReal* pRgba)
 {
     RpLightSetColor(pAmbient, pRgba);
 }
 
-void SetDirectionalColours(RwRGBAReal *pRgba)
+void SetDirectionalColours(RwRGBAReal* pRgba)
 {
     RpLightSetColor(pDirect, pRgba);
 }

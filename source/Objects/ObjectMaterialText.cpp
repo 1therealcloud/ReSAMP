@@ -1,22 +1,19 @@
 #include "ObjectMaterialText.h"
+
 #include "../GUI/DXUT/fontrender.h"
 
 #include <string.h>
 
-CObjectMaterialText *pObjectMaterialText;
+CObjectMaterialText* pObjectMaterialText;
 
-CObjectMaterialText::CObjectMaterialText()
-{
-}
+CObjectMaterialText::CObjectMaterialText() {}
 
-CObjectMaterialText::~CObjectMaterialText()
-{
-}
+CObjectMaterialText::~CObjectMaterialText() {}
 
-void CObjectMaterialText::GetMaterialSize(BYTE materialSize, int *width, int *height)
+void CObjectMaterialText::GetMaterialSize(BYTE materialSize, int* width, int* height)
 {
-    static const int sizes[14][2] = {{32, 32},   {64, 32},   {64, 64},   {128, 32},  {128, 64},  {128, 128}, {256, 32},
-                                     {256, 64},  {256, 128}, {256, 256}, {512, 64},  {512, 128}, {512, 256}, {512, 512}};
+    static const int sizes[14][2] = {{32, 32},  {64, 32},   {64, 64},   {128, 32}, {128, 64},  {128, 128}, {256, 32},
+                                     {256, 64}, {256, 128}, {256, 256}, {512, 64}, {512, 128}, {512, 256}, {512, 512}};
     int index = materialSize / 10 - 1;
     if (index < 0 || index > 13)
         index = 7;
@@ -24,8 +21,7 @@ void CObjectMaterialText::GetMaterialSize(BYTE materialSize, int *width, int *he
     *height = sizes[index][1];
 }
 
-RwTexture *CObjectMaterialText::Create(const char *text, const char *fontFace, BYTE fontSize, BYTE materialSize,
-                                       DWORD fontColor, DWORD backgroundColor, BYTE bold, BYTE align)
+RwTexture* CObjectMaterialText::Create(const char* text, const char* fontFace, BYTE fontSize, BYTE materialSize, DWORD fontColor, DWORD backgroundColor, BYTE bold, BYTE align)
 {
     int width, height;
     GetMaterialSize(materialSize, &width, &height);
@@ -40,17 +36,16 @@ RwTexture *CObjectMaterialText::Create(const char *text, const char *fontFace, B
     bmi.bmiHeader.biHeight = -height;
     bmi.bmiHeader.biPlanes = 1;
     bmi.bmiHeader.biBitCount = 32;
-    DWORD *bits = nullptr;
-    HBITMAP bitmap = CreateDIBSection(dc, &bmi, DIB_RGB_COLORS, (void **)&bits, nullptr, 0);
+    DWORD* bits = nullptr;
+    HBITMAP bitmap = CreateDIBSection(dc, &bmi, DIB_RGB_COLORS, (void**)&bits, nullptr, 0);
     if (!bitmap)
     {
         DeleteDC(dc);
         return nullptr;
     }
     HGDIOBJ oldBitmap = SelectObject(dc, bitmap);
-    HFONT font = CreateFontA(fontSize, 0, 0, 0, bold ? FW_BOLD : FW_NORMAL, FALSE, FALSE, FALSE, DEFAULT_CHARSET,
-                             OUT_DEFAULT_PRECIS, CLIP_DEFAULT_PRECIS, ANTIALIASED_QUALITY, DEFAULT_PITCH,
-                             fontFace && *fontFace ? fontFace : "Arial");
+    HFONT font = CreateFontA(fontSize, 0, 0, 0, bold ? FW_BOLD : FW_NORMAL, FALSE, FALSE, FALSE, DEFAULT_CHARSET, OUT_DEFAULT_PRECIS, CLIP_DEFAULT_PRECIS, ANTIALIASED_QUALITY,
+                             DEFAULT_PITCH, fontFace && *fontFace ? fontFace : "Arial");
     HGDIOBJ oldFont = SelectObject(dc, font);
 
     // white coverage mask, coloured while copying into the raster
@@ -73,19 +68,19 @@ RwTexture *CObjectMaterialText::Create(const char *text, const char *fontFace, B
     DrawTextA(dc, plain, -1, &rect, format & ~DT_VCENTER);
     GdiFlush();
 
-    RwTexture *texture = nullptr;
-    RwRaster *raster = RwRasterCreate(width, height, 32, rwRASTERTYPETEXTURE | rwRASTERFORMAT8888);
+    RwTexture* texture = nullptr;
+    RwRaster* raster = RwRasterCreate(width, height, 32, rwRASTERTYPETEXTURE | rwRASTERFORMAT8888);
     if (raster)
     {
-        RwUInt8 *pixels = RwRasterLock(raster, 0, rwRASTERLOCKWRITE);
+        RwUInt8* pixels = RwRasterLock(raster, 0, rwRASTERLOCKWRITE);
         if (pixels)
         {
             int stride = RwRasterGetStride(raster);
             float fa = (fontColor >> 24) / 255.0f;
             for (int y = 0; y < height; y++)
             {
-                DWORD *dst = (DWORD *)(pixels + y * stride);
-                const DWORD *src = bits + y * width;
+                DWORD* dst = (DWORD*)(pixels + y * stride);
+                const DWORD* src = bits + y * width;
                 for (int x = 0; x < width; x++)
                 {
                     // blend the text over the background colour

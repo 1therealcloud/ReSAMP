@@ -1,7 +1,7 @@
 #pragma once
 
-#include "dma.h"
 #include "../Templates/Pool.h"
+#include "dma.h"
 
 class CBuilding;
 class CColModel;
@@ -45,27 +45,27 @@ class CVehicle;
 #define NUM_PATROLROUTES 32
 #define NUM_NODEROUTES 64
 #define NUM_TASKALLOCATORS 16
-#define NUM_PEDINTELLIGENCES NUM_PEDS 
+#define NUM_PEDINTELLIGENCES NUM_PEDS
 #define NUM_PEDATTRACTORS 240
 
 // The slots sized by hand, in bytes: each is its pool's largest class's size (Pools.cpp checks them under GTA_PORT).
 // Real names unknown: libGTASA's DWARF has only the char arrays
 #if !defined(__aarch64__) && !defined(_WIN64) && !defined(__LP64__)
-#define TASK_POOL_SLOT_SIZE 128  // real name unknown
-#define EVENT_POOL_SLOT_SIZE 68  // real name unknown
+#define TASK_POOL_SLOT_SIZE 128 // real name unknown
+#define EVENT_POOL_SLOT_SIZE 68 // real name unknown
 #else
-#define TASK_POOL_SLOT_SIZE 168  // real name unknown
-#define EVENT_POOL_SLOT_SIZE 88  // real name unknown
+#define TASK_POOL_SLOT_SIZE 168 // real name unknown
+#define EVENT_POOL_SLOT_SIZE 88 // real name unknown
 #endif
 #if !defined(_WIN64) && !defined(__LP64__)
-#define PEDATTRACTOR_POOL_SLOT_SIZE 196  // real name unknown
+#define PEDATTRACTOR_POOL_SLOT_SIZE 196 // real name unknown
 #else
 // the 64-bit port's (#4421): CPedScriptedAttractor and CPedTriggerScriptAttractor, the largest, are 256 bytes on x86-64
 // (Android has 236 on both its builds, for its own CPedAttractor)
-#define PEDATTRACTOR_POOL_SLOT_SIZE 256  // real name unknown
+#define PEDATTRACTOR_POOL_SLOT_SIZE 256 // real name unknown
 #endif
 // the 64-bit port's vehicle slot (#4421): CPlane's size on x86-64
-#define VEHICLE_POOL_SLOT_SIZE_64 3136  // real name unknown
+#define VEHICLE_POOL_SLOT_SIZE_64 3136 // real name unknown
 
 typedef class CPool<CPtrNodeSingleLink, CPtrNodeSingleLink> CPtrNodeSingleLinkPool;
 
@@ -116,23 +116,23 @@ typedef class CPool<CPedAttractor, char[PEDATTRACTOR_POOL_SLOT_SIZE]> CPedAttrac
 class CPools
 {
 public:
-    static CPtrNodeSingleLinkPool *ms_pPtrNodeSingleLinkPool;
-    static CPtrNodeDoubleLinkPool *ms_pPtrNodeDoubleLinkPool;
-    static CEntryInfoNodePool *ms_pEntryInfoNodePool;
-    static CPedPool *ms_pPedPool;
-    static CVehiclePool *ms_pVehiclePool;
-    static CBuildingPool *ms_pBuildingPool;
-    static CObjectPool *ms_pObjectPool;
-    static CDummyPool *ms_pDummyPool;
-    static CColModelPool *ms_pColModelPool;
-    static CTaskPool *ms_pTaskPool;
-    static CEventPool *ms_pEventPool;
-    static CPointRoutePool *ms_pPointRoutePool;
-    static CPatrolRoutePool *ms_pPatrolRoutePool;
-    static CNodeRoutePool *ms_pNodeRoutePool;
-    static CTaskAllocatorPool *ms_pTaskAllocatorPool;
-    static CPedIntelligencePool *ms_pPedIntelligencePool;
-    static CPedAttractorPool *ms_pPedAttractorPool;
+    static CPtrNodeSingleLinkPool* ms_pPtrNodeSingleLinkPool;
+    static CPtrNodeDoubleLinkPool* ms_pPtrNodeDoubleLinkPool;
+    static CEntryInfoNodePool* ms_pEntryInfoNodePool;
+    static CPedPool* ms_pPedPool;
+    static CVehiclePool* ms_pVehiclePool;
+    static CBuildingPool* ms_pBuildingPool;
+    static CObjectPool* ms_pObjectPool;
+    static CDummyPool* ms_pDummyPool;
+    static CColModelPool* ms_pColModelPool;
+    static CTaskPool* ms_pTaskPool;
+    static CEventPool* ms_pEventPool;
+    static CPointRoutePool* ms_pPointRoutePool;
+    static CPatrolRoutePool* ms_pPatrolRoutePool;
+    static CNodeRoutePool* ms_pNodeRoutePool;
+    static CTaskAllocatorPool* ms_pTaskAllocatorPool;
+    static CPedIntelligencePool* ms_pPedIntelligencePool;
+    static CPedAttractorPool* ms_pPedAttractorPool;
     // PC saves only the ped and object pools here, and stops if the peds fail. Inline: the original has their copies
     static bool Save()
     {
@@ -159,27 +159,78 @@ public:
     static void Initialise();
     static void ShutDown();
     static void CheckPoolsEmpty();
-    static CPtrNodeSingleLinkPool &GetPtrNodeSingleLinkPool() { return *ms_pPtrNodeSingleLinkPool; }
-    static CPtrNodeDoubleLinkPool &GetPtrNodeDoubleLinkPool() { return *ms_pPtrNodeDoubleLinkPool; }
-    static CEntryInfoNodePool &GetEntryInfoNodePool() { return *ms_pEntryInfoNodePool; }
-    static CPedPool &GetPedPool() { return *ms_pPedPool; }
-    static CVehiclePool &GetVehiclePool() { return *ms_pVehiclePool; }
-    static CBuildingPool &GetBuildingPool() { return *ms_pBuildingPool; }
-    static CObjectPool &GetObjectPool() { return *ms_pObjectPool; }
-    static CDummyPool &GetDummyPool() { return *ms_pDummyPool; }
-    static CColModelPool &GetColModelPool() { return *ms_pColModelPool; }
-    static CTaskPool &GetTaskPool() { return *ms_pTaskPool; }
-    static CEventPool &GetEventPool() { return *ms_pEventPool; }
-    static CPointRoutePool &GetPointRoutePool() { return *ms_pPointRoutePool; }
-    static CPatrolRoutePool &GetPatrolRoutePool() { return *ms_pPatrolRoutePool; }
-    static CNodeRoutePool &GetNodeRoutePool() { return *ms_pNodeRoutePool; }
-    static CTaskAllocatorPool &GetTaskAllocatorPool() { return *ms_pTaskAllocatorPool; }
-    static CPedIntelligencePool &GetPedIntelligencePool() { return *ms_pPedIntelligencePool; }
-    static CPedAttractorPool &GetPedAttractorPool() { return *ms_pPedAttractorPool; }
-    static int32 GetPedRef(CPed *pPed);
-    static CPed *GetPed(int32 nRef);
-    static int32 GetVehicleRef(CVehicle *pVehicle);
-    static CVehicle *GetVehicle(int32 nRef);
-    static int32 GetObjectRef(CObject *pObject);
-    static CObject *GetObject(int32 nRef);
+    static CPtrNodeSingleLinkPool& GetPtrNodeSingleLinkPool()
+    {
+        return *ms_pPtrNodeSingleLinkPool;
+    }
+    static CPtrNodeDoubleLinkPool& GetPtrNodeDoubleLinkPool()
+    {
+        return *ms_pPtrNodeDoubleLinkPool;
+    }
+    static CEntryInfoNodePool& GetEntryInfoNodePool()
+    {
+        return *ms_pEntryInfoNodePool;
+    }
+    static CPedPool& GetPedPool()
+    {
+        return *ms_pPedPool;
+    }
+    static CVehiclePool& GetVehiclePool()
+    {
+        return *ms_pVehiclePool;
+    }
+    static CBuildingPool& GetBuildingPool()
+    {
+        return *ms_pBuildingPool;
+    }
+    static CObjectPool& GetObjectPool()
+    {
+        return *ms_pObjectPool;
+    }
+    static CDummyPool& GetDummyPool()
+    {
+        return *ms_pDummyPool;
+    }
+    static CColModelPool& GetColModelPool()
+    {
+        return *ms_pColModelPool;
+    }
+    static CTaskPool& GetTaskPool()
+    {
+        return *ms_pTaskPool;
+    }
+    static CEventPool& GetEventPool()
+    {
+        return *ms_pEventPool;
+    }
+    static CPointRoutePool& GetPointRoutePool()
+    {
+        return *ms_pPointRoutePool;
+    }
+    static CPatrolRoutePool& GetPatrolRoutePool()
+    {
+        return *ms_pPatrolRoutePool;
+    }
+    static CNodeRoutePool& GetNodeRoutePool()
+    {
+        return *ms_pNodeRoutePool;
+    }
+    static CTaskAllocatorPool& GetTaskAllocatorPool()
+    {
+        return *ms_pTaskAllocatorPool;
+    }
+    static CPedIntelligencePool& GetPedIntelligencePool()
+    {
+        return *ms_pPedIntelligencePool;
+    }
+    static CPedAttractorPool& GetPedAttractorPool()
+    {
+        return *ms_pPedAttractorPool;
+    }
+    static int32 GetPedRef(CPed* pPed);
+    static CPed* GetPed(int32 nRef);
+    static int32 GetVehicleRef(CVehicle* pVehicle);
+    static CVehicle* GetVehicle(int32 nRef);
+    static int32 GetObjectRef(CObject* pObject);
+    static CObject* GetObject(int32 nRef);
 };

@@ -1,17 +1,18 @@
 #include "user.h"
-#include <stddef.h>
 
+#include "../Control/entryexits.h"
+#include "../FrontEnd/hud.h"
+#include "../ModelInfo/ModelInfo.h"
+#include "../ModelInfo/VehicleModelInfo.h"
+#include "../Peds/PlayerPed.h"
+#include "../Text/text.h"
+#include "../Vehicles/Vehicle.h"
 #include "Game.h"
 #include "World.h"
 #include "player.h"
 #include "zones.h"
-#include "../Control/entryexits.h"
-#include "../Peds/PlayerPed.h"
-#include "../Vehicles/Vehicle.h"
-#include "../ModelInfo/ModelInfo.h"
-#include "../ModelInfo/VehicleModelInfo.h"
-#include "../FrontEnd/hud.h"
-#include "../Text/text.h"
+
+#include <stddef.h>
 
 // Android's definitions. CPlaceName's and CCurrentVehicle's constructors, defined below, only store zeros, and cl gives
 // them no dynamic initialiser: the .CRT$XCU has only the six header constants', as the original's does (8a4bb8)
@@ -24,13 +25,13 @@ void CPlaceName::Init()
     Timer = 0;
 }
 
-GxtChar *CPlaceName::GetForMap(float x, float y)
+GxtChar* CPlaceName::GetForMap(float x, float y)
 {
     CVector PlayerPos;
 
     // libGTASA's DWARF has pPlayerPed in a block of its own (48), PlayerPos at function level
     {
-        CPed *pPlayerPed = CWorld::Players[CWorld::PlayerInFocus].pPed;
+        CPed* pPlayerPed = CWorld::Players[CWorld::PlayerInFocus].pPed;
 
         if (pPlayerPed->m_nPedFlags.bInVehicle)
             PlayerPos = pPlayerPed->m_pMyVehicle->GetPosition();
@@ -42,7 +43,7 @@ GxtChar *CPlaceName::GetForMap(float x, float y)
     }
 
     CVector CursorPos(x, y, PlayerPos.z);
-    CZone *CurrNavZone = CTheZones::FindSmallestZoneForPosition(&CursorPos, false);
+    CZone* CurrNavZone = CTheZones::FindSmallestZoneForPosition(&CursorPos, false);
     return CurrNavZone->GetTranslatedName();
 }
 
@@ -56,10 +57,10 @@ void CPlaceName::ProcessAfterFrontEndShutDown()
 void CPlaceName::Display()
 {
     // the original's bug: with no zone this passes an uninitialised pointer on, which Android fixed
-    GxtChar *DisplayName;
+    GxtChar* DisplayName;
     if (pNavZone)
         DisplayName = pNavZone->GetTranslatedName();
-    CHud::SetZoneName((char *)DisplayName, false);
+    CHud::SetZoneName((char*)DisplayName, false);
 }
 
 void CCurrentVehicle::Init()
@@ -75,17 +76,17 @@ void CCurrentVehicle::Init()
 // swapped) gives
 void CCurrentVehicle::Display()
 {
-    const char *AsciiDisplayName;
-    GxtChar *DisplayName;
+    const char* AsciiDisplayName;
+    GxtChar* DisplayName;
 
-    CBaseModelInfo *pModelInfo;
+    CBaseModelInfo* pModelInfo;
 
     if (pCurrentVehicle)
     {
         pModelInfo = CModelInfo::GetModelInfo(pCurrentVehicle->GetModelIndex());
-        AsciiDisplayName = ((CVehicleModelInfo *)pModelInfo)->GetGameName();
-        DisplayName = (GxtChar *)TheText.Get(AsciiDisplayName);
-        CHud::SetVehicleName((char *)DisplayName);
+        AsciiDisplayName = ((CVehicleModelInfo*)pModelInfo)->GetGameName();
+        DisplayName = (GxtChar*)TheText.Get(AsciiDisplayName);
+        CHud::SetVehicleName((char*)DisplayName);
     }
     else
         CHud::SetVehicleName(NULL);
@@ -104,10 +105,10 @@ CPlaceName::CPlaceName()
 
 void CPlaceName::Process()
 {
-    CPed *pPlayerPed;
+    CPed* pPlayerPed;
     CVector PlayerPos;
-    CZone *CurrNavZone;
-    Bool8 bNewZone;  // only ever stored: libGTASA's DWARF declares it, its location list 0 then 1 (the stores below)
+    CZone* CurrNavZone;
+    Bool8 bNewZone; // only ever stored: libGTASA's DWARF declares it, its location list 0 then 1 (the stores below)
 
     pPlayerPed = CWorld::Players[CWorld::PlayerInFocus].pPed;
     if (pPlayerPed->m_nPedFlags.bInVehicle)
@@ -124,8 +125,7 @@ void CPlaceName::Process()
         Init();
 
     bNewZone = FALSE;
-    if (((CurrNavZone == pNavZone || CGame::currArea != AREA_MAIN_MAP) && pNavZone) ||
-        (CurrNavZone && pNavZone && CurrNavZone->TextLabel == pNavZone->TextLabel))
+    if (((CurrNavZone == pNavZone || CGame::currArea != AREA_MAIN_MAP) && pNavZone) || (CurrNavZone && pNavZone && CurrNavZone->TextLabel == pNavZone->TextLabel))
     {
         if (Timer > 0)
             Timer--;
@@ -147,7 +147,7 @@ CCurrentVehicle::CCurrentVehicle()
 
 void CCurrentVehicle::Process()
 {
-    CPlayerInfo *pLocalPlayer = &CWorld::Players[CWorld::PlayerInFocus];
+    CPlayerInfo* pLocalPlayer = &CWorld::Players[CWorld::PlayerInFocus];
     if (pLocalPlayer->pPed->m_nPedFlags.bInVehicle)
         pCurrentVehicle = pLocalPlayer->pPed->m_pMyVehicle;
     else

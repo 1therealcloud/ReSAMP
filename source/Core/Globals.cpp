@@ -1,5 +1,6 @@
-#include <stddef.h>
 #include "dma.h"
+
+#include <stddef.h>
 
 // Android's file, which PC has too: its .bss (b72940-b72960) and .data (8cd060-8cd068) sit between Game.cpp's and
 // the next unit's, with Android's globals in Android's order. Under the precompiled header plain globals come out in
@@ -14,7 +15,7 @@ Int32 gPerfCounter2 = 0;
 Int32 gPerfCounter3 = 0;
 Int32 gPerfCounter4 = 0;
 Int32 gPrintStuff = 0;
-CPhysical *gpTraceObject = NULL;
+CPhysical* gpTraceObject = NULL;
 float gfLaRiotsLightMult = 1.0f;
 bool gbBigWhiteDebugLightSwitchedOn = false;
 bool gbShowCarRoadGroups = false;

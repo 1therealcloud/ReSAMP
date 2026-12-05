@@ -1,9 +1,10 @@
 #include "GameText.h"
+
 #include "messages.h"
 
 #include <string.h>
 
-void DisplayGameText(const char *szText, int iTime, int iStyle)
+void DisplayGameText(const char* szText, int iTime, int iStyle)
 {
     if (iStyle < 0 || iStyle > 6 || !szText)
         return;

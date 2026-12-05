@@ -1,16 +1,12 @@
 #include "BaseModelInfo.h"
-#include "ModelInfo.h"
-#include "TimeModelInfo.h"
+
 #include "../Collision/ColModel.h"
 #include "../Renderer/2DEffect.h"
 #include "../RwStuff/TxdStore.h"
+#include "ModelInfo.h"
+#include "TimeModelInfo.h"
 
-
-CBaseModelInfo::CBaseModelInfo()
-    : m_numRefs(0),
-      m_txdIndex(-1)
-{
-}
+CBaseModelInfo::CBaseModelInfo() : m_numRefs(0), m_txdIndex(-1) {}
 
 void CBaseModelInfo::Init()
 {
@@ -39,7 +35,7 @@ void CBaseModelInfo::Shutdown()
     m_txdIndex = -1;
 }
 
-void CBaseModelInfo::SetTexDictionary(const char *pName)
+void CBaseModelInfo::SetTexDictionary(const char* pName)
 {
     m_txdIndex = CTxdStore::FindTxdSlot(pName);
     if (m_txdIndex == -1)
@@ -73,20 +69,20 @@ void CBaseModelInfo::RemoveRef()
     RemoveTexDictionaryRef();
 }
 
-void CBaseModelInfo::SetColModel(CColModel *pColModel, bool bOwnColModel)
+void CBaseModelInfo::SetColModel(CColModel* pColModel, bool bOwnColModel)
 {
     m_pColModel = pColModel;
     SetOwnsColModel(bOwnColModel);
 
     if (bOwnColModel)
     {
-        CTimeInfo *pTimeInfo = GetTimeInfo();
+        CTimeInfo* pTimeInfo = GetTimeInfo();
         if (pTimeInfo)
         {
             int32 otherModel = pTimeInfo->GetOtherTimeModel();
             if (otherModel != -1)
             {
-                CBaseModelInfo *pOtherModel = CModelInfo::GetModelInfo(otherModel);
+                CBaseModelInfo* pOtherModel = CModelInfo::GetModelInfo(otherModel);
                 pOtherModel->SetColModel(pColModel, false);
             }
         }
@@ -109,20 +105,20 @@ void CBaseModelInfo::Init2dEffects()
     m_num2dEffects = 0;
 }
 
-C2dEffect *CBaseModelInfo::Get2dEffect(int32 i)
+C2dEffect* CBaseModelInfo::Get2dEffect(int32 i)
 {
-    RpGeometry *pGeom = NULL;
+    RpGeometry* pGeom = NULL;
     int32 num2dEffects = m_num2dEffects;
 
     if (GetRwModelType() == rpATOMIC && GetRwObject())
     {
-        RpAtomic *pAtomic = (RpAtomic *)GetRwObject();
+        RpAtomic* pAtomic = (RpAtomic*)GetRwObject();
         pGeom = RpAtomicGetGeometry(pAtomic);
         num2dEffects -= RpGeometryGetNum2dEffects(pGeom);
     }
     else if (GetRwModelType() == rpCLUMP && GetRwObject())
     {
-        RpAtomic *pAtomic = Get2DEffectAtomic((RpClump *)GetRwObject());
+        RpAtomic* pAtomic = Get2DEffectAtomic((RpClump*)GetRwObject());
         if (pAtomic)
         {
             pGeom = RpAtomicGetGeometry(pAtomic);
@@ -133,11 +129,11 @@ C2dEffect *CBaseModelInfo::Get2dEffect(int32 i)
     if (i >= num2dEffects)
         return RpGeometryGet2dEffect(pGeom, i - num2dEffects);
 
-    C2dEffect *pEff = &CModelInfo::Get2dEffectStore().FirstElement()[m_n2dEffects + i];
+    C2dEffect* pEff = &CModelInfo::Get2dEffectStore().FirstElement()[m_n2dEffects + i];
     return pEff;
 }
 
-void CBaseModelInfo::Add2dEffect(C2dEffect *pEffect)
+void CBaseModelInfo::Add2dEffect(C2dEffect* pEffect)
 {
     if (m_n2dEffects < 0)
     {

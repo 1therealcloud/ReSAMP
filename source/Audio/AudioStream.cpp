@@ -1,12 +1,13 @@
 #include "AudioStream.h"
-#include "../Peds/PlayerSlots.h"
-#include "../GUI/gui.h"
-#include "../GUI/clientconfig.h"
-#include "AudioEngine.h"
+
 #include "../FrontEnd/Frontend.h"
+#include "../GUI/clientconfig.h"
+#include "../GUI/gui.h"
 #include "../Peds/PlayerPed.h"
+#include "../Peds/PlayerSlots.h"
 #include "../skeleton/skeleton.h"
 #include "../win/win.h"
+#include "AudioEngine.h"
 
 #pragma warning(push)
 #pragma warning(disable : 4200)
@@ -51,11 +52,10 @@ static bool Init()
     return true;
 }
 
-static void __cdecl Worker(void *)
+static void __cdecl Worker(void*)
 {
     // blocks while connecting, stop waits for it
-    s_hStream = BASS_StreamCreateURL(s_szURL, 0, BASS_STREAM_BLOCK | BASS_STREAM_STATUS | BASS_STREAM_AUTOFREE, nullptr,
-                                     nullptr);
+    s_hStream = BASS_StreamCreateURL(s_szURL, 0, BASS_STREAM_BLOCK | BASS_STREAM_STATUS | BASS_STREAM_AUTOFREE, nullptr, nullptr);
     if (s_hStream)
         BASS_ChannelPlay(s_hStream, FALSE);
     while (!s_bStopRequested && s_hStream)
@@ -83,7 +83,7 @@ static void __cdecl Worker(void *)
     s_bActive = false;
 }
 
-void AudioStreamPlay(const char *szURL, const CVector &vecPos, float fRadius, bool bUsePos)
+void AudioStreamPlay(const char* szURL, const CVector& vecPos, float fRadius, bool bUsePos)
 {
     if (!Init())
         return;
@@ -127,7 +127,7 @@ void AudioStreamProcess()
     float fDistance = 0.0f;
     if (s_bUsePos)
     {
-        CPlayerPed *pPed = GetLocalPed();
+        CPlayerPed* pPed = GetLocalPed();
         fDistance = pPed ? (pPed->GetPosition() - s_vecPos).Magnitude() : s_fRadius;
     }
     s_fDistance = fDistance;

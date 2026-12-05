@@ -1,8 +1,9 @@
 #pragma once
 
-#include <stddef.h>
 #include "../../Core/dma.h"
 #include "../TaskTimer.h"
+
+#include <stddef.h>
 
 class CPed;
 class CPedGroup;
@@ -45,11 +46,14 @@ class CTaskAllocator
 public:
     CTaskAllocator();
     virtual ~CTaskAllocator() {}
-    static void *operator new(size_t nSize);
-    static void operator delete(void *pVoid);
-    virtual void AllocateTasks(CPedGroupIntelligence *) = 0;
-    virtual CTaskAllocator *ProcessGroup(CPedGroupIntelligence *pGroupIntelligence) { return NULL; }
-    virtual bool IsFinished(CPedGroupIntelligence *pGroupIntelligence);
+    static void* operator new(size_t nSize);
+    static void operator delete(void* pVoid);
+    virtual void AllocateTasks(CPedGroupIntelligence*) = 0;
+    virtual CTaskAllocator* ProcessGroup(CPedGroupIntelligence* pGroupIntelligence)
+    {
+        return NULL;
+    }
+    virtual bool IsFinished(CPedGroupIntelligence* pGroupIntelligence);
     virtual void Abort() {}
     virtual int GetType() const = 0;
 };
@@ -59,29 +63,41 @@ inline CTaskAllocator::CTaskAllocator() {}
 class CTaskAllocatorKillOnFoot : public CTaskAllocator
 {
 protected:
-    CPed *m_pTarget;
+    CPed* m_pTarget;
     int m_GroupTargetID;
+
 public:
-    CTaskAllocatorKillOnFoot(CPed *, int);
+    CTaskAllocatorKillOnFoot(CPed*, int);
     virtual ~CTaskAllocatorKillOnFoot();
-    virtual void AllocateTasks(CPedGroupIntelligence *pGroupIntelligence);
-    virtual int GetType() const { return CTaskAllocatorTypes::KILL_ON_FOOT; }
+    virtual void AllocateTasks(CPedGroupIntelligence* pGroupIntelligence);
+    virtual int GetType() const
+    {
+        return CTaskAllocatorTypes::KILL_ON_FOOT;
+    }
 };
 
 class CTaskAllocatorAttack : public CTaskAllocator
 {
 protected:
-    CPed *m_pTarget;
+    CPed* m_pTarget;
     Int32 m_GroupTargetID;
-    CPed *m_pOriginator;
+    CPed* m_pOriginator;
     CTaskTimer m_NextUpdateTimer;
+
 public:
-    CTaskAllocatorAttack(CPed *, int, CPed *);
+    CTaskAllocatorAttack(CPed*, int, CPed*);
     virtual ~CTaskAllocatorAttack();
-    virtual void AllocateTasks(CPedGroupIntelligence *pGroupIntelligence);
-    virtual int GetType() const { return CTaskAllocatorTypes::ATTACK; }
-    CPed *GetTarget() { return m_pTarget; }
-    virtual CTaskAllocator *ProcessGroup(CPedGroupIntelligence *pGroupIntelligence);
+    virtual void AllocateTasks(CPedGroupIntelligence* pGroupIntelligence);
+    virtual int GetType() const
+    {
+        return CTaskAllocatorTypes::ATTACK;
+    }
+    CPed* GetTarget()
+    {
+        return m_pTarget;
+    }
+    virtual CTaskAllocator* ProcessGroup(CPedGroupIntelligence* pGroupIntelligence);
+
 private:
     Bool TargetIsArmed();
 };
@@ -91,20 +107,29 @@ class CTaskAllocatorRetreat : public CTaskAllocator
 public:
     CTaskAllocatorRetreat() {}
     virtual ~CTaskAllocatorRetreat() {}
-    virtual void AllocateTasks(CPedGroupIntelligence *pGroupIntelligence);
-    virtual int GetType() const { return CTaskAllocatorTypes::RETREAT; }
+    virtual void AllocateTasks(CPedGroupIntelligence* pGroupIntelligence);
+    virtual int GetType() const
+    {
+        return CTaskAllocatorTypes::RETREAT;
+    }
 };
 
 class CTaskAllocatorPlayerCommandAttack : public CTaskAllocatorAttack
 {
 public:
     Int32 m_PedTypeToAttack;
-    CTaskAllocatorPlayerCommandAttack(CPed *, Int32, Int32);
+    CTaskAllocatorPlayerCommandAttack(CPed*, Int32, Int32);
     virtual ~CTaskAllocatorPlayerCommandAttack() {}
-    virtual void AllocateTasks(CPedGroupIntelligence *pGroupIntelligence);
-    virtual int GetType() const { return CTaskAllocatorTypes::PLAYER_COMMAND_ATTACK; }
-    virtual CTaskAllocator *ProcessGroup(CPedGroupIntelligence *pGroupIntelligence);
-    Int32 GetPedTypeToAttack() { return m_PedTypeToAttack; }
+    virtual void AllocateTasks(CPedGroupIntelligence* pGroupIntelligence);
+    virtual int GetType() const
+    {
+        return CTaskAllocatorTypes::PLAYER_COMMAND_ATTACK;
+    }
+    virtual CTaskAllocator* ProcessGroup(CPedGroupIntelligence* pGroupIntelligence);
+    Int32 GetPedTypeToAttack()
+    {
+        return m_PedTypeToAttack;
+    }
 };
 
 class CTaskAllocatorPlayerCommandRetreat : public CTaskAllocatorRetreat
@@ -112,46 +137,58 @@ class CTaskAllocatorPlayerCommandRetreat : public CTaskAllocatorRetreat
 public:
     CTaskAllocatorPlayerCommandRetreat() {}
     virtual ~CTaskAllocatorPlayerCommandRetreat() {}
-    virtual void AllocateTasks(CPedGroupIntelligence *pGroupIntelligence);
-    virtual int GetType() const { return CTaskAllocatorTypes::PLAYER_COMMAND_RETREAT; }
+    virtual void AllocateTasks(CPedGroupIntelligence* pGroupIntelligence);
+    virtual int GetType() const
+    {
+        return CTaskAllocatorTypes::PLAYER_COMMAND_RETREAT;
+    }
 };
 
 class CTaskAllocatorKillThreatsBasic : public CTaskAllocator
 {
 protected:
-    CPed *m_pThreatPed;
+    CPed* m_pThreatPed;
     CTaskTimer m_timer;
+
 public:
-    CTaskAllocatorKillThreatsBasic(CPed *);
+    CTaskAllocatorKillThreatsBasic(CPed*);
     virtual ~CTaskAllocatorKillThreatsBasic();
-    virtual void AllocateTasks(CPedGroupIntelligence *pGroupIntelligence);
-    virtual CTaskAllocator *ProcessGroup(CPedGroupIntelligence *pGroupIntelligence);
-    virtual int GetType() const { return CTaskAllocatorTypes::KILL_THREATS_BASIC; }
-    static void ComputeClosestPeds(CPedGroup &group, CPedGroup &otherGroup, CPed **ppClosestPeds);
+    virtual void AllocateTasks(CPedGroupIntelligence* pGroupIntelligence);
+    virtual CTaskAllocator* ProcessGroup(CPedGroupIntelligence* pGroupIntelligence);
+    virtual int GetType() const
+    {
+        return CTaskAllocatorTypes::KILL_THREATS_BASIC;
+    }
+    static void ComputeClosestPeds(CPedGroup& group, CPedGroup& otherGroup, CPed** ppClosestPeds);
 };
 
 class CTaskAllocatorKillThreatsBasicRandomGroup : public CTaskAllocatorKillThreatsBasic
 {
 public:
-    CTaskAllocatorKillThreatsBasicRandomGroup(CPed *pThreatPed)
-        : CTaskAllocatorKillThreatsBasic(pThreatPed)
-    {
-    }
+    CTaskAllocatorKillThreatsBasicRandomGroup(CPed* pThreatPed) : CTaskAllocatorKillThreatsBasic(pThreatPed) {}
     virtual ~CTaskAllocatorKillThreatsBasicRandomGroup() {}
-    virtual void AllocateTasks(CPedGroupIntelligence *pGroupIntelligence);
-    virtual int GetType() const { return CTaskAllocatorTypes::KILL_THREATS_BASIC_RANDOM_GROUP; }
+    virtual void AllocateTasks(CPedGroupIntelligence* pGroupIntelligence);
+    virtual int GetType() const
+    {
+        return CTaskAllocatorTypes::KILL_THREATS_BASIC_RANDOM_GROUP;
+    }
 };
 
 class CTaskAllocatorKillThreatsDriveby : public CTaskAllocator
 {
-    CPed *m_pThreatPed;
+    CPed* m_pThreatPed;
     CTaskTimer m_timer;
+
 public:
-    CTaskAllocatorKillThreatsDriveby(CPed *);
+    CTaskAllocatorKillThreatsDriveby(CPed*);
     virtual ~CTaskAllocatorKillThreatsDriveby();
-    virtual void AllocateTasks(CPedGroupIntelligence *pGroupIntelligence);
-    virtual CTaskAllocator *ProcessGroup(CPedGroupIntelligence *pGroupIntelligence);
-    virtual int GetType() const { return CTaskAllocatorTypes::KILL_THREATS_DRIVEBY; }
+    virtual void AllocateTasks(CPedGroupIntelligence* pGroupIntelligence);
+    virtual CTaskAllocator* ProcessGroup(CPedGroupIntelligence* pGroupIntelligence);
+    virtual int GetType() const
+    {
+        return CTaskAllocatorTypes::KILL_THREATS_DRIVEBY;
+    }
+
 private:
-    static void ComputeClosestPeds(CPedGroup &, CPedGroup &, CPed **);
+    static void ComputeClosestPeds(CPedGroup&, CPedGroup&, CPed**);
 };

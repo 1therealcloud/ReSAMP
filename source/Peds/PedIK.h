@@ -1,6 +1,7 @@
 #pragma once
 
 #include "../Core/dma.h"
+
 #include <rwcore.h>
 
 struct AnimBlendFrameData;
@@ -43,7 +44,7 @@ enum
 
 class CPedIK
 {
-    CPed *m_pPed;
+    CPed* m_pPed;
     LimbOrientation m_torsoOrien;
     float m_fSlopePitch;
     float m_fSlopePitchLimitMult;
@@ -55,31 +56,60 @@ class CPedIK
     static LimbMovementInfo ms_torsoInfo;
     static LimbMovementInfo ms_upperArmInfo;
     static LimbMovementInfo ms_lowerArmInfo;
+
 public:
     static RwV3d XaxisIK;
     static RwV3d YaxisIK;
     static RwV3d ZaxisIK;
+
 private:
-    MoveLimbResult MoveLimb(LimbOrientation &limb, float yaw, float pitch, LimbMovementInfo &limbInfo);
-    MoveLimbResult MoveLimb(LimbOrientation &limb, float yaw, float pitch, LimbMovementInfo &limbInfo,
-                            float fBlendAmount);
+    MoveLimbResult MoveLimb(LimbOrientation& limb, float yaw, float pitch, LimbMovementInfo& limbInfo);
+    MoveLimbResult MoveLimb(LimbOrientation& limb, float yaw, float pitch, LimbMovementInfo& limbInfo, float fBlendAmount);
+
 public:
-    CPedIK(CPed *);
-    static RwMatrix *GetWorldMatrix(RwFrame *pFrame, RwMatrix *pMatrix);
-    void ExtractYawAndPitchWorld(RwMatrix *pMatrix, float &yaw, float &pitch);
-    void SetFlag(uint32 flag) { m_flags |= flag; }
-    void ClearFlag(uint32 flag) { m_flags &= ~flag; }
-    bool IsFlagSet(uint32 flag) { return (m_flags & flag) ? true : false; }
-    bool PointGunAtPosition(const CVector &pos, float fBlendAmount);
+    CPedIK(CPed*);
+    static RwMatrix* GetWorldMatrix(RwFrame* pFrame, RwMatrix* pMatrix);
+    void ExtractYawAndPitchWorld(RwMatrix* pMatrix, float& yaw, float& pitch);
+    void SetFlag(uint32 flag)
+    {
+        m_flags |= flag;
+    }
+    void ClearFlag(uint32 flag)
+    {
+        m_flags &= ~flag;
+    }
+    bool IsFlagSet(uint32 flag)
+    {
+        return (m_flags & flag) ? true : false;
+    }
+    bool PointGunAtPosition(const CVector& pos, float fBlendAmount);
     bool PointGunInDirection(float yaw, float pitch, bool bRollPitch, float fBlendAmount);
-    void RotateTorso(AnimBlendFrameData *pFrameData, LimbOrientation &torso, bool bCancelRoll);
+    void RotateTorso(AnimBlendFrameData* pFrameData, LimbOrientation& torso, bool bCancelRoll);
     void StopUsingTorso();
-    void RotateTorsoForArm(const CVector &vecTarget);
+    void RotateTorsoForArm(const CVector& vecTarget);
     void PitchForSlope();
-    float GetSlopeAngle() { return m_fSlopePitch; }
-    void SetSlopeAngle(float fPitch) { m_fSlopePitch = fPitch; }
-    float GetSlopeRollAngle() { return m_fSlopeRoll; }
-    void SetSlopeRollAngle(float fRoll) { m_fSlopeRoll = fRoll; }
-    float GetBodyRollAngle() { return m_fBodyRoll; }
-    void SetBodyRollAngle(float fRoll) { m_fBodyRoll = fRoll; }
+    float GetSlopeAngle()
+    {
+        return m_fSlopePitch;
+    }
+    void SetSlopeAngle(float fPitch)
+    {
+        m_fSlopePitch = fPitch;
+    }
+    float GetSlopeRollAngle()
+    {
+        return m_fSlopeRoll;
+    }
+    void SetSlopeRollAngle(float fRoll)
+    {
+        m_fSlopeRoll = fRoll;
+    }
+    float GetBodyRollAngle()
+    {
+        return m_fBodyRoll;
+    }
+    void SetBodyRollAngle(float fRoll)
+    {
+        m_fBodyRoll = fRoll;
+    }
 };

@@ -1,8 +1,8 @@
 #include "StreamingUtil.h"
-#include "Streaming.h"
-#include "../ModelInfo/ModelInfo.h"
-
 #include <windows.h>
+
+#include "../ModelInfo/ModelInfo.h"
+#include "Streaming.h"
 
 // as sa-mp's CGame::SetRequiredVehicleModels: the 80 most used vehicle models (count per model from InitGame)
 // are loaded and kept; the previous set becomes deletable again

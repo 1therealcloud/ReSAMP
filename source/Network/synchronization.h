@@ -1,7 +1,7 @@
 #pragma once
 
-#include "../Maths/Vector.h"
 #include "../Maths/GameQuaternion.h"
+#include "../Maths/Vector.h"
 #include "netwire.h"
 
 // wire layouts must stay byte-identical to sa-mp 0.3.7
@@ -113,8 +113,14 @@ struct AIM_SYNC_DATA
     uint8_t byteZoomWeaponState; // bits 0-5 camera extended zoom, bits 6-7 weapon state
     uint8_t aspect_ratio;
 
-    uint8_t GetCamExtZoom() const { return (uint8_t)(byteZoomWeaponState & AIM_ZOOM_MASK); }
-    uint8_t GetWeaponState() const { return (uint8_t)(byteZoomWeaponState >> AIM_WEAPONSTATE_SHIFT); }
+    uint8_t GetCamExtZoom() const
+    {
+        return (uint8_t)(byteZoomWeaponState & AIM_ZOOM_MASK);
+    }
+    uint8_t GetWeaponState() const
+    {
+        return (uint8_t)(byteZoomWeaponState >> AIM_WEAPONSTATE_SHIFT);
+    }
     void SetCamExtZoom(uint8_t zoom)
     {
         byteZoomWeaponState = (uint8_t)((byteZoomWeaponState & ~AIM_ZOOM_MASK) | (zoom & AIM_ZOOM_MASK));
@@ -146,13 +152,21 @@ struct PASSENGER_SYNC_DATA
     uint16_t lrAnalog, udAnalog, wKeys;
     CVector vecPos;
 
-    uint8_t GetSeatID() const { return (uint8_t)(byteSeatFlags & PASSENGER_SEAT_MASK); }
-    bool GetDriveBy() const { return (byteSeatFlags & PASSENGER_DRIVEBY_BIT) != 0; }
-    bool GetCuffed() const { return (byteSeatFlags & PASSENGER_CUFFED_BIT) != 0; }
+    uint8_t GetSeatID() const
+    {
+        return (uint8_t)(byteSeatFlags & PASSENGER_SEAT_MASK);
+    }
+    bool GetDriveBy() const
+    {
+        return (byteSeatFlags & PASSENGER_DRIVEBY_BIT) != 0;
+    }
+    bool GetCuffed() const
+    {
+        return (byteSeatFlags & PASSENGER_CUFFED_BIT) != 0;
+    }
     void SetSeatFlags(uint8_t seat, bool driveBy, bool cuffed)
     {
-        byteSeatFlags = (uint8_t)((seat & PASSENGER_SEAT_MASK) | (driveBy ? PASSENGER_DRIVEBY_BIT : 0) |
-                                  (cuffed ? PASSENGER_CUFFED_BIT : 0));
+        byteSeatFlags = (uint8_t)((seat & PASSENGER_SEAT_MASK) | (driveBy ? PASSENGER_DRIVEBY_BIT : 0) | (cuffed ? PASSENGER_CUFFED_BIT : 0));
     }
 };
 
@@ -277,4 +291,3 @@ NET_WIRE_OFFSET(SPECTATOR_SYNC_DATA, lrAnalog, 0);
 NET_WIRE_OFFSET(SPECTATOR_SYNC_DATA, udAnalog, 2);
 NET_WIRE_OFFSET(SPECTATOR_SYNC_DATA, wKeys, 4);
 NET_WIRE_OFFSET(SPECTATOR_SYNC_DATA, vecPos, 6);
-

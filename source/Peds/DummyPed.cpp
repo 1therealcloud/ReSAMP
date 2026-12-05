@@ -3,10 +3,6 @@
 #include "../Core/Camera.h"
 #include "../Vehicles/handlingMgr.h"
 
-CDummyPed::CDummyPed()
-{
-}
+CDummyPed::CDummyPed() {}
 
-CDummyPed::~CDummyPed()
-{
-}
+CDummyPed::~CDummyPed() {}

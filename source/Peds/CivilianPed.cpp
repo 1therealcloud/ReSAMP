@@ -16,9 +16,7 @@ CCivilianPed::CCivilianPed(ePedType PedType, UInt32 PedModelIndex) : CPed(PedTyp
     m_PedSpeechAudioEntity.Initialise(this);
 }
 
-CCivilianPed::~CCivilianPed()
-{
-}
+CCivilianPed::~CCivilianPed() {}
 
 void CCivilianPed::ProcessControl()
 {

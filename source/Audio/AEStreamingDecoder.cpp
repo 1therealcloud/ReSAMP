@@ -1,6 +1,6 @@
 #include "AEStreamingDecoder.h"
 
-CAEStreamingDecoder::CAEStreamingDecoder(CAEDataStream *stream)
+CAEStreamingDecoder::CAEStreamingDecoder(CAEDataStream* stream)
 {
     m_pStream = stream;
     if (stream)

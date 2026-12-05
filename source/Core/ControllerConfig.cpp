@@ -4,21 +4,23 @@
 // (docs/symptoms/2026-11-14-1955-*); its room is -6..+12 on its own .pch (#4405, count-windows; its
 // TheText key and its literals move apart only with text.h's place or this file's own text)
 #include "controllerconfig.h"
-#include "Pad.h"
-#include "FileMgr.h"
+
 #include "../FrontEnd/Frontend.h"
-#include "../skeleton/skeleton.h"
-#include "../Text/messages.h"
-#include "../win/win.h"
 #include "../Renderer/font.h"
+#include "../Text/messages.h"
+#include "../skeleton/skeleton.h"
+#include "../win/win.h"
 #include "Camera.h"
+#include "FileMgr.h"
+#include "Pad.h"
 // text.h after Camera.h, where Android's file has it before: with Camera.h's GetViewMatrix body (#3962) that keeps
 // GetControllerSettingTextKeyBoard's (52fe10) symbol numbers in its window
+#include "../Peds/PlayerPed.h"
 #include "../Text/text.h"
 #include "player.h"
-#include "../Peds/PlayerPed.h"
 // for handling.cfg's units: the original's file works them out at startup after MIN_HORIZONTAL_ACCEL (84d880)
 #include "../Vehicles/handlingMgr.h"
+
 #include <stdio.h>
 #include <string.h>
 
@@ -49,8 +51,7 @@ eJOY_BUTTONS CControllerConfigManager::GetJoyButtonJustUp()
 {
     for (int ButtonNo = 0; ButtonNo < JOYBUTTON_SIXTEEN; ButtonNo++)
     {
-        if (!(m_NewJoyState.rgbButtons[ButtonNo] & PAD_DI_BUTTON_DOWN) &&
-            (m_OldJoyState.rgbButtons[ButtonNo] & PAD_DI_BUTTON_DOWN))
+        if (!(m_NewJoyState.rgbButtons[ButtonNo] & PAD_DI_BUTTON_DOWN) && (m_OldJoyState.rgbButtons[ButtonNo] & PAD_DI_BUTTON_DOWN))
             return (eJOY_BUTTONS)(ButtonNo + 1);
     }
     return NO_JOYBUTTONS;
@@ -60,8 +61,7 @@ eJOY_BUTTONS CControllerConfigManager::GetJoyButtonJustDown()
 {
     for (int ButtonNo = 0; ButtonNo < JOYBUTTON_SIXTEEN; ButtonNo++)
     {
-        if ((m_NewJoyState.rgbButtons[ButtonNo] & PAD_DI_BUTTON_DOWN) &&
-            !(m_OldJoyState.rgbButtons[ButtonNo] & PAD_DI_BUTTON_DOWN))
+        if ((m_NewJoyState.rgbButtons[ButtonNo] & PAD_DI_BUTTON_DOWN) && !(m_OldJoyState.rgbButtons[ButtonNo] & PAD_DI_BUTTON_DOWN))
             return (eJOY_BUTTONS)(ButtonNo + 1);
     }
     return NO_JOYBUTTONS;
@@ -79,10 +79,8 @@ void CControllerConfigManager::SaveSettings(s_native FileHandle)
             ControllerAction = 0;
             while (ControllerAction < NUM_OF_CONTROLLER_ACTIONS)
             {
-                CFileMgr::Write(FileHandle, (char *)&ControllerAction, sizeof(ControllerAction));
-                CFileMgr::Write(FileHandle,
-                                (char *)&ControlsManager.ConfigurationForAction[ControllerAction][ControlNum],
-                                sizeof(CControllerConfig));
+                CFileMgr::Write(FileHandle, (char*)&ControllerAction, sizeof(ControllerAction));
+                CFileMgr::Write(FileHandle, (char*)&ControlsManager.ConfigurationForAction[ControllerAction][ControlNum], sizeof(CControllerConfig));
                 ControllerAction++;
             }
         }
@@ -105,7 +103,7 @@ bool CControllerConfigManager::LoadSettings(s_native FileHandle)
         else
         {
             CFileMgr::Seek(FileHandle, 0, SEEK_SET);
-            CFileMgr::Read(FileHandle, (char *)&SettingsVersionNumber, sizeof(SettingsVersionNumber));
+            CFileMgr::Read(FileHandle, (char*)&SettingsVersionNumber, sizeof(SettingsVersionNumber));
         }
     }
 
@@ -121,7 +119,7 @@ bool CControllerConfigManager::LoadSettings(s_native FileHandle)
             ControllerAction = 0;
             while (ControllerAction < NUM_OF_CONTROLLER_ACTIONS)
             {
-                CFileMgr::Read(FileHandle, (char *)&CheckControllerAction, sizeof(CheckControllerAction));
+                CFileMgr::Read(FileHandle, (char*)&CheckControllerAction, sizeof(CheckControllerAction));
                 if (CheckControllerAction != ControllerAction)
                     return false;
                 CFileMgr::Seek(FileHandle, sizeof(CControllerConfig), SEEK_CUR);
@@ -138,9 +136,7 @@ bool CControllerConfigManager::LoadSettings(s_native FileHandle)
             for (ControllerAction = 0; ControllerAction < NUM_OF_CONTROLLER_ACTIONS; ControllerAction++)
             {
                 CFileMgr::Seek(FileHandle, sizeof(ControllerAction), SEEK_CUR);
-                CFileMgr::Read(FileHandle,
-                               (char *)&ControlsManager.ConfigurationForAction[ControllerAction][ControlNum],
-                               sizeof(CControllerConfig));
+                CFileMgr::Read(FileHandle, (char*)&ControlsManager.ConfigurationForAction[ControllerAction][ControlNum], sizeof(CControllerConfig));
             }
         }
     }
@@ -156,14 +152,13 @@ void CControllerConfigManager::ReinitControls()
 {
     ControlsManager.MakeControllerActionsBlank();
     ControlsManager.InitDefaultControlConfiguration();
-    ControlsManager.InitDefaultControlConfigMouse(MousePointerStateHelper.GetMouseSetUp(),
-                                                  FrontEndMenuManager.m_ControlMethod == CONTROL_METHOD_MOUSE_KEYBOARD);
+    ControlsManager.InitDefaultControlConfigMouse(MousePointerStateHelper.GetMouseSetUp(), FrontEndMenuManager.m_ControlMethod == CONTROL_METHOD_MOUSE_KEYBOARD);
 
     if (AllValidWinJoys.JoyStickNum[0].bJoyAttachedToPort)
     {
         DIDEVCAPS devCaps;
         devCaps.dwSize = sizeof(DIDEVCAPS);
-        ((IDirectInputDevice8 *)PSGLOBAL(m_field20))->GetCapabilities(&devCaps);
+        ((IDirectInputDevice8*)PSGLOBAL(m_field20))->GetCapabilities(&devCaps);
         ControlsManager.InitDefaultControlConfigJoyPad(devCaps.dwButtons);
     }
 }
@@ -288,8 +283,7 @@ void CControllerConfigManager::InitDefaultControlConfiguration()
     }
 }
 
-void CControllerConfigManager::InitDefaultControlConfigMouse(const CMouseControllerState &MouseSetUp,
-                                                             bool bMouseControls)
+void CControllerConfigManager::InitDefaultControlConfigMouse(const CMouseControllerState& MouseSetUp, bool bMouseControls)
 {
     if (MouseSetUp.m_bLeftButton)
     {
@@ -326,107 +320,106 @@ void CControllerConfigManager::InitDefaultControlConfigJoyPad(UInt32 NumButtons)
     if (NumButtons > JOYBUTTON_SIXTEEN)
         NumButtons = JOYBUTTON_SIXTEEN;
 
-    if (AllValidWinJoys.JoyStickNum[0].wVendorID == CONTROLLER_SPECIAL_JOY_VENDOR_ID &&
-        AllValidWinJoys.JoyStickNum[0].wProductID == CONTROLLER_SPECIAL_JOY_PRODUCT_ID)
+    if (AllValidWinJoys.JoyStickNum[0].wVendorID == CONTROLLER_SPECIAL_JOY_VENDOR_ID && AllValidWinJoys.JoyStickNum[0].wProductID == CONTROLLER_SPECIAL_JOY_PRODUCT_ID)
     {
         switch (NumButtons)
         {
-        case JOYBUTTON_SIXTEEN:
-            SetControllerKeyAssociatedWithAction(CONVERSATION_NO, JOYBUTTON_SIXTEEN, JOY_STICK);
-        case JOYBUTTON_FIFTHTEEN:
-            SetControllerKeyAssociatedWithAction(GROUP_CONTROL_BWD, JOYBUTTON_FIFTHTEEN, JOY_STICK);
-            SetControllerKeyAssociatedWithAction(VEHICLE_RADIO_STATION_DOWN, JOYBUTTON_FIFTHTEEN, JOY_STICK);
-        case JOYBUTTON_FOURTEEN:
-            SetControllerKeyAssociatedWithAction(CONVERSATION_YES, JOYBUTTON_FOURTEEN, JOY_STICK);
-        case JOYBUTTON_THIRTEEN:
-            SetControllerKeyAssociatedWithAction(GROUP_CONTROL_FWD, JOYBUTTON_THIRTEEN, JOY_STICK);
-            SetControllerKeyAssociatedWithAction(VEHICLE_RADIO_STATION_UP, JOYBUTTON_THIRTEEN, JOY_STICK);
-        case JOYBUTTON_TWELVE:
-        case JOYBUTTON_ELEVEN:
-            SetControllerKeyAssociatedWithAction(PED_LOOKBEHIND, JOYBUTTON_ELEVEN, JOY_STICK);
-            SetControllerKeyAssociatedWithAction(TOGGLE_SUBMISSIONS, JOYBUTTON_ELEVEN, JOY_STICK);
-        case JOYBUTTON_TEN:
-            SetControllerKeyAssociatedWithAction(VEHICLE_HORN, JOYBUTTON_TEN, JOY_STICK);
-            SetControllerKeyAssociatedWithAction(PED_DUCK, JOYBUTTON_TEN, JOY_STICK);
-        case JOYBUTTON_NINE:
-            SetControllerKeyAssociatedWithAction(CAMERA_CHANGE_VIEW_ALL_SITUATIONS, JOYBUTTON_NINE, JOY_STICK);
-        case JOYBUTTON_EIGHT:
-            SetControllerKeyAssociatedWithAction(VEHICLE_HANDBRAKE, JOYBUTTON_EIGHT, JOY_STICK);
-            SetControllerKeyAssociatedWithAction(PED_LOCK_TARGET, JOYBUTTON_EIGHT, JOY_STICK);
-        case JOYBUTTON_SEVEN:
-            SetControllerKeyAssociatedWithAction(PED_ANSWER_PHONE, JOYBUTTON_SEVEN, JOY_STICK);
-            SetControllerKeyAssociatedWithAction(PED_FIREWEAPON_ALT, JOYBUTTON_SEVEN, JOY_STICK);
-            SetControllerKeyAssociatedWithAction(VEHICLE_FIREWEAPON_ALT, JOYBUTTON_SEVEN, JOY_STICK);
-        case JOYBUTTON_SIX:
-            SetControllerKeyAssociatedWithAction(PED_CYCLE_WEAPON_RIGHT, JOYBUTTON_SIX, JOY_STICK);
-            SetControllerKeyAssociatedWithAction(VEHICLE_LOOKRIGHT, JOYBUTTON_SIX, JOY_STICK);
-        case JOYBUTTON_FIVE:
-            SetControllerKeyAssociatedWithAction(PED_CYCLE_WEAPON_LEFT, JOYBUTTON_FIVE, JOY_STICK);
-            SetControllerKeyAssociatedWithAction(VEHICLE_LOOKLEFT, JOYBUTTON_FIVE, JOY_STICK);
-        case JOYBUTTON_FOUR:
-            SetControllerKeyAssociatedWithAction(VEHICLE_BRAKE, JOYBUTTON_FOUR, JOY_STICK);
-            SetControllerKeyAssociatedWithAction(PED_JUMPING, JOYBUTTON_FOUR, JOY_STICK);
-            SetControllerKeyAssociatedWithAction(PED_SNIPER_ZOOM_IN, JOYBUTTON_FOUR, JOY_STICK);
-        case JOYBUTTON_THREE:
-            SetControllerKeyAssociatedWithAction(VEHICLE_ACCELERATE, JOYBUTTON_THREE, JOY_STICK);
-            SetControllerKeyAssociatedWithAction(PED_SPRINT, JOYBUTTON_THREE, JOY_STICK);
-            SetControllerKeyAssociatedWithAction(PED_SNIPER_ZOOM_OUT, JOYBUTTON_THREE, JOY_STICK);
-        case JOYBUTTON_TWO:
-            SetControllerKeyAssociatedWithAction(PED_FIREWEAPON, JOYBUTTON_TWO, JOY_STICK);
-            SetControllerKeyAssociatedWithAction(VEHICLE_FIREWEAPON, JOYBUTTON_TWO, JOY_STICK);
-        case JOYBUTTON_ONE:
-            SetControllerKeyAssociatedWithAction(VEHICLE_ENTER_EXIT, JOYBUTTON_ONE, JOY_STICK);
+            case JOYBUTTON_SIXTEEN:
+                SetControllerKeyAssociatedWithAction(CONVERSATION_NO, JOYBUTTON_SIXTEEN, JOY_STICK);
+            case JOYBUTTON_FIFTHTEEN:
+                SetControllerKeyAssociatedWithAction(GROUP_CONTROL_BWD, JOYBUTTON_FIFTHTEEN, JOY_STICK);
+                SetControllerKeyAssociatedWithAction(VEHICLE_RADIO_STATION_DOWN, JOYBUTTON_FIFTHTEEN, JOY_STICK);
+            case JOYBUTTON_FOURTEEN:
+                SetControllerKeyAssociatedWithAction(CONVERSATION_YES, JOYBUTTON_FOURTEEN, JOY_STICK);
+            case JOYBUTTON_THIRTEEN:
+                SetControllerKeyAssociatedWithAction(GROUP_CONTROL_FWD, JOYBUTTON_THIRTEEN, JOY_STICK);
+                SetControllerKeyAssociatedWithAction(VEHICLE_RADIO_STATION_UP, JOYBUTTON_THIRTEEN, JOY_STICK);
+            case JOYBUTTON_TWELVE:
+            case JOYBUTTON_ELEVEN:
+                SetControllerKeyAssociatedWithAction(PED_LOOKBEHIND, JOYBUTTON_ELEVEN, JOY_STICK);
+                SetControllerKeyAssociatedWithAction(TOGGLE_SUBMISSIONS, JOYBUTTON_ELEVEN, JOY_STICK);
+            case JOYBUTTON_TEN:
+                SetControllerKeyAssociatedWithAction(VEHICLE_HORN, JOYBUTTON_TEN, JOY_STICK);
+                SetControllerKeyAssociatedWithAction(PED_DUCK, JOYBUTTON_TEN, JOY_STICK);
+            case JOYBUTTON_NINE:
+                SetControllerKeyAssociatedWithAction(CAMERA_CHANGE_VIEW_ALL_SITUATIONS, JOYBUTTON_NINE, JOY_STICK);
+            case JOYBUTTON_EIGHT:
+                SetControllerKeyAssociatedWithAction(VEHICLE_HANDBRAKE, JOYBUTTON_EIGHT, JOY_STICK);
+                SetControllerKeyAssociatedWithAction(PED_LOCK_TARGET, JOYBUTTON_EIGHT, JOY_STICK);
+            case JOYBUTTON_SEVEN:
+                SetControllerKeyAssociatedWithAction(PED_ANSWER_PHONE, JOYBUTTON_SEVEN, JOY_STICK);
+                SetControllerKeyAssociatedWithAction(PED_FIREWEAPON_ALT, JOYBUTTON_SEVEN, JOY_STICK);
+                SetControllerKeyAssociatedWithAction(VEHICLE_FIREWEAPON_ALT, JOYBUTTON_SEVEN, JOY_STICK);
+            case JOYBUTTON_SIX:
+                SetControllerKeyAssociatedWithAction(PED_CYCLE_WEAPON_RIGHT, JOYBUTTON_SIX, JOY_STICK);
+                SetControllerKeyAssociatedWithAction(VEHICLE_LOOKRIGHT, JOYBUTTON_SIX, JOY_STICK);
+            case JOYBUTTON_FIVE:
+                SetControllerKeyAssociatedWithAction(PED_CYCLE_WEAPON_LEFT, JOYBUTTON_FIVE, JOY_STICK);
+                SetControllerKeyAssociatedWithAction(VEHICLE_LOOKLEFT, JOYBUTTON_FIVE, JOY_STICK);
+            case JOYBUTTON_FOUR:
+                SetControllerKeyAssociatedWithAction(VEHICLE_BRAKE, JOYBUTTON_FOUR, JOY_STICK);
+                SetControllerKeyAssociatedWithAction(PED_JUMPING, JOYBUTTON_FOUR, JOY_STICK);
+                SetControllerKeyAssociatedWithAction(PED_SNIPER_ZOOM_IN, JOYBUTTON_FOUR, JOY_STICK);
+            case JOYBUTTON_THREE:
+                SetControllerKeyAssociatedWithAction(VEHICLE_ACCELERATE, JOYBUTTON_THREE, JOY_STICK);
+                SetControllerKeyAssociatedWithAction(PED_SPRINT, JOYBUTTON_THREE, JOY_STICK);
+                SetControllerKeyAssociatedWithAction(PED_SNIPER_ZOOM_OUT, JOYBUTTON_THREE, JOY_STICK);
+            case JOYBUTTON_TWO:
+                SetControllerKeyAssociatedWithAction(PED_FIREWEAPON, JOYBUTTON_TWO, JOY_STICK);
+                SetControllerKeyAssociatedWithAction(VEHICLE_FIREWEAPON, JOYBUTTON_TWO, JOY_STICK);
+            case JOYBUTTON_ONE:
+                SetControllerKeyAssociatedWithAction(VEHICLE_ENTER_EXIT, JOYBUTTON_ONE, JOY_STICK);
         }
     }
     else
     {
         switch (NumButtons)
         {
-        case JOYBUTTON_SIXTEEN:
-            SetControllerKeyAssociatedWithAction(CONVERSATION_NO, JOYBUTTON_SIXTEEN, JOY_STICK);
-        case JOYBUTTON_FIFTHTEEN:
-            SetControllerKeyAssociatedWithAction(GROUP_CONTROL_BWD, JOYBUTTON_FIFTHTEEN, JOY_STICK);
-            SetControllerKeyAssociatedWithAction(VEHICLE_RADIO_STATION_DOWN, JOYBUTTON_FIFTHTEEN, JOY_STICK);
-        case JOYBUTTON_FOURTEEN:
-            SetControllerKeyAssociatedWithAction(CONVERSATION_YES, JOYBUTTON_FOURTEEN, JOY_STICK);
-        case JOYBUTTON_THIRTEEN:
-            SetControllerKeyAssociatedWithAction(GROUP_CONTROL_FWD, JOYBUTTON_THIRTEEN, JOY_STICK);
-            SetControllerKeyAssociatedWithAction(VEHICLE_RADIO_STATION_UP, JOYBUTTON_THIRTEEN, JOY_STICK);
-        case JOYBUTTON_TWELVE:
-        case JOYBUTTON_ELEVEN:
-            SetControllerKeyAssociatedWithAction(PED_LOOKBEHIND, JOYBUTTON_ELEVEN, JOY_STICK);
-            SetControllerKeyAssociatedWithAction(TOGGLE_SUBMISSIONS, JOYBUTTON_ELEVEN, JOY_STICK);
-        case JOYBUTTON_TEN:
-            SetControllerKeyAssociatedWithAction(VEHICLE_HORN, JOYBUTTON_TEN, JOY_STICK);
-            SetControllerKeyAssociatedWithAction(PED_DUCK, JOYBUTTON_TEN, JOY_STICK);
-        case JOYBUTTON_NINE:
-            SetControllerKeyAssociatedWithAction(CAMERA_CHANGE_VIEW_ALL_SITUATIONS, JOYBUTTON_NINE, JOY_STICK);
-        case JOYBUTTON_EIGHT:
-            SetControllerKeyAssociatedWithAction(VEHICLE_HANDBRAKE, JOYBUTTON_EIGHT, JOY_STICK);
-            SetControllerKeyAssociatedWithAction(PED_LOCK_TARGET, JOYBUTTON_EIGHT, JOY_STICK);
-        case JOYBUTTON_SEVEN:
-            SetControllerKeyAssociatedWithAction(PED_ANSWER_PHONE, JOYBUTTON_SEVEN, JOY_STICK);
-            SetControllerKeyAssociatedWithAction(PED_FIREWEAPON_ALT, JOYBUTTON_SEVEN, JOY_STICK);
-            SetControllerKeyAssociatedWithAction(VEHICLE_FIREWEAPON_ALT, JOYBUTTON_SEVEN, JOY_STICK);
-        case JOYBUTTON_SIX:
-            SetControllerKeyAssociatedWithAction(PED_CYCLE_WEAPON_RIGHT, JOYBUTTON_SIX, JOY_STICK);
-            SetControllerKeyAssociatedWithAction(VEHICLE_LOOKRIGHT, JOYBUTTON_SIX, JOY_STICK);
-        case JOYBUTTON_FIVE:
-            SetControllerKeyAssociatedWithAction(PED_CYCLE_WEAPON_LEFT, JOYBUTTON_FIVE, JOY_STICK);
-            SetControllerKeyAssociatedWithAction(VEHICLE_LOOKLEFT, JOYBUTTON_FIVE, JOY_STICK);
-        case JOYBUTTON_FOUR:
-            SetControllerKeyAssociatedWithAction(VEHICLE_ENTER_EXIT, JOYBUTTON_FOUR, JOY_STICK);
-        case JOYBUTTON_THREE:
-            SetControllerKeyAssociatedWithAction(VEHICLE_BRAKE, JOYBUTTON_THREE, JOY_STICK);
-            SetControllerKeyAssociatedWithAction(PED_JUMPING, JOYBUTTON_THREE, JOY_STICK);
-            SetControllerKeyAssociatedWithAction(PED_SNIPER_ZOOM_IN, JOYBUTTON_THREE, JOY_STICK);
-        case 2:
-            SetControllerKeyAssociatedWithAction(VEHICLE_ACCELERATE, JOYBUTTON_TWO, JOY_STICK);
-            SetControllerKeyAssociatedWithAction(PED_SPRINT, JOYBUTTON_TWO, JOY_STICK);
-            SetControllerKeyAssociatedWithAction(PED_SNIPER_ZOOM_OUT, JOYBUTTON_TWO, JOY_STICK);
-        case 1:
-            SetControllerKeyAssociatedWithAction(PED_FIREWEAPON, JOYBUTTON_ONE, JOY_STICK);
-            SetControllerKeyAssociatedWithAction(VEHICLE_FIREWEAPON, JOYBUTTON_ONE, JOY_STICK);
+            case JOYBUTTON_SIXTEEN:
+                SetControllerKeyAssociatedWithAction(CONVERSATION_NO, JOYBUTTON_SIXTEEN, JOY_STICK);
+            case JOYBUTTON_FIFTHTEEN:
+                SetControllerKeyAssociatedWithAction(GROUP_CONTROL_BWD, JOYBUTTON_FIFTHTEEN, JOY_STICK);
+                SetControllerKeyAssociatedWithAction(VEHICLE_RADIO_STATION_DOWN, JOYBUTTON_FIFTHTEEN, JOY_STICK);
+            case JOYBUTTON_FOURTEEN:
+                SetControllerKeyAssociatedWithAction(CONVERSATION_YES, JOYBUTTON_FOURTEEN, JOY_STICK);
+            case JOYBUTTON_THIRTEEN:
+                SetControllerKeyAssociatedWithAction(GROUP_CONTROL_FWD, JOYBUTTON_THIRTEEN, JOY_STICK);
+                SetControllerKeyAssociatedWithAction(VEHICLE_RADIO_STATION_UP, JOYBUTTON_THIRTEEN, JOY_STICK);
+            case JOYBUTTON_TWELVE:
+            case JOYBUTTON_ELEVEN:
+                SetControllerKeyAssociatedWithAction(PED_LOOKBEHIND, JOYBUTTON_ELEVEN, JOY_STICK);
+                SetControllerKeyAssociatedWithAction(TOGGLE_SUBMISSIONS, JOYBUTTON_ELEVEN, JOY_STICK);
+            case JOYBUTTON_TEN:
+                SetControllerKeyAssociatedWithAction(VEHICLE_HORN, JOYBUTTON_TEN, JOY_STICK);
+                SetControllerKeyAssociatedWithAction(PED_DUCK, JOYBUTTON_TEN, JOY_STICK);
+            case JOYBUTTON_NINE:
+                SetControllerKeyAssociatedWithAction(CAMERA_CHANGE_VIEW_ALL_SITUATIONS, JOYBUTTON_NINE, JOY_STICK);
+            case JOYBUTTON_EIGHT:
+                SetControllerKeyAssociatedWithAction(VEHICLE_HANDBRAKE, JOYBUTTON_EIGHT, JOY_STICK);
+                SetControllerKeyAssociatedWithAction(PED_LOCK_TARGET, JOYBUTTON_EIGHT, JOY_STICK);
+            case JOYBUTTON_SEVEN:
+                SetControllerKeyAssociatedWithAction(PED_ANSWER_PHONE, JOYBUTTON_SEVEN, JOY_STICK);
+                SetControllerKeyAssociatedWithAction(PED_FIREWEAPON_ALT, JOYBUTTON_SEVEN, JOY_STICK);
+                SetControllerKeyAssociatedWithAction(VEHICLE_FIREWEAPON_ALT, JOYBUTTON_SEVEN, JOY_STICK);
+            case JOYBUTTON_SIX:
+                SetControllerKeyAssociatedWithAction(PED_CYCLE_WEAPON_RIGHT, JOYBUTTON_SIX, JOY_STICK);
+                SetControllerKeyAssociatedWithAction(VEHICLE_LOOKRIGHT, JOYBUTTON_SIX, JOY_STICK);
+            case JOYBUTTON_FIVE:
+                SetControllerKeyAssociatedWithAction(PED_CYCLE_WEAPON_LEFT, JOYBUTTON_FIVE, JOY_STICK);
+                SetControllerKeyAssociatedWithAction(VEHICLE_LOOKLEFT, JOYBUTTON_FIVE, JOY_STICK);
+            case JOYBUTTON_FOUR:
+                SetControllerKeyAssociatedWithAction(VEHICLE_ENTER_EXIT, JOYBUTTON_FOUR, JOY_STICK);
+            case JOYBUTTON_THREE:
+                SetControllerKeyAssociatedWithAction(VEHICLE_BRAKE, JOYBUTTON_THREE, JOY_STICK);
+                SetControllerKeyAssociatedWithAction(PED_JUMPING, JOYBUTTON_THREE, JOY_STICK);
+                SetControllerKeyAssociatedWithAction(PED_SNIPER_ZOOM_IN, JOYBUTTON_THREE, JOY_STICK);
+            case 2:
+                SetControllerKeyAssociatedWithAction(VEHICLE_ACCELERATE, JOYBUTTON_TWO, JOY_STICK);
+                SetControllerKeyAssociatedWithAction(PED_SPRINT, JOYBUTTON_TWO, JOY_STICK);
+                SetControllerKeyAssociatedWithAction(PED_SNIPER_ZOOM_OUT, JOYBUTTON_TWO, JOY_STICK);
+            case 1:
+                SetControllerKeyAssociatedWithAction(PED_FIREWEAPON, JOYBUTTON_ONE, JOY_STICK);
+                SetControllerKeyAssociatedWithAction(VEHICLE_FIREWEAPON, JOYBUTTON_ONE, JOY_STICK);
         }
     }
 }
@@ -439,12 +432,10 @@ void CControllerConfigManager::InitialiseControllerActionNameArray()
     CMessages::GxtStringCopy(m_arrControllerActionName[PED_LOOKBEHIND], TempGxtString, CONTROLLER_ACTION_NAME_LEN);
 
     AsciiToGxtChar("PED_CYCLE_WEAPON_LEFT", TempGxtString);
-    CMessages::GxtStringCopy(m_arrControllerActionName[PED_CYCLE_WEAPON_LEFT], TempGxtString,
-                             CONTROLLER_ACTION_NAME_LEN);
+    CMessages::GxtStringCopy(m_arrControllerActionName[PED_CYCLE_WEAPON_LEFT], TempGxtString, CONTROLLER_ACTION_NAME_LEN);
 
     AsciiToGxtChar("PED_CYCLE_WEAPON_RIGHT", TempGxtString);
-    CMessages::GxtStringCopy(m_arrControllerActionName[PED_CYCLE_WEAPON_RIGHT], TempGxtString,
-                             CONTROLLER_ACTION_NAME_LEN);
+    CMessages::GxtStringCopy(m_arrControllerActionName[PED_CYCLE_WEAPON_RIGHT], TempGxtString, CONTROLLER_ACTION_NAME_LEN);
 
     AsciiToGxtChar("PED_LOCK_TARGET", TempGxtString);
     CMessages::GxtStringCopy(m_arrControllerActionName[PED_LOCK_TARGET], TempGxtString, CONTROLLER_ACTION_NAME_LEN);
@@ -459,19 +450,16 @@ void CControllerConfigManager::InitialiseControllerActionNameArray()
     CMessages::GxtStringCopy(m_arrControllerActionName[PED_WALK], TempGxtString, CONTROLLER_ACTION_NAME_LEN);
 
     AsciiToGxtChar("PED_CYCLE_TARGET_LEFT", TempGxtString);
-    CMessages::GxtStringCopy(m_arrControllerActionName[PED_CYCLE_TARGET_LEFT], TempGxtString,
-                             CONTROLLER_ACTION_NAME_LEN);
+    CMessages::GxtStringCopy(m_arrControllerActionName[PED_CYCLE_TARGET_LEFT], TempGxtString, CONTROLLER_ACTION_NAME_LEN);
 
     AsciiToGxtChar("PED_CYCLE_TARGET_RIGHT", TempGxtString);
-    CMessages::GxtStringCopy(m_arrControllerActionName[PED_CYCLE_TARGET_RIGHT], TempGxtString,
-                             CONTROLLER_ACTION_NAME_LEN);
+    CMessages::GxtStringCopy(m_arrControllerActionName[PED_CYCLE_TARGET_RIGHT], TempGxtString, CONTROLLER_ACTION_NAME_LEN);
 
     AsciiToGxtChar("PED_LOCK_TARGET", TempGxtString);
     CMessages::GxtStringCopy(m_arrControllerActionName[PED_LOCK_TARGET], TempGxtString, CONTROLLER_ACTION_NAME_LEN);
 
     AsciiToGxtChar("PED_CENTER_CAMERA_BEHIND_PLAYER", TempGxtString);
-    CMessages::GxtStringCopy(m_arrControllerActionName[PED_CENTER_CAMERA_BEHIND_PLAYER], TempGxtString,
-                             CONTROLLER_ACTION_NAME_LEN);
+    CMessages::GxtStringCopy(m_arrControllerActionName[PED_CENTER_CAMERA_BEHIND_PLAYER], TempGxtString, CONTROLLER_ACTION_NAME_LEN);
 
     AsciiToGxtChar("VEHICLE_LOOKBEHIND", TempGxtString);
     CMessages::GxtStringCopy(m_arrControllerActionName[VEHICLE_LOOKBEHIND], TempGxtString, CONTROLLER_ACTION_NAME_LEN);
@@ -516,12 +504,10 @@ void CControllerConfigManager::InitialiseControllerActionNameArray()
     CMessages::GxtStringCopy(m_arrControllerActionName[VEHICLE_BRAKE], TempGxtString, CONTROLLER_ACTION_NAME_LEN);
 
     AsciiToGxtChar("VEHICLE_RADIO_STATION_UP", TempGxtString);
-    CMessages::GxtStringCopy(m_arrControllerActionName[VEHICLE_RADIO_STATION_UP], TempGxtString,
-                             CONTROLLER_ACTION_NAME_LEN);
+    CMessages::GxtStringCopy(m_arrControllerActionName[VEHICLE_RADIO_STATION_UP], TempGxtString, CONTROLLER_ACTION_NAME_LEN);
 
     AsciiToGxtChar("VEHICLE_RADIO_STATION_DOWN", TempGxtString);
-    CMessages::GxtStringCopy(m_arrControllerActionName[VEHICLE_RADIO_STATION_DOWN], TempGxtString,
-                             CONTROLLER_ACTION_NAME_LEN);
+    CMessages::GxtStringCopy(m_arrControllerActionName[VEHICLE_RADIO_STATION_DOWN], TempGxtString, CONTROLLER_ACTION_NAME_LEN);
 
     AsciiToGxtChar("TOGGLE_SUBMISSIONS", TempGxtString);
     CMessages::GxtStringCopy(m_arrControllerActionName[TOGGLE_SUBMISSIONS], TempGxtString, CONTROLLER_ACTION_NAME_LEN);
@@ -533,28 +519,22 @@ void CControllerConfigManager::InitialiseControllerActionNameArray()
     CMessages::GxtStringCopy(m_arrControllerActionName[PED_SNIPER_ZOOM_OUT], TempGxtString, CONTROLLER_ACTION_NAME_LEN);
 
     AsciiToGxtChar("PED_1RST_PERSON_LOOK_LEFT", TempGxtString);
-    CMessages::GxtStringCopy(m_arrControllerActionName[PED_1RST_PERSON_LOOK_LEFT], TempGxtString,
-                             CONTROLLER_ACTION_NAME_LEN);
+    CMessages::GxtStringCopy(m_arrControllerActionName[PED_1RST_PERSON_LOOK_LEFT], TempGxtString, CONTROLLER_ACTION_NAME_LEN);
 
     AsciiToGxtChar("PED_1RST_PERSON_LOOK_RIGHT", TempGxtString);
-    CMessages::GxtStringCopy(m_arrControllerActionName[PED_1RST_PERSON_LOOK_RIGHT], TempGxtString,
-                             CONTROLLER_ACTION_NAME_LEN);
+    CMessages::GxtStringCopy(m_arrControllerActionName[PED_1RST_PERSON_LOOK_RIGHT], TempGxtString, CONTROLLER_ACTION_NAME_LEN);
 
     AsciiToGxtChar("PED_1RST_PERSON_LOOK_UP", TempGxtString);
-    CMessages::GxtStringCopy(m_arrControllerActionName[PED_1RST_PERSON_LOOK_UP], TempGxtString,
-                             CONTROLLER_ACTION_NAME_LEN);
+    CMessages::GxtStringCopy(m_arrControllerActionName[PED_1RST_PERSON_LOOK_UP], TempGxtString, CONTROLLER_ACTION_NAME_LEN);
 
     AsciiToGxtChar("PED_1RST_PERSON_LOOK_DOWN", TempGxtString);
-    CMessages::GxtStringCopy(m_arrControllerActionName[PED_1RST_PERSON_LOOK_DOWN], TempGxtString,
-                             CONTROLLER_ACTION_NAME_LEN);
+    CMessages::GxtStringCopy(m_arrControllerActionName[PED_1RST_PERSON_LOOK_DOWN], TempGxtString, CONTROLLER_ACTION_NAME_LEN);
 
     AsciiToGxtChar("SHOW_MOUSE_POINTER_TOGGLE", TempGxtString);
-    CMessages::GxtStringCopy(m_arrControllerActionName[SHOW_MOUSE_POINTER_TOGGLE], TempGxtString,
-                             CONTROLLER_ACTION_NAME_LEN);
+    CMessages::GxtStringCopy(m_arrControllerActionName[SHOW_MOUSE_POINTER_TOGGLE], TempGxtString, CONTROLLER_ACTION_NAME_LEN);
 
     AsciiToGxtChar("CAMERA_CHANGE_VIEW_ALL_SITUATIONS", TempGxtString);
-    CMessages::GxtStringCopy(m_arrControllerActionName[CAMERA_CHANGE_VIEW_ALL_SITUATIONS], TempGxtString,
-                             CONTROLLER_ACTION_NAME_LEN);
+    CMessages::GxtStringCopy(m_arrControllerActionName[CAMERA_CHANGE_VIEW_ALL_SITUATIONS], TempGxtString, CONTROLLER_ACTION_NAME_LEN);
 
     AsciiToGxtChar("PED_FIREWEAPON", TempGxtString);
     CMessages::GxtStringCopy(m_arrControllerActionName[PED_FIREWEAPON], TempGxtString, CONTROLLER_ACTION_NAME_LEN);
@@ -566,8 +546,7 @@ void CControllerConfigManager::InitialiseControllerActionNameArray()
     CMessages::GxtStringCopy(m_arrControllerActionName[VEHICLE_FIREWEAPON], TempGxtString, CONTROLLER_ACTION_NAME_LEN);
 
     AsciiToGxtChar("VEHICLE_FIREWEAPON_ALT", TempGxtString);
-    CMessages::GxtStringCopy(m_arrControllerActionName[VEHICLE_FIREWEAPON_ALT], TempGxtString,
-                             CONTROLLER_ACTION_NAME_LEN);
+    CMessages::GxtStringCopy(m_arrControllerActionName[VEHICLE_FIREWEAPON_ALT], TempGxtString, CONTROLLER_ACTION_NAME_LEN);
 
     AsciiToGxtChar("VEHICLE_ENTER_EXIT", TempGxtString);
     CMessages::GxtStringCopy(m_arrControllerActionName[VEHICLE_ENTER_EXIT], TempGxtString, CONTROLLER_ACTION_NAME_LEN);
@@ -621,7 +600,6 @@ void CControllerConfigManager::InitialiseControllerActionNameArray()
     CMessages::GxtStringCopy(m_arrControllerActionName[TAKE_SCREEN_SHOT], TempGxtString, CONTROLLER_ACTION_NAME_LEN);
     // ME (#3296): libGTASA's pszNames and ndx are mobile's loop naming its touch-widget actions (widget_camera on,
     // Android's text); PC's action list has no widget actions (rvn2, 2026-11-21)
-
 }
 
 void CControllerConfigManager::StoreMouseButtonState(eMouseButtons MouseButton, bool ButtonState)
@@ -646,87 +624,86 @@ void CControllerConfigManager::UpdateJoyInConfigMenus_ButtonDown(RwInt32 ButtonP
 {
     if (ButtonPress != NO_JOYBUTTONS)
     {
-        CPad *pPad = CPad::GetPad(PadNumber);
+        CPad* pPad = CPad::GetPad(PadNumber);
         if (pPad)
         {
             switch (ButtonPress)
             {
-            case JOYBUTTON_SIXTEEN:
-                pPad->PCTempJoyState.DPadLeft = PAD_BUTTON_DOWN;
-                break;
-            case JOYBUTTON_FIFTHTEEN:
-                pPad->PCTempJoyState.DPadDown = PAD_BUTTON_DOWN;
-                break;
-            case JOYBUTTON_FOURTEEN:
-                pPad->PCTempJoyState.DPadRight = PAD_BUTTON_DOWN;
-                break;
-            case JOYBUTTON_THIRTEEN:
-                pPad->PCTempJoyState.DPadUp = PAD_BUTTON_DOWN;
-                break;
-            case JOYBUTTON_TWELVE:
-                if (PadNumber == 1)
-                    pPad->PCTempJoyState.Start = PAD_BUTTON_DOWN;
-                break;
-            case JOYBUTTON_ELEVEN:
-                pPad->PCTempJoyState.ShockButtonR = PAD_BUTTON_DOWN;
-                break;
-            case JOYBUTTON_TEN:
-                pPad->PCTempJoyState.ShockButtonL = PAD_BUTTON_DOWN;
-                break;
-            case JOYBUTTON_NINE:
-                pPad->PCTempJoyState.Select = PAD_BUTTON_DOWN;
-                break;
-            case JOYBUTTON_EIGHT:
-                pPad->PCTempJoyState.RightShoulder1 = PAD_BUTTON_DOWN;
-                break;
-            case JOYBUTTON_SEVEN:
-                pPad->PCTempJoyState.LeftShoulder1 = PAD_BUTTON_DOWN;
-                break;
-            case JOYBUTTON_SIX:
-                pPad->PCTempJoyState.RightShoulder2 = PAD_BUTTON_DOWN;
-                break;
-            case JOYBUTTON_FIVE:
-                pPad->PCTempJoyState.LeftShoulder2 = PAD_BUTTON_DOWN;
-                break;
+                case JOYBUTTON_SIXTEEN:
+                    pPad->PCTempJoyState.DPadLeft = PAD_BUTTON_DOWN;
+                    break;
+                case JOYBUTTON_FIFTHTEEN:
+                    pPad->PCTempJoyState.DPadDown = PAD_BUTTON_DOWN;
+                    break;
+                case JOYBUTTON_FOURTEEN:
+                    pPad->PCTempJoyState.DPadRight = PAD_BUTTON_DOWN;
+                    break;
+                case JOYBUTTON_THIRTEEN:
+                    pPad->PCTempJoyState.DPadUp = PAD_BUTTON_DOWN;
+                    break;
+                case JOYBUTTON_TWELVE:
+                    if (PadNumber == 1)
+                        pPad->PCTempJoyState.Start = PAD_BUTTON_DOWN;
+                    break;
+                case JOYBUTTON_ELEVEN:
+                    pPad->PCTempJoyState.ShockButtonR = PAD_BUTTON_DOWN;
+                    break;
+                case JOYBUTTON_TEN:
+                    pPad->PCTempJoyState.ShockButtonL = PAD_BUTTON_DOWN;
+                    break;
+                case JOYBUTTON_NINE:
+                    pPad->PCTempJoyState.Select = PAD_BUTTON_DOWN;
+                    break;
+                case JOYBUTTON_EIGHT:
+                    pPad->PCTempJoyState.RightShoulder1 = PAD_BUTTON_DOWN;
+                    break;
+                case JOYBUTTON_SEVEN:
+                    pPad->PCTempJoyState.LeftShoulder1 = PAD_BUTTON_DOWN;
+                    break;
+                case JOYBUTTON_SIX:
+                    pPad->PCTempJoyState.RightShoulder2 = PAD_BUTTON_DOWN;
+                    break;
+                case JOYBUTTON_FIVE:
+                    pPad->PCTempJoyState.LeftShoulder2 = PAD_BUTTON_DOWN;
+                    break;
             }
 
             // The face-button switches count down like the first switch (whose lines go 16 to 5); only the else
             // switch's order shows in the code: case 1 has to be last, or the early exits branch to another return.
-            if (AllValidWinJoys.JoyStickNum[0].wVendorID == CONTROLLER_SPECIAL_JOY_VENDOR_ID &&
-                AllValidWinJoys.JoyStickNum[0].wProductID == CONTROLLER_SPECIAL_JOY_PRODUCT_ID)
+            if (AllValidWinJoys.JoyStickNum[0].wVendorID == CONTROLLER_SPECIAL_JOY_VENDOR_ID && AllValidWinJoys.JoyStickNum[0].wProductID == CONTROLLER_SPECIAL_JOY_PRODUCT_ID)
             {
                 switch (ButtonPress)
                 {
-                case JOYBUTTON_FOUR:
-                    pPad->PCTempJoyState.ButtonSquare = PAD_BUTTON_DOWN;
-                    break;
-                case JOYBUTTON_THREE:
-                    pPad->PCTempJoyState.ButtonCross = PAD_BUTTON_DOWN;
-                    break;
-                case JOYBUTTON_TWO:
-                    pPad->PCTempJoyState.ButtonCircle = PAD_BUTTON_DOWN;
-                    break;
-                case JOYBUTTON_ONE:
-                    pPad->PCTempJoyState.ButtonTriangle = PAD_BUTTON_DOWN;
-                    break;
+                    case JOYBUTTON_FOUR:
+                        pPad->PCTempJoyState.ButtonSquare = PAD_BUTTON_DOWN;
+                        break;
+                    case JOYBUTTON_THREE:
+                        pPad->PCTempJoyState.ButtonCross = PAD_BUTTON_DOWN;
+                        break;
+                    case JOYBUTTON_TWO:
+                        pPad->PCTempJoyState.ButtonCircle = PAD_BUTTON_DOWN;
+                        break;
+                    case JOYBUTTON_ONE:
+                        pPad->PCTempJoyState.ButtonTriangle = PAD_BUTTON_DOWN;
+                        break;
                 }
             }
             else
             {
                 switch (ButtonPress)
                 {
-                case JOYBUTTON_FOUR:
-                    pPad->PCTempJoyState.ButtonTriangle = PAD_BUTTON_DOWN;
-                    break;
-                case JOYBUTTON_THREE:
-                    pPad->PCTempJoyState.ButtonSquare = PAD_BUTTON_DOWN;
-                    break;
-                case JOYBUTTON_TWO:
-                    pPad->PCTempJoyState.ButtonCross = PAD_BUTTON_DOWN;
-                    break;
-                case JOYBUTTON_ONE:
-                    pPad->PCTempJoyState.ButtonCircle = PAD_BUTTON_DOWN;
-                    break;
+                    case JOYBUTTON_FOUR:
+                        pPad->PCTempJoyState.ButtonTriangle = PAD_BUTTON_DOWN;
+                        break;
+                    case JOYBUTTON_THREE:
+                        pPad->PCTempJoyState.ButtonSquare = PAD_BUTTON_DOWN;
+                        break;
+                    case JOYBUTTON_TWO:
+                        pPad->PCTempJoyState.ButtonCross = PAD_BUTTON_DOWN;
+                        break;
+                    case JOYBUTTON_ONE:
+                        pPad->PCTempJoyState.ButtonCircle = PAD_BUTTON_DOWN;
+                        break;
                 }
             }
         }
@@ -755,13 +732,13 @@ void CControllerConfigManager::AffectControllerStateOn_ButtonDown(RwInt32 Button
 
     if (CanUpdate)
     {
-        CPad *pPad0 = CPad::GetPad(0);
+        CPad* pPad0 = CPad::GetPad(0);
         bool PlayerDriving = false;
         bool InFirstPersonMode = false;
 
         if (FindPlayerVehicle())
         {
-            CPlayerPed *pPlayerPed = FindPlayerPed();
+            CPlayerPed* pPlayerPed = FindPlayerPed();
             if (pPlayerPed)
             {
                 if (pPlayerPed->GetPedState() == PED_DRIVING)
@@ -774,55 +751,47 @@ void CControllerConfigManager::AffectControllerStateOn_ButtonDown(RwInt32 Button
         }
 
         // PC tests the camera modes in this order
-        if (TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_1STPERSON ||
-            TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_SNIPER ||
-            TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_ROCKETLAUNCHER ||
-            TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_ROCKETLAUNCHER_HS ||
-            TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_M16_1STPERSON ||
-            TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_CAMERA)
+        if (TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_1STPERSON || TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_SNIPER ||
+            TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_ROCKETLAUNCHER || TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_ROCKETLAUNCHER_HS ||
+            TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_M16_1STPERSON || TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_CAMERA)
         {
             InFirstPersonMode = true;
         }
 
-        CControllerState *ControllerToUpdate;
+        CControllerState* ControllerToUpdate;
         switch (ControllerType)
         {
-        case KEYBOARD:
-        case OPTIONAL_EXTRA_KEY:
-            ControllerToUpdate = &CPad::GetPad(0)->PCTempKeyState;
-            break;
-        case MOUSE:
-            ControllerToUpdate = &CPad::GetPad(0)->PCTempMouseState;
-            break;
-        case JOY_STICK:
-            ControllerToUpdate = &CPad::GetPad(0)->PCTempJoyState;
-            break;
+            case KEYBOARD:
+            case OPTIONAL_EXTRA_KEY:
+                ControllerToUpdate = &CPad::GetPad(0)->PCTempKeyState;
+                break;
+            case MOUSE:
+                ControllerToUpdate = &CPad::GetPad(0)->PCTempMouseState;
+                break;
+            case JOY_STICK:
+                ControllerToUpdate = &CPad::GetPad(0)->PCTempJoyState;
+                break;
         }
 
         if (pPad0)
         {
-            eWhatThePedIsDoing CurrentPedState = NO_STATE_YET;  // unused: libGTASA's DWARF (1087, const 0)
+            eWhatThePedIsDoing CurrentPedState = NO_STATE_YET; // unused: libGTASA's DWARF (1087, const 0)
             if (PlayerDriving)
             {
                 AffectControllerStateOn_ButtonDown_Driving(ButtonPress, ControllerType, *ControllerToUpdate);
-                AffectControllerStateOn_ButtonDown_VehicleAndThirdPersonOnly(ButtonPress, ControllerType,
-                                                                             *ControllerToUpdate);
+                AffectControllerStateOn_ButtonDown_VehicleAndThirdPersonOnly(ButtonPress, ControllerType, *ControllerToUpdate);
             }
             else
             {
-                AffectControllerStateOn_ButtonDown_FirstAndThirdPersonOnly(ButtonPress, ControllerType,
-                                                                           *ControllerToUpdate);
+                AffectControllerStateOn_ButtonDown_FirstAndThirdPersonOnly(ButtonPress, ControllerType, *ControllerToUpdate);
                 if (InFirstPersonMode)
                 {
-                    AffectControllerStateOn_ButtonDown_FirstPersonOnly(ButtonPress, ControllerType,
-                                                                       *ControllerToUpdate);
+                    AffectControllerStateOn_ButtonDown_FirstPersonOnly(ButtonPress, ControllerType, *ControllerToUpdate);
                 }
                 else
                 {
-                    AffectControllerStateOn_ButtonDown_ThirdPersonOnly(ButtonPress, ControllerType,
-                                                                       *ControllerToUpdate);
-                    AffectControllerStateOn_ButtonDown_VehicleAndThirdPersonOnly(ButtonPress, ControllerType,
-                                                                                 *ControllerToUpdate);
+                    AffectControllerStateOn_ButtonDown_ThirdPersonOnly(ButtonPress, ControllerType, *ControllerToUpdate);
+                    AffectControllerStateOn_ButtonDown_VehicleAndThirdPersonOnly(ButtonPress, ControllerType, *ControllerToUpdate);
                 }
             }
             AffectControllerStateOn_ButtonDown_AllStates(ButtonPress, ControllerType, *ControllerToUpdate);
@@ -830,9 +799,7 @@ void CControllerConfigManager::AffectControllerStateOn_ButtonDown(RwInt32 Button
     }
 }
 
-void CControllerConfigManager::AffectControllerStateOn_ButtonDown_Driving(RwInt32 ButtonPress,
-                                                                          eControllerType ControllerType,
-                                                                          CControllerState &ControllerToUpdate)
+void CControllerConfigManager::AffectControllerStateOn_ButtonDown_Driving(RwInt32 ButtonPress, eControllerType ControllerType, CControllerState& ControllerToUpdate)
 {
     if (GetControllerKeyAssociatedWithAction(VEHICLE_FIREWEAPON, ControllerType) == ButtonPress)
         ControllerToUpdate.ButtonCircle = PAD_BUTTON_DOWN;
@@ -963,9 +930,7 @@ void CControllerConfigManager::AffectControllerStateOn_ButtonDown_Driving(RwInt3
     }
 }
 
-void CControllerConfigManager::AffectControllerStateOn_ButtonDown_FirstPersonOnly(RwInt32 ButtonPress,
-                                                                                  eControllerType ControllerType,
-                                                                                  CControllerState &ControllerToUpdate)
+void CControllerConfigManager::AffectControllerStateOn_ButtonDown_FirstPersonOnly(RwInt32 ButtonPress, eControllerType ControllerType, CControllerState& ControllerToUpdate)
 {
     if (GetControllerKeyAssociatedWithAction(PED_SNIPER_ZOOM_IN, ControllerType) == ButtonPress)
         ControllerToUpdate.ButtonSquare = PAD_BUTTON_DOWN;
@@ -975,9 +940,7 @@ void CControllerConfigManager::AffectControllerStateOn_ButtonDown_FirstPersonOnl
         ControllerToUpdate.ShockButtonL = PAD_BUTTON_DOWN;
 }
 
-void CControllerConfigManager::AffectControllerStateOn_ButtonDown_ThirdPersonOnly(RwInt32 ButtonPress,
-                                                                                  eControllerType ControllerType,
-                                                                                  CControllerState &ControllerToUpdate)
+void CControllerConfigManager::AffectControllerStateOn_ButtonDown_ThirdPersonOnly(RwInt32 ButtonPress, eControllerType ControllerType, CControllerState& ControllerToUpdate)
 {
     if (GetControllerKeyAssociatedWithAction(PED_LOOKBEHIND, ControllerType) == ButtonPress)
         ControllerToUpdate.ShockButtonR = PAD_BUTTON_DOWN;
@@ -1000,10 +963,9 @@ void CControllerConfigManager::AffectControllerStateOn_ButtonDown_ThirdPersonOnl
     }
 }
 
-void CControllerConfigManager::AffectControllerStateOn_ButtonDown_FirstAndThirdPersonOnly(
-    RwInt32 ButtonPress, eControllerType ControllerType, CControllerState &ControllerToUpdate)
+void CControllerConfigManager::AffectControllerStateOn_ButtonDown_FirstAndThirdPersonOnly(RwInt32 ButtonPress, eControllerType ControllerType, CControllerState& ControllerToUpdate)
 {
-    CPad *pPad0 = CPad::GetPad(0);
+    CPad* pPad0 = CPad::GetPad(0);
 
     if (GetControllerKeyAssociatedWithAction(PED_FIREWEAPON, ControllerType) == ButtonPress)
         ControllerToUpdate.ButtonCircle = PAD_BUTTON_DOWN;
@@ -1138,9 +1100,7 @@ void CControllerConfigManager::AffectControllerStateOn_ButtonDown_FirstAndThirdP
     }
 }
 
-void CControllerConfigManager::AffectControllerStateOn_ButtonDown_AllStates(RwInt32 ButtonPress,
-                                                                            eControllerType ControllerType,
-                                                                            CControllerState &ControllerToUpdate)
+void CControllerConfigManager::AffectControllerStateOn_ButtonDown_AllStates(RwInt32 ButtonPress, eControllerType ControllerType, CControllerState& ControllerToUpdate)
 {
     if (GetControllerKeyAssociatedWithAction(CAMERA_CHANGE_VIEW_ALL_SITUATIONS, ControllerType) == ButtonPress)
         ControllerToUpdate.Select = PAD_BUTTON_DOWN;
@@ -1172,103 +1132,99 @@ void CControllerConfigManager::AffectControllerStateOn_ButtonDown_AllStates(RwIn
         ControllerToUpdate.m_bChatIndicated = PAD_BUTTON_DOWN;
 }
 
-void CControllerConfigManager::AffectControllerStateOn_ButtonDown_VehicleAndThirdPersonOnly(
-    RwInt32 ButtonPress, eControllerType ControllerType, CControllerState &ControllerToUpdate)
+void CControllerConfigManager::AffectControllerStateOn_ButtonDown_VehicleAndThirdPersonOnly(RwInt32 ButtonPress, eControllerType ControllerType,
+                                                                                            CControllerState& ControllerToUpdate)
 {
     if (GetControllerKeyAssociatedWithAction(VEHICLE_ENTER_EXIT, ControllerType) == ButtonPress)
         ControllerToUpdate.ButtonTriangle = PAD_BUTTON_DOWN;
 }
 
-void CControllerConfigManager::AffectControllerStateOn_ButtonDown_DebugStuff(RwInt32 ButtonPress,
-                                                                             eControllerType ControllerType)
-{
-}
+void CControllerConfigManager::AffectControllerStateOn_ButtonDown_DebugStuff(RwInt32 ButtonPress, eControllerType ControllerType) {}
 
 void CControllerConfigManager::UpdateJoyInConfigMenus_ButtonUp(RwInt32 ButtonPress, int PadNumber)
 {
     if (ButtonPress != NO_JOYBUTTONS)
     {
-        CPad *pPad = CPad::GetPad(PadNumber);
+        CPad* pPad = CPad::GetPad(PadNumber);
         if (pPad)
         {
             switch (ButtonPress)
             {
-            case JOYBUTTON_SIXTEEN:
-                pPad->PCTempJoyState.DPadLeft = 0;
-                break;
-            case JOYBUTTON_FIFTHTEEN:
-                pPad->PCTempJoyState.DPadDown = 0;
-                break;
-            case JOYBUTTON_FOURTEEN:
-                pPad->PCTempJoyState.DPadRight = 0;
-                break;
-            case JOYBUTTON_THIRTEEN:
-                pPad->PCTempJoyState.DPadUp = 0;
-                break;
-            case JOYBUTTON_TWELVE:
-                if (PadNumber == 1)
-                    pPad->PCTempJoyState.Start = 0;
-                break;
-            case JOYBUTTON_ELEVEN:
-                pPad->PCTempJoyState.ShockButtonR = 0;
-                break;
-            case JOYBUTTON_TEN:
-                pPad->PCTempJoyState.ShockButtonL = 0;
-                break;
-            case JOYBUTTON_NINE:
-                pPad->PCTempJoyState.Select = 0;
-                break;
-            case JOYBUTTON_EIGHT:
-                pPad->PCTempJoyState.RightShoulder1 = 0;
-                break;
-            case JOYBUTTON_SEVEN:
-                pPad->PCTempJoyState.LeftShoulder1 = 0;
-                break;
-            case JOYBUTTON_SIX:
-                pPad->PCTempJoyState.RightShoulder2 = 0;
-                break;
-            case JOYBUTTON_FIVE:
-                pPad->PCTempJoyState.LeftShoulder2 = 0;
-                break;
+                case JOYBUTTON_SIXTEEN:
+                    pPad->PCTempJoyState.DPadLeft = 0;
+                    break;
+                case JOYBUTTON_FIFTHTEEN:
+                    pPad->PCTempJoyState.DPadDown = 0;
+                    break;
+                case JOYBUTTON_FOURTEEN:
+                    pPad->PCTempJoyState.DPadRight = 0;
+                    break;
+                case JOYBUTTON_THIRTEEN:
+                    pPad->PCTempJoyState.DPadUp = 0;
+                    break;
+                case JOYBUTTON_TWELVE:
+                    if (PadNumber == 1)
+                        pPad->PCTempJoyState.Start = 0;
+                    break;
+                case JOYBUTTON_ELEVEN:
+                    pPad->PCTempJoyState.ShockButtonR = 0;
+                    break;
+                case JOYBUTTON_TEN:
+                    pPad->PCTempJoyState.ShockButtonL = 0;
+                    break;
+                case JOYBUTTON_NINE:
+                    pPad->PCTempJoyState.Select = 0;
+                    break;
+                case JOYBUTTON_EIGHT:
+                    pPad->PCTempJoyState.RightShoulder1 = 0;
+                    break;
+                case JOYBUTTON_SEVEN:
+                    pPad->PCTempJoyState.LeftShoulder1 = 0;
+                    break;
+                case JOYBUTTON_SIX:
+                    pPad->PCTempJoyState.RightShoulder2 = 0;
+                    break;
+                case JOYBUTTON_FIVE:
+                    pPad->PCTempJoyState.LeftShoulder2 = 0;
+                    break;
             }
 
             // The face-button switches count down like the first switch (whose lines go 16 to 5); only the else
             // switch's order shows in the code: case 1 has to be last, or the early exits branch to another return.
-            if (AllValidWinJoys.JoyStickNum[0].wVendorID == CONTROLLER_SPECIAL_JOY_VENDOR_ID &&
-                AllValidWinJoys.JoyStickNum[0].wProductID == CONTROLLER_SPECIAL_JOY_PRODUCT_ID)
+            if (AllValidWinJoys.JoyStickNum[0].wVendorID == CONTROLLER_SPECIAL_JOY_VENDOR_ID && AllValidWinJoys.JoyStickNum[0].wProductID == CONTROLLER_SPECIAL_JOY_PRODUCT_ID)
             {
                 switch (ButtonPress)
                 {
-                case JOYBUTTON_FOUR:
-                    pPad->PCTempJoyState.ButtonSquare = 0;
-                    break;
-                case JOYBUTTON_THREE:
-                    pPad->PCTempJoyState.ButtonCross = 0;
-                    break;
-                case JOYBUTTON_TWO:
-                    pPad->PCTempJoyState.ButtonCircle = 0;
-                    break;
-                case JOYBUTTON_ONE:
-                    pPad->PCTempJoyState.ButtonTriangle = 0;
-                    break;
+                    case JOYBUTTON_FOUR:
+                        pPad->PCTempJoyState.ButtonSquare = 0;
+                        break;
+                    case JOYBUTTON_THREE:
+                        pPad->PCTempJoyState.ButtonCross = 0;
+                        break;
+                    case JOYBUTTON_TWO:
+                        pPad->PCTempJoyState.ButtonCircle = 0;
+                        break;
+                    case JOYBUTTON_ONE:
+                        pPad->PCTempJoyState.ButtonTriangle = 0;
+                        break;
                 }
             }
             else
             {
                 switch (ButtonPress)
                 {
-                case JOYBUTTON_FOUR:
-                    pPad->PCTempJoyState.ButtonTriangle = 0;
-                    break;
-                case JOYBUTTON_THREE:
-                    pPad->PCTempJoyState.ButtonSquare = 0;
-                    break;
-                case JOYBUTTON_TWO:
-                    pPad->PCTempJoyState.ButtonCross = 0;
-                    break;
-                case JOYBUTTON_ONE:
-                    pPad->PCTempJoyState.ButtonCircle = 0;
-                    break;
+                    case JOYBUTTON_FOUR:
+                        pPad->PCTempJoyState.ButtonTriangle = 0;
+                        break;
+                    case JOYBUTTON_THREE:
+                        pPad->PCTempJoyState.ButtonSquare = 0;
+                        break;
+                    case JOYBUTTON_TWO:
+                        pPad->PCTempJoyState.ButtonCross = 0;
+                        break;
+                    case JOYBUTTON_ONE:
+                        pPad->PCTempJoyState.ButtonCircle = 0;
+                        break;
                 }
             }
         }
@@ -1295,24 +1251,24 @@ void CControllerConfigManager::AffectControllerStateOn_ButtonUp(RwInt32 ButtonPr
             CanUpdate = false;
     }
 
-    CControllerState *ControllerToUpdate;
+    CControllerState* ControllerToUpdate;
     switch (ControllerType)
     {
-    case KEYBOARD:
-    case OPTIONAL_EXTRA_KEY:
-        ControllerToUpdate = &CPad::GetPad(0)->PCTempKeyState;
-        break;
-    case MOUSE:
-        ControllerToUpdate = &CPad::GetPad(0)->PCTempMouseState;
-        break;
-    case JOY_STICK:
-        ControllerToUpdate = &CPad::GetPad(0)->PCTempJoyState;
-        break;
+        case KEYBOARD:
+        case OPTIONAL_EXTRA_KEY:
+            ControllerToUpdate = &CPad::GetPad(0)->PCTempKeyState;
+            break;
+        case MOUSE:
+            ControllerToUpdate = &CPad::GetPad(0)->PCTempMouseState;
+            break;
+        case JOY_STICK:
+            ControllerToUpdate = &CPad::GetPad(0)->PCTempJoyState;
+            break;
     }
 
     if (CanUpdate)
     {
-        CPad *pPad0 = CPad::GetPad(0);
+        CPad* pPad0 = CPad::GetPad(0);
 
         if (pPad0)
         {
@@ -1322,9 +1278,7 @@ void CControllerConfigManager::AffectControllerStateOn_ButtonUp(RwInt32 ButtonPr
     }
 }
 
-void CControllerConfigManager::AffectControllerStateOn_ButtonUp_All_Player_States(RwInt32 ButtonPress,
-                                                                                  eControllerType ControllerType,
-                                                                                  CControllerState &ControllerToUpdate)
+void CControllerConfigManager::AffectControllerStateOn_ButtonUp_All_Player_States(RwInt32 ButtonPress, eControllerType ControllerType, CControllerState& ControllerToUpdate)
 {
     if (GetControllerKeyAssociatedWithAction(NETWORK_TALK, ControllerType) == ButtonPress)
         ControllerToUpdate.m_bChatIndicated = 0;
@@ -1332,10 +1286,7 @@ void CControllerConfigManager::AffectControllerStateOn_ButtonUp_All_Player_State
         ControllerToUpdate.m_bVehicleMouseLook = 0;
 }
 
-void CControllerConfigManager::AffectControllerStateOn_ButtonUp_DebugStuff(RwInt32 ButtonPress,
-                                                                           eControllerType ControllerType)
-{
-}
+void CControllerConfigManager::AffectControllerStateOn_ButtonUp_DebugStuff(RwInt32 ButtonPress, eControllerType ControllerType) {}
 
 void CControllerConfigManager::AffectPadFromKeyBoard()
 {
@@ -1424,182 +1375,182 @@ bool CControllerConfigManager::GetIsKeyboardKeyDown(RsKeyCodes RwKeyCodeToCheck)
 
     switch (RwKeyCodeToCheck)
     {
-    case rsESC:
-        if (CPad::GetPad(0)->NewKeyState.kESC)
-            return true;
-        break;
-    case rsINS:
-        if (CPad::GetPad(0)->NewKeyState.kINS)
-            return true;
-        break;
-    case rsDEL:
-        if (CPad::GetPad(0)->NewKeyState.kDEL)
-            return true;
-        break;
-    case rsHOME:
-        if (CPad::GetPad(0)->NewKeyState.kHOME)
-            return true;
-        break;
-    case rsEND:
-        if (CPad::GetPad(0)->NewKeyState.kEND)
-            return true;
-        break;
-    case rsPGUP:
-        if (CPad::GetPad(0)->NewKeyState.kPGUP)
-            return true;
-        break;
-    case rsPGDN:
-        if (CPad::GetPad(0)->NewKeyState.kPGDN)
-            return true;
-        break;
-    case rsUP:
-        if (CPad::GetPad(0)->NewKeyState.kUP)
-            return true;
-        break;
-    case rsDOWN:
-        if (CPad::GetPad(0)->NewKeyState.kDOWN)
-            return true;
-        break;
-    case rsLEFT:
-        if (CPad::GetPad(0)->NewKeyState.kLEFT)
-            return true;
-        break;
-    case rsRIGHT:
-        if (CPad::GetPad(0)->NewKeyState.kRIGHT)
-            return true;
-        break;
-    case rsSCROLL_LOCK:
-        if (CPad::GetPad(0)->NewKeyState.kSCROLL_LOCK)
-            return true;
-        break;
-    case rsPAUSE_BREAK:
-        if (CPad::GetPad(0)->NewKeyState.kPAUSE_BREAK)
-            return true;
-        break;
-    case rsNUMLOCK:
-        if (CPad::GetPad(0)->NewKeyState.kNUMPAD_NUMLOCK)
-            return true;
-        break;
-    case rsNUMPAD_FRW_SLASH:
-        if (CPad::GetPad(0)->NewKeyState.kNUMPAD_DIVIDE)
-            return true;
-        break;
-    case rsNUMPAD_STAR:
-        if (CPad::GetPad(0)->NewKeyState.kNUMPAD_TIMES)
-            return true;
-        break;
-    case rsNUMPAD_MINUS:
-        if (CPad::GetPad(0)->NewKeyState.kNUMPAD_MINUS)
-            return true;
-        break;
-    case rsNUMPAD_PLUS_SIGN:
-        if (CPad::GetPad(0)->NewKeyState.kNUMPAD_PLUS)
-            return true;
-        break;
-    case rsNUMPAD_ENTER:
-        if (CPad::GetPad(0)->NewKeyState.kNUMPAD_ENTER)
-            return true;
-        break;
-    case rsNUMPAD_DOT:
-        if (CPad::GetPad(0)->NewKeyState.kNUMPAD_DOT)
-            return true;
-        break;
-    case rsNUMPAD_ONE:
-        if (CPad::GetPad(0)->NewKeyState.kNUMPAD_ONE)
-            return true;
-        break;
-    case rsNUMPAD_TWO:
-        if (CPad::GetPad(0)->NewKeyState.kNUMPAD_TWO)
-            return true;
-        break;
-    case rsNUMPAD_THREE:
-        if (CPad::GetPad(0)->NewKeyState.kNUMPAD_THREE)
-            return true;
-        break;
-    case rsNUMPAD_FOUR:
-        if (CPad::GetPad(0)->NewKeyState.kNUMPAD_FOUR)
-            return true;
-        break;
-    case rsNUMPAD_FIVE:
-        if (CPad::GetPad(0)->NewKeyState.kNUMPAD_FIVE)
-            return true;
-        break;
-    case rsNUMPAD_SIX:
-        if (CPad::GetPad(0)->NewKeyState.kNUMPAD_SIX)
-            return true;
-        break;
-    case rsNUMPAD_SEVEN:
-        if (CPad::GetPad(0)->NewKeyState.kNUMPAD_SEVEN)
-            return true;
-        break;
-    case rsNUMPAD_EIGHT:
-        if (CPad::GetPad(0)->NewKeyState.kNUMPAD_EIGHT)
-            return true;
-        break;
-    case rsNUMPAD_NINE:
-        if (CPad::GetPad(0)->NewKeyState.kNUMPAD_NINE)
-            return true;
-        break;
-    case rsNUMPAD_ZERO:
-        if (CPad::GetPad(0)->NewKeyState.kNUMPAD_ZERO)
-            return true;
-        break;
-    case rsBACKSP:
-        if (CPad::GetPad(0)->NewKeyState.kBACKSP)
-            return true;
-        break;
-    case rsTAB:
-        if (CPad::GetPad(0)->NewKeyState.kTAB)
-            return true;
-        break;
-    case rsCAPSLK:
-        if (CPad::GetPad(0)->NewKeyState.kCAPSLK)
-            return true;
-        break;
-    case rsENTER:
-        if (CPad::GetPad(0)->NewKeyState.kENTER)
-            return true;
-        break;
-    case rsLSHIFT:
-        if (CPad::GetPad(0)->NewKeyState.kLSHIFT)
-            return true;
-        break;
-    case rsSHIFT:
-        if (CPad::GetPad(0)->NewKeyState.k98_SHIFT)
-            return true;
-        break;
-    case rsRSHIFT:
-        if (CPad::GetPad(0)->NewKeyState.kRSHIFT)
-            return true;
-        break;
-    case rsLCTRL:
-        if (CPad::GetPad(0)->NewKeyState.kLCTRL)
-            return true;
-        break;
-    case rsRCTRL:
-        if (CPad::GetPad(0)->NewKeyState.kRCTRL)
-            return true;
-        break;
-    case rsLALT:
-        if (CPad::GetPad(0)->NewKeyState.kLALT)
-            return true;
-        break;
-    case rsRALT:
-        if (CPad::GetPad(0)->NewKeyState.kRALT)
-            return true;
-        break;
-    case rsLEFT_WINDOW_KEY:
-        if (CPad::GetPad(0)->NewKeyState.kLEFT_WINDOW_KEY)
-            return true;
-        break;
-    case rsRIGHT_WINDOW_KEY:
-        if (CPad::GetPad(0)->NewKeyState.kRIGHT_WINDOW_KEY)
-            return true;
-        break;
-    case rsRIGHT_CLICK_MENU:
-        if (CPad::GetPad(0)->NewKeyState.kWINDOW_RIGHT_CLICK_KEY)
-            return true;
-        break;
+        case rsESC:
+            if (CPad::GetPad(0)->NewKeyState.kESC)
+                return true;
+            break;
+        case rsINS:
+            if (CPad::GetPad(0)->NewKeyState.kINS)
+                return true;
+            break;
+        case rsDEL:
+            if (CPad::GetPad(0)->NewKeyState.kDEL)
+                return true;
+            break;
+        case rsHOME:
+            if (CPad::GetPad(0)->NewKeyState.kHOME)
+                return true;
+            break;
+        case rsEND:
+            if (CPad::GetPad(0)->NewKeyState.kEND)
+                return true;
+            break;
+        case rsPGUP:
+            if (CPad::GetPad(0)->NewKeyState.kPGUP)
+                return true;
+            break;
+        case rsPGDN:
+            if (CPad::GetPad(0)->NewKeyState.kPGDN)
+                return true;
+            break;
+        case rsUP:
+            if (CPad::GetPad(0)->NewKeyState.kUP)
+                return true;
+            break;
+        case rsDOWN:
+            if (CPad::GetPad(0)->NewKeyState.kDOWN)
+                return true;
+            break;
+        case rsLEFT:
+            if (CPad::GetPad(0)->NewKeyState.kLEFT)
+                return true;
+            break;
+        case rsRIGHT:
+            if (CPad::GetPad(0)->NewKeyState.kRIGHT)
+                return true;
+            break;
+        case rsSCROLL_LOCK:
+            if (CPad::GetPad(0)->NewKeyState.kSCROLL_LOCK)
+                return true;
+            break;
+        case rsPAUSE_BREAK:
+            if (CPad::GetPad(0)->NewKeyState.kPAUSE_BREAK)
+                return true;
+            break;
+        case rsNUMLOCK:
+            if (CPad::GetPad(0)->NewKeyState.kNUMPAD_NUMLOCK)
+                return true;
+            break;
+        case rsNUMPAD_FRW_SLASH:
+            if (CPad::GetPad(0)->NewKeyState.kNUMPAD_DIVIDE)
+                return true;
+            break;
+        case rsNUMPAD_STAR:
+            if (CPad::GetPad(0)->NewKeyState.kNUMPAD_TIMES)
+                return true;
+            break;
+        case rsNUMPAD_MINUS:
+            if (CPad::GetPad(0)->NewKeyState.kNUMPAD_MINUS)
+                return true;
+            break;
+        case rsNUMPAD_PLUS_SIGN:
+            if (CPad::GetPad(0)->NewKeyState.kNUMPAD_PLUS)
+                return true;
+            break;
+        case rsNUMPAD_ENTER:
+            if (CPad::GetPad(0)->NewKeyState.kNUMPAD_ENTER)
+                return true;
+            break;
+        case rsNUMPAD_DOT:
+            if (CPad::GetPad(0)->NewKeyState.kNUMPAD_DOT)
+                return true;
+            break;
+        case rsNUMPAD_ONE:
+            if (CPad::GetPad(0)->NewKeyState.kNUMPAD_ONE)
+                return true;
+            break;
+        case rsNUMPAD_TWO:
+            if (CPad::GetPad(0)->NewKeyState.kNUMPAD_TWO)
+                return true;
+            break;
+        case rsNUMPAD_THREE:
+            if (CPad::GetPad(0)->NewKeyState.kNUMPAD_THREE)
+                return true;
+            break;
+        case rsNUMPAD_FOUR:
+            if (CPad::GetPad(0)->NewKeyState.kNUMPAD_FOUR)
+                return true;
+            break;
+        case rsNUMPAD_FIVE:
+            if (CPad::GetPad(0)->NewKeyState.kNUMPAD_FIVE)
+                return true;
+            break;
+        case rsNUMPAD_SIX:
+            if (CPad::GetPad(0)->NewKeyState.kNUMPAD_SIX)
+                return true;
+            break;
+        case rsNUMPAD_SEVEN:
+            if (CPad::GetPad(0)->NewKeyState.kNUMPAD_SEVEN)
+                return true;
+            break;
+        case rsNUMPAD_EIGHT:
+            if (CPad::GetPad(0)->NewKeyState.kNUMPAD_EIGHT)
+                return true;
+            break;
+        case rsNUMPAD_NINE:
+            if (CPad::GetPad(0)->NewKeyState.kNUMPAD_NINE)
+                return true;
+            break;
+        case rsNUMPAD_ZERO:
+            if (CPad::GetPad(0)->NewKeyState.kNUMPAD_ZERO)
+                return true;
+            break;
+        case rsBACKSP:
+            if (CPad::GetPad(0)->NewKeyState.kBACKSP)
+                return true;
+            break;
+        case rsTAB:
+            if (CPad::GetPad(0)->NewKeyState.kTAB)
+                return true;
+            break;
+        case rsCAPSLK:
+            if (CPad::GetPad(0)->NewKeyState.kCAPSLK)
+                return true;
+            break;
+        case rsENTER:
+            if (CPad::GetPad(0)->NewKeyState.kENTER)
+                return true;
+            break;
+        case rsLSHIFT:
+            if (CPad::GetPad(0)->NewKeyState.kLSHIFT)
+                return true;
+            break;
+        case rsSHIFT:
+            if (CPad::GetPad(0)->NewKeyState.k98_SHIFT)
+                return true;
+            break;
+        case rsRSHIFT:
+            if (CPad::GetPad(0)->NewKeyState.kRSHIFT)
+                return true;
+            break;
+        case rsLCTRL:
+            if (CPad::GetPad(0)->NewKeyState.kLCTRL)
+                return true;
+            break;
+        case rsRCTRL:
+            if (CPad::GetPad(0)->NewKeyState.kRCTRL)
+                return true;
+            break;
+        case rsLALT:
+            if (CPad::GetPad(0)->NewKeyState.kLALT)
+                return true;
+            break;
+        case rsRALT:
+            if (CPad::GetPad(0)->NewKeyState.kRALT)
+                return true;
+            break;
+        case rsLEFT_WINDOW_KEY:
+            if (CPad::GetPad(0)->NewKeyState.kLEFT_WINDOW_KEY)
+                return true;
+            break;
+        case rsRIGHT_WINDOW_KEY:
+            if (CPad::GetPad(0)->NewKeyState.kRIGHT_WINDOW_KEY)
+                return true;
+            break;
+        case rsRIGHT_CLICK_MENU:
+            if (CPad::GetPad(0)->NewKeyState.kWINDOW_RIGHT_CLICK_KEY)
+                return true;
+            break;
     }
     return false;
 }
@@ -1623,182 +1574,182 @@ bool CControllerConfigManager::GetIsKeyboardKeyJustDown(RsKeyCodes RwKeyCodeToCh
 
     switch (RwKeyCodeToCheck)
     {
-    case rsESC:
-        if (CPad::GetPad(0)->NewKeyState.kESC && !CPad::GetPad(0)->OldKeyState.kESC)
-            return true;
-        break;
-    case rsINS:
-        if (CPad::GetPad(0)->NewKeyState.kINS && !CPad::GetPad(0)->OldKeyState.kINS)
-            return true;
-        break;
-    case rsDEL:
-        if (CPad::GetPad(0)->NewKeyState.kDEL && !CPad::GetPad(0)->OldKeyState.kDEL)
-            return true;
-        break;
-    case rsHOME:
-        if (CPad::GetPad(0)->NewKeyState.kHOME && !CPad::GetPad(0)->OldKeyState.kHOME)
-            return true;
-        break;
-    case rsEND:
-        if (CPad::GetPad(0)->NewKeyState.kEND && !CPad::GetPad(0)->OldKeyState.kEND)
-            return true;
-        break;
-    case rsPGUP:
-        if (CPad::GetPad(0)->NewKeyState.kPGUP && !CPad::GetPad(0)->OldKeyState.kPGUP)
-            return true;
-        break;
-    case rsPGDN:
-        if (CPad::GetPad(0)->NewKeyState.kPGDN && !CPad::GetPad(0)->OldKeyState.kPGDN)
-            return true;
-        break;
-    case rsUP:
-        if (CPad::GetPad(0)->NewKeyState.kUP && !CPad::GetPad(0)->OldKeyState.kUP)
-            return true;
-        break;
-    case rsDOWN:
-        if (CPad::GetPad(0)->NewKeyState.kDOWN && !CPad::GetPad(0)->OldKeyState.kDOWN)
-            return true;
-        break;
-    case rsLEFT:
-        if (CPad::GetPad(0)->NewKeyState.kLEFT && !CPad::GetPad(0)->OldKeyState.kLEFT)
-            return true;
-        break;
-    case rsRIGHT:
-        if (CPad::GetPad(0)->NewKeyState.kRIGHT && !CPad::GetPad(0)->OldKeyState.kRIGHT)
-            return true;
-        break;
-    case rsSCROLL_LOCK:
-        if (CPad::GetPad(0)->NewKeyState.kSCROLL_LOCK && !CPad::GetPad(0)->OldKeyState.kSCROLL_LOCK)
-            return true;
-        break;
-    case rsPAUSE_BREAK:
-        if (CPad::GetPad(0)->NewKeyState.kPAUSE_BREAK && !CPad::GetPad(0)->OldKeyState.kPAUSE_BREAK)
-            return true;
-        break;
-    case rsNUMLOCK:
-        if (CPad::GetPad(0)->NewKeyState.kNUMPAD_NUMLOCK && !CPad::GetPad(0)->OldKeyState.kNUMPAD_NUMLOCK)
-            return true;
-        break;
-    case rsNUMPAD_FRW_SLASH:
-        if (CPad::GetPad(0)->NewKeyState.kNUMPAD_DIVIDE && !CPad::GetPad(0)->OldKeyState.kNUMPAD_DIVIDE)
-            return true;
-        break;
-    case rsNUMPAD_STAR:
-        if (CPad::GetPad(0)->NewKeyState.kNUMPAD_TIMES && !CPad::GetPad(0)->OldKeyState.kNUMPAD_TIMES)
-            return true;
-        break;
-    case rsNUMPAD_MINUS:
-        if (CPad::GetPad(0)->NewKeyState.kNUMPAD_MINUS && !CPad::GetPad(0)->OldKeyState.kNUMPAD_MINUS)
-            return true;
-        break;
-    case rsNUMPAD_PLUS_SIGN:
-        if (CPad::GetPad(0)->NewKeyState.kNUMPAD_PLUS && !CPad::GetPad(0)->OldKeyState.kNUMPAD_PLUS)
-            return true;
-        break;
-    case rsNUMPAD_ENTER:
-        if (CPad::GetPad(0)->NewKeyState.kNUMPAD_ENTER && !CPad::GetPad(0)->OldKeyState.kNUMPAD_ENTER)
-            return true;
-        break;
-    case rsNUMPAD_DOT:
-        if (CPad::GetPad(0)->NewKeyState.kNUMPAD_DOT && !CPad::GetPad(0)->OldKeyState.kNUMPAD_DOT)
-            return true;
-        break;
-    case rsNUMPAD_ONE:
-        if (CPad::GetPad(0)->NewKeyState.kNUMPAD_ONE && !CPad::GetPad(0)->OldKeyState.kNUMPAD_ONE)
-            return true;
-        break;
-    case rsNUMPAD_TWO:
-        if (CPad::GetPad(0)->NewKeyState.kNUMPAD_TWO && !CPad::GetPad(0)->OldKeyState.kNUMPAD_TWO)
-            return true;
-        break;
-    case rsNUMPAD_THREE:
-        if (CPad::GetPad(0)->NewKeyState.kNUMPAD_THREE && !CPad::GetPad(0)->OldKeyState.kNUMPAD_THREE)
-            return true;
-        break;
-    case rsNUMPAD_FOUR:
-        if (CPad::GetPad(0)->NewKeyState.kNUMPAD_FOUR && !CPad::GetPad(0)->OldKeyState.kNUMPAD_FOUR)
-            return true;
-        break;
-    case rsNUMPAD_FIVE:
-        if (CPad::GetPad(0)->NewKeyState.kNUMPAD_FIVE && !CPad::GetPad(0)->OldKeyState.kNUMPAD_FIVE)
-            return true;
-        break;
-    case rsNUMPAD_SIX:
-        if (CPad::GetPad(0)->NewKeyState.kNUMPAD_SIX && !CPad::GetPad(0)->OldKeyState.kNUMPAD_SIX)
-            return true;
-        break;
-    case rsNUMPAD_SEVEN:
-        if (CPad::GetPad(0)->NewKeyState.kNUMPAD_SEVEN && !CPad::GetPad(0)->OldKeyState.kNUMPAD_SEVEN)
-            return true;
-        break;
-    case rsNUMPAD_EIGHT:
-        if (CPad::GetPad(0)->NewKeyState.kNUMPAD_EIGHT && !CPad::GetPad(0)->OldKeyState.kNUMPAD_EIGHT)
-            return true;
-        break;
-    case rsNUMPAD_NINE:
-        if (CPad::GetPad(0)->NewKeyState.kNUMPAD_NINE && !CPad::GetPad(0)->OldKeyState.kNUMPAD_NINE)
-            return true;
-        break;
-    case rsNUMPAD_ZERO:
-        if (CPad::GetPad(0)->NewKeyState.kNUMPAD_ZERO && !CPad::GetPad(0)->OldKeyState.kNUMPAD_ZERO)
-            return true;
-        break;
-    case rsBACKSP:
-        if (CPad::GetPad(0)->NewKeyState.kBACKSP && !CPad::GetPad(0)->OldKeyState.kBACKSP)
-            return true;
-        break;
-    case rsTAB:
-        if (CPad::GetPad(0)->NewKeyState.kTAB && !CPad::GetPad(0)->OldKeyState.kTAB)
-            return true;
-        break;
-    case rsCAPSLK:
-        if (CPad::GetPad(0)->NewKeyState.kCAPSLK && !CPad::GetPad(0)->OldKeyState.kCAPSLK)
-            return true;
-        break;
-    case rsENTER:
-        if (CPad::GetPad(0)->NewKeyState.kENTER && !CPad::GetPad(0)->OldKeyState.kENTER)
-            return true;
-        break;
-    case rsLSHIFT:
-        if (CPad::GetPad(0)->NewKeyState.kLSHIFT && !CPad::GetPad(0)->OldKeyState.kLSHIFT)
-            return true;
-        break;
-    case rsSHIFT:
-        if (CPad::GetPad(0)->NewKeyState.k98_SHIFT && !CPad::GetPad(0)->OldKeyState.k98_SHIFT)
-            return true;
-        break;
-    case rsRSHIFT:
-        if (CPad::GetPad(0)->NewKeyState.kRSHIFT && !CPad::GetPad(0)->OldKeyState.kRSHIFT)
-            return true;
-        break;
-    case rsLCTRL:
-        if (CPad::GetPad(0)->NewKeyState.kLCTRL && !CPad::GetPad(0)->OldKeyState.kLCTRL)
-            return true;
-        break;
-    case rsRCTRL:
-        if (CPad::GetPad(0)->NewKeyState.kRCTRL && !CPad::GetPad(0)->OldKeyState.kRCTRL)
-            return true;
-        break;
-    case rsLALT:
-        if (CPad::GetPad(0)->NewKeyState.kLALT && !CPad::GetPad(0)->OldKeyState.kLALT)
-            return true;
-        break;
-    case rsRALT:
-        if (CPad::GetPad(0)->NewKeyState.kRALT && !CPad::GetPad(0)->OldKeyState.kRALT)
-            return true;
-        break;
-    case rsLEFT_WINDOW_KEY:
-        if (CPad::GetPad(0)->NewKeyState.kLEFT_WINDOW_KEY && !CPad::GetPad(0)->OldKeyState.kLEFT_WINDOW_KEY)
-            return true;
-        break;
-    case rsRIGHT_WINDOW_KEY:
-        if (CPad::GetPad(0)->NewKeyState.kRIGHT_WINDOW_KEY && !CPad::GetPad(0)->OldKeyState.kRIGHT_WINDOW_KEY)
-            return true;
-        break;
-    case rsRIGHT_CLICK_MENU:
-        if (CPad::GetPad(0)->NewKeyState.kWINDOW_RIGHT_CLICK_KEY && !CPad::GetPad(0)->OldKeyState.kWINDOW_RIGHT_CLICK_KEY)
-            return true;
-        break;
+        case rsESC:
+            if (CPad::GetPad(0)->NewKeyState.kESC && !CPad::GetPad(0)->OldKeyState.kESC)
+                return true;
+            break;
+        case rsINS:
+            if (CPad::GetPad(0)->NewKeyState.kINS && !CPad::GetPad(0)->OldKeyState.kINS)
+                return true;
+            break;
+        case rsDEL:
+            if (CPad::GetPad(0)->NewKeyState.kDEL && !CPad::GetPad(0)->OldKeyState.kDEL)
+                return true;
+            break;
+        case rsHOME:
+            if (CPad::GetPad(0)->NewKeyState.kHOME && !CPad::GetPad(0)->OldKeyState.kHOME)
+                return true;
+            break;
+        case rsEND:
+            if (CPad::GetPad(0)->NewKeyState.kEND && !CPad::GetPad(0)->OldKeyState.kEND)
+                return true;
+            break;
+        case rsPGUP:
+            if (CPad::GetPad(0)->NewKeyState.kPGUP && !CPad::GetPad(0)->OldKeyState.kPGUP)
+                return true;
+            break;
+        case rsPGDN:
+            if (CPad::GetPad(0)->NewKeyState.kPGDN && !CPad::GetPad(0)->OldKeyState.kPGDN)
+                return true;
+            break;
+        case rsUP:
+            if (CPad::GetPad(0)->NewKeyState.kUP && !CPad::GetPad(0)->OldKeyState.kUP)
+                return true;
+            break;
+        case rsDOWN:
+            if (CPad::GetPad(0)->NewKeyState.kDOWN && !CPad::GetPad(0)->OldKeyState.kDOWN)
+                return true;
+            break;
+        case rsLEFT:
+            if (CPad::GetPad(0)->NewKeyState.kLEFT && !CPad::GetPad(0)->OldKeyState.kLEFT)
+                return true;
+            break;
+        case rsRIGHT:
+            if (CPad::GetPad(0)->NewKeyState.kRIGHT && !CPad::GetPad(0)->OldKeyState.kRIGHT)
+                return true;
+            break;
+        case rsSCROLL_LOCK:
+            if (CPad::GetPad(0)->NewKeyState.kSCROLL_LOCK && !CPad::GetPad(0)->OldKeyState.kSCROLL_LOCK)
+                return true;
+            break;
+        case rsPAUSE_BREAK:
+            if (CPad::GetPad(0)->NewKeyState.kPAUSE_BREAK && !CPad::GetPad(0)->OldKeyState.kPAUSE_BREAK)
+                return true;
+            break;
+        case rsNUMLOCK:
+            if (CPad::GetPad(0)->NewKeyState.kNUMPAD_NUMLOCK && !CPad::GetPad(0)->OldKeyState.kNUMPAD_NUMLOCK)
+                return true;
+            break;
+        case rsNUMPAD_FRW_SLASH:
+            if (CPad::GetPad(0)->NewKeyState.kNUMPAD_DIVIDE && !CPad::GetPad(0)->OldKeyState.kNUMPAD_DIVIDE)
+                return true;
+            break;
+        case rsNUMPAD_STAR:
+            if (CPad::GetPad(0)->NewKeyState.kNUMPAD_TIMES && !CPad::GetPad(0)->OldKeyState.kNUMPAD_TIMES)
+                return true;
+            break;
+        case rsNUMPAD_MINUS:
+            if (CPad::GetPad(0)->NewKeyState.kNUMPAD_MINUS && !CPad::GetPad(0)->OldKeyState.kNUMPAD_MINUS)
+                return true;
+            break;
+        case rsNUMPAD_PLUS_SIGN:
+            if (CPad::GetPad(0)->NewKeyState.kNUMPAD_PLUS && !CPad::GetPad(0)->OldKeyState.kNUMPAD_PLUS)
+                return true;
+            break;
+        case rsNUMPAD_ENTER:
+            if (CPad::GetPad(0)->NewKeyState.kNUMPAD_ENTER && !CPad::GetPad(0)->OldKeyState.kNUMPAD_ENTER)
+                return true;
+            break;
+        case rsNUMPAD_DOT:
+            if (CPad::GetPad(0)->NewKeyState.kNUMPAD_DOT && !CPad::GetPad(0)->OldKeyState.kNUMPAD_DOT)
+                return true;
+            break;
+        case rsNUMPAD_ONE:
+            if (CPad::GetPad(0)->NewKeyState.kNUMPAD_ONE && !CPad::GetPad(0)->OldKeyState.kNUMPAD_ONE)
+                return true;
+            break;
+        case rsNUMPAD_TWO:
+            if (CPad::GetPad(0)->NewKeyState.kNUMPAD_TWO && !CPad::GetPad(0)->OldKeyState.kNUMPAD_TWO)
+                return true;
+            break;
+        case rsNUMPAD_THREE:
+            if (CPad::GetPad(0)->NewKeyState.kNUMPAD_THREE && !CPad::GetPad(0)->OldKeyState.kNUMPAD_THREE)
+                return true;
+            break;
+        case rsNUMPAD_FOUR:
+            if (CPad::GetPad(0)->NewKeyState.kNUMPAD_FOUR && !CPad::GetPad(0)->OldKeyState.kNUMPAD_FOUR)
+                return true;
+            break;
+        case rsNUMPAD_FIVE:
+            if (CPad::GetPad(0)->NewKeyState.kNUMPAD_FIVE && !CPad::GetPad(0)->OldKeyState.kNUMPAD_FIVE)
+                return true;
+            break;
+        case rsNUMPAD_SIX:
+            if (CPad::GetPad(0)->NewKeyState.kNUMPAD_SIX && !CPad::GetPad(0)->OldKeyState.kNUMPAD_SIX)
+                return true;
+            break;
+        case rsNUMPAD_SEVEN:
+            if (CPad::GetPad(0)->NewKeyState.kNUMPAD_SEVEN && !CPad::GetPad(0)->OldKeyState.kNUMPAD_SEVEN)
+                return true;
+            break;
+        case rsNUMPAD_EIGHT:
+            if (CPad::GetPad(0)->NewKeyState.kNUMPAD_EIGHT && !CPad::GetPad(0)->OldKeyState.kNUMPAD_EIGHT)
+                return true;
+            break;
+        case rsNUMPAD_NINE:
+            if (CPad::GetPad(0)->NewKeyState.kNUMPAD_NINE && !CPad::GetPad(0)->OldKeyState.kNUMPAD_NINE)
+                return true;
+            break;
+        case rsNUMPAD_ZERO:
+            if (CPad::GetPad(0)->NewKeyState.kNUMPAD_ZERO && !CPad::GetPad(0)->OldKeyState.kNUMPAD_ZERO)
+                return true;
+            break;
+        case rsBACKSP:
+            if (CPad::GetPad(0)->NewKeyState.kBACKSP && !CPad::GetPad(0)->OldKeyState.kBACKSP)
+                return true;
+            break;
+        case rsTAB:
+            if (CPad::GetPad(0)->NewKeyState.kTAB && !CPad::GetPad(0)->OldKeyState.kTAB)
+                return true;
+            break;
+        case rsCAPSLK:
+            if (CPad::GetPad(0)->NewKeyState.kCAPSLK && !CPad::GetPad(0)->OldKeyState.kCAPSLK)
+                return true;
+            break;
+        case rsENTER:
+            if (CPad::GetPad(0)->NewKeyState.kENTER && !CPad::GetPad(0)->OldKeyState.kENTER)
+                return true;
+            break;
+        case rsLSHIFT:
+            if (CPad::GetPad(0)->NewKeyState.kLSHIFT && !CPad::GetPad(0)->OldKeyState.kLSHIFT)
+                return true;
+            break;
+        case rsSHIFT:
+            if (CPad::GetPad(0)->NewKeyState.k98_SHIFT && !CPad::GetPad(0)->OldKeyState.k98_SHIFT)
+                return true;
+            break;
+        case rsRSHIFT:
+            if (CPad::GetPad(0)->NewKeyState.kRSHIFT && !CPad::GetPad(0)->OldKeyState.kRSHIFT)
+                return true;
+            break;
+        case rsLCTRL:
+            if (CPad::GetPad(0)->NewKeyState.kLCTRL && !CPad::GetPad(0)->OldKeyState.kLCTRL)
+                return true;
+            break;
+        case rsRCTRL:
+            if (CPad::GetPad(0)->NewKeyState.kRCTRL && !CPad::GetPad(0)->OldKeyState.kRCTRL)
+                return true;
+            break;
+        case rsLALT:
+            if (CPad::GetPad(0)->NewKeyState.kLALT && !CPad::GetPad(0)->OldKeyState.kLALT)
+                return true;
+            break;
+        case rsRALT:
+            if (CPad::GetPad(0)->NewKeyState.kRALT && !CPad::GetPad(0)->OldKeyState.kRALT)
+                return true;
+            break;
+        case rsLEFT_WINDOW_KEY:
+            if (CPad::GetPad(0)->NewKeyState.kLEFT_WINDOW_KEY && !CPad::GetPad(0)->OldKeyState.kLEFT_WINDOW_KEY)
+                return true;
+            break;
+        case rsRIGHT_WINDOW_KEY:
+            if (CPad::GetPad(0)->NewKeyState.kRIGHT_WINDOW_KEY && !CPad::GetPad(0)->OldKeyState.kRIGHT_WINDOW_KEY)
+                return true;
+            break;
+        case rsRIGHT_CLICK_MENU:
+            if (CPad::GetPad(0)->NewKeyState.kWINDOW_RIGHT_CLICK_KEY && !CPad::GetPad(0)->OldKeyState.kWINDOW_RIGHT_CLICK_KEY)
+                return true;
+            break;
     }
     return false;
 }
@@ -1807,34 +1758,34 @@ bool CControllerConfigManager::GetIsMouseButtonDown(RsKeyCodes RwKeyCodeToCheck)
 {
     switch ((int)RwKeyCodeToCheck)
     {
-    case LEFT_MS_BUTTON:
-        if (CPad::GetPad(0)->NewMouseControllerState.m_bLeftButton)
-            return true;
-        break;
-    case MIDDLE_MS_BUTTON:
-        if (CPad::GetPad(0)->NewMouseControllerState.m_bMiddleButton)
-            return true;
-        break;
-    case RIGHT_MS_BUTTON:
-        if (CPad::GetPad(0)->NewMouseControllerState.m_bRightButton)
-            return true;
-        break;
-    case WHEEL_MS_UP:
-        if (CPad::GetPad(0)->NewMouseControllerState.m_bWheelMovedUp)
-            return true;
-        break;
-    case WHEEL_MS_DOWN:
-        if (CPad::GetPad(0)->NewMouseControllerState.m_bWheelMovedDown)
-            return true;
-        break;
-    case FIRST_MS_X_BUTTON:
-        if (CPad::GetPad(0)->NewMouseControllerState.m_bMsFirstXButton)
-            return true;
-        break;
-    case SECOND_MS_X_BUTTON:
-        if (CPad::GetPad(0)->NewMouseControllerState.m_bMsSecondXButton)
-            return true;
-        break;
+        case LEFT_MS_BUTTON:
+            if (CPad::GetPad(0)->NewMouseControllerState.m_bLeftButton)
+                return true;
+            break;
+        case MIDDLE_MS_BUTTON:
+            if (CPad::GetPad(0)->NewMouseControllerState.m_bMiddleButton)
+                return true;
+            break;
+        case RIGHT_MS_BUTTON:
+            if (CPad::GetPad(0)->NewMouseControllerState.m_bRightButton)
+                return true;
+            break;
+        case WHEEL_MS_UP:
+            if (CPad::GetPad(0)->NewMouseControllerState.m_bWheelMovedUp)
+                return true;
+            break;
+        case WHEEL_MS_DOWN:
+            if (CPad::GetPad(0)->NewMouseControllerState.m_bWheelMovedDown)
+                return true;
+            break;
+        case FIRST_MS_X_BUTTON:
+            if (CPad::GetPad(0)->NewMouseControllerState.m_bMsFirstXButton)
+                return true;
+            break;
+        case SECOND_MS_X_BUTTON:
+            if (CPad::GetPad(0)->NewMouseControllerState.m_bMsSecondXButton)
+                return true;
+            break;
     }
     return false;
 }
@@ -1843,34 +1794,34 @@ bool CControllerConfigManager::GetIsMouseButtonUp(RsKeyCodes RwKeyCodeToCheck)
 {
     switch ((int)RwKeyCodeToCheck)
     {
-    case LEFT_MS_BUTTON:
-        if (!CPad::GetPad(0)->NewMouseControllerState.m_bLeftButton)
-            return true;
-        break;
-    case MIDDLE_MS_BUTTON:
-        if (!CPad::GetPad(0)->NewMouseControllerState.m_bMiddleButton)
-            return true;
-        break;
-    case RIGHT_MS_BUTTON:
-        if (!CPad::GetPad(0)->NewMouseControllerState.m_bRightButton)
-            return true;
-        break;
-    case WHEEL_MS_UP:
-        if (!CPad::GetPad(0)->NewMouseControllerState.m_bWheelMovedUp)
-            return true;
-        break;
-    case WHEEL_MS_DOWN:
-        if (!CPad::GetPad(0)->NewMouseControllerState.m_bWheelMovedDown)
-            return true;
-        break;
-    case FIRST_MS_X_BUTTON:
-        if (!CPad::GetPad(0)->NewMouseControllerState.m_bMsFirstXButton)
-            return true;
-        break;
-    case SECOND_MS_X_BUTTON:
-        if (!CPad::GetPad(0)->NewMouseControllerState.m_bMsSecondXButton)
-            return true;
-        break;
+        case LEFT_MS_BUTTON:
+            if (!CPad::GetPad(0)->NewMouseControllerState.m_bLeftButton)
+                return true;
+            break;
+        case MIDDLE_MS_BUTTON:
+            if (!CPad::GetPad(0)->NewMouseControllerState.m_bMiddleButton)
+                return true;
+            break;
+        case RIGHT_MS_BUTTON:
+            if (!CPad::GetPad(0)->NewMouseControllerState.m_bRightButton)
+                return true;
+            break;
+        case WHEEL_MS_UP:
+            if (!CPad::GetPad(0)->NewMouseControllerState.m_bWheelMovedUp)
+                return true;
+            break;
+        case WHEEL_MS_DOWN:
+            if (!CPad::GetPad(0)->NewMouseControllerState.m_bWheelMovedDown)
+                return true;
+            break;
+        case FIRST_MS_X_BUTTON:
+            if (!CPad::GetPad(0)->NewMouseControllerState.m_bMsFirstXButton)
+                return true;
+            break;
+        case SECOND_MS_X_BUTTON:
+            if (!CPad::GetPad(0)->NewMouseControllerState.m_bMsSecondXButton)
+                return true;
+            break;
     }
     return false;
 }
@@ -1881,47 +1832,39 @@ bool CControllerConfigManager::GetIsMouseButtonJustUp(RsKeyCodes RwKeyCodeToChec
 {
     switch ((int)RwKeyCodeToCheck)
     {
-    case LEFT_MS_BUTTON:
-        if (!CPad::GetPad(0)->NewMouseControllerState.m_bLeftButton &&
-            CPad::GetPad(0)->OldMouseControllerState.m_bLeftButton)
-            return true;
-        break;
-    case MIDDLE_MS_BUTTON:
-        if (!CPad::GetPad(0)->NewMouseControllerState.m_bRightButton &&
-            CPad::GetPad(0)->OldMouseControllerState.m_bRightButton)
-            return true;
-        break;
-    case RIGHT_MS_BUTTON:
-        if (!CPad::GetPad(0)->NewMouseControllerState.m_bMiddleButton &&
-            CPad::GetPad(0)->OldMouseControllerState.m_bMiddleButton)
-            return true;
-        break;
-    case WHEEL_MS_UP:
-        if (!CPad::GetPad(0)->NewMouseControllerState.m_bWheelMovedUp &&
-            CPad::GetPad(0)->OldMouseControllerState.m_bWheelMovedUp)
-            return true;
-        break;
-    case WHEEL_MS_DOWN:
-        if (!CPad::GetPad(0)->NewMouseControllerState.m_bWheelMovedDown &&
-            CPad::GetPad(0)->OldMouseControllerState.m_bWheelMovedDown)
-            return true;
-        break;
-    case FIRST_MS_X_BUTTON:
-        if (!CPad::GetPad(0)->NewMouseControllerState.m_bMsFirstXButton &&
-            CPad::GetPad(0)->OldMouseControllerState.m_bMsFirstXButton)
-            return true;
-        break;
-    case SECOND_MS_X_BUTTON:
-        if (!CPad::GetPad(0)->NewMouseControllerState.m_bMsSecondXButton &&
-            CPad::GetPad(0)->OldMouseControllerState.m_bMsSecondXButton)
-            return true;
-        break;
+        case LEFT_MS_BUTTON:
+            if (!CPad::GetPad(0)->NewMouseControllerState.m_bLeftButton && CPad::GetPad(0)->OldMouseControllerState.m_bLeftButton)
+                return true;
+            break;
+        case MIDDLE_MS_BUTTON:
+            if (!CPad::GetPad(0)->NewMouseControllerState.m_bRightButton && CPad::GetPad(0)->OldMouseControllerState.m_bRightButton)
+                return true;
+            break;
+        case RIGHT_MS_BUTTON:
+            if (!CPad::GetPad(0)->NewMouseControllerState.m_bMiddleButton && CPad::GetPad(0)->OldMouseControllerState.m_bMiddleButton)
+                return true;
+            break;
+        case WHEEL_MS_UP:
+            if (!CPad::GetPad(0)->NewMouseControllerState.m_bWheelMovedUp && CPad::GetPad(0)->OldMouseControllerState.m_bWheelMovedUp)
+                return true;
+            break;
+        case WHEEL_MS_DOWN:
+            if (!CPad::GetPad(0)->NewMouseControllerState.m_bWheelMovedDown && CPad::GetPad(0)->OldMouseControllerState.m_bWheelMovedDown)
+                return true;
+            break;
+        case FIRST_MS_X_BUTTON:
+            if (!CPad::GetPad(0)->NewMouseControllerState.m_bMsFirstXButton && CPad::GetPad(0)->OldMouseControllerState.m_bMsFirstXButton)
+                return true;
+            break;
+        case SECOND_MS_X_BUTTON:
+            if (!CPad::GetPad(0)->NewMouseControllerState.m_bMsSecondXButton && CPad::GetPad(0)->OldMouseControllerState.m_bMsSecondXButton)
+                return true;
+            break;
     }
     return false;
 }
 
-void CControllerConfigManager::DeleteMatchingCommonControls(e_ControllerAction Action, RwInt32 KeyToBeChecked,
-                                                            eControllerType ControllerTypeToBeChecked)
+void CControllerConfigManager::DeleteMatchingCommonControls(e_ControllerAction Action, RwInt32 KeyToBeChecked, eControllerType ControllerTypeToBeChecked)
 {
     if (!GetIsKeyBlank(KeyToBeChecked, ControllerTypeToBeChecked))
     {
@@ -1940,8 +1883,7 @@ void CControllerConfigManager::DeleteMatchingCommonControls(e_ControllerAction A
     }
 }
 
-void CControllerConfigManager::DeleteMatching3rdPersonControls(e_ControllerAction Action, RwInt32 KeyToBeChecked,
-                                                               eControllerType ControllerTypeToBeChecked)
+void CControllerConfigManager::DeleteMatching3rdPersonControls(e_ControllerAction Action, RwInt32 KeyToBeChecked, eControllerType ControllerTypeToBeChecked)
 {
     if (!GetIsKeyBlank(KeyToBeChecked, ControllerTypeToBeChecked))
     {
@@ -1985,8 +1927,7 @@ void CControllerConfigManager::DeleteMatching3rdPersonControls(e_ControllerActio
     }
 }
 
-void CControllerConfigManager::DeleteMatching1rst3rdPersonControls(e_ControllerAction Action, RwInt32 KeyToBeChecked,
-                                                                   eControllerType ControllerTypeToBeChecked)
+void CControllerConfigManager::DeleteMatching1rst3rdPersonControls(e_ControllerAction Action, RwInt32 KeyToBeChecked, eControllerType ControllerTypeToBeChecked)
 {
     if (!GetIsKeyBlank(KeyToBeChecked, ControllerTypeToBeChecked))
     {
@@ -2018,8 +1959,7 @@ void CControllerConfigManager::DeleteMatching1rst3rdPersonControls(e_ControllerA
     }
 }
 
-void CControllerConfigManager::DeleteMatchingVehicleControls(e_ControllerAction Action, RwInt32 KeyToBeChecked,
-                                                             eControllerType ControllerTypeToBeChecked)
+void CControllerConfigManager::DeleteMatchingVehicleControls(e_ControllerAction Action, RwInt32 KeyToBeChecked, eControllerType ControllerTypeToBeChecked)
 {
     if (!GetIsKeyBlank(KeyToBeChecked, ControllerTypeToBeChecked))
     {
@@ -2070,9 +2010,7 @@ void CControllerConfigManager::DeleteMatchingVehicleControls(e_ControllerAction 
     }
 }
 
-void CControllerConfigManager::DeleteMatchingVehicle_3rdPersonControls(e_ControllerAction Action,
-                                                                       RwInt32 KeyToBeChecked,
-                                                                       eControllerType ControllerTypeToBeChecked)
+void CControllerConfigManager::DeleteMatchingVehicle_3rdPersonControls(e_ControllerAction Action, RwInt32 KeyToBeChecked, eControllerType ControllerTypeToBeChecked)
 {
     if (!GetIsKeyBlank(KeyToBeChecked, ControllerTypeToBeChecked))
     {
@@ -2081,8 +2019,7 @@ void CControllerConfigManager::DeleteMatchingVehicle_3rdPersonControls(e_Control
     }
 }
 
-void CControllerConfigManager::DeleteMatching1rstPersonControls(e_ControllerAction Action, RwInt32 KeyToBeChecked,
-                                                                eControllerType ControllerTypeToBeChecked)
+void CControllerConfigManager::DeleteMatching1rstPersonControls(e_ControllerAction Action, RwInt32 KeyToBeChecked, eControllerType ControllerTypeToBeChecked)
 {
     if (!GetIsKeyBlank(KeyToBeChecked, ControllerTypeToBeChecked))
     {
@@ -2093,50 +2030,49 @@ void CControllerConfigManager::DeleteMatching1rstPersonControls(e_ControllerActi
     }
 }
 
-void CControllerConfigManager::DeleteMatchingActionInitiators(e_ControllerAction Action, RwInt32 KeyToBeChecked,
-                                                              eControllerType ControllerTypeToBeChecked)
+void CControllerConfigManager::DeleteMatchingActionInitiators(e_ControllerAction Action, RwInt32 KeyToBeChecked, eControllerType ControllerTypeToBeChecked)
 {
     if (!GetIsKeyBlank(KeyToBeChecked, ControllerTypeToBeChecked))
     {
         switch (GetActionType(Action))
         {
-        case FIRST_PERSON:
-            DeleteMatchingCommonControls(Action, KeyToBeChecked, ControllerTypeToBeChecked);
-            DeleteMatching1rstPersonControls(Action, KeyToBeChecked, ControllerTypeToBeChecked);
-            DeleteMatching1rst3rdPersonControls(Action, KeyToBeChecked, ControllerTypeToBeChecked);
-            break;
-        case THIRD_PERSON:
-            DeleteMatchingCommonControls(Action, KeyToBeChecked, ControllerTypeToBeChecked);
-            DeleteMatching1rst3rdPersonControls(Action, KeyToBeChecked, ControllerTypeToBeChecked);
-            DeleteMatching3rdPersonControls(Action, KeyToBeChecked, ControllerTypeToBeChecked);
-            DeleteMatchingVehicle_3rdPersonControls(Action, KeyToBeChecked, ControllerTypeToBeChecked);
-            break;
-        case IN_CAR:
-            DeleteMatchingCommonControls(Action, KeyToBeChecked, ControllerTypeToBeChecked);
-            DeleteMatchingVehicleControls(Action, KeyToBeChecked, ControllerTypeToBeChecked);
-            DeleteMatchingVehicle_3rdPersonControls(Action, KeyToBeChecked, ControllerTypeToBeChecked);
-            break;
-        case IN_CAR_THIRD_PERSON:
-            DeleteMatchingCommonControls(Action, KeyToBeChecked, ControllerTypeToBeChecked);
-            DeleteMatching1rst3rdPersonControls(Action, KeyToBeChecked, ControllerTypeToBeChecked);
-            DeleteMatching3rdPersonControls(Action, KeyToBeChecked, ControllerTypeToBeChecked);
-            DeleteMatchingVehicleControls(Action, KeyToBeChecked, ControllerTypeToBeChecked);
-            break;
-        case FIRST_THIRD_PERSON:
-            DeleteMatchingCommonControls(Action, KeyToBeChecked, ControllerTypeToBeChecked);
-            DeleteMatching1rstPersonControls(Action, KeyToBeChecked, ControllerTypeToBeChecked);
-            DeleteMatching1rst3rdPersonControls(Action, KeyToBeChecked, ControllerTypeToBeChecked);
-            DeleteMatching3rdPersonControls(Action, KeyToBeChecked, ControllerTypeToBeChecked);
-            DeleteMatchingVehicle_3rdPersonControls(Action, KeyToBeChecked, ControllerTypeToBeChecked);
-            break;
-        case COMMON_CONTROLS:
-            DeleteMatchingCommonControls(Action, KeyToBeChecked, ControllerTypeToBeChecked);
-            DeleteMatching1rstPersonControls(Action, KeyToBeChecked, ControllerTypeToBeChecked);
-            DeleteMatching1rst3rdPersonControls(Action, KeyToBeChecked, ControllerTypeToBeChecked);
-            DeleteMatching3rdPersonControls(Action, KeyToBeChecked, ControllerTypeToBeChecked);
-            DeleteMatchingVehicleControls(Action, KeyToBeChecked, ControllerTypeToBeChecked);
-            DeleteMatchingVehicle_3rdPersonControls(Action, KeyToBeChecked, ControllerTypeToBeChecked);
-            break;
+            case FIRST_PERSON:
+                DeleteMatchingCommonControls(Action, KeyToBeChecked, ControllerTypeToBeChecked);
+                DeleteMatching1rstPersonControls(Action, KeyToBeChecked, ControllerTypeToBeChecked);
+                DeleteMatching1rst3rdPersonControls(Action, KeyToBeChecked, ControllerTypeToBeChecked);
+                break;
+            case THIRD_PERSON:
+                DeleteMatchingCommonControls(Action, KeyToBeChecked, ControllerTypeToBeChecked);
+                DeleteMatching1rst3rdPersonControls(Action, KeyToBeChecked, ControllerTypeToBeChecked);
+                DeleteMatching3rdPersonControls(Action, KeyToBeChecked, ControllerTypeToBeChecked);
+                DeleteMatchingVehicle_3rdPersonControls(Action, KeyToBeChecked, ControllerTypeToBeChecked);
+                break;
+            case IN_CAR:
+                DeleteMatchingCommonControls(Action, KeyToBeChecked, ControllerTypeToBeChecked);
+                DeleteMatchingVehicleControls(Action, KeyToBeChecked, ControllerTypeToBeChecked);
+                DeleteMatchingVehicle_3rdPersonControls(Action, KeyToBeChecked, ControllerTypeToBeChecked);
+                break;
+            case IN_CAR_THIRD_PERSON:
+                DeleteMatchingCommonControls(Action, KeyToBeChecked, ControllerTypeToBeChecked);
+                DeleteMatching1rst3rdPersonControls(Action, KeyToBeChecked, ControllerTypeToBeChecked);
+                DeleteMatching3rdPersonControls(Action, KeyToBeChecked, ControllerTypeToBeChecked);
+                DeleteMatchingVehicleControls(Action, KeyToBeChecked, ControllerTypeToBeChecked);
+                break;
+            case FIRST_THIRD_PERSON:
+                DeleteMatchingCommonControls(Action, KeyToBeChecked, ControllerTypeToBeChecked);
+                DeleteMatching1rstPersonControls(Action, KeyToBeChecked, ControllerTypeToBeChecked);
+                DeleteMatching1rst3rdPersonControls(Action, KeyToBeChecked, ControllerTypeToBeChecked);
+                DeleteMatching3rdPersonControls(Action, KeyToBeChecked, ControllerTypeToBeChecked);
+                DeleteMatchingVehicle_3rdPersonControls(Action, KeyToBeChecked, ControllerTypeToBeChecked);
+                break;
+            case COMMON_CONTROLS:
+                DeleteMatchingCommonControls(Action, KeyToBeChecked, ControllerTypeToBeChecked);
+                DeleteMatching1rstPersonControls(Action, KeyToBeChecked, ControllerTypeToBeChecked);
+                DeleteMatching1rst3rdPersonControls(Action, KeyToBeChecked, ControllerTypeToBeChecked);
+                DeleteMatching3rdPersonControls(Action, KeyToBeChecked, ControllerTypeToBeChecked);
+                DeleteMatchingVehicleControls(Action, KeyToBeChecked, ControllerTypeToBeChecked);
+                DeleteMatchingVehicle_3rdPersonControls(Action, KeyToBeChecked, ControllerTypeToBeChecked);
+                break;
         }
     }
 }
@@ -2145,19 +2081,19 @@ bool CControllerConfigManager::GetIsKeyBlank(RwInt32 KeyToBeChecked, eController
 {
     switch (ControllerTypeToBeChecked)
     {
-    case KEYBOARD:
-    case OPTIONAL_EXTRA_KEY:
-        if (KeyToBeChecked != rsNULL)
-            return false;
-        break;
-    case JOY_STICK:
-        if (KeyToBeChecked != NO_JOYBUTTONS)
-            return false;
-        break;
-    case MOUSE:
-        if (KeyToBeChecked != NO_BUTTON)
-            return false;
-        break;
+        case KEYBOARD:
+        case OPTIONAL_EXTRA_KEY:
+            if (KeyToBeChecked != rsNULL)
+                return false;
+            break;
+        case JOY_STICK:
+            if (KeyToBeChecked != NO_JOYBUTTONS)
+                return false;
+            break;
+        case MOUSE:
+            if (KeyToBeChecked != NO_BUTTON)
+                return false;
+            break;
     }
     return true;
 }
@@ -2166,102 +2102,100 @@ eACTION_TYPE CControllerConfigManager::GetActionType(e_ControllerAction Action)
 {
     switch (Action)
     {
-    case CAMERA_CHANGE_VIEW_ALL_SITUATIONS:
-    case NETWORK_TALK:
-    case TOGGLE_DPAD:
-    case SWITCH_DEBUG_CAM_ON:
-    case TAKE_SCREEN_SHOT:
-    case SHOW_MOUSE_POINTER_TOGGLE:
-        return COMMON_CONTROLS;
-    case PED_CYCLE_WEAPON_RIGHT:
-    case PED_CYCLE_WEAPON_LEFT:
-    case PED_JUMPING:
-    case PED_SPRINT:
-    case PED_LOOKBEHIND:
-    case PED_DUCK:
-    case PED_ANSWER_PHONE:
-    case PED_WALK:
-    case PED_CYCLE_TARGET_LEFT:
-    case PED_CYCLE_TARGET_RIGHT:
-    case PED_CENTER_CAMERA_BEHIND_PLAYER:
-    case CONVERSATION_YES:
-    case CONVERSATION_NO:
-    case GROUP_CONTROL_FWD:
-    case GROUP_CONTROL_BWD:
-        return THIRD_PERSON;
-    case VEHICLE_FIREWEAPON:
-    case VEHICLE_FIREWEAPON_ALT:
-    case VEHICLE_STEER_LEFT:
-    case VEHICLE_STEER_RIGHT:
-    case VEHICLE_STEER_UP:
-    case VEHICLE_STEER_DOWN:
-    case VEHICLE_ACCELERATE:
-    case VEHICLE_BRAKE:
-    case VEHICLE_RADIO_STATION_UP:
-    case VEHICLE_RADIO_STATION_DOWN:
-    case VEHICLE_RADIO_TRACK_SKIP:
-    case VEHICLE_HORN:
-    case TOGGLE_SUBMISSIONS:
-    case VEHICLE_HANDBRAKE:
-    case VEHICLE_LOOKLEFT:
-    case VEHICLE_LOOKRIGHT:
-    case VEHICLE_LOOKBEHIND:
-    case VEHICLE_MOUSELOOK:
-    case VEHICLE_TURRETLEFT:
-    case VEHICLE_TURRETRIGHT:
-    case VEHICLE_TURRETUP:
-    case VEHICLE_TURRETDOWN:
-        return IN_CAR;
-    case VEHICLE_ENTER_EXIT:
-        return IN_CAR_THIRD_PERSON;
-    case PED_FIREWEAPON:
-    case PED_FIREWEAPON_ALT:
-    case GO_FORWARD:
-    case GO_BACK:
-    case GO_LEFT:
-    case GO_RIGHT:
-    case PED_SNIPER_ZOOM_IN:
-    case PED_SNIPER_ZOOM_OUT:
-    case PED_1RST_PERSON_LOOK_LEFT:
-    case PED_1RST_PERSON_LOOK_RIGHT:
-    case PED_LOCK_TARGET:
-    case PED_1RST_PERSON_LOOK_UP:
-    case PED_1RST_PERSON_LOOK_DOWN:
-        return FIRST_THIRD_PERSON;
-    default:
-        return NO_ACTION_TYPE;
+        case CAMERA_CHANGE_VIEW_ALL_SITUATIONS:
+        case NETWORK_TALK:
+        case TOGGLE_DPAD:
+        case SWITCH_DEBUG_CAM_ON:
+        case TAKE_SCREEN_SHOT:
+        case SHOW_MOUSE_POINTER_TOGGLE:
+            return COMMON_CONTROLS;
+        case PED_CYCLE_WEAPON_RIGHT:
+        case PED_CYCLE_WEAPON_LEFT:
+        case PED_JUMPING:
+        case PED_SPRINT:
+        case PED_LOOKBEHIND:
+        case PED_DUCK:
+        case PED_ANSWER_PHONE:
+        case PED_WALK:
+        case PED_CYCLE_TARGET_LEFT:
+        case PED_CYCLE_TARGET_RIGHT:
+        case PED_CENTER_CAMERA_BEHIND_PLAYER:
+        case CONVERSATION_YES:
+        case CONVERSATION_NO:
+        case GROUP_CONTROL_FWD:
+        case GROUP_CONTROL_BWD:
+            return THIRD_PERSON;
+        case VEHICLE_FIREWEAPON:
+        case VEHICLE_FIREWEAPON_ALT:
+        case VEHICLE_STEER_LEFT:
+        case VEHICLE_STEER_RIGHT:
+        case VEHICLE_STEER_UP:
+        case VEHICLE_STEER_DOWN:
+        case VEHICLE_ACCELERATE:
+        case VEHICLE_BRAKE:
+        case VEHICLE_RADIO_STATION_UP:
+        case VEHICLE_RADIO_STATION_DOWN:
+        case VEHICLE_RADIO_TRACK_SKIP:
+        case VEHICLE_HORN:
+        case TOGGLE_SUBMISSIONS:
+        case VEHICLE_HANDBRAKE:
+        case VEHICLE_LOOKLEFT:
+        case VEHICLE_LOOKRIGHT:
+        case VEHICLE_LOOKBEHIND:
+        case VEHICLE_MOUSELOOK:
+        case VEHICLE_TURRETLEFT:
+        case VEHICLE_TURRETRIGHT:
+        case VEHICLE_TURRETUP:
+        case VEHICLE_TURRETDOWN:
+            return IN_CAR;
+        case VEHICLE_ENTER_EXIT:
+            return IN_CAR_THIRD_PERSON;
+        case PED_FIREWEAPON:
+        case PED_FIREWEAPON_ALT:
+        case GO_FORWARD:
+        case GO_BACK:
+        case GO_LEFT:
+        case GO_RIGHT:
+        case PED_SNIPER_ZOOM_IN:
+        case PED_SNIPER_ZOOM_OUT:
+        case PED_1RST_PERSON_LOOK_LEFT:
+        case PED_1RST_PERSON_LOOK_RIGHT:
+        case PED_LOCK_TARGET:
+        case PED_1RST_PERSON_LOOK_UP:
+        case PED_1RST_PERSON_LOOK_DOWN:
+            return FIRST_THIRD_PERSON;
+        default:
+            return NO_ACTION_TYPE;
     }
 }
 
-void CControllerConfigManager::ClearSettingsAssociatedWithAction(e_ControllerAction Action,
-                                                                 eControllerType ArrayToEnter)
+void CControllerConfigManager::ClearSettingsAssociatedWithAction(e_ControllerAction Action, eControllerType ArrayToEnter)
 {
     switch (ArrayToEnter)
     {
-    case KEYBOARD:
-        ConfigurationForAction[Action][ArrayToEnter].m_uiActionInitiator = rsNULL;
-        ConfigurationForAction[Action][ArrayToEnter].m_uiSetOrder = NO_ORDER_SET;
-        break;
-    case OPTIONAL_EXTRA_KEY:
-        ConfigurationForAction[Action][ArrayToEnter].m_uiActionInitiator = rsNULL;
-        ConfigurationForAction[Action][ArrayToEnter].m_uiSetOrder = NO_ORDER_SET;
-        break;
-    case MOUSE:
-        ConfigurationForAction[Action][ArrayToEnter].m_uiActionInitiator = NO_BUTTON;
-        ConfigurationForAction[Action][ArrayToEnter].m_uiSetOrder = NO_ORDER_SET;
-        break;
-    case JOY_STICK:
-        ConfigurationForAction[Action][ArrayToEnter].m_uiActionInitiator = NO_JOYBUTTONS;
-        ConfigurationForAction[Action][ArrayToEnter].m_uiSetOrder = NO_ORDER_SET;
-        break;
+        case KEYBOARD:
+            ConfigurationForAction[Action][ArrayToEnter].m_uiActionInitiator = rsNULL;
+            ConfigurationForAction[Action][ArrayToEnter].m_uiSetOrder = NO_ORDER_SET;
+            break;
+        case OPTIONAL_EXTRA_KEY:
+            ConfigurationForAction[Action][ArrayToEnter].m_uiActionInitiator = rsNULL;
+            ConfigurationForAction[Action][ArrayToEnter].m_uiSetOrder = NO_ORDER_SET;
+            break;
+        case MOUSE:
+            ConfigurationForAction[Action][ArrayToEnter].m_uiActionInitiator = NO_BUTTON;
+            ConfigurationForAction[Action][ArrayToEnter].m_uiSetOrder = NO_ORDER_SET;
+            break;
+        case JOY_STICK:
+            ConfigurationForAction[Action][ArrayToEnter].m_uiActionInitiator = NO_JOYBUTTONS;
+            ConfigurationForAction[Action][ArrayToEnter].m_uiSetOrder = NO_ORDER_SET;
+            break;
     }
     ResetSettingOrder(Action);
 }
 
-char *CControllerConfigManager::GetControllerSettingTextWithOrderNumber(e_ControllerAction Action,
-                                                                           eContSetOrder OrderSet)
+char* CControllerConfigManager::GetControllerSettingTextWithOrderNumber(e_ControllerAction Action, eContSetOrder OrderSet)
 {
-    int ControllerTypes;  // at function scope, as libGTASA's DWARF declares it (ControllerConfig.cpp:3897)
+    int ControllerTypes; // at function scope, as libGTASA's DWARF declares it (ControllerConfig.cpp:3897)
 
     for (ControllerTypes = KEYBOARD; ControllerTypes < MAX_WAYS_OF_CONTROL; ControllerTypes++)
     {
@@ -2278,7 +2212,7 @@ char *CControllerConfigManager::GetControllerSettingTextWithOrderNumber(e_Contro
     return NULL;
 }
 
-char *CControllerConfigManager::GetFirstKeyboardControllerText(e_ControllerAction Action)
+char* CControllerConfigManager::GetFirstKeyboardControllerText(e_ControllerAction Action)
 {
     int ControllerTypes = KEYBOARD;
 
@@ -2304,8 +2238,7 @@ char *CControllerConfigManager::GetFirstKeyboardControllerText(e_ControllerActio
 // 56 more give the bytes, 0-2, 6, 8, 58 and 60 don't), cl 13 gives 1.0's bytes. VC10
 // gives Steam's 53e440 but for ConfigurationForAction's offset (0xb78 there: the re-release's class is 8 bytes longer
 // ahead of it), so it can't be dual.
-char *CControllerConfigManager::GetControllerSettingTextKeyBoard(e_ControllerAction Action,
-                                                                    eControllerType ArrayToEnter)
+char* CControllerConfigManager::GetControllerSettingTextKeyBoard(e_ControllerAction Action, eControllerType ArrayToEnter)
 {
     static char ActionText[50];
     unsigned char AsciiText[5];
@@ -2319,8 +2252,7 @@ char *CControllerConfigManager::GetControllerSettingTextKeyBoard(e_ControllerAct
 
     if (GetControllerKeyAssociatedWithAction(Action, ArrayToEnter) != rsNULL)
     {
-        if (GetControllerKeyAssociatedWithAction(Action, ArrayToEnter) >= 0 &&
-            GetControllerKeyAssociatedWithAction(Action, ArrayToEnter) <= 255)
+        if (GetControllerKeyAssociatedWithAction(Action, ArrayToEnter) >= 0 && GetControllerKeyAssociatedWithAction(Action, ArrayToEnter) <= 255)
         {
             AsciiText[0] = GetControllerKeyAssociatedWithAction(Action, ArrayToEnter);
 
@@ -2360,155 +2292,152 @@ char *CControllerConfigManager::GetControllerSettingTextKeyBoard(e_ControllerAct
 
             switch (GetControllerKeyAssociatedWithAction(Action, ArrayToEnter))
             {
-            case rsF1:
-            case rsF2:
-            case rsF3:
-            case rsF4:
-            case rsF5:
-            case rsF6:
-            case rsF7:
-            case rsF8:
-            case rsF9:
-            case rsF10:
-            case rsF11:
-            case rsF12:
-                CMessages::InsertNumberInString(TheText.Get("FEC_FNC"),
-                                                GetControllerKeyAssociatedWithAction(Action, ArrayToEnter) - rsESC, -1,
-                                                -1, -1, -1, -1, NewStringWithNumber);
-                return NewStringWithNumber;
-            case rsINS:
-                return TheText.Get("FEC_IRT");
-            case rsDEL:
-                return TheText.Get("FEC_DLL");
-            case rsHOME:
-                return TheText.Get("FEC_HME");
-            case rsEND:
-                return TheText.Get("FEC_END");
-            case rsPGUP:
-                return TheText.Get("FEC_PGU");
-            case rsPGDN:
-                return TheText.Get("FEC_PGD");
-            case rsUP:
-                return TheText.Get("FEC_UPA");
-            case rsDOWN:
-                return TheText.Get("FEC_DWA");
-            case rsLEFT:
-                return TheText.Get("FEC_LFA");
-            case rsRIGHT:
-                return TheText.Get("FEC_RFA");
-            case rsNUMPAD_FRW_SLASH:
-                return TheText.Get("FEC_FWS");
-            case rsNUMPAD_STAR:
-                return TheText.Get("FECSTAR");
-            case rsNUMPAD_PLUS_SIGN:
-                return TheText.Get("FEC_PLS");
-            case rsNUMPAD_MINUS:
-                return TheText.Get("FEC_MIN");
-            case rsNUMPAD_DOT:
-                return TheText.Get("FEC_DOT");
-            case rsNUMPAD_ONE:
-                CMessages::InsertNumberInString(TheText.Get("FEC_NMN"), 1, -1, -1, -1, -1, -1, NewStringWithNumber);
-                return NewStringWithNumber;
-            case rsNUMPAD_TWO:
-                CMessages::InsertNumberInString(TheText.Get("FEC_NMN"), 2, -1, -1, -1, -1, -1, NewStringWithNumber);
-                return NewStringWithNumber;
-            case rsNUMPAD_THREE:
-                CMessages::InsertNumberInString(TheText.Get("FEC_NMN"), 3, -1, -1, -1, -1, -1, NewStringWithNumber);
-                return NewStringWithNumber;
-            case rsNUMPAD_FOUR:
-                CMessages::InsertNumberInString(TheText.Get("FEC_NMN"), 4, -1, -1, -1, -1, -1, NewStringWithNumber);
-                return NewStringWithNumber;
-            case rsNUMPAD_FIVE:
-                CMessages::InsertNumberInString(TheText.Get("FEC_NMN"), 5, -1, -1, -1, -1, -1, NewStringWithNumber);
-                return NewStringWithNumber;
-            case rsNUMLOCK:
-                return TheText.Get("FEC_NLK");
-            case rsNUMPAD_SIX:
-                CMessages::InsertNumberInString(TheText.Get("FEC_NMN"), 6, -1, -1, -1, -1, -1, NewStringWithNumber);
-                return NewStringWithNumber;
-            case rsNUMPAD_SEVEN:
-                CMessages::InsertNumberInString(TheText.Get("FEC_NMN"), 7, -1, -1, -1, -1, -1, NewStringWithNumber);
-                return NewStringWithNumber;
-            case rsNUMPAD_EIGHT:
-                CMessages::InsertNumberInString(TheText.Get("FEC_NMN"), 8, -1, -1, -1, -1, -1, NewStringWithNumber);
-                return NewStringWithNumber;
-            case rsNUMPAD_NINE:
-                CMessages::InsertNumberInString(TheText.Get("FEC_NMN"), 9, -1, -1, -1, -1, -1, NewStringWithNumber);
-                return NewStringWithNumber;
-            case rsNUMPAD_ZERO:
-                CMessages::InsertNumberInString(TheText.Get("FEC_NMN"), 0, -1, -1, -1, -1, -1, NewStringWithNumber);
-                return NewStringWithNumber;
-            case rsNUMPAD_ENTER:
-                return TheText.Get("FEC_ETR");
-            case rsSCROLL_LOCK:
-                return TheText.Get("FEC_SLK");
-            case rsPAUSE_BREAK:
-                return TheText.Get("FEC_PSB");
-            case rsBACKSP:
-                return TheText.Get("FEC_BSP");
-            case rsTAB:
-                return TheText.Get("FEC_TAB");
-            case rsCAPSLK:
-                return TheText.Get("FEC_CLK");
-            case rsENTER:
-                return TheText.Get("FEC_RTN");
-            case rsLSHIFT:
-                return TheText.Get("FEC_LSF");
-            case rsRSHIFT:
-                return TheText.Get("FEC_RSF");
-            case rsLCTRL:
-                return TheText.Get("FEC_LCT");
-            case rsRCTRL:
-                return TheText.Get("FEC_RCT");
-            case rsLALT:
-                return TheText.Get("FEC_LAL");
-            case rsRALT:
-                return TheText.Get("FEC_RAL");
-            case rsLEFT_WINDOW_KEY:
-                return TheText.Get("FEC_LWD");
-            case rsRIGHT_WINDOW_KEY:
-                return TheText.Get("FEC_RWD");
-            case rsRIGHT_CLICK_MENU:
-                return TheText.Get("FEC_WRC");
-            case rsSHIFT:
-                return TheText.Get("FEC_SFT");
+                case rsF1:
+                case rsF2:
+                case rsF3:
+                case rsF4:
+                case rsF5:
+                case rsF6:
+                case rsF7:
+                case rsF8:
+                case rsF9:
+                case rsF10:
+                case rsF11:
+                case rsF12:
+                    CMessages::InsertNumberInString(TheText.Get("FEC_FNC"), GetControllerKeyAssociatedWithAction(Action, ArrayToEnter) - rsESC, -1, -1, -1, -1, -1,
+                                                    NewStringWithNumber);
+                    return NewStringWithNumber;
+                case rsINS:
+                    return TheText.Get("FEC_IRT");
+                case rsDEL:
+                    return TheText.Get("FEC_DLL");
+                case rsHOME:
+                    return TheText.Get("FEC_HME");
+                case rsEND:
+                    return TheText.Get("FEC_END");
+                case rsPGUP:
+                    return TheText.Get("FEC_PGU");
+                case rsPGDN:
+                    return TheText.Get("FEC_PGD");
+                case rsUP:
+                    return TheText.Get("FEC_UPA");
+                case rsDOWN:
+                    return TheText.Get("FEC_DWA");
+                case rsLEFT:
+                    return TheText.Get("FEC_LFA");
+                case rsRIGHT:
+                    return TheText.Get("FEC_RFA");
+                case rsNUMPAD_FRW_SLASH:
+                    return TheText.Get("FEC_FWS");
+                case rsNUMPAD_STAR:
+                    return TheText.Get("FECSTAR");
+                case rsNUMPAD_PLUS_SIGN:
+                    return TheText.Get("FEC_PLS");
+                case rsNUMPAD_MINUS:
+                    return TheText.Get("FEC_MIN");
+                case rsNUMPAD_DOT:
+                    return TheText.Get("FEC_DOT");
+                case rsNUMPAD_ONE:
+                    CMessages::InsertNumberInString(TheText.Get("FEC_NMN"), 1, -1, -1, -1, -1, -1, NewStringWithNumber);
+                    return NewStringWithNumber;
+                case rsNUMPAD_TWO:
+                    CMessages::InsertNumberInString(TheText.Get("FEC_NMN"), 2, -1, -1, -1, -1, -1, NewStringWithNumber);
+                    return NewStringWithNumber;
+                case rsNUMPAD_THREE:
+                    CMessages::InsertNumberInString(TheText.Get("FEC_NMN"), 3, -1, -1, -1, -1, -1, NewStringWithNumber);
+                    return NewStringWithNumber;
+                case rsNUMPAD_FOUR:
+                    CMessages::InsertNumberInString(TheText.Get("FEC_NMN"), 4, -1, -1, -1, -1, -1, NewStringWithNumber);
+                    return NewStringWithNumber;
+                case rsNUMPAD_FIVE:
+                    CMessages::InsertNumberInString(TheText.Get("FEC_NMN"), 5, -1, -1, -1, -1, -1, NewStringWithNumber);
+                    return NewStringWithNumber;
+                case rsNUMLOCK:
+                    return TheText.Get("FEC_NLK");
+                case rsNUMPAD_SIX:
+                    CMessages::InsertNumberInString(TheText.Get("FEC_NMN"), 6, -1, -1, -1, -1, -1, NewStringWithNumber);
+                    return NewStringWithNumber;
+                case rsNUMPAD_SEVEN:
+                    CMessages::InsertNumberInString(TheText.Get("FEC_NMN"), 7, -1, -1, -1, -1, -1, NewStringWithNumber);
+                    return NewStringWithNumber;
+                case rsNUMPAD_EIGHT:
+                    CMessages::InsertNumberInString(TheText.Get("FEC_NMN"), 8, -1, -1, -1, -1, -1, NewStringWithNumber);
+                    return NewStringWithNumber;
+                case rsNUMPAD_NINE:
+                    CMessages::InsertNumberInString(TheText.Get("FEC_NMN"), 9, -1, -1, -1, -1, -1, NewStringWithNumber);
+                    return NewStringWithNumber;
+                case rsNUMPAD_ZERO:
+                    CMessages::InsertNumberInString(TheText.Get("FEC_NMN"), 0, -1, -1, -1, -1, -1, NewStringWithNumber);
+                    return NewStringWithNumber;
+                case rsNUMPAD_ENTER:
+                    return TheText.Get("FEC_ETR");
+                case rsSCROLL_LOCK:
+                    return TheText.Get("FEC_SLK");
+                case rsPAUSE_BREAK:
+                    return TheText.Get("FEC_PSB");
+                case rsBACKSP:
+                    return TheText.Get("FEC_BSP");
+                case rsTAB:
+                    return TheText.Get("FEC_TAB");
+                case rsCAPSLK:
+                    return TheText.Get("FEC_CLK");
+                case rsENTER:
+                    return TheText.Get("FEC_RTN");
+                case rsLSHIFT:
+                    return TheText.Get("FEC_LSF");
+                case rsRSHIFT:
+                    return TheText.Get("FEC_RSF");
+                case rsLCTRL:
+                    return TheText.Get("FEC_LCT");
+                case rsRCTRL:
+                    return TheText.Get("FEC_RCT");
+                case rsLALT:
+                    return TheText.Get("FEC_LAL");
+                case rsRALT:
+                    return TheText.Get("FEC_RAL");
+                case rsLEFT_WINDOW_KEY:
+                    return TheText.Get("FEC_LWD");
+                case rsRIGHT_WINDOW_KEY:
+                    return TheText.Get("FEC_RWD");
+                case rsRIGHT_CLICK_MENU:
+                    return TheText.Get("FEC_WRC");
+                case rsSHIFT:
+                    return TheText.Get("FEC_SFT");
             }
         }
     }
     return NULL;
 }
 
-char *CControllerConfigManager::GetControllerSettingTextMouse(e_ControllerAction Action)
+char* CControllerConfigManager::GetControllerSettingTextMouse(e_ControllerAction Action)
 {
     switch (ConfigurationForAction[Action][MOUSE].m_uiActionInitiator)
     {
-    case LEFT_MS_BUTTON:
-        return TheText.Get("FEC_MSL");
-    case MIDDLE_MS_BUTTON:
-        return TheText.Get("FEC_MSM");
-    case RIGHT_MS_BUTTON:
-        return TheText.Get("FEC_MSR");
-    case WHEEL_MS_UP:
-        return TheText.Get("FEC_MWF");
-    case WHEEL_MS_DOWN:
-        return TheText.Get("FEC_MWB");
-    case FIRST_MS_X_BUTTON:
-        return TheText.Get("FEC_MXO");
-    case SECOND_MS_X_BUTTON:
-        return TheText.Get("FEC_MXT");
+        case LEFT_MS_BUTTON:
+            return TheText.Get("FEC_MSL");
+        case MIDDLE_MS_BUTTON:
+            return TheText.Get("FEC_MSM");
+        case RIGHT_MS_BUTTON:
+            return TheText.Get("FEC_MSR");
+        case WHEEL_MS_UP:
+            return TheText.Get("FEC_MWF");
+        case WHEEL_MS_DOWN:
+            return TheText.Get("FEC_MWB");
+        case FIRST_MS_X_BUTTON:
+            return TheText.Get("FEC_MXO");
+        case SECOND_MS_X_BUTTON:
+            return TheText.Get("FEC_MXT");
     }
     return NULL;
 }
 
-char *CControllerConfigManager::GetControllerSettingTextJoystick(e_ControllerAction Action)
+char* CControllerConfigManager::GetControllerSettingTextJoystick(e_ControllerAction Action)
 {
     static char NewStringWithNumber[30];
 
     if (ConfigurationForAction[Action][JOY_STICK].m_uiActionInitiator == NO_JOYBUTTONS)
         return NULL;
-    CMessages::InsertNumberInString(TheText.Get("FEC_JBO"),
-                                    ConfigurationForAction[Action][JOY_STICK].m_uiActionInitiator, -1, -1, -1, -1, -1,
-                                    NewStringWithNumber);
+    CMessages::InsertNumberInString(TheText.Get("FEC_JBO"), ConfigurationForAction[Action][JOY_STICK].m_uiActionInitiator, -1, -1, -1, -1, -1, NewStringWithNumber);
     return NewStringWithNumber;
 }
 
@@ -2527,9 +2456,9 @@ UInt32 CControllerConfigManager::GetNumOfSettingsForAction(e_ControllerAction Ac
     return NumOfActions;
 }
 
-void CControllerConfigManager::GetGxtStringOfCommandKeys(UInt16 KeyIndex, char *pStringToFill, UInt16 MaximumLength)
+void CControllerConfigManager::GetGxtStringOfCommandKeys(UInt16 KeyIndex, char* pStringToFill, UInt16 MaximumLength)
 {
-    char *pRetString = NULL;
+    char* pRetString = NULL;
 
     if (FrontEndMenuManager.m_ControlMethod)
         pRetString = GetControllerSettingTextJoystick((e_ControllerAction)KeyIndex);
@@ -2552,8 +2481,7 @@ void CControllerConfigManager::GetGxtStringOfCommandKeys(UInt16 KeyIndex, char *
     CMessages::GxtStringCopy(pStringToFill, pRetString, MaximumLength - BigStringLength);
 }
 
-Int32 CControllerConfigManager::GetControllerKeyAssociatedWithAction(e_ControllerAction Action,
-                                                                     eControllerType ControllerArraytoEnter)
+Int32 CControllerConfigManager::GetControllerKeyAssociatedWithAction(e_ControllerAction Action, eControllerType ControllerArraytoEnter)
 {
     return ConfigurationForAction[Action][ControllerArraytoEnter].m_uiActionInitiator;
 }
@@ -2574,19 +2502,18 @@ bool CControllerConfigManager::GetIsActionAButtonCombo(e_ControllerAction Action
     return false;
 }
 
-char *CControllerConfigManager::GetButtonComboText(e_ControllerAction Action)
+char* CControllerConfigManager::GetButtonComboText(e_ControllerAction Action)
 {
     switch (Action)
     {
-    case VEHICLE_LOOKBEHIND:
-        return TheText.Get("FEC_LBC");
-    default:
-        return NULL;
+        case VEHICLE_LOOKBEHIND:
+            return TheText.Get("FEC_LBC");
+        default:
+            return NULL;
     }
 }
 
-void CControllerConfigManager::SetControllerKeyAssociatedWithAction(e_ControllerAction Action, Int32 RwKeyCode,
-                                                                    eControllerType ControllerArraytoEnter)
+void CControllerConfigManager::SetControllerKeyAssociatedWithAction(e_ControllerAction Action, Int32 RwKeyCode, eControllerType ControllerArraytoEnter)
 {
     ResetSettingOrder(Action);
     UInt32 SetOrder = GetNumOfSettingsForAction(Action) + 1;
@@ -2634,13 +2561,11 @@ void CControllerConfigManager::ResetSettingOrder(e_ControllerAction Action)
         {
             for (ArrayIn = KEYBOARD; ArrayIn < MAX_WAYS_OF_CONTROL; ArrayIn++)
             {
-                if (ConfigurationForAction[Action][ArrayIn].m_uiSetOrder > OrderToSet &&
-                    ConfigurationForAction[Action][ArrayIn].m_uiSetOrder != NO_ORDER_SET)
+                if (ConfigurationForAction[Action][ArrayIn].m_uiSetOrder > OrderToSet && ConfigurationForAction[Action][ArrayIn].m_uiSetOrder != NO_ORDER_SET)
                 {
                     if (FoundLower)
                     {
-                        if (ConfigurationForAction[Action][ArrayIn].m_uiSetOrder <
-                            ConfigurationForAction[Action][ArrayOfLowestOrderSoFar].m_uiSetOrder)
+                        if (ConfigurationForAction[Action][ArrayIn].m_uiSetOrder < ConfigurationForAction[Action][ArrayOfLowestOrderSoFar].m_uiSetOrder)
                             ArrayOfLowestOrderSoFar = ArrayIn;
                     }
                     else

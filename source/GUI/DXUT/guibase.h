@@ -3,17 +3,19 @@
 // gui primitives drawn through the game's 2d path, the widgets live in dxutgui.h
 
 #include <windows.h>
+
 #include <rwcore.h>
-#include <vector>
+
 #include <string>
+#include <vector>
 
 class CGuiFont;
 
 // client settings samp kept in sa-mp.cfg
 struct GuiSettings
 {
-    int fontSize;    // -3..5 step, added twice to the base height
-    int fontWeight;  // 0 bold, 1 normal
+    int fontSize;   // -3..5 step, added twice to the base height
+    int fontWeight; // 0 bold, 1 normal
     char fontFace[64];
     int pageSize;
     BOOL timestamps;
@@ -27,10 +29,9 @@ int GuiScreenHeight();
 
 void GuiDrawRect(float x, float y, float w, float h, DWORD argb);
 void GuiDrawFrame(float x, float y, float w, float h, DWORD argb);
-void GuiDrawTexture(RwTexture *texture, float x, float y, float w, float h, DWORD argb, float u0 = 0.0f, float v0 = 0.0f,
-                    float u1 = 1.0f, float v1 = 1.0f);
+void GuiDrawTexture(RwTexture* texture, float x, float y, float w, float h, DWORD argb, float u0 = 0.0f, float v0 = 0.0f, float u1 = 1.0f, float v1 = 1.0f);
 // screen space vertex for rw im2d
-void GuiSetVertex(RwIm2DVertex &vertex, float x, float y, float u, float v, DWORD argb);
+void GuiSetVertex(RwIm2DVertex& vertex, float x, float y, float u, float v, DWORD argb);
 
 // a png decoded to 0xAARRGGBB pixels, rw's png reader first, wic when it fails
 struct GuiImage
@@ -38,12 +39,12 @@ struct GuiImage
     int width, height;
     std::vector<DWORD> pixels;
 };
-bool GuiLoadImage(const char *file, GuiImage &image);
+bool GuiLoadImage(const char* file, GuiImage& image);
 // D3DXCreateTextureFromFileEx with default sizes: power of two, box filtered mip chain when mipmaps is set
-RwRaster *GuiCreateRaster(const GuiImage &image, bool mipmaps);
+RwRaster* GuiCreateRaster(const GuiImage& image, bool mipmaps);
 
 // world to screen, false when behind the camera
-bool GuiWorldToScreen(const RwV3d &world, float *sx, float *sy, float *depth = nullptr);
+bool GuiWorldToScreen(const RwV3d& world, float* sx, float* sy, float* depth = nullptr);
 
 // the gui's mouse, once a frame: position from the system cursor, clicks and wheel from the window messages
 struct GuiMouse
@@ -72,7 +73,7 @@ void GuiShowCursor(bool show);
 void GuiMouseMessage(UINT message, WPARAM wparam, LPARAM lparam);
 void GuiUpdateMouse();
 // the system cursor in gui coordinates, and back
-void GuiGetCursorPos(POINT *point);
+void GuiGetCursorPos(POINT* point);
 void GuiSetMousePos(int x, int y);
 // a mouse message's client coordinates in gui coordinates
 POINT GuiMessagePoint(LPARAM lparam);

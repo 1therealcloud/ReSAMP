@@ -1,7 +1,8 @@
 #pragma once
 
-#include <math.h>
 #include "../Core/dma.h"
+
+#include <math.h>
 
 #define PI 3.1415927f
 #define TWOPI (PI * 2.0f)
@@ -26,7 +27,7 @@
 // one) keeps that spelling, written out
 #define CLAMP(x, lo, hi) MAX(lo, MIN(hi, x))
 
-#define SIN_TABLE_SIZE 256  // one entry per 256th of a turn; name ours, not the original's (unconfirmed)
+#define SIN_TABLE_SIZE 256 // one entry per 256th of a turn; name ours, not the original's (unconfirmed)
 
 class CMaths
 {
@@ -38,23 +39,62 @@ public:
 
     static void InitMathsTables();
 
-    static float Sin(float f) { return sinf(f); }
-    static float Cos(float f) { return cosf(f); }
-    static float Tan(float f) { return tanf(f); }
-    static float ASin(float f) { return asinf(f); }
-    static float ACos(float f) { return acosf(f); }
-    static float ATan(float x) { return atanf(x); }
-    static float ATan2(float y, float x) { return atan2f(y, x); }
+    static float Sin(float f)
+    {
+        return sinf(f);
+    }
+    static float Cos(float f)
+    {
+        return cosf(f);
+    }
+    static float Tan(float f)
+    {
+        return tanf(f);
+    }
+    static float ASin(float f)
+    {
+        return asinf(f);
+    }
+    static float ACos(float f)
+    {
+        return acosf(f);
+    }
+    static float ATan(float x)
+    {
+        return atanf(x);
+    }
+    static float ATan2(float y, float x)
+    {
+        return atan2f(y, x);
+    }
 
-    static float Sqr(float f) { return f * f; }
+    static float Sqr(float f)
+    {
+        return f * f;
+    }
     static float Sqrt(float f);
-    static float RecipSqrt(float f) { return RecipSqrt(1.0f, f); }
+    static float RecipSqrt(float f)
+    {
+        return RecipSqrt(1.0f, f);
+    }
     // sqrtf, not Sqrt: the original's copies record no CMaths::Sqrt in it (CVector::Normalise: Maths.h:191 only)
     static float RecipSqrt(float n, float d);
-    static float Pow(float x, float y) { return powf(x, y); }
-    static float Log10(float x) { return log10f(x); }
-    static float Ceil(float f) { return ceilf(f); }
-    static float Floor(float f) { return floorf(f); }
+    static float Pow(float x, float y)
+    {
+        return powf(x, y);
+    }
+    static float Log10(float x)
+    {
+        return log10f(x);
+    }
+    static float Ceil(float f)
+    {
+        return ceilf(f);
+    }
+    static float Floor(float f)
+    {
+        return floorf(f);
+    }
     static float Abs(float f);
     static float Min(float v1, float v2);
     static float Max(float v1, float v2);
@@ -65,7 +105,10 @@ public:
     // the brackets round the product are invented (Android's is `return a * b;`). Each one leaves
     // CClouds::RenderSkyPolys (714650) one more scheduler node per inlined call, which puts its 82-node region edges
     // where the original's are; its other users compile the same either way.
-    static float MultNorm(float a, float b) { return (a * b); }
+    static float MultNorm(float a, float b)
+    {
+        return (a * b);
+    }
     // Android's and libGTASA's NormalizeMultErr declaration is left out: no file defines it and PC has no copy
     // (a count payment for LinkList.h, #3750)
 
@@ -73,8 +116,14 @@ public:
     // its product bracketed as libGTASA's columns have it (Maths.h:93). The one body, Android's: the kept copies
     // (4a1340/4a1360, fxEmitter.obj's) and fxEmitter.cpp's callers take radians. sprite2d.cpp and WaterLevel.cpp read
     // the table themselves (#2968), as the original has no copy of another inline doing it
-    static float SinTabel(float Arg) { return ms_SinTable[(Int32)(Arg * SIN_TABLE_SIZE / TWOPI) & 0xff]; }
-    static float CosTabel(float Arg) { return ms_SinTable[(Int32)((Arg * SIN_TABLE_SIZE / TWOPI) + SIN_TABLE_SIZE / 4) & 0xff]; }
+    static float SinTabel(float Arg)
+    {
+        return ms_SinTable[(Int32)(Arg * SIN_TABLE_SIZE / TWOPI) & 0xff];
+    }
+    static float CosTabel(float Arg)
+    {
+        return ms_SinTable[(Int32)((Arg * SIN_TABLE_SIZE / TWOPI) + SIN_TABLE_SIZE / 4) & 0xff];
+    }
 };
 
 // Defined after the class, where the original's line table has their code: Sqrt's sqrtf at Maths.h:186, RecipSqrt's at

@@ -1,8 +1,9 @@
 // Partial: declarations are added as decompiled units need them.
 #pragma once
 
-#include "../Core/dma.h"
 #include "../Collision/ColData.h"
+#include "../Core/dma.h"
+
 #include <rwcore.h>
 
 class CVector;
@@ -80,19 +81,16 @@ public:
 
     static CRenPar Interpolate(CRenPar Par1, CRenPar Par2, float I)
     {
-        return CRenPar(Par1.m_Z * (1.0f - I) + Par2.m_Z * I, Par1.m_BigWaves * (1.0f - I) + Par2.m_BigWaves * I,
-                       Par1.m_SmallWaves * (1.0f - I) + Par2.m_SmallWaves * I, (Int8)0, (Int8)0);
+        return CRenPar(Par1.m_Z * (1.0f - I) + Par2.m_Z * I, Par1.m_BigWaves * (1.0f - I) + Par2.m_BigWaves * I, Par1.m_SmallWaves * (1.0f - I) + Par2.m_SmallWaves * I, (Int8)0,
+                       (Int8)0);
     }
 
     static CRenPar InterpolateAll(CRenPar Par1, CRenPar Par2, float I)
     {
         // libGTASA's columns (WaterLevel.h 138-142, inlined in FixVertexOnToLine) give each argument in brackets on a
         // line of its own, and each product as Par.m * factor
-        return CRenPar((Par1.m_Z * (1.0f - I) + Par2.m_Z * I),
-                       (Par1.m_BigWaves * (1.0f - I) + Par2.m_BigWaves * I),
-                       (Par1.m_SmallWaves * (1.0f - I) + Par2.m_SmallWaves * I),
-                       (Int8)(Par1.m_FlowX * (1.0f - I) + Par2.m_FlowX * I),
-                       (Int8)(Par1.m_FlowY * (1.0f - I) + Par2.m_FlowY * I));
+        return CRenPar((Par1.m_Z * (1.0f - I) + Par2.m_Z * I), (Par1.m_BigWaves * (1.0f - I) + Par2.m_BigWaves * I), (Par1.m_SmallWaves * (1.0f - I) + Par2.m_SmallWaves * I),
+                       (Int8)(Par1.m_FlowX * (1.0f - I) + Par2.m_FlowX * I), (Int8)(Par1.m_FlowY * (1.0f - I) + Par2.m_FlowY * I));
     }
 
     void SetOutSideWorldValues()
@@ -103,10 +101,22 @@ public:
         m_FlowX = m_FlowY = 0;
     }
 
-    float GetBigWaves() { return m_BigWaves; }
-    float GetSmallWaves() { return m_SmallWaves; }
-    float GetFlowX() { return m_FlowX * (1.0f / 64.0f); }
-    float GetFlowY() { return m_FlowY * (1.0f / 64.0f); }
+    float GetBigWaves()
+    {
+        return m_BigWaves;
+    }
+    float GetSmallWaves()
+    {
+        return m_SmallWaves;
+    }
+    float GetFlowX()
+    {
+        return m_FlowX * (1.0f / 64.0f);
+    }
+    float GetFlowY()
+    {
+        return m_FlowY * (1.0f / 64.0f);
+    }
 
     float m_Z;
     float m_BigWaves, m_SmallWaves;
@@ -131,32 +141,32 @@ enum
     QUADSTRIS_INDEX,
 };
 // an entry's type above this bit, and its index below it. Real names unknown: Android has the literals
-#define QUADSTRIS_TYPE_SHIFT 14  // real name unknown
-#define QUADSTRIS_INDEX_MASK 0x3fff  // real name unknown
+#define QUADSTRIS_TYPE_SHIFT 14     // real name unknown
+#define QUADSTRIS_INDEX_MASK 0x3fff // real name unknown
 
 // the water's grid: NUM_WATER_BLOCKS_X x NUM_WATER_BLOCKS_Y blocks of WATER_BLOCK_SIZE units each way, from
 // -WATER_WORLD_EDGE to WATER_WORLD_EDGE (the vertices are clamped to it; the float form the code writes is World.h's
 // WORLD_HALF_SIZE). Real names unknown: Android has the literals
-#define NUM_WATER_BLOCKS_X 12  // real name unknown
-#define NUM_WATER_BLOCKS_Y 12  // real name unknown
-#define WATER_BLOCK_SIZE 500  // real name unknown
-#define WATER_BLOCK_SIZE_F 500.0f  // real name unknown
-#define WATER_WORLD_EDGE 3000  // real name unknown: WORLD_HALF_SIZE (World.h) as an integer
+#define NUM_WATER_BLOCKS_X 12     // real name unknown
+#define NUM_WATER_BLOCKS_Y 12     // real name unknown
+#define WATER_BLOCK_SIZE 500      // real name unknown
+#define WATER_BLOCK_SIZE_F 500.0f // real name unknown
+#define WATER_WORLD_EDGE 3000     // real name unknown: WORLD_HALF_SIZE (World.h) as an integer
 // CWaterLevel's arrays: the water.dat triangles, quads and their vertices, the blocks' shared list of quads and
 // triangles, the blocks outside the world drawn this frame, and the water fog's patches. Real names unknown: Android has
 // the literals
-#define NUM_WATER_TRIANGLES 6  // real name unknown
-#define NUM_WATER_QUADS 301  // real name unknown
-#define NUM_WATER_VERTICES 1021  // real name unknown
-#define WATER_QUADSTRIS_LIST_SIZE 700  // real name unknown
-#define MAX_WATER_BLOCKS_OUTSIDE_WORLD 70  // real name unknown
-#define MAX_WATER_FOG 70  // real name unknown
+#define NUM_WATER_TRIANGLES 6             // real name unknown
+#define NUM_WATER_QUADS 301               // real name unknown
+#define NUM_WATER_VERTICES 1021           // real name unknown
+#define WATER_QUADSTRIS_LIST_SIZE 700     // real name unknown
+#define MAX_WATER_BLOCKS_OUTSIDE_WORLD 70 // real name unknown
+#define MAX_WATER_FOG 70                  // real name unknown
 // the sea bed is drawn this far below 0 (water above World.h's WORLD_INTERIOR_MIN_Z is an interior's). Real name
 // unknown: Android has the literal
-#define WATER_SEABED_DEPTH 70.0f  // real name unknown
+#define WATER_SEABED_DEPTH 70.0f // real name unknown
 // CreateBeachToy's toys are temporary objects that last this long (in milliseconds, 12 hours). Real name unknown:
 // Android has the literal
-#define BEACH_TOY_LIFETIME 43200000  // real name unknown
+#define BEACH_TOY_LIFETIME 43200000 // real name unknown
 
 class CWaterLevel
 {
@@ -201,92 +211,72 @@ public:
     static void WaterLevelInitialise();
     // libGTASA's DWARF declares this (WaterLevel.h:285); no libGTASA unit defines it: a payment (#3499)
     static void FixBadVertexSeams();
-    static void FixVertexOnToLine(CWaterVertex *pVertex, CWaterVertex *pLineVertex1, CWaterVertex *pLineVertex2,
-                                  float *pTotalChange);
+    static void FixVertexOnToLine(CWaterVertex* pVertex, CWaterVertex* pLineVertex1, CWaterVertex* pLineVertex2, float* pTotalChange);
     static void FillQuadsAndTrianglesList();
     static void AddToQuadsAndTrianglesList(Int32 BlockX, Int32 BlockY, Int32 Element, UInt32 Type);
     static void MarkQuadsAndPolysToBeRendered(Int32 BlockX, Int32 BlockY, bool bInInterior);
     static void Shutdown();
-    static void AddWaterLevelTriangle(Int32 X1, Int32 Y1, CRenPar P1, Int32 X2, Int32 Y2, CRenPar P2, Int32 X3,
-                                      Int32 Y3, CRenPar P3, UInt32 Flags);
-    static void AddWaterLevelQuad(Int32 X1, Int32 Y1, CRenPar P1, Int32 X2, Int32 Y2, CRenPar P2, Int32 X3, Int32 Y3,
-                                  CRenPar P3, Int32 X4, Int32 Y4, CRenPar P4, UInt32 Flags);
+    static void AddWaterLevelTriangle(Int32 X1, Int32 Y1, CRenPar P1, Int32 X2, Int32 Y2, CRenPar P2, Int32 X3, Int32 Y3, CRenPar P3, UInt32 Flags);
+    static void AddWaterLevelQuad(Int32 X1, Int32 Y1, CRenPar P1, Int32 X2, Int32 Y2, CRenPar P2, Int32 X3, Int32 Y3, CRenPar P3, Int32 X4, Int32 Y4, CRenPar P4, UInt32 Flags);
     static Int32 AddWaterLevelVertex(Int32 X, Int32 Y, CRenPar P);
-    static void AddWaveToResult(float x, float y, float *pWaterZ, float BigWavesAmpl, float SmallWavesAmpl,
-                                CVector *pNormal);
-    static void AddWaveToResult(Int32 x, Int32 y, float *pWaterZ, float BigWavesAmpl, float SmallWavesAmpl);
-    static bool GetWaterLevel(float x, float y, float z, float *pWaterZ, bool bForceResult, CVector *pNormal);
-    static bool GetWaterLevelNoWaves(float x, float y, float z, float *pWaterZ, float *pBigWaves, float *pSmallWaves);
-    static bool TestQuadToGetWaterLevel(CWaterQuad *pQuad, float x, float y, float z, float *pWaterZ, float *pBigWaves,
-                                        float *pSmallWaves);
-    static bool TestTriangleToGetWaterLevel(CWaterTriangle *pTriangle, float x, float y, float z, float *pWaterZ,
-                                            float *pBigWaves, float *pSmallWaves);
-    static bool TestLineAgainstWater(CVector StartCoors, CVector EndCoors, CVector *pPenetrationPoint);
+    static void AddWaveToResult(float x, float y, float* pWaterZ, float BigWavesAmpl, float SmallWavesAmpl, CVector* pNormal);
+    static void AddWaveToResult(Int32 x, Int32 y, float* pWaterZ, float BigWavesAmpl, float SmallWavesAmpl);
+    static bool GetWaterLevel(float x, float y, float z, float* pWaterZ, bool bForceResult, CVector* pNormal);
+    static bool GetWaterLevelNoWaves(float x, float y, float z, float* pWaterZ, float* pBigWaves, float* pSmallWaves);
+    static bool TestQuadToGetWaterLevel(CWaterQuad* pQuad, float x, float y, float z, float* pWaterZ, float* pBigWaves, float* pSmallWaves);
+    static bool TestTriangleToGetWaterLevel(CWaterTriangle* pTriangle, float x, float y, float z, float* pWaterZ, float* pBigWaves, float* pSmallWaves);
+    static bool TestLineAgainstWater(CVector StartCoors, CVector EndCoors, CVector* pPenetrationPoint);
     static void PreRenderWater();
     static void RenderSeaBedSegment(Int32 BlockX, Int32 BlockY, float MinX, float MaxX, float MinY, float MaxY);
     static void RenderDetailedSeaBedSegment(Int32 BlockX, Int32 BlockY, float MinX, float MaxX, float MinY, float MaxY);
     static void RenderWater();
     static void BlockHit(Int32 BlockX, Int32 BlockY);
     static void ScanThroughBlocks();
-    static void CalculateWavesForCoordinate(Int32 X, Int32 Y, float BigWavesAmpl, float SmallWavesAmpl,
-                                            float *pResultHeight, float *pResultShading, float *pResultHighLight,
-                                            CVector *pNormal);
-    static void CalculateWavesOnlyForCoordinate(Int32 X, Int32 Y, float BigWavesAmpl, float SmallWavesAmpl,
-                                                float *pResultHeight);
-    static void RenderHighDetailWaterTriangle(Int32 X1, Int32 Y1, CRenPar P1, Int32 X2, Int32 Y2, CRenPar P2, Int32 X3,
-                                              Int32 Y3, CRenPar P3);
-    static void RenderHighDetailWaterTriangle_OneLayer(Int32 X1, Int32 Y1, CRenPar P1, Int32 X2, Int32 Y2, CRenPar P2,
-                                                       Int32 X3, Int32 Y3, CRenPar P3, Int32 WaterLayer,
+    static void CalculateWavesForCoordinate(Int32 X, Int32 Y, float BigWavesAmpl, float SmallWavesAmpl, float* pResultHeight, float* pResultShading, float* pResultHighLight,
+                                            CVector* pNormal);
+    static void CalculateWavesOnlyForCoordinate(Int32 X, Int32 Y, float BigWavesAmpl, float SmallWavesAmpl, float* pResultHeight);
+    static void RenderHighDetailWaterTriangle(Int32 X1, Int32 Y1, CRenPar P1, Int32 X2, Int32 Y2, CRenPar P2, Int32 X3, Int32 Y3, CRenPar P3);
+    static void RenderHighDetailWaterTriangle_OneLayer(Int32 X1, Int32 Y1, CRenPar P1, Int32 X2, Int32 Y2, CRenPar P2, Int32 X3, Int32 Y3, CRenPar P3, Int32 WaterLayer,
                                                        Int32 PolysNeeded, Int32 VerticesNeeded, Int32 SizeInPolys);
-    static void RenderFlatWaterTriangle(Int32 X1, Int32 Y1, CRenPar P1, Int32 X2, Int32 Y2, CRenPar P2, Int32 X3,
-                                        Int32 Y3, CRenPar P3);
-    static void RenderFlatWaterTriangle_OneLayer(Int32 X1, Int32 Y1, CRenPar P1, Int32 X2, Int32 Y2, CRenPar P2,
-                                                 Int32 X3, Int32 Y3, CRenPar P3, Int32 WaterLayer);
-    static void RenderHighDetailWaterRectangle(Int32 MinX, Int32 MaxX, Int32 Y1, Int32 Y2, CRenPar P1, CRenPar P2,
-                                               CRenPar P3, CRenPar P4);
-    static void RenderHighDetailWaterRectangle_OneLayer(Int32 MinX, Int32 MaxX, Int32 Y1, Int32 Y2, CRenPar P1,
-                                                        CRenPar P2, CRenPar P3, CRenPar P4, Int32 WaterLayer,
-                                                        Int32 PolysNeeded, Int32 VerticesNeeded, Int32 XSizeInPolys,
-                                                        Int32 YSizeInPolys);
-    static void RenderFlatWaterRectangle(Int32 MinX, Int32 MaxX, Int32 Y1, Int32 Y2, CRenPar P1, CRenPar P2, CRenPar P3,
-                                         CRenPar P4);
-    static void RenderFlatWaterRectangle_OneLayer(Int32 MinX, Int32 MaxX, Int32 Y1, Int32 Y2, CRenPar P1, CRenPar P2,
-                                                  CRenPar P3, CRenPar P4, Int32 WaterLayer);
+    static void RenderFlatWaterTriangle(Int32 X1, Int32 Y1, CRenPar P1, Int32 X2, Int32 Y2, CRenPar P2, Int32 X3, Int32 Y3, CRenPar P3);
+    static void RenderFlatWaterTriangle_OneLayer(Int32 X1, Int32 Y1, CRenPar P1, Int32 X2, Int32 Y2, CRenPar P2, Int32 X3, Int32 Y3, CRenPar P3, Int32 WaterLayer);
+    static void RenderHighDetailWaterRectangle(Int32 MinX, Int32 MaxX, Int32 Y1, Int32 Y2, CRenPar P1, CRenPar P2, CRenPar P3, CRenPar P4);
+    static void RenderHighDetailWaterRectangle_OneLayer(Int32 MinX, Int32 MaxX, Int32 Y1, Int32 Y2, CRenPar P1, CRenPar P2, CRenPar P3, CRenPar P4, Int32 WaterLayer,
+                                                        Int32 PolysNeeded, Int32 VerticesNeeded, Int32 XSizeInPolys, Int32 YSizeInPolys);
+    static void RenderFlatWaterRectangle(Int32 MinX, Int32 MaxX, Int32 Y1, Int32 Y2, CRenPar P1, CRenPar P2, CRenPar P3, CRenPar P4);
+    static void RenderFlatWaterRectangle_OneLayer(Int32 MinX, Int32 MaxX, Int32 Y1, Int32 Y2, CRenPar P1, CRenPar P2, CRenPar P3, CRenPar P4, Int32 WaterLayer);
     static void SetCameraRange();
-    static void RenderWaterTriangle(Int32 X1, Int32 Y1, CRenPar P1, Int32 X2, Int32 Y2, CRenPar P2, Int32 X3, Int32 Y3,
-                                    CRenPar P3);
-    static void RenderWaterRectangle(Int32 MinX, Int32 MaxX, Int32 Y1, Int32 Y2, CRenPar P1, CRenPar P2, CRenPar P3,
-                                     CRenPar P4);
-    static void SplitWaterTriangleAlongXLine(Int32 SplitX, Int32 X1, Int32 Y1, CRenPar P1, Int32 X2, Int32 Y2,
-                                             CRenPar P2, Int32 X3, Int32 Y3, CRenPar P3);
-    static void SplitWaterTriangleAlongYLine(Int32 SplitY, Int32 X1, Int32 Y1, CRenPar P1, Int32 X2, Int32 Y2,
-                                             CRenPar P2, Int32 X3, Int32 Y3, CRenPar P3);
-    static void SplitWaterRectangleAlongXLine(Int32 SplitX, Int32 MinX, Int32 MaxX, Int32 Y1, Int32 Y2, CRenPar P1,
-                                              CRenPar P2, CRenPar P3, CRenPar P4);
-    static void SplitWaterRectangleAlongYLine(Int32 SplitY, Int32 MinX, Int32 MaxX, Int32 Y1, Int32 Y2, CRenPar P1,
-                                              CRenPar P2, CRenPar P3, CRenPar P4);
+    static void RenderWaterTriangle(Int32 X1, Int32 Y1, CRenPar P1, Int32 X2, Int32 Y2, CRenPar P2, Int32 X3, Int32 Y3, CRenPar P3);
+    static void RenderWaterRectangle(Int32 MinX, Int32 MaxX, Int32 Y1, Int32 Y2, CRenPar P1, CRenPar P2, CRenPar P3, CRenPar P4);
+    static void SplitWaterTriangleAlongXLine(Int32 SplitX, Int32 X1, Int32 Y1, CRenPar P1, Int32 X2, Int32 Y2, CRenPar P2, Int32 X3, Int32 Y3, CRenPar P3);
+    static void SplitWaterTriangleAlongYLine(Int32 SplitY, Int32 X1, Int32 Y1, CRenPar P1, Int32 X2, Int32 Y2, CRenPar P2, Int32 X3, Int32 Y3, CRenPar P3);
+    static void SplitWaterRectangleAlongXLine(Int32 SplitX, Int32 MinX, Int32 MaxX, Int32 Y1, Int32 Y2, CRenPar P1, CRenPar P2, CRenPar P3, CRenPar P4);
+    static void SplitWaterRectangleAlongYLine(Int32 SplitY, Int32 MinX, Int32 MaxX, Int32 Y1, Int32 Y2, CRenPar P1, CRenPar P2, CRenPar P3, CRenPar P4);
     static void FindNearestWaterAndItsFlow();
     static void RenderTransparentWater();
     static void RenderBoatWakes();
-    static void RenderWakeSegment(CVector2D &vecA, CVector2D &vecB, CVector2D &vecC, CVector2D &vecD, float &fWidthA,
-                                  float &fWidthB, float &fAlphaA, float &fAlphaB, float &fWakeZ);
+    static void RenderWakeSegment(CVector2D& vecA, CVector2D& vecB, CVector2D& vecC, CVector2D& vecD, float& fWidthA, float& fWidthB, float& fAlphaA, float& fAlphaB,
+                                  float& fWakeZ);
     static void RenderAndEmptyRenderBuffer();
     static void ChangeWaterConfiguration(Int32 NewWaterConfig);
     static void SyncWater();
     static void RenderShipsOnHorizon();
     static void HandleBeachToysStuff();
-    static CObject *CreateBeachToy(const CVector &pos, eBeachToy beachToy);
+    static CObject* CreateBeachToy(const CVector& pos, eBeachToy beachToy);
     // libGTASA's DWARF declares this (WaterLevel.h:358, Android's text); no libGTASA unit defines it: Camera.cpp's
     // payment under the precompiled header (carai)
-    static CObject *CreateSeaLifeForms(const CVector &, UInt16, int32);
-    static bool GetGroundLevel(const CVector &pos, float *groundZ, ColData *pColData, float H);
-    static bool GetGroundLevel_WS(const CVector &pos, float *groundZ, ColData *pColData, float H);
-    static bool IsLocationOutOfWorldBounds_WS(const CVector &pos, int32 nBorderValue);
-    static bool GetWaterDepth(const CVector &pos, float *pWaterDepth, float *pWaterZ, float *pGroundZ);
+    static CObject* CreateSeaLifeForms(const CVector&, UInt16, int32);
+    static bool GetGroundLevel(const CVector& pos, float* groundZ, ColData* pColData, float H);
+    static bool GetGroundLevel_WS(const CVector& pos, float* groundZ, ColData* pColData, float H);
+    static bool IsLocationOutOfWorldBounds_WS(const CVector& pos, int32 nBorderValue);
+    static bool GetWaterDepth(const CVector& pos, float* pWaterDepth, float* pWaterZ, float* pGroundZ);
     static void SetUpWaterFog(Int32 minX, Int32 minY, Int32 maxX, Int32 maxY);
     static void RenderWaterFog();
-    static void ScriptWaterFogToggle(bool n) { m_bWaterFogScript = n; }
+    static void ScriptWaterFogToggle(bool n)
+    {
+        m_bWaterFogScript = n;
+    }
 };
 
 // WaterLevel.cpp's (C linkage, as WaterLevel.cpp defines it): gpWaterTex's raster, which the boats draw with
-extern "C" RwRaster *gpWaterRaster;
+extern "C" RwRaster* gpWaterRaster;

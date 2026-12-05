@@ -1,30 +1,32 @@
+#include "Collision.h"
+
 #include "../Core/Camera.h"
-#include <new>
+#include "../Core/SurfaceTable.h"
+#include "../Core/World.h"
+#include "../Maths/Maths.h"
+#include "../Maths/matrix.h"
+#include "../ModelInfo/BaseModelInfo.h"
+#include "../ModelInfo/ModelInfo.h"
+#include "../ModelInfo/VehicleModelInfo.h"
+#include "../Peds/Ped.h"
+#include "../Peds/PedIntelligence.h"
+#include "../Peds/PlayerPed.h"
+#include "../Renderer/Streaming.h"
+#include "../Task/TaskCar.h"
+#include "../Task/TaskSecondary.h"
+#include "../Task/TaskTypes.h"
+#include "../Vehicles/Automobile.h"
+#include "../Vehicles/Bike.h"
 #include "ColBox.h"
 #include "ColLine.h"
 #include "ColModel.h"
 #include "ColPoint.h"
-#include "Collision.h"
 #include "ColSphere.h"
 #include "ColStore.h"
-#include "StoredCollPoly.h"
-#include "../Maths/Maths.h"
-#include "../Maths/matrix.h"
-#include "../Renderer/Streaming.h"
-#include "../Vehicles/Automobile.h"
-#include "../ModelInfo/VehicleModelInfo.h"
 #include "ColTriangle.h"
-#include "../Vehicles/Bike.h"
-#include "../Core/World.h"
-#include "../Peds/Ped.h"
-#include "../Core/SurfaceTable.h"
-#include "../Peds/PlayerPed.h"
-#include "../Task/TaskSecondary.h"
-#include "../Peds/PedIntelligence.h"
-#include "../Task/TaskCar.h"
-#include "../Task/TaskTypes.h"
-#include "../ModelInfo/ModelInfo.h"
-#include "../ModelInfo/BaseModelInfo.h"
+#include "StoredCollPoly.h"
+
+#include <new>
 
 // unused loop timer; UpdateAverage's body isn't known (nothing calls it)
 class CLoopTimer
@@ -36,14 +38,17 @@ public:
     uint32 average1;
     uint32 num;
 
-    CLoopTimer() { num = 0; }
+    CLoopTimer()
+    {
+        num = 0;
+    }
 
     void UpdateAverage();
 };
 
 static CLoopTimer loopTimer;
 
-CLinkList<CCollisionData *> CCollision::ms_colModelCache;
+CLinkList<CCollisionData*> CCollision::ms_colModelCache;
 static bool gbTryDoubleSidedCollision;
 // set by CCam::Process_FollowCar_SA
 bool gTopSphereCastTest = false;
@@ -53,9 +58,9 @@ int32 gNumEntitiesSetInvisible;
 int32 gNumColCacheEntries;
 eLevelName CCollision::ms_collisionInMemory;
 uint32 CCollision::ms_iProcessLineNumCrossings;
-CColCacheEntry *gpColCache;
-CColCacheEntry *gpColCache2;
-CEntity *gpMadeInvisibleEntities[MAX_MADE_INVISIBLE_ENTITIES];
+CColCacheEntry* gpColCache;
+CColCacheEntry* gpColCache2;
+CEntity* gpMadeInvisibleEntities[MAX_MADE_INVISIBLE_ENTITIES];
 int32 gnLeft;
 int32 gnBottom;
 int32 gnRight;
@@ -90,7 +95,7 @@ void CCollision::Init()
 
 void CCollision::Shutdown()
 {
-    CLink<CCollisionData *> *pNextLink = ms_colModelCache.GetLast()->GetPrevious();
+    CLink<CCollisionData*>* pNextLink = ms_colModelCache.GetLast()->GetPrevious();
     while (pNextLink != ms_colModelCache.GetFirst())
     {
         if (pNextLink->item)
@@ -101,20 +106,18 @@ void CCollision::Shutdown()
     CColStore::Shutdown();
 }
 
-void CCollision::Update()
-{
-}
+void CCollision::Update() {}
 
-void CCollision::CalculateTrianglePlanes(CColModel *pModel)
+void CCollision::CalculateTrianglePlanes(CColModel* pModel)
 {
-    CCollisionData *pColData = pModel->GetCollisionData();
+    CCollisionData* pColData = pModel->GetCollisionData();
     if (pColData)
         CalculateTrianglePlanes(pColData);
 }
 
-void CCollision::CalculateTrianglePlanes(CCollisionData *pColData)
+void CCollision::CalculateTrianglePlanes(CCollisionData* pColData)
 {
-    CLink<CCollisionData *> *pLink;
+    CLink<CCollisionData*>* pLink;
 
     if (pColData->m_nNoOfTriangles == 0)
         return;
@@ -130,7 +133,7 @@ void CCollision::CalculateTrianglePlanes(CCollisionData *pColData)
         pLink = ms_colModelCache.Insert(pColData);
         if (pLink == NULL)
         {
-            CLink<CCollisionData *> *pOldLink = ms_colModelCache.GetLast()->GetPrevious();
+            CLink<CCollisionData*>* pOldLink = ms_colModelCache.GetLast()->GetPrevious();
             pOldLink->item->RemoveTrianglePlanes();
             ms_colModelCache.Remove(pOldLink);
             pLink = ms_colModelCache.Insert(pColData);
@@ -140,30 +143,28 @@ void CCollision::CalculateTrianglePlanes(CCollisionData *pColData)
     }
 }
 
-void CCollision::RemoveTrianglePlanes(CColModel *pModel)
+void CCollision::RemoveTrianglePlanes(CColModel* pModel)
 {
-    CCollisionData *pColData = pModel->GetCollisionData();
+    CCollisionData* pColData = pModel->GetCollisionData();
     if (pColData)
         RemoveTrianglePlanes(pColData);
 }
 
-void CCollision::RemoveTrianglePlanes(CCollisionData *pColData)
+void CCollision::RemoveTrianglePlanes(CCollisionData* pColData)
 {
     if (pColData->m_pTrianglePlaneArray == NULL)
         return;
-    CLink<CCollisionData *> *pLink = pColData->GetLinkPtr();
+    CLink<CCollisionData*>* pLink = pColData->GetLinkPtr();
     ms_colModelCache.Remove(pLink);
     pColData->RemoveTrianglePlanes();
 }
 
-bool CCollision::TestSphereSphere(const CColSphere &sphereA, const CColSphere &sphereB)
+bool CCollision::TestSphereSphere(const CColSphere& sphereA, const CColSphere& sphereB)
 {
-    return (sphereA.m_vecCentre - sphereB.m_vecCentre).MagnitudeSqr() <
-           CMaths::Sqr(sphereA.m_fRadius + sphereB.m_fRadius);
+    return (sphereA.m_vecCentre - sphereB.m_vecCentre).MagnitudeSqr() < CMaths::Sqr(sphereA.m_fRadius + sphereB.m_fRadius);
 }
 
-bool CCollision::ProcessSphereSphere(const CColSphere &sphereA, const CColSphere &sphereB, CColPoint &colPoint,
-                                     float &fDistanceSqr)
+bool CCollision::ProcessSphereSphere(const CColSphere& sphereA, const CColSphere& sphereB, CColPoint& colPoint, float& fDistanceSqr)
 {
     CVector vec = sphereA.m_vecCentre - sphereB.m_vecCentre;
     float fMagnitude = vec.Magnitude() - sphereB.m_fRadius;
@@ -186,7 +187,7 @@ bool CCollision::ProcessSphereSphere(const CColSphere &sphereA, const CColSphere
     return false;
 }
 
-void CalculateColPointInsideBox(const CBox &box, const CVector &vec, CColPoint &colPoint)
+void CalculateColPointInsideBox(const CBox& box, const CVector& vec, CColPoint& colPoint)
 {
     CVector vecDistanceAlt = vec - (box.m_vecMax + box.m_vecMin) / 2.0f;
     float fDepthX = vecDistanceAlt.x > 0.0f ? (box.m_vecMax.x - vec.x) : (vec.x - box.m_vecMin.x);
@@ -221,36 +222,29 @@ void CalculateColPointInsideBox(const CBox &box, const CVector &vec, CColPoint &
     }
 }
 
-bool CCollision::TestSphereBox(const CSphere &sphere, const CBox &box)
+bool CCollision::TestSphereBox(const CSphere& sphere, const CBox& box)
 {
-    if ((sphere.m_vecCentre.x + sphere.m_fRadius) < box.m_vecMin.x ||
-        (sphere.m_vecCentre.x - sphere.m_fRadius) > box.m_vecMax.x)
+    if ((sphere.m_vecCentre.x + sphere.m_fRadius) < box.m_vecMin.x || (sphere.m_vecCentre.x - sphere.m_fRadius) > box.m_vecMax.x)
         return false;
-    if ((sphere.m_fRadius + sphere.m_vecCentre.y) < box.m_vecMin.y ||
-        (sphere.m_vecCentre.y - sphere.m_fRadius) > box.m_vecMax.y)
+    if ((sphere.m_fRadius + sphere.m_vecCentre.y) < box.m_vecMin.y || (sphere.m_vecCentre.y - sphere.m_fRadius) > box.m_vecMax.y)
         return false;
-    if ((sphere.m_fRadius + sphere.m_vecCentre.z) < box.m_vecMin.z ||
-        (sphere.m_vecCentre.z - sphere.m_fRadius) > box.m_vecMax.z)
+    if ((sphere.m_fRadius + sphere.m_vecCentre.z) < box.m_vecMin.z || (sphere.m_vecCentre.z - sphere.m_fRadius) > box.m_vecMax.z)
         return false;
     return true;
 }
-bool CCollision::ProcessSphereBox(const CColSphere &sphere, const CColBox &box, CColPoint &colPoint,
-                                  float &fDistanceSqr)
+bool CCollision::ProcessSphereBox(const CColSphere& sphere, const CColBox& box, CColPoint& colPoint, float& fDistanceSqr)
 {
     CVector vec;
 
-    if (sphere.m_vecCentre.x + sphere.m_fRadius < box.m_vecMin.x ||
-        sphere.m_vecCentre.x - sphere.m_fRadius > box.m_vecMax.x)
+    if (sphere.m_vecCentre.x + sphere.m_fRadius < box.m_vecMin.x || sphere.m_vecCentre.x - sphere.m_fRadius > box.m_vecMax.x)
         return false;
     if (sphere.m_vecCentre.x < box.m_vecMin.x)
     {
-        if (sphere.m_fRadius + sphere.m_vecCentre.y < box.m_vecMin.y ||
-            sphere.m_vecCentre.y - sphere.m_fRadius > box.m_vecMax.y)
+        if (sphere.m_fRadius + sphere.m_vecCentre.y < box.m_vecMin.y || sphere.m_vecCentre.y - sphere.m_fRadius > box.m_vecMax.y)
             return false;
         if (sphere.m_vecCentre.y < box.m_vecMin.y)
         {
-            if (sphere.m_fRadius + sphere.m_vecCentre.z < box.m_vecMin.z ||
-                sphere.m_vecCentre.z - sphere.m_fRadius > box.m_vecMax.z)
+            if (sphere.m_fRadius + sphere.m_vecCentre.z < box.m_vecMin.z || sphere.m_vecCentre.z - sphere.m_fRadius > box.m_vecMax.z)
                 return false;
             if (sphere.m_vecCentre.z < box.m_vecMin.z)
             {
@@ -267,8 +261,7 @@ bool CCollision::ProcessSphereBox(const CColSphere &sphere, const CColBox &box, 
         }
         else if (sphere.m_vecCentre.y > box.m_vecMax.y)
         {
-            if (sphere.m_fRadius + sphere.m_vecCentre.z < box.m_vecMin.z ||
-                sphere.m_vecCentre.z - sphere.m_fRadius > box.m_vecMax.z)
+            if (sphere.m_fRadius + sphere.m_vecCentre.z < box.m_vecMin.z || sphere.m_vecCentre.z - sphere.m_fRadius > box.m_vecMax.z)
                 return false;
             if (sphere.m_vecCentre.z < box.m_vecMin.z)
             {
@@ -285,8 +278,7 @@ bool CCollision::ProcessSphereBox(const CColSphere &sphere, const CColBox &box, 
         }
         else
         {
-            if (sphere.m_fRadius + sphere.m_vecCentre.z < box.m_vecMin.z ||
-                sphere.m_vecCentre.z - sphere.m_fRadius > box.m_vecMax.z)
+            if (sphere.m_fRadius + sphere.m_vecCentre.z < box.m_vecMin.z || sphere.m_vecCentre.z - sphere.m_fRadius > box.m_vecMax.z)
                 return false;
             if (sphere.m_vecCentre.z < box.m_vecMin.z)
             {
@@ -304,13 +296,11 @@ bool CCollision::ProcessSphereBox(const CColSphere &sphere, const CColBox &box, 
     }
     else if (sphere.m_vecCentre.x > box.m_vecMax.x)
     {
-        if (sphere.m_fRadius + sphere.m_vecCentre.y < box.m_vecMin.y ||
-            sphere.m_vecCentre.y - sphere.m_fRadius > box.m_vecMax.y)
+        if (sphere.m_fRadius + sphere.m_vecCentre.y < box.m_vecMin.y || sphere.m_vecCentre.y - sphere.m_fRadius > box.m_vecMax.y)
             return false;
         if (sphere.m_vecCentre.y < box.m_vecMin.y)
         {
-            if (sphere.m_fRadius + sphere.m_vecCentre.z < box.m_vecMin.z ||
-                sphere.m_vecCentre.z - sphere.m_fRadius > box.m_vecMax.z)
+            if (sphere.m_fRadius + sphere.m_vecCentre.z < box.m_vecMin.z || sphere.m_vecCentre.z - sphere.m_fRadius > box.m_vecMax.z)
                 return false;
             if (sphere.m_vecCentre.z < box.m_vecMin.z)
             {
@@ -327,8 +317,7 @@ bool CCollision::ProcessSphereBox(const CColSphere &sphere, const CColBox &box, 
         }
         else if (sphere.m_vecCentre.y > box.m_vecMax.y)
         {
-            if (sphere.m_fRadius + sphere.m_vecCentre.z < box.m_vecMin.z ||
-                sphere.m_vecCentre.z - sphere.m_fRadius > box.m_vecMax.z)
+            if (sphere.m_fRadius + sphere.m_vecCentre.z < box.m_vecMin.z || sphere.m_vecCentre.z - sphere.m_fRadius > box.m_vecMax.z)
                 return false;
             if (sphere.m_vecCentre.z < box.m_vecMin.z)
             {
@@ -345,8 +334,7 @@ bool CCollision::ProcessSphereBox(const CColSphere &sphere, const CColBox &box, 
         }
         else
         {
-            if (sphere.m_fRadius + sphere.m_vecCentre.z < box.m_vecMin.z ||
-                sphere.m_vecCentre.z - sphere.m_fRadius > box.m_vecMax.z)
+            if (sphere.m_fRadius + sphere.m_vecCentre.z < box.m_vecMin.z || sphere.m_vecCentre.z - sphere.m_fRadius > box.m_vecMax.z)
                 return false;
             if (sphere.m_vecCentre.z < box.m_vecMin.z)
             {
@@ -364,13 +352,11 @@ bool CCollision::ProcessSphereBox(const CColSphere &sphere, const CColBox &box, 
     }
     else
     {
-        if (sphere.m_fRadius + sphere.m_vecCentre.y < box.m_vecMin.y ||
-            sphere.m_vecCentre.y - sphere.m_fRadius > box.m_vecMax.y)
+        if (sphere.m_fRadius + sphere.m_vecCentre.y < box.m_vecMin.y || sphere.m_vecCentre.y - sphere.m_fRadius > box.m_vecMax.y)
             return false;
         if (sphere.m_vecCentre.y < box.m_vecMin.y)
         {
-            if (sphere.m_fRadius + sphere.m_vecCentre.z < box.m_vecMin.z ||
-                sphere.m_vecCentre.z - sphere.m_fRadius > box.m_vecMax.z)
+            if (sphere.m_fRadius + sphere.m_vecCentre.z < box.m_vecMin.z || sphere.m_vecCentre.z - sphere.m_fRadius > box.m_vecMax.z)
                 return false;
             if (sphere.m_vecCentre.z < box.m_vecMin.z)
             {
@@ -387,8 +373,7 @@ bool CCollision::ProcessSphereBox(const CColSphere &sphere, const CColBox &box, 
         }
         else if (sphere.m_vecCentre.y > box.m_vecMax.y)
         {
-            if (sphere.m_fRadius + sphere.m_vecCentre.z < box.m_vecMin.z ||
-                sphere.m_vecCentre.z - sphere.m_fRadius > box.m_vecMax.z)
+            if (sphere.m_fRadius + sphere.m_vecCentre.z < box.m_vecMin.z || sphere.m_vecCentre.z - sphere.m_fRadius > box.m_vecMax.z)
                 return false;
             if (sphere.m_vecCentre.z < box.m_vecMin.z)
             {
@@ -405,8 +390,7 @@ bool CCollision::ProcessSphereBox(const CColSphere &sphere, const CColBox &box, 
         }
         else
         {
-            if (sphere.m_fRadius + sphere.m_vecCentre.z < box.m_vecMin.z ||
-                sphere.m_vecCentre.z - sphere.m_fRadius > box.m_vecMax.z)
+            if (sphere.m_fRadius + sphere.m_vecCentre.z < box.m_vecMin.z || sphere.m_vecCentre.z - sphere.m_fRadius > box.m_vecMax.z)
                 return false;
             if (sphere.m_vecCentre.z < box.m_vecMin.z)
             {
@@ -448,7 +432,7 @@ bool CCollision::ProcessSphereBox(const CColSphere &sphere, const CColBox &box, 
     return false;
 }
 
-bool CCollision::PointInTriangle(const CVector &testPoint, const CVector *triPts)
+bool CCollision::PointInTriangle(const CVector& testPoint, const CVector* triPts)
 {
     CVector e10 = triPts[1] - triPts[0];
     CVector e20 = triPts[2] - triPts[0];
@@ -476,8 +460,7 @@ bool CCollision::PointInTriangle(const CVector &testPoint, const CVector *triPts
 }
 
 // this is ProcessSphereTriangle's algorithm with no colpoint
-bool CCollision::TestSphereTriangle(const CColSphere &sphere, const CollisionVector *aVectors,
-                                    const CColTriangle &triangle, const CColTrianglePlane &plane)
+bool CCollision::TestSphereTriangle(const CColSphere& sphere, const CollisionVector* aVectors, const CColTriangle& triangle, const CColTrianglePlane& plane)
 {
     CVector normal;
     plane.GetNormal(normal);
@@ -524,8 +507,7 @@ bool CCollision::TestSphereTriangle(const CColSphere &sphere, const CollisionVec
         nNoOfEdgesWithin++;
         bWithin2 = true;
     }
-    if (((fCoorVec2A - fCoorVec1A) * (fCoorPointB - fCoorVec1B) -
-         (fCoorVec2B - fCoorVec1B) * (fCoorPointA - fCoorVec1A)) >= 0.0f)
+    if (((fCoorVec2A - fCoorVec1A) * (fCoorPointB - fCoorVec1B) - (fCoorVec2B - fCoorVec1B) * (fCoorPointA - fCoorVec1A)) >= 0.0f)
     {
         nNoOfEdgesWithin++;
         bWithin3 = true;
@@ -535,78 +517,77 @@ bool CCollision::TestSphereTriangle(const CColSphere &sphere, const CollisionVec
 
     switch (nNoOfEdgesWithin)
     {
-    case 3:
-        fFinalDistance = CMaths::Abs(fDistanceToPlane);
-        break;
-    case 2:
-        if (!bWithin1)
-        {
-            float fLengthSqr = fCoorVec1A * fCoorVec1A + fCoorVec1B * fCoorVec1B;
-            float fOnAxis = (fCoorVec1A * fCoorPointA + fCoorVec1B * fCoorPointB) / fLengthSqr;
+        case 3:
+            fFinalDistance = CMaths::Abs(fDistanceToPlane);
+            break;
+        case 2:
+            if (!bWithin1)
+            {
+                float fLengthSqr = fCoorVec1A * fCoorVec1A + fCoorVec1B * fCoorVec1B;
+                float fOnAxis = (fCoorVec1A * fCoorPointA + fCoorVec1B * fCoorPointB) / fLengthSqr;
 
-            if (fOnAxis <= 0.0f)
-                fFinalDistance = (sphere.m_vecCentre - vec1).Magnitude();
-            else if (fOnAxis >= 1.0f)
+                if (fOnAxis <= 0.0f)
+                    fFinalDistance = (sphere.m_vecCentre - vec1).Magnitude();
+                else if (fOnAxis >= 1.0f)
+                    fFinalDistance = (sphere.m_vecCentre - vec2).Magnitude();
+                else
+                {
+                    float fToLineDist = (fCoorVec1A * fCoorPointB - fCoorPointA * fCoorVec1B) / CMaths::Sqrt(fLengthSqr);
+                    fFinalDistance = CMaths::Sqrt(fDistanceToPlane * fDistanceToPlane + fToLineDist * fToLineDist);
+                }
+            }
+            else if (!bWithin2)
+            {
+                float fLengthSqr = fCoorVec2A * fCoorVec2A + fCoorVec2B * fCoorVec2B;
+                float fOnAxis = (fCoorVec2A * fCoorPointA + fCoorVec2B * fCoorPointB) / fLengthSqr;
+
+                if (fOnAxis <= 0.0f)
+                    fFinalDistance = (sphere.m_vecCentre - vec1).Magnitude();
+                else if (fOnAxis >= 1.0f)
+                    fFinalDistance = (sphere.m_vecCentre - vec3).Magnitude();
+                else
+                {
+                    float fToLineDist = (fCoorVec2A * fCoorPointB - fCoorPointA * fCoorVec2B) / CMaths::Sqrt(fLengthSqr);
+                    fFinalDistance = CMaths::Sqrt(fDistanceToPlane * fDistanceToPlane + fToLineDist * fToLineDist);
+                }
+            }
+            else
+            {
+                float fDeltaA = fCoorVec2A - fCoorVec1A;
+                float fDeltaB = fCoorVec2B - fCoorVec1B;
+                bool bDebugEdges = false;
+                if (bDebugEdges)
+                {
+                    fFinalDistance = (vec1 - vec2).Magnitude();
+                    fFinalDistance = (vec1 - vec3).Magnitude();
+                    fFinalDistance = (vec2 - vec3).Magnitude();
+                    fFinalDistance = (vec2 - vec1).Magnitude();
+                    fFinalDistance = (vec3 - vec1).Magnitude();
+                }
+                float fLengthSqr = fDeltaA * fDeltaA + fDeltaB * fDeltaB;
+                float fOnAxis = (fDeltaA * (fCoorPointA - fCoorVec1A) + fDeltaB * (fCoorPointB - fCoorVec1B)) / fLengthSqr;
+
+                if (fOnAxis <= 0.0f)
+                    fFinalDistance = (sphere.m_vecCentre - vec2).Magnitude();
+                else if (fOnAxis >= 1.0f)
+                    fFinalDistance = (sphere.m_vecCentre - vec3).Magnitude();
+                else
+                {
+                    float fToLineDist = (fDeltaA * (fCoorPointB - fCoorVec1B) - fDeltaB * (fCoorPointA - fCoorVec1A)) / CMaths::Sqrt(fLengthSqr);
+                    fFinalDistance = CMaths::Sqrt(fDistanceToPlane * fDistanceToPlane + fToLineDist * fToLineDist);
+                }
+            }
+            break;
+        case 1:
+            if (bWithin1)
+                fFinalDistance = (sphere.m_vecCentre - vec3).Magnitude();
+            else if (bWithin2)
                 fFinalDistance = (sphere.m_vecCentre - vec2).Magnitude();
             else
-            {
-                float fToLineDist = (fCoorVec1A * fCoorPointB - fCoorPointA * fCoorVec1B) / CMaths::Sqrt(fLengthSqr);
-                fFinalDistance = CMaths::Sqrt(fDistanceToPlane * fDistanceToPlane + fToLineDist * fToLineDist);
-            }
-        }
-        else if (!bWithin2)
-        {
-            float fLengthSqr = fCoorVec2A * fCoorVec2A + fCoorVec2B * fCoorVec2B;
-            float fOnAxis = (fCoorVec2A * fCoorPointA + fCoorVec2B * fCoorPointB) / fLengthSqr;
-
-            if (fOnAxis <= 0.0f)
                 fFinalDistance = (sphere.m_vecCentre - vec1).Magnitude();
-            else if (fOnAxis >= 1.0f)
-                fFinalDistance = (sphere.m_vecCentre - vec3).Magnitude();
-            else
-            {
-                float fToLineDist = (fCoorVec2A * fCoorPointB - fCoorPointA * fCoorVec2B) / CMaths::Sqrt(fLengthSqr);
-                fFinalDistance = CMaths::Sqrt(fDistanceToPlane * fDistanceToPlane + fToLineDist * fToLineDist);
-            }
-        }
-        else
-        {
-            float fDeltaA = fCoorVec2A - fCoorVec1A;
-            float fDeltaB = fCoorVec2B - fCoorVec1B;
-            bool bDebugEdges = false;
-            if (bDebugEdges)
-            {
-                fFinalDistance = (vec1 - vec2).Magnitude();
-                fFinalDistance = (vec1 - vec3).Magnitude();
-                fFinalDistance = (vec2 - vec3).Magnitude();
-                fFinalDistance = (vec2 - vec1).Magnitude();
-                fFinalDistance = (vec3 - vec1).Magnitude();
-            }
-            float fLengthSqr = fDeltaA * fDeltaA + fDeltaB * fDeltaB;
-            float fOnAxis = (fDeltaA * (fCoorPointA - fCoorVec1A) + fDeltaB * (fCoorPointB - fCoorVec1B)) / fLengthSqr;
-
-            if (fOnAxis <= 0.0f)
-                fFinalDistance = (sphere.m_vecCentre - vec2).Magnitude();
-            else if (fOnAxis >= 1.0f)
-                fFinalDistance = (sphere.m_vecCentre - vec3).Magnitude();
-            else
-            {
-                float fToLineDist = (fDeltaA * (fCoorPointB - fCoorVec1B) - fDeltaB * (fCoorPointA - fCoorVec1A)) /
-                                    CMaths::Sqrt(fLengthSqr);
-                fFinalDistance = CMaths::Sqrt(fDistanceToPlane * fDistanceToPlane + fToLineDist * fToLineDist);
-            }
-        }
-        break;
-    case 1:
-        if (bWithin1)
-            fFinalDistance = (sphere.m_vecCentre - vec3).Magnitude();
-        else if (bWithin2)
-            fFinalDistance = (sphere.m_vecCentre - vec2).Magnitude();
-        else
-            fFinalDistance = (sphere.m_vecCentre - vec1).Magnitude();
-        break;
-    case 0:
-        return false;
+            break;
+        case 0:
+            return false;
     }
 
     bool bDebug = false;
@@ -619,9 +600,8 @@ bool CCollision::TestSphereTriangle(const CColSphere &sphere, const CollisionVec
     return false;
 }
 // no default case: the switch goes straight to the test after it when no case is taken
-bool CCollision::ProcessSphereTriangle(const CColSphere &sphere, const CollisionVector *aVectors,
-                                       const CColTriangle &triangle, const CColTrianglePlane &plane,
-                                       CColPoint &colPoint, float &fDistanceSqr)
+bool CCollision::ProcessSphereTriangle(const CColSphere& sphere, const CollisionVector* aVectors, const CColTriangle& triangle, const CColTrianglePlane& plane, CColPoint& colPoint,
+                                       float& fDistanceSqr)
 {
     CVector normal;
     plane.GetNormal(normal);
@@ -668,8 +648,7 @@ bool CCollision::ProcessSphereTriangle(const CColSphere &sphere, const Collision
         nNoOfEdgesWithin++;
         bWithin2 = true;
     }
-    if (((fCoorVec2A - fCoorVec1A) * (fCoorPointB - fCoorVec1B) -
-         (fCoorVec2B - fCoorVec1B) * (fCoorPointA - fCoorVec1A)) >= 0.0f)
+    if (((fCoorVec2A - fCoorVec1A) * (fCoorPointB - fCoorVec1B) - (fCoorVec2B - fCoorVec1B) * (fCoorPointA - fCoorVec1A)) >= 0.0f)
     {
         nNoOfEdgesWithin++;
         bWithin3 = true;
@@ -680,98 +659,97 @@ bool CCollision::ProcessSphereTriangle(const CColSphere &sphere, const Collision
 
     switch (nNoOfEdgesWithin)
     {
-    case 3:
-        fFinalDistance = CMaths::Abs(fDistanceToPlane);
-        vecFinalPoint = sphere.m_vecCentre - normal * fDistanceToPlane;
-        break;
-    case 2:
-        if (!bWithin1)
-        {
-            float fLengthSqr = fCoorVec1A * fCoorVec1A + fCoorVec1B * fCoorVec1B;
-            float fOnAxis = (fCoorVec1A * fCoorPointA + fCoorVec1B * fCoorPointB) / fLengthSqr;
-
-            if (fOnAxis <= 0.0f)
+        case 3:
+            fFinalDistance = CMaths::Abs(fDistanceToPlane);
+            vecFinalPoint = sphere.m_vecCentre - normal * fDistanceToPlane;
+            break;
+        case 2:
+            if (!bWithin1)
             {
-                fFinalDistance = (sphere.m_vecCentre - vec1).Magnitude();
-                vecFinalPoint = vec1;
+                float fLengthSqr = fCoorVec1A * fCoorVec1A + fCoorVec1B * fCoorVec1B;
+                float fOnAxis = (fCoorVec1A * fCoorPointA + fCoorVec1B * fCoorPointB) / fLengthSqr;
+
+                if (fOnAxis <= 0.0f)
+                {
+                    fFinalDistance = (sphere.m_vecCentre - vec1).Magnitude();
+                    vecFinalPoint = vec1;
+                }
+                else if (fOnAxis >= 1.0f)
+                {
+                    fFinalDistance = (sphere.m_vecCentre - vec2).Magnitude();
+                    vecFinalPoint = vec2;
+                }
+                else
+                {
+                    float fToLineDist = (fCoorVec1A * fCoorPointB - fCoorPointA * fCoorVec1B) / CMaths::Sqrt(fLengthSqr);
+                    fFinalDistance = CMaths::Sqrt(fToLineDist * fToLineDist + CMaths::Sqr(fDistanceToPlane));
+                    vecFinalPoint = vec1 + (vec2 - vec1) * fOnAxis;
+                }
             }
-            else if (fOnAxis >= 1.0f)
+            else if (!bWithin2)
+            {
+                float fLengthSqr = fCoorVec2A * fCoorVec2A + fCoorVec2B * fCoorVec2B;
+                float fOnAxis = (fCoorVec2A * fCoorPointA + fCoorVec2B * fCoorPointB) / fLengthSqr;
+
+                if (fOnAxis <= 0.0f)
+                {
+                    fFinalDistance = (sphere.m_vecCentre - vec1).Magnitude();
+                    vecFinalPoint = vec1;
+                }
+                else if (fOnAxis >= 1.0f)
+                {
+                    fFinalDistance = (sphere.m_vecCentre - vec3).Magnitude();
+                    vecFinalPoint = vec3;
+                }
+                else
+                {
+                    float fToLineDist = (fCoorVec2A * fCoorPointB - fCoorPointA * fCoorVec2B) / CMaths::Sqrt(fLengthSqr);
+                    fFinalDistance = CMaths::Sqrt(fToLineDist * fToLineDist + CMaths::Sqr(fDistanceToPlane));
+                    vecFinalPoint = vec1 + (vec3 - vec1) * fOnAxis;
+                }
+            }
+            else
+            {
+                float fDeltaA = fCoorVec2A - fCoorVec1A;
+                float fDeltaB = fCoorVec2B - fCoorVec1B;
+                float fLengthSqr = fDeltaA * fDeltaA + fDeltaB * fDeltaB;
+                float fOnAxis = (fDeltaA * (fCoorPointA - fCoorVec1A) + fDeltaB * (fCoorPointB - fCoorVec1B)) / fLengthSqr;
+
+                if (fOnAxis <= 0.0f)
+                {
+                    fFinalDistance = (sphere.m_vecCentre - vec2).Magnitude();
+                    vecFinalPoint = vec2;
+                }
+                else if (fOnAxis >= 1.0f)
+                {
+                    fFinalDistance = (sphere.m_vecCentre - vec3).Magnitude();
+                    vecFinalPoint = vec3;
+                }
+                else
+                {
+                    float fToLineDist = (fDeltaA * (fCoorPointB - fCoorVec1B) - fDeltaB * (fCoorPointA - fCoorVec1A)) / CMaths::Sqrt(fLengthSqr);
+                    fFinalDistance = CMaths::Sqrt(fToLineDist * fToLineDist + CMaths::Sqr(fDistanceToPlane));
+                    vecFinalPoint = vec2 + (vec3 - vec2) * fOnAxis;
+                }
+            }
+            break;
+        case 1:
+            if (bWithin1)
+            {
+                fFinalDistance = (sphere.m_vecCentre - vec3).Magnitude();
+                vecFinalPoint = vec3;
+            }
+            else if (bWithin2)
             {
                 fFinalDistance = (sphere.m_vecCentre - vec2).Magnitude();
                 vecFinalPoint = vec2;
             }
             else
             {
-                float fToLineDist = (fCoorVec1A * fCoorPointB - fCoorPointA * fCoorVec1B) / CMaths::Sqrt(fLengthSqr);
-                fFinalDistance = CMaths::Sqrt(fToLineDist * fToLineDist + CMaths::Sqr(fDistanceToPlane));
-                vecFinalPoint = vec1 + (vec2 - vec1) * fOnAxis;
-            }
-        }
-        else if (!bWithin2)
-        {
-            float fLengthSqr = fCoorVec2A * fCoorVec2A + fCoorVec2B * fCoorVec2B;
-            float fOnAxis = (fCoorVec2A * fCoorPointA + fCoorVec2B * fCoorPointB) / fLengthSqr;
-
-            if (fOnAxis <= 0.0f)
-            {
                 fFinalDistance = (sphere.m_vecCentre - vec1).Magnitude();
                 vecFinalPoint = vec1;
             }
-            else if (fOnAxis >= 1.0f)
-            {
-                fFinalDistance = (sphere.m_vecCentre - vec3).Magnitude();
-                vecFinalPoint = vec3;
-            }
-            else
-            {
-                float fToLineDist = (fCoorVec2A * fCoorPointB - fCoorPointA * fCoorVec2B) / CMaths::Sqrt(fLengthSqr);
-                fFinalDistance = CMaths::Sqrt(fToLineDist * fToLineDist + CMaths::Sqr(fDistanceToPlane));
-                vecFinalPoint = vec1 + (vec3 - vec1) * fOnAxis;
-            }
-        }
-        else
-        {
-            float fDeltaA = fCoorVec2A - fCoorVec1A;
-            float fDeltaB = fCoorVec2B - fCoorVec1B;
-            float fLengthSqr = fDeltaA * fDeltaA + fDeltaB * fDeltaB;
-            float fOnAxis = (fDeltaA * (fCoorPointA - fCoorVec1A) + fDeltaB * (fCoorPointB - fCoorVec1B)) / fLengthSqr;
-
-            if (fOnAxis <= 0.0f)
-            {
-                fFinalDistance = (sphere.m_vecCentre - vec2).Magnitude();
-                vecFinalPoint = vec2;
-            }
-            else if (fOnAxis >= 1.0f)
-            {
-                fFinalDistance = (sphere.m_vecCentre - vec3).Magnitude();
-                vecFinalPoint = vec3;
-            }
-            else
-            {
-                float fToLineDist = (fDeltaA * (fCoorPointB - fCoorVec1B) - fDeltaB * (fCoorPointA - fCoorVec1A)) /
-                                    CMaths::Sqrt(fLengthSqr);
-                fFinalDistance = CMaths::Sqrt(fToLineDist * fToLineDist + CMaths::Sqr(fDistanceToPlane));
-                vecFinalPoint = vec2 + (vec3 - vec2) * fOnAxis;
-            }
-        }
-        break;
-    case 1:
-        if (bWithin1)
-        {
-            fFinalDistance = (sphere.m_vecCentre - vec3).Magnitude();
-            vecFinalPoint = vec3;
-        }
-        else if (bWithin2)
-        {
-            fFinalDistance = (sphere.m_vecCentre - vec2).Magnitude();
-            vecFinalPoint = vec2;
-        }
-        else
-        {
-            fFinalDistance = (sphere.m_vecCentre - vec1).Magnitude();
-            vecFinalPoint = vec1;
-        }
-        break;
+            break;
     }
 
     float fFinalDistanceSqr = CMaths::Sqr(fFinalDistance);
@@ -793,7 +771,7 @@ bool CCollision::ProcessSphereTriangle(const CColSphere &sphere, const Collision
     return false;
 }
 // fMagSqr is the start's squared magnitude
-bool CCollision::TestLineSphere(const CColLine &line, const CColSphere &sphere)
+bool CCollision::TestLineSphere(const CColLine& line, const CColSphere& sphere)
 {
     CVector vecDirection = line.m_vecEnd - line.m_vecStart;
     float fMagnitude = vecDirection.Magnitude();
@@ -811,8 +789,7 @@ bool CCollision::TestLineSphere(const CColLine &line, const CColSphere &sphere)
 
     float b = -2.0f * fDistance;
     float fMagSqr = CMaths::Sqr(fMagnitude);
-    float c = sphere.m_vecCentre.MagnitudeSqr() + line.m_vecStart.MagnitudeSqr() -
-              2.0f * DotProduct(sphere.m_vecCentre, line.m_vecStart) - CMaths::Sqr(sphere.m_fRadius);
+    float c = sphere.m_vecCentre.MagnitudeSqr() + line.m_vecStart.MagnitudeSqr() - 2.0f * DotProduct(sphere.m_vecCentre, line.m_vecStart) - CMaths::Sqr(sphere.m_fRadius);
     float d = b * b - 4.0f * fMagSqr * c;
     if (d < 0.0f)
         return false;
@@ -823,7 +800,7 @@ bool CCollision::TestLineSphere(const CColLine &line, const CColSphere &sphere)
     return true;
 }
 
-float CCollision::DistToLine(const CVector *pVecStart, const CVector *pVecEnd, const CVector *pPoint)
+float CCollision::DistToLine(const CVector* pVecStart, const CVector* pVecEnd, const CVector* pPoint)
 {
     CVector vecDirection = *pVecEnd - *pVecStart;
     CVector vec = *pPoint - *pVecStart;
@@ -841,7 +818,7 @@ float CCollision::DistToLine(const CVector *pVecStart, const CVector *pVecEnd, c
     return CMaths::Sqrt(Val);
 }
 
-float CCollision::DistToLineSqr(const CVector *pVecStart, const CVector *pVecEnd, const CVector *pPoint)
+float CCollision::DistToLineSqr(const CVector* pVecStart, const CVector* pVecEnd, const CVector* pPoint)
 {
     CVector vecDirection = *pVecEnd - *pVecStart;
     CVector vec = *pPoint - *pVecStart;
@@ -859,7 +836,7 @@ float CCollision::DistToLineSqr(const CVector *pVecStart, const CVector *pVecEnd
     return Val;
 }
 
-float CCollision::DistToMathematicalLine(const CVector *pVecStart, const CVector *pVecEnd, const CVector *pPoint)
+float CCollision::DistToMathematicalLine(const CVector* pVecStart, const CVector* pVecEnd, const CVector* pPoint)
 {
     CVector vecDirection = *pVecEnd - *pVecStart;
 
@@ -872,8 +849,7 @@ float CCollision::DistToMathematicalLine(const CVector *pVecStart, const CVector
     return CMaths::Sqrt(Val);
 }
 
-float CCollision::DistToMathematicalLine2D(float LineStartX, float LineStartY, float LineDirX, float LineDirY,
-                                           float PointX, float PointY)
+float CCollision::DistToMathematicalLine2D(float LineStartX, float LineStartY, float LineDirX, float LineDirY, float PointX, float PointY)
 {
     float DeltaX = PointX - LineStartX;
     float DeltaY = PointY - LineStartY;
@@ -886,8 +862,7 @@ float CCollision::DistToMathematicalLine2D(float LineStartX, float LineStartY, f
     return CMaths::Sqrt(Val);
 }
 
-float CCollision::DistAlongLine2D(float LineStartX, float LineStartY, float LineDirX, float LineDirY, float PointX,
-                                  float PointY)
+float CCollision::DistAlongLine2D(float LineStartX, float LineStartY, float LineDirX, float LineDirY, float PointX, float PointY)
 {
     float DeltaX = PointX - LineStartX;
     float DeltaY = PointY - LineStartY;
@@ -896,8 +871,7 @@ float CCollision::DistAlongLine2D(float LineStartX, float LineStartY, float Line
     return fDistanceAlongLine;
 }
 
-bool CCollision::ProcessLineSphere(const CColLine &line, const CColSphere &sphere, CColPoint &colPoint,
-                                   float &fCollisionRatio)
+bool CCollision::ProcessLineSphere(const CColLine& line, const CColSphere& sphere, CColPoint& colPoint, float& fCollisionRatio)
 {
     CVector vecDirection = line.m_vecEnd - line.m_vecStart;
     float fMagnitudeSqr = vecDirection.MagnitudeSqr();
@@ -934,25 +908,18 @@ bool CCollision::ProcessLineSphere(const CColLine &line, const CColSphere &spher
     return false;
 }
 
-bool CCollision::TestLineBox_DW(const CColLine &line, const CBox &box)
+bool CCollision::TestLineBox_DW(const CColLine& line, const CBox& box)
 {
-    CVector d[4] = {box.m_vecMax - line.m_vecStart,
-                    line.m_vecStart - box.m_vecMin,
-                    box.m_vecMax - line.m_vecEnd,
-                    line.m_vecEnd - box.m_vecMin};
+    CVector d[4] = {box.m_vecMax - line.m_vecStart, line.m_vecStart - box.m_vecMin, box.m_vecMax - line.m_vecEnd, line.m_vecEnd - box.m_vecMin};
     // clang-format on
 
     // An outcode per point from the differences' sign bits: a bit per box face the point is outside (bit 0: x below
     // the minimum, bit 1: above the maximum, then y and z). Both points outside one face: no hit; either inside the
     // box: a hit; otherwise the line is tested against each face it crosses. Here each sign bit is shifted down into
     // place one at a time, with the bits already there masked out of the next difference
-    uint32 *p = (uint32 *)d;
-    int32 s = (((((p[0] & 0xBFFFFFFF | p[3] >> 1) >> 1 | p[4] & 0x9FFFFFFF) >> 1 | p[1] & 0x8FFFFFFF) >> 1 |
-                 p[5] & 0x87FFFFFF) >> 1 |
-                p[2] & 0x83FFFFFF) >> 26;
-    int32 e = (((((p[6] & 0xBFFFFFFF | p[9] >> 1) >> 1 | p[10] & 0x9FFFFFFF) >> 1 | p[7] & 0x8FFFFFFF) >> 1 |
-                 p[11] & 0x87FFFFFF) >> 1 |
-                p[8] & 0x83FFFFFF) >> 26;
+    uint32* p = (uint32*)d;
+    int32 s = (((((p[0] & 0xBFFFFFFF | p[3] >> 1) >> 1 | p[4] & 0x9FFFFFFF) >> 1 | p[1] & 0x8FFFFFFF) >> 1 | p[5] & 0x87FFFFFF) >> 1 | p[2] & 0x83FFFFFF) >> 26;
+    int32 e = (((((p[6] & 0xBFFFFFFF | p[9] >> 1) >> 1 | p[10] & 0x9FFFFFFF) >> 1 | p[7] & 0x8FFFFFFF) >> 1 | p[11] & 0x87FFFFFF) >> 1 | p[8] & 0x83FFFFFF) >> 26;
     if (e & s)
         return false;
     if (e * s == 0)
@@ -1024,18 +991,17 @@ bool CCollision::TestLineBox_DW(const CColLine &line, const CBox &box)
     return false;
 }
 
-bool CCollision::TestLineBox(const CColLine &line, const CBox &box)
+bool CCollision::TestLineBox(const CColLine& line, const CBox& box)
 {
     bool res = TestLineBox_DW(line, box);
     return res;
 }
 
-bool CCollision::TestVerticalLineBox(const CColLine &Line, const CBox &box)
+bool CCollision::TestVerticalLineBox(const CColLine& Line, const CBox& box)
 {
     float MinZ, MaxZ;
 
-    if (Line.m_vecStart.x > box.m_vecMin.x && Line.m_vecStart.y > box.m_vecMin.y &&
-        Line.m_vecStart.x < box.m_vecMax.x && Line.m_vecStart.y < box.m_vecMax.y)
+    if (Line.m_vecStart.x > box.m_vecMin.x && Line.m_vecStart.y > box.m_vecMin.y && Line.m_vecStart.x < box.m_vecMax.x && Line.m_vecStart.y < box.m_vecMax.y)
     {
         if (Line.m_vecStart.z < Line.m_vecEnd.z)
         {
@@ -1056,18 +1022,17 @@ bool CCollision::TestVerticalLineBox(const CColLine &Line, const CBox &box)
     return false;
 }
 
-bool CCollision::ProcessLineBox(const CColLine &line, const CColBox &box, CColPoint &colPoint, float &fCollisionRatio)
+bool CCollision::ProcessLineBox(const CColLine& line, const CColBox& box, CColPoint& colPoint, float& fCollisionRatio)
 {
     CVector vecFinalPosition;
     CVector vecFinalNormal;
     float fFinalRatio = 1.0f;
 
-    if (line.m_vecStart.x > box.m_vecMin.x && line.m_vecStart.y > box.m_vecMin.y &&
-        line.m_vecStart.z > box.m_vecMin.z && line.m_vecStart.x < box.m_vecMax.x &&
+    if (line.m_vecStart.x > box.m_vecMin.x && line.m_vecStart.y > box.m_vecMin.y && line.m_vecStart.z > box.m_vecMin.z && line.m_vecStart.x < box.m_vecMax.x &&
         line.m_vecStart.y < box.m_vecMax.y && line.m_vecStart.z < box.m_vecMax.z)
     {
-        if (line.m_vecEnd.x < box.m_vecMin.x || line.m_vecEnd.y < box.m_vecMin.y || line.m_vecEnd.z < box.m_vecMin.z ||
-            line.m_vecEnd.x > box.m_vecMax.x || line.m_vecEnd.y > box.m_vecMax.y || line.m_vecEnd.z > box.m_vecMax.z)
+        if (line.m_vecEnd.x < box.m_vecMin.x || line.m_vecEnd.y < box.m_vecMin.y || line.m_vecEnd.z < box.m_vecMin.z || line.m_vecEnd.x > box.m_vecMax.x ||
+            line.m_vecEnd.y > box.m_vecMax.y || line.m_vecEnd.z > box.m_vecMax.z)
             ms_iProcessLineNumCrossings++;
 
         CalculateColPointInsideBox(box, line.m_vecStart, colPoint);
@@ -1201,8 +1166,8 @@ bool CCollision::ProcessLineBox(const CColLine &line, const CColBox &box, CColPo
         colPoint.SetPieceTypeA(COLPOINT_PIECETYPE_DEFAULT);
         fCollisionRatio = fFinalRatio;
 
-        if (line.m_vecEnd.x < box.m_vecMin.x || line.m_vecEnd.y < box.m_vecMin.y || line.m_vecEnd.z < box.m_vecMin.z ||
-            line.m_vecEnd.x > box.m_vecMax.x || line.m_vecEnd.y > box.m_vecMax.y || line.m_vecEnd.z > box.m_vecMax.z)
+        if (line.m_vecEnd.x < box.m_vecMin.x || line.m_vecEnd.y < box.m_vecMin.y || line.m_vecEnd.z < box.m_vecMin.z || line.m_vecEnd.x > box.m_vecMax.x ||
+            line.m_vecEnd.y > box.m_vecMax.y || line.m_vecEnd.z > box.m_vecMax.z)
             ms_iProcessLineNumCrossings += 2;
         else
             ms_iProcessLineNumCrossings++;
@@ -1211,8 +1176,7 @@ bool CCollision::ProcessLineBox(const CColLine &line, const CColBox &box, CColPo
     return false;
 }
 
-bool CCollision::Test2DLineAgainst2DLine(float Start1X, float Start1Y, float Delta1X, float Delta1Y, float Start2X,
-                                         float Start2Y, float Delta2X, float Delta2Y)
+bool CCollision::Test2DLineAgainst2DLine(float Start1X, float Start1Y, float Delta1X, float Delta1Y, float Start2X, float Start2Y, float Delta2X, float Delta2Y)
 {
     float DotPr1 = (Start2X - Start1X) * Delta1Y - (Start2Y - Start1Y) * Delta1X;
     float DotPr2 = (Start2X - Start1X + Delta2X) * Delta1Y - (Start2Y - Start1Y + Delta2Y) * Delta1X;
@@ -1227,8 +1191,7 @@ bool CCollision::Test2DLineAgainst2DLine(float Start1X, float Start1Y, float Del
     return true;
 }
 
-bool ProcessDiscCollision(CColPoint &tempTriCol, const CMatrix &matBA, const CColDisk &disk, CColPoint &colPoint,
-                          bool &lineCollision, float &lineRatio, CColPoint &lineColPoint)
+bool ProcessDiscCollision(CColPoint& tempTriCol, const CMatrix& matBA, const CColDisk& disk, CColPoint& colPoint, bool& lineCollision, float& lineRatio, CColPoint& lineColPoint)
 {
     CVector vecTempColPt, vecTempColNorm;
     bool bCollided = false;
@@ -1240,8 +1203,7 @@ bool ProcessDiscCollision(CColPoint &tempTriCol, const CMatrix &matBA, const CCo
     if (CMaths::Abs(DotProduct(vecTempColNorm, disk.m_vecThickness)) < DISK_NORM_DOTPROD_LIM &&
         CMaths::Abs(DotProduct(disk.m_vecThickness, vecTempColPt - disk.m_vecCentre)) < disk.m_fThickness)
     {
-        fWheelOffsetCalc = disk.m_fRadius * disk.m_fRadius - CMaths::Sqr(vecTempColPt.y - disk.m_vecCentre.y) -
-                           CMaths::Sqr(vecTempColPt.x - disk.m_vecCentre.x);
+        fWheelOffsetCalc = disk.m_fRadius * disk.m_fRadius - CMaths::Sqr(vecTempColPt.y - disk.m_vecCentre.y) - CMaths::Sqr(vecTempColPt.x - disk.m_vecCentre.x);
         fWheelOffsetCalc = vecTempColPt.z + CMaths::Sqrt(fWheelOffsetCalc);
 
         if (fWheelOffsetCalc >= lineRatio)
@@ -1252,8 +1214,7 @@ bool ProcessDiscCollision(CColPoint &tempTriCol, const CMatrix &matBA, const CCo
             lineColPoint.SetDepth(tempTriCol.GetDepth());
         }
     }
-    else if (disk.m_data.m_nPieceType < COLPOINT_PIECETYPE_FRONTBIKEWHEEL &&
-             tempTriCol.GetDepth() > colPoint.GetDepth())
+    else if (disk.m_data.m_nPieceType < COLPOINT_PIECETYPE_FRONTBIKEWHEEL && tempTriCol.GetDepth() > colPoint.GetDepth())
     {
         colPoint = tempTriCol;
         colPoint.SetDepth(tempTriCol.GetDepth());
@@ -1263,8 +1224,7 @@ bool ProcessDiscCollision(CColPoint &tempTriCol, const CMatrix &matBA, const CCo
     return bCollided;
 }
 
-bool CCollision::TestLineTriangle(const CColLine &line, const CollisionVector *aVectors, const CColTriangle &triangle,
-                                  const CColTrianglePlane &plane)
+bool CCollision::TestLineTriangle(const CColLine& line, const CollisionVector* aVectors, const CColTriangle& triangle, const CColTrianglePlane& plane)
 {
     CVector normal;
     plane.GetNormal(normal);
@@ -1281,74 +1241,73 @@ bool CCollision::TestLineTriangle(const CColLine &line, const CollisionVector *a
         float c = normal.z;
         float d = fNormalOffset;
 
-        float t = (d - a * line.m_vecStart.x - b * line.m_vecStart.y - c * line.m_vecStart.z) /
-                  (a * vecDelta.x + b * vecDelta.y + c * vecDelta.z);
+        float t = (d - a * line.m_vecStart.x - b * line.m_vecStart.y - c * line.m_vecStart.z) / (a * vecDelta.x + b * vecDelta.y + c * vecDelta.z);
         CVector vecInter = line.m_vecStart + vecDelta * t;
 
         float fInterA, fInterB;
         float fVertex1A, fVertex1B, fVertex3A, fVertex3B, fVertex2A, fVertex2B;
         switch (plane.m_nPrincipalAxis)
         {
-        case COLTRIANGLE_AXIS_POSX:
-            fVertex1A = DECOMPRESS_COL_COORD(aVectors[triangle.m_nIndex1].y);
-            fVertex1B = DECOMPRESS_COL_COORD(aVectors[triangle.m_nIndex1].z);
-            fVertex2A = DECOMPRESS_COL_COORD(aVectors[triangle.m_nIndex2].y);
-            fVertex2B = DECOMPRESS_COL_COORD(aVectors[triangle.m_nIndex2].z);
-            fVertex3A = DECOMPRESS_COL_COORD(aVectors[triangle.m_nIndex3].y);
-            fVertex3B = DECOMPRESS_COL_COORD(aVectors[triangle.m_nIndex3].z);
-            fInterA = vecInter.y;
-            fInterB = vecInter.z;
-            break;
-        case COLTRIANGLE_AXIS_NEGX:
-            fVertex1A = DECOMPRESS_COL_COORD(aVectors[triangle.m_nIndex1].y);
-            fVertex1B = DECOMPRESS_COL_COORD(aVectors[triangle.m_nIndex1].z);
-            fVertex3A = DECOMPRESS_COL_COORD(aVectors[triangle.m_nIndex2].y);
-            fVertex3B = DECOMPRESS_COL_COORD(aVectors[triangle.m_nIndex2].z);
-            fVertex2A = DECOMPRESS_COL_COORD(aVectors[triangle.m_nIndex3].y);
-            fVertex2B = DECOMPRESS_COL_COORD(aVectors[triangle.m_nIndex3].z);
-            fInterA = vecInter.y;
-            fInterB = vecInter.z;
-            break;
-        case COLTRIANGLE_AXIS_POSY:
-            fVertex1A = DECOMPRESS_COL_COORD(aVectors[triangle.m_nIndex1].z);
-            fVertex1B = DECOMPRESS_COL_COORD(aVectors[triangle.m_nIndex1].x);
-            fVertex2A = DECOMPRESS_COL_COORD(aVectors[triangle.m_nIndex2].z);
-            fVertex2B = DECOMPRESS_COL_COORD(aVectors[triangle.m_nIndex2].x);
-            fVertex3A = DECOMPRESS_COL_COORD(aVectors[triangle.m_nIndex3].z);
-            fVertex3B = DECOMPRESS_COL_COORD(aVectors[triangle.m_nIndex3].x);
-            fInterA = vecInter.z;
-            fInterB = vecInter.x;
-            break;
-        case COLTRIANGLE_AXIS_NEGY:
-            fVertex1A = DECOMPRESS_COL_COORD(aVectors[triangle.m_nIndex1].z);
-            fVertex1B = DECOMPRESS_COL_COORD(aVectors[triangle.m_nIndex1].x);
-            fVertex3A = DECOMPRESS_COL_COORD(aVectors[triangle.m_nIndex2].z);
-            fVertex3B = DECOMPRESS_COL_COORD(aVectors[triangle.m_nIndex2].x);
-            fVertex2A = DECOMPRESS_COL_COORD(aVectors[triangle.m_nIndex3].z);
-            fVertex2B = DECOMPRESS_COL_COORD(aVectors[triangle.m_nIndex3].x);
-            fInterA = vecInter.z;
-            fInterB = vecInter.x;
-            break;
-        case COLTRIANGLE_AXIS_POSZ:
-            fVertex1A = DECOMPRESS_COL_COORD(aVectors[triangle.m_nIndex1].x);
-            fVertex1B = DECOMPRESS_COL_COORD(aVectors[triangle.m_nIndex1].y);
-            fVertex2A = DECOMPRESS_COL_COORD(aVectors[triangle.m_nIndex2].x);
-            fVertex2B = DECOMPRESS_COL_COORD(aVectors[triangle.m_nIndex2].y);
-            fVertex3A = DECOMPRESS_COL_COORD(aVectors[triangle.m_nIndex3].x);
-            fVertex3B = DECOMPRESS_COL_COORD(aVectors[triangle.m_nIndex3].y);
-            fInterA = vecInter.x;
-            fInterB = vecInter.y;
-            break;
-        case COLTRIANGLE_AXIS_NEGZ:
-            fVertex1A = DECOMPRESS_COL_COORD(aVectors[triangle.m_nIndex1].x);
-            fVertex1B = DECOMPRESS_COL_COORD(aVectors[triangle.m_nIndex1].y);
-            fVertex3A = DECOMPRESS_COL_COORD(aVectors[triangle.m_nIndex2].x);
-            fVertex3B = DECOMPRESS_COL_COORD(aVectors[triangle.m_nIndex2].y);
-            fVertex2A = DECOMPRESS_COL_COORD(aVectors[triangle.m_nIndex3].x);
-            fVertex2B = DECOMPRESS_COL_COORD(aVectors[triangle.m_nIndex3].y);
-            fInterA = vecInter.x;
-            fInterB = vecInter.y;
-            break;
+            case COLTRIANGLE_AXIS_POSX:
+                fVertex1A = DECOMPRESS_COL_COORD(aVectors[triangle.m_nIndex1].y);
+                fVertex1B = DECOMPRESS_COL_COORD(aVectors[triangle.m_nIndex1].z);
+                fVertex2A = DECOMPRESS_COL_COORD(aVectors[triangle.m_nIndex2].y);
+                fVertex2B = DECOMPRESS_COL_COORD(aVectors[triangle.m_nIndex2].z);
+                fVertex3A = DECOMPRESS_COL_COORD(aVectors[triangle.m_nIndex3].y);
+                fVertex3B = DECOMPRESS_COL_COORD(aVectors[triangle.m_nIndex3].z);
+                fInterA = vecInter.y;
+                fInterB = vecInter.z;
+                break;
+            case COLTRIANGLE_AXIS_NEGX:
+                fVertex1A = DECOMPRESS_COL_COORD(aVectors[triangle.m_nIndex1].y);
+                fVertex1B = DECOMPRESS_COL_COORD(aVectors[triangle.m_nIndex1].z);
+                fVertex3A = DECOMPRESS_COL_COORD(aVectors[triangle.m_nIndex2].y);
+                fVertex3B = DECOMPRESS_COL_COORD(aVectors[triangle.m_nIndex2].z);
+                fVertex2A = DECOMPRESS_COL_COORD(aVectors[triangle.m_nIndex3].y);
+                fVertex2B = DECOMPRESS_COL_COORD(aVectors[triangle.m_nIndex3].z);
+                fInterA = vecInter.y;
+                fInterB = vecInter.z;
+                break;
+            case COLTRIANGLE_AXIS_POSY:
+                fVertex1A = DECOMPRESS_COL_COORD(aVectors[triangle.m_nIndex1].z);
+                fVertex1B = DECOMPRESS_COL_COORD(aVectors[triangle.m_nIndex1].x);
+                fVertex2A = DECOMPRESS_COL_COORD(aVectors[triangle.m_nIndex2].z);
+                fVertex2B = DECOMPRESS_COL_COORD(aVectors[triangle.m_nIndex2].x);
+                fVertex3A = DECOMPRESS_COL_COORD(aVectors[triangle.m_nIndex3].z);
+                fVertex3B = DECOMPRESS_COL_COORD(aVectors[triangle.m_nIndex3].x);
+                fInterA = vecInter.z;
+                fInterB = vecInter.x;
+                break;
+            case COLTRIANGLE_AXIS_NEGY:
+                fVertex1A = DECOMPRESS_COL_COORD(aVectors[triangle.m_nIndex1].z);
+                fVertex1B = DECOMPRESS_COL_COORD(aVectors[triangle.m_nIndex1].x);
+                fVertex3A = DECOMPRESS_COL_COORD(aVectors[triangle.m_nIndex2].z);
+                fVertex3B = DECOMPRESS_COL_COORD(aVectors[triangle.m_nIndex2].x);
+                fVertex2A = DECOMPRESS_COL_COORD(aVectors[triangle.m_nIndex3].z);
+                fVertex2B = DECOMPRESS_COL_COORD(aVectors[triangle.m_nIndex3].x);
+                fInterA = vecInter.z;
+                fInterB = vecInter.x;
+                break;
+            case COLTRIANGLE_AXIS_POSZ:
+                fVertex1A = DECOMPRESS_COL_COORD(aVectors[triangle.m_nIndex1].x);
+                fVertex1B = DECOMPRESS_COL_COORD(aVectors[triangle.m_nIndex1].y);
+                fVertex2A = DECOMPRESS_COL_COORD(aVectors[triangle.m_nIndex2].x);
+                fVertex2B = DECOMPRESS_COL_COORD(aVectors[triangle.m_nIndex2].y);
+                fVertex3A = DECOMPRESS_COL_COORD(aVectors[triangle.m_nIndex3].x);
+                fVertex3B = DECOMPRESS_COL_COORD(aVectors[triangle.m_nIndex3].y);
+                fInterA = vecInter.x;
+                fInterB = vecInter.y;
+                break;
+            case COLTRIANGLE_AXIS_NEGZ:
+                fVertex1A = DECOMPRESS_COL_COORD(aVectors[triangle.m_nIndex1].x);
+                fVertex1B = DECOMPRESS_COL_COORD(aVectors[triangle.m_nIndex1].y);
+                fVertex3A = DECOMPRESS_COL_COORD(aVectors[triangle.m_nIndex2].x);
+                fVertex3B = DECOMPRESS_COL_COORD(aVectors[triangle.m_nIndex2].y);
+                fVertex2A = DECOMPRESS_COL_COORD(aVectors[triangle.m_nIndex3].x);
+                fVertex2B = DECOMPRESS_COL_COORD(aVectors[triangle.m_nIndex3].y);
+                fInterA = vecInter.x;
+                fInterB = vecInter.y;
+                break;
         }
 
         if (((fVertex3A - fVertex1A) * (fInterB - fVertex1B) - (fVertex3B - fVertex1B) * (fInterA - fVertex1A)) < 0.0f)
@@ -1363,9 +1322,8 @@ bool CCollision::TestLineTriangle(const CColLine &line, const CollisionVector *a
     return false;
 }
 
-bool CCollision::ProcessLineTriangle(const CColLine &line, const CollisionVector *aVectors,
-                                     const CColTriangle &triangle, const CColTrianglePlane &plane, CColPoint &colPoint,
-                                     float &fCollisionRatio, CStoredCollPoly *pStoredPoly)
+bool CCollision::ProcessLineTriangle(const CColLine& line, const CollisionVector* aVectors, const CColTriangle& triangle, const CColTrianglePlane& plane, CColPoint& colPoint,
+                                     float& fCollisionRatio, CStoredCollPoly* pStoredPoly)
 {
     CVector normal;
     plane.GetNormal(normal);
@@ -1382,74 +1340,73 @@ bool CCollision::ProcessLineTriangle(const CColLine &line, const CollisionVector
         float c = normal.z;
         float d = fNormalOffset;
 
-        float t = (d - a * line.m_vecStart.x - b * line.m_vecStart.y - c * line.m_vecStart.z) /
-                  (a * vecDelta.x + b * vecDelta.y + c * vecDelta.z);
+        float t = (d - a * line.m_vecStart.x - b * line.m_vecStart.y - c * line.m_vecStart.z) / (a * vecDelta.x + b * vecDelta.y + c * vecDelta.z);
         CVector vecInter = line.m_vecStart + vecDelta * t;
 
         float fInterA, fInterB;
         float fVertex1A, fVertex1B, fVertex3A, fVertex3B, fVertex2A, fVertex2B;
         switch (plane.m_nPrincipalAxis)
         {
-        case COLTRIANGLE_AXIS_POSX:
-            fVertex1A = DECOMPRESS_COL_COORD(aVectors[triangle.m_nIndex1].y);
-            fVertex1B = DECOMPRESS_COL_COORD(aVectors[triangle.m_nIndex1].z);
-            fVertex2A = DECOMPRESS_COL_COORD(aVectors[triangle.m_nIndex2].y);
-            fVertex2B = DECOMPRESS_COL_COORD(aVectors[triangle.m_nIndex2].z);
-            fVertex3A = DECOMPRESS_COL_COORD(aVectors[triangle.m_nIndex3].y);
-            fVertex3B = DECOMPRESS_COL_COORD(aVectors[triangle.m_nIndex3].z);
-            fInterA = vecInter.y;
-            fInterB = vecInter.z;
-            break;
-        case COLTRIANGLE_AXIS_NEGX:
-            fVertex1A = DECOMPRESS_COL_COORD(aVectors[triangle.m_nIndex1].y);
-            fVertex1B = DECOMPRESS_COL_COORD(aVectors[triangle.m_nIndex1].z);
-            fVertex3A = DECOMPRESS_COL_COORD(aVectors[triangle.m_nIndex2].y);
-            fVertex3B = DECOMPRESS_COL_COORD(aVectors[triangle.m_nIndex2].z);
-            fVertex2A = DECOMPRESS_COL_COORD(aVectors[triangle.m_nIndex3].y);
-            fVertex2B = DECOMPRESS_COL_COORD(aVectors[triangle.m_nIndex3].z);
-            fInterA = vecInter.y;
-            fInterB = vecInter.z;
-            break;
-        case COLTRIANGLE_AXIS_POSY:
-            fVertex1A = DECOMPRESS_COL_COORD(aVectors[triangle.m_nIndex1].z);
-            fVertex1B = DECOMPRESS_COL_COORD(aVectors[triangle.m_nIndex1].x);
-            fVertex2A = DECOMPRESS_COL_COORD(aVectors[triangle.m_nIndex2].z);
-            fVertex2B = DECOMPRESS_COL_COORD(aVectors[triangle.m_nIndex2].x);
-            fVertex3A = DECOMPRESS_COL_COORD(aVectors[triangle.m_nIndex3].z);
-            fVertex3B = DECOMPRESS_COL_COORD(aVectors[triangle.m_nIndex3].x);
-            fInterA = vecInter.z;
-            fInterB = vecInter.x;
-            break;
-        case COLTRIANGLE_AXIS_NEGY:
-            fVertex1A = DECOMPRESS_COL_COORD(aVectors[triangle.m_nIndex1].z);
-            fVertex1B = DECOMPRESS_COL_COORD(aVectors[triangle.m_nIndex1].x);
-            fVertex3A = DECOMPRESS_COL_COORD(aVectors[triangle.m_nIndex2].z);
-            fVertex3B = DECOMPRESS_COL_COORD(aVectors[triangle.m_nIndex2].x);
-            fVertex2A = DECOMPRESS_COL_COORD(aVectors[triangle.m_nIndex3].z);
-            fVertex2B = DECOMPRESS_COL_COORD(aVectors[triangle.m_nIndex3].x);
-            fInterA = vecInter.z;
-            fInterB = vecInter.x;
-            break;
-        case COLTRIANGLE_AXIS_POSZ:
-            fVertex1A = DECOMPRESS_COL_COORD(aVectors[triangle.m_nIndex1].x);
-            fVertex1B = DECOMPRESS_COL_COORD(aVectors[triangle.m_nIndex1].y);
-            fVertex2A = DECOMPRESS_COL_COORD(aVectors[triangle.m_nIndex2].x);
-            fVertex2B = DECOMPRESS_COL_COORD(aVectors[triangle.m_nIndex2].y);
-            fVertex3A = DECOMPRESS_COL_COORD(aVectors[triangle.m_nIndex3].x);
-            fVertex3B = DECOMPRESS_COL_COORD(aVectors[triangle.m_nIndex3].y);
-            fInterA = vecInter.x;
-            fInterB = vecInter.y;
-            break;
-        case COLTRIANGLE_AXIS_NEGZ:
-            fVertex1A = DECOMPRESS_COL_COORD(aVectors[triangle.m_nIndex1].x);
-            fVertex1B = DECOMPRESS_COL_COORD(aVectors[triangle.m_nIndex1].y);
-            fVertex3A = DECOMPRESS_COL_COORD(aVectors[triangle.m_nIndex2].x);
-            fVertex3B = DECOMPRESS_COL_COORD(aVectors[triangle.m_nIndex2].y);
-            fVertex2A = DECOMPRESS_COL_COORD(aVectors[triangle.m_nIndex3].x);
-            fVertex2B = DECOMPRESS_COL_COORD(aVectors[triangle.m_nIndex3].y);
-            fInterA = vecInter.x;
-            fInterB = vecInter.y;
-            break;
+            case COLTRIANGLE_AXIS_POSX:
+                fVertex1A = DECOMPRESS_COL_COORD(aVectors[triangle.m_nIndex1].y);
+                fVertex1B = DECOMPRESS_COL_COORD(aVectors[triangle.m_nIndex1].z);
+                fVertex2A = DECOMPRESS_COL_COORD(aVectors[triangle.m_nIndex2].y);
+                fVertex2B = DECOMPRESS_COL_COORD(aVectors[triangle.m_nIndex2].z);
+                fVertex3A = DECOMPRESS_COL_COORD(aVectors[triangle.m_nIndex3].y);
+                fVertex3B = DECOMPRESS_COL_COORD(aVectors[triangle.m_nIndex3].z);
+                fInterA = vecInter.y;
+                fInterB = vecInter.z;
+                break;
+            case COLTRIANGLE_AXIS_NEGX:
+                fVertex1A = DECOMPRESS_COL_COORD(aVectors[triangle.m_nIndex1].y);
+                fVertex1B = DECOMPRESS_COL_COORD(aVectors[triangle.m_nIndex1].z);
+                fVertex3A = DECOMPRESS_COL_COORD(aVectors[triangle.m_nIndex2].y);
+                fVertex3B = DECOMPRESS_COL_COORD(aVectors[triangle.m_nIndex2].z);
+                fVertex2A = DECOMPRESS_COL_COORD(aVectors[triangle.m_nIndex3].y);
+                fVertex2B = DECOMPRESS_COL_COORD(aVectors[triangle.m_nIndex3].z);
+                fInterA = vecInter.y;
+                fInterB = vecInter.z;
+                break;
+            case COLTRIANGLE_AXIS_POSY:
+                fVertex1A = DECOMPRESS_COL_COORD(aVectors[triangle.m_nIndex1].z);
+                fVertex1B = DECOMPRESS_COL_COORD(aVectors[triangle.m_nIndex1].x);
+                fVertex2A = DECOMPRESS_COL_COORD(aVectors[triangle.m_nIndex2].z);
+                fVertex2B = DECOMPRESS_COL_COORD(aVectors[triangle.m_nIndex2].x);
+                fVertex3A = DECOMPRESS_COL_COORD(aVectors[triangle.m_nIndex3].z);
+                fVertex3B = DECOMPRESS_COL_COORD(aVectors[triangle.m_nIndex3].x);
+                fInterA = vecInter.z;
+                fInterB = vecInter.x;
+                break;
+            case COLTRIANGLE_AXIS_NEGY:
+                fVertex1A = DECOMPRESS_COL_COORD(aVectors[triangle.m_nIndex1].z);
+                fVertex1B = DECOMPRESS_COL_COORD(aVectors[triangle.m_nIndex1].x);
+                fVertex3A = DECOMPRESS_COL_COORD(aVectors[triangle.m_nIndex2].z);
+                fVertex3B = DECOMPRESS_COL_COORD(aVectors[triangle.m_nIndex2].x);
+                fVertex2A = DECOMPRESS_COL_COORD(aVectors[triangle.m_nIndex3].z);
+                fVertex2B = DECOMPRESS_COL_COORD(aVectors[triangle.m_nIndex3].x);
+                fInterA = vecInter.z;
+                fInterB = vecInter.x;
+                break;
+            case COLTRIANGLE_AXIS_POSZ:
+                fVertex1A = DECOMPRESS_COL_COORD(aVectors[triangle.m_nIndex1].x);
+                fVertex1B = DECOMPRESS_COL_COORD(aVectors[triangle.m_nIndex1].y);
+                fVertex2A = DECOMPRESS_COL_COORD(aVectors[triangle.m_nIndex2].x);
+                fVertex2B = DECOMPRESS_COL_COORD(aVectors[triangle.m_nIndex2].y);
+                fVertex3A = DECOMPRESS_COL_COORD(aVectors[triangle.m_nIndex3].x);
+                fVertex3B = DECOMPRESS_COL_COORD(aVectors[triangle.m_nIndex3].y);
+                fInterA = vecInter.x;
+                fInterB = vecInter.y;
+                break;
+            case COLTRIANGLE_AXIS_NEGZ:
+                fVertex1A = DECOMPRESS_COL_COORD(aVectors[triangle.m_nIndex1].x);
+                fVertex1B = DECOMPRESS_COL_COORD(aVectors[triangle.m_nIndex1].y);
+                fVertex3A = DECOMPRESS_COL_COORD(aVectors[triangle.m_nIndex2].x);
+                fVertex3B = DECOMPRESS_COL_COORD(aVectors[triangle.m_nIndex2].y);
+                fVertex2A = DECOMPRESS_COL_COORD(aVectors[triangle.m_nIndex3].x);
+                fVertex2B = DECOMPRESS_COL_COORD(aVectors[triangle.m_nIndex3].y);
+                fInterA = vecInter.x;
+                fInterB = vecInter.y;
+                break;
         }
 
         if (((fVertex3A - fVertex1A) * (fInterB - fVertex1B) - (fVertex3B - fVertex1B) * (fInterA - fVertex1A)) < 0.0f)
@@ -1485,10 +1442,9 @@ bool CCollision::ProcessLineTriangle(const CColLine &line, const CollisionVector
     return false;
 }
 
-bool CCollision::TestLineOfSight(const CColLine &line, const CMatrix &mat, CColModel &colModel, bool bSeeThroughStuff,
-                                 bool bShootThroughStuff)
+bool CCollision::TestLineOfSight(const CColLine& line, const CMatrix& mat, CColModel& colModel, bool bSeeThroughStuff, bool bShootThroughStuff)
 {
-    CCollisionData *pColData = colModel.GetCollisionData();
+    CCollisionData* pColData = colModel.GetCollisionData();
     if (pColData == NULL)
         return false;
 
@@ -1530,19 +1486,17 @@ bool CCollision::TestLineOfSight(const CColLine &line, const CMatrix &mat, CColM
             (bShootThroughStuff && g_surfaceInfos.IsShootThrough(pColData->m_pTriangleArray[i].m_nSurfaceType)))
             continue;
 
-        if (TestLineTriangle(lineTransform, pColData->m_pTriCompressedVectorArray, pColData->m_pTriangleArray[i],
-                             pColData->m_pTrianglePlaneArray[i]))
+        if (TestLineTriangle(lineTransform, pColData->m_pTriCompressedVectorArray, pColData->m_pTriangleArray[i], pColData->m_pTrianglePlaneArray[i]))
             return true;
     }
     return false;
 }
 
-
-bool CCollision::ProcessLineOfSight(const CColLine &line, const CMatrix &mat, CColModel &colModel, CColPoint &colPoint,
-                                    float &fCollisionRatio, bool bSeeThroughStuff, bool bShootThroughStuff)
+bool CCollision::ProcessLineOfSight(const CColLine& line, const CMatrix& mat, CColModel& colModel, CColPoint& colPoint, float& fCollisionRatio, bool bSeeThroughStuff,
+                                    bool bShootThroughStuff)
 {
     static CMatrix matTransform;
-    CCollisionData *pColData = colModel.GetCollisionData();
+    CCollisionData* pColData = colModel.GetCollisionData();
     if (pColData == NULL)
         return false;
 
@@ -1584,8 +1538,7 @@ bool CCollision::ProcessLineOfSight(const CColLine &line, const CMatrix &mat, CC
         if (bShootThroughStuff && g_surfaceInfos.IsShootThrough(pColData->m_pTriangleArray[i].m_nSurfaceType))
             continue;
 
-        if (ProcessLineTriangle(lineTransform, pColData->m_pTriCompressedVectorArray, pColData->m_pTriangleArray[i],
-                                pColData->m_pTrianglePlaneArray[i], colPoint, fRatio, NULL))
+        if (ProcessLineTriangle(lineTransform, pColData->m_pTriCompressedVectorArray, pColData->m_pTriangleArray[i], pColData->m_pTrianglePlaneArray[i], colPoint, fRatio, NULL))
             ms_iProcessLineNumCrossings++;
     }
 
@@ -1600,9 +1553,8 @@ bool CCollision::ProcessLineOfSight(const CColLine &line, const CMatrix &mat, CC
 }
 
 // nothing calls it
-bool CCollision::ProcessVerticalLineTriangle(const CColLine &line, const CollisionVector *aVectors,
-                                             const CColTriangle &triangle, const CColTrianglePlane &plane,
-                                             CColPoint &colPoint, float &fCollisionRatio, CStoredCollPoly *pStoredPoly)
+bool CCollision::ProcessVerticalLineTriangle(const CColLine& line, const CollisionVector* aVectors, const CColTriangle& triangle, const CColTrianglePlane& plane,
+                                             CColPoint& colPoint, float& fCollisionRatio, CStoredCollPoly* pStoredPoly)
 {
     CVector vec1, vec2, vec3;
 
@@ -1656,66 +1608,66 @@ bool CCollision::ProcessVerticalLineTriangle(const CColLine &line, const Collisi
         float fVertex1A, fVertex1B, fVertex2A, fVertex2B, fVertex3A, fVertex3B;
         switch (plane.m_nPrincipalAxis)
         {
-        case COLTRIANGLE_AXIS_POSX:
-            fVertex1A = vec1.y;
-            fVertex1B = vec1.z;
-            fVertex3A = vec2.y;
-            fVertex3B = vec2.z;
-            fVertex2A = vec3.y;
-            fVertex2B = vec3.z;
-            fInterA = vecInter.y;
-            fInterB = vecInter.z;
-            break;
-        case COLTRIANGLE_AXIS_NEGX:
-            fVertex1A = vec1.y;
-            fVertex1B = vec1.z;
-            fVertex2A = vec2.y;
-            fVertex2B = vec2.z;
-            fVertex3A = vec3.y;
-            fVertex3B = vec3.z;
-            fInterA = vecInter.y;
-            fInterB = vecInter.z;
-            break;
-        case COLTRIANGLE_AXIS_POSY:
-            fVertex1A = vec1.z;
-            fVertex1B = vec1.x;
-            fVertex3A = vec2.z;
-            fVertex3B = vec2.x;
-            fVertex2A = vec3.z;
-            fVertex2B = vec3.x;
-            fInterA = vecInter.z;
-            fInterB = vecInter.x;
-            break;
-        case COLTRIANGLE_AXIS_NEGY:
-            fVertex1A = vec1.z;
-            fVertex1B = vec1.x;
-            fVertex2A = vec2.z;
-            fVertex2B = vec2.x;
-            fVertex3A = vec3.z;
-            fVertex3B = vec3.x;
-            fInterA = vecInter.z;
-            fInterB = vecInter.x;
-            break;
-        case COLTRIANGLE_AXIS_POSZ:
-            fVertex1A = vec1.x;
-            fVertex1B = vec1.y;
-            fVertex3A = vec2.x;
-            fVertex3B = vec2.y;
-            fVertex2A = vec3.x;
-            fVertex2B = vec3.y;
-            fInterA = vecInter.x;
-            fInterB = vecInter.y;
-            break;
-        case COLTRIANGLE_AXIS_NEGZ:
-            fVertex1A = vec1.x;
-            fVertex1B = vec1.y;
-            fVertex2A = vec2.x;
-            fVertex2B = vec2.y;
-            fVertex3A = vec3.x;
-            fVertex3B = vec3.y;
-            fInterA = vecInter.x;
-            fInterB = vecInter.y;
-            break;
+            case COLTRIANGLE_AXIS_POSX:
+                fVertex1A = vec1.y;
+                fVertex1B = vec1.z;
+                fVertex3A = vec2.y;
+                fVertex3B = vec2.z;
+                fVertex2A = vec3.y;
+                fVertex2B = vec3.z;
+                fInterA = vecInter.y;
+                fInterB = vecInter.z;
+                break;
+            case COLTRIANGLE_AXIS_NEGX:
+                fVertex1A = vec1.y;
+                fVertex1B = vec1.z;
+                fVertex2A = vec2.y;
+                fVertex2B = vec2.z;
+                fVertex3A = vec3.y;
+                fVertex3B = vec3.z;
+                fInterA = vecInter.y;
+                fInterB = vecInter.z;
+                break;
+            case COLTRIANGLE_AXIS_POSY:
+                fVertex1A = vec1.z;
+                fVertex1B = vec1.x;
+                fVertex3A = vec2.z;
+                fVertex3B = vec2.x;
+                fVertex2A = vec3.z;
+                fVertex2B = vec3.x;
+                fInterA = vecInter.z;
+                fInterB = vecInter.x;
+                break;
+            case COLTRIANGLE_AXIS_NEGY:
+                fVertex1A = vec1.z;
+                fVertex1B = vec1.x;
+                fVertex2A = vec2.z;
+                fVertex2B = vec2.x;
+                fVertex3A = vec3.z;
+                fVertex3B = vec3.x;
+                fInterA = vecInter.z;
+                fInterB = vecInter.x;
+                break;
+            case COLTRIANGLE_AXIS_POSZ:
+                fVertex1A = vec1.x;
+                fVertex1B = vec1.y;
+                fVertex3A = vec2.x;
+                fVertex3B = vec2.y;
+                fVertex2A = vec3.x;
+                fVertex2B = vec3.y;
+                fInterA = vecInter.x;
+                fInterB = vecInter.y;
+                break;
+            case COLTRIANGLE_AXIS_NEGZ:
+                fVertex1A = vec1.x;
+                fVertex1B = vec1.y;
+                fVertex2A = vec2.x;
+                fVertex2B = vec2.y;
+                fVertex3A = vec3.x;
+                fVertex3B = vec3.y;
+                fInterA = vecInter.x;
+                fInterB = vecInter.y;
+                break;
         }
 
         if (((fVertex2A - fVertex1A) * (fInterB - fVertex1B) - (fVertex2B - fVertex1B) * (fInterA - fVertex1A)) < 0.0f)
@@ -1751,11 +1703,10 @@ bool CCollision::ProcessVerticalLineTriangle(const CColLine &line, const Collisi
     return false;
 }
 
-bool CCollision::ProcessVerticalLine(const CColLine &Line, const CMatrix &mat, CColModel &colModel, CColPoint &colPoint,
-                                     float &fCollisionRatio, bool bSeeThroughStuff, bool bShootThroughStuff,
-                                     CStoredCollPoly *pStoredPoly)
+bool CCollision::ProcessVerticalLine(const CColLine& Line, const CMatrix& mat, CColModel& colModel, CColPoint& colPoint, float& fCollisionRatio, bool bSeeThroughStuff,
+                                     bool bShootThroughStuff, CStoredCollPoly* pStoredPoly)
 {
-    CCollisionData *pColData = colModel.GetCollisionData();
+    CCollisionData* pColData = colModel.GetCollisionData();
     if (pColData == NULL)
         return false;
 
@@ -1807,8 +1758,7 @@ bool CCollision::ProcessVerticalLine(const CColLine &Line, const CMatrix &mat, C
         if (bSeeThroughStuff && g_surfaceInfos.IsSeeThrough(pColData->m_pTriangleArray[i].m_nSurfaceType))
             continue;
 
-        ProcessLineTriangle(TempLine, pColData->m_pTriCompressedVectorArray, pColData->m_pTriangleArray[i],
-                            pColData->m_pTrianglePlaneArray[i], colPoint, fRatio, &TempStoredPoly);
+        ProcessLineTriangle(TempLine, pColData->m_pTriCompressedVectorArray, pColData->m_pTriangleArray[i], pColData->m_pTrianglePlaneArray[i], colPoint, fRatio, &TempStoredPoly);
     }
 
     if (fRatio < fCollisionRatio)
@@ -1828,8 +1778,7 @@ bool CCollision::ProcessVerticalLine(const CColLine &Line, const CMatrix &mat, C
     return false;
 }
 
-bool CCollision::IsStoredPolyStillValidVerticalLine(const CVector &vecStart, float zEnd, CColPoint &colPoint,
-                                                    CStoredCollPoly *pStoredPoly)
+bool CCollision::IsStoredPolyStillValidVerticalLine(const CVector& vecStart, float zEnd, CColPoint& colPoint, CStoredCollPoly* pStoredPoly)
 {
     CColLine line;
     UInt8 nPrincipalAxis;
@@ -1881,74 +1830,73 @@ bool CCollision::IsStoredPolyStillValidVerticalLine(const CVector &vecStart, flo
         float c = normal.z;
         float d = fNormalOffset;
 
-        float t = (d - a * line.m_vecStart.x - b * line.m_vecStart.y - c * line.m_vecStart.z) /
-                  (a * vecDelta.x + b * vecDelta.y + c * vecDelta.z);
+        float t = (d - a * line.m_vecStart.x - b * line.m_vecStart.y - c * line.m_vecStart.z) / (a * vecDelta.x + b * vecDelta.y + c * vecDelta.z);
         CVector vecInter = line.m_vecStart + vecDelta * t;
 
         float fInterA, fInterB;
         float fVertex1A, fVertex1B, fVertex2A, fVertex2B, fVertex3A, fVertex3B;
         switch (nPrincipalAxis)
         {
-        case COLTRIANGLE_AXIS_POSX:
-            fVertex1A = pStoredPoly->V1.y;
-            fVertex1B = pStoredPoly->V1.z;
-            fVertex3A = pStoredPoly->V2.y;
-            fVertex3B = pStoredPoly->V2.z;
-            fVertex2A = pStoredPoly->V3.y;
-            fVertex2B = pStoredPoly->V3.z;
-            fInterA = vecInter.y;
-            fInterB = vecInter.z;
-            break;
-        case COLTRIANGLE_AXIS_NEGX:
-            fVertex1A = pStoredPoly->V1.y;
-            fVertex1B = pStoredPoly->V1.z;
-            fVertex2A = pStoredPoly->V2.y;
-            fVertex2B = pStoredPoly->V2.z;
-            fVertex3A = pStoredPoly->V3.y;
-            fVertex3B = pStoredPoly->V3.z;
-            fInterA = vecInter.y;
-            fInterB = vecInter.z;
-            break;
-        case COLTRIANGLE_AXIS_POSY:
-            fVertex1A = pStoredPoly->V1.z;
-            fVertex1B = pStoredPoly->V1.x;
-            fVertex3A = pStoredPoly->V2.z;
-            fVertex3B = pStoredPoly->V2.x;
-            fVertex2A = pStoredPoly->V3.z;
-            fVertex2B = pStoredPoly->V3.x;
-            fInterA = vecInter.z;
-            fInterB = vecInter.x;
-            break;
-        case COLTRIANGLE_AXIS_NEGY:
-            fVertex1A = pStoredPoly->V1.z;
-            fVertex1B = pStoredPoly->V1.x;
-            fVertex2A = pStoredPoly->V2.z;
-            fVertex2B = pStoredPoly->V2.x;
-            fVertex3A = pStoredPoly->V3.z;
-            fVertex3B = pStoredPoly->V3.x;
-            fInterA = vecInter.z;
-            fInterB = vecInter.x;
-            break;
-        case COLTRIANGLE_AXIS_POSZ:
-            fVertex1A = pStoredPoly->V1.x;
-            fVertex1B = pStoredPoly->V1.y;
-            fVertex3A = pStoredPoly->V2.x;
-            fVertex3B = pStoredPoly->V2.y;
-            fVertex2A = pStoredPoly->V3.x;
-            fVertex2B = pStoredPoly->V3.y;
-            fInterA = vecInter.x;
-            fInterB = vecInter.y;
-            break;
-        case COLTRIANGLE_AXIS_NEGZ:
-            fVertex1A = pStoredPoly->V1.x;
-            fVertex1B = pStoredPoly->V1.y;
-            fVertex2A = pStoredPoly->V2.x;
-            fVertex2B = pStoredPoly->V2.y;
-            fVertex3A = pStoredPoly->V3.x;
-            fVertex3B = pStoredPoly->V3.y;
-            fInterA = vecInter.x;
-            fInterB = vecInter.y;
-            break;
+            case COLTRIANGLE_AXIS_POSX:
+                fVertex1A = pStoredPoly->V1.y;
+                fVertex1B = pStoredPoly->V1.z;
+                fVertex3A = pStoredPoly->V2.y;
+                fVertex3B = pStoredPoly->V2.z;
+                fVertex2A = pStoredPoly->V3.y;
+                fVertex2B = pStoredPoly->V3.z;
+                fInterA = vecInter.y;
+                fInterB = vecInter.z;
+                break;
+            case COLTRIANGLE_AXIS_NEGX:
+                fVertex1A = pStoredPoly->V1.y;
+                fVertex1B = pStoredPoly->V1.z;
+                fVertex2A = pStoredPoly->V2.y;
+                fVertex2B = pStoredPoly->V2.z;
+                fVertex3A = pStoredPoly->V3.y;
+                fVertex3B = pStoredPoly->V3.z;
+                fInterA = vecInter.y;
+                fInterB = vecInter.z;
+                break;
+            case COLTRIANGLE_AXIS_POSY:
+                fVertex1A = pStoredPoly->V1.z;
+                fVertex1B = pStoredPoly->V1.x;
+                fVertex3A = pStoredPoly->V2.z;
+                fVertex3B = pStoredPoly->V2.x;
+                fVertex2A = pStoredPoly->V3.z;
+                fVertex2B = pStoredPoly->V3.x;
+                fInterA = vecInter.z;
+                fInterB = vecInter.x;
+                break;
+            case COLTRIANGLE_AXIS_NEGY:
+                fVertex1A = pStoredPoly->V1.z;
+                fVertex1B = pStoredPoly->V1.x;
+                fVertex2A = pStoredPoly->V2.z;
+                fVertex2B = pStoredPoly->V2.x;
+                fVertex3A = pStoredPoly->V3.z;
+                fVertex3B = pStoredPoly->V3.x;
+                fInterA = vecInter.z;
+                fInterB = vecInter.x;
+                break;
+            case COLTRIANGLE_AXIS_POSZ:
+                fVertex1A = pStoredPoly->V1.x;
+                fVertex1B = pStoredPoly->V1.y;
+                fVertex3A = pStoredPoly->V2.x;
+                fVertex3B = pStoredPoly->V2.y;
+                fVertex2A = pStoredPoly->V3.x;
+                fVertex2B = pStoredPoly->V3.y;
+                fInterA = vecInter.x;
+                fInterB = vecInter.y;
+                break;
+            case COLTRIANGLE_AXIS_NEGZ:
+                fVertex1A = pStoredPoly->V1.x;
+                fVertex1B = pStoredPoly->V1.y;
+                fVertex2A = pStoredPoly->V2.x;
+                fVertex2B = pStoredPoly->V2.y;
+                fVertex3A = pStoredPoly->V3.x;
+                fVertex3B = pStoredPoly->V3.y;
+                fInterA = vecInter.x;
+                fInterB = vecInter.y;
+                break;
         }
 
         if (((fVertex2A - fVertex1A) * (fInterB - fVertex1B) - (fVertex2B - fVertex1B) * (fInterA - fVertex1A)) < 0.0f)
@@ -1978,9 +1926,8 @@ bool CCollision::IsStoredPolyStillValidVerticalLine(const CVector &vecStart, flo
 // counts in that order, and the sections' and the second model's triangle tests read m_pTrianglePlaneArray, not
 // pPlanesB. the guard's bits 1, 2 and 4 are the two sphere arrays and the line array
 
-int32 CCollision::ProcessColModels(const CMatrix &matA, CColModel &colModelA, const CMatrix &matB, CColModel &colModelB,
-                                   CColPoint *aColPoints, CColPoint *aLineColPoints, float *aLineRatios,
-                                   bool bReturnAllCollisions)
+int32 CCollision::ProcessColModels(const CMatrix& matA, CColModel& colModelA, const CMatrix& matB, CColModel& colModelB, CColPoint* aColPoints, CColPoint* aLineColPoints,
+                                   float* aLineRatios, bool bReturnAllCollisions)
 {
     static CColSphere aSpheresA[MAX_COLMODEL_TEST_SPHERES];
     static CColSphere aSpheresB[MAX_COLMODEL_TEST_SPHERES];
@@ -1996,10 +1943,10 @@ int32 CCollision::ProcessColModels(const CMatrix &matA, CColModel &colModelA, co
     static CMatrix matAB;
     static CMatrix matBA;
 
-    CColSphere *pSphere;
+    CColSphere* pSphere;
 
-    CCollisionData *pColDataA = colModelA.GetCollisionData();
-    CCollisionData *pColDataB = colModelB.GetCollisionData();
+    CCollisionData* pColDataA = colModelA.GetCollisionData();
+    CCollisionData* pColDataB = colModelB.GetCollisionData();
 
     bool bCollided = false;
     int32 i, j;
@@ -2096,7 +2043,7 @@ int32 CCollision::ProcessColModels(const CMatrix &matA, CColModel &colModelA, co
     }
 
     CalculateTrianglePlanes(pColDataB);
-    CColTrianglePlane *pPlanesB = pColDataB->m_pTrianglePlaneArray;
+    CColTrianglePlane* pPlanesB = pColDataB->m_pTrianglePlaneArray;
 
     int32 nNoOfTriangleIndicesB = 0;
     if (pColDataB->m_nNoOfTriangles)
@@ -2105,13 +2052,12 @@ int32 CCollision::ProcessColModels(const CMatrix &matA, CColModel &colModelA, co
         {
             for (i = 0; i < pColDataB->GetNoOfColModelSections(); i++)
             {
-                const CColModelSection &section = pColDataB->GetColModelSection(i);
+                const CColModelSection& section = pColDataB->GetColModelSection(i);
                 if (TestSphereBox(sphereBoundA, section.bb))
                 {
                     for (j = section.startIndex; j <= section.endIndex; j++)
                     {
-                        if (TestSphereTriangle(sphereBoundA, pColDataB->m_pTriCompressedVectorArray,
-                                               pColDataB->m_pTriangleArray[j], pColDataB->m_pTrianglePlaneArray[j]))
+                        if (TestSphereTriangle(sphereBoundA, pColDataB->m_pTriCompressedVectorArray, pColDataB->m_pTriangleArray[j], pColDataB->m_pTrianglePlaneArray[j]))
                         {
                             aTriangleIndicesB[nNoOfTriangleIndicesB] = j;
                             nNoOfTriangleIndicesB++;
@@ -2127,8 +2073,7 @@ int32 CCollision::ProcessColModels(const CMatrix &matA, CColModel &colModelA, co
         {
             for (i = 0; i < pColDataB->m_nNoOfTriangles; i++)
             {
-                if (TestSphereTriangle(sphereBoundA, pColDataB->m_pTriCompressedVectorArray,
-                                       pColDataB->m_pTriangleArray[i], pColDataB->m_pTrianglePlaneArray[i]))
+                if (TestSphereTriangle(sphereBoundA, pColDataB->m_pTriCompressedVectorArray, pColDataB->m_pTriangleArray[i], pColDataB->m_pTrianglePlaneArray[i]))
                 {
                     aTriangleIndicesB[nNoOfTriangleIndicesB] = i;
                     nNoOfTriangleIndicesB++;
@@ -2156,28 +2101,24 @@ int32 CCollision::ProcessColModels(const CMatrix &matA, CColModel &colModelA, co
         {
             if (aSphereIndicesB[i] < pColDataB->m_nNoOfSpheres)
             {
-                if (ProcessSphereSphere(aSpheresA[aSphereIndicesA[j]], pColDataB->m_pSphereArray[aSphereIndicesB[i]],
-                                        aColPoints[nNoOfCollisions], fDistanceSqr))
+                if (ProcessSphereSphere(aSpheresA[aSphereIndicesA[j]], pColDataB->m_pSphereArray[aSphereIndicesB[i]], aColPoints[nNoOfCollisions], fDistanceSqr))
                     bCollided = true;
             }
             else if (pColDataB->m_useDisksNotLines && pColDataB->m_nNoOfDisks)
             {
-                if (ProcessSphereSphere(aSpheresA[aSphereIndicesA[j]],
-                                        pColDataB->m_pDiskArray[aSphereIndicesB[i] - pColDataB->m_nNoOfSpheres],
-                                        aColPoints[nNoOfCollisions], fDistanceSqr))
+                if (ProcessSphereSphere(aSpheresA[aSphereIndicesA[j]], pColDataB->m_pDiskArray[aSphereIndicesB[i] - pColDataB->m_nNoOfSpheres], aColPoints[nNoOfCollisions],
+                                        fDistanceSqr))
                     bCollided = true;
             }
         }
 
         for (i = 0; i < nNoOfBoxIndicesB; i++)
         {
-            if (ProcessSphereBox(aSpheresA[aSphereIndicesA[j]], pColDataB->m_pBoxArray[aBoxIndicesB[i]],
-                                 aColPoints[nNoOfCollisions], fDistanceSqr))
+            if (ProcessSphereBox(aSpheresA[aSphereIndicesA[j]], pColDataB->m_pBoxArray[aBoxIndicesB[i]], aColPoints[nNoOfCollisions], fDistanceSqr))
             {
                 aColPoints[nNoOfCollisions].SetDataA(pSphere->m_data);
 
-                if (bReturnAllCollisions && pSphere->m_data.m_nPieceType <= 2 &&
-                    nNoOfCollisions < MAX_COLLISION_POINTS - 1)
+                if (bReturnAllCollisions && pSphere->m_data.m_nPieceType <= 2 && nNoOfCollisions < MAX_COLLISION_POINTS - 1)
                 {
                     bCollided = false;
                     fDistanceSqr = 1.0e24f;
@@ -2191,13 +2132,10 @@ int32 CCollision::ProcessColModels(const CMatrix &matA, CColModel &colModelA, co
 
         for (i = 0; i < nNoOfTriangleIndicesB; i++)
         {
-            if (ProcessSphereTriangle(aSpheresA[aSphereIndicesA[j]], pColDataB->m_pTriCompressedVectorArray,
-                                      pColDataB->m_pTriangleArray[aTriangleIndicesB[i]],
-                                      pColDataB->m_pTrianglePlaneArray[aTriangleIndicesB[i]],
-                                      aColPoints[nNoOfCollisions], fDistanceSqr))
+            if (ProcessSphereTriangle(aSpheresA[aSphereIndicesA[j]], pColDataB->m_pTriCompressedVectorArray, pColDataB->m_pTriangleArray[aTriangleIndicesB[i]],
+                                      pColDataB->m_pTrianglePlaneArray[aTriangleIndicesB[i]], aColPoints[nNoOfCollisions], fDistanceSqr))
             {
-                if (bReturnAllCollisions && pSphere->m_data.m_nPieceType <= 2 &&
-                    nNoOfCollisions < MAX_COLLISION_POINTS - 1)
+                if (bReturnAllCollisions && pSphere->m_data.m_nPieceType <= 2 && nNoOfCollisions < MAX_COLLISION_POINTS - 1)
                 {
                     bCollided = false;
                     fDistanceSqr = 1.0e24f;
@@ -2236,7 +2174,7 @@ int32 CCollision::ProcessColModels(const CMatrix &matA, CColModel &colModelA, co
             aSpheresA[i].m_data = pColDataA->m_pDiskArray[i].m_data;
         }
 
-        int32 nNoOfSphereIndicesA = 0;  // unused
+        int32 nNoOfSphereIndicesA = 0; // unused
         for (i = 0; i < pColDataA->m_nNoOfDisks; i++)
         {
             aCollided[i] = false;
@@ -2247,21 +2185,20 @@ int32 CCollision::ProcessColModels(const CMatrix &matA, CColModel &colModelA, co
                 pSphere = &pColDataA->m_pDiskArray[i];
                 bCollided = false;
                 float fDistanceSqr = 1.0e24f;
-                float fSuspensionDistSqr = 1.0e24f;  // unused
+                float fSuspensionDistSqr = 1.0e24f; // unused
                 float fCollisionDistSqr = 1.0e24f;
 
                 for (j = 0; j < nNoOfSphereIndicesB; j++)
                 {
-                    if (ProcessSphereSphere(aSpheresA[i], pColDataB->m_pSphereArray[aSphereIndicesB[j]],
-                                            aColPoints[nNoOfCollisions], fDistanceSqr))
+                    if (ProcessSphereSphere(aSpheresA[i], pColDataB->m_pSphereArray[aSphereIndicesB[j]], aColPoints[nNoOfCollisions], fDistanceSqr))
                     {
                         vecTempColPt = matBA * aColPoints[nNoOfCollisions].GetPosition();
                         vecTempColNorm = Multiply3x3(matBA, aColPoints[nNoOfCollisions].GetNormal());
 
                         vecTempColPt.y -= pColDataA->m_pDiskArray[i].m_vecCentre.y;
                         vecTempColPt.x -= pColDataA->m_pDiskArray[i].m_vecCentre.x;
-                        fWheelOffsetCalc = pColDataA->m_pDiskArray[i].m_fRadius * pColDataA->m_pDiskArray[i].m_fRadius -
-                                           (vecTempColPt.y * vecTempColPt.y) - (vecTempColPt.x * vecTempColPt.x);
+                        fWheelOffsetCalc =
+                            pColDataA->m_pDiskArray[i].m_fRadius * pColDataA->m_pDiskArray[i].m_fRadius - (vecTempColPt.y * vecTempColPt.y) - (vecTempColPt.x * vecTempColPt.x);
                         fWheelOffsetCalc = vecTempColPt.z + CMaths::Sqrt(fWheelOffsetCalc);
 
                         if (fWheelOffsetCalc >= aLineRatios[i])
@@ -2278,8 +2215,7 @@ int32 CCollision::ProcessColModels(const CMatrix &matA, CColModel &colModelA, co
 
                 for (j = 0; j < nNoOfBoxIndicesB; j++)
                 {
-                    if (ProcessSphereBox(aSpheresA[i], pColDataB->m_pBoxArray[aBoxIndicesB[j]],
-                                         aColPoints[nNoOfCollisions], fDistanceSqr))
+                    if (ProcessSphereBox(aSpheresA[i], pColDataB->m_pBoxArray[aBoxIndicesB[j]], aColPoints[nNoOfCollisions], fDistanceSqr))
                     {
                         vecTempColPt = matBA * aColPoints[nNoOfCollisions].GetPosition();
                         vecTempColNorm = Multiply3x3(matBA, aColPoints[nNoOfCollisions].GetNormal());
@@ -2289,14 +2225,12 @@ int32 CCollision::ProcessColModels(const CMatrix &matA, CColModel &colModelA, co
                             vecTempColPt.y -= pColDataA->m_pDiskArray[i].m_vecCentre.y;
                             vecTempColPt.x -= pColDataA->m_pDiskArray[i].m_vecCentre.x;
                             fWheelOffsetCalc =
-                                pColDataA->m_pDiskArray[i].m_fRadius * pColDataA->m_pDiskArray[i].m_fRadius -
-                                vecTempColPt.y * vecTempColPt.y - vecTempColPt.x * vecTempColPt.x;
+                                pColDataA->m_pDiskArray[i].m_fRadius * pColDataA->m_pDiskArray[i].m_fRadius - vecTempColPt.y * vecTempColPt.y - vecTempColPt.x * vecTempColPt.x;
                             fWheelOffsetCalc = vecTempColPt.z + CMaths::Sqrt(fWheelOffsetCalc);
 
                             if (fWheelOffsetCalc >= aLineRatios[i])
                             {
-                                if (fWheelOffsetCalc - aLineRatios[i] >
-                                    pColDataA->m_pDiskArray[i].m_fRadius * DISK_MOVEMENT_HIT)
+                                if (fWheelOffsetCalc - aLineRatios[i] > pColDataA->m_pDiskArray[i].m_fRadius * DISK_MOVEMENT_HIT)
                                 {
                                     fCollisionDistSqr = fDistanceSqr;
                                     bCollided = true;
@@ -2324,18 +2258,14 @@ int32 CCollision::ProcessColModels(const CMatrix &matA, CColModel &colModelA, co
                 for (j = 0; j < nNoOfTriangleIndicesB; j++)
                 {
                     tempTriCol.SetDepth(-1.0f);
-                    if (ProcessSphereTriangle(aSpheresA[i], pColDataB->m_pTriCompressedVectorArray,
-                                              pColDataB->m_pTriangleArray[aTriangleIndicesB[j]],
-                                              pColDataB->m_pTrianglePlaneArray[aTriangleIndicesB[j]], tempTriCol,
-                                              fDistanceSqr))
+                    if (ProcessSphereTriangle(aSpheresA[i], pColDataB->m_pTriCompressedVectorArray, pColDataB->m_pTriangleArray[aTriangleIndicesB[j]],
+                                              pColDataB->m_pTrianglePlaneArray[aTriangleIndicesB[j]], tempTriCol, fDistanceSqr))
                     {
                         pPlanesB[aTriangleIndicesB[j]].GetNormal(vecTemp);
                         if (vecTemp.z > 0.3f && matB.GetUp().z > 0.9f)
                             tempTriCol.SetNormal(vecTemp);
 
-                        if (ProcessDiscCollision(tempTriCol, matBA, pColDataA->m_pDiskArray[i],
-                                                 aColPoints[nNoOfCollisions], aCollided[i], aLineRatios[i],
-                                                 aLineColPoints[i]))
+                        if (ProcessDiscCollision(tempTriCol, matBA, pColDataA->m_pDiskArray[i], aColPoints[nNoOfCollisions], aCollided[i], aLineRatios[i], aLineColPoints[i]))
                             bCollided = true;
                     }
                 }
@@ -2377,32 +2307,27 @@ int32 CCollision::ProcessColModels(const CMatrix &matA, CColModel &colModelA, co
 
             for (i = 0; i < nNoOfSphereIndicesB; i++)
             {
-                if (ProcessLineSphere(aLinesA[aLineIndicesA[j]], pColDataB->m_pSphereArray[aSphereIndicesB[i]],
-                                      aLineColPoints[aLineIndicesA[j]], aLineRatios[aLineIndicesA[j]]))
+                if (ProcessLineSphere(aLinesA[aLineIndicesA[j]], pColDataB->m_pSphereArray[aSphereIndicesB[i]], aLineColPoints[aLineIndicesA[j]], aLineRatios[aLineIndicesA[j]]))
                     aCollided[j] = true;
             }
 
             for (i = 0; i < nNoOfBoxIndicesB; i++)
             {
-                if (ProcessLineBox(aLinesA[aLineIndicesA[j]], pColDataB->m_pBoxArray[aBoxIndicesB[i]],
-                                   aLineColPoints[aLineIndicesA[j]], aLineRatios[aLineIndicesA[j]]))
+                if (ProcessLineBox(aLinesA[aLineIndicesA[j]], pColDataB->m_pBoxArray[aBoxIndicesB[i]], aLineColPoints[aLineIndicesA[j]], aLineRatios[aLineIndicesA[j]]))
                     aCollided[j] = true;
             }
 
             for (i = 0; i < nNoOfTriangleIndicesB; i++)
             {
-                if (ProcessLineTriangle(aLinesA[aLineIndicesA[j]], pColDataB->m_pTriCompressedVectorArray,
-                                        pColDataB->m_pTriangleArray[aTriangleIndicesB[i]],
-                                        pColDataB->m_pTrianglePlaneArray[aTriangleIndicesB[i]],
-                                        aLineColPoints[aLineIndicesA[j]], aLineRatios[aLineIndicesA[j]], NULL))
+                if (ProcessLineTriangle(aLinesA[aLineIndicesA[j]], pColDataB->m_pTriCompressedVectorArray, pColDataB->m_pTriangleArray[aTriangleIndicesB[i]],
+                                        pColDataB->m_pTrianglePlaneArray[aTriangleIndicesB[i]], aLineColPoints[aLineIndicesA[j]], aLineRatios[aLineIndicesA[j]], NULL))
                     aCollided[j] = true;
             }
 
             if (aCollided[j])
             {
                 aLineColPoints[aLineIndicesA[j]].SetPosition(matB * aLineColPoints[aLineIndicesA[j]].GetPosition());
-                aLineColPoints[aLineIndicesA[j]].SetNormal(
-                    Multiply3x3(matB, aLineColPoints[aLineIndicesA[j]].GetNormal()));
+                aLineColPoints[aLineIndicesA[j]].SetNormal(Multiply3x3(matB, aLineColPoints[aLineIndicesA[j]].GetNormal()));
             }
         }
     }
@@ -2424,15 +2349,14 @@ int32 CCollision::ProcessColModels(const CMatrix &matA, CColModel &colModelA, co
         sphereBoundB.m_vecCentre = matBA * colModelB.GetBoundSphere().m_vecCentre;
 
         // unused
-        CColTrianglePlane *pPlanesA = NULL;
+        CColTrianglePlane* pPlanesA = NULL;
         if (pColDataA->m_nNoOfTriangles)
         {
             CalculateTrianglePlanes(&colModelA);
 
             for (i = 0; i < pColDataA->m_nNoOfTriangles; i++)
             {
-                if (TestSphereTriangle(sphereBoundB, pColDataA->m_pTriCompressedVectorArray,
-                                       pColDataA->m_pTriangleArray[i], pColDataA->m_pTrianglePlaneArray[i]))
+                if (TestSphereTriangle(sphereBoundB, pColDataA->m_pTriCompressedVectorArray, pColDataA->m_pTriangleArray[i], pColDataA->m_pTrianglePlaneArray[i]))
                 {
                     aTriangleIndicesA[nNoOfTriangleIndicesA] = i;
                     nNoOfTriangleIndicesA++;
@@ -2463,10 +2387,8 @@ int32 CCollision::ProcessColModels(const CMatrix &matA, CColModel &colModelA, co
 
                 for (i = 0; i < nNoOfTriangleIndicesA; i++)
                 {
-                    if (ProcessSphereTriangle(aSpheresB[aSphereIndicesB[j]], pColDataA->m_pTriCompressedVectorArray,
-                                              pColDataA->m_pTriangleArray[aTriangleIndicesA[i]],
-                                              pColDataA->m_pTrianglePlaneArray[aTriangleIndicesA[i]],
-                                              aColPoints[nNoOfCollisions], fDistanceSqr))
+                    if (ProcessSphereTriangle(aSpheresB[aSphereIndicesB[j]], pColDataA->m_pTriCompressedVectorArray, pColDataA->m_pTriangleArray[aTriangleIndicesA[i]],
+                                              pColDataA->m_pTrianglePlaneArray[aTriangleIndicesA[i]], aColPoints[nNoOfCollisions], fDistanceSqr))
                         bCollided = true;
                 }
 
@@ -2496,8 +2418,7 @@ int32 CCollision::ProcessColModels(const CMatrix &matA, CColModel &colModelA, co
 
                 for (i = 0; i < nNoOfBoxIndicesA; i++)
                 {
-                    if (ProcessSphereBox(aSpheresB[aSphereIndicesB[j]], pColDataA->m_pBoxArray[aBoxIndicesA[i]],
-                                         aColPoints[nNoOfCollisions], fDistanceSqr))
+                    if (ProcessSphereBox(aSpheresB[aSphereIndicesB[j]], pColDataA->m_pBoxArray[aBoxIndicesA[i]], aColPoints[nNoOfCollisions], fDistanceSqr))
                     {
                         bCollided = true;
                         aColPoints[nNoOfCollisions].SetDataA(pColDataA->m_pBoxArray[aBoxIndicesA[i]].m_data);
@@ -2531,10 +2452,10 @@ int32 CCollision::ProcessColModels(const CMatrix &matA, CColModel &colModelA, co
     return nNoOfCollisions;
 }
 
-void CCollision::GetBoundingBoxFromTwoSpheres(CColBox *pBox, CColSphere *pA, CColSphere *pB)
+void CCollision::GetBoundingBoxFromTwoSpheres(CColBox* pBox, CColSphere* pA, CColSphere* pB)
 {
-    CVector *pPosA = &pA->m_vecCentre;
-    CVector *pPosB = &pB->m_vecCentre;
+    CVector* pPosA = &pA->m_vecCentre;
+    CVector* pPosB = &pB->m_vecCentre;
     float rad = pA->m_fRadius;
 
     if (pPosA->x < pPosB->x)
@@ -2571,21 +2492,20 @@ void CCollision::GetBoundingBoxFromTwoSpheres(CColBox *pBox, CColSphere *pA, CCo
     }
 }
 
-bool CCollision::CheckCameraCollisionBuildings(int32 X, int32 Y, CColBox *pBox, CColSphere *pSph, CColSphere *pA,
-                                               CColSphere *pB)
+bool CCollision::CheckCameraCollisionBuildings(int32 X, int32 Y, CColBox* pBox, CColSphere* pSph, CColSphere* pA, CColSphere* pB)
 {
-    CSector &Sector = CWorld::GetSector(X, Y);
-    CPtrListSingleLink &List = Sector.GetOverlapBuildingPtrList();
-    CPtrNode *pNode = List.GetHeadPtr();
+    CSector& Sector = CWorld::GetSector(X, Y);
+    CPtrListSingleLink& List = Sector.GetOverlapBuildingPtrList();
+    CPtrNode* pNode = List.GetHeadPtr();
     CColSphere sph;
     bool bCollided = false;
 
-    CVehicle *pVehicle = FindPlayerVehicle();
+    CVehicle* pVehicle = FindPlayerVehicle();
     bool bCheckFlyingStuff = pVehicle && pVehicle->m_nPhysicalFlags.bFlyer;
 
     for (; pNode; pNode = pNode->GetNextPtr())
     {
-        CEntity *pEntity = (CEntity *)pNode->GetPtr();
+        CEntity* pEntity = (CEntity*)pNode->GetPtr();
         if (pEntity->GetScanCode() != CWorld::GetCurrentScanCode())
         {
             pEntity->SetScanCode(CWorld::GetCurrentScanCode());
@@ -2595,8 +2515,7 @@ bool CCollision::CheckCameraCollisionBuildings(int32 X, int32 Y, CColBox *pBox, 
 
             if (CWorld::pIgnoreEntity != pEntity)
             {
-                sph.Set(CModelInfo::GetModelInfo(pEntity->GetModelIndex())->GetColModel().GetBoundRadius(),
-                        pEntity->GetBoundCentre(), 0, 0, COL_LIGHTING_FULL);
+                sph.Set(CModelInfo::GetModelInfo(pEntity->GetModelIndex())->GetColModel().GetBoundRadius(), pEntity->GetBoundCentre(), 0, 0, COL_LIGHTING_FULL);
                 if (TestSphereSphere(*pSph, sph))
                 {
                     if (SphereCastVsEntity(pA, pB, pEntity))
@@ -2608,13 +2527,13 @@ bool CCollision::CheckCameraCollisionBuildings(int32 X, int32 Y, CColBox *pBox, 
     return bCollided;
 }
 
-bool CCollision::IsThisVehicleSittingOnMe(CVehicle *pVehicleMe, CVehicle *pVehicleTest)
+bool CCollision::IsThisVehicleSittingOnMe(CVehicle* pVehicleMe, CVehicle* pVehicleTest)
 {
     if (pVehicleMe && pVehicleTest)
     {
         if (pVehicleTest->GetBaseVehicleType() == VEHICLE_TYPE_CAR)
         {
-            CAutomobile *pAuto = (CAutomobile *)pVehicleTest;
+            CAutomobile* pAuto = (CAutomobile*)pVehicleTest;
             for (int32 i = 0; i < 4; i++)
             {
                 if (pAuto->m_aGroundPhysicalPtrs[i] == pVehicleMe)
@@ -2623,7 +2542,7 @@ bool CCollision::IsThisVehicleSittingOnMe(CVehicle *pVehicleMe, CVehicle *pVehic
         }
         else if (pVehicleTest->GetBaseVehicleType() == VEHICLE_TYPE_BIKE)
         {
-            CBike *pBike = (CBike *)pVehicleTest;
+            CBike* pBike = (CBike*)pVehicleTest;
             for (int32 i = 0; i < 4; i++)
             {
                 if (pBike->m_aGroundPhysicalPtrs[i] == pVehicleMe)
@@ -2634,32 +2553,30 @@ bool CCollision::IsThisVehicleSittingOnMe(CVehicle *pVehicleMe, CVehicle *pVehic
     return false;
 }
 
-bool CCollision::CheckCameraCollisionVehicles(int32 X, int32 Y, CColBox *pBox, CColSphere *pSph, CColSphere *pA,
-                                              CColSphere *pB, CVector *pMyVel)
+bool CCollision::CheckCameraCollisionVehicles(int32 X, int32 Y, CColBox* pBox, CColSphere* pSph, CColSphere* pA, CColSphere* pB, CVector* pMyVel)
 {
-    CRepeatSector &SectorR = CWorld::GetRepeatSector(X, Y);
-    CPtrListDoubleLink &List = SectorR.GetOverlapVehiclePtrList();
-    CPtrNode *pNode = List.GetHeadPtr();
+    CRepeatSector& SectorR = CWorld::GetRepeatSector(X, Y);
+    CPtrListDoubleLink& List = SectorR.GetOverlapVehiclePtrList();
+    CPtrNode* pNode = List.GetHeadPtr();
     CColSphere sph;
     bool bCollided = false;
 
-    static CEntity *gpLastSittingOnEntity = NULL;
+    static CEntity* gpLastSittingOnEntity = NULL;
     static int32 gFramesSittingOnTimeOut = 0;
     static int32 gFramesToConsiderSittingOnStillTrue = 30;
 
-    CEntity *pLastSittingOnEntity = gpLastSittingOnEntity;
+    CEntity* pLastSittingOnEntity = gpLastSittingOnEntity;
 
     for (; pNode; pNode = pNode->GetNextPtr())
     {
-        CEntity *pEntity = (CEntity *)pNode->GetPtr();
+        CEntity* pEntity = (CEntity*)pNode->GetPtr();
         if (pEntity->GetScanCode() != CWorld::GetCurrentScanCode())
         {
             pEntity->SetScanCode(CWorld::GetCurrentScanCode());
 
             if (CWorld::pIgnoreEntity != pEntity)
             {
-                bool bIsPossiblySittingOnMyVehicle =
-                    IsThisVehicleSittingOnMe((CVehicle *)CWorld::pIgnoreEntity, (CVehicle *)pEntity);
+                bool bIsPossiblySittingOnMyVehicle = IsThisVehicleSittingOnMe((CVehicle*)CWorld::pIgnoreEntity, (CVehicle*)pEntity);
 
                 if (!bIsPossiblySittingOnMyVehicle)
                 {
@@ -2667,13 +2584,11 @@ bool CCollision::CheckCameraCollisionVehicles(int32 X, int32 Y, CColBox *pBox, C
                     {
                         if (pMyVel)
                         {
-                            CVehicle *pVehicle = (CVehicle *)pEntity;
+                            CVehicle* pVehicle = (CVehicle*)pEntity;
                             CVector relVel = *pMyVel - pVehicle->GetMoveSpeed();
                             if (relVel.MagnitudeSqr() < relVelCamCollisionVehiclesSqr)
                             {
-                                sph.Set(
-                                    CModelInfo::GetModelInfo(pEntity->GetModelIndex())->GetColModel().GetBoundRadius(),
-                                    pEntity->GetBoundCentre(), 0, 0, COL_LIGHTING_FULL);
+                                sph.Set(CModelInfo::GetModelInfo(pEntity->GetModelIndex())->GetColModel().GetBoundRadius(), pEntity->GetBoundCentre(), 0, 0, COL_LIGHTING_FULL);
                                 if (TestSphereSphere(*pSph, sph))
                                 {
                                     if (SphereCastVsEntity(pA, pB, pEntity))
@@ -2683,8 +2598,7 @@ bool CCollision::CheckCameraCollisionVehicles(int32 X, int32 Y, CColBox *pBox, C
                         }
                         else
                         {
-                            sph.Set(CModelInfo::GetModelInfo(pEntity->GetModelIndex())->GetColModel().GetBoundRadius(),
-                                    pEntity->GetBoundCentre(), 0, 0, COL_LIGHTING_FULL);
+                            sph.Set(CModelInfo::GetModelInfo(pEntity->GetModelIndex())->GetColModel().GetBoundRadius(), pEntity->GetBoundCentre(), 0, 0, COL_LIGHTING_FULL);
                             if (TestSphereSphere(*pSph, sph))
                             {
                                 if (SphereCastVsEntity(pA, pB, pEntity))
@@ -2709,18 +2623,17 @@ bool CCollision::CheckCameraCollisionVehicles(int32 X, int32 Y, CColBox *pBox, C
     return bCollided;
 }
 
-bool CCollision::CheckCameraCollisionObjects(int32 X, int32 Y, CColBox *pBox, CColSphere *pSph, CColSphere *pA,
-                                             CColSphere *pB)
+bool CCollision::CheckCameraCollisionObjects(int32 X, int32 Y, CColBox* pBox, CColSphere* pSph, CColSphere* pA, CColSphere* pB)
 {
-    CRepeatSector &SectorR = CWorld::GetRepeatSector(X, Y);
-    CPtrListDoubleLink &List = SectorR.GetOverlapObjectPtrList();
-    CPtrNode *pNode = List.GetHeadPtr();
+    CRepeatSector& SectorR = CWorld::GetRepeatSector(X, Y);
+    CPtrListDoubleLink& List = SectorR.GetOverlapObjectPtrList();
+    CPtrNode* pNode = List.GetHeadPtr();
     CColSphere sph;
     bool bCollided = false;
 
     for (; pNode; pNode = pNode->GetNextPtr())
     {
-        CEntity *pEntity = (CEntity *)pNode->GetPtr();
+        CEntity* pEntity = (CEntity*)pNode->GetPtr();
         if (pEntity->GetScanCode() != CWorld::GetCurrentScanCode())
         {
             pEntity->SetScanCode(CWorld::GetCurrentScanCode());
@@ -2729,8 +2642,7 @@ bool CCollision::CheckCameraCollisionObjects(int32 X, int32 Y, CColBox *pBox, CC
             {
                 if (CWorld::pIgnoreEntity != pEntity)
                 {
-                    sph.Set(CModelInfo::GetModelInfo(pEntity->GetModelIndex())->GetColModel().GetBoundRadius(),
-                            pEntity->GetBoundCentre(), 0, 0, COL_LIGHTING_FULL);
+                    sph.Set(CModelInfo::GetModelInfo(pEntity->GetModelIndex())->GetColModel().GetBoundRadius(), pEntity->GetBoundCentre(), 0, 0, COL_LIGHTING_FULL);
                     if (TestSphereSphere(*pSph, sph))
                     {
                         if (SphereCastVsEntity(pA, pB, pEntity))
@@ -2743,11 +2655,11 @@ bool CCollision::CheckCameraCollisionObjects(int32 X, int32 Y, CColBox *pBox, CC
     return bCollided;
 }
 
-bool CCollision::CheckCameraCollisionPeds(int32 X, int32 Y, CVector *pPos, CVector *pNorm, float *pNearestDist)
+bool CCollision::CheckCameraCollisionPeds(int32 X, int32 Y, CVector* pPos, CVector* pNorm, float* pNearestDist)
 {
-    CRepeatSector &SectorR = CWorld::GetRepeatSector(X, Y);
-    CPtrListDoubleLink &List = SectorR.GetOverlapPedPtrList();
-    CPtrNode *pNode = List.GetHeadPtr();
+    CRepeatSector& SectorR = CWorld::GetRepeatSector(X, Y);
+    CPtrListDoubleLink& List = SectorR.GetOverlapPedPtrList();
+    CPtrNode* pNode = List.GetHeadPtr();
     bool bCollided = false;
 
     float pedHeight = 2.0f;
@@ -2763,7 +2675,7 @@ bool CCollision::CheckCameraCollisionPeds(int32 X, int32 Y, CVector *pPos, CVect
 
     for (; pNode; pNode = pNode->GetNextPtr())
     {
-        CEntity *pEntity = (CEntity *)pNode->GetPtr();
+        CEntity* pEntity = (CEntity*)pNode->GetPtr();
 
         if (pEntity->GetScanCode() != CWorld::GetCurrentScanCode())
         {
@@ -2771,7 +2683,7 @@ bool CCollision::CheckCameraCollisionPeds(int32 X, int32 Y, CVector *pPos, CVect
 
             if (pEntity->GetIsVisible() && CWorld::pIgnoreEntity != pEntity)
             {
-                CPed *pPed = (CPed *)pEntity;
+                CPed* pPed = (CPed*)pEntity;
                 if (!pPed->IsPlayer())
                 {
                     CVector d = *pPos - pPed->GetBoundCentre();
@@ -2786,10 +2698,10 @@ bool CCollision::CheckCameraCollisionPeds(int32 X, int32 Y, CVector *pPos, CVect
                             pPed->RegisterReference(&gpMadeInvisibleEntities[gNumEntitiesSetInvisible]);
                             gNumEntitiesSetInvisible++;
 
-                            CTaskSimpleHoldEntity *pTaskHold = pPed->GetPedIntelligence()->GetTaskHold(false);
+                            CTaskSimpleHoldEntity* pTaskHold = pPed->GetPedIntelligence()->GetTaskHold(false);
                             if (pTaskHold && pTaskHold->GetEntityBeingHeld())
                             {
-                                CEntity *pHeld = pTaskHold->GetEntityBeingHeld();
+                                CEntity* pHeld = pTaskHold->GetEntityBeingHeld();
                                 if (pHeld->GetIsVisible())
                                 {
                                     pHeld->SetIsVisible(false);
@@ -2809,7 +2721,7 @@ bool CCollision::CheckCameraCollisionPeds(int32 X, int32 Y, CVector *pPos, CVect
     return bCollided;
 }
 
-bool CCollision::BuildCacheOfCameraCollision(CColSphere *pA, CColSphere *pB)
+bool CCollision::BuildCacheOfCameraCollision(CColSphere* pA, CColSphere* pB)
 {
     CColBox bBox;
 
@@ -2821,18 +2733,10 @@ bool CCollision::BuildCacheOfCameraCollision(CColSphere *pA, CColSphere *pB)
     float rad = d.Magnitude() * 0.5f;
     bSph.Set(rad, c, 0, 0, COL_LIGHTING_FULL);
 
-    const int32 nLeft = (int32)CMaths::Floor(bBox.m_vecMin.x / 50.0f + 60.0f) > 0
-                            ? (int32)CMaths::Floor(bBox.m_vecMin.x / 50.0f + 60.0f)
-                            : 0;
-    const int32 nBottom = (int32)CMaths::Floor(bBox.m_vecMin.y / 50.0f + 60.0f) > 0
-                              ? (int32)CMaths::Floor(bBox.m_vecMin.y / 50.0f + 60.0f)
-                              : 0;
-    const int32 nRight = (int32)CMaths::Floor(bBox.m_vecMax.x / 50.0f + 60.0f) < NUM_SECTORS_X - 1
-                             ? (int32)CMaths::Floor(bBox.m_vecMax.x / 50.0f + 60.0f)
-                             : NUM_SECTORS_X - 1;
-    const int32 nTop = (int32)CMaths::Floor(bBox.m_vecMax.y / 50.0f + 60.0f) < NUM_SECTORS_Y - 1
-                           ? (int32)CMaths::Floor(bBox.m_vecMax.y / 50.0f + 60.0f)
-                           : NUM_SECTORS_Y - 1;
+    const int32 nLeft = (int32)CMaths::Floor(bBox.m_vecMin.x / 50.0f + 60.0f) > 0 ? (int32)CMaths::Floor(bBox.m_vecMin.x / 50.0f + 60.0f) : 0;
+    const int32 nBottom = (int32)CMaths::Floor(bBox.m_vecMin.y / 50.0f + 60.0f) > 0 ? (int32)CMaths::Floor(bBox.m_vecMin.y / 50.0f + 60.0f) : 0;
+    const int32 nRight = (int32)CMaths::Floor(bBox.m_vecMax.x / 50.0f + 60.0f) < NUM_SECTORS_X - 1 ? (int32)CMaths::Floor(bBox.m_vecMax.x / 50.0f + 60.0f) : NUM_SECTORS_X - 1;
+    const int32 nTop = (int32)CMaths::Floor(bBox.m_vecMax.y / 50.0f + 60.0f) < NUM_SECTORS_Y - 1 ? (int32)CMaths::Floor(bBox.m_vecMax.y / 50.0f + 60.0f) : NUM_SECTORS_Y - 1;
 
     gnLeft = nLeft;
     gnBottom = nBottom;
@@ -2847,27 +2751,25 @@ bool CCollision::BuildCacheOfCameraCollision(CColSphere *pA, CColSphere *pB)
     bool bCollideVehicles = bCamCollideWithVehicles;
     bool bCollideObjects = bCamCollideWithObjects;
 
-    CEntity *pOldIgnore = CWorld::pIgnoreEntity;
+    CEntity* pOldIgnore = CWorld::pIgnoreEntity;
 
     if (pOldIgnore == NULL)
     {
-        CPed *pPlayer = FindPlayerPed(0);
+        CPed* pPlayer = FindPlayerPed(0);
 
-        CTask *pTask =
-            pPlayer->GetPedIntelligence()->FindTaskActiveByType(CTaskTypes::TASK_COMPLEX_ENTER_CAR_AS_DRIVER);
+        CTask* pTask = pPlayer->GetPedIntelligence()->FindTaskActiveByType(CTaskTypes::TASK_COMPLEX_ENTER_CAR_AS_DRIVER);
         if (pTask == NULL)
-            pTask =
-                pPlayer->GetPedIntelligence()->FindTaskActiveByType(CTaskTypes::TASK_COMPLEX_ENTER_CAR_AS_PASSENGER);
+            pTask = pPlayer->GetPedIntelligence()->FindTaskActiveByType(CTaskTypes::TASK_COMPLEX_ENTER_CAR_AS_PASSENGER);
         if (pTask)
         {
-            CTaskComplexEnterCar *pCarEnterTask = (CTaskComplexEnterCar *)pTask;
+            CTaskComplexEnterCar* pCarEnterTask = (CTaskComplexEnterCar*)pTask;
             CWorld::pIgnoreEntity = pCarEnterTask->GetCameraAvoidVehicle();
         }
     }
 
     bool bUseRelVel = false;
     CVector playerVel;
-    CVector *pPlayerVel = NULL;
+    CVector* pPlayerVel = NULL;
     if (FindPlayerVehicle(0))
     {
         playerVel = FindPlayerSpeed(0);
@@ -2905,7 +2807,7 @@ bool CCollision::BuildCacheOfCameraCollision(CColSphere *pA, CColSphere *pB)
     return bCollided;
 }
 
-bool CCollision::CheckPeds(CVector *pSource, CVector *pNorm, float *pNearest)
+bool CCollision::CheckPeds(CVector* pSource, CVector* pNorm, float* pNearest)
 {
     if (!bCamCollideWithPeds)
         return false;
@@ -2939,7 +2841,7 @@ void ResetMadeInvisibleObjects()
     gNumEntitiesSetInvisible = 0;
 }
 
-bool CCollision::CameraConeCastVsWorldCollision(CColSphere *pA, CColSphere *pB, float *pDist, float minDist)
+bool CCollision::CameraConeCastVsWorldCollision(CColSphere* pA, CColSphere* pB, float* pDist, float minDist)
 {
     CColCacheEntry colCache[NUM_COL_CACHE_ENTRIES];
     CColCacheEntry colCache2[NUM_COL_CACHE_ENTRIES];
@@ -2956,8 +2858,8 @@ bool CCollision::CameraConeCastVsWorldCollision(CColSphere *pA, CColSphere *pB, 
         float lowest = minDist;
         float highest = 1.0f;
 
-        CColCacheEntry *pTest = gpColCache;
-        CColCacheEntry *pWrite = gpColCache2;
+        CColCacheEntry* pTest = gpColCache;
+        CColCacheEntry* pWrite = gpColCache2;
 
         float delta = highest - lowest;
         float lim = gLimitPrecisionOfBinarySearch;
@@ -2975,7 +2877,7 @@ bool CCollision::CameraConeCastVsWorldCollision(CColSphere *pA, CColSphere *pB, 
 
             if (SphereCastVsCaches(&predSph, &player2Camera2, numTest, pTest, &numWrite, pWrite))
             {
-                CColCacheEntry *pTemp = pWrite;
+                CColCacheEntry* pTemp = pWrite;
                 pWrite = pTest;
                 pTest = pTemp;
                 numTest = numWrite;
@@ -2985,7 +2887,8 @@ bool CCollision::CameraConeCastVsWorldCollision(CColSphere *pA, CColSphere *pB, 
             {
                 lowest = ratio;
             }
-        } while ((delta = highest - lowest) > lim);
+        }
+        while ((delta = highest - lowest) > lim);
 
         *pDist = ratio;
         gLastRadiusUsedInCollisionPreventionOfCamera = predSph.m_fRadius;
@@ -2993,7 +2896,7 @@ bool CCollision::CameraConeCastVsWorldCollision(CColSphere *pA, CColSphere *pB, 
     return bCollided;
 }
 
-bool CCollision::SphereCastVsBBox(CColSphere *pA, CColSphere *pB, CColBox *pBox)
+bool CCollision::SphereCastVsBBox(CColSphere* pA, CColSphere* pB, CColBox* pBox)
 {
     CColBox bigBox = *pBox;
     float rad = pA->m_fRadius;
@@ -3012,7 +2915,7 @@ bool CCollision::SphereCastVsBBox(CColSphere *pA, CColSphere *pB, CColBox *pBox)
     return false;
 }
 
-bool CCollision::SphereCastVsSphere(CColSphere *pA, CColSphere *pB, CColSphere *pS)
+bool CCollision::SphereCastVsSphere(CColSphere* pA, CColSphere* pB, CColSphere* pS)
 {
     if (TestSphereSphere(*pA, *pS))
         return true;
@@ -3029,7 +2932,7 @@ bool CCollision::SphereCastVsSphere(CColSphere *pA, CColSphere *pB, CColSphere *
     return false;
 }
 
-int32 CCollision::RayPolyPOP(CVector *pRS, CVector *pRD, CColTriangle *pP, CVector *pNormal, CVector *pVert)
+int32 CCollision::RayPolyPOP(CVector* pRS, CVector* pRD, CColTriangle* pP, CVector* pNormal, CVector* pVert)
 {
     CVector d = *pVert - *pRS;
     float t = DotProduct(d, *pNormal);
@@ -3047,7 +2950,7 @@ int32 CCollision::RayPolyPOP(CVector *pRS, CVector *pRD, CColTriangle *pP, CVect
     return true;
 }
 
-int32 CCollision::GetPrincipleAxis(CVector *pNormal)
+int32 CCollision::GetPrincipleAxis(CVector* pNormal)
 {
     CVector a(CMaths::Abs(pNormal->x), CMaths::Abs(pNormal->y), CMaths::Abs(pNormal->z));
     if (a.x > a.y && a.x > a.z)
@@ -3058,31 +2961,31 @@ int32 CCollision::GetPrincipleAxis(CVector *pNormal)
 }
 
 // three adjacent bools in index order (read uninitialised when no case is taken)
-bool CCollision::PointInPoly(CVector *pP, CColTriangle *pPoly, CVector *pNormal, CVector *pV)
+bool CCollision::PointInPoly(CVector* pP, CColTriangle* pPoly, CVector* pNormal, CVector* pV)
 {
     bool b[3];
     switch (GetPrincipleAxis(pNormal))
     {
-    case COLTRIANGLE_AXIS_POSY:
-        b[0] = (pP->x - pV[0].x) * (pV[1].z - pV[0].z) - (pP->z - pV[0].z) * (pV[1].x - pV[0].x) <= 0.0f;
-        b[1] = (pP->x - pV[1].x) * (pV[2].z - pV[1].z) - (pP->z - pV[1].z) * (pV[2].x - pV[1].x) <= 0.0f;
-        b[2] = (pP->x - pV[2].x) * (pV[0].z - pV[2].z) - (pP->z - pV[2].z) * (pV[0].x - pV[2].x) <= 0.0f;
-        break;
-    case COLTRIANGLE_AXIS_POSX:
-        b[0] = (pP->y - pV[0].y) * (pV[1].z - pV[0].z) - (pP->z - pV[0].z) * (pV[1].y - pV[0].y) >= 0.0f;
-        b[1] = (pP->y - pV[1].y) * (pV[2].z - pV[1].z) - (pP->z - pV[1].z) * (pV[2].y - pV[1].y) >= 0.0f;
-        b[2] = (pP->y - pV[2].y) * (pV[0].z - pV[2].z) - (pP->z - pV[2].z) * (pV[0].y - pV[2].y) >= 0.0f;
-        break;
-    case COLTRIANGLE_AXIS_POSZ:
-        b[0] = (pP->x - pV[0].x) * (pV[1].y - pV[0].y) - (pP->y - pV[0].y) * (pV[1].x - pV[0].x) >= 0.0f;
-        b[1] = (pP->x - pV[1].x) * (pV[2].y - pV[1].y) - (pP->y - pV[1].y) * (pV[2].x - pV[1].x) >= 0.0f;
-        b[2] = (pP->x - pV[2].x) * (pV[0].y - pV[2].y) - (pP->y - pV[2].y) * (pV[0].x - pV[2].x) >= 0.0f;
-        break;
+        case COLTRIANGLE_AXIS_POSY:
+            b[0] = (pP->x - pV[0].x) * (pV[1].z - pV[0].z) - (pP->z - pV[0].z) * (pV[1].x - pV[0].x) <= 0.0f;
+            b[1] = (pP->x - pV[1].x) * (pV[2].z - pV[1].z) - (pP->z - pV[1].z) * (pV[2].x - pV[1].x) <= 0.0f;
+            b[2] = (pP->x - pV[2].x) * (pV[0].z - pV[2].z) - (pP->z - pV[2].z) * (pV[0].x - pV[2].x) <= 0.0f;
+            break;
+        case COLTRIANGLE_AXIS_POSX:
+            b[0] = (pP->y - pV[0].y) * (pV[1].z - pV[0].z) - (pP->z - pV[0].z) * (pV[1].y - pV[0].y) >= 0.0f;
+            b[1] = (pP->y - pV[1].y) * (pV[2].z - pV[1].z) - (pP->z - pV[1].z) * (pV[2].y - pV[1].y) >= 0.0f;
+            b[2] = (pP->y - pV[2].y) * (pV[0].z - pV[2].z) - (pP->z - pV[2].z) * (pV[0].y - pV[2].y) >= 0.0f;
+            break;
+        case COLTRIANGLE_AXIS_POSZ:
+            b[0] = (pP->x - pV[0].x) * (pV[1].y - pV[0].y) - (pP->y - pV[0].y) * (pV[1].x - pV[0].x) >= 0.0f;
+            b[1] = (pP->x - pV[1].x) * (pV[2].y - pV[1].y) - (pP->y - pV[1].y) * (pV[2].x - pV[1].x) >= 0.0f;
+            b[2] = (pP->x - pV[2].x) * (pV[0].y - pV[2].y) - (pP->y - pV[2].y) * (pV[0].x - pV[2].x) >= 0.0f;
+            break;
     }
     return b[0] == b[1] && b[0] == b[2];
 }
 
-void CCollision::ClosestPointOnLine(CVector *pP, CVector *pS, CVector *pE, CVector *pClosest)
+void CCollision::ClosestPointOnLine(CVector* pP, CVector* pS, CVector* pE, CVector* pClosest)
 {
     CVector c = *pP - *pS;
     CVector d = *pE - *pS;
@@ -3098,14 +3001,14 @@ void CCollision::ClosestPointOnLine(CVector *pP, CVector *pS, CVector *pE, CVect
         *pClosest = *pS + d * t;
 }
 
-void CCollision::ClosestPointsOnPoly(CColTriangle *pP, CVector *pV, CVector *pClosest, CVector *pVec)
+void CCollision::ClosestPointsOnPoly(CColTriangle* pP, CVector* pV, CVector* pClosest, CVector* pVec)
 {
     ClosestPointOnLine(pClosest, &pV[1], &pV[0], &pVec[0]);
     ClosestPointOnLine(pClosest, &pV[2], &pV[1], &pVec[1]);
     ClosestPointOnLine(pClosest, &pV[0], &pV[2], &pVec[2]);
 }
 
-void CCollision::Closest3(CVector *pP, CVector *pClosest)
+void CCollision::Closest3(CVector* pP, CVector* pClosest)
 {
     float len0 = (*pClosest - pP[0]).MagnitudeSqr();
     float len1 = (*pClosest - pP[1]).MagnitudeSqr();
@@ -3127,14 +3030,14 @@ void CCollision::Closest3(CVector *pP, CVector *pClosest)
     }
 }
 
-void CCollision::ClosestPointOnPoly(CColTriangle *pP, CVector *pVerts, CVector *pClosest)
+void CCollision::ClosestPointOnPoly(CColTriangle* pP, CVector* pVerts, CVector* pClosest)
 {
     CVector cpol[3];
     ClosestPointsOnPoly(pP, pVerts, pClosest, cpol);
     Closest3(cpol, pClosest);
 }
 
-float ClosestSquaredDistanceBetweenFiniteLines(CVector *p1, CVector *p3, CVector *p4, CVector *u, float a)
+float ClosestSquaredDistanceBetweenFiniteLines(CVector* p1, CVector* p3, CVector* p4, CVector* u, float a)
 {
     CVector v = *p4 - *p3;
     CVector w = *p1 - *p3;
@@ -3206,11 +3109,10 @@ float ClosestSquaredDistanceBetweenFiniteLines(CVector *p1, CVector *p3, CVector
     return dP.MagnitudeSqr();
 }
 
-bool CCollision::SphereCastVersusVsPoly(CColSphere *pA, CColSphere *pB, CColTriangle *pP, CColTrianglePlane *pPlane,
-                                        CollisionVector *pVerts)
+bool CCollision::SphereCastVersusVsPoly(CColSphere* pA, CColSphere* pB, CColTriangle* pP, CColTrianglePlane* pPlane, CollisionVector* pVerts)
 {
     CVector vel = pB->m_vecCentre - pA->m_vecCentre;
-    CVector *v = &vel;
+    CVector* v = &vel;
     float v2 = vel.MagnitudeSqr();
     CVector V[3], n, pip, a = pA->m_vecCentre;
     float r = pA->m_fRadius;
@@ -3248,8 +3150,7 @@ bool CCollision::SphereCastVersusVsPoly(CColSphere *pA, CColSphere *pB, CColTria
     return ClosestSquaredDistanceBetweenFiniteLines(&a, &V[0], &V[2], v, v2) < r;
 }
 
-
-bool CCollision::SphereCastVsEntity(CColSphere *pA, CColSphere *pB, CEntity *pEntity)
+bool CCollision::SphereCastVsEntity(CColSphere* pA, CColSphere* pB, CEntity* pEntity)
 {
     bool bCollided = false;
 
@@ -3261,7 +3162,7 @@ bool CCollision::SphereCastVsEntity(CColSphere *pA, CColSphere *pB, CEntity *pEn
 
     CColSphere sphA, sphB;
     {
-        CMatrix &mat = pEntity->GetMatrix();
+        CMatrix& mat = pEntity->GetMatrix();
         CMatrix matTransform;
         Invert(mat, matTransform);
         CColLine line(pA->m_vecCentre, pB->m_vecCentre);
@@ -3272,26 +3173,26 @@ bool CCollision::SphereCastVsEntity(CColSphere *pA, CColSphere *pB, CEntity *pEn
         sphB.Set(pA->m_fRadius, v, 0, 0, COL_LIGHTING_FULL);
     }
 
-    CColModel &colModel = pEntity->GetColModel();
-    CCollisionData *pColData = colModel.GetCollisionData();
+    CColModel& colModel = pEntity->GetColModel();
+    CCollisionData* pColData = colModel.GetCollisionData();
 
     if (pColData == NULL)
         return false;
 
     {
-        const CBox &box = colModel.GetBoundBox();
+        const CBox& box = colModel.GetBoundBox();
         CColBox colBox;
         colBox.Set(box.m_vecMin, box.m_vecMax, 0, 0, COL_LIGHTING_FULL);
         if (!SphereCastVsBBox(&sphA, &sphB, &colBox))
             return false;
     }
 
-    CColCacheEntry *pCache = gpColCache;
-    int32 *pNumCacheEntries = &gNumColCacheEntries;
+    CColCacheEntry* pCache = gpColCache;
+    int32* pNumCacheEntries = &gNumColCacheEntries;
 
     for (int32 i = pColData->GetNoOfSpheres() - 1; i >= 0; i--)
     {
-        CColSphere &colSphere = pColData->GetSphere(i);
+        CColSphere& colSphere = pColData->GetSphere(i);
         if (SphereCastVsSphere(&sphA, &sphB, &colSphere))
         {
             if (*pNumCacheEntries >= NUM_COL_CACHE_ENTRIES - 1)
@@ -3311,9 +3212,9 @@ bool CCollision::SphereCastVsEntity(CColSphere *pA, CColSphere *pB, CEntity *pEn
         bool bTryDoubleSided = gbTryDoubleSidedCollision;
         float zTolDoubleSided = 0.05f;
         CalculateTrianglePlanes(&colModel);
-        CollisionVector *pVertices = pColData->m_pTriCompressedVectorArray;
-        CColTrianglePlane *pPlanes = pColData->m_pTrianglePlaneArray;
-        CColTriangle *pTriangles = pColData->m_pTriangleArray;
+        CollisionVector* pVertices = pColData->m_pTriCompressedVectorArray;
+        CColTrianglePlane* pPlanes = pColData->m_pTrianglePlaneArray;
+        CColTriangle* pTriangles = pColData->m_pTriangleArray;
 
         if (pColData->m_nNoOfTriangles)
         {
@@ -3322,14 +3223,14 @@ bool CCollision::SphereCastVsEntity(CColSphere *pA, CColSphere *pB, CEntity *pEn
                 CColBox box;
                 for (int32 j = 0; j < pColData->GetNoOfColModelSections(); j++)
                 {
-                    const CColModelSection &section = pColData->GetColModelSection(j);
+                    const CColModelSection& section = pColData->GetColModelSection(j);
                     box.Set(section.bb.m_vecMin, section.bb.m_vecMax, 0, 0, COL_LIGHTING_FULL);
                     if (SphereCastVsBBox(&sphA, &sphB, &box))
                     {
                         for (int32 i = section.startIndex; i <= section.endIndex; i++)
                         {
-                            CColTriangle *pTriangle = &pTriangles[i];
-                            CColTrianglePlane *pPlane = &pPlanes[i];
+                            CColTriangle* pTriangle = &pTriangles[i];
+                            CColTrianglePlane* pPlane = &pPlanes[i];
                             bool bCollides = SphereCastVersusVsPoly(&sphA, &sphB, pTriangle, pPlane, pVertices);
                             if (bCollides)
                             {
@@ -3344,8 +3245,7 @@ bool CCollision::SphereCastVsEntity(CColSphere *pA, CColSphere *pB, CEntity *pEn
                                     pCache[*pNumCacheEntries].AddNewEnt(NULL);
                                 pCache[(*pNumCacheEntries)++].AddNewTri(i);
                             }
-                            if (bTryDoubleSided && CMaths::Abs(pPlane->GetNormalZ()) < zTolDoubleSided &&
-                                SphereCastVersusVsPoly(&sphB, &sphA, pTriangle, pPlane, pVertices))
+                            if (bTryDoubleSided && CMaths::Abs(pPlane->GetNormalZ()) < zTolDoubleSided && SphereCastVersusVsPoly(&sphB, &sphA, pTriangle, pPlane, pVertices))
                             {
                                 if (*pNumCacheEntries >= NUM_COL_CACHE_ENTRIES - 1)
                                     return true;
@@ -3366,8 +3266,8 @@ bool CCollision::SphereCastVsEntity(CColSphere *pA, CColSphere *pB, CEntity *pEn
             {
                 for (int32 i = pColData->m_nNoOfTriangles - 1; i >= 0; i--)
                 {
-                    CColTriangle *pTriangle = &pTriangles[i];
-                    CColTrianglePlane *pPlane = &pPlanes[i];
+                    CColTriangle* pTriangle = &pTriangles[i];
+                    CColTrianglePlane* pPlane = &pPlanes[i];
                     if (SphereCastVersusVsPoly(&sphA, &sphB, pTriangle, pPlane, pVertices))
                     {
                         if (*pNumCacheEntries >= NUM_COL_CACHE_ENTRIES - 1)
@@ -3381,8 +3281,7 @@ bool CCollision::SphereCastVsEntity(CColSphere *pA, CColSphere *pB, CEntity *pEn
                             pCache[*pNumCacheEntries].AddNewEnt(NULL);
                         pCache[(*pNumCacheEntries)++].AddNewTri(i);
                     }
-                    if (bTryDoubleSided && CMaths::Abs(pPlane->GetNormalZ()) < zTolDoubleSided &&
-                        SphereCastVersusVsPoly(&sphB, &sphA, pTriangle, pPlane, pVertices))
+                    if (bTryDoubleSided && CMaths::Abs(pPlane->GetNormalZ()) < zTolDoubleSided && SphereCastVersusVsPoly(&sphB, &sphA, pTriangle, pPlane, pVertices))
                     {
                         if (*pNumCacheEntries >= NUM_COL_CACHE_ENTRIES - 1)
                             return true;
@@ -3402,7 +3301,7 @@ bool CCollision::SphereCastVsEntity(CColSphere *pA, CColSphere *pB, CEntity *pEn
 
     for (int32 i = pColData->m_nNoOfBoxes - 1; i >= 0; i--)
     {
-        CColBox *pBox = &pColData->m_pBoxArray[i];
+        CColBox* pBox = &pColData->m_pBoxArray[i];
         if (SphereCastVsBBox(&sphA, &sphB, pBox))
         {
             if (*pNumCacheEntries >= NUM_COL_CACHE_ENTRIES - 1)
@@ -3423,7 +3322,7 @@ bool CCollision::SphereCastVsEntity(CColSphere *pA, CColSphere *pB, CEntity *pEn
 
 // The original never sets sphA or sphB (no transformed sphere is built), so the tests read an uninitialised
 // sphere; this keeps that.
-bool CCollision::SphereVsEntity(CColSphere *pA, CEntity *pEntity)
+bool CCollision::SphereVsEntity(CColSphere* pA, CEntity* pEntity)
 {
     if (!pEntity->GetUsesCollision())
         return false;
@@ -3433,27 +3332,27 @@ bool CCollision::SphereVsEntity(CColSphere *pA, CEntity *pEntity)
 
     CColSphere sphA, sphB;
     {
-        CMatrix &mat = pEntity->GetMatrix();
+        CMatrix& mat = pEntity->GetMatrix();
         CMatrix matTransform;
         Invert(mat, matTransform);
     }
 
-    CColModel &colModel = pEntity->GetColModel();
-    CCollisionData *pColData = colModel.GetCollisionData();
+    CColModel& colModel = pEntity->GetColModel();
+    CCollisionData* pColData = colModel.GetCollisionData();
 
     if (pColData == NULL)
         return false;
 
     for (int32 i = pColData->GetNoOfSpheres() - 1; i >= 0; i--)
     {
-        CColSphere &colSphere = pColData->GetSphere(i);
+        CColSphere& colSphere = pColData->GetSphere(i);
         if (TestSphereSphere(sphA, colSphere))
             return true;
     }
 
     for (int32 i = pColData->m_nNoOfBoxes - 1; i >= 0; i--)
     {
-        CColBox *pBox = &pColData->m_pBoxArray[i];
+        CColBox* pBox = &pColData->m_pBoxArray[i];
         if (TestSphereBox(sphA, *pBox))
             return true;
     }
@@ -3461,9 +3360,9 @@ bool CCollision::SphereVsEntity(CColSphere *pA, CEntity *pEntity)
     CalculateTrianglePlanes(&colModel);
 
     {
-        CollisionVector *pVertices = pColData->m_pTriCompressedVectorArray;
-        CColTrianglePlane *pPlanes = pColData->m_pTrianglePlaneArray;
-        CColTriangle *pTriangles = pColData->m_pTriangleArray;
+        CollisionVector* pVertices = pColData->m_pTriCompressedVectorArray;
+        CColTrianglePlane* pPlanes = pColData->m_pTrianglePlaneArray;
+        CColTriangle* pTriangles = pColData->m_pTriangleArray;
 
         if (pColData->m_nNoOfTriangles == 0)
             return false;
@@ -3472,13 +3371,13 @@ bool CCollision::SphereVsEntity(CColSphere *pA, CEntity *pEntity)
         {
             for (int32 j = 0; j < pColData->GetNoOfColModelSections(); j++)
             {
-                const CColModelSection &section = pColData->GetColModelSection(j);
+                const CColModelSection& section = pColData->GetColModelSection(j);
                 if (TestSphereBox(sphA, section.bb))
                 {
                     for (int32 i = section.startIndex; i <= section.endIndex; i++)
                     {
-                        CColTriangle *pTriangle = &pTriangles[i];
-                        CColTrianglePlane *pPlane = &pPlanes[i];
+                        CColTriangle* pTriangle = &pTriangles[i];
+                        CColTrianglePlane* pPlane = &pPlanes[i];
                         if (TestSphereTriangle(sphA, pVertices, *pTriangle, *pPlane))
                             return true;
                     }
@@ -3489,8 +3388,8 @@ bool CCollision::SphereVsEntity(CColSphere *pA, CEntity *pEntity)
         {
             for (int32 i = pColData->m_nNoOfTriangles - 1; i >= 0; i--)
             {
-                CColTriangle *pTriangle = &pTriangles[i];
-                CColTrianglePlane *pPlane = &pPlanes[i];
+                CColTriangle* pTriangle = &pTriangles[i];
+                CColTrianglePlane* pPlane = &pPlanes[i];
                 if (TestSphereTriangle(sphA, pVertices, *pTriangle, *pPlane))
                     return true;
             }
@@ -3499,8 +3398,7 @@ bool CCollision::SphereVsEntity(CColSphere *pA, CEntity *pEntity)
     }
 }
 
-bool CCollision::SphereCastVsCaches(CColSphere *pA, CVector *pVel, int32 numTest, CColCacheEntry *pTest,
-                                    int32 *pNumWrite, CColCacheEntry *pWrite)
+bool CCollision::SphereCastVsCaches(CColSphere* pA, CVector* pVel, int32 numTest, CColCacheEntry* pTest, int32* pNumWrite, CColCacheEntry* pWrite)
 {
     CColSphere sphA = *pA;
     CColSphere sphB;
@@ -3509,17 +3407,17 @@ bool CCollision::SphereCastVsCaches(CColSphere *pA, CVector *pVel, int32 numTest
     CColSphere sphOrigA = sphA;
     CColSphere sphOrigB = sphB;
 
-    CollisionVector *pVertices;
-    CColTrianglePlane *pPlanes;
-    CColTriangle *pTriangles;
-    CColModel *pColModel;
-    CCollisionData *pColData;
-    CMatrix *pMat;
-    CEntity *pNewEntity;
+    CollisionVector* pVertices;
+    CColTrianglePlane* pPlanes;
+    CColTriangle* pTriangles;
+    CColModel* pColModel;
+    CCollisionData* pColData;
+    CMatrix* pMat;
+    CEntity* pNewEntity;
 
     for (int32 i = 0; i < numTest; i++)
     {
-        CColCacheEntry *pT = &pTest[i];
+        CColCacheEntry* pT = &pTest[i];
 
         if (pT->pEnt)
         {
@@ -3548,57 +3446,57 @@ bool CCollision::SphereCastVsCaches(CColSphere *pA, CVector *pVel, int32 numTest
 
         switch (pT->type)
         {
-        case COL_CACHE_TYPE_TRI:
-        {
-            uint16 triId = pT->triId;
+            case COL_CACHE_TYPE_TRI:
+            {
+                uint16 triId = pT->triId;
 
-            // a triangle hit from behind (SphereCastVsEntity's double-sided test) is stored as 0xffff - its index,
-            // and tested from behind again
-            if (triId < COL_CACHE_TRI_FRONT_END)
-            {
-                CColTriangle *pTriangle = &pTriangles[triId];
-                CColTrianglePlane *pPlane = &pPlanes[triId];
-                if (SphereCastVersusVsPoly(&sphA, &sphB, pTriangle, pPlane, pVertices))
+                // a triangle hit from behind (SphereCastVsEntity's double-sided test) is stored as 0xffff - its index,
+                // and tested from behind again
+                if (triId < COL_CACHE_TRI_FRONT_END)
                 {
-                    pWrite[(*pNumWrite)++].AddNewTri(triId);
+                    CColTriangle* pTriangle = &pTriangles[triId];
+                    CColTrianglePlane* pPlane = &pPlanes[triId];
+                    if (SphereCastVersusVsPoly(&sphA, &sphB, pTriangle, pPlane, pVertices))
+                    {
+                        pWrite[(*pNumWrite)++].AddNewTri(triId);
+                        pWrite[*pNumWrite].AddNewEnt(NULL);
+                    }
+                }
+                else
+                {
+                    triId = COL_CACHE_TRI_BACK - triId;
+                    CColTriangle* pTriangle = &pTriangles[triId];
+                    CColTrianglePlane* pPlane = &pPlanes[triId];
+                    if (SphereCastVersusVsPoly(&sphB, &sphA, pTriangle, pPlane, pVertices))
+                    {
+                        pWrite[(*pNumWrite)++].AddNewTri(COL_CACHE_TRI_BACK - triId);
+                        pWrite[*pNumWrite].AddNewEnt(NULL);
+                    }
+                }
+                break;
+            }
+            case COL_CACHE_TYPE_SPHERE:
+            {
+                uint16 sphId = pT->sphId;
+                CColSphere& colSphere = pColData->GetSphere(sphId);
+                if (SphereCastVsSphere(&sphA, &sphB, &colSphere))
+                {
+                    pWrite[(*pNumWrite)++].AddNewSph(sphId);
                     pWrite[*pNumWrite].AddNewEnt(NULL);
                 }
+                break;
             }
-            else
+            case COL_CACHE_TYPE_BOX:
             {
-                triId = COL_CACHE_TRI_BACK - triId;
-                CColTriangle *pTriangle = &pTriangles[triId];
-                CColTrianglePlane *pPlane = &pPlanes[triId];
-                if (SphereCastVersusVsPoly(&sphB, &sphA, pTriangle, pPlane, pVertices))
+                uint16 boxId = pT->boxId;
+                CColBox* pBox = &pColData->m_pBoxArray[boxId];
+                if (SphereCastVsBBox(&sphA, &sphB, pBox))
                 {
-                    pWrite[(*pNumWrite)++].AddNewTri(COL_CACHE_TRI_BACK - triId);
+                    pWrite[(*pNumWrite)++].AddNewBox(boxId);
                     pWrite[*pNumWrite].AddNewEnt(NULL);
                 }
+                break;
             }
-            break;
-        }
-        case COL_CACHE_TYPE_SPHERE:
-        {
-            uint16 sphId = pT->sphId;
-            CColSphere &colSphere = pColData->GetSphere(sphId);
-            if (SphereCastVsSphere(&sphA, &sphB, &colSphere))
-            {
-                pWrite[(*pNumWrite)++].AddNewSph(sphId);
-                pWrite[*pNumWrite].AddNewEnt(NULL);
-            }
-            break;
-        }
-        case COL_CACHE_TYPE_BOX:
-        {
-            uint16 boxId = pT->boxId;
-            CColBox *pBox = &pColData->m_pBoxArray[boxId];
-            if (SphereCastVsBBox(&sphA, &sphB, pBox))
-            {
-                pWrite[(*pNumWrite)++].AddNewBox(boxId);
-                pWrite[*pNumWrite].AddNewEnt(NULL);
-            }
-            break;
-        }
         }
     }
 

@@ -1,15 +1,15 @@
 #include "PedModelInfo.h"
+
 #include "../Animation/AnimManagerData.h"
 #include "../Core/Game.h"
 #include "../Core/General.h"
 #include "../Core/SurfaceTable.h"
 #include "../Renderer/HierarchyIds.h"
-#include "../RwStuff/handy.h"
-#include <rphanim.h>
-
 #include "../RwStuff/NodeNamePlugin.h"
-
 #include "../RwStuff/VisibilityPlugins.h"
+#include "../RwStuff/handy.h"
+
+#include <rphanim.h>
 
 RwObjectNameIdAssocation CPedModelInfo::m_pPedIds[] = {
     {"Smid", PED_TORSO, 0},
@@ -49,79 +49,75 @@ void CPedModelInfo::DeleteRwObject()
     m_pHitColModel = NULL;
 }
 
-RpAtomic *GetAtomicListCB(RpAtomic *pAtomic, void *pData)
+RpAtomic* GetAtomicListCB(RpAtomic* pAtomic, void* pData)
 {
-    **(RpAtomic ***)pData = pAtomic;
-    (*(RpAtomic ***)pData)++;
+    **(RpAtomic***)pData = pAtomic;
+    (*(RpAtomic***)pData)++;
     return pAtomic;
 }
 
-RpAtomic *AttachAtomicsFromListCB(RpAtomic *pAtomic, void *pData)
+RpAtomic* AttachAtomicsFromListCB(RpAtomic* pAtomic, void* pData)
 {
-    RwFrame *pFrame = RpAtomicGetFrame(pAtomic);
-    RpAtomic *pLowAtomic = **(RpAtomic ***)pData;
-    RpClump *pClump = RpAtomicGetClump(pAtomic);
-    RpClump *pOldClump = RpAtomicGetClump(pLowAtomic);
+    RwFrame* pFrame = RpAtomicGetFrame(pAtomic);
+    RpAtomic* pLowAtomic = **(RpAtomic***)pData;
+    RpClump* pClump = RpAtomicGetClump(pAtomic);
+    RpClump* pOldClump = RpAtomicGetClump(pLowAtomic);
 
     RpAtomicSetFrame(pLowAtomic, pFrame);
     RpClumpRemoveAtomic(pOldClump, pLowAtomic);
     RpClumpAddAtomic(pClump, pLowAtomic);
 
-    (*(RpAtomic ***)pData)++;
+    (*(RpAtomic***)pData)++;
 
     return pAtomic;
 }
 
-RpAtomic *CountAtomicsCB(RpAtomic *pAtomic, void *pData)
+RpAtomic* CountAtomicsCB(RpAtomic* pAtomic, void* pData)
 {
-    (*(int32 *)pData)++;
+    (*(int32*)pData)++;
     return pAtomic;
 }
 
-RwFrame *FindPedFrameFromNameCB(RwFrame *pFrame, void *pData)
+RwFrame* FindPedFrameFromNameCB(RwFrame* pFrame, void* pData)
 {
-    if (CGeneral::faststricmp(((RwObjectNameAssoc *)pData)->pName + 1, GetFrameNodeName(pFrame) + 1) == 0)
+    if (CGeneral::faststricmp(((RwObjectNameAssoc*)pData)->pName + 1, GetFrameNodeName(pFrame) + 1) == 0)
     {
-        ((RwObjectNameAssoc *)pData)->pObject = (RwObject *)pFrame;
+        ((RwObjectNameAssoc*)pData)->pObject = (RwObject*)pFrame;
         return NULL;
     }
 
     RwFrameForAllChildren(pFrame, FindPedFrameFromNameCB, pData);
     // the rows can't tell `!= NULL` from a bare pointer test here (sel2)
-    if (((RwObjectNameAssoc *)pData)->pObject != NULL)
+    if (((RwObjectNameAssoc*)pData)->pObject != NULL)
         return NULL;
     return pFrame;
 }
 
-void CPedModelInfo::AddXtraAtomics(RpClump *pClump)
-{
-}
+void CPedModelInfo::AddXtraAtomics(RpClump* pClump) {}
 
-void CPedModelInfo::SetFaceTexture(RwTexture *pTexture)
-{
-}
+void CPedModelInfo::SetFaceTexture(RwTexture* pTexture) {}
 
-RwObject *FindHeadRadiusCB(RwObject *object, void *data)
+RwObject* FindHeadRadiusCB(RwObject* object, void* data)
 {
-    float *pFloat = (float *)data;
+    float* pFloat = (float*)data;
 
-    *pFloat = RpAtomicGetBoundingSphere((RpAtomic *)object)->radius;
+    *pFloat = RpAtomicGetBoundingSphere((RpAtomic*)object)->radius;
 
     return NULL;
 }
 
-void CPedModelInfo::CreateHitColModelSkinned(RpClump *pClump)
+void CPedModelInfo::CreateHitColModelSkinned(RpClump* pClump)
 {
-    RpHAnimHierarchy *pHierarchy = GetAnimHierarchyFromSkinClump(pClump);
-    RwMatrix *pMatrix;
-    CColModel *pColModel = new CColModel;
-    CColSphere *pColSpheres;
+    RpHAnimHierarchy* pHierarchy = GetAnimHierarchyFromSkinClump(pClump);
+    RwMatrix* pMatrix;
+    CColModel* pColModel = new CColModel;
+    CColSphere* pColSpheres;
     CVector zero;
     CVector posn;
-    int32 nBone = -1;  // unused
+    int32 nBone = -1; // unused
 
-    RwMatrix *pInvertMatrix = CGame::m_pWorkingMatrix1;
-    RwMatrix *pResultantMatrix = CGame::m_pWorkingMatrix2;
+    RwMatrix* pInvertMatrix = CGame::m_pWorkingMatrix1;
+    RwMatrix* pResultantMatrix = CGame::m_pWorkingMatrix2;
 
     pColModel->AllocateData(NUM_PED_COL_SPHERES, 0, 0, 0, 0, false);
 
@@ -157,7 +153,7 @@ void CPedModelInfo::CreateHitColModelSkinned(RpClump *pClump)
     m_pHitColModel = pColModel;
 }
 
-CColModel *CPedModelInfo::AnimatePedColModelSkinned(RpClump *pClump)
+CColModel* CPedModelInfo::AnimatePedColModelSkinned(RpClump* pClump)
 {
     if (m_pHitColModel == NULL)
     {
@@ -165,15 +161,15 @@ CColModel *CPedModelInfo::AnimatePedColModelSkinned(RpClump *pClump)
         return m_pHitColModel;
     }
 
-    CCollisionData *pHitColData = m_pHitColModel->GetCollisionData();
-    RpHAnimHierarchy *pHierarchy = GetAnimHierarchyFromSkinClump(pClump);
-    RwMatrix *pMatrix;
+    CCollisionData* pHitColData = m_pHitColModel->GetCollisionData();
+    RpHAnimHierarchy* pHierarchy = GetAnimHierarchyFromSkinClump(pClump);
+    RwMatrix* pMatrix;
     CVector zero(0.0f, 0.0f, 0.0f);
     CVector posn;
     int32 nBone = -1;
 
-    RwMatrix *pInvertMatrix = CGame::m_pWorkingMatrix1;
-    RwMatrix *pResultantMatrix = CGame::m_pWorkingMatrix2;
+    RwMatrix* pInvertMatrix = CGame::m_pWorkingMatrix1;
+    RwMatrix* pResultantMatrix = CGame::m_pWorkingMatrix2;
 
     RwMatrixInvert(pInvertMatrix, RwFrameGetMatrix(RpClumpGetFrame(pClump)));
 
@@ -203,23 +199,22 @@ CColModel *CPedModelInfo::AnimatePedColModelSkinned(RpClump *pClump)
     RwV3dTransformPoints(&posn, &posn, 1, pResultantMatrix);
 
     m_pHitColModel->GetBoundSphere().Set(PED_HIT_COL_BOUND_RADIUS, posn);
-    m_pHitColModel->GetBoundBox().Set(
-        posn - CVector(PED_ANIM_HIT_COL_HALF_SIZE, PED_ANIM_HIT_COL_HALF_SIZE, PED_ANIM_HIT_COL_HALF_SIZE),
-        posn + CVector(PED_ANIM_HIT_COL_HALF_SIZE, PED_ANIM_HIT_COL_HALF_SIZE, PED_ANIM_HIT_COL_HALF_SIZE));
+    m_pHitColModel->GetBoundBox().Set(posn - CVector(PED_ANIM_HIT_COL_HALF_SIZE, PED_ANIM_HIT_COL_HALF_SIZE, PED_ANIM_HIT_COL_HALF_SIZE),
+                                      posn + CVector(PED_ANIM_HIT_COL_HALF_SIZE, PED_ANIM_HIT_COL_HALF_SIZE, PED_ANIM_HIT_COL_HALF_SIZE));
 
     return m_pHitColModel;
 }
 
-CColModel *CPedModelInfo::AnimatePedColModelSkinnedWorld(RpClump *pClump)
+CColModel* CPedModelInfo::AnimatePedColModelSkinnedWorld(RpClump* pClump)
 {
     if (m_pHitColModel == NULL)
     {
         CreateHitColModelSkinned(pClump);
     }
 
-    CCollisionData *pHitColData = m_pHitColModel->GetCollisionData();
-    RpHAnimHierarchy *pHierarchy = GetAnimHierarchyFromSkinClump(pClump);
-    RwMatrix *pMatrix;
+    CCollisionData* pHitColData = m_pHitColModel->GetCollisionData();
+    RpHAnimHierarchy* pHierarchy = GetAnimHierarchyFromSkinClump(pClump);
+    RwMatrix* pMatrix;
     CVector zero(0.0f, 0.0f, 0.0f);
     CVector posn;
     int32 nBone = -1;
@@ -244,9 +239,8 @@ CColModel *CPedModelInfo::AnimatePedColModelSkinnedWorld(RpClump *pClump)
     RwV3dTransformPoints(&posn, &posn, 1, pMatrix);
 
     m_pHitColModel->GetBoundSphere().Set(PED_HIT_COL_BOUND_RADIUS, posn);
-    m_pHitColModel->GetBoundBox().Set(
-        posn - CVector(PED_ANIM_HIT_COL_HALF_SIZE, PED_ANIM_HIT_COL_HALF_SIZE, PED_ANIM_HIT_COL_HALF_SIZE),
-        posn + CVector(PED_ANIM_HIT_COL_HALF_SIZE, PED_ANIM_HIT_COL_HALF_SIZE, PED_ANIM_HIT_COL_HALF_SIZE));
+    m_pHitColModel->GetBoundBox().Set(posn - CVector(PED_ANIM_HIT_COL_HALF_SIZE, PED_ANIM_HIT_COL_HALF_SIZE, PED_ANIM_HIT_COL_HALF_SIZE),
+                                      posn + CVector(PED_ANIM_HIT_COL_HALF_SIZE, PED_ANIM_HIT_COL_HALF_SIZE, PED_ANIM_HIT_COL_HALF_SIZE));
 
     return m_pHitColModel;
 }
@@ -264,14 +258,14 @@ void CPedModelInfo::IncrementVoice()
         m_NextVoice = m_FirstVoice;
 }
 
-void CPedModelInfo::SetClump(RpClump *pClump)
+void CPedModelInfo::SetClump(RpClump* pClump)
 {
     CClumpModelInfo::SetClump(pClump);
     SetFrameIds(m_pPedIds);
     if (m_pHitColModel == NULL)
         CreateHitColModelSkinned(pClump);
 
-    RpClumpForAllAtomics((RpClump *)m_pRwObject, SetAtomicRendererCB, (void *)CVisibilityPlugins::RenderPedCB);
+    RpClumpForAllAtomics((RpClump*)m_pRwObject, SetAtomicRendererCB, (void*)CVisibilityPlugins::RenderPedCB);
 
-    RpHAnimHierarchy *pHierarchy = GETANIMHIERARCHYFROMCLUMP(pClump);
+    RpHAnimHierarchy* pHierarchy = GETANIMHIERARCHYFROMCLUMP(pClump);
 }

@@ -1,8 +1,6 @@
 #include "PopCycle.h"
-#include "PlayerPed.h"
-#include "population.h"
+
 #include "../Control/gamelogic.h"
-#include "../Scripts/ScriptState.h"
 #include "../Core/Clock.h"
 #include "../Core/General.h"
 #include "../Core/Timer.h"
@@ -13,9 +11,11 @@
 #include "../ModelInfo/PedModelInfo.h"
 #include "../Pipes/CustomBuildingRenderer.h"
 #include "../Renderer/Streaming.h"
-#include "../Vehicles/Vehicle.h"
 #include "../Renderer/weather.h"
-
+#include "../Scripts/ScriptState.h"
+#include "../Vehicles/Vehicle.h"
+#include "PlayerPed.h"
+#include "population.h"
 
 uint8 CPopCycle::m_nMaxNumPeds[POPCYCLE_TIMESLOTS][POPCYCLE_TIMESOFWEEK][POPCYCLE_ZONETYPES];
 uint8 CPopCycle::m_nMaxNumCars[POPCYCLE_TIMESLOTS][POPCYCLE_TIMESOFWEEK][POPCYCLE_ZONETYPES];
@@ -26,8 +26,8 @@ uint8 CPopCycle::m_nPercTypeGroup[POPCYCLE_TIMESLOTS][POPCYCLE_TIMESOFWEEK][POPC
 Int32 CPopCycle::m_nCurrentTimeIndex;
 Int32 CPopCycle::m_nCurrentTimeOfWeek;
 Int32 CPopCycle::m_nCurrentZoneType;
-CZoneInfo *CPopCycle::m_pCurrZoneInfo;
-CZone *CPopCycle::m_pCurrZone;
+CZoneInfo* CPopCycle::m_pCurrZoneInfo;
+CZone* CPopCycle::m_pCurrZone;
 float CPopCycle::m_fPercDealers;
 float CPopCycle::m_fPercCops;
 float CPopCycle::m_fPercOther;
@@ -56,33 +56,33 @@ void CPopCycle::Update()
 {
     switch (CClock::CurrentDay)
     {
-    case 0:
-    case 7:
-        m_nCurrentTimeOfWeek = POPCYCLE_WEEKEND;
-        break;
-    case 1:
-        if (CClock::GetGameClockHours() < 20)
+        case 0:
+        case 7:
             m_nCurrentTimeOfWeek = POPCYCLE_WEEKEND;
-        else
+            break;
+        case 1:
+            if (CClock::GetGameClockHours() < 20)
+                m_nCurrentTimeOfWeek = POPCYCLE_WEEKEND;
+            else
+                m_nCurrentTimeOfWeek = POPCYCLE_WEEKDAY;
+            break;
+        case 2:
+        case 3:
+        case 4:
+        case 5:
             m_nCurrentTimeOfWeek = POPCYCLE_WEEKDAY;
-        break;
-    case 2:
-    case 3:
-    case 4:
-    case 5:
-        m_nCurrentTimeOfWeek = POPCYCLE_WEEKDAY;
-        break;
-    case 6:
-        if (CClock::GetGameClockHours() >= 20)
-            m_nCurrentTimeOfWeek = POPCYCLE_WEEKEND;
-        else
-            m_nCurrentTimeOfWeek = POPCYCLE_WEEKDAY;
-        break;
+            break;
+        case 6:
+            if (CClock::GetGameClockHours() >= 20)
+                m_nCurrentTimeOfWeek = POPCYCLE_WEEKEND;
+            else
+                m_nCurrentTimeOfWeek = POPCYCLE_WEEKDAY;
+            break;
     }
 
     m_nCurrentTimeIndex = CClock::GetGameClockHours() / 2;
 
-    CPlayerInfo *pPlayer;
+    CPlayerInfo* pPlayer;
     CVector PlayerPos = FindPlayerCentreOfWorld(CWorld::PlayerInFocus);
 
     if (PlayerPos.z < WORLD_INTERIOR_MIN_Z || m_pCurrZoneInfo == NULL)
@@ -94,9 +94,7 @@ void CPopCycle::Update()
     UpdatePercentages();
 }
 
-void CPopCycle::Display()
-{
-}
+void CPopCycle::Display() {}
 
 void CPopCycle::UpdatePercentages()
 {
@@ -105,18 +103,18 @@ void CPopCycle::UpdatePercentages()
 
     switch (m_pCurrZoneInfo->ZonePopulationType)
     {
-    case POPCYCLE_ZONE_RESIDENTIAL_RICH:
-    case POPCYCLE_ZONE_SHOPPING_POSH:
-    case POPCYCLE_ZONE_AIRPORT:
-        m_fPercCops = CMaths::Max(m_fPercCops, 0.1f);
-        break;
-    case POPCYCLE_ZONE_RESIDENTIAL_AVERAGE:
-        m_fPercCops = CMaths::Max(m_fPercCops, 0.05f);
-        break;
-    case POPCYCLE_ZONE_BEACH:
-    case POPCYCLE_ZONE_GOLF_CLUB:
-        m_fPercCops = 0.0f;
-        break;
+        case POPCYCLE_ZONE_RESIDENTIAL_RICH:
+        case POPCYCLE_ZONE_SHOPPING_POSH:
+        case POPCYCLE_ZONE_AIRPORT:
+            m_fPercCops = CMaths::Max(m_fPercCops, 0.1f);
+            break;
+        case POPCYCLE_ZONE_RESIDENTIAL_AVERAGE:
+            m_fPercCops = CMaths::Max(m_fPercCops, 0.05f);
+            break;
+        case POPCYCLE_ZONE_BEACH:
+        case POPCYCLE_ZONE_GOLF_CLUB:
+            m_fPercCops = 0.0f;
+            break;
     }
 
     float TotalPercSoFar = m_fPercCops + m_fPercDealers;
@@ -160,12 +158,9 @@ Int32 CPopCycle::PickPedMIToStreamInForCurrentZone()
         Int32 Random = CGeneral::GetRandomNumberInRange(0, 100);
         Int32 TypeGroup = 0;
 
-        while (
-            Random >=
-            m_nPercTypeGroup[m_nCurrentTimeIndex][m_nCurrentTimeOfWeek][m_pCurrZoneInfo->ZonePopulationType][TypeGroup])
+        while (Random >= m_nPercTypeGroup[m_nCurrentTimeIndex][m_nCurrentTimeOfWeek][m_pCurrZoneInfo->ZonePopulationType][TypeGroup])
         {
-            Random -= m_nPercTypeGroup[m_nCurrentTimeIndex][m_nCurrentTimeOfWeek][m_pCurrZoneInfo->ZonePopulationType]
-                                      [TypeGroup];
+            Random -= m_nPercTypeGroup[m_nCurrentTimeIndex][m_nCurrentTimeOfWeek][m_pCurrZoneInfo->ZonePopulationType][TypeGroup];
             TypeGroup++;
         }
 
@@ -173,10 +168,8 @@ Int32 CPopCycle::PickPedMIToStreamInForCurrentZone()
         while ((!bHappy) && Tries < CPopulation::GetNumPedsInGroup(TypeGroup, CPopulation::CurrentWorldZone))
         {
             CStreaming::ms_NextPedToLoadFromGroup[TypeGroup] =
-                (CStreaming::ms_NextPedToLoadFromGroup[TypeGroup] + 1) %
-                CPopulation::GetNumPedsInGroup(TypeGroup, CPopulation::CurrentWorldZone);
-            MI = CPopulation::GetPedGroupPed(TypeGroup, CStreaming::ms_NextPedToLoadFromGroup[TypeGroup],
-                                             CPopulation::CurrentWorldZone);
+                (CStreaming::ms_NextPedToLoadFromGroup[TypeGroup] + 1) % CPopulation::GetNumPedsInGroup(TypeGroup, CPopulation::CurrentWorldZone);
+            MI = CPopulation::GetPedGroupPed(TypeGroup, CStreaming::ms_NextPedToLoadFromGroup[TypeGroup], CPopulation::CurrentWorldZone);
 
             bHappy = true;
             for (i = 0; i < 8; i++)
@@ -185,7 +178,7 @@ Int32 CPopCycle::PickPedMIToStreamInForCurrentZone()
                     bHappy = false;
             }
 
-            Int32 PedRace = ((CPedModelInfo *)CModelInfo::GetModelInfo(MI))->GetRace();
+            Int32 PedRace = ((CPedModelInfo*)CModelInfo::GetModelInfo(MI))->GetRace();
             if (PedRace != 0 && !(m_pCurrZoneInfo->ZonePopulationRace & (1 << (PedRace - 1))))
                 bHappy = false;
 
@@ -201,18 +194,16 @@ Int32 CPopCycle::PickPedMIToStreamInForCurrentZone()
 
 bool CPopCycle::IsPedAppropriateForCurrentZone(Int32 PedMI)
 {
-    Int32 PedRace = ((CPedModelInfo *)CModelInfo::GetModelInfo(PedMI))->GetRace();
+    Int32 PedRace = ((CPedModelInfo*)CModelInfo::GetModelInfo(PedMI))->GetRace();
 
     if (PedRace != 0 && !(m_pCurrZoneInfo->ZonePopulationRace & (1 << (PedRace - 1))))
         return false;
 
     for (Int32 TypeGroup = 0; TypeGroup < POPCYCLE_TYPEGROUPS; TypeGroup++)
     {
-        if (m_nPercTypeGroup[m_nCurrentTimeIndex][m_nCurrentTimeOfWeek][m_pCurrZoneInfo->ZonePopulationType]
-                            [TypeGroup] > 0)
+        if (m_nPercTypeGroup[m_nCurrentTimeIndex][m_nCurrentTimeOfWeek][m_pCurrZoneInfo->ZonePopulationType][TypeGroup] > 0)
         {
-            for (Int32 PedInGroup = 0;
-                 PedInGroup < CPopulation::GetNumPedsInGroup(TypeGroup, CPopulation::CurrentWorldZone); PedInGroup++)
+            for (Int32 PedInGroup = 0; PedInGroup < CPopulation::GetNumPedsInGroup(TypeGroup, CPopulation::CurrentWorldZone); PedInGroup++)
             {
                 if (PedMI == CPopulation::GetPedGroupPed(TypeGroup, PedInGroup, CPopulation::CurrentWorldZone))
                     return true;
@@ -264,7 +255,6 @@ Int32 CPopCycle::GetCurrentPercOther_Peds()
     const float fMinWeatherMultiplier = 0.2f;
     float fWeatherMultiplier = 1.0f - (1.0f - fMinWeatherMultiplier) * CMaths::Sqrt(CWeather::Rain);
 
-
     Result = Result * fWeatherMultiplier;
 
     return Result;
@@ -280,11 +270,9 @@ Int32 CPopCycle::PickARandomGroupOfOtherPeds()
     Int32 Random = CGeneral::GetRandomNumberInRange(0, 100);
     Int32 Group = 0;
 
-    while (m_nPercTypeGroup[m_nCurrentTimeIndex][m_nCurrentTimeOfWeek][m_pCurrZoneInfo->ZonePopulationType][Group] <
-           Random)
+    while (m_nPercTypeGroup[m_nCurrentTimeIndex][m_nCurrentTimeOfWeek][m_pCurrZoneInfo->ZonePopulationType][Group] < Random)
     {
-        Random -=
-            m_nPercTypeGroup[m_nCurrentTimeIndex][m_nCurrentTimeOfWeek][m_pCurrZoneInfo->ZonePopulationType][Group];
+        Random -= m_nPercTypeGroup[m_nCurrentTimeIndex][m_nCurrentTimeOfWeek][m_pCurrZoneInfo->ZonePopulationType][Group];
         Group++;
     }
 
@@ -296,7 +284,7 @@ bool CPopCycle::PedIsAcceptableInCurrentZone(Int32 MI)
     if (!m_pCurrZoneInfo)
         return false;
 
-    Int32 PedRace = ((CPedModelInfo *)CModelInfo::GetModelInfo(MI))->GetRace();
+    Int32 PedRace = ((CPedModelInfo*)CModelInfo::GetModelInfo(MI))->GetRace();
 
     if (PedRace != 0 && !(m_pCurrZoneInfo->ZonePopulationRace & (1 << (PedRace - 1))))
         return false;

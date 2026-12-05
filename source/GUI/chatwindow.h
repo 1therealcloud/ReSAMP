@@ -1,6 +1,7 @@
 #pragma once
 
 #include <windows.h>
+
 #include <time.h>
 
 class CFonts;
@@ -41,25 +42,37 @@ public:
     bool m_bTimestamps;
     BOOL m_bDoesLogExist;
     char m_szLogPath[MAX_PATH];
-    CDXUTDialog *m_pGameUi;
-    CDXUTScrollBar *m_pScrollbar;
+    CDXUTDialog* m_pGameUi;
+    CDXUTScrollBar* m_pScrollbar;
     DWORD m_textColor, m_infoColor, m_debugColor;
     long m_nWindowBottom;
     ChatEntry m_entry[MAX_MESSAGES];
-    CFonts *m_pFontRenderer;
+    CFonts* m_pFontRenderer;
     long m_nCharHeight, m_nTimestampWidth;
 
-    CChatWindow(CFonts *fonts, const char *logPath);
+    CChatWindow(CFonts* fonts, const char* logPath);
     ~CChatWindow();
 
-    int GetMode() { return m_nMode; }
+    int GetMode()
+    {
+        return m_nMode;
+    }
     void SwitchMode();
     void RecalcFontSize();
-    void SetTimestamps(BYTE enabled) { m_bTimestamps = enabled != 0; }
-    BYTE GetTimestamps() { return m_bTimestamps; }
-    LONG GetChatWindowBottom() { return m_nWindowBottom; }
+    void SetTimestamps(BYTE enabled)
+    {
+        m_bTimestamps = enabled != 0;
+    }
+    BYTE GetTimestamps()
+    {
+        return m_bTimestamps;
+    }
+    LONG GetChatWindowBottom()
+    {
+        return m_nWindowBottom;
+    }
 
-    void ResetDialogControls(CDXUTDialog *dialog);
+    void ResetDialogControls(CDXUTDialog* dialog);
     void UpdateScrollbar();
     void SetPageSize(int size);
     void PageUp();
@@ -67,20 +80,23 @@ public:
     void ScrollToBottom();
     void Scroll(int delta);
 
-    void FilterOutInvalidChars(char *text);
+    void FilterOutInvalidChars(char* text);
     void PushBack();
-    void Log(int type, const char *text, const char *prefix);
-    void AddEntry(int type, const char *text, const char *prefix, DWORD color, DWORD prefixColor);
+    void Log(int type, const char* text, const char* prefix);
+    void AddEntry(int type, const char* text, const char* prefix, DWORD color, DWORD prefixColor);
 
     // samp api used by the netcode
-    void AddChatMessage(const char *prefix, DWORD prefixColor, const char *text);
+    void AddChatMessage(const char* prefix, DWORD prefixColor, const char* text);
     // color is rgba as sent by the server
-    void AddClientMessage(DWORD color, const char *text);
-    void AddMessage(DWORD color, const char *text) { AddClientMessage(color, text); }
-    void AddInfoMessage(const char *format, ...);
-    void AddDebugMessage(const char *format, ...);
+    void AddClientMessage(DWORD color, const char* text);
+    void AddMessage(DWORD color, const char* text)
+    {
+        AddClientMessage(color, text);
+    }
+    void AddInfoMessage(const char* format, ...);
+    void AddDebugMessage(const char* format, ...);
 
-    void RenderEntry(const char *text, RECT rect, DWORD color);
+    void RenderEntry(const char* text, RECT rect, DWORD color);
     void Render();
     void Draw();
 };
@@ -88,6 +104,6 @@ public:
 // the reconstruction's class name
 typedef CChatWindow CChat;
 
-int ChatPrepareMessage(char *text, int maximumLength);
+int ChatPrepareMessage(char* text, int maximumLength);
 
-extern CChatWindow *pChatWindow;
+extern CChatWindow* pChatWindow;

@@ -1,7 +1,8 @@
 // the D3D9 texture and index buffer pools
+#include "TexturePool.h"
+
 #include <d3d9.h>
 #include <rwcore.h>
-#include "TexturePool.h"
 // rwcore.h only declares it if d3d9.h came first
 extern "C" LPDIRECT3DDEVICE9 _RwD3DDevice;
 
@@ -20,24 +21,36 @@ public:
     RwInt32 m_nCapacity;
     RwInt32 m_nNumAdded;
     RwInt32 m_nCount;
-    IDirect3DTexture9 **m_apTextures;
+    IDirect3DTexture9** m_apTextures;
 
     D3DTexturePool() {}
-    D3DFORMAT GetFormat() { return m_format; }
-    float GetSize() { return m_nSize; }
-    RwInt32 GetLevels() { return m_nLevels; }
-    RwInt32 GetCapacity() { return m_nCapacity; }
+    D3DFORMAT GetFormat()
+    {
+        return m_format;
+    }
+    float GetSize()
+    {
+        return m_nSize;
+    }
+    RwInt32 GetLevels()
+    {
+        return m_nLevels;
+    }
+    RwInt32 GetCapacity()
+    {
+        return m_nCapacity;
+    }
     void Init(D3DFORMAT format, RwInt32 size, RwInt32 levels, RwInt32 capacity);
     void Clear();
     void Destroy();
-    IDirect3DTexture9 *Pop();
+    IDirect3DTexture9* Pop();
 
-    IDirect3DTexture9 *Find(D3DFORMAT format, RwUInt32 width, RwUInt32 height, RwInt32 levels);
-    bool Add(IDirect3DTexture9 *pTexture);
+    IDirect3DTexture9* Find(D3DFORMAT format, RwUInt32 width, RwUInt32 height, RwInt32 levels);
+    bool Add(IDirect3DTexture9* pTexture);
 
     void Resize(RwInt32 capacity);
     RwInt32 GetMemoryUsed();
-    bool AddAgain(IDirect3DTexture9 *pTexture);
+    bool AddAgain(IDirect3DTexture9* pTexture);
 };
 
 class D3DIndexBufferPool
@@ -48,21 +61,24 @@ public:
     RwInt32 m_nCapacity;
     RwInt32 m_nNumAdded;
     RwInt32 m_nCount;
-    IDirect3DIndexBuffer9 **m_apBuffers;
+    IDirect3DIndexBuffer9** m_apBuffers;
 
     D3DIndexBufferPool() {}
-    RwInt32 GetCapacity() { return m_nCapacity; }
+    RwInt32 GetCapacity()
+    {
+        return m_nCapacity;
+    }
     void Init(D3DFORMAT format, RwInt32 size, RwInt32 capacity);
     void Clear();
     void Destroy();
-    IDirect3DIndexBuffer9 *Pop();
+    IDirect3DIndexBuffer9* Pop();
 
-    IDirect3DIndexBuffer9 *Find(RwInt32 numIndices);
-    bool Add(IDirect3DIndexBuffer9 *pBuffer);
+    IDirect3DIndexBuffer9* Find(RwInt32 numIndices);
+    bool Add(IDirect3DIndexBuffer9* pBuffer);
 
     void Resize(RwInt32 capacity);
     RwInt32 GetMemoryUsed();
-    bool AddAgain(IDirect3DIndexBuffer9 *pBuffer);
+    bool AddAgain(IDirect3DIndexBuffer9* pBuffer);
 };
 
 /* Nothing uses this one */
@@ -71,7 +87,7 @@ class IntStack
 public:
     RwInt32 m_nCapacity;
     RwInt32 m_nCount;
-    RwInt32 *m_pData;
+    RwInt32* m_pData;
 
     void Init(RwInt32 capacity);
     void Destroy();
@@ -94,7 +110,7 @@ inline void D3DTexturePool::Init(D3DFORMAT format, RwInt32 size, RwInt32 levels,
     m_format = format;
     m_nSize = size;
     m_nLevels = levels;
-    m_apTextures = new IDirect3DTexture9 *[capacity];
+    m_apTextures = new IDirect3DTexture9*[capacity];
     m_nCapacity = capacity;
     m_nCount = 0;
     m_nNumAdded = 0;
@@ -121,7 +137,7 @@ inline void D3DTexturePool::Destroy()
     }
 }
 
-inline IDirect3DTexture9 *D3DTexturePool::Pop()
+inline IDirect3DTexture9* D3DTexturePool::Pop()
 {
     if (m_nCount != 0)
     {
@@ -131,13 +147,13 @@ inline IDirect3DTexture9 *D3DTexturePool::Pop()
     return NULL;
 }
 
-IDirect3DTexture9 *D3DTexturePool::Find(D3DFORMAT format, RwUInt32 width, RwUInt32 height, RwInt32 levels)
+IDirect3DTexture9* D3DTexturePool::Find(D3DFORMAT format, RwUInt32 width, RwUInt32 height, RwInt32 levels)
 {
     D3DSURFACE_DESC desc;
 
     for (RwInt32 i = m_nCount; i != 0;)
     {
-        IDirect3DTexture9 *pTexture = m_apTextures[--i];
+        IDirect3DTexture9* pTexture = m_apTextures[--i];
 
         if ((pTexture->GetLevelCount() == 1) == levels)
         {
@@ -154,7 +170,7 @@ IDirect3DTexture9 *D3DTexturePool::Find(D3DFORMAT format, RwUInt32 width, RwUInt
     return NULL;
 }
 
-inline bool D3DTexturePool::Add(IDirect3DTexture9 *pTexture)
+inline bool D3DTexturePool::Add(IDirect3DTexture9* pTexture)
 {
     m_nNumAdded++;
     if (m_nCount < m_nCapacity)
@@ -169,7 +185,7 @@ void D3DTexturePool::Resize(RwInt32 capacity)
 {
     if (capacity != m_nCapacity)
     {
-        IDirect3DTexture9 **apTextures = new IDirect3DTexture9 *[capacity];
+        IDirect3DTexture9** apTextures = new IDirect3DTexture9*[capacity];
 
         for (RwInt32 i = 0; i < m_nCount && i < capacity; i++)
             apTextures[i] = m_apTextures[i];
@@ -216,7 +232,7 @@ inline void D3DIndexBufferPool::Init(D3DFORMAT format, RwInt32 size, RwInt32 cap
 {
     m_format = format;
     m_nSize = size;
-    m_apBuffers = new IDirect3DIndexBuffer9 *[capacity];
+    m_apBuffers = new IDirect3DIndexBuffer9*[capacity];
     m_nCapacity = capacity;
     m_nCount = 0;
     m_nNumAdded = 0;
@@ -243,7 +259,7 @@ inline void D3DIndexBufferPool::Destroy()
     }
 }
 
-inline IDirect3DIndexBuffer9 *D3DIndexBufferPool::Pop()
+inline IDirect3DIndexBuffer9* D3DIndexBufferPool::Pop()
 {
     if (m_nCount != 0)
     {
@@ -253,7 +269,7 @@ inline IDirect3DIndexBuffer9 *D3DIndexBufferPool::Pop()
     return NULL;
 }
 
-IDirect3DIndexBuffer9 *D3DIndexBufferPool::Find(RwInt32 numIndices)
+IDirect3DIndexBuffer9* D3DIndexBufferPool::Find(RwInt32 numIndices)
 {
     D3DINDEXBUFFER_DESC desc;
     RwInt32 best = -1;
@@ -274,7 +290,7 @@ IDirect3DIndexBuffer9 *D3DIndexBufferPool::Find(RwInt32 numIndices)
 
     if (best != -1)
     {
-        IDirect3DIndexBuffer9 *pBuffer = m_apBuffers[best];
+        IDirect3DIndexBuffer9* pBuffer = m_apBuffers[best];
         m_nCount--;
         if (m_nCount > 0 && m_nCount != best)
             m_apBuffers[best] = m_apBuffers[m_nCount];
@@ -283,7 +299,7 @@ IDirect3DIndexBuffer9 *D3DIndexBufferPool::Find(RwInt32 numIndices)
     return NULL;
 }
 
-inline bool D3DIndexBufferPool::Add(IDirect3DIndexBuffer9 *pBuffer)
+inline bool D3DIndexBufferPool::Add(IDirect3DIndexBuffer9* pBuffer)
 {
     m_nNumAdded++;
     if (m_nCount < m_nCapacity)
@@ -298,7 +314,7 @@ void D3DIndexBufferPool::Resize(RwInt32 capacity)
 {
     if (capacity != m_nCapacity)
     {
-        IDirect3DIndexBuffer9 **apBuffers = new IDirect3DIndexBuffer9 *[capacity];
+        IDirect3DIndexBuffer9** apBuffers = new IDirect3DIndexBuffer9*[capacity];
 
         for (RwInt32 i = 0; i < m_nCount && i < capacity; i++)
             apBuffers[i] = m_apBuffers[i];
@@ -352,9 +368,7 @@ void IntStack::Destroy()
     m_nCount = 0;
 }
 
-void IntStack::Nothing(RwInt32 value)
-{
-}
+void IntStack::Nothing(RwInt32 value) {}
 
 RwInt32 IntStack::Pop()
 {
@@ -367,7 +381,7 @@ void IntStack::Resize(RwInt32 capacity)
 {
     if (capacity != m_nCapacity)
     {
-        RwInt32 *pData = new RwInt32[capacity];
+        RwInt32* pData = new RwInt32[capacity];
 
         for (RwInt32 i = 0; i < m_nCount && i < capacity; i++)
             pData[i] = m_pData[i];
@@ -377,11 +391,10 @@ void IntStack::Resize(RwInt32 capacity)
     }
 }
 
-extern "C" HRESULT gtaD3D9CreateTexture(RwInt32 width, RwInt32 height, RwInt32 levels, D3DFORMAT format,
-                                        IDirect3DTexture9 **texture)
+extern "C" HRESULT gtaD3D9CreateTexture(RwInt32 width, RwInt32 height, RwInt32 levels, D3DFORMAT format, IDirect3DTexture9** texture)
 {
-    D3DTexturePool *pPool = NULL;
-    IDirect3DTexture9 *pTexture;
+    D3DTexturePool* pPool = NULL;
+    IDirect3DTexture9* pTexture;
 
     if (levels > 1)
         levels = 0;
@@ -390,8 +403,7 @@ extern "C" HRESULT gtaD3D9CreateTexture(RwInt32 width, RwInt32 height, RwInt32 l
     {
         for (RwInt32 i = 1; i < gNumTexturePools; i++)
         {
-            if (gTexturePools[i].GetSize() == width && levels == gTexturePools[i].GetLevels() &&
-                format == gTexturePools[i].GetFormat())
+            if (gTexturePools[i].GetSize() == width && levels == gTexturePools[i].GetLevels() && format == gTexturePools[i].GetFormat())
             {
                 pPool = &gTexturePools[i];
                 break;
@@ -419,7 +431,7 @@ void D3DPoolsReleaseTextures(RwInt32 count)
 
     while (count != 0 && numEmpty < gNumTexturePools)
     {
-        IDirect3DTexture9 *pTexture = gTexturePools[gTexturePoolToEmpty].Pop();
+        IDirect3DTexture9* pTexture = gTexturePools[gTexturePoolToEmpty].Pop();
 
         if (pTexture)
         {
@@ -439,7 +451,7 @@ RwInt32 GetTexturePoolsMemoryUsed()
 
     if (gNumTexturePools != 0)
     {
-        D3DTexturePool *pPool = &gTexturePools[gNumTexturePools];
+        D3DTexturePool* pPool = &gTexturePools[gNumTexturePools];
         RwInt32 i = gNumTexturePools;
 
         do
@@ -447,16 +459,17 @@ RwInt32 GetTexturePoolsMemoryUsed()
             pPool--;
             total += pPool->GetMemoryUsed();
             i--;
-        } while (i != 0);
+        }
+        while (i != 0);
     }
     return total;
 }
 
-extern "C" HRESULT gtaD3D9IndexBufferCreate(RwUInt32 numIndices, D3DFORMAT format, IDirect3DIndexBuffer9 **indexBuffer)
+extern "C" HRESULT gtaD3D9IndexBufferCreate(RwUInt32 numIndices, D3DFORMAT format, IDirect3DIndexBuffer9** indexBuffer)
 {
     RwInt32 poolIndex = ((RwInt32)numIndices - 1) / 100;
     RwInt32 size = (poolIndex + 1) * 100;
-    IDirect3DIndexBuffer9 *pBuffer;
+    IDirect3DIndexBuffer9* pBuffer;
 
     if (poolIndex < 16)
     {
@@ -477,8 +490,7 @@ extern "C" HRESULT gtaD3D9IndexBufferCreate(RwUInt32 numIndices, D3DFORMAT forma
             return D3D_OK;
     }
 
-    return _RwD3DDevice->CreateIndexBuffer(size * 2, D3DUSAGE_WRITEONLY, D3DFMT_INDEX16, D3DPOOL_MANAGED, indexBuffer,
-                                           NULL);
+    return _RwD3DDevice->CreateIndexBuffer(size * 2, D3DUSAGE_WRITEONLY, D3DFMT_INDEX16, D3DPOOL_MANAGED, indexBuffer, NULL);
 }
 
 /* Releases up to count index buffers from the pools, the large one first */
@@ -489,7 +501,7 @@ void D3DPoolsReleaseIndexBuffers(RwInt32 count)
 
     while (count != 0)
     {
-        IDirect3DIndexBuffer9 *pBuffer = gLargeIndexBufferPool.Pop();
+        IDirect3DIndexBuffer9* pBuffer = gLargeIndexBufferPool.Pop();
 
         if (!pBuffer)
             break;
@@ -499,7 +511,7 @@ void D3DPoolsReleaseIndexBuffers(RwInt32 count)
 
     while (count != 0 && numEmpty < 16)
     {
-        IDirect3DIndexBuffer9 *pBuffer = gIndexBufferPools[gIndexBufferPoolToEmpty].Pop();
+        IDirect3DIndexBuffer9* pBuffer = gIndexBufferPools[gIndexBufferPoolToEmpty].Pop();
 
         if (pBuffer)
         {
@@ -566,14 +578,14 @@ void D3DPoolsSetEnabled(RwInt32 enabled)
 }
 
 /* Add again after a resize, counting the texture once */
-bool D3DTexturePool::AddAgain(IDirect3DTexture9 *pTexture)
+bool D3DTexturePool::AddAgain(IDirect3DTexture9* pTexture)
 {
     m_nNumAdded--;
     return Add(pTexture);
 }
 
 /* Add again after a resize, counting the buffer once */
-bool D3DIndexBufferPool::AddAgain(IDirect3DIndexBuffer9 *pBuffer)
+bool D3DIndexBufferPool::AddAgain(IDirect3DIndexBuffer9* pBuffer)
 {
     m_nNumAdded--;
     return Add(pBuffer);
@@ -587,7 +599,7 @@ void IntStack::Push(RwInt32 value)
 }
 
 /* Gives a texture back to the pools, or releases it */
-extern "C" void gtaD3D9TextureDestroy(IDirect3DTexture9 *pTexture)
+extern "C" void gtaD3D9TextureDestroy(IDirect3DTexture9* pTexture)
 {
     RwInt32 levels = 1;
 
@@ -603,7 +615,7 @@ extern "C" void gtaD3D9TextureDestroy(IDirect3DTexture9 *pTexture)
         {
             for (RwInt32 i = 1; i < gNumTexturePools; i++)
             {
-                D3DTexturePool &pool = gTexturePools[i];
+                D3DTexturePool& pool = gTexturePools[i];
 
                 if (pool.GetSize() == desc.Width && desc.Format == pool.GetFormat() && levels == pool.GetLevels())
                 {
@@ -631,7 +643,7 @@ extern "C" void gtaD3D9TextureDestroy(IDirect3DTexture9 *pTexture)
         }
         else if (desc.Width <= 256 && desc.Height <= 256)
         {
-            D3DTexturePool &pool = gTexturePools[0];
+            D3DTexturePool& pool = gTexturePools[0];
 
             if (!pool.Add(pTexture))
             {
@@ -646,7 +658,7 @@ extern "C" void gtaD3D9TextureDestroy(IDirect3DTexture9 *pTexture)
 }
 
 /* Gives an index buffer back to the pools, or releases it */
-extern "C" void gtaD3D9IndexBufferDestroy(IDirect3DIndexBuffer9 *pBuffer)
+extern "C" void gtaD3D9IndexBufferDestroy(IDirect3DIndexBuffer9* pBuffer)
 {
     if (gbD3DPoolsEnabled)
     {
@@ -657,7 +669,7 @@ extern "C" void gtaD3D9IndexBufferDestroy(IDirect3DIndexBuffer9 *pBuffer)
         poolIndex = (desc.Size / 2 - 1) / 100;
         if (poolIndex < 16)
         {
-            D3DIndexBufferPool &pool = gIndexBufferPools[poolIndex];
+            D3DIndexBufferPool& pool = gIndexBufferPools[poolIndex];
 
             if (!pool.Add(pBuffer))
             {
@@ -677,7 +689,7 @@ extern "C" void gtaD3D9IndexBufferDestroy(IDirect3DIndexBuffer9 *pBuffer)
 }
 
 /* Nothing calls it */
-RwInt32 D3DPoolsReturn5000()  // nothing calls it
+RwInt32 D3DPoolsReturn5000() // nothing calls it
 {
     return 5000;
 }

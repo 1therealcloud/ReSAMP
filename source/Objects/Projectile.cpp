@@ -21,6 +21,4 @@ CProjectile::CProjectile(int32 nModelIndex)
     ObjectCreatedBy = GAME_OBJECT;
 }
 
-CProjectile::~CProjectile()
-{
-}
+CProjectile::~CProjectile() {}

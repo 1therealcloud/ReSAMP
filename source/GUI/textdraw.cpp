@@ -1,19 +1,20 @@
 #include "textdraw.h"
-#include "model_preview.h"
+
+#include "../ModelInfo/BaseModelInfo.h"
+#include "../ModelInfo/ModelInfo.h"
 #include "../Renderer/font.h"
 #include "../Renderer/sprite2d.h"
-#include "../ModelInfo/ModelInfo.h"
-#include "../ModelInfo/BaseModelInfo.h"
 #include "../RwStuff/TxdStore.h"
 #include "../Text/messages.h"
 #include "../skeleton/skeleton.h"
+#include "model_preview.h"
 
-#include <sys/stat.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <sys/stat.h>
 
-RwTexture *g_textDrawTextures[MAX_TEXT_DRAW_TEXTURES];
+RwTexture* g_textDrawTextures[MAX_TEXT_DRAW_TEXTURES];
 DWORD g_textDrawTextureUsed[MAX_TEXT_DRAW_TEXTURES];
 
 static const float g_textDrawHalf = 0.5f;
@@ -30,13 +31,13 @@ static CRGBA TextDrawColor(DWORD color)
     return rgba;
 }
 
-static BOOL GameFileExists(const char *path)
+static BOOL GameFileExists(const char* path)
 {
     struct _stat state;
     return _stat(path, &state) == 0;
 }
 
-static BOOL GameLoadTextureDictionary(const char *name, const char *filename, BYTE fromSamp)
+static BOOL GameLoadTextureDictionary(const char* name, const char* filename, BYTE fromSamp)
 {
     char directory[65], path[129];
     if (fromSamp)
@@ -57,7 +58,7 @@ static BOOL GameLoadTextureDictionary(const char *name, const char *filename, BY
     return FALSE;
 }
 
-static RwTexture *GameLoadDictionaryTexture(const char *dictionary, const char *name)
+static RwTexture* GameLoadDictionaryTexture(const char* dictionary, const char* name)
 {
     int index = CTxdStore::FindTxdSlot(dictionary);
     if (index == -1)
@@ -66,8 +67,8 @@ static RwTexture *GameLoadDictionaryTexture(const char *dictionary, const char *
     CTxdStore::SetCurrentTxd(index);
     // a one-pointer sprite on the stack, its texture is handed out
     CSprite2d sprite;
-    sprite.SetTexture((char *)name);
-    RwTexture *texture = sprite.mpTexture;
+    sprite.SetTexture((char*)name);
+    RwTexture* texture = sprite.mpTexture;
     sprite.mpTexture = nullptr;
     CTxdStore::PopCurrentTxd();
     return texture;
@@ -95,18 +96,18 @@ void GameReleaseTextDrawTexture(int slot)
     }
 }
 
-void GameDestroyTextDrawTexture(RwTexture *texture)
+void GameDestroyTextDrawTexture(RwTexture* texture)
 {
     CSprite2d sprite;
     sprite.mpTexture = texture;
     sprite.Delete();
 }
 
-static void GameDrawTextDrawTexture(RwTexture *texture, const CRect &rect, DWORD color)
+static void GameDrawTextDrawTexture(RwTexture* texture, const CRect& rect, DWORD color)
 {
     if (texture)
     {
-        RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, (void *)rwFILTERLINEAR);
+        RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, (void*)rwFILTERLINEAR);
         CSprite2d sprite;
         sprite.mpTexture = texture;
         sprite.Draw(rect, TextDrawColor(color));
@@ -122,7 +123,7 @@ BOOL GameInitializeTextDrawTextures()
     return TRUE;
 }
 
-CTextDraw::CTextDraw(const TextDrawTransmit *info, const char *text)
+CTextDraw::CTextDraw(const TextDrawTransmit* info, const char* text)
 {
     memset(&data.format, 0, sizeof(data.format));
     data.format.letterWidth = info->letterWidth;
@@ -175,9 +176,9 @@ CTextDraw::~CTextDraw()
     GameReleaseTextDrawTexture(data.format.textureSlot);
 }
 
-void CTextDraw::SetText(const char *text)
+void CTextDraw::SetText(const char* text)
 {
-    char *state = data.text;
+    char* state = data.text;
     // cleared before the input length is read
     memset(state, 0, 800);
     if (strlen(text) >= 800)
@@ -185,7 +186,7 @@ void CTextDraw::SetText(const char *text)
     strncpy_s(state, 801, text, 800);
     state[800] = 0;
     data.hasKeyCodes = 0;
-    char *p = state;
+    char* p = state;
     bool inside = false, valid = true;
     int length = 0;
     for (; *p; ++p)
@@ -229,8 +230,8 @@ void CTextDraw::SetText(const char *text)
 void CTextDraw::LoadTexture()
 {
     char dictionary[65] = {0}, texture[65] = {0}, selected[65] = {0};
-    const char *text = data.text;
-    const char *colon = strchr(text, ':');
+    const char* text = data.text;
+    const char* colon = strchr(text, ':');
     if (!colon || strlen(text) >= 64 || strchr(text, '\\') || strchr(text, '/'))
         return;
     if (colon - text >= (int)sizeof(dictionary))
@@ -293,7 +294,7 @@ void CTextDraw::DrawTexture()
     const float bottom = (float)(((double)data.format.y + data.format.lineHeight) * scaleY);
     const DWORD color = highlighted ? data.hoverColor : data.format.letterColor;
     GameDrawTextDrawTexture(g_textDrawTextures[data.format.textureSlot], CRect(left, top, right, bottom), color);
-    RECT &selection = data.selectableRect;
+    RECT& selection = data.selectableRect;
     const LONG selectionLeft = (LONG)(__int64)left;
     selection.left = selectionLeft;
     selection.right = (LONG)(__int64)((double)scaleX * data.format.lineWidth + selectionLeft);
@@ -305,10 +306,10 @@ void CTextDraw::DrawTexture()
 
 void CTextDraw::DrawText()
 {
-    char *text = data.text;
+    char* text = data.text;
     if (!text[0])
         return;
-    char *buffer = data.processedText;
+    char* buffer = data.processedText;
     strcpy_s(buffer, sizeof(data.processedText), text);
     const float screenW = (float)RsGlobal.screenWidth, screenH = (float)RsGlobal.screenHeight;
     const float hudX = gfHudScaleX, hudY = gfHudScaleY;
@@ -339,7 +340,7 @@ void CTextDraw::DrawText()
     CFont::PrintString(posX, posY, buffer);
     CFont::SetEdge(0);
 
-    RECT &selection = data.selectableRect;
+    RECT& selection = data.selectableRect;
     if (data.format.alignRight)
     {
         selection.left = (LONG)(__int64)(posX - ((double)wrapX - posX));
@@ -366,7 +367,7 @@ static bool IsPedModel(int model)
 {
     if (model < 0 || model > 30000 || model >= NUM_MODEL_INFOS)
         return false;
-    CBaseModelInfo *info = CModelInfo::GetModelInfo(model);
+    CBaseModelInfo* info = CModelInfo::GetModelInfo(model);
     return info && info->GetModelType() == MI_TYPE_PED;
 }
 
@@ -379,27 +380,25 @@ void CTextDraw::PrepareModelPreview()
 {
     if (data.format.style != 5 || data.format.textureSlot != -1)
         return;
-    short *model = &data.format.model;
+    short* model = &data.format.model;
 #pragma todo("custom models: unknown custom ped models fall back to 0, unloadable custom objects to 18631")
-    RwTexture *created;
+    RwTexture* created;
     if (IsPedModel(*model))
     {
         if (!HasModelInfo(*model))
             *model = 0;
-        created = g_modelPreview->RenderPed(*model, data.format.backgroundColor, (CVector *)data.format.rotation,
-                                            data.format.zoom);
+        created = g_modelPreview->RenderPed(*model, data.format.backgroundColor, (CVector*)data.format.rotation, data.format.zoom);
     }
     else if (*model >= 400 && *model <= 611)
     {
-        created = g_modelPreview->RenderVehicle(*model, data.format.backgroundColor, (CVector *)data.format.rotation,
-                                                data.format.zoom, data.format.vehicleColor1, data.format.vehicleColor2);
+        created = g_modelPreview->RenderVehicle(*model, data.format.backgroundColor, (CVector*)data.format.rotation, data.format.zoom, data.format.vehicleColor1,
+                                                data.format.vehicleColor2);
     }
     else if ((*model > 320 && *model <= 373) || *model >= 615)
     {
         if (!HasModelInfo(*model))
             *model = 18631;
-        created = g_modelPreview->RenderObject(*model, data.format.backgroundColor, (CVector *)data.format.rotation,
-                                               data.format.zoom);
+        created = g_modelPreview->RenderObject(*model, data.format.backgroundColor, (CVector*)data.format.rotation, data.format.zoom);
     }
     else
     {
@@ -408,8 +407,7 @@ void CTextDraw::PrepareModelPreview()
         // negative ids are custom objects
         if (!HasModelInfo(*model))
             *model = 18631;
-        created = g_modelPreview->RenderObject(*model, data.format.backgroundColor, (CVector *)data.format.rotation,
-                                               data.format.zoom);
+        created = g_modelPreview->RenderObject(*model, data.format.backgroundColor, (CVector*)data.format.rotation, data.format.zoom);
     }
     if (created)
     {

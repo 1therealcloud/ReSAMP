@@ -18,13 +18,13 @@ void D3DPoolsReleaseIndexBuffers(RwInt32 count);
 // as rwcore.h has its D3D9 part
 #ifdef _D3D9_H_
 #ifdef __cplusplus
-extern "C" {
+extern "C"
+{
 #endif
-HRESULT gtaD3D9CreateTexture(RwInt32 width, RwInt32 height, RwInt32 levels, D3DFORMAT format,
-                             IDirect3DTexture9 **texture);
-HRESULT gtaD3D9IndexBufferCreate(RwUInt32 numIndices, D3DFORMAT format, IDirect3DIndexBuffer9 **indexBuffer);
-void gtaD3D9TextureDestroy(IDirect3DTexture9 *pTexture);
-void gtaD3D9IndexBufferDestroy(IDirect3DIndexBuffer9 *pBuffer);
+    HRESULT gtaD3D9CreateTexture(RwInt32 width, RwInt32 height, RwInt32 levels, D3DFORMAT format, IDirect3DTexture9** texture);
+    HRESULT gtaD3D9IndexBufferCreate(RwUInt32 numIndices, D3DFORMAT format, IDirect3DIndexBuffer9** indexBuffer);
+    void gtaD3D9TextureDestroy(IDirect3DTexture9* pTexture);
+    void gtaD3D9IndexBufferDestroy(IDirect3DIndexBuffer9* pBuffer);
 #ifdef __cplusplus
 }
 #endif

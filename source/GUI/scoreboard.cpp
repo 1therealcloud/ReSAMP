@@ -1,4 +1,5 @@
 #include "scoreboard.h"
+
 #include "DXUT/dxutgui.h"
 #include "DXUT/fontrender.h"
 #include "gui.h"
@@ -8,18 +9,16 @@
 #include <stdlib.h>
 #include <string.h>
 
-CScoreBoard *pScoreBoard;
+CScoreBoard* pScoreBoard;
 
-static void SwapRows(ScoreboardRow *first, ScoreboardRow *second)
+static void SwapRows(ScoreboardRow* first, ScoreboardRow* second)
 {
     ScoreboardRow temporary = *first;
     *first = *second;
     *second = temporary;
 }
 
-CScoreBoard::CScoreBoard()
-    : m_bToggle(FALSE), m_nPlayerCount(0), m_pDialog(nullptr), m_pList(nullptr), m_nSortMode(0),
-      m_pClickProc(nullptr), m_pUpdateProc(nullptr)
+CScoreBoard::CScoreBoard() : m_bToggle(FALSE), m_nPlayerCount(0), m_pDialog(nullptr), m_pList(nullptr), m_nSortMode(0), m_pClickProc(nullptr), m_pUpdateProc(nullptr)
 {
     // samp picks the size once, from the resolution at startup
     if (GuiScreenWidth() <= 800)
@@ -39,11 +38,9 @@ CScoreBoard::CScoreBoard()
     Recalc();
 }
 
-CScoreBoard::~CScoreBoard()
-{
-}
+CScoreBoard::~CScoreBoard() {}
 
-void CScoreBoard::ResetDialogControls(CDXUTDialog *dialog)
+void CScoreBoard::ResetDialogControls(CDXUTDialog* dialog)
 {
     m_pDialog = dialog;
     if (!dialog)
@@ -71,7 +68,7 @@ void CScoreBoard::Recalc()
     m_fY = GuiScreenHeight() * 0.5f - m_fHeight * 0.5f;
 }
 
-void CScoreBoard::GetRect(RECT *rect)
+void CScoreBoard::GetRect(RECT* rect)
 {
     rect->left = (int)m_fX;
     rect->right = rect->left + (int)m_fWidth;
@@ -120,7 +117,7 @@ void CScoreBoard::SendNotification()
 {
     if (!m_bToggle || !m_pDialog)
         return;
-    DXUTListBoxItemDL *item = m_pList->GetItem(m_pList->GetSelectedIndex(-1));
+    DXUTListBoxItemDL* item = m_pList->GetItem(m_pList->GetSelectedIndex(-1));
     if (item && m_pClickProc)
         m_pClickProc((WORD)atoi(item->text), 0);
     Close(true);
@@ -128,16 +125,16 @@ void CScoreBoard::SendNotification()
 
 void CScoreBoard::UpdateList()
 {
-    CPlayerPool *players = pNetGame ? pNetGame->GetPlayerPool() : nullptr;
+    CPlayerPool* players = pNetGame ? pNetGame->GetPlayerPool() : nullptr;
     if (!players || !m_pDialog)
         return;
     int selected = m_pList->GetSelectedIndex(-1);
-    CDXUTScrollBar *scroll = &m_pList->scrollBar;
+    CDXUTScrollBar* scroll = &m_pList->scrollBar;
     int position = scroll->GetTrackPos();
     m_pList->RemoveAllItems();
 
     // the local player first, then every connected human like samp's GetCount(FALSE)
-    ScoreboardRow *rows = (ScoreboardRow *)calloc(MAX_PLAYERS + 1, sizeof(ScoreboardRow));
+    ScoreboardRow* rows = (ScoreboardRow*)calloc(MAX_PLAYERS + 1, sizeof(ScoreboardRow));
     if (!rows)
         return;
     WORD localId = players->GetLocalPlayerID();
@@ -151,8 +148,8 @@ void CScoreBoard::UpdateList()
     {
         if (!players->GetSlotState((WORD)id) || id == localId || players->IsNPC((WORD)id))
             continue;
-        ScoreboardRow *row = &rows[count++];
-        CRemotePlayer *remote = players->GetAt((WORD)id);
+        ScoreboardRow* row = &rows[count++];
+        CRemotePlayer* remote = players->GetAt((WORD)id);
         row->ping = players->GetPlayerPing((WORD)id);
         strncpy_s(row->name, players->GetPlayerName((WORD)id), _TRUNCATE);
         row->score = players->GetPlayerScore((WORD)id);
@@ -177,9 +174,9 @@ void CScoreBoard::UpdateList()
     char text[256];
     for (int i = 0; i < count; i++)
     {
-        ScoreboardRow *row = rows + i;
+        ScoreboardRow* row = rows + i;
         sprintf_s(text, "%u", row->id);
-        m_pList->AddItem(text, (void *)(INT_PTR)row->id, row->color);
+        m_pList->AddItem(text, (void*)(INT_PTR)row->id, row->color);
         if (m_pList->GetItem(i) && row->name[0])
         {
             m_pList->SetSubItemText(i, 0, row->name);
@@ -207,7 +204,7 @@ void CScoreBoard::Draw()
 {
     if (!m_bToggle)
         return;
-    CPlayerPool *players = pNetGame ? pNetGame->GetPlayerPool() : nullptr;
+    CPlayerPool* players = pNetGame ? pNetGame->GetPlayerPool() : nullptr;
     int count = 0;
     if (players)
     {
@@ -234,8 +231,7 @@ void CScoreBoard::Draw()
     char counter[64];
     sprintf_s(counter, "Players: %d", count);
     RECT host = {(LONG)(m_fX + 5.0f), (LONG)(m_fY + 5.0f), (LONG)(m_fX + m_fWidth), (LONG)(m_fHeaderHeight + m_fY)};
-    pDefaultFont->DrawLittleText(pNetGame ? pNetGame->GetHostName() : "", host, DT_NOCLIP | DT_SINGLELINE, 0xffbebebe,
-                                 TRUE);
+    pDefaultFont->DrawLittleText(pNetGame ? pNetGame->GetHostName() : "", host, DT_NOCLIP | DT_SINGLELINE, 0xffbebebe, TRUE);
     FontSize size = pDefaultFont->GetLittleTextScreenSize("Players: 10000", 0);
     RECT total = {(LONG)((m_fWidth - size.cx) + m_fX), host.top, (LONG)(m_fX + m_fWidth), host.bottom};
     pDefaultFont->DrawLittleText(counter, total, DT_NOCLIP | DT_SINGLELINE, 0xffbebebe, TRUE);

@@ -1,8 +1,9 @@
 #include "gangzonepool.h"
-#include "nethooks.h"
+
+#include "../FrontEnd/Radar.h"
 #include "../Maths/Rect.h"
 #include "../Renderer/color.h"
-#include "../FrontEnd/Radar.h"
+#include "nethooks.h"
 
 #define GANG_ZONE_FLASH_TIME 500
 
@@ -28,7 +29,7 @@ void CGangZonePool::New(WORD wZone, float fMinX, float fMinY, float fMaxX, float
     if (m_bSlotState[wZone])
         Delete(wZone);
 
-    GANG_ZONE *pZone = new GANG_ZONE;
+    GANG_ZONE* pZone = new GANG_ZONE;
     pZone->fRect[0] = fMinX;
     pZone->fRect[1] = fMinY;
     pZone->fRect[2] = fMaxX;
@@ -72,7 +73,7 @@ void CGangZonePool::Draw(bool bFullMap)
     {
         if (!m_bSlotState[i])
             continue;
-        GANG_ZONE *pZone = m_pGangZone[i];
+        GANG_ZONE* pZone = m_pGangZone[i];
         DWORD c = pZone->bFlashing && bAlt ? pZone->dwAltColor : pZone->dwColor;
         // sa-mp hands over min x, max y, max x, min y as the rect's memory (left, top, right, bottom) and the
         // colour dword as the CRGBA's bytes, so red is the low byte

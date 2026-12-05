@@ -26,21 +26,21 @@ public:
         int type;
         int intValue;
         float floatValue;
-        char *stringValue;
+        char* stringValue;
     };
 
-    CConfig(const char *file);
+    CConfig(const char* file);
     ~CConfig();
 
-    int GetIndex(const char *name);
-    bool DoesExist(const char *name);
-    int GetIntValue(const char *name);
-    float GetFloatValue(const char *name);
-    const char *GetStringValue(const char *name);
+    int GetIndex(const char* name);
+    bool DoesExist(const char* name);
+    int GetIntValue(const char* name);
+    float GetFloatValue(const char* name);
+    const char* GetStringValue(const char* name);
 
-    BOOL Write(const char *name, int value, BOOL readOnly = FALSE);
-    BOOL Write(const char *name, const char *value, BOOL readOnly = FALSE);
-    BOOL Write(const char *name, float value, BOOL readOnly = FALSE);
+    BOOL Write(const char* name, int value, BOOL readOnly = FALSE);
+    BOOL Write(const char* name, const char* value, BOOL readOnly = FALSE);
+    BOOL Write(const char* name, float value, BOOL readOnly = FALSE);
 
     BOOL Save();
     BOOL Load();
@@ -53,16 +53,16 @@ private:
     bool m_loading, m_saveDeferred;
 
     void FindFirstFree();
-    int CreateEntry(const char *name);
-    int PrepareWrite(const char *name, BOOL readOnly);
-    static int GetType(const char *text);
-    void WriteRaw(const char *name, char *value);
+    int CreateEntry(const char* name);
+    int PrepareWrite(const char* name, BOOL readOnly);
+    static int GetType(const char* text);
+    void WriteRaw(const char* name, char* value);
 };
 
-extern CConfig *g_pConfig;
+extern CConfig* g_pConfig;
 
 // <user files>\SAMP, falls back to the working dir
-const char *ClientGetDataDirectory();
+const char* ClientGetDataDirectory();
 
 // creates the data dir and g_pConfig, copies the gui keys into g_guiSettings
 void ClientConfigInitialise();

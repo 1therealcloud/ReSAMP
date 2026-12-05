@@ -1,8 +1,5 @@
-#include "../Vehicles/VehicleAnimGroupData.h"
 #include "TaskCarUtils.h"
-#include "Task.h"
-#include "TaskTypes.h"
-#include "TaskCarAccessories.h"
+
 #include "../Animation/AnimBlendSequence.h"
 #include "../Animation/AnimManager.h"
 #include "../Animation/RpAnimBlend.h"
@@ -10,9 +7,9 @@
 #include "../Collision/ColModel.h"
 #include "../Collision/ColPoint.h"
 #include "../Collision/ColSphere.h"
-#include "../Scripts/ScriptState.h"
 #include "../Core/Camera.h"
 #include "../Core/General.h"
+#include "../Core/ModelIds.h"
 #include "../Core/Pad.h"
 #include "../Core/Timer.h"
 #include "../Core/World.h"
@@ -26,18 +23,22 @@
 #include "../Peds/PlayerPed.h"
 #include "../Renderer/HierarchyIds.h"
 #include "../Renderer/Streaming.h"
+#include "../Scripts/ScriptState.h"
 #include "../Vehicles/Automobile.h"
 #include "../Vehicles/Bike.h"
 #include "../Vehicles/Vehicle.h"
-#include "TaskCar.h"
+#include "../Vehicles/VehicleAnimGroupData.h"
 #include "../Vehicles/handlingMgr.h"
-#include "../Core/ModelIds.h"
+#include "Task.h"
+#include "TaskCar.h"
+#include "TaskCarAccessories.h"
+#include "TaskTypes.h"
 // for CTaskUtilityLineUpPedWithCar::ProcessPed's draft
+#include "../Collision/Collision.h"
 #include "../Peds/pedplacement.h"
+
 #include <rtquat.h>
 #include <rtslerp.h>
-
-#include "../Collision/Collision.h"
 
 const float CCarEnterExit::ms_fSmallTurnAmount = 0.01f;
 const float CCarEnterExit::ms_fMinSpeedPlayerCanStepOutCar = 0.24f;
@@ -55,139 +56,139 @@ CVector CCarEnterExit::ms_vecPedChairAnimOffset;
 
 // The door flags are CVehicle's m_nGettingInFlags/m_nGettingOutFlags bits, one per door: LF 1, LR 2, RF 4, RR 8. With
 // bSettingFlags, a bike's or tandem-seated vehicle's seat takes both its sides' bits (front 5, rear 10).
-int CCarEnterExit::ComputeDoorFlag(const CVehicle &vehicle, const int iDoor, const bool bSettingFlags)
+int CCarEnterExit::ComputeDoorFlag(const CVehicle& vehicle, const int iDoor, const bool bSettingFlags)
 {
     int iDoorFlag = 0;
     if (bSettingFlags && (vehicle.GetBaseVehicleType() == VEHICLE_TYPE_BIKE || vehicle.UsesTandemSeating()))
     {
         switch (iDoor)
         {
-        case CAR_DOOR_RF:
-            iDoorFlag = CAR_DOOR_FLAG_FRONT_SEAT;
-            break;
-        case CAR_DOOR_RR:
-            iDoorFlag = CAR_DOOR_FLAG_REAR_SEAT;
-            break;
-        case CAR_DOOR_LF:
-            iDoorFlag = CAR_DOOR_FLAG_FRONT_SEAT;
-            break;
-        case CAR_DOOR_LR:
-            iDoorFlag = CAR_DOOR_FLAG_REAR_SEAT;
-            break;
-        case CAR_WINDSCREEN:
-            iDoorFlag = CAR_DOOR_FLAG_FRONT_SEAT;
-            break;
+            case CAR_DOOR_RF:
+                iDoorFlag = CAR_DOOR_FLAG_FRONT_SEAT;
+                break;
+            case CAR_DOOR_RR:
+                iDoorFlag = CAR_DOOR_FLAG_REAR_SEAT;
+                break;
+            case CAR_DOOR_LF:
+                iDoorFlag = CAR_DOOR_FLAG_FRONT_SEAT;
+                break;
+            case CAR_DOOR_LR:
+                iDoorFlag = CAR_DOOR_FLAG_REAR_SEAT;
+                break;
+            case CAR_WINDSCREEN:
+                iDoorFlag = CAR_DOOR_FLAG_FRONT_SEAT;
+                break;
         }
     }
     else
     {
         switch (iDoor)
         {
-        case CAR_DOOR_LF:
-        case CAR_WINDSCREEN:
-            iDoorFlag = CAR_DOOR_FLAG_LF;
-            break;
-        case CAR_DOOR_LR:
-            iDoorFlag = CAR_DOOR_FLAG_LR;
-            break;
-        case CAR_DOOR_RF:
-            iDoorFlag = CAR_DOOR_FLAG_RF;
-            break;
-        case CAR_DOOR_RR:
-            iDoorFlag = CAR_DOOR_FLAG_RR;
-            break;
+            case CAR_DOOR_LF:
+            case CAR_WINDSCREEN:
+                iDoorFlag = CAR_DOOR_FLAG_LF;
+                break;
+            case CAR_DOOR_LR:
+                iDoorFlag = CAR_DOOR_FLAG_LR;
+                break;
+            case CAR_DOOR_RF:
+                iDoorFlag = CAR_DOOR_FLAG_RF;
+                break;
+            case CAR_DOOR_RR:
+                iDoorFlag = CAR_DOOR_FLAG_RR;
+                break;
         }
     }
     return iDoorFlag;
 }
 
-int CCarEnterExit::ComputeOppositeDoorFlag(const CVehicle &vehicle, const int iDoor, const bool bSettingFlags)
+int CCarEnterExit::ComputeOppositeDoorFlag(const CVehicle& vehicle, const int iDoor, const bool bSettingFlags)
 {
     int iDoorFlag = 0;
     if (bSettingFlags && (vehicle.GetBaseVehicleType() == VEHICLE_TYPE_BIKE || vehicle.UsesTandemSeating()))
     {
         switch (iDoor)
         {
-        case CAR_DOOR_RF:
-            iDoorFlag = CAR_DOOR_FLAG_FRONT_SEAT;
-            break;
-        case CAR_DOOR_RR:
-            iDoorFlag = CAR_DOOR_FLAG_REAR_SEAT;
-            break;
-        case CAR_DOOR_LF:
-            iDoorFlag = CAR_DOOR_FLAG_FRONT_SEAT;
-            break;
-        case CAR_DOOR_LR:
-            iDoorFlag = CAR_DOOR_FLAG_REAR_SEAT;
-            break;
-        case CAR_WINDSCREEN:
-            iDoorFlag = CAR_DOOR_FLAG_FRONT_SEAT;
-            break;
+            case CAR_DOOR_RF:
+                iDoorFlag = CAR_DOOR_FLAG_FRONT_SEAT;
+                break;
+            case CAR_DOOR_RR:
+                iDoorFlag = CAR_DOOR_FLAG_REAR_SEAT;
+                break;
+            case CAR_DOOR_LF:
+                iDoorFlag = CAR_DOOR_FLAG_FRONT_SEAT;
+                break;
+            case CAR_DOOR_LR:
+                iDoorFlag = CAR_DOOR_FLAG_REAR_SEAT;
+                break;
+            case CAR_WINDSCREEN:
+                iDoorFlag = CAR_DOOR_FLAG_FRONT_SEAT;
+                break;
         }
     }
     else
     {
         switch (iDoor)
         {
-        case CAR_DOOR_LF:
-        case CAR_WINDSCREEN:
-            iDoorFlag = CAR_DOOR_FLAG_RF;
-            break;
-        case CAR_DOOR_LR:
-            iDoorFlag = CAR_DOOR_FLAG_RR;
-            break;
-        case CAR_DOOR_RF:
-            iDoorFlag = CAR_DOOR_FLAG_LF;
-            break;
-        case CAR_DOOR_RR:
-            iDoorFlag = CAR_DOOR_FLAG_LR;
-            break;
+            case CAR_DOOR_LF:
+            case CAR_WINDSCREEN:
+                iDoorFlag = CAR_DOOR_FLAG_RF;
+                break;
+            case CAR_DOOR_LR:
+                iDoorFlag = CAR_DOOR_FLAG_RR;
+                break;
+            case CAR_DOOR_RF:
+                iDoorFlag = CAR_DOOR_FLAG_LF;
+                break;
+            case CAR_DOOR_RR:
+                iDoorFlag = CAR_DOOR_FLAG_LR;
+                break;
         }
     }
     return iDoorFlag;
 }
 
-bool CCarEnterExit::IsDriverDoorFlag(const CVehicle &vehicle, const uint8 flag, const bool bSettingFlags)
+bool CCarEnterExit::IsDriverDoorFlag(const CVehicle& vehicle, const uint8 flag, const bool bSettingFlags)
 {
     bool bIsDoor = false;
     if (bSettingFlags && (vehicle.GetBaseVehicleType() == VEHICLE_TYPE_BIKE || vehicle.UsesTandemSeating()))
     {
         switch (flag)
         {
-        case CAR_DOOR_FLAG_FRONT_SEAT:
-            bIsDoor = true;
-            break;
-        case CAR_DOOR_FLAG_REAR_SEAT:
-            bIsDoor = false;
-            break;
+            case CAR_DOOR_FLAG_FRONT_SEAT:
+                bIsDoor = true;
+                break;
+            case CAR_DOOR_FLAG_REAR_SEAT:
+                bIsDoor = false;
+                break;
         }
     }
     else
     {
         switch (flag)
         {
-        case CAR_DOOR_FLAG_LF:
-            bIsDoor = true;
-            break;
-        case CAR_DOOR_FLAG_LR:
-        case CAR_DOOR_FLAG_RF:
-        case CAR_DOOR_FLAG_RR:
-            bIsDoor = false;
-            break;
+            case CAR_DOOR_FLAG_LF:
+                bIsDoor = true;
+                break;
+            case CAR_DOOR_FLAG_LR:
+            case CAR_DOOR_FLAG_RF:
+            case CAR_DOOR_FLAG_RR:
+                bIsDoor = false;
+                break;
         }
     }
     return bIsDoor;
 }
 
-bool CCarEnterExit::IsRoomForPedToLeaveCar(const CVehicle &vehicle, const int iDoor, CVector *pvecCarJackOffset)
+bool CCarEnterExit::IsRoomForPedToLeaveCar(const CVehicle& vehicle, const int iDoor, CVector* pvecCarJackOffset)
 {
     CVector vecLocalSeatPosition, Seat, ExitPoint, ExtendedExitPoint, AnimExitPoint, vecAnimPos, Diff;
-    CVehicleModelInfo *pModelInfo = (CVehicleModelInfo *)CModelInfo::GetModelInfo(vehicle.GetModelIndex());
+    CVehicleModelInfo* pModelInfo = (CVehicleModelInfo*)CModelInfo::GetModelInfo(vehicle.GetModelIndex());
     CColPoint TestColPoint;
-    CEntity *TestEntity = NULL;
+    CEntity* TestEntity = NULL;
     TestColPoint.SetPosition(0.0f, 0.0f, 0.0f);
     float Length, ZCeiling, ZFloor;
-    bool bReturnValue = true;  // unused
+    bool bReturnValue = true; // unused
 
     if (vehicle.GetBaseVehicleType() == VEHICLE_TYPE_BIKE || vehicle.UsesTandemSeating())
     {
@@ -203,22 +204,22 @@ bool CCarEnterExit::IsRoomForPedToLeaveCar(const CVehicle &vehicle, const int iD
     {
         switch (iDoor)
         {
-        case CAR_DOOR_LF:
-            vecLocalSeatPosition = pModelInfo->GetFrontSeatPosn();
-            vecLocalSeatPosition.x = -vecLocalSeatPosition.x;
-            break;
-        case CAR_DOOR_RF:
-            vecLocalSeatPosition = pModelInfo->GetFrontSeatPosn();
-            break;
-        case CAR_DOOR_LR:
-            vecLocalSeatPosition = pModelInfo->GetBackSeatPosn();
-            vecLocalSeatPosition.x = -vecLocalSeatPosition.x;
-            break;
-        case CAR_DOOR_RR:
-            vecLocalSeatPosition = pModelInfo->GetBackSeatPosn();
-            break;
-        default:
-            return false;
+            case CAR_DOOR_LF:
+                vecLocalSeatPosition = pModelInfo->GetFrontSeatPosn();
+                vecLocalSeatPosition.x = -vecLocalSeatPosition.x;
+                break;
+            case CAR_DOOR_RF:
+                vecLocalSeatPosition = pModelInfo->GetFrontSeatPosn();
+                break;
+            case CAR_DOOR_LR:
+                vecLocalSeatPosition = pModelInfo->GetBackSeatPosn();
+                vecLocalSeatPosition.x = -vecLocalSeatPosition.x;
+                break;
+            case CAR_DOOR_RR:
+                vecLocalSeatPosition = pModelInfo->GetBackSeatPosn();
+                break;
+            default:
+                return false;
         }
     }
 
@@ -262,8 +263,7 @@ bool CCarEnterExit::IsRoomForPedToLeaveCar(const CVehicle &vehicle, const int iD
     bool bTestBuildings = true;
     if (vehicle.GetBaseVehicleType() == VEHICLE_TYPE_TRAIN)
         bTestBuildings = false;
-    CEntity *pHitEntity = CWorld::TestSphereAgainstWorld(ExitPoint, CAR_EXIT_TEST_RADIUS, (CEntity *)&vehicle,
-                                                         bTestBuildings, true, false, true, false, false);
+    CEntity* pHitEntity = CWorld::TestSphereAgainstWorld(ExitPoint, CAR_EXIT_TEST_RADIUS, (CEntity*)&vehicle, bTestBuildings, true, false, true, false, false);
     if (pHitEntity && !(pHitEntity->GetModelIndex() == MODEL_TUGSTAIR && vehicle.GetModelIndex() == MODEL_AT400))
     {
         if (pHitEntity != vehicle.m_pAttachToEntity)
@@ -271,21 +271,19 @@ bool CCarEnterExit::IsRoomForPedToLeaveCar(const CVehicle &vehicle, const int iD
     }
 
     // the result is kept in bHit and tested after the col point's z is read
-    bool bHit = CWorld::ProcessVerticalLine(ExitPoint, CAR_EXIT_TEST_HEIGHT, TestColPoint, TestEntity, true, false,
-                                            false, true, false, false, NULL);
+    bool bHit = CWorld::ProcessVerticalLine(ExitPoint, CAR_EXIT_TEST_HEIGHT, TestColPoint, TestEntity, true, false, false, true, false, false, NULL);
     ZCeiling = TestColPoint.GetPosition().z;
     if (bHit && ZCeiling > ExitPoint.z && ExitPoint.z + CAR_EXIT_MIN_HEADROOM > ZCeiling)
         return false;
 
-    if (vehicle.GetBaseVehicleType() == VEHICLE_TYPE_BOAT || vehicle.GetModelIndex() == MODEL_SKIMMER ||
-        vehicle.GetModelIndex() == MODEL_VORTEX || vehicle.GetModelIndex() == MODEL_SEASPAR || vehicle.GetModelIndex() == MODEL_LEVIATHN)
+    if (vehicle.GetBaseVehicleType() == VEHICLE_TYPE_BOAT || vehicle.GetModelIndex() == MODEL_SKIMMER || vehicle.GetModelIndex() == MODEL_VORTEX ||
+        vehicle.GetModelIndex() == MODEL_SEASPAR || vehicle.GetModelIndex() == MODEL_LEVIATHN)
     {
         ZFloor = ZCeiling - 1.0f;
     }
     else
     {
-        bHit = CWorld::ProcessVerticalLine(ExitPoint, -CAR_EXIT_TEST_HEIGHT, TestColPoint, TestEntity, true, false, false, true, false,
-                                           false, NULL);
+        bHit = CWorld::ProcessVerticalLine(ExitPoint, -CAR_EXIT_TEST_HEIGHT, TestColPoint, TestEntity, true, false, false, true, false, false, NULL);
         ZFloor = TestColPoint.GetPosition().z;
         if (!bHit)
             return false;
@@ -297,24 +295,23 @@ bool CCarEnterExit::IsRoomForPedToLeaveCar(const CVehicle &vehicle, const int iD
         return true;
 }
 
-CVector CCarEnterExit::GetPositionToOpenCarDoor(const CVehicle &vehicle, const int iDoor)
+CVector CCarEnterExit::GetPositionToOpenCarDoor(const CVehicle& vehicle, const int iDoor)
 {
     CVector vecLocalSeatPosition;
     CVector vecAnimationOffset;
     CVector vecPositionToRunAnim;
     CVector vecPositionOfCar;
     float fWideVehicleXBlendOffset = 0.0f;
-    bool bRearDoor = false;  // unused
-    CVehicle *pVehicle = (CVehicle *)&vehicle;
+    bool bRearDoor = false; // unused
+    CVehicle* pVehicle = (CVehicle*)&vehicle;
 
-    CVehicleModelInfo *pModelInfo = (CVehicleModelInfo *)CModelInfo::GetModelInfo(vehicle.GetModelIndex());
+    CVehicleModelInfo* pModelInfo = (CVehicleModelInfo*)CModelInfo::GetModelInfo(vehicle.GetModelIndex());
 
     if ((vehicle.GetBaseVehicleType() == VEHICLE_TYPE_BIKE || vehicle.UsesTandemSeating()))
     {
         if (iDoor == CAR_WINDSCREEN)
         {
-            vecAnimationOffset = CVehicleAnimGroupData::ComputeAnimDoorOffsets(
-                vehicle.pHandling->AnimGroup, CVehicleAnimGroup::ANIM_OFFSET_GET_IN_WINDOW);
+            vecAnimationOffset = CVehicleAnimGroupData::ComputeAnimDoorOffsets(vehicle.pHandling->AnimGroup, CVehicleAnimGroup::ANIM_OFFSET_GET_IN_WINDOW);
             vecAnimationOffset.x = -vecAnimationOffset.x;
             vecAnimationOffset.z = -vecAnimationOffset.z;
             vecLocalSeatPosition = pModelInfo->GetFrontSeatPosn();
@@ -323,8 +320,7 @@ CVector CCarEnterExit::GetPositionToOpenCarDoor(const CVehicle &vehicle, const i
         }
         else
         {
-            vecAnimationOffset = CVehicleAnimGroupData::ComputeAnimDoorOffsets(
-                vehicle.pHandling->AnimGroup, CVehicleAnimGroup::ANIM_OFFSET_GET_IN_FRONT_DOOR);
+            vecAnimationOffset = CVehicleAnimGroupData::ComputeAnimDoorOffsets(vehicle.pHandling->AnimGroup, CVehicleAnimGroup::ANIM_OFFSET_GET_IN_FRONT_DOOR);
             if (iDoor == CAR_DOOR_LR || iDoor == CAR_DOOR_RR)
                 vecLocalSeatPosition = pModelInfo->GetBackSeatPosn();
             else
@@ -334,8 +330,7 @@ CVector CCarEnterExit::GetPositionToOpenCarDoor(const CVehicle &vehicle, const i
             {
                 if (iDoor == CAR_DOOR_RR || iDoor == CAR_DOOR_RF)
                     vecAnimationOffset.x *= -1.0f;
-                ((CBike *)pVehicle)
-                    ->GetCorrectedWorldDoorPosition(vecPositionToRunAnim, vecAnimationOffset, vecLocalSeatPosition);
+                ((CBike*)pVehicle)->GetCorrectedWorldDoorPosition(vecPositionToRunAnim, vecAnimationOffset, vecLocalSeatPosition);
             }
             else
             {
@@ -371,34 +366,33 @@ CVector CCarEnterExit::GetPositionToOpenCarDoor(const CVehicle &vehicle, const i
 
         switch (iDoor)
         {
-        case CAR_DOOR_LF:
-            vecLocalSeatPosition = pModelInfo->GetFrontSeatPosn();
-            vecLocalSeatPosition.x = -(vecLocalSeatPosition.x + fWideVehicleXBlendOffset);
-            break;
-        case CAR_DOOR_RF:
-            vecLocalSeatPosition = pModelInfo->GetFrontSeatPosn();
-            vecLocalSeatPosition.x += fWideVehicleXBlendOffset;
-            vecAnimationOffset.x = -vecAnimationOffset.x;
-            break;
-        case CAR_DOOR_LR:
-            vecLocalSeatPosition = pModelInfo->GetBackSeatPosn();
-            vecLocalSeatPosition.x = -(vecLocalSeatPosition.x + fWideVehicleXBlendOffset);
-            break;
-        case CAR_DOOR_RR:
-            vecLocalSeatPosition = pModelInfo->GetBackSeatPosn();
-            vecLocalSeatPosition.x += fWideVehicleXBlendOffset;
-            vecAnimationOffset.x = -vecAnimationOffset.x;
-            break;
-        default:
-            vecLocalSeatPosition = pModelInfo->GetFrontSeatPosn();
-            vecAnimationOffset = CVector(0.0f, 0.0f, 0.0f);
-            break;
+            case CAR_DOOR_LF:
+                vecLocalSeatPosition = pModelInfo->GetFrontSeatPosn();
+                vecLocalSeatPosition.x = -(vecLocalSeatPosition.x + fWideVehicleXBlendOffset);
+                break;
+            case CAR_DOOR_RF:
+                vecLocalSeatPosition = pModelInfo->GetFrontSeatPosn();
+                vecLocalSeatPosition.x += fWideVehicleXBlendOffset;
+                vecAnimationOffset.x = -vecAnimationOffset.x;
+                break;
+            case CAR_DOOR_LR:
+                vecLocalSeatPosition = pModelInfo->GetBackSeatPosn();
+                vecLocalSeatPosition.x = -(vecLocalSeatPosition.x + fWideVehicleXBlendOffset);
+                break;
+            case CAR_DOOR_RR:
+                vecLocalSeatPosition = pModelInfo->GetBackSeatPosn();
+                vecLocalSeatPosition.x += fWideVehicleXBlendOffset;
+                vecAnimationOffset.x = -vecAnimationOffset.x;
+                break;
+            default:
+                vecLocalSeatPosition = pModelInfo->GetFrontSeatPosn();
+                vecAnimationOffset = CVector(0.0f, 0.0f, 0.0f);
+                break;
         }
 
         vecPositionToRunAnim = vecLocalSeatPosition - vecAnimationOffset;
 
-        if (vehicle.GetVehicleType() == VEHICLE_TYPE_MONSTERTRUCK ||
-            (vehicle.pHandling->mFlags & MF_IS_BIG && vehicle.GetVehicleType() != VEHICLE_TYPE_PLANE))
+        if (vehicle.GetVehicleType() == VEHICLE_TYPE_MONSTERTRUCK || (vehicle.pHandling->mFlags & MF_IS_BIG && vehicle.GetVehicleType() != VEHICLE_TYPE_PLANE))
             vecPositionToRunAnim.z = OPEN_CAR_DOOR_BIG_VEHICLE_HEIGHT - vehicle.GetHeightAboveRoad();
 
         vecPositionToRunAnim = Multiply3x3(vehicle.GetMatrix(), vecPositionToRunAnim);
@@ -413,7 +407,7 @@ CVector CCarEnterExit::GetPositionToOpenCarDoor(const CVehicle &vehicle, const i
     return vecPositionToRunAnim;
 }
 
-bool CCarEnterExit::IsCarDoorInUse(const CVehicle &vehicle, const int iDoor, const int iDoorOpposite)
+bool CCarEnterExit::IsCarDoorInUse(const CVehicle& vehicle, const int iDoor, const int iDoorOpposite)
 {
     bool b1 = false;
     if (iDoor)
@@ -421,19 +415,19 @@ bool CCarEnterExit::IsCarDoorInUse(const CVehicle &vehicle, const int iDoor, con
         int iDoorFlag1 = 0;
         switch (iDoor)
         {
-        case CAR_DOOR_LF:
-        case CAR_WINDSCREEN:
-            iDoorFlag1 = CAR_DOOR_FLAG_LF;
-            break;
-        case CAR_DOOR_LR:
-            iDoorFlag1 = CAR_DOOR_FLAG_LR;
-            break;
-        case CAR_DOOR_RF:
-            iDoorFlag1 = CAR_DOOR_FLAG_RF;
-            break;
-        case CAR_DOOR_RR:
-            iDoorFlag1 = CAR_DOOR_FLAG_RR;
-            break;
+            case CAR_DOOR_LF:
+            case CAR_WINDSCREEN:
+                iDoorFlag1 = CAR_DOOR_FLAG_LF;
+                break;
+            case CAR_DOOR_LR:
+                iDoorFlag1 = CAR_DOOR_FLAG_LR;
+                break;
+            case CAR_DOOR_RF:
+                iDoorFlag1 = CAR_DOOR_FLAG_RF;
+                break;
+            case CAR_DOOR_RR:
+                iDoorFlag1 = CAR_DOOR_FLAG_RR;
+                break;
         }
         b1 = (vehicle.m_nGettingInFlags & iDoorFlag1) || (vehicle.m_nGettingOutFlags & iDoorFlag1);
     }
@@ -444,19 +438,19 @@ bool CCarEnterExit::IsCarDoorInUse(const CVehicle &vehicle, const int iDoor, con
         int iDoorFlag2 = 0;
         switch (iDoorOpposite)
         {
-        case CAR_DOOR_LF:
-        case CAR_WINDSCREEN:
-            iDoorFlag2 = CAR_DOOR_FLAG_LF;
-            break;
-        case CAR_DOOR_LR:
-            iDoorFlag2 = CAR_DOOR_FLAG_LR;
-            break;
-        case CAR_DOOR_RF:
-            iDoorFlag2 = CAR_DOOR_FLAG_RF;
-            break;
-        case CAR_DOOR_RR:
-            iDoorFlag2 = CAR_DOOR_FLAG_RR;
-            break;
+            case CAR_DOOR_LF:
+            case CAR_WINDSCREEN:
+                iDoorFlag2 = CAR_DOOR_FLAG_LF;
+                break;
+            case CAR_DOOR_LR:
+                iDoorFlag2 = CAR_DOOR_FLAG_LR;
+                break;
+            case CAR_DOOR_RF:
+                iDoorFlag2 = CAR_DOOR_FLAG_RF;
+                break;
+            case CAR_DOOR_RR:
+                iDoorFlag2 = CAR_DOOR_FLAG_RR;
+                break;
         }
         b2 = (vehicle.m_nGettingInFlags & iDoorFlag2) || (vehicle.m_nGettingOutFlags & iDoorFlag2);
     }
@@ -464,216 +458,210 @@ bool CCarEnterExit::IsCarDoorInUse(const CVehicle &vehicle, const int iDoor, con
     return b1 || b2;
 }
 
-bool CCarEnterExit::IsCarDoorReady(const CVehicle &vehicle, const int iDoor)
+bool CCarEnterExit::IsCarDoorReady(const CVehicle& vehicle, const int iDoor)
 {
     return vehicle.IsDoorReady(iDoor) || vehicle.IsDoorFullyOpen(iDoor);
 }
 
-bool CCarEnterExit::CarHasDoorToOpen(const CVehicle &vehicle, const int iDoor)
+bool CCarEnterExit::CarHasDoorToOpen(const CVehicle& vehicle, const int iDoor)
 {
     return !vehicle.IsDoorMissing(iDoor) && !vehicle.IsDoorFullyOpen(iDoor);
 }
 
-bool CCarEnterExit::CarHasDoorToClose(const CVehicle &vehicle, const int iDoor)
+bool CCarEnterExit::CarHasDoorToClose(const CVehicle& vehicle, const int iDoor)
 {
     return !vehicle.IsDoorMissing(iDoor) && !vehicle.IsDoorClosed(iDoor);
 }
 
-bool CCarEnterExit::CarHasOpenableDoor(const CVehicle &vehicle, const int iDoor, const CPed &ped)
+bool CCarEnterExit::CarHasOpenableDoor(const CVehicle& vehicle, const int iDoor, const CPed& ped)
 {
     return vehicle.CanPedOpenLocks(&ped);
 }
 
-bool CCarEnterExit::CarHasPartiallyOpenDoor(const CVehicle &vehicle, const int iDoor)
+bool CCarEnterExit::CarHasPartiallyOpenDoor(const CVehicle& vehicle, const int iDoor)
 {
     return !vehicle.IsDoorMissing(iDoor) && !vehicle.IsDoorFullyOpen(iDoor) && !vehicle.IsDoorClosed(iDoor);
 }
 
-bool CCarEnterExit::IsVehicleHealthy(const CVehicle &vehicle)
+bool CCarEnterExit::IsVehicleHealthy(const CVehicle& vehicle)
 {
     int i1 = vehicle.GetStatus();
     int i2 = STATUS_WRECKED;
     return i1 != i2;
 }
 
-bool CCarEnterExit::IsPedHealthy(const CPed &ped)
+bool CCarEnterExit::IsPedHealthy(const CPed& ped)
 {
     return ped.m_nHealth > 0.0f;
 }
 
 // always false
-bool CCarEnterExit::IsCarQuickJackPossible(const CVehicle &vehicle, const int iDoor, const CPed &ped)
+bool CCarEnterExit::IsCarQuickJackPossible(const CVehicle& vehicle, const int iDoor, const CPed& ped)
 {
-    if (iDoor == CAR_DOOR_LF && vehicle.GetBaseVehicleType() == VEHICLE_TYPE_CAR &&
-        !vehicle.IsDoorMissing(CAR_DOOR_LF) && vehicle.IsDoorClosed(CAR_DOOR_LF) && vehicle.CanPedOpenLocks(&ped) &&
+    if (iDoor == CAR_DOOR_LF && vehicle.GetBaseVehicleType() == VEHICLE_TYPE_CAR && !vehicle.IsDoorMissing(CAR_DOOR_LF) && vehicle.IsDoorClosed(CAR_DOOR_LF) &&
+        vehicle.CanPedOpenLocks(&ped) &&
         // bIsVan is a guess: the flag tested here is unknown
         vehicle.pDriver && vehicle.pDriver->GetCharCreatedBy() != MISSION_CHAR && !vehicle.m_nVehicleFlags.bIsVan)
         return false;
     return false;
 }
 
-bool CCarEnterExit::IsCarSlowJackRequired(const CVehicle &vehicle, const int iDoor, const CPed &ped)
+bool CCarEnterExit::IsCarSlowJackRequired(const CVehicle& vehicle, const int iDoor, const CPed& ped)
 {
     bool b = false;
     if ((vehicle.GetBaseVehicleType() == VEHICLE_TYPE_BIKE || vehicle.UsesTandemSeating()))
     {
         switch (iDoor)
         {
-        case CAR_DOOR_RF:
-        case CAR_DOOR_LF:
-        case CAR_WINDSCREEN:
-            if (vehicle.pDriver)
-            {
-                b = true;
-            }
-            break;
-        case CAR_DOOR_RR:
-        case CAR_DOOR_LR:
-            if (vehicle.pPassengers[0])
-            {
-                b = true;
-            }
-            break;
+            case CAR_DOOR_RF:
+            case CAR_DOOR_LF:
+            case CAR_WINDSCREEN:
+                if (vehicle.pDriver)
+                {
+                    b = true;
+                }
+                break;
+            case CAR_DOOR_RR:
+            case CAR_DOOR_LR:
+                if (vehicle.pPassengers[0])
+                {
+                    b = true;
+                }
+                break;
         }
     }
-    else if (ANIM_VEH_COACH == vehicle.pHandling->AnimGroup + ANIM_VEH_STD ||
-             ANIM_VEH_BUS == vehicle.pHandling->AnimGroup + ANIM_VEH_STD)
+    else if (ANIM_VEH_COACH == vehicle.pHandling->AnimGroup + ANIM_VEH_STD || ANIM_VEH_BUS == vehicle.pHandling->AnimGroup + ANIM_VEH_STD)
     {
         switch (iDoor)
         {
-        case CAR_DOOR_RF:
-            b = false;
-            break;
-        case CAR_DOOR_LF:
-            if (vehicle.pDriver)
-            {
-                b = true;
-            }
-            break;
+            case CAR_DOOR_RF:
+                b = false;
+                break;
+            case CAR_DOOR_LF:
+                if (vehicle.pDriver)
+                {
+                    b = true;
+                }
+                break;
         }
     }
     else
     {
         switch (iDoor)
         {
-        case CAR_DOOR_LF:
-            if (vehicle.pDriver)
-            {
-                b = true;
-            }
-            break;
-        case CAR_DOOR_RF:
-            if (vehicle.pPassengers[0])
-            {
-                b = true;
-            }
-            break;
-        case CAR_DOOR_LR:
-            if (vehicle.pPassengers[1])
-            {
-                b = true;
-            }
-            break;
-        case CAR_DOOR_RR:
-            if (vehicle.pPassengers[2])
-            {
-                b = true;
-            }
-            break;
+            case CAR_DOOR_LF:
+                if (vehicle.pDriver)
+                {
+                    b = true;
+                }
+                break;
+            case CAR_DOOR_RF:
+                if (vehicle.pPassengers[0])
+                {
+                    b = true;
+                }
+                break;
+            case CAR_DOOR_LR:
+                if (vehicle.pPassengers[1])
+                {
+                    b = true;
+                }
+                break;
+            case CAR_DOOR_RR:
+                if (vehicle.pPassengers[2])
+                {
+                    b = true;
+                }
+                break;
         }
     }
     return b;
 }
 
-CPed *CCarEnterExit::ComputeQuickJackedPed(const CVehicle &vehicle, const int iTargetDoor)
+CPed* CCarEnterExit::ComputeQuickJackedPed(const CVehicle& vehicle, const int iTargetDoor)
 {
-    CPed *pPed = NULL;
+    CPed* pPed = NULL;
     switch (iTargetDoor)
     {
-    case CAR_DOOR_LF:
-        pPed = vehicle.pDriver;
-        break;
-    case CAR_DOOR_LR:
-        pPed = vehicle.pPassengers[1];
-        break;
+        case CAR_DOOR_LF:
+            pPed = vehicle.pDriver;
+            break;
+        case CAR_DOOR_LR:
+            pPed = vehicle.pPassengers[1];
+            break;
     }
     return pPed;
 }
 
-CPed *CCarEnterExit::ComputeSlowJackedPed(const CVehicle &vehicle, const int iTargetDoor)
+CPed* CCarEnterExit::ComputeSlowJackedPed(const CVehicle& vehicle, const int iTargetDoor)
 {
-    CPed *pPed = NULL;
+    CPed* pPed = NULL;
     if ((vehicle.GetBaseVehicleType() == VEHICLE_TYPE_BIKE || vehicle.UsesTandemSeating()))
     {
         switch (iTargetDoor)
         {
-        case CAR_DOOR_RF:
-        case CAR_DOOR_LF:
-        case CAR_WINDSCREEN:
-            pPed = vehicle.pDriver;
-            break;
-        case CAR_DOOR_RR:
-        case CAR_DOOR_LR:
-            pPed = vehicle.pPassengers[0];
-            break;
+            case CAR_DOOR_RF:
+            case CAR_DOOR_LF:
+            case CAR_WINDSCREEN:
+                pPed = vehicle.pDriver;
+                break;
+            case CAR_DOOR_RR:
+            case CAR_DOOR_LR:
+                pPed = vehicle.pPassengers[0];
+                break;
         }
     }
     else
     {
         switch (iTargetDoor)
         {
-        case CAR_DOOR_LF:
-            pPed = vehicle.pDriver;
-            break;
-        case CAR_DOOR_RF:
-            pPed = vehicle.pPassengers[0];
-            break;
-        case CAR_DOOR_LR:
-            pPed = vehicle.pPassengers[1];
-            break;
-        case CAR_DOOR_RR:
-            pPed = vehicle.pPassengers[2];
-            break;
+            case CAR_DOOR_LF:
+                pPed = vehicle.pDriver;
+                break;
+            case CAR_DOOR_RF:
+                pPed = vehicle.pPassengers[0];
+                break;
+            case CAR_DOOR_LR:
+                pPed = vehicle.pPassengers[1];
+                break;
+            case CAR_DOOR_RR:
+                pPed = vehicle.pPassengers[2];
+                break;
         }
     }
     return pPed;
 }
 
-bool CCarEnterExit::IsVehicleStealable(const CVehicle &vehicleToSteal, const CPed &ped)
+bool CCarEnterExit::IsVehicleStealable(const CVehicle& vehicleToSteal, const CPed& ped)
 {
-    CVehicle &vehicle = (CVehicle &)vehicleToSteal;
+    CVehicle& vehicle = (CVehicle&)vehicleToSteal;
     if (vehicle.GetVehicleType() == VEHICLE_TYPE_PLANE || vehicle.GetVehicleType() == VEHICLE_TYPE_HELI)
         return false;
 
     if ((vehicle.GetBaseVehicleType() == VEHICLE_TYPE_CAR || vehicle.GetBaseVehicleType() == VEHICLE_TYPE_BIKE) &&
-        (vehicle.GetVehicleCreatedBy() == RANDOM_VEHICLE || vehicle.GetVehicleCreatedBy() == PARKED_VEHICLE ||
-         ped.m_pMyVehicle == &vehicle))
+        (vehicle.GetVehicleCreatedBy() == RANDOM_VEHICLE || vehicle.GetVehicleCreatedBy() == PARKED_VEHICLE || ped.m_pMyVehicle == &vehicle))
     {
         CUpsideDownCarCheck upsideDownCarChecker;
-        if (!upsideDownCarChecker.IsCarUpsideDown(&vehicle) && vehicle.CanBeDriven() &&
-            !vehicle.IsLawEnforcementVehicle() &&
+        if (!upsideDownCarChecker.IsCarUpsideDown(&vehicle) && vehicle.CanBeDriven() && !vehicle.IsLawEnforcementVehicle() &&
             !(vehicle.pDriver && (vehicle.pDriver->GetCharCreatedBy() == MISSION_CHAR || vehicle.pDriver->IsPlayer() ||
-                                  ped.GetPedIntelligence()->IsFriendlyWith(*vehicle.pDriver) ||
-                                  CPedGroups::AreInSameGroup(&ped, vehicle.pDriver))))
+                                  ped.GetPedIntelligence()->IsFriendlyWith(*vehicle.pDriver) || CPedGroups::AreInSameGroup(&ped, vehicle.pDriver))))
         {
-            CPedGroup *pPedGroup = CPedGroups::GetPedsGroup(&ped);
-            if (!(pPedGroup && pPedGroup->IsAnyoneUsingCar(vehicle)) && !vehicle.m_pFire &&
-                vehicle.m_nHealth > CAR_STEALABLE_MIN_HEALTH && !vehicle.IsUpsideDown() && !vehicle.IsOnItsSide() &&
-                IsClearToDriveAway(vehicle))
+            CPedGroup* pPedGroup = CPedGroups::GetPedsGroup(&ped);
+            if (!(pPedGroup && pPedGroup->IsAnyoneUsingCar(vehicle)) && !vehicle.m_pFire && vehicle.m_nHealth > CAR_STEALABLE_MIN_HEALTH && !vehicle.IsUpsideDown() &&
+                !vehicle.IsOnItsSide() && IsClearToDriveAway(vehicle))
                 return true;
         }
     }
     return false;
 }
 
-int CCarEnterExit::ComputeTargetDoorToExit(const CVehicle &vehicle, const CPed &ped)
+int CCarEnterExit::ComputeTargetDoorToExit(const CVehicle& vehicle, const CPed& ped)
 {
     int iTargetDoor = -1;
 
     if (vehicle.pDriver == &ped)
         iTargetDoor = CAR_DOOR_LF;
-    else if (vehicle.pHandling->AnimGroup + ANIM_VEH_STD == ANIM_VEH_COACH ||
-             vehicle.pHandling->AnimGroup + ANIM_VEH_STD == ANIM_VEH_BUS)
+    else if (vehicle.pHandling->AnimGroup + ANIM_VEH_STD == ANIM_VEH_COACH || vehicle.pHandling->AnimGroup + ANIM_VEH_STD == ANIM_VEH_BUS)
         iTargetDoor = CAR_DOOR_RF;
     else if (vehicle.pPassengers[0] == &ped)
     {
@@ -689,7 +677,7 @@ int CCarEnterExit::ComputeTargetDoorToExit(const CVehicle &vehicle, const CPed &
     return iTargetDoor;
 }
 
-int CCarEnterExit::ComputeTargetDoorToEnterAsPassenger(const CVehicle &vehicle, const int iSeat)
+int CCarEnterExit::ComputeTargetDoorToEnterAsPassenger(const CVehicle& vehicle, const int iSeat)
 {
     int iTargetDoor = -1;
 
@@ -699,53 +687,52 @@ int CCarEnterExit::ComputeTargetDoorToEnterAsPassenger(const CVehicle &vehicle, 
     {
         switch (iSeat)
         {
-        case 0:
-            if (vehicle.GetBaseVehicleType() == VEHICLE_TYPE_BIKE || vehicle.UsesTandemSeating())
+            case 0:
+                if (vehicle.GetBaseVehicleType() == VEHICLE_TYPE_BIKE || vehicle.UsesTandemSeating())
+                    iTargetDoor = CAR_DOOR_LR;
+                else
+                    iTargetDoor = CAR_DOOR_RF;
+                break;
+            case 1:
                 iTargetDoor = CAR_DOOR_LR;
-            else
-                iTargetDoor = CAR_DOOR_RF;
-            break;
-        case 1:
-            iTargetDoor = CAR_DOOR_LR;
-            break;
-        case 2:
-            iTargetDoor = CAR_DOOR_RR;
-            break;
+                break;
+            case 2:
+                iTargetDoor = CAR_DOOR_RR;
+                break;
         }
     }
     return iTargetDoor;
 }
 
-int CCarEnterExit::ComputePassengerIndexFromCarDoor(const CVehicle &vehicle, const int iDoor)
+int CCarEnterExit::ComputePassengerIndexFromCarDoor(const CVehicle& vehicle, const int iDoor)
 {
     if (vehicle.GetBaseVehicleType() == VEHICLE_TYPE_BIKE || vehicle.UsesTandemSeating())
     {
         switch (iDoor)
         {
-        case CAR_DOOR_RR:
-        case CAR_DOOR_LR:
-            return 0;
+            case CAR_DOOR_RR:
+            case CAR_DOOR_LR:
+                return 0;
         }
     }
     else
     {
         switch (iDoor)
         {
-        case CAR_DOOR_RF:
-            return 0;
-        case CAR_DOOR_RR:
-            return 2;
-        case CAR_DOOR_LR:
-            return 1;
+            case CAR_DOOR_RF:
+                return 0;
+            case CAR_DOOR_RR:
+                return 2;
+            case CAR_DOOR_LR:
+                return 1;
         }
     }
     return -1;
 }
 
-bool CCarEnterExit::IsPlayerToQuitCarEnter(const CPed &ped, const CVehicle &vehicle, const int iEnterCarStartTime,
-                                           CTask *pSubTask)
+bool CCarEnterExit::IsPlayerToQuitCarEnter(const CPed& ped, const CVehicle& vehicle, const int iEnterCarStartTime, CTask* pSubTask)
 {
-    CPad *pPad = ((CPlayerPed *)&ped)->GetPadFromPlayer();
+    CPad* pPad = ((CPlayerPed*)&ped)->GetPadFromPlayer();
     float fTaskHeading = ped.GetCurrentHeading();
     bool bResult = false;
     bool bAtTheCar = false;
@@ -754,39 +741,39 @@ bool CCarEnterExit::IsPlayerToQuitCarEnter(const CPed &ped, const CVehicle &vehi
     {
         switch (pSubTask->GetTaskType())
         {
-        case CTaskTypes::TASK_COMPLEX_LEAVE_CAR:
-        case CTaskTypes::TASK_SIMPLE_CAR_OPEN_DOOR_FROM_OUTSIDE:
-        case CTaskTypes::TASK_SIMPLE_CAR_OPEN_LOCKED_DOOR_FROM_OUTSIDE:
-        case CTaskTypes::TASK_SIMPLE_BIKE_PICK_UP:
-        case CTaskTypes::TASK_SIMPLE_CAR_QUICK_DRAG_PED_OUT:
-        case CTaskTypes::TASK_SIMPLE_CAR_SLOW_DRAG_PED_OUT:
-            bAtTheCar = true;
-        case CTaskTypes::TASK_SIMPLE_STAND_STILL:
-        case CTaskTypes::TASK_COMPLEX_FALL_AND_GET_UP:
-        case CTaskTypes::TASK_SIMPLE_CAR_ALIGN:
-        case CTaskTypes::TASK_SIMPLE_CAR_CLOSE_DOOR_FROM_INSIDE:
-        case CTaskTypes::TASK_SIMPLE_CAR_GET_IN:
-        case CTaskTypes::TASK_SIMPLE_CAR_SHUFFLE:
-        case CTaskTypes::TASK_SIMPLE_CAR_SET_PED_IN_AS_DRIVER:
-        case CTaskTypes::TASK_SIMPLE_CAR_SET_PED_OUT:
-        case CTaskTypes::TASK_SIMPLE_WAIT_UNTIL_PED_OUT_CAR:
-            // through m_pMat, as in GetNearestCarDoor
-            if (DotProduct(ped.GetPosition() - vehicle.GetPosition(), vehicle.m_pMat->GetRight()) > 0.0f)
-                fTaskHeading = (PI / 2.0f) + vehicle.GetHeading();
-            else
-                fTaskHeading = -(PI / 2.0f) + vehicle.GetHeading();
+            case CTaskTypes::TASK_COMPLEX_LEAVE_CAR:
+            case CTaskTypes::TASK_SIMPLE_CAR_OPEN_DOOR_FROM_OUTSIDE:
+            case CTaskTypes::TASK_SIMPLE_CAR_OPEN_LOCKED_DOOR_FROM_OUTSIDE:
+            case CTaskTypes::TASK_SIMPLE_BIKE_PICK_UP:
+            case CTaskTypes::TASK_SIMPLE_CAR_QUICK_DRAG_PED_OUT:
+            case CTaskTypes::TASK_SIMPLE_CAR_SLOW_DRAG_PED_OUT:
+                bAtTheCar = true;
+            case CTaskTypes::TASK_SIMPLE_STAND_STILL:
+            case CTaskTypes::TASK_COMPLEX_FALL_AND_GET_UP:
+            case CTaskTypes::TASK_SIMPLE_CAR_ALIGN:
+            case CTaskTypes::TASK_SIMPLE_CAR_CLOSE_DOOR_FROM_INSIDE:
+            case CTaskTypes::TASK_SIMPLE_CAR_GET_IN:
+            case CTaskTypes::TASK_SIMPLE_CAR_SHUFFLE:
+            case CTaskTypes::TASK_SIMPLE_CAR_SET_PED_IN_AS_DRIVER:
+            case CTaskTypes::TASK_SIMPLE_CAR_SET_PED_OUT:
+            case CTaskTypes::TASK_SIMPLE_WAIT_UNTIL_PED_OUT_CAR:
+                // through m_pMat, as in GetNearestCarDoor
+                if (DotProduct(ped.GetPosition() - vehicle.GetPosition(), vehicle.m_pMat->GetRight()) > 0.0f)
+                    fTaskHeading = (PI / 2.0f) + vehicle.GetHeading();
+                else
+                    fTaskHeading = -(PI / 2.0f) + vehicle.GetHeading();
 
-            if (vehicle.GetMatrix().GetUp().z < 0.0f)
-            {
-                fTaskHeading += PI;
+                if (vehicle.GetMatrix().GetUp().z < 0.0f)
+                {
+                    fTaskHeading += PI;
+                    if (fTaskHeading > PI)
+                        fTaskHeading -= (2.0f * PI);
+                }
                 if (fTaskHeading > PI)
                     fTaskHeading -= (2.0f * PI);
-            }
-            if (fTaskHeading > PI)
-                fTaskHeading -= (2.0f * PI);
-            else if (fTaskHeading < -PI)
-                fTaskHeading += (2.0f * PI);
-            break;
+                else if (fTaskHeading < -PI)
+                    fTaskHeading += (2.0f * PI);
+                break;
         }
     }
 
@@ -800,8 +787,7 @@ bool CCarEnterExit::IsPlayerToQuitCarEnter(const CPed &ped, const CVehicle &vehi
     else if (bAtTheCar || (float)(CTimer::GetTimeInMilliseconds() - iEnterCarStartTime) > ms_fPlayerMinQuitTime)
     {
         CVector2D vecStick(pPad->GetPedWalkLeftRight(), pPad->GetPedWalkUpDown());
-        float fInputDirn =
-            CGeneral::GetRadianAngleBetweenPoints(0.0f, 0.0f, -vecStick.x, vecStick.y) - TheCamera.Orientation;
+        float fInputDirn = CGeneral::GetRadianAngleBetweenPoints(0.0f, 0.0f, -vecStick.x, vecStick.y) - TheCamera.Orientation;
         float fInputMag = vecStick.Magnitude() * (1.0f / PAD_STICK_RANGE);
         if (fInputDirn > fTaskHeading + PI)
             fInputDirn -= (2.0f * PI);
@@ -813,15 +799,14 @@ bool CCarEnterExit::IsPlayerToQuitCarEnter(const CPed &ped, const CVehicle &vehi
     return bResult;
 }
 
-bool CCarEnterExit::IsPathToDoorBlockedByVehicleCollisionModel(const CPed &ped, CVehicle &vehicle,
-                                                               const CVector &door_pos)
+bool CCarEnterExit::IsPathToDoorBlockedByVehicleCollisionModel(const CPed& ped, CVehicle& vehicle, const CVector& door_pos)
 {
     if (vehicle.GetModelIndex() == MODEL_AT400)
         return false;
 
-    CColModel &cm = vehicle.GetColModel();
-    CCollisionData *pColData = cm.GetCollisionData();
-    CMatrix &mat = vehicle.GetMatrix();
+    CColModel& cm = vehicle.GetColModel();
+    CCollisionData* pColData = cm.GetCollisionData();
+    CMatrix& mat = vehicle.GetMatrix();
     CMatrix objspace_mat;
     Invert(mat, objspace_mat);
     CVector objspace_pedpos;
@@ -852,13 +837,12 @@ bool CCarEnterExit::IsPathToDoorBlockedByVehicleCollisionModel(const CPed &ped, 
     return false;
 }
 
-void CCarEnterExit::MakeUndraggedPassengerPedsLeaveCar(const CVehicle &vehicle, const CPed *pDraggedPed,
-                                                       const CPed *pDraggingPed)
+void CCarEnterExit::MakeUndraggedPassengerPedsLeaveCar(const CVehicle& vehicle, const CPed* pDraggedPed, const CPed* pDraggingPed)
 {
     int i;
     for (i = 0; i < vehicle.m_nMaxPassengers; i++)
     {
-        CPed *pPassenger = vehicle.pPassengers[i];
+        CPed* pPassenger = vehicle.pPassengers[i];
         if (pPassenger && pPassenger != pDraggedPed && !pPassenger->m_nPedFlags.bStayInCarOnJack)
         {
             CEventPedEnteredMyVehicle event(pDraggingPed, &vehicle, ComputeTargetDoorToExit(vehicle, *pPassenger));
@@ -867,17 +851,17 @@ void CCarEnterExit::MakeUndraggedPassengerPedsLeaveCar(const CVehicle &vehicle, 
     }
 }
 
-void CCarEnterExit::MakeUndraggedDriverPedLeaveCar(const CVehicle &vehicle, const CPed &pedGettingIn)
+void CCarEnterExit::MakeUndraggedDriverPedLeaveCar(const CVehicle& vehicle, const CPed& pedGettingIn)
 {
-    CPed *pDriver = vehicle.pDriver;
+    CPed* pDriver = vehicle.pDriver;
     CEventDraggedOutCar event(&vehicle, &pedGettingIn, true);
     pDriver->GetPedIntelligence()->AddEvent(event, false);
 }
 
-void CCarEnterExit::RemoveCarSitAnim(const CPed &ped)
+void CCarEnterExit::RemoveCarSitAnim(const CPed& ped)
 {
-    CAnimBlendAssociation *pAnim;
-    pAnim = RpAnimBlendClumpGetFirstAssociation((RpClump *)ped.m_pRwObject, ABA_FLAG_USER5);
+    CAnimBlendAssociation* pAnim;
+    pAnim = RpAnimBlendClumpGetFirstAssociation((RpClump*)ped.m_pRwObject, ABA_FLAG_USER5);
     while (pAnim)
     {
         pAnim->SetFlag(ABA_FLAG_ISBLENDAUTOREMOVE);
@@ -885,13 +869,13 @@ void CCarEnterExit::RemoveCarSitAnim(const CPed &ped)
         pAnim = RpAnimBlendGetNextAssociation(pAnim, ABA_FLAG_USER5);
     }
 
-    CAnimManager::BlendAnimation((RpClump *)ped.m_pRwObject, ped.m_motionAnimGroup, ANIM_STD_IDLE, 1000.0f);
+    CAnimManager::BlendAnimation((RpClump*)ped.m_pRwObject, ped.m_motionAnimGroup, ANIM_STD_IDLE, 1000.0f);
 }
 
-void CCarEnterExit::RemoveGetInAnims(const CPed &ped)
+void CCarEnterExit::RemoveGetInAnims(const CPed& ped)
 {
-    CAnimBlendAssociation *pAnim;
-    pAnim = RpAnimBlendClumpGetFirstAssociation((RpClump *)ped.m_pRwObject, ABA_FLAG_ISPARTIAL);
+    CAnimBlendAssociation* pAnim;
+    pAnim = RpAnimBlendClumpGetFirstAssociation((RpClump*)ped.m_pRwObject, ABA_FLAG_ISPARTIAL);
     while (pAnim)
     {
         pAnim->SetFlag(ABA_FLAG_ISBLENDAUTOREMOVE);
@@ -900,38 +884,36 @@ void CCarEnterExit::RemoveGetInAnims(const CPed &ped)
     }
 }
 
-void CCarEnterExit::AddInCarAnim(const CVehicle &Vehicle, CPed *pPed, bool bDriver)
+void CCarEnterExit::AddInCarAnim(const CVehicle& Vehicle, CPed* pPed, bool bDriver)
 {
     if (bDriver)
     {
-        if (((CVehicle &)Vehicle).GetRideAnimData())
+        if (((CVehicle&)Vehicle).GetRideAnimData())
         {
-            CAnimManager::BlendAnimation((RpClump *)pPed->m_pRwObject,
-                                         ((CVehicle &)Vehicle).GetRideAnimData()->m_animGroup, ANIM_BIKE_RIDE, 1000.0f);
+            CAnimManager::BlendAnimation((RpClump*)pPed->m_pRwObject, ((CVehicle&)Vehicle).GetRideAnimData()->m_animGroup, ANIM_BIKE_RIDE, 1000.0f);
         }
         else if (Vehicle.GetBaseVehicleType() == VEHICLE_TYPE_BOAT)
         {
             if (Vehicle.pHandling->mFlags & MF_SIT_IN_BOAT)
-                CAnimManager::BlendAnimation((RpClump *)pPed->m_pRwObject, ANIM_STD_PED, ANIM_STD_CAR_SIT, 1000.0f);
+                CAnimManager::BlendAnimation((RpClump*)pPed->m_pRwObject, ANIM_STD_PED, ANIM_STD_CAR_SIT, 1000.0f);
             else
-                CAnimManager::BlendAnimation((RpClump *)pPed->m_pRwObject, ANIM_STD_PED, ANIM_STD_BOAT_DRIVE, 1000.0f);
+                CAnimManager::BlendAnimation((RpClump*)pPed->m_pRwObject, ANIM_STD_PED, ANIM_STD_BOAT_DRIVE, 1000.0f);
         }
         else if (Vehicle.m_nVehicleFlags.bLowVehicle)
-            CAnimManager::BlendAnimation((RpClump *)pPed->m_pRwObject, ANIM_STD_PED, ANIM_STD_CAR_SIT_LO, 1000.0f);
+            CAnimManager::BlendAnimation((RpClump*)pPed->m_pRwObject, ANIM_STD_PED, ANIM_STD_CAR_SIT_LO, 1000.0f);
         else
-            CAnimManager::BlendAnimation((RpClump *)pPed->m_pRwObject, ANIM_STD_PED, ANIM_STD_CAR_SIT, 1000.0f);
+            CAnimManager::BlendAnimation((RpClump*)pPed->m_pRwObject, ANIM_STD_PED, ANIM_STD_CAR_SIT, 1000.0f);
     }
     else
     {
-        if (((CVehicle &)Vehicle).GetRideAnimData())
+        if (((CVehicle&)Vehicle).GetRideAnimData())
         {
-            CAnimManager::BlendAnimation((RpClump *)pPed->m_pRwObject,
-                                         ((CVehicle &)Vehicle).GetRideAnimData()->m_animGroup, ANIM_BIKE_RIDE, 1000.0f);
+            CAnimManager::BlendAnimation((RpClump*)pPed->m_pRwObject, ((CVehicle&)Vehicle).GetRideAnimData()->m_animGroup, ANIM_BIKE_RIDE, 1000.0f);
         }
         else if (Vehicle.m_nVehicleFlags.bLowVehicle)
-            CAnimManager::BlendAnimation((RpClump *)pPed->m_pRwObject, ANIM_STD_PED, ANIM_STD_CAR_SIT_P_LO, 1000.0f);
+            CAnimManager::BlendAnimation((RpClump*)pPed->m_pRwObject, ANIM_STD_PED, ANIM_STD_CAR_SIT_P_LO, 1000.0f);
         else
-            CAnimManager::BlendAnimation((RpClump *)pPed->m_pRwObject, ANIM_STD_PED, ANIM_STD_CAR_SIT_P, 1000.0f);
+            CAnimManager::BlendAnimation((RpClump*)pPed->m_pRwObject, ANIM_STD_PED, ANIM_STD_CAR_SIT_P, 1000.0f);
     }
     pPed->StopNonPartialAnims();
 }
@@ -950,10 +932,10 @@ void CCarEnterExit::SetAnimOffsetForEnterOrExitVehicle()
     CAnimManager::AddAnimBlockRef(intHouseIndex);
 
     // each offset is how far the animation moves the ped: its last key frame's translation less its first's
-    CAnimBlendStaticAssociation *pAnim = CAnimManager::GetAnimAssociation(ANIM_STD_PED, ANIM_STD_GET_UP);
-    CAnimBlendHierarchy *pAnimBlendHierarchy = pAnim->GetAnimHierarchy();
-    CAnimBlendSequence *pAnimBlendSequence = pAnimBlendHierarchy->GetAnimSequences();
-    CAnimBlendKeyFrame *pKF;
+    CAnimBlendStaticAssociation* pAnim = CAnimManager::GetAnimAssociation(ANIM_STD_PED, ANIM_STD_GET_UP);
+    CAnimBlendHierarchy* pAnimBlendHierarchy = pAnim->GetAnimHierarchy();
+    CAnimBlendSequence* pAnimBlendSequence = pAnimBlendHierarchy->GetAnimSequences();
+    CAnimBlendKeyFrame* pKF;
     CAnimManager::UncompressAnimation(pAnimBlendHierarchy);
     if (pAnimBlendSequence->GetNumKeyFrames() > 0)
         ms_vecPedGetUpAnimOffset = pAnimBlendSequence->GetKeyFrame(0).m_vecTranslation;
@@ -1009,21 +991,14 @@ void CCarEnterExit::SetAnimOffsetForEnterOrExitVehicle()
     ms_bPedOffsetsCalculated = true;
 }
 
-CTaskUtilityLineUpPedWithCar::CTaskUtilityLineUpPedWithCar(const CVector &vInitialBlendVector, const int iBlendTime,
-                                                           const int nZflag, const int iTargetDoor)
-    : m_vInitialBlendVector(vInitialBlendVector),
-      m_fGroundZCoord(LINE_UP_NO_GROUND_Z),
-      m_iBlendTime(CTimer::GetTimeInMilliseconds() + iBlendTime),
-      m_nZFlag(nZflag),
-      m_iTargetDoor(iTargetDoor)
-{
-}
+CTaskUtilityLineUpPedWithCar::CTaskUtilityLineUpPedWithCar(const CVector& vInitialBlendVector, const int iBlendTime, const int nZflag, const int iTargetDoor) :
+    m_vInitialBlendVector(vInitialBlendVector), m_fGroundZCoord(LINE_UP_NO_GROUND_Z), m_iBlendTime(CTimer::GetTimeInMilliseconds() + iBlendTime), m_nZFlag(nZflag),
+    m_iTargetDoor(iTargetDoor)
+{}
 
-CTaskUtilityLineUpPedWithCar::~CTaskUtilityLineUpPedWithCar()
-{
-}
+CTaskUtilityLineUpPedWithCar::~CTaskUtilityLineUpPedWithCar() {}
 
-bool CTaskUtilityLineUpPedWithCar::ProcessPed(CPed *pPed, CVehicle *pVehicle, CAnimBlendAssociation *pAnim)
+bool CTaskUtilityLineUpPedWithCar::ProcessPed(CPed* pPed, CVehicle* pVehicle, CAnimBlendAssociation* pAnim)
 {
     CVector vecOffset;
     float fTotalTime, fCurrTime;
@@ -1066,161 +1041,157 @@ bool CTaskUtilityLineUpPedWithCar::ProcessPed(CPed *pPed, CVehicle *pVehicle, CA
     {
         switch (pAnim->GetAnimId())
         {
-        case ANIM_VEH_ALIGN_LHS:
-        case ANIM_VEH_ALIGN_RHS:
-        case ANIM_VEH_ALIGNHI_LHS:
-        case ANIM_VEH_ALIGNHI_RHS:
-        {
-            fXBlend = 1.0f;
-            float f =
-                CVehicleAnimGroupData::ComputeCriticalBlendTime(pVehicle->pHandling->AnimGroup, pAnim->GetAnimId());
-            float fMod = CMaths::Abs(f);
-            if (fMod < LINE_UP_CRITICAL_TIME_Z_LIMIT)
-                fZBlend = 0.0f;
-            else
+            case ANIM_VEH_ALIGN_LHS:
+            case ANIM_VEH_ALIGN_RHS:
+            case ANIM_VEH_ALIGNHI_LHS:
+            case ANIM_VEH_ALIGNHI_RHS:
             {
-                f -= LINE_UP_CRITICAL_TIME_Z_OFFSET;
-                fMod -= LINE_UP_CRITICAL_TIME_Z_OFFSET;
-                const float t = pAnim->GetCurrentTime() / pAnim->GetTotalTime();
-                if (f > 0.0f)
-                {
-                    if (t < fMod)
-                        fZBlend = t / fMod;
-                    else
-                        fZBlend = 1.0f;
-                }
-                else
-                {
-                    if (t < fMod)
-                        fZBlend = 0.0f;
-                    else
-                        fZBlend = (t - fMod) / (1.0f - fMod);
-                }
-            }
-            if (pVehicle->GetModelIndex() == MODEL_AT400)
-                fZBlend = 1.0f;
-            break;
-        }
-        case ANIM_VEH_OPEN_OUTSIDE_FRONT_LHS:
-        case ANIM_VEH_OPEN_OUTSIDE_FRONT_RHS:
-        case ANIM_VEH_OPEN_OUTSIDE_REAR_LHS:
-        case ANIM_VEH_OPEN_OUTSIDE_REAR_RHS:
-        {
-            fXBlend = 1.0f;
-            float f =
-                CVehicleAnimGroupData::ComputeCriticalBlendTime(pVehicle->pHandling->AnimGroup, pAnim->GetAnimId());
-            if (CMaths::Abs(f) < LINE_UP_CRITICAL_TIME_Z_LIMIT)
-                fZBlend = 0.0f;
-            else
-                fZBlend = 1.0f;
-            if (pVehicle->GetModelIndex() == MODEL_AT400)
-                fZBlend = 1.0f;
-            break;
-        }
-        case ANIM_VEH_GETIN_FRONT_LHS:
-        case ANIM_VEH_GETIN_FRONT_RHS:
-        case ANIM_VEH_GETIN_REAR_LHS:
-        case ANIM_VEH_GETIN_REAR_RHS:
-        case ANIM_VEH_GETIN_WINDOW:
-        {
-            fXBlend = 1.0f - pAnim->GetCurrentTime() / pAnim->GetTotalTime();
-            const float f =
-                CVehicleAnimGroupData::ComputeCriticalBlendTime(pVehicle->pHandling->AnimGroup, pAnim->GetAnimId());
-            const float fMod = CMaths::Abs(f);
-            if (fMod < LINE_UP_CRITICAL_TIME_Z_LIMIT)
-            {
-                const float t = pAnim->GetCurrentTime() / pAnim->GetTotalTime();
-                if (f > 0.0f)
-                {
-                    if (t < fMod)
-                        fZBlend = t / fMod;
-                    else
-                        fZBlend = 1.0f;
-                }
-                else
-                {
-                    if (t < fMod)
-                        fZBlend = 0.0f;
-                    else
-                        fZBlend = (t - fMod) / (1.0f - fMod);
-                }
-            }
-            else
-                fZBlend = 1.0f;
-            if (pVehicle->GetModelIndex() == MODEL_AT400)
-                fZBlend = 1.0f;
-            break;
-        }
-        case ANIM_VEH_CLOSE_OUTSIDE_FRONT_LHS:
-        case ANIM_VEH_CLOSE_OUTSIDE_FRONT_RHS:
-        case ANIM_VEH_CLOSE_OUTSIDE_REAR_LHS:
-        case ANIM_VEH_CLOSE_OUTSIDE_REAR_RHS:
-            fXBlend = 1.0f;
-            fZBlend = 0.0f;
-            break;
-        case ANIM_VEH_PULLOUT_LHS:
-        case ANIM_VEH_PULLOUT_RHS:
-        case ANIM_VEH_PULLOUT_WINDOW:
-            fXBlend = 1.0f;
-            fZBlend = 0.0f;
-            break;
-        case ANIM_VEH_OPEN_OUTSIDE_LOCKED_LHS:
-        case ANIM_VEH_OPEN_OUTSIDE_LOCKED_RHS:
-            fXBlend = 1.0f;
-            if (CVehicleAnimGroupData::RunSpecialLockedDoor(pVehicle->pHandling->AnimGroup))
-                fZBlend = 1.0f;
-            else
-                fZBlend = 0.0f;
-            break;
-        case ANIM_VEH_CLOSE_INSIDE_FRONT_LHS:
-        case ANIM_VEH_CLOSE_INSIDE_FRONT_RHS:
-        case ANIM_VEH_CLOSE_INSIDE_REAR_LHS:
-        case ANIM_VEH_CLOSE_INSIDE_REAR_RHS:
-        case ANIM_VEH_SHUFFLE_LHS:
-        case ANIM_VEH_SHUFFLE_RHS:
-        case ANIM_VEH_CLOSE_DOOR_ROLLING:
-            fXBlend = 0.0f;
-            fZBlend = 1.0f;
-            break;
-        case ANIM_VEH_GETOUT_FRONT_LHS:
-        case ANIM_VEH_GETOUT_FRONT_RHS:
-        case ANIM_VEH_GETOUT_REAR_LHS:
-        case ANIM_VEH_GETOUT_REAR_RHS:
-        case ANIM_VEH_JACKED_LHS:
-        case ANIM_VEH_JACKED_RHS:
-        case ANIM_VEH_JUMPOUT_LHS:
-        case ANIM_VEH_JUMPOUT_RHS:
-        case ANIM_VEH_FALL_OUT_LHS:
-        case ANIM_VEH_FALL_OUT_RHS:
-        {
-            fXBlend = pAnim->GetCurrentTime() / pAnim->GetTotalTime();
-            const float f =
-                CVehicleAnimGroupData::ComputeCriticalBlendTime(pVehicle->pHandling->AnimGroup, pAnim->GetAnimId());
-            const float fMod = CMaths::Abs(f);
-            const float t = pAnim->GetCurrentTime() / pAnim->GetTotalTime();
-            if (f > 0.0f)
-            {
-                if (t < fMod)
-                    fZBlend = 1.0f - t / fMod;
-                else
+                fXBlend = 1.0f;
+                float f = CVehicleAnimGroupData::ComputeCriticalBlendTime(pVehicle->pHandling->AnimGroup, pAnim->GetAnimId());
+                float fMod = CMaths::Abs(f);
+                if (fMod < LINE_UP_CRITICAL_TIME_Z_LIMIT)
                     fZBlend = 0.0f;
+                else
+                {
+                    f -= LINE_UP_CRITICAL_TIME_Z_OFFSET;
+                    fMod -= LINE_UP_CRITICAL_TIME_Z_OFFSET;
+                    const float t = pAnim->GetCurrentTime() / pAnim->GetTotalTime();
+                    if (f > 0.0f)
+                    {
+                        if (t < fMod)
+                            fZBlend = t / fMod;
+                        else
+                            fZBlend = 1.0f;
+                    }
+                    else
+                    {
+                        if (t < fMod)
+                            fZBlend = 0.0f;
+                        else
+                            fZBlend = (t - fMod) / (1.0f - fMod);
+                    }
+                }
+                if (pVehicle->GetModelIndex() == MODEL_AT400)
+                    fZBlend = 1.0f;
+                break;
             }
-            else
+            case ANIM_VEH_OPEN_OUTSIDE_FRONT_LHS:
+            case ANIM_VEH_OPEN_OUTSIDE_FRONT_RHS:
+            case ANIM_VEH_OPEN_OUTSIDE_REAR_LHS:
+            case ANIM_VEH_OPEN_OUTSIDE_REAR_RHS:
             {
-                if (t < fMod)
+                fXBlend = 1.0f;
+                float f = CVehicleAnimGroupData::ComputeCriticalBlendTime(pVehicle->pHandling->AnimGroup, pAnim->GetAnimId());
+                if (CMaths::Abs(f) < LINE_UP_CRITICAL_TIME_Z_LIMIT)
+                    fZBlend = 0.0f;
+                else
+                    fZBlend = 1.0f;
+                if (pVehicle->GetModelIndex() == MODEL_AT400)
+                    fZBlend = 1.0f;
+                break;
+            }
+            case ANIM_VEH_GETIN_FRONT_LHS:
+            case ANIM_VEH_GETIN_FRONT_RHS:
+            case ANIM_VEH_GETIN_REAR_LHS:
+            case ANIM_VEH_GETIN_REAR_RHS:
+            case ANIM_VEH_GETIN_WINDOW:
+            {
+                fXBlend = 1.0f - pAnim->GetCurrentTime() / pAnim->GetTotalTime();
+                const float f = CVehicleAnimGroupData::ComputeCriticalBlendTime(pVehicle->pHandling->AnimGroup, pAnim->GetAnimId());
+                const float fMod = CMaths::Abs(f);
+                if (fMod < LINE_UP_CRITICAL_TIME_Z_LIMIT)
+                {
+                    const float t = pAnim->GetCurrentTime() / pAnim->GetTotalTime();
+                    if (f > 0.0f)
+                    {
+                        if (t < fMod)
+                            fZBlend = t / fMod;
+                        else
+                            fZBlend = 1.0f;
+                    }
+                    else
+                    {
+                        if (t < fMod)
+                            fZBlend = 0.0f;
+                        else
+                            fZBlend = (t - fMod) / (1.0f - fMod);
+                    }
+                }
+                else
+                    fZBlend = 1.0f;
+                if (pVehicle->GetModelIndex() == MODEL_AT400)
+                    fZBlend = 1.0f;
+                break;
+            }
+            case ANIM_VEH_CLOSE_OUTSIDE_FRONT_LHS:
+            case ANIM_VEH_CLOSE_OUTSIDE_FRONT_RHS:
+            case ANIM_VEH_CLOSE_OUTSIDE_REAR_LHS:
+            case ANIM_VEH_CLOSE_OUTSIDE_REAR_RHS:
+                fXBlend = 1.0f;
+                fZBlend = 0.0f;
+                break;
+            case ANIM_VEH_PULLOUT_LHS:
+            case ANIM_VEH_PULLOUT_RHS:
+            case ANIM_VEH_PULLOUT_WINDOW:
+                fXBlend = 1.0f;
+                fZBlend = 0.0f;
+                break;
+            case ANIM_VEH_OPEN_OUTSIDE_LOCKED_LHS:
+            case ANIM_VEH_OPEN_OUTSIDE_LOCKED_RHS:
+                fXBlend = 1.0f;
+                if (CVehicleAnimGroupData::RunSpecialLockedDoor(pVehicle->pHandling->AnimGroup))
                     fZBlend = 1.0f;
                 else
-                    fZBlend = 1.0f - (t - fMod) / (1.0f - fMod);
+                    fZBlend = 0.0f;
+                break;
+            case ANIM_VEH_CLOSE_INSIDE_FRONT_LHS:
+            case ANIM_VEH_CLOSE_INSIDE_FRONT_RHS:
+            case ANIM_VEH_CLOSE_INSIDE_REAR_LHS:
+            case ANIM_VEH_CLOSE_INSIDE_REAR_RHS:
+            case ANIM_VEH_SHUFFLE_LHS:
+            case ANIM_VEH_SHUFFLE_RHS:
+            case ANIM_VEH_CLOSE_DOOR_ROLLING:
+                fXBlend = 0.0f;
+                fZBlend = 1.0f;
+                break;
+            case ANIM_VEH_GETOUT_FRONT_LHS:
+            case ANIM_VEH_GETOUT_FRONT_RHS:
+            case ANIM_VEH_GETOUT_REAR_LHS:
+            case ANIM_VEH_GETOUT_REAR_RHS:
+            case ANIM_VEH_JACKED_LHS:
+            case ANIM_VEH_JACKED_RHS:
+            case ANIM_VEH_JUMPOUT_LHS:
+            case ANIM_VEH_JUMPOUT_RHS:
+            case ANIM_VEH_FALL_OUT_LHS:
+            case ANIM_VEH_FALL_OUT_RHS:
+            {
+                fXBlend = pAnim->GetCurrentTime() / pAnim->GetTotalTime();
+                const float f = CVehicleAnimGroupData::ComputeCriticalBlendTime(pVehicle->pHandling->AnimGroup, pAnim->GetAnimId());
+                const float fMod = CMaths::Abs(f);
+                const float t = pAnim->GetCurrentTime() / pAnim->GetTotalTime();
+                if (f > 0.0f)
+                {
+                    if (t < fMod)
+                        fZBlend = 1.0f - t / fMod;
+                    else
+                        fZBlend = 0.0f;
+                }
+                else
+                {
+                    if (t < fMod)
+                        fZBlend = 1.0f;
+                    else
+                        fZBlend = 1.0f - (t - fMod) / (1.0f - fMod);
+                }
+                break;
             }
-            break;
-        }
-        case ANIM_STD_CRAWLOUT_LHS:
-        case ANIM_STD_CRAWLOUT_RHS:
-            fZBlend = 0.0f;
-            fXBlend = pAnim->GetCurrentTime() / pAnim->GetTotalTime();
-            break;
-        default:
-            break;
+            case ANIM_STD_CRAWLOUT_LHS:
+            case ANIM_STD_CRAWLOUT_RHS:
+                fZBlend = 0.0f;
+                fXBlend = pAnim->GetCurrentTime() / pAnim->GetTotalTime();
+                break;
+            default:
+                break;
         }
     }
 
@@ -1237,8 +1208,7 @@ bool CTaskUtilityLineUpPedWithCar::ProcessPed(CPed *pPed, CVehicle *pVehicle, CA
         if (!pVehicle->m_nPhysicalFlags.bIsInWater)
         {
             float fSidePos = DotProduct(vecRoadHeight - pVehicle->GetPosition(), pVehicle->GetRight());
-            float fMinHeight =
-                pVehicle->GetPosition().z - pVehicle->GetHeightAboveRoad() + fSidePos * pVehicle->GetRight().z + 1.0f;
+            float fMinHeight = pVehicle->GetPosition().z - pVehicle->GetHeightAboveRoad() + fSidePos * pVehicle->GetRight().z + 1.0f;
             float fOriginalHeight = vecRoadHeight.z;
             CPedPlacement::FindZCoorForPed(&vecRoadHeight);
             if (vecRoadHeight.z < fMinHeight - 0.5f)
@@ -1273,11 +1243,11 @@ bool CTaskUtilityLineUpPedWithCar::ProcessPed(CPed *pPed, CVehicle *pVehicle, CA
         if (pVehicle->GetBaseVehicleType() == VEHICLE_TYPE_BIKE && pAnim && pAnim->GetAnimId() != ANIM_VEH_GETIN_WINDOW)
         {
             float fBlendDelta;
-            if (pAnim->GetAnimId() == ANIM_VEH_GETOUT_FRONT_LHS || pAnim->GetAnimId() == ANIM_VEH_GETOUT_FRONT_RHS ||
-                pAnim->GetAnimId() == ANIM_VEH_GETOUT_REAR_LHS || pAnim->GetAnimId() == ANIM_VEH_GETOUT_REAR_RHS)
+            if (pAnim->GetAnimId() == ANIM_VEH_GETOUT_FRONT_LHS || pAnim->GetAnimId() == ANIM_VEH_GETOUT_FRONT_RHS || pAnim->GetAnimId() == ANIM_VEH_GETOUT_REAR_LHS ||
+                pAnim->GetAnimId() == ANIM_VEH_GETOUT_REAR_RHS)
                 fBlendDelta = 1.0f - fXBlend;
-            else if (pAnim->GetAnimId() == ANIM_VEH_GETIN_FRONT_LHS || pAnim->GetAnimId() == ANIM_VEH_GETIN_FRONT_RHS ||
-                     pAnim->GetAnimId() == ANIM_VEH_GETIN_REAR_LHS || pAnim->GetAnimId() == ANIM_VEH_GETIN_REAR_RHS)
+            else if (pAnim->GetAnimId() == ANIM_VEH_GETIN_FRONT_LHS || pAnim->GetAnimId() == ANIM_VEH_GETIN_FRONT_RHS || pAnim->GetAnimId() == ANIM_VEH_GETIN_REAR_LHS ||
+                     pAnim->GetAnimId() == ANIM_VEH_GETIN_REAR_RHS)
             {
                 fBlendDelta = MIN(1.0f, 2.0f * pAnim->GetCurrentTime() / pAnim->GetTotalTime());
             }
@@ -1326,9 +1296,8 @@ bool CTaskUtilityLineUpPedWithCar::ProcessPed(CPed *pPed, CVehicle *pVehicle, CA
     else
         pPed->m_fCurrentHeading = pPed->m_fDesiredHeading;
 
-    if (pAnim && (pAnim->GetAnimId() == ANIM_VEH_GETIN_FRONT_LHS || pAnim->GetAnimId() == ANIM_VEH_GETIN_FRONT_RHS ||
-                  pAnim->GetAnimId() == ANIM_VEH_GETIN_REAR_LHS || pAnim->GetAnimId() == ANIM_VEH_GETIN_REAR_RHS ||
-                  pAnim->GetAnimId() == ANIM_VEH_GETIN_WINDOW))
+    if (pAnim && (pAnim->GetAnimId() == ANIM_VEH_GETIN_FRONT_LHS || pAnim->GetAnimId() == ANIM_VEH_GETIN_FRONT_RHS || pAnim->GetAnimId() == ANIM_VEH_GETIN_REAR_LHS ||
+                  pAnim->GetAnimId() == ANIM_VEH_GETIN_REAR_RHS || pAnim->GetAnimId() == ANIM_VEH_GETIN_WINDOW))
     {
         CMatrix matCar(pVehicle->GetMatrix());
         if (pAnim->GetAnimId() == ANIM_VEH_GETIN_WINDOW)
@@ -1363,10 +1332,8 @@ bool CTaskUtilityLineUpPedWithCar::ProcessPed(CPed *pPed, CVehicle *pVehicle, CA
         matNew.tz = vecOffset.z;
         pPed->SetMatrix(matNew);
     }
-    else if (pAnim &&
-             (pAnim->GetAnimId() == ANIM_VEH_GETOUT_FRONT_LHS || pAnim->GetAnimId() == ANIM_VEH_GETOUT_FRONT_RHS ||
-              pAnim->GetAnimId() == ANIM_VEH_GETOUT_REAR_LHS || pAnim->GetAnimId() == ANIM_VEH_GETOUT_REAR_RHS ||
-              pAnim->GetAnimId() == ANIM_VEH_GETOUT_WINDOW))
+    else if (pAnim && (pAnim->GetAnimId() == ANIM_VEH_GETOUT_FRONT_LHS || pAnim->GetAnimId() == ANIM_VEH_GETOUT_FRONT_RHS || pAnim->GetAnimId() == ANIM_VEH_GETOUT_REAR_LHS ||
+                       pAnim->GetAnimId() == ANIM_VEH_GETOUT_REAR_RHS || pAnim->GetAnimId() == ANIM_VEH_GETOUT_WINDOW))
     {
         CMatrix matCar(pVehicle->GetMatrix());
         RwMatrix rwMatrixCar;
@@ -1397,8 +1364,7 @@ bool CTaskUtilityLineUpPedWithCar::ProcessPed(CPed *pPed, CVehicle *pVehicle, CA
         matNew.tz = vecOffset.z;
         pPed->SetMatrix(matNew);
     }
-    else if (fXBlend <= LINE_UP_MAX_X_BLEND_TO_LEAN && !bIsUpsideDown &&
-             pVehicle->GetBaseVehicleType() != VEHICLE_TYPE_BIKE && pVehicle->GetVehicleType() != VEHICLE_TYPE_QUADBIKE)
+    else if (fXBlend <= LINE_UP_MAX_X_BLEND_TO_LEAN && !bIsUpsideDown && pVehicle->GetBaseVehicleType() != VEHICLE_TYPE_BIKE && pVehicle->GetVehicleType() != VEHICLE_TYPE_QUADBIKE)
     {
         CMatrix Matrix(pVehicle->GetMatrix());
         CVector vecDiff, vecFinal;
@@ -1418,26 +1384,23 @@ bool CTaskUtilityLineUpPedWithCar::ProcessPed(CPed *pPed, CVehicle *pVehicle, CA
     return false;
 }
 
-bool CCarEnterExit::IsClearToDriveAway(const CVehicle &vehicle)
+bool CCarEnterExit::IsClearToDriveAway(const CVehicle& vehicle)
 {
-    const CColModel &colModel = CModelInfo::GetColModel(vehicle.GetModelIndex());
-    const CBox &colBox = colModel.GetBoundBox();
+    const CColModel& colModel = CModelInfo::GetColModel(vehicle.GetModelIndex());
+    const CBox& colBox = colModel.GetBoundBox();
     const float fLength = colBox.m_vecMax.y - colBox.m_vecMin.y;
-    const CVector &vCentre = vehicle.GetPosition();
+    const CVector& vCentre = vehicle.GetPosition();
     CVector vDir = vehicle.GetMatrix().GetForward();
     vDir *= (fLength * 0.5f + CLEAR_TO_DRIVE_AWAY_DISTANCE);
 
     CColPoint colPoint;
-    CEntity *pColEntity = NULL;
-    if (CWorld::ProcessLineOfSight(vCentre + vDir, vCentre, colPoint, pColEntity, true, true,
-                                   false, false, false, true, true, false) &&
-        pColEntity != (CEntity *)&vehicle)
+    CEntity* pColEntity = NULL;
+    if (CWorld::ProcessLineOfSight(vCentre + vDir, vCentre, colPoint, pColEntity, true, true, false, false, false, true, true, false) && pColEntity != (CEntity*)&vehicle)
         return false;
     return true;
 }
 
-CVector CTaskUtilityLineUpPedWithCar::GetPositionToOpenCarDoor(CVehicle *pVehicle, float XBlend,
-                                                               CAnimBlendAssociation *pAnim)
+CVector CTaskUtilityLineUpPedWithCar::GetPositionToOpenCarDoor(CVehicle* pVehicle, float XBlend, CAnimBlendAssociation* pAnim)
 {
     CVector vecPositionToRunAnim;
     CVector vecPositionOfCar;
@@ -1449,14 +1412,13 @@ CVector CTaskUtilityLineUpPedWithCar::GetPositionToOpenCarDoor(CVehicle *pVehicl
     return vecPositionToRunAnim;
 }
 
-CVector CTaskUtilityLineUpPedWithCar::GetLocalPositionToOpenCarDoor(CVehicle *pVehicle, float XBlend,
-                                                                    CAnimBlendAssociation *pAnim)
+CVector CTaskUtilityLineUpPedWithCar::GetLocalPositionToOpenCarDoor(CVehicle* pVehicle, float XBlend, CAnimBlendAssociation* pAnim)
 {
     CVector vecPositionToRunAnim;
     CVector vecLocalSeatPosition;
     CVector vecAnimationOffset;
     float fWideVehicleXBlendOffset;
-    CVehicleModelInfo *pModelInfo = (CVehicleModelInfo *)CModelInfo::GetModelInfo(pVehicle->GetModelIndex());
+    CVehicleModelInfo* pModelInfo = (CVehicleModelInfo*)CModelInfo::GetModelInfo(pVehicle->GetModelIndex());
 
     if (pVehicle->m_nVehicleFlags.bIsVan && (m_iTargetDoor == CAR_DOOR_LR || m_iTargetDoor == CAR_DOOR_RR))
         fWideVehicleXBlendOffset = 0.0f;
@@ -1471,124 +1433,120 @@ CVector CTaskUtilityLineUpPedWithCar::GetLocalPositionToOpenCarDoor(CVehicle *pV
     {
         switch (pAnim->GetAnimId())
         {
-        case ANIM_VEH_ALIGN_LHS:
-        case ANIM_VEH_ALIGN_RHS:
-        case ANIM_VEH_ALIGNHI_LHS:
-        case ANIM_VEH_ALIGNHI_RHS:
-        case ANIM_VEH_OPEN_OUTSIDE_FRONT_LHS:
-        case ANIM_VEH_OPEN_OUTSIDE_FRONT_RHS:
-        case ANIM_VEH_OPEN_OUTSIDE_REAR_LHS:
-        case ANIM_VEH_OPEN_OUTSIDE_REAR_RHS:
-        case ANIM_VEH_GETIN_FRONT_LHS:
-        case ANIM_VEH_GETIN_FRONT_RHS:
-        case ANIM_VEH_GETIN_REAR_LHS:
-        case ANIM_VEH_GETIN_REAR_RHS:
-        case ANIM_VEH_GETIN_WINDOW:
-        case ANIM_VEH_PULLOUT_LHS:
-        case ANIM_VEH_PULLOUT_RHS:
-        case ANIM_VEH_PULLOUT_WINDOW:
-        case ANIM_VEH_CLOSE_INSIDE_FRONT_LHS:
-        case ANIM_VEH_CLOSE_INSIDE_FRONT_RHS:
-        case ANIM_VEH_CLOSE_INSIDE_REAR_LHS:
-        case ANIM_VEH_CLOSE_INSIDE_REAR_RHS:
-        case ANIM_VEH_SHUFFLE_LHS:
-        case ANIM_VEH_SHUFFLE_RHS:
-        case ANIM_VEH_OPEN_OUTSIDE_LOCKED_LHS:
-        case ANIM_VEH_OPEN_OUTSIDE_LOCKED_RHS:
-            iOffsetType = CVehicleAnimGroup::ANIM_OFFSET_GET_IN_FRONT_DOOR;
-            break;
-        case ANIM_STD_CRAWLOUT_LHS:
-        case ANIM_STD_CRAWLOUT_RHS:
-        case ANIM_VEH_GETOUT_FRONT_LHS:
-        case ANIM_VEH_GETOUT_FRONT_RHS:
-        case ANIM_VEH_GETOUT_REAR_LHS:
-        case ANIM_VEH_GETOUT_REAR_RHS:
-        case ANIM_VEH_CLOSE_OUTSIDE_FRONT_LHS:
-        case ANIM_VEH_CLOSE_OUTSIDE_FRONT_RHS:
-        case ANIM_VEH_CLOSE_OUTSIDE_REAR_LHS:
-        case ANIM_VEH_CLOSE_OUTSIDE_REAR_RHS:
-        case ANIM_VEH_FALL_OUT_LHS:
-        case ANIM_VEH_FALL_OUT_RHS:
-            iOffsetType = CVehicleAnimGroup::ANIM_OFFSET_GET_OUT_FRONT_DOOR;
-            break;
-        case ANIM_VEH_JACKED_LHS:
-        case ANIM_VEH_JACKED_RHS:
-            iOffsetType = CVehicleAnimGroup::ANIM_OFFSET_JACKED_LHS;
-            break;
+            case ANIM_VEH_ALIGN_LHS:
+            case ANIM_VEH_ALIGN_RHS:
+            case ANIM_VEH_ALIGNHI_LHS:
+            case ANIM_VEH_ALIGNHI_RHS:
+            case ANIM_VEH_OPEN_OUTSIDE_FRONT_LHS:
+            case ANIM_VEH_OPEN_OUTSIDE_FRONT_RHS:
+            case ANIM_VEH_OPEN_OUTSIDE_REAR_LHS:
+            case ANIM_VEH_OPEN_OUTSIDE_REAR_RHS:
+            case ANIM_VEH_GETIN_FRONT_LHS:
+            case ANIM_VEH_GETIN_FRONT_RHS:
+            case ANIM_VEH_GETIN_REAR_LHS:
+            case ANIM_VEH_GETIN_REAR_RHS:
+            case ANIM_VEH_GETIN_WINDOW:
+            case ANIM_VEH_PULLOUT_LHS:
+            case ANIM_VEH_PULLOUT_RHS:
+            case ANIM_VEH_PULLOUT_WINDOW:
+            case ANIM_VEH_CLOSE_INSIDE_FRONT_LHS:
+            case ANIM_VEH_CLOSE_INSIDE_FRONT_RHS:
+            case ANIM_VEH_CLOSE_INSIDE_REAR_LHS:
+            case ANIM_VEH_CLOSE_INSIDE_REAR_RHS:
+            case ANIM_VEH_SHUFFLE_LHS:
+            case ANIM_VEH_SHUFFLE_RHS:
+            case ANIM_VEH_OPEN_OUTSIDE_LOCKED_LHS:
+            case ANIM_VEH_OPEN_OUTSIDE_LOCKED_RHS:
+                iOffsetType = CVehicleAnimGroup::ANIM_OFFSET_GET_IN_FRONT_DOOR;
+                break;
+            case ANIM_STD_CRAWLOUT_LHS:
+            case ANIM_STD_CRAWLOUT_RHS:
+            case ANIM_VEH_GETOUT_FRONT_LHS:
+            case ANIM_VEH_GETOUT_FRONT_RHS:
+            case ANIM_VEH_GETOUT_REAR_LHS:
+            case ANIM_VEH_GETOUT_REAR_RHS:
+            case ANIM_VEH_CLOSE_OUTSIDE_FRONT_LHS:
+            case ANIM_VEH_CLOSE_OUTSIDE_FRONT_RHS:
+            case ANIM_VEH_CLOSE_OUTSIDE_REAR_LHS:
+            case ANIM_VEH_CLOSE_OUTSIDE_REAR_RHS:
+            case ANIM_VEH_FALL_OUT_LHS:
+            case ANIM_VEH_FALL_OUT_RHS:
+                iOffsetType = CVehicleAnimGroup::ANIM_OFFSET_GET_OUT_FRONT_DOOR;
+                break;
+            case ANIM_VEH_JACKED_LHS:
+            case ANIM_VEH_JACKED_RHS:
+                iOffsetType = CVehicleAnimGroup::ANIM_OFFSET_JACKED_LHS;
+                break;
         }
     }
 
     switch (iOffsetType)
     {
-    case CVehicleAnimGroup::ANIM_OFFSET_GET_IN_FRONT_DOOR:
-    case CVehicleAnimGroup::ANIM_OFFSET_GET_OUT_FRONT_DOOR:
-        if (m_iTargetDoor == CAR_DOOR_LF || m_iTargetDoor == CAR_DOOR_RF)
-            iOffsetType = CVehicleAnimGroup::ANIM_OFFSET_GET_IN_FRONT_DOOR;
-        else if (m_iTargetDoor == CAR_DOOR_LR || m_iTargetDoor == CAR_DOOR_RR)
-            iOffsetType = CVehicleAnimGroup::ANIM_OFFSET_GET_IN_REAR_DOOR;
-        else if (m_iTargetDoor == CAR_WINDSCREEN)
-            iOffsetType = CVehicleAnimGroup::ANIM_OFFSET_GET_IN_WINDOW;
-        break;
-    case CVehicleAnimGroup::ANIM_OFFSET_JACKED_LHS:
-        // both arms are the same
-        if (m_iTargetDoor == CAR_DOOR_LF || m_iTargetDoor == CAR_DOOR_RF)
-            iOffsetType = CVehicleAnimGroup::ANIM_OFFSET_GET_IN_FRONT_DOOR;
-        else
-            iOffsetType = CVehicleAnimGroup::ANIM_OFFSET_GET_IN_FRONT_DOOR;
-        break;
+        case CVehicleAnimGroup::ANIM_OFFSET_GET_IN_FRONT_DOOR:
+        case CVehicleAnimGroup::ANIM_OFFSET_GET_OUT_FRONT_DOOR:
+            if (m_iTargetDoor == CAR_DOOR_LF || m_iTargetDoor == CAR_DOOR_RF)
+                iOffsetType = CVehicleAnimGroup::ANIM_OFFSET_GET_IN_FRONT_DOOR;
+            else if (m_iTargetDoor == CAR_DOOR_LR || m_iTargetDoor == CAR_DOOR_RR)
+                iOffsetType = CVehicleAnimGroup::ANIM_OFFSET_GET_IN_REAR_DOOR;
+            else if (m_iTargetDoor == CAR_WINDSCREEN)
+                iOffsetType = CVehicleAnimGroup::ANIM_OFFSET_GET_IN_WINDOW;
+            break;
+        case CVehicleAnimGroup::ANIM_OFFSET_JACKED_LHS:
+            // both arms are the same
+            if (m_iTargetDoor == CAR_DOOR_LF || m_iTargetDoor == CAR_DOOR_RF)
+                iOffsetType = CVehicleAnimGroup::ANIM_OFFSET_GET_IN_FRONT_DOOR;
+            else
+                iOffsetType = CVehicleAnimGroup::ANIM_OFFSET_GET_IN_FRONT_DOOR;
+            break;
     }
 
-    if (pAnim &&
-        (pAnim->GetAnimId() == ANIM_VEH_OPEN_OUTSIDE_LOCKED_LHS ||
-         pAnim->GetAnimId() == ANIM_VEH_OPEN_OUTSIDE_LOCKED_RHS) &&
+    if (pAnim && (pAnim->GetAnimId() == ANIM_VEH_OPEN_OUTSIDE_LOCKED_LHS || pAnim->GetAnimId() == ANIM_VEH_OPEN_OUTSIDE_LOCKED_RHS) &&
         CVehicleAnimGroupData::RunSpecialLockedDoor(pVehicle->pHandling->AnimGroup))
     {
         vecAnimationOffset = CVehicleAnimGroupData::ComputeAnimDoorOffsets(pVehicle->pHandling->AnimGroup, iOffsetType);
-        vecAnimationOffset = pAnim->GetBlendAmount() * CVehicleAnimGroupData::ComputeAnimDoorOffsets(0, iOffsetType) +
-                             (1.0f - pAnim->GetBlendAmount()) * vecAnimationOffset;
+        vecAnimationOffset = pAnim->GetBlendAmount() * CVehicleAnimGroupData::ComputeAnimDoorOffsets(0, iOffsetType) + (1.0f - pAnim->GetBlendAmount()) * vecAnimationOffset;
     }
     else
         vecAnimationOffset = CVehicleAnimGroupData::ComputeAnimDoorOffsets(pVehicle->pHandling->AnimGroup, iOffsetType);
 
     switch (m_iTargetDoor)
     {
-    case CAR_DOOR_LF:
-        vecLocalSeatPosition = pModelInfo->GetFrontSeatPosn();
-        vecLocalSeatPosition.x = -(vecLocalSeatPosition.x + fWideVehicleXBlendOffset);
-        vecPositionToRunAnim = vecLocalSeatPosition - vecAnimationOffset;
-        break;
-    case CAR_DOOR_RF:
-        vecLocalSeatPosition = pModelInfo->GetFrontSeatPosn();
-        vecLocalSeatPosition.x += fWideVehicleXBlendOffset;
-        vecAnimationOffset.x = -vecAnimationOffset.x;
-        vecPositionToRunAnim = vecLocalSeatPosition - vecAnimationOffset;
-        break;
-    case CAR_DOOR_LR:
-        vecLocalSeatPosition = pModelInfo->GetBackSeatPosn();
-        vecLocalSeatPosition.x = -(vecLocalSeatPosition.x + fWideVehicleXBlendOffset);
-        vecPositionToRunAnim = vecLocalSeatPosition - vecAnimationOffset;
-        break;
-    case CAR_DOOR_RR:
-        vecLocalSeatPosition = pModelInfo->GetBackSeatPosn();
-        vecLocalSeatPosition.x += fWideVehicleXBlendOffset;
-        vecAnimationOffset.x = -vecAnimationOffset.x;
-        vecPositionToRunAnim = vecLocalSeatPosition - vecAnimationOffset;
-        break;
-    case CAR_WINDSCREEN:
-        vecLocalSeatPosition = pModelInfo->GetFrontSeatPosn();
-        vecPositionToRunAnim = vecAnimationOffset + vecLocalSeatPosition;
-        break;
-    default:
-        vecLocalSeatPosition = pModelInfo->GetFrontSeatPosn();
-        vecAnimationOffset = CVector(0.0f, 0.0f, 0.0f);
-        vecPositionToRunAnim = vecLocalSeatPosition - vecAnimationOffset;
-        break;
+        case CAR_DOOR_LF:
+            vecLocalSeatPosition = pModelInfo->GetFrontSeatPosn();
+            vecLocalSeatPosition.x = -(vecLocalSeatPosition.x + fWideVehicleXBlendOffset);
+            vecPositionToRunAnim = vecLocalSeatPosition - vecAnimationOffset;
+            break;
+        case CAR_DOOR_RF:
+            vecLocalSeatPosition = pModelInfo->GetFrontSeatPosn();
+            vecLocalSeatPosition.x += fWideVehicleXBlendOffset;
+            vecAnimationOffset.x = -vecAnimationOffset.x;
+            vecPositionToRunAnim = vecLocalSeatPosition - vecAnimationOffset;
+            break;
+        case CAR_DOOR_LR:
+            vecLocalSeatPosition = pModelInfo->GetBackSeatPosn();
+            vecLocalSeatPosition.x = -(vecLocalSeatPosition.x + fWideVehicleXBlendOffset);
+            vecPositionToRunAnim = vecLocalSeatPosition - vecAnimationOffset;
+            break;
+        case CAR_DOOR_RR:
+            vecLocalSeatPosition = pModelInfo->GetBackSeatPosn();
+            vecLocalSeatPosition.x += fWideVehicleXBlendOffset;
+            vecAnimationOffset.x = -vecAnimationOffset.x;
+            vecPositionToRunAnim = vecLocalSeatPosition - vecAnimationOffset;
+            break;
+        case CAR_WINDSCREEN:
+            vecLocalSeatPosition = pModelInfo->GetFrontSeatPosn();
+            vecPositionToRunAnim = vecAnimationOffset + vecLocalSeatPosition;
+            break;
+        default:
+            vecLocalSeatPosition = pModelInfo->GetFrontSeatPosn();
+            vecAnimationOffset = CVector(0.0f, 0.0f, 0.0f);
+            vecPositionToRunAnim = vecLocalSeatPosition - vecAnimationOffset;
+            break;
     }
 
     if (pVehicle->GetBaseVehicleType() == VEHICLE_TYPE_BIKE && m_iTargetDoor != CAR_WINDSCREEN)
     {
-        ((CBike *)pVehicle)
-            ->GetCorrectedWorldDoorPosition(vecPositionToRunAnim, vecAnimationOffset, vecLocalSeatPosition);
+        ((CBike*)pVehicle)->GetCorrectedWorldDoorPosition(vecPositionToRunAnim, vecAnimationOffset, vecLocalSeatPosition);
         vecPositionToRunAnim -= pVehicle->GetPosition();
         vecPositionToRunAnim = Multiply3x3(vecPositionToRunAnim, pVehicle->GetMatrix());
     }
@@ -1596,14 +1554,14 @@ CVector CTaskUtilityLineUpPedWithCar::GetLocalPositionToOpenCarDoor(CVehicle *pV
     return vecPositionToRunAnim;
 }
 
-void CCarEnterExit::QuitEnteringCar(CPed *pPed, CVehicle *pVehicle, const int iTargetDoor, bool bCarJacker)
+void CCarEnterExit::QuitEnteringCar(CPed* pPed, CVehicle* pVehicle, const int iTargetDoor, bool bCarJacker)
 {
     RemoveGetInAnims(*pPed);
     pPed->RestartNonPartialAnims();
 
-    CAnimBlendAssociation *pAnim = RpAnimBlendClumpGetAssociation((RpClump *)pPed->m_pRwObject, ANIM_STD_IDLE);
+    CAnimBlendAssociation* pAnim = RpAnimBlendClumpGetAssociation((RpClump*)pPed->m_pRwObject, ANIM_STD_IDLE);
     if (!pAnim)
-        CAnimManager::BlendAnimation((RpClump *)pPed->m_pRwObject, pPed->m_motionAnimGroup, ANIM_STD_IDLE, 1000.0f);
+        CAnimManager::BlendAnimation((RpClump*)pPed->m_pRwObject, pPed->m_motionAnimGroup, ANIM_STD_IDLE, 1000.0f);
 
     if (bCarJacker)
         pVehicle->m_nVehicleFlags.bIsBeingCarJacked = false;
@@ -1617,37 +1575,37 @@ void CCarEnterExit::QuitEnteringCar(CPed *pPed, CVehicle *pVehicle, const int iT
             pVehicle->ClearGettingInFlags(CAR_DOOR_FLAG_FRONT_SEAT);
         else if (iTargetDoor == CAR_DOOR_LR || iTargetDoor == CAR_DOOR_RR)
             pVehicle->ClearGettingInFlags(CAR_DOOR_FLAG_REAR_SEAT);
-        ((CBike *)pVehicle)->m_nBikeFlags.bGettingPickedUp = false;
+        ((CBike*)pVehicle)->m_nBikeFlags.bGettingPickedUp = false;
     }
     else
     {
         switch (iTargetDoor)
         {
-        case CAR_DOOR_LF:
-            if (pVehicle->m_nMaxPassengers > 0)
-                pVehicle->ClearGettingInFlags(CAR_DOOR_FLAG_LF);
-            else
-                pVehicle->ClearGettingInFlags(CAR_DOOR_FLAG_LEFT_SIDE);
-            break;
-        case CAR_DOOR_LR:
-            if (pVehicle->m_nMaxPassengers > 0)
-                pVehicle->ClearGettingInFlags(CAR_DOOR_FLAG_LR);
-            else
-                pVehicle->ClearGettingInFlags(CAR_DOOR_FLAG_LEFT_SIDE);
-            break;
-        case CAR_DOOR_RF:
-            pVehicle->ClearGettingInFlags(CAR_DOOR_FLAG_RF);
-            break;
-        case CAR_DOOR_RR:
-            pVehicle->ClearGettingInFlags(CAR_DOOR_FLAG_RR);
-            break;
+            case CAR_DOOR_LF:
+                if (pVehicle->m_nMaxPassengers > 0)
+                    pVehicle->ClearGettingInFlags(CAR_DOOR_FLAG_LF);
+                else
+                    pVehicle->ClearGettingInFlags(CAR_DOOR_FLAG_LEFT_SIDE);
+                break;
+            case CAR_DOOR_LR:
+                if (pVehicle->m_nMaxPassengers > 0)
+                    pVehicle->ClearGettingInFlags(CAR_DOOR_FLAG_LR);
+                else
+                    pVehicle->ClearGettingInFlags(CAR_DOOR_FLAG_LEFT_SIDE);
+                break;
+            case CAR_DOOR_RF:
+                pVehicle->ClearGettingInFlags(CAR_DOOR_FLAG_RF);
+                break;
+            case CAR_DOOR_RR:
+                pVehicle->ClearGettingInFlags(CAR_DOOR_FLAG_RR);
+                break;
         }
     }
 
     pPed->SetUsesCollision(true);
 }
 
-bool CCarEnterExit::SetPedInCarDirect(CPed *pPed, CVehicle *pVehicle, const int iTargetDoor, bool bDriver)
+bool CCarEnterExit::SetPedInCarDirect(CPed* pPed, CVehicle* pVehicle, const int iTargetDoor, bool bDriver)
 {
     if (bDriver)
     {
@@ -1655,8 +1613,7 @@ bool CCarEnterExit::SetPedInCarDirect(CPed *pPed, CVehicle *pVehicle, const int 
         task.SetIsWarpingPedIntoCar();
         task.ProcessPed(pPed);
 
-        CTaskComplexCarDrive *p = new CTaskComplexCarDriveWander(pVehicle, pVehicle->AutoPilot.DrivingMode,
-                                                                 (float)pVehicle->AutoPilot.CruiseSpeed);
+        CTaskComplexCarDrive* p = new CTaskComplexCarDriveWander(pVehicle, pVehicle->AutoPilot.DrivingMode, (float)pVehicle->AutoPilot.CruiseSpeed);
         p->SetAsDriver(true);
         pPed->GetPedIntelligence()->AddTaskPrimary(p, false);
     }
@@ -1669,39 +1626,34 @@ bool CCarEnterExit::SetPedInCarDirect(CPed *pPed, CVehicle *pVehicle, const int 
 
         if (pVehicle->GetBaseVehicleType() == VEHICLE_TYPE_BIKE)
         {
-            CTaskComplexCarDrive *p = new CTaskComplexCarDrive(pVehicle);
+            CTaskComplexCarDrive* p = new CTaskComplexCarDrive(pVehicle);
             p->SetAsDriver(false);
             pPed->GetPedIntelligence()->AddTaskPrimary(p, false);
         }
 
         if (pVehicle->pDriver && pPed->GetCharCreatedBy() != MISSION_CHAR)
-            pPed->m_acquaintances.SetAsAcquaintance(ACQUAINTANCE_TYPE_PED_RESPECT,
-                                                    CPedType::GetPedFlag(pVehicle->pDriver->GetPedType()));
+            pPed->m_acquaintances.SetAsAcquaintance(ACQUAINTANCE_TYPE_PED_RESPECT, CPedType::GetPedFlag(pVehicle->pDriver->GetPedType()));
         if (pVehicle->pDriver && pVehicle->pDriver->GetCharCreatedBy() != MISSION_CHAR)
-            pVehicle->pDriver->m_acquaintances.SetAsAcquaintance(ACQUAINTANCE_TYPE_PED_RESPECT,
-                                                                 CPedType::GetPedFlag(pPed->GetPedType()));
+            pVehicle->pDriver->m_acquaintances.SetAsAcquaintance(ACQUAINTANCE_TYPE_PED_RESPECT, CPedType::GetPedFlag(pPed->GetPedType()));
 
         int i;
         for (i = 0; i < passengerIndex; i++)
         {
-            CPed *pPassenger = pVehicle->pPassengers[i];
+            CPed* pPassenger = pVehicle->pPassengers[i];
             if (pPassenger)
             {
                 if (pPed->GetCharCreatedBy() != MISSION_CHAR)
-                    pPed->m_acquaintances.SetAsAcquaintance(ACQUAINTANCE_TYPE_PED_RESPECT,
-                                                            CPedType::GetPedFlag(pPassenger->GetPedType()));
+                    pPed->m_acquaintances.SetAsAcquaintance(ACQUAINTANCE_TYPE_PED_RESPECT, CPedType::GetPedFlag(pPassenger->GetPedType()));
                 if (pPassenger->GetCharCreatedBy() != MISSION_CHAR)
-                    pPassenger->m_acquaintances.SetAsAcquaintance(ACQUAINTANCE_TYPE_PED_RESPECT,
-                                                                  CPedType::GetPedFlag(pPed->GetPedType()));
+                    pPassenger->m_acquaintances.SetAsAcquaintance(ACQUAINTANCE_TYPE_PED_RESPECT, CPedType::GetPedFlag(pPed->GetPedType()));
             }
         }
     }
     return true;
 }
 
-bool CCarEnterExit::GetNearestCarPassengerDoor(const CPed &ped, const CVehicle &vehicle, CVector &vDoorPos, int &iDoor,
-                                               const bool bRequireSeatNotBeingUsed, const bool bRequireDoorNotBeingUsed,
-                                               const bool bRequireDoorNotBlocked)
+bool CCarEnterExit::GetNearestCarPassengerDoor(const CPed& ped, const CVehicle& vehicle, CVector& vDoorPos, int& iDoor, const bool bRequireSeatNotBeingUsed,
+                                               const bool bRequireDoorNotBeingUsed, const bool bRequireDoorNotBlocked)
 {
     CVector vDoorPositionFrontRight;
     CVector vDoorPositionBackLeft;
@@ -1715,11 +1667,9 @@ bool CCarEnterExit::GetNearestCarPassengerDoor(const CPed &ped, const CVehicle &
 
     bool bFreeDoor = false;
 
-    if (ANIM_VEH_COACH == vehicle.pHandling->AnimGroup + ANIM_VEH_STD ||
-        vehicle.pHandling->AnimGroup + ANIM_VEH_STD == ANIM_VEH_BUS)
+    if (ANIM_VEH_COACH == vehicle.pHandling->AnimGroup + ANIM_VEH_STD || vehicle.pHandling->AnimGroup + ANIM_VEH_STD == ANIM_VEH_BUS)
     {
-        if ((!bRequireDoorNotBeingUsed || !(vehicle.m_nGettingInFlags & CAR_DOOR_FLAG_RF)) &&
-            (!bRequireDoorNotBlocked || IsRoomForPedToLeaveCar(vehicle, CAR_DOOR_RF, NULL)))
+        if ((!bRequireDoorNotBeingUsed || !(vehicle.m_nGettingInFlags & CAR_DOOR_FLAG_RF)) && (!bRequireDoorNotBlocked || IsRoomForPedToLeaveCar(vehicle, CAR_DOOR_RF, NULL)))
             bFreeDoor = true;
         if (bFreeDoor)
         {
@@ -1733,8 +1683,7 @@ bool CCarEnterExit::GetNearestCarPassengerDoor(const CPed &ped, const CVehicle &
     if (vehicle.GetBaseVehicleType() == VEHICLE_TYPE_BIKE || vehicle.UsesTandemSeating())
     {
         if (((bRequireSeatNotBeingUsed && !vehicle.pPassengers[0]) || !bRequireSeatNotBeingUsed) &&
-            (!bRequireDoorNotBeingUsed || !(vehicle.m_nGettingInFlags & CAR_DOOR_FLAG_LR)) &&
-            (!bRequireDoorNotBlocked || IsRoomForPedToLeaveCar(vehicle, CAR_DOOR_LR, NULL)))
+            (!bRequireDoorNotBeingUsed || !(vehicle.m_nGettingInFlags & CAR_DOOR_FLAG_LR)) && (!bRequireDoorNotBlocked || IsRoomForPedToLeaveCar(vehicle, CAR_DOOR_LR, NULL)))
         {
             vDoorPositionBackLeft = GetPositionToOpenCarDoor(vehicle, CAR_DOOR_LR);
             v2DToBackLeft.x = vDoorPositionBackLeft.x - ped.GetPosition().x;
@@ -1744,8 +1693,7 @@ bool CCarEnterExit::GetNearestCarPassengerDoor(const CPed &ped, const CVehicle &
 
         // the first test has bRequireSeatNotBeingUsed twice
         if (((bRequireSeatNotBeingUsed && !vehicle.pPassengers[0]) || !bRequireSeatNotBeingUsed) &&
-            (!bRequireDoorNotBeingUsed || !(vehicle.m_nGettingInFlags & CAR_DOOR_FLAG_RR)) &&
-            (!bRequireDoorNotBlocked || IsRoomForPedToLeaveCar(vehicle, CAR_DOOR_RR, NULL)))
+            (!bRequireDoorNotBeingUsed || !(vehicle.m_nGettingInFlags & CAR_DOOR_FLAG_RR)) && (!bRequireDoorNotBlocked || IsRoomForPedToLeaveCar(vehicle, CAR_DOOR_RR, NULL)))
         {
             vDoorPositionBackRight = GetPositionToOpenCarDoor(vehicle, CAR_DOOR_RR);
             v2DToBackRight.x = vDoorPositionBackRight.x - ped.GetPosition().x;
@@ -1755,8 +1703,7 @@ bool CCarEnterExit::GetNearestCarPassengerDoor(const CPed &ped, const CVehicle &
     }
     else
     {
-        if ((!bRequireSeatNotBeingUsed || !vehicle.pPassengers[0]) &&
-            (!bRequireDoorNotBeingUsed || !(vehicle.m_nGettingInFlags & CAR_DOOR_FLAG_RF)) &&
+        if ((!bRequireSeatNotBeingUsed || !vehicle.pPassengers[0]) && (!bRequireDoorNotBeingUsed || !(vehicle.m_nGettingInFlags & CAR_DOOR_FLAG_RF)) &&
             (!bRequireDoorNotBlocked || IsRoomForPedToLeaveCar(vehicle, CAR_DOOR_RF, NULL)))
         {
             vDoorPositionFrontRight = GetPositionToOpenCarDoor(vehicle, CAR_DOOR_RF);
@@ -1766,14 +1713,12 @@ bool CCarEnterExit::GetNearestCarPassengerDoor(const CPed &ped, const CVehicle &
         }
     }
 
-    CVehicleModelInfo *pModelInfo = (CVehicleModelInfo *)CModelInfo::GetModelInfo(vehicle.GetModelIndex());
+    CVehicleModelInfo* pModelInfo = (CVehicleModelInfo*)CModelInfo::GetModelInfo(vehicle.GetModelIndex());
     if (pModelInfo->GetNumberOfDoors() > 2)
     {
-        if (!(vehicle.pHandling->mFlags & MF_FORCE_DOORS_CHECK) ||
-            (vehicle.GetBaseVehicleType() == VEHICLE_TYPE_CAR && ((CAutomobile &)vehicle).m_aCarNodes[CAR_DOOR_LR]))
+        if (!(vehicle.pHandling->mFlags & MF_FORCE_DOORS_CHECK) || (vehicle.GetBaseVehicleType() == VEHICLE_TYPE_CAR && ((CAutomobile&)vehicle).m_aCarNodes[CAR_DOOR_LR]))
         {
-            if ((!bRequireSeatNotBeingUsed || !vehicle.pPassengers[1]) &&
-                (!bRequireDoorNotBeingUsed || !(vehicle.m_nGettingInFlags & CAR_DOOR_FLAG_LR)) &&
+            if ((!bRequireSeatNotBeingUsed || !vehicle.pPassengers[1]) && (!bRequireDoorNotBeingUsed || !(vehicle.m_nGettingInFlags & CAR_DOOR_FLAG_LR)) &&
                 (!bRequireDoorNotBlocked || IsRoomForPedToLeaveCar(vehicle, CAR_DOOR_LR, NULL)))
             {
                 vDoorPositionBackLeft = GetPositionToOpenCarDoor(vehicle, CAR_DOOR_LR);
@@ -1783,11 +1728,9 @@ bool CCarEnterExit::GetNearestCarPassengerDoor(const CPed &ped, const CVehicle &
             }
         }
 
-        if (!(vehicle.pHandling->mFlags & MF_FORCE_DOORS_CHECK) ||
-            (vehicle.GetBaseVehicleType() == VEHICLE_TYPE_CAR && ((CAutomobile &)vehicle).m_aCarNodes[CAR_DOOR_RR]))
+        if (!(vehicle.pHandling->mFlags & MF_FORCE_DOORS_CHECK) || (vehicle.GetBaseVehicleType() == VEHICLE_TYPE_CAR && ((CAutomobile&)vehicle).m_aCarNodes[CAR_DOOR_RR]))
         {
-            if ((!bRequireSeatNotBeingUsed || !vehicle.pPassengers[2]) &&
-                (!bRequireDoorNotBeingUsed || !(vehicle.m_nGettingInFlags & CAR_DOOR_FLAG_RR)) &&
+            if ((!bRequireSeatNotBeingUsed || !vehicle.pPassengers[2]) && (!bRequireDoorNotBeingUsed || !(vehicle.m_nGettingInFlags & CAR_DOOR_FLAG_RR)) &&
                 (!bRequireDoorNotBlocked || IsRoomForPedToLeaveCar(vehicle, CAR_DOOR_RR, NULL)))
             {
                 vDoorPositionBackRight = GetPositionToOpenCarDoor(vehicle, CAR_DOOR_RR);
@@ -1818,22 +1761,20 @@ bool CCarEnterExit::GetNearestCarPassengerDoor(const CPed &ped, const CVehicle &
     return bFreeDoor;
 }
 
-bool CCarEnterExit::GetNearestCarDoor(const CPed &ped, const CVehicle &vehicle, CVector &vDoorPos, int &iDoor)
+bool CCarEnterExit::GetNearestCarDoor(const CPed& ped, const CVehicle& vehicle, CVector& vDoorPos, int& iDoor)
 {
-    CVector *pvecJackingDriverDoor = vehicle.pDriver ? &ms_vecPedQuickDraggedOutCarAnimOffset : NULL;
-    CVector *pvecJackingPassengerDoor = vehicle.pPassengers[0] ? &ms_vecPedQuickDraggedOutCarAnimOffset : NULL;
+    CVector* pvecJackingDriverDoor = vehicle.pDriver ? &ms_vecPedQuickDraggedOutCarAnimOffset : NULL;
+    CVector* pvecJackingPassengerDoor = vehicle.pPassengers[0] ? &ms_vecPedQuickDraggedOutCarAnimOffset : NULL;
 
     const CVector vecDoorPositionLeft = GetPositionToOpenCarDoor(vehicle, CAR_DOOR_LF);
     const CVector vecDoorPositionRight = GetPositionToOpenCarDoor(vehicle, CAR_DOOR_RF);
 
-    if ((vehicle.GetBaseVehicleType() == VEHICLE_TYPE_BIKE && vehicle.GetVehicleType() != VEHICLE_TYPE_BMX) ||
-        vehicle.GetVehicleType() == VEHICLE_TYPE_QUADBIKE)
+    if ((vehicle.GetBaseVehicleType() == VEHICLE_TYPE_BIKE && vehicle.GetVehicleType() != VEHICLE_TYPE_BMX) || vehicle.GetVehicleType() == VEHICLE_TYPE_QUADBIKE)
     {
         pvecJackingDriverDoor = NULL;
         pvecJackingPassengerDoor = NULL;
 
-        if (ped.GetPedIntelligence()->GetTaskActive()->GetTaskType() !=
-                CTaskTypes::TASK_COMPLEX_ENTER_CAR_AS_PASSENGER &&
+        if (ped.GetPedIntelligence()->GetTaskActive()->GetTaskType() != CTaskTypes::TASK_COMPLEX_ENTER_CAR_AS_PASSENGER &&
             CMaths::Abs(vehicle.m_pMat->GetRight().z) < NEAREST_DOOR_WINDSCREEN_MAX_ROLL)
         {
             CVector vecTemp = ped.GetPosition() - vehicle.GetPosition();
@@ -1847,11 +1788,9 @@ bool CCarEnterExit::GetNearestCarDoor(const CPed &ped, const CVehicle &vehicle, 
 
             if (CMaths::Abs(f2PedHeading) < PI / 6.0f)
             {
-                if ((ped.IsPlayer() &&
-                     ped.GetPlayerData()->m_moveBlendRatio > NEAREST_DOOR_WINDSCREEN_PLAYER_MIN_MOVE_BLEND &&
+                if ((ped.IsPlayer() && ped.GetPlayerData()->m_moveBlendRatio > NEAREST_DOOR_WINDSCREEN_PLAYER_MIN_MOVE_BLEND && iDoor == 0) ||
+                    (!ped.IsPlayer() && ped.GetPedType() != PEDTYPE_COP && ped.GetMoveState() == PEDMOVE_RUN && ped.m_pPedStats->m_nTemper > NEAREST_DOOR_WINDSCREEN_MIN_TEMPER &&
                      iDoor == 0) ||
-                    (!ped.IsPlayer() && ped.GetPedType() != PEDTYPE_COP && ped.GetMoveState() == PEDMOVE_RUN &&
-                     ped.m_pPedStats->m_nTemper > NEAREST_DOOR_WINDSCREEN_MIN_TEMPER && iDoor == 0) ||
                     iDoor == CAR_WINDSCREEN)
                 {
                     if (IsRoomForPedToLeaveCar(vehicle, CAR_WINDSCREEN, pvecJackingDriverDoor))
@@ -1899,17 +1838,15 @@ bool CCarEnterExit::GetNearestCarDoor(const CPed &ped, const CVehicle &vehicle, 
     }
 
     if ((vehicle.pHandling->mFlags & MF_FORCE_DOORS_CHECK) && vehicle.GetBaseVehicleType() == VEHICLE_TYPE_CAR &&
-        (!((CAutomobile &)vehicle).m_aCarNodes[CAR_DOOR_LF] || !((CAutomobile &)vehicle).m_aCarNodes[CAR_DOOR_RF]))
+        (!((CAutomobile&)vehicle).m_aCarNodes[CAR_DOOR_LF] || !((CAutomobile&)vehicle).m_aCarNodes[CAR_DOOR_RF]))
     {
-        if (((CAutomobile &)vehicle).m_aCarNodes[CAR_DOOR_LF] &&
-            IsRoomForPedToLeaveCar(vehicle, CAR_DOOR_LF, pvecJackingDriverDoor))
+        if (((CAutomobile&)vehicle).m_aCarNodes[CAR_DOOR_LF] && IsRoomForPedToLeaveCar(vehicle, CAR_DOOR_LF, pvecJackingDriverDoor))
         {
             iDoor = CAR_DOOR_LF;
             vDoorPos = vecDoorPositionLeft;
             return true;
         }
-        if (((CAutomobile &)vehicle).m_aCarNodes[CAR_DOOR_RF] &&
-            IsRoomForPedToLeaveCar(vehicle, CAR_DOOR_RF, pvecJackingDriverDoor))
+        if (((CAutomobile&)vehicle).m_aCarNodes[CAR_DOOR_RF] && IsRoomForPedToLeaveCar(vehicle, CAR_DOOR_RF, pvecJackingDriverDoor))
         {
             iDoor = CAR_DOOR_RF;
             vDoorPos = vecDoorPositionLeft;
@@ -1933,8 +1870,7 @@ bool CCarEnterExit::GetNearestCarDoor(const CPed &ped, const CVehicle &vehicle, 
         return false;
     }
 
-    if (vehicle.pDriver &&
-        (CPedGroups::AreInSameGroup(vehicle.pDriver, &ped) || vehicle.pDriver->m_nPedFlags.bDontDragMeOutCar))
+    if (vehicle.pDriver && (CPedGroups::AreInSameGroup(vehicle.pDriver, &ped) || vehicle.pDriver->m_nPedFlags.bDontDragMeOutCar))
         return false;
 
     if (vehicle.m_nVehicleFlags.bIsBus || vec2DToLeft.MagnitudeSqr() < vec2DToRight.MagnitudeSqr())
@@ -1956,11 +1892,10 @@ bool CCarEnterExit::GetNearestCarDoor(const CPed &ped, const CVehicle &vehicle, 
 
     if (IsRoomForPedToLeaveCar(vehicle, CAR_DOOR_RF, pvecJackingPassengerDoor))
     {
-        if (vehicle.pPassengers[0] &&
-            !(vehicle.GetBaseVehicleType() == VEHICLE_TYPE_BIKE || vehicle.UsesTandemSeating()))
+        if (vehicle.pPassengers[0] && !(vehicle.GetBaseVehicleType() == VEHICLE_TYPE_BIKE || vehicle.UsesTandemSeating()))
         {
-            if (CPedGroups::AreInSameGroup(vehicle.pPassengers[0], &ped) ||
-                vehicle.pPassengers[0]->m_nPedFlags.bDontDragMeOutCar || vehicle.GetVehicleCreatedBy() == MISSION_VEHICLE)
+            if (CPedGroups::AreInSameGroup(vehicle.pPassengers[0], &ped) || vehicle.pPassengers[0]->m_nPedFlags.bDontDragMeOutCar ||
+                vehicle.GetVehicleCreatedBy() == MISSION_VEHICLE)
             {
                 if (IsRoomForPedToLeaveCar(vehicle, CAR_DOOR_LF, pvecJackingDriverDoor))
                 {
@@ -1971,8 +1906,7 @@ bool CCarEnterExit::GetNearestCarDoor(const CPed &ped, const CVehicle &vehicle, 
             }
         }
 
-        if ((vehicle.m_nGettingInFlags & CAR_DOOR_FLAG_RF) &&
-            IsRoomForPedToLeaveCar(vehicle, CAR_DOOR_LF, pvecJackingDriverDoor))
+        if ((vehicle.m_nGettingInFlags & CAR_DOOR_FLAG_RF) && IsRoomForPedToLeaveCar(vehicle, CAR_DOOR_LF, pvecJackingDriverDoor))
         {
             iDoor = CAR_DOOR_LF;
             vDoorPos = vecDoorPositionLeft;

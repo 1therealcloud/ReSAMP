@@ -1,19 +1,17 @@
 #include "SurfaceTable.h"
-#include "FileLoader.h"
-#include "FileMgr.h"
+
 #include "../Collision/ColPoint.h"
 #include "../Renderer/skidmarks.h"
 #include "../Renderer/weather.h"
+#include "FileLoader.h"
+#include "FileMgr.h"
+
 #include <stdio.h>
 #include <string.h>
 
-SurfaceInfos_c::SurfaceInfos_c()
-{
-}
+SurfaceInfos_c::SurfaceInfos_c() {}
 
-SurfaceInfos_c::~SurfaceInfos_c()
-{
-}
+SurfaceInfos_c::~SurfaceInfos_c() {}
 
 SurfaceInfos_c g_surfaceInfos;
 
@@ -26,7 +24,7 @@ void SurfaceInfos_c::Init()
 
 void SurfaceInfos_c::LoadAdhesiveLimits()
 {
-    char *pLine;
+    char* pLine;
     s_native fid;
 
     CFileMgr::SetDir("");
@@ -71,7 +69,7 @@ void SurfaceInfos_c::LoadSurfaceInfos()
 
     s_native fileId = CFileMgr::OpenFile("data\\surfinfo.dat", "r");
 
-    char *pLine;
+    char* pLine;
     while ((pLine = CFileLoader::LoadLine(fileId)) != NULL)
     {
         if (*pLine == '#' || *pLine == '\0')
@@ -92,15 +90,11 @@ void SurfaceInfos_c::LoadSurfaceInfos()
         int32 createsWheelMud, createsWheelDust, createsWheelSand, createsWheelSpray;
         int32 createsPlants, createsObjects, canClimb;
 
-        sscanf(
-            pLine,
-            "%s %s %f %f %s %s %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %s",
-            surfaceName, adhesionGroup, &typeGrip, &wetMult, skidmarkType, frictionEffect, &isSoftLanding,
-            &isSeeThrough, &isShootThrough, &isSand, &isWater, &isShallowWater, &isBeach, &isSteepSlope, &isGlass,
-            &isStairs, &isSkateable, &isPavement, &roughness, &flammability, &createsSparks, &cantSprintOn,
-            &leavesFootsteps, &producesFootDust, &makesCarDirty, &makesCarClean, &createsWheelGrass,
-            &createsWheelGravel, &createsWheelMud, &createsWheelDust, &createsWheelSand, &createsWheelSpray,
-            &createsPlants, &createsObjects, &canClimb, bulletFx);
+        sscanf(pLine, "%s %s %f %f %s %s %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %s", surfaceName, adhesionGroup, &typeGrip,
+               &wetMult, skidmarkType, frictionEffect, &isSoftLanding, &isSeeThrough, &isShootThrough, &isSand, &isWater, &isShallowWater, &isBeach, &isSteepSlope, &isGlass,
+               &isStairs, &isSkateable, &isPavement, &roughness, &flammability, &createsSparks, &cantSprintOn, &leavesFootsteps, &producesFootDust, &makesCarDirty, &makesCarClean,
+               &createsWheelGrass, &createsWheelGravel, &createsWheelMud, &createsWheelDust, &createsWheelSand, &createsWheelSpray, &createsPlants, &createsObjects, &canClimb,
+               bulletFx);
 
         uint32 surfaceId = GetSurfaceIdFromName(surfaceName);
 
@@ -185,7 +179,7 @@ void SurfaceInfos_c::LoadSurfaceAudioInfos()
 
     s_native fileId = CFileMgr::OpenFile("data\\surfaud.dat", "r");
 
-    char *pLine;
+    char* pLine;
     while ((pLine = CFileLoader::LoadLine(fileId)) != NULL)
     {
         if (*pLine == '#' || *pLine == '\0')
@@ -195,8 +189,7 @@ void SurfaceInfos_c::LoadSurfaceAudioInfos()
         int32 isConcrete, isGrass, isSand, isGravel;
         int32 isWood, isWater, isMetal, isLongGrass, isTile;
 
-        sscanf(pLine, "%s %d %d %d %d %d %d %d %d %d", surfaceName, &isConcrete, &isGrass, &isSand, &isGravel, &isWood,
-               &isWater, &isMetal, &isLongGrass, &isTile);
+        sscanf(pLine, "%s %d %d %d %d %d %d %d %d %d", surfaceName, &isConcrete, &isGrass, &isSand, &isGravel, &isWood, &isWater, &isMetal, &isLongGrass, &isTile);
 
         uint32 surfaceId = GetSurfaceIdFromName(surfaceName);
 
@@ -216,7 +209,7 @@ void SurfaceInfos_c::LoadSurfaceAudioInfos()
     CFileMgr::CloseFile(fileId);
 }
 
-uint32 SurfaceInfos_c::GetSurfaceIdFromName(char *surfaceName)
+uint32 SurfaceInfos_c::GetSurfaceIdFromName(char* surfaceName)
 {
     if (strcmp(surfaceName, "DEFAULT") == 0)
         return SURFACE_TYPE_DEFAULT;
@@ -800,7 +793,7 @@ bool8 SurfaceInfos_c::IsAudioTile(uint32 surfaceId)
     return m_surfaceInfos[surfaceId].isAudioTile;
 }
 
-float SurfaceInfos_c::GetAdhesiveLimit(CColPoint &colPoint)
+float SurfaceInfos_c::GetAdhesiveLimit(CColPoint& colPoint)
 {
     int32 groupTypeA = GetAdhesionGroup(colPoint.GetSurfaceTypeA());
     int32 groupTypeB = GetAdhesionGroup(colPoint.GetSurfaceTypeB());

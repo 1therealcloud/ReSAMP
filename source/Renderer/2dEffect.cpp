@@ -1,10 +1,10 @@
 #include "2DEffect.h"
 
-#include <string.h>
-
 #include "../Peds/PedAttractor.h"
 #include "../RwStuff/MemoryMgr.h"
 #include "../RwStuff/TxdStore.h"
+
+#include <string.h>
 // the original's file works out Camera.h and handlingMgr.h's constants at startup (8544f0-854590, #383)
 #include "../Core/Camera.h"
 #include "../Vehicles/handlingMgr.h"
@@ -118,9 +118,7 @@ CScriptedEffectPair::CScriptedEffectPair()
     Flush();
 }
 
-CScriptedEffectPair::~CScriptedEffectPair()
-{
-}
+CScriptedEffectPair::~CScriptedEffectPair() {}
 
 void CScriptedEffectPair::Flush()
 {
@@ -142,9 +140,7 @@ CScriptedEffectPairs::CScriptedEffectPairs()
     Flush();
 }
 
-CScriptedEffectPairs::~CScriptedEffectPairs()
-{
-}
+CScriptedEffectPairs::~CScriptedEffectPairs() {}
 
 int32 CScripted2dEffects::AddScripted2DEffect(const float fRadius)
 {
@@ -184,7 +180,7 @@ void CScriptedEffectPairs::Flush()
     m_iNoOfPairs = 0;
 }
 
-void CScriptedEffectPairs::AddPair(const CScriptedEffectPair &a)
+void CScriptedEffectPairs::AddPair(const CScriptedEffectPair& a)
 {
     if (m_iNoOfPairs < MAX_NUM_EFFECT_PAIRS)
     {
@@ -193,22 +189,22 @@ void CScriptedEffectPairs::AddPair(const CScriptedEffectPair &a)
     }
 }
 
-const CScriptedEffectPairs &CScripted2dEffects::GetEffectPairs(const C2dEffect *pEffect)
+const CScriptedEffectPairs& CScripted2dEffects::GetEffectPairs(const C2dEffect* pEffect)
 {
     const int index = GetIndex(pEffect);
 
-    const CScriptedEffectPairs &effectPairs = ms_effectPairs[index];
+    const CScriptedEffectPairs& effectPairs = ms_effectPairs[index];
     return effectPairs;
 }
 
 // ms_effects' index of pEffect, or -1 if it isn't a scripted effect
-int CScripted2dEffects::GetIndex(const C2dEffect *pEffect)
+int CScripted2dEffects::GetIndex(const C2dEffect* pEffect)
 {
     int index = -1;
     int i;
     for (i = 0; i < MAX_NUM_SCRIPTED_EFFECTS; i++)
     {
-        const C2dEffect *p = &ms_effects[i];
+        const C2dEffect* p = &ms_effects[i];
         if (pEffect == p)
         {
             index = i;
@@ -219,30 +215,30 @@ int CScripted2dEffects::GetIndex(const C2dEffect *pEffect)
     return index;
 }
 
-static void *RpGeometry2dEffectConstructor(void *pGeometry, RwInt32 offset, RwInt32 size)
+static void* RpGeometry2dEffectConstructor(void* pGeometry, RwInt32 offset, RwInt32 size)
 {
-    *RWPLUGINOFFSET(void *, pGeometry, g2dEffectPluginOffset) = NULL;
+    *RWPLUGINOFFSET(void*, pGeometry, g2dEffectPluginOffset) = NULL;
     return pGeometry;
 }
 
-static void *RpGeometry2dEffectDestructor(void *pGeometry, RwInt32 offset, RwInt32 size)
+static void* RpGeometry2dEffectDestructor(void* pGeometry, RwInt32 offset, RwInt32 size)
 {
-    for (int32 i = 0; i < RpGeometryGetNum2dEffects((RpGeometry *)pGeometry); i++)
-        RpGeometryGet2dEffect((RpGeometry *)pGeometry, i)->Shutdown();
+    for (int32 i = 0; i < RpGeometryGetNum2dEffects((RpGeometry*)pGeometry); i++)
+        RpGeometryGet2dEffect((RpGeometry*)pGeometry, i)->Shutdown();
 
-    if (*RWPLUGINOFFSET(void *, pGeometry, g2dEffectPluginOffset))
-        CMemoryMgr::Free(*RWPLUGINOFFSET(void *, pGeometry, g2dEffectPluginOffset));
+    if (*RWPLUGINOFFSET(void*, pGeometry, g2dEffectPluginOffset))
+        CMemoryMgr::Free(*RWPLUGINOFFSET(void*, pGeometry, g2dEffectPluginOffset));
 
     return pGeometry;
 }
 
-static void *RpGeometry2dEffectCopy(void *pGeometry, const void *pOtherGeometry, RwInt32 offset, RwInt32 size)
+static void* RpGeometry2dEffectCopy(void* pGeometry, const void* pOtherGeometry, RwInt32 offset, RwInt32 size)
 {
-    *RWPLUGINOFFSET(void *, pGeometry, g2dEffectPluginOffset) = NULL;
+    *RWPLUGINOFFSET(void*, pGeometry, g2dEffectPluginOffset) = NULL;
     return pGeometry;
 }
 
-static RwStream *RpGeometry2dEffectStreamRead(RwStream *pStream, RwInt32 len, void *pData, RwInt32 offset, RwInt32 size)
+static RwStream* RpGeometry2dEffectStreamRead(RwStream* pStream, RwInt32 len, void* pData, RwInt32 offset, RwInt32 size)
 {
     uint32 num;
     uint32 effectFileSize;
@@ -257,8 +253,8 @@ static RwStream *RpGeometry2dEffectStreamRead(RwStream *pStream, RwInt32 len, vo
     if (num > 0)
     {
         // the geometry's effects: their count, then the effects themselves (RpGeometryGet2dEffect)
-        void *pBuffer = CMemoryMgr::Malloc(num * sizeof(C2dEffect) + sizeof(uint32), 0);
-        C2dEffect *pEffects = (C2dEffect *)((uint8 *)pBuffer + sizeof(uint32));
+        void* pBuffer = CMemoryMgr::Malloc(num * sizeof(C2dEffect) + sizeof(uint32), 0);
+        C2dEffect* pEffects = (C2dEffect*)((uint8*)pBuffer + sizeof(uint32));
 
         for (int32 i = 0; i < num; i++)
         {
@@ -350,7 +346,7 @@ static RwStream *RpGeometry2dEffectStreamRead(RwStream *pStream, RwInt32 len, vo
                 {
                     RwStreamRead(pStream, &fsRoadsign, sizeof(RoadsignAttrFileStructure));
 
-                    CRoadsignAttr *attrRoadsign = &pEffects[i].attr.rs;
+                    CRoadsignAttr* attrRoadsign = &pEffects[i].attr.rs;
                     attrRoadsign->width = fsRoadsign.width;
                     attrRoadsign->height = fsRoadsign.height;
                     attrRoadsign->rotX = fsRoadsign.rotX;
@@ -359,11 +355,11 @@ static RwStream *RpGeometry2dEffectStreamRead(RwStream *pStream, RwInt32 len, vo
                     attrRoadsign->flags = fsRoadsign.flags;
                     attrRoadsign->m_rsAtomic = NULL;
 
-                    char *dstTextTabPtr = (char *)CMemoryMgr::Malloc(sizeof(fsRoadsign.textTabPtr), 0);
+                    char* dstTextTabPtr = (char*)CMemoryMgr::Malloc(sizeof(fsRoadsign.textTabPtr), 0);
                     attrRoadsign->textTabPtr = dstTextTabPtr;
 
-                    char *srcText = fsRoadsign.textTabPtr;
-                    char *dstText = dstTextTabPtr;
+                    char* srcText = fsRoadsign.textTabPtr;
+                    char* dstText = dstTextTabPtr;
                     memcpy(dstText, srcText, sizeof(fsRoadsign.textTabPtr));
                 }
                 else
@@ -382,7 +378,7 @@ static RwStream *RpGeometry2dEffectStreamRead(RwStream *pStream, RwInt32 len, vo
                 {
                     RwStreamRead(pStream, &entryexit, effectFileSize);
 
-                    CEntryExitAttr *attrEntryExit = &pEffects[i].attr.e;
+                    CEntryExitAttr* attrEntryExit = &pEffects[i].attr.e;
                     attrEntryExit->prot = entryexit.prot;
                     attrEntryExit->wx = entryexit.wx;
                     attrEntryExit->wy = entryexit.wy;
@@ -411,7 +407,7 @@ static RwStream *RpGeometry2dEffectStreamRead(RwStream *pStream, RwInt32 len, vo
                 {
                     RwStreamRead(pStream, &coverpoint, sizeof(CCoverPointAttr));
 
-                    CCoverPointAttr *attrCoverPoint = &pEffects[i].attr.c;
+                    CCoverPointAttr* attrCoverPoint = &pEffects[i].attr.c;
                     attrCoverPoint->DirOfCoverX = coverpoint.DirOfCoverX;
                     attrCoverPoint->DirOfCoverY = coverpoint.DirOfCoverY;
                     attrCoverPoint->Usage = coverpoint.Usage;
@@ -432,7 +428,7 @@ static RwStream *RpGeometry2dEffectStreamRead(RwStream *pStream, RwInt32 len, vo
                 {
                     RwStreamRead(pStream, &trigger, sizeof(CTriggerPointAttr));
 
-                    CTriggerPointAttr *attrTriggerPoint = &pEffects[i].attr.t;
+                    CTriggerPointAttr* attrTriggerPoint = &pEffects[i].attr.t;
                     attrTriggerPoint->Index = trigger.Index;
                 }
                 else
@@ -448,7 +444,7 @@ static RwStream *RpGeometry2dEffectStreamRead(RwStream *pStream, RwInt32 len, vo
                 {
                     RwStreamRead(pStream, &escalator, sizeof(CEscalatorAttr));
 
-                    CEscalatorAttr *attrEscalator = &pEffects[i].attr.es;
+                    CEscalatorAttr* attrEscalator = &pEffects[i].attr.es;
                     attrEscalator->bGoingUp = escalator.bGoingUp;
                     attrEscalator->Coors1X = escalator.Coors1X;
                     attrEscalator->Coors1Y = escalator.Coors1Y;
@@ -473,7 +469,7 @@ static RwStream *RpGeometry2dEffectStreamRead(RwStream *pStream, RwInt32 len, vo
                 {
                     RwStreamRead(pStream, &pedqueue, sizeof(PedQueueAttrFileStructure));
 
-                    CPedQueueAttr *attrPedQueue = &pEffects[i].attr.q;
+                    CPedQueueAttr* attrPedQueue = &pEffects[i].attr.q;
                     attrPedQueue->m_queueDir.x = pedqueue.dx;
                     attrPedQueue->m_queueDir.y = pedqueue.dy;
                     attrPedQueue->m_queueDir.z = pedqueue.dz;
@@ -504,33 +500,30 @@ static RwStream *RpGeometry2dEffectStreamRead(RwStream *pStream, RwInt32 len, vo
             }
         }
 
-        *(uint32 *)pBuffer = num;
-        *RWPLUGINOFFSET(void *, pData, g2dEffectPluginOffset) = pBuffer;
+        *(uint32*)pBuffer = num;
+        *RWPLUGINOFFSET(void*, pData, g2dEffectPluginOffset) = pBuffer;
     }
 
     return pStream;
 }
 
-static RwStream *RpGeometry2dEffectStreamWrite(RwStream *pStream, RwInt32 len, const void *pData, RwInt32 offset,
-                                               RwInt32 size)
+static RwStream* RpGeometry2dEffectStreamWrite(RwStream* pStream, RwInt32 len, const void* pData, RwInt32 offset, RwInt32 size)
 {
     return pStream;
 }
 
-static RwInt32 RpGeometry2dEffectStreamGetSize(const void *pData, RwInt32 offset, RwInt32 size)
+static RwInt32 RpGeometry2dEffectStreamGetSize(const void* pData, RwInt32 offset, RwInt32 size)
 {
     return -1;
 }
 
 bool C2dEffect::PluginAttach()
 {
-    int plugInSize = sizeof(void *);
+    int plugInSize = sizeof(void*);
 
-    g2dEffectPluginOffset = RpGeometryRegisterPlugin(plugInSize, rwID_2DEFFECTPLUGIN, RpGeometry2dEffectConstructor,
-                                                     RpGeometry2dEffectDestructor, RpGeometry2dEffectCopy);
+    g2dEffectPluginOffset = RpGeometryRegisterPlugin(plugInSize, rwID_2DEFFECTPLUGIN, RpGeometry2dEffectConstructor, RpGeometry2dEffectDestructor, RpGeometry2dEffectCopy);
 
-    RpGeometryRegisterPluginStream(rwID_2DEFFECTPLUGIN, RpGeometry2dEffectStreamRead, RpGeometry2dEffectStreamWrite,
-                                   RpGeometry2dEffectStreamGetSize);
+    RpGeometryRegisterPluginStream(rwID_2DEFFECTPLUGIN, RpGeometry2dEffectStreamRead, RpGeometry2dEffectStreamWrite, RpGeometry2dEffectStreamGetSize);
 
     return g2dEffectPluginOffset != -1;
 }
@@ -543,19 +536,19 @@ uint16 C2dEffect::Roadsign_GetNumLinesFromFlags(CRoadsignAttrFlags rsFlags)
 
     switch (rsFlags.nNumLines)
     {
-    case 1:
-        numLines = 1;
-        break;
-    case 2:
-        numLines = 2;
-        break;
-    case 3:
-        numLines = 3;
-        break;
-    case 0:
-    default:
-        numLines = 4;
-        break;
+        case 1:
+            numLines = 1;
+            break;
+        case 2:
+            numLines = 2;
+            break;
+        case 3:
+            numLines = 3;
+            break;
+        case 0:
+        default:
+            numLines = 4;
+            break;
     }
 
     return numLines;
@@ -567,19 +560,19 @@ uint16 C2dEffect::Roadsign_GetNumLettersFromFlags(CRoadsignAttrFlags rsFlags)
 
     switch (rsFlags.nNumLetters)
     {
-    case 1:
-        numLetters = 2;
-        break;
-    case 2:
-        numLetters = 4;
-        break;
-    case 3:
-        numLetters = 8;
-        break;
-    case 0:
-    default:
-        numLetters = 16;
-        break;
+        case 1:
+            numLetters = 2;
+            break;
+        case 2:
+            numLetters = 4;
+            break;
+        case 3:
+            numLetters = 8;
+            break;
+        case 0:
+        default:
+            numLetters = 16;
+            break;
     }
 
     return numLetters;
@@ -591,19 +584,19 @@ uint16 C2dEffect::Roadsign_GetPaletteIDFromFlags(CRoadsignAttrFlags rsFlags)
 
     switch (rsFlags.nPaletteID)
     {
-    case 1:
-        palID = 1;
-        break;
-    case 2:
-        palID = 2;
-        break;
-    case 3:
-        palID = 3;
-        break;
-    case 0:
-    default:
-        palID = 0;
-        break;
+        case 1:
+            palID = 1;
+            break;
+        case 2:
+            palID = 2;
+            break;
+        case 3:
+            palID = 3;
+            break;
+        case 0:
+        default:
+            palID = 0;
+            break;
     }
 
     return palID;

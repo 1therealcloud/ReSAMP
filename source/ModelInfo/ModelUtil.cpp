@@ -1,6 +1,7 @@
 #include "ModelUtil.h"
-#include "ModelInfo.h"
+
 #include "../Renderer/Streaming.h"
+#include "ModelInfo.h"
 
 #define MAX_MODEL_IDS 20000
 
@@ -21,7 +22,7 @@ static bool IsModelOfType(int iModel, int iType)
 {
     if (iModel < 0 || iModel >= MAX_MODEL_IDS)
         return false;
-    CBaseModelInfo *pInfo = CModelInfo::GetModelInfo(iModel);
+    CBaseModelInfo* pInfo = CModelInfo::GetModelInfo(iModel);
     return pInfo && pInfo->GetModelType() == iType;
 }
 
@@ -39,9 +40,8 @@ bool IsValidVehicleModel(int iModel)
 int GetWeaponModel(int iWeapon)
 {
     static const short s_Models[47] = {
-        -1,  331, 333, 334, 335, 336, 337, 338, 339, 341, 321, 322, 323, 324, 325, 326,
-        342, 343, 344, -1,  -1,  -1,  346, 347, 348, 349, 350, 351, 352, 353, 355, 356,
-        372, 357, 358, 359, 360, 361, 362, 363, 364, 365, 366, 367, 368, 369, 371,
+        -1,  331, 333, 334, 335, 336, 337, 338, 339, 341, 321, 322, 323, 324, 325, 326, 342, 343, 344, -1,  -1,  -1,  346, 347,
+        348, 349, 350, 351, 352, 353, 355, 356, 372, 357, 358, 359, 360, 361, 362, 363, 364, 365, 366, 367, 368, 369, 371,
     };
     if (iWeapon < 0 || iWeapon > 46)
         return -1;
@@ -61,8 +61,7 @@ bool IsTrainVehicleModel(int iModel)
 
 bool IsTrailerVehicleModel(int iModel)
 {
-    return iModel == 435 || iModel == 450 || iModel == 584 || iModel == 591 || iModel == 606 || iModel == 607 ||
-           iModel == 608 || iModel == 610 || iModel == 611;
+    return iModel == 435 || iModel == 450 || iModel == 584 || iModel == 591 || iModel == 606 || iModel == 607 || iModel == 608 || iModel == 610 || iModel == 611;
 }
 
 // sa-mp's CVehicle::IsTrainPart, engines and carriages

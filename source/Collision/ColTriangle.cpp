@@ -1,7 +1,8 @@
 #include "ColTriangle.h"
+
 #include "../Maths/Maths.h"
 
-void CColTrianglePlane::Set(const CollisionVector *aVectors, CColTriangle &tri)
+void CColTrianglePlane::Set(const CollisionVector* aVectors, CColTriangle& tri)
 {
     CVector normal;
     float normalOffset;

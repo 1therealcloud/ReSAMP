@@ -2,7 +2,7 @@
 #pragma once
 
 #include "../Core/Dummy.h"
-#include "PedType.h"  // ePedType, for SetPedType/GetPedType (Android's DummyPed.h includes it)
+#include "PedType.h" // ePedType, for SetPedType/GetPedType (Android's DummyPed.h includes it)
 
 class CDummyPed : public CDummy
 {

@@ -1,11 +1,12 @@
 #include "pickuppool.h"
-#include "nethooks.h"
-#include "../ModelInfo/ModelUtil.h"
-#include "../Control/pickups.h"
 
-#define PICKUP_WEAPON_TYPE 4    // PICKUP_ONCE_TIMEOUT, what sa-mp gives dropped weapons
+#include "../Control/pickups.h"
+#include "../ModelInfo/ModelUtil.h"
+#include "nethooks.h"
+
+#define PICKUP_WEAPON_TYPE 4 // PICKUP_ONCE_TIMEOUT, what sa-mp gives dropped weapons
 #define PICKUP_NOTIFY_COOLDOWN 15
-#define PICKUP_VEHICLE_TYPE 14  // PICKUP_FLOATINGPACKAGE_FLOATING, sa-mp's vehicle only pickup
+#define PICKUP_VEHICLE_TYPE 14 // PICKUP_FLOATINGPACKAGE_FLOATING, sa-mp's vehicle only pickup
 
 CPickupPool::CPickupPool()
 {
@@ -26,7 +27,7 @@ CPickupPool::~CPickupPool()
         Destroy(i);
 }
 
-void CPickupPool::New(PICKUP *pPickup, int iPickup)
+void CPickupPool::New(PICKUP* pPickup, int iPickup)
 {
     if (iPickup < 0 || iPickup >= MAX_PICKUPS || !pPickup)
         return;
@@ -37,8 +38,7 @@ void CPickupPool::New(PICKUP *pPickup, int iPickup)
 
     // COMMAND_CREATE_PICKUP
     memcpy(&m_Pickups[iPickup], pPickup, sizeof(PICKUP));
-    m_dwHnd[iPickup] = CPickups::GenerateNewOne(CVector(pPickup->fX, pPickup->fY, pPickup->fZ), pPickup->iModel,
-                                                (UInt8)pPickup->iType, 0, 0, false, NULL);
+    m_dwHnd[iPickup] = CPickups::GenerateNewOne(CVector(pPickup->fX, pPickup->fY, pPickup->fZ), pPickup->iModel, (UInt8)pPickup->iType, 0, 0, false, NULL);
     m_iTimer[iPickup] = 0;
     m_droppedWeapon[iPickup].bDroppedWeapon = false;
     m_droppedWeapon[iPickup].fromPlayer = INVALID_PLAYER_ID;

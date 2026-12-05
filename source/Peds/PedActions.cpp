@@ -1,23 +1,23 @@
-#include "Ped.h"
-#include "PlayerPed.h"
-#include "PedIntelligence.h"
-#include "PlayerSlots.h"
-#include "../Core/Camera.h"
-#include "../ModelInfo/ModelUtil.h"
-#include "../Renderer/Streaming.h"
 #include "../Animation/AnimBlendAssociation.h"
 #include "../Animation/AnimManager.h"
 #include "../Animation/PedAnims.h"
+#include "../Collision/ColPoint.h"
+#include "../Core/Camera.h"
+#include "../Core/World.h"
+#include "../ModelInfo/ModelUtil.h"
+#include "../Renderer/Streaming.h"
 #include "../Task/TaskAnims.h"
-#include "../Task/TaskManager.h"
-#include "../Task/TaskCarUtils.h"
-#include "../Task/TaskCarAccessories.h"
 #include "../Task/TaskCar.h"
+#include "../Task/TaskCarAccessories.h"
+#include "../Task/TaskCarUtils.h"
+#include "../Task/TaskManager.h"
+#include "../Task/TaskTypes.h"
 #include "../Vehicles/Vehicle.h"
 #include "../Weapons/Weapon.h"
-#include "../Core/World.h"
-#include "../Collision/ColPoint.h"
-#include "../Task/TaskTypes.h"
+#include "Ped.h"
+#include "PedIntelligence.h"
+#include "PlayerPed.h"
+#include "PlayerSlots.h"
 
 #include <string.h>
 
@@ -48,7 +48,7 @@ void CPed::SetHeadingDeg(float fDegrees)
 }
 
 // as COMMAND_WARP_CHAR_FROM_CAR_TO_COORD (also fine on foot)
-void CPed::TeleportTo(const CVector &vecPos)
+void CPed::TeleportTo(const CVector& vecPos)
 {
     CVector vecPlace = vecPos;
     if (m_nPedFlags.bInVehicle && m_pMyVehicle)
@@ -73,7 +73,7 @@ void CPed::SetSkin(int iSkin)
 // as COMMAND_REMOVE_CHAR_FROM_CAR_MAINTAIN_POSITION
 void CPed::RemoveFromVehicle()
 {
-    CVehicle *pVehicle = m_pMyVehicle;
+    CVehicle* pVehicle = m_pMyVehicle;
     if (!pVehicle || !m_nPedFlags.bInVehicle)
         return;
     const CVector vStartPos = GetPosition();
@@ -127,8 +127,7 @@ bool CPed::GiveAndArmWeapon(int iWeapon, int iAmmo)
 
 // as sa-mp's CPed::ApplyAnimation: name checks, the SEX library refused, the block loaded synchronously, then
 // COMMAND_TASK_PLAY_ANIM_NON_INTERRUPTABLE (opcode 0x812)
-bool CPed::ApplyScriptAnimation(const char *szLib, const char *szName, float fDelta, bool bLoop, bool bLockX,
-                                bool bLockY, bool bFreeze, int iTime)
+bool CPed::ApplyScriptAnimation(const char* szLib, const char* szName, float fDelta, bool bLoop, bool bLockX, bool bLockY, bool bFreeze, int iTime)
 {
     if (!szLib || !szName)
         return false;
@@ -159,14 +158,13 @@ bool CPed::ApplyScriptAnimation(const char *szLib, const char *szName, float fDe
         flags |= ABA_FLAG_CANEXTRACTXVELOCITY;
     if (!bFreeze)
         flags |= ABA_FLAG_ISFINISHAUTOREMOVE;
-    CTask *pTask = new CTaskSimpleRunNamedAnim(szName, szLib, flags, fDelta, iTime > 0 ? iTime : -1, true, false,
-                                               false, false);
+    CTask* pTask = new CTaskSimpleRunNamedAnim(szName, szLib, flags, fDelta, iTime > 0 ? iTime : -1, true, false, false, false);
     GetPedIntelligence()->GetTaskManager().SetTask(pTask, TASK_PRIORITY_PRIMARY, false);
     return true;
 }
 
 // sa-mp's CPed::PutIntoVehicle: the warp script commands, which flush the ped's tasks first
-void CPed::PutIntoVehicle(CVehicle *pVehicle, int iSeat)
+void CPed::PutIntoVehicle(CVehicle* pVehicle, int iSeat)
 {
     if (!pVehicle)
         return;
@@ -198,9 +196,8 @@ void CPed::PutIntoVehicle(CVehicle *pVehicle, int iSeat)
 // sa-mp's CPed::IsPassenger: not the driver, or in a train carriage
 bool CPed::IsPassenger()
 {
-    CVehicle *pVehicle = m_pMyVehicle;
-    return pVehicle && m_nPedFlags.bInVehicle &&
-           (pVehicle->pDriver != this || pVehicle->GetModelIndex() == 570 || pVehicle->GetModelIndex() == 569);
+    CVehicle* pVehicle = m_pMyVehicle;
+    return pVehicle && m_nPedFlags.bInVehicle && (pVehicle->pDriver != this || pVehicle->GetModelIndex() == 570 || pVehicle->GetModelIndex() == 569);
 }
 
 bool CPed::IsInVehicle()
@@ -209,20 +206,19 @@ bool CPed::IsInVehicle()
 }
 
 // sa-mp CPed::GetFloor: a ray 1.75 down from 0.25 under the ped, vehicles and objects only
-CEntity *CPed::GetFloor()
+CEntity* CPed::GetFloor()
 {
     CVector vecStart = GetPosition();
     vecStart.z -= 0.25f;
     CVector vecEnd = vecStart;
     vecEnd.z -= 1.75f;
     CColPoint colPoint;
-    CEntity *pEntity = nullptr;
-    CWorld::ProcessLineOfSight(vecStart, vecEnd, colPoint, pEntity, false, true, false, true, false, false, false,
-                               false);
+    CEntity* pEntity = nullptr;
+    CWorld::ProcessLineOfSight(vecStart, vecEnd, colPoint, pEntity, false, true, false, true, false, false, false, false);
     return pEntity;
 }
 
-CTask *CPed::GetTaskAtPriority(int iPriority)
+CTask* CPed::GetTaskAtPriority(int iPriority)
 {
     return GetPedIntelligence()->GetTaskManager().GetTask(iPriority);
 }
@@ -230,24 +226,22 @@ CTask *CPed::GetTaskAtPriority(int iPriority)
 // falling and getting up, leaving a car or a car transition in progress
 bool CPed::IsInCarTransitionOrGettingUp()
 {
-    CTask *pTemp = GetTaskAtPriority(TASK_PRIORITY_EVENT_RESPONSE_TEMP);
-    CTask *pDefault = GetTaskAtPriority(TASK_PRIORITY_DEFAULT);
+    CTask* pTemp = GetTaskAtPriority(TASK_PRIORITY_EVENT_RESPONSE_TEMP);
+    CTask* pDefault = GetTaskAtPriority(TASK_PRIORITY_DEFAULT);
     int iDefault = pDefault ? pDefault->GetTaskType() : -1;
-    return (pTemp && pTemp->GetTaskType() == CTaskTypes::TASK_COMPLEX_FALL_AND_GET_UP) ||
-           iDefault == CTaskTypes::TASK_COMPLEX_LEAVE_CAR || iDefault == CTaskTypes::TASK_COMPLEX_ENTER_CAR_AS_PASSENGER ||
-           iDefault == CTaskTypes::TASK_COMPLEX_ENTER_CAR_AS_PASSENGER_TIMED ||
-           iDefault == CTaskTypes::TASK_COMPLEX_ENTER_CAR_AS_DRIVER ||
-           iDefault == CTaskTypes::TASK_COMPLEX_ENTER_CAR_AS_DRIVER_TIMED;
+    return (pTemp && pTemp->GetTaskType() == CTaskTypes::TASK_COMPLEX_FALL_AND_GET_UP) || iDefault == CTaskTypes::TASK_COMPLEX_LEAVE_CAR ||
+           iDefault == CTaskTypes::TASK_COMPLEX_ENTER_CAR_AS_PASSENGER || iDefault == CTaskTypes::TASK_COMPLEX_ENTER_CAR_AS_PASSENGER_TIMED ||
+           iDefault == CTaskTypes::TASK_COMPLEX_ENTER_CAR_AS_DRIVER || iDefault == CTaskTypes::TASK_COMPLEX_ENTER_CAR_AS_DRIVER_TIMED;
 }
 
 bool CPed::IsDoingJumpTask()
 {
-    CTask *pDefault = GetTaskAtPriority(TASK_PRIORITY_DEFAULT);
+    CTask* pDefault = GetTaskAtPriority(TASK_PRIORITY_DEFAULT);
     return pDefault && pDefault->GetTaskType() == CTaskTypes::TASK_COMPLEX_JUMP;
 }
 
 // surfing: stand at vecOffset in the entity's space and move with it; z speed stays the ped's own
-void CPed::RideOnEntity(CPhysical *pEntity, const CVector &vecOffset)
+void CPed::RideOnEntity(CPhysical* pEntity, const CVector& vecOffset)
 {
     SetPosition(pEntity->GetMatrix() * vecOffset);
     m_vecMoveSpeed.x = pEntity->m_vecMoveSpeed.x;
@@ -256,7 +250,7 @@ void CPed::RideOnEntity(CPhysical *pEntity, const CVector &vecOffset)
 }
 
 // the ped's position in the entity's space
-CVector CPed::GetOffsetFromEntity(CPhysical *pEntity)
+CVector CPed::GetOffsetFromEntity(CPhysical* pEntity)
 {
     CMatrix matInv = Invert(pEntity->GetMatrix());
     return matInv * GetPosition();

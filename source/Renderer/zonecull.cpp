@@ -1,4 +1,5 @@
 #include "zonecull.h"
+
 #include "../Core/Camera.h"
 #include "../Core/Timer.h"
 #include "../Core/player.h"
@@ -32,7 +33,7 @@ CVector CZoneDef::FindCenter()
     return CVector(CornerX + Vec1X * 0.5f + Vec2X * 0.5f, CornerY + Vec1Y * 0.5f + Vec2Y * 0.5f, (MinZ + MaxZ) * 0.5f);
 }
 
-void CZoneDef::FindBoundingBox(CVector *pMin, CVector *pMax)
+void CZoneDef::FindBoundingBox(CVector* pMin, CVector* pMax)
 {
     pMin->x = CornerX + MIN(Vec1X, 0) + MIN(Vec2X, 0);
     pMax->x = CornerX + MAX(Vec1X, 0) + MAX(Vec2X, 0);
@@ -96,7 +97,7 @@ Int32 CCullZones::FindTunnelAttributesForCoors(CVector TestCoors)
     return Flags;
 }
 
-CMirrorAttributeZone *CCullZones::FindMirrorAttributesForCoors(CVector TestCoors)
+CMirrorAttributeZone* CCullZones::FindMirrorAttributesForCoors(CVector TestCoors)
 {
     for (Int32 Zone = 0; Zone < NumMirrorAttributeZones; Zone++)
     {
@@ -109,7 +110,7 @@ CMirrorAttributeZone *CCullZones::FindMirrorAttributesForCoors(CVector TestCoors
     return NULL;
 }
 
-CAttributeZone *CCullZones::FindZoneWithStairsAttributeForPlayer()
+CAttributeZone* CCullZones::FindZoneWithStairsAttributeForPlayer()
 {
     Int32 Zone;
     CVector TestCoors = FindPlayerCoors();
@@ -125,8 +126,7 @@ CAttributeZone *CCullZones::FindZoneWithStairsAttributeForPlayer()
     return NULL;
 }
 
-void CCullZones::AddTunnelAttributeZone(const CVector &posn, float ArgVec1X, float ArgVec1Y, float ArgMinZ,
-                                        float ArgVec2X, float ArgVec2Y, float ArgMaxZ, UInt16 ArgFlags)
+void CCullZones::AddTunnelAttributeZone(const CVector& posn, float ArgVec1X, float ArgVec1Y, float ArgMinZ, float ArgVec2X, float ArgVec2Y, float ArgMaxZ, UInt16 ArgFlags)
 {
     aTunnelAttributeZones[NumTunnelAttributeZones].ZoneDef.CornerX = posn.x - ArgVec1X - ArgVec2X;
     aTunnelAttributeZones[NumTunnelAttributeZones].ZoneDef.CornerY = posn.y - ArgVec1Y - ArgVec2Y;
@@ -141,10 +141,8 @@ void CCullZones::AddTunnelAttributeZone(const CVector &posn, float ArgVec1X, flo
     NumTunnelAttributeZones++;
 }
 
-void CCullZones::AddMirrorAttributeZone(const CVector &posn, float ArgVec1X, float ArgVec1Y, float ArgMinZ,
-                                        float ArgVec2X, float ArgVec2Y, float ArgMaxZ, UInt16 ArgFlags,
-                                        float ArgMirrorV, float ArgMirrorNormalX, float ArgMirrorNormalY,
-                                        float ArgMirrorNormalZ)
+void CCullZones::AddMirrorAttributeZone(const CVector& posn, float ArgVec1X, float ArgVec1Y, float ArgMinZ, float ArgVec2X, float ArgVec2Y, float ArgMaxZ, UInt16 ArgFlags,
+                                        float ArgMirrorV, float ArgMirrorNormalX, float ArgMirrorNormalY, float ArgMirrorNormalZ)
 {
     aMirrorAttributeZones[NumMirrorAttributeZones].ZoneDef.CornerX = posn.x - ArgVec1X - ArgVec2X;
     aMirrorAttributeZones[NumMirrorAttributeZones].ZoneDef.CornerY = posn.y - ArgVec1Y - ArgVec2Y;
@@ -249,8 +247,8 @@ bool CCullZones::DoExtraAirResistanceForPlayer()
     return false;
 }
 
-bool IsPointWithinArbitraryArea(float TestPointX, float TestPointY, float Point1X, float Point1Y, float Point2X,
-                                float Point2Y, float Point3X, float Point3Y, float Point4X, float Point4Y)
+bool IsPointWithinArbitraryArea(float TestPointX, float TestPointY, float Point1X, float Point1Y, float Point2X, float Point2Y, float Point3X, float Point3Y, float Point4X,
+                                float Point4Y)
 {
     if ((TestPointX - Point1X) * (Point2Y - Point1Y) - (TestPointY - Point1Y) * (Point2X - Point1X) < 0.0f)
         return false;
@@ -270,23 +268,23 @@ void CCullZones::Update()
 
     switch (CTimer::m_FrameCounter & 7)
     {
-    case 2:
-        TestCoors = *TheCamera.GetGameCamPosition();
+        case 2:
+            TestCoors = *TheCamera.GetGameCamPosition();
 
-        CurrentFlags_Camera = FindAttributesForCoors(TestCoors);
-        break;
+            CurrentFlags_Camera = FindAttributesForCoors(TestCoors);
+            break;
 
-    case 6:
-        TestCoors = FindPlayerCoors();
+        case 6:
+            TestCoors = FindPlayerCoors();
 
-        CurrentFlags_Player = FindAttributesForCoors(TestCoors);
+            CurrentFlags_Player = FindAttributesForCoors(TestCoors);
 
-        break;
+            break;
     }
 }
 
-void CCullZones::AddCullZone(const CVector &posn, float ArgVec1X, float ArgVec1Y, float ArgMinZ, float ArgVec2X,
-                             float ArgVec2Y, float ArgMaxZ, UInt16 ArgFlags, Int16 ArgWantedLevelDrop)
+void CCullZones::AddCullZone(const CVector& posn, float ArgVec1X, float ArgVec1Y, float ArgMinZ, float ArgVec2X, float ArgVec2Y, float ArgMaxZ, UInt16 ArgFlags,
+                             Int16 ArgWantedLevelDrop)
 {
     if ((ArgFlags & ATTRZONE_TUNNELTRANSITION) || (ArgFlags & ATTRZONE_TUNNEL))
     {

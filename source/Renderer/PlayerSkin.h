@@ -1,8 +1,8 @@
 #pragma once
 
-#include <rwcore.h>
-
 #include "../Core/dma.h"
+
+#include <rwcore.h>
 
 // RenderFrontendSkinEdit: the player's model in front of the camera at this offset, turned this many degrees every
 // this many ms (pause-mode time), and lit by this grey ambient light
@@ -20,7 +20,7 @@ class CPlayerSkin
 public:
     static void Initialise();
     static void Shutdown();
-    static RwTexture *GetSkinTexture(const char *pName);
+    static RwTexture* GetSkinTexture(const char* pName);
     static void BeginFrontendSkinEdit();
     static void RenderFrontendSkinEdit();
     static void EndFrontendSkinEdit();

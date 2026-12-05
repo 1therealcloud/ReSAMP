@@ -1,4 +1,5 @@
 #include "WeaponModelInfo.h"
+
 #include "../RwStuff/VisibilityPlugins.h"
 #include "../RwStuff/handy.h"
 #include "../Vehicles/Vehicle.h"
@@ -10,22 +11,22 @@ void CWeaponModelInfo::Init()
     m_weaponInfo = WEAPONTYPE_UNARMED;
 }
 
-void CWeaponModelInfo::SetClump(RpClump *pClump)
+void CWeaponModelInfo::SetClump(RpClump* pClump)
 {
     CClumpModelInfo::SetClump(pClump);
-    RpClumpForAllAtomics(pClump, SetAtomicRendererCB, (void *)CVisibilityPlugins::RenderWeaponCB);
+    RpClumpForAllAtomics(pClump, SetAtomicRendererCB, (void*)CVisibilityPlugins::RenderWeaponCB);
 
-    RwFrame *pFlashFrame = GetFrameFromName(pClump, "gunflash");
+    RwFrame* pFlashFrame = GetFrameFromName(pClump, "gunflash");
     if (pFlashFrame)
     {
-        RpAtomic *pFlashAtomic = (RpAtomic *)GetFirstObject(pFlashFrame);
+        RpAtomic* pFlashAtomic = (RpAtomic*)GetFirstObject(pFlashFrame);
         if (pFlashAtomic)
         {
             CVehicle::SetComponentAtomicAlpha(pFlashAtomic, 0);
             rwObjectSetFlags(pFlashAtomic, 0);
 
-            RpGeometry *pGeom = RpAtomicGetGeometry(pFlashAtomic);
-            RpMaterial *pMat = RpGeometryGetMaterial(pGeom, 0);
+            RpGeometry* pGeom = RpAtomicGetGeometry(pFlashAtomic);
+            RpMaterial* pMat = RpGeometryGetMaterial(pGeom, 0);
             pMat->surfaceProps.ambient = WEAPON_FLASH_AMBIENT;
         }
     }

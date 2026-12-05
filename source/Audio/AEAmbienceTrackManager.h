@@ -38,7 +38,7 @@ class CAEAmbienceTrackManager
     Bool8 m_bLastAmbienceOverrodeRadio;
     Bool8 m_bStartAmbienceAtBeginning;
     Int8 m_nAmbienceRadioStation;
-    int m_nHardwareClientHandle;  // PC stores it as 4 bytes (Initialise)
+    int m_nHardwareClientHandle; // PC stores it as 4 bytes (Initialise)
     int m_nAmbienceStatus;
     int m_nSpecialMissionAmbienceTrackID;
     int m_nPreviousAmbiencePlayTimeMs;
@@ -47,6 +47,7 @@ class CAEAmbienceTrackManager
     float m_fAmbienceFrequencyScalingFactor;
     tAmbienceSettings m_RequestedSettings;
     tAmbienceSettings m_ActiveSettings;
+
 public:
     // FAKEMATCH (#4400): Reset()'s stores written out in place of the call. The call inlines Reset, which the unit
     // defines later, so the constructor waits a round; the original writes it first in AEAmbienceTrackManager.obj
@@ -66,13 +67,17 @@ public:
     Bool8 Initialise(int HardwareClientHandle);
     void Service(int TrackPlayTime);
     void Reset();
-    Bool8 DoesAmbienceTrackOverrideRadio() { return m_bOverrideRadio; }
+    Bool8 DoesAmbienceTrackOverrideRadio()
+    {
+        return m_bOverrideRadio;
+    }
     void StopAmbienceTrack();
     Bool8 IsAmbienceTrackActive();
     Int8 GetAmbienceTrackStatus();
     Bool8 IsAmbienceRadioActive();
     void PlaySpecialMissionAmbienceTrack(int TrackID);
     void StopSpecialMissionAmbienceTrack();
+
 private:
     void UpdateAmbienceTrackAndVolume();
     void StartTrackPlayback();

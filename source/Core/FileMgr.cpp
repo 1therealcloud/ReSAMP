@@ -1,6 +1,8 @@
 #include "FileMgr.h"
-#include <rwcore.h>
+
 #include <direct.h>
+#include <rwcore.h>
+
 #include <stdio.h>
 #include <string.h>
 
@@ -20,7 +22,7 @@ void CFileMgr::Initialise()
     strcat(ms_rootDirName, "\\");
 }
 
-void CFileMgr::ChangeDir(const char *pDirName)
+void CFileMgr::ChangeDir(const char* pDirName)
 {
     if (*pDirName == '\\')
     {
@@ -38,7 +40,7 @@ void CFileMgr::ChangeDir(const char *pDirName)
     chdir(ms_dirName);
 }
 
-void CFileMgr::SetDir(const char *pDirName)
+void CFileMgr::SetDir(const char* pDirName)
 {
     strcpy(ms_dirName, ms_rootDirName);
     if (*pDirName != '\0')
@@ -57,9 +59,9 @@ void CFileMgr::SetDirMyDocuments()
     chdir(ms_dirName);
 }
 
-int32 CFileMgr::LoadFile(const char *pFilename, uint8 *pBuffer, int32 bufferSize, const char *pReadString)
+int32 CFileMgr::LoadFile(const char* pFilename, uint8* pBuffer, int32 bufferSize, const char* pReadString)
 {
-    FILE *fp = fopen(pFilename, pReadString);
+    FILE* fp = fopen(pFilename, pReadString);
     if (fp == NULL)
         return -1;
 
@@ -71,78 +73,75 @@ int32 CFileMgr::LoadFile(const char *pFilename, uint8 *pBuffer, int32 bufferSize
         if (numRead < 0)
             return -1;
         total += numRead;
-    } while (numRead == 0x4000);
+    }
+    while (numRead == 0x4000);
 
     pBuffer[total] = 0;
     fclose(fp);
     return total;
 }
 
-s_native CFileMgr::OpenFile(const char *pFilename, const char *pReadString)
+s_native CFileMgr::OpenFile(const char* pFilename, const char* pReadString)
 {
     return (s_native)fopen(pFilename, pReadString);
 }
 
-s_native CFileMgr::OpenFileForWriting(const char *pFilename)
+s_native CFileMgr::OpenFileForWriting(const char* pFilename)
 {
     return OpenFile(pFilename, "wb");
 }
 
-s_native CFileMgr::OpenFileForAppending(const char *pFilename)
+s_native CFileMgr::OpenFileForAppending(const char* pFilename)
 {
     return OpenFile(pFilename, "a");
 }
 
-int32 CFileMgr::Read(s_native id, char *pData, int32 size)
+int32 CFileMgr::Read(s_native id, char* pData, int32 size)
 {
-    return (int32)fread(pData, 1, size, (FILE *)id);
+    return (int32)fread(pData, 1, size, (FILE*)id);
 }
 
-int32 CFileMgr::Write(s_native id, char *pData, int32 size)
+int32 CFileMgr::Write(s_native id, char* pData, int32 size)
 {
-    return (int32)fwrite(pData, 1, size, (FILE *)id);
+    return (int32)fwrite(pData, 1, size, (FILE*)id);
 }
 
 bool CFileMgr::Seek(s_native id, int32 offset, int32 origin)
 {
-    return fseek((FILE *)id, offset, origin);
+    return fseek((FILE*)id, offset, origin);
 }
 
-bool CFileMgr::ReadLine(s_native id, char *pLine, int32 maxLen)
+bool CFileMgr::ReadLine(s_native id, char* pLine, int32 maxLen)
 {
-    return fgets(pLine, maxLen, (FILE *)id);
+    return fgets(pLine, maxLen, (FILE*)id);
 }
 
 int32 CFileMgr::CloseFile(s_native id)
 {
-    return fclose((FILE *)id);
+    return fclose((FILE*)id);
 }
 
 int32 CFileMgr::GetTotalSize(s_native id)
 {
-    int32 pos = RwOsGetFileInterface()->rwftell((void *)id);
-    RwOsGetFileInterface()->rwfseek((void *)id, 0, SEEK_END);
-    int32 size = RwOsGetFileInterface()->rwftell((void *)id);
-    RwOsGetFileInterface()->rwfseek((void *)id, pos, SEEK_SET);
+    int32 pos = RwOsGetFileInterface()->rwftell((void*)id);
+    RwOsGetFileInterface()->rwfseek((void*)id, 0, SEEK_END);
+    int32 size = RwOsGetFileInterface()->rwftell((void*)id);
+    RwOsGetFileInterface()->rwfseek((void*)id, pos, SEEK_SET);
     return size;
 }
 
 int32 CFileMgr::Tell(s_native id)
 {
-    return RwOsGetFileInterface()->rwftell((void *)id);
+    return RwOsGetFileInterface()->rwftell((void*)id);
 }
 
-void CFileMgr::InitCdSystem()
-{
-}
+void CFileMgr::InitCdSystem() {}
 
-void CFileMgr::InitCd()
-{
-}
+void CFileMgr::InitCd() {}
 
 int CFileMgr::GetErrorReadWrite(s_native FileHandle)
 {
-    return ferror((FILE *)FileHandle);
+    return ferror((FILE*)FileHandle);
 }
 
 int32 CFileMgr::GetCdError()
@@ -150,17 +149,17 @@ int32 CFileMgr::GetCdError()
     return 0;
 }
 
-const char *CFileMgr::GetCdErrorString(int32 err)
+const char* CFileMgr::GetCdErrorString(int32 err)
 {
     return NULL;
 }
 
-bool CFileMgr::GetCdFile(const char *pFilename, uint32 &posn, uint32 &size)
+bool CFileMgr::GetCdFile(const char* pFilename, uint32& posn, uint32& size)
 {
     return false;
 }
 
-int32 CFileMgr::ReadCd(uint32 sector, char *pData, uint32 size)
+int32 CFileMgr::ReadCd(uint32 sector, char* pData, uint32 size)
 {
     return 0;
 }

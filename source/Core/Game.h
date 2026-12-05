@@ -1,10 +1,11 @@
 // Partial: declarations are added as decompiled units need them.
 #pragma once
 
-#include <rwcore.h>
 #include "dma.h"
 
-RwBool Initialise3D(void *param);
+#include <rwcore.h>
+
+RwBool Initialise3D(void* param);
 
 enum eLevelName
 {
@@ -41,11 +42,11 @@ enum eVisibleArea
 
 // CGame's tuning. Real names unknown: Android has the literals. The CD stream's channels; the stencil shadows' light
 // direction, from the time cycle's shadow direction; how many textures and index buffers a tidy-up releases
-#define GAME_NUM_CD_STREAM_CHANNELS 5  // real name unknown
-#define GAME_STENCIL_SHADOW_DIR_SCALE 2.0f  // real name unknown
+#define GAME_NUM_CD_STREAM_CHANNELS 5      // real name unknown
+#define GAME_STENCIL_SHADOW_DIR_SCALE 2.0f // real name unknown
 #define GAME_STENCIL_SHADOW_DIR_Z (-1.5f)  // real name unknown
-#define GAME_TIDY_UP_NUM_TEXTURES 100  // real name unknown
-#define GAME_TIDY_UP_NUM_INDEX_BUFFERS 200  // real name unknown
+#define GAME_TIDY_UP_NUM_TEXTURES 100      // real name unknown
+#define GAME_TIDY_UP_NUM_INDEX_BUFFERS 200 // real name unknown
 
 class CGame
 {
@@ -53,8 +54,8 @@ public:
     static eLevelName currLevel;
     static int32 currArea;
     static char aDatFile[32];
-    static RwMatrix *m_pWorkingMatrix1;
-    static RwMatrix *m_pWorkingMatrix2;
+    static RwMatrix* m_pWorkingMatrix1;
+    static RwMatrix* m_pWorkingMatrix2;
     static bool InitialiseOnceBeforeRW();
     static bool InitialiseRenderWare();
     static bool InitialiseEssentialsAfterRW();
@@ -62,10 +63,10 @@ public:
     static void ShutdownRenderWare();
     static void FinalShutdown();
     static void InitAfterLostFocus();
-    static bool Init1(const char *pDatFile);
-    static bool Init2(const char *pDatFile);
-    static bool Init3(const char *pDatFile);
-    static bool Initialise(const char *pDatFile);
+    static bool Init1(const char* pDatFile);
+    static bool Init2(const char* pDatFile);
+    static bool Init3(const char* pDatFile);
+    static bool Initialise(const char* pDatFile);
     // libGTASA's DWARF declares this (Game.h:93); no libGTASA unit defines it
     static void GameResetSpecialStuff();
     static void ReloadIPLs();

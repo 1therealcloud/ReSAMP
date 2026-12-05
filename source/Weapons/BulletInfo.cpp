@@ -1,16 +1,14 @@
 #include "BulletInfo.h"
+
 #include "../Core/Timer.h"
 // the original's file works out Camera.h and handlingMgr.h's constants at startup (855860-855900, #383)
-#include "../Core/Camera.h"
-#include "../Vehicles/handlingMgr.h"
-#include "Weapon.h"
-#include "../Network/nethooks.h"
 #include "../Animation/AnimBlendAssociation.h"
 #include "../Animation/AnimManager.h"
 #include "../Animation/RpAnimBlend.h"
 #include "../Audio/AudioEngine.h"
 #include "../Collision/ColPoint.h"
 #include "../Collision/ColTriangle.h"
+#include "../Core/Camera.h"
 #include "../Core/Fire.h"
 #include "../Core/World.h"
 #include "../Core/localisation.h"
@@ -18,6 +16,7 @@
 #include "../Effects/fx.h"
 #include "../Maths/Maths.h"
 #include "../Maths/Vector2D.h"
+#include "../Network/nethooks.h"
 #include "../Objects/Object.h"
 #include "../Objects/ObjectData.h"
 #include "../Peds/Ped.h"
@@ -25,13 +24,15 @@
 #include "../Renderer/glass.h"
 #include "../Vehicles/Heli.h"
 #include "../Vehicles/Vehicle.h"
+#include "../Vehicles/handlingMgr.h"
+#include "Weapon.h"
 
 // Update's fAngleOfIncidence is Maths.h's RADTODEG: libGTASA's row 393:33 puts every operation at the right-hand side's
 // first column (was `CMaths::ASin(-fDotP) * 180.0f / PI`)
 
 static CBulletInfo gaBulletInfo[MAX_BULLETS];
 // Android's (BulletInfo.cpp:28), the original's .data at 8d60e8 with its strings at 872b18-872b4c; nothing on PC reads it
-char *pTempStrings[7] = {"Head", "Chest", "MidSection", "UArmL", "UArmR", "LegL", "LegR"};
+char* pTempStrings[7] = {"Head", "Chest", "MidSection", "UArmL", "UArmR", "LegL", "LegR"};
 CVector PlayerSniperBulletStart;
 CVector PlayerSniperBulletEnd;
 
@@ -47,12 +48,9 @@ void CBulletInfo::Initialise()
     }
 }
 
-void CBulletInfo::Shutdown()
-{
-}
+void CBulletInfo::Shutdown() {}
 
-bool CBulletInfo::AddBullet(CEntity *pEntBulletOwner, eWeaponType BulletType, CVector vecInitialPosition,
-                            CVector vecInitialVelocity)
+bool CBulletInfo::AddBullet(CEntity* pEntBulletOwner, eWeaponType BulletType, CVector vecInitialPosition, CVector vecInitialVelocity)
 {
     int32 i = 0;
 
@@ -82,17 +80,17 @@ void CBulletInfo::Update()
 {
     bool bHit;
     CColPoint colPoint;
-    CEntity *pHitEntity = NULL;
+    CEntity* pHitEntity = NULL;
     CVector vecStartCoord, vecEndCoord;
-    CPed *pHitPed;
+    CPed* pHitPed;
 
     for (int32 i = 0; i < MAX_BULLETS; i++)
     {
-        CBulletInfo *pBullet = &gaBulletInfo[i];
+        CBulletInfo* pBullet = &gaBulletInfo[i];
 
         if (pBullet->m_pEntBulletOwner)
         {
-            if (pBullet->m_pEntBulletOwner->GetType() == ENTITY_TYPE_PED && !((CPed *)pBullet->m_pEntBulletOwner)->IsPointerValid())
+            if (pBullet->m_pEntBulletOwner->GetType() == ENTITY_TYPE_PED && !((CPed*)pBullet->m_pEntBulletOwner)->IsPointerValid())
                 pBullet->m_pEntBulletOwner = NULL;
         }
 
@@ -106,8 +104,8 @@ void CBulletInfo::Update()
         vecStartCoord = pBullet->m_vecPosition;
         vecEndCoord = pBullet->m_vecPosition + pBullet->m_vecVelocity * (CTimer::GetTimeStep() * 0.5f);
 
-        if (vecEndCoord.x <= -BULLET_WORLD_HALF_SIZE || vecEndCoord.x >= BULLET_WORLD_HALF_SIZE ||
-            vecEndCoord.y <= -BULLET_WORLD_HALF_SIZE || vecEndCoord.y >= BULLET_WORLD_HALF_SIZE)
+        if (vecEndCoord.x <= -BULLET_WORLD_HALF_SIZE || vecEndCoord.x >= BULLET_WORLD_HALF_SIZE || vecEndCoord.y <= -BULLET_WORLD_HALF_SIZE ||
+            vecEndCoord.y >= BULLET_WORLD_HALF_SIZE)
         {
             pBullet->m_bBulletActive = false;
             continue;
@@ -118,27 +116,23 @@ void CBulletInfo::Update()
         CWorld::bIncludeBikers = true;
         CWorld::pIgnoreEntity = pBullet->m_pEntBulletOwner;
         NetHook_ShotLineBegin(vecStartCoord, vecEndCoord);
-        bHit = CWorld::ProcessLineOfSight(vecStartCoord, vecEndCoord, colPoint, pHitEntity, true, true, true, true,
-                                          true, false, false, true);
+        bHit = CWorld::ProcessLineOfSight(vecStartCoord, vecEndCoord, colPoint, pHitEntity, true, true, true, true, true, false, false, true);
         if (NetHook_ShotLineEnd(vecStartCoord, colPoint, pHitEntity))
             bHit = false;
         if (bHit)
         {
-            CWeapon::CheckForShootingVehicleOccupant(&pHitEntity, &colPoint, pBullet->m_eBulletType, vecStartCoord,
-                                                     vecEndCoord);
+            CWeapon::CheckForShootingVehicleOccupant(&pHitEntity, &colPoint, pBullet->m_eBulletType, vecStartCoord, vecEndCoord);
 
             if (pHitEntity->GetIsTypePed())
             {
-                pHitPed = (CPed *)pHitEntity;
+                pHitPed = (CPed*)pHitEntity;
 
-                if (pHitPed->GetPedState() != PED_DIE && pHitPed->GetPedState() != PED_DEAD &&
-                    pHitPed != pBullet->m_pEntBulletOwner)
+                if (pHitPed->GetPedState() != PED_DIE && pHitPed->GetPedState() != PED_DEAD && pHitPed != pBullet->m_pEntBulletOwner)
                 {
                     CVector2D vec2DHit = pHitPed->GetPosition() - colPoint.GetPosition();
                     uint8 nDirn = pHitPed->GetLocalDirection(vec2DHit);
 
-                    CWeapon::GenerateDamageEvent(pHitPed, pBullet->m_pEntBulletOwner, pBullet->m_eBulletType,
-                                                 pBullet->m_nBulletDamage, (ePedPieceTypes)colPoint.GetPieceTypeB(),
+                    CWeapon::GenerateDamageEvent(pHitPed, pBullet->m_pEntBulletOwner, pBullet->m_eBulletType, pBullet->m_nBulletDamage, (ePedPieceTypes)colPoint.GetPieceTypeB(),
                                                  nDirn);
 
                     vecEndCoord = colPoint.GetPosition();
@@ -150,13 +144,11 @@ void CBulletInfo::Update()
 
                     if (pHitPed->GetPedState() == PED_DEAD)
                     {
-                        CAnimBlendAssociation *pNewAnim;
-                        if (RpAnimBlendClumpGetFirstAssociation((RpClump *)pHitPed->m_pRwObject, ABA_FLAG_USER4))
-                            pNewAnim = CAnimManager::BlendAnimation((RpClump *)pHitPed->m_pRwObject, ANIM_STD_PED,
-                                                                    ANIM_STD_HIT_FLOOR_FRONT, 8.0f);
+                        CAnimBlendAssociation* pNewAnim;
+                        if (RpAnimBlendClumpGetFirstAssociation((RpClump*)pHitPed->m_pRwObject, ABA_FLAG_USER4))
+                            pNewAnim = CAnimManager::BlendAnimation((RpClump*)pHitPed->m_pRwObject, ANIM_STD_PED, ANIM_STD_HIT_FLOOR_FRONT, 8.0f);
                         else
-                            pNewAnim = CAnimManager::BlendAnimation((RpClump *)pHitPed->m_pRwObject, ANIM_STD_PED,
-                                                                    ANIM_STD_HIT_FLOOR, 8.0f);
+                            pNewAnim = CAnimManager::BlendAnimation((RpClump*)pHitPed->m_pRwObject, ANIM_STD_PED, ANIM_STD_HIT_FLOOR, 8.0f);
 
                         if (pNewAnim)
                         {
@@ -172,29 +164,23 @@ void CBulletInfo::Update()
             else if (pHitEntity->GetIsTypeVehicle())
             {
                 // a ped doesn't damage the vehicle it's attached to (standing on it)
-                if (!(pBullet->m_pEntBulletOwner && pBullet->m_pEntBulletOwner->GetIsTypePed() &&
-                      ((CPed *)pBullet->m_pEntBulletOwner)->m_pAttachToEntity == pHitEntity))
+                if (!(pBullet->m_pEntBulletOwner && pBullet->m_pEntBulletOwner->GetIsTypePed() && ((CPed*)pBullet->m_pEntBulletOwner)->m_pAttachToEntity == pHitEntity))
                 {
-                    if (colPoint.GetPieceTypeB() >= COLPOINT_PIECETYPE_FRONTLEFTWHEEL &&
-                        colPoint.GetPieceTypeB() <= COLPOINT_PIECETYPE_REARRIGHTWHEEL)
+                    if (colPoint.GetPieceTypeB() >= COLPOINT_PIECETYPE_FRONTLEFTWHEEL && colPoint.GetPieceTypeB() <= COLPOINT_PIECETYPE_REARRIGHTWHEEL)
                     {
-                        ((CVehicle *)pHitEntity)->BurstTyre(colPoint.GetPieceTypeB(), true);
+                        ((CVehicle*)pHitEntity)->BurstTyre(colPoint.GetPieceTypeB(), true);
                         g_fx.AddTyreBurst(colPoint.GetPosition(), colPoint.GetNormal());
                     }
                     else
                     {
-                        ((CVehicle *)pHitEntity)
-                            ->InflictDamage(pBullet->m_pEntBulletOwner, pBullet->m_eBulletType,
-                                            pBullet->m_nBulletDamage, colPoint.GetPosition());
+                        ((CVehicle*)pHitEntity)->InflictDamage(pBullet->m_pEntBulletOwner, pBullet->m_eBulletType, pBullet->m_nBulletDamage, colPoint.GetPosition());
 
                         if (pBullet->m_eBulletType == WEAPONTYPE_FLAMETHROWER)
-                            gFireManager.StartFire(pHitEntity, pBullet->m_pEntBulletOwner, FIRE_DEFAULT_SIZE, 1,
-                                                   FIRE_ENTITY_BURN_TIME, FIRE_DEFAULT_GENERATIONS);
+                            gFireManager.StartFire(pHitEntity, pBullet->m_pEntBulletOwner, FIRE_DEFAULT_SIZE, 1, FIRE_ENTITY_BURN_TIME, FIRE_DEFAULT_GENERATIONS);
                         else if (TheCamera.IsSphereVisible(colPoint.GetPosition(), 1.0f))
                         {
                             float lightMult = CColTriangle::CalculateLighting(colPoint.GetLightingB(), 0.5f);
-                            g_fx.AddBulletImpact(colPoint.GetPosition(), colPoint.GetNormal(),
-                                                 colPoint.GetSurfaceTypeB(), 8, lightMult);
+                            g_fx.AddBulletImpact(colPoint.GetPosition(), colPoint.GetNormal(), colPoint.GetSurfaceTypeB(), 8, lightMult);
                         }
                     }
                 }
@@ -204,34 +190,28 @@ void CBulletInfo::Update()
                 if (TheCamera.IsSphereVisible(colPoint.GetPosition(), 1.0f))
                 {
                     float lightMult = CColTriangle::CalculateLighting(colPoint.GetLightingB(), 0.5f);
-                    g_fx.AddBulletImpact(colPoint.GetPosition(), colPoint.GetNormal(), colPoint.GetSurfaceTypeB(), 8,
-                                         lightMult);
+                    g_fx.AddBulletImpact(colPoint.GetPosition(), colPoint.GetNormal(), colPoint.GetSurfaceTypeB(), 8, lightMult);
                 }
 
-                if (!(pBullet->m_pEntBulletOwner && pBullet->m_pEntBulletOwner->GetIsTypePed() &&
-                      ((CPed *)pBullet->m_pEntBulletOwner)->m_pAttachToEntity == pHitEntity))
+                if (!(pBullet->m_pEntBulletOwner && pBullet->m_pEntBulletOwner->GetIsTypePed() && ((CPed*)pBullet->m_pEntBulletOwner)->m_pAttachToEntity == pHitEntity))
                 {
                     if (pHitEntity->GetIsTypeObject())
                     {
-                        CObject *pObj = (CObject *)pHitEntity;
+                        CObject* pObj = (CObject*)pHitEntity;
 
                         if (pObj->m_nCollisionDamageEffect >= D_EFFECT_BREAKABLE)
                         {
                             if (pObj->m_pObjectInfo->m_gunBreakMode == 1)
-                                pObj->ObjectDamage(WEAPON_SMASH_DAMAGE, &colPoint.GetPosition(), &colPoint.GetNormal(),
-                                                   pBullet->m_pEntBulletOwner, pBullet->m_eBulletType);
+                                pObj->ObjectDamage(WEAPON_SMASH_DAMAGE, &colPoint.GetPosition(), &colPoint.GetNormal(), pBullet->m_pEntBulletOwner, pBullet->m_eBulletType);
                             else if (pObj->m_pObjectInfo->m_gunBreakMode == 2)
-                                pObj->ObjectDamage(pObj->m_pObjectInfo->m_smashMult * WEAPON_SMASH_DAMAGE,
-                                                   &colPoint.GetPosition(), &colPoint.GetNormal(),
+                                pObj->ObjectDamage(pObj->m_pObjectInfo->m_smashMult * WEAPON_SMASH_DAMAGE, &colPoint.GetPosition(), &colPoint.GetNormal(),
                                                    pBullet->m_pEntBulletOwner, pBullet->m_eBulletType);
 
                             // original bug (probably): no `else` as in CWeapon::DoBulletImpact, so an object that
                             // breaks by gun break mode 1 or 2 takes this damage too
-                            pObj->ObjectDamage(WEAPON_OBJECT_HIT_DAMAGE, &colPoint.GetPosition(), &colPoint.GetNormal(),
-                                               pBullet->m_pEntBulletOwner, pBullet->m_eBulletType);
+                            pObj->ObjectDamage(WEAPON_OBJECT_HIT_DAMAGE, &colPoint.GetPosition(), &colPoint.GetNormal(), pBullet->m_pEntBulletOwner, pBullet->m_eBulletType);
                         }
-                        else if (!pObj->m_nPhysicalFlags.bInfiniteMass &&
-                                 pObj->m_pObjectInfo->m_fCollisionDamageMultiplier < 99.9f)
+                        else if (!pObj->m_nPhysicalFlags.bInfiniteMass && pObj->m_pObjectInfo->m_fCollisionDamageMultiplier < 99.9f)
                         {
                             if (pObj->GetIsStatic() && pObj->m_pObjectInfo->m_fUprootLimit <= 0.0f)
                             {
@@ -242,20 +222,17 @@ void CBulletInfo::Update()
                             if (!pObj->GetIsStatic())
                                 pObj->ApplyMoveForce(-7.5f * colPoint.GetNormal());
 
-                            pObj->ObjectDamage(WEAPON_OBJECT_HIT_DAMAGE, &colPoint.GetPosition(), &colPoint.GetNormal(),
-                                               pBullet->m_pEntBulletOwner, pBullet->m_eBulletType);
+                            pObj->ObjectDamage(WEAPON_OBJECT_HIT_DAMAGE, &colPoint.GetPosition(), &colPoint.GetNormal(), pBullet->m_pEntBulletOwner, pBullet->m_eBulletType);
                         }
                         else
-                            pObj->ObjectDamage(WEAPON_OBJECT_HIT_DAMAGE, &colPoint.GetPosition(), &colPoint.GetNormal(),
-                                               pBullet->m_pEntBulletOwner, pBullet->m_eBulletType);
+                            pObj->ObjectDamage(WEAPON_OBJECT_HIT_DAMAGE, &colPoint.GetPosition(), &colPoint.GetNormal(), pBullet->m_pEntBulletOwner, pBullet->m_eBulletType);
                     }
                     else if (pHitEntity->GetIsTypeBuilding())
                     {
                         if (pBullet->m_pEntBulletOwner && pBullet->m_pEntBulletOwner->GetIsTypePed())
                         {
-                            if (((CPed *)pBullet->m_pEntBulletOwner)->GetPlayerData())
-                                ((CPed *)pBullet->m_pEntBulletOwner)->GetPlayerData()->m_nModelIndexOfLastBuildingShot =
-                                    pHitEntity->GetModelIndex();
+                            if (((CPed*)pBullet->m_pEntBulletOwner)->GetPlayerData())
+                                ((CPed*)pBullet->m_pEntBulletOwner)->GetPlayerData()->m_nModelIndexOfLastBuildingShot = pHitEntity->GetModelIndex();
                         }
                     }
                 }
@@ -270,8 +247,7 @@ void CBulletInfo::Update()
                 if (fDotP < 0.0f)
                 {
                     float fAngleOfIncidence = RADTODEG(CMaths::ASin(-fDotP));
-                    AudioEngine.ReportBulletHit(pHitEntity, colPoint.GetSurfaceTypeB(), colPoint.GetPosition(),
-                                                fAngleOfIncidence);
+                    AudioEngine.ReportBulletHit(pHitEntity, colPoint.GetSurfaceTypeB(), colPoint.GetPosition(), fAngleOfIncidence);
                 }
             }
 

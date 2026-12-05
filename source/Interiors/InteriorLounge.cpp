@@ -1,6 +1,6 @@
-#include "Interior.h"
-#include "FurnitureManager.h"
 #include "../Core/General.h"
+#include "FurnitureManager.h"
+#include "Interior.h"
 // the original's file works out Camera.h and handlingMgr.h's constants at startup (84f5c0-84f660, #383)
 #include "../Core/Camera.h"
 #include "../Vehicles/handlingMgr.h"
@@ -14,7 +14,7 @@ void Interior_c::FurnishLounge()
     SetTilesStatus(m_box->m_door + 1, 0, 1, 1, TILE_RESERVED, false);
 
     int32 w, d;
-    Furniture_c *pFurn;
+    Furniture_c* pFurn;
 
     int32 tvWallId = -1;
     int32 wallId, x, y;
@@ -57,25 +57,19 @@ void Interior_c::FurnishLounge()
     m_style = g_furnitureMan.GetRandomId(IT_LOUNGE, LOUNGE_SOFAS, m_box->m_status);
 
     int32 startPos;
-    CEntity *pSofaEntity = PlaceFurnitureOnWall(IT_LOUNGE, LOUNGE_SOFAS, m_style, 0.0f, 1, -1, -1, 0, &wallId,
-                                                &startPos, NULL, NULL, NULL, NULL);
+    CEntity* pSofaEntity = PlaceFurnitureOnWall(IT_LOUNGE, LOUNGE_SOFAS, m_style, 0.0f, 1, -1, -1, 0, &wallId, &startPos, NULL, NULL, NULL, NULL);
     if (pSofaEntity)
     {
-        if (!PlaceFurnitureOnWall(IT_LOUNGE, LOUNGE_TABLES, -1, 0.0f, 1, wallId, startPos, 2, NULL, NULL, NULL, NULL,
-                                  NULL, NULL))
-            PlaceFurnitureOnWall(IT_LOUNGE, LOUNGE_TABLES, -1, 0.0f, 1, wallId, startPos, 3, NULL, NULL, NULL, NULL,
-                                 NULL, NULL);
+        if (!PlaceFurnitureOnWall(IT_LOUNGE, LOUNGE_TABLES, -1, 0.0f, 1, wallId, startPos, 2, NULL, NULL, NULL, NULL, NULL, NULL))
+            PlaceFurnitureOnWall(IT_LOUNGE, LOUNGE_TABLES, -1, 0.0f, 1, wallId, startPos, 3, NULL, NULL, NULL, NULL, NULL, NULL);
     }
 
-    PlaceFurnitureOnWall(IT_LOUNGE, LOUNGE_CHAIRS, m_style, 0.0f, 1, -1, -1, 0, &wallId, &startPos, NULL, NULL, NULL,
-                         NULL);
-    PlaceFurnitureOnWall(IT_LOUNGE, LOUNGE_CHAIRS, m_style, 0.0f, 1, -1, -1, 0, &wallId, &startPos, NULL, NULL, NULL,
-                         NULL);
+    PlaceFurnitureOnWall(IT_LOUNGE, LOUNGE_CHAIRS, m_style, 0.0f, 1, -1, -1, 0, &wallId, &startPos, NULL, NULL, NULL, NULL);
+    PlaceFurnitureOnWall(IT_LOUNGE, LOUNGE_CHAIRS, m_style, 0.0f, 1, -1, -1, 0, &wallId, &startPos, NULL, NULL, NULL, NULL);
 
     if (space > 28)
     {
-        PlaceFurnitureOnWall(IT_LOUNGE, LOUNGE_CHAIRS, m_style, 0.0f, 1, -1, -1, 0, &wallId, &startPos, NULL, NULL, NULL,
-                             NULL);
+        PlaceFurnitureOnWall(IT_LOUNGE, LOUNGE_CHAIRS, m_style, 0.0f, 1, -1, -1, 0, &wallId, &startPos, NULL, NULL, NULL, NULL);
     }
 
     if (tvWallId != 0)
@@ -88,8 +82,7 @@ void Interior_c::FurnishLounge()
         SetCornerTiles(3, 2, TILE_EMPTY, false);
 
     int32 xPos, yPos;
-    if (PlaceFurnitureOnWall(IT_LOUNGE, LOUNGE_HIFI_TABLES, -1, 0.0f, 1, -1, -1, 0, &wallId, NULL, &xPos, &yPos, NULL,
-                             NULL))
+    if (PlaceFurnitureOnWall(IT_LOUNGE, LOUNGE_HIFI_TABLES, -1, 0.0f, 1, -1, -1, 0, &wallId, NULL, &xPos, &yPos, NULL, NULL))
         Lounge_AddHifi(wallId, xPos, yPos, 0);
 
     PlaceFurnitureOnWall(IT_LOUNGE, LOUNGE_LAMPS, -1, 0.0f, 1, -1, -1, 0, NULL, NULL, NULL, NULL, NULL, NULL);
@@ -110,7 +103,7 @@ void Interior_c::FurnishLounge()
         int32 rugX, rugY;
         if (FindEmptyTiles(2, 2, &rugX, &rugY))
         {
-            Furniture_c *pFurn = g_furnitureMan.GetFurniture(IT_MISC, MISC_RUGS, -1, m_box->m_status);
+            Furniture_c* pFurn = g_furnitureMan.GetFurniture(IT_MISC, MISC_RUGS, -1, m_box->m_status);
             PlaceObject(false, pFurn, rugX + 0.5f, rugY + 0.5f, 0.05f, 0.0f);
             SetTilesStatus(rugX, rugY, 2, 2, TILE_RESERVED, false);
         }
@@ -121,7 +114,7 @@ void Interior_c::FurnishLounge()
         int32 magsX, magsY;
         if (FindEmptyTiles(1, 1, &magsX, &magsY))
         {
-            Furniture_c *pFurn = g_furnitureMan.GetFurniture(IT_MISC, MISC_MAGAZINES, -1, m_box->m_status);
+            Furniture_c* pFurn = g_furnitureMan.GetFurniture(IT_MISC, MISC_MAGAZINES, -1, m_box->m_status);
             PlaceObject(false, pFurn, magsX + 0.5f, magsY + 0.5f, 0.05f, 0.0f);
             SetTilesStatus(magsX, magsY, 1, 1, TILE_RESERVED, false);
         }
@@ -132,7 +125,7 @@ void Interior_c::FurnishLounge()
         int32 foodX, foodY;
         if (FindEmptyTiles(1, 1, &foodX, &foodY))
         {
-            Furniture_c *pFurn = g_furnitureMan.GetFurniture(IT_MISC, MISC_FOOD, -1, m_box->m_status);
+            Furniture_c* pFurn = g_furnitureMan.GetFurniture(IT_MISC, MISC_FOOD, -1, m_box->m_status);
             PlaceObject(false, pFurn, foodX + 0.5f, foodY + 0.5f, 0.05f, 0.0f);
             SetTilesStatus(foodX, foodY, 1, 1, TILE_RESERVED, false);
         }
@@ -181,17 +174,17 @@ void Interior_c::Lounge_AddTV(int32 wallId, int32 x, int32 y, int32 d)
         posYVid = posY - 1.0f;
     }
 
-    Furniture_c *pFurnTV = g_furnitureMan.GetFurniture(IT_LOUNGE, LOUNGE_TVS, -1, m_box->m_status);
+    Furniture_c* pFurnTV = g_furnitureMan.GetFurniture(IT_LOUNGE, LOUNGE_TVS, -1, m_box->m_status);
     PlaceObject(true, pFurnTV, posX, posY, 0.5f, dir * 90.0f + 45.0f);
 
     if (CGeneral::GetRandomTrueFalse())
     {
-        Furniture_c *pFurnVideo = g_furnitureMan.GetFurniture(IT_LOUNGE, LOUNGE_VIDEOS, -1, m_box->m_status);
+        Furniture_c* pFurnVideo = g_furnitureMan.GetFurniture(IT_LOUNGE, LOUNGE_VIDEOS, -1, m_box->m_status);
         PlaceObject(true, pFurnVideo, posXVid, posYVid, 0.5f, dir * 90.0f);
     }
     else
     {
-        Furniture_c *pFurnConsole = g_furnitureMan.GetFurniture(IT_LOUNGE, LOUNGE_CONSOLES, -1, m_box->m_status);
+        Furniture_c* pFurnConsole = g_furnitureMan.GetFurniture(IT_LOUNGE, LOUNGE_CONSOLES, -1, m_box->m_status);
         PlaceObject(true, pFurnConsole, posXVid, posYVid, 0.5f, dir * 90.0f);
     }
 }
@@ -212,6 +205,6 @@ void Interior_c::Lounge_AddHifi(int32 wallId, int32 x, int32 y, int32 d)
         yPos += 0.5f;
     }
 
-    Furniture_c *pFurnHifi = g_furnitureMan.GetFurniture(IT_LOUNGE, LOUNGE_HIFIS, -1, m_box->m_status);
+    Furniture_c* pFurnHifi = g_furnitureMan.GetFurniture(IT_LOUNGE, LOUNGE_HIFIS, -1, m_box->m_status);
     PlaceObject(true, pFurnHifi, xPos + 0.5f, yPos + 0.5f, 0.5f, dir * 90.0f);
 }

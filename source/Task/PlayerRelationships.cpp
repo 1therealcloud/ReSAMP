@@ -1,15 +1,17 @@
 #include "PlayerRelationships.h"
-#include "TaskTypes.h"
+
 #include "../Peds/Ped.h"
 #include "../Peds/PedIntelligence.h"
+#include "TaskTypes.h"
+
 #include <stddef.h>
 // the original's file works out Camera.h and handlingMgr.h's constants at startup (851cf0-851d90, #383)
 #include "../Core/Camera.h"
 #include "../Vehicles/handlingMgr.h"
 
-CPlayerRelationshipRecorder *GetPlayerRelationshipRecorder()
+CPlayerRelationshipRecorder* GetPlayerRelationshipRecorder()
 {
-    static CPlayerRelationshipRecorder *pRecorder;
+    static CPlayerRelationshipRecorder* pRecorder;
 
     if (pRecorder == NULL)
         pRecorder = new CPlayerRelationshipRecorder;
@@ -37,7 +39,7 @@ void CPlayerRelationshipRecorder::Flush()
     }
 }
 
-void CPlayerRelationshipRecorder::ClearRelationshipWithPlayer(const CPed *pPed)
+void CPlayerRelationshipRecorder::ClearRelationshipWithPlayer(const CPed* pPed)
 {
     int i;
     for (i = 0; i < MAX_PLAYER_RELATIONSHIPS; i++)
@@ -51,7 +53,7 @@ void CPlayerRelationshipRecorder::ClearRelationshipWithPlayer(const CPed *pPed)
     }
 }
 
-void CPlayerRelationshipRecorder::AddRelationship(const CPed *pPed, const int iType)
+void CPlayerRelationshipRecorder::AddRelationship(const CPed* pPed, const int iType)
 {
     int i;
     for (i = 0; i < MAX_PLAYER_RELATIONSHIPS; i++)
@@ -65,7 +67,7 @@ void CPlayerRelationshipRecorder::AddRelationship(const CPed *pPed, const int iT
     }
 }
 
-uint8 CPlayerRelationshipRecorder::GetRelationshipWithPlayer(const CPed *pPed) const
+uint8 CPlayerRelationshipRecorder::GetRelationshipWithPlayer(const CPed* pPed) const
 {
     uint8 iType = 0;
     int i;
@@ -82,11 +84,11 @@ uint8 CPlayerRelationshipRecorder::GetRelationshipWithPlayer(const CPed *pPed) c
     return iType;
 }
 
-void CPlayerRelationshipRecorder::RecordRelationshipWithPlayer(const CPed *pPed)
+void CPlayerRelationshipRecorder::RecordRelationshipWithPlayer(const CPed* pPed)
 {
     ClearRelationshipWithPlayer(pPed);
 
-    const CTask *pTaskActive = pPed->GetPedIntelligence()->GetTaskActive();
+    const CTask* pTaskActive = pPed->GetPedIntelligence()->GetTaskActive();
     if (pTaskActive == NULL)
         return;
 

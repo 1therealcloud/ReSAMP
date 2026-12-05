@@ -22,7 +22,7 @@ class CSlotMachine : public CObjectBrain
     // 6@, the reel being stopped
     int m_StoppingReel;
     // 1@ to 3@, 7@ to 9@ and 10@ to 12@
-    CObject *m_pReels[3];
+    CObject* m_pReels[3];
     float m_fReelRotation[3];
     float m_fReelSpeed[3];
     // 13@
@@ -37,9 +37,9 @@ class CSlotMachine : public CObjectBrain
 
 public:
     static void Register();
-    static CObjectBrain *Create(CObject *pObject);
+    static CObjectBrain* Create(CObject* pObject);
 
-    CSlotMachine(CObject *pObject);
+    CSlotMachine(CObject* pObject);
     virtual ~CSlotMachine();
     virtual bool Process();
 };

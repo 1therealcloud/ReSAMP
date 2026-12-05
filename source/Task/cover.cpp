@@ -1,4 +1,5 @@
 #include "cover.h"
+
 #include "../Collision/ColModel.h"
 #include "../Collision/ColTriangle.h"
 #include "../Core/Pools.h"
@@ -13,14 +14,14 @@
 // formation.h after ModelInfo.h, by the original's layout: its CPointList() copy is first in cover.obj's run (6986e0,
 // ahead of ~CPointList() and CCoverPoint()). Ahead of ModelInfo.h it's the unit's first `??_H` user, so cl holds it past
 // CCover's functions (imp2's G3); after it, Camera.h's CCam() is (#3750)
-#include "TaskAllocator/formation.h"
+#include "../Buildings/Building.h"
+#include "../ModelInfo/VehicleModelInfo.h"
 #include "../Objects/Object.h"
 #include "../Peds/Ped.h"
 #include "../Renderer/2DEffect.h"
 #include "../Vehicles/Heli.h"
-#include "../ModelInfo/VehicleModelInfo.h"
 #include "../Vehicles/Vehicle.h"
-#include "../Buildings/Building.h"
+#include "TaskAllocator/formation.h"
 
 // Android's definitions, in its order. The original's .bss (c197a0-c1a2c0) has bRenderCoverPoints, m_NumPoints, two
 // dwords nothing on PC reads (c197a8, c197ac), the header constants, then m_aPoints and m_ListOfProcessedBuildings:
@@ -58,46 +59,46 @@ void CCover::Update()
     {
         switch (m_aPoints[C].m_Type)
         {
-        case COVTYPE_NONE:
-            break;
-        case COVTYPE_VEHICLE:
-            if (m_aPoints[C].m_pEntity == NULL)
-            {
-                m_aPoints[C].m_Type = COVTYPE_NONE;
-                m_NumPoints--;
-            }
-            else if (((CPhysical *)m_aPoints[C].m_pEntity)->GetMoveSpeed().Magnitude() > COVER_VEHICLE_MOVING_SPEED)
-            {
-                m_aPoints[C].m_Type = COVTYPE_NONE;
-                m_NumPoints--;
-            }
-            break;
-        case COVTYPE_OBJECT:
-            if (m_aPoints[C].m_pEntity == NULL)
-            {
-                m_aPoints[C].m_Type = COVTYPE_NONE;
-                m_NumPoints--;
-            }
-            else if (m_aPoints[C].m_pEntity->GetMatrix().GetUp().z < COVER_OBJECT_TIPPED_UP_Z)
-            {
-                m_aPoints[C].m_Type = COVTYPE_NONE;
-                m_NumPoints--;
-            }
-            break;
-        case COVTYPE_POINTONMAP:
-            if (m_aPoints[C].m_pEntity == NULL)
-            {
-                m_aPoints[C].m_Type = COVTYPE_NONE;
-                m_NumPoints--;
-            }
-            break;
+            case COVTYPE_NONE:
+                break;
+            case COVTYPE_VEHICLE:
+                if (m_aPoints[C].m_pEntity == NULL)
+                {
+                    m_aPoints[C].m_Type = COVTYPE_NONE;
+                    m_NumPoints--;
+                }
+                else if (((CPhysical*)m_aPoints[C].m_pEntity)->GetMoveSpeed().Magnitude() > COVER_VEHICLE_MOVING_SPEED)
+                {
+                    m_aPoints[C].m_Type = COVTYPE_NONE;
+                    m_NumPoints--;
+                }
+                break;
+            case COVTYPE_OBJECT:
+                if (m_aPoints[C].m_pEntity == NULL)
+                {
+                    m_aPoints[C].m_Type = COVTYPE_NONE;
+                    m_NumPoints--;
+                }
+                else if (m_aPoints[C].m_pEntity->GetMatrix().GetUp().z < COVER_OBJECT_TIPPED_UP_Z)
+                {
+                    m_aPoints[C].m_Type = COVTYPE_NONE;
+                    m_NumPoints--;
+                }
+                break;
+            case COVTYPE_POINTONMAP:
+                if (m_aPoints[C].m_pEntity == NULL)
+                {
+                    m_aPoints[C].m_Type = COVTYPE_NONE;
+                    m_NumPoints--;
+                }
+                break;
         }
     }
 
     if ((CTimer::m_FrameCounter & COVER_SCAN_FRAME_MASK) == COVER_SCAN_VEHICLES_FRAME)
     {
-        CVehiclePool &VehiclePool = CPools::GetVehiclePool();
-        CVehicle *pVeh;
+        CVehiclePool& VehiclePool = CPools::GetVehiclePool();
+        CVehicle* pVeh;
         i = VehiclePool.GetSize();
 
         while (i--)
@@ -118,8 +119,8 @@ void CCover::Update()
     }
     else if ((CTimer::m_FrameCounter & COVER_SCAN_FRAME_MASK) == COVER_SCAN_OBJECTS_FRAME)
     {
-        CObjectPool &ObjectPool = CPools::GetObjectPool();
-        CObject *pObj;
+        CObjectPool& ObjectPool = CPools::GetObjectPool();
+        CObject* pObj;
         i = ObjectPool.GetSize();
 
         while (i--)
@@ -140,17 +141,17 @@ void CCover::Update()
     }
     else if ((CTimer::m_FrameCounter & COVER_SCAN_BUILDINGS_MASK) == COVER_SCAN_BUILDINGS_FRAME)
     {
-        CPtrNode *pNode = m_ListOfProcessedBuildings.GetHeadPtr();
+        CPtrNode* pNode = m_ListOfProcessedBuildings.GetHeadPtr();
         while (pNode)
         {
-            CPtrNode *pNextNode = pNode->GetNextPtr();
-            CEntity *pBuilding = (CEntity *)pNode->GetPtr();
+            CPtrNode* pNextNode = pNode->GetNextPtr();
+            CEntity* pBuilding = (CEntity*)pNode->GetPtr();
 
-            if (!ShouldThisBuildingHaveItsCoverPointsCreated((CBuilding *)pBuilding))
+            if (!ShouldThisBuildingHaveItsCoverPointsCreated((CBuilding*)pBuilding))
             {
                 RemoveCoverPointsForThisEntity(pBuilding);
-                ((CPtrNodeDoubleLink *)pNode)->Remove(m_ListOfProcessedBuildings);
-                delete (CPtrNodeDoubleLink *)pNode;
+                ((CPtrNodeDoubleLink*)pNode)->Remove(m_ListOfProcessedBuildings);
+                delete (CPtrNodeDoubleLink*)pNode;
             }
             pNode = pNextNode;
         }
@@ -173,22 +174,22 @@ void CCover::Update()
             {
                 for (int32 X = nLeft; X <= nRight; X++)
                 {
-                    CSector &Sector = CWorld::GetSector(X, Y);
-                    CPtrList &List = Sector.GetOverlapBuildingPtrList();
-                    CPtrNode *pNode = List.GetHeadPtr();
+                    CSector& Sector = CWorld::GetSector(X, Y);
+                    CPtrList& List = Sector.GetOverlapBuildingPtrList();
+                    CPtrNode* pNode = List.GetHeadPtr();
 
                     while (pNode)
                     {
-                        CEntity *pEntity = (CEntity *)pNode->GetPtr();
+                        CEntity* pEntity = (CEntity*)pNode->GetPtr();
                         if (pEntity->GetScanCode() != CWorld::GetCurrentScanCode())
                         {
                             pEntity->SetScanCode(CWorld::GetCurrentScanCode());
-                            if (ShouldThisBuildingHaveItsCoverPointsCreated((CBuilding *)pEntity))
+                            if (ShouldThisBuildingHaveItsCoverPointsCreated((CBuilding*)pEntity))
                             {
                                 if (!m_ListOfProcessedBuildings.IsMemberOfList(pEntity))
                                 {
-                                    FindCoverPointsForThisBuilding((CBuilding *)pEntity);
-                                    CPtrNodeDoubleLink *pNewNode = new CPtrNodeDoubleLink(pEntity);
+                                    FindCoverPointsForThisBuilding((CBuilding*)pEntity);
+                                    CPtrNodeDoubleLink* pNewNode = new CPtrNodeDoubleLink(pEntity);
                                     pNewNode->Add(m_ListOfProcessedBuildings);
                                     return;
                                 }
@@ -202,7 +203,7 @@ void CCover::Update()
     }
 }
 
-void CCover::AddCoverPoint(Int32 Type, CEntity *pEntity, CVector *pCoors, Int8 Usage, UInt8 CoverDir)
+void CCover::AddCoverPoint(Int32 Type, CEntity* pEntity, CVector* pCoors, Int8 Usage, UInt8 CoverDir)
 {
     if (m_NumPoints >= NUM_COVERPOINTS)
         return;
@@ -213,18 +214,18 @@ void CCover::AddCoverPoint(Int32 Type, CEntity *pEntity, CVector *pCoors, Int8 U
         {
             switch (m_aPoints[C].m_Type)
             {
-            case COVTYPE_OBJECT:
-                if (pEntity == m_aPoints[C].m_pEntity)
-                    return;
-                break;
-            case COVTYPE_VEHICLE:
-                if (pEntity == m_aPoints[C].m_pEntity)
-                    return;
-                break;
-            case COVTYPE_POINTONMAP:
-                if (*pCoors == m_aPoints[C].m_Coors)
-                    return;
-                break;
+                case COVTYPE_OBJECT:
+                    if (pEntity == m_aPoints[C].m_pEntity)
+                        return;
+                    break;
+                case COVTYPE_VEHICLE:
+                    if (pEntity == m_aPoints[C].m_pEntity)
+                        return;
+                    break;
+                case COVTYPE_POINTONMAP:
+                    if (*pCoors == m_aPoints[C].m_Coors)
+                        return;
+                    break;
             }
         }
 
@@ -282,7 +283,7 @@ void CCover::AddCoverPoint(Int32 Type, CEntity *pEntity, CVector *pCoors, Int8 U
     }
 }
 
-void CCover::RemoveCoverPointsForThisEntity(CEntity *pEntity)
+void CCover::RemoveCoverPointsForThisEntity(CEntity* pEntity)
 {
     for (Int32 C = 0; C < NUM_COVERPOINTS; C++)
     {
@@ -300,14 +301,14 @@ void CCover::RemoveCoverPointsForThisEntity(CEntity *pEntity)
     }
 }
 
-void CCover::FindCoverPointsForThisBuilding(CBuilding *pBuilding)
+void CCover::FindCoverPointsForThisBuilding(CBuilding* pBuilding)
 {
-    CBaseModelInfo *pBaseModel = CModelInfo::GetModelInfo(pBuilding->GetModelIndex());
+    CBaseModelInfo* pBaseModel = CModelInfo::GetModelInfo(pBuilding->GetModelIndex());
 
     const int32 numEffects = pBaseModel->GetNum2dEffects();
     for (int32 C = 0; C < numEffects; C++)
     {
-        C2dEffect *pEffect = pBaseModel->Get2dEffect(C);
+        C2dEffect* pEffect = pBaseModel->Get2dEffect(C);
 
         if (pEffect->m_type == ET_COVERPOINT)
         {
@@ -319,7 +320,7 @@ void CCover::FindCoverPointsForThisBuilding(CBuilding *pBuilding)
     }
 }
 
-CVector CCover::FindVectorFromFirstToMissingVertex(CColTriangle *pTriangle, Int32 *pSharedVert, CVector *pVertices)
+CVector CCover::FindVectorFromFirstToMissingVertex(CColTriangle* pTriangle, Int32* pSharedVert, CVector* pVertices)
 {
     Int32 MissingVert;
 
@@ -339,7 +340,7 @@ CVector CCover::FindVectorFromFirstToMissingVertex(CColTriangle *pTriangle, Int3
     return pVertices[MissingVert] - pVertices[pSharedVert[0]];
 }
 
-float CCover::CalculateHorizontalSize(CColTriangle *pTriangle, CVector *pVertices)
+float CCover::CalculateHorizontalSize(CColTriangle* pTriangle, CVector* pVertices)
 {
     float MinX, MinY, MaxX, MaxY;
 
@@ -358,16 +359,14 @@ float CCover::CalculateHorizontalSize(CColTriangle *pTriangle, CVector *pVertice
     return CMaths::Sqrt((MaxX - MinX) * (MaxX - MinX) + (MaxY - MinY) * (MaxY - MinY));
 }
 
-void CCover::Find2HighestPoints(CColTriangle *pTriangle, CVector *pVertices, Int32 &Vertex1, Int32 &Vertex2)
+void CCover::Find2HighestPoints(CColTriangle* pTriangle, CVector* pVertices, Int32& Vertex1, Int32& Vertex2)
 {
-    if (pVertices[pTriangle->m_nIndex1].z < pVertices[pTriangle->m_nIndex2].z &&
-        pVertices[pTriangle->m_nIndex1].z < pVertices[pTriangle->m_nIndex3].z)
+    if (pVertices[pTriangle->m_nIndex1].z < pVertices[pTriangle->m_nIndex2].z && pVertices[pTriangle->m_nIndex1].z < pVertices[pTriangle->m_nIndex3].z)
     {
         Vertex1 = pTriangle->m_nIndex2;
         Vertex2 = pTriangle->m_nIndex3;
     }
-    else if (pVertices[pTriangle->m_nIndex2].z < pVertices[pTriangle->m_nIndex1].z &&
-             pVertices[pTriangle->m_nIndex2].z < pVertices[pTriangle->m_nIndex3].z)
+    else if (pVertices[pTriangle->m_nIndex2].z < pVertices[pTriangle->m_nIndex1].z && pVertices[pTriangle->m_nIndex2].z < pVertices[pTriangle->m_nIndex3].z)
     {
         Vertex1 = pTriangle->m_nIndex1;
         Vertex2 = pTriangle->m_nIndex3;
@@ -379,12 +378,11 @@ void CCover::Find2HighestPoints(CColTriangle *pTriangle, CVector *pVertices, Int
     }
 }
 
-bool CCover::DoLineCheckWithinObject(CColTriangle *pTriangles, Int32 NumTriangles, CVector *pVertices,
-                                     CVector *pNormals, CVector Point1, CVector Point2)
+bool CCover::DoLineCheckWithinObject(CColTriangle* pTriangles, Int32 NumTriangles, CVector* pVertices, CVector* pNormals, CVector Point1, CVector Point2)
 {
     CVector Point, Cross1, Cross2, Cross3;
     float Dot1, Dot2, W, Side1, Side2, Side3;
-    CColTriangle *pTriangle;
+    CColTriangle* pTriangle;
 
     for (Int32 C = 0; C < NumTriangles; C++)
     {
@@ -398,18 +396,15 @@ bool CCover::DoLineCheckWithinObject(CColTriangle *pTriangles, Int32 NumTriangle
             W = ABS(Dot1) / (ABS(Dot1) + ABS(Dot2));
             Point = (Point2 * W) + (Point1 * (1.0f - W));
 
-            Cross1 = CrossProduct(Point - pVertices[pTriangle->m_nIndex1],
-                                  pVertices[pTriangle->m_nIndex2] - pVertices[pTriangle->m_nIndex1]);
+            Cross1 = CrossProduct(Point - pVertices[pTriangle->m_nIndex1], pVertices[pTriangle->m_nIndex2] - pVertices[pTriangle->m_nIndex1]);
             Side1 = DotProduct(Cross1, pNormals[C]);
 
-            Cross2 = CrossProduct(Point - pVertices[pTriangle->m_nIndex2],
-                                  pVertices[pTriangle->m_nIndex3] - pVertices[pTriangle->m_nIndex2]);
+            Cross2 = CrossProduct(Point - pVertices[pTriangle->m_nIndex2], pVertices[pTriangle->m_nIndex3] - pVertices[pTriangle->m_nIndex2]);
             Side2 = DotProduct(Cross2, pNormals[C]);
 
             if (Side1 * Side2 > 0.0f)
             {
-                Cross3 = CrossProduct(Point - pVertices[pTriangle->m_nIndex3],
-                                      pVertices[pTriangle->m_nIndex1] - pVertices[pTriangle->m_nIndex3]);
+                Cross3 = CrossProduct(Point - pVertices[pTriangle->m_nIndex3], pVertices[pTriangle->m_nIndex1] - pVertices[pTriangle->m_nIndex3]);
                 Side3 = DotProduct(Cross3, pNormals[C]);
 
                 if (Side1 * Side3 > 0.0f)
@@ -421,7 +416,7 @@ bool CCover::DoLineCheckWithinObject(CColTriangle *pTriangles, Int32 NumTriangle
     return false;
 }
 
-bool CCover::ShouldThisBuildingHaveItsCoverPointsCreated(CBuilding *pBuilding)
+bool CCover::ShouldThisBuildingHaveItsCoverPointsCreated(CBuilding* pBuilding)
 {
     float Distance = (pBuilding->GetBoundCentre() - FindPlayerCoors()).Magnitude();
 
@@ -436,7 +431,7 @@ bool CCover::ShouldThisBuildingHaveItsCoverPointsCreated(CBuilding *pBuilding)
 // The line table puts the non-attack test (895) before the attack one (903) and leaves lines 890-891 between the
 // range test and the bForAttack test: the two target distances are computed there (PedToTarget first, the DWARF's
 // order) and sunk into the attack arm; the macro ABS (no CMaths::Abs in the DWARF) at 884
-CCoverPoint *CCover::FindAndReserveCoverPoint(CPed *pPed, CVector &TargetCoors, bool bForAttack)
+CCoverPoint* CCover::FindAndReserveCoverPoint(CPed* pPed, CVector& TargetCoors, bool bForAttack)
 {
     CVector PointCoors;
     Int32 BestCoverPoint = -1;
@@ -453,17 +448,16 @@ CCoverPoint *CCover::FindAndReserveCoverPoint(CPed *pPed, CVector &TargetCoors, 
         {
             switch (m_aPoints[C].m_Type)
             {
-            case COVTYPE_OBJECT:
-            case COVTYPE_VEHICLE:
-                PointCoors = m_aPoints[C].m_pEntity->GetPosition();
-                break;
-            case COVTYPE_POINTONMAP:
-                PointCoors = m_aPoints[C].m_Coors;
-                break;
+                case COVTYPE_OBJECT:
+                case COVTYPE_VEHICLE:
+                    PointCoors = m_aPoints[C].m_pEntity->GetPosition();
+                    break;
+                case COVTYPE_POINTONMAP:
+                    PointCoors = m_aPoints[C].m_Coors;
+                    break;
             }
 
-            if (m_aPoints[C].m_Type != COVTYPE_POINTONMAP ||
-                DotProduct(FindVectorFromDir(m_aPoints[C].m_CoverDirection), TargetCoors - m_aPoints[C].m_Coors) > 0.0f)
+            if (m_aPoints[C].m_Type != COVTYPE_POINTONMAP || DotProduct(FindVectorFromDir(m_aPoints[C].m_CoverDirection), TargetCoors - m_aPoints[C].m_Coors) > 0.0f)
             {
                 if (ABS(pPed->GetPosition().z - PointCoors.z) < COVER_MAX_HEIGHT_DIFF)
                 {
@@ -483,8 +477,7 @@ CCoverPoint *CCover::FindAndReserveCoverPoint(CPed *pPed, CVector &TargetCoors, 
                         }
                         else
                         {
-                            if (Distance_PointToPed < ClosestDist &&
-                                (Distance_PointToTarget < Distance_PedToTarget + COVER_ATTACK_SLACK))
+                            if (Distance_PointToPed < ClosestDist && (Distance_PointToTarget < Distance_PedToTarget + COVER_ATTACK_SLACK))
                             {
                                 ClosestDist = Distance_PointToPed;
                                 BestCoverPoint = C;
@@ -505,7 +498,7 @@ CCoverPoint *CCover::FindAndReserveCoverPoint(CPed *pPed, CVector &TargetCoors, 
     return NULL;
 }
 
-bool CCover::FindCoordinatesCoverPoint(CCoverPoint *pCoverPoint, CPed *pPed, CVector &TargetCoors, CVector &ResultCoors)
+bool CCover::FindCoordinatesCoverPoint(CCoverPoint* pCoverPoint, CPed* pPed, CVector& TargetCoors, CVector& ResultCoors)
 {
     bool bOK = false;
     for (Int32 C = 0; C < 2; C++)
@@ -518,42 +511,44 @@ bool CCover::FindCoordinatesCoverPoint(CCoverPoint *pCoverPoint, CPed *pPed, CVe
     {
         switch (pCoverPoint->m_Type)
         {
-        case COVTYPE_OBJECT:
-        {
-            CObject *pObj = (CObject *)pCoverPoint->m_pEntity;
-            if (pObj)
+            case COVTYPE_OBJECT:
             {
-                float Radius = COVER_OBJECT_MARGIN + MAX(CModelInfo::GetColModel(pObj->GetModelIndex()).GetBoundBoxMax().x, CModelInfo::GetColModel(pObj->GetModelIndex()).GetBoundBoxMax().y);
-                CVector Diff = TargetCoors - pObj->GetPosition();
-                Diff.z = 0.0f;
-                Diff.Normalise();
-                ResultCoors = pObj->GetPosition() - Radius * Diff;
-                return true;
-            }
-            return false;
-        }
-        case COVTYPE_VEHICLE:
-        {
-            CVehicle *pVeh = (CVehicle *)pCoverPoint->m_pEntity;
-            if (pVeh)
-            {
-                CPointList Points;
-                CFormation::FindCoverPointsBehindBox(&Points, TargetCoors, &pVeh->GetMatrix(), &CModelInfo::GetColModel(pVeh->GetModelIndex()).GetBoundOffset(), &CModelInfo::GetColModel(pVeh->GetModelIndex()).GetBoundBoxMin(), &CModelInfo::GetColModel(pVeh->GetModelIndex()).GetBoundBoxMax(), COVER_NO_CUTOFF_DIST);
-                if (Points.m_nPoints == 2)
+                CObject* pObj = (CObject*)pCoverPoint->m_pEntity;
+                if (pObj)
                 {
-                    if ((Points.m_aPoints[0] - pPed->GetPosition()).Magnitude2D() <
-                        (Points.m_aPoints[1] - pPed->GetPosition()).Magnitude2D())
-                        ResultCoors = Points.m_aPoints[0];
-                    else
-                        ResultCoors = Points.m_aPoints[1];
+                    float Radius = COVER_OBJECT_MARGIN +
+                                   MAX(CModelInfo::GetColModel(pObj->GetModelIndex()).GetBoundBoxMax().x, CModelInfo::GetColModel(pObj->GetModelIndex()).GetBoundBoxMax().y);
+                    CVector Diff = TargetCoors - pObj->GetPosition();
+                    Diff.z = 0.0f;
+                    Diff.Normalise();
+                    ResultCoors = pObj->GetPosition() - Radius * Diff;
                     return true;
                 }
+                return false;
             }
-            return false;
-        }
-        case COVTYPE_POINTONMAP:
-            ResultCoors = pCoverPoint->m_Coors;
-            return true;
+            case COVTYPE_VEHICLE:
+            {
+                CVehicle* pVeh = (CVehicle*)pCoverPoint->m_pEntity;
+                if (pVeh)
+                {
+                    CPointList Points;
+                    CFormation::FindCoverPointsBehindBox(&Points, TargetCoors, &pVeh->GetMatrix(), &CModelInfo::GetColModel(pVeh->GetModelIndex()).GetBoundOffset(),
+                                                         &CModelInfo::GetColModel(pVeh->GetModelIndex()).GetBoundBoxMin(),
+                                                         &CModelInfo::GetColModel(pVeh->GetModelIndex()).GetBoundBoxMax(), COVER_NO_CUTOFF_DIST);
+                    if (Points.m_nPoints == 2)
+                    {
+                        if ((Points.m_aPoints[0] - pPed->GetPosition()).Magnitude2D() < (Points.m_aPoints[1] - pPed->GetPosition()).Magnitude2D())
+                            ResultCoors = Points.m_aPoints[0];
+                        else
+                            ResultCoors = Points.m_aPoints[1];
+                        return true;
+                    }
+                }
+                return false;
+            }
+            case COVTYPE_POINTONMAP:
+                ResultCoors = pCoverPoint->m_Coors;
+                return true;
         }
     }
 
@@ -578,23 +573,23 @@ CVector CCover::FindVectorFromDir(UInt8 Dir)
     return Result;
 }
 
-void CCover::RemoveCoverPointIfEntityLost(CCoverPoint *pPoint)
+void CCover::RemoveCoverPointIfEntityLost(CCoverPoint* pPoint)
 {
     switch (pPoint->m_Type)
     {
-    case COVTYPE_OBJECT:
-    case COVTYPE_VEHICLE:
-    case COVTYPE_POINTONMAP:
-        if (!pPoint->m_pEntity)
-        {
-            pPoint->m_Type = COVTYPE_NONE;
-            m_NumPoints--;
-        }
-        break;
+        case COVTYPE_OBJECT:
+        case COVTYPE_VEHICLE:
+        case COVTYPE_POINTONMAP:
+            if (!pPoint->m_pEntity)
+            {
+                pPoint->m_Type = COVTYPE_NONE;
+                m_NumPoints--;
+            }
+            break;
     }
 }
 
-bool CCover::DoesCoverPointStillProvideCover(CCoverPoint *pPoint, CVector TargetCoors)
+bool CCover::DoesCoverPointStillProvideCover(CCoverPoint* pPoint, CVector TargetCoors)
 {
     if (pPoint == NULL)
         return false;
@@ -618,16 +613,16 @@ bool CCoverPoint::CanAccomodateAnotherPed()
 {
     switch (m_Type)
     {
-    case COVTYPE_NONE:
-        return false;
-    case COVTYPE_VEHICLE:
-        return m_pPedsUsingThisCover[0] == NULL || m_pPedsUsingThisCover[1];
-    default:
-        return m_pPedsUsingThisCover[0] == NULL;
+        case COVTYPE_NONE:
+            return false;
+        case COVTYPE_VEHICLE:
+            return m_pPedsUsingThisCover[0] == NULL || m_pPedsUsingThisCover[1];
+        default:
+            return m_pPedsUsingThisCover[0] == NULL;
     }
 }
 
-void CCoverPoint::ReserveCoverPointForPed(CPed *pPed)
+void CCoverPoint::ReserveCoverPointForPed(CPed* pPed)
 {
     for (Int32 C = 0; C < 2; C++)
     {
@@ -636,13 +631,13 @@ void CCoverPoint::ReserveCoverPointForPed(CPed *pPed)
         if (m_pPedsUsingThisCover[C] == NULL)
         {
             m_pPedsUsingThisCover[C] = pPed;
-            REGISTER_REFERENCE(pPed, (CEntity **)&m_pPedsUsingThisCover[C]);
+            REGISTER_REFERENCE(pPed, (CEntity**)&m_pPedsUsingThisCover[C]);
             return;
         }
     }
 }
 
-void CCoverPoint::ReleaseCoverPointForPed(CPed *pPed)
+void CCoverPoint::ReleaseCoverPointForPed(CPed* pPed)
 {
     for (Int32 C = 0; C < 2; C++)
     {

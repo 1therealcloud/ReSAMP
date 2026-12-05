@@ -10,7 +10,7 @@ protected:
 
 public:
     static void Register();
-    static CPedBrain *Create(CPed *pPed, bool bCreatedAtAttractor);
+    static CPedBrain* Create(CPed* pPed, bool bCreatedAtAttractor);
 
-    CPedCard(CPed *pPed, bool bCreatedAtAttractor);
+    CPedCard(CPed* pPed, bool bCreatedAtAttractor);
 };

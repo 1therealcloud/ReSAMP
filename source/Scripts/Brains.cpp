@@ -1,12 +1,11 @@
-#include <string.h>
 #include "Brains.h"
+
 #include "../Animation/AnimManager.h"
 #include "../Control/commands.h"
-#include "ScriptState.h"
 #include "../Core/General.h"
-#include "../Core/player.h"
 #include "../Core/Timer.h"
 #include "../Core/World.h"
+#include "../Core/player.h"
 #include "../Event/Events.h"
 #include "../FrontEnd/hud_colour.h"
 #include "../ModelInfo/ModelInfo.h"
@@ -18,17 +17,12 @@
 #include "../Task/TaskAnims.h"
 #include "../Task/TaskBasic.h"
 #include "../Task/TaskSecondary.h"
-#include "ScriptDraw.h"
-
 #include "Objects/Blackjack.h"
 #include "Objects/Roulette.h"
 #include "Objects/SlotMachine.h"
 #include "Objects/VendingMachine.h"
-#include "Shops/FastFood.h"
-#include "Shops/CarMod.h"
-#include "Objects/WheelOfFortune.h"
-#include "Shops/AmmuNation.h"
 #include "Objects/VideoPoker.h"
+#include "Objects/WheelOfFortune.h"
 #include "Peds/OtbSlip.h"
 #include "Peds/OtbTill.h"
 #include "Peds/OtbWatch.h"
@@ -36,6 +30,13 @@
 #include "Peds/PedRoulette.h"
 #include "Peds/PedSlot.h"
 #include "Peds/Ticket.h"
+#include "ScriptDraw.h"
+#include "ScriptState.h"
+#include "Shops/AmmuNation.h"
+#include "Shops/CarMod.h"
+#include "Shops/FastFood.h"
+
+#include <string.h>
 
 #define MAX_OBJECT_BRAIN_DEFS 32
 #define MAX_PED_BRAIN_DEFS 16
@@ -63,15 +64,15 @@ struct PedBrainDef
 // an object waiting for the player to come in range, as EntitiesWaitingForScriptBrain, and its brain once running
 struct ObjectBrainSlot
 {
-    CObject *pObject;
+    CObject* pObject;
     int16 Def;
-    CObjectBrain *pBrain;
+    CObjectBrain* pBrain;
 };
 
 struct AnimRef
 {
     int32 Block;
-    CBrain *pOwner;
+    CBrain* pOwner;
 };
 
 static ObjectBrainDef ObjectDefs[MAX_OBJECT_BRAIN_DEFS];
@@ -79,10 +80,10 @@ static int NumObjectDefs;
 static PedBrainDef PedDefs[MAX_PED_BRAIN_DEFS];
 static int NumPedDefs;
 static ObjectBrainSlot ObjectSlots[MAX_OBJECT_BRAINS];
-static CPedBrain *PedBrains[MAX_PED_BRAINS];
+static CPedBrain* PedBrains[MAX_PED_BRAINS];
 static AnimRef AnimRefs[MAX_BRAIN_ANIMS];
 
-static void ReleaseAnimations(CBrain *pOwner)
+static void ReleaseAnimations(CBrain* pOwner)
 {
     for (int i = 0; i < MAX_BRAIN_ANIMS; i++)
     {
@@ -101,16 +102,14 @@ static void ReleaseAnimations(CBrain *pOwner)
     }
 }
 
-CBrain::CBrain() : m_pBrainPed(NULL)
-{
-}
+CBrain::CBrain() : m_pBrainPed(NULL) {}
 
 CBrain::~CBrain()
 {
     ReleaseAnimations(this);
 }
 
-void CBrain::RequestAnimation(const char *pBlockName)
+void CBrain::RequestAnimation(const char* pBlockName)
 {
     int32 Block = CAnimManager::GetAnimationBlockIndex(pBlockName);
     CStreaming::RequestAnimations(Block, STRFLAG_MISSION_REQUIRED);
@@ -130,12 +129,12 @@ void CBrain::RequestAnimation(const char *pBlockName)
     }
 }
 
-bool CBrain::HasAnimationLoaded(const char *pBlockName)
+bool CBrain::HasAnimationLoaded(const char* pBlockName)
 {
     return CAnimManager::GetAnimationBlock(pBlockName)->m_loaded == true;
 }
 
-void CBrain::RemoveAnimation(const char *pBlockName)
+void CBrain::RemoveAnimation(const char* pBlockName)
 {
     int32 Block = CAnimManager::GetAnimationBlockIndex(pBlockName);
     bool bOtherUser = false;
@@ -152,7 +151,7 @@ void CBrain::RemoveAnimation(const char *pBlockName)
         CStreaming::SetMissionDoesntRequireAnimations(Block);
 }
 
-void CBrain::GivePedTask(CPed *pPed, CTask *pTask, int iCommand)
+void CBrain::GivePedTask(CPed* pPed, CTask* pTask, int iCommand)
 {
     if (pPed == NULL)
     {
@@ -166,7 +165,7 @@ void CBrain::GivePedTask(CPed *pPed, CTask *pTask, int iCommand)
         return;
     }
 
-    CPedGroup *pPedGroup = CPedGroups::GetPedsGroup(pPed);
+    CPedGroup* pPedGroup = CPedGroups::GetPedsGroup(pPed);
     if (m_pBrainPed)
     {
         if (CScriptedBrainTaskStore::SetTask(pPed, pTask))
@@ -178,7 +177,7 @@ void CBrain::GivePedTask(CPed *pPed, CTask *pTask, int iCommand)
     else if (pPedGroup && !pPed->IsPlayer())
     {
         pPedGroup->GetGroupIntelligence()->SetScriptCommandTask(pPed, *pTask);
-        const CTask *pTaskInGroup = pPedGroup->GetGroupIntelligence()->GetTaskScriptCommand(pPed);
+        const CTask* pTaskInGroup = pPedGroup->GetGroupIntelligence()->GetTaskScriptCommand(pPed);
         const int iVacantSlot = CPedScriptedTaskRecord::GetVacantSlot();
         CPedScriptedTaskRecord::ms_scriptedTasks[iVacantSlot].SetAsGroupTask(pPed, iCommand, pTaskInGroup);
         delete pTask;
@@ -186,17 +185,16 @@ void CBrain::GivePedTask(CPed *pPed, CTask *pTask, int iCommand)
     else
     {
         CEventScriptCommand event(TASK_PRIORITY_PRIMARY, pTask, false);
-        CEvent *pEvent = pPed->GetPedIntelligence()->AddEvent(event, false);
+        CEvent* pEvent = pPed->GetPedIntelligence()->AddEvent(event, false);
         if (pEvent)
         {
             const int iVacantSlot = CPedScriptedTaskRecord::GetVacantSlot();
-            CPedScriptedTaskRecord::ms_scriptedTasks[iVacantSlot].Set(pPed, iCommand,
-                                                                      (const CEventScriptCommand *)pEvent);
+            CPedScriptedTaskRecord::ms_scriptedTasks[iVacantSlot].Set(pPed, iCommand, (const CEventScriptCommand*)pEvent);
         }
     }
 }
 
-int CBrain::GetPedTaskStatus(CPed *pPed, int iCommand)
+int CBrain::GetPedTaskStatus(CPed* pPed, int iCommand)
 {
     int iStatus = CPedScriptedTaskRecord::GetStatus(pPed, iCommand);
     if (iStatus == -1)
@@ -224,7 +222,7 @@ void CBrain::CloseSequence(int iSequence)
     CTaskSequences::ms_iActiveSequence = -1;
 }
 
-void CBrain::PerformSequence(CPed *pPed, int iSequence)
+void CBrain::PerformSequence(CPed* pPed, int iSequence)
 {
     if (iSequence >= 0)
         GivePedTask(pPed, new CTaskComplexUseSequence(iSequence), COMMAND_PERFORM_SEQUENCE_TASK);
@@ -238,8 +236,8 @@ void CBrain::ClearSequence(int iSequence)
     CTaskSequences::ms_taskSequence[iSequence].SetCanBeEmptied(true);
 }
 
-CTask *CBrain::CreatePlayAnimTask(const char *pAnimName, const char *pGroupName, float fBlendDelta, bool bLoop,
-                                  bool bLockX, bool bLockY, bool bHoldLastFrame, int iTime, bool bSecondary)
+CTask* CBrain::CreatePlayAnimTask(const char* pAnimName, const char* pGroupName, float fBlendDelta, bool bLoop, bool bLockX, bool bLockY, bool bHoldLastFrame, int iTime,
+                                  bool bSecondary)
 {
     int32 flags = ABA_FLAG_ISPARTIAL;
     if (bLoop || (iTime > 0 && !bHoldLastFrame))
@@ -254,16 +252,15 @@ CTask *CBrain::CreatePlayAnimTask(const char *pAnimName, const char *pGroupName,
         flags |= ABA_FLAG_USER3;
 
     const bool bRunInSequence = CTaskSequences::ms_iActiveSequence >= 0;
-    CTask *pTask = new CTaskSimpleRunNamedAnim(pAnimName, pGroupName, flags, fBlendDelta, iTime > 0 ? iTime : -1,
-                                               false, bRunInSequence, false, false);
+    CTask* pTask = new CTaskSimpleRunNamedAnim(pAnimName, pGroupName, flags, fBlendDelta, iTime > 0 ? iTime : -1, false, bRunInSequence, false, false);
     if (bSecondary)
         pTask = new CTaskSimpleAffectSecondaryBehaviour(true, TASK_SECONDARY_PARTIAL_ANIM, pTask);
     return pTask;
 }
 
-CObjectBrain::CObjectBrain(CObject *pObject) : m_pObject(pObject)
+CObjectBrain::CObjectBrain(CObject* pObject) : m_pObject(pObject)
 {
-    REGISTER_REFERENCE(m_pObject, (CEntity **)&m_pObject);
+    REGISTER_REFERENCE(m_pObject, (CEntity**)&m_pObject);
 }
 
 CObjectBrain::~CObjectBrain()
@@ -289,10 +286,10 @@ float CObjectBrain::GetHeading() const
     return fHeading;
 }
 
-CPedBrain::CPedBrain(CPed *pPed, bool bCreatedAtAttractor) : m_bCreatedAtAttractor(bCreatedAtAttractor)
+CPedBrain::CPedBrain(CPed* pPed, bool bCreatedAtAttractor) : m_bCreatedAtAttractor(bCreatedAtAttractor)
 {
     m_pBrainPed = pPed;
-    REGISTER_REFERENCE(m_pBrainPed, (CEntity **)&m_pBrainPed);
+    REGISTER_REFERENCE(m_pBrainPed, (CEntity**)&m_pBrainPed);
     m_pBrainPed->m_nPedFlags.bHasAScriptBrain = true;
 }
 
@@ -351,7 +348,7 @@ void CBrains::StartCashWin(int Amount, int Time, int Type)
 // CASHWIN's text style gosub
 static void SetCashWinStyle()
 {
-    intro_text_line &Style = CScriptDraw::TextStyle();
+    intro_text_line& Style = CScriptDraw::TextStyle();
     Style.ScriptTextRightJustify = false;
     Style.ScriptTextJustify = false;
     Style.ScriptTextWrapX = 640.0f;
@@ -371,11 +368,10 @@ static void ProcessCashWins()
 {
     for (int i = 0; i < MAX_CASH_WINS; i++)
     {
-        CashWin &Win = CashWins[i];
+        CashWin& Win = CashWins[i];
         if (!Win.bActive)
             continue;
-        if (CWorld::Players[0].PlayerState != CPlayerInfo::PLAYERSTATE_PLAYING ||
-            CTimer::GetTimeInMilliseconds() > Win.EndTime)
+        if (CWorld::Players[0].PlayerState != CPlayerInfo::PLAYERSTATE_PLAYING || CTimer::GetTimeInMilliseconds() > Win.EndTime)
         {
             Win.bActive = false;
             continue;
@@ -388,8 +384,7 @@ static void ProcessCashWins()
             CScriptDraw::Text(320.0f, 180.333f, Win.Type == 69 ? "BJ_PUSH" : "NOWIN");
         }
         else if (Win.Amount > 0)
-            CScriptDraw::Text(320.0f, 155.333f, Win.Type == 45 ? "ALLRACE" : Win.Type == 80 ? "PL_07" : "WINNER",
-                              Win.Amount);
+            CScriptDraw::Text(320.0f, 155.333f, Win.Type == 45 ? "ALLRACE" : Win.Type == 80 ? "PL_07" : "WINNER", Win.Amount);
         else
             CScriptDraw::Text(320.0f, 155.333f, Win.Type == 80 ? "PL_10" : "LOSER", -Win.Amount);
     }
@@ -425,7 +420,7 @@ void CBrains::Shutdown()
     }
 }
 
-void CBrains::RegisterObjectBrain(const char *pModelName, ObjectBrainFactory Factory, float fRange, int Percentage)
+void CBrains::RegisterObjectBrain(const char* pModelName, ObjectBrainFactory Factory, float fRange, int Percentage)
 {
     int32 ModelIndex = -1;
     if (NumObjectDefs >= MAX_OBJECT_BRAIN_DEFS || !CModelInfo::GetModelInfo(pModelName, &ModelIndex))
@@ -437,7 +432,7 @@ void CBrains::RegisterObjectBrain(const char *pModelName, ObjectBrainFactory Fac
     NumObjectDefs++;
 }
 
-void CBrains::RegisterPedBrain(const char *pScriptName, PedBrainFactory Factory)
+void CBrains::RegisterPedBrain(const char* pScriptName, PedBrainFactory Factory)
 {
     if (NumPedDefs >= MAX_PED_BRAIN_DEFS)
         return;
@@ -448,7 +443,7 @@ void CBrains::RegisterPedBrain(const char *pScriptName, PedBrainFactory Factory)
 }
 
 // CheckIfNewEntityNeedsScript for objects
-bool CBrains::CheckIfNewObjectNeedsBrain(CObject *pObject)
+bool CBrains::CheckIfNewObjectNeedsBrain(CObject* pObject)
 {
     if (pObject->m_nObjectFlags.ScriptBrainStatus != CObject::OBJECT_DOESNT_USE_SCRIPT_BRAIN)
         return false;
@@ -473,7 +468,7 @@ bool CBrains::CheckIfNewObjectNeedsBrain(CObject *pObject)
             {
                 ObjectSlots[i].pObject = pObject;
                 ObjectSlots[i].Def = Def;
-                REGISTER_REFERENCE(pObject, (CEntity **)&ObjectSlots[i].pObject);
+                REGISTER_REFERENCE(pObject, (CEntity**)&ObjectSlots[i].pObject);
                 break;
             }
         }
@@ -482,7 +477,7 @@ bool CBrains::CheckIfNewObjectNeedsBrain(CObject *pObject)
     return false;
 }
 
-static int FindPedDef(const char *pScriptName)
+static int FindPedDef(const char* pScriptName)
 {
     for (int i = 0; i < NumPedDefs; i++)
     {
@@ -492,13 +487,13 @@ static int FindPedDef(const char *pScriptName)
     return -1;
 }
 
-bool CBrains::HasPedBrain(const char *pScriptName)
+bool CBrains::HasPedBrain(const char* pScriptName)
 {
     return FindPedDef(pScriptName) >= 0;
 }
 
 // StartAttractorScriptBrainWithThisName
-bool CBrains::StartPedBrain(const char *pScriptName, CPed *pPed, bool bCreatedAtAttractor)
+bool CBrains::StartPedBrain(const char* pScriptName, CPed* pPed, bool bCreatedAtAttractor)
 {
     int Def = FindPedDef(pScriptName);
     if (Def < 0)
@@ -530,7 +525,7 @@ void CBrains::Process()
 
     for (int i = 0; i < MAX_OBJECT_BRAINS; i++)
     {
-        ObjectBrainSlot &Slot = ObjectSlots[i];
+        ObjectBrainSlot& Slot = ObjectSlots[i];
         if (Slot.pObject == NULL)
         {
             // the object was deleted
@@ -539,8 +534,7 @@ void CBrains::Process()
             continue;
         }
 
-        const bool bInRange =
-            bHavePlayer && (PlayerPos - Slot.pObject->GetPosition()).Magnitude() < ObjectDefs[Slot.Def].Range;
+        const bool bInRange = bHavePlayer && (PlayerPos - Slot.pObject->GetPosition()).Magnitude() < ObjectDefs[Slot.Def].Range;
 
         if (Slot.pBrain == NULL && bInRange)
             Slot.pBrain = ObjectDefs[Slot.Def].Factory(Slot.pObject);

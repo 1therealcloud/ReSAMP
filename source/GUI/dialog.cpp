@@ -1,15 +1,16 @@
 #include "dialog.h"
-#include "clientconfig.h"
-#include "cmdwindow.h"
+
 #include "DXUT/dxutgui.h"
 #include "DXUT/fontrender.h"
+#include "clientconfig.h"
+#include "cmdwindow.h"
 #include "gui.h"
 #include "scoreboard.h"
 
 #include <stdlib.h>
 #include <string.h>
 
-CDialog *pDialog;
+CDialog* pDialog;
 
 enum
 {
@@ -45,7 +46,7 @@ CDialog::~CDialog()
     free(m_szText);
 }
 
-void CDialog::ResetDialogControls(CDXUTDialog *dialog)
+void CDialog::ResetDialogControls(CDXUTDialog* dialog)
 {
     m_pDialog = dialog;
     if (!dialog)
@@ -83,7 +84,7 @@ bool CDialog::IsInputHidden()
     return false;
 }
 
-RECT *CDialog::GetRect(RECT *rect)
+RECT* CDialog::GetRect(RECT* rect)
 {
     rect->left = m_nX;
     rect->right = m_nX + m_nWidth;
@@ -92,9 +93,9 @@ RECT *CDialog::GetRect(RECT *rect)
     return rect;
 }
 
-int CDialog::GetTextWidth(const char *text)
+int CDialog::GetTextWidth(const char* text)
 {
-    CGuiFont *font = m_pDialog->GetFont(1)->pFont;
+    CGuiFont* font = m_pDialog->GetFont(1)->pFont;
     RECT rect = {0, 0, 0, 0};
     char buffer[129];
     if (text && *text && font)
@@ -112,7 +113,7 @@ int CDialog::GetFontHeight()
     return m_pDialog->GetFont(1)->nHeight;
 }
 
-const char *CDialog::CopyColumn(const char *text, char *output, int limit)
+const char* CDialog::CopyColumn(const char* text, char* output, int limit)
 {
     while (*text == '\t')
         ++text;
@@ -125,7 +126,7 @@ const char *CDialog::CopyColumn(const char *text, char *output, int limit)
     return text;
 }
 
-const char *CDialog::CopyLine(const char *text, char *output, int limit)
+const char* CDialog::CopyLine(const char* text, char* output, int limit)
 {
     int n = 0;
     while (*text && n < limit && *text != '\n')
@@ -153,15 +154,12 @@ void CDialog::Recalc()
     int contentHeight = m_nHeight - m_pDialog->GetCaptionHeight();
     if (m_pDialog->GetControl(ID_BUTTON2, DXUT_CONTROL_BUTTON)->GetVisible())
     {
-        m_pDialog->GetControl(ID_BUTTON1, DXUT_CONTROL_BUTTON)
-            ->SetLocation(m_nWidth / 2 - m_nButtonWidth - 10, contentHeight - m_nButtonHeight - 5);
-        m_pDialog->GetControl(ID_BUTTON2, DXUT_CONTROL_BUTTON)
-            ->SetLocation(m_nWidth / 2 + 10, contentHeight - m_nButtonHeight - 5);
+        m_pDialog->GetControl(ID_BUTTON1, DXUT_CONTROL_BUTTON)->SetLocation(m_nWidth / 2 - m_nButtonWidth - 10, contentHeight - m_nButtonHeight - 5);
+        m_pDialog->GetControl(ID_BUTTON2, DXUT_CONTROL_BUTTON)->SetLocation(m_nWidth / 2 + 10, contentHeight - m_nButtonHeight - 5);
     }
     else
     {
-        m_pDialog->GetControl(ID_BUTTON1, DXUT_CONTROL_BUTTON)
-            ->SetLocation(m_nWidth / 2 - m_nButtonWidth / 2, contentHeight - m_nButtonHeight - 5);
+        m_pDialog->GetControl(ID_BUTTON1, DXUT_CONTROL_BUTTON)->SetLocation(m_nWidth / 2 - m_nButtonWidth / 2, contentHeight - m_nButtonHeight - 5);
     }
     int editHeight = 14 - (int)(m_pDialog->GetFont(0)->nHeight * -1.5f);
     m_pInput->SetSize(m_nWidth - 10, editHeight);
@@ -199,7 +197,7 @@ void CDialog::Draw()
     }
 }
 
-BOOL CDialog::PopulateList(const char *text, SIZE *size)
+BOOL CDialog::PopulateList(const char* text, SIZE* size)
 {
     m_pList->RemoveAllItems();
     m_pList->columnCount = 0;
@@ -214,7 +212,7 @@ BOOL CDialog::PopulateList(const char *text, SIZE *size)
             if (measured > widest)
                 widest = measured;
             totalHeight += GetFontHeight();
-            m_pList->AddItem(line, (void *)(INT_PTR)row, -1);
+            m_pList->AddItem(line, (void*)(INT_PTR)row, -1);
             ++row;
         }
         if (!text)
@@ -230,7 +228,7 @@ BOOL CDialog::PopulateList(const char *text, SIZE *size)
     return TRUE;
 }
 
-int CDialog::PopulateTable(const char *text, SIZE *size, BOOL header)
+int CDialog::PopulateTable(const char* text, SIZE* size, BOOL header)
 {
     m_pList->RemoveAllItems();
     m_pList->columnCount = 0;
@@ -238,14 +236,14 @@ int CDialog::PopulateTable(const char *text, SIZE *size, BOOL header)
     char cell[129];
     char line[256] = {0};
     int totalHeight = 0;
-    const char *cursor = text;
-    const char *next = CopyLine(text, line, sizeof(line) - 1);
+    const char* cursor = text;
+    const char* next = CopyLine(text, line, sizeof(line) - 1);
     if (header)
         cursor = next;
     if (!line[0])
         return -1;
     int columns = 0;
-    const char *column = line;
+    const char* column = line;
     do
     {
         if (columns >= 4)
@@ -261,7 +259,8 @@ int CDialog::PopulateTable(const char *text, SIZE *size, BOOL header)
                 widths[columns] = measured;
         }
         ++columns;
-    } while (column);
+    }
+    while (column);
     m_nColumnCount = columns;
     m_pList->columnCount = columns - 1;
     int row = 0;
@@ -286,14 +285,15 @@ int CDialog::PopulateTable(const char *text, SIZE *size, BOOL header)
                     widths[col] = measured;
                 if (col == 0)
                 {
-                    m_pList->AddItem(cell, (void *)(INT_PTR)row, -1);
+                    m_pList->AddItem(cell, (void*)(INT_PTR)row, -1);
                     added = true;
                     totalHeight += GetFontHeight();
                 }
                 else
                     m_pList->SetSubItemText(row, col - 1, cell);
                 ++col;
-            } while (column);
+            }
+            while (column);
         }
         if (added)
             ++row;
@@ -315,8 +315,7 @@ int CDialog::PopulateTable(const char *text, SIZE *size, BOOL header)
     return 1;
 }
 
-void CDialog::Show(int id, int type, const char *title, const char *text, const char *button1, const char *button2,
-                   BOOL serverSide)
+void CDialog::Show(int id, int type, const char* title, const char* text, const char* button1, const char* button2, BOOL serverSide)
 {
     if (id < 0)
     {
@@ -344,7 +343,7 @@ void CDialog::Show(int id, int type, const char *title, const char *text, const 
     strncpy_s(m_szTitle, title, 64);
     free(m_szText);
     size_t length = strlen(text);
-    m_szText = (char *)calloc(1, length + 64);
+    m_szText = (char*)calloc(1, length + 64);
     if (!m_szText)
         return;
     memcpy(m_szText, text, length + 1);
@@ -363,104 +362,104 @@ void CDialog::Show(int id, int type, const char *title, const char *text, const 
     SIZE size = {0, 0};
     switch (type)
     {
-    case DIALOG_STYLE_MSGBOX:
-        m_nWidth = m_nTextWidth + 40;
-        m_nHeight = m_pDialog->GetCaptionHeight() + m_nTextHeight + m_nButtonHeight + 25;
-        m_pInput->SetVisible(false);
-        m_pInput->SetEnabled(false);
-        m_pList->SetVisible(false);
-        m_pList->SetEnabled(false);
-        break;
-    case DIALOG_STYLE_INPUT:
-    case DIALOG_STYLE_PASSWORD:
-    {
-        m_nWidth = m_nTextWidth + 40;
-        int editHeight = (int)(m_pDialog->GetFont(1)->nHeight * 1.6f + 14.0f);
-        m_nHeight = editHeight + m_nTextHeight + m_nButtonHeight + m_pDialog->GetCaptionHeight() + 25;
-        m_pInput->SetVisible(true);
-        m_pInput->SetEnabled(true);
-        m_pInput->SetPasswordMode(type == DIALOG_STYLE_PASSWORD);
-        m_pInput->SetText("", false);
-        m_pList->SetVisible(false);
-        m_pList->SetEnabled(false);
-        break;
-    }
-    case DIALOG_STYLE_LIST:
-    {
-        PopulateList(m_szText, &size);
-        m_nWidth = size.cx + 40;
-        if (m_nWidth < 400)
-            m_nWidth = 400;
-        if (m_nWidth > 800)
-            m_nWidth = 800;
-        if (m_nWidth < m_nButtonWidth * 2 + 30)
-            m_nWidth = m_nButtonWidth * 2 + 30;
-        int listHeight = size.cy + m_pList->border * 2;
-        if (listHeight < 200)
-            listHeight = 200;
-        else if (listHeight > 400)
-            listHeight = 400;
-        m_nHeight = m_pDialog->GetCaptionHeight() + m_nButtonHeight + listHeight + 15;
-        m_pList->SetLocation(5, 5);
-        m_pList->SetSize(m_nWidth - 10, listHeight);
-        m_pInput->SetVisible(false);
-        m_pInput->SetEnabled(false);
-        m_pList->SetVisible(true);
-        m_pList->SetEnabled(true);
-        m_pList->UpdateRects();
-        break;
-    }
-    case DIALOG_STYLE_TABLIST:
-    case DIALOG_STYLE_TABLIST_HEADERS:
-    {
-        BOOL header = type == DIALOG_STYLE_TABLIST_HEADERS;
-        PopulateTable(m_szText, &size, header);
-        m_nWidth = size.cx + 40;
-        if (m_nWidth < 400)
+        case DIALOG_STYLE_MSGBOX:
+            m_nWidth = m_nTextWidth + 40;
+            m_nHeight = m_pDialog->GetCaptionHeight() + m_nTextHeight + m_nButtonHeight + 25;
+            m_pInput->SetVisible(false);
+            m_pInput->SetEnabled(false);
+            m_pList->SetVisible(false);
+            m_pList->SetEnabled(false);
+            break;
+        case DIALOG_STYLE_INPUT:
+        case DIALOG_STYLE_PASSWORD:
         {
-            m_nWidth = 400;
-            int columns = m_pList->columnCount;
-            if (columns > 0)
-            {
-                int extra = (360 - size.cx) / columns;
-                for (int i = 0; i < columns && i < 3; i++)
-                {
-                    m_nColumnWidths[i] += extra;
-                    m_pList->columnWidths[i] += extra;
-                }
-            }
+            m_nWidth = m_nTextWidth + 40;
+            int editHeight = (int)(m_pDialog->GetFont(1)->nHeight * 1.6f + 14.0f);
+            m_nHeight = editHeight + m_nTextHeight + m_nButtonHeight + m_pDialog->GetCaptionHeight() + 25;
+            m_pInput->SetVisible(true);
+            m_pInput->SetEnabled(true);
+            m_pInput->SetPasswordMode(type == DIALOG_STYLE_PASSWORD);
+            m_pInput->SetText("", false);
+            m_pList->SetVisible(false);
+            m_pList->SetEnabled(false);
+            break;
         }
-        if (m_nWidth < m_nButtonWidth * 2 + 30)
-            m_nWidth = m_nButtonWidth * 2 + 30;
-        int listHeight = size.cy + m_pList->border * 2;
-        if (listHeight < 200)
-            listHeight = 200;
-        else if (listHeight > 400)
-            listHeight = 400;
-        if (header)
+        case DIALOG_STYLE_LIST:
         {
-            FontSize headerSize = pDefaultFont->GetLittleTextScreenSize("Y", 0);
-            m_nHeight = m_pDialog->GetCaptionHeight() + m_nButtonHeight + headerSize.cy + listHeight + 15;
-            m_pList->SetLocation(5, headerSize.cy + 5);
-        }
-        else
-        {
+            PopulateList(m_szText, &size);
+            m_nWidth = size.cx + 40;
+            if (m_nWidth < 400)
+                m_nWidth = 400;
+            if (m_nWidth > 800)
+                m_nWidth = 800;
+            if (m_nWidth < m_nButtonWidth * 2 + 30)
+                m_nWidth = m_nButtonWidth * 2 + 30;
+            int listHeight = size.cy + m_pList->border * 2;
+            if (listHeight < 200)
+                listHeight = 200;
+            else if (listHeight > 400)
+                listHeight = 400;
             m_nHeight = m_pDialog->GetCaptionHeight() + m_nButtonHeight + listHeight + 15;
             m_pList->SetLocation(5, 5);
+            m_pList->SetSize(m_nWidth - 10, listHeight);
+            m_pInput->SetVisible(false);
+            m_pInput->SetEnabled(false);
+            m_pList->SetVisible(true);
+            m_pList->SetEnabled(true);
+            m_pList->UpdateRects();
+            break;
         }
-        m_pList->SetSize(m_nWidth - 10, listHeight);
-        m_pInput->SetVisible(false);
-        m_pInput->SetEnabled(false);
-        m_pList->SetVisible(true);
-        m_pList->SetEnabled(true);
-        m_pList->UpdateRects();
-        break;
-    }
+        case DIALOG_STYLE_TABLIST:
+        case DIALOG_STYLE_TABLIST_HEADERS:
+        {
+            BOOL header = type == DIALOG_STYLE_TABLIST_HEADERS;
+            PopulateTable(m_szText, &size, header);
+            m_nWidth = size.cx + 40;
+            if (m_nWidth < 400)
+            {
+                m_nWidth = 400;
+                int columns = m_pList->columnCount;
+                if (columns > 0)
+                {
+                    int extra = (360 - size.cx) / columns;
+                    for (int i = 0; i < columns && i < 3; i++)
+                    {
+                        m_nColumnWidths[i] += extra;
+                        m_pList->columnWidths[i] += extra;
+                    }
+                }
+            }
+            if (m_nWidth < m_nButtonWidth * 2 + 30)
+                m_nWidth = m_nButtonWidth * 2 + 30;
+            int listHeight = size.cy + m_pList->border * 2;
+            if (listHeight < 200)
+                listHeight = 200;
+            else if (listHeight > 400)
+                listHeight = 400;
+            if (header)
+            {
+                FontSize headerSize = pDefaultFont->GetLittleTextScreenSize("Y", 0);
+                m_nHeight = m_pDialog->GetCaptionHeight() + m_nButtonHeight + headerSize.cy + listHeight + 15;
+                m_pList->SetLocation(5, headerSize.cy + 5);
+            }
+            else
+            {
+                m_nHeight = m_pDialog->GetCaptionHeight() + m_nButtonHeight + listHeight + 15;
+                m_pList->SetLocation(5, 5);
+            }
+            m_pList->SetSize(m_nWidth - 10, listHeight);
+            m_pInput->SetVisible(false);
+            m_pInput->SetEnabled(false);
+            m_pList->SetVisible(true);
+            m_pList->SetEnabled(true);
+            m_pList->UpdateRects();
+            break;
+        }
     }
 
     bool second = button2[0] != 0;
-    ((CDXUTStaticDL *)m_pDialog->GetControl(ID_BUTTON1, DXUT_CONTROL_BUTTON))->SetText(button1);
-    ((CDXUTStaticDL *)m_pDialog->GetControl(ID_BUTTON2, DXUT_CONTROL_BUTTON))->SetText(second ? button2 : "");
+    ((CDXUTStaticDL*)m_pDialog->GetControl(ID_BUTTON1, DXUT_CONTROL_BUTTON))->SetText(button1);
+    ((CDXUTStaticDL*)m_pDialog->GetControl(ID_BUTTON2, DXUT_CONTROL_BUTTON))->SetText(second ? button2 : "");
     m_pDialog->GetControl(ID_BUTTON2, DXUT_CONTROL_BUTTON)->SetVisible(second);
     m_pDialog->SetVisible(true);
     if (type == DIALOG_STYLE_INPUT || type == DIALOG_STYLE_PASSWORD)
@@ -485,7 +484,7 @@ void CDialog::Close(char response)
     else if (m_nType == DIALOG_STYLE_LIST || m_nType == DIALOG_STYLE_TABLIST || m_nType == DIALOG_STYLE_TABLIST_HEADERS)
     {
         selection = m_pList->GetSelectedIndex(-1);
-        DXUTListBoxItemDL *item = m_pList->GetItem(m_pList->GetSelectedIndex(-1));
+        DXUTListBoxItemDL* item = m_pList->GetItem(m_pList->GetSelectedIndex(-1));
         if (item)
             strncpy_s(reply, item->text, 128);
         ChatStripColorTags(reply);

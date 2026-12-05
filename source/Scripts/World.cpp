@@ -1,5 +1,5 @@
 #include "World.h"
-#include <string.h>
+
 #include "../Buildings/IplStore.h"
 #include "../Clothes/clothes.h"
 #include "../Control/carctrl.h"
@@ -7,11 +7,9 @@
 #include "../Control/garages.h"
 #include "../Control/pathfind.h"
 #include "../Control/restart.h"
-#include "ScriptState.h"
-#include "../Core/Clock.h"
 #include "../Core/Camera.h"
+#include "../Core/Clock.h"
 #include "../Core/Pad.h"
-#include "../Network/netgame.h"
 #include "../Core/Pools.h"
 #include "../Core/Stats.h"
 #include "../Core/Timer.h"
@@ -25,18 +23,22 @@
 #include "../Maths/Rect.h"
 #include "../ModelInfo/ModelInfo.h"
 #include "../ModelInfo/VehicleModelInfo.h"
+#include "../Network/netgame.h"
 #include "../Objects/Object.h"
-#include "../Peds/PlayerPed.h"
 #include "../Peds/PedIntelligence.h"
-#include "../Renderer/streaming.h"
-#include "../Task/TaskPlayer.h"
+#include "../Peds/PlayerPed.h"
 #include "../Peds/population.h"
+#include "../Renderer/streaming.h"
 #include "../Renderer/weather.h"
 #include "../Renderer/zonecull.h"
+#include "../Task/TaskPlayer.h"
 #include "../Text/messages.h"
 #include "../Text/text.h"
 #include "../Vehicles/Heli.h"
 #include "../Vehicles/Vehicle.h"
+#include "ScriptState.h"
+
+#include <string.h>
 
 #define SCRIPT_MAX_ENTITIES_FOUND_WORLD 16
 #define WORLD_ARRAY_SIZE(a) (sizeof(a) / sizeof((a)[0]))
@@ -53,7 +55,7 @@ enum
 
 struct tWorldObject
 {
-    const char *pModel;
+    const char* pModel;
     float x, y, z;
     float heading;
     UInt8 flags;
@@ -124,20 +126,18 @@ static const tSearchLight s_searchLights[] = {
     {CVector(261.97f, 1808.07f, 36.05f), CVector(192.9f, 1809.56f, 16.8f), 10.5f, CVector(113.439f, 1814.41f, 36.246f)},
 };
 
-static const char *s_mainEntryExitsOn[] = {
-    "CARLS",   "AMMUN1",  "AMMUN2", "AMMUN3", "AMMUN4",  "AMMUN5",  "BARBERS", "BARBER2", "BARBER3", "FDPIZA",
-    "FDCHICK", "FDBURG",  "TATTOO", "CSCHP",  "CSSPRT",  "LACS1",   "CLOTHGP", "CSDESGN", "CSEXL",   "GYM1",
-    "GYM2",    "GYM3",    "PDOMES", "PDOMES2", "MADDOGS", "MDDOGS", "GANG",    "RCPLAY",  "PAPER",   "ABATOIR",
-    "LACRAK",
+static const char* s_mainEntryExitsOn[] = {
+    "CARLS",   "AMMUN1",  "AMMUN2", "AMMUN3", "AMMUN4", "AMMUN5", "BARBERS", "BARBER2", "BARBER3", "FDPIZA", "FDCHICK", "FDBURG", "TATTOO", "CSCHP",   "CSSPRT", "LACS1",
+    "CLOTHGP", "CSDESGN", "CSEXL",  "GYM1",   "GYM2",   "GYM3",   "PDOMES",  "PDOMES2", "MADDOGS", "MDDOGS", "GANG",    "RCPLAY", "PAPER",  "ABATOIR", "LACRAK",
 };
 
-static const char *s_initialEntryExitsOff[] = {
+static const char* s_initialEntryExitsOff[] = {
     "FDREST1", "REST2", "DINER1", "DINER2", "TSDINER", "GF1", "GF2", "GF3", "GF4", "GF5", "GF6",
 };
 
 struct tGarageType
 {
-    const char *pName;
+    const char* pName;
     UInt8 type;
 };
 
@@ -149,22 +149,22 @@ static UInt32 s_nNextStatReset;
 
 // opcode helpers: each mirrors its handler in Control/script*.cpp
 
-static Int32 GetModelIndex(const char *pName)
+static Int32 GetModelIndex(const char* pName)
 {
     Int32 index = -1;
     CModelInfo::GetModelInfo(pName, &index);
     return index;
 }
 
-static CObject *CreateObject(const char *pModel, const CVector &pos, bool bOffset)
+static CObject* CreateObject(const char* pModel, const CVector& pos, bool bOffset)
 {
     Int32 modelIndex = GetModelIndex(pModel);
     if (modelIndex < 0)
         return NULL;
 
-    CBaseModelInfo *pModelInfo = CModelInfo::GetModelInfo(modelIndex);
+    CBaseModelInfo* pModelInfo = CModelInfo::GetModelInfo(modelIndex);
     pModelInfo->SetAlpha(255);
-    CObject *pObject = CObject::Create(modelIndex, false);
+    CObject* pObject = CObject::Create(modelIndex, false);
     pObject->ObjectCreatedBy = MISSION_OBJECT;
     float z = pos.z;
     if (bOffset)
@@ -180,7 +180,7 @@ static CObject *CreateObject(const char *pModel, const CVector &pos, bool bOffse
     return pObject;
 }
 
-static void SetObjectHeading(CObject *pObj, float heading)
+static void SetObjectHeading(CObject* pObj, float heading)
 {
     CWorld::Remove(pObj);
     if (heading < 0.0f)
@@ -193,7 +193,7 @@ static void SetObjectHeading(CObject *pObj, float heading)
     CWorld::Add(pObj);
 }
 
-static float GetObjectHeading(CObject *pObj)
+static float GetObjectHeading(CObject* pObj)
 {
     float heading = RADTODEG(pObj->GetHeading());
     if (heading < 0.0f)
@@ -203,7 +203,7 @@ static float GetObjectHeading(CObject *pObj)
     return heading;
 }
 
-static void SetObjectRotation(CObject *pObj, float x, float y, float z)
+static void SetObjectRotation(CObject* pObj, float x, float y, float z)
 {
     CWorld::Remove(pObj);
     pObj->SetOrientation(DEGTORAD(x), DEGTORAD(y), DEGTORAD(z));
@@ -212,14 +212,14 @@ static void SetObjectRotation(CObject *pObj, float x, float y, float z)
     CWorld::Add(pObj);
 }
 
-static CVector GetOffsetFromObject(CObject *pObj, const CVector &offset)
+static CVector GetOffsetFromObject(CObject* pObj, const CVector& offset)
 {
     CVector coors = Multiply3x3(pObj->GetMatrix(), offset);
     coors += pObj->GetPosition();
     return coors;
 }
 
-static void SetObjectStatic(CObject *pObj)
+static void SetObjectStatic(CObject* pObj)
 {
     if (!pObj->m_nFlags.bIsStatic)
     {
@@ -228,7 +228,7 @@ static void SetObjectStatic(CObject *pObj)
     }
 }
 
-static void DisableCollisionDamageEffect(CObject *pObj)
+static void DisableCollisionDamageEffect(CObject* pObj)
 {
     if (pObj->m_nCollisionDamageEffect)
     {
@@ -237,35 +237,35 @@ static void DisableCollisionDamageEffect(CObject *pObj)
     }
 }
 
-static void ConnectLods(CObject *pObj, CObject *pLod)
+static void ConnectLods(CObject* pObj, CObject* pLod)
 {
     CScriptState::ScriptConnectLodsFunction(CPools::GetObjectPool().GetIndex(pObj), CPools::GetObjectPool().GetIndex(pLod));
 }
 
 // create_object_no_offset at another object's position and heading, as the scm builds its lods
-static CObject *CreateObjectAtObject(const char *pModel, CObject *pAt)
+static CObject* CreateObjectAtObject(const char* pModel, CObject* pAt)
 {
     CVector pos = pAt->GetPosition();
     float heading = GetObjectHeading(pAt);
-    CObject *pObj = CreateObject(pModel, pos, false);
+    CObject* pObj = CreateObject(pModel, pos, false);
     if (pObj)
         SetObjectHeading(pObj, heading);
     return pObj;
 }
 
-static CObject *CreateObjectAtOffset(const char *pModel, CObject *pFrom, const CVector &offset)
+static CObject* CreateObjectAtOffset(const char* pModel, CObject* pFrom, const CVector& offset)
 {
     CVector pos = GetOffsetFromObject(pFrom, offset);
     float heading = GetObjectHeading(pFrom);
-    CObject *pObj = CreateObject(pModel, pos, false);
+    CObject* pObj = CreateObject(pModel, pos, false);
     if (pObj)
         SetObjectHeading(pObj, heading);
     return pObj;
 }
 
-static CObject *CreateWorldObject(const tWorldObject &def)
+static CObject* CreateWorldObject(const tWorldObject& def)
 {
-    CObject *pObj = CreateObject(def.pModel, CVector(def.x, def.y, def.z), (def.flags & OBJ_OFFSET) != 0);
+    CObject* pObj = CreateObject(def.pModel, CVector(def.x, def.y, def.z), (def.flags & OBJ_OFFSET) != 0);
     if (!pObj)
         return NULL;
     if (def.flags & OBJ_HEADING)
@@ -290,21 +290,19 @@ static CObject *CreateWorldObject(const tWorldObject &def)
     return pObj;
 }
 
-static void SetVisibilityOfClosestObjectOfType(const CVector &pos, float radius, const char *pModel, bool bVisible)
+static void SetVisibilityOfClosestObjectOfType(const CVector& pos, float radius, const char* pModel, bool bVisible)
 {
     Int32 modelIndex = GetModelIndex(pModel);
     if (modelIndex < 0)
         return;
 
     Int16 numEntities;
-    CEntity *apEntities[SCRIPT_MAX_ENTITIES_FOUND_WORLD];
-    CWorld::FindObjectsOfTypeInRange(modelIndex, pos, radius, true, &numEntities, SCRIPT_MAX_ENTITIES_FOUND_WORLD,
-                                     apEntities, true, false, false, true, true);
+    CEntity* apEntities[SCRIPT_MAX_ENTITIES_FOUND_WORLD];
+    CWorld::FindObjectsOfTypeInRange(modelIndex, pos, radius, true, &numEntities, SCRIPT_MAX_ENTITIES_FOUND_WORLD, apEntities, true, false, false, true, true);
     if (numEntities == 0)
-        CWorld::FindLodOfTypeInRange(modelIndex, pos, radius, true, &numEntities, SCRIPT_MAX_ENTITIES_FOUND_WORLD,
-                                     apEntities);
+        CWorld::FindLodOfTypeInRange(modelIndex, pos, radius, true, &numEntities, SCRIPT_MAX_ENTITIES_FOUND_WORLD, apEntities);
 
-    CEntity *pClosest = NULL;
+    CEntity* pClosest = NULL;
     float closestDist = radius * 2.0f;
     for (Int16 i = 0; i < numEntities; i++)
     {
@@ -322,7 +320,7 @@ static void SetVisibilityOfClosestObjectOfType(const CVector &pos, float radius,
     }
 }
 
-static void ChangeGarageType(const char *pName, UInt8 type)
+static void ChangeGarageType(const char* pName, UInt8 type)
 {
     char name[16];
     strncpy(name, pName, sizeof(name));
@@ -331,11 +329,9 @@ static void ChangeGarageType(const char *pName, UInt8 type)
         CGarages::ChangeGarageType(index, type, 0);
 }
 
-static void PrintWithNumbers(const char *pLabel, UInt32 duration, UInt16 colour, Int32 n1, Int32 n2 = -1, Int32 n3 = -1,
-                             Int32 n4 = -1, Int32 n5 = -1, Int32 n6 = -1)
+static void PrintWithNumbers(const char* pLabel, UInt32 duration, UInt16 colour, Int32 n1, Int32 n2 = -1, Int32 n3 = -1, Int32 n4 = -1, Int32 n5 = -1, Int32 n6 = -1)
 {
-    CMessages::AddMessageWithNumber(TheText.Get(pLabel), duration, colour, n1, n2, n3, n4, n5, n6,
-                                    CScriptState::bAddNextMessageToPreviousBriefs);
+    CMessages::AddMessageWithNumber(TheText.Get(pLabel), duration, colour, n1, n2, n3, n4, n5, n6, CScriptState::bAddNextMessageToPreviousBriefs);
     CScriptState::bAddNextMessageToPreviousBriefs = true;
 }
 
@@ -372,7 +368,7 @@ void CScriptWorld::Init()
 }
 
 // main.scm's create_player: the camera and everything after init need player 0
-void CScriptWorld::CreatePlayer(const CVector &pos)
+void CScriptWorld::CreatePlayer(const CVector& pos)
 {
     if (CWorld::Players[0].pPed)
         return;
@@ -385,7 +381,7 @@ void CScriptWorld::CreatePlayer(const CVector &pos)
     CPedClothesDesc clothesDesc;
     CClothes::BuildDefaultPlayer(clothesDesc);
     CPlayerPed::SetupPlayerPed(0);
-    CPlayerPed *pPed = CWorld::Players[0].pPed;
+    CPlayerPed* pPed = CWorld::Players[0].pPed;
     *CWorld::Players[0].PlayerPedData.m_pClothes = clothesDesc;
     CWorld::Players[0].MaxHealth += 100;
     pPed->m_nHealth = CWorld::Players[0].MaxHealth;
@@ -438,7 +434,7 @@ void CScriptWorld::InitInitial()
 {
     CRestart::AddHospitalRestartPoint(CVector(2488.56f, -1666.86f, 12.8757f), 200.0f, 0);
 
-    CObject *pObj;
+    CObject* pObj;
     for (UInt32 i = 0; i < WORLD_ARRAY_SIZE(s_initialObjects); i++)
     {
         CreateWorldObject(s_initialObjects[i]);
@@ -456,13 +452,13 @@ void CScriptWorld::InitInitial()
     }
 
     // san fierro tower crane
-    CObject *pCraneA = CreateObject("TWRCRANE_M_04", CVector(-2080.44f, 256.015f, 66.869f), false);
-    CObject *pCraneB = CreateObject("TWRCRANE_M_01", CVector(-2080.44f, 256.007f, 99.408f), false);
+    CObject* pCraneA = CreateObject("TWRCRANE_M_04", CVector(-2080.44f, 256.015f, 66.869f), false);
+    CObject* pCraneB = CreateObject("TWRCRANE_M_01", CVector(-2080.44f, 256.007f, 99.408f), false);
     CreateObject("TWRCRANE_M_02", CVector(-2080.44f, 296.46f, 102.861f), false);
     if (pCraneA && pCraneB)
     {
-        CObject *pLodA = CreateObjectAtObject("LODCRANE_M_04", pCraneA);
-        CObject *pLodB = CreateObjectAtObject("LODCRANE_M_01", pCraneB);
+        CObject* pLodA = CreateObjectAtObject("LODCRANE_M_04", pCraneA);
+        CObject* pLodB = CreateObjectAtObject("LODCRANE_M_01", pCraneB);
         if (pLodA)
             ConnectLods(pCraneA, pLodA);
         if (pLodB)
@@ -470,24 +466,23 @@ void CScriptWorld::InitInitial()
     }
 
     // san fierro docks magnet crane
-    CObject *pMagnoA = CreateObject("MAGNOCRANE_01", CVector(-1547.98f, 123.988f, 26.933f), false);
+    CObject* pMagnoA = CreateObject("MAGNOCRANE_01", CVector(-1547.98f, 123.988f, 26.933f), false);
     if (pMagnoA)
     {
         SetObjectHeading(pMagnoA, 45.0f);
-        CObject *pMagnoB = CreateObject("MAGNOCRANE_02", GetOffsetFromObject(pMagnoA, CVector(0.0f, 0.0f, 0.0f)), false);
+        CObject* pMagnoB = CreateObject("MAGNOCRANE_02", GetOffsetFromObject(pMagnoA, CVector(0.0f, 0.0f, 0.0f)), false);
         if (pMagnoB)
         {
             SetObjectHeading(pMagnoB, 140.0f);
             float heading = GetObjectHeading(pMagnoB);
-            CObject *pMagnoC =
-                CreateObject("MAGNOCRANE_03", GetOffsetFromObject(pMagnoB, CVector(0.0f, -2.185f, 8.51f)), false);
+            CObject* pMagnoC = CreateObject("MAGNOCRANE_03", GetOffsetFromObject(pMagnoB, CVector(0.0f, -2.185f, 8.51f)), false);
             if (pMagnoC)
             {
                 SetObjectRotation(pMagnoC, 15.0f, 0.0f, heading);
 
-                CObject *pLodA = CreateObjectAtObject("LODNOCRANE_01", pMagnoA);
-                CObject *pLodB = CreateObjectAtObject("LODNOCRANE_02", pMagnoB);
-                CObject *pLodC = CreateObjectAtObject("LODNOCRANE_03", pMagnoC);
+                CObject* pLodA = CreateObjectAtObject("LODNOCRANE_01", pMagnoA);
+                CObject* pLodB = CreateObjectAtObject("LODNOCRANE_02", pMagnoB);
+                CObject* pLodC = CreateObjectAtObject("LODNOCRANE_03", pMagnoC);
                 if (pLodC)
                     SetObjectRotation(pLodC, 15.0f, 0.0f, GetObjectHeading(pMagnoC));
                 if (pLodA)
@@ -501,15 +496,15 @@ void CScriptWorld::InitInitial()
     }
 
     // hunter quarry crane
-    CObject *pQuarryBase = CreateObject("QUARRY_CRANEBASE", CVector(709.45f, 915.93f, -19.66f), false);
+    CObject* pQuarryBase = CreateObject("QUARRY_CRANEBASE", CVector(709.45f, 915.93f, -19.66f), false);
     if (pQuarryBase)
     {
         SetObjectHeading(pQuarryBase, 135.0f);
-        CObject *pQuarryCrane = CreateObjectAtOffset("QUARRY_CRANE", pQuarryBase, CVector(0.0f, 0.0f, 4.069f));
+        CObject* pQuarryCrane = CreateObjectAtOffset("QUARRY_CRANE", pQuarryBase, CVector(0.0f, 0.0f, 4.069f));
         if (pQuarryCrane)
         {
             float heading = GetObjectHeading(pQuarryCrane);
-            CObject *pQuarryArm = CreateObjectAtOffset("QUARRY_CRANEARM", pQuarryCrane, CVector(0.0f, 0.0f, 1.021f));
+            CObject* pQuarryArm = CreateObjectAtOffset("QUARRY_CRANEARM", pQuarryCrane, CVector(0.0f, 0.0f, 1.021f));
             if (pQuarryArm)
                 SetObjectRotation(pQuarryArm, 0.0f, 45.0f, heading);
         }
@@ -524,8 +519,8 @@ void CScriptWorld::InitInitial()
         if (pCraneB)
         {
             CreateObjectAtOffset("TWRCRANE_M_02", pCraneB, CVector(0.0f, 20.0f, 3.789f));
-            CObject *pLodA = CreateObjectAtObject("LODCRANE_M_04", pCraneA);
-            CObject *pLodB = CreateObjectAtObject("LODCRANE_M_01", pCraneB);
+            CObject* pLodA = CreateObjectAtObject("LODCRANE_M_04", pCraneA);
+            CObject* pLodB = CreateObjectAtObject("LODCRANE_M_01", pCraneB);
             if (pLodA)
                 ConnectLods(pCraneA, pLodA);
             if (pLodB)
@@ -547,13 +542,12 @@ void CScriptWorld::InitInitil2()
 
     for (UInt32 i = 0; i < WORLD_ARRAY_SIZE(s_searchLights); i++)
     {
-        const tSearchLight &light = s_searchLights[i];
-        Int32 lightIndex = CScriptState::AddScriptSearchLight(light.source.x, light.source.y, light.source.z, NULL,
-                                                             light.pointAt.x, light.pointAt.y, light.pointAt.z,
-                                                             light.radius, 0.5f);
-        CObject *pBulb = CreateObject("A51_SPOTBULB", light.object, false);
-        CObject *pHousing = CreateObject("A51_SPOTHOUSING", light.object, false);
-        CObject *pBase = CreateObject("A51_SPOTBASE", light.object, false);
+        const tSearchLight& light = s_searchLights[i];
+        Int32 lightIndex =
+            CScriptState::AddScriptSearchLight(light.source.x, light.source.y, light.source.z, NULL, light.pointAt.x, light.pointAt.y, light.pointAt.z, light.radius, 0.5f);
+        CObject* pBulb = CreateObject("A51_SPOTBULB", light.object, false);
+        CObject* pHousing = CreateObject("A51_SPOTHOUSING", light.object, false);
+        CObject* pBase = CreateObject("A51_SPOTBASE", light.object, false);
         if (!pBulb || !pHousing || !pBase)
             continue;
 
@@ -565,7 +559,7 @@ void CScriptWorld::InitInitil2()
         RwV3d fxPos = {0.0f, 1.181f, 0.768f};
         if (!pBulb->GetRwObject())
             pBulb->CreateRwObject();
-        RwMatrix *pParentMat = pBulb->GetRwMatrix();
+        RwMatrix* pParentMat = pBulb->GetRwMatrix();
         if (pParentMat)
         {
             char fxName[] = "SHOOTLIGHT";
@@ -604,37 +598,37 @@ enum
 
 static Int32 s_hjState = HJ_IDLE;
 static Int32 s_hjVehicle = -1;
-static Int32 s_hjFrames;            // $1301
-static bool s_hjStarted;            // $1291
-static bool s_hjUpsideDown;         // $1295
-static Int32 s_hjFlips;             // $1296
-static float s_hjHeading;           // $1314
-static float s_hjLastHeading;       // $1315
-static float s_hjRotation;          // $1318
-static Int32 s_hjSpins;             // $1300
-static CVector s_hjStart;           // $1308-$1310
-static float s_hjZ;                 // $1307
-static float s_hjMaxZ;              // $1304
-static bool s_hjPassengerSaid;      // $1340
-static Int32 s_hjTwoWheelFeet;      // $1322, which the scm's metric message prints stale
+static Int32 s_hjFrames;       // $1301
+static bool s_hjStarted;       // $1291
+static bool s_hjUpsideDown;    // $1295
+static Int32 s_hjFlips;        // $1296
+static float s_hjHeading;      // $1314
+static float s_hjLastHeading;  // $1315
+static float s_hjRotation;     // $1318
+static Int32 s_hjSpins;        // $1300
+static CVector s_hjStart;      // $1308-$1310
+static float s_hjZ;            // $1307
+static float s_hjMaxZ;         // $1304
+static bool s_hjPassengerSaid; // $1340
+static Int32 s_hjTwoWheelFeet; // $1322, which the scm's metric message prints stale
 
-static CVehicle *GetHJVehicle()
+static CVehicle* GetHJVehicle()
 {
     return s_hjVehicle >= 0 ? CPools::GetVehiclePool().GetAt(s_hjVehicle) : NULL;
 }
 
-static bool IsCarInAirProper(CVehicle *pVehicle)
+static bool IsCarInAirProper(CVehicle* pVehicle)
 {
     for (Int32 i = 0; i < pVehicle->m_nNoOfCollisionRecords; i++)
     {
-        CEntity *pEntity = pVehicle->m_aCollisionRecordPtrs[i];
+        CEntity* pEntity = pVehicle->m_aCollisionRecordPtrs[i];
         if (pEntity && (pEntity->GetIsTypeBuilding() || pEntity->GetIsTypeVehicle()))
             return false;
     }
     return true;
 }
 
-static float GetCarHeading(CVehicle *pVehicle)
+static float GetCarHeading(CVehicle* pVehicle)
 {
     float heading = RADTODEG(pVehicle->GetHeading());
     if (heading < 0.0f)
@@ -644,7 +638,7 @@ static float GetCarHeading(CVehicle *pVehicle)
     return heading;
 }
 
-static bool IsCarDead(CVehicle *pVehicle)
+static bool IsCarDead(CVehicle* pVehicle)
 {
     if (!pVehicle)
         return true;
@@ -653,7 +647,7 @@ static bool IsCarDead(CVehicle *pVehicle)
     return pVehicle->m_nVehicleFlags.bIsDrowning;
 }
 
-static void ProcessWheelieStats(CPlayerInfo *pPlayer)
+static void ProcessWheelieStats(CPlayerInfo* pPlayer)
 {
     Int32 twoWheelsTime = pPlayer->nBestCarTwoWheelsTimeMs;
     float twoWheelsDist = pPlayer->fBestCarTwoWheelsDistM;
@@ -707,7 +701,7 @@ static void ProcessWheelieStats(CPlayerInfo *pPlayer)
 }
 
 // the jump loop's part before its wait
-static void HJSample(CVehicle *pVehicle)
+static void HJSample(CVehicle* pVehicle)
 {
     s_hjFrames++;
     CVector pos = pVehicle->GetPosition();
@@ -721,12 +715,12 @@ static void HJSample(CVehicle *pVehicle)
     }
 }
 
-static void HJFinish(CPlayerInfo *pPlayer, CVehicle *pVehicle)
+static void HJFinish(CPlayerInfo* pPlayer, CVehicle* pVehicle)
 {
-    Int32 distance = 0;      // $1299
-    Int32 distanceFrac = 0;  // $1298
-    Int32 height = 0;        // $1292
-    Int32 heightFrac = 0;    // $1297
+    Int32 distance = 0;     // $1299
+    Int32 distanceFrac = 0; // $1298
+    Int32 height = 0;       // $1292
+    Int32 heightFrac = 0;   // $1297
 
     if (s_hjStarted)
     {
@@ -757,7 +751,7 @@ static void HJFinish(CPlayerInfo *pPlayer, CVehicle *pVehicle)
     bonus = bonus * stunts / 3 / 5;
     pPlayer->Score += bonus;
 
-    static const char *s_labels[] = {"HJ_IS", "HJ_DIS", "HJ_TIS", "HJ_QIS"};
+    static const char* s_labels[] = {"HJ_IS", "HJ_DIS", "HJ_TIS", "HJ_QIS"};
     if (stunts <= 4)
     {
         PrintWithNumbers(s_labels[stunts - 1], 2000, 1, bonus);
@@ -771,15 +765,14 @@ static void HJFinish(CPlayerInfo *pPlayer, CVehicle *pVehicle)
 
 void CScriptWorld::ProcessStuntBonus()
 {
-    CPlayerInfo *pPlayer = &CWorld::Players[0];
-    CPlayerPed *pPed = pPlayer->pPed;
+    CPlayerInfo* pPlayer = &CWorld::Players[0];
+    CPlayerPed* pPed = pPlayer->pPed;
 
     if (s_hjState == HJ_IN_AIR)
     {
         // the jump loop's part after its wait
-        CVehicle *pVehicle = GetHJVehicle();
-        if (IsCarDead(pVehicle) || pPlayer->PlayerState != CPlayerInfo::PLAYERSTATE_PLAYING || !pPed ||
-            !pPed->m_nPedFlags.bInVehicle)
+        CVehicle* pVehicle = GetHJVehicle();
+        if (IsCarDead(pVehicle) || pPlayer->PlayerState != CPlayerInfo::PLAYERSTATE_PLAYING || !pPed || !pPed->m_nPedFlags.bInVehicle)
         {
             s_hjState = HJ_IDLE;
             return;
@@ -814,7 +807,7 @@ void CScriptWorld::ProcessStuntBonus()
             CVector pos = pVehicle->GetPosition();
             if ((CVector2D(s_hjStart) - CVector2D(pos)).Magnitude() > 20.0f)
             {
-                CPed *pPassenger = pVehicle->PickRandomPassenger();
+                CPed* pPassenger = pVehicle->PickRandomPassenger();
                 if (pPassenger)
                     pPassenger->Say(37, 0, 1.0f, FALSE, FALSE, FALSE);
                 s_hjPassengerSaid = true;
@@ -837,13 +830,12 @@ void CScriptWorld::ProcessStuntBonus()
     if (!pPed->m_nPedFlags.bInVehicle || !pPed->m_pMyVehicle)
         return;
 
-    CVehicle *pVehicle = pPed->m_pMyVehicle;
+    CVehicle* pVehicle = pPed->m_pMyVehicle;
     if (pVehicle->GetBaseVehicleType() == VEHICLE_TYPE_TRAIN)
         return;
-    if (pVehicle->GetVehicleAppearance() == APR_PLANE || pVehicle->GetVehicleAppearance() == APR_HELI ||
-        pVehicle->GetVehicleAppearance() == APR_BOAT)
+    if (pVehicle->GetVehicleAppearance() == APR_PLANE || pVehicle->GetVehicleAppearance() == APR_HELI || pVehicle->GetVehicleAppearance() == APR_BOAT)
         return;
-    if (pVehicle->m_nModelIndex == 539)  // vortex
+    if (pVehicle->m_nModelIndex == 539) // vortex
         return;
     if (CPad::GetPad(0)->DisablePlayerControls & DISABLE_CONTROLS_SCRIPT)
         return;

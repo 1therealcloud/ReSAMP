@@ -11,10 +11,10 @@ class CAutomobile;
 // the engine's damage status (CDamageManager::m_Engine), from 0 up to DT_ENGINE_MAX: smoking, smoking heavily, and on
 // fire (set when the car's health drops below 250; from it the engine burns). Real names unknown: Android has the
 // literals
-#define DT_ENGINE_SMOKING 100  // real name unknown
-#define DT_ENGINE_HEAVY_SMOKE 200  // real name unknown
-#define DT_ENGINE_ON_FIRE 225  // real name unknown
-#define DT_ENGINE_MAX 250  // real name unknown
+#define DT_ENGINE_SMOKING 100     // real name unknown
+#define DT_ENGINE_HEAVY_SMOKE 200 // real name unknown
+#define DT_ENGINE_ON_FIRE 225     // real name unknown
+#define DT_ENGINE_MAX 250         // real name unknown
 
 // wheel status (anonymous in the DWARF)
 enum
@@ -105,7 +105,7 @@ typedef enum
 #define DT_LIGHT_STATUS_BITS 2  // real name unknown
 #define DT_LIGHT_STATUS_MASK 3  // real name unknown
 #define DT_PANEL_STATUS_BITS 4  // real name unknown
-#define DT_PANEL_STATUS_MASK 15  // real name unknown
+#define DT_PANEL_STATUS_MASK 15 // real name unknown
 #define DT_PLANE_STATUS_BITS 2  // real name unknown
 #define DT_PLANE_STATUS_MASK 3  // real name unknown
 
@@ -118,9 +118,9 @@ public:
     uint8 m_Door[MAX_DOORS];
     uint32 m_Lights;
     uint32 m_Panels;
-    bool GetComponentGroup(tComponent Component, tComponentGroup *pComponentGroup, uint8 *pComponentNumber);
+    bool GetComponentGroup(tComponent Component, tComponentGroup* pComponentGroup, uint8* pComponentNumber);
     bool ProgressEngineDamage(float fDamageMultiplier);
-    bool ProgressDoorDamage(uint8 ComponentNumber, CAutomobile *pCar);
+    bool ProgressDoorDamage(uint8 ComponentNumber, CAutomobile* pCar);
     bool ProgressPanelDamage(uint8 ComponentNumber);
     bool ProgressWheelDamage(uint8 ComponentNumber);
     bool ProgressAeroplaneDamage(uint8 ComponentNumber);
@@ -144,7 +144,7 @@ public:
     uint32 GetEngineStatus() const;
     void SetAeroplaneCompStatus(int32 CompID, uint32 Status);
     uint32 GetAeroplaneCompStatus(int32 CompID) const;
-    bool ApplyDamage(CAutomobile *pAutomobile, tComponent Component, float fImpact, float fDamageMultiplier);
+    bool ApplyDamage(CAutomobile* pAutomobile, tComponent Component, float fImpact, float fDamageMultiplier);
     void DisplayDamageData();
     void FuckCarCompletely(bool bKeepWheels);
     static int32 GetCarNodeIndexFromPanel(ePanels PanelIndex);

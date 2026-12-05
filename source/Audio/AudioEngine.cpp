@@ -1,50 +1,52 @@
-#include <new>
 #include "AEFrontendAudioEntity.h"
+
+#include <new>
 // for MIN_HORIZONTAL_ACCEL
 #include "../Core/Camera.h"
-#include "AEStreamingChannel.h"
 #include "../Core/Physical.h"
+#include "AEStreamingChannel.h"
 // ~CAEFrontendAudioEntity, ~CAEExplosionAudioEntity, ~CAEScriptAudioEntity, ~CAECollisionAudioEntity,
 // ~CAEWeaponAudioEntity and ~CAEGlobalWeaponAudioEntity, then AudioEngine.h's ~CAEPedlessSpeechAudioEntity and
 // ~CAudioEngine. The held constructors come in the same order
-#include "AEScriptAudioEntity.h"
-#include "AECollisionAudioEntity.h"
-#include "AEGlobalWeaponAudioEntity.h"
-#include "AudioEngine.h"
-#include "PC/GameAudioEvents.h"
-#include "PC/SoundBankSlots.h"
-#include "PC/SoundBanks.h"
-#include "AEAmbienceTrackManager.h"
-#include "AEAudioHardware.h"
-#include "AECutsceneTrackManager.h"
-#include "AERadioTrackManager.h"
-#include "AESoundManager.h"
-#include "AETwinLoopSoundManager.h"
-#include "AEWeaponAudioEntity.h"
-#include "AEWeatherAudioEntity.h"
+#include <windows.h>
+
+#include "../Core/FileMgr.h"
+#include "../Core/Stats.h"
 #include "../Core/Timer.h"
 #include "../Core/player.h"
-
-#include "AEUserRadioTrackManager.h"
-#include <windows.h>
-#include <stdio.h>
-#include <string.h>
-#include "RadioStations.h"
-#include "../Core/Stats.h"
-#include "AEAudioUtility.h"
-#include "AEPedAudioEntity.h"
-#include "AEPedSpeechAudioEntity.h"
-#include "AEVehicleAudioEntity.h"
-#include "AEExplosionAudioEntity.h"
-#include "AEDoorAudioEntity.h"
-#include "AEFireAudioEntity.h"
-#include "AEWaterCannonAudioEntity.h"
-#include "AudioCollisionTypes.h"
-#include "PC/GlobalSpeechContexts.h"
-#include "../Core/FileMgr.h"
 #include "../FrontEnd/loadingscreen.h"
 #include "../Maths/Maths.h"
+#include "AEAmbienceTrackManager.h"
+#include "AEAudioHardware.h"
+#include "AEAudioUtility.h"
+#include "AECollisionAudioEntity.h"
+#include "AECutsceneTrackManager.h"
+#include "AEDoorAudioEntity.h"
+#include "AEExplosionAudioEntity.h"
+#include "AEFireAudioEntity.h"
+#include "AEGlobalWeaponAudioEntity.h"
+#include "AEPedAudioEntity.h"
+#include "AEPedSpeechAudioEntity.h"
+#include "AERadioTrackManager.h"
+#include "AEScriptAudioEntity.h"
+#include "AESoundManager.h"
+#include "AETwinLoopSoundManager.h"
+#include "AEUserRadioTrackManager.h"
+#include "AEVehicleAudioEntity.h"
+#include "AEWaterCannonAudioEntity.h"
+#include "AEWeaponAudioEntity.h"
+#include "AEWeatherAudioEntity.h"
+#include "AudioCollisionTypes.h"
+#include "AudioEngine.h"
+#include "PC/GameAudioEvents.h"
+#include "PC/GlobalSpeechContexts.h"
 #include "PC/ModelToVoice.h"
+#include "PC/SoundBankSlots.h"
+#include "PC/SoundBanks.h"
+#include "RadioStations.h"
+
+#include <stdio.h>
+#include <string.h>
 
 CAudioEngine AudioEngine;
 
@@ -122,18 +124,16 @@ void CAudioEngine::InitialisePostLoading()
     m_pGlobalWeaponAudioEntity = new CAEGlobalWeaponAudioEntity;
     m_pGlobalWeaponAudioEntity->Initialise();
 
-    while (!(AEAudioHardware.IsSoundBankLoaded(SND_BANK_GENRL_COLLISIONS, SND_BANK_SLOT_COLLISIONS) &&
-             AEAudioHardware.IsSoundBankLoaded(SND_BANK_GENRL_BULLET_HITS, SND_BANK_SLOT_BULLET_HITS) &&
-             AEAudioHardware.IsSoundBankLoaded(SND_BANK_GENRL_VEHICLE_GEN, SND_BANK_SLOT_VEHICLE_GEN) &&
-             AEAudioHardware.IsSoundBankLoaded(SND_BANK_FEET_GENERIC, SND_BANK_SLOT_FOOTSTEPS_GENERIC) &&
-             AEAudioHardware.IsSoundBankLoaded(SND_BANK_GENRL_FRONTEND_GAME, SND_BANK_SLOT_FRONTEND_GAME) &&
-             AEAudioHardware.IsSoundBankLoaded(SND_BANK_GENRL_EXPLOSIONS, SND_BANK_SLOT_EXPLOSIONS) &&
-             AEAudioHardware.IsSoundBankLoaded(SND_BANK_GENRL_WEAPONS, SND_BANK_SLOT_WEAPON_GEN) &&
-             AEAudioHardware.IsSoundBankLoaded(SND_BANK_GENRL_DOORS, SND_BANK_SLOT_DOORS) &&
-             AEAudioHardware.IsSoundBankLoaded(SND_BANK_GENRL_RAIN, SND_BANK_SLOT_WEATHER) &&
-             AEAudioHardware.IsSoundBankLoaded(SND_BANK_GENRL_HORN, SND_BANK_SLOT_HORN_AND_SIREN) &&
-             AEAudioHardware.IsSoundBankLoaded(SND_BANK_GENRL_SWIMMING, SND_BANK_SLOT_SWIMMING) &&
-             AEAudioHardware.IsSoundBankLoaded(SND_BANK_GENRL_APACHE_D, SND_BANK_SLOT_COP_HELI)))
+    while (
+        !(AEAudioHardware.IsSoundBankLoaded(SND_BANK_GENRL_COLLISIONS, SND_BANK_SLOT_COLLISIONS) &&
+          AEAudioHardware.IsSoundBankLoaded(SND_BANK_GENRL_BULLET_HITS, SND_BANK_SLOT_BULLET_HITS) &&
+          AEAudioHardware.IsSoundBankLoaded(SND_BANK_GENRL_VEHICLE_GEN, SND_BANK_SLOT_VEHICLE_GEN) &&
+          AEAudioHardware.IsSoundBankLoaded(SND_BANK_FEET_GENERIC, SND_BANK_SLOT_FOOTSTEPS_GENERIC) &&
+          AEAudioHardware.IsSoundBankLoaded(SND_BANK_GENRL_FRONTEND_GAME, SND_BANK_SLOT_FRONTEND_GAME) &&
+          AEAudioHardware.IsSoundBankLoaded(SND_BANK_GENRL_EXPLOSIONS, SND_BANK_SLOT_EXPLOSIONS) &&
+          AEAudioHardware.IsSoundBankLoaded(SND_BANK_GENRL_WEAPONS, SND_BANK_SLOT_WEAPON_GEN) && AEAudioHardware.IsSoundBankLoaded(SND_BANK_GENRL_DOORS, SND_BANK_SLOT_DOORS) &&
+          AEAudioHardware.IsSoundBankLoaded(SND_BANK_GENRL_RAIN, SND_BANK_SLOT_WEATHER) && AEAudioHardware.IsSoundBankLoaded(SND_BANK_GENRL_HORN, SND_BANK_SLOT_HORN_AND_SIREN) &&
+          AEAudioHardware.IsSoundBankLoaded(SND_BANK_GENRL_SWIMMING, SND_BANK_SLOT_SWIMMING) && AEAudioHardware.IsSoundBankLoaded(SND_BANK_GENRL_APACHE_D, SND_BANK_SLOT_COP_HELI)))
     {
         AEAudioHardware.Service();
     }
@@ -195,9 +195,7 @@ void CAudioEngine::Reset()
     m_bStoppingMissionCompleteTrack = false;
 }
 
-void CAudioEngine::ResetStatistics()
-{
-}
+void CAudioEngine::ResetStatistics() {}
 
 void CAudioEngine::Restart()
 {
@@ -284,30 +282,28 @@ void CAudioEngine::ReportFrontendAudioEvent(tAudioEvent AudioEvent, float fVolum
     m_FrontendAudioEntity.AddAudioEvent(AudioEvent, fVolumeOffsetdB, fFrequencyScaling);
 }
 
-void CAudioEngine::ReportCollision(CEntity *pEntityA, CEntity *pEntityB, UInt8 SurfaceA, UInt8 SurfaceB,
-                                   CVector &vPosition, CVector *pvNormal, float fImpulseMagnitude, float fRelVelSqr,
-                                   Bool8 bForceOneShot, Bool8 bForceLooping)
+void CAudioEngine::ReportCollision(CEntity* pEntityA, CEntity* pEntityB, UInt8 SurfaceA, UInt8 SurfaceB, CVector& vPosition, CVector* pvNormal, float fImpulseMagnitude,
+                                   float fRelVelSqr, Bool8 bForceOneShot, Bool8 bForceLooping)
 {
-    m_CollisionAudioEntity.ReportCollision(pEntityA, pEntityB, SurfaceA, SurfaceB, vPosition, pvNormal,
-                                           fImpulseMagnitude, fRelVelSqr, bForceOneShot, bForceLooping);
+    m_CollisionAudioEntity.ReportCollision(pEntityA, pEntityB, SurfaceA, SurfaceB, vPosition, pvNormal, fImpulseMagnitude, fRelVelSqr, bForceOneShot, bForceLooping);
 }
 
-void CAudioEngine::ReportBulletHit(CEntity *pHitEntity, UInt8 HitSurface, CVector &vPosition, float fAngleOfIncidence)
+void CAudioEngine::ReportBulletHit(CEntity* pHitEntity, UInt8 HitSurface, CVector& vPosition, float fAngleOfIncidence)
 {
     m_CollisionAudioEntity.ReportBulletHit(pHitEntity, HitSurface, vPosition, fAngleOfIncidence);
 }
 
-void CAudioEngine::ReportObjectDestruction(CEntity *pEntity)
+void CAudioEngine::ReportObjectDestruction(CEntity* pEntity)
 {
     m_CollisionAudioEntity.ReportObjectDestruction(pEntity);
 }
 
-void CAudioEngine::ReportGlassCollisionEvent(tAudioEvent AudioEvent, CVector &vPosition)
+void CAudioEngine::ReportGlassCollisionEvent(tAudioEvent AudioEvent, CVector& vPosition)
 {
     m_CollisionAudioEntity.ReportGlassCollisionEvent(AudioEvent, vPosition, 0);
 }
 
-void CAudioEngine::ReportWaterSplash(CPhysical *pPhysical, float fForcedVolumeOffsetdB, Bool8 bForceSplash)
+void CAudioEngine::ReportWaterSplash(CPhysical* pPhysical, float fForcedVolumeOffsetdB, Bool8 bForceSplash)
 {
     m_CollisionAudioEntity.ReportWaterSplash(pPhysical, fForcedVolumeOffsetdB, bForceSplash);
 }
@@ -317,12 +313,12 @@ void CAudioEngine::ReportWaterSplash(CVector vPosition, float fForcedVolumeOffse
     m_CollisionAudioEntity.ReportWaterSplash(vPosition, fForcedVolumeOffsetdB);
 }
 
-void CAudioEngine::ReportWeaponEvent(tAudioEvent AudioEvent, eWeaponType WeaponType, CPhysical *pParentPhysical)
+void CAudioEngine::ReportWeaponEvent(tAudioEvent AudioEvent, eWeaponType WeaponType, CPhysical* pParentPhysical)
 {
     m_pGlobalWeaponAudioEntity->AddAudioEvent(AudioEvent, WeaponType, pParentPhysical);
 }
 
-void CAudioEngine::ReportDoorMovement(CPhysical *pDoor)
+void CAudioEngine::ReportDoorMovement(CPhysical* pDoor)
 {
     m_GlobalDoorAudioEntity.AddAudioEvent(AUDIO_EVENT_ENTRY_EXIT_DOOR_MOVING, pDoor);
 }
@@ -333,13 +329,13 @@ void CAudioEngine::StartRadio(Int8 Station, Int8 BassSetting)
         AERadioTrackManager.StartRadio(Station, BassSetting, 0.0f, false);
 }
 
-void CAudioEngine::StartRadio(tVehicleAudioSettings *pSettings)
+void CAudioEngine::StartRadio(tVehicleAudioSettings* pSettings)
 {
     if (GetBeatTrackStatus() == CUTSCENE_TRACK_STOPPED)
         AERadioTrackManager.StartRadio(pSettings);
 }
 
-void CAudioEngine::StopRadio(tVehicleAudioSettings *pSettings, Bool8 bForceStop)
+void CAudioEngine::StopRadio(tVehicleAudioSettings* pSettings, Bool8 bForceStop)
 {
     AERadioTrackManager.StopRadio(pSettings, bForceStop);
 }
@@ -385,17 +381,17 @@ Bool8 CAudioEngine::IsRadioRetuneInProgress()
     return m_FrontendAudioEntity.IsRadioTuneSoundActive();
 }
 
-GxtChar *CAudioEngine::GetRadioStationName(Int8 Station)
+GxtChar* CAudioEngine::GetRadioStationName(Int8 Station)
 {
     return AERadioTrackManager.GetRadioStationName(Station);
 }
 
-void CAudioEngine::GetRadioStationNameKey(Int8 Station, char *KeyName)
+void CAudioEngine::GetRadioStationNameKey(Int8 Station, char* KeyName)
 {
     AERadioTrackManager.GetRadioStationNameKey(Station, KeyName);
 }
 
-Int32 *CAudioEngine::GetRadioStationListenTimes()
+Int32* CAudioEngine::GetRadioStationListenTimes()
 {
     return AERadioTrackManager.GetRadioStationListenTimes();
 }
@@ -415,9 +411,7 @@ Bool8 CAudioEngine::IsVehicleRadioActive()
     return AERadioTrackManager.IsVehicleRadioActive();
 }
 
-void CAudioEngine::PlayRadioAnnouncement(UInt32 AnnouncementID)
-{
-}
+void CAudioEngine::PlayRadioAnnouncement(UInt32 AnnouncementID) {}
 
 void CAudioEngine::PlayPreloadedCutsceneTrack()
 {
@@ -517,7 +511,7 @@ void CAudioEngine::StopBeatTrack()
     StopCutsceneTrack(true);
 }
 
-tBeatInfo *CAudioEngine::GetBeatInfo()
+tBeatInfo* CAudioEngine::GetBeatInfo()
 {
     AEAudioHardware.GetBeatInfo(&m_BeatInfo);
     return &m_BeatInfo;
@@ -525,7 +519,7 @@ tBeatInfo *CAudioEngine::GetBeatInfo()
 
 bool CAudioEngine::IsBeatInfoPresent()
 {
-    tBeatInfo *beatInfo;
+    tBeatInfo* beatInfo;
     beatInfo = GetBeatInfo();
     return beatInfo && beatInfo->bBeatInfoPresent;
 }
@@ -589,7 +583,7 @@ tAudioEvent CAudioEngine::GetMissionAudioEvent(UInt8 Slot)
     return m_ScriptAudioEntity.GetMissionAudioEvent(Slot);
 }
 
-CVector *CAudioEngine::GetMissionAudioPosition(UInt8 Slot)
+CVector* CAudioEngine::GetMissionAudioPosition(UInt8 Slot)
 {
     return m_ScriptAudioEntity.GetMissionAudioPosition(Slot);
 }
@@ -599,58 +593,55 @@ void CAudioEngine::ClearMissionAudio(UInt8 Slot)
     m_ScriptAudioEntity.ClearMissionAudio(Slot);
 }
 
-void CAudioEngine::SetMissionAudioPosition(UInt8 Slot, CVector &vPosition)
+void CAudioEngine::SetMissionAudioPosition(UInt8 Slot, CVector& vPosition)
 {
     m_ScriptAudioEntity.SetMissionAudioPosition(Slot, vPosition);
 }
 
-void CAudioEngine::AttachMissionAudioToPed(UInt8 Slot, CPed *pPed)
+void CAudioEngine::AttachMissionAudioToPed(UInt8 Slot, CPed* pPed)
 {
-    m_ScriptAudioEntity.AttachMissionAudioToPhysical(Slot, (CPhysical *)pPed);
+    m_ScriptAudioEntity.AttachMissionAudioToPhysical(Slot, (CPhysical*)pPed);
 }
 
-void CAudioEngine::AttachMissionAudioToObject(UInt8 Slot, CObject *pObject)
+void CAudioEngine::AttachMissionAudioToObject(UInt8 Slot, CObject* pObject)
 {
-    m_ScriptAudioEntity.AttachMissionAudioToPhysical(Slot, (CPhysical *)pObject);
+    m_ScriptAudioEntity.AttachMissionAudioToPhysical(Slot, (CPhysical*)pObject);
 }
 
-void CAudioEngine::AttachMissionAudioToPhysical(UInt8 Slot, CPhysical *pPhysical)
+void CAudioEngine::AttachMissionAudioToPhysical(UInt8 Slot, CPhysical* pPhysical)
 {
     m_ScriptAudioEntity.AttachMissionAudioToPhysical(Slot, pPhysical);
 }
 
-void CAudioEngine::ReportMissionAudioEvent(UInt16 Event, CVector &vPosition)
+void CAudioEngine::ReportMissionAudioEvent(UInt16 Event, CVector& vPosition)
 {
     m_ScriptAudioEntity.ReportMissionAudioEvent(Event, vPosition);
 }
 
-void CAudioEngine::ReportMissionAudioEvent(UInt16 Event, CObject *pObject)
+void CAudioEngine::ReportMissionAudioEvent(UInt16 Event, CObject* pObject)
 {
-    m_ScriptAudioEntity.ReportMissionAudioEvent(Event, (CPhysical *)pObject, 0.0f, 1.0f);
+    m_ScriptAudioEntity.ReportMissionAudioEvent(Event, (CPhysical*)pObject, 0.0f, 1.0f);
 }
 
-void CAudioEngine::ReportMissionAudioEvent(UInt16 Event, CPed *pPed)
+void CAudioEngine::ReportMissionAudioEvent(UInt16 Event, CPed* pPed)
 {
-    m_ScriptAudioEntity.ReportMissionAudioEvent(Event, (CPhysical *)pPed, 0.0f, 1.0f);
+    m_ScriptAudioEntity.ReportMissionAudioEvent(Event, (CPhysical*)pPed, 0.0f, 1.0f);
 }
 
-void CAudioEngine::ReportMissionAudioEvent(UInt16 Event, CVehicle *pVehicle)
+void CAudioEngine::ReportMissionAudioEvent(UInt16 Event, CVehicle* pVehicle)
 {
-    m_ScriptAudioEntity.ReportMissionAudioEvent(Event, (CPhysical *)pVehicle, 0.0f, 1.0f);
+    m_ScriptAudioEntity.ReportMissionAudioEvent(Event, (CPhysical*)pVehicle, 0.0f, 1.0f);
 }
 
-void CAudioEngine::ReportMissionAudioEvent(UInt16 Event, CPhysical *pPhysical, float fVolumeOffsetdB,
-                                           float fFrequencyScaling)
+void CAudioEngine::ReportMissionAudioEvent(UInt16 Event, CPhysical* pPhysical, float fVolumeOffsetdB, float fFrequencyScaling)
 {
     m_ScriptAudioEntity.ReportMissionAudioEvent(Event, pPhysical, fVolumeOffsetdB, fFrequencyScaling);
 }
 
-void CAudioEngine::SayPedless(tAudioEvent AudioEvent, Int16 GlobalSpeechContext, CEntity *pEntityAttachedTo,
-                              UInt32 StartTimeDelay, float Probability, Bool8 OverideSilence, Bool8 bForceAudible,
-                              Bool8 bFrontEnd)
+void CAudioEngine::SayPedless(tAudioEvent AudioEvent, Int16 GlobalSpeechContext, CEntity* pEntityAttachedTo, UInt32 StartTimeDelay, float Probability, Bool8 OverideSilence,
+                              Bool8 bForceAudible, Bool8 bFrontEnd)
 {
-    m_PedlessSpeechAudioEntity.AddSayEvent(AudioEvent, GlobalSpeechContext, pEntityAttachedTo, StartTimeDelay,
-                                           Probability, OverideSilence, bForceAudible, bFrontEnd);
+    m_PedlessSpeechAudioEntity.AddSayEvent(AudioEvent, GlobalSpeechContext, pEntityAttachedTo, StartTimeDelay, Probability, OverideSilence, bForceAudible, bFrontEnd);
 }
 
 void CAudioEngine::StartLoadingTune()
@@ -671,7 +662,7 @@ void CAudioEngine::ResumeAllSounds()
 
 #define AUDIO_EVENT_VOLUMES_SIZE 45401
 
-signed char *CAEAudioEntity::m_pAudioEventVolumes;
+signed char* CAEAudioEntity::m_pAudioEventVolumes;
 
 Int16 CAEAudioHardware::AllocateChannels(UInt16 NumChannels)
 {
@@ -735,7 +726,7 @@ Bool8 CAERadioTrackManager::Initialise(int HardwareClientHandle)
 
     m_RequestedSettings.StationID = CAEAudioUtility::GetRandomNumberInRange(RS_CLASSIC_HIP_HOP, RS_OFF);
     m_RequestedSettings.BassSetting = BASS_NORMAL;
-    m_RequestedSettings.TrackFlags = 2;  // not looped (STREAM_FLAG_LOOP)
+    m_RequestedSettings.TrackFlags = 2; // not looped (STREAM_FLAG_LOOP)
     for (i2 = 0; i2 < 5; i2++)
     {
         m_RequestedSettings.MusicTrackIndices[i2] = -1;
@@ -800,7 +791,7 @@ Bool8 CAEAmbienceTrackManager::Initialise(int HardwareClientHandle)
     m_nAmbienceStatus = AMBIENCE_STOPPED;
     m_fAmbienceVolume = AE_VOLUME_SILENT;
     m_fAmbienceFrequencyScalingFactor = 1.0f;
-    m_RequestedSettings.TrackFlags = 3;  // looped (STREAM_FLAG_LOOP), and bit 1 as the radio's
+    m_RequestedSettings.TrackFlags = 3; // looped (STREAM_FLAG_LOOP), and bit 1 as the radio's
     m_RequestedSettings.TrackID = -1;
     m_RequestedSettings.PlayingTrackID = -1;
     return true;
@@ -888,8 +879,7 @@ void CAEPedSpeechAudioEntity::StaticInitialise()
     Reset();
 
     for (i = 0; i < CONTEXT_GLOBAL_END; i++)
-        gGlobalSpeechContextNextPlayTime[i] =
-            CTimer::GetTimeInMilliseconds() + CAEAudioUtility::GetRandomNumberInRange(3000, 7000);
+        gGlobalSpeechContextNextPlayTime[i] = CTimer::GetTimeInMilliseconds() + CAEAudioUtility::GetRandomNumberInRange(3000, 7000);
 
     s_pConversationPed1 = NULL;
     s_pConversationPed2 = NULL;
@@ -953,9 +943,7 @@ void CAEFireAudioEntity::StaticInitialise()
     AEAudioHardware.LoadSoundBank(SND_BANK_GENRL_EXPLOSIONS, SND_BANK_SLOT_EXPLOSIONS);
 }
 
-void CAEWaterCannonAudioEntity::StaticInitialise()
-{
-}
+void CAEWaterCannonAudioEntity::StaticInitialise() {}
 
 void CAEFrontendAudioEntity::Initialise()
 {
@@ -1044,7 +1032,7 @@ Bool8 CAudioEngine::Initialise()
     if (!hFile)
         return false;
 
-    BytesRead = CFileMgr::Read(hFile, (char *)CAEAudioEntity::m_pAudioEventVolumes, AUDIO_EVENT_VOLUMES_SIZE);
+    BytesRead = CFileMgr::Read(hFile, (char*)CAEAudioEntity::m_pAudioEventVolumes, AUDIO_EVENT_VOLUMES_SIZE);
     if (BytesRead != AUDIO_EVENT_VOLUMES_SIZE)
     {
         CFileMgr::CloseFile(hFile);

@@ -1,23 +1,23 @@
-#include <string.h>
-#include "AEAudioChannel.h"
-#include "AEAudioEnvironment.h"
-#include "AEAudioUtility.h"
-#include "AEMP3BankLoader.h"
-#include "AETrackLoader.h"
-#include "AEAudioHardware.h"
-#include "AEStreamingChannel.h"
-#include "AEStaticChannel.h"
 #include "../FrontEnd/Frontend.h"
 #include "../Maths/Maths.h"
 #include "../skeleton/skeleton.h"
-#include "../win/win.h"
 #include "../win/osw.h"
+#include "../win/win.h"
+#include "AEAudioChannel.h"
+#include "AEAudioEnvironment.h"
+#include "AEAudioHardware.h"
+#include "AEAudioUtility.h"
+#include "AEMP3BankLoader.h"
+#include "AEStaticChannel.h"
+#include "AEStreamingChannel.h"
+#include "AETrackLoader.h"
+
+#include <string.h>
 // IsForeground
+#include "AESmoothFadeThread.h"
 #include "AEUserRadioTrackManager.h"
 
 #include <eax/eax.h>
-
-#include "AESmoothFadeThread.h"
 
 CAEAudioHardware AEAudioHardware;
 CAESmoothFadeThread AESmoothFadeThread;
@@ -56,9 +56,9 @@ CAEAudioHardware::CAEAudioHardware()
 
 void CAEAudioHardware::InitialiseEAX()
 {
-    IDirectSoundBuffer *pDirectSoundBuffer;
-    IDirectSound3DBuffer *pDirectSound3DBuffer;
-    IKsPropertySet *pPropertySet;
+    IDirectSoundBuffer* pDirectSoundBuffer;
+    IDirectSound3DBuffer* pDirectSound3DBuffer;
+    IKsPropertySet* pPropertySet;
     Int32 Environment;
     Int32 Room;
     GUID PropertySet;
@@ -82,20 +82,19 @@ void CAEAudioHardware::InitialiseEAX()
     if (field_DA0->CreateSoundBuffer(&BufferDesc, &pDirectSoundBuffer, NULL) < 0)
         return;
 
-    if (pDirectSoundBuffer->QueryInterface(IID_IDirectSound3DBuffer, (void **)&pDirectSound3DBuffer) < 0)
+    if (pDirectSoundBuffer->QueryInterface(IID_IDirectSound3DBuffer, (void**)&pDirectSound3DBuffer) < 0)
         return;
 
     if (pDirectSoundBuffer && pDirectSound3DBuffer)
     {
-        if (pDirectSound3DBuffer->QueryInterface(IID_IKsPropertySet, (void **)&pPropertySet) == 0)
+        if (pDirectSound3DBuffer->QueryInterface(IID_IKsPropertySet, (void**)&pPropertySet) == 0)
         {
             Environment = 2;
             Room = -1000;
             PropertySet = EAXPROPERTYID_EAX40_FXSlot0;
 
             if (pPropertySet->Set(EAXPROPERTYID_EAX40_Context, 2, NULL, 0, &PropertySet, sizeof(GUID)) >= 0 &&
-                pPropertySet->Set(EAXPROPERTYID_EAX40_FXSlot0, 2, NULL, 0, &Environment, 4) >= 0 &&
-                pPropertySet->Set(EAXPROPERTYID_EAX40_FXSlot0, 5, NULL, 0, &Room, 4) >= 0)
+                pPropertySet->Set(EAXPROPERTYID_EAX40_FXSlot0, 2, NULL, 0, &Environment, 4) >= 0 && pPropertySet->Set(EAXPROPERTYID_EAX40_FXSlot0, 5, NULL, 0, &Room, 4) >= 0)
                 m_nDA8 = 1;
 
             if (pPropertySet)
@@ -173,17 +172,15 @@ void CAEAudioHardware::Service()
     for (int i = 1; i < m_nNumAudioChannels; i++)
         m_pPhysicalAudioChannels[i]->Service();
 
-    m_pBankLoader->UpdateVirtualChannels(&m_VirtualChannelSettings, m_VirtualChannelSoundLengths,
-                                         m_VirtualChannelLoopTimes);
+    m_pBankLoader->UpdateVirtualChannels(&m_VirtualChannelSettings, m_VirtualChannelSoundLengths, m_VirtualChannelLoopTimes);
     m_pBankLoader->readAudioStreams();
 }
 
-void CAEAudioHardware::PlaySound(Int16 ClientHandle, UInt16 Channel, UInt16 SoundID, UInt16 BankSlotID,
-                                 Int16 StartOffsetMs, Int16 SoundFlags, float FrequencyFac)
+void CAEAudioHardware::PlaySound(Int16 ClientHandle, UInt16 Channel, UInt16 SoundID, UInt16 BankSlotID, Int16 StartOffsetMs, Int16 SoundFlags, float FrequencyFac)
 {
     UInt32 numBytes;
     UInt16 freq, channel;
-    void *buf;
+    void* buf;
     int loopStartOffset;
     long int SoundLengthMs;
 
@@ -198,8 +195,7 @@ void CAEAudioHardware::PlaySound(Int16 ClientHandle, UInt16 Channel, UInt16 Soun
 
             if (channel <= 64)
             {
-                if (((CAEStaticChannel *)m_pPhysicalAudioChannels[channel])
-                        ->SetAudioData(buf, numBytes, SoundID, BankSlotID, loopStartOffset, freq))
+                if (((CAEStaticChannel*)m_pPhysicalAudioChannels[channel])->SetAudioData(buf, numBytes, SoundID, BankSlotID, loopStartOffset, freq))
                 {
                     if (StartOffsetMs < 0)
                         StartOffsetMs = 0;
@@ -235,7 +231,7 @@ UInt16 CAEAudioHardware::GetNumAvailableChannels()
     return m_nAvailableChannels;
 }
 
-void CAEAudioHardware::GetChannelPlayTimes(Int16 ClientHandle, Int16 *pPlayTimes)
+void CAEAudioHardware::GetChannelPlayTimes(Int16 ClientHandle, Int16* pPlayTimes)
 {
     UInt32 firstChannel = ClientHandle;
     UInt32 numChannels = m_ClientChannelAllocationList[ClientHandle];
@@ -279,7 +275,7 @@ void CAEAudioHardware::StopSound(Int16 ClientHandle, UInt16 Channel)
     }
 }
 
-void CAEAudioHardware::SetChannelPosition(Int16 ClientHandle, UInt16 Channel, CVector *pPosition, Bool8 bForceFront)
+void CAEAudioHardware::SetChannelPosition(Int16 ClientHandle, UInt16 Channel, CVector* pPosition, Bool8 bForceFront)
 {
     if (ClientHandle >= 0 && Channel < m_ClientChannelAllocationList[ClientHandle])
     {
@@ -318,8 +314,7 @@ void CAEAudioHardware::RescaleChannelVolumes()
                 if (m_fRequestedChannelVolumeList[Channel] > fLoudestFrontend)
                 {
                     fLoudestFrontend = m_fRequestedChannelVolumeList[Channel];
-                    bLoudestFrontendIsSmoothDucking =
-                        (m_nRequestedChannelSoundFlagsList[Channel] & AE_CHANNEL_SMOOTH_DUCKING) != 0;
+                    bLoudestFrontendIsSmoothDucking = (m_nRequestedChannelSoundFlagsList[Channel] & AE_CHANNEL_SMOOTH_DUCKING) != 0;
                 }
             }
         }
@@ -373,13 +368,10 @@ void CAEAudioHardware::RescaleChannelVolumes()
 
         if (m_nRequestedChannelSoundFlagsList[Channel] & AE_CHANNEL_UNCOMPRESSABLE)
             fTotalUncompressableVolume += m_fLinearChannelVolumeList[Channel];
-        else if ((m_nRequestedChannelSoundFlagsList[Channel] & AE_CHANNEL_ROLLED_OFF) &&
-                 m_pPhysicalAudioChannels[Channel] && m_pPhysicalAudioChannels[Channel]->GetPlayTime() >= 0)
+        else if ((m_nRequestedChannelSoundFlagsList[Channel] & AE_CHANNEL_ROLLED_OFF) && m_pPhysicalAudioChannels[Channel] && m_pPhysicalAudioChannels[Channel]->GetPlayTime() >= 0)
         {
             SoundLengthMs = (Int16)(m_pPhysicalAudioChannels[Channel]->GetLength());
-            fCompressionContribution = m_fLinearChannelVolumeList[Channel] *
-                                       (float)(SoundLengthMs - m_pPhysicalAudioChannels[Channel]->GetPlayTime()) /
-                                       (float)SoundLengthMs;
+            fCompressionContribution = m_fLinearChannelVolumeList[Channel] * (float)(SoundLengthMs - m_pPhysicalAudioChannels[Channel]->GetPlayTime()) / (float)SoundLengthMs;
             if (fCompressionContribution < 0.0f)
                 fCompressionContribution = 0.0f;
             else if (fCompressionContribution > m_fLinearChannelVolumeList[Channel])
@@ -399,8 +391,7 @@ void CAEAudioHardware::RescaleChannelVolumes()
         fCompressedHardwareScalingFactor = 0.0f;
     else
     {
-        fCompressedHardwareScalingFactor =
-            ((6.4f - (fTotalUncompressableVolume * 0.8f)) * 16383.0f) / fTotalCompressableVolume;
+        fCompressedHardwareScalingFactor = ((6.4f - (fTotalUncompressableVolume * 0.8f)) * 16383.0f) / fTotalCompressableVolume;
     }
 
     if (fCompressedHardwareScalingFactor > 16383.0f)
@@ -431,13 +422,11 @@ void CAEAudioHardware::RescaleChannelVolumes()
         else
         {
             if (m_pPhysicalAudioChannels[Channel])
-                m_pPhysicalAudioChannels[Channel]->SetVolume(
-                    CAEAudioUtility::AudioLog10(m_fLinearChannelVolumeList[Channel] / 16383.0f) * 20.0f);
+                m_pPhysicalAudioChannels[Channel]->SetVolume(CAEAudioUtility::AudioLog10(m_fLinearChannelVolumeList[Channel] / 16383.0f) * 20.0f);
         }
 
         if (m_pPhysicalAudioChannels[Channel])
-            m_pPhysicalAudioChannels[Channel]->SetFrequencyScalingFactor(
-                m_fRequestedChannelFrequencyScalingFactors[Channel]);
+            m_pPhysicalAudioChannels[Channel]->SetFrequencyScalingFactor(m_fRequestedChannelFrequencyScalingFactors[Channel]);
     }
 }
 
@@ -486,12 +475,12 @@ void CAEAudioHardware::RequestVirtualChannelSoundInfo(UInt16 VirtualChannel, UIn
     }
 }
 
-void CAEAudioHardware::GetVirtualChannelSoundLengths(Int16 *pSoundLengths)
+void CAEAudioHardware::GetVirtualChannelSoundLengths(Int16* pSoundLengths)
 {
     memcpy(pSoundLengths, m_VirtualChannelSoundLengths, sizeof(m_VirtualChannelSoundLengths));
 }
 
-void CAEAudioHardware::GetVirtualChannelSoundLoopStartTimes(Int16 *pSoundLoopStartTimes)
+void CAEAudioHardware::GetVirtualChannelSoundLoopStartTimes(Int16* pSoundLoopStartTimes)
 {
     memcpy(pSoundLoopStartTimes, m_VirtualChannelLoopTimes, sizeof(m_VirtualChannelLoopTimes));
 }
@@ -512,8 +501,7 @@ UInt8 CAEAudioHardware::GetSoundLoadingStatus(UInt16 BankID, UInt16 SoundID, Int
     return m_pBankLoader->GetSoundLoadingStatus(BankID, SoundID, BankSlotID);
 }
 
-void CAEAudioHardware::PlayTrack(unsigned int TrackID, int NextTrackID, unsigned int StartOffsetMs, char TrackFlags,
-                                 bool bUserTrack, bool bUserNextTrack)
+void CAEAudioHardware::PlayTrack(unsigned int TrackID, int NextTrackID, unsigned int StartOffsetMs, char TrackFlags, bool bUserTrack, bool bUserNextTrack)
 {
     m_cTrackFlags = TrackFlags;
 
@@ -550,7 +538,7 @@ int CAEAudioHardware::GetPlayingTrackID()
     return m_streamThread.GetPlayingTrackID();
 }
 
-void CAEAudioHardware::GetBeatInfo(tBeatInfo *pComplexBeatInfo)
+void CAEAudioHardware::GetBeatInfo(tBeatInfo* pComplexBeatInfo)
 {
     if (GetActiveTrackID() == -1)
     {
@@ -559,9 +547,9 @@ void CAEAudioHardware::GetBeatInfo(tBeatInfo *pComplexBeatInfo)
         return;
     }
 
-    tTrackHeader *header = m_pTrackLoader->ReadTrackHeader(GetActiveTrackID());
+    tTrackHeader* header = m_pTrackLoader->ReadTrackHeader(GetActiveTrackID());
 
-    tBeatInfoBeat *pTrackBeatInfo = header->BeatInfoList;
+    tBeatInfoBeat* pTrackBeatInfo = header->BeatInfoList;
 
     int PlayTimeMs = GetTrackPlayTime();
 
@@ -601,8 +589,7 @@ void CAEAudioHardware::GetBeatInfo(tBeatInfo *pComplexBeatInfo)
             {
                 if ((BeatIndex - BeatIndex2) >= 0)
                 {
-                    gBeatInfo.BeatWindow[10 - BeatIndex2].Time =
-                        pTrackBeatInfo[BeatIndex - BeatIndex2].Time - PlayTimeMs;
+                    gBeatInfo.BeatWindow[10 - BeatIndex2].Time = pTrackBeatInfo[BeatIndex - BeatIndex2].Time - PlayTimeMs;
                     gBeatInfo.BeatWindow[10 - BeatIndex2].Type = pTrackBeatInfo[BeatIndex - BeatIndex2].Type;
                 }
             }
@@ -611,8 +598,7 @@ void CAEAudioHardware::GetBeatInfo(tBeatInfo *pComplexBeatInfo)
             {
                 if (BeatIndex + BeatIndex2 < 1000 && pTrackBeatInfo[BeatIndex + BeatIndex2].Type > 0)
                 {
-                    gBeatInfo.BeatWindow[10 + BeatIndex2].Time =
-                        pTrackBeatInfo[BeatIndex + BeatIndex2].Time - PlayTimeMs;
+                    gBeatInfo.BeatWindow[10 + BeatIndex2].Time = pTrackBeatInfo[BeatIndex + BeatIndex2].Time - PlayTimeMs;
                     gBeatInfo.BeatWindow[10 + BeatIndex2].Type = pTrackBeatInfo[BeatIndex + BeatIndex2].Type;
                 }
             }
@@ -627,8 +613,7 @@ void CAEAudioHardware::GetBeatInfo(tBeatInfo *pComplexBeatInfo)
                 {
                     if ((BeatIndex - BeatIndex2) >= 0)
                     {
-                        gBeatInfo.BeatWindow[10 - BeatIndex2].Time =
-                            pTrackBeatInfo[BeatIndex - BeatIndex2].Time - PlayTimeMs;
+                        gBeatInfo.BeatWindow[10 - BeatIndex2].Time = pTrackBeatInfo[BeatIndex - BeatIndex2].Time - PlayTimeMs;
                         gBeatInfo.BeatWindow[10 - BeatIndex2].Type = pTrackBeatInfo[BeatIndex - BeatIndex2].Type;
                     }
                 }
@@ -798,8 +783,7 @@ Bool8 CAEAudioHardware::Initialise()
     m_pPhysicalAudioChannels[0] = m_pStreamingChannel;
     m_pPhysicalAudioChannels[0]->SetVolume(AE_VOLUME_SILENT);
 
-    m_nRequestedChannelSoundFlagsList[0] = AE_CHANNEL_FRONT_END | AE_CHANNEL_UNCOMPRESSABLE | AE_CHANNEL_UNDUCKABLE |
-                                           AE_CHANNEL_MUSIC_MASTERED | AE_CHANNEL_STREAM;
+    m_nRequestedChannelSoundFlagsList[0] = AE_CHANNEL_FRONT_END | AE_CHANNEL_UNCOMPRESSABLE | AE_CHANNEL_UNDUCKABLE | AE_CHANNEL_MUSIC_MASTERED | AE_CHANNEL_STREAM;
 
     if (FrontEndMenuManager.m_PrefsAutoMediaScan)
     {
@@ -832,7 +816,7 @@ Bool8 CAEAudioHardware::Initialise()
 // the primary buffer, with its format, and the 3D listener from it, at the origin facing +y with -z up
 Bool8 CAEAudioHardware::InitialisePrimaryBuffer(UInt16 nChannels, UInt32 nSamplesPerSec, UInt32 wBitsPerSample)
 {
-    IDirectSoundBuffer *pPrimaryBuffer = NULL;
+    IDirectSoundBuffer* pPrimaryBuffer = NULL;
     DSBUFFERDESC desc;
     WAVEFORMATEX format;
 
@@ -859,7 +843,7 @@ Bool8 CAEAudioHardware::InitialisePrimaryBuffer(UInt16 nChannels, UInt32 nSample
     if (FAILED(pPrimaryBuffer->SetFormat(&format)))
         return false;
 
-    if (FAILED(pPrimaryBuffer->QueryInterface(IID_IDirectSound3DListener, (void **)&field_E0C)))
+    if (FAILED(pPrimaryBuffer->QueryInterface(IID_IDirectSound3DListener, (void**)&field_E0C)))
     {
         if (pPrimaryBuffer)
             pPrimaryBuffer->Release();

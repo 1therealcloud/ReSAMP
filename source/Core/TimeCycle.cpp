@@ -4,9 +4,6 @@ float ReturnFloat(float f)
 {
     return f;
 }
-#include "Camera.h"
-#include "Clock.h"
-#include "Timer.h"
 #include "../FrontEnd/Frontend.h"
 #include "../Maths/Maths.h"
 #include "../Renderer/Coronas.h"
@@ -14,9 +11,11 @@ float ReturnFloat(float f)
 #include "../Renderer/Shadows.h"
 #include "../Renderer/weather.h"
 #include "../Renderer/zonecull.h"
+#include "Camera.h"
+#include "Clock.h"
+#include "Timer.h"
 // for handling.cfg's units
 #include "../Vehicles/handlingMgr.h"
-
 #include "Globals.h"
 
 bool32 CTimeCycle::m_bExtraColourOn;
@@ -162,7 +161,6 @@ CColourSet::CColourSet(Int32 Time, Int32 Weather)
 
     m_fDirectionalLightMultiplier = CTimeCycle::m_nDirectionalMult[Time][Weather] / 100.0f;
     m_fLODMultiplier = 1.0f;
-
 }
 
 float InterpColorFloat(float val1, float mult1, float val2, float mult2)
@@ -191,7 +189,7 @@ int InterpColorInt(int val1, float mult1, int val2, float mult2)
 
 // The products in InterpValInt and InterpValFloat are bracketed: without that, two of the sun core colours' member loads
 // are scheduled round the other way
-void CColourSet::Interpolate(CColourSet *pSet1, CColourSet *pSet2, float Mult1, float Mult2, bool bSkipSky)
+void CColourSet::Interpolate(CColourSet* pSet1, CColourSet* pSet2, float Mult1, float Mult2, bool bSkipSky)
 {
     if (!bSkipSky)
     {
@@ -217,12 +215,9 @@ void CColourSet::Interpolate(CColourSet *pSet1, CColourSet *pSet2, float Mult1, 
         m_nLowCloudsGreen = InterpValInt(pSet1->m_nLowCloudsGreen, Mult1, pSet2->m_nLowCloudsGreen, Mult2);
         m_nLowCloudsBlue = InterpValInt(pSet1->m_nLowCloudsBlue, Mult1, pSet2->m_nLowCloudsBlue, Mult2);
 
-        m_nFluffyCloudsBottomRed =
-            InterpValInt(pSet1->m_nFluffyCloudsBottomRed, Mult1, pSet2->m_nFluffyCloudsBottomRed, Mult2);
-        m_nFluffyCloudsBottomGreen =
-            InterpValInt(pSet1->m_nFluffyCloudsBottomGreen, Mult1, pSet2->m_nFluffyCloudsBottomGreen, Mult2);
-        m_nFluffyCloudsBottomBlue =
-            InterpValInt(pSet1->m_nFluffyCloudsBottomBlue, Mult1, pSet2->m_nFluffyCloudsBottomBlue, Mult2);
+        m_nFluffyCloudsBottomRed = InterpValInt(pSet1->m_nFluffyCloudsBottomRed, Mult1, pSet2->m_nFluffyCloudsBottomRed, Mult2);
+        m_nFluffyCloudsBottomGreen = InterpValInt(pSet1->m_nFluffyCloudsBottomGreen, Mult1, pSet2->m_nFluffyCloudsBottomGreen, Mult2);
+        m_nFluffyCloudsBottomBlue = InterpValInt(pSet1->m_nFluffyCloudsBottomBlue, Mult1, pSet2->m_nFluffyCloudsBottomBlue, Mult2);
     }
 
     m_fAmbientRed = InterpColorFloat(pSet1->m_fAmbientRed, Mult1, pSet2->m_fAmbientRed, Mult2);
@@ -254,15 +249,12 @@ void CColourSet::Interpolate(CColourSet *pSet1, CColourSet *pSet2, float Mult1, 
     m_fPostFx2Blue = InterpColorFloat(pSet1->m_fPostFx2Blue, Mult1, pSet2->m_fPostFx2Blue, Mult2);
     m_fPostFx2Alpha = InterpColorFloat(pSet1->m_fPostFx2Alpha, Mult1, pSet2->m_fPostFx2Alpha, Mult2);
 
-    m_fLightsOnGroundBrightness =
-        InterpValFloat(pSet1->m_fLightsOnGroundBrightness, Mult1, pSet2->m_fLightsOnGroundBrightness, Mult2);
+    m_fLightsOnGroundBrightness = InterpValFloat(pSet1->m_fLightsOnGroundBrightness, Mult1, pSet2->m_fLightsOnGroundBrightness, Mult2);
     m_fCloudAlpha = InterpColorFloat(pSet1->m_fCloudAlpha, Mult1, pSet2->m_fCloudAlpha, Mult2);
-    m_nHighLightMinIntensity =
-        InterpValInt(pSet1->m_nHighLightMinIntensity, Mult1, pSet2->m_nHighLightMinIntensity, Mult2);
+    m_nHighLightMinIntensity = InterpValInt(pSet1->m_nHighLightMinIntensity, Mult1, pSet2->m_nHighLightMinIntensity, Mult2);
     m_nWaterFogAlpha = InterpColorInt(pSet1->m_nWaterFogAlpha, Mult1, pSet2->m_nWaterFogAlpha, Mult2);
 
-    m_fDirectionalLightMultiplier =
-        InterpValFloat(pSet1->m_fDirectionalLightMultiplier, Mult1, pSet2->m_fDirectionalLightMultiplier, Mult2);
+    m_fDirectionalLightMultiplier = InterpValFloat(pSet1->m_fDirectionalLightMultiplier, Mult1, pSet2->m_fDirectionalLightMultiplier, Mult2);
     m_fLODMultiplier = InterpValFloat(pSet1->m_fLODMultiplier, Mult1, pSet2->m_fLODMultiplier, Mult2);
 
     m_fWaterRed = InterpColorFloat(pSet1->m_fWaterRed, Mult1, pSet2->m_fWaterRed, Mult2);
@@ -289,7 +281,7 @@ void CTimeCycle::StopExtraColour(bool bFade)
         m_ExtraColourInter = 0.0f;
 }
 
-void CTimeCycle::AddOne(CBox &bBox, Int16 farClip, Int32 index, float percentage, float range, float LODMult)
+void CTimeCycle::AddOne(CBox& bBox, Int16 farClip, Int32 index, float percentage, float range, float LODMult)
 {
     m_aBoxes[m_NumBoxes].m_bBox = bBox;
     m_aBoxes[m_NumBoxes].m_farClip = farClip;
@@ -302,15 +294,14 @@ void CTimeCycle::AddOne(CBox &bBox, Int16 farClip, Int32 index, float percentage
     m_NumBoxes++;
 }
 
-void CTimeCycle::FindTimeCycleBox(CVector vec, CTimeCycleBox **ppCurrentTCB, float *pBoxStrength, bool bLOD,
-                                  bool bFarClip, CTimeCycleBox *pAlreadyFoundBox)
+void CTimeCycle::FindTimeCycleBox(CVector vec, CTimeCycleBox** ppCurrentTCB, float* pBoxStrength, bool bLOD, bool bFarClip, CTimeCycleBox* pAlreadyFoundBox)
 {
     *ppCurrentTCB = NULL;
     *pBoxStrength = 0.0f;
 
     for (Int32 i = 0; i < m_NumBoxes; i++)
     {
-        CTimeCycleBox *pTestTCBox = &m_aBoxes[i];
+        CTimeCycleBox* pTestTCBox = &m_aBoxes[i];
 
         // the original tests the box's address (cmp r0, #0 at the top of the loop)
         if (pTestTCBox == NULL)
@@ -322,9 +313,8 @@ void CTimeCycle::FindTimeCycleBox(CVector vec, CTimeCycleBox **ppCurrentTCB, flo
         if (pTestTCBox != pAlreadyFoundBox)
         {
             float range = pTestTCBox->m_range;
-            if (pTestTCBox->m_bBox.m_vecMin.x - range <= vec.x && pTestTCBox->m_bBox.m_vecMin.y - range <= vec.y &&
-                pTestTCBox->m_bBox.m_vecMin.z - range / 3.0f <= vec.z && pTestTCBox->m_bBox.m_vecMax.x + range >= vec.x &&
-                pTestTCBox->m_bBox.m_vecMax.y + range >= vec.y && pTestTCBox->m_bBox.m_vecMax.z + range / 3.0f >= vec.z)
+            if (pTestTCBox->m_bBox.m_vecMin.x - range <= vec.x && pTestTCBox->m_bBox.m_vecMin.y - range <= vec.y && pTestTCBox->m_bBox.m_vecMin.z - range / 3.0f <= vec.z &&
+                pTestTCBox->m_bBox.m_vecMax.x + range >= vec.x && pTestTCBox->m_bBox.m_vecMax.y + range >= vec.y && pTestTCBox->m_bBox.m_vecMax.z + range / 3.0f >= vec.z)
             {
                 float DistX, DistY, DistZ;
                 if (vec.x > pTestTCBox->m_bBox.m_vecMax.x)
@@ -367,9 +357,7 @@ void CTimeCycle::FindTimeCycleBox(CVector vec, CTimeCycleBox **ppCurrentTCB, flo
     }
 }
 
-void CTimeCycle::Shutdown()
-{
-}
+void CTimeCycle::Shutdown() {}
 
 void CTimeCycle::SetConstantParametersForPostFX()
 {
@@ -458,7 +446,7 @@ float CTimeCycle::GetAmbientBlue_BeforeBrightness()
 }
 
 // the underwater colours' sky and ambient members are multiplied by DarknessMult, a constant 1.0f
-void CTimeCycle::CalcColoursForPoint(CVector Coors, CColourSet *pResult)
+void CTimeCycle::CalcColoursForPoint(CVector Coors, CColourSet* pResult)
 {
     float TimeInt, TimeInt2, WInt, WInt2;
     float BoxStrength, BoxStrengthLOD, BoxStrengthFarClip[2];
@@ -476,7 +464,7 @@ void CTimeCycle::CalcColoursForPoint(CVector Coors, CColourSet *pResult)
             if (currentTCBFarClip[0]->m_bBox.m_vecMax.x - currentTCBFarClip[0]->m_bBox.m_vecMin.x <
                 currentTCBFarClip[1]->m_bBox.m_vecMax.x - currentTCBFarClip[1]->m_bBox.m_vecMin.x)
             {
-                CTimeCycleBox *pTemp = currentTCBFarClip[0];
+                CTimeCycleBox* pTemp = currentTCBFarClip[0];
                 currentTCBFarClip[0] = currentTCBFarClip[1];
                 currentTCBFarClip[1] = pTemp;
                 float Temp = BoxStrengthFarClip[0];
@@ -490,9 +478,7 @@ void CTimeCycle::CalcColoursForPoint(CVector Coors, CColourSet *pResult)
 
     FindTimeCycleBox(Coors, &currentTCB, &BoxStrength, false, false, NULL);
 
-    float TimeFloat = CMaths::Min(CClock::GetGameClockHours() + CClock::GetGameClockMinutes() / 60.0f +
-                                      CClock::GetGameClockSeconds() / 3600.0f,
-                                  23.999f);
+    float TimeFloat = CMaths::Min(CClock::GetGameClockHours() + CClock::GetGameClockMinutes() / 60.0f + CClock::GetGameClockSeconds() / 3600.0f, 23.999f);
 
     int32 nSample1, nSample2;
     for (nSample1 = 0; TimeFloat >= aTimeSamples[nSample1 + 1]; nSample1++)
@@ -531,42 +517,42 @@ void CTimeCycle::CalcColoursForPoint(CVector Coors, CColourSet *pResult)
         float SmogReduction2 = 1.0f - SmogReduction;
         switch (CWeather::OldWeatherType)
         {
-        case WEATHER_EXTRASUNNY_SMOG_LA:
-        {
-            CColourSet Temp1(nSample1, WEATHER_EXTRASUNNY_LA);
-            OldWeatherOldTime.Interpolate(&OldWeatherOldTime, &Temp1, SmogReduction2, SmogReduction, false);
-            CColourSet Temp2(nSample2, WEATHER_EXTRASUNNY_LA);
-            OldWeatherNewTime.Interpolate(&OldWeatherNewTime, &Temp2, SmogReduction2, SmogReduction, false);
-            break;
-        }
-        case WEATHER_SUNNY_SMOG_LA:
-        {
-            CColourSet Temp3(nSample1, WEATHER_SUNNY_LA);
-            OldWeatherOldTime.Interpolate(&OldWeatherOldTime, &Temp3, SmogReduction2, SmogReduction, false);
-            CColourSet Temp4(nSample2, WEATHER_SUNNY_LA);
-            OldWeatherNewTime.Interpolate(&OldWeatherNewTime, &Temp4, SmogReduction2, SmogReduction, false);
-            break;
-        }
+            case WEATHER_EXTRASUNNY_SMOG_LA:
+            {
+                CColourSet Temp1(nSample1, WEATHER_EXTRASUNNY_LA);
+                OldWeatherOldTime.Interpolate(&OldWeatherOldTime, &Temp1, SmogReduction2, SmogReduction, false);
+                CColourSet Temp2(nSample2, WEATHER_EXTRASUNNY_LA);
+                OldWeatherNewTime.Interpolate(&OldWeatherNewTime, &Temp2, SmogReduction2, SmogReduction, false);
+                break;
+            }
+            case WEATHER_SUNNY_SMOG_LA:
+            {
+                CColourSet Temp3(nSample1, WEATHER_SUNNY_LA);
+                OldWeatherOldTime.Interpolate(&OldWeatherOldTime, &Temp3, SmogReduction2, SmogReduction, false);
+                CColourSet Temp4(nSample2, WEATHER_SUNNY_LA);
+                OldWeatherNewTime.Interpolate(&OldWeatherNewTime, &Temp4, SmogReduction2, SmogReduction, false);
+                break;
+            }
         }
 
         switch (CWeather::NewWeatherType)
         {
-        case WEATHER_EXTRASUNNY_SMOG_LA:
-        {
-            CColourSet Temp5(nSample1, WEATHER_EXTRASUNNY_LA);
-            NewWeatherOldTime.Interpolate(&NewWeatherOldTime, &Temp5, SmogReduction2, SmogReduction, false);
-            CColourSet Temp6(nSample2, WEATHER_EXTRASUNNY_LA);
-            NewWeatherNewTime.Interpolate(&NewWeatherNewTime, &Temp6, SmogReduction2, SmogReduction, false);
-            break;
-        }
-        case WEATHER_SUNNY_SMOG_LA:
-        {
-            CColourSet Temp7(nSample1, WEATHER_SUNNY_LA);
-            NewWeatherOldTime.Interpolate(&NewWeatherOldTime, &Temp7, SmogReduction2, SmogReduction, false);
-            CColourSet Temp8(nSample2, WEATHER_SUNNY_LA);
-            NewWeatherNewTime.Interpolate(&NewWeatherNewTime, &Temp8, SmogReduction2, SmogReduction, false);
-            break;
-        }
+            case WEATHER_EXTRASUNNY_SMOG_LA:
+            {
+                CColourSet Temp5(nSample1, WEATHER_EXTRASUNNY_LA);
+                NewWeatherOldTime.Interpolate(&NewWeatherOldTime, &Temp5, SmogReduction2, SmogReduction, false);
+                CColourSet Temp6(nSample2, WEATHER_EXTRASUNNY_LA);
+                NewWeatherNewTime.Interpolate(&NewWeatherNewTime, &Temp6, SmogReduction2, SmogReduction, false);
+                break;
+            }
+            case WEATHER_SUNNY_SMOG_LA:
+            {
+                CColourSet Temp7(nSample1, WEATHER_SUNNY_LA);
+                NewWeatherOldTime.Interpolate(&NewWeatherOldTime, &Temp7, SmogReduction2, SmogReduction, false);
+                CColourSet Temp8(nSample2, WEATHER_SUNNY_LA);
+                NewWeatherNewTime.Interpolate(&NewWeatherNewTime, &Temp8, SmogReduction2, SmogReduction, false);
+                break;
+            }
         }
     }
 
@@ -606,84 +592,57 @@ void CTimeCycle::CalcColoursForPoint(CVector Coors, CColourSet *pResult)
         // each group's first channel interpolates the table's value first and the others the result's
         if (m_nSkyTopRed[extraSample][extraWeather] != -1)
         {
-            pResult->m_nSkyTopRed =
-                InterpColorInt(pResult->m_nSkyTopRed, InterOld, m_nSkyTopRed[extraSample][extraWeather], Inter);
-            pResult->m_nSkyTopGreen =
-                InterpColorInt(pResult->m_nSkyTopGreen, InterOld, m_nSkyTopGreen[extraSample][extraWeather], Inter);
-            pResult->m_nSkyTopBlue =
-                InterpColorInt(pResult->m_nSkyTopBlue, InterOld, m_nSkyTopBlue[extraSample][extraWeather], Inter);
+            pResult->m_nSkyTopRed = InterpColorInt(pResult->m_nSkyTopRed, InterOld, m_nSkyTopRed[extraSample][extraWeather], Inter);
+            pResult->m_nSkyTopGreen = InterpColorInt(pResult->m_nSkyTopGreen, InterOld, m_nSkyTopGreen[extraSample][extraWeather], Inter);
+            pResult->m_nSkyTopBlue = InterpColorInt(pResult->m_nSkyTopBlue, InterOld, m_nSkyTopBlue[extraSample][extraWeather], Inter);
         }
         if (m_nSkyBottomRed[extraSample][extraWeather] != -1)
         {
-            pResult->m_nSkyBottomRed =
-                InterpColorInt(m_nSkyBottomRed[extraSample][extraWeather], Inter, pResult->m_nSkyBottomRed, InterOld);
-            pResult->m_nSkyBottomGreen = InterpColorInt(pResult->m_nSkyBottomGreen, InterOld,
-                                                        m_nSkyBottomGreen[extraSample][extraWeather], Inter);
-            pResult->m_nSkyBottomBlue =
-                InterpColorInt(pResult->m_nSkyBottomBlue, InterOld, m_nSkyBottomBlue[extraSample][extraWeather], Inter);
+            pResult->m_nSkyBottomRed = InterpColorInt(m_nSkyBottomRed[extraSample][extraWeather], Inter, pResult->m_nSkyBottomRed, InterOld);
+            pResult->m_nSkyBottomGreen = InterpColorInt(pResult->m_nSkyBottomGreen, InterOld, m_nSkyBottomGreen[extraSample][extraWeather], Inter);
+            pResult->m_nSkyBottomBlue = InterpColorInt(pResult->m_nSkyBottomBlue, InterOld, m_nSkyBottomBlue[extraSample][extraWeather], Inter);
         }
         if (m_fWaterRed[extraSample][extraWeather] != -1)
         {
-            pResult->m_fWaterRed =
-                InterpColorFloat(m_fWaterRed[extraSample][extraWeather], Inter, pResult->m_fWaterRed, InterOld);
-            pResult->m_fWaterGreen =
-                InterpColorFloat(pResult->m_fWaterGreen, InterOld, m_fWaterGreen[extraSample][extraWeather], Inter);
-            pResult->m_fWaterBlue =
-                InterpColorFloat(pResult->m_fWaterBlue, InterOld, m_fWaterBlue[extraSample][extraWeather], Inter);
-            pResult->m_fWaterAlpha =
-                InterpColorFloat(pResult->m_fWaterAlpha, InterOld, m_fWaterAlpha[extraSample][extraWeather], Inter);
+            pResult->m_fWaterRed = InterpColorFloat(m_fWaterRed[extraSample][extraWeather], Inter, pResult->m_fWaterRed, InterOld);
+            pResult->m_fWaterGreen = InterpColorFloat(pResult->m_fWaterGreen, InterOld, m_fWaterGreen[extraSample][extraWeather], Inter);
+            pResult->m_fWaterBlue = InterpColorFloat(pResult->m_fWaterBlue, InterOld, m_fWaterBlue[extraSample][extraWeather], Inter);
+            pResult->m_fWaterAlpha = InterpColorFloat(pResult->m_fWaterAlpha, InterOld, m_fWaterAlpha[extraSample][extraWeather], Inter);
         }
         if (m_nAmbientRed[extraSample][extraWeather] != -1)
         {
-            pResult->m_fAmbientRed =
-                InterpColorFloat(m_nAmbientRed[extraSample][extraWeather], Inter, pResult->m_fAmbientRed, InterOld);
-            pResult->m_fAmbientGreen =
-                InterpColorFloat(pResult->m_fAmbientGreen, InterOld, m_nAmbientGreen[extraSample][extraWeather], Inter);
-            pResult->m_fAmbientBlue =
-                InterpColorFloat(pResult->m_fAmbientBlue, InterOld, m_nAmbientBlue[extraSample][extraWeather], Inter);
+            pResult->m_fAmbientRed = InterpColorFloat(m_nAmbientRed[extraSample][extraWeather], Inter, pResult->m_fAmbientRed, InterOld);
+            pResult->m_fAmbientGreen = InterpColorFloat(pResult->m_fAmbientGreen, InterOld, m_nAmbientGreen[extraSample][extraWeather], Inter);
+            pResult->m_fAmbientBlue = InterpColorFloat(pResult->m_fAmbientBlue, InterOld, m_nAmbientBlue[extraSample][extraWeather], Inter);
         }
         if (m_nAmbientRed_Obj[extraSample][extraWeather] != -1)
         {
-            pResult->m_fAmbientRed_Obj = InterpColorFloat(m_nAmbientRed_Obj[extraSample][extraWeather], Inter,
-                                                          pResult->m_fAmbientRed_Obj, InterOld);
-            pResult->m_fAmbientGreen_Obj = InterpColorFloat(pResult->m_fAmbientGreen_Obj, InterOld,
-                                                            m_nAmbientGreen_Obj[extraSample][extraWeather], Inter);
-            pResult->m_fAmbientBlue_Obj = InterpColorFloat(pResult->m_fAmbientBlue_Obj, InterOld,
-                                                           m_nAmbientBlue_Obj[extraSample][extraWeather], Inter);
+            pResult->m_fAmbientRed_Obj = InterpColorFloat(m_nAmbientRed_Obj[extraSample][extraWeather], Inter, pResult->m_fAmbientRed_Obj, InterOld);
+            pResult->m_fAmbientGreen_Obj = InterpColorFloat(pResult->m_fAmbientGreen_Obj, InterOld, m_nAmbientGreen_Obj[extraSample][extraWeather], Inter);
+            pResult->m_fAmbientBlue_Obj = InterpColorFloat(pResult->m_fAmbientBlue_Obj, InterOld, m_nAmbientBlue_Obj[extraSample][extraWeather], Inter);
         }
         if (m_fFarClip[extraSample][extraWeather] != -1)
         {
-            pResult->m_fFarClip = InterpValFloat(pResult->m_fFarClip > m_fFarClip[extraSample][extraWeather]
-                                                     ? m_fFarClip[extraSample][extraWeather]
-                                                     : pResult->m_fFarClip,
-                                                 Inter, pResult->m_fFarClip, InterOld);
+            pResult->m_fFarClip = InterpValFloat(pResult->m_fFarClip > m_fFarClip[extraSample][extraWeather] ? m_fFarClip[extraSample][extraWeather] : pResult->m_fFarClip, Inter,
+                                                 pResult->m_fFarClip, InterOld);
         }
         if (m_fFogStart[extraSample][extraWeather] != -1)
         {
-            pResult->m_fFogStart =
-                InterpValFloat(m_fFogStart[extraSample][extraWeather], Inter, pResult->m_fFogStart, InterOld);
+            pResult->m_fFogStart = InterpValFloat(m_fFogStart[extraSample][extraWeather], Inter, pResult->m_fFogStart, InterOld);
         }
         if (m_fPostFx1Red[extraSample][extraWeather] != -1)
         {
-            pResult->m_fPostFx1Red =
-                InterpColorFloat(m_fPostFx1Red[extraSample][extraWeather], Inter, pResult->m_fPostFx1Red, InterOld);
-            pResult->m_fPostFx1Green =
-                InterpColorFloat(pResult->m_fPostFx1Green, InterOld, m_fPostFx1Green[extraSample][extraWeather], Inter);
-            pResult->m_fPostFx1Blue =
-                InterpColorFloat(pResult->m_fPostFx1Blue, InterOld, m_fPostFx1Blue[extraSample][extraWeather], Inter);
-            pResult->m_fPostFx1Alpha =
-                InterpColorFloat(pResult->m_fPostFx1Alpha, InterOld, m_fPostFx1Alpha[extraSample][extraWeather], Inter);
+            pResult->m_fPostFx1Red = InterpColorFloat(m_fPostFx1Red[extraSample][extraWeather], Inter, pResult->m_fPostFx1Red, InterOld);
+            pResult->m_fPostFx1Green = InterpColorFloat(pResult->m_fPostFx1Green, InterOld, m_fPostFx1Green[extraSample][extraWeather], Inter);
+            pResult->m_fPostFx1Blue = InterpColorFloat(pResult->m_fPostFx1Blue, InterOld, m_fPostFx1Blue[extraSample][extraWeather], Inter);
+            pResult->m_fPostFx1Alpha = InterpColorFloat(pResult->m_fPostFx1Alpha, InterOld, m_fPostFx1Alpha[extraSample][extraWeather], Inter);
         }
         if (m_fPostFx2Red[extraSample][extraWeather] != -1)
         {
-            pResult->m_fPostFx2Red =
-                InterpColorFloat(m_fPostFx2Red[extraSample][extraWeather], Inter, pResult->m_fPostFx2Red, InterOld);
-            pResult->m_fPostFx2Green =
-                InterpColorFloat(pResult->m_fPostFx2Green, InterOld, m_fPostFx2Green[extraSample][extraWeather], Inter);
-            pResult->m_fPostFx2Blue =
-                InterpColorFloat(pResult->m_fPostFx2Blue, InterOld, m_fPostFx2Blue[extraSample][extraWeather], Inter);
-            pResult->m_fPostFx2Alpha =
-                InterpColorFloat(pResult->m_fPostFx2Alpha, InterOld, m_fPostFx2Alpha[extraSample][extraWeather], Inter);
+            pResult->m_fPostFx2Red = InterpColorFloat(m_fPostFx2Red[extraSample][extraWeather], Inter, pResult->m_fPostFx2Red, InterOld);
+            pResult->m_fPostFx2Green = InterpColorFloat(pResult->m_fPostFx2Green, InterOld, m_fPostFx2Green[extraSample][extraWeather], Inter);
+            pResult->m_fPostFx2Blue = InterpColorFloat(pResult->m_fPostFx2Blue, InterOld, m_fPostFx2Blue[extraSample][extraWeather], Inter);
+            pResult->m_fPostFx2Alpha = InterpColorFloat(pResult->m_fPostFx2Alpha, InterOld, m_fPostFx2Alpha[extraSample][extraWeather], Inter);
         }
     }
 
@@ -696,11 +655,9 @@ void CTimeCycle::CalcColoursForPoint(CVector Coors, CColourSet *pResult)
     for (Int32 Box = 0; Box < 2; Box++)
     {
         if (currentTCBFarClip[Box])
-            pResult->m_fFarClip = InterpValFloat(pResult->m_fFarClip, 1.0f - BoxStrengthFarClip[Box],
-                                                 pResult->m_fFarClip > currentTCBFarClip[Box]->m_farClip
-                                                     ? currentTCBFarClip[Box]->m_farClip
-                                                     : pResult->m_fFarClip,
-                                                 BoxStrengthFarClip[Box]);
+            pResult->m_fFarClip =
+                InterpValFloat(pResult->m_fFarClip, 1.0f - BoxStrengthFarClip[Box],
+                               pResult->m_fFarClip > currentTCBFarClip[Box]->m_farClip ? currentTCBFarClip[Box]->m_farClip : pResult->m_fFarClip, BoxStrengthFarClip[Box]);
     }
 
     if (m_bExtraColourOn)
@@ -717,8 +674,7 @@ void CTimeCycle::CalcColoursForPoint(CVector Coors, CColourSet *pResult)
         const float Inter = 1.0f - m_ExtraColourInter;
         CColourSet Temp(m_ExtraColour, m_ExtraColourWeatherType);
         pResult->Interpolate(pResult, &Temp, Inter, m_ExtraColourInter,
-                             !(m_nSkyTopRed[m_ExtraColour][m_ExtraColourWeatherType] ||
-                               m_nSkyTopGreen[m_ExtraColour][m_ExtraColourWeatherType] ||
+                             !(m_nSkyTopRed[m_ExtraColour][m_ExtraColourWeatherType] || m_nSkyTopGreen[m_ExtraColour][m_ExtraColourWeatherType] ||
                                m_nSkyTopBlue[m_ExtraColour][m_ExtraColourWeatherType]));
     }
 
@@ -741,8 +697,7 @@ void CTimeCycle::CalcColoursForPoint(CVector Coors, CColourSet *pResult)
         UnderWater.m_fAmbientRed_Obj *= DarknessMult;
         UnderWater.m_fAmbientGreen_Obj *= DarknessMult;
         UnderWater.m_fAmbientBlue_Obj *= DarknessMult;
-        pResult->Interpolate(pResult, &UnderWater, 1.0f - CWeather::UnderWaterness, CWeather::UnderWaterness,
-                             false);
+        pResult->Interpolate(pResult, &UnderWater, 1.0f - CWeather::UnderWaterness, CWeather::UnderWaterness, false);
     }
 
     static Int32 TUNNEL_EXTRA_COLOUR = 9;
@@ -753,9 +708,7 @@ void CTimeCycle::CalcColoursForPoint(CVector Coors, CColourSet *pResult)
         Int32 ExtraColourWeather = TUNNEL_EXTRA_COLOUR / NUM_TIMECYCLE_HOURS + WEATHER_EXTRACOLOURS_1;
         CColourSet Temp(ExtraColour, ExtraColourWeather);
         pResult->Interpolate(pResult, &Temp, Inter, CWeather::InTunnelness,
-                             !(m_nSkyTopRed[ExtraColour][ExtraColourWeather] ||
-                               m_nSkyTopGreen[ExtraColour][ExtraColourWeather] ||
-                               m_nSkyTopBlue[ExtraColour][ExtraColourWeather]));
+                             !(m_nSkyTopRed[ExtraColour][ExtraColourWeather] || m_nSkyTopGreen[ExtraColour][ExtraColourWeather] || m_nSkyTopBlue[ExtraColour][ExtraColourWeather]));
     }
 
     pResult->m_fAmbientRed = (Int32)pResult->m_fAmbientRed / 255.0f;
@@ -765,14 +718,11 @@ void CTimeCycle::CalcColoursForPoint(CVector Coors, CColourSet *pResult)
     pResult->m_fAmbientGreen_Obj = (Int32)pResult->m_fAmbientGreen_Obj / 255.0f;
     pResult->m_fAmbientBlue_Obj = (Int32)pResult->m_fAmbientBlue_Obj / 255.0f;
 
-    CShadows::CalcPedShadowValues(m_VectorToSun[m_CurrentStoredValue], &m_fShadowFrontX[m_CurrentStoredValue],
-                                  &m_fShadowFrontY[m_CurrentStoredValue], &m_fShadowSideX[m_CurrentStoredValue],
-                                  &m_fShadowSideY[m_CurrentStoredValue], &m_fShadowDisplacementX[m_CurrentStoredValue],
+    CShadows::CalcPedShadowValues(m_VectorToSun[m_CurrentStoredValue], &m_fShadowFrontX[m_CurrentStoredValue], &m_fShadowFrontY[m_CurrentStoredValue],
+                                  &m_fShadowSideX[m_CurrentStoredValue], &m_fShadowSideY[m_CurrentStoredValue], &m_fShadowDisplacementX[m_CurrentStoredValue],
                                   &m_fShadowDisplacementY[m_CurrentStoredValue]);
 
-    if (TheCamera.m_cameraMatrix.GetForward().z < -0.9f ||
-        (!CWeather::bScriptsForceRain &&
-         (CCullZones::PlayerNoRain() || CCullZones::CamNoRain())))
+    if (TheCamera.m_cameraMatrix.GetForward().z < -0.9f || (!CWeather::bScriptsForceRain && (CCullZones::PlayerNoRain() || CCullZones::CamNoRain())))
     {
         m_FogReduction = MIN(m_FogReduction + 1, 64);
     }
@@ -796,10 +746,8 @@ void CTimeCycle::CalcColoursForPoint(CVector Coors, CColourSet *pResult)
     static uint8 GreyValuesDuringDay[NUM_TIMECYCLE_HOURS] = {30, 30, 30, 50, 60, 60, 50, 35};
     const uint8 bhg = InterpValInt(GreyValuesDuringDay[nSample1], TimeInt, GreyValuesDuringDay[nSample2], TimeInt2);
     m_BelowHorizonGrey.red = InterpValInt(bhg, 1.0f - CWeather::UnderWaterness, GetFogRed(), CWeather::UnderWaterness);
-    m_BelowHorizonGrey.green =
-        InterpValInt(bhg, 1.0f - CWeather::UnderWaterness, GetFogGreen(), CWeather::UnderWaterness);
-    m_BelowHorizonGrey.blue =
-        InterpValInt(bhg, 1.0f - CWeather::UnderWaterness, GetFogBlue(), CWeather::UnderWaterness);
+    m_BelowHorizonGrey.green = InterpValInt(bhg, 1.0f - CWeather::UnderWaterness, GetFogGreen(), CWeather::UnderWaterness);
+    m_BelowHorizonGrey.blue = InterpValInt(bhg, 1.0f - CWeather::UnderWaterness, GetFogBlue(), CWeather::UnderWaterness);
 
     pResult->m_fAmbientRed_BeforeBrightness = pResult->m_fAmbientRed;
     pResult->m_fAmbientGreen_BeforeBrightness = pResult->m_fAmbientGreen;
@@ -818,8 +766,7 @@ void CTimeCycle::CalcColoursForPoint(CVector Coors, CColourSet *pResult)
     else
     {
         AmbientMult = (brightnessSetting - 256.0f) / 128.0f + 1.0f;
-        float HighestColour =
-            CMaths::Max(CMaths::Max(pResult->m_fAmbientRed, pResult->m_fAmbientGreen), pResult->m_fAmbientBlue);
+        float HighestColour = CMaths::Max(CMaths::Max(pResult->m_fAmbientRed, pResult->m_fAmbientGreen), pResult->m_fAmbientBlue);
         float ToAdd = HighestColour * AmbientMult - HighestColour;
         pResult->m_fAmbientRed += ToAdd;
         pResult->m_fAmbientGreen += ToAdd;
@@ -829,8 +776,7 @@ void CTimeCycle::CalcColoursForPoint(CVector Coors, CColourSet *pResult)
     if (AmbientMult > 1.0f)
     {
         float MinAmbientVal = (AmbientMult - 1.0f) * 0.12f * 0.5f;
-        float MaxColour =
-            CMaths::Max(CMaths::Max(pResult->m_fAmbientRed, pResult->m_fAmbientGreen), pResult->m_fAmbientBlue);
+        float MaxColour = CMaths::Max(CMaths::Max(pResult->m_fAmbientRed, pResult->m_fAmbientGreen), pResult->m_fAmbientBlue);
         float OldAmbientRed = pResult->m_fAmbientRed;
         float OldAmbientGreen = pResult->m_fAmbientGreen;
         float OldAmbientBlue = pResult->m_fAmbientBlue;

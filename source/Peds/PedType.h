@@ -1,8 +1,8 @@
 #pragma once
 
-#include <string.h>
-
 #include "../Core/dma.h"
+
+#include <string.h>
 
 class CAcquaintance;
 class CPedStats;
@@ -57,16 +57,20 @@ enum ePedType
 
 // the gangs, PEDTYPE_GANG1 to PEDTYPE_GANG10 (CPopulation::ms_nNumGang). Real name unknown: Android has
 // the literal
-#define NUM_GANGS 10  // real name unknown
+#define NUM_GANGS 10 // real name unknown
 
 class CAcquaintance
 {
     uint32 m_nAcquaintances[MAX_NUM_ACQUAINTANCE_TYPES];
+
 public:
-    CAcquaintance() { Initialise(); }
-    CAcquaintance(const CAcquaintance &);
+    CAcquaintance()
+    {
+        Initialise();
+    }
+    CAcquaintance(const CAcquaintance&);
     ~CAcquaintance() {}
-    CAcquaintance &operator=(const CAcquaintance &src)
+    CAcquaintance& operator=(const CAcquaintance& src)
     {
         From(src);
         return *this;
@@ -82,11 +86,12 @@ public:
     void SetAsAcquaintance(int32 AcquaintanceType, uint32 AcquaintancePedTypeFlag);
     void ClearAsAcquaintance(int32 AcquaintanceType, uint32 AcquaintancePedTypeFlag);
     void ClearAcquaintances(int32 AcquaintanceType);
+
 private:
     // Last, as in libGTASA's DWARF (PedType.h:146, after operator= at 121). operator= calls it, so under cl 13
     // operator= waits for it, as does the function that first uses it: the original has operator='s copy in
     // gamelogic.cpp's late batch (441dd0, next to ??0CWeapon at 441e00), not among the inlines at the unit's head
-    void From(const CAcquaintance &src)
+    void From(const CAcquaintance& src)
     {
         int i;
         for (i = 0; i < MAX_NUM_ACQUAINTANCE_TYPES; i++)
@@ -94,20 +99,24 @@ private:
     }
 };
 
-extern char *aPedTypeNames[PEDTYPE_LAST_PEDTYPE];
+extern char* aPedTypeNames[PEDTYPE_LAST_PEDTYPE];
 
 class CPedType
 {
     CAcquaintance m_acquaintances;
-    static CPedType *ms_apPedTypes;
+    static CPedType* ms_apPedTypes;
+
 public:
     static void Initialise();
     static void Shutdown();
     static void LoadPedData();
-    static ePedType FindPedType(char *pString);
-    static uint32 FindPedFlag(char *pString) { return GetPedFlag(FindPedType(pString)); }
+    static ePedType FindPedType(char* pString);
+    static uint32 FindPedFlag(char* pString)
+    {
+        return GetPedFlag(FindPedType(pString));
+    }
     static uint32 GetPedFlag(int32 nPedType);
-    static const CAcquaintance &GetPedTypeAcquaintances(int32 PedType);
+    static const CAcquaintance& GetPedTypeAcquaintances(int32 PedType);
     static uint32 GetPedTypeAcquaintances(int32 AcquaintanceType, int32 PedType);
     static void SetPedTypeAsAcquaintance(int32 AcquaintanceType, int32 PedType, uint32 AcquaintancePedTypeFlag);
     static void ClearPedTypeAsAcquaintance(int32 AcquaintanceType, int32 PedType, uint32 AcquaintancePedTypeFlag);
@@ -175,7 +184,7 @@ enum ePedStats
 
 // a CPedStats::m_nStatFlags bit: a ped with it cowers when a gun is pointed at him (CTaskComplexThreatResponse), where
 // the others put their hands up. Real name unknown: Android has the literal
-#define PEDSTAT_FLAG_COWERS 0x80  // real name unknown
+#define PEDSTAT_FLAG_COWERS 0x80 // real name unknown
 
 class CPedStats
 {
@@ -192,12 +201,15 @@ public:
     float m_fDefendMult;
     uint16 m_nStatFlags;
     int8 m_iDefaultDecisionMaker;
-    static CPedStats *ms_apPedStats;
+    static CPedStats* ms_apPedStats;
     static void Initialise();
     static void Shutdown();
     static void LoadPedStats();
-    static CPedStats *GetPedStatInfo(char *pString);
-    static CPedStats *GetPedStatInfo(int32 nStatType) { return &ms_apPedStats[nStatType]; }
-    static ePedStats GetPedStatType(char *pString);
-    static Int32 FindIndexWithPedStat(CPedStats *pTestPointer);
+    static CPedStats* GetPedStatInfo(char* pString);
+    static CPedStats* GetPedStatInfo(int32 nStatType)
+    {
+        return &ms_apPedStats[nStatType];
+    }
+    static ePedStats GetPedStatType(char* pString);
+    static Int32 FindIndexWithPedStat(CPedStats* pTestPointer);
 };

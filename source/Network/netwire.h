@@ -4,14 +4,13 @@
 // sa-mp 0.3.7 is x86 msvc: little-endian, 8 bit bytes, ieee floats, #pragma pack(1) records
 // any port (x64, arm, clang/gcc) has to keep every NET_WIRE_* assert below and in the wire headers passing
 
+#include <RakNetDefines.h>
 #include <stdint.h>
-#include <stddef.h>
-#include <limits.h>
-
-#include <limits>
 #include <type_traits>
 
-#include <RakNetDefines.h>
+#include <limits.h>
+#include <limits>
+#include <stddef.h>
 
 // raknet must copy host bytes (sa-mp's bitstreams carry little-endian values, never network order)
 #ifndef __BITSTREAM_NATIVE_END
@@ -32,9 +31,9 @@ static_assert(sizeof(float) == 4 && std::numeric_limits<float>::is_iec559, "wire
 static_assert(sizeof(int32_t) == 4 && sizeof(uint32_t) == 4 && sizeof(uint16_t) == 2, "fixed width ints");
 
 // size of a wire record plus raw-copy safety (no vtable, no padding games from non standard layout)
-#define NET_WIRE_SIZE(T, n)                                                                                           \
-    static_assert(sizeof(T) == (n), #T " wire size");                                                                 \
-    static_assert(std::is_trivially_copyable<T>::value, #T " is copied raw");                                         \
+#define NET_WIRE_SIZE(T, n)                                                                                                                                                        \
+    static_assert(sizeof(T) == (n), #T " wire size");                                                                                                                              \
+    static_assert(std::is_trivially_copyable<T>::value, #T " is copied raw");                                                                                                      \
     static_assert(std::is_standard_layout<T>::value, #T " needs a fixed member layout")
 
 #define NET_WIRE_OFFSET(T, field, n) static_assert(offsetof(T, field) == (n), #T "::" #field " wire offset")
