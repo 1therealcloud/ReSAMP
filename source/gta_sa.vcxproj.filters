@@ -94,9 +94,6 @@
     <Filter Include="RwStuff">
       <UniqueIdentifier>{23544332-3c93-461b-b398-97d2426bbb37}</UniqueIdentifier>
     </Filter>
-    <Filter Include="SaveLoad">
-      <UniqueIdentifier>{551534df-89e5-4cee-aa15-e405d59c8865}</UniqueIdentifier>
-    </Filter>
     <Filter Include="skeleton">
       <UniqueIdentifier>{51bc4ce4-01b8-40ae-8913-b9c400afa11d}</UniqueIdentifier>
     </Filter>
@@ -1932,8 +1929,6 @@
     <ClInclude Include="Scripts\ScriptState.h">
       <Filter>Scripts</Filter>
     </ClInclude>
-    <ClInclude Include="Scripts\Objects\Roulette.h">
-    </ClInclude>
     <ClInclude Include="Scripts\Objects\SlotMachine.h">
       <Filter>Scripts\Objects</Filter>
     </ClInclude>
@@ -2559,6 +2554,9 @@
       <Filter>Network</Filter>
     </ClInclude>
     <ClInclude Include="stdafx.h" />
+    <ClInclude Include="Scripts\Objects\Roulette.h">
+      <Filter>Scripts\Objects</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <None Include="Audio\AEPedSpeechAudioEntityData.inl">
