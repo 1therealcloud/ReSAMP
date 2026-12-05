@@ -6,10 +6,10 @@
 #include "../Collision/Collision.h"
 #include "../Control/restart.h"
 #include "../Core/Camera.h"
-#include "../Core/ScriptCamera.h"
 #include "../Core/Game.h"
 #include "../Core/Pad.h"
 #include "../Core/Pools.h"
+#include "../Core/ScriptCamera.h"
 #include "../Core/World.h"
 #include "../Core/player.h"
 #include "../FrontEnd/Hud.h"
@@ -2114,7 +2114,7 @@ bool CLocalPlayer::OnExitVehicle(CVehicle* pVehicle)
         CVector vecPos = pVehicle->GetPosition();
         vecPos.x += TRAIN_EXIT_OFFSET;
         vecPos.y += TRAIN_EXIT_OFFSET;
-        GetPed()->TeleportTo(vecPos);
+        GetPed()->WarpFromVehicle(vecPos);
         return true;
     }
     SendExitVehicleNotification(wID);

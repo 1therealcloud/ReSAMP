@@ -276,10 +276,9 @@ void CRemotePlayer::PutInCurrentVehicle()
         CPed* pLocal = GetLocalPed();
         if (pLocal && pVehicle->pDriver == pLocal)
         {
-            pLocal->RemoveFromVehicle();
             CVector vecPos = pLocal->GetPosition();
             vecPos.z += 1.0f;
-            pLocal->TeleportTo(vecPos);
+            pLocal->WarpFromVehicle(vecPos);
             DisplayGameText("~r~Car Jacked~w~!", 1000, 5);
         }
     }
@@ -591,7 +590,7 @@ void CRemotePlayer::StoreSyncData(ONFOOT_SYNC_DATA* pData, DWORD dwTime)
     // sa-mp: on foot while still in a car, not entering or leaving it, warps out where the ped stands
     if (m_pPlayerPed && m_pPlayerPed->IsInVehicle() && m_byteSpecialAction != SPECIAL_ACTION_ENTER_VEHICLE && m_byteSpecialAction != SPECIAL_ACTION_EXIT_VEHICLE &&
         !m_pPlayerPed->HasLeaveCarTask())
-        m_pPlayerPed->TeleportTo(m_pPlayerPed->GetPosition());
+        m_pPlayerPed->WarpFromVehicle(m_pPlayerPed->GetPosition());
     SetState(PLAYER_STATE_ONFOOT);
 }
 

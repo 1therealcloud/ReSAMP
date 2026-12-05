@@ -779,7 +779,7 @@ void CNetGame::SpawnScreen()
     if (pPed)
     {
         if (pPed->m_nPedFlags.bInVehicle && pPed->m_pMyVehicle)
-            pPed->TeleportTo(CVector(1093.4f, -2036.5f, 82.7106f));
+            pPed->WarpFromVehicle(CVector(1093.4f, -2036.5f, 82.7106f));
         else
             pPed->TeleportTo(CVector(1133.0504f, -2038.4034f, 69.1f));
     }

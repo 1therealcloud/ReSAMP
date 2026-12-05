@@ -78,26 +78,16 @@ CVehicle* CVehicle::CreateScriptTrain(int iModel, const CVector& vecPos, float f
 }
 
 // sa-mp's CVehicle dtor: occupants out, tow link broken, then deleted (trains through the mission train list)
-// COMMAND_WARP_CHAR_FROM_CAR_TO_COORD: tasks flushed, placed with its base on the coords
-static void WarpPedFromCar(CPed* pPed, CVector vecPos)
-{
-    // deviation: the ped is set out of the car first, where the opcode only flushes and teleports
-    pPed->RemoveFromVehicle();
-    pPed->GetPedIntelligence()->FlushImmediately(true);
-    vecPos.z += pPed->GetDistanceFromCentreOfMassToBaseOfModel();
-    pPed->Teleport(vecPos, false);
-}
-
 void CVehicle::DestroyScriptVehicle(CVehicle* pVehicle)
 {
     // sa-mp's RemovePassengers: each occupant warped out 2 above the car
     CVector vecOut = pVehicle->GetPosition();
     vecOut.z += 2.0f;
     if (pVehicle->pDriver)
-        WarpPedFromCar(pVehicle->pDriver, vecOut);
+        pVehicle->pDriver->WarpFromVehicle(vecOut);
     for (int i = 0; i < pVehicle->m_nMaxPassengers; i++)
         if (pVehicle->pPassengers[i])
-            WarpPedFromCar(pVehicle->pPassengers[i], vecOut);
+            pVehicle->pPassengers[i]->WarpFromVehicle(vecOut);
     // anything the set out left behind
     for (int i = 0; i < pVehicle->m_nMaxPassengers; i++)
         if (pVehicle->pPassengers[i])

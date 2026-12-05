@@ -60,6 +60,21 @@ void CPed::TeleportTo(const CVector& vecPos)
     Teleport(vecPlace, false);
 }
 
+// sa-mp's WarpFromVehicle, COMMAND_WARP_CHAR_FROM_CAR_TO_COORD: only for a ped in a car, tasks flushed, placed with
+// its base on the coords
+void CPed::WarpFromVehicle(CVector vecPos)
+{
+    if (!m_nPedFlags.bInVehicle || !m_pMyVehicle)
+        return;
+    // deviation: the ped is set out of the car first, where the opcode only flushes and teleports
+    RemoveFromVehicle();
+    GetPedIntelligence()->FlushImmediately(true);
+    if (vecPos.z <= -100.0f)
+        vecPos.z = CWorld::FindGroundZForCoord(vecPos.x, vecPos.y);
+    vecPos.z += GetDistanceFromCentreOfMassToBaseOfModel();
+    Teleport(vecPos, false);
+}
+
 // as COMMAND_SET_PLAYER_MODEL
 void CPed::SetSkin(int iSkin)
 {

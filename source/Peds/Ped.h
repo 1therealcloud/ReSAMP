@@ -664,6 +664,7 @@ public:
     float GetHeadingDeg();
     void SetHeadingDeg(float fDegrees);
     void TeleportTo(const CVector& vecPos);
+    void WarpFromVehicle(CVector vecPos);
     void SetSkin(int iSkin);
     void RemoveFromVehicle();
     void PutIntoVehicle(CVehicle* pVehicle, int iSeat);
