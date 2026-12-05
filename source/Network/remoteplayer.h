@@ -146,6 +146,7 @@ public:
 private:
     void UpdateOnFootPositionAndSpeed(CVector* vecPos, CVector* vecMoveSpeed);
     void UpdateOnFootTargetPosition();
+    void ClearSyncedKeys();
     void UpdateOnFootRotation();
     void UpdateInCarMatrixAndSpeed(CGameQuaternion* quat, CVector* vecPos, CVector* vecMoveSpeed);
     void UpdateInCarTargetPosition();

@@ -94,6 +94,28 @@ void CPed::ExitVehicle()
     GetPedIntelligence()->AddTaskPrimary(new CTaskComplexLeaveCar(m_pMyVehicle, 0, 0, true, false), false);
 }
 
+// as sa-mp's CPed::EnterVehicle: no parachute in hand, then COMMAND_TASK_ENTER_CAR_AS_DRIVER or
+// COMMAND_TASK_ENTER_CAR_AS_PASSENGER (any seat), 3000 ms
+void CPed::EnterVehicle(CVehicle* pVehicle, bool bPassenger)
+{
+    if (!pVehicle)
+        return;
+    if (GetWeapon()->m_eWeaponType == WEAPONTYPE_PARACHUTE)
+        SetArmedWeapon(WEAPONTYPE_UNARMED);
+    CTask* pTask;
+    if (bPassenger)
+        pTask = new CTaskComplexEnterCarAsPassengerTimed(pVehicle, 3000, -1, false);
+    else
+        pTask = new CTaskComplexEnterCarAsDriverTimed(pVehicle, 3000);
+    GetPedIntelligence()->AddTaskPrimary(pTask, false);
+}
+
+bool CPed::HasLeaveCarTask()
+{
+    CPedIntelligence* pIntel = GetPedIntelligence();
+    return pIntel->FindTaskPrimaryByType(CTaskTypes::TASK_COMPLEX_LEAVE_CAR) || pIntel->FindTaskDefaultByType(CTaskTypes::TASK_COMPLEX_LEAVE_CAR);
+}
+
 // as sa-mp's CPed::SetArmedWeapon(weapon, 0): COMMAND_SET_CURRENT_CHAR_WEAPON on foot (the last slot holding the
 // type wins), CPed::SetCurrentWeapon in a vehicle
 void CPed::SetArmedWeapon(int iWeapon)

@@ -669,6 +669,9 @@ public:
     void PutIntoVehicle(CVehicle* pVehicle, int iSeat);
     // sa-mp's CPed::ExitVehicle (animated leave task)
     void ExitVehicle();
+    // sa-mp's CPed::EnterVehicle (animated enter task)
+    void EnterVehicle(CVehicle* pVehicle, bool bPassenger);
+    bool HasLeaveCarTask();
     // sa-mp's SetArmedWeapon(weapon, 0) and GiveWeapon
     void SetArmedWeapon(int iWeapon);
     bool GiveAndArmWeapon(int iWeapon, int iAmmo);

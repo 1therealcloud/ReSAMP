@@ -129,6 +129,14 @@ CVehicle* CRemotePlayer::GetVehicle()
     return pNetGame->GetVehiclePool()->GetAt(m_VehicleID);
 }
 
+// sa-mp's SetKeys(0, 0, 0)
+void CRemotePlayer::ClearSyncedKeys()
+{
+    m_ofSync.lrAnalog = m_ofSync.udAnalog = m_ofSync.wKeys = 0;
+    m_icSync.lrAnalog = m_icSync.udAnalog = m_icSync.wKeys = 0;
+    m_psSync.lrAnalog = m_psSync.udAnalog = m_psSync.wKeys = 0;
+}
+
 void CRemotePlayer::SetState(BYTE byteState)
 {
     if (byteState == m_byteState)
@@ -153,17 +161,10 @@ void CRemotePlayer::Process()
 
     // stale sync: stop pressing keys
     if (dwNow - m_dwLastRecvTick > 3000)
-    {
-        m_ofSync.lrAnalog = m_ofSync.udAnalog = m_ofSync.wKeys = 0;
-        m_icSync.lrAnalog = m_icSync.udAnalog = m_icSync.wKeys = 0;
-        m_psSync.lrAnalog = m_psSync.udAnalog = m_psSync.wKeys = 0;
-    }
+        ClearSyncedKeys();
 
     if (m_byteState == PLAYER_STATE_ONFOOT)
     {
-        if (m_pPlayerPed->IsInVehicle() && dwNow - m_dwWaitForEntryExitAnims > 1000)
-            m_pPlayerPed->RemoveFromVehicle();
-
         // the position is corrected once per packet, between packets the ped runs on its synced keys
         if (m_byteUpdateFromNetwork && !m_pPlayerPed->IsInVehicle())
         {
@@ -587,6 +588,10 @@ void CRemotePlayer::StoreSyncData(ONFOOT_SYNC_DATA* pData, DWORD dwTime)
     m_fReportedArmour = pData->byteArmour;
     m_byteUpdateFromNetwork = 1;
     m_dwLastRecvTick = GetTickCount();
+    // sa-mp: on foot while still in a car, not entering or leaving it, warps out where the ped stands
+    if (m_pPlayerPed && m_pPlayerPed->IsInVehicle() && m_byteSpecialAction != SPECIAL_ACTION_ENTER_VEHICLE && m_byteSpecialAction != SPECIAL_ACTION_EXIT_VEHICLE &&
+        !m_pPlayerPed->HasLeaveCarTask())
+        m_pPlayerPed->TeleportTo(m_pPlayerPed->GetPosition());
     SetState(PLAYER_STATE_ONFOOT);
 }
 
@@ -860,12 +865,8 @@ void CRemotePlayer::EnterVehicle(WORD wVehicleID, bool bPassenger)
     CVehicle* pVehicle = pNetGame->GetVehiclePool()->GetAt(wVehicleID);
     if (!pVehicle || m_pPlayerPed->IsInVehicle())
         return;
-    CTask* pTask;
-    if (bPassenger)
-        pTask = new CTaskComplexEnterCarAsPassenger(pVehicle, 0, false);
-    else
-        pTask = new CTaskComplexEnterCarAsDriver(pVehicle);
-    m_pPlayerPed->GetPedIntelligence()->AddTaskPrimary(pTask, false);
+    ClearSyncedKeys();
+    m_pPlayerPed->EnterVehicle(pVehicle, bPassenger);
     m_dwWaitForEntryExitAnims = GetTickCount();
 }
 
@@ -873,7 +874,8 @@ void CRemotePlayer::ExitVehicle()
 {
     if (!m_pPlayerPed || !m_pPlayerPed->IsInVehicle())
         return;
-    m_pPlayerPed->GetPedIntelligence()->AddTaskPrimary(new CTaskComplexLeaveCar(m_pPlayerPed->m_pMyVehicle, 0, 0, true, false), false);
+    ClearSyncedKeys();
+    m_pPlayerPed->ExitVehicle();
     m_dwWaitForEntryExitAnims = GetTickCount();
 }
 
