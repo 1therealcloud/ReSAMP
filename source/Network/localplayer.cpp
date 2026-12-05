@@ -176,8 +176,7 @@ static void PlaySound(int iSound)
 
 static void SetPlayerControllable(bool bControllable)
 {
-    // opcode 01b4
-    CWorld::Players[0].MakePlayerSafe(!bControllable, 10.0f);
+    NetSetLocalControllable(bControllable);
 }
 
 // sa-mp's CGame::CountUsedPlayerSlots: remote player peds in game slots 2..209

@@ -187,8 +187,7 @@ static void ScrTogglePlayerControllable(RPCParameters *rpcParams)
     SCRIPT_BS;
     BYTE byteControllable;
     bsData.Read(byteControllable);
-    // as COMMAND_SET_PLAYER_CONTROL
-    CWorld::Players[0].MakePlayerSafe(byteControllable ? false : true, 10.0f);
+    NetSetLocalControllable(byteControllable != 0);
 }
 
 static void ScrPlaySound(RPCParameters *rpcParams)

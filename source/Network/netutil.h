@@ -23,6 +23,7 @@ bool NetIsValidVehicleModel(int iModel);
 
 // the local player's ped (CWorld::Players[0])
 CPlayerPed *NetGetLocalPed();
+void NetSetLocalControllable(bool bControllable);
 
 // remote player peds live in CWorld::Players[2..209]
 int NetAllocGameSlot();

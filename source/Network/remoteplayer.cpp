@@ -47,6 +47,7 @@ struct NetSavedControl
     float fov;
     float aspect;
     float skills[NUM_WEAPON_SKILL_STATS];
+    UInt16 pad0Disable, pad1Disable;
 };
 static_assert(sizeof(NetSavedControl) <= 0x130, "NetSavedControl");
 
@@ -990,6 +991,10 @@ void CRemotePlayer::ApplyControlState(bool bSwapFocus)
     s->pad0Old = pad0->OldState;
     s->pad1New = pad1->NewState;
     s->pad1Old = pad1->OldState;
+    // sa-mp swaps the whole pad, the remote one has no disabled controls (local togglecontrollable)
+    s->pad0Disable = pad0->DisablePlayerControls;
+    s->pad1Disable = pad1->DisablePlayerControls;
+    pad0->DisablePlayerControls = pad1->DisablePlayerControls = 0;
 
     WORD lr, ud, keys;
     if (m_byteState == PLAYER_STATE_DRIVER)
@@ -1056,6 +1061,8 @@ void CRemotePlayer::RestoreControlState()
     pad0->OldState = s->pad0Old;
     pad1->NewState = s->pad1New;
     pad1->OldState = s->pad1Old;
+    pad0->DisablePlayerControls = s->pad0Disable;
+    pad1->DisablePlayerControls = s->pad1Disable;
     CWorld::PlayerInFocus = m_SavedPlayerInFocus;
 
     CCam &cam = TheCamera.Cams[0];

@@ -182,6 +182,19 @@ void NetTeleportPed(CPed *pPed, const CVector &vecPos)
     pPed->Teleport(vecPlace, false);
 }
 
+// sa-mp's CPed::SetControllable: COMMAND_SET_PLAYER_CONTROL + COMMAND_FREEZE_CHAR_POSITION,
+// re-placed where it stands once given back
+void NetSetLocalControllable(bool bControllable)
+{
+    CPlayerPed *pPed = NetGetLocalPed();
+    if (!pPed)
+        return;
+    CWorld::Players[0].MakePlayerSafe(!bControllable, 10.0f);
+    pPed->m_nPhysicalFlags.bCoorsFrozenByScript = !bControllable;
+    if (bControllable && !pPed->m_nPedFlags.bInVehicle)
+        pPed->Teleport(pPed->GetPosition(), false);
+}
+
 // as COMMAND_SET_PLAYER_MODEL
 void NetSetPedModel(CPed *pPed, int iSkin)
 {
