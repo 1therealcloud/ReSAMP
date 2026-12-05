@@ -440,7 +440,7 @@ void CRemotePlayer::ApplyVehicleExtras(CVehicle* pVehicle, float fExtra)
     {
         CVehicle* pTowed = pVehicle->m_pVehicleBeingTowed;
         if (pTowed && pTowed->m_pTowingVehicle == pVehicle)
-            pTowed->BreakTowLink();
+            CNetVehiclePool::DetachTowed(pTowed);
     }
 }
 

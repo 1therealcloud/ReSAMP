@@ -6077,6 +6077,12 @@ void CAEVehicleAudioEntity::ProcessVehicleSirenAlarmHorn(cVehicleParams& Vehicle
     Bool8 bSirenOn = FALSE;
     Bool8 bFastSirenOn = FALSE;
 
+    // sa-mp: horn and siren run as a player vehicle while a ped sits at the wheel, as a physics one otherwise
+    CVehicle* pHornVehicle = VehicleParams.pVehicle;
+    int32 nSavedStatus = pHornVehicle->GetStatus();
+    if (NetHook_IsConnected())
+        pHornVehicle->SetStatus(pHornVehicle->pDriver && pHornVehicle->pDriver->m_nPedFlags.bInVehicle ? STATUS_PLAYER : STATUS_PHYSICS);
+
     GetSirenState(&bSirenOn, &bFastSirenOn, VehicleParams);
 
     if (!bSirenOn)
@@ -6101,6 +6107,9 @@ void CAEVehicleAudioEntity::ProcessVehicleSirenAlarmHorn(cVehicleParams& Vehicle
     m_bHornOn = bHornOn;
     m_bSirenOn = bSirenOn;
     m_bFastSirenOn = bFastSirenOn;
+
+    if (NetHook_IsConnected())
+        pHornVehicle->SetStatus(nSavedStatus);
 }
 
 void CAEVehicleAudioEntity::GetHornState(Bool8* pbHornOn, cVehicleParams& VehicleParams)

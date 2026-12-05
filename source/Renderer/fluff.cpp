@@ -19,6 +19,7 @@
 #include "pointlights.h"
 #include "weather.h"
 // the original's file works out Camera.h and handlingMgr.h's constants at startup (854c90-854d30, #383)
+#include "../Network/nethooks.h" // sa-mp
 #include "../Vehicles/handlingMgr.h"
 
 // Android's (fluff.cpp:21), the original's at 8d5890 with these bytes; nothing on PC reads it
@@ -349,10 +350,13 @@ void CEscalator::AddThisOne(const CVector& ArgPoint1, const CVector& ArgPoint2, 
 void CEscalator::Update()
 {
     Int32 C;
+    // sa-mp: steps spawn within 40 and go past 50 in a net game
+    float ActivateDist = NetHook_IsConnected() ? 40.0f : ESCALATOR_ACTIVATE_DIST;
+    float DeactivateDist = NetHook_IsConnected() ? 50.0f : ESCALATOR_DEACTIVATE_DIST;
 
     if (!bActive)
     {
-        if ((TheCamera.GetPosition() - SpriteCenter).Magnitude() < SpriteSize + ESCALATOR_ACTIVATE_DIST)
+        if ((TheCamera.GetPosition() - SpriteCenter).Magnitude() < SpriteSize + ActivateDist)
         {
             if (CPools::GetObjectPool().GetNoOfFreeSpaces() > NumBiggerStepsNeeded1 + NumNormalStepsNeeded + NumBiggerStepsNeeded2 + ESCALATOR_FREE_OBJECTS)
             {
@@ -472,7 +476,7 @@ void CEscalator::Update()
             }
         }
 
-        if ((TheCamera.GetPosition() - SpriteCenter).Magnitude() > SpriteSize + ESCALATOR_DEACTIVATE_DIST)
+        if ((TheCamera.GetPosition() - SpriteCenter).Magnitude() > SpriteSize + DeactivateDist)
             SwitchOff();
     }
 }

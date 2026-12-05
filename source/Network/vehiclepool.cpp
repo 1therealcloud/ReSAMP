@@ -461,8 +461,32 @@ bool NetHook_VehicleHasSiren(const CVehicle* pVehicle)
     return pNet && pNet->bSiren;
 }
 
-#pragma todo(                                                                                                                                                                      \
-    "sa-mp hooks not ported: cheat processing off (0x438576), sniper camera shake off (0x73ace2), horn status forcing (0x501b1d), tow link blocked while a remote vehicle owns the trailer (0x6a49d0), passenger camera position (0x586c0a), font scale 40/50 around 0x717d30 (0x718599), train speed sign kept on derail (0x6f8cf8), collision shape test off in net mode (0x41af80)")
+bool NetHook_VehicleCollisionsDisabled()
+{
+    return pNetGame && pNetGame->m_bDisableVehicleCollisions;
+}
+
+static bool s_bDetachingTowed;
+
+void CNetVehiclePool::DetachTowed(CVehicle* pTowed)
+{
+    s_bDetachingTowed = true;
+    pTowed->BreakTowLink();
+    s_bDetachingTowed = false;
+}
+
+// sa-mp: a towed car keeps its link while the tow truck is a server vehicle with a remote driver
+bool NetHook_BlockBreakTowLink(CVehicle* pTowed)
+{
+    if (!pNetGame || !pNetGame->GetVehiclePool() || s_bDetachingTowed || !(pTowed->m_nHealth > 0.0f))
+        return false;
+    CNetVehiclePool* pPool = pNetGame->GetVehiclePool();
+    WORD wID = pPool->FindIDFromGtaPtr((CEntity*)pTowed->m_pTowingVehicle);
+    if (wID == INVALID_VEHICLE_ID)
+        return false;
+    CVehicle* pTractor = pPool->GetAt(wID);
+    return pTractor && pTractor->pDriver != (CPed*)GetLocalPed();
+}
 
 // as sa-mp's collision filters: with /DisableVehicleCollisions two vehicles that both have a driver pass through each other
 bool NetHook_BlockVehicleCollision(CEntity* pThis, CEntity* pOther)

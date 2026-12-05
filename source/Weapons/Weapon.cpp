@@ -1540,7 +1540,8 @@ bool CWeapon::FireSniper(CPed* pEntity, CEntity* pTargetEnt, CVector* pTargetPos
     {
         CPad::GetPad(pEntity->GetPedType())->StartShake_Distance(240, 128, FindPlayerPed()->GetPosition().x, FindPlayerPed()->GetPosition().y, FindPlayerPed()->GetPosition().z);
 
-        CamShakeNoPos(&TheCamera, 0.2f);
+        if (!NetHook_IsConnected()) // sa-mp: no sniper camera shake
+            CamShakeNoPos(&TheCamera, 0.2f);
     }
 
     CEventGunShot eventGunShot(pEntity, vecShotOrigin, vecShotOrigin + vecShotVelocity * 40.0f, m_eWeaponType == WEAPONTYPE_PISTOL_SILENCED || m_eWeaponType == WEAPONTYPE_TEARGAS);

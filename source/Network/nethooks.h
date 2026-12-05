@@ -51,6 +51,11 @@ bool NetHook_VehicleHasSiren(const CVehicle* pVehicle);
 
 // Vehicles/Automobile.cpp, Bike.cpp, Core/Physical.cpp ProcessEntityCollision: true when two driven vehicles must not collide (vehiclepool.cpp)
 bool NetHook_BlockVehicleCollision(CEntity* pThis, CEntity* pOther);
+// Collision/Collision.cpp camera cone cast: true while /DisableVehicleCollisions holds (vehiclepool.cpp)
+bool NetHook_VehicleCollisionsDisabled();
+
+// Vehicles/Automobile.cpp CAutomobile::BreakTowLink: true while a remote driver's vehicle tows pTowed (vehiclepool.cpp)
+bool NetHook_BlockBreakTowLink(CVehicle* pTowed);
 
 // Text/Text.cpp CText::Get: text for the SAMPHED/SAMPRW1/SAMPRW2/SAMPcrr menu keys, null for any other key (menupool.cpp)
 char* NetHook_MenuText(const char* szKey);
