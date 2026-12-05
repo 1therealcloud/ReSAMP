@@ -1,7 +1,6 @@
 #include "DummyObject.h"
 
 #include "../Buildings/IplStore.h"
-#include "../Scripts/Brains.h"
 #include "../Scripts/ScriptState.h"
 #include "Object.h"
 // the original's file works out Camera.h and handlingMgr.h's constants at startup (84faa0-84fb40, #383)
@@ -34,9 +33,6 @@ CObject* CDummyObject::CreateObject()
 
     if (pObject == NULL)
         return NULL;
-
-    // an object's native brain
-    CBrains::CheckIfNewObjectNeedsBrain(pObject);
 
     m_nFlags.bIsVisible = false;
     m_nFlags.bUsesCollision = false;

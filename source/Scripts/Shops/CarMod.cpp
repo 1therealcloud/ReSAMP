@@ -594,13 +594,13 @@ void CCarMod::BuildMainMenu()
 
     CVehicleModelInfo* pModelInfo = (CVehicleModelInfo*)CModelInfo::GetModelInfo(m_pCar->GetModelIndex());
     m_NumPaintjobs = pModelInfo->GetNumRemaps();
-    if (m_NumPaintjobs != 0 && m_NumMainItems < MAX_MENU_ITEMS)
+    if (m_NumPaintjobs != 0 && m_NumMainItems < NUM_MENU_ITEMS)
     {
         strcpy(m_Labels[m_NumMainItems], "CARM11");
         m_MenuTypes[m_NumMainItems++] = TYPE_PAINTJOB;
     }
     m_NumColours = pModelInfo->GetNumPossibleColours();
-    if (m_NumColours != 0 && m_NumMainItems < MAX_MENU_ITEMS)
+    if (m_NumColours != 0 && m_NumMainItems < NUM_MENU_ITEMS)
     {
         strcpy(m_Labels[m_NumMainItems], "CARM1");
         m_MenuTypes[m_NumMainItems++] = TYPE_COLOUR;
@@ -614,13 +614,13 @@ void CCarMod::BuildMainMenu()
         {
             if (ModTypeOrder[t] != Type)
                 continue;
-            if (m_TypeCount[Type] == 0 && m_NumMainItems < MAX_MENU_ITEMS)
+            if (m_TypeCount[Type] == 0 && m_NumMainItems < NUM_MENU_ITEMS)
             {
                 strcpy(m_Labels[m_NumMainItems], ModTypes[Type].pLabel);
                 m_MenuTypes[m_NumMainItems++] = Type;
             }
             // the script's lists are 12 long, the next one following on
-            if (m_TypeCount[Type] < MAX_MENU_ITEMS)
+            if (m_TypeCount[Type] < NUM_MENU_ITEMS)
                 m_TypeItems[Type][m_TypeCount[Type]++] = Item;
         }
     }
@@ -630,7 +630,7 @@ void CCarMod::BuildMainMenu()
 // 21808
 void CCarMod::PadItemList(int From)
 {
-    for (int i = From; i < MAX_MENU_ITEMS; i++)
+    for (int i = From; i < NUM_MENU_ITEMS; i++)
     {
         m_ItemModels[i] = -1;
         m_Prices[i] = 0;
@@ -646,7 +646,7 @@ void CCarMod::BuildItemList()
     {
         m_NumItems = 0;
         m_NumItemsToActivate = m_NumPaintjobs;
-        for (; m_NumItems < m_NumPaintjobs && m_NumItems < MAX_MENU_ITEMS; m_NumItems++)
+        for (; m_NumItems < m_NumPaintjobs && m_NumItems < NUM_MENU_ITEMS; m_NumItems++)
         {
             strcpy(m_Labels[m_NumItems], "PAINTJB");
             m_Prices[m_NumItems] = CARMOD_PAINTJOB_PRICE;
@@ -694,8 +694,8 @@ void CCarMod::CreateMainMenu()
     m_MainMenu = CreateMenu(MENU_TYPE_STANDARD, "UPGRADE", 29.0f, (float)MenuY(165, 145), 186.0f, 1, true, true, 1);
     m_LastMenuType = 1;
     CMenuSystem::SetColumnOrientation(m_MainMenu, 0, 1);
-    const char* Items[MAX_MENU_ITEMS];
-    for (int i = 0; i < MAX_MENU_ITEMS; i++)
+    const char* Items[NUM_MENU_ITEMS];
+    for (int i = 0; i < NUM_MENU_ITEMS; i++)
         Items[i] = m_Labels[i];
     SetMenuColumn(m_MainMenu, 0, "DUMMY", Items);
     m_bMainMenu = true;
@@ -709,20 +709,20 @@ void CCarMod::CreateItemMenu()
     m_ItemMenu = CreateMenu(MENU_TYPE_STANDARD, "UPGRADE", 29.0f, (float)MenuY(165, 145), 186.0f, 1, true, true, 1);
     m_LastMenuType = 2;
     CMenuSystem::SetColumnOrientation(m_ItemMenu, 0, 1);
-    const char* Items[MAX_MENU_ITEMS];
-    for (int i = 0; i < MAX_MENU_ITEMS; i++)
+    const char* Items[NUM_MENU_ITEMS];
+    for (int i = 0; i < NUM_MENU_ITEMS; i++)
         Items[i] = m_Labels[i];
     SetMenuColumn(m_ItemMenu, 0, "DUMMY", Items);
     if (m_MenuTypes[m_SelMain] == TYPE_PAINTJOB)
     {
-        for (int i = 0; i < m_NumPaintjobs && i < MAX_MENU_ITEMS; i++)
+        for (int i = 0; i < m_NumPaintjobs && i < NUM_MENU_ITEMS; i++)
             SetMenuItemWithNumber(m_ItemMenu, 0, i, "PJOB", i + 1);
-        for (int i = 0; i < m_NumPaintjobs && i < MAX_MENU_ITEMS; i++)
+        for (int i = 0; i < m_NumPaintjobs && i < NUM_MENU_ITEMS; i++)
             CMenuSystem::ActivateOneItem(m_ItemMenu, i, m_ItemActive[i]);
     }
     else
     {
-        for (int i = 0; i < m_NumItemsToActivate && i < MAX_MENU_ITEMS; i++)
+        for (int i = 0; i < m_NumItemsToActivate && i < NUM_MENU_ITEMS; i++)
             CMenuSystem::ActivateOneItem(m_ItemMenu, i, m_ItemActive[i]);
     }
     m_bItemMenu = true;
@@ -746,10 +746,10 @@ void CCarMod::CreateColourSlotMenu()
     m_SlotMenu = CreateMenu(MENU_TYPE_STANDARD, "UPGRADE", 29.0f, (float)MenuY(165, 145), 93.0f, 2, true, true, 1);
     m_LastMenuType = 3;
     CMenuSystem::SetColumnOrientation(m_SlotMenu, 0, 1);
-    const char* Items[MAX_MENU_ITEMS] = {"CARCOL1", pSlot2, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL};
+    const char* Items[NUM_MENU_ITEMS] = {"CARCOL1", pSlot2, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL};
     SetMenuColumn(m_SlotMenu, 0, "UPGRADE", Items);
     CMenuSystem::SetColumnOrientation(m_SlotMenu, 1, 1);
-    const char* NoItems[MAX_MENU_ITEMS] = {NULL};
+    const char* NoItems[NUM_MENU_ITEMS] = {NULL};
     SetMenuColumn(m_SlotMenu, 1, "COST", NoItems);
     SetMenuItemWithNumber(m_SlotMenu, 1, 0, "DOLLAR", CARMOD_COLOUR_PRICE);
     if (m_NumColourSlots != 1)
@@ -767,12 +767,12 @@ void CCarMod::CreateBuyMenu()
         m_BuyMenu = CreateMenu(MENU_TYPE_STANDARD, "UPGRADE", 29.0f, (float)MenuY(165, 145), 93.0f, 2, false, true, 1);
         m_LastMenuType = 4;
         CMenuSystem::SetColumnOrientation(m_BuyMenu, 0, 1);
-        const char* Items[MAX_MENU_ITEMS] = {m_Labels[m_SelItem]};
+        const char* Items[NUM_MENU_ITEMS] = {m_Labels[m_SelItem]};
         SetMenuColumn(m_BuyMenu, 0, "UPGRADE", Items);
         if (m_MenuTypes[m_SelMain] == TYPE_PAINTJOB)
             SetMenuItemWithNumber(m_BuyMenu, 0, 0, "PJOB", m_PaintjobNumber);
         CMenuSystem::SetColumnOrientation(m_BuyMenu, 1, 2);
-        const char* NoItems[MAX_MENU_ITEMS] = {NULL};
+        const char* NoItems[NUM_MENU_ITEMS] = {NULL};
         SetMenuColumn(m_BuyMenu, 1, "COST", NoItems);
         SetMenuItemWithNumber(m_BuyMenu, 1, 0, "DOLLAR", m_Prices[m_SelItem]);
         SetMenuColumnWidth(m_BuyMenu, 0, 140);
@@ -1227,7 +1227,7 @@ bool CCarMod::Process()
                     m_PreviewCam[0] = m_Cams[0][0];
                     m_PreviewCam[1] = m_Cams[0][1];
                     // the script writes this price at its stale item count
-                    if (m_NumItems >= 0 && m_NumItems < MAX_MENU_ITEMS)
+                    if (m_NumItems >= 0 && m_NumItems < NUM_MENU_ITEMS)
                         m_Prices[m_NumItems] = CARMOD_COLOUR_PRICE;
                     m_CarModel = m_pCar->GetModelIndex();
                     FindNumColourSlots();

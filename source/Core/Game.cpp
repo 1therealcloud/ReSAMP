@@ -67,8 +67,8 @@
 #include "../RwStuff/handy.h"
 #include "../RwStuff/lights.h"
 #include "../RwStuff/setup.h"
-#include "../Scripts/Brains.h"
 #include "../Scripts/ScriptState.h"
+#include "../Scripts/Shops/CarMod.h"
 #include "../Scripts/World.h"
 #include "../Task/TaskAttack.h"
 #include "../Task/TaskBasic.h"
@@ -227,7 +227,7 @@ bool CGame::Initialise(const char* pDatFile)
 
     Init2(pDatFile);
 
-    CBrains::Init();
+    CCarMod::Shutdown();
 
     InitUnknownRenderingSubsystem();
 
@@ -271,7 +271,7 @@ void CGame::Process()
 
         CScriptState::Process();
         CScriptWorld::Process();
-        CBrains::Process();
+        CCarMod::Update();
 
         CCollision::Update();
 
