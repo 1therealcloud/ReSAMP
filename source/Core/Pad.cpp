@@ -794,7 +794,8 @@ Int16 CPad::CarGunJustDown()
 
 Int16 CPad::GetHandBrake()
 {
-    if (DisablePlayerControls)
+    // sa-mp: the handbrake still works with the controls disabled (0x540040)
+    if (DisablePlayerControls && !NetHook_IsConnected())
         return 0;
 
     switch (Mode)
