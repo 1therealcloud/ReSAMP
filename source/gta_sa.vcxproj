@@ -701,7 +701,6 @@
     <ClInclude Include="Interiors\InteriorManager.h" />
     <ClInclude Include="Iop\cdstream\CdStream.h" />
     <ClInclude Include="jpeg\jpeg.h" />
-    <ClInclude Include="jpeg\jpeglib.h" />
     <ClInclude Include="Maths\Maths.h" />
     <ClInclude Include="Maths\matrix.h" />
     <ClInclude Include="Maths\Quaternion.h" />

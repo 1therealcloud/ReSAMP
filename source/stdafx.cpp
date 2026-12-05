@@ -7,9 +7,6 @@
 #pragma comment(lib, "vorbisfile.lib")
 #pragma comment(lib, "qtmlClient.lib")
 
-// jpeg
-#pragma comment(lib, "libjpeg.lib")
-
 // renderware
 #pragma comment(lib, "rpadc.lib")
 #pragma comment(lib, "rpanisot.lib")
