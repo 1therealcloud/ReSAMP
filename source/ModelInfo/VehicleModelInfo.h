@@ -151,7 +151,7 @@ enum VehiclePartPosn
 
 // a vehicle's tables
 #define NUM_VEHICLE_EXTRAS 6           // CVehicleStructure::m_pXtraAtomic, extra1 to extra6
-#define NUM_VEHICLE_COLOURS 128        // carcols.dat's colours (ms_vehicleColourTable)
+#define NUM_VEHICLE_COLOURS 256        // carcols.dat's colours (ms_vehicleColourTable), sa-mp: 128 -> 256
 #define NUM_VEHICLE_COLOUR_SLOTS 4     // a vehicle's primary to fourth colour
 #define MAX_POSSIBLE_VEHICLE_COLOURS 8 // carcols.dat's colour sets per vehicle
 #define NUM_VEHICLE_REMAPS 4           // m_remaps
