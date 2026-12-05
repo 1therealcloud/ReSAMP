@@ -233,7 +233,8 @@ static void ScrWorldVehicleRemove(RPCParameters* p)
 
     CPlayerPed* pLocalPed = GetLocalPed();
     if (pLocalPed && pLocalPed->m_nPedFlags.bInVehicle && pLocalPed->m_pMyVehicle == pVehicle)
-        pLocalPed->RemoveFromVehicle();
+        // sa-mp warps out at the current spot (0362), deviation: without its one frame process skip
+        pLocalPed->TeleportTo(pLocalPed->GetPosition());
     pPlayerPool->GetLocalPlayer()->ClearSurfing(pVehicle);
 
     for (WORD i = 0; i < MAX_PLAYERS; i++)
