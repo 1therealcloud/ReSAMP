@@ -24,6 +24,7 @@
 #include "../Event/Events.h"
 #include "../Maths/Maths.h"
 #include "../Maths/matrix.h"
+#include "../Network/nethooks.h" // sa-mp
 #include "../Peds/Ped.h"
 #include "../Peds/PedGroup.h"
 #include "../Peds/PedIntelligence.h"
@@ -813,7 +814,9 @@ void CTaskSimplePlayerOnFoot::PlayerControlDucked(CPlayerPed* pPlayerPed)
         {
             float fStickAngle = CGeneral::GetRadianAngleBetweenPoints(0.0f, 0.0f, -vec2dStickVector.x, vec2dStickVector.y) - TheCamera.Orientation;
             fStickAngle = CGeneral::LimitRadianAngle(fStickAngle);
-            pPlayerPed->m_fDesiredHeading = fStickAngle;
+            // sa-mp: only the local ped steers with the stick, a remote one keeps its synced heading
+            if (!NetHook_IsConnected() || pPlayerPed == FindPlayerPed())
+                pPlayerPed->m_fDesiredHeading = fStickAngle;
         }
         pPlayerPed->GetPlayerData()->m_moveBlendRatio = moveBlendRatio;
         pDuckTask->ControlDuckMove(CVector2D(0.0f, -moveBlendRatio));
@@ -842,7 +845,9 @@ void CTaskSimplePlayerOnFoot::PlayerControlZelda(CPlayerPed* pPlayerPed, const b
     {
         float fStickAngle = CGeneral::GetRadianAngleBetweenPoints(0.0f, 0.0f, -fStickX, fStickY) - fCamOrientation;
         fStickAngle = CGeneral::LimitRadianAngle(fStickAngle);
-        pPlayerPed->m_fDesiredHeading = fStickAngle;
+        // sa-mp: only the local ped steers with the stick
+        if (!NetHook_IsConnected() || pPlayerPed == FindPlayerPed())
+            pPlayerPed->m_fDesiredHeading = fStickAngle;
         float maxAccel = PLAYER_MOVE_BLEND_ACCEL * CTimer::GetTimeStep();
         if (moveBlendRatio - pPlayerPed->GetPlayerData()->m_moveBlendRatio > maxAccel)
             pPlayerPed->GetPlayerData()->m_moveBlendRatio += maxAccel;

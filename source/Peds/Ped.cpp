@@ -1676,7 +1676,9 @@ void CPed::ProcessControl()
     if (GetPedState() != PED_DEAD)
         CalculateNewVelocity();
 
-    UpdatePosition();
+    // sa-mp: a remote player's heading and speed come from its sync
+    if (!NetHook_IsConnected() || !IsPlayer() || this == FindPlayerPed())
+        UpdatePosition();
 
     SetMoveAnim();
 
