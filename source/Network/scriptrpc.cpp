@@ -498,8 +498,8 @@ static void ScrSetPlayerShopName(RPCParameters* rpcParams)
     char szShop[33];
     bsData.Read(szShop, 32);
     szShop[32] = 0;
-    // sa-mp loads the shop section (names over 8 chars are skipped like sa-mp does)
-    if (szShop[0] && strlen(szShop) <= 8)
+    // sa-mp loads the shop section, an empty name empties the shop (names over 8 chars are skipped like sa-mp does)
+    if (strlen(szShop) <= 8)
         CShopping::LoadShop(szShop);
     // sa-mp points the ped's last entry exit at the name so the shop code (ammunation etc) reads it as the title;
     // here a zeroed entry exit (area 0, no link) carries the name instead of a raw string
