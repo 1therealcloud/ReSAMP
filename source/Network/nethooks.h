@@ -49,6 +49,9 @@ bool NetHook_BlockVehicleDamage(CVehicle* pVehicle, CEntity* pInflictor);
 // Vehicles/Vehicle.cpp, Automobile.cpp, AEVehicleAudioEntity.cpp: true for a server vehicle created with a siren (vehiclepool.cpp)
 bool NetHook_VehicleHasSiren(const CVehicle* pVehicle);
 
+// Vehicles/Vehicle.cpp DoVehicleLights: the server set ManualVehicleEngineAndLights (vehiclepool.cpp)
+bool NetHook_ManualVehicleControl();
+
 // Vehicles/Automobile.cpp, Bike.cpp, Core/Physical.cpp ProcessEntityCollision: true when two driven vehicles must not collide (vehiclepool.cpp)
 bool NetHook_BlockVehicleCollision(CEntity* pThis, CEntity* pOther);
 // Collision/Collision.cpp camera cone cast: true while /DisableVehicleCollisions holds (vehiclepool.cpp)

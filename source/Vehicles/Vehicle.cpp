@@ -6295,7 +6295,10 @@ void CVehicle::DoVehicleLights(CMatrix& matVehicle, uint32 nLightFlags)
         }
     }
 
-    if (GetModelIndex() == MODEL_ZR350 && GetStatus() != STATUS_WRECKED && m_nVehicleFlags.bEngineOn)
+    // sa-mp: with manual engine and lights the lights no longer depend on the engine, nor does the zr350's pop-up
+    bool bManual = NetHook_ManualVehicleControl();
+
+    if (GetModelIndex() == MODEL_ZR350 && GetStatus() != STATUS_WRECKED && (m_nVehicleFlags.bEngineOn || bManual))
     {
         if (m_nVehicleFlags.bLightsOn || bForcedOn || IsAlarmActivated())
         {
@@ -6324,7 +6327,8 @@ void CVehicle::DoVehicleLights(CMatrix& matVehicle, uint32 nLightFlags)
     // the rear left light tests the right tail light's damage
     bool bUseRL = (nLightFlags & VEHICLE_LIGHTS_TWIN) && ((nLightFlags & VEHICLE_LIGHTS_IGNORE_DAMAGE) || (pCar && pCar->Damage.GetLightStatus(RIGHT_TAIL_LIGHT) == DT_LIGHT_OK));
 
-    if (nLightFlags & VEHICLE_LIGHTS_DISABLE_FRONT)
+    // sa-mp: manual mode drops the disable-front flag too
+    if ((nLightFlags & VEHICLE_LIGHTS_DISABLE_FRONT) && !bManual)
     {
         bUseFL = false;
         bUseFR = false;
@@ -6336,7 +6340,7 @@ void CVehicle::DoVehicleLights(CMatrix& matVehicle, uint32 nLightFlags)
         bUseRR = false;
     }
 
-    if (!m_nVehicleFlags.bEngineOn)
+    if (!m_nVehicleFlags.bEngineOn && !bManual)
         return;
 
     if (m_nVehicleFlags.bLightsOn || bForcedOn || bForcedOff)
