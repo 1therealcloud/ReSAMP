@@ -1,10 +1,12 @@
 #include "netrpc.h"
-#include "netshots.h"
+#include "../Weapons/PedShots.h"
 
 #include "netgame.h"
-#include "netutil.h"
-#include "netcheckpoints.h"
-#include "guiinterface.h"
+#include "../ModelInfo/ModelUtil.h"
+#include "../Renderer/StreamingUtil.h"
+#include "../Peds/PlayerSlots.h"
+#include "../Scripts/Checkpoints.h"
+#include "../GUI/guiinterface.h"
 #include "playerpool.h"
 #include "localplayer.h"
 #include "remoteplayer.h"
@@ -13,7 +15,7 @@
 #include "pickuppool.h"
 #include "labelpool.h"
 #include "actorpool.h"
-#include "netpedstate.h"
+#include "../Peds/PedSpecialActions.h"
 
 #include "../Core/Clock.h"
 #include "../Core/Game.h"
@@ -93,7 +95,7 @@ static void ScrInitGame(RPCParameters *p)
     bs.Read(iLagCompMode);
     s->iLagCompensation = iLagCompMode;
     // sa-mp's DisableAutoAiming has nothing to patch: this build has no lock-on target search
-    NetSetShotCompMode(iLagCompMode);
+    SetShotCompMode(iLagCompMode);
 
     bs.Read(byteLength);
     memset(szHostName, 0, sizeof(szHostName));
@@ -103,7 +105,7 @@ static void ScrInitGame(RPCParameters *p)
     pNetGame->SetHostName(szHostName);
 
     bs.Read((char *)byteModels, 212);
-    NetSetRequiredVehicleModels(byteModels);
+    SetRequiredVehicleModels(byteModels);
     // checked by NetHook_BlockVehicleDamage
     bs.Read(s->bVehicleFriendlyFire);
 
@@ -173,8 +175,8 @@ static void ScrWorldPlayerAdd(RPCParameters *p)
     }
     CPlayerPed *pPed = pRemote->GetPlayerPed();
     if (pPed)
-        for (int i = 0; i < NET_NUM_WEAPON_SKILLS; i++)
-            NetPedSetWeaponSkill(pPed, i, wSkills[i]);
+        for (int i = 0; i < NUM_WEAPON_SKILLS; i++)
+            pPed->SetWeaponSkillLevel(i, wSkills[i]);
     if (byteTeam != 0xFF)
         pRemote->SetTeam(byteTeam);
     // npcs are fire and explosion proof (COMMAND_SET_CHAR_PROOFS 0 1 1 0 0)
@@ -231,9 +233,9 @@ static void ScrWorldVehicleRemove(RPCParameters *p)
     if (!pVehicle || !pPlayerPool)
         return;
 
-    CPlayerPed *pLocalPed = NetGetLocalPed();
+    CPlayerPed *pLocalPed = GetLocalPed();
     if (pLocalPed && pLocalPed->m_nPedFlags.bInVehicle && pLocalPed->m_pMyVehicle == pVehicle)
-        NetRemovePedFromVehicle(pLocalPed);
+        pLocalPed->RemoveFromVehicle();
     pPlayerPool->GetLocalPlayer()->ClearSurfing(pVehicle);
 
     for (WORD i = 0; i < MAX_PLAYERS; i++)
@@ -266,13 +268,6 @@ static void ScrWorldVehicleRemove(RPCParameters *p)
 }
 
 // sa-mp's IsPassenger: not the driver, or in a train carriage
-static bool PedIsPassenger(CPed *pPed)
-{
-    CVehicle *pVehicle = pPed->m_pMyVehicle;
-    return pVehicle && pPed->m_nPedFlags.bInVehicle &&
-           (pVehicle->pDriver != pPed || pVehicle->GetModelIndex() == 570 || pVehicle->GetModelIndex() == 569);
-}
-
 // sa-mp's GameProcessIncomingEvent
 static void ScmEvent(RPCParameters *p)
 {
@@ -298,7 +293,7 @@ static void ScmEvent(RPCParameters *p)
             pVehicle->SetRemap((BYTE)dwParam1);
         break;
     case 2: // component
-        if (pVehicle && pVehicle->GetVehicleType() == VEHICLE_TYPE_CAR && NetLoadModel((WORD)dwParam1))
+        if (pVehicle && pVehicle->GetVehicleType() == VEHICLE_TYPE_CAR && LoadModel((WORD)dwParam1))
             pVehicle->AddVehicleUpgrade((WORD)dwParam1);
         break;
     case 3: // colours, kept so the vehicle pool reapplies them
@@ -319,12 +314,12 @@ static void ScmEvent(RPCParameters *p)
         if (wPlayerID > MAX_PLAYERS)
             break;
         CRemotePlayer *pRemote = pPlayerPool->GetAt(wPlayerID);
-        CPlayerPed *pLocalPed = NetGetLocalPed();
+        CPlayerPed *pLocalPed = GetLocalPed();
         if (!pVehicle || !pRemote || !pLocalPed || !pRemote->GetPlayerPed())
             break;
         CPed *pRemotePed = pRemote->GetPlayerPed();
-        if (!pRemotePed->m_nPedFlags.bInVehicle || !pLocalPed->m_nPedFlags.bInVehicle || PedIsPassenger(pRemotePed) ||
-            !PedIsPassenger(pLocalPed) || pRemotePed->m_pMyVehicle != pLocalPed->m_pMyVehicle)
+        if (!pRemotePed->m_nPedFlags.bInVehicle || !pLocalPed->m_nPedFlags.bInVehicle || pRemotePed->IsPassenger() ||
+            !pLocalPed->IsPassenger() || pRemotePed->m_pMyVehicle != pLocalPed->m_pMyVehicle)
             break;
         BYTE byteInterior = dwParam1 ? (BYTE)dwParam2 : 0;
         if (CVehicle *pRemoteVehicle = pRemote->GetVehicle())
@@ -454,7 +449,7 @@ static void ClientCheck(RPCParameters *p)
     case 2: // physical flags of the ped or the driven vehicle
     {
         assert(PhysicalFlagsLayoutIsOriginal());
-        CPlayerPed *pPed = NetGetLocalPed();
+        CPlayerPed *pPed = GetLocalPed();
         if (pPed)
         {
             if (pPed->m_nPedFlags.bInVehicle && pPed->m_pMyVehicle && pPed->m_pMyVehicle->pDriver == pPed)
@@ -474,7 +469,7 @@ static void ClientCheck(RPCParameters *p)
     case 0x47: // collision model
         if (dwArg < NUM_MODEL_INFOS && CModelInfo::GetModelInfo((int)dwArg))
         {
-            if (NetLoadModel((int)dwArg))
+            if (LoadModel((int)dwArg))
             {
                 CBaseModelInfo *pInfo = CModelInfo::GetModelInfo((int)dwArg);
                 CColModel *pCol = &pInfo->GetColModel();
@@ -717,7 +712,7 @@ static void ScrCreateActor(RPCParameters *p)
     NEW_ACTOR actor;
     memset(&actor, 0, sizeof(actor));
     bs.Read((char *)&actor, sizeof(NEW_ACTOR));
-    if (NetIsValidPedModel(actor.iSkinID))
+    if (IsValidPedModel(actor.iSkinID))
         pActorPool->New(&actor);
 }
 
@@ -777,7 +772,7 @@ static void ScrSetPlayerSkillLevel(RPCParameters *p)
         return;
     CPed *pPed = nullptr;
     if (wPlayerID == pPlayerPool->GetLocalPlayerID())
-        pPed = NetGetLocalPed();
+        pPed = GetLocalPed();
     else if (pPlayerPool->GetSlotState(wPlayerID))
     {
         // sa-mp skips remotes that aren't spawned
@@ -786,7 +781,7 @@ static void ScrSetPlayerSkillLevel(RPCParameters *p)
             pPed = pRemote->GetPlayerPed();
     }
     if (pPed)
-        NetPedSetWeaponSkill(pPed, iSkill, wValue);
+        pPed->SetWeaponSkillLevel(iSkill, wValue);
 }
 
 static void ScrCreate3DTextLabel(RPCParameters *p)
@@ -941,12 +936,12 @@ static void ScrSetCheckpoint(RPCParameters *p)
     bs.Read(vecPos.y);
     bs.Read(vecPos.z);
     bs.Read(fSize);
-    NetCheckpointsSetNormal(vecPos, fSize);
+    CheckpointsSetNormal(vecPos, fSize);
 }
 
 static void ScrDisableCheckpoint(RPCParameters *p)
 {
-    NetCheckpointsDisableNormal();
+    CheckpointsDisableNormal();
 }
 
 static void ScrSetRaceCheckpoint(RPCParameters *p)
@@ -963,12 +958,12 @@ static void ScrSetRaceCheckpoint(RPCParameters *p)
     bs.Read(vecNext.y);
     bs.Read(vecNext.z);
     bs.Read(fSize);
-    NetCheckpointsSetRace(byteType, vecPos, vecNext, fSize);
+    CheckpointsSetRace(byteType, vecPos, vecNext, fSize);
 }
 
 static void ScrDisableRaceCheckpoint(RPCParameters *p)
 {
-    NetCheckpointsDisableRace();
+    CheckpointsDisableRace();
 }
 
 static void ScrCreatePickup(RPCParameters *p)

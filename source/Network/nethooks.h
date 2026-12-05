@@ -1,5 +1,8 @@
 #pragma once
 
+// same as netgame.h, so game code can size per-player tables without the net headers
+#define MAX_PLAYERS 1004
+
 // explicit calls from engine code into the net game; all return the engine default when not connected
 
 class CPed;
@@ -28,7 +31,7 @@ bool NetHook_LocalPlayerExitVehicle(CVehicle *pVehicle);
 // damage dealt to pVictim by pAttacker; true blocks the engine from applying it (localplayer.cpp)
 bool NetHook_PedDamage(CPed *pVictim, CEntity *pAttacker, int iWeapon, float fDamage, int iBodyPart);
 
-// sa-mp's shot hooks (netshots.cpp): CWeapon::Fire's instant hit and sniper calls, true when they were taken over
+// sa-mp's shot hooks (Weapons/PedShots.cpp): CWeapon::Fire's instant hit and sniper calls, true when they were taken over
 bool NetHook_WeaponFire(CEntity *pShooter);
 // around the shot line of sight in FireInstantHit and CBulletInfo::Update, true clears the result
 void NetHook_ShotLineBegin(const CVector &vecOrigin, CVector &vecTarget);
@@ -53,11 +56,11 @@ bool NetHook_BlockVehicleCollision(CEntity *pThis, CEntity *pOther);
 char *NetHook_MenuText(const char *szKey);
 
 // Objects/Object.cpp CObject::Render: swap in SetObjectMaterial overrides around the render; true when swapped and
-// NetHook_ObjectRenderEnd must be called (objectmaterial.cpp)
+// NetHook_ObjectRenderEnd must be called (Objects/ObjectMaterial.cpp)
 bool NetHook_ObjectRenderBegin(CObject *pObject);
 void NetHook_ObjectRenderEnd(CObject *pObject);
 // Animation/AnimManager.cpp AddAnimation/BlendAnimation by group and id: the local ped's last queued anim,
-// packed by sa-mp when no named anim task runs (netanims.cpp); fDelta < 0 keeps the last blend
+// packed by sa-mp when no named anim task runs (Animation/PedAnims.cpp); fDelta < 0 keeps the last blend
 void NetHook_PedAnimationQueued(RpClump *pClump, int iGroup, int iAnim, float fDelta);
 
 // FrontEnd/hud.cpp CHud::Draw: /hudscalefix around the radar and the crosshair; true when the scale changed and
@@ -83,9 +86,9 @@ bool NetHook_ObjectLighting(CObject *pObject);
 // radar draw: gang zones are drawn under the blips (gangzonepool.cpp)
 void NetHook_DrawRadarAreas();
 
-// Peds/Ped.cpp CPed::GetWeaponSkill: a remote player ped's own skill stat; false uses CStats (netpedstate.cpp)
+// Peds/Ped.cpp CPed::GetWeaponSkill: a remote player ped's own skill stat; false uses CStats (Peds/PedSpecialActions.cpp)
 bool NetHook_PedWeaponSkillStat(CPed *pPed, int iStatIndex, float *pfValue);
-// Buildings/IplStore.cpp: RemoveBuildingForPlayer (netutil.cpp). IplEntityAdding is false when a removal covers an
+// Buildings/IplStore.cpp: RemoveBuildingForPlayer (Buildings/RemovedBuildings.cpp). IplEntityAdding is false when a removal covers an
 // ipl entity being streamed in (it stays out of the world); IsEntityRemoved guards re-adds; EntityDeleting drops a
 // deleted entity from the removed list
 bool NetHook_IplEntityAdding(CEntity *pEntity);
@@ -98,3 +101,23 @@ bool NetHook_RadarTraceColour(unsigned int nColourIndex, unsigned int *pColour);
 
 // Core/World.cpp CWorld::Process, after ProcessAttachedEntities: the local player's surfing physics (localplayer.cpp)
 void NetHook_WorldAttachedEntitiesProcessed();
+
+// game-side lookups into the net game for Peds/, Weapons/ and Core/ code (playerpool.cpp, objectpool.cpp)
+// a net game is running
+bool NetHook_IsConnected();
+// a net game with a player pool is running
+bool NetHook_PlayerPoolActive();
+// the following need NetHook_PlayerPoolActive
+unsigned short NetHook_GetLocalPlayerID();
+int NetHook_GetLastPlayerID();
+bool NetHook_IsPlayerSlotUsed(unsigned short wPlayerID);
+// the ped of remote player wPlayerID, null when there is none
+CPed *NetHook_GetRemotePlayerPed(unsigned short wPlayerID);
+// CPed::FireWeapon: swap in the synced control state of the remote player owning pPed; true when swapped and
+// NetHook_RemoteShotEnd must be called
+bool NetHook_RemoteShotBegin(CPed *pPed);
+void NetHook_RemoteShotEnd(CPed *pPed);
+// CLocalPlayer::SendBullet; false when there is no local player
+bool NetHook_SendBullet(CEntity *pHit, const CVector &vecOrigin, const CVector &vecTarget, const CVector &vecOffset);
+// the object with server id wObjectID, null when not connected or not there (objectpool.cpp)
+CObject *NetHook_GetObjectByID(unsigned short wObjectID);

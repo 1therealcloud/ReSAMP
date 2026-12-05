@@ -32,7 +32,7 @@
 #include "../Audio/AudioEngine.h"
 #include "../Audio/AEAudioHardware.h"
 #include "../Renderer/PostEffects.h"
-#include "../Network/gui/gui.h"
+#include "../GUI/gui.h"
 #include "../Network/netgame.h"
 
 // The file's .bss (c8cf68-c92164). Under the precompiled header its plain globals come out in the reverse of the order

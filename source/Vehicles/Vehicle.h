@@ -16,6 +16,8 @@ class CColPoint;
 class CPed;
 class CRideAnimData;
 class CBaseModelInfo;
+typedef unsigned long DWORD;
+typedef unsigned char BYTE;
 struct UpgradePosnDesc;
 
 class CRideAnimData
@@ -642,6 +644,21 @@ public:
                                 bool8 bWheelInWater);
     void PickUpEntityWithWinch(CEntity *pToBePickedUp);
     bool BladeColSectorList(class CPtrList &list, CColModel &TestColModel, CMatrix &mat, int16 nAxis, float fImpactMult);
+
+    // sa-mp's CVehicle wrappers (VehicleScript.cpp)
+    static CVehicle *CreateScriptVehicle(int iModel, const CVector &vecPos, float fRotation);
+    static CVehicle *CreateScriptTrain(int iModel, const CVector &vecPos, float fRotation, CVehicle *pLastTrain);
+    static void DestroyScriptVehicle(CVehicle *pVehicle);
+    // sa-mp's damage status bits (panels, doors, lights, tyres)
+    void ApplyDamageStatus(DWORD dwPanels, DWORD dwDoors, BYTE byteLights, BYTE byteTires);
+    void ApplyTireStatus(BYTE byteTires);
+    void SetDoorsLocked(bool bLocked);
+    void SetNumberPlateText(const char *szPlate);
+    // SetVehicleParamsEx parts
+    void SetAlarmParams(BYTE alarm, BYTE siren);
+    void SetDoorParams(const BYTE params[16]);
+    // a driver or any passenger
+    bool IsOccupied();
 };
 
 #include "../Core/Stats.h"

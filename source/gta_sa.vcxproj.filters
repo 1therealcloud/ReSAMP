@@ -127,8 +127,11 @@
     <Filter Include="win">
       <UniqueIdentifier>{9395b378-f21b-4356-9a3f-b2a812877d28}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Network\gui">
-      <UniqueIdentifier>{98563eb6-7c64-4295-86c4-3e1bfa29ba8e}</UniqueIdentifier>
+    <Filter Include="GUI">
+      <UniqueIdentifier>{c6af01c1-ce0f-4c98-8234-07bca77b03b1}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="GUI\DXUT">
+      <UniqueIdentifier>{41e339c9-b5c2-4005-94c1-9fa307cea4f6}</UniqueIdentifier>
     </Filter>
   </ItemGroup>
   <ItemGroup>
@@ -292,6 +295,9 @@
       <Filter>Buildings</Filter>
     </ClCompile>
     <ClCompile Include="Buildings\IplStore.cpp">
+      <Filter>Buildings</Filter>
+    </ClCompile>
+    <ClCompile Include="Buildings\RemovedBuildings.cpp">
       <Filter>Buildings</Filter>
     </ClCompile>
     <ClCompile Include="Clothes\clothes.cpp">
@@ -511,6 +517,9 @@
     <ClCompile Include="Core\zones.cpp">
       <Filter>Core</Filter>
     </ClCompile>
+    <ClCompile Include="Core\ScriptCamera.cpp">
+      <Filter>Core</Filter>
+    </ClCompile>
     <ClCompile Include="Effects\fx.cpp">
       <Filter>Effects</Filter>
     </ClCompile>
@@ -655,6 +664,9 @@
     <ClCompile Include="ModelInfo\WeaponModelInfo.cpp">
       <Filter>ModelInfo</Filter>
     </ClCompile>
+    <ClCompile Include="ModelInfo\ModelUtil.cpp">
+      <Filter>ModelInfo</Filter>
+    </ClCompile>
     <ClCompile Include="Objects\BreakObject.cpp">
       <Filter>Objects</Filter>
     </ClCompile>
@@ -787,6 +799,12 @@
     <ClCompile Include="Peds\Population.cpp">
       <Filter>Peds</Filter>
     </ClCompile>
+    <ClCompile Include="Peds\PlayerSlots.cpp">
+      <Filter>Peds</Filter>
+    </ClCompile>
+    <ClCompile Include="Peds\PedActions.cpp">
+      <Filter>Peds</Filter>
+    </ClCompile>
     <ClCompile Include="Pipes\CarFXRenderer.cpp">
       <Filter>Pipes</Filter>
     </ClCompile>
@@ -908,6 +926,9 @@
       <Filter>Renderer</Filter>
     </ClCompile>
     <ClCompile Include="Renderer\zonecull.cpp">
+      <Filter>Renderer</Filter>
+    </ClCompile>
+    <ClCompile Include="Renderer\StreamingUtil.cpp">
       <Filter>Renderer</Filter>
     </ClCompile>
     <ClCompile Include="RwStuff\ClumpLoad.cpp">
@@ -1033,6 +1054,9 @@
     <ClCompile Include="Text\text.cpp">
       <Filter>Text</Filter>
     </ClCompile>
+    <ClCompile Include="Text\GameText.cpp">
+      <Filter>Text</Filter>
+    </ClCompile>
     <ClCompile Include="Vehicles\Automobile.cpp">
       <Filter>Vehicles</Filter>
     </ClCompile>
@@ -1090,6 +1114,9 @@
     <ClCompile Include="Vehicles\WaterLevel.cpp">
       <Filter>Vehicles</Filter>
     </ClCompile>
+    <ClCompile Include="Vehicles\VehicleScript.cpp">
+      <Filter>Vehicles</Filter>
+    </ClCompile>
     <ClCompile Include="Weapons\BulletInfo.cpp">
       <Filter>Weapons</Filter>
     </ClCompile>
@@ -1129,8 +1156,8 @@
     <ClCompile Include="Scripts\Objects\Blackjack.cpp">
       <Filter>Scripts\Objects</Filter>
     </ClCompile>
-    <ClCompile Include="Network\netcheckpoints.cpp">
-      <Filter>Network</Filter>
+    <ClCompile Include="Scripts\Checkpoints.cpp">
+      <Filter>Scripts</Filter>
     </ClCompile>
     <ClCompile Include="Network\actorpool.cpp">
       <Filter>Network</Filter>
@@ -1153,26 +1180,29 @@
     <ClCompile Include="Network\netrpc.cpp">
       <Filter>Network</Filter>
     </ClCompile>
-    <ClCompile Include="Network\netanims.cpp">
-      <Filter>Network</Filter>
+    <ClCompile Include="Animation\PedAnims.cpp">
+      <Filter>Animation</Filter>
     </ClCompile>
-    <ClCompile Include="Network\netpedstate.cpp">
-      <Filter>Network</Filter>
+    <ClCompile Include="Peds\PedSpecialActions.cpp">
+      <Filter>Peds</Filter>
     </ClCompile>
     <ClCompile Include="Network\netutil.cpp">
       <Filter>Network</Filter>
     </ClCompile>
-    <ClCompile Include="Network\netshots.cpp">
-      <Filter>Network</Filter>
+    <ClCompile Include="Weapons\PedShots.cpp">
+      <Filter>Weapons</Filter>
     </ClCompile>
-    <ClCompile Include="Network\objectmaterial.cpp">
-      <Filter>Network</Filter>
+    <ClCompile Include="Objects\ObjectMaterial.cpp">
+      <Filter>Objects</Filter>
     </ClCompile>
-    <ClCompile Include="Network\pedattachments.cpp">
-      <Filter>Network</Filter>
+    <ClCompile Include="Peds\PedAttachments.cpp">
+      <Filter>Peds</Filter>
     </ClCompile>
-    <ClCompile Include="Network\audiostream.cpp">
-      <Filter>Network</Filter>
+    <ClCompile Include="Peds\PedActors.cpp">
+      <Filter>Peds</Filter>
+    </ClCompile>
+    <ClCompile Include="Audio\AudioStream.cpp">
+      <Filter>Audio</Filter>
     </ClCompile>
     <ClCompile Include="Network\objectpool.cpp">
       <Filter>Network</Filter>
@@ -1198,77 +1228,80 @@
     <ClCompile Include="Network\vehiclepool.cpp">
       <Filter>Network</Filter>
     </ClCompile>
-    <ClCompile Include="Network\gui\chatbubble.cpp">
-      <Filter>Network\gui</Filter>
+    <ClCompile Include="GUI\chatbubble.cpp">
+      <Filter>GUI</Filter>
     </ClCompile>
-    <ClCompile Include="Network\gui\chatwindow.cpp">
-      <Filter>Network\gui</Filter>
+    <ClCompile Include="GUI\chatwindow.cpp">
+      <Filter>GUI</Filter>
     </ClCompile>
-    <ClCompile Include="Network\gui\cmdprocs.cpp">
-      <Filter>Network\gui</Filter>
+    <ClCompile Include="GUI\cmdprocs.cpp">
+      <Filter>GUI</Filter>
     </ClCompile>
-    <ClCompile Include="Network\gui\clientconfig.cpp">
-      <Filter>Network\gui</Filter>
+    <ClCompile Include="GUI\clientconfig.cpp">
+      <Filter>GUI</Filter>
     </ClCompile>
-    <ClCompile Include="Network\gui\cmdwindow.cpp">
-      <Filter>Network\gui</Filter>
+    <ClCompile Include="GUI\cmdwindow.cpp">
+      <Filter>GUI</Filter>
     </ClCompile>
-    <ClCompile Include="Network\gui\deathwindow.cpp">
-      <Filter>Network\gui</Filter>
+    <ClCompile Include="GUI\deathwindow.cpp">
+      <Filter>GUI</Filter>
     </ClCompile>
-    <ClCompile Include="Network\gui\dialog.cpp">
-      <Filter>Network\gui</Filter>
+    <ClCompile Include="GUI\dialog.cpp">
+      <Filter>GUI</Filter>
     </ClCompile>
-    <ClCompile Include="Network\gui\downloadwindow.cpp">
-      <Filter>Network\gui</Filter>
+    <ClCompile Include="GUI\downloadwindow.cpp">
+      <Filter>GUI</Filter>
     </ClCompile>
-    <ClCompile Include="Network\gui\fontrender.cpp">
-      <Filter>Network\gui</Filter>
+    <ClCompile Include="GUI\DXUT\fontrender.cpp">
+      <Filter>GUI\DXUT</Filter>
     </ClCompile>
-    <ClCompile Include="Network\gui\gui.cpp">
-      <Filter>Network\gui</Filter>
+    <ClCompile Include="GUI\gui.cpp">
+      <Filter>GUI</Filter>
     </ClCompile>
-    <ClCompile Include="Network\gui\dxutgui.cpp">
-      <Filter>Network\gui</Filter>
+    <ClCompile Include="GUI\DXUT\dxutgui.cpp">
+      <Filter>GUI\DXUT</Filter>
     </ClCompile>
-    <ClCompile Include="Network\gui\dxutime.cpp">
-      <Filter>Network\gui</Filter>
+    <ClCompile Include="GUI\DXUT\dxutime.cpp">
+      <Filter>GUI\DXUT</Filter>
     </ClCompile>
-    <ClCompile Include="Network\gui\guibase.cpp">
-      <Filter>Network\gui</Filter>
+    <ClCompile Include="GUI\DXUT\guibase.cpp">
+      <Filter>GUI\DXUT</Filter>
     </ClCompile>
-    <ClCompile Include="Network\gui\helpdialog.cpp">
-      <Filter>Network\gui</Filter>
+    <ClCompile Include="GUI\helpdialog.cpp">
+      <Filter>GUI</Filter>
     </ClCompile>
-    <ClCompile Include="Network\gui\label.cpp">
-      <Filter>Network\gui</Filter>
+    <ClCompile Include="GUI\label.cpp">
+      <Filter>GUI</Filter>
     </ClCompile>
-    <ClCompile Include="Network\gui\netstats.cpp">
-      <Filter>Network\gui</Filter>
+    <ClCompile Include="GUI\netstats.cpp">
+      <Filter>GUI</Filter>
     </ClCompile>
-    <ClCompile Include="Network\gui\objectmaterialtext.cpp">
-      <Filter>Network\gui</Filter>
+    <ClCompile Include="Objects\ObjectMaterialText.cpp">
+      <Filter>Objects</Filter>
     </ClCompile>
-    <ClCompile Include="Network\gui\playertags.cpp">
-      <Filter>Network\gui</Filter>
+    <ClCompile Include="Objects\ObjectScript.cpp">
+      <Filter>Objects</Filter>
     </ClCompile>
-    <ClCompile Include="Network\gui\scoreboard.cpp">
-      <Filter>Network\gui</Filter>
+    <ClCompile Include="GUI\playertags.cpp">
+      <Filter>GUI</Filter>
     </ClCompile>
-    <ClCompile Include="Network\gui\spawnscreen.cpp">
-      <Filter>Network\gui</Filter>
+    <ClCompile Include="GUI\scoreboard.cpp">
+      <Filter>GUI</Filter>
     </ClCompile>
-    <ClCompile Include="Network\gui\textdraw.cpp">
-      <Filter>Network\gui</Filter>
+    <ClCompile Include="GUI\spawnscreen.cpp">
+      <Filter>GUI</Filter>
     </ClCompile>
-    <ClCompile Include="Network\gui\model_preview.cpp">
-      <Filter>Network\gui</Filter>
+    <ClCompile Include="GUI\textdraw.cpp">
+      <Filter>GUI</Filter>
     </ClCompile>
-    <ClCompile Include="Network\gui\objectedit.cpp">
-      <Filter>Network\gui</Filter>
+    <ClCompile Include="GUI\model_preview.cpp">
+      <Filter>GUI</Filter>
     </ClCompile>
-    <ClCompile Include="Network\gui\textdrawselection.cpp">
-      <Filter>Network\gui</Filter>
+    <ClCompile Include="GUI\objectedit.cpp">
+      <Filter>GUI</Filter>
+    </ClCompile>
+    <ClCompile Include="GUI\textdrawselection.cpp">
+      <Filter>GUI</Filter>
     </ClCompile>
     <ClCompile Include="stdafx.cpp" />
   </ItemGroup>
@@ -1499,6 +1532,9 @@
       <Filter>Buildings</Filter>
     </ClInclude>
     <ClInclude Include="Buildings\IplStore.h">
+      <Filter>Buildings</Filter>
+    </ClInclude>
+    <ClInclude Include="Buildings\RemovedBuildings.h">
       <Filter>Buildings</Filter>
     </ClInclude>
     <ClInclude Include="Clothes\clothes.h">
@@ -1739,6 +1775,9 @@
     <ClInclude Include="Core\zones.h">
       <Filter>Core</Filter>
     </ClInclude>
+    <ClInclude Include="Core\ScriptCamera.h">
+      <Filter>Core</Filter>
+    </ClInclude>
     <ClInclude Include="Effects\fx.h">
       <Filter>Effects</Filter>
     </ClInclude>
@@ -1874,6 +1913,9 @@
     <ClInclude Include="ModelInfo\WeaponModelInfo.h">
       <Filter>ModelInfo</Filter>
     </ClInclude>
+    <ClInclude Include="ModelInfo\ModelUtil.h">
+      <Filter>ModelInfo</Filter>
+    </ClInclude>
     <ClInclude Include="Objects\BreakObject.h">
       <Filter>Objects</Filter>
     </ClInclude>
@@ -1991,6 +2033,9 @@
       <Filter>Peds</Filter>
     </ClInclude>
     <ClInclude Include="Peds\population.h">
+      <Filter>Peds</Filter>
+    </ClInclude>
+    <ClInclude Include="Peds\PlayerSlots.h">
       <Filter>Peds</Filter>
     </ClInclude>
     <ClInclude Include="Pipes\CarFXRenderer.h">
@@ -2114,6 +2159,9 @@
       <Filter>Renderer</Filter>
     </ClInclude>
     <ClInclude Include="Renderer\zonecull.h">
+      <Filter>Renderer</Filter>
+    </ClInclude>
+    <ClInclude Include="Renderer\StreamingUtil.h">
       <Filter>Renderer</Filter>
     </ClInclude>
     <ClInclude Include="RwStuff\ClumpLoad.h">
@@ -2254,6 +2302,9 @@
     <ClInclude Include="Text\text.h">
       <Filter>Text</Filter>
     </ClInclude>
+    <ClInclude Include="Text\GameText.h">
+      <Filter>Text</Filter>
+    </ClInclude>
     <ClInclude Include="Vehicles\Automobile.h">
       <Filter>Vehicles</Filter>
     </ClInclude>
@@ -2344,77 +2395,77 @@
     <ClInclude Include="win\osw.h">
       <Filter>win</Filter>
     </ClInclude>
-    <ClInclude Include="Network\gui\chatbubble.h">
-      <Filter>Network\gui</Filter>
+    <ClInclude Include="GUI\chatbubble.h">
+      <Filter>GUI</Filter>
     </ClInclude>
-    <ClInclude Include="Network\gui\chatwindow.h">
-      <Filter>Network\gui</Filter>
+    <ClInclude Include="GUI\chatwindow.h">
+      <Filter>GUI</Filter>
     </ClInclude>
-    <ClInclude Include="Network\gui\cmdprocs.h">
-      <Filter>Network\gui</Filter>
+    <ClInclude Include="GUI\cmdprocs.h">
+      <Filter>GUI</Filter>
     </ClInclude>
-    <ClInclude Include="Network\gui\clientconfig.h">
-      <Filter>Network\gui</Filter>
+    <ClInclude Include="GUI\clientconfig.h">
+      <Filter>GUI</Filter>
     </ClInclude>
-    <ClInclude Include="Network\gui\cmdwindow.h">
-      <Filter>Network\gui</Filter>
+    <ClInclude Include="GUI\cmdwindow.h">
+      <Filter>GUI</Filter>
     </ClInclude>
-    <ClInclude Include="Network\gui\deathwindow.h">
-      <Filter>Network\gui</Filter>
+    <ClInclude Include="GUI\deathwindow.h">
+      <Filter>GUI</Filter>
     </ClInclude>
-    <ClInclude Include="Network\gui\dialog.h">
-      <Filter>Network\gui</Filter>
+    <ClInclude Include="GUI\dialog.h">
+      <Filter>GUI</Filter>
     </ClInclude>
-    <ClInclude Include="Network\gui\downloadwindow.h">
-      <Filter>Network\gui</Filter>
+    <ClInclude Include="GUI\downloadwindow.h">
+      <Filter>GUI</Filter>
     </ClInclude>
-    <ClInclude Include="Network\gui\fontrender.h">
-      <Filter>Network\gui</Filter>
+    <ClInclude Include="GUI\DXUT\fontrender.h">
+      <Filter>GUI\DXUT</Filter>
     </ClInclude>
-    <ClInclude Include="Network\gui\gui.h">
-      <Filter>Network\gui</Filter>
+    <ClInclude Include="GUI\gui.h">
+      <Filter>GUI</Filter>
     </ClInclude>
-    <ClInclude Include="Network\gui\dxutgui.h">
-      <Filter>Network\gui</Filter>
+    <ClInclude Include="GUI\DXUT\dxutgui.h">
+      <Filter>GUI\DXUT</Filter>
     </ClInclude>
-    <ClInclude Include="Network\gui\guibase.h">
-      <Filter>Network\gui</Filter>
+    <ClInclude Include="GUI\DXUT\guibase.h">
+      <Filter>GUI\DXUT</Filter>
     </ClInclude>
-    <ClInclude Include="Network\gui\helpdialog.h">
-      <Filter>Network\gui</Filter>
+    <ClInclude Include="GUI\helpdialog.h">
+      <Filter>GUI</Filter>
     </ClInclude>
-    <ClInclude Include="Network\gui\label.h">
-      <Filter>Network\gui</Filter>
+    <ClInclude Include="GUI\label.h">
+      <Filter>GUI</Filter>
     </ClInclude>
-    <ClInclude Include="Network\gui\netapi.h">
-      <Filter>Network\gui</Filter>
+    <ClInclude Include="GUI\netapi.h">
+      <Filter>GUI</Filter>
     </ClInclude>
-    <ClInclude Include="Network\gui\netstats.h">
-      <Filter>Network\gui</Filter>
+    <ClInclude Include="GUI\netstats.h">
+      <Filter>GUI</Filter>
     </ClInclude>
-    <ClInclude Include="Network\gui\objectmaterialtext.h">
-      <Filter>Network\gui</Filter>
+    <ClInclude Include="Objects\ObjectMaterialText.h">
+      <Filter>Objects</Filter>
     </ClInclude>
-    <ClInclude Include="Network\gui\playertags.h">
-      <Filter>Network\gui</Filter>
+    <ClInclude Include="GUI\playertags.h">
+      <Filter>GUI</Filter>
     </ClInclude>
-    <ClInclude Include="Network\gui\scoreboard.h">
-      <Filter>Network\gui</Filter>
+    <ClInclude Include="GUI\scoreboard.h">
+      <Filter>GUI</Filter>
     </ClInclude>
-    <ClInclude Include="Network\gui\spawnscreen.h">
-      <Filter>Network\gui</Filter>
+    <ClInclude Include="GUI\spawnscreen.h">
+      <Filter>GUI</Filter>
     </ClInclude>
-    <ClInclude Include="Network\gui\textdraw.h">
-      <Filter>Network\gui</Filter>
+    <ClInclude Include="GUI\textdraw.h">
+      <Filter>GUI</Filter>
     </ClInclude>
-    <ClInclude Include="Network\gui\model_preview.h">
-      <Filter>Network\gui</Filter>
+    <ClInclude Include="GUI\model_preview.h">
+      <Filter>GUI</Filter>
     </ClInclude>
-    <ClInclude Include="Network\gui\objectedit.h">
-      <Filter>Network\gui</Filter>
+    <ClInclude Include="GUI\objectedit.h">
+      <Filter>GUI</Filter>
     </ClInclude>
-    <ClInclude Include="Network\gui\textdrawselection.h">
-      <Filter>Network\gui</Filter>
+    <ClInclude Include="GUI\textdrawselection.h">
+      <Filter>GUI</Filter>
     </ClInclude>
     <ClInclude Include="win\protCheck.h">
       <Filter>win</Filter>
@@ -2431,8 +2482,8 @@
     <ClInclude Include="Scripts\Objects\Blackjack.h">
       <Filter>Scripts\Objects</Filter>
     </ClInclude>
-    <ClInclude Include="Network\netcheckpoints.h">
-      <Filter>Network</Filter>
+    <ClInclude Include="Scripts\Checkpoints.h">
+      <Filter>Scripts</Filter>
     </ClInclude>
     <ClInclude Include="Network\actorpool.h">
       <Filter>Network</Filter>
@@ -2440,8 +2491,8 @@
     <ClInclude Include="Network\gangzonepool.h">
       <Filter>Network</Filter>
     </ClInclude>
-    <ClInclude Include="Network\guiinterface.h">
-      <Filter>Network</Filter>
+    <ClInclude Include="GUI\guiinterface.h">
+      <Filter>GUI</Filter>
     </ClInclude>
     <ClInclude Include="Network\labelpool.h">
       <Filter>Network</Filter>
@@ -2461,26 +2512,26 @@
     <ClInclude Include="Network\netrpc.h">
       <Filter>Network</Filter>
     </ClInclude>
-    <ClInclude Include="Network\netanims.h">
-      <Filter>Network</Filter>
+    <ClInclude Include="Animation\PedAnims.h">
+      <Filter>Animation</Filter>
     </ClInclude>
-    <ClInclude Include="Network\netpedstate.h">
-      <Filter>Network</Filter>
+    <ClInclude Include="Peds\PedSpecialActions.h">
+      <Filter>Peds</Filter>
     </ClInclude>
     <ClInclude Include="Network\netutil.h">
       <Filter>Network</Filter>
     </ClInclude>
-    <ClInclude Include="Network\netshots.h">
-      <Filter>Network</Filter>
+    <ClInclude Include="Weapons\PedShots.h">
+      <Filter>Weapons</Filter>
     </ClInclude>
-    <ClInclude Include="Network\objectmaterial.h">
-      <Filter>Network</Filter>
+    <ClInclude Include="Objects\ObjectMaterial.h">
+      <Filter>Objects</Filter>
     </ClInclude>
-    <ClInclude Include="Network\pedattachments.h">
-      <Filter>Network</Filter>
+    <ClInclude Include="Peds\PedAttachments.h">
+      <Filter>Peds</Filter>
     </ClInclude>
-    <ClInclude Include="Network\audiostream.h">
-      <Filter>Network</Filter>
+    <ClInclude Include="Audio\AudioStream.h">
+      <Filter>Audio</Filter>
     </ClInclude>
     <ClInclude Include="Network\objectpool.h">
       <Filter>Network</Filter>

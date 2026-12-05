@@ -1,9 +1,11 @@
 #include "objectpool.h"
+#include "nethooks.h"
 #include "vehiclepool.h"
 #include "playerpool.h"
 #include "localplayer.h"
 #include "netutil.h"
-#include "objectmaterial.h"
+#include "../ModelInfo/ModelUtil.h"
+#include "../Objects/ObjectMaterial.h"
 #include "../Core/World.h"
 #include "../Core/Pools.h"
 #include "../Core/Timer.h"
@@ -13,27 +15,6 @@
 
 // MoveObject rotation is only used when all three components are above this
 #define OBJECT_MOTION_ROTATION_SENTINEL (-999.0f)
-
-// as sa-mp's CEntity::ApplyMatrix
-static void ApplyMatrix(CObject *pObject, const CMatrix &mat)
-{
-    CWorld::Remove(pObject);
-    pObject->SetMatrix(mat);
-    pObject->UpdateRwMatrix();
-    pObject->UpdateRwFrame();
-    CWorld::Add(pObject);
-}
-
-static void PlaceObject(CObject *pObject, const CVector &vecPos, const CVector &vecRot)
-{
-    // as COMMAND_SET_OBJECT_COORDINATES / COMMAND_SET_OBJECT_ROTATION, rotation in degrees
-    CWorld::Remove(pObject);
-    pObject->SetPosition(vecPos);
-    pObject->SetOrientation(DEGTORAD(vecRot.x), DEGTORAD(vecRot.y), DEGTORAD(vecRot.z));
-    pObject->UpdateRwMatrix();
-    pObject->UpdateRwFrame();
-    CWorld::Add(pObject);
-}
 
 CNetObjectPool::CNetObjectPool()
 {
@@ -71,29 +52,12 @@ bool CNetObjectPool::New(WORD wObjectID, int iModel, CVector vecPos, CVector vec
     // sa-mp creates a question mark (18631) for models without model info
     if (iModel < 0 || iModel >= 20000 || !CModelInfo::GetModelInfo(iModel))
         iModel = 18631;
-    if (!NetLoadModel(iModel))
+    if (!LoadModel(iModel))
         return false;
 
-    // COMMAND_CREATE_OBJECT
-    CBaseModelInfo *pModel = CModelInfo::GetModelInfo(iModel);
-    pModel->SetAlpha(255);
-    // as sa-mp, a non zero draw distance becomes the object model's lod distance
-    uint8 modelType = pModel->GetModelType();
-    if (fDrawDistance != 0.0f && (modelType == MI_TYPE_ATOMIC || modelType == MI_TYPE_TIME || modelType == MI_TYPE_LOD))
-        pModel->SetLodDistance(fDrawDistance);
-    CObject *pObject = CObject::Create(iModel, false);
+    CObject *pObject = CObject::CreateScriptObject(iModel, vecPos, vecRot, fDrawDistance);
     if (!pObject)
         return false;
-    pObject->ObjectCreatedBy = MISSION_OBJECT;
-    pObject->SetPosition(vecPos);
-    pObject->SetOrientation(DEGTORAD(vecRot.x), DEGTORAD(vecRot.y), DEGTORAD(vecRot.z));
-    pObject->UpdateRwMatrix();
-    pObject->UpdateRwFrame();
-    // sa-mp's SetBackendHighFlag, bit 31 of the entity flags
-    pObject->m_nFlags.bTunnelTransition = true;
-    if (pModel->AsLodAtomicModelInfoPtr())
-        pObject->SetupBigBuilding();
-    CWorld::Add(pObject);
 
     NetObject *pNet = &m_Objects[wObjectID];
     memset(pNet, 0, sizeof(NetObject));
@@ -116,17 +80,10 @@ bool CNetObjectPool::Delete(WORD wObjectID)
 
     NetObject *pNet = &m_Objects[wObjectID];
     for (int i = 0; i < MAX_OBJECT_MATERIALS; i++)
-        NetObjectMaterialRelease(pNet, &pNet->Materials[i]);
+        ObjectMaterialRelease(pNet, &pNet->Materials[i]);
     CObject *pObject = pNet->pObject;
     if (pObject)
-    {
-        // COMMAND_DELETE_OBJECT
-        if (pObject->m_pAttachToEntity)
-            pObject->DettachEntityFromEntity(0.0f, 0.0f, 0.0f, false);
-        CWorld::Remove(pObject);
-        CWorld::RemoveReferencesToDeletedObject(pObject);
-        delete pObject;
-    }
+        CObject::DestroyScriptObject(pObject);
     for (int i = 0; i < MAX_OBJECT_MATERIALS; i++)
         delete[] pNet->Materials[i].szText;
     memset(pNet, 0, sizeof(NetObject));
@@ -161,28 +118,15 @@ void CNetObjectPool::SetRotation(WORD wObjectID, CVector vecRot)
     if (!pNet || !pNet->pObject)
         return;
     pNet->vecTargetRot = vecRot;
-    PlaceObject(pNet->pObject, pNet->pObject->GetPosition(), vecRot);
+    pNet->pObject->PlaceAt(pNet->pObject->GetPosition(), vecRot);
 }
 
 // as sa-mp's CObject::Stop
 static void StopMotion(NetObject *pNet)
 {
     if (CObject *pObject = pNet->pObject)
-    {
-        pObject->m_vecMoveSpeed = CVector(0.0f, 0.0f, 0.0f);
-        pObject->m_vecTurnSpeed = CVector(0.0f, 0.0f, 0.0f);
-    }
+        pObject->StopMoving();
     pNet->bIsMoving = false;
-}
-
-// sa-mp's CEntity::GetEulerInverted, degrees
-static void GetEulerInverted(const CMatrix &matrix, float *x, float *y, float *z)
-{
-    CMatrix mat(matrix);
-    mat.ConvertToEulerAngles(*x, *y, *z, 0x15);
-    *x = (float)((double)*x * 57.2957763671875 * -1.0);
-    *y = (float)((double)*y * 57.2957763671875 * -1.0);
-    *z = (float)((double)*z * 57.2957763671875 * -1.0);
 }
 
 static float NormalizeAngle(float fAngle)
@@ -219,7 +163,7 @@ void CNetObjectPool::MoveObject(WORD wObjectID, CVector vecTarget, float fSpeed,
         mat.GetTranslate() = pNet->vecTarget;
         if (pNet->bRotationEnabled)
             NetMatrixFromQuat(&pNet->quatTarget, &mat);
-        ApplyMatrix(pObject, mat);
+        pObject->ApplyScriptMatrix(mat);
     }
 
     pNet->dwMoveStartTick = NetGetTickCount();
@@ -232,7 +176,7 @@ void CNetObjectPool::MoveObject(WORD wObjectID, CVector vecTarget, float fSpeed,
         pNet->bRotationEnabled = true;
         pNet->vecTargetRot = vecTargetRot;
         float fX, fY, fZ;
-        GetEulerInverted(pObject->GetMatrix(), &fX, &fY, &fZ);
+        pObject->GetEulerInverted(&fX, &fY, &fZ);
         pNet->vecTargetEuler.x = NormalizeAngle(vecTargetRot.y);
         pNet->vecTargetEuler.y = NormalizeAngle(vecTargetRot.x);
         pNet->vecTargetEuler.z = NormalizeAngle(vecTargetRot.z);
@@ -297,7 +241,7 @@ void CNetObjectPool::SetMaterial(WORD wObjectID, BYTE byteIndex, int iModel, con
     if (iModel > 0 && (iModel >= 20000 || !CModelInfo::GetModelInfo(iModel)))
         return;
     NetObjectMaterial *pMat = &pNet->Materials[byteIndex];
-    NetObjectMaterialRelease(pNet, pMat);
+    ObjectMaterialRelease(pNet, pMat);
     delete[] pMat->szText;
     pMat->szText = nullptr;
     pMat->byteType = 1;
@@ -310,7 +254,7 @@ void CNetObjectPool::SetMaterial(WORD wObjectID, BYTE byteIndex, int iModel, con
     strncpy(pMat->szTxd, szTxd ? szTxd : "", sizeof(pMat->szTxd) - 1);
     strncpy(pMat->szTexture, szTexture ? szTexture : "", sizeof(pMat->szTexture) - 1);
     pMat->dwColor = dwColor;
-    NetObjectMaterialApply(pNet, pMat);
+    ObjectMaterialApply(pNet, pMat);
 }
 
 void CNetObjectPool::SetMaterialText(WORD wObjectID, BYTE byteIndex, BYTE byteMaterialSize, const char *szFont, BYTE byteFontSize, BYTE byteBold, DWORD dwFontColor, DWORD dwBackgroundColor, BYTE byteAlignment, const char *szText)
@@ -319,7 +263,7 @@ void CNetObjectPool::SetMaterialText(WORD wObjectID, BYTE byteIndex, BYTE byteMa
     if (!pNet || byteIndex >= MAX_OBJECT_MATERIALS)
         return;
     NetObjectMaterial *pMat = &pNet->Materials[byteIndex];
-    NetObjectMaterialRelease(pNet, pMat);
+    ObjectMaterialRelease(pNet, pMat);
     delete[] pMat->szText;
     size_t len = szText ? strlen(szText) : 0;
     pMat->szText = new char[len + 1];
@@ -332,7 +276,7 @@ void CNetObjectPool::SetMaterialText(WORD wObjectID, BYTE byteIndex, BYTE byteMa
     pMat->dwFontColor = dwFontColor;
     pMat->dwBackgroundColor = dwBackgroundColor;
     pMat->byteAlignment = byteAlignment;
-    NetObjectMaterialApply(pNet, pMat);
+    ObjectMaterialApply(pNet, pMat);
 }
 
 void CNetObjectPool::SetNoCameraCol(WORD wObjectID)
@@ -341,10 +285,7 @@ void CNetObjectPool::SetNoCameraCol(WORD wObjectID)
     if (!pNet || !pNet->pObject)
         return;
     pNet->bNoCameraCol = true;
-    // the camera's collision tests skip objects whose info says CAMERA_DISALLOW_COLLISION
-    pNet->ObjectInfo = *pNet->pObject->m_pObjectInfo;
-    pNet->ObjectInfo.m_CamAvoidThis = CAMERA_DISALLOW_COLLISION;
-    pNet->pObject->m_pObjectInfo = &pNet->ObjectInfo;
+    pNet->pObject->SetNoCameraCollision(&pNet->ObjectInfo);
 }
 
 void CNetObjectPool::ProcessAttachment(NetObject *pNetObject)
@@ -357,20 +298,7 @@ void CNetObjectPool::ProcessAttachment(NetObject *pNetObject)
         // AttachObjectToObject without SyncRotation: the object keeps its own world rotation while it follows the
         // parent, so the attach rotation is redone against the parent every frame
         if (!pNetObject->bSyncRotation && pNetObject->wAttachedObjectID != INVALID_OBJECT_ID)
-        {
-            CMatrix world;
-            world.ResetOrientation();
-            world.Rotate(DEGTORAD(pNetObject->vecAttachRot.x), DEGTORAD(pNetObject->vecAttachRot.y),
-                         DEGTORAD(pNetObject->vecAttachRot.z));
-            CMatrix parent(pObject->m_pAttachToEntity->GetMatrix());
-            parent.SetTranslateOnly(0.0f, 0.0f, 0.0f);
-            CMatrix rel = Invert(parent) * world;
-            RwMatrix rwRel;
-            rel.UpdateRwMatrix(&rwRel);
-            RtQuatConvertFromMatrix(&pObject->m_AttachQuat, &rwRel);
-            // an identity quat falls back to the tilt, which must then be none
-            pObject->m_vecAttachTiltOffset = CVector(0.0f, 0.0f, 0.0f);
-        }
+            pObject->UpdateAttachRotation(pNetObject->vecAttachRot);
         return;
     }
 
@@ -382,9 +310,7 @@ void CNetObjectPool::ProcessAttachment(NetObject *pNetObject)
     if (!pParent)
         return;
 
-    // COMMAND_ATTACH_OBJECT_TO_CAR
-    CVector vecRot(DEGTORAD(pNetObject->vecAttachRot.x), DEGTORAD(pNetObject->vecAttachRot.y), DEGTORAD(pNetObject->vecAttachRot.z));
-    pObject->AttachEntityToEntity(pParent, pNetObject->vecAttachOffset, vecRot);
+    pObject->AttachToEntityDeg(pParent, pNetObject->vecAttachOffset, pNetObject->vecAttachRot);
 }
 
 // the motion half of sa-mp's CObject::Process: steps from the current position, as a move speed the game
@@ -409,7 +335,7 @@ void CNetObjectPool::ProcessMovement(NetObject *pNetObject, float fElapsed)
         mat.GetTranslate() = pNetObject->vecTarget;
         if (pNetObject->bRotationEnabled)
             NetMatrixFromQuat(&pNetObject->quatTarget, &mat);
-        ApplyMatrix(pObject, mat);
+        pObject->ApplyScriptMatrix(mat);
         StopMotion(pNetObject);
         return;
     }
@@ -434,7 +360,7 @@ void CNetObjectPool::ProcessMovement(NetObject *pNetObject, float fElapsed)
     if (pNetObject->bRotationEnabled)
     {
         float fX, fY, fZ;
-        GetEulerInverted(pObject->GetMatrix(), &fX, &fY, &fZ);
+        pObject->GetEulerInverted(&fX, &fY, &fZ);
         float fDesired = pNetObject->vecTargetEuler.z - (fRemaining / pNetObject->fMoveDistance) * pNetObject->vecEulerDelta.z;
         float fTurn = GetAngleDifference(fZ, fDesired) * 0.01f;
         if (fTurn > 0.001f)
@@ -447,7 +373,7 @@ void CNetObjectPool::ProcessMovement(NetObject *pNetObject, float fElapsed)
         NetQuatNormalise(&quat);
         NetMatrixFromQuat(&quat, &mat);
     }
-    ApplyMatrix(pObject, mat);
+    pObject->ApplyScriptMatrix(mat);
 }
 
 // as sa-mp's CObjectPool::Process and CObject::Process
@@ -470,4 +396,10 @@ void CNetObjectPool::Process()
             ProcessMovement(pNet, fElapsed);
     }
     m_dwLastProcessTick = dwNow;
+}
+
+CObject *NetHook_GetObjectByID(unsigned short wObjectID)
+{
+    CNetObjectPool *pObjectPool = pNetGame ? pNetGame->GetObjectPool() : nullptr;
+    return pObjectPool ? pObjectPool->GetAt(wObjectID) : nullptr;
 }

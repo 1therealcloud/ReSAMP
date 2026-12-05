@@ -28,7 +28,7 @@
 #include "../Renderer/weather.h"
 
 #include "../Renderer/2DEffect.h"
-#include "../Network/gui/gui.h"
+#include "../GUI/gui.h"
 #include "../Renderer/birds.h"
 #include "../Pipes/CarFXRenderer.h"
 #include "../Renderer/clouds.h"
@@ -89,7 +89,7 @@ class CWorldPeds { public: };
 #include "../win/protCheck.h"
 #include "../Renderer/StencilShadows.h"
 #include "../Network/netgame.h" // sa-mp
-#include "../Network/objectmaterial.h" // sa-mp
+#include "../Objects/ObjectMaterial.h" // sa-mp
 
 // RenderScene's black borders around the sniper's and the rocket launcher's first-person scopes, in 640x448 units from
 // the screen's centre: the clear area's half width, the sniper's half height, and the rocket's top and bottom
@@ -826,7 +826,7 @@ void Idle(void *param)
 
         // samp: textdraw model previews render to texture before the main camera update
         GuiPreRender();
-        NetObjectMaterialsPreRender();
+        ObjectMaterialsPreRender();
 
         if (CWeather::LightningFlash)
         {

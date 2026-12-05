@@ -246,6 +246,21 @@ public:
                                                   bool &bDoPreCheckAtHalfSpeed);
     virtual void SetIsStatic(bool bIsStatic);
     virtual void Teleport(CVector NewCoors, Bool8 bClearOrientation);
+
+    // sa-mp's CObject wrappers (ObjectScript.cpp)
+    static CObject *CreateScriptObject(int iModel, const CVector &vecPos, const CVector &vecRot, float fDrawDistance);
+    static void DestroyScriptObject(CObject *pObject);
+    // as sa-mp's CEntity::ApplyMatrix
+    void ApplyScriptMatrix(const CMatrix &mat);
+    // as COMMAND_SET_OBJECT_COORDINATES / COMMAND_SET_OBJECT_ROTATION, rotation in degrees
+    void PlaceAt(const CVector &vecPos, const CVector &vecRot);
+    // as sa-mp's CObject::Stop
+    void StopMoving();
+    void SetNoCameraCollision(CObjectInfo *pInfo);
+    void UpdateAttachRotation(const CVector &vecAttachRot);
+    void AttachToEntityDeg(CEntity *pParent, const CVector &vecOffset, const CVector &vecRotDeg);
+    // sa-mp's CEntity::GetEulerInverted, degrees
+    void GetEulerInverted(float *x, float *y, float *z);
 };
 
 // the object pool's slot, 0x19c bytes: CObject plus the removed CCutsceneObject's members, kept for the pool's stride
