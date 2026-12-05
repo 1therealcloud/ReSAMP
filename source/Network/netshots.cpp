@@ -2,7 +2,7 @@
 #include "netshots.h"
 #include "nethooks.h"
 #include "netgame.h"
-#include "netutil.h"
+#include "../Peds/PlayerSlots.h"
 #include "localplayer.h"
 #include "remoteplayer.h"
 #include "playerpool.h"
@@ -87,9 +87,9 @@ void NetPedFireWeapon(CPed *pPed, const NetShotData *pData)
         return;
     // remote peds fire with their synced camera, aim and skills
     CRemotePlayer *pRemote = nullptr;
-    if (pPed != NetGetLocalPed())
+    if (pPed != GetLocalPed())
     {
-        pRemote = pNetGame->GetPlayerPool()->FindRemotePlayerFromGameSlot(NetFindGameSlot(pPed));
+        pRemote = pNetGame->GetPlayerPool()->FindRemotePlayerFromGameSlot(FindPlayerSlot(pPed));
         if (pRemote && pRemote->IsControlStateApplied())
             pRemote = nullptr;
         if (pRemote)
@@ -117,7 +117,7 @@ bool NetHook_WeaponFire(CEntity *pShooter)
     if (!NetShotHooksInstalled())
         return false;
     // only the local player's own shots go through, remote ones come from bullet sync
-    CPlayerPed *pLocal = NetGetLocalPed();
+    CPlayerPed *pLocal = GetLocalPed();
     if (pShooter && pShooter == (CEntity *)pLocal)
     {
         ForceCollision();
@@ -129,7 +129,7 @@ bool NetHook_WeaponFire(CEntity *pShooter)
 
 void NetHook_ShotLineBegin(const CVector &vecOrigin, CVector &vecTarget)
 {
-    if (!NetShotHooksInstalled() || s_iShotCompMode == 2 || !s_pFiringPed || s_pFiringPed == NetGetLocalPed())
+    if (!NetShotHooksInstalled() || s_iShotCompMode == 2 || !s_pFiringPed || s_pFiringPed == GetLocalPed())
         return;
     if (!s_pFiringData || !s_pFiringData->pEntity)
         return;
@@ -144,7 +144,7 @@ void NetHook_ShotLineBegin(const CVector &vecOrigin, CVector &vecTarget)
 static void RecordBulletHit(const CVector &vecOrigin, CColPoint &colPoint, CEntity *pHit)
 {
     CLocalPlayer *pLocal = pNetGame->GetPlayerPool()->GetLocalPlayer();
-    CPlayerPed *pPed = NetGetLocalPed();
+    CPlayerPed *pPed = GetLocalPed();
     if (!pLocal || !pPed)
         return;
     CVector vecTarget = colPoint.GetPosition();
@@ -163,7 +163,7 @@ bool NetHook_ShotLineEnd(const CVector &vecOrigin, CColPoint &colPoint, CEntity 
 {
     if (!NetShotHooksInstalled() || !s_pFiringPed)
         return false;
-    CPlayerPed *pLocal = NetGetLocalPed();
+    CPlayerPed *pLocal = GetLocalPed();
     if (s_pFiringPed == pLocal)
     {
         RecordBulletHit(vecOrigin, colPoint, pHit);

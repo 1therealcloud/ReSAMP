@@ -1,5 +1,5 @@
 #include "audiostream.h"
-#include "netutil.h"
+#include "../Peds/PlayerSlots.h"
 #include "../GUI/guiinterface.h"
 #include "../GUI/clientconfig.h"
 #include "../Audio/AudioEngine.h"
@@ -127,7 +127,7 @@ void NetAudioStreamProcess()
     float fDistance = 0.0f;
     if (s_bUsePos)
     {
-        CPlayerPed *pPed = NetGetLocalPed();
+        CPlayerPed *pPed = GetLocalPed();
         fDistance = pPed ? (pPed->GetPosition() - s_vecPos).Magnitude() : s_fRadius;
     }
     s_fDistance = fDistance;

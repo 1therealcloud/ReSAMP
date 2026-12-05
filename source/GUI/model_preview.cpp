@@ -1,5 +1,5 @@
 #include "model_preview.h"
-#include "../Network/netutil.h"
+#include "../Peds/PlayerSlots.h"
 #include "../Core/World.h"
 #include "../Core/Renderer.h"
 #include "../Control/carctrl.h"
@@ -270,12 +270,12 @@ RwTexture *CModelPreview::RenderPed(int model, DWORD background, const CVector *
     // a remote player using the slot would be clobbered
     CPlayerPed *ped = CWorld::Players[PREVIEW_PED_SLOT].pPed
                           ? nullptr
-                          : NetCreatePlayerPed(PREVIEW_PED_SLOT, 0, CVector(0.0f, 0.0f, 0.0f), 0.0f);
+                          : CreatePlayerPedInSlot(PREVIEW_PED_SLOT, 0, CVector(0.0f, 0.0f, 0.0f), 0.0f);
     if (!raster || !result || !ped)
         return nullptr;
     // 0x42489999, the float below 50.15
     EntityTeleport(ped, 0.0f, zoom * g_previewPedDistanceScale, model != 162 ? 50.05f : 50.149997711181640625f);
-    NetSetPedModel(ped, model);
+    ped->SetSkin(model);
     EntitySetCollisionOff(ped);
     EntityRotate(ped, rotation);
     RwCameraSetRaster(camera, raster);
@@ -295,7 +295,7 @@ RwTexture *CModelPreview::RenderPed(int model, DWORD background, const CVector *
     if (Scene.world)
         RpWorldRemoveLight(Scene.world, light);
     EntityRemove(ped);
-    NetDestroyPlayerPed(PREVIEW_PED_SLOT);
+    DestroyPlayerPedInSlot(PREVIEW_PED_SLOT);
     if (CModelInfo::GetModelInfo(model)->GetNumRefs() == 0)
         ReleaseModel(model);
     return result;

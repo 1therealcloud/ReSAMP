@@ -1,7 +1,7 @@
 #include "netanims.h"
 #include "netpedstate.h"
 #include "nethooks.h"
-#include "netutil.h"
+#include "../Peds/PlayerSlots.h"
 #include "../Core/KeyGen.h"
 #include "../Animation/AnimBlendHierarchy.h"
 #include "../Peds/PlayerPed.h"
@@ -1860,7 +1860,7 @@ static bool s_bKeysReady;
 
 void NetHook_PedAnimationQueued(RpClump *pClump, int iGroup, int iAnim, float fDelta)
 {
-    CPlayerPed *pLocal = NetGetLocalPed();
+    CPlayerPed *pLocal = GetLocalPed();
     if (!pLocal || !pClump || (RpClump *)pLocal->GetRwObject() != pClump)
         return;
     // the plain idle (ped group, anim 160) is not queued
@@ -1912,7 +1912,7 @@ DWORD NetGetPackedAnimation(CPed *pPed)
     while (pTask && pTask->GetTaskType() != CTaskTypes::TASK_SIMPLE_NAMED_ANIM)
         pTask = pTask->GetSubTask();
     if (!pTask)
-        return pPed == NetGetLocalPed() ? PackQueuedAnimation() : 0;
+        return pPed == GetLocalPed() ? PackQueuedAnimation() : 0;
     CTaskSimpleRunNamedAnim *pAnim = (CTaskSimpleRunNamedAnim *)pTask;
     WORD wIndex = NetFindAnimation(pAnim->GetAnimGroupName(), pAnim->GetAnimName());
     BYTE byteSpeed = (BYTE)(int)pAnim->GetRawBlendDelta();

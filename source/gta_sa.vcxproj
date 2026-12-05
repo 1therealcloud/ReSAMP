@@ -185,6 +185,7 @@
     <ClCompile Include="Audio\audiozones.cpp" />
     <ClCompile Include="Buildings\Building.cpp" />
     <ClCompile Include="Buildings\IplStore.cpp" />
+    <ClCompile Include="Buildings\RemovedBuildings.cpp" />
     <ClCompile Include="Clothes\clothes.cpp" />
     <ClCompile Include="Clothes\ClothesBuilder.cpp" />
     <ClCompile Include="Collision\ColAccel.cpp" />
@@ -259,6 +260,7 @@
     <ClCompile Include="Core\user.cpp" />
     <ClCompile Include="Core\World.cpp" />
     <ClCompile Include="Core\zones.cpp" />
+    <ClCompile Include="Core\ScriptCamera.cpp" />
     <ClCompile Include="Effects\fx.cpp" />
     <ClCompile Include="Effects\fxEmitter.cpp" />
     <ClCompile Include="Effects\fxInfo.cpp" />
@@ -307,6 +309,7 @@
     <ClCompile Include="ModelInfo\PedModelInfo.cpp" />
     <ClCompile Include="ModelInfo\VehicleModelInfo.cpp" />
     <ClCompile Include="ModelInfo\WeaponModelInfo.cpp" />
+    <ClCompile Include="ModelInfo\ModelUtil.cpp" />
     <ClCompile Include="Objects\BreakObject.cpp" />
     <ClCompile Include="Scripts\Brains.cpp" />
     <ClCompile Include="Scripts\ScriptDraw.cpp" />
@@ -354,6 +357,8 @@
     <ClCompile Include="Peds\PlayerPed.cpp" />
     <ClCompile Include="Peds\PopCycle.cpp" />
     <ClCompile Include="Peds\Population.cpp" />
+    <ClCompile Include="Peds\PlayerSlots.cpp" />
+    <ClCompile Include="Peds\PedActions.cpp" />
     <ClCompile Include="Pipes\CarFXRenderer.cpp" />
     <ClCompile Include="Pipes\CustomBuildingRenderer.cpp" />
     <ClCompile Include="Pipes\Mbr\CustomBuildingDNPipeline.cpp" />
@@ -395,6 +400,7 @@
     <ClCompile Include="Renderer\windmodifiers.cpp" />
     <ClCompile Include="Renderer\worldscan.cpp" />
     <ClCompile Include="Renderer\zonecull.cpp" />
+    <ClCompile Include="Renderer\StreamingUtil.cpp" />
     <ClCompile Include="RwStuff\ClumpLoad.cpp" />
     <ClCompile Include="RwStuff\handy.cpp" />
     <ClCompile Include="RwStuff\lights.cpp" />
@@ -440,6 +446,7 @@
     <ClCompile Include="Text\messages.cpp" />
     <ClCompile Include="Text\pager.cpp" />
     <ClCompile Include="Text\text.cpp" />
+    <ClCompile Include="Text\GameText.cpp" />
     <ClCompile Include="Vehicles\Automobile.cpp" />
     <ClCompile Include="Vehicles\Bike.cpp" />
     <ClCompile Include="Vehicles\Bmx.cpp" />
@@ -597,6 +604,7 @@
     <ClInclude Include="Audio\ScriptAudioEvents.h" />
     <ClInclude Include="Buildings\Building.h" />
     <ClInclude Include="Buildings\IplStore.h" />
+    <ClInclude Include="Buildings\RemovedBuildings.h" />
     <ClInclude Include="Clothes\clothes.h" />
     <ClInclude Include="Clothes\ClothesBuilder.h" />
     <ClInclude Include="Collision\ColAccel.h" />
@@ -676,6 +684,7 @@
     <ClInclude Include="Core\Wanted.h" />
     <ClInclude Include="Core\World.h" />
     <ClInclude Include="Core\zones.h" />
+    <ClInclude Include="Core\ScriptCamera.h" />
     <ClInclude Include="Effects\fx.h" />
     <ClInclude Include="Effects\fxEmitter.h" />
     <ClInclude Include="Effects\fxInfo.h" />
@@ -721,6 +730,7 @@
     <ClInclude Include="ModelInfo\TimeModelInfo.h" />
     <ClInclude Include="ModelInfo\VehicleModelInfo.h" />
     <ClInclude Include="ModelInfo\WeaponModelInfo.h" />
+    <ClInclude Include="ModelInfo\ModelUtil.h" />
     <ClInclude Include="Objects\BreakObject.h" />
     <ClInclude Include="Objects\DummyObject.h" />
     <ClInclude Include="Scripts\Brains.h" />
@@ -764,6 +774,7 @@
     <ClInclude Include="Peds\PlayerPed.h" />
     <ClInclude Include="Peds\PopCycle.h" />
     <ClInclude Include="Peds\population.h" />
+    <ClInclude Include="Peds\PlayerSlots.h" />
     <ClInclude Include="Pipes\CarFXRenderer.h" />
     <ClInclude Include="Pipes\CustomBuildingRenderer.h" />
     <ClInclude Include="Pipes\Mbr\CustomBuildingDNPipeline.h" />
@@ -805,6 +816,7 @@
     <ClInclude Include="Renderer\windmodifiers.h" />
     <ClInclude Include="Renderer\worldscan.h" />
     <ClInclude Include="Renderer\zonecull.h" />
+    <ClInclude Include="Renderer\StreamingUtil.h" />
     <ClInclude Include="RwStuff\ClumpLoad.h" />
     <ClInclude Include="RwStuff\handy.h" />
     <ClInclude Include="RwStuff\lights.h" />
@@ -852,6 +864,7 @@
     <ClInclude Include="Templates\Store.h" />
     <ClInclude Include="Text\messages.h" />
     <ClInclude Include="Text\text.h" />
+    <ClInclude Include="Text\GameText.h" />
     <ClInclude Include="Vehicles\Automobile.h" />
     <ClInclude Include="Vehicles\Bike.h" />
     <ClInclude Include="Vehicles\Bmx.h" />

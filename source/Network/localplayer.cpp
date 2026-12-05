@@ -1,6 +1,8 @@
 #include "../Collision/Collision.h"
 #include "localplayer.h"
 #include "netutil.h"
+#include "../Peds/PlayerSlots.h"
+#include "../Text/GameText.h"
 #include "nethooks.h"
 #include "playerpool.h"
 #include "remoteplayer.h"
@@ -141,7 +143,7 @@ static bool IsPassenger(CPed *pPed)
 // sa-mp's CPlayerPool::Find, remote players only
 static WORD FindRemotePlayer(CEntity *pEntity)
 {
-    if (!pEntity || !pEntity->GetIsTypePed() || pEntity == (CEntity *)NetGetLocalPed())
+    if (!pEntity || !pEntity->GetIsTypePed() || pEntity == (CEntity *)GetLocalPed())
         return INVALID_PLAYER_ID;
     return pNetGame->GetPlayerPool()->FindRemotePlayerIDFromPed((CPed *)pEntity);
 }
@@ -176,14 +178,14 @@ static void PlaySound(int iSound)
 
 static void SetPlayerControllable(bool bControllable)
 {
-    NetSetLocalControllable(bControllable);
+    SetLocalControllable(bControllable);
 }
 
 // sa-mp's CGame::CountUsedPlayerSlots: remote player peds in game slots 2..209
 static int CountUsedPlayerSlots()
 {
     int iCount = 0;
-    for (int i = NET_FIRST_REMOTE_SLOT; i < NET_MAX_GAME_SLOTS; i++)
+    for (int i = FIRST_REMOTE_PLAYER_SLOT; i < MAX_PLAYER_SLOTS; i++)
         if (CWorld::Players[i].pPed)
             iCount++;
     return iCount;
@@ -278,7 +280,7 @@ void CLocalPlayer::ResetData()
 
 CPlayerPed *CLocalPlayer::GetPed()
 {
-    return NetGetLocalPed();
+    return GetLocalPed();
 }
 
 WORD CLocalPlayer::GetKeys(WORD *pLR, WORD *pUD)
@@ -294,7 +296,7 @@ WORD CLocalPlayer::GetKeys(WORD *pLR, WORD *pUD)
 
     // sa-mp reads the local ped: look keys only in a vehicle, no secondary attack on a jetpack, no fire on an
     // empty ammo weapon
-    CPlayerPed *pPed = NetGetLocalPed();
+    CPlayerPed *pPed = GetLocalPed();
     bool bInVehicle = pPed && pPed->m_nPedFlags.bInVehicle;
     bool bJetpack = false;
     bool bCanFire = true;
@@ -1333,7 +1335,7 @@ bool CLocalPlayer::Spawn()
     if (NetPedIsCuffed(pPed))
         NetPedSetCuffed(pPed, false);
 
-    NetSetPedModel(pPed, m_SpawnInfo.iSkin);
+    pPed->SetSkin(m_SpawnInfo.iSkin);
     pPed->ClearWeapons();
     // sa-mp's CPed::ResetDamageEntity
     pPed->LastDamagedWeaponType = (int8)255;
@@ -1349,15 +1351,15 @@ bool CLocalPlayer::Spawn()
     {
         // sa-mp's CPed::GiveWeapon also arms the weapon
         if (m_SpawnInfo.iSpawnWeapons[i] > 0 && m_SpawnInfo.iSpawnWeapons[i] != -1)
-            NetGivePedWeapon(pPed, m_SpawnInfo.iSpawnWeapons[i], m_SpawnInfo.iSpawnWeaponsAmmo[i]);
+            pPed->GiveAndArmWeapon(m_SpawnInfo.iSpawnWeapons[i], m_SpawnInfo.iSpawnWeaponsAmmo[i]);
     }
     // sa-mp disables random trains here (opcode 06d7), this build has no random train generation
     s_bCameraFadeDisabled = true;
 
     CVector vecPos = m_SpawnInfo.vecPos;
     vecPos.z += 0.5f;
-    NetTeleportPed(pPed, vecPos);
-    NetSetPedHeading(pPed, m_SpawnInfo.fRotation);
+    pPed->TeleportTo(vecPos);
+    pPed->SetHeadingDeg(m_SpawnInfo.fRotation);
     pPed->m_nHealth = 100.0f;
 
     // wants another class stays set, the death branch clears it
@@ -1405,7 +1407,7 @@ void CLocalPlayer::HandleClassSelection()
     {
         // not sa-mp, its vehicle pool already took the ped out
         if (pPed->m_nPedFlags.bInVehicle)
-            NetRemovePedFromVehicle(pPed);
+            pPed->RemoveFromVehicle();
         pPed->SetInitialState();
         pPed->m_nHealth = 100.0f;
         SetPlayerControllable(false);
@@ -1423,7 +1425,7 @@ void CLocalPlayer::HandleClassSelectionOutcome(bool bOutcome)
     if (pPed)
     {
         pPed->ClearWeapons();
-        NetSetPedModel(pPed, m_SpawnInfo.iSkin);
+        pPed->SetSkin(m_SpawnInfo.iSkin);
     }
     m_bClearedToSpawn = true;
 }
@@ -1614,7 +1616,7 @@ void CLocalPlayer::ProcessSpectating()
     // parked above the camera (g_remoteHeadDistance)
     CVector vecPos = TheCamera.GetPosition();
     vecPos.z += 20.0f;
-    NetTeleportPed(pPed, vecPos);
+    pPed->TeleportTo(vecPos);
 
     if (m_byteSpectateType == 1)
     {
@@ -1924,9 +1926,9 @@ void CLocalPlayer::ProcessOnFootWorldBounds()
     if (bOut)
     {
         pPed->SetMoveSpeed(0.0f, 0.0f, 0.0f);
-        NetTeleportPed(pPed, vecPos);
+        pPed->TeleportTo(vecPos);
         pPed->SetCurrentWeapon(WEAPONTYPE_UNARMED);
-        NetShowGameText("Stay within the ~r~world boundries", 1000, 5);
+        DisplayGameText("Stay within the ~r~world boundries", 1000, 5);
     }
 }
 
@@ -1954,7 +1956,7 @@ void CLocalPlayer::ProcessVehicleWorldBounds(CVehicle *pVehicle)
     {
         vecSpeed.z = 0.1f;
         pVehicle->SetMoveSpeed(vecSpeed);
-        NetShowGameText("Stay within the ~r~world boundries", 1000, 5);
+        DisplayGameText("Stay within the ~r~world boundries", 1000, 5);
     }
 }
 
@@ -2201,7 +2203,7 @@ bool CLocalPlayer::OnExitVehicle(CVehicle *pVehicle)
         CVector vecPos = pVehicle->GetPosition();
         vecPos.x += TRAIN_EXIT_OFFSET;
         vecPos.y += TRAIN_EXIT_OFFSET;
-        NetTeleportPed(GetPed(), vecPos);
+        GetPed()->TeleportTo(vecPos);
         return true;
     }
     SendExitVehicleNotification(wID);

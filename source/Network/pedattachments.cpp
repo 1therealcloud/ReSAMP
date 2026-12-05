@@ -3,7 +3,8 @@
 #include "remoteplayer.h"
 #include "objectpool.h"
 #include "objectmaterial.h"
-#include "netutil.h"
+#include "../ModelInfo/ModelUtil.h"
+#include "../Peds/PlayerSlots.h"
 
 #include "../Core/World.h"
 #include "../Core/Pools.h"
@@ -32,7 +33,7 @@ static CPed *GetPlayerPed(WORD wPlayerID)
     if (!pPlayerPool)
         return nullptr;
     if (wPlayerID == pPlayerPool->GetLocalPlayerID())
-        return NetGetLocalPed();
+        return GetLocalPed();
     CRemotePlayer *pRemote = pPlayerPool->GetAt(wPlayerID);
     return pRemote ? pRemote->GetPlayerPed() : nullptr;
 }
@@ -92,7 +93,7 @@ void NetPlayerAttachObject(WORD wPlayerID, int iIndex, const NET_ATTACHED_OBJECT
     int iModel = pInfo->iModel;
     if (iModel < 0 || iModel >= 20000 || !CModelInfo::GetModelInfo(iModel))
         iModel = 18631;
-    if (!NetLoadModel(iModel))
+    if (!LoadModel(iModel))
         return;
 
     // as sa-mp's object constructor with draw distance 200, which goes on an object model

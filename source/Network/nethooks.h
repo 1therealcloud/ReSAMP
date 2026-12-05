@@ -85,7 +85,7 @@ void NetHook_DrawRadarAreas();
 
 // Peds/Ped.cpp CPed::GetWeaponSkill: a remote player ped's own skill stat; false uses CStats (netpedstate.cpp)
 bool NetHook_PedWeaponSkillStat(CPed *pPed, int iStatIndex, float *pfValue);
-// Buildings/IplStore.cpp: RemoveBuildingForPlayer (netutil.cpp). IplEntityAdding is false when a removal covers an
+// Buildings/IplStore.cpp: RemoveBuildingForPlayer (Buildings/RemovedBuildings.cpp). IplEntityAdding is false when a removal covers an
 // ipl entity being streamed in (it stays out of the world); IsEntityRemoved guards re-adds; EntityDeleting drops a
 // deleted entity from the removed list
 bool NetHook_IplEntityAdding(CEntity *pEntity);

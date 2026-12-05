@@ -4,6 +4,9 @@
 #include "netrpc.h"
 #include "scriptrpc.h"
 #include "netutil.h"
+#include "../Peds/PlayerSlots.h"
+#include "../Core/ScriptCamera.h"
+#include "../Buildings/RemovedBuildings.h"
 #include "netcheckpoints.h"
 #include "../GUI/guiinterface.h"
 #include "../GUI/clientconfig.h"
@@ -306,7 +309,7 @@ void CNetGame::ProcessGameStuff()
     // with enter/exits disabled the shop loaded by the last one is dropped once the ped is out
     if (m_Settings.bDisableEnterExits)
     {
-        CPlayerPed *pLocalPed = NetGetLocalPed();
+        CPlayerPed *pLocalPed = GetLocalPed();
         if (pLocalPed && !pLocalPed->m_pLastEntryExit && strlen(CShopping::GetShopLoaded()))
             CShopping::LoadShop("");
     }
@@ -336,7 +339,7 @@ void CNetGame::ProcessGameStuff()
         m_pObjectPool->Process();
 
     NetCheckpointsProcess();
-    NetProcessCamera();
+    ProcessScriptCamera();
     NetProcessPedPoses();
     NetProcessAttachedObjects();
     NetAudioStreamProcess();
@@ -764,13 +767,13 @@ void CNetGame::Connect()
 
 void CNetGame::SpawnScreen()
 {
-    CPlayerPed *pPed = NetGetLocalPed();
+    CPlayerPed *pPed = GetLocalPed();
     if (pPed)
     {
         if (pPed->m_nPedFlags.bInVehicle && pPed->m_pMyVehicle)
-            NetTeleportPed(pPed, CVector(1093.4f, -2036.5f, 82.7106f));
+            pPed->TeleportTo(CVector(1093.4f, -2036.5f, 82.7106f));
         else
-            NetTeleportPed(pPed, CVector(1133.0504f, -2038.4034f, 69.1f));
+            pPed->TeleportTo(CVector(1133.0504f, -2038.4034f, 69.1f));
     }
     // as COMMAND_SET_FIXED_CAMERA_POSITION and COMMAND_POINT_CAMERA_AT_POINT
     TheCamera.SetCamPositionForFixedMode(CVector(1093.0f, -2036.0f, 90.0f), CVector(0.0f, 0.0f, 0.0f));
@@ -813,7 +816,7 @@ void CNetGame::ShutdownForGameModeRestart()
     CHud::bScriptDontDisplayAreaName = true;
     FindPlayerWanted()->SetWantedLevel(0);
 
-    CPlayerPed *pPed = NetGetLocalPed();
+    CPlayerPed *pPed = GetLocalPed();
     if (pPed)
     {
         pPed->SetAreaCode(0);
@@ -833,8 +836,8 @@ void CNetGame::ShutdownForGameModeRestart()
     // sa-mp's ResetLocalSkills: every weapon skill back to hitman
     for (int i = WEAPONTYPE_PISTOL_SKILL; i <= WEAPONTYPE_SNIPERRIFLE_SKILL; i++)
         CStats::StatTypesFloat[i] = 999.0f;
-    NetRestoreRemovedBuildings();
-    NetCameraRestore();
+    RestoreRemovedBuildings();
+    ScriptCameraRestore();
     NetRemoveAllAttachedObjects();
     TheCamera.PersistLookAt(false);
 

@@ -578,6 +578,23 @@ public:
     bool8 IsPlayingHandSignal();
     float GetWalkAnimSpeed();
     bool DoesRenderAndPreRenderThroughVehicle() { return GetPedState() == PED_DRIVING; }
+
+    // sa-mp's CPed wrappers (PedActions.cpp)
+    // heading in degrees as sa-mp sends it
+    float GetHeadingDeg();
+    void SetHeadingDeg(float fDegrees);
+    void TeleportTo(const CVector &vecPos);
+    void SetSkin(int iSkin);
+    void RemoveFromVehicle();
+    void PutIntoVehicle(CVehicle *pVehicle, int iSeat);
+    // sa-mp's CPed::ExitVehicle (animated leave task)
+    void ExitVehicle();
+    // sa-mp's SetArmedWeapon(weapon, 0) and GiveWeapon
+    void SetArmedWeapon(int iWeapon);
+    bool GiveAndArmWeapon(int iWeapon, int iAmmo);
+    // ApplyAnimation for players and actors; false when refused
+    bool ApplyScriptAnimation(const char *szLib, const char *szName, float fDelta, bool bLoop, bool bLockX, bool bLockY,
+                              bool bFreeze, int iTime);
 };
 
 #if defined(GTA_PORT)

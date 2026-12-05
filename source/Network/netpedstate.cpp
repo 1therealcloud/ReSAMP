@@ -1,6 +1,8 @@
 #include "netpedstate.h"
 #include "netanims.h"
 #include "netutil.h"
+#include "../ModelInfo/ModelUtil.h"
+#include "../Peds/PlayerSlots.h"
 #include "../Core/World.h"
 #include "../Core/Pad.h"
 #include "../ModelInfo/ModelInfo.h"
@@ -62,7 +64,7 @@ struct NetPedState
     float fSkills[NET_NUM_WEAPON_SKILLS];
 };
 
-static NetPedState s_States[NET_MAX_GAME_SLOTS];
+static NetPedState s_States[MAX_PLAYER_SLOTS];
 
 // sa-mp's own drunk level, local ped only
 static DWORD s_dwDrunkLevel;
@@ -84,8 +86,8 @@ static NetPedState *GetState(CPed *pPed)
 {
     if (!pPed)
         return nullptr;
-    int iSlot = NetFindGameSlot(pPed);
-    if (iSlot < 0 || iSlot >= NET_MAX_GAME_SLOTS)
+    int iSlot = FindPlayerSlot(pPed);
+    if (iSlot < 0 || iSlot >= MAX_PLAYER_SLOTS)
         return nullptr;
     return &s_States[iSlot];
 }
@@ -100,7 +102,7 @@ static bool IsFemale(CPed *pPed)
 static void ResetInPlace(CPed *pPed)
 {
     if (!pPed->m_nPedFlags.bInVehicle)
-        NetTeleportPed(pPed, pPed->GetPosition());
+        pPed->TeleportTo(pPed->GetPosition());
 }
 
 bool NetPedHasNamedAnim(CPed *pPed)
@@ -146,7 +148,7 @@ void NetPedGiveStuff(CPed *pPed, int iType)
     default:
         return;
     }
-    if (!NetLoadModel(iModel))
+    if (!LoadModel(iModel))
         return;
     // COMMAND_CREATE_OBJECT at the ped, then COMMAND_TASK_PICK_UP_OBJECT ped obj x y z 6 16 NULL NULL -1
     CObject *pObject = CObject::Create(iModel, false);
@@ -421,7 +423,7 @@ void NetProcessPedPoses()
     CPlayerPool *pPlayerPool = pNetGame ? pNetGame->GetPlayerPool() : nullptr;
     if (!pPlayerPool)
         return;
-    if (CPed *pLocal = NetGetLocalPed())
+    if (CPed *pLocal = GetLocalPed())
         ProcessPedPose(pLocal);
     for (WORD w = 0; w < MAX_PLAYERS; w++)
     {
@@ -474,7 +476,7 @@ static bool OpenParachute(CPed *pPed)
         return false;
     if (s->pChute)
         return true;
-    if (!NetLoadModel(3131))
+    if (!LoadModel(3131))
         return false;
     // COMMAND_CREATE_OBJECT
     CBaseModelInfo *pModel = CModelInfo::GetModelInfo(3131);
@@ -534,7 +536,7 @@ void NetPedProcessParachuteEvent(CPed *pPed, const char *szName)
     {
         if (!OpenParachute(pPed))
             return;
-        CPed *pLocal = NetGetLocalPed();
+        CPed *pLocal = GetLocalPed();
         if (!pLocal)
             return;
         static_assert(SOUND_PARACHUTE_OPEN == 1039, "parachute open sound id");
@@ -786,7 +788,7 @@ void NetPedSetWeaponSkill(CPed *pPed, int iSkill, WORD wValue)
 {
     if (iSkill < 0 || iSkill >= NET_NUM_WEAPON_SKILLS)
         return;
-    if (pPed == NetGetLocalPed())
+    if (pPed == GetLocalPed())
     {
         CStats::StatTypesFloat[WEAPONTYPE_PISTOL_SKILL + iSkill] = (float)wValue;  // sa-mp writes the stat directly
         return;
@@ -807,7 +809,7 @@ void NetPedSetWeaponSkill(CPed *pPed, int iSkill, WORD wValue)
 bool NetHook_PedWeaponSkillStat(CPed *pPed, int iStatIndex, float *pfValue)
 {
     int iSkill = iStatIndex - WEAPONTYPE_PISTOL_SKILL;
-    if (iSkill < 0 || iSkill >= NET_NUM_WEAPON_SKILLS || pPed == NetGetLocalPed())
+    if (iSkill < 0 || iSkill >= NET_NUM_WEAPON_SKILLS || pPed == GetLocalPed())
         return false;
     NetPedState *s = GetState(pPed);
     if (!s || !s->bHasSkills)

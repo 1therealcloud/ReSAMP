@@ -1,6 +1,6 @@
 #include "pickuppool.h"
 #include "nethooks.h"
-#include "netutil.h"
+#include "../ModelInfo/ModelUtil.h"
 #include "../Control/pickups.h"
 
 #define PICKUP_WEAPON_TYPE 4    // PICKUP_ONCE_TIMEOUT, what sa-mp gives dropped weapons
@@ -32,7 +32,7 @@ void CPickupPool::New(PICKUP *pPickup, int iPickup)
         return;
     if (m_dwHnd[iPickup])
         Destroy(iPickup);
-    if (!NetLoadModel(pPickup->iModel))
+    if (!LoadModel(pPickup->iModel))
         return;
 
     // COMMAND_CREATE_PICKUP
@@ -65,7 +65,7 @@ void CPickupPool::NewWeaponPickup(int iModel, float fX, float fY, float fZ, int 
     {
         if (m_dwHnd[i])
             continue;
-        if (!NetLoadModel(iModel))
+        if (!LoadModel(iModel))
             return;
         // COMMAND_CREATE_PICKUP_WITH_AMMO
         m_dwHnd[i] = CPickups::GenerateNewOne(CVector(fX, fY, fZ), iModel, PICKUP_WEAPON_TYPE, iAmmo, 0, false, NULL);

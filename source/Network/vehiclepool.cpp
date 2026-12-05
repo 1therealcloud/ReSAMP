@@ -1,5 +1,7 @@
 #include "vehiclepool.h"
 #include "netutil.h"
+#include "../ModelInfo/ModelUtil.h"
+#include "../Peds/PlayerSlots.h"
 #include "playerpool.h"
 #include "localplayer.h"
 #include "../GUI/guiinterface.h"
@@ -48,7 +50,7 @@ CNetVehiclePool::~CNetVehiclePool()
 
 static float DistToLocalPed(CVehicle *pVehicle)
 {
-    CPlayerPed *pPed = NetGetLocalPed();
+    CPlayerPed *pPed = GetLocalPed();
     if (!pPed)
         return 99999.0f;
     CVector d = pVehicle->GetPosition() - pPed->GetPosition();
@@ -132,11 +134,11 @@ bool CNetVehiclePool::Create(NEW_VEHICLE *pNew)
         }
         else
         {
-            NetLoadModel(538);
-            NetLoadModel(570);
-            NetLoadModel(537);
-            NetLoadModel(569);
-            NetLoadModel(449);
+            LoadModel(538);
+            LoadModel(570);
+            LoadModel(537);
+            LoadModel(569);
+            LoadModel(449);
             UInt32 config = iModel == 537 ? 5 : (iModel == 538 ? 3 : 9);
             CTrain *pEngine = nullptr;
             CTrain::CreateMissionTrain(pNew->vecPos, pNew->fRotation > 180.0f, config, &pEngine, nullptr, true);
@@ -212,7 +214,7 @@ bool CNetVehiclePool::Create(NEW_VEHICLE *pNew)
     if (pVehicle->GetVehicleType() == VEHICLE_TYPE_CAR)
     {
         for (int i = 0; i < 14; i++)
-            if (pNew->byteModSlots[i] && NetLoadModel(pNew->byteModSlots[i] + 999))
+            if (pNew->byteModSlots[i] && LoadModel(pNew->byteModSlots[i] + 999))
                 pVehicle->AddVehicleUpgrade(pNew->byteModSlots[i] + 999);
         if (pNew->bytePaintjob)
             pVehicle->SetRemap(pNew->bytePaintjob - 1);
@@ -245,11 +247,11 @@ bool CNetVehiclePool::New(NEW_VEHICLE *pNewVehicle)
     }
 
     int iModel = pNewVehicle->iVehicleType;
-    if (!NetIsValidVehicleModel(iModel))
+    if (!IsValidVehicleModel(iModel))
         return false;
     // sa-mp's CVehicle ctor waits until the model is in
     if (!IsTrainModel(iModel))
-        while (!NetLoadModel(iModel))
+        while (!LoadModel(iModel))
             ;
     return Create(pNewVehicle);
 }
@@ -514,7 +516,7 @@ void CNetVehiclePool::ProcessMarkers(WORD VehicleID)
 
 void CNetVehiclePool::Process()
 {
-    CPlayerPed *pLocalPed = NetGetLocalPed();
+    CPlayerPed *pLocalPed = GetLocalPed();
     CLocalPlayer *pLocal = pNetGame ? pNetGame->GetPlayerPool()->GetLocalPlayer() : nullptr;
     bool bManual = pNetGame && pNetGame->GetSettings()->bManualVehicleEngineAndLight;
     DWORD dwNow = NetGetTickCount();
@@ -566,7 +568,7 @@ void CNetVehiclePool::Process()
         }
 
         // unoccupied sync, at most 3 vehicles a frame, each every 100ms
-        bool bTowedTrailer = NetIsTrailerModel(pVehicle->GetModelIndex()) && pVehicle->m_pTowingVehicle;
+        bool bTowedTrailer = IsTrailerVehicleModel(pVehicle->GetModelIndex()) && pVehicle->m_pTowingVehicle;
         if (pLocal && !pVehicle->pDriver && !bTowedTrailer && iUnoccupiedSent < 3 &&
             dwNow - nv->dwLastUnoccupiedSync > UNOCCUPIED_SYNC_RATE && pLocal->ProcessUnoccupiedSync((WORD)i, pVehicle))
         {
@@ -642,7 +644,7 @@ bool NetHook_BlockVehicleDamage(CVehicle *pVehicle, CEntity *pInflictor)
 {
     if (!pNetGame || !pInflictor || !pNetGame->GetSettings()->bVehicleFriendlyFire)
         return false;
-    CPlayerPed *pLocalPed = NetGetLocalPed();
+    CPlayerPed *pLocalPed = GetLocalPed();
     if (!pLocalPed || pVehicle->pDriver != (CPed *)pLocalPed)
         return false;
     CPlayerPool *pPlayerPool = pNetGame->GetPlayerPool();

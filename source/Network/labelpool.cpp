@@ -4,7 +4,6 @@
 #include "remoteplayer.h"
 #include "localplayer.h"
 #include "vehiclepool.h"
-#include "netutil.h"
 #include "../GUI/chatwindow.h"
 #include "../Core/Camera.h"
 #include "../Peds/PlayerPed.h"

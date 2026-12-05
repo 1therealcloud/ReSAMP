@@ -3,6 +3,7 @@
 #include "playerpool.h"
 #include "localplayer.h"
 #include "netutil.h"
+#include "../ModelInfo/ModelUtil.h"
 #include "objectmaterial.h"
 #include "../Core/World.h"
 #include "../Core/Pools.h"
@@ -71,7 +72,7 @@ bool CNetObjectPool::New(WORD wObjectID, int iModel, CVector vecPos, CVector vec
     // sa-mp creates a question mark (18631) for models without model info
     if (iModel < 0 || iModel >= 20000 || !CModelInfo::GetModelInfo(iModel))
         iModel = 18631;
-    if (!NetLoadModel(iModel))
+    if (!LoadModel(iModel))
         return false;
 
     // COMMAND_CREATE_OBJECT

@@ -11,7 +11,10 @@
 #include "actorpool.h"
 #include "pedattachments.h"
 #include "audiostream.h"
-#include "netutil.h"
+#include "../ModelInfo/ModelUtil.h"
+#include "../Peds/PlayerSlots.h"
+#include "../Core/ScriptCamera.h"
+#include "../Buildings/RemovedBuildings.h"
 #include "../GUI/guiinterface.h"
 #include "netpedstate.h"
 
@@ -46,7 +49,7 @@ extern CNetGame *pNetGame;
 
 static CPlayerPed *LocalPed()
 {
-    return NetGetLocalPed();
+    return GetLocalPed();
 }
 
 static CLocalPlayer *LocalPlayer()
@@ -144,7 +147,7 @@ static void ScrSetPlayerPos(RPCParameters *rpcParams)
     if (!pPed)
         return;
     LocalPlayer()->ClearSurfing();
-    NetTeleportPed(pPed, vecPos);
+    pPed->TeleportTo(vecPos);
 }
 
 static void ScrSetPlayerPosFindZ(RPCParameters *rpcParams)
@@ -159,7 +162,7 @@ static void ScrSetPlayerPosFindZ(RPCParameters *rpcParams)
     if (!pPed)
         return;
     LocalPlayer()->ClearSurfing();
-    NetTeleportPed(pPed, vecPos);
+    pPed->TeleportTo(vecPos);
 }
 
 static void ScrSetPlayerHealth(RPCParameters *rpcParams)
@@ -187,7 +190,7 @@ static void ScrTogglePlayerControllable(RPCParameters *rpcParams)
     SCRIPT_BS;
     BYTE byteControllable;
     bsData.Read(byteControllable);
-    NetSetLocalControllable(byteControllable != 0);
+    SetLocalControllable(byteControllable != 0);
 }
 
 static void ScrPlaySound(RPCParameters *rpcParams)
@@ -234,7 +237,7 @@ static void ScrSetPlayerFacingAngle(RPCParameters *rpcParams)
     bsData.Read(fAngle);
     CPlayerPed *pPed = LocalPed();
     if (pPed)
-        NetSetPedHeading(pPed, fAngle);
+        pPed->SetHeadingDeg(fAngle);
 }
 
 static void ScrResetPlayerWeapons(RPCParameters *rpcParams)
@@ -251,7 +254,9 @@ static void ScrGivePlayerWeapon(RPCParameters *rpcParams)
     bsData.Read(iWeapon);
     bsData.Read(iAmmo);
     // sa-mp's CPed::GiveWeapon: unknown ids refused, so no weapon info lookup past the table
-    NetGivePedWeapon(LocalPed(), iWeapon, iAmmo);
+    CPlayerPed *pPed = LocalPed();
+    if (pPed)
+        pPed->GiveAndArmWeapon(iWeapon, iAmmo);
 }
 
 static void ScrSetPlayerArmedWeapon(RPCParameters *rpcParams)
@@ -259,8 +264,9 @@ static void ScrSetPlayerArmedWeapon(RPCParameters *rpcParams)
     SCRIPT_BS;
     int iWeapon;
     bsData.Read(iWeapon);
-    if (iWeapon >= 0 && iWeapon < 47)
-        NetSetArmedWeapon(LocalPed(), iWeapon);
+    CPlayerPed *pPed = LocalPed();
+    if (iWeapon >= 0 && iWeapon < 47 && pPed)
+        pPed->SetArmedWeapon(iWeapon);
 }
 
 static void ScrSetPlayerAmmo(RPCParameters *rpcParams)
@@ -355,7 +361,7 @@ static void ScrSetPlayerSkin(RPCParameters *rpcParams)
     int iModel;
     bsData.Read(dwPlayerID);
     bsData.Read(iModel);
-    if (!NetIsValidPedModel(iModel))
+    if (!IsValidPedModel(iModel))
     {
         if (pChatWindow)
             pChatWindow->AddInfoMessage("Warning: SetPlayerSkin %d isn't a valid ped model.", iModel);
@@ -369,7 +375,7 @@ static void ScrSetPlayerSkin(RPCParameters *rpcParams)
     else if (CRemotePlayer *pRemote = pPlayerPool->GetAt((WORD)dwPlayerID))
         pPed = pRemote->GetPlayerPed();
     if (pPed)
-        NetSetPedModel(pPed, iModel);
+        pPed->SetSkin(iModel);
 }
 
 static void ScrSetSpawnInfo(RPCParameters *rpcParams)
@@ -539,7 +545,7 @@ static void ScrRemoveBuilding(RPCParameters *rpcParams)
     bsData.Read(vecPos.y);
     bsData.Read(vecPos.z);
     bsData.Read(fRadius);
-    NetRemoveBuilding(iModel, vecPos, fRadius);
+    RemoveBuilding(iModel, vecPos, fRadius);
 }
 
 static void ScrPlayCrimeReport(RPCParameters *rpcParams)
@@ -618,7 +624,7 @@ static void ScrApplyAnimation(RPCParameters *rpcParams)
         pRemote->SetScriptedAnimation(true);
     }
     if (pPed)
-        NetApplyPedAnimation(pPed, szLib, szName, fDelta, bLoop, bLockX, bLockY, bFreeze, iTime);
+        pPed->ApplyScriptAnimation(szLib, szName, fDelta, bLoop, bLockX, bLockY, bFreeze, iTime);
 }
 
 static void ScrClearAnimations(RPCParameters *rpcParams)
@@ -637,7 +643,7 @@ static void ScrClearAnimations(RPCParameters *rpcParams)
     }
     // teleporting to the own position drops anims and tasks
     if (pPed)
-        NetTeleportPed(pPed, pPed->GetPosition());
+        pPed->TeleportTo(pPed->GetPosition());
 }
 
 static void ScrDeathMessage(RPCParameters *rpcParams)
@@ -689,7 +695,7 @@ static void ScrSetCameraPos(RPCParameters *rpcParams)
     bsData.Read(vecPos.y);
     bsData.Read(vecPos.z);
     // as sa-mp's CCamera::Set: stop, detach, then COMMAND_SET_FIXED_CAMERA_POSITION
-    NetCameraStop();
+    ScriptCameraStop();
     TheCamera.SetCamPositionForFixedMode(vecPos, CVector(0.0f, 0.0f, 0.0f));
 }
 
@@ -705,14 +711,14 @@ static void ScrSetCameraLookAt(RPCParameters *rpcParams)
     if (byteStyle < 1 || byteStyle > 2)
         byteStyle = 2;
     // as sa-mp's CCamera::PointAt: stop, detach, then COMMAND_POINT_CAMERA_AT_POINT
-    NetCameraStop();
+    ScriptCameraStop();
     TheCamera.TakeControlNoEntity(vecPos, byteStyle, 1);
 }
 
 static void ScrSetCameraBehind(RPCParameters *rpcParams)
 {
     // as COMMAND_RESTORE_CAMERA_JUMPCUT + COMMAND_SET_CAMERA_BEHIND_PLAYER
-    NetCameraRestore();
+    ScriptCameraRestore();
     TheCamera.RestoreWithJumpCut();
     TheCamera.SetCameraDirectlyBehindForFollowPed_CamOnAString();
 }
@@ -727,7 +733,7 @@ static void ScrAttachCameraToObject(RPCParameters *rpcParams)
     {
         // keeps ProcessSpectating from taking the camera back
         LocalPlayer()->m_bSpectateProcessed = true;
-        NetCameraAttachToObject(wObjectID);
+        ScriptCameraAttachToObject(wObjectID);
     }
 }
 
@@ -753,9 +759,9 @@ static void ScrInterpolateCamera(RPCParameters *rpcParams)
         return;
     LocalPlayer()->m_bSpectateProcessed = true;
     if (bMove)
-        NetCameraMoveVector(vecFrom, vecTo, iTime, byteMode);
+        ScriptCameraMoveVector(vecFrom, vecTo, iTime, byteMode);
     else
-        NetCameraTrackVector(vecFrom, vecTo, iTime, byteMode);
+        ScriptCameraTrackVector(vecFrom, vecTo, iTime, byteMode);
 }
 
 // ---- objects ----
@@ -1069,7 +1075,7 @@ static void ScrMoveVehicleComponent(RPCParameters *rpcParams)
     bsData.Read(wComponent);
     // as COMMAND_REMOVE_VEHICLE_MOD: the component is an upgrade model id, not an upgrade slot
     CVehicle *pVehicle = pNetGame->GetVehiclePool()->GetAt(wVehicleID);
-    if (pVehicle && pVehicle->m_pRwObject && NetIsValidUpgradeModel(wComponent))
+    if (pVehicle && pVehicle->m_pRwObject && IsValidUpgradeModel(wComponent))
         pVehicle->RemoveVehicleUpgrade(wComponent);
 }
 
@@ -1222,14 +1228,16 @@ static void ScrPutPlayerInVehicle(RPCParameters *rpcParams)
     if (!pVehicle || !pPed)
         return;
     if (pPed->m_nPedFlags.bInVehicle && pPed->m_pMyVehicle)
-        NetRemovePedFromVehicle(pPed);
-    NetPutPedIntoVehicle(pPed, pVehicle, byteSeat);
+        pPed->RemoveFromVehicle();
+    pPed->PutIntoVehicle(pVehicle, byteSeat);
 }
 
 static void ScrRemovePlayerFromVehicle(RPCParameters *rpcParams)
 {
     // sa-mp's CPed::ExitVehicle: the ped climbs out (TASK_LEAVE_CAR), no warp
-    NetPedExitVehicle(LocalPed());
+    CPlayerPed *pPed = LocalPed();
+    if (pPed)
+        pPed->ExitVehicle();
 }
 
 // ---- spectating ----

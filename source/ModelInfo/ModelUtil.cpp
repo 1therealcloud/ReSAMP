@@ -1,0 +1,65 @@
+#include "ModelUtil.h"
+#include "ModelInfo.h"
+#include "../Renderer/Streaming.h"
+
+#define MAX_MODEL_IDS 20000
+
+bool LoadModel(int iModel)
+{
+    if (iModel < 0 || iModel >= MAX_MODEL_IDS || !CModelInfo::GetModelInfo(iModel))
+        return false;
+    if (!CStreaming::HasModelLoaded(iModel))
+    {
+        CStreaming::RequestModel(iModel, STRFLAG_FORCE_LOAD | STRFLAG_PRIORITY_LOAD);
+        CStreaming::LoadAllRequestedModels(false);
+    }
+    return CStreaming::HasModelLoaded(iModel);
+}
+
+static bool IsModelOfType(int iModel, int iType)
+{
+    if (iModel < 0 || iModel >= MAX_MODEL_IDS)
+        return false;
+    CBaseModelInfo *pInfo = CModelInfo::GetModelInfo(iModel);
+    return pInfo && pInfo->GetModelType() == iType;
+}
+
+bool IsValidPedModel(int iModel)
+{
+    return IsModelOfType(iModel, MI_TYPE_PED);
+}
+
+bool IsValidVehicleModel(int iModel)
+{
+    return IsModelOfType(iModel, MI_TYPE_VEHICLE);
+}
+
+// sa-mp's GameGetWeaponModel: -1 for 0, 19-21 and anything past 46
+int GetWeaponModel(int iWeapon)
+{
+    static const short s_Models[47] = {
+        -1,  331, 333, 334, 335, 336, 337, 338, 339, 341, 321, 322, 323, 324, 325, 326,
+        342, 343, 344, -1,  -1,  -1,  346, 347, 348, 349, 350, 351, 352, 353, 355, 356,
+        372, 357, 358, 359, 360, 361, 362, 363, 364, 365, 366, 367, 368, 369, 371,
+    };
+    if (iWeapon < 0 || iWeapon > 46)
+        return -1;
+    return s_Models[iWeapon];
+}
+
+// upgrade models REMOVE_VEHICLE_MOD can take
+bool IsValidUpgradeModel(int iModel)
+{
+    return iModel >= 1000 && iModel <= 1193 && IsModelOfType(iModel, MI_TYPE_ATOMIC);
+}
+
+bool IsTrainVehicleModel(int iModel)
+{
+    return iModel == 537 || iModel == 538 || iModel == 449;
+}
+
+bool IsTrailerVehicleModel(int iModel)
+{
+    return iModel == 435 || iModel == 450 || iModel == 584 || iModel == 591 || iModel == 606 || iModel == 607 ||
+           iModel == 608 || iModel == 610 || iModel == 611;
+}

@@ -300,6 +300,9 @@
     <ClCompile Include="Buildings\IplStore.cpp">
       <Filter>Buildings</Filter>
     </ClCompile>
+    <ClCompile Include="Buildings\RemovedBuildings.cpp">
+      <Filter>Buildings</Filter>
+    </ClCompile>
     <ClCompile Include="Clothes\clothes.cpp">
       <Filter>Clothes</Filter>
     </ClCompile>
@@ -517,6 +520,9 @@
     <ClCompile Include="Core\zones.cpp">
       <Filter>Core</Filter>
     </ClCompile>
+    <ClCompile Include="Core\ScriptCamera.cpp">
+      <Filter>Core</Filter>
+    </ClCompile>
     <ClCompile Include="Effects\fx.cpp">
       <Filter>Effects</Filter>
     </ClCompile>
@@ -661,6 +667,9 @@
     <ClCompile Include="ModelInfo\WeaponModelInfo.cpp">
       <Filter>ModelInfo</Filter>
     </ClCompile>
+    <ClCompile Include="ModelInfo\ModelUtil.cpp">
+      <Filter>ModelInfo</Filter>
+    </ClCompile>
     <ClCompile Include="Objects\BreakObject.cpp">
       <Filter>Objects</Filter>
     </ClCompile>
@@ -793,6 +802,12 @@
     <ClCompile Include="Peds\Population.cpp">
       <Filter>Peds</Filter>
     </ClCompile>
+    <ClCompile Include="Peds\PlayerSlots.cpp">
+      <Filter>Peds</Filter>
+    </ClCompile>
+    <ClCompile Include="Peds\PedActions.cpp">
+      <Filter>Peds</Filter>
+    </ClCompile>
     <ClCompile Include="Pipes\CarFXRenderer.cpp">
       <Filter>Pipes</Filter>
     </ClCompile>
@@ -916,6 +931,9 @@
     <ClCompile Include="Renderer\zonecull.cpp">
       <Filter>Renderer</Filter>
     </ClCompile>
+    <ClCompile Include="Renderer\StreamingUtil.cpp">
+      <Filter>Renderer</Filter>
+    </ClCompile>
     <ClCompile Include="RwStuff\ClumpLoad.cpp">
       <Filter>RwStuff</Filter>
     </ClCompile>
@@ -1037,6 +1055,9 @@
       <Filter>Text</Filter>
     </ClCompile>
     <ClCompile Include="Text\text.cpp">
+      <Filter>Text</Filter>
+    </ClCompile>
+    <ClCompile Include="Text\GameText.cpp">
       <Filter>Text</Filter>
     </ClCompile>
     <ClCompile Include="Vehicles\Automobile.cpp">
@@ -1507,6 +1528,9 @@
     <ClInclude Include="Buildings\IplStore.h">
       <Filter>Buildings</Filter>
     </ClInclude>
+    <ClInclude Include="Buildings\RemovedBuildings.h">
+      <Filter>Buildings</Filter>
+    </ClInclude>
     <ClInclude Include="Clothes\clothes.h">
       <Filter>Clothes</Filter>
     </ClInclude>
@@ -1745,6 +1769,9 @@
     <ClInclude Include="Core\zones.h">
       <Filter>Core</Filter>
     </ClInclude>
+    <ClInclude Include="Core\ScriptCamera.h">
+      <Filter>Core</Filter>
+    </ClInclude>
     <ClInclude Include="Effects\fx.h">
       <Filter>Effects</Filter>
     </ClInclude>
@@ -1880,6 +1907,9 @@
     <ClInclude Include="ModelInfo\WeaponModelInfo.h">
       <Filter>ModelInfo</Filter>
     </ClInclude>
+    <ClInclude Include="ModelInfo\ModelUtil.h">
+      <Filter>ModelInfo</Filter>
+    </ClInclude>
     <ClInclude Include="Objects\BreakObject.h">
       <Filter>Objects</Filter>
     </ClInclude>
@@ -1997,6 +2027,9 @@
       <Filter>Peds</Filter>
     </ClInclude>
     <ClInclude Include="Peds\population.h">
+      <Filter>Peds</Filter>
+    </ClInclude>
+    <ClInclude Include="Peds\PlayerSlots.h">
       <Filter>Peds</Filter>
     </ClInclude>
     <ClInclude Include="Pipes\CarFXRenderer.h">
@@ -2120,6 +2153,9 @@
       <Filter>Renderer</Filter>
     </ClInclude>
     <ClInclude Include="Renderer\zonecull.h">
+      <Filter>Renderer</Filter>
+    </ClInclude>
+    <ClInclude Include="Renderer\StreamingUtil.h">
       <Filter>Renderer</Filter>
     </ClInclude>
     <ClInclude Include="RwStuff\ClumpLoad.h">
@@ -2258,6 +2294,9 @@
       <Filter>Text</Filter>
     </ClInclude>
     <ClInclude Include="Text\text.h">
+      <Filter>Text</Filter>
+    </ClInclude>
+    <ClInclude Include="Text\GameText.h">
       <Filter>Text</Filter>
     </ClInclude>
     <ClInclude Include="Vehicles\Automobile.h">

@@ -1,6 +1,6 @@
 #include "actorpool.h"
 #include "../GUI/guiinterface.h"
-#include "netutil.h"
+#include "../ModelInfo/ModelUtil.h"
 #include "../Core/Timer.h"
 #include "../Core/Camera.h"
 #include "../Collision/Collision.h"
@@ -85,7 +85,7 @@ bool CActorPool::New(NEW_ACTOR *pNewActor)
             pChatWindow->AddDebugMessage("Warning: actor %u was not deleted", wActorID);
         Delete(wActorID);
     }
-    if (!NetLoadModel(pNewActor->iSkinID))
+    if (!LoadModel(pNewActor->iSkinID))
         return false;
 
     // COMMAND_CREATE_CHAR, pedtype 5 one unit below the requested position
@@ -104,7 +104,7 @@ bool CActorPool::New(NEW_ACTOR *pNewActor)
     CWorld::Add(pPed);
     CPopulation::ms_nTotalMissionPeds++;
 
-    NetSetPedHeading(pPed, pNewActor->fRotation);
+    pPed->SetHeadingDeg(pNewActor->fRotation);
     // COMMAND_SET_CHAR_SUFFERS_CRITICAL_HITS 0
     pPed->m_nPedFlags.bNoCriticalHits = true;
     // COMMAND_SET_CHAR_DECISION_MAKER
@@ -213,7 +213,7 @@ void CActorPool::ApplyAnimation(WORD wActorID, const char *szAnimLib, const char
 {
     CPed *pPed = GetAt(wActorID);
     if (pPed)
-        NetApplyPedAnimation(pPed, szAnimLib, szAnimName, fDelta, bLoop, bLockX, bLockY, bFreeze, iTime);
+        pPed->ApplyScriptAnimation(szAnimLib, szAnimName, fDelta, bLoop, bLockX, bLockY, bFreeze, iTime);
 }
 
 void CActorPool::ClearAnimations(WORD wActorID)
@@ -245,7 +245,7 @@ void CActorPool::SetPos(WORD wActorID, CVector vecPos)
 {
     CPed *pPed = GetAt(wActorID);
     if (pPed)
-        NetTeleportPed(pPed, vecPos);
+        pPed->TeleportTo(vecPos);
 }
 
 void CActorPool::SetHealth(WORD wActorID, float fHealth)

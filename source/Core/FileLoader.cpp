@@ -1,5 +1,4 @@
 #include "FileLoader.h"
-unsigned int NetGetStreamingBudget(); // sa-mp (netutil.cpp)
 #include "FileMgr.h"
 #include "KeyGen.h"
 #include "ModelIndices.h"
@@ -64,6 +63,7 @@ unsigned int NetGetStreamingBudget(); // sa-mp (netutil.cpp)
 #include "../RwStuff/TxdLoad.h"
 #include "../IOP/cdstream/CdStream.h"
 #include "Main.h"
+#include "../Renderer/StreamingUtil.h"
 
 typedef struct
 {
@@ -3555,7 +3555,7 @@ void CStreaming::Init2()
     ms_pStreamingBuffer[1] = ms_pStreamingBuffer[0] + ms_streamingBufferSize * CDSTREAM_SECTOR_SIZE;
 
     // sa-mp: streaming budget scaled by physical memory
-    ms_memoryAvailable = NetGetStreamingBudget();
+    ms_memoryAvailable = GetStreamingBudget();
     desiredNumVehiclesLoaded = 22;
 
     ms_rwObjectInstances.Init(1000);
