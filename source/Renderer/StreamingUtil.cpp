@@ -35,7 +35,7 @@ void SetRequiredVehicleModels(const BYTE byteCounts[212])
         int iModel = 400 + order[i];
         if (!CModelInfo::GetModelInfo(iModel))
             continue;
-        CStreaming::RequestModel(iModel, STRFLAG_MISSION_REQUIRED);
+        CStreaming::RequestModel(iModel, STRFLAG_MISSION_REQUIRED | STRFLAG_FORCE_LOAD);
         s_bKept[order[i]] = true;
     }
     CStreaming::LoadAllRequestedModels(false);
