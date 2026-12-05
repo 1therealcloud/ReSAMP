@@ -118,7 +118,7 @@
     <ClCompile Include="Network\netrpc.cpp" />
     <ClCompile Include="Animation\PedAnims.cpp" />
     <ClCompile Include="Peds\PedSpecialActions.cpp" />
-    <ClCompile Include="Network\netutil.cpp" />
+    <ClCompile Include="Maths\GameQuaternion.cpp" />
     <ClCompile Include="Weapons\PedShots.cpp" />
     <ClCompile Include="Objects\ObjectMaterial.cpp" />
     <ClCompile Include="Peds\PedAttachments.cpp" />
@@ -516,7 +516,6 @@
     <ClInclude Include="Network\netrpc.h" />
     <ClInclude Include="Animation\PedAnims.h" />
     <ClInclude Include="Peds\PedSpecialActions.h" />
-    <ClInclude Include="Network\netutil.h" />
     <ClInclude Include="Weapons\PedShots.h" />
     <ClInclude Include="Objects\ObjectMaterial.h" />
     <ClInclude Include="Peds\PedAttachments.h" />
@@ -719,6 +718,7 @@
     <ClInclude Include="Maths\Maths.h" />
     <ClInclude Include="Maths\matrix.h" />
     <ClInclude Include="Maths\Quaternion.h" />
+    <ClInclude Include="Maths\GameQuaternion.h" />
     <ClInclude Include="Maths\Rect.h" />
     <ClInclude Include="Maths\Vector.h" />
     <ClInclude Include="Maths\Vector2D.h" />

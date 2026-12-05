@@ -44,8 +44,8 @@ struct NetObject
     bool bRotationEnabled;
     CVector vecTarget;
     CVector vecTargetRot;  // last euler rotation set (sa-mp's eulerRotation), degrees
-    NetQuaternion quatStart;
-    NetQuaternion quatTarget;
+    CGameQuaternion quatStart;
+    CGameQuaternion quatTarget;
     CVector vecTargetEuler;
     CVector vecEulerDelta;
     float fMoveSpeed;

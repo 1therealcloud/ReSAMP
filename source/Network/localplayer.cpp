@@ -1,6 +1,5 @@
 #include "../Collision/Collision.h"
 #include "localplayer.h"
-#include "netutil.h"
 #include "../Peds/PlayerSlots.h"
 #include "../ModelInfo/ModelUtil.h"
 #include "../Text/GameText.h"
@@ -146,11 +145,6 @@ static void PlaySound(int iSound)
     AudioEngine.ReportMissionAudioEvent((UInt16)iSound, vecZero);
 }
 
-static void SetPlayerControllable(bool bControllable)
-{
-    SetLocalControllable(bControllable);
-}
-
 
 CLocalPlayer::CLocalPlayer()
 {
@@ -162,8 +156,8 @@ CLocalPlayer::CLocalPlayer()
     m_bWaitingForSpawnRequestReply = false;
     m_bClearedToSpawn = false;
     m_bClassSelectionActive = false;
-    m_dwInitialSelectionTick = NetGetTickCount();
-    m_dwLastSpawnSelectionTick = NetGetTickCount();
+    m_dwInitialSelectionTick = GetTickCount();
+    m_dwLastSpawnSelectionTick = GetTickCount();
     memset(&m_SpawnInfo, 0, sizeof(m_SpawnInfo));
     ResetData();
 }
@@ -199,7 +193,7 @@ void CLocalPlayer::ResetData()
     memset(&m_TrailerData, 0, sizeof(m_TrailerData));
     memset(&m_AimData, 0, sizeof(m_AimData));
 
-    DWORD dwNow = NetGetTickCount();
+    DWORD dwNow = GetTickCount();
     m_dwLastSendTick = dwNow;
     m_dwLastSendSpecTick = dwNow;
     m_dwLastAimSendTick = dwNow;
@@ -306,7 +300,7 @@ WORD CLocalPlayer::GetKeys(WORD *pLR, WORD *pUD)
 // one tick shared by on foot, in car, passenger, aim and trailer data, as sa-mp
 bool CLocalPlayer::HasDataChanged(const void *pNew, void *pOld, int iSize)
 {
-    DWORD dwNow = NetGetTickCount();
+    DWORD dwNow = GetTickCount();
     if (dwNow - m_dwLastChangedDataTick > 500 || memcmp(pNew, pOld, iSize))
     {
         memcpy(pOld, pNew, iSize);
@@ -317,7 +311,7 @@ bool CLocalPlayer::HasDataChanged(const void *pNew, void *pOld, int iSize)
 }
 
 // keep the old quaternion when it barely moved, as sa-mp does
-static void StabiliseQuat(NetQuaternion *pNew, const NetQuaternion *pOld)
+static void StabiliseQuat(CGameQuaternion *pNew, const CGameQuaternion *pOld)
 {
     if (fabsf(pNew->w - pOld->w) < 0.00001f && fabsf(pNew->x - pOld->x) < 0.00001f &&
         fabsf(pNew->y - pOld->y) < 0.00001f && fabsf(pNew->z - pOld->z) < 0.00001f)
@@ -502,7 +496,7 @@ void CLocalPlayer::SendOnFootFullSyncData()
 
     ofSync.wKeys = GetKeys(&ofSync.lrAnalog, &ofSync.udAnalog);
     ofSync.vecPos = pPed->GetPosition();
-    NetQuatFromMatrix(pPed->GetMatrix(), &ofSync.quat);
+    ofSync.quat.Set(pPed->GetMatrix());
     StabiliseQuat(&ofSync.quat, &m_OnFootData.quat);
     ofSync.byteHealth = PackFloat(pPed->m_nHealth);
     ofSync.byteArmour = PackFloat(pPed->m_nArmour);
@@ -544,7 +538,7 @@ void CLocalPlayer::SendInCarFullSyncData()
 
     icSync.VehicleID = wVehicleID;
     icSync.wKeys = GetKeys(&icSync.lrAnalog, &icSync.udAnalog);
-    NetQuatFromMatrix(pVehicle->GetMatrix(), &icSync.quat);
+    icSync.quat.Set(pVehicle->GetMatrix());
     StabiliseQuat(&icSync.quat, &m_InCarData.quat);
     icSync.vecPos = pVehicle->GetPosition();
     icSync.vecMoveSpeed = pVehicle->GetMoveSpeed();
@@ -594,7 +588,7 @@ void CLocalPlayer::SendInCarFullSyncData()
         SendTrailerData(wTrailerID);
 
     // turret vehicles send aim with every in car send
-    DWORD dwNow = NetGetTickCount();
+    DWORD dwNow = GetTickCount();
     if (HasTurretModel(iModel) || dwNow - m_dwLastAimSendTick > 1000)
     {
         m_dwLastAimSendTick = dwNow;
@@ -612,7 +606,7 @@ void CLocalPlayer::SendTrailerData(WORD wTrailerID)
     memset(&trSync, 0, sizeof(trSync));
     trSync.trailerID = wTrailerID;
     trSync.vecPos = pTrailer->GetPosition();
-    NetQuatFromMatrix(pTrailer->GetMatrix(), &trSync.quat);
+    trSync.quat.Set(pTrailer->GetMatrix());
     trSync.vecMoveSpeed = pTrailer->GetMoveSpeed();
     trSync.vecTurnSpeed = pTrailer->GetTurnSpeed();
 
@@ -667,7 +661,7 @@ void CLocalPlayer::SendPassengerFullSyncData()
         Rak()->Send(&bs, HIGH_PRIORITY, UNRELIABLE_SEQUENCED, 1);
     }
 
-    DWORD dwNow = NetGetTickCount();
+    DWORD dwNow = GetTickCount();
     if (dwNow - m_dwLastAimSendTick > (DWORD)(m_bPassengerDriveByMode ? 100 : 1000))
     {
         m_dwLastAimSendTick = dwNow;
@@ -940,7 +934,7 @@ void CLocalPlayer::SendEnterVehicleNotification(WORD wVehicleID, bool bPassenger
     {
         // opcode 0158, follow the train while boarding
         TheCamera.TakeControl(pVehicle, 3, 2, 1);
-        m_dwTrainCamTick = NetGetTickCount();
+        m_dwTrainCamTick = GetTickCount();
     }
 }
 
@@ -1044,7 +1038,7 @@ void CLocalPlayer::UpdateWeapons()
         m_wAimedActor = wActor;
         bChanged = true;
     }
-    else if (byteWeapon == m_byteCurrentWeapon && NetGetTickCount() - m_dwLastWeaponsUpdateTick < 100)
+    else if (byteWeapon == m_byteCurrentWeapon && GetTickCount() - m_dwLastWeaponsUpdateTick < 100)
         return;
     m_byteCurrentWeapon = byteWeapon;
 
@@ -1069,7 +1063,7 @@ void CLocalPlayer::UpdateWeapons()
     }
     if (bChanged)
     {
-        m_dwLastWeaponsUpdateTick = NetGetTickCount();
+        m_dwLastWeaponsUpdateTick = GetTickCount();
         Rak()->Send(&bs, HIGH_PRIORITY, UNRELIABLE, 0);
     }
 }
@@ -1210,7 +1204,7 @@ void CLocalPlayer::UpdateCameraTarget()
             m_wCameraTarget[i] = 0xFFFF;
         return;
     }
-    DWORD dwNow = NetGetTickCount();
+    DWORD dwNow = GetTickCount();
     if (dwNow - m_dwLastCameraTargetTick <= 100)
         return;
     m_dwLastCameraTargetTick = dwNow;
@@ -1285,7 +1279,7 @@ bool CLocalPlayer::Spawn()
 
     CloseClassSelection();
     TheCamera.RestoreWithJumpCut();
-    SetPlayerControllable(true);
+    SetLocalControllable(true);
     if (!m_bFirstSpawn)
         pPed->SetInitialState();
     m_bFirstSpawn = false;
@@ -1331,7 +1325,7 @@ bool CLocalPlayer::Spawn()
     RakNet::BitStream bs;
     Rak()->RPC(&RPC_Spawn, &bs, HIGH_PRIORITY, RELIABLE_ORDERED, 0, false);
 
-    m_dwZoneDisplayTick = NetGetTickCount() + 1000;
+    m_dwZoneDisplayTick = GetTickCount() + 1000;
     return true;
 }
 
@@ -1371,10 +1365,10 @@ void CLocalPlayer::HandleClassSelection()
             pPed->RemoveFromVehicle();
         pPed->SetInitialState();
         pPed->m_nHealth = 100.0f;
-        SetPlayerControllable(false);
+        SetLocalControllable(false);
     }
-    m_dwInitialSelectionTick = NetGetTickCount();
-    m_dwLastSpawnSelectionTick = NetGetTickCount();
+    m_dwInitialSelectionTick = GetTickCount();
+    m_dwLastSpawnSelectionTick = GetTickCount();
 }
 
 // samp's PrepareForClassSelection_Outcome: a refused class leaves the permission as it is
@@ -1422,7 +1416,7 @@ void CLocalPlayer::ProcessClassSelection()
         RequestClass(m_iSelectedClass);
         return;
     }
-    DWORD dwNow = NetGetTickCount();
+    DWORD dwNow = GetTickCount();
     if (dwNow - m_dwInitialSelectionTick < 2000)
         return;
     if (!m_bWaitingForSpawnRequestReply)
@@ -1437,16 +1431,16 @@ void CLocalPlayer::ProcessClassSelection()
     }
     if (!m_bClearedToSpawn)
         return;
-    DWORD dwElapsed = NetGetTickCount() - m_dwLastSpawnSelectionTick;
+    DWORD dwElapsed = GetTickCount() - m_dwLastSpawnSelectionTick;
     if (GetAsyncKeyState(VK_LEFT) < 0 && dwElapsed > 250)
     {
-        m_dwLastSpawnSelectionTick = NetGetTickCount();
+        m_dwLastSpawnSelectionTick = GetTickCount();
         SelectPrevClass();
         return;
     }
     if (GetAsyncKeyState(VK_RIGHT) < 0 && dwElapsed > 250)
     {
-        m_dwLastSpawnSelectionTick = NetGetTickCount();
+        m_dwLastSpawnSelectionTick = GetTickCount();
         SelectNextClass();
     }
 }
@@ -1558,7 +1552,7 @@ void CLocalPlayer::SpectateVehicle(WORD wVehicleID)
 void CLocalPlayer::ProcessSpectating()
 {
     CPlayerPed *pPed = GetPed();
-    DWORD dwNow = NetGetTickCount();
+    DWORD dwNow = GetTickCount();
 
     if (dwNow - m_dwLastSendSpecTick > (DWORD)GetOptimumOnFootSendRate())
     {
@@ -1700,7 +1694,7 @@ void CLocalPlayer::ProcessSurfing()
         return;
     }
 
-    DWORD dwNow = NetGetTickCount();
+    DWORD dwNow = GetTickCount();
     if (!iMode)
     {
         if (!m_byteSurfMode)
@@ -1891,7 +1885,7 @@ void CLocalPlayer::ProcessVehicleWorldBounds(CVehicle *pVehicle)
 bool CLocalPlayer::Process()
 {
     CPlayerPed *pPed = GetPed();
-    DWORD dwNow = NetGetTickCount();
+    DWORD dwNow = GetTickCount();
 
     if (m_bIsActive && pPed)
     {
@@ -1912,7 +1906,7 @@ bool CLocalPlayer::Process()
             #pragma todo("sa-mp stops dancing, cellphone and urinating and drops held stuff here")
             SetDrunkLevel(0);
             ProcessDrunk(pPed);
-            SetPlayerControllable(true);
+            SetLocalControllable(true);
             m_bInRCMode = false;
             if (pPed->m_nPedFlags.bInVehicle && pPed->m_pMyVehicle && !pPed->IsPassenger())
             {

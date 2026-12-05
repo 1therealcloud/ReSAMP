@@ -1,5 +1,5 @@
-#include "netutil.h"
-#include "../Maths/matrix.h"
+#include "GameQuaternion.h"
+#include "matrix.h"
 
 #include <math.h>
 
@@ -11,52 +11,46 @@ static float QuatTerm(float fTerm, float fSign)
 
 // sa-mp's GameMatrixComponentsToQuaternion: the wire quaternion is the conjugate of the standard one (w >= 0),
 // normalised as sa-mp does after every conversion
-void NetQuatFromMatrix(const CMatrix &mat, NetQuaternion *q)
+void CGameQuaternion::Set(const CMatrix &mat)
 {
     const CVector &r = mat.GetRight();
     const CVector &u = mat.GetForward();
     const CVector &a = mat.GetUp();
-    q->w = QuatTerm(r.x + u.y + a.z + 1.0f, 1.0f);
-    q->x = QuatTerm(r.x + 1.0f - u.y - a.z, a.y - u.z);
-    q->y = QuatTerm(1.0f - r.x + u.y - a.z, r.z - a.x);
-    q->z = QuatTerm(1.0f - r.x - u.y + a.z, u.x - r.y);
-    NetQuatNormalise(q);
+    w = QuatTerm(r.x + u.y + a.z + 1.0f, 1.0f);
+    x = QuatTerm(r.x + 1.0f - u.y - a.z, a.y - u.z);
+    y = QuatTerm(1.0f - r.x + u.y - a.z, r.z - a.x);
+    z = QuatTerm(1.0f - r.x - u.y + a.z, u.x - r.y);
+    Normalise();
 }
 
 // sa-mp's GameQuaternionComponentsToMatrix
-void NetMatrixFromQuat(const NetQuaternion *q, CMatrix *mat)
+void CGameQuaternion::Get(CMatrix *mat) const
 {
-    float w = q->w, x = q->x, y = q->y, z = q->z;
     float ww = w * w, xx = x * x, yy = y * y, zz = z * z;
     mat->GetRight() = CVector(xx - yy - zz + ww, 2.0f * (x * y - w * z), 2.0f * (w * y + x * z));
     mat->GetForward() = CVector(2.0f * (w * z + x * y), yy - xx - zz + ww, 2.0f * (y * z - w * x));
     mat->GetUp() = CVector(2.0f * (x * z - w * y), 2.0f * (w * x + y * z), zz - (xx + yy) + ww);
 }
 
-DWORD NetGetTickCount()
+void CGameQuaternion::Normalise()
 {
-    return GetTickCount();
-}
-
-void NetQuatNormalise(NetQuaternion *q)
-{
-    float fLen = sqrtf(q->w * q->w + q->x * q->x + q->y * q->y + q->z * q->z);
+    float fLen = sqrtf(w * w + x * x + y * y + z * z);
     if (fLen < 0.000001f)
     {
-        q->w = 1.0f;
-        q->x = q->y = q->z = 0.0f;
+        w = 1.0f;
+        x = y = z = 0.0f;
         return;
     }
-    q->w /= fLen;
-    q->x /= fLen;
-    q->y /= fLen;
-    q->z /= fLen;
+    w /= fLen;
+    x /= fLen;
+    y /= fLen;
+    z /= fLen;
 }
 
-void NetQuatSlerp(NetQuaternion *out, const NetQuaternion *a, const NetQuaternion *b, float t)
+void CGameQuaternion::Slerp(const CGameQuaternion &a, const CGameQuaternion &b, float t)
 {
-    NetQuaternion bb = *b;
-    float fCos = a->w * bb.w + a->x * bb.x + a->y * bb.y + a->z * bb.z;
+    CGameQuaternion bb = b;
+    float fCos = a.w * bb.w + a.x * bb.x + a.y * bb.y + a.z * bb.z;
     // shortest path
     if (fCos < 0.0f)
     {
@@ -79,8 +73,8 @@ void NetQuatSlerp(NetQuaternion *out, const NetQuaternion *a, const NetQuaternio
         fA = sinf((1.0f - t) * fTheta) * fInvSin;
         fB = sinf(t * fTheta) * fInvSin;
     }
-    out->w = a->w * fA + bb.w * fB;
-    out->x = a->x * fA + bb.x * fB;
-    out->y = a->y * fA + bb.y * fB;
-    out->z = a->z * fA + bb.z * fB;
+    w = a.w * fA + bb.w * fB;
+    x = a.x * fA + bb.x * fB;
+    y = a.y * fA + bb.y * fB;
+    z = a.z * fA + bb.z * fB;
 }

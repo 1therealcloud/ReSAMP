@@ -200,8 +200,8 @@ void NetGameShutdown();
 void NetGetStatisticsString(char *buffer, int size);
 
 // shared bitstream helpers for compressed sync values (sa-mp 0.3.7 encoding)
-void NetReadNormQuat(RakNet::BitStream *bs, NetQuaternion *q);
-void NetWriteNormQuat(RakNet::BitStream *bs, const NetQuaternion *q);
+void NetReadNormQuat(RakNet::BitStream *bs, CGameQuaternion *q);
+void NetWriteNormQuat(RakNet::BitStream *bs, const CGameQuaternion *q);
 void NetReadVector(RakNet::BitStream *bs, CVector *v);
 void NetWriteVector(RakNet::BitStream *bs, const CVector *v);
 

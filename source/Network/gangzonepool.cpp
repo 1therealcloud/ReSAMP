@@ -1,6 +1,5 @@
 #include "gangzonepool.h"
 #include "nethooks.h"
-#include "netutil.h"
 #include "../Maths/Rect.h"
 #include "../Renderer/color.h"
 #include "../FrontEnd/Radar.h"
@@ -68,7 +67,7 @@ void CGangZonePool::Delete(WORD wZone)
 
 void CGangZonePool::Draw(bool bFullMap)
 {
-    bool bAlt = (NetGetTickCount() / GANG_ZONE_FLASH_TIME) & 1;
+    bool bAlt = (GetTickCount() / GANG_ZONE_FLASH_TIME) & 1;
     for (int i = 0; i < MAX_GANG_ZONES; i++)
     {
         if (!m_bSlotState[i])

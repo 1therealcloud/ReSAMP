@@ -1186,8 +1186,8 @@
     <ClCompile Include="Peds\PedSpecialActions.cpp">
       <Filter>Peds</Filter>
     </ClCompile>
-    <ClCompile Include="Network\netutil.cpp">
-      <Filter>Network</Filter>
+    <ClCompile Include="Maths\GameQuaternion.cpp">
+      <Filter>Maths</Filter>
     </ClCompile>
     <ClCompile Include="Weapons\PedShots.cpp">
       <Filter>Weapons</Filter>
@@ -1874,6 +1874,9 @@
     <ClInclude Include="Maths\Quaternion.h">
       <Filter>Maths</Filter>
     </ClInclude>
+    <ClInclude Include="Maths\GameQuaternion.h">
+      <Filter>Maths</Filter>
+    </ClInclude>
     <ClInclude Include="Maths\Rect.h">
       <Filter>Maths</Filter>
     </ClInclude>
@@ -2514,9 +2517,6 @@
     </ClInclude>
     <ClInclude Include="Peds\PedSpecialActions.h">
       <Filter>Peds</Filter>
-    </ClInclude>
-    <ClInclude Include="Network\netutil.h">
-      <Filter>Network</Filter>
     </ClInclude>
     <ClInclude Include="Weapons\PedShots.h">
       <Filter>Weapons</Filter>

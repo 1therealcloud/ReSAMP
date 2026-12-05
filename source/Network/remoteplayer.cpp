@@ -1,5 +1,4 @@
 #include "remoteplayer.h"
-#include "netutil.h"
 #include "../ModelInfo/ModelUtil.h"
 #include "../Peds/PlayerSlots.h"
 #include "../Text/GameText.h"
@@ -135,13 +134,13 @@ void CRemotePlayer::SetState(BYTE byteState)
     if (byteState == m_byteState)
         return;
     if (byteState == PLAYER_STATE_DRIVER || byteState == PLAYER_STATE_PASSENGER)
-        m_dwWaitForEntryExitAnims = NetGetTickCount();
+        m_dwWaitForEntryExitAnims = GetTickCount();
     m_byteState = byteState;
 }
 
 bool CRemotePlayer::IsPaused()
 {
-    return m_byteState != PLAYER_STATE_NONE && NetGetTickCount() - m_dwLastRecvTick > 2000;
+    return m_byteState != PLAYER_STATE_NONE && GetTickCount() - m_dwLastRecvTick > 2000;
 }
 
 void CRemotePlayer::Process()
@@ -150,7 +149,7 @@ void CRemotePlayer::Process()
         return;
 
     CNetVehiclePool *pVehiclePool = pNetGame->GetVehiclePool();
-    DWORD dwNow = NetGetTickCount();
+    DWORD dwNow = GetTickCount();
 
     // stale sync: stop pressing keys
     if (dwNow - m_dwLastRecvTick > 3000)
@@ -324,11 +323,11 @@ void CRemotePlayer::UpdateOnFootTargetPosition()
 void CRemotePlayer::UpdateOnFootRotation()
 {
     CMatrix &mat = m_pPlayerPed->GetMatrix();
-    NetQuaternion qCur, qOut;
-    NetQuatFromMatrix(mat, &qCur);
-    NetQuatSlerp(&qOut, &m_ofSync.quat, &qCur, 0.75f);
+    CGameQuaternion qCur, qOut;
+    qCur.Set(mat);
+    qOut.Slerp(m_ofSync.quat, qCur, 0.75f);
     CMatrix matRot;
-    NetMatrixFromQuat(&qOut, &matRot);
+    qOut.Get(&matRot);
     mat.GetRight() = matRot.GetRight();
     mat.GetForward() = matRot.GetForward();
     mat.GetUp() = matRot.GetUp();
@@ -340,10 +339,10 @@ void CRemotePlayer::UpdateOnFootRotation()
     m_pPlayerPed->SetHeadingDeg(fHeading);
 }
 
-void CRemotePlayer::UpdateInCarMatrixAndSpeed(NetQuaternion *quat, CVector *vecPos, CVector *vecMoveSpeed)
+void CRemotePlayer::UpdateInCarMatrixAndSpeed(CGameQuaternion *quat, CVector *vecPos, CVector *vecMoveSpeed)
 {
     m_InCarQuaternion = *quat;
-    NetQuatNormalise(&m_InCarQuaternion);
+    m_InCarQuaternion.Normalise();
     m_vecInCarTargetPos = *vecPos;
     m_vecInCarTargetSpeed = *vecMoveSpeed;
     if (m_pCurrentVehicle)
@@ -363,12 +362,12 @@ void CRemotePlayer::UpdateVehicleRotation()
     m_pCurrentVehicle->SetTurnSpeed(vecTurn.x, vecTurn.y, vecTurn.z);
 
     CMatrix &veh = m_pCurrentVehicle->GetMatrix();
-    NetQuaternion qCur, qOut;
-    NetQuatFromMatrix(veh, &qCur);
-    NetQuatSlerp(&qOut, &m_InCarQuaternion, &qCur, 0.75f);
-    NetQuatNormalise(&qOut);
+    CGameQuaternion qCur, qOut;
+    qCur.Set(veh);
+    qOut.Slerp(m_InCarQuaternion, qCur, 0.75f);
+    qOut.Normalise();
     CMatrix mat;
-    NetMatrixFromQuat(&qOut, &mat);
+    qOut.Get(&mat);
     veh.GetRight() = mat.GetRight();
     veh.GetForward() = mat.GetForward();
     *(CVector *)&veh.xz = *(CVector *)&mat.xz;
@@ -588,7 +587,7 @@ void CRemotePlayer::StoreSyncData(ONFOOT_SYNC_DATA *pData, DWORD dwTime)
     m_fReportedHealth = pData->byteHealth;
     m_fReportedArmour = pData->byteArmour;
     m_byteUpdateFromNetwork = 1;
-    m_dwLastRecvTick = NetGetTickCount();
+    m_dwLastRecvTick = GetTickCount();
     SetState(PLAYER_STATE_ONFOOT);
 }
 
@@ -603,7 +602,7 @@ void CRemotePlayer::StoreInCarSyncData(INCAR_SYNC_DATA *pData, DWORD dwTime)
     m_fReportedArmour = pData->bytePlayerArmour;
     m_byteSpecialAction = SPECIAL_ACTION_NONE;
     m_byteUpdateFromNetwork = 1;
-    m_dwLastRecvTick = NetGetTickCount();
+    m_dwLastRecvTick = GetTickCount();
     SetState(PLAYER_STATE_DRIVER);
 }
 
@@ -616,7 +615,7 @@ void CRemotePlayer::StorePassengerSyncData(PASSENGER_SYNC_DATA *pData)
     m_fReportedArmour = pData->bytePlayerArmour;
     m_byteSpecialAction = SPECIAL_ACTION_NONE;
     m_byteUpdateFromNetwork = 1;
-    m_dwLastRecvTick = NetGetTickCount();
+    m_dwLastRecvTick = GetTickCount();
     SetState(PLAYER_STATE_PASSENGER);
 }
 
@@ -655,9 +654,9 @@ void CRemotePlayer::StoreTrailerSyncData(TRAILER_SYNC_DATA *pData)
     if (pTractor->m_pVehicleBeingTowed != pTrailer)
         pTrailer->SetTowLink(pTractor, true);
 
-    NetQuaternion q = pData->quat;
+    CGameQuaternion q = pData->quat;
     CMatrix mat;
-    NetMatrixFromQuat(&q, &mat);
+    q.Get(&mat);
     CMatrix &tm = pTrailer->GetMatrix();
     tm.GetRight() = mat.GetRight();
     tm.GetForward() = mat.GetForward();
@@ -823,7 +822,7 @@ bool CRemotePlayer::Spawn(BYTE byteTeam, int iSkin, CVector *vecPos, float fRota
     }
     m_vecOnFootTargetPos = *vecPos;
     m_fReportedHealth = 100.0f;
-    m_dwLastRecvTick = NetGetTickCount();
+    m_dwLastRecvTick = GetTickCount();
     m_byteState = PLAYER_STATE_SPAWNED;
     return true;
 }
@@ -866,7 +865,7 @@ void CRemotePlayer::EnterVehicle(WORD wVehicleID, bool bPassenger)
     else
         pTask = new CTaskComplexEnterCarAsDriver(pVehicle);
     m_pPlayerPed->GetPedIntelligence()->AddTaskPrimary(pTask, false);
-    m_dwWaitForEntryExitAnims = NetGetTickCount();
+    m_dwWaitForEntryExitAnims = GetTickCount();
 }
 
 void CRemotePlayer::ExitVehicle()
@@ -875,7 +874,7 @@ void CRemotePlayer::ExitVehicle()
         return;
     m_pPlayerPed->GetPedIntelligence()->AddTaskPrimary(
         new CTaskComplexLeaveCar(m_pPlayerPed->m_pMyVehicle, 0, 0, true, false), false);
-    m_dwWaitForEntryExitAnims = NetGetTickCount();
+    m_dwWaitForEntryExitAnims = GetTickCount();
 }
 
 void CRemotePlayer::Say(const char *szText)

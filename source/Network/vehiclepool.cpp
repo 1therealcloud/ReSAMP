@@ -1,5 +1,4 @@
 #include "vehiclepool.h"
-#include "netutil.h"
 #include "../ModelInfo/ModelUtil.h"
 #include "../Peds/PlayerSlots.h"
 #include "playerpool.h"
@@ -235,7 +234,7 @@ void CNetVehiclePool::SetForRespawn(WORD VehicleID)
         return;
     m_bIsWasted[VehicleID] = true;
     m_bIsActive[VehicleID] = false;
-    m_Vehicles[VehicleID].dwWastedTick = NetGetTickCount();
+    m_Vehicles[VehicleID].dwWastedTick = GetTickCount();
 }
 
 void CNetVehiclePool::NotifyVehicleDeath(WORD VehicleID)
@@ -360,7 +359,7 @@ void CNetVehiclePool::Process()
     CPlayerPed *pLocalPed = GetLocalPed();
     CLocalPlayer *pLocal = pNetGame ? pNetGame->GetPlayerPool()->GetLocalPlayer() : nullptr;
     bool bManual = pNetGame && pNetGame->GetSettings()->bManualVehicleEngineAndLight;
-    DWORD dwNow = NetGetTickCount();
+    DWORD dwNow = GetTickCount();
     int iUnoccupiedSent = 0;
 
     for (int i = 0; i <= m_iLastVehicleId; i++)
@@ -413,7 +412,7 @@ void CNetVehiclePool::Process()
         if (pLocal && !pVehicle->pDriver && !bTowedTrailer && iUnoccupiedSent < 3 &&
             dwNow - nv->dwLastUnoccupiedSync > UNOCCUPIED_SYNC_RATE && pLocal->ProcessUnoccupiedSync((WORD)i, pVehicle))
         {
-            nv->dwLastUnoccupiedSync = NetGetTickCount();
+            nv->dwLastUnoccupiedSync = GetTickCount();
             iUnoccupiedSent++;
         }
 

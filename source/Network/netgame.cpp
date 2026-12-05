@@ -3,7 +3,6 @@
 #include "netgame.h"
 #include "netrpc.h"
 #include "scriptrpc.h"
-#include "netutil.h"
 #include "../Peds/PlayerSlots.h"
 #include "../Core/ScriptCamera.h"
 #include "../Buildings/RemovedBuildings.h"
@@ -520,7 +519,7 @@ void CNetGame::Packet_DisconnectionNotification(Packet *p)
 }
 
 // compressed sync reads shared by onfoot and incar
-static void ReadQuat(RakNet::BitStream *bs, NetQuaternion *q)
+static void ReadQuat(RakNet::BitStream *bs, CGameQuaternion *q)
 {
     NetReadNormQuat(bs, q);
 }
@@ -929,7 +928,7 @@ void CNetGame::ToggleNameTagStatus()
 
 // bitstream helpers
 
-void NetReadNormQuat(RakNet::BitStream *bs, NetQuaternion *q)
+void NetReadNormQuat(RakNet::BitStream *bs, CGameQuaternion *q)
 {
     bool bW, bX, bY, bZ;
     unsigned short cx = 0, cy = 0, cz = 0;
@@ -957,7 +956,7 @@ void NetReadNormQuat(RakNet::BitStream *bs, NetQuaternion *q)
         q->w = -q->w;
 }
 
-void NetWriteNormQuat(RakNet::BitStream *bs, const NetQuaternion *q)
+void NetWriteNormQuat(RakNet::BitStream *bs, const CGameQuaternion *q)
 {
     bs->Write(q->w < 0.0f);
     bs->Write(q->x < 0.0f);

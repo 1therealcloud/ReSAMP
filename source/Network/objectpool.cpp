@@ -3,7 +3,6 @@
 #include "vehiclepool.h"
 #include "playerpool.h"
 #include "localplayer.h"
-#include "netutil.h"
 #include "../ModelInfo/ModelUtil.h"
 #include "../Objects/ObjectMaterial.h"
 #include "../Core/World.h"
@@ -26,7 +25,7 @@ CNetObjectPool::CNetObjectPool()
         m_Objects[i].wAttachedObjectID = INVALID_OBJECT_ID;
     }
     m_iLastObjectId = 0;
-    m_dwLastProcessTick = NetGetTickCount();
+    m_dwLastProcessTick = GetTickCount();
 }
 
 CNetObjectPool::~CNetObjectPool()
@@ -162,11 +161,11 @@ void CNetObjectPool::MoveObject(WORD wObjectID, CVector vecTarget, float fSpeed,
         CMatrix mat(pObject->GetMatrix());
         mat.GetTranslate() = pNet->vecTarget;
         if (pNet->bRotationEnabled)
-            NetMatrixFromQuat(&pNet->quatTarget, &mat);
+            pNet->quatTarget.Get(&mat);
         pObject->ApplyScriptMatrix(mat);
     }
 
-    pNet->dwMoveStartTick = NetGetTickCount();
+    pNet->dwMoveStartTick = GetTickCount();
     pNet->vecTarget = vecTarget;
     pNet->fMoveSpeed = fSpeed;
     pNet->bIsMoving = true;
@@ -185,10 +184,10 @@ void CNetObjectPool::MoveObject(WORD wObjectID, CVector vecTarget, float fSpeed,
         pNet->vecEulerDelta.z = GetAngleDifference(fZ, pNet->vecTargetEuler.z);
         CMatrix rot;
         rot.SetRotate(DEGTORAD(vecTargetRot.x), DEGTORAD(vecTargetRot.y), DEGTORAD(vecTargetRot.z));
-        NetQuatFromMatrix(pObject->GetMatrix(), &pNet->quatStart);
-        NetQuatFromMatrix(rot, &pNet->quatTarget);
-        NetQuatNormalise(&pNet->quatStart);
-        NetQuatNormalise(&pNet->quatTarget);
+        pNet->quatStart.Set(pObject->GetMatrix());
+        pNet->quatTarget.Set(rot);
+        pNet->quatStart.Normalise();
+        pNet->quatTarget.Normalise();
     }
     else
         pNet->bRotationEnabled = false;
@@ -327,14 +326,14 @@ void CNetObjectPool::ProcessMovement(NetObject *pNetObject, float fElapsed)
     CMatrix mat(pObject->GetMatrix());
     float fStep = fElapsed * pNetObject->fMoveSpeed;
     float fRemaining = (mat.GetTranslate() - pNetObject->vecTarget).Magnitude();
-    float fClockDistance = (NetGetTickCount() - pNetObject->dwMoveStartTick) * 0.001f * pNetObject->fMoveSpeed;
+    float fClockDistance = (GetTickCount() - pNetObject->dwMoveStartTick) * 0.001f * pNetObject->fMoveSpeed;
     CVector vecOld = mat.GetTranslate();
     float fTravelled = pNetObject->fMoveDistance - fRemaining;
     if (fStep >= fRemaining)
     {
         mat.GetTranslate() = pNetObject->vecTarget;
         if (pNetObject->bRotationEnabled)
-            NetMatrixFromQuat(&pNetObject->quatTarget, &mat);
+            pNetObject->quatTarget.Get(&mat);
         pObject->ApplyScriptMatrix(mat);
         StopMotion(pNetObject);
         return;
@@ -368,10 +367,10 @@ void CNetObjectPool::ProcessMovement(NetObject *pNetObject, float fElapsed)
         else if (fTurn < -0.001f)
             fTurn = -0.001f;
         pObject->m_vecTurnSpeed = CVector(0.0f, 0.0f, fTurn);
-        NetQuaternion quat;
-        NetQuatSlerp(&quat, &pNetObject->quatStart, &pNetObject->quatTarget, fProgress);
-        NetQuatNormalise(&quat);
-        NetMatrixFromQuat(&quat, &mat);
+        CGameQuaternion quat;
+        quat.Slerp(pNetObject->quatStart, pNetObject->quatTarget, fProgress);
+        quat.Normalise();
+        quat.Get(&mat);
     }
     pObject->ApplyScriptMatrix(mat);
 }
@@ -379,7 +378,7 @@ void CNetObjectPool::ProcessMovement(NetObject *pNetObject, float fElapsed)
 // as sa-mp's CObjectPool::Process and CObject::Process
 void CNetObjectPool::Process()
 {
-    DWORD dwNow = NetGetTickCount();
+    DWORD dwNow = GetTickCount();
     float fElapsed = (float)(LONG)(dwNow - m_dwLastProcessTick) * 0.001f;
     for (int i = 0; i <= m_iLastObjectId; i++)
     {

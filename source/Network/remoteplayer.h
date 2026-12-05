@@ -87,7 +87,7 @@ private:
     void UpdateOnFootPositionAndSpeed(CVector *vecPos, CVector *vecMoveSpeed);
     void UpdateOnFootTargetPosition();
     void UpdateOnFootRotation();
-    void UpdateInCarMatrixAndSpeed(NetQuaternion *quat, CVector *vecPos, CVector *vecMoveSpeed);
+    void UpdateInCarMatrixAndSpeed(CGameQuaternion *quat, CVector *vecPos, CVector *vecMoveSpeed);
     void UpdateInCarTargetPosition();
     void UpdateVehicleRotation();
     void ApplyVehicleExtras(CVehicle *pVehicle, float fExtra);
@@ -127,7 +127,7 @@ private:
     CVector m_vecOnFootTargetSpeed;
     CVector m_vecInCarTargetPos;
     CVector m_vecInCarTargetSpeed;
-    NetQuaternion m_InCarQuaternion;
+    CGameQuaternion m_InCarQuaternion;
     CVector m_vecPositionInaccuracy;
 
     // radar marker for streamed out players

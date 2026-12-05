@@ -1,6 +1,7 @@
 #pragma once
 
 #include "../Maths/Vector.h"
+#include "../Maths/GameQuaternion.h"
 #include "netwire.h"
 
 // wire layouts must stay byte-identical to sa-mp 0.3.7
@@ -12,11 +13,6 @@ NET_WIRE_OFFSET(CVector, y, 4);
 NET_WIRE_OFFSET(CVector, z, 8);
 
 #pragma pack(push, 1)
-
-struct NetQuaternion
-{
-    float w, x, y, z;
-};
 
 // packet ids (raknet user packets)
 enum
@@ -82,7 +78,7 @@ struct ONFOOT_SYNC_DATA
 {
     uint16_t lrAnalog, udAnalog, wKeys;
     CVector vecPos;
-    NetQuaternion quat;
+    CGameQuaternion quat;
     uint8_t byteHealth, byteArmour;
     uint8_t byteCurrentWeapon; // low 6 bits weapon, high 2 bits key bits
     uint8_t byteSpecialAction;
@@ -94,7 +90,7 @@ struct ONFOOT_SYNC_DATA
 struct INCAR_SYNC_DATA
 {
     uint16_t VehicleID, lrAnalog, udAnalog, wKeys;
-    NetQuaternion quat;
+    CGameQuaternion quat;
     CVector vecPos, vecMoveSpeed;
     float fCarHealth;
     uint8_t bytePlayerHealth, bytePlayerArmour;
@@ -133,7 +129,7 @@ struct TRAILER_SYNC_DATA
 {
     uint16_t trailerID;
     CVector vecPos;
-    NetQuaternion quat;
+    CGameQuaternion quat;
     CVector vecMoveSpeed, vecTurnSpeed;
 };
 
@@ -194,11 +190,11 @@ enum
 
 #pragma pack(pop)
 
-NET_WIRE_SIZE(NetQuaternion, 16);
-NET_WIRE_OFFSET(NetQuaternion, w, 0);
-NET_WIRE_OFFSET(NetQuaternion, x, 4);
-NET_WIRE_OFFSET(NetQuaternion, y, 8);
-NET_WIRE_OFFSET(NetQuaternion, z, 12);
+NET_WIRE_SIZE(CGameQuaternion, 16);
+NET_WIRE_OFFSET(CGameQuaternion, w, 0);
+NET_WIRE_OFFSET(CGameQuaternion, x, 4);
+NET_WIRE_OFFSET(CGameQuaternion, y, 8);
+NET_WIRE_OFFSET(CGameQuaternion, z, 12);
 
 NET_WIRE_SIZE(ONFOOT_SYNC_DATA, 68);
 NET_WIRE_OFFSET(ONFOOT_SYNC_DATA, lrAnalog, 0);
@@ -282,8 +278,3 @@ NET_WIRE_OFFSET(SPECTATOR_SYNC_DATA, udAnalog, 2);
 NET_WIRE_OFFSET(SPECTATOR_SYNC_DATA, wKeys, 4);
 NET_WIRE_OFFSET(SPECTATOR_SYNC_DATA, vecPos, 6);
 
-// unpacked onfoot/incar health byte: high nibble health, low nibble armour, 15 means 100
-inline uint8_t NetUnpackHealthNibble(uint8_t nibble)
-{
-    return nibble == 15 ? 100 : (uint8_t)(nibble * 7);
-}
