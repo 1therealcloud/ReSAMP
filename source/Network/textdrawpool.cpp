@@ -1,7 +1,7 @@
 #include "textdrawpool.h"
 #include "guiinterface.h"
 
-// the gui reads the pool's TEXT_DRAW_TRANSMIT through its own TextDrawTransmit, field for field
+// ShowTextDraw is read as TEXT_DRAW_TRANSMIT and handed to CTextDraw as TextDrawTransmit, field for field
 NET_WIRE_SIZE(TextDrawTransmit, 63);
 NET_WIRE_OFFSET(TextDrawTransmit, flags, offsetof(TEXT_DRAW_TRANSMIT, byteFlags));
 NET_WIRE_OFFSET(TextDrawTransmit, letterWidth, offsetof(TEXT_DRAW_TRANSMIT, fLetterWidth));
@@ -25,63 +25,73 @@ NET_WIRE_OFFSET(TextDrawTransmit, vehicleColor2, offsetof(TEXT_DRAW_TRANSMIT, wC
 
 CTextDrawPool::CTextDrawPool()
 {
-    memset(m_TextDraws, 0, sizeof(m_TextDraws));
-    for (int i = 0; i < MAX_TEXT_DRAWS_TOTAL; i++)
+    for (int i = 0; i != MAX_TEXT_DRAWS_TOTAL; ++i)
     {
-        m_pTextDraw[i] = nullptr;
-        m_bSlotState[i] = false;
+        draws[i] = nullptr;
+        active[i] = 0;
     }
+    GameInitializeTextDrawTextures();
+}
+
+void CTextDrawPool::Delete(WORD id)
+{
+    // samp indexes unchecked
+    if (id >= MAX_TEXT_DRAWS_TOTAL)
+        return;
+    CTextDraw *draw = draws[id];
+    if (!draw)
+        return;
+    delete draw;
+    draws[id] = nullptr;
+    active[id] = 0;
 }
 
 CTextDrawPool::~CTextDrawPool()
 {
-    for (int i = 0; i < MAX_TEXT_DRAWS_TOTAL; i++)
-        Delete((WORD)i);
+    for (int i = 0; i < MAX_TEXT_DRAWS_TOTAL; ++i)
+    {
+        CTextDraw *draw = draws[i];
+        if (!draw)
+            continue;
+        delete draw;
+        draws[i] = nullptr;
+        active[i] = 0;
+    }
 }
 
-void CTextDrawPool::New(WORD wText, TEXT_DRAW_TRANSMIT *pTransmit, const char *szText)
+CTextDraw *CTextDrawPool::Create(WORD id, const TextDrawTransmit *info, const char *text)
 {
-    if (wText >= MAX_TEXT_DRAWS_TOTAL || !pTransmit)
-        return;
-    if (m_bSlotState[wText])
-        Delete(wText);
-
-    NetTextDraw *pData = &m_TextDraws[wText];
-    memcpy(&pData->transmit, pTransmit, sizeof(TEXT_DRAW_TRANSMIT));
-    strncpy(pData->szText, szText ? szText : "", MAX_TEXT_DRAW_LINE);
-    pData->szText[MAX_TEXT_DRAW_LINE] = 0;
-
-    // the gui's TextDrawTransmit is the same wire layout under its own field names
-    m_pTextDraw[wText] = new CTextDraw((const TextDrawTransmit *)&pData->transmit, pData->szText);
-    m_bSlotState[wText] = true;
-}
-
-void CTextDrawPool::Delete(WORD wText)
-{
-    if (wText >= MAX_TEXT_DRAWS_TOTAL || !m_bSlotState[wText])
-        return;
-    delete m_pTextDraw[wText];
-    m_pTextDraw[wText] = nullptr;
-    m_bSlotState[wText] = false;
-}
-
-void CTextDrawPool::SetText(WORD wText, const char *szText)
-{
-    if (wText >= MAX_TEXT_DRAWS_TOTAL || !m_bSlotState[wText])
-        return;
-    NetTextDraw *pData = &m_TextDraws[wText];
-    strncpy(pData->szText, szText ? szText : "", MAX_TEXT_DRAW_LINE);
-    pData->szText[MAX_TEXT_DRAW_LINE] = 0;
-    if (m_pTextDraw[wText])
-        m_pTextDraw[wText]->SetText(pData->szText);
+    // samp indexes unchecked
+    if (id >= MAX_TEXT_DRAWS_TOTAL)
+        return nullptr;
+    if (draws[id])
+        Delete(id);
+    CTextDraw *draw = new CTextDraw(info, text);
+    draws[id] = draw;
+    active[id] = 1;
+    return draw;
 }
 
 void CTextDrawPool::Draw()
 {
-    // as sa-mp, no textdraws under the scoreboard
+    // no textdraws under the scoreboard
     if (pScoreBoard && pScoreBoard->m_bToggle)
         return;
-    for (int i = 0; i < MAX_TEXT_DRAWS_TOTAL; i++)
-        if (m_bSlotState[i] && m_pTextDraw[i])
-            m_pTextDraw[i]->Draw();
+    for (int i = 0; i != MAX_TEXT_DRAWS_TOTAL; ++i)
+        if (active[i])
+            draws[i]->Draw();
+}
+
+void CTextDrawPool::PrepareModelPreviews()
+{
+    for (int i = 0; i != MAX_TEXT_DRAWS_TOTAL; i++)
+        if (active[i])
+            draws[i]->PrepareModelPreview();
+}
+
+void CTextDrawPool::OnLostDevice()
+{
+    for (int i = 0; i != MAX_TEXT_DRAWS_TOTAL; i++)
+        if (active[i])
+            draws[i]->OnLostDevice();
 }

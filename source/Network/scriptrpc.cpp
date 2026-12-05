@@ -1398,7 +1398,7 @@ static void ScrShowTextDraw(RPCParameters *rpcParams)
     }
     bsData.Read(szText, wLength);
     szText[wLength] = 0;
-    pNetGame->GetTextDrawPool()->New(wTextID, &Transmit, szText);
+    pNetGame->GetTextDrawPool()->Create(wTextID, (const TextDrawTransmit *)&Transmit, szText);
 }
 
 static void ScrHideTextDraw(RPCParameters *rpcParams)
@@ -1420,7 +1420,8 @@ static void ScrTextDrawSetString(RPCParameters *rpcParams)
         return;
     bsData.Read(szText, wLength);
     szText[wLength] = 0;
-    pNetGame->GetTextDrawPool()->SetText(wTextID, szText);
+    if (CTextDraw *pTextDraw = pNetGame->GetTextDrawPool()->GetAt(wTextID))
+        pTextDraw->SetText(szText);
 }
 
 static void ScrClickTextDraw(RPCParameters *rpcParams)

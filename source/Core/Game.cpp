@@ -107,6 +107,7 @@
 // MessageLoop
 #include "../win/osw.h"
 #include "../Network/netgame.h" // sa-mp
+#include "../Network/nethooks.h" // sa-mp
 #include "../Vehicles/VehicleAnimGroupData.h"
 #include "General.h"
 #include "SurfaceTable.h"
@@ -712,6 +713,7 @@ static void D3DDeviceRestoreCallback()
     if (g_realTimeShadowMan.m_initialised)
         g_realTimeShadowMan.m_needReinit = true;
     CMirrors::d3dRestored = true;
+    NetHook_DeviceRestored(); // sa-mp
 }
 
 bool CGame::InitialiseRenderWare()

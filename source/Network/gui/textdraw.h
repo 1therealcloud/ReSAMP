@@ -1,36 +1,36 @@
 #pragma once
 
 #include <windows.h>
+#include <stddef.h>
 #include <rwcore.h>
-#include <stdint.h>
 
-#define MAX_TEXT_DRAW_LINE 800
+#define MAX_TEXT_DRAW_TEXTURES 200
 
 #pragma pack(push, 1)
 // wire layout of RPC_ShowTextDraw
 struct TextDrawTransmit
 {
-    uint8_t flags;  // 1 box, 2 left, 4 right, 8 center, 16 proportional
+    BYTE flags;  // 1 box, 2 left, 4 right, 8 center, 16 proportional
     float letterWidth, letterHeight;
-    uint32_t letterColor;
+    DWORD letterColor;
     float lineWidth, lineHeight;
-    uint32_t boxColor;
-    uint8_t shadow, outline;
-    uint32_t backgroundColor;
-    uint8_t style, selectable;
+    DWORD boxColor;
+    BYTE shadow, outline;
+    DWORD backgroundColor;
+    BYTE style, selectable;
     float x, y;
-    int16_t model;
+    short model;
     float rotation[3];
     float zoom;
-    int16_t vehicleColor1, vehicleColor2;
+    short vehicleColor1, vehicleColor2;
 };
-#pragma pack(pop)
 
+// colours are kept in CRGBA byte order, as sent
 struct TextDrawData
 {
     float letterWidth, letterHeight;
     DWORD letterColor;
-    BYTE centered, box;
+    BYTE unknown0c, centered, box;
     float lineWidth, lineHeight;
     DWORD boxColor;
     BYTE proportional;
@@ -38,6 +38,9 @@ struct TextDrawData
     BYTE shadow, outline, alignLeft, alignRight;
     DWORD style;
     float x, y;
+    BYTE unknown30[8];
+    DWORD parameter1, parameter2;
+    int textureSlot;
     BYTE selectable;
     short model;
     float rotation[3];
@@ -45,43 +48,49 @@ struct TextDrawData
     short vehicleColor1, vehicleColor2;
 };
 
-// colors are in the byte order of CRGBA, as samp sends them
+struct TextDrawState
+{
+    char text[801];
+    char processedText[801];
+    BYTE unknown642[801];
+    TextDrawData format;
+    BYTE unknown9be;
+    BYTE hasSelectableRect, hasKeyCodes;
+    RECT selectableRect;
+    BYTE hovered;
+    DWORD hoverColor;
+};
 
 class CTextDraw
 {
 public:
-    char m_szText[MAX_TEXT_DRAW_LINE + 1];
-    char m_szString[MAX_TEXT_DRAW_LINE * 4];
-    TextDrawData m_data;
-    bool m_bHasKeyCodes;
-    bool m_bHasSelectableRect;
-    RECT m_rcSelectable;
-    bool m_bHovered;
-    DWORD m_dwHoverColor;
-    RwTexture *m_pTexture;  // style 4 sprite or style 5 preview
-    bool m_bOwnsTexture;
-    bool m_bPreviewDone;
+    TextDrawState data;
 
     CTextDraw(const TextDrawTransmit *info, const char *text);
     ~CTextDraw();
 
     void SetText(const char *text);
-    const char *GetText() { return m_szText; }
-    TextDrawData *GetData() { return &m_data; }
-    RECT *GetSelectableRect();
-    void SetHover(BYTE active, DWORD color);
+    void LoadTexture();
     void Draw();
-    // style 5 render-to-texture, must run outside the main camera update
     void PrepareModelPreview();
     void OnLostDevice();
-
-private:
-    void LoadTexture();
-    void ReleaseTexture();
     void DrawTexture();
     void DrawText();
 };
+#pragma pack(pop)
 
-// renders pending style 5 previews of every live textdraw, called before the main camera update
-void TextDrawPrepareModelPreviews();
-void TextDrawShutdownPreviews();
+static_assert(sizeof(TextDrawTransmit) == 63, "TextDrawTransmit size");
+static_assert(sizeof(TextDrawData) == 91, "TextDrawData size");
+static_assert(offsetof(TextDrawData, textureSlot) == 0x40, "TextDrawData::textureSlot");
+static_assert(offsetof(TextDrawState, format) == 0x963, "TextDrawState::format");
+static_assert(offsetof(TextDrawState, hovered) == 0x9d1, "TextDrawState::hovered");
+static_assert(sizeof(CTextDraw) == 0x9d6, "CTextDraw size");
+
+// texture slots shared by style 4 sprites and style 5 previews, each a CSprite2d's texture
+extern RwTexture *g_textDrawTextures[MAX_TEXT_DRAW_TEXTURES];
+extern DWORD g_textDrawTextureUsed[MAX_TEXT_DRAW_TEXTURES];
+
+int GameAllocateTextDrawTexture();
+void GameReleaseTextDrawTexture(int slot);
+void GameDestroyTextDrawTexture(RwTexture *texture);
+BOOL GameInitializeTextDrawTextures();

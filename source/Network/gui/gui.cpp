@@ -3,6 +3,7 @@
 #include "cmdprocs.h"
 #include "clientconfig.h"
 #include "netapi.h"
+#include "model_preview.h"
 #include "../netpedstate.h"
 #include "../../FrontEnd/Hud.h"
 #include "../../Peds/PlayerPed.h"
@@ -180,6 +181,9 @@ void GuiInitialise()
     pSvrNetStats = new CSvrNetStats;
     pDownloadWindow = new CDownloadWindow;
     pHelpDialog = new CHelpDialog;
+    // samp makes it once for the process and never frees it
+    if (!g_modelPreview)
+        g_modelPreview = new CModelPreview;
     GuiInitialiseDialogs();
     SetupCommands();
 
@@ -193,7 +197,6 @@ void GuiShutdown()
 {
     if (!s_initialised)
         return;
-    TextDrawShutdownPreviews();
     GuiShutdownDialogs();
     GuiReleaseCursor();
     delete pHelpDialog;
@@ -254,9 +257,20 @@ void GuiRecreateFonts()
 
 void GuiPreRender()
 {
-    if (!s_initialised)
+    if (!s_initialised || !pNetGame)
         return;
-    TextDrawPrepareModelPreviews();
+    CTextDrawPool *textDraws = pNetGame->GetTextDrawPool();
+    if (textDraws)
+        textDraws->PrepareModelPreviews();
+}
+
+void NetHook_DeviceRestored()
+{
+    if (!s_initialised || !pNetGame)
+        return;
+    CTextDrawPool *textDraws = pNetGame->GetTextDrawPool();
+    if (textDraws)
+        textDraws->OnLostDevice();
 }
 
 static void GuiEndRender()

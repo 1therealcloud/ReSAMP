@@ -40,34 +40,40 @@ void CTextDrawSelection::ResetTextDraws()
     CTextDrawPool *pool = pNetGame ? pNetGame->GetTextDrawPool() : nullptr;
     if (!pool)
         return;
-    for (int id = 0; id < MAX_TEXT_DRAWS_TOTAL; id++)
+    for (int id = 0; id != MAX_TEXT_DRAWS_TOTAL; id++)
     {
         CTextDraw *textDraw = pool->GetAt((WORD)id);
-        if (textDraw)
-            textDraw->SetHover(0, 0);
+        if (!textDraw)
+            continue;
+        textDraw->data.hovered = 0;
+        textDraw->data.hoverColor = 0;
     }
 }
 
 void CTextDrawSelection::UpdateHovered()
 {
-    CTextDrawPool *pool = pNetGame ? pNetGame->GetTextDrawPool() : nullptr;
-    m_wHoveredId = 0xffff;
-    if (!pool)
-        return;
     // samp reads the system cursor here
     POINT point;
     GuiGetCursorPos(&point);
-    for (int id = 0; id < MAX_TEXT_DRAWS_TOTAL; id++)
+    CTextDrawPool *pool = pNetGame ? pNetGame->GetTextDrawPool() : nullptr;
+    if (!pool)
+        return;
+    m_wHoveredId = 0xffff;
+    for (int id = 0; id != MAX_TEXT_DRAWS_TOTAL; id++)
     {
         CTextDraw *textDraw = pool->GetAt((WORD)id);
         if (!textDraw)
             continue;
-        textDraw->SetHover(0, 0);
-        RECT *rect = textDraw->GetSelectableRect();
-        if (!rect || !PtInRect(rect, point))
+        textDraw->data.hovered = 0;
+        textDraw->data.hoverColor = 0;
+        // the rect the last DrawText or DrawTexture left
+        if (!textDraw->data.format.selectable || !textDraw->data.hasSelectableRect)
+            continue;
+        if (!PtInRect(&textDraw->data.selectableRect, point))
             continue;
         m_wHoveredId = (WORD)id;
-        textDraw->SetHover(1, m_dwHoverColor);
+        textDraw->data.hovered = 1;
+        textDraw->data.hoverColor = m_dwHoverColor;
     }
 }
 

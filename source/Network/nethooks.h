@@ -68,6 +68,9 @@ bool NetHook_CameraFadeDisabled();
 bool NetHook_HudHidden();
 bool NetHook_StatsLocked();
 bool NetHook_GuiCursorVisible();
+// Core/Game.cpp D3DDeviceRestoreCallback: sa-mp's OnLostDevice, style 5 textdraw previews are released and
+// rendered again (gui.cpp)
+void NetHook_DeviceRestored();
 // Core/Renderer.cpp CObject::SetupLighting: false when /togobjlight turned script object lighting off (cmdprocs.cpp)
 bool NetHook_ObjectLighting(CObject *pObject);
 

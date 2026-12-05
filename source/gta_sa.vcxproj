@@ -489,6 +489,7 @@
     <ClCompile Include="Network\gui\scoreboard.cpp" />
     <ClCompile Include="Network\gui\spawnscreen.cpp" />
     <ClCompile Include="Network\gui\textdraw.cpp" />
+    <ClCompile Include="Network\gui\model_preview.cpp" />
     <ClCompile Include="Network\gui\textdrawselection.cpp" />
     <ClCompile Include="Network\gui\objectedit.cpp" />
   </ItemGroup>
@@ -902,6 +903,7 @@
     <ClInclude Include="Network\gui\scoreboard.h" />
     <ClInclude Include="Network\gui\spawnscreen.h" />
     <ClInclude Include="Network\gui\textdraw.h" />
+    <ClInclude Include="Network\gui\model_preview.h" />
     <ClInclude Include="Network\gui\textdrawselection.h" />
     <ClInclude Include="Network\gui\objectedit.h" />
   </ItemGroup>

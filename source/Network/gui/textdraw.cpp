@@ -1,113 +1,194 @@
 #include "textdraw.h"
-#include "guibase.h"
+#include "model_preview.h"
 #include "../../Renderer/font.h"
 #include "../../Renderer/sprite2d.h"
-#include "../../Renderer/Streaming.h"
 #include "../../ModelInfo/ModelInfo.h"
 #include "../../ModelInfo/BaseModelInfo.h"
 #include "../../RwStuff/TxdStore.h"
-#include "../../RwStuff/setup.h"
 #include "../../Text/messages.h"
+#include "../../skeleton/skeleton.h"
 
-#include <rpworld.h>
-#include <string.h>
+#include <sys/stat.h>
 #include <stdio.h>
 #include <stdlib.h>
-#include <vector>
-#include <algorithm>
+#include <string.h>
 
-#define PREVIEW_SIZE 256
+RwTexture *g_textDrawTextures[MAX_TEXT_DRAW_TEXTURES];
+DWORD g_textDrawTextureUsed[MAX_TEXT_DRAW_TEXTURES];
 
-static std::vector<CTextDraw *> s_textDraws;
+static const float g_textDrawHalf = 0.5f;
+static const float g_textDrawVirtualWidth = 640.0f;
+static const float g_textDrawVirtualHeight = 448.0f;
+static const char g_textDrawUnmatchedTilde[23] = "Error: unmatched tilde";
+static const char g_textDrawLongKeyString[40] = "Error: can't use k-codes in long string";
 
-static CRGBA ToRGBA(DWORD color)
+static CRGBA TextDrawColor(DWORD color)
 {
-    // samp packs the colour in CRGBA byte order
+    // the dword is passed on as the CRGBA it was sent as
     CRGBA rgba;
-    memcpy(&rgba, &color, 4);
+    memcpy(&rgba, &color, sizeof(rgba));
     return rgba;
 }
 
-static DWORD RGBAToARGB(DWORD color)
+static BOOL GameFileExists(const char *path)
 {
-    CRGBA c = ToRGBA(color);
-    return ((DWORD)c.alpha << 24) | ((DWORD)c.red << 16) | ((DWORD)c.green << 8) | c.blue;
+    struct _stat state;
+    return _stat(path, &state) == 0;
+}
+
+static BOOL GameLoadTextureDictionary(const char *name, const char *filename, BYTE fromSamp)
+{
+    char directory[65], path[129];
+    if (fromSamp)
+        strncpy_s(directory, "SAMP\\", _TRUNCATE);
+    else
+        strncpy_s(directory, "models\\txd", _TRUNCATE);
+    int index = CTxdStore::FindTxdSlot(name);
+    if (index != -1)
+        return TRUE;
+    index = CTxdStore::AddTxdSlot(name);
+    snprintf(path, sizeof(path), "%s\\%s.txd", directory, filename);
+    if (GameFileExists(path))
+    {
+        CTxdStore::LoadTxd(index, path);
+        CTxdStore::AddRef(index);
+        return TRUE;
+    }
+    return FALSE;
+}
+
+static RwTexture *GameLoadDictionaryTexture(const char *dictionary, const char *name)
+{
+    int index = CTxdStore::FindTxdSlot(dictionary);
+    if (index == -1)
+        return nullptr;
+    CTxdStore::PushCurrentTxd();
+    CTxdStore::SetCurrentTxd(index);
+    // a one-pointer sprite on the stack, its texture is handed out
+    CSprite2d sprite;
+    sprite.SetTexture((char *)name);
+    RwTexture *texture = sprite.mpTexture;
+    sprite.mpTexture = nullptr;
+    CTxdStore::PopCurrentTxd();
+    return texture;
+}
+
+int GameAllocateTextDrawTexture()
+{
+    for (int i = 0; i != MAX_TEXT_DRAW_TEXTURES; i++)
+        if (!g_textDrawTextureUsed[i])
+        {
+            g_textDrawTextureUsed[i] = 1;
+            return i;
+        }
+    return -1;
+}
+
+void GameReleaseTextDrawTexture(int slot)
+{
+    if (slot >= 0 && slot < MAX_TEXT_DRAW_TEXTURES)
+    {
+        g_textDrawTextureUsed[slot] = 0;
+        if (g_textDrawTextures[slot])
+            GameDestroyTextDrawTexture(g_textDrawTextures[slot]);
+        g_textDrawTextures[slot] = nullptr;
+    }
+}
+
+void GameDestroyTextDrawTexture(RwTexture *texture)
+{
+    CSprite2d sprite;
+    sprite.mpTexture = texture;
+    sprite.Delete();
+}
+
+static void GameDrawTextDrawTexture(RwTexture *texture, const CRect &rect, DWORD color)
+{
+    if (texture)
+    {
+        RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, (void *)rwFILTERLINEAR);
+        CSprite2d sprite;
+        sprite.mpTexture = texture;
+        sprite.Draw(rect, TextDrawColor(color));
+        sprite.mpTexture = nullptr;
+    }
+}
+
+// usage flags first, then the textures, without releasing them
+BOOL GameInitializeTextDrawTextures()
+{
+    memset(g_textDrawTextureUsed, 0, sizeof(g_textDrawTextureUsed));
+    memset(g_textDrawTextures, 0, sizeof(g_textDrawTextures));
+    return TRUE;
 }
 
 CTextDraw::CTextDraw(const TextDrawTransmit *info, const char *text)
 {
-    memset(&m_data, 0, sizeof(m_data));
-    m_data.letterWidth = info->letterWidth;
-    m_data.letterHeight = info->letterHeight;
-    m_data.letterColor = info->letterColor;
-    m_data.centered = (info->flags >> 3) & 1;
-    m_data.box = info->flags & 1;
-    m_data.lineWidth = info->lineWidth;
-    m_data.lineHeight = info->lineHeight;
-    m_data.boxColor = info->boxColor;
-    m_data.proportional = (info->flags >> 4) & 1;
-    m_data.backgroundColor = info->backgroundColor;
-    m_data.shadow = info->shadow;
-    m_data.outline = info->outline;
-    m_data.alignLeft = (info->flags >> 1) & 1;
-    m_data.alignRight = (info->flags >> 2) & 1;
-    m_data.style = info->style;
-    m_data.x = info->x;
-    m_data.y = info->y;
-    m_data.selectable = info->selectable;
-    m_data.model = info->model;
-    memcpy(m_data.rotation, info->rotation, sizeof(m_data.rotation));
-    m_data.zoom = info->zoom;
-    m_data.vehicleColor1 = info->vehicleColor1;
-    m_data.vehicleColor2 = info->vehicleColor2;
-
-    m_bHasKeyCodes = false;
-    m_bHasSelectableRect = false;
-    memset(&m_rcSelectable, 0, sizeof(m_rcSelectable));
-    m_bHovered = false;
-    m_dwHoverColor = 0;
-    m_pTexture = nullptr;
-    m_bOwnsTexture = false;
-    m_bPreviewDone = false;
-    m_szText[0] = 0;
+    memset(&data.format, 0, sizeof(data.format));
+    data.format.letterWidth = info->letterWidth;
+    data.format.letterHeight = info->letterHeight;
+    data.format.letterColor = info->letterColor;
+    data.format.unknown0c = 0;
+    data.format.centered = (info->flags >> 3) & 1;
+    data.format.box = info->flags & 1;
+    data.format.lineWidth = info->lineWidth;
+    data.format.lineHeight = info->lineHeight;
+    data.format.boxColor = info->boxColor;
+    data.format.proportional = (info->flags >> 4) & 1;
+    data.format.backgroundColor = info->backgroundColor;
+    data.format.shadow = info->shadow;
+    data.format.outline = info->outline;
+    data.format.alignLeft = (info->flags >> 1) & 1;
+    data.format.alignRight = (info->flags >> 2) & 1;
+    data.format.style = info->style;
+    data.format.x = info->x;
+    data.format.y = info->y;
+    data.format.parameter1 = 0xffffffff;
+    data.format.parameter2 = 0xffffffff;
+    data.format.selectable = info->selectable;
+    data.format.model = info->model;
+    data.format.rotation[0] = info->rotation[0];
+    data.format.rotation[1] = info->rotation[1];
+    data.format.rotation[2] = info->rotation[2];
+    data.format.zoom = info->zoom;
+    data.format.vehicleColor1 = info->vehicleColor1;
+    data.format.vehicleColor2 = info->vehicleColor2;
+    data.hasKeyCodes = 0;
+    data.format.textureSlot = -1;
     SetText(text);
-    s_textDraws.push_back(this);
+    if (data.format.style == 4)
+    {
+        data.format.textureSlot = GameAllocateTextDrawTexture();
+        LoadTexture();
+    }
+    data.hasSelectableRect = 0;
+    data.selectableRect.left = 0;
+    data.selectableRect.right = 0;
+    data.selectableRect.top = 0;
+    data.selectableRect.bottom = 0;
+    data.hovered = 0;
+    data.hoverColor = 0;
 }
 
 CTextDraw::~CTextDraw()
 {
-    ReleaseTexture();
-    s_textDraws.erase(std::remove(s_textDraws.begin(), s_textDraws.end(), this), s_textDraws.end());
-}
-
-void CTextDraw::ReleaseTexture()
-{
-    if (m_pTexture && m_bOwnsTexture)
-        RwTextureDestroy(m_pTexture);
-    m_pTexture = nullptr;
-    m_bOwnsTexture = false;
-    m_bPreviewDone = false;
-}
-
-void CTextDraw::OnLostDevice()
-{
-    // camera texture rasters do not survive a device reset
-    if (m_data.style == 5)
-        ReleaseTexture();
+    GameReleaseTextDrawTexture(data.format.textureSlot);
 }
 
 void CTextDraw::SetText(const char *text)
 {
-    memset(m_szText, 0, sizeof(m_szText));
-    if (strlen(text) >= MAX_TEXT_DRAW_LINE)
+    char *state = data.text;
+    // cleared before the input length is read
+    memset(state, 0, 800);
+    if (strlen(text) >= 800)
         return;
-    strcpy_s(m_szText, text);
-    m_bHasKeyCodes = false;
-
-    // validate ~tokens~ like samp, a broken token crashes the game font
+    strncpy_s(state, 801, text, 800);
+    state[800] = 0;
+    data.hasKeyCodes = 0;
+    char *p = state;
     bool inside = false, valid = true;
     int length = 0;
-    for (const char *p = m_szText; *p; ++p)
+    for (; *p; ++p)
     {
         if (*p == '~')
         {
@@ -115,7 +196,7 @@ void CTextDraw::SetText(const char *text)
             {
                 inside = true;
                 if (p[1] == 'k' || p[1] == 'K')
-                    m_bHasKeyCodes = true;
+                    data.hasKeyCodes = 1;
             }
             else
             {
@@ -129,285 +210,215 @@ void CTextDraw::SetText(const char *text)
     }
     if (!valid || inside)
     {
-        strcpy_s(m_szText, "Error: unmatched tilde");
-        m_bHasKeyCodes = false;
+        memcpy(state, g_textDrawUnmatchedTilde, sizeof(g_textDrawUnmatchedTilde));
+        data.hasKeyCodes = 0;
     }
-    if (m_bHasKeyCodes && strlen(m_szText) > 255)
+    if (data.hasKeyCodes && strlen(state) > 255)
     {
-        strcpy_s(m_szText, "Error: can't use k-codes in long string");
-        m_bHasKeyCodes = false;
+        memcpy(state, g_textDrawLongKeyString, sizeof(g_textDrawLongKeyString));
+        data.hasKeyCodes = 0;
     }
-    if (m_data.style == 4)
+    if (data.format.style == 4 && data.format.textureSlot != -1)
     {
-        ReleaseTexture();
+        GameReleaseTextDrawTexture(data.format.textureSlot);
+        data.format.textureSlot = GameAllocateTextDrawTexture();
         LoadTexture();
     }
 }
 
 void CTextDraw::LoadTexture()
 {
-    // text is "dictionary:texture"
-    const char *colon = strchr(m_szText, ':');
-    if (!colon || strlen(m_szText) >= 64 || strchr(m_szText, '\\') || strchr(m_szText, '/'))
+    char dictionary[65] = {0}, texture[65] = {0}, selected[65] = {0};
+    const char *text = data.text;
+    const char *colon = strchr(text, ':');
+    if (!colon || strlen(text) >= 64 || strchr(text, '\\') || strchr(text, '/'))
         return;
-    char dictionary[65] = {0}, texture[65] = {0};
-    memcpy(dictionary, m_szText, colon - m_szText);
-    strcpy_s(texture, colon + 1);
-
-    const char *file = dictionary;
-    if (!_stricmp(dictionary, "vehicleprev"))
-        file = "vehicles128";
-    int slot = CTxdStore::FindTxdSlot(dictionary);
-    if (slot == -1)
+    if (colon - text >= (int)sizeof(dictionary))
+        return;
+    memcpy(dictionary, text, colon - text);
+    strncpy_s(texture, colon + 1, _TRUNCATE);
+    if (data.format.textureSlot == -1)
+        return;
+#pragma todo("custom models: mdl<id> dictionaries resolve to the custom object's txd hash")
+    if (!memcmp(dictionary, "hud", 4))
+        strncpy_s(selected, "hud", _TRUNCATE);
+    else if (!memcmp(dictionary, "samaps", 7))
     {
-        char path[MAX_PATH];
-        sprintf_s(path, "models\\txd\\%s.txd", file);
-        slot = CTxdStore::AddTxdSlot(dictionary);
-        if (!CTxdStore::LoadTxd(slot, path))
-        {
-            CTxdStore::RemoveTxdSlot(slot);
+        strncpy_s(selected, "samaps", _TRUNCATE);
+        if (!GameLoadTextureDictionary(selected, "samaps", 1))
             return;
-        }
-        CTxdStore::AddRef(slot);
     }
-    CTxdStore::PushCurrentTxd();
-    CTxdStore::SetCurrentTxd(slot);
-    m_pTexture = RwTextureRead(texture, nullptr);
-    CTxdStore::PopCurrentTxd();
-    // the dictionary keeps its own reference, ours is released on change
-    m_bOwnsTexture = m_pTexture != nullptr;
-}
-
-RECT *CTextDraw::GetSelectableRect()
-{
-    return m_data.selectable && m_bHasSelectableRect ? &m_rcSelectable : nullptr;
-}
-
-void CTextDraw::SetHover(BYTE active, DWORD color)
-{
-    m_bHovered = active != 0;
-    m_dwHoverColor = color;
+    else if (!memcmp(dictionary, "vehicleprev", 12))
+    {
+        strncpy_s(selected, "vehicleprev", _TRUNCATE);
+        if (!GameLoadTextureDictionary(selected, "vehicles128", 1))
+            return;
+    }
+    else
+    {
+        // samp checks mdl<id> custom object dictionaries ahead of this
+        strncpy_s(selected, dictionary, 10);
+        if (!GameLoadTextureDictionary(selected, dictionary, 0))
+            return;
+    }
+    g_textDrawTextures[data.format.textureSlot] = GameLoadDictionaryTexture(selected, texture);
 }
 
 void CTextDraw::Draw()
 {
-    if (m_data.style == 4 || m_data.style == 5)
+    if (data.format.textureSlot != -1)
         DrawTexture();
     else
         DrawText();
 }
 
+void CTextDraw::OnLostDevice()
+{
+    if (data.format.style == 5 && data.format.textureSlot != -1)
+    {
+        GameReleaseTextDrawTexture(data.format.textureSlot);
+        data.format.textureSlot = -1;
+    }
+}
+
 void CTextDraw::DrawTexture()
 {
-    float sx = GuiScreenWidth() / 640.0f, sy = GuiScreenHeight() / 448.0f;
-    float x = m_data.x * sx, y = m_data.y * sy;
-    float w = m_data.lineWidth * sx, h = m_data.lineHeight * sy;
-    DWORD color = RGBAToARGB(m_bHovered ? m_dwHoverColor : m_data.letterColor);
-
-    if (m_data.style == 5)
-    {
-        // preview background then the rendered model
-        if (!m_pTexture)
-            GuiDrawRect(x, y, w, h, RGBAToARGB(m_data.backgroundColor));
-        else
-            GuiDrawTexture(m_pTexture, x, y, w, h, color);
-    }
-    else if (m_pTexture)
-        GuiDrawTexture(m_pTexture, x, y, w, h, color);
-
-    m_rcSelectable.left = (LONG)x;
-    m_rcSelectable.top = (LONG)y;
-    m_rcSelectable.right = (LONG)(x + w);
-    m_rcSelectable.bottom = (LONG)(y + h);
-    m_bHasSelectableRect = true;
+    const BYTE highlighted = data.hovered;
+    const float scaleX = (float)((double)RsGlobal.screenWidth * gfHudScaleX);
+    const float scaleY = (float)((double)RsGlobal.screenHeight * gfHudScaleY);
+    // the sprite's rectangle: left, top edge, right, bottom edge
+    const float left = data.format.x * scaleX;
+    const float top = data.format.y * scaleY;
+    const float right = (float)(((double)data.format.x + data.format.lineWidth) * scaleX);
+    const float bottom = (float)(((double)data.format.y + data.format.lineHeight) * scaleY);
+    const DWORD color = highlighted ? data.hoverColor : data.format.letterColor;
+    GameDrawTextDrawTexture(g_textDrawTextures[data.format.textureSlot], CRect(left, top, right, bottom), color);
+    RECT &selection = data.selectableRect;
+    const LONG selectionLeft = (LONG)(__int64)left;
+    selection.left = selectionLeft;
+    selection.right = (LONG)(__int64)((double)scaleX * data.format.lineWidth + selectionLeft);
+    const LONG selectionTop = (LONG)(__int64)top;
+    selection.top = selectionTop;
+    selection.bottom = (LONG)(__int64)((double)scaleY * data.format.lineHeight + selectionTop);
+    data.hasSelectableRect = 1;
 }
 
 void CTextDraw::DrawText()
 {
-    if (!m_szText[0])
+    char *text = data.text;
+    if (!text[0])
         return;
-    strcpy_s(m_szString, m_szText);
-
-    float screenW = (float)GuiScreenWidth(), screenH = (float)GuiScreenHeight();
-    const float hudX = 1.0f / 640.0f, hudY = 1.0f / 448.0f;
-
-    CFont::SetScale(screenW * m_data.letterWidth * hudX, screenH * m_data.letterHeight * hudY * 0.5f);
-    CFont::SetColor(ToRGBA(m_bHovered ? m_dwHoverColor : m_data.letterColor));
+    char *buffer = data.processedText;
+    strcpy_s(buffer, sizeof(data.processedText), text);
+    const float screenW = (float)RsGlobal.screenWidth, screenH = (float)RsGlobal.screenHeight;
+    const float hudX = gfHudScaleX, hudY = gfHudScaleY;
+    const float scaleY = (float)((double)screenH * data.format.letterHeight * hudY * g_textDrawHalf);
+    const float scaleX = (float)((double)screenW * data.format.letterWidth * hudX);
+    CFont::SetScale(scaleX, scaleY);
+    CFont::SetColor(TextDrawColor(data.hovered ? data.hoverColor : data.format.letterColor));
     CFont::SetJustify(false);
-    CFont::SetOrientation(m_data.alignRight ? FO_RIGHT : (m_data.centered ? FO_CENTRE : FO_LEFT));
-    float wrapX = screenW * m_data.lineWidth * hudX;
-    float wrapY = screenW * m_data.lineHeight * hudX;
+    CFont::SetOrientation(data.format.alignRight ? FO_RIGHT : (data.format.centered ? FO_CENTRE : FO_LEFT));
+    const float wrapX = (float)((double)screenW * data.format.lineWidth * hudX);
     CFont::SetWrapx(wrapX);
+    const float wrapY = (float)((double)screenW * data.format.lineHeight * hudX);
     CFont::SetCentreSize(wrapY);
-    CFont::SetBackground(m_data.box != 0, false);
-    CFont::SetBackgroundColor(ToRGBA(m_data.boxColor));
-    CFont::SetProportional(m_data.proportional != 0);
-    CFont::SetDropColor(ToRGBA(m_data.backgroundColor));
-    if (m_data.outline)
-        CFont::SetEdge((int8)m_data.outline);
+    CFont::SetBackground(data.format.box, false);
+    CFont::SetBackgroundColor(TextDrawColor(data.format.boxColor));
+    CFont::SetProportional(data.format.proportional);
+    CFont::SetDropColor(TextDrawColor(data.format.backgroundColor));
+    if (data.format.outline)
+        CFont::SetEdge((int8)data.format.outline);
     else
-        CFont::SetDropShadowPosition((int8)m_data.shadow);
-    CFont::SetFontStyle((uint8)m_data.style);
-    if (m_bHasKeyCodes)
-        CMessages::InsertPlayerControlKeysInString(m_szString);
-
-    float posX = screenW - (640.0f - m_data.x) * (screenW * hudX);
-    float posY = screenH - (448.0f - m_data.y) * (screenH * hudY);
-    CFont::PrintString(posX, posY, m_szString);
+        CFont::SetDropShadowPosition((int8)data.format.shadow);
+    CFont::SetFontStyle((uint8)data.format.style);
+    CMessages::InsertNumberInString(buffer, -1, -1, -1, -1, -1, -1, buffer);
+    if (data.hasKeyCodes)
+        CMessages::InsertPlayerControlKeysInString(buffer);
+    const float posY = (float)(screenH - ((double)g_textDrawVirtualHeight - data.format.y) * ((double)screenH * hudY));
+    const float posX = (float)(screenW - ((double)g_textDrawVirtualWidth - data.format.x) * ((double)screenW * hudX));
+    CFont::PrintString(posX, posY, buffer);
     CFont::SetEdge(0);
 
-    if (m_data.alignRight)
+    RECT &selection = data.selectableRect;
+    if (data.format.alignRight)
     {
-        m_rcSelectable.left = (LONG)(posX - (wrapX - posX));
-        m_rcSelectable.right = (LONG)posX;
+        selection.left = (LONG)(__int64)(posX - ((double)wrapX - posX));
+        selection.right = (LONG)(__int64)posX;
     }
-    else if (m_data.centered)
+    else if (data.format.centered)
     {
-        m_rcSelectable.left = (LONG)(posX - wrapY * 0.5f);
-        m_rcSelectable.right = m_rcSelectable.left + (LONG)wrapY;
+        const LONG left = (LONG)(__int64)(posX - (double)wrapY * g_textDrawHalf);
+        selection.left = left;
+        selection.right = (LONG)((DWORD)left + (DWORD)(__int64)wrapY);
     }
     else
     {
-        m_rcSelectable.left = (LONG)posX;
-        m_rcSelectable.right = (LONG)wrapX;
+        selection.left = (LONG)(__int64)posX;
+        selection.right = (LONG)(__int64)(((double)wrapX - posX) + posX);
     }
-    m_rcSelectable.top = (LONG)posY;
-    m_rcSelectable.bottom = (LONG)(posY + (!m_data.alignRight && m_data.centered ? wrapX : wrapY));
-    m_bHasSelectableRect = true;
+    selection.top = (LONG)(__int64)posY;
+    const float height = !data.format.alignRight && data.format.centered ? wrapX : wrapY;
+    selection.bottom = (LONG)(__int64)((double)posY + height);
+    data.hasSelectableRect = 1;
 }
 
-// model preview through a private rw camera rendering into a texture raster
-
-static RwCamera *s_previewCamera;
-static RwRaster *s_previewZRaster;
-
-static bool CreatePreviewCamera()
+static bool IsPedModel(int model)
 {
-    if (s_previewCamera)
-        return true;
-    s_previewCamera = RwCameraCreate();
-    if (!s_previewCamera)
+    if (model < 0 || model > 30000 || model >= NUM_MODEL_INFOS)
         return false;
-    RwCameraSetFrame(s_previewCamera, RwFrameCreate());
-    s_previewZRaster = RwRasterCreate(PREVIEW_SIZE, PREVIEW_SIZE, 0, rwRASTERTYPEZBUFFER);
-    RwCameraSetZRaster(s_previewCamera, s_previewZRaster);
-    RwCameraSetNearClipPlane(s_previewCamera, 0.05f);
-    RwCameraSetFarClipPlane(s_previewCamera, 300.0f);
-    RwV2d view = {0.5f, 0.5f};
-    RwCameraSetViewWindow(s_previewCamera, &view);
-    RwCameraSetProjection(s_previewCamera, rwPERSPECTIVE);
-    // world lights give the model the current time of day lighting
-    if (Scene.world)
-        RpWorldAddCamera(Scene.world, s_previewCamera);
-    return true;
+    CBaseModelInfo *info = CModelInfo::GetModelInfo(model);
+    return info && info->GetModelType() == MI_TYPE_PED;
 }
 
-void TextDrawShutdownPreviews()
+static bool HasModelInfo(int model)
 {
-    if (!s_previewCamera)
-        return;
-    if (Scene.world)
-        RpWorldRemoveCamera(Scene.world, s_previewCamera);
-    RwFrame *frame = RwCameraGetFrame(s_previewCamera);
-    RwCameraSetFrame(s_previewCamera, nullptr);
-    if (frame)
-        RwFrameDestroy(frame);
-    RwCameraSetZRaster(s_previewCamera, nullptr);
-    RwCameraSetRaster(s_previewCamera, nullptr);
-    if (s_previewZRaster)
-        RwRasterDestroy(s_previewZRaster);
-    RwCameraDestroy(s_previewCamera);
-    s_previewCamera = nullptr;
-    s_previewZRaster = nullptr;
+    return model >= 0 && model < NUM_MODEL_INFOS && CModelInfo::GetModelInfo(model) != nullptr;
 }
 
 void CTextDraw::PrepareModelPreview()
 {
-    if (m_data.style != 5 || m_bPreviewDone)
+    if (data.format.style != 5 || data.format.textureSlot != -1)
         return;
-    m_bPreviewDone = true;
-
-    int model = m_data.model;
-    if (model < 0 || model >= 20000)
-        return;
-    CBaseModelInfo *info = CModelInfo::GetModelInfo(model);
-    if (!info || !CreatePreviewCamera())
-        return;
-    if (!CStreaming::HasModelLoaded(model))
+    short *model = &data.format.model;
+#pragma todo("custom models: unknown custom ped models fall back to 0, unloadable custom objects to 18631")
+    RwTexture *created;
+    if (IsPedModel(*model))
     {
-        CStreaming::RequestModel(model, STRFLAG_DONTDELETE);
-        CStreaming::LoadAllRequestedModels(false);
-        if (!CStreaming::HasModelLoaded(model))
-            return;
+        if (!HasModelInfo(*model))
+            *model = 0;
+        created = g_modelPreview->RenderPed(*model, data.format.backgroundColor, (CVector *)data.format.rotation,
+                                            data.format.zoom);
     }
-
-    RwRaster *raster = RwRasterCreate(PREVIEW_SIZE, PREVIEW_SIZE, 0, rwRASTERTYPECAMERATEXTURE);
-    if (!raster)
-        return;
-    RwObject *object = info->CreateInstance();
-    if (!object)
+    else if (*model >= 400 && *model <= 611)
     {
-        RwRasterDestroy(raster);
-        return;
+        created = g_modelPreview->RenderVehicle(*model, data.format.backgroundColor, (CVector *)data.format.rotation,
+                                                data.format.zoom, data.format.vehicleColor1, data.format.vehicleColor2);
     }
-
-    // orient the model with the textdraw rotation and back the camera off by its bounds
-    bool isClump = RwObjectGetType(object) == rpCLUMP;
-    RwFrame *frame = isClump ? RpClumpGetFrame((RpClump *)object) : RpAtomicGetFrame((RpAtomic *)object);
-    RwMatrix *matrix = RwFrameGetMatrix(frame);
-    RwMatrixSetIdentity(matrix);
-    RwV3d axisX = {1, 0, 0}, axisY = {0, 1, 0}, axisZ = {0, 0, 1};
-    RwMatrixRotate(matrix, &axisX, m_data.rotation[0], rwCOMBINEREPLACE);
-    RwMatrixRotate(matrix, &axisY, m_data.rotation[1], rwCOMBINEPOSTCONCAT);
-    RwMatrixRotate(matrix, &axisZ, m_data.rotation[2], rwCOMBINEPOSTCONCAT);
-    RwFrameUpdateObjects(frame);
-
-    float radius = info->GetColModel().GetBoundRadius();
-    float distance = (radius > 0.1f ? radius : 1.0f) * 2.2f * (m_data.zoom > 0.0f ? m_data.zoom : 1.0f);
-    RwFrame *camFrame = RwCameraGetFrame(s_previewCamera);
-    RwMatrix *cam = RwFrameGetMatrix(camFrame);
-    RwMatrixSetIdentity(cam);
-    cam->right.x = -1.0f; cam->right.y = 0; cam->right.z = 0;
-    cam->up.x = 0; cam->up.y = 0; cam->up.z = 1.0f;
-    cam->at.x = 0; cam->at.y = 1.0f; cam->at.z = 0;
-    cam->pos.x = 0; cam->pos.y = -distance; cam->pos.z = 0;
-    RwMatrixUpdate(cam);
-    RwFrameUpdateObjects(camFrame);
-
-    RwCameraSetRaster(s_previewCamera, raster);
-    CRGBA bg = ToRGBA(m_data.backgroundColor);
-    RwRGBA clear = {bg.red, bg.green, bg.blue, bg.alpha};
-    RwCameraClear(s_previewCamera, &clear, rwCAMERACLEARIMAGE | rwCAMERACLEARZ);
-    if (RwCameraBeginUpdate(s_previewCamera))
+    else if ((*model > 320 && *model <= 373) || *model >= 615)
     {
-        RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void *)TRUE);
-        RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void *)TRUE);
-        RwRenderStateSet(rwRENDERSTATECULLMODE, (void *)rwCULLMODECULLNONE);
-        if (isClump)
-            RpClumpRender((RpClump *)object);
-        else
-            RpAtomicRender((RpAtomic *)object);
-        RwCameraEndUpdate(s_previewCamera);
+        if (!HasModelInfo(*model))
+            *model = 18631;
+        created = g_modelPreview->RenderObject(*model, data.format.backgroundColor, (CVector *)data.format.rotation,
+                                               data.format.zoom);
     }
-    RwCameraSetRaster(s_previewCamera, nullptr);
-
-    if (isClump)
-        RpClumpDestroy((RpClump *)object);
     else
     {
-        RpAtomicSetFrame((RpAtomic *)object, nullptr);
-        RpAtomicDestroy((RpAtomic *)object);
-        RwFrameDestroy(frame);
+        if (*model >= 0)
+            return;
+        // negative ids are custom objects
+        if (!HasModelInfo(*model))
+            *model = 18631;
+        created = g_modelPreview->RenderObject(*model, data.format.backgroundColor, (CVector *)data.format.rotation,
+                                               data.format.zoom);
     }
-
-    m_pTexture = RwTextureCreate(raster);
-    m_bOwnsTexture = m_pTexture != nullptr;
-    if (!m_pTexture)
-        RwRasterDestroy(raster);
-}
-
-void TextDrawPrepareModelPreviews()
-{
-    for (size_t i = 0; i < s_textDraws.size(); i++)
-        s_textDraws[i]->PrepareModelPreview();
+    if (created)
+    {
+        int slot = GameAllocateTextDrawTexture();
+        data.format.textureSlot = slot;
+        // samp publishes the texture even into slot -1
+        if (slot != -1)
+            g_textDrawTextures[slot] = created;
+        else
+            GameDestroyTextDrawTexture(created);
+    }
 }

@@ -57,14 +57,8 @@ NET_WIRE_OFFSET(TEXT_DRAW_TRANSMIT, wColor2, 61);
 
 #define MAX_TEXT_DRAW_LINE 800
 
-// a textdraw's data; the gui's CTextDraw renders it
-struct NetTextDraw
-{
-    TEXT_DRAW_TRANSMIT transmit;
-    char szText[MAX_TEXT_DRAW_LINE + 1];
-};
-
-class CTextDraw; // gui render object
+class CTextDraw;
+struct TextDrawTransmit;
 
 // ids 0..2047 global, 2048..2303 per-player
 #define MAX_TEXT_DRAWS_TOTAL (MAX_TEXT_DRAWS + MAX_PLAYER_TEXT_DRAWS)
@@ -72,20 +66,18 @@ class CTextDraw; // gui render object
 class CTextDrawPool
 {
 public:
+    DWORD active[MAX_TEXT_DRAWS_TOTAL];
+    CTextDraw *draws[MAX_TEXT_DRAWS_TOTAL];
+
     CTextDrawPool();
     ~CTextDrawPool();
 
-    void New(WORD wText, TEXT_DRAW_TRANSMIT *pTransmit, const char *szText);
-    void Delete(WORD wText);
-    void SetText(WORD wText, const char *szText);
+    void Delete(WORD id);
+    CTextDraw *Create(WORD id, const TextDrawTransmit *info, const char *text);
     void Draw();
+    void PrepareModelPreviews();
+    void OnLostDevice();
 
-    NetTextDraw *GetData(WORD wText) { return wText < MAX_TEXT_DRAWS_TOTAL && m_bSlotState[wText] ? &m_TextDraws[wText] : nullptr; }
-    CTextDraw *GetAt(WORD wText) { return wText < MAX_TEXT_DRAWS_TOTAL && m_bSlotState[wText] ? m_pTextDraw[wText] : nullptr; }
-    bool GetSlotState(WORD wText) { return wText < MAX_TEXT_DRAWS_TOTAL && m_bSlotState[wText]; }
-
-private:
-    NetTextDraw m_TextDraws[MAX_TEXT_DRAWS_TOTAL];
-    CTextDraw *m_pTextDraw[MAX_TEXT_DRAWS_TOTAL];
-    bool m_bSlotState[MAX_TEXT_DRAWS_TOTAL];
+    // ScrTextDrawSetString's active and draws checks
+    CTextDraw *GetAt(WORD id) { return id < MAX_TEXT_DRAWS_TOTAL && active[id] ? draws[id] : nullptr; }
 };
