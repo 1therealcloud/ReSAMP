@@ -60,7 +60,7 @@ CVehicle* CVehicle::CreateScriptTrain(int iModel, const CVector& vecPos, float f
         LoadModel(449);
         UInt32 config = iModel == 537 ? 5 : (iModel == 538 ? 3 : 9);
         CTrain* pEngine = nullptr;
-        CTrain::CreateMissionTrain(vecPos, fRotation > 180.0f, config, &pEngine, nullptr, true);
+        CTrain::CreateMissionTrain(vecPos, fRotation > 180.0f, config, &pEngine, nullptr, -1, -1, true);
         pVehicle = pEngine;
     }
     if (pVehicle)

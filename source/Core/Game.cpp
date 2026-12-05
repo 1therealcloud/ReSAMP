@@ -277,6 +277,8 @@ void CGame::Process()
 
         ThePaths.UpdateStreaming(false);
 
+        CTrain::UpdateTrains();
+
         CHeli::UpdateHelis();
 
         CSkidmarks::Update();
@@ -523,6 +525,8 @@ bool CGame::Shutdown()
     ShutdownStencilShadows();
 
     CRopes::Shutdown();
+
+    CTrain::Shutdown();
 
     CBirds::Shutdown();
 
