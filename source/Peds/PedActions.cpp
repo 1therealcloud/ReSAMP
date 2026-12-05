@@ -2,9 +2,11 @@
 #include "../Animation/AnimManager.h"
 #include "../Animation/PedAnims.h"
 #include "../Collision/ColPoint.h"
+#include "../Control/commands.h"
 #include "../Core/Camera.h"
 #include "../Core/Fire.h"
 #include "../Core/World.h"
+#include "../Event/Events.h"
 #include "../ModelInfo/ModelUtil.h"
 #include "../Renderer/Streaming.h"
 #include "../Task/TaskAnims.h"
@@ -17,6 +19,7 @@
 #include "../Weapons/Weapon.h"
 #include "Ped.h"
 #include "PedIntelligence.h"
+#include "PedTaskRecord.h"
 #include "PlayerPed.h"
 #include "PlayerSlots.h"
 
@@ -190,7 +193,14 @@ bool CPed::ApplyScriptAnimation(const char* szLib, const char* szName, float fDe
     if (!bFreeze)
         flags |= ABA_FLAG_ISFINISHAUTOREMOVE;
     CTask* pTask = new CTaskSimpleRunNamedAnim(szName, szLib, flags, fDelta, iTime > 0 ? iTime : -1, true, false, false, false);
-    GetPedIntelligence()->GetTaskManager().SetTask(pTask, TASK_PRIORITY_PRIMARY, false);
+    // GivePedScriptedTask: a script command event plus its task record
+    CEventScriptCommand event(TASK_PRIORITY_PRIMARY, pTask, false);
+    CEvent* pEvent = GetPedIntelligence()->AddEvent(event, false);
+    if (pEvent)
+    {
+        const int iVacantSlot = CPedScriptedTaskRecord::GetVacantSlot();
+        CPedScriptedTaskRecord::ms_scriptedTasks[iVacantSlot].Set(this, COMMAND_TASK_PLAY_ANIM_NON_INTERRUPTABLE, (const CEventScriptCommand*)pEvent);
+    }
     return true;
 }
 
