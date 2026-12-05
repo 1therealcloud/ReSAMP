@@ -805,6 +805,9 @@ bool CRemotePlayer::Spawn(BYTE byteTeam, int iSkin, CVector* vecPos, float fRota
     }
     m_iGameSlot = iSlot;
     m_pPlayerPed = pPed;
+    // sa-mp's 03fe SET_CHAR_MONEY: the server's death drop money
+    pPed->m_MoneyCarried = (UInt16)pNetGame->GetSettings()->iDeathDropMoney;
+    pPed->m_nPedFlags.bMoneyHasBeenGivenByScript = true;
     m_byteTeam = byteTeam;
     if (dwColor)
         SetPlayerColor(dwColor);
