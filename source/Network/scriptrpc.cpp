@@ -1184,7 +1184,7 @@ static void ScrDetachTrailerFromVehicle(RPCParameters* rpcParams)
         return;
     pVehiclePool->GetNetVehicle(wVehicleID)->wTrailerID = INVALID_VEHICLE_ID;
     if (pTractor->m_pVehicleBeingTowed)
-        pTractor->m_pVehicleBeingTowed->BreakTowLink();
+        CNetVehiclePool::DetachTowed(pTractor->m_pVehicleBeingTowed);
 }
 
 static void ScrSetVehicleVelocity(RPCParameters* rpcParams)

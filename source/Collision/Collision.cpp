@@ -8,6 +8,7 @@
 #include "../ModelInfo/BaseModelInfo.h"
 #include "../ModelInfo/ModelInfo.h"
 #include "../ModelInfo/VehicleModelInfo.h"
+#include "../Network/nethooks.h" // sa-mp
 #include "../Peds/Ped.h"
 #include "../Peds/PedIntelligence.h"
 #include "../Peds/PlayerPed.h"
@@ -2789,7 +2790,7 @@ bool CCollision::BuildCacheOfCameraCollision(CColSphere* pA, CColSphere* pB)
                 gbTryDoubleSidedCollision = false;
             }
 
-            if (bCollideVehicles)
+            if (bCollideVehicles && !NetHook_VehicleCollisionsDisabled()) // sa-mp: camera ignores vehicles too
             {
                 if (CheckCameraCollisionVehicles(X, Y, &bBox, &bSph, pA, pB, pPlayerVel))
                     bCollided = true;

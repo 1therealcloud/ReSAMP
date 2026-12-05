@@ -98,6 +98,8 @@ public:
         return VehicleID < MAX_VEHICLES && m_bVehicleSlotState[VehicleID];
     }
     WORD FindIDFromGtaPtr(CEntity* pGtaVehicle);
+    // sa-mp's DetachTrailer: breaks the link even while a remote driver tows it
+    static void DetachTowed(CVehicle* pTowed);
     WORD FindNearestToLocalPlayerPed();
     int GetLastVehicleId()
     {

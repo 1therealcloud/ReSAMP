@@ -1765,6 +1765,10 @@ void CRadar::DrawMap()
         else
         {
             speed = FindPlayerSpeed().Magnitude();
+            // sa-mp: a passenger's radar doesn't zoom out with speed
+            CPlayerPed* pRadarPed = FindPlayerPed();
+            if (NetHook_IsConnected() && pRadarPed && pRadarPed->IsInVehicle() && pRadarPed->IsPassenger())
+                speed = 0.0f;
             if (speed < RADAR_ZOOM_OUT_START)
                 m_radarRange = RADAR_MIN_RANGE;
             else if (speed < RADAR_ZOOM_OUT_END)

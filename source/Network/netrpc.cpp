@@ -251,7 +251,7 @@ static void ScrWorldVehicleRemove(RPCParameters* p)
             continue;
         CVehicle* pOther = pVehiclePool->GetAt(i);
         if (pOther && pOther->m_pVehicleBeingTowed == pVehicle)
-            pVehicle->BreakTowLink();
+            CNetVehiclePool::DetachTowed(pVehicle);
     }
 
     int iModel = pVehicle->GetModelIndex();

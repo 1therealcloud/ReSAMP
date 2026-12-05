@@ -7064,6 +7064,8 @@ bool CAutomobile::SetTowLink(CVehicle* pTractor, bool bWarpPosition)
 
 bool CAutomobile::BreakTowLink()
 {
+    if (NetHook_BlockBreakTowLink(this)) // sa-mp
+        return false;
     if (m_pTowingVehicle)
     {
         if (m_pTowingVehicle->m_pVehicleBeingTowed)
