@@ -11,7 +11,7 @@
 #include "objectpool.h"
 #include "../Peds/PedAttachments.h"
 #include "actorpool.h"
-#include "../GUI/guiinterface.h"
+#include "../GUI/gui.h"
 #include "../GUI/DXUT/guibase.h"
 #include "../Animation/PedAnims.h"
 #include "../Peds/PedSpecialActions.h"

@@ -1,5 +1,5 @@
 #include "labelpool.h"
-#include "../GUI/guiinterface.h"
+#include "../GUI/gui.h"
 #include "playerpool.h"
 #include "remoteplayer.h"
 #include "localplayer.h"

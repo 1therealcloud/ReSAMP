@@ -8,7 +8,7 @@
 #include "../Core/ScriptCamera.h"
 #include "../Buildings/RemovedBuildings.h"
 #include "../Scripts/Checkpoints.h"
-#include "../GUI/guiinterface.h"
+#include "../GUI/gui.h"
 #include "../GUI/clientconfig.h"
 #include "playerpool.h"
 #include "localplayer.h"

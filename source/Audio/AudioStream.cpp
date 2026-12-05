@@ -1,6 +1,6 @@
 #include "AudioStream.h"
 #include "../Peds/PlayerSlots.h"
-#include "../GUI/guiinterface.h"
+#include "../GUI/gui.h"
 #include "../GUI/clientconfig.h"
 #include "AudioEngine.h"
 #include "../FrontEnd/Frontend.h"

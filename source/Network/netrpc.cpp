@@ -6,7 +6,7 @@
 #include "../Renderer/StreamingUtil.h"
 #include "../Peds/PlayerSlots.h"
 #include "../Scripts/Checkpoints.h"
-#include "../GUI/guiinterface.h"
+#include "../GUI/gui.h"
 #include "playerpool.h"
 #include "localplayer.h"
 #include "remoteplayer.h"

@@ -508,7 +508,6 @@
     <ClInclude Include="Scripts\Checkpoints.h" />
     <ClInclude Include="Network\actorpool.h" />
     <ClInclude Include="Network\gangzonepool.h" />
-    <ClInclude Include="GUI\guiinterface.h" />
     <ClInclude Include="Network\labelpool.h" />
     <ClInclude Include="Network\localplayer.h" />
     <ClInclude Include="Network\menupool.h" />

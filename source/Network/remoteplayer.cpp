@@ -6,7 +6,7 @@
 #include "nethooks.h"
 #include "playerpool.h"
 #include "vehiclepool.h"
-#include "../GUI/guiinterface.h"
+#include "../GUI/gui.h"
 #include "../Animation/PedAnims.h"
 #include "../Peds/PedSpecialActions.h"
 #include "../Weapons/PedShots.h"

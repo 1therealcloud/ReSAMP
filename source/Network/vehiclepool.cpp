@@ -4,7 +4,7 @@
 #include "../Peds/PlayerSlots.h"
 #include "playerpool.h"
 #include "localplayer.h"
-#include "../GUI/guiinterface.h"
+#include "../GUI/gui.h"
 #include "remoteplayer.h"
 #include "nethooks.h"
 

@@ -2491,9 +2491,6 @@
     <ClInclude Include="Network\gangzonepool.h">
       <Filter>Network</Filter>
     </ClInclude>
-    <ClInclude Include="GUI\guiinterface.h">
-      <Filter>GUI</Filter>
-    </ClInclude>
     <ClInclude Include="Network\labelpool.h">
       <Filter>Network</Filter>
     </ClInclude>

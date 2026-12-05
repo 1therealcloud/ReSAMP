@@ -204,3 +204,8 @@ void NetReadNormQuat(RakNet::BitStream *bs, NetQuaternion *q);
 void NetWriteNormQuat(RakNet::BitStream *bs, const NetQuaternion *q);
 void NetReadVector(RakNet::BitStream *bs, CVector *v);
 void NetWriteVector(RakNet::BitStream *bs, const CVector *v);
+
+// chat entry points used by the gui input box
+void NetSendChat(const char *szText);
+void NetSendCommand(const char *szCommand);
+void NetSendRcon(const char *szCommand);

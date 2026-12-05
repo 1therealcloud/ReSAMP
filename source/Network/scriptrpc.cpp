@@ -15,7 +15,7 @@
 #include "../Peds/PlayerSlots.h"
 #include "../Core/ScriptCamera.h"
 #include "../Buildings/RemovedBuildings.h"
-#include "../GUI/guiinterface.h"
+#include "../GUI/gui.h"
 #include "../Peds/PedSpecialActions.h"
 
 #include <StringCompressor.h>
