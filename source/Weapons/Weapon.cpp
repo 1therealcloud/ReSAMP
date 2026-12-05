@@ -1571,8 +1571,12 @@ bool CWeapon::TakePhotograph(CEntity* pEntity, CVector* cameraPos)
     if (TheCamera.Cams[TheCamera.ActiveCam].Mode != CCam::MODE_CAMERA)
         return false;
 
-    ms_bPhotographHasBeenTaken = true;
-    ms_bTakePhoto = true;
+    // sa-mp: a remote player's photo doesn't flash our screen
+    if (!NetHook_IsConnected() || pEntity == FindPlayerPed())
+    {
+        ms_bPhotographHasBeenTaken = true;
+        ms_bTakePhoto = true;
+    }
 
     CPedPool& pool = CPools::GetPedPool();
     CPed* pPed;
