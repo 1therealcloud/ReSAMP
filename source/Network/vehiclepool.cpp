@@ -261,7 +261,7 @@ void CNetVehiclePool::AssignSpecialParams(WORD VehicleID, BYTE byteObjective, BY
         return;
     nv->byteObjective = byteObjective;
     nv->bLocked = byteDoorsLocked != 0;
-    nv->pVehicle->m_eDoorLockState = byteDoorsLocked ? CARLOCK_LOCKED : CARLOCK_UNLOCKED;
+    nv->pVehicle->SetDoorsLocked(byteDoorsLocked != 0);
 }
 
 void CNetVehiclePool::LinkToInterior(WORD VehicleID, int iInterior)
@@ -283,25 +283,7 @@ void CNetVehiclePool::SetNumberPlate(WORD VehicleID, const char *szPlate)
     CVehicle *pVehicle = nv->pVehicle;
     if (!pVehicle)
         return;
-    CVehicleModelInfo *pModelInfo = (CVehicleModelInfo *)CModelInfo::GetModelInfo(pVehicle->GetModelIndex());
-    if (!pModelInfo || !pModelInfo->CustomCarPlatingAvailable())
-        return;
-
-    // the charset plate holds 8 characters, centred like the game's own
-    char szText[CARPLATE_NUM_CHARS + 1];
-    memset(szText, ' ', CARPLATE_NUM_CHARS);
-    szText[CARPLATE_NUM_CHARS] = 0;
-    size_t len = strlen(nv->szNumberPlate);
-    if (len > CARPLATE_NUM_CHARS)
-        len = CARPLATE_NUM_CHARS;
-    memcpy(szText + (CARPLATE_NUM_CHARS - len) / 2, nv->szNumberPlate, len);
-
-    // as CVehicle::CustomCarPlate_TextureCreate, the vehicle's own plate texture swapped in at render
-    RwTexture *pTex = CCustomCarPlateMgr::CreatePlateTexture(szText, pModelInfo->GetCustomCarPlateDesign());
-    if (!pTex)
-        return;
-    pVehicle->CustomCarPlate_TextureDestroy();
-    pVehicle->pCustomPlateTexture = pTex;
+    pVehicle->SetNumberPlateText(nv->szNumberPlate);
 }
 
 void CNetVehiclePool::SetParamsEx(WORD VehicleID, const BYTE params[16])
@@ -315,34 +297,12 @@ void CNetVehiclePool::SetParamsEx(WORD VehicleID, const BYTE params[16])
     // 0xFF means unset on the wire
     nv->iEngineState = engine == 0xFF ? -1 : engine;
     nv->iLightsState = lights == 0xFF ? -1 : lights;
-    if (alarm <= 1)
-    {
-        pVehicle->m_nVehicleFlags.bSirenOrAlarm = alarm != 0;
-        pVehicle->CarAlarmState = alarm ? 20000 : 0;
-    }
-    if (params[7] <= 1)
-        pVehicle->m_nVehicleFlags.bSirenOrAlarm = params[7] != 0;
+    pVehicle->SetAlarmParams(alarm, params[7]);
     if (doors != 0xFF)
         AssignSpecialParams(VehicleID, objective == 0xFF ? nv->byteObjective : objective, doors);
     else if (objective != 0xFF)
         nv->byteObjective = objective;
-    // door ratios only do anything on automobiles (CVehicle::OpenDoor is empty)
-    if (bonnet <= 1)
-        pVehicle->OpenDoor(nullptr, CAR_BONNET, BONNET, bonnet ? 1.0f : 0.0f, false);
-    if (boot <= 1)
-        pVehicle->OpenDoor(nullptr, CAR_BOOT, BOOT, boot ? 1.0f : 0.0f, false);
-    // driver, passenger, rear left, rear right
-    static const int32 doorNodes[4] = {CAR_DOOR_LF, CAR_DOOR_RF, CAR_DOOR_LR, CAR_DOOR_RR};
-    for (int i = 0; i < 4; i++)
-    {
-        if (params[8 + i] <= 1)
-            pVehicle->OpenDoor(nullptr, doorNodes[i], (eDoors)(FRONT_LEFT_DOOR + i), params[8 + i] ? 1.0f : 0.0f, false);
-        // windows are inverted: 0 is open
-        if (params[12 + i] == 0)
-            pVehicle->SetWindowOpenFlag((uint8)doorNodes[i]);
-        else if (params[12 + i] == 1)
-            pVehicle->ClearWindowOpenFlag((uint8)doorNodes[i]);
-    }
+    pVehicle->SetDoorParams(params);
 }
 
 void CNetVehiclePool::UpdateDamage(WORD VehicleID, DWORD dwPanels, DWORD dwDoors, BYTE byteLights, BYTE byteTires)
@@ -381,9 +341,7 @@ void CNetVehiclePool::ProcessMarkers(WORD VehicleID)
         nv->iObjectiveMarker = -1;
     }
 
-    bool bOccupied = pVehicle->pDriver != nullptr;
-    for (int p = 0; p < pVehicle->m_nMaxPassengers; p++)
-        bOccupied = bOccupied || pVehicle->pPassengers[p];
+    bool bOccupied = pVehicle->IsOccupied();
     bool bShow = !bOccupied && DistToLocalPed(pVehicle) < VEHICLE_MARKER_RANGE;
     if (bShow && nv->iMarker == -1)
     {

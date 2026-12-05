@@ -1,4 +1,6 @@
 #include "Object.h"
+#include "ObjectData.h"
+#include <rtquat.h>
 #include "../Core/World.h"
 #include "../ModelInfo/ModelInfo.h"
 #include "../Maths/Maths.h"
@@ -59,4 +61,54 @@ void CObject::PlaceAt(const CVector &vecPos, const CVector &vecRot)
     UpdateRwMatrix();
     UpdateRwFrame();
     CWorld::Add(this);
+}
+
+// as sa-mp's CObject::Stop
+void CObject::StopMoving()
+{
+    m_vecMoveSpeed = CVector(0.0f, 0.0f, 0.0f);
+    m_vecTurnSpeed = CVector(0.0f, 0.0f, 0.0f);
+}
+
+// the camera's collision tests skip objects whose info says CAMERA_DISALLOW_COLLISION; pInfo holds the copy
+void CObject::SetNoCameraCollision(CObjectInfo *pInfo)
+{
+    *pInfo = *m_pObjectInfo;
+    pInfo->m_CamAvoidThis = CAMERA_DISALLOW_COLLISION;
+    m_pObjectInfo = pInfo;
+}
+
+// AttachObjectToObject without SyncRotation: the object keeps its own world rotation while it follows the
+// parent, so the attach rotation is redone against the parent every frame
+void CObject::UpdateAttachRotation(const CVector &vecAttachRot)
+{
+    CMatrix world;
+    world.ResetOrientation();
+    world.Rotate(DEGTORAD(vecAttachRot.x), DEGTORAD(vecAttachRot.y),
+                 DEGTORAD(vecAttachRot.z));
+    CMatrix parent(m_pAttachToEntity->GetMatrix());
+    parent.SetTranslateOnly(0.0f, 0.0f, 0.0f);
+    CMatrix rel = Invert(parent) * world;
+    RwMatrix rwRel;
+    rel.UpdateRwMatrix(&rwRel);
+    RtQuatConvertFromMatrix(&m_AttachQuat, &rwRel);
+    // an identity quat falls back to the tilt, which must then be none
+    m_vecAttachTiltOffset = CVector(0.0f, 0.0f, 0.0f);
+}
+
+// COMMAND_ATTACH_OBJECT_TO_CAR, rotation in degrees
+void CObject::AttachToEntityDeg(CEntity *pParent, const CVector &vecOffset, const CVector &vecRotDeg)
+{
+    CVector vecRot(DEGTORAD(vecRotDeg.x), DEGTORAD(vecRotDeg.y), DEGTORAD(vecRotDeg.z));
+    AttachEntityToEntity(pParent, vecOffset, vecRot);
+}
+
+// sa-mp's CEntity::GetEulerInverted, degrees
+void CObject::GetEulerInverted(float *x, float *y, float *z)
+{
+    CMatrix mat(GetMatrix());
+    mat.ConvertToEulerAngles(*x, *y, *z, 0x15);
+    *x = (float)((double)*x * 57.2957763671875 * -1.0);
+    *y = (float)((double)*y * 57.2957763671875 * -1.0);
+    *z = (float)((double)*z * 57.2957763671875 * -1.0);
 }

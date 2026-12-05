@@ -124,21 +124,8 @@ void CNetObjectPool::SetRotation(WORD wObjectID, CVector vecRot)
 static void StopMotion(NetObject *pNet)
 {
     if (CObject *pObject = pNet->pObject)
-    {
-        pObject->m_vecMoveSpeed = CVector(0.0f, 0.0f, 0.0f);
-        pObject->m_vecTurnSpeed = CVector(0.0f, 0.0f, 0.0f);
-    }
+        pObject->StopMoving();
     pNet->bIsMoving = false;
-}
-
-// sa-mp's CEntity::GetEulerInverted, degrees
-static void GetEulerInverted(const CMatrix &matrix, float *x, float *y, float *z)
-{
-    CMatrix mat(matrix);
-    mat.ConvertToEulerAngles(*x, *y, *z, 0x15);
-    *x = (float)((double)*x * 57.2957763671875 * -1.0);
-    *y = (float)((double)*y * 57.2957763671875 * -1.0);
-    *z = (float)((double)*z * 57.2957763671875 * -1.0);
 }
 
 static float NormalizeAngle(float fAngle)
@@ -188,7 +175,7 @@ void CNetObjectPool::MoveObject(WORD wObjectID, CVector vecTarget, float fSpeed,
         pNet->bRotationEnabled = true;
         pNet->vecTargetRot = vecTargetRot;
         float fX, fY, fZ;
-        GetEulerInverted(pObject->GetMatrix(), &fX, &fY, &fZ);
+        pObject->GetEulerInverted(&fX, &fY, &fZ);
         pNet->vecTargetEuler.x = NormalizeAngle(vecTargetRot.y);
         pNet->vecTargetEuler.y = NormalizeAngle(vecTargetRot.x);
         pNet->vecTargetEuler.z = NormalizeAngle(vecTargetRot.z);
@@ -297,10 +284,7 @@ void CNetObjectPool::SetNoCameraCol(WORD wObjectID)
     if (!pNet || !pNet->pObject)
         return;
     pNet->bNoCameraCol = true;
-    // the camera's collision tests skip objects whose info says CAMERA_DISALLOW_COLLISION
-    pNet->ObjectInfo = *pNet->pObject->m_pObjectInfo;
-    pNet->ObjectInfo.m_CamAvoidThis = CAMERA_DISALLOW_COLLISION;
-    pNet->pObject->m_pObjectInfo = &pNet->ObjectInfo;
+    pNet->pObject->SetNoCameraCollision(&pNet->ObjectInfo);
 }
 
 void CNetObjectPool::ProcessAttachment(NetObject *pNetObject)
@@ -313,20 +297,7 @@ void CNetObjectPool::ProcessAttachment(NetObject *pNetObject)
         // AttachObjectToObject without SyncRotation: the object keeps its own world rotation while it follows the
         // parent, so the attach rotation is redone against the parent every frame
         if (!pNetObject->bSyncRotation && pNetObject->wAttachedObjectID != INVALID_OBJECT_ID)
-        {
-            CMatrix world;
-            world.ResetOrientation();
-            world.Rotate(DEGTORAD(pNetObject->vecAttachRot.x), DEGTORAD(pNetObject->vecAttachRot.y),
-                         DEGTORAD(pNetObject->vecAttachRot.z));
-            CMatrix parent(pObject->m_pAttachToEntity->GetMatrix());
-            parent.SetTranslateOnly(0.0f, 0.0f, 0.0f);
-            CMatrix rel = Invert(parent) * world;
-            RwMatrix rwRel;
-            rel.UpdateRwMatrix(&rwRel);
-            RtQuatConvertFromMatrix(&pObject->m_AttachQuat, &rwRel);
-            // an identity quat falls back to the tilt, which must then be none
-            pObject->m_vecAttachTiltOffset = CVector(0.0f, 0.0f, 0.0f);
-        }
+            pObject->UpdateAttachRotation(pNetObject->vecAttachRot);
         return;
     }
 
@@ -338,9 +309,7 @@ void CNetObjectPool::ProcessAttachment(NetObject *pNetObject)
     if (!pParent)
         return;
 
-    // COMMAND_ATTACH_OBJECT_TO_CAR
-    CVector vecRot(DEGTORAD(pNetObject->vecAttachRot.x), DEGTORAD(pNetObject->vecAttachRot.y), DEGTORAD(pNetObject->vecAttachRot.z));
-    pObject->AttachEntityToEntity(pParent, pNetObject->vecAttachOffset, vecRot);
+    pObject->AttachToEntityDeg(pParent, pNetObject->vecAttachOffset, pNetObject->vecAttachRot);
 }
 
 // the motion half of sa-mp's CObject::Process: steps from the current position, as a move speed the game
@@ -390,7 +359,7 @@ void CNetObjectPool::ProcessMovement(NetObject *pNetObject, float fElapsed)
     if (pNetObject->bRotationEnabled)
     {
         float fX, fY, fZ;
-        GetEulerInverted(pObject->GetMatrix(), &fX, &fY, &fZ);
+        pObject->GetEulerInverted(&fX, &fY, &fZ);
         float fDesired = pNetObject->vecTargetEuler.z - (fRemaining / pNetObject->fMoveDistance) * pNetObject->vecEulerDelta.z;
         float fTurn = GetAngleDifference(fZ, fDesired) * 0.01f;
         if (fTurn > 0.001f)

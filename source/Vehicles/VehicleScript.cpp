@@ -7,6 +7,10 @@
 #include "../ModelInfo/VehicleModelInfo.h"
 #include "../Peds/Population.h"
 #include "../Core/World.h"
+#include "../Renderer/CustomCarPlateMgr.h"
+#include "../Renderer/HierarchyIds.h"
+
+#include <string.h>
 
 #define VEHICLE_CREATE_LIFT 0.25f
 
@@ -142,4 +146,75 @@ void CVehicle::ApplyTireStatus(BYTE byteTires)
         pBike->m_nWheelStatus[1] = byteTires & 1;
         pBike->m_nWheelStatus[0] = (byteTires >> 1) & 1;
     }
+}
+
+void CVehicle::SetDoorsLocked(bool bLocked)
+{
+    m_eDoorLockState = bLocked ? CARLOCK_LOCKED : CARLOCK_UNLOCKED;
+}
+
+// SetVehicleNumberPlate: the plate text on the vehicle's own plate texture
+void CVehicle::SetNumberPlateText(const char *szPlate)
+{
+    CVehicleModelInfo *pModelInfo = (CVehicleModelInfo *)CModelInfo::GetModelInfo(GetModelIndex());
+    if (!pModelInfo || !pModelInfo->CustomCarPlatingAvailable())
+        return;
+
+    // the charset plate holds 8 characters, centred like the game's own
+    char szText[CARPLATE_NUM_CHARS + 1];
+    memset(szText, ' ', CARPLATE_NUM_CHARS);
+    szText[CARPLATE_NUM_CHARS] = 0;
+    size_t len = strlen(szPlate);
+    if (len > CARPLATE_NUM_CHARS)
+        len = CARPLATE_NUM_CHARS;
+    memcpy(szText + (CARPLATE_NUM_CHARS - len) / 2, szPlate, len);
+
+    // as CVehicle::CustomCarPlate_TextureCreate, the vehicle's own plate texture swapped in at render
+    RwTexture *pTex = CCustomCarPlateMgr::CreatePlateTexture(szText, pModelInfo->GetCustomCarPlateDesign());
+    if (!pTex)
+        return;
+    CustomCarPlate_TextureDestroy();
+    pCustomPlateTexture = pTex;
+}
+
+// SetVehicleParamsEx alarm and siren, 0 / 1 set, anything else leaves it
+void CVehicle::SetAlarmParams(BYTE alarm, BYTE siren)
+{
+    if (alarm <= 1)
+    {
+        m_nVehicleFlags.bSirenOrAlarm = alarm != 0;
+        CarAlarmState = alarm ? 20000 : 0;
+    }
+    if (siren <= 1)
+        m_nVehicleFlags.bSirenOrAlarm = siren != 0;
+}
+
+// SetVehicleParamsEx bonnet, boot, doors (8-11) and windows (12-15), 0 / 1 set, anything else leaves it
+void CVehicle::SetDoorParams(const BYTE params[16])
+{
+    // door ratios only do anything on automobiles (CVehicle::OpenDoor is empty)
+    if (params[4] <= 1)
+        OpenDoor(nullptr, CAR_BONNET, BONNET, params[4] ? 1.0f : 0.0f, false);
+    if (params[5] <= 1)
+        OpenDoor(nullptr, CAR_BOOT, BOOT, params[5] ? 1.0f : 0.0f, false);
+    // driver, passenger, rear left, rear right
+    static const int32 doorNodes[4] = {CAR_DOOR_LF, CAR_DOOR_RF, CAR_DOOR_LR, CAR_DOOR_RR};
+    for (int i = 0; i < 4; i++)
+    {
+        if (params[8 + i] <= 1)
+            OpenDoor(nullptr, doorNodes[i], (eDoors)(FRONT_LEFT_DOOR + i), params[8 + i] ? 1.0f : 0.0f, false);
+        // windows are inverted: 0 is open
+        if (params[12 + i] == 0)
+            SetWindowOpenFlag((uint8)doorNodes[i]);
+        else if (params[12 + i] == 1)
+            ClearWindowOpenFlag((uint8)doorNodes[i]);
+    }
+}
+
+bool CVehicle::IsOccupied()
+{
+    bool bOccupied = pDriver != nullptr;
+    for (int p = 0; p < m_nMaxPassengers; p++)
+        bOccupied = bOccupied || pPassengers[p];
+    return bOccupied;
 }

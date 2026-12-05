@@ -8,6 +8,7 @@
 #include "../Scripts/ScriptState.h"
 #include "../Task/TaskBasic.h"
 #include "../Weapons/WeaponInfo.h"
+#include "../Maths/Maths.h"
 
 #define ACTOR_DECISION_MAKER 0x10006  // script handle of DECISION_MAKER_PED_EMPTY
 
@@ -75,4 +76,23 @@ void CPed::SetActorHealth(float fHealth)
     else
         event.GetDamageResponseData().SetDamageCalculated();
     GetPedIntelligence()->AddEvent(event, false);
+}
+
+void CPed::SetActorRotation(float fAngle)
+{
+    // as sa-mp's CActor::SetRotation: only the desired heading, the ped turns to it; outside 0..360 is 0
+    float fRad;
+    if (fAngle > 360.0f || fAngle < 0.0f)
+        fRad = 0.0f;
+    else if (fAngle > 180.0f)
+        fRad = -(PI - (fAngle - 180.0f) * PI / 180.0f);
+    else
+        fRad = fAngle * PI / 180.0f;
+    m_fDesiredHeading = fRad;
+}
+
+void CPed::ClearTasksImmediately()
+{
+    // COMMAND_CLEAR_CHAR_TASKS_IMMEDIATELY
+    GetPedIntelligence()->FlushImmediately(true);
 }

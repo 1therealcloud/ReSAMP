@@ -164,8 +164,7 @@ void CActorPool::ClearAnimations(WORD wActorID)
     CPed *pPed = GetAt(wActorID);
     if (!pPed)
         return;
-    // COMMAND_CLEAR_CHAR_TASKS_IMMEDIATELY
-    pPed->GetPedIntelligence()->FlushImmediately(true);
+    pPed->ClearTasksImmediately();
 }
 
 void CActorPool::SetFacingAngle(WORD wActorID, float fAngle)
@@ -173,15 +172,7 @@ void CActorPool::SetFacingAngle(WORD wActorID, float fAngle)
     CPed *pPed = GetAt(wActorID);
     if (!pPed)
         return;
-    // as sa-mp's CActor::SetRotation: only the desired heading, the ped turns to it; outside 0..360 is 0
-    float fRad;
-    if (fAngle > 360.0f || fAngle < 0.0f)
-        fRad = 0.0f;
-    else if (fAngle > 180.0f)
-        fRad = -(PI - (fAngle - 180.0f) * PI / 180.0f);
-    else
-        fRad = fAngle * PI / 180.0f;
-    pPed->m_fDesiredHeading = fRad;
+    pPed->SetActorRotation(fAngle);
 }
 
 void CActorPool::SetPos(WORD wActorID, CVector vecPos)

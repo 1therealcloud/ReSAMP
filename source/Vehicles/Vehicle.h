@@ -652,6 +652,13 @@ public:
     // sa-mp's damage status bits (panels, doors, lights, tyres)
     void ApplyDamageStatus(DWORD dwPanels, DWORD dwDoors, BYTE byteLights, BYTE byteTires);
     void ApplyTireStatus(BYTE byteTires);
+    void SetDoorsLocked(bool bLocked);
+    void SetNumberPlateText(const char *szPlate);
+    // SetVehicleParamsEx parts
+    void SetAlarmParams(BYTE alarm, BYTE siren);
+    void SetDoorParams(const BYTE params[16]);
+    // a driver or any passenger
+    bool IsOccupied();
 };
 
 #include "../Core/Stats.h"
