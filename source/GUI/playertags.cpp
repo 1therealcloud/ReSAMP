@@ -121,7 +121,7 @@ static void ForEachTaggedPlayer(F draw)
         RwV3d bone;
         ped->GetBonePosition(bone, BONETAG_HEAD, false);
         CVector position(bone.x, bone.y, bone.z);
-        if (!CWorld::GetIsLineOfSightClear(camera, position, true, false, false, true, false, true, false))
+        if (!CWorld::GetIsLineOfSightClear(camera, position, true, false, false, true, false, false, false))
             continue;
         draw(id, players, remote, position, distance);
     }
