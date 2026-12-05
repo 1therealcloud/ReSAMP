@@ -24,6 +24,7 @@
 #include "../Peds/PlayerPed.h"
 #include "../Peds/PlayerSlots.h"
 #include "../Renderer/Streaming.h"
+#include "../Renderer/mblur.h"
 #include "../Scripts/ScriptState.h"
 #include "../Task/TaskCarAccessories.h"
 #include "../Task/TaskCarUtils.h"
@@ -311,6 +312,8 @@ static void ScrSetPlayerDrunkVisuals(RPCParameters* rpcParams)
     // as COMMAND_SET_PLAYER_DRUNKENNESS
     CWorld::Players[0].PlayerPedData.m_nDrunkenness = (UInt8)dwVisuals;
     CWorld::Players[0].PlayerPedData.m_bFadeDrunkenness = false;
+    if (dwVisuals == 0)
+        CMBlur::ClearDrunkBlur();
 }
 
 static void ScrSetPlayerDrunkHandling(RPCParameters* rpcParams)
@@ -1053,8 +1056,15 @@ static void ScrCreateExplosion(RPCParameters* rpcParams)
     bsData.Read(vecPos.z);
     bsData.Read(iType);
     bsData.Read(fRadius);
-    // as COMMAND_ADD_EXPLOSION (radius is unused there too)
-    CExplosion::AddExplosion(NULL, NULL, (eExplosionType)iType, vecPos, 0, true, -1.0f, false);
+    // COMMAND_ADD_EXPLOSION_VARIABLE_SHAKE: sa-mp passes the radius as a double where an int is read, so the shake is
+    // the double's low dword (0 for most radii, no shake)
+    double dRadius = fRadius;
+    UInt64 qwBits;
+    memcpy(&qwBits, &dRadius, sizeof(qwBits));
+    UInt32 dwShake = (UInt32)qwBits;
+    float fShake;
+    memcpy(&fShake, &dwShake, sizeof(fShake));
+    CExplosion::AddExplosion(NULL, NULL, (eExplosionType)iType, vecPos, 0, true, fShake, false);
 }
 
 static void ScrSetGravity(RPCParameters* rpcParams)

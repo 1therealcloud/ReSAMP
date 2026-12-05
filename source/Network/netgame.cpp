@@ -832,7 +832,7 @@ void CNetGame::ShutdownForGameModeRestart()
         pPed->SetAreaCode(0);
         CColStore::RequestCollision(CVector(pPed->GetPosition().x, pPed->GetPosition().y, 0.0f), 0);
         pPed->ClearWeapons();
-        pPed->m_nHealth = 0.0f;
+        pPed->NetKill();
         pPed->m_nArmour = 0.0f;
     }
     CWorld::Players[0].Score = 0;

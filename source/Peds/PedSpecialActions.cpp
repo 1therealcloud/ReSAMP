@@ -626,7 +626,7 @@ void CPed::SetCellphone(bool bOn)
     if (bOn && !UsingCellphone())
         pIntel->AddTaskPrimary(new CTaskComplexUseMobilePhone(-1), false);
     else if (!bOn && UsingCellphone())
-        pIntel->AddTaskPrimary(nullptr, true);
+        ((CTaskComplexUseMobilePhone*)pIntel->FindTaskPrimaryByType(CTaskTypes::TASK_COMPLEX_USE_MOBILE_PHONE))->Stop(this);
 }
 
 bool CPed::HasHandsUp()

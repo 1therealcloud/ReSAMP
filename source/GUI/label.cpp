@@ -15,7 +15,7 @@ CLabel::~CLabel() {}
 BOOL CLabel::HasLineOfSight(float x, float y, float z)
 {
     CVector target(x, y, z);
-    return CWorld::GetIsLineOfSightClear(TheCamera.GetPosition(), target, true, false, false, true, false, true, false);
+    return CWorld::GetIsLineOfSightClear(TheCamera.GetPosition(), target, true, false, false, true, false, false, false);
 }
 
 void CLabel::Begin() {}
