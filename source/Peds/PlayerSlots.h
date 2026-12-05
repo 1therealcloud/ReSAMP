@@ -20,3 +20,5 @@ void FreePlayerSlot(int iSlot);
 CPlayerPed *CreatePlayerPedInSlot(int iSlot, int iSkin, const CVector &vecPos, float fRotation);
 void DestroyPlayerPedInSlot(int iSlot);
 int FindPlayerSlot(CPed *pPed); // -1 when not a player ped
+// sa-mp's CGame::CountUsedPlayerSlots
+int CountUsedPlayerSlots();

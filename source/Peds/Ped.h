@@ -599,6 +599,18 @@ public:
     // ApplyAnimation for players and actors; false when refused
     bool ApplyScriptAnimation(const char *szLib, const char *szName, float fDelta, bool bLoop, bool bLockX, bool bLockY,
                               bool bFreeze, int iTime);
+    // sa-mp's CPed::IsPassenger: not the driver, or in a train carriage
+    bool IsPassenger();
+    // in a vehicle with m_pMyVehicle set
+    bool IsInVehicle();
+    // sa-mp's CPed::GetFloor
+    CEntity *GetFloor();
+    class CTask *GetTaskAtPriority(int iPriority);
+    bool IsInCarTransitionOrGettingUp();
+    bool IsDoingJumpTask();
+    // surfing on a moving vehicle or object
+    void RideOnEntity(CPhysical *pEntity, const CVector &vecOffset);
+    CVector GetOffsetFromEntity(CPhysical *pEntity);
 
     // sa-mp's special actions (PedSpecialActions.cpp)
     // true while a scripted (named) anim runs on the ped

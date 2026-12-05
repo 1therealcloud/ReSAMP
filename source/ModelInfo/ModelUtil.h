@@ -15,3 +15,8 @@ int GetWeaponModel(int iWeapon);
 // sa-mp's model checks
 bool IsTrainVehicleModel(int iModel);
 bool IsTrailerVehicleModel(int iModel);
+// sa-mp's CVehicle::IsTrainPart, engines and carriages
+bool IsTrainPartModel(int iModel);
+bool IsRCVehicleModel(int iModel);
+// sa-mp's CVehicle::HasTurret
+bool HasTurretModel(int iModel);

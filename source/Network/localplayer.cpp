@@ -2,6 +2,7 @@
 #include "localplayer.h"
 #include "netutil.h"
 #include "../Peds/PlayerSlots.h"
+#include "../ModelInfo/ModelUtil.h"
 #include "../Text/GameText.h"
 #include "nethooks.h"
 #include "playerpool.h"
@@ -92,28 +93,6 @@ static RakClientInterface *Rak()
     return pNetGame->GetRakClient();
 }
 
-static bool IsTrainModel(int iModel)
-{
-    return iModel == MODEL_TRAIN_FREIGHT || iModel == MODEL_TRAIN_PASSENGER || iModel == MODEL_TRAIN_TRAM;
-}
-
-// sa-mp's CVehicle::IsTrainPart, engines and carriages
-static bool IsTrainPart(int iModel)
-{
-    return IsTrainModel(iModel) || iModel == 569 || iModel == MODEL_NO_ENTRY;
-}
-
-static bool IsRCModel(int iModel)
-{
-    return iModel == 441 || iModel == 464 || iModel == 465 || iModel == 501 || iModel == 564 || iModel == 594;
-}
-
-// sa-mp's CVehicle::HasTurret
-static bool HasTurret(int iModel)
-{
-    return iModel == 432 || iModel == 564 || iModel == 407 || iModel == 601;
-}
-
 // health and armour bytes: truncated through __int64, low byte kept (no clamp)
 static BYTE PackFloat(float f)
 {
@@ -129,15 +108,6 @@ static BYTE GetAim()
     if (s.DPadLeft)
         return 2;
     return s.DPadDown ? 3 : 0;
-}
-
-// sa-mp's CPed::IsPassenger: not the driver, or in a train carriage
-static bool IsPassenger(CPed *pPed)
-{
-    CVehicle *pVehicle = pPed->m_pMyVehicle;
-    return pVehicle && pPed->m_nPedFlags.bInVehicle &&
-           (pVehicle->pDriver != pPed || pVehicle->GetModelIndex() == MODEL_NO_ENTRY ||
-            pVehicle->GetModelIndex() == 569);
 }
 
 // sa-mp's CPlayerPool::Find, remote players only
@@ -181,15 +151,6 @@ static void SetPlayerControllable(bool bControllable)
     SetLocalControllable(bControllable);
 }
 
-// sa-mp's CGame::CountUsedPlayerSlots: remote player peds in game slots 2..209
-static int CountUsedPlayerSlots()
-{
-    int iCount = 0;
-    for (int i = FIRST_REMOTE_PLAYER_SLOT; i < MAX_PLAYER_SLOTS; i++)
-        if (CWorld::Players[i].pPed)
-            iCount++;
-    return iCount;
-}
 
 CLocalPlayer::CLocalPlayer()
 {
@@ -610,7 +571,7 @@ void CLocalPlayer::SendInCarFullSyncData()
         // nozzle angle and its previous value, as one dword
         memcpy(&icSync.fTrainSpeed, &((CAutomobile *)pVehicle)->m_nSuspensionHydraulics, 4);
     }
-    else if (IsTrainModel(iModel))
+    else if (IsTrainVehicleModel(iModel))
     {
         fExtra = ((CTrain *)pVehicle)->LinearSpeed;
         memcpy(&icSync.fTrainSpeed, &fExtra, 4);
@@ -634,7 +595,7 @@ void CLocalPlayer::SendInCarFullSyncData()
 
     // turret vehicles send aim with every in car send
     DWORD dwNow = NetGetTickCount();
-    if (HasTurret(iModel) || dwNow - m_dwLastAimSendTick > 1000)
+    if (HasTurretModel(iModel) || dwNow - m_dwLastAimSendTick > 1000)
     {
         m_dwLastAimSendTick = dwNow;
         SendAimSyncData();
@@ -790,7 +751,7 @@ void CLocalPlayer::SendUnoccupiedData(WORD wVehicleID, BYTE byteSeat)
 bool CLocalPlayer::ProcessUnoccupiedSync(WORD wVehicleID, CVehicle *pVehicle)
 {
     CPlayerPed *pPed = GetPed();
-    if (!pVehicle || !pPed || IsTrainPart(pVehicle->GetModelIndex()))
+    if (!pVehicle || !pPed || IsTrainPartModel(pVehicle->GetModelIndex()))
         return false;
     bool bClear = pVehicle->pDriver && pVehicle->pDriver->m_nPedFlags.bInVehicle;
     if (!bClear)
@@ -975,7 +936,7 @@ void CLocalPlayer::SendEnterVehicleNotification(WORD wVehicleID, bool bPassenger
     Rak()->RPC(&RPC_EnterVehicle, &bs, HIGH_PRIORITY, RELIABLE_SEQUENCED, 0, false);
 
     CVehicle *pVehicle = pNetGame->GetVehiclePool()->GetAt(wVehicleID);
-    if (pVehicle && IsTrainPart(pVehicle->GetModelIndex()))
+    if (pVehicle && IsTrainPartModel(pVehicle->GetModelIndex()))
     {
         // opcode 0158, follow the train while boarding
         TheCamera.TakeControl(pVehicle, 3, 2, 1);
@@ -990,11 +951,11 @@ void CLocalPlayer::SendExitVehicleNotification(WORD wVehicleID)
     if (!pVehicle)
         return;
 
-    if (pPed && !IsPassenger(pPed))
+    if (pPed && !pPed->IsPassenger())
         m_wLastVehicleID = wVehicleID;
-    if (IsTrainPart(pVehicle->GetModelIndex()))
+    if (IsTrainPartModel(pVehicle->GetModelIndex()))
         TheCamera.RestoreWithJumpCut();
-    if (IsRCModel(pVehicle->GetModelIndex()))
+    if (IsRCVehicleModel(pVehicle->GetModelIndex()))
         return;
 
     RakNet::BitStream bs;
@@ -1686,31 +1647,12 @@ void CLocalPlayer::ClearSurfing(CEntity *pEntity)
     m_bSurfLocked = false;
 }
 
-// sa-mp CPed::GetFloor: a ray 1.75 down from 0.25 under the ped, vehicles and objects only
-static CEntity *GetPedFloor(CPlayerPed *pPed)
-{
-    CVector vecStart = pPed->GetPosition();
-    vecStart.z -= 0.25f;
-    CVector vecEnd = vecStart;
-    vecEnd.z -= 1.75f;
-    CColPoint colPoint;
-    CEntity *pEntity = nullptr;
-    CWorld::ProcessLineOfSight(vecStart, vecEnd, colPoint, pEntity, false, true, false, true, false, false, false,
-                               false);
-    return pEntity;
-}
-
-static CTask *GetPedTask(CPed *pPed, int iPriority)
-{
-    return pPed->GetPedIntelligence()->GetTaskManager().GetTask(iPriority);
-}
-
 void CLocalPlayer::ProcessSurfing()
 {
     CPlayerPed *pPed = GetPed();
     if (!pPed)
         return;
-    CEntity *pFloor = GetPedFloor(pPed);
+    CEntity *pFloor = pPed->GetFloor();
     CNetVehiclePool *pVehicles = pNetGame->GetVehiclePool();
     CNetObjectPool *pObjects = pNetGame->GetObjectPool();
     WORD wVehicleID = INVALID_VEHICLE_ID, wObjectID = INVALID_OBJECT_ID;
@@ -1750,14 +1692,7 @@ void CLocalPlayer::ProcessSurfing()
     }
 
     // falling and getting up, leaving a car or a car transition in progress
-    CTask *pTemp = GetPedTask(pPed, TASK_PRIORITY_EVENT_RESPONSE_TEMP);
-    CTask *pDefault = GetPedTask(pPed, TASK_PRIORITY_DEFAULT);
-    int iDefault = pDefault ? pDefault->GetTaskType() : -1;
-    if ((pTemp && pTemp->GetTaskType() == CTaskTypes::TASK_COMPLEX_FALL_AND_GET_UP) ||
-        iDefault == CTaskTypes::TASK_COMPLEX_LEAVE_CAR || iDefault == CTaskTypes::TASK_COMPLEX_ENTER_CAR_AS_PASSENGER ||
-        iDefault == CTaskTypes::TASK_COMPLEX_ENTER_CAR_AS_PASSENGER_TIMED ||
-        iDefault == CTaskTypes::TASK_COMPLEX_ENTER_CAR_AS_DRIVER ||
-        iDefault == CTaskTypes::TASK_COMPLEX_ENTER_CAR_AS_DRIVER_TIMED)
+    if (pPed->IsInCarTransitionOrGettingUp())
     {
         m_dwSurfContactState = 0;
         m_pSurfingEntity = nullptr;
@@ -1846,21 +1781,14 @@ void CLocalPlayer::ApplySurfingPhysics()
 
     WORD lr, ud;
     GetKeys(&lr, &ud);
-    CTask *pDefault = GetPedTask(pPed, TASK_PRIORITY_DEFAULT);
-    bool bJumping = pDefault && pDefault->GetTaskType() == CTaskTypes::TASK_COMPLEX_JUMP;
+    bool bJumping = pPed->IsDoingJumpTask();
     if (m_bSurfLocked && !lr && !ud && !bJumping)
     {
         // standing still, ride along with the entity; z speed stays the ped's own
-        pPed->SetPosition(pEnt->GetMatrix() * m_vecSurfOffset);
-        pPed->m_vecMoveSpeed.x = pEnt->m_vecMoveSpeed.x;
-        pPed->m_vecMoveSpeed.y = pEnt->m_vecMoveSpeed.y;
-        pPed->m_vecTurnSpeed.z = pEnt->m_vecTurnSpeed.z;
+        pPed->RideOnEntity(pEnt, m_vecSurfOffset);
     }
     else
-    {
-        CMatrix matInv = Invert(pEnt->GetMatrix());
-        m_vecSurfOffset = matInv * pPed->GetPosition();
-    }
+        m_vecSurfOffset = pPed->GetOffsetFromEntity(pEnt);
 }
 
 // called after CWorld::ProcessAttachedEntities, sa-mp's hook at the same place
@@ -1986,7 +1914,7 @@ bool CLocalPlayer::Process()
             ProcessDrunk(pPed);
             SetPlayerControllable(true);
             m_bInRCMode = false;
-            if (pPed->m_nPedFlags.bInVehicle && pPed->m_pMyVehicle && !IsPassenger(pPed))
+            if (pPed->m_nPedFlags.bInVehicle && pPed->m_pMyVehicle && !pPed->IsPassenger())
             {
                 SendInCarFullSyncData();
                 m_wLastVehicleID = pNetGame->GetVehiclePool()->FindIDFromGtaPtr(pPed->m_pMyVehicle);
@@ -2048,7 +1976,7 @@ bool CLocalPlayer::Process()
             ProcessSpectating();
             m_bPassengerDriveByMode = false;
         }
-        else if (pPed->m_nPedFlags.bInVehicle && pPed->m_pMyVehicle && !IsPassenger(pPed))
+        else if (pPed->m_nPedFlags.bInVehicle && pPed->m_pMyVehicle && !pPed->IsPassenger())
         {
             CVehicle *pVehicle = pPed->m_pMyVehicle;
             m_pSurfingEntity = nullptr;
@@ -2069,7 +1997,7 @@ bool CLocalPlayer::Process()
             if (wID != INVALID_VEHICLE_ID)
                 SendVehicleDamage(wID);
 
-            m_bInRCMode = IsRCModel(pVehicle->GetModelIndex());
+            m_bInRCMode = IsRCVehicleModel(pVehicle->GetModelIndex());
 
             if (dwNow - m_dwLastSendTick > (DWORD)GetOptimumInCarSendRate())
             {
@@ -2197,7 +2125,7 @@ bool CLocalPlayer::OnExitVehicle(CVehicle *pVehicle)
     WORD wID = pNetGame->GetVehiclePool()->FindIDFromGtaPtr(pVehicle);
     if (wID == INVALID_VEHICLE_ID || !pNetGame->GetVehiclePool()->GetAt(wID))
         return false;
-    if (IsTrainPart(pVehicle->GetModelIndex()))
+    if (IsTrainPartModel(pVehicle->GetModelIndex()))
     {
         // trains: no exit rpc, the ped is warped next to the carriage
         CVector vecPos = pVehicle->GetPosition();

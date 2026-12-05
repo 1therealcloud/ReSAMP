@@ -63,3 +63,20 @@ bool IsTrailerVehicleModel(int iModel)
     return iModel == 435 || iModel == 450 || iModel == 584 || iModel == 591 || iModel == 606 || iModel == 607 ||
            iModel == 608 || iModel == 610 || iModel == 611;
 }
+
+// sa-mp's CVehicle::IsTrainPart, engines and carriages
+bool IsTrainPartModel(int iModel)
+{
+    return IsTrainVehicleModel(iModel) || iModel == 569 || iModel == 570;
+}
+
+bool IsRCVehicleModel(int iModel)
+{
+    return iModel == 441 || iModel == 464 || iModel == 465 || iModel == 501 || iModel == 564 || iModel == 594;
+}
+
+// sa-mp's CVehicle::HasTurret
+bool HasTurretModel(int iModel)
+{
+    return iModel == 432 || iModel == 564 || iModel == 407 || iModel == 601;
+}

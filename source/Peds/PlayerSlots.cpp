@@ -100,3 +100,13 @@ void SetLocalControllable(bool bControllable)
     if (bControllable && !pPed->m_nPedFlags.bInVehicle)
         pPed->Teleport(pPed->GetPosition(), false);
 }
+
+// sa-mp's CGame::CountUsedPlayerSlots: remote player peds in game slots 2..209
+int CountUsedPlayerSlots()
+{
+    int iCount = 0;
+    for (int i = FIRST_REMOTE_PLAYER_SLOT; i < MAX_PLAYER_SLOTS; i++)
+        if (CWorld::Players[i].pPed)
+            iCount++;
+    return iCount;
+}

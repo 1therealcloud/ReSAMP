@@ -268,13 +268,6 @@ static void ScrWorldVehicleRemove(RPCParameters *p)
 }
 
 // sa-mp's IsPassenger: not the driver, or in a train carriage
-static bool PedIsPassenger(CPed *pPed)
-{
-    CVehicle *pVehicle = pPed->m_pMyVehicle;
-    return pVehicle && pPed->m_nPedFlags.bInVehicle &&
-           (pVehicle->pDriver != pPed || pVehicle->GetModelIndex() == 570 || pVehicle->GetModelIndex() == 569);
-}
-
 // sa-mp's GameProcessIncomingEvent
 static void ScmEvent(RPCParameters *p)
 {
@@ -325,8 +318,8 @@ static void ScmEvent(RPCParameters *p)
         if (!pVehicle || !pRemote || !pLocalPed || !pRemote->GetPlayerPed())
             break;
         CPed *pRemotePed = pRemote->GetPlayerPed();
-        if (!pRemotePed->m_nPedFlags.bInVehicle || !pLocalPed->m_nPedFlags.bInVehicle || PedIsPassenger(pRemotePed) ||
-            !PedIsPassenger(pLocalPed) || pRemotePed->m_pMyVehicle != pLocalPed->m_pMyVehicle)
+        if (!pRemotePed->m_nPedFlags.bInVehicle || !pLocalPed->m_nPedFlags.bInVehicle || pRemotePed->IsPassenger() ||
+            !pLocalPed->IsPassenger() || pRemotePed->m_pMyVehicle != pLocalPed->m_pMyVehicle)
             break;
         BYTE byteInterior = dwParam1 ? (BYTE)dwParam2 : 0;
         if (CVehicle *pRemoteVehicle = pRemote->GetVehicle())

@@ -139,11 +139,6 @@ void CRemotePlayer::SetState(BYTE byteState)
     m_byteState = byteState;
 }
 
-static bool PedIsInVehicle(CPed *pPed)
-{
-    return pPed->m_nPedFlags.bInVehicle && pPed->m_pMyVehicle;
-}
-
 bool CRemotePlayer::IsPaused()
 {
     return m_byteState != PLAYER_STATE_NONE && NetGetTickCount() - m_dwLastRecvTick > 2000;
@@ -167,11 +162,11 @@ void CRemotePlayer::Process()
 
     if (m_byteState == PLAYER_STATE_ONFOOT)
     {
-        if (PedIsInVehicle(m_pPlayerPed) && dwNow - m_dwWaitForEntryExitAnims > 1000)
+        if (m_pPlayerPed->IsInVehicle() && dwNow - m_dwWaitForEntryExitAnims > 1000)
             m_pPlayerPed->RemoveFromVehicle();
 
         // the position is corrected once per packet, between packets the ped runs on its synced keys
-        if (m_byteUpdateFromNetwork && !PedIsInVehicle(m_pPlayerPed))
+        if (m_byteUpdateFromNetwork && !m_pPlayerPed->IsInVehicle())
         {
             m_byteUpdateFromNetwork = 0;
             UpdateOnFootPositionAndSpeed(&m_ofSync.vecPos, &m_ofSync.vecMoveSpeed);
@@ -189,7 +184,7 @@ void CRemotePlayer::Process()
             else
                 m_pPlayerPed->SetUsesCollision(m_ofSync.byteSpecialAction != SPECIAL_ACTION_ENTER_VEHICLE);
         }
-        if (!PedIsInVehicle(m_pPlayerPed))
+        if (!m_pPlayerPed->IsInVehicle())
         {
             UpdateOnFootRotation();
             CEntity *pSurf = GetSurfingEntity();
@@ -217,7 +212,7 @@ void CRemotePlayer::Process()
         m_pPlayerPed->DestroyParachute();
         m_byteSeatID = m_byteState == PLAYER_STATE_PASSENGER ? m_psSync.GetSeatID() : 0;
 
-        if (!PedIsInVehicle(m_pPlayerPed) || m_pPlayerPed->m_pMyVehicle != pVehicle)
+        if (!m_pPlayerPed->IsInVehicle() || m_pPlayerPed->m_pMyVehicle != pVehicle)
             HandleVehicleEntryExit();
 
         bool bTrain = IsTrainVehicleModel(pVehicle->GetModelIndex());
@@ -240,7 +235,7 @@ void CRemotePlayer::Process()
         if (m_byteState == PLAYER_STATE_DRIVER && m_bIsNPC && vecIcSpeed.x == 0.0f && vecIcSpeed.y == 0.0f &&
             vecIcSpeed.z == 0.0f)
             pVehicle->SetMoveSpeed(vecIcSpeed);
-        if (m_byteState == PLAYER_STATE_PASSENGER && m_byteUpdateFromNetwork && PedIsInVehicle(m_pPlayerPed))
+        if (m_byteState == PLAYER_STATE_PASSENGER && m_byteUpdateFromNetwork && m_pPlayerPed->IsInVehicle())
         {
             ArmSyncedWeapon(m_psSync.byteCurrentWeapon & 0x3f);
             if (m_psSync.GetDriveBy() && !m_pPlayerPed->HasDriveBy())
@@ -266,7 +261,7 @@ void CRemotePlayer::HandleVehicleEntryExit()
 {
     if (!m_pCurrentVehicle)
         return;
-    if (PedIsInVehicle(m_pPlayerPed))
+    if (m_pPlayerPed->IsInVehicle())
         m_pPlayerPed->RemoveFromVehicle();
     PutInCurrentVehicle();
 }
@@ -301,7 +296,7 @@ void CRemotePlayer::UpdateOnFootPositionAndSpeed(CVector *vecPos, CVector *vecMo
 
 void CRemotePlayer::UpdateOnFootTargetPosition()
 {
-    if (!m_pPlayerPed || PedIsInVehicle(m_pPlayerPed))
+    if (!m_pPlayerPed || m_pPlayerPed->IsInVehicle())
         return;
     CVector vecPos = m_pPlayerPed->GetPosition();
     CVector vecDelta = m_vecOnFootTargetPos - vecPos;
@@ -863,7 +858,7 @@ void CRemotePlayer::EnterVehicle(WORD wVehicleID, bool bPassenger)
     if (!pNetGame || !m_pPlayerPed)
         return;
     CVehicle *pVehicle = pNetGame->GetVehiclePool()->GetAt(wVehicleID);
-    if (!pVehicle || PedIsInVehicle(m_pPlayerPed))
+    if (!pVehicle || m_pPlayerPed->IsInVehicle())
         return;
     CTask *pTask;
     if (bPassenger)
@@ -876,7 +871,7 @@ void CRemotePlayer::EnterVehicle(WORD wVehicleID, bool bPassenger)
 
 void CRemotePlayer::ExitVehicle()
 {
-    if (!m_pPlayerPed || !PedIsInVehicle(m_pPlayerPed))
+    if (!m_pPlayerPed || !m_pPlayerPed->IsInVehicle())
         return;
     m_pPlayerPed->GetPedIntelligence()->AddTaskPrimary(
         new CTaskComplexLeaveCar(m_pPlayerPed->m_pMyVehicle, 0, 0, true, false), false);
@@ -982,7 +977,7 @@ void CRemotePlayer::ApplyControlState(bool bSwapFocus)
     if (s_KeysFrame[m_iGameSlot] != CTimer::m_FrameCounter)
     {
         CControllerState now;
-        BuildControllerState(now, last, lr, ud, keys, PedIsInVehicle(m_pPlayerPed), m_bJetpack);
+        BuildControllerState(now, last, lr, ud, keys, m_pPlayerPed->IsInVehicle(), m_bJetpack);
         prev = last;
         last = now;
         s_KeysFrame[m_iGameSlot] = CTimer::m_FrameCounter;

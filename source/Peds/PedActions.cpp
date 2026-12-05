@@ -15,6 +15,9 @@
 #include "../Task/TaskCar.h"
 #include "../Vehicles/Vehicle.h"
 #include "../Weapons/Weapon.h"
+#include "../Core/World.h"
+#include "../Collision/ColPoint.h"
+#include "../Task/TaskTypes.h"
 
 #include <string.h>
 
@@ -190,4 +193,71 @@ void CPed::PutIntoVehicle(CVehicle *pVehicle, int iSeat)
     }
     if (this == GetLocalPed() && m_nPedFlags.bIsInTheAir)
         TheCamera.Restore();
+}
+
+// sa-mp's CPed::IsPassenger: not the driver, or in a train carriage
+bool CPed::IsPassenger()
+{
+    CVehicle *pVehicle = m_pMyVehicle;
+    return pVehicle && m_nPedFlags.bInVehicle &&
+           (pVehicle->pDriver != this || pVehicle->GetModelIndex() == 570 || pVehicle->GetModelIndex() == 569);
+}
+
+bool CPed::IsInVehicle()
+{
+    return m_nPedFlags.bInVehicle && m_pMyVehicle;
+}
+
+// sa-mp CPed::GetFloor: a ray 1.75 down from 0.25 under the ped, vehicles and objects only
+CEntity *CPed::GetFloor()
+{
+    CVector vecStart = GetPosition();
+    vecStart.z -= 0.25f;
+    CVector vecEnd = vecStart;
+    vecEnd.z -= 1.75f;
+    CColPoint colPoint;
+    CEntity *pEntity = nullptr;
+    CWorld::ProcessLineOfSight(vecStart, vecEnd, colPoint, pEntity, false, true, false, true, false, false, false,
+                               false);
+    return pEntity;
+}
+
+CTask *CPed::GetTaskAtPriority(int iPriority)
+{
+    return GetPedIntelligence()->GetTaskManager().GetTask(iPriority);
+}
+
+// falling and getting up, leaving a car or a car transition in progress
+bool CPed::IsInCarTransitionOrGettingUp()
+{
+    CTask *pTemp = GetTaskAtPriority(TASK_PRIORITY_EVENT_RESPONSE_TEMP);
+    CTask *pDefault = GetTaskAtPriority(TASK_PRIORITY_DEFAULT);
+    int iDefault = pDefault ? pDefault->GetTaskType() : -1;
+    return (pTemp && pTemp->GetTaskType() == CTaskTypes::TASK_COMPLEX_FALL_AND_GET_UP) ||
+           iDefault == CTaskTypes::TASK_COMPLEX_LEAVE_CAR || iDefault == CTaskTypes::TASK_COMPLEX_ENTER_CAR_AS_PASSENGER ||
+           iDefault == CTaskTypes::TASK_COMPLEX_ENTER_CAR_AS_PASSENGER_TIMED ||
+           iDefault == CTaskTypes::TASK_COMPLEX_ENTER_CAR_AS_DRIVER ||
+           iDefault == CTaskTypes::TASK_COMPLEX_ENTER_CAR_AS_DRIVER_TIMED;
+}
+
+bool CPed::IsDoingJumpTask()
+{
+    CTask *pDefault = GetTaskAtPriority(TASK_PRIORITY_DEFAULT);
+    return pDefault && pDefault->GetTaskType() == CTaskTypes::TASK_COMPLEX_JUMP;
+}
+
+// surfing: stand at vecOffset in the entity's space and move with it; z speed stays the ped's own
+void CPed::RideOnEntity(CPhysical *pEntity, const CVector &vecOffset)
+{
+    SetPosition(pEntity->GetMatrix() * vecOffset);
+    m_vecMoveSpeed.x = pEntity->m_vecMoveSpeed.x;
+    m_vecMoveSpeed.y = pEntity->m_vecMoveSpeed.y;
+    m_vecTurnSpeed.z = pEntity->m_vecTurnSpeed.z;
+}
+
+// the ped's position in the entity's space
+CVector CPed::GetOffsetFromEntity(CPhysical *pEntity)
+{
+    CMatrix matInv = Invert(pEntity->GetMatrix());
+    return matInv * GetPosition();
 }
