@@ -8,6 +8,7 @@
 #include "../skeleton/skeleton.h"
 #include "../win/win.h"
 #include "AudioEngine.h"
+#include "RadioStations.h"
 
 #pragma warning(push)
 #pragma warning(disable : 4200)
@@ -121,7 +122,9 @@ void AudioStreamProcess()
     if (!s_bActive)
         return;
     // sa-mp's ControlGameRadio keeps the game radio off while a stream plays
-#pragma todo("sa-mp also calls StartRadio(-1) each frame, our radio manager would index station -1")
+    // deviation: sa-mp requests station -1, which the radio manager indexes out of its station list; RS_OFF is the
+    // same request (no station, no tracks) inside it
+    AudioEngine.StartRadio(RS_OFF, 0);
     AudioEngine.StopRadio(nullptr, false);
     s_fRadioVolume = GetRadioVolume();
     float fDistance = 0.0f;

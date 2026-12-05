@@ -326,8 +326,10 @@ void CNetVehiclePool::ProcessMarkers(WORD VehicleID)
         }
         if (nv->iObjectiveMarker == -1)
         {
-            // samp colour 1006: yellow, raw rgba passes through GetRadarTraceColour
-            nv->iObjectiveMarker = CRadar::SetEntityBlip(BLIPTYPE_CAR, iPoolIndex, 0xE2C063FF, BLIPDISPLAY_BOTH, (Char*)"");
+            // as ADD_BLIP_FOR_CAR_OLD (SetEntityBlip ignores the colour), then sa-mp's colour 1006 (yellow, see the
+            // radar colour hook)
+            nv->iObjectiveMarker = CRadar::SetEntityBlip(BLIPTYPE_CAR, iPoolIndex, 1, BLIPDISPLAY_BOTH, (Char*)"");
+            CRadar::ChangeBlipColour(nv->iObjectiveMarker, 1006);
             CRadar::ChangeBlipDisplay(nv->iObjectiveMarker, BLIPDISPLAY_BOTH);
         }
         return;
@@ -343,8 +345,9 @@ void CNetVehiclePool::ProcessMarkers(WORD VehicleID)
     bool bShow = !bOccupied && DistToLocalPed(pVehicle) < VEHICLE_MARKER_RANGE;
     if (bShow && nv->iMarker == -1)
     {
-        // samp colour 1004: faint grey-blue, alpha 0x40
-        nv->iMarker = CRadar::SetEntityBlip(BLIPTYPE_CAR, iPoolIndex, 0x89A4C440, BLIPDISPLAY_BLIPONLY, (Char*)"");
+        // sa-mp's colour 1004: faint grey-blue, alpha 0x40
+        nv->iMarker = CRadar::SetEntityBlip(BLIPTYPE_CAR, iPoolIndex, 1, BLIPDISPLAY_BLIPONLY, (Char*)"");
+        CRadar::ChangeBlipColour(nv->iMarker, 1004);
     }
     else if (!bShow && nv->iMarker != -1)
     {

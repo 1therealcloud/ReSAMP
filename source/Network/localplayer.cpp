@@ -2,6 +2,7 @@
 
 #include "../Animation/PedAnims.h"
 #include "../Audio/AudioEngine.h"
+#include "../Collision/ColStore.h"
 #include "../Collision/Collision.h"
 #include "../Control/restart.h"
 #include "../Core/Camera.h"
@@ -1270,7 +1271,8 @@ bool CLocalPlayer::Spawn()
         pPed->SetInitialState();
     m_bFirstSpawn = false;
     pPed->m_nPedFlags.bNoCriticalHits = true;
-#pragma todo("sa-mp loads the world around the spawn first (CGame::RefreshRenderer)")
+    // sa-mp's CGame::RefreshRenderer: COMMAND_REQUEST_COLLISION at the spawn
+    CColStore::RequestCollision(CVector(m_SpawnInfo.vecPos.x, m_SpawnInfo.vecPos.y, 0.0f), CGame::currArea);
     // sa-mp's CPed::SetSpawnInfo (opcode 016c): the engine's death restart puts the ped back here
     CRestart::AddHospitalRestartPoint(m_SpawnInfo.vecPos, m_SpawnInfo.fRotation, 0);
     if (pPed->IsCuffed())
@@ -1888,7 +1890,14 @@ bool CLocalPlayer::Process()
             m_byteSpectateType = 0;
             m_dwSpectateID = 0xFFFFFFFF;
             m_bSpectateProcessed = false;
-#pragma todo("sa-mp stops dancing, cellphone and urinating and drops held stuff here")
+            if (pPed->IsDancing())
+                pPed->StopDancing();
+            if (pPed->UsingCellphone())
+                pPed->SetCellphone(false);
+            if (pPed->IsUrinating())
+                pPed->StopUrinating();
+            if (pPed->GetStuff())
+                pPed->DropStuff();
             SetDrunkLevel(0);
             ProcessDrunk(pPed);
             SetLocalControllable(true);
@@ -1898,7 +1907,7 @@ bool CLocalPlayer::Process()
                 SendInCarFullSyncData();
                 m_wLastVehicleID = pNetGame->GetVehiclePool()->FindIDFromGtaPtr(pPed->m_pMyVehicle);
             }
-#pragma todo("sa-mp extinguishes the ped and vehicle fire here")
+            pPed->ExtinguishPedAndVehicleFire();
             SendWastedNotification();
             m_bIsActive = false;
             m_bIsWasted = true;
@@ -1960,7 +1969,7 @@ bool CLocalPlayer::Process()
             CVehicle* pVehicle = pPed->m_pMyVehicle;
             m_pSurfingEntity = nullptr;
             m_bPassengerDriveByMode = false;
-#pragma todo("sa-mp calls CPed::RemoveWeaponWhenEnteringVehicle (0x5e6370) every frame here")
+            pPed->RemoveWeaponWhenEnteringVehicle(0);
 
             ProcessVehicleWorldBounds(pVehicle);
 
@@ -2218,9 +2227,13 @@ bool NetHook_LocalPlayerEnterVehicle(CVehicle* pVehicle, bool bPassenger)
         return false;
     if (pLocal->GetPed() && pLocal->GetPed()->IsCuffed())
         return false;
-#pragma todo("sa-mp also refuses while carrying and when the driver's ped type is not PLAYER1")
+    // sa-mp: no entering while carrying, nor taking a car whose driver isn't PLAYER1
+    if (pLocal->GetPed() && pLocal->GetPed()->IsCarrying())
+        return false;
     if (pVehicle->pDriver && !bPassenger)
     {
+        if (pVehicle->pDriver->m_nPedType != PEDTYPE_PLAYER1)
+            return false;
         WORD wDriver = pNetGame->GetPlayerPool()->FindRemotePlayerIDFromPed(pVehicle->pDriver);
         if (wDriver != INVALID_PLAYER_ID && pNetGame->GetPlayerPool()->IsNPC(wDriver))
             return false;

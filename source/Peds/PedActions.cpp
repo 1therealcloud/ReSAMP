@@ -3,6 +3,7 @@
 #include "../Animation/PedAnims.h"
 #include "../Collision/ColPoint.h"
 #include "../Core/Camera.h"
+#include "../Core/Fire.h"
 #include "../Core/World.h"
 #include "../ModelInfo/ModelUtil.h"
 #include "../Renderer/Streaming.h"
@@ -108,6 +109,14 @@ void CPed::EnterVehicle(CVehicle* pVehicle, bool bPassenger)
     else
         pTask = new CTaskComplexEnterCarAsDriverTimed(pVehicle, 3000);
     GetPedIntelligence()->AddTaskPrimary(pTask, false);
+}
+
+void CPed::ExtinguishPedAndVehicleFire()
+{
+    if (m_pFire)
+        m_pFire->Extinguish();
+    if (m_nPedFlags.bInVehicle && m_pMyVehicle && m_pMyVehicle->m_pFire)
+        m_pMyVehicle->m_pFire->Extinguish();
 }
 
 bool CPed::HasLeaveCarTask()
