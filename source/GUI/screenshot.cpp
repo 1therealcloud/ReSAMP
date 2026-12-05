@@ -24,7 +24,7 @@ static int FindScreenshotFilename(char* path, size_t size)
     int index;
     for (index = 0; index < 1000; index++)
     {
-        snprintf(path, size, "%s\screens\sa-mp-%03i.png", ClientGetDataDirectory(), index);
+        snprintf(path, size, "%s\\screens\\sa-mp-%03i.png", ClientGetDataDirectory(), index);
         WIN32_FIND_DATAA data;
         HANDLE found = FindFirstFileA(path, &data);
         if (found == INVALID_HANDLE_VALUE)
