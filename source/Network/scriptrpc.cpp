@@ -21,6 +21,7 @@
 #include "../Peds/PlayerPed.h"
 #include "../Peds/PlayerSlots.h"
 #include "../Renderer/Streaming.h"
+#include "../Renderer/mblur.h"
 #include "../Scripts/ScriptState.h"
 #include "../Task/TaskCarAccessories.h"
 #include "../Task/TaskCarUtils.h"
@@ -307,6 +308,8 @@ static void ScrSetPlayerDrunkVisuals(RPCParameters* rpcParams)
     // as COMMAND_SET_PLAYER_DRUNKENNESS
     CWorld::Players[0].PlayerPedData.m_nDrunkenness = (UInt8)dwVisuals;
     CWorld::Players[0].PlayerPedData.m_bFadeDrunkenness = false;
+    if (dwVisuals == 0)
+        CMBlur::ClearDrunkBlur();
 }
 
 static void ScrSetPlayerDrunkHandling(RPCParameters* rpcParams)
