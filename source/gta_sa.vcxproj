@@ -359,6 +359,7 @@
     <ClCompile Include="Peds\Population.cpp" />
     <ClCompile Include="Peds\PlayerSlots.cpp" />
     <ClCompile Include="Peds\PedActions.cpp" />
+    <ClCompile Include="Peds\PedActors.cpp" />
     <ClCompile Include="Pipes\CarFXRenderer.cpp" />
     <ClCompile Include="Pipes\CustomBuildingRenderer.cpp" />
     <ClCompile Include="Pipes\Mbr\CustomBuildingDNPipeline.cpp" />
@@ -466,6 +467,7 @@
     <ClCompile Include="Vehicles\VehicleAnimGroupData.cpp" />
     <ClCompile Include="Vehicles\WaterCreatures.cpp" />
     <ClCompile Include="Vehicles\WaterLevel.cpp" />
+    <ClCompile Include="Vehicles\VehicleScript.cpp" />
     <ClCompile Include="Weapons\BulletInfo.cpp" />
     <ClCompile Include="Weapons\Explosion.cpp" />
     <ClCompile Include="Weapons\ProjectileInfo.cpp" />
@@ -493,6 +495,7 @@
     <ClCompile Include="GUI\label.cpp" />
     <ClCompile Include="GUI\netstats.cpp" />
     <ClCompile Include="Objects\ObjectMaterialText.cpp" />
+    <ClCompile Include="Objects\ObjectScript.cpp" />
     <ClCompile Include="GUI\playertags.cpp" />
     <ClCompile Include="GUI\scoreboard.cpp" />
     <ClCompile Include="GUI\spawnscreen.cpp" />

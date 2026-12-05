@@ -24,34 +24,6 @@
 #include "../Task/TaskBasic.h"
 #include "../Task/TaskManager.h"
 
-#define ACTOR_DECISION_MAKER 0x10006  // script handle of DECISION_MAKER_PED_EMPTY
-
-static void SetActorProofs(CPed *pPed, bool bInvulnerable)
-{
-    // COMMAND_SET_CHAR_PROOFS, sa-mp keeps the collision proof on vulnerable actors
-    pPed->m_nPhysicalFlags.bNotDamagedByBullets = bInvulnerable;
-    pPed->m_nPhysicalFlags.bNotDamagedByFlames = bInvulnerable;
-    pPed->m_nPhysicalFlags.bIgnoresExplosions = bInvulnerable;
-    pPed->m_nPhysicalFlags.bNotDamagedByCollisions = true;
-    pPed->m_nPhysicalFlags.bNotDamagedByMelee = bInvulnerable;
-}
-
-// CActor::SetHealth, kills through COMMAND_EXPLODE_CHAR_HEAD at <= 0
-static void SetActorHealth(CPed *pPed, float fHealth)
-{
-    pPed->m_nHealth = fHealth;
-    if (pPed->m_nHealth > 0.0f)
-        return;
-    CPedDamageResponseCalculator damageResponseCalculator(NULL, 1000.0f, WEAPONTYPE_SNIPERRIFLE, PED_SPHERE_HEAD, false);
-    CEventDamage event(NULL, CTimer::GetTimeInMilliseconds(), WEAPONTYPE_SNIPERRIFLE, PED_SPHERE_HEAD, 0, false,
-                       pPed->m_nPedFlags.bInVehicle);
-    if (event.AffectsPed(pPed))
-        damageResponseCalculator.ComputeDamageResponse(pPed, event.GetDamageResponseData(), true);
-    else
-        event.GetDamageResponseData().SetDamageCalculated();
-    pPed->GetPedIntelligence()->AddEvent(event, false);
-}
-
 CActorPool::CActorPool()
 {
     memset(m_Actors, 0, sizeof(m_Actors));
@@ -88,34 +60,10 @@ bool CActorPool::New(NEW_ACTOR *pNewActor)
     if (!LoadModel(pNewActor->iSkinID))
         return false;
 
-    // COMMAND_CREATE_CHAR, pedtype 5 one unit below the requested position
-    CPed *pPed = new CCivilianPed(PEDTYPE_CIVFEMALE, pNewActor->iSkinID);
-    pPed->GetPedIntelligence()->AddTaskDefault(new CTaskSimpleStandStill(0, true, false, 8.0f), false);
-    pPed->SetCharCreatedBy(MISSION_CHAR);
-    pPed->m_nPedFlags.bAllowMedicsToReviveMe = false;
-    CVector vecPos = pNewActor->vecPos;
-    vecPos.z -= 1.0f;
-    if (vecPos.z <= -100.0f)
-        vecPos.z = CWorld::FindGroundZForCoord(vecPos.x, vecPos.y);
-    vecPos.z += pPed->GetDistanceFromCentreOfMassToBaseOfModel();
-    pPed->SetPosition(vecPos);
-    pPed->SetOrientation(0.0f, 0.0f, 0.0f);
-    CScriptState::ClearSpaceForMissionEntity(vecPos, pPed);
-    CWorld::Add(pPed);
-    CPopulation::ms_nTotalMissionPeds++;
+    CPed *pPed = CPed::CreateScriptActor(pNewActor->iSkinID, pNewActor->vecPos, pNewActor->fRotation);
 
-    pPed->SetHeadingDeg(pNewActor->fRotation);
-    // COMMAND_SET_CHAR_SUFFERS_CRITICAL_HITS 0
-    pPed->m_nPedFlags.bNoCriticalHits = true;
-    // COMMAND_SET_CHAR_DECISION_MAKER
-    int iDecisionMaker = ACTOR_DECISION_MAKER & 0xFFFF;
-    if (CDecisionMakerTypes::ScriptReferenceIndex[iDecisionMaker] != (ACTOR_DECISION_MAKER >> 16) ||
-        !CDecisionMakerTypes::m_bIsActive[iDecisionMaker])
-        iDecisionMaker = -1;
-    pPed->GetPedIntelligence()->SetPedDecisionMakerType(iDecisionMaker);
-
-    SetActorHealth(pPed, pNewActor->fHealth);
-    SetActorProofs(pPed, pNewActor->bInvulnerable != 0);
+    pPed->SetActorHealth(pNewActor->fHealth);
+    pPed->SetActorProofs(pNewActor->bInvulnerable != 0);
 
     NetActor *pNet = &m_Actors[wActorID];
     pNet->pPed = pPed;
@@ -136,12 +84,7 @@ bool CActorPool::Delete(WORD wActorID)
     // CScriptState::RemoveThisPed, actors never sit in vehicles
     CPed *pPed = m_Actors[wActorID].pPed;
     if (pPed)
-    {
-        CWorld::Remove(pPed);
-        CWorld::RemoveReferencesToDeletedObject(pPed);
-        delete pPed;
-        CPopulation::ms_nTotalMissionPeds--;
-    }
+        CPed::DestroyScriptActor(pPed);
     memset(&m_Actors[wActorID], 0, sizeof(NetActor));
     m_bActorSlotState[wActorID] = false;
     UpdateLastActorId();
@@ -254,5 +197,5 @@ void CActorPool::SetHealth(WORD wActorID, float fHealth)
     if (!pNet || !pNet->pPed)
         return;
     pNet->fHealth = fHealth;
-    SetActorHealth(pNet->pPed, fHealth);
+    pNet->pPed->SetActorHealth(fHealth);
 }

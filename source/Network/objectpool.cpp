@@ -15,27 +15,6 @@
 // MoveObject rotation is only used when all three components are above this
 #define OBJECT_MOTION_ROTATION_SENTINEL (-999.0f)
 
-// as sa-mp's CEntity::ApplyMatrix
-static void ApplyMatrix(CObject *pObject, const CMatrix &mat)
-{
-    CWorld::Remove(pObject);
-    pObject->SetMatrix(mat);
-    pObject->UpdateRwMatrix();
-    pObject->UpdateRwFrame();
-    CWorld::Add(pObject);
-}
-
-static void PlaceObject(CObject *pObject, const CVector &vecPos, const CVector &vecRot)
-{
-    // as COMMAND_SET_OBJECT_COORDINATES / COMMAND_SET_OBJECT_ROTATION, rotation in degrees
-    CWorld::Remove(pObject);
-    pObject->SetPosition(vecPos);
-    pObject->SetOrientation(DEGTORAD(vecRot.x), DEGTORAD(vecRot.y), DEGTORAD(vecRot.z));
-    pObject->UpdateRwMatrix();
-    pObject->UpdateRwFrame();
-    CWorld::Add(pObject);
-}
-
 CNetObjectPool::CNetObjectPool()
 {
     memset(m_Objects, 0, sizeof(m_Objects));
@@ -75,26 +54,9 @@ bool CNetObjectPool::New(WORD wObjectID, int iModel, CVector vecPos, CVector vec
     if (!LoadModel(iModel))
         return false;
 
-    // COMMAND_CREATE_OBJECT
-    CBaseModelInfo *pModel = CModelInfo::GetModelInfo(iModel);
-    pModel->SetAlpha(255);
-    // as sa-mp, a non zero draw distance becomes the object model's lod distance
-    uint8 modelType = pModel->GetModelType();
-    if (fDrawDistance != 0.0f && (modelType == MI_TYPE_ATOMIC || modelType == MI_TYPE_TIME || modelType == MI_TYPE_LOD))
-        pModel->SetLodDistance(fDrawDistance);
-    CObject *pObject = CObject::Create(iModel, false);
+    CObject *pObject = CObject::CreateScriptObject(iModel, vecPos, vecRot, fDrawDistance);
     if (!pObject)
         return false;
-    pObject->ObjectCreatedBy = MISSION_OBJECT;
-    pObject->SetPosition(vecPos);
-    pObject->SetOrientation(DEGTORAD(vecRot.x), DEGTORAD(vecRot.y), DEGTORAD(vecRot.z));
-    pObject->UpdateRwMatrix();
-    pObject->UpdateRwFrame();
-    // sa-mp's SetBackendHighFlag, bit 31 of the entity flags
-    pObject->m_nFlags.bTunnelTransition = true;
-    if (pModel->AsLodAtomicModelInfoPtr())
-        pObject->SetupBigBuilding();
-    CWorld::Add(pObject);
 
     NetObject *pNet = &m_Objects[wObjectID];
     memset(pNet, 0, sizeof(NetObject));
@@ -120,14 +82,7 @@ bool CNetObjectPool::Delete(WORD wObjectID)
         ObjectMaterialRelease(pNet, &pNet->Materials[i]);
     CObject *pObject = pNet->pObject;
     if (pObject)
-    {
-        // COMMAND_DELETE_OBJECT
-        if (pObject->m_pAttachToEntity)
-            pObject->DettachEntityFromEntity(0.0f, 0.0f, 0.0f, false);
-        CWorld::Remove(pObject);
-        CWorld::RemoveReferencesToDeletedObject(pObject);
-        delete pObject;
-    }
+        CObject::DestroyScriptObject(pObject);
     for (int i = 0; i < MAX_OBJECT_MATERIALS; i++)
         delete[] pNet->Materials[i].szText;
     memset(pNet, 0, sizeof(NetObject));
@@ -162,7 +117,7 @@ void CNetObjectPool::SetRotation(WORD wObjectID, CVector vecRot)
     if (!pNet || !pNet->pObject)
         return;
     pNet->vecTargetRot = vecRot;
-    PlaceObject(pNet->pObject, pNet->pObject->GetPosition(), vecRot);
+    pNet->pObject->PlaceAt(pNet->pObject->GetPosition(), vecRot);
 }
 
 // as sa-mp's CObject::Stop
@@ -220,7 +175,7 @@ void CNetObjectPool::MoveObject(WORD wObjectID, CVector vecTarget, float fSpeed,
         mat.GetTranslate() = pNet->vecTarget;
         if (pNet->bRotationEnabled)
             NetMatrixFromQuat(&pNet->quatTarget, &mat);
-        ApplyMatrix(pObject, mat);
+        pObject->ApplyScriptMatrix(mat);
     }
 
     pNet->dwMoveStartTick = NetGetTickCount();
@@ -410,7 +365,7 @@ void CNetObjectPool::ProcessMovement(NetObject *pNetObject, float fElapsed)
         mat.GetTranslate() = pNetObject->vecTarget;
         if (pNetObject->bRotationEnabled)
             NetMatrixFromQuat(&pNetObject->quatTarget, &mat);
-        ApplyMatrix(pObject, mat);
+        pObject->ApplyScriptMatrix(mat);
         StopMotion(pNetObject);
         return;
     }
@@ -448,7 +403,7 @@ void CNetObjectPool::ProcessMovement(NetObject *pNetObject, float fElapsed)
         NetQuatNormalise(&quat);
         NetMatrixFromQuat(&quat, &mat);
     }
-    ApplyMatrix(pObject, mat);
+    pObject->ApplyScriptMatrix(mat);
 }
 
 // as sa-mp's CObjectPool::Process and CObject::Process

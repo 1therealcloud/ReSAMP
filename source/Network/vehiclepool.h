@@ -108,8 +108,6 @@ private:
     bool Create(NEW_VEHICLE *pNew);
     void SendDestroyNotification(WORD VehicleID);
     void ProcessMarkers(WORD VehicleID);
-    void ApplyDamage(CVehicle *pVehicle, DWORD dwPanels, DWORD dwDoors, BYTE byteLights, BYTE byteTires);
-    void ApplyTires(CVehicle *pVehicle, BYTE byteTires);
     CVehicle *m_pLastTrain;  // cursor for carriages 569/570
 
     NetVehicle m_Vehicles[MAX_VEHICLES];

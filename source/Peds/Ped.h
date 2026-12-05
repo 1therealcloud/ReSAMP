@@ -657,6 +657,13 @@ public:
 
     // sa-mp's CPed::FireWeapon (Weapons/PedShots.cpp), pData for a remote ped's synced shot
     void FireWeapon(const ShotData *pData);
+
+    // sa-mp's CActor (PedActors.cpp)
+    static CPed *CreateScriptActor(int iSkin, const CVector &vecPos, float fRotation);
+    static void DestroyScriptActor(CPed *pPed);
+    void SetActorProofs(bool bInvulnerable);
+    // CActor::SetHealth, kills through COMMAND_EXPLODE_CHAR_HEAD at <= 0
+    void SetActorHealth(float fHealth);
 };
 
 #if defined(GTA_PORT)

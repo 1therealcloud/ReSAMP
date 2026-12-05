@@ -62,61 +62,12 @@ static bool IsTrainModel(int iModel)
     return iModel == 537 || iModel == 538 || iModel == 569 || iModel == 570;
 }
 
-void CNetVehiclePool::ApplyDamage(CVehicle *pVehicle, DWORD dwPanels, DWORD dwDoors, BYTE byteLights, BYTE byteTires)
-{
-    int type = pVehicle->GetVehicleType();
-    if (pVehicle->GetBaseVehicleType() == VEHICLE_TYPE_CAR)
-    {
-        CAutomobile *pCar = (CAutomobile *)pVehicle;
-        if (type == VEHICLE_TYPE_CAR || type == VEHICLE_TYPE_PLANE || type == VEHICLE_TYPE_MONSTERTRUCK || type == VEHICLE_TYPE_QUADBIKE)
-        {
-            if (dwPanels || dwDoors || byteLights)
-            {
-                pCar->Damage.m_Panels = dwPanels;
-                pCar->Damage.m_Door[0] = (uint8)(dwDoors);
-                pCar->Damage.m_Door[1] = (uint8)(dwDoors >> 8);
-                pCar->Damage.m_Door[2] = (uint8)(dwDoors >> 16);
-                pCar->Damage.m_Door[3] = (uint8)(dwDoors >> 24);
-                pCar->Damage.m_Lights = byteLights;
-                pCar->SetupDamageAfterLoad();
-            }
-            else if (pCar->Damage.m_Panels || pCar->Damage.m_Lights || pCar->Damage.m_Door[0] || pCar->Damage.m_Door[1] ||
-                     pCar->Damage.m_Door[2] || pCar->Damage.m_Door[3])
-            {
-                pCar->Fix();
-            }
-        }
-    }
-    ApplyTires(pVehicle, byteTires);
-}
-
-void CNetVehiclePool::ApplyTires(CVehicle *pVehicle, BYTE byteTires)
-{
-    if (pVehicle->GetBaseVehicleType() == VEHICLE_TYPE_CAR)
-    {
-        CAutomobile *pCar = (CAutomobile *)pVehicle;
-        // sa-mp tyre bits are rear right first
-        pCar->Damage.m_Wheel[3] = byteTires & 1;
-        pCar->Damage.m_Wheel[2] = (byteTires >> 1) & 1;
-        pCar->Damage.m_Wheel[1] = (byteTires >> 2) & 1;
-        pCar->Damage.m_Wheel[0] = (byteTires >> 3) & 1;
-    }
-    else if (pVehicle->GetBaseVehicleType() == VEHICLE_TYPE_BIKE)
-    {
-        CBike *pBike = (CBike *)pVehicle;
-        pBike->m_nWheelStatus[1] = byteTires & 1;
-        pBike->m_nWheelStatus[0] = (byteTires >> 1) & 1;
-    }
-}
-
 void CNetVehiclePool::SetTires(WORD VehicleID, BYTE byteTires)
 {
     NetVehicle *nv = GetNetVehicle(VehicleID);
     if (nv && nv->pVehicle)
-        ApplyTires(nv->pVehicle, byteTires);
+        nv->pVehicle->ApplyTireStatus(byteTires);
 }
-
-#define VEHICLE_CREATE_LIFT 0.25f
 
 bool CNetVehiclePool::Create(NEW_VEHICLE *pNew)
 {
@@ -126,59 +77,12 @@ bool CNetVehiclePool::Create(NEW_VEHICLE *pNew)
 
     if (IsTrainModel(iModel))
     {
-        if (iModel == 569 || iModel == 570)
-        {
-            // carriages come out of the last engine's chain
-            if (m_pLastTrain)
-                pVehicle = ((CTrain *)m_pLastTrain)->pLinkedToBackward;
-        }
-        else
-        {
-            LoadModel(538);
-            LoadModel(570);
-            LoadModel(537);
-            LoadModel(569);
-            LoadModel(449);
-            UInt32 config = iModel == 537 ? 5 : (iModel == 538 ? 3 : 9);
-            CTrain *pEngine = nullptr;
-            CTrain::CreateMissionTrain(pNew->vecPos, pNew->fRotation > 180.0f, config, &pEngine, nullptr, true);
-            pVehicle = pEngine;
-        }
+        pVehicle = CVehicle::CreateScriptTrain(iModel, pNew->vecPos, pNew->fRotation, m_pLastTrain);
         if (pVehicle)
-        {
-            if (pVehicle->pDriver)
-            {
-                CPed *pDriver = pVehicle->pDriver;
-                pVehicle->RemoveDriver(false);
-                CPopulation::RemovePed(pDriver);
-            }
             m_pLastTrain = pVehicle;
-        }
     }
     else
-    {
-        CVector pos = pNew->vecPos;
-        pVehicle = CCarCtrl::CreateCarForScript(iModel, pos, false);
-        if (pVehicle)
-        {
-            // set_car_heading
-            pVehicle->SetHeading(pNew->fRotation * 3.14159265f / 180.0f);
-            pVehicle->UpdateRwMatrix();
-            pVehicle->m_eDoorLockState = CARLOCK_UNLOCKED;
-            pVehicle->nBodyDirtLevel = 0.0f;
-            // set_petrol_tank_weakpoint 0, set_car_hydraulics 0, set_can_burst_car_tyres 0
-            pVehicle->m_nVehicleFlags.bPetrolTankIsWeakPoint = false;
-            pVehicle->hFlagsLocal &= ~HF_HYDRAULICS_INSTALLED;
-            pVehicle->m_nVehicleFlags.bTyresDontBurst = true;
-            // lifted a little, except bikes and boats
-            if (pVehicle->GetBaseVehicleType() != VEHICLE_TYPE_BIKE && pVehicle->GetBaseVehicleType() != VEHICLE_TYPE_BOAT)
-            {
-                CVector vecPlace = pNew->vecPos;
-                vecPlace.z += VEHICLE_CREATE_LIFT;
-                pVehicle->SetPosition(vecPlace);
-            }
-        }
-    }
+        pVehicle = CVehicle::CreateScriptVehicle(iModel, pNew->vecPos, pNew->fRotation);
 
     if (!pVehicle)
         return false;
@@ -208,8 +112,8 @@ bool CNetVehiclePool::Create(NEW_VEHICLE *pNew)
     pVehicle->SetAreaCode(pNew->byteInterior);
     nv->iInterior = pNew->byteInterior;
 
-    ApplyDamage(pVehicle, pNew->dwPanelDamageStatus, pNew->dwDoorDamageStatus, pNew->byteLightDamageStatus,
-                pNew->byteTireDamageStatus);
+    pVehicle->ApplyDamageStatus(pNew->dwPanelDamageStatus, pNew->dwDoorDamageStatus, pNew->byteLightDamageStatus,
+                                pNew->byteTireDamageStatus);
     // mods, paintjob and tuning colours ride on the create, so queued vehicles get them too
     if (pVehicle->GetVehicleType() == VEHICLE_TYPE_CAR)
     {
@@ -271,30 +175,9 @@ bool CNetVehiclePool::Delete(WORD VehicleID)
 
     if (pVehicle)
     {
-        for (int i = 0; i < pVehicle->m_nMaxPassengers; i++)
-            if (pVehicle->pPassengers[i])
-                pVehicle->RemovePassenger(pVehicle->pPassengers[i]);
-        if (pVehicle->pDriver)
-            pVehicle->RemoveDriver(false);
-        if (pVehicle->m_pVehicleBeingTowed || pVehicle->m_pTowingVehicle)
-            pVehicle->BreakTowLink();
-
         if (pVehicle == m_pLastTrain)
             m_pLastTrain = nullptr;
-
-        int iModel = pVehicle->GetModelIndex();
-        if (iModel == 537 || iModel == 538)
-        {
-            CTrain::RemoveOneMissionTrain((CTrain *)pVehicle);
-        }
-        else if (iModel != 569 && iModel != 570)
-        {
-            // delete_car
-            CWorld::Remove(pVehicle);
-            CWorld::RemoveReferencesToDeletedObject(pVehicle);
-            delete pVehicle;
-        }
-        // carriages go with their engine
+        CVehicle::DestroyScriptVehicle(pVehicle);
     }
 
     memset(nv, 0, sizeof(NetVehicle));
@@ -467,7 +350,7 @@ void CNetVehiclePool::UpdateDamage(WORD VehicleID, DWORD dwPanels, DWORD dwDoors
     NetVehicle *nv = GetNetVehicle(VehicleID);
     if (!nv || !nv->pVehicle)
         return;
-    ApplyDamage(nv->pVehicle, dwPanels, dwDoors, byteLights, byteTires);
+    nv->pVehicle->ApplyDamageStatus(dwPanels, dwDoors, byteLights, byteTires);
 }
 
 void CNetVehiclePool::ProcessMarkers(WORD VehicleID)

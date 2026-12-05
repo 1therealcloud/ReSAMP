@@ -1114,6 +1114,9 @@
     <ClCompile Include="Vehicles\WaterLevel.cpp">
       <Filter>Vehicles</Filter>
     </ClCompile>
+    <ClCompile Include="Vehicles\VehicleScript.cpp">
+      <Filter>Vehicles</Filter>
+    </ClCompile>
     <ClCompile Include="Weapons\BulletInfo.cpp">
       <Filter>Weapons</Filter>
     </ClCompile>
@@ -1195,6 +1198,9 @@
     <ClCompile Include="Peds\PedAttachments.cpp">
       <Filter>Peds</Filter>
     </ClCompile>
+    <ClCompile Include="Peds\PedActors.cpp">
+      <Filter>Peds</Filter>
+    </ClCompile>
     <ClCompile Include="Audio\AudioStream.cpp">
       <Filter>Audio</Filter>
     </ClCompile>
@@ -1271,6 +1277,9 @@
       <Filter>GUI</Filter>
     </ClCompile>
     <ClCompile Include="Objects\ObjectMaterialText.cpp">
+      <Filter>Objects</Filter>
+    </ClCompile>
+    <ClCompile Include="Objects\ObjectScript.cpp">
       <Filter>Objects</Filter>
     </ClCompile>
     <ClCompile Include="GUI\playertags.cpp">
