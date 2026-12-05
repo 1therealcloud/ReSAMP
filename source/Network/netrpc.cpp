@@ -291,7 +291,7 @@ static void ScmEvent(RPCParameters* p)
                 pVehicle->SetRemap((BYTE)dwParam1);
             break;
         case 2: // component
-            if (pVehicle && pVehicle->GetVehicleType() == VEHICLE_TYPE_CAR && LoadModel((WORD)dwParam1))
+            if (pVehicle && pVehicle->GetVehicleType() == VEHICLE_TYPE_CAR && LoadVehicleUpgrade((WORD)dwParam1))
                 pVehicle->AddVehicleUpgrade((WORD)dwParam1);
             break;
         case 3: // colours, kept so the vehicle pool reapplies them

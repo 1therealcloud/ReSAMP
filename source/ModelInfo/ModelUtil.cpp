@@ -18,6 +18,19 @@ bool LoadModel(int iModel)
     return CStreaming::HasModelLoaded(iModel);
 }
 
+// as sa-mp's AddComponent: 06E9 REQUEST_VEHICLE_MOD + LOAD_ALL_MODELS_NOW, then 06EA (the mod and its linked pair)
+bool LoadVehicleUpgrade(int iModel)
+{
+    if (iModel < 0 || iModel >= MAX_MODEL_IDS || !CModelInfo::GetModelInfo(iModel))
+        return false;
+    if (!CStreaming::HasVehicleUpgradeLoaded(iModel))
+    {
+        CStreaming::RequestVehicleUpgrade(iModel, STRFLAG_MISSION_REQUIRED | STRFLAG_FORCE_LOAD);
+        CStreaming::LoadAllRequestedModels(false);
+    }
+    return CStreaming::HasVehicleUpgradeLoaded(iModel);
+}
+
 static bool IsModelOfType(int iModel, int iType)
 {
     if (iModel < 0 || iModel >= MAX_MODEL_IDS)

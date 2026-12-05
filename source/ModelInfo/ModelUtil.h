@@ -4,6 +4,7 @@
 
 // streams a model in synchronously, false for invalid ids
 bool LoadModel(int iModel);
+bool LoadVehicleUpgrade(int iModel);
 bool IsValidPedModel(int iModel);
 bool IsValidVehicleModel(int iModel);
 // upgrade models REMOVE_VEHICLE_MOD can take

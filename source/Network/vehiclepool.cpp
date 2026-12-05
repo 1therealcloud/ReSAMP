@@ -111,7 +111,7 @@ bool CNetVehiclePool::Create(NEW_VEHICLE* pNew)
     if (pVehicle->GetVehicleType() == VEHICLE_TYPE_CAR)
     {
         for (int i = 0; i < 14; i++)
-            if (pNew->byteModSlots[i] && LoadModel(pNew->byteModSlots[i] + 999))
+            if (pNew->byteModSlots[i] && LoadVehicleUpgrade(pNew->byteModSlots[i] + 999))
                 pVehicle->AddVehicleUpgrade(pNew->byteModSlots[i] + 999);
         if (pNew->bytePaintjob)
             pVehicle->SetRemap(pNew->bytePaintjob - 1);
