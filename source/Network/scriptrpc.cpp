@@ -492,6 +492,13 @@ static void ScrSetPlayerWidescreen(RPCParameters* rpcParams)
         TheCamera.SetWideScreenOff();
 }
 
+// sa-mp's GameIsAnimationNameValid
+static bool IsAnimationNameValid(const char* szLib, const char* szName)
+{
+    size_t nLib = strlen(szLib), nName = strlen(szName);
+    return nLib >= 1 && nLib <= 15 && nName >= 1 && nName <= 23;
+}
+
 static void ScrSetPlayerShopName(RPCParameters* rpcParams)
 {
     SCRIPT_BS;
@@ -615,9 +622,8 @@ static void ScrApplyAnimation(RPCParameters* rpcParams)
     bsData.Read(bLockY);
     bsData.Read(bFreeze);
     bsData.Read(iTime);
-    // sa-mp's GameIsAnimationNameValid, before the remote is flagged
-    size_t nLib = strlen(szLib), nName = strlen(szName);
-    if (nLib < 1 || nLib > 15 || nName < 1 || nName > 23)
+    // before the remote is flagged
+    if (!IsAnimationNameValid(szLib, szName))
         return;
     CPlayerPool* pPlayerPool = pNetGame->GetPlayerPool();
     CPed* pPed = nullptr;
@@ -959,6 +965,8 @@ static void ScrSetActorAnimation(RPCParameters* rpcParams)
     bsData.Read(bLockY);
     bsData.Read(bFreeze);
     bsData.Read(iTime);
+    if (!IsAnimationNameValid(szLib, szName))
+        return;
     pNetGame->GetActorPool()->ApplyAnimation(wActorID, szLib, szName, fDelta, bLoop, bLockX, bLockY, bFreeze, iTime);
 }
 
