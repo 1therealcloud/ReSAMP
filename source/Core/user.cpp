@@ -4,7 +4,6 @@
 #include "../FrontEnd/hud.h"
 #include "../ModelInfo/ModelInfo.h"
 #include "../ModelInfo/VehicleModelInfo.h"
-#include "../Network/nethooks.h"
 #include "../Peds/PlayerPed.h"
 #include "../Text/text.h"
 #include "../Vehicles/Vehicle.h"
@@ -110,10 +109,6 @@ void CPlaceName::Process()
     CVector PlayerPos;
     CZone* CurrNavZone;
     Bool8 bNewZone; // only ever stored: libGTASA's DWARF declares it, its location list 0 then 1 (the stores below)
-
-    // sa-mp: no zone names in a net game (call nopped at 0x5720a5)
-    if (NetHook_IsConnected())
-        return;
 
     pPlayerPed = CWorld::Players[CWorld::PlayerInFocus].pPed;
     if (pPlayerPed->m_nPedFlags.bInVehicle)
