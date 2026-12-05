@@ -1,5 +1,8 @@
 #pragma once
 
+// same as netgame.h, so game code can size per-player tables without the net headers
+#define MAX_PLAYERS 1004
+
 // explicit calls from engine code into the net game; all return the engine default when not connected
 
 class CPed;
@@ -98,3 +101,23 @@ bool NetHook_RadarTraceColour(unsigned int nColourIndex, unsigned int *pColour);
 
 // Core/World.cpp CWorld::Process, after ProcessAttachedEntities: the local player's surfing physics (localplayer.cpp)
 void NetHook_WorldAttachedEntitiesProcessed();
+
+// game-side lookups into the net game for Peds/, Weapons/ and Core/ code (playerpool.cpp, objectpool.cpp)
+// a net game is running
+bool NetHook_IsConnected();
+// a net game with a player pool is running
+bool NetHook_PlayerPoolActive();
+// the following need NetHook_PlayerPoolActive
+unsigned short NetHook_GetLocalPlayerID();
+int NetHook_GetLastPlayerID();
+bool NetHook_IsPlayerSlotUsed(unsigned short wPlayerID);
+// the ped of remote player wPlayerID, null when there is none
+CPed *NetHook_GetRemotePlayerPed(unsigned short wPlayerID);
+// CPed::FireWeapon: swap in the synced control state of the remote player owning pPed; true when swapped and
+// NetHook_RemoteShotEnd must be called
+bool NetHook_RemoteShotBegin(CPed *pPed);
+void NetHook_RemoteShotEnd(CPed *pPed);
+// CLocalPlayer::SendBullet; false when there is no local player
+bool NetHook_SendBullet(CEntity *pHit, const CVector &vecOrigin, const CVector &vecTarget, const CVector &vecOffset);
+// the object with server id wObjectID, null when not connected or not there (objectpool.cpp)
+CObject *NetHook_GetObjectByID(unsigned short wObjectID);

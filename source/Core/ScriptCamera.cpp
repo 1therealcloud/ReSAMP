@@ -1,8 +1,7 @@
 #include "ScriptCamera.h"
 #include "Camera.h"
 #include "../Objects/Object.h"
-#include "../Network/netgame.h"
-#include "../Network/objectpool.h"
+#include "../Network/nethooks.h"
 
 // ---- scripted camera (sa-mp's CCamera wrapper) ----
 static WORD s_wCameraObject = 0xFFFF;  // AttachCameraToObject target
@@ -54,8 +53,7 @@ void ProcessScriptCamera()
 {
     if (s_wCameraObject == 0xFFFF)
         return;
-    CNetObjectPool *pObjectPool = pNetGame ? pNetGame->GetObjectPool() : nullptr;
-    CObject *pObject = pObjectPool ? pObjectPool->GetAt(s_wCameraObject) : nullptr;
+    CObject *pObject = NetHook_GetObjectByID(s_wCameraObject);
     if (!pObject)
     {
         s_wCameraObject = 0xFFFF;

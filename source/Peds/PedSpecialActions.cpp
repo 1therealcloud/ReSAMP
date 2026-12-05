@@ -1,6 +1,6 @@
 #include "PedSpecialActions.h"
 #include "../Animation/PedAnims.h"
-#include "../Network/netutil.h"
+#include <windows.h>
 #include "../ModelInfo/ModelUtil.h"
 #include "PlayerSlots.h"
 #include "../Core/World.h"
@@ -28,9 +28,6 @@
 #include "../Network/nethooks.h"
 #include "../Vehicles/Vehicle.h"
 #include "../GUI/clientconfig.h"
-#include "../Network/playerpool.h"
-#include "../Network/remoteplayer.h"
-#include "../Network/netgame.h"
 #include "../Animation/AnimManager.h"
 #include "../Animation/RpAnimBlend.h"
 #include "../Audio/AudioEngine.h"
@@ -418,18 +415,16 @@ static void ProcessPedPose(CPed *pPed)
 // sa-mp's CPlayerPool::ProcessPlayerPosesAndAccessories, the poses of every player ped
 void ProcessPedPoses()
 {
-    CPlayerPool *pPlayerPool = pNetGame ? pNetGame->GetPlayerPool() : nullptr;
-    if (!pPlayerPool)
+    if (!NetHook_PlayerPoolActive())
         return;
     if (CPed *pLocal = GetLocalPed())
         ProcessPedPose(pLocal);
     for (WORD w = 0; w < MAX_PLAYERS; w++)
     {
-        if (!pPlayerPool->GetSlotState(w) || w == pPlayerPool->GetLocalPlayerID())
+        if (!NetHook_IsPlayerSlotUsed(w) || w == NetHook_GetLocalPlayerID())
             continue;
-        CRemotePlayer *pRemote = pPlayerPool->GetAt(w);
-        if (pRemote && pRemote->GetPlayerPed())
-            ProcessPedPose(pRemote->GetPlayerPed());
+        if (CPed *pPed = NetHook_GetRemotePlayerPed(w))
+            ProcessPedPose(pPed);
     }
 }
 
@@ -687,7 +682,7 @@ void CPed::ProcessHead(const CVector &vecAimFront, int iTime)
     PedSpecialState *s = GetState(this);
     if (!s || s->iStuffType || !g_bHeadMove)
         return;
-    DWORD dwNow = NetGetTickCount();
+    DWORD dwNow = GetTickCount();
     if (dwNow - s->dwHeadDirTick > 1000)
     {
         s->dwHeadDirTick = dwNow;
@@ -752,7 +747,7 @@ void ProcessDrunk(CPed *pPed)
     if (pPed && pPed->m_nPedFlags.bInVehicle && pPed->m_pMyVehicle && pPed->m_pMyVehicle->pDriver == pPed)
     {
         CVehicle *pVehicle = pPed->m_pMyVehicle;
-        DWORD dwNow = NetGetTickCount();
+        DWORD dwNow = GetTickCount();
         if (!s_dwDrunkVehicleTick || dwNow - s_dwDrunkVehicleTick > 200)
         {
             float fDelta = 0.0f;
@@ -770,7 +765,7 @@ void ProcessDrunk(CPed *pPed)
                 vecTurn.z += fDelta;
                 pVehicle->SetTurnSpeed(vecTurn);
             }
-            s_dwDrunkVehicleTick = NetGetTickCount();
+            s_dwDrunkVehicleTick = GetTickCount();
         }
     }
     s_dwDrunkLevel--;

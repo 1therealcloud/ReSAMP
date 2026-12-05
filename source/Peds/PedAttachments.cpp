@@ -1,6 +1,5 @@
 #include "PedAttachments.h"
-#include "../Network/playerpool.h"
-#include "../Network/remoteplayer.h"
+#include "../Network/nethooks.h"
 #include "../Network/objectpool.h"
 #include "../Objects/ObjectMaterial.h"
 #include "../ModelInfo/ModelUtil.h"
@@ -29,13 +28,11 @@ static int s_iHighestPlayer = -1;
 
 static CPed *GetPlayerPed(WORD wPlayerID)
 {
-    CPlayerPool *pPlayerPool = pNetGame ? pNetGame->GetPlayerPool() : nullptr;
-    if (!pPlayerPool)
+    if (!NetHook_PlayerPoolActive())
         return nullptr;
-    if (wPlayerID == pPlayerPool->GetLocalPlayerID())
+    if (wPlayerID == NetHook_GetLocalPlayerID())
         return GetLocalPed();
-    CRemotePlayer *pRemote = pPlayerPool->GetAt(wPlayerID);
-    return pRemote ? pRemote->GetPlayerPed() : nullptr;
+    return NetHook_GetRemotePlayerPed(wPlayerID);
 }
 
 static void DestroyAttachment(NetPedAttachment *pAttach)
@@ -173,8 +170,7 @@ static void PlaceOnBone(CPed *pPed, RpHAnimHierarchy *pHierarchy, NetPedAttachme
 // as sa-mp's CPed::ProcessAccessories, run for each player from CPlayerPool::ProcessPlayerPosesAndAccessories
 void ProcessAttachedObjects()
 {
-    CPlayerPool *pPlayerPool = pNetGame ? pNetGame->GetPlayerPool() : nullptr;
-    if (!pPlayerPool)
+    if (!NetHook_PlayerPoolActive())
         return;
     for (int p = 0; p <= s_iHighestPlayer; p++)
     {
@@ -186,7 +182,7 @@ void ProcessAttachedObjects()
         if (!bAny)
             continue;
         // a player that left takes its objects with it
-        if (wPlayerID != pPlayerPool->GetLocalPlayerID() && !pPlayerPool->GetSlotState(wPlayerID))
+        if (wPlayerID != NetHook_GetLocalPlayerID() && !NetHook_IsPlayerSlotUsed(wPlayerID))
         {
             PlayerRemoveAllAttachedObjects(wPlayerID);
             continue;
@@ -228,10 +224,9 @@ void ProcessAttachedObjects()
 
 NET_ATTACHED_OBJECT *GetLocalAttachedObject(int iIndex, CObject **ppObject, CMatrix *pBoneMatrix)
 {
-    CPlayerPool *pPlayerPool = pNetGame ? pNetGame->GetPlayerPool() : nullptr;
-    if (!pPlayerPool || iIndex < 0 || iIndex >= MAX_PLAYER_ATTACHED_OBJECTS)
+    if (!NetHook_PlayerPoolActive() || iIndex < 0 || iIndex >= MAX_PLAYER_ATTACHED_OBJECTS)
         return nullptr;
-    WORD wPlayerID = pPlayerPool->GetLocalPlayerID();
+    WORD wPlayerID = NetHook_GetLocalPlayerID();
     if (wPlayerID >= MAX_PLAYERS)
         return nullptr;
     NetPedAttachment *pAttach = s_pAttachments[wPlayerID][iIndex];

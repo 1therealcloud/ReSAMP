@@ -1,4 +1,5 @@
 #include "objectpool.h"
+#include "nethooks.h"
 #include "vehiclepool.h"
 #include "playerpool.h"
 #include "localplayer.h"
@@ -395,4 +396,10 @@ void CNetObjectPool::Process()
             ProcessMovement(pNet, fElapsed);
     }
     m_dwLastProcessTick = dwNow;
+}
+
+CObject *NetHook_GetObjectByID(unsigned short wObjectID)
+{
+    CNetObjectPool *pObjectPool = pNetGame ? pNetGame->GetObjectPool() : nullptr;
+    return pObjectPool ? pObjectPool->GetAt(wObjectID) : nullptr;
 }

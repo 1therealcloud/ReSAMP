@@ -1,11 +1,7 @@
 // sa-mp's shot hooks (patches.cpp GameInstallShotHooks, hooks.cpp shot line of sight, playerped.cpp FireWeapon)
 #include "PedShots.h"
 #include "../Network/nethooks.h"
-#include "../Network/netgame.h"
 #include "../Peds/PlayerSlots.h"
-#include "../Network/localplayer.h"
-#include "../Network/remoteplayer.h"
-#include "../Network/playerpool.h"
 #include "../Core/World.h"
 #include "../Collision/ColPoint.h"
 #include "../Peds/PlayerPed.h"
@@ -40,17 +36,15 @@ void SetShotCompMode(int iLagComp)
 
 bool ShotHooksInstalled()
 {
-    return s_bShotHooks && pNetGame;
+    return s_bShotHooks && NetHook_IsConnected();
 }
 
 // CPlayerPool::ForceCollision / RestoreCollision: remote peds on foot can be hit by the local shot
 static void ForceCollision()
 {
-    CPlayerPool *pPool = pNetGame->GetPlayerPool();
-    for (int i = 0; i <= pPool->GetLastPlayerId() && i < MAX_PLAYERS; i++)
+    for (int i = 0; i <= NetHook_GetLastPlayerID() && i < MAX_PLAYERS; i++)
     {
-        CRemotePlayer *pRemote = pPool->GetSlotState((WORD)i) ? pPool->GetAt((WORD)i) : nullptr;
-        CPed *pPed = pRemote ? pRemote->GetPlayerPed() : nullptr;
+        CPed *pPed = NetHook_IsPlayerSlotUsed((WORD)i) ? NetHook_GetRemotePlayerPed((WORD)i) : nullptr;
         if (pPed && !pPed->m_nPedFlags.bInVehicle)
         {
             s_bSavedCollision[i] = pPed->GetUsesCollision();
@@ -61,11 +55,9 @@ static void ForceCollision()
 
 static void RestoreCollision()
 {
-    CPlayerPool *pPool = pNetGame->GetPlayerPool();
-    for (int i = 0; i <= pPool->GetLastPlayerId() && i < MAX_PLAYERS; i++)
+    for (int i = 0; i <= NetHook_GetLastPlayerID() && i < MAX_PLAYERS; i++)
     {
-        CRemotePlayer *pRemote = pPool->GetSlotState((WORD)i) ? pPool->GetAt((WORD)i) : nullptr;
-        CPed *pPed = pRemote ? pRemote->GetPlayerPed() : nullptr;
+        CPed *pPed = NetHook_IsPlayerSlotUsed((WORD)i) ? NetHook_GetRemotePlayerPed((WORD)i) : nullptr;
         if (pPed && !pPed->m_nPedFlags.bInVehicle)
             pPed->SetUsesCollision(s_bSavedCollision[i]);
     }
@@ -84,15 +76,7 @@ static void GetWeaponAimOffsets(CPed *pPed, CVector &vecOrigin, CVector &vecMuzz
 void CPed::FireWeapon(const ShotData *pData)
 {
     // remote peds fire with their synced camera, aim and skills
-    CRemotePlayer *pRemote = nullptr;
-    if (this != GetLocalPed())
-    {
-        pRemote = pNetGame->GetPlayerPool()->FindRemotePlayerFromGameSlot(FindPlayerSlot(this));
-        if (pRemote && pRemote->IsControlStateApplied())
-            pRemote = nullptr;
-        if (pRemote)
-            pRemote->ApplyControlState(false);
-    }
+    bool bRemoteState = this != GetLocalPed() && NetHook_RemoteShotBegin(this);
     s_pFiringPed = this;
     s_pFiringData = pData;
     CWeapon *pWeapon = GetWeapon();
@@ -106,8 +90,8 @@ void CPed::FireWeapon(const ShotData *pData)
     }
     s_pFiringPed = nullptr;
     s_pFiringData = nullptr;
-    if (pRemote)
-        pRemote->RestoreControlState();
+    if (bRemoteState)
+        NetHook_RemoteShotEnd(this);
 }
 
 bool NetHook_WeaponFire(CEntity *pShooter)
@@ -141,9 +125,7 @@ void NetHook_ShotLineBegin(const CVector &vecOrigin, CVector &vecTarget)
 // GameRecordBulletHit + CPed::SetBulletData + CLocalPlayer::SendBullet
 static void RecordBulletHit(const CVector &vecOrigin, CColPoint &colPoint, CEntity *pHit)
 {
-    CLocalPlayer *pLocal = pNetGame->GetPlayerPool()->GetLocalPlayer();
-    CPlayerPed *pPed = GetLocalPed();
-    if (!pLocal || !pPed)
+    if (!GetLocalPed())
         return;
     CVector vecTarget = colPoint.GetPosition();
     CVector vecOffset(0.0f, 0.0f, 0.0f);
@@ -154,7 +136,7 @@ static void RecordBulletHit(const CVector &vecOrigin, CColPoint &colPoint, CEnti
         else
             vecOffset = vecTarget - pHit->GetPosition();
     }
-    pLocal->SendBullet(pHit, vecOrigin, vecTarget, vecOffset);
+    NetHook_SendBullet(pHit, vecOrigin, vecTarget, vecOffset);
 }
 
 bool NetHook_ShotLineEnd(const CVector &vecOrigin, CColPoint &colPoint, CEntity *&pHit)

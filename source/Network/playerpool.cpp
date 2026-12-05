@@ -259,3 +259,59 @@ void CPlayerPool::DeactivateAll()
         }
     }
 }
+
+bool NetHook_IsConnected()
+{
+    return pNetGame != nullptr;
+}
+
+bool NetHook_PlayerPoolActive()
+{
+    return pNetGame && pNetGame->GetPlayerPool();
+}
+
+unsigned short NetHook_GetLocalPlayerID()
+{
+    return pNetGame->GetPlayerPool()->GetLocalPlayerID();
+}
+
+int NetHook_GetLastPlayerID()
+{
+    return pNetGame->GetPlayerPool()->GetLastPlayerId();
+}
+
+bool NetHook_IsPlayerSlotUsed(unsigned short wPlayerID)
+{
+    return pNetGame->GetPlayerPool()->GetSlotState(wPlayerID) != 0;
+}
+
+CPed *NetHook_GetRemotePlayerPed(unsigned short wPlayerID)
+{
+    CRemotePlayer *pRemote = pNetGame->GetPlayerPool()->GetAt(wPlayerID);
+    return pRemote ? pRemote->GetPlayerPed() : nullptr;
+}
+
+bool NetHook_RemoteShotBegin(CPed *pPed)
+{
+    CRemotePlayer *pRemote = pNetGame->GetPlayerPool()->FindRemotePlayerFromGameSlot(FindPlayerSlot(pPed));
+    if (!pRemote || pRemote->IsControlStateApplied())
+        return false;
+    pRemote->ApplyControlState(false);
+    return true;
+}
+
+void NetHook_RemoteShotEnd(CPed *pPed)
+{
+    CRemotePlayer *pRemote = pNetGame->GetPlayerPool()->FindRemotePlayerFromGameSlot(FindPlayerSlot(pPed));
+    if (pRemote)
+        pRemote->RestoreControlState();
+}
+
+bool NetHook_SendBullet(CEntity *pHit, const CVector &vecOrigin, const CVector &vecTarget, const CVector &vecOffset)
+{
+    CLocalPlayer *pLocal = pNetGame->GetPlayerPool()->GetLocalPlayer();
+    if (!pLocal)
+        return false;
+    pLocal->SendBullet(pHit, vecOrigin, vecTarget, vecOffset);
+    return true;
+}
