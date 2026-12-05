@@ -473,7 +473,7 @@ static void ClientCheck(RPCParameters* p)
                     if (pCol)
                         byteResult = ChecksumMemory(pCol, wOffset, wLength);
                     if (!pInfo->GetNumRefs())
-                        CStreaming::RemoveModel((int)dwArg);
+                        CStreaming::SetMissionDoesntRequireModel((int)dwArg);
                 }
             }
             SendClientCheckResponse(0x47, dwArg, byteResult);
