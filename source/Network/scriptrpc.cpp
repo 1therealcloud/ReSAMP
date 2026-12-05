@@ -4,6 +4,7 @@
 #include "../Audio/AudioEngine.h"
 #include "../Audio/AudioStream.h"
 #include "../Buildings/RemovedBuildings.h"
+#include "../Collision/ColStore.h"
 #include "../Control/entryexits.h"
 #include "../Control/shopping.h"
 #include "../Core/Camera.h"
@@ -159,7 +160,8 @@ static void ScrSetPlayerPosFindZ(RPCParameters* rpcParams)
     bsData.Read(vecPos.x);
     bsData.Read(vecPos.y);
     bsData.Read(vecPos.z);
-    vecPos.z = CWorld::FindGroundZForCoord(vecPos.x, vecPos.y) + 1.5f;
+    // 02ce GET_GROUND_Z_FOR_3D_COORD: the ground below the given point
+    vecPos.z = CWorld::FindGroundZFor3DCoord(vecPos.x, vecPos.y, vecPos.z, nullptr, nullptr) + 1.5f;
     CPlayerPed* pPed = LocalPed();
     if (!pPed)
         return;
@@ -444,7 +446,11 @@ static void ScrSetPlayerInterior(RPCParameters* rpcParams)
     CGame::currArea = byteInterior;
     CStreaming::RemoveBuildingsNotInArea(byteInterior);
     if (CPlayerPed* pPed = LocalPed())
+    {
         pPed->SetAreaCode(byteInterior);
+        // 04e4 REQUEST_COLLISION at the ped
+        CColStore::RequestCollision(CVector(pPed->GetPosition().x, pPed->GetPosition().y, 0.0f), CGame::currArea);
+    }
 }
 
 static void ScrSetPlayerWantedLevel(RPCParameters* rpcParams)

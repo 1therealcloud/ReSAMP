@@ -4,6 +4,7 @@
 #include "../Audio/AudioEngine.h"
 #include "../Audio/AudioStream.h"
 #include "../Buildings/RemovedBuildings.h"
+#include "../Collision/ColStore.h"
 #include "../Control/entryexits.h"
 #include "../Control/shopping.h"
 #include "../Core/Camera.h"
@@ -24,6 +25,7 @@
 #include "../Peds/PedSpecialActions.h"
 #include "../Peds/PlayerPed.h"
 #include "../Peds/PlayerSlots.h"
+#include "../Renderer/Streaming.h"
 #include "../Renderer/weather.h"
 #include "../Scripts/Checkpoints.h"
 #include "../Scripts/ScriptState.h"
@@ -824,8 +826,11 @@ void CNetGame::ShutdownForGameModeRestart()
     CPlayerPed* pPed = GetLocalPed();
     if (pPed)
     {
-        pPed->SetAreaCode(0);
+        // sa-mp's LinkToInterior(0, TRUE): 04bb, 0860 and 04e4
         CGame::currArea = 0;
+        CStreaming::RemoveBuildingsNotInArea(0);
+        pPed->SetAreaCode(0);
+        CColStore::RequestCollision(CVector(pPed->GetPosition().x, pPed->GetPosition().y, 0.0f), 0);
         pPed->ClearWeapons();
         pPed->m_nHealth = 0.0f;
         pPed->m_nArmour = 0.0f;
