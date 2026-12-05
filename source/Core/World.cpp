@@ -914,6 +914,10 @@ bool CWorld::ProcessLineOfSightSectorList(CPtrList& list, const CColLine& line, 
 bool CWorld::ProcessVerticalLine(const CVector& vecStart, float zEnd, CColPoint& colPoint, CEntity*& refEntityPtr, bool bCheckBuildings, bool bCheckVehicles, bool bCheckPeds,
                                  bool bCheckObjects, bool bCheckDummies, bool bSeeThroughStuff, CStoredCollPoly* pStoredPoly)
 {
+    // sa-mp: a ground test hits objects too (hook at 0x5674e0)
+    if (bCheckBuildings && NetHook_IsConnected())
+        bCheckObjects = true;
+
     AdvanceCurrentScanCode();
 
     ms_iProcessLineNumCrossings = 0;
