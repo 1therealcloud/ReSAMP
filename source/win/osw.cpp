@@ -444,6 +444,13 @@ RwImage* psGrabScreen(RwCamera* camera)
     return NULL;
 }
 
+static void ReleaseMouse();
+// inside a drag of the window's border or title bar
+static RwBool s_inSizeMove;
+// windowed: psMouseSetPos clipped the cursor, and whether it centred it in this frame
+static RwBool s_mouseClipped;
+static RwBool s_mouseCentred;
+
 void psMouseSetVisibility(RwBool visible)
 {
     ShowCursor(visible);
@@ -462,6 +469,17 @@ void psMouseSetPos(RwV2d* pos)
     {
         ClientToScreen((HWND)PSGLOBAL(m_field0), &point);
         SetCursorPos(point.x, point.y);
+        // deviation: windowed keeps the centred cursor inside the client area, a fast move between two centrings
+        // would take it out of the window
+        if (IsWindowedMode() && !s_inSizeMove)
+        {
+            RECT client;
+            GetClientRect((HWND)PSGLOBAL(m_field0), &client);
+            MapWindowPoints((HWND)PSGLOBAL(m_field0), NULL, (POINT*)&client, 2);
+            ClipCursor(&client);
+            s_mouseClipped = TRUE;
+            s_mouseCentred = TRUE;
+        }
     }
 
     lastPos.x = (LONG)pos->x;
@@ -896,8 +914,6 @@ RwUInt8 isCurrentModeFullscreen()
 static RwInt32 s_fullscreenMode = -1;
 // the windowed mode's window rect, kept between toggles (and in the registry)
 static RECT s_windowedRect;
-// inside a drag of the window's border or title bar
-static RwBool s_inSizeMove;
 // inside ToggleWindowedMode, which sizes everything itself
 static RwBool s_toggling;
 // the sounds WM_ACTIVATE paused
@@ -3926,7 +3942,16 @@ int WINAPI WinMain(HINSTANCE instance, HINSTANCE prevInstance, LPSTR cmdLine, in
                         // sa-mp's /fpslimit: the menu frame limiter caps at RsGlobal.maxFPS, off is uncapped
                         float period = 1000.0f / RsGlobal.maxFPS;
                         if (!FrontEndMenuManager.m_PrefsFrameLimiter || period <= ms)
+                        {
                             RsEventHandler(rsIDLE, (void*)TRUE);
+                            // a frame that didn't centre the cursor (menu, chat, dialogs) lets it go
+                            if (s_mouseClipped && !s_mouseCentred)
+                            {
+                                ReleaseMouse();
+                                s_mouseClipped = FALSE;
+                            }
+                            s_mouseCentred = FALSE;
+                        }
                         else if (period - ms > 2.0f)
                             Sleep((DWORD)(period - ms) - 1);
                     }
