@@ -1346,7 +1346,7 @@ void CTrain::ProcessControl()
     Int16 NumTrackNodes_T;
 
     m_nVehicleFlags.bWarnedPeds = false;
-    // sa-mp: no audio entity service for trains
+    m_VehicleAudioEntity.Service();
 
     if (gbModelViewer)
         return;
