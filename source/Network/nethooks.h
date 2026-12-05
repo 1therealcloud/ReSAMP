@@ -81,6 +81,9 @@ bool NetHook_UsePlayerPedAnims();
 // Core/Camera.cpp CCamera::Fade: sa-mp's first Spawn turns every later fade off for good (ret 8 at 0x50ac20),
 // so death goes straight to the respawn (localplayer.cpp)
 bool NetHook_CameraFadeDisabled();
+// Audio/AEWeatherAudioEntity.cpp UpdateParameters: PlayerPlaySound 1 silences the wind and city noise as an
+// interior would, until sound 0 (netgame.cpp)
+bool NetHook_OutdoorAmbienceDisabled();
 // FrontEnd/hud.cpp CHud::Draw: the hud and the radar are off while sa-mp's EnableHUD(FALSE) state holds (gui.cpp)
 bool NetHook_HudHidden();
 bool NetHook_StatsLocked();

@@ -6,6 +6,7 @@
 #include "../Core/World.h"
 #include "../Core/player.h"
 #include "../Maths/Maths.h"
+#include "../Network/nethooks.h"
 #include "../Peds/PlayerPed.h"
 #include "../Renderer/weather.h"
 #include "../Renderer/zonecull.h"
@@ -229,6 +230,8 @@ void CAEWeatherAudioEntity::UpdateParameters(CAESound* pSound, Int16 PlayTime)
     float fRelativeVelocity = 0.0f;
     static float fCityNoiseVolumeBoostResidueLeft = 0.0f;
     static float fCityNoiseVolumeBoostResidueRight = 0.0f;
+    // sa-mp: PlayerPlaySound 1 runs this as if in an interior
+    bool bOutside = CGame::currArea == AREA_MAIN_MAP && !NetHook_OutdoorAmbienceDisabled();
     CVector vLeft65(-0.906f, 0.423f, 0.0f);
     CVector vRight65;
     CVector vPlayerMoveSpeed(0.0f, 0.0f, 0.0f);
@@ -273,7 +276,7 @@ void CAEWeatherAudioEntity::UpdateParameters(CAESound* pSound, Int16 PlayTime)
         sfWindOffset = AE_WIND_MAX_VOLUME * sbWindOffset * fWindRatio;
         sfWindFreq = AE_WIND_MAX_FREQ * sbWindOffset * fWindRatio;
 
-        if (CGame::currArea == AREA_MAIN_MAP)
+        if (bOutside)
         {
             fMaxWindVolume = AE_WIND_MIN_VOLUME + sfWindOffset;
 
@@ -294,7 +297,7 @@ void CAEWeatherAudioEntity::UpdateParameters(CAESound* pSound, Int16 PlayTime)
     }
     else if (pSound->GetAudioEvent() == AE_WEATHER_SOUND_CITY_NOISE)
     {
-        if (CGame::currArea == AREA_MAIN_MAP)
+        if (bOutside)
         {
             fMaxCityNoiseVolume = m_pAudioEventVolumes[AUDIO_EVENT_CITY_NOISE];
 

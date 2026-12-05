@@ -36,6 +36,7 @@
 #include "labelpool.h"
 #include "localplayer.h"
 #include "menupool.h"
+#include "nethooks.h"
 #include "netrpc.h"
 #include "objectpool.h"
 #include "pickuppool.h"
@@ -1310,6 +1311,12 @@ enum
     SOUND_PLAYING,
 };
 static int s_iSoundState = SOUND_NONE;
+static bool s_bOutdoorAmbienceDisabled = false;
+
+bool NetHook_OutdoorAmbienceDisabled()
+{
+    return s_bOutdoorAmbienceDisabled && NetHook_IsConnected();
+}
 
 void NetPlaySound(int iSound, const CVector& vecPos)
 {
@@ -1323,10 +1330,12 @@ void NetPlaySound(int iSound, const CVector& vecPos)
             s_iSoundState = SOUND_NONE;
         }
         AEAmbienceTrackManager.StopSpecialMissionAmbienceTrack();
+        s_bOutdoorAmbienceDisabled = false;
     }
     else if (iSound == 1)
     {
-        // sa-mp only sets a flag nothing reads
+        // sa-mp: read by the weather audio's UpdateParameters hook (0x872a74)
+        s_bOutdoorAmbienceDisabled = true;
     }
     else if (iSound < 1000)
         AEAmbienceTrackManager.PlaySpecialMissionAmbienceTrack(iSound);
