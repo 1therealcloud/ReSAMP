@@ -27,6 +27,7 @@
 #include "AEGlobalWeaponAudioEntity.h"
 #include "AEPedAudioEntity.h"
 #include "AEPedSpeechAudioEntity.h"
+#include "AEPoliceScannerAudioEntity.h"
 #include "AERadioTrackManager.h"
 #include "AEScriptAudioEntity.h"
 #include "AESoundManager.h"
@@ -96,6 +97,8 @@ void CAudioEngine::Service()
     CAEPedSpeechAudioEntity::Service();
 
     AESoundManager.Service();
+
+    CAEPoliceScannerAudioEntity::Service();
 }
 
 void CAudioEngine::ServiceLoadingTune(float fVolume)
@@ -185,6 +188,8 @@ void CAudioEngine::Reset()
     CAEWeatherAudioEntity::StaticReset();
 
     CAEPedSpeechAudioEntity::Reset();
+
+    CAEPoliceScannerAudioEntity::Reset();
 
     AESoundManager.Reset();
     AESoundManager.Service();
@@ -945,6 +950,16 @@ void CAEFireAudioEntity::StaticInitialise()
 
 void CAEWaterCannonAudioEntity::StaticInitialise() {}
 
+void CAEPoliceScannerAudioEntity::StaticInitialise()
+{
+    s_NextNewScannerDialogueTime = 0;
+    s_bScannerDisabled = false;
+    s_nScannerPlaybackState = 0;
+    s_pPSControlling = NULL;
+    s_pCurrentSlots = NULL;
+    s_fVolumeOffset = 0.0f;
+}
+
 void CAEFrontendAudioEntity::Initialise()
 {
     m_LastPickupEventFrame = 0;
@@ -1053,6 +1068,7 @@ Bool8 CAudioEngine::Initialise()
     CAEDoorAudioEntity::StaticInitialise();
     CAEFireAudioEntity::StaticInitialise();
     CAEWaterCannonAudioEntity::StaticInitialise();
+    CAEPoliceScannerAudioEntity::StaticInitialise();
     m_ScriptAudioEntity.Initialise();
     m_PedlessSpeechAudioEntity.Initialise();
     m_CollisionAudioEntity.Initialise();

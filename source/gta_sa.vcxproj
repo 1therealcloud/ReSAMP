@@ -161,6 +161,7 @@
     <ClCompile Include="Audio\AEPCTrackLoader.cpp" />
     <ClCompile Include="Audio\AEPedAudioEntity.cpp" />
     <ClCompile Include="Audio\AEPedSpeechAudioEntity.cpp" />
+    <ClCompile Include="Audio\AEPoliceScannerAudioEntity.cpp" />
     <ClCompile Include="Audio\AEPedWeaponAudioEntity.cpp" />
     <ClCompile Include="Audio\AERadioTrackManager.cpp" />
     <ClCompile Include="Audio\AEScriptAudioEntity.cpp" />
@@ -562,6 +563,7 @@
     <ClInclude Include="Audio\AEMP3BankLoader.h" />
     <ClInclude Include="Audio\AEPedAudioEntity.h" />
     <ClInclude Include="Audio\AEPedSpeechAudioEntity.h" />
+    <ClInclude Include="Audio\AEPoliceScannerAudioEntity.h" />
     <ClInclude Include="Audio\AEPedWeaponAudioEntity.h" />
     <ClInclude Include="Audio\AERadioTrackManager.h" />
     <ClInclude Include="Audio\AEScriptAudioEntity.h" />

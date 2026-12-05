@@ -222,6 +222,9 @@
     <ClCompile Include="Audio\AEPedAudioEntity.cpp">
       <Filter>Audio</Filter>
     </ClCompile>
+    <ClCompile Include="Audio\AEPoliceScannerAudioEntity.cpp">
+      <Filter>Audio</Filter>
+    </ClCompile>
     <ClCompile Include="Audio\AEPedSpeechAudioEntity.cpp">
       <Filter>Audio</Filter>
     </ClCompile>
@@ -369,7 +372,6 @@
     <ClCompile Include="Control\pickups.cpp">
       <Filter>Control</Filter>
     </ClCompile>
-      <Filter>Control</Filter>
     <ClCompile Include="Control\restart.cpp">
       <Filter>Control</Filter>
     </ClCompile>
@@ -1402,6 +1404,9 @@
     <ClInclude Include="Audio\AEPedAudioEntity.h">
       <Filter>Audio</Filter>
     </ClInclude>
+    <ClInclude Include="Audio\AEPoliceScannerAudioEntity.h">
+      <Filter>Audio</Filter>
+    </ClInclude>
     <ClInclude Include="Audio\AEPedSpeechAudioEntity.h">
       <Filter>Audio</Filter>
     </ClInclude>
@@ -1621,7 +1626,6 @@
     <ClInclude Include="Control\pickups.h">
       <Filter>Control</Filter>
     </ClInclude>
-      <Filter>Control</Filter>
     <ClInclude Include="Control\restart.h">
       <Filter>Control</Filter>
     </ClInclude>

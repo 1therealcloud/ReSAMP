@@ -214,6 +214,7 @@ public:
     static void StaticInitialise();
     static void StaticService();
     static tVehicleAudioSettings* StaticGetPlayerVehicleAudioSettingsForRadio();
+    static tVehicleAudioSettings GetVehicleAudioSettings(Int16 ModelId);
     static void DisableHelicoptors();
     static void EnableHelicoptors();
     void Initialise(CEntity* pVehicle);
@@ -267,7 +268,6 @@ private:
     Bool8 CopHeli();
     void GetAccelAndBrake(cVehicleParams& vp);
     Bool8 JustFinishedAccelerationLoop();
-    tVehicleAudioSettings GetVehicleAudioSettings(Int16 ModelId);
     float GetFreqForPlayerEngineSound(cVehicleParams& vp, Int16 SoundType);
     float GetFreqForIdle(float fRatio);
     float GetVolForPlayerEngineSound(cVehicleParams& vp, Int16 SoundType);

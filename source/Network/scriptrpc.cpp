@@ -1,5 +1,6 @@
 #include "scriptrpc.h"
 
+#include "../Audio/AEPoliceScannerAudioEntity.h"
 #include "../Audio/AudioEngine.h"
 #include "../Audio/AudioStream.h"
 #include "../Buildings/RemovedBuildings.h"
@@ -7,6 +8,7 @@
 #include "../Control/shopping.h"
 #include "../Core/Camera.h"
 #include "../Core/Game.h"
+#include "../Core/Pad.h"
 #include "../Core/ScriptCamera.h"
 #include "../Core/Wanted.h"
 #include "../Core/World.h"
@@ -314,7 +316,8 @@ static void ScrSetPlayerDrunkHandling(RPCParameters* rpcParams)
     SCRIPT_BS;
     DWORD dwHandling;
     bsData.Read(dwHandling);
-#pragma todo("drunk vehicle handling (CPlayerPedData drunk steering)")
+    // as COMMAND_SET_DRUNK_INPUT_DELAY on pad 0, clamped to the steering buffer
+    CPad::GetPad(0)->SetDrunkInputDelay(dwHandling < PAD_DRUNK_BUFFER_SIZE ? (Int32)dwHandling : PAD_DRUNK_BUFFER_SIZE - 1);
 }
 
 static void ScrSetPlayerFightingStyle(RPCParameters* rpcParams)
@@ -564,7 +567,10 @@ static void ScrPlayCrimeReport(RPCParameters* rpcParams)
     bsData.Read(vecPos.x);
     bsData.Read(vecPos.y);
     bsData.Read(vecPos.z);
-#pragma todo("police scanner (CAEPoliceScannerAudioEntity)")
+    // sa-mp feeds the local player's scanner (AddAudioEvent with the swim/jetpack branch nopped and a temp vehicle
+    // for the description), here the description is passed straight in
+    static CAEPoliceScannerAudioEntity s_CrimeReportScanner;
+    s_CrimeReportScanner.ReportCrime((int)dwCrime, vecPos, bInVehicle ? (Int16)iVehicleModel : -1, (Int16)dwVehicleColor);
 }
 
 static void ScrPlayAudioStream(RPCParameters* rpcParams)
