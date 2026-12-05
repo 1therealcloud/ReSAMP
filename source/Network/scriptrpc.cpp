@@ -33,6 +33,7 @@
 #include "gangzonepool.h"
 #include "localplayer.h"
 #include "menupool.h"
+#include "netaudio.h"
 #include "netgame.h"
 #include "objectpool.h"
 #include "playerpool.h"
@@ -202,7 +203,7 @@ static void ScrPlaySound(RPCParameters* rpcParams)
     bsData.Read(vecPos.x);
     bsData.Read(vecPos.y);
     bsData.Read(vecPos.z);
-    AudioEngine.ReportMissionAudioEvent((UInt16)iSound, vecPos);
+    NetPlaySound(iSound, vecPos);
 }
 
 static void ScrSetWorldBounds(RPCParameters* rpcParams)

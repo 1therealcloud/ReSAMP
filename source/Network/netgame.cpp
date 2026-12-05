@@ -32,6 +32,7 @@
 #include "labelpool.h"
 #include "localplayer.h"
 #include "menupool.h"
+#include "netaudio.h"
 #include "netrpc.h"
 #include "objectpool.h"
 #include "pickuppool.h"
@@ -278,6 +279,7 @@ DWORD CNetGame::GetTime()
 
 void CNetGame::Process()
 {
+    NetProcessSound();
     UpdateNetwork();
     if (!m_pRakClient)
         return;
@@ -298,7 +300,6 @@ void CNetGame::Process()
 
 void CNetGame::ProcessGameStuff()
 {
-
     // with enter/exits disabled the shop loaded by the last one is dropped once the ped is out
     if (m_Settings.bDisableEnterExits)
     {

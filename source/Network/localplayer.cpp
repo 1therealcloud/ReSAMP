@@ -39,6 +39,7 @@
 #include "../Weapons/Weapon.h"
 #include "../Weapons/WeaponInfo.h"
 #include "actorpool.h"
+#include "netaudio.h"
 #include "nethooks.h"
 #include "objectpool.h"
 #include "playerpool.h"
@@ -142,8 +143,7 @@ static WORD ResolveDamagePlayer(CEntity* pEntity)
 static void PlaySound(int iSound)
 {
     // opcode 018c
-    CVector vecZero(0.0f, 0.0f, 0.0f);
-    AudioEngine.ReportMissionAudioEvent((UInt16)iSound, vecZero);
+    NetPlaySound(iSound, CVector(0.0f, 0.0f, 0.0f));
 }
 
 CLocalPlayer::CLocalPlayer()
