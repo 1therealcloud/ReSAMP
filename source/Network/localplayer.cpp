@@ -6,6 +6,7 @@
 #include "../Collision/Collision.h"
 #include "../Control/restart.h"
 #include "../Core/Camera.h"
+#include "../Core/ScriptCamera.h"
 #include "../Core/Game.h"
 #include "../Core/Pad.h"
 #include "../Core/Pools.h"
@@ -942,7 +943,7 @@ void CLocalPlayer::SendExitVehicleNotification(WORD wVehicleID)
     if (pPed && !pPed->IsPassenger())
         m_wLastVehicleID = wVehicleID;
     if (IsTrainPartModel(pVehicle->GetModelIndex()))
-        TheCamera.RestoreWithJumpCut();
+        ScriptCameraRestoreFull();
     if (IsRCVehicleModel(pVehicle->GetModelIndex()))
         return;
 
@@ -1264,7 +1265,7 @@ bool CLocalPlayer::Spawn()
         return false;
 
     CloseClassSelection();
-    TheCamera.RestoreWithJumpCut();
+    ScriptCameraRestoreFull();
     SetLocalControllable(true);
     if (!m_bFirstSpawn)
         pPed->SetInitialState();
@@ -1931,7 +1932,7 @@ bool CLocalPlayer::Process()
 
         if (m_dwTrainCamTick && dwNow - m_dwTrainCamTick > 5000 && !pPed->m_nPedFlags.bInVehicle)
         {
-            TheCamera.RestoreWithJumpCut();
+            ScriptCameraRestoreFull();
             m_dwTrainCamTick = 0;
         }
         if (!m_bIsSpectating)

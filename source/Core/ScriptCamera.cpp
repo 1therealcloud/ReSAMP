@@ -21,6 +21,14 @@ void ScriptCameraRestore()
     ScriptCameraStop();
 }
 
+// sa-mp's CCamera::Restore: 0930(0), 0925, detach, 0373 and 02eb
+void ScriptCameraRestoreFull()
+{
+    ScriptCameraRestore();
+    TheCamera.RestoreWithJumpCut();
+    TheCamera.Restore();
+}
+
 // InterpolateCameraPos: opcodes 0x925, 0x930 and 0x936; the mode goes in as the smooth-ends flag
 void ScriptCameraMoveVector(const CVector& vecFrom, const CVector& vecTo, int iTime, int iMode)
 {
