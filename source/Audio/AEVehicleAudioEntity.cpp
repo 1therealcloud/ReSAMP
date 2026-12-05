@@ -1756,6 +1756,17 @@ void CAEVehicleAudioEntity::Service()
 
     pVehicle = (CVehicle*)m_pGameEntity;
 
+    // sa-mp: a remote player's vehicle sounds as an ai one, with a civilian driver and physics status
+    CPed* pNetDriver = NetHook_IsConnected() && pVehicle->pDriver && pVehicle->pDriver->IsPlayer() && pVehicle->pDriver != FindPlayerPed() ? pVehicle->pDriver : NULL;
+    int32 nSavedPedType = 0, nSavedStatus = 0;
+    if (pNetDriver)
+    {
+        nSavedPedType = pNetDriver->GetPedType();
+        nSavedStatus = pVehicle->GetStatus();
+        pNetDriver->SetPedType(PEDTYPE_CIVMALE);
+        pVehicle->SetStatus(STATUS_PHYSICS);
+    }
+
     if (m_bPlayerDriven && s_pPlayerDriver && !m_bPlayerDriverAboutToExit && (s_pPlayerDriver->GetPedState() == PED_ARRESTED || !s_pPlayerDriver->IsAlive()))
     {
         PlayerAboutToExitVehicleAsDriver();
@@ -1799,6 +1810,12 @@ void CAEVehicleAudioEntity::Service()
     m_bPlayerOnlyAttached = bNowPlayerOnlyAttached;
 
     ProcessVehicle((CPhysical*)m_pGameEntity);
+
+    if (pNetDriver)
+    {
+        pNetDriver->SetPedType(nSavedPedType);
+        pVehicle->SetStatus(nSavedStatus);
+    }
 }
 
 void CAEVehicleAudioEntity::ProcessVehicle(CPhysical* pObject)
