@@ -287,13 +287,15 @@ void CNetVehiclePool::SetParamsEx(WORD VehicleID, const BYTE params[16])
     if (!nv || !nv->pVehicle)
         return;
     CVehicle* pVehicle = nv->pVehicle;
-    // 0xFF means unset on the wire
-    nv->iEngineState = engine == 0xFF ? -1 : engine;
-    nv->iLightsState = lights == 0xFF ? -1 : lights;
+    // as sa-mp, only 0 / 1 set a param, anything else keeps the previous value
+    if (engine <= 1)
+        nv->iEngineState = engine;
+    if (lights <= 1)
+        nv->iLightsState = lights;
     pVehicle->SetAlarmParams(alarm, params[7]);
-    if (doors != 0xFF)
-        AssignSpecialParams(VehicleID, objective == 0xFF ? nv->byteObjective : objective, doors);
-    else if (objective != 0xFF)
+    if (doors <= 1)
+        AssignSpecialParams(VehicleID, objective <= 1 ? objective : nv->byteObjective, doors);
+    else if (objective <= 1)
         nv->byteObjective = objective;
     pVehicle->SetDoorParams(params);
 }
