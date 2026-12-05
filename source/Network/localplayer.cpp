@@ -39,7 +39,6 @@
 #include "../Weapons/Weapon.h"
 #include "../Weapons/WeaponInfo.h"
 #include "actorpool.h"
-#include "netaudio.h"
 #include "nethooks.h"
 #include "objectpool.h"
 #include "playerpool.h"

@@ -33,7 +33,6 @@
 #include "gangzonepool.h"
 #include "localplayer.h"
 #include "menupool.h"
-#include "netaudio.h"
 #include "netgame.h"
 #include "objectpool.h"
 #include "playerpool.h"

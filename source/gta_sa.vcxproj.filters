@@ -1177,9 +1177,6 @@
     <ClCompile Include="Network\netgame.cpp">
       <Filter>Network</Filter>
     </ClCompile>
-    <ClCompile Include="Network\netaudio.cpp">
-      <Filter>Network</Filter>
-    </ClCompile>
     <ClCompile Include="Network\netrpc.cpp">
       <Filter>Network</Filter>
     </ClCompile>
@@ -2510,9 +2507,6 @@
       <Filter>Network</Filter>
     </ClInclude>
     <ClInclude Include="Network\netgame.h">
-      <Filter>Network</Filter>
-    </ClInclude>
-    <ClInclude Include="Network\netaudio.h">
       <Filter>Network</Filter>
     </ClInclude>
     <ClInclude Include="Network\nethooks.h">

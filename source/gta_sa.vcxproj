@@ -115,7 +115,6 @@
     <ClCompile Include="Network\localplayer.cpp" />
     <ClCompile Include="Network\menupool.cpp" />
     <ClCompile Include="Network\netgame.cpp" />
-    <ClCompile Include="Network\netaudio.cpp" />
     <ClCompile Include="Network\netrpc.cpp" />
     <ClCompile Include="Animation\PedAnims.cpp" />
     <ClCompile Include="Peds\PedSpecialActions.cpp" />
@@ -514,7 +513,6 @@
     <ClInclude Include="Network\localplayer.h" />
     <ClInclude Include="Network\menupool.h" />
     <ClInclude Include="Network\netgame.h" />
-    <ClInclude Include="Network\netaudio.h" />
     <ClInclude Include="Network\nethooks.h" />
     <ClInclude Include="Network\netrpc.h" />
     <ClInclude Include="Animation\PedAnims.h" />

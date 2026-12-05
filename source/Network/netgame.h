@@ -266,3 +266,8 @@ void NetWriteVector(RakNet::BitStream* bs, const CVector* v);
 void NetSendChat(const char* szText);
 void NetSendCommand(const char* szCommand);
 void NetSendRcon(const char* szCommand);
+
+// sa-mp's CAudio::Play: ambience tracks, one-off sounds and the mission audio slot by sound id
+void NetPlaySound(int iSound, const CVector& vecPos);
+// starts the mission audio slot once it has loaded
+void NetProcessSound();
