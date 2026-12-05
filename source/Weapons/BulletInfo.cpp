@@ -4,6 +4,7 @@
 #include "../Core/Camera.h"
 #include "../Vehicles/handlingMgr.h"
 #include "Weapon.h"
+#include "../Network/nethooks.h"
 #include "../Animation/AnimBlendAssociation.h"
 #include "../Animation/AnimManager.h"
 #include "../Animation/RpAnimBlend.h"
@@ -116,8 +117,11 @@ void CBulletInfo::Update()
         CWorld::bIncludeCarTyres = true;
         CWorld::bIncludeBikers = true;
         CWorld::pIgnoreEntity = pBullet->m_pEntBulletOwner;
+        NetHook_ShotLineBegin(vecStartCoord, vecEndCoord);
         bHit = CWorld::ProcessLineOfSight(vecStartCoord, vecEndCoord, colPoint, pHitEntity, true, true, true, true,
                                           true, false, false, true);
+        if (NetHook_ShotLineEnd(vecStartCoord, colPoint, pHitEntity))
+            bHit = false;
         if (bHit)
         {
             CWeapon::CheckForShootingVehicleOccupant(&pHitEntity, &colPoint, pBullet->m_eBulletType, vecStartCoord,

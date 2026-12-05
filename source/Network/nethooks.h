@@ -8,6 +8,7 @@ class CVehicle;
 class CEntity;
 class CObject;
 class CVector;
+class CColPoint;
 struct RpClump;
 
 // Peds/PlayerPed.cpp CPlayerPed::ProcessControl: swap in a remote player's synced pad/aim around its processing
@@ -27,8 +28,13 @@ bool NetHook_LocalPlayerExitVehicle(CVehicle *pVehicle);
 // damage dealt to pVictim by pAttacker; true blocks the engine from applying it (localplayer.cpp)
 bool NetHook_PedDamage(CPed *pVictim, CEntity *pAttacker, int iWeapon, float fDamage, int iBodyPart);
 
-// an instant hit weapon fired by pShooter hit pHitEntity (may be null) at vecHit (localplayer.cpp)
-void NetHook_BulletFired(CEntity *pShooter, CEntity *pHitEntity, const CVector &vecOrigin, const CVector &vecHit, int iWeapon);
+// sa-mp's shot hooks (netshots.cpp): CWeapon::Fire's instant hit and sniper calls, true when they were taken over
+bool NetHook_WeaponFire(CEntity *pShooter);
+// around the shot line of sight in FireInstantHit and CBulletInfo::Update, true clears the result
+void NetHook_ShotLineBegin(const CVector &vecOrigin, CVector &vecTarget);
+bool NetHook_ShotLineEnd(const CVector &vecOrigin, CColPoint &colPoint, CEntity *&pHit);
+// FireSniper's AddBullet, true when the bullet was added and run
+bool NetHook_SniperBullet(CEntity *pOwner, int iWeaponType, const CVector &vecPos, const CVector &vecVelocity);
 
 // Control/pickups.cpp: the local player collected engine pickup slot iIndex (pickuppool.cpp)
 void NetHook_PickupCollected(int iIndex);

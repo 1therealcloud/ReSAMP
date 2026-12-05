@@ -102,7 +102,6 @@ public:
     void UpdateDamage(WORD VehicleID, DWORD dwPanels, DWORD dwDoors, BYTE byteLights, BYTE byteTires);
 
     // vehicles queued while their model streams in
-    void ProcessWaitingList();
 
 private:
     void UpdateLastVehicleId();
@@ -119,6 +118,4 @@ private:
     bool m_bIsWasted[MAX_VEHICLES];
     int m_iLastVehicleId;
 
-    NEW_VEHICLE m_WaitingList[100];
-    bool m_bWaitingSlot[100];
 };

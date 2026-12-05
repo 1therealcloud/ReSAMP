@@ -35,7 +35,6 @@ CNetVehiclePool::CNetVehiclePool()
     memset(m_bVehicleSlotState, 0, sizeof(m_bVehicleSlotState));
     memset(m_bIsActive, 0, sizeof(m_bIsActive));
     memset(m_bIsWasted, 0, sizeof(m_bIsWasted));
-    memset(m_bWaitingSlot, 0, sizeof(m_bWaitingSlot));
     m_iLastVehicleId = -1;
     m_pLastTrain = nullptr;
 }
@@ -246,41 +245,13 @@ bool CNetVehiclePool::New(NEW_VEHICLE *pNewVehicle)
     }
 
     int iModel = pNewVehicle->iVehicleType;
-    if (!NetIsValidVehicleModel(iModel) || !NetLoadModel(iModel))
-    {
-        // queue it, ProcessWaitingList retries
-        for (int i = 0; i < 100; i++)
-        {
-            if (!m_bWaitingSlot[i])
-            {
-                m_WaitingList[i] = *pNewVehicle;
-                m_bWaitingSlot[i] = true;
-                return true;
-            }
-        }
+    if (!NetIsValidVehicleModel(iModel))
         return false;
-    }
+    // sa-mp's CVehicle ctor waits until the model is in
+    if (!IsTrainModel(iModel))
+        while (!NetLoadModel(iModel))
+            ;
     return Create(pNewVehicle);
-}
-
-void CNetVehiclePool::ProcessWaitingList()
-{
-    for (int i = 0; i < 100; i++)
-    {
-        if (!m_bWaitingSlot[i])
-            continue;
-        int iModel = m_WaitingList[i].iVehicleType;
-        if (!NetIsValidVehicleModel(iModel))
-        {
-            m_bWaitingSlot[i] = false;
-            continue;
-        }
-        if (NetLoadModel(iModel))
-        {
-            m_bWaitingSlot[i] = false;
-            Create(&m_WaitingList[i]);
-        }
-    }
 }
 
 bool CNetVehiclePool::Delete(WORD VehicleID)

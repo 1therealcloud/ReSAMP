@@ -320,7 +320,8 @@ Bool8 CPlaceable::IsWithinArea(float x1, float y1, float z1, float x2, float y2,
 
 void CPlaceable::InitMatrixArray()
 {
-    gMatrixList.Init(900);
+    // sa-mp's GameIncreasePoolLimits: 20000 matrices instead of 900 (54f3a1)
+    gMatrixList.Init(20000);
 }
 
 void CPlaceable::ShutdownMatrixArray()

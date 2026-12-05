@@ -255,22 +255,27 @@ void GuiRecreateFonts()
     pScoreBoard->Recalc();
 }
 
+// set from rw's restore callback, the previews are let go on the next frame instead of inside the reset
+static bool s_bDeviceRestored;
+
 void GuiPreRender()
 {
     if (!s_initialised || !pNetGame)
         return;
     CTextDrawPool *textDraws = pNetGame->GetTextDrawPool();
-    if (textDraws)
-        textDraws->PrepareModelPreviews();
+    if (!textDraws)
+        return;
+    if (s_bDeviceRestored)
+    {
+        s_bDeviceRestored = false;
+        textDraws->OnLostDevice();
+    }
+    textDraws->PrepareModelPreviews();
 }
 
 void NetHook_DeviceRestored()
 {
-    if (!s_initialised || !pNetGame)
-        return;
-    CTextDrawPool *textDraws = pNetGame->GetTextDrawPool();
-    if (textDraws)
-        textDraws->OnLostDevice();
+    s_bDeviceRestored = true;
 }
 
 static void GuiEndRender()

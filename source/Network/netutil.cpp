@@ -705,3 +705,33 @@ unsigned int NetGetStreamingBudget()
         return 0x8000000;
     return 0x6000000;
 }
+
+// sa-mp's CPed::PutIntoVehicle: the warp script commands, which flush the ped's tasks first
+void NetPutPedIntoVehicle(CPed *pPed, CVehicle *pVehicle, int iSeat)
+{
+    if (!pPed || !pVehicle)
+        return;
+    if (pPed->GetWeapon()->m_eWeaponType == WEAPONTYPE_PARACHUTE)
+        pPed->SetCurrentWeapon(WEAPONTYPE_UNARMED);
+    if (iSeat == 0)
+    {
+        if (pVehicle->pDriver && pVehicle->pDriver->m_nPedFlags.bIsInTheAir)
+            return;
+        // COMMAND_WARP_CHAR_INTO_CAR
+        pPed->GetPedIntelligence()->FlushImmediately(false);
+        CTaskSimpleCarSetPedInAsDriver task(pVehicle, NULL);
+        task.SetIsWarpingPedIntoCar();
+        task.ProcessPed(pPed);
+    }
+    else
+    {
+        // COMMAND_WARP_CHAR_INTO_CAR_AS_PASSENGER
+        pPed->GetPedIntelligence()->FlushImmediately(false);
+        int iDoor = CCarEnterExit::ComputeTargetDoorToEnterAsPassenger(*pVehicle, iSeat - 1);
+        CTaskSimpleCarSetPedInAsPassenger task(pVehicle, iDoor, NULL);
+        task.SetIsWarpingPedIntoCar();
+        task.ProcessPed(pPed);
+    }
+    if (pPed == NetGetLocalPed() && pPed->m_nPedFlags.bIsInTheAir)
+        TheCamera.Restore();
+}

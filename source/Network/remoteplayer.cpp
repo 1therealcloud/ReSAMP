@@ -6,6 +6,7 @@
 #include "guiinterface.h"
 #include "netanims.h"
 #include "netpedstate.h"
+#include "netshots.h"
 #include "objectpool.h"
 
 #include "../Core/World.h"
@@ -284,17 +285,8 @@ void CRemotePlayer::PutInCurrentVehicle()
             NetTeleportPed(pLocal, vecPos);
             NetShowGameText("~r~Car Jacked~w~!", 1000, 5);
         }
-        CTaskSimpleCarSetPedInAsDriver task(pVehicle, NULL);
-        task.SetIsWarpingPedIntoCar();
-        task.ProcessPed(m_pPlayerPed);
     }
-    else
-    {
-        int iDoor = CCarEnterExit::ComputeTargetDoorToEnterAsPassenger(*pVehicle, m_byteSeatID ? m_byteSeatID - 1 : 0);
-        CTaskSimpleCarSetPedInAsPassenger task(pVehicle, iDoor, NULL);
-        task.SetIsWarpingPedIntoCar();
-        task.ProcessPed(m_pPlayerPed);
-    }
+    NetPutPedIntoVehicle(m_pPlayerPed, pVehicle, m_byteState == PLAYER_STATE_DRIVER ? 0 : m_byteSeatID);
 }
 
 void CRemotePlayer::UpdateOnFootPositionAndSpeed(CVector *vecPos, CVector *vecMoveSpeed)
@@ -735,62 +727,40 @@ void CRemotePlayer::StoreUnoccupiedSyncData(UNOCCUPIED_SYNC_DATA *pData)
 }
 
 // sa-mp's UpdateBullet: arm the weapon and fire it from the synced origin at the synced hit for the effects
+// sa-mp's CRemotePlayer::UpdateBullet: the shot is fired here toward what it hit there (netshots.cpp)
 void CRemotePlayer::StoreBulletSyncData(BULLET_SYNC_DATA *pData)
 {
     if (!m_pPlayerPed || !pNetGame)
         return;
-    CEntity *pTarget = nullptr;
+    NetShotData shot;
+    shot.vecOrigin = pData->vecOrigin;
+    shot.vecTarget = pData->vecHitPos;
+    shot.vecOffset = pData->vecOffsets;
+    shot.pEntity = nullptr;
     if (pData->byteHitType != BULLET_HIT_TYPE_NONE)
     {
-        const CVector &o = pData->vecOffsets;
-        if (fabsf(o.x) > 300.0f || fabsf(o.y) > 300.0f || fabsf(o.z) > 300.0f)
+        const CVector &o = shot.vecOffset;
+        if (o.x > 300.0f || o.x < -300.0f || o.y > 300.0f || o.y < -300.0f || o.z > 300.0f || o.z < -300.0f)
             return;
         if (pData->byteHitType == BULLET_HIT_TYPE_PLAYER)
         {
             CPlayerPool *pPool = pNetGame->GetPlayerPool();
             if (pData->wHitID == pPool->GetLocalPlayerID())
-                pTarget = NetGetLocalPed();
+                shot.pEntity = NetGetLocalPed();
             else
             {
                 if (pData->wHitID == m_wPlayerID)
                     return;
-                CRemotePlayer *pRemote = pPool->GetAt(pData->wHitID);
+                CRemotePlayer *pRemote = pPool->GetSlotState(pData->wHitID) ? pPool->GetAt(pData->wHitID) : nullptr;
                 if (pRemote)
-                    pTarget = pRemote->GetPlayerPed();
+                    shot.pEntity = pRemote->GetPlayerPed();
             }
         }
         else if (pData->byteHitType == BULLET_HIT_TYPE_VEHICLE)
-            pTarget = pNetGame->GetVehiclePool()->GetAt(pData->wHitID);
+            shot.pEntity = pNetGame->GetVehiclePool()->GetAt(pData->wHitID);
     }
-    BYTE byteWeapon = pData->byteWeaponID;
-    if (byteWeapon >= WEAPONTYPE_LAST_WEAPONTYPE)
-        return;
-    ArmSyncedWeapon(byteWeapon);
-    CWeapon *pWeapon = m_pPlayerPed->GetWeapon();
-    if ((BYTE)pWeapon->m_eWeaponType != byteWeapon)
-        return;
-    // fire whatever the synced reload state says, then put it back
-    eWeaponState eState = pWeapon->m_eState;
-    int32 nClip = pWeapon->m_nAmmoInClip;
-    uint32 nTimer = pWeapon->m_nTimer;
-    pWeapon->m_eState = WEAPONSTATE_READY;
-    if (pWeapon->m_nAmmoInClip < 1)
-        pWeapon->m_nAmmoInClip = 1;
-    CVector vecOrigin = pData->vecOrigin;
-    CVector vecHit = pData->vecHitPos;
-    // lag compensation: aim at where the hit entity is here, through the synced offset, and carry the line on past it
-    // as far again so it reaches the entity (sa-mp's shot line of sight hook)
-    int iLagComp = pNetGame->GetSettings()->iLagCompensation;
-    if (pTarget && (iLagComp == 1 || iLagComp == 2))
-    {
-        CVector vecPoint = iLagComp == 2 ? pTarget->GetPosition() + pData->vecOffsets
-                                         : pTarget->GetMatrix() * pData->vecOffsets;
-        vecHit = vecPoint + (vecPoint - vecOrigin);
-    }
-    pWeapon->Fire(m_pPlayerPed, &vecOrigin, &vecOrigin, pTarget, &vecHit, nullptr);
-    pWeapon->m_eState = eState;
-    pWeapon->m_nAmmoInClip = nClip;
-    pWeapon->m_nTimer = nTimer;
+    ArmSyncedWeapon(pData->byteWeaponID);
+    NetPedFireWeapon(m_pPlayerPed, &shot);
 }
 
 void CRemotePlayer::ShowGlobalMarker(short sX, short sY, short sZ)

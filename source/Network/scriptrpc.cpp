@@ -1223,22 +1223,7 @@ static void ScrPutPlayerInVehicle(RPCParameters *rpcParams)
         return;
     if (pPed->m_nPedFlags.bInVehicle && pPed->m_pMyVehicle)
         NetRemovePedFromVehicle(pPed);
-    pPed->GetPedIntelligence()->FlushImmediately(false);
-    if (byteSeat == 0)
-    {
-        // as COMMAND_WARP_CHAR_INTO_CAR
-        CTaskSimpleCarSetPedInAsDriver task(pVehicle, NULL);
-        task.SetIsWarpingPedIntoCar();
-        task.ProcessPed(pPed);
-    }
-    else
-    {
-        // as COMMAND_WARP_CHAR_INTO_CAR_AS_PASSENGER
-        int iDoor = CCarEnterExit::ComputeTargetDoorToEnterAsPassenger(*pVehicle, byteSeat - 1);
-        CTaskSimpleCarSetPedInAsPassenger task(pVehicle, iDoor, NULL);
-        task.SetIsWarpingPedIntoCar();
-        task.ProcessPed(pPed);
-    }
+    NetPutPedIntoVehicle(pPed, pVehicle, byteSeat);
 }
 
 static void ScrRemovePlayerFromVehicle(RPCParameters *rpcParams)

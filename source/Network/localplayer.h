@@ -121,7 +121,7 @@ public:
     void OnEnterVehicle(CVehicle *pVehicle, bool bPassenger);
     bool OnExitVehicle(CVehicle *pVehicle);
     bool OnPedDamage(CPed *pVictim, CEntity *pAttacker, int iWeapon, float fDamage, int iBodyPart);
-    void OnBulletFired(CEntity *pHitEntity, const CVector &vecOrigin, const CVector &vecHit, int iWeapon);
+    void SendBullet(CEntity *pEntity, const CVector &vecOrigin, const CVector &vecTarget, CVector vecOffset);
 
     // sa-mp's own key bitmask from the pad (KEY_* in the server includes)
     static WORD GetKeys(WORD *pLR, WORD *pUD);

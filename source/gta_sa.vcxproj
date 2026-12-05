@@ -119,6 +119,7 @@
     <ClCompile Include="Network\netanims.cpp" />
     <ClCompile Include="Network\netpedstate.cpp" />
     <ClCompile Include="Network\netutil.cpp" />
+    <ClCompile Include="Network\netshots.cpp" />
     <ClCompile Include="Network\objectmaterial.cpp" />
     <ClCompile Include="Network\pedattachments.cpp" />
     <ClCompile Include="Network\audiostream.cpp" />
@@ -507,6 +508,7 @@
     <ClInclude Include="Network\netanims.h" />
     <ClInclude Include="Network\netpedstate.h" />
     <ClInclude Include="Network\netutil.h" />
+    <ClInclude Include="Network\netshots.h" />
     <ClInclude Include="Network\objectmaterial.h" />
     <ClInclude Include="Network\pedattachments.h" />
     <ClInclude Include="Network\audiostream.h" />

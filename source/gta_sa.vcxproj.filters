@@ -1162,6 +1162,9 @@
     <ClCompile Include="Network\netutil.cpp">
       <Filter>Network</Filter>
     </ClCompile>
+    <ClCompile Include="Network\netshots.cpp">
+      <Filter>Network</Filter>
+    </ClCompile>
     <ClCompile Include="Network\objectmaterial.cpp">
       <Filter>Network</Filter>
     </ClCompile>
@@ -2465,6 +2468,9 @@
       <Filter>Network</Filter>
     </ClInclude>
     <ClInclude Include="Network\netutil.h">
+      <Filter>Network</Filter>
+    </ClInclude>
+    <ClInclude Include="Network\netshots.h">
       <Filter>Network</Filter>
     </ClInclude>
     <ClInclude Include="Network\objectmaterial.h">

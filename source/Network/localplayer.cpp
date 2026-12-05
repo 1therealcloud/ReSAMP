@@ -2254,69 +2254,39 @@ bool CLocalPlayer::OnPedDamage(CPed *pVictim, CEntity *pAttacker, int iWeapon, f
     return false;
 }
 
-void CLocalPlayer::OnBulletFired(CEntity *pHitEntity, const CVector &vecOrigin, const CVector &vecHit, int iWeapon)
+// sa-mp's CLocalPlayer::SendBullet, from the local shot's line of sight (netshots.cpp)
+void CLocalPlayer::SendBullet(CEntity *pEntity, const CVector &vecOrigin, const CVector &vecTarget, CVector vecOffset)
 {
-    // only lagcompmode 1 and 2 install sa-mp's shot hooks
-    int iLagComp = pNetGame->GetSettings()->iLagCompensation;
-    if (iLagComp != 1 && iLagComp != 2)
+    CPlayerPed *pPed = GetPed();
+    if (!pPed)
         return;
-    #pragma todo("bullet sync: sa-mp records per CWeapon::ProcessLineOfSight with the ped's current weapon, sniper via CBulletInfo; our hook is in DoBulletImpact")
-
+    if (pPed->GetWeapon()->m_eWeaponType == WEAPONTYPE_SNIPERRIFLE && !pEntity)
+        return;
     BULLET_SYNC_DATA bullet;
     memset(&bullet, 0, sizeof(bullet));
-    bullet.vecOrigin = vecOrigin;
-    bullet.vecHitPos = vecHit;
-    bullet.byteWeaponID = (BYTE)iWeapon;
     bullet.wHitID = 0xFFFF;
-
-    if (pHitEntity)
+    if (pEntity)
     {
-        if (pHitEntity->GetIsTypePed())
-        {
-            WORD wID = FindRemotePlayer(pHitEntity);
-            if (wID != INVALID_PLAYER_ID)
-            {
-                bullet.byteHitType = BULLET_HIT_TYPE_PLAYER;
-                bullet.wHitID = wID;
-            }
-        }
-        else if (pHitEntity->GetIsTypeVehicle())
-        {
-            WORD wID = pNetGame->GetVehiclePool()->FindIDFromGtaPtr(pHitEntity);
-            if (wID != INVALID_VEHICLE_ID)
-            {
-                bullet.byteHitType = BULLET_HIT_TYPE_VEHICLE;
-                bullet.wHitID = wID;
-            }
-        }
-        else if (pHitEntity->GetIsTypeObject() && pNetGame->GetObjectPool())
-        {
-            WORD wID = pNetGame->GetObjectPool()->FindIDFromGtaPtr(pHitEntity);
-            if (wID != INVALID_OBJECT_ID)
-            {
-                bullet.byteHitType = BULLET_HIT_TYPE_OBJECT;
-                bullet.wHitID = wID;
-            }
-        }
-    }
-
-    if (bullet.byteHitType != BULLET_HIT_TYPE_NONE)
-    {
-        // lagcompmode 1: offset in the hit entity's space, 2: from its position only
-        if (iLagComp == 2)
-            bullet.vecOffsets = vecHit - pHitEntity->GetPosition();
+        WORD wID = pEntity->GetIsTypePed() ? FindRemotePlayer(pEntity) : INVALID_PLAYER_ID;
+        if (wID != INVALID_PLAYER_ID)
+            bullet.byteHitType = BULLET_HIT_TYPE_PLAYER;
+        else if ((wID = pNetGame->GetVehiclePool()->FindIDFromGtaPtr(pEntity)) != INVALID_VEHICLE_ID)
+            bullet.byteHitType = BULLET_HIT_TYPE_VEHICLE;
+        else if (pNetGame->GetObjectPool() &&
+                 (wID = pNetGame->GetObjectPool()->FindIDFromGtaPtr(pEntity)) != INVALID_OBJECT_ID)
+            bullet.byteHitType = BULLET_HIT_TYPE_OBJECT;
         else
         {
-            CMatrix matInv = Invert(pHitEntity->GetMatrix());
-            bullet.vecOffsets = matInv * vecHit;
+            // not a net entity: the offset goes back out into the world
+            wID = 0xFFFF;
+            vecOffset = pEntity->GetMatrix() * vecOffset;
         }
+        bullet.wHitID = wID;
     }
-    else
-    {
-        if (iWeapon == WEAPONTYPE_SNIPERRIFLE && !pHitEntity)
-            return;
-        bullet.vecOffsets = vecHit;
-    }
+    bullet.vecOrigin = vecOrigin;
+    bullet.vecHitPos = vecTarget;
+    bullet.vecOffsets = vecOffset;
+    bullet.byteWeaponID = (BYTE)pPed->GetWeapon()->m_eWeaponType;
     SendBulletSyncData(&bullet);
 }
 
@@ -2377,11 +2347,3 @@ bool NetHook_PedDamage(CPed *pVictim, CEntity *pAttacker, int iWeapon, float fDa
     return pLocal->OnPedDamage(pVictim, pAttacker, iWeapon, fDamage, iBodyPart);
 }
 
-void NetHook_BulletFired(CEntity *pShooter, CEntity *pHitEntity, const CVector &vecOrigin, const CVector &vecHit,
-                         int iWeapon)
-{
-    CLocalPlayer *pLocal = NetLocal();
-    if (!pLocal || !pShooter || pShooter != (CEntity *)pLocal->GetPed())
-        return;
-    pLocal->OnBulletFired(pHitEntity, vecOrigin, vecHit, iWeapon);
-}

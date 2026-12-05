@@ -1171,7 +1171,10 @@ void NetGetStatisticsString(char *buffer, int size)
         return;
     buffer[0] = 0;
     RakClientInterface *pRak = pNetGame ? pNetGame->GetRakClient() : nullptr;
-    RakNetStatisticsStruct *pStats = pRak ? pRak->GetStatistics() : nullptr;
+    // sa-mp's CNetStats::Draw skips the stats until connected
+    if (!pRak || !pRak->IsConnected())
+        return;
+    RakNetStatisticsStruct *pStats = pRak->GetStatistics();
     if (!pStats)
         return;
     // StatisticsToString has no size parameter, verbosity 1 stays well under 2k

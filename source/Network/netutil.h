@@ -38,6 +38,7 @@ void NetSetPedHeading(CPed *pPed, float fDegrees);
 void NetTeleportPed(CPed *pPed, const CVector &vecPos);
 void NetSetPedModel(CPed *pPed, int iSkin);
 void NetRemovePedFromVehicle(CPed *pPed);
+void NetPutPedIntoVehicle(CPed *pPed, CVehicle *pVehicle, int iSeat);
 // sa-mp's CPed::ExitVehicle (animated leave task)
 void NetPedExitVehicle(CPed *pPed);
 
