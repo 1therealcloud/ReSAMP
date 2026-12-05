@@ -18,7 +18,6 @@ void cmdMem(char* params);
 void cmdInterior(char* params);
 void cmdRcon(char* params);
 void cmdAudioMsg(char* params);
-void cmdLogUrls(char* params);
 void cmdHudScaleFix(char* params);
 void cmdDebugLabels(char* params);
 void cmdCameraTargetLabels(char* params);

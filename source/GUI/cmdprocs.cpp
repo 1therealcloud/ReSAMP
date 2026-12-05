@@ -208,13 +208,6 @@ void cmdAudioMsg(char*)
     ToggleConfigFlag("audiomsgoff", "Audio messages", true);
 }
 
-// sa-mp reads logurls only when queueing a custom model download url (CCustomModels::QueueUrl)
-#pragma todo("logurls: print custom model download urls once the dl model rpcs exist")
-void cmdLogUrls(char*)
-{
-    ToggleConfigFlag("logurls", "URL messages", false);
-}
-
 void cmdHudScaleFix(char*)
 {
     g_bHudScaleFix = !g_bHudScaleFix;
@@ -381,5 +374,4 @@ void SetupCommands()
     pCmdWindow->AddCommand("dl", cmdDebugLabels);
     pCmdWindow->AddCommand("ctd", cmdCameraTargetLabels);
     pCmdWindow->AddCommand("audiomsg", cmdAudioMsg);
-    pCmdWindow->AddCommand("logurls", cmdLogUrls);
 }

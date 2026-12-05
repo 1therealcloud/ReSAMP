@@ -106,14 +106,14 @@ void CLoadingScreen::RenderSplash()
     RwRenderStateSet(rwRENDERSTATETEXTUREADDRESS, (void*)rwTEXTUREADDRESSCLAMP);
 
     // Keep the single title image; never index into the random/legal splash sequence.
-#pragma todo("patched by SA-MP: display only title during loading")
+// sa-mp: display only title during loading
     if (m_aSplashes[0].mpTexture)
         m_aSplashes[0].Draw(ScreenRect, ScreenColor);
 }
 
 void CLoadingScreen::LoadSplashes(bool8 use_splash_id, uint8 id)
 {
-#pragma todo("patched by SA-MP: load only title from loadscs.txd")
+// sa-mp: load only title from loadscs.txd
     (void)use_splash_id;
     (void)id;
 
@@ -190,13 +190,13 @@ void CLoadingScreen::Continue()
 
 void CLoadingScreen::RenderLoadingBar()
 {
-#pragma todo("patched by SA-MP: do not render the loading progress bar")
+// sa-mp: do not render the loading progress bar
 }
 
 void CLoadingScreen::DisplayNextSplash()
 {
     // The game's seven-image sequence and loading bar are intentionally suppressed.
-#pragma todo("patched by SA-MP: suppress random splashes and progress bar")
+// sa-mp: suppress random splashes and progress bar
     DisplayPCScreen();
 }
 
@@ -210,7 +210,7 @@ void CLoadingScreen::StartFading()
 void CLoadingScreen::DisplayPCScreen()
 {
     // Render the same title texture for startup fades and throughout loading.
-#pragma todo("patched by SA-MP: keep only title on the loading screen")
+// sa-mp: keep only title on the loading screen
     if (RwCameraBeginUpdate(Scene.camera))
     {
         DefinedState2d();

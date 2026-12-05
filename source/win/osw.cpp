@@ -3901,12 +3901,12 @@ int WINAPI WinMain(HINSTANCE instance, HINSTANCE prevInstance, LPSTR cmdLine, in
             switch (gGameState)
             {
                 case GS_START_UP:
-#pragma todo("patched by SA-MP: remove startup movies and logo playback")
+// sa-mp: remove startup movies and logo playback
                     gGameState = GS_INIT_ONCE;
                     break;
 
                 case GS_INIT_ONCE:
-#pragma todo("patched by SA-MP: no loading title during startup")
+// sa-mp: no loading title during startup
                     if (!CGame::InitialiseEssentialsAfterRW())
                     {
                         RsGlobal.quit = TRUE;
@@ -3927,7 +3927,7 @@ int WINAPI WinMain(HINSTANCE instance, HINSTANCE prevInstance, LPSTR cmdLine, in
                     break;
 
                 case GS_INIT_PLAYING_GAME:
-#pragma todo("patched by SA-MP: show title only for game load; disable loading music")
+// sa-mp: show title only for game load; disable loading music
                     CLoadingScreen::Init(false, false);
                     CLoadingScreen::DoPCTitleFadeIn();
                     InitialiseGame();
