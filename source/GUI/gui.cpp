@@ -1,15 +1,15 @@
 #include "gui.h"
-#include "dxutgui.h"
+#include "DXUT/dxutgui.h"
 #include "cmdprocs.h"
 #include "clientconfig.h"
 #include "netapi.h"
 #include "model_preview.h"
-#include "../netpedstate.h"
-#include "../../FrontEnd/Hud.h"
-#include "../../Peds/PlayerPed.h"
-#include "../../Scripts/ScriptState.h"
-#include "../../FrontEnd/Frontend.h"
-#include "../../Renderer/font.h"
+#include "../Network/netpedstate.h"
+#include "../FrontEnd/Hud.h"
+#include "../Peds/PlayerPed.h"
+#include "../Scripts/ScriptState.h"
+#include "../FrontEnd/Frontend.h"
+#include "../Renderer/font.h"
 
 static bool s_initialised;
 static int s_fontScreenWidth;

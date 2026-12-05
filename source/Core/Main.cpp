@@ -28,7 +28,7 @@
 #include "../Renderer/weather.h"
 
 #include "../Renderer/2DEffect.h"
-#include "../Network/gui/gui.h"
+#include "../GUI/gui.h"
 #include "../Renderer/birds.h"
 #include "../Pipes/CarFXRenderer.h"
 #include "../Renderer/clouds.h"

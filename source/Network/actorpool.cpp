@@ -1,5 +1,5 @@
 #include "actorpool.h"
-#include "guiinterface.h"
+#include "../GUI/guiinterface.h"
 #include "netutil.h"
 #include "../Core/Timer.h"
 #include "../Core/Camera.h"

@@ -2,7 +2,7 @@
 #include "netutil.h"
 #include "playerpool.h"
 #include "localplayer.h"
-#include "guiinterface.h"
+#include "../GUI/guiinterface.h"
 #include "remoteplayer.h"
 #include "nethooks.h"
 

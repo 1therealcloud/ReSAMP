@@ -12,7 +12,7 @@
 #include "pedattachments.h"
 #include "audiostream.h"
 #include "netutil.h"
-#include "guiinterface.h"
+#include "../GUI/guiinterface.h"
 #include "netpedstate.h"
 
 #include <StringCompressor.h>

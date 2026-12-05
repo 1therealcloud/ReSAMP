@@ -3,7 +3,7 @@
 #include "nethooks.h"
 #include "playerpool.h"
 #include "vehiclepool.h"
-#include "guiinterface.h"
+#include "../GUI/guiinterface.h"
 #include "netanims.h"
 #include "netpedstate.h"
 #include "netshots.h"

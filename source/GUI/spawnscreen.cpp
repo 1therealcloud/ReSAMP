@@ -1,5 +1,5 @@
 #include "spawnscreen.h"
-#include "dxutgui.h"
+#include "DXUT/dxutgui.h"
 #include "gui.h"
 
 CSpawnScreen *pSpawnScreen;

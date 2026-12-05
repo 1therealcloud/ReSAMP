@@ -1,6 +1,6 @@
 #include "downloadwindow.h"
-#include "dxutgui.h"
-#include "fontrender.h"
+#include "DXUT/dxutgui.h"
+#include "DXUT/fontrender.h"
 #include "gui.h"
 
 #include <stdio.h>

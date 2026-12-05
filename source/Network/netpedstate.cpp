@@ -25,7 +25,7 @@
 #include "../Core/Stats.h"
 #include "nethooks.h"
 #include "../Vehicles/Vehicle.h"
-#include "gui/clientconfig.h"
+#include "../GUI/clientconfig.h"
 #include "playerpool.h"
 #include "remoteplayer.h"
 #include "netgame.h"

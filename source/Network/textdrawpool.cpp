@@ -1,5 +1,5 @@
 #include "textdrawpool.h"
-#include "guiinterface.h"
+#include "../GUI/guiinterface.h"
 
 // ShowTextDraw is read as TEXT_DRAW_TRANSMIT and handed to CTextDraw as TextDrawTransmit, field for field
 NET_WIRE_SIZE(TextDrawTransmit, 63);

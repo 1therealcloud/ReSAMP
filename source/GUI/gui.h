@@ -4,8 +4,8 @@
 
 #include <windows.h>
 
-#include "guibase.h"
-#include "fontrender.h"
+#include "DXUT/guibase.h"
+#include "DXUT/fontrender.h"
 #include "chatwindow.h"
 #include "cmdwindow.h"
 #include "dialog.h"
@@ -18,7 +18,7 @@
 #include "textdraw.h"
 #include "textdrawselection.h"
 #include "objectedit.h"
-#include "objectmaterialtext.h"
+#include "../Network/gui/objectmaterialtext.h"
 #include "netstats.h"
 #include "downloadwindow.h"
 #include "helpdialog.h"

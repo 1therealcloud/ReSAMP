@@ -1,10 +1,10 @@
 #include "textdrawselection.h"
 #include "cmdwindow.h"
-#include "guibase.h"
+#include "DXUT/guibase.h"
 #include "netapi.h"
 #include "textdraw.h"
-#include "../../FrontEnd/Hud.h"
-#include "../../Scripts/ScriptState.h"
+#include "../FrontEnd/Hud.h"
+#include "../Scripts/ScriptState.h"
 
 CTextDrawSelection *pTextDrawSelection;
 

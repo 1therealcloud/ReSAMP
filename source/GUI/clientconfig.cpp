@@ -1,11 +1,11 @@
 #include "clientconfig.h"
-#include "guibase.h"
-#include "../../win/osw.h"
-#include "../../skeleton/skeleton.h"
-#include "../../Core/Camera.h"
-#include "../../Core/player.h"
-#include "../../Peds/PlayerPed.h"
-#include "../../Ragdoll/IKChain.h"
+#include "DXUT/guibase.h"
+#include "../win/osw.h"
+#include "../skeleton/skeleton.h"
+#include "../Core/Camera.h"
+#include "../Core/player.h"
+#include "../Peds/PlayerPed.h"
+#include "../Ragdoll/IKChain.h"
 
 #include <stdio.h>
 #include <stdlib.h>

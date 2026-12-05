@@ -8,8 +8,8 @@
 #include "objectpool.h"
 #include "pedattachments.h"
 #include "actorpool.h"
-#include "guiinterface.h"
-#include "gui/guibase.h"
+#include "../GUI/guiinterface.h"
+#include "../GUI/DXUT/guibase.h"
 #include "netanims.h"
 #include "netpedstate.h"
 

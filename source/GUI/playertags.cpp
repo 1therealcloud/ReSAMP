@@ -1,14 +1,14 @@
 #include "playertags.h"
 #include "cmdprocs.h"
-#include "fontrender.h"
-#include "guibase.h"
+#include "DXUT/fontrender.h"
+#include "DXUT/guibase.h"
 #include "deathwindow.h"
 #include "netapi.h"
-#include "../../Core/Camera.h"
-#include "../../Core/World.h"
-#include "../../Core/player.h"
-#include "../../Peds/PlayerPed.h"
-#include "../../Animation/AnimManagerData.h"
+#include "../Core/Camera.h"
+#include "../Core/World.h"
+#include "../Core/player.h"
+#include "../Peds/PlayerPed.h"
+#include "../Animation/AnimManagerData.h"
 
 #include <stdio.h>
 

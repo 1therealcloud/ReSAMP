@@ -2,7 +2,7 @@
 
 // the gui classes and globals the netcode calls into, owned by gui/gui.cpp
 
-#include "gui/gui.h"
+#include "gui.h"
 
 // chat entry points used by the gui input box (implemented in netgame.cpp)
 void NetSendChat(const char *szText);

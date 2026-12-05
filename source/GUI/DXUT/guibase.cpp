@@ -1,5 +1,5 @@
 #include "guibase.h"
-#include "../nethooks.h"
+#include "../../Network/nethooks.h"
 #include "../../win/osw.h"
 #include "fontrender.h"
 #include "../../Renderer/sprite2d.h"

@@ -1,10 +1,10 @@
 #include "chatbubble.h"
 #include "label.h"
 #include "netapi.h"
-#include "../../Core/Camera.h"
-#include "../../Core/player.h"
-#include "../../Peds/PlayerPed.h"
-#include "../../Animation/AnimManagerData.h"
+#include "../Core/Camera.h"
+#include "../Core/player.h"
+#include "../Peds/PlayerPed.h"
+#include "../Animation/AnimManagerData.h"
 
 #include <string.h>
 

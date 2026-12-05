@@ -1,10 +1,10 @@
 #include "chatwindow.h"
 #include "cmdwindow.h"
-#include "fontrender.h"
-#include "dxutgui.h"
+#include "DXUT/fontrender.h"
+#include "DXUT/dxutgui.h"
 #include "gui.h"
-#include "guibase.h"
-#include "../../Text/messages.h"
+#include "DXUT/guibase.h"
+#include "../Text/messages.h"
 
 #include <stdarg.h>
 #include <stdio.h>

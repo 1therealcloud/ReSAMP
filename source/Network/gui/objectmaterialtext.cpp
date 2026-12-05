@@ -1,5 +1,5 @@
 #include "objectmaterialtext.h"
-#include "fontrender.h"
+#include "../../GUI/DXUT/fontrender.h"
 
 #include <string.h>
 

@@ -1,6 +1,6 @@
 #include "deathwindow.h"
-#include "fontrender.h"
-#include "guibase.h"
+#include "DXUT/fontrender.h"
+#include "DXUT/guibase.h"
 
 #include <string.h>
 

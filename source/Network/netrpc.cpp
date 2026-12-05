@@ -4,7 +4,7 @@
 #include "netgame.h"
 #include "netutil.h"
 #include "netcheckpoints.h"
-#include "guiinterface.h"
+#include "../GUI/guiinterface.h"
 #include "playerpool.h"
 #include "localplayer.h"
 #include "remoteplayer.h"

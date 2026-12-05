@@ -1,6 +1,6 @@
 #include "fontrender.h"
 #include "guibase.h"
-#include "clientconfig.h"
+#include "../clientconfig.h"
 
 #include <string.h>
 #include <stdlib.h>
