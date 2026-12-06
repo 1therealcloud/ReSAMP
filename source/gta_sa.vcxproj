@@ -123,6 +123,10 @@
     <ClCompile Include="Objects\ObjectMaterial.cpp" />
     <ClCompile Include="Peds\PedAttachments.cpp" />
     <ClCompile Include="Audio\AEAudioMixer.cpp" />
+    <ClCompile Include="..\third-party\miniaudio\miniaudio.c">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <ForcedIncludeFiles></ForcedIncludeFiles>
+    </ClCompile>
     <ClCompile Include="Audio\AEUserTrackDecoder.cpp" />
     <ClCompile Include="Audio\AudioStream.cpp" />
     <ClCompile Include="Network\objectpool.cpp" />
@@ -908,9 +912,6 @@
     </ProjectReference>
     <ProjectReference Include="..\third-party\vorbis.vcxproj">
       <Project>{7B3AC0E0-27AB-4B7F-9743-DB847F038CBF}</Project>
-    </ProjectReference>
-    <ProjectReference Include="..\third-party\miniaudio.vcxproj">
-      <Project>{3F1E6B52-8C1D-4E0B-9A57-2B6C1D9E4F21}</Project>
     </ProjectReference>
     <ProjectReference Include="..\third-party\RakNet.vcxproj">
       <Project>{781B4154-2BF0-4E95-9F30-F2D453B818B5}</Project>

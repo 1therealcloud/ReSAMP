@@ -12,8 +12,6 @@ Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "ogg", "third-party\ogg.vcxp
 EndProject
 Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "vorbis", "third-party\vorbis.vcxproj", "{7B3AC0E0-27AB-4B7F-9743-DB847F038CBF}"
 EndProject
-Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "miniaudio", "third-party\miniaudio.vcxproj", "{3F1E6B52-8C1D-4E0B-9A57-2B6C1D9E4F21}"
-EndProject
 Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "iconv", "third-party\iconv.vcxproj", "{5A2C7E91-3B64-4D8F-A1E0-6C9B2F47D813}"
 EndProject
 Global
@@ -42,10 +40,6 @@ Global
 		{7B3AC0E0-27AB-4B7F-9743-DB847F038CBF}.Debug|x86.Build.0 = Debug|Win32
 		{7B3AC0E0-27AB-4B7F-9743-DB847F038CBF}.Release|x86.ActiveCfg = Release|Win32
 		{7B3AC0E0-27AB-4B7F-9743-DB847F038CBF}.Release|x86.Build.0 = Release|Win32
-		{3F1E6B52-8C1D-4E0B-9A57-2B6C1D9E4F21}.Debug|x86.ActiveCfg = Debug|Win32
-		{3F1E6B52-8C1D-4E0B-9A57-2B6C1D9E4F21}.Debug|x86.Build.0 = Debug|Win32
-		{3F1E6B52-8C1D-4E0B-9A57-2B6C1D9E4F21}.Release|x86.ActiveCfg = Release|Win32
-		{3F1E6B52-8C1D-4E0B-9A57-2B6C1D9E4F21}.Release|x86.Build.0 = Release|Win32
 		{5A2C7E91-3B64-4D8F-A1E0-6C9B2F47D813}.Debug|x86.ActiveCfg = Debug|Win32
 		{5A2C7E91-3B64-4D8F-A1E0-6C9B2F47D813}.Debug|x86.Build.0 = Debug|Win32
 		{5A2C7E91-3B64-4D8F-A1E0-6C9B2F47D813}.Release|x86.ActiveCfg = Release|Win32

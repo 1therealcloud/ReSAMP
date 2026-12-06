@@ -183,6 +183,9 @@
     <ClCompile Include="Audio\AEAudioMixer.cpp">
       <Filter>Audio</Filter>
     </ClCompile>
+    <ClCompile Include="..\third-party\miniaudio\miniaudio.c">
+      <Filter>Audio</Filter>
+    </ClCompile>
     <ClCompile Include="Audio\AEAudioUtility.cpp">
       <Filter>Audio</Filter>
     </ClCompile>
