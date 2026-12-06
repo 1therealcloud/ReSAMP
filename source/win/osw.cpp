@@ -283,10 +283,10 @@ static rw::bool32 s_mouseExclusive;
 static float s_mouseDeltaX;
 static float s_mouseDeltaY;
 static float s_mouseWheel;
-// a warp's own motion event, which isn't the mouse moving
-static rw::bool32 s_warpPending;
-static float s_warpX;
-static float s_warpY;
+// the cursor's last known point, which the movement outside the relative mode is taken from, so a warp's own
+// motion event moves nothing wherever it lands
+static float s_cursorX;
+static float s_cursorY;
 
 static bool WindowHasFocus()
 {
@@ -296,9 +296,8 @@ static bool WindowHasFocus()
 // the cursor to a point of the client area
 static void WarpMouse(float x, float y)
 {
-    s_warpPending = TRUE;
-    s_warpX = x;
-    s_warpY = y;
+    s_cursorX = x;
+    s_cursorY = y;
     SDL_WarpMouseInWindow(s_window, x, y);
 }
 
@@ -2173,7 +2172,8 @@ static void WindowSized(int width, int height)
         RsEventHandler(rsCAMERASIZE, &rect);
 
         // sa-mp: windowed, the post effects' buffers follow the client size (the fonts once the drag ends)
-        if (IsWindowedMode() && !s_toggling)
+        // deviation: and fullscreen too, where a compositor can size the window after the mode change returned
+        if (!s_toggling)
         {
             ScreenSizeChanged(!s_inSizeMove);
             if (s_inSizeMove)
@@ -2382,16 +2382,18 @@ static void HandleMouseButton(const SDL_MouseButtonEvent& button)
 
 static void HandleMouseMotion(const SDL_MouseMotionEvent& motion)
 {
-    // a warp's own event isn't the mouse moving
-    if (s_warpPending && motion.x == s_warpX && motion.y == s_warpY)
-    {
-        s_warpPending = FALSE;
-    }
-    else
+    if (SDL_GetWindowRelativeMouseMode(s_window))
     {
         s_mouseDeltaX += motion.xrel;
         s_mouseDeltaY += motion.yrel;
     }
+    else
+    {
+        s_mouseDeltaX += motion.x - s_cursorX;
+        s_mouseDeltaY += motion.y - s_cursorY;
+    }
+    s_cursorX = motion.x;
+    s_cursorY = motion.y;
 
     if (SDL_GetWindowRelativeMouseMode(s_window))
         return;
