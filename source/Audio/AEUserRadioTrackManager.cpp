@@ -1,16 +1,17 @@
 // the user track player: scans "User Tracks" in My Documents into sa-ufiles.dat (the paths) and sa-utrax.dat (where
 // each one is in it), and makes a decoder for one
-#include <windows.h>
-
 #include <thread>
 
 #include "../FrontEnd/Frontend.h"
-// the Linux port has no shell links
-#ifndef PLATFORM_LINUX
+// shell links are windows'
+#if defined(_WIN32)
+#include <windows.h>
+
 #include <initguid.h>
 #include <shlguid.h>
 #include <shlobj.h>
 #endif
+#include "../platform/platform.h"
 #include "../Core/Camera.h"
 #include "../RwStuff/MemoryMgr.h"
 #include "AEAudioUtility.h"
@@ -130,9 +131,10 @@ char* CUserTracksStuff::GetTrackPath(int32 TrackID)
 // where a shortcut goes, a new[] copy, or NULL
 char* CUserTracksStuff::RetrievePathFromShortcutFile(const char* pShortcut)
 {
-#if defined(PLATFORM_LINUX)
-    // the Linux port has no shell links: a symbolic link in "User Tracks" stands for a shortcut, and the scan follows
-    // it as a file or folder (the port's FindFirstFileA and GetFileAttributesA see through it)
+#if !defined(_WIN32)
+    // deviation: no shell links off windows, a symbolic link in "User Tracks" stands for a shortcut and the scan
+    // follows it as a file or folder (PlatReadDirectory and PlatGetPathType see through it)
+    (void)pShortcut;
     return NULL;
 #else
     IShellLinkA* pShellLink;
@@ -285,57 +287,52 @@ CAEStreamingDecoder* CUserTracksStuff::CreateDecoder(int32 TrackID)
 // tUserTrackInfo for each one to pTracks; the shortcuts in "User Tracks" itself are followed. The number of tracks
 int32 CUserTracksStuff::writeSaUtraxDat(char* pPath, std::vector<tUserTrackInfo*>* pTracks, s_native file, int32* pOffset, int32 depth)
 {
-    WIN32_FIND_DATAA FindData;
+    PlatDirectoryEntry FindData;
 
     if (depth >= 15)
         return 0;
 
-    char* pSearch = new char[lstrlenA(pPath) + 6];
-
-    lstrcpyA(pSearch, pPath);
-    lstrcatA(pSearch, "\\*.*");
     int32 numTracks = 0;
-    HANDLE hFind = FindFirstFileA(pSearch, &FindData);
-    delete[] pSearch;
-    if (hFind != INVALID_HANDLE_VALUE)
+    PlatDirectory* pFind = PlatOpenDirectory(pPath);
+    if (pFind)
     {
-        do
+        while (PlatReadDirectory(pFind, &FindData))
         {
-            if (FindData.cFileName[0] == '.')
+            if (FindData.name[0] == '.')
                 continue;
-            if (FindData.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY)
+            if (FindData.isDirectory)
             {
-                char* pFolder = new char[lstrlenA(pPath) + lstrlenA(FindData.cFileName) + 2];
+                char* pFolder = new char[strlen(pPath) + strlen(FindData.name) + 2];
 
-                lstrcpyA(pFolder, pPath);
-                lstrcatA(pFolder, "\\");
-                lstrcatA(pFolder, FindData.cFileName);
+                strcpy(pFolder, pPath);
+                strcat(pFolder, PLAT_PATH_SEPARATOR_STRING);
+                strcat(pFolder, FindData.name);
                 numTracks += writeSaUtraxDat(pFolder, pTracks, file, pOffset, depth + 1);
                 delete[] pFolder;
             }
-            else if (depth == 0 && IsShortcutFile(FindData.cFileName))
+            else if (depth == 0 && IsShortcutFile(FindData.name))
             {
-                char* pShortcut = new char[lstrlenA(pPath) + lstrlenA(FindData.cFileName) + 2];
+                char* pShortcut = new char[strlen(pPath) + strlen(FindData.name) + 2];
 
-                lstrcpyA(pShortcut, pPath);
-                lstrcatA(pShortcut, "\\");
-                lstrcatA(pShortcut, FindData.cFileName);
+                strcpy(pShortcut, pPath);
+                strcat(pShortcut, PLAT_PATH_SEPARATOR_STRING);
+                strcat(pShortcut, FindData.name);
                 char* pTarget = RetrievePathFromShortcutFile(pShortcut);
                 delete[] pShortcut;
                 if (!pTarget)
                     continue;
 
-                uint32 attributes = GetFileAttributesA(pTarget);
+                ePlatPathType type = PlatGetPathType(pTarget);
 
-                if (attributes != INVALID_FILE_ATTRIBUTES)
+                if (type != PLAT_PATH_NONE)
                 {
-                    if (attributes & FILE_ATTRIBUTE_DIRECTORY)
+                    if (type == PLAT_PATH_DIRECTORY)
                     {
                         numTracks += writeSaUtraxDat(pTarget, pTracks, file, pOffset, 1);
                     }
                     else if (getAudioFileTypeByName(pTarget))
                     {
-                        uint16 length = lstrlenA(pTarget);
+                        uint16 length = (uint16)strlen(pTarget);
                         tUserTrackInfo* pInfo = new tUserTrackInfo;
 
                         pInfo->m_nPathOffset = *pOffset;
@@ -349,14 +346,14 @@ int32 CUserTracksStuff::writeSaUtraxDat(char* pPath, std::vector<tUserTrackInfo*
                 }
                 delete[] pTarget;
             }
-            else if (getAudioFileTypeByName(FindData.cFileName))
+            else if (getAudioFileTypeByName(FindData.name))
             {
-                char* pFile = new char[lstrlenA(pPath) + lstrlenA(FindData.cFileName) + 2];
+                char* pFile = new char[strlen(pPath) + strlen(FindData.name) + 2];
 
-                lstrcpyA(pFile, pPath);
-                lstrcatA(pFile, "\\");
-                lstrcatA(pFile, FindData.cFileName);
-                uint16 length = lstrlenA(pFile);
+                strcpy(pFile, pPath);
+                strcat(pFile, PLAT_PATH_SEPARATOR_STRING);
+                strcat(pFile, FindData.name);
+                uint16 length = (uint16)strlen(pFile);
                 tUserTrackInfo* pInfo = new tUserTrackInfo;
 
                 pInfo->m_nPathOffset = *pOffset;
@@ -369,8 +366,7 @@ int32 CUserTracksStuff::writeSaUtraxDat(char* pPath, std::vector<tUserTrackInfo*
                 *pOffset += length;
             }
         }
-        while (FindNextFileA(hFind, &FindData));
-        FindClose(hFind);
+        PlatCloseDirectory(pFind);
     }
     return numTracks;
 }
@@ -381,7 +377,10 @@ static void writeUtraxThread(void* pParam)
     CUserTracksStuff* pUserTracks = (CUserTracksStuff*)pParam;
     int32 offset = 0;
 
+#if defined(_WIN32)
+    // for the shell links' com objects
     CoInitialize(NULL);
+#endif
     std::vector<tUserTrackInfo*> tracks;
 
     CFileMgr::SetDirMyDocuments();
@@ -393,10 +392,10 @@ static void writeUtraxThread(void* pParam)
         return;
     }
 
-    char* pPath = new char[lstrlenA(CFileMgr::GetCurrentDirectory()) + 15];
+    char* pPath = new char[strlen(CFileMgr::GetCurrentDirectory()) + 15];
 
-    lstrcpyA(pPath, CFileMgr::GetCurrentDirectory());
-    lstrcatA(pPath, "\\User Tracks\\");
+    strcpy(pPath, CFileMgr::GetCurrentDirectory());
+    strcat(pPath, PLAT_PATH_SEPARATOR_STRING "User Tracks" PLAT_PATH_SEPARATOR_STRING);
     int32 numTracks = pUserTracks->writeSaUtraxDat(pPath, &tracks, file, &offset, 0);
     delete[] pPath;
     CFileMgr::CloseFile(file);
@@ -412,7 +411,9 @@ static void writeUtraxThread(void* pParam)
     CFileMgr::SetDir("");
     FrontEndMenuManager.m_PrefsLastUserTrackID = 0;
     pUserTracks->m_nScanState = USER_TRACKS_SCAN_DONE;
+#if defined(_WIN32)
     CoUninitialize();
+#endif
 }
 
 // true when the scan has finished, either way; the first call starts it

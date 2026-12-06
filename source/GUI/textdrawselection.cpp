@@ -67,7 +67,9 @@ void CTextDrawSelection::UpdateHovered()
         // the rect the last DrawText or DrawTexture left
         if (!textDraw->data.format.selectable || !textDraw->data.hasSelectableRect)
             continue;
-        if (!PtInRect(&textDraw->data.selectableRect, point))
+        // PtInRect's: the right and bottom edges are outside
+        const RECT& rect = textDraw->data.selectableRect;
+        if (point.x < rect.left || point.x >= rect.right || point.y < rect.top || point.y >= rect.bottom)
             continue;
         m_wHoveredId = (uint16)id;
         textDraw->data.hovered = 1;

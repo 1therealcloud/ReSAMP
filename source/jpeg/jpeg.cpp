@@ -25,7 +25,7 @@ unsigned int g_tmp_buffer_offset;
 unsigned int g_tmp_buffer_size;
 char** g_tmp_buffer;
 static s_native gFileId;
-static __declspec(align(16)) uint8 gJPegScanline[JPEG_SCANLINE_BUFFER_SIZE];
+alignas(16) static uint8 gJPegScanline[JPEG_SCANLINE_BUFFER_SIZE];
 
 uint32* pDst;
 

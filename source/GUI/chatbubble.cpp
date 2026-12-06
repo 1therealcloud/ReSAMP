@@ -13,8 +13,8 @@
 CChatBubble* pChatBubble;
 
 // wraps at width chars on a space, hard break when the word is too long
-// deviation: wraps utf-16 characters, samp wrapped the ansi bytes
-static int FormatChatBubbleText(WCHAR* text, int width, int tolerance)
+// deviation: wraps wide characters (utf-16 units on windows, code points elsewhere), samp wrapped the ansi bytes
+static int FormatChatBubbleText(wchar_t* text, int width, int tolerance)
 {
     int length = (int)wcslen(text);
     int remaining = length, base = 0, cursor = width, rows = 1;
@@ -27,7 +27,7 @@ static int FormatChatBubbleText(WCHAR* text, int width, int tolerance)
         {
             if (length + 1 >= 256)
                 return rows;
-            memmove(text + cursor + 1, text + cursor, (length - cursor + 1) * sizeof(WCHAR));
+            memmove(text + cursor + 1, text + cursor, (length - cursor + 1) * sizeof(wchar_t));
             text[cursor] = L'\n';
             ++length;
             remaining -= width;
@@ -59,10 +59,10 @@ void CChatBubble::Add(uint16 player, const char* text, uint32 color, float drawD
     memset(entry, 0, sizeof(*entry));
     if (PlatUtf8Length(text) > 144)
         return;
-    WCHAR wide[320] = {0};
-    MultiByteToWideChar(CP_UTF8, 0, text, -1, wide, 319);
+    wchar_t wide[320] = {0};
+    PlatUtf8ToWide(text, wide, 319);
     entry->rows = FormatChatBubbleText(wide, 36, 12);
-    WideCharToMultiByte(CP_UTF8, 0, wide, -1, entry->text, sizeof(entry->text), nullptr, nullptr);
+    PlatWideToUtf8(wide, entry->text, sizeof(entry->text));
     entry->color = (color >> 8) | 0xff000000;
     entry->drawDistance = drawDistance;
     entry->lifespan = (uint32)lifespan;

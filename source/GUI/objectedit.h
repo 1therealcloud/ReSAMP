@@ -2,7 +2,7 @@
 
 // samp's CObjectSelection (SelectObject) and CObjectEdit (EditObject, EditAttachedObject)
 
-#include <windows.h>
+#include "../platform/wintypes.h"
 
 class CMatrix;
 class CGuiFont;

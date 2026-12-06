@@ -8,6 +8,7 @@
 #include "../Scripts/ScriptState.h"
 #include "../platform/platform.h"
 #include "DXUT/dxutgui.h"
+#include "DXUT/fontface.h"
 #include "clientconfig.h"
 #include "cmdprocs.h"
 #include "model_preview.h"
@@ -154,11 +155,11 @@ void GuiInitialise()
     s_initialised = true;
 
     // fonts samp installs next to the game for the death window and tag badges
-    AddFontResourceExA("gtaweap3.ttf", FR_PRIVATE, nullptr);
-    AddFontResourceExA("sampaux3.ttf", FR_PRIVATE, nullptr);
+    FontAddPrivateFile("gtaweap3.ttf");
+    FontAddPrivateFile("sampaux3.ttf");
 
     ClientConfigInitialise();
-    char chatLog[MAX_PATH];
+    char chatLog[PLAT_MAX_PATH];
     snprintf(chatLog, sizeof(chatLog), "%s\\chatlog.txt", ClientGetDataDirectory());
 
     s_fontScreenWidth = GuiScreenWidth();
@@ -234,8 +235,8 @@ void GuiShutdown()
     pCmdWindow = nullptr;
     pChatWindow = nullptr;
     pDefaultFont = nullptr;
-    RemoveFontResourceExA("gtaweap3.ttf", FR_PRIVATE, nullptr);
-    RemoveFontResourceExA("sampaux3.ttf", FR_PRIVATE, nullptr);
+    FontRemovePrivateFile("gtaweap3.ttf");
+    FontRemovePrivateFile("sampaux3.ttf");
     s_initialised = false;
 }
 

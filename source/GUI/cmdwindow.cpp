@@ -95,8 +95,8 @@ void CCmdWindow::Close()
 void CCmdWindow::AddRecall(const char* text)
 {
     for (int i = MAX_RECALLS - 2; i >= 0; --i)
-        strncpy_s(m_szRecallBuffer[i + 1], m_szRecallBuffer[i], _TRUNCATE);
-    strncpy_s(m_szRecallBuffer[0], text, _TRUNCATE);
+        PlatStrCopy(m_szRecallBuffer[i + 1], m_szRecallBuffer[i]);
+    PlatStrCopy(m_szRecallBuffer[0], text);
     if (m_nTotalRecall < MAX_RECALLS)
         ++m_nTotalRecall;
 }
@@ -106,7 +106,7 @@ void CCmdWindow::RecallUp()
     if (m_nCurrentRecall >= m_nTotalRecall - 1)
         return;
     if (m_nCurrentRecall == -1)
-        strncpy_s(m_szCurrentBuffer, m_pEditbox->GetText(), _TRUNCATE);
+        PlatStrCopy(m_szCurrentBuffer, m_pEditbox->GetText());
     ++m_nCurrentRecall;
     m_pEditbox->SetText(m_szRecallBuffer[m_nCurrentRecall], false);
 }
@@ -143,7 +143,7 @@ void CCmdWindow::AddCommand(const char* name, CMDPROC command)
     if (m_nCommandCount < MAX_CMDS && strlen(name) < MAX_CMD_STRLEN)
     {
         m_pCommandProc[m_nCommandCount] = command;
-        strncpy_s(m_szCommandName[m_nCommandCount], name, _TRUNCATE);
+        PlatStrCopy(m_szCommandName[m_nCommandCount], name);
         ++m_nCommandCount;
     }
 }
@@ -171,7 +171,7 @@ void CCmdWindow::ProcessInput()
 {
     if (!m_pEditbox)
         return;
-    strncpy_s(m_szInput, m_pEditbox->GetText(), _TRUNCATE);
+    PlatStrCopy(m_szInput, m_pEditbox->GetText());
     if (m_szInput[0])
     {
         AddRecall(m_szInput);
@@ -184,7 +184,7 @@ void CCmdWindow::ProcessInput()
         else
         {
             char full[MAX_CMD_INPUT_BYTES + 1];
-            strcpy_s(full, m_szInput);
+            PlatStrCopy(full, m_szInput);
             char* name = m_szInput + 1;
             char* space = name;
             while (*space && *space != ' ')

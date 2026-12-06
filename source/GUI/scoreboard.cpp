@@ -176,14 +176,14 @@ void CScoreBoard::UpdateList()
     for (int i = 0; i < count; i++)
     {
         ScoreboardRow* row = rows + i;
-        sprintf_s(text, "%u", row->id);
+        snprintf(text, sizeof(text), "%u", row->id);
         m_pList->AddItem(text, (void*)(INT_PTR)row->id, row->color);
         if (m_pList->GetItem(i) && row->name[0])
         {
             m_pList->SetSubItemText(i, 0, row->name);
-            sprintf_s(text, "%d", row->score);
+            snprintf(text, sizeof(text), "%d", row->score);
             m_pList->SetSubItemText(i, 1, text);
-            sprintf_s(text, "%u", row->ping);
+            snprintf(text, sizeof(text), "%u", row->ping);
             m_pList->SetSubItemText(i, 2, text);
         }
     }
@@ -230,7 +230,7 @@ void CScoreBoard::Draw()
         m_pDialog->OnRender(10.0f);
     }
     char counter[64];
-    sprintf_s(counter, "Players: %d", count);
+    snprintf(counter, sizeof(counter), "Players: %d", count);
     RECT host = {(LONG)(m_fX + 5.0f), (LONG)(m_fY + 5.0f), (LONG)(m_fX + m_fWidth), (LONG)(m_fHeaderHeight + m_fY)};
     pDefaultFont->DrawLittleText(pNetGame ? pNetGame->GetHostName() : "", host, DT_NOCLIP | DT_SINGLELINE, 0xffbebebe, true);
     FontSize size = pDefaultFont->GetLittleTextScreenSize("Players: 10000", 0);

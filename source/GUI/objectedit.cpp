@@ -276,9 +276,9 @@ void CObjectEdit::CreateFonts()
     if (m_pSmallFont)
         return;
     m_pSmallFont = new CGuiFont;
-    m_pSmallFont->Create(22, 0, 400, SYMBOL_CHARSET, DEFAULT_QUALITY, "SAMPAUX3");
+    m_pSmallFont->Create(22, 0, 400, FONT_CHARSET_SYMBOL, FONT_QUALITY_DEFAULT, "SAMPAUX3");
     m_pLargeFont = new CGuiFont;
-    m_pLargeFont->Create(28, 0, 400, SYMBOL_CHARSET, DEFAULT_QUALITY, "SAMPAUX3");
+    m_pLargeFont->Create(28, 0, 400, FONT_CHARSET_SYMBOL, FONT_QUALITY_DEFAULT, "SAMPAUX3");
     RECT measured = {0, 0, 0, 0};
     m_pLargeFont->DrawTextA(false, "C", -1, &measured, DT_CALCRECT | DT_NOCLIP | DT_VCENTER | DT_CENTER, 0xff000000);
     m_nButtonW = measured.right - measured.left;

@@ -1,7 +1,5 @@
 #pragma once
 
-#include <windows.h>
-
 // client-side /commands handled without the server
 
 void cmdQuit(char* params);

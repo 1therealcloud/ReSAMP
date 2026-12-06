@@ -2,8 +2,6 @@
 // there. The values are winuser.h's
 #pragma once
 
-#pragma todo("the gui's window messages (WM_*) and their parameters off windows")
-
 #define VK_LBUTTON 0x01
 #define VK_RBUTTON 0x02
 #define VK_MBUTTON 0x04

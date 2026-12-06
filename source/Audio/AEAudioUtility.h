@@ -6,8 +6,8 @@
 
 class CVehicle;
 
-// AEAudioUtility.cpp's timer state; LARGE_INTEGER by its tag, so the header needs no <windows.h>
-extern union _LARGE_INTEGER Frequency;
+// AEAudioUtility.cpp's timer state: the performance counter's frequency (the original's LARGE_INTEGER)
+extern uint64 Frequency;
 extern uint64 StartTimeInMilliseconds;
 
 class CAEAudioUtility

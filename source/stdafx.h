@@ -10,6 +10,12 @@
 #define todo(msg) message(FILE_LINE "TODO: " msg)
 #define fixme(msg) message(FILE_LINE "FIXME: " msg)
 
+// gcc and clang don't expand an unknown pragma, so they skip these: quietly (gcc before 13 also needs
+// -Wno-unknown-pragmas, its preprocessor ignores this)
+#if defined(__GNUC__)
+#pragma GCC diagnostic ignored "-Wunknown-pragmas"
+#endif
+
 #include <rw.h>
 #include "RwStuff/RwHelpers.h"
 

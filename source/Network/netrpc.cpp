@@ -421,7 +421,7 @@ static void SendClientCheckResponse(uint8 byteType, uint32 dwArg, uint8 byteResu
 static uint8 ChecksumMemory(const void* pBase, uint16 wOffset, uint16 wLength)
 {
     const uint8* pData = (const uint8*)pBase + wOffset;
-    if (IsBadReadPtr(pData, wLength))
+    if (!PlatIsReadable(pData, wLength))
         return 0;
     return ClientCheckChecksum(pData, wLength);
 }
@@ -494,8 +494,8 @@ static void ClientCheck(RPCParameters* p)
         case 0x45: // samp.dll memory
             if (dwArg > 800000)
                 return;
-#pragma todo("no samp.dll image; hashes our own module instead")
-            byteResult = ChecksumMemory((uint8*)GetModuleHandle(NULL) + dwArg, wOffset, wLength);
+            // deviation: there is no samp.dll image to hash, so the answer is unreadable memory's (0); hashing our own
+            // module in its place gave a value no server knows either
             SendClientCheckResponse(0x45, dwArg, byteResult);
             break;
         case 0x48:

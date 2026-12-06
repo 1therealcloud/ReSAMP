@@ -34,7 +34,7 @@ void CGridRef::Init()
 
         sscanf(pLine, "%c%d %s", &NewGridX, &NewGridY, name);
 
-        strcpy(GridRefList[NewGridX - 'A'].grid[NewGridY - 1].Name, strlwr(name));
+        strcpy(GridRefList[NewGridX - 'A'].grid[NewGridY - 1].Name, PlatStrLower(name));
     }
 
     CFileMgr::CloseFile(fid);

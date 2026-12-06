@@ -1837,8 +1837,8 @@ uint16 FindAnimation(const char* szLibrary, const char* szName)
     if (!szLibrary || !szName || strlen(szLibrary) + strlen(szName) > 36)
         return 0xffff;
     char szCombined[40];
-    _snprintf_s(szCombined, sizeof(szCombined), _TRUNCATE, "%s:%s", szLibrary, szName);
-    _strupr_s(szCombined);
+    snprintf(szCombined, sizeof(szCombined), "%s:%s", szLibrary, szName);
+    PlatStrUpper(szCombined);
     for (int i = 0; i < NUM_SAMP_ANIMATIONS; i++)
         if (!strcmp(szCombined, s_szAnimationNames[i]))
             return (uint16)(i + 1);
@@ -1942,7 +1942,7 @@ void CPed::ApplyPackedAnimation(uint32 dwPacked)
     if (nLibLen >= sizeof(szLibrary) || strlen(szSep + 1) >= sizeof(szName))
         return;
     memcpy(szLibrary, szCombined, nLibLen);
-    strcpy_s(szName, szSep + 1);
+    PlatStrCopy(szName, szSep + 1);
 
     float fDelta = (float)((dwPacked >> 16) & 0xff);
     uint32 dwFlags = dwPacked >> 24;

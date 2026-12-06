@@ -11,6 +11,6 @@ void DisplayGameText(const char* szText, int iTime, int iStyle)
     // AddBigMessage keeps the pointer
     static char s_szText[7][513];
     CMessages::ClearMessages(false);
-    strncpy_s(s_szText[iStyle], szText, _TRUNCATE);
+    PlatStrCopy(s_szText[iStyle], szText);
     CMessages::AddBigMessage(s_szText[iStyle], iTime, (uint16)iStyle);
 }

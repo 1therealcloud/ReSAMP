@@ -1,6 +1,6 @@
 #pragma once
 
-#include <windows.h>
+#include "../platform/wintypes.h"
 
 
 enum
@@ -10,7 +10,7 @@ enum
     OBJECT_MATERIAL_TEXT_ALIGN_RIGHT = 2
 };
 
-// SetObjectMaterialText: text rasterised with gdi into an rw texture the object pool binds to the material
+// SetObjectMaterialText: text rasterised with freetype into an rw texture the object pool binds to the material
 class CObjectMaterialText
 {
 public:

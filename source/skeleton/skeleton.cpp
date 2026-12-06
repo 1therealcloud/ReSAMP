@@ -5,6 +5,8 @@
 #include "../RwStuff/MemoryMgr.h"
 #include "../RwStuff/setup.h"
 #include "platform.h"
+#include "../platform/platform.h"
+#include "../Archive/ArchiveFiles.h"
 
 #include <ctype.h>
 #include <math.h>
@@ -557,6 +559,13 @@ RsEventStatus RsEventHandler(RsEvent event, void* param)
     return result;
 }
 
+// renderware's fopen
+static void* RwFileOpen(const char* path, const char* mode)
+{
+    // sa-mp: samp.saa's file first (vehicle.txd, loadscs.txd), as its hooked CreateFileA served rw's fopen
+    return ArchiveFOpen(path, mode);
+}
+
 rw::bool32 RsRwInitialize(void* displayID)
 {
     rw::EngineOpenParams openParams;
@@ -590,6 +599,9 @@ rw::bool32 RsRwInitialize(void* displayID)
         rw::Engine::term();
         return FALSE;
     }
+
+    // renderware's files open by the game's paths: looked up off windows (PlatFOpen), fopen's on windows
+    rw::engine->filefuncs.rwfopen = RwFileOpen;
 
     if (RsEventHandler(rsSELECTDEVICE, displayID) == rsEVENTERROR)
     {
@@ -636,7 +648,7 @@ rw::bool32 RsLoadPresetViews()
     // deviation: stdio in place of renderware's file functions
     {
         path = RsPathnameCreate(ViewsFileName);
-        fp = fopen(path, "r");
+        fp = PlatFOpen(path, "r");
         RsPathnameDestroy(path);
 
         if (fp)
@@ -711,7 +723,7 @@ rw::bool32 RsSavePresetView(rw::Camera* camera)
     // deviation: stdio in place of renderware's file functions
     {
         path = RsPathnameCreate(ViewsFileName);
-        fp = fopen(path, "a");
+        fp = PlatFOpen(path, "a");
         RsPathnameDestroy(path);
 
         if (fp)

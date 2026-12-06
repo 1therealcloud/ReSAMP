@@ -95,10 +95,10 @@ static RakClientInterface* Rak()
     return pNetGame->GetRakClient();
 }
 
-// health and armour bytes: truncated through __int64, low byte kept (no clamp)
+// health and armour bytes: truncated through int64, low byte kept (no clamp)
 static uint8 PackFloat(float f)
 {
-    return (uint8)(uint32)(__int64)f;
+    return (uint8)(uint32)(int64)f;
 }
 
 // sa-mp's CPed::GetAim: conversation yes, no and group back keys
@@ -681,10 +681,10 @@ void CLocalPlayer::SendAimSyncData()
     aimSync.vecAimPos = cam.Source;
     // sa-mp sends the ped's look pitch, which the remote's aiming reads back
     aimSync.fAimZ = pPed->GetPlayerData() ? pPed->GetPlayerData()->m_fLookPitch : 0.0f;
-    // (fov - 35) / 35 and (aspect - 1), scaled and truncated through __int64
-    uint32 dwZoom = (uint32)(__int64)((double)((cam.FOV - 35.0f) / 35.0f) * 63.0);
+    // (fov - 35) / 35 and (aspect - 1), scaled and truncated through int64
+    uint32 dwZoom = (uint32)(int64)((double)((cam.FOV - 35.0f) / 35.0f) * 63.0);
     aimSync.SetCamExtZoom((uint8)(dwZoom & 0x3F));
-    aimSync.aspect_ratio = (uint8)(uint32)(__int64)((double)(CDraw::GetAspectRatio() - 1.0f) * 255.0);
+    aimSync.aspect_ratio = (uint8)(uint32)(int64)((double)(CDraw::GetAspectRatio() - 1.0f) * 255.0);
 
     // reloading 3, otherwise the ammo in the clip capped at 2
     CWeapon* pWeapon = pPed->GetWeapon();

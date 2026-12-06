@@ -32,6 +32,7 @@ static rw::V3d g_previewAxes[3] = {{1, 0, 0}, {0, 1, 0}, {0, 0, 1}};
 
 // the game player slot samp creates the preview ped in
 #define PREVIEW_PED_SLOT 208
+#pragma todo("previews render at 256 with no anti-aliasing, so they are jagged when stretched: render at 4x and halve down, clamp the texture's addressing")
 #define PREVIEW_SIZE 256
 
 static float GetModelCollisionRadius(int model)

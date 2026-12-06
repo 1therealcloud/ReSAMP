@@ -1,5 +1,4 @@
 #include "AEAudioUtility.h"
-#include <windows.h>
 
 #include "../Core/General.h"
 #include "../Core/Physical.h"
@@ -7,6 +6,7 @@
 #include "../Core/player.h"
 #include "../Maths/Maths.h"
 #include "../Peds/PlayerPed.h"
+#include "../platform/platform.h"
 #include "PC/SoundBanks.h"
 // the original's file works out Camera.h and handlingMgr.h's constants at startup (84c2b0-84c350, #383)
 #include "../Vehicles/handlingMgr.h"
@@ -35,7 +35,7 @@ float CAEAudioUtility::m_sfLogLookup[50][2];
 // precompiled header lays out the last defined first
 // its use in CAEAudioUtility::GetCurrentTimeInMilliseconds
 uint64 StartTimeInMilliseconds;
-LARGE_INTEGER Frequency;
+uint64 Frequency;
 
 int32 CAEAudioUtility::GetRandomNumberInRange(int32 Min, int32 Max)
 {
@@ -135,11 +135,9 @@ float CAEAudioUtility::AudioLog10(float fRatio)
 
 uint64 CAEAudioUtility::GetCurrentTimeInMilliseconds()
 {
-    LARGE_INTEGER Counter;
+    uint64 Counter = PlatGetPerformanceCounter();
 
-    QueryPerformanceCounter(&Counter);
-
-    return (uint64)((float)Counter.QuadPart / (float)Frequency.QuadPart * 1000.0f - StartTimeInMilliseconds);
+    return (uint64)((float)Counter / (float)Frequency * 1000.0f - StartTimeInMilliseconds);
 }
 
 int32 CAEAudioUtility::ConvertFromBytesToMS(uint32 NumBytes, uint32 SamplesPerSecond, uint16 NumChannels)

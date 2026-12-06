@@ -26,7 +26,9 @@
 #include <string.h>
 
 // Android's strncasecmp, as the CRT's old name (General.h has strcasecmp)
+#if defined(_MSC_VER)
 #define strncasecmp strnicmp
+#endif
 
 // Android's order but for m_onlyBB, which the original has after ms_pColPool (965564)
 bool CColStore::m_onlyBB;

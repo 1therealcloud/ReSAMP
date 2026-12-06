@@ -6,13 +6,13 @@
 #include "../Renderer/sprite2d.h"
 #include "../RwStuff/TxdStore.h"
 #include "../Text/messages.h"
+#include "../platform/platform.h"
 #include "../skeleton/skeleton.h"
 #include "model_preview.h"
 
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <sys/stat.h>
 
 rw::Texture* g_textDrawTextures[MAX_TEXT_DRAW_TEXTURES];
 uint32 g_textDrawTextureUsed[MAX_TEXT_DRAW_TEXTURES];
@@ -33,17 +33,16 @@ static CRGBA TextDrawColor(uint32 color)
 
 static bool GameFileExists(const char* path)
 {
-    struct _stat state;
-    return _stat(path, &state) == 0;
+    return PlatPathExists(path);
 }
 
 static bool GameLoadTextureDictionary(const char* name, const char* filename, uint8 fromSamp)
 {
     char directory[65], path[129];
     if (fromSamp)
-        strncpy_s(directory, "SAMP\\", _TRUNCATE);
+        PlatStrCopy(directory, "SAMP\\");
     else
-        strncpy_s(directory, "models\\txd", _TRUNCATE);
+        PlatStrCopy(directory, "models\\txd");
     int index = CTxdStore::FindTxdSlot(name);
     if (index != -1)
         return TRUE;
@@ -183,7 +182,7 @@ void CTextDraw::SetText(const char* text)
     memset(state, 0, 800);
     if (strlen(text) >= 800)
         return;
-    strncpy_s(state, 801, text, 800);
+    PlatStrCopyN(state, 801, text, 800);
     state[800] = 0;
     data.hasKeyCodes = 0;
     char* p = state;
@@ -237,28 +236,28 @@ void CTextDraw::LoadTexture()
     if (colon - text >= (int)sizeof(dictionary))
         return;
     memcpy(dictionary, text, colon - text);
-    strncpy_s(texture, colon + 1, _TRUNCATE);
+    PlatStrCopy(texture, colon + 1);
     if (data.format.textureSlot == -1)
         return;
 #pragma todo("custom models: mdl<id> dictionaries resolve to the custom object's txd hash")
     if (!memcmp(dictionary, "hud", 4))
-        strncpy_s(selected, "hud", _TRUNCATE);
+        PlatStrCopy(selected, "hud");
     else if (!memcmp(dictionary, "samaps", 7))
     {
-        strncpy_s(selected, "samaps", _TRUNCATE);
+        PlatStrCopy(selected, "samaps");
         if (!GameLoadTextureDictionary(selected, "samaps", 1))
             return;
     }
     else if (!memcmp(dictionary, "vehicleprev", 12))
     {
-        strncpy_s(selected, "vehicleprev", _TRUNCATE);
+        PlatStrCopy(selected, "vehicleprev");
         if (!GameLoadTextureDictionary(selected, "vehicles128", 1))
             return;
     }
     else
     {
         // samp checks mdl<id> custom object dictionaries ahead of this
-        strncpy_s(selected, dictionary, 10);
+        PlatStrCopyN(selected, dictionary, 10);
         if (!GameLoadTextureDictionary(selected, dictionary, 0))
             return;
     }
@@ -295,12 +294,12 @@ void CTextDraw::DrawTexture()
     const uint32 color = highlighted ? data.hoverColor : data.format.letterColor;
     GameDrawTextDrawTexture(g_textDrawTextures[data.format.textureSlot], CRect(left, top, right, bottom), color);
     RECT& selection = data.selectableRect;
-    const LONG selectionLeft = (LONG)(__int64)left;
+    const LONG selectionLeft = (LONG)(int64)left;
     selection.left = selectionLeft;
-    selection.right = (LONG)(__int64)((double)scaleX * data.format.lineWidth + selectionLeft);
-    const LONG selectionTop = (LONG)(__int64)top;
+    selection.right = (LONG)(int64)((double)scaleX * data.format.lineWidth + selectionLeft);
+    const LONG selectionTop = (LONG)(int64)top;
     selection.top = selectionTop;
-    selection.bottom = (LONG)(__int64)((double)scaleY * data.format.lineHeight + selectionTop);
+    selection.bottom = (LONG)(int64)((double)scaleY * data.format.lineHeight + selectionTop);
     data.hasSelectableRect = 1;
 }
 
@@ -310,7 +309,7 @@ void CTextDraw::DrawText()
     if (!text[0])
         return;
     char* buffer = data.processedText;
-    strcpy_s(buffer, sizeof(data.processedText), text);
+    PlatStrCopy(buffer, sizeof(data.processedText), text);
     const float screenW = (float)RsGlobal.screenWidth, screenH = (float)RsGlobal.screenHeight;
     const float hudX = gfHudScaleX, hudY = gfHudScaleY;
     const float scaleY = (float)((double)screenH * data.format.letterHeight * hudY * g_textDrawHalf);
@@ -343,23 +342,23 @@ void CTextDraw::DrawText()
     RECT& selection = data.selectableRect;
     if (data.format.alignRight)
     {
-        selection.left = (LONG)(__int64)(posX - ((double)wrapX - posX));
-        selection.right = (LONG)(__int64)posX;
+        selection.left = (LONG)(int64)(posX - ((double)wrapX - posX));
+        selection.right = (LONG)(int64)posX;
     }
     else if (data.format.centered)
     {
-        const LONG left = (LONG)(__int64)(posX - (double)wrapY * g_textDrawHalf);
+        const LONG left = (LONG)(int64)(posX - (double)wrapY * g_textDrawHalf);
         selection.left = left;
-        selection.right = (LONG)((uint32)left + (uint32)(__int64)wrapY);
+        selection.right = (LONG)((uint32)left + (uint32)(int64)wrapY);
     }
     else
     {
-        selection.left = (LONG)(__int64)posX;
-        selection.right = (LONG)(__int64)(((double)wrapX - posX) + posX);
+        selection.left = (LONG)(int64)posX;
+        selection.right = (LONG)(int64)(((double)wrapX - posX) + posX);
     }
-    selection.top = (LONG)(__int64)posY;
+    selection.top = (LONG)(int64)posY;
     const float height = !data.format.alignRight && data.format.centered ? wrapX : wrapY;
-    selection.bottom = (LONG)(__int64)((double)posY + height);
+    selection.bottom = (LONG)(int64)((double)posY + height);
     data.hasSelectableRect = 1;
 }
 

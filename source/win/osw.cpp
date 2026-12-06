@@ -1,4 +1,5 @@
-#include <windows.h>
+// windows' types and messages, which the gui takes (windows.h itself on windows, which the device dialog needs)
+#include "../platform/wintypes.h"
 
 #include <math.h>
 #include <stdio.h>
@@ -29,6 +30,7 @@
 #include "../GUI/gui.h"
 #include "../GUI/screenshot.h"
 #include "../Network/netgame.h"
+#include "../Archive/ArchiveFiles.h"
 #include "../Peds/Ped.h"
 #include "../Renderer/PostEffects.h"
 #include "../RwStuff/MemoryMgr.h"
@@ -67,10 +69,10 @@ float padX2;
 psGlobalType PsGlobal;
 #if defined(GTA_PORT)
 // MEMORYSTATUS's fields are SIZE_T, which a 64-bit build has 64 bits wide (#4471)
-SIZE_T dwAvailVirtualMemory;
-SIZE_T dwTotalVirtualMemory;
-SIZE_T dwAvailPhysMemory;
-SIZE_T dwTotalPhysMemory;
+size_t dwAvailVirtualMemory;
+size_t dwTotalVirtualMemory;
+size_t dwAvailPhysMemory;
+size_t dwTotalPhysMemory;
 #else
 uint32 dwAvailVirtualMemory;
 uint32 dwTotalVirtualMemory;
@@ -132,81 +134,25 @@ void CJoySticks::ClearJoyInfo(int JoyNumber)
     JoyStickNum[JoyNumber].bZRotPresent = false;
 }
 
-HKEY OpenSettingsRegistryKey() // real name unknown: named from what it does (PC only) (was sub_744DF0)
-{
-    HKEY game = NULL;
-    HKEY software = NULL;
-    HKEY company = NULL;
-    DWORD disposition;
-
-    if (RegOpenKeyExA(HKEY_CURRENT_USER, "SOFTWARE", 0, KEY_READ | KEY_WRITE, &software) == ERROR_SUCCESS &&
-        RegCreateKeyExA(software, "Rockstar North Ltd", 0, NULL, 0, KEY_READ | KEY_WRITE, NULL, &company, &disposition) == ERROR_SUCCESS)
-    {
-        RegCreateKeyExA(company, "GTA:San Andreas", 0, NULL, 0, KEY_READ | KEY_WRITE, NULL, &game, &disposition);
-    }
-
-    if (software)
-    {
-        RegCloseKey(software);
-    }
-
-    if (company)
-    {
-        RegCloseKey(company);
-    }
-
-    return game;
-}
+// OpenSettingsRegistryKey (744df0) and these functions' bodies are the platform layer's settings: the registry on
+// windows, an ini file elsewhere
 
 // real name unknown: named from what it does (PC only) (was sub_744EA0)
-LONG ReadRegistryValue(const char* name, void* data, DWORD* type, DWORD size)
+int32 ReadRegistryValue(const char* name, void* data, uint32* type, uint32 size)
 {
-    HKEY key = OpenSettingsRegistryKey();
-
-    if (key)
-    {
-        LONG result = RegQueryValueExA(key, name, NULL, type, (LPBYTE)data, &size);
-
-        RegCloseKey(key);
-
-        return result;
-    }
-
-    return -1;
+    return PlatReadSetting(name, data, type, size);
 }
 
 // real name unknown: named from what it does (PC only) (was sub_744EE0)
-LONG WriteRegistryString(const char* name, const char* value)
+int32 WriteRegistryString(const char* name, const char* value)
 {
-    HKEY key = OpenSettingsRegistryKey();
-
-    if (key)
-    {
-        LONG result = RegSetValueExA(key, name, 0, REG_SZ, (const uint8*)value, (uint32)strlen(value) + 1);
-
-        RegCloseKey(key);
-
-        return result;
-    }
-
-    return -1;
+    return PlatWriteSettingString(name, value);
 }
 
 // real name unknown: named from what it does (PC only) (was sub_744F30)
-LONG WriteRegistryDword(const char* name, uint32 value)
+int32 WriteRegistryDword(const char* name, uint32 value)
 {
-    HKEY key = OpenSettingsRegistryKey();
-
-    if (key)
-    {
-        LONG result = RegSetValueExA(key, name, 0, REG_DWORD, (const uint8*)&value, sizeof(value));
-
-        RegCloseKey(key);
-
-        return result;
-    }
-
-    return -1;
+    return PlatWriteSettingDword(name, value);
 }
 
 char* InitUserDirectories()
@@ -215,13 +161,20 @@ char* InitUserDirectories()
     static char gUserTracksDir[256]; // real name unknown: named from its use here (was unk_c92168)
     static char gGalleryDir[256];    // real name unknown: named from its use here (was unk_c92268)
     static char gUserFilesDir[256];  // real name unknown: named from its use here (was unk_c92368)
-    // deviation: the documents folder from sdl, the original read the shell folders' registry key
-    if (PlatGetDocumentsDirectory(gUserFilesDir, sizeof(gUserFilesDir) - 32))
+    // deviation: the documents folder from sdl, the original read the shell folders' registry key; off windows the
+    // user's data folder (~/.local/share)
+    if (PlatGetUserDataDirectory(gUserFilesDir, sizeof(gUserFilesDir) - 32))
     {
+        char settingsFile[sizeof(gUserFilesDir) + 16];
+
         strcat(gUserFilesDir, PLAT_PATH_SEPARATOR_STRING "GTA San Andreas User Files");
 
         if (!PlatPathExists(gUserFilesDir))
             PlatCreateDirectory(gUserFilesDir);
+
+        // off windows the registry's settings are kept here
+        snprintf(settingsFile, sizeof(settingsFile), "%s" PLAT_PATH_SEPARATOR_STRING "settings.ini", gUserFilesDir);
+        PlatSetSettingsFile(settingsFile);
 
         strcpy(gGalleryDir, gUserFilesDir);
         strcat(gGalleryDir, PLAT_PATH_SEPARATOR_STRING "Gallery");
@@ -454,7 +407,7 @@ rw::bool32 psNativeTextureSupport()
 
 // deviation: sdl makes the window (hidden until librw has its context, as the original's had no WS_VISIBLE), and librw
 // gets it through EngineOpenParams
-HWND InitInstance(HANDLE instance)
+void* InitInstance(void* instance)
 {
     // the d3d9 device's d24s8 depth and stencil, sdl's default has no stencil and may be 16-bit depth
     SDL_GL_SetAttribute(SDL_GL_DEPTH_SIZE, 24);
@@ -468,7 +421,8 @@ HWND InitInstance(HANDLE instance)
     // WM_GETMINMAXINFO's minimum
     SDL_SetWindowMinimumSize(s_window, 320, 240);
 
-    return (HWND)SDL_GetPointerProperty(SDL_GetWindowProperties(s_window), SDL_PROP_WINDOW_WIN32_HWND_POINTER, NULL);
+    // the win32 handle on windows, which the gui takes
+    return PlatGetNativeWindow(s_window);
 }
 
 // deviation: the original probes ddraw, d3d8, dpnhpast and d3d9; gl3 needs none of them, so this reports dx9 as the
@@ -500,6 +454,8 @@ rw::bool32 psAlwaysOnTop(rw::bool32 alwaysOnTop)
 // #2978, now a note: PC-only code with no row anywhere, constant-first is a plain spelling the game's authors use,
 // and every other plain spelling measured differs, so it's taken as PC's own source. The same file's five plain
 // tests of this flag (fm9) are in other statements, so they don't decide this one.
+#if defined(_WIN32)
+// the device dialog's list of modes (win32 only, as the dialog)
 static void Resolutions(HWND wnd)
 {
     int32 numModes = rw::Engine::getNumVideoModes();
@@ -528,6 +484,7 @@ static void Resolutions(HWND wnd)
         }
     }
 }
+#endif
 
 int32 j__RwEngineGetNumVideoModes()
 {
@@ -774,11 +731,7 @@ static bool IsRectOnDisplay(const SDL_Rect* rect)
 
 static bool IsUnderDebugger()
 {
-#if defined(_WIN32)
-    return IsDebuggerPresent() != FALSE;
-#else
-    return false;
-#endif
+    return PlatIsDebuggerPresent();
 }
 
 // the windowed client rect to use: the saved one if it's still on a display, else centred with the given client size
@@ -869,7 +822,10 @@ void ToggleWindowedMode()
     {
         int32 windowedMode = FindWindowedMode();
         if (windowedMode < 0)
+        {
+            s_toggling = FALSE;
             return;
+        }
 
         s_fullscreenMode = GcurSelVM;
         rw::Engine::getVideoModeInfo(&vm, s_fullscreenMode);
@@ -885,10 +841,8 @@ void ToggleWindowedMode()
         // rw may have styled the window itself: ours wins
         SDL_SetWindowBordered(s_window, true);
         SDL_SetWindowResizable(s_window, true);
-#if defined(_WIN32)
         // d3d9's exclusive mode left the window topmost, which sdl doesn't know about
-        SetWindowPos((HWND)PSGLOBAL(m_field0), HWND_NOTOPMOST, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
-#endif
+        PlatClearWindowTopmost(s_window);
         SDL_SetWindowPosition(s_window, rect.x, rect.y);
         SDL_SetWindowSize(s_window, rect.w, rect.h);
         SDL_ShowWindow(s_window);
@@ -944,6 +898,7 @@ void ToggleWindowedMode()
 
 // real name unknown: named from its use: DialogFunc's WM_INITDIALOG (was sub_745cc0)
 #if defined(NONMATCHING)
+// windows only, as the device dialog: the renderer's list, the restart and the note are win32's
 // The non-matching builds' renderer choice (#4685, #4686): a third list in the device selection dialog (gta_sa.rc's
 // NONMATCHING resource 104, control 1003), saved as the registry's "Renderer" beside the adapter's "Adapter". Windows
 // offers D3D9, OpenGL and Vulkan. The clang-built exe links RWMBR's renderer beside RenderWare's D3D9 driver
@@ -1006,9 +961,9 @@ static char rendererNote[256];
 // the registry's string, or "" (its buffer holds size - 1 characters)
 static void ReadRegistryString(const char* name, char* value, uint32 size)
 {
-    DWORD type;
+    uint32 type;
 
-    if (ReadRegistryValue(name, value, &type, size - 1) != ERROR_SUCCESS || type != REG_SZ)
+    if (ReadRegistryValue(name, value, &type, size - 1) != 0 || type != PLAT_SETTING_STRING)
         value[0] = '\0';
     value[size - 1] = '\0';
 }
@@ -1218,6 +1173,8 @@ static void RendererChanged(HWND hWndRenderer)
 }
 #endif
 
+// the device selection dialog (gta_sa.rc's 104), win32's
+#if defined(_WIN32)
 static void DialogInitDialog(HWND hDlg, UINT message, WPARAM wParam, LPARAM lParam)
 {
     HWND hWndDevice = GetDlgItem(hDlg, 1000);
@@ -1366,6 +1323,19 @@ INT_PTR CALLBACK DialogFunc(HWND hDlg, UINT message, WPARAM wParam, LPARAM lPara
 
     return FALSE;
 }
+#endif
+
+// the device dialog, false if it was cancelled
+static rw::bool32 ShowDeviceDialog(void* instance, void* window)
+{
+#if defined(_WIN32)
+    return DialogBoxParamA((HINSTANCE)instance, MAKEINTRESOURCE(104), (HWND)window, DialogFunc, 0) != 0;
+#else
+    // deviation: no dialog off windows, the current display in the saved mode
+    GcurSelVM = FindFullscreenMode(FrontEndMenuManager.m_PrefsResolutionDisp);
+    return GcurSelVM >= 0;
+#endif
+}
 
 bool IsForeground()
 {
@@ -1387,13 +1357,13 @@ rw::bool32 psSelectDevice()
 {
     rw::VideoMode vm;
     int32 subSysNum;
-    HWND hWnd;
-    HINSTANCE hInstance;
+    void* hWnd;
+    void* hInstance;
 
     if (!multiMonitor)
     {
-        hWnd = (HWND)PSGLOBAL(m_field0);
-        hInstance = (HINSTANCE)PSGLOBAL(m_field4);
+        hWnd = PSGLOBAL(m_field0);
+        hInstance = PSGLOBAL(m_field4);
 
         monitorCount = rw::Engine::getNumSubSystems();
         if (!monitorCount)
@@ -1407,14 +1377,10 @@ rw::bool32 psSelectDevice()
 
         uiAdapter = rw::Engine::getCurrentSubSystem();
 
-        __asm
-        {
-            mov edx, dword ptr dwTimeStampHigh
-            mov eax, dword ptr dwTimeStampLow
-            rdtsc
-            mov dword ptr dwTimeStampHigh, edx
-            mov dword ptr dwTimeStampLow, eax
-        }
+        // rdtsc
+        uint64_t timeStamp = PlatReadTimeStampCounter();
+        dwTimeStampHigh = (uint32)(timeStamp >> 32);
+        dwTimeStampLow = (uint32)timeStamp;
     }
 
 #if defined(NONMATCHING)
@@ -1424,10 +1390,10 @@ rw::bool32 psSelectDevice()
     if (!multiMonitor)
     {
         uint32 adapter;
-        DWORD type;
+        uint32 type;
 
         selectedRenderer = activeRenderer; // the one WinMain selected (SelectSavedRenderer)
-        if (ReadRegistryValue("Adapter", &adapter, &type, sizeof(adapter)) == ERROR_SUCCESS && type == REG_DWORD && (int32)adapter < monitorCount &&
+        if (ReadRegistryValue("Adapter", &adapter, &type, sizeof(adapter)) == 0 && type == PLAT_SETTING_DWORD && (int32)adapter < monitorCount &&
             (int32)adapter != uiAdapter && rw::Engine::setSubSystem(adapter))
         {
             uiAdapter = adapter;
@@ -1445,7 +1411,7 @@ rw::bool32 psSelectDevice()
 
         if (restartedMode >= 0)
             GcurSelVM = restartedMode; // chosen in the dialog before the restart
-        else if (!multiMonitor && !DialogBoxParamA(hInstance, MAKEINTRESOURCE(104), hWnd, DialogFunc, 0))
+        else if (!multiMonitor && !ShowDeviceDialog(hInstance, hWnd))
             return FALSE;
 
         if (selectedRenderer != activeRenderer)
@@ -1476,7 +1442,7 @@ rw::bool32 psSelectDevice()
     {
         bMultipleMonitors = TRUE;
 
-        if (!multiMonitor && !DialogBoxParamA(hInstance, MAKEINTRESOURCE(104), hWnd, DialogFunc, 0))
+        if (!multiMonitor && !ShowDeviceDialog(hInstance, hWnd))
             return FALSE;
 
         if (!rw::Engine::setSubSystem(uiAdapter))
@@ -1579,7 +1545,7 @@ rw::bool32 psSelectDevice()
     return TRUE;
 }
 
-static char** CommandLineToArgv(char* cmdLine, int* argCount)
+static char** CommandLineToArgv(const char* cmdLine, int* argCount)
 {
     int numArgs = 0;
     int len = (int)strlen(cmdLine);
@@ -1657,12 +1623,15 @@ static char** CommandLineToArgv(char* cmdLine, int* argCount)
 
 void InitialiseLanguage()
 {
-    int systemLanguage = PRIMARYLANGID(GetSystemDefaultLCID());
-    int userLanguage = PRIMARYLANGID(GetUserDefaultLCID());
-    int layoutLanguage = PRIMARYLANGID(GetKeyboardLayout(0));
-    int systemSubLanguage = SUBLANGID(GetSystemDefaultLCID());
-    int userSubLanguage = SUBLANGID(GetUserDefaultLCID());
-    int layoutSubLanguage = SUBLANGID(GetKeyboardLayout(0));
+    uint16_t systemId, userId, layoutId;
+    // GetSystemDefaultLCID's, GetUserDefaultLCID's and GetKeyboardLayout's
+    PlatGetLanguageIds(&systemId, &userId, &layoutId);
+    int systemLanguage = PRIMARYLANGID(systemId);
+    int userLanguage = PRIMARYLANGID(userId);
+    int layoutLanguage = PRIMARYLANGID(layoutId);
+    int systemSubLanguage = SUBLANGID(systemId);
+    int userSubLanguage = SUBLANGID(userId);
+    int layoutSubLanguage = SUBLANGID(layoutId);
     int language;
 
     if (userLanguage == LANG_GERMAN)
@@ -1743,15 +1712,8 @@ rw::bool32 isAlreadyRunning()
     if (PlatAcquireSingleInstance(AppClassName))
         return FALSE;
 
-#if defined(_WIN32)
     // the other copy's window to the front (sdl's window class is registered under AppClassName)
-    HWND window = FindWindowA(AppClassName, "GTA:SA:MP");
-
-    if (window)
-    {
-        SetForegroundWindow(window);
-    }
-#endif
+    PlatActivateOtherInstance(AppClassName, "GTA:SA:MP");
 
     return TRUE;
 }
@@ -2080,36 +2042,15 @@ char* getDvdGamePath()
 {
     char root[5];
     char* result = NULL;
-    uint32 size;
-    char volume[256];
-    int length = 0;
 
-    SetErrorMode(SEM_FAILCRITICALERRORS);
+    PlatSuppressCriticalErrorBoxes(true);
 
-    uint32 needed = GetLogicalDriveStringsA(0, NULL);
-    char* drives = new char[needed];
-
-    size = GetLogicalDriveStringsA(needed, drives);
-
-    for (uint32 i = 0; i < size; i++)
+    // the drive whose disc is the game's
+    if (PlatFindCdromVolume("GTA_SAN_ANDREAS", root, sizeof(root)))
     {
-        root[length] = drives[i];
-        length++;
-
-        if (drives[i] == '\0')
-        {
-            if (GetDriveTypeA(root) == DRIVE_CDROM && GetVolumeInformationA(root, volume, 255, NULL, NULL, NULL, NULL, 0) && strcmp(volume, "GTA_SAN_ANDREAS") == 0)
-            {
-                result = new char[lstrlenA(root) + 33];
-                lstrcpyA(result, root);
-                break;
-            }
-
-            length = 0;
-        }
+        result = new char[strlen(root) + 33];
+        strcpy(result, root);
     }
-
-    delete[] drives;
 
     return result;
 }
@@ -2124,9 +2065,8 @@ CJoySticks::CJoySticks()
 
 rw::bool32 psInitialize()
 {
-    uint32 features;
-    OSVERSIONINFOA version;
-    MEMORYSTATUS memory;
+    uint32 platformId, majorVersion, minorVersion;
+    PlatMemoryStatus memory;
 
     PsGlobal.lastMousePos.y = 0.0f;
     PsGlobal.lastMousePos.x = 0.0f;
@@ -2141,7 +2081,7 @@ rw::bool32 psInitialize()
     SDL_SetMainReady();
 #if defined(_WIN32)
     // the window class keeps the original's name (isAlreadyRunning finds the other copy by it) and its icon
-    SDL_RegisterApp(AppClassName, 0, GetModuleHandleA(NULL));
+    SDL_RegisterApp(AppClassName, 0, NULL); // sdl takes the exe's module for NULL
     SDL_SetHint(SDL_HINT_WINDOWS_INTRESOURCE_ICON, "100");
     SDL_SetHint(SDL_HINT_WINDOWS_INTRESOURCE_ICON_SMALL, "100");
 #endif
@@ -2161,54 +2101,31 @@ rw::bool32 psInitialize()
 
     gGameState = GS_START_UP;
 
-    __asm
-        {
-        mov eax, 1
-        cpuid
-        mov features, edx
-        mov eax, 0x80000000
-        cpuid
-        cmp eax, 0x80000000
-        jbe noExtended
-        mov eax, 0x80000001
-        cpuid
-        mov features, edx
-        jmp done
-    noExtended:
-        xor eax, eax
-        mov features, eax
-    done:
-        xor eax, eax
-        cpuid
-        mov dword ptr cpuVendor, ebx
-        mov dword ptr cpuVendor + 4, edx
-        mov dword ptr cpuVendor + 8, ecx
-        }
+    // cpuid: the vendor (the feature bits the original read went unused)
+    PlatGetCpuVendor(cpuVendor);
 
     windowsVersion = 0;
 
-#if defined(_WIN32)
-    version.dwOSVersionInfoSize = sizeof(version);
-    GetVersionExA(&version);
+    PlatGetOsVersion(&platformId, &majorVersion, &minorVersion);
 
-    if (version.dwPlatformId == VER_PLATFORM_WIN32_NT)
+    if (platformId == PLAT_OS_WIN32_NT)
     {
-        if (version.dwMajorVersion == 4)
+        if (majorVersion == 4)
         {
             windowsVersion = 2;
         }
-        else if (version.dwMajorVersion == 5)
+        else if (majorVersion == 5)
         {
             windowsVersion = 3;
         }
-        else if (version.dwMajorVersion > 5)
+        else if (majorVersion > 5)
         {
             windowsVersion = 4;
         }
     }
-    else if (version.dwPlatformId == VER_PLATFORM_WIN32_WINDOWS)
+    else if (platformId == PLAT_OS_WIN32_WINDOWS)
     {
-        if (version.dwMajorVersion > 4 || (version.dwMajorVersion == 4 && version.dwMinorVersion > 0))
+        if (majorVersion > 4 || (majorVersion == 4 && minorVersion > 0))
         {
             windowsVersion = 1;
         }
@@ -2217,10 +2134,6 @@ rw::bool32 psInitialize()
             windowsVersion = 0;
         }
     }
-#else
-    // an nt of today's
-    windowsVersion = 4;
-#endif
 
     FrontEndMenuManager.LoadSettings();
 
@@ -2238,16 +2151,12 @@ rw::bool32 psInitialize()
         return FALSE;
     }
 
-#if defined(_WIN32)
-    GlobalMemoryStatus(&memory);
+    PlatGetMemoryStatus(&memory);
 
-    dwTotalPhysMemory = memory.dwTotalPhys;
-    dwAvailPhysMemory = memory.dwAvailPhys;
-    dwTotalVirtualMemory = memory.dwTotalVirtual;
-    dwAvailVirtualMemory = memory.dwAvailVirtual;
-#else
-#pragma todo("the memory figures off windows (nothing reads them yet)")
-#endif
+    dwTotalPhysMemory = memory.totalPhys;
+    dwAvailPhysMemory = memory.availPhys;
+    dwTotalVirtualMemory = memory.totalVirtual;
+    dwAvailVirtualMemory = memory.availVirtual;
 
     // deviation: no directsound check for a sound card (WIN_NSC), the audio's own start reports its failure
 
@@ -2960,19 +2869,14 @@ static void HandleEvent(const SDL_Event& event)
     }
 }
 
-#if defined(_WIN32)
 // windows runs a drag of the frame in a modal loop of its own, which the pump doesn't come back from until the drag ends
-static bool SDLCALL WindowsMessageHook(void* userdata, MSG* msg)
+// (WM_ENTERSIZEMOVE's)
+static void SizeMoveStarted()
 {
-    if (msg->message == WM_ENTERSIZEMOVE)
-    {
-        s_inSizeMove = TRUE;
-        s_resizedInSizeMove = FALSE;
-        UpdateRelativeMouse();
-    }
-    return true;
+    s_inSizeMove = TRUE;
+    s_resizedInSizeMove = FALSE;
+    UpdateRelativeMouse();
 }
-#endif
 
 // inside the drag sdl sends the window's expose on a timer: the game (and the netcode) keeps running on it, as the
 // original's WM_TIMER did
@@ -3100,16 +3004,19 @@ void OswReleaseMouse()
 // are two ifs (the first return then pops ebx alone, ahead of the other pushes); the command line is in a local
 // (GetCommandLineA is called before &argc is pushed); and GetAltJustDown/GetTabJustDown return bool (`test al, al`).
 // The original calls SetWindowLongA in two places sharing one SetWindowPos call, as the if/else below gives.
+#if defined(_WIN32)
 int WINAPI WinMain(HINSTANCE instance, HINSTANCE prevInstance, LPSTR cmdLine, int cmdShow)
+#else
+// WinMain off windows (main is below): no instance, the command line is main's arguments
+static int GameMain(void* instance)
+#endif
 {
     int argc;
     char** argv;
     rw::V2d pos;
-    STICKYKEYS savedStickyKeys;
-    STICKYKEYS stickyKeys;
     int i;
 
-    SystemParametersInfoA(0x2001, 0, 0, SPIF_SENDCHANGE);
+    PlatClearForegroundLockTimeout();
     // 1ms sleeps for the frame limiter: sdl holds the 1ms timer period from its start
 
 #if defined(NONMATCHING)
@@ -3124,21 +3031,14 @@ int WINAPI WinMain(HINSTANCE instance, HINSTANCE prevInstance, LPSTR cmdLine, in
 
     // the known fix for the mouse that moves but neither clicks nor turns the camera, which comes with several cores:
     // the game on one
-    {
-        DWORD_PTR processMask, systemMask;
-
-        if (GetProcessAffinityMask(GetCurrentProcess(), &processMask, &systemMask) && processMask)
-        {
-            SetProcessAffinityMask(GetCurrentProcess(), processMask & (~processMask + 1));
-        }
-    }
+    PlatPinToOneCore();
 
     if (RsEventHandler(rsINITIALIZE, NULL) == rsEVENTERROR)
     {
         return FALSE;
     }
 
-    char* commandLine = GetCommandLineA();
+    const char* commandLine = PlatGetCommandLine();
 
     argv = CommandLineToArgv(commandLine, &argc);
 
@@ -3149,6 +3049,14 @@ int WINAPI WinMain(HINSTANCE instance, HINSTANCE prevInstance, LPSTR cmdLine, in
 
     if (NetIsNetworkLaunch() && !NetCheckClientFiles())
         return FALSE;
+
+    // sa-mp's dllmain loads samp.saa before the game starts, its files come ahead of the disk's from then on.
+    // deviation: a message and out where the original stopped at a breakpoint (int 3)
+    if (NetIsNetworkLaunch() && !ArchiveLoad())
+    {
+        PlatMessageBox("SA-MP", "samp.saa couldn't be loaded.", PLAT_MESSAGEBOX_ERROR);
+        return FALSE;
+    }
 
     PSGLOBAL(m_field0) = InitInstance(instance);
 
@@ -3164,9 +3072,7 @@ int WINAPI WinMain(HINSTANCE instance, HINSTANCE prevInstance, LPSTR cmdLine, in
 
     DInput_InitMouseDevice(false);
     diPadInit();
-#if defined(_WIN32)
-    SDL_SetWindowsMessageHook(WindowsMessageHook, NULL);
-#endif
+    PlatSetSizeMoveCallback(SizeMoveStarted);
     SDL_AddEventWatch(EventWatch, NULL);
     // the gui's typing: sdl's text input, on for as long as the game runs as TranslateMessage's WM_CHARs were
     SDL_StartTextInput(s_window);
@@ -3217,20 +3123,8 @@ int WINAPI WinMain(HINSTANCE instance, HINSTANCE prevInstance, LPSTR cmdLine, in
         RsEventHandler(rsCAMERASIZE, &rect);
     }
 
-#if defined(_WIN32)
-    SystemParametersInfoA(0x11, 0, 0, SPIF_SENDCHANGE);
-    SystemParametersInfoA(0x56, 0, 0, SPIF_SENDCHANGE);
-    SystemParametersInfoA(0x55, 0, 0, SPIF_SENDCHANGE);
-
-    savedStickyKeys.cbSize = sizeof(STICKYKEYS);
-    stickyKeys.cbSize = sizeof(STICKYKEYS);
-
-    SystemParametersInfoA(SPI_GETSTICKYKEYS, sizeof(STICKYKEYS), &savedStickyKeys, SPIF_SENDCHANGE);
-
-    stickyKeys.dwFlags = 0x100;
-
-    SystemParametersInfoA(SPI_SETSTICKYKEYS, sizeof(STICKYKEYS), &stickyKeys, SPIF_SENDCHANGE);
-#endif
+    // the screen saver, the monitor's power saving and the sticky keys hotkey off while the game runs
+    PlatDisableSystemSettings();
 
     SDL_ShowWindow(s_window);
     SDL_HideCursor();
@@ -3254,7 +3148,7 @@ int WINAPI WinMain(HINSTANCE instance, HINSTANCE prevInstance, LPSTR cmdLine, in
     if (s_bSaveDialogMode)
         FrontEndMenuManager.SaveSettings();
 
-    SetErrorMode(SEM_FAILCRITICALERRORS);
+    PlatSuppressCriticalErrorBoxes(true);
 
     pos.x = RsGlobal.screenWidth * 0.5f;
     pos.y = RsGlobal.screenHeight * 0.5f;
@@ -3384,16 +3278,9 @@ int WINAPI WinMain(HINSTANCE instance, HINSTANCE prevInstance, LPSTR cmdLine, in
     RsEventHandler(rsTERMINATE, NULL);
     free(argv);
     SDL_ShowCursor();
-#if defined(_WIN32)
-    SystemParametersInfoA(SPI_SETSTICKYKEYS, sizeof(STICKYKEYS), &savedStickyKeys, SPIF_SENDCHANGE);
-    SystemParametersInfoA(0x56, 1, 0, SPIF_SENDCHANGE);
-    SystemParametersInfoA(0x55, 1, 0, SPIF_SENDCHANGE);
-    SystemParametersInfoA(0x11, 1, 0, SPIF_SENDCHANGE);
-#endif
+    PlatRestoreSystemSettings();
     CMemoryMgr::Shutdown();
-#if defined(_WIN32)
-    SetErrorMode(0);
-#endif
+    PlatSuppressCriticalErrorBoxes(false);
     SDL_Quit();
 #if defined(_WIN32)
     SDL_UnregisterApp();
@@ -3401,3 +3288,11 @@ int WINAPI WinMain(HINSTANCE instance, HINSTANCE prevInstance, LPSTR cmdLine, in
 
     return 0;
 }
+
+#if !defined(_WIN32)
+int main(int argc, char** argv)
+{
+    PlatSetCommandLine(argc, argv);
+    return GameMain(NULL);
+}
+#endif

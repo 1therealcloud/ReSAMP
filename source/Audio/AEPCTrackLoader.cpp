@@ -6,8 +6,21 @@
 #include "AEDataStream.h"
 #include "AETrackLoader.h"
 
+#include "../platform/platform.h"
 // getDvdGamePath
 #include "../win/osw.h"
+
+#include <stdio.h>
+#include <string.h>
+
+// GetFileSize's for a file just opened
+static uint32 GetConfigFileSize(FILE* file)
+{
+    fseek(file, 0, SEEK_END);
+    long size = ftell(file);
+    fseek(file, 0, SEEK_SET);
+    return size < 0 ? 0 : (uint32)size;
+}
 
 CAETrackLoader::CAETrackLoader() : m_bInitialised(false), m_pDvdGamePath(NULL) {}
 
@@ -33,10 +46,10 @@ bool CAETrackLoader::Initialise()
 
     m_bStreamsOnDvd = false;
 
-    char* fileName = new char[lstrlenA(m_pStreamPackTable->BaseFilename) + 47];
+    char* fileName = new char[strlen(m_pStreamPackTable->BaseFilename) + 47];
 
-    lstrcpyA(fileName, "AUDIO\\STREAMS\\");
-    lstrcatA(fileName, m_pStreamPackTable->BaseFilename);
+    strcpy(fileName, "AUDIO\\STREAMS\\");
+    strcat(fileName, m_pStreamPackTable->BaseFilename);
 
     s_native hFile = CFileMgr::OpenFile(fileName, "r");
 
@@ -54,9 +67,9 @@ bool CAETrackLoader::Initialise()
 
         if (m_pDvdGamePath)
         {
-            lstrcpyA(fileName, m_pDvdGamePath);
-            lstrcatA(fileName, "AUDIO\\STREAMS\\");
-            lstrcatA(fileName, m_pStreamPackTable->BaseFilename);
+            strcpy(fileName, m_pDvdGamePath);
+            strcat(fileName, "AUDIO\\STREAMS\\");
+            strcat(fileName, m_pStreamPackTable->BaseFilename);
 
             hFile = CFileMgr::OpenFile(fileName, "r");
 
@@ -85,19 +98,19 @@ bool CAETrackLoader::Initialise()
 
 bool CAETrackLoader::LoadStreamPackTable()
 {
-    DWORD dwSize;
-    HANDLE file = CreateFileA("AUDIO\\CONFIG\\STRMPAKS.DAT", GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING, 0, NULL);
+    uint32 dwSize;
+    FILE* file = PlatFOpen("AUDIO\\CONFIG\\STRMPAKS.DAT", "rb");
 
-    if (file == INVALID_HANDLE_VALUE)
+    if (!file)
         return false;
 
-    dwSize = GetFileSize(file, NULL);
+    dwSize = GetConfigFileSize(file);
 
     m_pStreamPackTable = (tStreamPackFile*)CMemoryMgr::Malloc(dwSize, 0);
 
-    ReadFile(file, m_pStreamPackTable, dwSize, &dwSize, NULL);
+    dwSize = (uint32)fread(m_pStreamPackTable, 1, dwSize, file);
 
-    CloseHandle(file);
+    fclose(file);
 
     m_numPacks = dwSize / sizeof(tStreamPackFile);
 
@@ -106,21 +119,20 @@ bool CAETrackLoader::LoadStreamPackTable()
 
 bool CAETrackLoader::LoadTrackLookupTable()
 {
-    DWORD dwRead;
-    HANDLE file = CreateFileA("AUDIO\\CONFIG\\TRAKLKUP.DAT", GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING, 0, NULL);
+    FILE* file = PlatFOpen("AUDIO\\CONFIG\\TRAKLKUP.DAT", "rb");
 
-    if (file == INVALID_HANDLE_VALUE)
+    if (!file)
         return false;
 
-    DWORD dwSize = GetFileSize(file, NULL);
+    uint32 dwSize = GetConfigFileSize(file);
 
     m_pTrackLookupTable = (tTrackLookup*)CMemoryMgr::Malloc(dwSize, 0);
 
-    ReadFile(file, m_pTrackLookupTable, dwSize, &dwRead, NULL);
+    fread(m_pTrackLookupTable, 1, dwSize, file);
 
     m_numTracks = dwSize / sizeof(tTrackLookup);
 
-    CloseHandle(file);
+    fclose(file);
 
     return true;
 }
@@ -138,21 +150,21 @@ CAEDataStream* CAETrackLoader::GetDataStream(unsigned int TrackID)
     unsigned int size;
 
     if (m_bStreamsOnDvd)
-        size = lstrlenA(m_pStreamPackTable[m_pTrackLookupTable[TrackID].PackFile].BaseFilename) + lstrlenA(m_pDvdGamePath) + 21;
+        size = strlen(m_pStreamPackTable[m_pTrackLookupTable[TrackID].PackFile].BaseFilename) + strlen(m_pDvdGamePath) + 21;
     else
-        size = lstrlenA(m_pStreamPackTable[m_pTrackLookupTable[TrackID].PackFile].BaseFilename) + 21;
+        size = strlen(m_pStreamPackTable[m_pTrackLookupTable[TrackID].PackFile].BaseFilename) + 21;
 
     fileName = new char[size];
 
     if (m_bStreamsOnDvd)
     {
-        lstrcpyA(fileName, m_pDvdGamePath);
-        lstrcatA(fileName, "AUDIO\\STREAMS\\");
+        strcpy(fileName, m_pDvdGamePath);
+        strcat(fileName, "AUDIO\\STREAMS\\");
     }
     else
-        lstrcpyA(fileName, "AUDIO\\STREAMS\\");
+        strcpy(fileName, "AUDIO\\STREAMS\\");
 
-    lstrcatA(fileName, m_pStreamPackTable[m_pTrackLookupTable[TrackID].PackFile].BaseFilename);
+    strcat(fileName, m_pStreamPackTable[m_pTrackLookupTable[TrackID].PackFile].BaseFilename);
 
     CAEDataStream* stream = new CAEDataStream(TrackID, fileName, m_pTrackLookupTable[TrackID].FileOffset + sizeof(tTrackHeader), m_pTrackLookupTable[TrackID].NumBytes, true);
 
@@ -182,21 +194,21 @@ tTrackHeader* CAETrackLoader::ReadTrackHeader(unsigned int TrackID)
     int size;
 
     if (m_bStreamsOnDvd)
-        size = lstrlenA(m_pStreamPackTable[m_pTrackLookupTable[TrackID].PackFile].BaseFilename) + lstrlenA(m_pDvdGamePath) + 21;
+        size = strlen(m_pStreamPackTable[m_pTrackLookupTable[TrackID].PackFile].BaseFilename) + strlen(m_pDvdGamePath) + 21;
     else
-        size = lstrlenA(m_pStreamPackTable[m_pTrackLookupTable[TrackID].PackFile].BaseFilename) + 21;
+        size = strlen(m_pStreamPackTable[m_pTrackLookupTable[TrackID].PackFile].BaseFilename) + 21;
 
     fileName = new char[size];
 
     if (m_bStreamsOnDvd)
     {
-        lstrcpyA(fileName, m_pDvdGamePath);
-        lstrcatA(fileName, "AUDIO\\STREAMS\\");
+        strcpy(fileName, m_pDvdGamePath);
+        strcat(fileName, "AUDIO\\STREAMS\\");
     }
     else
-        lstrcpyA(fileName, "AUDIO\\STREAMS\\");
+        strcpy(fileName, "AUDIO\\STREAMS\\");
 
-    lstrcatA(fileName, m_pStreamPackTable[m_pTrackLookupTable[TrackID].PackFile].BaseFilename);
+    strcat(fileName, m_pStreamPackTable[m_pTrackLookupTable[TrackID].PackFile].BaseFilename);
 
     tTrackHeader* header = new tTrackHeader;
 
@@ -213,15 +225,15 @@ tTrackHeader* CAETrackLoader::ReadTrackHeader(unsigned int TrackID)
 
 bool CAETrackLoader::isCurrentAudioStreamAvailable()
 {
-    char fileName[MAX_PATH];
+    char fileName[PLAT_MAX_PATH];
 
     m_pDvdGamePath = getDvdGamePath();
 
     if (m_pDvdGamePath)
     {
-        lstrcpyA(fileName, m_pDvdGamePath);
-        lstrcatA(fileName, "AUDIO\\STREAMS\\");
-        lstrcatA(fileName, m_pStreamPackTable->BaseFilename);
+        strcpy(fileName, m_pDvdGamePath);
+        strcat(fileName, "AUDIO\\STREAMS\\");
+        strcat(fileName, m_pStreamPackTable->BaseFilename);
 
         s_native hFile = CFileMgr::OpenFile(fileName, "r");
 

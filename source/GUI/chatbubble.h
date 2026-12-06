@@ -1,7 +1,5 @@
 #pragma once
 
-#include <windows.h>
-
 #define MAX_CHAT_BUBBLES 1004
 
 struct ChatBubbleEntry

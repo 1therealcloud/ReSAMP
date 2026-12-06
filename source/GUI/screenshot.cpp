@@ -47,7 +47,7 @@ static bool SaveClientArea(const char* path)
     if (!pImage)
         return false;
     bool bSaved = false;
-    FILE* file = fopen(path, "wb");
+    FILE* file = PlatFOpen(path, "wb");
     if (file)
     {
         bSaved = stbi_write_png_to_func(WriteToFile, file, pImage->width, pImage->height, 4, pImage->pixels, pImage->stride) != 0;
@@ -62,7 +62,7 @@ void ClientProcessScreenshot()
     if (!s_bRequested)
         return;
     s_bRequested = false;
-    char path[MAX_PATH];
+    char path[PLAT_MAX_PATH];
     int index = FindScreenshotFilename(path, sizeof(path));
     if (!pChatWindow)
         return;

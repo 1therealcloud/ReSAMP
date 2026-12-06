@@ -7,8 +7,8 @@ typedef short int16;
 typedef unsigned short uint16;
 typedef int int32;
 typedef unsigned int uint32;
-typedef __int64 int64;
-typedef unsigned __int64 uint64;
+typedef long long int64;
+typedef unsigned long long uint64;
 typedef uint16 GxtChar;
 
 // An integer as wide as a pointer, for the game's integers that hold one (an id made from an address, a file handle):
@@ -24,50 +24,5 @@ typedef intptr_t s_native;
 #define s_native int32
 #endif
 
-// msvc's crt names the game and sa-mp use, on sdl elsewhere
-#if !defined(_MSC_VER)
-#include <SDL3/SDL_stdinc.h>
-#include <stdio.h>
-#include <errno.h>
-
-#define _TRUNCATE ((size_t)-1)
-#define _stricmp SDL_strcasecmp
-#define _strnicmp SDL_strncasecmp
-#define _strdup SDL_strdup
-
-inline int strncpy_s(char* dst, size_t size, const char* src, size_t count)
-{
-    if (count != _TRUNCATE && count + 1 < size)
-        size = count + 1;
-    SDL_strlcpy(dst, src, size);
-    return 0;
-}
-template <size_t N> inline int strncpy_s(char (&dst)[N], const char* src, size_t count)
-{
-    return strncpy_s(dst, N, src, count);
-}
-inline int strcpy_s(char* dst, size_t size, const char* src)
-{
-    SDL_strlcpy(dst, src, size);
-    return 0;
-}
-template <size_t N> inline int strcpy_s(char (&dst)[N], const char* src)
-{
-    return strcpy_s(dst, N, src);
-}
-inline int strcat_s(char* dst, size_t size, const char* src)
-{
-    SDL_strlcat(dst, src, size);
-    return 0;
-}
-template <size_t N> inline int strcat_s(char (&dst)[N], const char* src)
-{
-    return strcat_s(dst, N, src);
-}
-#define sprintf_s(dst, ...) SDL_snprintf(dst, sizeof(dst), __VA_ARGS__)
-inline int fopen_s(FILE** file, const char* name, const char* mode)
-{
-    *file = fopen(name, mode);
-    return *file ? 0 : errno;
-}
-#endif
+// the crt helpers, and msvc's crt names elsewhere
+#include "../platform/platcrt.h"

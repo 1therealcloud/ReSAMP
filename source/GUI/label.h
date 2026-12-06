@@ -1,7 +1,5 @@
 #pragma once
 
-#include <windows.h>
-
 class CVector;
 
 // 3d text label renderer used by the label pool, chat bubbles and debug labels

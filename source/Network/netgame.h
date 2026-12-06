@@ -1,7 +1,7 @@
 #pragma once
 
-#include <windows.h>
-// windows.h defines these as macros, which would rename what CMemoryMgr and CMenuSystem declare
+// windows.h, where something included it, defines these as macros, which would rename what CMemoryMgr and CMenuSystem
+// declare
 #undef MoveMemory
 #undef InsertMenu
 

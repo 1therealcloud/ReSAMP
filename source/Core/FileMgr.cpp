@@ -1,6 +1,7 @@
 #include "FileMgr.h"
 
-#include <direct.h>
+#include "../Archive/ArchiveFiles.h"
+#include "../platform/platform.h"
 
 #include <stdio.h>
 #include <string.h>
@@ -17,7 +18,7 @@ char CFileMgr::ms_dirName[128];
 
 void CFileMgr::Initialise()
 {
-    getcwd(ms_rootDirName, 128);
+    PlatGetCurrentDirectory(ms_rootDirName, 128);
     strcat(ms_rootDirName, "\\");
 }
 
@@ -36,7 +37,7 @@ void CFileMgr::ChangeDir(const char* pDirName)
             strcat(ms_dirName, "\\");
     }
 
-    chdir(ms_dirName);
+    PlatSetCurrentDirectory(ms_dirName);
 }
 
 void CFileMgr::SetDir(const char* pDirName)
@@ -49,18 +50,19 @@ void CFileMgr::SetDir(const char* pDirName)
             strcat(ms_dirName, "\\");
     }
 
-    chdir(ms_dirName);
+    PlatSetCurrentDirectory(ms_dirName);
 }
 
 void CFileMgr::SetDirMyDocuments()
 {
     strcpy(ms_dirName, InitUserDirectories());
-    chdir(ms_dirName);
+    PlatSetCurrentDirectory(ms_dirName);
 }
 
 int32 CFileMgr::LoadFile(const char* pFilename, uint8* pBuffer, int32 bufferSize, const char* pReadString)
 {
-    FILE* fp = fopen(pFilename, pReadString);
+    // sa-mp: samp.saa's file first, as its hooked CreateFileA served the game's fopen
+    FILE* fp = ArchiveFOpen(pFilename, pReadString);
     if (fp == NULL)
         return -1;
 
@@ -82,7 +84,9 @@ int32 CFileMgr::LoadFile(const char* pFilename, uint8* pBuffer, int32 bufferSize
 
 s_native CFileMgr::OpenFile(const char* pFilename, const char* pReadString)
 {
-    return (s_native)fopen(pFilename, pReadString);
+    // deviation: off windows the game's backslashed, any-case names are looked up (PlatFOpen)
+    // sa-mp: samp.saa's file first, as its hooked CreateFileA served the game's fopen
+    return (s_native)ArchiveFOpen(pFilename, pReadString);
 }
 
 s_native CFileMgr::OpenFileForWriting(const char* pFilename)

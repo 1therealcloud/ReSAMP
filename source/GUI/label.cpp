@@ -3,6 +3,7 @@
 #include "../Core/Camera.h"
 #include "../Core/World.h"
 #include "../Maths/Vector.h"
+#include "../platform/wintypes.h"
 #include "DXUT/fontrender.h"
 #include "DXUT/guibase.h"
 

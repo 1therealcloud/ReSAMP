@@ -1,8 +1,6 @@
 ﻿/* PC only: the stencil shadows, which Android doesn't have, so all of this is written from the asm, and the names are
    made up unless a label gave them */
 
-#include <windows.h>
-#undef MoveMemory
 #include "../Collision/ColModel.h"
 #include "../Collision/ColTriangle.h"
 #include "../Core/Camera.h"

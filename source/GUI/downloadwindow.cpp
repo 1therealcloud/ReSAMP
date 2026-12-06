@@ -23,9 +23,9 @@ CDownloadWindow::CDownloadWindow()
     m_bVisible = FALSE;
     m_nColumnCount = 3;
     memset(m_szColumnTitles, 0, sizeof(m_szColumnTitles));
-    strcpy_s(m_szColumnTitles[0], "Type");
-    strcpy_s(m_szColumnTitles[1], "ID");
-    strcpy_s(m_szColumnTitles[2], "Progress");
+    PlatStrCopy(m_szColumnTitles[0], "Type");
+    PlatStrCopy(m_szColumnTitles[1], "ID");
+    PlatStrCopy(m_szColumnTitles[2], "Progress");
     m_nColumnWidths[0] = 180;
     m_nColumnWidths[1] = 220;
     m_nColumnWidths[2] = 0;

@@ -264,7 +264,7 @@ int CDialog::PopulateTable(const char* text, SIZE* size, bool header)
         memset(m_szColumnTitles[columns], 0, sizeof(m_szColumnTitles[columns]));
         if (header)
         {
-            strncpy_s(m_szColumnTitles[columns], cell, _TRUNCATE);
+            PlatStrCopy(m_szColumnTitles[columns], cell);
             int measured = GetTextWidth(cell);
             if (measured > widths[columns])
                 widths[columns] = measured;

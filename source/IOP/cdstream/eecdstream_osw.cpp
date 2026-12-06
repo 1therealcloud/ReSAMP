@@ -3,6 +3,8 @@
 // unbuffered and fell back to this when a test read failed
 #include "../../Core/dma.h"
 #include "CdStream.h"
+#include "../../platform/platform.h"
+#include "../../Archive/ArchiveFiles.h"
 
 #include <SDL3/SDL.h>
 
@@ -213,8 +215,8 @@ int CdStreamOpen(const char* pFilename, bool bUseHardDrive)
     }
 
     // original bug: with all MAX_CDIMAGES slots in use, i is 32 and this writes past the end of gImgHandleArray
-#pragma todo("game paths off windows: backslashes and the files' case")
-    gImgHandleArray[i] = SDL_IOFromFile(pFilename, "rb");
+    // sa-mp: samp.saa's file first (script.img), as its hooked CreateFileA served the image opens
+    gImgHandleArray[i] = ArchiveIOFromFile(pFilename, "rb");
 
     if (gImgHandleArray[i] == NULL)
         return 0;

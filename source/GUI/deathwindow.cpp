@@ -31,9 +31,9 @@ CDeathWindow::~CDeathWindow()
 void CDeathWindow::CreateAuxiliaryFonts()
 {
     m_pAuxiliaryFont = new CGuiFont;
-    m_pAuxiliaryFont->Create(20, 0, 400, SYMBOL_CHARSET, DEFAULT_QUALITY, "SAMPAUX3");
+    m_pAuxiliaryFont->Create(20, 0, 400, FONT_CHARSET_SYMBOL, FONT_QUALITY_DEFAULT, "SAMPAUX3");
     m_pAuxiliaryBackgroundFont = new CGuiFont;
-    m_pAuxiliaryBackgroundFont->Create(22, 0, 400, SYMBOL_CHARSET, DEFAULT_QUALITY, "SAMPAUX3");
+    m_pAuxiliaryBackgroundFont->Create(22, 0, 400, FONT_CHARSET_SYMBOL, FONT_QUALITY_DEFAULT, "SAMPAUX3");
     m_bAuxiliaryFontsInitialized = TRUE;
 }
 
@@ -44,14 +44,14 @@ void CDeathWindow::ResetFonts()
     delete m_pWeaponBackgroundFont;
     int height = FontGetDeathWindowHeight();
     m_pFont = new CGuiFont;
-    m_pFont->Create(height, 0, FontGetWeight(), DEFAULT_CHARSET, DEFAULT_QUALITY, FontGetFace());
+    m_pFont->Create(height, 0, FontGetWeight(), FONT_CHARSET_DEFAULT, FONT_QUALITY_DEFAULT, FontGetFace());
     RECT longest = {0, 0, 0, 0};
     m_pFont->DrawTextA(false, "LONGESTNICKNICK_NICKNICK", -1, &longest, DT_CALCRECT, 0xff000000);
     m_nLongestNickWidth = longest.right - longest.left;
     m_pWeaponFont = new CGuiFont;
-    m_pWeaponFont->Create(height + 8, 0, 400, SYMBOL_CHARSET, DEFAULT_QUALITY, s_weaponFontFace);
+    m_pWeaponFont->Create(height + 8, 0, 400, FONT_CHARSET_SYMBOL, FONT_QUALITY_DEFAULT, s_weaponFontFace);
     m_pWeaponBackgroundFont = new CGuiFont;
-    m_pWeaponBackgroundFont->Create(height + 12, 0, 400, SYMBOL_CHARSET, DEFAULT_QUALITY, s_weaponFontFace);
+    m_pWeaponBackgroundFont->Create(height + 12, 0, 400, FONT_CHARSET_SYMBOL, FONT_QUALITY_DEFAULT, s_weaponFontFace);
     SIZE size = GetWeaponSpriteRectSize();
     m_nWeaponWidth = size.cx;
     m_nWeaponHeight = size.cy;

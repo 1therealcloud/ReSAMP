@@ -5,6 +5,7 @@
 #include "../Core/World.h"
 #include "../Core/player.h"
 #include "../Peds/PlayerPed.h"
+#include "../platform/wintypes.h"
 #include "DXUT/fontrender.h"
 #include "DXUT/guibase.h"
 #include "cmdprocs.h"
@@ -142,7 +143,7 @@ void ClientDrawLabels()
     ForEachTaggedPlayer([](int id, CPlayerPool* players, CRemotePlayer* remote, const CVector& position, float distance) {
         // a utf-8 name of up to 24 characters and the id
         char name[24 * 4 + 16];
-        sprintf_s(name, "%s (%d)", players->GetPlayerName((uint16)id), id);
+        snprintf(name, sizeof(name), "%s (%d)", players->GetPlayerName((uint16)id), id);
         pPlayerTags->DrawLabel(&position, name, remote->GetPlayerColorAsARGB(), distance, pNetGame->ShowNameTagStatus(), remote->IsPaused() ? 2 : 0);
     });
     pPlayerTags->EndLabel();

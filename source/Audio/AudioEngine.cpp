@@ -8,14 +8,13 @@
 // ~CAEFrontendAudioEntity, ~CAEExplosionAudioEntity, ~CAEScriptAudioEntity, ~CAECollisionAudioEntity,
 // ~CAEWeaponAudioEntity and ~CAEGlobalWeaponAudioEntity, then AudioEngine.h's ~CAEPedlessSpeechAudioEntity and
 // ~CAudioEngine. The held constructors come in the same order
-#include <windows.h>
-
 #include "../Core/FileMgr.h"
 #include "../Core/Stats.h"
 #include "../Core/Timer.h"
 #include "../Core/player.h"
 #include "../FrontEnd/loadingscreen.h"
 #include "../Maths/Maths.h"
+#include "../platform/platform.h"
 #include "AEAmbienceTrackManager.h"
 #include "AEAudioHardware.h"
 #include "AEAudioUtility.h"
@@ -803,8 +802,7 @@ void CAEAudioUtility::StaticInitialise()
         m_sfLogLookup[1][1] = CMaths::Log10(fRatio);
     }
 
-    if (!QueryPerformanceFrequency(&Frequency))
-        GetLastError();
+    Frequency = PlatGetPerformanceFrequency();
     StartTimeInMilliseconds = 0;
     StartTimeInMilliseconds = GetCurrentTimeInMilliseconds();
 }

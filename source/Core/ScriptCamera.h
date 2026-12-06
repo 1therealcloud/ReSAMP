@@ -1,7 +1,5 @@
 #pragma once
 
-#include <windows.h>
-
 class CVector;
 
 // scripted camera: interpolation and AttachCameraToObject

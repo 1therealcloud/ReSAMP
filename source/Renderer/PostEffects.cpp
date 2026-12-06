@@ -1,4 +1,5 @@
 #include "PostEffects.h"
+#include "../platform/platform.h"
 
 #include "../Core/Camera.h"
 #include "../Core/Debug.h"
@@ -715,7 +716,7 @@ void CPostEffects::Render()
             uint32 file_count = 1;
             sprintf(gString, "Gallery\\gallery%d.jpg", file_count);
             FILE* fp;
-            while ((fp = fopen(gString, "r")))
+            while ((fp = PlatFOpen(gString, "r")))
             {
                 file_count++;
                 sprintf(gString, "Gallery\\gallery%d.jpg", file_count);

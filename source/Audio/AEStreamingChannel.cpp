@@ -287,7 +287,7 @@ unsigned long CAEStreamingChannel::FillBuffer(void* pBuf, unsigned long dwSize)
             while (read < dwSize)
             {
                 m_pCurrentStream->SetCursor(1);
-                read += m_pCurrentStream->FillBuffer((void*)((unsigned long)pBuf + read), dwSize - read);
+                read += m_pCurrentStream->FillBuffer(((uint8*)pBuf + read), dwSize - read);
             }
         }
         else if (m_pNextStream)
@@ -298,11 +298,11 @@ unsigned long CAEStreamingChannel::FillBuffer(void* pBuf, unsigned long dwSize)
                     delete m_pCurrentStream;
                 m_pCurrentStream = m_pNextStream;
                 m_pNextStream = NULL;
-                read += m_pCurrentStream->FillBuffer((void*)((unsigned long)pBuf + read), dwSize - read);
+                read += m_pCurrentStream->FillBuffer(((uint8*)pBuf + read), dwSize - read);
             }
             else
             {
-                memset((void*)((unsigned long)pBuf + read), 0, dwSize - read);
+                memset(((uint8*)pBuf + read), 0, dwSize - read);
                 read = dwSize;
                 m_bSilenced = true;
             }

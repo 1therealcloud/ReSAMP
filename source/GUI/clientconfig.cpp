@@ -13,11 +13,10 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <sys/stat.h>
 
 CConfig* g_pConfig;
 bool g_bHeadMove = true;
-static char s_dataDirectory[MAX_PATH];
+static char s_dataDirectory[PLAT_MAX_PATH];
 
 CConfig::CConfig(const char* file)
 {
@@ -28,7 +27,7 @@ CConfig::CConfig(const char* file)
     m_loading = m_saveDeferred = false;
     if (file && *file)
     {
-        strncpy_s(m_filename, file, _TRUNCATE);
+        PlatStrCopy(m_filename, file);
         Load();
     }
 }
@@ -70,8 +69,8 @@ int CConfig::CreateEntry(const char* name)
     if (index == MAX_ENTRIES || strlen(name) > MAX_ENTRY_NAME)
         return -1;
     ConfigEntry& entry = m_entries[index];
-    strncpy_s(entry.name, name, _TRUNCATE);
-    _strlwr_s(entry.name);
+    PlatStrCopy(entry.name, name);
+    PlatStrLower(entry.name);
     entry.readOnly = FALSE;
     entry.type = VALUE_TYPE_NONE;
     entry.stringValue = nullptr;
@@ -115,8 +114,7 @@ bool CConfig::Save()
     }
     if (!m_filename[0])
         return FALSE;
-    FILE* file = nullptr;
-    fopen_s(&file, m_filename, "w");
+    FILE* file = PlatFOpen(m_filename, "w");
     if (!file)
         return FALSE;
     for (int i = 0; i < MAX_ENTRIES; i++)
@@ -173,7 +171,7 @@ bool CConfig::Write(const char* name, const char* value, bool readOnly)
     int i = PrepareWrite(name, readOnly);
     if (i < 0)
         return FALSE;
-    char* copy = _strdup(value ? value : "");
+    char* copy = strdup(value ? value : "");
     if (!copy)
         return FALSE;
     free(m_entries[i].stringValue);
@@ -217,8 +215,7 @@ void CConfig::WriteRaw(const char* name, char* value)
 
 bool CConfig::Load()
 {
-    FILE* file = nullptr;
-    fopen_s(&file, m_filename, "r");
+    FILE* file = PlatFOpen(m_filename, "r");
     if (!file)
         return FALSE;
     m_loading = true;
@@ -270,8 +267,7 @@ const char* ClientGetDataDirectory()
 
 static bool PathExists(const char* path)
 {
-    struct _stat info;
-    return _stat(path, &info) == 0;
+    return PlatPathExists(path);
 }
 
 static void InitialisePaths()
@@ -285,7 +281,7 @@ static void InitialisePaths()
     snprintf(s_dataDirectory, sizeof(s_dataDirectory), "%s\\SAMP", userFiles);
     if (!PathExists(s_dataDirectory))
         PlatCreateDirectory(s_dataDirectory);
-    char screens[MAX_PATH];
+    char screens[PLAT_MAX_PATH];
     snprintf(screens, sizeof(screens), "%s\\screens", s_dataDirectory);
     if (!PathExists(screens))
         PlatCreateDirectory(screens);
@@ -305,7 +301,7 @@ void ClientConfigInitialise()
     if (g_pConfig)
         return;
     InitialisePaths();
-    char path[MAX_PATH];
+    char path[PLAT_MAX_PATH];
     snprintf(path, sizeof(path), "%s\\sa-mp.cfg", s_dataDirectory);
     g_pConfig = new CConfig(path);
 
@@ -314,7 +310,7 @@ void ClientConfigInitialise()
     g_guiSettings.fontWeight = g_pConfig->GetIntValue("fontweight");
     const char* face = g_pConfig->GetStringValue("fontface");
     if (face && *face)
-        strncpy_s(g_guiSettings.fontFace, face, _TRUNCATE);
+        PlatStrCopy(g_guiSettings.fontFace, face);
     g_guiSettings.timestamps = g_pConfig->GetIntValue("timestamp") != 0;
     int pageSize = g_pConfig->GetIntValue("pagesize");
     if (pageSize >= 10 && pageSize <= 20)

@@ -4,11 +4,10 @@
 #include "DXUT/guibase.h"
 #include "netapi.h"
 
-#include <psapi.h>
+#include "../platform/platform.h"
+
 #include <stdio.h>
 #include <string.h>
-
-#pragma comment(lib, "psapi.lib")
 
 CNetStats* pNetStats;
 CSvrNetStats* pSvrNetStats;
@@ -53,17 +52,16 @@ void CNetStats::Draw()
     if (!NetGetStatsHeader(s_netStatsDisplay, sizeof(s_netStatsDisplay)))
         return;
     char line[512];
-    PROCESS_MEMORY_COUNTERS memory;
-    memset(&memory, 0, sizeof(memory));
-    if (GetProcessMemoryInfo(GetCurrentProcess(), &memory, sizeof(memory)))
+    uint64_t committed, resident;
+    if (PlatGetProcessMemory(&committed, &resident))
     {
-        sprintf_s(line, "Process Mem: %uKB Working Set: %uKB\n", (unsigned)(memory.PagefileUsage >> 10), (unsigned)(memory.WorkingSetSize >> 10));
-        strcat_s(s_netStatsDisplay, line);
+        snprintf(line, sizeof(line), "Process Mem: %uKB Working Set: %uKB\n", (unsigned)(committed >> 10), (unsigned)(resident >> 10));
+        PlatStrCat(s_netStatsDisplay, line);
     }
     // rates and raknet counters come from the netcode
     static char net[16384];
     NetGetStatisticsString(net, sizeof(net));
-    strncat_s(s_netStatsDisplay, net, _TRUNCATE);
+    PlatStrCat(s_netStatsDisplay, net);
     DrawStatsBox("Client Network Stats", s_netStatsDisplay);
 }
 

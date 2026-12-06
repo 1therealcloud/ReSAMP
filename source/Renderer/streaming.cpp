@@ -2,6 +2,7 @@
 #include "Streaming.h"
 
 #include "../Network/nethooks.h"
+#include "../platform/platform.h"
 
 
 #include <stdio.h>
@@ -129,7 +130,6 @@ int32 CStreaming::ms_oldSectorY;
 int32 CStreaming::ms_channelError;
 CStreaming::StreamChannel CStreaming::ms_channel[NUM_STREAMING_CHANNELS];
 bool CStreaming::ms_bLoadingBigModel;
-extern "C" __declspec(dllimport) void __stdcall OutputDebugStringA(const char*);
 CStreamingFile CStreaming::ms_files[STREAMING_MAX_IMAGES];
 CDirectory* CStreaming::ms_pExtraObjectsDir;
 CLinkList<CEntity*> CStreaming::ms_rwObjectInstances;
@@ -264,8 +264,8 @@ int32 CStreaming::AddImageToList(const char* pImageName, bool bRegisterFiles)
         }
     }
     char szMsg[128];
-    sprintf_s(szMsg, "streaming: no image slot left for %s\n", pImageName);
-    OutputDebugStringA(szMsg);
+    snprintf(szMsg, sizeof(szMsg), "streaming: no image slot left for %s\n", pImageName);
+    PlatDebugOutput(szMsg);
     return 0;
 }
 

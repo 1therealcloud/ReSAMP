@@ -11,6 +11,20 @@
 
 #if defined(_WIN32)
 #include <windows.h>
+// psapi.h and shellapi.h need windows.h first
+#include <psapi.h>
+#include <shellapi.h>
+// _setmode for PlatFMemOpen
+#include <fcntl.h>
+#include <io.h>
+#pragma comment(lib, "psapi.lib")
+#else
+#include <dirent.h>
+#include <sys/stat.h>
+#include <unistd.h>
+#if defined(__linux__)
+#include <sys/uio.h>
+#endif
 #endif
 
 // time
@@ -259,6 +273,17 @@ size_t PlatUtf8Copy(char* out, size_t outSize, const char* text, size_t maxChars
     return length;
 }
 
+// debug output
+
+void PlatDebugOutput(const char* text)
+{
+#if defined(_WIN32)
+    OutputDebugStringA(text);
+#else
+    fputs(text, stderr);
+#endif
+}
+
 // message boxes
 
 void PlatMessageBox(const char* title, const char* text, ePlatMessageBox type)
@@ -313,7 +338,9 @@ static bool Utf8ToAnsi(const char* utf8, char* out, int outSize)
 
 bool PlatPathExists(const char* path)
 {
+    char resolved[PLAT_MAX_RESOLVED_PATH];
     char utf8[1024];
+    path = PlatResolvePath(path, resolved, sizeof(resolved));
     if (!AnsiToUtf8(path, utf8, sizeof(utf8)))
         return false;
     return SDL_GetPathInfo(utf8, NULL);
@@ -321,7 +348,9 @@ bool PlatPathExists(const char* path)
 
 bool PlatCreateDirectory(const char* path)
 {
+    char resolved[PLAT_MAX_RESOLVED_PATH];
     char utf8[1024];
+    path = PlatResolvePath(path, resolved, sizeof(resolved));
     if (!AnsiToUtf8(path, utf8, sizeof(utf8)))
         return false;
     // sdl's creates the parents as well, the game makes each level itself
@@ -355,6 +384,16 @@ bool PlatGetCurrentDirectory(char* buffer, size_t size)
     return result;
 }
 
+bool PlatSetCurrentDirectory(const char* path)
+{
+#if defined(_WIN32)
+    return SetCurrentDirectoryA(path) != 0;
+#else
+    char resolved[PLAT_MAX_RESOLVED_PATH];
+    return chdir(PlatResolvePath(path, resolved, sizeof(resolved))) == 0;
+#endif
+}
+
 bool PlatAcquireSingleInstance(const char* name)
 {
 #if defined(_WIN32)
@@ -365,6 +404,796 @@ bool PlatAcquireSingleInstance(const char* name)
 #pragma todo("single instance off windows (a lock file)")
     (void)name;
     return true;
+#endif
+}
+
+void PlatActivateOtherInstance(const char* windowClass, const char* title)
+{
+#if defined(_WIN32)
+    HWND window = FindWindowA(windowClass, title);
+
+    if (window)
+        SetForegroundWindow(window);
+#else
+    (void)windowClass;
+    (void)title;
+#endif
+}
+
+bool PlatGetUserDataDirectory(char* buffer, size_t size)
+{
+#if defined(_WIN32)
+    return PlatGetDocumentsDirectory(buffer, size);
+#else
+    // the xdg spec ignores a relative XDG_DATA_HOME
+    const char* data = getenv("XDG_DATA_HOME");
+    const char* home = getenv("HOME");
+    int written;
+
+    if (size == 0)
+        return false;
+    if (data && data[0] == '/')
+        written = snprintf(buffer, size, "%s", data);
+    else if (home && home[0])
+        written = snprintf(buffer, size, "%s/.local/share", home);
+    else
+        return false;
+    if (written < 0 || (size_t)written >= size)
+        return false;
+    size_t length = strlen(buffer);
+    while (length > 1 && buffer[length - 1] == '/')
+        buffer[--length] = '\0';
+    return length > 0;
+#endif
+}
+
+// game paths off windows
+
+#if !defined(_WIN32)
+#include <string>
+#include <unordered_map>
+
+// an entry's name as found, by its directory's absolute path and its lowered name ("dir\0name")
+static std::unordered_map<std::string, std::string> s_pathCache;
+static std::mutex s_pathMutex;
+
+static bool EntryExists(const std::string& path)
+{
+    struct stat info;
+    return lstat(path.c_str(), &info) == 0;
+}
+
+// the entry of dir (absolute as absoluteDir) named name in any case, "" if there is none
+static std::string FindEntry(const std::string& dir, const std::string& absoluteDir, const std::string& name)
+{
+    std::string key = absoluteDir;
+    key += '\0';
+    for (char c : name)
+        key += (char)SDL_tolower((unsigned char)c);
+
+    auto cached = s_pathCache.find(key);
+    if (cached != s_pathCache.end())
+    {
+        // gone, or made again in another case, since it was looked up
+        if (EntryExists(dir + "/" + cached->second))
+            return cached->second;
+        s_pathCache.erase(cached);
+    }
+
+    std::string result;
+    DIR* directory = opendir(dir.c_str());
+    if (!directory)
+        return result;
+    while (struct dirent* entry = readdir(directory))
+    {
+        if (SDL_strcasecmp(entry->d_name, name.c_str()) == 0)
+        {
+            result = entry->d_name;
+            break;
+        }
+    }
+    closedir(directory);
+    if (!result.empty())
+        s_pathCache[key] = result;
+    return result;
+}
+
+// each part of a slashed path that isn't there as written, in the case its directory has it
+static std::string ResolveCase(const std::string& path)
+{
+    std::lock_guard<std::mutex> lock(s_pathMutex);
+    bool absolute = path[0] == '/';
+    std::string base;
+    std::string result;
+    bool matching = true;
+    size_t start = 0;
+
+    // a relative path's directories are keyed under the current one
+    if (!absolute)
+    {
+        char* current = getcwd(NULL, 0);
+        base = current ? current : ".";
+        free(current);
+    }
+
+    while (start <= path.size())
+    {
+        size_t end = path.find('/', start);
+        if (end == std::string::npos)
+            end = path.size();
+        std::string part = path.substr(start, end - start);
+
+        if (matching && !part.empty() && part != "." && part != ".." && !EntryExists(result + part))
+        {
+            std::string dir = result.empty() ? "." : result;
+            std::string absoluteDir = absolute ? dir : base + "/" + dir;
+            std::string found = FindEntry(dir, absoluteDir, part);
+            if (found.empty())
+                matching = false; // the rest is made, or isn't there: as written
+            else
+                part = found;
+        }
+        result += part;
+        if (end < path.size())
+            result += '/';
+        start = end + 1;
+    }
+    return result;
+}
+#endif
+
+const char* PlatResolvePath(const char* path, char* buffer, size_t size)
+{
+#if defined(_WIN32)
+    (void)buffer;
+    (void)size;
+    return path;
+#else
+    if (!path || !path[0])
+        return path;
+    std::string slashed(path);
+    for (char& c : slashed)
+    {
+        if (c == '\\')
+            c = '/';
+    }
+    std::string result = EntryExists(slashed) ? slashed : ResolveCase(slashed);
+    if (result.size() + 1 > size)
+        return path;
+    memcpy(buffer, result.c_str(), result.size() + 1);
+    return buffer;
+#endif
+}
+
+FILE* PlatFOpen(const char* path, const char* mode)
+{
+    char resolved[PLAT_MAX_RESOLVED_PATH];
+    return fopen(PlatResolvePath(path, resolved, sizeof(resolved)), mode);
+}
+
+FILE* PlatFMemOpen(const void* data, size_t size, bool text)
+{
+#if defined(_WIN32)
+    // tmpfile's file is deleted when it's closed
+    FILE* file = tmpfile();
+    if (file == NULL)
+        return NULL;
+    if ((size != 0 && fwrite(data, 1, size, file) != size) || fflush(file) != 0)
+    {
+        fclose(file);
+        return NULL;
+    }
+    rewind(file);
+    if (text)
+        _setmode(_fileno(file), _O_TEXT);
+    return file;
+#else
+    (void)text;
+    // older glibc's fmemopen fails on an empty buffer, an empty temporary file reads the same
+    if (size == 0)
+        return tmpfile();
+    return fmemopen(const_cast<void*>(data), size, "r");
+#endif
+}
+
+// settings
+
+#if defined(_WIN32)
+// real name unknown: named from what it does (PC only) (was sub_744DF0)
+static HKEY OpenSettingsRegistryKey()
+{
+    HKEY game = NULL;
+    HKEY software = NULL;
+    HKEY company = NULL;
+    DWORD disposition;
+
+    if (RegOpenKeyExA(HKEY_CURRENT_USER, "SOFTWARE", 0, KEY_READ | KEY_WRITE, &software) == ERROR_SUCCESS &&
+        RegCreateKeyExA(software, "Rockstar North Ltd", 0, NULL, 0, KEY_READ | KEY_WRITE, NULL, &company, &disposition) == ERROR_SUCCESS)
+    {
+        RegCreateKeyExA(company, "GTA:San Andreas", 0, NULL, 0, KEY_READ | KEY_WRITE, NULL, &game, &disposition);
+    }
+
+    if (software)
+        RegCloseKey(software);
+    if (company)
+        RegCloseKey(company);
+
+    return game;
+}
+
+static int32_t WriteRegistryValue(const char* name, DWORD type, const void* data, DWORD size)
+{
+    HKEY key = OpenSettingsRegistryKey();
+
+    if (key)
+    {
+        LONG result = RegSetValueExA(key, name, 0, type, (const BYTE*)data, size);
+
+        RegCloseKey(key);
+
+        return result;
+    }
+
+    return -1;
+}
+#else
+#include <string>
+#include <vector>
+
+// the registry's error codes, which the callers may test
+#define PLAT_SETTING_NOT_FOUND 2 // ERROR_FILE_NOT_FOUND
+#define PLAT_SETTING_MORE_DATA 234 // ERROR_MORE_DATA
+
+// lines of `name="text"` (backslash escapes) and `name=dword:0000000a`, as a .reg file's
+static char s_settingsFile[PLAT_MAX_RESOLVED_PATH];
+
+static void ReadSettingsLines(std::vector<std::string>& lines)
+{
+    FILE* file = fopen(s_settingsFile, "r");
+    char line[2048];
+
+    if (!file)
+        return;
+    while (fgets(line, sizeof(line), file))
+    {
+        line[strcspn(line, "\r\n")] = '\0';
+        lines.push_back(line);
+    }
+    fclose(file);
+}
+
+// the line of a name (case-insensitive, as the registry's), or -1
+static int FindSettingLine(const std::vector<std::string>& lines, const char* name)
+{
+    size_t length = strlen(name);
+
+    for (size_t i = 0; i < lines.size(); i++)
+    {
+        if (lines[i].size() > length && lines[i][length] == '=' && SDL_strncasecmp(lines[i].c_str(), name, length) == 0)
+            return (int)i;
+    }
+    return -1;
+}
+
+static int32_t WriteSettingLine(const char* name, const std::string& value)
+{
+    std::vector<std::string> lines;
+
+    if (!s_settingsFile[0])
+        return -1;
+    ReadSettingsLines(lines);
+
+    std::string line = std::string(name) + "=" + value;
+    int index = FindSettingLine(lines, name);
+    if (index >= 0)
+        lines[index] = line;
+    else
+        lines.push_back(line);
+
+    // written whole and put in place, so a crash leaves the old file
+    std::string temporary = std::string(s_settingsFile) + ".tmp";
+    FILE* file = fopen(temporary.c_str(), "w");
+    if (!file)
+        return -1;
+    bool written = true;
+    for (const std::string& each : lines)
+        written = written && fprintf(file, "%s\n", each.c_str()) >= 0;
+    written = fclose(file) == 0 && written;
+    if (!written || rename(temporary.c_str(), s_settingsFile) != 0)
+    {
+        remove(temporary.c_str());
+        return -1;
+    }
+    return 0;
+}
+#endif
+
+void PlatSetSettingsFile(const char* path)
+{
+#if defined(_WIN32)
+    (void)path;
+#else
+    char resolved[PLAT_MAX_RESOLVED_PATH];
+    SDL_strlcpy(s_settingsFile, PlatResolvePath(path, resolved, sizeof(resolved)), sizeof(s_settingsFile));
+#endif
+}
+
+int32_t PlatReadSetting(const char* name, void* data, uint32_t* type, uint32_t size)
+{
+#if defined(_WIN32)
+    HKEY key = OpenSettingsRegistryKey();
+
+    if (key)
+    {
+        DWORD dataSize = size;
+        LONG result = RegQueryValueExA(key, name, NULL, (DWORD*)type, (LPBYTE)data, &dataSize);
+
+        RegCloseKey(key);
+
+        return result;
+    }
+
+    return -1;
+#else
+    std::vector<std::string> lines;
+
+    if (!s_settingsFile[0])
+        return -1;
+    ReadSettingsLines(lines);
+    int index = FindSettingLine(lines, name);
+    if (index < 0)
+        return PLAT_SETTING_NOT_FOUND;
+
+    const char* value = lines[index].c_str() + strlen(name) + 1;
+    if (SDL_strncmp(value, "dword:", 6) == 0)
+    {
+        uint32_t number = (uint32_t)strtoul(value + 6, NULL, 16);
+        if (type)
+            *type = PLAT_SETTING_DWORD;
+        if (!data)
+            return 0;
+        if (size < sizeof(number))
+            return PLAT_SETTING_MORE_DATA;
+        memcpy(data, &number, sizeof(number));
+        return 0;
+    }
+    if (*value != '"')
+        return PLAT_SETTING_NOT_FOUND;
+
+    std::string text;
+    for (value++; *value && *value != '"'; value++)
+    {
+        if (*value == '\\' && value[1])
+        {
+            value++;
+            text += *value == 'n' ? '\n' : *value == 'r' ? '\r' : *value;
+        }
+        else
+            text += *value;
+    }
+    if (type)
+        *type = PLAT_SETTING_STRING;
+    if (!data)
+        return 0;
+    if (text.size() + 1 > size)
+        return PLAT_SETTING_MORE_DATA;
+    memcpy(data, text.c_str(), text.size() + 1);
+    return 0;
+#endif
+}
+
+int32_t PlatWriteSettingString(const char* name, const char* value)
+{
+#if defined(_WIN32)
+    return WriteRegistryValue(name, REG_SZ, value, (DWORD)strlen(value) + 1);
+#else
+    std::string text = "\"";
+    for (const char* p = value; *p; p++)
+    {
+        if (*p == '"' || *p == '\\')
+        {
+            text += '\\';
+            text += *p;
+        }
+        else if (*p == '\n')
+            text += "\\n";
+        else if (*p == '\r')
+            text += "\\r";
+        else
+            text += *p;
+    }
+    text += '"';
+    return WriteSettingLine(name, text);
+#endif
+}
+
+int32_t PlatWriteSettingDword(const char* name, uint32_t value)
+{
+#if defined(_WIN32)
+    return WriteRegistryValue(name, REG_DWORD, &value, sizeof(value));
+#else
+    char text[32];
+    snprintf(text, sizeof(text), "dword:%08x", value);
+    return WriteSettingLine(name, text);
+#endif
+}
+
+// the process and the system
+
+#if defined(_WIN32)
+#include <intrin.h>
+#else
+#if defined(__i386__) || defined(__x86_64__)
+#include <cpuid.h>
+#include <x86intrin.h>
+#endif
+#if defined(__linux__)
+#include <sched.h>
+#include <sys/sysinfo.h>
+#endif
+#include <string>
+
+static std::string s_commandLine;
+#endif
+
+void PlatSetCommandLine(int argc, char** argv)
+{
+#if defined(_WIN32)
+    (void)argc;
+    (void)argv;
+#else
+    s_commandLine.clear();
+    for (int i = 0; i < argc; i++)
+    {
+        const char* argument = argv[i];
+        bool quoted = false;
+
+        // the game's split takes no empty argument and no quotes inside one
+        if (!argument[0])
+            continue;
+        for (const char* p = argument; *p; p++)
+        {
+            if ((unsigned char)*p <= ' ')
+                quoted = true;
+        }
+        if (!s_commandLine.empty())
+            s_commandLine += ' ';
+        if (quoted)
+            s_commandLine += '"';
+        s_commandLine += argument;
+        if (quoted)
+            s_commandLine += '"';
+    }
+#endif
+}
+
+const char* PlatGetCommandLine()
+{
+#if defined(_WIN32)
+    return GetCommandLineA();
+#else
+    return s_commandLine.c_str();
+#endif
+}
+
+void PlatPinToOneCore()
+{
+#if defined(_WIN32)
+    DWORD_PTR processMask, systemMask;
+
+    if (GetProcessAffinityMask(GetCurrentProcess(), &processMask, &systemMask) && processMask)
+        SetProcessAffinityMask(GetCurrentProcess(), processMask & (~processMask + 1));
+#elif defined(__linux__)
+    // the calling thread's, which the threads it starts later inherit: called before any is started
+    cpu_set_t set;
+
+    if (sched_getaffinity(0, sizeof(set), &set) != 0)
+        return;
+    for (int cpu = 0; cpu < CPU_SETSIZE; cpu++)
+    {
+        if (CPU_ISSET(cpu, &set))
+        {
+            CPU_ZERO(&set);
+            CPU_SET(cpu, &set);
+            sched_setaffinity(0, sizeof(set), &set);
+            return;
+        }
+    }
+#endif
+}
+
+bool PlatIsDebuggerPresent()
+{
+#if defined(_WIN32)
+    return IsDebuggerPresent() != FALSE;
+#elif defined(__linux__)
+    // a tracer's pid in the process's status
+    FILE* file = fopen("/proc/self/status", "r");
+    char line[256];
+    bool traced = false;
+
+    if (!file)
+        return false;
+    while (fgets(line, sizeof(line), file))
+    {
+        if (strncmp(line, "TracerPid:", 10) == 0)
+        {
+            traced = atoi(line + 10) != 0;
+            break;
+        }
+    }
+    fclose(file);
+    return traced;
+#else
+    return false;
+#endif
+}
+
+uint64_t PlatReadTimeStampCounter()
+{
+#if defined(_MSC_VER) && (defined(_M_IX86) || defined(_M_X64))
+    return __rdtsc();
+#elif defined(__i386__) || defined(__x86_64__)
+    return __rdtsc();
+#else
+    return SDL_GetPerformanceCounter();
+#endif
+}
+
+bool PlatGetCpuVendor(char* vendor)
+{
+    // cpuid 0: the vendor in ebx, edx, ecx
+#if defined(_MSC_VER) && (defined(_M_IX86) || defined(_M_X64))
+    int registers[4];
+
+    __cpuid(registers, 0);
+    memcpy(vendor, &registers[1], 4);
+    memcpy(vendor + 4, &registers[3], 4);
+    memcpy(vendor + 8, &registers[2], 4);
+    return true;
+#elif defined(__i386__) || defined(__x86_64__)
+    unsigned int eax, ebx, ecx, edx;
+
+    if (!__get_cpuid(0, &eax, &ebx, &ecx, &edx))
+        return false;
+    memcpy(vendor, &ebx, 4);
+    memcpy(vendor + 4, &edx, 4);
+    memcpy(vendor + 8, &ecx, 4);
+    return true;
+#else
+    (void)vendor;
+    return false;
+#endif
+}
+
+void PlatGetOsVersion(uint32_t* platformId, uint32_t* major, uint32_t* minor)
+{
+#if defined(_WIN32)
+    OSVERSIONINFOA version;
+
+    version.dwOSVersionInfoSize = sizeof(version);
+#pragma warning(suppress : 4996)
+    GetVersionExA(&version);
+    *platformId = version.dwPlatformId;
+    *major = version.dwMajorVersion;
+    *minor = version.dwMinorVersion;
+#else
+    *platformId = PLAT_OS_WIN32_NT;
+    *major = 10;
+    *minor = 0;
+#endif
+}
+
+void PlatGetMemoryStatus(PlatMemoryStatus* status)
+{
+#if defined(_WIN32)
+    MEMORYSTATUS memory;
+
+    GlobalMemoryStatus(&memory);
+    status->totalPhys = memory.dwTotalPhys;
+    status->availPhys = memory.dwAvailPhys;
+    status->totalVirtual = memory.dwTotalVirtual;
+    status->availVirtual = memory.dwAvailVirtual;
+#elif defined(__linux__)
+    struct sysinfo info;
+
+    memset(status, 0, sizeof(*status));
+    if (sysinfo(&info) != 0)
+        return;
+    status->totalPhys = (uint64_t)info.totalram * info.mem_unit;
+    status->availPhys = (uint64_t)info.freeram * info.mem_unit;
+    // deviation: the memory and swap the system has, windows' was the process's address space
+    status->totalVirtual = status->totalPhys + (uint64_t)info.totalswap * info.mem_unit;
+    status->availVirtual = status->availPhys + (uint64_t)info.freeswap * info.mem_unit;
+#else
+    status->totalPhys = (uint64_t)SDL_GetSystemRAM() << 20;
+    status->availPhys = status->totalPhys;
+    status->totalVirtual = status->totalPhys;
+    status->availVirtual = status->totalPhys;
+#endif
+}
+
+#if !defined(_WIN32)
+// the locale's language as a windows language id: the languages the game has texts or keyboards for, else english
+static uint16_t LocaleLanguageId()
+{
+    static const struct
+    {
+        const char* code;
+        uint16_t primary;
+    } languages[] = {
+        {"en", 0x09}, {"de", 0x07}, {"fr", 0x0c}, {"es", 0x0a}, {"it", 0x10},
+    };
+    const char* locale = getenv("LC_ALL");
+
+    if (!locale || !*locale)
+        locale = getenv("LC_MESSAGES");
+    if (!locale || !*locale)
+        locale = getenv("LANG");
+    if (!locale)
+        locale = "";
+
+    for (size_t i = 0; i < SDL_arraysize(languages); i++)
+    {
+        if (SDL_strncasecmp(locale, languages[i].code, 2) == 0 && !SDL_isalpha((unsigned char)locale[2]))
+        {
+            // SUBLANG_DEFAULT, but australia's english (SUBLANG_ENGLISH_AUS), which the game tests
+            uint16_t sub = 0x01;
+            if (languages[i].primary == 0x09 && SDL_strncasecmp(locale + 2, "_AU", 3) == 0)
+                sub = 0x03;
+            return (uint16_t)(languages[i].primary | sub << 10);
+        }
+    }
+    return 0x0409;
+}
+#endif
+
+void PlatGetLanguageIds(uint16_t* system, uint16_t* user, uint16_t* keyboard)
+{
+#if defined(_WIN32)
+    *system = LANGIDFROMLCID(GetSystemDefaultLCID());
+    *user = LANGIDFROMLCID(GetUserDefaultLCID());
+    *keyboard = LOWORD((DWORD_PTR)GetKeyboardLayout(0));
+#else
+    // deviation: the keyboard's layout is the locale's language too
+    *system = *user = *keyboard = LocaleLanguageId();
+#endif
+}
+
+bool PlatFindCdromVolume(const char* label, char* root, size_t size)
+{
+#if defined(_WIN32)
+    char drive[5];
+    char volume[256];
+    int length = 0;
+    bool found = false;
+
+    uint32_t needed = GetLogicalDriveStringsA(0, NULL);
+    char* drives = new char[needed];
+    uint32_t count = GetLogicalDriveStringsA(needed, drives);
+
+    // "C:\", "D:\" and so on, each terminated
+    for (uint32_t i = 0; i < count; i++)
+    {
+        drive[length] = drives[i];
+        length++;
+
+        if (drives[i] == '\0')
+        {
+            if (GetDriveTypeA(drive) == DRIVE_CDROM && GetVolumeInformationA(drive, volume, 255, NULL, NULL, NULL, NULL, 0) && strcmp(volume, label) == 0)
+            {
+                found = SDL_strlcpy(root, drive, size) < size;
+                break;
+            }
+
+            length = 0;
+        }
+    }
+
+    delete[] drives;
+
+    return found;
+#else
+    // deviation: no disc lookup off windows
+    (void)label;
+    (void)root;
+    (void)size;
+    return false;
+#endif
+}
+
+void PlatSuppressCriticalErrorBoxes(bool suppress)
+{
+#if defined(_WIN32)
+    SetErrorMode(suppress ? SEM_FAILCRITICALERRORS : 0);
+#else
+    (void)suppress;
+#endif
+}
+
+#if defined(_WIN32)
+static STICKYKEYS s_savedStickyKeys;
+#endif
+
+void PlatClearForegroundLockTimeout()
+{
+#if defined(_WIN32)
+    SystemParametersInfoA(SPI_SETFOREGROUNDLOCKTIMEOUT, 0, 0, SPIF_SENDCHANGE);
+#endif
+}
+
+void PlatDisableSystemSettings()
+{
+#if defined(_WIN32)
+    STICKYKEYS stickyKeys;
+
+    SystemParametersInfoA(SPI_SETSCREENSAVEACTIVE, 0, 0, SPIF_SENDCHANGE);
+    SystemParametersInfoA(SPI_SETPOWEROFFACTIVE, 0, 0, SPIF_SENDCHANGE);
+    SystemParametersInfoA(SPI_SETLOWPOWERACTIVE, 0, 0, SPIF_SENDCHANGE);
+
+    s_savedStickyKeys.cbSize = sizeof(STICKYKEYS);
+    stickyKeys.cbSize = sizeof(STICKYKEYS);
+
+    SystemParametersInfoA(SPI_GETSTICKYKEYS, sizeof(STICKYKEYS), &s_savedStickyKeys, SPIF_SENDCHANGE);
+
+    // SKF_HOTKEYACTIVE off, and sticky keys with it
+    stickyKeys.dwFlags = 0x100;
+
+    SystemParametersInfoA(SPI_SETSTICKYKEYS, sizeof(STICKYKEYS), &stickyKeys, SPIF_SENDCHANGE);
+#endif
+}
+
+void PlatRestoreSystemSettings()
+{
+#if defined(_WIN32)
+    SystemParametersInfoA(SPI_SETSTICKYKEYS, sizeof(STICKYKEYS), &s_savedStickyKeys, SPIF_SENDCHANGE);
+    SystemParametersInfoA(SPI_SETPOWEROFFACTIVE, 1, 0, SPIF_SENDCHANGE);
+    SystemParametersInfoA(SPI_SETLOWPOWERACTIVE, 1, 0, SPIF_SENDCHANGE);
+    SystemParametersInfoA(SPI_SETSCREENSAVEACTIVE, 1, 0, SPIF_SENDCHANGE);
+#endif
+}
+
+// windows
+
+void* PlatGetNativeWindow(SDL_Window* window)
+{
+#if defined(_WIN32)
+    return SDL_GetPointerProperty(SDL_GetWindowProperties(window), SDL_PROP_WINDOW_WIN32_HWND_POINTER, NULL);
+#else
+    return window;
+#endif
+}
+
+void PlatClearWindowTopmost(SDL_Window* window)
+{
+#if defined(_WIN32)
+    HWND handle = (HWND)PlatGetNativeWindow(window);
+
+    if (handle)
+        SetWindowPos(handle, HWND_NOTOPMOST, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
+#else
+    (void)window;
+#endif
+}
+
+#if defined(_WIN32)
+static void (*s_sizeMoveCallback)();
+
+static bool SDLCALL SizeMoveHook(void* userdata, MSG* msg)
+{
+    if (msg->message == WM_ENTERSIZEMOVE && s_sizeMoveCallback)
+        s_sizeMoveCallback();
+    return true;
+}
+#endif
+
+void PlatSetSizeMoveCallback(void (*callback)())
+{
+#if defined(_WIN32)
+    s_sizeMoveCallback = callback;
+    SDL_SetWindowsMessageHook(callback ? SizeMoveHook : NULL, NULL);
+#else
+    (void)callback;
 #endif
 }
 
@@ -657,4 +1486,356 @@ int16_t PlatGetAsyncKeyState(int vk)
         s_pressed[vk] = false;
     }
     return state;
+}
+
+// folders
+
+#if defined(_WIN32)
+struct PlatDirectory
+{
+    HANDLE find;
+    WIN32_FIND_DATAA data;
+    bool first;
+};
+
+PlatDirectory* PlatOpenDirectory(const char* path)
+{
+    char search[PLAT_MAX_PATH * 2];
+    snprintf(search, sizeof(search), "%s\\*.*", path);
+    PlatDirectory* directory = new PlatDirectory;
+    directory->find = FindFirstFileA(search, &directory->data);
+    if (directory->find == INVALID_HANDLE_VALUE)
+    {
+        delete directory;
+        return NULL;
+    }
+    directory->first = true;
+    return directory;
+}
+
+bool PlatReadDirectory(PlatDirectory* directory, PlatDirectoryEntry* entry)
+{
+    if (!directory->first && !FindNextFileA(directory->find, &directory->data))
+        return false;
+    directory->first = false;
+    strcpy(entry->name, directory->data.cFileName);
+    entry->isDirectory = (directory->data.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) != 0;
+    return true;
+}
+
+void PlatCloseDirectory(PlatDirectory* directory)
+{
+    FindClose(directory->find);
+    delete directory;
+}
+
+ePlatPathType PlatGetPathType(const char* path)
+{
+    DWORD attributes = GetFileAttributesA(path);
+    if (attributes == INVALID_FILE_ATTRIBUTES)
+        return PLAT_PATH_NONE;
+    return (attributes & FILE_ATTRIBUTE_DIRECTORY) ? PLAT_PATH_DIRECTORY : PLAT_PATH_FILE;
+}
+#else
+struct PlatDirectory
+{
+    DIR* dir;
+    char path[PLAT_MAX_PATH];
+};
+
+PlatDirectory* PlatOpenDirectory(const char* path)
+{
+    char resolved[PLAT_MAX_RESOLVED_PATH];
+    path = PlatResolvePath(path, resolved, sizeof(resolved));
+    DIR* dir = opendir(path);
+    if (!dir)
+        return NULL;
+    PlatDirectory* directory = new PlatDirectory;
+    directory->dir = dir;
+    SDL_strlcpy(directory->path, path, sizeof(directory->path));
+    return directory;
+}
+
+bool PlatReadDirectory(PlatDirectory* directory, PlatDirectoryEntry* entry)
+{
+    struct dirent* found = readdir(directory->dir);
+    if (!found)
+        return false;
+    SDL_strlcpy(entry->name, found->d_name, sizeof(entry->name));
+    // d_type doesn't follow links, FindFirstFileA's attributes are the target's for a folder link
+    char full[PLAT_MAX_PATH * 2];
+    snprintf(full, sizeof(full), "%s/%s", directory->path, found->d_name);
+    entry->isDirectory = PlatGetPathType(full) == PLAT_PATH_DIRECTORY;
+    return true;
+}
+
+void PlatCloseDirectory(PlatDirectory* directory)
+{
+    closedir(directory->dir);
+    delete directory;
+}
+
+ePlatPathType PlatGetPathType(const char* path)
+{
+    char resolved[PLAT_MAX_RESOLVED_PATH];
+    struct stat info;
+    if (stat(PlatResolvePath(path, resolved, sizeof(resolved)), &info) != 0)
+        return PLAT_PATH_NONE;
+    return S_ISDIR(info.st_mode) ? PLAT_PATH_DIRECTORY : PLAT_PATH_FILE;
+}
+#endif
+
+// wide text
+
+#if defined(_WIN32)
+size_t PlatUtf8ToWide(const char* text, wchar_t* out, size_t outSize)
+{
+    if (outSize == 0)
+        return 0;
+    int length = MultiByteToWideChar(CP_UTF8, 0, text, -1, out, (int)outSize);
+    if (length <= 0)
+    {
+        out[0] = L'\0';
+        return 0;
+    }
+    return (size_t)length - 1;
+}
+
+size_t PlatWideToUtf8(const wchar_t* text, char* out, size_t outSize)
+{
+    if (outSize == 0)
+        return 0;
+    int length = WideCharToMultiByte(CP_UTF8, 0, text, -1, out, (int)outSize, NULL, NULL);
+    if (length <= 0)
+    {
+        out[0] = '\0';
+        return 0;
+    }
+    return (size_t)length - 1;
+}
+#else
+// one code point of utf-8, U+FFFD and a byte for an invalid sequence
+static uint32_t DecodeUtf8(const unsigned char*& p)
+{
+    unsigned char c = *p++;
+    if (c < 0x80)
+        return c;
+    int extra;
+    uint32_t cp, min;
+    if ((c & 0xe0) == 0xc0)
+        extra = 1, cp = c & 0x1f, min = 0x80;
+    else if ((c & 0xf0) == 0xe0)
+        extra = 2, cp = c & 0x0f, min = 0x800;
+    else if ((c & 0xf8) == 0xf0)
+        extra = 3, cp = c & 0x07, min = 0x10000;
+    else
+        return 0xfffd;
+    for (int i = 0; i < extra; i++)
+    {
+        if ((p[i] & 0xc0) != 0x80)
+            return 0xfffd;
+    }
+    for (int i = 0; i < extra; i++)
+        cp = (cp << 6) | (*p++ & 0x3f);
+    if (cp < min || cp > 0x10ffff || (cp >= 0xd800 && cp <= 0xdfff))
+        return 0xfffd;
+    return cp;
+}
+
+size_t PlatUtf8ToWide(const char* text, wchar_t* out, size_t outSize)
+{
+    if (outSize == 0)
+        return 0;
+    const unsigned char* p = (const unsigned char*)text;
+    size_t length = 0;
+    while (*p && length + 1 < outSize)
+        out[length++] = (wchar_t)DecodeUtf8(p);
+    out[length] = L'\0';
+    return length;
+}
+
+size_t PlatWideToUtf8(const wchar_t* text, char* out, size_t outSize)
+{
+    if (outSize == 0)
+        return 0;
+    size_t length = 0;
+    for (; *text; text++)
+    {
+        uint32_t cp = (uint32_t)*text;
+        if (cp > 0x10ffff || (cp >= 0xd800 && cp <= 0xdfff))
+            cp = 0xfffd;
+        char bytes[4];
+        size_t count;
+        if (cp < 0x80)
+            bytes[0] = (char)cp, count = 1;
+        else if (cp < 0x800)
+            bytes[0] = (char)(0xc0 | (cp >> 6)), bytes[1] = (char)(0x80 | (cp & 0x3f)), count = 2;
+        else if (cp < 0x10000)
+            bytes[0] = (char)(0xe0 | (cp >> 12)), bytes[1] = (char)(0x80 | ((cp >> 6) & 0x3f)),
+            bytes[2] = (char)(0x80 | (cp & 0x3f)), count = 3;
+        else
+            bytes[0] = (char)(0xf0 | (cp >> 18)), bytes[1] = (char)(0x80 | ((cp >> 12) & 0x3f)),
+            bytes[2] = (char)(0x80 | ((cp >> 6) & 0x3f)), bytes[3] = (char)(0x80 | (cp & 0x3f)), count = 4;
+        // never a cut character
+        if (length + count >= outSize)
+            break;
+        memcpy(out + length, bytes, count);
+        length += count;
+    }
+    out[length] = '\0';
+    return length;
+}
+#endif
+
+// the process
+
+char** PlatGetCommandLineUtf8(int* argc)
+{
+    *argc = 0;
+#if defined(_WIN32)
+    int count = 0;
+    LPWSTR* wide = CommandLineToArgvW(GetCommandLineW(), &count);
+    if (!wide)
+        return NULL;
+    size_t bytes = (count + 1) * sizeof(char*);
+    for (int i = 0; i < count; i++)
+    {
+        int length = WideCharToMultiByte(CP_UTF8, 0, wide[i], -1, NULL, 0, NULL, NULL);
+        bytes += length > 0 ? length : 1;
+    }
+    char** argv = (char**)SDL_malloc(bytes);
+    if (argv)
+    {
+        char* text = (char*)(argv + count + 1);
+        char* end = (char*)argv + bytes;
+        for (int i = 0; i < count; i++)
+        {
+            argv[i] = text;
+            int length = WideCharToMultiByte(CP_UTF8, 0, wide[i], -1, text, (int)(end - text), NULL, NULL);
+            if (length <= 0)
+            {
+                *text = '\0';
+                length = 1;
+            }
+            text += length;
+        }
+        argv[count] = NULL;
+        *argc = count;
+    }
+    LocalFree(wide);
+    return argv;
+#elif defined(__linux__)
+    // the arguments as the kernel keeps them, each terminated
+    FILE* file = fopen("/proc/self/cmdline", "rb");
+    if (!file)
+        return NULL;
+    size_t size = 0, capacity = 4096;
+    char* data = (char*)SDL_malloc(capacity);
+    while (data)
+    {
+        size += fread(data + size, 1, capacity - size, file);
+        if (size < capacity)
+            break;
+        capacity *= 2;
+        char* grown = (char*)SDL_realloc(data, capacity);
+        if (!grown)
+            SDL_free(data);
+        data = grown;
+    }
+    fclose(file);
+    if (!data)
+        return NULL;
+    int count = 0;
+    for (size_t i = 0; i < size; i++)
+        count += data[i] == '\0';
+    if (size > 0 && data[size - 1] != '\0')
+        count++;
+    char** argv = (char**)SDL_malloc((count + 1) * sizeof(char*) + size + 1);
+    if (argv)
+    {
+        char* text = (char*)(argv + count + 1);
+        memcpy(text, data, size);
+        text[size] = '\0';
+        for (int i = 0; i < count; i++)
+        {
+            argv[i] = text;
+            text += strlen(text) + 1;
+        }
+        argv[count] = NULL;
+        *argc = count;
+    }
+    SDL_free(data);
+    return argv;
+#else
+#pragma todo("the command line off windows and linux (main's argv)")
+    return NULL;
+#endif
+}
+
+bool PlatGetProcessMemory(uint64_t* committed, uint64_t* resident)
+{
+#if defined(_WIN32)
+    PROCESS_MEMORY_COUNTERS counters;
+    memset(&counters, 0, sizeof(counters));
+    if (!GetProcessMemoryInfo(GetCurrentProcess(), &counters, sizeof(counters)))
+        return false;
+    *committed = counters.PagefileUsage;
+    *resident = counters.WorkingSetSize;
+    return true;
+#elif defined(__linux__)
+    // statm's pages: size resident shared text lib data dt
+    FILE* file = fopen("/proc/self/statm", "r");
+    if (!file)
+        return false;
+    unsigned long long size, pages, shared, text, lib, data;
+    int fields = fscanf(file, "%llu %llu %llu %llu %llu %llu", &size, &pages, &shared, &text, &lib, &data);
+    fclose(file);
+    if (fields != 6)
+        return false;
+    uint64_t pageSize = (uint64_t)sysconf(_SC_PAGESIZE);
+    // deviation: data and stack stand for windows' committed private bytes
+    *committed = data * pageSize;
+    *resident = pages * pageSize;
+    return true;
+#else
+    (void)committed;
+    (void)resident;
+    return false;
+#endif
+}
+
+void PlatRequestQuit()
+{
+    SDL_Event event;
+    SDL_zero(event);
+    event.type = SDL_EVENT_QUIT;
+    SDL_PushEvent(&event);
+}
+
+bool PlatIsReadable(const void* memory, size_t size)
+{
+    if (size == 0)
+        return true;
+#if defined(_WIN32)
+    return !IsBadReadPtr(memory, size);
+#elif defined(__linux__)
+    // the kernel's copy fails rather than faulting on what can't be read
+    char buffer[256];
+    const char* p = (const char*)memory;
+    while (size > 0)
+    {
+        size_t chunk = size < sizeof(buffer) ? size : sizeof(buffer);
+        struct iovec local = {buffer, chunk};
+        struct iovec remote = {(void*)p, chunk};
+        if (process_vm_readv(getpid(), &local, 1, &remote, 1, 0) != (ssize_t)chunk)
+            return false;
+        p += chunk;
+        size -= chunk;
+    }
+    return true;
+#else
+#pragma todo("readable memory off windows and linux")
+    (void)memory;
+    return true;
+#endif
 }

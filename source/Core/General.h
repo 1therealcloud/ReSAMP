@@ -5,7 +5,10 @@
 #include <stdlib.h>
 #include <string.h>
 
+// the crt's old name, as the original's files before AnimManager.cpp call it; posix has its own
+#if defined(_MSC_VER)
 #define strcasecmp stricmp
+#endif
 
 inline int32 align4bytes(int32 value)
 {

@@ -1,6 +1,3 @@
-#if defined(_WIN32)
-#include <objbase.h> // CoInitialize
-#endif
 #include "../FrontEnd/Frontend.h"
 #include "../Maths/Maths.h"
 #include "../skeleton/skeleton.h"
@@ -640,11 +637,8 @@ bool CAEAudioHardware::Initialise()
     if (!m_pTrackLoader->Initialise())
         return false;
 
-#if defined(_WIN32)
-    // the original's, for DirectSound: kept so the game's thread is a single-threaded apartment before miniaudio's
-    // context asks for a multithreaded one, which then leaves it as it is
-    CoInitialize(NULL);
-#endif
+    // the original's CoInitialize for DirectSound goes: sdl's video init has made this thread a single-threaded
+    // apartment already (WIN_VideoInit), which miniaudio's context then leaves as it is
 
     // the original's primary buffer is 48 kHz stereo 16-bit, with the 3D listener at the origin facing +y with -z up,
     // and EAX's reverb set up on it

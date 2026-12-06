@@ -34,11 +34,6 @@ int32 CMemoryMgr::m_id;
 int32* CMemoryMgr::m_pMemUsedArray;
 int32* CMemoryMgr::m_pBlockArray;
 
-// CreateSemaphoreA, for fuckoff below: nothing else in this file uses the Windows API. winbase.h's MoveMemory macro
-// (RtlMoveMemory) would rename CMemoryMgr::MoveMemory below, so it goes.
-#include <windows.h>
-#undef MoveMemory
-
 void CMemoryMgr::Init() {}
 
 void CMemoryMgr::Shutdown() {}
