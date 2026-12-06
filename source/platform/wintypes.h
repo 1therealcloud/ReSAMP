@@ -196,8 +196,20 @@ inline int PtInRect(const RECT* rect, POINT point)
 #define LANG_FRENCH 0x0c
 #define LANG_ITALIAN 0x10
 #define SUBLANG_ENGLISH_AUS 0x03
+#define LANG_CHINESE 0x04
+#define LANG_JAPANESE 0x11
+#define LANG_KOREAN 0x12
+#define SUBLANG_CHINESE_TRADITIONAL 0x01
+#define SUBLANG_CHINESE_SIMPLIFIED 0x02
+#define MAKELANGID(p, s) ((((WORD)(s)) << 10) | (WORD)(p))
 #define PRIMARYLANGID(lgid) ((WORD)(lgid) & 0x3ff)
 #define SUBLANGID(lgid) ((WORD)(lgid) >> 10)
+
+// imm.h's composition attributes
+#define ATTR_INPUT 0x00
+#define ATTR_TARGET_CONVERTED 0x01
+#define ATTR_CONVERTED 0x02
+#define ATTR_TARGET_NOTCONVERTED 0x03
 
 // the virtual-key codes
 #include "vkcodes.h"

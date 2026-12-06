@@ -2,6 +2,11 @@
 #include "dxutgui.h"
 #include "fontrender.h"
 
+#include <string.h>
+
+#define LANG_CHT MAKELANGID(LANG_CHINESE, SUBLANG_CHINESE_TRADITIONAL)
+#define LANG_CHS MAKELANGID(LANG_CHINESE, SUBLANG_CHINESE_SIMPLIFIED)
+
 #if defined(_WIN32)
 
 #include <immdev.h>
@@ -24,8 +29,6 @@
 #define CHS_IMEFILENAME1 "PINTLGNT.IME" // mspy1.5/2/3
 #define CHS_IMEFILENAME2 "MSSCIPYA.IME" // mspy3 for officexp
 
-#define LANG_CHT MAKELANGID(LANG_CHINESE, SUBLANG_CHINESE_TRADITIONAL)
-#define LANG_CHS MAKELANGID(LANG_CHINESE, SUBLANG_CHINESE_SIMPLIFIED)
 #define _CHT_HKL ((HKL)(INT_PTR)0xE0080404)  // new phonetic
 #define _CHT_HKL2 ((HKL)(INT_PTR)0xE0090404) // new chang jie
 #define _CHS_HKL ((HKL)(INT_PTR)0xE00E0804)  // mspy
@@ -49,16 +52,29 @@
 static HINSTANCE s_hDllIme;
 static UINT(WINAPI* _GetReadingString)(HIMC, UINT, LPWSTR, PINT, BOOL*, PUINT);
 static BOOL(WINAPI* _ShowReadingWindow)(HIMC, BOOL);
-static bool s_bImeInitialized;
 
 HKL CDXUTIMEEditBox::s_hklCurrent;
+HIMC CDXUTIMEEditBox::s_hImcDef;
+CGrowableArray<CDXUTIMEEditBox::CInputLocale> CDXUTIMEEditBox::s_Locale;
+
+#else
+
+#include "../../win/osw.h"
+
+#include <SDL3/SDL.h>
+
+uint16 CDXUTIMEEditBox::s_wLangCurrent = MAKELANGID(LANG_ENGLISH, 0);
+
+#endif
+
+static bool s_bImeInitialized;
+
 bool CDXUTIMEEditBox::s_bVerticalCand;
 WCHAR CDXUTIMEEditBox::s_aszIndicator[5][3] = {
     L"En", L"\x7B80", L"\x7E41", L"\xAC00", L"\x3042",
 };
 LPWSTR CDXUTIMEEditBox::s_wszCurrIndicator = CDXUTIMEEditBox::s_aszIndicator[0];
 bool CDXUTIMEEditBox::s_bInsertOnType;
-HIMC CDXUTIMEEditBox::s_hImcDef;
 CDXUTIMEEditBox::IMESTATE CDXUTIMEEditBox::s_ImeState = IMEUI_STATE_OFF;
 bool CDXUTIMEEditBox::s_bEnableImeSystem;
 POINT CDXUTIMEEditBox::s_ptCompString;
@@ -72,7 +88,6 @@ CDXUTIMEEditBox::CCandList CDXUTIMEEditBox::s_CandList;
 bool CDXUTIMEEditBox::s_bShowReadingWindow;
 bool CDXUTIMEEditBox::s_bHorizontalReading;
 bool CDXUTIMEEditBox::s_bChineseIME;
-CGrowableArray<CDXUTIMEEditBox::CInputLocale> CDXUTIMEEditBox::s_Locale;
 
 uint32 g_inputImeActivityTick;
 
@@ -104,16 +119,18 @@ CDXUTIMEEditBox::CDXUTIMEEditBox(CDXUTDialog* pDialog)
     m_IndicatorImeColor = 0xffc8c8ff;
     m_IndicatorEngColor = 0xffffffff;
     m_IndicatorBkColor = 0xffffffff;
-    ZeroMemory(&m_rcIndicator, sizeof(m_rcIndicator));
+    memset(&m_rcIndicator, 0, sizeof(m_rcIndicator));
 }
 
 CDXUTIMEEditBox::~CDXUTIMEEditBox() {}
 
+#if defined(_WIN32)
 void CDXUTIMEEditBox::SendKey(uint8 nVirtKey)
 {
     keybd_event(nVirtKey, 0, 0, 0);
     keybd_event(nVirtKey, 0, KEYEVENTF_KEYUP, 0);
 }
+#endif
 
 void CDXUTIMEEditBox::UpdateRects()
 {
@@ -132,6 +149,14 @@ void CDXUTIMEEditBox::UpdateRects()
     m_rcBoundingBox.right = m_rcBoundingBox.left + m_width;
 }
 
+void CDXUTIMEEditBox::ResetCompositionString()
+{
+    s_nCompCaret = 0;
+    s_CompString.SetText(L"");
+    memset(s_abCompStringAttr, 0, sizeof(s_abCompStringAttr));
+}
+
+#if defined(_WIN32)
 // 0 for non chinese / old chinese ime, else version | language (index 0) or dwFileVersionLS (index 1)
 uint32 CDXUTIMEEditBox::GetImeId(UINT uIndex)
 {
@@ -304,13 +329,6 @@ void CDXUTIMEEditBox::SetupImeApi()
         return;
     _GetReadingString = (UINT(WINAPI*)(HIMC, UINT, LPWSTR, PINT, BOOL*, PUINT))(GetProcAddress(s_hDllIme, "GetReadingString"));
     _ShowReadingWindow = (BOOL(WINAPI*)(HIMC, BOOL))(GetProcAddress(s_hDllIme, "ShowReadingWindow"));
-}
-
-void CDXUTIMEEditBox::ResetCompositionString()
-{
-    s_nCompCaret = 0;
-    s_CompString.SetText(L"");
-    ZeroMemory(s_abCompStringAttr, sizeof(s_abCompStringAttr));
 }
 
 // truncates the composition string by sending keystrokes to the window
@@ -1224,6 +1242,7 @@ bool CDXUTIMEEditBox::MsgProc(UINT uMsg, WPARAM wParam, LPARAM lParam)
 
     return trapped;
 }
+#endif
 
 void CDXUTIMEEditBox::RenderCandidateReadingWindow(float fElapsedTime, bool bReading)
 {
@@ -1269,8 +1288,10 @@ void CDXUTIMEEditBox::RenderCandidateReadingWindow(float fElapsedTime, bool bRea
                 break;
             SetRect(&rc, 0, 0, 0, 0);
             m_pDialog->CalcTextRect(s_CandList.awszCandidate[i], m_Elements.GetAt(1), &rc);
-            nWidthRequired = __max(nWidthRequired, rc.right - rc.left);
-            nSingleLineHeight = __max(nSingleLineHeight, rc.bottom - rc.top);
+            if (rc.right - rc.left > nWidthRequired)
+                nWidthRequired = rc.right - rc.left;
+            if (rc.bottom - rc.top > nSingleLineHeight)
+                nSingleLineHeight = rc.bottom - rc.top;
         }
         nHeightRequired = nSingleLineHeight * nNumEntries;
     }
@@ -1372,7 +1393,7 @@ void CDXUTIMEEditBox::RenderComposition(float fElapsedTime)
         int nLastInLine;
         int bTrail;
         s_CompString.XtoCP(m_rcText.right - rc.left, &nLastInLine, &bTrail);
-        int nNumCharToDraw = __min(nCharLeft, nLastInLine);
+        int nNumCharToDraw = nCharLeft < nLastInLine ? nCharLeft : nLastInLine;
         m_pDialog->CalcTextRect(pwszComp, pElement, &rc, nNumCharToDraw);
 
         // korean blinks the background as a caret
@@ -1498,7 +1519,8 @@ void CDXUTIMEEditBox::Render(float fElapsedTime)
         {
             RECT rc = {0, 0, 0, 0};
             m_pDialog->CalcTextRect(s_aszIndicator[i], m_Elements.GetAt(9), &rc);
-            m_nIndicatorWidth = __max(m_nIndicatorWidth, rc.right - rc.left);
+            if (rc.right - rc.left > m_nIndicatorWidth)
+                m_nIndicatorWidth = rc.right - rc.left;
         }
         UpdateRects();
     }
@@ -1523,6 +1545,30 @@ void CDXUTIMEEditBox::Render(float fElapsedTime)
             RenderCandidateReadingWindow(fElapsedTime, true);
         else if (s_CandList.bShowWindow)
             RenderCandidateReadingWindow(fElapsedTime, false);
+
+#if !defined(_WIN32)
+        // where the system's own ime popups go when it draws them itself
+        if (m_bHasFocus)
+        {
+            static SDL_Rect s_rcLastArea;
+            POINT origin = m_pDialog->GetClientOrigin();
+            float density = SDL_GetWindowPixelDensity(OswGetWindow());
+            if (density <= 0.0f)
+                density = 1.0f;
+            SDL_Rect area;
+            area.x = (int)((origin.x + s_ptCompString.x) / density);
+            area.y = (int)((origin.y + s_ptCompString.y) / density);
+            area.w = (int)((m_rcText.right - s_ptCompString.x) / density);
+            area.h = (int)((m_rcText.bottom - m_rcText.top) / density);
+            if (area.w < 1)
+                area.w = 1;
+            if (memcmp(&area, &s_rcLastArea, sizeof(area)))
+            {
+                s_rcLastArea = area;
+                SDL_SetTextInputArea(OswGetWindow(), &area, 0);
+            }
+        }
+#endif
     }
 }
 
@@ -1536,6 +1582,7 @@ void CDXUTIMEEditBox::Initialize()
     s_CompString.SetBufferSize(MAX_COMPSTRING_SIZE);
 }
 
+#if defined(_WIN32)
 void CDXUTIMEEditBox::Uninitialize()
 {
     if (s_hDllIme)
@@ -1583,13 +1630,265 @@ bool ChatImeActive()
 
 #else
 
-// the system's ime has no state the game tracks here
+// deviation: off windows the ime comes through sdl's text editing events (ibus, fcitx, wayland's text input), the
+// box draws them as dxut drew imm32's; there is no reading window and the indicator is guessed from the keymap
+
+void CDXUTIMEEditBox::Uninitialize()
+{
+    s_bImeInitialized = false;
+}
+
+// no imm32 ime ids to tell old chinese imes apart
+uint32 CDXUTIMEEditBox::GetImeId(UINT)
+{
+    return 0;
+}
+
+void CDXUTIMEEditBox::EnableImeSystem(bool bEnable)
+{
+    s_bEnableImeSystem = bEnable;
+    // the box draws the composition and candidates instead of the system
+    if (bEnable)
+        SDL_SetHint(SDL_HINT_IME_IMPLEMENTED_UI, "composition,candidates");
+    else
+        SDL_ResetHint(SDL_HINT_IME_IMPLEMENTED_UI);
+    CheckInputLocale();
+}
+
+bool CDXUTIMEEditBox::StaticMsgProc(UINT, WPARAM, LPARAM)
+{
+    return false;
+}
+
+// the system's ui language, iso 639 and country, read once
+static void GetSystemLanguage(char language[3], char country[3])
+{
+    static char s_language[3], s_country[3];
+    static bool s_bRead;
+    if (!s_bRead)
+    {
+        s_bRead = true;
+        int count = 0;
+        SDL_Locale** locales = SDL_GetPreferredLocales(&count);
+        if (locales && count > 0 && locales[0]->language)
+        {
+            SDL_strlcpy(s_language, locales[0]->language, sizeof(s_language));
+            if (locales[0]->country)
+                SDL_strlcpy(s_country, locales[0]->country, sizeof(s_country));
+        }
+        SDL_free(locales);
+    }
+    SDL_memcpy(language, s_language, 3);
+    SDL_memcpy(country, s_country, 3);
+}
+
+// deviation: sdl has no layout name, the language is told from the script the keymap's letters are in, and the
+// system language where the script fits it; the abbreviation is the iso code ("Uk") rather than windows' ("UKR")
+void CDXUTIMEEditBox::CheckInputLocale()
+{
+    char language[3], country[3];
+    GetSystemLanguage(language, country);
+    // keymap characters, not the latin keycodes the game asks key events for
+    SDL_Keycode keyA = SDL_GetKeyFromScancode(SDL_SCANCODE_A, SDL_KMOD_NONE, false);
+    SDL_Keycode keyS = SDL_GetKeyFromScancode(SDL_SCANCODE_S, SDL_KMOD_NONE, false);
+
+    const char* abbreviation = nullptr;
+    s_wLangCurrent = MAKELANGID(LANG_ENGLISH, 0);
+    s_wszCurrIndicator = s_aszIndicator[INDICATOR_NON_IME];
+    if (keyA >= 0x400 && keyA < 0x530)
+        abbreviation = keyS == 0x456 ? "uk" : keyS == 0x44B ? "ru" : language;
+    else if (keyA >= 0x370 && keyA < 0x400)
+        abbreviation = "el";
+    else if (keyA >= 0x530 && keyA < 0x590)
+        abbreviation = "hy";
+    else if (keyA >= 0x590 && keyA < 0x600)
+        abbreviation = "he";
+    else if (keyA >= 0x600 && keyA < 0x700)
+        abbreviation = "ar";
+    else if (keyA >= 0xE00 && keyA < 0xE80)
+        abbreviation = "th";
+    else if (keyA >= 0x10A0 && keyA < 0x1100)
+        abbreviation = "ka";
+    else if (!SDL_strcmp(language, "zh"))
+    {
+        // the east asian imes type on a latin keymap
+        bool traditional = !SDL_strcmp(country, "TW") || !SDL_strcmp(country, "HK") || !SDL_strcmp(country, "MO");
+        s_wLangCurrent = MAKELANGID(LANG_CHINESE, traditional ? SUBLANG_CHINESE_TRADITIONAL : SUBLANG_CHINESE_SIMPLIFIED);
+        s_wszCurrIndicator = s_aszIndicator[traditional ? INDICATOR_CHT : INDICATOR_CHS];
+    }
+    else if (!SDL_strcmp(language, "ja"))
+    {
+        s_wLangCurrent = MAKELANGID(LANG_JAPANESE, 0);
+        s_wszCurrIndicator = s_aszIndicator[INDICATOR_JAPANESE];
+    }
+    else if (!SDL_strcmp(language, "ko"))
+    {
+        s_wLangCurrent = MAKELANGID(LANG_KOREAN, 0);
+        s_wszCurrIndicator = s_aszIndicator[INDICATOR_KOREAN];
+    }
+    else
+    {
+        // a latin keymap: the system language unless it is written in another script
+        static const char* const s_nonLatin[] = {"ru", "uk", "be", "bg", "mk", "sr", "kk", "ky", "mn", "tg", "el", "hy", "he",
+                                                 "yi", "ar", "fa", "ur", "th", "ka", "hi", "bn", "ta", "te"};
+        abbreviation = language[0] ? language : "en";
+        for (const char* nonLatin : s_nonLatin)
+            if (!SDL_strcmp(language, nonLatin))
+                abbreviation = "en";
+    }
+
+    if (s_wszCurrIndicator == s_aszIndicator[INDICATOR_NON_IME])
+    {
+        if (!abbreviation || !abbreviation[0] || !abbreviation[1])
+            abbreviation = "en";
+        s_wszCurrIndicator[0] = (WCHAR)SDL_toupper((unsigned char)abbreviation[0]);
+        s_wszCurrIndicator[1] = (WCHAR)SDL_tolower((unsigned char)abbreviation[1]);
+    }
+    s_bInsertOnType = GetPrimaryLanguage() == LANG_KOREAN;
+}
+
+void CDXUTIMEEditBox::OnFocusIn()
+{
+    CDXUTEditBox::OnFocusIn();
+    if (!s_bEnableImeSystem)
+        return;
+    CheckInputLocale();
+}
+
+void CDXUTIMEEditBox::OnFocusOut()
+{
+    CDXUTEditBox::OnFocusOut();
+    if (!s_bEnableImeSystem)
+        return;
+    // the comp string is dropped like richedit does
+    SDL_ClearComposition(OswGetWindow());
+    ResetCompositionString();
+    SetCandidates(nullptr, 0, -1, false);
+    s_bHideCaret = false;
+}
+
+// start and length are the ime's selected clause, in characters; no length puts just the caret at start
+void CDXUTIMEEditBox::SetComposition(const char* text, int start, int length)
+{
+    if (!s_bEnableImeSystem)
+        return;
+    g_inputImeActivityTick = PlatGetTickCount();
+    WCHAR wszComp[MAX_COMPSTRING_SIZE];
+    InputUtf8ToWide(text ? text : "", wszComp, MAX_COMPSTRING_SIZE);
+    ResetCompositionString();
+    s_CompString.SetText(wszComp);
+    int size = s_CompString.GetTextSize();
+    s_nCompCaret = start >= 0 && start <= size ? start : size;
+    if (length > 0)
+        for (int i = s_nCompCaret; i < s_nCompCaret + length && i < size; i++)
+            s_abCompStringAttr[i] = ATTR_TARGET_CONVERTED;
+    // the comp string has its own caret
+    s_bHideCaret = size > 0;
+    s_ImeState = size > 0 || s_CandList.bShowWindow ? IMEUI_STATE_ON : IMEUI_STATE_OFF;
+}
+
+void CDXUTIMEEditBox::SetCandidates(const char* const* candidates, int count, int selected, bool horizontal)
+{
+    if (!s_bEnableImeSystem)
+        return;
+    g_inputImeActivityTick = PlatGetTickCount();
+    memset(s_CandList.awszCandidate, 0, sizeof(s_CandList.awszCandidate));
+    s_CandList.HoriCand.SetText(L"");
+    if (!candidates || count <= 0)
+    {
+        s_CandList.bShowWindow = false;
+        s_CandList.dwCount = 0;
+        s_ImeState = s_CompString.GetTextSize() > 0 ? IMEUI_STATE_ON : IMEUI_STATE_OFF;
+        return;
+    }
+
+    s_bVerticalCand = !horizontal;
+    s_CandList.dwPageSize = MAX_CANDLIST;
+    int pageTop = selected >= 0 ? selected / MAX_CANDLIST * MAX_CANDLIST : 0;
+    s_CandList.dwSelection = selected >= 0 ? (uint32)(selected - pageTop) : (uint32)-1;
+    s_CandList.dwCount = (uint32)(count - pageTop < MAX_CANDLIST ? count - pageTop : MAX_CANDLIST);
+
+    // vertical: index space string, horizontal: index string space
+    for (uint32 j = 0; j < s_CandList.dwCount; j++)
+    {
+        WCHAR wszCand[240];
+        InputUtf8ToWide(candidates[pageTop + j] ? candidates[pageTop + j] : "", wszCand, 240);
+        WCHAR* pwsz = s_CandList.awszCandidate[j];
+        *pwsz++ = (WCHAR)(L'0' + ((j + 1) % 10));
+        if (s_bVerticalCand)
+            *pwsz++ = L' ';
+        for (const WCHAR* p = wszCand; *p; p++)
+            *pwsz++ = *p;
+        if (!s_bVerticalCand)
+            *pwsz++ = L' ';
+        *pwsz = 0;
+    }
+
+    if (!s_bVerticalCand)
+    {
+        WCHAR wszCand[256] = L"";
+        int length = 0;
+        s_CandList.nFirstSelected = 0;
+        s_CandList.nHoriSelectedLen = 0;
+        for (uint32 i = 0; i < s_CandList.dwCount; i++)
+        {
+            int entry = (int)wcslen(s_CandList.awszCandidate[i]) + 1;
+            if (length + entry >= 256)
+                break;
+            if (s_CandList.dwSelection == i)
+            {
+                s_CandList.nFirstSelected = length;
+                s_CandList.nHoriSelectedLen = entry - 1;
+            }
+            wcscpy(wszCand + length, s_CandList.awszCandidate[i]);
+            length += entry - 1;
+            wszCand[length++] = L' ';
+            wszCand[length] = 0;
+        }
+        if (length > 0)
+            wszCand[length - 1] = 0;
+        s_CandList.HoriCand.SetText(wszCand);
+    }
+
+    s_CandList.bShowWindow = true;
+    s_ImeState = IMEUI_STATE_ON;
+}
+
+// samp input helpers
+
+// there is no imm context to reset
 void InputResetIme() {}
 
-void InputEnableIme(bool) {}
+void InputEnableIme(bool enable)
+{
+    CDXUTIMEEditBox::EnableImeSystem(enable);
+}
 
+void InputImeEditing(const char* text, int start, int length)
+{
+    CDXUTIMEEditBox::SetComposition(text, start, length);
+}
+
+void InputImeCandidates(const char* const* candidates, int count, int selected, bool horizontal)
+{
+    CDXUTIMEEditBox::SetCandidates(candidates, count, selected, horizontal);
+}
+
+void InputImeKeymapChanged()
+{
+    CDXUTIMEEditBox::CheckInputLocale();
+}
+
+// a candidate window is up, a composition is open or the ime was busy within the last 300 ms
 bool ChatImeActive()
 {
+    if (CDXUTIMEEditBox::CandidateWindowVisible())
+        return true;
+    if (CDXUTIMEEditBox::CompositionOpen())
+        return true;
+    const uint32 now = PlatGetTickCount();
+    if ((LONG)(now - g_inputImeActivityTick) < 300)
+        return true;
     return false;
 }
 

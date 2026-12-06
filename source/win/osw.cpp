@@ -28,6 +28,7 @@
 #include "../FrontEnd/Frontend.h"
 #include "../FrontEnd/loadingscreen.h"
 #include "../GUI/gui.h"
+#include "../GUI/DXUT/dxutgui.h"
 #include "../GUI/screenshot.h"
 #include "../Network/netgame.h"
 #include "../Archive/ArchiveFiles.h"
@@ -2577,6 +2578,21 @@ static void HandleEvent(const SDL_Event& event)
         case SDL_EVENT_TEXT_INPUT:
             HandleText(event.text);
             break;
+
+#if !defined(_WIN32)
+        case SDL_EVENT_TEXT_EDITING:
+            InputImeEditing(event.edit.text, event.edit.start, event.edit.length);
+            break;
+
+        case SDL_EVENT_TEXT_EDITING_CANDIDATES:
+            InputImeCandidates(event.edit_candidates.candidates, event.edit_candidates.num_candidates, event.edit_candidates.selected_candidate,
+                               event.edit_candidates.horizontal);
+            break;
+
+        case SDL_EVENT_KEYMAP_CHANGED:
+            InputImeKeymapChanged();
+            break;
+#endif
 
         case SDL_EVENT_MOUSE_MOTION:
             HandleMouseMotion(event.motion);

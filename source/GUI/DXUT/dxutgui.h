@@ -278,6 +278,12 @@ public:
         m_x = x;
         m_y = y;
     }
+    // where the controls' coordinates start on screen, below the caption
+    POINT GetClientOrigin() const
+    {
+        POINT origin = {m_x, m_y + (m_bCaption ? m_nCaptionHeight : 0)};
+        return origin;
+    }
     void SetSize(int width, int height)
     {
         m_width = width;
@@ -698,7 +704,6 @@ protected:
 #define MAX_CANDLIST 10
 #define MAX_COMPSTRING_SIZE 256
 
-#if defined(_WIN32)
 class CDXUTIMEEditBox : public CDXUTEditBox
 {
 public:
@@ -711,8 +716,10 @@ public:
     static void EnableImeSystem(bool bEnable);
 
     virtual void Render(float fElapsedTime);
+#if defined(_WIN32)
     virtual bool MsgProc(UINT uMsg, WPARAM wParam, LPARAM lParam);
     virtual bool HandleMouse(UINT uMsg, POINT pt, WPARAM wParam, LPARAM lParam);
+#endif
     virtual void UpdateRects();
     virtual void OnFocusIn();
     virtual void OnFocusOut();
@@ -729,32 +736,52 @@ public:
     {
         return s_bShowReadingWindow;
     }
+#if defined(_WIN32)
     static void ResetDefaultContext(HWND window);
+#else
+    static bool CompositionOpen()
+    {
+        return s_CompString.GetTextSize() > 0;
+    }
+    // sdl's text editing events, utf-8
+    static void SetComposition(const char* text, int start, int length);
+    static void SetCandidates(const char* const* candidates, int count, int selected, bool horizontal);
+    static void CheckInputLocale();
+#endif
 
 protected:
+#if defined(_WIN32)
     static uint16 GetLanguage()
     {
         return LOWORD(s_hklCurrent);
     }
+#else
+    static uint16 GetLanguage()
+    {
+        return s_wLangCurrent;
+    }
+#endif
     static uint16 GetPrimaryLanguage()
     {
-        return PRIMARYLANGID(LOWORD(s_hklCurrent));
+        return PRIMARYLANGID(GetLanguage());
     }
     static uint16 GetSubLanguage()
     {
-        return SUBLANGID(LOWORD(s_hklCurrent));
+        return SUBLANGID(GetLanguage());
     }
+    static void ResetCompositionString();
+    static uint32 GetImeId(UINT uIndex = 0);
+#if defined(_WIN32)
     static void SendKey(uint8 nVirtKey);
     static void CheckInputLocale();
     static void CheckToggleState();
     static void SetupImeApi();
-    static void ResetCompositionString();
-    static uint32 GetImeId(UINT uIndex = 0);
     static void GetReadingWindowOrientation(uint32 dwId);
     static void GetPrivateReadingString();
     void TruncateCompString(bool bUseBackSpace = true, int iNewStrLen = 0);
     void FinalizeString(bool bSend);
     void SendCompString();
+#endif
 
 protected:
     enum
@@ -786,6 +813,7 @@ protected:
         RECT rcCandidate;
     };
 
+#if defined(_WIN32)
     struct CInputLocale
     {
         HKL m_hKL;
@@ -795,6 +823,10 @@ protected:
 
     static HIMC s_hImcDef;
     static HKL s_hklCurrent;
+    static CGrowableArray<CInputLocale> s_Locale;
+#else
+    static uint16 s_wLangCurrent;
+#endif
     static bool s_bVerticalCand;
     static LPWSTR s_wszCurrIndicator;
     static WCHAR s_aszIndicator[5][3];
@@ -812,7 +844,6 @@ protected:
     static bool s_bShowReadingWindow;
     static bool s_bHorizontalReading;
     static bool s_bChineseIME;
-    static CGrowableArray<CInputLocale> s_Locale;
 
     D3DCOLOR m_ReadingColor;
     D3DCOLOR m_ReadingWinColor;
@@ -836,25 +867,6 @@ protected:
     int m_nIndicatorWidth;
     RECT m_rcIndicator;
 };
-#else
-// elsewhere the system draws the composition and the candidates itself (sdl's text input), the box is a plain edit box
-class CDXUTIMEEditBox : public CDXUTEditBox
-{
-public:
-    CDXUTIMEEditBox(CDXUTDialog* pDialog = nullptr) : CDXUTEditBox(pDialog)
-    {
-        m_Type = DXUT_CONTROL_IMEEDITBOX;
-    }
-
-    static void Initialize() {}
-    static void Uninitialize() {}
-    static bool StaticMsgProc(UINT, WPARAM, LPARAM)
-    {
-        return false;
-    }
-    static void EnableImeSystem(bool) {}
-};
-#endif
 
 // samp's DL controls (DXUTgui.h tail)
 class CDXUTDialogDL
@@ -956,3 +968,9 @@ extern uint32 g_inputImeActivityTick;
 bool ChatImeActive();
 void InputEnableIme(bool enable);
 void InputResetIme();
+#if !defined(_WIN32)
+// sdl's SDL_EVENT_TEXT_EDITING / _CANDIDATES / SDL_EVENT_KEYMAP_CHANGED into the ime box
+void InputImeEditing(const char* text, int start, int length);
+void InputImeCandidates(const char* const* candidates, int count, int selected, bool horizontal);
+void InputImeKeymapChanged();
+#endif
