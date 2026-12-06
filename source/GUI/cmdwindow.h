@@ -10,6 +10,8 @@ typedef CMDPROC InputCommand;
 
 #define MAX_CMDS 144
 #define MAX_CMD_INPUT 128
+// the input is utf-8, MAX_CMD_INPUT characters
+#define MAX_CMD_INPUT_BYTES (MAX_CMD_INPUT * 4)
 #define MAX_CMD_STRLEN 32
 #define MAX_RECALLS 10
 
@@ -23,10 +25,11 @@ public:
     char m_szCommandName[MAX_CMDS][MAX_CMD_STRLEN + 1];
     int m_nCommandCount;
     BOOL m_bEnabled;
-    char m_szInput[MAX_CMD_INPUT + 1];
+    char m_szInput[MAX_CMD_INPUT_BYTES + 1];
     // samp's recall, the newest first
-    char m_szRecallBuffer[MAX_RECALLS][MAX_CMD_INPUT + 1];
-    char m_szCurrentBuffer[MAX_CMD_INPUT + 1];
+    char m_szRecallBuffer[MAX_RECALLS][MAX_CMD_INPUT_BYTES + 1];
+    char m_szCurrentBuffer[MAX_CMD_INPUT_BYTES + 1];
+
     int m_nCurrentRecall, m_nTotalRecall;
     CMDPROC m_pDefaultCommand;
     // sends an unknown /command to the server (RPC_ServerCommand), set by the netcode

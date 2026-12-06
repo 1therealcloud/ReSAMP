@@ -1,5 +1,6 @@
 #include "scoreboard.h"
 
+#include "../platform/platform.h"
 #include "DXUT/dxutgui.h"
 #include "DXUT/fontrender.h"
 #include "gui.h"
@@ -138,7 +139,7 @@ void CScoreBoard::UpdateList()
     if (!rows)
         return;
     WORD localId = players->GetLocalPlayerID();
-    strncpy_s(rows[0].name, players->GetLocalPlayerName(), _TRUNCATE);
+    PlatUtf8Copy(rows[0].name, sizeof(rows[0].name), players->GetLocalPlayerName(), 28);
     rows[0].color = players->GetLocalPlayer() ? players->GetLocalPlayer()->GetPlayerColorAsARGB() : 0xffffffff;
     rows[0].score = players->GetLocalPlayerScore();
     rows[0].ping = players->GetLocalPlayerPing();
@@ -151,7 +152,8 @@ void CScoreBoard::UpdateList()
         ScoreboardRow* row = &rows[count++];
         CRemotePlayer* remote = players->GetAt((WORD)id);
         row->ping = players->GetPlayerPing((WORD)id);
-        strncpy_s(row->name, players->GetPlayerName((WORD)id), _TRUNCATE);
+        PlatUtf8Copy(row->name, sizeof(row->name), players->GetPlayerName((WORD)id), 28);
+
         row->score = players->GetPlayerScore((WORD)id);
         row->color = remote ? remote->GetPlayerColorAsARGB() : 0xffffffff;
         row->id = id;

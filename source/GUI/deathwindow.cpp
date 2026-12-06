@@ -1,5 +1,6 @@
 #include "deathwindow.h"
 
+#include "../platform/platform.h"
 #include "DXUT/fontrender.h"
 #include "DXUT/guibase.h"
 
@@ -69,8 +70,8 @@ void CDeathWindow::AddMessage(const char* killer, const char* victim, DWORD kill
     entry->killerColor = killerColor;
     entry->victimColor = victimColor;
     // samp copies unbounded, names are capped here
-    strncpy_s(entry->killer, killer ? killer : "", _TRUNCATE);
-    strncpy_s(entry->victim, victim ? victim : "", _TRUNCATE);
+    PlatUtf8Copy(entry->killer, sizeof(entry->killer), killer ? killer : "", 24);
+    PlatUtf8Copy(entry->victim, sizeof(entry->victim), victim ? victim : "", 24);
 }
 
 void CDeathWindow::DrawText(const char* text, RECT rect, DWORD color, int format)

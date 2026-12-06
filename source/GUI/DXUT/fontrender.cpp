@@ -37,8 +37,8 @@ struct CGuiFont::ColorWalker
                 ch = s_fontWideText[++cursor];
             tag = ParseWideTag(s_fontWideText + cursor);
         }
-        // samp checks the ansi buffer with the utf-16 index
-        if (cursor < (int)sizeof(s_fontOriginalText) && s_fontOriginalText[cursor])
+        // deviation: samp checked the ansi buffer with the utf-16 index, the text is utf-8 now so the wide one is checked
+        if (cursor < (int)(sizeof(s_fontWideText) / sizeof(s_fontWideText[0])) && s_fontWideText[cursor])
             ++cursor;
     }
 
@@ -63,13 +63,13 @@ struct CGuiFont::ColorWalker
     }
 };
 
-// FontAnsiToWide
-static void FontAnsiToWide(const char* text, wchar_t* output, int capacity)
+// FontAnsiToWide; deviation: the gui's text is utf-8, samp's was in CP_ACP
+static void FontUtf8ToWide(const char* text, wchar_t* output, int capacity)
 {
     memset(output, 0, capacity * sizeof(wchar_t));
-    int length = MultiByteToWideChar(CP_ACP, 0, text, (int)strlen(text), nullptr, 0);
+    int length = MultiByteToWideChar(CP_UTF8, 0, text, (int)strlen(text), nullptr, 0);
     if (length < capacity)
-        MultiByteToWideChar(CP_ACP, 0, text, (int)strlen(text), output, length);
+        MultiByteToWideChar(CP_UTF8, 0, text, (int)strlen(text), output, length);
 }
 
 static std::vector<CGuiFont::GlyphQuad> s_fontQuads;
@@ -483,7 +483,7 @@ INT CGuiFont::DrawTextA(bool sprite, const char* text, INT count, RECT* rect, DW
             return 0;
         strncpy_s(s_fontOriginalText, sizeof(s_fontOriginalText), text, _TRUNCATE);
         strncpy_s(s_fontStrippedText, sizeof(s_fontStrippedText), text, _TRUNCATE);
-        FontAnsiToWide(s_fontOriginalText, s_fontWideText, 20000);
+        FontUtf8ToWide(s_fontOriginalText, s_fontWideText, 20000);
         ChatStripColorTags(s_fontStrippedText);
         source = s_fontStrippedText;
         count = (INT)strlen(s_fontStrippedText);
@@ -495,11 +495,12 @@ INT CGuiFont::DrawTextA(bool sprite, const char* text, INT count, RECT* rect, DW
         count = (INT)strlen(source);
     if (count == 0)
         return 0;
-    int length = MultiByteToWideChar(CP_ACP, 0, source, count, nullptr, 0);
+    // the gui's narrow text is utf-8
+    int length = MultiByteToWideChar(CP_UTF8, 0, source, count, nullptr, 0);
     if (length <= 0)
         return 0;
     s_fontWideScratch.resize(length + 1);
-    MultiByteToWideChar(CP_ACP, 0, source, count, s_fontWideScratch.data(), length);
+    MultiByteToWideChar(CP_UTF8, 0, source, count, s_fontWideScratch.data(), length);
     s_fontWideScratch[length] = 0;
     return Layout(s_fontWideScratch.data(), length, rect, format, color, colors);
 }

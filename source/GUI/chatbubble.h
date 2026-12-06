@@ -7,7 +7,8 @@
 struct ChatBubbleEntry
 {
     BOOL active;
-    char text[256];
+    // utf-8, 144 characters and the line breaks
+    char text[640];
     DWORD created, lifespan, color;
     float drawDistance;
     int rows;

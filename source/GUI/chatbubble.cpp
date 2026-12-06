@@ -13,21 +13,22 @@
 CChatBubble* pChatBubble;
 
 // wraps at width chars on a space, hard break when the word is too long
-static int FormatChatBubbleText(char* text, int width, int tolerance)
+// deviation: wraps utf-16 characters, samp wrapped the ansi bytes
+static int FormatChatBubbleText(WCHAR* text, int width, int tolerance)
 {
-    int length = (int)strlen(text);
+    int length = (int)wcslen(text);
     int remaining = length, base = 0, cursor = width, rows = 1;
     while (remaining > width)
     {
         int boundary = width;
-        while (boundary && text[base + boundary] != ' ')
+        while (boundary && text[base + boundary] != L' ')
             --boundary;
         if (cursor - base - boundary > tolerance)
         {
             if (length + 1 >= 256)
                 return rows;
-            memmove(text + cursor + 1, text + cursor, length - cursor + 1);
-            text[cursor] = '\n';
+            memmove(text + cursor + 1, text + cursor, (length - cursor + 1) * sizeof(WCHAR));
+            text[cursor] = L'\n';
             ++length;
             remaining -= width;
             base = cursor + 1;
@@ -36,7 +37,7 @@ static int FormatChatBubbleText(char* text, int width, int tolerance)
         else
         {
             base += boundary;
-            text[base] = '\n';
+            text[base] = L'\n';
             remaining -= boundary;
             cursor = base + width;
         }
@@ -56,10 +57,13 @@ void CChatBubble::Add(WORD player, const char* text, DWORD color, float drawDist
         return;
     ChatBubbleEntry* entry = &m_entries[player];
     memset(entry, 0, sizeof(*entry));
-    if (strlen(text) > 144)
+    if (PlatUtf8Length(text) > 144)
         return;
-    strcpy_s(entry->text, text);
-    entry->rows = FormatChatBubbleText(entry->text, 36, 12);
+    WCHAR wide[320] = {0};
+
+    MultiByteToWideChar(CP_UTF8, 0, text, -1, wide, 319);
+    entry->rows = FormatChatBubbleText(wide, 36, 12);
+    WideCharToMultiByte(CP_UTF8, 0, wide, -1, entry->text, sizeof(entry->text), nullptr, nullptr);
     entry->color = (color >> 8) | 0xff000000;
     entry->drawDistance = drawDistance;
     entry->lifespan = (DWORD)lifespan;

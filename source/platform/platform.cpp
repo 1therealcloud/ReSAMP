@@ -1,7 +1,12 @@
 #include "platform.h"
 
 #include <SDL3/SDL.h>
+#include <iconv.h>
+#include <mutex>
 
+#include <errno.h>
+#include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 
 #if defined(_WIN32)
@@ -39,81 +44,211 @@ void PlatSleep(uint32_t ms)
     SDL_Delay(ms);
 }
 
-// windows-1251's upper half; 0 where it has no character
-static const uint16_t s_cp1251[128] = {
-    0x0402, 0x0403, 0x201A, 0x0453, 0x201E, 0x2026, 0x2020, 0x2021, 0x20AC, 0x2030, 0x0409, 0x2039, 0x040A, 0x040C, 0x040B, 0x040F, // 0x80
-    0x0452, 0x2018, 0x2019, 0x201C, 0x201D, 0x2022, 0x2013, 0x2014, 0x0000, 0x2122, 0x0459, 0x203A, 0x045A, 0x045C, 0x045B, 0x045F, // 0x90
-    0x00A0, 0x040E, 0x045E, 0x0408, 0x00A4, 0x0490, 0x00A6, 0x00A7, 0x0401, 0x00A9, 0x0404, 0x00AB, 0x00AC, 0x00AD, 0x00AE, 0x0407, // 0xa0
-    0x00B0, 0x00B1, 0x0406, 0x0456, 0x0491, 0x00B5, 0x00B6, 0x00B7, 0x0451, 0x2116, 0x0454, 0x00BB, 0x0458, 0x0405, 0x0455, 0x0457, // 0xb0
+// text
+
+static bool CharsetExists(const char* charset)
+{
+    iconv_t cd = iconv_open("UTF-8", charset);
+    if (cd == (iconv_t)-1)
+        return false;
+    iconv_close(cd);
+    return true;
+}
+
+const char* PlatGetSystemCharset()
+{
+    static char charset[64];
+
+    if (charset[0])
+        return charset;
+#if defined(_WIN32)
+    UINT codepage = GetACP();
+    if (codepage == CP_UTF8)
+        strcpy(charset, "UTF-8");
+    else
+        snprintf(charset, sizeof(charset), "CP%u", codepage);
+#else
+#pragma todo("non-windows system charset: the locale's legacy charset from the environment, else windows-1252")
+    // LC_ALL, LC_CTYPE or LANG as language_territory.charset@modifier
+    const char* locale = getenv("LC_ALL");
+    if (!locale || !*locale)
+        locale = getenv("LC_CTYPE");
+    if (!locale || !*locale)
+        locale = getenv("LANG");
+    const char* dot = locale ? strchr(locale, '.') : NULL;
+    if (dot)
+    {
+        size_t length = strcspn(dot + 1, "@");
+        if (length < sizeof(charset))
+        {
+            memcpy(charset, dot + 1, length);
+            charset[length] = '\0';
+        }
+        // a utf-8 locale says nothing about the servers' legacy charset
+        if (SDL_strcasecmp(charset, "UTF-8") == 0 || SDL_strcasecmp(charset, "utf8") == 0)
+            charset[0] = '\0';
+    }
+#endif
+    if (!charset[0] || !CharsetExists(charset))
+        strcpy(charset, "WINDOWS-1252");
+    return charset;
+}
+
+const char* PlatGetServerCharset()
+{
+#pragma todo("server charset: a config or per-server override")
+    return PlatGetSystemCharset();
+}
+
+// one iconv descriptor per direction, opened on first use
+struct PlatConverter
+{
+    char from[64];
+    char to[64];
+    iconv_t cd;
 };
 
-uint32_t PlatGameCharToUnicode(unsigned char c)
-{
-    if (c < 0x80)
-        return c;
-    if (c >= 0xC0)
-        return 0x0410 + (c - 0xC0); // the cyrillic letters
-    return s_cp1251[c - 0x80];
-}
+static PlatConverter s_converters[8];
+static int s_converterCount;
+static std::mutex s_converterMutex;
 
-int PlatUnicodeToGameChar(uint32_t codepoint)
+static iconv_t GetConverter(const char* from, const char* to)
 {
-    if (codepoint < 0x80)
-        return (int)codepoint;
-    if (codepoint >= 0x0410 && codepoint <= 0x044F)
-        return (int)(0xC0 + (codepoint - 0x0410));
-    for (int i = 0; i < 64; i++)
+    for (int i = 0; i < s_converterCount; i++)
     {
-        if (s_cp1251[i] == codepoint)
-            return 0x80 + i;
+        if (strcmp(s_converters[i].from, from) == 0 && strcmp(s_converters[i].to, to) == 0)
+            return s_converters[i].cd;
     }
-    return -1;
+    iconv_t cd = iconv_open(to, from);
+    if (s_converterCount < (int)(sizeof(s_converters) / sizeof(s_converters[0])) && strlen(from) < 64 && strlen(to) < 64)
+    {
+        PlatConverter& converter = s_converters[s_converterCount++];
+        strcpy(converter.from, from);
+        strcpy(converter.to, to);
+        converter.cd = cd;
+    }
+    return cd;
 }
 
-size_t PlatUtf8ToGame(const char* utf8, char* out, size_t outSize)
+// the length of the character at text, for skipping one the converter refuses
+static size_t InputCharLength(bool utf8, const char* text, size_t left)
 {
-    size_t length = 0;
-
-    if (outSize == 0)
-        return 0;
+    size_t length = 1;
     if (utf8)
     {
-        size_t left = strlen(utf8);
-        while (left > 0 && length + 1 < outSize)
+        unsigned char lead = (unsigned char)text[0];
+        if (lead >= 0xF0)
+            length = 4;
+        else if (lead >= 0xE0)
+            length = 3;
+        else if (lead >= 0xC0)
+            length = 2;
+        // a broken sequence ends at the first byte that doesn't continue it
+        for (size_t i = 1; i < length; i++)
         {
-            Uint32 codepoint = SDL_StepUTF8(&utf8, &left);
-            if (codepoint == 0)
-                break;
-            int c = PlatUnicodeToGameChar(codepoint);
-            if (c > 0)
-                out[length++] = (char)c;
+            if (i >= left || ((unsigned char)text[i] & 0xC0) != 0x80)
+                return i;
         }
     }
-    out[length] = '\0';
+    return length < left ? length : left;
+}
+
+size_t PlatConvert(const char* fromCharset, const char* toCharset, const char* text, char* out, size_t outSize)
+{
+    if (outSize == 0)
+        return 0;
+    out[0] = '\0';
+    if (!text || !*text)
+        return 0;
+
+    std::lock_guard<std::mutex> lock(s_converterMutex);
+    iconv_t cd = GetConverter(fromCharset, toCharset);
+    bool utf8 = SDL_strcasecmp(fromCharset, "UTF-8") == 0;
+    char* input = (char*)text;
+    size_t inputLeft = strlen(text);
+    char* output = out;
+    size_t outputLeft = outSize - 1;
+
+    if (cd == (iconv_t)-1)
+    {
+        // no such charset: ascii passes, the rest is unknown
+        while (inputLeft && outputLeft)
+        {
+            size_t length = InputCharLength(utf8, input, inputLeft);
+            *output++ = (unsigned char)*input < 0x80 ? *input : '?';
+            outputLeft--;
+            input += length;
+            inputLeft -= length;
+        }
+        *output = '\0';
+        return (size_t)(output - out);
+    }
+
+    iconv(cd, NULL, NULL, NULL, NULL);
+    while (inputLeft)
+    {
+        if (iconv(cd, &input, &inputLeft, &output, &outputLeft) != (size_t)-1)
+            break;
+        // E2BIG: out is full, iconv stopped on a whole character
+        if (errno != EILSEQ && errno != EINVAL)
+            break;
+        // deviation: characters the other side can't represent become '?' (sa-mp passed the bytes through)
+        size_t length = InputCharLength(utf8, input, inputLeft);
+        input += length;
+        inputLeft -= length;
+        if (!outputLeft)
+            break;
+        *output++ = '?';
+        outputLeft--;
+    }
+    // stateful charsets return to their initial state
+    iconv(cd, NULL, NULL, &output, &outputLeft);
+    *output = '\0';
+    return (size_t)(output - out);
+}
+
+size_t PlatServerToUtf8(const char* text, char* out, size_t outSize)
+{
+    return PlatConvert(PlatGetServerCharset(), "UTF-8", text, out, outSize);
+}
+
+size_t PlatUtf8ToServer(const char* text, char* out, size_t outSize)
+{
+    return PlatConvert("UTF-8", PlatGetServerCharset(), text, out, outSize);
+}
+
+size_t PlatUtf8Length(const char* text)
+{
+    size_t length = 0;
+    size_t left = text ? strlen(text) : 0;
+
+    while (left > 0)
+    {
+        size_t step = InputCharLength(true, text, left);
+        text += step;
+        left -= step;
+        length++;
+    }
     return length;
 }
 
-size_t PlatGameToUtf8(const char* text, char* out, size_t outSize)
+size_t PlatUtf8Copy(char* out, size_t outSize, const char* text, size_t maxChars)
 {
     size_t length = 0;
+    size_t left = text ? strlen(text) : 0;
 
     if (outSize == 0)
         return 0;
-    if (text)
+    while (left > 0 && maxChars > 0)
     {
-        for (; *text; text++)
-        {
-            uint32_t codepoint = PlatGameCharToUnicode((unsigned char)*text);
-            char buffer[4];
-            char* end = SDL_UCS4ToUTF8(codepoint, buffer);
-            size_t count = (size_t)(end - buffer);
-            if (codepoint == 0)
-                continue;
-            if (length + count + 1 > outSize)
-                break;
-            memcpy(out + length, buffer, count);
-            length += count;
-        }
+        size_t step = InputCharLength(true, text, left);
+        if (length + step + 1 > outSize)
+            break;
+        memcpy(out + length, text, step);
+        length += step;
+        text += step;
+        left -= step;
+        maxChars--;
     }
     out[length] = '\0';
     return length;
@@ -131,8 +266,8 @@ void PlatMessageBox(const char* title, const char* text, ePlatMessageBox type)
         flags = SDL_MESSAGEBOX_ERROR;
     else if (type == PLAT_MESSAGEBOX_WARNING)
         flags = SDL_MESSAGEBOX_WARNING;
-    PlatGameToUtf8(title, utf8Title, sizeof(utf8Title));
-    PlatGameToUtf8(text, utf8Text, sizeof(utf8Text));
+    PlatConvert(PlatGetSystemCharset(), "UTF-8", title, utf8Title, sizeof(utf8Title));
+    PlatConvert(PlatGetSystemCharset(), "UTF-8", text, utf8Text, sizeof(utf8Text));
     // deviation: no MB_TOPMOST | MB_TASKMODAL, sdl's boxes are modal to the calling thread
     SDL_ShowSimpleMessageBox(flags, utf8Title, utf8Text, NULL);
 }

@@ -144,14 +144,7 @@ void CDXUTDialog::SetCallback(PCALLBACKDXUTGUIEVENT pCallback, void* pUserContex
 
 void CDXUTDialog::SetCaptionText(const char* text)
 {
-    char* output = m_wszCaption;
-    char value;
-    do
-    {
-        value = *text++;
-        *output++ = value;
-    }
-    while (value);
+    PlatUtf8Copy(m_wszCaption, sizeof(m_wszCaption), text, 255);
 }
 
 void CDXUTDialog::RemoveAllControls()
@@ -206,8 +199,8 @@ HRESULT CDXUTDialog::OnRender(float fElapsedTime)
         RECT rc = {0, -m_nCaptionHeight, m_width, 0};
         DrawSprite(&m_CapElement, &rc);
         rc.left += 5;
-        char output[256];
-        StringCchCopyA(output, 256, m_wszCaption);
+        char output[sizeof(m_wszCaption)];
+        StringCchCopyA(output, sizeof(output), m_wszCaption);
         DrawTextA(output, &m_CapElement, &rc, false, -1);
     }
 
@@ -1424,14 +1417,6 @@ void CDXUTScrollBar::Cap()
 
 // CUniBuffer
 
-// the code page of the WM_CHAR bytes the gui receives
-static UINT InputCharCodePage()
-{
-    // deviation: samp used the keyboard layout's code page; the event loop now hands the gui sdl's text input
-    // converted to the game's code page
-    return PLAT_GAME_CODEPAGE;
-}
-
 CUniBuffer::CUniBuffer(int nInitialSize)
 {
     m_nBufferSize = 0;
@@ -1439,7 +1424,6 @@ CUniBuffer::CUniBuffer(int nInitialSize)
     m_bAnalyseRequired = true;
     m_Analysis = nullptr;
     m_pFontNode = nullptr;
-    m_pendingLeadByte = 0;
     m_nativeMaskText = false;
 
     if (nInitialSize > 0)
@@ -1516,58 +1500,6 @@ void CUniBuffer::Clear()
     m_bAnalyseRequired = true;
 }
 
-// returns false while a dbcs lead byte waits for its trail
-bool CUniBuffer::AnsiCharToWide(char value, WCHAR* out)
-{
-    UINT cp = InputCharCodePage();
-    DWORD wide = 0;
-    if (m_pendingLeadByte)
-    {
-        char bytes[3];
-        bytes[0] = (char)m_pendingLeadByte;
-        bytes[1] = value;
-        bytes[2] = 0;
-        MultiByteToWideChar(cp, 0, bytes, 2, (LPWSTR)&wide, 1);
-        m_pendingLeadByte = 0;
-        *out = (WCHAR)wide;
-        return true;
-    }
-    if (IsDBCSLeadByteEx(cp, (BYTE)value))
-    {
-        m_pendingLeadByte = (BYTE)value;
-        return false;
-    }
-    MultiByteToWideChar(cp, 0, &value, 1, (LPWSTR)&wide, 1);
-    *out = (WCHAR)wide;
-    return true;
-}
-
-bool CUniBuffer::InsertChar(int index, char value)
-{
-    WCHAR wide;
-    if (!AnsiCharToWide(value, &wide))
-        return false;
-    InsertChar(index, wide);
-    return true;
-}
-
-bool CUniBuffer::OverwriteAnsiChar(int index, char value)
-{
-    WCHAR wide;
-    bool trail = m_pendingLeadByte != 0;
-    if (!AnsiCharToWide(value, &wide))
-        return false;
-    // samp inserts a completed dbcs pair here
-    if (trail)
-    {
-        InsertChar(index, wide);
-        return true;
-    }
-    // samp's native code corrupts memory here (this[index] = CUniBuffer(...)), overwrite the char instead
-    (*this)[index] = wide;
-    return true;
-}
-
 bool CUniBuffer::InsertChar(int nIndex, WCHAR wChar)
 {
     if (nIndex < 0 || nIndex > lstrlenW(m_pwszBuffer))
@@ -1625,7 +1557,7 @@ bool CUniBuffer::SetText(const char* text)
     if (lstrlenA(text) > 1024)
         return false;
     wchar_t converted[2048];
-    InputBufferAnsiToWide(text, converted, 2048);
+    InputUtf8ToWide(text, converted, 2048);
     SetText(converted);
     return true;
 }
@@ -1817,7 +1749,7 @@ void CDXUTEditBox::SetText(const char* text, bool selected)
 
 const char* CDXUTEditBox::GetText()
 {
-    return InputWideToAnsi(m_Buffer.GetBuffer());
+    return InputWideToUtf8(m_Buffer.GetBuffer());
 }
 
 void CDXUTEditBox::SetPasswordMode(bool enabled)
@@ -2107,27 +2039,19 @@ bool CDXUTEditBox::MsgProc(UINT message, WPARAM wparam, LPARAM lparam)
                 break;
             if (m_nCaret != m_nSelStart)
                 DeleteSelectionText();
-            // samp caps the text at 128 bytes in the ansi code page
-            if (strlen(InputWideToAnsi(m_Buffer.GetBuffer())) >= 128)
+            // samp caps the text at 128 bytes in the ansi code page, what it is sent in
+            char serverText[257];
+            if (PlatUtf8ToServer(InputWideToUtf8(m_Buffer.GetBuffer()), serverText, sizeof(serverText)) >= 128)
                 break;
+            // deviation: WM_CHAR carries utf-16 (the text input hands the gui unicode), samp converted ansi bytes
             bool inserted;
             if (!m_bInsertMode && m_nCaret < m_Buffer.GetTextSize())
             {
-                if (value > 255)
-                {
-                    m_Buffer[m_nCaret] = value;
-                    inserted = true;
-                }
-                else
-                    inserted = m_Buffer.OverwriteAnsiChar(m_nCaret, (char)wparam);
+                m_Buffer[m_nCaret] = value;
+                inserted = true;
             }
             else
-            {
-                if (value > 255)
-                    inserted = m_Buffer.InsertChar(m_nCaret, value);
-                else
-                    inserted = m_Buffer.InsertChar(m_nCaret, (char)wparam);
-            }
+                inserted = m_Buffer.InsertChar(m_nCaret, value);
             if (inserted)
             {
                 PlaceCaret(m_nCaret + 1);
@@ -2252,7 +2176,8 @@ HRESULT CDXUTStaticDL::SetText(const char* value)
         text[0] = 0;
         return S_OK;
     }
-    StringCchCopyA(text, 260, value);
+    PlatUtf8Copy(text, sizeof(text), value, 259);
+
     return S_OK;
 }
 
@@ -2739,7 +2664,7 @@ void CDXUTListBoxDL::UpdateRects()
 HRESULT CDXUTListBoxDL::AddItem(const char* value, void* data, int row)
 {
     DXUTListBoxItemDL* item = new DXUTListBoxItemDL;
-    StringCchCopyA(item->text, 256, value);
+    PlatUtf8Copy(item->text, sizeof(item->text), value, 256);
     item->data = data;
     SetRect(&item->activeRect, 0, 0, 0, 0);
     item->selected = false;
@@ -2760,8 +2685,8 @@ void CDXUTListBoxDL::SetSubItemText(int row, int column, const char* value)
 {
     if (row < 0 || row >= items.GetSize() || column < 0 || column >= columnCount)
         return;
-    memset(items[row]->subitems[column], 0, 128);
-    strncpy_s(items[row]->subitems[column], value, 128);
+    memset(items[row]->subitems[column], 0, sizeof(items[row]->subitems[column]));
+    PlatUtf8Copy(items[row]->subitems[column], sizeof(items[row]->subitems[column]), value, 128);
 }
 
 DXUTListBoxItemDL* CDXUTListBoxDL::GetItem(int row)
@@ -2829,27 +2754,27 @@ int CDXUTListBoxDL::GetSelectedIndex(int previous)
 
 // samp input helpers
 
-char g_inputAnsiText[2049];
+char g_inputUtf8Text[4097];
 
-// deviation: the game's code page in place of CP_ACP, matching the text input
-const char* InputWideToAnsi(const wchar_t* text)
+// deviation: utf-8 in place of CP_ACP, the gui keeps utf-8 and converts at the network
+const char* InputWideToUtf8(const wchar_t* text)
 {
-    memset(g_inputAnsiText, 0, 2048);
-    int length = WideCharToMultiByte(PLAT_GAME_CODEPAGE, 0, text, (int)wcslen(text), nullptr, 0, nullptr, nullptr);
-    if (length <= 2048)
+    memset(g_inputUtf8Text, 0, sizeof(g_inputUtf8Text));
+    int length = WideCharToMultiByte(CP_UTF8, 0, text, (int)wcslen(text), nullptr, 0, nullptr, nullptr);
+    if (length < (int)sizeof(g_inputUtf8Text))
     {
-        WideCharToMultiByte(PLAT_GAME_CODEPAGE, 0, text, (int)wcslen(text), g_inputAnsiText, length, nullptr, nullptr);
-        g_inputAnsiText[length] = 0;
+        WideCharToMultiByte(CP_UTF8, 0, text, (int)wcslen(text), g_inputUtf8Text, length, nullptr, nullptr);
+        g_inputUtf8Text[length] = 0;
     }
-    return g_inputAnsiText;
+    return g_inputUtf8Text;
 }
 
-void InputBufferAnsiToWide(const char* text, wchar_t* output, int capacity)
+void InputUtf8ToWide(const char* text, wchar_t* output, int capacity)
 {
     memset(output, 0, capacity * sizeof(wchar_t));
-    int length = MultiByteToWideChar(PLAT_GAME_CODEPAGE, 0, text, (int)strlen(text), nullptr, 0);
+    int length = MultiByteToWideChar(CP_UTF8, 0, text, (int)strlen(text), nullptr, 0);
     if (length < capacity)
-        MultiByteToWideChar(PLAT_GAME_CODEPAGE, 0, text, (int)strlen(text), output, length);
+        MultiByteToWideChar(CP_UTF8, 0, text, (int)strlen(text), output, length);
 }
 
 wchar_t g_inputMaskedText[256];

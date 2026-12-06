@@ -259,7 +259,7 @@ void psWindowSetText(const RwChar* text)
 {
     char title[256];
 
-    PlatGameToUtf8(text, title, sizeof(title));
+    PlatConvert(PlatGetSystemCharset(), "UTF-8", text, title, sizeof(title));
     SDL_SetWindowTitle(s_window, title);
 }
 
@@ -529,7 +529,7 @@ HWND InitInstance(HANDLE instance)
 {
     char title[256];
 
-    PlatGameToUtf8(RsGlobal.appName, title, sizeof(title));
+    PlatConvert(PlatGetSystemCharset(), "UTF-8", RsGlobal.appName, title, sizeof(title));
     s_window = SDL_CreateWindow(title, RsGlobal.screenWidth, RsGlobal.screenHeight, SDL_WINDOW_HIDDEN | SDL_WINDOW_RESIZABLE);
     if (!s_window)
         return NULL;
@@ -3047,15 +3047,25 @@ static void HandleKey(const SDL_KeyboardEvent& key)
     }
 }
 
-// typed text into the gui as WM_CHARs in the game's code page; what it can't represent is dropped
+// typed text into the gui as utf-16 WM_CHARs (the gui works in unicode)
 static void HandleText(const SDL_TextInputEvent& text)
 {
-    char characters[256];
-    size_t count = PlatUtf8ToGame(text.text, characters, sizeof(characters));
+    const char* input = text.text;
+    size_t left = input ? strlen(input) : 0;
 
-    for (size_t i = 0; i < count; i++)
+    while (left > 0)
     {
-        SendGuiMessage(WM_CHAR, (unsigned char)characters[i], 1);
+        Uint32 codepoint = SDL_StepUTF8(&input, &left);
+        if (codepoint == 0)
+            break;
+        if (codepoint >= 0x10000)
+        {
+            codepoint -= 0x10000;
+            SendGuiMessage(WM_CHAR, 0xD800 + (codepoint >> 10), 1);
+            SendGuiMessage(WM_CHAR, 0xDC00 + (codepoint & 0x3FF), 1);
+        }
+        else
+            SendGuiMessage(WM_CHAR, codepoint, 1);
     }
 }
 

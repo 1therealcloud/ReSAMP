@@ -2,6 +2,8 @@
 
 #include <windows.h>
 
+#include "../platform/platform.h"
+
 #include <time.h>
 
 class CFonts;
@@ -31,8 +33,9 @@ public:
     struct ChatEntry
     {
         time_t timestamp;
-        char prefix[28];
-        char text[MAX_MESSAGE_LENGTH + 1];
+        // utf-8, the lengths above are in characters
+        char prefix[24 * PLAT_UTF8_MAX_CHAR + 2];
+        char text[MAX_MESSAGE_LENGTH * PLAT_UTF8_MAX_CHAR + 1];
         int type;
         DWORD textColor, prefixColor;
     };
@@ -100,6 +103,6 @@ public:
 // the reconstruction's class name
 typedef CChatWindow CChat;
 
-int ChatPrepareMessage(char* text, int maximumLength);
+int ChatPrepareMessage(char* text, int maximumLength, int size);
 
 extern CChatWindow* pChatWindow;

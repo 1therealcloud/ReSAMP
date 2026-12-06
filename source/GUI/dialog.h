@@ -2,6 +2,8 @@
 
 #include <windows.h>
 
+#include "../platform/platform.h"
+
 class CDXUTDialog;
 class CDXUTListBoxDL;
 class CDXUTIMEEditBox;
@@ -31,10 +33,11 @@ public:
     int m_nType, m_nId;
     char* m_szText;
     int m_nTextWidth, m_nTextHeight;
-    char m_szTitle[65];
+    // utf-8, the sizes hold samp's lengths in characters
+    char m_szTitle[64 * PLAT_UTF8_MAX_CHAR + 1];
     BOOL m_bServerSide;
     int m_nColumnCount;
-    char m_szColumnTitles[4][129];
+    char m_szColumnTitles[4][128 * PLAT_UTF8_MAX_CHAR + 1];
     int m_nColumnWidths[4];
     DialogResponseProc m_pResponseProc;
 
@@ -65,8 +68,10 @@ public:
 private:
     int GetTextWidth(const char* text);
     int GetFontHeight();
+    // limit counts characters, output holds limit * PLAT_UTF8_MAX_CHAR + 1 bytes
     const char* CopyColumn(const char* text, char* output, int limit);
     const char* CopyLine(const char* text, char* output, int limit);
+
     BOOL PopulateList(const char* text, SIZE* size);
     int PopulateTable(const char* text, SIZE* size, BOOL header);
 };

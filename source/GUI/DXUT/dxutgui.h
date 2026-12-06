@@ -337,7 +337,8 @@ private:
     bool m_bVisible;
     bool m_bCaption;
     bool m_bMinimized;
-    char m_wszCaption[256];
+    // utf-8, samp's 255 characters
+    char m_wszCaption[255 * 4 + 1];
 
     int m_x;
     int m_y;
@@ -601,9 +602,6 @@ public:
     void Clear();
 
     bool InsertChar(int nIndex, WCHAR wChar);
-    // samp: an ansi WM_CHAR byte, dbcs lead bytes are held until the trail arrives
-    bool InsertChar(int nIndex, char ch);
-    bool OverwriteAnsiChar(int nIndex, char ch);
     bool RemoveChar(int nIndex);
     bool InsertString(int nIndex, const WCHAR* pStr, int nCount = -1);
     bool SetText(LPCWSTR wszText);
@@ -616,11 +614,9 @@ public:
 
 private:
     HRESULT Analyse();
-    bool AnsiCharToWide(char ch, WCHAR* out);
 
     WCHAR* m_pwszBuffer;
     int m_nBufferSize;
-    BYTE m_pendingLeadByte;
     DXUTFontNode* m_pFontNode;
     bool m_bAnalyseRequired;
     SCRIPT_STRING_ANALYSIS m_Analysis;
@@ -846,7 +842,8 @@ public:
 
 struct CDXUTStaticDL : CDXUTControl
 {
-    char text[260];
+    // utf-8, samp's 259 characters
+    char text[259 * 4 + 1];
 
     CDXUTStaticDL(CDXUTDialog* parent);
     virtual ~CDXUTStaticDL();
@@ -872,8 +869,9 @@ public:
 
 struct DXUTListBoxItemDL
 {
-    char text[257];
-    char subitems[3][129];
+    // utf-8, samp's 256 and 128 characters
+    char text[256 * 4 + 1];
+    char subitems[3][128 * 4 + 1];
     void* data;
     RECT activeRect;
     bool selected;
@@ -924,10 +922,10 @@ public:
 // DXUTGetHWND, the game window
 HWND DXUTGetHWND();
 
-// samp input helpers (DXUTgui.cpp tail)
-extern char g_inputAnsiText[2049];
-const char* InputWideToAnsi(const wchar_t* text);
-void InputBufferAnsiToWide(const char* text, wchar_t* output, int capacity);
+// samp input helpers (DXUTgui.cpp tail); the gui's narrow text is utf-8
+extern char g_inputUtf8Text[4097];
+const char* InputWideToUtf8(const wchar_t* text);
+void InputUtf8ToWide(const char* text, wchar_t* output, int capacity);
 extern wchar_t g_inputMaskedText[256];
 const wchar_t* InputMaskWideText(const wchar_t* text);
 extern DWORD g_inputImeActivityTick;

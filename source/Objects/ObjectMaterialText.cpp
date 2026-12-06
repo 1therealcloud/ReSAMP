@@ -52,9 +52,14 @@ RwTexture* CObjectMaterialText::Create(const char* text, const char* fontFace, B
     memset(bits, 0, width * height * 4);
     SetTextColor(dc, RGB(255, 255, 255));
     SetBkMode(dc, TRANSPARENT);
-    char plain[2048];
+    // the text is utf-8 (the network converts it), drawn through the wide api
+    char plain[2048 * 4];
     strncpy_s(plain, text ? text : "", _TRUNCATE);
     ChatStripColorTags(plain);
+    static WCHAR wide[2049];
+    wide[0] = 0;
+    MultiByteToWideChar(CP_UTF8, 0, plain, -1, wide, 2049);
+    wide[2048] = 0;
     UINT format = DT_NOCLIP | DT_VCENTER;
     if (align == OBJECT_MATERIAL_TEXT_ALIGN_CENTER)
         format |= DT_CENTER;
@@ -62,10 +67,11 @@ RwTexture* CObjectMaterialText::Create(const char* text, const char* fontFace, B
         format |= DT_RIGHT;
     // vertical centring of multiple lines needs the measured block height
     RECT measure = {0, 0, width, height};
-    DrawTextA(dc, plain, -1, &measure, (format & ~DT_VCENTER) | DT_CALCRECT);
+    DrawTextW(dc, wide, -1, &measure, (format & ~DT_VCENTER) | DT_CALCRECT);
     int blockH = measure.bottom - measure.top;
     RECT rect = {0, (height - blockH) / 2, width, (height - blockH) / 2 + blockH};
-    DrawTextA(dc, plain, -1, &rect, format & ~DT_VCENTER);
+    DrawTextW(dc, wide, -1, &rect, format & ~DT_VCENTER);
+
     GdiFlush();
 
     RwTexture* texture = nullptr;

@@ -12,7 +12,9 @@ typedef void (*ScoreBoardUpdateProc)();
 struct ScoreboardRow
 {
     DWORD color;
-    char name[29];
+    // utf-8, 28 characters
+    char name[28 * 4 + 1];
+
     DWORD id;
     int score;
     DWORD ping;

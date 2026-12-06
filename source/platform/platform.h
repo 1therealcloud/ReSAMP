@@ -24,7 +24,7 @@ enum ePlatMessageBox
     PLAT_MESSAGEBOX_INFORMATION,
 };
 
-// text is in the game's code page (see PlatGameToUtf8)
+// text is in the system's charset (see PlatGetSystemCharset)
 void PlatMessageBox(const char* title, const char* text, ePlatMessageBox type);
 
 // files and paths
@@ -49,16 +49,26 @@ bool PlatAcquireSingleInstance(const char* name);
 
 // text
 
-// the single-byte code page the game's text input and gui edit boxes use (windows-1251)
-#define PLAT_GAME_CODEPAGE 1251
-// utf-8 to the game's code page; characters it can't represent are dropped. Returns the length written, out is always
-// terminated when outSize > 0
-size_t PlatUtf8ToGame(const char* utf8, char* out, size_t outSize);
-// the game's code page to utf-8, same contract
-size_t PlatGameToUtf8(const char* text, char* out, size_t outSize);
-// one code point of the game's code page, or -1 if it has none
-int PlatUnicodeToGameChar(uint32_t codepoint);
-uint32_t PlatGameCharToUnicode(unsigned char c);
+// the client's ui keeps its text in utf-8; servers send and expect bytes in their own charset, converted where the
+// strings cross the network. Charsets are iconv names
+
+// the charset of the servers' strings: the system's ansi code page for now
+const char* PlatGetServerCharset();
+// the system's ansi charset, what the game's own texts (message boxes, the window title) are in
+const char* PlatGetSystemCharset();
+// converts a terminated string between charsets; what the target can't represent and invalid input become '?'.
+// Returns the length written, out is always terminated when outSize > 0 and never ends in a cut character
+size_t PlatConvert(const char* fromCharset, const char* toCharset, const char* text, char* out, size_t outSize);
+// the server's charset to utf-8 and back, same contract
+size_t PlatServerToUtf8(const char* text, char* out, size_t outSize);
+size_t PlatUtf8ToServer(const char* text, char* out, size_t outSize);
+// the most bytes one character takes in utf-8; a buffer for n characters of server text takes n * this + 1
+#define PLAT_UTF8_MAX_CHAR 4
+// the length of utf-8 text in characters
+size_t PlatUtf8Length(const char* text);
+// copies at most maxChars characters, never cutting one; out is always terminated when outSize > 0. Returns the
+// length written in bytes
+size_t PlatUtf8Copy(char* out, size_t outSize, const char* text, size_t maxChars);
 
 // clipboard, as utf-16 (the gui's edit boxes keep wide text). The result of PlatGetClipboardTextWide is freed with
 // PlatFree, NULL if the clipboard has no text
