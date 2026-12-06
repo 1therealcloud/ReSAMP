@@ -637,6 +637,12 @@ Bool8 CAEAudioHardware::Initialise()
     if (!m_pTrackLoader->Initialise())
         return false;
 
+#if defined(_WIN32)
+    // the original's, for DirectSound: kept so the game's thread is a single-threaded apartment before miniaudio's
+    // context asks for a multithreaded one, which then leaves it as it is
+    CoInitialize(NULL);
+#endif
+
     // the original's primary buffer is 48 kHz stereo 16-bit, with the 3D listener at the origin facing +y with -z up,
     // and EAX's reverb set up on it
     if (!AEAudioMixer.Initialise(48000))
