@@ -51,7 +51,9 @@ CAEDataStream::~CAEDataStream()
 
 size_t CAEDataStream::FillBuffer(void* dest, size_t destSize)
 {
-    uint32 toRead = MIN((uint32)destSize, m_cur - m_size - m_start);
+    // what's left of the track: radio tracks are slices of one archive, a read past the end took the next one's data
+    uint32 end = m_start + m_size;
+    uint32 toRead = m_cur >= end ? 0 : MIN((uint32)destSize, end - m_cur);
 
     // ReadFile's on a handle that didn't open: nothing read
     size_t bytes = m_File ? fread(dest, 1, toRead, m_File) : 0;
