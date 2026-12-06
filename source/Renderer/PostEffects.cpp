@@ -1163,6 +1163,7 @@ void CPostEffects::Radiosity(int32 intensityLimit, int32 filterPasses, int32 ren
     rw::SetRenderState(rw::SRCBLEND, rw::BLENDSRCALPHA);
     rw::SetRenderState(rw::DESTBLEND, rw::BLENDINVSRCALPHA);
 
+    // deviation: the near z where the original had 0.0f, d3d's near plane; gl's is -1, and 0 fails the z test
     TempBufferVerticesStored = 0;
     if (!m_bRadiosityStripCopyMode)
     {
@@ -1170,13 +1171,13 @@ void CPostEffects::Radiosity(int32 intensityLimit, int32 filterPasses, int32 ren
         TempVertexBuffer.m_2d[TempBufferVerticesStored].setV(0.0f, 1.0f);
         TempVertexBuffer.m_2d[TempBufferVerticesStored].setScreenX(0.0f);
         TempVertexBuffer.m_2d[TempBufferVerticesStored].setScreenY(0.0f);
-        TempVertexBuffer.m_2d[TempBufferVerticesStored].setScreenZ(0.0f);
+        TempVertexBuffer.m_2d[TempBufferVerticesStored].setScreenZ(rw::im2d::GetNearZ());
         TempVertexBuffer.m_2d[TempBufferVerticesStored].setRecipCameraZ(1.0f / Scene.camera->nearPlane);
         TempVertexBuffer.m_2d[TempBufferVerticesStored + 1].setU(1.0f, 1.0f);
         TempVertexBuffer.m_2d[TempBufferVerticesStored + 1].setV(1.0f, 1.0f);
         TempVertexBuffer.m_2d[TempBufferVerticesStored + 1].setScreenX(downsampleSizeX);
         TempVertexBuffer.m_2d[TempBufferVerticesStored + 1].setScreenY(downsampleSizeY);
-        TempVertexBuffer.m_2d[TempBufferVerticesStored + 1].setScreenZ(0.0f);
+        TempVertexBuffer.m_2d[TempBufferVerticesStored + 1].setScreenZ(rw::im2d::GetNearZ());
         TempVertexBuffer.m_2d[TempBufferVerticesStored + 1].setRecipCameraZ(1.0f / Scene.camera->nearPlane);
     }
     else
@@ -1185,13 +1186,13 @@ void CPostEffects::Radiosity(int32 intensityLimit, int32 filterPasses, int32 ren
         TempVertexBuffer.m_2d[TempBufferVerticesStored].setV(0.0f, 1.0f);
         TempVertexBuffer.m_2d[TempBufferVerticesStored].setScreenX(0.0f);
         TempVertexBuffer.m_2d[TempBufferVerticesStored].setScreenY(0.0f);
-        TempVertexBuffer.m_2d[TempBufferVerticesStored].setScreenZ(0.0f);
+        TempVertexBuffer.m_2d[TempBufferVerticesStored].setScreenZ(rw::im2d::GetNearZ());
         TempVertexBuffer.m_2d[TempBufferVerticesStored].setRecipCameraZ(1.0f / Scene.camera->nearPlane);
         TempVertexBuffer.m_2d[TempBufferVerticesStored + 1].setU(1.0f, 1.0f);
         TempVertexBuffer.m_2d[TempBufferVerticesStored + 1].setV(1.0f, 1.0f);
         TempVertexBuffer.m_2d[TempBufferVerticesStored + 1].setScreenX(RsGlobal.screenWidth);
         TempVertexBuffer.m_2d[TempBufferVerticesStored + 1].setScreenY(RsGlobal.screenHeight);
-        TempVertexBuffer.m_2d[TempBufferVerticesStored + 1].setScreenZ(0.0f);
+        TempVertexBuffer.m_2d[TempBufferVerticesStored + 1].setScreenZ(rw::im2d::GetNearZ());
         TempVertexBuffer.m_2d[TempBufferVerticesStored + 1].setRecipCameraZ(1.0f / Scene.camera->nearPlane);
     }
 
@@ -1215,7 +1216,7 @@ void CPostEffects::Radiosity(int32 intensityLimit, int32 filterPasses, int32 ren
             TempVertexBuffer.m_2d[TempBufferVerticesStored].setV(v, 1.0f);
             TempVertexBuffer.m_2d[TempBufferVerticesStored].setScreenX(0.0f);
             TempVertexBuffer.m_2d[TempBufferVerticesStored].setScreenY(0.0f);
-            TempVertexBuffer.m_2d[TempBufferVerticesStored].setScreenZ(0.0f);
+            TempVertexBuffer.m_2d[TempBufferVerticesStored].setScreenZ(rw::im2d::GetNearZ());
             TempVertexBuffer.m_2d[TempBufferVerticesStored].setRecipCameraZ(1.0f / Scene.camera->nearPlane);
 
             u = downsampleSizeLastX / (float)pRasterFrontBuffer->width;
@@ -1224,7 +1225,7 @@ void CPostEffects::Radiosity(int32 intensityLimit, int32 filterPasses, int32 ren
             TempVertexBuffer.m_2d[TempBufferVerticesStored + 1].setV(v, 1.0f);
             TempVertexBuffer.m_2d[TempBufferVerticesStored + 1].setScreenX(1 + downsampleSizeX);
             TempVertexBuffer.m_2d[TempBufferVerticesStored + 1].setScreenY(1 + downsampleSizeY);
-            TempVertexBuffer.m_2d[TempBufferVerticesStored + 1].setScreenZ(0.0f);
+            TempVertexBuffer.m_2d[TempBufferVerticesStored + 1].setScreenZ(rw::im2d::GetNearZ());
             TempVertexBuffer.m_2d[TempBufferVerticesStored + 1].setRecipCameraZ(1.0f / Scene.camera->nearPlane);
             TempVertexBuffer.m_2d[TempBufferVerticesStored].setColor(255, 255, 255, 255);
             TempVertexBuffer.m_2d[TempBufferVerticesStored + 1].setColor(255, 255, 255, 255);
@@ -1240,11 +1241,11 @@ void CPostEffects::Radiosity(int32 intensityLimit, int32 filterPasses, int32 ren
 
     TempVertexBuffer.m_2d[TempBufferVerticesStored].setScreenX(0.0f);
     TempVertexBuffer.m_2d[TempBufferVerticesStored].setScreenY(0.0f);
-    TempVertexBuffer.m_2d[TempBufferVerticesStored].setScreenZ(0.0f);
+    TempVertexBuffer.m_2d[TempBufferVerticesStored].setScreenZ(rw::im2d::GetNearZ());
     TempVertexBuffer.m_2d[TempBufferVerticesStored].setRecipCameraZ(1.0f / Scene.camera->nearPlane);
     TempVertexBuffer.m_2d[TempBufferVerticesStored + 1].setScreenX(finalSizeX + 1);
     TempVertexBuffer.m_2d[TempBufferVerticesStored + 1].setScreenY(finalSizeY + 1);
-    TempVertexBuffer.m_2d[TempBufferVerticesStored + 1].setScreenZ(0.0f);
+    TempVertexBuffer.m_2d[TempBufferVerticesStored + 1].setScreenZ(rw::im2d::GetNearZ());
     TempVertexBuffer.m_2d[TempBufferVerticesStored + 1].setRecipCameraZ(1.0f / Scene.camera->nearPlane);
     TempVertexBuffer.m_2d[TempBufferVerticesStored].setColor(intensityLimit, intensityLimit, intensityLimit, 128);
     TempVertexBuffer.m_2d[TempBufferVerticesStored + 1].setColor(intensityLimit, intensityLimit, intensityLimit, 128);
@@ -1272,7 +1273,7 @@ void CPostEffects::Radiosity(int32 intensityLimit, int32 filterPasses, int32 ren
                 TempVertexBuffer.m_2d[TempBufferVerticesStored].setV(0.0f, 1.0f);
                 TempVertexBuffer.m_2d[TempBufferVerticesStored].setScreenX(quadPosX);
                 TempVertexBuffer.m_2d[TempBufferVerticesStored].setScreenY(quadPosY);
-                TempVertexBuffer.m_2d[TempBufferVerticesStored].setScreenZ(0.0f);
+                TempVertexBuffer.m_2d[TempBufferVerticesStored].setScreenZ(rw::im2d::GetNearZ());
                 TempVertexBuffer.m_2d[TempBufferVerticesStored].setRecipCameraZ(1.0f / Scene.camera->nearPlane);
 
                 u = finalSizeX / (float)pRasterFrontBuffer->width;
@@ -1281,7 +1282,7 @@ void CPostEffects::Radiosity(int32 intensityLimit, int32 filterPasses, int32 ren
                 TempVertexBuffer.m_2d[TempBufferVerticesStored + 1].setV(v, 1.0f);
                 TempVertexBuffer.m_2d[TempBufferVerticesStored + 1].setScreenX(quadSizeX);
                 TempVertexBuffer.m_2d[TempBufferVerticesStored + 1].setScreenY(quadSizeY);
-                TempVertexBuffer.m_2d[TempBufferVerticesStored + 1].setScreenZ(0.0f);
+                TempVertexBuffer.m_2d[TempBufferVerticesStored + 1].setScreenZ(rw::im2d::GetNearZ());
                 TempVertexBuffer.m_2d[TempBufferVerticesStored + 1].setRecipCameraZ(1.0f / Scene.camera->nearPlane);
                 if (m_bRadiosityDebug)
                 {
@@ -1303,7 +1304,7 @@ void CPostEffects::Radiosity(int32 intensityLimit, int32 filterPasses, int32 ren
                 TempVertexBuffer.m_2d[TempBufferVerticesStored].setV(0.0f, 1.0f);
                 TempVertexBuffer.m_2d[TempBufferVerticesStored].setScreenX(quadPosX);
                 TempVertexBuffer.m_2d[TempBufferVerticesStored].setScreenY(quadPosY);
-                TempVertexBuffer.m_2d[TempBufferVerticesStored].setScreenZ(0.0f);
+                TempVertexBuffer.m_2d[TempBufferVerticesStored].setScreenZ(rw::im2d::GetNearZ());
                 TempVertexBuffer.m_2d[TempBufferVerticesStored].setRecipCameraZ(1.0f / Scene.camera->nearPlane);
 
                 u = finalSizeX / (float)pRasterFrontBuffer->width;
@@ -1312,7 +1313,7 @@ void CPostEffects::Radiosity(int32 intensityLimit, int32 filterPasses, int32 ren
                 TempVertexBuffer.m_2d[TempBufferVerticesStored + 1].setV(v, 1.0f);
                 TempVertexBuffer.m_2d[TempBufferVerticesStored + 1].setScreenX(RsGlobal.screenWidth);
                 TempVertexBuffer.m_2d[TempBufferVerticesStored + 1].setScreenY(RsGlobal.screenHeight);
-                TempVertexBuffer.m_2d[TempBufferVerticesStored + 1].setScreenZ(0.0f);
+                TempVertexBuffer.m_2d[TempBufferVerticesStored + 1].setScreenZ(rw::im2d::GetNearZ());
                 TempVertexBuffer.m_2d[TempBufferVerticesStored + 1].setRecipCameraZ(1.0f / Scene.camera->nearPlane);
                 TempVertexBuffer.m_2d[TempBufferVerticesStored].setColor(0, 0, 0, intensity);
                 TempVertexBuffer.m_2d[TempBufferVerticesStored + 1].setColor(0, 0, 0, intensity);

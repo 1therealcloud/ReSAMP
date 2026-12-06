@@ -456,6 +456,10 @@ rw::bool32 psNativeTextureSupport()
 // gets it through EngineOpenParams
 HWND InitInstance(HANDLE instance)
 {
+    // the d3d9 device's d24s8 depth and stencil, sdl's default has no stencil and may be 16-bit depth
+    SDL_GL_SetAttribute(SDL_GL_DEPTH_SIZE, 24);
+    SDL_GL_SetAttribute(SDL_GL_STENCIL_SIZE, 8);
+
     // sa-mp's window title (subclass.cpp ClientInstallWindowProcedure)
     s_window = SDL_CreateWindow("GTA:SA:MP", RsGlobal.screenWidth, RsGlobal.screenHeight, SDL_WINDOW_HIDDEN | SDL_WINDOW_RESIZABLE | SDL_WINDOW_OPENGL);
     if (!s_window)

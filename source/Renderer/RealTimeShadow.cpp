@@ -409,8 +409,9 @@ rw::Texture* CShadowCamera::GetRwRenderTexture()
     return m_pShadowTexture;
 }
 
-// Android's name; 0.0f there, D3D9's half texel here. cl reads it from .rdata (872670) rather than folding it
-const float TEXELOFFSET = 0.5f;
+// Android's name; 0.0f there, D3D9's half texel on pc
+// deviation: android's 0.0f, gl has no half texel offset
+const float TEXELOFFSET = 0.0f;
 
 rw::Raster* CShadowCamera::RasterResample(rw::Raster* pSourceRaster)
 {
