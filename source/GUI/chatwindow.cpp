@@ -1,5 +1,6 @@
 #include "chatwindow.h"
 
+#include "../RwStuff/setup.h"
 #include "../Text/messages.h"
 #include "DXUT/dxutgui.h"
 #include "DXUT/fontrender.h"
@@ -39,10 +40,17 @@ CChatWindow::CChatWindow(CFonts* fonts, const char* logPath)
     }
     m_pGameUi = nullptr;
     m_pScrollbar = nullptr;
+    m_pCacheRaster = nullptr;
+    m_pCacheCamera = nullptr;
+    m_nContentVersion = 0;
+    m_bCacheValid = false;
     RecalcFontSize();
 }
 
-CChatWindow::~CChatWindow() {}
+CChatWindow::~CChatWindow()
+{
+    ReleaseCache();
+}
 
 void CChatWindow::ResetDialogControls(CDXUTDialog* dialog)
 {
@@ -75,6 +83,7 @@ void CChatWindow::RecalcFontSize()
     m_nCharHeight = rect.bottom - rect.top;
     m_pFontRenderer->m_pFont->DrawTextA(false, "[19:58:34]", -1, &rect, DT_CALCRECT | DT_SINGLELINE, 0xff000000);
     m_nTimestampWidth = rect.right - rect.left;
+    ++m_nContentVersion;
 }
 
 void CChatWindow::UpdateScrollbar()
@@ -153,6 +162,8 @@ void CChatWindow::PushBack()
 {
     memmove(m_entry, m_entry + 1, sizeof(ChatEntry) * (MAX_MESSAGES - 1));
     memset(&m_entry[MAX_MESSAGES - 1], 0, sizeof(ChatEntry));
+    // every new entry pushes first, so the cached page is redrawn
+    ++m_nContentVersion;
 }
 
 void CChatWindow::Log(int type, const char* text, const char* prefix)
@@ -273,10 +284,6 @@ void CChatWindow::RenderEntry(const char* text, RECT rect, uint32 color)
     const uint32 format = DT_NOCLIP | DT_SINGLELINE;
     if (m_nMode == CHAT_WINDOW_MODE_FULL)
     {
-        char plain[sizeof(ChatEntry::text)] = {0};
-        strncpy_s(plain, text, _TRUNCATE);
-        ChatStripColorTags(plain);
-        int length = (int)strlen(plain);
         // black outline from the plain text, two pixels wide above 1280
         static const POINT thin[] = {{0, -1}, {0, 1}, {-1, 0}, {1, 0}};
         static const POINT thick[] = {{0, -2}, {-1, -1}, {1, -1}, {0, 2}, {-1, 1}, {1, 1}, {-2, 0}, {2, 0}};
@@ -291,7 +298,7 @@ void CChatWindow::RenderEntry(const char* text, RECT rect, uint32 color)
         {
             RECT moved = rect;
             OffsetRect(&moved, offsets[i].x, offsets[i].y);
-            shadow->DrawTextA(true, plain, length, &moved, format, 0xff000000);
+            shadow->DrawTextPlain(text, -1, &moved, format, 0xff000000);
         }
     }
     font->DrawTextA(true, text, (int)strlen(text), &rect, format, color | 0xff000000);
@@ -359,9 +366,125 @@ void CChatWindow::Draw()
         m_pScrollbar->SetVisible(false);
     else
         m_pScrollbar->SetVisible(true);
-    // samp's direct mode, no render to surface cache
-    if (m_nMode)
-        Render();
+    if (!m_nMode)
+        return;
+    // samp's default mode draws the page into a surface only when it changed, directmode 1 every frame
+    if (!g_guiSettings.directMode && UpdateCache())
+    {
+        float offset = GuiPixelOffset();
+        float x1 = (float)m_pCacheRaster->width, y1 = (float)m_pCacheRaster->height;
+        rw::RWDEVICE::Im2DVertex verts[6];
+        GuiSetVertex(verts[0], offset, offset, 0.0f, 0.0f, 0xffffffff);
+        GuiSetVertex(verts[1], x1 + offset, offset, 1.0f, 0.0f, 0xffffffff);
+        GuiSetVertex(verts[2], offset, y1 + offset, 0.0f, 1.0f, 0xffffffff);
+        GuiSetVertex(verts[3], x1 + offset, offset, 1.0f, 0.0f, 0xffffffff);
+        GuiSetVertex(verts[4], x1 + offset, y1 + offset, 1.0f, 1.0f, 0xffffffff);
+        GuiSetVertex(verts[5], offset, y1 + offset, 0.0f, 1.0f, 0xffffffff);
+        // the surface holds premultiplied colour, as the glyphs that went into it
+        rw::SetRenderState(rw::VERTEXALPHA, TRUE);
+        rw::SetRenderState(rw::SRCBLEND, rw::BLENDONE);
+        rw::SetRenderState(rw::DESTBLEND, rw::BLENDINVSRCALPHA);
+        rw::SetRenderState(rw::TEXTUREFILTER, rw::Texture::NEAREST);
+        rw::SetRenderState(rw::TEXTUREADDRESS, rw::Texture::CLAMP);
+        rw::SetRenderStatePtr(rw::TEXTURERASTER, m_pCacheRaster);
+        rw::im2d::RenderPrimitive(rw::PRIMTYPETRILIST, verts, 6);
+        rw::SetRenderState(rw::SRCBLEND, rw::BLENDSRCALPHA);
+        return;
+    }
+    // deviation: the shadow and text glyphs are batched per font, the shadows all go under the text
+    CGuiFont* shadow = m_pFontRenderer->m_pShadow;
+    CGuiFont* font = m_pFontRenderer->m_pFont;
+    shadow->BeginBatch();
+    font->BeginBatch();
+    Render();
+    shadow->EndBatch();
+    font->EndBatch();
+}
+
+void CChatWindow::ReleaseCache()
+{
+    if (m_pCacheCamera)
+    {
+        rw::Frame* frame = m_pCacheCamera->getFrame();
+        m_pCacheCamera->setFrame(nullptr);
+        if (frame)
+            frame->destroy();
+        m_pCacheCamera->frameBuffer = nullptr;
+        m_pCacheCamera->destroy();
+        m_pCacheCamera = nullptr;
+    }
+    if (m_pCacheRaster)
+    {
+        m_pCacheRaster->destroy();
+        m_pCacheRaster = nullptr;
+    }
+    m_bCacheValid = false;
+}
+
+// redraws the cached page when anything it shows changed, false when there's no surface to draw
+bool CChatWindow::UpdateCache()
+{
+    rw::Camera* current = (rw::Camera*)rw::engine->currentCamera;
+    if (!current || !Scene.camera)
+        return false;
+    if (m_pScrollbar->GetTrackPos() < 1)
+        m_pScrollbar->SetTrackPos(1);
+    // the page reaches 10 + pagesize lines down, the outline and descenders a little further
+    int width = GuiScreenWidth();
+    int height = 10 + ((int)m_nPageSize + 1) * (m_nCharHeight + 1) + 4;
+    if (height > GuiScreenHeight())
+        height = GuiScreenHeight();
+    if (width <= 0 || height <= 0)
+        return false;
+    if (m_pCacheRaster && (m_pCacheRaster->width != width || m_pCacheRaster->height != height))
+        ReleaseCache();
+    if (!m_pCacheRaster)
+    {
+        m_pCacheRaster = rw::Raster::create(width, height, 32, rw::Raster::CAMERATEXTURE | rw::Raster::C8888);
+        if (!m_pCacheRaster)
+            return false;
+        m_bCacheValid = false;
+    }
+    if (!m_pCacheCamera)
+    {
+        m_pCacheCamera = rw::Camera::create();
+        if (!m_pCacheCamera)
+            return false;
+        m_pCacheCamera->setFrame(rw::Frame::create());
+        m_pCacheCamera->setProjection(rw::Camera::PARALLEL);
+    }
+
+    uintptr_t key[9] = {m_nContentVersion, (uintptr_t)m_pScrollbar->GetTrackPos(), (uintptr_t)m_nMode, m_nPageSize, m_bTimestamps, (uintptr_t)m_pFontRenderer->m_pFont,
+                        (uintptr_t)m_nCharHeight, (uintptr_t)(GuiScreenWidth() > 1280), (uintptr_t)height};
+    if (m_bCacheValid && memcmp(key, m_cacheKey, sizeof(key)) == 0)
+        return true;
+    memcpy(m_cacheKey, key, sizeof(key));
+    m_bCacheValid = true;
+
+    // a z-less camera on the surface, the game's camera goes back on afterwards
+    m_pCacheCamera->frameBuffer = m_pCacheRaster;
+    m_pCacheCamera->zBuffer = nullptr;
+    m_pCacheCamera->setNearPlane(Scene.camera->nearPlane);
+    m_pCacheCamera->setFarPlane(Scene.camera->farPlane);
+    rw::RGBA clear = {0, 0, 0, 0};
+    m_pCacheCamera->clear(&clear, rw::Camera::CLEARIMAGE);
+    m_pCacheCamera->beginUpdate();
+    uint32 zTest = rw::GetRenderState(rw::ZTESTENABLE), zWrite = rw::GetRenderState(rw::ZWRITEENABLE);
+    rw::SetRenderState(rw::ZTESTENABLE, FALSE);
+    rw::SetRenderState(rw::ZWRITEENABLE, FALSE);
+    CGuiFont* shadow = m_pFontRenderer->m_pShadow;
+    CGuiFont* font = m_pFontRenderer->m_pFont;
+    shadow->BeginBatch();
+    font->BeginBatch();
+    Render();
+    shadow->EndBatch();
+    font->EndBatch();
+    m_pCacheCamera->endUpdate();
+    m_pCacheCamera->frameBuffer = nullptr;
+    current->beginUpdate();
+    rw::SetRenderState(rw::ZTESTENABLE, zTest);
+    rw::SetRenderState(rw::ZWRITEENABLE, zWrite);
+    return true;
 }
 
 int ChatPrepareMessage(char* text, int maximumLength, int size)

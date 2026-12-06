@@ -6,9 +6,10 @@
 #include <windows.h>
 
 #include <imm.h>
-#include <usp10.h>
 
 #include <string.h>
+
+#include <vector>
 
 class CGuiFont;
 class CDXUTDialogResourceManager;
@@ -613,12 +614,14 @@ public:
 
 private:
     HRESULT Analyse();
+    const WCHAR* GetAnalysedText();
 
     WCHAR* m_pwszBuffer;
     int m_nBufferSize;
     DXUTFontNode* m_pFontNode;
     bool m_bAnalyseRequired;
-    SCRIPT_STRING_ANALYSIS m_Analysis;
+    // leading and trailing caret x of every utf-16 unit (a surrogate pair shares its edges), one past the end
+    std::vector<int> m_leadX, m_trailX;
     bool m_nativeMaskText;
 
     friend class CDXUTEditBox;

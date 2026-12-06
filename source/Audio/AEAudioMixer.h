@@ -109,14 +109,15 @@ public:
     void SetEQ(bool bEnabled, const tAEParamEq* pBands);
 };
 
-// the playback device and the buffers it mixes
+// the playback device and the buffers it mixes, then its data sources
 class CAEAudioMixer
 {
     friend class CAESoundBuffer;
 
     std::mutex m_Mutex;
     std::vector<CAESoundBuffer*> m_Buffers;
-    void* m_pDevice; // ma_device
+    std::vector<void*> m_Sources; // ma_data_source
+    void* m_pDevice;              // ma_device
     uint32 m_nOutputRate;
     std::vector<float> m_MixBuffer;
 
@@ -135,6 +136,11 @@ public:
     {
         return m_nOutputRate;
     }
+    // a miniaudio data source of f32 stereo at the output rate, read on the device thread under the mixer's lock, so
+    // its read must not block. Returns false without a mixer
+    bool AddSource(void* pDataSource);
+    // once it returns the device thread no longer reads the source
+    void RemoveSource(void* pDataSource);
 };
 
 extern CAEAudioMixer AEAudioMixer;

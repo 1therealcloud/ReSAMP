@@ -1,5 +1,7 @@
 #include "guibase.h"
 
+#include "../../Archive/ArchiveFiles.h"
+
 #include "../../Core/Pad.h"
 #include "../../Maths/Rect.h"
 #include "../../Network/nethooks.h"
@@ -300,9 +302,8 @@ void GuiSetVertex(rw::RWDEVICE::Im2DVertex& vertex, float x, float y, float u, f
 // deviation: d3dx's file loader, here stb's (png, bmp, jpeg are what samp's files use)
 bool GuiLoadImage(const char* file, GuiImage& image)
 {
-    if (!PlatPathExists(file))
-        return false;
-    FILE* f = fopen(file, "rb");
+    // the archive first, as d3dx went through samp's file hook
+    FILE* f = ArchiveFOpen(file, "rb");
     if (!f)
         return false;
     std::vector<uint8> data;

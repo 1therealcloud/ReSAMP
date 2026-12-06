@@ -1,9 +1,41 @@
 #pragma once
 
-// id3dxfont emulation (gdi glyphs in rw rasters) and samp's CFonts on top of it
+// id3dxfont emulation (freetype glyphs in rw rasters) and samp's CFonts on top of it
 
-#include <windows.h>
+#include "../../platform/wintypes.h"
+#include "fontface.h"
 
+#include <vector>
+
+#ifndef DT_SINGLELINE
+// user32's DrawText flags, the ones d3dx's DrawText takes
+#define DT_TOP 0x00000000
+#define DT_LEFT 0x00000000
+#define DT_CENTER 0x00000001
+#define DT_RIGHT 0x00000002
+#define DT_VCENTER 0x00000004
+#define DT_BOTTOM 0x00000008
+#define DT_WORDBREAK 0x00000010
+#define DT_SINGLELINE 0x00000020
+#define DT_EXPANDTABS 0x00000040
+#define DT_NOCLIP 0x00000100
+#define DT_CALCRECT 0x00000400
+#endif
+
+// CreateFont's charset and quality values samp passes, gdi's numbers
+enum
+{
+    FONT_CHARSET_DEFAULT = 1,
+    FONT_CHARSET_SYMBOL = 2
+};
+enum
+{
+    FONT_QUALITY_DEFAULT = 0,
+    FONT_QUALITY_NONANTIALIASED = 3,
+    FONT_QUALITY_ANTIALIASED = 4,
+    FONT_QUALITY_CLEARTYPE = 5,
+    FONT_QUALITY_CLEARTYPE_NATURAL = 6
+};
 
 // one D3DXCreateFont font: glyphs are rasterised on demand, layout follows d3dx DrawText
 // (DT_LEFT/CENTER/RIGHT, DT_TOP/VCENTER/BOTTOM, DT_SINGLELINE, DT_EXPANDTABS, DT_NOCLIP, DT_CALCRECT)
@@ -23,12 +55,23 @@ public:
         m_bColorTags = enable;
     }
 
-    // sprite mirrors the ID3DXSprite argument: the wrapper only parses tags when one is given
+    // sprite mirrors the ID3DXSprite argument: the wrapper only parses tags when one is given; text is utf-8
     INT DrawTextA(bool sprite, const char* text, INT count, RECT* rect, uint32 format, uint32 color);
     INT DrawTextW(bool sprite, const WCHAR* text, INT count, RECT* rect, uint32 format, uint32 color);
+    // the text with its {RRGGBB} tags left out, in one colour (samp strips a copy for shadows and measuring)
+    INT DrawTextPlain(const char* text, INT count, RECT* rect, uint32 format, uint32 color);
+    // lays the tag-less text out into an 8 bit coverage image in place of the screen
+    INT DrawTextToCoverage(const char* text, RECT* rect, uint32 format, uint8* coverage, int width, int height);
+    // the pen advance DrawText gives a code point, what the edit box measures its caret with
+    int GetAdvance(uint32 codepoint);
 
-    // ID3DXFont::GetDC, the font is selected into it (uniscribe in the edit box uses it)
-    HDC GetDC();
+    // id3dxsprite's Begin/End: the glyphs of every DrawText in between go out in one flush
+    void BeginBatch()
+    {
+        m_nBatchDepth++;
+    }
+    void EndBatch();
+
     int GetHeight() const
     {
         return m_nHeight;
@@ -52,7 +95,8 @@ private:
     enum
     {
         PAGE_SIZE = 512,
-        MAX_PAGES = 16
+        MAX_PAGES = 16,
+        GLYPH_BLOCKS = 0x110000 >> 8
     };
     struct Page
     {
@@ -61,24 +105,22 @@ private:
         int cursorX, cursorY, rowHeight;
         bool dirty;
     };
-    struct ColorWalker;
 
-    INT Layout(const WCHAR* text, INT count, RECT* rect, uint32 format, uint32 color, ColorWalker* walker);
-    const Glyph& GetGlyph(WCHAR ch);
+    INT Layout(const uint32* text, const uint32* colors, INT count, RECT* rect, uint32 format, uint32 color);
+    const Glyph& GetGlyph(uint32 ch);
     bool AllocGlyph(int w, int h, Glyph& glyph);
     void Flush();
 
-    HDC m_hDC;
-    HFONT m_hFont;
-    HGDIOBJ m_hOldFont;
-    TEXTMETRICW m_tm;
+    CFontFace m_face;
     int m_nHeight;
     uint8 m_nCharset;
     bool m_bAntialiased;
     bool m_bColorTags;
-    Glyph* m_pGlyphBlocks[256];
+    Glyph* m_pGlyphBlocks[GLYPH_BLOCKS];
     Page m_pages[MAX_PAGES];
     int m_nPages;
+    std::vector<GlyphQuad> m_quads;
+    int m_nBatchDepth;
 };
 
 // samp names the screen size of a string FontSize
@@ -93,7 +135,6 @@ public:
     CGuiFont* m_pShadow;
     CGuiFont* m_pLittleShadow;
     CGuiFont* m_pLicensePlateFont;
-    char* m_szTempBuffer;
     int m_nFontHeight;
     int m_nLittleFontHeight;
 

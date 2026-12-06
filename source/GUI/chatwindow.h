@@ -1,9 +1,10 @@
 #pragma once
 
-#include <windows.h>
+#include "../platform/wintypes.h"
 
 #include "../platform/platform.h"
 
+#include <stdint.h>
 #include <time.h>
 
 class CFonts;
@@ -44,7 +45,7 @@ public:
     int m_nMode;
     bool m_bTimestamps;
     bool m_bDoesLogExist;
-    char m_szLogPath[MAX_PATH];
+    char m_szLogPath[PLAT_MAX_PATH];
     CDXUTDialog* m_pGameUi;
     CDXUTScrollBar* m_pScrollbar;
     uint32 m_textColor, m_infoColor, m_debugColor;
@@ -52,6 +53,13 @@ public:
     ChatEntry m_entry[MAX_MESSAGES];
     CFonts* m_pFontRenderer;
     long m_nCharHeight, m_nTimestampWidth;
+    // samp's render to surface mode (directmode 0): the page is drawn into a texture when it changes and the
+    // texture is what goes on screen every frame
+    rw::Raster* m_pCacheRaster;
+    rw::Camera* m_pCacheCamera;
+    uint32 m_nContentVersion;
+    uintptr_t m_cacheKey[9];
+    bool m_bCacheValid;
 
     CChatWindow(CFonts* fonts, const char* logPath);
     ~CChatWindow();
@@ -98,6 +106,8 @@ public:
     void RenderEntry(const char* text, RECT rect, uint32 color);
     void Render();
     void Draw();
+    bool UpdateCache();
+    void ReleaseCache();
 };
 
 // the reconstruction's class name

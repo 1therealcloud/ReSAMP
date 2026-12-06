@@ -1,6 +1,6 @@
 #pragma once
 
-// sa-mp's internet audio streams (PlayAudioStreamForPlayer), played through bass
+// sa-mp's internet audio streams (PlayAudioStreamForPlayer): downloaded with libcurl, played through the game's mixer
 
 #include "../Maths/Vector.h"
 

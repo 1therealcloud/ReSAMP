@@ -53,8 +53,8 @@
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
     <ClCompile>
       <Optimization>Disabled</Optimization>
-      <AdditionalIncludeDirectories>$(SolutionDir)third-party;$(SolutionDir)third-party\miniaudio;$(SolutionDir)third-party\dr_libs;$(SolutionDir)third-party\ogg\include;$(SolutionDir)third-party\vorbis\include;$(SolutionDir)third-party\librw;$(SolutionDir)third-party\librwgta\src;$(SolutionDir)third-party\RakNet\Include;$(SolutionDir)third-party\SDL\include;$(SolutionDir)third-party\iconv;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
-      <PreprocessorDefinitions>WIN32;_DEBUG;_WINDOWS;_WINSOCKAPI_;RW_GL3;LIBRW_SDL3;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <AdditionalIncludeDirectories>$(SolutionDir)third-party;$(SolutionDir)third-party\miniaudio;$(SolutionDir)third-party\dr_libs;$(SolutionDir)third-party\ogg\include;$(SolutionDir)third-party\vorbis\include;$(SolutionDir)third-party\librw;$(SolutionDir)third-party\librwgta\src;$(SolutionDir)third-party\RakNet\Include;$(SolutionDir)third-party\SDL\include;$(SolutionDir)third-party\iconv;$(SolutionDir)third-party\freetype\include;$(SolutionDir)third-party\curl\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <PreprocessorDefinitions>WIN32;_DEBUG;_WINDOWS;_WINSOCKAPI_;RW_GL3;LIBRW_SDL3;CURL_STATICLIB;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <MinimalRebuild>false</MinimalRebuild>
       <BasicRuntimeChecks>EnableFastChecks</BasicRuntimeChecks>
       <RuntimeLibrary>MultiThreadedDebug</RuntimeLibrary>
@@ -66,23 +66,18 @@
     </ClCompile>
     <Link>
       <OutputFile>$(OutDir)gta_sa.exe</OutputFile>
-      <AdditionalLibraryDirectories>$(SolutionDir)third-party\bass;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
       <GenerateDebugInformation>true</GenerateDebugInformation>
       <ProgramDatabaseFile>$(OutDir)gta_sa.pdb</ProgramDatabaseFile>
       <SubSystem>Windows</SubSystem>
       <TargetMachine>MachineX86</TargetMachine>
       <ImageHasSafeExceptionHandlers>false</ImageHasSafeExceptionHandlers>
-      <AdditionalDependencies>kernel32.lib;user32.lib;gdi32.lib;winspool.lib;comdlg32.lib;advapi32.lib;shell32.lib;ole32.lib;oleaut32.lib;uuid.lib;odbc32.lib;odbccp32.lib;legacy_stdio_definitions.lib;winmm.lib;ws2_32.lib;bass.lib;imm32.lib;usp10.lib;setupapi.lib;version.lib;cfgmgr32.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies>kernel32.lib;user32.lib;gdi32.lib;winspool.lib;comdlg32.lib;advapi32.lib;shell32.lib;ole32.lib;oleaut32.lib;uuid.lib;odbc32.lib;odbccp32.lib;legacy_stdio_definitions.lib;winmm.lib;ws2_32.lib;crypt32.lib;secur32.lib;bcrypt.lib;iphlpapi.lib;imm32.lib;setupapi.lib;version.lib;cfgmgr32.lib;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
-    <PostBuildEvent>
-      <Command>xcopy /y /d "$(SolutionDir)third-party\bass\bass.dll" "$(OutDir)"</Command>
-      <Message>copying bass.dll</Message>
-    </PostBuildEvent>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
     <ClCompile>
-      <AdditionalIncludeDirectories>$(SolutionDir)third-party;$(SolutionDir)third-party\miniaudio;$(SolutionDir)third-party\dr_libs;$(SolutionDir)third-party\ogg\include;$(SolutionDir)third-party\vorbis\include;$(SolutionDir)third-party\librw;$(SolutionDir)third-party\librwgta\src;$(SolutionDir)third-party\RakNet\Include;$(SolutionDir)third-party\SDL\include;$(SolutionDir)third-party\iconv;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
-      <PreprocessorDefinitions>WIN32;NDEBUG;_WINDOWS;_WINSOCKAPI_;RW_GL3;LIBRW_SDL3;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <AdditionalIncludeDirectories>$(SolutionDir)third-party;$(SolutionDir)third-party\miniaudio;$(SolutionDir)third-party\dr_libs;$(SolutionDir)third-party\ogg\include;$(SolutionDir)third-party\vorbis\include;$(SolutionDir)third-party\librw;$(SolutionDir)third-party\librwgta\src;$(SolutionDir)third-party\RakNet\Include;$(SolutionDir)third-party\SDL\include;$(SolutionDir)third-party\iconv;$(SolutionDir)third-party\freetype\include;$(SolutionDir)third-party\curl\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <PreprocessorDefinitions>WIN32;NDEBUG;_WINDOWS;_WINSOCKAPI_;RW_GL3;LIBRW_SDL3;CURL_STATICLIB;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <MinimalRebuild>false</MinimalRebuild>
       <RuntimeLibrary>MultiThreaded</RuntimeLibrary>
       <PrecompiledHeader>Use</PrecompiledHeader>
@@ -93,22 +88,24 @@
     </ClCompile>
     <Link>
       <OutputFile>$(OutDir)gta_sa.exe</OutputFile>
-      <AdditionalLibraryDirectories>$(SolutionDir)third-party\bass;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
       <GenerateDebugInformation>true</GenerateDebugInformation>
       <SubSystem>Windows</SubSystem>
       <OptimizeReferences>true</OptimizeReferences>
       <EnableCOMDATFolding>true</EnableCOMDATFolding>
       <TargetMachine>MachineX86</TargetMachine>
       <ImageHasSafeExceptionHandlers>false</ImageHasSafeExceptionHandlers>
-      <AdditionalDependencies>kernel32.lib;user32.lib;gdi32.lib;winspool.lib;comdlg32.lib;advapi32.lib;shell32.lib;ole32.lib;oleaut32.lib;uuid.lib;odbc32.lib;odbccp32.lib;legacy_stdio_definitions.lib;winmm.lib;ws2_32.lib;bass.lib;imm32.lib;usp10.lib;setupapi.lib;version.lib;cfgmgr32.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies>kernel32.lib;user32.lib;gdi32.lib;winspool.lib;comdlg32.lib;advapi32.lib;shell32.lib;ole32.lib;oleaut32.lib;uuid.lib;odbc32.lib;odbccp32.lib;legacy_stdio_definitions.lib;winmm.lib;ws2_32.lib;crypt32.lib;secur32.lib;bcrypt.lib;iphlpapi.lib;imm32.lib;setupapi.lib;version.lib;cfgmgr32.lib;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
-    <PostBuildEvent>
-      <Command>xcopy /y /d "$(SolutionDir)third-party\bass\bass.dll" "$(OutDir)"</Command>
-      <Message>copying bass.dll</Message>
-    </PostBuildEvent>
   </ItemDefinitionGroup>
   <ItemGroup>
     <ClCompile Include="Scripts\Checkpoints.cpp" />
+    <ClCompile Include="Archive\ArchiveFiles.cpp" />
+    <ClCompile Include="Archive\ArchiveFS.cpp" />
+    <ClCompile Include="Archive\CryptoContext.cpp" />
+    <ClCompile Include="Archive\Hasher.cpp" />
+    <ClCompile Include="Archive\KeyPair.cpp" />
+    <ClCompile Include="Archive\Signer.cpp" />
+    <ClCompile Include="Archive\TinyEncrypt.cpp" />
     <ClCompile Include="Network\actorpool.cpp" />
     <ClCompile Include="Network\gangzonepool.cpp" />
     <ClCompile Include="Network\labelpool.cpp" />
@@ -478,6 +475,7 @@
     <ClCompile Include="GUI\DXUT\dxutgui.cpp" />
     <ClCompile Include="GUI\DXUT\dxutime.cpp" />
     <ClCompile Include="GUI\downloadwindow.cpp" />
+    <ClCompile Include="GUI\DXUT\fontface.cpp" />
     <ClCompile Include="GUI\DXUT\fontrender.cpp" />
     <ClCompile Include="GUI\gui.cpp" />
     <ClCompile Include="GUI\DXUT\guibase.cpp" />
@@ -497,6 +495,18 @@
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Scripts\Checkpoints.h" />
+    <ClInclude Include="Archive\ArchiveCommon.h" />
+    <ClInclude Include="Archive\ArchiveFiles.h" />
+    <ClInclude Include="Archive\ArchiveFS.h" />
+    <ClInclude Include="Archive\CryptoContext.h" />
+    <ClInclude Include="Archive\Hasher.h" />
+    <ClInclude Include="Archive\KeyPair.h" />
+    <ClInclude Include="Archive\Obfuscator.h" />
+    <ClInclude Include="Archive\Signer.h" />
+    <ClInclude Include="Archive\Stream.h" />
+    <ClInclude Include="Archive\TinyEncrypt.h" />
+    <ClInclude Include="Archive\keys\pkey.h" />
+    <ClInclude Include="Archive\keys\skey.h" />
     <ClInclude Include="Network\actorpool.h" />
     <ClInclude Include="Network\gangzonepool.h" />
     <ClInclude Include="Network\labelpool.h" />
@@ -883,6 +893,7 @@
     <ClInclude Include="GUI\dialog.h" />
     <ClInclude Include="GUI\DXUT\dxutgui.h" />
     <ClInclude Include="GUI\downloadwindow.h" />
+    <ClInclude Include="GUI\DXUT\fontface.h" />
     <ClInclude Include="GUI\DXUT\fontrender.h" />
     <ClInclude Include="GUI\gui.h" />
     <ClInclude Include="GUI\DXUT\guibase.h" />
@@ -910,6 +921,9 @@
     <ProjectReference Include="..\third-party\iconv.vcxproj">
       <Project>{5A2C7E91-3B64-4D8F-A1E0-6C9B2F47D813}</Project>
     </ProjectReference>
+    <ProjectReference Include="..\third-party\freetype.vcxproj">
+      <Project>{0E016773-3FD2-4416-B099-55D17CFF17F7}</Project>
+    </ProjectReference>
     <ProjectReference Include="..\third-party\ogg.vcxproj">
       <Project>{0DC98412-2028-45F0-931A-7B4E3F47BAC3}</Project>
     </ProjectReference>
@@ -927,6 +941,9 @@
     </ProjectReference>
     <ProjectReference Include="..\third-party\librwgta.vcxproj">
       <Project>{9B2E5C17-6A3D-4F80-B1C4-7E9A2D5F3C62}</Project>
+    </ProjectReference>
+    <ProjectReference Include="..\third-party\curl.vcxproj">
+      <Project>{E4A1C3B7-5D2F-4E68-9A0B-3C7F1D6E8B24}</Project>
     </ProjectReference>
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />

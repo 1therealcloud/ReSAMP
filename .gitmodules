@@ -22,3 +22,9 @@
 [submodule "third-party/librwgta"]
 	path = third-party/librwgta
 	url = https://github.com/aap/librwgta.git
+[submodule "third-party/curl"]
+	path = third-party/curl
+	url = https://github.com/curl/curl.git
+[submodule "third-party/freetype"]
+	path = third-party/freetype
+	url = https://github.com/freetype/freetype.git

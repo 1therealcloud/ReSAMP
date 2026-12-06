@@ -12,8 +12,6 @@
 #include <math.h>
 #include <stdlib.h>
 
-#pragma comment(lib, "usp10.lib")
-
 bool g_dxutScrollDragging;
 int g_dxutScrollThumbOffsetY;
 bool g_dxutListScrollInitialized;
@@ -992,7 +990,7 @@ HRESULT CDXUTDialogResourceManager::CreateFont(UINT index)
     DXUTFontNode* node = m_FontCache.GetAt(index);
     delete node->pFont;
     node->pFont = new CGuiFont;
-    node->pFont->Create(node->nHeight, 0, node->nWeight, DEFAULT_CHARSET, DEFAULT_QUALITY, node->strFace);
+    node->pFont->Create(node->nHeight, 0, node->nWeight, FONT_CHARSET_DEFAULT, FONT_QUALITY_DEFAULT, node->strFace);
     // samp wraps every dialog font in CFontWrapper
     node->pFont->SetColorTags(true);
     return S_OK;
@@ -1424,7 +1422,6 @@ CUniBuffer::CUniBuffer(int nInitialSize)
     m_nBufferSize = 0;
     m_pwszBuffer = nullptr;
     m_bAnalyseRequired = true;
-    m_Analysis = nullptr;
     m_pFontNode = nullptr;
     m_nativeMaskText = false;
 
@@ -1435,8 +1432,6 @@ CUniBuffer::CUniBuffer(int nInitialSize)
 CUniBuffer::~CUniBuffer()
 {
     delete[] m_pwszBuffer;
-    if (m_Analysis)
-        ScriptStringFree(&m_Analysis);
 }
 
 bool CUniBuffer::SetBufferSize(int nNewSize)
@@ -1463,31 +1458,41 @@ bool CUniBuffer::SetBufferSize(int nNewSize)
     return true;
 }
 
+// the text uniscribe analysed: the masked dots for a password box
+const WCHAR* CUniBuffer::GetAnalysedText()
+{
+    return m_nativeMaskText ? InputMaskWideText(m_pwszBuffer) : m_pwszBuffer;
+}
+
+// deviation: uniscribe's ScriptStringAnalyse is replaced by the font's own advances summed up, the same
+// positions for left to right text without kerning or shaping; there's no font fallback for missing glyphs
 HRESULT CUniBuffer::Analyse()
 {
-    if (m_Analysis)
-        ScriptStringFree(&m_Analysis);
-
-    SCRIPT_CONTROL control;
-    SCRIPT_STATE state;
-    ZeroMemory(&control, sizeof(control));
-    ZeroMemory(&state, sizeof(state));
-    ScriptApplyDigitSubstitution(nullptr, &control, &state);
-
-    if (!m_pFontNode)
+    if (!m_pFontNode || !m_pFontNode->pFont)
         return E_FAIL;
-
-    const bool masked = m_nativeMaskText;
     CGuiFont* font = m_pFontNode->pFont;
-    HDC dc = font ? font->GetDC() : nullptr;
-    const WCHAR* text = masked ? InputMaskWideText(m_pwszBuffer) : m_pwszBuffer;
-    int glyphCount = lstrlenW(text) * 3 / 2 + 16;
-    int characterCount = lstrlenW(text) + 1;
-    HRESULT result = ScriptStringAnalyse(dc, text, characterCount, glyphCount, -1, SSA_BREAK | SSA_GLYPHS | SSA_FALLBACK | SSA_LINK, 0, &control, &state, nullptr, nullptr, nullptr,
-                                         &m_Analysis);
-    if (SUCCEEDED(result))
-        m_bAnalyseRequired = false;
-    return result;
+    const WCHAR* text = GetAnalysedText();
+    int length = lstrlenW(text);
+    m_leadX.resize(length + 1);
+    m_trailX.resize(length + 1);
+    int x = 0;
+    for (int i = 0; i < length;)
+    {
+        const WCHAR* next = text + i;
+        uint32 codepoint = FontDecodeWide(next, text + length);
+        int units = (int)(next - (text + i));
+        int advance = font->GetAdvance(codepoint);
+        for (int u = 0; u < units; u++)
+        {
+            m_leadX[i + u] = x;
+            m_trailX[i + u] = x + advance;
+        }
+        x += advance;
+        i += units;
+    }
+    m_leadX[length] = m_trailX[length] = x;
+    m_bAnalyseRequired = false;
+    return S_OK;
 }
 
 WCHAR& CUniBuffer::operator[](int n)
@@ -1584,55 +1589,68 @@ bool CUniBuffer::SetText(LPCWSTR wszText)
 HRESULT CUniBuffer::CPtoX(int nCP, bool bTrail, int* pX)
 {
     *pX = 0;
-    HRESULT hr = S_OK;
-    if (m_bAnalyseRequired)
-        hr = Analyse();
-    if (SUCCEEDED(hr))
-        hr = ScriptStringCPtoX(m_Analysis, nCP, bTrail, pX);
-    return hr;
+    if (m_bAnalyseRequired && FAILED(Analyse()))
+        return E_FAIL;
+    // the terminator is the last position, as uniscribe analysed it with the text
+    if (nCP < 0 || nCP >= (int)m_leadX.size())
+        return E_INVALIDARG;
+    *pX = bTrail ? m_trailX[nCP] : m_leadX[nCP];
+    return S_OK;
 }
 
 HRESULT CUniBuffer::XtoCP(int nX, int* pCP, int* pnTrail)
 {
     *pCP = 0;
     *pnTrail = FALSE;
-    HRESULT hr = S_OK;
-    if (m_bAnalyseRequired)
-        hr = Analyse();
-    if (SUCCEEDED(hr))
-        hr = ScriptStringXtoCP(m_Analysis, nX, pCP, pnTrail);
-
-    // uniscribe returns -1/trail left of the string and past the end on the right
-    if (*pCP == -1 && *pnTrail == TRUE)
+    if (m_bAnalyseRequired && FAILED(Analyse()))
+        return E_FAIL;
+    // left of the string is its start, past the end its last trailing edge, as samp's fixup of uniscribe gave
+    if (nX < 0)
+        return S_OK;
+    int length = (int)m_leadX.size() - 1;
+    for (int i = 0; i < length; i++)
     {
-        *pCP = 0;
-        *pnTrail = FALSE;
+        int lead = m_leadX[i], trail = m_trailX[i];
+        if (nX >= trail)
+            continue;
+        // a surrogate pair answers with its first unit, or its last one for the trailing half
+        int last = i;
+        while (last + 1 < length && m_leadX[last + 1] == lead && m_trailX[last + 1] == trail)
+            ++last;
+        if ((nX - lead) * 2 >= trail - lead)
+        {
+            *pCP = last;
+            *pnTrail = TRUE;
+        }
+        else
+            *pCP = i;
+        return S_OK;
     }
-    else if (*pCP > lstrlenW(m_pwszBuffer) && *pnTrail == FALSE)
-    {
-        *pCP = lstrlenW(m_pwszBuffer);
-        *pnTrail = TRUE;
-    }
-    return hr;
+    *pCP = length;
+    *pnTrail = TRUE;
+    return S_OK;
 }
 
+// uniscribe's fWhiteSpace
+static bool DXUTIsBreakSpace(WCHAR c)
+{
+    return c == L' ' || c == L'\t' || c == 0x1680 || (c >= 0x2000 && c <= 0x200a) || c == 0x205f || c == 0x3000;
+}
+
+// deviation: word stops are the starts of words after white space, uniscribe's fWordStop also stops at some
+// punctuation of complex scripts
 void CUniBuffer::GetPriorItemPos(int nCP, int* pPrior)
 {
     *pPrior = nCP;
-    if (m_bAnalyseRequired)
-        if (FAILED(Analyse()))
-            return;
-
-    const SCRIPT_LOGATTR* pLogAttr = ScriptString_pLogAttr(m_Analysis);
-    if (!pLogAttr)
+    if (m_bAnalyseRequired && FAILED(Analyse()))
         return;
-    if (!ScriptString_pcOutChars(m_Analysis))
-        return;
-    int nInitial = *ScriptString_pcOutChars(m_Analysis);
-    if (nCP - 1 < nInitial)
-        nInitial = nCP - 1;
-    for (int i = nInitial; i > 0; --i)
-        if (pLogAttr[i].fWordStop || (!pLogAttr[i].fWhiteSpace && pLogAttr[i - 1].fWhiteSpace))
+    const WCHAR* text = GetAnalysedText();
+    int length = lstrlenW(text);
+    int initial = length;
+    if (nCP - 1 < initial)
+        initial = nCP - 1;
+    for (int i = initial; i > 0; --i)
+        if (!DXUTIsBreakSpace(text[i]) && DXUTIsBreakSpace(text[i - 1]))
         {
             *pPrior = i;
             return;
@@ -1643,34 +1661,20 @@ void CUniBuffer::GetPriorItemPos(int nCP, int* pPrior)
 void CUniBuffer::GetNextItemPos(int nCP, int* pPrior)
 {
     *pPrior = nCP;
-    HRESULT hr = S_OK;
-    if (m_bAnalyseRequired)
-        hr = Analyse();
-    if (FAILED(hr))
+    if (m_bAnalyseRequired && FAILED(Analyse()))
         return;
-
-    const SCRIPT_LOGATTR* pLogAttr = ScriptString_pLogAttr(m_Analysis);
-    if (!pLogAttr)
-        return;
-    if (!ScriptString_pcOutChars(m_Analysis))
-        return;
-    int nInitial = *ScriptString_pcOutChars(m_Analysis);
-    if (nCP + 1 < nInitial)
-        nInitial = nCP + 1;
-    for (int i = nInitial; i < *ScriptString_pcOutChars(m_Analysis) - 1; ++i)
-    {
-        if (pLogAttr[i].fWordStop)
-        {
-            *pPrior = i;
-            return;
-        }
-        else if (pLogAttr[i].fWhiteSpace && !pLogAttr[i + 1].fWhiteSpace)
+    const WCHAR* text = GetAnalysedText();
+    int length = lstrlenW(text);
+    int initial = length + 1;
+    if (nCP + 1 < initial)
+        initial = nCP + 1;
+    for (int i = initial; i < length; ++i)
+        if (DXUTIsBreakSpace(text[i]) && !DXUTIsBreakSpace(text[i + 1]))
         {
             *pPrior = i + 1;
             return;
         }
-    }
-    *pPrior = *ScriptString_pcOutChars(m_Analysis) - 1;
+    *pPrior = length;
 }
 
 // CDXUTEditBox
@@ -2761,21 +2765,38 @@ char g_inputUtf8Text[4097];
 const char* InputWideToUtf8(const wchar_t* text)
 {
     memset(g_inputUtf8Text, 0, sizeof(g_inputUtf8Text));
-    int length = WideCharToMultiByte(CP_UTF8, 0, text, (int)wcslen(text), nullptr, 0, nullptr, nullptr);
-    if (length < (int)sizeof(g_inputUtf8Text))
+    // all or nothing, as the codepage conversion it replaces
+    char converted[sizeof(g_inputUtf8Text)];
+    int length = 0;
+    for (const wchar_t* end = text + wcslen(text); text < end;)
     {
-        WideCharToMultiByte(CP_UTF8, 0, text, (int)wcslen(text), g_inputUtf8Text, length, nullptr, nullptr);
-        g_inputUtf8Text[length] = 0;
+        char bytes[4];
+        int count = FontEncodeUtf8(FontDecodeWide(text, end), bytes);
+        if (length + count >= (int)sizeof(g_inputUtf8Text))
+            return g_inputUtf8Text;
+        memcpy(converted + length, bytes, count);
+        length += count;
     }
+    memcpy(g_inputUtf8Text, converted, length);
     return g_inputUtf8Text;
 }
 
 void InputUtf8ToWide(const char* text, wchar_t* output, int capacity)
 {
     memset(output, 0, capacity * sizeof(wchar_t));
-    int length = MultiByteToWideChar(CP_UTF8, 0, text, (int)strlen(text), nullptr, 0);
-    if (length < capacity)
-        MultiByteToWideChar(CP_UTF8, 0, text, (int)strlen(text), output, length);
+    int length = 0;
+    for (const char* end = text + strlen(text); text < end;)
+    {
+        wchar_t units[2];
+        int count = FontEncodeWide(FontDecodeUtf8(text, end), units);
+        if (length + count >= capacity)
+        {
+            memset(output, 0, capacity * sizeof(wchar_t));
+            return;
+        }
+        memcpy(output + length, units, count * sizeof(wchar_t));
+        length += count;
+    }
 }
 
 wchar_t g_inputMaskedText[256];

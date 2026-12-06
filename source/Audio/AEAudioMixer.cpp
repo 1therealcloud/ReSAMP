@@ -373,6 +373,15 @@ void CAEAudioMixer::DataCallback(void* pDevice, void* pOutput, const void* pInpu
             pOut[i] += pVoice[i];
     }
 
+    for (size_t s = 0; s < pMixer->m_Sources.size(); s++)
+    {
+        ma_uint64 framesRead = 0;
+
+        ma_data_source_read_pcm_frames((ma_data_source*)pMixer->m_Sources[s], pVoice, frameCount, &framesRead);
+        for (uint32 i = 0; i < (uint32)framesRead * 2; i++)
+            pOut[i] += pVoice[i];
+    }
+
     for (uint32 i = 0; i < numSamples; i++)
     {
         if (pOut[i] > 1.0f)
@@ -436,4 +445,28 @@ void CAEAudioMixer::Shutdown()
     for (size_t i = 0; i < m_Buffers.size(); i++)
         delete m_Buffers[i];
     m_Buffers.clear();
+    // the sources belong to their owners, which remove them themselves
+    m_Sources.clear();
+}
+
+bool CAEAudioMixer::AddSource(void* pDataSource)
+{
+    std::lock_guard<std::mutex> lock(m_Mutex);
+    if (!m_pDevice)
+        return false;
+    m_Sources.push_back(pDataSource);
+    return true;
+}
+
+void CAEAudioMixer::RemoveSource(void* pDataSource)
+{
+    std::lock_guard<std::mutex> lock(m_Mutex);
+    for (size_t i = 0; i < m_Sources.size(); i++)
+    {
+        if (m_Sources[i] == pDataSource)
+        {
+            m_Sources.erase(m_Sources.begin() + i);
+            break;
+        }
+    }
 }

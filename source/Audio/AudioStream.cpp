@@ -1,3 +1,5 @@
+// sa-mp's internet audio streams (AudioStream.h): libcurl downloads, dr_libs and vorbisfile decode, and a miniaudio
+// data source plays the pcm through the game's mixer, in bass' place
 #include "AudioStream.h"
 
 #include "../FrontEnd/Frontend.h"
@@ -6,30 +8,97 @@
 #include "../Peds/PlayerPed.h"
 #include "../Peds/PlayerSlots.h"
 #include "../skeleton/skeleton.h"
+#include "../win/osw.h"
 #include "../win/win.h"
+#include "AEAudioMixer.h"
 #include "AudioEngine.h"
 #include "RadioStations.h"
 
-#pragma warning(push)
-#pragma warning(disable : 4200)
-#include <bass/bass.h>
-#pragma warning(pop)
+#ifdef _WIN32
+// curl.h skips winsock2 under the project's _WINSOCKAPI_ (which keeps windows.h off winsock.h)
+#include <winsock2.h>
+#include <ws2tcpip.h>
+#endif
+#include <curl/curl.h>
+#include <dr_flac.h>
+#include <dr_mp3.h>
+#include <dr_wav.h>
+#include <miniaudio.h>
+#include <vorbis/vorbisfile.h>
 
-#include <process.h>
+#include <atomic>
+#include <chrono>
+#include <memory>
+#include <mutex>
+#include <string>
+#include <thread>
+#include <vector>
+
+#include <stdlib.h>
 #include <string.h>
 
+// sa-mp's bass settings: BASS_CONFIG_NET_AGENT and BASS_CONFIG_NET_TIMEOUT
+#define STREAM_USER_AGENT "SA-MP/0.3"
+#define STREAM_TIMEOUT_MS 10000
+#define STREAM_MAX_REDIRECTS 10
+// downloaded ahead of the decoder while the pcm ring is full
+#define STREAM_BUFFER_BYTES (256 * 1024)
+#define PLAYLIST_MAX_BYTES (64 * 1024)
+// a playlist may point at another
+#define PLAYLIST_MAX_DEPTH 3
+// the icy header of a shoutcast v1 reply, which curl takes as an http/0.9 body
+#define ICY_HEADER_MAX_BYTES (16 * 1024)
+// the decoded pcm ring, and how much of it fills before playback starts or resumes after an underrun
+// deviation: bass buffered 5 s of the download (BASS_CONFIG_NET_BUFFER) and started at 75% of it
+#define RING_MS 2000
+#define PREBUFFER_MS 1000
+#define DECODE_FRAMES 2048
+#define DECODER_MAX_CHANNELS 8
+// the least an mp3 read waits for: dr_mp3 asks for 64 kB at once, seconds of a live stream
+#define MP3_MIN_READ 4096
+
 static bool s_bInitialised;
-static volatile uint32 s_hStream;
-static volatile bool s_bActive;
-static volatile bool s_bStopRequested;
+static std::atomic<bool> s_bActive;
+static std::atomic<bool> s_bStopRequested;
+// the stream's volume as bass' BASS_CONFIG_GVOL_STREAM / 10000, written by the game thread each frame
+static std::atomic<float> s_fGain;
+// the worker's curl multi handle, for the stop to wake its poll
+static std::mutex s_WakeMutex;
+static CURLM* s_pWakeMulti;
 static char s_szURL[257];
 static CVector s_vecPos;
 static float s_fRadius = 50.0f;
 static bool s_bUsePos;
-// written by the game thread each frame, read by the worker
-static volatile float s_fRadioVolume;
-static volatile bool s_bAudible;
-static volatile float s_fDistance;
+
+template <typename T> static T Min(T a, T b)
+{
+    return a < b ? a : b;
+}
+
+static void SleepMs(int ms)
+{
+    std::this_thread::sleep_for(std::chrono::milliseconds(ms));
+}
+
+static std::string ToLower(std::string s)
+{
+    for (size_t i = 0; i < s.size(); i++)
+    {
+        if (s[i] >= 'A' && s[i] <= 'Z')
+            s[i] += 'a' - 'A';
+    }
+    return s;
+}
+
+static std::string Trim(const std::string& s)
+{
+    size_t start = 0, end = s.size();
+    while (start < end && (s[start] == ' ' || s[start] == '\t' || s[start] == '\r' || s[start] == '\n'))
+        start++;
+    while (end > start && (s[end - 1] == ' ' || s[end - 1] == '\t' || s[end - 1] == '\r' || s[end - 1] == '\n'))
+        end--;
+    return s.substr(start, end - start);
+}
 
 // radio slider as 0..1, what sa-mp's GetRadioVolume returns
 static float GetRadioVolume()
@@ -37,51 +106,997 @@ static float GetRadioVolume()
     return FrontEndMenuManager.m_PrefsMusicVolume / (float)VOLUME_MAX;
 }
 
+// the http download, on the worker thread: curl's multi interface, pumped while the decoder waits for data
+class CStreamConnection
+{
+    CURL* m_pEasy;
+    CURLM* m_pMulti;
+    std::vector<uint8> m_Data;
+    size_t m_nReadPos;
+    uint64 m_nConsumed; // bytes read by the decoder, its stream position
+    uint64 m_nReceived;
+    bool m_bDone;
+    std::chrono::steady_clock::time_point m_StartTime;
+    std::string m_ContentType;
+    // a shoutcast v1 reply's "ICY 200 OK" header, in the body
+    int m_nIcyState; // 0 deciding, 1 in the icy header, 2 audio
+    std::string m_IcyHeader;
+    // icy metadata blocks interleaved with the audio, dropped
+    uint32 m_nMetaInt;
+    uint32 m_nMetaLeft;
+    uint32 m_nMetaSkip;
+
+    void Reset()
+    {
+        m_pEasy = nullptr;
+        m_pMulti = nullptr;
+        m_Data.clear();
+        m_nReadPos = 0;
+        m_nConsumed = 0;
+        m_nReceived = 0;
+        m_bDone = true;
+        m_ContentType.clear();
+        m_nIcyState = 0;
+        m_IcyHeader.clear();
+        m_nMetaInt = m_nMetaLeft = m_nMetaSkip = 0;
+    }
+
+    // a header line, "name: value"
+    void ParseHeader(const std::string& line)
+    {
+        size_t colon = line.find(':');
+        if (colon == std::string::npos)
+            return;
+        std::string name = ToLower(Trim(line.substr(0, colon)));
+        std::string value = Trim(line.substr(colon + 1));
+        if (name == "content-type")
+        {
+            value = ToLower(value);
+            m_ContentType = Trim(value.substr(0, value.find(';')));
+        }
+        else if (name == "icy-metaint")
+            m_nMetaInt = (uint32)strtoul(value.c_str(), nullptr, 10);
+    }
+
+    void AppendAudio(const uint8* pData, size_t size)
+    {
+        while (size)
+        {
+            if (m_nMetaSkip)
+            {
+                size_t n = Min<size_t>(size, m_nMetaSkip);
+                m_nMetaSkip -= (uint32)n;
+                pData += n;
+                size -= n;
+            }
+            else if (!m_nMetaInt)
+            {
+                m_Data.insert(m_Data.end(), pData, pData + size);
+                break;
+            }
+            else if (!m_nMetaLeft)
+            {
+                // the metadata's length byte, in 16-byte blocks
+                m_nMetaSkip = pData[0] * 16;
+                m_nMetaLeft = m_nMetaInt;
+                pData++;
+                size--;
+            }
+            else
+            {
+                size_t n = Min<size_t>(size, m_nMetaLeft);
+                m_Data.insert(m_Data.end(), pData, pData + n);
+                m_nMetaLeft -= (uint32)n;
+                pData += n;
+                size -= n;
+            }
+        }
+    }
+
+    // false aborts the transfer
+    bool AppendBody(const uint8* pData, size_t size)
+    {
+        if (m_nIcyState == 2)
+        {
+            AppendAudio(pData, size);
+            return true;
+        }
+
+        m_IcyHeader.append((const char*)pData, size);
+        if (m_nIcyState == 0)
+        {
+            if (m_IcyHeader.size() < 4)
+                return true;
+            if (m_IcyHeader.compare(0, 4, "ICY ") != 0)
+            {
+                std::string body;
+                body.swap(m_IcyHeader);
+                m_nMetaLeft = m_nMetaInt;
+                m_nIcyState = 2;
+                AppendAudio((const uint8*)body.data(), body.size());
+                return true;
+            }
+            m_nIcyState = 1;
+        }
+
+        size_t end = m_IcyHeader.find("\r\n\r\n");
+        size_t skip = 4;
+        if (end == std::string::npos)
+        {
+            end = m_IcyHeader.find("\n\n");
+            skip = 2;
+        }
+        if (end == std::string::npos)
+            return m_IcyHeader.size() < ICY_HEADER_MAX_BYTES;
+
+        // the icy reply's headers replace those of any redirect before it
+        m_ContentType.clear();
+        m_nMetaInt = 0;
+        std::string header = m_IcyHeader.substr(0, end);
+        std::string body = m_IcyHeader.substr(end + skip);
+        m_IcyHeader.clear();
+        size_t pos = 0;
+        bool bStatus = true;
+        while (pos <= header.size())
+        {
+            size_t eol = header.find('\n', pos);
+            if (eol == std::string::npos)
+                eol = header.size();
+            std::string line = Trim(header.substr(pos, eol - pos));
+            if (bStatus)
+            {
+                // "ICY 200 OK"
+                if (atoi(line.c_str() + 4) != 200)
+                    return false;
+                bStatus = false;
+            }
+            else
+                ParseHeader(line);
+            pos = eol + 1;
+        }
+        m_nMetaLeft = m_nMetaInt;
+        m_nIcyState = 2;
+        AppendAudio((const uint8*)body.data(), body.size());
+        return true;
+    }
+
+    static size_t OnWrite(char* pData, size_t size, size_t count, void* pUser)
+    {
+        CStreamConnection* pConn = (CStreamConnection*)pUser;
+        size_t bytes = size * count;
+        pConn->m_nReceived += bytes;
+        return pConn->AppendBody((const uint8*)pData, bytes) ? bytes : 0;
+    }
+
+    static size_t OnHeader(char* pData, size_t size, size_t count, void* pUser)
+    {
+        CStreamConnection* pConn = (CStreamConnection*)pUser;
+        size_t bytes = size * count;
+        std::string line = Trim(std::string(pData, bytes));
+        // each response of a redirect starts over
+        if (line.compare(0, 5, "HTTP/") == 0)
+        {
+            pConn->m_ContentType.clear();
+            pConn->m_nMetaInt = 0;
+        }
+        else
+            pConn->ParseHeader(line);
+        return bytes;
+    }
+
+    void Compact()
+    {
+        if (m_nReadPos >= 64 * 1024 && m_nReadPos * 2 >= m_Data.size())
+        {
+            m_Data.erase(m_Data.begin(), m_Data.begin() + m_nReadPos);
+            m_nReadPos = 0;
+        }
+    }
+
+public:
+    CStreamConnection()
+    {
+        Reset();
+    }
+    ~CStreamConnection()
+    {
+        Close();
+    }
+
+    bool Open(const char* szURL)
+    {
+        Close();
+        m_pEasy = curl_easy_init();
+        m_pMulti = curl_multi_init();
+        if (!m_pEasy || !m_pMulti)
+        {
+            Close();
+            return false;
+        }
+
+        curl_easy_setopt(m_pEasy, CURLOPT_URL, szURL);
+#if LIBCURL_VERSION_NUM >= 0x075500
+        curl_easy_setopt(m_pEasy, CURLOPT_PROTOCOLS_STR, "http,https");
+        curl_easy_setopt(m_pEasy, CURLOPT_REDIR_PROTOCOLS_STR, "http,https");
+#else
+        curl_easy_setopt(m_pEasy, CURLOPT_PROTOCOLS, (long)(CURLPROTO_HTTP | CURLPROTO_HTTPS));
+        curl_easy_setopt(m_pEasy, CURLOPT_REDIR_PROTOCOLS, (long)(CURLPROTO_HTTP | CURLPROTO_HTTPS));
+#endif
+        curl_easy_setopt(m_pEasy, CURLOPT_FOLLOWLOCATION, 1L);
+        curl_easy_setopt(m_pEasy, CURLOPT_MAXREDIRS, (long)STREAM_MAX_REDIRECTS);
+        curl_easy_setopt(m_pEasy, CURLOPT_USERAGENT, STREAM_USER_AGENT);
+        curl_easy_setopt(m_pEasy, CURLOPT_CONNECTTIMEOUT_MS, (long)STREAM_TIMEOUT_MS);
+        curl_easy_setopt(m_pEasy, CURLOPT_NOSIGNAL, 1L);
+        curl_easy_setopt(m_pEasy, CURLOPT_FAILONERROR, 1L);
+        // shoutcast v1 replies "ICY 200 OK", which curl only passes on as an http/0.9 body
+        curl_easy_setopt(m_pEasy, CURLOPT_HTTP09_ALLOWED, 1L);
+        // a revocation server that can't be reached doesn't fail the stream (schannel's check)
+        curl_easy_setopt(m_pEasy, CURLOPT_SSL_OPTIONS, (long)CURLSSLOPT_REVOKE_BEST_EFFORT);
+        curl_easy_setopt(m_pEasy, CURLOPT_WRITEFUNCTION, OnWrite);
+        curl_easy_setopt(m_pEasy, CURLOPT_WRITEDATA, this);
+        curl_easy_setopt(m_pEasy, CURLOPT_HEADERFUNCTION, OnHeader);
+        curl_easy_setopt(m_pEasy, CURLOPT_HEADERDATA, this);
+        // deviation: bass asked for shoutcast metadata (Icy-MetaData: 1) and nothing read it; it isn't asked for, and a
+        // server sending it anyway has its blocks dropped
+#if LIBCURL_VERSION_NUM >= 0x081400
+        // the cleanup doesn't wait for a resolver thread stuck in getaddrinfo
+        curl_multi_setopt(m_pMulti, CURLMOPT_QUICK_EXIT, 1L);
+#endif
+
+        if (curl_multi_add_handle(m_pMulti, m_pEasy) != CURLM_OK)
+        {
+            Close();
+            return false;
+        }
+        m_bDone = false;
+        m_StartTime = std::chrono::steady_clock::now();
+        {
+            std::lock_guard<std::mutex> lock(s_WakeMutex);
+            s_pWakeMulti = m_pMulti;
+        }
+        return true;
+    }
+
+    void Close()
+    {
+        if (m_pMulti)
+        {
+            std::lock_guard<std::mutex> lock(s_WakeMutex);
+            s_pWakeMulti = nullptr;
+        }
+        if (m_pMulti && m_pEasy)
+            curl_multi_remove_handle(m_pMulti, m_pEasy);
+        if (m_pEasy)
+            curl_easy_cleanup(m_pEasy);
+        if (m_pMulti)
+            curl_multi_cleanup(m_pMulti);
+        Reset();
+    }
+
+    // runs the transfer for up to timeoutMs, woken early by data or a stop
+    void Pump(int timeoutMs)
+    {
+        if (m_bDone)
+        {
+            SleepMs(timeoutMs);
+            return;
+        }
+
+        int running = 0;
+        curl_multi_perform(m_pMulti, &running);
+
+        CURLMsg* pMsg;
+        int left;
+        while ((pMsg = curl_multi_info_read(m_pMulti, &left)) != nullptr)
+        {
+            if (pMsg->msg == CURLMSG_DONE)
+                m_bDone = true;
+        }
+        // as bass' net timeout: no reply in time fails the stream
+        if (!m_bDone && !m_nReceived && std::chrono::steady_clock::now() - m_StartTime > std::chrono::milliseconds(STREAM_TIMEOUT_MS))
+            m_bDone = true;
+
+        if (!m_bDone && !s_bStopRequested)
+            curl_multi_poll(m_pMulti, nullptr, 0, timeoutMs, nullptr);
+    }
+
+    size_t GetBuffered()
+    {
+        return m_Data.size() - m_nReadPos;
+    }
+
+    const uint8* GetData()
+    {
+        return m_Data.data() + m_nReadPos;
+    }
+
+    const std::string& GetContentType()
+    {
+        return m_ContentType;
+    }
+
+    std::string GetEffectiveURL()
+    {
+        char* szURL = nullptr;
+        if (m_pEasy && curl_easy_getinfo(m_pEasy, CURLINFO_EFFECTIVE_URL, &szURL) == CURLE_OK && szURL)
+            return szURL;
+        return std::string();
+    }
+
+    uint64 GetPosition()
+    {
+        return m_nConsumed;
+    }
+
+    // waits for numBytes without reading them, returns what's buffered
+    size_t Peek(size_t numBytes)
+    {
+        while (GetBuffered() < numBytes && !m_bDone && !s_bStopRequested)
+            Pump(50);
+        return GetBuffered();
+    }
+
+    // waits for minFill bytes (at most numBytes), then reads what's buffered up to numBytes. 0 at the end or a stop
+    size_t Read(void* pBuffer, size_t numBytes, size_t minFill)
+    {
+        size_t need = Min(numBytes, minFill);
+        while (GetBuffered() < need && !m_bDone && !s_bStopRequested)
+            Pump(50);
+        if (s_bStopRequested)
+            return 0;
+        size_t n = Min(numBytes, GetBuffered());
+        if (n)
+            memcpy(pBuffer, GetData(), n);
+        m_nReadPos += n;
+        m_nConsumed += n;
+        Compact();
+        return n;
+    }
+
+    // forward only, by reading
+    bool Skip(uint64 numBytes)
+    {
+        uint8 discard[4096];
+        while (numBytes)
+        {
+            size_t n = Read(discard, (size_t)Min<uint64>(numBytes, sizeof(discard)), sizeof(discard));
+            if (!n)
+                return false;
+            numBytes -= n;
+        }
+        return true;
+    }
+
+    // keeps the download flowing while the decoder waits for room in the pcm ring
+    void Idle(int timeoutMs)
+    {
+        if (GetBuffered() < STREAM_BUFFER_BYTES)
+            Pump(timeoutMs);
+        else
+            SleepMs(timeoutMs);
+    }
+};
+
+// the decoders' read, seek and tell callbacks: the connection reads forward only
+static size_t ConnRead(void* pUserData, void* pBuffer, size_t numBytes)
+{
+    return ((CStreamConnection*)pUserData)->Read(pBuffer, numBytes, numBytes);
+}
+
+static size_t ConnReadMp3(void* pUserData, void* pBuffer, size_t numBytes)
+{
+    return ((CStreamConnection*)pUserData)->Read(pBuffer, numBytes, MP3_MIN_READ);
+}
+
+static bool ConnSeek(void* pUserData, int offset, bool bFromStart)
+{
+    CStreamConnection* pConn = (CStreamConnection*)pUserData;
+    int64 target = bFromStart ? offset : (int64)pConn->GetPosition() + offset;
+    if (target < (int64)pConn->GetPosition())
+        return false;
+    return pConn->Skip((uint64)target - pConn->GetPosition());
+}
+
+static drflac_bool32 FlacSeek(void* pUserData, int offset, drflac_seek_origin origin)
+{
+    return origin != DRFLAC_SEEK_END && ConnSeek(pUserData, offset, origin == DRFLAC_SEEK_SET);
+}
+
+static drflac_bool32 FlacTell(void* pUserData, drflac_int64* pCursor)
+{
+    *pCursor = (drflac_int64)((CStreamConnection*)pUserData)->GetPosition();
+    return DRFLAC_TRUE;
+}
+
+static drwav_bool32 WavSeek(void* pUserData, int offset, drwav_seek_origin origin)
+{
+    return origin != DRWAV_SEEK_END && ConnSeek(pUserData, offset, origin == DRWAV_SEEK_SET);
+}
+
+static drwav_bool32 WavTell(void* pUserData, drwav_int64* pCursor)
+{
+    *pCursor = (drwav_int64)((CStreamConnection*)pUserData)->GetPosition();
+    return DRWAV_TRUE;
+}
+
+static size_t OggRead(void* pBuffer, size_t size, size_t count, void* pUserData)
+{
+    if (!size)
+        return 0;
+    return ((CStreamConnection*)pUserData)->Read(pBuffer, size * count, 1) / size;
+}
+
+// interleaved f32 frames from the stream; the format may change between reads (a vorbis chain's next link)
+class CStreamDecoder
+{
+public:
+    uint32 m_nChannels = 0;
+    uint32 m_nSampleRate = 0;
+
+    virtual ~CStreamDecoder() {}
+    // 0 at the stream's end
+    virtual uint32 Read(float* pOut, uint32 numFrames) = 0;
+};
+
+// mpeg 1/2/2.5 layers 1 to 3
+class CMp3Decoder : public CStreamDecoder
+{
+    drmp3 m_Mp3;
+    bool m_bInitialised = false;
+
+public:
+    ~CMp3Decoder()
+    {
+        if (m_bInitialised)
+            drmp3_uninit(&m_Mp3);
+    }
+    bool Init(CStreamConnection* pConn)
+    {
+        // no seek: the stream can't go back, dr_mp3 then reads past an id3v2 tag
+        if (!drmp3_init(&m_Mp3, ConnReadMp3, nullptr, nullptr, nullptr, pConn, nullptr))
+            return false;
+        m_bInitialised = true;
+        m_nChannels = m_Mp3.channels;
+        m_nSampleRate = m_Mp3.sampleRate;
+        return true;
+    }
+    uint32 Read(float* pOut, uint32 numFrames) override
+    {
+        return (uint32)drmp3_read_pcm_frames_f32(&m_Mp3, numFrames, pOut);
+    }
+};
+
+class CFlacDecoder : public CStreamDecoder
+{
+    drflac* m_pFlac = nullptr;
+
+public:
+    ~CFlacDecoder()
+    {
+        if (m_pFlac)
+            drflac_close(m_pFlac);
+    }
+    bool Init(CStreamConnection* pConn)
+    {
+        m_pFlac = drflac_open(ConnRead, FlacSeek, FlacTell, pConn, nullptr);
+        if (!m_pFlac)
+            return false;
+        m_nChannels = m_pFlac->channels;
+        m_nSampleRate = m_pFlac->sampleRate;
+        return true;
+    }
+    uint32 Read(float* pOut, uint32 numFrames) override
+    {
+        return (uint32)drflac_read_pcm_frames_f32(m_pFlac, numFrames, pOut);
+    }
+};
+
+class CWavDecoder : public CStreamDecoder
+{
+    drwav m_Wav;
+    bool m_bInitialised = false;
+
+public:
+    ~CWavDecoder()
+    {
+        if (m_bInitialised)
+            drwav_uninit(&m_Wav);
+    }
+    bool Init(CStreamConnection* pConn)
+    {
+        if (!drwav_init(&m_Wav, ConnRead, WavSeek, WavTell, pConn, nullptr))
+            return false;
+        m_bInitialised = true;
+        m_nChannels = m_Wav.channels;
+        m_nSampleRate = m_Wav.sampleRate;
+        return true;
+    }
+    uint32 Read(float* pOut, uint32 numFrames) override
+    {
+        return (uint32)drwav_read_pcm_frames_f32(&m_Wav, numFrames, pOut);
+    }
+};
+
+// ogg vorbis through vorbisfile, unseekable: it follows a chained stream's links, as icecast's track changes
+class CVorbisDecoder : public CStreamDecoder
+{
+    OggVorbis_File m_File;
+    bool m_bInitialised = false;
+
+public:
+    ~CVorbisDecoder()
+    {
+        if (m_bInitialised)
+            ov_clear(&m_File);
+    }
+    bool Init(CStreamConnection* pConn)
+    {
+        ov_callbacks callbacks = {OggRead, nullptr, nullptr, nullptr};
+        if (ov_open_callbacks(pConn, &m_File, nullptr, 0, callbacks) != 0)
+            return false;
+        m_bInitialised = true;
+        vorbis_info* pInfo = ov_info(&m_File, -1);
+        if (!pInfo)
+            return false;
+        m_nChannels = pInfo->channels;
+        m_nSampleRate = pInfo->rate;
+        return true;
+    }
+    uint32 Read(float* pOut, uint32 numFrames) override
+    {
+        for (;;)
+        {
+            float** ppPCM;
+            int bitstream;
+            long frames = ov_read_float(&m_File, &ppPCM, numFrames, &bitstream);
+            // a gap in the data, skipped
+            if (frames == OV_HOLE)
+                continue;
+            if (frames <= 0)
+                return 0;
+            vorbis_info* pInfo = ov_info(&m_File, -1);
+            if (!pInfo || pInfo->channels < 1 || pInfo->channels > DECODER_MAX_CHANNELS)
+                return 0;
+            m_nChannels = pInfo->channels;
+            m_nSampleRate = pInfo->rate;
+            for (long i = 0; i < frames; i++)
+            {
+                for (uint32 c = 0; c < m_nChannels; c++)
+                    pOut[i * m_nChannels + c] = ppPCM[c][i];
+            }
+            return (uint32)frames;
+        }
+    }
+};
+
+enum eStreamFormat
+{
+    STREAM_FORMAT_NONE,
+    STREAM_FORMAT_MP3,
+    STREAM_FORMAT_VORBIS,
+    STREAM_FORMAT_FLAC,
+    STREAM_FORMAT_WAV,
+    STREAM_FORMAT_PLAYLIST,
+};
+
+static bool StartsWithNoCase(const uint8* pData, size_t size, const char* szPrefix)
+{
+    size_t len = strlen(szPrefix);
+    if (size < len)
+        return false;
+    for (size_t i = 0; i < len; i++)
+    {
+        char c = (char)pData[i];
+        if (c >= 'A' && c <= 'Z')
+            c += 'a' - 'A';
+        if (c != szPrefix[i])
+            return false;
+    }
+    return true;
+}
+
+static bool HasPlaylistExtension(const std::string& url)
+{
+    bool bPlaylist = false;
+    CURLU* pURL = curl_url();
+    char* szPath = nullptr;
+    if (pURL && curl_url_set(pURL, CURLUPART_URL, url.c_str(), 0) == CURLUE_OK && curl_url_get(pURL, CURLUPART_PATH, &szPath, 0) == CURLUE_OK)
+    {
+        std::string path = ToLower(szPath);
+        size_t dot = path.rfind('.');
+        std::string ext = dot == std::string::npos ? std::string() : path.substr(dot);
+        bPlaylist = ext == ".m3u" || ext == ".m3u8" || ext == ".pls";
+        curl_free(szPath);
+    }
+    if (pURL)
+        curl_url_cleanup(pURL);
+    return bPlaylist;
+}
+
+// by the data's signature, then the content type, as bass probes its formats
+static eStreamFormat DetectFormat(CStreamConnection& conn)
+{
+    size_t size = conn.Peek(64);
+    const uint8* pData = conn.GetData();
+    if (!size)
+        return STREAM_FORMAT_NONE;
+
+    size_t start = 0;
+    // a playlist's utf-8 bom
+    if (size >= 3 && pData[0] == 0xEF && pData[1] == 0xBB && pData[2] == 0xBF)
+        start = 3;
+
+    if (StartsWithNoCase(pData, size, "oggs"))
+        return STREAM_FORMAT_VORBIS;
+    if (StartsWithNoCase(pData, size, "flac"))
+        return STREAM_FORMAT_FLAC;
+    if (StartsWithNoCase(pData, size, "riff") || StartsWithNoCase(pData, size, "rifx") || StartsWithNoCase(pData, size, "rf64"))
+        return STREAM_FORMAT_WAV;
+    if (StartsWithNoCase(pData, size, "id3"))
+        return STREAM_FORMAT_MP3;
+    if (StartsWithNoCase(pData + start, size - start, "[playlist]") || StartsWithNoCase(pData + start, size - start, "#extm3u"))
+        return STREAM_FORMAT_PLAYLIST;
+
+    const std::string& type = conn.GetContentType();
+    if (type.find("mpegurl") != std::string::npos || type.find("scpls") != std::string::npos || type.find("x-pls") != std::string::npos)
+        return STREAM_FORMAT_PLAYLIST;
+    if (type == "audio/mpeg" || type == "audio/mp3" || type == "audio/mpeg3" || type == "audio/x-mpeg" || type == "audio/mpg")
+        return STREAM_FORMAT_MP3;
+    if (type == "audio/ogg" || type == "application/ogg" || type == "audio/vorbis" || type == "audio/x-ogg")
+        return STREAM_FORMAT_VORBIS;
+    if (type == "audio/flac" || type == "audio/x-flac")
+        return STREAM_FORMAT_FLAC;
+    if (type == "audio/wav" || type == "audio/x-wav" || type == "audio/wave" || type == "audio/vnd.wave")
+        return STREAM_FORMAT_WAV;
+#pragma todo("audio streams: aac (aacp) and opus streams, which no decoder here reads")
+    if (type.find("aac") != std::string::npos || type.find("mp4") != std::string::npos || type.find("opus") != std::string::npos)
+        return STREAM_FORMAT_NONE;
+
+    // a bare m3u: text with a url in it, or text named as a playlist
+    bool bText = true;
+    for (size_t i = start; i < size && bText; i++)
+        bText = pData[i] >= 0x20 || pData[i] == '\r' || pData[i] == '\n' || pData[i] == '\t';
+    if (bText && (std::string((const char*)pData + start, size - start).find("://") != std::string::npos || HasPlaylistExtension(conn.GetEffectiveURL())))
+        return STREAM_FORMAT_PLAYLIST;
+
+    // a live mp3 stream starts anywhere in a frame, dr_mp3 finds the next sync
+    return STREAM_FORMAT_MP3;
+}
+
+// the playlist's first entry (pls' first FileN, m3u's first non-comment line), resolved against the playlist's url
+static std::string ParsePlaylist(const std::string& text, const std::string& baseURL)
+{
+    bool bPls = ToLower(text).find("[playlist]") != std::string::npos;
+    std::string entry;
+    size_t pos = 0;
+    while (pos < text.size() && entry.empty())
+    {
+        size_t eol = text.find('\n', pos);
+        if (eol == std::string::npos)
+            eol = text.size();
+        std::string line = Trim(text.substr(pos, eol - pos));
+        pos = eol + 1;
+        if (line.size() >= 3 && (uint8)line[0] == 0xEF && (uint8)line[1] == 0xBB && (uint8)line[2] == 0xBF)
+            line = Trim(line.substr(3));
+        if (line.empty())
+            continue;
+        if (bPls)
+        {
+            size_t eq = line.find('=');
+            if (eq != std::string::npos && ToLower(line.substr(0, 4)) == "file")
+                entry = Trim(line.substr(eq + 1));
+        }
+        else if (line[0] != '#')
+            entry = line;
+    }
+    if (entry.empty())
+        return entry;
+
+    std::string url = entry;
+    CURLU* pURL = curl_url();
+    if (pURL)
+    {
+        char* szURL = nullptr;
+        if ((baseURL.empty() || curl_url_set(pURL, CURLUPART_URL, baseURL.c_str(), 0) == CURLUE_OK) && curl_url_set(pURL, CURLUPART_URL, entry.c_str(), 0) == CURLUE_OK &&
+            curl_url_get(pURL, CURLUPART_URL, &szURL, 0) == CURLUE_OK)
+        {
+            url = szURL;
+            curl_free(szURL);
+        }
+        curl_url_cleanup(pURL);
+    }
+    return url;
+}
+
+static CStreamDecoder* CreateDecoder(eStreamFormat format, CStreamConnection& conn)
+{
+    CStreamDecoder* pDecoder = nullptr;
+    bool bOk = false;
+    switch (format)
+    {
+    case STREAM_FORMAT_MP3:
+    {
+        CMp3Decoder* p = new CMp3Decoder;
+        pDecoder = p;
+        bOk = p->Init(&conn);
+        break;
+    }
+    case STREAM_FORMAT_VORBIS:
+    {
+        CVorbisDecoder* p = new CVorbisDecoder;
+        pDecoder = p;
+        bOk = p->Init(&conn);
+        break;
+    }
+    case STREAM_FORMAT_FLAC:
+    {
+        CFlacDecoder* p = new CFlacDecoder;
+        pDecoder = p;
+        bOk = p->Init(&conn);
+        break;
+    }
+    case STREAM_FORMAT_WAV:
+    {
+        CWavDecoder* p = new CWavDecoder;
+        pDecoder = p;
+        bOk = p->Init(&conn);
+        break;
+    }
+    default:
+        break;
+    }
+    if (bOk && (pDecoder->m_nChannels < 1 || pDecoder->m_nChannels > DECODER_MAX_CHANNELS || !pDecoder->m_nSampleRate))
+        bOk = false;
+    if (!bOk)
+    {
+        delete pDecoder;
+        return nullptr;
+    }
+    return pDecoder;
+}
+
+// the mixer's data source: the pcm ring's f32 stereo at the output rate, at the stream volume. Read on the mixer's
+// device thread, it never blocks: an empty ring plays silence and buffers again
+// deviation: bass played on its own output device, the stream now mixes with the game's sounds and their clipping
+struct tStreamSource
+{
+    ma_data_source_base base;
+    ma_pcm_rb* pRing;
+    uint32 nSampleRate;
+    uint32 nPrebufferFrames;
+    std::atomic<bool> bEnded; // no more data comes, the rest plays out
+    bool bPrimed;
+    float fGain;
+};
+
+static ma_result SourceRead(ma_data_source* pDataSource, void* pFramesOut, ma_uint64 frameCount, ma_uint64* pFramesRead)
+{
+    tStreamSource* pSource = (tStreamSource*)pDataSource;
+    float* pOut = (float*)pFramesOut;
+    ma_uint64 done = 0;
+
+    if (!pSource->bPrimed && (pSource->bEnded || ma_pcm_rb_available_read(pSource->pRing) >= pSource->nPrebufferFrames))
+        pSource->bPrimed = true;
+
+    if (pSource->bPrimed)
+    {
+        while (done < frameCount)
+        {
+            ma_uint32 frames = (ma_uint32)(frameCount - done);
+            void* pRead;
+            if (ma_pcm_rb_acquire_read(pSource->pRing, &frames, &pRead) != MA_SUCCESS || !frames)
+                break;
+            if (pOut)
+                memcpy(pOut + done * 2, pRead, frames * 2 * sizeof(float));
+            ma_pcm_rb_commit_read(pSource->pRing, frames);
+            done += frames;
+        }
+        if (done < frameCount && !pSource->bEnded)
+            pSource->bPrimed = false;
+    }
+
+    if (pOut)
+    {
+        memset(pOut + done * 2, 0, (size_t)(frameCount - done) * 2 * sizeof(float));
+
+        // ramped to the new volume over the block, against clicks
+        float target = s_fGain;
+        float step = frameCount ? (target - pSource->fGain) / frameCount : 0.0f;
+        for (ma_uint64 i = 0; i < frameCount; i++)
+        {
+            float gain = pSource->fGain + step * (i + 1);
+            pOut[i * 2] *= gain;
+            pOut[i * 2 + 1] *= gain;
+        }
+        pSource->fGain = target;
+    }
+
+    if (pFramesRead)
+        *pFramesRead = frameCount;
+    return MA_SUCCESS;
+}
+
+static ma_result SourceSeek(ma_data_source* pDataSource, ma_uint64 frameIndex)
+{
+    return MA_NOT_IMPLEMENTED;
+}
+
+static ma_result SourceGetDataFormat(ma_data_source* pDataSource, ma_format* pFormat, ma_uint32* pChannels, ma_uint32* pSampleRate, ma_channel* pChannelMap, size_t channelMapCap)
+{
+    tStreamSource* pSource = (tStreamSource*)pDataSource;
+    *pFormat = ma_format_f32;
+    *pChannels = 2;
+    *pSampleRate = pSource->nSampleRate;
+    if (pChannelMap)
+        ma_channel_map_init_standard(ma_standard_channel_map_default, pChannelMap, channelMapCap, 2);
+    return MA_SUCCESS;
+}
+
+static ma_data_source_vtable s_SourceVTable = {SourceRead, SourceSeek, SourceGetDataFormat, nullptr, nullptr, nullptr, 0};
+
+// the decoder's pcm converted to the mixer's format into the ring, and the source playing it
+class CStreamOutput
+{
+    ma_pcm_rb m_Ring;
+    tStreamSource m_Source;
+    ma_data_converter m_Converter;
+    bool m_bRing = false;
+    bool m_bSource = false;
+    bool m_bConverter = false;
+    bool m_bAdded = false;
+    uint32 m_nOutputRate = 0;
+    uint32 m_nInChannels = 0;
+    uint32 m_nInRate = 0;
+
+public:
+    ~CStreamOutput()
+    {
+        // once removed the device thread no longer reads the ring
+        if (m_bAdded)
+            AEAudioMixer.RemoveSource(&m_Source);
+        if (m_bConverter)
+            ma_data_converter_uninit(&m_Converter, nullptr);
+        if (m_bSource)
+            ma_data_source_uninit(&m_Source.base);
+        if (m_bRing)
+            ma_pcm_rb_uninit(&m_Ring);
+    }
+
+    bool Init()
+    {
+        m_nOutputRate = AEAudioMixer.GetOutputRate();
+        if (!m_nOutputRate)
+            return false;
+        if (ma_pcm_rb_init(ma_format_f32, 2, m_nOutputRate * RING_MS / 1000, nullptr, nullptr, &m_Ring) != MA_SUCCESS)
+            return false;
+        m_bRing = true;
+
+        ma_data_source_config config = ma_data_source_config_init();
+        config.vtable = &s_SourceVTable;
+        if (ma_data_source_init(&config, &m_Source.base) != MA_SUCCESS)
+            return false;
+        m_bSource = true;
+        m_Source.pRing = &m_Ring;
+        m_Source.nSampleRate = m_nOutputRate;
+        m_Source.nPrebufferFrames = m_nOutputRate * PREBUFFER_MS / 1000;
+        m_Source.bEnded = false;
+        m_Source.bPrimed = false;
+        m_Source.fGain = s_fGain;
+
+        m_bAdded = AEAudioMixer.AddSource(&m_Source);
+        return m_bAdded;
+    }
+
+    // blocks while the ring is full; false on a stop
+    bool Write(const float* pFrames, uint32 numFrames, uint32 channels, uint32 sampleRate, CStreamConnection& conn)
+    {
+        if (!m_bConverter || channels != m_nInChannels || sampleRate != m_nInRate)
+        {
+            if (m_bConverter)
+                ma_data_converter_uninit(&m_Converter, nullptr);
+            m_bConverter = false;
+            ma_data_converter_config config = ma_data_converter_config_init(ma_format_f32, ma_format_f32, channels, 2, sampleRate, m_nOutputRate);
+            if (ma_data_converter_init(&config, nullptr, &m_Converter) != MA_SUCCESS)
+                return false;
+            m_bConverter = true;
+            m_nInChannels = channels;
+            m_nInRate = sampleRate;
+        }
+
+        while (numFrames && !s_bStopRequested)
+        {
+            ma_uint32 room = ma_pcm_rb_available_write(&m_Ring);
+            if (!room)
+            {
+                conn.Idle(10);
+                continue;
+            }
+            void* pWrite;
+            if (ma_pcm_rb_acquire_write(&m_Ring, &room, &pWrite) != MA_SUCCESS)
+                return false;
+            ma_uint64 framesIn = numFrames;
+            ma_uint64 framesOut = room;
+            ma_data_converter_process_pcm_frames(&m_Converter, pFrames, &framesIn, pWrite, &framesOut);
+            ma_pcm_rb_commit_write(&m_Ring, (ma_uint32)framesOut);
+            pFrames += framesIn * channels;
+            numFrames -= (uint32)framesIn;
+            if (!framesIn && !framesOut)
+                break;
+        }
+        return !s_bStopRequested;
+    }
+
+    // the stream ended: plays out what's in the ring
+    void Drain()
+    {
+        m_Source.bEnded = true;
+        for (int ms = 0; ms < RING_MS + 500 && !s_bStopRequested && ma_pcm_rb_available_read(&m_Ring); ms += 20)
+            SleepMs(20);
+    }
+};
+
+// connects (through any playlist), decodes into the mixer until the stream ends or a stop
+static void Worker(std::string url)
+{
+    {
+        CStreamConnection conn;
+        std::unique_ptr<CStreamDecoder> pDecoder;
+
+        for (int depth = 0; depth <= PLAYLIST_MAX_DEPTH && !s_bStopRequested; depth++)
+        {
+            if (!conn.Open(url.c_str()))
+                break;
+            eStreamFormat format = DetectFormat(conn);
+            if (format != STREAM_FORMAT_PLAYLIST)
+            {
+                pDecoder.reset(CreateDecoder(format, conn));
+                break;
+            }
+
+            std::string text;
+            char buffer[4096];
+            size_t n;
+            while (text.size() < PLAYLIST_MAX_BYTES && (n = conn.Read(buffer, sizeof(buffer), sizeof(buffer))) != 0)
+                text.append(buffer, n);
+            url = ParsePlaylist(text, conn.GetEffectiveURL());
+            conn.Close();
+            if (url.empty())
+                break;
+        }
+
+        if (pDecoder && !s_bStopRequested)
+        {
+            CStreamOutput output;
+            if (output.Init())
+            {
+                std::vector<float> pcm(DECODE_FRAMES * DECODER_MAX_CHANNELS);
+                while (!s_bStopRequested)
+                {
+                    uint32 frames = pDecoder->Read(pcm.data(), DECODE_FRAMES);
+                    if (!frames || pDecoder->m_nChannels < 1 || pDecoder->m_nChannels > DECODER_MAX_CHANNELS)
+                        break;
+                    if (!output.Write(pcm.data(), frames, pDecoder->m_nChannels, pDecoder->m_nSampleRate, conn))
+                        break;
+                }
+                if (!s_bStopRequested)
+                    output.Drain();
+            }
+        }
+    }
+
+    // deviation: sa-mp's worker kept its loop (and the radio off) until the stop even after its stream ended, so a
+    // server's one-shot join song left the radio dead for the session; here the worker ends with its stream
+    s_bActive = false;
+}
+
 static bool Init()
 {
     if (s_bInitialised)
         return true;
-    if (HIWORD(BASS_GetVersion()) != BASSVERSION)
+    if (curl_global_init(CURL_GLOBAL_DEFAULT) != CURLE_OK)
         return false;
-    if (!BASS_Init(-1, 44100, 0, 0, nullptr))
-        return false;
-    BASS_SetConfigPtr(BASS_CONFIG_NET_AGENT, "SA-MP/0.3");
-    BASS_SetConfig(BASS_CONFIG_GVOL_STREAM, (uint32)(GetRadioVolume() * 7000.0f));
-    BASS_SetConfig(BASS_CONFIG_NET_PLAYLIST, 1);
-    BASS_SetConfig(BASS_CONFIG_NET_TIMEOUT, 10000);
     s_bInitialised = true;
     return true;
-}
-
-static void __cdecl Worker(void*)
-{
-    // blocks while connecting, stop waits for it
-    s_hStream = BASS_StreamCreateURL(s_szURL, 0, BASS_STREAM_BLOCK | BASS_STREAM_STATUS | BASS_STREAM_AUTOFREE, nullptr, nullptr);
-    if (s_hStream)
-        BASS_ChannelPlay(s_hStream, FALSE);
-    while (!s_bStopRequested && s_hStream)
-    {
-        uint32 dwVolume = 0;
-        if (s_bAudible)
-        {
-            if (s_bUsePos)
-            {
-                if (s_fDistance < s_fRadius)
-                    dwVolume = (uint32)(s_fRadioVolume * 8000.0f * (1.0f - s_fDistance / s_fRadius));
-            }
-            else
-                dwVolume = (uint32)(s_fRadioVolume * 7000.0f);
-        }
-        BASS_SetConfig(BASS_CONFIG_GVOL_STREAM, dwVolume);
-        Sleep(20);
-    }
-    if (s_hStream)
-    {
-        BASS_ChannelStop(s_hStream);
-        BASS_StreamFree(s_hStream);
-    }
-    s_hStream = 0;
-    s_bActive = false;
 }
 
 void AudioStreamPlay(const char* szURL, const CVector& vecPos, float fRadius, bool bUsePos)
@@ -100,10 +1115,16 @@ void AudioStreamPlay(const char* szURL, const CVector& vecPos, float fRadius, bo
     if (!(g_pConfig && g_pConfig->GetIntValue("audiomsgoff")) && pChatWindow)
         pChatWindow->AddInfoMessage("Audio stream: %s", s_szURL);
     s_bStopRequested = false;
-    s_bAudible = false;
+    s_fGain = 0.0f;
     s_bActive = true;
-    if (_beginthread(Worker, 0, nullptr) == (uintptr_t)-1L)
+    try
+    {
+        std::thread(Worker, std::string(s_szURL)).detach();
+    }
+    catch (...)
+    {
         s_bActive = false;
+    }
 }
 
 // as sa-mp's CAudioStream::Stop, without waiting the worker drops the stream within a tick
@@ -112,9 +1133,16 @@ void AudioStreamStop(bool bWait)
     if (!s_bInitialised || !s_bActive)
         return;
     s_bStopRequested = true;
+    {
+        std::lock_guard<std::mutex> lock(s_WakeMutex);
+        if (s_pWakeMulti)
+            curl_multi_wakeup(s_pWakeMulti);
+    }
     if (bWait)
+    {
         while (s_bActive)
-            Sleep(2);
+            SleepMs(2);
+    }
 }
 
 void AudioStreamProcess()
@@ -126,13 +1154,22 @@ void AudioStreamProcess()
     // same request (no station, no tracks) inside it
     AudioEngine.StartRadio(RS_OFF, 0);
     AudioEngine.StopRadio(nullptr, false);
-    s_fRadioVolume = GetRadioVolume();
-    float fDistance = 0.0f;
-    if (s_bUsePos)
+
+    // sa-mp's volumes on bass' 0..10000 stream volume: 7000 at full radio, 8000 at a positional stream's centre
+    float fRadioVolume = GetRadioVolume();
+    float fGain = 0.0f;
+    // sa-mp's GetForegroundWindow() == the game's window
+    if (!GuiIsMenuVisible() && IsForeground())
     {
-        CPlayerPed* pPed = GetLocalPed();
-        fDistance = pPed ? (pPed->GetPosition() - s_vecPos).Magnitude() : s_fRadius;
+        if (s_bUsePos)
+        {
+            CPlayerPed* pPed = GetLocalPed();
+            float fDistance = pPed ? (pPed->GetPosition() - s_vecPos).Magnitude() : s_fRadius;
+            if (fDistance < s_fRadius)
+                fGain = fRadioVolume * 0.8f * (1.0f - fDistance / s_fRadius);
+        }
+        else
+            fGain = fRadioVolume * 0.7f;
     }
-    s_fDistance = fDistance;
-    s_bAudible = !GuiIsMenuVisible() && GetForegroundWindow() == (HWND)PSGLOBAL(m_field0);
+    s_fGain = fGain;
 }
