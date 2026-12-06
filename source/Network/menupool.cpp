@@ -23,10 +23,10 @@ CMenuPool::CMenuPool()
 CMenuPool::~CMenuPool()
 {
     for (int i = 0; i < MAX_MENUS; i++)
-        Delete((BYTE)i);
+        Delete((uint8)i);
 }
 
-NetMenu* CMenuPool::New(BYTE byteMenuID, const char* szTitle, float fX, float fY, BYTE byteColumns, float fCol1Width, float fCol2Width, MENU_INT* pInteraction)
+NetMenu* CMenuPool::New(uint8 byteMenuID, const char* szTitle, float fX, float fY, uint8 byteColumns, float fCol1Width, float fCol2Width, MENU_INT* pInteraction)
 {
     if (byteMenuID >= MAX_MENUS)
         return nullptr;
@@ -52,7 +52,7 @@ NetMenu* CMenuPool::New(BYTE byteMenuID, const char* szTitle, float fX, float fY
     return pMenu;
 }
 
-bool CMenuPool::Delete(BYTE byteMenuID)
+bool CMenuPool::Delete(uint8 byteMenuID)
 {
     if (byteMenuID >= MAX_MENUS || !m_bMenuSlotState[byteMenuID])
         return false;
@@ -64,7 +64,7 @@ bool CMenuPool::Delete(BYTE byteMenuID)
     return true;
 }
 
-void CMenuPool::SetColumnTitle(BYTE byteMenuID, BYTE byteColumn, const char* szTitle)
+void CMenuPool::SetColumnTitle(uint8 byteMenuID, uint8 byteColumn, const char* szTitle)
 {
     NetMenu* pMenu = GetAt(byteMenuID);
     if (!pMenu || byteColumn >= MAX_COLUMNS)
@@ -72,19 +72,19 @@ void CMenuPool::SetColumnTitle(BYTE byteMenuID, BYTE byteColumn, const char* szT
     strncpy(pMenu->szHeaders[byteColumn], szTitle ? szTitle : "", MAX_MENU_LINE - 1);
 }
 
-void CMenuPool::AddMenuItem(BYTE byteMenuID, BYTE byteColumn, const char* szText)
+void CMenuPool::AddMenuItem(uint8 byteMenuID, uint8 byteColumn, const char* szText)
 {
     NetMenu* pMenu = GetAt(byteMenuID);
     if (!pMenu || byteColumn >= MAX_COLUMNS)
         return;
-    BYTE row = pMenu->byteColCount[byteColumn];
+    uint8 row = pMenu->byteColCount[byteColumn];
     if (row >= MAX_MENU_ITEMS)
         return;
     strncpy(pMenu->szItems[row][byteColumn], szText ? szText : "", MAX_MENU_LINE - 1);
     pMenu->byteColCount[byteColumn]++;
 }
 
-void CMenuPool::ShowMenu(BYTE byteMenuID)
+void CMenuPool::ShowMenu(uint8 byteMenuID)
 {
     NetMenu* pMenu = GetAt(byteMenuID);
     if (!pMenu)
@@ -108,12 +108,12 @@ void CMenuPool::ShowMenu(BYTE byteMenuID)
     }
 
     // COMMAND_SET_MENU_COLUMN / COMMAND_SET_MENU_COLUMN_WIDTH / COMMAND_ACTIVATE_MENU_ITEM
-    for (BYTE col = 0; col < pMenu->byteColumns; col++)
+    for (uint8 col = 0; col < pMenu->byteColumns; col++)
     {
         char szKey[8];
         sprintf(szKey, "SAMPRW%d", col + 1);
         CMenuSystem::SetColumnHeader(m_iEngineMenu, col, szKey);
-        for (BYTE row = 0; row < pMenu->byteColCount[col]; row++)
+        for (uint8 row = 0; row < pMenu->byteColCount[col]; row++)
         {
             sprintf(szKey, "SAMP%d%02d", col, row);
             CMenuSystem::InsertOneMenuItem(m_iEngineMenu, col, row, szKey);
@@ -125,7 +125,7 @@ void CMenuPool::ShowMenu(BYTE byteMenuID)
     CMenuSystem::SetColumnWidth(m_iEngineMenu, 0, width);
     if (pMenu->byteColumns > 1)
         CMenuSystem::SetColumnWidth(m_iEngineMenu, 1, width);
-    for (BYTE row = 0; row < MAX_MENU_ITEMS; row++)
+    for (uint8 row = 0; row < MAX_MENU_ITEMS; row++)
         CMenuSystem::ActivateOneItem(m_iEngineMenu, row, pMenu->bItemEnabled[row]);
 
     m_byteCurrentMenu = byteMenuID;
@@ -165,7 +165,7 @@ char* NetHook_MenuText(const char* szKey)
 
 // as sa-mp's CMenuPool::Hide, which deletes menus[id]'s engine menu and drops the current one, so any live id
 // takes down what is shown
-void CMenuPool::HideMenu(BYTE byteMenuID)
+void CMenuPool::HideMenu(uint8 byteMenuID)
 {
     if (!GetSlotState(byteMenuID) || m_byteCurrentMenu == MAX_MENUS)
         return;
@@ -186,9 +186,9 @@ void CMenuPool::Process()
     if (pPad->ButtonCrossJustDown())
     {
         // CMenu::GetActiveRow, COMMAND_GET_MENU_ITEM_SELECTED for an interactive menu
-        BYTE row = 0xFF;
+        uint8 row = 0xFF;
         if (pMenu && pMenu->interaction.bMenu && m_iEngineMenu >= 0)
-            row = (BYTE)CMenuSystem::CheckForSelected(m_iEngineMenu);
+            row = (uint8)CMenuSystem::CheckForSelected(m_iEngineMenu);
         if (row != 0xFF)
         {
             m_bPendingClose = true;

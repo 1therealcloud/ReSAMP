@@ -263,7 +263,7 @@ bool CModelPreview::Reset()
     return false;
 }
 
-RwTexture* CModelPreview::RenderPed(int model, DWORD background, const CVector* rotation, float zoom)
+RwTexture* CModelPreview::RenderPed(int model, uint32 background, const CVector* rotation, float zoom)
 {
     RwRaster* raster = RwRasterCreate(PREVIEW_SIZE, PREVIEW_SIZE, 0, rwRASTERTYPECAMERATEXTURE | rwRASTERFORMAT8888);
     RwTexture* result = RwTextureCreate(raster);
@@ -299,7 +299,7 @@ RwTexture* CModelPreview::RenderPed(int model, DWORD background, const CVector* 
     return result;
 }
 
-RwTexture* CModelPreview::RenderVehicle(int model, DWORD background, const CVector* rotation, float zoom, int primary, int secondary)
+RwTexture* CModelPreview::RenderVehicle(int model, uint32 background, const CVector* rotation, float zoom, int primary, int secondary)
 {
     RwRaster* raster = RwRasterCreate(PREVIEW_SIZE, PREVIEW_SIZE, 0, rwRASTERTYPECAMERATEXTURE | rwRASTERFORMAT8888);
     RwTexture* result = RwTextureCreate(raster);
@@ -340,7 +340,7 @@ RwTexture* CModelPreview::RenderVehicle(int model, DWORD background, const CVect
     return result;
 }
 
-RwTexture* CModelPreview::RenderObject(int model, DWORD background, const CVector* rotation, float zoom)
+RwTexture* CModelPreview::RenderObject(int model, uint32 background, const CVector* rotation, float zoom)
 {
     RwRaster* raster = RwRasterCreate(PREVIEW_SIZE, PREVIEW_SIZE, 0, rwRASTERTYPECAMERATEXTURE | rwRASTERFORMAT8888);
     RwTexture* result = RwTextureCreate(raster);
@@ -348,7 +348,7 @@ RwTexture* CModelPreview::RenderObject(int model, DWORD background, const CVecto
         return nullptr;
     if (model == 1373 || model == 3118 || model == 3552 || model == 3553)
         model = 18631;
-    BOOL requested = FALSE;
+    bool requested = false;
     if (!IsModelAvailable(model))
     {
         requested = TRUE;

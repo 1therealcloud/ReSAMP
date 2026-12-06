@@ -5,7 +5,7 @@
 #include "Camera.h"
 
 // ---- scripted camera (sa-mp's CCamera wrapper) ----
-static WORD s_wCameraObject = 0xFFFF; // AttachCameraToObject target
+static uint16 s_wCameraObject = 0xFFFF; // AttachCameraToObject target
 
 // sa-mp's g_cameraStop (opcode 0x925): drop any running vector move/track
 void ScriptCameraStop()
@@ -51,7 +51,7 @@ static bool IsCameraPointValid(const CVector& v)
     return v.x < 20000.0f && v.x > -20000.0f && v.y < 20000.0f && v.y > -20000.0f && v.z < 100000.0f && v.z > -10000.0f;
 }
 
-void ScriptCameraAttachToObject(WORD wObjectID)
+void ScriptCameraAttachToObject(uint16 wObjectID)
 {
     s_wCameraObject = wObjectID;
     ProcessScriptCamera();
@@ -71,7 +71,7 @@ void ProcessScriptCamera()
     CVector vecPos = pObject->GetPosition();
     if (IsCameraPointValid(vecPos))
     {
-        WORD wObject = s_wCameraObject;
+        uint16 wObject = s_wCameraObject;
         ScriptCameraMoveVector(vecPos, vecPos, 100, 1);
         s_wCameraObject = wObject;
     }

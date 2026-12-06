@@ -60,7 +60,7 @@ static void UpdateRegistration(NetObject* pNet)
 }
 
 // sa-mp's OBJECT_MATERIAL_SIZE_* (10 to 140 in steps of 10)
-static bool GetMaterialSize(BYTE byteSize, int* w, int* h)
+static bool GetMaterialSize(uint8 byteSize, int* w, int* h)
 {
     static const int sizes[14][2] = {{32, 32},  {64, 32},   {64, 64},   {128, 32}, {128, 64},  {128, 128}, {256, 32},
                                      {256, 64}, {256, 128}, {256, 256}, {512, 64}, {512, 128}, {512, 256}, {512, 512}};
@@ -89,7 +89,7 @@ static uint8 GetFontStyle(const char* szFont)
     return FO_FONT_STYLE_STANDARD;
 }
 
-static CRGBA ArgbToRGBA(DWORD argb)
+static CRGBA ArgbToRGBA(uint32 argb)
 {
     return CRGBA((argb >> 16) & 0xFF, (argb >> 8) & 0xFF, argb & 0xFF, (argb >> 24) & 0xFF);
 }

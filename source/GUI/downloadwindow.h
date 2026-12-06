@@ -10,11 +10,11 @@ class CDXUTListBoxDL;
 // custom model / texture download progress (artwork downloads)
 struct DownloadRecord
 {
-    DWORD row;
-    BYTE type; // 1 model, else texture
-    DWORD id;
-    BYTE status; // 0 queued, 1 downloading, 3 failed, 4 done
-    DWORD downloaded, total;
+    uint32 row;
+    uint8 type; // 1 model, else texture
+    uint32 id;
+    uint8 status; // 0 queued, 1 downloading, 3 failed, 4 done
+    uint32 downloaded, total;
 };
 
 // samp's download window: a caption with the rate and a type / id / progress list
@@ -25,13 +25,13 @@ public:
     int m_nX, m_nY, m_nWidth, m_nHeight, m_nListHeight;
     CDXUTDialog* m_pDialog;
     CDXUTListBoxDL* m_pList;
-    BOOL m_bVisible;
+    bool m_bVisible;
     int m_nColumnCount;
     char m_szColumnTitles[3][129];
     int m_nColumnWidths[3];
-    DWORD m_dwCompleted;
-    DWORD m_dwMode;
-    DWORD m_dwRateTick, m_dwRateBytes;
+    uint32 m_dwCompleted;
+    uint32 m_dwMode;
+    uint32 m_dwRateTick, m_dwRateBytes;
     float m_fRate;
 
     CDownloadWindow();
@@ -39,9 +39,9 @@ public:
 
     void ResetDialogControls(CDXUTDialog* dialog);
     void ResetFonts();
-    int FindRecord(DWORD id);
+    int FindRecord(uint32 id);
     void ClearRecords();
-    void Show(DWORD mode);
+    void Show(uint32 mode);
     void Hide();
     void GetRect(RECT* out);
     void Draw();

@@ -38,7 +38,7 @@ static const float OBJECT_SELECTION_MAX_DISTANCE = 150.0f;
 static const float OBJECT_EDIT_DISTANCE_SCALE = 0.125f;
 static const float OBJECT_EDIT_ROTATION_FACTOR = 10.0f;
 static const float OBJECT_EDIT_MUTATION_STEP = 0.1f;
-static const DWORD s_axisColors[3] = {0xff9999cc, 0xffcc9999, 0xff99cc99};
+static const uint32 s_axisColors[3] = {0xff9999cc, 0xffcc9999, 0xff99cc99};
 
 // samp's GameNormalizeAngle
 static float NormalizeAngle(float angle)
@@ -61,7 +61,7 @@ static float DistanceToCamera(CEntity* entity)
 }
 
 // samp: holding sprint gives the mouse back to the camera
-static BOOL CameraKeyHeld()
+static bool CameraKeyHeld()
 {
     return CPad::GetPad(0)->NewState.ButtonCross != 0;
 }
@@ -89,7 +89,7 @@ static void BuildCursorRay(float length, CVector* origin, CVector* end)
     *end = *origin + dir * length;
 }
 
-static BOOL LineHitsSphere(const CVector& a, const CVector& b, const CVector& centre, float radius)
+static bool LineHitsSphere(const CVector& a, const CVector& b, const CVector& centre, float radius)
 {
     CVector dir = b - a;
     float len2 = DotProduct(dir, dir);
@@ -103,28 +103,28 @@ static BOOL LineHitsSphere(const CVector& a, const CVector& b, const CVector& ce
 }
 
 // samp's CObjectPool::FindInRay: closest object hit by its collision, or a 1m sphere when it has none
-static WORD FindObjectInRay(float maxDistance, const CVector& origin, const CVector& end)
+static uint16 FindObjectInRay(float maxDistance, const CVector& origin, const CVector& end)
 {
     CNetObjectPool* pool = GetObjectPool();
     if (!pool)
         return INVALID_OBJECT_ID;
-    WORD losHit = INVALID_OBJECT_ID;
+    uint16 losHit = INVALID_OBJECT_ID;
     CColPoint colPoint;
     CEntity* hitEntity = nullptr;
     if (CWorld::ProcessLineOfSight(origin, end, colPoint, hitEntity, false, false, false, true, false, false, false, false) && hitEntity)
         losHit = pool->FindIDFromGtaPtr(hitEntity);
 
-    WORD selected = INVALID_OBJECT_ID;
+    uint16 selected = INVALID_OBJECT_ID;
     float closest = maxDistance;
     for (int i = 0; i <= pool->GetLastObjectId(); i++)
     {
-        CObject* object = pool->GetAt((WORD)i);
+        CObject* object = pool->GetAt((uint16)i);
         if (!object || !object->m_pRwObject || object->GetModelIndex() == 19300)
             continue;
         float distance = (object->GetPosition() - origin).Magnitude();
         if (!(distance < closest))
             continue;
-        BOOL hit;
+        bool hit;
         if (object->GetUsesCollision())
             hit = i == losHit;
         else
@@ -132,13 +132,13 @@ static WORD FindObjectInRay(float maxDistance, const CVector& origin, const CVec
         if (hit)
         {
             closest = distance;
-            selected = (WORD)i;
+            selected = (uint16)i;
         }
     }
     return selected;
 }
 
-static void GuiDrawLine(float x0, float y0, float x1, float y1, float width, DWORD argb)
+static void GuiDrawLine(float x0, float y0, float x1, float y1, float width, uint32 argb)
 {
     float dx = x1 - x0, dy = y1 - y0;
     float len = sqrtf(dx * dx + dy * dy);
@@ -153,7 +153,7 @@ static void GuiDrawLine(float x0, float y0, float x1, float y1, float width, DWO
 
 CObjectSelection::CObjectSelection() : m_bEnabled(FALSE), m_wObjectId(INVALID_OBJECT_ID) {}
 
-void CObjectSelection::Enable(BOOL enable)
+void CObjectSelection::Enable(bool enable)
 {
     if (m_bEnabled)
     {
@@ -174,7 +174,7 @@ void CObjectSelection::Enable(BOOL enable)
     m_bEnabled = enable;
 }
 
-WORD CObjectSelection::DefineObject()
+uint16 CObjectSelection::DefineObject()
 {
     CVector origin, end;
     BuildCursorRay(OBJECT_SELECTION_MAX_DISTANCE, &origin, &end);
@@ -206,9 +206,9 @@ void CObjectSelection::SendNotification()
         return;
     CVector position = object->GetPosition();
     RakNet::BitStream bs;
-    bs.Write((DWORD)0);
+    bs.Write((uint32)0);
     bs.Write(m_wObjectId);
-    bs.Write((DWORD)object->GetModelIndex());
+    bs.Write((uint32)object->GetModelIndex());
     bs.Write(position.x);
     bs.Write(position.y);
     bs.Write(position.z);
@@ -216,7 +216,7 @@ void CObjectSelection::SendNotification()
 }
 
 // escape (WM_CHAR) is the window procedure's
-BOOL CObjectSelection::MsgProc(UINT message, WPARAM wparam, LPARAM lparam)
+bool CObjectSelection::MsgProc(UINT message, WPARAM wparam, LPARAM lparam)
 {
     if (m_bEnabled && message == WM_LBUTTONUP)
     {
@@ -241,7 +241,7 @@ void CObjectSelection::Process()
     m_wObjectId = INVALID_OBJECT_ID;
     if (!GuiGetCursorMode())
         return;
-    WORD id = DefineObject();
+    uint16 id = DefineObject();
     CNetObjectPool* pool = GetObjectPool();
     CObject* object = pool ? pool->GetAt(id) : nullptr;
     if (!object || !(DistanceToCamera(object) <= OBJECT_SELECTION_MAX_DISTANCE))
@@ -285,7 +285,7 @@ void CObjectEdit::CreateFonts()
     m_nButtonH = measured.bottom - measured.top;
 }
 
-void CObjectEdit::EnterEditObject(WORD id, BOOL playerObject)
+void CObjectEdit::EnterEditObject(uint16 id, bool playerObject)
 {
     m_bEditing = TRUE;
     m_nTarget = OBJECT_EDIT_OBJECT;
@@ -319,7 +319,7 @@ void CObjectEdit::EnterEditAttachedObject(int index)
     GuiForceInputEnabling();
 }
 
-void CObjectEdit::Disable(BOOL send)
+void CObjectEdit::Disable(bool send)
 {
     m_bEditing = FALSE;
     m_bDragging = FALSE;
@@ -349,7 +349,7 @@ const char* CObjectEdit::GetRenderChar(int axis)
     return glyphs[axis][m_nMode];
 }
 
-BOOL CObjectEdit::RenderAxes(const CMatrix& matrix, float axisSize)
+bool CObjectEdit::RenderAxes(const CMatrix& matrix, float axisSize)
 {
     for (int axis = 0; axis < 3; axis++)
     {
@@ -369,7 +369,7 @@ BOOL CObjectEdit::RenderAxes(const CMatrix& matrix, float axisSize)
 // background square glyph with the control glyph over it, centred on x, y
 void CObjectEdit::DrawButton(int control, float x, float y)
 {
-    DWORD background = 0x99222222, foreground = 0xff999999;
+    uint32 background = 0x99222222, foreground = 0xff999999;
     int slot;
     const char* glyph;
     if (control >= 0 && control <= 2)
@@ -411,7 +411,7 @@ void CObjectEdit::DrawButton(int control, float x, float y)
 }
 
 // samp's RenderControlsForObject
-BOOL CObjectEdit::RenderControls(const CMatrix& matrix, float axisSize)
+bool CObjectEdit::RenderControls(const CMatrix& matrix, float axisSize)
 {
     CreateFonts();
     float x0 = 0.0f, y0 = 0.0f, x1 = 0.0f, y1 = 0.0f;
@@ -427,7 +427,7 @@ BOOL CObjectEdit::RenderControls(const CMatrix& matrix, float axisSize)
         GuiDrawLine(x0, y0, x1, y1, 1.5f, s_axisColors[axis]);
         if (!m_bDragging)
         {
-            BOOL horizontal = fabsf(y0 - y1) < fabsf(x0 - x1);
+            bool horizontal = fabsf(y0 - y1) < fabsf(x0 - x1);
             m_bReverse[axis] = horizontal ? x0 < x1 : y0 < y1;
             m_bVertical[axis] = !horizontal;
         }
@@ -487,9 +487,9 @@ void CObjectEdit::ProcessMouseMove()
         return;
     POINT point;
     GetGlobalCursorPos(&point);
-    BOOL vertical = m_bVertical[axis];
+    bool vertical = m_bVertical[axis];
     // rotation drags across the line, move and scale along it
-    BOOL useY = m_nMode == 1 ? !vertical : vertical;
+    bool useY = m_nMode == 1 ? !vertical : vertical;
     int delta;
     if (useY)
         delta = m_bReverse[axis] ? m_ptDragAnchor.y - point.y : point.y - m_ptDragAnchor.y;
@@ -567,7 +567,7 @@ void CObjectEdit::SendEditEndNotification(int status)
     RakNet::BitStream bs;
     bs.Write(m_bPlayerObject != FALSE);
     bs.Write(m_wObjectId);
-    bs.Write((DWORD)status);
+    bs.Write((uint32)status);
     bs.Write(position.x);
     bs.Write(position.y);
     bs.Write(position.z);
@@ -585,15 +585,15 @@ void CObjectEdit::SendAttachedEditEndNotification(int status)
     memset(&empty, 0, sizeof(empty));
     NET_ATTACHED_OBJECT* info = GetLocalAttachedObject(m_iAttachedSlot, nullptr, nullptr);
     RakNet::BitStream bs;
-    bs.Write((DWORD)status);
-    bs.Write((DWORD)m_iAttachedSlot);
+    bs.Write((uint32)status);
+    bs.Write((uint32)m_iAttachedSlot);
     bs.Write((const char*)(info ? info : &empty), sizeof(NET_ATTACHED_OBJECT));
     pNetGame->GetRakClient()->RPC(&RPC_EditAttachedObject, &bs, HIGH_PRIORITY, RELIABLE_ORDERED, 0, false);
 }
 
 // a press on an axis button starts a drag, the release ends it or works the mode and save buttons;
 // escape (WM_CHAR) is the window procedure's
-BOOL CObjectEdit::MsgProc(UINT message, WPARAM wparam, LPARAM lparam)
+bool CObjectEdit::MsgProc(UINT message, WPARAM wparam, LPARAM lparam)
 {
     if (!m_bEditing)
         return FALSE;

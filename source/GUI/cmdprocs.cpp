@@ -28,10 +28,10 @@
 #include <stdlib.h>
 #include <string.h>
 
-BOOL g_bShowVehicleInfo;
-BOOL g_bCameraTargetLabels;
-BOOL g_bHudScaleFix = TRUE;
-BOOL g_bObjectLighting = TRUE;
+bool g_bShowVehicleInfo;
+bool g_bCameraTargetLabels;
+bool g_bHudScaleFix = true;
+bool g_bObjectLighting = true;
 
 void cmdQuit(char*)
 {
@@ -269,7 +269,7 @@ static void DrawVehicleInfoLabels()
         return;
     for (int i = 0; i < MAX_VEHICLES; i++)
     {
-        CVehicle* vehicle = vehicles->GetAt((WORD)i);
+        CVehicle* vehicle = vehicles->GetAt((uint16)i);
         if (!vehicle)
             continue;
         CVector position = vehicle->GetPosition();
@@ -294,7 +294,7 @@ static void DrawCameraTargetLabels()
                                      "CAMERA_TARGET_TYPE_ACTOR: ID(%u)"};
     for (int kind = 0; kind < 4; kind++)
     {
-        WORD id = local->GetCameraTarget(kind);
+        uint16 id = local->GetCameraTarget(kind);
         if (id == 0xffff)
             continue;
         CEntity* entity = nullptr;

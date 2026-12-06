@@ -5,8 +5,8 @@
 struct GANG_ZONE
 {
     float fRect[4]; // min x, min y, max x, max y
-    DWORD dwColor;
-    DWORD dwAltColor;
+    uint32 dwColor;
+    uint32 dwAltColor;
     bool bFlashing;
 };
 
@@ -16,10 +16,10 @@ public:
     CGangZonePool();
     ~CGangZonePool();
 
-    void New(WORD wZone, float fMinX, float fMinY, float fMaxX, float fMaxY, DWORD dwColor);
-    void Flash(WORD wZone, DWORD dwColor);
-    void StopFlash(WORD wZone);
-    void Delete(WORD wZone);
+    void New(uint16 wZone, float fMinX, float fMinY, float fMaxX, float fMaxY, uint32 dwColor);
+    void Flash(uint16 wZone, uint32 dwColor);
+    void StopFlash(uint16 wZone);
+    void Delete(uint16 wZone);
 
     // called from the radar draw (see nethooks.h)
     void Draw(bool bFullMap = false);

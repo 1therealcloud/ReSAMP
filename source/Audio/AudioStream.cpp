@@ -19,7 +19,7 @@
 #include <string.h>
 
 static bool s_bInitialised;
-static volatile DWORD s_hStream;
+static volatile uint32 s_hStream;
 static volatile bool s_bActive;
 static volatile bool s_bStopRequested;
 static char s_szURL[257];
@@ -46,7 +46,7 @@ static bool Init()
     if (!BASS_Init(-1, 44100, 0, 0, nullptr))
         return false;
     BASS_SetConfigPtr(BASS_CONFIG_NET_AGENT, "SA-MP/0.3");
-    BASS_SetConfig(BASS_CONFIG_GVOL_STREAM, (DWORD)(GetRadioVolume() * 7000.0f));
+    BASS_SetConfig(BASS_CONFIG_GVOL_STREAM, (uint32)(GetRadioVolume() * 7000.0f));
     BASS_SetConfig(BASS_CONFIG_NET_PLAYLIST, 1);
     BASS_SetConfig(BASS_CONFIG_NET_TIMEOUT, 10000);
     s_bInitialised = true;
@@ -61,16 +61,16 @@ static void __cdecl Worker(void*)
         BASS_ChannelPlay(s_hStream, FALSE);
     while (!s_bStopRequested && s_hStream)
     {
-        DWORD dwVolume = 0;
+        uint32 dwVolume = 0;
         if (s_bAudible)
         {
             if (s_bUsePos)
             {
                 if (s_fDistance < s_fRadius)
-                    dwVolume = (DWORD)(s_fRadioVolume * 8000.0f * (1.0f - s_fDistance / s_fRadius));
+                    dwVolume = (uint32)(s_fRadioVolume * 8000.0f * (1.0f - s_fDistance / s_fRadius));
             }
             else
-                dwVolume = (DWORD)(s_fRadioVolume * 7000.0f);
+                dwVolume = (uint32)(s_fRadioVolume * 7000.0f);
         }
         BASS_SetConfig(BASS_CONFIG_GVOL_STREAM, dwVolume);
         Sleep(20);

@@ -16,8 +16,6 @@ class CColPoint;
 class CPed;
 class CRideAnimData;
 class CBaseModelInfo;
-typedef unsigned long DWORD;
-typedef unsigned char BYTE;
 struct UpgradePosnDesc;
 
 class CRideAnimData
@@ -719,13 +717,13 @@ public:
     static CVehicle* CreateScriptTrain(int iModel, const CVector& vecPos, float fRotation, CVehicle* pLastTrain);
     static void DestroyScriptVehicle(CVehicle* pVehicle);
     // sa-mp's damage status bits (panels, doors, lights, tyres)
-    void ApplyDamageStatus(DWORD dwPanels, DWORD dwDoors, BYTE byteLights, BYTE byteTires);
-    void ApplyTireStatus(BYTE byteTires);
+    void ApplyDamageStatus(uint32 dwPanels, uint32 dwDoors, uint8 byteLights, uint8 byteTires);
+    void ApplyTireStatus(uint8 byteTires);
     void SetDoorsLocked(bool bLocked);
     void SetNumberPlateText(const char* szPlate);
     // SetVehicleParamsEx parts
-    void SetAlarmParams(BYTE alarm, BYTE siren);
-    void SetDoorParams(const BYTE params[16]);
+    void SetAlarmParams(uint8 alarm, uint8 siren);
+    void SetDoorParams(const uint8 params[16]);
     // a driver or any passenger
     bool IsOccupied();
 };

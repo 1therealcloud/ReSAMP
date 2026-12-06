@@ -154,7 +154,7 @@ bool CCmdWindow::IsImeActive()
 }
 
 // samp's game ui dialog MsgProc while open (the ime part runs first in the wndproc), true when it used the message
-BOOL CCmdWindow::MsgProc(UINT message, WPARAM wparam, LPARAM lparam)
+bool CCmdWindow::MsgProc(UINT message, WPARAM wparam, LPARAM lparam)
 {
     if (!m_bEnabled || !m_pGameUi)
         return FALSE;

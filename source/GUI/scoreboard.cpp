@@ -77,7 +77,7 @@ void CScoreBoard::GetRect(RECT* rect)
     rect->bottom = rect->top + (int)m_fHeight;
 }
 
-void CScoreBoard::Show(BOOL show)
+void CScoreBoard::Show(bool show)
 {
     if (show)
         Enable();
@@ -120,7 +120,7 @@ void CScoreBoard::SendNotification()
         return;
     DXUTListBoxItemDL* item = m_pList->GetItem(m_pList->GetSelectedIndex(-1));
     if (item && m_pClickProc)
-        m_pClickProc((WORD)atoi(item->text), 0);
+        m_pClickProc((uint16)atoi(item->text), 0);
     Close(true);
 }
 
@@ -138,7 +138,7 @@ void CScoreBoard::UpdateList()
     ScoreboardRow* rows = (ScoreboardRow*)calloc(MAX_PLAYERS + 1, sizeof(ScoreboardRow));
     if (!rows)
         return;
-    WORD localId = players->GetLocalPlayerID();
+    uint16 localId = players->GetLocalPlayerID();
     PlatUtf8Copy(rows[0].name, sizeof(rows[0].name), players->GetLocalPlayerName(), 28);
     rows[0].color = players->GetLocalPlayer() ? players->GetLocalPlayer()->GetPlayerColorAsARGB() : 0xffffffff;
     rows[0].score = players->GetLocalPlayerScore();
@@ -147,13 +147,13 @@ void CScoreBoard::UpdateList()
     int count = 1;
     for (int id = 0; id <= players->GetLastPlayerId() && id < MAX_PLAYERS; id++)
     {
-        if (!players->GetSlotState((WORD)id) || id == localId || players->IsNPC((WORD)id))
+        if (!players->GetSlotState((uint16)id) || id == localId || players->IsNPC((uint16)id))
             continue;
         ScoreboardRow* row = &rows[count++];
-        CRemotePlayer* remote = players->GetAt((WORD)id);
-        row->ping = players->GetPlayerPing((WORD)id);
-        PlatUtf8Copy(row->name, sizeof(row->name), players->GetPlayerName((WORD)id), 28);
-        row->score = players->GetPlayerScore((WORD)id);
+        CRemotePlayer* remote = players->GetAt((uint16)id);
+        row->ping = players->GetPlayerPing((uint16)id);
+        PlatUtf8Copy(row->name, sizeof(row->name), players->GetPlayerName((uint16)id), 28);
+        row->score = players->GetPlayerScore((uint16)id);
         row->color = remote ? remote->GetPlayerColorAsARGB() : 0xffffffff;
         row->id = id;
     }
@@ -194,7 +194,7 @@ void CScoreBoard::UpdateList()
 
 // samp's scoreboard dialog MsgProc: the list takes its keys, the caller ignores the result so the
 // game keeps the keyboard (tab, escape and outside clicks are the window procedure's)
-BOOL CScoreBoard::MsgProc(UINT message, WPARAM wparam, LPARAM lparam)
+bool CScoreBoard::MsgProc(UINT message, WPARAM wparam, LPARAM lparam)
 {
     if (!m_bToggle || !m_pDialog)
         return FALSE;
@@ -210,7 +210,7 @@ void CScoreBoard::Draw()
     if (players)
     {
         for (int id = 0; id <= players->GetLastPlayerId() && id < MAX_PLAYERS; id++)
-            if (players->GetSlotState((WORD)id) && !players->IsNPC((WORD)id))
+            if (players->GetSlotState((uint16)id) && !players->IsNPC((uint16)id))
                 ++count;
         ++count;
         if (count != m_nPlayerCount)

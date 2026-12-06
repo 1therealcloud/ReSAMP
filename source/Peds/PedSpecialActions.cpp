@@ -59,8 +59,8 @@ struct PedSpecialState
     bool bCuffed;
     bool bCarry;
     CVector vecHeadDir;
-    DWORD dwHeadDirTick;
-    DWORD dwHeadTaskTick;
+    uint32 dwHeadDirTick;
+    uint32 dwHeadTaskTick;
     bool bHasSkills;
     float fSkills[NUM_WEAPON_SKILLS];
 };
@@ -68,8 +68,8 @@ struct PedSpecialState
 static PedSpecialState s_States[MAX_PLAYER_SLOTS];
 
 // sa-mp's own drunk level, local ped only
-static DWORD s_dwDrunkLevel;
-static DWORD s_dwDrunkVehicleTick;
+static uint32 s_dwDrunkLevel;
+static uint32 s_dwDrunkVehicleTick;
 static int s_iDrunkShake;
 
 static const char* s_szDanceLibs[4] = {"WOP", "GFUNK", "RUNNINGMAN", "STRIP"};
@@ -310,7 +310,7 @@ void CPed::ProcessDancing(const CControllerState& pad)
 // ---- bone pose overrides (cuffed / carry) ----
 
 // sa-mp's tables of bone quaternions (bone id, x, y, z, w), raw bits kept as sa-mp has them
-static const DWORD s_dwCuffedPose[9][5] = {
+static const uint32 s_dwCuffedPose[9][5] = {
     {0x00000009, 0xbf2b14fd, 0x3e38cda7, 0xbf38b8e1, 0xbc4c0bdd}, {0x0000000a, 0x3d2bd2b7, 0x3f07455a, 0x3d9ce0fc, 0x3f583090},
     {0x0000000b, 0xbdcc5543, 0x3f0e6245, 0x3e959429, 0x3f4586fd}, {0x0000000c, 0xbf05aa93, 0xbec5dfa8, 0xbee184a1, 0x3f1ea37b},
     {0x0000000d, 0xb97fda40, 0x00000000, 0x3e9b074a, 0x3f73fb8b}, {0x0000000f, 0x3f23e3c1, 0xbe08e326, 0xbf41388b, 0xbd510d39},
@@ -318,7 +318,7 @@ static const DWORD s_dwCuffedPose[9][5] = {
     {0x00000012, 0x3f1470da, 0x3eede311, 0xbe784a0e, 0x3f1fb0a3},
 };
 
-static const DWORD s_dwCarryPose[12][5] = {
+static const uint32 s_dwCarryPose[12][5] = {
     {0x00000007, 0x3d440e17, 0xbd80895d, 0x3f147b03, 0x3f4f8f69}, {0x00000009, 0xbf24ab2e, 0xbd978a2b, 0xbf3f8cfc, 0xbe140a28},
     {0x0000000e, 0x00000000, 0x00000000, 0x3dee03b4, 0x3f7e43ee}, {0x00000013, 0x397fda40, 0x00000000, 0x3e2d883c, 0x3f7c4c16},
     {0x0000000a, 0xbe05c422, 0x3f0c8440, 0xbde2070c, 0x3f517657}, {0x0000000b, 0x00000000, 0x00000000, 0xbf1f0175, 0x3f48a1cf},
@@ -338,7 +338,7 @@ static RtQuat* GetBoneQuaternion(CPed* pPed, int iBone)
     return (RtQuat*)rtANIMGETINTERPFRAME(pHierarchy->currentAnim, iBone);
 }
 
-static void ApplyPoseTable(CPed* pPed, const DWORD (*pTable)[5], int iCount)
+static void ApplyPoseTable(CPed* pPed, const uint32 (*pTable)[5], int iCount)
 {
     for (int i = 0; i < iCount; i++)
     {
@@ -420,7 +420,7 @@ void ProcessPedPoses()
         return;
     if (CPed* pLocal = GetLocalPed())
         ProcessPedPose(pLocal);
-    for (WORD w = 0; w < MAX_PLAYERS; w++)
+    for (uint16 w = 0; w < MAX_PLAYERS; w++)
     {
         if (!NetHook_IsPlayerSlotUsed(w) || w == NetHook_GetLocalPlayerID())
             continue;
@@ -681,7 +681,7 @@ void CPed::ProcessHead(const CVector& vecAimFront, int iTime)
     PedSpecialState* s = GetState(this);
     if (!s || s->iStuffType || !g_bHeadMove)
         return;
-    DWORD dwNow = PlatGetTickCount();
+    uint32 dwNow = PlatGetTickCount();
     if (dwNow - s->dwHeadDirTick > 1000)
     {
         s->dwHeadDirTick = dwNow;
@@ -703,12 +703,12 @@ void CPed::SetFightingStyle(int iStyle)
     m_nExtraMeleeComboFlags = 6;
 }
 
-DWORD GetDrunkLevel()
+uint32 GetDrunkLevel()
 {
     return s_dwDrunkLevel;
 }
 
-void SetDrunkLevel(DWORD dwLevel)
+void SetDrunkLevel(uint32 dwLevel)
 {
     s_dwDrunkLevel = dwLevel;
 }
@@ -746,7 +746,7 @@ void ProcessDrunk(CPed* pPed)
     if (pPed && pPed->m_nPedFlags.bInVehicle && pPed->m_pMyVehicle && pPed->m_pMyVehicle->pDriver == pPed)
     {
         CVehicle* pVehicle = pPed->m_pMyVehicle;
-        DWORD dwNow = PlatGetTickCount();
+        uint32 dwNow = PlatGetTickCount();
         if (!s_dwDrunkVehicleTick || dwNow - s_dwDrunkVehicleTick > 200)
         {
             float fDelta = 0.0f;
@@ -770,7 +770,7 @@ void ProcessDrunk(CPed* pPed)
     s_dwDrunkLevel--;
 }
 
-void CPed::SetWeaponSkillLevel(int iSkill, WORD wValue)
+void CPed::SetWeaponSkillLevel(int iSkill, uint16 wValue)
 {
     if (iSkill < 0 || iSkill >= NUM_WEAPON_SKILLS)
         return;

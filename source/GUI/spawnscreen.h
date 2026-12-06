@@ -18,7 +18,7 @@ typedef void (*SpawnScreenButtonProc)(int button);
 class CSpawnScreen
 {
 public:
-    BOOL m_bEnabled;
+    bool m_bEnabled;
     CDXUTDialog* m_pDialog;
     SpawnScreenButtonProc m_pButtonProc;
 
@@ -26,12 +26,12 @@ public:
     ~CSpawnScreen();
 
     void ResetDialogControls(CDXUTDialog* dialog);
-    void Show(BOOL show);
-    BOOL IsVisible()
+    void Show(bool show);
+    bool IsVisible()
     {
         return m_bEnabled;
     }
-    BOOL MsgProc(UINT message, WPARAM wparam, LPARAM lparam);
+    bool MsgProc(UINT message, WPARAM wparam, LPARAM lparam);
     // the dialog is drawn by the gui, kept for callers
     void Draw() {}
     void SetButtonHandler(SpawnScreenButtonProc proc)

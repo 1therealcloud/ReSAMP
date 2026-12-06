@@ -11,15 +11,15 @@ struct DeathWindowEntry
     // utf-8 names of up to 24 characters
     char killer[24 * 4 + 1];
     char victim[24 * 4 + 1];
-    DWORD killerColor;
-    DWORD victimColor;
-    BYTE weapon;
+    uint32 killerColor;
+    uint32 victimColor;
+    uint8 weapon;
 };
 
 class CDeathWindow
 {
 public:
-    BOOL m_bEnabled;
+    bool m_bEnabled;
     DeathWindowEntry m_entries[MAX_DISP_DEATH_MESSAGES];
     int m_nLongestNickWidth;
     int m_nWeaponWidth, m_nWeaponHeight;
@@ -27,7 +27,7 @@ public:
     CGuiFont* m_pWeaponFont;
     CGuiFont* m_pWeaponBackgroundFont;
     // SAMPAUX3 glyphs for the paused badge over player tags, made on first use
-    BOOL m_bAuxiliaryFontsInitialized;
+    bool m_bAuxiliaryFontsInitialized;
     CGuiFont* m_pAuxiliaryFont;
     CGuiFont* m_pAuxiliaryBackgroundFont;
 
@@ -37,8 +37,8 @@ public:
     void ResetFonts();
     void CreateAuxiliaryFonts();
     void PushBack();
-    void AddMessage(const char* killer, const char* victim, DWORD killerColor, DWORD victimColor, BYTE weapon);
-    void AddEntry(const char* killer, const char* victim, DWORD killerColor, DWORD victimColor, BYTE weapon)
+    void AddMessage(const char* killer, const char* victim, uint32 killerColor, uint32 victimColor, uint8 weapon);
+    void AddEntry(const char* killer, const char* victim, uint32 killerColor, uint32 victimColor, uint8 weapon)
     {
         AddMessage(killer, victim, killerColor, victimColor, weapon);
     }
@@ -48,11 +48,11 @@ public:
     }
     void Draw();
 
-    static const char* GetWeaponSpriteId(BYTE weapon);
+    static const char* GetWeaponSpriteId(uint8 weapon);
 
 private:
-    void DrawText(const char* text, RECT rect, DWORD color, int format);
-    void DrawWeaponSprite(const char* glyph, RECT rect, DWORD color);
+    void DrawText(const char* text, RECT rect, uint32 color, int format);
+    void DrawWeaponSprite(const char* glyph, RECT rect, uint32 color);
     SIZE GetWeaponSpriteRectSize();
 };
 

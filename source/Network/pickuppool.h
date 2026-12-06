@@ -23,7 +23,7 @@ NET_WIRE_OFFSET(PICKUP, fZ, 16);
 struct DROPPED_WEAPON
 {
     bool bDroppedWeapon;
-    WORD fromPlayer;
+    uint16 fromPlayer;
 };
 
 class CPickupPool
@@ -36,7 +36,7 @@ public:
 
     void New(PICKUP* pPickup, int iPickup);
     void Destroy(int iPickup);
-    void DestroyDropped(WORD wFromPlayer);
+    void DestroyDropped(uint16 wFromPlayer);
 
     // engine notification, CPickups slot index that the local player collected
     void PickedUp(int iEnginePickupIndex);

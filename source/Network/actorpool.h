@@ -39,31 +39,31 @@ public:
     ~CActorPool();
 
     bool New(NEW_ACTOR* pNewActor);
-    bool Delete(WORD wActorID);
+    bool Delete(uint16 wActorID);
 
-    CPed* GetAt(WORD wActorID)
+    CPed* GetAt(uint16 wActorID)
     {
         return wActorID < MAX_ACTORS && m_bActorSlotState[wActorID] ? m_Actors[wActorID].pPed : nullptr;
     }
-    NetActor* GetNetActor(WORD wActorID)
+    NetActor* GetNetActor(uint16 wActorID)
     {
         return wActorID < MAX_ACTORS && m_bActorSlotState[wActorID] ? &m_Actors[wActorID] : nullptr;
     }
-    bool GetSlotState(WORD wActorID)
+    bool GetSlotState(uint16 wActorID)
     {
         return wActorID < MAX_ACTORS && m_bActorSlotState[wActorID];
     }
-    WORD FindIDFromGtaPtr(CPed* pGtaPed);
+    uint16 FindIDFromGtaPtr(CPed* pGtaPed);
     int GetLastActorId()
     {
         return m_iLastActorId;
     }
 
-    void ApplyAnimation(WORD wActorID, const char* szAnimLib, const char* szAnimName, float fDelta, bool bLoop, bool bLockX, bool bLockY, bool bFreeze, int iTime);
-    void ClearAnimations(WORD wActorID);
-    void SetFacingAngle(WORD wActorID, float fAngle);
-    void SetPos(WORD wActorID, CVector vecPos);
-    void SetHealth(WORD wActorID, float fHealth);
+    void ApplyAnimation(uint16 wActorID, const char* szAnimLib, const char* szAnimName, float fDelta, bool bLoop, bool bLockX, bool bLockY, bool bFreeze, int iTime);
+    void ClearAnimations(uint16 wActorID);
+    void SetFacingAngle(uint16 wActorID, float fAngle);
+    void SetPos(uint16 wActorID, CVector vecPos);
+    void SetHealth(uint16 wActorID, float fHealth);
 
 private:
     void UpdateLastActorId();

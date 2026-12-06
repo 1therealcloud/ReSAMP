@@ -10,7 +10,7 @@ CObjectMaterialText::CObjectMaterialText() {}
 
 CObjectMaterialText::~CObjectMaterialText() {}
 
-void CObjectMaterialText::GetMaterialSize(BYTE materialSize, int* width, int* height)
+void CObjectMaterialText::GetMaterialSize(uint8 materialSize, int* width, int* height)
 {
     static const int sizes[14][2] = {{32, 32},  {64, 32},   {64, 64},   {128, 32}, {128, 64},  {128, 128}, {256, 32},
                                      {256, 64}, {256, 128}, {256, 256}, {512, 64}, {512, 128}, {512, 256}, {512, 512}};
@@ -21,7 +21,8 @@ void CObjectMaterialText::GetMaterialSize(BYTE materialSize, int* width, int* he
     *height = sizes[index][1];
 }
 
-RwTexture* CObjectMaterialText::Create(const char* text, const char* fontFace, BYTE fontSize, BYTE materialSize, DWORD fontColor, DWORD backgroundColor, BYTE bold, BYTE align)
+RwTexture* CObjectMaterialText::Create(const char* text, const char* fontFace, uint8 fontSize, uint8 materialSize, uint32 fontColor, uint32 backgroundColor, uint8 bold,
+                                       uint8 align)
 {
     int width, height;
     GetMaterialSize(materialSize, &width, &height);
@@ -36,7 +37,7 @@ RwTexture* CObjectMaterialText::Create(const char* text, const char* fontFace, B
     bmi.bmiHeader.biHeight = -height;
     bmi.bmiHeader.biPlanes = 1;
     bmi.bmiHeader.biBitCount = 32;
-    DWORD* bits = nullptr;
+    uint32* bits = nullptr;
     HBITMAP bitmap = CreateDIBSection(dc, &bmi, DIB_RGB_COLORS, (void**)&bits, nullptr, 0);
     if (!bitmap)
     {
@@ -79,20 +80,20 @@ RwTexture* CObjectMaterialText::Create(const char* text, const char* fontFace, B
             float fa = (fontColor >> 24) / 255.0f;
             for (int y = 0; y < height; y++)
             {
-                DWORD* dst = (DWORD*)(pixels + y * stride);
-                const DWORD* src = bits + y * width;
+                uint32* dst = (uint32*)(pixels + y * stride);
+                const uint32* src = bits + y * width;
                 for (int x = 0; x < width; x++)
                 {
                     // blend the text over the background colour
-                    DWORD v = src[x];
+                    uint32 v = src[x];
                     float cov = (((v & 0xff) + ((v >> 8) & 0xff) + ((v >> 16) & 0xff)) / 3) / 255.0f * fa;
-                    DWORD out = 0;
+                    uint32 out = 0;
                     for (int shift = 0; shift < 32; shift += 8)
                     {
                         float f = (float)((fontColor >> shift) & 0xff), b = (float)((backgroundColor >> shift) & 0xff);
                         if (shift == 24)
                             f = 255.0f;
-                        DWORD c = (DWORD)(b + (f - b) * cov);
+                        uint32 c = (uint32)(b + (f - b) * cov);
                         out |= (c > 255 ? 255 : c) << shift;
                     }
                     dst[x] = out;

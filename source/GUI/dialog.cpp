@@ -208,7 +208,7 @@ void CDialog::Draw()
     }
 }
 
-BOOL CDialog::PopulateList(const char* text, SIZE* size)
+bool CDialog::PopulateList(const char* text, SIZE* size)
 {
     m_pList->RemoveAllItems();
     m_pList->columnCount = 0;
@@ -239,7 +239,7 @@ BOOL CDialog::PopulateList(const char* text, SIZE* size)
     return TRUE;
 }
 
-int CDialog::PopulateTable(const char* text, SIZE* size, BOOL header)
+int CDialog::PopulateTable(const char* text, SIZE* size, bool header)
 {
     m_pList->RemoveAllItems();
     m_pList->columnCount = 0;
@@ -326,7 +326,7 @@ int CDialog::PopulateTable(const char* text, SIZE* size, BOOL header)
     return 1;
 }
 
-void CDialog::Show(int id, int type, const char* title, const char* text, const char* button1, const char* button2, BOOL serverSide)
+void CDialog::Show(int id, int type, const char* title, const char* text, const char* button1, const char* button2, bool serverSide)
 {
     if (id < 0)
     {
@@ -423,7 +423,7 @@ void CDialog::Show(int id, int type, const char* title, const char* text, const 
         case DIALOG_STYLE_TABLIST:
         case DIALOG_STYLE_TABLIST_HEADERS:
         {
-            BOOL header = type == DIALOG_STYLE_TABLIST_HEADERS;
+            bool header = type == DIALOG_STYLE_TABLIST_HEADERS;
             PopulateTable(m_szText, &size, header);
             m_nWidth = size.cx + 40;
             if (m_nWidth < 400)
@@ -501,12 +501,12 @@ void CDialog::Close(char response)
         ChatStripColorTags(reply);
     }
     if (m_bServerSide && m_pResponseProc)
-        m_pResponseProc((WORD)m_nId, (BYTE)response, (WORD)selection, reply);
+        m_pResponseProc((uint16)m_nId, (uint8)response, (uint16)selection, reply);
     Hide();
 }
 
 // samp's server dxut dialog MsgProc, the window procedure checks it is up and acts on the result
-BOOL CDialog::MsgProc(UINT message, WPARAM wparam, LPARAM lparam)
+bool CDialog::MsgProc(UINT message, WPARAM wparam, LPARAM lparam)
 {
     if (!m_bActive || !m_pDialog)
         return FALSE;

@@ -24,7 +24,7 @@ NET_WIRE_OFFSET(MENU_INT, bPadding, 52);
 // sa-mp side data of one script menu, shown through the engine's CMenuSystem
 struct NetMenu
 {
-    BYTE byteMenuID;
+    uint8 byteMenuID;
     char szTitle[MAX_MENU_LINE];
     char szItems[MAX_MENU_ITEMS][MAX_COLUMNS][MAX_MENU_LINE];
     char szHeaders[MAX_COLUMNS][MAX_MENU_LINE];
@@ -32,8 +32,8 @@ struct NetMenu
     MENU_INT interaction;
     float fXPos, fYPos;
     float fCol1Width, fCol2Width;
-    BYTE byteColumns;
-    BYTE byteColCount[MAX_COLUMNS];
+    uint8 byteColumns;
+    uint8 byteColCount[MAX_COLUMNS];
 };
 
 class CMenuPool
@@ -42,29 +42,29 @@ public:
     CMenuPool();
     ~CMenuPool();
 
-    NetMenu* New(BYTE byteMenuID, const char* szTitle, float fX, float fY, BYTE byteColumns, float fCol1Width, float fCol2Width, MENU_INT* pInteraction);
-    bool Delete(BYTE byteMenuID);
-    void ShowMenu(BYTE byteMenuID);
-    void HideMenu(BYTE byteMenuID);
+    NetMenu* New(uint8 byteMenuID, const char* szTitle, float fX, float fY, uint8 byteColumns, float fCol1Width, float fCol2Width, MENU_INT* pInteraction);
+    bool Delete(uint8 byteMenuID);
+    void ShowMenu(uint8 byteMenuID);
+    void HideMenu(uint8 byteMenuID);
     void Process();
 
-    NetMenu* GetAt(BYTE byteMenuID)
+    NetMenu* GetAt(uint8 byteMenuID)
     {
         return byteMenuID < MAX_MENUS && m_bMenuSlotState[byteMenuID] ? m_pMenus[byteMenuID] : nullptr;
     }
-    bool GetSlotState(BYTE byteMenuID)
+    bool GetSlotState(uint8 byteMenuID)
     {
         return byteMenuID < MAX_MENUS && m_bMenuSlotState[byteMenuID];
     }
 
-    void SetColumnTitle(BYTE byteMenuID, BYTE byteColumn, const char* szTitle);
-    void AddMenuItem(BYTE byteMenuID, BYTE byteColumn, const char* szText);
+    void SetColumnTitle(uint8 byteMenuID, uint8 byteColumn, const char* szTitle);
+    void AddMenuItem(uint8 byteMenuID, uint8 byteColumn, const char* szText);
     char* GetTextPointer(const char* szSuffix);
 
 private:
     NetMenu* m_pMenus[MAX_MENUS];
     bool m_bMenuSlotState[MAX_MENUS];
-    BYTE m_byteCurrentMenu; // MAX_MENUS when none
-    bool m_bPendingClose;   // a row was picked or the menu quit, it hides next frame
-    int m_iEngineMenu;      // CMenuSystem panel id, -1 when none
+    uint8 m_byteCurrentMenu; // MAX_MENUS when none
+    bool m_bPendingClose;    // a row was picked or the menu quit, it hides next frame
+    int m_iEngineMenu;       // CMenuSystem panel id, -1 when none
 };

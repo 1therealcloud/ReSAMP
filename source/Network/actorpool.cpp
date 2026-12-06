@@ -36,7 +36,7 @@ CActorPool::CActorPool()
 CActorPool::~CActorPool()
 {
     for (int i = 0; i < MAX_ACTORS; i++)
-        Delete((WORD)i);
+        Delete((uint16)i);
 }
 
 void CActorPool::UpdateLastActorId()
@@ -49,7 +49,7 @@ void CActorPool::UpdateLastActorId()
 
 bool CActorPool::New(NEW_ACTOR* pNewActor)
 {
-    WORD wActorID = pNewActor->wActorID;
+    uint16 wActorID = pNewActor->wActorID;
     if (wActorID >= MAX_ACTORS)
         return false;
     if (m_bActorSlotState[wActorID])
@@ -77,7 +77,7 @@ bool CActorPool::New(NEW_ACTOR* pNewActor)
     return true;
 }
 
-bool CActorPool::Delete(WORD wActorID)
+bool CActorPool::Delete(uint16 wActorID)
 {
     if (wActorID >= MAX_ACTORS || !m_bActorSlotState[wActorID])
         return false;
@@ -92,11 +92,11 @@ bool CActorPool::Delete(WORD wActorID)
     return true;
 }
 
-WORD CActorPool::FindIDFromGtaPtr(CPed* pGtaPed)
+uint16 CActorPool::FindIDFromGtaPtr(CPed* pGtaPed)
 {
     for (int i = 0; i <= m_iLastActorId; i++)
         if (m_bActorSlotState[i] && m_Actors[i].pPed == pGtaPed)
-            return (WORD)i;
+            return (uint16)i;
     return INVALID_ACTOR_ID;
 }
 
@@ -127,14 +127,14 @@ static bool TestEntityLineSphere(const CVector& vecOrigin, const CVector& vecEnd
     return CCollision::TestLineSphere(line, sphere);
 }
 
-void CActorPool::ApplyAnimation(WORD wActorID, const char* szAnimLib, const char* szAnimName, float fDelta, bool bLoop, bool bLockX, bool bLockY, bool bFreeze, int iTime)
+void CActorPool::ApplyAnimation(uint16 wActorID, const char* szAnimLib, const char* szAnimName, float fDelta, bool bLoop, bool bLockX, bool bLockY, bool bFreeze, int iTime)
 {
     CPed* pPed = GetAt(wActorID);
     if (pPed)
         pPed->ApplyScriptAnimation(szAnimLib, szAnimName, fDelta, bLoop, bLockX, bLockY, bFreeze, iTime);
 }
 
-void CActorPool::ClearAnimations(WORD wActorID)
+void CActorPool::ClearAnimations(uint16 wActorID)
 {
     CPed* pPed = GetAt(wActorID);
     if (!pPed)
@@ -142,7 +142,7 @@ void CActorPool::ClearAnimations(WORD wActorID)
     pPed->ClearTasksImmediately();
 }
 
-void CActorPool::SetFacingAngle(WORD wActorID, float fAngle)
+void CActorPool::SetFacingAngle(uint16 wActorID, float fAngle)
 {
     CPed* pPed = GetAt(wActorID);
     if (!pPed)
@@ -150,14 +150,14 @@ void CActorPool::SetFacingAngle(WORD wActorID, float fAngle)
     pPed->SetActorRotation(fAngle);
 }
 
-void CActorPool::SetPos(WORD wActorID, CVector vecPos)
+void CActorPool::SetPos(uint16 wActorID, CVector vecPos)
 {
     CPed* pPed = GetAt(wActorID);
     if (pPed)
         pPed->TeleportTo(vecPos);
 }
 
-void CActorPool::SetHealth(WORD wActorID, float fHealth)
+void CActorPool::SetHealth(uint16 wActorID, float fHealth)
 {
     NetActor* pNet = GetNetActor(wActorID);
     if (!pNet || !pNet->pPed)

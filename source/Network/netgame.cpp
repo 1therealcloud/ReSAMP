@@ -68,11 +68,11 @@ void SocketLayerSetDatagramPort(unsigned short port);
 static int iRPC_ClientJoin = 25;
 static int iRPC_UpdateScoresPingsIPs = 155;
 
-static DWORD dwVehiclePoolCounter = 0;
-static DWORD dwPickupPoolCounter = 0;
+static uint32 dwVehiclePoolCounter = 0;
+static uint32 dwPickupPoolCounter = 0;
 
 // auth key table: first 100 bytes of samp.saa entry 0xbaddea6b
-static const BYTE byteAuthTable[100] = {
+static const uint8 byteAuthTable[100] = {
     0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0x00, 0x00, 0x00, 0x0d, 0x49, 0x48, 0x44, 0x52, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00, 0x00, 0x80, 0x08,
     0x06, 0x00, 0x00, 0x00, 0xe4, 0xb5, 0xb7, 0x0a, 0x00, 0x00, 0x00, 0x09, 0x70, 0x48, 0x59, 0x73, 0x00, 0x00, 0x0b, 0x13, 0x00, 0x00, 0x0b, 0x13, 0x01,
     0x00, 0x9a, 0x9c, 0x18, 0x00, 0x00, 0x00, 0x04, 0x67, 0x41, 0x4d, 0x41, 0x00, 0x00, 0xb1, 0x8e, 0x7c, 0xfb, 0x51, 0x93, 0x00, 0x00, 0x00, 0x20, 0x63,
@@ -80,11 +80,11 @@ static const BYTE byteAuthTable[100] = {
 };
 
 // the 20 code bytes at 0x4d3aa0 of a sa-mp patched gta_sa.exe
-static const BYTE byteAuthCode[20] = {
+static const uint8 byteAuthCode[20] = {
     0xff, 0x25, 0x34, 0x39, 0x4d, 0x00, 0x90, 0x90, 0x90, 0x90, 0x56, 0x57, 0x50, 0x8b, 0x44, 0x24, 0x14, 0x8d, 0x0c, 0x80,
 };
 
-static void DigestToHex(char* szOut, const BYTE* pDigest)
+static void DigestToHex(char* szOut, const uint8* pDigest)
 {
     static const char szHex[] = "0123456789ABCDEF";
     for (int i = 0; i < 20; i++)
@@ -95,12 +95,12 @@ static void DigestToHex(char* szOut, const BYTE* pDigest)
     szOut[40] = 0;
 }
 
-static void Sha1WordSwapped(const char* szText, BYTE* pOut)
+static void Sha1WordSwapped(const char* szText, uint8* pOut)
 {
     CSHA1 sha1;
     sha1.Update((unsigned char*)szText, (unsigned int)strlen(szText));
     sha1.Final();
-    BYTE hash[20];
+    uint8 hash[20];
     sha1.GetHash(hash);
     for (int i = 0; i < 20; i++)
         pOut[i] = hash[(i & ~3) + 3 - (i & 3)];
@@ -108,43 +108,43 @@ static void Sha1WordSwapped(const char* szText, BYTE* pOut)
 
 static void GenerateAuthKey(char* szOut, const char* szChallenge)
 {
-    static const BYTE byteGroupKeys[4] = {0x2f, 0x45, 0x6f, 0xdb};
-    BYTE result[20];
+    static const uint8 byteGroupKeys[4] = {0x2f, 0x45, 0x6f, 0xdb};
+    uint8 result[20];
     Sha1WordSwapped(szChallenge, result);
     for (int i = 0; i < 20; i++)
     {
-        BYTE value = result[i];
+        uint8 value = result[i];
         for (int round = 0; round < 100; round++)
-            value = (BYTE)(byteAuthTable[round] ^ value ^ byteGroupKeys[i / 5]);
+            value = (uint8)(byteAuthTable[round] ^ value ^ byteGroupKeys[i / 5]);
         result[i] = value ^ byteAuthCode[i];
     }
     DigestToHex(szOut, result);
 }
 
-static void GenerateGpci(char (&szOut)[101], const char* szSeed, DWORD dwFactor)
+static void GenerateGpci(char (&szOut)[101], const char* szSeed, uint32 dwFactor)
 {
-    BYTE t[20];
+    uint8 t[20];
     Sha1WordSwapped(szSeed, t);
     for (int i = 0; i < 20; i++)
     {
-        BYTE v = t[i];
-        BYTE a = v & 3, b = (v >> 2) & 3, c = (v >> 4) & 3, d = v >> 6;
-        BYTE lo = a > b ? (BYTE)((a << 2) | b) : (BYTE)((b << 2) | a);
-        BYTE hi = c > d ? (BYTE)((c << 2) | d) : (BYTE)((d << 2) | c);
-        t[i] = (BYTE)((hi << 4) | lo);
+        uint8 v = t[i];
+        uint8 a = v & 3, b = (v >> 2) & 3, c = (v >> 4) & 3, d = v >> 6;
+        uint8 lo = a > b ? (uint8)((a << 2) | b) : (uint8)((b << 2) | a);
+        uint8 hi = c > d ? (uint8)((c << 2) | d) : (uint8)((d << 2) | c);
+        t[i] = (uint8)((hi << 4) | lo);
     }
 
-    BYTE product[24] = {0};
+    uint8 product[24] = {0};
     unsigned __int64 carry = 0;
     for (int i = 19; i >= 0; i--)
     {
         unsigned __int64 cur = (unsigned __int64)t[i] * dwFactor + carry;
-        product[i + 4] = (BYTE)cur;
+        product[i + 4] = (uint8)cur;
         carry = cur >> 8;
     }
     for (int i = 3; i >= 0; i--)
     {
-        product[i] = (BYTE)carry;
+        product[i] = (uint8)carry;
         carry >>= 8;
     }
 
@@ -153,7 +153,7 @@ static void GenerateGpci(char (&szOut)[101], const char* szSeed, DWORD dwFactor)
     bool bStarted = false;
     for (int i = 0; i < 24; i++)
     {
-        BYTE nib[2] = {(BYTE)(product[i] >> 4), (BYTE)(product[i] & 15)};
+        uint8 nib[2] = {(uint8)(product[i] >> 4), (uint8)(product[i] & 15)};
         for (int n = 0; n < 2; n++)
         {
             if (bStarted || nib[n])
@@ -280,9 +280,9 @@ void CNetGame::SetHostName(const char* szName)
     strncpy_s(m_szHostName, szName, _TRUNCATE);
 }
 
-DWORD CNetGame::GetTime()
+uint32 CNetGame::GetTime()
 {
-    return (DWORD)RakNet::GetTime();
+    return (uint32)RakNet::GetTime();
 }
 
 void CNetGame::Process()
@@ -361,7 +361,7 @@ void CNetGame::UpdateNetwork()
     Packet* p;
     while ((p = m_pRakClient->Receive()) != nullptr)
     {
-        BYTE id = p->data[0];
+        uint8 id = p->data[0];
         if (id == ID_NET_TIMESTAMP && p->length > 5)
             id = p->data[5];
         switch (id)
@@ -437,7 +437,7 @@ void CNetGame::Packet_AuthKey(Packet* p)
     if (m_iGameState < GAMESTATE_WAIT_CONNECT || m_iGameState > GAMESTATE_AWAIT_JOIN)
         return;
     RakNet::BitStream bsIn(p->data, p->length, false);
-    BYTE byteId = 0, byteLen = 0;
+    uint8 byteId = 0, byteLen = 0;
     char szChallenge[260], szResponse[64];
     bsIn.Read(byteId);
     bsIn.Read(byteLen);
@@ -449,9 +449,9 @@ void CNetGame::Packet_AuthKey(Packet* p)
     TheCamera.TakeControlNoEntity(CVector(384.0f, -1557.0f, 20.0f), 2, 1);
     GenerateAuthKey(szResponse, szChallenge);
 
-    BYTE byteRespLen = (BYTE)strlen(szResponse);
+    uint8 byteRespLen = (uint8)strlen(szResponse);
     RakNet::BitStream bsOut;
-    bsOut.Write((BYTE)ID_NET_AUTH_KEY);
+    bsOut.Write((uint8)ID_NET_AUTH_KEY);
     bsOut.Write(byteRespLen);
     bsOut.Write(szResponse, byteRespLen);
     m_pRakClient->Send(&bsOut, SYSTEM_PRIORITY, RELIABLE, 0);
@@ -460,9 +460,9 @@ void CNetGame::Packet_AuthKey(Packet* p)
 void CNetGame::Packet_ConnectionSucceeded(Packet* p)
 {
     RakNet::BitStream bsIn(p->data, p->length, true);
-    BYTE byteId = 0;
-    DWORD dwAddr = 0, dwChallenge = 0;
-    WORD wPort = 0, wPlayerID = 0;
+    uint8 byteId = 0;
+    uint32 dwAddr = 0, dwChallenge = 0;
+    uint16 wPort = 0, wPlayerID = 0;
     bsIn.Read(byteId);
     bsIn.Read(dwAddr);
     bsIn.Read(wPort);
@@ -484,16 +484,16 @@ void CNetGame::Packet_ConnectionSucceeded(Packet* p)
     GenerateGpci(szGpci, strlen(szUserDir) > 4 ? szUserDir + 4 : szUserDir, 1001);
 
     RakNet::BitStream bsOut;
-    bsOut.Write((DWORD)NETGAME_VERSION);
-    bsOut.Write((BYTE)1);
-    BYTE byteNameLen = (BYTE)strlen(szName);
+    bsOut.Write((uint32)NETGAME_VERSION);
+    bsOut.Write((uint8)1);
+    uint8 byteNameLen = (uint8)strlen(szName);
     bsOut.Write(byteNameLen);
     bsOut.Write(szName, byteNameLen);
     bsOut.Write(dwChallenge);
-    BYTE byteGpciLen = (BYTE)strlen(szGpci);
+    uint8 byteGpciLen = (uint8)strlen(szGpci);
     bsOut.Write(byteGpciLen);
     bsOut.Write(szGpci, byteGpciLen);
-    const BYTE byteVerLen = (BYTE)strlen(NETGAME_CLIENT_VERSION_STRING);
+    const uint8 byteVerLen = (uint8)strlen(NETGAME_CLIENT_VERSION_STRING);
     bsOut.Write(byteVerLen);
     bsOut.Write(NETGAME_CLIENT_VERSION_STRING, byteVerLen);
     bsOut.Write(dwChallenge);
@@ -516,8 +516,8 @@ void CNetGame::Packet_ConnectionLost(Packet* p)
         pChatWindow->AddDebugMessage("Lost connection to the server. Reconnecting..");
     ShutdownForGameModeRestart();
     for (int i = 0; i < MAX_PLAYERS; i++)
-        if (m_pPlayerPool->GetSlotState((WORD)i))
-            m_pPlayerPool->Delete((WORD)i, 0);
+        if (m_pPlayerPool->GetSlotState((uint16)i))
+            m_pPlayerPool->Delete((uint16)i, 0);
     AudioStreamStop();
     m_iGameState = GAMESTATE_WAIT_CONNECT;
 }
@@ -539,11 +539,11 @@ static void ReadQuat(RakNet::BitStream* bs, CGameQuaternion* q)
     NetReadNormQuat(bs, q);
 }
 
-static void ReadHealthArmour(RakNet::BitStream* bs, BYTE* pHealth, BYTE* pArmour)
+static void ReadHealthArmour(RakNet::BitStream* bs, uint8* pHealth, uint8* pArmour)
 {
-    BYTE byteHA = 0;
+    uint8 byteHA = 0;
     bs->Read(byteHA);
-    BYTE a = byteHA & 15, h = byteHA >> 4;
+    uint8 a = byteHA & 15, h = byteHA >> 4;
     *pArmour = a == 15 ? 100 : a * 7;
     *pHealth = h == 15 ? 100 : h * 7;
 }
@@ -555,9 +555,9 @@ void CNetGame::Packet_PlayerSync(Packet* p)
     RakNet::BitStream bs(p->data, p->length, false);
     ONFOOT_SYNC_DATA ofSync;
     memset(&ofSync, 0, sizeof(ofSync));
-    BYTE byteId = 0;
-    DWORD dwTime = 0;
-    WORD wPlayerID = 0;
+    uint8 byteId = 0;
+    uint32 dwTime = 0;
+    uint16 wPlayerID = 0;
     bool bPresent = false;
 
     if (p->data[0] == ID_NET_TIMESTAMP)
@@ -577,7 +577,7 @@ void CNetGame::Packet_PlayerSync(Packet* p)
     bs.Read((char*)&ofSync.vecPos, sizeof(CVector));
     ReadQuat(&bs, &ofSync.quat);
     ReadHealthArmour(&bs, &ofSync.byteHealth, &ofSync.byteArmour);
-    BYTE byteWeapon = 0;
+    uint8 byteWeapon = 0;
     bs.Read(byteWeapon);
     ofSync.byteCurrentWeapon = (ofSync.byteCurrentWeapon & 0xc0) | (byteWeapon & 0x3f);
     bs.Read(ofSync.byteSpecialAction);
@@ -606,9 +606,9 @@ void CNetGame::Packet_VehicleSync(Packet* p)
     RakNet::BitStream bs(p->data, p->length, false);
     INCAR_SYNC_DATA icSync;
     memset(&icSync, 0, sizeof(icSync));
-    BYTE byteId = 0;
-    DWORD dwTime = 0;
-    WORD wPlayerID = 0, wVehicleHealth = 0;
+    uint8 byteId = 0;
+    uint32 dwTime = 0;
+    uint16 wPlayerID = 0, wVehicleHealth = 0;
     bool bPresent = false;
 
     if (p->data[0] == ID_NET_TIMESTAMP)
@@ -628,7 +628,7 @@ void CNetGame::Packet_VehicleSync(Packet* p)
     bs.Read(wVehicleHealth);
     icSync.fCarHealth = (float)wVehicleHealth;
     ReadHealthArmour(&bs, &icSync.bytePlayerHealth, &icSync.bytePlayerArmour);
-    BYTE byteWeapon = 0;
+    uint8 byteWeapon = 0;
     bs.Read(byteWeapon);
     icSync.byteCurrentWeapon = (icSync.byteCurrentWeapon & 0xc0) | (byteWeapon & 0x3f);
     bs.Read(bPresent);
@@ -655,8 +655,8 @@ void CNetGame::Packet_PassengerSync(Packet* p)
         return;
     RakNet::BitStream bs(p->data, p->length, false);
     PASSENGER_SYNC_DATA psSync;
-    BYTE byteId = 0;
-    WORD wPlayerID = 0;
+    uint8 byteId = 0;
+    uint16 wPlayerID = 0;
     bs.Read(byteId);
     bs.Read(wPlayerID);
     bs.Read((char*)&psSync, sizeof(psSync));
@@ -671,8 +671,8 @@ void CNetGame::Packet_AimSync(Packet* p)
         return;
     RakNet::BitStream bs(p->data, p->length, false);
     AIM_SYNC_DATA aimSync;
-    BYTE byteId = 0;
-    WORD wPlayerID = 0;
+    uint8 byteId = 0;
+    uint16 wPlayerID = 0;
     bs.Read(byteId);
     bs.Read(wPlayerID);
     bs.Read((char*)&aimSync, sizeof(aimSync));
@@ -687,8 +687,8 @@ void CNetGame::Packet_BulletSync(Packet* p)
         return;
     RakNet::BitStream bs(p->data, p->length, false);
     BULLET_SYNC_DATA btSync;
-    BYTE byteId = 0;
-    WORD wPlayerID = 0;
+    uint8 byteId = 0;
+    uint16 wPlayerID = 0;
     bs.Read(byteId);
     bs.Read(wPlayerID);
     bs.Read((char*)&btSync, sizeof(btSync));
@@ -706,8 +706,8 @@ void CNetGame::Packet_UnoccupiedSync(Packet* p)
     RakNet::BitStream bs(p->data, p->length, false);
     UNOCCUPIED_SYNC_DATA unocSync;
     memset(&unocSync, 0, sizeof(unocSync));
-    BYTE byteId = 0;
-    WORD wPlayerID = 0;
+    uint8 byteId = 0;
+    uint16 wPlayerID = 0;
     bs.Read(byteId);
     bs.Read(wPlayerID);
     bs.Read((char*)&unocSync, sizeof(unocSync));
@@ -722,8 +722,8 @@ void CNetGame::Packet_TrailerSync(Packet* p)
         return;
     RakNet::BitStream bs(p->data, p->length, false);
     TRAILER_SYNC_DATA trSync;
-    BYTE byteId = 0;
-    WORD wPlayerID = 0;
+    uint8 byteId = 0;
+    uint16 wPlayerID = 0;
     bs.Read(byteId);
     bs.Read(wPlayerID);
     bs.Read((char*)&trSync, sizeof(trSync));
@@ -737,13 +737,13 @@ void CNetGame::Packet_MarkersSync(Packet* p)
     if (m_iGameState != GAMESTATE_CONNECTED)
         return;
     RakNet::BitStream bs(p->data, p->length, false);
-    BYTE byteId = 0;
-    DWORD dwCount = 0;
+    uint8 byteId = 0;
+    uint32 dwCount = 0;
     bs.Read(byteId);
     bs.Read(dwCount);
-    for (DWORD i = 0; i < dwCount; i++)
+    for (uint32 i = 0; i < dwCount; i++)
     {
-        WORD wPlayerID = 0;
+        uint16 wPlayerID = 0;
         bool bActive = false;
         short x = 0, y = 0, z = 0;
         bs.Read(wPlayerID);
@@ -799,7 +799,7 @@ void CNetGame::ShutdownForGameModeRestart()
 {
     for (int i = 0; i < MAX_PLAYERS; i++)
     {
-        CRemotePlayer* pRemote = m_pPlayerPool->GetAt((WORD)i);
+        CRemotePlayer* pRemote = m_pPlayerPool->GetAt((uint16)i);
         if (pRemote)
         {
             pRemote->SetTeam(255);
@@ -904,10 +904,10 @@ void CNetGame::ResetActorPool()
 void CNetGame::ResetMapIcons()
 {
     for (int i = 0; i < MAX_MAP_ICONS; i++)
-        DisableMapIcon((BYTE)i);
+        DisableMapIcon((uint8)i);
 }
 
-void CNetGame::DisableMapIcon(BYTE byteIndex)
+void CNetGame::DisableMapIcon(uint8 byteIndex)
 {
     if (byteIndex >= MAX_MAP_ICONS || !m_iMapIcons[byteIndex])
         return;
@@ -916,7 +916,7 @@ void CNetGame::DisableMapIcon(BYTE byteIndex)
 }
 
 // style 0..3 map to opcodes 04ce, 02a8, 0570, 02a7 (the *_SPRITE_BLIP_FOR_* commands)
-void CNetGame::SetMapIcon(BYTE byteIndex, float fX, float fY, float fZ, BYTE byteIcon, DWORD dwColor, int iStyle)
+void CNetGame::SetMapIcon(uint8 byteIndex, float fX, float fY, float fZ, uint8 byteIcon, uint32 dwColor, int iStyle)
 {
     if (byteIndex >= MAX_MAP_ICONS)
         return;
@@ -1060,8 +1060,8 @@ void NetSendRcon(const char* szCommand)
     char szServerCommand[256 * 4 + 1];
     PlatUtf8ToServer(szCommand, szServerCommand, sizeof(szServerCommand));
     RakNet::BitStream bs;
-    bs.Write((BYTE)ID_NET_RCON_COMMAND);
-    DWORD dwLen = (DWORD)strlen(szServerCommand);
+    bs.Write((uint8)ID_NET_RCON_COMMAND);
+    uint32 dwLen = (uint32)strlen(szServerCommand);
     bs.Write(dwLen);
     bs.Write(szServerCommand, dwLen);
     pNetGame->GetRakClient()->Send(&bs, HIGH_PRIORITY, RELIABLE, 0);
@@ -1233,14 +1233,14 @@ void NetGetStatisticsString(char* buffer, int size)
 
 // gui callbacks, each sends its rpc
 
-static void GuiDialogResponse(WORD wDialogID, BYTE byteButton, WORD wListItem, const char* szInput)
+static void GuiDialogResponse(uint16 wDialogID, uint8 byteButton, uint16 wListItem, const char* szInput)
 {
     if (!pNetGame || !pNetGame->GetRakClient())
         return;
     // the input goes out in the server's charset
     char szServerInput[256];
     PlatUtf8ToServer(szInput ? szInput : "", szServerInput, sizeof(szServerInput));
-    BYTE byteLen = (BYTE)min(strlen(szServerInput), 255u);
+    uint8 byteLen = (uint8)min(strlen(szServerInput), 255u);
     RakNet::BitStream bs;
     bs.Write(wDialogID);
     bs.Write(byteButton);
@@ -1250,7 +1250,7 @@ static void GuiDialogResponse(WORD wDialogID, BYTE byteButton, WORD wListItem, c
     pNetGame->GetRakClient()->RPC(&RPC_DialogResponse, &bs, HIGH_PRIORITY, RELIABLE_ORDERED, 0, false);
 }
 
-static void GuiClickPlayer(WORD wPlayerID, BYTE byteSource)
+static void GuiClickPlayer(uint16 wPlayerID, uint8 byteSource)
 {
     if (!pNetGame || !pNetGame->GetRakClient())
         return;
@@ -1266,7 +1266,7 @@ static void GuiScoreBoardUpdate()
         pNetGame->UpdatePlayerScoresAndPings();
 }
 
-static void GuiClickTextDraw(WORD wTextDrawID)
+static void GuiClickTextDraw(uint16 wTextDrawID)
 {
     if (!pNetGame || !pNetGame->GetRakClient())
         return;

@@ -37,17 +37,17 @@ public:
         char prefix[24 * PLAT_UTF8_MAX_CHAR + 2];
         char text[MAX_MESSAGE_LENGTH * PLAT_UTF8_MAX_CHAR + 1];
         int type;
-        DWORD textColor, prefixColor;
+        uint32 textColor, prefixColor;
     };
 
     unsigned int m_nPageSize;
     int m_nMode;
     bool m_bTimestamps;
-    BOOL m_bDoesLogExist;
+    bool m_bDoesLogExist;
     char m_szLogPath[MAX_PATH];
     CDXUTDialog* m_pGameUi;
     CDXUTScrollBar* m_pScrollbar;
-    DWORD m_textColor, m_infoColor, m_debugColor;
+    uint32 m_textColor, m_infoColor, m_debugColor;
     long m_nWindowBottom;
     ChatEntry m_entry[MAX_MESSAGES];
     CFonts* m_pFontRenderer;
@@ -62,11 +62,11 @@ public:
     }
     void SwitchMode();
     void RecalcFontSize();
-    void SetTimestamps(BYTE enabled)
+    void SetTimestamps(uint8 enabled)
     {
         m_bTimestamps = enabled != 0;
     }
-    BYTE GetTimestamps()
+    uint8 GetTimestamps()
     {
         return m_bTimestamps;
     }
@@ -82,20 +82,20 @@ public:
     void FilterOutInvalidChars(char* text);
     void PushBack();
     void Log(int type, const char* text, const char* prefix);
-    void AddEntry(int type, const char* text, const char* prefix, DWORD color, DWORD prefixColor);
+    void AddEntry(int type, const char* text, const char* prefix, uint32 color, uint32 prefixColor);
 
     // samp api used by the netcode
-    void AddChatMessage(const char* prefix, DWORD prefixColor, const char* text);
+    void AddChatMessage(const char* prefix, uint32 prefixColor, const char* text);
     // color is rgba as sent by the server
-    void AddClientMessage(DWORD color, const char* text);
-    void AddMessage(DWORD color, const char* text)
+    void AddClientMessage(uint32 color, const char* text);
+    void AddMessage(uint32 color, const char* text)
     {
         AddClientMessage(color, text);
     }
     void AddInfoMessage(const char* format, ...);
     void AddDebugMessage(const char* format, ...);
 
-    void RenderEntry(const char* text, RECT rect, DWORD color);
+    void RenderEntry(const char* text, RECT rect, uint32 color);
     void Render();
     void Draw();
 };

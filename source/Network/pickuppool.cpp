@@ -58,7 +58,7 @@ void CPickupPool::Destroy(int iPickup)
     m_iPickupCount--;
 }
 
-void CPickupPool::DestroyDropped(WORD wFromPlayer)
+void CPickupPool::DestroyDropped(uint16 wFromPlayer)
 {
     for (int i = 0; i < MAX_PICKUPS; i++)
         if (m_dwHnd[i] && m_droppedWeapon[i].bDroppedWeapon && m_droppedWeapon[i].fromPlayer == wFromPlayer)

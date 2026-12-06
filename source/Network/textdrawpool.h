@@ -66,20 +66,20 @@ struct TextDrawTransmit;
 class CTextDrawPool
 {
 public:
-    DWORD active[MAX_TEXT_DRAWS_TOTAL];
+    uint32 active[MAX_TEXT_DRAWS_TOTAL];
     CTextDraw* draws[MAX_TEXT_DRAWS_TOTAL];
 
     CTextDrawPool();
     ~CTextDrawPool();
 
-    void Delete(WORD id);
-    CTextDraw* Create(WORD id, const TextDrawTransmit* info, const char* text);
+    void Delete(uint16 id);
+    CTextDraw* Create(uint16 id, const TextDrawTransmit* info, const char* text);
     void Draw();
     void PrepareModelPreviews();
     void OnLostDevice();
 
     // ScrTextDrawSetString's active and draws checks
-    CTextDraw* GetAt(WORD id)
+    CTextDraw* GetAt(uint16 id)
     {
         return id < MAX_TEXT_DRAWS_TOTAL && active[id] ? draws[id] : nullptr;
     }

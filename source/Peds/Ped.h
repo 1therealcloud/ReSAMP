@@ -33,8 +33,6 @@ struct AnimBlendFrameData;
 class CVehicle;
 class CControllerState;
 struct ShotData;
-typedef unsigned long DWORD;
-typedef unsigned short WORD;
 struct RpClump;
 
 enum ePedState
@@ -703,14 +701,14 @@ public:
     // as COMMAND_GIVE_MELEE_ATTACK_TO_CHAR ped style 6
     void SetFightingStyle(int iStyle);
     // weapon skill stats 0..10 (pistol .. sniper), as SetPlayerSkillLevel
-    void SetWeaponSkillLevel(int iSkill, WORD wValue);
+    void SetWeaponSkillLevel(int iSkill, uint16 wValue);
     // drops everything above, for respawn / ped destruction
     void ResetSpecialState();
 
     // sa-mp's packed animations (Animation/PedAnims.cpp)
     // low word anim id, bits 16-23 blend delta, bits 24-31 loop/lockx/locky/freeze/time direction
-    DWORD GetPackedAnimation();
-    void ApplyPackedAnimation(DWORD dwPacked);
+    uint32 GetPackedAnimation();
+    void ApplyPackedAnimation(uint32 dwPacked);
     // as sa-mp's CPed::ApplyAnimation (COMMAND_TASK_PLAY_ANIM), loads the anim block synchronously
     void ApplyAnimation(const char* szLibrary, const char* szName, float fDelta, bool bLoop, bool bLockX, bool bLockY, bool bFreeze, int iTime);
 

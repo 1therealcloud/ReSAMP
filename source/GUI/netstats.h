@@ -5,7 +5,7 @@
 class CNetStats
 {
 public:
-    BOOL m_bVisible;
+    bool m_bVisible;
 
     CNetStats();
     void Draw();
@@ -15,7 +15,7 @@ public:
 class CSvrNetStats
 {
 public:
-    BOOL m_bVisible;
+    bool m_bVisible;
     char m_szText[4096];
 
     CSvrNetStats();

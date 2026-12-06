@@ -78,7 +78,7 @@ void CDownloadWindow::GetRect(RECT* out)
     out->bottom = m_nY + m_nHeight;
 }
 
-void CDownloadWindow::Show(DWORD mode)
+void CDownloadWindow::Show(uint32 mode)
 {
     if (!m_pDialog)
         return;
@@ -123,7 +123,7 @@ void CDownloadWindow::Draw()
     }
 }
 
-int CDownloadWindow::FindRecord(DWORD id)
+int CDownloadWindow::FindRecord(uint32 id)
 {
     for (size_t i = 0; i < m_records.size(); i++)
         if (m_records[i].id == id)

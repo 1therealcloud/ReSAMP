@@ -65,7 +65,7 @@ void CPlayerTags::DrawHealthBar(const CVector* position, float health, float arm
     }
 }
 
-void CPlayerTags::DrawLabel(const CVector* position, const char* text, DWORD color, float distance, BYTE drawStatus, int status)
+void CPlayerTags::DrawLabel(const CVector* position, const char* text, uint32 color, float distance, uint8 drawStatus, int status)
 {
     float x, y;
     if (!ProjectTag(position, distance, &x, &y))
@@ -109,7 +109,7 @@ static void ForEachTaggedPlayer(F draw)
     float drawDistance = pNetGame->GetSettings()->fNameTagDrawDistance;
     for (int id = 0; id <= players->GetLastPlayerId() && id < MAX_PLAYERS; id++)
     {
-        CRemotePlayer* remote = players->GetSlotState((WORD)id) ? players->GetAt((WORD)id) : nullptr;
+        CRemotePlayer* remote = players->GetSlotState((uint16)id) ? players->GetAt((uint16)id) : nullptr;
         if (!remote)
             continue;
         CPed* ped = (CPed*)remote->GetPlayerPed();
@@ -142,7 +142,7 @@ void ClientDrawLabels()
     ForEachTaggedPlayer([](int id, CPlayerPool* players, CRemotePlayer* remote, const CVector& position, float distance) {
         // a utf-8 name of up to 24 characters and the id
         char name[24 * 4 + 16];
-        sprintf_s(name, "%s (%d)", players->GetPlayerName((WORD)id), id);
+        sprintf_s(name, "%s (%d)", players->GetPlayerName((uint16)id), id);
         pPlayerTags->DrawLabel(&position, name, remote->GetPlayerColorAsARGB(), distance, pNetGame->ShowNameTagStatus(), remote->IsPaused() ? 2 : 0);
     });
     pPlayerTags->EndLabel();

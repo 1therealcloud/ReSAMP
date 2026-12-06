@@ -6,10 +6,10 @@
 
 struct ChatBubbleEntry
 {
-    BOOL active;
+    bool active;
     // utf-8, 144 characters and the line breaks
     char text[640];
-    DWORD created, lifespan, color;
+    uint32 created, lifespan, color;
     float drawDistance;
     int rows;
 };
@@ -21,7 +21,7 @@ public:
 
     CChatBubble();
     // color is rgba as sent by RPC_ChatBubble
-    void Add(WORD player, const char* text, DWORD color, float drawDistance, int lifespan);
+    void Add(uint16 player, const char* text, uint32 color, float drawDistance, int lifespan);
     void Draw();
 };
 

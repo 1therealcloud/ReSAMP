@@ -6,24 +6,24 @@ class CDXUTDialog;
 class CDXUTListBoxDL;
 
 // RPC_ClickPlayer and the periodic RPC_UpdateScoresPingsIPs request, set by the netcode
-typedef void (*ScoreBoardClickProc)(WORD playerId, BYTE source);
+typedef void (*ScoreBoardClickProc)(uint16 playerId, uint8 source);
 typedef void (*ScoreBoardUpdateProc)();
 
 struct ScoreboardRow
 {
-    DWORD color;
+    uint32 color;
     // utf-8, 28 characters
     char name[28 * 4 + 1];
-    DWORD id;
+    uint32 id;
     int score;
-    DWORD ping;
+    uint32 ping;
 };
 
 // samp's CScoreboard: a list box on the shared scoreboard dialog, header text drawn on top
 class CScoreBoard
 {
 public:
-    BOOL m_bToggle;
+    bool m_bToggle;
     int m_nPlayerCount;
     float m_fX, m_fY, m_fScale, m_fWidth, m_fHeight, m_fHeaderHeight;
     float m_fIdWidthRatio, m_fScoreWidthRatio, m_fNameWidthRatio;
@@ -37,7 +37,7 @@ public:
     ~CScoreBoard();
 
     void ResetDialogControls(CDXUTDialog* dialog);
-    void Show(BOOL show);
+    void Show(bool show);
     void Enable();
     void Close(bool restoreCursor);
     void Recalc();
@@ -45,7 +45,7 @@ public:
     void UpdateList();
     void SendNotification();
     // the scoreboard's part of samp's wndproc while it is up, true when consumed
-    BOOL MsgProc(UINT message, WPARAM wparam, LPARAM lparam);
+    bool MsgProc(UINT message, WPARAM wparam, LPARAM lparam);
     void Draw();
 };
 

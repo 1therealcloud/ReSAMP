@@ -323,7 +323,7 @@ int32 CUserTracksStuff::writeSaUtraxDat(char* pPath, std::vector<tUserTrackInfo*
                 if (!pTarget)
                     continue;
 
-                DWORD attributes = GetFileAttributesA(pTarget);
+                uint32 attributes = GetFileAttributesA(pTarget);
 
                 if (attributes != INVALID_FILE_ATTRIBUTES)
                 {

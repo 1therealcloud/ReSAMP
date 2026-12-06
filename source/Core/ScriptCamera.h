@@ -10,5 +10,5 @@ void ScriptCameraRestore();
 void ScriptCameraRestoreFull();
 void ScriptCameraMoveVector(const CVector& vecFrom, const CVector& vecTo, int iTime, int iMode);
 void ScriptCameraTrackVector(const CVector& vecFrom, const CVector& vecTo, int iTime, int iMode);
-void ScriptCameraAttachToObject(WORD wObjectID);
+void ScriptCameraAttachToObject(uint16 wObjectID);
 void ProcessScriptCamera();

@@ -43,7 +43,7 @@ CNetVehiclePool::CNetVehiclePool()
 
 CNetVehiclePool::~CNetVehiclePool()
 {
-    for (WORD i = 0; i < MAX_VEHICLES; i++)
+    for (uint16 i = 0; i < MAX_VEHICLES; i++)
         if (m_bVehicleSlotState[i])
             Delete(i);
 }
@@ -57,7 +57,7 @@ static float DistToLocalPed(CVehicle* pVehicle)
     return sqrtf(d.x * d.x + d.y * d.y + d.z * d.z);
 }
 
-void CNetVehiclePool::SetTires(WORD VehicleID, BYTE byteTires)
+void CNetVehiclePool::SetTires(uint16 VehicleID, uint8 byteTires)
 {
     NetVehicle* nv = GetNetVehicle(VehicleID);
     if (nv && nv->pVehicle)
@@ -66,7 +66,7 @@ void CNetVehiclePool::SetTires(WORD VehicleID, BYTE byteTires)
 
 bool CNetVehiclePool::Create(NEW_VEHICLE* pNew)
 {
-    WORD id = pNew->VehicleId;
+    uint16 id = pNew->VehicleId;
     int iModel = pNew->iVehicleType;
     CVehicle* pVehicle = nullptr;
 
@@ -133,7 +133,7 @@ bool CNetVehiclePool::Create(NEW_VEHICLE* pNew)
 
 bool CNetVehiclePool::New(NEW_VEHICLE* pNewVehicle)
 {
-    WORD id = pNewVehicle->VehicleId;
+    uint16 id = pNewVehicle->VehicleId;
     if (id >= MAX_VEHICLES)
         return false;
 
@@ -154,7 +154,7 @@ bool CNetVehiclePool::New(NEW_VEHICLE* pNewVehicle)
     return Create(pNewVehicle);
 }
 
-bool CNetVehiclePool::Delete(WORD VehicleID)
+bool CNetVehiclePool::Delete(uint16 VehicleID)
 {
     if (VehicleID >= MAX_VEHICLES || !m_bVehicleSlotState[VehicleID])
         return false;
@@ -195,20 +195,20 @@ void CNetVehiclePool::UpdateLastVehicleId()
     }
 }
 
-WORD CNetVehiclePool::FindIDFromGtaPtr(CEntity* pGtaVehicle)
+uint16 CNetVehiclePool::FindIDFromGtaPtr(CEntity* pGtaVehicle)
 {
     if (!pGtaVehicle)
         return 0xFFFF;
     for (int i = 0; i <= m_iLastVehicleId; i++)
         if (m_bVehicleSlotState[i] && (CEntity*)m_Vehicles[i].pVehicle == pGtaVehicle)
-            return (WORD)i;
+            return (uint16)i;
     return 0xFFFF;
 }
 
-WORD CNetVehiclePool::FindNearestToLocalPlayerPed()
+uint16 CNetVehiclePool::FindNearestToLocalPlayerPed()
 {
     float fNearest = 10000.0f;
-    WORD wNearest = 0xFFFF;
+    uint16 wNearest = 0xFFFF;
     for (int i = 0; i <= m_iLastVehicleId; i++)
     {
         if (!m_bVehicleSlotState[i] || !m_Vehicles[i].pVehicle || !m_bIsActive[i])
@@ -217,13 +217,13 @@ WORD CNetVehiclePool::FindNearestToLocalPlayerPed()
         if (d < fNearest)
         {
             fNearest = d;
-            wNearest = (WORD)i;
+            wNearest = (uint16)i;
         }
     }
     return wNearest;
 }
 
-void CNetVehiclePool::SendDestroyNotification(WORD VehicleID)
+void CNetVehiclePool::SendDestroyNotification(uint16 VehicleID)
 {
     CLocalPlayer* pLocal = pNetGame ? pNetGame->GetPlayerPool()->GetLocalPlayer() : nullptr;
     if (!pLocal || pLocal->m_wLastVehicleID != VehicleID)
@@ -234,7 +234,7 @@ void CNetVehiclePool::SendDestroyNotification(WORD VehicleID)
     pLocal->m_wLastVehicleID = 0xFFFF;
 }
 
-void CNetVehiclePool::AssignSpecialParams(WORD VehicleID, BYTE byteObjective, BYTE byteDoorsLocked)
+void CNetVehiclePool::AssignSpecialParams(uint16 VehicleID, uint8 byteObjective, uint8 byteDoorsLocked)
 {
     NetVehicle* nv = GetNetVehicle(VehicleID);
     if (!nv || !nv->pVehicle)
@@ -244,7 +244,7 @@ void CNetVehiclePool::AssignSpecialParams(WORD VehicleID, BYTE byteObjective, BY
     nv->pVehicle->SetDoorsLocked(byteDoorsLocked != 0);
 }
 
-void CNetVehiclePool::LinkToInterior(WORD VehicleID, int iInterior)
+void CNetVehiclePool::LinkToInterior(uint16 VehicleID, int iInterior)
 {
     NetVehicle* nv = GetNetVehicle(VehicleID);
     if (!nv || !nv->pVehicle)
@@ -253,7 +253,7 @@ void CNetVehiclePool::LinkToInterior(WORD VehicleID, int iInterior)
     nv->pVehicle->SetAreaCode((uint8)iInterior);
 }
 
-void CNetVehiclePool::SetNumberPlate(WORD VehicleID, const char* szPlate)
+void CNetVehiclePool::SetNumberPlate(uint16 VehicleID, const char* szPlate)
 {
     NetVehicle* nv = GetNetVehicle(VehicleID);
     if (!nv)
@@ -266,10 +266,10 @@ void CNetVehiclePool::SetNumberPlate(WORD VehicleID, const char* szPlate)
     pVehicle->SetNumberPlateText(nv->szNumberPlate);
 }
 
-void CNetVehiclePool::SetParamsEx(WORD VehicleID, const BYTE params[16])
+void CNetVehiclePool::SetParamsEx(uint16 VehicleID, const uint8 params[16])
 {
-    BYTE engine = params[0], lights = params[1], alarm = params[2], doors = params[3];
-    BYTE bonnet = params[4], boot = params[5], objective = params[6];
+    uint8 engine = params[0], lights = params[1], alarm = params[2], doors = params[3];
+    uint8 bonnet = params[4], boot = params[5], objective = params[6];
     NetVehicle* nv = GetNetVehicle(VehicleID);
     if (!nv || !nv->pVehicle)
         return;
@@ -287,7 +287,7 @@ void CNetVehiclePool::SetParamsEx(WORD VehicleID, const BYTE params[16])
     pVehicle->SetDoorParams(params);
 }
 
-void CNetVehiclePool::UpdateDamage(WORD VehicleID, DWORD dwPanels, DWORD dwDoors, BYTE byteLights, BYTE byteTires)
+void CNetVehiclePool::UpdateDamage(uint16 VehicleID, uint32 dwPanels, uint32 dwDoors, uint8 byteLights, uint8 byteTires)
 {
     NetVehicle* nv = GetNetVehicle(VehicleID);
     if (!nv || !nv->pVehicle)
@@ -295,7 +295,7 @@ void CNetVehiclePool::UpdateDamage(WORD VehicleID, DWORD dwPanels, DWORD dwDoors
     nv->pVehicle->ApplyDamageStatus(dwPanels, dwDoors, byteLights, byteTires);
 }
 
-void CNetVehiclePool::ProcessMarkers(WORD VehicleID)
+void CNetVehiclePool::ProcessMarkers(uint16 VehicleID)
 {
     NetVehicle* nv = &m_Vehicles[VehicleID];
     CVehicle* pVehicle = nv->pVehicle;
@@ -345,7 +345,7 @@ void CNetVehiclePool::Process()
     CPlayerPed* pLocalPed = GetLocalPed();
     CLocalPlayer* pLocal = pNetGame ? pNetGame->GetPlayerPool()->GetLocalPlayer() : nullptr;
     bool bManual = pNetGame && pNetGame->GetSettings()->bManualVehicleEngineAndLight;
-    DWORD dwNow = PlatGetTickCount();
+    uint32 dwNow = PlatGetTickCount();
     int iUnoccupiedSent = 0;
 
     for (int i = 0; i <= m_iLastVehicleId; i++)
@@ -358,7 +358,7 @@ void CNetVehiclePool::Process()
         if (m_bIsWasted[i])
         {
             if (dwNow - nv->dwWastedTick > VEHICLE_RESPAWN_DELAY)
-                Delete((WORD)i);
+                Delete((uint16)i);
             continue;
         }
         if (!m_bIsActive[i] || !pVehicle)
@@ -376,7 +376,7 @@ void CNetVehiclePool::Process()
 
         if (pVehicle->m_nHealth <= 0.0f)
         {
-            SendDestroyNotification((WORD)i);
+            SendDestroyNotification((uint16)i);
             m_bIsWasted[i] = true;
             nv->dwWastedTick = dwNow;
             continue;
@@ -384,7 +384,7 @@ void CNetVehiclePool::Process()
 
         if (pVehicle->GetVehicleType() != VEHICLE_TYPE_BOAT && pVehicle->m_nPhysicalFlags.bIsInWater && DistToLocalPed(pVehicle) < VEHICLE_MARKER_RANGE)
         {
-            SendDestroyNotification((WORD)i);
+            SendDestroyNotification((uint16)i);
         }
 
         if (pVehicle->pDriver)
@@ -396,7 +396,7 @@ void CNetVehiclePool::Process()
         // unoccupied sync, at most 3 vehicles a frame, each every 100ms
         bool bTowedTrailer = IsTrailerVehicleModel(pVehicle->GetModelIndex()) && pVehicle->m_pTowingVehicle;
         if (pLocal && !pVehicle->pDriver && !bTowedTrailer && iUnoccupiedSent < 3 && dwNow - nv->dwLastUnoccupiedSync > UNOCCUPIED_SYNC_RATE &&
-            pLocal->ProcessUnoccupiedSync((WORD)i, pVehicle))
+            pLocal->ProcessUnoccupiedSync((uint16)i, pVehicle))
         {
             nv->dwLastUnoccupiedSync = PlatGetTickCount();
             iUnoccupiedSent++;
@@ -435,7 +435,7 @@ void CNetVehiclePool::Process()
             nv->bColorChanged = false;
         }
 
-        ProcessMarkers((WORD)i);
+        ProcessMarkers((uint16)i);
     }
 }
 
@@ -444,7 +444,7 @@ bool NetHook_VehicleHasSiren(const CVehicle* pVehicle)
 {
     if (!pNetGame || !pNetGame->GetVehiclePool())
         return false;
-    WORD wID = pNetGame->GetVehiclePool()->FindIDFromGtaPtr((CEntity*)pVehicle);
+    uint16 wID = pNetGame->GetVehiclePool()->FindIDFromGtaPtr((CEntity*)pVehicle);
     if (wID == INVALID_VEHICLE_ID)
         return false;
     NetVehicle* pNet = pNetGame->GetVehiclePool()->GetNetVehicle(wID);
@@ -471,7 +471,7 @@ bool NetHook_BlockBreakTowLink(CVehicle* pTowed)
     if (!pNetGame || !pNetGame->GetVehiclePool() || s_bDetachingTowed || !(pTowed->m_nHealth > 0.0f))
         return false;
     CNetVehiclePool* pPool = pNetGame->GetVehiclePool();
-    WORD wID = pPool->FindIDFromGtaPtr((CEntity*)pTowed->m_pTowingVehicle);
+    uint16 wID = pPool->FindIDFromGtaPtr((CEntity*)pTowed->m_pTowingVehicle);
     if (wID == INVALID_VEHICLE_ID)
         return false;
     CVehicle* pTractor = pPool->GetAt(wID);
@@ -513,8 +513,8 @@ bool NetHook_BlockVehicleDamage(CVehicle* pVehicle, CEntity* pInflictor)
         pAttacker = ((CVehicle*)pInflictor)->pDriver;
     if (!pAttacker)
         return false;
-    WORD wAttacker = pPlayerPool->FindRemotePlayerIDFromPed(pAttacker);
+    uint16 wAttacker = pPlayerPool->FindRemotePlayerIDFromPed(pAttacker);
     CRemotePlayer* pRemote = wAttacker != INVALID_PLAYER_ID ? pPlayerPool->GetAt(wAttacker) : nullptr;
-    BYTE byteTeam = pPlayerPool->GetLocalPlayer()->GetTeam();
+    uint8 byteTeam = pPlayerPool->GetLocalPlayer()->GetTeam();
     return pRemote && byteTeam != 0xFF && pRemote->GetTeam() == byteTeam;
 }

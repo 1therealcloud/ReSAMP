@@ -180,7 +180,7 @@ void CChatWindow::Log(int type, const char* text, const char* prefix)
     fclose(file);
 }
 
-void CChatWindow::AddEntry(int type, const char* text, const char* prefix, DWORD color, DWORD prefixColor)
+void CChatWindow::AddEntry(int type, const char* text, const char* prefix, uint32 color, uint32 prefixColor)
 {
     // samp pushes before the prefix check, a long prefix leaves an empty line
     PushBack();
@@ -225,7 +225,7 @@ void CChatWindow::AddEntry(int type, const char* text, const char* prefix, DWORD
         strncpy_s(entry->text, text, _TRUNCATE);
 }
 
-void CChatWindow::AddChatMessage(const char* prefix, DWORD prefixColor, const char* text)
+void CChatWindow::AddChatMessage(const char* prefix, uint32 prefixColor, const char* text)
 {
     char buffer[MAX_MESSAGE_LENGTH * PLAT_UTF8_MAX_CHAR + 1];
     PlatUtf8Copy(buffer, sizeof(buffer), text, MAX_MESSAGE_LENGTH);
@@ -233,7 +233,7 @@ void CChatWindow::AddChatMessage(const char* prefix, DWORD prefixColor, const ch
     AddEntry(ENTRY_TYPE_CHAT, buffer, prefix, m_textColor, prefixColor);
 }
 
-void CChatWindow::AddClientMessage(DWORD color, const char* text)
+void CChatWindow::AddClientMessage(uint32 color, const char* text)
 {
     if (PlatUtf8Length(text) > MAX_MESSAGE_LENGTH)
         return;
@@ -266,11 +266,11 @@ void CChatWindow::AddDebugMessage(const char* format, ...)
     AddEntry(ENTRY_TYPE_DEBUG, text, nullptr, m_debugColor, 0);
 }
 
-void CChatWindow::RenderEntry(const char* text, RECT rect, DWORD color)
+void CChatWindow::RenderEntry(const char* text, RECT rect, uint32 color)
 {
     CGuiFont* shadow = m_pFontRenderer->m_pShadow;
     CGuiFont* font = m_pFontRenderer->m_pFont;
-    const DWORD format = DT_NOCLIP | DT_SINGLELINE;
+    const uint32 format = DT_NOCLIP | DT_SINGLELINE;
     if (m_nMode == CHAT_WINDOW_MODE_FULL)
     {
         char plain[sizeof(ChatEntry::text)] = {0};

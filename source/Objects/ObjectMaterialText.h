@@ -19,8 +19,8 @@ public:
     ~CObjectMaterialText();
 
     // colors are argb; materialSize is samp's OBJECT_MATERIAL_SIZE_* (10..140)
-    RwTexture* Create(const char* text, const char* fontFace, BYTE fontSize, BYTE materialSize, DWORD fontColor, DWORD backgroundColor, BYTE bold, BYTE align);
-    static void GetMaterialSize(BYTE materialSize, int* width, int* height);
+    RwTexture* Create(const char* text, const char* fontFace, uint8 fontSize, uint8 materialSize, uint32 fontColor, uint32 backgroundColor, uint8 bold, uint8 align);
+    static void GetMaterialSize(uint8 materialSize, int* width, int* height);
 };
 
 extern CObjectMaterialText* pObjectMaterialText;

@@ -53,19 +53,19 @@ public:
     void SendInCarFullSyncData();
     void SendPassengerFullSyncData();
     void SendAimSyncData();
-    void SendTrailerData(WORD wTrailerID);
-    void SendUnoccupiedData(WORD wVehicleID, BYTE byteSeat);
+    void SendTrailerData(uint16 wTrailerID);
+    void SendUnoccupiedData(uint16 wVehicleID, uint8 byteSeat);
     void SendSpectatorData();
     void SendStatsUpdate();
     void SendWastedNotification();
     void SendBulletSyncData(BULLET_SYNC_DATA* pData);
-    void SendTakeDamage(WORD wPlayerID, float fDamage, int iWeapon, int iBodyPart);
-    void SendGiveDamage(WORD wPlayerID, float fDamage, int iWeapon, int iBodyPart);
-    void SendGiveActorDamage(WORD wActorID, float fDamage, int iWeapon, int iBodyPart);
-    void SendEnterVehicleNotification(WORD wVehicleID, bool bPassenger);
-    void SendExitVehicleNotification(WORD wVehicleID);
-    void SendInteriorChange(BYTE byteInterior);
-    void SendVehicleDamage(WORD wVehicleID);
+    void SendTakeDamage(uint16 wPlayerID, float fDamage, int iWeapon, int iBodyPart);
+    void SendGiveDamage(uint16 wPlayerID, float fDamage, int iWeapon, int iBodyPart);
+    void SendGiveActorDamage(uint16 wActorID, float fDamage, int iWeapon, int iBodyPart);
+    void SendEnterVehicleNotification(uint16 wVehicleID, bool bPassenger);
+    void SendExitVehicleNotification(uint16 wVehicleID);
+    void SendInteriorChange(uint8 byteInterior);
+    void SendVehicleDamage(uint16 wVehicleID);
     void UpdateWeapons();
     void UpdateCameraTarget();
 
@@ -100,8 +100,8 @@ public:
 
     // spectating
     void ToggleSpectating(bool bToggle);
-    void SpectatePlayer(WORD wPlayerID);
-    void SpectateVehicle(WORD wVehicleID);
+    void SpectatePlayer(uint16 wPlayerID);
+    void SpectateVehicle(uint16 wVehicleID);
     bool IsSpectating()
     {
         return m_bIsSpectating;
@@ -109,22 +109,22 @@ public:
     void ProcessSpectating();
 
     // misc state used by rpcs and gui
-    void SetPlayerColor(DWORD dwColor);
-    DWORD GetPlayerColorAsRGBA();
-    DWORD GetPlayerColorAsARGB();
-    void SetTeam(BYTE byteTeam)
+    void SetPlayerColor(uint32 dwColor);
+    uint32 GetPlayerColorAsRGBA();
+    uint32 GetPlayerColorAsARGB();
+    void SetTeam(uint8 byteTeam)
     {
         m_byteTeam = byteTeam;
     }
-    BYTE GetTeam()
+    uint8 GetTeam()
     {
         return m_byteTeam;
     }
-    void ApplySpecialAction(BYTE byteSpecialAction);
-    BYTE GetSpecialAction();
+    void ApplySpecialAction(uint8 byteSpecialAction);
+    uint8 GetSpecialAction();
     void ProcessSpecialActions();
-    bool ProcessUnoccupiedSync(WORD wVehicleID, CVehicle* pVehicle);
-    DWORD m_dwAnimation = 0;
+    bool ProcessUnoccupiedSync(uint16 wVehicleID, CVehicle* pVehicle);
+    uint32 m_dwAnimation = 0;
     bool m_bAnimationSent = false;
     void ProcessSurfing();
     void ApplySurfingPhysics();
@@ -144,7 +144,7 @@ public:
     void SendBullet(CEntity* pEntity, const CVector& vecOrigin, const CVector& vecTarget, CVector vecOffset);
 
     // sa-mp's own key bitmask from the pad (KEY_* in the server includes)
-    static WORD GetKeys(WORD* pLR, WORD* pUD);
+    static uint16 GetKeys(uint16* pLR, uint16* pUD);
 
     PLAYER_SPAWN_INFO m_SpawnInfo;
     bool m_bHasSpawnInfo;
@@ -154,19 +154,19 @@ public:
     bool m_bClassSelectionActive;
     bool m_bWantsAnotherClass;
     int m_iSelectedClass;
-    DWORD m_dwLastSpawnSelectionTick;
-    DWORD m_dwInitialSelectionTick;
+    uint32 m_dwLastSpawnSelectionTick;
+    uint32 m_dwInitialSelectionTick;
     bool m_bIsSpectating;
-    BYTE m_byteSpectateMode;
-    BYTE m_byteSpectateType; // 0 none, 1 player, 2 vehicle
-    DWORD m_dwSpectateID;
+    uint8 m_byteSpectateMode;
+    uint8 m_byteSpectateType; // 0 none, 1 player, 2 vehicle
+    uint32 m_dwSpectateID;
     bool m_bSpectateProcessed;
-    WORD m_wLastVehicleID;
-    WORD m_wCurrentVehicleID;
+    uint16 m_wLastVehicleID;
+    uint16 m_wCurrentVehicleID;
     bool m_bInRCMode;
 
     // object, vehicle, player, actor id under the camera (0xffff none)
-    WORD GetCameraTarget(int iKind)
+    uint16 GetCameraTarget(int iKind)
     {
         return m_wCameraTarget[iKind];
     }
@@ -174,10 +174,10 @@ public:
 private:
     bool m_bIsActive;
     bool m_bIsWasted;
-    BYTE m_byteTeam;
-    WORD m_wAimedPlayer;
-    WORD m_wAimedActor;
-    BYTE m_byteLastInterior;
+    uint8 m_byteTeam;
+    uint16 m_wAimedPlayer;
+    uint16 m_wAimedActor;
+    uint8 m_byteLastInterior;
 
     ONFOOT_SYNC_DATA m_OnFootData;
     INCAR_SYNC_DATA m_InCarData;
@@ -185,54 +185,54 @@ private:
     TRAILER_SYNC_DATA m_TrailerData;
     AIM_SYNC_DATA m_AimData;
 
-    DWORD m_dwLastSendTick;
-    DWORD m_dwLastSendSpecTick;
-    DWORD m_dwLastAimSendTick;
-    DWORD m_dwLastStatsUpdateTick;
-    DWORD m_dwLastWeaponsUpdateTick;
-    DWORD m_dwLastHeadUpdate;
+    uint32 m_dwLastSendTick;
+    uint32 m_dwLastSendSpecTick;
+    uint32 m_dwLastAimSendTick;
+    uint32 m_dwLastStatsUpdateTick;
+    uint32 m_dwLastWeaponsUpdateTick;
+    uint32 m_dwLastHeadUpdate;
     // one tick for every HasDataChanged, as sa-mp
-    DWORD m_dwLastChangedDataTick;
-    DWORD m_dwLastUnoccupiedSyncTick;
+    uint32 m_dwLastChangedDataTick;
+    uint32 m_dwLastUnoccupiedSyncTick;
     int m_iLastStatsMoney;
     int m_iLastStatsAmmo;
-    BYTE m_byteLastWeapon[13];
-    DWORD m_dwLastAmmo[13];
-    BYTE m_byteCurrentWeapon;
+    uint8 m_byteLastWeapon[13];
+    uint32 m_dwLastAmmo[13];
+    uint8 m_byteCurrentWeapon;
     bool m_bPassengerDriveByMode;
 
     CEntity* m_pSurfingEntity;
-    WORD m_wSurfingID;
+    uint16 m_wSurfingID;
     CVector m_vecSurfOffset;
 
     // last damage state of the vehicle we drive, compared to send DamageVehicle
-    WORD m_wDamageVehicle;
-    DWORD m_dwLastPanelDamage;
-    DWORD m_dwLastDoorDamage;
-    BYTE m_byteLastLightDamage;
-    BYTE m_byteLastTireDamage;
+    uint16 m_wDamageVehicle;
+    uint32 m_dwLastPanelDamage;
+    uint32 m_dwLastDoorDamage;
+    uint8 m_byteLastLightDamage;
+    uint8 m_byteLastTireDamage;
 
     // added by the port
     bool HasDataChanged(const void* pNew, void* pOld, int iSize);
-    BYTE GetDeathInfo(WORD* pKiller);
+    uint8 GetDeathInfo(uint16* pKiller);
     void ProcessPassengerEntry();
     void ProcessVehicleWorldBounds(CVehicle* pVehicle);
     void ProcessOnFootWorldBounds();
-    BYTE GetPassengerSeat(CVehicle* pVehicle);
+    uint8 GetPassengerSeat(CVehicle* pVehicle);
 
-    BYTE m_byteSpecialAction;
-    DWORD m_dwPlayerColor;
+    uint8 m_byteSpecialAction;
+    uint32 m_dwPlayerColor;
     bool m_bFirstSpawn;
-    DWORD m_dwLastSurfTick;
-    BYTE m_byteSurfMode; // 1 vehicle, 2 object
+    uint32 m_dwLastSurfTick;
+    uint8 m_byteSurfMode; // 1 vehicle, 2 object
     bool m_bSurfLocked;
-    DWORD m_dwSurfContactState;
-    DWORD m_dwTrainCamTick;
-    DWORD m_dwLastCameraTargetTick;
-    WORD m_wCameraTarget[4];
-    DWORD m_dwZoneDisplayTick;
-    DWORD m_dwLastPassengerEntryTick;
-    BYTE m_byteLastSpecWeapon;
+    uint32 m_dwSurfContactState;
+    uint32 m_dwTrainCamTick;
+    uint32 m_dwLastCameraTargetTick;
+    uint16 m_wCameraTarget[4];
+    uint32 m_dwZoneDisplayTick;
+    uint32 m_dwLastPassengerEntryTick;
+    uint8 m_byteLastSpecWeapon;
 };
 
 // send rates in ms, changed by InitGame

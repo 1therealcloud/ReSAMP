@@ -10,20 +10,20 @@ class CGuiFont;
 class CObjectSelection
 {
 public:
-    BOOL m_bEnabled;
-    WORD m_wObjectId;
+    bool m_bEnabled;
+    uint16 m_wObjectId;
 
     CObjectSelection();
 
-    void Enable(BOOL enable);
-    BOOL IsActive()
+    void Enable(bool enable);
+    bool IsActive()
     {
         return m_bEnabled;
     }
-    WORD DefineObject();
+    uint16 DefineObject();
     void DrawLabels();
     void SendNotification();
-    BOOL MsgProc(UINT message, WPARAM wparam, LPARAM lparam);
+    bool MsgProc(UINT message, WPARAM wparam, LPARAM lparam);
     void Process();
 };
 
@@ -46,17 +46,17 @@ public:
     RECT m_rcButtons[7];
     int m_nButtonW, m_nButtonH;
     int m_nTarget, m_nMode;
-    BOOL m_bEditing, m_bControlsVisible;
-    WORD m_wObjectId;
+    bool m_bEditing, m_bControlsVisible;
+    uint16 m_wObjectId;
     int m_iAttachedSlot;
-    BOOL m_bPlayerObject;
+    bool m_bPlayerObject;
     float m_fRotation[3];
-    DWORD m_dwLastTick;
-    BOOL m_bShowScale;
-    BOOL m_bDragging;
+    uint32 m_dwLastTick;
+    bool m_bShowScale;
+    bool m_bDragging;
     // per axis, from the projected line: drag direction flipped, line closer to vertical
-    BOOL m_bReverse[3];
-    BOOL m_bVertical[3];
+    bool m_bReverse[3];
+    bool m_bVertical[3];
     // samp's drag anchor (screen, the cursor goes back to it after every step) and press point (client)
     POINT m_ptDragAnchor, m_ptDragStart;
     int m_nHovered;
@@ -65,24 +65,24 @@ public:
     CObjectEdit();
     ~CObjectEdit();
 
-    BOOL IsActive()
+    bool IsActive()
     {
         return m_bEditing;
     }
-    void EnterEditObject(WORD id, BOOL playerObject);
+    void EnterEditObject(uint16 id, bool playerObject);
     void EnterEditAttachedObject(int index);
-    void Disable(BOOL send);
+    void Disable(bool send);
     void SetEditMode(int mode);
     // axis lines through a matrix, also used by the selection highlight
-    BOOL RenderAxes(const CMatrix& matrix, float axisSize);
-    BOOL MsgProc(UINT message, WPARAM wparam, LPARAM lparam);
+    bool RenderAxes(const CMatrix& matrix, float axisSize);
+    bool MsgProc(UINT message, WPARAM wparam, LPARAM lparam);
     void Process();
 
 private:
     void CreateFonts();
     const char* GetRenderChar(int axis);
     void DrawButton(int control, float x, float y);
-    BOOL RenderControls(const CMatrix& matrix, float axisSize);
+    bool RenderControls(const CMatrix& matrix, float axisSize);
     void TryChangeProcessType();
     void ResetMousePos();
     void ProcessMouseMove();

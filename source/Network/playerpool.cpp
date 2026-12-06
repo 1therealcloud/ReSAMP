@@ -7,7 +7,7 @@
 #include "remoteplayer.h"
 
 // sa-mp's 1000 entry default table is these 100 colours ten times over
-static const DWORD s_dwDefaultPlayerColors[100] = {
+static const uint32 s_dwDefaultPlayerColors[100] = {
     0xff8c13ff, 0xc715ffff, 0x20b2aaff, 0xdc143cff, 0x6495edff, 0xf0e68cff, 0x778899ff, 0xff1493ff, 0xf4a460ff, 0xee82eeff, 0xffd720ff, 0x8b4513ff, 0x4949a0ff,
     0x148b8bff, 0x14ff7fff, 0x556b2fff, 0x0fd9faff, 0x10dc29ff, 0x534081ff, 0x0495cdff, 0xef6ce8ff, 0xbd34daff, 0x247c1bff, 0x0c8e5dff, 0x635b03ff, 0xcb7ed3ff,
     0x65adebff, 0x5c1accff, 0xf2f853ff, 0x11f891ff, 0x7b39aaff, 0x53eb10ff, 0x54137dff, 0x275222ff, 0xf09f5bff, 0x3d0a4fff, 0x22f767ff, 0xd63034ff, 0x9a6980ff,
@@ -19,7 +19,7 @@ static const DWORD s_dwDefaultPlayerColors[100] = {
 };
 
 // sa-mp's table only covers ids below 1000
-static DWORD s_dwPlayerColors[1000];
+static uint32 s_dwPlayerColors[1000];
 
 void NetResetPlayerColors()
 {
@@ -27,13 +27,13 @@ void NetResetPlayerColors()
         s_dwPlayerColors[i] = s_dwDefaultPlayerColors[i % 100];
 }
 
-void NetSetPlayerColor(DWORD dwIndex, DWORD dwColor)
+void NetSetPlayerColor(uint32 dwIndex, uint32 dwColor)
 {
     if (dwIndex < 1000)
         s_dwPlayerColors[dwIndex] = dwColor;
 }
 
-DWORD NetGetPlayerColor(DWORD dwIndex)
+uint32 NetGetPlayerColor(uint32 dwIndex)
 {
     if (dwIndex == 1004)
         return 0x89a4c440;
@@ -88,7 +88,7 @@ CPlayerPool::~CPlayerPool()
     delete m_pLocalPlayer;
     m_pLocalPlayer = nullptr;
     for (int i = 0; i < MAX_PLAYERS; i++)
-        Delete((WORD)i, 0);
+        Delete((uint16)i, 0);
 }
 
 bool CPlayerPool::Process()
@@ -103,7 +103,7 @@ bool CPlayerPool::Process()
     return true;
 }
 
-bool CPlayerPool::New(WORD wPlayerID, const char* szPlayerName, bool bIsNPC)
+bool CPlayerPool::New(uint16 wPlayerID, const char* szPlayerName, bool bIsNPC)
 {
     if (wPlayerID >= MAX_PLAYERS)
         return false;
@@ -119,7 +119,7 @@ bool CPlayerPool::New(WORD wPlayerID, const char* szPlayerName, bool bIsNPC)
     return true;
 }
 
-bool CPlayerPool::Delete(WORD wPlayerID, BYTE byteReason)
+bool CPlayerPool::Delete(uint16 wPlayerID, uint8 byteReason)
 {
     (void)byteReason;
     if (wPlayerID >= MAX_PLAYERS || !m_bPlayerSlotState[wPlayerID] || !m_pPlayers[wPlayerID])
@@ -134,14 +134,14 @@ bool CPlayerPool::Delete(WORD wPlayerID, BYTE byteReason)
     return true;
 }
 
-CRemotePlayer* CPlayerPool::GetAt(WORD wPlayerID)
+CRemotePlayer* CPlayerPool::GetAt(uint16 wPlayerID)
 {
     if (wPlayerID >= MAX_PLAYERS || !m_pPlayers[wPlayerID])
         return nullptr;
     return m_pPlayers[wPlayerID]->GetRemotePlayer();
 }
 
-const char* CPlayerPool::GetPlayerName(WORD wPlayerID)
+const char* CPlayerPool::GetPlayerName(uint16 wPlayerID)
 {
     if (wPlayerID == m_wLocalPlayerID)
         return m_strLocalPlayerName.c_str();
@@ -150,20 +150,20 @@ const char* CPlayerPool::GetPlayerName(WORD wPlayerID)
     return m_pPlayers[wPlayerID]->GetName();
 }
 
-void CPlayerPool::SetPlayerName(WORD wPlayerID, const char* szName)
+void CPlayerPool::SetPlayerName(uint16 wPlayerID, const char* szName)
 {
     if (wPlayerID < MAX_PLAYERS && m_pPlayers[wPlayerID])
         m_pPlayers[wPlayerID]->SetName(szName);
 }
 
-int CPlayerPool::GetPlayerScore(WORD wPlayerID)
+int CPlayerPool::GetPlayerScore(uint16 wPlayerID)
 {
     if (wPlayerID >= MAX_PLAYERS || !m_pPlayers[wPlayerID])
         return 0;
     return m_pPlayers[wPlayerID]->GetScore();
 }
 
-void CPlayerPool::SetPlayerScore(WORD wPlayerID, int iScore)
+void CPlayerPool::SetPlayerScore(uint16 wPlayerID, int iScore)
 {
     if (wPlayerID == m_wLocalPlayerID)
     {
@@ -174,14 +174,14 @@ void CPlayerPool::SetPlayerScore(WORD wPlayerID, int iScore)
         m_pPlayers[wPlayerID]->SetScore(iScore);
 }
 
-DWORD CPlayerPool::GetPlayerPing(WORD wPlayerID)
+uint32 CPlayerPool::GetPlayerPing(uint16 wPlayerID)
 {
     if (wPlayerID >= MAX_PLAYERS || !m_pPlayers[wPlayerID])
         return 0;
     return m_pPlayers[wPlayerID]->GetPing();
 }
 
-void CPlayerPool::SetPlayerPing(WORD wPlayerID, DWORD dwPing)
+void CPlayerPool::SetPlayerPing(uint16 wPlayerID, uint32 dwPing)
 {
     if (wPlayerID == m_wLocalPlayerID)
     {
@@ -192,12 +192,12 @@ void CPlayerPool::SetPlayerPing(WORD wPlayerID, DWORD dwPing)
         m_pPlayers[wPlayerID]->SetPing(dwPing);
 }
 
-bool CPlayerPool::IsNPC(WORD wPlayerID)
+bool CPlayerPool::IsNPC(uint16 wPlayerID)
 {
     return wPlayerID < MAX_PLAYERS && m_pPlayers[wPlayerID] && m_pPlayers[wPlayerID]->IsNPC();
 }
 
-WORD CPlayerPool::FindRemotePlayerIDFromPed(CPed* pPed)
+uint16 CPlayerPool::FindRemotePlayerIDFromPed(CPed* pPed)
 {
     if (!pPed)
         return INVALID_PLAYER_ID;
@@ -206,7 +206,7 @@ WORD CPlayerPool::FindRemotePlayerIDFromPed(CPed* pPed)
     for (int i = 0; i <= m_iLastPlayerId; i++)
     {
         if (m_bPlayerSlotState[i] && m_pPlayers[i] && (CPed*)m_pPlayers[i]->GetRemotePlayer()->GetPlayerPed() == pPed)
-            return (WORD)i;
+            return (uint16)i;
     }
     return INVALID_PLAYER_ID;
 }

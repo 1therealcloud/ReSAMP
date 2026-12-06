@@ -11,20 +11,20 @@ class CEntity;
 // one material override of an object (SetObjectMaterial / SetObjectMaterialText)
 struct NetObjectMaterial
 {
-    BYTE byteType; // 0 none, 1 texture, 2 text
+    uint8 byteType; // 0 none, 1 texture, 2 text
     int iModel;
     char szTxd[64];
     char szTexture[64];
-    DWORD dwColor;
+    uint32 dwColor;
     // text materials
     char* szText;
-    BYTE byteMaterialSize;
+    uint8 byteMaterialSize;
     char szFont[64];
-    BYTE byteFontSize;
-    BYTE byteBold;
-    DWORD dwFontColor;
-    DWORD dwBackgroundColor;
-    BYTE byteAlignment;
+    uint8 byteFontSize;
+    uint8 byteBold;
+    uint32 dwFontColor;
+    uint32 dwBackgroundColor;
+    uint8 byteAlignment;
     // engine side: the txd texture (ref held, with its txd slot) or the rendered text texture
     RwTexture* pTexture;
     int iTxdSlot;
@@ -49,11 +49,11 @@ struct NetObject
     CVector vecTargetEuler;
     CVector vecEulerDelta;
     float fMoveSpeed;
-    DWORD dwMoveStartTick;
+    uint32 dwMoveStartTick;
     float fMoveDistance;
     // attachments (CreateObject)
-    WORD wAttachedVehicleID;
-    WORD wAttachedObjectID;
+    uint16 wAttachedVehicleID;
+    uint16 wAttachedObjectID;
     CVector vecAttachOffset;
     CVector vecAttachRot;
     bool bSyncRotation;
@@ -68,37 +68,37 @@ public:
 
     void Process();
 
-    bool New(WORD wObjectID, int iModel, CVector vecPos, CVector vecRot, float fDrawDistance);
-    bool Delete(WORD wObjectID);
+    bool New(uint16 wObjectID, int iModel, CVector vecPos, CVector vecRot, float fDrawDistance);
+    bool Delete(uint16 wObjectID);
 
-    CObject* GetAt(WORD wObjectID)
+    CObject* GetAt(uint16 wObjectID)
     {
         return wObjectID < MAX_OBJECTS && m_bObjectSlotState[wObjectID] ? m_Objects[wObjectID].pObject : nullptr;
     }
-    NetObject* GetNetObject(WORD wObjectID)
+    NetObject* GetNetObject(uint16 wObjectID)
     {
         return wObjectID < MAX_OBJECTS && m_bObjectSlotState[wObjectID] ? &m_Objects[wObjectID] : nullptr;
     }
-    bool GetSlotState(WORD wObjectID)
+    bool GetSlotState(uint16 wObjectID)
     {
         return wObjectID < MAX_OBJECTS && m_bObjectSlotState[wObjectID];
     }
-    WORD FindIDFromGtaPtr(CEntity* pGtaObject);
+    uint16 FindIDFromGtaPtr(CEntity* pGtaObject);
     int GetLastObjectId()
     {
         return m_iLastObjectId;
     }
 
-    void SetPosition(WORD wObjectID, CVector vecPos);
-    void SetRotation(WORD wObjectID, CVector vecRot);
-    void MoveObject(WORD wObjectID, CVector vecTarget, float fSpeed, CVector vecTargetRot);
-    void StopObject(WORD wObjectID);
-    void AttachToVehicle(WORD wObjectID, WORD wVehicleID, CVector vecOffset, CVector vecRot);
-    void AttachToObject(WORD wObjectID, WORD wParentID, CVector vecOffset, CVector vecRot, bool bSyncRotation);
-    void SetMaterial(WORD wObjectID, BYTE byteIndex, int iModel, const char* szTxd, const char* szTexture, DWORD dwColor);
-    void SetMaterialText(WORD wObjectID, BYTE byteIndex, BYTE byteMaterialSize, const char* szFont, BYTE byteFontSize, BYTE byteBold, DWORD dwFontColor, DWORD dwBackgroundColor,
-                         BYTE byteAlignment, const char* szText);
-    void SetNoCameraCol(WORD wObjectID);
+    void SetPosition(uint16 wObjectID, CVector vecPos);
+    void SetRotation(uint16 wObjectID, CVector vecRot);
+    void MoveObject(uint16 wObjectID, CVector vecTarget, float fSpeed, CVector vecTargetRot);
+    void StopObject(uint16 wObjectID);
+    void AttachToVehicle(uint16 wObjectID, uint16 wVehicleID, CVector vecOffset, CVector vecRot);
+    void AttachToObject(uint16 wObjectID, uint16 wParentID, CVector vecOffset, CVector vecRot, bool bSyncRotation);
+    void SetMaterial(uint16 wObjectID, uint8 byteIndex, int iModel, const char* szTxd, const char* szTexture, uint32 dwColor);
+    void SetMaterialText(uint16 wObjectID, uint8 byteIndex, uint8 byteMaterialSize, const char* szFont, uint8 byteFontSize, uint8 byteBold, uint32 dwFontColor,
+                         uint32 dwBackgroundColor, uint8 byteAlignment, const char* szText);
+    void SetNoCameraCol(uint16 wObjectID);
 
 private:
     void UpdateLastObjectId();
@@ -108,5 +108,5 @@ private:
     NetObject m_Objects[MAX_OBJECTS];
     bool m_bObjectSlotState[MAX_OBJECTS];
     int m_iLastObjectId;
-    DWORD m_dwLastProcessTick;
+    uint32 m_dwLastProcessTick;
 };

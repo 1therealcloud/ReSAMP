@@ -33,7 +33,7 @@ CNetObjectPool::CNetObjectPool()
 CNetObjectPool::~CNetObjectPool()
 {
     for (int i = 0; i < MAX_OBJECTS; i++)
-        Delete((WORD)i);
+        Delete((uint16)i);
 }
 
 void CNetObjectPool::UpdateLastObjectId()
@@ -44,7 +44,7 @@ void CNetObjectPool::UpdateLastObjectId()
             m_iLastObjectId = i;
 }
 
-bool CNetObjectPool::New(WORD wObjectID, int iModel, CVector vecPos, CVector vecRot, float fDrawDistance)
+bool CNetObjectPool::New(uint16 wObjectID, int iModel, CVector vecPos, CVector vecRot, float fDrawDistance)
 {
     if (wObjectID >= MAX_OBJECTS)
         return false;
@@ -74,7 +74,7 @@ bool CNetObjectPool::New(WORD wObjectID, int iModel, CVector vecPos, CVector vec
     return true;
 }
 
-bool CNetObjectPool::Delete(WORD wObjectID)
+bool CNetObjectPool::Delete(uint16 wObjectID)
 {
     if (wObjectID >= MAX_OBJECTS || !m_bObjectSlotState[wObjectID])
         return false;
@@ -96,15 +96,15 @@ bool CNetObjectPool::Delete(WORD wObjectID)
     return true;
 }
 
-WORD CNetObjectPool::FindIDFromGtaPtr(CEntity* pGtaObject)
+uint16 CNetObjectPool::FindIDFromGtaPtr(CEntity* pGtaObject)
 {
     for (int i = 0; i <= m_iLastObjectId; i++)
         if (m_bObjectSlotState[i] && (CEntity*)m_Objects[i].pObject == pGtaObject)
-            return (WORD)i;
+            return (uint16)i;
     return INVALID_OBJECT_ID;
 }
 
-void CNetObjectPool::SetPosition(WORD wObjectID, CVector vecPos)
+void CNetObjectPool::SetPosition(uint16 wObjectID, CVector vecPos)
 {
     NetObject* pNet = GetNetObject(wObjectID);
     if (!pNet || !pNet->pObject)
@@ -113,7 +113,7 @@ void CNetObjectPool::SetPosition(WORD wObjectID, CVector vecPos)
     pNet->pObject->Teleport(vecPos, false);
 }
 
-void CNetObjectPool::SetRotation(WORD wObjectID, CVector vecRot)
+void CNetObjectPool::SetRotation(uint16 wObjectID, CVector vecRot)
 {
     NetObject* pNet = GetNetObject(wObjectID);
     if (!pNet || !pNet->pObject)
@@ -149,7 +149,7 @@ static float GetAngleDifference(float fFrom, float fTo)
 }
 
 // as sa-mp's CObject::Move
-void CNetObjectPool::MoveObject(WORD wObjectID, CVector vecTarget, float fSpeed, CVector vecTargetRot)
+void CNetObjectPool::MoveObject(uint16 wObjectID, CVector vecTarget, float fSpeed, CVector vecTargetRot)
 {
     NetObject* pNet = GetNetObject(wObjectID);
     if (!pNet || !pNet->pObject)
@@ -200,14 +200,14 @@ void CNetObjectPool::MoveObject(WORD wObjectID, CVector vecTarget, float fSpeed,
     pObject->m_nPhysicalFlags.bInfiniteMassFixed = false;
 }
 
-void CNetObjectPool::StopObject(WORD wObjectID)
+void CNetObjectPool::StopObject(uint16 wObjectID)
 {
     NetObject* pNet = GetNetObject(wObjectID);
     if (pNet)
         StopMotion(pNet);
 }
 
-void CNetObjectPool::AttachToVehicle(WORD wObjectID, WORD wVehicleID, CVector vecOffset, CVector vecRot)
+void CNetObjectPool::AttachToVehicle(uint16 wObjectID, uint16 wVehicleID, CVector vecOffset, CVector vecRot)
 {
     NetObject* pNet = GetNetObject(wObjectID);
     if (!pNet)
@@ -219,7 +219,7 @@ void CNetObjectPool::AttachToVehicle(WORD wObjectID, WORD wVehicleID, CVector ve
     ProcessAttachment(pNet);
 }
 
-void CNetObjectPool::AttachToObject(WORD wObjectID, WORD wParentID, CVector vecOffset, CVector vecRot, bool bSyncRotation)
+void CNetObjectPool::AttachToObject(uint16 wObjectID, uint16 wParentID, CVector vecOffset, CVector vecRot, bool bSyncRotation)
 {
     NetObject* pNet = GetNetObject(wObjectID);
     if (!pNet)
@@ -232,7 +232,7 @@ void CNetObjectPool::AttachToObject(WORD wObjectID, WORD wParentID, CVector vecO
     ProcessAttachment(pNet);
 }
 
-void CNetObjectPool::SetMaterial(WORD wObjectID, BYTE byteIndex, int iModel, const char* szTxd, const char* szTexture, DWORD dwColor)
+void CNetObjectPool::SetMaterial(uint16 wObjectID, uint8 byteIndex, int iModel, const char* szTxd, const char* szTexture, uint32 dwColor)
 {
     NetObject* pNet = GetNetObject(wObjectID);
     if (!pNet || byteIndex >= MAX_OBJECT_MATERIALS)
@@ -257,8 +257,8 @@ void CNetObjectPool::SetMaterial(WORD wObjectID, BYTE byteIndex, int iModel, con
     ObjectMaterialApply(pNet, pMat);
 }
 
-void CNetObjectPool::SetMaterialText(WORD wObjectID, BYTE byteIndex, BYTE byteMaterialSize, const char* szFont, BYTE byteFontSize, BYTE byteBold, DWORD dwFontColor,
-                                     DWORD dwBackgroundColor, BYTE byteAlignment, const char* szText)
+void CNetObjectPool::SetMaterialText(uint16 wObjectID, uint8 byteIndex, uint8 byteMaterialSize, const char* szFont, uint8 byteFontSize, uint8 byteBold, uint32 dwFontColor,
+                                     uint32 dwBackgroundColor, uint8 byteAlignment, const char* szText)
 {
     NetObject* pNet = GetNetObject(wObjectID);
     if (!pNet || byteIndex >= MAX_OBJECT_MATERIALS)
@@ -280,7 +280,7 @@ void CNetObjectPool::SetMaterialText(WORD wObjectID, BYTE byteIndex, BYTE byteMa
     ObjectMaterialApply(pNet, pMat);
 }
 
-void CNetObjectPool::SetNoCameraCol(WORD wObjectID)
+void CNetObjectPool::SetNoCameraCol(uint16 wObjectID)
 {
     NetObject* pNet = GetNetObject(wObjectID);
     if (!pNet || !pNet->pObject)
@@ -380,7 +380,7 @@ void CNetObjectPool::ProcessMovement(NetObject* pNetObject, float fElapsed)
 // as sa-mp's CObjectPool::Process and CObject::Process
 void CNetObjectPool::Process()
 {
-    DWORD dwNow = PlatGetTickCount();
+    uint32 dwNow = PlatGetTickCount();
     float fElapsed = (float)(LONG)(dwNow - m_dwLastProcessTick) * 0.001f;
     for (int i = 0; i <= m_iLastObjectId; i++)
     {

@@ -1832,7 +1832,7 @@ static const char s_szAnimationNames[NUM_SAMP_ANIMATIONS][36] = {"AIRPORT:THRW_B
                                                                  "RUNNINGMAN:DANCE_LOOP",
                                                                  "SAMP:FISHINGIDLE"};
 
-WORD FindAnimation(const char* szLibrary, const char* szName)
+uint16 FindAnimation(const char* szLibrary, const char* szName)
 {
     if (!szLibrary || !szName || strlen(szLibrary) + strlen(szName) > 36)
         return 0xffff;
@@ -1841,7 +1841,7 @@ WORD FindAnimation(const char* szLibrary, const char* szName)
     _strupr_s(szCombined);
     for (int i = 0; i < NUM_SAMP_ANIMATIONS; i++)
         if (!strcmp(szCombined, s_szAnimationNames[i]))
-            return (WORD)(i + 1);
+            return (uint16)(i + 1);
     return 0xffff;
 }
 
@@ -1857,7 +1857,7 @@ static int s_iQueuedGroup;
 static int s_iQueuedAnim;
 static float s_fQueuedDelta;
 static bool s_bHaveQueued;
-static DWORD s_dwAnimKeys[NUM_SAMP_ANIMATIONS];
+static uint32 s_dwAnimKeys[NUM_SAMP_ANIMATIONS];
 static bool s_bKeysReady;
 
 void NetHook_PedAnimationQueued(RpClump* pClump, int iGroup, int iAnim, float fDelta)
@@ -1876,7 +1876,7 @@ void NetHook_PedAnimationQueued(RpClump* pClump, int iGroup, int iAnim, float fD
 }
 
 // sa-mp matches by the anim name's key only, the first table entry wins
-static WORD FindAnimationByKey(DWORD dwKey)
+static uint16 FindAnimationByKey(uint32 dwKey)
 {
     if (!s_bKeysReady)
     {
@@ -1889,22 +1889,22 @@ static WORD FindAnimationByKey(DWORD dwKey)
     }
     for (int i = 0; i < NUM_SAMP_ANIMATIONS; i++)
         if (s_dwAnimKeys[i] == dwKey)
-            return (WORD)(i + 1);
+            return (uint16)(i + 1);
     return 0xffff;
 }
 
-static DWORD PackQueuedAnimation()
+static uint32 PackQueuedAnimation()
 {
     if (!s_bHaveQueued)
         return 0;
     CAnimBlendStaticAssociation* pStatic = CAnimManager::GetAnimAssociation((AssocGroupId)s_iQueuedGroup, (AnimationId)s_iQueuedAnim);
-    DWORD dwKey = (pStatic && pStatic->GetAnimHierarchy()) ? pStatic->GetAnimHierarchy()->GetHashKey() : 0;
+    uint32 dwKey = (pStatic && pStatic->GetAnimHierarchy()) ? pStatic->GetAnimHierarchy()->GetHashKey() : 0;
     short sIndex = (short)FindAnimationByKey(dwKey);
-    BYTE byteSpeed = (BYTE)(int)s_fQueuedDelta;
-    return (DWORD)(int)sIndex | ((0xffff8000u | (DWORD)byteSpeed) << 16);
+    uint8 byteSpeed = (uint8)(int)s_fQueuedDelta;
+    return (uint32)(int)sIndex | ((0xffff8000u | (uint32)byteSpeed) << 16);
 }
 
-DWORD CPed::GetPackedAnimation()
+uint32 CPed::GetPackedAnimation()
 {
     if (!GetRwObject())
         return 0;
@@ -1915,18 +1915,18 @@ DWORD CPed::GetPackedAnimation()
     if (!pTask)
         return this == GetLocalPed() ? PackQueuedAnimation() : 0;
     CTaskSimpleRunNamedAnim* pAnim = (CTaskSimpleRunNamedAnim*)pTask;
-    WORD wIndex = FindAnimation(pAnim->GetAnimGroupName(), pAnim->GetAnimName());
-    BYTE byteSpeed = (BYTE)(int)pAnim->GetRawBlendDelta();
-    DWORD dwFlags = (DWORD)pAnim->GetAnimFlags();
+    uint16 wIndex = FindAnimation(pAnim->GetAnimGroupName(), pAnim->GetAnimName());
+    uint8 byteSpeed = (uint8)(int)pAnim->GetRawBlendDelta();
+    uint32 dwFlags = (uint32)pAnim->GetAnimFlags();
     int iTime = pAnim->GetAnimTime();
-    DWORD dwDirection = iTime > 0 ? 2 : (iTime < 0 ? 1 : 0);
-    DWORD dwPacked = (dwDirection << 4) | ((dwFlags & ABA_FLAG_ISFINISHAUTOREMOVE) ? 0 : 8) | ((dwFlags & ABA_FLAG_CANEXTRACTXVELOCITY) ? 4 : 0) |
-                     ((dwFlags & ABA_FLAG_CANEXTRACTVELOCITY) ? 2 : 0) | ((dwFlags & ABA_FLAG_ISLOOPED) ? 1 : 0);
+    uint32 dwDirection = iTime > 0 ? 2 : (iTime < 0 ? 1 : 0);
+    uint32 dwPacked = (dwDirection << 4) | ((dwFlags & ABA_FLAG_ISFINISHAUTOREMOVE) ? 0 : 8) | ((dwFlags & ABA_FLAG_CANEXTRACTXVELOCITY) ? 4 : 0) |
+                      ((dwFlags & ABA_FLAG_CANEXTRACTVELOCITY) ? 2 : 0) | ((dwFlags & ABA_FLAG_ISLOOPED) ? 1 : 0);
     // sa-mp sign extends the index, even a failed lookup
-    return (DWORD)(int)(short)wIndex | ((DWORD)byteSpeed << 16) | (dwPacked << 24);
+    return (uint32)(int)(short)wIndex | ((uint32)byteSpeed << 16) | (dwPacked << 24);
 }
 
-void CPed::ApplyPackedAnimation(DWORD dwPacked)
+void CPed::ApplyPackedAnimation(uint32 dwPacked)
 {
     if (!GetRwObject())
         return;
@@ -1945,12 +1945,12 @@ void CPed::ApplyPackedAnimation(DWORD dwPacked)
     strcpy_s(szName, szSep + 1);
 
     float fDelta = (float)((dwPacked >> 16) & 0xff);
-    DWORD dwFlags = dwPacked >> 24;
+    uint32 dwFlags = dwPacked >> 24;
     bool bLoop = (dwFlags & 1) != 0;
     bool bLockX = ((dwFlags >> 1) & 1) != 0;
     bool bLockY = ((dwFlags >> 2) & 1) != 0;
     bool bFreeze = ((dwFlags >> 3) & 1) != 0;
-    DWORD dwDirection = (dwFlags >> 4) & 3;
+    uint32 dwDirection = (dwFlags >> 4) & 3;
     int iTime = dwDirection == 2 ? 1 : (dwDirection == 1 ? -1 : 0);
     ApplyAnimation(szLibrary, szName, fDelta, bLoop, bLockX, bLockY, bFreeze, iTime);
     if (!memcmp(szLibrary, "PARACHUTE", 10))

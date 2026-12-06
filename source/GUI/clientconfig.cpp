@@ -16,7 +16,7 @@
 #include <sys/stat.h>
 
 CConfig* g_pConfig;
-BOOL g_bHeadMove = TRUE;
+bool g_bHeadMove = true;
 static char s_dataDirectory[MAX_PATH];
 
 CConfig::CConfig(const char* file)
@@ -106,7 +106,7 @@ int CConfig::GetType(const char* text)
     return strchr(text, '.') ? VALUE_TYPE_FLOAT : VALUE_TYPE_INT;
 }
 
-BOOL CConfig::Save()
+bool CConfig::Save()
 {
     if (m_loading)
     {
@@ -143,7 +143,7 @@ BOOL CConfig::Save()
 }
 
 // read-only entries refuse plain writes, a read-only write locks the entry
-int CConfig::PrepareWrite(const char* name, BOOL readOnly)
+int CConfig::PrepareWrite(const char* name, bool readOnly)
 {
     int i = GetIndex(name);
     if (i < 0)
@@ -157,7 +157,7 @@ int CConfig::PrepareWrite(const char* name, BOOL readOnly)
     return i;
 }
 
-BOOL CConfig::Write(const char* name, int value, BOOL readOnly)
+bool CConfig::Write(const char* name, int value, bool readOnly)
 {
     int i = PrepareWrite(name, readOnly);
     if (i < 0)
@@ -168,7 +168,7 @@ BOOL CConfig::Write(const char* name, int value, BOOL readOnly)
     return TRUE;
 }
 
-BOOL CConfig::Write(const char* name, const char* value, BOOL readOnly)
+bool CConfig::Write(const char* name, const char* value, bool readOnly)
 {
     int i = PrepareWrite(name, readOnly);
     if (i < 0)
@@ -183,7 +183,7 @@ BOOL CConfig::Write(const char* name, const char* value, BOOL readOnly)
     return TRUE;
 }
 
-BOOL CConfig::Write(const char* name, float value, BOOL readOnly)
+bool CConfig::Write(const char* name, float value, bool readOnly)
 {
     int i = PrepareWrite(name, readOnly);
     if (i < 0)
@@ -215,7 +215,7 @@ void CConfig::WriteRaw(const char* name, char* value)
     }
 }
 
-BOOL CConfig::Load()
+bool CConfig::Load()
 {
     FILE* file = nullptr;
     fopen_s(&file, m_filename, "r");

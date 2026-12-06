@@ -20,10 +20,11 @@ CLabelPool::CLabelPool()
 CLabelPool::~CLabelPool()
 {
     for (int i = 0; i < MAX_LABELS_TOTAL; i++)
-        Delete((WORD)i);
+        Delete((uint16)i);
 }
 
-void CLabelPool::New(WORD wLabelID, const char* szText, DWORD dwColor, CVector vecPos, float fDrawDistance, bool bUseLOS, WORD wAttachedToPlayerID, WORD wAttachedToVehicleID)
+void CLabelPool::New(uint16 wLabelID, const char* szText, uint32 dwColor, CVector vecPos, float fDrawDistance, bool bUseLOS, uint16 wAttachedToPlayerID,
+                     uint16 wAttachedToVehicleID)
 {
     if (wLabelID >= MAX_LABELS_TOTAL)
         return;
@@ -44,7 +45,7 @@ void CLabelPool::New(WORD wLabelID, const char* szText, DWORD dwColor, CVector v
     m_bSlotState[wLabelID] = true;
 }
 
-bool CLabelPool::Delete(WORD wLabelID)
+bool CLabelPool::Delete(uint16 wLabelID)
 {
     if (wLabelID >= MAX_LABELS_TOTAL || !m_bSlotState[wLabelID])
         return false;

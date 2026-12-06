@@ -51,27 +51,27 @@ NET_WIRE_OFFSET(NEW_VEHICLE, cColor2, 59);
 struct NetVehicle
 {
     CVehicle* pVehicle;
-    WORD wTrailerID;
+    uint16 wTrailerID;
     bool bLocked;         // doors locked for us (SetVehicleParamsForPlayer)
-    BYTE byteObjective;   // objective arrow requested
+    uint8 byteObjective;  // objective arrow requested
     int iObjectiveMarker; // radar blip handle for the objective
     int iMarker;          // vehicle blip handle
     bool bHasBeenDriven;
-    DWORD dwLastDrivenTime;
-    BYTE byteColor1, byteColor2;
+    uint32 dwLastDrivenTime;
+    uint8 byteColor1, byteColor2;
     bool bColorChanged;
     bool bInModShop; // the colours aren't forced while the driver is in a mod shop
     bool bSiren;
     char szNumberPlate[33];
     int iInterior;
-    DWORD dwLastUnoccupiedSync;
-    WORD wUnoccupiedSyncer; // player id that last synced it while empty
+    uint32 dwLastUnoccupiedSync;
+    uint16 wUnoccupiedSyncer; // player id that last synced it while empty
     bool bLocalUnoccupiedSync, bRemoteUnoccupiedSync;
     bool bEngineOn;
     bool bLightsOn;
     int iEngineState; // -1 auto, 0 off, 1 on (SetVehicleParamsEx)
     int iLightsState; // -1 auto, 0 off, 1 on
-    DWORD dwWastedTick;
+    uint32 dwWastedTick;
 };
 
 class CNetVehiclePool
@@ -83,42 +83,42 @@ public:
     void Process();
 
     bool New(NEW_VEHICLE* pNewVehicle);
-    bool Delete(WORD VehicleID);
+    bool Delete(uint16 VehicleID);
 
-    CVehicle* GetAt(WORD VehicleID)
+    CVehicle* GetAt(uint16 VehicleID)
     {
         return VehicleID < MAX_VEHICLES && m_bVehicleSlotState[VehicleID] ? m_Vehicles[VehicleID].pVehicle : nullptr;
     }
-    NetVehicle* GetNetVehicle(WORD VehicleID)
+    NetVehicle* GetNetVehicle(uint16 VehicleID)
     {
         return VehicleID < MAX_VEHICLES && m_bVehicleSlotState[VehicleID] ? &m_Vehicles[VehicleID] : nullptr;
     }
-    bool GetSlotState(WORD VehicleID)
+    bool GetSlotState(uint16 VehicleID)
     {
         return VehicleID < MAX_VEHICLES && m_bVehicleSlotState[VehicleID];
     }
-    WORD FindIDFromGtaPtr(CEntity* pGtaVehicle);
+    uint16 FindIDFromGtaPtr(CEntity* pGtaVehicle);
     // sa-mp's DetachTrailer: breaks the link even while a remote driver tows it
     static void DetachTowed(CVehicle* pTowed);
-    WORD FindNearestToLocalPlayerPed();
+    uint16 FindNearestToLocalPlayerPed();
     int GetLastVehicleId()
     {
         return m_iLastVehicleId;
     }
-    void AssignSpecialParams(WORD VehicleID, BYTE byteObjective, BYTE byteDoorsLocked);
-    void LinkToInterior(WORD VehicleID, int iInterior);
-    void SetNumberPlate(WORD VehicleID, const char* szPlate);
-    void SetParamsEx(WORD VehicleID, const BYTE params[16]);
-    void SetTires(WORD VehicleID, BYTE byteTires);
-    void UpdateDamage(WORD VehicleID, DWORD dwPanels, DWORD dwDoors, BYTE byteLights, BYTE byteTires);
+    void AssignSpecialParams(uint16 VehicleID, uint8 byteObjective, uint8 byteDoorsLocked);
+    void LinkToInterior(uint16 VehicleID, int iInterior);
+    void SetNumberPlate(uint16 VehicleID, const char* szPlate);
+    void SetParamsEx(uint16 VehicleID, const uint8 params[16]);
+    void SetTires(uint16 VehicleID, uint8 byteTires);
+    void UpdateDamage(uint16 VehicleID, uint32 dwPanels, uint32 dwDoors, uint8 byteLights, uint8 byteTires);
 
     // vehicles queued while their model streams in
 
 private:
     void UpdateLastVehicleId();
     bool Create(NEW_VEHICLE* pNew);
-    void SendDestroyNotification(WORD VehicleID);
-    void ProcessMarkers(WORD VehicleID);
+    void SendDestroyNotification(uint16 VehicleID);
+    void ProcessMarkers(uint16 VehicleID);
     CVehicle* m_pLastTrain; // cursor for carriages 569/570
 
     NetVehicle m_Vehicles[MAX_VEHICLES];

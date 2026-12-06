@@ -20,10 +20,10 @@ CGangZonePool::CGangZonePool()
 CGangZonePool::~CGangZonePool()
 {
     for (int i = 0; i < MAX_GANG_ZONES; i++)
-        Delete((WORD)i);
+        Delete((uint16)i);
 }
 
-void CGangZonePool::New(WORD wZone, float fMinX, float fMinY, float fMaxX, float fMaxY, DWORD dwColor)
+void CGangZonePool::New(uint16 wZone, float fMinX, float fMinY, float fMaxX, float fMaxY, uint32 dwColor)
 {
     if (wZone >= MAX_GANG_ZONES)
         return;
@@ -42,7 +42,7 @@ void CGangZonePool::New(WORD wZone, float fMinX, float fMinY, float fMaxX, float
     m_bSlotState[wZone] = true;
 }
 
-void CGangZonePool::Flash(WORD wZone, DWORD dwColor)
+void CGangZonePool::Flash(uint16 wZone, uint32 dwColor)
 {
     if (wZone >= MAX_GANG_ZONES || !m_bSlotState[wZone])
         return;
@@ -50,7 +50,7 @@ void CGangZonePool::Flash(WORD wZone, DWORD dwColor)
     m_pGangZone[wZone]->bFlashing = true;
 }
 
-void CGangZonePool::StopFlash(WORD wZone)
+void CGangZonePool::StopFlash(uint16 wZone)
 {
     if (wZone >= MAX_GANG_ZONES || !m_bSlotState[wZone])
         return;
@@ -58,7 +58,7 @@ void CGangZonePool::StopFlash(WORD wZone)
     m_pGangZone[wZone]->bFlashing = false;
 }
 
-void CGangZonePool::Delete(WORD wZone)
+void CGangZonePool::Delete(uint16 wZone)
 {
     if (wZone >= MAX_GANG_ZONES || !m_bSlotState[wZone])
         return;
@@ -75,7 +75,7 @@ void CGangZonePool::Draw(bool bFullMap)
         if (!m_bSlotState[i])
             continue;
         GANG_ZONE* pZone = m_pGangZone[i];
-        DWORD c = pZone->bFlashing && bAlt ? pZone->dwAltColor : pZone->dwColor;
+        uint32 c = pZone->bFlashing && bAlt ? pZone->dwAltColor : pZone->dwColor;
         // sa-mp hands over min x, max y, max x, min y as the rect's memory (left, top, right, bottom) and the
         // colour dword as the CRGBA's bytes, so red is the low byte
         CRect rect(pZone->fRect[0], pZone->fRect[1], pZone->fRect[2], pZone->fRect[3]);

@@ -543,7 +543,7 @@ RwBool IsEnvirinmentMappingSupprted()
         uint8 a, b, c;
     } f;
     uint8 ok = FALSE;
-    // d3d9caps.h's MaxTextureBlendStages is a DWORD, and this test is signed (`cmp [eax+94h], 1; jle`)
+    // d3d9caps.h's MaxTextureBlendStages is a uint32, and this test is signed (`cmp [eax+94h], 1; jle`)
     if ((int32)pCaps->MaxTextureBlendStages > 1)
     {
         f.a = pCaps->MaxSimultaneousTextures >= 2;

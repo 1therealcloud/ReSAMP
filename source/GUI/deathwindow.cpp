@@ -62,7 +62,7 @@ void CDeathWindow::PushBack()
     memmove(m_entries, m_entries + 1, sizeof(DeathWindowEntry) * (MAX_DISP_DEATH_MESSAGES - 1));
 }
 
-void CDeathWindow::AddMessage(const char* killer, const char* victim, DWORD killerColor, DWORD victimColor, BYTE weapon)
+void CDeathWindow::AddMessage(const char* killer, const char* victim, uint32 killerColor, uint32 victimColor, uint8 weapon)
 {
     PushBack();
     DeathWindowEntry* entry = &m_entries[MAX_DISP_DEATH_MESSAGES - 1];
@@ -74,7 +74,7 @@ void CDeathWindow::AddMessage(const char* killer, const char* victim, DWORD kill
     PlatUtf8Copy(entry->victim, sizeof(entry->victim), victim ? victim : "", 24);
 }
 
-void CDeathWindow::DrawText(const char* text, RECT rect, DWORD color, int format)
+void CDeathWindow::DrawText(const char* text, RECT rect, uint32 color, int format)
 {
     format |= DT_NOCLIP;
     rect.top--;
@@ -90,7 +90,7 @@ void CDeathWindow::DrawText(const char* text, RECT rect, DWORD color, int format
     m_pFont->DrawTextA(true, text, -1, &rect, format, color);
 }
 
-void CDeathWindow::DrawWeaponSprite(const char* glyph, RECT rect, DWORD color)
+void CDeathWindow::DrawWeaponSprite(const char* glyph, RECT rect, uint32 color)
 {
     rect.top -= 5;
     m_pWeaponBackgroundFont->DrawTextA(true, "G", -1, &rect, DT_NOCLIP, 0xff000000);
@@ -143,7 +143,7 @@ void CDeathWindow::Draw()
             DrawText(entry->victim, rect, entry->victimColor, 0);
             int left = x + m_nLongestNickWidth + 3;
             right = left + 35;
-            DWORD color = 0xffffffff;
+            uint32 color = 0xffffffff;
             if (entry->weapon == 200)
                 color = 0xff1111aa;
             else if (entry->weapon == 201)
@@ -157,7 +157,7 @@ void CDeathWindow::Draw()
     }
 }
 
-const char* CDeathWindow::GetWeaponSpriteId(BYTE weapon)
+const char* CDeathWindow::GetWeaponSpriteId(uint8 weapon)
 {
     switch (weapon)
     {

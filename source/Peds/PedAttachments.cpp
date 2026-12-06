@@ -27,7 +27,7 @@ struct NetPedAttachment
 static NetPedAttachment* s_pAttachments[MAX_PLAYERS][MAX_PLAYER_ATTACHED_OBJECTS];
 static int s_iHighestPlayer = -1;
 
-static CPed* GetPlayerPed(WORD wPlayerID)
+static CPed* GetPlayerPed(uint16 wPlayerID)
 {
     if (!NetHook_PlayerPoolActive())
         return nullptr;
@@ -51,7 +51,7 @@ static void DestroyAttachment(NetPedAttachment* pAttach)
     delete pAttach;
 }
 
-void PlayerRemoveAttachedObject(WORD wPlayerID, int iIndex)
+void PlayerRemoveAttachedObject(uint16 wPlayerID, int iIndex)
 {
     if (wPlayerID >= MAX_PLAYERS || iIndex < 0 || iIndex >= MAX_PLAYER_ATTACHED_OBJECTS)
         return;
@@ -62,7 +62,7 @@ void PlayerRemoveAttachedObject(WORD wPlayerID, int iIndex)
     }
 }
 
-void PlayerRemoveAllAttachedObjects(WORD wPlayerID)
+void PlayerRemoveAllAttachedObjects(uint16 wPlayerID)
 {
     for (int i = 0; i < MAX_PLAYER_ATTACHED_OBJECTS; i++)
         PlayerRemoveAttachedObject(wPlayerID, i);
@@ -71,12 +71,12 @@ void PlayerRemoveAllAttachedObjects(WORD wPlayerID)
 void RemoveAllAttachedObjects()
 {
     for (int p = 0; p <= s_iHighestPlayer; p++)
-        PlayerRemoveAllAttachedObjects((WORD)p);
+        PlayerRemoveAllAttachedObjects((uint16)p);
     s_iHighestPlayer = -1;
 }
 
 // as sa-mp's CPed::AddAccessory
-void PlayerAttachObject(WORD wPlayerID, int iIndex, const NET_ATTACHED_OBJECT* pInfo)
+void PlayerAttachObject(uint16 wPlayerID, int iIndex, const NET_ATTACHED_OBJECT* pInfo)
 {
     if (wPlayerID >= MAX_PLAYERS || iIndex < 0 || iIndex >= MAX_PLAYER_ATTACHED_OBJECTS)
         return;
@@ -122,7 +122,7 @@ void PlayerAttachObject(WORD wPlayerID, int iIndex, const NET_ATTACHED_OBJECT* p
     // material colours on material 0 and 1, as SetObjectMaterial(-1, index, 0, 0, colour)
     for (int i = 0; i < 2; i++)
     {
-        DWORD dwColor = i ? pInfo->dwMaterialColor2 : pInfo->dwMaterialColor1;
+        uint32 dwColor = i ? pInfo->dwMaterialColor2 : pInfo->dwMaterialColor1;
         if (!dwColor)
             continue;
         NetObjectMaterial* pMat = &pAttach->pNet->Materials[i];
@@ -175,7 +175,7 @@ void ProcessAttachedObjects()
         return;
     for (int p = 0; p <= s_iHighestPlayer; p++)
     {
-        WORD wPlayerID = (WORD)p;
+        uint16 wPlayerID = (uint16)p;
         bool bAny = false;
         for (int i = 0; i < MAX_PLAYER_ATTACHED_OBJECTS; i++)
             if (s_pAttachments[p][i])
@@ -227,7 +227,7 @@ NET_ATTACHED_OBJECT* GetLocalAttachedObject(int iIndex, CObject** ppObject, CMat
 {
     if (!NetHook_PlayerPoolActive() || iIndex < 0 || iIndex >= MAX_PLAYER_ATTACHED_OBJECTS)
         return nullptr;
-    WORD wPlayerID = NetHook_GetLocalPlayerID();
+    uint16 wPlayerID = NetHook_GetLocalPlayerID();
     if (wPlayerID >= MAX_PLAYERS)
         return nullptr;
     NetPedAttachment* pAttach = s_pAttachments[wPlayerID][iIndex];

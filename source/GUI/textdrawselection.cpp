@@ -11,7 +11,7 @@ CTextDrawSelection* pTextDrawSelection;
 
 CTextDrawSelection::CTextDrawSelection() : m_bEnabled(FALSE), m_wHoveredId(0xffff), m_dwHoverColor(0xffffffff), m_pClickProc(nullptr) {}
 
-void CTextDrawSelection::Enable(DWORD color)
+void CTextDrawSelection::Enable(uint32 color)
 {
     m_bEnabled = TRUE;
     // keep the CRGBA byte order the textdraws use
@@ -40,7 +40,7 @@ void CTextDrawSelection::ResetTextDraws()
         return;
     for (int id = 0; id != MAX_TEXT_DRAWS_TOTAL; id++)
     {
-        CTextDraw* textDraw = pool->GetAt((WORD)id);
+        CTextDraw* textDraw = pool->GetAt((uint16)id);
         if (!textDraw)
             continue;
         textDraw->data.hovered = 0;
@@ -59,7 +59,7 @@ void CTextDrawSelection::UpdateHovered()
     m_wHoveredId = 0xffff;
     for (int id = 0; id != MAX_TEXT_DRAWS_TOTAL; id++)
     {
-        CTextDraw* textDraw = pool->GetAt((WORD)id);
+        CTextDraw* textDraw = pool->GetAt((uint16)id);
         if (!textDraw)
             continue;
         textDraw->data.hovered = 0;
@@ -69,7 +69,7 @@ void CTextDrawSelection::UpdateHovered()
             continue;
         if (!PtInRect(&textDraw->data.selectableRect, point))
             continue;
-        m_wHoveredId = (WORD)id;
+        m_wHoveredId = (uint16)id;
         textDraw->data.hovered = 1;
         textDraw->data.hoverColor = m_dwHoverColor;
     }
@@ -82,7 +82,7 @@ void CTextDrawSelection::SendNotification()
 }
 
 // escape (WM_CHAR) is the window procedure's
-BOOL CTextDrawSelection::MsgProc(UINT message, WPARAM wparam, LPARAM lparam)
+bool CTextDrawSelection::MsgProc(UINT message, WPARAM wparam, LPARAM lparam)
 {
     if (m_bEnabled && message == WM_LBUTTONUP)
     {

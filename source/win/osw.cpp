@@ -62,7 +62,7 @@ extern "C"
 bool bGammaSaved; // real name unknown: named from its use in CGamma::setGamma (was unk_c920c8)
 // libGTASA's int PC_Scratch[16384] (osw.cpp:142); PC's is 16384 bytes (c8e0c8-c920c8, MemoryMgr's scratch heap over it
 // is that long), so 4096 ints. The bytes can't tell this from a byte array of 16384: Android's indices at four sites
-// (Renderer's &PC_Scratch[24] and [8192], ClothesBuilder's [1024], entryexits' [256]) are PC's BYTE offsets, as a byte
+// (Renderer's &PC_Scratch[24] and [8192], ClothesBuilder's [1024], entryexits' [256]) are PC's uint8 offsets, as a byte
 // array with Android's text gives, while CollisionPlugin reads PC_Scratch[0] and [8] as ints (aud19)
 int32 PC_Scratch[4096];
 extern "C"
@@ -84,14 +84,14 @@ SIZE_T dwTotalVirtualMemory;
 SIZE_T dwAvailPhysMemory;
 SIZE_T dwTotalPhysMemory;
 #else
-DWORD dwAvailVirtualMemory;
-DWORD dwTotalVirtualMemory;
-DWORD dwAvailPhysMemory;
-DWORD dwTotalPhysMemory;
+uint32 dwAvailVirtualMemory;
+uint32 dwTotalVirtualMemory;
+uint32 dwAvailPhysMemory;
+uint32 dwTotalPhysMemory;
 #endif
 extern "C"
 {
-    DWORD DXVersion;
+    uint32 DXVersion;
 }
 int windowsVersion;
 
@@ -194,7 +194,7 @@ LONG WriteRegistryString(const char* name, const char* value)
 
     if (key)
     {
-        LONG result = RegSetValueExA(key, name, 0, REG_SZ, (const BYTE*)value, (DWORD)strlen(value) + 1);
+        LONG result = RegSetValueExA(key, name, 0, REG_SZ, (const uint8*)value, (uint32)strlen(value) + 1);
 
         RegCloseKey(key);
 
@@ -205,13 +205,13 @@ LONG WriteRegistryString(const char* name, const char* value)
 }
 
 // real name unknown: named from what it does (PC only) (was sub_744F30)
-LONG WriteRegistryDword(const char* name, DWORD value)
+LONG WriteRegistryDword(const char* name, uint32 value)
 {
     HKEY key = OpenSettingsRegistryKey();
 
     if (key)
     {
-        LONG result = RegSetValueExA(key, name, 0, REG_DWORD, (const BYTE*)&value, sizeof(value));
+        LONG result = RegSetValueExA(key, name, 0, REG_DWORD, (const uint8*)&value, sizeof(value));
 
         RegCloseKey(key);
 
@@ -540,7 +540,7 @@ HWND InitInstance(HANDLE instance)
     return (HWND)SDL_GetPointerProperty(SDL_GetWindowProperties(s_window), SDL_PROP_WINDOW_WIN32_HWND_POINTER, NULL);
 }
 
-DWORD GetDirectXVersion()
+uint32 GetDirectXVersion()
 {
     HINSTANCE ddrawDll;
     HINSTANCE d3d8Dll;
@@ -1110,7 +1110,7 @@ static RwBool deviceSelected;
 static char rendererNote[256];
 
 // the registry's string, or "" (its buffer holds size - 1 characters)
-static void ReadRegistryString(const char* name, char* value, DWORD size)
+static void ReadRegistryString(const char* name, char* value, uint32 size)
 {
     DWORD type;
 
@@ -1335,7 +1335,7 @@ static bool GetMonitorName(IDirect3D9* direct3d, UINT adapter, char* name, size_
     DISPLAY_DEVICEA monitorDevice;
     char registryPath[256] = "SYSTEM\\CurrentControlSet\\Enum\\";
     HKEY registryKey;
-    BYTE edid[512];
+    uint8 edid[512];
     DWORD edidSize = sizeof(edid);
     DWORD valueType = 0;
     LONG result;
@@ -1383,7 +1383,7 @@ static bool GetMonitorName(IDirect3D9* direct3d, UINT adapter, char* name, size_
     // four 18-byte descriptors from byte 54: the one that starts 00 00 00 FC holds the name, ended by 0A
     for (int offset = 54; offset <= 108; offset += 18)
     {
-        const BYTE* descriptor = edid + offset;
+        const uint8* descriptor = edid + offset;
         size_t count = 0;
 
         if (descriptor[0] || descriptor[1] || descriptor[2] || descriptor[3] != 0xFC)
@@ -1502,7 +1502,7 @@ static void DialogCommandOk(HWND hDlg, UINT message, WPARAM wParam, LPARAM lPara
     }
 }
 
-// INT_PTR, DLGPROC's return type: int on Win32, as BOOL is, so the same code and name; x64's DLGPROC needs it (#4421)
+// INT_PTR, DLGPROC's return type: int on Win32, as bool is, so the same code and name; x64's DLGPROC needs it (#4421)
 INT_PTR CALLBACK DialogFunc(HWND hDlg, UINT message, WPARAM wParam, LPARAM lParam)
 {
     switch (message)
@@ -1622,7 +1622,7 @@ RwBool psSelectDevice()
     // and the choices are saved again on OK
     if (!multiMonitor)
     {
-        DWORD adapter;
+        uint32 adapter;
         DWORD type;
 
         selectedRenderer = activeRenderer; // the one WinMain selected (SelectSavedRenderer)
@@ -2029,7 +2029,7 @@ static void ReadPadState(SDL_Gamepad* pad, JoyState* state)
     // the hat: hundredths of a degree clockwise from up, 0xffff centred
     int x = (SDL_GetGamepadButton(pad, SDL_GAMEPAD_BUTTON_DPAD_RIGHT) ? 1 : 0) - (SDL_GetGamepadButton(pad, SDL_GAMEPAD_BUTTON_DPAD_LEFT) ? 1 : 0);
     int y = (SDL_GetGamepadButton(pad, SDL_GAMEPAD_BUTTON_DPAD_DOWN) ? 1 : 0) - (SDL_GetGamepadButton(pad, SDL_GAMEPAD_BUTTON_DPAD_UP) ? 1 : 0);
-    static const DWORD hat[3][3] = {
+    static const uint32 hat[3][3] = {
         {31500, 0, 4500},      // up-left, up, up-right
         {27000, 0xffff, 9000}, // left, centre, right
         {22500, 18000, 13500}, // down-left, down, down-right
@@ -2076,7 +2076,7 @@ int CapturePad(unsigned int padID)
         padX1 = state.lX * 0.0005f;
         padY1 = state.lY * 0.0005f;
 
-        DWORD pov = state.rgdwPOV[0];
+        uint32 pov = state.rgdwPOV[0];
 
         if (LOWORD(pov) != 0xffff)
         {
@@ -2322,7 +2322,7 @@ void CGamma::setGamma(float fGamma, bool bApply)
 
             for (int i = 0; i < 256; i++)
             {
-                WORD value = (WORD)(pow((i + 1) * (1.0f / 256.0f), exponent) * 65535.0);
+                uint16 value = (uint16)(pow((i + 1) * (1.0f / 256.0f), exponent) * 65535.0);
 
                 gammaTable.blue[i] = value;
                 gammaTable.green[i] = value;
@@ -2338,18 +2338,18 @@ char* getDvdGamePath()
 {
     char root[5];
     char* result = NULL;
-    DWORD size;
+    uint32 size;
     char volume[256];
     int length = 0;
 
     SetErrorMode(SEM_FAILCRITICALERRORS);
 
-    DWORD needed = GetLogicalDriveStringsA(0, NULL);
+    uint32 needed = GetLogicalDriveStringsA(0, NULL);
     char* drives = new char[needed];
 
     size = GetLogicalDriveStringsA(needed, drives);
 
-    for (DWORD i = 0; i < size; i++)
+    for (uint32 i = 0; i < size; i++)
     {
         root[length] = drives[i];
         length++;
@@ -2382,7 +2382,7 @@ CJoySticks::CJoySticks()
 
 RwBool psInitialize()
 {
-    DWORD features;
+    uint32 features;
     OSVERSIONINFOA version;
     MEMORYSTATUS memory;
 

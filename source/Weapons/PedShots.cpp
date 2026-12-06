@@ -45,7 +45,7 @@ static void ForceCollision()
 {
     for (int i = 0; i <= NetHook_GetLastPlayerID() && i < MAX_PLAYERS; i++)
     {
-        CPed* pPed = NetHook_IsPlayerSlotUsed((WORD)i) ? NetHook_GetRemotePlayerPed((WORD)i) : nullptr;
+        CPed* pPed = NetHook_IsPlayerSlotUsed((uint16)i) ? NetHook_GetRemotePlayerPed((uint16)i) : nullptr;
         if (pPed && !pPed->m_nPedFlags.bInVehicle)
         {
             s_bSavedCollision[i] = pPed->GetUsesCollision();
@@ -58,7 +58,7 @@ static void RestoreCollision()
 {
     for (int i = 0; i <= NetHook_GetLastPlayerID() && i < MAX_PLAYERS; i++)
     {
-        CPed* pPed = NetHook_IsPlayerSlotUsed((WORD)i) ? NetHook_GetRemotePlayerPed((WORD)i) : nullptr;
+        CPed* pPed = NetHook_IsPlayerSlotUsed((uint16)i) ? NetHook_GetRemotePlayerPed((uint16)i) : nullptr;
         if (pPed && !pPed->m_nPedFlags.bInVehicle)
             pPed->SetUsesCollision(s_bSavedCollision[i]);
     }

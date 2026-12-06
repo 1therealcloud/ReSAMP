@@ -3,29 +3,29 @@
 #include <windows.h>
 
 // RPC_ClickTextDraw, 0xffff when the player cancels, set by the netcode
-typedef void (*TextDrawClickProc)(WORD textDrawId);
+typedef void (*TextDrawClickProc)(uint16 textDrawId);
 
 class CTextDrawSelection
 {
 public:
-    BOOL m_bEnabled;
-    WORD m_wHoveredId;
-    DWORD m_dwHoverColor;
+    bool m_bEnabled;
+    uint16 m_wHoveredId;
+    uint32 m_dwHoverColor;
     TextDrawClickProc m_pClickProc;
 
     CTextDrawSelection();
 
     // color is rgba as sent by SelectTextDraw
-    void Enable(DWORD color);
+    void Enable(uint32 color);
     void Disable();
-    BOOL IsActive()
+    bool IsActive()
     {
         return m_bEnabled;
     }
     void ResetTextDraws();
     void UpdateHovered();
     void SendNotification();
-    BOOL MsgProc(UINT message, WPARAM wparam, LPARAM lparam);
+    bool MsgProc(UINT message, WPARAM wparam, LPARAM lparam);
     void Process();
     void SetClickHandler(TextDrawClickProc proc)
     {

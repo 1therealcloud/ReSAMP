@@ -42,9 +42,9 @@ HANDLE cdSemaphore;
 DWORD streamingThreadId;
 static CdStreamReadInfo* gpReadInfo;
 static Queue gChannelRequestQ;
-BOOL overlappedIO;         // without the thread, reads are overlapped
-BOOL streamingInitialized; // the reader thread runs the reads
-DWORD streamCreateFlags;   // CreateFileA's flags for the images, besides FILE_FLAG_RANDOM_ACCESS and read-only
+bool overlappedIO;         // without the thread, reads are overlapped
+bool streamingInitialized; // the reader thread runs the reads
+uint32 streamCreateFlags;  // CreateFileA's flags for the images, besides FILE_FLAG_RANDOM_ACCESS and read-only
 static int lastPosnRead = 0;
 
 int32 GetGTA3ImgSize()

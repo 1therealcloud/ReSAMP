@@ -31,9 +31,9 @@ NET_WIRE_OFFSET(NET_ATTACHED_OBJECT, vecScale, 32);
 NET_WIRE_OFFSET(NET_ATTACHED_OBJECT, dwMaterialColor1, 44);
 NET_WIRE_OFFSET(NET_ATTACHED_OBJECT, dwMaterialColor2, 48);
 
-void PlayerAttachObject(WORD wPlayerID, int iIndex, const NET_ATTACHED_OBJECT* pInfo);
-void PlayerRemoveAttachedObject(WORD wPlayerID, int iIndex);
-void PlayerRemoveAllAttachedObjects(WORD wPlayerID);
+void PlayerAttachObject(uint16 wPlayerID, int iIndex, const NET_ATTACHED_OBJECT* pInfo);
+void PlayerRemoveAttachedObject(uint16 wPlayerID, int iIndex);
+void PlayerRemoveAllAttachedObjects(uint16 wPlayerID);
 void RemoveAllAttachedObjects();
 // every frame, after the peds are animated
 void ProcessAttachedObjects();

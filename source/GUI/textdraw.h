@@ -12,14 +12,14 @@
 // wire layout of RPC_ShowTextDraw
 struct TextDrawTransmit
 {
-    BYTE flags; // 1 box, 2 left, 4 right, 8 center, 16 proportional
+    uint8 flags; // 1 box, 2 left, 4 right, 8 center, 16 proportional
     float letterWidth, letterHeight;
-    DWORD letterColor;
+    uint32 letterColor;
     float lineWidth, lineHeight;
-    DWORD boxColor;
-    BYTE shadow, outline;
-    DWORD backgroundColor;
-    BYTE style, selectable;
+    uint32 boxColor;
+    uint8 shadow, outline;
+    uint32 backgroundColor;
+    uint8 style, selectable;
     float x, y;
     short model;
     float rotation[3];
@@ -31,19 +31,19 @@ struct TextDrawTransmit
 struct TextDrawData
 {
     float letterWidth, letterHeight;
-    DWORD letterColor;
-    BYTE unknown0c, centered, box;
+    uint32 letterColor;
+    uint8 unknown0c, centered, box;
     float lineWidth, lineHeight;
-    DWORD boxColor;
-    BYTE proportional;
-    DWORD backgroundColor;
-    BYTE shadow, outline, alignLeft, alignRight;
-    DWORD style;
+    uint32 boxColor;
+    uint8 proportional;
+    uint32 backgroundColor;
+    uint8 shadow, outline, alignLeft, alignRight;
+    uint32 style;
     float x, y;
-    BYTE unknown30[8];
-    DWORD parameter1, parameter2;
+    uint8 unknown30[8];
+    uint32 parameter1, parameter2;
     int textureSlot;
-    BYTE selectable;
+    uint8 selectable;
     short model;
     float rotation[3];
     float zoom;
@@ -54,13 +54,13 @@ struct TextDrawState
 {
     char text[801];
     char processedText[801];
-    BYTE unknown642[801];
+    uint8 unknown642[801];
     TextDrawData format;
-    BYTE unknown9be;
-    BYTE hasSelectableRect, hasKeyCodes;
+    uint8 unknown9be;
+    uint8 hasSelectableRect, hasKeyCodes;
     RECT selectableRect;
-    BYTE hovered;
-    DWORD hoverColor;
+    uint8 hovered;
+    uint32 hoverColor;
 };
 
 class CTextDraw
@@ -90,9 +90,9 @@ static_assert(sizeof(CTextDraw) == 0x9d6, "CTextDraw size");
 
 // texture slots shared by style 4 sprites and style 5 previews, each a CSprite2d's texture
 extern RwTexture* g_textDrawTextures[MAX_TEXT_DRAW_TEXTURES];
-extern DWORD g_textDrawTextureUsed[MAX_TEXT_DRAW_TEXTURES];
+extern uint32 g_textDrawTextureUsed[MAX_TEXT_DRAW_TEXTURES];
 
 int GameAllocateTextDrawTexture();
 void GameReleaseTextDrawTexture(int slot);
 void GameDestroyTextDrawTexture(RwTexture* texture);
-BOOL GameInitializeTextDrawTextures();
+bool GameInitializeTextDrawTextures();

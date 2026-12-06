@@ -138,7 +138,7 @@ void CRemotePlayer::ClearSyncedKeys()
     m_psSync.lrAnalog = m_psSync.udAnalog = m_psSync.wKeys = 0;
 }
 
-void CRemotePlayer::SetState(BYTE byteState)
+void CRemotePlayer::SetState(uint8 byteState)
 {
     if (byteState == m_byteState)
         return;
@@ -158,7 +158,7 @@ void CRemotePlayer::Process()
         return;
 
     CNetVehiclePool* pVehiclePool = pNetGame->GetVehiclePool();
-    DWORD dwNow = PlatGetTickCount();
+    uint32 dwNow = PlatGetTickCount();
 
     // stale sync: stop pressing keys
     if (dwNow - m_dwLastRecvTick > 3000)
@@ -204,7 +204,7 @@ void CRemotePlayer::Process()
     }
     else if (m_byteState == PLAYER_STATE_DRIVER || m_byteState == PLAYER_STATE_PASSENGER)
     {
-        WORD wVeh = m_byteState == PLAYER_STATE_DRIVER ? m_icSync.VehicleID : m_psSync.VehicleID;
+        uint16 wVeh = m_byteState == PLAYER_STATE_DRIVER ? m_icSync.VehicleID : m_psSync.VehicleID;
         CVehicle* pVehicle = pVehiclePool->GetAt(wVeh);
         if (!pVehicle)
             return;
@@ -435,7 +435,7 @@ void CRemotePlayer::ApplyVehicleExtras(CVehicle* pVehicle, float fExtra)
             pPlane->SetGearDown();
     }
     pVehicle->m_nHealth = m_icSync.fCarHealth;
-    WORD wTrailer = m_icSync.TrailerID;
+    uint16 wTrailer = m_icSync.TrailerID;
     if (!wTrailer || wTrailer >= MAX_VEHICLES)
     {
         CVehicle* pTowed = pVehicle->m_pVehicleBeingTowed;
@@ -444,7 +444,7 @@ void CRemotePlayer::ApplyVehicleExtras(CVehicle* pVehicle, float fExtra)
     }
 }
 
-void CRemotePlayer::ProcessSpecialActions(BYTE byteSpecialAction)
+void CRemotePlayer::ProcessSpecialActions(uint8 byteSpecialAction)
 {
     m_byteSpecialAction = byteSpecialAction;
     CPlayerPed* pPed = m_pPlayerPed;
@@ -510,7 +510,7 @@ void CRemotePlayer::ProcessSpecialActions(BYTE byteSpecialAction)
 
 void CRemotePlayer::HandleAnimations()
 {
-    DWORD dwAnim = m_ofSync.iCurrentAnimationID;
+    uint32 dwAnim = m_ofSync.iCurrentAnimationID;
     if (m_dwAppliedAnimation != dwAnim)
     {
         if (dwAnim)
@@ -533,14 +533,14 @@ void CRemotePlayer::HandleAnimations()
 // wSurfInfo: vehicle id below MAX_VEHICLES, object id + MAX_VEHICLES above
 CEntity* CRemotePlayer::GetSurfingEntity()
 {
-    WORD wID = m_ofSync.wSurfInfo;
+    uint16 wID = m_ofSync.wSurfInfo;
     if (m_byteState != PLAYER_STATE_ONFOOT || !wID || wID == 0xffff || wID >= MAX_VEHICLES + MAX_OBJECTS + 1100)
         return nullptr;
     if (wID < MAX_VEHICLES)
         return (CEntity*)pNetGame->GetVehiclePool()->GetAt(wID);
     if (!pNetGame->GetObjectPool())
         return nullptr;
-    return (CEntity*)pNetGame->GetObjectPool()->GetAt((WORD)(wID - MAX_VEHICLES));
+    return (CEntity*)pNetGame->GetObjectPool()->GetAt((uint16)(wID - MAX_VEHICLES));
 }
 
 void CRemotePlayer::ApplySurfingMatrix(CEntity* pEntity)
@@ -553,15 +553,15 @@ void CRemotePlayer::ApplySurfingMatrix(CEntity* pEntity)
     m_pPlayerPed->SetPosition(vecPos);
 }
 
-void CRemotePlayer::ArmSyncedWeapon(BYTE byteWeapon)
+void CRemotePlayer::ArmSyncedWeapon(uint8 byteWeapon)
 {
     if (byteWeapon >= WEAPONTYPE_LAST_WEAPONTYPE)
         return;
     eWeaponType eType = (eWeaponType)byteWeapon;
-    if ((BYTE)m_pPlayerPed->GetWeapon()->m_eWeaponType == byteWeapon)
+    if ((uint8)m_pPlayerPed->GetWeapon()->m_eWeaponType == byteWeapon)
         return;
     m_pPlayerPed->SetCurrentWeapon(eType);
-    if ((BYTE)m_pPlayerPed->GetWeapon()->m_eWeaponType == byteWeapon)
+    if ((uint8)m_pPlayerPed->GetWeapon()->m_eWeaponType == byteWeapon)
         return;
     // sa-mp gives the weapon with 9999 ammo then arms it
     if (eType != WEAPONTYPE_UNARMED)
@@ -574,7 +574,7 @@ void CRemotePlayer::ArmSyncedWeapon(BYTE byteWeapon)
     m_pPlayerPed->SetCurrentWeapon(eType);
 }
 
-void CRemotePlayer::StoreSyncData(ONFOOT_SYNC_DATA* pData, DWORD dwTime)
+void CRemotePlayer::StoreSyncData(ONFOOT_SYNC_DATA* pData, uint32 dwTime)
 {
     // drop packets older than the last one applied
     if (dwTime && (int)(dwTime - m_dwLastNetworkTimestamp) < 0)
@@ -595,7 +595,7 @@ void CRemotePlayer::StoreSyncData(ONFOOT_SYNC_DATA* pData, DWORD dwTime)
     SetState(PLAYER_STATE_ONFOOT);
 }
 
-void CRemotePlayer::StoreInCarSyncData(INCAR_SYNC_DATA* pData, DWORD dwTime)
+void CRemotePlayer::StoreInCarSyncData(INCAR_SYNC_DATA* pData, uint32 dwTime)
 {
     if (dwTime && (int)(dwTime - m_dwLastNetworkTimestamp) < 0)
         return;
@@ -633,7 +633,7 @@ void CRemotePlayer::StoreAimSyncData(AIM_SYNC_DATA* pData)
         m_pPlayerPed->GetPlayerData()->m_fLookPitch = pData->fAimZ;
     // 3 reloading, 2 more than one bullet, 0/1 last bullet or none
     CWeapon* pWeapon = m_pPlayerPed->GetWeapon();
-    BYTE byteState = pData->GetWeaponState();
+    uint8 byteState = pData->GetWeaponState();
     if (byteState == 3)
         pWeapon->m_eState = WEAPONSTATE_RELOADING;
     else if (byteState != 2)
@@ -645,7 +645,7 @@ void CRemotePlayer::StoreAimSyncData(AIM_SYNC_DATA* pData)
 void CRemotePlayer::StoreTrailerSyncData(TRAILER_SYNC_DATA* pData)
 {
     memcpy(&m_trSync, pData, sizeof(TRAILER_SYNC_DATA));
-    WORD wID = pData->trailerID;
+    uint16 wID = pData->trailerID;
     if (!wID || wID == 0xffff || !pNetGame)
         return;
     CVehicle* pTrailer = pNetGame->GetVehiclePool()->GetAt(wID);
@@ -690,7 +690,7 @@ void CRemotePlayer::StoreTrailerSyncData(TRAILER_SYNC_DATA* pData)
 
 void CRemotePlayer::StoreUnoccupiedSyncData(UNOCCUPIED_SYNC_DATA* pData)
 {
-    WORD wID = pData->VehicleID;
+    uint16 wID = pData->VehicleID;
     if (!wID || wID == 0xffff || !pNetGame)
         return;
     CVehicle* pVehicle = pNetGame->GetVehiclePool()->GetAt(wID);
@@ -788,7 +788,7 @@ void CRemotePlayer::HideGlobalMarker()
     m_bShowGlobalMarker = false;
 }
 
-bool CRemotePlayer::Spawn(BYTE byteTeam, int iSkin, CVector* vecPos, float fRotation, DWORD dwColor, BYTE byteFightingStyle)
+bool CRemotePlayer::Spawn(uint8 byteTeam, int iSkin, CVector* vecPos, float fRotation, uint32 dwColor, uint8 byteFightingStyle)
 {
     if (m_pPlayerPed)
         Remove();
@@ -861,7 +861,7 @@ void CRemotePlayer::HandleDeath()
     ResetAllSyncAttributes();
 }
 
-void CRemotePlayer::EnterVehicle(WORD wVehicleID, bool bPassenger)
+void CRemotePlayer::EnterVehicle(uint16 wVehicleID, bool bPassenger)
 {
     if (!pNetGame || !m_pPlayerPed)
         return;
@@ -891,7 +891,7 @@ void CRemotePlayer::Say(const char* szText)
         pChatWindow->AddChatMessage(szName, GetPlayerColorAsARGB(), szText);
 }
 
-void CRemotePlayer::SetPlayerColor(DWORD dwColor)
+void CRemotePlayer::SetPlayerColor(uint32 dwColor)
 {
     m_dwPlayerColor = dwColor;
     NetSetPlayerColor(m_wPlayerID, dwColor);
@@ -902,13 +902,13 @@ void CRemotePlayer::SetPlayerColor(DWORD dwColor)
 }
 
 // sa-mp reads the shared colour table, so an unset colour is the id's palette entry
-DWORD CRemotePlayer::GetPlayerColorAsRGBA()
+uint32 CRemotePlayer::GetPlayerColorAsRGBA()
 {
     return NetGetPlayerColor(m_wPlayerID);
 }
 
 // alpha forced opaque as sa-mp, a hidden marker colour still shows the name
-DWORD CRemotePlayer::GetPlayerColorAsARGB()
+uint32 CRemotePlayer::GetPlayerColorAsARGB()
 {
     return (NetGetPlayerColor(m_wPlayerID) >> 8) | 0xff000000;
 }
@@ -922,7 +922,7 @@ float CRemotePlayer::GetDistanceFromLocalPlayer()
 }
 
 // sa-mp CPed::SetKeys: synced key word to an engine controller state
-static void BuildControllerState(CControllerState& out, const CControllerState& last, WORD lr, WORD ud, WORD keys, bool bInVehicle, bool bJetpack)
+static void BuildControllerState(CControllerState& out, const CControllerState& last, uint16 lr, uint16 ud, uint16 keys, bool bInVehicle, bool bJetpack)
 {
     memset(&out, 0, sizeof(out));
     out.LeftStickX = (int16)lr;
@@ -972,7 +972,7 @@ void CRemotePlayer::ApplyControlState(bool bSwapFocus)
     s->pad1Disable = pad1->DisablePlayerControls;
     pad0->DisablePlayerControls = pad1->DisablePlayerControls = 0;
 
-    WORD lr, ud, keys;
+    uint16 lr, ud, keys;
     if (m_byteState == PLAYER_STATE_DRIVER)
         lr = m_icSync.lrAnalog, ud = m_icSync.udAnalog, keys = m_icSync.wKeys;
     else if (m_byteState == PLAYER_STATE_PASSENGER)

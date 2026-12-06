@@ -18,8 +18,8 @@ public:
     void ResetAllSyncAttributes();
 
     // incoming sync
-    void StoreSyncData(ONFOOT_SYNC_DATA* pData, DWORD dwTime);
-    void StoreInCarSyncData(INCAR_SYNC_DATA* pData, DWORD dwTime);
+    void StoreSyncData(ONFOOT_SYNC_DATA* pData, uint32 dwTime);
+    void StoreInCarSyncData(INCAR_SYNC_DATA* pData, uint32 dwTime);
     void StorePassengerSyncData(PASSENGER_SYNC_DATA* pData);
     void StoreAimSyncData(AIM_SYNC_DATA* pData);
     void StoreTrailerSyncData(TRAILER_SYNC_DATA* pData);
@@ -31,19 +31,19 @@ public:
     void HideGlobalMarker();
 
     // lifetime
-    bool Spawn(BYTE byteTeam, int iSkin, CVector* vecPos, float fRotation, DWORD dwColor, BYTE byteFightingStyle);
+    bool Spawn(uint8 byteTeam, int iSkin, CVector* vecPos, float fRotation, uint32 dwColor, uint8 byteFightingStyle);
     void Remove();
     void HandleDeath();
     void PutInCurrentVehicle();
-    void EnterVehicle(WORD wVehicleID, bool bPassenger);
+    void EnterVehicle(uint16 wVehicleID, bool bPassenger);
     void ExitVehicle();
     void Say(const char* szText);
 
-    void SetID(WORD wPlayerID)
+    void SetID(uint16 wPlayerID)
     {
         m_wPlayerID = wPlayerID;
     }
-    WORD GetID()
+    uint16 GetID()
     {
         return m_wPlayerID;
     }
@@ -56,16 +56,16 @@ public:
         return m_iGameSlot;
     }
     CVehicle* GetVehicle();
-    WORD GetVehicleID()
+    uint16 GetVehicleID()
     {
         return m_VehicleID;
     }
 
-    BYTE GetState()
+    uint8 GetState()
     {
         return m_byteState;
     }
-    void SetState(BYTE byteState);
+    void SetState(uint8 byteState);
     bool IsActive()
     {
         return m_pPlayerPed != nullptr && m_byteState != PLAYER_STATE_NONE;
@@ -78,11 +78,11 @@ public:
     {
         return m_bIsNPC;
     }
-    void SetTeam(BYTE byteTeam)
+    void SetTeam(uint8 byteTeam)
     {
         m_byteTeam = byteTeam;
     }
-    BYTE GetTeam()
+    uint8 GetTeam()
     {
         return m_byteTeam;
     }
@@ -90,7 +90,7 @@ public:
     {
         m_bShowNameTag = bShow;
     }
-    BYTE GetSpecialAction()
+    uint8 GetSpecialAction()
     {
         return m_byteSpecialAction;
     }
@@ -110,9 +110,9 @@ public:
         return m_fReportedArmour;
     }
 
-    void SetPlayerColor(DWORD dwColor);
-    DWORD GetPlayerColorAsRGBA();
-    DWORD GetPlayerColorAsARGB();
+    void SetPlayerColor(uint32 dwColor);
+    uint32 GetPlayerColorAsRGBA();
+    uint32 GetPlayerColorAsARGB();
 
     float GetDistanceFromLocalPlayer();
 
@@ -140,36 +140,36 @@ private:
     void UpdateVehicleRotation();
     void ApplyVehicleExtras(CVehicle* pVehicle, float fExtra);
     void UpdateTrainDriverMatrixAndSpeed(CVector* vecPos, CVector* vecMoveSpeed, float fSpeed);
-    void ProcessSpecialActions(BYTE byteSpecialAction);
+    void ProcessSpecialActions(uint8 byteSpecialAction);
     void HandleVehicleEntryExit();
     void HandleAnimations();
-    void ArmSyncedWeapon(BYTE byteWeapon);
+    void ArmSyncedWeapon(uint8 byteWeapon);
     CEntity* GetSurfingEntity();
     void ApplySurfingMatrix(CEntity* pEntity);
 
-    WORD m_wPlayerID;
+    uint16 m_wPlayerID;
     CPlayerPed* m_pPlayerPed;
     int m_iGameSlot; // CWorld::Players slot, 2..209
     CVehicle* m_pCurrentVehicle;
-    WORD m_VehicleID;
-    BYTE m_byteState;
-    BYTE m_byteUpdateFromNetwork;
-    BYTE m_byteSeatID;
-    BYTE m_byteTeam;
-    BYTE m_byteSpecialAction;
+    uint16 m_VehicleID;
+    uint8 m_byteState;
+    uint8 m_byteUpdateFromNetwork;
+    uint8 m_byteSeatID;
+    uint8 m_byteTeam;
+    uint8 m_byteSpecialAction;
     bool m_bIsNPC;
     bool m_bShowNameTag;
     bool m_bPassengerDriveByMode;
     bool m_bJetpack;
-    DWORD m_dwAppliedAnimation;
+    uint32 m_dwAppliedAnimation;
     bool m_bScriptedAnimation;
     float m_fReportedHealth;
     float m_fReportedArmour;
-    DWORD m_dwLastRecvTick;
-    DWORD m_dwLastNetworkTimestamp;
-    DWORD m_dwLastHeadUpdate;
-    DWORD m_dwWaitForEntryExitAnims;
-    DWORD m_dwPlayerColor;
+    uint32 m_dwLastRecvTick;
+    uint32 m_dwLastNetworkTimestamp;
+    uint32 m_dwLastHeadUpdate;
+    uint32 m_dwWaitForEntryExitAnims;
+    uint32 m_dwPlayerColor;
 
     CVector m_vecOnFootTargetPos;
     CVector m_vecOnFootTargetSpeed;
@@ -185,7 +185,7 @@ private:
     int m_iArrowMarker = -1;
 
     // saved local state while ApplyControlState is in effect
-    BYTE m_SavedPad[0x130];
+    uint8 m_SavedPad[0x130];
     bool m_bControlStateApplied;
     unsigned char m_SavedPlayerInFocus;
 };

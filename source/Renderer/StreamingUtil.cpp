@@ -6,7 +6,7 @@
 
 // as sa-mp's CGame::SetRequiredVehicleModels: the 80 most used vehicle models (count per model from InitGame)
 // are loaded and kept; the previous set becomes deletable again
-void SetRequiredVehicleModels(const BYTE byteCounts[212])
+void SetRequiredVehicleModels(const uint8 byteCounts[212])
 {
     static bool s_bKept[212];
     // sa-mp releases every loaded vehicle model first, not only its own kept set

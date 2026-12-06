@@ -64,7 +64,7 @@ struct NETGAME_SETTINGS
     bool bAllowWeapons;
     float fGravity;
     bool bDisableEnterExits;
-    BOOL bVehicleFriendlyFire;
+    uint32 bVehicleFriendlyFire; // read as 4 bytes
     bool bHoldTime;
     bool bInstagib;
     bool bZoneNames;
@@ -72,9 +72,9 @@ struct NETGAME_SETTINGS
     int iSpawnsAvailable;
     float fNameTagDrawDistance;
     bool bManualVehicleEngineAndLight;
-    BYTE byteWorldTime_Hour;
-    BYTE byteWorldTime_Minute;
-    BYTE byteWeather;
+    uint8 byteWorldTime_Hour;
+    uint8 byteWorldTime_Minute;
+    uint8 byteWeather;
     bool bNameTagLOS;
     int iShowPlayerMarkers;
     float fGlobalChatRadius;
@@ -174,8 +174,8 @@ public:
     void ShutdownForGameModeRestart();
 
     void ResetMapIcons();
-    void SetMapIcon(BYTE byteIndex, float fX, float fY, float fZ, BYTE byteIcon, DWORD dwColor, int iStyle);
-    void DisableMapIcon(BYTE byteIndex);
+    void SetMapIcon(uint8 byteIndex, float fX, float fY, float fZ, uint8 byteIcon, uint32 dwColor, int iStyle);
+    void DisableMapIcon(uint8 byteIndex);
 
     void UpdatePlayerScoresAndPings();
     void ToggleNameTagStatus();
@@ -184,7 +184,7 @@ public:
         return m_bShowNameTagStatus;
     }
 
-    DWORD GetTime();
+    uint32 GetTime();
 
     // shared settings toggled by rpcs
     bool m_bDisableVehicleCollisions;
@@ -227,8 +227,8 @@ private:
 
     NETGAME_SETTINGS m_Settings;
     int m_iGameState;
-    DWORD m_dwLastConnectAttempt;
-    DWORD m_dwLastScoreUpdate;
+    uint32 m_dwLastConnectAttempt;
+    uint32 m_dwLastScoreUpdate;
     // utf-8
     char m_szHostName[256 * 4 + 1];
     char m_szHostOrIp[256];

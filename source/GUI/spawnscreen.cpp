@@ -46,7 +46,7 @@ void CSpawnScreen::OnButton(int id)
 }
 
 // samp only flips the dialog's visibility, the class selection owns the cursor mode
-void CSpawnScreen::Show(BOOL show)
+void CSpawnScreen::Show(bool show)
 {
     if (!m_pDialog)
         return;
@@ -60,7 +60,7 @@ void CSpawnScreen::Show(BOOL show)
 }
 
 // samp's spawn dialog MsgProc, it has no keyboard input and the caller ignores the result
-BOOL CSpawnScreen::MsgProc(UINT message, WPARAM wparam, LPARAM lparam)
+bool CSpawnScreen::MsgProc(UINT message, WPARAM wparam, LPARAM lparam)
 {
     if (!m_pDialog || !m_pDialog->GetVisible())
         return FALSE;

@@ -4,7 +4,6 @@
 // methods are declared in Ped.h
 
 class CPed;
-typedef unsigned long DWORD;
 
 // held object types as sa-mp numbers them
 #define STUFF_NONE 0
@@ -17,8 +16,8 @@ typedef unsigned long DWORD;
 void ProcessPedPoses();
 
 // sa-mp's 0..50000 drunk level of the local player, beer/wine add 1250
-DWORD GetDrunkLevel();
-void SetDrunkLevel(DWORD dwLevel);
+uint32 GetDrunkLevel();
+void SetDrunkLevel(uint32 dwLevel);
 // per frame while spawned: decays the level, drives the engine's drunkenness and drunk steering
 void ProcessDrunk(CPed* pPed);
 

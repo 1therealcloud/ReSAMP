@@ -25,10 +25,10 @@ void cmdToggleObjectLight(char* params);
 void cmdCmpStat(char* params);
 
 // toggles samp keeps for its renderers
-extern BOOL g_bShowVehicleInfo;
-extern BOOL g_bCameraTargetLabels;
-extern BOOL g_bHudScaleFix;
-extern BOOL g_bObjectLighting;
+extern bool g_bShowVehicleInfo;
+extern bool g_bCameraTargetLabels;
+extern bool g_bHudScaleFix;
+extern bool g_bObjectLighting;
 
 // /dl vehicle info and /ctd camera target labels, drawn with the world space gui
 void ClientDrawDebugLabels();

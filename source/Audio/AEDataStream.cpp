@@ -30,7 +30,7 @@ size_t CAEDataStream::FillBuffer(void* dest, size_t destSize)
 {
     DWORD dwBytes;
 
-    DWORD toRead = MIN((DWORD)destSize, m_cur - m_size - m_start);
+    uint32 toRead = MIN((uint32)destSize, m_cur - m_size - m_start);
 
     if (!ReadFile(m_File, dest, toRead, &dwBytes, NULL))
         GetLastError();
@@ -118,7 +118,7 @@ HRESULT CAEDataStream::Stat(STATSTG* pstatstg, DWORD grfStatFlag)
     if (pstatstg == NULL || grfStatFlag != STATFLAG_NONAME)
         return E_INVALIDARG;
 
-    DWORD size = GetFileSize(m_File, NULL);
+    uint32 size = GetFileSize(m_File, NULL);
 
     if (size == INVALID_FILE_SIZE)
         return HRESULT_FROM_WIN32(GetLastError());

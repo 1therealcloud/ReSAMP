@@ -15,7 +15,7 @@
 #include <sys/stat.h>
 
 RwTexture* g_textDrawTextures[MAX_TEXT_DRAW_TEXTURES];
-DWORD g_textDrawTextureUsed[MAX_TEXT_DRAW_TEXTURES];
+uint32 g_textDrawTextureUsed[MAX_TEXT_DRAW_TEXTURES];
 
 static const float g_textDrawHalf = 0.5f;
 static const float g_textDrawVirtualWidth = 640.0f;
@@ -23,7 +23,7 @@ static const float g_textDrawVirtualHeight = 448.0f;
 static const char g_textDrawUnmatchedTilde[23] = "Error: unmatched tilde";
 static const char g_textDrawLongKeyString[40] = "Error: can't use k-codes in long string";
 
-static CRGBA TextDrawColor(DWORD color)
+static CRGBA TextDrawColor(uint32 color)
 {
     // the dword is passed on as the CRGBA it was sent as
     CRGBA rgba;
@@ -31,13 +31,13 @@ static CRGBA TextDrawColor(DWORD color)
     return rgba;
 }
 
-static BOOL GameFileExists(const char* path)
+static bool GameFileExists(const char* path)
 {
     struct _stat state;
     return _stat(path, &state) == 0;
 }
 
-static BOOL GameLoadTextureDictionary(const char* name, const char* filename, BYTE fromSamp)
+static bool GameLoadTextureDictionary(const char* name, const char* filename, uint8 fromSamp)
 {
     char directory[65], path[129];
     if (fromSamp)
@@ -103,7 +103,7 @@ void GameDestroyTextDrawTexture(RwTexture* texture)
     sprite.Delete();
 }
 
-static void GameDrawTextDrawTexture(RwTexture* texture, const CRect& rect, DWORD color)
+static void GameDrawTextDrawTexture(RwTexture* texture, const CRect& rect, uint32 color)
 {
     if (texture)
     {
@@ -116,7 +116,7 @@ static void GameDrawTextDrawTexture(RwTexture* texture, const CRect& rect, DWORD
 }
 
 // usage flags first, then the textures, without releasing them
-BOOL GameInitializeTextDrawTextures()
+bool GameInitializeTextDrawTextures()
 {
     memset(g_textDrawTextureUsed, 0, sizeof(g_textDrawTextureUsed));
     memset(g_textDrawTextures, 0, sizeof(g_textDrawTextures));
@@ -284,7 +284,7 @@ void CTextDraw::OnLostDevice()
 
 void CTextDraw::DrawTexture()
 {
-    const BYTE highlighted = data.hovered;
+    const uint8 highlighted = data.hovered;
     const float scaleX = (float)((double)RsGlobal.screenWidth * gfHudScaleX);
     const float scaleY = (float)((double)RsGlobal.screenHeight * gfHudScaleY);
     // the sprite's rectangle: left, top edge, right, bottom edge
@@ -292,7 +292,7 @@ void CTextDraw::DrawTexture()
     const float top = data.format.y * scaleY;
     const float right = (float)(((double)data.format.x + data.format.lineWidth) * scaleX);
     const float bottom = (float)(((double)data.format.y + data.format.lineHeight) * scaleY);
-    const DWORD color = highlighted ? data.hoverColor : data.format.letterColor;
+    const uint32 color = highlighted ? data.hoverColor : data.format.letterColor;
     GameDrawTextDrawTexture(g_textDrawTextures[data.format.textureSlot], CRect(left, top, right, bottom), color);
     RECT& selection = data.selectableRect;
     const LONG selectionLeft = (LONG)(__int64)left;
@@ -350,7 +350,7 @@ void CTextDraw::DrawText()
     {
         const LONG left = (LONG)(__int64)(posX - (double)wrapY * g_textDrawHalf);
         selection.left = left;
-        selection.right = (LONG)((DWORD)left + (DWORD)(__int64)wrapY);
+        selection.right = (LONG)((uint32)left + (uint32)(__int64)wrapY);
     }
     else
     {

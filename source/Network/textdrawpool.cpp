@@ -34,7 +34,7 @@ CTextDrawPool::CTextDrawPool()
     GameInitializeTextDrawTextures();
 }
 
-void CTextDrawPool::Delete(WORD id)
+void CTextDrawPool::Delete(uint16 id)
 {
     // samp indexes unchecked
     if (id >= MAX_TEXT_DRAWS_TOTAL)
@@ -60,7 +60,7 @@ CTextDrawPool::~CTextDrawPool()
     }
 }
 
-CTextDraw* CTextDrawPool::Create(WORD id, const TextDrawTransmit* info, const char* text)
+CTextDraw* CTextDrawPool::Create(uint16 id, const TextDrawTransmit* info, const char* text)
 {
     // samp indexes unchecked
     if (id >= MAX_TEXT_DRAWS_TOTAL)

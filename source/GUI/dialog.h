@@ -19,7 +19,7 @@ enum
 };
 
 // sends RPC_DialogResponse, set by the netcode
-typedef void (*DialogResponseProc)(WORD id, BYTE button, WORD listItem, const char* input);
+typedef void (*DialogResponseProc)(uint16 id, uint8 button, uint16 listItem, const char* input);
 
 // samp's server dialog on the shared server CDXUTDialog: caption, text, ime input or list, two buttons
 class CDialog
@@ -29,13 +29,13 @@ public:
     CDXUTDialog* m_pDialog;
     CDXUTListBoxDL* m_pList;
     CDXUTIMEEditBox* m_pInput;
-    BOOL m_bActive;
+    bool m_bActive;
     int m_nType, m_nId;
     char* m_szText;
     int m_nTextWidth, m_nTextHeight;
     // utf-8, the sizes hold samp's lengths in characters
     char m_szTitle[64 * PLAT_UTF8_MAX_CHAR + 1];
-    BOOL m_bServerSide;
+    bool m_bServerSide;
     int m_nColumnCount;
     char m_szColumnTitles[4][128 * PLAT_UTF8_MAX_CHAR + 1];
     int m_nColumnWidths[4];
@@ -45,12 +45,12 @@ public:
     ~CDialog();
 
     void ResetDialogControls(CDXUTDialog* dialog);
-    void Show(int id, int type, const char* title, const char* text, const char* button1, const char* button2, BOOL serverSide);
+    void Show(int id, int type, const char* title, const char* text, const char* button1, const char* button2, bool serverSide);
     void Hide();
     // samp's response: 1 for the first button, 0 for the second or escape
     void Close(char response);
     // the server dialog's part of samp's wndproc, true when consumed
-    BOOL MsgProc(UINT message, WPARAM wparam, LPARAM lparam);
+    bool MsgProc(UINT message, WPARAM wparam, LPARAM lparam);
     // an ime composition runs in the input
     bool IsInputHidden();
     void Draw();
@@ -71,8 +71,8 @@ private:
     // limit counts characters, output holds limit * PLAT_UTF8_MAX_CHAR + 1 bytes
     const char* CopyColumn(const char* text, char* output, int limit);
     const char* CopyLine(const char* text, char* output, int limit);
-    BOOL PopulateList(const char* text, SIZE* size);
-    int PopulateTable(const char* text, SIZE* size, BOOL header);
+    bool PopulateList(const char* text, SIZE* size);
+    int PopulateTable(const char* text, SIZE* size, bool header);
 };
 
 extern CDialog* pDialog;

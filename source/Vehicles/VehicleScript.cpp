@@ -112,7 +112,7 @@ void CVehicle::DestroyScriptVehicle(CVehicle* pVehicle)
     // carriages go with their engine
 }
 
-void CVehicle::ApplyDamageStatus(DWORD dwPanels, DWORD dwDoors, BYTE byteLights, BYTE byteTires)
+void CVehicle::ApplyDamageStatus(uint32 dwPanels, uint32 dwDoors, uint8 byteLights, uint8 byteTires)
 {
     int type = GetVehicleType();
     if (GetBaseVehicleType() == VEHICLE_TYPE_CAR)
@@ -139,7 +139,7 @@ void CVehicle::ApplyDamageStatus(DWORD dwPanels, DWORD dwDoors, BYTE byteLights,
     ApplyTireStatus(byteTires);
 }
 
-void CVehicle::ApplyTireStatus(BYTE byteTires)
+void CVehicle::ApplyTireStatus(uint8 byteTires)
 {
     if (GetBaseVehicleType() == VEHICLE_TYPE_CAR)
     {
@@ -188,7 +188,7 @@ void CVehicle::SetNumberPlateText(const char* szPlate)
 }
 
 // SetVehicleParamsEx alarm and siren, 0 / 1 set, anything else leaves it
-void CVehicle::SetAlarmParams(BYTE alarm, BYTE siren)
+void CVehicle::SetAlarmParams(uint8 alarm, uint8 siren)
 {
     if (alarm <= 1)
     {
@@ -200,7 +200,7 @@ void CVehicle::SetAlarmParams(BYTE alarm, BYTE siren)
 }
 
 // SetVehicleParamsEx bonnet, boot, doors (8-11) and windows (12-15), 0 / 1 set, anything else leaves it
-void CVehicle::SetDoorParams(const BYTE params[16])
+void CVehicle::SetDoorParams(const uint8 params[16])
 {
     // door ratios only do anything on automobiles (CVehicle::OpenDoor is empty)
     if (params[4] <= 1)

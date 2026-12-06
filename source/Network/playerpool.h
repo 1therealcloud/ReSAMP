@@ -10,9 +10,9 @@ class CPed;
 
 // sa-mp's PlayerColors: rgba by player id, the default palette until the server sets one
 void NetResetPlayerColors();
-void NetSetPlayerColor(DWORD dwIndex, DWORD dwColor);
+void NetSetPlayerColor(uint32 dwIndex, uint32 dwColor);
 // also the radar colour lookup: 1004..1006 are sa-mp's fixed blip colours, anything else is returned as is
-DWORD NetGetPlayerColor(DWORD dwIndex);
+uint32 NetGetPlayerColor(uint32 dwIndex);
 
 // per-player scoreboard info (sa-mp's CPlayerInfo, renamed to avoid the engine's CPlayerInfo)
 class CNetPlayerInfo
@@ -41,11 +41,11 @@ public:
     {
         m_iScore = iScore;
     }
-    DWORD GetPing()
+    uint32 GetPing()
     {
         return m_dwPing;
     }
-    void SetPing(DWORD dwPing)
+    void SetPing(uint32 dwPing)
     {
         m_dwPing = dwPing;
     }
@@ -58,7 +58,7 @@ private:
     CRemotePlayer* m_pRemotePlayer;
     std::string m_strName;
     int m_iScore;
-    DWORD m_dwPing;
+    uint32 m_dwPing;
     bool m_bIsNPC;
 };
 
@@ -70,18 +70,18 @@ public:
 
     bool Process();
 
-    bool New(WORD wPlayerID, const char* szPlayerName, bool bIsNPC);
-    bool Delete(WORD wPlayerID, BYTE byteReason);
+    bool New(uint16 wPlayerID, const char* szPlayerName, bool bIsNPC);
+    bool Delete(uint16 wPlayerID, uint8 byteReason);
 
     CLocalPlayer* GetLocalPlayer()
     {
         return m_pLocalPlayer;
     }
-    WORD GetLocalPlayerID()
+    uint16 GetLocalPlayerID()
     {
         return m_wLocalPlayerID;
     }
-    void SetLocalPlayerID(WORD wID)
+    void SetLocalPlayerID(uint16 wID)
     {
         m_wLocalPlayerID = wID;
     }
@@ -101,31 +101,31 @@ public:
     {
         m_iLocalPlayerScore = iScore;
     }
-    DWORD GetLocalPlayerPing()
+    uint32 GetLocalPlayerPing()
     {
         return m_dwLocalPlayerPing;
     }
-    void SetLocalPlayerPing(DWORD dwPing)
+    void SetLocalPlayerPing(uint32 dwPing)
     {
         m_dwLocalPlayerPing = dwPing;
     }
 
-    bool GetSlotState(WORD wPlayerID)
+    bool GetSlotState(uint16 wPlayerID)
     {
         return wPlayerID < MAX_PLAYERS && m_bPlayerSlotState[wPlayerID];
     }
-    CRemotePlayer* GetAt(WORD wPlayerID);
+    CRemotePlayer* GetAt(uint16 wPlayerID);
 
-    const char* GetPlayerName(WORD wPlayerID);
-    void SetPlayerName(WORD wPlayerID, const char* szName);
-    int GetPlayerScore(WORD wPlayerID);
-    void SetPlayerScore(WORD wPlayerID, int iScore);
-    DWORD GetPlayerPing(WORD wPlayerID);
-    void SetPlayerPing(WORD wPlayerID, DWORD dwPing);
-    bool IsNPC(WORD wPlayerID);
+    const char* GetPlayerName(uint16 wPlayerID);
+    void SetPlayerName(uint16 wPlayerID, const char* szName);
+    int GetPlayerScore(uint16 wPlayerID);
+    void SetPlayerScore(uint16 wPlayerID, int iScore);
+    uint32 GetPlayerPing(uint16 wPlayerID);
+    void SetPlayerPing(uint16 wPlayerID, uint32 dwPing);
+    bool IsNPC(uint16 wPlayerID);
 
     // player id for an engine ped (local player included), INVALID_PLAYER_ID when none
-    WORD FindRemotePlayerIDFromPed(CPed* pPed);
+    uint16 FindRemotePlayerIDFromPed(CPed* pPed);
     CRemotePlayer* FindRemotePlayerFromGameSlot(int iSlot);
 
     int GetLastPlayerId()
@@ -136,11 +136,11 @@ public:
     void DeactivateAll();
 
 private:
-    WORD m_wLocalPlayerID;
+    uint16 m_wLocalPlayerID;
     std::string m_strLocalPlayerName;
     CLocalPlayer* m_pLocalPlayer;
     int m_iLocalPlayerScore;
-    DWORD m_dwLocalPlayerPing;
+    uint32 m_dwLocalPlayerPing;
     int m_iLastPlayerId;
     CNetPlayerInfo* m_pPlayers[MAX_PLAYERS];
     bool m_bPlayerSlotState[MAX_PLAYERS];

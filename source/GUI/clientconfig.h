@@ -22,7 +22,7 @@ public:
     struct ConfigEntry
     {
         char name[MAX_ENTRY_NAME + 1];
-        BOOL readOnly;
+        bool readOnly;
         int type;
         int intValue;
         float floatValue;
@@ -37,23 +37,23 @@ public:
     int GetIntValue(const char* name);
     const char* GetStringValue(const char* name);
 
-    BOOL Write(const char* name, int value, BOOL readOnly = FALSE);
-    BOOL Write(const char* name, const char* value, BOOL readOnly = FALSE);
-    BOOL Write(const char* name, float value, BOOL readOnly = FALSE);
+    bool Write(const char* name, int value, bool readOnly = false);
+    bool Write(const char* name, const char* value, bool readOnly = false);
+    bool Write(const char* name, float value, bool readOnly = false);
 
-    BOOL Save();
-    BOOL Load();
+    bool Save();
+    bool Load();
 
 private:
     ConfigEntry m_entries[MAX_ENTRIES];
-    BOOL m_occupied[MAX_ENTRIES];
+    bool m_occupied[MAX_ENTRIES];
     char m_filename[MAX_PATH];
     int m_upperBound;
     bool m_loading, m_saveDeferred;
 
     void FindFirstFree();
     int CreateEntry(const char* name);
-    int PrepareWrite(const char* name, BOOL readOnly);
+    int PrepareWrite(const char* name, bool readOnly);
     static int GetType(const char* text);
     void WriteRaw(const char* name, char* value);
 };
@@ -71,4 +71,4 @@ void ClientConfigShutdown();
 bool ClientSetFrameLimiter(int fps);
 
 // head follows the camera, sa-mp.cfg disableheadmove
-extern BOOL g_bHeadMove;
+extern bool g_bHeadMove;

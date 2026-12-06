@@ -24,7 +24,7 @@ public:
     CMDPROC m_pCommandProc[MAX_CMDS];
     char m_szCommandName[MAX_CMDS][MAX_CMD_STRLEN + 1];
     int m_nCommandCount;
-    BOOL m_bEnabled;
+    bool m_bEnabled;
     char m_szInput[MAX_CMD_INPUT_BYTES + 1];
     // samp's recall, the newest first
     char m_szRecallBuffer[MAX_RECALLS][MAX_CMD_INPUT_BYTES + 1];
@@ -60,7 +60,7 @@ public:
     }
     void AddCommand(const char* name, CMDPROC command);
     // samp's input dialog MsgProc while open, true when the edit box used the message
-    BOOL MsgProc(UINT message, WPARAM wparam, LPARAM lparam);
+    bool MsgProc(UINT message, WPARAM wparam, LPARAM lparam);
     void Send(const char* text);
     void ProcessInput();
     // the box is open, samp tests m_bEnabled for this
