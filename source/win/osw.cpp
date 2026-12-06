@@ -277,6 +277,12 @@ static rw::bool32 s_inSizeMove;
 // psMouseSetPos held the cursor, and whether it centred it in this frame
 static rw::bool32 s_mouseClipped;
 static rw::bool32 s_mouseCentred;
+// frames in a row that didn't centre the cursor
+static int s_framesNotCentred;
+// focus came with the cursor on the frame: the mouse is held only after a click in the client area
+static rw::bool32 s_awaitClientClick;
+// the buttons pressed since the last DInput8_GetMouseState
+static SDL_MouseButtonFlags s_mouseButtonsPressed;
 // the mouse was opened exclusive (directinput's DISCL_EXCLUSIVE in the original): fullscreen play
 static rw::bool32 s_mouseExclusive;
 // the mouse's movement, wheel (in WHEEL_DELTA units) since the last DInput8_GetMouseState
@@ -287,6 +293,10 @@ static float s_mouseWheel;
 // motion event moves nothing wherever it lands
 static float s_cursorX;
 static float s_cursorY;
+#if !defined(_WIN32)
+// the relative mode was just taken
+static rw::bool32 s_dropNextMotion;
+#endif
 
 static bool WindowHasFocus()
 {
@@ -305,11 +315,18 @@ static void WarpMouse(float x, float y)
 // cursor hidden and held in the window with the movement from raw input
 static void UpdateRelativeMouse()
 {
-    bool relative = (s_mouseExclusive || s_mouseClipped) && WindowHasFocus() && !s_inSizeMove;
+    bool relative = (s_mouseExclusive || s_mouseClipped) && WindowHasFocus() && !s_inSizeMove && !s_awaitClientClick;
 
     if (!s_window || SDL_GetWindowRelativeMouseMode(s_window) == relative)
         return;
-    SDL_SetWindowRelativeMouseMode(s_window, relative);
+    // a refused grab is tried again on the next call (each frame's psMouseSetPos, focus)
+    if (!SDL_SetWindowRelativeMouseMode(s_window, relative))
+        return;
+#if !defined(_WIN32)
+    s_dropNextMotion = relative;
+    s_mouseDeltaX = 0.0f;
+    s_mouseDeltaY = 0.0f;
+#endif
     // the cursor comes back where the game last put it, as it was after SetCursorPos
     if (!relative)
         WarpMouse(PSGLOBAL(lastMousePos).x, PSGLOBAL(lastMousePos).y);
@@ -336,8 +353,13 @@ void psMouseSetPos(rw::V2d* pos)
             s_mouseCentred = TRUE;
             UpdateRelativeMouse();
         }
-        // held by the relative mode, else put where the game wants it
-        if (!SDL_GetWindowRelativeMouseMode(s_window))
+        // in a drag put where the game wants it, else held by the relative mode
+#if defined(_WIN32)
+        if (s_inSizeMove || !SDL_GetWindowRelativeMouseMode(s_window))
+#else
+        // deviation: no warp while the relative mode is refused or waits, as async warps (x11) undo the movement
+        if (s_inSizeMove)
+#endif
             WarpMouse(pos->x, pos->y);
     }
 
@@ -554,11 +576,16 @@ static void ApplyVideoMode(int32 Mode)
 
     if (vm.flags & rw::VIDEOMODEEXCLUSIVE)
     {
+#if defined(_WIN32)
         SDL_DisplayMode mode;
         const SDL_DisplayID display = SDL_GetDisplayForWindow(s_window);
 
         if (SDL_GetClosestFullscreenDisplayMode(display, vm.width, vm.height, 0.0f, false, &mode))
             SDL_SetWindowFullscreenMode(s_window, &mode);
+#else
+        // deviation: the desktop's mode, as x11 and wayland fake a mode change with a window of the desktop's size
+        SDL_SetWindowFullscreenMode(s_window, NULL);
+#endif
         SDL_SetWindowFullscreen(s_window, true);
     }
     else
@@ -782,6 +809,19 @@ static void ReleaseMouse()
     SDL_CaptureMouse(false);
 }
 
+// the cursor over the client area, in the window's own coordinates as wayland has no global ones
+static bool IsCursorInClientArea()
+{
+    float cursorX, cursorY;
+    int width, height;
+    if (SDL_GetMouseFocus() != s_window)
+        return false;
+    SDL_GetMouseState(&cursorX, &cursorY);
+    if (!SDL_GetWindowSize(s_window, &width, &height))
+        return true;
+    return cursorX >= 0 && cursorY >= 0 && cursorX < width && cursorY < height;
+}
+
 // windowed: the mouse is on the frame, or the window is being moved or sized, so the game gets no mouse input
 rw::bool32 IsMouseOutsideGameWindow()
 {
@@ -792,12 +832,10 @@ rw::bool32 IsMouseOutsideGameWindow()
     if (SDL_GetWindowRelativeMouseMode(s_window))
         return FALSE;
 
-    float cursorX, cursorY;
-    int x, y, width, height;
-    SDL_GetGlobalMouseState(&cursorX, &cursorY);
-    if (!SDL_GetWindowPosition(s_window, &x, &y) || !SDL_GetWindowSize(s_window, &width, &height))
-        return FALSE;
-    return cursorX < x || cursorY < y || cursorX >= x + width || cursorY >= y + height;
+    // the free cursor before the click that takes the mouse moves nothing
+    if (s_awaitClientClick)
+        return TRUE;
+    return !IsCursorInClientArea();
 }
 
 // alt+enter: fullscreen <-> windowed, through the same device reset the menu's resolution change uses
@@ -865,8 +903,11 @@ void ToggleWindowedMode()
         CSettings__SetCurrentVideoMode(fullscreenMode);
     }
 
+#if defined(_WIN32)
     if (IsWindowedMode())
+#endif
         ResizeCameraToClient();
+#if defined(_WIN32)
     else
     {
         rw::Rect rect;
@@ -878,6 +919,7 @@ void ToggleWindowedMode()
         rect.h = vm.height;
         RsEventHandler(rsCAMERASIZE, &rect);
     }
+#endif
 
     // sa-mp: exclusive mouse only in fullscreen, the pad makes it again with the new mode
     DIReleaseMouse();
@@ -1581,7 +1623,9 @@ long DInput8_GetMouseState(MouseState* state)
     s_mouseDeltaY -= (float)state->lY;
     s_mouseWheel -= (float)state->lZ;
 
-    SDL_MouseButtonFlags buttons = SDL_GetMouseState(NULL, NULL);
+    // a press released within one pump still counts for a frame
+    SDL_MouseButtonFlags buttons = SDL_GetMouseState(NULL, NULL) | s_mouseButtonsPressed;
+    s_mouseButtonsPressed = 0;
     state->rgbButtons[0] = (buttons & SDL_BUTTON_LMASK) ? PAD_DI_BUTTON_DOWN : 0;
     state->rgbButtons[1] = (buttons & SDL_BUTTON_RMASK) ? PAD_DI_BUTTON_DOWN : 0;
     state->rgbButtons[2] = (buttons & SDL_BUTTON_MMASK) ? PAD_DI_BUTTON_DOWN : 0;
@@ -2182,8 +2226,13 @@ static void WindowSized(int width, int height)
     }
 }
 
+// the game was told of the focus loss, and when the window lost it if not yet told (0 none)
+static bool s_appInactive = true;
+static Uint64 s_focusLostTicks;
+
 static void WindowFocused(bool focused)
 {
+    s_appInactive = !focused;
     if (!focused)
     {
         // sa-mp: windowed lets go of the mouse
@@ -2270,6 +2319,11 @@ static bool KeyToGui(const SDL_KeyboardEvent& key)
     return taken;
 }
 
+// the keys pressed in this pump, and the releases held for the next
+static bool s_keysDownInPump[SDL_SCANCODE_COUNT];
+static RsKeyCodes s_deferredKeyUps[16];
+static unsigned int s_deferredKeyUpCount;
+
 static void HandleKey(const SDL_KeyboardEvent& key)
 {
     int vk = PlatScancodeToVirtualKey(key.scancode);
@@ -2307,7 +2361,24 @@ static void HandleKey(const SDL_KeyboardEvent& key)
 
     if (gtaTranslateKey(&ck, key.scancode, key.key))
     {
-        RsKeyboardEventHandler(key.down ? rsKEYDOWN : rsKEYUP, &ck);
+        // deviation: a release in the pump of its press waits for the next one, so the game sees the press for a frame
+        if (!key.down && s_keysDownInPump[key.scancode] && s_deferredKeyUpCount < SDL_arraysize(s_deferredKeyUps))
+            s_deferredKeyUps[s_deferredKeyUpCount++] = ck;
+        else
+        {
+            // pressed again in the pump, so the waiting release is dropped and the key stays held
+            if (key.down)
+            {
+                unsigned int kept = 0;
+                for (unsigned int i = 0; i < s_deferredKeyUpCount; i++)
+                    if (s_deferredKeyUps[i] != ck)
+                        s_deferredKeyUps[kept++] = s_deferredKeyUps[i];
+                s_deferredKeyUpCount = kept;
+            }
+            RsKeyboardEventHandler(key.down ? rsKEYDOWN : rsKEYUP, &ck);
+        }
+        if (key.down)
+            s_keysDownInPump[key.scancode] = true;
     }
 
     if (key.scancode == SDL_SCANCODE_LSHIFT || key.scancode == SDL_SCANCODE_RSHIFT)
@@ -2375,6 +2446,17 @@ static void HandleMouseButton(const SDL_MouseButtonEvent& button)
             break;
     }
 
+    if (button.down)
+    {
+        s_mouseButtonsPressed |= SDL_BUTTON_MASK(button.button);
+        // a click in the client area takes the mouse
+        if (s_awaitClientClick && IsCursorInClientArea())
+        {
+            s_awaitClientClick = FALSE;
+            UpdateRelativeMouse();
+        }
+    }
+
     // the window keeps the mouse through a drag out of it (SetCapture's): sdl's auto capture does it
     if (message)
         SendGuiMessage(message, MouseMessageFlags() | extra, PointParam(button.x, button.y));
@@ -2382,6 +2464,7 @@ static void HandleMouseButton(const SDL_MouseButtonEvent& button)
 
 static void HandleMouseMotion(const SDL_MouseMotionEvent& motion)
 {
+#if defined(_WIN32)
     if (SDL_GetWindowRelativeMouseMode(s_window))
     {
         s_mouseDeltaX += motion.xrel;
@@ -2392,6 +2475,17 @@ static void HandleMouseMotion(const SDL_MouseMotionEvent& motion)
         s_mouseDeltaX += motion.x - s_cursorX;
         s_mouseDeltaY += motion.y - s_cursorY;
     }
+#else
+    // deviation: sdl's own movement, which skips warps however late their motion comes; the first one after the
+    // relative mode is taken is dropped, as x11 (xwayland) gives it the jump from wherever the pointer last was
+    if (s_dropNextMotion)
+        s_dropNextMotion = FALSE;
+    else
+    {
+        s_mouseDeltaX += motion.xrel;
+        s_mouseDeltaY += motion.yrel;
+    }
+#endif
     s_cursorX = motion.x;
     s_cursorY = motion.y;
 
@@ -2447,14 +2541,29 @@ static void HandleEvent(const SDL_Event& event)
             SendGuiMessage(WM_ACTIVATE, WA_ACTIVE, 0);
             SendGuiMessage(WM_ACTIVATEAPP, TRUE, 0);
             SendGuiMessage(WM_SETFOCUS, 0, 0);
-            WindowFocused(true);
+            s_focusLostTicks = 0;
+#if !defined(_WIN32)
+            // a click on the frame (no size move callback here) mustn't grab the mouse
+            s_awaitClientClick = !IsCursorInClientArea();
+#endif
+            if (s_appInactive)
+                WindowFocused(true);
+            else
+                UpdateRelativeMouse();
             break;
 
         case SDL_EVENT_WINDOW_FOCUS_LOST:
             SendGuiMessage(WM_ACTIVATE, WA_INACTIVE, 0);
             SendGuiMessage(WM_ACTIVATEAPP, FALSE, 0);
             SendGuiMessage(WM_KILLFOCUS, 0, 0);
+#if defined(_WIN32)
             WindowFocused(false);
+#else
+            // deviation: the game is told only if the focus stays lost, as grabs make it flap on x11 and wayland
+            s_focusLostTicks = SDL_GetTicks() | 1;
+            s_awaitClientClick = FALSE;
+            UpdateRelativeMouse();
+#endif
             break;
 
         case SDL_EVENT_KEY_DOWN:
@@ -2527,6 +2636,11 @@ static void ProcessEvents()
 {
     SDL_Event event;
 
+    for (unsigned int i = 0; i < s_deferredKeyUpCount; i++)
+        RsKeyboardEventHandler(rsKEYUP, &s_deferredKeyUps[i]);
+    s_deferredKeyUpCount = 0;
+    SDL_zeroa(s_keysDownInPump);
+
     s_inPump = TRUE;
     while (SDL_PollEvent(&event))
     {
@@ -2535,6 +2649,13 @@ static void ProcessEvents()
         s_inPump = TRUE;
     }
     s_inPump = FALSE;
+
+    if (s_focusLostTicks && SDL_GetTicks() - s_focusLostTicks >= 150)
+    {
+        s_focusLostTicks = 0;
+        if (!WindowHasFocus())
+            WindowFocused(false);
+    }
 
     // the drag ended (WM_EXITSIZEMOVE's)
     if (s_inSizeMove)
@@ -2721,6 +2842,9 @@ static int GameMain(void* instance)
         SDL_SetWindowBordered(s_window, false);
         SDL_SetWindowResizable(s_window, false);
     }
+    // the exclusive mode RwD3D9's device creation took, which the gl3 device leaves to the window
+    if (PSGLOBAL(fullScreen))
+        ApplyVideoMode(GcurSelVM);
 
     for (i = 1; i < argc; i++)
     {
@@ -2844,16 +2968,23 @@ static int GameMain(void* instance)
                         if (!FrontEndMenuManager.m_PrefsFrameLimiter || period <= ms)
                         {
                             RsEventHandler(rsIDLE, (void*)TRUE);
-                            // a frame that didn't centre the cursor (menu, chat, dialogs) lets it go
-                            if (s_mouseClipped && !s_mouseCentred)
+                            // frames that don't centre the cursor (menu, chat, dialogs) let it go
+                            // deviation: only after a few, so a single one doesn't drop and retake the grab
+                            s_framesNotCentred = s_mouseCentred ? 0 : s_framesNotCentred + 1;
+#if defined(_WIN32)
+                            if (s_mouseClipped && s_framesNotCentred >= 1)
+#else
+                            if (s_mouseClipped && s_framesNotCentred >= 3)
+#endif
                             {
                                 ReleaseMouse();
                                 s_mouseClipped = FALSE;
                             }
                             s_mouseCentred = FALSE;
                         }
-                        else if (period - ms > 2.0f)
-                            PlatSleep((uint32_t)(period - ms) - 1);
+                        // deviation: wait out the rest of the period instead of spinning the last ms
+                        else
+                            PlatSleepPrecise((uint64_t)((period - ms) * 1000000.0f));
                     }
 
                     break;
