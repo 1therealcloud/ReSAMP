@@ -28,6 +28,8 @@ struct NetObjectMaterial
     // engine side: the txd texture (ref held, with its txd slot) or the rendered text texture
     rw::Texture* pTexture;
     int iTxdSlot;
+    // the text is in pTexture's raster
+    bool bTextDrawn;
 };
 
 // sa-mp side state for one networked object (what sa-mp's CObject wrapper held)

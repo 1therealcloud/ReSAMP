@@ -988,15 +988,25 @@ rw::Atomic* CVehicleModelInfo::SetAtomicRendererCB_Train(rw::Atomic* pAtomic, vo
 void CVehicleModelInfo::SetAtomicRenderCallbacks()
 {
     if (GetVehicleClass() == VEHICLE_TYPE_TRAIN)
+    {
         FORLIST(lnk, ((rw::Clump*)m_pRwObject)->atomics) if (!SetAtomicRendererCB_Train(rw::Atomic::fromClump(lnk), NULL)) break;
+    }
     else if (GetVehicleClass() == VEHICLE_TYPE_FAKE_PLANE || GetVehicleClass() == VEHICLE_TYPE_PLANE)
+    {
         FORLIST(lnk, ((rw::Clump*)m_pRwObject)->atomics) if (!SetAtomicRendererCB_BigVehicle(rw::Atomic::fromClump(lnk), NULL)) break;
+    }
     else if (GetVehicleClass() == VEHICLE_TYPE_BOAT)
+    {
         FORLIST(lnk, ((rw::Clump*)m_pRwObject)->atomics) if (!SetAtomicRendererCB_Boat(rw::Atomic::fromClump(lnk), m_pRwObject)) break;
+    }
     else if (GetVehicleClass() == VEHICLE_TYPE_HELI)
+    {
         FORLIST(lnk, ((rw::Clump*)m_pRwObject)->atomics) if (!SetAtomicRendererCB_RealHeli(rw::Atomic::fromClump(lnk), m_pRwObject)) break;
+    }
     else
+    {
         FORLIST(lnk, ((rw::Clump*)m_pRwObject)->atomics) if (!SetAtomicRendererCB(rw::Atomic::fromClump(lnk), m_pRwObject)) break;
+    }
 }
 
 rw::Object* CVehicleModelInfo::SetAtomicFlagCB(rw::Object* pObj, void* pData)
@@ -1037,24 +1047,36 @@ void CVehicleModelInfo::SetVehicleComponentFlags(rw::Frame* pFrame, uint32 flags
         FORLIST(lnk, pFrame->objectList) if (!SetAtomicFlagCB((rw::Object*)rw::ObjectWithFrame::fromFrame(lnk), (void*)VEHICLE_ATOMIC_UNIQUE_MATERIALS)) break;
 
     if (flags & VEHCOMP_FRONT)
+    {
         FORLIST(lnk, pFrame->objectList) if (!SetAtomicFlagCB((rw::Object*)rw::ObjectWithFrame::fromFrame(lnk), (void*)VEHICLE_ATOMIC_FRONT)) break;
+    }
     else
     {
         if ((flags & VEHCOMP_REAR) && ((pHandling->mFlags & MF_IS_VAN) || !(flags & (VEHCOMP_LEFT | VEHCOMP_RIGHT))))
+        {
             FORLIST(lnk, pFrame->objectList) if (!SetAtomicFlagCB((rw::Object*)rw::ObjectWithFrame::fromFrame(lnk), (void*)VEHICLE_ATOMIC_REAR)) break;
+        }
         else if (flags & VEHCOMP_LEFT)
+        {
             FORLIST(lnk, pFrame->objectList) if (!SetAtomicFlagCB((rw::Object*)rw::ObjectWithFrame::fromFrame(lnk), (void*)VEHICLE_ATOMIC_LEFT)) break;
+        }
         else if (flags & VEHCOMP_RIGHT)
+        {
             FORLIST(lnk, pFrame->objectList) if (!SetAtomicFlagCB((rw::Object*)rw::ObjectWithFrame::fromFrame(lnk), (void*)VEHICLE_ATOMIC_RIGHT)) break;
+        }
     }
 
     if ((flags & VEHCOMP_TOP) && ((pHandling->mFlags & MF_IS_HATCHBACK) || (flags & (VEHCOMP_REARDOOR | VEHCOMP_FRONTDOOR))))
         FORLIST(lnk, pFrame->objectList) if (!SetAtomicFlagCB((rw::Object*)rw::ObjectWithFrame::fromFrame(lnk), (void*)VEHICLE_ATOMIC_TOP)) break;
 
     if (flags & VEHCOMP_REARDOOR)
+    {
         FORLIST(lnk, pFrame->objectList) if (!SetAtomicFlagCB((rw::Object*)rw::ObjectWithFrame::fromFrame(lnk), (void*)VEHICLE_ATOMIC_REARDOOR)) break;
+    }
     else if (flags & VEHCOMP_FRONTDOOR)
+    {
         FORLIST(lnk, pFrame->objectList) if (!SetAtomicFlagCB((rw::Object*)rw::ObjectWithFrame::fromFrame(lnk), (void*)VEHICLE_ATOMIC_FRONTDOOR)) break;
+    }
 
     if (flags & VEHCOMP_ALPHA)
         FORLIST(lnk, pFrame->objectList) if (!SetAtomicFlagCB((rw::Object*)rw::ObjectWithFrame::fromFrame(lnk), (void*)VEHICLE_ATOMIC_ALPHA)) break;

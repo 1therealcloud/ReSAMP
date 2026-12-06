@@ -196,6 +196,7 @@ void ObjectMaterialApply(NetObject* pNet, NetObjectMaterial* pMat)
 {
     pMat->iTxdSlot = -1;
     pMat->pTexture = nullptr;
+    pMat->bTextDrawn = false;
     if (pMat->byteType == 1)
         LoadTexture(pMat);
     else if (pMat->byteType == 2)
@@ -326,13 +327,14 @@ void ObjectMaterialsPreRender()
     for (auto& it : s_objects)
     {
         NetObject* pNet = it.second;
-        // only streamed in objects draw, a lost render target is filled again on the next frame
+        // only streamed in objects draw
         if (!pNet->pObject || !pNet->pObject->m_pRwObject)
             continue;
         for (int i = 0; i < MAX_OBJECT_MATERIALS; i++)
         {
             NetObjectMaterial* pMat = &pNet->Materials[i];
-            if (pMat->byteType != 2 || !pMat->pTexture)
+            // drawn once as sa-mp's material text, a gl render target keeps its contents
+            if (pMat->byteType != 2 || !pMat->pTexture || pMat->bTextDrawn)
                 continue;
             if (!bCamera)
             {
@@ -341,6 +343,7 @@ void ObjectMaterialsPreRender()
                 bCamera = true;
             }
             RenderText(pMat);
+            pMat->bTextDrawn = true;
         }
     }
 }
@@ -398,7 +401,9 @@ bool NetHook_ObjectRenderBegin(CObject* pObject)
         return false;
     s_pRendering = it->second;
     if (pObject->m_pRwObject->type == rw::Clump::ID)
+    {
         FORLIST(lnk, ((rw::Clump*)pObject->m_pRwObject)->atomics) if (!SwapAtomicMaterials(rw::Atomic::fromClump(lnk), s_pRendering)) break;
+    }
     else
         SwapAtomicMaterials((rw::Atomic*)pObject->m_pRwObject, s_pRendering);
     return true;

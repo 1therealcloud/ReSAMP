@@ -1208,11 +1208,17 @@ bool C3dMarker::AddMarker(u_native nIdentifier, uint16 nType, float fSize, uint8
 
     rw::Atomic* pLoadedAtomic = NULL;
     if (nType == MARKER3D_TUBE)
+    {
         FORLIST(lnk, C3dMarkers::m_pRpClumpArray[MARKER3D_CYLINDER2]->atomics) if (!MarkerAtomicCB(rw::Atomic::fromClump(lnk), &pLoadedAtomic)) break;
+    }
     else if (nType == MARKER3D_ARROW2)
+    {
         FORLIST(lnk, C3dMarkers::m_pRpClumpArray[MARKER3D_ARROW]->atomics) if (!MarkerAtomicCB(rw::Atomic::fromClump(lnk), &pLoadedAtomic)) break;
+    }
     else
+    {
         FORLIST(lnk, C3dMarkers::m_pRpClumpArray[nType]->atomics) if (!MarkerAtomicCB(rw::Atomic::fromClump(lnk), &pLoadedAtomic)) break;
+    }
 
     rw::Atomic* pCurrentAtomic = pLoadedAtomic->clone();
     rw::Frame* pFrame = rw::Frame::create();
