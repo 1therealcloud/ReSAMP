@@ -60,7 +60,8 @@ rw::Texture* CPlayerSkin::GetSkinTexture(const char* pName)
             pSkin = rw::Texture::create(pRaster);
             strncpy(pSkin->name, pName, sizeof(pSkin->name));
             pSkin->setFilter(rw::Texture::LINEAR);
-            CTxdStore::GetTxd(m_txdSlot)->add(pSkin);
+            // rw's RwTexDictionaryAddTexture adds at the head (librw's add appends)
+            CTxdStore::GetTxd(m_txdSlot)->addFront(pSkin);
             pImage->destroy();
 
             return pSkin;

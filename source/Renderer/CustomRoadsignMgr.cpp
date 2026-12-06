@@ -799,8 +799,9 @@ static bool drawPlateTextEE(char* TheText, int32 nNumLetters, rw::Raster* pChars
         int32 PX = 1, PY = 1;
         getCharPXPY(TheText[LETTER], &PX, &PY);
 
-        uint8* Src = pCharset + PY * ROADSIGN_CHAR_HEIGHT * ROADSIGN_CHARSET_STRIDE + PX * ROADSIGN_CHAR_BYTES;
-        uint8* Dst = pDestRaster + LETTER * ROADSIGN_CHAR_BYTES;
+        // deviation: gl3's locked rows run bottom up, so rows are found with RasterLockedRow and walked downwards
+        uint8* Src = RasterLockedRow(pCharsetRaster, pCharset, PY * ROADSIGN_CHAR_HEIGHT) + PX * ROADSIGN_CHAR_BYTES;
+        uint8* Dst = RasterLockedRow(pPlateRaster, pDestRaster, 0) + LETTER * ROADSIGN_CHAR_BYTES;
 
         for (int32 j = 0; j < ROADSIGN_CHAR_HEIGHT; j++)
         {
@@ -812,8 +813,8 @@ static bool drawPlateTextEE(char* TheText, int32 nNumLetters, rw::Raster* pChars
             *_dst64++ = *_src64++;
             *_dst64++ = *_src64++;
 
-            Src += srcStride;
-            Dst += dstStride;
+            Src -= srcStride;
+            Dst -= dstStride;
         }
     }
 

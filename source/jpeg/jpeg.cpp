@@ -76,14 +76,16 @@ bool JPegDecompressToRaster(rw::Raster* pRaster, const uint8* pData, int32 size)
     if (!pPixels)
         return false;
 
-    pDst = (uint32*)pRaster->lock(0, rw::Raster::LOCKWRITE);
+    uint8* pLocked = pRaster->lock(0, rw::Raster::LOCKWRITE);
 
     int32 rowSize = width * JPEG_BYTES_PER_PIXEL;
     if (rowSize > JPEG_SCANLINE_BUFFER_SIZE)
         rowSize = JPEG_SCANLINE_BUFFER_SIZE;
 
-    for (int32 scanline = 0; scanline < height; scanline++)
+    for (int32 scanline = 0; scanline < height && scanline < pRaster->height; scanline++)
     {
+        // deviation: gl3's locked rows run bottom up, so each scanline starts at its RasterLockedRow
+        pDst = (uint32*)RasterLockedRow(pRaster, pLocked, scanline);
         memset(gJPegScanline, 0, sizeof(gJPegScanline));
         memcpy(gJPegScanline, pPixels + scanline * width * JPEG_BYTES_PER_PIXEL, rowSize);
         // only columns 64-576 of each scanline go into the raster (pDst advances 512 pixels a line)

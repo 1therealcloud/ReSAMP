@@ -84,7 +84,8 @@ static void AddClothesTexture(rw::TexDictionary* pTargetTxd, rw::Texture* pTextu
     if (pTexture == NULL)
         return;
     strncpy(pTexture->name, clothesTextureNames[model], sizeof(pTexture->name));
-    pTargetTxd->add(pTexture);
+    // rw's RwTexDictionaryAddTexture adds at the head (librw's add appends)
+    pTargetTxd->addFront(pTexture);
 }
 
 // normal body textures only: no fat/muscle blending, no tattoos

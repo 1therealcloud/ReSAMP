@@ -135,7 +135,8 @@ rw::TexDictionary* RwTexDictionaryGtaStreamRead(rw::Stream* pStream)
             return NULL;
         }
 
-        texDict->add(pTexture);
+        // rw's RwTexDictionaryAddTexture adds at the head (librw's add appends)
+        texDict->addFront(pTexture);
     }
 
     return texDict;
@@ -178,7 +179,7 @@ rw::TexDictionary* RwTexDictionaryGtaStreamRead1(rw::Stream* pStream)
             return NULL;
         }
 
-        texDict->add(pTexture);
+        texDict->addFront(pTexture);
         binTexDict.numTextures--;
     }
 
@@ -203,7 +204,7 @@ rw::TexDictionary* RwTexDictionaryGtaStreamRead2(rw::Stream* pStream, rw::TexDic
             return NULL;
         }
 
-        texDict->add(pTexture);
+        texDict->addFront(pTexture);
     }
 
     return texDict;

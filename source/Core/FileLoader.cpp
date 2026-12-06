@@ -1048,7 +1048,8 @@ rw::TexDictionary* CFileLoader::LoadTexDictionary(const char* pFilename)
 static rw::Texture* MoveTexturesCB(rw::Texture* pTexture, void* pData)
 {
     rw::TexDictionary* pTxd = (rw::TexDictionary*)pData;
-    pTxd->add(pTexture);
+    // rw's RwTexDictionaryAddTexture adds at the head (librw's add appends)
+    pTxd->addFront(pTexture);
     return pTexture;
 }
 
