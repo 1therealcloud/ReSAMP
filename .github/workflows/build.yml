@@ -1,0 +1,120 @@
+name: build
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  windows:
+    runs-on: windows-2022
+    env:
+      SCCACHE_GHA_ENABLED: "true"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - uses: ilammy/msvc-dev-cmd@v1
+        with:
+          arch: x64
+
+      - uses: mozilla-actions/sccache-action@v0.0.9
+
+      # ninja for the compiler launcher, /Z7 so sccache can cache the objects, the pdb still comes out of the link
+      - name: configure
+        run: >
+          cmake -S . -B build/ci -G Ninja
+          -DCMAKE_BUILD_TYPE=Release
+          -DCMAKE_C_COMPILER_LAUNCHER=sccache
+          -DCMAKE_CXX_COMPILER_LAUNCHER=sccache
+          -DCMAKE_POLICY_DEFAULT_CMP0141=NEW
+          -DCMAKE_MSVC_DEBUG_INFORMATION_FORMAT=Embedded
+          "-DCMAKE_EXE_LINKER_FLAGS_RELEASE=/DEBUG /OPT:REF /OPT:ICF"
+
+      - name: build
+        run: cmake --build build/ci --target gta_sa
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: gta_sa-windows-x64
+          path: |
+            build/binaries/x64/Release/gta_sa.exe
+            build/binaries/x64/Release/gta_sa.pdb
+
+  linux:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: packages
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ninja-build ccache \
+            libcurl4-openssl-dev libfreetype-dev libfontconfig-dev libvorbis-dev \
+            libx11-dev libxext-dev libxrandr-dev libxcursor-dev libxi-dev libxss-dev libxtst-dev libxfixes-dev \
+            libwayland-dev wayland-protocols libxkbcommon-dev libdecor-0-dev libegl-dev libgl-dev libdrm-dev libgbm-dev \
+            libpulse-dev libasound2-dev libpipewire-0.3-dev libdbus-1-dev libibus-1.0-dev libudev-dev
+
+      - uses: hendrikmuhs/ccache-action@v1.2
+        with:
+          key: linux
+
+      # ubuntu has no sdl3 package: the submodule's, static, so the binary needs no libSDL3
+      - name: sdl3
+        run: |
+          cmake -S third-party/SDL -B build/sdl -G Ninja -DCMAKE_BUILD_TYPE=Release \
+            -DCMAKE_C_COMPILER_LAUNCHER=ccache -DSDL_SHARED=OFF -DSDL_STATIC=ON -DSDL_TEST_LIBRARY=OFF \
+            -DCMAKE_POSITION_INDEPENDENT_CODE=ON -DCMAKE_INSTALL_PREFIX=$PWD/build/sdl-install
+          cmake --build build/sdl --target install
+
+      - name: configure
+        run: >
+          cmake -S . -B build/ci -G Ninja
+          -DCMAKE_BUILD_TYPE=Release
+          -DCMAKE_C_COMPILER_LAUNCHER=ccache
+          -DCMAKE_CXX_COMPILER_LAUNCHER=ccache
+          -DCMAKE_PREFIX_PATH=$PWD/build/sdl-install
+
+      - name: build
+        run: cmake --build build/ci --target gta_sa
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: gta_sa-linux-x64
+          path: build/binaries/x64/Release/gta_sa
+
+  # every master build that passes replaces the nightly release
+  nightly:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/master'
+    needs: [windows, linux]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+
+      - name: package
+        run: |
+          cd artifacts
+          (cd gta_sa-windows-x64 && zip -9 ../gta_sa-windows-x64.zip gta_sa.exe && zip -9 ../gta_sa-windows-x64-pdb.zip gta_sa.pdb)
+          (cd gta_sa-linux-x64 && chmod +x gta_sa && tar -czf ../gta_sa-linux-x64.tar.gz gta_sa)
+
+      - name: release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          gh release delete nightly --cleanup-tag --yes || true
+          gh release create nightly --prerelease --target "$GITHUB_SHA" --title "nightly" \
+            --notes "built from $GITHUB_SHA" \
+            artifacts/gta_sa-windows-x64.zip artifacts/gta_sa-windows-x64-pdb.zip artifacts/gta_sa-linux-x64.tar.gz
