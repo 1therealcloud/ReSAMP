@@ -563,6 +563,7 @@ void Idle(void* param)
 
         CRenderer::PreRender();
         CWorld::ProcessPedsAfterPreRender();
+        NetGameProcessPedsAfterPreRender();
 
         CMirrors::BeforeMainRender();
 

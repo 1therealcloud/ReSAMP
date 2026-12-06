@@ -342,8 +342,7 @@ void CNetGame::ProcessGameStuff()
 
     CheckpointsProcess();
     ProcessScriptCamera();
-    ProcessPedPoses();
-    ProcessAttachedObjects();
+    RemoveStaleAttachedObjects();
     AudioStreamProcess();
     // scores and pings are only asked for while the scoreboard draws (GuiScoreBoardUpdate)
 }
@@ -1202,6 +1201,16 @@ void NetGameProcess()
         NetGameStartup();
     if (pNetGame)
         pNetGame->Process();
+}
+
+// sa-mp's hook after CWorld::ProcessPedsAfterPreRender (CPlayerPool::ProcessPlayerPosesAndAccessories): the poses and
+// the attached objects on the bones as they're rendered
+void NetGameProcessPedsAfterPreRender()
+{
+    if (!pNetGame)
+        return;
+    ProcessPedPoses();
+    ProcessAttachedObjects();
 }
 
 // sa-mp's Present hook, every frame, the menu's too

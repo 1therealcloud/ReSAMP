@@ -248,6 +248,7 @@ bool NetIsNetworkLaunch();
 bool NetCheckClientFiles();
 void NetGameProcess();
 void NetGameProcessFrame();
+void NetGameProcessPedsAfterPreRender();
 void NetGameShutdown();
 
 // raknet statistics text for the gui's net stats window

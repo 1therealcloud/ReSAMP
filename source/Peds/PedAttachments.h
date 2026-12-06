@@ -36,6 +36,7 @@ void PlayerRemoveAttachedObject(uint16 wPlayerID, int iIndex);
 void PlayerRemoveAllAttachedObjects(uint16 wPlayerID);
 void RemoveAllAttachedObjects();
 // every frame, after the peds are animated
+void RemoveStaleAttachedObjects();
 void ProcessAttachedObjects();
 // local player's slot for the object editor, the info is live and moves the object next frame
 NET_ATTACHED_OBJECT* GetLocalAttachedObject(int iIndex, CObject** ppObject, CMatrix* pBoneMatrix);

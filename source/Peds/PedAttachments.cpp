@@ -168,8 +168,9 @@ static void PlaceOnBone(CPed* pPed, RpHAnimHierarchy* pHierarchy, NetPedAttachme
     CWorld::Add(pObject);
 }
 
-// as sa-mp's CPed::ProcessAccessories, run for each player from CPlayerPool::ProcessPlayerPosesAndAccessories
-void ProcessAttachedObjects()
+// the objects of players that left or whose ped went away. deviation: sa-mp does this in ProcessAccessories, after
+// the render list is built, here it runs with the network so a deleted object isn't left in it
+void RemoveStaleAttachedObjects()
 {
     if (!NetHook_PlayerPoolActive())
         return;
@@ -196,6 +197,24 @@ void ProcessAttachedObjects()
             if (pAttach && (!pPed || CPools::GetPedRef(pPed) != pAttach->iPedRef))
                 PlayerRemoveAttachedObject(wPlayerID, i);
         }
+    }
+}
+
+// as sa-mp's CPed::ProcessAccessories, run for each player from CPlayerPool::ProcessPlayerPosesAndAccessories
+void ProcessAttachedObjects()
+{
+    if (!NetHook_PlayerPoolActive())
+        return;
+    for (int p = 0; p <= s_iHighestPlayer; p++)
+    {
+        uint16 wPlayerID = (uint16)p;
+        bool bAny = false;
+        for (int i = 0; i < MAX_PLAYER_ATTACHED_OBJECTS; i++)
+            if (s_pAttachments[p][i])
+                bAny = true;
+        if (!bAny)
+            continue;
+        CPed* pPed = GetPlayerPed(wPlayerID);
         RpHAnimHierarchy* pHierarchy = nullptr;
         if (pPed && pPed->m_pRwObject)
         {
