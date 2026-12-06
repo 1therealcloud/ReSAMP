@@ -314,7 +314,7 @@ void CMenuManager::LoadSettings()
                     CCamera::m_bUseMouse3rdPerson = m_ControlMethod == CONTROL_METHOD_MOUSE_KEYBOARD;
                     CRenderer::SetLodDistanceScale(m_PrefsLOD);
                     g_fx.SetFxQuality((FxQuality_e)FxQuality);
-                    gamma.setGamma(m_field3c / BRIGHTNESS_GAMMA_SCALE, true);
+                    GammaTable.setGamma(m_field3c / BRIGHTNESS_GAMMA_SCALE, true);
                     m_PrefsAntiAliasing = m_PrefsAntiAliasingDisp;
                     m_field1ade = true;
                     AudioEngine.SetMusicMasterVolume(FrontEndMenuManager.m_PrefsMusicVolume);

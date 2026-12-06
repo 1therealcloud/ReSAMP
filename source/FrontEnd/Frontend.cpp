@@ -1774,7 +1774,7 @@ void CMenuManager::SwitchMenuOnAndOff()
                 CPad::GetPad(CurrentPadInUse)->JustOutOfFrontEnd = true;
                 CPad::GetPad(CurrentPadInUse)->LastTimeTouched = 0;
                 CPad::GetPad(1)->LastTimeTouched = 0;
-                gamma.setGamma(m_field3c / BRIGHTNESS_GAMMA_SCALE, true);
+                GammaTable.setGamma(m_field3c / BRIGHTNESS_GAMMA_SCALE, true);
                 if (m_fieldf4)
                 {
                     CPlayerPed* pPlayer = FindPlayerPed();
@@ -1807,7 +1807,7 @@ void CMenuManager::SwitchMenuOnAndOff()
                 }
                 Initialise();
                 LoadAllTextures();
-                gamma.setGamma(m_field3c / BRIGHTNESS_GAMMA_SCALE, true);
+                GammaTable.setGamma(m_field3c / BRIGHTNESS_GAMMA_SCALE, true);
             }
         }
     }
@@ -1951,7 +1951,7 @@ void CMenuManager::CheckSliderMovement(int8 LeftRight)
             m_field3c += LeftRight * BRIGHTNESS_STEP;
             m_field3c = MAX(0, m_field3c);
             m_field3c = MIN(m_field3c, BRIGHTNESS_MAX);
-            gamma.setGamma(m_field3c / BRIGHTNESS_GAMMA_SCALE, false);
+            GammaTable.setGamma(m_field3c / BRIGHTNESS_GAMMA_SCALE, false);
             SaveSettings();
             break;
         case MENUOPT_SLIDER_MUSICVOLUME:
@@ -2507,7 +2507,7 @@ void CMenuManager::SetDefaultPreferences(int8 ScreenToDefault)
         case SCR_DISPLAY_ADVANCED:
             g_fx.SetFxQuality(FX_QUALITY_HIGH);
             m_field3c = BRIGHTNESS_DEFAULT;
-            gamma.setGamma(GAMMA_DEFAULT, true);
+            GammaTable.setGamma(GAMMA_DEFAULT, true);
             m_PrefsLOD = LOD_DEFAULT;
             CRenderer::SetLodDistanceScale(m_PrefsLOD);
             m_PrefsFrameLimiter = true;

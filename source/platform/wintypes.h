@@ -63,6 +63,72 @@ typedef struct tagSIZE
     LONG cy;
 } SIZE, *PSIZE, *LPSIZE;
 
+#define S_OK ((HRESULT)0)
+#define E_FAIL ((HRESULT)0x80004005)
+#define E_INVALIDARG ((HRESULT)0x80070057)
+#define SUCCEEDED(hr) ((HRESULT)(hr) >= 0)
+#define FAILED(hr) ((HRESULT)(hr) < 0)
+
+#define DT_TOP 0x0000
+#define DT_LEFT 0x0000
+#define DT_CENTER 0x0001
+#define DT_RIGHT 0x0002
+#define DT_VCENTER 0x0004
+#define DT_BOTTOM 0x0008
+#define DT_WORDBREAK 0x0010
+#define DT_SINGLELINE 0x0020
+#define DT_EXPANDTABS 0x0040
+#define DT_NOCLIP 0x0100
+#define DT_CALCRECT 0x0400
+
+inline void SetRect(RECT* rect, int left, int top, int right, int bottom)
+{
+    rect->left = left;
+    rect->top = top;
+    rect->right = right;
+    rect->bottom = bottom;
+}
+
+inline void OffsetRect(RECT* rect, int dx, int dy)
+{
+    rect->left += dx;
+    rect->right += dx;
+    rect->top += dy;
+    rect->bottom += dy;
+}
+
+inline void InflateRect(RECT* rect, int dx, int dy)
+{
+    rect->left -= dx;
+    rect->right += dx;
+    rect->top -= dy;
+    rect->bottom += dy;
+}
+
+inline int IntersectRect(RECT* out, const RECT* a, const RECT* b)
+{
+    out->left = a->left > b->left ? a->left : b->left;
+    out->top = a->top > b->top ? a->top : b->top;
+    out->right = a->right < b->right ? a->right : b->right;
+    out->bottom = a->bottom < b->bottom ? a->bottom : b->bottom;
+    if (out->left >= out->right || out->top >= out->bottom)
+    {
+        out->left = out->top = out->right = out->bottom = 0;
+        return 0;
+    }
+    return 1;
+}
+
+inline void SetRectEmpty(RECT* rect)
+{
+    rect->left = rect->top = rect->right = rect->bottom = 0;
+}
+
+inline int PtInRect(const RECT* rect, POINT point)
+{
+    return point.x >= rect->left && point.x < rect->right && point.y >= rect->top && point.y < rect->bottom;
+}
+
 #define CALLBACK
 #define WINAPI
 
@@ -82,6 +148,8 @@ typedef struct tagSIZE
 #define MAKELPARAM(l, h) ((LPARAM)(DWORD)MAKELONG(l, h))
 
 // the window messages the gui takes, which the event loop makes of sdl's events. The values are winuser.h's
+#define WM_MOVE 0x0003
+#define WM_SIZE 0x0005
 #define WM_ACTIVATE 0x0006
 #define WM_SETFOCUS 0x0007
 #define WM_KILLFOCUS 0x0008

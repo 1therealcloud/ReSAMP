@@ -3,9 +3,11 @@
 // port of the dxut gui samp 0.3.7 ships (third-party/dxut/DXUTgui.cpp with samp's DL controls),
 // drawn through rw im2d: sprites from sampgui.png, text through CGuiFont, rects untextured
 
-#include <windows.h>
+#include "../../platform/wintypes.h"
 
+#if defined(_WIN32)
 #include <imm.h>
+#endif
 
 #include <string.h>
 
@@ -99,7 +101,7 @@ private:
     int m_nSize, m_nMaxSize;
 };
 
-typedef VOID(CALLBACK* PCALLBACKDXUTGUIEVENT)(UINT nEvent, int nControlID, CDXUTControl* pControl, void* pUserContext);
+typedef void(CALLBACK* PCALLBACKDXUTGUIEVENT)(UINT nEvent, int nControlID, CDXUTControl* pControl, void* pUserContext);
 
 enum DXUT_CONTROL_TYPE
 {
@@ -580,7 +582,7 @@ public:
     bool SetBufferSize(int nSize);
     int GetTextSize()
     {
-        return lstrlenW(m_pwszBuffer);
+        return (int)wcslen(m_pwszBuffer);
     }
     const WCHAR* GetBuffer()
     {
@@ -696,6 +698,7 @@ protected:
 #define MAX_CANDLIST 10
 #define MAX_COMPSTRING_SIZE 256
 
+#if defined(_WIN32)
 class CDXUTIMEEditBox : public CDXUTEditBox
 {
 public:
@@ -833,6 +836,25 @@ protected:
     int m_nIndicatorWidth;
     RECT m_rcIndicator;
 };
+#else
+// elsewhere the system draws the composition and the candidates itself (sdl's text input), the box is a plain edit box
+class CDXUTIMEEditBox : public CDXUTEditBox
+{
+public:
+    CDXUTIMEEditBox(CDXUTDialog* pDialog = nullptr) : CDXUTEditBox(pDialog)
+    {
+        m_Type = DXUT_CONTROL_IMEEDITBOX;
+    }
+
+    static void Initialize() {}
+    static void Uninitialize() {}
+    static bool StaticMsgProc(UINT, WPARAM, LPARAM)
+    {
+        return false;
+    }
+    static void EnableImeSystem(bool) {}
+};
+#endif
 
 // samp's DL controls (DXUTgui.h tail)
 class CDXUTDialogDL

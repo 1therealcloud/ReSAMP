@@ -1,0 +1,81 @@
+set(CMAKE_FOLDER third-party)
+set(CMAKE_FIND_PACKAGE_TARGETS_GLOBAL ON)
+
+if(WIN32)
+	set(SDL_SHARED OFF CACHE BOOL "" FORCE)
+	set(SDL_STATIC ON CACHE BOOL "" FORCE)
+	set(SDL_TEST_LIBRARY OFF CACHE BOOL "" FORCE)
+	set(SDL_INSTALL OFF CACHE BOOL "" FORCE)
+	add_subdirectory(SDL EXCLUDE_FROM_ALL)
+
+	# ogg and vorbis still declare cmake_minimum_required < 3.5
+	set(CMAKE_POLICY_VERSION_MINIMUM 3.5)
+	set(INSTALL_DOCS OFF CACHE BOOL "" FORCE)
+	set(INSTALL_PKG_CONFIG_MODULE OFF CACHE BOOL "" FORCE)
+	set(INSTALL_CMAKE_PACKAGE_MODULE OFF CACHE BOOL "" FORCE)
+	add_subdirectory(ogg EXCLUDE_FROM_ALL)
+	# vorbis' FindOgg picks up the ogg target above
+	set(OGG_INCLUDE_DIR ${CMAKE_CURRENT_SOURCE_DIR}/ogg/include CACHE PATH "" FORCE)
+	set(OGG_LIBRARY Ogg::ogg CACHE STRING "" FORCE)
+	add_subdirectory(vorbis EXCLUDE_FROM_ALL)
+	unset(CMAKE_POLICY_VERSION_MINIMUM)
+	add_library(Vorbis::vorbisfile ALIAS vorbisfile)
+
+	foreach(dependency ZLIB BZIP2 PNG HARFBUZZ BROTLI)
+		set(FT_DISABLE_${dependency} ON CACHE BOOL "" FORCE)
+	endforeach()
+	add_subdirectory(freetype EXCLUDE_FROM_ALL)
+	add_library(Freetype::Freetype ALIAS freetype)
+
+	foreach(option BUILD_CURL_EXE BUILD_LIBCURL_DOCS BUILD_MISC_DOCS ENABLE_CURL_MANUAL BUILD_EXAMPLES CURL_ENABLE_EXPORT_TARGET
+			CURL_USE_LIBPSL CURL_USE_LIBSSH2 CURL_USE_GSSAPI CURL_ZLIB CURL_BROTLI CURL_ZSTD USE_NGHTTP2 USE_LIBIDN2 ENABLE_ARES CURL_USE_OPENSSL)
+		set(${option} OFF CACHE BOOL "" FORCE)
+	endforeach()
+	foreach(protocol DICT FILE FTP GOPHER IMAP IPFS LDAP LDAPS MQTT POP3 RTSP SMB SMTP TELNET TFTP WEBSOCKETS)
+		set(CURL_DISABLE_${protocol} ON CACHE BOOL "" FORCE)
+	endforeach()
+	set(CURL_USE_SCHANNEL ON CACHE BOOL "" FORCE)
+	add_subdirectory(curl EXCLUDE_FROM_ALL)
+
+	add_library(iconv STATIC
+		iconv/lib/iconv.c
+		iconv/libcharset/lib/localcharset.c)
+	target_compile_definitions(iconv PRIVATE BUILDING_LIBICONV BUILDING_LIBCHARSET LIBDIR="" _CRT_SECURE_NO_WARNINGS)
+	target_include_directories(iconv PUBLIC iconv PRIVATE iconv/lib iconv/libcharset/include)
+else()
+	find_package(SDL3 CONFIG REQUIRED)
+	find_package(CURL REQUIRED)
+	find_package(Freetype REQUIRED)
+	find_package(Fontconfig REQUIRED)
+	find_package(PkgConfig REQUIRED)
+	pkg_check_modules(VORBISFILE REQUIRED GLOBAL IMPORTED_TARGET vorbisfile)
+	add_library(Vorbis::vorbisfile ALIAS PkgConfig::VORBISFILE)
+endif()
+
+set(LIBRW_PLATFORM GL3 CACHE STRING "" FORCE)
+set(LIBRW_GL3_GFXLIB SDL3 CACHE STRING "" FORCE)
+set(LIBRW_TOOLS OFF CACHE BOOL "" FORCE)
+set(LIBRW_INSTALL OFF CACHE BOOL "" FORCE)
+if(WIN32)
+	# satisfies librw's find_package(SDL3) with the sdl target above
+	file(WRITE ${CMAKE_FIND_PACKAGE_REDIRECTS_DIR}/sdl3-config.cmake "")
+endif()
+add_subdirectory(librw EXCLUDE_FROM_ALL)
+
+add_library(librwgta STATIC
+	librwgta/src/buildingpipe.cpp
+	librwgta/src/collisions.cpp
+	librwgta/src/colourcodepipe.cpp
+	librwgta/src/gtaplg.cpp
+	librwgta/src/leedspipe.cpp
+	librwgta/src/rsps2.cpp
+	librwgta/src/rsxbox.cpp)
+target_include_directories(librwgta PUBLIC librwgta/src)
+target_link_libraries(librwgta PUBLIC librw)
+
+file(GLOB RAKNET_SOURCES CONFIGURE_DEPENDS RakNet/Source/*.cpp)
+add_library(RakNet STATIC ${RAKNET_SOURCES})
+target_include_directories(RakNet PUBLIC RakNet/Include)
+if(WIN32)
+	target_link_libraries(RakNet PUBLIC ws2_32)
+endif()

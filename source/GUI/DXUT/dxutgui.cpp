@@ -6,7 +6,6 @@
 #include "fontrender.h"
 #include "guibase.h"
 
-#include <strsafe.h>
 
 #include <assert.h>
 #include <math.h>
@@ -198,7 +197,7 @@ HRESULT CDXUTDialog::OnRender(float fElapsedTime)
         DrawSprite(&m_CapElement, &rc);
         rc.left += 5;
         char output[sizeof(m_wszCaption)];
-        StringCchCopyA(output, sizeof(output), m_wszCaption);
+        PlatStrCopy(output, m_wszCaption);
         DrawTextA(output, &m_CapElement, &rc, false, -1);
     }
 
@@ -974,8 +973,8 @@ int CDXUTDialogResourceManager::AddFont(const char* face, LONG height, LONG weig
             return i;
     }
     DXUTFontNode* node = new DXUTFontNode;
-    ZeroMemory(node, sizeof(DXUTFontNode));
-    StringCchCopyA(node->strFace, MAX_PATH, face);
+    memset(node, 0, sizeof(DXUTFontNode));
+    PlatStrCopy(node->strFace, face);
     node->nHeight = height;
     node->nWeight = weight;
     m_FontCache.Add(node);
@@ -1005,8 +1004,8 @@ int CDXUTDialogResourceManager::AddTexture(const char* strFilename)
             return i;
     }
     DXUTTextureNode* pNewTextureNode = new DXUTTextureNode();
-    ZeroMemory(pNewTextureNode, sizeof(DXUTTextureNode));
-    StringCchCopyA(pNewTextureNode->strFilename, MAX_PATH, strFilename);
+    memset(pNewTextureNode, 0, sizeof(DXUTTextureNode));
+    PlatStrCopy(pNewTextureNode->strFilename, strFilename);
     m_TextureCache.Add(pNewTextureNode);
     int iTexture = m_TextureCache.GetSize() - 1;
     if (m_bDevice)
@@ -1105,7 +1104,7 @@ CDXUTControl::CDXUTControl(CDXUTDialog* pDialog)
     m_width = 0;
     m_height = 0;
 
-    ZeroMemory(&m_rcBoundingBox, sizeof(m_rcBoundingBox));
+    memset(&m_rcBoundingBox, 0, sizeof(m_rcBoundingBox));
 }
 
 CDXUTControl::~CDXUTControl()
@@ -1191,7 +1190,7 @@ void CDXUTScrollBar::UpdateThumbRect()
 {
     if (m_nEnd - m_nStart > m_nPageSize)
     {
-        int nThumbHeight = __max(RectHeight(m_rcTrack) * m_nPageSize / (m_nEnd - m_nStart), SCROLLBAR_MINTHUMBSIZE);
+        int nThumbHeight = MAX(RectHeight(m_rcTrack) * m_nPageSize / (m_nEnd - m_nStart), SCROLLBAR_MINTHUMBSIZE);
         int nMaxPosition = m_nEnd - m_nStart - m_nPageSize;
         m_rcThumb.top = m_rcTrack.top + (m_nPosition - m_nStart) * (RectHeight(m_rcTrack) - nThumbHeight) / nMaxPosition;
         m_rcThumb.bottom = m_rcThumb.top + nThumbHeight;
@@ -1446,12 +1445,12 @@ bool CUniBuffer::SetBufferSize(int nNewSize)
     WCHAR* pTempBuffer = new WCHAR[nAllocateSize];
     if (m_pwszBuffer)
     {
-        CopyMemory(pTempBuffer, m_pwszBuffer, m_nBufferSize * sizeof(WCHAR));
+        memcpy(pTempBuffer, m_pwszBuffer, m_nBufferSize * sizeof(WCHAR));
         delete[] m_pwszBuffer;
     }
     else
     {
-        ZeroMemory(pTempBuffer, sizeof(WCHAR) * nAllocateSize);
+        memset(pTempBuffer, 0, sizeof(WCHAR) * nAllocateSize);
     }
     m_pwszBuffer = pTempBuffer;
     m_nBufferSize = nAllocateSize;
@@ -1472,7 +1471,7 @@ HRESULT CUniBuffer::Analyse()
         return E_FAIL;
     CGuiFont* font = m_pFontNode->pFont;
     const WCHAR* text = GetAnalysedText();
-    int length = lstrlenW(text);
+    int length = (int)wcslen(text);
     m_leadX.resize(length + 1);
     m_trailX.resize(length + 1);
     int x = 0;
@@ -1509,18 +1508,18 @@ void CUniBuffer::Clear()
 
 bool CUniBuffer::InsertChar(int nIndex, WCHAR wChar)
 {
-    if (nIndex < 0 || nIndex > lstrlenW(m_pwszBuffer))
+    if (nIndex < 0 || nIndex > (int)wcslen(m_pwszBuffer))
         return false;
     if (GetTextSize() + 1 >= DXUT_MAX_EDITBOXLENGTH)
         return false;
-    if (lstrlenW(m_pwszBuffer) + 1 >= m_nBufferSize)
+    if ((int)wcslen(m_pwszBuffer) + 1 >= m_nBufferSize)
     {
         if (!SetBufferSize(-1))
             return false;
     }
 
     // shift the tail right by one, terminator included
-    WCHAR* dest = m_pwszBuffer + lstrlenW(m_pwszBuffer) + 1;
+    WCHAR* dest = m_pwszBuffer + (int)wcslen(m_pwszBuffer) + 1;
     WCHAR* stop = m_pwszBuffer + nIndex;
     WCHAR* src = dest - 1;
     while (dest > stop)
@@ -1533,35 +1532,35 @@ bool CUniBuffer::InsertChar(int nIndex, WCHAR wChar)
 
 bool CUniBuffer::RemoveChar(int nIndex)
 {
-    if (!lstrlenW(m_pwszBuffer) || nIndex < 0 || nIndex >= lstrlenW(m_pwszBuffer))
+    if (!(int)wcslen(m_pwszBuffer) || nIndex < 0 || nIndex >= (int)wcslen(m_pwszBuffer))
         return false;
-    MoveMemory(m_pwszBuffer + nIndex, m_pwszBuffer + nIndex + 1, sizeof(WCHAR) * (lstrlenW(m_pwszBuffer) - nIndex));
+    memmove(m_pwszBuffer + nIndex, m_pwszBuffer + nIndex + 1, sizeof(WCHAR) * ((int)wcslen(m_pwszBuffer) - nIndex));
     m_bAnalyseRequired = true;
     return true;
 }
 
 bool CUniBuffer::InsertString(int nIndex, const WCHAR* pStr, int nCount)
 {
-    if (nIndex > lstrlenW(m_pwszBuffer))
+    if (nIndex > (int)wcslen(m_pwszBuffer))
         return false;
     if (-1 == nCount)
-        nCount = lstrlenW(pStr);
+        nCount = (int)wcslen(pStr);
     if (GetTextSize() + nCount >= DXUT_MAX_EDITBOXLENGTH)
         return false;
-    if (lstrlenW(m_pwszBuffer) + nCount >= m_nBufferSize)
+    if ((int)wcslen(m_pwszBuffer) + nCount >= m_nBufferSize)
     {
-        if (!SetBufferSize(lstrlenW(m_pwszBuffer) + nCount + 1))
+        if (!SetBufferSize((int)wcslen(m_pwszBuffer) + nCount + 1))
             return false;
     }
-    MoveMemory(m_pwszBuffer + nIndex + nCount, m_pwszBuffer + nIndex, sizeof(WCHAR) * (lstrlenW(m_pwszBuffer) - nIndex + 1));
-    CopyMemory(m_pwszBuffer + nIndex, pStr, nCount * sizeof(WCHAR));
+    memmove(m_pwszBuffer + nIndex + nCount, m_pwszBuffer + nIndex, sizeof(WCHAR) * ((int)wcslen(m_pwszBuffer) - nIndex + 1));
+    memcpy(m_pwszBuffer + nIndex, pStr, nCount * sizeof(WCHAR));
     m_bAnalyseRequired = true;
     return true;
 }
 
 bool CUniBuffer::SetText(const char* text)
 {
-    if (lstrlenA(text) > 1024)
+    if ((int)strlen(text) > 1024)
         return false;
     wchar_t converted[2048];
     InputUtf8ToWide(text, converted, 2048);
@@ -1571,7 +1570,7 @@ bool CUniBuffer::SetText(const char* text)
 
 bool CUniBuffer::SetText(LPCWSTR wszText)
 {
-    int nRequired = lstrlenW(wszText) + 1;
+    int nRequired = (int)wcslen(wszText) + 1;
     if (nRequired >= DXUT_MAX_EDITBOXLENGTH)
         return false;
     while (GetBufferSize() < nRequired)
@@ -1579,7 +1578,7 @@ bool CUniBuffer::SetText(LPCWSTR wszText)
             break;
     if (GetBufferSize() >= nRequired)
     {
-        StringCchCopyW(m_pwszBuffer, GetBufferSize(), wszText);
+        wcscpy(m_pwszBuffer, wszText);
         m_bAnalyseRequired = true;
         return true;
     }
@@ -1645,7 +1644,7 @@ void CUniBuffer::GetPriorItemPos(int nCP, int* pPrior)
     if (m_bAnalyseRequired && FAILED(Analyse()))
         return;
     const WCHAR* text = GetAnalysedText();
-    int length = lstrlenW(text);
+    int length = (int)wcslen(text);
     int initial = length;
     if (nCP - 1 < initial)
         initial = nCP - 1;
@@ -1664,7 +1663,7 @@ void CUniBuffer::GetNextItemPos(int nCP, int* pPrior)
     if (m_bAnalyseRequired && FAILED(Analyse()))
         return;
     const WCHAR* text = GetAnalysedText();
-    int length = lstrlenW(text);
+    int length = (int)wcslen(text);
     int initial = length + 1;
     if (nCP + 1 < initial)
         initial = nCP + 1;
@@ -1701,8 +1700,8 @@ CDXUTEditBox::CDXUTEditBox(CDXUTDialog* pDialog)
     m_SelBkColor = 0xff28325c;
     m_CaretColor = 0xff000000;
     m_bInsertMode = true;
-    ZeroMemory(&m_rcText, sizeof(m_rcText));
-    ZeroMemory(m_rcRender, sizeof(m_rcRender));
+    memset(&m_rcText, 0, sizeof(m_rcText));
+    memset(m_rcRender, 0, sizeof(m_rcRender));
 }
 
 CDXUTEditBox::~CDXUTEditBox() {}
@@ -1766,8 +1765,8 @@ void CDXUTEditBox::SetPasswordMode(bool enabled)
 
 void CDXUTEditBox::DeleteSelectionText()
 {
-    int nFirst = __min(m_nCaret, m_nSelStart);
-    int nLast = __max(m_nCaret, m_nSelStart);
+    int nFirst = MIN(m_nCaret, m_nSelStart);
+    int nLast = MAX(m_nCaret, m_nSelStart);
     PlaceCaret(nFirst);
     m_nSelStart = m_nCaret;
     for (int i = nFirst; i < nLast; ++i)
@@ -1799,8 +1798,8 @@ void CDXUTEditBox::CopyToClipboard()
 {
     if (m_nCaret != m_nSelStart)
     {
-        int nFirst = __min(m_nCaret, m_nSelStart);
-        int nLast = __max(m_nCaret, m_nSelStart);
+        int nFirst = MIN(m_nCaret, m_nSelStart);
+        int nLast = MAX(m_nCaret, m_nSelStart);
         PlatSetClipboardTextWide(m_Buffer.GetBuffer() + nFirst, (size_t)(nLast - nFirst));
     }
 }
@@ -2123,8 +2122,8 @@ void CDXUTEditBox::Render(float fElapsedTime)
 
     if (m_nCaret != m_nSelStart)
     {
-        int first = __max(m_nFirstVisible, __min(m_nSelStart, m_nCaret));
-        int count = __max(m_nSelStart, m_nCaret) - first;
+        int first = MAX(m_nFirstVisible, MIN(m_nSelStart, m_nCaret));
+        int count = MAX(m_nSelStart, m_nCaret) - first;
         m_Elements.GetAt(0)->FontColor.Current = m_SelTextColor;
         text = m_Buffer.GetBuffer() + first;
         if (m_nativeFlag126)
@@ -2334,8 +2333,8 @@ CDXUTListBoxDL::CDXUTListBoxDL(CDXUTDialog* parent) : CDXUTControl(nullptr), scr
     border = 6;
     margin = 5;
     columnWidths[0] = columnWidths[1] = columnWidths[2] = 0;
-    ZeroMemory(&textRect, sizeof(textRect));
-    ZeroMemory(&selectionRect, sizeof(selectionRect));
+    memset(&textRect, 0, sizeof(textRect));
+    memset(&selectionRect, 0, sizeof(selectionRect));
 }
 
 CDXUTListBoxDL::~CDXUTListBoxDL()
@@ -2546,8 +2545,7 @@ bool CDXUTListBoxDL::HandleMouse(UINT message, POINT point, WPARAM keys, LPARAM 
 
         case WM_MOUSEWHEEL:
         {
-            UINT lines = 3;
-            SystemParametersInfoA(SPI_GETWHEELSCROLLLINES, 0, &lines, 0);
+            UINT lines = PlatGetWheelScrollLines();
             int amount = (short)HIWORD(keys) / WHEEL_DELTA * lines;
             scrollBar.Scroll(-amount);
             return true;

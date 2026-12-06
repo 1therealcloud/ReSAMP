@@ -472,10 +472,10 @@ void CObjectEdit::TryChangeProcessType()
 // samp puts the cursor on the client centre's numbers taken as screen coordinates, the anchor with it
 void CObjectEdit::ResetMousePos()
 {
-    RECT rect;
-    GetClientRect(GuiGetWindow(), &rect);
-    m_ptDragAnchor.x = (rect.right - rect.left) / 2;
-    m_ptDragAnchor.y = (rect.bottom - rect.top) / 2;
+    int width = 0, height = 0;
+    SDL_GetWindowSize(OswGetWindow(), &width, &height);
+    m_ptDragAnchor.x = width / 2;
+    m_ptDragAnchor.y = height / 2;
     SDL_WarpMouseGlobal((float)m_ptDragAnchor.x, (float)m_ptDragAnchor.y);
 }
 
@@ -597,7 +597,9 @@ bool CObjectEdit::MsgProc(UINT message, WPARAM wparam, LPARAM lparam)
 {
     if (!m_bEditing)
         return FALSE;
-    HWND window = GuiGetWindow();
+    SDL_Window* window = OswGetWindow();
+    int windowX = 0, windowY = 0;
+    SDL_GetWindowPosition(window, &windowX, &windowY);
     if (message == WM_LBUTTONDOWN)
     {
         if (!m_bDragging && m_nHovered >= 0 && m_nHovered <= 2)
@@ -605,8 +607,9 @@ bool CObjectEdit::MsgProc(UINT message, WPARAM wparam, LPARAM lparam)
             m_bDragging = TRUE;
             GetGlobalCursorPos(&m_ptDragAnchor);
             GetGlobalCursorPos(&m_ptDragStart);
-            ScreenToClient(window, &m_ptDragStart);
-            SetCapture(window);
+            m_ptDragStart.x -= windowX;
+            m_ptDragStart.y -= windowY;
+            SDL_CaptureMouse(true);
             // samp hides the windows cursor here, the game keeps it hidden
             OswReleaseMouse();
             return TRUE;
@@ -617,15 +620,13 @@ bool CObjectEdit::MsgProc(UINT message, WPARAM wparam, LPARAM lparam)
         if (m_bDragging)
         {
             m_bDragging = FALSE;
-            ReleaseCapture();
+            SDL_CaptureMouse(false);
             // back onto the dragged axis button's corner, else where the drag started
             if (m_nHovered >= 0 && m_nHovered <= 2)
                 GuiSetMousePos(m_rcButtons[m_nHovered].left, m_rcButtons[m_nHovered].top);
             else
             {
-                POINT point = m_ptDragStart;
-                ClientToScreen(window, &point);
-                SDL_WarpMouseGlobal((float)point.x, (float)point.y);
+                SDL_WarpMouseGlobal((float)(m_ptDragStart.x + windowX), (float)(m_ptDragStart.y + windowY));
             }
             TryChangeProcessType();
             return TRUE;

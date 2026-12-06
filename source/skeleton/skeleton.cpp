@@ -12,8 +12,8 @@
 #include <math.h>
 #include <string.h>
 
-// PC's tables are bytes (the code indexes them a byte at a time), each key code cut to its low byte
-static uint8 KeysNormal[256] = {
+// PC's tables are bytes, each key code cut to its low byte: kept whole here and cut where read
+static const int32 KeysNormal[256] = {
     rsNULL,  rsNULL,    rsNULL, rsNULL, rsNULL, rsNULL, rsNULL, rsNULL, rsNULL, rsNULL, 13,       rsNULL, rsNULL, rsNULL, rsNULL, rsNULL, rsNULL, rsNULL, rsNULL, rsNULL,
     rsNULL,  rsNULL,    rsNULL, rsNULL, rsNULL, rsNULL, rsNULL, rsNULL, rsNULL, rsNULL, rsNULL,   rsNULL, ' ',    '!',    '"',    '#',    '$',    '%',    '&',    '\'',
     '(',     ')',       '*',    '+',    ',',    '-',    '.',    '/',    '0',    '1',    '2',      '3',    '4',    '5',    '6',    '7',    '8',    '9',    ':',    ';',
@@ -29,7 +29,7 @@ static uint8 KeysNormal[256] = {
     rsNULL,  rsNULL,    rsNULL, rsNULL, rsNULL, rsNULL, rsNULL, rsNULL, rsNULL, rsNULL, rsNULL,   rsNULL, rsNULL, rsNULL, rsNULL, rsNULL,
 };
 
-static uint8 KeysShifted[256] = {
+static const int32 KeysShifted[256] = {
     rsNULL,  rsNULL,    rsNULL, rsNULL, rsNULL, rsNULL, rsNULL, rsNULL, rsNULL, rsNULL, 13,       rsNULL, rsNULL, rsNULL, rsNULL, rsNULL, rsNULL, rsNULL, rsNULL, rsNULL,
     rsNULL,  rsNULL,    rsNULL, rsNULL, rsNULL, rsNULL, rsNULL, rsNULL, rsNULL, rsNULL, rsNULL,   rsNULL, ' ',    '!',    '"',    '#',    '$',    '%',    '&',    '"',
     '(',     ')',       '*',    '+',    '<',    '_',    '>',    '?',    ')',    '!',    '@',      '#',    '$',    '%',    '^',    '&',    '*',    '(',    ':',    ':',
@@ -96,7 +96,7 @@ void nullsub_415() {}
 
 uint8 RsKeyFromScanCode(uint8 scan, rw::bool32 shiftKeyDown)
 {
-    return shiftKeyDown ? KeysShifted[scan] : KeysNormal[scan];
+    return (uint8)(shiftKeyDown ? KeysShifted[scan] : KeysNormal[scan]);
 }
 
 uint32 RsTimer()

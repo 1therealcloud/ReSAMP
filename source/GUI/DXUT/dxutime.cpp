@@ -2,6 +2,8 @@
 #include "dxutgui.h"
 #include "fontrender.h"
 
+#if defined(_WIN32)
+
 #include <immdev.h>
 #include <strsafe.h>
 
@@ -1578,3 +1580,17 @@ bool ChatImeActive()
         return true;
     return false;
 }
+
+#else
+
+// the system's ime has no state the game tracks here
+void InputResetIme() {}
+
+void InputEnableIme(bool) {}
+
+bool ChatImeActive()
+{
+    return false;
+}
+
+#endif

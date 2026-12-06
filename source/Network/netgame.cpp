@@ -1,5 +1,7 @@
 #include "netgame.h"
 
+#include <algorithm>
+
 #include "../Audio/AEAmbienceTrackManager.h"
 #include "../Audio/AudioEngine.h"
 #include "../Audio/AudioStream.h"
@@ -1367,7 +1369,7 @@ static void GuiDialogResponse(uint16 wDialogID, uint8 byteButton, uint16 wListIt
     // the input goes out in the server's charset
     char szServerInput[256];
     PlatUtf8ToServer(szInput ? szInput : "", szServerInput, sizeof(szServerInput));
-    uint8 byteLen = (uint8)min(strlen(szServerInput), 255u);
+    uint8 byteLen = (uint8)(std::min)(strlen(szServerInput), (size_t)255);
     RakNet::BitStream bs;
     bs.Write(wDialogID);
     bs.Write(byteButton);

@@ -21,7 +21,7 @@ public:
     void init();
     void setGamma(float fGamma, bool bApply);
 };
-extern CGamma gamma;
+extern CGamma GammaTable;
 
 // osw.cpp's globals that other units read (PsGlobal and AllValidWinJoys are in win.h, with their types)
 // libGTASA's int PC_Scratch[16384]; PC's is 16384 bytes (osw.cpp)

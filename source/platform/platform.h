@@ -14,6 +14,8 @@ struct SDL_Window;
 uint32_t PlatGetTickCount();
 // installed memory in mb
 uint32_t PlatGetSystemMemoryMB();
+// lines the mouse wheel scrolls a notch (the system setting where there is one)
+uint32_t PlatGetWheelScrollLines();
 // milliseconds since the platform layer started, not wrapping
 uint64_t PlatGetTicks();
 uint64_t PlatGetPerformanceCounter();

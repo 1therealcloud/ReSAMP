@@ -186,11 +186,7 @@ void GuiInitialise()
         g_modelPreview = new CModelPreview;
     GuiInitialiseDialogs();
     SetupCommands();
-
-    // samp's ClientInstallWindowProcedure: dxut wants double clicks
-    HWND window = GuiGetWindow();
-    if (window)
-        SetClassLongA(window, GCL_STYLE, GetClassLongA(window, GCL_STYLE) | CS_DBLCLKS);
+    // samp's ClientInstallWindowProcedure gave the window class double clicks, sdl's clicks count makes them (osw)
 }
 
 void GuiShutdown()

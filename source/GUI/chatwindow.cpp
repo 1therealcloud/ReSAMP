@@ -1,6 +1,7 @@
 #include "chatwindow.h"
 
 #include "../RwStuff/setup.h"
+#include "../platform/platform.h"
 #include "../Text/messages.h"
 #include "DXUT/dxutgui.h"
 #include "DXUT/fontrender.h"
@@ -145,8 +146,7 @@ void CChatWindow::Scroll(int delta)
 {
     if (m_nMode && m_pScrollbar)
     {
-        UINT lines = 3;
-        SystemParametersInfoA(SPI_GETWHEELSCROLLLINES, 0, &lines, 0);
+        UINT lines = PlatGetWheelScrollLines();
         m_pScrollbar->Scroll(-(int)(lines * delta));
     }
 }
@@ -296,8 +296,7 @@ void CChatWindow::RenderEntry(const char* text, RECT rect, uint32 color)
         }
         for (int i = 0; i < count; i++)
         {
-            RECT moved = rect;
-            OffsetRect(&moved, offsets[i].x, offsets[i].y);
+            RECT moved = {rect.left + offsets[i].x, rect.top + offsets[i].y, rect.right + offsets[i].x, rect.bottom + offsets[i].y};
             shadow->DrawTextPlain(text, -1, &moved, format, 0xff000000);
         }
     }

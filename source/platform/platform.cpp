@@ -33,6 +33,17 @@
 // against a zero-initialised last true from the start, as they are with the system's uptime
 #define PLAT_TICK_COUNT_BASE 3600000u
 
+uint32_t PlatGetWheelScrollLines()
+{
+#if defined(_WIN32)
+    UINT lines = 3;
+    SystemParametersInfoA(SPI_GETWHEELSCROLLLINES, 0, &lines, 0);
+    return lines;
+#else
+    return 3;
+#endif
+}
+
 uint32_t PlatGetSystemMemoryMB()
 {
     return (uint32_t)SDL_GetSystemRAM();

@@ -42,7 +42,7 @@
 #define PARACHUTE_STICK_DEADZONE 40
 #define PARACHUTE_ANIM_BLOCK "PARACHUTE"
 // the script's -1000, -1000, -1000: a frontend sound
-#define PARACHUTE_FRONTEND_SOUND_POS CVector(-1000.0f, -1000.0f, -1000.0f)
+static CVector ParachuteFrontendSoundPos(-1000.0f, -1000.0f, -1000.0f);
 
 CPedParachute CPedParachute::ms_aParachutes[MAX_PARACHUTES];
 
@@ -504,7 +504,7 @@ void CPedParachute::Process(CPad* pPad)
         m_velocity = GetPedVelocity(pPed);
         if (-10.0f > m_velocity.z && GetHeightAboveGround(pPed) > 20.0f)
         {
-            AudioEngine.ReportMissionAudioEvent(SOUND_FREEFALL_START, PARACHUTE_FRONTEND_SOUND_POS);
+            AudioEngine.ReportMissionAudioEvent(SOUND_FREEFALL_START, ParachuteFrontendSoundPos);
             m_state = PARACHUTE_SKYDIVE;
             // SET_CURRENT_CHAR_WEAPON
             for (int32 i = 0; i < NUM_WEAPON_SLOTS; i++)
@@ -674,7 +674,7 @@ void CPedParachute::ProcessSkydive(CPad* pPad)
     if (pPad && pPad->GetButtonCircle() && !CPad::GetPad(0)->JustOutOfFrontEnd && HaveParachuteAnimsLoaded() && m_objectState == CHUTE_ARMED)
     {
         PlayPedAnim(pPed, "PARA_OPEN", PARACHUTE_ANIM_BLOCK, 8.0f, false, false, false, true, -2);
-        AudioEngine.ReportMissionAudioEvent(SOUND_FREEFALL_STOP, PARACHUTE_FRONTEND_SOUND_POS);
+        AudioEngine.ReportMissionAudioEvent(SOUND_FREEFALL_STOP, ParachuteFrontendSoundPos);
         m_openSoundTime = m_timer + 1100;
         m_state = PARACHUTE_OPEN;
         m_step = 0;
@@ -690,7 +690,7 @@ void CPedParachute::ProcessOpen(CPad* pPad, bool bResumed)
     {
         if (m_openSoundTime > 0 && m_timer > m_openSoundTime)
         {
-            AudioEngine.ReportMissionAudioEvent(SOUND_PARACHUTE_OPEN, PARACHUTE_FRONTEND_SOUND_POS);
+            AudioEngine.ReportMissionAudioEvent(SOUND_PARACHUTE_OPEN, ParachuteFrontendSoundPos);
             m_openSoundTime = 0;
         }
 

@@ -106,7 +106,7 @@ static SDL_Gamepad** PadSlot(unsigned int padID)
 
 extern "C" bool anisotropySupported;
 
-CGamma gamma;
+CGamma GammaTable;
 
 #include <new>
 
@@ -2346,7 +2346,8 @@ static void HandleMouseButton(const SDL_MouseButtonEvent& button)
     switch (button.button)
     {
         case SDL_BUTTON_LEFT:
-            message = button.down ? WM_LBUTTONDOWN : WM_LBUTTONUP;
+            // the second press of a double click, as a window class with CS_DBLCLKS sends it
+            message = button.down ? (button.clicks == 2 ? WM_LBUTTONDBLCLK : WM_LBUTTONDOWN) : WM_LBUTTONUP;
             if (button.down)
                 PlatNoteKeyPressed(VK_LBUTTON);
             break;
@@ -2769,7 +2770,7 @@ static int GameMain(void* instance)
 
     RsMouseSetPos(&pos);
 
-    gamma.init();
+    GammaTable.init();
 
     // boot goes straight from engine init to the world, no frontend or restart
     // under a debugger the game goes windowed right away, so a crash leaves the debugger reachable
