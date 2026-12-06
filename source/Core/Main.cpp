@@ -593,10 +593,6 @@ void Idle(void* param)
 
         CMirrors::RenderMirrorBuffer();
 
-        // sa-mp runs the network in place of RenderScene's call (53eb13): not while the menu is up or the screen is
-        // faded out, so the server sees a paused player
-        NetGameProcess();
-
         RenderScene();
 
         CVisibilityPlugins::RenderWeaponPedsForPC();
