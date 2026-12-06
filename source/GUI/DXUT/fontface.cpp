@@ -807,10 +807,12 @@ bool CFontFace::Create(int height, int width, int weight, bool symbolCharset, bo
     bool hasOs2 = os2 && os2->version != 0xffff;
     int unitsPerEm = m_face->units_per_EM ? m_face->units_per_EM : 2048;
     int winAscent, winDescent;
-    if (hasOs2 && os2->usWinAscent + os2->usWinDescent > 0)
+    // gdi reads the win metrics signed: samp's gtaweap3/sampaux3 have a negative descent (65507 = -29)
+    // with every glyph above the baseline, unsigned they made a ~2px em
+    if (hasOs2 && (int16_t)os2->usWinAscent + (int16_t)os2->usWinDescent > 0)
     {
-        winAscent = os2->usWinAscent;
-        winDescent = os2->usWinDescent;
+        winAscent = (int16_t)os2->usWinAscent;
+        winDescent = (int16_t)os2->usWinDescent;
     }
     else if (hhea && hhea->Ascender - hhea->Descender > 0)
     {
