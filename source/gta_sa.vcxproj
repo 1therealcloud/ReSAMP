@@ -65,23 +65,23 @@
     <_ProjectFileVersion>17.0.37628.1</_ProjectFileVersion>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
-    <OutDir>$(SolutionDir)\build\binaries\$(Configuration)\</OutDir>
-    <IntDir>$(SolutionDir)\build\intermediate\$(Configuration)\</IntDir>
+    <OutDir>$(SolutionDir)\build\binaries\$(PlatformShortName)\$(Configuration)\</OutDir>
+    <IntDir>$(SolutionDir)\build\intermediate\$(PlatformShortName)\$(Configuration)\</IntDir>
     <LinkIncremental>true</LinkIncremental>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
-    <OutDir>$(SolutionDir)\build\binaries\x64\$(Configuration)\</OutDir>
-    <IntDir>$(SolutionDir)\build\intermediate\x64\$(Configuration)\</IntDir>
+    <OutDir>$(SolutionDir)\build\binaries\$(PlatformShortName)\$(Configuration)\</OutDir>
+    <IntDir>$(SolutionDir)\build\intermediate\$(PlatformShortName)\$(Configuration)\</IntDir>
     <LinkIncremental>true</LinkIncremental>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
-    <OutDir>$(SolutionDir)\build\binaries\$(Configuration)\</OutDir>
-    <IntDir>$(SolutionDir)\build\intermediate\$(Configuration)\</IntDir>
+    <OutDir>$(SolutionDir)\build\binaries\$(PlatformShortName)\$(Configuration)\</OutDir>
+    <IntDir>$(SolutionDir)\build\intermediate\$(PlatformShortName)\$(Configuration)\</IntDir>
     <LinkIncremental>false</LinkIncremental>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
-    <OutDir>$(SolutionDir)\build\binaries\x64\$(Configuration)\</OutDir>
-    <IntDir>$(SolutionDir)\build\intermediate\x64\$(Configuration)\</IntDir>
+    <OutDir>$(SolutionDir)\build\binaries\$(PlatformShortName)\$(Configuration)\</OutDir>
+    <IntDir>$(SolutionDir)\build\intermediate\$(PlatformShortName)\$(Configuration)\</IntDir>
     <LinkIncremental>false</LinkIncremental>
   </PropertyGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">

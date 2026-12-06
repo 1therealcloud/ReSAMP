@@ -67,16 +67,16 @@
     <_ProjectFileVersion>17.0.37628.1</_ProjectFileVersion>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
-    <OutDir>$(SolutionDir)build\libraries\$(Configuration)\vorbis\</OutDir>
-    <IntDir>$(SolutionDir)build\intermediate\$(Configuration)\$(ProjectName)\</IntDir>
+    <OutDir>$(SolutionDir)build\libraries\$(PlatformShortName)\$(Configuration)\vorbis\</OutDir>
+    <IntDir>$(SolutionDir)build\intermediate\$(PlatformShortName)\$(Configuration)\$(ProjectName)\</IntDir>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
-    <OutDir>$(SolutionDir)build\libraries\x64\$(Configuration)\vorbis\</OutDir>
-    <IntDir>$(SolutionDir)build\intermediate\x64\$(Configuration)\$(ProjectName)\</IntDir>
+    <OutDir>$(SolutionDir)build\libraries\$(PlatformShortName)\$(Configuration)\vorbis\</OutDir>
+    <IntDir>$(SolutionDir)build\intermediate\$(PlatformShortName)\$(Configuration)\$(ProjectName)\</IntDir>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
-    <OutDir>$(SolutionDir)build\libraries\$(Configuration)\vorbis\</OutDir>
-    <IntDir>$(SolutionDir)build\intermediate\$(Configuration)\$(ProjectName)\</IntDir>
+    <OutDir>$(SolutionDir)build\libraries\$(PlatformShortName)\$(Configuration)\vorbis\</OutDir>
+    <IntDir>$(SolutionDir)build\intermediate\$(PlatformShortName)\$(Configuration)\$(ProjectName)\</IntDir>
   </PropertyGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
     <ClCompile>
