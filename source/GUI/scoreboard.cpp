@@ -96,7 +96,7 @@ void CScoreBoard::Enable()
     // samp keeps the old count, a fresh one forces the list rebuild below
     UpdateList();
     // samp: mode 3, the cursor takes the mouse and the keyboard still moves the player
-    GuiSetCursorMode(3, FALSE);
+    GuiSetCursorMode(3, false);
     m_bToggle = TRUE;
     if (m_pUpdateProc)
         m_pUpdateProc();
@@ -110,7 +110,7 @@ void CScoreBoard::Close(bool restoreCursor)
     m_pList->SetEnabled(false);
     m_pList->SetVisible(false);
     if (restoreCursor)
-        GuiSetCursorMode(0, FALSE);
+        GuiSetCursorMode(0, false);
     m_bToggle = FALSE;
 }
 
@@ -232,10 +232,10 @@ void CScoreBoard::Draw()
     char counter[64];
     sprintf_s(counter, "Players: %d", count);
     RECT host = {(LONG)(m_fX + 5.0f), (LONG)(m_fY + 5.0f), (LONG)(m_fX + m_fWidth), (LONG)(m_fHeaderHeight + m_fY)};
-    pDefaultFont->DrawLittleText(pNetGame ? pNetGame->GetHostName() : "", host, DT_NOCLIP | DT_SINGLELINE, 0xffbebebe, TRUE);
+    pDefaultFont->DrawLittleText(pNetGame ? pNetGame->GetHostName() : "", host, DT_NOCLIP | DT_SINGLELINE, 0xffbebebe, true);
     FontSize size = pDefaultFont->GetLittleTextScreenSize("Players: 10000", 0);
     RECT total = {(LONG)((m_fWidth - size.cx) + m_fX), host.top, (LONG)(m_fX + m_fWidth), host.bottom};
-    pDefaultFont->DrawLittleText(counter, total, DT_NOCLIP | DT_SINGLELINE, 0xffbebebe, TRUE);
+    pDefaultFont->DrawLittleText(counter, total, DT_NOCLIP | DT_SINGLELINE, 0xffbebebe, true);
 
     // column titles above the list
     LONG left = (LONG)(m_fScale * 10.0f + m_fX);
@@ -244,17 +244,17 @@ void CScoreBoard::Draw()
     LONG top = (LONG)((float)(header - pDefaultFont->m_nLittleFontHeight - 3) + m_fY);
     LONG bottom = (LONG)((float)header + m_fY);
     RECT column = {left, top, right, bottom};
-    pDefaultFont->DrawLittleText("id", column, DT_NOCLIP | DT_SINGLELINE, 0xff95b0d0, TRUE);
+    pDefaultFont->DrawLittleText("id", column, DT_NOCLIP | DT_SINGLELINE, 0xff95b0d0, true);
     LONG advance = (LONG)(m_fIdWidthRatio * m_fWidth);
     column.left += advance;
     column.right += advance;
-    pDefaultFont->DrawLittleText("name", column, DT_NOCLIP | DT_SINGLELINE, 0xff95b0d0, TRUE);
+    pDefaultFont->DrawLittleText("name", column, DT_NOCLIP | DT_SINGLELINE, 0xff95b0d0, true);
     advance = (LONG)(m_fNameWidthRatio * m_fWidth);
     column.left += advance;
     column.right += advance;
-    pDefaultFont->DrawLittleText("score", column, DT_NOCLIP | DT_SINGLELINE, 0xff95b0d0, TRUE);
+    pDefaultFont->DrawLittleText("score", column, DT_NOCLIP | DT_SINGLELINE, 0xff95b0d0, true);
     advance = (LONG)(m_fScoreWidthRatio * m_fWidth);
     column.left += advance;
     column.right += advance;
-    pDefaultFont->DrawLittleText("ping", column, DT_NOCLIP | DT_SINGLELINE, 0xff95b0d0, TRUE);
+    pDefaultFont->DrawLittleText("ping", column, DT_NOCLIP | DT_SINGLELINE, 0xff95b0d0, true);
 }

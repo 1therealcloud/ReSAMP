@@ -22,7 +22,7 @@ void CTextDrawSelection::Enable(uint32 color)
 void CTextDrawSelection::Disable()
 {
     m_bEnabled = FALSE;
-    GuiSetCursorMode(0, FALSE);
+    GuiSetCursorMode(0, false);
     if (pCmdWindow && pCmdWindow->IsActive())
     {
         pCmdWindow->Close();
@@ -97,6 +97,6 @@ void CTextDrawSelection::Process()
 {
     if (!m_bEnabled)
         return;
-    GuiSetCursorMode(2, FALSE);
+    GuiSetCursorMode(2, false);
     UpdateHovered();
 }

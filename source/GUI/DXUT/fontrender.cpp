@@ -18,7 +18,7 @@ static std::vector<WCHAR> s_fontWideScratch;
 
 struct CGuiFont::ColorWalker
 {
-    DWORD color;
+    uint32 color;
     int cursor;
 
     // FontNextGlyphColor: called once per drawn glyph, skips whitespace and consumes tags
@@ -114,7 +114,7 @@ void CGuiFont::Release()
     }
 }
 
-bool CGuiFont::Create(int height, int width, int weight, BYTE charset, BYTE quality, const char* face)
+bool CGuiFont::Create(int height, int width, int weight, uint8 charset, uint8 quality, const char* face)
 {
     Release();
     m_hDC = CreateCompatibleDC(nullptr);
@@ -170,7 +170,7 @@ bool CGuiFont::AllocGlyph(int w, int h, Glyph& glyph)
             return false;
         page = &m_pages[m_nPages++];
         page->raster = raster;
-        page->alpha = (BYTE*)calloc(PAGE_SIZE, PAGE_SIZE);
+        page->alpha = (uint8*)calloc(PAGE_SIZE, PAGE_SIZE);
         page->cursorX = page->cursorY = 1;
         page->rowHeight = 0;
         page->dirty = true;
@@ -200,7 +200,7 @@ const CGuiFont::Glyph& CGuiFont::GetGlyph(WCHAR ch)
     glyph.loaded = true;
     glyph.page = -1;
 
-    WORD index = 0xffff;
+    uint16 index = 0xffff;
     WCHAR c = ch;
     if (GetGlyphIndicesW(m_hDC, &c, 1, &index, GGI_MARK_NONEXISTING_GLYPHS) == GDI_ERROR)
         index = 0xffff;
@@ -220,7 +220,7 @@ const CGuiFont::Glyph& CGuiFont::GetGlyph(WCHAR ch)
     static const MAT2 identity = {{0, 1}, {0, 0}, {0, 0}, {0, 1}};
     GLYPHMETRICS gm;
     UINT format = (m_bAntialiased ? GGO_GRAY8_BITMAP : GGO_BITMAP) | GGO_GLYPH_INDEX;
-    DWORD size = GetGlyphOutlineW(m_hDC, index, format, &gm, 0, nullptr, &identity);
+    uint32 size = GetGlyphOutlineW(m_hDC, index, format, &gm, 0, nullptr, &identity);
     if (size == GDI_ERROR)
     {
         if (GetGlyphOutlineW(m_hDC, index, GGO_METRICS | GGO_GLYPH_INDEX, &gm, 0, nullptr, &identity) == GDI_ERROR)
@@ -233,7 +233,7 @@ const CGuiFont::Glyph& CGuiFont::GetGlyph(WCHAR ch)
     if (!size)
         return glyph;
 
-    std::vector<BYTE> bits(size);
+    std::vector<uint8> bits(size);
     if (GetGlyphOutlineW(m_hDC, index, format, &gm, size, bits.data(), &identity) == GDI_ERROR)
         return glyph;
     int w = gm.gmBlackBoxX, h = gm.gmBlackBoxY;
@@ -243,12 +243,12 @@ const CGuiFont::Glyph& CGuiFont::GetGlyph(WCHAR ch)
     int pitch = m_bAntialiased ? ((w + 3) & ~3) : (((w + 31) / 32) * 4);
     for (int y = 0; y < h; y++)
     {
-        BYTE* out = page.alpha + (glyph.y + y) * PAGE_SIZE + glyph.x;
-        const BYTE* row = bits.data() + y * pitch;
+        uint8* out = page.alpha + (glyph.y + y) * PAGE_SIZE + glyph.x;
+        const uint8* row = bits.data() + y * pitch;
         for (int x = 0; x < w; x++)
         {
             if (m_bAntialiased)
-                out[x] = row[x] >= 64 ? 255 : (BYTE)(row[x] * 255 / 64);
+                out[x] = row[x] >= 64 ? 255 : (uint8)(row[x] * 255 / 64);
             else
                 out[x] = (row[x >> 3] & (0x80 >> (x & 7))) ? 255 : 0;
         }
@@ -257,7 +257,7 @@ const CGuiFont::Glyph& CGuiFont::GetGlyph(WCHAR ch)
     return glyph;
 }
 
-INT CGuiFont::Layout(const WCHAR* text, INT count, RECT* rect, DWORD format, DWORD color, ColorWalker* walker)
+INT CGuiFont::Layout(const WCHAR* text, INT count, RECT* rect, uint32 format, uint32 color, ColorWalker* walker)
 {
     if (!m_hDC || !text || !rect)
         return 0;
@@ -416,10 +416,10 @@ void CGuiFont::Flush()
             int stride = RwRasterGetStride(page.raster);
             for (int y = 0; y < PAGE_SIZE; y++)
             {
-                DWORD* row = (DWORD*)(pixels + y * stride);
-                const BYTE* alpha = page.alpha + y * PAGE_SIZE;
+                uint32* row = (uint32*)(pixels + y * stride);
+                const uint8* alpha = page.alpha + y * PAGE_SIZE;
                 for (int x = 0; x < PAGE_SIZE; x++)
-                    row[x] = ((DWORD)alpha[x] << 24) | 0xffffff;
+                    row[x] = ((uint32)alpha[x] << 24) | 0xffffff;
             }
             RwRasterUnlock(page.raster);
         }
@@ -464,12 +464,12 @@ void CGuiFont::Flush()
     s_fontQuads.clear();
 }
 
-INT CGuiFont::DrawTextW(bool sprite, const WCHAR* text, INT count, RECT* rect, DWORD format, DWORD color)
+INT CGuiFont::DrawTextW(bool sprite, const WCHAR* text, INT count, RECT* rect, uint32 format, uint32 color)
 {
     return Layout(text, count, rect, format, color, nullptr);
 }
 
-INT CGuiFont::DrawTextA(bool sprite, const char* text, INT count, RECT* rect, DWORD format, DWORD color)
+INT CGuiFont::DrawTextA(bool sprite, const char* text, INT count, RECT* rect, uint32 format, uint32 color)
 {
     if (!text)
         return 0;
@@ -582,7 +582,7 @@ FontSize CFonts::GetLittleTextScreenSize(const char* text, int format)
     return size;
 }
 
-void CFonts::DrawText(const char* text, RECT rect, DWORD color, BOOL shadow)
+void CFonts::DrawText(const char* text, RECT rect, uint32 color, bool shadow)
 {
     if (!text || !*text)
         return;
@@ -607,7 +607,7 @@ void CFonts::DrawText(const char* text, RECT rect, DWORD color, BOOL shadow)
     m_pFont->DrawTextA(true, text, -1, &rect, DT_NOCLIP, color);
 }
 
-void CFonts::DrawLittleText(const char* text, RECT rect, int format, DWORD color, BOOL shadow)
+void CFonts::DrawLittleText(const char* text, RECT rect, int format, uint32 color, bool shadow)
 {
     if (!text || !*text)
         return;

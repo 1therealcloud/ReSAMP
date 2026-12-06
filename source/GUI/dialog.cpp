@@ -148,7 +148,7 @@ const char* CDialog::CopyLine(const char* text, char* output, int limit)
 
 void CDialog::Hide()
 {
-    GuiSetCursorMode(0, FALSE);
+    GuiSetCursorMode(0, false);
     if (m_pDialog)
         m_pDialog->SetVisible(false);
     m_bActive = FALSE;
@@ -182,7 +182,7 @@ void CDialog::Draw()
 {
     if (!m_bActive || (pCmdWindow && pCmdWindow->m_bEnabled) || (pScoreBoard && pScoreBoard->m_bToggle))
         return;
-    GuiSetCursorMode(2, FALSE);
+    GuiSetCursorMode(2, false);
     if (!m_pDialog)
         return;
     m_pDialog->OnRender(10.0f);
@@ -192,7 +192,7 @@ void CDialog::Draw()
     {
         rect.left += 20;
         rect.top += m_pDialog->GetCaptionHeight() + 5;
-        pDefaultFont->DrawLittleText(m_szText, rect, DT_NOCLIP | DT_EXPANDTABS, 0xffa9c4e4, TRUE);
+        pDefaultFont->DrawLittleText(m_szText, rect, DT_NOCLIP | DT_EXPANDTABS, 0xffa9c4e4, true);
         return;
     }
     if (m_nType == DIALOG_STYLE_TABLIST_HEADERS)
@@ -202,7 +202,7 @@ void CDialog::Draw()
         for (int i = 0; i < m_nColumnCount; ++i)
         {
             rect.left = left;
-            pDefaultFont->DrawLittleText(m_szColumnTitles[i], rect, DT_NOCLIP | DT_SINGLELINE, 0xffa9c4e4, TRUE);
+            pDefaultFont->DrawLittleText(m_szColumnTitles[i], rect, DT_NOCLIP | DT_SINGLELINE, 0xffa9c4e4, true);
             left += m_nColumnWidths[i];
         }
     }

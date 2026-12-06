@@ -22,7 +22,7 @@ static void DrawStatsBox(const char* title, const char* body)
     FontSize probe = pDefaultFont->GetTextScreenSize("Y", 0);
     int right = GuiScreenWidth() - 150;
     RECT rtitle = {10, 10, right, 10 + probe.cy};
-    pDefaultFont->DrawText(title, rtitle, 0xff8888ee, TRUE);
+    pDefaultFont->DrawText(title, rtitle, 0xff8888ee, true);
     int top = 10 + probe.cy, bottom = 10 + probe.cy * 2;
     int used = 0;
     for (const char* text = body; *text && used < (int)sizeof(line) - 1; ++text)
@@ -32,7 +32,7 @@ static void DrawStatsBox(const char* title, const char* body)
         {
             line[used] = 0;
             RECT rline = {10, top, right, bottom};
-            pDefaultFont->DrawText(line, rline, 0xffffffff, TRUE);
+            pDefaultFont->DrawText(line, rline, 0xffffffff, true);
             top += probe.cy;
             bottom += probe.cy;
             used = 0;

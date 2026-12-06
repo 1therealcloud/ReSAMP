@@ -19,7 +19,7 @@
 
 #pragma comment(lib, "windowscodecs.lib")
 
-GuiSettings g_guiSettings = {0, 0, "Arial", 10, FALSE, FALSE, 2};
+GuiSettings g_guiSettings = {0, 0, "Arial", 10, false, false, 2};
 GuiMouse g_guiMouse;
 static int s_cursorMode;
 static int s_inputEnableWaitFrames;
@@ -34,7 +34,7 @@ int GuiScreenHeight()
     return RsGlobal.screenHeight;
 }
 
-void GuiDrawRect(float x, float y, float w, float h, DWORD argb)
+void GuiDrawRect(float x, float y, float w, float h, uint32 argb)
 {
     CRGBA color((argb >> 16) & 0xff, (argb >> 8) & 0xff, argb & 0xff, argb >> 24);
     CSprite2d::DrawRect(CRect(x, y, x + w, y + h), color);
@@ -42,7 +42,7 @@ void GuiDrawRect(float x, float y, float w, float h, DWORD argb)
     RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void*)TRUE);
 }
 
-void GuiDrawFrame(float x, float y, float w, float h, DWORD argb)
+void GuiDrawFrame(float x, float y, float w, float h, uint32 argb)
 {
     GuiDrawRect(x, y, w, 1, argb);
     GuiDrawRect(x, y + h - 1, w, 1, argb);
@@ -50,7 +50,7 @@ void GuiDrawFrame(float x, float y, float w, float h, DWORD argb)
     GuiDrawRect(x + w - 1, y, 1, h, argb);
 }
 
-void GuiDrawTexture(RwTexture* texture, float x, float y, float w, float h, DWORD argb, float u0, float v0, float u1, float v1)
+void GuiDrawTexture(RwTexture* texture, float x, float y, float w, float h, uint32 argb, float u0, float v0, float u1, float v1)
 {
     if (!texture)
         return;
@@ -156,7 +156,7 @@ static void GuiClearPadMouse(bool updatePads)
         CPad::UpdatePads();
 }
 
-void GuiSetCursorMode(int mode, BOOL immediately)
+void GuiSetCursorMode(int mode, bool immediately)
 {
     if (mode == 2)
     {
@@ -287,7 +287,7 @@ void GuiUpdateMouse()
     s_mouseWheel = 0;
 }
 
-void GuiSetVertex(RwIm2DVertex& vertex, float x, float y, float u, float v, DWORD argb)
+void GuiSetVertex(RwIm2DVertex& vertex, float x, float y, float u, float v, uint32 argb)
 {
     float rz = CSprite2d::RecipNearClip;
     RwIm2DVertexSetScreenX(&vertex, x);
@@ -323,7 +323,7 @@ static bool LoadImageRw(const char* file, GuiImage& image)
         for (int x = 0; x < w; x++)
         {
             RwRGBA c = depth == 32 ? ((const RwRGBA*)row)[x] : palette[row[x]];
-            image.pixels[y * w + x] = ((DWORD)c.alpha << 24) | ((DWORD)c.red << 16) | ((DWORD)c.green << 8) | c.blue;
+            image.pixels[y * w + x] = ((uint32)c.alpha << 24) | ((uint32)c.red << 16) | ((uint32)c.green << 8) | c.blue;
         }
     }
     RwImageDestroy(rw);
@@ -378,7 +378,7 @@ static int GuiNextPow2(int v)
 }
 
 // d3dx triangle filter approximated with a bilinear stretch, only hit by non power of two files
-static void GuiResample(const GuiImage& image, int w, int h, std::vector<DWORD>& out)
+static void GuiResample(const GuiImage& image, int w, int h, std::vector<uint32>& out)
 {
     out.resize(w * h);
     for (int y = 0; y < h; y++)
@@ -395,14 +395,14 @@ static void GuiResample(const GuiImage& image, int w, int h, std::vector<DWORD>&
             float tx = fx - x0;
             int xa = x0 < 0 ? 0 : (x0 >= image.width ? image.width - 1 : x0);
             int xb = x0 + 1 >= image.width ? image.width - 1 : (x0 + 1 < 0 ? 0 : x0 + 1);
-            DWORD c00 = image.pixels[ya * image.width + xa], c10 = image.pixels[ya * image.width + xb];
-            DWORD c01 = image.pixels[yb * image.width + xa], c11 = image.pixels[yb * image.width + xb];
-            DWORD result = 0;
+            uint32 c00 = image.pixels[ya * image.width + xa], c10 = image.pixels[ya * image.width + xb];
+            uint32 c01 = image.pixels[yb * image.width + xa], c11 = image.pixels[yb * image.width + xb];
+            uint32 result = 0;
             for (int shift = 0; shift < 32; shift += 8)
             {
                 float a = (float)((c00 >> shift) & 0xff) * (1 - tx) + (float)((c10 >> shift) & 0xff) * tx;
                 float b = (float)((c01 >> shift) & 0xff) * (1 - tx) + (float)((c11 >> shift) & 0xff) * tx;
-                result |= (DWORD)(a * (1 - ty) + b * ty + 0.5f) << shift;
+                result |= (uint32)(a * (1 - ty) + b * ty + 0.5f) << shift;
             }
             out[y * w + x] = result;
         }
@@ -414,7 +414,7 @@ RwRaster* GuiCreateRaster(const GuiImage& image, bool mipmaps)
     if (image.width <= 0 || image.height <= 0)
         return nullptr;
     int w = GuiNextPow2(image.width), h = GuiNextPow2(image.height);
-    std::vector<DWORD> level;
+    std::vector<uint32> level;
     if (w == image.width && h == image.height)
         level = image.pixels;
     else
@@ -437,17 +437,17 @@ RwRaster* GuiCreateRaster(const GuiImage& image, bool mipmaps)
             break;
         // D3DX_FILTER_BOX for the next level
         int nw = w > 1 ? w / 2 : 1, nh = h > 1 ? h / 2 : 1;
-        std::vector<DWORD> next(nw * nh);
+        std::vector<uint32> next(nw * nh);
         for (int y = 0; y < nh; y++)
             for (int x = 0; x < nw; x++)
             {
                 int x0 = x * 2, y0 = y * 2;
                 int x1 = x0 + 1 < w ? x0 + 1 : x0, y1 = y0 + 1 < h ? y0 + 1 : y0;
-                DWORD c[4] = {level[y0 * w + x0], level[y0 * w + x1], level[y1 * w + x0], level[y1 * w + x1]};
-                DWORD result = 0;
+                uint32 c[4] = {level[y0 * w + x0], level[y0 * w + x1], level[y1 * w + x0], level[y1 * w + x1]};
+                uint32 result = 0;
                 for (int shift = 0; shift < 32; shift += 8)
                 {
-                    DWORD sum = 2;
+                    uint32 sum = 2;
                     for (int k = 0; k < 4; k++)
                         sum += (c[k] >> shift) & 0xff;
                     result |= (sum / 4) << shift;
@@ -515,7 +515,7 @@ bool GuiMouseIn(float x, float y, float w, float h)
     return g_guiMouse.visible && g_guiMouse.x >= x && g_guiMouse.y >= y && g_guiMouse.x < x + w && g_guiMouse.y < y + h;
 }
 
-void GuiDrawTriangle(float x0, float y0, float x1, float y1, float x2, float y2, DWORD argb)
+void GuiDrawTriangle(float x0, float y0, float x1, float y1, float x2, float y2, uint32 argb)
 {
     CRGBA color((argb >> 16) & 0xff, (argb >> 8) & 0xff, argb & 0xff, argb >> 24);
     CSprite2d::Draw2DPolygon(x0, y0, x0, y0, x1, y1, x2, y2, color);

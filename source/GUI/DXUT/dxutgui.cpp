@@ -52,18 +52,18 @@ HWND DXUTGetHWND()
 static void DXUTSetCapture() {}
 static void DXUTReleaseCapture() {}
 
-DXUTColor::operator DWORD() const
+DXUTColor::operator uint32() const
 {
-    DWORD dr = r >= 1.0f ? 0xff : r <= 0.0f ? 0x00 : (DWORD)(r * 255.0f + 0.5f);
-    DWORD dg = g >= 1.0f ? 0xff : g <= 0.0f ? 0x00 : (DWORD)(g * 255.0f + 0.5f);
-    DWORD db = b >= 1.0f ? 0xff : b <= 0.0f ? 0x00 : (DWORD)(b * 255.0f + 0.5f);
-    DWORD da = a >= 1.0f ? 0xff : a <= 0.0f ? 0x00 : (DWORD)(a * 255.0f + 0.5f);
+    uint32 dr = r >= 1.0f ? 0xff : r <= 0.0f ? 0x00 : (uint32)(r * 255.0f + 0.5f);
+    uint32 dg = g >= 1.0f ? 0xff : g <= 0.0f ? 0x00 : (uint32)(g * 255.0f + 0.5f);
+    uint32 db = b >= 1.0f ? 0xff : b <= 0.0f ? 0x00 : (uint32)(b * 255.0f + 0.5f);
+    uint32 da = a >= 1.0f ? 0xff : a <= 0.0f ? 0x00 : (uint32)(a * 255.0f + 0.5f);
     return (da << 24) | (dr << 16) | (dg << 8) | db;
 }
 
 // one quad through rw im2d, raster null for untextured
-static void DXUTDrawQuad(RwRaster* raster, float x0, float y0, float x1, float y1, float u0, float v0, float u1, float v1, DWORD topLeft, DWORD topRight, DWORD bottomRight,
-                         DWORD bottomLeft)
+static void DXUTDrawQuad(RwRaster* raster, float x0, float y0, float x1, float y1, float u0, float v0, float u1, float v1, uint32 topLeft, uint32 topRight, uint32 bottomRight,
+                         uint32 bottomLeft)
 {
     RwIm2DVertex verts[4];
     GuiSetVertex(verts[0], x0, y0, u0, v0, topLeft);
@@ -577,7 +577,7 @@ HRESULT CDXUTDialog::DrawSprite(CDXUTElement* pElement, RECT* prcDest)
     float x0 = (float)rcScreen.left, y0 = (float)rcScreen.top;
     float x1 = x0 + RectWidth(rcTexture) * fScaleX, y1 = y0 + RectHeight(rcTexture) * fScaleY;
     float tw = (float)pTextureNode->nRasterWidth, th = (float)pTextureNode->nRasterHeight;
-    DWORD color = pElement->TextureColor.Current;
+    uint32 color = pElement->TextureColor.Current;
     DXUTDrawQuad(pTextureNode->pTexture, x0 - 0.5f, y0 - 0.5f, x1 - 0.5f, y1 - 0.5f, rcTexture.left / tw, rcTexture.top / th, rcTexture.right / tw, rcTexture.bottom / th, color,
                  color, color, color);
     return S_OK;
@@ -588,7 +588,7 @@ HRESULT CDXUTDialog::CalcTextRect(LPCWSTR strText, CDXUTElement* pElement, RECT*
     DXUTFontNode* pFontNode = GetFont(pElement->iFont);
     if (pFontNode == nullptr)
         return E_FAIL;
-    DWORD dwTextFormat = pElement->dwTextFormat | DT_CALCRECT;
+    uint32 dwTextFormat = pElement->dwTextFormat | DT_CALCRECT;
     // only computing the rect, no sprite
     if (pFontNode->pFont)
         pFontNode->pFont->DrawTextW(false, strText, nCount, prcDest, dwTextFormat, pElement->FontColor.Current);
@@ -615,7 +615,7 @@ HRESULT CDXUTDialog::DrawTextW(LPCWSTR strText, CDXUTElement* pElement, RECT* pr
     {
         RECT rcShadow = rcScreen;
         OffsetRect(&rcShadow, 1, 1);
-        pFontNode->pFont->DrawTextW(true, strText, nCount, &rcShadow, pElement->dwTextFormat, (DWORD)(pElement->FontColor.Current.a * 255) << 24);
+        pFontNode->pFont->DrawTextW(true, strText, nCount, &rcShadow, pElement->dwTextFormat, (uint32)(pElement->FontColor.Current.a * 255) << 24);
     }
     pFontNode->pFont->DrawTextW(true, strText, nCount, &rcScreen, pElement->dwTextFormat, pElement->FontColor.Current);
     return S_OK;
@@ -641,7 +641,7 @@ HRESULT CDXUTDialog::DrawTextA(const char* strText, CDXUTElement* pElement, RECT
     {
         RECT rcShadow = rcScreen;
         OffsetRect(&rcShadow, 1, 1);
-        pFontNode->pFont->DrawTextA(true, strText, nCount, &rcShadow, pElement->dwTextFormat, (DWORD)(pElement->FontColor.Current.a * 255) << 24);
+        pFontNode->pFont->DrawTextA(true, strText, nCount, &rcShadow, pElement->dwTextFormat, (uint32)(pElement->FontColor.Current.a * 255) << 24);
     }
     pFontNode->pFont->DrawTextA(true, strText, nCount, &rcScreen, pElement->dwTextFormat, pElement->FontColor.Current);
     return S_OK;
@@ -1066,7 +1066,7 @@ void CDXUTElement::SetTexture(UINT iTexture, RECT* prcTexture, D3DCOLOR defaultT
     TextureColor.Init(defaultTextureColor);
 }
 
-void CDXUTElement::SetFont(UINT iFont, D3DCOLOR defaultFontColor, DWORD dwTextFormat)
+void CDXUTElement::SetFont(UINT iFont, D3DCOLOR defaultFontColor, uint32 dwTextFormat)
 {
     this->iFont = iFont;
     this->dwTextFormat = dwTextFormat;
@@ -1579,7 +1579,7 @@ bool CUniBuffer::SetText(LPCWSTR wszText)
     return false;
 }
 
-HRESULT CUniBuffer::CPtoX(int nCP, BOOL bTrail, int* pX)
+HRESULT CUniBuffer::CPtoX(int nCP, bool bTrail, int* pX)
 {
     *pX = 0;
     HRESULT hr = S_OK;
@@ -1706,12 +1706,12 @@ void CDXUTEditBox::PlaceCaret(int nCP)
     m_nCaret = nCP;
 
     int nX1st, nX, nX2;
-    m_Buffer.CPtoX(m_nFirstVisible, FALSE, &nX1st);
-    m_Buffer.CPtoX(nCP, FALSE, &nX);
+    m_Buffer.CPtoX(m_nFirstVisible, false, &nX1st);
+    m_Buffer.CPtoX(nCP, false, &nX);
     if (nCP == m_Buffer.GetTextSize())
         nX2 = nX;
     else
-        m_Buffer.CPtoX(nCP, TRUE, &nX2);
+        m_Buffer.CPtoX(nCP, true, &nX2);
 
     // scroll so the caret stays inside the text rect
     if (nX < nX1st)
@@ -1724,7 +1724,7 @@ void CDXUTEditBox::PlaceCaret(int nCP)
         int nCPNew1st, nNewTrail;
         m_Buffer.XtoCP(nXNewLeft, &nCPNew1st, &nNewTrail);
         int nXNew1st;
-        m_Buffer.CPtoX(nCPNew1st, FALSE, &nXNew1st);
+        m_Buffer.CPtoX(nCPNew1st, false, &nXNew1st);
         if (nXNew1st < nXNewLeft)
             ++nCPNew1st;
         m_nFirstVisible = nCPNew1st;
@@ -1928,7 +1928,7 @@ bool CDXUTEditBox::HandleMouse(UINT uMsg, POINT pt, WPARAM wParam, LPARAM lParam
             m_bMouseDrag = true;
             DXUTSetCapture();
             int nCP, nTrail, nX1st;
-            m_Buffer.CPtoX(m_nFirstVisible, FALSE, &nX1st);
+            m_Buffer.CPtoX(m_nFirstVisible, false, &nX1st);
             if (SUCCEEDED(m_Buffer.XtoCP(pt.x - m_rcText.left + nX1st, &nCP, &nTrail)))
             {
                 if (nTrail && nCP < m_Buffer.GetTextSize())
@@ -1950,7 +1950,7 @@ bool CDXUTEditBox::HandleMouse(UINT uMsg, POINT pt, WPARAM wParam, LPARAM lParam
             if (m_bMouseDrag)
             {
                 int nCP, nTrail, nX1st;
-                m_Buffer.CPtoX(m_nFirstVisible, FALSE, &nX1st);
+                m_Buffer.CPtoX(m_nFirstVisible, false, &nX1st);
                 if (SUCCEEDED(m_Buffer.XtoCP(pt.x - m_rcText.left + nX1st, &nCP, &nTrail)))
                 {
                     if (nTrail && nCP < m_Buffer.GetTextSize())
@@ -2086,10 +2086,10 @@ void CDXUTEditBox::Render(float fElapsedTime)
     }
 
     int firstX;
-    m_Buffer.CPtoX(m_nFirstVisible, FALSE, &firstX);
-    m_Buffer.CPtoX(m_nCaret, FALSE, &caretX);
+    m_Buffer.CPtoX(m_nFirstVisible, false, &firstX);
+    m_Buffer.CPtoX(m_nCaret, false, &caretX);
     if (m_nCaret != m_nSelStart)
-        m_Buffer.CPtoX(m_nSelStart, FALSE, &selectionX);
+        m_Buffer.CPtoX(m_nSelStart, false, &selectionX);
     else
         selectionX = caretX;
 
@@ -2133,7 +2133,7 @@ void CDXUTEditBox::Render(float fElapsedTime)
         if (!m_bInsertMode)
         {
             int right;
-            m_Buffer.CPtoX(m_nCaret, TRUE, &right);
+            m_Buffer.CPtoX(m_nCaret, true, &right);
             caret.right = m_rcText.left - firstX + right;
         }
         m_pDialog->DrawRect(&caret, m_CaretColor);
@@ -2154,9 +2154,9 @@ CDXUTStaticDL::CDXUTStaticDL(CDXUTDialog* parent) : CDXUTControl(nullptr)
 
 CDXUTStaticDL::~CDXUTStaticDL() {}
 
-BOOL CDXUTStaticDL::ContainsPoint(POINT)
+bool CDXUTStaticDL::ContainsPoint(POINT)
 {
-    return FALSE;
+    return false;
 }
 
 void CDXUTStaticDL::Render(float elapsed)
@@ -2190,7 +2190,7 @@ CDXUTButtonDL::CDXUTButtonDL(CDXUTDialog* parent) : CDXUTStaticDL(nullptr)
 
 CDXUTButtonDL::~CDXUTButtonDL() {}
 
-BOOL CDXUTButtonDL::ContainsPoint(POINT point)
+bool CDXUTButtonDL::ContainsPoint(POINT point)
 {
     return PtInRect(&m_rcBoundingBox, point);
 }

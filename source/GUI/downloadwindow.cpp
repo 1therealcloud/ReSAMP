@@ -118,7 +118,7 @@ void CDownloadWindow::Draw()
     rect.left += 16;
     for (int i = 0; i < m_nColumnCount; i++)
     {
-        pDefaultFont->DrawLittleText(m_szColumnTitles[i], rect, DT_NOCLIP | DT_SINGLELINE, 0xffa9c4e4, TRUE);
+        pDefaultFont->DrawLittleText(m_szColumnTitles[i], rect, DT_NOCLIP | DT_SINGLELINE, 0xffa9c4e4, true);
         rect.left += m_nColumnWidths[i];
     }
 }
