@@ -11,7 +11,7 @@
 #include <math.h>
 
 // ---- RemoveBuildingForPlayer ----
-// matching buildings and dummies (and a lod standing only for them) are taken out of the world and kept in a list
+// matching buildings and dummies are taken out of the world and kept in a list
 // until the next gmx or disconnect; ipl entities streamed in later are checked before they are added
 // sa-mp 0.3.7 allows 1000 removals per player
 #define MAX_REMOVED_BUILDINGS 1000
@@ -63,14 +63,7 @@ static void TakeOutOfWorld(CEntity* pEntity, bool bInWorld)
     if (bInWorld)
         CWorld::Remove(pEntity);
     s_pRemovedEntities[s_iNumRemovedEntities++] = pEntity;
-
-    // a lod standing for this entity alone goes with it
-    CEntity* pLod = pEntity->GetLod();
-    if (pLod && pLod->GetNumLodChildren() == 1 && !IsEntityRemoved(pLod) && s_iNumRemovedEntities < MAX_REMOVED_ENTITIES)
-    {
-        CWorld::Remove(pLod);
-        s_pRemovedEntities[s_iNumRemovedEntities++] = pLod;
-    }
+    // the lod stays, as sa-mp's: servers remove the lod model with its own call
 }
 
 static void ApplyRemoval(const RemovedBuilding& r)
