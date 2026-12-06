@@ -93,18 +93,29 @@ extern RsGlobalType RsGlobal;
 #define SCREEN_SCALE_X(a) ((a) * ((float)RsGlobal.screenWidth / DEFAULT_SCREEN_WIDTH))
 #define SCREEN_SCALE_Y(a) ((a) * ((float)RsGlobal.screenHeight / DEFAULT_SCREEN_HEIGHT))
 
-// deviation: the fixed 2d ui (hud, radar, menu, loading screen, big messages) keeps the 640 x 448 screen's aspect
-// instead of stretching it: one scale for both axes (the smaller of the two), with places anchored to the screen's
-// left, right, top, bottom or centre; full-screen things and sa-mp's textdraws keep SCREEN_SCALE_X / SCREEN_SCALE_Y
+// deviation: the fixed 2d ui (hud, radar, menu, loading screen, big messages) looks like sa-mp's hud stretched over a
+// 16:9 screen at any aspect instead of stretching further: a 640 x 448 unit is SCREEN_UNIT_ASPECT times wider than
+// high, the whole scaled by the largest ScreenScale that fits, with places anchored to the screen's left, right, top,
+// bottom or centre; full-screen things and sa-mp's textdraws keep SCREEN_SCALE_X / SCREEN_SCALE_Y
+
+// a 640 x 448 unit's width over its height on a 16:9 screen
+#define SCREEN_UNIT_ASPECT ((16.0f / 9.0f) / (DEFAULT_SCREEN_WIDTH / DEFAULT_SCREEN_HEIGHT))
+
+// pixels per vertical unit (a horizontal unit is SCREEN_UNIT_ASPECT of them)
 inline float ScreenScale()
 {
-    float x = (float)RsGlobal.screenWidth / DEFAULT_SCREEN_WIDTH;
+    float x = (float)RsGlobal.screenWidth / (DEFAULT_SCREEN_WIDTH * SCREEN_UNIT_ASPECT);
     float y = (float)RsGlobal.screenHeight / DEFAULT_SCREEN_HEIGHT;
     return x < y ? x : y;
 }
 
-// a size on the 640 x 448 screen
-inline float ScreenSize(float a)
+// a width or a height on the 640 x 448 screen
+inline float ScreenSizeX(float a)
+{
+    return a * ScreenScale() * SCREEN_UNIT_ASPECT;
+}
+
+inline float ScreenSizeY(float a)
 {
     return a * ScreenScale();
 }
@@ -112,43 +123,45 @@ inline float ScreenSize(float a)
 // an x on the 640 x 448 screen kept at the same distance from the left, the right or the centre
 inline float ScreenLeft(float x)
 {
-    return x * ScreenScale();
+    return ScreenSizeX(x);
 }
 
 inline float ScreenRight(float x)
 {
-    return (float)RsGlobal.screenWidth - (DEFAULT_SCREEN_WIDTH - x) * ScreenScale();
+    return (float)RsGlobal.screenWidth - ScreenSizeX(DEFAULT_SCREEN_WIDTH - x);
 }
 
 inline float ScreenCentreX(float x)
 {
-    return (float)RsGlobal.screenWidth * 0.5f + (x - DEFAULT_SCREEN_WIDTH * 0.5f) * ScreenScale();
+    return (float)RsGlobal.screenWidth * 0.5f + ScreenSizeX(x - DEFAULT_SCREEN_WIDTH * 0.5f);
 }
 
 // a y on the 640 x 448 screen kept at the same distance from the top, the bottom or the centre
 inline float ScreenTop(float y)
 {
-    return y * ScreenScale();
+    return ScreenSizeY(y);
 }
 
 inline float ScreenBottom(float y)
 {
-    return (float)RsGlobal.screenHeight - (DEFAULT_SCREEN_HEIGHT - y) * ScreenScale();
+    return (float)RsGlobal.screenHeight - ScreenSizeY(DEFAULT_SCREEN_HEIGHT - y);
 }
 
 inline float ScreenCentreY(float y)
 {
-    return (float)RsGlobal.screenHeight * 0.5f + (y - DEFAULT_SCREEN_HEIGHT * 0.5f) * ScreenScale();
+    return (float)RsGlobal.screenHeight * 0.5f + ScreenSizeY(y - DEFAULT_SCREEN_HEIGHT * 0.5f);
 }
 
 // the hud's and radar's 1 / 640 and 1 / 448 as variables (the exe's 859520 and 859524); sa-mp's textdraws scale by
 // them
 extern float gfHudScaleX;
 extern float gfHudScaleY;
-// deviation: the hud and radar scale both axes by ScreenScale (the code's `screenWidth - HUD_SCALE_X(a)` and
+// deviation: the hud and radar scale by ScreenSizeX and ScreenSizeY (the code's `screenWidth - HUD_SCALE_X(a)` and
 // `screenHeight - HUD_SCALE_Y(a)` places then stay anchored to the right and the bottom)
-#define HUD_SCALE_X(a) ((a) * ScreenScale())
-#define HUD_SCALE_Y(a) ((a) * ScreenScale())
+#define HUD_SCALE_X(a) ScreenSizeX(a)
+#define HUD_SCALE_Y(a) ScreenSizeY(a)
+// a width as many pixels as the same height, for what stays round (the radar, its blips, the crosshair, the scope)
+#define HUD_SCALE_SQUARE(a) ScreenSizeY(a)
 
 enum RsKeyCodes
 {

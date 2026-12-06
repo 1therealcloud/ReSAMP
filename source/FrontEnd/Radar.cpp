@@ -514,7 +514,7 @@ void CRadar::DrawLegend(int32 x_position, int32 y_position, int32 legend_list_nu
 
     if (legend_list_num >= 0)
     {
-        RadarBlipSprites[legend_list_num].Draw(CRect(x_position, y_position, x_position + HUD_SCALE_X(1.0f) * 16.0f, y_position + HUD_SCALE_X(1.0f) * 16.0f),
+        RadarBlipSprites[legend_list_num].Draw(CRect(x_position, y_position, x_position + HUD_SCALE_SQUARE(1.0f) * 16.0f, y_position + HUD_SCALE_SQUARE(1.0f) * 16.0f),
                                                CRGBA(255, 255, 255, 255));
     }
     else
@@ -534,32 +534,32 @@ void CRadar::DrawLegend(int32 x_position, int32 y_position, int32 legend_list_nu
 
         // An arrow blip's icon cycles through its three shapes every 0.6 seconds: above the player (a triangle up),
         // below (down) and level (a square)
-        x_position = x_position + HUD_SCALE_X(1.0f) * 8.0f;
+        x_position = x_position + HUD_SCALE_SQUARE(1.0f) * 8.0f;
         y_position = y_position + HUD_SCALE_Y(1.0f) * 8.0f;
 
         switch (WhichToDisplay)
         {
             case BLIP_HEIGHER_THAN_PLAYER:
-                CSprite2d::Draw2DPolygon(x_position + HUD_SCALE_X(1.0f) * 7.0f, y_position + HUD_SCALE_Y(1.0f) * 6.0f, x_position - HUD_SCALE_X(1.0f) * 7.0f,
+                CSprite2d::Draw2DPolygon(x_position + HUD_SCALE_SQUARE(1.0f) * 7.0f, y_position + HUD_SCALE_Y(1.0f) * 6.0f, x_position - HUD_SCALE_SQUARE(1.0f) * 7.0f,
                                          y_position + HUD_SCALE_Y(1.0f) * 6.0f, x_position, y_position - HUD_SCALE_Y(1.0f) * 7.0f, x_position,
                                          y_position - HUD_SCALE_Y(1.0f) * 7.0f, CRGBA(0, 0, 0, 255));
-                CSprite2d::Draw2DPolygon(x_position + HUD_SCALE_X(1.0f) * 5.0f, y_position + HUD_SCALE_Y(1.0f) * 5.0f, x_position - HUD_SCALE_X(1.0f) * 5.0f,
+                CSprite2d::Draw2DPolygon(x_position + HUD_SCALE_SQUARE(1.0f) * 5.0f, y_position + HUD_SCALE_Y(1.0f) * 5.0f, x_position - HUD_SCALE_SQUARE(1.0f) * 5.0f,
                                          y_position + HUD_SCALE_Y(1.0f) * 5.0f, x_position, y_position - HUD_SCALE_Y(1.0f) * 5.0f, x_position,
                                          y_position - HUD_SCALE_Y(1.0f) * 5.0f, thisBlipColour);
                 break;
             case BLIP_LOWER_THAN_PLAYER:
                 CSprite2d::Draw2DPolygon(x_position, y_position + HUD_SCALE_Y(1.0f) * 7.0f, x_position, y_position + HUD_SCALE_Y(1.0f) * 7.0f,
-                                         x_position + HUD_SCALE_X(1.0f) * 7.0f, y_position + HUD_SCALE_Y(1.0f) * -6.0f, x_position - HUD_SCALE_X(1.0f) * 7.0f,
+                                         x_position + HUD_SCALE_SQUARE(1.0f) * 7.0f, y_position + HUD_SCALE_Y(1.0f) * -6.0f, x_position - HUD_SCALE_SQUARE(1.0f) * 7.0f,
                                          y_position + HUD_SCALE_Y(1.0f) * -6.0f, CRGBA(0, 0, 0, 255));
                 CSprite2d::Draw2DPolygon(x_position, y_position + HUD_SCALE_Y(1.0f) * 5.0f, x_position, y_position + HUD_SCALE_Y(1.0f) * 5.0f,
-                                         x_position + HUD_SCALE_X(1.0f) * 5.0f, y_position - HUD_SCALE_Y(1.0f) * 5.0f, x_position - HUD_SCALE_X(1.0f) * 5.0f,
+                                         x_position + HUD_SCALE_SQUARE(1.0f) * 5.0f, y_position - HUD_SCALE_Y(1.0f) * 5.0f, x_position - HUD_SCALE_SQUARE(1.0f) * 5.0f,
                                          y_position - HUD_SCALE_Y(1.0f) * 5.0f, thisBlipColour);
                 break;
             case BLIP_LEVEL_TO_PLAYER:
-                CSprite2d::DrawRect(CRect(x_position - HUD_SCALE_X(1.0f) * 5.0f, y_position - HUD_SCALE_Y(1.0f) * 5.0f, x_position + HUD_SCALE_X(1.0f) * 5.0f,
+                CSprite2d::DrawRect(CRect(x_position - HUD_SCALE_SQUARE(1.0f) * 5.0f, y_position - HUD_SCALE_Y(1.0f) * 5.0f, x_position + HUD_SCALE_SQUARE(1.0f) * 5.0f,
                                           y_position + HUD_SCALE_Y(1.0f) * 5.0f),
                                     CRGBA(0, 0, 0, 255));
-                CSprite2d::DrawRect(CRect(x_position - HUD_SCALE_X(1.0f) * 4.0f, y_position - HUD_SCALE_Y(1.0f) * 4.0f, x_position + HUD_SCALE_X(1.0f) * 4.0f,
+                CSprite2d::DrawRect(CRect(x_position - HUD_SCALE_SQUARE(1.0f) * 4.0f, y_position - HUD_SCALE_Y(1.0f) * 4.0f, x_position + HUD_SCALE_SQUARE(1.0f) * 4.0f,
                                           y_position + HUD_SCALE_Y(1.0f) * 4.0f),
                                     thisBlipColour);
                 break;
@@ -912,21 +912,21 @@ void CRadar::ShowRadarTraceWithHeight(float fXPos, float fYPos, uint32 Size, uin
     switch (h)
     {
         case BLIP_HEIGHER_THAN_PLAYER:
-            CSprite2d::Draw2DPolygon(fXPos + HUD_SCALE_X(Size + 3), fYPos + HUD_SCALE_Y(Size + 2), fXPos - HUD_SCALE_X(Size + 3), fYPos + HUD_SCALE_Y(Size + 2), fXPos,
+            CSprite2d::Draw2DPolygon(fXPos + HUD_SCALE_SQUARE(Size + 3), fYPos + HUD_SCALE_Y(Size + 2), fXPos - HUD_SCALE_SQUARE(Size + 3), fYPos + HUD_SCALE_Y(Size + 2), fXPos,
                                      fYPos - HUD_SCALE_Y(Size + 3), fXPos, fYPos - HUD_SCALE_Y(Size + 3), CRGBA(0, 0, 0, A));
-            CSprite2d::Draw2DPolygon(fXPos + HUD_SCALE_X(Size + 1), fYPos + HUD_SCALE_Y(Size + 1), fXPos - HUD_SCALE_X(Size + 1), fYPos + HUD_SCALE_Y(Size + 1), fXPos,
+            CSprite2d::Draw2DPolygon(fXPos + HUD_SCALE_SQUARE(Size + 1), fYPos + HUD_SCALE_Y(Size + 1), fXPos - HUD_SCALE_SQUARE(Size + 1), fYPos + HUD_SCALE_Y(Size + 1), fXPos,
                                      fYPos - HUD_SCALE_Y(Size + 1), fXPos, fYPos - HUD_SCALE_Y(Size + 1), CRGBA(R, G, B, A));
             break;
         case BLIP_LOWER_THAN_PLAYER:
-            CSprite2d::Draw2DPolygon(fXPos, fYPos + HUD_SCALE_Y(Size + 3), fXPos, fYPos + HUD_SCALE_Y(Size + 3), fXPos + HUD_SCALE_X(Size + 3), fYPos - HUD_SCALE_Y(Size + 2),
-                                     fXPos - HUD_SCALE_X(Size + 3), fYPos - HUD_SCALE_Y(Size + 2), CRGBA(0, 0, 0, A));
-            CSprite2d::Draw2DPolygon(fXPos, fYPos + HUD_SCALE_Y(Size + 1), fXPos, fYPos + HUD_SCALE_Y(Size + 1), fXPos + HUD_SCALE_X(Size + 1), fYPos - HUD_SCALE_Y(Size + 1),
-                                     fXPos - HUD_SCALE_X(Size + 1), fYPos - HUD_SCALE_Y(Size + 1), CRGBA(R, G, B, A));
+            CSprite2d::Draw2DPolygon(fXPos, fYPos + HUD_SCALE_Y(Size + 3), fXPos, fYPos + HUD_SCALE_Y(Size + 3), fXPos + HUD_SCALE_SQUARE(Size + 3), fYPos - HUD_SCALE_Y(Size + 2),
+                                     fXPos - HUD_SCALE_SQUARE(Size + 3), fYPos - HUD_SCALE_Y(Size + 2), CRGBA(0, 0, 0, A));
+            CSprite2d::Draw2DPolygon(fXPos, fYPos + HUD_SCALE_Y(Size + 1), fXPos, fYPos + HUD_SCALE_Y(Size + 1), fXPos + HUD_SCALE_SQUARE(Size + 1), fYPos - HUD_SCALE_Y(Size + 1),
+                                     fXPos - HUD_SCALE_SQUARE(Size + 1), fYPos - HUD_SCALE_Y(Size + 1), CRGBA(R, G, B, A));
             break;
         case BLIP_LEVEL_TO_PLAYER:
-            CSprite2d::DrawRect(CRect(fXPos - HUD_SCALE_X(Size + 1), fYPos - HUD_SCALE_Y(Size + 1), fXPos + HUD_SCALE_X(Size + 1), fYPos + HUD_SCALE_Y(Size + 1)),
+            CSprite2d::DrawRect(CRect(fXPos - HUD_SCALE_SQUARE(Size + 1), fYPos - HUD_SCALE_Y(Size + 1), fXPos + HUD_SCALE_SQUARE(Size + 1), fYPos + HUD_SCALE_Y(Size + 1)),
                                 CRGBA(0, 0, 0, A));
-            CSprite2d::DrawRect(CRect(fXPos - HUD_SCALE_X(Size), fYPos - HUD_SCALE_Y(Size), fXPos + HUD_SCALE_X(Size), fYPos + HUD_SCALE_Y(Size)), CRGBA(R, G, B, A));
+            CSprite2d::DrawRect(CRect(fXPos - HUD_SCALE_SQUARE(Size), fYPos - HUD_SCALE_Y(Size), fXPos + HUD_SCALE_SQUARE(Size), fYPos + HUD_SCALE_Y(Size)), CRGBA(R, G, B, A));
             break;
     }
 }
@@ -1032,7 +1032,7 @@ void CRadar::DrawYouAreHereSprite(float fXPos, float fYPos)
         float new_dir2 = FindPlayerHeading(0) + PI;
         float xa = fXPos + CMaths::Cos(new_dir2 + HALFPI) * 17.0f;
         float ya = fYPos - CMaths::Sin(new_dir2 + HALFPI) * 17.0f;
-        DrawRotatingRadarSprite(&RadarBlipSprites[RADAR_SPRITE_MAP_HERE], xa, ya, new_dir2, HUD_SCALE_X(25.0f), HUD_SCALE_Y(25.0f), CRGBA(255, 255, 255, 255));
+        DrawRotatingRadarSprite(&RadarBlipSprites[RADAR_SPRITE_MAP_HERE], xa, ya, new_dir2, HUD_SCALE_SQUARE(25.0f), HUD_SCALE_Y(25.0f), CRGBA(255, 255, 255, 255));
     }
 
     MapLegendList[MapLegendCounter] = RADAR_SPRITE_MAP_HERE;
@@ -1511,7 +1511,7 @@ void CRadar::DrawRadarSprite(uint16 SpriteID, float fXPos, float fYPos, uint8 Al
         LimitToMap(&fXPos, &fYPos);
     }
 
-    uint32 SizeX = HUD_SCALE_X(8.0f);
+    uint32 SizeX = HUD_SCALE_SQUARE(8.0f);
     uint32 SizeY = HUD_SCALE_Y(8.0f);
 
     if (DisplayThisBlip(SpriteID, -99))
@@ -1969,12 +1969,12 @@ void CRadar::DrawEntityBlip(int32 BlipIndex, bool bDrawSpriteBlip)
                     }
                     else if (TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_TOPDOWN)
                     {
-                        DrawRotatingRadarSprite(&RadarBlipSprites[RADAR_SPRITE_CENTRE], screenPt.x, screenPt.y, entity_dir + PI, HUD_SCALE_X(8.0f), HUD_SCALE_Y(8.0f),
+                        DrawRotatingRadarSprite(&RadarBlipSprites[RADAR_SPRITE_CENTRE], screenPt.x, screenPt.y, entity_dir + PI, HUD_SCALE_SQUARE(8.0f), HUD_SCALE_Y(8.0f),
                                                 CRGBA(nEntColour >> 24, nEntColour >> 16, nEntColour >> 8, 255));
                     }
                     else
                     {
-                        DrawRotatingRadarSprite(&RadarBlipSprites[RADAR_SPRITE_CENTRE], screenPt.x, screenPt.y, entity_dir - (gTransformHeading + PI), HUD_SCALE_X(8.0f),
+                        DrawRotatingRadarSprite(&RadarBlipSprites[RADAR_SPRITE_CENTRE], screenPt.x, screenPt.y, entity_dir - (gTransformHeading + PI), HUD_SCALE_SQUARE(8.0f),
                                                 HUD_SCALE_Y(8.0f), CRGBA(nEntColour >> 24, nEntColour >> 16, nEntColour >> 8, 255));
                     }
                 }
@@ -1994,13 +1994,13 @@ void CRadar::DrawEntityBlip(int32 BlipIndex, bool bDrawSpriteBlip)
                         {
                             float new_rad = HUD_SCALE_X(RADAR_WIDTH) / m_radarRange * pSearchLight->Radius * 0.6f;
                             CSprite2d::DrawCircleAtNearClip(CVector2D(screenPt.x, screenPt.y), new_rad, CRGBA(0, 0, 0, 150), 15);
-                            CSprite2d::DrawCircleAtNearClip(CVector2D(screenPt.x, screenPt.y), new_rad - HUD_SCALE_X(1.0f), CRGBA(220, 220, 220, 200), 15);
+                            CSprite2d::DrawCircleAtNearClip(CVector2D(screenPt.x, screenPt.y), new_rad - HUD_SCALE_SQUARE(1.0f), CRGBA(220, 220, 220, 200), 15);
                         }
                     }
                     else if (bAirStrip)
                     {
                         if (!FrontEndMenuManager.DisplayingMap && radarPt.Magnitude() < 0.9f && Distance < 500.0f)
-                            DrawRotatingRadarSprite(&RadarBlipSprites[RADAR_SPRITE_RUNWAY_LIGHT], screenPt.x, screenPt.y, 0.0f, HUD_SCALE_X(8.0f), HUD_SCALE_Y(8.0f),
+                            DrawRotatingRadarSprite(&RadarBlipSprites[RADAR_SPRITE_RUNWAY_LIGHT], screenPt.x, screenPt.y, 0.0f, HUD_SCALE_SQUARE(8.0f), HUD_SCALE_Y(8.0f),
                                                     CRGBA(255, 255, 255, 255));
 
                         WorldPosition = ms_RadarTrace[BlipIndex].position;
@@ -2014,14 +2014,14 @@ void CRadar::DrawEntityBlip(int32 BlipIndex, bool bDrawSpriteBlip)
                             float dir = (airstrip_table[airstrip_location].direction);
                             if (airstrip_location != RADAR_AIRSTRIP_SF)
                                 dir -= 90.0f;
-                            DrawRotatingRadarSprite(&RadarBlipSprites[RADAR_SPRITE_RUNWAY], screenPt.x, screenPt.y, DEGTORAD(dir), HUD_SCALE_X(16.0f), HUD_SCALE_Y(16.0f),
+                            DrawRotatingRadarSprite(&RadarBlipSprites[RADAR_SPRITE_RUNWAY], screenPt.x, screenPt.y, DEGTORAD(dir), HUD_SCALE_SQUARE(16.0f), HUD_SCALE_Y(16.0f),
                                                     CRGBA(255, 255, 255, 255));
                             AddBlipToLegendList(false, RADAR_SPRITE_RUNWAY);
                         }
                         else if (!dont_display)
                         {
                             DrawRotatingRadarSprite(&RadarBlipSprites[RADAR_SPRITE_RUNWAY], screenPt.x, screenPt.y,
-                                                    -gTransformHeading - DEGTORAD(airstrip_table[airstrip_location].direction - 90.0f), HUD_SCALE_X(16.0f), HUD_SCALE_Y(16.0f),
+                                                    -gTransformHeading - DEGTORAD(airstrip_table[airstrip_location].direction - 90.0f), HUD_SCALE_SQUARE(16.0f), HUD_SCALE_Y(16.0f),
                                                     CRGBA(255, 255, 255, 255));
                         }
                     }
@@ -2302,11 +2302,11 @@ void CRadar::DrawBlips()
                         PlayerBlipColour = CRGBA(255, 255, 255, 255);
 
                     if (TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_TOPDOWN)
-                        DrawRotatingRadarSprite(&RadarBlipSprites[RADAR_SPRITE_CENTRE], screenPt.x, screenPt.y, PlayerHeading + PI, HUD_SCALE_X(8.0f), HUD_SCALE_X(8.0f),
+                        DrawRotatingRadarSprite(&RadarBlipSprites[RADAR_SPRITE_CENTRE], screenPt.x, screenPt.y, PlayerHeading + PI, HUD_SCALE_SQUARE(8.0f), HUD_SCALE_SQUARE(8.0f),
                                                 PlayerBlipColour);
                     else
-                        DrawRotatingRadarSprite(&RadarBlipSprites[RADAR_SPRITE_CENTRE], screenPt.x, screenPt.y, PlayerHeading - (gTransformHeading + PI), HUD_SCALE_X(8.0f),
-                                                HUD_SCALE_X(8.0f), PlayerBlipColour);
+                        DrawRotatingRadarSprite(&RadarBlipSprites[RADAR_SPRITE_CENTRE], screenPt.x, screenPt.y, PlayerHeading - (gTransformHeading + PI), HUD_SCALE_SQUARE(8.0f),
+                                                HUD_SCALE_SQUARE(8.0f), PlayerBlipColour);
                 }
             }
         }

@@ -234,7 +234,7 @@ void ConvertingTexturesScreen(uint32 num, uint32 total, const char* pMsg)
 
         CFont::SetBackground(false, false);
         CFont::SetProportional(true);
-        CFont::SetScale(ScreenSize(0.45f), ScreenSize(0.7f));
+        CFont::SetScale(ScreenSizeX(0.45f), ScreenSizeY(0.7f));
         CFont::SetWrapx(ScreenCentreX(DEFAULT_SCREEN_WIDTH - 170.0f));
         CFont::SetOrientation(FO_LEFT);
         CFont::SetColor(CRGBA(255, 217, 106, 255));
