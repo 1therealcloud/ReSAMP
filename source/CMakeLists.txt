@@ -408,6 +408,9 @@ if(WIN32)
 	if(MSVC)
 		target_compile_options(gta_sa PRIVATE /W0)
 	endif()
+	set_target_properties(gta_sa PROPERTIES
+		VS_DEBUGGER_WORKING_DIRECTORY "${GTA_GAME_DIR}"
+		VS_DEBUGGER_COMMAND_ARGUMENTS "${GTA_DEBUG_ARGS}")
 else()
 	find_package(Threads REQUIRED)
 	target_compile_definitions(gta_sa PRIVATE HAVE_FONTCONFIG)

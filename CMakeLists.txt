@@ -11,7 +11,6 @@ else()
 	set(GTA_ARCH x86)
 endif()
 
-# same output layout as gta_sa.sln
 set(CMAKE_RUNTIME_OUTPUT_DIRECTORY ${CMAKE_SOURCE_DIR}/build/binaries/${GTA_ARCH}/$<CONFIG>)
 set(CMAKE_ARCHIVE_OUTPUT_DIRECTORY ${CMAKE_SOURCE_DIR}/build/libraries/${GTA_ARCH}/$<CONFIG>)
 
@@ -22,6 +21,10 @@ endif()
 
 set(BUILD_SHARED_LIBS OFF CACHE BOOL "" FORCE)
 set(BUILD_TESTING OFF CACHE BOOL "" FORCE)
+
+set(GTA_GAME_DIR "" CACHE PATH "the game's folder, the debugger starts there")
+set(GTA_DEBUG_ARGS "" CACHE STRING "the debugger's command line")
+set_property(DIRECTORY PROPERTY VS_STARTUP_PROJECT gta_sa)
 
 set(THIRDPARTY_DIR ${CMAKE_SOURCE_DIR}/third-party)
 set(GTA_SRC_DIR ${CMAKE_SOURCE_DIR}/source)
