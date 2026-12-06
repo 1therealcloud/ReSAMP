@@ -71,7 +71,7 @@ protected:
     Int16 m_nBankCount;
     Int16 m_nSfxPakCount;
     Int16 m_lastBankSlotLoaded;
-    Bool8 m_bInitialised;
+    bool m_bInitialised;
     UInt32 field_18;
     char* field_1c;
     int32* field_20;
@@ -85,16 +85,16 @@ protected:
 public:
     CAEBankLoader();
     ~CAEBankLoader();
-    Bool8 Initialise();
+    bool Initialise();
     void readAudioStreams();
     float GetSoundHeadroom(UInt16 SoundID, Int16 BankSlotID);
     void UpdateVirtualChannels(tVirtualChannelSettings* pSettings, Int16* pSoundLengths, Int16* pLoopTimes);
 
 protected:
     tBankLookup* GetBankLookup(UInt16 BankID);
-    Bool8 LoadBankSlotFile();
-    Bool8 LoadBankLookupFile();
-    Bool8 LoadSFXPakLookupFile();
+    bool LoadBankSlotFile();
+    bool LoadBankLookupFile();
+    bool LoadSFXPakLookupFile();
     // real name unknown: named from what it does: empties the 50 bank requests (was sub_4dfb60)
     void InitialiseBankRequests();
     // real name unknown: named from what it does: lays the bank slots out in SRAMAddress order (was sub_4dfba0)

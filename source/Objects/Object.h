@@ -181,7 +181,7 @@ public:
     }
     void SetRelatedDummy(CDummyObject* pDummy);
 
-    Bool8 CanBeDeleted();
+    bool CanBeDeleted();
 
     static uint16 nNoTempObjects;
     static int16 nBodyCastHealth;
@@ -208,7 +208,7 @@ public:
     bool TryToExplode();
     void Explode();
     void ObjectDamage(float fImpulse, CVector* colPos, CVector* colNormal, CEntity* pEntityResponsible, eWeaponType WeaponUsed);
-    Bool8 CanBeTargetted();
+    bool CanBeTargetted();
     void RefModelInfo(int32 nModelIdx);
     static void TryToFreeUpTempObjects(int32 num);
     static void DeleteAllTempObjectsInArea(CVector Centre, float Radius);
@@ -237,7 +237,7 @@ public:
     virtual void SpecialEntityPreCollisionStuff(CPhysical* pPhysical, bool bDoingShift, bool& bSkipTestEntirely, bool& bSkipCol, bool& bForceBuildingCol, bool& bForceSoftCol);
     virtual uint8 SpecialEntityCalcCollisionSteps(bool& bDoPreCheckAtFullSpeed, bool& bDoPreCheckAtHalfSpeed);
     virtual void SetIsStatic(bool bIsStatic);
-    virtual void Teleport(CVector NewCoors, Bool8 bClearOrientation);
+    virtual void Teleport(CVector NewCoors, bool bClearOrientation);
 
     // sa-mp's CObject wrappers (ObjectScript.cpp)
     static CObject* CreateScriptObject(int iModel, const CVector& vecPos, const CVector& vecRot, float fDrawDistance);

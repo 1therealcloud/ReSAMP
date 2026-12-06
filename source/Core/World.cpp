@@ -2086,7 +2086,7 @@ void CWorld::FindMissionEntitiesIntersectingCubeSectorList(CPtrList& list, const
 {
     CVector Diff;
     CEntity* pEntity;
-    Bool8 IsAMissionEntity;
+    bool IsAMissionEntity;
 
     CPtrNode* pNode = list.GetHeadPtr();
     while (pNode)
@@ -2860,7 +2860,7 @@ void CWorld::RemoveEntityInsteadOfProcessingIt(CEntity* pEntityToRemove)
     }
 }
 
-void CWorld::ClearExcitingStuffFromArea(const CVector& Centre, float Radius, Bool8 bRemoveProjectiles)
+void CWorld::ClearExcitingStuffFromArea(const CVector& Centre, float Radius, bool bRemoveProjectiles)
 {
     int32 nPoolSize;
     int32 loop;

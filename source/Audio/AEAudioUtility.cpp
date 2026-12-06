@@ -47,7 +47,7 @@ float CAEAudioUtility::GetRandomNumberInRange(float Min, float Max)
     return CGeneral::GetRandomNumberInRange(Min, Max);
 }
 
-Bool8 CAEAudioUtility::ResolveProbability(float Probability)
+bool CAEAudioUtility::ResolveProbability(float Probability)
 {
     if (Probability >= 1.0f)
         return true;
@@ -55,7 +55,7 @@ Bool8 CAEAudioUtility::ResolveProbability(float Probability)
     return GetRandomNumberInRange(0.0f, 1.0f) < Probability;
 }
 
-Bool8 CAEAudioUtility::GetBankAndSoundFromScriptSlotAudioEvent(tAudioEvent* pScriptSlotAudioEvent, int* pBankID, int* pSoundID, int Slot)
+bool CAEAudioUtility::GetBankAndSoundFromScriptSlotAudioEvent(tAudioEvent* pScriptSlotAudioEvent, int* pBankID, int* pSoundID, int Slot)
 {
     if (*pScriptSlotAudioEvent < 1800)
         return false;

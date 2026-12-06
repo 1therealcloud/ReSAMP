@@ -36,12 +36,12 @@ class CVector;
 class CAEAudioHardware
 {
 public:
-    Bool8 m_bInitialised; // 0x000
+    bool m_bInitialised; // 0x000
 private:
-    Bool8 m_bEffectsLoadingDisabled;                      // 0x001
-    Bool8 m_bLoudestFrontendSoundWasSmoothDucking;        // 0x002
-    Bool8 m_bLoudestOverallSoundWasSmoothDucking;         // 0x003
-    Bool8 m_bHardwareMixing;                              // 0x004
+    bool m_bEffectsLoadingDisabled;                       // 0x001
+    bool m_bLoudestFrontendSoundWasSmoothDucking;         // 0x002
+    bool m_bLoudestOverallSoundWasSmoothDucking;          // 0x003
+    bool m_bHardwareMixing;                               // 0x004
     Int8 m_nReverbEnvironment;                            // 0x005
     Int16 m_nRequestedChannelSoundFlagsList[64];          // 0x006
     Int32 m_nReverbDepth;                                 // 0x088
@@ -79,7 +79,7 @@ public:
     // libGTASA's DWARF declares it right after the constructor (AEAudioHardware.h:251-252), and Android's has this
     // body. AEAudioHardwarePC.obj's copy at 4d83a0 comes where this header is parsed, after AETrackLoader.h's copies
     ~CAEAudioHardware() {}
-    Bool8 Initialise();
+    bool Initialise();
     void Service();
     void Terminate();
     UInt16 GetNumAvailableChannels();
@@ -112,15 +112,15 @@ public:
     int GetActiveTrackID();
     int GetPlayingTrackID();
     void LoadSoundBank(UInt16 BankID, Int16 BankSlotID);
-    Bool8 IsSoundBankLoaded(UInt16 BankID, Int16 BankSlotID);
+    bool IsSoundBankLoaded(UInt16 BankID, Int16 BankSlotID);
     UInt8 GetSoundBankLoadingStatus(UInt16 BankID, Int16 BankSlotID);
     void LoadSound(UInt16 BankID, UInt16 SoundID, Int16 BankSlotID);
-    Bool8 IsSoundLoaded(UInt16 BankID, UInt16 SoundID, Int16 BankSlotID);
+    bool IsSoundLoaded(UInt16 BankID, UInt16 SoundID, Int16 BankSlotID);
     UInt8 GetSoundLoadingStatus(UInt16 BankID, UInt16 SoundID, Int16 BankSlotID);
     void PlaySound(Int16 ClientHandle, UInt16 Channel, UInt16 SoundID, UInt16 BankSlotID, Int16 StartOffsetMs, Int16 SoundFlags, float FrequencyFac);
     void StopSound(Int16 ClientHandle, UInt16 Channel);
-    void SetChannelVolume(Int16 ClientHandle, UInt16 Channel, float fVolume, Bool8 bInvertPhase);
-    void SetChannelPosition(Int16 ClientHandle, UInt16 Channel, CVector* pPosition, Bool8 bForceFront);
+    void SetChannelVolume(Int16 ClientHandle, UInt16 Channel, float fVolume, bool bInvertPhase);
+    void SetChannelPosition(Int16 ClientHandle, UInt16 Channel, CVector* pPosition, bool bForceFront);
     void SetChannelFrequencyScalingFactor(Int16 ClientHandle, UInt16 Channel, float fScalingFactor);
     void RequestVirtualChannelSoundInfo(UInt16 VirtualChannel, UInt16 SoundID, UInt16 BankSlotID);
     void PlayTrack(unsigned int TrackID, int NextTrackID, unsigned int StartOffsetMs, char TrackFlags, bool bUserTrack, bool bUserNextTrack);
@@ -129,10 +129,10 @@ public:
     void SetBassSetting(Int8 bassSetting, float fScalingFactor);
     void SetChannelFlags(Int16 ClientHandle, UInt16 Channel, Int16 flags);
     void DisableBassEq();
-    Bool8 IsInitialised();
-    Bool8 IsStreamingFromDVD();
+    bool IsInitialised();
+    bool IsStreamingFromDVD();
     char GetDVDDriveLetter();
-    Bool8 CheckDVD();
+    bool CheckDVD();
     // deviation: no GetEAXState, InitialisePrimaryBuffer, InitialiseEAX or UpdateReverbEnvironment (sub_4D7880,
     // sub_4d9640, sub_4d8490): the mixer's device is opened in Initialise, and EAX's reverb is dropped
 

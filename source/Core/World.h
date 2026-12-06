@@ -210,7 +210,7 @@ public:
     static void SetAllCarsCanBeDamaged(bool DmgeFlag);
     static void ExtinguishAllCarFiresInArea(CVector Centre, float Radius);
     static void StopAllLawEnforcersInTheirTracks();
-    static void ClearExcitingStuffFromArea(const CVector& Centre, float Radius, Bool8 bRemoveProjectiles);
+    static void ClearExcitingStuffFromArea(const CVector& Centre, float Radius, bool bRemoveProjectiles);
     static void CastShadowSectorList(CPtrList& list, float xmin, float ymin, float xmax, float ymax);
     static void ProcessAttachedEntities();
     static void RemoveFallenPeds();

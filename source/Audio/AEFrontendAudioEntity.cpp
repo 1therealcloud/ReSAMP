@@ -26,12 +26,12 @@ void CAEFrontendAudioEntity::Reset()
     AESoundManager.CancelSoundsOfThisEventPlayingForThisEntity(AUDIO_EVENT_FRONTEND_SCANNER_NOISE_START, this);
 }
 
-Bool8 CAEFrontendAudioEntity::IsLoadingTuneActive()
+bool CAEFrontendAudioEntity::IsLoadingTuneActive()
 {
     return AESoundManager.AreSoundsOfThisEventPlayingForThisEntity(AUDIO_EVENT_FRONTEND_LOADING_TUNE_START, this);
 }
 
-Bool8 CAEFrontendAudioEntity::IsRadioTuneSoundActive()
+bool CAEFrontendAudioEntity::IsRadioTuneSoundActive()
 {
     if (TIMER_PAUSED)
         return m_RadioTuneSoundInPause.GetCurrentlyInUse();

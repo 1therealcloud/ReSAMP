@@ -215,14 +215,14 @@ public:
     UInt8 field_111[PAD_HORN_HISTORY_SIZE];               // 0x111: whether the horn was on, a frame each
     UInt8 field_116;                                      // 0x116: where in it this frame goes
     UInt8 JustOutOfFrontEnd;                              // 0x117
-    Bool8 bApplyBrakes;                                   // 0x118
-    Bool8 bDisablePlayerEnterCar;                         // 0x119
-    Bool8 bDisablePlayerDuck;                             // 0x11a
-    Bool8 bDisablePlayerFireWeapon;                       // 0x11b
-    Bool8 bDisablePlayerFireWeaponWithL1;                 // 0x11c
-    Bool8 bDisablePlayerCycleWeapon;                      // 0x11d
-    Bool8 bDisablePlayerJump;                             // 0x11e
-    Bool8 bDisablePlayerDisplayVitalStats;                // 0x11f
+    bool bApplyBrakes;                                    // 0x118
+    bool bDisablePlayerEnterCar;                          // 0x119
+    bool bDisablePlayerDuck;                              // 0x11a
+    bool bDisablePlayerFireWeapon;                        // 0x11b
+    bool bDisablePlayerFireWeaponWithL1;                  // 0x11c
+    bool bDisablePlayerCycleWeapon;                       // 0x11d
+    bool bDisablePlayerJump;                              // 0x11e
+    bool bDisablePlayerDisplayVitalStats;                 // 0x11f
     UInt32 LastTimeTouched;                               // 0x120
     int32 AverageWeapon;                                  // 0x124
     int32 AverageEntries;                                 // 0x128
@@ -445,20 +445,20 @@ public:
     bool GetLookLeft();
     bool GetLookRight();
     bool GetLookBehindForCar();
-    Bool8 GetLookBehindForPed();
-    Bool8 GetHorn();
+    bool GetLookBehindForPed();
+    bool GetHorn();
     bool HornJustDown();
-    Bool8 GetHydraulicJump();
+    bool GetHydraulicJump();
     Int16 GetCarGunFired();
     Int16 CarGunJustDown();
     Int16 GetHandBrake();
     Int16 GetBrake();
-    Bool8 GetExitVehicle();
+    bool GetExitVehicle();
     bool ExitVehicleJustDown();
     Int8 GetMeleeAttack(bool bAllAttacks = false);
     // what it does isn't known yet
     Int8 MeleeAttackJustDown(bool bAllAttacks = false);
-    Bool8 GetStoppie();
+    bool GetStoppie();
     static bool bInvertLook4Pad;
     CControllerState ReconcileTwoControllersInput(const CControllerState& From1rstController, const CControllerState& From2ndController);
     void Update(Int16 PadNum);
@@ -492,18 +492,18 @@ public:
     }
     bool CycleWeaponLeftJustDown();
     bool CycleWeaponRightJustDown();
-    Bool8 GetTarget();
+    bool GetTarget();
     bool TargetJustDown();
-    Bool8 GetDuck();
+    bool GetDuck();
     bool DuckJustDown();
-    Bool8 GetJump();
+    bool GetJump();
     bool JumpJustDown();
-    Bool8 GetSprint();
+    bool GetSprint();
     bool SprintJustDown();
     bool CollectPickupJustDown();
-    Bool8 GetForceCameraBehindPlayer();
-    Bool8 SniperZoomIn();
-    Bool8 SniperZoomOut();
+    bool GetForceCameraBehindPlayer();
+    bool SniperZoomIn();
+    bool SniperZoomOut();
     Int16 SniperModeLookLeftRight(CPed* pPed);
     Int16 SniperModeLookUpDown(CPed* pPed);
     static bool bSniperAllowMovement;

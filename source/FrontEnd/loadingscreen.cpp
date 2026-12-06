@@ -297,7 +297,7 @@ void CLoadingScreen::DoPCTitleFadeIn()
     m_bFading = false;
 }
 
-void CLoadingScreen::DoPCScreenChange(Bool bLastOne)
+void CLoadingScreen::DoPCScreenChange(bool bLastOne)
 {
     UInt32 i;
 

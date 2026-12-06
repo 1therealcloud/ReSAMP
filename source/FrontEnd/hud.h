@@ -129,11 +129,11 @@ public:
     static void DrawAreaName();
     static void DrawVehicleName();
     static void DrawRadar();
-    static void DrawScriptText(Bool8 bBeforeFade);
+    static void DrawScriptText(bool bBeforeFade);
     static void DrawSubtitles();
     static void DrawSuccessFailedMessage();
     static void DrawBustedWastedMessage();
-    static void DrawOddJobMessage(Bool8 bBeforeFade);
+    static void DrawOddJobMessage(bool bBeforeFade);
     static void DrawMissionTitle();
     static void DrawPlayerInfo();
     static void DrawWanted();

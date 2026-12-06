@@ -1006,7 +1006,7 @@ CVector CHeli::FindSwatPositionRelativeToHeli(Int32 SwatNumber)
     return CVector(0.0f, 0.0f, 0.0f);
 }
 
-void CHeli::BlowUpCar(CEntity* pCulprit, Bool8 bInACutscene)
+void CHeli::BlowUpCar(CEntity* pCulprit, bool bInACutscene)
 {
     if (!m_nVehicleFlags.bCanBeDamaged)
         return;

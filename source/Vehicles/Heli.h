@@ -112,7 +112,7 @@ public:
     virtual void PreRender();
     virtual void Render();
     virtual void ProcessControlInputs(uint8 CtrlNum);
-    virtual void BlowUpCar(CEntity* pCulprit, Bool8 bInACutscene);
+    virtual void BlowUpCar(CEntity* pCulprit, bool bInACutscene);
     virtual bool SetUpWheelColModel(CColModel* pColModel)
     {
         return false;

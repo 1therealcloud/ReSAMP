@@ -38,7 +38,7 @@ public:
 
 private:
     static float m_fRecipNearClipPlane;
-    static bool32 m_bFlushSpriteBufferSwitchZTest;
+    static bool m_bFlushSpriteBufferSwitchZTest;
 
 public:
     static void Initialise();

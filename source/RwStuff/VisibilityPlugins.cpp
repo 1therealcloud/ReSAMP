@@ -931,7 +931,7 @@ void CVisibilityPlugins::InitAlphaEntityList()
     m_alphaReallyDrawLastList.Clear();
 }
 
-Bool8 CVisibilityPlugins::InsertAtomicIntoSortedList(RpAtomic* pAtomic, float dist)
+bool CVisibilityPlugins::InsertAtomicIntoSortedList(RpAtomic* pAtomic, float dist)
 {
     AlphaObjectInfo info;
     info.pObj = pAtomic;
@@ -941,7 +941,7 @@ Bool8 CVisibilityPlugins::InsertAtomicIntoSortedList(RpAtomic* pAtomic, float di
     return m_alphaList.InsertSorted(info) != NULL;
 }
 
-Bool8 CVisibilityPlugins::InsertAtomicIntoBoatSortedList(RpAtomic* pAtomic, float dist)
+bool CVisibilityPlugins::InsertAtomicIntoBoatSortedList(RpAtomic* pAtomic, float dist)
 {
     AlphaObjectInfo info;
     info.pObj = pAtomic;
@@ -951,7 +951,7 @@ Bool8 CVisibilityPlugins::InsertAtomicIntoBoatSortedList(RpAtomic* pAtomic, floa
     return m_alphaBoatAtomicList.InsertSorted(info) != NULL;
 }
 
-Bool8 CVisibilityPlugins::InsertEntityIntoSortedList(CEntity* pEntity, float dist)
+bool CVisibilityPlugins::InsertEntityIntoSortedList(CEntity* pEntity, float dist)
 {
     AlphaObjectInfo info;
     info.pObj = pEntity;
@@ -970,7 +970,7 @@ Bool8 CVisibilityPlugins::InsertEntityIntoSortedList(CEntity* pEntity, float dis
     return m_alphaEntityList.InsertSorted(info) != NULL;
 }
 
-Bool8 CVisibilityPlugins::InsertEntityIntoUnderwaterList(CEntity* pEntity, float dist)
+bool CVisibilityPlugins::InsertEntityIntoUnderwaterList(CEntity* pEntity, float dist)
 {
     AlphaObjectInfo info;
     info.pObj = pEntity;
@@ -980,7 +980,7 @@ Bool8 CVisibilityPlugins::InsertEntityIntoUnderwaterList(CEntity* pEntity, float
     return m_alphaUnderwaterEntityList.InsertSorted(info) != NULL;
 }
 
-Bool8 CVisibilityPlugins::InsertEntityIntoReallyDrawLastList(CEntity* pEntity, float dist)
+bool CVisibilityPlugins::InsertEntityIntoReallyDrawLastList(CEntity* pEntity, float dist)
 {
     AlphaObjectInfo info;
     info.pObj = pEntity;

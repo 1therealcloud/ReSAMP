@@ -42,11 +42,11 @@ public:
     void Initialise();
     void InitialisePostLoading();
     void ReportCollision(CEntity* pEntityA, CEntity* pEntityB, UInt8 SurfaceA, UInt8 SurfaceB, CVector& vPosition, CVector* pvNormal, float fImpulseMagnitude, float fRelVelSqr,
-                         Bool8 bForceOneShot, Bool8 bForceLooping);
+                         bool bForceOneShot, bool bForceLooping);
     void ReportBulletHit(CEntity* pHitEntity, UInt8 HitSurface, CVector& vPosition, float fAngleOfIncidence);
     void ReportObjectDestruction(CEntity* pEntity);
     void ReportGlassCollisionEvent(tAudioEvent AudioEvent, CVector& vPosition, UInt32 PlayDelayMs);
-    void ReportWaterSplash(CPhysical* pPhysical, float fForcedVolumeOffsetdB, Bool8 bForceSplash);
+    void ReportWaterSplash(CPhysical* pPhysical, float fForcedVolumeOffsetdB, bool bForceSplash);
     void ReportWaterSplash(CVector vPosition, float fForcedVolumeOffsetdB);
     void Service();
     void Reset();
@@ -55,10 +55,10 @@ public:
 
 private:
     void PlayOneShotCollisionSound(CEntity* pEntityA, CEntity* pEntityB, UInt8 SurfaceA, UInt8 SurfaceB, float fImpulseMagnitude, CVector& vPosition);
-    void PlayLoopingCollisionSound(CEntity* pEntityA, CEntity* pEntityB, UInt8 SurfaceA, UInt8 SurfaceB, float fImpulseMagnitude, CVector& vPosition, Bool8 bForceLooping);
+    void PlayLoopingCollisionSound(CEntity* pEntityA, CEntity* pEntityB, UInt8 SurfaceA, UInt8 SurfaceB, float fImpulseMagnitude, CVector& vPosition, bool bForceLooping);
     void PlayBulletHitCollisionSound(UInt8 HitSurface, CVector& vPosition, float fAngleOfIncidence);
     void UpdateLoopingCollisionSound(CAESound* pSound, CEntity* pEntityA, CEntity* pEntityB, UInt8 SurfaceA, UInt8 SurfaceB, float fImpulseMagnitude, CVector& vPosition,
-                                     Bool8 bForceLooping);
+                                     bool bForceLooping);
     Int8 GetCollisionSoundStatus(CEntity* pEntityA, CEntity* pEntityB, UInt8 SurfaceA, UInt8 SurfaceB, int* pCollisionIndex);
     short ChooseCollisionSoundID(UInt8 Surface);
     void AddCollisionSoundIDToHistory(UInt8 Surface, short SoundID);

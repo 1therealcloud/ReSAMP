@@ -40,5 +40,5 @@ public:
     {
         return false;
     }
-    virtual void BlowUpCar(CEntity* pCulprit, Bool8 bInACutscene);
+    virtual void BlowUpCar(CEntity* pCulprit, bool bInACutscene);
 };

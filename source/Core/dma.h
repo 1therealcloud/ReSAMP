@@ -20,11 +20,6 @@ typedef unsigned int uint32;
 typedef unsigned __int64 UInt64;
 typedef unsigned __int64 uint64;
 typedef char Char;
-typedef unsigned char Bool8;
-typedef unsigned short Bool16;
-typedef unsigned short bool16;
-typedef unsigned int bool32;
-typedef uint32 Bool;
 typedef Char16 GxtChar;
 
 // An integer as wide as a pointer, for the game's integers that hold one (an id made from an address, a file handle):

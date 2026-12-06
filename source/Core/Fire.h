@@ -127,9 +127,9 @@ public:
     ~CFireManager();
     void Init();
     void Shutdown();
-    CFire* GetNextFreeFire(Bool8 bCanOverwriteAnExistingFire);
+    CFire* GetNextFreeFire(bool bCanOverwriteAnExistingFire);
     CFire* FindNearestFire(const CVector& vSearchPosition, const bool bRequireUnattendedFire, const bool bRequireNonScriptFire);
-    CFire* StartFire(CVector vecLocation, float fFireSize, bool bExtinguishEnabled, CEntity* pStartedFireEntity, UInt32 ArgBurnTime, Int8 NumGenerationsAllowed, Bool8 bReportFire);
+    CFire* StartFire(CVector vecLocation, float fFireSize, bool bExtinguishEnabled, CEntity* pStartedFireEntity, UInt32 ArgBurnTime, Int8 NumGenerationsAllowed, bool bReportFire);
     CFire* StartFire(CEntity* pBurningEntity, CEntity* pStartedFireEntity, float fFireSize, bool bExtinguishEnabled, UInt32 ArgBurnTime, Int8 NumGenerationsAllowed);
     void Update();
     void ExtinguishPoint(CVector Coors, float Radius);

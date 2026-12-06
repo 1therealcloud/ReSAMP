@@ -55,7 +55,7 @@ void CAECutsceneTrackManager::StopCutsceneTrack()
     m_bManuallyPauseTrack = false;
 }
 
-Bool8 CAECutsceneTrackManager::IsCutsceneTrackActive()
+bool CAECutsceneTrackManager::IsCutsceneTrackActive()
 {
     return m_nCutsceneStatus != CUTSCENE_STOPPED;
 }
@@ -90,7 +90,7 @@ Int8 CAECutsceneTrackManager::GetCutsceneTrackStatus()
     return TrackStatus;
 }
 
-void CAECutsceneTrackManager::PauseTrack(Bool8 On)
+void CAECutsceneTrackManager::PauseTrack(bool On)
 {
     m_bManuallyPauseTrack = On;
 }
@@ -173,7 +173,7 @@ void CAECutsceneTrackManager::Service(int TrackPlayTime)
     }
 }
 
-void CAECutsceneTrackManager::PreloadCutsceneTrack(Int16 TrackID, Bool8 bWaitForPreload)
+void CAECutsceneTrackManager::PreloadCutsceneTrack(Int16 TrackID, bool bWaitForPreload)
 {
     m_RequestedSettings.PlayTime = 0;
     m_RequestedSettings.TrackID = TrackID;
@@ -190,7 +190,7 @@ void CAECutsceneTrackManager::PreloadCutsceneTrack(Int16 TrackID, Bool8 bWaitFor
     }
 }
 
-void CAECutsceneTrackManager::PreloadBeatTrack(Int16 TrackID, Bool8 bWaitForPreload)
+void CAECutsceneTrackManager::PreloadBeatTrack(Int16 TrackID, bool bWaitForPreload)
 {
     PreloadCutsceneTrack(gBeatTrackLookup[TrackID], bWaitForPreload);
 }

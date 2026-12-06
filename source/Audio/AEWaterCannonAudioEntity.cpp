@@ -62,7 +62,7 @@ void CAEWaterCannonAudioEntity::UpdateParameters(CAESound* pSound, Int16 PlayTim
 
 void CAEWaterCannonAudioEntity::Service()
 {
-    Bool8 bSquirt = false;
+    bool bSquirt = false;
     CWaterCannon* pWaterCannon = (CWaterCannon*)m_pGameEntity;
 
     if (!m_bInitialised)
@@ -100,7 +100,7 @@ void CAEWaterCannonAudioEntity::SetSplashInfo(CVector vPosition, float fStrength
     m_fSplashStrength = fStrength;
 }
 
-void CAEWaterCannonAudioEntity::UpdateGenericWaterCannonSound(Bool8 bPlaying, Int16 SoundType, Int16 SlotID, Int16 SoundID, float fFrequency, float fVolume, CVector vPosition,
+void CAEWaterCannonAudioEntity::UpdateGenericWaterCannonSound(bool bPlaying, Int16 SoundType, Int16 SlotID, Int16 SoundID, float fFrequency, float fVolume, CVector vPosition,
                                                               float fRollOff)
 {
     if (bPlaying)

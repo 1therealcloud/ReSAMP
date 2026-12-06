@@ -24,7 +24,7 @@ typedef struct
 class CAEPoliceScannerAudioEntity : public CAEAudioEntity
 {
     static uint32 s_NextNewScannerDialogueTime;
-    static Bool8 s_bScannerDisabled;
+    static bool s_bScannerDisabled;
     static Int16 s_nScannerPlaybackState;
     static CAEPoliceScannerAudioEntity* s_pPSControlling;
     static tScannerSlot s_ScannerSlotFirst[5];
@@ -33,7 +33,7 @@ class CAEPoliceScannerAudioEntity : public CAEAudioEntity
     static tScannerSlot* s_pCurrentSlots;
     static uint32 s_nPlaybackStartTime;
     static uint32 s_nAbortPlaybackTime;
-    static Bool8 s_bStoppingScanner;
+    static bool s_bStoppingScanner;
     static Int16 s_nSectionPlaying;
     static CAESound* s_pSound;
     static float s_fVolumeOffset;
@@ -44,12 +44,12 @@ public:
     static void StaticInitialise();
     static void Service();
     static void Reset();
-    static void StopScanner(Bool8 bInstantStop);
+    static void StopScanner(bool bInstantStop);
     void ReportCrime(int CrimeType, const CVector& vPosition, Int16 VehicleModel, Int16 VehicleColour);
     virtual void UpdateParameters(CAESound* pSound, Int16 PlayTime); // vtable 0
 private:
     static void PopulateScannerDialogueLists(tScannerSlot* pScannerSlotFirst, tScannerSlot* pScannerSlotSecond);
-    static Bool8 CanWePlayNewScannerDialogue();
+    static bool CanWePlayNewScannerDialogue();
     static void LoadSlots();
     static void FinishedPlayingScannerDialogue();
     void PlayPoliceScannerDialogue(tScannerSlot* pCrimeSlots, tScannerSlot* pLastSeenSlots);

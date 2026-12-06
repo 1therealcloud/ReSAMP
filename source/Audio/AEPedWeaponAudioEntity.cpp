@@ -61,7 +61,7 @@ void CAEPedWeaponAudioEntity::Terminate()
 
 void CAEPedWeaponAudioEntity::Service()
 {
-    Bool8 bFlameThrowerActive = false;
+    bool bFlameThrowerActive = false;
 
     if (m_pParentPed)
     {

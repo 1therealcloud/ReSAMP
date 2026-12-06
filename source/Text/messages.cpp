@@ -79,7 +79,7 @@ void CMessages::GxtStringCopy(char* pDest, char* pSource, UInt16 MaxLength)
     pDest[loop] = 0;
 }
 
-Bool8 CMessages::GxtStringCompare(char* pGxtString1, char* pGxtString2, UInt16 NumOfCharsToCompare)
+bool CMessages::GxtStringCompare(char* pGxtString1, char* pGxtString2, UInt16 NumOfCharsToCompare)
 {
     UInt16 loop = 0;
     UInt16 FirstLength, SecondLength;
@@ -154,7 +154,7 @@ void CMessages::Process()
     }
 }
 
-void CMessages::Display(Bool8 bBeforeFade)
+void CMessages::Display(bool bBeforeFade)
 {
     UInt16 BigMessageRow;
     char StringToDisplay[MAX_MESSAGE_LENGTH];
@@ -490,7 +490,7 @@ void CMessages::InsertPlayerControlKeysInString(char* pString)
     char KeyString[MAX_MESSAGE_LENGTH];
     UInt16 StringLength, TotalLength, KeyLength, NameLength;
     UInt16 CharLoop, NewCharLoop, Action, KeyLoop;
-    Bool8 Found;
+    bool Found;
 
     if (pString == NULL)
         return;
@@ -601,7 +601,7 @@ void CMessages::AddMessageWithNumber(char* pText, UInt32 Duration, UInt16 Colour
 void CMessages::ClearThisPrint(char* pText)
 {
     Int16 CopyIndex, Index;
-    Bool8 bAStringHasBeenCleared, bStringsMatch;
+    bool bAStringHasBeenCleared, bStringsMatch;
     char *HandyBriefPointer, *HandyTextToClearPointer;
 
     bAStringHasBeenCleared = true;
@@ -676,7 +676,7 @@ void CMessages::ClearThisPrint(char* pText)
 void CMessages::ClearThisBigPrint(char* pText)
 {
     Int16 CopyIndex, Index, RowIndex;
-    Bool8 bAStringHasBeenCleared, bStringsMatch;
+    bool bAStringHasBeenCleared, bStringsMatch;
     char *HandyTextToClearPointer, *HandyBIGPointer;
 
     bAStringHasBeenCleared = true;

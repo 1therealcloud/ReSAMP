@@ -9,7 +9,7 @@
 #include "Draw.h"
 #include "sprite2d.h"
 
-bool32 CSprite::m_bFlushSpriteBufferSwitchZTest;
+bool CSprite::m_bFlushSpriteBufferSwitchZTest;
 static int32 nSpriteBufferIndex;
 VertexBuffer TempVertexBuffer;
 RwImVertexIndex TempBufferRenderIndexList[TEMPBUFFERINDEXSIZE];

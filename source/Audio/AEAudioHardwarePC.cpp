@@ -168,7 +168,7 @@ void CAEAudioHardware::GetChannelPlayTimes(Int16 ClientHandle, Int16* pPlayTimes
     }
 }
 
-void CAEAudioHardware::SetChannelVolume(Int16 ClientHandle, UInt16 Channel, float fVolume, Bool8 bInvertPhase)
+void CAEAudioHardware::SetChannelVolume(Int16 ClientHandle, UInt16 Channel, float fVolume, bool bInvertPhase)
 {
     if (ClientHandle >= 0 && Channel < m_ClientChannelAllocationList[ClientHandle])
         m_fRequestedChannelVolumeList[ClientHandle + Channel] = fVolume;
@@ -180,7 +180,7 @@ void CAEAudioHardware::LoadSoundBank(UInt16 BankID, Int16 BankSlotID)
         m_pBankLoader->LoadSoundBank(BankID, BankSlotID);
 }
 
-Bool8 CAEAudioHardware::IsSoundBankLoaded(UInt16 BankID, Int16 BankSlotID)
+bool CAEAudioHardware::IsSoundBankLoaded(UInt16 BankID, Int16 BankSlotID)
 {
     return m_pBankLoader->IsSoundBankLoaded(BankID, BankSlotID);
 }
@@ -199,7 +199,7 @@ void CAEAudioHardware::StopSound(Int16 ClientHandle, UInt16 Channel)
     }
 }
 
-void CAEAudioHardware::SetChannelPosition(Int16 ClientHandle, UInt16 Channel, CVector* pPosition, Bool8 bForceFront)
+void CAEAudioHardware::SetChannelPosition(Int16 ClientHandle, UInt16 Channel, CVector* pPosition, bool bForceFront)
 {
     if (ClientHandle >= 0 && Channel < m_ClientChannelAllocationList[ClientHandle])
     {
@@ -216,7 +216,7 @@ void CAEAudioHardware::SetChannelFrequencyScalingFactor(Int16 ClientHandle, UInt
 
 void CAEAudioHardware::RescaleChannelVolumes()
 {
-    Bool8 bLoudestIsSmoothDucking = false, bLoudestFrontendIsSmoothDucking = false;
+    bool bLoudestIsSmoothDucking = false, bLoudestFrontendIsSmoothDucking = false;
     Int16 SoundLengthMs;
     int Channel;
     float fLoudest = 0.0f, fLoudestFrontend = 0.0f, fTotalCompressableVolume = 0.0f;
@@ -394,7 +394,7 @@ void CAEAudioHardware::LoadSound(UInt16 BankID, UInt16 SoundID, Int16 BankSlotID
         m_pBankLoader->LoadSound(BankID, SoundID, BankSlotID);
 }
 
-Bool8 CAEAudioHardware::IsSoundLoaded(UInt16 BankID, UInt16 SoundID, Int16 BankSlotID)
+bool CAEAudioHardware::IsSoundLoaded(UInt16 BankID, UInt16 SoundID, Int16 BankSlotID)
 {
     return m_pBankLoader->IsSoundLoaded(BankID, SoundID, BankSlotID);
 }
@@ -592,7 +592,7 @@ void CAEAudioHardware::SetNonStreamFaderScalingFactor(float fScalingFactor)
     m_fNonStreamFaderScalingFactor = fScalingFactor;
 }
 
-Bool8 CAEAudioHardware::IsStreamingFromDVD()
+bool CAEAudioHardware::IsStreamingFromDVD()
 {
     return m_pTrackLoader->IsStreamingFromDVD();
 }
@@ -602,7 +602,7 @@ char CAEAudioHardware::GetDVDDriveLetter()
     return m_pTrackLoader->GetDVDDriveLetter();
 }
 
-Bool8 CAEAudioHardware::CheckDVD()
+bool CAEAudioHardware::CheckDVD()
 {
     return m_pTrackLoader->isCurrentAudioStreamAvailable();
 }
@@ -624,7 +624,7 @@ void CAEAudioHardware::ResumeAllSounds()
 
 // the original has as many channels as the card has free 3D buffers, if it has 24, up to 64, with 7 kept for smooth
 // fades, or else 48 in software: the mixer's are software ones. The user tracks are scanned first if the menu asks for it
-Bool8 CAEAudioHardware::Initialise()
+bool CAEAudioHardware::Initialise()
 {
     int ScanResult;
 

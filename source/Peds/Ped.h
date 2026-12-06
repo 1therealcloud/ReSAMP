@@ -403,7 +403,7 @@ public:
     virtual void SetModelIndex(uint32 index);
     virtual void DeleteRwObject();
     virtual void ProcessControl();
-    virtual void Teleport(CVector NewCoors, Bool8 bClearOrientation);
+    virtual void Teleport(CVector NewCoors, bool bClearOrientation);
     virtual void SpecialEntityPreCollisionStuff(CPhysical* pPhysical, bool bDoingShift, bool& bSkipTestEntirely, bool& bSkipCol, bool& bForceBuildingCol, bool& bForceSoftCol);
     virtual uint8 SpecialEntityCalcCollisionSteps(bool& bDoPreCheckAtFullSpeed, bool& bDoPreCheckAtHalfSpeed);
     virtual void PreRender();
@@ -416,15 +416,15 @@ public:
     virtual void SetMoveAnim();
     void SetRadioStation();
     void SetCharCreatedBy(const UInt8 a);
-    Bool8 GetPedTalking();
+    bool GetPedTalking();
     void DisablePedSpeech(Int16 Curtail);
     void EnablePedSpeech();
     void DisablePedSpeechForScriptSpeech(Int16 Curtail);
     void EnablePedSpeechForScriptSpeech();
-    Bool8 CanPedHoldConversation();
-    Int16 Say(UInt16 Phrase, UInt32 StartTimeDelay, float Probability, Bool8 bOverideSilence, Bool8 bForceAudible, Bool8 bFrontEnd);
+    bool CanPedHoldConversation();
+    Int16 Say(UInt16 Phrase, UInt32 StartTimeDelay, float Probability, bool bOverideSilence, bool bForceAudible, bool bFrontEnd);
     void PlayHitSound(CPed*);
-    Bool8 ServiceTalkingWhenDead();
+    bool ServiceTalkingWhenDead();
     void ServiceTalking();
     static void Initialise();
     static void Shutdown();
@@ -536,8 +536,8 @@ public:
     {
         return m_nPedFlags.bWasStanding;
     }
-    Bool8 CanBeDeleted();
-    Bool8 CanBeDeletedEvenInVehicle();
+    bool CanBeDeleted();
+    bool CanBeDeletedEvenInVehicle();
     bool CanSeeEntity(CEntity* pEntity, float viewAngle);
     void ReactToAttack(CEntity*);
     bool IsPlayer() const;

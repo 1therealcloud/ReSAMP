@@ -794,7 +794,7 @@ void CPlayerInfo::Process(Int32 PlayerNumber)
     Int32 nLeft, nTop, nRight, nBottom;
     Int32 LoopX, LoopY;
     UInt32 CurrentTime, Difference;
-    Bool8 ResetTaxiTimer = TRUE; // unused: libGTASA's DWARF (249, const 1)
+    bool ResetTaxiTimer = TRUE; // unused: libGTASA's DWARF (249, const 1)
 
     pPad = CPad::GetPad(PlayerNumber);
 

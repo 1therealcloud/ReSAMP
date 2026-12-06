@@ -53,7 +53,7 @@ public:
     Int32 m_PlayerGroup;                           // 0x38
     UInt32 m_AdrenalineEndTime;                    // 0x3c
     UInt8 m_nDrunkenness;                          // 0x40
-    Bool8 m_bFadeDrunkenness;                      // 0x41
+    bool m_bFadeDrunkenness;                       // 0x41
     UInt8 m_nDrugLevel;                            // 0x42
     UInt8 m_nScriptLimitToGangSize;                // 0x43
     float m_fBreath;                               // 0x44
@@ -151,8 +151,8 @@ public:
     UInt32 nLastBumpPlayerCarTimer;        // 0xc8
     UInt32 TaxiTimer;                      // 0xcc
     UInt32 vehicle_time_counter;           // 0xd0
-    Bool8 bTaxiTimerScore;                 // 0xd4
-    Bool8 m_bTryingToExitCar;              // 0xd5
+    bool bTaxiTimerScore;                  // 0xd4
+    bool m_bTryingToExitCar;               // 0xd5
     CVehicle* pLastTargetVehicle;          // 0xd8
     UInt8 PlayerState;                     // 0xdc
     bool bAfterRemoteVehicleExplosion;     // 0xdd

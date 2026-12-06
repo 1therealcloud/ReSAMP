@@ -723,7 +723,7 @@ void CPlane::VehicleDamage(float fImpulse, uint16 nPieceType, CEntity* pDamageEn
     }
     else
     {
-        Bool8 bIgnore = false;
+        bool bIgnore = false;
         if (!CanVehicleBeDamaged(pDamageEntity, weaponType, &bIgnore))
             return;
 
@@ -1512,7 +1512,7 @@ void CPlane::OpenDoor(CPed* pPed, int32 index, eDoors DoorID, float timeRatio, b
     }
 }
 
-void CPlane::BlowUpCar(CEntity* pCulprit, Bool8 bInACutscene)
+void CPlane::BlowUpCar(CEntity* pCulprit, bool bInACutscene)
 {
     if (!m_nVehicleFlags.bCanBeDamaged)
         return;

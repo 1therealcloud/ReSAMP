@@ -754,7 +754,7 @@ void CBoat::DebugCode()
     }
 }
 
-void CBoat::Teleport(CVector NewCoors, Bool8 bClearOrientation)
+void CBoat::Teleport(CVector NewCoors, bool bClearOrientation)
 {
     CWorld::Remove(this);
 
@@ -768,7 +768,7 @@ void CBoat::Teleport(CVector NewCoors, Bool8 bClearOrientation)
     CWorld::Add(this);
 }
 
-void CBoat::BlowUpCar(CEntity* pCulprit, Bool8 bInACutscene)
+void CBoat::BlowUpCar(CEntity* pCulprit, bool bInACutscene)
 {
     if (!m_nVehicleFlags.bCanBeDamaged)
         return;

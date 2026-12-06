@@ -351,7 +351,7 @@ void CAEStreamingChannel::SetReady()
 }
 
 // PC's has no test for STREAM_STATUS_PAUSED
-Bool8 CAEStreamingChannel::IsSoundPlaying()
+bool CAEStreamingChannel::IsSoundPlaying()
 {
     if (m_trackStatus == STREAM_STATUS_PLAYING || m_trackStatus == STREAM_STATUS_STARVED || m_trackStatus == STREAM_STATUS_STOPPING || m_trackStatus == STREAM_STATUS_STARTING)
         return true;

@@ -280,8 +280,8 @@ public:
     static void InitSequence(Int32 NumElements);
     static Int32 FindSequenceElement(Int32 Element);
     static void RemoveFromInterestingVehicleList(CVehicle* pVeh);
-    static CVehicle* CreateCarForScript(Int32 ModelIndex, CVector vecPosition, Bool8 bAddToMissionCleanup);
-    static void SetCoordsOfScriptCar(CVehicle* pVehicle, float NewX, float NewY, float NewZ, Bool8 bClearCarOrientation, Bool8 bAddOffset);
+    static CVehicle* CreateCarForScript(Int32 ModelIndex, CVector vecPosition, bool bAddToMissionCleanup);
+    static void SetCoordsOfScriptCar(CVehicle* pVehicle, float NewX, float NewY, float NewZ, bool bClearCarOrientation, bool bAddOffset);
     static bool IsThisAnAppropriateNode(CVehicle* pVehicle, CNodeAddress VeryOldNode, CNodeAddress OldNode, CNodeAddress CandidateNode, bool bGoingAgainstTraffic,
                                         bool bGoingDownOneWayStreet);
     static float FindMaximumSpeedForThisCarInTraffic(CVehicle* pVehicle);

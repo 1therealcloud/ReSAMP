@@ -1487,7 +1487,7 @@ void CRadar::Draw3dMarkers()
     }
 }
 
-void CRadar::SetRadarMarkerState(int32 ActualIndex, Bool8 NewState)
+void CRadar::SetRadarMarkerState(int32 ActualIndex, bool NewState)
 {
     CVehicle* pVehicle;
     CPed* pPed;

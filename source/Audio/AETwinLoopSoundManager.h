@@ -13,13 +13,13 @@ class CAETwinLoopSoundEntity : private CAEAudioEntity
     Int16 m_FirstSoundID;
     Int16 m_SecondSoundID;
     CAEAudioEntity* m_pAudioEntity;
-    Bool16 m_bCurrentlyInUse;
+    uint16 m_bCurrentlyInUse;
     Int16 m_nFirstLength;
     Int16 m_nSecondLength;
     UInt16 m_MinSwapTime;
     UInt16 m_MaxSwapTime;
     UInt32 m_SwapTime;
-    Bool8 m_bPlayingFirst;
+    bool m_bPlayingFirst;
     Int16 m_StartPercentFirst;
     Int16 m_StartPercentSecond;
     CAESound* m_pFirstSoundPtr;
@@ -41,11 +41,11 @@ public:
     Int16 GetFirstSoundID();
     Int16 GetSecondSoundID();
     Int16 GetBankSlotID();
-    Bool16 GetCurrentlyInUse()
+    bool GetCurrentlyInUse()
     {
         return m_bCurrentlyInUse;
     }
-    void SetCurrentlyInUse(Bool16);
+    void SetCurrentlyInUse(bool);
     void SetEmittedVolume(float ev);
     float GetEmittedVolume();
     void SetRollOffFactor(float);
@@ -53,10 +53,10 @@ public:
     void SetDoppler(float);
     void SetRelativeFrequency(float);
     void SetEnvironment(UInt16);
-    void SetIndividualEnvironment(UInt16, Bool16);
+    void SetIndividualEnvironment(UInt16, bool);
     virtual void UpdateParameters(CAESound* pSound, Int16 PlayPosition);
     void PlayTwinLoopSound(CVector Position, float Volume, float RelativeFrequency, float RollOffFactor, float Doppler, UInt16 Environment);
     void UpdateTwinLoopSound(CVector Position, float Volume, float RelativeFrequency);
     void SwapSounds();
-    Bool8 DoSoundsSwitchThisFrame();
+    bool DoSoundsSwitchThisFrame();
 };

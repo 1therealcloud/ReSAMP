@@ -60,7 +60,7 @@ public:
     virtual long GetLength();
     virtual long GetPlayTime();
     long UpdatePlayTime();
-    virtual Bool8 IsSoundPlaying();
+    virtual bool IsSoundPlaying();
     void Stop(bool bUpdateState);
     virtual void Stop()
     {

@@ -427,7 +427,7 @@ public:
         return false;
     }
     virtual void RemoveRefsToVehicle(CEntity* pEntity) {}
-    virtual void BlowUpCar(CEntity* pCulprit, Bool8 bInACutscene) {}
+    virtual void BlowUpCar(CEntity* pCulprit, bool bInACutscene) {}
     virtual void BlowUpCarCutSceneNoExtras(bool bDontShakeCam, bool bDontSpawnStuff, bool bNoExplosion, bool bMakeSound) {}
     virtual bool SetUpWheelColModel(CColModel* pColModel)
     {
@@ -484,7 +484,7 @@ public:
     static CEntity* GetTappedGasTankVehicle();
     void SetupRender();
     void ResetAfterRender();
-    Bool8 CanBeDeleted() const;
+    bool CanBeDeleted() const;
     void SetRemapTexDictionary(int32 index);
     int32 GetRemapIndex();
     void SetRemap(int32 index);
@@ -630,7 +630,7 @@ public:
     }
     void RenderDriverAndPassengers();
     bool GetSpecialColModel();
-    Bool8 CanVehicleBeDamaged(CEntity* pInflictor, eWeaponType WeaponUsed, Bool8* pBeingShotAt);
+    bool CanVehicleBeDamaged(CEntity* pInflictor, eWeaponType WeaponUsed, bool* pBeingShotAt);
     void SetComponentVisibility(RwFrame* pFrame, uint32 flag);
     void SetEngineOn(bool bValue)
     {
@@ -653,8 +653,8 @@ public:
     void InflictDamage(CEntity* pInflictor, eWeaponType WeaponUsed, float damage, CVector Pos);
     static void* operator new(size_t nSize, int32 index);
     static void operator delete(void* pVoid, int32 index);
-    Bool8 IsUpsideDown() const;
-    Bool8 IsOnItsSide() const;
+    bool IsUpsideDown() const;
+    bool IsOnItsSide() const;
     bool CanBeDriven() const;
     bool UsesSiren() const;
     bool CarHasRoof() const;
@@ -676,8 +676,8 @@ public:
     {
         m_eDoorLockState = NewLockState;
     }
-    Bool8 CanPedOpenLocks(const CPed* pEnteringPed) const;
-    Bool8 CanDoorsBeDamaged() const;
+    bool CanPedOpenLocks(const CPed* pEnteringPed) const;
+    bool CanDoorsBeDamaged() const;
     bool CanPedEnterCar() const;
     void ProcessBoatControl(struct tBoatHandlingData* pBoatHandling, float& fPrevVolume, bool bBoatHasHitWall, bool bBoatGrounded);
     void ProcessSirenAndHorn(bool bHornAvailable);
@@ -700,8 +700,8 @@ public:
     static void SetComponentAtomicAlpha(RpAtomic* pAtomic, int32 nAlpha);
     // declared but never defined
     static void HeliDustGenerate(CEntity*, float, float, int32);
-    void ChangeLawEnforcerState(Bool8 NewState);
-    Bool8 IsLawEnforcementVehicle() const;
+    void ChangeLawEnforcerState(bool NewState);
+    bool IsLawEnforcementVehicle() const;
     void SetCanBeDamaged(bool DamageFlag)
     {
         m_nVehicleFlags.bCanBeDamaged = DamageFlag;
@@ -711,7 +711,7 @@ public:
     bool DoTailLightEffect(int32 lightId, CMatrix& matVehicle, bool isRight, bool forcedOff, uint32 nLightFlags, bool lightsOn);
     bool DoHeadLightEffect(int32 lightId, CMatrix& matVehicle, bool isRight, bool forcedOff);
     void ApplyBoatWaterResistance(struct tBoatHandlingData* pBoatHandling, float fVolumeUnderWater);
-    bool32 AddWheelDirtAndWater(CColPoint& WheelColPoint, bool32 bProduceWheelDrops, bool bWheelsSpinning, bool bWheelInWater);
+    bool AddWheelDirtAndWater(CColPoint& WheelColPoint, bool bProduceWheelDrops, bool bWheelsSpinning, bool bWheelInWater);
     bool BladeColSectorList(class CPtrList& list, CColModel& TestColModel, CMatrix& mat, int16 nAxis, float fImpactMult);
 
     // sa-mp's CVehicle wrappers (VehicleScript.cpp)

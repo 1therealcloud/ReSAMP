@@ -914,7 +914,7 @@ float CPhysical::GetLightingTotal() const
     return fBaseLight + m_lightingFromPointLights;
 }
 
-Bool8 CPhysical::CanPhysicalBeDamaged(eWeaponType WeaponUsed, Bool8* pBeingShotAt)
+bool CPhysical::CanPhysicalBeDamaged(eWeaponType WeaponUsed, bool* pBeingShotAt)
 {
     if (pBeingShotAt)
         *pBeingShotAt = false;

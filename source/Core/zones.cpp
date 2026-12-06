@@ -45,7 +45,7 @@ void CTheZones::InitZonesPopulationSettings()
 void CTheZones::AssignZoneInfoForThisZone(UInt16 NewZoneIndex)
 {
     UInt16 CurrZone = 0;
-    Bool8 bFound = false;
+    bool bFound = false;
 
     while (CurrZone < TotalNumberOfNavigationZones && !bFound)
     {
@@ -69,7 +69,7 @@ void CTheZones::AssignZoneInfoForThisZone(UInt16 NewZoneIndex)
     }
 }
 
-Bool8 CTheZones::ZoneIsEntirelyContainedWithinOtherZone(CZone* pSmallZone, CZone* pBigZone)
+bool CTheZones::ZoneIsEntirelyContainedWithinOtherZone(CZone* pSmallZone, CZone* pBigZone)
 {
     if (pSmallZone->x1 >= pBigZone->x1 && pSmallZone->x2 <= pBigZone->x2 && pSmallZone->y1 >= pBigZone->y1 && pSmallZone->y2 <= pBigZone->y2 && pSmallZone->z1 >= pBigZone->z1 &&
         pSmallZone->z2 <= pBigZone->z2)
@@ -80,7 +80,7 @@ Bool8 CTheZones::ZoneIsEntirelyContainedWithinOtherZone(CZone* pSmallZone, CZone
     return false;
 }
 
-Bool8 CTheZones::PointLiesWithinZone(const CVector* pPoint, CZone* pZone)
+bool CTheZones::PointLiesWithinZone(const CVector* pPoint, CZone* pZone)
 {
     if (pPoint->x >= pZone->x1 && pPoint->x <= pZone->x2 && pPoint->y >= pZone->y1 && pPoint->y <= pZone->y2 && pPoint->z >= pZone->z1 && pPoint->z <= pZone->z2)
     {
@@ -109,7 +109,7 @@ eLevelName CTheZones::GetLevelFromPosition(const CVector* pPoint)
     return (eLevelName)pCurrentSmallestZone->Level;
 }
 
-CZone* CTheZones::FindSmallestZoneForPosition(const CVector* pPoint, Bool8 bCheckForNavigationZonesOnly)
+CZone* CTheZones::FindSmallestZoneForPosition(const CVector* pPoint, bool bCheckForNavigationZonesOnly)
 {
     CZone* pSmallestZone = &NavigationZoneArray[0];
     UInt16 loop;

@@ -14,7 +14,7 @@
 #include "../Vehicles/handlingMgr.h"
 #include "Globals.h"
 
-bool32 CTimeCycle::m_bExtraColourOn;
+bool CTimeCycle::m_bExtraColourOn;
 Int32 CTimeCycle::m_NumBoxes;
 CColourSet CTimeCycle::m_CurrentColours;
 uint8 CTimeCycle::m_nAmbientRed[NUM_TIMECYCLE_HOURS][NUM_TIMECYCLE_WEATHERS];

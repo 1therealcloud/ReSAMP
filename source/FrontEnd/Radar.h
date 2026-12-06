@@ -268,7 +268,7 @@ public:
     static void DrawRotatingRadarSprite(CSprite2d* pSprite, float fXPos, float fYPos, float angle, UInt32 Width, UInt32 Height, CRGBA colour);
     static void DrawYouAreHereSprite(float fXPos, float fYPos);
     static void AddBlipToLegendList(bool ArrowBlip, int32 BlipIndex);
-    static void SetRadarMarkerState(int32 ActualIndex, Bool8 NewState);
+    static void SetRadarMarkerState(int32 ActualIndex, bool NewState);
     static void DrawRadarMask();
     static void SetMapCentreToPlayerCoords();
     static void DrawCoordBlip(int32 BlipIndex, bool bDrawSpriteBlip);

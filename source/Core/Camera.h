@@ -725,13 +725,13 @@ public:
     void CamControl();
     void ProcessFade();
     void SetRwCamera(RwCamera* pRwCamera);
-    Bool8 Get_Just_Switched_Status();
+    bool Get_Just_Switched_Status();
     int GetLookDirection();
     void SetFadeColour(UInt8 RedFade, UInt8 GreenFade, UInt8 BlueFade);
     void Fade(float FadeOutTime, Int16 OutOrIn);
     void Restore();
     void RestoreWithJumpCut();
-    Bool8 GetFading();
+    bool GetFading();
     void SetCamPositionForFixedMode(const CVector& CamPosToGoTo, const CVector& UpOffsets);
     void DrawBordersForWideScreen();
     void ProcessMusicFade();

@@ -86,7 +86,7 @@ class cVehicleParams
 public:
     Int32 nSpecificVehicleType;            // 0x00
     int32 nBaseVehicleType;                // 0x04
-    Bool8 bDistanceCalculated;             // 0x08
+    bool bDistanceCalculated;              // 0x08
     float fDistSqr;                        // 0x0c
     CVehicle* pVehicle;                    // 0x10
     cTransmission* pTransmission;          // 0x14
@@ -100,7 +100,7 @@ public:
     float* p_fGasPedalAudioRevs;           // 0x30
     float fPrevSpeed;                      // 0x34
     UInt8 RealGear;                        // 0x38
-    Bool8 bHandbrakeOn;                    // 0x39
+    bool bHandbrakeOn;                     // 0x39
     float fRealRevsRatio;                  // 0x3c
     float fWheelSpin;                      // 0x40
     Int16 NumGears;                        // 0x44
@@ -144,25 +144,25 @@ public:
     static Int16 s_NextDummyEngineSlot;
 
 private:
-    Bool8 m_bInitialised;                // 0xa4
-    Bool8 m_bPlayerDriven;               // 0xa5
-    Bool8 m_bPlayerOnlyAttached;         // 0xa6
-    Bool8 m_bPlayerDriverAboutToExit;    // 0xa7
-    Bool8 m_bWreckedVehicle;             // 0xa8
+    bool m_bInitialised;                 // 0xa4
+    bool m_bPlayerDriven;                // 0xa5
+    bool m_bPlayerOnlyAttached;          // 0xa6
+    bool m_bPlayerDriverAboutToExit;     // 0xa7
+    bool m_bWreckedVehicle;              // 0xa8
     Int8 m_State;                        // 0xa9
     UInt8 m_AudioGear;                   // 0xaa
     float m_CrzCount;                    // 0xac
-    Bool8 m_bSingleGear;                 // 0xb0
+    bool m_bSingleGear;                  // 0xb0
     Int16 m_nRainHitCount;               // 0xb2
     Int16 m_nStalledCount;               // 0xb4
     UInt32 m_nSwapStalledTime;           // 0xb8
-    Bool8 m_bSilentStalled;              // 0xbc
-    Bool8 m_bHelicoptorDisabled;         // 0xbd
-    Bool8 m_bHornOn;                     // 0xbe
-    Bool8 m_bSirenOn;                    // 0xbf
-    Bool8 m_bFastSirenOn;                // 0xc0
+    bool m_bSilentStalled;               // 0xbc
+    bool m_bHelicoptorDisabled;          // 0xbd
+    bool m_bHornOn;                      // 0xbe
+    bool m_bSirenOn;                     // 0xbf
+    bool m_bFastSirenOn;                 // 0xc0
     float m_HornVolume;                  // 0xc4
-    Bool8 m_bUsesSiren;                  // 0xc8
+    bool m_bUsesSiren;                   // 0xc8
     UInt32 m_TimeSplashLastTriggered;    // 0xcc
     UInt32 m_TimeBeforeAllowAccelerate;  // 0xd0
     UInt32 m_TimeBeforeAllowCruise;      // 0xd4
@@ -197,9 +197,9 @@ private:
     float m_fMovingPartSmoothedSpeed;    // 0x238
     float m_fFadeIn;                     // 0x23c
     float m_fFadeOut;                    // 0x240
-    Bool8 m_bNitroOnLastFrame;           // 0x244
+    bool m_bNitroOnLastFrame;            // 0x244
     float m_CurrentNitroRatio;           // 0x248
-    static Bool8 s_HelicoptorsDisabled;
+    static bool s_HelicoptorsDisabled;
 
 public:
     CAEVehicleAudioEntity();
@@ -263,17 +263,17 @@ private:
     void JustGotOutOfVehicleAsDriver();
     void JustWreckedVehicle();
     void GetAccelAndBrake(cVehicleParams& vp);
-    Bool8 JustFinishedAccelerationLoop();
+    bool JustFinishedAccelerationLoop();
     float GetFreqForPlayerEngineSound(cVehicleParams& vp, Int16 SoundType);
     float GetFreqForIdle(float fRatio);
     float GetVolForPlayerEngineSound(cVehicleParams& vp, Int16 SoundType);
     float GetVehicleDriveWheelSkidValue(CVehicle* pVehicle, int32 WheelState, float fGasPedalAudioRevs, cTransmission* pTransmission, float fSpeed);
     float GetVehicleNonDriveWheelSkidValue(CVehicle* pVehicle, int32 WheelState, cTransmission* pTransmission, float fSpeed);
-    Bool8 IsAccInhibited(cVehicleParams& vp);
-    Bool8 IsAccInhibitedForLowSpeed(cVehicleParams& vp);
-    Bool8 IsAccInhibitedForTime();
+    bool IsAccInhibited(cVehicleParams& vp);
+    bool IsAccInhibitedForLowSpeed(cVehicleParams& vp);
+    bool IsAccInhibitedForTime();
     void InhibitAccForTime(UInt32 Time);
-    Bool8 IsCrzInhibitedForTime();
+    bool IsCrzInhibitedForTime();
     void InhibitCrzForTime(UInt32 Time);
     void ProcessRainOnVehicle(cVehicleParams& VehicleParams);
     void ProcessNitro(cVehicleParams& vp);
@@ -290,16 +290,16 @@ private:
     void ProcessDummyHeli(cVehicleParams& vp);
     void ProcessAIHeli(cVehicleParams& vp);
     void ProcessDummySeaPlane(cVehicleParams& vp);
-    void ProcessGenericJet(Bool8 bEngineOn, cVehicleParams& vp, float fEngineSpeed, float fAccelRatio, float fBrakeRatio, float fStalledVolume, float fStalledFrequency);
+    void ProcessGenericJet(bool bEngineOn, cVehicleParams& vp, float fEngineSpeed, float fAccelRatio, float fBrakeRatio, float fStalledVolume, float fStalledFrequency);
     void ProcessPlayerBicycle(cVehicleParams& vp);
     void ProcessDummyBicycle(cVehicleParams& vp);
     void PlayBicycleSound(Int16 SoundType, Int16 SlotID, Int16 SoundID, float Volume, float Frequency);
     float GetBaseVolumeForBicycleTyre(float fRatio);
     float GetFlyingMetalVolume(CPhysical* pPhysical);
     void ProcessVehicleSirenAlarmHorn(cVehicleParams& VehicleParams);
-    void GetHornState(Bool8* pbHornOn, cVehicleParams& VehicleParams);
-    void GetSirenState(Bool8* pbSirenOn, Bool8* pbFastSirenOn, cVehicleParams& VehicleParams);
-    void PlayHornOrSiren(Bool8 bHornOn, Bool8 bSirenOn, Bool8 bFastSirenOn, cVehicleParams& VehicleParams);
+    void GetHornState(bool* pbHornOn, cVehicleParams& VehicleParams);
+    void GetSirenState(bool* pbSirenOn, bool* pbFastSirenOn, cVehicleParams& VehicleParams);
+    void PlayHornOrSiren(bool bHornOn, bool bSirenOn, bool bFastSirenOn, cVehicleParams& VehicleParams);
     void ProcessBoatEngine(cVehicleParams& VehicleParams);
     void UpdateBoatSound(Int16 SoundType, Int16 SlotID, Int16 SoundID, float Frequency, float Volume);
     void StopGenericEngineSound(Int16 SoundType);
@@ -323,6 +323,6 @@ private:
 public:
     static Int16 RequestBankSlot(Int16 BankId);
     static void StoppedUsingBankSlot(Int16 AbsoluteBankSlotId);
-    static Bool8 DoesBankSlotContainThisBank(Int16 AbsoluteBankSlotId, Int16 DummyEngineBank);
+    static bool DoesBankSlotContainThisBank(Int16 AbsoluteBankSlotId, Int16 DummyEngineBank);
     static Int16 DemandBankSlot(Int16 BankId);
 };

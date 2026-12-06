@@ -704,7 +704,7 @@ void CHud::DrawVehicleName()
     }
 }
 
-void CHud::DrawScriptText(Bool8 bBeforeFade)
+void CHud::DrawScriptText(bool bBeforeFade)
 {
     char TempString[400];
 
@@ -994,7 +994,7 @@ void CHud::Draw()
     DrawBustedWastedMessage();
 }
 
-void CHud::DrawOddJobMessage(Bool8 bBeforeFade)
+void CHud::DrawOddJobMessage(bool bBeforeFade)
 {
     if (bBeforeFade == CScriptState::bDrawOddJobTitleBeforeFade)
     {

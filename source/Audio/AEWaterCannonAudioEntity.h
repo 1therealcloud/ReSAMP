@@ -27,8 +27,8 @@ enum
 
 class CAEWaterCannonAudioEntity : public CAEAudioEntity
 {
-    Bool8 m_bInitialised;
-    Bool8 m_bCurrentlySplashing;
+    bool m_bInitialised;
+    bool m_bCurrentlySplashing;
     CVector m_vSplashPosition;
     float m_fSplashStrength;
     tWaterCannonSound m_WaterCannonSounds[AE_WATER_CANNON_MAX];
@@ -52,5 +52,5 @@ public:
     void ClearSplashInfo();
 
 private:
-    void UpdateGenericWaterCannonSound(Bool8 bPlaying, Int16 SoundType, Int16 SlotID, Int16 SoundID, float fFrequency, float fVolume, CVector vPosition, float fRollOff);
+    void UpdateGenericWaterCannonSound(bool bPlaying, Int16 SoundType, Int16 SlotID, Int16 SoundID, float fFrequency, float fVolume, CVector vPosition, float fRollOff);
 };

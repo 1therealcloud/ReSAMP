@@ -271,7 +271,7 @@ void CPlaceable::SetMatrix(const CMatrix& mat)
     *m_pMat = mat;
 }
 
-Bool8 CPlaceable::IsWithinArea(float x1, float y1, float x2, float y2) const
+bool CPlaceable::IsWithinArea(float x1, float y1, float x2, float y2) const
 {
     float temp_float;
     CVector posn = GetPosition();
@@ -290,7 +290,7 @@ Bool8 CPlaceable::IsWithinArea(float x1, float y1, float x2, float y2) const
     return posn.x >= x1 && posn.x <= x2 && posn.y >= y1 && posn.y <= y2;
 }
 
-Bool8 CPlaceable::IsWithinArea(float x1, float y1, float z1, float x2, float y2, float z2) const
+bool CPlaceable::IsWithinArea(float x1, float y1, float z1, float x2, float y2, float z2) const
 {
     float temp_float;
     CVector posn = GetPosition();

@@ -84,7 +84,7 @@ float CAEAudioChannel::GetVolume()
     return m_fVol;
 }
 
-Bool8 CAEAudioChannel::IsBufferPlaying()
+bool CAEAudioChannel::IsBufferPlaying()
 {
     return m_dwBufferStatus & AE_BUFFER_STATUS_PLAYING;
 }

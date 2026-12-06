@@ -414,7 +414,7 @@ float CAECollisionAudioEntity::GetSurfaceHardnessVolumeOffset(UInt8 Surface)
 }
 
 void CAECollisionAudioEntity::UpdateLoopingCollisionSound(CAESound* pSound, CEntity* pEntityA, CEntity* pEntityB, UInt8 SurfaceA, UInt8 SurfaceB, float fImpulseMagnitude,
-                                                          CVector& vPosition, Bool8 bForceLooping)
+                                                          CVector& vPosition, bool bForceLooping)
 {
     float fRelSpeed, fScalingFactor, fVolume, fCurrentVolume, fRelativeFrequency;
     float fCurrentRelativeFrequency;
@@ -580,7 +580,7 @@ void CAECollisionAudioEntity::ReportObjectDestruction(CEntity* pEntity)
     }
 }
 
-void CAECollisionAudioEntity::ReportWaterSplash(CPhysical* pPhysical, float fForcedVolumeOffsetdB, Bool8 bForceSplash)
+void CAECollisionAudioEntity::ReportWaterSplash(CPhysical* pPhysical, float fForcedVolumeOffsetdB, bool bForceSplash)
 {
     float fEventVolume, fFrequencyScaling;
     int OsshCategory;
@@ -735,7 +735,7 @@ void CAECollisionAudioEntity::PlayOneShotCollisionSound(CEntity* pEntityA, CEnti
 }
 
 void CAECollisionAudioEntity::PlayLoopingCollisionSound(CEntity* pEntityA, CEntity* pEntityB, UInt8 SurfaceA, UInt8 SurfaceB, float fImpulseMagnitude, CVector& vPosition,
-                                                        Bool8 bForceLooping)
+                                                        bool bForceLooping)
 {
     short SoundID;
     float fRelSpeed = 0.0f, fScalingFactor = 0.0f, fVolume = AE_VOLUME_SILENT, fRelativeFrequency = 0.0f;
@@ -852,9 +852,9 @@ void CAECollisionAudioEntity::PlayBulletHitCollisionSound(UInt8 HitSurface, CVec
 }
 
 void CAECollisionAudioEntity::ReportCollision(CEntity* pEntityA, CEntity* pEntityB, UInt8 SurfaceA, UInt8 SurfaceB, CVector& vPosition, CVector* pvNormal, float fImpulseMagnitude,
-                                              float fRelVelSqr, Bool8 bForceOneShot, Bool8 bForceLooping)
+                                              float fRelVelSqr, bool bForceOneShot, bool bForceLooping)
 {
-    Bool8 bBottomedOut;
+    bool bBottomedOut;
     int CollisionIndex;
     CVector vEntityPositions[2];
     CEntity *pEntity, *pOtherEntity;

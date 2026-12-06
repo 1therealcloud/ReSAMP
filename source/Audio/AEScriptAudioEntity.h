@@ -24,8 +24,8 @@ typedef struct
 
 class CAEScriptAudioEntity : public CAEAudioEntity
 {
-    Bool8 m_bMiniGameOneShotTriggered;
-    Bool8 m_bInACrane;
+    bool m_bMiniGameOneShotTriggered;
+    bool m_bInACrane;
     Int8 m_nMeshGateTriggerCount;
     UInt32 m_nLastMiniGameLoopTriggerTimeMs;
     float m_fCraneVolume;
@@ -57,7 +57,7 @@ public:
     void PreloadMissionAudio(UInt8 Slot, tAudioEvent ScriptSlotAudioEvent);
     UInt8 GetMissionAudioLoadingStatus(UInt8 Slot);
     void PlayLoadedMissionAudio(UInt8 Slot);
-    Bool8 IsMissionAudioSampleFinished(UInt8 Slot);
+    bool IsMissionAudioSampleFinished(UInt8 Slot);
     tAudioEvent GetMissionAudioEvent(UInt8 Slot);
     CVector* GetMissionAudioPosition(UInt8 Slot);
     void ClearMissionAudio(UInt8 Slot);
@@ -70,6 +70,6 @@ private:
     void ProcessMissionAudioEvent(UInt16 Event, CVector& vPosition, CPhysical* pPhysical, float fVolumeOffsetdB, float fFrequencyScaling);
     void PlayResidentSoundEvent(Int16 BankSlotID, Int16 BankID, Int16 SoundID, UInt16 Event, CVector& vPosition, CPhysical* pPhysical, float fVolumeOffsetdB,
                                 float fFrequencyScaling, Int16 StartPercentage, float fRolloff);
-    void PlayMissionBankSound(UInt16 Event, CVector& vPosition, CPhysical* pPhysical, Int16 SoundID, UInt8 Slot, Bool8 bInhibitOverlap, float fVolumeOffsetdB, float fRolloff,
+    void PlayMissionBankSound(UInt16 Event, CVector& vPosition, CPhysical* pPhysical, Int16 SoundID, UInt8 Slot, bool bInhibitOverlap, float fVolumeOffsetdB, float fRolloff,
                               float fFrequencyScaling);
 };

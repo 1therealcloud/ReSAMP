@@ -998,4 +998,4 @@ float CBmx::FindWheelWidth(bool bRear)
     return 0.07f;
 }
 
-void CBmx::BlowUpCar(CEntity* pCulprit, Bool8 bInACutscene) {}
+void CBmx::BlowUpCar(CEntity* pCulprit, bool bInACutscene) {}

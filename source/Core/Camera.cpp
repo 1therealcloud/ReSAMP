@@ -3971,7 +3971,7 @@ float CCamera::Find3rdPersonQuickAimPitch()
     return -fPitch;
 }
 
-Bool8 CCamera::GetFading()
+bool CCamera::GetFading()
 {
     return m_bFading;
 }
@@ -3991,7 +3991,7 @@ int CCamera::GetFadingDirection()
     return FADING_OUT;
 }
 
-Bool8 CCamera::Get_Just_Switched_Status()
+bool CCamera::Get_Just_Switched_Status()
 {
     return m_bJust_Switched;
 }

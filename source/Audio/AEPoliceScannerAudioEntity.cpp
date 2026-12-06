@@ -64,7 +64,7 @@ enum ePoliceScannerCrimeSlots
 };
 
 uint32 CAEPoliceScannerAudioEntity::s_NextNewScannerDialogueTime;
-Bool8 CAEPoliceScannerAudioEntity::s_bScannerDisabled;
+bool CAEPoliceScannerAudioEntity::s_bScannerDisabled;
 Int16 CAEPoliceScannerAudioEntity::s_nScannerPlaybackState;
 CAEPoliceScannerAudioEntity* CAEPoliceScannerAudioEntity::s_pPSControlling;
 tScannerSlot CAEPoliceScannerAudioEntity::s_ScannerSlotFirst[5];
@@ -75,7 +75,7 @@ uint32 CAEPoliceScannerAudioEntity::s_nPlaybackStartTime;
 uint32 CAEPoliceScannerAudioEntity::s_nAbortPlaybackTime;
 Int16 CAEPoliceScannerAudioEntity::s_nSectionPlaying;
 CAESound* CAEPoliceScannerAudioEntity::s_pSound;
-Bool8 CAEPoliceScannerAudioEntity::s_bStoppingScanner;
+bool CAEPoliceScannerAudioEntity::s_bStoppingScanner;
 float CAEPoliceScannerAudioEntity::s_fVolumeOffset;
 
 CAEPoliceScannerAudioEntity::~CAEPoliceScannerAudioEntity()
@@ -215,7 +215,7 @@ void CAEPoliceScannerAudioEntity::PrepSlots()
     }
 }
 
-Bool8 CAEPoliceScannerAudioEntity::CanWePlayNewScannerDialogue()
+bool CAEPoliceScannerAudioEntity::CanWePlayNewScannerDialogue()
 {
     if (s_nScannerPlaybackState != AE_PS_IDLE)
         return false;
@@ -312,7 +312,7 @@ void CAEPoliceScannerAudioEntity::FinishedPlayingScannerDialogue()
 void CAEPoliceScannerAudioEntity::LoadSlots()
 {
     Int16 i;
-    Bool8 bAllLoaded = true;
+    bool bAllLoaded = true;
 
     if (!s_pCurrentSlots)
         return;
@@ -347,7 +347,7 @@ void CAEPoliceScannerAudioEntity::LoadSlots()
         s_nScannerPlaybackState = AE_PS_WAITING_TO_PLAY;
 }
 
-void CAEPoliceScannerAudioEntity::StopScanner(Bool8 bInstantStop)
+void CAEPoliceScannerAudioEntity::StopScanner(bool bInstantStop)
 {
     if (s_nScannerPlaybackState != AE_PS_IDLE)
     {
@@ -398,7 +398,7 @@ static short gnCrimeAreaSoundLookup[194] = {
     135, 136, 137, 138, 139, 140, 141, 142, 143, 144, 145, 146, 147, 148, 149, 150, 151, 152, 153, 154, 155, 156, 157, 158, 159, 160, 161, 162, 163, 78,  86,  128, -1,
     -1,  86,  162, 162, 78,  -1,  3,   3,   3,   72,  72,  54,  54,  97,  99,  99,  99,  99,  -1,  -1,  129, 31,  31,  31,  90,  88,  88,  88,  78,
 };
-static Bool8 gbCrimeAreaWithDirectionsLookup[194] = {
+static bool gbCrimeAreaWithDirectionsLookup[194] = {
     1, 1, 1, 0, 1, 1, 1, 0, 1, 1, 1, 1, 1, 1, 1, 1, 0, 1, 1, 0, 0, 1, 0, 0, 1, 1, 1, 1, 0, 0, 1, 0, 0, 0, 1, 1, 1, 0, 0, 1, 0, 1, 1, 1, 1, 1, 1, 1, 0,
     1, 0, 1, 0, 1, 0, 1, 0, 1, 1, 1, 1, 1, 0, 0, 1, 0, 0, 0, 0, 1, 1, 0, 0, 1, 1, 1, 1, 0, 1, 0, 1, 0, 1, 1, 1, 0, 0, 1, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1,
     1, 1, 1, 1, 0, 0, 1, 0, 1, 1, 1, 1, 1, 1, 1, 1, 0, 1, 0, 0, 0, 1, 1, 0, 0, 1, 0, 0, 1, 1, 1, 1, 0, 0, 1, 0, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
@@ -408,7 +408,7 @@ static Bool8 gbCrimeAreaWithDirectionsLookup[194] = {
 static short gnPlayerVehicleTypeLookup[AE_VAT_END] = {
     34, 0, 47, 44, 49, -1, 56, 17, 20, 30, 31, 57, 2, 25, 52, 36, 27, 7, 39, 6, 11, 51, 14, 24, 56, 32, 55, 22, 37, 33, 40, 15, 8, 18, 53, 12, 23, 29, 38, 54, 26, 5, 43, 41, 10, 1,
 };
-static Bool8 gbColouredVehicleTypeLookup[AE_VAT_END] = {
+static bool gbColouredVehicleTypeLookup[AE_VAT_END] = {
     1, 1, 1, 1, 1, 1, 1, 0, 0, 1, 1, 1, 1, 1, 0, 1, 1, 1, 0, 1, 1, 0, 1, 0, 1, 1, 0, 1, 1, 1, 1, 1, 0, 1, 1, 1, 1, 1, 0, 0, 1, 1, 1, 0, 1, 1,
 };
 // per car colour, its sound in SND_BANK_SCRIPT_SCANNER_COLOURS (SND_SCRIPT_SCANNER_COLOURS_*; -1: none)
@@ -422,7 +422,7 @@ static short gnPlayerVehicleColourLookup[127] = {
 // lookup of the player, a vehicle model and colour of the caller's choice, otherwise always on foot
 void CAEPoliceScannerAudioEntity::ReportCrime(int CrimeType, const CVector& vPosition, Int16 VehicleModel, Int16 VehicleColour)
 {
-    Bool8 bNorthOrSouthUsed = false;
+    bool bNorthOrSouthUsed = false;
     int i, PlayerVehicleType;
     float fNorthSouthSize, fEastWestSize, fNorthSouthSegmentSize, fCentreY, fEastWestSegmentSize, fCentreX;
     CZone* pZone;

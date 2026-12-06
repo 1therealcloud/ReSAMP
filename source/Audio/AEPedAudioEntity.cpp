@@ -242,7 +242,7 @@ void CAEPedAudioEntity::HandleFootstepEvent(tAudioEvent AudioEvent, float fVolum
     // unused: libGTASA's DWARF (574). Its location list has no entry at the function's start: it carries FALSE into
     // each of six bank-loading branches of mobile's body, where TRUE replaces it at once, so the FALSE is the DWARF's but
     // not where it's set. Android's text, which never assigns it, has no initialiser
-    Bool8 bLoadNewBank = FALSE;
+    bool bLoadNewBank = FALSE;
     short BankSlotID, SoundID;
     Int16 PlayPercentage = 0;
     float fEventVolume;
@@ -1280,9 +1280,9 @@ void CAEPedAudioEntity::Service()
     float fLogRatio = 0.0f;
     float fShirtFlapVolume = AE_VOLUME_SILENT;
     float fShirtFlapFrequency = 1.0f;
-    Bool8 bOnBike = false;
-    Bool8 bAllowAirNoise = true;
-    Bool8 bIsParachuting = false;
+    bool bOnBike = false;
+    bool bAllowAirNoise = true;
+    bool bIsParachuting = false;
     float fShirtFlapMaxVol;
     float fSkydiveRatio = 0.0f;
     float fParaDecelRatio = 0.0f;

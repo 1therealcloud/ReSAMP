@@ -2456,7 +2456,7 @@ bool CPed::CanStrafeOrMouseControl()
     return false;
 }
 
-Bool8 CPed::CanBeDeleted()
+bool CPed::CanBeDeleted()
 {
     if (m_nPedFlags.bInVehicle)
         return false;
@@ -2474,7 +2474,7 @@ Bool8 CPed::CanBeDeleted()
     return true;
 }
 
-Bool8 CPed::CanBeDeletedEvenInVehicle()
+bool CPed::CanBeDeletedEvenInVehicle()
 {
     switch (CharCreatedBy)
     {
@@ -3390,7 +3390,7 @@ void CPed::PreRenderAfterTest()
 
         float fCamDistance = (TheCamera.GetPosition() - GetPosition()).Magnitude();
 
-        bool32 bVisibleForCamera = FALSE;
+        bool bVisibleForCamera = FALSE;
 
         if (fCamDistance < CAM_DISTANCE_NOT_VISIBLE)
         {
@@ -3398,7 +3398,7 @@ void CPed::PreRenderAfterTest()
             pModelInfo->AnimatePedColModelSkinnedWorld((RpClump*)m_pRwObject);
             CColModel* pColModel = pModelInfo->GetHitColModel();
 
-            bool32 bDisplaySplashes = TRUE;
+            bool bDisplaySplashes = TRUE;
 
             CVector playerSpeed = FindPlayerSpeed();
 
@@ -3738,7 +3738,7 @@ bool CPed::TurnBody()
     return rt;
 }
 
-void CPed::Teleport(CVector NewCoors, Bool8 bClearOrientation)
+void CPed::Teleport(CVector NewCoors, bool bClearOrientation)
 {
     // two flushes (merged; the line table has the task test on its own line, 19 lines below the player test, at
     // depth 2): the player test isn't folded into a pedtype range check

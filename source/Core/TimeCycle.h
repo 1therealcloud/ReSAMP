@@ -162,7 +162,7 @@ public:
     static Int32 m_FogReduction;
     static Int32 m_ExtraColour;
     static Int32 m_ExtraColourWeatherType;
-    static bool32 m_bExtraColourOn;
+    static bool m_bExtraColourOn;
     static float m_ExtraColourInter;
     static CVector m_vecDirnLightToSun;
     static CRGBA m_BelowHorizonGrey;

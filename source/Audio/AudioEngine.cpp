@@ -101,7 +101,7 @@ void CAudioEngine::Service()
     CAEPoliceScannerAudioEntity::Service();
 }
 
-Bool8 CAudioEngine::IsLoadingTuneActive()
+bool CAudioEngine::IsLoadingTuneActive()
 {
     return m_FrontendAudioEntity.IsLoadingTuneActive();
 }
@@ -275,7 +275,7 @@ void CAudioEngine::ReportFrontendAudioEvent(tAudioEvent AudioEvent, float fVolum
 }
 
 void CAudioEngine::ReportCollision(CEntity* pEntityA, CEntity* pEntityB, UInt8 SurfaceA, UInt8 SurfaceB, CVector& vPosition, CVector* pvNormal, float fImpulseMagnitude,
-                                   float fRelVelSqr, Bool8 bForceOneShot, Bool8 bForceLooping)
+                                   float fRelVelSqr, bool bForceOneShot, bool bForceLooping)
 {
     m_CollisionAudioEntity.ReportCollision(pEntityA, pEntityB, SurfaceA, SurfaceB, vPosition, pvNormal, fImpulseMagnitude, fRelVelSqr, bForceOneShot, bForceLooping);
 }
@@ -295,7 +295,7 @@ void CAudioEngine::ReportGlassCollisionEvent(tAudioEvent AudioEvent, CVector& vP
     m_CollisionAudioEntity.ReportGlassCollisionEvent(AudioEvent, vPosition, 0);
 }
 
-void CAudioEngine::ReportWaterSplash(CPhysical* pPhysical, float fForcedVolumeOffsetdB, Bool8 bForceSplash)
+void CAudioEngine::ReportWaterSplash(CPhysical* pPhysical, float fForcedVolumeOffsetdB, bool bForceSplash)
 {
     m_CollisionAudioEntity.ReportWaterSplash(pPhysical, fForcedVolumeOffsetdB, bForceSplash);
 }
@@ -327,7 +327,7 @@ void CAudioEngine::StartRadio(tVehicleAudioSettings* pSettings)
         AERadioTrackManager.StartRadio(pSettings);
 }
 
-void CAudioEngine::StopRadio(tVehicleAudioSettings* pSettings, Bool8 bForceStop)
+void CAudioEngine::StopRadio(tVehicleAudioSettings* pSettings, bool bForceStop)
 {
     AERadioTrackManager.StopRadio(pSettings, bForceStop);
 }
@@ -338,12 +338,12 @@ void CAudioEngine::RetuneRadio(Int8 Station)
         AERadioTrackManager.RetuneRadio(Station);
 }
 
-void CAudioEngine::SetRadioAutoRetuneOnOff(Bool8 On)
+void CAudioEngine::SetRadioAutoRetuneOnOff(bool On)
 {
     AERadioTrackManager.SetRadioAutoRetuneOnOff(On);
 }
 
-void CAudioEngine::SetBassEnhanceOnOff(Bool8 On)
+void CAudioEngine::SetBassEnhanceOnOff(bool On)
 {
     AERadioTrackManager.SetBassEnhanceOnOff(On);
 }
@@ -358,17 +358,17 @@ void CAudioEngine::InitialiseRadioStationID(Int8 Station)
     AERadioTrackManager.InitialiseRadioStationID(Station);
 }
 
-Bool8 CAudioEngine::IsRadioOn()
+bool CAudioEngine::IsRadioOn()
 {
     return AERadioTrackManager.IsRadioOn();
 }
 
-Bool8 CAudioEngine::HasRadioRetuneJustStarted()
+bool CAudioEngine::HasRadioRetuneJustStarted()
 {
     return AERadioTrackManager.HasRadioRetuneJustStarted();
 }
 
-Bool8 CAudioEngine::IsRadioRetuneInProgress()
+bool CAudioEngine::IsRadioRetuneInProgress()
 {
     return m_FrontendAudioEntity.IsRadioTuneSoundActive();
 }
@@ -398,7 +398,7 @@ Int8 CAudioEngine::GetCurrentRadioStationID()
     return AERadioTrackManager.GetCurrentRadioStationID();
 }
 
-Bool8 CAudioEngine::IsVehicleRadioActive()
+bool CAudioEngine::IsVehicleRadioActive()
 {
     return AERadioTrackManager.IsVehicleRadioActive();
 }
@@ -410,7 +410,7 @@ void CAudioEngine::PlayPreloadedCutsceneTrack()
     AECutsceneTrackManager.PlayPreloadedCutsceneTrack();
 }
 
-void CAudioEngine::StopCutsceneTrack(Bool8 bWaitForFinish)
+void CAudioEngine::StopCutsceneTrack(bool bWaitForFinish)
 {
     AECutsceneTrackManager.StopCutsceneTrack();
 
@@ -444,7 +444,7 @@ void CAudioEngine::StopCutsceneTrack(Bool8 bWaitForFinish)
     }
 }
 
-Bool8 CAudioEngine::IsCutsceneTrackActive()
+bool CAudioEngine::IsCutsceneTrackActive()
 {
     return AECutsceneTrackManager.IsCutsceneTrackActive();
 }
@@ -498,12 +498,12 @@ tBeatInfo* CAudioEngine::GetBeatInfo()
     return &m_BeatInfo;
 }
 
-Bool8 CAudioEngine::IsAmbienceTrackActive()
+bool CAudioEngine::IsAmbienceTrackActive()
 {
     return AEAmbienceTrackManager.IsAmbienceTrackActive();
 }
 
-void CAudioEngine::StopAmbienceTrack(Bool8 bWaitForFinish)
+void CAudioEngine::StopAmbienceTrack(bool bWaitForFinish)
 {
     AEAmbienceTrackManager.StopAmbienceTrack();
 
@@ -517,12 +517,12 @@ void CAudioEngine::StopAmbienceTrack(Bool8 bWaitForFinish)
     }
 }
 
-Bool8 CAudioEngine::DoesAmbienceTrackOverrideRadio()
+bool CAudioEngine::DoesAmbienceTrackOverrideRadio()
 {
     return AEAmbienceTrackManager.DoesAmbienceTrackOverrideRadio();
 }
 
-Bool8 CAudioEngine::IsAmbienceRadioActive()
+bool CAudioEngine::IsAmbienceRadioActive()
 {
     return AEAmbienceTrackManager.IsAmbienceRadioActive();
 }
@@ -542,7 +542,7 @@ void CAudioEngine::PlayLoadedMissionAudio(UInt8 Slot)
     m_ScriptAudioEntity.PlayLoadedMissionAudio(Slot);
 }
 
-Bool8 CAudioEngine::IsMissionAudioSampleFinished(UInt8 Slot)
+bool CAudioEngine::IsMissionAudioSampleFinished(UInt8 Slot)
 {
     return m_ScriptAudioEntity.IsMissionAudioSampleFinished(Slot);
 }
@@ -597,8 +597,8 @@ void CAudioEngine::ReportMissionAudioEvent(UInt16 Event, CPhysical* pPhysical, f
     m_ScriptAudioEntity.ReportMissionAudioEvent(Event, pPhysical, fVolumeOffsetdB, fFrequencyScaling);
 }
 
-void CAudioEngine::SayPedless(tAudioEvent AudioEvent, Int16 GlobalSpeechContext, CEntity* pEntityAttachedTo, UInt32 StartTimeDelay, float Probability, Bool8 OverideSilence,
-                              Bool8 bForceAudible, Bool8 bFrontEnd)
+void CAudioEngine::SayPedless(tAudioEvent AudioEvent, Int16 GlobalSpeechContext, CEntity* pEntityAttachedTo, UInt32 StartTimeDelay, float Probability, bool OverideSilence,
+                              bool bForceAudible, bool bFrontEnd)
 {
     m_PedlessSpeechAudioEntity.AddSayEvent(AudioEvent, GlobalSpeechContext, pEntityAttachedTo, StartTimeDelay, Probability, OverideSilence, bForceAudible, bFrontEnd);
 }
@@ -640,7 +640,7 @@ Int16 CAEAudioHardware::AllocateChannels(UInt16 NumChannels)
     return -1;
 }
 
-Bool8 CAERadioTrackManager::Initialise(int HardwareClientHandle)
+bool CAERadioTrackManager::Initialise(int HardwareClientHandle)
 {
     int i, i2;
 
@@ -724,7 +724,7 @@ Bool8 CAERadioTrackManager::Initialise(int HardwareClientHandle)
     return true;
 }
 
-Bool8 CAECutsceneTrackManager::Initialise(int HardwareClientHandle)
+bool CAECutsceneTrackManager::Initialise(int HardwareClientHandle)
 {
     m_nHardwareClientHandle = HardwareClientHandle;
     m_nCutsceneStatus = CUTSCENE_STOPPED;
@@ -738,7 +738,7 @@ Bool8 CAECutsceneTrackManager::Initialise(int HardwareClientHandle)
     return true;
 }
 
-Bool8 CAEAmbienceTrackManager::Initialise(int HardwareClientHandle)
+bool CAEAmbienceTrackManager::Initialise(int HardwareClientHandle)
 {
     m_nHardwareClientHandle = HardwareClientHandle;
     m_nAmbienceStatus = AMBIENCE_STOPPED;
@@ -750,7 +750,7 @@ Bool8 CAEAmbienceTrackManager::Initialise(int HardwareClientHandle)
     return true;
 }
 
-Bool8 CAESoundManager::Initialise()
+bool CAESoundManager::Initialise()
 {
     UInt16 AvailableChannels;
     Int16 i;
@@ -965,7 +965,7 @@ void CAECollisionAudioEntity::Initialise()
     m_nLastBulletHitSoundID = -1;
 }
 
-Bool8 CAudioEngine::Initialise()
+bool CAudioEngine::Initialise()
 {
     s_native hFile = 0;
     int BytesRead = 0;

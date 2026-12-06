@@ -159,7 +159,7 @@ public:
     virtual ~CTrain();
     virtual void SetModelIndex(uint32 index);
     virtual void ProcessControl();
-    virtual void Teleport(CVector NewCoors, Bool8 bClearOrientation);
+    virtual void Teleport(CVector NewCoors, bool bClearOrientation);
     virtual void PreRender();
     virtual void Render();
     virtual void OpenDoor(CPed* pPed, int32 index, eDoors DoorID, float timeRatio, bool bPlaySoundSample);

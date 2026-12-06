@@ -1815,7 +1815,7 @@ static void AddBuildingInstancesToWorld(uint32 extra)
 void CObjectData::Initialise(char* pFilename, bool bReload)
 {
     UInt32 loop;
-    Bool8 bFound;
+    bool bFound;
 
     ms_aObjectInfo[0].m_fMass = 99999.0f;
     ms_aObjectInfo[0].m_fTurnMass = 99999.0f;

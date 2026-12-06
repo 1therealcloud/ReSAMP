@@ -97,7 +97,7 @@ public:
     static UInt16 TotalNumberOfMapZones;
 
 private:
-    static Bool8 ZoneIsEntirelyContainedWithinOtherZone(CZone* pSmallZone, CZone* pBigZone);
+    static bool ZoneIsEntirelyContainedWithinOtherZone(CZone* pSmallZone, CZone* pBigZone);
 
 public:
     static eLevelName GetLevelPlayerIsIn()
@@ -112,9 +112,9 @@ public:
                            Char* pTextLabel);
     static void AssignZoneInfoForThisZone(UInt16 NewZoneIndex);
     static void PostZoneCreation();
-    static Bool8 PointLiesWithinZone(const CVector* pPoint, CZone* pZone);
+    static bool PointLiesWithinZone(const CVector* pPoint, CZone* pZone);
     static eLevelName GetLevelFromPosition(const CVector* pPoint);
-    static CZone* FindSmallestZoneForPosition(const CVector* pPoint, Bool8 bCheckForNavigationZonesOnly);
+    static CZone* FindSmallestZoneForPosition(const CVector* pPoint, bool bCheckForNavigationZonesOnly);
     static CZoneInfo* GetZoneInfo(const CVector* pPoint, CZone** ppZoneReturn);
     static CZone* GetNavigationZone(const UInt16 Index);
     static bool Save();

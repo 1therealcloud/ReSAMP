@@ -73,14 +73,14 @@ public:
     virtual ~CBoat();
     virtual void SetModelIndex(uint32 index);
     virtual void ProcessControl();
-    virtual void Teleport(CVector NewCoors, Bool8 bClearOrientation);
+    virtual void Teleport(CVector NewCoors, bool bClearOrientation);
     virtual void PreRender();
     virtual void Render();
     virtual void ProcessControlInputs(uint8 CtrlNum);
     virtual void GetComponentWorldPosition(int32 component, CVector& posn);
     virtual bool IsComponentPresent(int32 component) const;
     virtual void ProcessOpenDoor(CPed* pPed, uint32 nDoor, uint32 nimGroupId, uint32 nAnimId, float fCurrTime) {}
-    virtual void BlowUpCar(CEntity* pCulprit, Bool8 bInACutscene);
+    virtual void BlowUpCar(CEntity* pCulprit, bool bInACutscene);
     void SetupModelNodes();
     // not declared
     void DebugCode();

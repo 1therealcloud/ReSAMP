@@ -11,8 +11,8 @@ class CPhysical;
 
 class CAEWeaponAudioEntity : public CAEAudioEntity
 {
-    Bool8 m_bMiniGunSpinActive;                // 0x7c
-    Bool8 m_bMiniGunFireActive;                // 0x7d
+    bool m_bMiniGunSpinActive;                 // 0x7c
+    bool m_bMiniGunFireActive;                 // 0x7d
     Int8 m_nLastWeaponPlaneFrequencyIndex;     // 0x7e
     Int8 m_nMiniGunState;                      // 0x7f
     Int8 m_nChainsawState;                     // 0x80

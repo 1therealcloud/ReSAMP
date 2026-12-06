@@ -888,7 +888,7 @@ void CVehicle::CustomCarPlate_TextureDestroy()
     }
 }
 
-Bool8 CVehicle::CanBeDeleted() const
+bool CVehicle::CanBeDeleted() const
 {
     UInt16 passenger_loop;
 
@@ -1331,7 +1331,7 @@ UInt32 CVehicle::FindTyreNearestPoint(float PointX, float PointY)
     return ReturnVal - COLPOINT_PIECETYPE_FRONTLEFTWHEEL;
 }
 
-Bool8 CVehicle::CanVehicleBeDamaged(CEntity* pInflictor, eWeaponType WeaponUsed, Bool8* pBeingShotAt)
+bool CVehicle::CanVehicleBeDamaged(CEntity* pInflictor, eWeaponType WeaponUsed, bool* pBeingShotAt)
 {
     if (!m_nVehicleFlags.bCanBeDamaged)
         return false;
@@ -1354,7 +1354,7 @@ Bool8 CVehicle::CanVehicleBeDamaged(CEntity* pInflictor, eWeaponType WeaponUsed,
 
 void CVehicle::InflictDamage(CEntity* pInflictor, eWeaponType WeaponUsed, float damage, CVector Pos)
 {
-    Bool8 bBeingShotAt = false;
+    bool bBeingShotAt = false;
     float OldHealth;
 
     // sa-mp vehicle friendly fire
@@ -1807,7 +1807,7 @@ bool CVehicle::UsesSiren() const
     return IsLawEnforcementVehicle();
 }
 
-Bool8 CVehicle::IsUpsideDown() const
+bool CVehicle::IsUpsideDown() const
 {
     CVector vCarUp;
 
@@ -1817,7 +1817,7 @@ Bool8 CVehicle::IsUpsideDown() const
     return false;
 }
 
-Bool8 CVehicle::IsOnItsSide() const
+bool CVehicle::IsOnItsSide() const
 {
     CVector vCarUp;
     CVector vCarRight;
@@ -1829,7 +1829,7 @@ Bool8 CVehicle::IsOnItsSide() const
     return false;
 }
 
-Bool8 CVehicle::CanPedOpenLocks(const CPed* pEnteringPed) const
+bool CVehicle::CanPedOpenLocks(const CPed* pEnteringPed) const
 {
     if (m_eDoorLockState == CARLOCK_LOCKED || m_eDoorLockState == CARLOCK_LOCKED_INITIALLY || m_eDoorLockState == CARLOCK_LOCKED_PLAYER_INSIDE ||
         m_eDoorLockState == CARLOCK_LOCKED_BUT_CAN_BE_DAMAGED)
@@ -1839,7 +1839,7 @@ Bool8 CVehicle::CanPedOpenLocks(const CPed* pEnteringPed) const
     return true;
 }
 
-Bool8 CVehicle::CanDoorsBeDamaged() const
+bool CVehicle::CanDoorsBeDamaged() const
 {
     if (m_eDoorLockState == CARLOCK_NONE || m_eDoorLockState == CARLOCK_UNLOCKED || m_eDoorLockState == CARLOCK_LOCKED_BUT_CAN_BE_DAMAGED)
         return true;
@@ -2001,7 +2001,7 @@ bool IsVehiclePointerValid_NotInWorld(CVehicle* pVeh)
     return CPools::GetVehiclePool().IsValidPtr(pVeh);
 }
 
-void CVehicle::ChangeLawEnforcerState(Bool8 NewState)
+void CVehicle::ChangeLawEnforcerState(bool NewState)
 {
     if (NewState)
     {
@@ -2021,7 +2021,7 @@ void CVehicle::ChangeLawEnforcerState(Bool8 NewState)
     }
 }
 
-Bool8 CVehicle::IsLawEnforcementVehicle() const
+bool CVehicle::IsLawEnforcementVehicle() const
 {
     switch (GetModelIndex())
     {
@@ -3529,7 +3529,7 @@ void CVehicle::MakeDirty(CColPoint& WheelColPoint)
 }
 
 // the first spray returns at once
-bool32 CVehicle::AddWheelDirtAndWater(CColPoint& WheelColPoint, bool32 bProduceWheelDrops, bool bWheelsSpinning, bool bWheelInWater)
+bool CVehicle::AddWheelDirtAndWater(CColPoint& WheelColPoint, bool bProduceWheelDrops, bool bWheelsSpinning, bool bWheelInWater)
 {
     // what the caller does next: burning rubber smoke where this added no particles (or gravel's)
     enum

@@ -52,7 +52,7 @@ public:
     bool Load(const UInt32 Bytes, s_native FileId, UInt32* pNumCharsRead, bool LoadFromMemoryCard);
     void Unload();
     void Update(char* pDataBuffer);
-    char* Search(const Char* pSearchKey, Bool8* bFoundTheText);
+    char* Search(const Char* pSearchKey, bool* bFoundTheText);
     CKeyEntry* BinarySearch(const UInt32 hash_key, CKeyEntry* pBuffer, Int16 StartIndex, Int16 EndIndex);
 };
 
@@ -107,9 +107,9 @@ class CText
     CKeyArray MissionTextKeyArray;
     CData MissionTextData;
     UInt8 LanguageCode;
-    Bool8 bUsesMultipleTextChunks;
-    Bool8 bTextIsLoaded;
-    Bool8 bMissionTextIsLoaded;
+    bool bUsesMultipleTextChunks;
+    bool bTextIsLoaded;
+    bool bMissionTextIsLoaded;
     Char LoadedMissionTextName[MISSION_TEXT_NAME_LENGTH];
     Char LoadedCDErrorText[CD_ERROR_TEXT_LENGTH];
     CMissionTextOffsets MissionTextOffsets;
@@ -127,7 +127,7 @@ public:
     void LoadMissionText(char* pMissionTextStem);
     void Unload(bool bKeepMissionText);
     char* Get(const char* Ident);
-    Bool8 IsJapanese();
+    bool IsJapanese();
     bool IsBasicTextLoaded()
     {
         return bTextIsLoaded;

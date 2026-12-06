@@ -76,14 +76,14 @@ typedef struct
 
 class CAERadioTrackManager
 {
-    Bool8 m_bStationChangePending;
-    Bool8 m_bDisplayNewStationName;
-    Bool8 m_bReadyToRetune;
-    Bool8 m_bPlayRadioDuringPause;
-    Bool8 m_bUseBassEnhance;
-    Bool8 m_bPausedLastFrame;
-    Bool8 m_bRetuneStartedThisFrame;
-    Bool8 m_bUseRadioAutoRetune;
+    bool m_bStationChangePending;
+    bool m_bDisplayNewStationName;
+    bool m_bReadyToRetune;
+    bool m_bPlayRadioDuringPause;
+    bool m_bUseBassEnhance;
+    bool m_bPausedLastFrame;
+    bool m_bRetuneStartedThisFrame;
+    bool m_bUseRadioAutoRetune;
     static Int8 m_nMusicTrackIndexHistory[14][RADIO_MUSIC_TRACK_HISTORY_SIZE];
     Int8 m_nTracksSinceLastAdvertOrDJList[14];
     Int8 m_nLastVehicleExitGameClockDays;
@@ -118,37 +118,37 @@ public:
         m_nHardwareClientHandle = -1;
     }
     ~CAERadioTrackManager() {}
-    Bool8 Initialise(int HardwareClientHandle);
+    bool Initialise(int HardwareClientHandle);
     void Service(int TrackPlayTime);
     void Reset();
     static bool Save();
     static bool Load();
-    void StartRadio(Int8 Station, Int8 BassSetting, float BassFactor, Bool8 bSkipTrack);
+    void StartRadio(Int8 Station, Int8 BassSetting, float BassFactor, bool bSkipTrack);
     void StartRadio(tVehicleAudioSettings* pSettings);
-    void StopRadio(tVehicleAudioSettings* pSettings, Bool8 bForceStop);
+    void StopRadio(tVehicleAudioSettings* pSettings, bool bForceStop);
     void RetuneRadio(Int8 Station);
-    void SetRadioAutoRetuneOnOff(Bool8 On);
-    void SetBassEnhanceOnOff(Bool8 On);
+    void SetRadioAutoRetuneOnOff(bool On);
+    void SetBassEnhanceOnOff(bool On);
     void SetBassSetting(Int8 Setting, float BassFactor);
     void InitialiseRadioStationID(Int8 Station);
-    Bool8 IsRadioOn();
-    Bool8 HasRadioRetuneJustStarted();
+    bool IsRadioOn();
+    bool HasRadioRetuneJustStarted();
     GxtChar* GetRadioStationName(Int8 Station);
     void GetRadioStationNameKey(Int8 Station, char* KeyName);
     Int32* GetRadioStationListenTimes();
     void DisplayRadioStationName();
     Int8 GetCurrentRadioStationID();
     void PlayRadioAnnouncement(UInt32 AnnouncementID);
-    Bool8 IsVehicleRadioActive();
+    bool IsVehicleRadioActive();
 
 private:
     void StartTrackPlayback();
     void UpdateRadioVolumes();
     void CheckForStationRetune();
     void CheckForStationRetuneDuringPause();
-    Bool8 TrackRadioStation(Int8 Station, Bool8 bSkipTrack);
+    bool TrackRadioStation(Int8 Station, bool bSkipTrack);
     void ChooseTracksForStation(Int8 Station);
-    Bool8 QueueUpTracksForStation(Int8 Station, Int8* pTrackIndex, Int8 TrackType, tRadioSettings* pSettings);
+    bool QueueUpTracksForStation(Int8 Station, Int8* pTrackIndex, Int8 TrackType, tRadioSettings* pSettings);
     void CheckForTrackConcatenation();
     Int8 ChooseMusicTrackIndex(Int8 Station);
     Int8 ChooseTalkRadioShow();

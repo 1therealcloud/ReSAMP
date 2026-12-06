@@ -34,9 +34,9 @@ typedef struct
 
 class CAEAmbienceTrackManager
 {
-    Bool8 m_bOverrideRadio;
-    Bool8 m_bLastAmbienceOverrodeRadio;
-    Bool8 m_bStartAmbienceAtBeginning;
+    bool m_bOverrideRadio;
+    bool m_bLastAmbienceOverrodeRadio;
+    bool m_bStartAmbienceAtBeginning;
     Int8 m_nAmbienceRadioStation;
     int m_nHardwareClientHandle; // PC stores it as 4 bytes (Initialise)
     int m_nAmbienceStatus;
@@ -64,16 +64,16 @@ public:
         m_nAmbienceRadioStation = -1;
     }
     ~CAEAmbienceTrackManager() {}
-    Bool8 Initialise(int HardwareClientHandle);
+    bool Initialise(int HardwareClientHandle);
     void Service(int TrackPlayTime);
     void Reset();
-    Bool8 DoesAmbienceTrackOverrideRadio()
+    bool DoesAmbienceTrackOverrideRadio()
     {
         return m_bOverrideRadio;
     }
     void StopAmbienceTrack();
-    Bool8 IsAmbienceTrackActive();
-    Bool8 IsAmbienceRadioActive();
+    bool IsAmbienceTrackActive();
+    bool IsAmbienceRadioActive();
     void PlaySpecialMissionAmbienceTrack(int TrackID);
     void StopSpecialMissionAmbienceTrack();
 

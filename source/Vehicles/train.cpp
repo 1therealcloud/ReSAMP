@@ -742,7 +742,7 @@ void CTrain::SetNewTrainPosition(CTrain* pEngine, CVector NewCoors)
     pEngine->FindPositionOnTrackFromCoors();
 }
 
-void CTrain::Teleport(CVector NewCoors, Bool8 bClearOrientation)
+void CTrain::Teleport(CVector NewCoors, bool bClearOrientation)
 {
     CWorld::Remove(this);
 

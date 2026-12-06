@@ -36,8 +36,8 @@ typedef struct
 
 class CAECutsceneTrackManager
 {
-    Bool8 m_bStartCutscenePlayback;
-    Bool8 m_bManuallyPauseTrack;
+    bool m_bStartCutscenePlayback;
+    bool m_bManuallyPauseTrack;
     int m_nHardwareClientHandle;
     int m_nCutsceneStatus;
     tCutsceneSettings m_RequestedSettings;
@@ -49,15 +49,15 @@ public:
         m_nHardwareClientHandle = -1;
     }
     ~CAECutsceneTrackManager() {}
-    Bool8 Initialise(int HardwareClientHandle);
+    bool Initialise(int HardwareClientHandle);
     void Service(int TrackPlayTime);
-    void PreloadCutsceneTrack(Int16 TrackID, Bool8 bWaitForPreload);
+    void PreloadCutsceneTrack(Int16 TrackID, bool bWaitForPreload);
     void PlayPreloadedCutsceneTrack();
     void StopCutsceneTrack();
-    Bool8 IsCutsceneTrackActive();
+    bool IsCutsceneTrackActive();
     Int8 GetCutsceneTrackStatus();
-    void PreloadBeatTrack(Int16 TrackID, Bool8 bWaitForPreload);
-    void PauseTrack(Bool8 On);
+    void PreloadBeatTrack(Int16 TrackID, bool bWaitForPreload);
+    void PauseTrack(bool On);
 
 private:
     void StartTrackPlayback();

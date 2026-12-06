@@ -252,7 +252,7 @@ CPad* CPlayerPed::GetPadFromPlayer()
     return NULL;
 }
 
-Bool8 CPlayerPed::CanPlayerStartMission()
+bool CPlayerPed::CanPlayerStartMission()
 {
     if (CGameLogic::GameState == CGameLogic::GAMESTATE_PLAYING)
     {

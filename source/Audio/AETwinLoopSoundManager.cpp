@@ -154,7 +154,7 @@ void CAETwinLoopSoundEntity::SwapSounds()
     }
 }
 
-Bool8 CAETwinLoopSoundEntity::DoSoundsSwitchThisFrame()
+bool CAETwinLoopSoundEntity::DoSoundsSwitchThisFrame()
 {
     if (CTimer::GetCurrentTimeInPauseMode() > m_SwapTime)
         return true;

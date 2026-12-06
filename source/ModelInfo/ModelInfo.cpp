@@ -206,7 +206,7 @@ CStore<C2dEffect, NUM_2DEFFECTS>& CModelInfo::Get2dEffectStore()
     return ms_2dEffectStore;
 }
 
-Bool8 CModelInfo::IsBoatModel(int32 index)
+bool CModelInfo::IsBoatModel(int32 index)
 {
     CVehicleModelInfo* pVehicleInfo;
     CBaseModelInfo* pBaseInfo = GetModelInfo(index);

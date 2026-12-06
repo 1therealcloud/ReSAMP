@@ -51,28 +51,28 @@ extern "C" bool gAllowScriptedFixedCameraCollision;
 intro_text_line CScriptState::IntroTextLines[NUM_INTRO_TEXT_LINES];
 UInt16 CScriptState::NumberOfIntroTextLinesThisFrame;
 UInt8 CScriptState::UseTextCommands;
-Bool8 CScriptState::bUseMessageFormatting;
+bool CScriptState::bUseMessageFormatting;
 UInt16 CScriptState::MessageCentre;
 UInt16 CScriptState::MessageWidth;
 intro_script_rectangle CScriptState::IntroRectangles[NUM_INTRO_RECTANGLES];
 UInt16 CScriptState::NumberOfIntroRectanglesThisFrame;
 CSprite2d CScriptState::ScriptSprites[NUM_SCRIPT_SPRITES];
-const Bool8 CScriptState::DbgFlag = FALSE;
-Bool8 CScriptState::bPlayerIsOffTheMap;
+const bool CScriptState::DbgFlag = FALSE;
+bool CScriptState::bPlayerIsOffTheMap;
 UInt8 CScriptState::RadarZoomValue;
 bool CScriptState::RadarShowBlipOnAllLevels;
 bool CScriptState::HideAllFrontEndMapBlips;
-Bool8 CScriptState::bDisplayHud;
+bool CScriptState::bDisplayHud;
 float CScriptState::fCameraHeadingWhenPlayerIsAttached;
 float CScriptState::fCameraHeadingStepWhenPlayerIsAttached;
-Bool8 CScriptState::bEnableCraneRaise;
-Bool8 CScriptState::bEnableCraneLower;
-Bool8 CScriptState::bEnableCraneRelease;
+bool CScriptState::bEnableCraneRaise;
+bool CScriptState::bEnableCraneLower;
+bool CScriptState::bEnableCraneRelease;
 EScriptCrossHair CScriptState::bDrawCrossHair;
-Bool8 CScriptState::bAddNextMessageToPreviousBriefs;
-Bool8 CScriptState::bDrawOddJobTitleBeforeFade;
-Bool8 CScriptState::bDrawSubtitlesBeforeFade;
-Bool8 CScriptState::bMiniGameInProgress;
+bool CScriptState::bAddNextMessageToPreviousBriefs;
+bool CScriptState::bDrawOddJobTitleBeforeFade;
+bool CScriptState::bDrawSubtitlesBeforeFade;
+bool CScriptState::bMiniGameInProgress;
 Int32 CScriptState::bStuntBonusEnabled;
 Int16 CScriptState::CardStack[NUM_CARDS_IN_STACK];
 Int16 CScriptState::CardStackPosition;
@@ -220,7 +220,7 @@ void CScriptState::Process()
     }
 }
 
-Bool8 CUpsideDownCarCheck::IsCarUpsideDown(const CVehicle* pVehicleToCheck)
+bool CUpsideDownCarCheck::IsCarUpsideDown(const CVehicle* pVehicleToCheck)
 {
     uint32 nNumWheelsOnGround = 0;
 
@@ -237,7 +237,7 @@ Bool8 CUpsideDownCarCheck::IsCarUpsideDown(const CVehicle* pVehicleToCheck)
     return false;
 }
 
-void CScriptState::DrawScriptSpritesAndRectangles(Bool8 bBeforeFade)
+void CScriptState::DrawScriptSpritesAndRectangles(bool bBeforeFade)
 {
     UInt16 loop;
     float CentreX, CentreY, Width, Height;
@@ -470,7 +470,7 @@ void CScriptState::HighlightImportantArea(u_native AreaID, float X1, float Y1, f
     CShadows::RenderIndicatorShadow(AreaID, SHAD_TYPE_ADDITIVE, NULL, &Temp, MaxX - Temp.x, 0.0f, 0.0f, Temp.y - MaxY, 0);
 }
 
-Bool8 CScriptState::IsPedStopped(CPed* pPedToCheck)
+bool CScriptState::IsPedStopped(CPed* pPedToCheck)
 {
     eMoveState PedMoveState;
 
@@ -739,13 +739,13 @@ int32 CScriptState::AddScriptSearchLight(float NewSourceX, float NewSourceY, flo
     return GetNewUniqueScriptThingIndex(Index, SCRIPT_THING_SEARCHLIGHT);
 }
 
-Bool8 CScriptState::IsPointWithinSearchLight(CVector& Position, Int32 ActualSearchlightIndex)
+bool CScriptState::IsPointWithinSearchLight(CVector& Position, Int32 ActualSearchlightIndex)
 {
     CVector ForwardEllipseUnitVector, SideEllipseUnitVector, vecCentreOfEllipseToPoint;
     float fLengthOfForwardVector, fLengthOfSideVector;
     float ComponentOfVectorAlongForward, ComponentOfVectorAlongSide;
 
-    Bool8 ReturnValue = FALSE;
+    bool ReturnValue = FALSE;
 
     ForwardEllipseUnitVector = ScriptSearchLightArray[ActualSearchlightIndex].vecEllipseForward;
     SideEllipseUnitVector = ScriptSearchLightArray[ActualSearchlightIndex].vecEllipseSide;

@@ -24,8 +24,8 @@ class CVehicle;
 
 class CAudioEngine
 {
-    Bool8 m_bPlayingMissionCompleteTrack;
-    Bool8 m_bStoppingMissionCompleteTrack;
+    bool m_bPlayingMissionCompleteTrack;
+    bool m_bStoppingMissionCompleteTrack;
     Int8 m_nActiveRadioStationBeforeCutscene;
     Int32 m_nAudioStreamClientHandle;
     tBeatInfo m_BeatInfo;
@@ -39,9 +39,9 @@ class CAudioEngine
 public:
     CAudioEngine() {}
     ~CAudioEngine() {}
-    Bool8 Initialise();
+    bool Initialise();
     void Service();
-    Bool8 IsLoadingTuneActive();
+    bool IsLoadingTuneActive();
     void InitialisePostLoading();
     void Reset();
     void Restart();
@@ -56,47 +56,47 @@ public:
     void EnableEffectsLoading();
     void ReportFrontendAudioEvent(tAudioEvent AudioEvent, float fVolumeOffsetdB, float fFrequencyScaling);
     void ReportCollision(CEntity* pEntityA, CEntity* pEntityB, UInt8 SurfaceA, UInt8 SurfaceB, CVector& vPosition, CVector* pvNormal, float fImpulseMagnitude, float fRelVelSqr,
-                         Bool8 bForceOneShot, Bool8 bForceLooping);
+                         bool bForceOneShot, bool bForceLooping);
     void ReportBulletHit(CEntity* pHitEntity, UInt8 HitSurface, CVector& vPosition, float fAngleOfIncidence);
     void ReportObjectDestruction(CEntity* pEntity);
     void ReportGlassCollisionEvent(tAudioEvent AudioEvent, CVector& vPosition);
-    void ReportWaterSplash(CPhysical* pPhysical, float fForcedVolumeOffsetdB, Bool8 bForceSplash);
+    void ReportWaterSplash(CPhysical* pPhysical, float fForcedVolumeOffsetdB, bool bForceSplash);
     void ReportWaterSplash(CVector vPosition, float fForcedVolumeOffsetdB);
     void ReportWeaponEvent(tAudioEvent AudioEvent, eWeaponType WeaponType, CPhysical* pParentPhysical);
     void ReportDoorMovement(CPhysical* pDoor);
     void StartRadio(Int8 Station, Int8 BassSetting);
     void StartRadio(tVehicleAudioSettings* pSettings);
-    void StopRadio(tVehicleAudioSettings* pSettings, Bool8 bForceStop);
+    void StopRadio(tVehicleAudioSettings* pSettings, bool bForceStop);
     void RetuneRadio(Int8 Station);
-    void SetRadioAutoRetuneOnOff(Bool8 On);
-    void SetBassEnhanceOnOff(Bool8 On);
+    void SetRadioAutoRetuneOnOff(bool On);
+    void SetBassEnhanceOnOff(bool On);
     void SetRadioBassSetting(Int8 Setting);
     void InitialiseRadioStationID(Int8 Station);
-    Bool8 IsRadioOn();
-    Bool8 HasRadioRetuneJustStarted();
-    Bool8 IsRadioRetuneInProgress();
+    bool IsRadioOn();
+    bool HasRadioRetuneJustStarted();
+    bool IsRadioRetuneInProgress();
     GxtChar* GetRadioStationName(Int8 Station);
     void GetRadioStationNameKey(Int8 Station, char* KeyName);
     Int32* GetRadioStationListenTimes();
     void DisplayRadioStationName();
     Int8 GetCurrentRadioStationID();
-    Bool8 IsVehicleRadioActive();
+    bool IsVehicleRadioActive();
     void PlayRadioAnnouncement(UInt32 AnnouncementID);
     void PlayPreloadedCutsceneTrack();
-    void StopCutsceneTrack(Bool8 bWaitForFinish);
-    Bool8 IsCutsceneTrackActive();
+    void StopCutsceneTrack(bool bWaitForFinish);
+    bool IsCutsceneTrackActive();
     Int8 GetCutsceneTrackStatus();
     void PreloadBeatTrack(Int16 BeatTrack);
     Int8 GetBeatTrackStatus();
     tBeatInfo* GetBeatInfo();
-    Bool8 IsAmbienceTrackActive();
-    void StopAmbienceTrack(Bool8 bWaitForFinish);
-    Bool8 DoesAmbienceTrackOverrideRadio();
-    Bool8 IsAmbienceRadioActive();
+    bool IsAmbienceTrackActive();
+    void StopAmbienceTrack(bool bWaitForFinish);
+    bool DoesAmbienceTrackOverrideRadio();
+    bool IsAmbienceRadioActive();
     void PreloadMissionAudio(UInt8 Slot, tAudioEvent ScriptSlotAudioEvent);
     UInt8 GetMissionAudioLoadingStatus(UInt8 Slot);
     void PlayLoadedMissionAudio(UInt8 Slot);
-    Bool8 IsMissionAudioSampleFinished(UInt8 Slot);
+    bool IsMissionAudioSampleFinished(UInt8 Slot);
     tAudioEvent GetMissionAudioEvent(UInt8 Slot);
     CVector* GetMissionAudioPosition(UInt8 Slot);
     void ClearMissionAudio(UInt8 Slot);
@@ -107,8 +107,8 @@ public:
     void ReportMissionAudioEvent(UInt16 Event, CPed* pPed);
     void ReportMissionAudioEvent(UInt16 Event, CVehicle* pVehicle);
     void ReportMissionAudioEvent(UInt16 Event, CPhysical* pPhysical, float fVolumeOffsetdB, float fFrequencyScaling);
-    void SayPedless(tAudioEvent AudioEvent, Int16 GlobalSpeechContext, CEntity* pEntityAttachedTo, UInt32 StartTimeDelay, float Probability, Bool8 OverideSilence,
-                    Bool8 bForceAudible, Bool8 bFrontEnd);
+    void SayPedless(tAudioEvent AudioEvent, Int16 GlobalSpeechContext, CEntity* pEntityAttachedTo, UInt32 StartTimeDelay, float Probability, bool OverideSilence,
+                    bool bForceAudible, bool bFrontEnd);
     void PauseAllSounds();
     void ResumeAllSounds();
     void Save();

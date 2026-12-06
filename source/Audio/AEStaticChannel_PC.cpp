@@ -7,7 +7,7 @@
 // from this binary, where Android's is written for OpenAL: the original fills a DirectSound buffer through Lock and
 // Unlock, this one the mixer's buffer (AEAudioMixer.h)
 
-CAEStaticChannel::CAEStaticChannel(UInt16 channelID, Bool8 bHardwareMixing, UInt32 frequency, UInt16 bitsPerSample) : CAEAudioChannel(channelID, frequency, bitsPerSample)
+CAEStaticChannel::CAEStaticChannel(UInt16 channelID, bool bHardwareMixing, UInt32 frequency, UInt16 bitsPerSample) : CAEAudioChannel(channelID, frequency, bitsPerSample)
 {
     m_bHardwareMixing = bHardwareMixing;
     m_bNeedData = false;
@@ -38,7 +38,7 @@ void CAEStaticChannel::Play(Int16 StartOffsetMs, Int8 SoundFlags, float freqFac)
 }
 
 // the buffer is new and stopped, so it's filled without the mixer's lock
-Bool8 CAEStaticChannel::SetAudioData(void* buffer, UInt32 numBytes, UInt16 SoundID, Int16 BankSlotID, Int16 loopStartOffset, UInt16 SampleRate)
+bool CAEStaticChannel::SetAudioData(void* buffer, UInt32 numBytes, UInt16 SoundID, Int16 BankSlotID, Int16 loopStartOffset, UInt16 SampleRate)
 {
     UInt32 bufferBytes;
     void* pAudioPtr;
@@ -123,7 +123,7 @@ Bool8 CAEStaticChannel::SetAudioData(void* buffer, UInt32 numBytes, UInt16 Sound
     return true;
 }
 
-Bool8 CAEStaticChannel::IsSoundPlaying()
+bool CAEStaticChannel::IsSoundPlaying()
 {
     if (!m_pSoundBuffer)
         return false;

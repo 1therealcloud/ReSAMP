@@ -123,7 +123,7 @@ public:
     virtual ~CAutomobile();
     virtual void SetModelIndex(uint32 index);
     virtual void ProcessControl();
-    virtual void Teleport(CVector NewCoors, Bool8 bClearOrientation);
+    virtual void Teleport(CVector NewCoors, bool bClearOrientation);
     virtual void PreRender();
     virtual void Render();
     virtual int32 ProcessEntityCollision(CEntity* pEntity, CColPoint* aColPoints);
@@ -264,7 +264,7 @@ public:
     }
     virtual bool IsOpenTopCar() const;
     virtual void RemoveRefsToVehicle(CEntity* pEntity);
-    virtual void BlowUpCar(CEntity* pCulprit, Bool8 bInACutscene);
+    virtual void BlowUpCar(CEntity* pCulprit, bool bInACutscene);
     virtual void BlowUpCarCutSceneNoExtras(bool bDontShakeCam, bool bDontSpawnStuff, bool bNoExplosion, bool bMakeSound);
     virtual bool SetUpWheelColModel(CColModel* pColModel);
     virtual bool BurstTyre(uint8 nWheelPieceType, bool bApplyForce);
@@ -305,7 +305,7 @@ public:
     void ProcessHarvester();
     void ProcessCarOnFireAndExplode(bool forceExplode);
     void dmgDrawCarCollidingParticles(const CVector& DamagePosition, float fImpulse, eWeaponType weaponType);
-    static Bool8 m_sAllTaxiLights;
+    static bool m_sAllTaxiLights;
     static CVector vecHunterGunPos;
     void SetupModelNodes();
     float GetRearHeightAboveRoad() const
@@ -316,13 +316,13 @@ public:
     void ReduceHornCounter();
     void CustomCarPlate_BeforeRenderingStart(CVehicleModelInfo* pModelInfo);
     void CustomCarPlate_AfterRenderingStop(CVehicleModelInfo* pModelInfo);
-    Bool8 GetAllWheelsOffGround() const;
+    bool GetAllWheelsOffGround() const;
     void DebugCode();
     void StopNitroEffect();
     void ProcessSwingingDoor(int32 index, eDoors DoorID);
     void DoSoftGroundResistance(uint32& nProcContFlags);
-    bool16 RcbanditCheckHitWheels() const;
-    bool16 RcbanditCheck1CarWheels(CPtrList& list) const;
+    bool RcbanditCheckHitWheels() const;
+    bool RcbanditCheck1CarWheels(CPtrList& list) const;
     void ProcessAutoBusDoors();
     void BoostJumpControl();
     void NitrousControl(int8 nGiveBoosts);

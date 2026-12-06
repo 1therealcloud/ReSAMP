@@ -84,7 +84,7 @@ public:
     static void NewChunkLoaded();
     static void DoPCTitleFadeIn();
     // PC's takes one argument: every caller pushes one, and the body has no other
-    static void DoPCScreenChange(Bool bLastOne);
+    static void DoPCScreenChange(bool bLastOne);
     static void Update();
 
 private:

@@ -120,14 +120,14 @@ void CAEAmbienceTrackManager::StopAmbienceTrack()
     m_bStartAmbienceAtBeginning = false;
 }
 
-Bool8 CAEAmbienceTrackManager::IsAmbienceTrackActive()
+bool CAEAmbienceTrackManager::IsAmbienceTrackActive()
 {
     if (m_nAmbienceStatus == AMBIENCE_STOPPED)
         return false;
     return true;
 }
 
-Bool8 CAEAmbienceTrackManager::IsAmbienceRadioActive()
+bool CAEAmbienceTrackManager::IsAmbienceRadioActive()
 {
     if (m_nAmbienceRadioStation < 0)
         return false;
@@ -154,7 +154,7 @@ void CAEAmbienceTrackManager::StopSpecialMissionAmbienceTrack()
 
 void CAEAmbienceTrackManager::UpdateAmbienceTrackAndVolume()
 {
-    Bool8 bFadeOut = false;
+    bool bFadeOut = false;
     Int8 AmbienceRadioStationLastFrame;
     Int16 AudioZoneSound = -1;
     int NewAmbienceTrackID = -1;

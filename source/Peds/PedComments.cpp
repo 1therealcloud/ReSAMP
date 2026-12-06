@@ -3,7 +3,7 @@
 #include "../Vehicles/handlingMgr.h"
 #include "Ped.h"
 
-Bool8 CPed::GetPedTalking()
+bool CPed::GetPedTalking()
 {
     return m_PedSpeechAudioEntity.GetPedTalking();
 }
@@ -28,12 +28,12 @@ void CPed::EnablePedSpeechForScriptSpeech()
     m_PedSpeechAudioEntity.EnablePedSpeechForScriptSpeech();
 }
 
-Bool8 CPed::CanPedHoldConversation()
+bool CPed::CanPedHoldConversation()
 {
     return m_PedSpeechAudioEntity.CanPedHoldConversation();
 }
 
-Int16 CPed::Say(UInt16 Phrase, UInt32 StartTimeDelay, float Probability, Bool8 bOverideSilence, Bool8 bForceAudible, Bool8 bFrontEnd)
+Int16 CPed::Say(UInt16 Phrase, UInt32 StartTimeDelay, float Probability, bool bOverideSilence, bool bForceAudible, bool bFrontEnd)
 {
     if (Phrase != 0)
         return m_PedSpeechAudioEntity.AddSayEvent(AUDIO_EVENT_SPEECH_PED, Phrase, StartTimeDelay, Probability, bOverideSilence, bForceAudible, bFrontEnd);

@@ -171,7 +171,7 @@ float ROLL_ONTO_WHEELS_FORCE = 0.0025f;
 // no reader on PC or Android; the original has an unread dword between the other two, which fits it. Android's
 // bHeliControl, a bool, has no reader either, so whether PC has it in the padding there isn't known.
 static RwTexture* pOldMatTexture;
-Bool8 CAutomobile::m_sAllTaxiLights;
+bool CAutomobile::m_sAllTaxiLights;
 
 CVector PACKER_COL_PIVOT(0.0f, 0.0f, 2.0f);
 // Android's, after PACKER_COL_PIVOT (8d3180): nothing on PC reads it
@@ -1623,7 +1623,7 @@ void CAutomobile::VehicleDamage(float fImpulse, uint16 nPieceType, CEntity* pDam
     }
     else
     {
-        Bool8 bIgnore = false;
+        bool bIgnore = false;
         if (!CanVehicleBeDamaged(pDamageEntity, weaponType, &bIgnore))
             return;
     }
@@ -3827,7 +3827,7 @@ void CAutomobile::ProcessHarvester()
     }
 }
 
-void CAutomobile::Teleport(CVector NewCoors, Bool8 bClearOrientation)
+void CAutomobile::Teleport(CVector NewCoors, bool bClearOrientation)
 {
     CWorld::Remove(this);
 
@@ -4287,7 +4287,7 @@ void CAutomobile::PreRender()
                 m_aWheelColPoints[FRONT_LEFT_WHEEL].SetSurfaceTypeB(SURFACE_TYPE_DEFAULT);
             }
 
-            bool32 bProduceWheelDrops; // unused: declared here in the DWARF (line 7326), with no location
+            bool bProduceWheelDrops; // unused: declared here in the DWARF (line 7326), with no location
 
             if (GetStatus() == STATUS_PHYSICS || GetStatus() == STATUS_PLAYER || GetStatus() == STATUS_PLAYER_PLAYBACKFROMBUFFER || GetStatus() == STATUS_SIMPLE)
             {
@@ -5401,7 +5401,7 @@ void CAutomobile::ProcessControlInputs(uint8 CtrlNum)
     float fSteerAngle;
 }
 
-Bool8 CAutomobile::GetAllWheelsOffGround() const
+bool CAutomobile::GetAllWheelsOffGround() const
 {
     return m_nDriveWheelsOnGround == 0;
 }
@@ -5431,7 +5431,7 @@ void CAutomobile::DebugCode()
     }
 }
 
-void CAutomobile::BlowUpCar(CEntity* pCulprit, Bool8 bInACutscene)
+void CAutomobile::BlowUpCar(CEntity* pCulprit, bool bInACutscene)
 {
     if (!m_nVehicleFlags.bCanBeDamaged)
     {
@@ -5913,7 +5913,7 @@ bool CAutomobile::IsRoomForPedToLeaveCar(uint32 nDoor, CVector* pvecCarJackOffse
     return true;
 }
 
-bool16 CAutomobile::RcbanditCheckHitWheels() const
+bool CAutomobile::RcbanditCheckHitWheels() const
 {
     float MinX, MinY, MaxX, MaxY;
     Int32 nLeft, nTop, nRight, nBottom;
@@ -5947,7 +5947,7 @@ bool16 CAutomobile::RcbanditCheckHitWheels() const
     return false;
 }
 
-bool16 CAutomobile::RcbanditCheck1CarWheels(CPtrList& list) const
+bool CAutomobile::RcbanditCheck1CarWheels(CPtrList& list) const
 {
     CColModel& colModel = CModelInfo::GetColModel(GetModelIndex());
     CPtrNode* pNode = list.GetHeadPtr();

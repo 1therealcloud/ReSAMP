@@ -290,98 +290,98 @@ void CAESound::SetPosition(CVector position)
     }
 }
 
-Bool16 CAESound::GetUncancellable()
+bool CAESound::GetUncancellable()
 {
     if (m_Environment & SOUND_UNCANCELLABLE)
         return TRUE;
     return FALSE;
 }
 
-Bool16 CAESound::GetFrontEnd()
+bool CAESound::GetFrontEnd()
 {
     if (m_Environment & SOUND_FRONT_END)
         return TRUE;
     return FALSE;
 }
 
-Bool16 CAESound::GetRequestUpdates()
+bool CAESound::GetRequestUpdates()
 {
     if (m_Environment & SOUND_REQUEST_UPDATES)
         return TRUE;
     return FALSE;
 }
 
-Bool16 CAESound::GetUnpausable()
+bool CAESound::GetUnpausable()
 {
     if (m_Environment & SOUND_UNPAUSABLE)
         return TRUE;
     return FALSE;
 }
 
-Bool16 CAESound::GetPlayPhysically()
+bool CAESound::GetPlayPhysically()
 {
     if (m_Environment & SOUND_PLAY_PHYSICALLY)
         return TRUE;
     return FALSE;
 }
 
-Bool16 CAESound::GetStartPercentage()
+bool CAESound::GetStartPercentage()
 {
     if (m_Environment & SOUND_START_PERCENTAGE)
         return TRUE;
     return FALSE;
 }
 
-Bool16 CAESound::GetMusicMastered()
+bool CAESound::GetMusicMastered()
 {
     if (m_Environment & SOUND_MUSIC_MASTERED)
         return TRUE;
     return FALSE;
 }
 
-Bool16 CAESound::GetLifespanTiedToPhysicalEntity()
+bool CAESound::GetLifespanTiedToPhysicalEntity()
 {
     if (m_Environment & SOUND_LIFESPAN_TIED_TO_PHYSICAL_ENTITY)
         return TRUE;
     return FALSE;
 }
 
-Bool16 CAESound::GetUnduckable()
+bool CAESound::GetUnduckable()
 {
     if (m_Environment & SOUND_UNDUCKABLE)
         return TRUE;
     return FALSE;
 }
 
-Bool16 CAESound::GetUncompressable()
+bool CAESound::GetUncompressable()
 {
     if (m_Environment & SOUND_UNCOMPRESSABLE)
         return TRUE;
     return FALSE;
 }
 
-Bool16 CAESound::GetRolledOff()
+bool CAESound::GetRolledOff()
 {
     if (m_Environment & SOUND_ROLLED_OFF)
         return TRUE;
     return FALSE;
 }
 
-Bool16 CAESound::GetSmoothDucking()
+bool CAESound::GetSmoothDucking()
 {
     if (m_Environment & SOUND_SMOOTH_DUCKING)
         return TRUE;
     return FALSE;
 }
 
-Bool16 CAESound::GetForcedFront()
+bool CAESound::GetForcedFront()
 {
     if (m_Environment & SOUND_FORCED_FRONT)
         return TRUE;
     return FALSE;
 }
 
-void CAESound::SetIndividualEnvironment(UInt16 environment, Bool16 tf)
+void CAESound::SetIndividualEnvironment(UInt16 environment, bool tf)
 {
     if (tf)
         m_Environment = m_Environment | environment;
@@ -527,7 +527,7 @@ void CAESoundManager::Reset()
     }
 }
 
-void CAESoundManager::PauseManually(Bool8 On)
+void CAESoundManager::PauseManually(bool On)
 {
     m_bManualPause = On;
 }
@@ -539,9 +539,9 @@ void CAESoundManager::Service()
     tSoundReference FirstFreeSlot;
     tSoundReference NextPotentialPhysicalSlot;
     float AlreadyPrioritisedSoundVolume;
-    Bool8 AlreadyPrioritisedPlayPhysically;
+    bool AlreadyPrioritisedPlayPhysically;
     float ContenderSoundVolume = 0.0f;
-    Bool8 ContenderPlayPhysically;
+    bool ContenderPlayPhysically;
     CAESound* pSoundPlaying;
     CAESound* pTempSound;
     Int16 TimeElapsed;
@@ -850,7 +850,7 @@ CAESound* CAESoundManager::RequestNewSound(CAESound* pRequestedSound)
 Int16 CAESoundManager::AreSoundsPlayingInBankSlot(Int16 BankSlotID)
 {
     Int16 i;
-    Bool8 VirtuallyPlaying = FALSE;
+    bool VirtuallyPlaying = FALSE;
 
     for (i = 0; i < MAX_VIRTUAL_SOUNDS; i++)
     {
@@ -874,7 +874,7 @@ Int16 CAESoundManager::AreSoundsPlayingInBankSlot(Int16 BankSlotID)
 Int16 CAESoundManager::AreSoundsOfThisEventPlayingForThisEntity(Int16 nAudioEvent, CAEAudioEntity* pAudioEntity)
 {
     Int16 i;
-    Bool8 VirtuallyPlaying = FALSE;
+    bool VirtuallyPlaying = FALSE;
 
     for (i = 0; i < MAX_VIRTUAL_SOUNDS; i++)
     {
@@ -898,7 +898,7 @@ Int16 CAESoundManager::AreSoundsOfThisEventPlayingForThisEntity(Int16 nAudioEven
 Int16 CAESoundManager::AreSoundsOfThisEventPlayingForThisEntityAndPhysical(Int16 nAudioEvent, CAEAudioEntity* pAudioEntity, CPhysical* pPhysical)
 {
     Int16 i;
-    Bool8 VirtuallyPlaying = FALSE;
+    bool VirtuallyPlaying = FALSE;
 
     for (i = 0; i < MAX_VIRTUAL_SOUNDS; i++)
     {
@@ -953,10 +953,10 @@ void CAESoundManager::CancelSoundsOfThisEventPlayingForThisEntityAndPhysical(Int
     }
 }
 
-void CAESoundManager::CancelSoundsInBankSlot(Int16 BankSlotID, Bool8 Forget)
+void CAESoundManager::CancelSoundsInBankSlot(Int16 BankSlotID, bool Forget)
 {
     Int16 i;
-    Bool8 VirtuallyPlaying = FALSE;
+    bool VirtuallyPlaying = FALSE;
 
     for (i = 0; i < MAX_VIRTUAL_SOUNDS; i++)
     {
@@ -973,7 +973,7 @@ void CAESoundManager::CancelSoundsInBankSlot(Int16 BankSlotID, Bool8 Forget)
     }
 }
 
-void CAESoundManager::CancelSoundsOwnedByAudioEntity(CAEAudioEntity* pAudioEntity, Bool8 Forget)
+void CAESoundManager::CancelSoundsOwnedByAudioEntity(CAEAudioEntity* pAudioEntity, bool Forget)
 {
     Int16 i;
 

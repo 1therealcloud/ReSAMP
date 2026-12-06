@@ -79,7 +79,7 @@ public:
         return false;
     }
     virtual void OpenDoor(CPed* pPed, int32 index, eDoors DoorID, float timeRatio, bool bPlaySoundSample);
-    virtual void BlowUpCar(CEntity* pCulprit, Bool8 bInACutscene);
+    virtual void BlowUpCar(CEntity* pCulprit, bool bInACutscene);
     virtual void Fix();
     virtual void SetupDamageAfterLoad();
 };

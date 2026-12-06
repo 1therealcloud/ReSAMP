@@ -351,7 +351,7 @@ public:
     {
         return false;
     }
-    virtual void Teleport(CVector NewCoors, Bool8 bClearOrientation) {}
+    virtual void Teleport(CVector NewCoors, bool bClearOrientation) {}
     virtual void SpecialEntityPreCollisionStuff(CPhysical* pPhysical, bool bDoingShift, bool& bSkipTestEntirely, bool& bSkipCol, bool& bForceBuildingCol, bool& bForceSoftCol) {}
     virtual uint8 SpecialEntityCalcCollisionSteps(bool& bDoPreCheckAtFullSpeed, bool& bDoPreCheckAtHalfSpeed)
     {

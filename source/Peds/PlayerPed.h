@@ -83,10 +83,10 @@ public:
     void DrawTriangleForMouseRecruitPed() const;
     void ResetSprintEnergy();
     CPad* GetPadFromPlayer();
-    Bool8 CanPlayerStartMission();
+    bool CanPlayerStartMission();
     void MakeChangesForNewWeapon(eWeaponType NewWeaponType);
     void ClearWeaponTarget();
-    void SetPlayerCanBeDamaged(Bool8 DmgeFlag)
+    void SetPlayerCanBeDamaged(bool DmgeFlag)
     {
         m_pPlayerData->bCanBeDamaged = DmgeFlag;
     }

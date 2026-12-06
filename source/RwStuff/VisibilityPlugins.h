@@ -40,11 +40,11 @@ public:
     // libGTASA's DWARF declares this (VisibilityPlugins.h:73); no libGTASA unit defines it
     static void RenderFadingEntities(CLinkList<CVisibilityPlugins::AlphaObjectInfo>&);
     static void RenderOrderedList(CLinkList<CVisibilityPlugins::AlphaObjectInfo>& list);
-    static Bool8 InsertAtomicIntoSortedList(RpAtomic* pAtomic, float dist);
-    static Bool8 InsertAtomicIntoBoatSortedList(RpAtomic* pAtomic, float dist);
-    static Bool8 InsertEntityIntoSortedList(CEntity* pEntity, float dist);
-    static Bool8 InsertEntityIntoUnderwaterList(CEntity* pEntity, float dist);
-    static Bool8 InsertEntityIntoReallyDrawLastList(CEntity* pEntity, float dist);
+    static bool InsertAtomicIntoSortedList(RpAtomic* pAtomic, float dist);
+    static bool InsertAtomicIntoBoatSortedList(RpAtomic* pAtomic, float dist);
+    static bool InsertEntityIntoSortedList(CEntity* pEntity, float dist);
+    static bool InsertEntityIntoUnderwaterList(CEntity* pEntity, float dist);
+    static bool InsertEntityIntoReallyDrawLastList(CEntity* pEntity, float dist);
     // libGTASA's DWARF declares both here (VisibilityPlugins.h:82-83), as Android's header does, with no body in any
     // unit; PC inlines them, and Renderer.cpp emits the copies (5531a0, 5531b0)
     static CLinkList<CVisibilityPlugins::AlphaObjectInfo>& GetAlphaList()

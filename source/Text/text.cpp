@@ -104,7 +104,7 @@ void CKeyArray::Update(char* pDataBuffer)
     }
 }
 
-char* CKeyArray::Search(const Char* pSearchKey, Bool8* bFoundTheText)
+char* CKeyArray::Search(const Char* pSearchKey, bool* bFoundTheText)
 {
     UInt32 hash_key = CKeyGen::GetUppercaseKey(pSearchKey);
     CKeyEntry* pFound = BinarySearch(hash_key, pBuffer, 0, Count - 1);
@@ -327,7 +327,7 @@ void CText::Load(bool bKeepMissionText)
 {
     ChunkHeader Head;
     Char Filename[18];
-    Bool8 bReadKeyChunk, bReadTextChunk;
+    bool bReadKeyChunk, bReadTextChunk;
     UInt16 IgnoreLoop;
     UInt32 NumOfCharactersRead;
     Char CharacterFromFile;
@@ -418,8 +418,8 @@ void CText::LoadMissionText(char* pMissionTextStem)
 {
     ChunkHeader Head;
     UInt16 loop;
-    Bool8 Found;
-    Bool8 bReadKeyChunk, bReadTextChunk;
+    bool Found;
+    bool bReadKeyChunk, bReadTextChunk;
     Char Filename[18];
     UInt16 string_length1, string_length2;
     Int16 MissionTextIndexToLoad;
@@ -564,7 +564,7 @@ void CText::Unload(bool bKeepMissionText)
 char* CText::Get(const char* Ident)
 {
     char* pReturnText;
-    Bool8 Found = false;
+    bool Found = false;
     char ErrorString[GXT_ERROR_STRING_LENGTH];
 
     if (Ident[0] == ' ' || Ident[0] == 0)

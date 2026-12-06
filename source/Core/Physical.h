@@ -274,7 +274,7 @@ public:
     void ApplySpeed();
     void UnsetIsInSafePosition();
     float GetLightingTotal() const;
-    Bool8 CanPhysicalBeDamaged(eWeaponType WeaponUsed, Bool8* pBeingShotAt);
+    bool CanPhysicalBeDamaged(eWeaponType WeaponUsed, bool* pBeingShotAt);
     void ApplyGravity();
     void ApplyFriction();
     void ApplyAirResistance();

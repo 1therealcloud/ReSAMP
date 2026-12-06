@@ -123,7 +123,7 @@ void CAEDoorAudioEntity::UpdateParameters(CAESound* pSound, Int16 PlayTime)
 // it ahead of its definition and wait a pass with UpdateParameters, as the original has them (4dc860, 4dc9f0, 4dca60)
 void CAEDoorAudioEntity::PlayDoorSound(short SoundID, tAudioEvent AudioEvent, CVector& vPosition, float fVolumeOffsetdB, float fFrequencyScaling)
 {
-    Bool8 bFrontend = false;
+    bool bFrontend = false;
     float fEventVolume;
     CVector vSoundPosition;
     CAESound LocalSound;

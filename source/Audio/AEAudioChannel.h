@@ -21,13 +21,13 @@ protected:
     UInt32 m_dwBufSize;          // 0x2c
     UInt32 m_dwStopTime;         // 0x30
     float m_fVol;                // 0x34
-    Bool8 m_bPaused;             // 0x38
+    bool m_bPaused;              // 0x38
     UInt16 m_channelID;          // 0x3a
     UInt32 m_frequency;          // 0x3c
     UInt32 m_originalFrequency;  // 0x40
-    Bool8 m_bLooping;            // 0x44
-    Bool8 m_bShouldStop;         // 0x45
-    Bool8 m_bShouldPlay;         // 0x46
+    bool m_bLooping;             // 0x44
+    bool m_bShouldStop;          // 0x45
+    bool m_bShouldPlay;          // 0x46
     tAEWaveFormat m_WaveFormat;  // 0x47: a packed WAVEFORMATEX in the original
     UInt32 m_dwBufferStatus;     // 0x5c
 
@@ -35,13 +35,13 @@ public:
     CAEAudioChannel(UInt16 channelID, UInt32 frequency, UInt16 bitsPerSample);
     virtual ~CAEAudioChannel();
     virtual void Service() = 0;
-    virtual Bool8 IsSoundPlaying() = 0;
+    virtual bool IsSoundPlaying() = 0;
     virtual long int GetPlayTime() = 0;
     virtual long int GetLength() = 0;
     virtual void Play(Int16, Int8, float) = 0;
     virtual void SynchPlayback() = 0;
     virtual void Stop() = 0;
-    Bool8 IsBufferPlaying();
+    bool IsBufferPlaying();
     void SetVolume(float fVolume);
     float GetVolume();
     void SetPosition(CVector* pPosition);

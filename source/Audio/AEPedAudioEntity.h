@@ -14,7 +14,7 @@ class CPhysical;
 // 0x150): CPed has it at 0x138 and m_PedSpeechAudioEntity at 0x294
 class CAEPedAudioEntity : public CAEAudioEntity
 {
-    Bool8 m_bInitialised;
+    bool m_bInitialised;
     short m_nLastSwimSplashSoundID;
     UInt32 m_nLastSwimWakeTriggerTimeMs;
     float m_fCurrentJetPackThrustVolume;
@@ -22,7 +22,7 @@ class CAEPedAudioEntity : public CAEAudioEntity
     float m_fCurrentJetPackRoarVolume;
     float m_fCurrentJetPackRoarFrequency;
     CPed* m_pParentPed;
-    Bool8 m_bJetPackOn;
+    bool m_bJetPackOn;
     CAESound* m_pJetPackThrustSound;
     CAESound* m_pJetPackGasSound;
     CAESound* m_pJetPackRoarSound;
@@ -54,7 +54,7 @@ public:
     static void StaticInitialise();
     void Initialise(CEntity* pPed);
     void Terminate();
-    Bool8 IsInitialised()
+    bool IsInitialised()
     {
         return m_bInitialised;
     }

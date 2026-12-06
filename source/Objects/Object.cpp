@@ -324,7 +324,7 @@ void CObject::CreateRwObject()
     CEntity::CreateRwObject();
 }
 
-Bool8 CObject::CanBeDeleted()
+bool CObject::CanBeDeleted()
 {
     switch (ObjectCreatedBy)
     {
@@ -1295,7 +1295,7 @@ void CObject::ObjectFireDamage(float Amount, CEntity* pEntityResponsible)
 }
 
 // != 0: returning the bit as it is gives and eax, 1 where the original has and al, 1
-Bool8 CObject::CanBeTargetted()
+bool CObject::CanBeTargetted()
 {
     return m_nObjectFlags.bCanBeTargettedByPlayer != 0;
 }
@@ -1314,7 +1314,7 @@ void CObject::SetRemapTexture(RwTexture* pTexture, int32 txdIndex)
         CTxdStore::AddRef(txdIndex);
 }
 
-void CObject::Teleport(CVector NewCoors, Bool8 bClearOrientation)
+void CObject::Teleport(CVector NewCoors, bool bClearOrientation)
 {
     CWorld::Remove(this);
     SetPosition(NewCoors);

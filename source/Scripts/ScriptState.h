@@ -80,7 +80,7 @@ enum EScriptCrossHair
 class CUpsideDownCarCheck
 {
 public:
-    Bool8 IsCarUpsideDown(const CVehicle* pVehicleToCheck);
+    bool IsCarUpsideDown(const CVehicle* pVehicleToCheck);
 };
 
 struct intro_text_line
@@ -88,19 +88,19 @@ struct intro_text_line
     float ScriptTextXScale;
     float ScriptTextYScale;
     CRGBA ScriptTextColor;
-    Bool8 ScriptTextJustify;
-    Bool8 ScriptTextCentre;
-    Bool8 ScriptTextBackgrnd;
-    Bool8 ScriptTextBackgrndOnlyText;
+    bool ScriptTextJustify;
+    bool ScriptTextCentre;
+    bool ScriptTextBackgrnd;
+    bool ScriptTextBackgrndOnlyText;
     float ScriptTextWrapX;
     float ScriptTextCentreSize;
     CRGBA ScriptTextBackgrndColor;
-    Bool8 ScriptTextProportional;
+    bool ScriptTextProportional;
     CRGBA ScriptTextDropShadowColour;
     Int8 ScriptTextDropShadow;
     Int8 ScriptTextEdge;
-    Bool8 ScriptTextBeforeFade;
-    Bool8 ScriptTextRightJustify;
+    bool ScriptTextBeforeFade;
+    bool ScriptTextRightJustify;
     UInt8 Pad;
     Int32 ScriptTextFontStyle;
     float ScriptTextAtX;
@@ -123,7 +123,7 @@ enum EScriptWindowType
 struct intro_script_rectangle
 {
     EScriptWindowType eWindowType;
-    Bool8 ScriptRectBeforeFade;
+    bool ScriptRectBeforeFade;
     Int16 ScriptSpriteIndex;
     float ScriptRectMinX;
     float ScriptRectMinY;
@@ -149,9 +149,9 @@ enum
 
 struct script_searchlight_struct
 {
-    Bool8 bUsed;
-    Bool8 bClipIfColliding;
-    Bool8 bRenderGroundLight;
+    bool bUsed;
+    bool bClipIfColliding;
+    bool bRenderGroundLight;
     UInt8 SearchLightState;
     UInt16 ReferenceIndex;
     CVector SearchLightSource;
@@ -184,28 +184,28 @@ public:
     static intro_text_line IntroTextLines[NUM_INTRO_TEXT_LINES];
     static UInt16 NumberOfIntroTextLinesThisFrame;
     static UInt8 UseTextCommands;
-    static Bool8 bUseMessageFormatting;
+    static bool bUseMessageFormatting;
     static UInt16 MessageCentre;
     static UInt16 MessageWidth;
     static intro_script_rectangle IntroRectangles[NUM_INTRO_RECTANGLES];
     static UInt16 NumberOfIntroRectanglesThisFrame;
     static CSprite2d ScriptSprites[NUM_SCRIPT_SPRITES];
-    static const Bool8 DbgFlag;
-    static Bool8 bPlayerIsOffTheMap;
+    static const bool DbgFlag;
+    static bool bPlayerIsOffTheMap;
     static UInt8 RadarZoomValue;
     static bool RadarShowBlipOnAllLevels;
     static bool HideAllFrontEndMapBlips;
-    static Bool8 bDisplayHud;
+    static bool bDisplayHud;
     static float fCameraHeadingWhenPlayerIsAttached;
     static float fCameraHeadingStepWhenPlayerIsAttached;
-    static Bool8 bEnableCraneRaise;
-    static Bool8 bEnableCraneLower;
-    static Bool8 bEnableCraneRelease;
+    static bool bEnableCraneRaise;
+    static bool bEnableCraneLower;
+    static bool bEnableCraneRelease;
     static EScriptCrossHair bDrawCrossHair;
-    static Bool8 bAddNextMessageToPreviousBriefs;
-    static Bool8 bDrawOddJobTitleBeforeFade;
-    static Bool8 bDrawSubtitlesBeforeFade;
-    static Bool8 bMiniGameInProgress;
+    static bool bAddNextMessageToPreviousBriefs;
+    static bool bDrawOddJobTitleBeforeFade;
+    static bool bDrawSubtitlesBeforeFade;
+    static bool bMiniGameInProgress;
     // was main.scm's global 709 (0xa4a474), which sa-mp writes to toggle stunt bonuses
     static Int32 bStuntBonusEnabled;
     static Int16 CardStack[NUM_CARDS_IN_STACK];
@@ -220,11 +220,11 @@ public:
         RemoveScriptTextureDictionary();
     }
     static void RemoveScriptTextureDictionary();
-    static void DrawScriptSpritesAndRectangles(Bool8 bBeforeFade);
+    static void DrawScriptSpritesAndRectangles(bool bBeforeFade);
 
     static void ClearSpaceForMissionEntity(const CVector& Coors, CEntity* pEnt);
     static void HighlightImportantArea(u_native AreaID, float X1, float Y1, float X2, float Y2, float CentreZ);
-    static Bool8 IsPedStopped(CPed* pPedToCheck);
+    static bool IsPedStopped(CPed* pPedToCheck);
     static void RemoveThisPed(CPed* pPed);
     static void CleanUpThisVehicle(CVehicle* pVehicle);
     static void CleanUpThisObject(CObject* pObj);
@@ -233,7 +233,7 @@ public:
 
     static int32 AddScriptSearchLight(float NewSourceX, float NewSourceY, float NewSourceZ, CEntity* pSourceEntity, float NewPointAtX, float NewPointAtY, float NewPointAtZ,
                                       float NewRadius, float NewSourceRadius);
-    static Bool8 IsPointWithinSearchLight(CVector& Position, Int32 ActualSearchlightIndex);
+    static bool IsPointWithinSearchLight(CVector& Position, Int32 ActualSearchlightIndex);
     static void ProcessAllSearchLights();
     static void RenderAllSearchLights();
     static UInt16 GetNumberOfSearchLights()

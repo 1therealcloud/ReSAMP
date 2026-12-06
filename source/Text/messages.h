@@ -19,7 +19,7 @@ public:
     Int32 NumberToInsert5;
     Int32 NumberToInsert6;
     char* pShortMessage;
-    Bool8 bAddToPreviousBriefs;
+    bool bAddToPreviousBriefs;
 };
 
 class CPreviousMessage
@@ -79,9 +79,9 @@ public:
     static void Init();
     static UInt16 GetGxtStringLength(char* pGxtString);
     static void GxtStringCopy(char* pDest, char* pSource, UInt16 MaxLength);
-    static Bool8 GxtStringCompare(char* pGxtString1, char* pGxtString2, UInt16 NumOfCharsToCompare);
+    static bool GxtStringCompare(char* pGxtString1, char* pGxtString2, UInt16 NumOfCharsToCompare);
     static void Process();
-    static void Display(Bool8 bBeforeFade);
+    static void Display(bool bBeforeFade);
     static void AddMessage(char* pText, UInt32 Duration, UInt16 Colour, bool bAddToPrevBriefs);
     // phones.cpp's strings are still GxtChar *
     static void AddMessage(GxtChar* pText, UInt32 Duration, UInt16 Colour, bool bAddToPrevBriefs);

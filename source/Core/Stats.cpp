@@ -113,7 +113,7 @@ void CStats::SetStatValue(UInt16 index, float NewValue)
 // does.
 bool CStats::PopulateFavoriteRadioStationList()
 {
-    Bool8 bStillZero = true;
+    bool bStillZero = true;
     Int32* pStationListenTimes = AudioEngine.GetRadioStationListenTimes();
 
     for (int i = 0; i < NUM_RADIO_STATIONS; i++)

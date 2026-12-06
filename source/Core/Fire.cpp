@@ -83,7 +83,7 @@ void CFireManager::Shutdown()
     }
 }
 
-CFire* CFireManager::GetNextFreeFire(Bool8 bCanOverwriteAnExistingFire)
+CFire* CFireManager::GetNextFreeFire(bool bCanOverwriteAnExistingFire)
 {
     int32 i;
 
@@ -144,7 +144,7 @@ CFire* CFireManager::FindNearestFire(const CVector& vSearchPosition, const bool 
 }
 
 CFire* CFireManager::StartFire(CVector vecLocation, float fFireSize, bool bExtinguishEnabled, CEntity* pStartedFireEntity, UInt32 ArgBurnTime, Int8 NumGenerationsAllowed,
-                               Bool8 bReportFire)
+                               bool bReportFire)
 {
     float WaterZ;
 

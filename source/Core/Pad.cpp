@@ -581,7 +581,7 @@ bool CPad::GetLookBehindForCar()
     return bLeft && bRight;
 }
 
-Bool8 CPad::GetLookBehindForPed()
+bool CPad::GetLookBehindForPed()
 {
     if (DisablePlayerControls)
         return false;
@@ -589,7 +589,7 @@ Bool8 CPad::GetLookBehindForPed()
     return NewState.ShockButtonR != 0;
 }
 
-Bool8 CPad::GetHorn()
+bool CPad::GetHorn()
 {
     if (DisablePlayerControls)
         return false;
@@ -627,7 +627,7 @@ bool CPad::HornJustDown()
     return false;
 }
 
-Bool8 CPad::GetHydraulicJump()
+bool CPad::GetHydraulicJump()
 {
     if (DisablePlayerControls)
         return false;
@@ -719,7 +719,7 @@ Int16 CPad::GetBrake()
     return 0;
 }
 
-Bool8 CPad::GetExitVehicle()
+bool CPad::GetExitVehicle()
 {
     if (DisablePlayerControls || bDisablePlayerEnterCar)
         return false;
@@ -982,7 +982,7 @@ bool CPad::CycleWeaponRightJustDown()
     return NewState.RightShoulder2 && !OldState.RightShoulder2;
 }
 
-Bool8 CPad::GetTarget()
+bool CPad::GetTarget()
 {
     if (DisablePlayerControls)
         return false;
@@ -1016,7 +1016,7 @@ bool CPad::TargetJustDown()
     return false;
 }
 
-Bool8 CPad::GetDuck()
+bool CPad::GetDuck()
 {
     if (DisablePlayerControls)
         return false;
@@ -1036,7 +1036,7 @@ bool CPad::DuckJustDown()
     return NewState.ShockButtonL && !OldState.ShockButtonL;
 }
 
-Bool8 CPad::GetJump()
+bool CPad::GetJump()
 {
     if (DisablePlayerControls)
         return false;
@@ -1056,7 +1056,7 @@ bool CPad::JumpJustDown()
     return ButtonSquareJustDown();
 }
 
-Bool8 CPad::GetSprint()
+bool CPad::GetSprint()
 {
     if (DisablePlayerControls)
         return false;
@@ -1166,7 +1166,7 @@ bool CPad::CollectPickupJustDown()
     return false;
 }
 
-Bool8 CPad::GetForceCameraBehindPlayer()
+bool CPad::GetForceCameraBehindPlayer()
 {
     if (DisablePlayerControls)
         return false;
@@ -1184,7 +1184,7 @@ Bool8 CPad::GetForceCameraBehindPlayer()
     return false;
 }
 
-Bool8 CPad::SniperZoomIn()
+bool CPad::SniperZoomIn()
 {
     if (DisablePlayerControls)
         return false;
@@ -1201,7 +1201,7 @@ Bool8 CPad::SniperZoomIn()
     return false;
 }
 
-Bool8 CPad::SniperZoomOut()
+bool CPad::SniperZoomOut()
 {
     if (DisablePlayerControls)
         return false;

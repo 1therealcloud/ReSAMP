@@ -49,7 +49,7 @@ float CWeather::Foggyness;
 float CWeather::Foggyness_SF;
 float CWeather::ExtraSunnyness;
 float CWeather::Rain = 0.0f;
-static bool32 pPrevRain = FALSE;
+static bool pPrevRain = FALSE;
 float CWeather::UnderWaterness = 0.0f;
 float CWeather::WaterDepth = 0.0f;
 float CWeather::InTunnelness = 0.0f;

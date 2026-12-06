@@ -1364,10 +1364,10 @@ public:
 
 class CTaskSimpleSetCharIgnoreWeaponRangeFlag : public CTaskSimple
 {
-    Bool8 m_bIgnoreRange;
+    bool m_bIgnoreRange;
 
 public:
-    CTaskSimpleSetCharIgnoreWeaponRangeFlag(const Bool8 bIgnoreRange) : CTaskSimple(), m_bIgnoreRange(bIgnoreRange) {}
+    CTaskSimpleSetCharIgnoreWeaponRangeFlag(const bool bIgnoreRange) : CTaskSimple(), m_bIgnoreRange(bIgnoreRange) {}
     virtual CTask* Clone() const
     {
         return new CTaskSimpleSetCharIgnoreWeaponRangeFlag(m_bIgnoreRange);

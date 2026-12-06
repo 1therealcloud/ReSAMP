@@ -107,13 +107,13 @@ public:
     virtual bool ProcessAI(uint32& nProcContFlags);
     virtual void ProcessControlCollisionCheck(bool bDoMovement);
     virtual void ProcessControlInputs(uint8 CtrlNum);
-    virtual void Teleport(CVector NewCoors, Bool8 bClearOrientation);
+    virtual void Teleport(CVector NewCoors, bool bClearOrientation);
     virtual void PreRender();
     virtual void Render();
     virtual void GetComponentWorldPosition(int32 component, CVector& posn);
     virtual bool IsComponentPresent(int32 component) const;
     virtual void RemoveRefsToVehicle(CEntity* pEntity);
-    virtual void BlowUpCar(CEntity* pCulprit, Bool8 bInACutscene);
+    virtual void BlowUpCar(CEntity* pCulprit, bool bInACutscene);
     virtual bool SetUpWheelColModel(CColModel* pColModel);
     virtual bool BurstTyre(uint8 nWheelPieceType, bool bApplyForce);
     virtual void DoBurstAndSoftGroundRatios();
@@ -162,7 +162,7 @@ public:
     virtual void VehicleDamage(float fImpulse, uint16 nPieceType, CEntity* pDamageEntity, CVector* pVecDamagePos, CVector* pVecDamageNormal, eWeaponType weaponType);
     virtual int32 ProcessEntityCollision(CEntity* pEntity, CColPoint* aColPoints);
     virtual void SetModelIndex(uint32 index);
-    Bool8 GetAllWheelsOffGround();
+    bool GetAllWheelsOffGround();
     void ReduceHornCounter();
     void PlayHornIfNecessary();
     void ProcessBuoyancy();

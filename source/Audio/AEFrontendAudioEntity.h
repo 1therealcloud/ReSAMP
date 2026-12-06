@@ -10,7 +10,7 @@ class CAESound;
 
 class CAEFrontendAudioEntity : public CAEAudioEntity
 {
-    Bool8 m_bWakeupAmplifierEventTriggered;
+    bool m_bWakeupAmplifierEventTriggered;
     Int8 m_nLoadingTrackIndex;
     Int16 m_nLastRetuneSoundID;
     Int16 m_BulletPassCount;
@@ -30,8 +30,8 @@ public:
     void Initialise();
     void Terminate();
     void Reset();
-    Bool8 IsLoadingTuneActive();
+    bool IsLoadingTuneActive();
     void AddAudioEvent(tAudioEvent AudioEvent, float fVolumeOffsetdB, float fFrequencyScaling);
     virtual void UpdateParameters(CAESound* pSound, Int16 PlayTime);
-    Bool8 IsRadioTuneSoundActive();
+    bool IsRadioTuneSoundActive();
 };

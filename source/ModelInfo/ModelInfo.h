@@ -80,7 +80,7 @@ private:
     static void RemoveModelInfo(int32);
 
 public:
-    static Bool8 IsBoatModel(int32 index);
+    static bool IsBoatModel(int32 index);
     static void ShutDown();
     static CColModel& GetColModel(int32 i)
     {

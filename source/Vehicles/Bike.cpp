@@ -1033,7 +1033,7 @@ void CBike::ProcessControl()
             }
         }
 
-        Bool bPreviouslyInWater = m_nPhysicalFlags.bIsInWater;
+        bool bPreviouslyInWater = m_nPhysicalFlags.bIsInWater;
 
         CPhysical::ProcessControl();
 
@@ -1973,7 +1973,7 @@ void CBike::ProcessControlCollisionCheck(bool bDoMovement)
     SetIsStuck(false);
 }
 
-void CBike::Teleport(CVector NewCoors, Bool8 bClearOrientation)
+void CBike::Teleport(CVector NewCoors, bool bClearOrientation)
 {
     CWorld::Remove(this);
 
@@ -2510,7 +2510,7 @@ void CBike::ProcessControlInputs(uint8 CtrlNum)
     }
 }
 
-Bool8 CBike::GetAllWheelsOffGround()
+bool CBike::GetAllWheelsOffGround()
 {
     return m_nDriveWheelsOnGround == 0;
 }
@@ -2520,7 +2520,7 @@ void CBike::DebugCode()
     CVehicleModelInfo* pModelInfo = (CVehicleModelInfo*)CModelInfo::GetModelInfo(m_nModelIndex);
 }
 
-void CBike::BlowUpCar(CEntity* pCulprit, Bool8 bInACutscene)
+void CBike::BlowUpCar(CEntity* pCulprit, bool bInACutscene)
 {
     if (!m_nVehicleFlags.bCanBeDamaged)
         return;

@@ -237,7 +237,7 @@ Int32 CCarCtrl::FindSequenceElement(Int32 Element)
 //   plain local, not a static) and Android's. Its TempVec (753, the same group) isn't declared: as a CVector it changes
 //   this function's code (1960 bytes from +68; rmt, 2026-11-21).
 
-CVehicle* CCarCtrl::CreateCarForScript(Int32 ModelIndex, CVector vecPosition, Bool8 bAddToMissionCleanup)
+CVehicle* CCarCtrl::CreateCarForScript(Int32 ModelIndex, CVector vecPosition, bool bAddToMissionCleanup)
 {
     CBoat* pNewBoat;
     CVehicle* pNewVehicle;
@@ -340,7 +340,7 @@ CVehicle* CCarCtrl::CreateCarForScript(Int32 ModelIndex, CVector vecPosition, Bo
     }
 }
 
-void CCarCtrl::SetCoordsOfScriptCar(CVehicle* pVehicle, float NewX, float NewY, float NewZ, Bool8 bClearCarOrientation, Bool8 bAddOffset)
+void CCarCtrl::SetCoordsOfScriptCar(CVehicle* pVehicle, float NewX, float NewY, float NewZ, bool bClearCarOrientation, bool bAddOffset)
 {
     if (NewZ <= SCRIPT_FIND_GROUND_Z)
     {

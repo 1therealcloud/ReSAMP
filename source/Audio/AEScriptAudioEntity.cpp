@@ -40,7 +40,7 @@ UInt8 CAEScriptAudioEntity::GetMissionAudioLoadingStatus(UInt8 Slot)
     return LoadingStatus;
 }
 
-Bool8 CAEScriptAudioEntity::IsMissionAudioSampleFinished(UInt8 Slot)
+bool CAEScriptAudioEntity::IsMissionAudioSampleFinished(UInt8 Slot)
 {
     if (Slot >= 4)
         return true;
@@ -117,7 +117,7 @@ void CAEScriptAudioEntity::PreloadMissionAudio(UInt8 Slot, tAudioEvent ScriptSlo
 
 void CAEScriptAudioEntity::PlayLoadedMissionAudio(UInt8 Slot)
 {
-    Bool8 bFrontend = false, bDialogue = false;
+    bool bFrontend = false, bDialogue = false;
     float fEventVolume;
     CVector vPosition;
     CAESound newSound;
@@ -174,7 +174,7 @@ CVector* CAEScriptAudioEntity::GetMissionAudioPosition(UInt8 Slot)
 void CAEScriptAudioEntity::PlayResidentSoundEvent(Int16 BankSlotID, Int16 BankID, Int16 SoundID, UInt16 Event, CVector& vPosition, CPhysical* pPhysical, float fVolumeOffsetdB,
                                                   float fFrequencyScaling, Int16 StartPercentage, float fRolloff)
 {
-    Bool8 bFrontend = false;
+    bool bFrontend = false;
     float fEventVolume;
     CVector vSoundPosition;
 
@@ -212,10 +212,10 @@ void CAEScriptAudioEntity::PlayResidentSoundEvent(Int16 BankSlotID, Int16 BankID
     AESoundManager.RequestNewSound(&ScratchSound);
 }
 
-void CAEScriptAudioEntity::PlayMissionBankSound(UInt16 Event, CVector& vPosition, CPhysical* pPhysical, Int16 SoundID, UInt8 Slot, Bool8 bInhibitOverlap, float fVolumeOffsetdB,
+void CAEScriptAudioEntity::PlayMissionBankSound(UInt16 Event, CVector& vPosition, CPhysical* pPhysical, Int16 SoundID, UInt8 Slot, bool bInhibitOverlap, float fVolumeOffsetdB,
                                                 float fRolloff, float fFrequencyScaling)
 {
-    Bool8 bFrontend = false;
+    bool bFrontend = false;
     float fEventVolume;
     CVector vSoundPosition;
 
