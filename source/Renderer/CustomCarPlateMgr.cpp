@@ -28,6 +28,8 @@ bool CCustomCarPlateMgr::Initialise()
     {
         rw::Texture* texture;
         texture = rw::Texture::read("platecharset", NULL);
+        // deviation: the plates copy the charset's pixels at 4 bytes each, which the gl3 raster may not have
+        TextureMake8888(texture);
         texture->setFilter(rw::Texture::NEAREST);
         texture->setAddressU(rw::Texture::CLAMP);
         texture->setAddressV(rw::Texture::CLAMP);
@@ -369,7 +371,8 @@ rw::Material* CCustomCarPlateMgr::SetupMaterialPlatebackTexture(rw::Material* pM
     return pMaterial;
 }
 
-// picks the region's design itself, makes a 24-bit raster and has no flag 0x1000
+// picks the region's design itself and has no flag 0x1000
+// deviation: a 32-bit raster where the original's was 24-bit (C888 in 32 bits on d3d, 3 bytes a pixel on gl3)
 rw::Texture* CCustomCarPlateMgr::CreatePlateTexture(char* PlateText, uint8 plateDesign)
 {
     if (plateDesign == CARPLATE_DESIGN_DEFAULT)
@@ -377,7 +380,7 @@ rw::Texture* CCustomCarPlateMgr::CreatePlateTexture(char* PlateText, uint8 plate
 
     rw::Raster* plateRaster;
     const uint32 BPP = 32;
-    const uint32 flags = rw::Raster::TEXTURE | rw::Raster::C888;
+    const uint32 flags = rw::Raster::TEXTURE | rw::Raster::C8888;
 
     plateRaster = rw::Raster::create(CARPLATE_NUM_CHARS * CARPLATE_CHAR_WIDTH, CARPLATE_CHAR_HEIGHT, BPP, flags);
     if (!plateRaster)

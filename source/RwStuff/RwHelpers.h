@@ -79,3 +79,24 @@ inline uint32 RWRGBALONG(uint8 r, uint8 g, uint8 b, uint8 a)
 {
     return (uint32)r | ((uint32)g << 8) | ((uint32)b << 16) | ((uint32)a << 24);
 }
+
+// a 32-bit (C8888) copy of a raster, for the game's code that edits pixels at 4 bytes each: the pc txds' rasters
+// can come out of the gl3 conversion compressed, palettized or 24-bit
+inline rw::Raster* RasterCopyAs8888(rw::Raster* pSrc)
+{
+    rw::Image* pImage = pSrc->toImage();
+    pImage->unpalettize();
+    pImage->convertTo32();
+    rw::Raster* pDest = rw::Raster::create(pImage->width, pImage->height, 32, rw::Raster::C8888 | rw::Raster::TEXTURE);
+    pDest->setFromImage(pImage);
+    pImage->destroy();
+    return pDest;
+}
+
+// replaces a texture's raster with its 32-bit copy
+inline void TextureMake8888(rw::Texture* pTexture)
+{
+    rw::Raster* pRaster = pTexture->raster;
+    pTexture->raster = RasterCopyAs8888(pRaster);
+    pRaster->destroy();
+}

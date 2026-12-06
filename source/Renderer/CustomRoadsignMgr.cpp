@@ -22,6 +22,8 @@ bool CCustomRoadsignMgr::Initialise()
     {
         rw::Texture* texture;
         texture = rw::Texture::read("roadsignfont", NULL);
+        // deviation: the plates copy the charset's pixels at 4 bytes each, which the gl3 raster may not have
+        TextureMake8888(texture);
         texture->setFilter(rw::Texture::NEAREST);
         texture->setAddressU(rw::Texture::CLAMP);
         texture->setAddressV(rw::Texture::CLAMP);

@@ -583,12 +583,7 @@ rw::Texture* CClothesBuilder::CopyTexture(rw::Texture* pSrc)
 
     // deviation: always a 32-bit copy through an image: the gl3 rasters can be dxt or palettized, which the callers'
     // 4 bytes a pixel would run past
-    rw::Image* pImage = pSrcRaster->toImage();
-    pImage->unpalettize();
-    pImage->convertTo32();
-    rw::Raster* pDestRaster = rw::Raster::create(pImage->width, pImage->height, 32, rw::Raster::C8888 | rw::Raster::TEXTURE);
-    pDestRaster->setFromImage(pImage);
-    pImage->destroy();
+    rw::Raster* pDestRaster = RasterCopyAs8888(pSrcRaster);
 
     rw::Texture* pDestTexture = rw::Texture::create(pDestRaster);
     pDestTexture->setFilter(rw::Texture::LINEAR);
@@ -597,11 +592,12 @@ rw::Texture* CClothesBuilder::CopyTexture(rw::Texture* pSrc)
 
 void CClothesBuilder::PlaceTextureOnTopOfTexture(rw::Texture* pDest, rw::Texture* pSrc)
 {
-    rw::Raster* pSrcRaster = pSrc->raster;
+    // deviation: the clothes txd's raster read through a 32-bit copy, the gl3 one may not have 4 bytes a pixel
+    rw::Raster* pSrcRaster = RasterCopyAs8888(pSrc->raster);
     rw::Raster* pDestRaster = pDest->raster;
     int32 i;
 
-    uint32* pSrcPixels = (uint32*)pSrcRaster->lock(0, (rw::Raster::LOCKREAD | rw::Raster::LOCKWRITE));
+    uint32* pSrcPixels = (uint32*)pSrcRaster->lock(0, rw::Raster::LOCKREAD);
     uint32* pDestPixels = (uint32*)pDestRaster->lock(0, (rw::Raster::LOCKREAD | rw::Raster::LOCKWRITE));
 
     for (i = 0; i < pSrcRaster->width * pSrcRaster->height; i++)
@@ -613,5 +609,6 @@ void CClothesBuilder::PlaceTextureOnTopOfTexture(rw::Texture* pDest, rw::Texture
     }
 
     pSrcRaster->unlock(0);
+    pSrcRaster->destroy();
     pDestRaster->unlock(0);
 }
