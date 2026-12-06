@@ -527,10 +527,8 @@ RwBool psNativeTextureSupport()
 // renderware gets its win32 handle
 HWND InitInstance(HANDLE instance)
 {
-    char title[256];
-
-    PlatConvert(PlatGetSystemCharset(), "UTF-8", RsGlobal.appName, title, sizeof(title));
-    s_window = SDL_CreateWindow(title, RsGlobal.screenWidth, RsGlobal.screenHeight, SDL_WINDOW_HIDDEN | SDL_WINDOW_RESIZABLE);
+    // sa-mp's window title (subclass.cpp ClientInstallWindowProcedure)
+    s_window = SDL_CreateWindow("GTA:SA:MP", RsGlobal.screenWidth, RsGlobal.screenHeight, SDL_WINDOW_HIDDEN | SDL_WINDOW_RESIZABLE);
     if (!s_window)
         return NULL;
 
@@ -810,8 +808,8 @@ RwBool IsWindowedMode()
 
 bool IsAudioForeground()
 {
-    // windowed keeps playing in the background
-    return ForegroundApp || IsWindowedMode();
+    // deviation: sa-mp's windowed keeps playing in the background
+    return ForegroundApp;
 }
 
 // everything sized by the backbuffer after the camera raster changed size
@@ -1947,7 +1945,7 @@ RwBool isAlreadyRunning()
 
 #if defined(_WIN32)
     // the other copy's window to the front (sdl's window class is registered under AppClassName)
-    HWND window = FindWindowA(AppClassName, RsGlobal.appName);
+    HWND window = FindWindowA(AppClassName, "GTA:SA:MP");
 
     if (window)
     {
@@ -2907,14 +2905,15 @@ static void WindowFocused(bool focused)
 {
     if (!focused)
     {
-        // sa-mp: windowed keeps its sound in the background, and lets go of the mouse
+        // sa-mp: windowed lets go of the mouse
         if (IsWindowedMode())
         {
             ReleaseMouse();
             // the normal arrow over an unfocused window (WM_SETCURSOR's)
             SDL_ShowCursor();
         }
-        else if (!s_soundsPaused)
+        // deviation: sa-mp's windowed keeps its sound in the background, here it pauses as fullscreen's
+        if (!s_soundsPaused)
         {
             AudioEngine.PauseAllSounds();
             s_soundsPaused = TRUE;
