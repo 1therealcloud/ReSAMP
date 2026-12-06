@@ -1263,11 +1263,11 @@ bool CTaskUtilityLineUpPedWithCar::ProcessPed(CPed* pPed, CVehicle* pVehicle, CA
 
         const float fFrac = pAnim->GetCurrentTime() / pAnim->GetTotalTime();
         rw::Quat rwQuatSlerp;
-        rwQuatSlerp = rw::slerp(rwQuatPed, rwQuatCar, fFrac);
+        rwQuatSlerp = QuatSlerp(rwQuatPed, rwQuatCar, fFrac);
 
         CMatrix matNew;
         rw::Matrix rwNewMatrix;
-        rw::Matrix::makeRotation(&rwNewMatrix, rwQuatSlerp);
+        QuatConvertToMatrix(&rwQuatSlerp, &rwNewMatrix);
         matNew.UpdateMatrix(&rwNewMatrix);
         matNew.tx = vecOffset.x;
         matNew.ty = vecOffset.y;
@@ -1293,11 +1293,11 @@ bool CTaskUtilityLineUpPedWithCar::ProcessPed(CPed* pPed, CVehicle* pVehicle, CA
 
         const float fFrac = pAnim->GetCurrentTime() / pAnim->GetTotalTime();
         rw::Quat rwQuatSlerp;
-        rwQuatSlerp = rw::slerp(rwQuatCar, rwQuatPed, fFrac);
+        rwQuatSlerp = QuatSlerp(rwQuatCar, rwQuatPed, fFrac);
 
         CMatrix matNew;
         rw::Matrix rwNewMatrix;
-        rw::Matrix::makeRotation(&rwNewMatrix, rwQuatSlerp);
+        QuatConvertToMatrix(&rwQuatSlerp, &rwNewMatrix);
         matNew.UpdateMatrix(&rwNewMatrix);
         matNew.tx = vecOffset.x;
         matNew.ty = vecOffset.y;

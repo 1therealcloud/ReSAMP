@@ -1718,7 +1718,7 @@ void CPhysical::PositionAttachedEntity()
     if (m_AttachQuat.x != 0.0f || m_AttachQuat.y != 0.0f || m_AttachQuat.z != 0.0f)
     {
         rw::Matrix rwNewMatrix;
-        rw::Matrix::makeRotation(&rwNewMatrix, m_AttachQuat);
+        QuatConvertToMatrix(&m_AttachQuat, &rwNewMatrix);
         newMatrix.UpdateMatrix(&rwNewMatrix);
         newMatrix = sourceMatrix * newMatrix;
 

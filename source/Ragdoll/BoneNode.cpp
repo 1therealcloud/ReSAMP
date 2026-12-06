@@ -207,7 +207,7 @@ void BoneNode_c::CalcWldMat(rw::Matrix* pParentMat)
 {
     rw::Matrix thisMat;
 
-    rw::Matrix::makeRotation(&thisMat, m_keyFrameQuat);
+    QuatConvertToMatrix(&m_keyFrameQuat, &thisMat);
     thisMat.pos = m_keyFrameTrans;
     rw::Matrix::mult(&m_wldMat, &thisMat, pParentMat);
 
@@ -230,7 +230,7 @@ void BoneNode_c::BlendKeyframe(float blend)
         rw::Quat q1 = m_pAnimKeyFrame->q;
         rw::Quat q2 = m_keyFrameQuat;
 
-        m_pAnimKeyFrame->q = rw::slerp(q1, q2, blend);
+        m_pAnimKeyFrame->q = QuatSlerp(q1, q2, blend);
     }
 }
 

@@ -166,7 +166,7 @@ void IKChain_c::MoveBonesToTarget()
             rw::V3d relativeAxis;
             relativeAxis = rw::rotate(rotAxis, invParentQuat);
 
-            pCurrNode->m_keyFrameQuat.rotate(&relativeAxis, angle, rw::COMBINEPOSTCONCAT);
+            QuatRotate(&pCurrNode->m_keyFrameQuat, &relativeAxis, angle, rw::COMBINEPOSTCONCAT);
 
             // libGTASA's DWARF lists it before `this`: a function-local static (L311, its use 312-313 in this block)
             static bool testClampStuff = true;

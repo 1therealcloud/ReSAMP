@@ -358,7 +358,7 @@ static void RotateBone(CPed* pPed, int iBone, int iAxis, float fAngle)
     static const rw::V3d axes[3] = {{1.0f, 0.0f, 0.0f}, {0.0f, 1.0f, 0.0f}, {0.0f, 0.0f, 1.0f}};
     rw::Quat* pQuat = GetBoneQuaternion(pPed, iBone);
     if (pQuat)
-        pQuat->rotate(&axes[iAxis], fAngle, rw::COMBINEPOSTCONCAT);
+        QuatRotate(pQuat, &axes[iAxis], fAngle, rw::COMBINEPOSTCONCAT);
 }
 
 // sa-mp's CPed::ApplyDancePose (cuffed)

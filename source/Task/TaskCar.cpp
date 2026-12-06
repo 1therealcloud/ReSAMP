@@ -3044,14 +3044,14 @@ void CTaskSimpleCarDrive::ProcessHeadBopping(CPed* pPed, bool active, float dist
         if (m_headBopType >= 1)
         {
             if (m_currBopSide == 0)
-                iFrame->q.rotate(&xAxis, angleHead, rw::COMBINEPRECONCAT);
+                QuatRotate(&iFrame->q,&xAxis, angleHead, rw::COMBINEPRECONCAT);
             else
-                iFrame->q.rotate(&xAxis, -angleHead, rw::COMBINEPRECONCAT);
+                QuatRotate(&iFrame->q,&xAxis, -angleHead, rw::COMBINEPRECONCAT);
         }
         if (m_headBopType == 2)
-            iFrame->q.rotate(&zAxis, angleHead, rw::COMBINEPRECONCAT);
+            QuatRotate(&iFrame->q,&zAxis, angleHead, rw::COMBINEPRECONCAT);
         else
-            iFrame->q.rotate(&zAxis, -angleHead, rw::COMBINEPRECONCAT);
+            QuatRotate(&iFrame->q,&zAxis, -angleHead, rw::COMBINEPRECONCAT);
         pPed->m_nPedFlags.bUpdateMatricesRequired = true;
     }
 }
@@ -3153,7 +3153,7 @@ void CTaskSimpleCarDrive::ProcessArmBopping(CPed* pPed, bool active, float distS
                 // the hands
                 AnimBlendFrameData* pFrameData = tapAnimId == ANIM_DRIVE_RELAXED_TAP_L ? pPed->m_aPedFrames[PED_HANDL] : pPed->m_aPedFrames[PED_HANDR];
                 RpHAnimBlendInterpFrame* iFrame = pFrameData->pStdKeyFrame;
-                iFrame->q.rotate(&zAxis, -angleWrist, rw::COMBINEPRECONCAT);
+                QuatRotate(&iFrame->q,&zAxis, -angleWrist, rw::COMBINEPRECONCAT);
                 pPed->m_nPedFlags.bUpdateMatricesRequired = true;
             }
             if (CTimer::GetTimeInMilliseconds() - m_armBopStartTime > CAR_DRIVE_BOP_MIN_TIME)

@@ -3077,11 +3077,11 @@ void CTaskSimpleJetPack::ApplyRollAndPitch(CPed* pPed)
     if (!pPed->GetIsStanding() && !pPed->GetWasStanding())
     {
         RpHAnimBlendInterpFrame* iFrame = pPed->m_aPedFrames[PED_UPPERLEGL]->pStdKeyFrame;
-        iFrame->q.rotate(&CPedIK::ZaxisIK, RADTODEG(m_fLegSwingFwd), rw::COMBINEPOSTCONCAT);
-        iFrame->q.rotate(&CPedIK::YaxisIK, RADTODEG(m_fLegSwingSide), rw::COMBINEPOSTCONCAT);
+        QuatRotate(&iFrame->q,&CPedIK::ZaxisIK, RADTODEG(m_fLegSwingFwd), rw::COMBINEPOSTCONCAT);
+        QuatRotate(&iFrame->q,&CPedIK::YaxisIK, RADTODEG(m_fLegSwingSide), rw::COMBINEPOSTCONCAT);
         iFrame = pPed->m_aPedFrames[PED_UPPERLEGR]->pStdKeyFrame;
-        iFrame->q.rotate(&CPedIK::ZaxisIK, RADTODEG(m_fLegSwingFwd), rw::COMBINEPOSTCONCAT);
-        iFrame->q.rotate(&CPedIK::YaxisIK, RADTODEG(m_fLegSwingSide), rw::COMBINEPOSTCONCAT);
+        QuatRotate(&iFrame->q,&CPedIK::ZaxisIK, RADTODEG(m_fLegSwingFwd), rw::COMBINEPOSTCONCAT);
+        QuatRotate(&iFrame->q,&CPedIK::YaxisIK, RADTODEG(m_fLegSwingSide), rw::COMBINEPOSTCONCAT);
 
         pPed->m_nPedFlags.bUpdateMatricesRequired = true;
     }

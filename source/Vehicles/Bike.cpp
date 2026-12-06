@@ -3229,8 +3229,8 @@ void CBike::ProcessRiderAnims(CPed* pPed, CVehicle* pVehicle, CRideAnimData* pRi
     if (fForwardSpeed > 0.3f)
     {
         RpHAnimBlendInterpFrame* iFrame = pPed->m_aPedFrames[PED_HEAD]->pStdKeyFrame;
-        iFrame->q.rotate(&CPedIK::XaxisIK, CGeneral::GetRandomNumberInRange(-PED_BIKE_HEAD_WOBBLE * fForwardSpeed, PED_BIKE_HEAD_WOBBLE * fForwardSpeed), rw::COMBINEPOSTCONCAT);
-        iFrame->q.rotate(&CPedIK::YaxisIK, CGeneral::GetRandomNumberInRange(-PED_BIKE_HEAD_WOBBLE * fForwardSpeed, PED_BIKE_HEAD_WOBBLE * fForwardSpeed), rw::COMBINEPOSTCONCAT);
+        QuatRotate(&iFrame->q,&CPedIK::XaxisIK, CGeneral::GetRandomNumberInRange(-PED_BIKE_HEAD_WOBBLE * fForwardSpeed, PED_BIKE_HEAD_WOBBLE * fForwardSpeed), rw::COMBINEPOSTCONCAT);
+        QuatRotate(&iFrame->q,&CPedIK::YaxisIK, CGeneral::GetRandomNumberInRange(-PED_BIKE_HEAD_WOBBLE * fForwardSpeed, PED_BIKE_HEAD_WOBBLE * fForwardSpeed), rw::COMBINEPOSTCONCAT);
         pPed->m_nPedFlags.bUpdateMatricesRequired = true;
     }
 }
