@@ -113,7 +113,7 @@ void CPed::EnterVehicle(CVehicle* pVehicle, bool bPassenger)
         SetArmedWeapon(WEAPONTYPE_UNARMED);
     CTask* pTask;
     if (bPassenger)
-        pTask = new CTaskComplexEnterCarAsPassengerTimed(pVehicle, 3000, -1, false);
+        pTask = new CTaskComplexEnterCarAsPassengerTimed(pVehicle, 0, 3000, false); // the opcode's seat -1 is the task's 0, any seat
     else
         pTask = new CTaskComplexEnterCarAsDriverTimed(pVehicle, 3000);
     GetPedIntelligence()->AddTaskPrimary(pTask, false);
