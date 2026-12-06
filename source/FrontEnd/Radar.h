@@ -21,9 +21,9 @@
 // as a distance up from the screen's bottom, and its size. Real names unknown: Android's radar is the touch widget's
 #define RADAR_LEFT 40.0f             // real name unknown
 #define RADAR_TOP_FROM_BOTTOM 104.0f // real name unknown
-// deviation: as wide as it is high, round under the uniform hud scale, where the original was 94 wide
-#define RADAR_WIDTH 76.0f  // real name unknown
-#define RADAR_HEIGHT 76.0f // real name unknown
+// deviation: round, as many pixels wide as high under HUD_SCALE_X, where the original was 94 wide
+#define RADAR_HEIGHT 76.0f                              // real name unknown
+#define RADAR_WIDTH (RADAR_HEIGHT / SCREEN_UNIT_ASPECT) // real name unknown
 
 // CRadar::m_radarRange, in world units: on foot, zooming out with the vehicle's speed (or a plane's height / 200) from
 // RADAR_ZOOM_OUT_START to RADAR_ZOOM_OUT_END, and the frontend map's. Real names unknown: Android has the literals

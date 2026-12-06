@@ -836,10 +836,10 @@ void CGarages::PrintMessages()
     {
         char* pString;
 
-        CFont::SetScale(ScreenSize(GARAGE_MESSAGE_SCALE_X), ScreenSize(GARAGE_MESSAGE_SCALE_Y));
+        CFont::SetScale(ScreenSizeX(GARAGE_MESSAGE_SCALE_X), ScreenSizeY(GARAGE_MESSAGE_SCALE_Y));
         CFont::SetProportional(true);
         CFont::SetBackground(false, false);
-        CFont::SetCentreSize(ScreenSize(DEFAULT_SCREEN_WIDTH - GARAGE_MESSAGE_SIDE_MARGIN));
+        CFont::SetCentreSize(ScreenSizeX(DEFAULT_SCREEN_WIDTH - GARAGE_MESSAGE_SIDE_MARGIN));
         CFont::SetOrientation(FO_CENTRE);
         CFont::SetFontStyle(FO_FONT_STYLE_SPACEAGE);
         CFont::SetColor(HudColour.GetRGBA(HUD_COLOUR_LIGHTBLUE));

@@ -397,7 +397,7 @@ void CHud::DrawRadar()
                 float fSin = CMaths::Sin(angle + i * HALFPI);
                 float fCos = CMaths::Cos(angle + i * HALFPI);
 
-                verts[i].x = (0.0f * fCos + fSin) * (HUD_SCALE_X(RADAR_WIDTH) - HUD_SCALE_X(18.0f)) + HUD_SCALE_X(RADAR_LEFT) + HUD_SCALE_X(RADAR_WIDTH) * 0.5f;
+                verts[i].x = (0.0f * fCos + fSin) * (HUD_SCALE_X(RADAR_WIDTH) - HUD_SCALE_SQUARE(18.0f)) + HUD_SCALE_X(RADAR_LEFT) + HUD_SCALE_X(RADAR_WIDTH) * 0.5f;
                 verts[i].y = (fCos - 0.0f * fSin) * (HUD_SCALE_Y(RADAR_HEIGHT) - HUD_SCALE_Y(18.0f)) + HUD_SCALE_Y(RADAR_HEIGHT) * 0.5f +
                              (RsGlobal.screenHeight - HUD_SCALE_Y(RADAR_TOP_FROM_BOTTOM));
             }
@@ -432,19 +432,19 @@ void CHud::DrawRadar()
                                 CRGBA(200, 200, 200, 200));
         }
 
-        Sprites[HUD_RADAR_DISC].Draw(CRect((HUD_SCALE_X(RADAR_LEFT) - HUD_SCALE_X(4.0f)), RsGlobal.screenHeight - HUD_SCALE_Y(RADAR_TOP_FROM_BOTTOM) - HUD_SCALE_Y(4.0f),
+        Sprites[HUD_RADAR_DISC].Draw(CRect((HUD_SCALE_X(RADAR_LEFT) - HUD_SCALE_SQUARE(4.0f)), RsGlobal.screenHeight - HUD_SCALE_Y(RADAR_TOP_FROM_BOTTOM) - HUD_SCALE_Y(4.0f),
                                            HUD_SCALE_X(RADAR_LEFT) + (HUD_SCALE_X(RADAR_WIDTH) * 0.5f),
                                            RsGlobal.screenHeight - HUD_SCALE_Y(RADAR_TOP_FROM_BOTTOM) + (HUD_SCALE_Y(RADAR_HEIGHT) * 0.5f)),
                                      CRGBA(0, 0, 0, 255));
         Sprites[HUD_RADAR_DISC].Draw(
-            CRect(HUD_SCALE_X(RADAR_LEFT) + HUD_SCALE_X(RADAR_WIDTH) + HUD_SCALE_X(4.0f), RsGlobal.screenHeight - HUD_SCALE_Y(RADAR_TOP_FROM_BOTTOM) - HUD_SCALE_Y(4.0f),
+            CRect(HUD_SCALE_X(RADAR_LEFT) + HUD_SCALE_X(RADAR_WIDTH) + HUD_SCALE_SQUARE(4.0f), RsGlobal.screenHeight - HUD_SCALE_Y(RADAR_TOP_FROM_BOTTOM) - HUD_SCALE_Y(4.0f),
                   HUD_SCALE_X(RADAR_LEFT) + (HUD_SCALE_X(RADAR_WIDTH) * 0.5f), RsGlobal.screenHeight - HUD_SCALE_Y(RADAR_TOP_FROM_BOTTOM) + (HUD_SCALE_Y(RADAR_HEIGHT) * 0.5f)),
             CRGBA(0, 0, 0, 255));
         Sprites[HUD_RADAR_DISC].Draw(
-            CRect((HUD_SCALE_X(RADAR_LEFT) - HUD_SCALE_X(4.0f)), RsGlobal.screenHeight - HUD_SCALE_Y(RADAR_TOP_FROM_BOTTOM) + HUD_SCALE_Y(RADAR_HEIGHT) + HUD_SCALE_Y(4.0f),
+            CRect((HUD_SCALE_X(RADAR_LEFT) - HUD_SCALE_SQUARE(4.0f)), RsGlobal.screenHeight - HUD_SCALE_Y(RADAR_TOP_FROM_BOTTOM) + HUD_SCALE_Y(RADAR_HEIGHT) + HUD_SCALE_Y(4.0f),
                   HUD_SCALE_X(RADAR_LEFT) + (HUD_SCALE_X(RADAR_WIDTH) * 0.5f), RsGlobal.screenHeight - HUD_SCALE_Y(RADAR_TOP_FROM_BOTTOM) + (HUD_SCALE_Y(RADAR_HEIGHT) * 0.5f)),
             CRGBA(0, 0, 0, 255));
-        Sprites[HUD_RADAR_DISC].Draw(CRect(HUD_SCALE_X(RADAR_LEFT) + HUD_SCALE_X(RADAR_WIDTH) + HUD_SCALE_X(4.0f),
+        Sprites[HUD_RADAR_DISC].Draw(CRect(HUD_SCALE_X(RADAR_LEFT) + HUD_SCALE_X(RADAR_WIDTH) + HUD_SCALE_SQUARE(4.0f),
                                            RsGlobal.screenHeight - HUD_SCALE_Y(RADAR_TOP_FROM_BOTTOM) + HUD_SCALE_Y(RADAR_HEIGHT) + HUD_SCALE_Y(4.0f),
                                            HUD_SCALE_X(RADAR_LEFT) + HUD_SCALE_X(RADAR_WIDTH) * 0.5f,
                                            RsGlobal.screenHeight - HUD_SCALE_Y(RADAR_TOP_FROM_BOTTOM) + HUD_SCALE_Y(RADAR_HEIGHT) * 0.5f),
@@ -1466,11 +1466,11 @@ void CHud::DrawCrossHairs()
             if (fScopeSizeMult == 0.2f)
                 CSprite2d::DrawRect(CRect(f3rdPersonAimX - 1.0f, f3rdPersonAimY - 1.0f, f3rdPersonAimX + 1.0f, f3rdPersonAimY + 1.0f), CRGBA(255, 255, 255, 255));
 
-            float ch_size_x = (HUD_SCALE_X(64.0f))*fScopeSizeMult;
+            float ch_size_x = (HUD_SCALE_SQUARE(64.0f))*fScopeSizeMult;
             float ch_size_y = (HUD_SCALE_Y(64.0f))*fScopeSizeMult;
 
             // the crosshair sprite is one quarter, drawn four times mirrored around the aim point
-            float ch_pos_x = f3rdPersonAimX + ch_size_x * 0.5f - (HUD_SCALE_X(64.0f))*fScopeSizeMult;
+            float ch_pos_x = f3rdPersonAimX + ch_size_x * 0.5f - (HUD_SCALE_SQUARE(64.0f))*fScopeSizeMult;
             float ch_pos_y = f3rdPersonAimY + ch_size_y * 0.5f - (HUD_SCALE_Y(64.0f))*fScopeSizeMult;
 
             Sprites[HUD_STANDARD_CROSSHAIR].Draw(CRect(ch_pos_x, ch_pos_y, ch_pos_x + ch_size_x * 0.5f, ch_pos_y + ch_size_y * 0.5f), CRGBA(255, 255, 255, 255));
@@ -1483,10 +1483,10 @@ void CHud::DrawCrossHairs()
                  (TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_M16_1STPERSON || TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_M16_1STPERSON_RUNABOUT ||
                   TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_1STPERSON_RUNABOUT || TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_HELICANNON_1STPERSON))
         {
-            float ch_size_x = HUD_SCALE_X(64.0f);
+            float ch_size_x = HUD_SCALE_SQUARE(64.0f);
             float ch_size_y = HUD_SCALE_Y(64.0f);
 
-            float ch_pos_x = (RsGlobal.screenWidth / 2 - (HUD_SCALE_X(64.0f) * 0.5f));
+            float ch_pos_x = (RsGlobal.screenWidth / 2 - (HUD_SCALE_SQUARE(64.0f) * 0.5f));
             float ch_pos_y = (RsGlobal.screenHeight / 2 - (HUD_SCALE_Y(64.0f) * 0.5f));
 
             Sprites[HUD_STANDARD_CROSSHAIR].Draw(CRect(ch_pos_x, ch_pos_y, ch_pos_x + ch_size_x * 0.5f, ch_pos_y + ch_size_y * 0.5f), CRGBA(255, 255, 255, 255));
@@ -1513,7 +1513,7 @@ void CHud::DrawCrossHairs()
                 }
                 else
                 {
-                    fSizex = HUD_SCALE_X(210.0f);
+                    fSizex = HUD_SCALE_SQUARE(210.0f);
                     fSizey = HUD_SCALE_Y(210.0f);
                     fOffsetx = fOffsety = 0.0f;
                 }
@@ -1533,9 +1533,9 @@ void CHud::DrawCrossHairs()
                      TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_ROCKETLAUNCHER_RUNABOUT || TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_ROCKETLAUNCHER_HS ||
                      TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_ROCKETLAUNCHER_RUNABOUT_HS)
             {
-                fSizex = HUD_SCALE_X(24.0f);
+                fSizex = HUD_SCALE_SQUARE(24.0f);
                 fSizey = HUD_SCALE_Y(24.0f);
-                fOffsetx = HUD_SCALE_X(20.0f);
+                fOffsetx = HUD_SCALE_SQUARE(20.0f);
                 fOffsety = HUD_SCALE_Y(20.0f);
                 pTexture = Sprites[HUD_ROCKET_CROSSHAIR].mpTexture;
             }

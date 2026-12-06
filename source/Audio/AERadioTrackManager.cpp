@@ -683,7 +683,7 @@ void CAERadioTrackManager::DisplayRadioStationName()
                 CFont::SetFontStyle(FO_FONT_STYLE_SPACEAGE);
                 CFont::SetJustify(false);
                 CFont::SetBackground(false, false);
-                CFont::SetScale(ScreenSize(0.6f), ScreenSize(0.9f));
+                CFont::SetScale(ScreenSizeX(0.6f), ScreenSizeY(0.9f));
                 CFont::SetProportional(true);
                 CFont::SetOrientation(FO_CENTRE);
                 CFont::SetRightJustifyWrap(0.0f);

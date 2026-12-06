@@ -166,8 +166,8 @@ void CSprite2d::Draw2DPolygon(float x1, float y1, float x2, float y2, float x3, 
 // slots and copies the bar's end into CMaths::Min's argument each time, as the original does
 #define BAR_END (x + (value * 0.01f) * w)
 // only the hud's bars draw bar charts: their border keeps the hud's aspect
-#define BORDER_HEIGHT ScreenSize(2.0f)
-#define BORDER_WIDTH ScreenSize(2.0f)
+#define BORDER_HEIGHT ScreenSizeY(2.0f)
+#define BORDER_WIDTH ScreenSizeX(2.0f)
 
 void CSprite2d::DrawBarChart(float x, float y, uint16 w, uint8 h, float value, int8 increase, bool legend, bool border, CRGBA c, CRGBA c2)
 {
