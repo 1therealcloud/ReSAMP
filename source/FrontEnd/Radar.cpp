@@ -1992,7 +1992,7 @@ void CRadar::DrawEntityBlip(int32 BlipIndex, bool bDrawSpriteBlip)
                     {
                         if (radarPt.Magnitude() <= 0.9f && !FrontEndMenuManager.DisplayingMap)
                         {
-                            float new_rad = HUD_SCALE_X(94.0f) / m_radarRange * pSearchLight->Radius * 0.6f;
+                            float new_rad = HUD_SCALE_X(RADAR_WIDTH) / m_radarRange * pSearchLight->Radius * 0.6f;
                             CSprite2d::DrawCircleAtNearClip(CVector2D(screenPt.x, screenPt.y), new_rad, CRGBA(0, 0, 0, 150), 15);
                             CSprite2d::DrawCircleAtNearClip(CVector2D(screenPt.x, screenPt.y), new_rad - HUD_SCALE_X(1.0f), CRGBA(220, 220, 220, 200), 15);
                         }

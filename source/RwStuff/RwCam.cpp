@@ -1,6 +1,8 @@
 #ifndef PLATFORM_LINUX // nothing here reads it; the Linux port has no DirectX SDK (docs/linux-port.md)
 #include "d3d9.h"
 #endif
+#include "../FrontEnd/Frontend.h"
+#include "../Renderer/Draw.h"
 #include "../skeleton/skeleton.h"
 
 #include <rwcore.h>
@@ -48,7 +50,8 @@ void CameraSize(RwCamera* camera, RwRect* rect, RwReal viewWindow, RwReal aspect
             raster->height = zRaster->height = rect->h;
         }
 
-        if (videoMode.flags & rwVIDEOMODEEXCLUSIVE)
+        // deviation: a fixed widescreen setting applies in a window too, where the original took the window's shape
+        if ((videoMode.flags & rwVIDEOMODEEXCLUSIVE) || FrontEndMenuManager.m_PrefsUseWideScreen != ASPECT_RATIO_DEFAULT)
         {
             vw.x = viewWindow;
             vw.y = viewWindow / aspectRatio;
