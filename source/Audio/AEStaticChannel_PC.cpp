@@ -4,10 +4,10 @@
 
 #include <string.h>
 
-// from this binary, where Android's is written for OpenAL: the buffer's filled through Lock and Unlock
+// from this binary, where Android's is written for OpenAL: the original fills a DirectSound buffer through Lock and
+// Unlock, this one the mixer's buffer (AEAudioMixer.h)
 
-CAEStaticChannel::CAEStaticChannel(IDirectSound* pDirectSound, UInt16 channelID, Bool8 bHardwareMixing, UInt32 frequency, UInt16 bitsPerSample) :
-    CAEAudioChannel(pDirectSound, channelID, frequency, bitsPerSample)
+CAEStaticChannel::CAEStaticChannel(UInt16 channelID, Bool8 bHardwareMixing, UInt32 frequency, UInt16 bitsPerSample) : CAEAudioChannel(channelID, frequency, bitsPerSample)
 {
     m_bHardwareMixing = bHardwareMixing;
     m_bNeedData = false;
@@ -16,16 +16,7 @@ CAEStaticChannel::CAEStaticChannel(IDirectSound* pDirectSound, UInt16 channelID,
 
 CAEStaticChannel::~CAEStaticChannel()
 {
-    if (m_pDirectSoundBuffer)
-        g_numSoundChannelsUsed--;
-
-    if (m_pDirectSoundBuffer)
-        m_pDirectSoundBuffer->Release();
-    m_pDirectSoundBuffer = NULL;
-
-    if (m_pDirectSound3DBuffer)
-        m_pDirectSound3DBuffer->Release();
-    m_pDirectSound3DBuffer = NULL;
+    ReleaseBuffer();
 }
 
 // Android's statement order, with the bool written as an if/else
@@ -33,7 +24,7 @@ void CAEStaticChannel::Play(Int16 StartOffsetMs, Int8 SoundFlags, float freqFac)
 {
     if ((!m_bLooping || !m_dwLoopStart) && StartOffsetMs)
     {
-        m_pDirectSoundBuffer->SetCurrentPosition(ConvertFromMsToBytes(StartOffsetMs));
+        m_pSoundBuffer->SetCurrentPosition(ConvertFromMsToBytes(StartOffsetMs));
         m_bNeedFade = true;
     }
     else
@@ -46,26 +37,17 @@ void CAEStaticChannel::Play(Int16 StartOffsetMs, Int8 SoundFlags, float freqFac)
     m_bShouldPlay = true;
 }
 
+// the buffer is new and stopped, so it's filled without the mixer's lock
 Bool8 CAEStaticChannel::SetAudioData(void* buffer, UInt32 numBytes, UInt16 SoundID, Int16 BankSlotID, Int16 loopStartOffset, UInt16 SampleRate)
 {
-    DSBUFFERDESC desc;
+    UInt32 bufferBytes;
     void* pAudioPtr;
-    DWORD dwAudioBytes;
     UInt32 offset = 0, minSize;
 
     if (!numBytes || !SampleRate)
         return false;
 
-    if (m_pDirectSoundBuffer)
-        g_numSoundChannelsUsed--;
-
-    if (m_pDirectSoundBuffer)
-        m_pDirectSoundBuffer->Release();
-    m_pDirectSoundBuffer = NULL;
-
-    if (m_pDirectSound3DBuffer)
-        m_pDirectSound3DBuffer->Release();
-    m_pDirectSound3DBuffer = NULL;
+    ReleaseBuffer();
 
     m_dwLoopStart = 0;
     m_dwLoopEnd = 0;
@@ -92,45 +74,29 @@ Bool8 CAEStaticChannel::SetAudioData(void* buffer, UInt32 numBytes, UInt16 Sound
         m_dwLoopLength = m_dwLoopEnd - m_dwLoopStart;
         minSize = m_dwLoopEnd < 24000 ? 24000 : m_dwLoopEnd;
         m_dwLoopSlots = minSize / m_dwLoopLength + 1;
-        m_dwTotalBufferBytes = desc.dwBufferBytes = m_dwLoopSlots * m_dwLoopLength;
+        m_dwTotalBufferBytes = bufferBytes = m_dwLoopSlots * m_dwLoopLength;
     }
     else
-        m_dwTotalBufferBytes = desc.dwBufferBytes = numBytes;
+        m_dwTotalBufferBytes = bufferBytes = numBytes;
 
-    desc.dwFlags = m_bHardwareMixing ? DSBCAPS_LOCHARDWARE | DSBCAPS_CTRL3D | DSBCAPS_CTRLFREQUENCY | DSBCAPS_CTRLVOLUME | DSBCAPS_GLOBALFOCUS
-                                     : DSBCAPS_LOCSOFTWARE | DSBCAPS_CTRL3D | DSBCAPS_CTRLFREQUENCY | DSBCAPS_CTRLVOLUME | DSBCAPS_GLOBALFOCUS;
-    desc.guid3DAlgorithm = DS3DALG_DEFAULT;
-    desc.dwReserved = 0;
-    desc.dwSize = sizeof(DSBUFFERDESC);
-    desc.lpwfxFormat = &m_WaveFormat;
     m_WaveFormat.nAvgBytesPerSec = SampleRate * 2;
     m_WaveFormat.nSamplesPerSec = SampleRate;
     m_originalFrequency = SampleRate;
     m_frequency = SampleRate;
-    m_WaveFormat.cbSize = 0;
     m_WaveFormat.nChannels = 1;
     m_WaveFormat.wBitsPerSample = 16;
     m_WaveFormat.nBlockAlign = 2;
-    m_WaveFormat.wFormatTag = WAVE_FORMAT_PCM;
-    if (m_pDirectSound->CreateSoundBuffer(&desc, &m_pDirectSoundBuffer, NULL) < 0)
+    m_pSoundBuffer = CAESoundBuffer::Create(bufferBytes, m_WaveFormat, true);
+    if (!m_pSoundBuffer)
         return false;
 
     g_numSoundChannelsUsed++;
 
-    if (m_pDirectSoundBuffer->Lock(0, m_dwBufSize, &pAudioPtr, &dwAudioBytes, NULL, NULL, DSBLOCK_ENTIREBUFFER) < 0)
-    {
-        if (m_pDirectSoundBuffer)
-            m_pDirectSoundBuffer->Release();
-        m_pDirectSoundBuffer = NULL;
-
-        return false;
-    }
+    pAudioPtr = m_pSoundBuffer->GetData();
 
     if (!m_dwLoopStart)
     {
         memcpy(pAudioPtr, m_pAudioData, numBytes);
-        if (numBytes < m_dwBufSize)
-            memset((void*)((u_native)pAudioPtr + numBytes), 0, m_dwBufSize - numBytes);
         m_bNeedData = false;
     }
     else
@@ -149,25 +115,23 @@ Bool8 CAEStaticChannel::SetAudioData(void* buffer, UInt32 numBytes, UInt16 Sound
         m_bNeedData = true;
     }
 
-    m_pDirectSoundBuffer->Unlock(pAudioPtr, dwAudioBytes, NULL, 0);
-    m_pDirectSoundBuffer->SetCurrentPosition(offset);
-    m_pDirectSoundBuffer->QueryInterface(IID_IDirectSound3DBuffer, (void**)&m_pDirectSound3DBuffer);
+    m_pSoundBuffer->SetCurrentPosition(offset);
 
     m_fVol = -100.0f;
-    m_pDirectSoundBuffer->SetVolume(DSBVOLUME_MIN);
+    m_pSoundBuffer->SetVolume(AE_BUFFER_VOLUME_MIN);
 
     return true;
 }
 
 Bool8 CAEStaticChannel::IsSoundPlaying()
 {
-    if (!m_pDirectSoundBuffer)
+    if (!m_pSoundBuffer)
         return false;
 
     if (m_bPaused || m_bShouldPlay)
         return true;
 
-    return m_dwBufferStatus & DSBSTATUS_PLAYING;
+    return m_dwBufferStatus & AE_BUFFER_STATUS_PLAYING;
 }
 
 long int CAEStaticChannel::GetPlayTime()
@@ -185,38 +149,29 @@ long int CAEStaticChannel::GetLength()
 
 void CAEStaticChannel::Stop()
 {
-    if (m_pDirectSoundBuffer && (m_dwBufferStatus & DSBSTATUS_PLAYING))
+    if (m_pSoundBuffer && (m_dwBufferStatus & AE_BUFFER_STATUS_PLAYING))
     {
-        if (!AESmoothFadeThread.RequestFade(m_pDirectSoundBuffer, -100.0f, -1, true))
-            m_pDirectSoundBuffer->Stop();
+        if (!AESmoothFadeThread.RequestFade(m_pSoundBuffer, -100.0f, -1, true))
+            m_pSoundBuffer->Stop();
     }
 
-    if (m_pDirectSoundBuffer)
-        g_numSoundChannelsUsed--;
-
-    if (m_pDirectSoundBuffer)
-        m_pDirectSoundBuffer->Release();
-    m_pDirectSoundBuffer = NULL;
-
-    if (m_pDirectSound3DBuffer)
-        m_pDirectSound3DBuffer->Release();
-    m_pDirectSound3DBuffer = NULL;
+    ReleaseBuffer();
 
     m_bPaused = false;
 }
 
 void CAEStaticChannel::SynchPlayback()
 {
-    if (m_pDirectSoundBuffer && m_bShouldPlay && !m_bPaused)
+    if (m_pSoundBuffer && m_bShouldPlay && !m_bPaused)
     {
         if (m_bNeedFade)
         {
-            m_pDirectSoundBuffer->SetVolume(DSBVOLUME_MIN);
-            if (!AESmoothFadeThread.RequestFade(m_pDirectSoundBuffer, m_fVol, -2, false))
-                m_pDirectSoundBuffer->SetVolume((LONG)(m_fVol * 100.0f));
+            m_pSoundBuffer->SetVolume(AE_BUFFER_VOLUME_MIN);
+            if (!AESmoothFadeThread.RequestFade(m_pSoundBuffer, m_fVol, -2, false))
+                m_pSoundBuffer->SetVolume((Int32)(m_fVol * 100.0f));
         }
 
-        m_pDirectSoundBuffer->Play(0, 0, m_bLooping != 0);
+        m_pSoundBuffer->Play(m_bLooping != 0);
         m_dwPlayStartTime = CTimer::GetTimeInMilliseconds();
         m_bShouldPlay = false;
     }
@@ -224,36 +179,24 @@ void CAEStaticChannel::SynchPlayback()
 
 void CAEStaticChannel::Service()
 {
-    void* pAudioPtr;
-    DWORD dwAudioBytes;
-
-    if (m_pDirectSoundBuffer)
+    if (m_pSoundBuffer)
     {
         if (m_bNeedData)
         {
             if (CTimer::GetTimeInMilliseconds() - m_dwPlayStartTime > m_dwPreLoopTime)
             {
-                m_pDirectSoundBuffer->Lock(m_plOffset, m_dwLoopLength, &pAudioPtr, &dwAudioBytes, NULL, NULL, 0);
-
+                // the buffer's playing, so its pre-loop part is written under the mixer's lock
                 for (int c = 0; c < m_preLoopSlots; c++)
-                    memcpy((void*)((u_native)pAudioPtr + c * m_dwLoopLength), (void*)((u_native)m_pAudioData + m_dwLoopStart), m_dwLoopLength);
+                    m_pSoundBuffer->Write(m_plOffset + c * m_dwLoopLength, (void*)((u_native)m_pAudioData + m_dwLoopStart), m_dwLoopLength);
 
-                m_pDirectSoundBuffer->Unlock(pAudioPtr, dwAudioBytes, NULL, 0);
                 m_bNeedData = false;
             }
         }
 
         UpdateStatus();
 
-        if (!m_bPaused && !(m_dwBufferStatus & DSBSTATUS_PLAYING))
-        {
-            if (m_pDirectSoundBuffer)
-                g_numSoundChannelsUsed--;
-
-            if (m_pDirectSoundBuffer)
-                m_pDirectSoundBuffer->Release();
-            m_pDirectSoundBuffer = NULL;
-        }
+        if (!m_bPaused && !(m_dwBufferStatus & AE_BUFFER_STATUS_PLAYING))
+            ReleaseBuffer();
     }
     else
         m_dwBufferStatus = 0;

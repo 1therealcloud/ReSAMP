@@ -122,6 +122,7 @@
     <ClCompile Include="Weapons\PedShots.cpp" />
     <ClCompile Include="Objects\ObjectMaterial.cpp" />
     <ClCompile Include="Peds\PedAttachments.cpp" />
+    <ClCompile Include="Audio\AEAudioMixer.cpp" />
     <ClCompile Include="Audio\AudioStream.cpp" />
     <ClCompile Include="Network\objectpool.cpp" />
     <ClCompile Include="Network\pickuppool.cpp" />
@@ -503,6 +504,7 @@
     <ClInclude Include="Weapons\PedShots.h" />
     <ClInclude Include="Objects\ObjectMaterial.h" />
     <ClInclude Include="Peds\PedAttachments.h" />
+    <ClInclude Include="Audio\AEAudioMixer.h" />
     <ClInclude Include="Audio\AudioStream.h" />
     <ClInclude Include="Network\objectpool.h" />
     <ClInclude Include="Network\pickuppool.h" />

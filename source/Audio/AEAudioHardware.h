@@ -1,15 +1,9 @@
 // Partial: declarations are added as decompiled units need them.
 #pragma once
 
-#include <windows.h>
-
 #include "../Core/dma.h"
 #include "AEStreamThread.h"
 #include "IOPAudioRPC.h"
-
-#include <dsound.h>
-
-#include <mmsystem.h>
 
 // windows.h defines this as a macro, which would rename PlaySound below
 #ifdef PlaySound
@@ -37,7 +31,8 @@ class CVector;
 #define AE_CHANNEL_SMOOTH_DUCKING 0x80
 #define AE_CHANNEL_FRONT_END_UNPAUSABLE 0x200 // both CAESound's front end and unpausable
 
-// Android's members, with this build's 64 channels where Android has 30, and DirectSound's in place of OpenAL's
+// Android's members, with this build's 64 channels where Android has 30. The original's DirectSound members are gone:
+// the channels play through the mixer (AEAudioMixer.h)
 class CAEAudioHardware
 {
 public:
@@ -71,14 +66,8 @@ private:
     float m_fBassFactor;                                  // 0xd94
     CAEMP3BankLoader* m_pBankLoader;                      // 0xd98
     CAETrackLoader* m_pTrackLoader;                       // 0xd9c
-public:
-    IDirectSound8* field_DA0;          // 0xda0: where Android has OpenAL's device and context
-    DWORD field_DA4;                   // 0xda4: GetSpeakerConfig's
-    UInt8 m_nDA8;                      // 0xda8: tested for 1 before anything from IKsPropertySet
-    uint8 _padDA9[3];                  // 0xda9: not declared yet
-    DSCAPS field_DAC;                  // 0xdac: GetCaps's
-    IDirectSound3DListener* field_E0C; // 0xe0c
-private:
+    // deviation: no DirectSound device (0xda0), speaker config (0xda4), EAX state (0xda8), caps (0xdac) or 3D
+    // listener (0xe0c): the mixer's device is AEAudioMixer, and EAX's reverb is dropped
     CAEStreamingChannel* m_pStreamingChannel;      // 0xe10
     CAEStreamThread m_streamThread;                // 0xe14
     CAEAudioChannel* m_pPhysicalAudioChannels[64]; // 0xe64
@@ -144,22 +133,12 @@ public:
     Bool8 IsStreamingFromDVD();
     char GetDVDDriveLetter();
     Bool8 CheckDVD();
-    // the copy at 4d7880, which AEAudioChannel.cpp's two EAX checks call; PC only, and nothing names it, so the name
-    // follows #3299's rule and needs no tag (#2977)
-    // real name unknown: named from its use: m_nDA8 is 1 once InitialiseEAX has set the properties (was sub_4D7880)
-    UInt8 GetEAXState()
-    {
-        return m_nDA8;
-    }
+    // deviation: no GetEAXState, InitialisePrimaryBuffer, InitialiseEAX or UpdateReverbEnvironment (sub_4D7880,
+    // sub_4d9640, sub_4d8490): the mixer's device is opened in Initialise, and EAX's reverb is dropped
 
 private:
-    // real name unknown: named from what it does: PC only, the primary buffer and the 3D listener (was sub_4d9640)
-    Bool8 InitialisePrimaryBuffer(UInt16 nChannels, UInt32 nSamplesPerSec, UInt32 wBitsPerSample); // sets the primary buffer's format
-    // real name unknown: named from what it does: PC only, sets EAX's properties through a 3D buffer (was sub_4d8490)
-    void InitialiseEAX(); // AEAudioEnvironment.cpp's: what InitialisePrimaryBuffer calls once the listener is set up
     void RescaleChannelVolumes();
     void ApplyChannelPositions();
-    void UpdateReverbEnvironment();
 };
 
 extern CAEAudioHardware AEAudioHardware;

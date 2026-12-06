@@ -23,7 +23,7 @@ class CAEStaticChannel : public CAEAudioChannel
 
 public:
     Int16 m_bankSlotID; // 0x8c
-    CAEStaticChannel(IDirectSound* pDirectSound, UInt16 channelID, Bool8 bHardwareMixing, UInt32 frequency, UInt16 bitsPerSample);
+    CAEStaticChannel(UInt16 channelID, Bool8 bHardwareMixing, UInt32 frequency, UInt16 bitsPerSample);
     virtual ~CAEStaticChannel();
     Bool8 SetAudioData(void* buffer, UInt32 numBytes, UInt16 SoundID, Int16 BankSlotID, Int16 loopStartOffset, UInt16 SampleRate);
     virtual void Service();

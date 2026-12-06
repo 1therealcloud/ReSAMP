@@ -177,6 +177,9 @@
     <ClCompile Include="Audio\AEAudioHardwarePC.cpp">
       <Filter>Audio</Filter>
     </ClCompile>
+    <ClCompile Include="Audio\AEAudioMixer.cpp">
+      <Filter>Audio</Filter>
+    </ClCompile>
     <ClCompile Include="Audio\AEAudioUtility.cpp">
       <Filter>Audio</Filter>
     </ClCompile>
@@ -1300,6 +1303,9 @@
       <Filter>Audio</Filter>
     </ClInclude>
     <ClInclude Include="Audio\AEAudioHardware.h">
+      <Filter>Audio</Filter>
+    </ClInclude>
+    <ClInclude Include="Audio\AEAudioMixer.h">
       <Filter>Audio</Filter>
     </ClInclude>
     <ClInclude Include="Audio\AEAudioUtility.h">
