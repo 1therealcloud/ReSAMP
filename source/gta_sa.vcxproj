@@ -53,8 +53,8 @@
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
     <ClCompile>
       <Optimization>Disabled</Optimization>
-      <AdditionalIncludeDirectories>$(SolutionDir)third-party;$(SolutionDir)third-party\miniaudio;$(SolutionDir)third-party\dr_libs;$(SolutionDir)third-party\ogg\include;$(SolutionDir)third-party\vorbis\include;$(SolutionDir)third-party\rw\include;$(SolutionDir)third-party\RakNet\Include;$(SolutionDir)third-party\SDL\include;$(SolutionDir)third-party\iconv;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
-      <PreprocessorDefinitions>WIN32;_DEBUG;_WINDOWS;_WINSOCKAPI_;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <AdditionalIncludeDirectories>$(SolutionDir)third-party;$(SolutionDir)third-party\miniaudio;$(SolutionDir)third-party\dr_libs;$(SolutionDir)third-party\ogg\include;$(SolutionDir)third-party\vorbis\include;$(SolutionDir)third-party\librw;$(SolutionDir)third-party\librwgta\src;$(SolutionDir)third-party\rw\include;$(SolutionDir)third-party\RakNet\Include;$(SolutionDir)third-party\SDL\include;$(SolutionDir)third-party\iconv;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <PreprocessorDefinitions>WIN32;_DEBUG;_WINDOWS;_WINSOCKAPI_;RW_GL3;LIBRW_SDL3;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <MinimalRebuild>false</MinimalRebuild>
       <BasicRuntimeChecks>EnableFastChecks</BasicRuntimeChecks>
       <RuntimeLibrary>MultiThreadedDebug</RuntimeLibrary>
@@ -81,8 +81,8 @@
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
     <ClCompile>
-      <AdditionalIncludeDirectories>$(SolutionDir)third-party;$(SolutionDir)third-party\miniaudio;$(SolutionDir)third-party\dr_libs;$(SolutionDir)third-party\ogg\include;$(SolutionDir)third-party\vorbis\include;$(SolutionDir)third-party\rw\include;$(SolutionDir)third-party\RakNet\Include;$(SolutionDir)third-party\SDL\include;$(SolutionDir)third-party\iconv;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
-      <PreprocessorDefinitions>WIN32;NDEBUG;_WINDOWS;_WINSOCKAPI_;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <AdditionalIncludeDirectories>$(SolutionDir)third-party;$(SolutionDir)third-party\miniaudio;$(SolutionDir)third-party\dr_libs;$(SolutionDir)third-party\ogg\include;$(SolutionDir)third-party\vorbis\include;$(SolutionDir)third-party\librw;$(SolutionDir)third-party\librwgta\src;$(SolutionDir)third-party\rw\include;$(SolutionDir)third-party\RakNet\Include;$(SolutionDir)third-party\SDL\include;$(SolutionDir)third-party\iconv;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <PreprocessorDefinitions>WIN32;NDEBUG;_WINDOWS;_WINSOCKAPI_;RW_GL3;LIBRW_SDL3;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <MinimalRebuild>false</MinimalRebuild>
       <RuntimeLibrary>MultiThreaded</RuntimeLibrary>
       <PrecompiledHeader>Use</PrecompiledHeader>
@@ -918,6 +918,12 @@
     </ProjectReference>
     <ProjectReference Include="..\third-party\SDL3.vcxproj">
       <Project>{81CE8DAF-EBB2-4761-8E45-B71ABCCA8C68}</Project>
+    </ProjectReference>
+    <ProjectReference Include="..\third-party\librw.vcxproj">
+      <Project>{3D6F2A9E-8C41-4B7A-9E25-1F0B6C7D4A11}</Project>
+    </ProjectReference>
+    <ProjectReference Include="..\third-party\librwgta.vcxproj">
+      <Project>{9B2E5C17-6A3D-4F80-B1C4-7E9A2D5F3C62}</Project>
     </ProjectReference>
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
