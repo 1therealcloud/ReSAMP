@@ -344,7 +344,7 @@ public:
                                            // blips on the frontend map) and CRadar::DrawRadarGangOverlay 4
     // MENUOPT_ONOFF_LEGEND toggles it, SetDefaultPreferences clears it after m_PrefsUseWideScreen
     uint8 m_PrefsShowLegend;     // 0x4a: saved with the settings
-    uint8 m_PrefsUseWideScreen;  // 0x4b
+    uint8 m_PrefsUseWideScreen;  // 0x4b: an eAspectRatioSetting
     uint8 m_PrefsFrameLimiter;   // 0x4c
     uint8 m_PrefsAutoRetune;     // 0x4d
     int8 m_PrefsAudioOutputMode; // 0x4e

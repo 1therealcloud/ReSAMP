@@ -18,6 +18,7 @@ const int32 SETTINGS_FILE_VERSION = 6;
 #include "../Core/controllerconfig.h"
 #include "../Effects/fx.h"
 #include "../Maths/Maths.h"
+#include "../Renderer/Draw.h"
 #include "../Renderer/PostEffects.h"
 #include "../Renderer/font.h"
 #include "../Renderer/sprite2d.h"
@@ -249,6 +250,7 @@ void CMenuManager::LoadSettings()
                 CFileMgr::Read(fid, (char*)&m_PrefsLOD, sizeof(m_PrefsLOD));
                 CFileMgr::Read(fid, (char*)&m_PrefsShowSubtitles, sizeof(m_PrefsShowSubtitles));
                 CFileMgr::Read(fid, (char*)&m_PrefsUseWideScreen, sizeof(m_PrefsUseWideScreen));
+                m_PrefsUseWideScreen = CDraw::ValidateAspectRatioSetting(m_PrefsUseWideScreen);
                 CFileMgr::Read(fid, (char*)&m_PrefsFrameLimiter, sizeof(m_PrefsFrameLimiter));
                 CFileMgr::Read(fid, (char*)&m_PrefsResolutionDisp, sizeof(m_PrefsResolutionDisp));
                 CFileMgr::Read(fid, (char*)&m_ControlMethod, sizeof(m_ControlMethod));

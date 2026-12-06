@@ -10,6 +10,19 @@
 #define INITIAL_FOV 120.0f          // real name unknown
 #define INITIAL_LOD_DISTANCE 500.0f // real name unknown
 
+// the widescreen setting's values, as the settings file keeps them: 0 and 1 are the original's off and on
+enum eAspectRatioSetting
+{
+    ASPECT_RATIO_DEFAULT,
+    ASPECT_RATIO_16_9,
+    ASPECT_RATIO_16_10,
+    ASPECT_RATIO_21_9,
+    ASPECT_RATIO_32_9,
+    ASPECT_RATIO_4_3,
+    ASPECT_RATIO_5_4,
+    NUM_ASPECT_RATIO_SETTINGS
+};
+
 class CDraw
 {
 protected:
@@ -54,6 +67,10 @@ public:
         return ms_fFOV;
     }
     static float CalculateAspectRatio();
+    // the menu's widescreen setting (CMenuManager::m_PrefsUseWideScreen)
+    static uint8 ValidateAspectRatioSetting(uint8 setting);
+    static uint8 CycleAspectRatioSetting(uint8 setting, int8 direction);
+    static const char* GetAspectRatioSettingName(uint8 setting);
     static float GetAspectRatio()
     {
         return ms_fAspectRatio;

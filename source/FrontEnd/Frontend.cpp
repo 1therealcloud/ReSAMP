@@ -26,6 +26,7 @@
 #include "../Maths/Maths.h"
 #include "../Maths/Rect.h"
 #include "../Peds/PlayerPed.h"
+#include "../Renderer/Draw.h"
 #include "../Renderer/Streaming.h"
 #include "../Renderer/font.h"
 #include "../Renderer/sprite2d.h"
@@ -797,10 +798,8 @@ void CMenuManager::DrawStandardMenus(bool DrawingCurrentScreen)
                         pExtraString = TheText.Get("FEM_OFF");
                     break;
                 case MENUOPT_ONOFF_WIDESCREEN:
-                    if (m_PrefsUseWideScreen)
-                        pExtraString = TheText.Get("FEM_ON");
-                    else
-                        pExtraString = TheText.Get("FEM_OFF");
+                    AsciiToGxtChar(CDraw::GetAspectRatioSettingName(m_PrefsUseWideScreen), PrintString);
+                    pExtraString = PrintString;
                     break;
                 case MENUOPT_LANGUAGE:
                     switch (m_PrefsLanguage)
@@ -1872,7 +1871,7 @@ void CMenuManager::ProcessMenuOptions(int8 LeftRight, bool* GoBackOneMenu, bool 
             m_PrefsShowLegend = !m_PrefsShowLegend;
             break;
         case MENUOPT_ONOFF_WIDESCREEN:
-            m_PrefsUseWideScreen = !m_PrefsUseWideScreen;
+            m_PrefsUseWideScreen = CDraw::CycleAspectRatioSetting(m_PrefsUseWideScreen, LeftRight);
             SaveSettings();
             break;
         case MENUOPT_HUD_MODE:
@@ -2513,7 +2512,7 @@ void CMenuManager::SetDefaultPreferences(int8 ScreenToDefault)
             m_PrefsMipMap = true;
             m_PrefsAntiAliasing = 1;
             m_PrefsAntiAliasingDisp = 1;
-            m_PrefsUseWideScreen = false;
+            m_PrefsUseWideScreen = ASPECT_RATIO_DEFAULT;
             m_PrefsShowLegend = false;
             m_field24 = 0;
             m_PrefsResolutionDisp = m_PrefsResolution;
