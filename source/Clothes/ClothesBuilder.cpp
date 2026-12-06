@@ -580,15 +580,15 @@ void CClothesBuilder::BuildBoneIndexConversionTable(uint8* pTable, rw::HAnimHier
 rw::Texture* CClothesBuilder::CopyTexture(rw::Texture* pSrc)
 {
     rw::Raster* pSrcRaster = pSrc->raster;
-    uint32 format = pSrcRaster->format & ~(rw::Raster::AUTOMIPMAP | rw::Raster::MIPMAP);
 
-    rw::Raster* pDestRaster = rw::Raster::create(pSrcRaster->width, pSrcRaster->height, pSrcRaster->depth, format | rw::Raster::TEXTURE);
-
-    uint8* pSrcPixels = pSrcRaster->lock(0, rw::Raster::LOCKREAD);
-    uint8* pDestPixels = pDestRaster->lock(0, rw::Raster::LOCKWRITE);
-    memcpy(pDestPixels, pSrcPixels, pSrcRaster->height * pSrcRaster->stride);
-    pSrcRaster->unlock(0);
-    pDestRaster->unlock(0);
+    // deviation: always a 32-bit copy through an image: the gl3 rasters can be dxt or palettized, which the callers'
+    // 4 bytes a pixel would run past
+    rw::Image* pImage = pSrcRaster->toImage();
+    pImage->unpalettize();
+    pImage->convertTo32();
+    rw::Raster* pDestRaster = rw::Raster::create(pImage->width, pImage->height, 32, rw::Raster::C8888 | rw::Raster::TEXTURE);
+    pDestRaster->setFromImage(pImage);
+    pImage->destroy();
 
     rw::Texture* pDestTexture = rw::Texture::create(pDestRaster);
     pDestTexture->setFilter(rw::Texture::LINEAR);
