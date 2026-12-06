@@ -30,6 +30,7 @@
 #include "../Scripts/Checkpoints.h"
 #include "../Scripts/ScriptState.h"
 #include "../Scripts/Shops/CarMod.h"
+#include "../platform/platform.h"
 #include "../win/osw.h"
 #include "actorpool.h"
 #include "gangzonepool.h"
@@ -227,7 +228,7 @@ CNetGame::CNetGame(const char* szHostOrIp, int iPort, const char* szPlayerName, 
     m_iSpawnsAvailable = 0;
     m_bUpdateCameraTarget = false;
     m_bShowNameTagStatus = !(g_pConfig && g_pConfig->GetIntValue("nonametagstatus"));
-    m_dwLastConnectAttempt = GetTickCount();
+    m_dwLastConnectAttempt = PlatGetTickCount();
     m_dwLastScoreUpdate = 0;
     m_iGameState = GAMESTATE_WAIT_CONNECT;
     m_bLanMode = false;
@@ -763,12 +764,12 @@ void CNetGame::Packet_MarkersSync(Packet* p)
 
 void CNetGame::Connect()
 {
-    if (GetTickCount() - m_dwLastConnectAttempt > 3000)
+    if (PlatGetTickCount() - m_dwLastConnectAttempt > 3000)
     {
         if (pChatWindow)
             pChatWindow->AddDebugMessage("Connecting to %s:%d...", m_szHostOrIp, m_iPort);
         m_pRakClient->Connect(m_szHostOrIp, (unsigned short)m_iPort, 0, 0, 2);
-        m_dwLastConnectAttempt = GetTickCount();
+        m_dwLastConnectAttempt = PlatGetTickCount();
         m_iGameState = GAMESTATE_CONNECTING;
     }
 }
@@ -945,9 +946,9 @@ void CNetGame::SetMapIcon(BYTE byteIndex, float fX, float fY, float fZ, BYTE byt
 
 void CNetGame::UpdatePlayerScoresAndPings()
 {
-    if (GetTickCount() - m_dwLastScoreUpdate > 3000)
+    if (PlatGetTickCount() - m_dwLastScoreUpdate > 3000)
     {
-        m_dwLastScoreUpdate = GetTickCount();
+        m_dwLastScoreUpdate = PlatGetTickCount();
         RakNet::BitStream bs;
         m_pRakClient->RPC(&iRPC_UpdateScoresPingsIPs, &bs, HIGH_PRIORITY, RELIABLE, 0, false);
     }
@@ -1141,7 +1142,7 @@ bool NetCheckClientFiles()
     char szMissing[512] = "";
     for (const char* szFile : s_aszFiles)
     {
-        if (GetFileAttributesA(szFile) != INVALID_FILE_ATTRIBUTES)
+        if (PlatPathExists(szFile))
             continue;
         strcat_s(szMissing, szFile);
         strcat_s(szMissing, "\n");
@@ -1150,7 +1151,7 @@ bool NetCheckClientFiles()
         return true;
     char szText[640];
     sprintf_s(szText, "These files are missing from the game folder:\n\n%s", szMissing);
-    MessageBoxA(nullptr, szText, "SA-MP", MB_OK | MB_ICONERROR);
+    PlatMessageBox("SA-MP", szText, PLAT_MESSAGEBOX_ERROR);
     return false;
 }
 
@@ -1264,7 +1265,7 @@ static void GuiClickTextDraw(WORD wTextDrawID)
 // sa-mp's Present hook: right click in the pause menu while a waypoint exists sends the waypoint, ground z + 2
 static void NetProcessMapClick()
 {
-    if (!FrontEndMenuManager.m_field5c || !pNetGame || !FrontEndMenuManager.m_field2c || !(GetAsyncKeyState(VK_RBUTTON) & 1))
+    if (!FrontEndMenuManager.m_field5c || !pNetGame || !FrontEndMenuManager.m_field2c || !(PlatGetAsyncKeyState(VK_RBUTTON) & 1))
         return;
     // sa-mp tests 0xba8298, DrawStandardMenus's static background kind that is 0 only on the map screen
     // (and pc's screen 0x26, which this menu has not got)

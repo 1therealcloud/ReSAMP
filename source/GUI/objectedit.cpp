@@ -7,18 +7,32 @@
 #include "../Network/objectpool.h"
 #include "../Objects/Object.h"
 #include "../Peds/PedAttachments.h"
+#include "../platform/platform.h"
 #include "DXUT/fontrender.h"
 #include "DXUT/guibase.h"
 #include "cmdwindow.h"
 #include "label.h"
 #include "netapi.h"
 
+#include <SDL3/SDL.h>
+
 #include <math.h>
 #include <stdio.h>
 #include <string.h>
 
 CObjectSelection* pObjectSelection;
+#include "../win/osw.h"
+
 CObjectEdit* pObjectEdit;
+
+// GetCursorPos's: the cursor on the screen
+static void GetGlobalCursorPos(POINT* point)
+{
+    float x = 0.0f, y = 0.0f;
+    SDL_GetGlobalMouseState(&x, &y);
+    point->x = (LONG)x;
+    point->y = (LONG)y;
+}
 
 static const float OBJECT_SELECTION_MAX_DISTANCE = 150.0f;
 static const float OBJECT_EDIT_DISTANCE_SCALE = 0.125f;
@@ -240,7 +254,8 @@ void CObjectSelection::Process()
 
 CObjectEdit::CObjectEdit() :
     m_nButtonW(0), m_nButtonH(0), m_nTarget(OBJECT_EDIT_NONE), m_nMode(0), m_bEditing(FALSE), m_bControlsVisible(FALSE), m_wObjectId(INVALID_OBJECT_ID), m_iAttachedSlot(0),
-    m_bPlayerObject(FALSE), m_dwLastTick(GetTickCount()), m_bShowScale(FALSE), m_bDragging(FALSE), m_nHovered(OBJECT_EDIT_CTRL_NONE), m_pSmallFont(nullptr), m_pLargeFont(nullptr)
+    m_bPlayerObject(FALSE), m_dwLastTick(PlatGetTickCount()), m_bShowScale(FALSE), m_bDragging(FALSE), m_nHovered(OBJECT_EDIT_CTRL_NONE), m_pSmallFont(nullptr),
+    m_pLargeFont(nullptr)
 {
     memset(m_rcButtons, 0, sizeof(m_rcButtons));
     memset(m_fRotation, 0, sizeof(m_fRotation));
@@ -461,7 +476,7 @@ void CObjectEdit::ResetMousePos()
     GetClientRect(GuiGetWindow(), &rect);
     m_ptDragAnchor.x = (rect.right - rect.left) / 2;
     m_ptDragAnchor.y = (rect.bottom - rect.top) / 2;
-    SetCursorPos(m_ptDragAnchor.x, m_ptDragAnchor.y);
+    SDL_WarpMouseGlobal((float)m_ptDragAnchor.x, (float)m_ptDragAnchor.y);
 }
 
 // WM_MOUSEMOVE while dragging: the offset from the anchor is the step, then the cursor goes back
@@ -471,7 +486,7 @@ void CObjectEdit::ProcessMouseMove()
     if (axis < 0 || axis > 2)
         return;
     POINT point;
-    GetCursorPos(&point);
+    GetGlobalCursorPos(&point);
     BOOL vertical = m_bVertical[axis];
     // rotation drags across the line, move and scale along it
     BOOL useY = m_nMode == 1 ? !vertical : vertical;
@@ -545,9 +560,9 @@ void CObjectEdit::SendEditEndNotification(int status)
     CObject* object = pool ? pool->GetAt(m_wObjectId) : nullptr;
     if (!object || !pNetGame->GetRakClient())
         return;
-    if (status == 2 && (LONG)(GetTickCount() - m_dwLastTick) < 250)
+    if (status == 2 && (LONG)(PlatGetTickCount() - m_dwLastTick) < 250)
         return;
-    m_dwLastTick = GetTickCount();
+    m_dwLastTick = PlatGetTickCount();
     CVector position = object->GetPosition();
     RakNet::BitStream bs;
     bs.Write(m_bPlayerObject != FALSE);
@@ -588,12 +603,12 @@ BOOL CObjectEdit::MsgProc(UINT message, WPARAM wparam, LPARAM lparam)
         if (!m_bDragging && m_nHovered >= 0 && m_nHovered <= 2)
         {
             m_bDragging = TRUE;
-            GetCursorPos(&m_ptDragAnchor);
-            GetCursorPos(&m_ptDragStart);
+            GetGlobalCursorPos(&m_ptDragAnchor);
+            GetGlobalCursorPos(&m_ptDragStart);
             ScreenToClient(window, &m_ptDragStart);
             SetCapture(window);
             // samp hides the windows cursor here, the game keeps it hidden
-            ClipCursor(NULL);
+            OswReleaseMouse();
             return TRUE;
         }
     }
@@ -610,7 +625,7 @@ BOOL CObjectEdit::MsgProc(UINT message, WPARAM wparam, LPARAM lparam)
             {
                 POINT point = m_ptDragStart;
                 ClientToScreen(window, &point);
-                SetCursorPos(point.x, point.y);
+                SDL_WarpMouseGlobal((float)point.x, (float)point.y);
             }
             TryChangeProcessType();
             return TRUE;

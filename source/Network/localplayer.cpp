@@ -39,6 +39,7 @@
 #include "../Vehicles/train.h"
 #include "../Weapons/Weapon.h"
 #include "../Weapons/WeaponInfo.h"
+#include "../platform/platform.h"
 #include "actorpool.h"
 #include "nethooks.h"
 #include "objectpool.h"
@@ -156,8 +157,8 @@ CLocalPlayer::CLocalPlayer()
     m_bWaitingForSpawnRequestReply = false;
     m_bClearedToSpawn = false;
     m_bClassSelectionActive = false;
-    m_dwInitialSelectionTick = GetTickCount();
-    m_dwLastSpawnSelectionTick = GetTickCount();
+    m_dwInitialSelectionTick = PlatGetTickCount();
+    m_dwLastSpawnSelectionTick = PlatGetTickCount();
     memset(&m_SpawnInfo, 0, sizeof(m_SpawnInfo));
     ResetData();
 }
@@ -191,7 +192,7 @@ void CLocalPlayer::ResetData()
     memset(&m_TrailerData, 0, sizeof(m_TrailerData));
     memset(&m_AimData, 0, sizeof(m_AimData));
 
-    DWORD dwNow = GetTickCount();
+    DWORD dwNow = PlatGetTickCount();
     m_dwLastSendTick = dwNow;
     m_dwLastSendSpecTick = dwNow;
     m_dwLastAimSendTick = dwNow;
@@ -298,7 +299,7 @@ WORD CLocalPlayer::GetKeys(WORD* pLR, WORD* pUD)
 // one tick shared by on foot, in car, passenger, aim and trailer data, as sa-mp
 bool CLocalPlayer::HasDataChanged(const void* pNew, void* pOld, int iSize)
 {
-    DWORD dwNow = GetTickCount();
+    DWORD dwNow = PlatGetTickCount();
     if (dwNow - m_dwLastChangedDataTick > 500 || memcmp(pNew, pOld, iSize))
     {
         memcpy(pOld, pNew, iSize);
@@ -584,7 +585,7 @@ void CLocalPlayer::SendInCarFullSyncData()
         SendTrailerData(wTrailerID);
 
     // turret vehicles send aim with every in car send
-    DWORD dwNow = GetTickCount();
+    DWORD dwNow = PlatGetTickCount();
     if (HasTurretModel(iModel) || dwNow - m_dwLastAimSendTick > 1000)
     {
         m_dwLastAimSendTick = dwNow;
@@ -657,7 +658,7 @@ void CLocalPlayer::SendPassengerFullSyncData()
         Rak()->Send(&bs, HIGH_PRIORITY, UNRELIABLE_SEQUENCED, 1);
     }
 
-    DWORD dwNow = GetTickCount();
+    DWORD dwNow = PlatGetTickCount();
     if (dwNow - m_dwLastAimSendTick > (DWORD)(m_bPassengerDriveByMode ? 100 : 1000))
     {
         m_dwLastAimSendTick = dwNow;
@@ -929,7 +930,7 @@ void CLocalPlayer::SendEnterVehicleNotification(WORD wVehicleID, bool bPassenger
     {
         // opcode 0158, follow the train while boarding
         TheCamera.TakeControl(pVehicle, 3, 2, 1);
-        m_dwTrainCamTick = GetTickCount();
+        m_dwTrainCamTick = PlatGetTickCount();
     }
 }
 
@@ -1031,7 +1032,7 @@ void CLocalPlayer::UpdateWeapons()
         m_wAimedActor = wActor;
         bChanged = true;
     }
-    else if (byteWeapon == m_byteCurrentWeapon && GetTickCount() - m_dwLastWeaponsUpdateTick < 100)
+    else if (byteWeapon == m_byteCurrentWeapon && PlatGetTickCount() - m_dwLastWeaponsUpdateTick < 100)
         return;
     m_byteCurrentWeapon = byteWeapon;
 
@@ -1056,7 +1057,7 @@ void CLocalPlayer::UpdateWeapons()
     }
     if (bChanged)
     {
-        m_dwLastWeaponsUpdateTick = GetTickCount();
+        m_dwLastWeaponsUpdateTick = PlatGetTickCount();
         Rak()->Send(&bs, HIGH_PRIORITY, UNRELIABLE, 0);
     }
 }
@@ -1195,7 +1196,7 @@ void CLocalPlayer::UpdateCameraTarget()
             m_wCameraTarget[i] = 0xFFFF;
         return;
     }
-    DWORD dwNow = GetTickCount();
+    DWORD dwNow = PlatGetTickCount();
     if (dwNow - m_dwLastCameraTargetTick <= 100)
         return;
     m_dwLastCameraTargetTick = dwNow;
@@ -1313,7 +1314,7 @@ bool CLocalPlayer::Spawn()
     RakNet::BitStream bs;
     Rak()->RPC(&RPC_Spawn, &bs, HIGH_PRIORITY, RELIABLE_ORDERED, 0, false);
 
-    m_dwZoneDisplayTick = GetTickCount() + 1000;
+    m_dwZoneDisplayTick = PlatGetTickCount() + 1000;
     return true;
 }
 
@@ -1355,8 +1356,8 @@ void CLocalPlayer::HandleClassSelection()
         pPed->m_nHealth = 100.0f;
         SetLocalControllable(false);
     }
-    m_dwInitialSelectionTick = GetTickCount();
-    m_dwLastSpawnSelectionTick = GetTickCount();
+    m_dwInitialSelectionTick = PlatGetTickCount();
+    m_dwLastSpawnSelectionTick = PlatGetTickCount();
 }
 
 // samp's PrepareForClassSelection_Outcome: a refused class leaves the permission as it is
@@ -1404,14 +1405,14 @@ void CLocalPlayer::ProcessClassSelection()
         RequestClass(m_iSelectedClass);
         return;
     }
-    DWORD dwNow = GetTickCount();
+    DWORD dwNow = PlatGetTickCount();
     if (dwNow - m_dwInitialSelectionTick < 2000)
         return;
     if (!m_bWaitingForSpawnRequestReply)
     {
         if (!m_bClearedToSpawn)
             return;
-        if (GetAsyncKeyState(VK_SHIFT) < 0 && !(pCmdWindow && pCmdWindow->IsActive()))
+        if (PlatGetAsyncKeyState(VK_SHIFT) < 0 && !(pCmdWindow && pCmdWindow->IsActive()))
         {
             RequestSpawn();
             return;
@@ -1419,16 +1420,16 @@ void CLocalPlayer::ProcessClassSelection()
     }
     if (!m_bClearedToSpawn)
         return;
-    DWORD dwElapsed = GetTickCount() - m_dwLastSpawnSelectionTick;
-    if (GetAsyncKeyState(VK_LEFT) < 0 && dwElapsed > 250)
+    DWORD dwElapsed = PlatGetTickCount() - m_dwLastSpawnSelectionTick;
+    if (PlatGetAsyncKeyState(VK_LEFT) < 0 && dwElapsed > 250)
     {
-        m_dwLastSpawnSelectionTick = GetTickCount();
+        m_dwLastSpawnSelectionTick = PlatGetTickCount();
         SelectPrevClass();
         return;
     }
-    if (GetAsyncKeyState(VK_RIGHT) < 0 && dwElapsed > 250)
+    if (PlatGetAsyncKeyState(VK_RIGHT) < 0 && dwElapsed > 250)
     {
-        m_dwLastSpawnSelectionTick = GetTickCount();
+        m_dwLastSpawnSelectionTick = PlatGetTickCount();
         SelectNextClass();
     }
 }
@@ -1540,7 +1541,7 @@ void CLocalPlayer::SpectateVehicle(WORD wVehicleID)
 void CLocalPlayer::ProcessSpectating()
 {
     CPlayerPed* pPed = GetPed();
-    DWORD dwNow = GetTickCount();
+    DWORD dwNow = PlatGetTickCount();
 
     if (dwNow - m_dwLastSendSpecTick > (DWORD)GetOptimumOnFootSendRate())
     {
@@ -1682,7 +1683,7 @@ void CLocalPlayer::ProcessSurfing()
         return;
     }
 
-    DWORD dwNow = GetTickCount();
+    DWORD dwNow = PlatGetTickCount();
     if (!iMode)
     {
         if (!m_byteSurfMode)
@@ -1872,7 +1873,7 @@ void CLocalPlayer::ProcessVehicleWorldBounds(CVehicle* pVehicle)
 bool CLocalPlayer::Process()
 {
     CPlayerPed* pPed = GetPed();
-    DWORD dwNow = GetTickCount();
+    DWORD dwNow = PlatGetTickCount();
 
     if (m_bIsActive && pPed)
     {

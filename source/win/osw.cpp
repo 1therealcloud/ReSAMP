@@ -1,7 +1,6 @@
 #include <windows.h>
 
 #include <ddraw.h>
-#include <dsound.h>
 #include <rwcore.h>
 #include <rwplcore.h>
 
@@ -10,7 +9,11 @@
 #include <stdlib.h>
 #include <string.h>
 // Direct3D 9 (the DirectX 9.0b SDK's)
+#include <SDL3/SDL.h>
 #include <d3d9.h>
+// WinMain is the game's own, sdl only registers the window class
+#define SDL_MAIN_HANDLED
+#include <SDL3/SDL_main.h>
 
 // the original's file works out Camera.h and handlingMgr.h's constants at startup (855f00-855fa0, #383); Camera.h first
 // for MIN_HORIZONTAL_ACCEL's place among them
@@ -37,6 +40,7 @@
 #include "../RwStuff/MemoryMgr.h"
 #include "../RwStuff/setup.h"
 #include "../Text/text.h"
+#include "../platform/platform.h"
 
 // The file's .bss (c8cf68-c92164). Under the precompiled header its plain globals come out in the reverse of the order
 // they're first touched, so they're defined here, ahead of the code, from the original's last (c92118) to its first
@@ -102,8 +106,20 @@ RwMemoryFunctions memFuncs = {CMemoryMgr::Malloc, CMemoryMgr::Free, CMemoryMgr::
 extern "C" char cpuVendor[16] = "UnknownVendr";
 RwInt32 nVideoModeListSubSystem = -1; // real name unknown: named from its use in FreeVideoModeList (was unk_8d6248)
 
-#define PSDINPUT ((LPDIRECTINPUT8A)PSGLOBAL(m_field18))
-#define PSMOUSE ((LPDIRECTINPUTDEVICE8A)PSGLOBAL(m_field1c))
+// the sdl window; PSGLOBAL(m_field0) keeps its win32 handle for renderware's d3d9 driver
+static SDL_Window* s_window;
+
+SDL_Window* OswGetWindow()
+{
+    return s_window;
+}
+
+// deviation: sdl in place of directinput. PSGLOBAL(m_field1c) is non-null while the mouse is open, m_field20 and
+// m_field24 hold the pads' SDL_Gamepad, m_field18 is unused
+static SDL_Gamepad** PadSlot(unsigned int padID)
+{
+    return padID == 0 ? (SDL_Gamepad**)&PSGLOBAL(m_field20) : (SDL_Gamepad**)&PSGLOBAL(m_field24);
+}
 
 extern "C" bool8 anisotropySupported;
 
@@ -211,65 +227,27 @@ char* InitUserDirectories()
     static char gUserTracksDir[256]; // real name unknown: named from its use here (was unk_c92168)
     static char gGalleryDir[256];    // real name unknown: named from its use here (was unk_c92268)
     static char gUserFilesDir[256];  // real name unknown: named from its use here (was unk_c92368)
-    HKEY key = NULL;
-    DWORD size;
-    DWORD type;
-
-    if (RegOpenKeyExA(HKEY_CURRENT_USER, "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Shell Folders", 0, KEY_READ, &key) == ERROR_SUCCESS)
+    // deviation: the documents folder from sdl, the original read the shell folders' registry key
+    if (PlatGetDocumentsDirectory(gUserFilesDir, sizeof(gUserFilesDir) - 32))
     {
-        size = sizeof(gUserFilesDir);
+        strcat(gUserFilesDir, PLAT_PATH_SEPARATOR_STRING "GTA San Andreas User Files");
 
-        if (RegQueryValueExA(key, "Personal", NULL, &type, (LPBYTE)gUserFilesDir, &size) == ERROR_SUCCESS)
-        {
-            HANDLE file;
+        if (!PlatPathExists(gUserFilesDir))
+            PlatCreateDirectory(gUserFilesDir);
 
-            RegCloseKey(key);
+        strcpy(gGalleryDir, gUserFilesDir);
+        strcat(gGalleryDir, PLAT_PATH_SEPARATOR_STRING "Gallery");
 
-            strcat(gUserFilesDir, "\\GTA San Andreas User Files");
+        if (!PlatPathExists(gGalleryDir))
+            PlatCreateDirectory(gGalleryDir);
 
-            file = CreateFileA(gUserFilesDir, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING, FILE_FLAG_BACKUP_SEMANTICS | FILE_ATTRIBUTE_NORMAL, NULL);
+        strcpy(gUserTracksDir, gUserFilesDir);
+        strcat(gUserTracksDir, PLAT_PATH_SEPARATOR_STRING "User Tracks");
 
-            if (file == INVALID_HANDLE_VALUE)
-            {
-                CreateDirectoryA(gUserFilesDir, NULL);
-            }
-            else
-            {
-                CloseHandle(file);
-            }
+        if (!PlatPathExists(gUserTracksDir))
+            PlatCreateDirectory(gUserTracksDir);
 
-            strcpy(gGalleryDir, gUserFilesDir);
-            strcat(gGalleryDir, "\\Gallery");
-
-            file = CreateFileA(gGalleryDir, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING, FILE_FLAG_BACKUP_SEMANTICS | FILE_ATTRIBUTE_NORMAL, NULL);
-
-            if (file == INVALID_HANDLE_VALUE)
-            {
-                CreateDirectoryA(gGalleryDir, NULL);
-            }
-            else
-            {
-                CloseHandle(file);
-            }
-
-            strcpy(gUserTracksDir, gUserFilesDir);
-            strcat(gUserTracksDir, "\\User Tracks");
-
-            file = CreateFileA(gUserTracksDir, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING, FILE_FLAG_BACKUP_SEMANTICS | FILE_ATTRIBUTE_NORMAL, NULL);
-
-            if (file == INVALID_HANDLE_VALUE)
-            {
-                CreateDirectoryA(gUserTracksDir, NULL);
-            }
-            else
-            {
-                CloseHandle(file);
-            }
-
-            return gUserFilesDir;
-        }
-
-        RegCloseKey(key);
+        return gUserFilesDir;
     }
 
     strcpy(gUserFilesDir, "data");
@@ -279,17 +257,20 @@ char* InitUserDirectories()
 
 void psWindowSetText(const RwChar* text)
 {
-    SetWindowTextA((HWND)PSGLOBAL(m_field0), text);
+    char title[256];
+
+    PlatGameToUtf8(text, title, sizeof(title));
+    SDL_SetWindowTitle(s_window, title);
 }
 
 void psErrorMessage(const RwChar* message)
 {
-    MessageBoxA(NULL, message, RsGlobal.appName, MB_ICONERROR | MB_TASKMODAL | MB_TOPMOST);
+    PlatMessageBox(RsGlobal.appName, message, PLAT_MESSAGEBOX_ERROR);
 }
 
 void psWarningMessage(const RwChar* message)
 {
-    MessageBoxA(NULL, message, RsGlobal.appName, MB_ICONWARNING | MB_TASKMODAL | MB_TOPMOST);
+    PlatMessageBox(RsGlobal.appName, message, PLAT_MESSAGEBOX_WARNING);
 }
 
 RwBool psCameraBeginUpdate(RwCamera* pCamera)
@@ -314,15 +295,8 @@ void psCameraShowRaster(RwCamera* camera)
 
 RwUInt32 psTimer()
 {
-    TIMECAPS caps;
-    RwUInt32 time;
-
-    timeGetDevCaps(&caps, sizeof(caps));
-    timeBeginPeriod(caps.wPeriodMin);
-    time = timeGetTime();
-    timeEndPeriod(caps.wPeriodMin);
-
-    return time;
+    // deviation: sdl's millisecond clock in place of timeGetTime (sdl holds the 1ms timer period itself)
+    return (RwUInt32)PlatGetTicks();
 }
 
 // here, after psTimer, as the original has it (7452b0, ahead of psMouseSetVisibility): cl lists a function's imports
@@ -375,7 +349,15 @@ RwImage* psGrabScreen(RwCamera* camera)
 
     if (!PSGLOBAL(fullScreen))
     {
-        GetWindowRect((HWND)PSGLOBAL(m_field0), &rect);
+        // GetWindowRect's: the client area grown by the frame
+        int x = 0, y = 0, w = 0, h = 0, top = 0, left = 0, bottom = 0, right = 0;
+        SDL_GetWindowPosition(s_window, &x, &y);
+        SDL_GetWindowSize(s_window, &w, &h);
+        SDL_GetWindowBordersSize(s_window, &top, &left, &bottom, &right);
+        rect.left = x - left;
+        rect.top = y - top;
+        rect.right = x + w + right;
+        rect.bottom = y + h + bottom;
         mode.Width = rect.right - rect.left;
         mode.Height = rect.bottom - rect.top;
         surface->LockRect(&locked, &rect, D3DLOCK_READONLY);
@@ -418,39 +400,72 @@ RwImage* psGrabScreen(RwCamera* camera)
 static void ReleaseMouse();
 // inside a drag of the window's border or title bar
 static RwBool s_inSizeMove;
-// windowed: psMouseSetPos clipped the cursor, and whether it centred it in this frame
+// psMouseSetPos held the cursor, and whether it centred it in this frame
 static RwBool s_mouseClipped;
 static RwBool s_mouseCentred;
+// the mouse was opened exclusive (directinput's DISCL_EXCLUSIVE in the original): fullscreen play
+static RwBool s_mouseExclusive;
+// the mouse's movement, wheel (in WHEEL_DELTA units) since the last DInput8_GetMouseState
+static float s_mouseDeltaX;
+static float s_mouseDeltaY;
+static float s_mouseWheel;
+// a warp's own motion event, which isn't the mouse moving
+static RwBool s_warpPending;
+static float s_warpX;
+static float s_warpY;
+
+static bool WindowHasFocus()
+{
+    return s_window && (SDL_GetWindowFlags(s_window) & SDL_WINDOW_INPUT_FOCUS) != 0;
+}
+
+// the cursor to a point of the client area
+static void WarpMouse(float x, float y)
+{
+    s_warpPending = TRUE;
+    s_warpX = x;
+    s_warpY = y;
+    SDL_WarpMouseInWindow(s_window, x, y);
+}
+
+// deviation: what directinput's exclusive mouse and the windowed ClipCursor did is sdl's relative mouse mode, the
+// cursor hidden and held in the window with the movement from raw input
+static void UpdateRelativeMouse()
+{
+    bool relative = (s_mouseExclusive || s_mouseClipped) && WindowHasFocus() && !s_inSizeMove;
+
+    if (!s_window || SDL_GetWindowRelativeMouseMode(s_window) == relative)
+        return;
+    SDL_SetWindowRelativeMouseMode(s_window, relative);
+    // the cursor comes back where the game last put it, as it was after SetCursorPos
+    if (!relative)
+        WarpMouse(PSGLOBAL(lastMousePos).x, PSGLOBAL(lastMousePos).y);
+}
 
 void psMouseSetVisibility(RwBool visible)
 {
-    ShowCursor(visible);
+    if (visible)
+        SDL_ShowCursor();
+    else
+        SDL_HideCursor();
 }
 
 void psMouseSetPos(RwV2d* pos)
 {
-    POINT point;
     POINT lastPos;
 
-    point.x = (LONG)pos->x;
-    point.y = (LONG)pos->y;
-
     // sa-mp: the game centres the cursor every frame, which mustn't take it from another window
-    if (GetForegroundWindow() == (HWND)PSGLOBAL(m_field0))
+    if (WindowHasFocus())
     {
-        ClientToScreen((HWND)PSGLOBAL(m_field0), &point);
-        SetCursorPos(point.x, point.y);
-        // deviation: windowed keeps the centred cursor inside the client area, a fast move between two centrings
-        // would take it out of the window
-        if (IsWindowedMode() && !s_inSizeMove)
+        if (!s_inSizeMove)
         {
-            RECT client;
-            GetClientRect((HWND)PSGLOBAL(m_field0), &client);
-            MapWindowPoints((HWND)PSGLOBAL(m_field0), NULL, (POINT*)&client, 2);
-            ClipCursor(&client);
             s_mouseClipped = TRUE;
             s_mouseCentred = TRUE;
+            UpdateRelativeMouse();
         }
+        // held by the relative mode, else put where the game wants it
+        if (!SDL_GetWindowRelativeMouseMode(s_window))
+            WarpMouse(pos->x, pos->y);
     }
 
     lastPos.x = (LONG)pos->x;
@@ -471,9 +486,9 @@ RwChar* psPathnameCreate(const RwChar* srcBuffer)
     {
         rwstrcpy(dstBuffer, srcBuffer);
 
-        while ((charToConvert = rwstrchr(dstBuffer, '/')))
+        while (PLAT_PATH_SEPARATOR != '/' && (charToConvert = rwstrchr(dstBuffer, '/')))
         {
-            *charToConvert = '\\';
+            *charToConvert = PLAT_PATH_SEPARATOR;
         }
     }
 
@@ -490,7 +505,7 @@ void psPathnameDestroy(RwChar* buffer)
 
 RwChar psPathGetSeparator()
 {
-    return '\\';
+    return PLAT_PATH_SEPARATOR;
 }
 
 RwMemoryFunctions* psGetMemoryFunctions()
@@ -508,19 +523,21 @@ RwBool psNativeTextureSupport()
     return RwD3D9DeviceSupportsDXTTexture();
 }
 
+// deviation: sdl makes the window (hidden until renderware has its device, as the original's had no WS_VISIBLE), and
+// renderware gets its win32 handle
 HWND InitInstance(HANDLE instance)
 {
-    RECT rect;
+    char title[256];
 
-    rect.top = 0;
-    rect.left = 0;
-    rect.right = RsGlobal.screenWidth;
-    rect.bottom = RsGlobal.screenHeight;
+    PlatGameToUtf8(RsGlobal.appName, title, sizeof(title));
+    s_window = SDL_CreateWindow(title, RsGlobal.screenWidth, RsGlobal.screenHeight, SDL_WINDOW_HIDDEN | SDL_WINDOW_RESIZABLE);
+    if (!s_window)
+        return NULL;
 
-    AdjustWindowRect(&rect, WS_OVERLAPPEDWINDOW, FALSE);
+    // WM_GETMINMAXINFO's minimum
+    SDL_SetWindowMinimumSize(s_window, 320, 240);
 
-    return CreateWindowExA(0, AppClassName, RsGlobal.appName, WS_OVERLAPPEDWINDOW, CW_USEDEFAULT, CW_USEDEFAULT, rect.right - rect.left, rect.bottom - rect.top, NULL, NULL,
-                           (HINSTANCE)instance, NULL);
+    return (HWND)SDL_GetPointerProperty(SDL_GetWindowProperties(s_window), SDL_PROP_WINDOW_WIN32_HWND_POINTER, NULL);
 }
 
 DWORD GetDirectXVersion()
@@ -596,47 +613,11 @@ DWORD GetDirectXVersion()
     return 0x900;
 }
 
-RwBool checkDirectSound()
-{
-    // DirectSound 8's: the original imports DSOUND.dll's ordinal 11, DirectSoundCreate8 (DirectSoundCreate is 1)
-    LPDIRECTSOUND8 sound;
-    DSCAPS caps;
-    RwBool result = TRUE;
-
-    CoInitialize(NULL);
-
-    if (FAILED(DirectSoundCreate8(NULL, &sound, NULL)))
-    {
-        return FALSE;
-    }
-
-    caps.dwSize = sizeof(caps);
-
-    if (sound->GetCaps(&caps))
-    {
-        result = FALSE;
-    }
-
-    sound->Release();
-
-    return result;
-}
-
 void psTerminate() {}
 
 RwBool psAlwaysOnTop(RwBool alwaysOnTop)
 {
-    RECT winRect;
-    HWND hwnd = (HWND)PSGLOBAL(m_field0);
-
-    GetWindowRect(hwnd, &winRect);
-
-    if (alwaysOnTop)
-    {
-        return (RwBool)SetWindowPos(hwnd, HWND_TOPMOST, winRect.left, winRect.top, winRect.right - winRect.left, winRect.bottom - winRect.top, 0);
-    }
-
-    return (RwBool)SetWindowPos(hwnd, HWND_NOTOPMOST, winRect.left, winRect.top, winRect.right - winRect.left, winRect.bottom - winRect.top, 0);
+    return (RwBool)SDL_SetWindowAlwaysOnTop(s_window, alwaysOnTop != FALSE);
 }
 
 // (yoda, 2026-11-17) Matches with the flag test written constant-first. With the constant on the right, cl 13 narrows
@@ -774,8 +755,8 @@ RwUInt8 isCurrentModeFullscreen()
 
 // the fullscreen mode alt+enter goes back to
 static RwInt32 s_fullscreenMode = -1;
-// the windowed mode's window rect, kept between toggles (and in the registry)
-static RECT s_windowedRect;
+// the windowed mode's client rect in screen coordinates, kept between toggles (w 0 until there is one)
+static SDL_Rect s_windowedRect;
 // inside ToggleWindowedMode, which sizes everything itself
 static RwBool s_toggling;
 // the sounds WM_ACTIVATE paused
@@ -848,88 +829,118 @@ static void ScreenSizeChanged(RwBool fonts)
 // the camera raster at the window's client size
 static void ResizeCameraToClient()
 {
-    RECT client;
+    int width = 0;
+    int height = 0;
     RwRect rect;
 
-    GetClientRect((HWND)PSGLOBAL(m_field0), &client);
+    SDL_GetWindowSizeInPixels(s_window, &width, &height);
     rect.x = 0;
     rect.y = 0;
-    rect.w = client.right > 0 ? client.right : 1;
-    rect.h = client.bottom > 0 ? client.bottom : 1;
+    rect.w = width > 0 ? width : 1;
+    rect.h = height > 0 ? height : 1;
     RsEventHandler(rsCAMERASIZE, &rect);
 }
 
 static void SaveWindowedRect()
 {
-    HWND window = (HWND)PSGLOBAL(m_field0);
-    WINDOWPLACEMENT placement;
+    SDL_Rect rect;
 
-    if (!IsWindowedMode())
+    if (!IsWindowedMode() || !s_window)
         return;
 
-    // the restored rect, so a maximized window comes back at its normal size
-    placement.length = sizeof(placement);
-    if (!GetWindowPlacement(window, &placement) || placement.showCmd == SW_SHOWMINIMIZED)
+    // deviation: sdl has no restored rect of a maximized window (GetWindowPlacement's), so a maximized or minimized
+    // window keeps the last normal one
+    if (SDL_GetWindowFlags(s_window) & (SDL_WINDOW_MINIMIZED | SDL_WINDOW_MAXIMIZED))
         return;
-    if (placement.rcNormalPosition.right - placement.rcNormalPosition.left < 100 || placement.rcNormalPosition.bottom - placement.rcNormalPosition.top < 100)
+    if (!SDL_GetWindowPosition(s_window, &rect.x, &rect.y) || !SDL_GetWindowSize(s_window, &rect.w, &rect.h))
         return;
-
-    // rcNormalPosition is in workspace coordinates: screen ones for SetWindowPos
-    MONITORINFO info;
-    info.cbSize = sizeof(info);
-    if (GetMonitorInfoA(MonitorFromWindow(window, MONITOR_DEFAULTTONEAREST), &info))
-        OffsetRect(&placement.rcNormalPosition, info.rcWork.left - info.rcMonitor.left, info.rcWork.top - info.rcMonitor.top);
+    if (rect.w < 100 || rect.h < 100)
+        return;
 
     // session only, never written to the registry
-    s_windowedRect = placement.rcNormalPosition;
+    s_windowedRect = rect;
 }
 
-// the windowed rect to use: the saved one if it's still on a monitor, else centred with the given client size
-static RECT GetWindowedRect(RwInt32 clientWidth, RwInt32 clientHeight)
+// whether a rect is on one of the displays
+static bool IsRectOnDisplay(const SDL_Rect* rect)
 {
-    HWND window = (HWND)PSGLOBAL(m_field0);
-    RECT rect;
-    MONITORINFO info;
+    int count = 0;
+    SDL_DisplayID* displays = SDL_GetDisplays(&count);
+    bool result = false;
+
+    for (int i = 0; displays && i < count && !result; i++)
+    {
+        SDL_Rect bounds;
+        if (SDL_GetDisplayBounds(displays[i], &bounds) && SDL_HasRectIntersection(rect, &bounds))
+            result = true;
+    }
+    SDL_free(displays);
+    return result;
+}
+
+static bool IsUnderDebugger()
+{
+#if defined(_WIN32)
+    return IsDebuggerPresent() != FALSE;
+#else
+    return false;
+#endif
+}
+
+// the windowed client rect to use: the saved one if it's still on a display, else centred with the given client size
+static SDL_Rect GetWindowedRect(RwInt32 clientWidth, RwInt32 clientHeight)
+{
+    SDL_Rect rect;
+    SDL_Rect work;
+    int top = 0, left = 0, bottom = 0, right = 0;
 
     // under a debugger: a fixed 1600x900 window instead of the saved rect
-    if (IsDebuggerPresent())
+    if (IsUnderDebugger())
     {
         clientWidth = 1600;
         clientHeight = 900;
     }
-    else if (s_windowedRect.right > s_windowedRect.left && MonitorFromRect(&s_windowedRect, MONITOR_DEFAULTTONULL))
+    else if (s_windowedRect.w > 0 && IsRectOnDisplay(&s_windowedRect))
         return s_windowedRect;
 
-    info.cbSize = sizeof(info);
-    GetMonitorInfoA(MonitorFromWindow(window, MONITOR_DEFAULTTOPRIMARY), &info);
+    SDL_DisplayID display = SDL_GetDisplayForWindow(s_window);
+    if (!display)
+        display = SDL_GetPrimaryDisplay();
+    if (!SDL_GetDisplayUsableBounds(display, &work))
+    {
+        work.x = 0;
+        work.y = 0;
+        work.w = clientWidth;
+        work.h = clientHeight;
+    }
 
-    rect.left = 0;
-    rect.top = 0;
-    rect.right = clientWidth;
-    rect.bottom = clientHeight;
-    AdjustWindowRect(&rect, WS_OVERLAPPEDWINDOW, FALSE);
+    // the frame of a bordered window, which has to fit in the work area too; a borderless window doesn't know its
+    // frame yet, windows' default one stands in for it
+    if (!SDL_GetWindowBordersSize(s_window, &top, &left, &bottom, &right) || top == 0)
+    {
+        top = 31;
+        left = right = bottom = 8;
+    }
 
-    LONG width = rect.right - rect.left;
-    LONG height = rect.bottom - rect.top;
-    LONG workWidth = info.rcWork.right - info.rcWork.left;
-    LONG workHeight = info.rcWork.bottom - info.rcWork.top;
-    if (width > workWidth)
-        width = workWidth;
-    if (height > workHeight)
-        height = workHeight;
+    int width = clientWidth + left + right;
+    int height = clientHeight + top + bottom;
+    if (width > work.w)
+        width = work.w;
+    if (height > work.h)
+        height = work.h;
 
-    rect.left = info.rcWork.left + (workWidth - width) / 2;
-    rect.top = info.rcWork.top + (workHeight - height) / 2;
-    rect.right = rect.left + width;
-    rect.bottom = rect.top + height;
+    rect.x = work.x + (work.w - width) / 2 + left;
+    rect.y = work.y + (work.h - height) / 2 + top;
+    rect.w = width - left - right;
+    rect.h = height - top - bottom;
     return rect;
 }
 
 static void ReleaseMouse()
 {
-    ClipCursor(NULL);
-    if (GetCapture() == (HWND)PSGLOBAL(m_field0))
-        ReleaseCapture();
+    s_mouseClipped = FALSE;
+    UpdateRelativeMouse();
+    SDL_CaptureMouse(false);
 }
 
 // windowed: the mouse is on the frame, or the window is being moved or sized, so the game gets no mouse input
@@ -939,21 +950,23 @@ RwBool IsMouseOutsideGameWindow()
         return FALSE;
     if (s_inSizeMove)
         return TRUE;
-    HWND window = (HWND)PSGLOBAL(m_field0);
-    POINT cursor;
-    RECT client;
-    if (!GetCursorPos(&cursor) || !ScreenToClient(window, &cursor) || !GetClientRect(window, &client))
+    if (SDL_GetWindowRelativeMouseMode(s_window))
         return FALSE;
-    return !PtInRect(&client, cursor);
+
+    float cursorX, cursorY;
+    int x, y, width, height;
+    SDL_GetGlobalMouseState(&cursorX, &cursorY);
+    if (!SDL_GetWindowPosition(s_window, &x, &y) || !SDL_GetWindowSize(s_window, &width, &height))
+        return FALSE;
+    return cursorX < x || cursorY < y || cursorX >= x + width || cursorY >= y + height;
 }
 
 // alt+enter: fullscreen <-> windowed, through the same device reset the menu's resolution change uses
 void ToggleWindowedMode()
 {
-    HWND window = (HWND)PSGLOBAL(m_field0);
     RwVideoMode vm;
 
-    if (!bRWInitialised || !Scene.camera || !window)
+    if (!bRWInitialised || !Scene.camera || !s_window)
         return;
 
     s_toggling = TRUE;
@@ -966,7 +979,7 @@ void ToggleWindowedMode()
 
         s_fullscreenMode = GcurSelVM;
         RwEngineGetVideoModeInfo(&vm, s_fullscreenMode);
-        RECT rect = GetWindowedRect(vm.width, vm.height);
+        SDL_Rect rect = GetWindowedRect(vm.width, vm.height);
 
         CSettings__SetCurrentVideoMode(windowedMode);
         if (!IsWindowedMode())
@@ -976,10 +989,17 @@ void ToggleWindowedMode()
         }
 
         // rw may have styled the window itself: ours wins
-        SetWindowLongA(window, GWL_STYLE, WS_OVERLAPPEDWINDOW | WS_VISIBLE);
-        SetWindowLongA(window, GWL_EXSTYLE, GetWindowLongA(window, GWL_EXSTYLE) & ~WS_EX_TOPMOST);
-        SetWindowPos(window, HWND_NOTOPMOST, rect.left, rect.top, rect.right - rect.left, rect.bottom - rect.top, SWP_FRAMECHANGED | SWP_SHOWWINDOW);
-        ShowWindow(window, SW_SHOWNORMAL);
+        SDL_SetWindowBordered(s_window, true);
+        SDL_SetWindowResizable(s_window, true);
+#if defined(_WIN32)
+        // d3d9's exclusive mode left the window topmost, which sdl doesn't know about
+        SetWindowPos((HWND)PSGLOBAL(m_field0), HWND_NOTOPMOST, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
+#endif
+        SDL_SetWindowPosition(s_window, rect.x, rect.y);
+        SDL_SetWindowSize(s_window, rect.w, rect.h);
+        SDL_ShowWindow(s_window);
+        SDL_RestoreWindow(s_window);
+        SDL_SyncWindow(s_window);
     }
     else
     {
@@ -993,10 +1013,14 @@ void ToggleWindowedMode()
         }
 
         ReleaseMouse();
-        ShowWindow(window, SW_RESTORE);
-        SetWindowLongA(window, GWL_STYLE, WS_POPUP | WS_VISIBLE);
+        SDL_RestoreWindow(s_window);
+        SDL_SetWindowBordered(s_window, false);
+        SDL_SetWindowResizable(s_window, false);
         RwEngineGetVideoModeInfo(&vm, fullscreenMode);
-        SetWindowPos(window, HWND_TOP, 0, 0, vm.width, vm.height, SWP_FRAMECHANGED | SWP_SHOWWINDOW);
+        SDL_SetWindowPosition(s_window, 0, 0);
+        SDL_SetWindowSize(s_window, vm.width, vm.height);
+        SDL_ShowWindow(s_window);
+        SDL_SyncWindow(s_window);
 
         CSettings__SetCurrentVideoMode(fullscreenMode);
     }
@@ -1170,7 +1194,7 @@ static void RendererStartFailed()
     // WM_QUIT, which would end the message box before it showed
     MSG quit;
     PeekMessageA(&quit, NULL, WM_QUIT, WM_QUIT, PM_REMOVE);
-    MessageBoxA(NULL, text, "GTA: San Andreas", MB_OK | MB_ICONEXCLAMATION | MB_SETFOREGROUND);
+    PlatMessageBox("GTA: San Andreas", text, PLAT_MESSAGEBOX_WARNING);
 }
 
 // The dialog's note (control 1007, hidden in the resource): shown when there is one, the buttons and the dialog moved
@@ -1908,45 +1932,30 @@ UInt32 SumCodeDwords(UInt32* start, UInt32* end)
     return sum;
 }
 
+static void ProcessEvents();
+
+// pumps the window's events
 void MessageLoop()
 {
-    MSG message;
-
-    while (PeekMessageA(&message, NULL, 0, 0, PM_REMOVE | PM_NOYIELD))
-    {
-        if (message.message == WM_QUIT)
-        {
-            RsGlobal.quit = TRUE;
-        }
-        else
-        {
-            TranslateMessage(&message);
-            DispatchMessageA(&message);
-        }
-    }
+    ProcessEvents();
 }
 
 RwBool isAlreadyRunning()
 {
-    CreateEventA(NULL, FALSE, TRUE, AppClassName);
+    if (PlatAcquireSingleInstance(AppClassName))
+        return FALSE;
 
-    if (GetLastError() == ERROR_ALREADY_EXISTS)
+#if defined(_WIN32)
+    // the other copy's window to the front (sdl's window class is registered under AppClassName)
+    HWND window = FindWindowA(AppClassName, RsGlobal.appName);
+
+    if (window)
     {
-        HWND window = FindWindowA(AppClassName, RsGlobal.appName);
-
-        if (window)
-        {
-            SetForegroundWindow(window);
-        }
-        else
-        {
-            SetForegroundWindow((HWND)PSGLOBAL(m_field0));
-        }
-
-        return TRUE;
+        SetForegroundWindow(window);
     }
+#endif
 
-    return FALSE;
+    return TRUE;
 }
 
 void isAnisotropySupported()
@@ -1954,113 +1963,99 @@ void isAnisotropySupported()
     anisotropySupported = (((D3DCAPS9*)RwD3D9GetCaps())->RasterCaps >> 17) & 1;
 }
 
-HRESULT unused_DiCreate8()
+// deviation: the mouse is sdl's. Exclusive (directinput's DISCL_EXCLUSIVE, fullscreen play) is sdl's relative mode,
+// which hides the cursor and gives raw movement as the exclusive device did
+long DInput_InitMouseDevice(bool exclusive)
 {
-    HRESULT hr;
+    if (!s_window)
+        return -1;
 
-    if (!PSGLOBAL(m_field18))
-    {
-        hr = DirectInput8Create(GetModuleHandleA(NULL), DIRECTINPUT_VERSION, IID_IDirectInput8A, &PSGLOBAL(m_field18), NULL);
+    PSGLOBAL(m_field1c) = s_window;
+    s_mouseExclusive = exclusive;
+    s_mouseDeltaX = 0.0f;
+    s_mouseDeltaY = 0.0f;
+    s_mouseWheel = 0.0f;
+    UpdateRelativeMouse();
 
-        if (FAILED(hr))
-        {
-            return hr;
-        }
-    }
-
-    return S_OK;
+    return 0;
 }
 
-HRESULT DInput_InitMouseDevice(bool exclusive)
+// a joystick axis in directinput's range, as diPadSetRanges set it
+static LONG PadAxis(SDL_Gamepad* pad, SDL_GamepadAxis axis)
 {
-    HRESULT hr;
-    DWORD flags;
+    return (LONG)SDL_GetGamepadAxis(pad, axis) * 2000 / 32767;
+}
 
-    if (exclusive)
+// deviation: the pad's state from sdl's gamepad in place of directinput's, laid out as a generic usb pad of the
+// original's days: the buttons in the order InitDefaultControlConfigJoyPad's generic defaults expect (ps2 names), the
+// right stick on z and z rotation, the d-pad on the pov hat. Bindings saved from a directinput pad may differ
+static void ReadPadState(SDL_Gamepad* pad, JoyState* state)
+{
+    static const SDL_GamepadButton buttons[] = {
+        SDL_GAMEPAD_BUTTON_EAST,           // 1: circle, fire
+        SDL_GAMEPAD_BUTTON_SOUTH,          // 2: cross, sprint and accelerate
+        SDL_GAMEPAD_BUTTON_WEST,           // 3: square, jump and brake
+        SDL_GAMEPAD_BUTTON_NORTH,          // 4: triangle, enter and exit
+        SDL_GAMEPAD_BUTTON_INVALID,        // 5: l2, the left trigger
+        SDL_GAMEPAD_BUTTON_INVALID,        // 6: r2, the right trigger
+        SDL_GAMEPAD_BUTTON_LEFT_SHOULDER,  // 7: l1
+        SDL_GAMEPAD_BUTTON_RIGHT_SHOULDER, // 8: r1
+        SDL_GAMEPAD_BUTTON_BACK,           // 9: select
+        SDL_GAMEPAD_BUTTON_LEFT_STICK,     // 10: l3
+        SDL_GAMEPAD_BUTTON_RIGHT_STICK,    // 11: r3
+        SDL_GAMEPAD_BUTTON_START,          // 12: start
+        SDL_GAMEPAD_BUTTON_GUIDE,          // 13
+        SDL_GAMEPAD_BUTTON_MISC1,          // 14
+    };
+
+    memset(state, 0, sizeof(*state));
+
+    state->lX = PadAxis(pad, SDL_GAMEPAD_AXIS_LEFTX);
+    state->lY = PadAxis(pad, SDL_GAMEPAD_AXIS_LEFTY);
+    state->lZ = PadAxis(pad, SDL_GAMEPAD_AXIS_RIGHTX);
+    state->lRz = PadAxis(pad, SDL_GAMEPAD_AXIS_RIGHTY);
+
+    for (int i = 0; i < (int)(sizeof(buttons) / sizeof(buttons[0])); i++)
     {
-        flags = DISCL_FOREGROUND | DISCL_EXCLUSIVE;
+        if (buttons[i] != SDL_GAMEPAD_BUTTON_INVALID && SDL_GetGamepadButton(pad, buttons[i]))
+            state->rgbButtons[i] = PAD_DI_BUTTON_DOWN;
     }
-    else
-    {
-        flags = DISCL_FOREGROUND | DISCL_NONEXCLUSIVE;
-    }
+    // the triggers as buttons, past half way
+    if (SDL_GetGamepadAxis(pad, SDL_GAMEPAD_AXIS_LEFT_TRIGGER) > 16384)
+        state->rgbButtons[4] = PAD_DI_BUTTON_DOWN;
+    if (SDL_GetGamepadAxis(pad, SDL_GAMEPAD_AXIS_RIGHT_TRIGGER) > 16384)
+        state->rgbButtons[5] = PAD_DI_BUTTON_DOWN;
 
-    hr = PSDINPUT->CreateDevice(GUID_SysMouse, (LPDIRECTINPUTDEVICE8A*)&PSGLOBAL(m_field1c), NULL);
-
-    if (FAILED(hr))
-    {
-        return hr;
-    }
-
-    hr = PSMOUSE->SetDataFormat(&c_dfDIMouse2);
-
-    if (FAILED(hr))
-    {
-        return hr;
-    }
-
-    hr = PSMOUSE->SetCooperativeLevel((HWND)PSGLOBAL(m_field0), flags);
-
-    if (FAILED(hr))
-    {
-        return hr;
-    }
-
-    PSMOUSE->Acquire();
-
-    return S_OK;
+    // the hat: hundredths of a degree clockwise from up, 0xffff centred
+    int x = (SDL_GetGamepadButton(pad, SDL_GAMEPAD_BUTTON_DPAD_RIGHT) ? 1 : 0) - (SDL_GetGamepadButton(pad, SDL_GAMEPAD_BUTTON_DPAD_LEFT) ? 1 : 0);
+    int y = (SDL_GetGamepadButton(pad, SDL_GAMEPAD_BUTTON_DPAD_DOWN) ? 1 : 0) - (SDL_GetGamepadButton(pad, SDL_GAMEPAD_BUTTON_DPAD_UP) ? 1 : 0);
+    static const DWORD hat[3][3] = {
+        {31500, 0, 4500},      // up-left, up, up-right
+        {27000, 0xffff, 9000}, // left, centre, right
+        {22500, 18000, 13500}, // down-left, down, down-right
+    };
+    for (int i = 0; i < 4; i++)
+        state->rgdwPOV[i] = 0xffff;
+    state->rgdwPOV[0] = hat[y + 1][x + 1];
 }
 
 int CapturePad(unsigned int padID)
 {
-    DIJOYSTATE2 state;
-    LPDIRECTINPUTDEVICE8A* pad = NULL;
-    HRESULT hr;
+    JoyState state;
+    SDL_Gamepad** pad = NULL;
 
-    if (padID == 0)
+    if (padID == 0 || padID == 1)
     {
-        pad = (LPDIRECTINPUTDEVICE8A*)&PSGLOBAL(m_field20);
-    }
-    else if (padID == 1)
-    {
-        pad = (LPDIRECTINPUTDEVICE8A*)&PSGLOBAL(m_field24);
+        pad = PadSlot(padID);
     }
 
-    if (!*pad)
+    if (!pad || !*pad)
     {
         return 0;
     }
 
-    hr = (*pad)->Poll();
-
-    if (FAILED(hr))
-    {
-        hr = (*pad)->Acquire();
-
-        while (hr == DIERR_INPUTLOST)
-        {
-            hr = (*pad)->Acquire();
-        }
-
-        if (FAILED(hr))
-        {
-            return hr;
-        }
-
-        hr = (*pad)->Poll();
-
-        if (FAILED(hr))
-        {
-            return hr;
-        }
-    }
-
-    hr = (*pad)->GetDeviceState(sizeof(DIJOYSTATE2), &state);
-
-    if (FAILED(hr))
-    {
-        return hr;
-    }
+    // sdl updates the pads in its event pump
+    ReadPadState(*pad, &state);
 
     if (ControlsManager.m_bJoyJustInitialised == true)
     {
@@ -2179,148 +2174,78 @@ int CapturePad(unsigned int padID)
     return 0;
 }
 
-HRESULT diPadSetRanges(LPDIRECTINPUTDEVICE8A pad, DWORD padNum)
+// the mouse's movement since the last call, the wheel in WHEEL_DELTA units and the buttons (left, right, middle, x1,
+// x2), as directinput's DIMOUSESTATE2 had them
+long DInput8_GetMouseState(MouseState* state)
 {
-    DIPROPRANGE range;
-    DIDEVICEOBJECTINSTANCEA instance;
-
-    instance.dwSize = sizeof(instance);
-    range.diph.dwSize = sizeof(DIPROPRANGE);
-    range.diph.dwHeaderSize = sizeof(DIPROPHEADER);
-    range.diph.dwHow = DIPH_BYOFFSET;
-    range.diph.dwObj = DIJOFS_X;
-    range.lMin = -2000;
-    range.lMax = 2000;
-
-    if (pad && SUCCEEDED(pad->GetObjectInfo(&instance, DIJOFS_X, DIPH_BYOFFSET)))
-    {
-        if (FAILED(pad->SetProperty(DIPROP_RANGE, &range.diph)))
-        {
-            return 1;
-        }
-    }
-
-    range.diph.dwObj = DIJOFS_Y;
-
-    if (pad && SUCCEEDED(pad->GetObjectInfo(&instance, DIJOFS_Y, DIPH_BYOFFSET)))
-    {
-        if (FAILED(pad->SetProperty(DIPROP_RANGE, &range.diph)))
-        {
-            return 1;
-        }
-    }
-
-    range.diph.dwObj = DIJOFS_Z;
-
-    if (pad && SUCCEEDED(pad->GetObjectInfo(&instance, DIJOFS_Z, DIPH_BYOFFSET)))
-    {
-        if (FAILED(pad->SetProperty(DIPROP_RANGE, &range.diph)))
-        {
-            return 1;
-        }
-
-        AllValidWinJoys.JoyStickNum[padNum].bZAxisPresent = true;
-    }
-
-    range.diph.dwObj = DIJOFS_RZ;
-
-    if (pad && SUCCEEDED(pad->GetObjectInfo(&instance, DIJOFS_RZ, DIPH_BYOFFSET)))
-    {
-        if (FAILED(pad->SetProperty(DIPROP_RANGE, &range.diph)))
-        {
-            return 1;
-        }
-
-        AllValidWinJoys.JoyStickNum[padNum].bZRotPresent = true;
-    }
-
-    return 0;
-}
-
-HRESULT DInput8_GetMouseState(DIMOUSESTATE2* state)
-{
-    HRESULT hr;
-
-    if (!PSMOUSE)
+    if (!PSGLOBAL(m_field1c))
     {
         return 1;
     }
 
-    ZeroMemory(state, 20);
+    memset(state, 0, sizeof(*state));
 
-    hr = PSMOUSE->GetDeviceState(20, state);
+    state->lX = (LONG)s_mouseDeltaX;
+    state->lY = (LONG)s_mouseDeltaY;
+    state->lZ = (LONG)s_mouseWheel;
+    // the fractions stay for the next frame
+    s_mouseDeltaX -= (float)state->lX;
+    s_mouseDeltaY -= (float)state->lY;
+    s_mouseWheel -= (float)state->lZ;
 
-    if (FAILED(hr))
-    {
-        hr = PSMOUSE->Acquire();
+    SDL_MouseButtonFlags buttons = SDL_GetMouseState(NULL, NULL);
+    state->rgbButtons[0] = (buttons & SDL_BUTTON_LMASK) ? PAD_DI_BUTTON_DOWN : 0;
+    state->rgbButtons[1] = (buttons & SDL_BUTTON_RMASK) ? PAD_DI_BUTTON_DOWN : 0;
+    state->rgbButtons[2] = (buttons & SDL_BUTTON_MMASK) ? PAD_DI_BUTTON_DOWN : 0;
+    state->rgbButtons[3] = (buttons & SDL_BUTTON_X1MASK) ? PAD_DI_BUTTON_DOWN : 0;
+    state->rgbButtons[4] = (buttons & SDL_BUTTON_X2MASK) ? PAD_DI_BUTTON_DOWN : 0;
 
-        while (hr == DIERR_INPUTLOST)
-        {
-            hr = PSMOUSE->Acquire();
-        }
-
-        ZeroMemory(state, 20);
-
-        return PSMOUSE->GetDeviceState(20, state);
-    }
-
-    return S_OK;
+    return 0;
 }
 
 void DIReleaseMouse()
 {
-    if (PSMOUSE)
+    if (PSGLOBAL(m_field1c))
     {
-        PSMOUSE->Unacquire();
-        PSMOUSE->Release();
         PSGLOBAL(m_field1c) = NULL;
+        s_mouseExclusive = FALSE;
+        UpdateRelativeMouse();
     }
 }
 
+// closes the pads
 void diRelease()
 {
-    if (PSDINPUT)
+    for (unsigned int i = 0; i < 2; i++)
     {
-        PSDINPUT->Release();
-        PSGLOBAL(m_field18) = NULL;
+        SDL_Gamepad** pad = PadSlot(i);
+        if (*pad)
+        {
+            SDL_CloseGamepad(*pad);
+            *pad = NULL;
+        }
     }
 }
 
-BOOL CALLBACK diPadEnum(LPCDIDEVICEINSTANCEA instance, LPVOID context)
+// a pad into the first free of the two slots
+static bool OpenPad(SDL_JoystickID id)
 {
-    // a static of the function's, as the original has it after the file's .bss (c92468)
-    static RwInt32 nPadsEnumerated; // real name unknown: named from its use here (was unk_c92468)
-    LPDIRECTINPUTDEVICE8A* pad = NULL;
-
-    if (nPadsEnumerated == 0)
+    for (unsigned int i = 0; i < 2; i++)
     {
-        pad = (LPDIRECTINPUTDEVICE8A*)&PSGLOBAL(m_field20);
+        SDL_Gamepad** pad = PadSlot(i);
+        if (*pad && SDL_GetGamepadID(*pad) == id)
+            return false;
     }
-    else if (nPadsEnumerated == 1)
+    for (unsigned int i = 0; i < 2; i++)
     {
-        pad = (LPDIRECTINPUTDEVICE8A*)&PSGLOBAL(m_field24);
-    }
-
-    if (!PSDINPUT->CreateDevice(instance->guidInstance, pad, NULL))
-    {
-        if ((*pad)->SetDataFormat(&c_dfDIJoystick2))
+        SDL_Gamepad** pad = PadSlot(i);
+        if (!*pad)
         {
-            (*pad)->Release();
-            return DIENUM_CONTINUE;
+            *pad = SDL_OpenGamepad(id);
+            return *pad != NULL;
         }
-
-        nPadsEnumerated++;
-
-        if ((*pad)->SetCooperativeLevel((HWND)PSGLOBAL(m_field0), DISCL_FOREGROUND | DISCL_NONEXCLUSIVE))
-        {
-            (*pad)->Release();
-            return DIENUM_CONTINUE;
-        }
-
-        return nPadsEnumerated != 2;
     }
-
-    return DIENUM_CONTINUE;
+    return false;
 }
 
 // Defined here, ahead of init: the original has them at 747160 and 747170, among osw.cpp's own functions right ahead of
@@ -2470,6 +2395,24 @@ RwBool psInitialize()
     PsGlobal.m_field24 = NULL;
     RsGlobal.ps = &PsGlobal;
 
+    // deviation: the window, input and timers are sdl's (the original's were win32 and directinput)
+    SDL_SetMainReady();
+#if defined(_WIN32)
+    // the window class keeps the original's name (isAlreadyRunning finds the other copy by it) and its icon
+    SDL_RegisterApp(AppClassName, 0, GetModuleHandleA(NULL));
+    SDL_SetHint(SDL_HINT_WINDOWS_INTRESOURCE_ICON, "100");
+    SDL_SetHint(SDL_HINT_WINDOWS_INTRESOURCE_ICON_SMALL, "100");
+#endif
+    // letters keep their latin keycodes on other layouts (MapVirtualKey's), the french number row keeps its own
+    SDL_SetHint(SDL_HINT_KEYCODE_OPTIONS, "latin_letters");
+    // the d3d9 device owns fullscreen, sdl mustn't minimize the window on focus loss for it
+    SDL_SetHint(SDL_HINT_VIDEO_MINIMIZE_ON_FOCUS_LOSS, "0");
+    if (!SDL_Init(SDL_INIT_VIDEO | SDL_INIT_GAMEPAD))
+    {
+        PlatMessageBox(RsGlobal.appName, SDL_GetError(), PLAT_MESSAGEBOX_ERROR);
+        return FALSE;
+    }
+
     CFileMgr::Initialise();
     InitUserDirectories();
     InitialiseLanguage();
@@ -2500,10 +2443,11 @@ RwBool psInitialize()
         mov dword ptr cpuVendor + 8, ecx
         }
 
+    windowsVersion = 0;
+
+#if defined(_WIN32)
     version.dwOSVersionInfoSize = sizeof(version);
     GetVersionExA(&version);
-
-    windowsVersion = 0;
 
     if (version.dwPlatformId == VER_PLATFORM_WIN32_NT)
     {
@@ -2531,6 +2475,10 @@ RwBool psInitialize()
             windowsVersion = 0;
         }
     }
+#else
+    // an nt of today's
+    windowsVersion = 4;
+#endif
 
     FrontEndMenuManager.LoadSettings();
 
@@ -2538,69 +2486,59 @@ RwBool psInitialize()
 
     if (windowsVersion == 0)
     {
-        MessageBoxA(NULL, TheText.Get("WIN_95"), TheText.Get("WIN_TTL"), MB_OK);
+        PlatMessageBox(TheText.Get("WIN_TTL"), TheText.Get("WIN_95"), PLAT_MESSAGEBOX_INFORMATION);
         return FALSE;
     }
 
     if (DXVersion < 0x900)
     {
-        MessageBoxA(NULL, TheText.Get("WIN_DX"), TheText.Get("WIN_TTL"), MB_OK);
+        PlatMessageBox(TheText.Get("WIN_TTL"), TheText.Get("WIN_DX"), PLAT_MESSAGEBOX_INFORMATION);
         return FALSE;
     }
 
+#if defined(_WIN32)
     GlobalMemoryStatus(&memory);
 
     dwTotalPhysMemory = memory.dwTotalPhys;
     dwAvailPhysMemory = memory.dwAvailPhys;
     dwTotalVirtualMemory = memory.dwTotalVirtual;
     dwAvailVirtualMemory = memory.dwAvailVirtual;
+#else
+#pragma todo("the memory figures off windows (nothing reads them yet)")
+#endif
 
-    if (!checkDirectSound())
-    {
-        MessageBoxA(NULL, TheText.Get("WIN_NSC"), TheText.Get("WIN_TTL"), MB_ICONWARNING);
-        return FALSE;
-    }
+    // deviation: no directsound check for a sound card (WIN_NSC), the audio's own start reports its failure
 
     TheText.Unload(false);
 
     return TRUE;
 }
 
-HRESULT initPads()
+// the pads sdl has, into the two slots; 0 when the first is there, as the original's
+long initPads()
 {
-    HRESULT hr;
+    int count = 0;
+    SDL_JoystickID* pads = SDL_GetGamepads(&count);
 
-    hr = PSDINPUT->EnumDevices(DI8DEVCLASS_GAMECTRL, diPadEnum, NULL, DIEDFL_ATTACHEDONLY);
-
-    if (hr)
+    for (int i = 0; pads && i < count; i++)
     {
-        return hr;
+        OpenPad(pads[i]);
     }
+    SDL_free(pads);
 
-    if (PSGLOBAL(m_field20))
-    {
-        hr = diPadSetRanges((LPDIRECTINPUTDEVICE8A)PSGLOBAL(m_field20), 0);
-
-        if (PSGLOBAL(m_field24))
-        {
-            hr = diPadSetRanges((LPDIRECTINPUTDEVICE8A)PSGLOBAL(m_field24), 1);
-        }
-
-        return 0;
-    }
-
-    return 1;
+    return PSGLOBAL(m_field20) ? 0 : 1;
 }
 
-// The last test is for rsNULL, returning false: as `if (*ck != rsNULL) return true;` its return merges with VK_TAB's
-// where the original's merges with VK_RETURN's
-bool gtaTranslateKey(RsKeyCodes* ck, LPARAM lParam, UINT vk)
+// deviation: from sdl's key events in place of WM_KEYDOWN's virtual keys. The keypad's keys are always the keypad's, as
+// the original gave them with num lock off too; the shifts go through gtaTranslateShiftKey
+static bool gtaTranslateKey(RsKeyCodes* ck, SDL_Scancode scancode, SDL_Keycode key)
 {
     *ck = rsNULL;
 
-    switch (vk)
+    switch (scancode)
     {
-        case VK_SHIFT:
+        case SDL_SCANCODE_LSHIFT:
+        case SDL_SCANCODE_RSHIFT:
             if (windowsVersion == 1)
             {
                 *ck = rsSHIFT;
@@ -2608,215 +2546,229 @@ bool gtaTranslateKey(RsKeyCodes* ck, LPARAM lParam, UINT vk)
 
             break;
 
-        case VK_RETURN:
-            *ck = lParam & 0x1000000 ? rsNUMPAD_ENTER : rsENTER;
+        case SDL_SCANCODE_RETURN:
+            *ck = rsENTER;
             return true;
 
-        case VK_CONTROL:
-            *ck = lParam & 0x1000000 ? rsRCTRL : rsLCTRL;
+        case SDL_SCANCODE_KP_ENTER:
+            *ck = rsNUMPAD_ENTER;
             return true;
 
-        case VK_MENU:
-            *ck = lParam & 0x1000000 ? rsRALT : rsLALT;
+        case SDL_SCANCODE_LCTRL:
+            *ck = rsLCTRL;
             return true;
 
-        case VK_APPS:
+        case SDL_SCANCODE_RCTRL:
+            *ck = rsRCTRL;
+            return true;
+
+        case SDL_SCANCODE_LALT:
+            *ck = rsLALT;
+            return true;
+
+        case SDL_SCANCODE_RALT:
+            *ck = rsRALT;
+            return true;
+
+        case SDL_SCANCODE_APPLICATION:
             *ck = rsRIGHT_CLICK_MENU;
             return true;
 
-        case VK_PAUSE:
+        case SDL_SCANCODE_PAUSE:
             *ck = rsPAUSE_BREAK;
             return true;
 
-        case VK_CAPITAL:
+        case SDL_SCANCODE_CAPSLOCK:
             *ck = rsCAPSLK;
             return true;
 
-        case VK_ESCAPE:
+        case SDL_SCANCODE_ESCAPE:
             *ck = rsESC;
             return true;
 
-        case VK_PRIOR:
-            *ck = lParam & 0x1000000 ? rsPGUP : rsNUMPAD_NINE;
+        case SDL_SCANCODE_PAGEUP:
+            *ck = rsPGUP;
             return true;
 
-        case VK_NEXT:
-            *ck = lParam & 0x1000000 ? rsPGDN : rsNUMPAD_THREE;
+        case SDL_SCANCODE_PAGEDOWN:
+            *ck = rsPGDN;
             return true;
 
-        case VK_END:
-            *ck = lParam & 0x1000000 ? rsEND : rsNUMPAD_ONE;
+        case SDL_SCANCODE_END:
+            *ck = rsEND;
             return true;
 
-        case VK_HOME:
-            *ck = lParam & 0x1000000 ? rsHOME : rsNUMPAD_SEVEN;
+        case SDL_SCANCODE_HOME:
+            *ck = rsHOME;
             return true;
 
-        case VK_LEFT:
-            *ck = lParam & 0x1000000 ? rsLEFT : rsNUMPAD_FOUR;
+        case SDL_SCANCODE_LEFT:
+            *ck = rsLEFT;
             return true;
 
-        case VK_UP:
-            *ck = lParam & 0x1000000 ? rsUP : rsNUMPAD_EIGHT;
+        case SDL_SCANCODE_UP:
+            *ck = rsUP;
             return true;
 
-        case VK_RIGHT:
-            *ck = lParam & 0x1000000 ? rsRIGHT : rsNUMPAD_SIX;
+        case SDL_SCANCODE_RIGHT:
+            *ck = rsRIGHT;
             return true;
 
-        case VK_DOWN:
-            *ck = lParam & 0x1000000 ? rsDOWN : rsNUMPAD_TWO;
+        case SDL_SCANCODE_DOWN:
+            *ck = rsDOWN;
             return true;
 
-        case VK_INSERT:
-            *ck = lParam & 0x1000000 ? rsINS : rsNUMPAD_ZERO;
+        case SDL_SCANCODE_INSERT:
+            *ck = rsINS;
             return true;
 
-        case VK_DELETE:
-            *ck = lParam & 0x1000000 ? rsDEL : rsNUMPAD_DOT;
+        case SDL_SCANCODE_DELETE:
+            *ck = rsDEL;
             return true;
 
-        case VK_LWIN:
+        case SDL_SCANCODE_LGUI:
             *ck = rsLEFT_WINDOW_KEY;
             return true;
 
-        case VK_RWIN:
+        case SDL_SCANCODE_RGUI:
             *ck = rsRIGHT_WINDOW_KEY;
             return true;
 
-        case VK_NUMPAD0:
+        case SDL_SCANCODE_KP_0:
             *ck = rsNUMPAD_ZERO;
             return true;
 
-        case VK_NUMPAD1:
+        case SDL_SCANCODE_KP_1:
             *ck = rsNUMPAD_ONE;
             return true;
 
-        case VK_NUMPAD2:
+        case SDL_SCANCODE_KP_2:
             *ck = rsNUMPAD_TWO;
             return true;
 
-        case VK_NUMPAD3:
+        case SDL_SCANCODE_KP_3:
             *ck = rsNUMPAD_THREE;
             return true;
 
-        case VK_NUMPAD4:
+        case SDL_SCANCODE_KP_4:
             *ck = rsNUMPAD_FOUR;
             return true;
 
-        case VK_NUMPAD5:
+        case SDL_SCANCODE_KP_5:
             *ck = rsNUMPAD_FIVE;
             return true;
 
-        case VK_NUMPAD6:
+        case SDL_SCANCODE_KP_6:
             *ck = rsNUMPAD_SIX;
             return true;
 
-        case VK_NUMPAD7:
+        case SDL_SCANCODE_KP_7:
             *ck = rsNUMPAD_SEVEN;
             return true;
 
-        case VK_NUMPAD8:
+        case SDL_SCANCODE_KP_8:
             *ck = rsNUMPAD_EIGHT;
             return true;
 
-        case VK_NUMPAD9:
+        case SDL_SCANCODE_KP_9:
             *ck = rsNUMPAD_NINE;
             return true;
 
-        case VK_MULTIPLY:
+        case SDL_SCANCODE_KP_MULTIPLY:
             *ck = rsNUMPAD_STAR;
             return true;
 
-        case VK_DIVIDE:
+        case SDL_SCANCODE_KP_DIVIDE:
             *ck = rsNUMPAD_FRW_SLASH;
             return true;
 
-        case VK_ADD:
+        case SDL_SCANCODE_KP_PLUS:
             *ck = rsNUMPAD_PLUS_SIGN;
             return true;
 
-        case VK_SUBTRACT:
+        case SDL_SCANCODE_KP_MINUS:
             *ck = rsNUMPAD_MINUS;
             return true;
 
-        case VK_DECIMAL:
+        case SDL_SCANCODE_KP_PERIOD:
             *ck = rsNUMPAD_DOT;
             return true;
 
-        case VK_F1:
+        case SDL_SCANCODE_F1:
             *ck = rsF1;
             return true;
 
-        case VK_F2:
+        case SDL_SCANCODE_F2:
             *ck = rsF2;
             return true;
 
-        case VK_F3:
+        case SDL_SCANCODE_F3:
             *ck = rsF3;
             return true;
 
-        case VK_F4:
+        case SDL_SCANCODE_F4:
             *ck = rsF4;
             return true;
 
-        case VK_F5:
+        case SDL_SCANCODE_F5:
             *ck = rsF5;
             return true;
 
-        case VK_F6:
+        case SDL_SCANCODE_F6:
             *ck = rsF6;
             return true;
 
-        case VK_F7:
+        case SDL_SCANCODE_F7:
             *ck = rsF7;
             return true;
 
-        case VK_F8:
+        case SDL_SCANCODE_F8:
             *ck = rsF8;
             return true;
 
-        case VK_F9:
+        case SDL_SCANCODE_F9:
             *ck = rsF9;
             return true;
 
-        case VK_F10:
+        case SDL_SCANCODE_F10:
             *ck = rsF10;
             return true;
 
-        case VK_F11:
+        case SDL_SCANCODE_F11:
             *ck = rsF11;
             return true;
 
-        case VK_F12:
+        case SDL_SCANCODE_F12:
             *ck = rsF12;
             return true;
 
-        case VK_NUMLOCK:
+        case SDL_SCANCODE_NUMLOCKCLEAR:
             *ck = rsNUMLOCK;
             return true;
 
-        case VK_SCROLL:
+        case SDL_SCANCODE_SCROLLLOCK:
             *ck = rsSCROLL_LOCK;
             return true;
 
-        case VK_BACK:
+        case SDL_SCANCODE_BACKSPACE:
             *ck = rsBACKSP;
             return true;
 
-        case VK_TAB:
+        case SDL_SCANCODE_TAB:
             *ck = rsTAB;
             return true;
 
         default:
-        {
-            int character = (WORD)MapVirtualKeyA(vk, 2);
-
-            if (character < 255)
+            // MapVirtualKey's character: the layout's unshifted one, letters in capitals
+            if (key > 0 && key < 255)
             {
-                *ck = (RsKeyCodes)character;
+                if (key >= 'a' && key <= 'z')
+                {
+                    key -= 'a' - 'A';
+                }
+
+                *ck = (RsKeyCodes)key;
             }
-        }
     }
 
     if (*ck == rsNULL)
@@ -2829,6 +2781,8 @@ bool gtaTranslateKey(RsKeyCodes* ck, LPARAM lParam, UINT vk)
 
 extern "C" void gtaTranslateShiftKey(RsKeyCodes* ck, int down)
 {
+    const bool* keys = SDL_GetKeyboardState(NULL);
+
     if (windowsVersion == 1)
     {
         return;
@@ -2836,7 +2790,7 @@ extern "C" void gtaTranslateShiftKey(RsKeyCodes* ck, int down)
 
     *ck = rsNULL;
 
-    if (GetKeyState(VK_LSHIFT) & 0x8000)
+    if (keys[SDL_SCANCODE_LSHIFT])
     {
         *ck = rsLSHIFT;
     }
@@ -2848,7 +2802,7 @@ extern "C" void gtaTranslateShiftKey(RsKeyCodes* ck, int down)
 
     *ck = rsNULL;
 
-    if (GetKeyState(VK_RSHIFT) & 0x8000)
+    if (keys[SDL_SCANCODE_RSHIFT])
     {
         *ck = rsRSHIFT;
     }
@@ -2860,7 +2814,7 @@ extern "C" void gtaTranslateShiftKey(RsKeyCodes* ck, int down)
 
     *ck = rsNULL;
 
-    if (!(GetKeyState(VK_LSHIFT) & 0x8000))
+    if (!keys[SDL_SCANCODE_LSHIFT])
     {
         *ck = rsLSHIFT;
     }
@@ -2872,7 +2826,7 @@ extern "C" void gtaTranslateShiftKey(RsKeyCodes* ck, int down)
 
     *ck = rsNULL;
 
-    if (!(GetKeyState(VK_RSHIFT) & 0x8000))
+    if (!keys[SDL_SCANCODE_RSHIFT])
     {
         *ck = rsRSHIFT;
     }
@@ -2883,352 +2837,471 @@ extern "C" void gtaTranslateShiftKey(RsKeyCodes* ck, int down)
     }
 }
 
-// (tagacc, 2026-11-15) MATCHES with WM_CLOSE's `return 0` as a goto to a `return 0;` after the last DefWindowProcA:
-// the empty case merges into the latest `return 0` before it in the epilogue's jump list (reverse source order), so
-// WM_CLOSE's has to be written after every other one. PC only, no Steam copy found. That goto was #2660's FAKEMATCH,
-// replaced by the case order below (fm-2660).
-// (small, 2026-11-15) Cases leaving by `break` to one shared `return 0;` at the end, with `default:` and the old
-// `break` cases each returning DefWindowProcA: 1212-1258 bytes off from +5 (all ten `return 0`s, all but WM_CLOSE's,
-// only those after WM_CLOSE with or without WM_TIMER's), as the DefWindowProcA cases then get calls of their own.
-// (idajmp, 2026-11-14) The empty case's copy follows a jmp, so it merges into the first identical `xor eax, eax; jmp`
-// in the epilogue's jump list (docs/symptoms/2026-11-14-2316-*), and that list holds the returns in reverse source
-// order: WM_CLOSE's would have to be written after every other `return 0`, or be threaded there late. WM_CLOSE falling
-// into the empty case keeps one shared copy only while it stays after WM_CLOSE's body, but cl lays the 0x200 table's
-// dispatch right in front of it (0x20a's target), so it starts after a table jump and merges anyway (2 bytes, as do
-// both label orders and the case placed before WM_CLOSE; WM_CLOSE last is 43).
-// (solo77, 2026-11-14) 150 -> 2 bytes. Every register difference was one step of the eax/ecx/edx rotation, starting
-// in WM_SIZING: with plain int width and height locals (either order, or the call written inline) `window` is loaded
-// into eax, one pick behind the original, and every later case follows (LBUTTONDOWN, MOUSEMOVE, the unit mask's
-// shl/test, the last DefWindowProcA). Any aggregate local for the size, assigned height first, gives the original's
-// registers in WM_SIZING and so in the rest of the function: RwRect, RECT, SIZE and int[2] all do, width first is 15
-// bytes off, so which type it was isn't decided (RwRect, as WM_SIZE has one). A scratch switch shows the rotation: a
-// case moved ahead shifts the next case's `movsx ecx/edx` to `movsx edx/eax`, the pattern this draft had.
-// What's left is one jump table entry: 0x20a goes to LBUTTONUP's epilogue copy (74833e) where the original's goes to
-// WM_CLOSE's (748048), as WM_TIMER's `je` does here too. The log has `merge tail n=1` of the empty `return 0` into the
-// latest `return 0` before it in the epilogue's jump list, LBUTTONUP's, wherever the case is (first, last, before or
-// after WM_CLOSE, before LBUTTONUP), split or swapped, as a fallthrough from WM_CLOSE, with LBUTTONUP split into its
-// three cases in four orders, with `default: break;` or a result local for the last call.
-// (solo19, 2026-11-14) WM_MOUSEMOVE through 16-bit locals (`short x = LOWORD(lParam); short y = HIWORD(lParam);` in
-// either order, the shifts written out, y alone): the same 150 bytes, so the x and y registers follow the function's
-// eax pattern, not a 16-bit variable.
-// (lines, 2026-11-14) No line table to read: MainWndProc is PC-only, with no function in libGTASA.so.
-// Not in NONMATCHING as InitApplication and WinMain, and through them the register arguments of the static functions,
-// need it. Registers differ in WM_SIZING and WM_MOUSEMOVE, and WM_DEVICECHANGE's returns are laid out differently.
-// The drive letter is unsigned (the original's `jb`). The DVD-inserted path's DefWindowProcA is the function's last one
-// in the original: here cl passes the known message and wParam as constants, so the two calls don't merge; a goto to
-// the last return makes them share it (300 -> 150 bytes) but isn't kept. The width/height locals, the call written inline,
-// and the unit mask test either way round don't change WM_SIZING or the shl/test order.
-// (ch2, 2026-11-13) The DVD loop is a `while (true)` that both outcomes break out of, as the original's two blocks after
-// it each jump to the last DefWindowProcA (300 -> 150 bytes, the same size as the original now). What's left is one
-// pattern: where the original loads `window` or `wParam` it skips eax (WM_SIZING's window in ecx after the height is
-// pushed, SetCapture's in edx, the last DefWindowProcA's wParam and window in ecx and edx, WM_MOUSEMOVE's x and y in ecx
-// and edx with lParam left in eax, `mov eax, ebx / shl eax, cl / test [ebp + 0Ch], eax` for the unit mask), and
-// WM_SIZING keeps top and left in edi and esi where ours has esi and ebp. Not moved by: x and y as int locals or a POINTS,
-// `(short)lParam` and `(short)(lParam >> 16)`, the mask as a local or second operand, top and left as locals. Y stored
-// ahead of X changes the instructions (79 to 69 differing) but not the registers.
-// (ch20, 2026-11-13) Not a merged copy, as far as case bodies go: a SetCapture for each of the three button-down
-// cases makes `window` a register (379 bytes), and the button-up, destroy/close and timer cases split change nothing.
-// The first difference in address order is WM_SIZING (7482ca: top and left in edi and esi, here esi and ebp, and
-// `window` loaded into ecx after the height's push, here into eax ahead of `push 2`); none of those loads is a node
-// of the allocator's log, so there's no priority to compare. One of SetWindowPos's three zeros made a variable (a
-// probe) moves top to edx and puts the load of `window` after the push, in ecx, as the original has it, so the
-// constants counted in that block do reach these registers; two or three made variables don't. Not followed further.
-// (fm-2660, 2026-11-18) WM_DESTROY/WM_CLOSE, WM_KILLFOCUS and WM_SETFOCUS are the switch's last cases. WM_TIMER and 0x20a
-// share WM_CLOSE's `return 0`, and cross-jumping merges the empty case into the `return 0` written last in the source
-// (docs/symptoms/2026-11-14-2316-*), so WM_CLOSE's comes after every other one. The case bodies are laid out grouped by
-// the jump table or compare that reaches them, in source order within each group: with WM_CLOSE last but the focus cases
-// in place, its body went after WM_SETFOCUS's (42 bytes), and the empty case's position doesn't matter.
-LRESULT CALLBACK MainWndProc(HWND window, UINT message, WPARAM wParam, LPARAM lParam)
+// The window's events, which were MainWndProc's messages (its matching notes are in this file's history). sa-mp's gui
+// still takes windows' messages, so the events it wants are handed to it as those (deviation: from sdl's events)
+
+// the window was resized inside a drag of its frame
+static RwBool s_resizedInSizeMove;
+// inside ProcessEvents' pump
+static RwBool s_inPump;
+
+static bool SendGuiMessage(UINT message, WPARAM wParam, LPARAM lParam)
 {
-    // a static of the function's, as the original has it after the file's .bss (c9246c)
-    static RwBool bWindowResized; // real name unknown: named from its use in WM_SIZE (was unk_c9246c)
+    return GuiWndProc((HWND)PSGLOBAL(m_field0), message, wParam, lParam);
+}
+
+// the MK_ flags of a mouse message
+static WPARAM MouseMessageFlags()
+{
+    SDL_MouseButtonFlags buttons = SDL_GetMouseState(NULL, NULL);
+    SDL_Keymod mod = SDL_GetModState();
+    WPARAM flags = 0;
+
+    if (buttons & SDL_BUTTON_LMASK)
+        flags |= MK_LBUTTON;
+    if (buttons & SDL_BUTTON_RMASK)
+        flags |= MK_RBUTTON;
+    if (buttons & SDL_BUTTON_MMASK)
+        flags |= MK_MBUTTON;
+    if (buttons & SDL_BUTTON_X1MASK)
+        flags |= MK_XBUTTON1;
+    if (buttons & SDL_BUTTON_X2MASK)
+        flags |= MK_XBUTTON2;
+    if (mod & SDL_KMOD_SHIFT)
+        flags |= MK_SHIFT;
+    if (mod & SDL_KMOD_CTRL)
+        flags |= MK_CONTROL;
+    return flags;
+}
+
+static LPARAM PointParam(float x, float y)
+{
+    return MAKELPARAM((short)x, (short)y);
+}
+
+// the client size into the camera, as WM_SIZE did
+static void WindowSized(int width, int height)
+{
+    RwRect rect;
+
+    rect.x = 0;
+    rect.y = 0;
+    rect.w = width;
+    rect.h = height;
+
+    if (bRWInitialised && rect.h > 0 && rect.w > 0 && !(SDL_GetWindowFlags(s_window) & SDL_WINDOW_MINIMIZED))
+    {
+        RsEventHandler(rsCAMERASIZE, &rect);
+
+        // sa-mp: windowed, the post effects' buffers follow the client size (the fonts once the drag ends)
+        if (IsWindowedMode() && !s_toggling)
+        {
+            ScreenSizeChanged(!s_inSizeMove);
+            if (s_inSizeMove)
+                s_resizedInSizeMove = TRUE;
+        }
+    }
+}
+
+static void WindowFocused(bool focused)
+{
+    if (!focused)
+    {
+        // sa-mp: windowed keeps its sound in the background, and lets go of the mouse
+        if (IsWindowedMode())
+        {
+            ReleaseMouse();
+            // the normal arrow over an unfocused window (WM_SETCURSOR's)
+            SDL_ShowCursor();
+        }
+        else if (!s_soundsPaused)
+        {
+            AudioEngine.PauseAllSounds();
+            s_soundsPaused = TRUE;
+        }
+        ForegroundApp = FALSE;
+        RsEventHandler(rsACTIVATE, (void*)FALSE);
+    }
+    else
+    {
+        if (s_soundsPaused)
+        {
+            AudioEngine.ResumeAllSounds();
+            s_soundsPaused = FALSE;
+        }
+        SDL_HideCursor();
+        RsEventHandler(rsACTIVATE, (void*)TRUE);
+        ForegroundApp = TRUE;
+    }
+
+    CPad::GetPad(0)->Clear(false, true);
+    CPad::GetPad(1)->Clear(false, true);
+
+    // WM_ACTIVATEAPP's: the desktop gets its gamma back while the game is away
+    if (bGammaSaved)
+    {
+        IDirect3DDevice9* device = (IDirect3DDevice9*)RwD3D9GetCurrentD3DDevice();
+
+        if (device)
+        {
+            device->SetGammaRamp(0, D3DSGR_CALIBRATE, focused ? &gammaTable : &savedGamma);
+        }
+    }
+
+    UpdateRelativeMouse();
+}
+
+// a key into the gui, as WM_KEYDOWN/WM_KEYUP (WM_SYSKEY* with alt held) and the WM_CHAR TranslateMessage made of the
+// control keys; true if the gui took the key
+static bool KeyToGui(const SDL_KeyboardEvent& key)
+{
+    int vk = PlatScancodeToVirtualKey(key.scancode);
+    bool alt = (key.mod & SDL_KMOD_ALT) != 0;
+    bool ctrl = (key.mod & SDL_KMOD_CTRL) != 0;
+
+    if (!vk)
+        return false;
+
+    LPARAM lParam = 1 | ((LPARAM)(key.raw & 0xff) << 16);
+    if (PlatIsExtendedScancode(key.scancode))
+        lParam |= 1 << 24;
+    if (alt)
+        lParam |= 1 << 29;
+    if (key.repeat || !key.down)
+        lParam |= 1 << 30;
+    if (!key.down)
+        lParam |= 1u << 31;
+
+    bool system = (alt && !ctrl) || vk == VK_F10;
+    UINT message = key.down ? (system ? WM_SYSKEYDOWN : WM_KEYDOWN) : (system ? WM_SYSKEYUP : WM_KEYUP);
+
+    bool taken = SendGuiMessage(message, vk, lParam);
+
+    // the characters text input doesn't give: enter, escape, backspace, tab and ctrl's letters. TranslateMessage made
+    // them ahead of the key's message, whether the gui took the key or not
+    if (key.down && !system && !(ctrl && alt))
+    {
+        WPARAM character = 0;
+
+        if (vk == VK_RETURN)
+            character = ctrl ? 10 : 13;
+        else if (vk == VK_ESCAPE)
+            character = 27;
+        else if (vk == VK_BACK)
+            character = 8;
+        else if (vk == VK_TAB)
+            character = 9;
+        else if (ctrl && vk >= 'A' && vk <= 'Z')
+            character = vk - 'A' + 1;
+
+        if (character)
+            SendGuiMessage(WM_CHAR, character, lParam);
+    }
+
+    return taken;
+}
+
+static void HandleKey(const SDL_KeyboardEvent& key)
+{
+    int vk = PlatScancodeToVirtualKey(key.scancode);
+
+    if (key.down && vk)
+    {
+        PlatNoteKeyPressed(vk);
+        // the left and right ones as well, for GetAsyncKeyState's tests of them
+        if (key.scancode == SDL_SCANCODE_LSHIFT)
+            PlatNoteKeyPressed(VK_LSHIFT);
+        else if (key.scancode == SDL_SCANCODE_RSHIFT)
+            PlatNoteKeyPressed(VK_RSHIFT);
+        else if (key.scancode == SDL_SCANCODE_LCTRL)
+            PlatNoteKeyPressed(VK_LCONTROL);
+        else if (key.scancode == SDL_SCANCODE_RCTRL)
+            PlatNoteKeyPressed(VK_RCONTROL);
+        else if (key.scancode == SDL_SCANCODE_LALT)
+            PlatNoteKeyPressed(VK_LMENU);
+        else if (key.scancode == SDL_SCANCODE_RALT)
+            PlatNoteKeyPressed(VK_RMENU);
+    }
 
     // sa-mp: alt+enter switches between fullscreen and windowed, ahead of everything else
-    if (message == WM_SYSKEYDOWN && wParam == VK_RETURN && (lParam & (1 << 29)) && !(lParam & (1 << 30)))
+    if (key.down && !key.repeat && key.scancode == SDL_SCANCODE_RETURN && (key.mod & SDL_KMOD_ALT))
     {
         ToggleWindowedMode();
-        return 0;
+        return;
     }
 
     // samp: chat, dialogs and other gui elements take keyboard input first
-    if (GuiWndProc(window, message, wParam, lParam))
-        return 0;
+    if (KeyToGui(key))
+        return;
 
-    switch (message)
+    RsKeyCodes ck;
+
+    if (gtaTranslateKey(&ck, key.scancode, key.key))
     {
-        case WM_SIZE:
-        {
-            RwRect rect;
+        RsKeyboardEventHandler(key.down ? rsKEYDOWN : rsKEYUP, &ck);
+    }
 
-            rect.x = 0;
-            rect.y = 0;
-            rect.w = LOWORD(lParam);
-            rect.h = HIWORD(lParam);
+    if (key.scancode == SDL_SCANCODE_LSHIFT || key.scancode == SDL_SCANCODE_RSHIFT)
+    {
+        gtaTranslateShiftKey(&ck, key.down);
+    }
+}
 
-            if (bRWInitialised && rect.h > 0 && rect.w > 0 && wParam != SIZE_MINIMIZED)
-            {
-                RsEventHandler(rsCAMERASIZE, &rect);
+// typed text into the gui as WM_CHARs in the game's code page; what it can't represent is dropped
+static void HandleText(const SDL_TextInputEvent& text)
+{
+    char characters[256];
+    size_t count = PlatUtf8ToGame(text.text, characters, sizeof(characters));
 
-                // sa-mp: windowed, the post effects' buffers follow the client size (the fonts once the drag ends)
-                if (IsWindowedMode() && !s_toggling)
-                    ScreenSizeChanged(!s_inSizeMove);
+    for (size_t i = 0; i < count; i++)
+    {
+        SendGuiMessage(WM_CHAR, (unsigned char)characters[i], 1);
+    }
+}
 
-                if (rect.w == LOWORD(lParam) || rect.h == HIWORD(lParam))
-                {
-                    bWindowResized = FALSE;
-                }
-                else
-                {
-                    WINDOWPLACEMENT placement;
+static void HandleMouseButton(const SDL_MouseButtonEvent& button)
+{
+    UINT message = 0;
+    WPARAM extra = 0;
 
-                    bWindowResized = TRUE;
-
-                    ReleaseCapture();
-                    GetWindowPlacement(window, &placement);
-
-                    if (placement.showCmd == SW_SHOWMAXIMIZED)
-                    {
-                        SendMessageA(window, WM_WINDOWPOSCHANGED, 0, 0);
-                    }
-                }
-            }
-
-            return 0;
-        }
-
-        case WM_ACTIVATE:
-            if (LOWORD(wParam) == WA_INACTIVE)
-            {
-                // sa-mp: windowed keeps its sound in the background, and lets go of the mouse
-                if (IsWindowedMode())
-                    ReleaseMouse();
-                else if (!s_soundsPaused)
-                {
-                    AudioEngine.PauseAllSounds();
-                    s_soundsPaused = TRUE;
-                }
-                ForegroundApp = FALSE;
-                SetTimer(window, 1, (UINT)(1000.0f / RsGlobal.maxFPS), NULL);
-                RsEventHandler(rsACTIVATE, (void*)FALSE);
-            }
-            else
-            {
-                if (s_soundsPaused)
-                {
-                    AudioEngine.ResumeAllSounds();
-                    s_soundsPaused = FALSE;
-                }
-                ShowCursor(FALSE);
-                RsEventHandler(rsACTIVATE, (void*)TRUE);
-                ForegroundApp = TRUE;
-            }
-
-            CPad::GetPad(0)->Clear(false, true);
-            CPad::GetPad(1)->Clear(false, true);
+    switch (button.button)
+    {
+        case SDL_BUTTON_LEFT:
+            message = button.down ? WM_LBUTTONDOWN : WM_LBUTTONUP;
+            if (button.down)
+                PlatNoteKeyPressed(VK_LBUTTON);
             break;
-
-        case WM_ACTIVATEAPP:
-            if (bGammaSaved)
-            {
-                IDirect3DDevice9* device = (IDirect3DDevice9*)RwD3D9GetCurrentD3DDevice();
-
-                if (!wParam)
-                {
-                    if (device)
-                    {
-                        device->SetGammaRamp(0, D3DSGR_CALIBRATE, &savedGamma);
-                    }
-                }
-                else
-                {
-                    if (device)
-                    {
-                        device->SetGammaRamp(0, D3DSGR_CALIBRATE, &gammaTable);
-                    }
-                }
-            }
-
-            CPad::GetPad(0)->Clear(false, true);
-            CPad::GetPad(1)->Clear(false, true);
-            return 0;
-
-        case WM_SETCURSOR:
-            // sa-mp: windowed, the frame and an unfocused window get the normal arrow
-            if (IsWindowedMode() && (LOWORD(lParam) != HTCLIENT || GetForegroundWindow() != window))
-            {
-                while (ShowCursor(TRUE) < 0)
-                    ;
-                break;
-            }
-            ShowCursor(FALSE);
-            SetCursor(NULL);
+        case SDL_BUTTON_RIGHT:
+            message = button.down ? WM_RBUTTONDOWN : WM_RBUTTONUP;
+            if (button.down)
+                PlatNoteKeyPressed(VK_RBUTTON);
             break;
-
-        case WM_SYSCHAR:
-            // no beep for alt+enter
-            if (wParam == VK_RETURN)
-                return 0;
+        case SDL_BUTTON_MIDDLE:
+            message = button.down ? WM_MBUTTONDOWN : WM_MBUTTONUP;
+            if (button.down)
+                PlatNoteKeyPressed(VK_MBUTTON);
             break;
-
-        case WM_SYSCOMMAND:
-            // alt alone would open the window menu, whose modal loop stops the game
-            if ((wParam & 0xfff0) == SC_KEYMENU)
-                return 0;
+        case SDL_BUTTON_X1:
+            message = button.down ? WM_XBUTTONDOWN : WM_XBUTTONUP;
+            extra = (WPARAM)XBUTTON1 << 16;
+            if (button.down)
+                PlatNoteKeyPressed(VK_XBUTTON1);
             break;
-
-        case WM_ENTERSIZEMOVE:
-            // the drag's modal loop: a timer keeps the game (and the netcode) running through it
-            s_inSizeMove = TRUE;
-            SetTimer(window, 2, 15, NULL);
-            break;
-
-        case WM_EXITSIZEMOVE:
-            s_inSizeMove = FALSE;
-            KillTimer(window, 2);
-            if (IsWindowedMode() && bRWInitialised)
-            {
-                ScreenSizeChanged(TRUE);
-                SaveWindowedRect();
-            }
-            break;
-
-        case WM_GETMINMAXINFO:
-        {
-            MINMAXINFO* info = (MINMAXINFO*)lParam;
-            info->ptMinTrackSize.x = 320;
-            info->ptMinTrackSize.y = 240;
-            return 0;
-        }
-
-        case WM_KEYDOWN:
-        case WM_SYSKEYDOWN:
-        {
-            RsKeyCodes ck;
-
-            if (gtaTranslateKey(&ck, lParam, (UINT)wParam))
-            {
-                RsKeyboardEventHandler(rsKEYDOWN, &ck);
-            }
-
-            if (wParam == VK_SHIFT)
-            {
-                gtaTranslateShiftKey(&ck, TRUE);
-            }
-
-            return 0;
-        }
-
-        case WM_KEYUP:
-        case WM_SYSKEYUP:
-        {
-            RsKeyCodes ck;
-
-            if (gtaTranslateKey(&ck, lParam, (UINT)wParam))
-            {
-                RsKeyboardEventHandler(rsKEYUP, &ck);
-            }
-
-            if (wParam == VK_SHIFT)
-            {
-                gtaTranslateShiftKey(&ck, FALSE);
-            }
-
-            return 0;
-        }
-
-        case WM_SIZING:
-            // sa-mp: the drag sizes the window as windows does; WM_SIZE follows with the camera
-            break;
-
-        case WM_LBUTTONDOWN:
-        case WM_RBUTTONDOWN:
-        case WM_MBUTTONDOWN:
-            SetCapture(window);
-            return 0;
-
-        case WM_MOUSEMOVE:
-            FrontEndMenuManager.WinMousePosX = (short)LOWORD(lParam);
-            FrontEndMenuManager.WinMousePosY = (short)HIWORD(lParam);
-            return 0;
-
-        case WM_LBUTTONUP:
-        case WM_RBUTTONUP:
-        case WM_MBUTTONUP:
-            ReleaseCapture();
-            return 0;
-
-        case WM_TIMER:
-            if (wParam == 2 && s_inSizeMove && bRWInitialised && gGameState == GS_PLAYING_GAME)
-                RsEventHandler(rsIDLE, (void*)TRUE);
-            return 0;
-
-        case 0x20a:
-            return 0;
-
-        case WM_DEVICECHANGE:
-            if (wParam == 0x8004 && ((DWORD*)lParam)[1] == 2 && AEAudioHardware.m_bInitialised && AEAudioHardware.IsStreamingFromDVD() && (*(BYTE*)((char*)lParam + 0x10) & 1))
-            {
-                uint8 letter = AEAudioHardware.GetDVDDriveLetter();
-
-                if (letter >= 'A' && ((1 << (letter - 'A')) & ((DWORD*)lParam)[3]))
-                {
-                    OutputDebugStringA("About to check CD drive...");
-
-                    CTimer::m_CodePause = true;
-
-                    FrontEndMenuManager.DisplayNoCDScreen();
-
-                    while (true)
-                    {
-                        if (FrontEndMenuManager.ExitToOS)
-                        {
-                            OutputDebugStringA("Exiting game as Audio CD was not inserted");
-                            break;
-                        }
-
-                        if (AEAudioHardware.CheckDVD())
-                        {
-                            OutputDebugStringA("GTA Audio DVD has been inserted");
-                            CTimer::m_CodePause = false;
-                            break;
-                        }
-
-                        FrontEndMenuManager.DisplayNoCDScreen();
-                    }
-                }
-            }
-
-            break;
-
-        case WM_DESTROY:
-        case WM_CLOSE:
-            SaveWindowedRect();
-            ClipCursor(NULL);
-            diRelease();
-            PostQuitMessage(0);
-            return 0;
-
-        case WM_KILLFOCUS:
-            ForegroundApp = FALSE;
-            ReleaseMouse();
-            break;
-
-        case WM_SETFOCUS:
-            // no automatic menu on alt+tab
-            ForegroundApp = TRUE;
+        case SDL_BUTTON_X2:
+            message = button.down ? WM_XBUTTONDOWN : WM_XBUTTONUP;
+            extra = (WPARAM)XBUTTON2 << 16;
+            if (button.down)
+                PlatNoteKeyPressed(VK_XBUTTON2);
             break;
     }
 
-    return DefWindowProcA(window, message, wParam, lParam);
+    // the window keeps the mouse through a drag out of it (SetCapture's): sdl's auto capture does it
+    if (message)
+        SendGuiMessage(message, MouseMessageFlags() | extra, PointParam(button.x, button.y));
+}
+
+static void HandleMouseMotion(const SDL_MouseMotionEvent& motion)
+{
+    // a warp's own event isn't the mouse moving
+    if (s_warpPending && motion.x == s_warpX && motion.y == s_warpY)
+    {
+        s_warpPending = FALSE;
+    }
+    else
+    {
+        s_mouseDeltaX += motion.xrel;
+        s_mouseDeltaY += motion.yrel;
+    }
+
+    if (SDL_GetWindowRelativeMouseMode(s_window))
+        return;
+
+    LPARAM point = PointParam(motion.x, motion.y);
+
+    if (SendGuiMessage(WM_MOUSEMOVE, MouseMessageFlags(), point))
+        return;
+
+    FrontEndMenuManager.WinMousePosX = (short)LOWORD(point);
+    FrontEndMenuManager.WinMousePosY = (short)HIWORD(point);
+}
+
+static void HandleMouseWheel(const SDL_MouseWheelEvent& wheel)
+{
+    float y = wheel.direction == SDL_MOUSEWHEEL_FLIPPED ? -wheel.y : wheel.y;
+    short delta = (short)(y * WHEEL_DELTA);
+
+    s_mouseWheel += y * WHEEL_DELTA;
+
+    // WM_MOUSEWHEEL's point is on the screen
+    float x = 0.0f, cursorY = 0.0f;
+    SDL_GetGlobalMouseState(&x, &cursorY);
+    SendGuiMessage(WM_MOUSEWHEEL, MAKEWPARAM(MouseMessageFlags(), delta), PointParam(x, cursorY));
+}
+
+static void FillPadInfo();
+
+static void HandleEvent(const SDL_Event& event)
+{
+    switch (event.type)
+    {
+        case SDL_EVENT_QUIT:
+        case SDL_EVENT_WINDOW_CLOSE_REQUESTED:
+            // WM_CLOSE's
+            SaveWindowedRect();
+            ReleaseMouse();
+            diRelease();
+            RsGlobal.quit = TRUE;
+            break;
+
+        case SDL_EVENT_WINDOW_PIXEL_SIZE_CHANGED:
+            // sized in a drag it was already taken by the watch
+            if (!s_inSizeMove)
+                WindowSized(event.window.data1, event.window.data2);
+            break;
+
+        case SDL_EVENT_WINDOW_FOCUS_GAINED:
+            SendGuiMessage(WM_ACTIVATE, WA_ACTIVE, 0);
+            SendGuiMessage(WM_ACTIVATEAPP, TRUE, 0);
+            SendGuiMessage(WM_SETFOCUS, 0, 0);
+            WindowFocused(true);
+            break;
+
+        case SDL_EVENT_WINDOW_FOCUS_LOST:
+            SendGuiMessage(WM_ACTIVATE, WA_INACTIVE, 0);
+            SendGuiMessage(WM_ACTIVATEAPP, FALSE, 0);
+            SendGuiMessage(WM_KILLFOCUS, 0, 0);
+            WindowFocused(false);
+            break;
+
+        case SDL_EVENT_KEY_DOWN:
+        case SDL_EVENT_KEY_UP:
+            HandleKey(event.key);
+            break;
+
+        case SDL_EVENT_TEXT_INPUT:
+            HandleText(event.text);
+            break;
+
+        case SDL_EVENT_MOUSE_MOTION:
+            HandleMouseMotion(event.motion);
+            break;
+
+        case SDL_EVENT_MOUSE_BUTTON_DOWN:
+        case SDL_EVENT_MOUSE_BUTTON_UP:
+            HandleMouseButton(event.button);
+            break;
+
+        case SDL_EVENT_MOUSE_WHEEL:
+            HandleMouseWheel(event.wheel);
+            break;
+
+        case SDL_EVENT_GAMEPAD_ADDED:
+            // deviation: a pad plugged in while the game runs is taken too, directinput's were only enumerated at start
+            if (OpenPad(event.gdevice.which))
+                FillPadInfo();
+            break;
+
+        case SDL_EVENT_GAMEPAD_REMOVED:
+            for (unsigned int i = 0; i < 2; i++)
+            {
+                SDL_Gamepad** pad = PadSlot(i);
+                if (*pad && SDL_GetGamepadID(*pad) == event.gdevice.which)
+                {
+                    SDL_CloseGamepad(*pad);
+                    *pad = NULL;
+                    AllValidWinJoys.ClearJoyInfo(i);
+                }
+            }
+            break;
+    }
+}
+
+#if defined(_WIN32)
+// windows runs a drag of the frame in a modal loop of its own, which the pump doesn't come back from until the drag ends
+static bool SDLCALL WindowsMessageHook(void* userdata, MSG* msg)
+{
+    if (msg->message == WM_ENTERSIZEMOVE)
+    {
+        s_inSizeMove = TRUE;
+        s_resizedInSizeMove = FALSE;
+        UpdateRelativeMouse();
+    }
+    return true;
+}
+#endif
+
+// inside the drag sdl sends the window's expose on a timer: the game (and the netcode) keeps running on it, as the
+// original's WM_TIMER did
+static bool SDLCALL EventWatch(void* userdata, SDL_Event* event)
+{
+    if (!s_inPump || !s_inSizeMove || !s_window || event->window.windowID != SDL_GetWindowID(s_window))
+        return true;
+
+    if (event->type == SDL_EVENT_WINDOW_PIXEL_SIZE_CHANGED)
+        WindowSized(event->window.data1, event->window.data2);
+    else if (event->type == SDL_EVENT_WINDOW_EXPOSED && bRWInitialised && gGameState == GS_PLAYING_GAME)
+        RsEventHandler(rsIDLE, (void*)TRUE);
+    return true;
+}
+
+static void ProcessEvents()
+{
+    SDL_Event event;
+
+    s_inPump = TRUE;
+    while (SDL_PollEvent(&event))
+    {
+        s_inPump = FALSE;
+        HandleEvent(event);
+        s_inPump = TRUE;
+    }
+    s_inPump = FALSE;
+
+    // the drag ended (WM_EXITSIZEMOVE's)
+    if (s_inSizeMove)
+    {
+        s_inSizeMove = FALSE;
+        if (IsWindowedMode() && bRWInitialised)
+        {
+            if (s_resizedInSizeMove)
+                ScreenSizeChanged(TRUE);
+            SaveWindowedRect();
+        }
+        s_resizedInSizeMove = FALSE;
+        UpdateRelativeMouse();
+    }
+}
+
+// the open pads' details into AllValidWinJoys
+static void FillPadInfo()
+{
+    for (unsigned int i = 0; i < 2; i++)
+    {
+        SDL_Gamepad* pad = *PadSlot(i);
+
+        AllValidWinJoys.ClearJoyInfo(i);
+        if (!pad)
+            continue;
+        AllValidWinJoys.JoyStickNum[i].bJoyAttachedToPort = true;
+        // diPadSetRanges': sdl's pads have both right stick axes
+        AllValidWinJoys.JoyStickNum[i].bZAxisPresent = true;
+        AllValidWinJoys.JoyStickNum[i].bZRotPresent = true;
+        AllValidWinJoys.JoyStickNum[i].wVendorID = SDL_GetGamepadVendor(pad);
+        AllValidWinJoys.JoyStickNum[i].wProductID = SDL_GetGamepadProduct(pad);
+    }
+    ControlsManager.m_bJoyJustInitialised = true;
+}
+
+int OswPadButtonCount()
+{
+    // ReadPadState's layout
+    return 14;
 }
 
 // The loop is a while: as a for, initPads inlines (weighted=61 against inlT=74, and 84 after a while), where the
 // original calls it
 void diPadInit()
 {
-    DIPROPDWORD property;
-    DIDEVCAPS caps;
-
     // Accepted as the original's: class P1, maintainer 2026-11-20 on #3296 (was FAKEMATCH #1803). PC-only code (no
     // Android text, rows or DWARF); the while is plain, and the for inlines initPads, where the original calls it
     int i = 0;
@@ -3242,55 +3315,39 @@ void diPadInit()
 
     if (PSGLOBAL(m_field20))
     {
+        SDL_Gamepad* pad = (SDL_Gamepad*)PSGLOBAL(m_field20);
+
         AllValidWinJoys.JoyStickNum[0].bJoyAttachedToPort = true;
-
-        caps.dwSize = sizeof(caps);
-        ((LPDIRECTINPUTDEVICE8A)PSGLOBAL(m_field20))->GetCapabilities(&caps);
-
-        property.diph.dwSize = sizeof(DIPROPDWORD);
-        property.diph.dwHeaderSize = sizeof(DIPROPHEADER);
-        property.diph.dwObj = 0;
-        property.diph.dwHow = 0;
-
-        ((LPDIRECTINPUTDEVICE8A)PSGLOBAL(m_field20))->GetProperty(DIPROP_VIDPID, &property.diph);
-
-        AllValidWinJoys.JoyStickNum[0].wVendorID = LOWORD(property.dwData);
-        AllValidWinJoys.JoyStickNum[0].wProductID = HIWORD(property.dwData);
+        // diPadSetRanges': sdl's pads have both right stick axes
+        AllValidWinJoys.JoyStickNum[0].bZAxisPresent = true;
+        AllValidWinJoys.JoyStickNum[0].bZRotPresent = true;
+        AllValidWinJoys.JoyStickNum[0].wVendorID = SDL_GetGamepadVendor(pad);
+        AllValidWinJoys.JoyStickNum[0].wProductID = SDL_GetGamepadProduct(pad);
 
         ControlsManager.InitDefaultControlConfigJoyPad(32);
     }
 
     if (PSGLOBAL(m_field24))
     {
-        ((LPDIRECTINPUTDEVICE8A)PSGLOBAL(m_field24))->GetProperty(DIPROP_VIDPID, &property.diph);
+        SDL_Gamepad* pad = (SDL_Gamepad*)PSGLOBAL(m_field24);
 
-        AllValidWinJoys.JoyStickNum[1].wVendorID = LOWORD(property.dwData);
-        AllValidWinJoys.JoyStickNum[1].wProductID = HIWORD(property.dwData);
+        AllValidWinJoys.JoyStickNum[1].bZAxisPresent = true;
+        AllValidWinJoys.JoyStickNum[1].bZRotPresent = true;
+        AllValidWinJoys.JoyStickNum[1].wVendorID = SDL_GetGamepadVendor(pad);
+        AllValidWinJoys.JoyStickNum[1].wProductID = SDL_GetGamepadProduct(pad);
         AllValidWinJoys.JoyStickNum[1].bJoyAttachedToPort = true;
     }
 }
 
-// The original calls LoadIconA before it stores any member, and stores hIcon in its place after hInstance: the icon is
-// worked out ahead of the structure. That keeps the instance live across the call, so cl takes the argument in esi
-// (callee-saved), and WinMain's registers follow from that (docs/symptoms/2026-11-13-*-a-static-functions-register-*).
-// `windowClass.hIcon = LoadIconA(...)` written first stores hIcon first (2 instructions off)
-static BOOL InitApplication(HANDLE instance)
+// the cursor for the gui and the menu, in client coordinates
+void OswWarpMouse(float x, float y)
 {
-    WNDCLASSA windowClass;
-    HICON icon = LoadIconA((HINSTANCE)instance, MAKEINTRESOURCEA(100));
+    WarpMouse(x, y);
+}
 
-    windowClass.style = CS_BYTEALIGNWINDOW;
-    windowClass.lpfnWndProc = MainWndProc;
-    windowClass.cbClsExtra = 0;
-    windowClass.cbWndExtra = 0;
-    windowClass.hInstance = (HINSTANCE)instance;
-    windowClass.hIcon = icon;
-    windowClass.hCursor = LoadCursorA(NULL, IDC_ARROW);
-    windowClass.hbrBackground = NULL;
-    windowClass.lpszMenuName = NULL;
-    windowClass.lpszClassName = AppClassName;
-
-    return RegisterClassA(&windowClass);
+void OswReleaseMouse()
+{
+    ReleaseMouse();
 }
 
 // What isn't the obvious text here (ch2, 2026-11-13): InitApplication takes the instance in esi (see there), which put
@@ -3304,15 +3361,12 @@ int WINAPI WinMain(HINSTANCE instance, HINSTANCE prevInstance, LPSTR cmdLine, in
     int argc;
     char** argv;
     RwV2d pos;
-    MSG message;
-    WINDOWPLACEMENT placement;
     STICKYKEYS savedStickyKeys;
     STICKYKEYS stickyKeys;
     int i;
 
     SystemParametersInfoA(0x2001, 0, 0, SPIF_SENDCHANGE);
-    // 1ms sleeps for the frame limiter
-    timeBeginPeriod(1);
+    // 1ms sleeps for the frame limiter: sdl holds the 1ms timer period from its start
 
 #if defined(NONMATCHING)
     // a restart for another renderer (#4688): the old process gone first
@@ -3336,11 +3390,6 @@ int WINAPI WinMain(HINSTANCE instance, HINSTANCE prevInstance, LPSTR cmdLine, in
     }
 
     if (RsEventHandler(rsINITIALIZE, NULL) == rsEVENTERROR)
-    {
-        return FALSE;
-    }
-
-    if (!InitApplication(instance))
     {
         return FALSE;
     }
@@ -3369,11 +3418,14 @@ int WINAPI WinMain(HINSTANCE instance, HINSTANCE prevInstance, LPSTR cmdLine, in
     ControlsManager.MakeControllerActionsBlank();
     ControlsManager.InitDefaultControlConfiguration();
 
-    if (SUCCEEDED(unused_DiCreate8()))
-    {
-        DInput_InitMouseDevice(false);
-        diPadInit();
-    }
+    DInput_InitMouseDevice(false);
+    diPadInit();
+#if defined(_WIN32)
+    SDL_SetWindowsMessageHook(WindowsMessageHook, NULL);
+#endif
+    SDL_AddEventWatch(EventWatch, NULL);
+    // the gui's typing: sdl's text input, on for as long as the game runs as TranslateMessage's WM_CHARs were
+    SDL_StartTextInput(s_window);
 
     ControlsManager.InitDefaultControlConfigMouse(MousePointerStateHelper.GetMouseSetUp(), FrontEndMenuManager.m_ControlMethod == CONTROL_METHOD_MOUSE_KEYBOARD);
 
@@ -3384,7 +3436,8 @@ int WINAPI WinMain(HINSTANCE instance, HINSTANCE prevInstance, LPSTR cmdLine, in
 
     if (!RsEventHandler(rsRWINITIALIZE, PSGLOBAL(m_field0)))
     {
-        DestroyWindow((HWND)PSGLOBAL(m_field0));
+        SDL_DestroyWindow(s_window);
+        s_window = NULL;
 #if defined(NONMATCHING)
         // a renderer that didn't start (no OpenGL 4.1, say): why, now and in the next start's dialog; after the
         // window's gone, which would hide the message
@@ -3397,18 +3450,11 @@ int WINAPI WinMain(HINSTANCE instance, HINSTANCE prevInstance, LPSTR cmdLine, in
     RendererStarted();
 #endif
 
-    if (bMultipleMonitors)
+    // WS_POPUP's
+    if (!bMultipleMonitors || PSGLOBAL(fullScreen))
     {
-        if (PSGLOBAL(fullScreen))
-        {
-            SetWindowLongA((HWND)PSGLOBAL(m_field0), GWL_STYLE, WS_POPUP);
-            SetWindowPos((HWND)PSGLOBAL(m_field0), NULL, 0, 0, 0, 0, SWP_FRAMECHANGED | SWP_NOMOVE | SWP_NOSIZE | SWP_NOZORDER);
-        }
-    }
-    else
-    {
-        SetWindowLongA((HWND)PSGLOBAL(m_field0), GWL_STYLE, WS_POPUP);
-        SetWindowPos((HWND)PSGLOBAL(m_field0), NULL, 0, 0, 0, 0, SWP_FRAMECHANGED | SWP_NOMOVE | SWP_NOSIZE | SWP_NOZORDER);
+        SDL_SetWindowBordered(s_window, false);
+        SDL_SetWindowResizable(s_window, false);
     }
 
     for (i = 1; i < argc; i++)
@@ -3427,6 +3473,7 @@ int WINAPI WinMain(HINSTANCE instance, HINSTANCE prevInstance, LPSTR cmdLine, in
         RsEventHandler(rsCAMERASIZE, &rect);
     }
 
+#if defined(_WIN32)
     SystemParametersInfoA(0x11, 0, 0, SPIF_SENDCHANGE);
     SystemParametersInfoA(0x56, 0, 0, SPIF_SENDCHANGE);
     SystemParametersInfoA(0x55, 0, 0, SPIF_SENDCHANGE);
@@ -3439,9 +3486,10 @@ int WINAPI WinMain(HINSTANCE instance, HINSTANCE prevInstance, LPSTR cmdLine, in
     stickyKeys.dwFlags = 0x100;
 
     SystemParametersInfoA(SPI_SETSTICKYKEYS, sizeof(STICKYKEYS), &stickyKeys, SPIF_SENDCHANGE);
+#endif
 
-    ShowWindow((HWND)PSGLOBAL(m_field0), cmdShow);
-    UpdateWindow((HWND)PSGLOBAL(m_field0));
+    SDL_ShowWindow(s_window);
+    SDL_HideCursor();
 
     CFileMgr::SetDirMyDocuments();
 
@@ -3471,13 +3519,11 @@ int WINAPI WinMain(HINSTANCE instance, HINSTANCE prevInstance, LPSTR cmdLine, in
 
     RsMouseSetPos(&pos);
 
-    placement.length = sizeof(WINDOWPLACEMENT);
-
     gamma.init();
 
     // boot goes straight from engine init to the world, no frontend or restart
     // under a debugger the game goes windowed right away, so a crash leaves the debugger reachable
-    RwBool bDebugWindowed = IsDebuggerPresent();
+    RwBool bDebugWindowed = IsUnderDebugger();
 
     while (!RsGlobal.quit)
     {
@@ -3488,15 +3534,10 @@ int WINAPI WinMain(HINSTANCE instance, HINSTANCE prevInstance, LPSTR cmdLine, in
                 ToggleWindowedMode();
         }
 
-        if (PeekMessageA(&message, NULL, 0, 0, PM_REMOVE | PM_NOYIELD))
+        ProcessEvents();
+        if (RsGlobal.quit)
         {
-            if (message.message == WM_QUIT)
-            {
-                break;
-            }
-
-            TranslateMessage(&message);
-            DispatchMessageA(&message);
+            break;
         }
         // sa-mp's window mode patches ForegroundApp's clear out (windowmode.cpp SetKeepRunning), fullscreen still stops
         else if (ForegroundApp || (IsWindowedMode() && gGameState == GS_PLAYING_GAME))
@@ -3559,7 +3600,7 @@ int WINAPI WinMain(HINSTANCE instance, HINSTANCE prevInstance, LPSTR cmdLine, in
                             s_mouseCentred = FALSE;
                         }
                         else if (period - ms > 2.0f)
-                            Sleep((DWORD)(period - ms) - 1);
+                            PlatSleep((uint32_t)(period - ms) - 1);
                     }
 
                     break;
@@ -3578,7 +3619,7 @@ int WINAPI WinMain(HINSTANCE instance, HINSTANCE prevInstance, LPSTR cmdLine, in
                 bWindowActive = FALSE;
             }
 
-            Sleep(100);
+            PlatSleep(100);
         }
     }
 
@@ -3594,16 +3635,25 @@ int WINAPI WinMain(HINSTANCE instance, HINSTANCE prevInstance, LPSTR cmdLine, in
     AudioEngine.Shutdown();
     FreeVideoModeList();
     RsEventHandler(rsRWTERMINATE, NULL);
-    DestroyWindow((HWND)PSGLOBAL(m_field0));
+    SDL_DestroyWindow(s_window);
+    s_window = NULL;
     RsEventHandler(rsTERMINATE, NULL);
     free(argv);
-    ShowCursor(TRUE);
+    SDL_ShowCursor();
+#if defined(_WIN32)
     SystemParametersInfoA(SPI_SETSTICKYKEYS, sizeof(STICKYKEYS), &savedStickyKeys, SPIF_SENDCHANGE);
     SystemParametersInfoA(0x56, 1, 0, SPIF_SENDCHANGE);
     SystemParametersInfoA(0x55, 1, 0, SPIF_SENDCHANGE);
     SystemParametersInfoA(0x11, 1, 0, SPIF_SENDCHANGE);
+#endif
     CMemoryMgr::Shutdown();
+#if defined(_WIN32)
     SetErrorMode(0);
+#endif
+    SDL_Quit();
+#if defined(_WIN32)
+    SDL_UnregisterApp();
+#endif
 
-    return (int)message.wParam;
+    return 0;
 }

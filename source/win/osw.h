@@ -47,9 +47,26 @@ RwBool IsMouseOutsideGameWindow();
 bool IsAudioForeground();
 // pumps the window's messages
 void MessageLoop();
-long DInput_InitMouseDevice(bool exclusive); // an HRESULT
+// deviation: the mouse and pads are sdl's underneath, the names are the original's
+// directinput's DIMOUSESTATE2 layout: movement since the last read, the wheel in WHEEL_DELTA units, buttons' bytes
+struct MouseState
+{
+    long lX;
+    long lY;
+    long lZ;
+    unsigned char rgbButtons[8];
+};
+long DInput_InitMouseDevice(bool exclusive); // 0 on success
 int CapturePad(unsigned int padID);
-long DInput8_GetMouseState(struct _DIMOUSESTATE2* state); // an HRESULT; state is a DIMOUSESTATE2
+long DInput8_GetMouseState(MouseState* state); // 0 on success
 void DIReleaseMouse();
+// the pads' button count, as directinput's capabilities gave it
+int OswPadButtonCount();
+// the sdl window
+struct SDL_Window* OswGetWindow();
+// the cursor to a point of the client area (the game's SetCursorPos)
+void OswWarpMouse(float x, float y);
+// lets go of the held cursor (ClipCursor(NULL))
+void OswReleaseMouse();
 char* getDvdGamePath();
 extern "C" void gtaTranslateShiftKey(RsKeyCodes* ck, int down);

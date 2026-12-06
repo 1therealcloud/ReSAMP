@@ -6,6 +6,7 @@
 #include "../Peds/PlayerPed.h"
 #include "../Renderer/font.h"
 #include "../Scripts/ScriptState.h"
+#include "../platform/platform.h"
 #include "DXUT/dxutgui.h"
 #include "clientconfig.h"
 #include "cmdprocs.h"
@@ -342,21 +343,21 @@ void GuiRender()
             GuiEndRender();
             return;
         }
-        pNetStats->m_bVisible = GetAsyncKeyState(VK_F5) && pNetGame->GetGameState() == GAMESTATE_CONNECTED;
+        pNetStats->m_bVisible = PlatGetAsyncKeyState(VK_F5) && pNetGame->GetGameState() == GAMESTATE_CONNECTED;
         if (pNetStats->m_bVisible)
         {
             pNetStats->Draw();
             GuiEndRender();
             return;
         }
-        pSvrNetStats->m_bVisible = GetAsyncKeyState(VK_F10) != 0;
+        pSvrNetStats->m_bVisible = PlatGetAsyncKeyState(VK_F10) != 0;
         if (pSvrNetStats->m_bVisible)
         {
             pSvrNetStats->Draw();
             GuiEndRender();
             return;
         }
-        if (GetAsyncKeyState(VK_F1))
+        if (PlatGetAsyncKeyState(VK_F1))
             pHelpDialog->Show();
 
         pChatBubble->Draw();

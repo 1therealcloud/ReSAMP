@@ -50,6 +50,8 @@ CPad Pads[MAX_PADS];
 // invented extern pMouseDevice)
 #include "../win/osw.h"
 
+#include <string.h>
+
 void CControllerState::Clear()
 {
     RightStickY = 0;
@@ -193,33 +195,14 @@ CMouseControllerState CMousePointerStateHelper::GetMouseSetUp()
         DInput_InitMouseDevice(bExclusive);
     }
 
+    // deviation: sdl doesn't tell a mouse's buttons and axes, it's taken to have three buttons and a wheel
     if (PSGLOBAL(m_field1c))
     {
-        DIDEVCAPS devCaps;
-        devCaps.dwSize = sizeof(DIDEVCAPS);
-        ((IDirectInputDevice8A*)PSGLOBAL(m_field1c))->GetCapabilities(&devCaps);
-
-        switch (devCaps.dwButtons)
-        {
-            case 3:
-            case 4:
-            case 5:
-            case 6:
-            case 7:
-            case 8:
-                MouseSetUp.m_bMiddleButton = true;
-            case 2:
-                MouseSetUp.m_bRightButton = true;
-            case 1:
-                MouseSetUp.m_bLeftButton = true;
-                break;
-        }
-
-        if (devCaps.dwAxes == 3)
-        {
-            MouseSetUp.m_bWheelMovedUp = true;
-            MouseSetUp.m_bWheelMovedDown = true;
-        }
+        MouseSetUp.m_bMiddleButton = true;
+        MouseSetUp.m_bRightButton = true;
+        MouseSetUp.m_bLeftButton = true;
+        MouseSetUp.m_bWheelMovedUp = true;
+        MouseSetUp.m_bWheelMovedDown = true;
     }
 
     return MouseSetUp;
@@ -244,13 +227,13 @@ void CPad::UpdateMouse()
             return;
     }
 
-    DIMOUSESTATE2 state;
+    MouseState state;
     // sa-mp: while its cursor is up the read is skipped and the last state stays
     if (gbPadMouseDisabled || DInput8_GetMouseState(&state) < 0)
         return;
     // windowed: clicks and drags on the frame stay out of the game
     if (IsMouseOutsideGameWindow())
-        ZeroMemory(&state, sizeof(state));
+        memset(&state, 0, sizeof(state));
 
     int32 xSign = 1;
     int32 ySign = 1;

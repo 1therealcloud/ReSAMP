@@ -106,12 +106,7 @@ void CMenuManager::CentreMousePointer()
 
     if (CenterOfScreen.x != 0.0f && CenterOfScreen.y != 0.0f)
     {
-        POINT Point;
-
-        Point.x = RsGlobal.screenWidth / 2;
-        Point.y = RsGlobal.screenHeight / 2;
-        ClientToScreen((HWND)PSGLOBAL(m_field0), &Point);
-        SetCursorPos(Point.x, Point.y);
+        OswWarpMouse((float)(RsGlobal.screenWidth / 2), (float)(RsGlobal.screenHeight / 2));
 
         POINT HalfScreen;
         HalfScreen.x = RsGlobal.screenWidth / 2;

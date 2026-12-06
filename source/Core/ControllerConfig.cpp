@@ -145,10 +145,7 @@ void CControllerConfigManager::ReinitControls()
 
     if (AllValidWinJoys.JoyStickNum[0].bJoyAttachedToPort)
     {
-        DIDEVCAPS devCaps;
-        devCaps.dwSize = sizeof(DIDEVCAPS);
-        ((IDirectInputDevice8*)PSGLOBAL(m_field20))->GetCapabilities(&devCaps);
-        ControlsManager.InitDefaultControlConfigJoyPad(devCaps.dwButtons);
+        ControlsManager.InitDefaultControlConfigJoyPad(OswPadButtonCount());
     }
 }
 

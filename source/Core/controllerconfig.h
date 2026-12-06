@@ -5,15 +5,27 @@
 #include "dma.h"
 
 #include <rwcore.h>
-#ifndef DIRECTINPUT_VERSION
-#define DIRECTINPUT_VERSION 0x0800
-#endif
-#include <windows.h>
+#include <stdint.h>
 
-#include <dinput.h>
-// windows.h defines these as macros, which would rename what CMemoryMgr and CMenuSystem declare
-#undef MoveMemory
-#undef InsertMenu
+// deviation: directinput's DIJOYSTATE2, laid out as it was (0x110 bytes), filled from sdl's gamepads (osw.cpp)
+struct JoyState
+{
+    int32_t lX;
+    int32_t lY;
+    int32_t lZ;
+    int32_t lRx;
+    int32_t lRy;
+    int32_t lRz;
+    int32_t rglSlider[2];
+    uint32_t rgdwPOV[4];
+    uint8_t rgbButtons[128];
+    int32_t lVX, lVY, lVZ, lVRx, lVRy, lVRz;
+    int32_t rglVSlider[2];
+    int32_t lAX, lAY, lAZ, lARx, lARy, lARz;
+    int32_t rglASlider[2];
+    int32_t lFX, lFY, lFZ, lFRx, lFRy, lFRz;
+    int32_t rglFSlider[2];
+};
 
 class CControllerState;
 class CMouseControllerState;
@@ -227,8 +239,8 @@ class CControllerConfigManager
 {
 public:
     bool m_bJoyJustInitialised;
-    DIJOYSTATE2 m_OldJoyState;                                                                // 0x04
-    DIJOYSTATE2 m_NewJoyState;                                                                // 0x114
+    JoyState m_OldJoyState;                                                                   // 0x04
+    JoyState m_NewJoyState;                                                                   // 0x114
     char m_arrControllerActionName[NUM_OF_CONTROLLER_ACTIONS][CONTROLLER_ACTION_NAME_LEN];    // 0x224
     bool m_arrJoyButtonState[MAX_NO_POSSIBLE_BUTTON_RESPONSES];                               // 0xb5c
     CControllerConfig ConfigurationForAction[NUM_OF_CONTROLLER_ACTIONS][MAX_WAYS_OF_CONTROL]; // 0xb70

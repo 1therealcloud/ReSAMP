@@ -5,11 +5,13 @@
 #include "../../Network/nethooks.h"
 #include "../../Renderer/Sprite.h"
 #include "../../Renderer/sprite2d.h"
+#include "../../platform/platform.h"
 #include "../../skeleton/skeleton.h"
 #include "../../win/osw.h"
 #include "../../win/win.h"
 #include "fontrender.h"
 
+#include <SDL3/SDL.h>
 #include <rtpng.h>
 #include <wincodec.h>
 
@@ -95,10 +97,10 @@ HWND GuiGetWindow()
 // the gui lays out in RsGlobal's screen size, samp in client pixels: the same unless they ever differ
 static void GuiClientScale(float* sx, float* sy)
 {
-    RECT rect;
-    GetClientRect(GuiGetWindow(), &rect);
-    *sx = rect.right > 0 ? (float)GuiScreenWidth() / rect.right : 1.0f;
-    *sy = rect.bottom > 0 ? (float)GuiScreenHeight() / rect.bottom : 1.0f;
+    int width = 0, height = 0;
+    SDL_GetWindowSize(OswGetWindow(), &width, &height);
+    *sx = width > 0 ? (float)GuiScreenWidth() / width : 1.0f;
+    *sy = height > 0 ? (float)GuiScreenHeight() / height : 1.0f;
 }
 
 POINT GuiMessagePoint(LPARAM lparam)
@@ -111,8 +113,13 @@ POINT GuiMessagePoint(LPARAM lparam)
 
 void GuiGetCursorPos(POINT* point)
 {
-    GetCursorPos(point);
-    ScreenToClient(GuiGetWindow(), point);
+    // the global position, as GetCursorPos's: the window's own is stale while the cursor is outside it
+    float cursorX = 0.0f, cursorY = 0.0f;
+    int windowX = 0, windowY = 0;
+    SDL_GetGlobalMouseState(&cursorX, &cursorY);
+    SDL_GetWindowPosition(OswGetWindow(), &windowX, &windowY);
+    point->x = (LONG)cursorX - windowX;
+    point->y = (LONG)cursorY - windowY;
     float sx, sy;
     GuiClientScale(&sx, &sy);
     point->x = (LONG)(point->x * sx);
@@ -123,9 +130,7 @@ void GuiSetMousePos(int x, int y)
 {
     float sx, sy;
     GuiClientScale(&sx, &sy);
-    POINT point = {(LONG)(x / sx), (LONG)(y / sy)};
-    ClientToScreen(GuiGetWindow(), &point);
-    SetCursorPos(point.x, point.y);
+    OswWarpMouse((float)(LONG)(x / sx), (float)(LONG)(y / sy));
 }
 
 void GuiShowCursor(bool show)
@@ -296,7 +301,7 @@ void GuiSetVertex(RwIm2DVertex& vertex, float x, float y, float u, float v, DWOR
 
 static bool LoadImageRw(const char* file, GuiImage& image)
 {
-    if (GetFileAttributesA(file) == INVALID_FILE_ATTRIBUTES)
+    if (!PlatPathExists(file))
         return false;
     RwImage* rw = RtPNGImageRead(file);
     if (!rw)

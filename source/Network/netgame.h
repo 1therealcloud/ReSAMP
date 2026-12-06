@@ -1,6 +1,9 @@
 #pragma once
 
 #include <windows.h>
+// windows.h defines these as macros, which would rename what CMemoryMgr and CMenuSystem declare
+#undef MoveMemory
+#undef InsertMenu
 
 #include "../Maths/Vector.h"
 #include "rpcids.h"
