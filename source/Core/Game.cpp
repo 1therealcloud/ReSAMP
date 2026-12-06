@@ -342,8 +342,6 @@ void CGame::Process()
         g_waterCreatureMan.Update(CTimer::GetTimeStepInSeconds());
     }
 
-    NetGameProcess(); // sa-mp: starts on the first playing frame
-
     CWaterLevel::PreRenderWater();
 }
 
