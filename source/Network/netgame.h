@@ -251,6 +251,7 @@ void NetGameProcessFrame();
 void NetGameShutdown();
 
 // raknet statistics text for the gui's net stats window
+bool NetGetStatsHeader(char* buffer, int size);
 void NetGetStatisticsString(char* buffer, int size);
 
 // shared bitstream helpers for compressed sync values (sa-mp 0.3.7 encoding)

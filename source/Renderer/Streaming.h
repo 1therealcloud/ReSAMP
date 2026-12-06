@@ -166,6 +166,10 @@ public:
     {
         return ms_disableStreaming;
     }
+    static int32 GetMemoryUsed()
+    {
+        return ms_memoryUsed;
+    }
     static bool HasModelLoaded(int32 index)
     {
         return ms_aInfoForModel[index].GetStatus() == STRINFO_LOADED;

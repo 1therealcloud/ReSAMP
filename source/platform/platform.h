@@ -9,6 +9,8 @@
 
 // milliseconds, wrapping at 32 bits as GetTickCount does (the network code compares these by subtraction)
 uint32_t PlatGetTickCount();
+// installed memory in mb
+uint32_t PlatGetSystemMemoryMB();
 // milliseconds since the platform layer started, not wrapping
 uint64_t PlatGetTicks();
 uint64_t PlatGetPerformanceCounter();

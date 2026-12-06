@@ -453,3 +453,5 @@ inline float CEntity::GetBoundRadius() const
 // plant manager reads too
 bool IsEntityPointerValid(CEntity* pEntity);
 extern float WindTabel[16];
+// entities with an rw object (sa-mp's f5 rwobjects)
+extern int32 gBuildings;

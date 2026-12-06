@@ -11,15 +11,13 @@ public:
     void Draw();
 };
 
-// the server-side stats window (svrnetstats) shares the layout
+// sa-mp's server stats window (f10), which draws nothing
 class CSvrNetStats
 {
 public:
     bool m_bVisible;
-    char m_szText[4096];
 
     CSvrNetStats();
-    void SetText(const char* text);
     void Draw();
 };
 

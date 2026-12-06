@@ -49,6 +49,9 @@ void CNetStats::Draw()
     if (!m_bVisible)
         return;
     s_netStatsDisplay[0] = 0;
+    // sa-mp's lines: rates, pools, send rate, streaming memory, process memory, then raknet's
+    if (!NetGetStatsHeader(s_netStatsDisplay, sizeof(s_netStatsDisplay)))
+        return;
     char line[512];
     PROCESS_MEMORY_COUNTERS memory;
     memset(&memory, 0, sizeof(memory));
@@ -58,24 +61,15 @@ void CNetStats::Draw()
         strcat_s(s_netStatsDisplay, line);
     }
     // rates and raknet counters come from the netcode
-    char net[8192];
+    static char net[16384];
     NetGetStatisticsString(net, sizeof(net));
     strncat_s(s_netStatsDisplay, net, _TRUNCATE);
     DrawStatsBox("Client Network Stats", s_netStatsDisplay);
 }
 
-CSvrNetStats::CSvrNetStats() : m_bVisible(FALSE)
-{
-    m_szText[0] = 0;
-}
+CSvrNetStats::CSvrNetStats() : m_bVisible(FALSE) {}
 
-void CSvrNetStats::SetText(const char* text)
-{
-    strncpy_s(m_szText, text ? text : "", _TRUNCATE);
-}
-
+// sa-mp's CSrvNetStats::Draw draws nothing, f10 only hides the hud
 void CSvrNetStats::Draw()
 {
-    if (m_bVisible)
-        DrawStatsBox("Server Network Stats", m_szText);
 }

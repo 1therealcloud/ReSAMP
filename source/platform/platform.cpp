@@ -19,6 +19,11 @@
 // against a zero-initialised last true from the start, as they are with the system's uptime
 #define PLAT_TICK_COUNT_BASE 3600000u
 
+uint32_t PlatGetSystemMemoryMB()
+{
+    return (uint32_t)SDL_GetSystemRAM();
+}
+
 uint32_t PlatGetTickCount()
 {
     return (uint32_t)SDL_GetTicks() + PLAT_TICK_COUNT_BASE;

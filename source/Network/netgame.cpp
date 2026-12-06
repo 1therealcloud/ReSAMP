@@ -25,6 +25,8 @@
 #include "../Peds/PedSpecialActions.h"
 #include "../Peds/PlayerPed.h"
 #include "../Peds/PlayerSlots.h"
+#include "../ModelInfo/ModelInfo.h"
+#include "../Vehicles/Vehicle.h"
 #include "../Renderer/Streaming.h"
 #include "../Renderer/weather.h"
 #include "../Scripts/Checkpoints.h"
@@ -1217,21 +1219,121 @@ void NetGameShutdown()
     GuiShutdown();
 }
 
+// sa-mp's CNetStats::Draw up to the streaming memory: rates, pools, send rate
+bool NetGetStatsHeader(char* buffer, int size)
+{
+    if (size <= 0)
+        return false;
+    buffer[0] = 0;
+    RakClientInterface* pRak = pNetGame ? pNetGame->GetRakClient() : nullptr;
+    // sa-mp's CNetStats::Draw skips the stats until connected
+    if (!pRak || !pRak->IsConnected())
+        return false;
+    RakNetStatisticsStruct* pStats = pRak->GetStatistics();
+    if (!pStats)
+        return false;
+
+    // bytes a second, sampled once a second
+    static uint32 s_dwLastTick, s_dwLastReceived, s_dwLastSent, s_dwDownload, s_dwUpload;
+    if (PlatGetTickCount() - s_dwLastTick > 1000)
+    {
+        s_dwLastTick = PlatGetTickCount();
+        uint32 dwReceived = (uint32)(pStats->bitsReceived >> 3);
+        uint32 dwSent = (uint32)(pStats->totalBitsSent >> 3);
+        s_dwDownload = dwReceived - s_dwLastReceived;
+        s_dwUpload = dwSent - s_dwLastSent;
+        s_dwLastReceived = dwReceived;
+        s_dwLastSent = dwSent;
+    }
+    char line[512];
+    sprintf_s(line, "Download Rate: %.2f KB/s\nUpload Rate: %.2f KB/s\n", s_dwDownload / 1024.0, s_dwUpload / 1024.0);
+    strcat_s(buffer, size, line);
+
+    CNetVehiclePool* pVehicles = pNetGame->GetVehiclePool();
+    if (pVehicles)
+    {
+        uint32 dwVehicles = 0, dwModels = 0, dwModelsLoaded = 0, dwObjects = 0, dwFreeIDEs = 0;
+        uint8 aModelCounts[212] = {};
+        for (uint16 i = 0; i < MAX_VEHICLES; i++)
+        {
+            CVehicle* pVehicle = pVehicles->GetAt(i);
+            if (!pVehicles->GetSlotState(i))
+                continue;
+            dwVehicles++;
+            if (pVehicle)
+            {
+                int iModel = pVehicle->GetModelIndex() - 400;
+                if (iModel >= 0 && iModel < 212)
+                    aModelCounts[iModel]++;
+            }
+        }
+        for (int i = 0; i < 212; i++)
+        {
+            if (aModelCounts[i])
+                dwModels++;
+            // deviation: sa-mp counts the vehicles' streaming entries that are in a list, here the loaded ones
+            if (i < 211 && CStreaming::HasModelLoaded(400 + i))
+                dwModelsLoaded++;
+        }
+        CNetObjectPool* pObjects = pNetGame->GetObjectPool();
+        if (pObjects)
+        {
+            for (uint16 i = 0; i < MAX_OBJECTS; i++)
+            {
+                if (pObjects->GetSlotState(i))
+                    dwObjects++;
+            }
+        }
+        // the model slots from 1000 that have no model info
+        for (int i = 1000; i < NUM_MODEL_INFOS; i++)
+        {
+            if (!CModelInfo::GetModelInfo(i))
+                dwFreeIDEs++;
+        }
+        // sa-mp's shot compensation mode: 0 and 1 for the server's lag comp 1 and 2, otherwise 2
+        int iLagComp = pNetGame->GetSettings()->iLagCompensation;
+        uint32 dwShotComp = iLagComp == 1 ? 0 : iLagComp == 2 ? 1 : 2;
+        sprintf_s(line,
+                  "Vehicles: %u\nVehicle Models: %u\nVehicle Models Loaded: %u\nRWObjects: %u\nPedSlotsUsed: %u\nObjectSlotsUsed: %u\nShotCompMode: %u\nFreeIDEs: %u\n",
+                  dwVehicles, dwModels, dwModelsLoaded, (uint32)gBuildings, (uint32)CountUsedPlayerSlots(), dwObjects, dwShotComp, dwFreeIDEs);
+        strcat_s(buffer, size, line);
+    }
+
+    CLocalPlayer* pLocal = pNetGame->GetPlayerPool()->GetLocalPlayer();
+    CPlayerPed* pPed = pLocal ? pLocal->GetPed() : nullptr;
+    if (pPed)
+    {
+        if (!pPed->IsInVehicle())
+            sprintf_s(line, "OnFoot Send Rate: %u\n", (uint32)pLocal->GetOptimumOnFootSendRate());
+        else
+            sprintf_s(line, "InCar Send Rate: %u\n", (uint32)pLocal->GetOptimumInCarSendRate());
+        strcat_s(buffer, size, line);
+    }
+
+    if (CStreaming::GetMemoryUsed() && CStreaming::ms_memoryAvailable)
+    {
+        sprintf_s(line, "Streaming Mem: %uMB Total: %uMB System: %uMB\n", (uint32)CStreaming::GetMemoryUsed() >> 20, CStreaming::ms_memoryAvailable >> 20,
+                  PlatGetSystemMemoryMB());
+        strcat_s(buffer, size, line);
+    }
+    return true;
+}
+
+// raknet's own counters at sa-mp's verbosity
 void NetGetStatisticsString(char* buffer, int size)
 {
     if (size <= 0)
         return;
     buffer[0] = 0;
     RakClientInterface* pRak = pNetGame ? pNetGame->GetRakClient() : nullptr;
-    // sa-mp's CNetStats::Draw skips the stats until connected
     if (!pRak || !pRak->IsConnected())
         return;
     RakNetStatisticsStruct* pStats = pRak->GetStatistics();
     if (!pStats)
         return;
-    // StatisticsToString has no size parameter, verbosity 1 stays well under 2k
-    char szBuf[8192];
-    StatisticsToString(pStats, szBuf, 1);
+    // StatisticsToString has no size parameter
+    static char szBuf[16384];
+    StatisticsToString(pStats, szBuf, 4);
     strncpy_s(buffer, size, szBuf, _TRUNCATE);
 }
 
