@@ -72,6 +72,7 @@ struct NetVehicle
     int iEngineState; // -1 auto, 0 off, 1 on (SetVehicleParamsEx)
     int iLightsState; // -1 auto, 0 off, 1 on
     uint32 dwWastedTick;
+    CVector vecSpawnPos; // where the server created it, /dl's sPos
 };
 
 class CNetVehiclePool

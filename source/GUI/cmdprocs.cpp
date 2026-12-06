@@ -12,7 +12,9 @@
 #include "../Objects/Object.h"
 #include "../Peds/PlayerPed.h"
 #include "../Renderer/Streaming.h"
+#include "../Renderer/StreamingUtil.h"
 #include "../Vehicles/Vehicle.h"
+#include "../platform/platform.h"
 #include "../skeleton/skeleton.h"
 #include "DXUT/fontrender.h"
 #include "DXUT/guibase.h"
@@ -34,7 +36,9 @@ bool g_bObjectLighting = true;
 
 void cmdQuit(char*)
 {
-    PostQuitMessage(0);
+    // deviation: sa-mp's PostQuitMessage, whose WM_QUIT sdl's event loop drops; the quit event ends the game as
+    // closing the window does
+    PlatRequestQuit();
 }
 
 static float HeadingDegrees(CEntity* entity)
@@ -51,13 +55,12 @@ static void SavePositionTo(const char* file, bool raw, char* params)
     CPlayerPed* ped = FindPlayerPed();
     if (!ped)
         return;
-    char path[MAX_PATH];
+    char path[PLAT_MAX_PATH];
     if (strcmp(file, "rawvehicles.txt"))
         snprintf(path, sizeof(path), "%s\\%s", ClientGetDataDirectory(), file);
     else
-        strcpy_s(path, file);
-    FILE* out = nullptr;
-    fopen_s(&out, path, "a");
+        PlatStrCopy(path, file);
+    FILE* out = PlatFOpen(path, "a");
     if (!out)
     {
         pChatWindow->AddDebugMessage("I can't open the %s file for append.", file);
@@ -238,15 +241,17 @@ static void DrawVehicleInfoLabels()
     for (int i = 0; i < MAX_VEHICLES; i++)
     {
         CVehicle* vehicle = vehicles->GetAt((uint16)i);
-        if (!vehicle)
+        NetVehicle* net = vehicles->GetNetVehicle((uint16)i);
+        if (!vehicle || !net)
             continue;
         CVector position = vehicle->GetPosition();
         float distance = (position - local->GetPosition()).Magnitude();
         if (distance > 20.0f)
             continue;
         char text[256];
-        snprintf(text, sizeof(text), "[id: %d, type: %d subtype: %d Health: %.1f]\nDistance: %.2fm\nPassengerSeats: %u\ncPos: %.3f,%.3f,%.3f", i, vehicle->GetModelIndex(),
-                 vehicle->GetVehicleType(), vehicle->m_nHealth, distance, (unsigned)vehicle->m_nMaxPassengers, position.x, position.y, position.z);
+        snprintf(text, sizeof(text), "[id: %d, type: %d subtype: %d Health: %.1f preloaded: %u]\nDistance: %.2fm\nPassengerSeats: %u\ncPos: %.3f,%.3f,%.3f\nsPos: %.3f,%.3f,%.3f", i,
+                 vehicle->GetModelIndex(), vehicle->GetVehicleType(), vehicle->m_nHealth, (unsigned)IsRequiredVehicleModel(vehicle->GetModelIndex()), distance,
+                 (unsigned)vehicle->m_nMaxPassengers, position.x, position.y, position.z, net->vecSpawnPos.x, net->vecSpawnPos.y, net->vecSpawnPos.z);
         pLabel->Draw(&position, text, 0xff358bd4, TRUE, FALSE);
     }
 }

@@ -32,6 +32,7 @@
 #include "../Scripts/Checkpoints.h"
 #include "../Scripts/ScriptState.h"
 #include "../Scripts/Shops/CarMod.h"
+#include "../Archive/ArchiveFiles.h"
 #include "../platform/platform.h"
 #include "../win/osw.h"
 #include "actorpool.h"
@@ -73,7 +74,7 @@ static int iRPC_UpdateScoresPingsIPs = 155;
 static uint32 dwVehiclePoolCounter = 0;
 static uint32 dwPickupPoolCounter = 0;
 
-// auth key table: first 100 bytes of samp.saa entry 0xbaddea6b
+// auth key table: first 100 bytes of samp.saa entry 0xbaddea6b (logo.png), for when the archive has none
 static const uint8 byteAuthTable[100] = {
     0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0x00, 0x00, 0x00, 0x0d, 0x49, 0x48, 0x44, 0x52, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00, 0x00, 0x80, 0x08,
     0x06, 0x00, 0x00, 0x00, 0xe4, 0xb5, 0xb7, 0x0a, 0x00, 0x00, 0x00, 0x09, 0x70, 0x48, 0x59, 0x73, 0x00, 0x00, 0x0b, 0x13, 0x00, 0x00, 0x0b, 0x13, 0x01,
@@ -113,11 +114,17 @@ static void GenerateAuthKey(char* szOut, const char* szChallenge)
     static const uint8 byteGroupKeys[4] = {0x2f, 0x45, 0x6f, 0xdb};
     uint8 result[20];
     Sha1WordSwapped(szChallenge, result);
+    // sa-mp reads the table from samp.saa's entry. deviation: without the entry the table's copy here, sa-mp then
+    // left the digest unmixed
+    DWORD dwTableSize = 0;
+    const uint8* pTable = ArchiveGetFile((DWORD)0xbaddea6b, &dwTableSize);
+    if (!pTable || dwTableSize < sizeof(byteAuthTable))
+        pTable = byteAuthTable;
     for (int i = 0; i < 20; i++)
     {
         uint8 value = result[i];
         for (int round = 0; round < 100; round++)
-            value = (uint8)(byteAuthTable[round] ^ value ^ byteGroupKeys[i / 5]);
+            value = (uint8)(pTable[round] ^ value ^ byteGroupKeys[i / 5]);
         result[i] = value ^ byteAuthCode[i];
     }
     DigestToHex(szOut, result);
@@ -137,10 +144,10 @@ static void GenerateGpci(char (&szOut)[101], const char* szSeed, uint32 dwFactor
     }
 
     uint8 product[24] = {0};
-    unsigned __int64 carry = 0;
+    uint64 carry = 0;
     for (int i = 19; i >= 0; i--)
     {
-        unsigned __int64 cur = (unsigned __int64)t[i] * dwFactor + carry;
+        uint64 cur = (uint64)t[i] * dwFactor + carry;
         product[i + 4] = (uint8)cur;
         carry = cur >> 8;
     }
@@ -193,8 +200,8 @@ CNetGame::CNetGame(const char* szHostOrIp, int iPort, const char* szPlayerName, 
     SetDefaultSettings(&m_Settings);
     memset(m_szHostName, 0, sizeof(m_szHostName));
     memset(m_szHostOrIp, 0, sizeof(m_szHostOrIp));
-    strcpy_s(m_szHostName, "SA-MP");
-    strncpy_s(m_szHostOrIp, szHostOrIp, _TRUNCATE);
+    PlatStrCopy(m_szHostName, "SA-MP");
+    PlatStrCopy(m_szHostOrIp, szHostOrIp);
     m_iPort = iPort;
 
     m_pRakClient = RakNetworkFactory::GetRakClientInterface();
@@ -279,7 +286,7 @@ void CNetGame::InitPools()
 
 void CNetGame::SetHostName(const char* szName)
 {
-    strncpy_s(m_szHostName, szName, _TRUNCATE);
+    PlatStrCopy(m_szHostName, szName);
 }
 
 uint32 CNetGame::GetTime()
@@ -1084,15 +1091,15 @@ struct NetLaunchArgs
 static void ReadCommandLine(NetLaunchArgs& args)
 {
     int argc = 0;
-    LPWSTR* argv = CommandLineToArgvW(GetCommandLineW(), &argc);
+    char** argv = PlatGetCommandLineUtf8(&argc);
     if (!argv)
         return;
     for (int i = 1; i < argc; i++)
     {
-        if (argv[i][0] != L'-' || !argv[i][1] || argv[i][2])
+        if (argv[i][0] != '-' || !argv[i][1] || argv[i][2])
             continue;
         // -c takes no value
-        if (argv[i][1] == L'c')
+        if (argv[i][1] == 'c')
         {
             args.bConnect = true;
             continue;
@@ -1101,20 +1108,23 @@ static void ReadCommandLine(NetLaunchArgs& args)
             break;
         // deviation: utf-8 in place of CP_ACP, the client converts its text at the network
         char szValue[256 * PLAT_UTF8_MAX_CHAR];
-        if (!WideCharToMultiByte(CP_UTF8, 0, argv[i + 1], -1, szValue, sizeof(szValue), nullptr, nullptr))
+        // one that doesn't fit is none, as the conversion failing on it was
+        if (strlen(argv[i + 1]) >= sizeof(szValue))
             szValue[0] = 0;
+        else
+            PlatStrCopy(szValue, argv[i + 1]);
         switch (argv[i][1])
         {
-            case L'h':
-                strncpy_s(args.szHost, szValue, _TRUNCATE);
+            case 'h':
+                PlatStrCopy(args.szHost, szValue);
                 break;
-            case L'p':
+            case 'p':
                 args.iPort = atoi(szValue);
                 break;
-            case L'n':
+            case 'n':
                 PlatUtf8Copy(args.szName, sizeof(args.szName), szValue, MAX_PLAYER_NAME);
                 break;
-            case L'z':
+            case 'z':
                 PlatUtf8Copy(args.szPass, sizeof(args.szPass), szValue, 255);
                 break;
             default:
@@ -1122,7 +1132,7 @@ static void ReadCommandLine(NetLaunchArgs& args)
         }
         i++;
     }
-    LocalFree(argv);
+    PlatFree(argv);
 }
 
 bool NetIsNetworkLaunch()
@@ -1153,13 +1163,13 @@ bool NetCheckClientFiles()
     {
         if (PlatPathExists(szFile))
             continue;
-        strcat_s(szMissing, szFile);
-        strcat_s(szMissing, "\n");
+        PlatStrCat(szMissing, szFile);
+        PlatStrCat(szMissing, "\n");
     }
     if (!szMissing[0])
         return true;
     char szText[640];
-    sprintf_s(szText, "These files are missing from the game folder:\n\n%s", szMissing);
+    snprintf(szText, sizeof(szText), "These files are missing from the game folder:\n\n%s", szMissing);
     PlatMessageBox("SA-MP", szText, PLAT_MESSAGEBOX_ERROR);
     return false;
 }
@@ -1255,8 +1265,8 @@ bool NetGetStatsHeader(char* buffer, int size)
         s_dwLastSent = dwSent;
     }
     char line[512];
-    sprintf_s(line, "Download Rate: %.2f KB/s\nUpload Rate: %.2f KB/s\n", s_dwDownload / 1024.0, s_dwUpload / 1024.0);
-    strcat_s(buffer, size, line);
+    snprintf(line, sizeof(line), "Download Rate: %.2f KB/s\nUpload Rate: %.2f KB/s\n", s_dwDownload / 1024.0, s_dwUpload / 1024.0);
+    PlatStrCat(buffer, size, line);
 
     CNetVehiclePool* pVehicles = pNetGame->GetVehiclePool();
     if (pVehicles)
@@ -1302,10 +1312,10 @@ bool NetGetStatsHeader(char* buffer, int size)
         // sa-mp's shot compensation mode: 0 and 1 for the server's lag comp 1 and 2, otherwise 2
         int iLagComp = pNetGame->GetSettings()->iLagCompensation;
         uint32 dwShotComp = iLagComp == 1 ? 0 : iLagComp == 2 ? 1 : 2;
-        sprintf_s(line,
-                  "Vehicles: %u\nVehicle Models: %u\nVehicle Models Loaded: %u\nRWObjects: %u\nPedSlotsUsed: %u\nObjectSlotsUsed: %u\nShotCompMode: %u\nFreeIDEs: %u\n",
-                  dwVehicles, dwModels, dwModelsLoaded, (uint32)gBuildings, (uint32)CountUsedPlayerSlots(), dwObjects, dwShotComp, dwFreeIDEs);
-        strcat_s(buffer, size, line);
+        snprintf(line, sizeof(line),
+                 "Vehicles: %u\nVehicle Models: %u\nVehicle Models Loaded: %u\nRWObjects: %u\nPedSlotsUsed: %u\nObjectSlotsUsed: %u\nShotCompMode: %u\nFreeIDEs: %u\n", dwVehicles,
+                 dwModels, dwModelsLoaded, (uint32)gBuildings, (uint32)CountUsedPlayerSlots(), dwObjects, dwShotComp, dwFreeIDEs);
+        PlatStrCat(buffer, size, line);
     }
 
     CLocalPlayer* pLocal = pNetGame->GetPlayerPool()->GetLocalPlayer();
@@ -1313,17 +1323,17 @@ bool NetGetStatsHeader(char* buffer, int size)
     if (pPed)
     {
         if (!pPed->IsInVehicle())
-            sprintf_s(line, "OnFoot Send Rate: %u\n", (uint32)pLocal->GetOptimumOnFootSendRate());
+            snprintf(line, sizeof(line), "OnFoot Send Rate: %u\n", (uint32)pLocal->GetOptimumOnFootSendRate());
         else
-            sprintf_s(line, "InCar Send Rate: %u\n", (uint32)pLocal->GetOptimumInCarSendRate());
-        strcat_s(buffer, size, line);
+            snprintf(line, sizeof(line), "InCar Send Rate: %u\n", (uint32)pLocal->GetOptimumInCarSendRate());
+        PlatStrCat(buffer, size, line);
     }
 
     if (CStreaming::GetMemoryUsed() && CStreaming::ms_memoryAvailable)
     {
-        sprintf_s(line, "Streaming Mem: %uMB Total: %uMB System: %uMB\n", (uint32)CStreaming::GetMemoryUsed() >> 20, CStreaming::ms_memoryAvailable >> 20,
-                  PlatGetSystemMemoryMB());
-        strcat_s(buffer, size, line);
+        snprintf(line, sizeof(line), "Streaming Mem: %uMB Total: %uMB System: %uMB\n", (uint32)CStreaming::GetMemoryUsed() >> 20, CStreaming::ms_memoryAvailable >> 20,
+                 PlatGetSystemMemoryMB());
+        PlatStrCat(buffer, size, line);
     }
     return true;
 }
@@ -1343,7 +1353,7 @@ void NetGetStatisticsString(char* buffer, int size)
     // StatisticsToString has no size parameter
     static char szBuf[16384];
     StatisticsToString(pStats, szBuf, 4);
-    strncpy_s(buffer, size, szBuf, _TRUNCATE);
+    PlatStrCopy(buffer, size, szBuf);
 }
 
 // gui callbacks, each sends its rpc
@@ -1393,7 +1403,9 @@ static void GuiClickTextDraw(uint16 wTextDrawID)
 // sa-mp's Present hook: right click in the pause menu while a waypoint exists sends the waypoint, ground z + 2
 static void NetProcessMapClick()
 {
-    if (!FrontEndMenuManager.m_field5c || !pNetGame || !FrontEndMenuManager.m_field2c || !(PlatGetAsyncKeyState(VK_RBUTTON) & 1))
+    // deviation: the click is read every frame, so one from before the map was opened isn't taken for one on it
+    const bool bClicked = (PlatGetAsyncKeyState(VK_RBUTTON) & 1) != 0;
+    if (!bClicked || !FrontEndMenuManager.m_field5c || !pNetGame || !FrontEndMenuManager.m_field2c)
         return;
     // sa-mp tests 0xba8298, DrawStandardMenus's static background kind that is 0 only on the map screen
     // (and pc's screen 0x26, which this menu has not got)

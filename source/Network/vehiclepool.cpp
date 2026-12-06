@@ -92,6 +92,7 @@ bool CNetVehiclePool::Create(NEW_VEHICLE* pNew)
     nv->iEngineState = -1;
     nv->iLightsState = -1;
     nv->bSiren = pNew->byteAddSiren != 0;
+    nv->vecSpawnPos = pNew->vecPos;
 
     if (pNew->aColor1 != -1 || pNew->aColor2 != -1)
     {

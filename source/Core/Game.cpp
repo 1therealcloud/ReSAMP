@@ -345,7 +345,6 @@ void CGame::Process()
     // deviation: a faded out screen still runs it
     if (!FrontEndMenuManager.m_field5c)
         NetGameProcess();
-    NetGameProcessFrame();
 
     CWaterLevel::PreRenderWater();
 }

@@ -1,14 +1,20 @@
 #include "StreamingUtil.h"
-#include <windows.h>
 
 #include "../ModelInfo/ModelInfo.h"
+#include "../platform/platform.h"
 #include "Streaming.h"
 
 // as sa-mp's CGame::SetRequiredVehicleModels: the 80 most used vehicle models (count per model from InitGame)
 // are loaded and kept; the previous set becomes deletable again
+static bool s_bKept[212];
+
+bool IsRequiredVehicleModel(int iModel)
+{
+    return iModel >= 400 && iModel < 612 && s_bKept[iModel - 400];
+}
+
 void SetRequiredVehicleModels(const uint8 byteCounts[212])
 {
-    static bool s_bKept[212];
     // sa-mp releases every loaded vehicle model first, not only its own kept set
     for (int i = 0; i < 212; i++)
         if (CStreaming::HasModelLoaded(400 + i))
@@ -43,10 +49,7 @@ void SetRequiredVehicleModels(const uint8 byteCounts[212])
 
 unsigned int GetStreamingBudget()
 {
-    MEMORYSTATUSEX memStatus;
-    memStatus.dwLength = sizeof(memStatus);
-    GlobalMemoryStatusEx(&memStatus);
-    unsigned int physMB = (unsigned int)(memStatus.ullTotalPhys >> 20);
+    unsigned int physMB = PlatGetSystemMemoryMB();
     if (physMB > 4000)
         return 0x40000000;
     if (physMB > 2000)

@@ -8,6 +8,7 @@
 #include "../Core/Renderer.h"
 #include "../Core/World.h"
 #include "../Maths/Maths.h"
+#include "../Network/nethooks.h"
 #include "../ModelInfo/BaseModelInfo.h"
 #include "../ModelInfo/ClumpModelInfo.h"
 #include "../ModelInfo/ModelInfo.h"
@@ -1032,10 +1033,16 @@ void CVisibilityPlugins::RenderEntity(void* pObj, float dist)
 
         bResetColours = pEntity->SetupLighting();
 
+        // sa-mp: object materials, this path draws the rw object without CObject::Render
+        bool bNetMaterials = pEntity->GetIsTypeObject() && NetHook_ObjectRenderBegin((CObject*)pEntity);
+
         if (pEntity->GetRwObject()->type == rw::Atomic::ID)
             RenderFadingAtomic(pModelInfo, (rw::Atomic*)pEntity->GetRwObject(), alpha);
         else
             RenderFadingClump(pModelInfo, (rw::Clump*)pEntity->GetRwObject(), alpha);
+
+        if (bNetMaterials)
+            NetHook_ObjectRenderEnd((CObject*)pEntity);
 
         pEntity->RemoveLighting(bResetColours);
 
