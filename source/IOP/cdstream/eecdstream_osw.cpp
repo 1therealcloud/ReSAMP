@@ -161,11 +161,6 @@ static int SDLCALL CdStreamThread(void* data)
     volatile CdStreamReadInfo* pReadInfo;
     int32 i;
 
-    // deviation: the original's thread had its creator's priority. the game runs on one core (osw's affinity) and
-    // spins on the reads (CAudioEngine::InitialisePostLoading, the bank loader), so a read at the same priority waits
-    // for the spinning thread's quantum; above it, the read runs as soon as it is queued
-    SDL_SetCurrentThreadPriority(SDL_THREAD_PRIORITY_HIGH);
-
     while (true)
     {
         SDL_WaitSemaphore(cdSemaphore);
@@ -251,7 +246,6 @@ void CdStreamInitThread()
         return;
     }
 
-    // deviation: the original's thread took the creating thread's priority
     SDL_PropertiesID props = SDL_CreateProperties();
     SDL_SetPointerProperty(props, SDL_PROP_THREAD_CREATE_ENTRY_FUNCTION_POINTER, (void*)CdStreamThread);
     SDL_SetStringProperty(props, SDL_PROP_THREAD_CREATE_NAME_STRING, "CdStream");

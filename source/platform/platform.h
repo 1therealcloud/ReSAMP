@@ -103,8 +103,6 @@ void PlatSetCommandLine(int argc, char** argv);
 // the command line as one string, for the game's own split: GetCommandLineA on windows, else main's arguments with
 // those holding spaces in quotes
 const char* PlatGetCommandLine();
-// the process on one core, the first it may run on
-void PlatPinToOneCore();
 bool PlatIsDebuggerPresent();
 // the cpu's time-stamp counter (rdtsc), the performance counter off x86
 uint64_t PlatReadTimeStampCounter();

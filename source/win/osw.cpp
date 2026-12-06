@@ -580,7 +580,10 @@ static void ApplyVideoMode(int32 Mode)
         SDL_DisplayMode mode;
         const SDL_DisplayID display = SDL_GetDisplayForWindow(s_window);
 
-        if (SDL_GetClosestFullscreenDisplayMode(display, vm.width, vm.height, 0.0f, false, &mode))
+        // the desktop's refresh rate, as the closest mode to rate 0 may be a lower one, which flickered half the screen
+        const SDL_DisplayMode* desktop = SDL_GetDesktopDisplayMode(display);
+
+        if (SDL_GetClosestFullscreenDisplayMode(display, vm.width, vm.height, desktop ? desktop->refresh_rate : 0.0f, false, &mode))
             SDL_SetWindowFullscreenMode(s_window, &mode);
 #else
         // deviation: the desktop's mode, as x11 and wayland fake a mode change with a window of the desktop's size
@@ -2776,10 +2779,6 @@ static int GameMain(void* instance)
     {
         return FALSE;
     }
-
-    // the known fix for the mouse that moves but neither clicks nor turns the camera, which comes with several cores:
-    // the game on one
-    PlatPinToOneCore();
 
     if (RsEventHandler(rsINITIALIZE, NULL) == rsEVENTERROR)
     {

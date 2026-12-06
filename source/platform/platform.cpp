@@ -868,7 +868,6 @@ int32_t PlatWriteSettingDword(const char* name, uint32_t value)
 #include <x86intrin.h>
 #endif
 #if defined(__linux__)
-#include <sched.h>
 #include <sys/sysinfo.h>
 #endif
 #include <string>
@@ -913,32 +912,6 @@ const char* PlatGetCommandLine()
     return GetCommandLineA();
 #else
     return s_commandLine.c_str();
-#endif
-}
-
-void PlatPinToOneCore()
-{
-#if defined(_WIN32)
-    DWORD_PTR processMask, systemMask;
-
-    if (GetProcessAffinityMask(GetCurrentProcess(), &processMask, &systemMask) && processMask)
-        SetProcessAffinityMask(GetCurrentProcess(), processMask & (~processMask + 1));
-#elif defined(__linux__)
-    // the calling thread's, which the threads it starts later inherit: called before any is started
-    cpu_set_t set;
-
-    if (sched_getaffinity(0, sizeof(set), &set) != 0)
-        return;
-    for (int cpu = 0; cpu < CPU_SETSIZE; cpu++)
-    {
-        if (CPU_ISSET(cpu, &set))
-        {
-            CPU_ZERO(&set);
-            CPU_SET(cpu, &set);
-            sched_setaffinity(0, sizeof(set), &set);
-            return;
-        }
-    }
 #endif
 }
 
