@@ -920,14 +920,17 @@ void CBike::ProcessControl()
             fDistanceLimit = 0.005f;
         }
 
-        m_vecAverageMoveSpeed = (m_vecAverageMoveSpeed + m_vecMoveSpeed) / 2.0f;
-        m_vecAverageTurnSpeed = (m_vecAverageTurnSpeed + m_vecTurnSpeed) / 2.0f;
+        // deviation: the averages are per frame, the speed limits have the frame's step in them and the distance is
+        // the frame's: averaged, limited and counted (30 fps frames still) as at 30 fps
+        float fAverageShare = 1.0f - CMaths::Pow(0.5f, CTimer::GetTimeStepRatio30());
+        m_vecAverageMoveSpeed += (m_vecMoveSpeed - m_vecAverageMoveSpeed) * fAverageShare;
+        m_vecAverageTurnSpeed += (m_vecTurnSpeed - m_vecAverageTurnSpeed) * fAverageShare;
 
-        if (((m_vecAverageMoveSpeed.MagnitudeSqr()) <= CMaths::Sqr(fMoveSpeedLimit * CTimer::GetTimeStep()) &&
-             (m_vecAverageTurnSpeed.MagnitudeSqr()) <= CMaths::Sqr(fTurnSpeedLimit * CTimer::GetTimeStep()) && GetDistanceTravelled() < fDistanceLimit) ||
+        if (((m_vecAverageMoveSpeed.MagnitudeSqr()) <= CMaths::Sqr(fMoveSpeedLimit * TIMER_STEP_AT_30FPS) &&
+             (m_vecAverageTurnSpeed.MagnitudeSqr()) <= CMaths::Sqr(fTurnSpeedLimit * TIMER_STEP_AT_30FPS) && GetDistanceTravelled() < fDistanceLimit * CTimer::GetTimeStepRatio30()) ||
             bForceStatic)
         {
-            m_nNoOfStaticFrames++;
+            m_nNoOfStaticFrames += (uint8)MIN(CTimer::GetTicks30(), 10u);
             if (m_nNoOfStaticFrames > PHYSICAL_MAX_STATIC_FRAMES || bForceStatic)
             {
                 if (!CCarCtrl::MapCouldMoveInThisArea(GetPosition().x, GetPosition().y))

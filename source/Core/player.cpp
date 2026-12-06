@@ -755,6 +755,7 @@ void CPlayerPedData::SetInitialState()
     m_pCurrentProstitutePed = NULL;
     m_pLastProstituteShagged = NULL;
     m_nModelIndexOfLastBuildingShot = -1;
+    m_fDrownDamageCarry = 0.0f;
 }
 
 void CPlayerPedData::AllocateData()
@@ -982,7 +983,8 @@ void CPlayerInfo::Process(int32 PlayerNumber)
     WorkOutEnergyFromHunger();
 
     // the displayed score catches up with the real one
-    if (DisplayScore != Score)
+    // deviation: one step per 30 Hz tick, to roll at any frame rate as at 30 fps
+    for (uint32 tick = 0; tick < CTimer::GetTicks30() && DisplayScore != Score; tick++)
     {
         int32 Diff, AbsDiff, Change;
         Diff = Score - DisplayScore;
@@ -1188,7 +1190,8 @@ void CPlayerInfo::Process(int32 PlayerNumber)
     }
 
     // cars stuck upside down catch fire
-    if (!(CTimer::m_FrameCounter & 0x1f))
+    // deviation: every 32 ticks of 30 Hz, to catch fire at any frame rate as at 30 fps
+    if (CTimer::IsTick30Period(32))
     {
         if (FindPlayerVehicle() && pPed->m_nPedFlags.bInVehicle && FindPlayerVehicle()->GetMatrix().GetUp().z < 0.0f && FindPlayerVehicle()->m_vecMoveSpeed.Magnitude() < 0.05f &&
             (FindPlayerVehicle()->GetBaseVehicleType() == VEHICLE_TYPE_CAR || FindPlayerVehicle()->GetBaseVehicleType() == VEHICLE_TYPE_BOAT) &&

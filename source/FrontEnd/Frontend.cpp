@@ -46,6 +46,7 @@
 #include "../Core/Renderer.h"
 #include "../Text/messages.h"
 #include "../Vehicles/Vehicle.h"
+#include "../platform/wintypes.h"
 #include "../skeleton/skeleton.h"
 #include "../win/osw.h"
 
@@ -537,8 +538,11 @@ void CMenuManager::DrawBackground()
 
         static int anim_x = 320;
         static int dir = -1;
-        if (CTimer::m_FrameCounter & 4)
+        // deviation: a step per 30 Hz tick of real time, to move at any frame rate as at 30 fps
+        for (uint32 tick = 0; tick < CTimer::ms_nRealTicks30; tick++)
         {
+            if (!((CTimer::m_RealFrameCounter30 - tick) & 4))
+                continue;
             anim_x -= dir;
             if (anim_x >= 370)
                 dir = 1;
@@ -2063,7 +2067,10 @@ void CMenuManager::AdditionalOptionInput(bool* pGoUpMenu, bool* pGoDownMenu)
         case SCR_MAP:
             if (!m_field5b)
             {
-                static uint32 LastMapPress;
+                // deviation: the map scrolls and zooms a step per 30 Hz tick of real time, where the original stepped
+                // on frames at least MAP_PRESS_TIME apart, so it moves at any frame rate as at 30 fps. A wheel notch
+                // is seen for one frame only, so it always zooms one step
+                uint32 MapTicks = CTimer::ms_nRealTicks30;
                 CVector2D radarPt;
                 CVector2D screenPt;
                 int32 max_n = MAP_WINDOW_TOP;
@@ -2109,13 +2116,14 @@ void CMenuManager::AdditionalOptionInput(bool* pGoUpMenu, bool* pGoDownMenu)
                     // zooming out
                     if (((CPad::GetPad(CurrentPadInUse)->NewState.LeftShoulder2 && !CPad::GetPad(CurrentPadInUse)->NewState.RightShoulder2) ||
                          CPad::GetPad(CurrentPadInUse)->GetMsWheelForward() || CPad::GetPad(CurrentPadInUse)->NewKeyState.kPGUP) &&
-                        GETTIMEINMILLISECONDS() - LastMapPress > MAP_PRESS_TIME)
+                        (MapTicks || CPad::GetPad(CurrentPadInUse)->GetMsWheelForward()))
                     {
                         if (NEW_MAP_SCALE < MAP_MAX_SCALE)
                         {
-                            NEW_MAP_SCALE += MAP_ZOOM_STEP;
                             if (CPad::GetPad(CurrentPadInUse)->GetMsWheelForward())
-                                NEW_MAP_SCALE += MAP_ZOOM_STEP_WHEEL;
+                                NEW_MAP_SCALE += MAP_ZOOM_STEP + MAP_ZOOM_STEP_WHEEL;
+                            else
+                                NEW_MAP_SCALE += MAP_ZOOM_STEP * MapTicks;
                             float amount_to_adjust_x = percentage_x * NEW_MAP_SCALE - centre_pos_x;
                             float amount_to_adjust_y = percentage_y * NEW_MAP_SCALE - centre_pos_y;
                             MAP_OFFSET_X -= amount_to_adjust_x;
@@ -2161,13 +2169,14 @@ void CMenuManager::AdditionalOptionInput(bool* pGoUpMenu, bool* pGoDownMenu)
                     // zooming in
                     if (((CPad::GetPad(CurrentPadInUse)->NewState.RightShoulder2 && !CPad::GetPad(CurrentPadInUse)->NewState.LeftShoulder2) ||
                          CPad::GetPad(CurrentPadInUse)->GetMsWheelBackward() || CPad::GetPad(CurrentPadInUse)->NewKeyState.kPGDN) &&
-                        GETTIMEINMILLISECONDS() - LastMapPress > MAP_PRESS_TIME)
+                        (MapTicks || CPad::GetPad(CurrentPadInUse)->GetMsWheelBackward()))
                     {
                         if (NEW_MAP_SCALE > MAP_MIN_SCALE)
                         {
-                            NEW_MAP_SCALE -= MAP_ZOOM_STEP;
                             if (CPad::GetPad(CurrentPadInUse)->GetMsWheelBackward())
-                                NEW_MAP_SCALE -= MAP_ZOOM_STEP_WHEEL;
+                                NEW_MAP_SCALE -= MAP_ZOOM_STEP + MAP_ZOOM_STEP_WHEEL;
+                            else
+                                NEW_MAP_SCALE -= MAP_ZOOM_STEP * MapTicks;
                             float amount_to_adjust_x = percentage_x * NEW_MAP_SCALE - centre_pos_x;
                             float amount_to_adjust_y = percentage_y * NEW_MAP_SCALE - centre_pos_y;
                             MAP_OFFSET_X -= amount_to_adjust_x;
@@ -2276,13 +2285,12 @@ void CMenuManager::AdditionalOptionInput(bool* pGoUpMenu, bool* pGoDownMenu)
                     {
                         if (map_limit_right <= max_e || screenPt.x < MAP_CENTRE_X || !bMoveMap)
                         {
-                            if (GETTIMEINMILLISECONDS() - LastMapPress > MAP_PRESS_TIME && screenPt.x < max_e - MAP_CURSOR_MARGIN)
-                                m_field70 -= (-XAxis / MAP_AXIS_MAX) * (ScrollSpeed * MAP_SCROLL_STEP);
+                            if (MapTicks && screenPt.x < max_e - MAP_CURSOR_MARGIN)
+                                m_field70 -= (-XAxis / MAP_AXIS_MAX) * (ScrollSpeed * MAP_SCROLL_STEP) * MapTicks;
                         }
                         else
                         {
-                            if (GETTIMEINMILLISECONDS() - LastMapPress > MAP_PRESS_TIME)
-                                MAP_OFFSET_X -= (XAxis / MAP_AXIS_MAX) * MAP_SCROLL_STEP;
+                            MAP_OFFSET_X -= (XAxis / MAP_AXIS_MAX) * MAP_SCROLL_STEP * MapTicks;
                             CRadar::TransformRealWorldPointToRadarSpace(radarPt, CVector2D(CVector(m_field70, m_field74, 0.0f)));
                             CRadar::LimitRadarPoint(radarPt);
                             CRadar::TransformRadarPointToScreenSpace(screenPt, radarPt);
@@ -2299,13 +2307,12 @@ void CMenuManager::AdditionalOptionInput(bool* pGoUpMenu, bool* pGoDownMenu)
                     {
                         if (map_limit_left >= max_w || screenPt.x > MAP_CENTRE_X || !bMoveMap)
                         {
-                            if (GETTIMEINMILLISECONDS() - LastMapPress > MAP_PRESS_TIME && screenPt.x > max_w + MAP_CURSOR_MARGIN)
-                                m_field70 += ScrollSpeed * MAP_SCROLL_STEP * (XAxis / MAP_AXIS_MAX);
+                            if (MapTicks && screenPt.x > max_w + MAP_CURSOR_MARGIN)
+                                m_field70 += ScrollSpeed * MAP_SCROLL_STEP * (XAxis / MAP_AXIS_MAX) * MapTicks;
                         }
                         else
                         {
-                            if (GETTIMEINMILLISECONDS() - LastMapPress > MAP_PRESS_TIME)
-                                MAP_OFFSET_X += (-XAxis / MAP_AXIS_MAX) * MAP_SCROLL_STEP;
+                            MAP_OFFSET_X += (-XAxis / MAP_AXIS_MAX) * MAP_SCROLL_STEP * MapTicks;
                             CRadar::TransformRealWorldPointToRadarSpace(radarPt, CVector2D(CVector(m_field70, m_field74, 0.0f)));
                             CRadar::LimitRadarPoint(radarPt);
                             CRadar::TransformRadarPointToScreenSpace(screenPt, radarPt);
@@ -2322,13 +2329,12 @@ void CMenuManager::AdditionalOptionInput(bool* pGoUpMenu, bool* pGoDownMenu)
                     {
                         if (map_limit_bottom <= max_s || screenPt.y < MAP_CENTRE_Y || !bMoveMap)
                         {
-                            if (GETTIMEINMILLISECONDS() - LastMapPress > MAP_PRESS_TIME && screenPt.y < max_s - MAP_CURSOR_MARGIN)
-                                m_field74 -= ScrollSpeed * MAP_SCROLL_STEP * (YAxis / MAP_AXIS_MAX);
+                            if (MapTicks && screenPt.y < max_s - MAP_CURSOR_MARGIN)
+                                m_field74 -= ScrollSpeed * MAP_SCROLL_STEP * (YAxis / MAP_AXIS_MAX) * MapTicks;
                         }
                         else
                         {
-                            if (GETTIMEINMILLISECONDS() - LastMapPress > MAP_PRESS_TIME)
-                                MAP_OFFSET_Y -= (YAxis / MAP_AXIS_MAX) * MAP_SCROLL_STEP;
+                            MAP_OFFSET_Y -= (YAxis / MAP_AXIS_MAX) * MAP_SCROLL_STEP * MapTicks;
                             CRadar::TransformRealWorldPointToRadarSpace(radarPt, CVector2D(CVector(m_field70, m_field74, 0.0f)));
                             CRadar::LimitRadarPoint(radarPt);
                             CRadar::TransformRadarPointToScreenSpace(screenPt, radarPt);
@@ -2345,13 +2351,12 @@ void CMenuManager::AdditionalOptionInput(bool* pGoUpMenu, bool* pGoDownMenu)
                     {
                         if (map_limit_top >= max_n || screenPt.y > MAP_CENTRE_Y || !bMoveMap)
                         {
-                            if (GETTIMEINMILLISECONDS() - LastMapPress > MAP_PRESS_TIME && screenPt.y > max_n + MAP_CURSOR_MARGIN)
-                                m_field74 += (-YAxis / MAP_AXIS_MAX) * (ScrollSpeed * MAP_SCROLL_STEP);
+                            if (MapTicks && screenPt.y > max_n + MAP_CURSOR_MARGIN)
+                                m_field74 += (-YAxis / MAP_AXIS_MAX) * (ScrollSpeed * MAP_SCROLL_STEP) * MapTicks;
                         }
                         else
                         {
-                            if (GETTIMEINMILLISECONDS() - LastMapPress > MAP_PRESS_TIME)
-                                MAP_OFFSET_Y += (-YAxis / MAP_AXIS_MAX) * MAP_SCROLL_STEP;
+                            MAP_OFFSET_Y += (-YAxis / MAP_AXIS_MAX) * MAP_SCROLL_STEP * MapTicks;
                             CRadar::TransformRealWorldPointToRadarSpace(radarPt, CVector2D(CVector(m_field70, m_field74, 0.0f)));
                             CRadar::LimitRadarPoint(radarPt);
                             CRadar::TransformRadarPointToScreenSpace(screenPt, radarPt);
@@ -2461,9 +2466,6 @@ void CMenuManager::AdditionalOptionInput(bool* pGoUpMenu, bool* pGoDownMenu)
                 if ((CPad::GetPad(CurrentPadInUse)->NewKeyState.kAscii['L'] && !CPad::GetPad(CurrentPadInUse)->OldKeyState.kAscii['L']) ||
                     (CPad::GetPad(CurrentPadInUse)->NewKeyState.kAscii['l'] && !CPad::GetPad(CurrentPadInUse)->OldKeyState.kAscii['l']))
                     m_PrefsShowLegend = !m_PrefsShowLegend;
-
-                if (GETTIMEINMILLISECONDS() - LastMapPress > MAP_PRESS_TIME)
-                    LastMapPress = GETTIMEINMILLISECONDS();
 
                 FrontEndMenuManager.DisplayingMap = false;
             }

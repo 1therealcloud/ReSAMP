@@ -169,6 +169,21 @@ void CStats::LoadActionReactionStats()
     CFileMgr::CloseFile(fid);
 }
 
+// deviation: counters that add a fraction of the frame's ms keep the remainder, so they grow at the real rate at any
+// frame rate as at 30 fps
+static float gFatCarry;
+static float gCycleSkillCarry;
+static float gDrivingCarry;
+static float gFlyingCarry;
+static float gBikeCarry;
+static uint32 TakeWholeCount(float& carry, float amount)
+{
+    carry += amount;
+    uint32 whole = (uint32)carry;
+    carry -= whole;
+    return whole;
+}
+
 void CStats::UpdateFatAndMuscleStats(uint32 nExerciseRate)
 {
     if (m_FatCounter > StatReactionValue[STAT_TIMELIMIT_FAT_ADJUST] * 1000.0f)
@@ -176,7 +191,7 @@ void CStats::UpdateFatAndMuscleStats(uint32 nExerciseRate)
         m_FatCounter = 0;
     }
     else
-        m_FatCounter += CTimer::GetTimeElapsedInMilliseconds() * nExerciseRate / 10;
+        m_FatCounter += TakeWholeCount(gFatCarry, CTimer::GetTimeElapsedInMilliseconds() * nExerciseRate / 10.0f); // deviation: see TakeWholeCount
 
     if (m_MaxHealthCounter > StatReactionValue[STAT_TIMELIMIT_MAX_HEALTH] * 1000.0f)
     {
@@ -253,7 +268,7 @@ void CStats::UpdateStatsWhenCycling(bool bSprinting, CBmx* pBmx)
         }
 
         if (fIncMult > 0.0f)
-            m_CycleSkillCounter += (uint32)CMaths::Ceil(fIncMult * CTimer::GetTimeElapsedInMilliseconds());
+            m_CycleSkillCounter += TakeWholeCount(gCycleSkillCarry, fIncMult * CTimer::GetTimeElapsedInMilliseconds()); // deviation: carry, not ceil
     }
 }
 
@@ -300,9 +315,9 @@ void CStats::UpdateStatsWhenDriving(CVehicle* pVehicle)
     {
         float fSpeed = pVehicle->m_vecMoveSpeed.Magnitude();
         if (fSpeed > DRIVING_FAST_STAT_SPEED || (pCar && pCar->nNoOfContactWheels == 0))
-            m_DrivingCounter += DRIVING_FAST_STAT_RATE * CTimer::GetTimeElapsedInMilliseconds();
+            m_DrivingCounter += TakeWholeCount(gDrivingCarry, DRIVING_FAST_STAT_RATE * CTimer::GetTimeElapsedInMilliseconds()); // deviation: carry
         else if (fSpeed > DRIVING_STD_STAT_SPEED)
-            m_DrivingCounter += DRIVING_STD_STAT_RATE * CTimer::GetTimeElapsedInMilliseconds();
+            m_DrivingCounter += TakeWholeCount(gDrivingCarry, DRIVING_STD_STAT_RATE * CTimer::GetTimeElapsedInMilliseconds()); // deviation: carry
     }
 }
 
@@ -327,9 +342,9 @@ void CStats::UpdateStatsWhenFlying(CVehicle* pVehicle)
     {
         float fSpeed = pVehicle->m_vecMoveSpeed.Magnitude();
         if (fSpeed > FLYING_FAST_STAT_SPEED || pVehicle->GetMatrix().GetUp().z < 0.0f)
-            m_FlyingCounter += FLYING_FAST_STAT_RATE * CTimer::GetTimeElapsedInMilliseconds();
+            m_FlyingCounter += TakeWholeCount(gFlyingCarry, FLYING_FAST_STAT_RATE * CTimer::GetTimeElapsedInMilliseconds()); // deviation: carry
         else if (fSpeed > FLYING_STD_STAT_SPEED)
-            m_FlyingCounter += FLYING_STD_STAT_RATE * CTimer::GetTimeElapsedInMilliseconds();
+            m_FlyingCounter += TakeWholeCount(gFlyingCarry, FLYING_STD_STAT_RATE * CTimer::GetTimeElapsedInMilliseconds()); // deviation: carry
     }
 }
 
@@ -351,9 +366,9 @@ void CStats::UpdateStatsWhenOnMotorBike(CBike* pBike)
         // the wheels before the speed here, where Android tests the speed first
         float fSpeed = pBike->m_vecMoveSpeed.Magnitude();
         if (fSpeed > MOTORBIKE_FAST_STAT_SPEED || (pBike->nNoOfContactWheels < 3 && fSpeed > MOTORBIKE_STD_STAT_SPEED_MIN))
-            m_BikeCounter += MOTORBIKE_FAST_STAT_RATE * CTimer::GetTimeElapsedInMilliseconds();
+            m_BikeCounter += TakeWholeCount(gBikeCarry, MOTORBIKE_FAST_STAT_RATE * CTimer::GetTimeElapsedInMilliseconds()); // deviation: carry
         else if (fSpeed > MOTORBIKE_STD_STAT_SPEED)
-            m_BikeCounter += MOTORBIKE_STD_STAT_RATE * CTimer::GetTimeElapsedInMilliseconds();
+            m_BikeCounter += TakeWholeCount(gBikeCarry, MOTORBIKE_STD_STAT_RATE * CTimer::GetTimeElapsedInMilliseconds()); // deviation: carry
     }
 }
 

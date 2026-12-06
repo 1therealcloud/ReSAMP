@@ -122,6 +122,18 @@ static CVector GetPedVelocity(CPed* pPed)
     return pPed->GetMoveSpeed() * TIMER_STEPS_PER_SECOND;
 }
 
+// deviation: the script ran its eases and turns once a frame, tuned at 30 fps: this frame's share of a 30 fps frame
+static float GetParachuteStep30()
+{
+    return CTimer::GetTimeStepRatio30();
+}
+
+// deviation: the share k of a gap a 30 fps frame closes, compounded over this frame
+static float GetParachuteEase30(float k)
+{
+    return 1.0f - CMaths::Pow(1.0f - k, GetParachuteStep30());
+}
+
 // the else branch of CRunningScript::GivePedScriptedTask, so GET_SCRIPT_TASK_STATUS-style checks still work
 static void GiveParachuteTask(CPed* pPed, CTask* pTask, int32 command)
 {
@@ -579,14 +591,14 @@ void CPedParachute::ProcessSkydive(CPad* pPad)
 
     float delta = stickX / 4.267f;
     delta -= m_roll;
-    delta /= 20.0f;
+    delta *= GetParachuteEase30(1.0f / 20.0f); // deviation: as at 30 fps
     m_roll += delta;
-    m_heading -= m_roll / 5.0f;
+    m_heading -= m_roll / 5.0f * GetParachuteStep30(); // deviation: as at 30 fps
     m_heading = WrapHeading180(m_heading);
 
     delta = stickY / 4.267f;
     delta -= m_pitch;
-    delta /= 20.0f;
+    delta *= GetParachuteEase30(1.0f / 20.0f); // deviation: as at 30 fps
     m_pitch += delta;
 
     CVector vel = GetPedVelocity(pPed);
@@ -613,8 +625,9 @@ void CPedParachute::ProcessSkydive(CPad* pPad)
     m_forward = m_pitch / 30.0f * PARACHUTE_SKYDIVE_SPEED;
     m_velocity.x = CMaths::Sin(DEGTORAD(m_heading)) * m_forward;
     m_velocity.y = -(CMaths::Cos(DEGTORAD(m_heading)) * m_forward) + PARACHUTE_SKYDIVE_DRIFT_Y;
-    m_velocity.x = vel.x - (vel.x - m_velocity.x) * 0.01f;
-    m_velocity.y = vel.y - (vel.y - m_velocity.y) * 0.01f;
+    // deviation: the 1% a frame as at 30 fps
+    m_velocity.x = vel.x - (vel.x - m_velocity.x) * GetParachuteEase30(0.01f);
+    m_velocity.y = vel.y - (vel.y - m_velocity.y) * GetParachuteEase30(0.01f);
 
     const int32 absX = (stickX < 0 ? -stickX : stickX);
     const int32 absY = (stickY < 0 ? -stickY : stickY);
@@ -755,9 +768,9 @@ void CPedParachute::ProcessOpen(CPad* pPad, bool bResumed)
 
         float delta = stickX / 4.267f;
         delta -= m_roll;
-        delta /= 20.0f;
+        delta *= GetParachuteEase30(1.0f / 20.0f); // deviation: as at 30 fps
         m_roll += delta;
-        m_heading -= m_roll / 15.0f;
+        m_heading -= m_roll / 15.0f * GetParachuteStep30(); // deviation: as at 30 fps
         m_heading = WrapHeading180(m_heading);
 
         m_velocity.x = -(CMaths::Sin(DEGTORAD(m_heading)) * PARACHUTE_FLOAT_SPEED);
@@ -769,7 +782,7 @@ void CPedParachute::ProcessOpen(CPad* pPad, bool bResumed)
         {
             if (absX > absY)
             {
-                m_velocity.z += (PARACHUTE_SINK_SPEED - m_velocity.z) / 20.0f;
+                m_velocity.z += (PARACHUTE_SINK_SPEED - m_velocity.z) * GetParachuteEase30(1.0f / 20.0f); // deviation: as at 30 fps
                 if (stickX >= 0 && m_anim != 2)
                 {
                     PlayPedAnim(pPed, "PARA_STEERR", PARACHUTE_ANIM_BLOCK, 1.0f, true, false, false, true, -2);
@@ -788,7 +801,7 @@ void CPedParachute::ProcessOpen(CPad* pPad, bool bResumed)
                 if (stickY >= 0)
                 {
                     // pulling back slows the fall
-                    m_velocity.z += (PARACHUTE_DECEL_SINK_SPEED - m_velocity.z) / 20.0f;
+                    m_velocity.z += (PARACHUTE_DECEL_SINK_SPEED - m_velocity.z) * GetParachuteEase30(1.0f / 20.0f); // deviation: as at 30 fps
                     if (m_anim != 4)
                     {
                         PlayPedAnim(pPed, "PARA_DECEL", PARACHUTE_ANIM_BLOCK, 1.0f, true, false, false, true, -2);
@@ -798,7 +811,7 @@ void CPedParachute::ProcessOpen(CPad* pPad, bool bResumed)
                 }
                 if (0 > stickY)
                 {
-                    m_velocity.z += (PARACHUTE_SINK_SPEED - m_velocity.z) / 20.0f;
+                    m_velocity.z += (PARACHUTE_SINK_SPEED - m_velocity.z) * GetParachuteEase30(1.0f / 20.0f); // deviation: as at 30 fps
                     if (m_anim != 5)
                     {
                         PlayPedAnim(pPed, "PARA_FLOAT", PARACHUTE_ANIM_BLOCK, 1.0f, true, false, false, true, -2);
@@ -810,7 +823,7 @@ void CPedParachute::ProcessOpen(CPad* pPad, bool bResumed)
         }
         else
         {
-            m_velocity.z += (PARACHUTE_SINK_SPEED - m_velocity.z) / 20.0f;
+            m_velocity.z += (PARACHUTE_SINK_SPEED - m_velocity.z) * GetParachuteEase30(1.0f / 20.0f); // deviation: as at 30 fps
             if (m_anim != 5 && m_anim != 1)
             {
                 PlayPedAnim(pPed, "PARA_FLOAT", PARACHUTE_ANIM_BLOCK, 1.0f, true, false, false, true, -2);

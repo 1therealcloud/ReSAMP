@@ -284,7 +284,8 @@ void CHud::ResetWastedText()
 // the labels' names (CHud__PrintArmourForPlayer...)
 void CHud::PrintArmourForPlayer(int32 player, int32 x, int32 y)
 {
-    if (m_ItemToFlash != HUD_FLASH_ARMOUR || CTimer::m_FrameCounter & 8)
+    // deviation: the flashes here and below count 30 Hz ticks, to blink at any frame rate as at 30 fps
+    if (m_ItemToFlash != HUD_FLASH_ARMOUR || CTimer::m_RealFrameCounter30 & 8)
     {
         if (CWorld::Players[player].pPed->m_nArmour > 1.0f)
         {
@@ -297,7 +298,7 @@ void CHud::PrintArmourForPlayer(int32 player, int32 x, int32 y)
 
 void CHud::PrintBreathForPlayer(int32 player, int32 x, int32 y)
 {
-    if (m_ItemToFlash != HUD_FLASH_BREATH || CTimer::m_FrameCounter & 8)
+    if (m_ItemToFlash != HUD_FLASH_BREATH || CTimer::m_RealFrameCounter30 & 8)
     {
         float breath = CWorld::Players[player].pPed->GetPlayerData()->m_fBreath / CStats::GetFatAndMuscleModifier(STAT_MODIFIER_BREATH_UNDERWATER);
 
@@ -308,9 +309,9 @@ void CHud::PrintBreathForPlayer(int32 player, int32 x, int32 y)
 
 void CHud::PrintHealthForPlayer(int32 player, int32 x, int32 y)
 {
-    if (m_ItemToFlash != HUD_FLASH_HEALTH || CTimer::m_FrameCounter & 8)
+    if (m_ItemToFlash != HUD_FLASH_HEALTH || CTimer::m_RealFrameCounter30 & 8)
     {
-        if ((int16)CWorld::Players[player].pPed->m_nHealth >= HUD_HEALTH_FLASH_LEVEL || CTimer::m_FrameCounter & 8)
+        if ((int16)CWorld::Players[player].pPed->m_nHealth >= HUD_HEALTH_FLASH_LEVEL || CTimer::m_RealFrameCounter30 & 8)
         {
             uint16 width = CWorld::Players[player].MaxHealth * HUD_SCALE_X(1.0f) * HUD_HEALTH_BAR_WIDTH / CStats::GetFatAndMuscleModifier(STAT_MODIFIER_MAX_HEALTH_LIMIT);
             float health = CWorld::Players[player].pPed->m_nHealth * 100.0f / CWorld::Players[player].MaxHealth;
@@ -375,7 +376,8 @@ void CHud::DrawRadar()
         return;
 
     // flashing
-    if (m_ItemToFlash == HUD_FLASH_RADAR && !(CTimer::m_FrameCounter & 8))
+    // deviation: 30 Hz ticks, to blink at any frame rate as at 30 fps
+    if (m_ItemToFlash == HUD_FLASH_RADAR && !(CTimer::m_RealFrameCounter30 & 8))
         return;
 
     rw::SetRenderState(rw::TEXTUREFILTER, rw::Texture::LINEAR);
@@ -1051,9 +1053,10 @@ void CHud::DrawOddJobMessage(bool bBeforeFade)
                 case 1:
                     if (OddJob2XOffset > 2.0f)
                     {
-                        float MoveAmount = OddJob2XOffset / 6.0f;
-                        if (MoveAmount > 40.0f)
-                            MoveAmount = 40.0f;
+                        // deviation: the slide at any frame rate as at 30 fps
+                        float MoveAmount = OddJob2XOffset * (1.0f - CMaths::Pow(5.0f / 6.0f, CTimer::GetTimeStepRatio30()));
+                        if (MoveAmount > 40.0f * CTimer::GetTimeStepRatio30())
+                            MoveAmount = 40.0f * CTimer::GetTimeStepRatio30();
                         OddJob2XOffset -= MoveAmount;
                     }
                     else
@@ -1070,9 +1073,10 @@ void CHud::DrawOddJobMessage(bool bBeforeFade)
                     break;
                 case 3:
                 {
-                    float MoveAmount = OddJob2XOffset / 5.0f;
-                    if (MoveAmount < 30.0f)
-                        MoveAmount = 30.0f;
+                    // deviation: the slide at any frame rate as at 30 fps
+                    float MoveAmount = OddJob2XOffset * (1.0f - CMaths::Pow(0.8f, CTimer::GetTimeStepRatio30()));
+                    if (MoveAmount < 30.0f * CTimer::GetTimeStepRatio30())
+                        MoveAmount = 30.0f * CTimer::GetTimeStepRatio30();
                     OddJob2XOffset -= MoveAmount;
 
                     if (OddJob2XOffset < -380.0f)

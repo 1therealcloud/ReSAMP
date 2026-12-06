@@ -218,7 +218,9 @@ bool CTaskSimpleGetUp::MakeAbortable(CPed* pPed, const int iPriority, const CEve
         {
             if (((const CEventDamage*)pEvent)->HasKilledPed() && ((const CEventDamage*)pEvent)->m_bWitnessedFirstHand)
                 bKillDamage = true;
-            else if (CTimer::GetTimeInMilliseconds() - ((const CEventDamage*)pEvent)->GetDamageTime() > GETUP_DAMAGE_MAX_AGE_FRAMES * CTimer::GetTimeElapsedInMilliseconds())
+            // deviation: frames at least 30 fps long, so the age limit doesn't shrink to nothing at high fps
+            else if (CTimer::GetTimeInMilliseconds() - ((const CEventDamage*)pEvent)->GetDamageTime() >
+                     GETUP_DAMAGE_MAX_AGE_FRAMES * CMaths::Max((float)CTimer::GetTimeElapsedInMilliseconds(), 1000.0f / 30.0f))
                 bInvalidDamage = true;
         }
         else if (pEvent && pEvent->GetEventPriority() < E_PRIORITY_IN_AIR)
@@ -1954,6 +1956,11 @@ bool CTaskSimpleClimb::ProcessPed(CPed* pPed)
         {
             pPed->SetIsStanding(false);
             pPed->m_vecMoveSpeed = vecDiff / CTimer::GetTimeStep();
+            // deviation: no faster than the snap can be at 30 fps, where a high fps one reads as a lethal fall
+            float fSnapSpeed = pPed->m_vecMoveSpeed.Magnitude();
+            float fMaxSnapSpeed = CMaths::Sqrt(CLIMB_TARGET_NEAR_DIST_SQR) / TIMER_STEP_AT_30FPS;
+            if (fSnapSpeed > fMaxSnapSpeed)
+                pPed->m_vecMoveSpeed *= fMaxSnapSpeed / fSnapSpeed;
             pPed->m_vecMoveSpeed += vecSpeedOfHandHold;
 
             if (!m_pAnim->IsFlagSet(ABA_FLAG_ISPLAYING) && m_nHeightForAnim == CLIMB_STANDUP)
@@ -1970,7 +1977,8 @@ bool CTaskSimpleClimb::ProcessPed(CPed* pPed)
         else
         {
             pPed->SetIsStanding(false);
-            pPed->m_vecMoveSpeed = CLIMB_TARGET_APPROACH_FRAC * vecDiff / CTimer::GetTimeStep();
+            // deviation: the share of the gap closed a 30 fps frame, compounded over this frame, as at 30 fps
+            pPed->m_vecMoveSpeed = (1.0f - CMaths::Pow(1.0f - CLIMB_TARGET_APPROACH_FRAC, CTimer::GetTimeStepRatio30())) * vecDiff / CTimer::GetTimeStep();
             if ((fDiff = pPed->m_vecMoveSpeed.Magnitude()) > CLIMB_TARGET_MAX_SPEED)
                 pPed->m_vecMoveSpeed *= (CLIMB_TARGET_MAX_SPEED / fDiff);
             pPed->m_vecMoveSpeed += vecSpeedOfHandHold;
@@ -3229,16 +3237,18 @@ void CTaskSimpleJetPack::DoJetPackEffect(CPed* pPed)
 
     // the effect's key time (its flame size) eases toward 1 while thrusting, toward 0 otherwise
     int32 targetTime = GetThrust();
+    // deviation: the step a 30 fps frame's share of this frame, as at 30 fps
+    float fKeyTimeStep = JETPACK_FX_KEY_TIME_STEP * CTimer::GetTimeStepRatio30();
 
     if (m_fxKeyTime < targetTime)
     {
-        m_fxKeyTime += JETPACK_FX_KEY_TIME_STEP;
+        m_fxKeyTime += fKeyTimeStep;
         if (m_fxKeyTime > 1.0f)
             m_fxKeyTime = 1.0f;
     }
     else if (m_fxKeyTime > targetTime)
     {
-        m_fxKeyTime -= JETPACK_FX_KEY_TIME_STEP;
+        m_fxKeyTime -= fKeyTimeStep;
         if (m_fxKeyTime < 0.0f)
             m_fxKeyTime = 0.0f;
     }

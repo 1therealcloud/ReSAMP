@@ -27,7 +27,6 @@ CNetObjectPool::CNetObjectPool()
         m_Objects[i].wAttachedObjectID = INVALID_OBJECT_ID;
     }
     m_iLastObjectId = 0;
-    m_dwLastProcessTick = PlatGetTickCount();
 }
 
 CNetObjectPool::~CNetObjectPool()
@@ -167,7 +166,8 @@ void CNetObjectPool::MoveObject(uint16 wObjectID, CVector vecTarget, float fSpee
         pObject->ApplyScriptMatrix(mat);
     }
 
-    pNet->dwMoveStartTick = PlatGetTickCount();
+    pNet->vecStart = pObject->GetPosition();
+    pNet->qwMoveStartCounter = PlatGetPerformanceCounter();
     pNet->vecTarget = vecTarget;
     pNet->fMoveSpeed = fSpeed;
     pNet->bIsMoving = true;
@@ -314,9 +314,10 @@ void CNetObjectPool::ProcessAttachment(NetObject* pNetObject)
     pObject->AttachToEntityDeg(pParent, pNetObject->vecAttachOffset, pNetObject->vecAttachRot);
 }
 
-// the motion half of sa-mp's CObject::Process: steps from the current position, as a move speed the game
-// applies, sped up or slowed down when it drifts from where the clock says it should be
-void CNetObjectPool::ProcessMovement(NetObject* pNetObject, float fElapsed)
+// the motion half of sa-mp's CObject::Process. deviation: placed where the clock says the move is, between where it
+// started and its target, with the move speed the game reads (surfing) set to it, so it moves and arrives as the
+// server has it at any frame rate as at 30 fps
+void CNetObjectPool::ProcessMovement(NetObject* pNetObject)
 {
     CObject* pObject = pNetObject->pObject;
     if (!pObject)
@@ -326,12 +327,9 @@ void CNetObjectPool::ProcessMovement(NetObject* pNetObject, float fElapsed)
     }
 
     CMatrix mat(pObject->GetMatrix());
-    float fStep = fElapsed * pNetObject->fMoveSpeed;
-    float fRemaining = (mat.GetTranslate() - pNetObject->vecTarget).Magnitude();
-    float fClockDistance = (PlatGetTickCount() - pNetObject->dwMoveStartTick) * 0.001f * pNetObject->fMoveSpeed;
-    CVector vecOld = mat.GetTranslate();
-    float fTravelled = pNetObject->fMoveDistance - fRemaining;
-    if (fStep >= fRemaining)
+    double dSeconds = (double)(PlatGetPerformanceCounter() - pNetObject->qwMoveStartCounter) / (double)PlatGetPerformanceFrequency();
+    double dTravelled = dSeconds * pNetObject->fMoveSpeed;
+    if (dTravelled >= pNetObject->fMoveDistance)
     {
         mat.GetTranslate() = pNetObject->vecTarget;
         if (pNetObject->bRotationEnabled)
@@ -340,29 +338,17 @@ void CNetObjectPool::ProcessMovement(NetObject* pNetObject, float fElapsed)
         StopMotion(pNetObject);
         return;
     }
-    if (!(fElapsed > 0.0f))
-        return;
 
-    float fReciprocal = 1.0f / (fRemaining / fStep);
-    CVector vecNew = mat.GetTranslate() + (pNetObject->vecTarget - mat.GetTranslate()) * fReciprocal;
-    float fProgress = 1.0f - fRemaining / pNetObject->fMoveDistance;
+    float fProgress = (float)(dTravelled / pNetObject->fMoveDistance);
+    CVector vecDelta = pNetObject->vecTarget - pNetObject->vecStart;
     // game move speed is per 1/50 s
-    CVector vecSpeed = (vecNew - vecOld) * (1.0f / fElapsed) * 0.02f;
-    if (CMaths::Abs(fClockDistance - fTravelled) > 0.1f)
-    {
-        if (fClockDistance > fTravelled)
-            vecSpeed *= (fClockDistance - fTravelled) * 0.1f + 1.0f;
-        else if (fTravelled > fClockDistance)
-            vecSpeed *= 1.0f - (fTravelled - fClockDistance) * 0.1f;
-    }
-    pObject->m_vecMoveSpeed = vecSpeed;
-    // as sa-mp's CEntity::ApplyLinearSpeed
-    mat.GetTranslate() = vecOld + vecSpeed * CTimer::GetTimeStep();
+    pObject->m_vecMoveSpeed = vecDelta * (pNetObject->fMoveSpeed / pNetObject->fMoveDistance / TIMER_STEPS_PER_SECOND);
+    mat.GetTranslate() = pNetObject->vecStart + vecDelta * fProgress;
     if (pNetObject->bRotationEnabled)
     {
         float fX, fY, fZ;
         pObject->GetEulerInverted(&fX, &fY, &fZ);
-        float fDesired = pNetObject->vecTargetEuler.z - (fRemaining / pNetObject->fMoveDistance) * pNetObject->vecEulerDelta.z;
+        float fDesired = pNetObject->vecTargetEuler.z - (1.0f - fProgress) * pNetObject->vecEulerDelta.z;
         float fTurn = GetAngleDifference(fZ, fDesired) * 0.01f;
         if (fTurn > 0.001f)
             fTurn = 0.001f;
@@ -380,8 +366,6 @@ void CNetObjectPool::ProcessMovement(NetObject* pNetObject, float fElapsed)
 // as sa-mp's CObjectPool::Process and CObject::Process
 void CNetObjectPool::Process()
 {
-    uint32 dwNow = PlatGetTickCount();
-    float fElapsed = (float)(LONG)(dwNow - m_dwLastProcessTick) * 0.001f;
     for (int i = 0; i <= m_iLastObjectId; i++)
     {
         if (!m_bObjectSlotState[i])
@@ -394,9 +378,8 @@ void CNetObjectPool::Process()
             continue;
         }
         if (pNet->bIsMoving)
-            ProcessMovement(pNet, fElapsed);
+            ProcessMovement(pNet);
     }
-    m_dwLastProcessTick = dwNow;
 }
 
 CObject* NetHook_GetObjectByID(unsigned short wObjectID)

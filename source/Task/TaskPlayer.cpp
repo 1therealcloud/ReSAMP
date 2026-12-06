@@ -1593,6 +1593,8 @@ void CTaskSimpleSwim::ProcessSwimmingResistance(CPed* pPed)
     CAnimBlendAssociation* pAnim;
 
     // the extracted velocity isn't divided by the time step
+    // deviation: the frame's anim offset as a 30 fps frame's, so the swim speed is as at 30 fps
+    CVector2D vecExtracted = pPed->m_extractedVelocity * (TIMER_STEP_AT_30FPS / CTimer::GetTimeStep());
     switch (m_nSwimState)
     {
         case SWIM_IDLE:
@@ -1614,8 +1616,8 @@ void CTaskSimpleSwim::ProcessSwimmingResistance(CPed* pPed)
                 fIdleBlend -= pCrawl->GetBlendAmount();
             }
             fHeightBelowWater += CMaths::Max(0.0f, fIdleBlend) * SWIM_IDLE_HEIGHT_BELOW_WATER;
-            vecNewSpeed += pPed->GetMatrix().GetRight() * pPed->m_extractedVelocity.x;
-            vecNewSpeed += pPed->GetMatrix().GetForward() * pPed->m_extractedVelocity.y;
+            vecNewSpeed += pPed->GetMatrix().GetRight() * vecExtracted.x;
+            vecNewSpeed += pPed->GetMatrix().GetForward() * vecExtracted.y;
             break;
         }
         case SWIM_JUMP:
@@ -1626,16 +1628,16 @@ void CTaskSimpleSwim::ProcessSwimmingResistance(CPed* pPed)
                 pPed->ApplyMoveForce(0.0f, 0.0f, PHYSICAL_GRAVITY * SWIM_IN_AIR_PRETEND_GRAB_UP_FORCE * pPed->m_fMass * CTimer::GetTimeStep());
             return;
         case SWIM_DIVE:
-            vecNewSpeed += pPed->GetMatrix().GetRight() * pPed->m_extractedVelocity.x;
-            vecNewSpeed += pPed->GetMatrix().GetForward() * pPed->m_extractedVelocity.y;
+            vecNewSpeed += pPed->GetMatrix().GetRight() * vecExtracted.x;
+            vecNewSpeed += pPed->GetMatrix().GetForward() * vecExtracted.y;
             pAnim = RpAnimBlendClumpGetAssociation((rw::Clump*)pPed->m_pRwObject, ANIM_SWIM_DIVE);
             if (pAnim)
                 vecNewSpeed.z = pAnim->GetCurrentTime() / pAnim->GetTotalTime() * -SWIM_DIVE_SINK_SPEED;
             break;
         case SWIM_UNDERWATER:
-            vecNewSpeed += pPed->GetMatrix().GetRight() * pPed->m_extractedVelocity.x;
-            vecNewSpeed += CMaths::Cos(m_fDiveAngle) * pPed->GetMatrix().GetForward() * pPed->m_extractedVelocity.y;
-            vecNewSpeed.z += pPed->m_extractedVelocity.y * CMaths::Sin(m_fDiveAngle);
+            vecNewSpeed += pPed->GetMatrix().GetRight() * vecExtracted.x;
+            vecNewSpeed += CMaths::Cos(m_fDiveAngle) * pPed->GetMatrix().GetForward() * vecExtracted.y;
+            vecNewSpeed.z += vecExtracted.y * CMaths::Sin(m_fDiveAngle);
             vecNewSpeed.z += SWIM_UWATER_FLOAT_UP;
             break;
     }
@@ -1645,6 +1647,8 @@ void CTaskSimpleSwim::ProcessSwimmingResistance(CPed* pPed)
     pPed->m_vecMoveSpeed = fResistance * pPed->m_vecMoveSpeed + (1.0f - fResistance) * vecNewSpeed;
     CVector vecNewPos = pPed->GetPosition() + pPed->m_vecMoveSpeed * CTimer::GetTimeStep();
     float fWaterZPos = 0.0f;
+    // deviation: the per-frame surfacing decay as at 30 fps
+    float fSurfaceSpeedDecay = CMaths::Pow(SWIM_SURFACE_SPEED_DECAY, CTimer::GetTimeStepRatio30());
     if (CWaterLevel::GetWaterLevel(vecNewPos.x, vecNewPos.y, pPed->GetPosition().z, &fWaterZPos, true, NULL))
     {
         if (m_nSwimState == SWIM_UNDERWATER && !(m_fDiveSurfaceSpeed < 0.0f))
@@ -1664,7 +1668,7 @@ void CTaskSimpleSwim::ProcessSwimmingResistance(CPed* pPed)
                         m_fDiveSurfaceSpeed = SWIM_SURFACE_ROT_CAP;
                 }
                 else if (m_fDiveSurfaceSpeed > SWIM_SURFACE_SPEED_MIN)
-                    m_fDiveSurfaceSpeed *= SWIM_SURFACE_SPEED_DECAY;
+                    m_fDiveSurfaceSpeed *= fSurfaceSpeedDecay;
                 else
                     m_fDiveSurfaceSpeed = 0.0f;
                 m_fDiveAngle += CTimer::GetTimeStep() * m_fDiveSurfaceSpeed;
@@ -1673,7 +1677,7 @@ void CTaskSimpleSwim::ProcessSwimmingResistance(CPed* pPed)
             {
                 float fHalfCap = SWIM_SURFACE_ROT_CAP * 0.5f;
                 if (m_fDiveSurfaceSpeed > fHalfCap)
-                    m_fDiveSurfaceSpeed *= SWIM_SURFACE_SPEED_DECAY;
+                    m_fDiveSurfaceSpeed *= fSurfaceSpeedDecay;
                 if (m_fDiveSurfaceSpeed < fHalfCap)
                     m_fDiveSurfaceSpeed = CMaths::Min(fHalfCap, m_fDiveSurfaceSpeed + CTimer::GetTimeStep() * SWIM_SURFACE_ROT_MULT);
                 m_fDiveAngle += CTimer::GetTimeStep() * m_fDiveSurfaceSpeed;
@@ -1681,7 +1685,7 @@ void CTaskSimpleSwim::ProcessSwimmingResistance(CPed* pPed)
                     (SWIM_IDLE_HEIGHT_BELOW_WATER - SWIM_CRAWL_HEIGHT_BELOW_WATER) * (m_fDiveAngle / (PI / 4.0f)) * SWIM_SURFACING_HEIGHT_FRAC + SWIM_CRAWL_HEIGHT_BELOW_WATER;
             }
             else if (m_fDiveSurfaceSpeed > SWIM_SURFACE_SPEED_MIN)
-                m_fDiveSurfaceSpeed *= SWIM_SURFACE_SPEED_DECAY;
+                m_fDiveSurfaceSpeed *= fSurfaceSpeedDecay;
             else
                 m_fDiveSurfaceSpeed = 0.0f;
         }
@@ -1690,7 +1694,8 @@ void CTaskSimpleSwim::ProcessSwimmingResistance(CPed* pPed)
         {
             fWaterZPos -= fHeightBelowWater + pPed->GetPosition().z;
             float fReqZSpeed = fWaterZPos / CTimer::GetTimeStep();
-            fReqZSpeed = CMaths::Max(-SWIM_BUOYANCY_BOB_SPEED_LIMIT * CTimer::GetTimeStep(), CMaths::Min(SWIM_BUOYANCY_BOB_SPEED_LIMIT * CTimer::GetTimeStep(), fReqZSpeed));
+            // deviation: the speed cap at its 30 fps value, as at 30 fps
+            fReqZSpeed = CMaths::Max(-SWIM_BUOYANCY_BOB_SPEED_LIMIT * TIMER_STEP_AT_30FPS, CMaths::Min(SWIM_BUOYANCY_BOB_SPEED_LIMIT * TIMER_STEP_AT_30FPS, fReqZSpeed));
             fReqZSpeed -= pPed->m_vecMoveSpeed.z;
             fReqZSpeed = CMaths::Max(-SWIM_BUOYANCY_BOB_RATE * CTimer::GetTimeStep(), CMaths::Min(SWIM_BUOYANCY_BOB_RATE * CTimer::GetTimeStep(), fReqZSpeed));
             pPed->m_vecMoveSpeed.z += fReqZSpeed;
@@ -1771,6 +1776,8 @@ void CTaskSimpleSwim::ProcessEffects(CPed* pPed)
 
     if (m_nSwimState != SWIM_DIVE)
         m_playedDiveSplash = false;
+    // deviation: the wake, stroke splashes and bubbles at the 30 fps rate, as at 30 fps
+    bool bEffectsTick = CTimer::GetTicks30() > 0;
     {
         if (m_nSwimState == SWIM_BREAST || m_nSwimState == SWIM_CRAWL)
         {
@@ -1779,10 +1786,11 @@ void CTaskSimpleSwim::ProcessEffects(CPed* pPed)
             angle = CGeneral::LimitAngle(angle) + 180.0f;
             FxPrtMult_c fxMults(1.0f, 1.0f, 1.0f, SWIM_WAKE_ALPHA, SWIM_WAKE_SIZE, 0.0f, SWIM_WAKE_LIFE);
             CVector vel(0.0f, 0.0f, 0.0f);
-            g_fx.m_fxSysWake->AddParticle(&ripplePos, &vel, 0.0f, &fxMults, angle, FX_LIGHT_MULT_FULL, FX_LIGHT_MULT_LIMIT, false);
+            if (bEffectsTick)
+                g_fx.m_fxSysWake->AddParticle(&ripplePos, &vel, 0.0f, &fxMults, angle, FX_LIGHT_MULT_FULL, FX_LIGHT_MULT_LIMIT, false);
             pPed->m_PedAudioEntity.AddAudioEvent(AUDIO_EVENT_PED_SWIM_WAKE, 0.0f, 1.0f, NULL, 0, 0, 0);
 
-            if (m_nSwimState == SWIM_CRAWL)
+            if (m_nSwimState == SWIM_CRAWL && bEffectsTick)
             {
                 rw::HAnimHierarchy* pHierarchy = GetAnimHierarchyFromSkinClump((rw::Clump*)pPed->GetRwObject());
                 int32 boneId = pHierarchy->getIndex(BONETAG_R_HAND);
@@ -1851,7 +1859,7 @@ void CTaskSimpleSwim::ProcessEffects(CPed* pPed)
                 float fBreathRatio = pPed->GetPlayerData()->m_fBreath / CStats::GetFatAndMuscleModifier(STAT_MODIFIER_BREATH_UNDERWATER);
                 chance = (100.0f - fBreathRatio * 100.0f) / SWIM_PLAYER_BUBBLE_CHANCE_DIV;
             }
-            if (CGeneral::GetRandomNumberInRange(0, 100) < chance)
+            if (bEffectsTick && CGeneral::GetRandomNumberInRange(0, 100) < chance)
             {
                 rw::HAnimHierarchy* pHierarchy = GetAnimHierarchyFromSkinClump((rw::Clump*)pPed->m_pRwObject);
                 // node 3 of the skin hierarchy: the head (headPos), by index, not through RpHAnimIDGetIndex

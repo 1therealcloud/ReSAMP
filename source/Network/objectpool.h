@@ -51,7 +51,10 @@ struct NetObject
     CVector vecTargetEuler;
     CVector vecEulerDelta;
     float fMoveSpeed;
-    uint32 dwMoveStartTick;
+    // deviation: the move is placed from where it started and a high resolution clock, where sa-mp steps it a frame
+    // at a time in whole ms and a slow move never arrives at a high frame rate
+    CVector vecStart;
+    uint64 qwMoveStartCounter;
     float fMoveDistance;
     // attachments (CreateObject)
     uint16 wAttachedVehicleID;
@@ -104,11 +107,10 @@ public:
 
 private:
     void UpdateLastObjectId();
-    void ProcessMovement(NetObject* pNetObject, float fElapsed);
+    void ProcessMovement(NetObject* pNetObject);
     void ProcessAttachment(NetObject* pNetObject);
 
     NetObject m_Objects[MAX_OBJECTS];
     bool m_bObjectSlotState[MAX_OBJECTS];
     int m_iLastObjectId;
-    uint32 m_dwLastProcessTick;
 };

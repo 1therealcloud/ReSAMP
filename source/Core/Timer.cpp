@@ -1,5 +1,4 @@
 #include "Timer.h"
-#include <windows.h>
 
 #include "../Maths/Maths.h"
 #include "../platform/platform.h"
@@ -31,6 +30,27 @@ float CTimer::game_FPS;
 uint32 CTimer::m_FrameCounter;
 bool CTimer::m_UserPause;
 bool CTimer::m_CodePause;
+uint32 CTimer::ms_nTimeStepMs;
+uint32 CTimer::ms_nTimeStepMsNonClipped;
+uint32 CTimer::ms_nTicks30;
+uint32 CTimer::m_FrameCounter30;
+uint32 CTimer::ms_nRealTicks30;
+uint32 CTimer::m_RealFrameCounter30;
+// deviation: fractional ms carried between frames, so the ms clocks keep the real rate at any frame rate as at 30 fps
+static double gMsCarry;
+static double gMsCarryNonClipped;
+static double gMsCarryPauseMode;
+static double gStepMsCarry;
+static double gStepMsCarryNonClipped;
+static double gTicks30Carry;
+static double gRealTicks30Carry;
+static uint32 TakeWholeMs(double& carry, double ms)
+{
+    carry += ms;
+    uint32 whole = (uint32)carry;
+    carry -= whole;
+    return whole;
+}
 static uint32 gSuspendDepth;
 static bool gTimerRunning;
 static uint64 oldTimerValue;
@@ -67,6 +87,10 @@ void CTimer::Initialise()
     gSuspendDepth = 0;
     gTimerRunning = false;
     game_FPS = 0.0f;
+    gMsCarry = gMsCarryNonClipped = gMsCarryPauseMode = gStepMsCarry = gStepMsCarryNonClipped = 0.0;
+    gTicks30Carry = gRealTicks30Carry = 0.0;
+    ms_nTimeStepMs = ms_nTimeStepMsNonClipped = 0;
+    ms_nTicks30 = m_FrameCounter30 = ms_nRealTicks30 = m_RealFrameCounter30 = 0;
 
     // the performance counter where there is one, as the original's QueryPerformanceFrequency test: whole
     // milliseconds make the time step jump by 5% a frame
@@ -115,7 +139,12 @@ void CTimer::Update()
         timeElapsed *= ms_fTimeScale;
 
     oldTimerValue = time;
-    m_snTimeInMillisecondsPauseMode += (timeElapsed / timerDef.millisecondRatio);
+    // deviation: carry the fraction at any frame rate as at 30 fps
+    m_snTimeInMillisecondsPauseMode += TakeWholeMs(gMsCarryPauseMode, (double)timeElapsed / timerDef.millisecondRatio);
+    // deviation: real-time 30 Hz ticks, capped as the game step is, for presentation at any frame rate as at 30 fps
+    double realMs = (double)timeElapsed / timerDef.millisecondRatio;
+    ms_nRealTicks30 = TakeWholeMs(gRealTicks30Carry, MIN(realMs, 60.0) * 30.0 / 1000.0);
+    m_RealFrameCounter30 += ms_nRealTicks30;
 
     if (m_UserPause || m_CodePause)
         timeElapsed = 0.0f;
@@ -138,16 +167,26 @@ void CTimer::UpdateVariables(float timeElapsed)
 {
     float millisecondsElapsed = (timeElapsed / timerDef.millisecondRatio);
 
-    m_snTimeInMillisecondsNonClipped += millisecondsElapsed;
+    // deviation: the clocks carry the fractional ms, so they advance at the real rate at any frame rate as at 30 fps
+    m_snTimeInMillisecondsNonClipped += TakeWholeMs(gMsCarryNonClipped, millisecondsElapsed);
     ms_fTimeStepNonClipped = millisecondsElapsed / 20.0f;
 
-    m_snTimeInMilliseconds += MIN(300, (uint32)millisecondsElapsed);
+    uint32 wholeMs = TakeWholeMs(gMsCarry, millisecondsElapsed);
+    m_snTimeInMilliseconds += MIN(300, wholeMs);
 
     if (ms_fTimeStepNonClipped < 0.01f && !m_UserPause && !m_CodePause && !CSpecialFX::bSnapShotActive)
         ms_fTimeStepNonClipped = 0.01f;
 
     ms_fOldTimeStep = ms_fTimeStep;
     SetTimeStep(CMaths::Min(ms_fTimeStepNonClipped, 3.0f));
+
+    // deviation: one whole-ms step per frame with the fraction carried, for GetTimeElapsedInMilliseconds at any
+    // frame rate as at 30 fps
+    ms_nTimeStepMs = TakeWholeMs(gStepMsCarry, (double)ms_fTimeStep / TIMER_STEPS_PER_SECOND * 1000.0);
+    ms_nTimeStepMsNonClipped = TakeWholeMs(gStepMsCarryNonClipped, (double)ms_fTimeStepNonClipped / TIMER_STEPS_PER_SECOND * 1000.0);
+    // deviation: game-time 30 Hz ticks for per-frame events at any frame rate as at 30 fps
+    ms_nTicks30 = TakeWholeMs(gTicks30Carry, (double)ms_fTimeStep / TIMER_STEP_AT_30FPS);
+    m_FrameCounter30 += ms_nTicks30;
 }
 
 void CTimer::Suspend()

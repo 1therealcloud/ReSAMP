@@ -2,7 +2,6 @@
 #include "Menus.h"
 // the settings file's version, the first thing CMenuManager::SaveSettings writes
 const int32 SETTINGS_FILE_VERSION = 6;
-#include <windows.h>
 
 #include "../Audio/AudioEngine.h"
 #include "../Audio/PC/GameAudioEvents.h"
@@ -24,6 +23,8 @@ const int32 SETTINGS_FILE_VERSION = 6;
 #include "../Renderer/sprite2d.h"
 #include "../Text/text.h"
 #include "../Vehicles/Vehicle.h"
+#include "../platform/platform.h"
+#include "../platform/wintypes.h"
 #include "../skeleton/skeleton.h"
 #include "../win/osw.h"
 #include "../win/win.h"
@@ -328,7 +329,7 @@ void CMenuManager::LoadSettings()
                         TheText.Load(false);
                         bFrontEnd_ReloadObrTxtGxt = true;
                         InitialiseChangedLanguageSettings(false);
-                        OutputDebugString("The previously saved language is now in use");
+                        PlatDebugOutput("The previously saved language is now in use");
                     }
                     else
                         LoadedLanguage = false;

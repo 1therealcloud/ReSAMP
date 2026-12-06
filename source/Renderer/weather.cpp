@@ -165,38 +165,43 @@ void CWeather::Update()
     if (IsRainy(NewWeatherType) && IsRainy(OldWeatherType) && !CCullZones::CamNoRain() && !(CCullZones::PlayerNoRain()) && UnderWaterness <= 0.0f &&
         CGame::currArea == AREA_MAIN_MAP)
     {
-        if (LightningBurst)
+        // deviation: the rolls are made only on 30 Hz ticks and the burst counts them, so storms flash at any frame
+        // rate as at 30 fps
+        if (CTimer::GetTicks30())
         {
-            if ((CGeneral::GetRandomNumber() & 255) < 24)
+            if (LightningBurst)
             {
-                LightningBurst = false;
-                LightningDuration = MIN(20u, CTimer::m_FrameCounter - LightningStart);
-                WhenToPlayLightningSound = CTimer::GetTimeInMilliseconds() + (20 - LightningDuration) * LIGHTNING_SOUND_DELAY_PER_FRAME;
-                LightningFlash = false;
-            }
-            else
-            {
-                if (CTimer::GetTimeInMilliseconds() - LightningFlashLastChange > LIGHTNING_FLASH_CHANGE_TIME)
+                if ((CGeneral::GetRandomNumber() & 255) < 24)
                 {
-                    bool OldLightingFlash = LightningFlash;
-                    LightningFlash = CGeneral::GetRandomNumber() & 1;
-                    if (OldLightingFlash != LightningFlash)
-                        LightningFlashLastChange = CTimer::GetTimeInMilliseconds();
+                    LightningBurst = false;
+                    LightningDuration = MIN(20u, CTimer::m_FrameCounter30 - LightningStart);
+                    WhenToPlayLightningSound = CTimer::GetTimeInMilliseconds() + (20 - LightningDuration) * LIGHTNING_SOUND_DELAY_PER_FRAME;
+                    LightningFlash = false;
+                }
+                else
+                {
+                    if (CTimer::GetTimeInMilliseconds() - LightningFlashLastChange > LIGHTNING_FLASH_CHANGE_TIME)
+                    {
+                        bool OldLightingFlash = LightningFlash;
+                        LightningFlash = CGeneral::GetRandomNumber() & 1;
+                        if (OldLightingFlash != LightningFlash)
+                            LightningFlashLastChange = CTimer::GetTimeInMilliseconds();
+                    }
                 }
             }
-        }
-        else
-        {
-            if ((CGeneral::GetRandomNumber() & 0xffff) < 200)
-            {
-                LightningBurst = true;
-                LightningStart = CTimer::m_FrameCounter;
-                LightningFlash = true;
-                LightningFlashLastChange = CTimer::GetTimeInMilliseconds();
-            }
             else
             {
-                LightningFlash = false;
+                if ((CGeneral::GetRandomNumber() & 0xffff) < 200)
+                {
+                    LightningBurst = true;
+                    LightningStart = CTimer::m_FrameCounter30;
+                    LightningFlash = true;
+                    LightningFlashLastChange = CTimer::GetTimeInMilliseconds();
+                }
+                else
+                {
+                    LightningFlash = false;
+                }
             }
         }
     }
@@ -590,7 +595,7 @@ void CWeather::AddRain()
     {
         if (StreamAfterRainTimer > 0)
         {
-            StreamAfterRainTimer--;
+            StreamAfterRainTimer -= CTimer::GetTicks30(); // deviation: 30 Hz ticks, at any frame rate as at 30 fps
         }
         else
         {
@@ -599,84 +604,88 @@ void CWeather::AddRain()
         }
     }
 
-    if (Wind > WEATHER_SANDSTORM_MIN_WIND && !CCullZones::CamNoRain() && !CCullZones::PlayerNoRain() && UnderWaterness <= 0.0f)
-        AddSandStormParticles();
-
-    static float rainAlpha;
-
-    if (Rain > 0.1f || rainAlpha != 0.0f)
+    // deviation: the particles are added and the haze fades once per 30 Hz tick, at any frame rate as at 30 fps
+    for (uint32 tick = 0; tick < CTimer::GetTicks30(); tick++)
     {
-        const int32 NumOfRainDrop = Rain * 5.0f;
-        const float range = MAX(40.0f, Rain * 10.0f);
-        const int32 Splash_Num = 15 + (int32)(CWeather::Rain * 2.0f);
-        int32 i, j;
-        int16 Random;
-        float Distance, Angle;
-        CVector Pos, Speed, SplashPos;
-        CColPoint TestColPoint;
-        CEntity* TestEntity;
+        if (Wind > WEATHER_SANDSTORM_MIN_WIND && !CCullZones::CamNoRain() && !CCullZones::PlayerNoRain() && UnderWaterness <= 0.0f)
+            AddSandStormParticles();
 
-        for (i = 0; i < NumOfRainDrop; i++)
+        static float rainAlpha;
+
+        if (Rain > 0.1f || rainAlpha != 0.0f)
         {
-            FxPrtMult_c fxMults(1.0f, 1.0f, 1.0f, 0.25f, 0.02f, 0.0f, 0.03f);
-            rw::V3d zeroVec = {0.0f, 0.0f, 0.0f};
+            const int32 NumOfRainDrop = Rain * 5.0f;
+            const float range = MAX(40.0f, Rain * 10.0f);
+            const int32 Splash_Num = 15 + (int32)(CWeather::Rain * 2.0f);
+            int32 i, j;
+            int16 Random;
+            float Distance, Angle;
+            CVector Pos, Speed, SplashPos;
+            CColPoint TestColPoint;
+            CEntity* TestEntity;
 
-            Distance = CGeneral::GetRandomNumberInRange(0.0f, range * 0.5f);
-
-            Random = CGeneral::GetRandomNumber();
-            if (Random & 1)
-                Angle = (CGeneral::GetRandomNumber() & 255) * (6.28f / 256.0f);
-            else
-                Angle = ((Random & 255) - 128) * 0.00625f + TheCamera.Orientation;
-
-            Pos.x = TheCamera.GetPosition().x + Distance * CMaths::Sin(Angle);
-            Pos.y = TheCamera.GetPosition().y + Distance * CMaths::Cos(Angle);
-            Pos.z = 0.0f;
-
-            if (CWorld::ProcessVerticalLine(Pos + CVector(0.0f, 0.0f, 40.0f), -40.0f, TestColPoint, TestEntity, true, false, false, false, true, false, NULL))
+            for (i = 0; i < NumOfRainDrop; i++)
             {
-                Pos.z = TestColPoint.GetPosition().z + 0.1f;
+                FxPrtMult_c fxMults(1.0f, 1.0f, 1.0f, 0.25f, 0.02f, 0.0f, 0.03f);
+                rw::V3d zeroVec = {0.0f, 0.0f, 0.0f};
 
-                for (j = 0; j < Splash_Num; j++)
+                Distance = CGeneral::GetRandomNumberInRange(0.0f, range * 0.5f);
+
+                Random = CGeneral::GetRandomNumber();
+                if (Random & 1)
+                    Angle = (CGeneral::GetRandomNumber() & 255) * (6.28f / 256.0f);
+                else
+                    Angle = ((Random & 255) - 128) * 0.00625f + TheCamera.Orientation;
+
+                Pos.x = TheCamera.GetPosition().x + Distance * CMaths::Sin(Angle);
+                Pos.y = TheCamera.GetPosition().y + Distance * CMaths::Cos(Angle);
+                Pos.z = 0.0f;
+
+                if (CWorld::ProcessVerticalLine(Pos + CVector(0.0f, 0.0f, 40.0f), -40.0f, TestColPoint, TestEntity, true, false, false, false, true, false, NULL))
                 {
-                    SplashPos = Pos;
-                    SplashPos.x += CGeneral::GetRandomNumberInRange(-15.0f, 15.0f);
-                    SplashPos.y += CGeneral::GetRandomNumberInRange(-15.0f, 15.0f);
-                    // two arms that compile the same
-                    if (CGeneral::GetRandomNumber() & 1)
-                        g_fx.m_fxSysSplash->AddParticle(&SplashPos, &zeroVec, 0.0f, &fxMults, FX_NO_ZROT, FX_LIGHT_MULT_FULL, FX_LIGHT_MULT_LIMIT, 0);
-                    else
-                        g_fx.m_fxSysSplash->AddParticle(&SplashPos, &zeroVec, 0.0f, &fxMults, FX_NO_ZROT, FX_LIGHT_MULT_FULL, FX_LIGHT_MULT_LIMIT, 0);
+                    Pos.z = TestColPoint.GetPosition().z + 0.1f;
+
+                    for (j = 0; j < Splash_Num; j++)
+                    {
+                        SplashPos = Pos;
+                        SplashPos.x += CGeneral::GetRandomNumberInRange(-15.0f, 15.0f);
+                        SplashPos.y += CGeneral::GetRandomNumberInRange(-15.0f, 15.0f);
+                        // two arms that compile the same
+                        if (CGeneral::GetRandomNumber() & 1)
+                            g_fx.m_fxSysSplash->AddParticle(&SplashPos, &zeroVec, 0.0f, &fxMults, FX_NO_ZROT, FX_LIGHT_MULT_FULL, FX_LIGHT_MULT_LIMIT, 0);
+                        else
+                            g_fx.m_fxSysSplash->AddParticle(&SplashPos, &zeroVec, 0.0f, &fxMults, FX_NO_ZROT, FX_LIGHT_MULT_FULL, FX_LIGHT_MULT_LIMIT, 0);
+                    }
                 }
             }
-        }
 
-        {
-            if (rainAlpha < Rain * 0.2f)
-                rainAlpha += 0.0025f;
-            if (rainAlpha > Rain * 0.2f)
-                rainAlpha -= 0.0025f;
-            rainAlpha = MAX(0.0f, rainAlpha);
+            {
+                if (rainAlpha < Rain * 0.2f)
+                    rainAlpha += 0.0025f;
+                if (rainAlpha > Rain * 0.2f)
+                    rainAlpha -= 0.0025f;
+                rainAlpha = MAX(0.0f, rainAlpha);
 
-            static float rainAlphaMult = 1.0f;
-            rainAlpha = MIN(1.0f, rainAlpha * rainAlphaMult);
+                static float rainAlphaMult = 1.0f;
+                rainAlpha = MIN(1.0f, rainAlpha * rainAlphaMult);
 
-            FxPrtMult_c fxMults(0.9f, 0.9f, 1.0f, rainAlpha, 1.0f, 0.0f, 0.2f);
+                FxPrtMult_c fxMults(0.9f, 0.9f, 1.0f, rainAlpha, 1.0f, 0.0f, 0.2f);
 
-            CVector vel;
-            CVector RoughPos;
-            RoughPos = TheCamera.GetPosition();
-            RoughPos.x += TheCamera.GetMatrix().GetForward().x * 10.0f;
-            RoughPos.y += TheCamera.GetMatrix().GetForward().y * 10.0f;
+                CVector vel;
+                CVector RoughPos;
+                RoughPos = TheCamera.GetPosition();
+                RoughPos.x += TheCamera.GetMatrix().GetForward().x * 10.0f;
+                RoughPos.y += TheCamera.GetMatrix().GetForward().y * 10.0f;
 
-            Pos = RoughPos;
-            Pos.x += CGeneral::GetRandomNumberInRange(-20.0f, 20.0f);
-            Pos.y += CGeneral::GetRandomNumberInRange(-20.0f, 20.0f);
-            Pos.z += CGeneral::GetRandomNumberInRange(-2.0f, 5.0f);
+                Pos = RoughPos;
+                Pos.x += CGeneral::GetRandomNumberInRange(-20.0f, 20.0f);
+                Pos.y += CGeneral::GetRandomNumberInRange(-20.0f, 20.0f);
+                Pos.z += CGeneral::GetRandomNumberInRange(-2.0f, 5.0f);
 
-            vel = WindDir * 15.0f;
+                vel = WindDir * 15.0f;
 
-            g_fx.m_fxSysSand2->AddParticle(&Pos, &vel, 0.0f, &fxMults, FX_NO_ZROT, FX_LIGHT_MULT_FULL, FX_LIGHT_MULT_LIMIT, 0);
+                g_fx.m_fxSysSand2->AddParticle(&Pos, &vel, 0.0f, &fxMults, FX_NO_ZROT, FX_LIGHT_MULT_FULL, FX_LIGHT_MULT_LIMIT, 0);
+            }
         }
     }
 }
@@ -690,10 +699,14 @@ void CWeather::RenderRainStreaks()
 
     RainStrength = (64.0f - CTimeCycle::m_FogReduction) / 64.0f * RainStrength;
 
-    if (CurrentRainParticleStrength < RainStrength)
-        CurrentRainParticleStrength++;
-    if (CurrentRainParticleStrength > RainStrength)
-        CurrentRainParticleStrength--;
+    // deviation: a step per 30 Hz tick, at any frame rate as at 30 fps
+    for (uint32 tick = 0; tick < CTimer::GetTicks30(); tick++)
+    {
+        if (CurrentRainParticleStrength < RainStrength)
+            CurrentRainParticleStrength++;
+        if (CurrentRainParticleStrength > RainStrength)
+            CurrentRainParticleStrength--;
+    }
     CurrentRainParticleStrength = MAX(0, CurrentRainParticleStrength);
     if (CurrentRainParticleStrength == 0)
         return;
@@ -783,13 +796,17 @@ void CWeather::RenderRainStreaks()
         TempBufferVerticesStored += 2;
         TempBufferIndicesStored += 2;
 
-        zCoor[i] -= CGeneral::GetRandomNumberInRange(0.01f, 0.1f);
+        // deviation: the streaks fall and fade per 30 Hz tick, at any frame rate as at 30 fps
+        for (uint32 tick = 0; tick < CTimer::GetTicks30(); tick++)
+        {
+            zCoor[i] -= CGeneral::GetRandomNumberInRange(0.01f, 0.1f);
 
-        int32 alphaSub = CGeneral::GetRandomNumberInRange(2, 5);
-        if (rainAlpha[i] <= alphaSub)
-            rainAlpha[i] = 0;
-        else
-            rainAlpha[i] -= alphaSub;
+            int32 alphaSub = CGeneral::GetRandomNumberInRange(2, 5);
+            if (rainAlpha[i] <= alphaSub)
+                rainAlpha[i] = 0;
+            else
+                rainAlpha[i] -= alphaSub;
+        }
     }
 
     if (TempBufferIndicesStored)

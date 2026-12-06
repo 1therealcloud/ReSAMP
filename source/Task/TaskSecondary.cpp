@@ -502,10 +502,12 @@ bool CTaskSimpleHoldEntity::ProcessPed(CPed* pPed)
                 {
                     CVector vecTargetPos = m_pHoldEntity->GetMatrix() * *pTaskPickUp->GetTargetOffset();
                     vecTargetPos -= pPed->GetPosition();
+                    // deviation: the share of the gap a 30 fps frame slides, compounded over this frame, as at 30 fps
+                    float fSlideShare = 1.0f - CMaths::Pow(1.0f - DEFAULT_PICKUP_SLIDE_SPEED / TIMER_STEP_AT_30FPS, CTimer::GetTimeStepRatio30());
                     float fDotProd = DotProduct(vecTargetPos, pPed->GetMatrix().GetRight());
-                    pPed->m_extractedVelocity.x += fDotProd / CTimer::GetTimeStep() * DEFAULT_PICKUP_SLIDE_SPEED;
+                    pPed->m_extractedVelocity.x += fDotProd * fSlideShare;
                     fDotProd = DotProduct(vecTargetPos, pPed->GetMatrix().GetForward());
-                    pPed->m_extractedVelocity.y += fDotProd / CTimer::GetTimeStep() * DEFAULT_PICKUP_SLIDE_SPEED;
+                    pPed->m_extractedVelocity.y += fDotProd * fSlideShare;
 
                     vecTargetPos = m_pHoldEntity->GetPosition() - pPed->GetPosition();
                     pPed->SetDesiredHeading(CMaths::ATan2(-vecTargetPos.x, vecTargetPos.y));

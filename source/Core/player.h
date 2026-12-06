@@ -86,6 +86,8 @@ public:
     uint32 m_bLastHSMissileLOS : 1;
     CPed* m_pCurrentProstitutePed;  // 0xa4
     CPed* m_pLastProstituteShagged; // 0xa8
+    // deviation: the drowning damage's fraction carried between frames, so it is dealt as at 30 fps
+    float m_fDrownDamageCarry;
     CPlayerPedData();
     ~CPlayerPedData();
     void AllocateData();

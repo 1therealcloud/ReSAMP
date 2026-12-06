@@ -713,11 +713,14 @@ void CAutomobile::HydraulicControl()
             bResetHistory = true;
         }
         else
-            m_nSuspensionHydraulics++;
+            // deviation: the counters count 30 fps frames, not frames (a parked car dropped at once at high fps); as
+            // at 30 fps
+            m_nSuspensionHydraulics = MIN(CRAWL_COUNTER, m_nSuspensionHydraulics + (int32)CTimer::GetTicks30());
     }
     else if (m_nSuspensionHydraulics > 0 && m_nSuspensionHydraulics < ACTIVE_COUNTER + 1 && fPrevSpeed < MAX_LOWER_SPEED)
     {
-        m_nSuspensionHydraulics--;
+        // deviation: as above
+        m_nSuspensionHydraulics -= MIN((int32)m_nSuspensionHydraulics, (int32)CTimer::GetTicks30());
         if (m_nSuspensionHydraulics == 0)
             m_VehicleAudioEntity.AddAudioEvent(AUDIO_EVENT_SUSPENSION_OFF, 0.0f);
     }
@@ -815,8 +818,9 @@ void CAutomobile::HydraulicControl()
 
         if (m_nSuspensionHydraulics >= JACKED_COUNTER)
         {
+            // deviation: as the counters above, 30 fps frames
             if (m_nSuspensionHydraulics < JACKED_COUNTER + 4)
-                m_nSuspensionHydraulics++;
+                m_nSuspensionHydraulics = MIN(JACKED_COUNTER + 4, m_nSuspensionHydraulics + (int32)CTimer::GetTicks30());
 
             for (i = 0; i < MAX_WHEELS; i++)
             {
@@ -943,6 +947,27 @@ void CAutomobile::HydraulicControl()
     m_aSpecialHydraulicData[m_nSpecialColModel].aScriptControl[3] = 0.0f;
 }
 
+// deviation: the moving parts' step is truncated to whole units each frame, so they move slower at high fps and not at
+// all at very high fps: a 30 fps frame's whole step, shared out over the frame's share of it with the fraction carried,
+// as at 30 fps. Only the player's car reads the pad, so one carry does
+static int16 GetMovingCollisionStep(CAutomobile* pCar, float fStepPerTimeStep)
+{
+    static CAutomobile* pCarryCar = NULL;
+    static float fCarry = 0.0f;
+    if (CTimer::GetTimeStep() >= TIMER_STEP_AT_30FPS)
+        return (int16)(CTimer::GetTimeStep() * fStepPerTimeStep);
+
+    if (pCarryCar != pCar)
+    {
+        pCarryCar = pCar;
+        fCarry = 0.0f;
+    }
+    fCarry += (int16)(TIMER_STEP_AT_30FPS * fStepPerTimeStep) * CTimer::GetTimeStepRatio30();
+    int16 nStep = (int16)fCarry;
+    fCarry -= nStep;
+    return nStep;
+}
+
 /* PC's, written from the asm (6a1460): Android caches the pad's up and down in fCarGunUpDown, and PC asks the pad each
    time, and its moves are int16s. The 524 and 544 code comes first and returns, as libGTASA's rows show (1255-1264,
    then the rest one level out) */
@@ -986,12 +1011,12 @@ bool CAutomobile::UpdateMovingCollision(float fScriptControl)
             {
                 m_nSuspensionHydraulics =
                     CMaths::Min((float)DEFAULT_COLLISION_EXTENDLIMIT,
-                                (float)(m_nSuspensionHydraulics - (int16)(CTimer::GetTimeStep() * (2 * pPad->GetCarGunUpDown()) * DEFAULT_COLLISION_MOVERATE / PAD_STICK_RANGE)));
+                                (float)(m_nSuspensionHydraulics - GetMovingCollisionStep(this, (2 * pPad->GetCarGunUpDown()) * DEFAULT_COLLISION_MOVERATE / PAD_STICK_RANGE)));
             }
             else if (m_nSuspensionHydraulics > 0)
             {
                 m_nSuspensionHydraulics = CMaths::Max(
-                    0.0f, (float)(m_nSuspensionHydraulics - (int16)(CTimer::GetTimeStep() * (pPad->GetCarGunUpDown() + 100) * DEFAULT_COLLISION_MOVERATE / PAD_STICK_RANGE)));
+                    0.0f, (float)(m_nSuspensionHydraulics - GetMovingCollisionStep(this, (pPad->GetCarGunUpDown() + 100) * DEFAULT_COLLISION_MOVERATE / PAD_STICK_RANGE)));
             }
         }
         return false;
@@ -1027,7 +1052,7 @@ bool CAutomobile::UpdateMovingCollision(float fScriptControl)
             if (GetModelIndex() == MODEL_FORKLIFT)
                 fMoveRate = pPad->GetCarGunUpDown() < 0.0f ? FORKLIFT_COLLISION_MOVERATE : FORKLIFT_COLLISION_RETURNRATE;
 
-            m_nSuspensionHydraulics = MAX(0, m_nSuspensionHydraulics + (int16)(CTimer::GetTimeStep() * pPad->GetCarGunUpDown() * fMoveRate / PAD_STICK_RANGE));
+            m_nSuspensionHydraulics = MAX(0, m_nSuspensionHydraulics + GetMovingCollisionStep(this, pPad->GetCarGunUpDown() * fMoveRate / PAD_STICK_RANGE));
             if (m_nSuspensionHydraulics > DEFAULT_COLLISION_EXTENDLIMIT)
                 m_nSuspensionHydraulics = DEFAULT_COLLISION_EXTENDLIMIT;
         }
@@ -2420,7 +2445,8 @@ void CAutomobile::ProcessBuoyancy()
                 m_vecMoveSpeed.z = -0.1f;
 
             if (m_fBuoyancyConstant > m_fMass * PHYSICAL_GRAVITY * 100.0f / 125.0f)
-                m_fBuoyancyConstant -= m_fMass * 0.001f * PHYSICAL_GRAVITY;
+                // deviation: sinks by a step a frame; per second as at 30 fps
+                m_fBuoyancyConstant -= m_fMass * 0.001f * PHYSICAL_GRAVITY * CTimer::GetTimeStepRatio30();
 
             if (m_fBuoyancyConstant < m_fMass * PHYSICAL_GRAVITY)
                 m_nVehicleFlags.bEngineOn = false;
@@ -2662,16 +2688,19 @@ void CAutomobile::ProcessControl()
             fDistanceLimit = 0.005f;
         }
 
-        m_vecAverageMoveSpeed = (m_vecAverageMoveSpeed + m_vecMoveSpeed) / 2.0f;
-        m_vecAverageTurnSpeed = (m_vecAverageTurnSpeed + m_vecTurnSpeed) / 2.0f;
+        // deviation: the averages are per frame, the speed limits have the frame's step in them and the distance is
+        // the frame's: averaged, limited and counted (30 fps frames still) as at 30 fps
+        float fAverageShare = 1.0f - CMaths::Pow(0.5f, CTimer::GetTimeStepRatio30());
+        m_vecAverageMoveSpeed += (m_vecMoveSpeed - m_vecAverageMoveSpeed) * fAverageShare;
+        m_vecAverageTurnSpeed += (m_vecTurnSpeed - m_vecAverageTurnSpeed) * fAverageShare;
         // each MagnitudeSqr() bracketed, as libGTASA's columns show (docs/symptoms/2026-11-14-1327-*)
-        if (((m_vecAverageMoveSpeed.MagnitudeSqr()) <= CMaths::Sqr(fMoveSpeedLimit * CTimer::GetTimeStep()) &&
-             (m_vecAverageTurnSpeed.MagnitudeSqr()) <= CMaths::Sqr(fTurnSpeedLimit * CTimer::GetTimeStep()) && GetDistanceTravelled() < fDistanceLimit &&
+        if (((m_vecAverageMoveSpeed.MagnitudeSqr()) <= CMaths::Sqr(fMoveSpeedLimit * TIMER_STEP_AT_30FPS) &&
+             (m_vecAverageTurnSpeed.MagnitudeSqr()) <= CMaths::Sqr(fTurnSpeedLimit * TIMER_STEP_AT_30FPS) && GetDistanceTravelled() < fDistanceLimit * CTimer::GetTimeStepRatio30() &&
              !(GetDamageImpulseMagnitude() > 0.0f && GetDamageEntity() && GetDamageEntity()->GetIsTypePed()) &&
              !(m_nPhysicalFlags.bIsInWater && (GetPosition() - TheCamera.GetPosition()).MagnitudeSqr() < 2500.0f)) ||
             bForceStatic)
         {
-            m_nNoOfStaticFrames++;
+            m_nNoOfStaticFrames += (uint8)MIN(CTimer::GetTicks30(), 10u);
             if (m_nNoOfStaticFrames > 10 || bForceStatic)
             {
                 if (!CCarCtrl::MapCouldMoveInThisArea(GetPosition().x, GetPosition().y))
@@ -3517,7 +3546,8 @@ bool CAutomobile::ProcessAI(uint32& nProcContFlags)
             m_nDriveWheelsOnGround = 4;
 
             pHandling->Transmission.CalculateGearForSimpleCar(AutoPilot.ActualSpeed / 50.0f, m_nCurrentGear);
-            float wheelRot = ProcessWheelRotation(WS_ROLLING, GetMatrix().GetForward(), m_vecMoveSpeed, 0.35f);
+            // deviation: the turn is added each frame; per second as at 30 fps
+            float wheelRot = ProcessWheelRotation(WS_ROLLING, GetMatrix().GetForward(), m_vecMoveSpeed, 0.35f) * CTimer::GetTimeStepRatio30();
             m_aWheelPitchAngles[FRONT_LEFT_WHEEL] += wheelRot;
             m_aWheelPitchAngles[REAR_LEFT_WHEEL] += wheelRot;
             m_aWheelPitchAngles[FRONT_RIGHT_WHEEL] += wheelRot;
@@ -7257,6 +7287,8 @@ void CAutomobile::ProcessCarWheelPair(int32 nWheel1, int32 nWheel2, float fSteer
             fFrictionForce = 0.0f;
             fAdhesiveScalar = 0.0f;
             float fBurnoutRotForce = BURNOUT_STEER_MULT * m_fTurnMass * CMaths::Min(1.0f, 3000.0f / m_fTurnMass);
+            // deviation: the burnout's turn is applied each frame with no time step in it; per second as at 30 fps
+            fBurnoutRotForce *= CTimer::GetTimeStepRatio30();
             // the force and the point are swapped (kept as the original has them)
             ApplyTurnForce(aWheelOffsets[nWheel1], m_fSteerAngle * fBurnoutRotForce * GetMatrix().GetRight());
         }
@@ -7418,19 +7450,20 @@ void CAutomobile::ProcessCarWheelPair(int32 nWheel1, int32 nWheel2, float fSteer
             {
                 if (fDriveForce > 0.0f)
                 {
+                    // deviation: the airborne wheel's spin steps and decay are per frame; per second as at 30 fps
                     if (m_aWheelAngularVelocity[nWheel1] < 1.0f)
-                        m_aWheelAngularVelocity[nWheel1] -= 0.1f;
+                        m_aWheelAngularVelocity[nWheel1] -= 0.1f * CTimer::GetTimeStepRatio30();
                 }
                 else
                 {
                     if (m_aWheelAngularVelocity[nWheel1] > -1.0f)
-                        m_aWheelAngularVelocity[nWheel1] += 0.05f;
+                        m_aWheelAngularVelocity[nWheel1] += 0.05f * CTimer::GetTimeStepRatio30();
                 }
                 m_aWheelPitchAngles[nWheel1] += m_aWheelAngularVelocity[nWheel1] * CTimer::GetTimeStep();
             }
             else
             {
-                m_aWheelAngularVelocity[nWheel1] *= 0.95f;
+                m_aWheelAngularVelocity[nWheel1] *= CMaths::Pow(0.95f, CTimer::GetTimeStepRatio30());
                 m_aWheelPitchAngles[nWheel1] += m_aWheelAngularVelocity[nWheel1] * CTimer::GetTimeStep();
             }
         }
@@ -7441,19 +7474,20 @@ void CAutomobile::ProcessCarWheelPair(int32 nWheel1, int32 nWheel2, float fSteer
             {
                 if (fDriveForce > 0.0f)
                 {
+                    // deviation: the airborne wheel's spin steps and decay are per frame; per second as at 30 fps
                     if (m_aWheelAngularVelocity[nWheel2] < 1.0f)
-                        m_aWheelAngularVelocity[nWheel2] -= 0.1f;
+                        m_aWheelAngularVelocity[nWheel2] -= 0.1f * CTimer::GetTimeStepRatio30();
                 }
                 else
                 {
                     if (m_aWheelAngularVelocity[nWheel2] > -1.0f)
-                        m_aWheelAngularVelocity[nWheel2] += 0.05f;
+                        m_aWheelAngularVelocity[nWheel2] += 0.05f * CTimer::GetTimeStepRatio30();
                 }
                 m_aWheelPitchAngles[nWheel2] += m_aWheelAngularVelocity[nWheel2] * CTimer::GetTimeStep();
             }
             else
             {
-                m_aWheelAngularVelocity[nWheel2] *= 0.95f;
+                m_aWheelAngularVelocity[nWheel2] *= CMaths::Pow(0.95f, CTimer::GetTimeStepRatio30());
                 m_aWheelPitchAngles[nWheel2] += m_aWheelAngularVelocity[nWheel2] * CTimer::GetTimeStep();
             }
         }

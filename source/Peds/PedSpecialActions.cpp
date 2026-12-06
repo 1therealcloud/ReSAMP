@@ -1,5 +1,4 @@
 #include "PedSpecialActions.h"
-#include <windows.h>
 
 #include "../Animation/AnimManager.h"
 #include "../Animation/PedAnims.h"

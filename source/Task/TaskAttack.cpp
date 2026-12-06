@@ -113,7 +113,7 @@ static const float STEALTH_KILL_RANGE_MOVERATE = 0.05f;
 CTaskSimpleFight::CTaskSimpleFight(CEntity* pTargetEntity, int nCommand, uint32 nIdlePeriod) :
     CTaskSimple(), m_bIsFinished(false), m_bIsInControl(true), m_bAnimsReferenced(false), m_nRequiredAnimGroup(ANIM_MELEE_UNARMED_1), m_nComboSet(-1), m_nCurrentMove(-1),
     m_nLastCommand(MCOMMAND_IDLE), m_nNextCommand(nCommand), m_nIdleCounter(0), m_nContinueStrike(0), m_nChainCounter(0), m_pTargetEntity(pTargetEntity), m_pAnim(NULL),
-    m_pIdleAnim(NULL)
+    m_pIdleAnim(NULL), m_nNextChainsawStrikeTime(0)
 {
     if (m_pTargetEntity)
         REGISTER_REFERENCE(m_pTargetEntity, &m_pTargetEntity);
@@ -336,7 +336,20 @@ bool CTaskSimpleFight::ProcessPed(CPed* pPed)
                 else if (m_nCurrentMove == MATTACK_MOVING)
                 {
                     if (m_nComboSet == MCOMBO_CHAINSAW && pPed->IsPlayer())
-                        m_pAnim->SetCurrentTime(currentCombo.aFireTime[m_nCurrentMove] - FIGHT_CHAINSAW_REWIND_TIME);
+                    {
+                        // deviation: rewound for a strike only once per 30 fps strike period, else held just past
+                        // the hit so it doesn't strike, as at 30 fps
+                        uint32 nNow = CTimer::GetTimeInMilliseconds();
+                        if (CTimer::GetTimeStep() >= TIMER_STEP_AT_30FPS || (int32)(nNow - m_nNextChainsawStrikeTime) >= 0)
+                        {
+                            m_pAnim->SetCurrentTime(currentCombo.aFireTime[m_nCurrentMove] - FIGHT_CHAINSAW_REWIND_TIME);
+                            if ((int32)(nNow - m_nNextChainsawStrikeTime) > FIGHT_CHAINSAW_STRIKE_PERIOD_MS)
+                                m_nNextChainsawStrikeTime = nNow;
+                            m_nNextChainsawStrikeTime += FIGHT_CHAINSAW_STRIKE_PERIOD_MS;
+                        }
+                        else
+                            m_pAnim->SetCurrentTime(currentCombo.aFireTime[m_nCurrentMove] + 0.001f);
+                    }
                     else
                     {
                         m_nComboSet = GetAvailableComboSet(pPed, m_nNextCommand);
@@ -2024,7 +2037,8 @@ bool CTaskSimpleUseGun::PlayerPassiveControlGun()
 bool CTaskSimpleUseGun::ControlGunMove(CVector2D* pMoveVec)
 {
     // sa-mp repoints the time step operand (0x61e0c2) to its own 250ms averaged time step times 3
-    float maxAccel = USE_GUN_MOVE_MAX_ACCEL * CTimer::GetTimeStep() * 3.0f;
+    // deviation: a 30 fps frame's step every frame, so aiming walk works above ~105 fps as at 30 fps
+    float maxAccel = USE_GUN_MOVE_MAX_ACCEL * TIMER_STEP_AT_30FPS * 3.0f;
     float diff = pMoveVec->y - m_vecMoveCommand.y;
     if (diff > maxAccel)
         m_vecMoveCommand.y += maxAccel;

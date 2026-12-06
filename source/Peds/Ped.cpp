@@ -2177,9 +2177,11 @@ void CPed::PlayFootSteps()
 
     bool bThisPedIsSkater = (m_pPedStats == CPedStats::GetPedStatInfo(PEDSTAT_SKATER));
 
+    // deviation: counted down in 30 fps frames, so the trail lasts as at 30 fps
     if (m_nPedFlags.bDoBloodyFootprints && m_nTimeOfDeath > 0 && m_nTimeOfDeath < 300)
     {
-        if (--m_nTimeOfDeath == 0)
+        m_nTimeOfDeath -= MIN(m_nTimeOfDeath, CTimer::GetTicks30());
+        if (m_nTimeOfDeath == 0)
             m_nPedFlags.bDoBloodyFootprints = false;
     }
 

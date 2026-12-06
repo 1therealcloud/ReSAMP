@@ -42,6 +42,8 @@ class CVehicle;
 // for round a strike, a long strike's step forward, the player's attack 3 roll and the ground target's margins
 #define FIGHT_MAX_IDLE_PERIOD 60000
 #define FIGHT_CHAINSAW_REWIND_TIME 0.01f
+// deviation: the chainsaw's strike period at 30 fps (a rewind frame then a strike frame)
+#define FIGHT_CHAINSAW_STRIKE_PERIOD_MS 67
 #define FIGHT_BLOCK_MIN_FACING_DOT 0.3f // an attacker less in front breaks the block
 #define FIGHT_ADRENALINE_STRIKE_DAMAGE 50.0f
 #define FIGHT_BRASSKNUCKLE_DAMAGE_MULT 1.5f
@@ -348,6 +350,8 @@ public:
     int8 m_nCurrentMove; // 0x25
     int8 m_nNextCommand; // 0x26
     int8 m_nLastCommand; // 0x27
+    // deviation: when the chainsaw may strike again, so it strikes at the 30 fps rate
+    uint32 m_nNextChainsawStrikeTime;
     CTaskSimpleFight(CEntity*, int, uint32);
     virtual ~CTaskSimpleFight();
     static void Shutdown()

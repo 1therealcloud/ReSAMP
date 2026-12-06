@@ -2976,16 +2976,25 @@ void CTaskSimpleCarDrive::UpdateBopping()
     m_currBopSide = (currTime / timeDiff) % 2;
 }
 
+// deviation: the toggle roll's chance per 30 fps frame, so bopping starts and stops as at 30 fps
+static bool RollHeadBopToggle30()
+{
+    const float fChance30 = (999 - CAR_DRIVE_BOP_TOGGLE_ROLL) / 1000.0f;
+    return CGeneral::GetRandomNumberInRange(0.0f, 1.0f) < 1.0f - CMaths::Pow(1.0f - fChance30, CTimer::GetTimeStepRatio30());
+}
+
 // Nods the head to the beat: starts at random, runs at least 5 seconds, and blends in and out
 void CTaskSimpleCarDrive::ProcessHeadBopping(CPed* pPed, bool active, float distSqr)
 {
     float targetHeadBop = 0.0f;
+    // deviation: the blend steps and eases a 30 fps frame's share of this frame, as at 30 fps
+    float fStep30 = CTimer::GetTimeStepRatio30();
 
     if (active)
     {
         if (!m_isHeadBopActive)
         {
-            if (m_headBopBlend == 0.0f && CGeneral::GetRandomNumberInRange(0, 1000) > CAR_DRIVE_BOP_TOGGLE_ROLL)
+            if (m_headBopBlend == 0.0f && RollHeadBopToggle30())
             {
                 if (!IsBopping())
                 {
@@ -3008,7 +3017,7 @@ void CTaskSimpleCarDrive::ProcessHeadBopping(CPed* pPed, bool active, float dist
             targetHeadBop = CMaths::Sin(m_currBop * PI);
             if (CTimer::GetTimeInMilliseconds() - m_headBopStartTime > CAR_DRIVE_BOP_MIN_TIME)
             {
-                if (CGeneral::GetRandomNumberInRange(0, 1000) > CAR_DRIVE_BOP_TOGGLE_ROLL)
+                if (RollHeadBopToggle30())
                     active = false;
             }
         }
@@ -3019,18 +3028,18 @@ void CTaskSimpleCarDrive::ProcessHeadBopping(CPed* pPed, bool active, float dist
     if (m_isHeadBopActive)
     {
         if (m_headBopBlend < 1.0f)
-            m_headBopBlend += CAR_DRIVE_HEAD_BOP_BLEND_STEP;
+            m_headBopBlend += CAR_DRIVE_HEAD_BOP_BLEND_STEP * fStep30;
         if (m_headBopBlend > 1.0f)
             m_headBopBlend = 1.0f;
-        m_currHeadBop += (targetHeadBop - m_currHeadBop) * m_headBopBlend;
+        m_currHeadBop += (targetHeadBop - m_currHeadBop) * (1.0f - CMaths::Pow(1.0f - m_headBopBlend, fStep30));
     }
     else
     {
         if (m_headBopBlend > 0.0f)
-            m_headBopBlend -= CAR_DRIVE_HEAD_BOP_BLEND_STEP;
+            m_headBopBlend -= CAR_DRIVE_HEAD_BOP_BLEND_STEP * fStep30;
         if (m_headBopBlend < 0.0f)
             m_headBopBlend = 0.0f;
-        m_currHeadBop += (targetHeadBop - m_currHeadBop) * (1.0f - m_headBopBlend);
+        m_currHeadBop += (targetHeadBop - m_currHeadBop) * (1.0f - CMaths::Pow(m_headBopBlend, fStep30));
     }
 
     if (distSqr < CAR_DRIVE_BOP_VISIBLE_RANGE_SQR && m_currHeadBop > 0.0f)

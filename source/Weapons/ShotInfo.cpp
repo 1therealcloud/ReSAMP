@@ -169,12 +169,15 @@ void CShotInfo::Update()
         }
         else if (pShotInfo->m_eShotType == WEAPONTYPE_EXTINGUISHER)
         {
-            if (!pShotInfo->m_bSprayPaintDone && gFireManager.ExtinguishPointWithWater(pShotInfo->m_vecShotPosition, pShotInfo->m_fShotRadius, 2.0f))
+            // deviation: a shot puts out what a 30 fps frame's shot does, as there are 30 shots a second
+            if (!pShotInfo->m_bSprayPaintDone &&
+                gFireManager.ExtinguishPointWithWater(pShotInfo->m_vecShotPosition, pShotInfo->m_fShotRadius, 2.0f * CMaths::Max(1.0f, TIMER_STEP_AT_30FPS / CTimer::GetTimeStep())))
                 pShotInfo->m_bSprayPaintDone = true;
         }
         else
         {
-            if (((CTimer::m_FrameCounter + i) & 3) == 0)
+            // deviation: every 4th 30 Hz tick, so cars catch fire as at 30 fps
+            if ((CTimer::m_FrameCounter30 + i) / 4 != (CTimer::m_FrameCounter30 - CTimer::GetTicks30() + i) / 4)
                 CWorld::SetCarsOnFire(pShotInfo->m_vecShotPosition.x, pShotInfo->m_vecShotPosition.y, pShotInfo->m_vecShotPosition.z, 4.0f, pShotInfo->m_pEntShotOwner);
             CWorld::SetWorldOnFire(pShotInfo->m_vecShotPosition.x, pShotInfo->m_vecShotPosition.y, pShotInfo->m_vecShotPosition.z, 0.1f, pShotInfo->m_pEntShotOwner);
         }

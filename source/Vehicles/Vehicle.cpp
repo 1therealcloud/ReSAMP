@@ -987,6 +987,12 @@ void CVehicle::ProcessWheel(CVector& vecForward, CVector& vecRight, CVector& vec
             fStopSpeedAlongRight += MIN(fSpeedAlongForward, fBurstSpeedMax) * CGeneral::GetRandomNumberInRange(fBurstTyreMod * -1.0f, fBurstTyreMod);
     }
 
+    // deviation: a stop speed cancels the slip in one frame, but the limit has the time step in it, so a high fps
+    // frame would judge a wheel skidding that a 30 fps frame keeps rolling: judged on the stop speeds as a 30 fps frame
+    // has them (the slip parts by the frame's share, the drive and limits as they are)
+    float fJudgedAlongForward = 0.0f;
+    float fJudgedAlongRight = fStopSpeedAlongRight * CTimer::GetTimeStepRatio30();
+
     if (bDriving)
     {
         fStopSpeedAlongForward = fDriveAcceleration;
@@ -1001,6 +1007,8 @@ void CVehicle::ProcessWheel(CVector& vecForward, CVector& vecRight, CVector& vec
             if (fStopSpeedAlongRight < -fAdhesiveLimit)
                 fStopSpeedAlongRight = -fAdhesiveLimit;
         }
+        fJudgedAlongForward = fStopSpeedAlongForward;
+        fJudgedAlongRight = CMaths::Clamp(fJudgedAlongRight, -fAdhesiveLimit, fAdhesiveLimit);
     }
     else if (fSpeedAlongForward != 0.0f)
     {
@@ -1018,8 +1026,11 @@ void CVehicle::ProcessWheel(CVector& vecForward, CVector& vecRight, CVector& vec
                 fDriveDeceleration = mod_HandlingManager.m_fWheelFriction * 0.2f / pHandling->fMass;
             else
                 fDriveDeceleration = mod_HandlingManager.m_fWheelFriction / pHandling->fMass;
+            // deviation: the rolling friction is per frame with no time step in it; per second as at 30 fps
+            fDriveDeceleration *= CTimer::GetTimeStepRatio30();
         }
 
+        fJudgedAlongForward = fStopSpeedAlongForward * CTimer::GetTimeStepRatio30();
         if (fDriveDeceleration <= fAdhesiveLimit)
         {
             if (fStopSpeedAlongForward > 0.0f)
@@ -1032,6 +1043,7 @@ void CVehicle::ProcessWheel(CVector& vecForward, CVector& vecRight, CVector& vec
                 if (fStopSpeedAlongForward < -fDriveDeceleration)
                     fStopSpeedAlongForward = -fDriveDeceleration;
             }
+            fJudgedAlongForward = CMaths::Clamp(fJudgedAlongForward, -fDriveDeceleration, fDriveDeceleration);
         }
         else
         {
@@ -1041,7 +1053,7 @@ void CVehicle::ProcessWheel(CVector& vecForward, CVector& vecRight, CVector& vec
     }
 
     float fAdhesiveLimitSqr = CMaths::Sqr(fAdhesiveLimit);
-    float fMagnitudeSqr = CMaths::Sqr(fStopSpeedAlongRight) + CMaths::Sqr(fStopSpeedAlongForward);
+    float fMagnitudeSqr = CMaths::Sqr(fJudgedAlongRight) + CMaths::Sqr(fJudgedAlongForward);
 
     if (fMagnitudeSqr > fAdhesiveLimitSqr)
     {
@@ -1064,8 +1076,19 @@ void CVehicle::ProcessWheel(CVector& vecForward, CVector& vecRight, CVector& vec
             fPercentageUsed *= 1.0f - CMaths::Abs(m_fGasPedal) * WS_ALREADY_SPINNING_LOSS;
 
         float fMagnitude = fAdhesiveLimit / CMaths::Sqrt(fMagnitudeSqr) * fPercentageUsed;
-        fStopSpeedAlongForward *= fMagnitude;
-        fStopSpeedAlongRight *= fMagnitude;
+        fStopSpeedAlongForward = fJudgedAlongForward * fMagnitude;
+        fStopSpeedAlongRight = fJudgedAlongRight * fMagnitude;
+    }
+    else
+    {
+        // deviation: a rolling wheel cancels its slip at up to the frame's limit, as much per second as at 30 fps
+        float fStopSqr = CMaths::Sqr(fStopSpeedAlongRight) + CMaths::Sqr(fStopSpeedAlongForward);
+        if (fStopSqr > fAdhesiveLimitSqr)
+        {
+            float fMagnitude = fAdhesiveLimit / CMaths::Sqrt(fStopSqr);
+            fStopSpeedAlongForward *= fMagnitude;
+            fStopSpeedAlongRight *= fMagnitude;
+        }
     }
 
     if (fStopSpeedAlongForward != 0.0f || fStopSpeedAlongRight != 0.0f)
@@ -1207,6 +1230,8 @@ void CVehicle::ProcessBikeWheel(CVector& vecForward, CVector& vecRight, CVector&
                 fDriveDeceleration = mod_HandlingManager.m_fWheelFriction * 0.2f / pHandling->fMass;
             else
                 fDriveDeceleration = mod_HandlingManager.m_fWheelFriction / pHandling->fMass;
+            // deviation: the rolling friction is per frame with no time step in it; per second as at 30 fps
+            fDriveDeceleration *= CTimer::GetTimeStepRatio30();
         }
 
         if (fDriveDeceleration <= fAdhesiveLimit)
@@ -1521,6 +1546,22 @@ void CVehicle::ProcessDelayedExplosion()
     {
         uint32 OldDelayedExplosion = DelayedExplosion;
         uint32 TimeExpired = CTimer::GetTimeStep() * (1000.0f / 60.0f);
+        // deviation: truncated each frame, the fuse runs slower at high fps and stops above about 600 fps: a 30 fps
+        // frame's whole count, shared out over the frame's share of it with the fraction carried, as at 30 fps
+        if (CTimer::GetTimeStep() < TIMER_STEP_AT_30FPS)
+        {
+            static uint32 nCarryFrame = 0;
+            static uint32 nFrameTimeExpired = 0;
+            static float fCarry = 0.0f;
+            if (nCarryFrame != CTimer::m_FrameCounter)
+            {
+                nCarryFrame = CTimer::m_FrameCounter;
+                fCarry += (uint32)(TIMER_STEP_AT_30FPS * (1000.0f / 60.0f)) * CTimer::GetTimeStepRatio30();
+                nFrameTimeExpired = (uint32)fCarry;
+                fCarry -= nFrameTimeExpired;
+            }
+            TimeExpired = nFrameTimeExpired;
+        }
 
         if (DelayedExplosion <= TimeExpired)
         {
@@ -1901,11 +1942,13 @@ bool CVehicle::CanPedJumpOutCar(CPed* pPed) const
             {
                 if (!CanPedStepOutCar(false))
                 {
-                    ((CVehicle*)this)->m_vecTurnSpeed *= 0.9f;
+                    // deviation: the braking while a ped waits to jump out is per frame, and the speed test has a
+                    // frame's gravity in it: both as at 30 fps
+                    ((CVehicle*)this)->m_vecTurnSpeed *= CMaths::Pow(0.9f, CTimer::GetTimeStepRatio30());
                     float fTempVelMagSqr = m_vecMoveSpeed.MagnitudeSqr();
-                    if (0.01f * fTempVelMagSqr > PHYSICAL_GRAVITY * PHYSICAL_GRAVITY * CTimer::GetTimeStep() * CTimer::GetTimeStep())
+                    if (0.01f * fTempVelMagSqr > PHYSICAL_GRAVITY * PHYSICAL_GRAVITY * TIMER_STEP_AT_30FPS * TIMER_STEP_AT_30FPS)
                     {
-                        ((CVehicle*)this)->m_vecMoveSpeed *= 0.9f;
+                        ((CVehicle*)this)->m_vecMoveSpeed *= CMaths::Pow(0.9f, CTimer::GetTimeStepRatio30());
                         return false;
                     }
                     float fTempVelMag = CMaths::Sqrt(fTempVelMagSqr);
@@ -2542,6 +2585,12 @@ void CVehicle::FlyingControl(eFlightModel nType, float fYawControl, float fPitch
     vecResistance.x = CMaths::Pow(pFlyingHandling->vecTurnRes.x, CTimer::GetTimeStep());
     vecResistance.y = CMaths::Pow(pFlyingHandling->vecTurnRes.y, CTimer::GetTimeStep());
     vecResistance.z = CMaths::Pow(pFlyingHandling->vecTurnRes.z, CTimer::GetTimeStep());
+    // deviation: the speed-dependent terms below raise this frame's resistance to the time step again, so it acts as
+    // TurnRes to the time step squared (less damping per second at high fps): they take a 30 fps frame's, as at 30 fps
+    CVector vecResistance30;
+    vecResistance30.x = CMaths::Pow(pFlyingHandling->vecTurnRes.x, TIMER_STEP_AT_30FPS);
+    vecResistance30.y = CMaths::Pow(pFlyingHandling->vecTurnRes.y, TIMER_STEP_AT_30FPS);
+    vecResistance30.z = CMaths::Pow(pFlyingHandling->vecTurnRes.z, TIMER_STEP_AT_30FPS);
 
     CVector m_vecTurnSpeedTemp = Multiply3x3(m_vecTurnSpeed, GetMatrix());
 
@@ -2555,19 +2604,19 @@ void CVehicle::FlyingControl(eFlightModel nType, float fYawControl, float fPitch
 
     if (pFlyingHandling->vecSpeedRes.x > 0.0f)
         vecSpeedDampForce.x =
-            m_vecTurnSpeedTemp.x * CMaths::Pow(vecResistance.x / (1.0f + pFlyingHandling->vecSpeedRes.x * m_vecTurnSpeedTemp.x * m_vecTurnSpeedTemp.x), CTimer::GetTimeStep()) -
+            m_vecTurnSpeedTemp.x * CMaths::Pow(vecResistance30.x / (1.0f + pFlyingHandling->vecSpeedRes.x * m_vecTurnSpeedTemp.x * m_vecTurnSpeedTemp.x), CTimer::GetTimeStep()) -
             m_vecTurnSpeedTemp.x;
     else
         m_vecTurnSpeedTemp.x *= CMaths::Pow(vecResistance.x, fSpeedDampingScale);
     if (pFlyingHandling->vecSpeedRes.y > 0.0f)
         vecSpeedDampForce.y =
-            m_vecTurnSpeedTemp.y * CMaths::Pow(vecResistance.y / (1.0f + pFlyingHandling->vecSpeedRes.y * m_vecTurnSpeedTemp.y * m_vecTurnSpeedTemp.y), CTimer::GetTimeStep()) -
+            m_vecTurnSpeedTemp.y * CMaths::Pow(vecResistance30.y / (1.0f + pFlyingHandling->vecSpeedRes.y * m_vecTurnSpeedTemp.y * m_vecTurnSpeedTemp.y), CTimer::GetTimeStep()) -
             m_vecTurnSpeedTemp.y;
     else
         m_vecTurnSpeedTemp.y *= CMaths::Pow(vecResistance.y, fSpeedDampingScale);
     if (pFlyingHandling->vecSpeedRes.z > 0.0f)
         vecSpeedDampForce.z =
-            m_vecTurnSpeedTemp.z * CMaths::Pow(vecResistance.z / (1.0f + pFlyingHandling->vecSpeedRes.z * m_vecTurnSpeedTemp.z * m_vecTurnSpeedTemp.z), CTimer::GetTimeStep()) -
+            m_vecTurnSpeedTemp.z * CMaths::Pow(vecResistance30.z / (1.0f + pFlyingHandling->vecSpeedRes.z * m_vecTurnSpeedTemp.z * m_vecTurnSpeedTemp.z), CTimer::GetTimeStep()) -
             m_vecTurnSpeedTemp.z;
     else
         m_vecTurnSpeedTemp.z *= CMaths::Pow(vecResistance.z, fSpeedDampingScale);
@@ -3022,7 +3071,9 @@ void CVehicle::ProcessBoatControl(tBoatHandlingData* pBoatHandling, float& fPrev
                            GetMatrix().GetUp());
             bBoatInWater = false;
             float fHitForwardSpeed = DotProduct(GetMatrix().GetForward(), m_vecMoveSpeed);
-            ApplyMoveForce(m_fMass * (fHitForwardSpeed * SEAPLANE_H_FWD_MULT) * GetMatrix().GetForward());
+            // deviation: takes half the forward speed each frame; per second as at 30 fps
+            float fHitForwardMult = CMaths::Pow(1.0f + SEAPLANE_H_FWD_MULT, CTimer::GetTimeStepRatio30()) - 1.0f;
+            ApplyMoveForce(m_fMass * (fHitForwardSpeed * fHitForwardMult) * GetMatrix().GetForward());
 
             // the Skimmer keeps the time its nose-over ends in m_f2ndSteerAngle
             if (m_f2ndSteerAngle == 0.0f)
@@ -3033,7 +3084,9 @@ void CVehicle::ProcessBoatControl(tBoatHandlingData* pBoatHandling, float& fPrev
 
         if (!bBoatGrounded && bBoatInWater && GetMatrix().GetUp().z > 0.0f)
         {
-            float fAquaplaneForce = pBoatHandling->fAquaplaneForce * BuoyancyForce.z * m_vecMoveSpeed.MagnitudeSqr() * CTimer::GetTimeStep() * 0.5f;
+            // deviation: the buoyancy force has the time step in it already, so a second one made the lift go with its
+            // square (boats don't plane at high fps): a 30 fps frame's step, as at 30 fps
+            float fAquaplaneForce = pBoatHandling->fAquaplaneForce * BuoyancyForce.z * m_vecMoveSpeed.MagnitudeSqr() * TIMER_STEP_AT_30FPS * 0.5f;
 
             if (GetModelIndex() == MODEL_SKIMMER)
                 fAquaplaneForce *= m_fGasPedal + 1.0f;
@@ -3219,7 +3272,8 @@ void CVehicle::ProcessBoatControl(tBoatHandlingData* pBoatHandling, float& fPrev
 
             m_vecTurnSpeed = Multiply3x3(m_vecTurnSpeed, GetMatrix());
 
-            TurnResistance.x *= 1 / (1 + (1000 * m_vecTurnSpeed.x * m_vecTurnSpeed.x));
+            // deviation: the pitch settle is per frame; per second as at 30 fps
+            TurnResistance.x *= CMaths::Pow(1 / (1 + (1000 * m_vecTurnSpeed.x * m_vecTurnSpeed.x)), CTimer::GetTimeStepRatio30());
             float fTempTurnForce = ((m_vecTurnSpeed.x * TurnResistance.x) - m_vecTurnSpeed.x);
 
             m_vecTurnSpeed.y *= TurnResistance.y;
@@ -3232,7 +3286,12 @@ void CVehicle::ProcessBoatControl(tBoatHandlingData* pBoatHandling, float& fPrev
             ApplyTurnForce(TurnResistance, TurnOffset);
         }
 
-        int16 nWaveHit = (fVolumeUnderWater - fPrevVolume) * 10000.0f;
+        // deviation: the rise is per frame, so waves stop hitting at high fps: judged over 30 fps frames (the volume
+        // kept from the last 30 Hz tick), as at 30 fps
+        bool bWaveTick = CTimer::GetTicks30() != 0 || CTimer::GetTimeStepRatio30() >= 1.0f;
+        int16 nWaveHit = 0;
+        if (bWaveTick)
+            nWaveHit = (fVolumeUnderWater - fPrevVolume) * 10000.0f;
 
         if (!bBoatGrounded && bBoatInWater && GetMatrix().GetUp().z > 0.0f)
         {
@@ -3259,7 +3318,8 @@ void CVehicle::ProcessBoatControl(tBoatHandlingData* pBoatHandling, float& fPrev
         else if (GetBaseVehicleType() == VEHICLE_TYPE_CAR)
             ((CAutomobile*)this)->GunElevation = BuoyancyForce.Magnitude(); // the Vortex keeps it in GunElevation
 
-        fPrevVolume = fVolumeUnderWater;
+        if (bWaveTick)
+            fPrevVolume = fVolumeUnderWater;
     }
     else
     {
@@ -5697,9 +5757,30 @@ void CVehicle::ProcessSirenAndHorn(bool bHornAvailable)
 {
     if (UsesSiren() || NetHook_VehicleHasSiren(this))
     {
-        if (!Pads[0].field_111[Pads[0].field_116])
+        // deviation: the original reads the pad's 5-frame horn history (a tap of up to 3 frames toggles the siren, a
+        // hold of 3 frames sounds the horn), too short to tap in at high fps: the same in time, as at 30 fps
+        static const uint32 SIREN_TAP_MAX_TIME = 117;  // 3.5 frames at 30 fps
+        static const uint32 SIREN_HORN_MIN_TIME = 50;  // 1.5 frames at 30 fps
+        static uint32 nHornDownTime = 0;
+        static uint32 nLastFrame = 0;
+        static bool bHornWasDown = false;
+        if (nLastFrame + 1 != CTimer::m_FrameCounter)
+            bHornWasDown = false;
+        nLastFrame = CTimer::m_FrameCounter;
+
+        bool bHornDown = Pads[0].GetHorn();
+        uint32 nHornHeldTime = CTimer::GetTimeInMilliseconds() - nHornDownTime;
+        if (bHornDown && !bHornWasDown)
         {
-            if (Pads[0].field_111[(Pads[0].field_116 + 4) % 5] && !Pads[0].field_111[(Pads[0].field_116 + 1) % 5])
+            nHornDownTime = CTimer::GetTimeInMilliseconds();
+            nHornHeldTime = 0;
+        }
+        bool bReleased = !bHornDown && bHornWasDown;
+        bHornWasDown = bHornDown;
+
+        if (bReleased)
+        {
+            if (nHornHeldTime < SIREN_TAP_MAX_TIME)
             {
                 m_cHorn = 0;
                 if (m_nVehicleFlags.bSirenOrAlarm)
@@ -5709,7 +5790,7 @@ void CVehicle::ProcessSirenAndHorn(bool bHornAvailable)
                 return;
             }
         }
-        else if (Pads[0].field_111[(Pads[0].field_116 + 4) % 5] && Pads[0].field_111[(Pads[0].field_116 + 3) % 5])
+        else if (bHornDown && nHornHeldTime >= SIREN_HORN_MIN_TIME)
         {
             m_cHorn = 1;
             return;

@@ -1,5 +1,4 @@
 #include "loadingscreen.h"
-#include <windows.h>
 
 #include "../Core/Camera.h"
 #include "../Core/FileMgr.h"

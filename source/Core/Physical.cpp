@@ -741,6 +741,16 @@ bool CPhysical::ApplySpringDampening(float fDampeningScalar, float fSpringForce,
     else if (fImpulseMagnitude < -DAMPING_LIMIT_IN_FRAME)
         fImpulseMagnitude = -DAMPING_LIMIT_IN_FRAME;
 
+    // deviation: the share taken off per frame, limited as in a 30 fps frame and compounded: per second as at 30 fps
+    if (timeStep < TIMER_STEP_AT_30FPS)
+    {
+        float fShare30 = fDampeningScalar * TIMER_STEP_AT_30FPS;
+        if (m_nPhysicalFlags.bExtraHeavy)
+            fShare30 *= 2.0f;
+        fShare30 = CMaths::Clamp(fShare30, -DAMPING_LIMIT_IN_FRAME, DAMPING_LIMIT_IN_FRAME);
+        fImpulseMagnitude = 1.0f - CMaths::Pow(1.0f - fShare30, timeStep / TIMER_STEP_AT_30FPS);
+    }
+
     fImpulseMagnitude = -fSpeedAlongDirection * fImpulseMagnitude;
 
     if (fImpulseMagnitude > 0.0f && trueSpeed + fImpulseMagnitude > 0.0f)
@@ -1067,7 +1077,8 @@ void CPhysical::ApplyAirResistance()
             dragDv *= CVehicle::m_fAirResistanceMult;
 
         m_vecMoveSpeed *= CMaths::Pow(1.0f - dragDv, CTimer::GetTimeStep());
-        m_vecTurnSpeed *= 0.99f;
+        // deviation: the original takes 1% each frame; per second as at 30 fps
+        m_vecTurnSpeed *= CMaths::Pow(0.99f, CTimer::GetTimeStepRatio30());
     }
 }
 
@@ -1823,7 +1834,8 @@ void CPhysical::PositionAttachedEntity()
         if (vecDelta.MagnitudeSqr() > 4.0f)
             vecDelta *= 2.0f / vecDelta.Magnitude();
 
-        CVector vecNewVel = vecDelta / CMaths::Max(1.0f, CTimer::GetTimeStep());
+        // deviation: the original divides by at least 1 step, short above 50 fps; the frame's speed as at 30 fps
+        CVector vecNewVel = vecDelta / CTimer::GetTimeStep();
         vecDelta = vecNewVel - m_vecMoveSpeed;
         SetMoveSpeed(vecNewVel);
 
@@ -2443,6 +2455,9 @@ bool CPhysical::ApplyCollision(CPhysical* pPhysical, CColPoint& colPoint, float&
                 if (pPhysical->GetIsInSafePosition())
                     pPhysical->UnsetIsInSafePosition();
 
+                // deviation: a walking ped's speed is set again each frame, so this push repeats every frame: per
+                // second as at 30 fps
+                vecForceB *= CMaths::Min(1.0f, CTimer::GetTimeStepRatio30());
                 pPhysical->ApplyForce(vecForceB, vecOffsetB, true);
             }
 
@@ -2496,6 +2511,8 @@ bool CPhysical::ApplyCollision(CPhysical* pPhysical, CColPoint& colPoint, float&
             {
                 if (vecForceA.z < 0.0f)
                     vecForceA.z = 0.0f;
+                // deviation: as the ped's push above, it repeats every frame: per second as at 30 fps
+                vecForceA *= CMaths::Min(1.0f, CTimer::GetTimeStepRatio30());
                 ApplyForce(vecForceA, vecOffsetA, true);
             }
 
@@ -2894,7 +2911,11 @@ bool CPhysical::ApplySoftCollision(CPhysical* pPhysical, CColPoint& colPoint, fl
             }
 
             if (!pPhysical->m_nPhysicalFlags.bInfiniteMass && !bThisStandingOnPhysical)
+            {
+                // deviation: as the ped's push in ApplyCollision: per second as at 30 fps
+                vecForceB *= CMaths::Min(1.0f, CTimer::GetTimeStepRatio30());
                 pPhysical->ApplyForce(vecForceB, vecOffsetB, true);
+            }
 
             AudioEngine.ReportCollision(this, pPhysical, colPoint.GetSurfaceTypeA(), colPoint.GetSurfaceTypeB(), colPoint.GetPosition(), &colPoint.GetNormal(),
                                         fImpulseMagnitudeA / Ma, 1.0f, false, false);
@@ -2944,6 +2965,8 @@ bool CPhysical::ApplySoftCollision(CPhysical* pPhysical, CColPoint& colPoint, fl
             {
                 if (vecForceA.z < 0.0f)
                     vecForceA.z = 0.0f;
+                // deviation: as the ped's push in ApplyCollision: per second as at 30 fps
+                vecForceA *= CMaths::Min(1.0f, CTimer::GetTimeStepRatio30());
                 ApplyForce(vecForceA, vecOffsetA, true);
             }
 

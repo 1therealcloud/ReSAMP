@@ -6055,15 +6055,18 @@ void CHandShaker::Process(float degree)
     if (ang.z > 0.0f)
         rDelta.z *= -1.0f;
 
-    vel += rDelta;
+    // deviation: the push and the movement are scaled by the frame's share of a 30 fps frame (unrounded), and the
+    // twitch is rolled once per 30 Hz tick at its 30 fps odds, so the shake is the same at any frame rate as at 30 fps
+    float timeExpiredScale = CTimer::ms_fTimeStepNonClipped / TIMER_STEP_AT_30FPS;
+    vel += rDelta * timeExpiredScale;
 
-    float timeExpiredScale = CTimer::GetTimeElapsedInMillisecondsNonClipped() / 33.333333f;
-    int32 twitch = twitchFreq * timeExpiredScale;
-
-    if (CGeneral::GetRandomNumberInRange(1, twitch) == 2)
+    for (uint32 tick = 0; tick < CTimer::GetTicks30(); tick++)
     {
-        vel += CVector(CGeneral::GetRandomNumberInRange(-twitchVel, twitchVel), CGeneral::GetRandomNumberInRange(-twitchVel, twitchVel),
-                       CGeneral::GetRandomNumberInRange(-twitchVel, twitchVel));
+        if (CGeneral::GetRandomNumberInRange(1, twitchFreq) == 2)
+        {
+            vel += CVector(CGeneral::GetRandomNumberInRange(-twitchVel, twitchVel), CGeneral::GetRandomNumberInRange(-twitchVel, twitchVel),
+                           CGeneral::GetRandomNumberInRange(-twitchVel, twitchVel));
+        }
     }
 
     ang += vel * timeExpiredScale;
@@ -8436,12 +8439,15 @@ bool CCamera::CameraColDetAndReact(CVector* pSource, CVector* pVecTargetCoords)
         CVector d = *pSource - gCamPosCached;
         float len = d.MagnitudeSqr();
 
-        if (len > gSpeedToConsiderZoomOut * gSpeedToConsiderZoomOut)
+        // deviation: the move threshold and the cap are per 30 fps frame, scaled by the step, so the camera zooms
+        // back out at any frame rate as at 30 fps
+        float StepRatio = CTimer::GetTimeStepRatio30();
+        if (len > gSpeedToConsiderZoomOut * gSpeedToConsiderZoomOut * StepRatio * StepRatio)
         {
             float moveDelta = gpCamColVars->speedZoomOut * CTimer::GetTimeStep();
             float amountToMove = moveDelta * (dist - gCurDistForCam);
-            if (amountToMove > gMaxAmountToZoomOutCurDistTForCamCollision)
-                amountToMove = gMaxAmountToZoomOutCurDistTForCamCollision;
+            if (amountToMove > gMaxAmountToZoomOutCurDistTForCamCollision * StepRatio)
+                amountToMove = gMaxAmountToZoomOutCurDistTForCamCollision * StepRatio;
 
             gCurDistForCam += amountToMove;
         }
@@ -8576,8 +8582,10 @@ void CCam::Process()
                     vecNewPosEstimate = fTimeScaledLevelSmooth * vecTargetPedPos + (1.0f - fTimeScaledLevelSmooth) * (vecPedPosEst + vecPedPosTrend * CTimer::GetTimeStep());
                     vecNewPosEstimate.z = vecTargetPedPos.z;
 
+                    // deviation: the trend per step (the test above keeps the step at 0.2 or more), where the original's
+                    // Max(1.0f, step) made it a trend per frame above 50 fps; the same at any frame rate as at 30 fps
                     vecNewTrendEstimate =
-                        fTimeScaledTrendSmooth * (vecNewPosEstimate - vecPedPosEst) / CMaths::Max(1.0f, CTimer::GetTimeStep()) + (1.0f - fTimeScaledTrendSmooth) * vecPedPosTrend;
+                        fTimeScaledTrendSmooth * (vecNewPosEstimate - vecPedPosEst) / CTimer::GetTimeStep() + (1.0f - fTimeScaledTrendSmooth) * vecPedPosTrend;
                     vecNewTrendEstimate.z = 0.0f;
                 }
 
@@ -12877,7 +12885,8 @@ void CCamera::Process()
         FinalUp = CrossProduct(Right, FinalFront);
         FinalUp.Normalise();
 
-        DrunkRotation += 5.0f;
+        // deviation: scaled by the step, to sway at any frame rate as at 30 fps
+        DrunkRotation += 5.0f * CTimer::GetTimeStepRatio30();
     }
 
     TestTempRight = CrossProduct(FinalUp, FinalFront);

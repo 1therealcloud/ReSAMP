@@ -170,6 +170,56 @@ void CWeapon::Shutdown()
     m_nTimer = 0;
 }
 
+// deviation: an area weapon (flamethrower, spraycan, extinguisher) shoots and spends ammo once per frame, so at most
+// once per 30 fps frame per shooter here, as at 30 fps. kept outside CWeapon, whose layout sa-mp shares
+struct tAreaEffectShotGate
+{
+    CEntity* pShooter;
+    uint32 nLastTime;
+    float fCredit;
+};
+#define AREA_EFFECT_SHOT_GATES 16
+#define AREA_EFFECT_BURST_GAP_MS 200 // a longer pause starts a new burst, which shoots at once
+static tAreaEffectShotGate gaAreaEffectShotGates[AREA_EFFECT_SHOT_GATES];
+
+static bool IsAreaEffectShotDue(CEntity* pShooter)
+{
+    uint32 nNow = CTimer::GetTimeInMilliseconds();
+    tAreaEffectShotGate* pGate = NULL;
+    tAreaEffectShotGate* pOldest = &gaAreaEffectShotGates[0];
+    for (int32 i = 0; i < AREA_EFFECT_SHOT_GATES; i++)
+    {
+        if (gaAreaEffectShotGates[i].pShooter == pShooter)
+        {
+            pGate = &gaAreaEffectShotGates[i];
+            break;
+        }
+        if (nNow - gaAreaEffectShotGates[i].nLastTime > nNow - pOldest->nLastTime)
+            pOldest = &gaAreaEffectShotGates[i];
+    }
+    uint32 nElapsed = AREA_EFFECT_BURST_GAP_MS + 1;
+    if (pGate)
+        nElapsed = nNow - pGate->nLastTime;
+    else
+    {
+        pGate = pOldest;
+        pGate->pShooter = pShooter;
+    }
+    pGate->nLastTime = nNow;
+
+    // credit in 30 fps frames, centred on 0 so a 30 fps frame's jitter shoots every frame
+    if (nElapsed > AREA_EFFECT_BURST_GAP_MS)
+        pGate->fCredit = 1.0f;
+    else
+        pGate->fCredit += nElapsed * (30.0f / 1000.0f);
+    if (pGate->fCredit < 0.5f)
+        return false;
+    pGate->fCredit -= 1.0f;
+    if (pGate->fCredit >= 0.5f)
+        pGate->fCredit = 0.0f;
+    return true;
+}
+
 // PC's differs from Android's where the asm shows it: no haptics, a test for a weapon that's reloading, bUseTimer set
 // again after the shotgun and FireM16_1stPerson, and bWeaponFired set by the detonator and not before the switch (the
 // default case returns whatever its stack slot holds)
@@ -177,6 +227,7 @@ bool CWeapon::Fire(CEntity* pEntity, CVector* pStartPosn, CVector* pBarrelPosn, 
 {
     bool bWeaponFired;
     bool bUseTimer = true;
+    bool bTakeAmmo = true; // deviation: see IsAreaEffectShotDue
     CVector offset(0.0f, 0.0f, 0.6f);
     CWeaponInfo* pWeaponInfo = CWeaponInfo::GetWeaponInfo(m_eWeaponType, WEAPONSKILL_STD);
     CPed* pThisPed = NULL;
@@ -305,7 +356,9 @@ bool CWeapon::Fire(CEntity* pEntity, CVector* pStartPosn, CVector* pBarrelPosn, 
         case WEAPONTYPE_FLAMETHROWER:
         case WEAPONTYPE_SPRAYCAN:
         case WEAPONTYPE_EXTINGUISHER:
-            bWeaponFired = FireAreaEffect(pEntity, pBarrelPosn, pTargetEnt, pTargetPosn);
+            // deviation: the shot and its ammo at the 30 fps rate, see IsAreaEffectShotDue
+            bTakeAmmo = IsAreaEffectShotDue(pEntity);
+            bWeaponFired = FireAreaEffect(pEntity, pBarrelPosn, pTargetEnt, pTargetPosn, bTakeAmmo);
             bUseTimer = false;
             break;
         case WEAPONTYPE_DETONATOR:
@@ -350,9 +403,9 @@ bool CWeapon::Fire(CEntity* pEntity, CVector* pStartPosn, CVector* pBarrelPosn, 
             }
         }
 
-        if (m_nAmmoInClip > 0)
+        if (m_nAmmoInClip > 0 && bTakeAmmo)
             m_nAmmoInClip--;
-        if (m_nAmmoTotal > 0 && (m_nAmmoTotal < WEAPON_UNLIMITED_AMMO || bPlayerFired))
+        if (m_nAmmoTotal > 0 && (m_nAmmoTotal < WEAPON_UNLIMITED_AMMO || bPlayerFired) && bTakeAmmo)
             m_nAmmoTotal--;
 
         m_eState = WEAPONSTATE_FIRING;
@@ -1398,7 +1451,7 @@ bool CWeapon::FireProjectile(CEntity* pEntity, CVector* pPosn, CEntity* pTargetE
     return true;
 }
 
-bool CWeapon::FireAreaEffect(CEntity* pEntity, CVector* pPosn, CEntity* pTargetEnt, CVector* pTargetPosn)
+bool CWeapon::FireAreaEffect(CEntity* pEntity, CVector* pPosn, CEntity* pTargetEnt, CVector* pTargetPosn, bool bShotDue)
 {
     CWeaponInfo* pWeaponInfo = CWeaponInfo::GetWeaponInfo(m_eWeaponType, WEAPONSKILL_STD);
     CVector vecShotVector, vecShotDestination;
@@ -1451,11 +1504,13 @@ bool CWeapon::FireAreaEffect(CEntity* pEntity, CVector* pPosn, CEntity* pTargetE
         vecShotDestination = vecShotOrigin + vecShotVector;
     }
 
-    CShotInfo::AddShot(pEntity, m_eWeaponType, vecShotOrigin, vecShotDestination);
+    // deviation: the shot and the creeping fire roll only when one is due, as at 30 fps
+    if (bShotDue)
+        CShotInfo::AddShot(pEntity, m_eWeaponType, vecShotOrigin, vecShotDestination);
 
     DoWeaponEffect(vecShotOrigin, vecShotVector);
 
-    if (m_eWeaponType == WEAPONTYPE_FLAMETHROWER && (CGeneral::GetRandomNumber() & 3) == 2)
+    if (bShotDue && m_eWeaponType == WEAPONTYPE_FLAMETHROWER && (CGeneral::GetRandomNumber() & 3) == 2)
     {
         CCreepingFire::TryToStartFireAtCoors(vecShotVector * CGeneral::GetRandomNumberInRange(3.5f, 6.0f) + vecShotOrigin + CVector(0.0f, 0.0f, 0.5f), 0, true, false, 2.3f);
     }

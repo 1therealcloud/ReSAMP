@@ -1655,8 +1655,12 @@ void CPad::Update(int16 PadNum)
 
     field_111[field_116] = GetHorn();
 
-    for (int32 C = PAD_DRUNK_BUFFER_SIZE - 1; C > 0; C--)
-        SteeringLeftRightBuffer[C] = SteeringLeftRightBuffer[C - 1];
+    // deviation: shifted once per 30 Hz tick, so the drunk steering delay lasts as at 30 fps
+    for (uint32 nTick = 0; nTick < CTimer::GetTicks30() && nTick < PAD_DRUNK_BUFFER_SIZE; nTick++)
+    {
+        for (int32 C = PAD_DRUNK_BUFFER_SIZE - 1; C > 0; C--)
+            SteeringLeftRightBuffer[C] = SteeringLeftRightBuffer[C - 1];
+    }
 
     if (JustOutOfFrontEnd)
         JustOutOfFrontEnd--;

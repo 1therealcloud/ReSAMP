@@ -440,18 +440,23 @@ void CCreepingFire::Update()
 {
     int32 X, Y;
 
-    X = CTimer::m_FrameCounter & (CRFIRE_GRIDSIZE - 1);
-    Y = (CTimer::m_FrameCounter >> CRFIRE_GRIDSIZE_SHIFT) & (CRFIRE_GRIDSIZE - 1);
-
-    switch (m_aFireStatus[X][Y])
+    // deviation: a cell per 30 Hz tick, so the grid recovers at any frame rate as at 30 fps
+    for (uint32 tick = 0; tick < CTimer::GetTicks30(); tick++)
     {
-        case CRFRSTAT_BURNT1:
-            m_aFireStatus[X][Y] = CRFRSTAT_READY;
-            break;
-        case CRFRSTAT_BURNT2:
-        case CRFRSTAT_BURNT3:
-            m_aFireStatus[X][Y]--;
-            break;
+        uint32 Counter = CTimer::m_FrameCounter30 - tick;
+        X = Counter & (CRFIRE_GRIDSIZE - 1);
+        Y = (Counter >> CRFIRE_GRIDSIZE_SHIFT) & (CRFIRE_GRIDSIZE - 1);
+
+        switch (m_aFireStatus[X][Y])
+        {
+            case CRFRSTAT_BURNT1:
+                m_aFireStatus[X][Y] = CRFRSTAT_READY;
+                break;
+            case CRFRSTAT_BURNT2:
+            case CRFRSTAT_BURNT3:
+                m_aFireStatus[X][Y]--;
+                break;
+        }
     }
 }
 
@@ -565,22 +570,26 @@ void CFire::ProcessFire()
         }
     }
 
-    if ((CGeneral::GetRandomNumber() & 31) == 0)
+    // deviation: rolled once per 30 Hz tick, to spread at any frame rate as at 30 fps
+    for (uint32 tick = 0; tick < CTimer::GetTicks30(); tick++)
     {
-        CVehiclePool& VehPool = CPools::GetVehiclePool();
-        CVehicle* pVehicle;
-
-        int32 i = VehPool.GetSize();
-        while (i--)
+        if ((CGeneral::GetRandomNumber() & 31) == 0)
         {
-            pVehicle = VehPool.GetSlot(i);
-            if (pVehicle && !pVehicle->m_pFire && pVehicle->GetModelIndex() != MODEL_FIRETRUK)
+            CVehiclePool& VehPool = CPools::GetVehiclePool();
+            CVehicle* pVehicle;
+
+            int32 i = VehPool.GetSize();
+            while (i--)
             {
-                if ((pVehicle->GetPosition() - m_vLocation).Magnitude() < FIRE_VEHICLE_CATCH_DIST)
+                pVehicle = VehPool.GetSlot(i);
+                if (pVehicle && !pVehicle->m_pFire && pVehicle->GetModelIndex() != MODEL_FIRETRUK)
                 {
-                    // a burning bmx no longer sets the local player on fire
-                    if (pVehicle->GetVehicleType() != VEHICLE_TYPE_BMX)
-                        gFireManager.StartFire(pVehicle, m_pEntityStartedFire, FIRE_DEFAULT_SIZE, true, FIRE_ENTITY_BURN_TIME, 0);
+                    if ((pVehicle->GetPosition() - m_vLocation).Magnitude() < FIRE_VEHICLE_CATCH_DIST)
+                    {
+                        // a burning bmx no longer sets the local player on fire
+                        if (pVehicle->GetVehicleType() != VEHICLE_TYPE_BMX)
+                            gFireManager.StartFire(pVehicle, m_pEntityStartedFire, FIRE_DEFAULT_SIZE, true, FIRE_ENTITY_BURN_TIME, 0);
+                    }
                 }
             }
         }
@@ -600,44 +609,52 @@ void CFire::ProcessFire()
         }
     }
 
-    if (m_nNumGenerationsAllowed > 0 && (CGeneral::GetRandomNumber() & 127) == 0)
+    // deviation: rolled once per 30 Hz tick, to spread at any frame rate as at 30 fps
+    for (uint32 tick = 0; tick < CTimer::GetTicks30(); tick++)
     {
-        int32 numFiresActive = 0;
-        for (int32 i = 0; i < MAX_NUM_FIRES; i++)
+        if (m_nNumGenerationsAllowed > 0 && (CGeneral::GetRandomNumber() & 127) == 0)
         {
-            if (gFireManager.m_Fires[i].m_bActive)
-                numFiresActive++;
-        }
+            int32 numFiresActive = 0;
+            for (int32 i = 0; i < MAX_NUM_FIRES; i++)
+            {
+                if (gFireManager.m_Fires[i].m_bActive)
+                    numFiresActive++;
+            }
 
-        if (numFiresActive < FIRE_MAX_FIRES_TO_SPREAD)
-        {
-            CVector RandomOffset(CGeneral::GetRandomNumberInRange(-1.0f, 1.0f), CGeneral::GetRandomNumberInRange(-1.0f, 1.0f), 0.0f);
-            RandomOffset.Normalise();
-            RandomOffset *= CGeneral::GetRandomNumberInRange(FIRE_SPREAD_MIN_DIST, FIRE_SPREAD_MAX_DIST);
-            RandomOffset += m_vLocation;
-            RandomOffset.z += FIRE_SPREAD_HEIGHT;
+            if (numFiresActive < FIRE_MAX_FIRES_TO_SPREAD)
+            {
+                CVector RandomOffset(CGeneral::GetRandomNumberInRange(-1.0f, 1.0f), CGeneral::GetRandomNumberInRange(-1.0f, 1.0f), 0.0f);
+                RandomOffset.Normalise();
+                RandomOffset *= CGeneral::GetRandomNumberInRange(FIRE_SPREAD_MIN_DIST, FIRE_SPREAD_MAX_DIST);
+                RandomOffset += m_vLocation;
+                RandomOffset.z += FIRE_SPREAD_HEIGHT;
 
-            CCreepingFire::TryToStartFireAtCoors(RandomOffset, m_nNumGenerationsAllowed - 1, false, m_bCreatedByScript, FIRE_SPREAD_MAX_DOWN_DIST);
+                CCreepingFire::TryToStartFireAtCoors(RandomOffset, m_nNumGenerationsAllowed - 1, false, m_bCreatedByScript, FIRE_SPREAD_MAX_DOWN_DIST);
+            }
         }
     }
 
-    if (m_Strength <= 2.0f && m_nNumGenerationsAllowed && (CGeneral::GetRandomNumber() & 15) == 0)
+    // deviation: rolled once per 30 Hz tick, to spread at any frame rate as at 30 fps
+    for (uint32 tick = 0; tick < CTimer::GetTicks30(); tick++)
     {
-        int32 RandomFire = CGeneral::GetRandomNumberInRange(0, MAX_NUM_FIRES);
-
-        if (&gFireManager.m_Fires[RandomFire] != this && gFireManager.m_Fires[RandomFire].m_bActive && !gFireManager.m_Fires[RandomFire].m_bCreatedByScript &&
-            gFireManager.m_Fires[RandomFire].m_Strength <= 1.0f)
+        if (m_Strength <= 2.0f && m_nNumGenerationsAllowed && (CGeneral::GetRandomNumber() & 15) == 0)
         {
-            if ((m_vLocation - gFireManager.m_Fires[RandomFire].m_vLocation).Magnitude() < FIRE_MERGE_DIST)
+            int32 RandomFire = CGeneral::GetRandomNumberInRange(0, MAX_NUM_FIRES);
+
+            if (&gFireManager.m_Fires[RandomFire] != this && gFireManager.m_Fires[RandomFire].m_bActive && !gFireManager.m_Fires[RandomFire].m_bCreatedByScript &&
+                gFireManager.m_Fires[RandomFire].m_Strength <= 1.0f)
             {
-                m_vLocation = 0.7f * m_vLocation + 0.3f * gFireManager.m_Fires[RandomFire].m_vLocation;
-                m_Strength += 1.0f;
-                m_nTimeToBurn = m_nTimeToBurn > CTimer::GetTimeInMilliseconds() + FIRE_LEVEL_BURN_TIME ? m_nTimeToBurn : CTimer::GetTimeInMilliseconds() + FIRE_LEVEL_BURN_TIME;
-                CreateFxSysForStrength(&m_vLocation, NULL);
-                m_nNumGenerationsAllowed = m_nNumGenerationsAllowed < gFireManager.m_Fires[RandomFire].m_nNumGenerationsAllowed
-                                               ? m_nNumGenerationsAllowed
-                                               : gFireManager.m_Fires[RandomFire].m_nNumGenerationsAllowed;
-                gFireManager.m_Fires[RandomFire].Extinguish();
+                if ((m_vLocation - gFireManager.m_Fires[RandomFire].m_vLocation).Magnitude() < FIRE_MERGE_DIST)
+                {
+                    m_vLocation = 0.7f * m_vLocation + 0.3f * gFireManager.m_Fires[RandomFire].m_vLocation;
+                    m_Strength += 1.0f;
+                    m_nTimeToBurn = m_nTimeToBurn > CTimer::GetTimeInMilliseconds() + FIRE_LEVEL_BURN_TIME ? m_nTimeToBurn : CTimer::GetTimeInMilliseconds() + FIRE_LEVEL_BURN_TIME;
+                    CreateFxSysForStrength(&m_vLocation, NULL);
+                    m_nNumGenerationsAllowed = m_nNumGenerationsAllowed < gFireManager.m_Fires[RandomFire].m_nNumGenerationsAllowed
+                                                   ? m_nNumGenerationsAllowed
+                                                   : gFireManager.m_Fires[RandomFire].m_nNumGenerationsAllowed;
+                    gFireManager.m_Fires[RandomFire].Extinguish();
+                }
             }
         }
     }

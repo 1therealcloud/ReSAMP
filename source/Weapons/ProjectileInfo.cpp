@@ -464,7 +464,8 @@ void CProjectileInfo::Update()
                         // the gas chokes peds once the canister has been out 2.5 s (it lasts 20 s, AddProjectile)
                         if (CTimer::GetTimeInMilliseconds() > pProjInfo->m_fTimeExpires - PROJECTILE_TEARGAS_GAS_TIME_LEFT)
                         {
-                            if (CGeneral::GetRandomNumberInRange(0, 100) < 10)
+                            // deviation: the 10% a frame as a chance per 30 fps frame, as at 30 fps
+                            if (CGeneral::GetRandomNumberInRange(0.0f, 1.0f) < 1.0f - CMaths::Pow(0.9f, CTimer::GetTimeStepRatio30()))
                                 CWorld::SetPedsChoking(pProj->GetPosition().x, pProj->GetPosition().y, pProj->GetPosition().z, PROJECTILE_TEARGAS_RADIUS,
                                                        pProjInfo->m_pEntProjectileOwner);
                         }

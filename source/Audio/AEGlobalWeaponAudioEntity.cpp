@@ -138,7 +138,7 @@ void CAEGlobalWeaponAudioEntity::ServiceAmbientGunFire()
         case 0:
             if (CWeather::WeatherRegion == WEATHERREGION_LA)
             {
-                if ((CTimer::m_FrameCounter & 0x3ff) == 0)
+                if (CTimer::IsTick30Period(0x400)) // deviation: every 1024 ticks of 30 Hz, at any frame rate as at 30 fps
                 {
                     m_pGunFirePhysical->SetPosition(TheCamera.GetPosition());
                     float Angle = CGeneral::GetRandomNumberInRange(0.0f, TWOPI);
@@ -156,7 +156,7 @@ void CAEGlobalWeaponAudioEntity::ServiceAmbientGunFire()
                 {
                     if (CWeather::Foggyness_SF >= 0.5f)
                     {
-                        if ((CTimer::m_FrameCounter & 0x3ff) == 0)
+                        if (CTimer::IsTick30Period(0x400)) // deviation: every 1024 ticks of 30 Hz, at any frame rate as at 30 fps
                         {
                             fDistanceToFogHornSqr = (TheCamera.GetPosition() - vFogHornPosition).MagnitudeSqr();
                             if (fDistanceToFogHornSqr < fFogHornRadiusSqr)

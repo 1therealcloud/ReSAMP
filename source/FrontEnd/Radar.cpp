@@ -1873,13 +1873,13 @@ void CRadar::DrawEntityBlip(int32 BlipIndex, bool bDrawSpriteBlip)
                 WorldPosition = ms_RadarTrace[BlipIndex].position;
                 TransformRealWorldPointToRadarSpace(radarPt, CVector2D(WorldPosition));
 
-                static uint32 RunwayLightCounter = 0;
-
                 WorldPosition.x += CMaths::Cos(DEGTORAD(airstrip_table[airstrip_location].direction)) * offset_pos;
                 WorldPosition.y -= CMaths::Sin(DEGTORAD(airstrip_table[airstrip_location].direction)) * offset_pos;
                 TransformRealWorldPointToRadarSpace(radarPt, CVector2D(WorldPosition));
 
-                if (radarPt.Magnitude() >= 0.9f || GETTIMEINMILLISECONDS() - RunwayLightCounter > 3)
+                // deviation: the light steps once per 30 Hz tick of real time, where the original stepped on frames
+                // over 3 ms apart, so it sweeps at any frame rate as at 30 fps
+                for (uint32 tick = 0; tick < CTimer::ms_nRealTicks30; tick++)
                 {
                     offset_pos += 100;
                     if (offset_pos > airstrip_table[airstrip_location].length)
@@ -1893,8 +1893,6 @@ void CRadar::DrawEntityBlip(int32 BlipIndex, bool bDrawSpriteBlip)
                         old_offset_pos = offset_pos;
                         dont_display = true;
                     }
-
-                    RunwayLightCounter = GETTIMEINMILLISECONDS();
                 }
 
                 LimitRadarPoint(radarPt);

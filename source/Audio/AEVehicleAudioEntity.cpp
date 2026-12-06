@@ -3695,7 +3695,9 @@ bool CAEVehicleAudioEntity::JustFinishedAccelerationLoop()
 {
     if (m_FramesAgoACLooped < AE_MIN_FRAMES_BETWEEN_AC_LOOPS)
     {
-        m_FramesAgoACLooped++;
+        // deviation: counts 30 fps frames (333 ms), not frames: at high fps the gear change and its kick on the car
+        // came several times an upshift; as at 30 fps
+        m_FramesAgoACLooped += (int16)MIN(CTimer::GetTicks30(), (uint32)AE_MIN_FRAMES_BETWEEN_AC_LOOPS);
         return false;
     }
 
@@ -3867,10 +3869,11 @@ void CAEVehicleAudioEntity::UpdateGasPedalAudio(CVehicle* pVehicle, int32 nVehic
             return;
     }
 
+    // deviation: the steps are per frame; per second as at 30 fps
     if (fAbsGas > *p_fVehicleGasPedalAudioRevs)
-        *p_fVehicleGasPedalAudioRevs = MIN(*p_fVehicleGasPedalAudioRevs + AE_CAR_ENGINE_IN_AIR_STEP_UP, fAbsGas);
+        *p_fVehicleGasPedalAudioRevs = MIN(*p_fVehicleGasPedalAudioRevs + AE_CAR_ENGINE_IN_AIR_STEP_UP * CTimer::GetTimeStepRatio30(), fAbsGas);
     else
-        *p_fVehicleGasPedalAudioRevs = MAX(*p_fVehicleGasPedalAudioRevs - AE_CAR_ENGINE_IN_AIR_STEP_DOWN, fAbsGas);
+        *p_fVehicleGasPedalAudioRevs = MAX(*p_fVehicleGasPedalAudioRevs - AE_CAR_ENGINE_IN_AIR_STEP_DOWN * CTimer::GetTimeStepRatio30(), fAbsGas);
 }
 
 void CAEVehicleAudioEntity::ProcessVehicleFlatTyre(cVehicleParams& VehicleParams)
