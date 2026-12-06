@@ -3140,6 +3140,8 @@ static void HandleMouseWheel(const SDL_MouseWheelEvent& wheel)
 
 static void FillPadInfo();
 
+#pragma todo("WM_DEVICECHANGE: the dvd's removal and return (the original paused on a missing disc) has no sdl event")
+
 static void HandleEvent(const SDL_Event& event)
 {
     switch (event.type)
