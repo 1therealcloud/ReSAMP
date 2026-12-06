@@ -1,10 +1,10 @@
-// the CD image streaming layer. a reader thread and semaphores, and overlapped file reads that CdStreamInit turns off
-// when a test read fails
-#include <windows.h>
-
+// the CD image streaming layer: a reader thread fed through semaphores
+// deviation: on sdl, reads are always the thread's synchronous ones; the original opened the images overlapped and
+// unbuffered and fell back to this when a test read failed
 #include "../../Core/dma.h"
-#include "../../RwStuff/MemoryMgr.h"
 #include "CdStream.h"
+
+#include <SDL3/SDL.h>
 
 #include <stdio.h>
 #include <string.h>
@@ -18,9 +18,8 @@ typedef struct
     char sync;
     char loading;
     int error;
-    HANDLE semaphore;
-    HANDLE hImgFile;
-    OVERLAPPED field_1c; // the overlapped read's position and state
+    SDL_Semaphore* semaphore;
+    SDL_IOStream* hImgFile;
 } CdStreamReadInfo;
 
 // A ring buffer of channel ids waiting for the stream thread; one slot more than the channels, so first == last
@@ -36,39 +35,38 @@ typedef struct
 char gCdImageNames[MAX_CDIMAGES][64];
 int openStreamCount;
 static int gNumChannels;
-static HANDLE gImgHandleArray[MAX_CDIMAGES];
-static HANDLE cdThread;
-HANDLE cdSemaphore;
-DWORD streamingThreadId;
+static SDL_IOStream* gImgHandleArray[MAX_CDIMAGES];
+static SDL_Thread* cdThread;
+static SDL_Semaphore* cdSemaphore;
 static CdStreamReadInfo* gpReadInfo;
 static Queue gChannelRequestQ;
-bool overlappedIO;         // without the thread, reads are overlapped
-bool streamingInitialized; // the reader thread runs the reads
-uint32 streamCreateFlags;  // CreateFileA's flags for the images, besides FILE_FLAG_RANDOM_ACCESS and read-only
+static bool streamingInitialized; // the reader thread runs the reads
 static int lastPosnRead = 0;
 
 int32 GetGTA3ImgSize()
 {
-    return GetFileSize(gImgHandleArray[0], NULL);
+    return (int32)SDL_GetIOSize(gImgHandleArray[0]);
 }
 
 void CdStreamShutdown()
 {
     if (streamingInitialized)
     {
-        LocalFree(gChannelRequestQ.pMem);
-        CloseHandle(cdSemaphore);
-        CloseHandle(cdThread);
+        // deviation: the original left the thread blocked on its semaphore, this tells it to stop and waits for it
+        streamingInitialized = false;
+        SDL_SignalSemaphore(cdSemaphore);
+        SDL_WaitThread(cdThread, NULL);
+        cdThread = NULL;
 
-        {
-            int32 i;
+        SDL_free(gChannelRequestQ.pMem);
+        SDL_DestroySemaphore(cdSemaphore);
 
-            for (i = 0; i < gNumChannels; i++)
-                CloseHandle(gpReadInfo[i].semaphore);
-        }
+        for (int32 i = 0; i < gNumChannels; i++)
+            SDL_DestroySemaphore(gpReadInfo[i].semaphore);
     }
 
-    LocalFree(gpReadInfo);
+    SDL_free(gpReadInfo);
+    gpReadInfo = NULL;
 }
 
 int CdStreamGetStatus(int cid)
@@ -91,10 +89,6 @@ int CdStreamGetStatus(int cid)
             return error;
         }
     }
-    else if (overlappedIO)
-    {
-        return WaitForSingleObjectEx(pReadInfo->hImgFile, 0, TRUE) != WAIT_OBJECT_0 ? CDSTREAM_STATUS_READING : 0;
-    }
 
     return 0;
 }
@@ -113,18 +107,11 @@ int CdStreamSync(int cid)
         if (pReadInfo->size)
         {
             pReadInfo->sync = true;
-            WaitForSingleObject(pReadInfo->semaphore, INFINITE);
+            SDL_WaitSemaphore(pReadInfo->semaphore);
         }
 
         pReadInfo->loading = false;
         return pReadInfo->error;
-    }
-
-    if (overlappedIO && pReadInfo->hImgFile)
-    {
-        DWORD BytesRead;
-
-        return GetOverlappedResult(pReadInfo->hImgFile, &gpReadInfo[cid].field_1c, &BytesRead, TRUE) == TRUE ? 0 : CDSTREAM_STATUS_READ_ERROR;
     }
 
     return 0;
@@ -155,70 +142,52 @@ void RemoveFirstInQueue(Queue* pQ)
     pQ->first = (pQ->first + 1) % pQ->size;
 }
 
-DWORD WINAPI CdStreamThread(LPVOID data)
+static bool ReadSectors(SDL_IOStream* hFile, void* pBuffer, unsigned int posn, unsigned int size)
+{
+    size_t bytes = (size_t)size * CDSTREAM_SECTOR_SIZE;
+    if (!hFile || SDL_SeekIO(hFile, (Sint64)posn * CDSTREAM_SECTOR_SIZE, SDL_IO_SEEK_SET) < 0)
+        return false;
+    return SDL_ReadIO(hFile, pBuffer, bytes) == bytes;
+}
+
+static int SDLCALL CdStreamThread(void* data)
 {
     volatile CdStreamReadInfo* pReadInfo;
-    DWORD BytesRead;
-    DWORD BytesTransferred;
     int32 i;
 
     while (true)
     {
-        WaitForSingleObject(cdSemaphore, INFINITE);
+        SDL_WaitSemaphore(cdSemaphore);
+        if (!streamingInitialized)
+            return 0;
 
         i = GetFirstInQueue(&gChannelRequestQ);
         pReadInfo = &gpReadInfo[i];
         gpReadInfo[i].loading = true;
 
         if (pReadInfo->error == 0)
-        {
-            if (overlappedIO)
-            {
-                pReadInfo->field_1c.Offset = pReadInfo->posn * CDSTREAM_SECTOR_SIZE;
-                if (ReadFile(pReadInfo->hImgFile, pReadInfo->pBuffer, pReadInfo->size * CDSTREAM_SECTOR_SIZE, NULL, (LPOVERLAPPED)&pReadInfo->field_1c) == TRUE)
-                    pReadInfo->error = 0;
-                else if (GetLastError() == ERROR_IO_PENDING)
-                    pReadInfo->error =
-                        GetOverlappedResult(pReadInfo->hImgFile, (LPOVERLAPPED)&pReadInfo->field_1c, &BytesTransferred, TRUE) == TRUE ? 0 : CDSTREAM_STATUS_READ_ERROR;
-                else
-                    pReadInfo->error = CDSTREAM_STATUS_READ_ERROR;
-            }
-            else
-            {
-                SetFilePointer(pReadInfo->hImgFile, pReadInfo->posn * CDSTREAM_SECTOR_SIZE, NULL, FILE_BEGIN);
-                pReadInfo->error = ReadFile(pReadInfo->hImgFile, pReadInfo->pBuffer, pReadInfo->size * CDSTREAM_SECTOR_SIZE, &BytesRead, NULL) ? 0 : CDSTREAM_STATUS_READ_ERROR;
-            }
-        }
+            pReadInfo->error = ReadSectors(pReadInfo->hImgFile, pReadInfo->pBuffer, pReadInfo->posn, pReadInfo->size) ? 0 : CDSTREAM_STATUS_READ_ERROR;
 
         RemoveFirstInQueue(&gChannelRequestQ);
 
         pReadInfo->size = 0;
         if (pReadInfo->sync)
-            ReleaseSemaphore(pReadInfo->semaphore, 1, NULL);
+            SDL_SignalSemaphore(pReadInfo->semaphore);
         pReadInfo->loading = false;
     }
 }
 
 void CdStreamRemoveImages()
 {
+    for (int i = 0; i < gNumChannels; i++)
+        CdStreamSync(i);
+
+    for (int i = 0; i < openStreamCount; i++)
     {
-        int i;
-
-        for (i = 0; i < gNumChannels; i++)
-            CdStreamSync(i);
-    }
-
-    {
-        int i;
-
-        for (i = 0; i < openStreamCount; i++)
-        {
-            SetLastError(0);
-            if (gImgHandleArray[i])
-                CloseHandle(gImgHandleArray[i]);
-            gImgHandleArray[i] = NULL;
-            gCdImageNames[i][0] = '\0';
-        }
+        if (gImgHandleArray[i])
+            SDL_CloseIO(gImgHandleArray[i]);
+        gImgHandleArray[i] = NULL;
+        gCdImageNames[i][0] = '\0';
     }
 
     openStreamCount = 0;
@@ -235,10 +204,10 @@ int CdStreamOpen(const char* pFilename, bool bUseHardDrive)
     }
 
     // original bug: with all MAX_CDIMAGES slots in use, i is 32 and this writes past the end of gImgHandleArray
-    SetLastError(0);
-    gImgHandleArray[i] = CreateFileA(pFilename, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING, streamCreateFlags | FILE_FLAG_RANDOM_ACCESS | FILE_ATTRIBUTE_READONLY, NULL);
+#pragma todo("game paths off windows: backslashes and the files' case")
+    gImgHandleArray[i] = SDL_IOFromFile(pFilename, "rb");
 
-    if (gImgHandleArray[i] == INVALID_HANDLE_VALUE)
+    if (gImgHandleArray[i] == NULL)
         return 0;
 
     strcpy(gCdImageNames[i], pFilename);
@@ -249,43 +218,40 @@ int CdStreamOpen(const char* pFilename, bool bUseHardDrive)
 
 void CdStreamInitThread()
 {
-    SetLastError(0);
-
+    for (int i = 0; i < gNumChannels; i++)
     {
-        int i;
-
-        for (i = 0; i < gNumChannels; i++)
+        gpReadInfo[i].semaphore = SDL_CreateSemaphore(0);
+        if (gpReadInfo[i].semaphore == NULL)
         {
-            gpReadInfo[i].semaphore = CreateSemaphoreA(NULL, 0, 2, NULL);
-            if (gpReadInfo[i].semaphore == NULL)
-            {
-                printf("%s: failed to create sync semaphore\n", "cdvd_stream");
-                return;
-            }
+            printf("%s: failed to create sync semaphore\n", "cdvd_stream");
+            return;
         }
     }
 
-    gChannelRequestQ.pMem = (int*)LocalAlloc(LMEM_ZEROINIT, sizeof(int) * (gNumChannels + 1));
+    gChannelRequestQ.pMem = (int*)SDL_calloc(gNumChannels + 1, sizeof(int));
     gChannelRequestQ.first = 0;
     gChannelRequestQ.last = 0;
     gChannelRequestQ.size = gNumChannels + 1;
 
-    cdSemaphore = CreateSemaphoreA(NULL, 0, 5, "CdStream");
+    cdSemaphore = SDL_CreateSemaphore(0);
     if (cdSemaphore == NULL)
     {
         printf("%s: failed to create stream semaphore\n", "cdvd_stream");
         return;
     }
 
-    cdThread = CreateThread(NULL, 0x10000, CdStreamThread, NULL, CREATE_SUSPENDED, &streamingThreadId);
+    // deviation: the original's thread took the creating thread's priority
+    SDL_PropertiesID props = SDL_CreateProperties();
+    SDL_SetPointerProperty(props, SDL_PROP_THREAD_CREATE_ENTRY_FUNCTION_POINTER, (void*)CdStreamThread);
+    SDL_SetStringProperty(props, SDL_PROP_THREAD_CREATE_NAME_STRING, "CdStream");
+    SDL_SetNumberProperty(props, SDL_PROP_THREAD_CREATE_STACKSIZE_NUMBER, 0x10000);
+    cdThread = SDL_CreateThreadWithProperties(props);
+    SDL_DestroyProperties(props);
     if (cdThread == NULL)
     {
         printf("%s: failed to create streaming thread\n", "cdvd_stream");
         return;
     }
-
-    SetThreadPriority(cdThread, GetThreadPriority(GetCurrentThread()));
-    ResumeThread(cdThread);
 }
 
 int CdStreamRead(int cid, void* pBuffer, unsigned int posn, unsigned int size)
@@ -294,12 +260,10 @@ int CdStreamRead(int cid, void* pBuffer, unsigned int posn, unsigned int size)
 
     lastPosnRead = posn + size;
 
-    HANDLE hFile = gImgHandleArray[posn >> CDSTREAM_IMAGE_SHIFT];
+    SDL_IOStream* hFile = gImgHandleArray[posn >> CDSTREAM_IMAGE_SHIFT];
     posn &= CDSTREAM_SECTOR_MASK;
 
     pReadInfo->hImgFile = hFile;
-
-    SetLastError(0);
 
     if (streamingInitialized)
     {
@@ -313,78 +277,27 @@ int CdStreamRead(int cid, void* pBuffer, unsigned int posn, unsigned int size)
         pReadInfo->sync = false;
 
         AddToQueue(&gChannelRequestQ, cid);
-
-        if (!ReleaseSemaphore(cdSemaphore, 1, NULL))
-            printf("Signal Sema Error\n");
+        SDL_SignalSemaphore(cdSemaphore);
 
         return 1;
     }
 
-    if (overlappedIO)
-    {
-        gpReadInfo[cid].field_1c.Offset = posn * CDSTREAM_SECTOR_SIZE;
-        if (ReadFile(hFile, pBuffer, size * CDSTREAM_SECTOR_SIZE, NULL, &gpReadInfo[cid].field_1c) || GetLastError() == ERROR_IO_PENDING)
-            return 1;
-        return 0;
-    }
-
-    SetFilePointer(hFile, posn * CDSTREAM_SECTOR_SIZE, NULL, FILE_BEGIN);
-    {
-        DWORD BytesRead;
-
-        return ReadFile(hFile, pBuffer, size * CDSTREAM_SECTOR_SIZE, &BytesRead, NULL);
-    }
+    return ReadSectors(hFile, pBuffer, posn, size);
 }
 
 void CdStreamInit(int numChannels)
 {
-    char* pTempBuffer;
-    int rt;
-    DWORD SectorsPerCluster, BytesPerSector, NumberOfFreeClusters, TotalNumberOfClusters;
-
+    for (int i = 0; i < MAX_CDIMAGES; i++)
     {
-        int i;
-
-        for (i = 0; i < MAX_CDIMAGES; i++)
-        {
-            gImgHandleArray[i] = NULL;
-            gCdImageNames[i][0] = '\0';
-        }
+        gImgHandleArray[i] = NULL;
+        gCdImageNames[i][0] = '\0';
     }
-
-    GetDiskFreeSpaceA(NULL, &SectorsPerCluster, &BytesPerSector, &NumberOfFreeClusters, &TotalNumberOfClusters);
-
-    streamCreateFlags = 0;
-    if (BytesPerSector <= CDSTREAM_SECTOR_SIZE)
-        streamCreateFlags = FILE_FLAG_NO_BUFFERING;
-
-    overlappedIO = TRUE;
-    streamCreateFlags |= FILE_FLAG_OVERLAPPED;
-    streamingInitialized = FALSE;
-
-    pTempBuffer = (char*)CMemoryMgr::MallocAlign(CDSTREAM_SECTOR_SIZE, BytesPerSector, 0);
-
-    SetLastError(0);
 
     openStreamCount = 0;
     gNumChannels = numChannels;
-    gpReadInfo = (CdStreamReadInfo*)LocalAlloc(LMEM_ZEROINIT, sizeof(CdStreamReadInfo) * numChannels);
+    gpReadInfo = (CdStreamReadInfo*)SDL_calloc(numChannels, sizeof(CdStreamReadInfo));
 
-    CdStreamOpen("MODELS\\GTA3.IMG", false);
-    rt = CdStreamRead(0, pTempBuffer, 0, 1);
-    CdStreamRemoveImages();
-
-    if (rt == 1)
-    {
-        streamingInitialized = TRUE;
-    }
-    else
-    {
-        streamingInitialized = TRUE;
-        overlappedIO = FALSE;
-        streamCreateFlags &= ~FILE_FLAG_OVERLAPPED;
-    }
-
+    // deviation: the original's test read of models\gta3.img, which picked overlapped or plain reads, is gone
     CdStreamInitThread();
-    CMemoryMgr::FreeAlign(pTempBuffer);
+    streamingInitialized = true;
 }

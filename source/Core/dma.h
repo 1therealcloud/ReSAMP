@@ -23,3 +23,51 @@ typedef intptr_t s_native;
 #define u_native uint32
 #define s_native int32
 #endif
+
+// msvc's crt names the game and sa-mp use, on sdl elsewhere
+#if !defined(_MSC_VER)
+#include <SDL3/SDL_stdinc.h>
+#include <stdio.h>
+#include <errno.h>
+
+#define _TRUNCATE ((size_t)-1)
+#define _stricmp SDL_strcasecmp
+#define _strnicmp SDL_strncasecmp
+#define _strdup SDL_strdup
+
+inline int strncpy_s(char* dst, size_t size, const char* src, size_t count)
+{
+    if (count != _TRUNCATE && count + 1 < size)
+        size = count + 1;
+    SDL_strlcpy(dst, src, size);
+    return 0;
+}
+template <size_t N> inline int strncpy_s(char (&dst)[N], const char* src, size_t count)
+{
+    return strncpy_s(dst, N, src, count);
+}
+inline int strcpy_s(char* dst, size_t size, const char* src)
+{
+    SDL_strlcpy(dst, src, size);
+    return 0;
+}
+template <size_t N> inline int strcpy_s(char (&dst)[N], const char* src)
+{
+    return strcpy_s(dst, N, src);
+}
+inline int strcat_s(char* dst, size_t size, const char* src)
+{
+    SDL_strlcat(dst, src, size);
+    return 0;
+}
+template <size_t N> inline int strcat_s(char (&dst)[N], const char* src)
+{
+    return strcat_s(dst, N, src);
+}
+#define sprintf_s(dst, ...) SDL_snprintf(dst, sizeof(dst), __VA_ARGS__)
+inline int fopen_s(FILE** file, const char* name, const char* mode)
+{
+    *file = fopen(name, mode);
+    return *file ? 0 : errno;
+}
+#endif
