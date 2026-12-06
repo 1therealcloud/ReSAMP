@@ -1,6 +1,7 @@
 #include "textdrawpool.h"
 
 #include "../GUI/gui.h"
+#include <tracy/Tracy.hpp>
 
 // ShowTextDraw is read as TEXT_DRAW_TRANSMIT and handed to CTextDraw as TextDrawTransmit, field for field
 NET_WIRE_SIZE(TextDrawTransmit, 63);
@@ -75,6 +76,7 @@ CTextDraw* CTextDrawPool::Create(uint16 id, const TextDrawTransmit* info, const 
 
 void CTextDrawPool::Draw()
 {
+    ZoneScoped;
     // no textdraws under the scoreboard
     if (pScoreBoard && pScoreBoard->m_bToggle)
         return;

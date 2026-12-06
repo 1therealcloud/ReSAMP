@@ -125,6 +125,7 @@ static const float FALL_HURT_SPEED_DIE = -0.6f;
 const float BIKE_RIDING_SKILL_LIMIT = 1000.0f;
 
 #include "../Core/Main.h"
+#include <tracy/Tracy.hpp>
 
 static CColPoint aTempPedColPts[MAX_COLLISION_POINTS];
 
@@ -1428,6 +1429,7 @@ void CPed::ProcessBuoyancy()
 
 void CPed::ProcessControl()
 {
+    ZoneScoped;
     m_PedAudioEntity.Service();
 
     if (IsPlayer())

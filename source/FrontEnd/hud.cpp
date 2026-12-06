@@ -50,6 +50,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <tracy/Tracy.hpp>
 
 CSprite2d CHud::Sprites[HUD_END];
 int16 OddJob2On;
@@ -368,6 +369,7 @@ void CHud::DrawWeaponAmmo(CPed* pPed, int32 x, int32 y, float fAlpha)
 
 void CHud::DrawRadar()
 {
+    ZoneScoped;
     if (CEntryExitManager::GetEnterState() == EE_ENTERING || CEntryExitManager::GetEnterState() == EE_CAMERA_FADE)
         return;
 

@@ -106,6 +106,7 @@ bool IsOnScreen(const CVector& In, float Radius, bool ClipFarPlane);
 #include "../RwStuff/handy.h"
 // LittleTest
 #include "../Core/Pad.h"
+#include <tracy/Tracy.hpp>
 
 static float fWaterFogVolumeLeaveFadeWaitTimer;
 static float fWaterFogInsideFader;
@@ -980,6 +981,7 @@ bool IsOnScreen(const CVector& In, float Radius, bool ClipFarPlane)
 
 void CWaterLevel::PreRenderWater()
 {
+    ZoneScoped;
     if (!CGame::CanSeeWaterFromCurrArea())
         return;
 
@@ -1122,6 +1124,7 @@ void CWaterLevel::RenderDetailedSeaBedSegment(int32 BlockX, int32 BlockY, float 
 
 void CWaterLevel::RenderWater()
 {
+    ZoneScoped;
     if (!CGame::CanSeeWaterFromCurrArea())
         return;
 

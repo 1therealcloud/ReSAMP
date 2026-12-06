@@ -44,6 +44,7 @@
 #include "../Vehicles/Planes.h"
 #include "../Vehicles/Vehicle.h"
 #include "../skeleton/skeleton.h"
+#include <tracy/Tracy.hpp>
 
 // Camera.cpp
 extern "C" bool gAllowScriptedFixedCameraCollision;
@@ -198,6 +199,7 @@ void CScriptState::Init()
 // the per-frame half of the old CScriptState::Process: searchlights and the native brains' text reset
 void CScriptState::Process()
 {
+    ZoneScoped;
     uint16 loop;
 
     ProcessAllSearchLights();

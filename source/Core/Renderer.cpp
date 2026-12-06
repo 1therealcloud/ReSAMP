@@ -46,6 +46,7 @@ struct EntityInfo
 };
 
 #include "../win/osw.h"
+#include <tracy/Tracy.hpp>
 
 // PC_Scratch holds ConstructPtrList's five lists, then the two LOD lists
 #define LOD_RENDER_LIST_START 3
@@ -93,6 +94,7 @@ void CRenderer::Shutdown() {}
 
 void CRenderer::ConstructRenderList()
 {
+    ZoneScoped;
     int32 TunnelAttrFlags = CCullZones::FindTunnelAttributesForCoors(TheCamera.GetPosition());
 
     ms_bRenderTunnels = (TunnelAttrFlags & (ATTRZONE_TUNNEL | ATTRZONE_TUNNELTRANSITION)) != 0;
@@ -146,6 +148,7 @@ void CRenderer::ConstructRenderList()
 
 void CRenderer::PreRender()
 {
+    ZoneScoped;
     for (int32 i = 0; i < ms_nNoOfVisibleLods; i++)
         ms_aVisibleLodPtrs[i]->PreRender();
 
@@ -221,6 +224,8 @@ void CRenderer::RenderFadingInUnderwaterEntities()
 
 void CRenderer::RenderEverythingBarRoads()
 {
+    TracyPlot("visible entities", (int64_t)ms_nNoOfVisibleEntities);
+    TracyPlot("visible lods", (int64_t)ms_nNoOfVisibleLods);
     rw::SetRenderState(rw::FOGENABLE, TRUE);
     rw::SetRenderState(rw::VERTEXALPHA, TRUE);
     rw::SetRenderState(rw::CULLMODE, rw::CULLBACK);
@@ -272,8 +277,11 @@ void CRenderer::RenderEverythingBarRoads()
     Scene.camera->zShift += gfLodZShift;
     Scene.camera->beginUpdate();
 
-    for (int32 i = 0; i < ms_nNoOfVisibleLods; i++)
-        RenderOneNonRoad(ms_aVisibleLodPtrs[i]);
+    {
+        ZoneScopedN("Lods");
+        for (int32 i = 0; i < ms_nNoOfVisibleLods; i++)
+            RenderOneNonRoad(ms_aVisibleLodPtrs[i]);
+    }
 
     Scene.camera->endUpdate();
     Scene.camera->zShift = oldZShift;
@@ -324,6 +332,7 @@ void CRenderer::RenderOneRoad(CEntity* pEntity)
 
 void CRenderer::RenderOneNonRoad(CEntity* pEntity)
 {
+    ZoneScoped;
     bool ResetColours;
 
     if (pEntity->GetIsTypePed() && ((CPed*)pEntity)->GetPedState() == PED_DRIVING)
@@ -478,6 +487,7 @@ void CVehicle::RemoveLighting(bool reset)
 
 void CRenderer::ScanWorld()
 {
+    ZoneScoped;
     static CVector oldCameraPosn;
     static CVector oldCameraView;
     const rw::V2d* pVw = (&TheCamera.m_pRwCamera->viewWindow);

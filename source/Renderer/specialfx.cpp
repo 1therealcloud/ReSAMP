@@ -83,6 +83,7 @@ static rw::RWDEVICE::Im2DVertex MirrorVertex[4];
 #include "../Core/Pad.h"
 #include "../Text/text.h"
 #include "StencilShadows.h"
+#include <tracy/Tracy.hpp>
 
 C3dMarkers::user3dMarkers C3dMarkers::ms_user3dMarkers[MAX_NUM_USER_3DMARKERS];
 
@@ -2297,6 +2298,7 @@ void CMirrors::BeforeConstructRenderList()
 
 void CMirrors::BeforeMainRender()
 {
+    ZoneScoped;
     if (TypeOfMirror)
     {
         rw::Raster* OldRaster = Scene.camera->frameBuffer;

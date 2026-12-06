@@ -44,6 +44,7 @@
 #include "Timer.h"
 #include "World.h"
 #include "player.h"
+#include <tracy/Tracy.hpp>
 
 float PHYSICAL_GRAVITY = PHYSICAL_GRAVITY_DEFAULT;
 
@@ -4028,6 +4029,7 @@ bool CPhysical::TestCollision(bool bApplySpeed)
 // the ped test checks bTestForBlockedPositions before bIsStanding
 void CPhysical::ProcessCollision()
 {
+    ZoneScoped;
     m_fTrueDistanceTravelled = 0.0f;
     m_nPhysicalFlags.bHalfSpeedCollision = false;
     m_nPhysicalFlags.bSkipLineCol = false;

@@ -30,6 +30,7 @@
 
 // LittleTest
 #include "../Core/Pad.h"
+#include <tracy/Tracy.hpp>
 
 // in the reverse of the original's .bss order (c3e000-c3e03b), as the precompiled header lays out the last defined
 // first; Android's text has them the other way round
@@ -219,6 +220,7 @@ void CCoronas::Update()
 
 void CCoronas::Render()
 {
+    ZoneScoped;
     int16 Index, Intensity16;
     rw::V3d ShinyDudeScreen;
     float ScaleX, ScaleY;

@@ -62,6 +62,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <tracy/Tracy.hpp>
 
 CNetGame* pNetGame = nullptr;
 
@@ -298,6 +299,7 @@ uint32 CNetGame::GetTime()
 
 void CNetGame::Process()
 {
+    ZoneScoped;
     NetProcessSound();
     UpdateNetwork();
     if (!m_pRakClient)

@@ -322,6 +322,7 @@ void CShadows::StoreShadowToBeRendered(uint8 Type, rw::Texture* pTexture, CVecto
 // AreStencilShadowsEnabled (70f9b0, filed under Sprite.cpp): true when the effects quality is at least 1 and the
 // camera's raster has 32 bits or more. Its name is invented
 #include "StencilShadows.h"
+#include <tracy/Tracy.hpp>
 
 // PC starts with AreStencilShadowsEnabled, has no realtime shadows for cars, fades the shadow its own way and has a model -2 that
 // Android doesn't. The model indices' names aren't in the headers. It only matches with StoreStaticShadow's body
@@ -790,6 +791,7 @@ void CShadows::SetRenderModeForShadowType(uint8 ShadowType)
 // It adds a pass that draws each shadow stored OnWater onto the water's waves, in 2 by 2 quads
 void CShadows::RenderStoredShadows()
 {
+    ZoneScoped;
     CVector ShadowPos;
     CColPoint TestColPoint;
     uint8 lightingMult;
@@ -947,6 +949,7 @@ void CShadows::RenderStoredShadows()
 // is drawn
 void CShadows::RenderStaticShadows()
 {
+    ZoneScoped;
     RenderBuffer::ClearRenderBuffer();
 
     rw::SetRenderState(rw::ZWRITEENABLE, FALSE);
@@ -1831,6 +1834,7 @@ void CShadows::UpdateStaticShadows()
 // PC has no texture reloading for Android's shadow setting
 void CShadows::UpdatePermanentShadows()
 {
+    ZoneScoped;
     for (int32 C = 0; C < MAX_PERMANENT_SHADOWS; C++)
     {
         if (aPermanentShadows[C].Type != SHAD_TYPE_NONE)

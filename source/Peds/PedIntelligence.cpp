@@ -61,6 +61,7 @@
 #include "../Vehicles/Bike.h"
 #include "../Vehicles/Vehicle.h"
 #include "../Weapons/Weapon.h"
+#include <tracy/Tracy.hpp>
 
 
 // The original's .bss (c0afe0-c0b03c): CDecisionMakerTypes' m_types, ScriptReferenceIndex and m_bIsActive (defined
@@ -2869,6 +2870,7 @@ void CPedIntelligence::ProcessFirst()
 
 void CPedIntelligence::Process()
 {
+    ZoneScoped;
     g_LoadMonitor.StartTimer(ePedAI);
 
     m_vehicleScanner.ScanForVehiclesInRange(*m_pPed);

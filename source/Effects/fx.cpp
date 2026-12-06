@@ -17,6 +17,7 @@
 #include "fxUtils.h"
 
 #include <stdlib.h>
+#include <tracy/Tracy.hpp>
 
 // how far back along this frame's move the i-th of n particles goes, as AddSparks, AddWheelSand and AddWheelDust write it
 #define FxStepBackFraction(i, n) (1.0f - (float)(i) / (float)(n))
@@ -58,11 +59,13 @@ void Fx_c::Exit()
 
 void Fx_c::Update(rw::Camera* camPtr, float deltaTime)
 {
+    ZoneScoped;
     g_fxMan.Update(camPtr, deltaTime);
 }
 
 void Fx_c::Render(rw::Camera* camPtr, bool doHeatHaze)
 {
+    ZoneScoped;
     g_fxMan.Render(camPtr, doHeatHaze);
 }
 

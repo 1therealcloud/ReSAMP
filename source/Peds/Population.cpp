@@ -62,6 +62,7 @@
 
 #include <float.h>
 #include <string.h>
+#include <tracy/Tracy.hpp>
 
 // Android's strcasecmp calls, by the CRT's own name: General.h's strcasecmp is the old name, which only the
 // original's files before AnimManager.cpp, its first direct reference, call (#3752)
@@ -145,6 +146,7 @@ void CPopulation::Shutdown() {}
 
 void CPopulation::Update()
 {
+    ZoneScoped;
     switch (CWeather::WeatherRegion)
     {
         case WEATHERREGION_DEFAULT:

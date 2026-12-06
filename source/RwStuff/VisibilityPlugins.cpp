@@ -23,6 +23,7 @@
 
 
 #include <new>
+#include <tracy/Tracy.hpp>
 
 // the file's own square macro
 #define SQR(x) ((x) * (x))
@@ -187,6 +188,7 @@ void CVisibilityPlugins::Shutdown()
 
 void CVisibilityPlugins::RenderWeaponPedsForPC()
 {
+    ZoneScoped;
     CLink<CPed*>* pLink = ms_weaponPedsForPC.GetLast()->GetPrevious();
     int32 boneTag;
     CPed* pPed;
@@ -992,6 +994,7 @@ bool CVisibilityPlugins::InsertEntityIntoReallyDrawLastList(CEntity* pEntity, fl
 
 void CVisibilityPlugins::RenderAlphaAtomics()
 {
+    ZoneScoped;
     RenderOrderedList(m_alphaList);
 }
 
@@ -1075,6 +1078,7 @@ void CVisibilityPlugins::RenderOrderedList(CLinkList<AlphaObjectInfo>& list)
 
 void CVisibilityPlugins::RenderFadingEntities()
 {
+    ZoneScoped;
     RenderOrderedList(m_alphaEntityList);
 
     RenderBoatAlphaAtomics();

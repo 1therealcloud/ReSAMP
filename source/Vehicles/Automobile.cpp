@@ -65,6 +65,7 @@
 #include "Planes.h"
 #include "WaterLevel.h"
 #include "handlingMgr.h"
+#include <tracy/Tracy.hpp>
 
 
 // The file's own .rdata (870fd4-8710d0), after the header constants: cl writes it in definition order, and the
@@ -2578,6 +2579,7 @@ void CAutomobile::ProcessBuoyancy()
    parentheses too, or instead, the Multiply3x3 pushes move (docs/symptoms/2026-11-11-1525-*) */
 void CAutomobile::ProcessControl()
 {
+    ZoneScoped;
     bool forceExplode = false;
     static float fThrust;
     float fDriveForce = 0.0f;

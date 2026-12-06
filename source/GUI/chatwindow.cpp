@@ -12,6 +12,7 @@
 #include <stdarg.h>
 #include <stdio.h>
 #include <string.h>
+#include <tracy/Tracy.hpp>
 
 CChatWindow* pChatWindow;
 
@@ -358,6 +359,7 @@ void CChatWindow::Render()
 
 void CChatWindow::Draw()
 {
+    ZoneScoped;
     if (!m_pScrollbar)
         return;
     bool inputOpen = pCmdWindow && pCmdWindow->m_bEnabled;

@@ -19,6 +19,7 @@
 #include <stdio.h>
 #include <string.h>
 #include "../Core/Arch64Serialize.h"
+#include <tracy/Tracy.hpp>
 
 // CPathNode as nodes*.dat stores it
 struct CPathNodeSerialize
@@ -1479,6 +1480,7 @@ void CPathFind::SetPathsNeededAtPosition(const CVector& posn)
 
 void CPathFind::UpdateStreaming(bool bForceLoad)
 {
+    ZoneScoped;
     if (bForceLoad || gNeedExtraPaths || (CTimer::GetTimeInMilliseconds() & ~PF_STREAMING_PERIOD_MASK) != (CTimer::GetPreviousTimeInMilliseconds() & ~PF_STREAMING_PERIOD_MASK))
     {
         int32 RegionY, RegionX;

@@ -89,6 +89,7 @@ inline void CStreaming::RequestTxd(int32 index, int32 flags)
 #include "../RwStuff/MemoryMgr.h"
 #include "../RwStuff/TxdStore.h"
 #include "weather.h"
+#include <tracy/Tracy.hpp>
 
 int32 timeBeforeNextLoad;
 static int32 gForcedLayer; // not in Android's
@@ -320,6 +321,7 @@ void CStreaming::ReInit()
 
 void CStreaming::Update()
 {
+    ZoneScoped;
     bool bOnSubway = false; // the DWARF's const 0 (unused)
 
     g_LoadMonitor.SetTimeForThisFrame(eNumStreamingRequests, ms_numModelsRequested);
@@ -840,6 +842,7 @@ bool CStreaming::HasVehicleUpgradeLoaded(int32 modelId)
 // takes Android's pHasLoaded. pHasLoaded at the RequestModel and GetCdSize() sites still spills it to a stack slot
 bool CStreaming::ConvertBufferToObject(char* pBuffer, int32 index, int32 ch)
 {
+    ZoneScoped;
     CBaseModelInfo* pModelInfo;
     CStreamingInfo* pHasLoaded = &ms_aInfoForModel[index];
     int32 size;
@@ -1087,6 +1090,7 @@ bool CStreaming::FinishLoadingLargeFile(char* pBuffer, int32 index)
 
 bool CStreaming::ProcessLoadingChannel(int32 ch)
 {
+    ZoneScoped;
     int32 status = CdStreamGetStatus(ch);
     int32 index;
     int32 i;
@@ -1269,6 +1273,7 @@ int32 CStreaming::GetNextFileOnCd(int32 cdPosn, bool bUsePriority)
 // the aIndex stores), and ms_streamingBufferSize is signed, as in Android
 void CStreaming::RequestModelStream(int32 ch)
 {
+    ZoneScoped;
     CStreamingInfo* pToLoad;
     uint32 startPosn;
     uint32 posn, size;
@@ -1431,6 +1436,7 @@ void CStreaming::LoadRequestedModels()
 
 void CStreaming::LoadAllRequestedModels(bool bPriorityRequestsOnly)
 {
+    ZoneScoped;
     static bool bInsideLoadAll;
     int32 ch = 0;
     int32 numRequests;
@@ -1491,6 +1497,7 @@ void CStreaming::SetLoadVehiclesInLoadScene(bool bLoad)
 
 void CStreaming::FlushChannels()
 {
+    ZoneScoped;
     if (ms_channel[1].status == STATUS_LOADING_LARGEFILE)
         ProcessLoadingChannel(1);
 

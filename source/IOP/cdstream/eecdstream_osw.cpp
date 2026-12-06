@@ -10,6 +10,7 @@
 
 #include <stdio.h>
 #include <string.h>
+#include <tracy/Tracy.hpp>
 
 typedef struct
 {
@@ -150,6 +151,7 @@ void RemoveFirstInQueue(Queue* pQ)
 
 static bool ReadSectors(SDL_IOStream* hFile, void* pBuffer, unsigned int posn, unsigned int size)
 {
+    ZoneScoped;
     size_t bytes = (size_t)size * CDSTREAM_SECTOR_SIZE;
     if (!hFile || SDL_SeekIO(hFile, (Sint64)posn * CDSTREAM_SECTOR_SIZE, SDL_IO_SEEK_SET) < 0)
         return false;
@@ -160,6 +162,8 @@ static int SDLCALL CdStreamThread(void* data)
 {
     volatile CdStreamReadInfo* pReadInfo;
     int32 i;
+
+    tracy::SetThreadName("CdStream");
 
     while (true)
     {
