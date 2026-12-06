@@ -147,6 +147,8 @@ class FxSystem_c : public ListItem_c
     // particles are created from, and timed by, their system
     friend class FxEmitterBP_c;
     friend class FxEmitter_c;
+    // entity systems drop their parent matrix when the entity goes
+    friend class Fx_c;
 
     FxSystemBP_c* m_bpPtr;
     rw::Matrix* m_parentMat;

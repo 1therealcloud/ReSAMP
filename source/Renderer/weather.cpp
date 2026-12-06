@@ -418,8 +418,9 @@ void CWeather::Update()
     if (WaterFogFXControl > 1.0f)
         WaterFogFXControl = 1.0f;
 
-    OldWindyness = Windyness[OldWeatherType];
-    NewWindyness = Windyness[NewWeatherType];
+    // deviation: servers set weather ids past WEATHER_LAST, the original read past the table
+    OldWindyness = (OldWeatherType >= 0 && OldWeatherType < WEATHER_LAST) ? Windyness[OldWeatherType] : 0.0f;
+    NewWindyness = (NewWeatherType >= 0 && NewWeatherType < WEATHER_LAST) ? Windyness[NewWeatherType] : 0.0f;
     Wind = (1.0f - InterpolationValue) * OldWindyness + InterpolationValue * NewWindyness;
 
     WindClipped = MIN(1.0f, Wind);

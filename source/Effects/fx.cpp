@@ -1019,6 +1019,9 @@ void Fx_c::DestroyEntityFx(CEntity* pEntity)
         {
             m_entityFxList.RemoveItem(fxEntityPtr);
 
+            // deviation: drop the parent matrix, the entity frame may already be freed while the killed system still plays audio
+            if (!fxEntityPtr->pFxSys->m_allocatedParentMat)
+                fxEntityPtr->pFxSys->m_parentMat = NULL;
             fxEntityPtr->pFxSys->Kill();
             delete fxEntityPtr;
         }
