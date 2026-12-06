@@ -280,7 +280,6 @@ public:
     void Init();
     uint32 GetSurfaceIdFromName(char* surfaceName);
     int32 GetAdhesionGroup(uint32 surfaceId);
-    float GetTyreGrip(uint32 surfaceId);
     float GetWetMultiplier(uint32 surfaceId);
     uint32 GetSkidmarkType(uint32 surfaceId);
     int32 GetFrictionEffect(uint32 surfaceId);
@@ -291,15 +290,12 @@ public:
     bool8 IsSand(uint32 surfaceId);
     bool8 IsWater(uint32 surfaceId);
     bool8 IsShallowWater(uint32 surfaceId);
-    bool8 IsBeach(uint32 surfaceId);
     bool8 IsSteepSlope(uint32 surfaceId);
     bool8 IsGlass(uint32 surfaceId);
     bool8 IsStairs(uint32 surfaceId);
     bool8 IsSkateable(uint32 surfaceId);
     bool8 IsPavement(uint32 surfaceId);
     int32 GetRoughness(uint32 surfaceId);
-    int32 GetFlammability(uint32 surfaceId);
-    bool8 CreatesSparks(uint32 surfaceId);
     bool8 CantSprintOn(uint32 surfaceId);
     bool8 LeavesFootsteps(uint32 surfaceId);
     bool8 ProducesFootDust(uint32 surfaceId);
@@ -311,8 +307,6 @@ public:
     bool8 CreatesWheelDust(uint32 surfaceId);
     bool8 CreatesWheelSand(uint32 surfaceId);
     bool8 CreatesWheelSpray(uint32 surfaceId);
-    bool8 CreatesPlants(uint32 surfaceId);
-    bool8 CreatesObjects(uint32 surfaceId);
     bool8 CanClimb(uint32 surfaceId);
     bool8 IsAudioConcrete(uint32 surfaceId);
     bool8 IsAudioGrass(uint32 surfaceId);

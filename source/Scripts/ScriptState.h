@@ -226,7 +226,6 @@ public:
     static void HighlightImportantArea(u_native AreaID, float X1, float Y1, float X2, float Y2, float CentreZ);
     static Bool8 IsPedStopped(CPed* pPedToCheck);
     static void RemoveThisPed(CPed* pPed);
-    static void CleanUpThisPed(CPed* pPed);
     static void CleanUpThisVehicle(CVehicle* pVehicle);
     static void CleanUpThisObject(CObject* pObj);
     static int32 GetNewUniqueScriptThingIndex(int32 ArrayIndex, UInt8 ArrayToUse);
@@ -234,13 +233,7 @@ public:
 
     static int32 AddScriptSearchLight(float NewSourceX, float NewSourceY, float NewSourceZ, CEntity* pSourceEntity, float NewPointAtX, float NewPointAtY, float NewPointAtZ,
                                       float NewRadius, float NewSourceRadius);
-    static void RemoveScriptSearchLight(int32 ScriptSearchLightIndex);
     static Bool8 IsPointWithinSearchLight(CVector& Position, Int32 ActualSearchlightIndex);
-    static Bool8 IsEntityWithinSearchLight(int32 ScriptSearchLightIndex, CEntity* pEntityToCheck);
-    static Bool8 IsEntityWithinAnySearchLight(CEntity* pEntityToCheck, Int32* pSearchLightIndex);
-    static void MoveSearchLightBetweenTwoPoints(int32 ScriptSearchLightIndex, float X1, float Y1, float Z1, float X2, float Y2, float Z2, float Speed);
-    static void MoveSearchLightToEntity(int32 ScriptSearchLightIndex, CEntity* pNewSearchLightTargetEntity, float Speed);
-    static void MoveSearchLightToPointAndStop(int32 ScriptSearchLightIndex, float X1, float Y1, float Z1, float Speed);
     static void ProcessAllSearchLights();
     static void RenderAllSearchLights();
     static UInt16 GetNumberOfSearchLights()

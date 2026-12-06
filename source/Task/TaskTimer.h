@@ -102,10 +102,6 @@ public:
             m_iCount = 0;
         return bReturnValue;
     }
-    int GetPeriod()
-    {
-        return m_iPeriod;
-    }
     void SetCount(int c)
     {
         m_iCount = c;

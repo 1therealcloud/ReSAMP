@@ -730,45 +730,6 @@ void CGlass::CarWindscreenShatters(CVehicle* pVehicle, bool bExplosion)
                            Coors[nMinDotProdIndex] + vecUp * (fMaxUpDotProd * 0.5f) + vecSide * (fMaxSideDotProd * 0.5f), 0.1f, false, false, 2, true);
 }
 
-bool CGlass::HasGlassBeenShatteredAtCoors(float CoorsX, float CoorsY, float CoorsZ)
-{
-    CEntity* pNearestGlassEnt = NULL;
-    float ClosestDist = GLASS_SHATTERED_SEARCH_DIST;
-    float MinX, MinY, MaxX, MaxY;
-    Int32 nLeft, nTop, nRight, nBottom, LoopX, LoopY;
-
-    MinX = CoorsX - GLASS_SHATTERED_SEARCH_RANGE;
-    MaxX = CoorsX + GLASS_SHATTERED_SEARCH_RANGE;
-    MinY = CoorsY - GLASS_SHATTERED_SEARCH_RANGE;
-    MaxY = CoorsY + GLASS_SHATTERED_SEARCH_RANGE;
-
-    nLeft = MAX((Int32)SECTOR_FROM_COORD(MinX), 0);
-    nBottom = MAX((Int32)SECTOR_FROM_COORD(MinY), 0);
-    nRight = MIN((Int32)SECTOR_FROM_COORD(MaxX), NUM_SECTORS_X - 1);
-    nTop = MIN((Int32)SECTOR_FROM_COORD(MaxY), NUM_SECTORS_Y - 1);
-
-    CWorld::AdvanceCurrentScanCode();
-
-    for (LoopY = nBottom; LoopY <= nTop; LoopY++)
-    {
-        for (LoopX = nLeft; LoopX <= nRight; LoopX++)
-        {
-            CSector& sector = CWorld::GetSector(LoopX, LoopY);
-            CRepeatSector& rsector = CWorld::GetRepeatSector(LoopX, LoopY);
-
-            FindWindowSectorList(rsector.GetOverlapObjectPtrList(), &ClosestDist, &pNearestGlassEnt, CoorsX, CoorsY, CoorsZ);
-            FindWindowSectorList(sector.GetOverlapDummyPtrList(), &ClosestDist, &pNearestGlassEnt, CoorsX, CoorsY, CoorsZ);
-        }
-    }
-
-    if (pNearestGlassEnt && !pNearestGlassEnt->GetIsTypeDummy())
-    {
-        return ((CObject*)pNearestGlassEnt)->m_nObjectFlags.bGlassBrokenAltogether;
-    }
-
-    return false;
-}
-
 void CGlass::Render()
 {
     // the temporary buffers in three parts: the highlights from vertex 0 (index 0), the shattered panes from vertex

@@ -26,17 +26,6 @@ struct AnimBlendInterpolatorInfo
 
 RwInt32 ClumpOffset;
 
-const char* RpAnimBlendFrameGetName(RwFrame* pFrame)
-{
-    return GetFrameNodeName(pFrame);
-}
-
-RwFrame* RpAnimBlendFrameSetName(RwFrame* pFrame, char* pName)
-{
-    SetFrameNodeName(pFrame, pName);
-    return pFrame;
-}
-
 static void* AnimBlendClumpDestroy(void* object, RwInt32 offset, RwInt32 size)
 {
     CAnimBlendClumpData* pAnimBlendClump = RPANIMBLENDCLUMPDATAPTR(object);

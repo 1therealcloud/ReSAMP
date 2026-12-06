@@ -75,18 +75,6 @@ void CClock::NormaliseGameClock()
         ms_nGameClockMonths = 1;
 }
 
-uint32 CClock::GetGameClockMinutesUntil(uint8 nHours, uint8 nMinutes)
-{
-    uint32 nCurrentTimeInMinutes;
-    uint32 nTargetTimeInMinutes;
-
-    nCurrentTimeInMinutes = (ms_nGameClockHours * 60) + ms_nGameClockMinutes;
-    nTargetTimeInMinutes = (nHours * 60) + nMinutes;
-    if (nTargetTimeInMinutes < nCurrentTimeInMinutes)
-        nTargetTimeInMinutes += 24 * 60;
-    return nTargetTimeInMinutes - nCurrentTimeInMinutes;
-}
-
 bool CClock::GetIsTimeInRange(uint8 nStartHour, uint8 nEndHour)
 {
     if (nStartHour <= nEndHour)
@@ -131,55 +119,4 @@ void CClock::Update()
         }
     }
     ms_nGameClockSeconds = (CTimer::GetTimeInMilliseconds() - ms_nLastClockTick) * 60 / ms_nMillisecondsPerGameMinute;
-}
-
-void CClock::StoreClock()
-{
-    ms_Stored_nGameClockMonths = ms_nGameClockMonths;
-    ms_Stored_nGameClockDays = ms_nGameClockDays;
-    ms_Stored_nGameClockHours = ms_nGameClockHours;
-    ms_Stored_nGameClockMinutes = ms_nGameClockMinutes;
-    ms_Stored_nGameClockSeconds = ms_nGameClockSeconds;
-    bClockHasBeenStored = true;
-}
-
-void CClock::RestoreClock()
-{
-    ms_nGameClockMonths = ms_Stored_nGameClockMonths;
-    ms_nGameClockDays = ms_Stored_nGameClockDays;
-    ms_nGameClockHours = ms_Stored_nGameClockHours;
-    ms_nGameClockMinutes = ms_Stored_nGameClockMinutes;
-    ms_nGameClockSeconds = ms_Stored_nGameClockSeconds;
-}
-
-void CClock::OffsetClockByADay(Bool bForward)
-{
-    if (bForward)
-    {
-        ms_nGameClockDays++;
-        if (ms_nGameClockDays > daysInMonth[ms_nGameClockMonths - 1])
-        {
-            ms_nGameClockDays = 1;
-            ms_nGameClockMonths++;
-            if (ms_nGameClockMonths > 12)
-                ms_nGameClockMonths = 1;
-        }
-        CurrentDay++;
-        if (CurrentDay > 7)
-            CurrentDay = 1;
-    }
-    else
-    {
-        ms_nGameClockDays--;
-        if (ms_nGameClockDays == 0)
-        {
-            ms_nGameClockMonths--;
-            if (ms_nGameClockMonths == 0)
-                ms_nGameClockMonths = 12;
-            ms_nGameClockDays = daysInMonth[ms_nGameClockMonths - 1];
-        }
-        CurrentDay--;
-        if (CurrentDay == 0)
-            CurrentDay = 7;
-    }
 }

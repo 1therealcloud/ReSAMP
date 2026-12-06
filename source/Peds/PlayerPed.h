@@ -39,7 +39,6 @@ public:
     void SetInitialState();
     bool IsHidden() const;
     void MakeChangesForNewWeapon(int weaponSlot);
-    static bool PedCanBeTargettedVehicleWise(CPed* pPed);
     void Clear3rdPersonMouseTarget();
     bool CanIKReachThisTarget(CVector Target, CWeapon* pWeapon, bool bTestYaw);
     CPlayerInfo* GetPlayerInfoForThisPlayerPed();
@@ -58,8 +57,6 @@ public:
     void ResetCollectedBusFare();
     void DisbandPlayerGroup();
     void ProcessGroupBehaviour(CPad* pPad);
-    void MakePlayerGroupDisappear();
-    void MakePlayerGroupReappear();
     bool HandleSprintEnergy(bool bSprint, float fRate);
     float ControlButtonSprint(eSprintType nSprintType);
     float GetButtonSprintResults(eSprintType nSprintType);
@@ -72,20 +69,15 @@ public:
     void SetRealMoveAnim();
     void SetPlayerMoveBlendRatio(CVector* pvecTarget);
     void MakeGroupRespondToPlayerTakingDamage(const CEventDamage& eventDamage);
-    void ForceGroupToAlwaysFollow(bool bOn);
-    void ForceGroupToNeverFollow(bool bOn);
     void TellGroupToStartFollowingPlayer(bool bFollow, bool bPlaySound, bool bChangeFollowEvenWhenEmpty);
     void PlayerHasJustAttackedSomeone();
     void PlayerWantsToAttack();
     CPed* FindPedToAttack();
-    bool MovementDisabledBecauseOfTargeting();
-    bool DoesTargetHaveToBeBroken(CEntity* pTargetEnt, CWeapon* pWeapon);
     void ReApplyMoveAnims();
     void ProcessAnimGroups();
     void ProcessWeaponSwitch(CPad* pPad);
     bool DoesPlayerWantNewWeapon(eWeaponType newWeapon, bool bInCar);
     void ProcessPlayerWeapon(CPad* pPad);
-    void UpdateCameraWeaponModes(CPad* pPad);
     float GetWeaponRadiusOnScreen();
     void Compute3rdPersonMouseTarget(bool bUseCrosshair);
     void DrawTriangleForMouseRecruitPed() const;
@@ -97,10 +89,6 @@ public:
     void SetPlayerCanBeDamaged(Bool8 DmgeFlag)
     {
         m_pPlayerData->bCanBeDamaged = DmgeFlag;
-    }
-    void SetDisablePlayerSprint(bool8 bSprintFlag)
-    {
-        m_pPlayerData->m_bPlayerSprintDisabled = bSprintFlag;
     }
     // libGTASA's DWARF declares this (PlayerPed.h:127); no libGTASA unit defines it: a payment (#3499)
     void DebugMarkVisiblePeds();

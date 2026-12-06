@@ -22,19 +22,6 @@ void CAnimBlendHierarchy::Shutdown()
     m_bIsCompressed = false;
 }
 
-CAnimBlendSequence* CAnimBlendHierarchy::FindSequence(char* pName)
-{
-    uint32 key = CKeyGen::GetUppercaseKey(pName);
-
-    for (int32 j = 0; j < m_NumSequences; j++)
-    {
-        if (m_pSequences[j].GetNameHashKey() == key)
-            return &m_pSequences[j];
-    }
-
-    return NULL;
-}
-
 void CAnimBlendHierarchy::SetName(const char* pName)
 {
     m_hashKey = CKeyGen::GetUppercaseKey(pName);

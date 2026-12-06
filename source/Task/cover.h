@@ -95,10 +95,6 @@ public:
     static void RemoveCoverPointsForThisEntity(CEntity* pEntity);
     static void FindCoverPointsForThisBuilding(CBuilding* pBuilding);
     static Int32 CountVerticesShared(CColTriangle*, Int32, Int32, Int32*);
-    static CVector FindVectorFromFirstToMissingVertex(CColTriangle* pTriangle, Int32* pSharedVert, CVector* pVertices);
-    static float CalculateHorizontalSize(CColTriangle* pTriangle, CVector* pVertices);
-    static void Find2HighestPoints(CColTriangle* pTriangle, CVector* pVertices, Int32& Vertex1, Int32& Vertex2);
-    static bool DoLineCheckWithinObject(CColTriangle* pTriangles, Int32 NumTriangles, CVector* pVertices, CVector* pNormals, CVector Point1, CVector Point2);
     static bool ShouldThisBuildingHaveItsCoverPointsCreated(CBuilding* pBuilding);
     static CCoverPoint* FindAndReserveCoverPoint(CPed* pPed, CVector& TargetCoors, bool bForAttack);
     static bool FindCoordinatesCoverPoint(CCoverPoint* pCoverPoint, CPed* pPed, CVector& TargetCoors, CVector& ResultCoors);

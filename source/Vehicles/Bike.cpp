@@ -83,8 +83,6 @@ static const float QUADBIKE_FRONT_MULT = 0.65f;
 static const float QUADBIKE_BOTTOM_MULT = 0.75f;
 static const float QUADBIKE_TOP_MULT = 2.0f;
 
-float fFlySpeedMult = -0.6f;
-
 CVector vecTestResistance(0.9995f, 0.9f, 0.95f);
 
 static const float fDAxisX = 1.0f;
@@ -100,11 +98,6 @@ static const float fTestSkidMult1 = 0.7f;
 static const float fTestSkidMult2 = 0.9f;
 
 static const float BIKE_BALANCE_MOVESPEED_CAP = 0.1f;
-
-bool8 bTestDbg = true;
-float fSteerAng1 = 1.0f;
-float fSteerAng2 = 1.0f;
-float fSteerAng3 = 1.0f;
 
 static const float BIKE_STEER_SMOOTH_RATE = 0.2f;
 // these follow BIKE_STEER_SMOOTH_RATE, and nothing says what they were called named from its use in the mouse steering
@@ -154,14 +147,6 @@ CVector vecMtbHandleBarPos(0.25f, 0.29f, 0.525f);
 CVector vecChopperHandleBarPos(0.25f, 0.21f, 0.69f);
 CVector vecTweakHandleBarPos(0.0f, -0.04f, 0.04f);
 CVector vecTweakHandleBarPos2(-0.075f, -0.03f, 0.0f);
-
-RwObject* GetBikeAtomicObjectCB(RwObject* pObject, void* data)
-{
-    if (RpAtomicGetFlags((RpAtomic*)pObject) & rpATOMICRENDER)
-        *(RpAtomic**)data = (RpAtomic*)pObject;
-
-    return pObject;
-}
 
 CBike::CBike(int nModelIndex, UInt8 CreatedBy) : CVehicle(CreatedBy)
 {
@@ -675,26 +660,6 @@ bool CBike::DamageKnockOffRider(CVehicle* pVehicle, float fImpulse, uint16 nPiec
     }
 
     return false;
-}
-
-CPed* CBike::KnockOffRider(eWeaponType nHitType, uint8 nLocalDirn, CPed* pPed, bool bBeingJacked)
-{
-    return pPed;
-}
-
-void CBike::SetRemoveAnimFlags(CPed* pPed)
-{
-    CAnimBlendAssociation* pAnim;
-
-    if (pPed->GetIsTypePed())
-    {
-        pAnim = RpAnimBlendClumpGetFirstAssociation((RpClump*)pPed->m_pRwObject, ABA_FLAG_USER5);
-        while (pAnim)
-        {
-            pAnim->SetFlag(ABA_FLAG_ISBLENDAUTOREMOVE);
-            pAnim = RpAnimBlendGetNextAssociation(pAnim, ABA_FLAG_USER5);
-        }
-    }
 }
 
 void CBike::ReduceHornCounter()

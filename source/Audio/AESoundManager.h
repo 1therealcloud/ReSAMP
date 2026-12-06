@@ -129,10 +129,6 @@ public:
         return &m_Position;
     }
     void SetPosition(CVector position);
-    CVector* GetpPositionLastFrame()
-    {
-        return &m_PositionLastFrame;
-    }
     // returns in brackets (also GetRelativeFrequency, GetRelativePlaybackFrequency, GetListenerVolume): inlined, the
     // value reaches a call argument through the x87 (fld/fstp), as in GetRelativePlaybackFrequencyWithDoppler and Service
     float GetDistanceFromCamera()
@@ -167,10 +163,6 @@ public:
     {
         m_RelativeFrequency = rf;
     }
-    float GetFrequencyVariance()
-    {
-        return m_FrequencyVariance;
-    }
     void SetFrequencyVariance(float fv)
     {
         m_FrequencyVariance = fv;
@@ -194,10 +186,6 @@ public:
     Bool16 GetRolledOff();
     Bool16 GetSmoothDucking();
     Bool16 GetForcedFront();
-    UInt16 GetEnvironment()
-    {
-        return m_Environment;
-    }
     void SetEnvironment(UInt16 environment)
     {
         m_Environment = environment;
@@ -332,7 +320,6 @@ public:
     void CancelSoundsOfThisEventPlayingForThisEntityAndPhysical(Int16 nAudioEvent, CAEAudioEntity* pAudioEntity, CPhysical* pPhysical);
     void CancelSoundsInBankSlot(Int16 BankSlotID, Bool8 Forget);
     void CancelSoundsOwnedByAudioEntity(CAEAudioEntity* pAudioEntity, Bool8 Forget);
-    tSoundReference GetVirtualChannelForPhysicalChannel(tSoundReference PhysicalChannel);
 };
 
 extern CAESoundManager AESoundManager;

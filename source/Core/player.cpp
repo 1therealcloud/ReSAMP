@@ -395,16 +395,6 @@ float FindPlayerHeight()
     return CWorld::Players[CWorld::PlayerInFocus].pPed->GetPosition().z;
 }
 
-Bool8 CPlayerInfo::IsRestartingAfterDeath()
-{
-    return PlayerState == PLAYERSTATE_HASDIED;
-}
-
-Bool8 CPlayerInfo::IsRestartingAfterMissionFailed()
-{
-    return PlayerState == PLAYERSTATE_FAILEDMISSION;
-}
-
 void CPlayerInfo::KillPlayer()
 {
     if (PlayerState != PLAYERSTATE_PLAYING)
@@ -468,8 +458,6 @@ void CPlayerInfo::WorkOutEnergyFromHunger()
         lastGameClockHours = CClock::GetGameClockHours();
 }
 
-void CPlayerInfo::CancelPlayerEnteringCars(CVehicle* pSpecificCar) {}
-
 // PC turns replays off while the player is safe, and has no m_bFreeAiming reset
 void CPlayerInfo::MakePlayerSafe(bool bSafeState, float ExtinguishRange)
 {
@@ -518,21 +506,6 @@ void CPlayerInfo::MakePlayerSafe(bool bSafeState, float ExtinguishRange)
 
         CWorld::SetAllCarsCanBeDamaged(true);
     }
-}
-
-void CPlayerInfo::BlowUpRCBuggy(bool bCauseExplosion)
-{
-    if (!pRemoteVehicle || pRemoteVehicle->m_nFlags.bRemoveFromWorld)
-        return;
-
-    if (bCauseExplosion)
-        pRemoteVehicle->BlowUpCar(FindPlayerPed(), false);
-}
-
-void CPlayerInfo::SetPlayerSkin(const char* pSkinName)
-{
-    strncpy(m_skinName, pSkinName, PLAYER_SKIN_NAME_LEN);
-    LoadPlayerSkin();
 }
 
 void CPlayerInfo::LoadPlayerSkin()

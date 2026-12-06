@@ -827,22 +827,6 @@ void CRope::Update()
     }
 }
 
-int CRopes::CreateRopeForSwatPed(const CVector& Coors)
-{
-    static UInt32 RopeNum = 0;
-    int iRopeID = RopeNum + 100;
-
-    if (RegisterRope(iRopeID, ROPETYPE_OTHER, Coors, true, 0, false, NULL, 4000) >= 0)
-    {
-        RopeNum = (RopeNum + 1) % 256;
-    }
-    else
-    {
-        iRopeID = -1;
-    }
-    return iRopeID;
-}
-
 void CRopes::Update()
 {
     Int32 C;

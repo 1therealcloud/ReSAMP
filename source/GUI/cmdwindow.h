@@ -68,10 +68,6 @@ public:
     }
     // samp's CInput::IsActive: an ime composition is running in the box
     bool IsImeActive();
-    DWORD GetEnabledState()
-    {
-        return m_bEnabled;
-    }
 };
 
 // the reconstruction's class name

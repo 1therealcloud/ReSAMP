@@ -482,20 +482,6 @@ void CPopulation::RemoveAllRandomPeds()
     }
 }
 
-void CPopulation::ConvertAllObjectsToDummyObjects()
-{
-    CObject* pObj;
-    int32 i = CPools::GetObjectPool().GetSize();
-
-    while (i--)
-    {
-        pObj = CPools::GetObjectPool().GetSlot(i);
-        if (pObj && pObj->ObjectCreatedBy == RANDOM_OBJECT)
-        {
-            ConvertToDummyObject(pObj);
-        }
-    }
-}
 void CPopulation::ConvertToRealObject(CDummyObject* pDummyObject)
 {
     CObject* pObject;
@@ -787,123 +773,6 @@ bool CPopulation::PedMICanBeCreatedInInterior(Int32 MI)
     }
 }
 
-// The end is `if (!flag) return 7;` followed by code that returns -1 on both paths. cl 13's if-conversion stage 1
-// (C2 1072ed9b -> 1072f76f) is one forward pass, so it reaches the flag test while the -1 arm is still a diamond, not
-// one assignment, and the test keeps its `test al, al; jne` and both epilogues. The inner diamond is converted right
-// after into a select of two equal values, which leaves no code. libGTASA agrees: its select row (2522:3) sits on
-// `return 7;` at two indents only when code follows that return, with 11 rowless lines to the brace. Every plain
-// if/?:/switch end gets sete/lea or `dec al` (3 to 34 bytes off; docs/symptoms/2026-11-15-*-if-conversion-visits-*).
-Int32 CPopulation::ChooseCivilianOccupation(bool bMustBeMale, bool bMustBeFemale, Int32 MustHaveAnimGroup, Int32 AvoidThisOccupation, Int32 compatibleWithThisPedStat,
-                                            bool bOnlyOnFoots, bool bTestForUsedOccupations, bool bAtAttractor, char* pAttractorScriptName)
-{
-    Int32 MaxUsage;
-    Int32 Usage, i;
-    Int32 MI;
-
-    // libGTASA: MaxUsage's location list is =3 =5 =7, which r15c gives for the 3 raised by 2 (a plain `= 5` or
-    // Android's ternary give a register), and row 2453's columns (6, 39 for the &&, 42) fit `!= AREA_MAIN_MAP`
-    MaxUsage = 3;
-    if (CGame::currArea != AREA_MAIN_MAP)
-        MaxUsage += 2;
-
-    if (!bTestForUsedOccupations)
-        MaxUsage = 7;
-
-    for (Usage = 0; Usage < MaxUsage; Usage++)
-    {
-        for (i = 0; i < 8; i++)
-        {
-            MI = CStreaming::ms_pedsLoaded[i];
-
-            if (MI >= 0 && CStreaming::HasModelLoaded(MI) && CModelInfo::GetModelInfo(MI)->GetNumRefs() == Usage && MI != AvoidThisOccupation)
-            {
-                if ((CPopCycle::PedIsAcceptableInCurrentZone(MI) || CGame::currArea) &&
-                    (bOnlyOnFoots == false || ((CPedModelInfo*)CModelInfo::GetModelInfo(MI))->CanPedDriveCars(12)))
-                {
-                    if (bMustBeMale == false || IsMale(MI))
-                    {
-                        if (bMustBeFemale == false || IsFemale(MI))
-                        {
-                            if (MustHaveAnimGroup < 0 || MustHaveAnimGroup == ((CPedModelInfo*)CModelInfo::GetModelInfo(MI))->GetMotionAnimGroup())
-                            {
-                                if (!bAtAttractor || (PedMICanBeCreatedAtAttractor(MI) && PedMICanBeCreatedAtThisAttractor(MI, pAttractorScriptName)))
-                                {
-                                    if (!CGame::currArea || PedMICanBeCreatedInInterior(MI))
-                                    {
-                                        if (compatibleWithThisPedStat > -1)
-                                        {
-                                            if (!ArePedStatsCompatible(((CPedModelInfo*)CModelInfo::GetModelInfo(MI))->GetDefaultPedStats(), compatibleWithThisPedStat))
-                                                continue;
-                                        }
-                                        if (CWeather::Rain < 0.1f || !IsSunbather(MI))
-                                            return MI;
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        }
-    }
-
-    if (!bTestForUsedOccupations)
-        return MODEL_MALE01;
-    // A stand-in for text neither binary can recover (was FAKEMATCH #2679), accepted as class K by the
-    // maintainer (#3296, 2026-11-20).
-    // A stand-in condition; any side-effect-free compare that returns -1 both ways gives these bytes
-    if (bAtAttractor)
-        return -1;
-    return -1;
-}
-
-Int32 CPopulation::ChooseCivilianOccupationForVehicle(bool bMustBeMale, CVehicle* pVeh)
-{
-    Int32 Usage, i;
-    Int32 MI;
-
-    CVehicleModelInfo* pModelInfo = (CVehicleModelInfo*)CModelInfo::GetModelInfo(pVeh->GetModelIndex());
-    Int32 VehicleList = pModelInfo->GetVehicleList();
-
-    // PC has no test of VehicleList against -1 here
-    for (Int32 Pass = 0; Pass < 2; Pass++)
-    {
-        for (Usage = 0; Usage <= 4; Usage++)
-        {
-            for (i = 0; i < 8; i++)
-            {
-                MI = CStreaming::ms_pedsLoaded[i];
-                if (MI >= 0 && CStreaming::HasModelLoaded(MI) && (Usage == 4 || CModelInfo::GetModelInfo(MI)->GetNumRefs() == Usage))
-                {
-                    if (CPopCycle::PedIsAcceptableInCurrentZone(MI) && ((CPedModelInfo*)CModelInfo::GetModelInfo(MI))->CanPedDriveCars(VehicleList))
-                    {
-                        if (bMustBeMale && !IsMale(MI))
-                            continue;
-
-                        if (Pass == 1)
-                            return MI;
-
-                        bool bIdenticalPedInCar = false;
-                        if (pVeh->pDriver && pVeh->pDriver->GetModelIndex() == MI)
-                            bIdenticalPedInCar = true;
-
-                        for (Int32 P = 0; P < 3; P++)
-                        {
-                            if (pVeh->pPassengers[P] && pVeh->pPassengers[P]->GetModelIndex() == MI)
-                                bIdenticalPedInCar = true;
-                        }
-
-                        if (!bIdenticalPedInCar)
-                            return MI;
-                    }
-                }
-            }
-        }
-    }
-
-    return MODEL_MALE01;
-}
-
 bool CPopulation::IsMale(const Int32 iOccupation)
 {
     return ((CPedModelInfo*)CModelInfo::GetModelInfo(iOccupation))->GetDefaultPedType() == PEDTYPE_CIVMALE;
@@ -926,12 +795,6 @@ bool CPopulation::IsSkateable(const CVector& vPos)
     }
 
     return false;
-}
-
-// sa-mp's random peds are off (0x612710 xor eax,eax; ret): this creates none
-CPed* CPopulation::AddPed(ePedType PedType, UInt32 PedOcc, const CVector& vecPosition, bool bGiveDefaultTask)
-{
-    return NULL;
 }
 
 void CPopulation::UpdatePedCount(CPed* pPed, UInt8 AddOrSub)
@@ -1056,36 +919,6 @@ bool CPopulation::IsSunbather(const Int32 iModelID)
     return false;
 }
 
-Int32 CPopulation::FindSpecificDriverModelForCar_ToUse(Int32 CarMI)
-{
-    switch (CarMI)
-    {
-        case MODEL_BMX:
-            return MODEL_WMYBMX;
-        case MODEL_PIZZABOY:
-            return MODEL_WMYPIZZ;
-        case MODEL_TAXI:
-        case MODEL_CABBIE:
-            return CStreaming::GetDefaultCabDriverModel();
-        case MODEL_FREEWAY:
-            switch (CGeneral::GetRandomNumberInRange(0, 3))
-            {
-                case 0:
-                    return MODEL_BIKERA;
-                case 1:
-                    return MODEL_BIKERB;
-            }
-            break;
-        case MODEL_STRETCH:
-            return MODEL_WMYCH;
-        case MODEL_MRWHOOP:
-            return MODEL_WMOICE;
-        case MODEL_SECURICA:
-            return MODEL_WMYSGRD;
-    }
-    return -1;
-}
-
 void CPopulation::RemoveSpecificDriverModelsForCar(Int32 CarMI)
 {
     switch (CarMI)
@@ -1180,82 +1013,6 @@ Int32 CLoadedCarGroup::CountMembers()
     return Result;
 }
 
-Int32 CLoadedCarGroup::PickRandomCar(bool bNotTooMany, const bool bOnlyPickNormalCars)
-{
-    Int32 Num = CountMembers();
-    if (Num == 0)
-        return -1;
-
-    Int32 TotalFreq = 0;
-    Int32 C;
-    Int16 aNormalMembers[MAX_LOADED_CAR_GROUP_MEMBERS];
-    Int32 NumberOfNormalCars = 0;
-    int32 VehicleClass;
-
-    if (bOnlyPickNormalCars)
-    {
-        for (C = 0; C < MAX_LOADED_CAR_GROUP_MEMBERS; C++)
-        {
-            aNormalMembers[C] = -1;
-        }
-        NumberOfNormalCars = 0;
-        for (C = 0; C < Num; C++)
-        {
-            VehicleClass = ((CVehicleModelInfo*)CModelInfo::GetModelInfo(aMembers[C]))->GetVehicleList();
-            switch (VehicleClass)
-            {
-                case CARRATING_NORMAL:
-                case CARRATING_POORFAMILY:
-                case CARRATING_RICHFAMILY:
-                case CARRATING_MOTORBIKE:
-                    aNormalMembers[NumberOfNormalCars] = aMembers[C];
-                    TotalFreq += ((CVehicleModelInfo*)CModelInfo::GetModelInfo(aMembers[C]))->GetVehicleFreq();
-                    NumberOfNormalCars++;
-                    break;
-            }
-        }
-    }
-    else
-    {
-        for (C = 0; C < Num; C++)
-        {
-            TotalFreq += ((CVehicleModelInfo*)CModelInfo::GetModelInfo(aMembers[C]))->GetVehicleFreq();
-        }
-    }
-
-    if (TotalFreq == 0)
-        return -1;
-
-    for (C = 0; C < 10; C++)
-    {
-        Int32 Member = 0, MI;
-        Int32 FreqRandom = CGeneral::GetRandomNumberInRange(0, TotalFreq);
-
-        if (bOnlyPickNormalCars)
-            MI = aNormalMembers[Member];
-        else
-            MI = aMembers[Member];
-
-        while (FreqRandom > ((CVehicleModelInfo*)CModelInfo::GetModelInfo(MI))->GetVehicleFreq())
-        {
-            FreqRandom -= ((CVehicleModelInfo*)CModelInfo::GetModelInfo(MI))->GetVehicleFreq();
-            Member++;
-            if (bOnlyPickNormalCars)
-                MI = aNormalMembers[Member];
-            else
-                MI = aMembers[Member];
-        }
-
-        if (!CStreaming::WeAreTryingToPhaseVehicleOut(MI))
-        {
-            if (!bNotTooMany || CModelInfo::GetModelInfo(MI)->GetNumRefs() < 3)
-                return MI;
-        }
-    }
-
-    return -1;
-}
-
 void CLoadedCarGroup::SortBasedOnUsage()
 {
     Int32 Num = CountMembers();
@@ -1275,28 +1032,4 @@ void CLoadedCarGroup::SortBasedOnUsage()
             }
         }
     }
-}
-
-Int32 CLoadedCarGroup::PickLeastUsedModel(Int32 MaxUsage)
-{
-    Int32 Num = CountMembers();
-
-    Int32 MI = -1;
-    Int32 BestRefs = 999;
-    Int32 BestUsage = 999;
-
-    for (Int32 C = 0; C < Num; C++)
-    {
-        if (CModelInfo::GetModelInfo(aMembers[C])->GetNumRefs() < BestRefs ||
-            (CModelInfo::GetModelInfo(aMembers[C])->GetNumRefs() == BestRefs && ((CVehicleModelInfo*)CModelInfo::GetModelInfo(aMembers[C]))->GetNumTimesUsed() < BestUsage))
-        {
-            MI = aMembers[C];
-            BestRefs = CModelInfo::GetModelInfo(MI)->GetNumRefs();
-            BestUsage = ((CVehicleModelInfo*)CModelInfo::GetModelInfo(MI))->GetNumTimesUsed();
-        }
-    }
-
-    if (BestUsage <= MaxUsage)
-        return MI;
-    return -1;
 }

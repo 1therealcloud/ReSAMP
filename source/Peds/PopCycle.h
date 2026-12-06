@@ -108,6 +108,5 @@ public:
     static Int32 GetCurrentPercCops();
     static Int32 GetCurrentPercOther_Peds();
     static Int32 GetCurrentPercOther_Cars();
-    static Int32 PickARandomGroupOfOtherPeds();
     static bool PedIsAcceptableInCurrentZone(Int32 MI);
 };

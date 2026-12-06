@@ -20,7 +20,6 @@ public:
     static int32 LoadFile(const char* pFilename, uint8* pBuffer, int32 bufferSize, const char* pReadString);
     static s_native OpenFile(const char* pFilename, const char* pReadString);
     static s_native OpenFileForWriting(const char* pFilename);
-    static s_native OpenFileForAppending(const char* pFilename);
     // Android's ReadBytes, which the label here calls Read
     static int32 Read(s_native id, char* pData, int32 size);
     static int32 Write(s_native id, char* pData, int32 size);
@@ -28,15 +27,6 @@ public:
     static bool ReadLine(s_native id, char* pLine, int32 maxLen);
     static int32 CloseFile(s_native id);
     static int32 GetTotalSize(s_native id);
-    static int32 Tell(s_native id);
-    static void InitCdSystem();
-    static void InitCd();
-    static int GetErrorReadWrite(s_native FileHandle);
-    static int32 GetCdError();
-    static const char* GetCdErrorString(int32 err);
-    static bool GetCdFile(const char* pFilename, uint32& posn, uint32& size);
-    static int32 ReadCd(uint32 sector, char* pData, uint32 size);
-    static bool SyncCd();
 
     static int32 IsDVDDualLayer()
     {

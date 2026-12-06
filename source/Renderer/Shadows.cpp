@@ -694,8 +694,6 @@ void CShadows::StoreRealTimeShadow(CPhysical* pPhysical, float ShadowDisplacemen
     }
 }
 
-void CShadows::StoreShadowForTree(CEntity* pTree) {}
-
 // PC starts with AreStencilShadowsEnabled, which Android doesn't have, and the displacements' bracket closes after the half length
 // (-(Length * 0.5f) * sun) where Android's goes round the whole product: with a bracket round the product cl has a
 // bracket pseudo-instruction between each fmul and its fchs, which holds the x87 chain back in the scheduler and lets
@@ -1925,18 +1923,6 @@ void CShadows::UpdatePermanentShadows()
     }
 }
 
-void CShadows::RemoveOilInArea(float MinX, float MaxX, float MinY, float MaxY)
-{
-    for (int32 C = 0; C < MAX_PERMANENT_SHADOWS; C++)
-    {
-        if ((aPermanentShadows[C].Type == SHAD_TYPE_SCRIPT_OIL || aPermanentShadows[C].Type == SHAD_TYPE_OIL) && aPermanentShadows[C].Coors.x > MinX &&
-            aPermanentShadows[C].Coors.x < MaxX && aPermanentShadows[C].Coors.y > MinY && aPermanentShadows[C].Coors.y < MaxY)
-        {
-            aPermanentShadows[C].Type = SHAD_TYPE_NONE;
-        }
-    }
-}
-
 void CShadows::GunShotSetsOilOnFire(const CVector* pShotStart, const CVector* pShotEnd)
 {
     float SmallestDist = 1.0f;
@@ -1985,8 +1971,6 @@ void CStaticShadow::Free()
     pFirstBunch = NULL;
     ID = 0;
 }
-
-void CShadows::PrintDebugPoly(CVector* pVect1, CVector* pVect2, CVector* pVect3) {}
 
 void CShadows::CalcPedShadowValues(CVector UnitVecToLight, float* pShadowFrontX, float* pShadowFrontY, float* pShadowSideX, float* pShadowSideY, float* pShadowDisplacementX,
                                    float* pShadowDisplacementY)

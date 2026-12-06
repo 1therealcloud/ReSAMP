@@ -47,14 +47,6 @@ public:
     {
         m_bIsActive = bActive;
     }
-    bool IsWasted()
-    {
-        return m_bIsWasted;
-    }
-    void SetWasted(bool bWasted)
-    {
-        m_bIsWasted = bWasted;
-    }
 
     // sync senders
     void SendOnFootFullSyncData();
@@ -134,14 +126,6 @@ public:
     bool ProcessUnoccupiedSync(WORD wVehicleID, CVehicle* pVehicle);
     DWORD m_dwAnimation = 0;
     bool m_bAnimationSent = false;
-    WORD GetAimedPlayer()
-    {
-        return m_wAimedPlayer;
-    }
-    WORD GetAimedActor()
-    {
-        return m_wAimedActor;
-    }
     void ProcessSurfing();
     void ApplySurfingPhysics();
     CEntity* GetSurfingEntity()
@@ -155,9 +139,6 @@ public:
     {
         return !m_bFirstSpawn;
     }
-
-    // engine notifications (see nethooks.h)
-    void OnEnterVehicle(CVehicle* pVehicle, bool bPassenger);
     bool OnExitVehicle(CVehicle* pVehicle);
     bool OnPedDamage(CPed* pVictim, CEntity* pAttacker, int iWeapon, float fDamage, int iBodyPart);
     void SendBullet(CEntity* pEntity, const CVector& vecOrigin, const CVector& vecTarget, CVector vecOffset);

@@ -258,10 +258,6 @@ public:
     {
         return m_nFlags.bHasHitWall;
     }
-    void SetIsBackfaceCulled(bool bBackfaceCulled)
-    {
-        m_nFlags.bBackfaceCulled = bBackfaceCulled;
-    }
     bool GetIsBackfaceCulled() const;
     void SetIsUnimportantStream(bool bUnimportantStream)
     {
@@ -333,7 +329,6 @@ public:
     bool GetIsTouching(CEntity* pEntity) const;
     bool GetIsTouching(const CVector& centre, float radius) const;
     bool GetIsOnScreen();
-    bool GetIsBoundingBoxOnScreen();
     bool IsEntityOccluded();
     CEntity* GetLod()
     {
@@ -382,11 +377,9 @@ public:
     void ResolveReferences();
     void PruneReferences();
     void ModifyMatrixForTreeInWind();
-    void ModifyMatrixForBannerInWind();
     void ModifyMatrixForCrane();
     void PreRenderForGlassWindow();
     virtual void FlagToDestroyWhenNextProcessed() {}
-    void SetRwObjectAlpha(int32 nAlpha);
     void CreateEffects();
     void DestroyEffects();
     void RenderEffects();
@@ -438,9 +431,6 @@ public:
     {
         return numLodChildrenRendered != LOD_CHILD_CANNOT_RENDER;
     }
-    CVector FindTriggerPointCoors(Int32 ArgIndex);
-    void CalculateBBProjection(CVector* pPoint1, CVector* pPoint2, CVector* pPoint3, CVector* pPoint4);
-    C2dEffect* GetRandom2dEffect(int32 effectType, bool8 mustBeFree);
 };
 
 inline float CEntity::GetBoundRadius() const

@@ -53,6 +53,5 @@ public:
         return m_aCriminalsImAfter[i];
     }
     int32 AddCriminalToKill(CPed* pCriminal);
-    void RemoveCriminalToKill(CPed* pCriminal, int32 i);
     void ClearCriminalsToKill();
 };

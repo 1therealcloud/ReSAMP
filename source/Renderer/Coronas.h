@@ -171,7 +171,6 @@ public:
     static void Update();
     static void Render();
     static void RenderReflections();
-    static void RenderOutGeometryBufferForReflections();
     static void RenderSunReflection();
     static void Init();
     static void Shutdown();
@@ -182,7 +181,6 @@ public:
                                RwTexture* pCoronaTex, UInt8 FlareType, UInt8 ReflType, UInt8 LOSCheck, UInt8 UsesTrails, float fNormalAngle, bool bNeonFade,
                                float ArgPullTowardsCam, bool bFullBrightAtStart, float FadeSpeed, bool bOnlyFromBelow, bool bWhiteCore);
     static void UpdateCoronaCoors(u_native ID, const CVector& Coors, float Range, float fNormalAngle);
-    static void DoSunAndMoon();
     // libGTASA's DWARF declares this (Coronas.h:142); no libGTASA unit defines it
     static Int32 NumFreeCoronas();
 };

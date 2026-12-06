@@ -109,9 +109,6 @@ public:
 // Idle: the least time (ms) between two frames
 #define MIN_FRAME_TIME 2 // sa-mp: 14 -> 2 (0x53e94c)
 
-// nothing reads it
-uint8 MainUnusedBss[16];
-RwBool SkipAllMPEGs;
 extern "C" bool8 g_bUsingAnimViewer;
 bool8 g_bUsingAnimViewer;
 float gHorZ;
@@ -120,41 +117,6 @@ CRGBA gColourBottom;
 uint16 version_number;
 char version_name[64];
 bool DoRWStuffStartOfFrame_Horizon(Int16 TopRed, Int16 TopGreen, Int16 TopBlue, Int16 BottomRed, Int16 BottomGreen, Int16 BottomBlue, Int16 alpha);
-
-void IdleThread(void* pData)
-{
-    while (true)
-        ;
-}
-
-void CreateIdleThread() {}
-
-RwBool RwGrabScreen(RwCamera* camera, RwChar* filename)
-{
-    char temp[255];
-    RwImage* pImage = RsGrabScreen(camera);
-    RwBool rt = TRUE;
-
-    if (pImage)
-    {
-        strcpy(temp, filename);
-
-        if (!RtBMPImageWrite(pImage, temp))
-            rt = FALSE;
-
-        RwImageDestroy(pImage);
-
-        return rt;
-    }
-    return FALSE;
-}
-
-bool TakeJPegPhoto(RwCamera* pCamera)
-{
-    if (CWeapon::ms_bTakePhoto)
-        return true;
-    return false;
-}
 
 bool DoRWStuffStartOfFrame(Int16 TopRed, Int16 TopGreen, Int16 TopBlue, Int16 BottomRed, Int16 BottomGreen, Int16 BottomBlue, Int16 alpha)
 {
@@ -216,8 +178,6 @@ bool DoRWStuffStartOfFrame_Horizon(Int16 TopRed, Int16 TopGreen, Int16 TopBlue, 
 
     return true;
 }
-
-void PrintMetrics() {}
 
 void DoRWStuffEndOfFrame()
 {
@@ -300,199 +260,12 @@ void Terminate3D(void* param)
     RsRwTerminate();
 }
 
-RwCamera* NewTileRendererCB(RwCamera* camera, RwInt32 x, RwInt32 y, void* data)
-{
-    RwCamera* SaveCamera = Scene.camera;
-    Scene.camera = camera;
-    CDraw::CalculateAspectRatio();
-
-    RpWorld* CamTileWorld = RpWorldAddCamera(Scene.world, Scene.camera);
-
-    UInt8 alpha;
-    CVisibilityPlugins::SetRenderWareCamera(Scene.camera);
-
-    RwCameraClear(Scene.camera, (RwRGBA*)&gColourTop, rwCAMERACLEARZ | rwCAMERACLEARSTENCIL);
-
-    RsCameraBeginUpdate(Scene.camera);
-
-    gHorZ = CSprite::CalcHorizonCoors();
-
-    if (gHorZ < 0.0f)
-    {
-        gColourTop.red = CTimeCycle::GetFogRed();
-        gColourTop.green = CTimeCycle::GetFogGreen();
-        gColourTop.blue = CTimeCycle::GetFogBlue();
-        gColourTop.alpha = 255;
-        gColourBottom.red = CTimeCycle::GetFogRed();
-        gColourBottom.green = CTimeCycle::GetFogGreen();
-        gColourBottom.blue = CTimeCycle::GetFogBlue();
-        gColourBottom.alpha = 255;
-
-        CSprite2d::DrawRect(CRect(0.0f, 0.0f, RsGlobal.screenWidth, RsGlobal.screenHeight), gColourBottom, gColourBottom, gColourTop, gColourTop);
-    }
-    else if (gHorZ > RsGlobal.screenHeight)
-    {
-        gColourTop.red = CTimeCycle::GetSkyTopRed();
-        gColourTop.green = CTimeCycle::GetSkyTopGreen();
-        gColourTop.blue = CTimeCycle::GetSkyTopBlue();
-        gColourTop.alpha = 255;
-        gColourBottom.red = CTimeCycle::GetSkyBottomRed();
-        gColourBottom.green = CTimeCycle::GetSkyBottomGreen();
-        gColourBottom.blue = CTimeCycle::GetSkyBottomBlue();
-        gColourBottom.alpha = 255;
-
-        CSprite2d::DrawRect(CRect(0.0f, 0.0f, RsGlobal.screenWidth, gHorZ), gColourBottom, gColourBottom, gColourTop, gColourTop);
-    }
-    else
-    {
-        if (y == 1)
-        {
-            gColourTop.red = CTimeCycle::GetSkyTopRed();
-            gColourTop.green = CTimeCycle::GetSkyTopGreen();
-            gColourTop.blue = CTimeCycle::GetSkyTopBlue();
-            gColourTop.alpha = 255;
-            gColourBottom.red = CTimeCycle::GetSkyBottomRed();
-            gColourBottom.green = CTimeCycle::GetSkyBottomGreen();
-            gColourBottom.blue = CTimeCycle::GetSkyBottomBlue();
-            gColourBottom.alpha = 255;
-
-            CSprite2d::DrawRect(CRect(0.0f, -RsGlobal.screenHeight, RsGlobal.screenWidth, gHorZ + 4.0f < RsGlobal.screenWidth ? gHorZ + 4.0f : RsGlobal.screenWidth), gColourBottom,
-                                gColourBottom, gColourTop, gColourTop);
-        }
-        else
-        {
-            gColourTop.red = CTimeCycle::GetSkyTopRed();
-            gColourTop.green = CTimeCycle::GetSkyTopGreen();
-            gColourTop.blue = CTimeCycle::GetSkyTopBlue();
-            gColourTop.alpha = 255;
-            gColourBottom.red = CTimeCycle::GetSkyBottomRed();
-            gColourBottom.green = CTimeCycle::GetSkyBottomGreen();
-            gColourBottom.blue = CTimeCycle::GetSkyBottomBlue();
-            gColourBottom.alpha = 255;
-
-            CSprite2d::DrawRect(CRect(0.0f, 0.0f, RsGlobal.screenWidth, gHorZ + 4.0f < RsGlobal.screenWidth ? gHorZ + 4.0f : RsGlobal.screenWidth), gColourBottom, gColourBottom,
-                                gColourTop, gColourTop);
-        }
-
-        gColourTop.red = CTimeCycle::GetFogRed();
-        gColourTop.green = CTimeCycle::GetFogGreen();
-        gColourTop.blue = CTimeCycle::GetFogBlue();
-        gColourBottom.red = CTimeCycle::GetFogRed();
-        gColourBottom.green = CTimeCycle::GetFogGreen();
-        gColourBottom.blue = CTimeCycle::GetFogBlue();
-    }
-
-    DefinedState();
-
-    RwCameraSetFarClipPlane(Scene.camera, CTimeCycle::GetFarClip());
-    Scene.camera->fogPlane = CTimeCycle::GetFogStart();
-
-    CMovingThings::Render_BeforeClouds();
-
-    CClouds::Render();
-
-    CRenderer::RenderRoads();
-
-    CCoronas::RenderReflections();
-
-    DefinedState();
-
-    RwCameraSetFarClipPlane(Scene.camera, CTimeCycle::GetFarClip());
-    Scene.camera->fogPlane = CTimeCycle::GetFogStart();
-
-    RwRenderStateSet(rwRENDERSTATEFOGENABLE, (void*)TRUE);
-    RwRenderStateSet(rwRENDERSTATEFOGTYPE, (void*)rwFOGTYPELINEAR);
-    RwRenderStateSet(rwRENDERSTATEFOGCOLOR, (void*)RWRGBALONG(CTimeCycle::GetFogRed(), CTimeCycle::GetFogGreen(), CTimeCycle::GetFogBlue(), 255));
-
-    CRenderer::RenderEverythingBarRoads();
-
-    DefinedState();
-
-    CWaterLevel::RenderWater();
-
-    // unused statics
-    static float gDegreeShadowZBufferFix = 2.0f;
-    static float smallestZUnit = 1.0f / 16777216.0f;
-    {
-        float shadowZ = smallestZUnit * gDegreeShadowZBufferFix;
-        float clipNearOld = RwCameraGetNearClipPlane(Scene.camera);
-        float clipFarOld = RwCameraGetFarClipPlane(Scene.camera);
-        float z = TheCamera.Cams[TheCamera.ActiveCam].Front.z;
-        z = z > 0.0f ? 0.0f : -z;
-        float n = (shadowZ + (shadowZ * 0.25f - shadowZ) * z) * (clipFarOld - clipNearOld);
-
-        RwCameraSetNearClipPlane(Scene.camera, clipNearOld + n);
-        RwCameraSetFarClipPlane(Scene.camera, clipFarOld + n);
-
-        CShadows::UpdateStaticShadows();
-        if (!CMirrors::bRenderingReflection)
-            CShadows::RenderStaticShadows();
-        if (!CMirrors::bRenderingReflection)
-            CShadows::RenderStoredShadows();
-
-        RwCameraSetNearClipPlane(Scene.camera, clipNearOld);
-        RwCameraSetFarClipPlane(Scene.camera, clipFarOld);
-    }
-
-    CBirds::Render();
-    CGlass::Render();
-    CWaterCannons::Render();
-    CSpecialFX::Render();
-    CRopes::Render();
-
-    if (CHeli::GetNumberOfHeliSearchLights() || CScriptState::GetNumberOfSearchLights())
-    {
-        CHeli::Pre_SearchLightCone();
-        CHeli::RenderAllHeliSearchLights();
-        CScriptState::RenderAllSearchLights();
-        CHeli::Post_SearchLightCone();
-    }
-
-    CSkidmarks::Render();
-
-    CWeaponEffects::Render();
-    CPointLights::RenderFogEffect();
-    CMovingThings::Render();
-
-    g_fx.Render(TheCamera.m_pRwCamera, false);
-
-    RwCameraEndUpdate(Scene.camera);
-
-    RpWorldRemoveCamera(Scene.world, Scene.camera);
-
-    Scene.camera = SaveCamera;
-
-    return camera;
-}
-
-char* GetLevelSplashScreen(int32 level)
-{
-    static char* splashScreens[4] = {NULL, "splash1", "splash2", "splash3"};
-
-    return splashScreens[level];
-}
-
 void LoadingScreen(const char* pMsg, const char* pMsg2, const char* pSplashName)
 {
     if (pMsg)
         CLoadingScreen::SetLoadingBarMsg(pMsg, pMsg2);
 
     CLoadingScreen::NewChunkLoaded();
-}
-
-void PrintRwUsageInfo() {}
-
-void MemoryCardVersionCheck() {}
-
-void TheGame()
-{
-    printf("Into TheGame!!!\n");
-
-    CTimer::Initialise();
-
-    CGame::Initialise("DATA\\GTA.DAT");
-
-    LoadingScreen("Starting Game", NULL, NULL);
 }
 
 void RenderScene()
@@ -579,8 +352,6 @@ void RenderScene()
 
     RenderStencilShadows();
 }
-
-void RenderDebugShit() {}
 
 void RenderEffects()
 {

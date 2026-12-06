@@ -21,11 +21,6 @@
 #include "WaterLevel.h"
 #include "handlingMgr.h"
 
-// unused tweak values
-float fTweakLimitMaxY = 1.2f;
-float fTweakLimitMinY = 0.87f;
-float fTweakLimitMinZ = 0.2f;
-
 float fVolMultiplier = 1.0f;
 
 float fBoatVolumeDistribution[3][3] = {
@@ -53,8 +48,6 @@ float fBoatVolumeDistributionSpeed[3][3] = {
     {0.95f, 1.0f, 0.95f},
     {0.6f, 0.7f, 0.6f},
 };
-
-float BOAT_BUOYANCY_DAMPING = 3.5f;
 
 cBuoyancy mod_Buoyancy;
 

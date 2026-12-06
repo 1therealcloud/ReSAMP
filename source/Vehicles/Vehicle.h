@@ -567,24 +567,8 @@ public:
     CPed* SetupPassenger(int32 seat_num, Int32 CarRating, bool bMustBeMale, bool bCriminal);
     int32 GetSpareHasslePosId();
     void SetHasslePosId(int32 posId, bool used);
-    void SetMatrixForOrientation(float Orientation)
-    {
-        CMatrix& mat = *m_pMat;
-        mat.xx = CMaths::Sin(Orientation);
-        mat.yx = -CMaths::Cos(Orientation);
-        mat.zx = 0.0f;
-        mat.xy = CMaths::Cos(Orientation);
-        mat.yy = CMaths::Sin(Orientation);
-        mat.zy = 0.0f;
-        mat.xz = 0.0f;
-        mat.yz = 0.0f;
-        mat.zz = 1.0f;
-    }
     void DoBoatSplashes(float fForceMag);
     void PreRenderDriverAndPassengers();
-    void InitWinch(Int32 ArgWinchType);
-    void ReleasePickedUpEntityWithWinch();
-    CPhysical* QueryPickedUpEntityWithWinch();
     CEntity* GetPlaneWeaponFiringStatus(bool& bFireGun, eOrdnanceType& iFireOrdnance);
     void SelectPlaneWeapon(bool bFireGun, eOrdnanceType iFireOrdnance);
     void DoPlaneGunFireFX(class CWeapon* weapon, CVector& gunOffset, CVector& wsFirePos, int fxIndex);
@@ -604,10 +588,8 @@ public:
     bool IsDriver(const CPed* pPed) const;
     bool IsDriver(int iModelIndex) const;
     float GetPlaneGunsAutoAimAngle();
-    void SetFiringRateMultiplier(float val);
     float GetFiringRateMultiplier();
     void UpdatePassengerList();
-    void DoSunGlare();
     CPed* PickRandomPassenger();
     void ReactToVehicleDamage(CPed* pInflictor);
     float ProcessWheelRotation(tWheelState WheelState, const CVector& vecForward, const CVector& WheelSpeed, float fRadius);
@@ -637,10 +619,6 @@ public:
     void AddReplacementUpgrade(int32 modelId, int32 component);
     void RemoveReplacementUpgrade(int32 component);
     int32 GetReplacementUpgrade(int32 component);
-    int16* GetVehicleUpgradeArray()
-    {
-        return m_upgrades;
-    }
     void RemoveAllUpgrades();
     void SetWindowOpenFlag(uint8 nDoor);
     void ClearWindowOpenFlag(uint8 nDoor);
@@ -690,10 +668,6 @@ public:
     {
         return (uint32)nBodyDirtLevel & 0xF;
     }
-    float GetBodyDirtLevel()
-    {
-        return nBodyDirtLevel;
-    }
     void SetBodyDirtLevel(float dirtLevel)
     {
         nBodyDirtLevel = dirtLevel;
@@ -722,33 +696,22 @@ public:
     void ProcessCarAlarm();
     void DoFixedMachineGuns();
     void FireFixedMachineGuns();
-    bool IsVehicleNormal() const;
-    void RemoveWinch();
-    float GetRopeHeightForHeli();
-    void SetRopeHeightForHeli(float RopeHeight);
     int GetPlaneNumGuns();
     static void SetComponentAtomicAlpha(RpAtomic* pAtomic, int32 nAlpha);
     // declared but never defined
     static void HeliDustGenerate(CEntity*, float, float, int32);
     void ChangeLawEnforcerState(Bool8 NewState);
     Bool8 IsLawEnforcementVehicle() const;
-    bool ShufflePassengersToMakeSpace();
     void SetCanBeDamaged(bool DamageFlag)
     {
         m_nVehicleFlags.bCanBeDamaged = DamageFlag;
     }
-    CVehicle* GetVehicleTowedByThisOne()
-    {
-        return m_pVehicleBeingTowed;
-    }
     void ExtinguishCarFire();
     static bool s_bPlaneGunsEjectShellCasings;
     bool8 DoTailLightEffect(int32 lightId, CMatrix& matVehicle, bool8 isRight, bool8 forcedOff, uint32 nLightFlags, bool8 lightsOn);
-    void DoReverseLightEffect(int32 lightId, CMatrix& matVehicle, bool8 isRight, bool8 forcedOff, uint32 nLightFlags, bool8 lightsOn);
     bool8 DoHeadLightEffect(int32 lightId, CMatrix& matVehicle, bool8 isRight, bool8 forcedOff);
     void ApplyBoatWaterResistance(struct tBoatHandlingData* pBoatHandling, float fVolumeUnderWater);
     bool32 AddWheelDirtAndWater(CColPoint& WheelColPoint, bool32 bProduceWheelDrops, bool8 bWheelsSpinning, bool8 bWheelInWater);
-    void PickUpEntityWithWinch(CEntity* pToBePickedUp);
     bool BladeColSectorList(class CPtrList& list, CColModel& TestColModel, CMatrix& mat, int16 nAxis, float fImpactMult);
 
     // sa-mp's CVehicle wrappers (VehicleScript.cpp)

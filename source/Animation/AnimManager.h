@@ -102,7 +102,6 @@ public:
     static int32 RegisterAnimBlock(const char* pName);
     static void LoadAnimFile(const char* pShortName);
     static void LoadAnimFile(RwStream* pStream, bool bLoadCompressed, const char (*pLoadUncompressed)[ANIM_UNCOMPRESSED_NAME_LENGTH]);
-    static void RemoveLastAnimFile();
     static void RemoveAnimBlock(int32 index);
     static CAnimManager::AnimAssocDefinition* AddAnimAssocDefinition(const char* pName, const char* pFile, uint32 modelId, uint32 numAnims,
                                                                      CAnimManager::AnimDescriptor* pAnimDescs);

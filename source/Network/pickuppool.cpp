@@ -58,30 +58,6 @@ void CPickupPool::Destroy(int iPickup)
     m_iPickupCount--;
 }
 
-void CPickupPool::NewWeaponPickup(int iModel, float fX, float fY, float fZ, int iAmmo, WORD wFromPlayer)
-{
-    // dropped weapons use free slots from the top down, server ids grow from 0
-    for (int i = MAX_PICKUPS - 1; i >= 0; i--)
-    {
-        if (m_dwHnd[i])
-            continue;
-        if (!LoadModel(iModel))
-            return;
-        // COMMAND_CREATE_PICKUP_WITH_AMMO
-        m_dwHnd[i] = CPickups::GenerateNewOne(CVector(fX, fY, fZ), iModel, PICKUP_WEAPON_TYPE, iAmmo, 0, false, NULL);
-        m_Pickups[i].iModel = iModel;
-        m_Pickups[i].iType = PICKUP_WEAPON_TYPE;
-        m_Pickups[i].fX = fX;
-        m_Pickups[i].fY = fY;
-        m_Pickups[i].fZ = fZ;
-        m_iTimer[i] = 0;
-        m_droppedWeapon[i].bDroppedWeapon = true;
-        m_droppedWeapon[i].fromPlayer = wFromPlayer;
-        m_iPickupCount++;
-        return;
-    }
-}
-
 void CPickupPool::DestroyDropped(WORD wFromPlayer)
 {
     for (int i = 0; i < MAX_PICKUPS; i++)

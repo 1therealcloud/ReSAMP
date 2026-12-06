@@ -317,18 +317,3 @@ void CWorldScan::ScanWorld(RwV2d* Points, Int32 NumPoints, void (*HitFunc)(Int32
 
     NumExtraBlocks = 0;
 }
-
-void CWorldScan::SetExtraRectangleToScan(float MinX, float MaxX, float MinY, float MaxY)
-{
-    Int32 X, Y;
-
-    for (X = CMaths::Floor(MinX); X < (Int32)CMaths::Ceil(MaxX); X++)
-    {
-        for (Y = CMaths::Floor(MinY); Y < (Int32)CMaths::Ceil(MaxY); Y++)
-        {
-            ExtraBlocksX[NumExtraBlocks] = X;
-            ExtraBlocksY[NumExtraBlocks] = Y;
-            NumExtraBlocks++;
-        }
-    }
-}

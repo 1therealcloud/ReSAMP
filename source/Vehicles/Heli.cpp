@@ -752,9 +752,6 @@ void CHeli::InitHelis()
     NumberOfSearchLights = 0;
 }
 
-// Android's (its Heli.cpp:815); nothing reads it, but a global's definition is kept (8d3390)
-float fRotRamp = 1.03f;
-
 // random police/news helis removed, only the per-frame search light reset is left
 void CHeli::UpdateHelis()
 {
@@ -774,11 +771,6 @@ void CHeli::AddHeliSearchLight(const CVector& vecSource, const CVector& vecDest,
 
     NumberOfSearchLights++;
 }
-
-// PC-only stub with no name or use in any source (was FAKEMATCH #2924; closed as unimprovable, maintainer 2026-11-19)
-// nullsub_428 is written as a free function with its placeholder name: nothing in the
-// exe refers to it, so its class, name and parameters are unknown, and only its address puts it here.
-void nullsub_428() {}
 
 void CHeli::RenderAllHeliSearchLights()
 {

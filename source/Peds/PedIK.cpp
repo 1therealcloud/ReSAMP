@@ -26,8 +26,6 @@ RwV3d CPedIK::XaxisIK = {1.0f, 0.0f, 0.0f};
 RwV3d CPedIK::YaxisIK = {0.0f, 1.0f, 0.0f};
 RwV3d CPedIK::ZaxisIK = {0.0f, 0.0f, 1.0f};
 
-float fTempTestTorsoRoll = 1.0f;
-
 CPedIK::CPedIK(CPed* pPed) : m_pPed(pPed)
 {
     m_flags = 0;
@@ -37,41 +35,6 @@ CPedIK::CPedIK(CPed* pPed) : m_pPed(pPed)
     m_fSlopePitchLimitMult = 0.0f;
     m_fSlopeRoll = 0.0f;
     m_fBodyRoll = 0.0f;
-}
-
-RwMatrix* CPedIK::GetWorldMatrix(RwFrame* pFrame, RwMatrix* pMatrix)
-{
-    *pMatrix = *RwFrameGetMatrix(pFrame);
-
-    for (pFrame = RwFrameGetParent(pFrame); pFrame; pFrame = RwFrameGetParent(pFrame))
-    {
-        RwMatrixTransform(pMatrix, RwFrameGetMatrix(pFrame), rwCOMBINEPOSTCONCAT);
-    }
-
-    return pMatrix;
-}
-
-void CPedIK::ExtractYawAndPitchWorld(RwMatrix* pMatrix, float& yaw, float& pitch)
-{
-    float dotp = DotProduct(CVector(pMatrix->up), CVector(0.0f, 1.0f, 0.0f));
-    if (dotp < -1.0f)
-        dotp = -1.0f;
-    else if (dotp > 1.0f)
-        dotp = 1.0f;
-
-    yaw = CMaths::ACos(dotp);
-    if (pMatrix->up.x > 0.0f)
-        yaw = -yaw;
-
-    dotp = DotProduct(CVector(pMatrix->right), CVector(0.0f, 0.0f, 1.0f));
-    if (dotp < -1.0f)
-        dotp = -1.0f;
-    else if (dotp > 1.0f)
-        dotp = 1.0f;
-
-    pitch = CMaths::ACos(dotp);
-    if (pMatrix->up.z > 0.0f)
-        pitch = -pitch;
 }
 
 MoveLimbResult CPedIK::MoveLimb(LimbOrientation& limb, float yaw, float pitch, LimbMovementInfo& limbInfo)

@@ -119,7 +119,6 @@ public:
     uint32 m_Lights;
     uint32 m_Panels;
     bool GetComponentGroup(tComponent Component, tComponentGroup* pComponentGroup, uint8* pComponentNumber);
-    bool ProgressEngineDamage(float fDamageMultiplier);
     bool ProgressDoorDamage(uint8 ComponentNumber, CAutomobile* pCar);
     bool ProgressPanelDamage(uint8 ComponentNumber);
     bool ProgressWheelDamage(uint8 ComponentNumber);

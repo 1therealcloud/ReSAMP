@@ -43,8 +43,6 @@ public:
     static void ClearCrossHair(Int32 Index);
     static void ClearCrossHairs();
     static void ClearCrossHairImmediately(Int32 Index);
-    static void ClearAllCrosshairs();
-    static void DrawCrossHair(uint32, float);
     static void Render();
 };
 

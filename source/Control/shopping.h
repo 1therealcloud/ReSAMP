@@ -98,7 +98,6 @@ public:
     static void LoadStats();
     static int32 GetPrice(uint32 key);
     static void Buy(uint32 key, int32 extraInfo);
-    static int32 GetExtraInfo(uint32 key, int32 index);
     static const char* GetNameTag(uint32 key);
     // inline: script10.cpp's copies are at shopping.h:95 and :96
     static int32 GetNumItemsInShop()
@@ -121,10 +120,8 @@ public:
     {
         return ms_sectionNames[i];
     }
-    static void SetCurrentProperty(CMultiBuilding* pProperty);
     static void StoreVehicleMods();
     static void RestoreVehicleMods();
-    static bool HasPlayerBought(uint32 key);
     static void AddPriceModifier(const char* pName, const char* pSection, int32 price);
     static void AddPriceModifier(uint32 key, int32 price);
     static void RemovePriceModifier(const char* pName, const char* pSection);

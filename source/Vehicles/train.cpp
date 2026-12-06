@@ -198,17 +198,6 @@ void CTrain::SetModelIndex(uint32 index)
     CClumpModelInfo::FillFrameArray((RpClump*)m_pRwObject, m_aTrainNodes);
 }
 
-bool CTrain::IsInTunnel()
-{
-    // declared in this order, not the DWARF's listing order (docs/decompiling.md §4.11)
-    CColPoint TestColPoint;
-    CEntity* TestEntity;
-
-    if (CWorld::ProcessVerticalLine(GetPosition(), GetPosition().z + 100.0f, TestColPoint, TestEntity, true, false, false, false, false, false, NULL))
-        return true;
-    return false;
-}
-
 void CTrain::PreRender()
 {
     CVehicle::PreRender();
@@ -364,10 +353,6 @@ void CTrain::Shutdown()
 
 void CTrain::UpdateTrains() {}
 
-void ProcessTrainAnnouncements() {}
-
-void PlayAnnouncement(UInt8 Event, UInt8 iStation) {}
-
 float CTrain::GetDooorAngleOpenRatio(uint32 iDoorIndex) const
 {
     float f = 0.0f;
@@ -454,21 +439,6 @@ void CTrain::OpenDoor(CPed* pPed, int32 index, eDoors DoorID, float timeRatio, b
         posn.y = Door[DoorID].RetAngleWhenClosed() + timeRatio * (Door[DoorID].RetAngleWhenOpen() - Door[DoorID].RetAngleWhenClosed());
         matrix.SetTranslate(posn);
         matrix.UpdateRW();
-    }
-}
-
-void CTrain::FindCoorsFromPositionOnTrack(float Position, Int32 Track, CVector* pCoors)
-{
-    for (Int32 Node = 0; Node < NumTrackNodes[Track]; Node++)
-    {
-        Int32 NextNode = (Node + 1) % NumTrackNodes[Track];
-        float Dist1 = Position - pTrackNodes[Track][Node].GetLengthFromStart();
-        float Dist2 = pTrackNodes[Track][NextNode].GetLengthFromStart() - Position;
-        if (Dist1 >= 0.0f && Dist2 >= 0.0f)
-        {
-            *pCoors = (pTrackNodes[Track][Node].GetCoors() * Dist2 + pTrackNodes[Track][NextNode].GetCoors() * Dist1) / (Dist1 + Dist2);
-            return;
-        }
     }
 }
 
@@ -592,8 +562,6 @@ void TrainHitStuff(CPtrList& list, CEntity* pException)
     }
 }
 
-void CTrain::OpenTrainDoor(float timeRatio) {}
-
 void CTrain::AddPassenger(CPed* pPed) {}
 
 void CTrain::RemovePassenger(CPed* pPed) {}
@@ -643,26 +611,6 @@ void CTrain::RemoveRandomPassenger()
     // no random passenger gets off: none are created
 }
 
-void CTrain::RemoveMissionTrains()
-{
-    CVehiclePool& VehiclePool = CPools::GetVehiclePool();
-    CVehicle* pVeh;
-    Int32 i = VehiclePool.GetSize();
-
-    while (i--)
-    {
-        pVeh = VehiclePool.GetSlot(i);
-        if (pVeh && pVeh->GetBaseVehicleType() == VEHICLE_TYPE_TRAIN && pVeh != FindPlayerVehicle())
-        {
-            if (((CTrain*)pVeh)->m_nTrainFlags.bMissionTrain)
-            {
-                CWorld::Remove(pVeh);
-                delete pVeh;
-            }
-        }
-    }
-}
-
 void CTrain::RemoveOneMissionTrain(CTrain* pEngine)
 {
     CTrain *pThisCar, *pNextCar;
@@ -680,117 +628,12 @@ void CTrain::RemoveOneMissionTrain(CTrain* pEngine)
     }
 }
 
-void CTrain::RemoveAllTrains()
-{
-    CVehiclePool& VehiclePool = CPools::GetVehiclePool();
-    CVehicle* pVeh;
-
-    Int32 i = VehiclePool.GetSize();
-    while (i--)
-    {
-        pVeh = VehiclePool.GetSlot(i);
-
-        if (pVeh && pVeh->GetBaseVehicleType() == VEHICLE_TYPE_TRAIN)
-        {
-            bool bPartOfPlayerTrain = false;
-
-            CTrain* pTrain = (CTrain*)pVeh;
-            while (pTrain)
-            {
-                if (pTrain == FindPlayerVehicle())
-                    bPartOfPlayerTrain = true;
-                pTrain = pTrain->pLinkedToForward;
-            }
-            pTrain = (CTrain*)pVeh;
-            while (pTrain)
-            {
-                if (pTrain == FindPlayerVehicle())
-                    bPartOfPlayerTrain = true;
-                pTrain = pTrain->pLinkedToBackward;
-            }
-
-            if (!bPartOfPlayerTrain)
-            {
-                CWorld::Remove(pVeh);
-                delete pVeh;
-            }
-        }
-    }
-}
-
-void CTrain::ReleaseMissionTrains()
-{
-    CVehiclePool& VehiclePool = CPools::GetVehiclePool();
-    CVehicle* pVeh;
-    CTrain* pTrain;
-    Int32 i = VehiclePool.GetSize();
-
-    while (i--)
-    {
-        pVeh = VehiclePool.GetSlot(i);
-        if (pVeh && pVeh->GetBaseVehicleType() == VEHICLE_TYPE_TRAIN)
-        {
-            pTrain = (CTrain*)pVeh;
-            if (pTrain != FindPlayerVehicle())
-                pTrain->m_nTrainFlags.bMissionTrain = false;
-        }
-    }
-}
-
-void CTrain::ReleaseOneMissionTrain(CTrain* pEngine)
-{
-    if (pEngine == NULL)
-        return;
-
-    while (pEngine)
-    {
-        pEngine->m_nTrainFlags.bMissionTrain = false;
-        pEngine = pEngine->pLinkedToBackward;
-    }
-}
-
-void CTrain::SetTrainSpeed(CTrain* pTrain, float NewSpeed)
-{
-    pTrain->LinearSpeed = NewSpeed / 50.0f;
-    if (!pTrain->m_nTrainFlags.bDirection)
-        pTrain->LinearSpeed = -pTrain->LinearSpeed;
-}
-
-void CTrain::SetTrainCruiseSpeed(CTrain* pTrain, float NewSpeed)
-{
-    pTrain->AutoPilot.CruiseSpeed = NewSpeed;
-}
-
-CTrain* CTrain::FindCaboose(CTrain* pEngine)
-{
-    CTrain* pTrain = pEngine;
-
-    while (pTrain->pLinkedToBackward)
-        pTrain = pTrain->pLinkedToBackward;
-    return pTrain;
-}
-
 CTrain* CTrain::FindEngine(CTrain* pEngine)
 {
     CTrain* pTrain = pEngine;
 
     while (pTrain->pLinkedToForward)
         pTrain = pTrain->pLinkedToForward;
-    return pTrain;
-}
-
-CTrain* CTrain::FindCarriage(CTrain* pEngine, UInt8 CarriageNumber)
-{
-    UInt8 CurrentCarriageNumber = 0;
-    CTrain* pTrain = pEngine;
-
-    while (CurrentCarriageNumber < CarriageNumber)
-    {
-        pTrain = pTrain->pLinkedToBackward;
-        if (pTrain == NULL)
-            return NULL;
-        CurrentCarriageNumber++;
-    }
     return pTrain;
 }
 
@@ -916,61 +759,6 @@ void CTrain::Teleport(CVector NewCoors, Bool8 bClearOrientation)
 bool CTrain::FindSideStationIsOn()
 {
     return m_nTrainFlags.bDirection;
-}
-
-bool CTrain::IsNextStationAllowed(CTrain* pTrain)
-{
-    CTrain* pEngine;
-    float PosOnTrack;
-    Int32 Station;
-
-    pEngine = FindEngine(pTrain);
-    PosOnTrack = pEngine->PositionOnTrack;
-    FindNextStationPositionInDirection(pEngine->m_nTrainFlags.bDirection, PosOnTrack, &PosOnTrack, &Station);
-    // libGTASA's DWARF declares Level an eLevelName (3095), and 3097's columns put it first, converted where it starts
-    // (:6), with GetStatValue at :15 and the `<=` at :12 (was FAKEMATCH #3324, a float Level compared last)
-    eLevelName Level = CTheZones::GetLevelFromPosition(&aStationCoors[Station]);
-    if (Level <= CStats::GetStatValue(CITIES_PASSED) + 1.0f)
-        return true;
-    return false;
-}
-
-void CTrain::SkipToNextAllowedStation(CTrain* pTrain)
-{
-    CTrain* pEngine;
-    float PosOnTrack;
-    Int32 Station;
-
-    pEngine = FindEngine(pTrain);
-    PosOnTrack = pEngine->PositionOnTrack;
-    while (true)
-    {
-        FindNextStationPositionInDirection(pEngine->m_nTrainFlags.bDirection, PosOnTrack, &PosOnTrack, &Station);
-        // libGTASA's DWARF declares Level an eLevelName (3127), and 3129's columns put it first, converted where it
-        // starts (:7), with GetStatValue at :16, as in IsNextStationAllowed (was FAKEMATCH #3324)
-        eLevelName Level = CTheZones::GetLevelFromPosition(&aStationCoors[Station]);
-        if (Level <= CStats::GetStatValue(CITIES_PASSED) + 1.0f)
-            break;
-    }
-
-    pEngine->PositionOnTrack = PosOnTrack;
-    if (pEngine->m_nTrainFlags.bDirection)
-    {
-        pEngine->PositionOnTrack -= 20.0f;
-        pEngine->LinearSpeed = 0.1f;
-    }
-    else
-    {
-        pEngine->PositionOnTrack += 20.0f;
-        pEngine->LinearSpeed = -0.1f;
-    }
-
-    CStreaming::LoadScene(aStationCoors[Station]);
-    CStreaming::LoadAllRequestedModels(false);
-    {
-        float Distance = (aStationCoors[Station] - pEngine->GetPosition()).Magnitude2D();
-        CGameLogic::PassTime((UInt32)(Distance / 20.0f + 23.0f));
-    }
 }
 
 void CTrain::FindNextStationPositionInDirection(bool bDir, float PosOnTrack, float* pResultPosOnTrack, Int32* pStation)

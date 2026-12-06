@@ -11,19 +11,6 @@ char* CProfile::ms_pProfileString[PROFILE_LAST_PROFILE];
 float CProfile::ms_afMaxEndTime[PROFILE_LAST_PROFILE];
 float CProfile::ms_afMaxCumulativeTime[PROFILE_LAST_PROFILE];
 
-void CProfile::ShowResults()
-{
-    for (int32 i = 0; i < PROFILE_LAST_PROFILE; i++)
-    {
-        // MAX, twice: libGTASA's rows 78 and 79 have no column for the compare (written out, each compare adds one)
-        ms_afMaxEndTime[i] = MAX(ms_afEndTime[i], ms_afMaxEndTime[i]);
-        ms_afMaxCumulativeTime[i] = MAX(ms_afCumulativeTime[i], ms_afMaxCumulativeTime[i]);
-    }
-
-    float fTime;
-    int32 nYPos = 0;
-}
-
 void CProfile::Initialise()
 {
     ms_pProfileString[PROFILE_TOTAL_FRAME_TIME] = "Frame rate";
@@ -46,10 +33,4 @@ void CProfile::Initialise()
         ms_afMaxEndTime[i] = 0.0f;
         ms_afMaxCumulativeTime[i] = 0.0f;
     }
-}
-
-void CProfile::SuspendProfile(eProfile ProfileType)
-{
-    ms_afEndTime[ProfileType] = 0.0f - ms_afStartTime[ProfileType];
-    ms_afCumulativeTime[ProfileType] += ms_afEndTime[ProfileType];
 }

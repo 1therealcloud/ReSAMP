@@ -193,7 +193,6 @@ public:
         return HALF_GLYPH_HEIGHT(Details.ScaleY, FONT_GLYPH_SIZE) + Details.ScaleY * FONT_LINE_SPACING;
     }
     static char* GetNextSpace(char* pCharacters);
-    static void FilterOutTokensFromString(char* String);
     // libGTASA declares GetTokenColour(char *) here (font.h:294) with no body anywhere and PC has no copy: left out (a
     // count payment, wid)
     static const CFontDetails& GetDetails();

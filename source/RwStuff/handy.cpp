@@ -13,8 +13,6 @@ void CreateDebugFont() {}
 
 void DestroyDebugFont() {}
 
-void ObrsPrintfString(const char* pString, short X, short Y) {}
-
 void FlushObrsPrintfs() {}
 
 void DefinedState()
@@ -302,70 +300,6 @@ struct _boneTranslation
 
 static _boneTranslation BoneTranslations[64];
 
-void SkinGetBonePositions(RpClump* pClump)
-{
-    static bool bBoneTranslationsExtracted = false;
-
-    if (bBoneTranslationsExtracted)
-        return;
-
-    bBoneTranslationsExtracted = true;
-
-    RpAtomic* pAtomic = GETATOMICFROMCLUMP(pClump);
-    RpSkin* pSkin = GETSKINFROMATOMIC(pAtomic);
-    RpHAnimHierarchy* pHierarchy = GETANIMHIERARCHYFROMSKINCLUMP(pClump);
-
-    uint32 stack[32];
-    uint32 nStack = 0;
-    int32 parentIndex = 0;
-
-    BoneTranslations[0].offset.x = 0.0f;
-    BoneTranslations[0].offset.y = 0.0f;
-    BoneTranslations[0].offset.z = 0.0f;
-    BoneTranslations[0].parent = -1;
-
-    const int32 numBones = RpSkinGetNumBones(pSkin);
-
-    for (int32 currentIndex = 1; currentIndex < numBones; currentIndex++)
-    {
-        RwMatrix currentBoneToSkin;
-        RwMatrix parentSkinToBone;
-
-        SkinGetBoneToSkinMatrix(&currentBoneToSkin, pSkin, currentIndex);
-        SkinGetSkinToBoneMatrix(&parentSkinToBone, pSkin, parentIndex);
-
-        RwV3dTransformPoints(&BoneTranslations[currentIndex].offset, &currentBoneToSkin.pos, 1, &parentSkinToBone);
-
-        BoneTranslations[currentIndex].parent = parentIndex;
-
-        uint32 flags = pHierarchy->pNodeInfo[currentIndex].flags;
-
-        if (flags & rpHANIMPUSHPARENTMATRIX)
-            stack[++nStack] = parentIndex;
-
-        if (flags & rpHANIMPOPPARENTMATRIX)
-            parentIndex = stack[nStack--];
-        else
-            parentIndex = currentIndex;
-    }
-}
-
-void SkinSetBonePositions(RpClump* pClump)
-{
-    RpAtomic* pAtomic = GETATOMICFROMCLUMP(pClump);
-    RpSkin* pSkin = GETSKINFROMATOMIC(pAtomic);
-    RpHAnimHierarchy* pHierarchy = GETANIMHIERARCHYFROMSKINCLUMP(pClump);
-
-    RwMatrix* const matrices = RpHAnimHierarchyGetMatrixArray(pHierarchy);
-
-    const int32 numBones = RpSkinGetNumBones(pSkin);
-
-    for (int32 i = 1; i < numBones; i++)
-    {
-        RwV3dTransformPoints(&matrices[i].pos, &BoneTranslations[i].offset, 1, &matrices[BoneTranslations[i].parent]);
-    }
-}
-
 void SkinGetBonePositionsToTable(RpClump* pClump, RwV3d* TransTable)
 {
     if (TransTable == NULL)
@@ -480,14 +414,6 @@ static RpAtomic* atomicConvertToTLcb(RpAtomic* atomic, void* pData)
     return atomic;
 }
 
-bool RpClumpConvertGeometryToTL(RpClump* pClump)
-{
-    bool bSuccess = true;
-
-    RpClumpForAllAtomics(pClump, atomicConvertToTLcb, &bSuccess);
-    return bSuccess;
-}
-
 static RpAtomic* atomicConvertToTScb(RpAtomic* atomic, void* pData)
 {
     bool* pretval = (bool*)pData;
@@ -498,14 +424,6 @@ static RpAtomic* atomicConvertToTScb(RpAtomic* atomic, void* pData)
     }
 
     return atomic;
-}
-
-bool RpClumpConvertGeometryToTS(RpClump* pClump)
-{
-    bool bSuccess = true;
-
-    RpClumpForAllAtomics(pClump, atomicConvertToTScb, &bSuccess);
-    return bSuccess;
 }
 
 RpMaterial* forceLinearFilteringMatTexturesCB(RpMaterial* pMaterial, void* data)
@@ -534,12 +452,6 @@ RpAtomic* forceLinearFilteringAtomicsCB(RpAtomic* pAtomic, void* data)
 
     RpGeometryForAllMaterials(pGeometry, forceLinearFilteringMatTexturesCB, data);
     return pAtomic;
-}
-
-bool SetFilterModeOnClumpsTextures(RpClump* pClump, RwTextureFilterMode filterMode)
-{
-    RpClumpForAllAtomics(pClump, forceLinearFilteringAtomicsCB, (void*)filterMode);
-    return true;
 }
 
 bool8 RpGeometryReplaceOldMaterialWithNewMaterial(RpGeometry* pGeometry, RpMaterial* pOldMaterial, RpMaterial* pNewMaterial)
@@ -601,11 +513,6 @@ RwBool RwIm2DRenderPrimitive_BUGFIX(RwPrimitiveType primType, RwIm2DVertex* vert
 RwBool RwIm2DRenderIndexedPrimitive_BUGFIX(RwPrimitiveType primType, RwIm2DVertex* vertices, RwInt32 numVertices, RwImVertexIndex* indices, RwInt32 numIndices)
 {
     return RwIm2DRenderIndexedPrimitive(primType, vertices, numVertices, indices, numIndices);
-}
-
-RwBool RwIm2DRenderTriangle_BUGFIX(RwIm2DVertex* vertices, RwInt32 numVertices, RwInt32 vert1, RwInt32 vert2, RwInt32 vert3)
-{
-    return RwIm2DRenderTriangle(vertices, numVertices, vert1, vert2, vert3);
 }
 
 RwBool RwIm2DRenderLine_BUGFIX(RwIm2DVertex* vertices, RwInt32 numVertices, RwInt32 vert1, RwInt32 vert2)

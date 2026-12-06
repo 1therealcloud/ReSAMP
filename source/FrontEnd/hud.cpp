@@ -22,12 +22,7 @@
 #include "Radar.h"
 #include "menusystem.h"
 
-int IsInRange10To15(int n) // named from what it does; nothing calls it
-{
-    if (n >= 10 && n < 16)
-        return 1;
-    return 0;
-}
+// the includes below come after a removed unused function in the original layout order
 #include "../Audio/AudioEngine.h"
 #include "../Core/KeyGen.h"
 #include "../Core/ModelIds.h"
@@ -311,8 +306,6 @@ void CHud::PrintBreathForPlayer(Int32 player, Int32 x, Int32 y)
     }
 }
 
-void nullsub_344() {}
-
 void CHud::PrintHealthForPlayer(Int32 player, Int32 x, Int32 y)
 {
     if (m_ItemToFlash != HUD_FLASH_HEALTH || CTimer::m_FrameCounter & 8)
@@ -461,8 +454,6 @@ void CHud::DrawRadar()
 
     CRadar::DrawBlips();
 }
-
-void nullsub_345() {}
 
 void CHud::DrawAreaName()
 {

@@ -125,21 +125,6 @@ int32 CTxdStore::FindTxdSlot(const char* pName)
     return -1;
 }
 
-int32 CTxdStore::FindTxdSlotFromHashKey(const int32 hashKey)
-{
-    TxdDef* pTxdDef;
-
-    for (int32 i = 0; i < ms_pTxdPool->GetSize(); i++)
-    {
-        pTxdDef = ms_pTxdPool->GetSlot(i);
-
-        if (pTxdDef && pTxdDef->m_hashKey == hashKey)
-            return i;
-    }
-
-    return -1;
-}
-
 bool CTxdStore::LoadTxd(int32 index, const char* pFilename)
 {
     char path[260];

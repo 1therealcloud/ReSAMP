@@ -24,13 +24,11 @@ public:
     static RwBool IsCCPCPipelineAttached(RpAtomic* pAtomic);
     static RpAtomic* SetCustomFXAtomicRenderPipelinesVMICB(RpAtomic* pAtomic, void* pData);
     static void SetFxEnvMapLightMult(float m);
-    static float GetFxEnvMapLightMult();
     static RwBool InitialiseDirtTexture();
     static void RemapDirt(CVehicleModelInfo* pModelInfo, UInt32 dirtLevel);
 
 private:
     static RpMaterial* MaterialRemapDirtCB(RpMaterial* pMaterial, void* pData);
-    static RpAtomic* AtomicRemapDirtCB(RpAtomic* pAtomic, void* pData);
 };
 
 // PC's, where Android's CCarFXRenderer::PreRenderUpdate is: not in Android's source

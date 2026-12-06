@@ -12,7 +12,6 @@
 
 typedef CVector COccVector;
 
-int32 occlusionUnreferencedWord;
 COccluder COcclusion::aOccluders[NUM_OCCLUDERS];
 Int32 COcclusion::NumOccludersOnMap;
 COccluder COcclusion::aInteriorOccluders[NUM_INTERIOR_OCCLUDERS];
@@ -24,7 +23,6 @@ Int16 COcclusion::NearbyList = -1;
 Int16 COcclusion::ListWalkThroughFA = -1;
 Int16 COcclusion::PreviousListWalkThroughFA = -1;
 
-bool gFaceFacingCamera[8];
 COccVector gOccluderCoors[8];
 COccVector gCenterOnScreen;
 COccVector gOccluderCoorsOnScreen[8];
@@ -93,8 +91,6 @@ bool DoesInfiniteLineTouchScreen(float BaseX, float BaseY, float DeltaX, float D
 
     return false;
 }
-
-RwIm2DVertex vertexbufferT[2];
 
 void COcclusion::Init()
 {
@@ -591,30 +587,6 @@ bool CEntity::IsEntityOccluded()
                 }
             }
         }
-    }
-
-    return false;
-}
-
-bool COcclusion::IsPositionOccluded(CVector Pos, float Radius)
-{
-    COccVector OnScreenCoors;
-    float ScaleX, ScaleY, Size;
-    Int32 ActiveOcc;
-
-    if (!NumActiveOccluders)
-        return false;
-
-    if (!CalcScreenCoors(CVector(Pos), &OnScreenCoors, &ScaleX, &ScaleY))
-        return false;
-
-    Size = MAX(ScaleX, ScaleY) * Radius;
-
-    for (ActiveOcc = 0; ActiveOcc < NumActiveOccluders; ActiveOcc++)
-    {
-        if (OnScreenCoors.z - Radius > aActiveOccluders[ActiveOcc].DistToCam && aActiveOccluders[ActiveOcc].IsPointWithinOcclusionArea(OnScreenCoors.x, OnScreenCoors.y, Size) &&
-            aActiveOccluders[ActiveOcc].IsPointBehindOccluder(Pos, Radius))
-            return true;
     }
 
     return false;

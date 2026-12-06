@@ -15,8 +15,6 @@
 
 #include <string.h>
 
-void CheckBones(RpHAnimHierarchy* pHier) {}
-
 void CClumpModelInfo::Init()
 {
     CBaseModelInfo::Init();

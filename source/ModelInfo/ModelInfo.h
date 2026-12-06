@@ -65,14 +65,11 @@ public:
     static CStore<C2dEffect, NUM_2DEFFECTS>& Get2dEffectStore();
     static CAtomicModelInfo* AddAtomicModel(int32 index);
     static CDamageAtomicModelInfo* AddDamageAtomicModel(int32 index);
-    static CLodAtomicModelInfo* AddLodAtomicModel(int32 index);
     static CTimeModelInfo* AddTimeModel(int32 index);
-    static CLodTimeModelInfo* AddLodTimeModel(int32 index);
     static CWeaponModelInfo* AddWeaponModel(int32 index);
     static CClumpModelInfo* AddClumpModel(int32 index);
     static CVehicleModelInfo* AddVehicleModel(int32 index);
     static CPedModelInfo* AddPedModel(int32 index);
-    static void PrintModelInfoStoreUsage();
     static void ConstructMloClumps();
     static void SetModelInfo(int32 index, CBaseModelInfo* pModelInfo)
     {
@@ -83,19 +80,7 @@ private:
     static void RemoveModelInfo(int32);
 
 public:
-    static Bool8 IsCarModel(int32 index);
-    static Bool8 IsHeliModel(int32 index);
-    static Bool8 IsPlaneModel(int32 index);
     static Bool8 IsBoatModel(int32 index);
-    static Bool8 IsTrainModel(int32 index);
-    static Bool8 IsBikeModel(int32 index);
-    static Bool8 IsFakePlaneModel(int32 index);
-    static Bool8 IsMonsterTruckModel(int32 index);
-    static Bool8 IsQuadBikeModel(int32 index);
-    static Bool8 IsBmxModel(int32 index);
-    static Bool8 IsTrailerModel(int32 index);
-    static int32 IsVehicleModelType(int32 index);
-    static void ReInit2dEffects();
     static void ShutDown();
     static CColModel& GetColModel(int32 i)
     {

@@ -64,10 +64,7 @@ public:
         IplDef* pIplDef = ms_pPool->GetSlot(index);
         return pIplDef->ignore;
     }
-    static void SetIsInterior(int32 index, bool bInterior);
-    static const char* GetIplName(int32 index);
     static int32 FindIplSlot(const char* pName);
-    static int32 FindRelatedIplSlot(const char* pFilename);
     static bool LoadIpl(int32 index, uint8* pData, int32 size);
     static bool LoadIplBoundingBox(int32 index, uint8* pData, int32 size);
     static void RemoveIpl(int32 index);
@@ -83,14 +80,9 @@ public:
     static void LoadIpls(CVector posn, bool bLoadScene);
     static void EnsureIplsAreInMemory(const CVector& posn);
     static void AddIplsNeededAtPosn(const CVector& posn);
-    static void ClearIplsNeededAtPosn();
-    static void RequestIpls(const CVector& posn, int32 areaCode);
-    static bool HaveIplsLoaded(const CVector& posn, int32 areaCode);
     static void RemoveAllIpls();
     static void LoadAllRemainingIpls();
     static void RequestIplAndIgnore(int32 index);
-    static void RemoveIplAndIgnore(int32 index);
-    static void RemoveIplWhenFarAway(int32 index);
     static CEntity** GetIplEntityIndexArray(int32 ipl);
     static int32 GetNewIplEntityIndexArray(int32 size);
 

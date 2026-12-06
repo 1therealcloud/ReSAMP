@@ -39,7 +39,6 @@ public:
     static void Shutdown();
 
 private:
-    static bool8 LoadPlatecharsetDat(const char* pFilename, uint8* pDstPal, int32 maxNumPalettes, int32 maxNumPalColors);
     static uint8 GetMapRegionPlateDesign();
 
 public:

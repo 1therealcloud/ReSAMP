@@ -147,20 +147,6 @@ int GetFirstInQueue(Queue* pQ)
     return value;
 }
 
-int GetLastInQueue(Queue* pQ)
-{
-    int i;
-
-    if (pQ->first == pQ->last)
-        return -1;
-
-    i = pQ->last - 1;
-    if (i == -1)
-        i = pQ->size - 1;
-
-    return pQ->pMem[i];
-}
-
 void RemoveFirstInQueue(Queue* pQ)
 {
     if (pQ->first == pQ->last)
@@ -238,31 +224,6 @@ void CdStreamRemoveImages()
     openStreamCount = 0;
 }
 
-void CdStreamSuspend()
-{
-    int i;
-
-    for (i = 0; i < openStreamCount; i++)
-    {
-        SetLastError(0);
-        if (gImgHandleArray[i])
-            CloseHandle(gImgHandleArray[i]);
-    }
-}
-
-void CdStreamResume()
-{
-    int i;
-
-    for (i = 0; i < openStreamCount; i++)
-    {
-        SetLastError(0);
-        if (gCdImageNames[i][0])
-            gImgHandleArray[i] =
-                CreateFileA(gCdImageNames[i], GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING, streamCreateFlags | FILE_FLAG_RANDOM_ACCESS | FILE_ATTRIBUTE_READONLY, NULL);
-    }
-}
-
 int CdStreamOpen(const char* pFilename, bool bUseHardDrive)
 {
     int i;
@@ -284,21 +245,6 @@ int CdStreamOpen(const char* pFilename, bool bUseHardDrive)
 
     // the handle is the image's index in the top 8 bits of a stream position
     return i << CDSTREAM_IMAGE_SHIFT;
-}
-
-bool CdStreamClose(int32 image)
-{
-    int32 i = image >> CDSTREAM_IMAGE_SHIFT;
-
-    if (gImgHandleArray[i] == NULL)
-        return false;
-
-    SetLastError(0);
-    CloseHandle(gImgHandleArray[i]);
-    gImgHandleArray[i] = NULL;
-    gCdImageNames[i][0] = '\0';
-
-    return true;
 }
 
 void CdStreamInitThread()

@@ -15,7 +15,6 @@ int32 NumExtraDirLightsInWorld;
 RpLight* pExtraDirectionals[6];
 RpLight* pDirect;
 RpLight* pAmbient;
-RwBool Lighting;
 RwRGBAReal AmbientLightColourForFrame;
 RwRGBAReal AmbientLightColourForFrame_PedsCarsAndObjects;
 RwRGBAReal DirectionalLightColourForFrame;

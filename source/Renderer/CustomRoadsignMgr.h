@@ -44,10 +44,5 @@ private:
     static RwTexture* CreateRoadsignTexture(char* PlateText, int32 numLettersInLine);
     static RpAtomic* CreateRoadsignAtomicA(float fRsWidth, float fRsHeight, int32 nNumLines, char* RoadsignText1, char* RoadsignText2, char* RoadsignText3, char* RoadsignText4,
                                            int32 nNumLettersInLine, uint8 nPalID);
-    static RpAtomic* SetupRoadsignAtomic(RpAtomic* pAtomic, char* RoadsignText, int32 nNumLetters);
     static RpAtomic* SetAtomicAlpha(RpAtomic* pAtomic, uint8 alpha);
-
-public:
-    static bool8 RenderTest(const CVector& campos);
-    static void DebugDrawInternalTexture();
 };

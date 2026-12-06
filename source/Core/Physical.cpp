@@ -67,10 +67,6 @@ float PHYSICAL_CAR_FRICTION_TURN_LIMSQR = 0.01f;
 
 float TEST_ADD_AMBIENT_LIGHT_FRAC = 0.5f;
 
-// nothing here reads them
-float TEST_AI_LIGHTING_DAY_MULT = 1.0f;
-float TEST_AI_LIGHTING_DAY_ADD = 0.1f;
-
 // const, so 0.98 is a float for CMaths::Pow
 static const float POOL_BALL_TABLE_ADHESIVE_LIMIT = 0.001f;
 static const float POOL_BALL_CUSHION_ADHESIVE_LIMIT = 10.0f;
@@ -575,23 +571,6 @@ bool CPhysical::GetHasCollidedWith(CEntity* pEntity)
     return false;
 }
 
-bool CPhysical::GetHasCollidedWithAnyObject()
-{
-    if (!GetUsesCollisionRecords())
-        return false;
-
-    for (int32 i = 0; i < m_nNoOfCollisionRecords; i++)
-    {
-        if (m_aCollisionRecordPtrs[i])
-        {
-            if (m_aCollisionRecordPtrs[i]->GetIsTypeObject())
-                return true;
-        }
-    }
-
-    return false;
-}
-
 bool CPhysical::ApplyCollision(CEntity* pEntity, CColPoint& colPoint, float& fImpulseMagnitude)
 {
     // a vehicle hit on a steep slope (a normal below fSteepNormalZ) keeps only part of the force's z
@@ -787,31 +766,6 @@ bool CPhysical::ApplySpringDampening(float fDampeningScalar, float fSpringForce,
         fImpulseMagnitude = CMaths::Abs(fSpringForce) * DAMPING_LIMIT_OF_SPRING_FORCE;
 
     ApplyForce(fImpulseMagnitude * vecDirection, vecOffset, true);
-    return true;
-}
-
-bool CPhysical::ApplySpringDampeningOld(float fDampeningScalar, float fSpringForce, CVector& vecDirection, CVector& vecOffset, CVector& vecSpeed)
-{
-    float fSpeedAlongDirection = DotProduct(vecSpeed, vecDirection);
-    float trueSpeed = DotProduct(GetSpeed(vecOffset), vecDirection);
-    fSpeedAlongDirection = (fSpeedAlongDirection + trueSpeed) * 0.5f;
-
-    float timeStep = MIN(CTimer::GetTimeStep(), PHYSICAL_SPRING_MAX_TIMESTEP);
-    float fImpulseMagnitude = (timeStep * m_fMass) * fSpeedAlongDirection * fDampeningScalar * -0.53f;
-
-    if (m_nPhysicalFlags.bExtraHeavy)
-        fImpulseMagnitude *= 2.0f;
-
-    float fMagnitudeLimit = m_fTurnMass / ((vecOffset.MagnitudeSqr() + 1.0f) * m_fMass * 2.0f);
-    if (fMagnitudeLimit > 1.0f)
-        fMagnitudeLimit = 1.0f;
-
-    float fCheckMagnitude = ABS(fImpulseMagnitude / (trueSpeed * m_fMass));
-    if (fCheckMagnitude > fMagnitudeLimit)
-        fImpulseMagnitude *= fMagnitudeLimit / fCheckMagnitude;
-
-    CVector vecForce = vecDirection * fImpulseMagnitude;
-    ApplyForce(vecForce, vecOffset, true);
     return true;
 }
 
@@ -1741,50 +1695,6 @@ int32 CPhysical::ProcessEntityCollision(CEntity* pEntity, CColPoint* aColPoints)
     }
 
     return nNoOfCollisions;
-}
-
-void CPhysical::PlacePhysicalRelativeToOtherPhysical(CPhysical* pBasePhysical, CPhysical* pToBePlacedPhysical, CVector Offset)
-{
-    CVector NewCoors;
-    NewCoors = pBasePhysical->GetMatrix() * Offset;
-    NewCoors += pBasePhysical->GetMoveSpeed() * (CTimer::GetTimeStep() * 0.9f);
-
-    CWorld::Remove(pToBePlacedPhysical);
-    pToBePlacedPhysical->GetMatrix() = pBasePhysical->GetMatrix();
-    pToBePlacedPhysical->SetPosition(NewCoors);
-    pToBePlacedPhysical->SetMoveSpeed(pBasePhysical->GetMoveSpeed());
-    pToBePlacedPhysical->UpdateRwMatrix();
-    pToBePlacedPhysical->UpdateRwFrame();
-    CWorld::Add(pToBePlacedPhysical);
-}
-
-float CPhysical::ApplyScriptCollision(CVector vecColNormal, float fElasticity, float fAdhesiveLimit, CVector* pVecColPos)
-{
-    float fTempImpulseMag = 0.0f;
-    float fStoreElasticity = m_fElasticity;
-
-    CVector vecColPt;
-    CColPoint tempColPt;
-    tempColPt.SetNormal(vecColNormal);
-
-    if (pVecColPos)
-    {
-        vecColPt = *pVecColPos;
-        tempColPt.SetPosition(vecColPt);
-    }
-    else
-    {
-        vecColPt = GetPosition();
-        vecColPt -= vecColNormal * GetColModel().GetBoundRadius();
-        tempColPt.SetPosition(vecColPt);
-    }
-
-    m_fElasticity = fElasticity;
-    if (ApplyCollision(this, tempColPt, fTempImpulseMag) && fAdhesiveLimit > 0.0f)
-        ApplyFriction(fAdhesiveLimit, tempColPt);
-    m_fElasticity = fStoreElasticity;
-
-    return fTempImpulseMag;
 }
 
 void CPhysical::PositionAttachedEntity()

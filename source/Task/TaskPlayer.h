@@ -218,10 +218,6 @@ public:
     {
         m_vecTargetPos = vecTarget;
     }
-    void SetSwimSpeed(float fSpeed)
-    {
-        m_fControlSpeed = fSpeed;
-    }
     void SetPlayerSwimToTarget(CVector& vecTarget, uint32 nTime)
     {
         m_vecTargetPos = vecTarget;

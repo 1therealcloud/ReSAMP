@@ -68,53 +68,6 @@ void CExplosion::ClearAllExplosions()
 
 void CExplosion::Shutdown() {}
 
-uint8 CExplosion::GetExplosionActiveCounter(UInt8 i)
-{
-    return gaExplosion[i].m_nTriggerExplosionSfx;
-}
-
-void CExplosion::ResetExplosionActiveCounter(UInt8 i)
-{
-    gaExplosion[i].m_nTriggerExplosionSfx = 0;
-}
-
-bool8 CExplosion::DoesExplosionMakeSound(UInt8 i)
-{
-    return gaExplosion[i].m_bMakeSound;
-}
-
-eExplosionType CExplosion::GetExplosionType(UInt8 i)
-{
-    return gaExplosion[i].m_eExplosionType;
-}
-
-CVector& CExplosion::GetExplosionPosition(UInt8 i)
-{
-    return gaExplosion[i].m_vecExplosionPosition;
-}
-
-bool CExplosion::TestForExplosionInArea(Int32 TestExplosionType, float MinX, float MaxX, float MinY, float MaxY, float MinZ, float MaxZ)
-{
-    for (int32 i = 0; i < MAX_EXPLOSIONS; i++)
-    {
-        if (gaExplosion[i].m_cExplosionActive)
-        {
-            if (gaExplosion[i].m_eExplosionType == TestExplosionType || TestExplosionType == -1)
-            {
-                if (gaExplosion[i].m_vecExplosionPosition.x >= MinX && gaExplosion[i].m_vecExplosionPosition.x <= MaxX)
-                {
-                    if (gaExplosion[i].m_vecExplosionPosition.y >= MinY && gaExplosion[i].m_vecExplosionPosition.y <= MaxY)
-                    {
-                        if (gaExplosion[i].m_vecExplosionPosition.z >= MinZ && gaExplosion[i].m_vecExplosionPosition.z <= MaxZ)
-                            return true;
-                    }
-                }
-            }
-        }
-    }
-    return false;
-}
-
 void CExplosion::RemoveAllExplosionsInArea(CVector Centre, float Radius)
 {
     int32 i;

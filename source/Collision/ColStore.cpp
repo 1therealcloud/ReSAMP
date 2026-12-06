@@ -33,7 +33,6 @@ bool CColStore::m_onlyBB;
 CPool<ColDef, ColDef>* CColStore::ms_pColPool;
 CQuadTreeNode* CColStore::ms_pQuadTree;
 
-bool displayCollisionInMemory;
 static CVector gCollisionPosn;
 static bool gCheckCollisionPosn;
 static int32 entityAreaCode;
@@ -218,14 +217,6 @@ void SetIfCollisionIsRequired(const CVector2D& posn, void* data)
     ColDef* pColDef = (ColDef*)data;
 
     if ((entityAreaCode != 0 || !pColDef->interior) && pColDef->bb.IsInside(posn))
-        pColDef->required = true;
-}
-
-void SetIfInteriorCollisionIsRequired(const CVector2D& posn, void* data)
-{
-    ColDef* pColDef = (ColDef*)data;
-
-    if (pColDef->interior && pColDef->bb.IsInside(posn))
         pColDef->required = true;
 }
 

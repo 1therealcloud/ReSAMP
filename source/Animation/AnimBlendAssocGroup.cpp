@@ -28,41 +28,6 @@ CAnimBlendAssocGroup::~CAnimBlendAssocGroup()
     DestroyAssociations();
 }
 
-bool strcmpIgnoringDigits(const char* pStr1, const char* pStr2)
-{
-    while (*pStr1 != '\0' || *pStr2 != '\0')
-    {
-        char a = *pStr1;
-        char b = *pStr2;
-
-        if (islower(a))
-            a -= 'a' - 'A';
-        if (islower(b))
-            b -= 'a' - 'A';
-
-        if ((isdigit(a) || a == '\0') && (isdigit(b) || b == '\0'))
-        {
-        }
-        else if (a != b)
-        {
-            return false;
-        }
-
-        if (a != '\0')
-            pStr1++;
-        if (b != '\0')
-            pStr2++;
-    }
-
-    return true;
-}
-
-CBaseModelInfo* GetModelFromName(const char* pName)
-{
-    CModelInfo::ResetModelInfoSearch();
-    return CModelInfo::GetModelInfo(pName, NULL);
-}
-
 void CAnimBlendAssocGroup::CreateAssociations(const char* pAnimBlockName)
 {
     int32 i;
@@ -215,15 +180,6 @@ void CAnimBlendAssocGroup::CreateAssociations(const char* pAnimBlockName, RpClum
     m_numAssociations = num;
 }
 
-void CAnimBlendAssocGroup::InitEmptyAssociations(RpClump* pClump)
-{
-    for (int32 i = 0; i < m_numAssociations; i++)
-    {
-        if (!m_aAssociationArray[i].IsValid())
-            m_aAssociationArray[i].Init(pClump, m_aAssociationArray[i].GetAnimHierarchy());
-    }
-}
-
 void CAnimBlendAssocGroup::DestroyAssociations()
 {
     if (m_aAssociationArray)
@@ -274,14 +230,4 @@ CAnimBlendAssociation* CAnimBlendAssocGroup::CopyAnimation(uint32 id)
 
     CAnimManager::UncompressAnimation(pAssoc->GetAnimHierarchy());
     return new CAnimBlendAssociation(*pAssoc);
-}
-
-uint32 CAnimBlendAssocGroup::GetAnimationId(const char* pName)
-{
-    CAnimBlendStaticAssociation* pAnim = GetAnimation(pName);
-
-    if (pAnim)
-        return pAnim->GetAnimId();
-
-    return -1;
 }

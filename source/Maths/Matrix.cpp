@@ -31,15 +31,6 @@ void CMatrix::Attach(RwMatrix* pRwMat, bool owner)
     Update();
 }
 
-void CMatrix::AttachRW(RwMatrix* pRwMat, bool owner)
-{
-    if (m_pRwMat && m_owner)
-        RwMatrixDestroy(m_pRwMat);
-    m_pRwMat = pRwMat;
-    m_owner = owner;
-    UpdateRW();
-}
-
 void CMatrix::Detach()
 {
     if (m_pRwMat && m_owner)
@@ -78,11 +69,6 @@ void CMatrix::UpdateRwMatrix(RwMatrix* pRwMatrix) const
     pRwMatrix->pos.y = ty;
     pRwMatrix->pos.z = tz;
     RwMatrixUpdate(pRwMatrix);
-}
-
-void CMatrix::CopyOnlyMatrix(const CMatrix& m)
-{
-    memcpy(this, &m, sizeof(RwMatrix));
 }
 
 CMatrix& CMatrix::operator+=(const CMatrix& m)
@@ -471,14 +457,6 @@ void CMatrix::ForceUpVector(CVector NewUp)
     zz = NewUp.z;
 }
 
-// named from what it does; nothing calls it
-void* __fastcall MatrixReturnThis(void* p)
-{
-    return p;
-}
-
-void CMatrix::CheckIntegrity() {}
-
 CMatrix Invert(const CMatrix& m)
 {
     CMatrix mat;
@@ -558,43 +536,6 @@ CMatrix operator+(const CMatrix& m1, const CMatrix& m2)
     mat.ty = m1.ty + m2.ty;
     mat.tz = m1.tz + m2.tz;
     return mat;
-}
-
-// the up axis is their cross product, and Reorthogonalise squares the three up again
-void CCompressedMatrixNotAligned::DecompressIntoFullMatrix(CMatrix& Matrix)
-{
-    CVector ThirdVec;
-
-    Matrix.xx = Matrix_xx / COMPRESSED_MATRIX_SCALE;
-    Matrix.yx = Matrix_yx / COMPRESSED_MATRIX_SCALE;
-    Matrix.zx = Matrix_zx / COMPRESSED_MATRIX_SCALE;
-    Matrix.xy = Matrix_xy / COMPRESSED_MATRIX_SCALE;
-    Matrix.yy = Matrix_yy / COMPRESSED_MATRIX_SCALE;
-    Matrix.zy = Matrix_zy / COMPRESSED_MATRIX_SCALE;
-
-    ThirdVec = CrossProduct(Matrix.GetRight(), Matrix.GetForward());
-    Matrix.xz = ThirdVec.x;
-    Matrix.yz = ThirdVec.y;
-    Matrix.zz = ThirdVec.z;
-
-    Matrix.tx = CoorX;
-    Matrix.ty = CoorY;
-    Matrix.tz = CoorZ;
-
-    Matrix.Reorthogonalise();
-}
-
-void CCompressedMatrixNotAligned::CompressFromFullMatrix(CMatrix& Matrix)
-{
-    Matrix_xx = (Int8)(Matrix.xx * COMPRESSED_MATRIX_SCALE);
-    Matrix_yx = (Int8)(Matrix.yx * COMPRESSED_MATRIX_SCALE);
-    Matrix_zx = (Int8)(Matrix.zx * COMPRESSED_MATRIX_SCALE);
-    Matrix_xy = (Int8)(Matrix.xy * COMPRESSED_MATRIX_SCALE);
-    Matrix_yy = (Int8)(Matrix.yy * COMPRESSED_MATRIX_SCALE);
-    Matrix_zy = (Int8)(Matrix.zy * COMPRESSED_MATRIX_SCALE);
-    CoorX = Matrix.tx;
-    CoorY = Matrix.ty;
-    CoorZ = Matrix.tz;
 }
 
 void CMatrix::Update()

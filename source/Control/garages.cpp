@@ -50,9 +50,6 @@
 
 #include <string.h>
 
-// nothing refers to it
-int32 garagesUnreferencedWord;
-
 CGarage CGarages::aGarages[MAX_NUM_GARAGES];
 UInt32 CGarages::NumGarages;
 UInt32 CGarages::MessageStartTime;
@@ -913,20 +910,6 @@ void CGarages::TriggerMessage(char* pMessageID, Int16 NumberInString, UInt16 Dur
     }
 }
 
-void CGarages::DeActivateGarage(Int16 NumGarage)
-{
-    CGarage* pGarage = &aGarages[NumGarage];
-
-    pGarage->Flags.bDeActivated = true;
-}
-
-void CGarages::ActivateGarage(Int16 NumGarage)
-{
-    CGarage* pGarage = &aGarages[NumGarage];
-
-    pGarage->Flags.bDeActivated = false;
-}
-
 bool CGarages::IsGarageOpen(Int16 NumGarage)
 {
     CGarage* pGarage = &aGarages[NumGarage];
@@ -936,33 +919,6 @@ bool CGarages::IsGarageOpen(Int16 NumGarage)
         return true;
     }
     return false;
-}
-
-bool CGarages::IsGarageClosed(Int16 NumGarage)
-{
-    CGarage* pGarage = &aGarages[NumGarage];
-
-    if (pGarage->GetState() == CGarage::GSTATE_CLOSED)
-    {
-        return true;
-    }
-    return false;
-}
-
-void CGarage::OpenThisGarage()
-{
-    if (State == GSTATE_CLOSED || State == GSTATE_CLOSING || State == GSTATE_MISSIONCOMPLETED)
-    {
-        SetState(GSTATE_OPENING);
-    }
-}
-
-void CGarage::CloseThisGarage()
-{
-    if (State == GSTATE_OPEN || State == GSTATE_OPENING)
-    {
-        SetState(GSTATE_CLOSING);
-    }
 }
 
 float CGarage::CalcDistToGarageRectangleSquared(float X, float Y)
@@ -1313,18 +1269,4 @@ bool CGarages::IsModelIndexADoor(Int32 MI)
         }
     }
     return false;
-}
-
-void CGarages::AllRespraysCloseOrOpen(bool bOpen)
-{
-    for (Int32 Garage = 0; Garage < NumGarages; Garage++)
-    {
-        if (aGarages[Garage].Type == CGarage::GARAGE_RESPRAY)
-        {
-            if (bOpen)
-                aGarages[Garage].State = CGarage::GSTATE_OPEN;
-            else
-                aGarages[Garage].State = CGarage::GSTATE_CLOSED;
-        }
-    }
 }

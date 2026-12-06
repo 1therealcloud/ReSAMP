@@ -299,11 +299,3 @@ void unloadWmvcore()
         wmvcoreLoaded = NULL;
     }
 }
-
-// WMCreateSyncReader through the loaded DLL; nothing calls it
-HRESULT CreateSyncReader(IUnknown* pUnkCert, DWORD dwRights, IWMSyncReader** ppSyncReader)
-{
-    if (!wmvcoreLoaded)
-        return E_UNEXPECTED;
-    return wmvcoreLoaded(pUnkCert, dwRights, ppSyncReader);
-}

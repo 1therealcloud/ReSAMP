@@ -43,7 +43,6 @@ public:
 
 private:
     void InvertRaster();
-    void ApplyAlphaMapToRaster();
 };
 
 class CRealTimeShadow
@@ -107,7 +106,6 @@ public:
     CShadowCamera m_IPCameraMB;
     CShadowCamera m_IPCameraGradient;
 
-private:
 public:
     CRealTimeShadowManager();
     ~CRealTimeShadowManager();

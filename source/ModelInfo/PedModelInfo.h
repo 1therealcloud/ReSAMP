@@ -103,7 +103,6 @@ public:
     {
         return m_defaultPedStats;
     }
-    void AddXtraAtomics(RpClump* pClump);
     void SetCanDriveCars(uint32 drives)
     {
         m_drivesWhichCars = drives;
@@ -129,7 +128,6 @@ public:
         return m_flags & (1 << type);
     }
     static RwTexture* GetLastFaceTexture();
-    void SetFaceTexture(RwTexture* pTexture);
     CColModel* GetHitColModel()
     {
         return m_pHitColModel;
@@ -169,10 +167,6 @@ public:
     void SetLastVoice(Int16 lv)
     {
         m_LastVoice = lv;
-    }
-    Int16 GetLastVoice()
-    {
-        return m_LastVoice;
     }
     void SetNextVoice(Int16 nv)
     {

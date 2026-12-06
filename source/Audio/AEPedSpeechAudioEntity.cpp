@@ -524,16 +524,6 @@ Int16 CAEPedSpeechAudioEntity::GetVoice(char* pString, Int16 AudioPedType)
     return -1;
 }
 
-void CAEPedSpeechAudioEntity::DisableAllPedSpeech()
-{
-    s_bAllSpeechDisabled = true;
-}
-
-void CAEPedSpeechAudioEntity::EnableAllPedSpeech()
-{
-    s_bAllSpeechDisabled = false;
-}
-
 void CAEPedSpeechAudioEntity::SetCJMood(Int16 nBasicMood, UInt32 nTimeInMilliseconds, Int16 nGangBanging, Int16 nFat, Int16 nWellDressed)
 {
     s_nCJMoodOverrideTime = CTimer::GetTimeInMilliseconds() + nTimeInMilliseconds;
@@ -734,11 +724,6 @@ Bool8 CAEPedSpeechAudioEntity::GetSexFromModel(Int32 iModel)
     return true;
 }
 
-Bool8 CAEPedSpeechAudioEntity::GetSexForSpecialPed(uint32 HashKey)
-{
-    return true;
-}
-
 Bool8 CAEPedSpeechAudioEntity::IsCJDressedInForGangSpeech()
 {
     CPlayerPed* pPlayerPed = FindPlayerPed(0);
@@ -920,11 +905,6 @@ Bool8 CAEPedSpeechAudioEntity::IsGlobalContextImportantForWidescreen(Int16 Globa
     }
 }
 
-Bool8 CAEPedSpeechAudioEntity::IsGlobalContextUberImportant(Int16 GlobalContext)
-{
-    return false;
-}
-
 Int16 CAEPedSpeechAudioEntity::GetNextMoodToUse(Int16 LastMood)
 {
     switch (LastMood)
@@ -986,27 +966,6 @@ Int16 CAEPedSpeechAudioEntity::GetVoiceForMood(Int16 Mood)
     }
 }
 
-Int16 CAEPedSpeechAudioEntity::GetRepeatTime(Int16 GlobalSpeechContext)
-{
-    Int16 i;
-
-    if (GlobalSpeechContext < 0 || GlobalSpeechContext >= CONTEXT_GLOBAL_END)
-        return 0;
-
-    i = 0;
-    while (gSpeechContextLookup[i][0] != -1)
-    {
-        if (gSpeechContextLookup[i][0] == GlobalSpeechContext)
-            break;
-        i++;
-    }
-
-    if (gSpeechContextLookup[i][0] == -1)
-        return 0;
-
-    return gSpeechContextLookup[i][6];
-}
-
 void CAEPedSpeechAudioEntity::LoadAndPlaySpeech(UInt32 StartTimeDelay)
 {
     if (s_PedSpeechSlots[m_PedSpeechSlotID].GetInUse() == SPEECH_SLOT_FREE || s_PedSpeechSlots[m_PedSpeechSlotID].GetInUse() == SPEECH_SLOT_RESERVED)
@@ -1041,23 +1000,6 @@ Int16 CAEPedSpeechAudioEntity::CanWePlayScriptedSpeech()
     s_NextSpeechSlot = (FreeSlot + 1) % 5;
 
     return FreeSlot;
-}
-
-Int16 CAEPedSpeechAudioEntity::GetNumSlotsPlayingContext(Int16 GlobalSpeechContext)
-{
-    Int16 i;
-    Int16 count = 0;
-
-    for (i = 0; i < 5; i++)
-    {
-        if (s_PedSpeechSlots[i].GetInUse())
-        {
-            if (s_PedSpeechSlots[i].GetGlobalSpeechContext() == GlobalSpeechContext)
-                count++;
-        }
-    }
-
-    return count;
 }
 
 UInt32 CAEPedSpeechAudioEntity::GetNextPlayTime(Int16 GlobalSpeechContext)

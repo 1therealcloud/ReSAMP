@@ -309,8 +309,6 @@ public:
     static UInt8 IsThisVehicleInteresting(CVehicle* pVeh);
     static void ClearInterestingVehicleList();
     static void PruneVehiclesOfInterest();
-    static UInt8 IsThisVehicleOnRadar(CVehicle* pVeh, int32* pColourCode);
-    static bool ThisRoadObjectCouldMove(UInt32 ModelIndex);
     static bool MapCouldMoveInThisArea(float TestX, float TestY);
     static float FindSpeedMultiplierWithSpeedFromNodes(Int8 SpeedFromNodes);
     static bool ThisVehicleShouldTryNotToTurn(CVehicle* pVehicle);
@@ -324,7 +322,6 @@ public:
                                        float* pResultY);
     static float FindMaxSteerAngle(CVehicle* pVehicle);
     static bool IsAnyoneParking();
-    static bool IsPoliceVehicleInPursuit(Int32 Range);
     static void RemoveDistantCars();
     static void PossiblyRemoveVehicle(CVehicle* pVehicle);
     static void RemoveCarsIfThePoolGetsFull();

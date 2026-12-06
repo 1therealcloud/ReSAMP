@@ -50,10 +50,6 @@ float CTaskSimplePlayerOnFoot::SPRINT_TAPADD = 4.0f;
 float CTaskSimplePlayerOnFoot::SPRINT_HOLDSUB = 0.7f;
 float CTaskSimplePlayerOnFoot::SPRINT_RELEASESUB = 0.2f;
 
-// unread
-float FIGHTER_STICK_BACKWARD_LIMIT = 0.75f;
-float FIGHTER_STICK_TURNONSPOT_LIMIT = 0.4f;
-
 float CTaskSimpleSwim::SWIM_BREAST_FORCE = 0.1f;
 float CTaskSimpleSwim::SWIM_CRAWL_FORCE = 0.3f;
 float CTaskSimpleSwim::SWIM_STOP_TIME = 15.0f;
@@ -76,7 +72,6 @@ static const float SWIM_PLAYER_TARGET_RANGE = 0.5f;
 
 // tweak values
 static const float SWIM_HEADING_RATE = -0.03f;
-static const float SWIM_HEADING_RATE_2PLAYER = 0.08f;
 static const float SWIM_PITCH_RATE = 0.02f;
 static const float SWIM_ROLL_RATE = 0.04f;
 static const float SWIM_TORSO_ROLL_RATE = 0.08f;

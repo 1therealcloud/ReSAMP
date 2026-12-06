@@ -2573,18 +2573,6 @@ bool CTaskComplexProstituteSolicit::IsTaskValid(CPed* pProzzyPed, CPed* pPunterP
     return true;
 }
 
-void CTaskComplexProstituteSolicit::GetRidOfPlayerProstitute()
-{
-    CPlayerPed* pPlayerPed = FindPlayerPed();
-    CPed* pProzzyPed = pPlayerPed->GetPlayerData()->m_pCurrentProstitutePed;
-    if (pProzzyPed)
-    {
-        CTaskComplexProstituteSolicit* pProzzyTask = (CTaskComplexProstituteSolicit*)pProzzyPed->GetPedIntelligence()->FindTaskByType(CTaskTypes::TASK_COMPLEX_PROSTITUTE_SOLICIT);
-        if (pProzzyTask)
-            pProzzyTask->SetHadEnough();
-    }
-}
-
 CTask* CTaskComplexProstituteSolicit::CreateSubTask(const int iSubTaskType, CPed* pPed)
 {
     CTask* pNewSubTask = NULL;

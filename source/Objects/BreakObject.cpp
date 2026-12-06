@@ -782,17 +782,6 @@ BreakObject_c* BreakManager_c::GetFirstFreeSlot()
     return NULL;
 }
 
-void BreakManager_c::ResetAll()
-{
-    for (int32 i = 0; i < MAX_BREAK_OBJECTS; i++)
-    {
-        if (m_breakObjects[i].m_active)
-        {
-            m_breakObjects[i].Exit();
-        }
-    }
-}
-
 bool8 BreakObject_c::Init(CObject* pObj, RwV3d* vel, float error, int32 breakStyle)
 {
     if (pObj->m_pRwObject == NULL)

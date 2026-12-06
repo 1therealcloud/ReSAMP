@@ -816,9 +816,6 @@
     <ClCompile Include="Renderer\lightning.cpp">
       <Filter>Renderer</Filter>
     </ClCompile>
-    <ClCompile Include="Renderer\Lines.cpp">
-      <Filter>Renderer</Filter>
-    </ClCompile>
     <ClCompile Include="Renderer\mblur.cpp">
       <Filter>Renderer</Filter>
     </ClCompile>
@@ -2002,9 +1999,6 @@
       <Filter>Renderer</Filter>
     </ClInclude>
     <ClInclude Include="Renderer\HierarchyIds.h">
-      <Filter>Renderer</Filter>
-    </ClInclude>
-    <ClInclude Include="Renderer\Lines.h">
       <Filter>Renderer</Filter>
     </ClInclude>
     <ClInclude Include="Renderer\mblur.h">

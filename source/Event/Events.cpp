@@ -2958,24 +2958,6 @@ bool CEventGunAimedAt::AffectsPed(CPed* pPed) const
     return true;
 }
 
-void CEventGunAimedAt::AddGunAimedAtEventToVehicleOccupants(const CVehicle& vehicle, CPed* pAggressorPed)
-{
-    int i;
-    for (i = 0; i < vehicle.m_nMaxPassengers; i++)
-    {
-        if (vehicle.pPassengers[i])
-        {
-            CEventGunAimedAt event(pAggressorPed);
-            vehicle.pPassengers[i]->GetPedIntelligence()->AddEvent(event, false);
-        }
-    }
-    if (vehicle.pDriver)
-    {
-        CEventGunAimedAt event(pAggressorPed);
-        vehicle.pDriver->GetPedIntelligence()->AddEvent(event, false);
-    }
-}
-
 bool CEventGunAimedAt::IsCriminalEvent() const
 {
     if (m_pAggressorPed && m_pAggressorPed->IsPlayer())

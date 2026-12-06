@@ -67,10 +67,6 @@ public:
     {
         return m_bTimestamps;
     }
-    LONG GetChatWindowBottom()
-    {
-        return m_nWindowBottom;
-    }
 
     void ResetDialogControls(CDXUTDialog* dialog);
     void UpdateScrollbar();

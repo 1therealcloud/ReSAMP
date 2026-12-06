@@ -2032,38 +2032,6 @@ void CTaskSequences::CleanUpForShutdown()
     }
 }
 
-int32 CTaskSequences::GetAvailableSlot(Bool8 bSequenceForMission)
-{
-    int32 iSequenceID = -1;
-    int32 i;
-    int32 StartIndex, EndIndex;
-    // the first half of the slots is for ambient sequences, the second for missions'
-    if (bSequenceForMission)
-    {
-        StartIndex = MAX_NUM_SEQUENCE_TASKS / 2;
-        EndIndex = MAX_NUM_SEQUENCE_TASKS;
-    }
-    else
-    {
-        StartIndex = 0;
-        EndIndex = MAX_NUM_SEQUENCE_TASKS / 2;
-    }
-
-    for (i = StartIndex; i < EndIndex; i++)
-    {
-        if (!ms_bIsOpened[i])
-        {
-            const CTaskComplexSequence& sequence = ms_taskSequence[i];
-            if (sequence.IsEmpty())
-            {
-                iSequenceID = i;
-                break;
-            }
-        }
-    }
-    return iSequenceID;
-}
-
 CTaskComplexBeInGroup::CTaskComplexBeInGroup(const int iGroupID, const bool bIsLeader) :
     CTaskComplex(), m_iGroupID(iGroupID), m_bIsLeader(bIsLeader), m_pPed(NULL), m_pTaskMainGroup(NULL), m_iTaskMainGroupType(CTaskTypes::TASK_NONE), m_pTaskSecondaryGroup(NULL),
     m_iTaskSecondaryGroupSlot(-1)
@@ -2729,20 +2697,9 @@ int32 CTaskSimpleIKManager::AddIKChainTask(CTaskSimpleIKChain* pIKChainTask, int
     return slotID;
 }
 
-void CTaskSimpleIKManager::RemoveIKChainTask(int32 slotID)
-{
-    delete m_pIKChainTasks[slotID];
-    m_pIKChainTasks[slotID] = NULL;
-}
-
 void CTaskSimpleIKManager::BlendOut(int32 slotID, int32 blendOutTime)
 {
     m_pIKChainTasks[slotID]->BlendOut(blendOutTime);
-}
-
-bool8 CTaskSimpleIKManager::IsSlotEmpty(int32 slotID)
-{
-    return m_pIKChainTasks[slotID] == NULL;
 }
 
 CTaskSimpleIKChain* CTaskSimpleIKManager::GetTaskAtSlot(int32 slotID)
@@ -3063,11 +3020,6 @@ void CTaskSimpleIKPointArm::UpdatePointArmInfo(char* idString, CEntity* pEntity,
         m_pIKChain->UpdateOffset(m_offsetBoneTag, m_offsetPos);
         m_pIKChain->UpdateTarget(true);
     }
-}
-
-CEntity* CTaskSimpleIKPointArm::GetPointAtEntity()
-{
-    return m_pEntity;
 }
 
 CTaskSimpleTriggerLookAt::CTaskSimpleTriggerLookAt(CEntity* pEntity, int32 time, int32 offsetBoneTag, RwV3d offsetPos, bool8 useTorso, float speed, int32 blendTime, int32 priority)

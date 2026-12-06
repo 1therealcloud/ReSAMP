@@ -104,12 +104,7 @@ public:
     static bool CamStairsForPlayer();
     static bool Cam1stPersonForPlayer();
     static bool NoPolice();
-    static bool PoliceAbandonCars();
-    static bool InRoomForAudio();
-    static bool FewerCars();
-    static bool FewerPeds();
     static bool CamNoRain();
     static bool PlayerNoRain();
-    static bool DoINeedToLoadCollision();
     static bool DoExtraAirResistanceForPlayer();
 };

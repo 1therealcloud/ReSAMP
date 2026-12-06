@@ -39,14 +39,6 @@ CFire::CFire()
     Initialise();
 }
 
-// PC-only stub with no name or use in any source (was FAKEMATCH #2910; closed as unimprovable, maintainer 2026-11-19)
-// ReturnFloatMax is written as a free function with an invented name: nothing in the exe
-// refers to it, so its class, name and parameters are unknown, and only its address puts it here.
-float ReturnFloatMax() // real name unknown: named from what it does; nothing calls it (was sub_538B20)
-{
-    return FLT_MAX;
-}
-
 void CFire::Initialise()
 {
     m_bActive = false;
@@ -115,20 +107,6 @@ CFire* CFireManager::GetNextFreeFire(Bool8 bCanOverwriteAnExistingFire)
     }
 
     return NULL;
-}
-
-UInt16 CFireManager::GetNumOfNonScriptFires()
-{
-    UInt16 loop;
-    UInt16 TotalNonScriptFires = 0;
-
-    for (loop = 0; loop < MAX_NUM_FIRES; loop++)
-    {
-        if (m_Fires[loop].m_bActive && !m_Fires[loop].m_bCreatedByScript)
-            TotalNonScriptFires++;
-    }
-
-    return TotalNonScriptFires;
 }
 
 CFire* CFireManager::FindNearestFire(const CVector& vSearchPosition, const bool bRequireUnattendedFire, const bool bRequireNonScriptFire)
@@ -437,51 +415,6 @@ bool CFireManager::ExtinguishPointWithWater(CVector Coors, float Radius, float f
     return foundFireToExtinguish;
 }
 
-bool8 CFireManager::IsScriptFireExtinguished(Int16 FireNum)
-{
-    return !m_Fires[FireNum].m_bActive;
-}
-
-void CFireManager::RemoveScriptFire(Int16 FireNum)
-{
-    if (m_Fires[FireNum].m_bCreatedByScript)
-    {
-        m_Fires[FireNum].m_bCreatedByScript = false;
-        m_Fires[FireNum].Extinguish();
-    }
-}
-
-void CFireManager::RemoveAllScriptFires()
-{
-    for (int32 FireNum = 0; FireNum < MAX_NUM_FIRES; FireNum++)
-    {
-        if (m_Fires[FireNum].m_bCreatedByScript)
-        {
-            m_Fires[FireNum].m_bCreatedByScript = false;
-            m_Fires[FireNum].Extinguish();
-        }
-    }
-}
-
-void CFireManager::ClearAllScriptFireFlags()
-{
-    for (int32 FireNum = 0; FireNum < MAX_NUM_FIRES; FireNum++)
-        m_Fires[FireNum].m_bCreatedByScript = false;
-}
-
-void CFireManager::SetScriptFireAudio(Int16 FireNum, bool bAudioFlag)
-{
-    if (bAudioFlag)
-        m_Fires[FireNum].m_bMakesNoise = true;
-    else
-        m_Fires[FireNum].m_bMakesNoise = false;
-}
-
-CVector& CFireManager::GetScriptFireCoords(Int16 FireNum)
-{
-    return m_Fires[FireNum].m_vLocation;
-}
-
 UInt8 CCreepingFire::m_aFireStatus[CRFIRE_GRIDSIZE][CRFIRE_GRIDSIZE];
 
 int32 CFireManager::GetNumFiresInRange(CVector* pos, float range)
@@ -503,39 +436,6 @@ int32 CFireManager::GetNumFiresInRange(CVector* pos, float range)
     return numFiresInRange;
 }
 
-int32 CFireManager::GetNumFiresInArea(float MinX, float MinY, float MinZ, float MaxX, float MaxY, float MaxZ)
-{
-    int numFiresInRange = 0;
-
-    for (int32 i = 0; i < MAX_NUM_FIRES; i++)
-    {
-        if (m_Fires[i].m_bActive && !m_Fires[i].m_bCreatedByScript)
-        {
-            if (m_Fires[i].m_vLocation.x >= MinX && m_Fires[i].m_vLocation.x <= MaxX)
-            {
-                if (m_Fires[i].m_vLocation.y >= MinY && m_Fires[i].m_vLocation.y <= MaxY)
-                {
-                    if (m_Fires[i].m_vLocation.z >= MinZ && m_Fires[i].m_vLocation.z <= MaxZ)
-                        numFiresInRange++;
-                }
-            }
-        }
-    }
-
-    return numFiresInRange;
-}
-
-void CCreepingFire::SetReadyToBurn()
-{
-    Int32 i, ii;
-
-    for (i = 0; i < CRFIRE_GRIDSIZE; i++)
-    {
-        for (ii = 0; ii < CRFIRE_GRIDSIZE; ii++)
-            m_aFireStatus[i][ii] = CRFRSTAT_READY;
-    }
-}
-
 void CCreepingFire::Update()
 {
     Int32 X, Y;
@@ -553,90 +453,6 @@ void CCreepingFire::Update()
             m_aFireStatus[X][Y]--;
             break;
     }
-}
-
-Int32 CFireManager::StartScriptFire(const CVector& Coors, CEntity* pEntity, float fFireSize, bool8 bExtinguishEnabled, Int8 NumGenerationsAllowed, Int32 Strength)
-{
-    CFire* pNewFire;
-    CPed* pBurningPed;
-    CVehicle* pBurningVehicle;
-    Int32 FireIndex, UniqueID;
-
-    if (pEntity)
-    {
-        if (pEntity->GetIsTypePed())
-        {
-            pBurningPed = (CPed*)pEntity;
-            if (pBurningPed->m_pFire)
-            {
-                pBurningPed->m_pFire->m_bCreatedByScript = false;
-                pBurningPed->m_pFire->Extinguish();
-            }
-        }
-        else if (pEntity->GetIsTypeVehicle())
-        {
-            pBurningVehicle = (CVehicle*)pEntity;
-            if (pBurningVehicle->m_pFire)
-            {
-                pBurningVehicle->m_pFire->m_bCreatedByScript = false;
-                pBurningVehicle->m_pFire->Extinguish();
-            }
-
-            if (pBurningVehicle->GetBaseVehicleType() == VEHICLE_TYPE_CAR)
-            {
-                if (((CAutomobile*)pBurningVehicle)->Damage.GetEngineStatus() >= DT_ENGINE_ON_FIRE)
-                    ((CAutomobile*)pBurningVehicle)->Damage.SetEngineStatus(215);
-            }
-        }
-    }
-
-    pNewFire = GetNextFreeFire(true);
-    if (pNewFire == NULL)
-        return -1;
-
-    pNewFire->m_bActive = true;
-    pNewFire->m_bCreatedByScript = true;
-    pNewFire->m_bMakesNoise = true;
-    pNewFire->m_vLocation = Coors;
-    pNewFire->m_bBeingExtinguished = false;
-    pNewFire->m_bFirstGeneration = true;
-    pNewFire->m_nNumGenerationsAllowed = NumGenerationsAllowed < gFireManager.m_nMaxGenerationsAllowed ? NumGenerationsAllowed : gFireManager.m_nMaxGenerationsAllowed;
-
-    CLEAR_REFERENCE(pNewFire->m_pEntityOnFire);
-    pNewFire->m_pEntityOnFire = pEntity;
-    if (pEntity)
-        REGISTER_REFERENCE(pEntity, &pNewFire->m_pEntityOnFire);
-
-    CLEAR_REFERENCE(pNewFire->m_pEntityStartedFire);
-    pNewFire->m_pEntityStartedFire = NULL;
-
-    pNewFire->m_Strength = Strength;
-
-    if (pEntity)
-    {
-        CVector posFire;
-        posFire.x = posFire.y = posFire.z = 0.0f;
-
-        if (pEntity->GetIsTypePed())
-        {
-            ((CPed*)pEntity)->m_pFire = pNewFire;
-            posFire = pEntity->GetPosition();
-            pNewFire->CreateFxSysForStrength(&posFire, NULL);
-        }
-        else if (pEntity->GetIsTypeVehicle())
-        {
-            ((CVehicle*)pEntity)->m_pFire = pNewFire;
-            posFire = pEntity->GetPosition();
-            pNewFire->CreateFxSysForStrength(&posFire, NULL);
-        }
-    }
-    else
-        pNewFire->CreateFxSysForStrength((RwV3d*)&Coors, NULL);
-
-    FireIndex = (Int32)(pNewFire - m_Fires);
-    UniqueID = CScriptState::GetNewUniqueScriptThingIndex(FireIndex, SCRIPT_THING_FIRE);
-
-    return UniqueID;
 }
 
 bool CCreepingFire::TryToStartFireAtCoors(CVector NewFireCoors, Int8 NewNumGenerationsAllowed, bool bIgnoreMaterial, bool bCreatedByScript, float MaxDownDist)

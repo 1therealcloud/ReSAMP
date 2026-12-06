@@ -62,16 +62,13 @@ public:
     static bool InitialiseCoreDataAfterRW();
     static void ShutdownRenderWare();
     static void FinalShutdown();
-    static void InitAfterLostFocus();
     static bool Init1(const char* pDatFile);
     static bool Init2(const char* pDatFile);
     static bool Init3(const char* pDatFile);
     static bool Initialise(const char* pDatFile);
     // libGTASA's DWARF declares this (Game.h:93); no libGTASA unit defines it
     static void GameResetSpecialStuff();
-    static void ReloadIPLs();
     static void Process();
-    static void GenerateTempPedAtStartOfNetworkGame();
     static bool CanSeeOutSideFromCurrArea();
     static bool CanSeeWaterFromCurrArea();
     static void TidyUpMemory(bool bMoveTextures, bool bWait);

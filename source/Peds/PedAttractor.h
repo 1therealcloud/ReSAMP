@@ -80,10 +80,6 @@ public:
     CPed* GetTailOfQueue() const;
     int GetQueueSlot(const CPed* pPed) const;
     virtual int GetType() const = 0;
-    const char* GetScriptName() const
-    {
-        return m_scriptName;
-    }
     static void* operator new(size_t nSize);
     static void operator delete(void* pVoid);
 
@@ -435,7 +431,6 @@ public:
     bool HasEmptySlot(const C2dEffect* pEffect, const CEntity* pEntity);
     bool DeRegisterPed(CPed* pPed, CPedAttractor* pAttractor);
     bool RemoveEffect(const C2dEffect* pEffect) const;
-    bool HasQueueTailArrivedAtSlot(const C2dEffect* pEffect, const CEntity* pEntity);
     static void ComputeEffectPos(const C2dEffect* pEffect, const CMatrix& mat, CVector& vPos);
     static void ComputeEffectQueueDir(const C2dEffect* pEffect, const CMatrix& mat, CVector& vQueueDir);
     static void ComputeEffectUseDir(const C2dEffect* pEffect, const CMatrix& mat, CVector& vUseDir);
@@ -443,7 +438,6 @@ public:
     static bool IsApproachable(C2dEffect* pEffect, const CMatrix& mat, const int iSlot, CPed* pPed);
     CPed* GetPedUsingEffect(const C2dEffect* pEffect, const CEntity* pEntity);
     const CPedAttractor* GetRelevantAttractor(const CPed* pPed, const C2dEffect* pEffect, const CEntity* pEntity) const;
-    void RestoreStuffFromMem();
 
 private:
     CPedAttractor* FindAssociatedAttractor(const C2dEffect* pEffect, const CEntity* pEntity, const std::vector<CPedAttractor*>& attractors) const;
@@ -470,5 +464,4 @@ public:
     float m_dist;
     CPedAttractorPedPlacer();
     ~CPedAttractorPedPlacer();
-    static void PlacePedAtEffect(const C2dEffect& effect, CEntity* pEntity, CPed* pPed, float dist);
 };

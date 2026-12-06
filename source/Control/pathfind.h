@@ -384,7 +384,6 @@ public:
     void AddNodeToList(CPathNode* pNode, Int32 Dist);
     bool These2NodesAreAdjacent(CNodeAddress Node1, CNodeAddress Node2);
     float CalcDistToAnyConnectingLinks(CPathNode* pNode, CVector SearchCoors);
-    float FindNodeOrientationForCarPlacementFacingDestination(CNodeAddress CarNode, float DestX, float DestY, bool bTowardsDest);
     Int16 FindHashValue(Int32 Dist)
     {
         return Dist & (PF_HASH_TABLE_SIZE - 1);
@@ -398,15 +397,7 @@ public:
     void StoreDetachedNodeInfoCar(Int32 NodeNumber, Int8 TypeOfNode, Int32 LinkedTo, float X, float Y, float Z, float Width, Int8 LanesIn, Int8 LanesOut, bool bSwitchedOff,
                                   bool bBetweenLevels, UInt8 Speed, bool bRoadBlock, bool bWaterNode, UInt8 Density, bool bUnderBridge, UInt8 ArgSpecialFunction);
     void ArrangeOneNodeList(CPathInfoForObject*, Int16);
-    void RegisterMarker(CVector* pCoors);
-    bool ThisNodeWillLeadIntoADeadEnd(CPathNode* pToNode, CPathNode* pFromNode);
-    void TidyUpNodeSwitchesAfterMission();
-    void SwitchRoadsInAngledArea(float X1, float Y1, float Z1, float X2, float Y2, float Z2, float DistanceFrom1To4, Bool8 bCarNodes, Bool8 bOnOrOff);
     bool ThisNodeHasToBeSwitchedOff(CPathNode* pNode);
-    void UnMarkAllRoadNodesAsDontWander();
-    void MarkRoadsBetweenLevelsInArea(float MinX, float MaxX, float MinY, float MaxY, float MinZ, float MaxZ);
-    void PedMarkRoadsBetweenLevelsInArea(float MinX, float MaxX, float MinY, float MaxY, float MinZ, float MaxZ);
-    void MarkRoadsBetweenLevelsNodeAndNeighbours(Int32 Node);
     bool TestForPedTrafficLight(CNodeAddress Node1, CNodeAddress Node2);
     bool TestCrossesRoad(CNodeAddress Node1, CNodeAddress Node2);
     void FindNextNodeWandering(UInt8 GraphType, CVector CurrentCoors, CNodeAddress* pCurrentNode, CNodeAddress* pResultNode, UInt8 Direction, UInt8* pDirectionFound);
@@ -416,8 +407,6 @@ public:
     Int32 FindYRegionForCoors(float Y);
     float FindXCoorsForRegion(Int32 Region);
     float FindYCoorsForRegion(Int32 Region);
-    void FindStartPointOfRegion(Int32 RegionX, Int32 RegionY, float& ResultX, float& ResultY);
-    void TakeWidthIntoAccountForCoors(CNodeAddress Node1, CNodeAddress Node2, UInt16 RandomSeed, float* pX, float* pY);
     void MarkRegionsForCoors(CVector Coors, float Range);
     void SetPathsNeededAtPosition(const CVector& posn);
     void ReleaseRequestedNodes();
@@ -428,29 +417,15 @@ public:
     void DoPathSearch(UInt8 GraphType, CVector StartCoors, CNodeAddress StartNode, CVector TargetCoors, CNodeAddress* pNodeList, Int16* pNumNodesGiven, Int32 NumNodesRequested,
                       float* pDistance, float CutoffDistForNodeSearch, CNodeAddress* pGivenTargetNode, float MaxSearchDistance, bool bDontGoAgainstTraffic,
                       CNodeAddress NodeToAvoid, bool bAmphibiousVehicle, bool bBoat);
-    void CountFloodFillGroups(UInt8 GraphType);
-    void CheckGrid();
     void FindNodeClosestInRegion(CNodeAddress* pNodeFound, UInt16 Region, CVector SearchCoors, UInt8 GraphType, float* pClosestDist, bool bIgnoreSwitchedOff,
                                  bool bIgnoreAlreadyFound, bool bBoatNodes, bool bIgnoreInteriors);
     CNodeAddress FindNodeClosestToCoors(CVector SearchCoors, UInt8 GraphType, float CutoffDist, bool bIgnoreSwitchedOff, bool bIgnoreBetweenLevels, bool bIgnoreAlreadyFound,
                                         bool bBoatNodes, bool bIgnoreInteriors);
-    CNodeAddress FindNthNodeClosestToCoors(CVector SearchCoors, UInt8 GraphType, float CutoffDist, bool bIgnoreSwitchedOff, bool bIgnoreBetweenLevels, Int32 N, bool bWaterNode,
-                                           bool bIgnoreInteriors, CNodeAddress* pNMinus1th);
-    void Find2NodesForCarCreation(CVector SearchCoors, CNodeAddress* ClosestNode, CNodeAddress* OtherNode, bool bIgnoreSwitchedOff);
     void RecordNodesClosestToCoors(CVector SearchCoors, UInt8 GraphType, Int32 NoOfNodes, CNodeAddress* ClosestNodes, float CutoffDist, bool bIgnoreSwitchedOff,
                                    bool bIgnoreBetweenLevels, bool bWaterNode, bool bIgnoreInteriors);
-    Int32 RecordNodesInCircle(const CVector& Centre, const float Radius, UInt8 GraphType, Int32 NoOfNodes, CNodeAddress* Nodes, bool bIgnoreSwitchedOff, bool bIgnoreBetweenLevels,
-                              bool bIgnoreAlreadyFound, bool bBoatNodes, bool bIgnoreInteriors);
     CNodeAddress FindNodeClosestToCoorsFavourDirection(CVector SearchCoors, UInt8 GraphType, float DirX, float DirY);
-    void FindNodePairClosestToCoors(CVector SearchCoors, UInt8 GraphType, CNodeAddress* pNode1, CNodeAddress* pNode2, float* pOrientation, float MinDistApart,
-                                    float CutoffDistForNodeSearch, bool bIgnoreSwitchedOff, bool bIgnoreBetweenLevels, bool bWaterNode);
     Int32 FindNodeNearCoors(CVector, UInt8, float, float);
-    float FindNodeOrientationForCarPlacement(CNodeAddress CarNode);
     UInt8 GenerateCarCreationCoors(float, float, float, float, float, float, bool, CVector*, CNodeAddress*, CNodeAddress*, float*, bool);
-    UInt8 GeneratePedCreationCoors(float CentreX, float CentreY, float MinRad, float MaxRad, float MinRadClose, float MaxRadClose, CVector* pResult, CNodeAddress* pFromNode,
-                                   CNodeAddress* pToNode, float* pFraction, bool bIncludeSwitchedOffs, CMatrix* pInvCam);
-    bool GeneratePedCreationCoors_Interior(float CentreX, float CentreY, CVector* pResult, CNodeAddress* pFromNode, CNodeAddress* pToNode, float* pFraction);
-    bool TestCoorsCloseness(CVector Coors, UInt8 GraphType, CVector PlayerCoors);
     float CalcRoadDensity(float TestX, float TestY);
     void SwitchRoadsOffInArea(float MinX, float MaxX, float MinY, float MaxY, float MinZ, float MaxZ, bool SwitchRoadsOff, bool bCars, bool bBackToOriginal);
     void SwitchPedRoadsOffInArea(float MinX, float MaxX, float MinY, float MaxY, float MinZ, float MaxZ, bool SwitchRoadsOff, bool bBackToOriginal);
@@ -458,15 +433,10 @@ public:
                                           bool bBackToOriginal);
     void SwitchOffNodeAndNeighbours(CPathNode* pNode, CPathNode** ppNextNode1, CPathNode** ppNextNode2, bool bWhatToSwitchTo, bool bBackToOriginal);
     Int32 CountNeighboursToBeSwitchedOff(CPathNode* pNode);
-    void MarkRoadNodeAsDontWander(float NodeX, float NodeY, float NodeZ);
     CVector FindNodeCoorsForScript(CNodeAddress Node, bool* pSuccess);
     CVector FindNodeCoorsForScript(CNodeAddress CurrentNode, CNodeAddress NewNode, float* pOrientation, bool* pSuccess);
-    void MakeRequestForNodesToBeLoaded(float MinX, float MaxX, float MinY, float MaxY);
-    bool HaveRequestedNodesBeenLoaded();
     void AddDynamicLinkBetween2Nodes(CNodeAddress NodeAddress1, CNodeAddress NodeAddress2);
-    CNodeAddress ReturnInteriorNodeIndex(UInt32 ID, Int32 Index);
     CLinkAddress FindLinkBetweenNodes(CNodeAddress Node1, CNodeAddress Node2);
-    CVector FindParkingNodeInArea(float MinX, float MaxX, float MinY, float MaxY, float MinZ, float MaxZ);
     void LoadPathFindData(Int32 Region);
     void LoadPathFindData(RwStream* pStream, Int32 Region);
     void UnLoadPathFindData(Int32 Region);

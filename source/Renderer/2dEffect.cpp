@@ -142,35 +142,6 @@ CScriptedEffectPairs::CScriptedEffectPairs()
 
 CScriptedEffectPairs::~CScriptedEffectPairs() {}
 
-int32 CScripted2dEffects::AddScripted2DEffect(const float fRadius)
-{
-    int32 i2dEffectID = -1;
-    int32 i;
-
-    for (i = 0; i < MAX_NUM_SCRIPTED_EFFECTS; i++)
-    {
-        if (!ms_activated[i])
-        {
-            i2dEffectID = i;
-            ms_activated[i2dEffectID] = true;
-            ms_effectSequenceTaskIDs[i2dEffectID] = -1;
-            ms_userLists[i2dEffectID].Flush();
-            ms_effectPairs[i2dEffectID].Flush();
-            ms_useAgainFlags[i2dEffectID] = false;
-            ms_radii[i2dEffectID] = fRadius;
-            break;
-        }
-    }
-
-    return i2dEffectID;
-}
-
-void CScripted2dEffects::ReturnScripted2DEffect(int32 id)
-{
-    ms_activated[id] = false;
-    GetPedAttractorManager()->RemoveEffect(&ms_effects[id]);
-}
-
 void CScriptedEffectPairs::Flush()
 {
     int i;
@@ -178,15 +149,6 @@ void CScriptedEffectPairs::Flush()
         m_pairs[i].Flush();
 
     m_iNoOfPairs = 0;
-}
-
-void CScriptedEffectPairs::AddPair(const CScriptedEffectPair& a)
-{
-    if (m_iNoOfPairs < MAX_NUM_EFFECT_PAIRS)
-    {
-        m_pairs[m_iNoOfPairs] = a;
-        m_iNoOfPairs++;
-    }
 }
 
 const CScriptedEffectPairs& CScripted2dEffects::GetEffectPairs(const C2dEffect* pEffect)

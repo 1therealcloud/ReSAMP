@@ -153,27 +153,6 @@ void CDXUTDialog::SetCaptionText(const char* text)
     while (value);
 }
 
-void CDXUTDialog::RemoveControl(int ID)
-{
-    for (int i = 0; i < m_Controls.GetSize(); i++)
-    {
-        CDXUTControl* pControl = m_Controls.GetAt(i);
-        if (pControl->GetID() == ID)
-        {
-            ClearFocus();
-            if (s_pControlFocus == pControl)
-                s_pControlFocus = nullptr;
-            if (s_pControlPressed == pControl)
-                s_pControlPressed = nullptr;
-            if (m_pControlMouseOver == pControl)
-                m_pControlMouseOver = nullptr;
-            delete pControl;
-            m_Controls.Remove(i);
-            return;
-        }
-    }
-}
-
 void CDXUTDialog::RemoveAllControls()
 {
     if (s_pControlFocus && s_pControlFocus->m_pDialog == this)
@@ -437,12 +416,6 @@ CDXUTControl* CDXUTDialog::GetControlAtPoint(POINT pt)
     return nullptr;
 }
 
-void CDXUTDialog::OnMouseUp(POINT pt)
-{
-    s_pControlPressed = nullptr;
-    m_pControlMouseOver = nullptr;
-}
-
 void CDXUTDialog::OnMouseMove(POINT pt)
 {
     CDXUTControl* pControl = GetControlAtPoint(pt);
@@ -472,17 +445,6 @@ HRESULT CDXUTDialog::SetDefaultElement(UINT nControlType, UINT iElement, CDXUTEl
     pNewHolder->Element = *pElement;
     m_DefaultElements.Add(pNewHolder);
     return S_OK;
-}
-
-CDXUTElement* CDXUTDialog::GetDefaultElement(UINT nControlType, UINT iElement)
-{
-    for (int i = 0; i < m_DefaultElements.GetSize(); i++)
-    {
-        DXUTElementHolder* pElementHolder = m_DefaultElements.GetAt(i);
-        if (pElementHolder->nControlType == nControlType && pElementHolder->iElement == iElement)
-            return &pElementHolder->Element;
-    }
-    return nullptr;
 }
 
 HRESULT CDXUTDialog::InitControl(CDXUTControl* pControl)
@@ -1843,14 +1805,6 @@ void CDXUTEditBox::PlaceCaret(int nCP)
     }
 }
 
-void CDXUTEditBox::ClearText()
-{
-    m_Buffer.Clear();
-    m_nFirstVisible = 0;
-    PlaceCaret(0);
-    m_nSelStart = 0;
-}
-
 void CDXUTEditBox::SetText(LPCWSTR wszText, bool bSelected)
 {
     m_Buffer.SetText(wszText);
@@ -2445,11 +2399,6 @@ void CDXUTButtonDL::Render(float elapsed)
     element->FontColor.Blend(state, elapsed, rate);
     m_pDialog->DrawSprite(element, &rect);
     m_pDialog->DrawTextA(text, element, &rect, false, -1);
-}
-
-CDXUTButtonDL* CDXUTDialogDL::GetButton(CDXUTDialog* dialog, int id)
-{
-    return (CDXUTButtonDL*)dialog->GetControl(id, DXUT_CONTROL_BUTTON);
 }
 
 HRESULT CDXUTDialogDL::AddButton(CDXUTDialog* dialog, int id, const char* text, int x, int y, int width, int height, UINT hotkey, bool isDefault, CDXUTButtonDL** created)

@@ -219,33 +219,6 @@ void CMissionTextOffsets::Load(const UInt32 Bytes, s_native FileId, UInt32* pNum
     NumberOfEntries = NumOfEntries;
 }
 
-char CText::GetUpperCase(const char C)
-{
-    switch (LanguageCode)
-    {
-        case 'e':
-            if (C >= 'a' && C <= 'z')
-                return C - ('a' - 'A');
-            break;
-        case 'f':
-            if (C >= 'a' && C <= 'z')
-                return C - ('a' - 'A');
-            if (C >= 128 && C <= 255)
-                return FrenchUpperCaseTable[C - 128];
-            break;
-        case 'g':
-        case 'i':
-        case 's':
-            if (C >= 'a' && C <= 'z')
-                return C - ('a' - 'A');
-            if (C >= 128 && C <= 255)
-                return UpperCaseTable[C - 128];
-            break;
-    }
-
-    return C;
-}
-
 char* GxtCharToAscii(char* pInString, UInt8 amount_to_shift)
 {
     char* pU = pInString;

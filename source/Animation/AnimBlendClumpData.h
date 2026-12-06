@@ -94,10 +94,6 @@ public:
     {
         SetNumberOfBones(num);
     }
-    int32 GetNumberOfFrames()
-    {
-        return m_numFrames;
-    }
     // The inline body isn't in the DWARF; from its users (IKChain_c::Init)
     AnimBlendFrameData* GetFrameDataArray()
     {
@@ -114,19 +110,8 @@ public:
     {
         return m_pExtractedVelocity;
     }
-    // its one user (CCutsceneObject::SetModelIndex) sets the first frame's ANIMFRAME_VELOCITY_EXTRACTION_3D flag; the
-    // clearing branch is unconfirmed
-    void SetExtract3dVelocity(bool extract)
-    {
-        if (extract)
-            m_pFrameDataArray[0].Flags |= ANIMFRAME_VELOCITY_EXTRACTION_3D;
-        else
-            m_pFrameDataArray[0].Flags &= ~ANIMFRAME_VELOCITY_EXTRACTION_3D;
-    }
     ListLink* GetList()
     {
         return &m_list;
     }
-    void LoadFramesIntoSPR();
-    void ForAllFramesInSPR(AnimBlendFrameCallback cb, void* pData, uint32 addr);
 };

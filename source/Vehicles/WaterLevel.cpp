@@ -61,11 +61,6 @@ float CWaterLevel::m_fWaterFogInsideFadeSpeed = 0.04f;
 extern "C"
 {
     bool bSplitBigPolys = true;
-    // nothing reads it
-    float fUnusedWave2Value = 0.5f;
-    float fWave2InvLength = 0.03f;
-    float fWave2NormScale = 0.5f;
-    float fWave2Ampl = 0.1f;
 }
 
 static int32 AlphaMain = 160;
@@ -75,20 +70,12 @@ extern "C"
 {
     int32 AlphaSecond = 90;
     int32 HighLightAlpha = 255;
-    uint8 nWakeAlpha = 192;
-    float fUnder1 = 4.0f;
-    float fUnder2 = 2.5f;
-    float fUnder3 = 1.5f;
     float CurrentTextureShiftU = 0.5f;
     float CurrentTextureShiftV = 0.5f;
     float CurrentTextureShiftSecondU = 0.5f;
     float CurrentTextureShiftSecondV = 0.5f;
     // the highlight layer's texture scale
     float TEXTURE_SCALE_HIGHLIGHT = 0.1f;
-    // nothing reads these
-    int32 nUnusedWaterValue1 = 1;
-    float fUnusedWaterValue2 = 5.0f;
-    int32 nUnusedWaterValue3 = 100;
     float aUnusedWaterValues[32] = {0.3f,  0.12f, 0.87f, 0.39f, 0.84f, 0.23f, 0.03f, 0.94f, 0.34f, 0.76f, 0.55f, 0.92f, 0.27f, 0.45f, 0.92f, 0.5f,
                                     0.76f, 0.49f, 0.12f, 0.65f, 0.44f, 0.87f, 0.77f, 0.43f, 0.12f, 0.06f, 0.87f, 0.43f, 0.55f, 0.66f, 0.34f, 0.0f};
 }
@@ -98,7 +85,6 @@ static float MultY[8] = {0.75f, 0.9f, 0.95f, 0.82f, 0.7f, 0.75f, 0.9f, 1.0f};
 
 extern "C"
 {
-    uint8 nMaskAlpha = 230;
     float aAlphaFade[5] = {0.4f, 1.0f, 0.2f, 1.0f, 0.4f};
 }
 
@@ -126,8 +112,6 @@ static float fWaterFogVolumeLeaveFadeWaitTimer;
 static float fWaterFogInsideFader;
 static bool gbPlayerIsInsideWaterFog;
 static Int32 gWaterFogIndex;
-// nothing refers to it
-int32 waterLevelUnreferencedWord;
 // debug flag: colours each quad by its index
 static bool bViewPolys;
 extern "C"
@@ -136,8 +120,6 @@ extern "C"
     float TEXTURE_ADDWAKEV;
     float TEXTURE_ADDWAKEU;
 }
-// nothing refers to these
-int32 waterLevelUnreferencedWords[5];
 // each texture's raster
 extern "C"
 {
@@ -292,56 +274,6 @@ void CWaterLevel::WaterLevelInitialise()
     texWaterwakeRaster = RwTextureGetRaster(gpWaterWakeTex);
 
     CTxdStore::PopCurrentTxd();
-}
-
-void CWaterLevel::FixVertexOnToLine(CWaterVertex* pVertex, CWaterVertex* pLineVertex1, CWaterVertex* pLineVertex2, float* pTotalChange)
-{
-    float OldVal1 = pVertex->m_P.m_BigWaves;
-    float OldVal2 = pVertex->m_P.m_SmallWaves;
-
-    if (pLineVertex1->m_X == pLineVertex2->m_X)
-    {
-        if (pVertex->m_X == pLineVertex1->m_X)
-        {
-            Int32 MinY = MIN(pLineVertex1->m_Y, pLineVertex2->m_Y);
-            Int32 MaxY = pLineVertex1->m_Y > pLineVertex2->m_Y ? pLineVertex1->m_Y : pLineVertex2->m_Y;
-
-            if (pVertex->m_Y > MinY && pVertex->m_Y < MaxY)
-            {
-                pVertex->m_P = CRenPar::InterpolateAll(pLineVertex1->m_P, pLineVertex2->m_P, ABS(pVertex->m_Y - pLineVertex1->m_Y) / (float)(MaxY - MinY));
-            }
-        }
-    }
-    else if (pLineVertex1->m_Y == pLineVertex2->m_Y)
-    {
-        if (pVertex->m_Y == pLineVertex1->m_Y)
-        {
-            Int32 MinX = pLineVertex1->m_X < pLineVertex2->m_X ? pLineVertex1->m_X : pLineVertex2->m_X;
-            Int32 MaxX = pLineVertex1->m_X > pLineVertex2->m_X ? pLineVertex1->m_X : pLineVertex2->m_X;
-
-            if (pVertex->m_X > MinX && pVertex->m_X < MaxX)
-            {
-                pVertex->m_P = CRenPar::InterpolateAll(pLineVertex1->m_P, pLineVertex2->m_P, ABS(pVertex->m_X - pLineVertex1->m_X) / (float)(MaxX - MinX));
-            }
-        }
-    }
-    else
-    {
-        Int32 MinY = pLineVertex1->m_Y < pLineVertex2->m_Y ? pLineVertex1->m_Y : pLineVertex2->m_Y;
-        Int32 MaxY = pLineVertex1->m_Y > pLineVertex2->m_Y ? pLineVertex1->m_Y : pLineVertex2->m_Y;
-        Int32 MinX = pLineVertex1->m_X < pLineVertex2->m_X ? pLineVertex1->m_X : pLineVertex2->m_X;
-        Int32 MaxX = pLineVertex1->m_X > pLineVertex2->m_X ? pLineVertex1->m_X : pLineVertex2->m_X;
-
-        if (pVertex->m_X > MinX && pVertex->m_X < MaxX && pVertex->m_Y > MinY && pVertex->m_Y < MaxY)
-        {
-            if ((pLineVertex2->m_X - pLineVertex1->m_X) * (pVertex->m_Y - pLineVertex1->m_Y) == (pLineVertex2->m_Y - pLineVertex1->m_Y) * (pVertex->m_X - pLineVertex1->m_X))
-            {
-                pVertex->m_P = CRenPar::InterpolateAll(pLineVertex1->m_P, pLineVertex2->m_P, ABS(pVertex->m_X - pLineVertex1->m_X) / (float)(MaxX - MinX));
-            }
-        }
-    }
-
-    *pTotalChange += ABS(OldVal1 - pVertex->m_P.m_BigWaves) + ABS(OldVal2 - pVertex->m_P.m_SmallWaves);
 }
 
 void CWaterLevel::FillQuadsAndTrianglesList()
@@ -2346,17 +2278,6 @@ void CWaterLevel::FindNearestWaterAndItsFlow()
     TheCamera.HeightOfNearestWater = HeightOfNearestWaterIgnoringFlatWater;
 }
 
-void CWaterLevel::RenderTransparentWater()
-{
-    if (!CGame::CanSeeWaterFromCurrArea())
-    {
-        return;
-    }
-
-    // unused
-    bool bIgnorePosX = false, bIgnoreNegX = false, bIgnorePosY = false, bIgnoreNegY = false;
-}
-
 void CWaterLevel::RenderBoatWakes()
 {
     RwRenderStateSet(rwRENDERSTATETEXTURERASTER, texWaterwakeRaster);
@@ -2593,20 +2514,6 @@ void CWaterLevel::RenderAndEmptyRenderBuffer()
     TempBufferIndicesStored = 0;
 }
 
-void CWaterLevel::ChangeWaterConfiguration(Int32 NewWaterConfig)
-{
-    if (NewWaterConfig != m_nWaterConfiguration)
-    {
-        m_nWaterConfiguration = NewWaterConfig;
-        WaterLevelInitialise();
-    }
-}
-
-void CWaterLevel::SyncWater()
-{
-    m_nWaterTimeOffset = CTimer::GetTimeInMilliseconds();
-}
-
 bool CWaterLevel::GetGroundLevel(const CVector& pos, float* groundZ, ColData* pColData, float H)
 {
     CColPoint TestColPoint;
@@ -2626,16 +2533,6 @@ bool CWaterLevel::GetGroundLevel(const CVector& pos, float* groundZ, ColData* pC
     }
 
     return false;
-}
-
-bool CWaterLevel::GetGroundLevel_WS(const CVector& pos, float* groundZ, ColData* pColData, float H)
-{
-    if (IsLocationOutOfWorldBounds_WS(pos, 0))
-    {
-        return false;
-    }
-
-    return GetGroundLevel(pos, groundZ, pColData, H);
 }
 
 bool CWaterLevel::IsLocationOutOfWorldBounds_WS(const CVector& pos, int32 nBorderValue)
@@ -2881,8 +2778,6 @@ void CWaterLevel::RenderWaterFog()
     CPostEffects::ImmediateModeRenderStatesReStore();
 }
 
-void CWaterLevel::RenderShipsOnHorizon() {}
-
 void CWaterLevel::HandleBeachToysStuff()
 {
     CVector PlayerPos = FindPlayerPed()->GetPosition();
@@ -2890,126 +2785,4 @@ void CWaterLevel::HandleBeachToysStuff()
     // unused
     static bool bIsFirstBall;
     static CVector prevBeachBallCreatedPos = PlayerPos;
-}
-
-CObject* CWaterLevel::CreateBeachToy(const CVector& pos, eBeachToy beachToy)
-{
-    if (CObject::nNoTempObjects >= MAX_TEMP_OBJECTS)
-        return NULL;
-
-    UInt16 ModelIndex = MI_BEACHBALL;
-    bool bObjectStatic = false;
-
-    switch (beachToy)
-    {
-        case BEACHTOY_BEACHTOWEL_ANY:
-        {
-            const int32 b = CGeneral::GetRandomNumber() & 7;
-            switch (b)
-            {
-                case 1:
-                case 7:
-                    beachToy = BEACHTOY_BEACHTOWEL02;
-                    break;
-                case 2:
-                case 6:
-                    beachToy = BEACHTOY_BEACHTOWEL03;
-                    break;
-                case 3:
-                case 5:
-                    beachToy = BEACHTOY_BEACHTOWEL04;
-                    break;
-                default:
-                    beachToy = BEACHTOY_BEACHTOWEL01;
-                    break;
-            }
-
-            if (CObject::nNoTempObjects >= MAX_TEMP_OBJECTS_FOR_TOWELS)
-                return NULL;
-            break;
-        }
-        case BEACHTOY_LOUNGE_ANY:
-        {
-            const int32 l = CGeneral::GetRandomNumber() & 7;
-            switch (l)
-            {
-                case 1:
-                case 7:
-                    beachToy = BEACHTOY_LOUNGE_WOOD_UP;
-                    break;
-                case 3:
-                case 5:
-                    beachToy = BEACHTOY_LOUNGE_WOOD_DN;
-                    break;
-                case 2:
-                case 4:
-                case 6:
-                    beachToy = BEACHTOY_LOUNGE_TOWEL_UP;
-                    break;
-                default:
-                    beachToy = BEACHTOY_LOUNGE_TOWEL_UP;
-                    break;
-            }
-            break;
-        }
-        default:
-            break;
-    }
-
-    switch (beachToy)
-    {
-        case BEACHTOY_BEACHBALL:
-            ModelIndex = MI_BEACHBALL;
-            bObjectStatic = false;
-            break;
-        case BEACHTOY_LOUNGE_WOOD_UP:
-            ModelIndex = miLoungeWoodUp;
-            bObjectStatic = false;
-            break;
-        case BEACHTOY_LOUNGE_TOWEL_UP:
-            ModelIndex = miLoungeTowelUp;
-            bObjectStatic = false;
-            break;
-        case BEACHTOY_LOUNGE_WOOD_DN:
-            ModelIndex = miLoungeWoodDn;
-            bObjectStatic = false;
-            break;
-        case BEACHTOY_LOTION:
-            ModelIndex = miLotion;
-            bObjectStatic = true;
-            break;
-        case BEACHTOY_BEACHTOWEL01:
-            ModelIndex = MI_BEACHTOWEL01;
-            bObjectStatic = true;
-            break;
-        case BEACHTOY_BEACHTOWEL02:
-            ModelIndex = miBeachtowel02;
-            bObjectStatic = true;
-            break;
-        case BEACHTOY_BEACHTOWEL03:
-            ModelIndex = miBeachtowel03;
-            bObjectStatic = true;
-            break;
-        case BEACHTOY_BEACHTOWEL04:
-            ModelIndex = MI_BEACHTOWEL04;
-            bObjectStatic = true;
-            break;
-    }
-
-    CObject* pComponent = new CObject(ModelIndex, true);
-
-    if (!pComponent)
-        return NULL;
-
-    pComponent->SetPosition(pos);
-    pComponent->UpdateRwMatrix();
-    pComponent->m_vecMoveSpeed = CVector(0.0f, 0.0f, 0.0f);
-    pComponent->SetTurnSpeed(0.0f, 0.0f, 0.0f);
-    pComponent->ObjectCreatedBy = TEMP_OBJECT;
-    pComponent->SetIsStatic(bObjectStatic);
-    CObject::nNoTempObjects++;
-    pComponent->m_nEndOfLifeTime = CTimer::GetTimeInMilliseconds() + BEACH_TOY_LIFETIME;
-    CWorld::Add(pComponent);
-
-    return pComponent;
 }

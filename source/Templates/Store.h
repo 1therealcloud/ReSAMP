@@ -22,10 +22,6 @@ public:
     {
         return m_storeArray[i];
     }
-    int32 GetItemsUsed()
-    {
-        return m_nextItem;
-    }
     void SetItemsUsed(int32 num)
     {
         m_nextItem = num;

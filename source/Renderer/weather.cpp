@@ -524,24 +524,6 @@ void CWeather::ForceWeatherNow(Int16 Type)
     NewWeatherType = OldWeatherType = Type;
 }
 
-void CWeather::SetWeatherToAppropriateTypeNow()
-{
-    Int8* pWeatherList;
-
-    CVector Coors = FindPlayerCoors();
-    UpdateWeatherRegion(&Coors);
-
-    pWeatherList = FindWeatherTypesList();
-
-    ForcedWeatherType = -1;
-    NewWeatherType = OldWeatherType = pWeatherList[0];
-}
-
-void CWeather::ReleaseWeather()
-{
-    ForcedWeatherType = -1;
-}
-
 Int8* CWeather::FindWeatherTypesList()
 {
     switch (WeatherRegion)
@@ -561,8 +543,6 @@ Int8* CWeather::FindWeatherTypesList()
             return WeatherTypesListDefault;
     }
 }
-
-void CWeather::AddStreamAfterRain() {}
 
 void CWeather::AddSandStormParticles()
 {

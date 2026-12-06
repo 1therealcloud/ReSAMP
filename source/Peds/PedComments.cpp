@@ -33,11 +33,6 @@ Bool8 CPed::CanPedHoldConversation()
     return m_PedSpeechAudioEntity.CanPedHoldConversation();
 }
 
-void CPed::SayScript(tAudioEvent ScriptID, Bool8 OverideSilence, Bool8 bForceAudible, Bool8 bFrontEnd)
-{
-    m_PedSpeechAudioEntity.AddScriptSayEvent(AUDIO_EVENT_SCRIPT_SPEECH_PED, ScriptID, OverideSilence, bForceAudible, bFrontEnd);
-}
-
 Int16 CPed::Say(UInt16 Phrase, UInt32 StartTimeDelay, float Probability, Bool8 bOverideSilence, Bool8 bForceAudible, Bool8 bFrontEnd)
 {
     if (Phrase != 0)

@@ -55,7 +55,6 @@ public:
     ~CPointList() {}
     void Empty();
     void AddPoint(CVector NewPoint);
-    void MergeListsRemovingDoubles(CPointList* pMainList, CPointList* pToBeMergedList);
 };
 
 // the peds a formation places, one per slot of a ped group (CPedGroupMembership::MAX_NUM_MEMBERS, which this header

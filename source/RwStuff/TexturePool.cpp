@@ -91,10 +91,8 @@ public:
 
     void Init(RwInt32 capacity);
     void Destroy();
-    void Nothing(RwInt32 value);
     RwInt32 Pop();
     void Resize(RwInt32 capacity);
-    void Push(RwInt32 value);
 };
 
 RwInt32 gNumTexturePools;
@@ -102,8 +100,6 @@ D3DTexturePool gTexturePools[17];
 D3DIndexBufferPool gIndexBufferPools[16];
 D3DIndexBufferPool gLargeIndexBufferPool;
 RwUInt8 gbD3DPoolsEnabled = TRUE;
-// nothing reads it
-RwUInt8 gbD3DPoolsFlag2 = TRUE;
 
 inline void D3DTexturePool::Init(D3DFORMAT format, RwInt32 size, RwInt32 levels, RwInt32 capacity)
 {
@@ -368,8 +364,6 @@ void IntStack::Destroy()
     m_nCount = 0;
 }
 
-void IntStack::Nothing(RwInt32 value) {}
-
 RwInt32 IntStack::Pop()
 {
     if (m_nCount != 0)
@@ -445,26 +439,6 @@ void D3DPoolsReleaseTextures(RwInt32 count)
     }
 }
 
-RwInt32 GetTexturePoolsMemoryUsed()
-{
-    RwInt32 total = 0;
-
-    if (gNumTexturePools != 0)
-    {
-        D3DTexturePool* pPool = &gTexturePools[gNumTexturePools];
-        RwInt32 i = gNumTexturePools;
-
-        do
-        {
-            pPool--;
-            total += pPool->GetMemoryUsed();
-            i--;
-        }
-        while (i != 0);
-    }
-    return total;
-}
-
 extern "C" HRESULT gtaD3D9IndexBufferCreate(RwUInt32 numIndices, D3DFORMAT format, IDirect3DIndexBuffer9** indexBuffer)
 {
     RwInt32 poolIndex = ((RwInt32)numIndices - 1) / 100;
@@ -525,18 +499,6 @@ void D3DPoolsReleaseIndexBuffers(RwInt32 count)
     }
 }
 
-RwInt32 GetIndexBufferPoolsMemoryUsed()
-{
-    RwInt32 total = 0;
-
-    for (RwInt32 i = 16; i != 0;)
-    {
-        i--;
-        total += gIndexBufferPools[i].GetMemoryUsed();
-    }
-    return gLargeIndexBufferPool.GetMemoryUsed() + total;
-}
-
 void D3DPoolsInitialise()
 {
     gNumTexturePools = 1;
@@ -589,13 +551,6 @@ bool D3DIndexBufferPool::AddAgain(IDirect3DIndexBuffer9* pBuffer)
 {
     m_nNumAdded--;
     return Add(pBuffer);
-}
-
-void IntStack::Push(RwInt32 value)
-{
-    while (m_nCount >= m_nCapacity)
-        Resize(m_nCapacity * 2);
-    m_pData[m_nCount++] = value;
 }
 
 /* Gives a texture back to the pools, or releases it */
@@ -686,10 +641,4 @@ extern "C" void gtaD3D9IndexBufferDestroy(IDirect3DIndexBuffer9* pBuffer)
     }
 
     pBuffer->Release();
-}
-
-/* Nothing calls it */
-RwInt32 D3DPoolsReturn5000() // nothing calls it
-{
-    return 5000;
 }

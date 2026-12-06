@@ -45,19 +45,14 @@ public:
     void Exit();
     void Update(float deltaTime);
     void SetBlend(float blend);
-    void SetOffsetBoneTag(int32 offsetBoneTag);
     void SetOffsetPos(RwV3d offsetPos);
     void ClampLimits(int32 boneTag, bool8 xAxis, bool8 yAxis, bool8 zAxis, int32 current);
     void GetLimits(int32 boneTag, int32 axis, float* min, float* max);
     void SetLimits(int32 boneTag, int32 axis, float min, float max);
-    float GetBoneSpeed(int32 boneTag);
-    void SetBoneSpeed(int32 boneTag, float speed);
-    int32 GetPriority();
     void UpdateEntity(CEntity* pEntity);
     void UpdateOffset(int32 offsetBoneTag, RwV3d offsetPos);
     void UpdateTarget(bool8 update);
     bool8 IsFacingTarget();
-    bool8 IsAtTarget(float range, float* dist);
     CPed* GetParentPed()
     {
         return m_pPed;

@@ -34,13 +34,11 @@ public:
     static void FreeAlign(void* pMem);
     static void InitScratchPad();
     static void* MallocFromScratchPad(size_t size);
-    static void* MallocAlignFromScratchPad(size_t size, size_t align);
     static void LockScratchPad();
     static void ReleaseScratchPad();
     static void* MoveMemory(void* pMem);
     static void* MoveMemory(void* pMem, void** pMemAlign, int32 align);
     static void SetRestrictMemoryMove(bool bRestrict);
-    static void InitMemoryTracking(int32 numIds);
     static int32 GetMemoryUsed();
     static int32 GetMemoryUsed(int32 id);
     static int32 GetBlocksUsed();
@@ -49,7 +47,6 @@ public:
     static void PopMemId();
     static void InitAllocationCapture(uint32);
     static uint32 CaptureAllocation();
-    static void PrintFrequencies();
     static uint32 GetLargestFreeBlock();
     static uint32 GetSizeOfHoles();
     static void CaptureFreeOfMemoryWithoutId(int32);
@@ -59,7 +56,6 @@ public:
 
 private:
     static void* InternalMalloc(size_t size);
-    static void* InternalRealloc(void* pMem, size_t size);
     static void RegisterMalloc(void* pMem);
     static void RegisterFree(void* pMem);
 };

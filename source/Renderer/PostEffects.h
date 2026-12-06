@@ -92,18 +92,12 @@ public:
         ScriptResetForEffects();
     }
     static void ScriptResetForEffects();
-    static void ScriptNightVisionSwitch(bool n);
-    static void ScriptInfraredVisionSwitch(bool n);
-    static void ScriptHeatHazeFXSwitch(bool n);
-    static void ScriptDarknessFilterSwitch(bool n, Int32 alpha);
-    static void ScriptCCTVSwitch(bool n);
     // not declared: libGTASA's ShouldSeamRemoverBeUsed, SeamRemoverBegin, SeamRemoverEnd and ResetRwRenderState
     // (its PostEffects.h:385-389), which PC has no code of; it has the seam remover's six statics, unread (#2746, mvt)
     static void Render();
     static void ColourFilter(RwRGBA col1, RwRGBA col2);
     static void NightVision(RwRGBA colour);
     static void InfraredVision(RwRGBA colour, RwRGBA colourMain);
-    static void InfraredVisionSetLightsForHeatObjects();
     static void InfraredVisionStoreAndSetLightsForHeatObjects(CPed* pPed);
     static void InfraredVisionRestoreLightsForHeatObjects();
     static void HeatHazeFXInit();
@@ -112,7 +106,6 @@ public:
     static void DarknessFilter(Int32 alpha);
     static void CCTV();
     static void Fog();
-    static void SpeedFX(float speed);
     // libGTASA's DWARF declares this (PostEffects.h:425); no libGTASA unit defines it: a payment (#3499)
     static void SpeedFXUserFlag(bool);
     static void SetFilterMainColour(RwRaster* pRaster, RwRGBA colour);
@@ -120,12 +113,10 @@ public:
     static void FilterFX_SetConstantParametersForTimeCycle();
     static void Grain(int32 strengthMask, bool update);
     static void UnderWaterRipple(RwRGBA col, float xoffset, float yoffset, int32 strength, float speed, float freq);
-    static void UnderWaterRippleFadeToFX();
     static void Update();
     static void ImmediateModeFilterStuffInitialize();
     static void DrawQuad(RwReal xPos, RwReal yPos, RwReal xSize, RwReal ySize, RwUInt8 r, RwUInt8 g, RwUInt8 b, RwUInt8 a, RwRaster* pRaster);
     static void DrawQuadSetUVs(RwReal u1, RwReal v1, RwReal u2, RwReal v2, RwReal u3, RwReal v3, RwReal u4, RwReal v4);
-    static void DrawQuadSetPixelUVs(RwReal u1, RwReal v1, RwReal u2, RwReal v2, RwReal u3, RwReal v3, RwReal u4, RwReal v4);
     static void DrawQuadSetDefaultUVs();
     static RwRaster* RasterCreatePostEffects(RwRect rect);
 
@@ -189,16 +180,6 @@ public:
     static void SpeedFXDisableForThisFrame()
     {
         m_bSpeedFXUserFlagCurrentFrame = false;
-    }
-    // PC's clamps to 1 as well, where Android's only clamps below
-    static void SpeedFXManualSpeedForThisFrame(float fSpeed)
-    {
-        if (fSpeed < 0.0f)
-            m_fSpeedFXManualSpeedCurrentFrame = 0.0f;
-        else if (fSpeed > 1.0f)
-            m_fSpeedFXManualSpeedCurrentFrame = 1.0f;
-        else
-            m_fSpeedFXManualSpeedCurrentFrame = fSpeed;
     }
     static RwRGBA m_NightVisionMainCol;
     static int32 m_NightVisionGrainStrength;

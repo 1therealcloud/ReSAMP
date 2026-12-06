@@ -1459,44 +1459,6 @@ bool CWeapon::FireAreaEffect(CEntity* pEntity, CVector* pPosn, CEntity* pTargetE
     return true;
 }
 
-bool CWeapon::LaserScopeDot(CVector* ScreenCoords, float* fScale)
-{
-    CVector vecShotVector, vecShotOrigin, vecPos;
-    CColPoint colPoint;
-    CEntity* pHitEntity = NULL;
-    CWeaponInfo* pWeaponInfo;
-    float fRange;
-
-    pWeaponInfo = CWeaponInfo::GetWeaponInfo(m_eWeaponType, WEAPONSKILL_STD);
-    fRange = pWeaponInfo->GetWeaponRange();
-
-    vecShotOrigin = TheCamera.Cams[TheCamera.ActiveCam].Front * 0.5f + TheCamera.Cams[TheCamera.ActiveCam].Source;
-    vecShotVector = TheCamera.Cams[TheCamera.ActiveCam].Front;
-    vecShotVector.Normalise();
-    vecShotVector *= fRange;
-    vecShotVector += vecShotOrigin;
-
-    if (CWorld::ProcessLineOfSight(vecShotOrigin, vecShotVector, colPoint, pHitEntity, true, true, true, true, false, false, false, false))
-    {
-        RwV3d ScreenPos = colPoint.GetPosition();
-        float ScaleX, ScaleY;
-
-        if (CSprite::CalcScreenCoors(colPoint.GetPosition(), &ScreenPos, &ScaleX, &ScaleY, true, true))
-        {
-            ScreenCoords->x = ScreenPos.x;
-            ScreenCoords->y = ScreenPos.y;
-            ScreenCoords->z = ScreenPos.z;
-            *fScale = ScaleX / 20.0f;
-
-            CCoronas::RegisterCorona((u_native)this + 7, NULL, 128, 0, 0, 255, colPoint.GetPosition(), 1.2f, 50.0f, CCoronas::CORONATYPE_SHINYSTAR, CCoronas::FLARETYPE_NONE,
-                                     CCoronas::CORREFL_SIMPLE, CCoronas::LOSCHECK_OFF, CCoronas::TRAIL_ON, 0.0f, false, CORONA_DEFAULT_PULL_TOWARDS_CAM, false,
-                                     CORONA_DEFAULT_FADE_SPEED, false, false);
-            return true;
-        }
-    }
-    return false;
-}
-
 bool CWeapon::FireSniper(CPed* pEntity, CEntity* pTargetEnt, CVector* pTargetPosn)
 {
     CWeaponInfo* pWeaponInfo;
@@ -2298,27 +2260,6 @@ bool CWeapon::IsTypeMelee() const
 {
     return CWeaponInfo::GetWeaponInfo(m_eWeaponType, WEAPONSKILL_STD)->GetWeaponFireType() == FIRETYPE_MELEE;
 }
-
-bool CWeapon::IsType2Handed()
-{
-    if (m_eWeaponType == WEAPONTYPE_M4 || m_eWeaponType == WEAPONTYPE_AK47 || m_eWeaponType == WEAPONTYPE_SPAS12_SHOTGUN || m_eWeaponType == WEAPONTYPE_SHOTGUN ||
-        m_eWeaponType == WEAPONTYPE_SNIPERRIFLE || m_eWeaponType == WEAPONTYPE_FLAMETHROWER || m_eWeaponType == WEAPONTYPE_COUNTRYRIFLE)
-        return true;
-
-    return false;
-}
-
-bool CWeapon::IsTypeProjectile()
-{
-    if (m_eWeaponType == WEAPONTYPE_GRENADE || m_eWeaponType == WEAPONTYPE_REMOTE_SATCHEL_CHARGE || m_eWeaponType == WEAPONTYPE_TEARGAS || m_eWeaponType == WEAPONTYPE_MOLOTOV ||
-        m_eWeaponType == WEAPONTYPE_FREEFALL_BOMB)
-        return true;
-
-    return false;
-}
-
-// PC-only stub, placeholder name
-void nullsub_478() {}
 
 // nAnimIds' slots: the left, right and forward drive-by animations
 enum

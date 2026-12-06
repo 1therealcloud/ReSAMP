@@ -140,7 +140,6 @@ public:
     void SetBassSetting(Int8 bassSetting, float fScalingFactor);
     void SetChannelFlags(Int16 ClientHandle, UInt16 Channel, Int16 flags);
     void DisableBassEq();
-    void EnableBassEq();
     Bool8 IsInitialised();
     Bool8 IsStreamingFromDVD();
     char GetDVDDriveLetter();

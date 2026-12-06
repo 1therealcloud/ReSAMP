@@ -60,11 +60,6 @@ tUserTrackFileType audioFileTypes[8] = {
     {".wmv", USER_TRACK_WMA}, {".aac", USER_TRACK_QUICKTIME}, {".m4a", USER_TRACK_QUICKTIME}, {".mov", USER_TRACK_QUICKTIME},
 };
 
-void CUserTracksStuff::SetScanState(Int32 state)
-{
-    m_nScanState = state;
-}
-
 // windows.h's GetCurrentDirectory macro would turn CFileMgr::GetCurrentDirectory into GetCurrentDirectoryA
 #undef GetCurrentDirectory
 #include "../Core/FileMgr.h"
@@ -241,16 +236,6 @@ bool CUserTracksStuff::IsShortcutFile(const char* pName)
     if (pExtension && !_stricmp(pExtension, ".lnk"))
         return true;
     return false;
-}
-
-void CUserTracksStuff::CancelScan()
-{
-    TerminateThread(m_hThread, 0);
-    CFileMgr::SetDirMyDocuments();
-    DeleteFileA("sa-ufiles.dat");
-    DeleteFileA("sa-utrax.dat");
-    CFileMgr::SetDir("");
-    m_nScanState = USER_TRACKS_SCAN_IDLE;
 }
 
 Int8 CUserTracksStuff::GetPlayMode()

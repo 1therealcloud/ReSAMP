@@ -51,19 +51,9 @@
 #include "copped.h"
 
 bool CPlayerPed::bHasDisplayedPlayerQuitEnterCarHelpText;
-// nothing refers to it
-bool bUnusedC0BC14;
 // only written, in the constructor
 int playerIdlesAnimBlock;
 
-float TargetAngleCone = 90.0f;
-float WiderTargetAngleCone = 140.0f;
-float ConeShift = 3.0f;
-int nTestPlayerWeaponAccuracy = 95;
-float fTestPlayerWeaponReAimRate = 0.94f;
-float PLAYER_SPRINT_TAPADD = 4.0f;
-float PLAYER_SPRINT_HOLDSUB = 0.7f;
-float PLAYER_SPRINT_RELEASESUB = 0.2f;
 float PLAYER_SPRINT_THRESHOLD = 5.0f;
 
 struct SprintControlData
@@ -626,14 +616,6 @@ void CPlayerPed::ReApplyMoveAnims()
     }
 }
 
-float PlayerPedReturnMinusOne() // nothing calls it
-{
-    return -1.0f;
-}
-
-void __stdcall EmptyPlayerPedFunction(int unused) // empty, nothing calls it
-{}
-
 void CPlayerPed::SetRealMoveAnim()
 {
     CAnimBlendAssociation* pWalk = RpAnimBlendClumpGetAssociation((RpClump*)m_pRwObject, ANIM_STD_WALK);
@@ -1067,32 +1049,6 @@ void CPlayerPed::ProcessWeaponSwitch(CPad* pPad)
     }
 }
 
-void CPlayerPed::UpdateCameraWeaponModes(CPad* pPad)
-{
-    unsigned int CurrentPlayerWeapon = 0; // unused
-    switch (GetWeapon()->GetWeaponType())
-    {
-        case WEAPONTYPE_ROCKETLAUNCHER:
-            TheCamera.SetNewPlayerWeaponMode(CCam::MODE_ROCKETLAUNCHER, 0, 0);
-            break;
-        case WEAPONTYPE_ROCKETLAUNCHER_HS:
-            TheCamera.SetNewPlayerWeaponMode(CCam::MODE_ROCKETLAUNCHER_HS, 0, 0);
-            break;
-        case WEAPONTYPE_SNIPERRIFLE:
-            TheCamera.SetNewPlayerWeaponMode(CCam::MODE_SNIPER, 0, 0);
-            break;
-        case WEAPONTYPE_M4:
-            TheCamera.SetNewPlayerWeaponMode(CCam::MODE_M16_1STPERSON, 0, 0);
-            break;
-        case WEAPONTYPE_CAMERA:
-            TheCamera.SetNewPlayerWeaponMode(CCam::MODE_CAMERA, 0, 0);
-            break;
-        default:
-            TheCamera.ClearPlayerWeaponMode();
-            break;
-    }
-}
-
 void CPlayerPed::MakeChangesForNewWeapon(int32 weaponSlot)
 {
     if (weaponSlot != -1)
@@ -1326,15 +1282,6 @@ float CPlayerPed::GetWeaponRadiusOnScreen()
     return fScopeSizeMult;
 }
 
-bool CPlayerPed::PedCanBeTargettedVehicleWise(CPed* pPed)
-{
-    if (!pPed->m_nPedFlags.bInVehicle)
-        return true;
-    if (pPed->m_pMyVehicle && (pPed->m_pMyVehicle->m_baseVehicleType == VEHICLE_TYPE_BIKE || pPed->m_pMyVehicle->m_nVehicleFlags.bVehicleCanBeTargetted))
-        return true;
-    return false;
-}
-
 bool LOSBlockedBetweenPeds(CEntity* pPed1, CEntity* pPed2)
 {
     CVector VecPos1;
@@ -1363,19 +1310,6 @@ bool LOSBlockedBetweenPeds(CEntity* pPed1, CEntity* pPed2)
         return false;
     if (pHitEntity != pPed2)
         return true;
-    return false;
-}
-
-// empty, nothing calls it
-void nullsub_409()
-{
-    // dead code
-    if (0)
-        LOSBlockedBetweenPeds(NULL, NULL);
-}
-
-bool CPlayerPed::MovementDisabledBecauseOfTargeting()
-{
     return false;
 }
 
@@ -1567,25 +1501,6 @@ void CPlayerPed::DrawTriangleForMouseRecruitPed() const
     RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void*)rwBLENDINVSRCALPHA);
     RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void*)FALSE);
     RwRenderStateSet(rwRENDERSTATEALPHATESTFUNCTION, (void*)rwALPHATESTFUNCTIONGREATER);
-}
-
-// empty, nothing calls it
-void nullsub_224() {}
-
-bool CPlayerPed::DoesTargetHaveToBeBroken(CEntity* pTargetEnt, CWeapon* pWeapon)
-{
-    if (!pTargetEnt->m_nFlags.bIsVisible)
-        return true;
-
-    float fRangeMult = CWeapon::TargetWeaponRangeMultiplier(pTargetEnt, this);
-    float fLength = (pTargetEnt->GetPosition() - GetPosition()).Magnitude();
-    if (fLength > fRangeMult * CWeaponInfo::GetWeaponInfo(pWeapon->GetWeaponType(), GetWeaponSkill(pWeapon->GetWeaponType()))->GetTargetRange())
-        return true;
-
-    if (!CanIKReachThisTarget(pTargetEnt->GetPosition(), pWeapon, false))
-        return true;
-
-    return false;
 }
 
 bool CPlayerPed::CanIKReachThisTarget(CVector Target, CWeapon* pWeapon, bool bTestYaw)
@@ -1849,32 +1764,6 @@ void CPlayerPed::ProcessGroupBehaviour(CPad* pPad)
     }
 }
 
-void CPlayerPed::ForceGroupToAlwaysFollow(bool bOn)
-{
-    if (bOn)
-    {
-        GetPlayerData()->m_GroupAlwaysFollow = true;
-        TellGroupToStartFollowingPlayer(true, false, true);
-    }
-    else
-    {
-        GetPlayerData()->m_GroupAlwaysFollow = false;
-    }
-}
-
-void CPlayerPed::ForceGroupToNeverFollow(bool bOn)
-{
-    if (bOn)
-    {
-        GetPlayerData()->m_GroupNeverFollow = true;
-        TellGroupToStartFollowingPlayer(false, false, true);
-    }
-    else
-    {
-        GetPlayerData()->m_GroupNeverFollow = false;
-    }
-}
-
 void CPlayerPed::DisbandPlayerGroup()
 {
     if (GetPlayerData()->m_PlayerGroup < 0)
@@ -2013,36 +1902,6 @@ void CPlayerPed::TellGroupToStartFollowingPlayer(bool bFollow, bool bPlaySound, 
                 else
                     Say(CONTEXT_GLOBAL_ORDER_WAIT_MANY, 0, 1.0f, false, false, false);
             }
-        }
-    }
-}
-
-void CPlayerPed::MakePlayerGroupDisappear()
-{
-    for (Int32 Member = 0; Member < CPedGroupMembership::LEADER; Member++)
-    {
-        CPed* pPed = CPedGroups::ms_groups[GetPlayerData()->m_PlayerGroup].GetGroupMembership()->GetMember(Member);
-        if (pPed && pPed->GetCharCreatedBy() != MISSION_CHAR)
-        {
-            pPed->m_nFlags.bIsVisible = false;
-            pPed->SetUsesCollision(false);
-            abTempNeverLeavesGroup[Member] = pPed->m_nPedFlags.bNeverLeavesGroup;
-            pPed->m_nPedFlags.bNeverLeavesGroup = true;
-        }
-    }
-}
-
-void CPlayerPed::MakePlayerGroupReappear()
-{
-    for (Int32 Member = 0; Member < CPedGroupMembership::LEADER; Member++)
-    {
-        CPed* pPed = CPedGroups::ms_groups[GetPlayerData()->m_PlayerGroup].GetGroupMembership()->GetMember(Member);
-        if (pPed && pPed->GetCharCreatedBy() != MISSION_CHAR)
-        {
-            pPed->m_nFlags.bIsVisible = true;
-            if (!pPed->m_nPedFlags.bInVehicle)
-                pPed->SetUsesCollision(true);
-            pPed->m_nPedFlags.bNeverLeavesGroup = abTempNeverLeavesGroup[Member];
         }
     }
 }

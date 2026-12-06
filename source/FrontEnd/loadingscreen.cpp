@@ -106,14 +106,14 @@ void CLoadingScreen::RenderSplash()
     RwRenderStateSet(rwRENDERSTATETEXTUREADDRESS, (void*)rwTEXTUREADDRESSCLAMP);
 
     // Keep the single title image; never index into the random/legal splash sequence.
-// sa-mp: display only title during loading
+    // sa-mp: display only title during loading
     if (m_aSplashes[0].mpTexture)
         m_aSplashes[0].Draw(ScreenRect, ScreenColor);
 }
 
 void CLoadingScreen::LoadSplashes(bool8 use_splash_id, uint8 id)
 {
-// sa-mp: load only title from loadscs.txd
+    // sa-mp: load only title from loadscs.txd
     (void)use_splash_id;
     (void)id;
 
@@ -128,11 +128,6 @@ void CLoadingScreen::LoadSplashes(bool8 use_splash_id, uint8 id)
     CTxdStore::PopCurrentTxd();
 
     CFileMgr::SetDir("");
-}
-
-void CLoadingScreen::DisplayMessage(const char* pMsg)
-{
-    strcpy(m_PopUpMessage, pMsg);
 }
 
 void CLoadingScreen::SetLoadingBarMsg(const char* pMsg, const char* pMsg2)
@@ -188,15 +183,10 @@ void CLoadingScreen::Continue()
     }
 }
 
-void CLoadingScreen::RenderLoadingBar()
-{
-// sa-mp: do not render the loading progress bar
-}
-
 void CLoadingScreen::DisplayNextSplash()
 {
     // The game's seven-image sequence and loading bar are intentionally suppressed.
-// sa-mp: suppress random splashes and progress bar
+    // sa-mp: suppress random splashes and progress bar
     DisplayPCScreen();
 }
 
@@ -210,7 +200,7 @@ void CLoadingScreen::StartFading()
 void CLoadingScreen::DisplayPCScreen()
 {
     // Render the same title texture for startup fades and throughout loading.
-// sa-mp: keep only title on the loading screen
+    // sa-mp: keep only title on the loading screen
     if (RwCameraBeginUpdate(Scene.camera))
     {
         DefinedState2d();
@@ -305,29 +295,6 @@ void CLoadingScreen::DoPCTitleFadeIn()
     DisplayPCScreen();
 
     m_bFading = false;
-}
-
-void CLoadingScreen::DoPCTitleFadeOut()
-{
-    UInt32 i;
-
-    m_bFadeInNextSplashFromBlack = true;
-    m_currDisplayedSplash = 0;
-    m_bFading = true;
-
-    for (i = 0; i < LOADING_TITLE_HOLD_FRAMES; i++)
-    {
-        m_FadeAlpha = 255;
-        DisplayPCScreen();
-    }
-
-    for (i = LOADING_FADE_FRAMES; i > 0; i--)
-    {
-        m_FadeAlpha = i * LOADING_FADE_ALPHA_STEP;
-        DisplayPCScreen();
-    }
-
-    m_bFadeInNextSplashFromBlack = true;
 }
 
 void CLoadingScreen::DoPCScreenChange(Bool bLastOne)

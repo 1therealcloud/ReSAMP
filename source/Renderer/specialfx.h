@@ -250,8 +250,6 @@ public:
     static user3dMarkers ms_user3dMarkers[MAX_NUM_USER_3DMARKERS];
     static RwRGBA m_user3dMarkerColor;
     static Int32 User3dMarkerFindFirstFreeSlot();
-    static Int32 User3dMarkerSet(float x, float y, float z, Int32 colID);
-    static void User3dMarkerDelete(Int32 n);
     static void User3dMarkerDeleteAll();
     static void User3dMarkersDraw();
     static RpAtomic* User3dMarkerAtomicCB(RpAtomic* pAtomic, void* pData);
@@ -284,7 +282,6 @@ public:
     static void Shutdown();
     static void Update();
     static void Render();
-    static void ForceRender(bool8 value);
     static RpClump* LoadMarker(const char* name);
     static void PlaceMarkerCone(u_native nIdentifier, CVector& vecPosition, float fSize, uint8 r, uint8 g, uint8 b, uint8 a, uint16 nPeriod, float fPulseFrac, int16 nRotRate,
                                 bool8 useCollision);
@@ -336,7 +333,6 @@ public:
     static void Init();
     static void Shutdown();
     static void Update();
-    static void UpdatePos(uint32 nIdentifier, CVector& newPos);
     static void SetHeading(uint32 nIdentifier, float fHeading);
     static void Render();
     static CCheckpoint* PlaceMarker(uint32 nIdentifier, uint16 nType, CVector& vecPosition, CVector& pointDir, float fSize, uint8 r, uint8 g, uint8 b, uint8 a, uint16 nPeriod,
@@ -393,7 +389,6 @@ public:
         bSnapShotActive = true;
         SnapShotFrames = 0;
     }
-    static void AddWeaponStreak(int32 nWeaponType);
 };
 
 class CMirrors

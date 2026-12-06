@@ -433,66 +433,8 @@ void CEntryExitManager::GotoEntryExit(CEntryExit* pEE)
     mp_Active = &gDummyEE;
 }
 
-void CEntryExitManager::GotoEntryExitVC(const char* pName)
-{
-    int32 index = GetEntryExitIndex(pName, 0, EEFLAG_LINK_TO_PAIR);
-
-    if (index != -1)
-    {
-        GotoEntryExit(mp_poolEntryExits->GetSlot(index));
-    }
-}
-
 // initialised as the .bss needs (fitted, see the definitions at the top)
 static CEntryExit* gpEntryExitCycle = NULL;
-
-void CEntryExitManager::GotoNextEntryExit()
-{
-    CEntryExit* pNext;
-    int32 index;
-
-    if (gpEntryExitCycle == NULL)
-        index = 0;
-    else
-        index = mp_poolEntryExits->GetJustIndex(gpEntryExitCycle);
-
-    do
-    {
-        index++;
-        if (index == mp_poolEntryExits->GetSize())
-            index = 0;
-        pNext = mp_poolEntryExits->GetSlot(index);
-    }
-    while (pNext == NULL || !(pNext->flags & EEFLAG_LINK_TO_PAIR) || pNext->pLink == NULL);
-
-    GotoEntryExit(pNext->pLink);
-
-    gpEntryExitCycle = pNext;
-}
-
-void CEntryExitManager::GotoPreviousEntryExit()
-{
-    CEntryExit* pNext;
-    int32 index;
-
-    if (gpEntryExitCycle == NULL)
-        index = 0;
-    else
-        index = mp_poolEntryExits->GetJustIndex(gpEntryExitCycle);
-
-    do
-    {
-        index--;
-        if (index == -1)
-            index = mp_poolEntryExits->GetSize() - 1;
-        pNext = mp_poolEntryExits->GetSlot(index);
-    }
-    while (pNext == NULL || !(pNext->flags & EEFLAG_LINK_TO_PAIR) || pNext->pLink == NULL);
-
-    GotoEntryExit(pNext->pLink);
-
-    gpEntryExitCycle = pNext;
-}
 
 bool CEntryExitManager::WeAreInInteriorTransition()
 {
@@ -526,25 +468,6 @@ void CEntryExitManager::GetPositionRelativeToOutsideWorld(CVector& posn)
     int32 i = ms_entryExitStackPosn;
     while (i--)
         ms_entryExitStack[i]->GetPositionRelativeToOutsideWorld(posn);
-}
-
-// Equivalent: the original has this one read of the flags as [base + index] the other way round, in the SIB byte only
-void CEntryExitManager::EnableBurglaryHouses(bool bEnable)
-{
-    ms_bBurglaryHousesEnabled = bEnable;
-
-    int32 i = mp_poolEntryExits->GetSize();
-    while (i--)
-    {
-        CEntryExit* pEE = mp_poolEntryExits->GetSlot(i);
-        if (pEE && (pEE->flags & EEFLAG_BURGLARY_HOUSE))
-        {
-            if (bEnable)
-                pEE->flags |= EEFLAG_ENABLED;
-            else
-                pEE->flags &= ~EEFLAG_ENABLED;
-        }
-    }
 }
 
 bool CEntryExit::IsInArea(const CVector& posn)

@@ -44,8 +44,6 @@ public:
     static void StaticInitialise();
     static void Service();
     static void Reset();
-    static void DisableScanner(Bool8 bCurtail, Bool8 bInstantCurtail);
-    static void EnableScanner();
     static void StopScanner(Bool8 bInstantStop);
     void ReportCrime(int CrimeType, const CVector& vPosition, Int16 VehicleModel, Int16 VehicleColour);
     virtual void UpdateParameters(CAESound* pSound, Int16 PlayTime); // vtable 0

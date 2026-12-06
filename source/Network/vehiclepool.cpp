@@ -222,20 +222,6 @@ WORD CNetVehiclePool::FindNearestToLocalPlayerPed()
     return wNearest;
 }
 
-void CNetVehiclePool::SetForRespawn(WORD VehicleID)
-{
-    if (!GetSlotState(VehicleID))
-        return;
-    m_bIsWasted[VehicleID] = true;
-    m_bIsActive[VehicleID] = false;
-    m_Vehicles[VehicleID].dwWastedTick = GetTickCount();
-}
-
-void CNetVehiclePool::NotifyVehicleDeath(WORD VehicleID)
-{
-    SendDestroyNotification(VehicleID);
-}
-
 void CNetVehiclePool::SendDestroyNotification(WORD VehicleID)
 {
     CLocalPlayer* pLocal = pNetGame ? pNetGame->GetPlayerPool()->GetLocalPlayer() : nullptr;

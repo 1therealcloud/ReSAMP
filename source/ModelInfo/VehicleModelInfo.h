@@ -391,7 +391,6 @@ public:
     // declared but never defined
     void AvoidSameVehicleColour(UInt8*, UInt8*, UInt8*, UInt8*);
     static void UpdateVehicleColour(RpClump*, CVehicleModelInfo*);
-    void DisableEnvMap();
     void SetEnvMapCoeff(float coeff);
     RpMaterial* GetDirtMaterial(UInt32 idx)
     {
@@ -412,17 +411,11 @@ public:
     void SetCarCustomPlate();
     static void ShutdownEnvironmentMaps();
     static RpAtomic* SetRenderPipelinesCB(RpAtomic* pAtomic, void* pData);
-    static void SetComponentsToUse(int8 comp1, int8 comp2)
-    {
-        ms_compsToUse[0] = comp1;
-        ms_compsToUse[1] = comp2;
-    }
     static void GetComponentsUsed(int8& comp1, int8& comp2)
     {
         comp1 = ms_compsUsed[0];
         comp2 = ms_compsUsed[1];
     }
-    bool IsUpgradeAvailable(VehicleUpgradePosn upgrade);
     UpgradePosnDesc& GetUpgradeDescriptor(VehicleUpgradePosn upgrade)
     {
         return m_pStructure->m_upgrades[upgrade];
@@ -559,10 +552,6 @@ public:
     {
         m_NumTimesUsed = 0;
     }
-    void IncreaseNumTimesUsed()
-    {
-        m_NumTimesUsed = MIN(m_NumTimesUsed + 1, VEHICLE_MAX_NUM_TIMES_USED);
-    }
     void PreprocessHierarchy();
     void ReduceMaterialsInVehicle();
     static void ResetEditableMaterials(RpClump* pClump);
@@ -570,7 +559,6 @@ public:
     static RwObject* MoveObjectsCB(RwObject* pObj, void* pData);
     static RpAtomic* SetAtomicRendererCB(RpAtomic* pAtomic, void* pData);
     static RpAtomic* SetAtomicRendererCB_RealHeli(RpAtomic* pAtomic, void* pData);
-    static RpAtomic* SetAtomicRendererCB_Heli(RpAtomic* pAtomic, void* pData);
     static RpAtomic* SetAtomicRendererCB_Boat(RpAtomic* pAtomic, void* pData);
     static RpAtomic* SetAtomicRendererCB_Train(RpAtomic* pAtomic, void* pData);
     static RpAtomic* SetAtomicRendererCB_BigVehicle(RpAtomic* pAtomic, void* pData);
@@ -578,7 +566,6 @@ public:
     static RpMaterial* SetEditableMaterialsCB(RpMaterial* pMat, void* pData);
     static RpMaterial* SetEnvironmentMapCB(RpMaterial* pMaterial, void* pData);
     static RpAtomic* SetEnvironmentMapAtomicCB(RpAtomic* pAtomic, void* pData);
-    static RpMaterial* GetMatFXEffectMaterialCB(RpMaterial* pMaterial, void* pData);
     static RpAtomic* SetEnvMapCoeffAtomicCB(RpAtomic* pAtomic, void* pData);
     static RpMaterial* SetEnvMapCoeffCB(RpMaterial* pMaterial, void* pData);
     static RwTexture* FindTextureCB(const char* pTexname);

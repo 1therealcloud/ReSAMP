@@ -111,19 +111,13 @@ public:
     static void CreateZone(Char* pNewInfoLabel, eZoneType NewZoneType, float NewX1, float NewY1, float NewZ1, float NewX2, float NewY2, float NewZ2, eLevelName level,
                            Char* pTextLabel);
     static void AssignZoneInfoForThisZone(UInt16 NewZoneIndex);
-    static void CheckZonesForOverlap();
     static void PostZoneCreation();
     static Bool8 PointLiesWithinZone(const CVector* pPoint, CZone* pZone);
-    static Bool8 DoesPointLieWithinZoneWithGivenName(const CVector* pPoint, UInt64 FindZoneInt, eZoneType ZType);
-    static Int16 FindZoneByLabelAndReturnIndex(Char* FindLabel, eZoneType ZType);
     static eLevelName GetLevelFromPosition(const CVector* pPoint);
     static CZone* FindSmallestZoneForPosition(const CVector* pPoint, Bool8 bCheckForNavigationZonesOnly);
     static CZoneInfo* GetZoneInfo(const CVector* pPoint, CZone** ppZoneReturn);
-    static void SetZoneRadarColours(const int32 ZoneIndex, const UInt8 ArgRadarMode, const UInt8 ArgRadarRed, const UInt8 ArgRadarGreen, const UInt8 ArgRadarBlue);
     static CZone* GetNavigationZone(const UInt16 Index);
-    static CZone* GetMapZone(const UInt16 Index);
     static bool Save();
     static bool Load();
     static float PickZoneToAttack();
-    static float Calc2DDistanceBetween2Zones(CZone* pZone1, CZone* pZone2);
 };

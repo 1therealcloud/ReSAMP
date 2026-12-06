@@ -877,19 +877,6 @@ bool8 CRadar::DisplayThisBlip(int32 nIndex, int8 force)
     }
 }
 
-void CRadar::ChangeBlipBrightness(int32 nIndex, int32 OnOrOff)
-{
-    int32 ActualIndex;
-    ActualIndex = GetActualBlipArrayIndex(nIndex);
-    if (ActualIndex != -1)
-    {
-        if (OnOrOff == 1)
-            ms_RadarTrace[ActualIndex].bBright = false;
-        else
-            ms_RadarTrace[ActualIndex].bBright = true;
-    }
-}
-
 void CRadar::ChangeBlipScale(int32 nIndex, int32 NewScale)
 {
     int32 ActualIndex;
@@ -914,65 +901,6 @@ void CRadar::SetBlipSprite(int32 nIndex, int32 BlipSprite)
     ActualIndex = GetActualBlipArrayIndex(nIndex);
     if (ActualIndex != -1)
         ms_RadarTrace[ActualIndex].nBlipSprite = BlipSprite;
-}
-
-void CRadar::SetBlipAlwaysDisplayInZoom(int32 nIndex, Bool8 bAlwaysDisplay)
-{
-    int32 ActualIndex;
-    ActualIndex = GetActualBlipArrayIndex(nIndex);
-    if (ActualIndex != -1)
-        ms_RadarTrace[ActualIndex].bBlipRemain = bAlwaysDisplay;
-}
-
-void CRadar::SetBlipFade(int32 nIndex, Bool8 bFade)
-{
-    int32 ActualIndex;
-    ActualIndex = GetActualBlipArrayIndex(nIndex);
-    if (ActualIndex != -1)
-        ms_RadarTrace[ActualIndex].bBlipFade = bFade;
-}
-
-void CRadar::SetCoordBlipAppearance(int32 nIndex, UInt8 Appearance)
-{
-    int32 ActualIndex;
-    ActualIndex = GetActualBlipArrayIndex(nIndex);
-    if (ActualIndex != -1)
-    {
-        if (ms_RadarTrace[ActualIndex].BlipType == BLIPTYPE_COORDS && Appearance <= COORD_BLIP_APPEARANCE_ENEMY)
-        {
-            ms_RadarTrace[ActualIndex].nCoordBlipAppearance = Appearance;
-        }
-    }
-}
-
-void CRadar::SetBlipFriendly(int32 nIndex, Bool8 bBlipIsFriendly)
-{
-    int32 ActualIndex;
-    ActualIndex = GetActualBlipArrayIndex(nIndex);
-    if (ActualIndex != -1)
-        ms_RadarTrace[ActualIndex].bFriendly = bBlipIsFriendly;
-}
-
-void CRadar::SetBlipEntryExit(int32 nIndex, CEntryExit* pEntryExit)
-{
-    int32 ActualIndex;
-    ActualIndex = GetActualBlipArrayIndex(nIndex);
-    if (ActualIndex != -1)
-        ms_RadarTrace[ActualIndex].pEntryExit = pEntryExit;
-}
-
-void CRadar::ShowRadarTrace(float fXPos, float fYPos, UInt32 Size, UInt8 R, UInt8 G, UInt8 B, UInt8 A)
-{
-    if (FrontEndMenuManager.DisplayingMap)
-    {
-        fXPos = (RsGlobal.screenWidth * gfHudScaleX) * fXPos;
-        fYPos = (RsGlobal.screenHeight * gfHudScaleY) * fYPos;
-        LimitToMap(&fXPos, &fYPos);
-    }
-
-    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, NULL);
-    CSprite2d::DrawRect(CRect(fXPos - Size - 1.0f, fYPos - Size - 1.0f, fXPos + Size + 1.0f, fYPos + Size + 1.0f), CRGBA(0, 0, 0, A));
-    CSprite2d::DrawRect(CRect(fXPos - Size, fYPos - Size, fXPos + Size, fYPos + Size), CRGBA(R, G, B, A));
 }
 
 void CRadar::ShowRadarTraceWithHeight(float fXPos, float fYPos, UInt32 Size, UInt8 R, UInt8 G, UInt8 B, UInt8 A, uint8 h)

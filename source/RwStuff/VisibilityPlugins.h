@@ -44,9 +44,7 @@ public:
     static Bool8 InsertAtomicIntoBoatSortedList(RpAtomic* pAtomic, float dist);
     static Bool8 InsertEntityIntoSortedList(CEntity* pEntity, float dist);
     static Bool8 InsertEntityIntoUnderwaterList(CEntity* pEntity, float dist);
-    static Bool8 InsertAtomicIntoReallyDrawLastList(RpAtomic* pAtomic, float dist);
     static Bool8 InsertEntityIntoReallyDrawLastList(CEntity* pEntity, float dist);
-    static Bool8 InsertObjectIntoSortedList(void* pObj, float dist, CVisibilityPlugins::RenderFunction fn);
     // libGTASA's DWARF declares both here (VisibilityPlugins.h:82-83), as Android's header does, with no body in any
     // unit; PC inlines them, and Renderer.cpp emits the copies (5531a0, 5531b0)
     static CLinkList<CVisibilityPlugins::AlphaObjectInfo>& GetAlphaList()
@@ -65,16 +63,12 @@ public:
     static void ClearAtomicFlag(RpAtomic* pAtomic, uint16 flag);
     static void ClearClumpForAllAtomicsFlag(RpClump* pClump, int32 id);
     static int32 GetAtomicId(RpAtomic* pAtomic);
-    static void SetUserValue(RpAtomic* pAtomic, uint16 value);
-    static uint16 GetUserValue(RpAtomic* pAtomic);
     static void SetFrameHierarchyId(RwFrame* pFrame, s_native value);
     static s_native GetFrameHierarchyId(RwFrame* pFrame);
     static void SetClumpModelInfo(RpClump* pClump, CClumpModelInfo* pModelInfo);
     static CClumpModelInfo* GetClumpModelInfo(RpClump* pClump);
     static void SetClumpAlpha(RpClump* pClump, int32 alpha);
     static int32 GetClumpAlpha(RpClump* pClump);
-    static RwBool IsClumpVisible(RpClump* pClump);
-    static RwBool IsAtomicVisible(RpAtomic* pAtomic);
     static void SetupVehicleVariables(RpClump* pClump);
     static RpAtomic* RenderVehicleReallyLowDetailCB(RpAtomic* pAtomic);
     static RpAtomic* RenderVehicleHiDetailCB(RpAtomic* pAtomic);
@@ -92,7 +86,6 @@ public:
     static RpAtomic* RenderVehicleHiDetailCB_Boat(RpAtomic* pAtomic);
     static RpAtomic* RenderVehicleHiDetailAlphaCB_Boat(RpAtomic* pAtomic);
     static RpAtomic* RenderVehicleLoDetailCB_Boat(RpAtomic* pAtomic);
-    static RpAtomic* RenderPlayerCB(RpAtomic* pAtomic);
     static RpAtomic* RenderPedCB(RpAtomic* pAtomic);
     static RpAtomic* RenderWeaponCB(RpAtomic* pAtomic);
     static RpAtomic* RenderFadingClumpCB(RpAtomic* pAtomic);
@@ -119,7 +112,6 @@ private:
     static void* FrameConstructor(void* pFrame, RwInt32 offset, RwInt32 size);
     static void* FrameCopyConstructor(void* pDestFrame, const void* pSrcFrame, RwInt32 offset, RwInt32 size);
     static void* FrameDestructor(void* pFrame, RwInt32 offset, RwInt32 size);
-    static RpAtomic* RenderObjNormalAtomic(RpAtomic* pAtomic);
     static void RenderAtomicWithAlpha(RpAtomic* pAtomic, int32 alpha);
     static int32 CalculateFadingAtomicAlpha(CBaseModelInfo* pModelInfo, CEntity* pEntity, float dist);
     static void SetupRenderFadingAtomic(CBaseModelInfo* pModelInfo, int32 alpha);

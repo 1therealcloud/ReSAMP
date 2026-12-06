@@ -118,7 +118,6 @@ private:
     bool8 FreePrtFromSystem(FxSystem_c* pFxSys);
 
 public:
-    FxSphere_c* GetBoundingSphere();
     void SetBoundingSphere(RwV3d* center, float radius);
 };
 
@@ -187,10 +186,8 @@ public:
     void EnablePrim(int32 primId, bool8 on);
     void SetMatrix(RwMatrix* mat);
     void SetOffsetPos(RwV3d* pos);
-    void AddOffsetPos(RwV3d* pos);
     void SetConstTime(bool8 on, float time);
     void SetRateMult(float rateMult);
-    void SetTimeMult(float timeMult);
     void SetVelAdd(RwV3d* vel);
     void CopyParentMatrix();
     void GetCompositeMatrix(RwMatrix* compMat);
@@ -200,10 +197,7 @@ public:
     static void UpdateBoundingBoxCB(Particle_c* prtPtr, int32 type, void** userPtr);
     void GetBoundingBox(FxBox_c* bBox);
     bool8 GetBoundingSphereWld(FxSphere_c* bSphere);
-    bool8 GetBoundingSphereLcl(FxSphere_c* bSphere);
     void SetBoundingSphere(FxSphere_c* bSphere);
-    void ResetBoundingSphere();
-    void SetZTestEnable(bool8 on);
     void SetMustCreatePrts(bool8 on);
 
 private:

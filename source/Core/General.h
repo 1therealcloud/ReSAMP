@@ -54,10 +54,6 @@ public:
     {
         return strcmp(pString1, pString2);
     }
-    static int faststrncmp(const char* pString1, const char* pString2, UInt32 Num)
-    {
-        return strncmp(pString1, pString2, Num);
-    }
     static int faststricmp(const char* pString1, const char* pString2)
     {
         return stricmp(pString1, pString2);

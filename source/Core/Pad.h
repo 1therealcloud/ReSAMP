@@ -247,29 +247,12 @@ public:
     {
         return NewKeyState.kFunc[FunctionKeyNumOneLess] && !OldKeyState.kFunc[FunctionKeyNumOneLess];
     }
-    // read the keyboard state
-    bool GetAltJustDown()
-    {
-        return (NewKeyState.kLALT && !OldKeyState.kLALT) || (NewKeyState.kRALT && !OldKeyState.kRALT);
-    }
-    bool GetTabJustDown()
-    {
-        return NewKeyState.kTAB && !OldKeyState.kTAB;
-    }
-    // reads the keyboard state
-    bool GetKeyJustDown(char key)
-    {
-        return NewKeyState.kAscii[(uint8)key] && !OldKeyState.kAscii[(uint8)key];
-    }
     CPad();
     ~CPad() {}
     static void Initialise();
     static CPad* GetPad(int32 nPadNumber);
     static void UpdatePads();
     static void StopPadsShaking();
-    static char* EditString(char* pString, Int32 MaxStringLength);
-    Int16 GetAnalogueLeftRight();
-    Int16 GetAnalogueUpDown();
     static void SetMapPadOneToPadTwo(bool OnOrOff)
     {
         m_bMapPadOneToPadTwo = OnOrOff;
@@ -287,8 +270,6 @@ public:
         return m_bMapPadOneToPadTwo;
     }
     void StopShaking(Int16 PadNum);
-    // Phase has reached PAD_PHASE_END; nothing calls it
-    bool IsPhaseEnded();
     void SetDrunkInputDelay(Int32 FrameDelay);
     void StartShake(Int16 Duration, UInt8 Frequency, UInt32 DelayAfterThisOne);
     void StartShake_Distance(Int16 Duration, UInt8 Frequency, float X, float Y, float Z);
@@ -309,17 +290,9 @@ public:
     {
         return NewState.RightStickY;
     }
-    int16 GetLeftShoulder1()
-    {
-        return NewState.LeftShoulder1;
-    }
     int16 GetLeftShoulder2()
     {
         return NewState.LeftShoulder2;
-    }
-    int16 GetRightShoulder1()
-    {
-        return NewState.RightShoulder1;
     }
     int16 GetRightShoulder2()
     {
@@ -364,20 +337,6 @@ public:
     int32 GetButtonCircle()
     {
         return NewState.ButtonCircle;
-    }
-    int32 GetShockButtonL()
-    {
-        return NewState.ShockButtonL;
-    }
-    int32 GetShockButtonR()
-    {
-        return NewState.ShockButtonR;
-    }
-    bool LeftShoulder1Down()
-    {
-        if (NewState.LeftShoulder1)
-            return true;
-        return false;
     }
     bool LeftShoulder1JustDown()
     {
@@ -468,14 +427,10 @@ public:
     UInt32 GetButtonJustDown();
     UInt32 GetButtonJustUp();
     void ClearMouseHistory();
-    bool8 GetConversationYes();
-    bool8 GetConversationNo();
     bool8 GetGroupControlForward();
     bool8 GetGroupControlBack();
     bool ConversationYesJustDown();
     bool ConversationNoJustDown();
-    bool GroupControlForwardJustDown();
-    bool GroupControlBackJustDown();
     // take the ped and return the stick
     Int16 AimWeaponLeftRight(CPed* pPed);
     Int16 AimWeaponUpDown(CPed* pPed);
@@ -489,7 +444,6 @@ public:
     int16 GetPedWalkUpDown();
     bool GetLookLeft();
     bool GetLookRight();
-    Int16 GetLookLeftRight();
     bool GetLookBehindForCar();
     Bool8 GetLookBehindForPed();
     Bool8 GetHorn();
@@ -507,11 +461,9 @@ public:
     Bool8 GetStoppie();
     static bool8 bInvertLook4Pad;
     CControllerState ReconcileTwoControllersInput(const CControllerState& From1rstController, const CControllerState& From2ndController);
-    void StartShake_Train(float X, float Y);
     void Update(Int16 PadNum);
     void Clear(bool bOkToClearTheDisableFlag, bool bReinit);
     UInt32 InputHowLongAgo();
-    void SetInputOccured();
     // the stick a ped walks with in first person, or 0 if he's attached to something
     // (CTaskSimplePlayerOnFoot::PlayerControlZeldaWeapon); for SniperModeLookLeftRight
     Int16 SniperModeMoveLeftRight(CPed* pPed);
@@ -526,9 +478,6 @@ public:
     bool ChatIndicatedJustDown();
     void UpdateMouse();
     Int32 GetWeapon(CPlayerPed* pPed);
-    void ResetAverageWeapon();
-    // AverageWeapon over AverageEntries; nothing calls it
-    Int32 GetAverageWeapon();
     bool WeaponJustDown(CPlayerPed* pPed);
     Int16 GetAccelerate();
     bool GetAccelerateJustDown();
@@ -551,10 +500,6 @@ public:
     bool JumpJustDown();
     Bool8 GetSprint();
     bool SprintJustDown();
-    bool ShiftTargetLeftJustDown();
-    bool ShiftTargetRightJustDown();
-    bool GetAnaloguePadLeftJustUp();
-    bool GetAnaloguePadRightJustUp();
     bool CollectPickupJustDown();
     Bool8 GetForceCameraBehindPlayer();
     Bool8 SniperZoomIn();
@@ -605,7 +550,6 @@ public:
     bool GetRightArrowJustUp();
     // Frontend_PC.cpp, its only user, defines it
     bool GetLeftArrow();
-    static void FixPadsAfterSave();
     static RwInt32* EditCodesForControls(RwInt32* pRwKeyCode, Int32 MaxCodeLength);
     bool DPadLeftDown()
     {
@@ -622,10 +566,6 @@ public:
     bool8 GetLeftMouseButtonOn()
     {
         return NewMouseControllerState.m_bLeftButton;
-    }
-    bool8 GetRightMouseButtonOn()
-    {
-        return NewMouseControllerState.m_bRightButton;
     }
     bool8 GetFirstXButtonMouseButtonOn();
     bool8 GetSecondXButtonMouseButtonOn();
@@ -709,30 +649,6 @@ public:
     }
     void DisableControlsFadeOut();
     void EnableControlsFadeOut();
-    void DisableControlsCutscenes()
-    {
-        DisablePlayerControls |= DISABLE_CONTROLS_CUTSCENES;
-    }
-    void EnableControlsCutscenes()
-    {
-        DisablePlayerControls &= ~DISABLE_CONTROLS_CUTSCENES;
-    }
-    void DisableControlsPhones()
-    {
-        DisablePlayerControls |= DISABLE_CONTROLS_PHONES;
-    }
-    void EnableControlsPhones()
-    {
-        DisablePlayerControls &= ~DISABLE_CONTROLS_PHONES;
-    }
-    void DisableControlsShortCut()
-    {
-        DisablePlayerControls |= DISABLE_CONTROLS_SHORT_CUT;
-    }
-    void EnableControlsShortCut()
-    {
-        DisablePlayerControls &= ~DISABLE_CONTROLS_SHORT_CUT;
-    }
     void DisableControlsScript()
     {
         DisablePlayerControls |= DISABLE_CONTROLS_SCRIPT;

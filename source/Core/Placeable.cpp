@@ -123,11 +123,6 @@ int32 CMatrixLinkList::GetNumUsed2()
 
 CMatrixLinkList gMatrixList;
 
-void PrintNumMatrices(char* pChar)
-{
-    sprintf(pChar, "Free %d, Used %d, Used2 %d", gMatrixList.GetNumFree(), gMatrixList.GetNumUsed1(), gMatrixList.GetNumUsed2());
-}
-
 RwV3d TransformPoint(const CSimpleTransform& t, const RwV3d& v)
 {
     RwV3d result;
@@ -324,23 +319,6 @@ void CPlaceable::InitMatrixArray()
 {
     // sa-mp's GameIncreasePoolLimits: 20000 matrices instead of 900 (54f3a1)
     gMatrixList.Init(20000);
-}
-
-void CPlaceable::ShutdownMatrixArray()
-{
-    gMatrixList.Shutdown();
-}
-
-// FreeStaticMatrix and the destructor come ahead of AllocateStaticMatrix and RemoveMatrix (#3751, wp5), the
-// original's layout: the destructor is defined before RemoveMatrix as in libGTASA's DIEs (Placeable.cpp:394, :590), so
-// it waits for its callee and comes out after RemoveMatrix (54f490), with CMatrixLinkList()'s copy ahead of it (54f440)
-// and `??_G` after AllocateMatrix (54f5d0); FreeStaticMatrix stays in cl's first pass at 54f010, ahead of matrix.h's
-// CMatrix(float) (54f050), only when it's defined ahead of the destructor
-void CPlaceable::FreeStaticMatrix()
-{
-    CMatrixLink* pLink = (CMatrixLink*)m_pMat;
-
-    gMatrixList.MoveToList1(pLink);
 }
 
 CPlaceable::~CPlaceable()

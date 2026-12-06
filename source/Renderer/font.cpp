@@ -88,53 +88,12 @@ uint32 GxtCharStrlen(const char* str)
     return i;
 }
 
-char* GxtCharOvrStr(char* Base, char* Tail, int place)
-{
-    char* base = Base;
-    char* tail = Tail;
-    char* ptr = base;
-    int count;
-    for (count = 0; count < place; count++)
-        ptr++;
-    while (*tail)
-        *ptr++ = *tail++;
-    *ptr = 0;
-    return Base;
-}
-
-char* GxtCharMakeUpperCase(char* Dest, const char* Src)
-{
-    char* dest = Dest;
-    char* src = (char*)Src;
-    while (*src)
-    {
-        if (*src >= 'a' && *src <= 'z')
-            *dest = *src - 32;
-        else
-            *dest = *src;
-        dest++;
-        src++;
-    }
-    *dest = 0;
-    return Dest;
-}
-
 void MakeUpperCase(char* pString)
 {
     while (*pString)
     {
         if (*pString >= 'a' && *pString <= 'z')
             *pString -= 'a' - 'A';
-        pString++;
-    }
-}
-
-void MakeLowerCase(char* pString)
-{
-    while (*pString)
-    {
-        if (*pString >= 'A' && *pString <= 'Z')
-            *pString += 'a' - 'A';
         pString++;
     }
 }
@@ -1034,32 +993,6 @@ char* CFont::ParseToken(char* pCharacters, CRGBA& color, bool8 shadow, char* lat
     if (*pCharacters == '\0')
         return pCharacters + 2;
     return pCharacters + 1;
-}
-
-void CFont::FilterOutTokensFromString(char* String)
-{
-    char buf[256];
-    GxtCharStrcpy(buf, String);
-
-    char* pCharacters = buf;
-
-    int32 i = 0;
-
-    while (*pCharacters != '\0')
-    {
-        if (*pCharacters == '~')
-        {
-            pCharacters++;
-            while (*pCharacters != '~')
-                pCharacters++;
-        }
-        else
-            String[i++] = *pCharacters;
-
-        pCharacters++;
-    }
-
-    String[i] = 0;
 }
 
 uint8 CFont::FindSubFontCharacter(uint8 Character, uint8 subfont_type)

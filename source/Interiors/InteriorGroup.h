@@ -42,7 +42,6 @@ public:
     void AddInterior(Interior_c* pInterior);
     bool8 RemoveInterior(Interior_c* pInterior);
     CEntity* GetEntity();
-    CEntryExit* GetEntryExitPtr();
 
 private:
     void Setup();

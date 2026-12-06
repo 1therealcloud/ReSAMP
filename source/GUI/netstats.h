@@ -8,10 +8,6 @@ public:
     BOOL m_bVisible;
 
     CNetStats();
-    void Toggle()
-    {
-        m_bVisible = !m_bVisible;
-    }
     void Draw();
 };
 

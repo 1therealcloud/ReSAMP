@@ -36,20 +36,10 @@ static uint64 oldTimerValue;
 static uint64 suspendTimerValue;
 TimerDefinition timerDef;
 
-uint64 GetPerformanceTime()
-{
-    LARGE_INTEGER counter;
-
-    QueryPerformanceCounter(&counter);
-    return counter.QuadPart;
-}
-
 uint64 GetMillisecondTime()
 {
     return RsTimer();
 }
-
-void SetupPerformanceCounters() {}
 
 void CTimer::Initialise()
 {
@@ -175,11 +165,6 @@ void CTimer::Resume()
 uint32 CTimer::GetCyclesPerMillisecond()
 {
     return timerDef.millisecondRatio;
-}
-
-uint32 CTimer::GetCyclesPerFrame()
-{
-    return timerDef.millisecondRatio * 20.0f;
 }
 
 uint32 CTimer::GetCurrentTimeInCycles()

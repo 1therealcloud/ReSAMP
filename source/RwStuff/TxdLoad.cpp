@@ -36,8 +36,6 @@ struct _rwStreamTexDictionary
 // labelled anisotropySupported: PC's counterpart of Android's CheckAniso (isAnisotropySupported, 0x746940) sets it from
 // the D3D9 caps
 extern "C" bool8 anisotropySupported = 0;
-int32 rasNumLoaded;
-float rasLoadTime;
 int32 texNumLoaded;
 float texLoadTime;
 
@@ -210,37 +208,6 @@ RwTexDictionary* RwTexDictionaryGtaStreamRead2(RwStream* pStream, RwTexDictionar
     return texDict;
 }
 
-// PC's reads with CFileMgr::Read, where Android's uses ReadEndian
-void ReadVideoCardCapsFile(uint32& regRasterType32, uint32& regRasterType24, uint32& regRasterType16, uint32& regRasterType8)
-{
-    regRasterType32 = -1;
-    regRasterType24 = -1;
-    regRasterType16 = -1;
-    regRasterType8 = -1;
-
-    s_native fid = CFileMgr::OpenFile("DATA\\CAPS.DAT", "rb");
-    if (fid)
-    {
-        CFileMgr::Read(fid, (char*)&regRasterType32, 4);
-        CFileMgr::Read(fid, (char*)&regRasterType24, 4);
-        CFileMgr::Read(fid, (char*)&regRasterType16, 4);
-        CFileMgr::Read(fid, (char*)&regRasterType8, 4);
-        CFileMgr::CloseFile(fid);
-    }
-}
-
-bool CanVideoCardDoDXT()
-{
-    return true;
-}
-
-bool CheckVideoCardCaps()
-{
-    return true;
-}
-
-void WriteVideoCardCapsFile() {}
-
 // PC's calls MessageLoop first, and its scales multiply by the screen size over 640 or 448 (Android's divide first and
 // multiply after, which cl folds into one constant)
 void ConvertingTexturesScreen(uint32 num, uint32 total, const char* pMsg)
@@ -299,46 +266,4 @@ void DealWithTxdWriteError(uint32 num, uint32 total, const char* pError)
     RsGlobal.quit = FALSE;
     LoadingScreen(NULL, NULL, NULL);
     RsGlobal.quit = TRUE;
-}
-
-// libGTASA's DWARF keeps this function's five locals, in this order and at these lines: filename (char[64], 503), i
-// (int32, 504), pZero (char *, 505), pDirectory (CDirectory *, 506) and dirInfo (CDirectory::DirectoryInfo, 507), all
-// at function scope. Only pDirectory's allocation has rows (506); the next row is the return (612), so clang compiled
-// lines 508-611 out, and PC keeps only the allocations ahead of them: 0x800 bytes, then the directory, with neither
-// freed. pZero's 0x800 comes ahead of the directory on PC and its declaration is the line before pDirectory's, so it is
-// pZero's initialiser (clang drops an unused new[]; cl keeps it)
-bool CreateTxdImageForVideoCard()
-{
-    char filename[64];
-    int32 i;
-    char* pZero = new char[2048];
-    CDirectory* pDirectory = new CDirectory(5000);
-    CDirectory::DirectoryInfo dirInfo;
-
-    // FAKEMATCH (#4216): a dead block that holds the function in cl's emission order (the bytes are the same without
-    // it), whose text is partly inferred. Backed: the locals above and their types (a sector-sized buffer named for
-    // zeroes, a 5000-entry directory, a DirectoryInfo and a 64-character filename, so the image of the texture
-    // dictionaries and its directory were built here); the DealWithTxdWriteError call (the original's copy, 7315a0,
-    // comes out after DealWithTxdWriteError, which nothing in the exe calls, and with no call it comes out first, ahead
-    // of ConvertingTexturesScreen), whose (num, total) take the loop's i of the directory's 5000; and AddItem, the only
-    // CDirectory member that takes a DirectoryInfo. Inferred: the `if (0)` (what compiled it out on both is unknown),
-    // the name and padding statements, the error's condition and its message key (TheText's key; none is known), the
-    // frees (neither binary frees either allocation, which doesn't show the original did so in the part it compiled
-    // out), and the writing itself, whose locals (a stream or file id) would have been in an inner block, since the
-    // function's own scope has none
-    if (0)
-    {
-        memset(pZero, 0, 2048);
-        for (i = 0; i < 5000; i++)
-        {
-            strcpy(dirInfo.name, filename);
-            if (dirInfo.size == 0)
-                DealWithTxdWriteError(i, 5000, filename);
-            pDirectory->AddItem(dirInfo);
-        }
-        delete pDirectory;
-        delete[] pZero;
-    }
-
-    return true;
 }

@@ -638,11 +638,6 @@ void CAEAudioHardware::DisableBassEq()
     m_pStreamingChannel->SetBassEQ(BASS_EQ_NORMAL, 0.0f);
 }
 
-void CAEAudioHardware::EnableBassEq()
-{
-    m_pStreamingChannel->SetBassEQ(m_nBassSetting, m_fBassFactor);
-}
-
 void CAEAudioHardware::SetChannelFlags(Int16 ClientHandle, UInt16 Channel, Int16 flags)
 {
     if (ClientHandle >= 0 && Channel < m_ClientChannelAllocationList[ClientHandle])

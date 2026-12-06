@@ -6765,25 +6765,6 @@ void CCarCtrl::PruneVehiclesOfInterest()
     }
 }
 
-UInt8 CCarCtrl::IsThisVehicleOnRadar(CVehicle* pVeh, int32* pColourCode)
-{
-    if (pVeh->GetIsLawEnforcer())
-    {
-        *pColourCode = 2;
-        return true;
-    }
-    else if (pVeh->m_nVehicleFlags.bIsLocked)
-    {
-        *pColourCode = 3;
-        return true;
-    }
-    else
-    {
-        *pColourCode = 1;
-        return true;
-    }
-}
-
 void CCarCtrl::SwitchVehicleToRealPhysics(CVehicle* pVeh)
 {
     pVeh->SetStatus(STATUS_PHYSICS);
@@ -7063,11 +7044,6 @@ void CCarCtrl::UpdateCarCount(CVehicle* pVeh, UInt8 AddOrSub)
     }
 }
 
-bool CCarCtrl::ThisRoadObjectCouldMove(UInt32 ModelIndex)
-{
-    return false;
-}
-
 bool CCarCtrl::MapCouldMoveInThisArea(float TestX, float TestY)
 {
     return false;
@@ -7282,42 +7258,6 @@ bool CCarCtrl::IsAnyoneParking()
                 pVehicle->AutoPilot.Mission == CAutoPilot::MISSION_PARK_PERPENDICULAR_2 || pVehicle->AutoPilot.Mission == CAutoPilot::MISSION_PARK_PARALLEL_2)
             {
                 return true;
-            }
-        }
-    }
-    return false;
-}
-
-bool CCarCtrl::IsPoliceVehicleInPursuit(Int32 Range)
-{
-    CVehiclePool& pool = CPools::GetVehiclePool();
-    CVehicle* pVehicle;
-    int32 i = pool.GetSize();
-
-    while (i--)
-    {
-        pVehicle = pool.GetSlot(i);
-        if (pVehicle && pVehicle->GetIsLawEnforcer())
-        {
-            switch (pVehicle->AutoPilot.Mission)
-            {
-                case CAutoPilot::MISSION_RAMPLAYER_FARAWAY:
-                case CAutoPilot::MISSION_RAMPLAYER_CLOSE:
-                case CAutoPilot::MISSION_BLOCKPLAYER_FARAWAY:
-                case CAutoPilot::MISSION_BLOCKPLAYER_CLOSE:
-                case CAutoPilot::MISSION_BLOCKPLAYER_HANDBRAKESTOP:
-                case CAutoPilot::MISSION_BOAT_ATTACKPLAYER:
-                case CAutoPilot::MISSION_HELI_ATTACK_PLAYER:
-                case CAutoPilot::MISSION_BLOCKPLAYER_FORWARDANDBACK:
-                case CAutoPilot::MISSION_PLANE_ATTACK_PLAYER:
-                case CAutoPilot::MISSION_HELI_POLICE_BEHAVIOUR:
-                case CAutoPilot::MISSION_APPROACHPLAYER_FARAWAY:
-                case CAutoPilot::MISSION_APPROACHPLAYER_CLOSE:
-                case CAutoPilot::MISSION_PLANE_ATTACK_PLAYER_POLICE:
-                case CAutoPilot::MISSION_BOAT_CIRCLEPLAYER:
-                    if ((FindPlayerCoors() - pVehicle->GetPosition()).Magnitude() <= Range)
-                        return true;
-                    break;
             }
         }
     }

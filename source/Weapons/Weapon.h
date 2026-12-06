@@ -100,8 +100,6 @@ public:
     void Shutdown();
     void Reload(CPed* pOwnerPed);
     bool IsTypeMelee() const;
-    bool IsType2Handed();
-    bool IsTypeProjectile();
     // libGTASA's DWARF declares this (Weapon.h:102); no libGTASA unit defines it
     void SetWeaponState(eWeaponState);
     bool HasWeaponAmmoToBeUsed();
@@ -110,7 +108,6 @@ public:
     static float TargetWeaponRangeMultiplier(CEntity* pTarget, CEntity* pOwner);
     void DoBulletImpact(CEntity* pEntity, CEntity* pHitEntity, CVector* pShotOrigin, CVector* pShotTarget, CColPoint* pColPoint, int nIncrementalHit);
     void FireInstantHitFromCar2(CVector vecShotOrigin, CVector vecShotTarget, CVehicle* pVehicle, CEntity* pShotOwner);
-    bool LaserScopeDot(CVector* ScreenCoords, float* fScale);
     bool FireFromCar(CVehicle* pVehicle, bool LeftIsTrue_FalseIsRight, bool RightIsTrue_ForceForBikes);
     // PC's returns whether it fired (FireFromCar tests it)
     bool FireInstantHitFromCar(CVehicle* pVehicle, bool LeftIsTrue_FalseIsRight, bool RightIsTrue_ForceForBikes);

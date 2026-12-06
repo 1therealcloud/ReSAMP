@@ -570,29 +570,12 @@ void CMenuSystem::ActivateOneItem(uint8 id, uint8 item, bool8 active)
         MenuNumber[id]->CurrentSelectedItem = 0;
 }
 
-void CMenuSystem::HighlightOneItem(uint8 id, uint8 item, bool8 highlight)
-{
-    MenuNumber[id]->ItemHighlight[item] = highlight;
-    MenuNumber[id]->ItemActive[item] = true;
-}
-
 void CMenuSystem::SetColumnHeader(uint8 id, uint8 column, char* Item)
 {
     if (Item)
         strcpy(MenuNumber[id]->ColumnHeader[column], Item);
     else
         MenuNumber[id]->ColumnHeader[column][0] = 0;
-}
-
-void CMenuSystem::SetDPadInput(uint8 id, bool8 input)
-{
-    MenuNumber[id]->UseDPad = input;
-}
-
-void CMenuSystem::GetMenuPosition(uint8 id, float* x, float* y)
-{
-    *x = MenuNumber[id]->x_pos;
-    *y = MenuNumber[id]->y_pos;
 }
 
 void CMenuSystem::InsertOneMenuItem(uint8 id, uint8 column, uint8 item, char* Item)
@@ -733,11 +716,6 @@ void CMenuSystem::SetColumnWidth(uint8 id, uint8 column, uint16 size)
 void CMenuSystem::SetColumnOrientation(uint8 id, uint8 column, uint8 orientation)
 {
     MenuNumber[id]->ItemOrientation[column] = orientation;
-}
-
-void CMenuSystem::SetHeaderOrientation(uint8 id, uint8 column, uint8 orientation)
-{
-    MenuNumber[id]->HeaderOrientation[column] = orientation;
 }
 
 void CMenuSystem::SetActiveMenuItem(uint8 id, int8 item)

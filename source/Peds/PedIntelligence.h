@@ -127,8 +127,6 @@ public:
     void AddEffect(C2dEffect* pEffect, CEntity* pEntity, const CPed& ped);
     void GetNearestAttractorInRange(C2dEffect*& pEffect, CEntity*& pEntity) const;
     static CPed* GetNearestPedNotUsingAttractor(const C2dEffect& effect);
-    static bool GetClosestAttractorOfType(const CVector& pos, const float radius, const Int32 ModelIndexToFind, const int32 queueType, const char* pTriggeredScriptName,
-                                          const bool bMustBeFree, const C2dEffect* pEffectToNeglect, C2dEffect*& pClosestEffect, CEntity*& pClosestEntity);
     static const int ms_iScanPeriod;
     static const int ms_iScanLatency;
 };
@@ -190,7 +188,6 @@ public:
     CBuildingPotentialCollisionScanner();
     ~CBuildingPotentialCollisionScanner() {}
     void SetTimer(const int);
-    void ScanForBuildingPotentialCollisionEvents(const CPed& ped);
     CTaskTimer* GetTimer();
 };
 
@@ -250,7 +247,6 @@ public:
         return &m_timer;
     }
     bool IsScanPermitted(const CPed& ped) const;
-    static bool CanJoinLARiot(const CPed& ped, const CPed& otherPed);
     static int ms_iAcquaintanceScanPeriod;
     static int ms_iAcquaintanceLatencyPeriodDefinite;
     static int ms_iAcquaintanceLatencyPeriodMaybe;
@@ -302,7 +298,6 @@ class CVehicleThreatScanner
 public:
     CVehicleThreatScanner();
     ~CVehicleThreatScanner() {}
-    void ScanForVehicleThreatEvents(const CPed& ped, const CVehicleThreats& vehicleThreats, CEntity** ppNearbyVehicles, const int iMaxNumVehicles, CEventGroup* pEventGroup) const;
 };
 
 class CNearbyFireScanner
@@ -605,8 +600,6 @@ public:
     // no indexToReplace: takes the first free slot
     int AddDecisionMaker(const CDecisionMaker& decisionMaker, const uint8 iType, const Bool8 bDecisionMakerForMission);
     void RemoveDecisionMaker(const int iDecisionMakerIndex);
-    int CopyDecisionMaker(const int index, const int iType, const Bool8 bDecisionMakerForMission);
-    void FlushDecisionMakerEventResponse(const int iDecisionMakerIndex, const int iEventType);
     void AddEventResponse(const int iDecisionMakerIndex, const int iEventType, const int iTaskType, float* pProbs, int* pBools);
     void SetDefaultRandomPedDecisionMaker(const CDecisionMaker& decisionMaker);
     void SetDefaultMissionPedDecisionMaker(const CDecisionMaker& decisionMaker);
@@ -730,9 +723,6 @@ public:
     static int LoadDecisionMaker(const char* pFileName, const uint8 iType, const Bool8 bDecisionMakerForMission);
     static bool LoadDecisionMaker(const char* pFileName, CDecisionMaker& decisionMaker);
     static void UnloadDecisionMaker(const int iDecisionMakerIndex);
-    static void ReStart();
-    static void GetPedDMName(const int index, char* pName);
-    static void GetGrpDMName(const int index, char* pName);
 };
 
 class CPedIntelligence
@@ -813,10 +803,6 @@ public:
     float GetMaxInformRespectedFriendDistance() const
     {
         return m_fMaxInformFriendDistance;
-    }
-    void SetFollowNodeThresholdDistance(const float f)
-    {
-        m_fFollowNodeThresholdDistance = f;
     }
     void FlushIntelligence();
     int CountTasks(SArray<CTask*>&) const;
@@ -1016,12 +1002,7 @@ public:
     }
     void Process();
     void ProcessAfterPreRender();
-    void ProcessEventHandler();
     void RecordEventForScript(const int iEventType, const int iEventPriority);
-    uint8 GetRecordedEventForScript() const
-    {
-        return m_iHighestPriorityEventType;
-    }
     void ClearPedStuckInAir()
     {
         m_stuckChecker.ClearPedStuck();
@@ -1073,7 +1054,6 @@ public:
     class CTaskSimpleJetPack* GetTaskJetPack() const;
     class CTaskSimpleInAir* GetTaskInAir() const;
     class CTaskSimpleClimb* GetTaskClimb() const;
-    void SetPedDecisionMakerTypeInGroup(const int iType);
     void RestorePedDecisionMakerType();
     void AddTaskPhysResponse(CTask* pTask, const bool bForce);
     void AddTaskEventResponseTemp(CTask* pTask, const bool bForce);
@@ -1090,7 +1070,6 @@ public:
     }
     void SetHearingRange(const float fRange);
     void SetSeeingRange(const float fRange);
-    bool IsInHearingRange(const CVector& vTarget) const;
     bool IsInSeeingRange(const CVector& vTarget) const;
     bool FindRespectedFriendInInformRange();
     class CTaskSimpleThrowProjectile* GetTaskThrow() const;
@@ -1105,14 +1084,10 @@ public:
     bool Respects(const CPed& otherPed) const;
     bool IsInSeeingRange(CEntity* entity) const;
     void ProcessAfterProcCol();
-    bool IsPedGoingSomewhereOnFoot() const;
     bool TestForStealthKill(CPed* pTargetPed, bool bAboutToDoKill);
     bool8 HasInterestingEntites();
     bool8 IsInterestingEntity(CEntity* pEntity);
     void LookAtInterestingEntities();
-    void AddInterestingEntity(CEntity* pEntity);
-    bool8 RemoveInterestingEntity(CEntity* pEntity);
-    void RemoveAllInterestingEntities();
     friend class CDecisionMakerTypes;
 
 private:
@@ -1127,5 +1102,4 @@ public:
     {
         return m_eventGroup.HasEventOfType(pEvent);
     }
-    static void SortAndStaggerAllPedsEventScannerTimers();
 };

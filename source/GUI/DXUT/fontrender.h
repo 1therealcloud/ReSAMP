@@ -30,10 +30,6 @@ public:
 
     // ID3DXFont::GetDC, the font is selected into it (uniscribe in the edit box uses it)
     HDC GetDC();
-    const TEXTMETRICW& GetMetrics() const
-    {
-        return m_tm;
-    }
     int GetHeight() const
     {
         return m_nHeight;
@@ -110,7 +106,6 @@ public:
     FontSize GetLittleTextScreenSize(const char* text, int format = 0);
     void DrawText(const char* text, RECT rect, DWORD color, BOOL shadow);
     void DrawLittleText(const char* text, RECT rect, int format, DWORD color, BOOL shadow);
-    void DrawLicensePlateText(const char* text, RECT rect, DWORD color);
 };
 
 typedef CFonts CFontRender;

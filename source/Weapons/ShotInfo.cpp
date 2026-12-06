@@ -180,19 +180,3 @@ void CShotInfo::Update()
         }
     }
 }
-
-Bool8 CShotInfo::GetPositionOfPossibleFlame(UInt8 ShotIndex, CVector& vecFlamePosition)
-{
-    vecFlamePosition = CVector(0.0f, 0.0f, 0.0f);
-
-    if (gaShotInfo[ShotIndex].m_bShotActive)
-    {
-        if (gaShotInfo[ShotIndex].m_eShotType == WEAPONTYPE_FLAMETHROWER)
-        {
-            vecFlamePosition = gaShotInfo[ShotIndex].m_vecShotPosition;
-            return true;
-        }
-    }
-
-    return false;
-}

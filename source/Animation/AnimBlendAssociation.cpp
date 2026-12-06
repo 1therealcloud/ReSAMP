@@ -13,11 +13,6 @@
 #include "List.h"
 #include "RpAnimBlend.h"
 
-// Android's and libGTASA's (AnimBlendAssociation.cpp:25) global, which nothing on PC reads: this file's whole .bss
-// (b4ea08). The Camera.h constant before it (b4ea04, written by 84bed0) is AnimBlendAssocGroup.cpp's, which reads
-// Camera.h through BaseModelInfo.h; this file reads no Camera.h, as in Android's
-bool gbInAnimCallback;
-
 CAnimBlendStaticAssociation::CAnimBlendStaticAssociation() : m_bitsFlag(0), m_animId(-1), m_animGrp(-1), m_pAnimBlendSequences(NULL), m_pAnimBlendHierarchy(NULL) {}
 
 CAnimBlendStaticAssociation::CAnimBlendStaticAssociation(RpClump* pClump, CAnimBlendHierarchy* pAnimBlendHierarchy) :
@@ -268,11 +263,6 @@ void CAnimBlendAssociation::Start(float fStartTime)
 {
     SetFlag(ABA_FLAG_ISPLAYING);
     SetCurrentTime(fStartTime);
-}
-
-void CAnimBlendAssociation::SetBlendTo(float fBlendToAmount, float fBlendDelta)
-{
-    SetBlendDelta((fBlendToAmount - m_fBlendAmount) * fBlendDelta);
 }
 
 void CAnimBlendAssociation::SetBlend(float fBlendAmount, float fBlendDelta)

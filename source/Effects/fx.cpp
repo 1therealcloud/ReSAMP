@@ -28,7 +28,6 @@ Fx_c g_fx;
 
 // nothing reads them
 RwV3d g_windDir = {1.0f, 0.0f, 0.0f};
-float g_windStrength = 1.0f;
 
 Fx_c::Fx_c() {}
 

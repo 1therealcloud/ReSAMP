@@ -12,9 +12,6 @@
 #include "../Core/Camera.h"
 #include "../Vehicles/handlingMgr.h"
 
-// real name unknown: nothing in the original refers to c73c30-c73c33, between GridRefList and the header constants, so
-// it's defined first, as the precompiled header lays out the last defined first (was unk_c73c30)
-int32 gridrefUnreferencedWord;
 sGridRefList GridRefList[GRIDREF_NUM_SQUARES];
 
 void CGridRef::Init()
@@ -56,24 +53,4 @@ void CGridRef::GetGridRefPositions(uint8* pGridX, uint8* pGridY)
     CVector posn = FindPlayerCoors();
 
     GetGridRefPositions(FindPlayerCoors(), pGridX, pGridY);
-}
-
-char* CGridRef::GetAreaName(uint8 grid_pos_x, uint8 grid_pos_y)
-{
-    if (grid_pos_x >= GRIDREF_NUM_SQUARES || grid_pos_y >= GRIDREF_NUM_SQUARES)
-    {
-        return NULL;
-    }
-
-    return "";
-}
-
-int CGridRef::GetArtistBugstarID(uint8 grid_pos_x, uint8 grid_pos_y)
-{
-    if (grid_pos_x >= GRIDREF_NUM_SQUARES || grid_pos_y >= GRIDREF_NUM_SQUARES)
-    {
-        return 0;
-    }
-
-    return atoi(GridRefList[grid_pos_x].grid[grid_pos_y].Name);
 }

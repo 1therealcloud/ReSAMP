@@ -105,26 +105,6 @@ void CGameLogic::InitAtStartOfGame()
     TimeOfLastEvent = 0;
 }
 
-void CGameLogic::ResetStuffUponResurrection()
-{
-    CPlayerInfo* pPlayerInfo = &CWorld::Players[CWorld::PlayerInFocus];
-
-    CMessages::ClearMessages(false);
-    CCarCtrl::ClearInterestingVehicleList();
-    CWorld::ClearExcitingStuffFromArea(pPlayerInfo->GetPos(), RESTART_CLEAR_AREA_RANGE, true);
-    PassTime(RESTART_PASS_TIME_MINUTES);
-    RestorePlayerStuffDuringResurrection(pPlayerInfo->pPed, pPlayerInfo->pPed->GetPosition(), RADTODEG(pPlayerInfo->pPed->m_fCurrentHeading));
-    SortOutStreamingAndMemory(pPlayerInfo->pPed->GetPosition(), pPlayerInfo->pPed->GetHeading());
-    TheCamera.ResetCamShakeForce();
-    TheCamera.SetMotionBlur(0, 0, 0, 0, 0);
-    CPad::GetPad(0)->StopShaking(0);
-    CReferences::RemoveReferencesToPlayer();
-    CPad::GetPad(CWorld::PlayerInFocus)->DisablePlayerControls = 0;
-    pPlayerInfo->pPed->ClearWeapons(); // PC only
-    GameState = GAMESTATE_PLAYING;
-    TimeOfLastEvent = 0;
-}
-
 void CGameLogic::Update()
 {
     CPlayerInfo* pPlayerInfo;
@@ -248,17 +228,6 @@ void CGameLogic::Update()
             break;
         }
     }
-}
-
-void CGameLogic::ForceDeathRestart()
-{
-    CPlayerInfo* pPlayerInfo = &CWorld::Players[CWorld::PlayerInFocus];
-
-    pPlayerInfo->PlayerState = CPlayerInfo::PLAYERSTATE_HASDIED;
-    GameState = GAMESTATE_DEATH;
-    TimeOfLastEvent = CTimer::GetTimeInMilliseconds() - FORCE_DEATH_TIME_PAST_EVENT;
-    TheCamera.SetFadeColour(0, 0, 0);
-    TheCamera.Fade(FORCE_DEATH_FADE_OUT_TIME, CCamera::FADE_OUT);
 }
 
 void CGameLogic::SortOutStreamingAndMemory(const CVector& posn, float heading)
@@ -392,20 +361,6 @@ void CGameLogic::PassTime(UInt32 GameMinutes)
 
     CClock::SetGameClock(Hours, Minutes, Days);
     CPickups::PassTime(GameMinutes * PASS_TIME_PICKUP_MS_PER_MINUTE);
-}
-
-bool CGameLogic::IsPointWithinLineArea(CVector* pPointArray, Int32 NumPoints, CVector TestPoint)
-{
-    Int32 NumTimesLineCrossed = 0;
-
-    for (Int32 C = 0; C < NumPoints; C++)
-    {
-        if (CCollision::Test2DLineAgainst2DLine(TestPoint.x, TestPoint.y, LINE_AREA_TEST_LINE_LENGTH, 0.0f, pPointArray[C].x, pPointArray[C].y,
-                                                pPointArray[(C + 1) % NumPoints].x - pPointArray[C].x, pPointArray[(C + 1) % NumPoints].y - pPointArray[C].y))
-            NumTimesLineCrossed++;
-    }
-
-    return NumTimesLineCrossed & 1;
 }
 
 static CVector AreaSanFran[NUM_AREA_SANFRAN_POINTS] = {

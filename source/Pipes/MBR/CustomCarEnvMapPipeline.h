@@ -186,9 +186,7 @@ public:
         return m_EnvMapLightingMult;
     }
     static CustomEnvMapPipeMaterialData* DuplicateCustomEnvMapPipeMaterialData(CustomEnvMapPipeMaterialData** ppData);
-    static void SetFxSpecTexture(RpMaterial* pMaterial, RwTexture* customTexture);
     static RwTexture* GetFxSpecTexture(RpMaterial* pMaterial);
-    static void SetFxSpecSpecularity(RpMaterial* pMaterial, float specularity);
     static float GetFxSpecSpecularity(RpMaterial* pMaterial);
     static RpAtomic* CustomPipeAtomicSetup(RpAtomic* pAtomic);
 };

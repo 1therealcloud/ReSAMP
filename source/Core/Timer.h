@@ -39,29 +39,9 @@ public:
     {
         return m_snTimeInMilliseconds;
     }
-    static uint32 GetTimeInMillisecondsNonClipped()
-    {
-        return m_snTimeInMillisecondsNonClipped;
-    }
     static uint32 GetPreviousTimeInMilliseconds()
     {
         return m_snPreviousTimeInMilliseconds;
-    }
-    static uint32 GetPPreviousTimeInMilliseconds()
-    {
-        return m_snPPreviousTimeInMilliseconds;
-    }
-    static uint32 GetPPPreviousTimeInMilliseconds()
-    {
-        return m_snPPPreviousTimeInMilliseconds;
-    }
-    static uint32 GetPPPPreviousTimeInMilliseconds()
-    {
-        return m_snPPPPreviousTimeInMilliseconds;
-    }
-    static uint32 GetPreviousTimeInMillisecondsNonClipped()
-    {
-        return m_snPreviousTimeInMillisecondsNonClipped;
     }
     // ahead of GetTimeElapsedInMilliseconds, which calls it: cl 13 compiles an inline that calls one whose body comes
     // later at the end of the unit, and its callers wait for it, where the original has CIdleCam::ProcessIdleCamTicker,
@@ -77,10 +57,6 @@ public:
     static uint32 GetTimeElapsedInMilliseconds()
     {
         return (GetTimeStep() / TIMER_STEPS_PER_SECOND) * 1000.0f;
-    }
-    static float GetTimeElapsedInSeconds()
-    {
-        return GetTimeElapsedInMilliseconds() / 1000.0f;
     }
     // the member, as Android's: script.cpp's run has this copy (4633b0) and no GetTimeStepInSecondsNonClipped (the
     // first is 5328a0), and the original has no GetTimeStepNonClipped at all. Without the brackets 4633b0 differs
@@ -109,10 +85,6 @@ public:
             timeStep = 0.00001f;
         ms_fTimeStep = timeStep;
     }
-    static float GetTimeStepNonClipped()
-    {
-        return ms_fTimeStepNonClipped;
-    }
     static float GetTimeStepInSeconds()
     {
         return (ms_fTimeStep / TIMER_STEPS_PER_SECOND);
@@ -121,12 +93,7 @@ public:
     {
         return (ms_fTimeStepNonClipped / TIMER_STEPS_PER_SECOND);
     }
-    static float GetOldTimeStep()
-    {
-        return ms_fOldTimeStep;
-    }
     static uint32 GetCyclesPerMillisecond();
-    static uint32 GetCyclesPerFrame();
     static uint32 GetCurrentTimeInCycles();
     static uint32 GetCurrentTimeInMilleseconds()
     {

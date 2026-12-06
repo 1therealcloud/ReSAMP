@@ -327,7 +327,6 @@ public:
     virtual bool ProcessPed(CPed* pPed);
     virtual bool SetPedPosition(CPed* pPed);
     CVehicle* GetTargetVehicle();
-    float GetPositionInAnim();
     static void FinishAnimCarGetInCB(CAnimBlendAssociation* pAnim, void* pData);
 
 private:
@@ -418,7 +417,6 @@ public:
     virtual bool ProcessPed(CPed* pPed);
     virtual bool SetPedPosition(CPed* pPed);
     static void CheckDoorsFreeOfPeds(const CVehicle& vehicle, const int iTargetDoor, bool& bQuit, bool& bWait);
-    static bool IsValidTargetDoor(const int iTargetDoor);
     CVehicle* GetTargetVehicle() const
     {
         return m_pTargetVehicle;
@@ -1031,6 +1029,4 @@ public:
 
 private:
     CTask* CreateSubTask(const int) const;
-
-public:
 };

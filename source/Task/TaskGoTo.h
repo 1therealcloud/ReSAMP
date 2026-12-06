@@ -575,7 +575,6 @@ public:
     virtual CTask* ControlSubTask(CPed* pPed);
     virtual void StopTimer(const CEvent* pEvent);
     int GetProgress();
-    int GetRouteSize();
     void SetTarget(const CPed* pPed, const CVector& vTarget, const float fTargetRadius, const float fSlowDownDistance, const float fFollowNodeThresholdHeightChange,
                    const bool bForce);
     void SetStartNode(const CNodeAddress& startNode)
@@ -767,7 +766,6 @@ private:
     void ComputeAvoidSphere(const CPed& ped, CColSphere& sphere);
     bool ComputeDetourTarget(const CPed& ped);
     bool ComputeDetourTarget(const CPed& ped, const CColSphere& sphere);
-    bool NearbyEntitiesInSphere(const CPed& ped, const CColSphere& sphere, CEntity** nearbyEntities, CEntity** accountedEntities);
     void ComputeSphere(CColSphere& sphere, CEntity** accountedEntities);
     void SetUpIK(CPed* pPed);
     void QuitIK(CPed* pPed);
@@ -802,7 +800,6 @@ public:
     void SetNextScanTime(int32 time);
 
 private:
-    void ScanForEffects(CPed* pPed);
     bool LookForChatPartners(CPed* pPed);
     bool LookForSexyCars(CPed* pPed);
     bool LookForGangMembers(CPed* pPed);

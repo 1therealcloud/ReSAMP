@@ -30,11 +30,6 @@ void CScriptDraw::PrintNow(const char* pKey, int Time, int Flag)
     CScriptState::bAddNextMessageToPreviousBriefs = true;
 }
 
-void CScriptDraw::PrintBig(const char* pKey, int Time, int Style)
-{
-    CMessages::AddBigMessage(TheText.Get(pKey), Time, Style - 1);
-}
-
 intro_text_line& CScriptDraw::TextStyle()
 {
     static intro_text_line Overflow;
@@ -42,51 +37,6 @@ intro_text_line& CScriptDraw::TextStyle()
     if (CScriptState::NumberOfIntroTextLinesThisFrame >= NUM_INTRO_TEXT_LINES)
         return Overflow;
     return CScriptState::IntroTextLines[CScriptState::NumberOfIntroTextLinesThisFrame];
-}
-
-void CScriptDraw::Text(float x, float y, const char* pKey, int Number1, int Number2)
-{
-    if (CScriptState::NumberOfIntroTextLinesThisFrame >= NUM_INTRO_TEXT_LINES)
-        return;
-    intro_text_line& Line = TextStyle();
-    Line.ScriptTextAtX = x;
-    Line.ScriptTextAtY = y;
-    strncpy(Line.ScriptTextLabel, pKey, SCRIPT_TEXT_LABEL_LENGTH);
-    Line.NumberToInsert1 = Number1;
-    Line.NumberToInsert2 = Number2;
-    CScriptState::NumberOfIntroTextLinesThisFrame++;
-}
-
-void CScriptDraw::LoadTextureDictionary(const char* pName)
-{
-    char FileName[64];
-    strcpy(FileName, "models\\txd\\");
-    strncat(FileName, pName, SCRIPT_TEXT_LABEL_LENGTH);
-    strcat(FileName, ".txd");
-    int32 txdIndex = CTxdStore::FindTxdSlot("script");
-    if (txdIndex == -1)
-        txdIndex = CTxdStore::AddTxdSlot("script");
-    CTxdStore::LoadTxd(txdIndex, FileName);
-    CTxdStore::AddRef(txdIndex);
-}
-
-void CScriptDraw::LoadSprite(int Slot, const char* pName)
-{
-    char FileName[16];
-    int i;
-    for (i = 0; i < 15 && pName[i]; i++)
-        FileName[i] = (pName[i] >= 'A' && pName[i] <= 'Z') ? pName[i] + ('a' - 'A') : pName[i];
-    FileName[i] = '\0';
-
-    CTxdStore::PushCurrentTxd();
-    CTxdStore::SetCurrentTxd(CTxdStore::FindTxdSlot("script"));
-    CScriptState::ScriptSprites[Slot - 1].SetTexture(FileName);
-    CTxdStore::PopCurrentTxd();
-}
-
-void CScriptDraw::RemoveTextureDictionary()
-{
-    CScriptState::RemoveScriptTextureDictionary();
 }
 
 static intro_script_rectangle* NextRectangle(float MinX, float MinY, float MaxX, float MaxY)
@@ -115,30 +65,4 @@ void CScriptDraw::Sprite(int Slot, float CentreX, float CentreY, float Width, fl
     pRect->eWindowType = WINDOW_SPRITE_NO_ROTATION;
     pRect->ScriptSpriteIndex = Slot - 1;
     pRect->ScriptRectColour = Colour;
-}
-
-void CScriptDraw::Rect(float CentreX, float CentreY, float Width, float Height, CRGBA Colour)
-{
-    Width *= 0.5f;
-    Height *= 0.5f;
-    intro_script_rectangle* pRect = NextRectangle(CentreX - Width, CentreY - Height, CentreX + Width, CentreY + Height);
-    if (pRect == NULL)
-        return;
-    pRect->eWindowType = WINDOW_SOLID_COLOUR;
-    pRect->ScriptRectColour = Colour;
-}
-
-void CScriptDraw::Window(float MinX, float MinY, float MaxX, float MaxY, const char* pTitleKey, int Swirl)
-{
-    intro_script_rectangle* pRect = NextRectangle(MinX, MinY, MaxX, MaxY);
-    if (pRect == NULL)
-        return;
-    pRect->eWindowType = WINDOW_HEADER_NO_TEXT;
-    pRect->ScriptRectColour = CRGBA(0, 0, 0, 190);
-    if (pTitleKey && strcasecmp(pTitleKey, "DUMMY") != 0)
-        strncpy(pRect->pTitle, pTitleKey, sizeof(pRect->pTitle) - 1);
-    pRect->pTitle[sizeof(pRect->pTitle) - 1] = '\0';
-    pRect->pMessage[0] = '\0';
-    pRect->nAlignment = FO_LEFT;
-    pRect->nSwirl = Swirl;
 }

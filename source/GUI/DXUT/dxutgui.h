@@ -235,7 +235,6 @@ public:
     CDXUTControl* GetControlAtPoint(POINT pt);
 
     HRESULT SetDefaultElement(UINT nControlType, UINT iElement, CDXUTElement* pElement);
-    CDXUTElement* GetDefaultElement(UINT nControlType, UINT iElement);
 
     void SendEvent(UINT nEvent, bool bTriggeredByUser, CDXUTControl* pControl);
     void RequestFocus(CDXUTControl* pControl);
@@ -253,14 +252,6 @@ public:
     void SetVisible(bool bVisible)
     {
         m_bVisible = bVisible;
-    }
-    bool GetMinimized()
-    {
-        return m_bMinimized;
-    }
-    void SetMinimized(bool bMinimized)
-    {
-        m_bMinimized = bMinimized;
     }
     void SetBackgroundColors(D3DCOLOR colorAllCorners)
     {
@@ -280,11 +271,6 @@ public:
         m_nCaptionHeight = nHeight;
     }
     void SetCaptionText(const char* text);
-    void GetLocation(POINT& Pt) const
-    {
-        Pt.x = m_x;
-        Pt.y = m_y;
-    }
     void SetLocation(int x, int y)
     {
         m_x = x;
@@ -306,15 +292,9 @@ public:
 
     static CDXUTControl* GetNextControl(CDXUTControl* pControl);
     static CDXUTControl* GetPrevControl(CDXUTControl* pControl);
-
-    void RemoveControl(int ID);
     void RemoveAllControls();
 
     void SetCallback(PCALLBACKDXUTGUIEVENT pCallback, void* pUserContext = nullptr);
-    void EnableNonUserEvents(bool bEnable)
-    {
-        m_bNonUserEvents = bEnable;
-    }
     void EnableKeyboardInput(bool bEnable)
     {
         m_bKeyboardInput = bEnable;
@@ -331,10 +311,6 @@ public:
     DXUTFontNode* GetFont(UINT index);
     HRESULT SetTexture(UINT index, const char* filename);
     DXUTTextureNode* GetTexture(UINT index);
-    CDXUTDialogResourceManager* GetManager()
-    {
-        return m_pManager;
-    }
 
     static void ClearFocus();
     void FocusDefaultControl();
@@ -352,7 +328,6 @@ private:
 
     void InitDefaultElements();
     void OnMouseMove(POINT pt);
-    void OnMouseUp(POINT pt);
     bool OnCycleFocus(bool bForward);
 
     static CDXUTControl* s_pControlFocus;
@@ -492,14 +467,6 @@ public:
     {
         return m_nHotkey;
     }
-    void SetUserData(void* pUserData)
-    {
-        m_pUserData = pUserData;
-    }
-    void* GetUserData() const
-    {
-        return m_pUserData;
-    }
 
     virtual void SetTextColor(D3DCOLOR Color);
     CDXUTElement* GetElement(UINT iElement)
@@ -562,10 +529,6 @@ public:
         m_nPosition = nPosition;
         Cap();
         UpdateThumbRect();
-    }
-    int GetPageSize()
-    {
-        return m_nPageSize;
     }
     void SetPageSize(int nPageSize)
     {
@@ -687,11 +650,6 @@ public:
     void SetText(const char* text, bool bSelected = false);
     const char* GetText();
     void SetPasswordMode(bool enabled);
-    int GetTextLength()
-    {
-        return m_Buffer.GetTextSize();
-    }
-    void ClearText();
     virtual void SetTextColor(D3DCOLOR Color)
     {
         m_TextColor = Color;
@@ -707,16 +665,6 @@ public:
     void SetCaretColor(D3DCOLOR Color)
     {
         m_CaretColor = Color;
-    }
-    void SetBorderWidth(int nBorder)
-    {
-        m_nBorder = nBorder;
-        UpdateRects();
-    }
-    void SetSpacing(int nSpacing)
-    {
-        m_nSpacing = nSpacing;
-        UpdateRects();
     }
 
 protected:
@@ -892,7 +840,6 @@ protected:
 class CDXUTDialogDL
 {
 public:
-    static class CDXUTButtonDL* GetButton(CDXUTDialog* dialog, int id);
     static HRESULT AddButton(CDXUTDialog* dialog, int id, const char* text, int x, int y, int width, int height, UINT hotkey = 0, bool isDefault = false,
                              class CDXUTButtonDL** created = nullptr);
 };
@@ -951,21 +898,9 @@ public:
     bool drag;
     CGrowableArray<DXUTListBoxItemDL*> items;
 
-    void SetColumnCount(int value)
-    {
-        columnCount = value;
-    }
-    int GetColumnCount()
-    {
-        return columnCount;
-    }
     void SetColumnWidth(int column, int value)
     {
         columnWidths[column] = value;
-    }
-    int GetColumnWidth(int column)
-    {
-        return columnWidths[column];
     }
 
     CDXUTListBoxDL(CDXUTDialog* parent);
@@ -984,14 +919,6 @@ public:
     void RemoveItem(int index);
     void SelectItem(int index);
     int GetSelectedIndex(int previous = -1);
-    DXUTListBoxItemDL* GetSelectedItem(int previous = -1)
-    {
-        return GetItem(GetSelectedIndex(previous));
-    }
-    CDXUTScrollBar* GetScrollBar()
-    {
-        return &scrollBar;
-    }
 };
 
 // DXUTGetHWND, the game window

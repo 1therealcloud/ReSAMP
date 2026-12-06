@@ -25,16 +25,6 @@
 
 #include <string.h>
 
-float CPed::GetHeadingDeg()
-{
-    float fDeg = RADTODEG(m_fCurrentHeading);
-    while (fDeg < 0.0f)
-        fDeg += 360.0f;
-    while (fDeg >= 360.0f)
-        fDeg -= 360.0f;
-    return fDeg;
-}
-
 // as COMMAND_SET_CHAR_HEADING
 void CPed::SetHeadingDeg(float fDegrees)
 {

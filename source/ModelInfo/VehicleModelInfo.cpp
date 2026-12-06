@@ -27,14 +27,6 @@
 
 int8 CVehicleModelInfo::ms_compsToUse[2] = {-2, -2};
 
-// The original's .bss (b4dbe8-b4e6d8) is the plain definitions reversed, gStoredMaterials to ms_numWheelUpgrades, then
-// the statics VehicleModelInfo.h's bodies touch first, in the reverse of that order (ms_compsUsed, ms_pRemapTexture,
-// ms_vehicleColourTable, m_pInfoPool), then the run from gbUseCarColTex (b4e684) to initialised (b4e6bc) in definition
-// order, then the header constants and ms_linkedUpgrades. That run's zero initialisers stand for that: under /Yu, a
-// zero-initialised global comes after the plain ones, in definition order (docs/symptoms/2026-11-20-1342-*). Android's
-// have none (K, #3296).
-bool gbUseCarColTex = false;
-
 CPool<CVehicleModelInfo::CVehicleStructure, CVehicleModelInfo::CVehicleStructure>* CVehicleModelInfo::CVehicleStructure::m_pInfoPool;
 
 // 16 and nothing else, where Android has {5, 0, 1}
@@ -536,12 +528,6 @@ RwTexture* gpWhiteTexture;
 
 bool CVehicleModelInfo::ms_lightsOn[4];
 
-// real name unknown: three unread dwords of PC's (b4e694-b4e6a0) between ms_pLightsOnTexture and gDefaultFindCB in the
-// zero-initialised run, which libGTASA's unit doesn't have (cl keeps an unread static with an initialiser)
-static int32 vehicleModelInfoUnreferencedWord1 = 0;
-static int32 vehicleModelInfoUnreferencedWord2 = 0;
-static int32 vehicleModelInfoUnreferencedWord3 = 0;
-
 static RwTextureCallBackFind gDefaultFindCB = NULL;
 
 static int32 wheelIds[4] = {CAR_WHEEL_LF, CAR_WHEEL_LR, CAR_WHEEL_RF, CAR_WHEEL_RR};
@@ -566,15 +552,6 @@ static uint32 gStoredMaterials[512];
 
 static u_native gStoredMaterials[768];
 #endif
-
-// Android's, which its FindEditableMaterialList keeps the most of; PC's doesn't, so nothing reads them, but the original
-// has their five dwords (b4e6a4-b4e6b8) in the zero-initialised run, between gDefaultFindCB and pMatFxIdentityFrame as
-// Android's definitions are. cl drops an unread static without an initialiser, and keeps one with.
-static int32 maxNumMat1 = 0;
-static int32 maxNumMat2 = 0;
-static int32 maxNumMat3 = 0;
-static int32 maxNumMat4 = 0;
-static int32 maxNumDirt = 0;
 
 static RwFrame* pMatFxIdentityFrame = NULL;
 static float fEnvMapCoefficient = 0.25f;
@@ -805,12 +782,6 @@ RwObject* CVehicleModelInfo::CreateInstance()
     return (RwObject*)pClump;
 }
 
-void CVehicleModelInfo::DisableEnvMap()
-{
-    if (m_pRwObject)
-        RpClumpForAllAtomics((RpClump*)m_pRwObject, SetEnvironmentMapAtomicCB, (void*)ENVMAP_DISABLED);
-}
-
 void CVehicleModelInfo::SetEnvMapCoeff(float coeff)
 {
     UInt32 intCoeff = CMaths::Floor(coeff * ENVMAP_COEFF_SCALE);
@@ -987,21 +958,6 @@ RpAtomic* CVehicleModelInfo::SetAtomicRendererCB_Boat(RpAtomic* pAtomic, void* p
     }
 
     HideDamagedAtomicCB(pAtomic, NULL);
-
-    return pAtomic;
-}
-
-RpAtomic* CVehicleModelInfo::SetAtomicRendererCB_Heli(RpAtomic* pAtomic, void* pData)
-{
-    RwFrame* pFrame = RpAtomicGetFrame(pAtomic);
-    const char* pName = GetFrameNodeName(pFrame);
-
-    if (!strncmp(pName, "toprotor", 8))
-        CVisibilityPlugins::SetAtomicRenderCallback(pAtomic, CVisibilityPlugins::RenderHeliRotorAlphaCB);
-    else if (!strncmp(pName, "rearrotor", 9))
-        CVisibilityPlugins::SetAtomicRenderCallback(pAtomic, CVisibilityPlugins::RenderHeliTailRotorAlphaCB);
-    else
-        CVisibilityPlugins::SetAtomicRenderCallback(pAtomic, NULL);
 
     return pAtomic;
 }
@@ -1509,11 +1465,6 @@ int32 CVehicleModelInfo::ChooseSecondComponent()
     return index;
 }
 
-bool CVehicleModelInfo::IsUpgradeAvailable(VehicleUpgradePosn upgrade)
-{
-    return m_pStructure->m_upgrades[upgrade].parentCompId >= 0;
-}
-
 RpMaterial* CVehicleModelInfo::SetEditableMaterialsCB(RpMaterial* pMat, void* pData)
 {
     MATERIAL_WORD** ppData = (MATERIAL_WORD**)pData;
@@ -1743,17 +1694,6 @@ void CVehicleModelInfo::ShutdownEnvironmentMaps()
     if (pMatFxIdentityFrame)
         RwFrameDestroy(pMatFxIdentityFrame);
     pMatFxIdentityFrame = NULL;
-}
-
-RpMaterial* CVehicleModelInfo::GetMatFXEffectMaterialCB(RpMaterial* pMaterial, void* pData)
-{
-    if (RpMatFXMaterialGetEffects(pMaterial) != rpMATFXEFFECTNULL)
-    {
-        *(int32*)pData = RpMatFXMaterialGetEffects(pMaterial);
-        return NULL;
-    }
-
-    return pMaterial;
 }
 
 RpAtomic* CVehicleModelInfo::SetEnvironmentMapAtomicCB(RpAtomic* pAtomic, void* pData)

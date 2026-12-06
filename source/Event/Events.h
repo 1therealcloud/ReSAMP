@@ -253,10 +253,6 @@ public:
     {
         return m_iTaskType;
     }
-    int GetFacialResponseTaskType() const
-    {
-        return m_iFacialTaskType;
-    }
     bool ComputeResponseTaskOfType(CPed* pPed, const int iTaskTypeToSeek) const;
     bool WillRespond() const;
     bool InformGroup(CPed* pPed) const;
@@ -1785,7 +1781,6 @@ public:
     {
         return m_pAggressorPed;
     }
-    static void AddGunAimedAtEventToVehicleOccupants(const CVehicle& vehicle, CPed* pAggressorPed);
 };
 
 class CEventScriptCommand : public CEvent

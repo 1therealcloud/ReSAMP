@@ -37,11 +37,6 @@ public:
     {
         return item->m_next;
     }
-    int32 AppendItem(ListItem_c* item);
-    int32 InsertAfterItem(ListItem_c* item, ListItem_c* here);
-    int32 InsertBeforeItem(ListItem_c* item, ListItem_c* here);
-    ListItem_c* RemoveTail();
-    ListItem_c* GetTail();
     ListItem_c* GetPrev(ListItem_c* item);
     ListItem_c* GetItemOffset(bool8 head, int32 offset);
 };

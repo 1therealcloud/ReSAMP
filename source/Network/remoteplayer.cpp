@@ -920,13 +920,6 @@ float CRemotePlayer::GetDistanceFromLocalPlayer()
     return (m_pPlayerPed->GetPosition() - pLocal->GetPosition()).Magnitude();
 }
 
-float CRemotePlayer::GetDistanceFromRemotePlayer(CRemotePlayer* pFromPlayer)
-{
-    if (!pFromPlayer || !m_pPlayerPed || !pFromPlayer->m_pPlayerPed)
-        return 10000.0f;
-    return (m_pPlayerPed->GetPosition() - pFromPlayer->m_pPlayerPed->GetPosition()).Magnitude();
-}
-
 // sa-mp CPed::SetKeys: synced key word to an engine controller state
 static void BuildControllerState(CControllerState& out, const CControllerState& last, WORD lr, WORD ud, WORD keys, bool bInVehicle, bool bJetpack)
 {

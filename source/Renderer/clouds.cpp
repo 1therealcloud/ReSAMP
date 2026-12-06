@@ -34,8 +34,6 @@ float CClouds::m_fVolumetricCloudDensity = 1.0f;
 bool CClouds::m_bVolumetricCloudHeightSwitch = true;
 float CClouds::m_fVolumetricCloudWindMoveFactor = 0.1f;
 
-int32 cloudsUnreferencedWord;
-
 RwTexture* gpCloudTex[2];
 RwTexture* gpMoonMask;
 float CClouds::CloudRotation;

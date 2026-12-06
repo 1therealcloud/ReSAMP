@@ -1123,15 +1123,6 @@ void CTaskSimpleCarGetIn::StartAnim(const CPed* pPed)
     m_pAnim->SetFinishCallback(FinishAnimCarGetInCB, this);
 }
 
-float CTaskSimpleCarGetIn::GetPositionInAnim()
-{
-    if (m_bIsFinished)
-        return 1.0f;
-    if (m_pAnim)
-        return m_pAnim->GetCurrentTime() / m_pAnim->GetTotalTime();
-    return 0.0f;
-}
-
 void CTaskSimpleCarGetIn::FinishAnimCarGetInCB(CAnimBlendAssociation* pAnim, void* pData)
 {
     CTaskSimpleCarGetIn* pTask = (CTaskSimpleCarGetIn*)pData;
@@ -1274,11 +1265,6 @@ CTaskSimpleCarWaitForDoorNotToBeInUse::~CTaskSimpleCarWaitForDoorNotToBeInUse()
 {
     if (m_pTargetVehicle)
         CLEAN_UP_REFERENCE(m_pTargetVehicle, (CEntity**)&m_pTargetVehicle);
-}
-
-bool CTaskSimpleCarWaitForDoorNotToBeInUse::IsValidTargetDoor(const int iTargetDoor)
-{
-    return iTargetDoor == CAR_DOOR_LR || iTargetDoor == CAR_DOOR_RR || iTargetDoor == CAR_DOOR_LF || iTargetDoor == CAR_DOOR_RF || iTargetDoor == CAR_WINDSCREEN;
 }
 
 bool CTaskSimpleCarWaitForDoorNotToBeInUse::ProcessPed(CPed* pPed)

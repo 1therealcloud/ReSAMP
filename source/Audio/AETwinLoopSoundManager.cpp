@@ -104,11 +104,6 @@ float CAETwinLoopSoundEntity::GetEmittedVolume()
     return AE_VOLUME_SILENT;
 }
 
-Bool8 CAETwinLoopSoundEntity::IsTwinLoopPlaying()
-{
-    return m_pFirstSoundPtr || m_pSecondSoundPtr;
-}
-
 CAETwinLoopSoundEntity::CAETwinLoopSoundEntity(Int16 BankSlotID, Int16 FirstSoundID, Int16 SecondSoundID, CAEAudioEntity* pAudioEntity, UInt16 MinSwapTime, UInt16 MaxSwapTime,
                                                Int16 StartPercentFirst, Int16 StartPercentSecond)
 {

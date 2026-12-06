@@ -95,9 +95,6 @@ static float fBikeNeckWobble = 0.2f;
 static float fBikeBodyWobble = 0.1f;
 static float fBikeUpperArmWobble = 0.2f;
 
-float fTempBikeY = 0.7f;
-float fTempBikeZ = 0.65f;
-
 static CVector vecVehicleSeatPosOffset(0.0f, 0.0f, -0.5f);
 CVector vecTestTemp(-1.0f, -1.0f, -1.0f);
 
@@ -788,48 +785,6 @@ bool CPed::PositionAnyPedOutOfCollision()
     return false;
 }
 
-bool CPed::OurPedCanSeeThisEntity(CEntity* pEntity, bool bForTargetingPurposes)
-{
-    float fDotProduct;
-    CVector2D vec2DTargetEntity;
-    CVector vecMyPos, vecTargetPos;
-
-    vec2DTargetEntity.x = pEntity->GetPosition().x - GetPosition().x;
-    vec2DTargetEntity.y = pEntity->GetPosition().y - GetPosition().y;
-
-    fDotProduct = vec2DTargetEntity.x * m_pMat->GetForward().x + vec2DTargetEntity.y * m_pMat->GetForward().y;
-
-    if (bForTargetingPurposes || (fDotProduct >= 0.0f) && vec2DTargetEntity.Magnitude() < 40.0f)
-    {
-        CColPoint colPoint;
-        CEntity* pHitEntity;
-
-        vecMyPos = GetPosition();
-        vecMyPos.z += 1.0f;
-
-        vecTargetPos = pEntity->GetPosition();
-        if (pEntity->GetType() == ENTITY_TYPE_PED)
-        {
-            vecTargetPos.z += 1.0f;
-        }
-
-        if (bForTargetingPurposes)
-        {
-            if (CWorld::ProcessLineOfSight(vecMyPos, vecTargetPos, colPoint, pHitEntity, true, false, false, true, false, false, false, true))
-                return false;
-        }
-        else
-        {
-            if (CWorld::ProcessLineOfSight(vecMyPos, vecTargetPos, colPoint, pHitEntity, true, false, false, false, false, false, false, false))
-                return false;
-        }
-
-        return true;
-    }
-
-    return false;
-}
-
 void CPed::SortPeds(CPed** apPeds, int32 nStartIndex, int32 nEndIndex)
 {
     if (nStartIndex < nEndIndex)
@@ -1231,37 +1186,6 @@ void CPed::CalculateNewVelocity()
         m_vecCurrentVelocity *= 0.01f;
     else
         m_vecCurrentVelocity /= CTimer::GetTimeStep();
-}
-
-float CPed::WorkOutHeadingForMovingFirstPerson(float CurrentHeading)
-{
-    bool WalkingForwards = false;  // unused
-    bool WalkingBackWards = false; // unused
-
-    if (!IsPlayer() || !GetPlayerData())
-        return 0.0f;
-
-    CPlayerPed* pPlayerPed = (CPlayerPed*)this;
-
-    float fStickX, fStickY;
-    fStickX = CPad::GetPad(0)->GetPedWalkLeftRight();
-    fStickY = CPad::GetPad(0)->GetPedWalkUpDown();
-
-    if (fStickY == 0.0f)
-    {
-        if (fStickX > 0.0f)
-            GetPlayerData()->m_fFPSMoveHeading = -HALFPI;
-        else if (fStickX < 0.0f)
-            GetPlayerData()->m_fFPSMoveHeading = HALFPI;
-    }
-    else
-    {
-        GetPlayerData()->m_fFPSMoveHeading = CGeneral::GetRadianAngleBetweenPoints(0.0f, 0.0f, -fStickX, fStickY);
-    }
-
-    CurrentHeading = CGeneral::LimitRadianAngle(CurrentHeading + GetPlayerData()->m_fFPSMoveHeading);
-
-    return CurrentHeading;
 }
 
 void CPed::UpdatePosition()
@@ -2516,33 +2440,10 @@ bool CPed::IsPedShootable()
     return false;
 }
 
-bool CPed::UseGroundColModel()
-{
-    if (m_nPedState == PED_FALL || m_nPedState == PED_EVADE_DIVE || m_nPedState == PED_DIE || m_nPedState == PED_DEAD)
-        return true;
-    return false;
-}
-
-// nothing calls it. true for a state up to PED_STATES_NO_AI that isn't one of these six
-bool CPed::IsPedStateFreeForAI()
-{
-    if (m_nPedState > PED_STATES_NO_AI || m_nPedState == PED_AIMGUN || m_nPedState == PED_ATTACK || m_nPedState == PED_FIGHT || m_nPedState == PED_EVADE_STEP ||
-        m_nPedState == PED_SNIPER_MODE || m_nPedState == PED_LOOK_ENTITY)
-        return false;
-    return true;
-}
-
 bool CPed::CanSetPedState()
 {
     if (m_nPedState == PED_DIE || m_nPedState == PED_DEAD || m_nPedState == PED_ARRESTED || m_nPedState == PED_ENTER_CAR || m_nPedState == PED_CARJACK ||
         m_nPedState == PED_STEAL_CAR)
-        return false;
-    return true;
-}
-
-bool CPed::CanBeArrested()
-{
-    if (m_nPedState == PED_DIE || m_nPedState == PED_DEAD || m_nPedState == PED_ARRESTED || m_nPedState == PED_ENTER_CAR || m_nPedState == PED_EXIT_CAR)
         return false;
     return true;
 }
@@ -2553,16 +2454,6 @@ bool CPed::CanStrafeOrMouseControl()
         m_nPedState == PED_ATTACK || m_nPedState == PED_FIGHT || m_nPedState == PED_JUMP || m_nPedState == PED_ANSWER_MOBILE)
         return true;
     return false;
-}
-
-RwObject* SetAtomicVisibilityCB(RwObject* pObject, void* data)
-{
-    if (CVisibilityPlugins::GetAtomicId((RpAtomic*)pObject) == (int32)(u_native)data)
-        RpAtomicSetFlags((RpAtomic*)pObject, rpATOMICRENDER);
-    else
-        RpAtomicSetFlags((RpAtomic*)pObject, 0);
-
-    return pObject;
 }
 
 Bool8 CPed::CanBeDeleted()
@@ -2898,22 +2789,6 @@ void CPed::GrantAmmo(eWeaponType weaponType, UInt32 ammoQuantity)
     }
 }
 
-void CPed::SetAmmo(eWeaponType weaponType, UInt32 ammoQuantity)
-{
-    int32 slot = GetWeaponSlot(weaponType);
-
-    if (slot != -1)
-    {
-        m_WeaponSlots[slot].m_nAmmoTotal = ammoQuantity;
-        m_WeaponSlots[slot].m_nAmmoTotal = MIN(m_WeaponSlots[slot].m_nAmmoTotal, WEAPON_MAX_AMMO);
-
-        m_WeaponSlots[slot].m_nAmmoInClip = MIN(m_WeaponSlots[slot].m_nAmmoTotal, m_WeaponSlots[slot].m_nAmmoInClip);
-
-        if (m_WeaponSlots[slot].m_eState == WEAPONSTATE_OUT_OF_AMMO && m_WeaponSlots[slot].m_nAmmoTotal > 0)
-            m_WeaponSlots[slot].m_eState = WEAPONSTATE_READY;
-    }
-}
-
 void CPed::ClearWeapon(eWeaponType weaponType)
 {
     int32 slot = GetWeaponSlot(weaponType);
@@ -3019,21 +2894,6 @@ void CPed::ReplaceWeaponWhenExitingVehicle()
     }
 }
 
-void CPed::RemoveWeaponForScriptedCutscene()
-{
-    m_eStoredWeapon = GetWeapon()->GetWeaponType();
-    SetCurrentWeapon(WEAPONSLOT_TYPE_UNARMED);
-}
-
-void CPed::ReplaceWeaponForScriptedCutscene()
-{
-    if (m_eStoredWeapon != WEAPONTYPE_UNIDENTIFIED)
-    {
-        SetCurrentWeapon(m_eStoredWeapon);
-        m_eStoredWeapon = WEAPONTYPE_UNIDENTIFIED;
-    }
-}
-
 bool CPed::DoGunFlash(int32 nDuration, bool bLHand)
 {
     if (!m_pWeaponClump || !m_pWeaponFlashFrame)
@@ -3135,12 +2995,6 @@ int8 CPed::GetWeaponSkill(eWeaponType weaponType)
     }
 
     return WEAPONSKILL_STD;
-}
-
-void CPed::SetWeaponSkill(eWeaponType weaponType, int8 weaponSkill)
-{
-    if (!IsPlayer())
-        m_nWeaponSkill = weaponSkill;
 }
 
 float CPed::GetBikeRidingSkill()
@@ -3814,17 +3668,6 @@ uint8 CPed::SpecialEntityCalcCollisionSteps(bool& bDoPreCheckAtFullSpeed, bool& 
     return nNumChecks;
 }
 
-void CPed::SetIdle()
-{
-    if (m_nPedState == PED_IDLE || m_nPedState == PED_MUG || m_nPedState == PED_FLEE_ENTITY)
-        return;
-
-    if (m_nPedState == PED_AIMGUN)
-        SetPedState(PED_IDLE);
-
-    SetMoveState(PEDMOVE_STILL);
-}
-
 void CPed::SetLook(float fLookHeading)
 {
     if (IsPedInControl())
@@ -3852,11 +3695,6 @@ void CPed::SetLookTimer(uint32 nTime)
 void CPed::ClearLook()
 {
     ClearLookFlag();
-}
-
-void CPed::Look()
-{
-    TurnBody();
 }
 
 bool CPed::TurnBody()
@@ -4064,23 +3902,6 @@ void CPed::SetPedPositionInCar()
     SetMatrix(Matrix);
 }
 
-void RemoveAnimsFromAnimationBlock(RpClump* pClump, const char* pAnimBlock)
-{
-    CAnimBlock* pBlock = CAnimManager::GetAnimationBlock(pAnimBlock);
-
-    CAnimBlendAssociation* pAnim = RpAnimBlendClumpGetFirstAssociation(pClump);
-    while (pAnim)
-    {
-        CAnimBlendHierarchy* pHier = pAnim->GetAnimHierarchy();
-        int32 index = (int32)(pHier - CAnimManager::ms_aAnimations);
-        if (index >= pBlock->m_animIndex && index < pBlock->m_animIndex + pBlock->m_numAnims)
-            pAnim->SetBlendDelta(-1000.0f);
-        pAnim = RpAnimBlendGetNextAssociation(pAnim);
-    }
-}
-
-void PlayRandomAnimationsFromAnimBlock(CPed* pPed, AssocGroupId grpId, uint32 animId, int32 numAnims) {}
-
 void CPed::RestoreHeadingRate()
 {
     m_fHeadingChangeRate = m_pPedStats->m_fMaxHeadingChange;
@@ -4200,16 +4021,6 @@ CEntity* CPed::AttachPedToEntity(CEntity* pEnt, CVector vecPos, uint16 nHeading,
     return pEnt;
 }
 
-CEntity* CPed::AttachPedToBike(CEntity* pEnt, CVector vecPos, uint16 nHeading, float fHeadingLimit, float fVerticalLimit, eWeaponType nWeaponType)
-{
-    if (!AttachPedToEntity(pEnt, vecPos, nHeading, fHeadingLimit, nWeaponType))
-        return NULL;
-
-    m_fAttachVerticalLimit = fVerticalLimit;
-
-    return pEnt;
-}
-
 void CPed::DettachPedFromEntity()
 {
     CEntity* pTempEnt = m_pAttachToEntity;
@@ -4324,45 +4135,10 @@ void CPed::PositionAttachedPed()
     SetIsStanding(true);
 }
 
-void CPed::Undress(char* ModelFilename)
-{
-    int32 modelId = GetModelIndex();
-
-    DeleteRwObject();
-
-    if (IsPlayer())
-        modelId = 0;
-
-    CStreaming::RequestSpecialModel(modelId, ModelFilename, STRFLAG_MISSION_REQUIRED | STRFLAG_FORCE_LOAD);
-
-    CWorld::Remove(this);
-}
-
-// SetPedState(PED_IDLE) written out: SetPedState waits for the unit's late passes, and a call to it would hold Dress
-// there too, where the original has Dress in place after Undress
-void CPed::Dress()
-{
-    int32 modelId;
-
-    modelId = m_nModelIndex;
-    m_nModelIndex = -1;
-    SetModelIndex(modelId);
-
-    if (m_nPedState != PED_DRIVING)
-        m_nPedState = PED_IDLE;
-
-    CWorld::Add(this);
-
-    RestoreHeadingRate();
-}
-
 bool CPed::IsAlive() const
 {
     return m_nPedState != PED_DIE && m_nPedState != PED_DEAD;
 }
-
-// unnamed empty stub, nothing calls it
-void CPed::nullsub_367(int32) {}
 
 void CPed::UpdateStatEnteringVehicle() {}
 
@@ -4493,16 +4269,6 @@ void CPed::DropEntityThatThisPedIsHolding(bool8 deleteObj)
     }
 }
 
-bool8 CPed::CanThrowEntityThatThisPedIsHolding()
-{
-    CTaskSimpleHoldEntity* pTask = GetHoldingTask();
-
-    if (pTask)
-        return pTask->CanThrowEntity();
-
-    return false;
-}
-
 CEntity* CPed::GiveObjectToPedToHold(int32 modelIndex, bool8 dropCurrentObj)
 {
     CTaskSimpleHoldEntity* pTask = (CTaskSimpleHoldEntity*)GetPedIntelligence()->FindTaskActiveByType(CTaskTypes::TASK_SIMPLE_HOLD_ENTITY);
@@ -4610,31 +4376,4 @@ void CPed::SetPedState(const ePedState pedState)
     }
 
     m_nPedState = pedState;
-}
-
-float CPed::GetWalkAnimSpeed()
-{
-    CAnimBlendStaticAssociation* pAnim = CAnimManager::GetAnimAssociation(m_motionAnimGroup, ANIM_STD_WALK);
-    CAnimBlendHierarchy* pAnimBlendHierarchy = pAnim->GetAnimHierarchy();
-    CAnimBlendSequence* pAnimBlendSequence = pAnimBlendHierarchy->GetAnimSequence(0);
-    CAnimBlendKeyFrame* pKF;
-
-    CAnimManager::UncompressAnimation(pAnimBlendHierarchy);
-
-    if (pAnimBlendSequence->GetNumKeyFrames() > 0)
-    {
-        float dist, time;
-
-        pKF = &pAnimBlendSequence->GetKeyFrame(pAnimBlendSequence->GetNumKeyFrames() - 1);
-        dist = pKF->m_vecTranslation.y;
-
-        pKF = &pAnimBlendSequence->GetKeyFrame(0);
-        dist -= pKF->m_vecTranslation.y;
-
-        time = pAnimBlendHierarchy->GetTotalTime();
-
-        return dist / time;
-    }
-
-    return 0.0f;
 }

@@ -223,17 +223,6 @@ CRemotePlayer* CPlayerPool::FindRemotePlayerFromGameSlot(int iSlot)
     return nullptr;
 }
 
-int CPlayerPool::GetCount(bool bIncludeNPC)
-{
-    int iCount = 0;
-    for (int i = 0; i < MAX_PLAYERS; i++)
-    {
-        if (m_bPlayerSlotState[i] && (bIncludeNPC || !m_pPlayers[i]->IsNPC()))
-            iCount++;
-    }
-    return iCount;
-}
-
 void CPlayerPool::UpdateLastPlayerId()
 {
     int iLast = 0;

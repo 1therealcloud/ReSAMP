@@ -91,23 +91,6 @@ void CStats::Init()
     m_RunningCounter = 0;
 }
 
-char* CStats::GetStatID(UInt16 index)
-{
-    if (index < MAX_FLOAT_STATS)
-        sprintf(gString, "stat_f_%d", index);
-    else
-        sprintf(gString, "stat_i_%d", index);
-
-    return gString;
-}
-
-bool8 CStats::GetStatType(UInt16 index)
-{
-    if (index < MAX_FLOAT_STATS)
-        return true;
-    return false;
-}
-
 float CStats::GetStatValue(UInt16 index)
 {
     if (index < MAX_FLOAT_STATS)
@@ -143,11 +126,6 @@ bool8 CStats::PopulateFavoriteRadioStationList()
     return bStillZero;
 }
 
-float CStats::GetFavoriteRadioStationList(Int32 station)
-{
-    return 0.0f;
-}
-
 Int32* CStats::GetFullFavoriteRadioStationList()
 {
     return FavoriteRadioStationList;
@@ -170,23 +148,6 @@ Int32 CStats::FindMostFavoriteRadioStation()
     return FavouriteStation;
 }
 
-Int32 CStats::FindLeastFavoriteRadioStation()
-{
-    Int32 MinListenTime = FavoriteRadioStationList[RS_CLASSIC_HIP_HOP];
-    Int32 LeastFavouriteStation = RS_CLASSIC_HIP_HOP;
-
-    for (int i = RS_CLASSIC_HIP_HOP; i < RS_OFF; i++)
-    {
-        if (FavoriteRadioStationList[i] < MinListenTime)
-        {
-            MinListenTime = FavoriteRadioStationList[i];
-            LeastFavouriteStation = i;
-        }
-    }
-
-    return LeastFavouriteStation;
-}
-
 void CStats::LoadActionReactionStats()
 {
     char name[80];
@@ -206,29 +167,6 @@ void CStats::LoadActionReactionStats()
         StatReactionValue[num] = value;
     }
     CFileMgr::CloseFile(fid);
-}
-
-Int32 CStats::FindMaxNumberOfGroupMembers()
-{
-    float StatVal = GetStatValue(RESPECT_TOTAL);
-    Int32 ReturnVal;
-
-    if (StatVal < 10.0f)
-        ReturnVal = 0;
-    else if (StatVal < 60.0f)
-        ReturnVal = 2;
-    else if (StatVal < 160.0f)
-        ReturnVal = 3;
-    else if (StatVal < 330.0f)
-        ReturnVal = 4;
-    else if (StatVal < 540.0f)
-        ReturnVal = 5;
-    else if (StatVal < 800.0f)
-        ReturnVal = 6;
-    else
-        ReturnVal = 7;
-
-    return ReturnVal;
 }
 
 void CStats::UpdateFatAndMuscleStats(uint32 nExerciseRate)
@@ -442,11 +380,6 @@ void CStats::UpdateStatsWhenWeaponHit(int32 nWeaponType)
         else
             m_WeaponCounter++;
     }
-}
-
-void CStats::UpdateStatsWhenFighting()
-{
-    UpdateFatAndMuscleStats(StatReactionValue[STAT_EXERCISE_RATE_FIGHT]);
 }
 
 void CStats::UpdateStatsOnRespawn()

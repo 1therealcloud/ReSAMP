@@ -63,19 +63,6 @@ void CDirectory::ReadDirFile(const char* pFilename)
     CFileMgr::CloseFile(fid);
 }
 
-bool CDirectory::WriteDirFile(const char* pFilename)
-{
-    s_native fid;
-    int32 size;
-
-    fid = CFileMgr::OpenFileForWriting(pFilename);
-    size = CFileMgr::Write(fid, (char*)m_pDirInfo, sizeof(DirectoryInfo) * m_number);
-    CFileMgr::CloseFile(fid);
-    if (size == sizeof(DirectoryInfo) * m_number)
-        return true;
-    return false;
-}
-
 CDirectory::DirectoryInfo* CDirectory::FindItem(const char* pFilename)
 {
     int32 i;

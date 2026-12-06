@@ -40,36 +40,6 @@ bool CModelInfoAccelerator::GetModelInfoIdFile()
     return m_bFileFound;
 }
 
-void CModelInfoAccelerator::EndOfLoadPhase()
-{
-    if (!m_bFileFound)
-    {
-        s_native fd = CFileMgr::OpenFileForWriting(m_FileName);
-
-        if (fd > 0)
-        {
-            int32 sizeWrite = NUM_MODEL_INFO_IDS * sizeof(uint16); // libGTASA's DWARF (90, const 41100)
-            CFileMgr::Write(fd, (char*)m_pArrayModelInfoIds, sizeWrite);
-            CFileMgr::CloseFile(fd);
-        }
-    }
-
-    FreeModelInfoIds();
-}
-
-void CModelInfoAccelerator::AddModelInfoId(uint16 id)
-{
-    m_pArrayModelInfoIds[m_nModelInfosAdded] = id;
-    m_nModelInfosAdded++;
-}
-
-uint16 CModelInfoAccelerator::GetNextModelInfoId()
-{
-    uint16 id = m_pArrayModelInfoIds[m_nModelInfosAdded];
-    m_nModelInfosAdded++;
-    return id;
-}
-
 void CModelInfoAccelerator::AllocModelInfoIds()
 {
     m_pArrayModelInfoIds = new uint16[NUM_MODEL_INFO_IDS];
@@ -82,9 +52,6 @@ void CModelInfoAccelerator::FreeModelInfoIds()
     delete[] m_pArrayModelInfoIds;
     m_pArrayModelInfoIds = NULL;
 }
-
-// empty here: Android's looks the model up, by the file's index or by name
-void CModelInfoAccelerator::GetEntry(CBaseModelInfo** ppModelInfo, int32* pIndex, char* pName) {}
 
 void CModelInfoAccelerator::Begin(char* pFileName)
 {

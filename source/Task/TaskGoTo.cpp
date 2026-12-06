@@ -1311,11 +1311,6 @@ void CTaskComplexFollowNodeRoute::SetTarget(const CPed* pPed, const CVector& vTa
     }
 }
 
-int CTaskComplexFollowNodeRoute::GetRouteSize()
-{
-    return m_pPointRoute ? m_pPointRoute->GetSize() : 0;
-}
-
 int CTaskComplexFollowNodeRoute::CalcGoToTaskType(CPed* pPed, int iSubTaskType)
 {
     if (iSubTaskType != CTaskTypes::TASK_SIMPLE_GO_TO_POINT)
@@ -2470,13 +2465,6 @@ CTask* CTaskComplexAvoidEntity::CreateFirstSubTask(CPed* pPed)
     return p;
 }
 
-bool CTaskComplexAvoidEntity::NearbyEntitiesInSphere(const CPed& ped, const CColSphere& sphere, CEntity** nearbyEntities, CEntity** accountedEntities)
-{
-    // always false
-    bool bNearbyEntityInSphere = false;
-    return bNearbyEntityInSphere;
-}
-
 void CTaskComplexAvoidEntity::ComputeSphere(CColSphere& sphere, CEntity** accountedEntities)
 {
     CVector vCentre(0.0f, 0.0f, 0.0f);
@@ -2575,8 +2563,6 @@ void CTaskComplexWanderStandard::ScanForStuff(CPed* pPed)
             LookForSexyCars(pPed);
     }
 }
-
-void CTaskComplexWanderStandard::ScanForEffects(CPed* pPed) {}
 
 bool CTaskComplexWanderStandard::LookForChatPartners(CPed* pPed)
 {

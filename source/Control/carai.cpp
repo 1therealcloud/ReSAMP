@@ -77,63 +77,6 @@ void CCarAI::CarHasReasonToStop(CVehicle* pVehicle)
     pVehicle->AutoPilot.LastTimeNotStuck = CTimer::GetTimeInMilliseconds();
 }
 
-void CCarAI::AddPoliceCarOccupants(CVehicle* pVehicle, bool bAlwaysCreatePassenger)
-{
-    if (pVehicle->m_nVehicleFlags.bOccupantsHaveBeenGenerated)
-        return;
-    pVehicle->m_nVehicleFlags.bOccupantsHaveBeenGenerated = true;
-
-    switch (pVehicle->GetModelIndex())
-    {
-        case MODEL_COPCARLA:
-        case MODEL_COPCARSF:
-        case MODEL_COPCARVG:
-        case MODEL_COPCARRU:
-        case MODEL_BARRACKS:
-            pVehicle->SetUpDriver(-1, false, false);
-
-            if (bAlwaysCreatePassenger || CGeneral::GetRandomNumberInRange(0, 100) < CARAI_POLICE_PASSENGER_CHANCE)
-            {
-                pVehicle->SetupPassenger(0, -1, false, false);
-            }
-            break;
-        case MODEL_COPBIKE:
-        case MODEL_RHINO:
-            pVehicle->SetUpDriver(-1, false, false);
-            break;
-        case MODEL_ENFORCER:
-        case MODEL_FBIRANCH:
-            pVehicle->SetUpDriver(-1, false, false);
-            pVehicle->SetupPassenger(0, -1, false, false);
-            pVehicle->SetupPassenger(1, -1, false, false);
-            pVehicle->SetupPassenger(2, -1, false, false);
-            break;
-        case MODEL_PREDATOR:
-            pVehicle->SetUpDriver(-1, false, false);
-            break;
-    }
-}
-
-void CCarAI::AddAmbulanceOccupants(CVehicle* pVehicle)
-{
-    CPed* pDriver = pVehicle->SetUpDriver(-1, false, false);
-    CPed* pPassenger = pVehicle->SetupPassenger(1, -1, false, false);
-    pDriver->GetPedIntelligence()->AddTaskDefault(new CTaskSimpleCarDrive(pVehicle, NULL, false), false);
-    pDriver->GetPedIntelligence()->AddTaskPrimary(new CTaskComplexMedicTreatInjuredPed(pVehicle, pPassenger, true), false);
-    pPassenger->GetPedIntelligence()->AddTaskDefault(new CTaskSimpleCarDrive(pVehicle, NULL, false), false);
-    pPassenger->GetPedIntelligence()->AddTaskPrimary(new CTaskComplexMedicTreatInjuredPed(pVehicle, pDriver, false), false);
-}
-
-void CCarAI::AddFiretruckOccupants(CVehicle* pVehicle)
-{
-    CPed* pDriver = pVehicle->SetUpDriver(-1, false, false);
-    CPed* pPassenger = pVehicle->SetupPassenger(0, -1, false, false);
-    pDriver->GetPedIntelligence()->AddTaskDefault(new CTaskSimpleCarDrive(pVehicle, NULL, false), false);
-    pDriver->GetPedIntelligence()->AddTaskPrimary(new CTaskComplexDriveFireTruck(pVehicle, pPassenger, true), false);
-    pPassenger->GetPedIntelligence()->AddTaskDefault(new CTaskSimpleCarDrive(pVehicle, NULL, false), false);
-    pPassenger->GetPedIntelligence()->AddTaskPrimary(new CTaskComplexDriveFireTruck(pVehicle, pDriver, false), false);
-}
-
 void CCarAI::TellOccupantsToLeaveCar(CVehicle* pVehicle)
 {
     if (pVehicle->pDriver)
@@ -285,61 +228,6 @@ void CCarAI::MellowOutChaseSpeed(CVehicle* pVehicle)
         if ((FindPlayerCoors() - pVehicle->GetPosition()).Magnitude() < CARAI_CHASE_PLAYER_STILL_DIST)
             pVehicle->AutoPilot.CruiseSpeed = MIN(pVehicle->AutoPilot.CruiseSpeed, CARAI_CHASE_PLAYER_STILL_CRUISE_SPEED);
     }
-}
-
-void CCarAI::TellCarToRamOtherCar(CVehicle* pOurVehicle, CVehicle* pTargetVehicle)
-{
-    pOurVehicle->AutoPilot.pTargetEntity = pTargetVehicle;
-    REGISTER_REFERENCE(pTargetVehicle, &pOurVehicle->AutoPilot.pTargetEntity);
-
-    CCarCtrl::JoinCarWithRoadSystem(pOurVehicle);
-    pOurVehicle->AutoPilot.Mission = CAutoPilot::MISSION_RAMCAR_FARAWAY;
-
-    pOurVehicle->SetEngineOn(true);
-    pOurVehicle->AutoPilot.CruiseSpeed = MAX(pOurVehicle->AutoPilot.CruiseSpeed, CARAI_TELL_CAR_MIN_CRUISE_SPEED);
-}
-
-void CCarAI::TellCarToBlockOtherCar(CVehicle* pOurVehicle, CVehicle* pTargetVehicle)
-{
-    pOurVehicle->AutoPilot.pTargetEntity = pTargetVehicle;
-    REGISTER_REFERENCE(pTargetVehicle, &pOurVehicle->AutoPilot.pTargetEntity);
-
-    CCarCtrl::JoinCarWithRoadSystem(pOurVehicle);
-    pOurVehicle->AutoPilot.Mission = CAutoPilot::MISSION_BLOCKCAR_FARAWAY;
-
-    pOurVehicle->SetEngineOn(true);
-    pOurVehicle->AutoPilot.CruiseSpeed = MAX(pOurVehicle->AutoPilot.CruiseSpeed, CARAI_TELL_CAR_MIN_CRUISE_SPEED);
-}
-
-void CCarAI::TellCarToFollowOtherCar(CVehicle* pOurVehicle, CVehicle* pTargetVehicle, float FollowDistance)
-{
-    pOurVehicle->AutoPilot.pTargetEntity = pTargetVehicle;
-    REGISTER_REFERENCE(pTargetVehicle, &pOurVehicle->AutoPilot.pTargetEntity);
-
-    CCarCtrl::JoinCarWithRoadSystem(pOurVehicle);
-    pOurVehicle->AutoPilot.Mission = CAutoPilot::MISSION_FOLLOWCAR_FARAWAY;
-
-    pOurVehicle->SetEngineOn(true);
-    pOurVehicle->AutoPilot.CruiseSpeed = MAX(pOurVehicle->AutoPilot.CruiseSpeed, CARAI_TELL_CAR_MIN_CRUISE_SPEED);
-    pOurVehicle->AutoPilot.FollowCarDistance = FollowDistance;
-}
-
-Int8 CCarAI::FindPoliceCarMissionForWantedLevel()
-{
-    return CAutoPilot::MISSION_BLOCKPLAYER_FARAWAY;
-}
-
-// Inlined into UpdateCarAI, which is all this definition is here for; its out-of-line copy is 41ca40
-Int8 CCarAI::FindPoliceBikeMissionForWantedLevel()
-{
-    return CAutoPilot::MISSION_APPROACHPLAYER_FARAWAY;
-}
-
-Int8 CCarAI::FindPoliceBoatMissionForWantedLevel()
-{
-    if (FindPlayerVehicle())
-        return CAutoPilot::MISSION_BLOCKPLAYER_FARAWAY;
-    return CAutoPilot::MISSION_BOAT_CIRCLEPLAYER;
 }
 
 Int32 CCarAI::FindPoliceCarSpeedForWantedLevel(CVehicle* pVehicle)

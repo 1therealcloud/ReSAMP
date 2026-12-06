@@ -36,30 +36,11 @@ UInt8 ScrollCharSet[295] = {0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x1d, 0x00
                             0x1f, 0x14, 0x14, 0x16, 0x09, 0x09, 0x15, 0x15, 0x15, 0x02, 0x10, 0x10, 0x1f, 0x10, 0x10, 0x1e, 0x01, 0x01, 0x01, 0x1e, 0x1c, 0x02, 0x01, 0x02, 0x1c,
                             0x1e, 0x01, 0x06, 0x01, 0x1e, 0x11, 0x0a, 0x04, 0x0a, 0x11, 0x18, 0x04, 0x03, 0x04, 0x18, 0x11, 0x13, 0x15, 0x19, 0x11};
 
-// The scroll bars' messages, in the original's .data between ScrollCharSet and TrailIndices (8d59b8-8d5b98) as char
-// arrays (in .data, each 4-aligned, and nothing on PC reads them). Android has none of them; real names unknown:
-// named from their text (were aMainEventTonightCarRacing___ ... a__3)
-char ScrollMessageCarRacing[] = "MAIN EVENT TONIGHT: CAR RACING . . .   ";
-char ScrollMessageHotRingTickets[] = "FOR TICKETS TO THE HOT RING EVENT CALL 555-3764 . . .   ";
-char ScrollMessageDestructionDerby[] = "MAIN EVENT TONIGHT: DESTRUCTION DERBY . . .   ";
-char ScrollMessageBloodRingTickets[] = "FOR TICKETS TO THE BLOOD RING EVENT CALL 555-3765 . . .   ";
-char ScrollMessageBikeRacing[] = "MAIN EVENT TONIGHT: BIKE RACING . . .   ";
-char ScrollMessageDirtRingTickets[] = "FOR TICKETS TO THE DIRT RING EVENT CALL 555-3766 . . .   ";
-char ScrollMessageStadium[] = "HYMAN MEMORIAL STADIUM. HOME TO SOME OF THE BIGGEST EVENTS OF THE WESTERN HEMISPHERE. "
-                              "ALSO AVAILABLE FOR CHILDREN PARTIES. . . ";
-char ScrollMessageTime[] = "THE TIME IS 12:34    ";
-char ScrollTimeString[] = "12:34";
-char ScrollDotsString[] = ". ";
-
 RwImVertexIndex TrailIndices[NUM_PLANE_TRAIL_POINTS * 2] = {0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6, 7, 7, 8, 8, 9, 9, 10, 10, 11, 11, 12, 12, 13, 13, 14, 14, 15, 15, 16};
 
 CEscalator CEscalators::aArray[NUM_ESCALATORS];
 CPlaneTrail CPlaneTrails::aArray[NUM_PLANE_TRAILS];
 bool deletingEscalator;
-// real name unknown: nothing in the original refers to c6e980-c6e98b, the start of the file's .bss ahead of
-// deletingEscalator (credits.cpp's ends at c6e97d), so it's defined after it, as the precompiled header lays out the
-// last defined first (was unk_c6e988; c6e980-c6e987 had no placeholder)
-int32 fluffUnreferencedWords[3];
 
 void CMovingThings::Init()
 {

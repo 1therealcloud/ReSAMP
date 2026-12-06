@@ -25,7 +25,6 @@ struct HeapBlockDesc
     int16 refId;                 // 0x6
     uint32 m_debugInfo;          // 0x8
     HeapBlockDesc* m_pPrevBlock; // 0xc
-    void InsertHeapBlock(HeapBlockDesc* pBlock);
 };
 
 struct HeapFreeBlockDesc
@@ -37,7 +36,6 @@ struct HeapFreeBlockDesc
     void InsertHeapFreeBlock(HeapFreeBlockDesc* pBlock);
     void InsertOrderedHeapFreeBlock(HeapFreeBlockDesc* pBlock);
     void RemoveHeapFreeBlock();
-    void ReplaceHeapFreeBlock(HeapFreeBlockDesc* pBlock);
 };
 
 struct CommonSize
@@ -94,7 +92,6 @@ public:
         m_id = id;
     }
     void IntegrityCheck() const;
-    void ParseHeap() const;
     int32 GetSizeOfHoles() const;
     int32 GetLargestFreeBlock() const
     {
@@ -106,8 +103,6 @@ private:
     void FillInBlockData(HeapBlockDesc* pBlock, HeapBlockDesc* pNextBlock, const size_t size);
     void RegisterMalloc(HeapBlockDesc* pBlock);
     void RegisterFree(HeapFreeBlockDesc* pBlock);
-    static void SetDebugInfo(void* pMem, uint32 info);
-    static uint32 GetDebugInfo(void* pMem);
     char* MoveHeapBlock(HeapFreeBlockDesc* pNewBlock, HeapBlockDesc* pOldBlock);
     HeapFreeBlockDesc* WhereShouldMemoryMove(void* pMem);
 

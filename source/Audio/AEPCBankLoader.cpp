@@ -131,21 +131,6 @@ Bool8 CAEBankLoader::LoadSFXPakLookupFile()
     return true;
 }
 
-char* CAEBankLoader::GetBankSlotBuffer(UInt16 BankSlotID, UInt32* pNumBytes)
-{
-    if (!m_bInitialised)
-        return NULL;
-
-    if (BankSlotID >= m_nBankSlotCount)
-    {
-        *pNumBytes = 0;
-        return NULL;
-    }
-
-    *pNumBytes = m_pBankSlotData[BankSlotID].NumBytes;
-    return m_pBankSlotData[BankSlotID].SRAMAddress + field_1c;
-}
-
 void CAEBankLoader::readAudioStreams()
 {
 #if defined(GTA_FIXES)

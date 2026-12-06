@@ -20,8 +20,6 @@ class CModelInfoAccelerator
     void AllocModelInfoIds();
     void FreeModelInfoIds();
     bool GetModelInfoIdFile();
-    void EndOfLoadPhase();
-    void AddModelInfoId(uint16 id);
 
 public:
     CModelInfoAccelerator();
@@ -29,6 +27,4 @@ public:
     void Init();
     void Begin(char* pFileName);
     void End(char* pFileName);
-    uint16 GetNextModelInfoId();
-    void GetEntry(CBaseModelInfo** ppModelInfo, int32* pIndex, char* pName);
 };

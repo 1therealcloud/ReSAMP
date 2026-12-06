@@ -91,48 +91,6 @@ void CPools::ShutDown()
     printf("Shutdown pool done\n");
 }
 
-// Each pool's count is read into a local nothing reads, the idiom of ShutDown's `spaces` line (Android has it too):
-// the release build keeps no check on them, but the original's object still emits every pool's GetNoOfUsedSpaces
-// right after its constructor and destructor (550300-550ef0), and writes this function after the pools' deleting
-// destructors, both of which cl does only when this function uses them (#2018)
-void CPools::CheckPoolsEmpty()
-{
-    int32 spaces;
-
-    spaces = ms_pPtrNodeSingleLinkPool->GetNoOfUsedSpaces();
-    spaces = ms_pPtrNodeDoubleLinkPool->GetNoOfUsedSpaces();
-    spaces = ms_pEntryInfoNodePool->GetNoOfUsedSpaces();
-    spaces = ms_pPedPool->GetNoOfUsedSpaces();
-    spaces = ms_pVehiclePool->GetNoOfUsedSpaces();
-    spaces = ms_pBuildingPool->GetNoOfUsedSpaces();
-    spaces = ms_pObjectPool->GetNoOfUsedSpaces();
-    spaces = ms_pDummyPool->GetNoOfUsedSpaces();
-    spaces = ms_pColModelPool->GetNoOfUsedSpaces();
-    spaces = ms_pTaskPool->GetNoOfUsedSpaces();
-    spaces = ms_pEventPool->GetNoOfUsedSpaces();
-    spaces = ms_pPointRoutePool->GetNoOfUsedSpaces();
-    spaces = ms_pPatrolRoutePool->GetNoOfUsedSpaces();
-    spaces = ms_pNodeRoutePool->GetNoOfUsedSpaces();
-    spaces = ms_pTaskAllocatorPool->GetNoOfUsedSpaces();
-    spaces = ms_pPedIntelligencePool->GetNoOfUsedSpaces();
-    spaces = ms_pPedAttractorPool->GetNoOfUsedSpaces();
-
-    CObjectPool& pool = GetObjectPool();
-    CObject* pObject;
-    int32 i = pool.GetSize();
-
-    while (i--)
-    {
-        pObject = pool.GetSlot(i);
-        if (pObject && pObject->ObjectCreatedBy == GAME_OBJECT)
-        {
-            printf("Offending object: MI:%d Coors:%f %f %f\n", pObject->GetModelIndex(), pObject->GetPosition().x, pObject->GetPosition().y, pObject->GetPosition().z);
-        }
-    }
-
-    printf("pools have been cleared \n");
-}
-
 int32 CPools::GetPedRef(CPed* pPed)
 {
     return ms_pPedPool->GetIndex(pPed);
@@ -143,19 +101,9 @@ CPed* CPools::GetPed(int32 nRef)
     return ms_pPedPool->GetAt(nRef);
 }
 
-int32 CPools::GetVehicleRef(CVehicle* pVehicle)
-{
-    return ms_pVehiclePool->GetIndex(pVehicle);
-}
-
 CVehicle* CPools::GetVehicle(int32 nRef)
 {
     return ms_pVehiclePool->GetAt(nRef);
-}
-
-int32 CPools::GetObjectRef(CObject* pObject)
-{
-    return ms_pObjectPool->GetIndex(pObject);
 }
 
 CObject* CPools::GetObject(int32 nRef)
@@ -186,21 +134,6 @@ void CPools::MakeSureSlotInObjectPoolIsEmpty(Int32 Slot)
             pNewObject->pReferences = NULL;
         }
     }
-}
-
-Int32 CPools::CheckBuildingAtomics()
-{
-    CBuildingPool& pool = GetBuildingPool();
-    CEntity* pEntity;
-
-    UInt32 i;
-
-    // Android's loop (Pools.cpp:147): it folds away, and as CPool<CBuilding>::GetSlot's copy comes at the end of the
-    // unit, the function waits for it, as the original's order has it
-    for (i = 0; i < pool.GetSize(); i++)
-        pEntity = pool.GetSlot(i);
-
-    return -1;
 }
 
 #if defined(GTA_PORT)

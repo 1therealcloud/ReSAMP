@@ -76,7 +76,6 @@ public:
     static bool CarHasDoorToOpen(const CVehicle& vehicle, const int iDoor);
     static bool IsCarDoorReady(const CVehicle& vehicle, const int iDoor);
     static bool CarHasPartiallyOpenDoor(const CVehicle& vehicle, const int iDoor);
-    static bool IsDriverDoorFlag(const CVehicle& vehicle, const uint8 flag, const bool bSettingFlags);
     static bool IsRoomForPedToLeaveCar(const CVehicle& vehicle, const int iDoor, CVector* pvecCarJackOffset);
     static CVector GetPositionToOpenCarDoor(const CVehicle& vehicle, const int iDoor);
     static bool CarHasOpenableDoor(const CVehicle& vehicle, const int iDoor, const CPed& ped);
@@ -88,7 +87,6 @@ public:
     static bool IsVehicleStealable(const CVehicle& vehicleToSteal, const CPed& ped);
     static bool IsVehicleHealthy(const CVehicle& vehicle);
     static bool IsPedHealthy(const CPed& ped);
-    static CPed* ComputeQuickJackedPed(const CVehicle& vehicle, const int iTargetDoor);
     static bool IsClearToDriveAway(const CVehicle& vehicle);
     static int ComputeTargetDoorToExit(const CVehicle& vehicle, const CPed& ped);
     static int ComputeTargetDoorToEnterAsPassenger(const CVehicle& vehicle, const int iSeat);
@@ -96,13 +94,10 @@ public:
     static bool IsPlayerToQuitCarEnter(const CPed& ped, const CVehicle& vehicle, const int iEnterCarStartTime, CTask* pSubTask);
     static bool IsPathToDoorBlockedByVehicleCollisionModel(const CPed& ped, CVehicle& vehicle, const CVector& door_pos);
     static void MakeUndraggedPassengerPedsLeaveCar(const CVehicle& vehicle, const CPed* pDraggedPed, const CPed* pDraggingPed);
-    static void MakeUndraggedDriverPedLeaveCar(const CVehicle& vehicle, const CPed& pedGettingIn);
     static void RemoveCarSitAnim(const CPed& ped);
     static void RemoveGetInAnims(const CPed& ped);
     static void AddInCarAnim(const CVehicle& Vehicle, CPed* pPed, bool bDriver);
     static void SetAnimOffsetForEnterOrExitVehicle();
-    static void QuitEnteringCar(CPed* pPed, CVehicle* pVehicle, const int iTargetDoor, bool bCarJacker);
-    static bool SetPedInCarDirect(CPed* pPed, CVehicle* pVehicle, const int iTargetDoor, bool bDriver);
 };
 
 class CTaskUtilityLineUpPedWithCar

@@ -29,19 +29,12 @@
 #include "../Vehicles/handlingMgr.h"
 #include "PedIntelligence.h"
 
-// nothing in the original refers to c09898-c0989b, after pNastyClump in .bss: a placeholder for what's there, defined
-// first so that it comes last
-int32 unk_c09898;
 RpClump* pNastyClump;
 // The file's .data (8d21f8, 8-aligned as cl aligns an array), ahead of KillPedWithCar's statics. LINK lays out an
 // object's .data in one run, and the original has these between Ped.cpp's and PedGeometryAnalyser.cpp's, around
 // gArse1, so they're this file's. Nothing reads the two arrays, and neither Android nor libGTASA has them.
 // real name unknown: named from its place among PedFight.cpp's unread globals (was aSs_33s_33)
 float gaUnusedFightFloats[5] = {1.2f, 0.95f, 1.4f, 2.0f, 2.7f};
-// Android's (PedFight.cpp:34-36, libGTASA's DWARF with the same values), unread on PC as on mobile
-float gArse1 = 0.35f;
-float gOldArse = 300.0f;
-float gArse2 = 30.0f;
 // real name unknown: named from its values, the fight and weapon group anims and the fight and weapon moves, without
 // ANIM_STD_DETONATE and ANIM_STD_WEAPON_2IDLE (was unk_8d2218). One array: the second row has no padding ahead of it
 int32 gaUnusedFightAnims[2][17] = {
@@ -52,11 +45,6 @@ int32 gaUnusedFightAnims[2][17] = {
      ANIM_STD_WEAPON_STANCE, ANIM_STD_WEAPON_FWD, ANIM_STD_WEAPON_LEFT, ANIM_STD_WEAPON_BACK, ANIM_STD_WEAPON_RIGHT, ANIM_STD_WEAPON_CROUCH, ANIM_STD_WEAPON_CROUCH_FWD,
      ANIM_STD_WEAPON_CROUCH_LEFT, ANIM_STD_WEAPON_CROUCH_BACK, ANIM_STD_WEAPON_CROUCH_RIGHT},
 };
-
-// PC-only stub with no name or use in any source (was FAKEMATCH #2921; closed as unimprovable, maintainer 2026-11-19)
-// nullsub_388 is written as a free function with its placeholder name: nothing in the
-// exe refers to it, so its class, name and parameters are unknown, and only its address puts it here.
-void __stdcall nullsub_388(int) {}
 
 RwObject* SetPedAtomicVisibilityCB(RwObject* pObject, void* pData)
 {
@@ -110,26 +98,6 @@ void CPed::RemoveBodyPart(int32 index, int8 dirn)
 }
 
 void CPed::SpawnFlyingComponent(int32 index, int8 dirn) {}
-
-uint8 CPed::DoesLOSBulletHitPed(CColPoint& colPoint)
-{
-    CVector vec(0.0f, 0.0f, 0.0f);
-    RpHAnimHierarchy* pHierarchy = GetAnimHierarchyFromSkinClump((RpClump*)m_pRwObject);
-    int32 bone = RpHAnimIDGetIndex(pHierarchy, m_aPedFrames[PED_HEAD]->boneTag);
-    RwMatrix* pMatrix = RpHAnimHierarchyGetMatrixArray(pHierarchy) + bone;
-    RwV3dTransformPoints((RwV3d*)&vec, (RwV3d*)&vec, 1, pMatrix);
-
-    if (m_nPedState != PED_FALL)
-    {
-        if (colPoint.GetPosition().z < vec.z)
-            return 1;
-        else if (colPoint.GetPosition().z < vec.z + 0.2f)
-            return 2;
-        else
-            return 0;
-    }
-    return 1;
-}
 
 void CPed::RemoveWeaponAnims(int32 nWeaponType, float fBlendDelta)
 {

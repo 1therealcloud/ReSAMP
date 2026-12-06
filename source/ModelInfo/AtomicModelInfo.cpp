@@ -71,14 +71,6 @@ void CAtomicModelInfo::DeleteRwObject()
     }
 }
 
-RpAtomic* CAtomicModelInfo::GetAtomicFromDistance(float dist)
-{
-    if (IsVisibleFromDistance(dist))
-        return (RpAtomic*)m_pRwObject;
-
-    return NULL;
-}
-
 RwObject* CAtomicModelInfo::CreateInstance(RwMatrix* pMatrix)
 {
     if (m_pRwObject == NULL)

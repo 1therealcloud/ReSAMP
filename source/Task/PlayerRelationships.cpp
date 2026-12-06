@@ -67,23 +67,6 @@ void CPlayerRelationshipRecorder::AddRelationship(const CPed* pPed, const int iT
     }
 }
 
-uint8 CPlayerRelationshipRecorder::GetRelationshipWithPlayer(const CPed* pPed) const
-{
-    uint8 iType = 0;
-    int i;
-
-    for (i = 0; i < MAX_PLAYER_RELATIONSHIPS; i++)
-    {
-        if (m_records[i].m_pPed == pPed)
-        {
-            iType = m_records[i].m_iType;
-            break;
-        }
-    }
-
-    return iType;
-}
-
 void CPlayerRelationshipRecorder::RecordRelationshipWithPlayer(const CPed* pPed)
 {
     ClearRelationshipWithPlayer(pPed);

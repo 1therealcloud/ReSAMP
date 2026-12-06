@@ -85,29 +85,4 @@ public:
     static bool IsCarriedByRope(CPhysical* pPhysical);
     static Int32 FindRope(u_native ID);
     static float FindPickUpHeight(CEntity* pCarried);
-    static int CreateRopeForSwatPed(const CVector& Coors);
-    static bool IsPlayerControllingACrane()
-    {
-        return PlayerControlsCrane != CONTROL_NONE;
-    }
-    static void GetPlayerToControlDockCrane()
-    {
-        PlayerControlsCrane = CONTROL_DOCKCRANE;
-    }
-    static void GetPlayerToControlBuildingSiteCrane()
-    {
-        PlayerControlsCrane = CONTROL_BUILDINGSITECRANE;
-    }
-    static void GetPlayerToControlQuarryCrane()
-    {
-        PlayerControlsCrane = CONTROL_QUARRYCRANE;
-    }
-    static void GetPlayerToControlLasVegasCrane()
-    {
-        PlayerControlsCrane = CONTROL_LASVEGASCRANE;
-    }
-    static void GetPlayerToNotControlAnyCranes()
-    {
-        PlayerControlsCrane = CONTROL_NONE;
-    }
 };

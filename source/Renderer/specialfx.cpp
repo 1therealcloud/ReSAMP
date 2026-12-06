@@ -105,33 +105,6 @@ Int32 C3dMarkers::User3dMarkerFindFirstFreeSlot()
     return -1;
 }
 
-Int32 C3dMarkers::User3dMarkerSet(float x, float y, float z, Int32 colID)
-{
-    Int32 n = User3dMarkerFindFirstFreeSlot();
-    if (n == -1)
-        return -1;
-
-    ms_user3dMarkers[n].pos.x = x;
-    ms_user3dMarkers[n].pos.y = y;
-    ms_user3dMarkers[n].pos.z = z;
-
-    ms_user3dMarkers[n].r = HudColour.GetRGBA(colID).red;
-    ms_user3dMarkers[n].g = HudColour.GetRGBA(colID).green;
-    ms_user3dMarkers[n].b = HudColour.GetRGBA(colID).blue;
-
-    ms_user3dMarkers[n].bActive = true;
-
-    return n;
-}
-
-void C3dMarkers::User3dMarkerDelete(Int32 n)
-{
-    if (n < 0 || n > 4)
-        return;
-
-    ms_user3dMarkers[n].bActive = false;
-}
-
 void C3dMarkers::User3dMarkerDeleteAll()
 {
     for (Int32 i = 0; i < MAX_NUM_USER_3DMARKERS; i++)
@@ -421,41 +394,6 @@ void CSpecialFX::Shutdown()
     }
 
     CMirrors::ShutDown();
-}
-
-void CSpecialFX::AddWeaponStreak(int32 nWeaponType)
-{
-    static CMatrix MatLTM;
-
-    if (FindPlayerPed() && FindPlayerPed()->m_pWeaponClump)
-    {
-        RpClump* pWeaponClump = FindPlayerPed()->m_pWeaponClump;
-
-        if (nWeaponType == WEAPONTYPE_BASEBALLBAT)
-        {
-            MatLTM = RwFrameGetLTM(RpClumpGetFrame(pWeaponClump));
-
-            CVector TempVec1 = MatLTM * CVector(0.02f, 0.05f, 0.07f);
-            CVector TempVec2 = MatLTM * CVector(0.246f, 0.0325f, 0.796f);
-            CMotionBlurStreaks::RegisterStreak((u_native)pWeaponClump, 100, 100, 100, 255, TempVec1, TempVec2);
-        }
-        else if (nWeaponType == WEAPONTYPE_GOLFCLUB)
-        {
-            MatLTM = RwFrameGetLTM(RpClumpGetFrame(pWeaponClump));
-
-            CVector TempVec1 = MatLTM * CVector(0.02f, 0.05f, 0.07f);
-            CVector TempVec2 = MatLTM * CVector(-0.054f, 0.0325f, 0.796f);
-            CMotionBlurStreaks::RegisterStreak((u_native)pWeaponClump, 100, 100, 100, 255, TempVec1, TempVec2);
-        }
-        else if (nWeaponType == WEAPONTYPE_KATANA)
-        {
-            MatLTM = RwFrameGetLTM(RpClumpGetFrame(pWeaponClump));
-
-            CVector TempVec1 = MatLTM * CVector(0.02f, 0.05f, 0.07f);
-            CVector TempVec2 = MatLTM * CVector(0.096f, -0.0175f, 1.096f);
-            CMotionBlurStreaks::RegisterStreak((u_native)pWeaponClump, 100, 100, 100, 255, TempVec1, TempVec2);
-        }
-    }
 }
 
 void CSpecialFX::Update()
@@ -1597,11 +1535,6 @@ RpClump* C3dMarkers::LoadMarker(const char* name)
     return pClump;
 }
 
-void C3dMarkers::ForceRender(bool8 value)
-{
-    IgnoreRenderLimit = value;
-}
-
 void C3dMarkers::PlaceMarkerCone(u_native nIdentifier, CVector& vecPosition, float fSize, uint8 r, uint8 g, uint8 b, uint8 a, uint16 nPeriod, float fPulseFrac, int16 nRotRate,
                                  bool8 useCollision)
 {
@@ -2013,23 +1946,6 @@ void CCheckpoints::Init()
 }
 
 void CCheckpoints::Shutdown() {}
-
-void CCheckpoints::UpdatePos(uint32 nIdentifier, CVector& newPos)
-{
-    for (int32 i = 0; i < MAX_NUM_CHECKPOINTS; i++)
-    {
-        if (m_aCheckPtArray[i].m_nIdentifier == nIdentifier)
-        {
-            m_aCheckPtArray[i].m_pos.x = newPos.x;
-            m_aCheckPtArray[i].m_pos.y = newPos.y;
-            if (m_aCheckPtArray[i].m_nType == 7)
-                m_aCheckPtArray[i].m_pos.z = newPos.z + m_aCheckPtArray[i].m_multiSize;
-            else if (m_aCheckPtArray[i].m_nType != 8)
-                m_aCheckPtArray[i].m_pos.z = newPos.z;
-            return;
-        }
-    }
-}
 
 void CCheckpoints::SetHeading(uint32 nIdentifier, float fHeading)
 {

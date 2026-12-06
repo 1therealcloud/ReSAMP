@@ -46,5 +46,4 @@ public:
     {
         return m_GearRatio[Gear].fChangeDownVelocity;
     }
-    void DisplayGearRatios();
 };

@@ -115,10 +115,6 @@ public:
         return wPlayerID < MAX_PLAYERS && m_bPlayerSlotState[wPlayerID];
     }
     CRemotePlayer* GetAt(WORD wPlayerID);
-    CNetPlayerInfo* GetPlayerInfo(WORD wPlayerID)
-    {
-        return wPlayerID < MAX_PLAYERS ? m_pPlayers[wPlayerID] : nullptr;
-    }
 
     const char* GetPlayerName(WORD wPlayerID);
     void SetPlayerName(WORD wPlayerID, const char* szName);
@@ -136,7 +132,6 @@ public:
     {
         return m_iLastPlayerId;
     }
-    int GetCount(bool bIncludeNPC = true);
     void UpdateLastPlayerId();
     void DeactivateAll();
 

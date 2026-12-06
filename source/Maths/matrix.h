@@ -36,7 +36,6 @@ public:
     ~CMatrix();
 
     void Attach(RwMatrix* pRwMat, bool owner);
-    void AttachRW(RwMatrix* pRwMat, bool owner);
     void Detach();
     void UpdateRW() const;
     void Update();
@@ -75,8 +74,6 @@ public:
     {
         return *(CVector*)&tx;
     }
-
-    void CopyOnlyMatrix(const CMatrix& m);
     void SetUnity();
     void ResetOrientation();
     void SetScale(float s);
@@ -123,16 +120,6 @@ public:
             (&xx)[i + 2] *= sz;
         }
     }
-    // Scale's loop over all four rows, position included: an inline, as replay.cpp's copy of it (45af40) sits before
-    // that file's functions and its callers keep registers across the call
-    void ScaleAll(float s)
-    {
-        for (int32 i = 0; i < 4; i++)
-        {
-            for (int32 j = 0; j < 3; j++)
-                (&xx)[i * 4 + j] *= s;
-        }
-    }
 
     // inline, defined after the class (see below)
     void Translate(float tx, float ty, float tz);
@@ -151,7 +138,6 @@ public:
 
     void Reorthogonalise();
     void ForceUpVector(CVector NewUp);
-    void CheckIntegrity();
     void ConvertToEulerAngles(float& x, float& y, float& z, int32 order);
     void ConvertFromEulerAngles(float x, float y, float z, int32 order);
 
@@ -204,7 +190,4 @@ public:
     Int8 Matrix_xy;
     Int8 Matrix_yy;
     Int8 Matrix_zy;
-
-    void DecompressIntoFullMatrix(CMatrix& Matrix);
-    void CompressFromFullMatrix(CMatrix& Matrix);
 };

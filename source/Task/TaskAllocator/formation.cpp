@@ -187,34 +187,6 @@ void CPointList::AddPoint(CVector NewPoint)
     }
 }
 
-void CPointList::MergeListsRemovingDoubles(CPointList* pMainList, CPointList* pToBeMergedList)
-{
-    Int32 PointToBeMergedIn = 0;
-    CVector TestPoint;
-
-    while (PointToBeMergedIn < pToBeMergedList->m_nPoints && pMainList->m_nPoints < CPointList::MAX_NUM_POINTS)
-    {
-        TestPoint = pToBeMergedList->m_aPoints[PointToBeMergedIn];
-
-        bool bFoundPoint = false;
-        for (Int32 C = 0; C < pMainList->m_nPoints; C++)
-        {
-            if ((pMainList->m_aPoints[C] - TestPoint).Magnitude() < FORMATION_MERGE_POINT_DIST)
-            {
-                bFoundPoint = true;
-                break;
-            }
-        }
-
-        if (!bFoundPoint)
-        {
-            pMainList->m_aPoints[pMainList->m_nPoints++] = TestPoint;
-        }
-
-        PointToBeMergedIn++;
-    }
-}
-
 void CFormation::GenerateGatherDestinations(CPedList* pPedList, CPed* pLeader)
 {
     float PlayerAngle, GatherRadius, Angle;

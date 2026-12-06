@@ -928,49 +928,6 @@ bool CEntity::GetIsOnScreen()
     return TheCamera.IsSphereVisible(centre, GetBoundRadius());
 }
 
-bool CEntity::GetIsBoundingBoxOnScreen()
-{
-    const int32 NUM_REJECTION_PLANES = 2;
-
-    CVector entitySpaceNormals[NUM_REJECTION_PLANES];
-    CVector nearestCorner;
-    CVector bbExtents[2] = {CModelInfo::GetBoundingBox(m_nModelIndex).GetBoundBoxMin(), CModelInfo::GetBoundingBox(m_nModelIndex).GetBoundBoxMax()};
-
-    if (HasFullTransform())
-    {
-        CMatrix matInv;
-        Invert(*m_pMat, matInv);
-        TransformVectors(entitySpaceNormals, NUM_REJECTION_PLANES, matInv, TheCamera.m_vecFrustumWorldNormals);
-    }
-    else
-    {
-        CSimpleTransform tInv;
-        tInv.Invert(m_transform);
-        TransformVectors(entitySpaceNormals, NUM_REJECTION_PLANES, tInv, TheCamera.m_vecFrustumWorldNormals);
-    }
-
-    for (int32 i = 0; i < NUM_REJECTION_PLANES; i++)
-    {
-        CVector& normal = entitySpaceNormals[i];
-        // the index is the normal's sign bit, read from its bits
-        nearestCorner.x = bbExtents[*(uint32*)&normal.x >> 31].x;
-        nearestCorner.y = bbExtents[*(uint32*)&normal.y >> 31].y;
-        nearestCorner.z = bbExtents[*(uint32*)&normal.z >> 31].z;
-
-        nearestCorner = TransformIntoWorldSpace(nearestCorner);
-
-        if (DotProduct(TheCamera.GetFrustumWorldNormals()[i], nearestCorner) > TheCamera.GetFrustumPlaneOffsets()[i])
-        {
-            if (!TheCamera.m_bMirrorActive || DotProduct(TheCamera.GetFrustumWorldNormals_Mirror()[i], nearestCorner) > TheCamera.GetFrustumPlaneOffsets_Mirror()[i])
-            {
-                numBBfailed++;
-                return false;
-            }
-        }
-    }
-    return true;
-}
-
 void CEntity::Add()
 {
     CRect rect = GetBoundRect();
@@ -1205,52 +1162,6 @@ void CEntity::ModifyMatrixForCrane()
     }
 }
 
-void CEntity::ModifyMatrixForBannerInWind()
-{
-    float WindAmplitude, ZMult;
-    float Inter, WindValue;
-    UInt16 TabelEntry65536, TabelEntry32;
-    UInt16 OffsetVal;
-
-    if (TIMER_NOT_PAUSED)
-    {
-        OffsetVal = GetPosition().x + GetPosition().y;
-        TabelEntry65536 = (OffsetVal << 10) + (CTimer::GetTimeInMilliseconds() << 4);
-        TabelEntry32 = TabelEntry65536 >> 11;
-        Inter = (TabelEntry65536 & 2047) / 2048.0f;
-        WindValue = BannerWindTabel[TabelEntry32] * (1.0f - Inter) + BannerWindTabel[(TabelEntry32 + 1) & 31] * Inter;
-
-        if (CWeather::Wind < 0.1f)
-            WindAmplitude = 0.2f;
-        else if (CWeather::Wind < 0.8f)
-            WindAmplitude = 0.43f;
-        else
-            WindAmplitude = 0.66f;
-
-        ZMult = WindAmplitude * WindValue;
-
-        WindValue = CMaths::Sqrt(1.0f - ZMult * ZMult);
-
-        CVector TempRight = CrossProduct(GetMatrix().GetForward(), GetMatrix().GetUp());
-        TempRight.z = 0.0f;
-        TempRight.Normalise();
-        CVector TempUp = TempRight * ZMult;
-        TempUp.z = WindValue;
-        TempRight = CrossProduct(GetMatrix().GetForward(), TempUp);
-
-        GetMatrix().xx = TempRight.x;
-        GetMatrix().yx = TempRight.y;
-        GetMatrix().zx = TempRight.z;
-
-        GetMatrix().xz = TempUp.x;
-        GetMatrix().yz = TempUp.y;
-        GetMatrix().zz = TempUp.z;
-
-        UpdateRwMatrix();
-        UpdateRwFrame();
-    }
-}
-
 void CEntity::PreRenderForGlassWindow()
 {
     if (!CGlass::GlassObjectKeepsOwnModel(this))
@@ -1274,23 +1185,6 @@ static RpAtomic* SetAtomicAlpha(RpAtomic* pAtomic, void* data)
     RpGeometrySetFlags(pGeom, flags | rpGEOMETRYMODULATEMATERIALCOLOR);
     RpGeometryForAllMaterials(pGeom, SetCompAlphaCB, (void*)nAlpha);
     return pAtomic;
-}
-
-void CEntity::SetRwObjectAlpha(int32 nAlpha)
-{
-    RwObject* pRwObject = m_pRwObject;
-    if (pRwObject)
-    {
-        switch (RwObjectGetType(pRwObject))
-        {
-            case rpATOMIC:
-                SetAtomicAlpha((RpAtomic*)pRwObject, (void*)nAlpha);
-                break;
-            case rpCLUMP:
-                RpClumpForAllAtomics((RpClump*)pRwObject, SetAtomicAlpha, (void*)nAlpha);
-                break;
-        }
-    }
 }
 
 bool IsEntityPointerValid(CEntity* pEntity)
@@ -1335,120 +1229,4 @@ CColModel& CEntity::GetColModel()
     }
 
     return CModelInfo::GetColModel(m_nModelIndex);
-}
-
-CVector CEntity::FindTriggerPointCoors(Int32 ArgIndex)
-{
-    CBaseModelInfo* pBaseModel = CModelInfo::GetModelInfo(m_nModelIndex);
-
-    Int32 numEffects = pBaseModel->GetNum2dEffects();
-
-    for (Int32 C = 0; C < numEffects; C++)
-    {
-        C2dEffect* pEffect = pBaseModel->Get2dEffect(C);
-        if (pEffect->m_type == ET_TRIGGERPOINT && pEffect->attr.t.Index == ArgIndex)
-            return GetMatrix() * pEffect->m_posn;
-    }
-
-    return CVector(0.0f, 0.0f, 0.0f);
-}
-
-void CEntity::CalculateBBProjection(CVector* pPoint1, CVector* pPoint2, CVector* pPoint3, CVector* pPoint4)
-{
-    float LengthXProj = CMaths::Sqrt(GetMatrix().xx * GetMatrix().xx + GetMatrix().yx * GetMatrix().yx);
-    float LengthYProj = CMaths::Sqrt(GetMatrix().xy * GetMatrix().xy + GetMatrix().yy * GetMatrix().yy);
-    float LengthZProj = CMaths::Sqrt(GetMatrix().xz * GetMatrix().xz + GetMatrix().yz * GetMatrix().yz);
-
-    float SizeBBX = MAX(CModelInfo::GetColModel(GetModelIndex()).GetBoundBoxMax().x, -CModelInfo::GetColModel(GetModelIndex()).GetBoundBoxMin().x);
-    float SizeBBY = MAX(CModelInfo::GetColModel(GetModelIndex()).GetBoundBoxMax().y, -CModelInfo::GetColModel(GetModelIndex()).GetBoundBoxMin().y);
-    float SizeBBZ = MAX(CModelInfo::GetColModel(GetModelIndex()).GetBoundBoxMax().z, -CModelInfo::GetColModel(GetModelIndex()).GetBoundBoxMin().z);
-
-    float TotalSizeX = LengthXProj * SizeBBX * 2.0f;
-    float TotalSizeY = LengthYProj * SizeBBY * 2.0f;
-    float TotalSizeZ = LengthZProj * SizeBBZ * 2.0f;
-
-    // The declaration order on each line sets the order of the merge block's phis, and so Reassociate's rank for
-    // OffsetLength: declared before its parts, the MainVec.x * OffsetLength product below comes out commuted. The DWARF
-    // only gives the lines; parts first on both is one of the orders that match
-    float OffsetLength1, OffsetLength2, OffsetLength;
-    float OffsetWidth1, OffsetWidth2, OffsetWidth;
-    CVector MainVec, MainVecPerp;
-    CVector HigherPoint, LowerPoint;
-
-    if (TotalSizeX > TotalSizeY && TotalSizeX > TotalSizeZ)
-    {
-        MainVec = CVector(GetMatrix().xx, GetMatrix().yx, 0.0f);
-        HigherPoint = GetPosition() + SizeBBX * MainVec;
-        LowerPoint = GetPosition() - SizeBBX * MainVec;
-        MainVec.Normalise();
-
-        OffsetLength1 = SizeBBY * (MainVec.y * GetMatrix().yy + MainVec.x * GetMatrix().xy);
-        OffsetWidth1 = SizeBBY * (MainVec.x * GetMatrix().yy - MainVec.y * GetMatrix().xy);
-        OffsetLength2 = SizeBBZ * (MainVec.y * GetMatrix().yz + MainVec.x * GetMatrix().xz);
-        OffsetWidth2 = SizeBBZ * (MainVec.x * GetMatrix().yz - MainVec.y * GetMatrix().xz);
-    }
-    else if (TotalSizeY > TotalSizeZ)
-    {
-        MainVec = CVector(GetMatrix().xy, GetMatrix().yy, 0.0f);
-        HigherPoint = GetPosition() + SizeBBY * MainVec;
-        LowerPoint = GetPosition() - SizeBBY * MainVec;
-        MainVec.Normalise();
-
-        OffsetLength1 = SizeBBX * (MainVec.y * GetMatrix().yx + MainVec.x * GetMatrix().xx);
-        OffsetWidth1 = SizeBBX * (MainVec.x * GetMatrix().yx - MainVec.y * GetMatrix().xx);
-        OffsetLength2 = SizeBBZ * (MainVec.y * GetMatrix().yz + MainVec.x * GetMatrix().xz);
-        OffsetWidth2 = SizeBBZ * (MainVec.x * GetMatrix().yz - MainVec.y * GetMatrix().xz);
-    }
-    else
-    {
-        MainVec = CVector(GetMatrix().xz, GetMatrix().yz, 0.0f);
-        HigherPoint = GetPosition() + SizeBBZ * MainVec;
-        LowerPoint = GetPosition() - SizeBBZ * MainVec;
-        MainVec.Normalise();
-
-        OffsetLength1 = SizeBBX * (MainVec.y * GetMatrix().yx + MainVec.x * GetMatrix().xx);
-        OffsetWidth1 = SizeBBX * (MainVec.x * GetMatrix().yx - MainVec.y * GetMatrix().xx);
-        OffsetLength2 = SizeBBY * (MainVec.y * GetMatrix().yy + MainVec.x * GetMatrix().xy);
-        OffsetWidth2 = SizeBBY * (MainVec.x * GetMatrix().yy - MainVec.y * GetMatrix().xy);
-    }
-
-    MainVecPerp = CVector(MainVec.y, -MainVec.x, 0.0f);
-
-    OffsetLength = ABS(OffsetLength1) + ABS(OffsetLength2);
-    OffsetWidth = ABS(OffsetWidth1) + ABS(OffsetWidth2);
-
-    *pPoint1 = HigherPoint + OffsetLength * MainVec - OffsetWidth * MainVecPerp;
-    *pPoint2 = HigherPoint + OffsetLength * MainVec + OffsetWidth * MainVecPerp;
-    *pPoint3 = LowerPoint - OffsetLength * MainVec + OffsetWidth * MainVecPerp;
-    *pPoint4 = LowerPoint - OffsetLength * MainVec - OffsetWidth * MainVecPerp;
-
-    pPoint1->z = pPoint2->z = pPoint3->z = pPoint4->z = GetPosition().z;
-}
-
-C2dEffect* CEntity::GetRandom2dEffect(int32 effectType, bool8 mustBeFree)
-{
-    int32 numCandidates = 0;
-    C2dEffect* pCandidates[32];
-
-    CBaseModelInfo* pBaseModel = CModelInfo::GetModelInfo(m_nModelIndex);
-    for (int32 j = 0; j < pBaseModel->GetNum2dEffects(); j++)
-    {
-        C2dEffect* pEffect = pBaseModel->Get2dEffect(j);
-        if (pEffect->m_type == effectType)
-        {
-            if (!mustBeFree || GetPedAttractorManager()->HasEmptySlot(pEffect, this))
-            {
-                if (numCandidates < 32)
-                {
-                    pCandidates[numCandidates] = pEffect;
-                    numCandidates++;
-                }
-            }
-        }
-    }
-
-    if (numCandidates)
-        return pCandidates[CGeneral::GetRandomNumberInRange(0, numCandidates)];
-
-    return NULL;
 }

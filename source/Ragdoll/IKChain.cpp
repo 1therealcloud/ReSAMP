@@ -186,11 +186,6 @@ void IKChain_c::SetBlend(float blend)
     m_blend = blend;
 }
 
-void IKChain_c::SetOffsetBoneTag(int32 offsetBoneTag)
-{
-    m_offsetBoneTag = offsetBoneTag;
-}
-
 void IKChain_c::SetOffsetPos(RwV3d offsetPos)
 {
     m_offsetPos = offsetPos;
@@ -216,23 +211,6 @@ void IKChain_c::SetLimits(int32 boneTag, int32 axis, float min, float max)
 {
     BoneNode_c* pBoneNode = GetBoneNodeFromTag(boneTag);
     pBoneNode->SetLimits(axis, min, max);
-}
-
-float IKChain_c::GetBoneSpeed(int32 boneTag)
-{
-    BoneNode_c* pBoneNode = GetBoneNodeFromTag(boneTag);
-    return pBoneNode->GetSpeed();
-}
-
-void IKChain_c::SetBoneSpeed(int32 boneTag, float speed)
-{
-    BoneNode_c* pBoneNode = GetBoneNodeFromTag(boneTag);
-    pBoneNode->SetSpeed(speed);
-}
-
-int32 IKChain_c::GetPriority()
-{
-    return m_priority;
 }
 
 BoneNode_c* IKChain_c::GetBoneNodeFromTag(int32 boneTag)
@@ -321,23 +299,6 @@ bool8 IKChain_c::IsFacingTarget()
     float dot = RwV3dDotProduct(&boneToTarget, &effectorVec);
 
     if (dot >= 0.95f && m_blend > 0.98f)
-        return true;
-
-    return false;
-}
-
-bool8 IKChain_c::IsAtTarget(float range, float* dist)
-{
-    RwV3d effectorPos = m_ppBoneNodes[0]->m_wldMat.pos;
-    RwV3d effectorToTargetVec;
-    RwV3dSub(&effectorToTargetVec, &m_targetPos, &effectorPos);
-
-    float len = RwV3dLength(&effectorToTargetVec);
-
-    if (dist)
-        *dist = len;
-
-    if (len <= range && m_blend > 0.98f)
         return true;
 
     return false;

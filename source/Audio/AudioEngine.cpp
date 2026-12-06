@@ -101,17 +101,6 @@ void CAudioEngine::Service()
     CAEPoliceScannerAudioEntity::Service();
 }
 
-void CAudioEngine::ServiceLoadingTune(float fVolume)
-{
-    float fCurrentEffectsFaderScalingFactor = AEAudioHardware.GetEffectsFaderScalingFactor();
-
-    if (fVolume > fCurrentEffectsFaderScalingFactor)
-        fVolume = MIN(fCurrentEffectsFaderScalingFactor + 0.005f, fVolume);
-    SetEffectsFaderScalingFactor(fVolume);
-
-    AESoundManager.Service();
-}
-
 Bool8 CAudioEngine::IsLoadingTuneActive()
 {
     return m_FrontendAudioEntity.IsLoadingTuneActive();
@@ -199,8 +188,6 @@ void CAudioEngine::Reset()
     m_bPlayingMissionCompleteTrack = false;
     m_bStoppingMissionCompleteTrack = false;
 }
-
-void CAudioEngine::ResetStatistics() {}
 
 void CAudioEngine::Restart()
 {
@@ -505,33 +492,10 @@ Int8 CAudioEngine::GetBeatTrackStatus()
     return AECutsceneTrackManager.GetCutsceneTrackStatus();
 }
 
-void CAudioEngine::PlayPreloadedBeatTrack(Bool8 bIsMissionComplete)
-{
-    PlayPreloadedCutsceneTrack();
-    m_bPlayingMissionCompleteTrack = bIsMissionComplete;
-}
-
-void CAudioEngine::StopBeatTrack()
-{
-    StopCutsceneTrack(true);
-}
-
 tBeatInfo* CAudioEngine::GetBeatInfo()
 {
     AEAudioHardware.GetBeatInfo(&m_BeatInfo);
     return &m_BeatInfo;
-}
-
-bool CAudioEngine::IsBeatInfoPresent()
-{
-    tBeatInfo* beatInfo;
-    beatInfo = GetBeatInfo();
-    return beatInfo && beatInfo->bBeatInfoPresent;
-}
-
-void CAudioEngine::PauseBeatTrack(Bool8 On)
-{
-    AECutsceneTrackManager.PauseTrack(On);
 }
 
 Bool8 CAudioEngine::IsAmbienceTrackActive()
@@ -603,16 +567,6 @@ void CAudioEngine::SetMissionAudioPosition(UInt8 Slot, CVector& vPosition)
     m_ScriptAudioEntity.SetMissionAudioPosition(Slot, vPosition);
 }
 
-void CAudioEngine::AttachMissionAudioToPed(UInt8 Slot, CPed* pPed)
-{
-    m_ScriptAudioEntity.AttachMissionAudioToPhysical(Slot, (CPhysical*)pPed);
-}
-
-void CAudioEngine::AttachMissionAudioToObject(UInt8 Slot, CObject* pObject)
-{
-    m_ScriptAudioEntity.AttachMissionAudioToPhysical(Slot, (CPhysical*)pObject);
-}
-
 void CAudioEngine::AttachMissionAudioToPhysical(UInt8 Slot, CPhysical* pPhysical)
 {
     m_ScriptAudioEntity.AttachMissionAudioToPhysical(Slot, pPhysical);
@@ -647,12 +601,6 @@ void CAudioEngine::SayPedless(tAudioEvent AudioEvent, Int16 GlobalSpeechContext,
                               Bool8 bForceAudible, Bool8 bFrontEnd)
 {
     m_PedlessSpeechAudioEntity.AddSayEvent(AudioEvent, GlobalSpeechContext, pEntityAttachedTo, StartTimeDelay, Probability, OverideSilence, bForceAudible, bFrontEnd);
-}
-
-void CAudioEngine::StartLoadingTune()
-{
-    m_FrontendAudioEntity.AddAudioEvent(AUDIO_EVENT_FRONTEND_LOADING_TUNE_START, 0.0f, 1.0f);
-    AESoundManager.Service();
 }
 
 void CAudioEngine::PauseAllSounds()

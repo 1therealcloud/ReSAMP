@@ -130,10 +130,7 @@ public:
     static void UpdateInTunnelness();
     static void ForceWeather(Int16 Type);
     static void ForceWeatherNow(Int16 Type);
-    static void ReleaseWeather();
     static Int8* FindWeatherTypesList();
-    static void SetWeatherToAppropriateTypeNow();
-    static void AddStreamAfterRain();
     static void AddSandStormParticles();
     static void AddRain();
     static void AddHeatHaze();
@@ -144,11 +141,6 @@ public:
         return Rain >= 0.2f;
     }
 };
-
-inline bool IsSandStorm(Int16 WeatherType)
-{
-    return WeatherType == WEATHER_SANDSTORM_DESERT;
-}
 
 // PC tests the types in another order than Android's for IsSunny, IsExtraSunny and IsCloudy (from the inlined copies
 // in CWeather::Update and IsCloudy's own copy, 0x72a410)

@@ -243,7 +243,6 @@ public:
         return &m_list;
     }
     void SetBlend(float fBlendAmount, float fBlendDelta);
-    void SetBlendTo(float fBlendToAmount, float fBlendDelta);
     uint32 GetAnimHashKey()
     {
         return m_pAnimBlendHierarchy->GetHashKey();
@@ -265,11 +264,6 @@ public:
     void UpdateTimeStep(float fTimeStep, float oneOverTotalTime);
     void SetFinishCallback(CAnimBlendAssocationCallback cb, void* pData);
     void SetDeleteCallback(CAnimBlendAssocationCallback cb, void* pData);
-    // clears the type only
-    void ClearCallback()
-    {
-        m_cbType = ABCB_NONE;
-    }
     // AnimBlendAssociation.h:266 and 271 in the original (CTaskSimpleRunNamedAnim's users)
     AnimBlendCallbackType GetCallbackType()
     {

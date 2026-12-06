@@ -255,15 +255,9 @@ public:
     static void ClearBlipForEntity(eBlipType BlpType, Int32 IndexInPool);
     static void ClearBlip(int32 nIndex);
     static void ChangeBlipColour(int32 nIndex, UInt32 nNewColour);
-    static void ChangeBlipBrightness(int32 nIndex, int32 OnOrOff);
     static void ChangeBlipScale(int32 nIndex, int32 NewScale);
     static void ChangeBlipDisplay(int32 nIndex, eBlipDisplay DispFlag);
     static void SetBlipSprite(int32 nIndex, int32 BlipSprite);
-    static void SetBlipFade(int32 nIndex, Bool8 bFade);
-    static void SetBlipAlwaysDisplayInZoom(int32 nIndex, Bool8 bAlwaysDisplay);
-    static void SetCoordBlipAppearance(int32 nIndex, UInt8 Appearance);
-    static void SetBlipFriendly(int32 nIndex, Bool8 bBlipIsFriendly);
-    static void SetBlipEntryExit(int32 nIndex, CEntryExit* pEntryExit);
     static void SetupRadarRect(int32 x, int32 y);
     static void StreamRadarSections(int32 x, int32 y);
     static void StreamRadarSections(const CVector& posn);
@@ -271,7 +265,6 @@ public:
     static void Draw3dMarkers();
     static void InitFrontEndMap();
     static void CalculateCachedSinCos();
-    static void ShowRadarTrace(float fXPos, float fYPos, UInt32 Size, UInt8 R, UInt8 G, UInt8 B, UInt8 A);
     static void DrawRotatingRadarSprite(CSprite2d* pSprite, float fXPos, float fYPos, float angle, UInt32 Width, UInt32 Height, CRGBA colour);
     static void DrawYouAreHereSprite(float fXPos, float fYPos);
     static void AddBlipToLegendList(bool8 ArrowBlip, int32 BlipIndex);

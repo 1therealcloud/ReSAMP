@@ -713,10 +713,6 @@ public:
     {
         return m_movingOffsets[i];
     }
-    float GetScale() const
-    {
-        return m_fScale;
-    }
 
 private:
     friend class CTaskComplexFollowLeaderInFormation;

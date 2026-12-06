@@ -28,10 +28,6 @@ protected:
     CPtrListDoubleLink m_ptrListArray[3];
 
 public:
-    CPtrListDoubleLink* GetPtrListArray()
-    {
-        return m_ptrListArray;
-    }
     CPtrListDoubleLink& GetOverlapVehiclePtrList()
     {
         return m_ptrListArray[0];

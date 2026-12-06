@@ -90,10 +90,6 @@ public:
     {
         m_bShowNameTag = bShow;
     }
-    bool IsNameTagShown()
-    {
-        return m_bShowNameTag;
-    }
     BYTE GetSpecialAction()
     {
         return m_byteSpecialAction;
@@ -113,21 +109,12 @@ public:
     {
         return m_fReportedArmour;
     }
-    void SetReportedHealth(float f)
-    {
-        m_fReportedHealth = f;
-    }
-    void SetReportedArmour(float f)
-    {
-        m_fReportedArmour = f;
-    }
 
     void SetPlayerColor(DWORD dwColor);
     DWORD GetPlayerColorAsRGBA();
     DWORD GetPlayerColorAsARGB();
 
     float GetDistanceFromLocalPlayer();
-    float GetDistanceFromRemotePlayer(CRemotePlayer* pFromPlayer);
 
     // called around CPlayerPed::ProcessControl of this ped to swap in our synced pad/aim state
     void ApplyControlState(bool bSwapFocus = true);

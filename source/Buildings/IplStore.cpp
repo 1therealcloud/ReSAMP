@@ -164,18 +164,6 @@ void CIplStore::RemoveIplSlot(int32 index)
     ms_pPool->Delete(ms_pPool->GetSlot(index));
 }
 
-const char* CIplStore::GetIplName(int32 index)
-{
-    IplDef* pIplDef = ms_pPool->GetSlot(index);
-    return pIplDef->name;
-}
-
-void CIplStore::SetIsInterior(int32 index, bool bInterior)
-{
-    IplDef* pIplDef = ms_pPool->GetSlot(index);
-    pIplDef->interior = bInterior;
-}
-
 int32 CIplStore::FindIplSlot(const char* pName)
 {
     IplDef* pIplDef;
@@ -556,35 +544,10 @@ void CIplStore::AddIplsNeededAtPosn(const CVector& posn)
     gIplPosn = posn;
 }
 
-void CIplStore::ClearIplsNeededAtPosn()
-{
-    gCheckIplPosn = false;
-}
-
 void CIplStore::EnableDynamicStreaming(int32 index, bool bEnable)
 {
     IplDef* pIplDef = ms_pPool->GetSlot(index);
     pIplDef->ignore = !bEnable;
-}
-
-int32 CIplStore::FindRelatedIplSlot(const char* pFilename)
-{
-    const char* pName = strrchr(pFilename, '\\');
-    char name[32];
-
-    if (pName == NULL)
-        return -1;
-
-    const char* pDot = strchr(pName, '.');
-    if (pDot == NULL)
-        return -1;
-
-    pName++;
-    int32 i = 0;
-    while (pName != pDot)
-        name[i++] = *pName++;
-    strcpy(&name[i], "_stream");
-    return FindIplSlot(name);
 }
 
 int32 CIplStore::SetupRelatedIpls(const char* pFilename, int32 index, CEntity** ppLoadedBuildingsArray)
@@ -813,50 +776,6 @@ void CIplStore::EnsureIplsAreInMemory(const CVector& posn)
     }
 }
 
-void CIplStore::RequestIpls(const CVector& posn, int32 areaCode)
-{
-    SetIplsRequired(posn, areaCode);
-
-    for (int32 i = 1; i < MAX_IPLDEFS; i++)
-    {
-        IplDef* pIplDef = ms_pPool->GetSlot(i);
-
-        if (pIplDef && pIplDef->required)
-        {
-            if (pIplDef->bb.DoesIntersect(CVector2D(posn), -190.0f))
-                CStreaming::RequestIpl(i, STRFLAG_FORCE_LOAD | STRFLAG_PRIORITY_LOAD);
-            pIplDef->required = false;
-        }
-    }
-}
-
-bool CIplStore::HaveIplsLoaded(const CVector& posn, int32 areaCode)
-{
-    SetIplsRequired(posn, areaCode);
-
-    for (int32 i = 1; i < MAX_IPLDEFS; i++)
-    {
-        IplDef* pIplDef = ms_pPool->GetSlot(i);
-
-        if (pIplDef && pIplDef->required)
-        {
-            if (pIplDef->bb.DoesIntersect(CVector2D(posn), -190.0f) && !pIplDef->loaded && !pIplDef->ignore)
-            {
-                while (i < MAX_IPLDEFS)
-                {
-                    pIplDef = ms_pPool->GetSlot(i++);
-                    if (pIplDef)
-                        pIplDef->required = false;
-                }
-                return false;
-            }
-            pIplDef->required = false;
-        }
-    }
-
-    return true;
-}
-
 void CIplStore::RemoveAllIpls()
 {
     for (int32 i = 1; i < MAX_IPLDEFS; i++)
@@ -901,25 +820,6 @@ void CIplStore::RequestIplAndIgnore(int32 index)
     CStreaming::RequestIpl(index, STRFLAG_FORCE_LOAD);
     pIplDef->ignore = true;
     pIplDef->ignoreWhenDeleted = false;
-}
-
-// Equivalent: one byte off, base and index swapped in the read of m_aFlags (docs/symptoms/*pool-flag-reads-have-two-register-orders*): the original has
-// [edx + eax], and this gives [eax + edx]
-void CIplStore::RemoveIplAndIgnore(int32 index)
-{
-    IplDef* pIplDef = ms_pPool->GetSlot(index);
-    CStreaming::RemoveIpl(index);
-    pIplDef->ignore = true;
-    pIplDef->ignoreWhenDeleted = false;
-}
-
-// Equivalent: one byte off, base and index swapped in the read of m_aFlags (docs/symptoms/*pool-flag-reads-have-two-register-orders*): the original has
-// [edx + eax], and this gives [eax + edx]
-void CIplStore::RemoveIplWhenFarAway(int32 index)
-{
-    IplDef* pIplDef = ms_pPool->GetSlot(index);
-    pIplDef->ignore = false;
-    pIplDef->ignoreWhenDeleted = true;
 }
 
 int32 CIplStore::GetNewIplEntityIndexArray(int32 size)

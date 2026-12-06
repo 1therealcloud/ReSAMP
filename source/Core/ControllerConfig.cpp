@@ -30,7 +30,6 @@
 // nothing in the original refers to b70178-b7017b, ahead of the header constants: a placeholder for what's there
 // real name unknown: nothing refers to it: a placeholder for what the original has there (was unk_b70178)
 static const char EmptySettingsFileMarker[] = "THIS FILE IS NOT VALID YET";
-int32 nUnusedB70178;
 CControllerConfigManager ControlsManager;
 
 void CControllerConfigManager::MakeControllerActionsBlank()
@@ -45,16 +44,6 @@ void CControllerConfigManager::MakeControllerActionsBlank()
             ClearSettingsAssociatedWithAction((e_ControllerAction)ActionNum, (eControllerType)TypeOfController);
         }
     }
-}
-
-eJOY_BUTTONS CControllerConfigManager::GetJoyButtonJustUp()
-{
-    for (int ButtonNo = 0; ButtonNo < JOYBUTTON_SIXTEEN; ButtonNo++)
-    {
-        if (!(m_NewJoyState.rgbButtons[ButtonNo] & PAD_DI_BUTTON_DOWN) && (m_OldJoyState.rgbButtons[ButtonNo] & PAD_DI_BUTTON_DOWN))
-            return (eJOY_BUTTONS)(ButtonNo + 1);
-    }
-    return NO_JOYBUTTONS;
 }
 
 eJOY_BUTTONS CControllerConfigManager::GetJoyButtonJustDown()
@@ -602,24 +591,6 @@ void CControllerConfigManager::InitialiseControllerActionNameArray()
     // Android's text); PC's action list has no widget actions (rvn2, 2026-11-21)
 }
 
-void CControllerConfigManager::StoreMouseButtonState(eMouseButtons MouseButton, bool ButtonState)
-{
-    if (MouseButton == LEFT_MS_BUTTON)
-        CPad::PCTempMouseControllerState.m_bLeftButton = ButtonState;
-    else if (MouseButton == MIDDLE_MS_BUTTON)
-        CPad::PCTempMouseControllerState.m_bMiddleButton = ButtonState;
-    else if (MouseButton == RIGHT_MS_BUTTON)
-        CPad::PCTempMouseControllerState.m_bRightButton = ButtonState;
-    else if (MouseButton == WHEEL_MS_UP)
-        CPad::PCTempMouseControllerState.m_bWheelMovedUp = ButtonState;
-    else if (MouseButton == WHEEL_MS_DOWN)
-        CPad::PCTempMouseControllerState.m_bWheelMovedDown = ButtonState;
-    else if (MouseButton == FIRST_MS_X_BUTTON)
-        CPad::PCTempMouseControllerState.m_bMsFirstXButton = ButtonState;
-    else if (MouseButton == SECOND_MS_X_BUTTON)
-        CPad::PCTempMouseControllerState.m_bMsSecondXButton = ButtonState;
-}
-
 void CControllerConfigManager::UpdateJoyInConfigMenus_ButtonDown(RwInt32 ButtonPress, int PadNumber)
 {
     if (ButtonPress != NO_JOYBUTTONS)
@@ -1139,8 +1110,6 @@ void CControllerConfigManager::AffectControllerStateOn_ButtonDown_VehicleAndThir
         ControllerToUpdate.ButtonTriangle = PAD_BUTTON_DOWN;
 }
 
-void CControllerConfigManager::AffectControllerStateOn_ButtonDown_DebugStuff(RwInt32 ButtonPress, eControllerType ControllerType) {}
-
 void CControllerConfigManager::UpdateJoyInConfigMenus_ButtonUp(RwInt32 ButtonPress, int PadNumber)
 {
     if (ButtonPress != NO_JOYBUTTONS)
@@ -1285,8 +1254,6 @@ void CControllerConfigManager::AffectControllerStateOn_ButtonUp_All_Player_State
     if (GetControllerKeyAssociatedWithAction(VEHICLE_MOUSELOOK, ControllerType) == ButtonPress)
         ControllerToUpdate.m_bVehicleMouseLook = 0;
 }
-
-void CControllerConfigManager::AffectControllerStateOn_ButtonUp_DebugStuff(RwInt32 ButtonPress, eControllerType ControllerType) {}
 
 void CControllerConfigManager::AffectPadFromKeyBoard()
 {
@@ -1555,205 +1522,6 @@ bool CControllerConfigManager::GetIsKeyboardKeyDown(RsKeyCodes RwKeyCodeToCheck)
     return false;
 }
 
-bool CControllerConfigManager::GetIsKeyboardKeyJustDown(RsKeyCodes RwKeyCodeToCheck)
-{
-    if (RwKeyCodeToCheck < 255)
-    {
-        if (CPad::GetPad(0)->NewKeyState.kAscii[RwKeyCodeToCheck] && !CPad::GetPad(0)->OldKeyState.kAscii[RwKeyCodeToCheck])
-            return true;
-    }
-
-    for (int i = 0; i < PAD_NUM_FUNCTION_KEYS; i++)
-    {
-        if (i + rsF1 == RwKeyCodeToCheck)
-        {
-            if (CPad::GetPad(0)->NewKeyState.kFunc[i] && !CPad::GetPad(0)->OldKeyState.kFunc[i])
-                return true;
-        }
-    }
-
-    switch (RwKeyCodeToCheck)
-    {
-        case rsESC:
-            if (CPad::GetPad(0)->NewKeyState.kESC && !CPad::GetPad(0)->OldKeyState.kESC)
-                return true;
-            break;
-        case rsINS:
-            if (CPad::GetPad(0)->NewKeyState.kINS && !CPad::GetPad(0)->OldKeyState.kINS)
-                return true;
-            break;
-        case rsDEL:
-            if (CPad::GetPad(0)->NewKeyState.kDEL && !CPad::GetPad(0)->OldKeyState.kDEL)
-                return true;
-            break;
-        case rsHOME:
-            if (CPad::GetPad(0)->NewKeyState.kHOME && !CPad::GetPad(0)->OldKeyState.kHOME)
-                return true;
-            break;
-        case rsEND:
-            if (CPad::GetPad(0)->NewKeyState.kEND && !CPad::GetPad(0)->OldKeyState.kEND)
-                return true;
-            break;
-        case rsPGUP:
-            if (CPad::GetPad(0)->NewKeyState.kPGUP && !CPad::GetPad(0)->OldKeyState.kPGUP)
-                return true;
-            break;
-        case rsPGDN:
-            if (CPad::GetPad(0)->NewKeyState.kPGDN && !CPad::GetPad(0)->OldKeyState.kPGDN)
-                return true;
-            break;
-        case rsUP:
-            if (CPad::GetPad(0)->NewKeyState.kUP && !CPad::GetPad(0)->OldKeyState.kUP)
-                return true;
-            break;
-        case rsDOWN:
-            if (CPad::GetPad(0)->NewKeyState.kDOWN && !CPad::GetPad(0)->OldKeyState.kDOWN)
-                return true;
-            break;
-        case rsLEFT:
-            if (CPad::GetPad(0)->NewKeyState.kLEFT && !CPad::GetPad(0)->OldKeyState.kLEFT)
-                return true;
-            break;
-        case rsRIGHT:
-            if (CPad::GetPad(0)->NewKeyState.kRIGHT && !CPad::GetPad(0)->OldKeyState.kRIGHT)
-                return true;
-            break;
-        case rsSCROLL_LOCK:
-            if (CPad::GetPad(0)->NewKeyState.kSCROLL_LOCK && !CPad::GetPad(0)->OldKeyState.kSCROLL_LOCK)
-                return true;
-            break;
-        case rsPAUSE_BREAK:
-            if (CPad::GetPad(0)->NewKeyState.kPAUSE_BREAK && !CPad::GetPad(0)->OldKeyState.kPAUSE_BREAK)
-                return true;
-            break;
-        case rsNUMLOCK:
-            if (CPad::GetPad(0)->NewKeyState.kNUMPAD_NUMLOCK && !CPad::GetPad(0)->OldKeyState.kNUMPAD_NUMLOCK)
-                return true;
-            break;
-        case rsNUMPAD_FRW_SLASH:
-            if (CPad::GetPad(0)->NewKeyState.kNUMPAD_DIVIDE && !CPad::GetPad(0)->OldKeyState.kNUMPAD_DIVIDE)
-                return true;
-            break;
-        case rsNUMPAD_STAR:
-            if (CPad::GetPad(0)->NewKeyState.kNUMPAD_TIMES && !CPad::GetPad(0)->OldKeyState.kNUMPAD_TIMES)
-                return true;
-            break;
-        case rsNUMPAD_MINUS:
-            if (CPad::GetPad(0)->NewKeyState.kNUMPAD_MINUS && !CPad::GetPad(0)->OldKeyState.kNUMPAD_MINUS)
-                return true;
-            break;
-        case rsNUMPAD_PLUS_SIGN:
-            if (CPad::GetPad(0)->NewKeyState.kNUMPAD_PLUS && !CPad::GetPad(0)->OldKeyState.kNUMPAD_PLUS)
-                return true;
-            break;
-        case rsNUMPAD_ENTER:
-            if (CPad::GetPad(0)->NewKeyState.kNUMPAD_ENTER && !CPad::GetPad(0)->OldKeyState.kNUMPAD_ENTER)
-                return true;
-            break;
-        case rsNUMPAD_DOT:
-            if (CPad::GetPad(0)->NewKeyState.kNUMPAD_DOT && !CPad::GetPad(0)->OldKeyState.kNUMPAD_DOT)
-                return true;
-            break;
-        case rsNUMPAD_ONE:
-            if (CPad::GetPad(0)->NewKeyState.kNUMPAD_ONE && !CPad::GetPad(0)->OldKeyState.kNUMPAD_ONE)
-                return true;
-            break;
-        case rsNUMPAD_TWO:
-            if (CPad::GetPad(0)->NewKeyState.kNUMPAD_TWO && !CPad::GetPad(0)->OldKeyState.kNUMPAD_TWO)
-                return true;
-            break;
-        case rsNUMPAD_THREE:
-            if (CPad::GetPad(0)->NewKeyState.kNUMPAD_THREE && !CPad::GetPad(0)->OldKeyState.kNUMPAD_THREE)
-                return true;
-            break;
-        case rsNUMPAD_FOUR:
-            if (CPad::GetPad(0)->NewKeyState.kNUMPAD_FOUR && !CPad::GetPad(0)->OldKeyState.kNUMPAD_FOUR)
-                return true;
-            break;
-        case rsNUMPAD_FIVE:
-            if (CPad::GetPad(0)->NewKeyState.kNUMPAD_FIVE && !CPad::GetPad(0)->OldKeyState.kNUMPAD_FIVE)
-                return true;
-            break;
-        case rsNUMPAD_SIX:
-            if (CPad::GetPad(0)->NewKeyState.kNUMPAD_SIX && !CPad::GetPad(0)->OldKeyState.kNUMPAD_SIX)
-                return true;
-            break;
-        case rsNUMPAD_SEVEN:
-            if (CPad::GetPad(0)->NewKeyState.kNUMPAD_SEVEN && !CPad::GetPad(0)->OldKeyState.kNUMPAD_SEVEN)
-                return true;
-            break;
-        case rsNUMPAD_EIGHT:
-            if (CPad::GetPad(0)->NewKeyState.kNUMPAD_EIGHT && !CPad::GetPad(0)->OldKeyState.kNUMPAD_EIGHT)
-                return true;
-            break;
-        case rsNUMPAD_NINE:
-            if (CPad::GetPad(0)->NewKeyState.kNUMPAD_NINE && !CPad::GetPad(0)->OldKeyState.kNUMPAD_NINE)
-                return true;
-            break;
-        case rsNUMPAD_ZERO:
-            if (CPad::GetPad(0)->NewKeyState.kNUMPAD_ZERO && !CPad::GetPad(0)->OldKeyState.kNUMPAD_ZERO)
-                return true;
-            break;
-        case rsBACKSP:
-            if (CPad::GetPad(0)->NewKeyState.kBACKSP && !CPad::GetPad(0)->OldKeyState.kBACKSP)
-                return true;
-            break;
-        case rsTAB:
-            if (CPad::GetPad(0)->NewKeyState.kTAB && !CPad::GetPad(0)->OldKeyState.kTAB)
-                return true;
-            break;
-        case rsCAPSLK:
-            if (CPad::GetPad(0)->NewKeyState.kCAPSLK && !CPad::GetPad(0)->OldKeyState.kCAPSLK)
-                return true;
-            break;
-        case rsENTER:
-            if (CPad::GetPad(0)->NewKeyState.kENTER && !CPad::GetPad(0)->OldKeyState.kENTER)
-                return true;
-            break;
-        case rsLSHIFT:
-            if (CPad::GetPad(0)->NewKeyState.kLSHIFT && !CPad::GetPad(0)->OldKeyState.kLSHIFT)
-                return true;
-            break;
-        case rsSHIFT:
-            if (CPad::GetPad(0)->NewKeyState.k98_SHIFT && !CPad::GetPad(0)->OldKeyState.k98_SHIFT)
-                return true;
-            break;
-        case rsRSHIFT:
-            if (CPad::GetPad(0)->NewKeyState.kRSHIFT && !CPad::GetPad(0)->OldKeyState.kRSHIFT)
-                return true;
-            break;
-        case rsLCTRL:
-            if (CPad::GetPad(0)->NewKeyState.kLCTRL && !CPad::GetPad(0)->OldKeyState.kLCTRL)
-                return true;
-            break;
-        case rsRCTRL:
-            if (CPad::GetPad(0)->NewKeyState.kRCTRL && !CPad::GetPad(0)->OldKeyState.kRCTRL)
-                return true;
-            break;
-        case rsLALT:
-            if (CPad::GetPad(0)->NewKeyState.kLALT && !CPad::GetPad(0)->OldKeyState.kLALT)
-                return true;
-            break;
-        case rsRALT:
-            if (CPad::GetPad(0)->NewKeyState.kRALT && !CPad::GetPad(0)->OldKeyState.kRALT)
-                return true;
-            break;
-        case rsLEFT_WINDOW_KEY:
-            if (CPad::GetPad(0)->NewKeyState.kLEFT_WINDOW_KEY && !CPad::GetPad(0)->OldKeyState.kLEFT_WINDOW_KEY)
-                return true;
-            break;
-        case rsRIGHT_WINDOW_KEY:
-            if (CPad::GetPad(0)->NewKeyState.kRIGHT_WINDOW_KEY && !CPad::GetPad(0)->OldKeyState.kRIGHT_WINDOW_KEY)
-                return true;
-            break;
-        case rsRIGHT_CLICK_MENU:
-            if (CPad::GetPad(0)->NewKeyState.kWINDOW_RIGHT_CLICK_KEY && !CPad::GetPad(0)->OldKeyState.kWINDOW_RIGHT_CLICK_KEY)
-                return true;
-            break;
-    }
-    return false;
-}
-
 bool CControllerConfigManager::GetIsMouseButtonDown(RsKeyCodes RwKeyCodeToCheck)
 {
     switch ((int)RwKeyCodeToCheck)
@@ -1820,44 +1588,6 @@ bool CControllerConfigManager::GetIsMouseButtonUp(RsKeyCodes RwKeyCodeToCheck)
             break;
         case SECOND_MS_X_BUTTON:
             if (!CPad::GetPad(0)->NewMouseControllerState.m_bMsSecondXButton)
-                return true;
-            break;
-    }
-    return false;
-}
-
-// the original tests the right button for MIDDLE_MS_BUTTON and the middle one for RIGHT_MS_BUTTON here (unlike
-// GetIsMouseButtonDown/Up)
-bool CControllerConfigManager::GetIsMouseButtonJustUp(RsKeyCodes RwKeyCodeToCheck)
-{
-    switch ((int)RwKeyCodeToCheck)
-    {
-        case LEFT_MS_BUTTON:
-            if (!CPad::GetPad(0)->NewMouseControllerState.m_bLeftButton && CPad::GetPad(0)->OldMouseControllerState.m_bLeftButton)
-                return true;
-            break;
-        case MIDDLE_MS_BUTTON:
-            if (!CPad::GetPad(0)->NewMouseControllerState.m_bRightButton && CPad::GetPad(0)->OldMouseControllerState.m_bRightButton)
-                return true;
-            break;
-        case RIGHT_MS_BUTTON:
-            if (!CPad::GetPad(0)->NewMouseControllerState.m_bMiddleButton && CPad::GetPad(0)->OldMouseControllerState.m_bMiddleButton)
-                return true;
-            break;
-        case WHEEL_MS_UP:
-            if (!CPad::GetPad(0)->NewMouseControllerState.m_bWheelMovedUp && CPad::GetPad(0)->OldMouseControllerState.m_bWheelMovedUp)
-                return true;
-            break;
-        case WHEEL_MS_DOWN:
-            if (!CPad::GetPad(0)->NewMouseControllerState.m_bWheelMovedDown && CPad::GetPad(0)->OldMouseControllerState.m_bWheelMovedDown)
-                return true;
-            break;
-        case FIRST_MS_X_BUTTON:
-            if (!CPad::GetPad(0)->NewMouseControllerState.m_bMsFirstXButton && CPad::GetPad(0)->OldMouseControllerState.m_bMsFirstXButton)
-                return true;
-            break;
-        case SECOND_MS_X_BUTTON:
-            if (!CPad::GetPad(0)->NewMouseControllerState.m_bMsSecondXButton && CPad::GetPad(0)->OldMouseControllerState.m_bMsSecondXButton)
                 return true;
             break;
     }
@@ -2208,23 +1938,6 @@ char* CControllerConfigManager::GetControllerSettingTextWithOrderNumber(e_Contro
             if (ControllerTypes == JOY_STICK)
                 return GetControllerSettingTextJoystick(Action);
         }
-    }
-    return NULL;
-}
-
-char* CControllerConfigManager::GetFirstKeyboardControllerText(e_ControllerAction Action)
-{
-    int ControllerTypes = KEYBOARD;
-
-    ResetSettingOrder(Action);
-
-    // the two keyboard types (eControllerType, DWARF controllerconfig.h:319); Android's `<= OPTIONAL_EXTRA_KEY` changes
-    // the compare's bytes here
-    while (ControllerTypes < MOUSE)
-    {
-        if (ConfigurationForAction[Action][ControllerTypes].m_uiSetOrder != NO_ORDER_SET)
-            return GetControllerSettingTextKeyBoard(Action, (eControllerType)ControllerTypes);
-        ControllerTypes++;
     }
     return NULL;
 }

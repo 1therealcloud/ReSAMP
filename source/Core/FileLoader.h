@@ -88,8 +88,6 @@ private:
 
 public:
     static void LoadObjectTypes(const char* pFilename);
-    static void ReloadObjectTypes(const char* pFilename);
-    static void ReloadPaths(const char* pFilename);
     static void LoadScene(const char* pFilename);
     // libGTASA's DWARF declares LoadMapZones(const char *) here (FileLoader.h:140): left out, as no libGTASA unit
     // defines it and PC has no copy (a count payment, wid)
@@ -97,14 +95,11 @@ public:
     // libGTASA's DWARF declares this (FileLoader.h:142); no libGTASA unit defines it
     static void LoadCollisionFromDatFile(uint32);
     static void LoadAtomicFile(const char* pFilename);
-    static RpClump* LoadAtomicFile2Return(const char* pFilename);
     static void LoadClumpFile(const char* pFilename);
     static RwTexDictionary* LoadTexDictionary(const char* pFilename);
     static void AddTexDictionaries(RwTexDictionary* pMasterTxd, RwTexDictionary* pTxd);
-    static void SaveTexDictionary(RwTexDictionary* pTxd, const char* pFilename);
     static bool LoadAtomicFile(RwStream* pStream, uint32 index);
     static bool LoadClumpFile(RwStream* pStream, uint32 index);
-    static bool StartLoadClumpFile(RwStream* pStream, uint32 index);
     static bool FinishLoadClumpFile(RwStream* pStream, uint32 index);
     static bool LoadCollisionFile(uint8* pBuffer, uint32 size, uint8 level);
     static void LoadCollisionFile(const char* pFilename, uint8 level);
@@ -121,7 +116,6 @@ public:
 private:
     static RpAtomic* FindRelatedModelInfoCB(RpAtomic* pAtomic, void* data);
     static RpAtomic* SetRelatedModelInfoCB(RpAtomic* pAtomic, void* data);
-    static void LoadBoundingBox(uint8* p, CBoundingBox& boundingBox);
     static int32 LoadObject(const char* pLine);
     static int32 LoadTimeObject(const char* pLine);
     // libGTASA's DWARF declares this (FileLoader.h:174); no unit defines it

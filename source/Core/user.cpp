@@ -47,13 +47,6 @@ GxtChar* CPlaceName::GetForMap(float x, float y)
     return CurrNavZone->GetTranslatedName();
 }
 
-void CPlaceName::ProcessAfterFrontEndShutDown()
-{
-    CHud::m_ZoneState = CHud::ZONE_OFF;
-    CHud::m_pLastZoneName = NULL;
-    Timer = 250;
-}
-
 void CPlaceName::Display()
 {
     // the original's bug: with no zone this passes an uninitialised pointer on, which Android fixed

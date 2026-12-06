@@ -33,7 +33,3 @@ void CAnimBlendClumpData::ForAllFrames(AnimBlendFrameCallback cb, void* pData)
     for (int32 i = 0; i < m_numFrames; i++)
         cb(&m_pFrameDataArray[i], pData);
 }
-
-void CAnimBlendClumpData::LoadFramesIntoSPR() {}
-
-void CAnimBlendClumpData::ForAllFramesInSPR(AnimBlendFrameCallback cb, void* pData, uint32 addr) {}

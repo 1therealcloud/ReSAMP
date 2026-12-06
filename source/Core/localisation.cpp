@@ -27,24 +27,10 @@ void CLocalisation::SetFrenchGame()
     nastyGame = true;
 }
 
-void CLocalisation::SetGermanGame()
-{
-    germanGame = true;
-    frenchGame = false;
-    nastyGame = false;
-}
-
 // The getters return their flags as 0 or 1 (the bool8 is compared with 0)
 bool8 CLocalisation::GermanGame()
 {
     if (germanGame)
-        return true;
-    return false;
-}
-
-bool8 CLocalisation::FrenchGame()
-{
-    if (frenchGame)
         return true;
     return false;
 }
@@ -57,23 +43,6 @@ bool8 CLocalisation::Metric()
 }
 
 bool8 CLocalisation::Blood()
-{
-    return true;
-}
-
-bool8 CLocalisation::Porn()
-{
-    return true;
-}
-
-bool8 CLocalisation::ScreamsFromKills()
-{
-    if (germanGame)
-        return false;
-    return true;
-}
-
-bool8 CLocalisation::Prostitutes()
 {
     return true;
 }

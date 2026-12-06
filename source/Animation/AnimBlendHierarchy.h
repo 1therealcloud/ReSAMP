@@ -27,7 +27,6 @@ public:
     {
         return m_hashKey;
     }
-    CAnimBlendSequence* FindSequence(char* pName);
     void SetName(const char* pName);
     void CalcTotalTime();
     void CalcTotalTimeCompressed();

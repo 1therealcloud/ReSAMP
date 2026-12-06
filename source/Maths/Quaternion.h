@@ -61,7 +61,6 @@ public:
         y = -y;
         z = -z;
     }
-    void Multiply(const CQuaternion& quat1, const CQuaternion& quat2);
     void Copy(const CQuaternion& quat)
     {
         x = quat.x;

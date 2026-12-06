@@ -42,13 +42,9 @@
 // they're first touched, so they're defined here, ahead of the code, from the original's last (c92118) to its first
 // (c8cf68); the header constants, gamma and AllValidWinJoys follow them
 RwBool bMultipleMonitors; // real name unknown: named from its use in psSelectDevice (was unk_c92118)
-// real name unknown: nothing refers to them, named from their place (was unk_c9210c)
-RwUInt32 oswUnreferencedWords[3];
-RwUInt32 dwTimeStampLow;       // real name unknown: named from its use in psSelectDevice (was unk_c92108)
-RwUInt32 dwTimeStampHigh;      // real name unknown: named from its use in psSelectDevice (was unk_c92104)
-RwUInt32 oswUnreferencedWord2; // real name unknown: nothing refers to it, named from its place (was unk_c92100)
+RwUInt32 dwTimeStampLow;  // real name unknown: named from its use in psSelectDevice (was unk_c92108)
+RwUInt32 dwTimeStampHigh; // real name unknown: named from its use in psSelectDevice (was unk_c92104)
 static RwBool multiMonitor;
-RwUInt32 oswUnreferencedWord1; // real name unknown: nothing refers to it, named from its place (was unk_c920f8)
 // Android has these as GsubSysInfo, GnumSubSystems (not a monitor count, in spite of its label) and GcurSel
 RwInt32 uiAdapter;
 RwInt32 monitorCount;
@@ -97,7 +93,6 @@ int windowsVersion;
 
 // osw.cpp's .data (8d6214-8d624c), in the original's order
 int nCodeCheckEnabled = 32; // real name unknown: named from its use in CheckCodeSum (was unk_8d6214)
-RwBool videoModeNotSelected = TRUE;
 RwBool ForegroundApp = TRUE;
 static RwInt32 GcurSelVM = -1;
 static RwBool s_bSaveDialogMode; // the device dialog chose a new mode
@@ -120,19 +115,6 @@ CGamma gamma;
 CJoySticks AllValidWinJoys;
 
 #include "../Core/Main.h"
-
-// PC-only function with no name or use in any source (was FAKEMATCH #2950; closed as unimprovable, maintainer
-// 2026-11-19)
-// GetFirstByte is the copy of a thiscall getter of an unknown class's first byte (`mov al, [ecx]`),
-// among osw.cpp's header inline copies, which nothing in the exe calls. Without the class it's a free function with its
-// invented name, and `__fastcall` passes its object in ecx as `this` would be. Not one of Android's first-byte getters:
-// those of plain classes are all placed elsewhere (506d80, 53ed40, 4102f0, 407320), so it's a PC-only class's
-// (journal 2026-11-18-2144).
-// real name unknown: named from what it does (PC only); nothing calls it (was sub_744DC0)
-char __fastcall GetFirstByte(const char* p)
-{
-    return *p;
-}
 
 // libGTASA defines this in osw.cpp (:315, after CJoySticks' constructor), as Android does (:130), and exports it as a
 // strong symbol, so it isn't `inline`. PC's osw.cpp has its own functions around it: the original's code for it (744dd0)
@@ -221,20 +203,6 @@ LONG WriteRegistryDword(const char* name, DWORD value)
     }
 
     return -1;
-}
-
-void CreateDirectoryIfMissing(const char* path) // real name unknown: named from what it does (PC only) (was sub_744F70)
-{
-    HANDLE file = CreateFileA(path, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING, FILE_FLAG_BACKUP_SEMANTICS | FILE_ATTRIBUTE_NORMAL, NULL);
-
-    if (file == INVALID_HANDLE_VALUE)
-    {
-        CreateDirectoryA(path, NULL);
-    }
-    else
-    {
-        CloseHandle(file);
-    }
 }
 
 char* InitUserDirectories()
@@ -540,12 +508,6 @@ RwBool psNativeTextureSupport()
     return RwD3D9DeviceSupportsDXTTexture();
 }
 
-void psDebugMessageHandler(RwDebugType type, const RwChar* str)
-{
-    OutputDebugStringA(str);
-    OutputDebugStringA("\n");
-}
-
 HWND InitInstance(HANDLE instance)
 {
     RECT rect;
@@ -559,27 +521,6 @@ HWND InitInstance(HANDLE instance)
 
     return CreateWindowExA(0, AppClassName, RsGlobal.appName, WS_OVERLAPPEDWINDOW, CW_USEDEFAULT, CW_USEDEFAULT, rect.right - rect.left, rect.bottom - rect.top, NULL, NULL,
                            (HINSTANCE)instance, NULL);
-}
-
-HRESULT ddrawGetAvailableVidMem(LPDWORD total, LPDWORD available)
-{
-    LPDIRECTDRAW7 ddraw;
-    DDSCAPS2 caps;
-    HRESULT hr;
-
-    hr = DirectDrawCreateEx(NULL, (void**)&ddraw, IID_IDirectDraw7, NULL);
-
-    if (FAILED(hr))
-    {
-        return hr;
-    }
-
-    ZeroMemory(&caps, sizeof(caps));
-    caps.dwCaps = DDSCAPS_VIDEOMEMORY;
-    hr = ddraw->GetAvailableVidMem(&caps, total, available);
-    ddraw->Release();
-
-    return hr;
 }
 
 DWORD GetDirectXVersion()
@@ -653,88 +594,6 @@ DWORD GetDirectXVersion()
     FreeLibrary(d3d9Dll);
 
     return 0x900;
-}
-
-char* GetCPUVendor() // real name unknown: named from what it does (PC only) (was sub_745780)
-{
-    __asm
-    {
-        xor eax, eax
-        cpuid
-        mov dword ptr cpuVendor, ebx
-        mov dword ptr cpuVendor + 4, edx
-        mov dword ptr cpuVendor + 8, ecx
-    }
-
-    return cpuVendor;
-}
-
-// the CPU's feature flags
-DWORD GetCPUFeatures() // real name unknown: named from what it does (PC only) (was sub_7457A0)
-{
-    DWORD features;
-
-    __asm
-    {
-        mov eax, 1
-        cpuid
-        mov features, edx
-    }
-
-    return features;
-}
-
-// the extended feature flags, 0 without them
-DWORD GetCPUExtendedFeatures() // real name unknown: named from what it does (PC only) (was sub_7457C0)
-{
-    DWORD features;
-
-    __asm
-    {
-        mov eax, 0x80000000
-        cpuid
-        cmp eax, 0x80000000
-        jbe noExtended
-        mov eax, 0x80000001
-        cpuid
-        mov features, edx
-        jmp done
-    noExtended:
-        xor eax, eax
-        mov features, eax
-    done:
-    }
-
-    return features;
-}
-
-void ReadCPUInfo() // real name unknown: named from what it does (PC only) (was sub_7457F0)
-{
-    DWORD features;
-
-    __asm
-    {
-        mov eax, 1
-        cpuid
-        mov features, edx
-        mov eax, 0x80000000
-        cpuid
-        cmp eax, 0x80000000
-        jbe noExtended
-        mov eax, 0x80000001
-        cpuid
-        mov features, edx
-        jmp done
-    noExtended:
-        xor eax, eax
-        mov features, eax
-    done:
-        xor eax, eax
-        cpuid
-        mov dword ptr cpuVendor, ebx
-        mov dword ptr cpuVendor + 4, edx
-        mov dword ptr cpuVendor + 8, ecx
-    }
 }
 
 RwBool checkDirectSound()
@@ -966,12 +825,6 @@ static RwInt32 FindFullscreenMode(RwInt32 preferred)
 RwBool IsWindowedMode()
 {
     return !PSGLOBAL(fullScreen);
-}
-
-// the window is the one with focus (always true in fullscreen as far as the game cares)
-static RwBool IsWindowFocused()
-{
-    return GetForegroundWindow() == (HWND)PSGLOBAL(m_field0);
 }
 
 bool IsAudioForeground()
@@ -1699,63 +1552,6 @@ bool isForegroundWindow()
     return bWindowActive;
 }
 
-RwBool IsForegroundAndInactive() // real name unknown: named from what it does (PC only) (was sub_746080)
-{
-    return ForegroundApp && !bWindowActive;
-}
-
-RwInt32 GetRefreshRate(RwUInt32 width, RwUInt32 height, RwUInt32 depth)
-{
-    IDirect3D9* d3d = Direct3DCreate9(D3D_SDK_VERSION);
-    RwUInt32 refreshRate = 0x7fffffff;
-    D3DFORMAT format;
-    D3DDISPLAYMODE mode;
-
-    if (depth == 32)
-    {
-        format = D3DFMT_X8R8G8B8;
-    }
-    else
-    {
-        format = depth == 24 ? D3DFMT_R8G8B8 : D3DFMT_R5G6B5;
-    }
-
-    int numModes = d3d->GetAdapterModeCount(uiAdapter, format);
-
-    for (int i = 0; i < numModes; i++)
-    {
-        d3d->EnumAdapterModes(uiAdapter, format, i, &mode);
-
-        if (mode.Width == width && mode.Height == height && mode.Format == format)
-        {
-            if (mode.RefreshRate == 0)
-            {
-                d3d->Release();
-                return 0;
-            }
-
-            if (mode.RefreshRate < refreshRate && mode.RefreshRate >= 60)
-            {
-                refreshRate = mode.RefreshRate;
-            }
-        }
-    }
-
-    d3d->Release();
-
-    if (refreshRate == 0x7fffffff)
-    {
-        return -1;
-    }
-
-    return refreshRate;
-}
-
-RwSubSystemInfo* GetCurrentSubSystemInfo() // real name unknown: named from what it does (PC only) (was sub_746170)
-{
-    return &subsystemInfo[uiAdapter];
-}
-
 // real name unknown: named from its use: cleared around RenderWare being started again (was unk_c920e8)
 
 // the time-stamp counter's two halves, high first: nothing else reads them, and nothing says what they were called
@@ -1961,36 +1757,6 @@ RwBool psSelectDevice()
     return TRUE;
 }
 
-RwBool noXRef_MultiMonitorRelated(RwInt32 subSystem, RwInt32 videoMode)
-{
-    RwRect rect;
-
-    bRWInitialised = FALSE;
-
-    RsEventHandler(rsRWTERMINATE, NULL);
-
-    uiAdapter = subSystem;
-    GcurSelVM = videoMode;
-    multiMonitor = TRUE;
-
-    if (!RsEventHandler(rsRWINITIALIZE, PSGLOBAL(m_field0)))
-    {
-        return FALSE;
-    }
-
-    bRWInitialised = TRUE;
-    multiMonitor = FALSE;
-
-    rect.x = 0;
-    rect.y = 0;
-    rect.w = RsGlobal.screenWidth;
-    rect.h = RsGlobal.screenHeight;
-
-    RsEventHandler(rsCAMERASIZE, &rect);
-
-    return TRUE;
-}
-
 static char** CommandLineToArgv(char* cmdLine, int* argCount)
 {
     int numArgs = 0;
@@ -2140,80 +1906,6 @@ UInt32 SumCodeDwords(UInt32* start, UInt32* end)
         sum += *start & 0xFFFFFF;
 
     return sum;
-}
-
-// PC-only, SecuROM's: takes the addresses of two points in its own code, calls SecuROM's API by way of GetCurrentThread
-// (the magic numbers in eax and ecx) while nCodeCheckEnabled is set, and sums the code between the two points; nothing uses
-// the sum
-void CheckCodeSum() // real name unknown: named from what it does (PC only) (was sub_746800)
-{
-    // Accepted as the original's, one of equal forms: class T, maintainer 2026-11-20 on #3296 (was FAKEMATCH #2869).
-    // The frame says the two addresses are one 8-byte object below the sum: an array, where a struct of two members
-    // gives the same frame and code
-    UInt32* range[2];
-    UInt32 sum;
-
-#if !defined(GTA_PORT)
-    range[0] = NULL;
-    range[1] = NULL;
-
-    __asm
-    {
-    startLabel:
-        push eax
-        push ebx
-#if defined(__clang__)
-          // clang leaves `offset label` an undefined __MSASMLABEL_ symbol; lea gives it the same address
-        lea eax, startLabel
-#else
-        mov eax, offset startLabel
-#endif
-        lea ebx, range[0]
-        mov dword ptr [ebx], eax
-        pop ebx
-        pop eax
-    }
-
-    if (nCodeCheckEnabled != 0)
-    {
-        __asm
-        {
-            push eax
-            push ebx
-            push ecx
-            lea ebx, nCodeCheckEnabled
-            mov eax, 0x937502A4
-            mov ecx, 0xCC2F0AB3
-            call dword ptr [GetCurrentThread]
-            pop ecx
-            pop ebx
-            pop eax
-        }
-    }
-
-    __asm
-        {
-    endLabel:
-        push eax
-        push ebx
-#if defined(__clang__)
-        lea eax, endLabel
-#else
-        mov eax, offset endLabel
-#endif
-        lea ebx, range[4]
-        mov dword ptr [ebx], eax
-        pop ebx
-        pop eax
-        }
-
-    sum = SumCodeDwords(range[0], range[1]);
-#else
-    // the ports' (#4472): no code-range check, which reads the exe's own code and calls SecuROM's API
-    (void)range;
-    sum = 0;
-    (void)sum;
-#endif
 }
 
 void MessageLoop()
@@ -2585,23 +2277,6 @@ void DIReleaseMouse()
     }
 }
 
-void ReleaseInputDevices() // real name unknown: named from what it does (PC only) (was sub_746FA0)
-{
-    if (PSGLOBAL(m_field20))
-    {
-        ((LPDIRECTINPUTDEVICE8A)PSGLOBAL(m_field20))->Unacquire();
-        ((LPDIRECTINPUTDEVICE8A)PSGLOBAL(m_field20))->Release();
-        PSGLOBAL(m_field20) = NULL;
-    }
-
-    if (PSGLOBAL(m_field24))
-    {
-        ((LPDIRECTINPUTDEVICE8A)PSGLOBAL(m_field24))->Unacquire();
-        ((LPDIRECTINPUTDEVICE8A)PSGLOBAL(m_field24))->Release();
-        PSGLOBAL(m_field24) = NULL;
-    }
-}
-
 void diRelease()
 {
     if (PSDINPUT)
@@ -2646,73 +2321,6 @@ BOOL CALLBACK diPadEnum(LPCDIDEVICEINSTANCEA instance, LPVOID context)
     }
 
     return DIENUM_CONTINUE;
-}
-
-// real name unknown: named from what it does (PC only) (was sub_7470C0)
-bool TranslateShiftKey(RsKeyCodes* ck, WPARAM vk, bool down)
-{
-    *ck = rsNULL;
-
-    switch (vk)
-    {
-        case VK_LSHIFT:
-            if ((((RwUInt32)GetKeyState(VK_LSHIFT) >> 15) & 1) == down)
-            {
-                *ck = rsLSHIFT;
-                return true;
-            }
-
-            break;
-
-        case VK_RSHIFT:
-            if ((((RwUInt32)GetKeyState(VK_RSHIFT) >> 15) & 1) == down)
-            {
-                *ck = rsRSHIFT;
-                return true;
-            }
-
-            break;
-    }
-
-    if (*ck != rsNULL)
-    {
-        return true;
-    }
-
-    return false;
-}
-
-// PC-only function with no name or use in any source (was FAKEMATCH #2929; closed as unimprovable, maintainer
-// 2026-11-19)
-// IsExtendedKey is written as a free function with an invented name, as ClearKeyContextBit is: nothing in
-// the exe refers to it. It tests bit 24 of a dword, a WM_KEY lParam's extended-key flag. Only the ternary gives the
-// original's `and al, 1`: `(n >> 24) & 1` and `(n & 0x1000000) != 0` give `and eax, 1`.
-bool IsExtendedKey(UInt32 n) // real name unknown: named from what it does (PC only); nothing calls it (was sub_747130)
-{
-    return n & 0x1000000 ? true : false;
-}
-
-// PC-only function with no name or use in any source (was FAKEMATCH #2929; closed as unimprovable, maintainer
-// 2026-11-19)
-// GetKeyScanCode is written as a free function with an invented name, as ClearKeyContextBit is: nothing in
-// the exe refers to it. It reads byte 2 of what its argument points to, a WM_KEY lParam's scan code, as
-// a signed char (char is unsigned here, /J), and the AND unsigned, as only that keeps the original's `movsx` before
-// `and eax, 0FFh`: an `int` AND, `p[2] & 0xFF`, folds both into a `movzx`.
-// real name unknown: named from what it does (PC only); nothing calls it (was sub_747140)
-UInt32 GetKeyScanCode(const Int8* p)
-{
-    return (UInt32)p[2] & 0xFF;
-}
-
-// PC-only function with no name or use in any source (was FAKEMATCH #2929; closed as unimprovable, maintainer
-// 2026-11-19)
-// ClearKeyContextBit is written as a free function with an invented name: nothing in the exe
-// refers to it, so its class, name and parameter are unknown, and only its address puts it here. It clears bit 29 of a
-// dword, a WM_KEY lParam's context code, read through a pointer whose type nobody names.
-// real name unknown: named from what it does (PC only); nothing calls it (was sub_747150)
-UInt32 ClearKeyContextBit(const UInt32* p)
-{
-    return *p & ~0x20000000;
 }
 
 // Defined here, ahead of init: the original has them at 747160 and 747170, among osw.cpp's own functions right ahead of
@@ -3273,11 +2881,6 @@ extern "C" void gtaTranslateShiftKey(RsKeyCodes* ck, int down)
     {
         RsKeyboardEventHandler(rsKEYUP, ck);
     }
-}
-
-void SetGamma(float fGamma) // real name unknown: named from what it does (PC only) (was sub_747DB0)
-{
-    gamma.setGamma(fGamma, false);
 }
 
 // (tagacc, 2026-11-15) MATCHES with WM_CLOSE's `return 0` as a goto to a `return 0;` after the last DefWindowProcA:
@@ -3901,12 +3504,12 @@ int WINAPI WinMain(HINSTANCE instance, HINSTANCE prevInstance, LPSTR cmdLine, in
             switch (gGameState)
             {
                 case GS_START_UP:
-// sa-mp: remove startup movies and logo playback
+                    // sa-mp: remove startup movies and logo playback
                     gGameState = GS_INIT_ONCE;
                     break;
 
                 case GS_INIT_ONCE:
-// sa-mp: no loading title during startup
+                    // sa-mp: no loading title during startup
                     if (!CGame::InitialiseEssentialsAfterRW())
                     {
                         RsGlobal.quit = TRUE;
@@ -3927,7 +3530,7 @@ int WINAPI WinMain(HINSTANCE instance, HINSTANCE prevInstance, LPSTR cmdLine, in
                     break;
 
                 case GS_INIT_PLAYING_GAME:
-// sa-mp: show title only for game load; disable loading music
+                    // sa-mp: show title only for game load; disable loading music
                     CLoadingScreen::Init(false, false);
                     CLoadingScreen::DoPCTitleFadeIn();
                     InitialiseGame();

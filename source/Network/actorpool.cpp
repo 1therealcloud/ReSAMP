@@ -127,32 +127,6 @@ static bool TestEntityLineSphere(const CVector& vecOrigin, const CVector& vecEnd
     return CCollision::TestLineSphere(line, sphere);
 }
 
-// sa-mp's CActorPool::FindInRay: the nearest actor within maxCameraDistance whose bound sphere the ray crosses
-WORD CActorPool::FindInRay(float fMaxCameraDistance, const CVector& vecOrigin, const CVector& vecEnd)
-{
-    float fClosest = 100000.0f;
-    WORD wSelected = INVALID_ACTOR_ID;
-    for (int i = 0; i <= m_iLastActorId; i++)
-    {
-        CPed* pPed = GetAt((WORD)i);
-        if (!pPed || !pPed->m_pRwObject)
-            continue;
-        if (!((pPed->GetPosition() - TheCamera.GetPosition()).Magnitude() < fMaxCameraDistance))
-            continue;
-        CVector vecCentre;
-        pPed->GetBoundCentre(vecCentre);
-        if (!TestEntityLineSphere(vecOrigin, vecEnd, pPed, vecCentre, 1.5f))
-            continue;
-        float fDistance = (pPed->GetPosition() - vecOrigin).Magnitude();
-        if (fDistance < fClosest)
-        {
-            fClosest = fDistance;
-            wSelected = (WORD)i;
-        }
-    }
-    return wSelected;
-}
-
 void CActorPool::ApplyAnimation(WORD wActorID, const char* szAnimLib, const char* szAnimName, float fDelta, bool bLoop, bool bLockX, bool bLockY, bool bFreeze, int iTime)
 {
     CPed* pPed = GetAt(wActorID);

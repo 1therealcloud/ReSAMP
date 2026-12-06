@@ -5,9 +5,6 @@
 
 #include <string.h>
 
-int32 handlingMgrUnreferencedWord;
-
-const char* HandlingFilename = "HANDLING.CFG";
 char VehicleNames[VT_MAX][MAX_KEYWORD_LENGTH] = {
     "LANDSTAL", "BRAVURA",  "BUFFALO",  "LINERUN",  "PEREN",    "SENTINEL", "DUMPER",   "FIRETRUK",  "TRASH",     "STRETCH",   "MANANA",    "INFERNUS", "VOODOO",   "PONY",
     "MULE",     "CHEETAH",  "AMBULAN",  "MOONBEAM", "ESPERANT", "TAXI",     "WASHING",  "BOBCAT",    "MRWHOOP",   "BFINJECT",  "PREMIER",   "ENFORCER", "SECURICA", "BANSHEE",
@@ -74,20 +71,6 @@ int32 cHandlingDataMgr::GetHandlingId(const char* pName)
     return i;
 }
 
-void cHandlingDataMgr::ConvertDataToWorldUnits(tHandlingData* pHand)
-{
-    pHand->Transmission.m_fEngineAcceleration /= GAME_ACCELERATION_CONST;
-    pHand->Transmission.m_fMaxVelocity /= GAME_VELOCITY_CONST;
-    pHand->fBrakeDeceleration /= GAME_ACCELERATION_CONST;
-
-    if (pHand->Transmission.m_nDriveType != '4')
-        pHand->Transmission.m_fEngineAcceleration /= 0.5f;
-    else
-        pHand->Transmission.m_fEngineAcceleration /= 0.25f;
-
-    pHand->fCollisionDamageMultiplier = pHand->fCollisionDamageMultiplier * pHand->fMass / HANDLING_COLLISION_DAMAGE_MASS;
-}
-
 void cHandlingDataMgr::ConvertDataToGameUnits(tHandlingData* pHand)
 {
     pHand->Transmission.m_fEngineAcceleration *= GAME_ACCELERATION_CONST;
@@ -148,14 +131,6 @@ void cHandlingDataMgr::ConvertDataToGameUnits(tHandlingData* pHand)
         pHand->Transmission.m_fEngineAcceleration *= 0.25f;
 
     pHand->Transmission.InitGearRatios();
-}
-
-void cHandlingDataMgr::ConvertBikeDataToWorldUnits(tBikeHandlingData* pBikeHand)
-{
-    pBikeHand->fMaxBankAngle = RADTODEG(CMaths::ASin(pBikeHand->fMaxBankAngle));
-    pBikeHand->fFullAnimAngle = RADTODEG(pBikeHand->fFullAnimAngle);
-    pBikeHand->fWheelieBalancePoint = RADTODEG(CMaths::ASin(pBikeHand->fWheelieBalancePoint));
-    pBikeHand->fStoppieBalancePoint = RADTODEG(CMaths::ASin(pBikeHand->fStoppieBalancePoint));
 }
 
 void cHandlingDataMgr::ConvertBikeDataToGameUnits(tBikeHandlingData* pBikeHand)

@@ -73,16 +73,6 @@ void cTransmission::CalculateGearForSimpleCar(float CurrentVel, uint8& nCurrentG
         nCurrentGear = MAX(0, nCurrentGear - 1);
 }
 
-void cTransmission::DisplayGearRatios()
-{
-    for (int i = 0; i < NUM_GEAR_RATIOS; i++)
-    {
-        float fScale = 1.0f / GAME_VELOCITY_CONST;
-        printf("%d, max v = %3.2f, up at = %3.2f, down at = %3.2f\n", i, fScale * m_GearRatio[i].fMaxVelocity, fScale * m_GearRatio[i].fChangeUpVelocity,
-               fScale * m_GearRatio[i].fChangeDownVelocity);
-    }
-}
-
 // (x87ks, 2026-11-15) The x87 stack allocator's verdict (#2481) decides the gear chain. A float def weighs +2, a read
 // 0, a death on an edge -1 (C2 107a43c3). fScale's last web gets a def in every arm that writes its final value: Android's
 // `fScale = 1.0f + k * fMult * fMult;` in each flag arm (its line table's merged rows) gives five, weight 10, so it is

@@ -577,11 +577,6 @@ int32 SurfaceInfos_c::GetAdhesionGroup(uint32 surfaceId)
     return m_surfaceInfos[surfaceId].adhesionGroup;
 }
 
-float SurfaceInfos_c::GetTyreGrip(uint32 surfaceId)
-{
-    return m_surfaceInfos[surfaceId].tyreGrip / 10.0f;
-}
-
 float SurfaceInfos_c::GetWetMultiplier(uint32 surfaceId)
 {
     float wetMult = m_surfaceInfos[surfaceId].wetMult / 100.0f;
@@ -633,11 +628,6 @@ bool8 SurfaceInfos_c::IsShallowWater(uint32 surfaceId)
     return m_surfaceInfos[surfaceId].isShallowWater;
 }
 
-bool8 SurfaceInfos_c::IsBeach(uint32 surfaceId)
-{
-    return m_surfaceInfos[surfaceId].isBeach;
-}
-
 bool8 SurfaceInfos_c::IsSteepSlope(uint32 surfaceId)
 {
     return m_surfaceInfos[surfaceId].isSteepSlope;
@@ -666,16 +656,6 @@ bool8 SurfaceInfos_c::IsPavement(uint32 surfaceId)
 int32 SurfaceInfos_c::GetRoughness(uint32 surfaceId)
 {
     return m_surfaceInfos[surfaceId].roughness;
-}
-
-int32 SurfaceInfos_c::GetFlammability(uint32 surfaceId)
-{
-    return m_surfaceInfos[surfaceId].flammability;
-}
-
-bool8 SurfaceInfos_c::CreatesSparks(uint32 surfaceId)
-{
-    return m_surfaceInfos[surfaceId].createsSparks;
 }
 
 bool8 SurfaceInfos_c::CantSprintOn(uint32 surfaceId)
@@ -731,16 +711,6 @@ bool8 SurfaceInfos_c::CreatesWheelSand(uint32 surfaceId)
 bool8 SurfaceInfos_c::CreatesWheelSpray(uint32 surfaceId)
 {
     return m_surfaceInfos[surfaceId].createsWheelSpray;
-}
-
-bool8 SurfaceInfos_c::CreatesPlants(uint32 surfaceId)
-{
-    return m_surfaceInfos[surfaceId].createsPlants;
-}
-
-bool8 SurfaceInfos_c::CreatesObjects(uint32 surfaceId)
-{
-    return m_surfaceInfos[surfaceId].createsObjects;
 }
 
 bool8 SurfaceInfos_c::CanClimb(uint32 surfaceId)

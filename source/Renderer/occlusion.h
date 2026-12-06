@@ -184,5 +184,4 @@ public:
     static void AddOne(float X, float Y, float Z, float ArgWidth, float ArgLength, float ArgHeight, float ZRot, float YRot, float XRot, UInt32 Flags, bool bInterior);
     static void ProcessBeforeRendering();
     static bool OccluderHidesBehind(CActiveOccluder* pTestOcc, CActiveOccluder* pHideOcc);
-    static bool IsPositionOccluded(CVector Pos, float Radius);
 };

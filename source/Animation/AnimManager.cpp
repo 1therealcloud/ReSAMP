@@ -25,14 +25,6 @@ int32 CAnimManager::ms_numAnimations;
 CLinkList<CAnimBlendHierarchy*> CAnimManager::ms_animCache;
 int32 CAnimManager::ms_numAnimAssocDefinitions;
 
-// PC-only stub with no name or use in any source (was FAKEMATCH #2908; closed as unimprovable, maintainer 2026-11-19)
-// AnimManagerReturnZero is written as a free function with an invented name: nothing
-// in the exe refers to it, so its class, name and parameters are unknown, and only its address puts it here.
-int AnimManagerReturnZero() // named from what it does; nothing calls it (was sub_4D38D0)
-{
-    return 0;
-}
-
 void CAnimManager::Shutdown()
 {
     int32 i;
@@ -927,18 +919,6 @@ void CAnimManager::LoadAnimFile(const char* pShortName)
     LoadAnimFile(pStream, true, NULL);
 
     RwStreamClose(pStream, NULL);
-}
-
-void CAnimManager::RemoveLastAnimFile()
-{
-    ms_numAnimBlocks--;
-    ms_numAnimations = ms_aAnimBlocks[ms_numAnimBlocks].m_animIndex;
-    for (int32 i = 0; i < ms_aAnimBlocks[ms_numAnimBlocks].m_numAnims; i++)
-    {
-        CAnimBlendHierarchy* pAnim = &ms_aAnimations[ms_aAnimBlocks[ms_numAnimBlocks].m_animIndex + i];
-        pAnim->Shutdown();
-    }
-    ms_aAnimBlocks[ms_numAnimBlocks].m_loaded = false;
 }
 
 void CAnimManager::RemoveAnimBlock(int32 index)

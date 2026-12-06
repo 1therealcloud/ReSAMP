@@ -144,11 +144,6 @@ void CPad::ClearKeyBoardHistory()
     TempKeyState.Clear();
 }
 
-void CPad::SetInputOccured()
-{
-    LastTimeTouched = CTimer::GetTimeInMilliseconds();
-}
-
 UInt32 CPad::InputHowLongAgo()
 {
     return CTimer::GetTimeInMilliseconds() - LastTimeTouched;
@@ -439,48 +434,7 @@ void CPad::StartShake_Distance(Int16 Duration, UInt8 Frequency, float X, float Y
     }
 }
 
-// PC only, so there's no Android text or DWARF for it. The shake's range as a named constant (one symbol more, as
-// 1 to 7 unused locals gave) keeps the squared distance's x term loading its factors in the original's order (fmb,
-// 2026-11-24; was FAKEMATCH #2518's unused valued local)
-void CPad::StartShake_Train(float X, float Y)
-{
-    if (!FrontEndMenuManager.m_PrefsUseVibration)
-        return;
-    if (FindPlayerVehicle() && FindPlayerVehicle()->GetBaseVehicleType() == VEHICLE_TYPE_TRAIN)
-        return;
-
-    float fDistSqr = (TheCamera.GetPosition().x - X) * (TheCamera.GetPosition().x - X) + (TheCamera.GetPosition().y - Y) * (TheCamera.GetPosition().y - Y);
-
-    const float fShakeRange = PAD_SHAKE_MAX_DIST;
-    if (fDistSqr < fShakeRange * fShakeRange && ShakeDur < PAD_TRAIN_SHAKE_DURATION)
-    {
-        ShakeDur = PAD_TRAIN_SHAKE_DURATION;
-        ShakeFreq = (UInt8)(fShakeRange - CMaths::Sqrt(fDistSqr) + PAD_TRAIN_SHAKE_MIN_FREQ);
-    }
-}
-
-// Was FAKEMATCH #2913; accepted as class ST under the naming rule and ruling 1, maintainer 2026-11-20 on #3296. fm2
-// named both from libGTASA's Pad.o (53fb40 = CPad::ProcessPCSpecificStuff, 541a60 = static
-// CPad::UpdatePadsTillStable). Pad.h declares ProcessPCSpecificStuff since #3795 (a payment); taking the names as CPad
-// members still needs UpdatePadsTillStable's static declaration there (+1 in every unit: crX's cwpredict on main
-// 7d6acca58 has Camera.cpp's 51a740 differ, room -11..+0, and no backed Camera payment fits, blk2) and their
-// config/matched rows renamed, as the decorated names change.
-// nullsub_330 and ReturnTrue are written as free functions with placeholder and invented names: nothing in
-// the exe refers to any of them, so their class, names and parameters are unknown, and only their addresses put them
-// here.
-void nullsub_330() {}
-
 void CPad::StopShaking(Int16 PadNum) {}
-
-// PC-only accessors with no name or use in any source (was FAKEMATCH #2977; unimprovable, maintainer 2026-11-19)
-// IsPhaseEnded and GetAverageWeapon are CPad's (they read its Phase and AverageWeapon / AverageEntries), but
-// nothing in the exe calls them and libGTASA has neither, so their names are invented. The first sits between
-// StopShaking and GetPad and says whether the pad's set-up has reached its last step; the second, after
-// ResetAverageWeapon, is the average weapon's value.
-bool CPad::IsPhaseEnded()
-{
-    return Phase == PAD_PHASE_END ? true : false;
-}
 
 CPad* CPad::GetPad(int32 nPadNumber)
 {
@@ -584,26 +538,6 @@ int16 CPad::GetPedWalkLeftRight()
     return 0;
 }
 
-Int16 CPad::GetAnalogueLeftRight()
-{
-    switch (Mode)
-    {
-        case 0:
-        case 2:
-        {
-            Int16 Stick = NewState.LeftStickX;
-            Int16 DPad = (NewState.DPadRight - NewState.DPadLeft) / 2;
-            if (ABS(Stick) > ABS(DPad))
-                return Stick;
-            return DPad;
-        }
-        case 1:
-        case 3:
-            return NewState.LeftStickX;
-    }
-    return 0;
-}
-
 int16 CPad::GetPedWalkUpDown()
 {
     if (DisablePlayerControls)
@@ -617,26 +551,6 @@ int16 CPad::GetPedWalkUpDown()
             return NewState.LeftStickY;
         case 2:
             return NewState.LeftStickY;
-        case 3:
-            return NewState.LeftStickY;
-    }
-    return 0;
-}
-
-Int16 CPad::GetAnalogueUpDown()
-{
-    switch (Mode)
-    {
-        case 0:
-        case 2:
-        {
-            Int16 Stick = NewState.LeftStickY;
-            Int16 DPad = (NewState.DPadDown - NewState.DPadUp) / 2;
-            if (ABS(Stick) > ABS(DPad))
-                return Stick;
-            return DPad;
-        }
-        case 1:
         case 3:
             return NewState.LeftStickY;
     }
@@ -672,14 +586,6 @@ bool CPad::GetLookRight()
         return false;
 
     return NewState.RightShoulder2 && !NewState.LeftShoulder2;
-}
-
-Int16 CPad::GetLookLeftRight()
-{
-    if (DisablePlayerControls)
-        return 0;
-
-    return (NewState.RightShoulder2 - NewState.LeftShoulder2) / 2;
 }
 
 bool CPad::GetLookBehindForCar()
@@ -1203,22 +1109,6 @@ bool CPad::SprintJustDown()
     return false;
 }
 
-bool CPad::ShiftTargetLeftJustDown()
-{
-    if (DisablePlayerControls)
-        return false;
-
-    return LeftShoulder2JustDown();
-}
-
-bool CPad::ShiftTargetRightJustDown()
-{
-    if (DisablePlayerControls)
-        return false;
-
-    return NewState.RightShoulder2 && !OldState.RightShoulder2;
-}
-
 bool CPad::GetAnaloguePadUp()
 {
     static Int16 oldfStickY = 0;
@@ -1267,34 +1157,6 @@ bool CPad::GetAnaloguePadRight()
 
     Int16 Stick = GetPad(0)->NewState.LeftStickX;
     if (Stick > PAD_ANALOGUE_PAD_PRESS && oldfStickX <= PAD_ANALOGUE_PAD_RELEASE)
-    {
-        oldfStickX = Stick;
-        return true;
-    }
-    oldfStickX = Stick;
-    return false;
-}
-
-bool CPad::GetAnaloguePadLeftJustUp()
-{
-    static Int16 oldfStickX = 0;
-
-    Int16 Stick = GetPad(0)->NewState.LeftStickX;
-    if (Stick == 0 && oldfStickX < 0)
-    {
-        oldfStickX = Stick;
-        return true;
-    }
-    oldfStickX = Stick;
-    return false;
-}
-
-bool CPad::GetAnaloguePadRightJustUp()
-{
-    static Int16 oldfStickX = 0;
-
-    Int16 Stick = GetPad(0)->NewState.LeftStickX;
-    if (Stick == 0 && oldfStickX > 0)
     {
         oldfStickX = Stick;
         return true;
@@ -1580,22 +1442,6 @@ Int16 CPad::AimWeaponUpDown(CPed* pPed)
     return RightStick;
 }
 
-bool8 CPad::GetConversationYes()
-{
-    if (DisablePlayerControls)
-        return false;
-
-    return NewState.DPadRight != 0;
-}
-
-bool8 CPad::GetConversationNo()
-{
-    if (DisablePlayerControls)
-        return false;
-
-    return NewState.DPadLeft != 0;
-}
-
 bool8 CPad::GetGroupControlForward()
 {
     if (DisablePlayerControls)
@@ -1628,78 +1474,10 @@ bool CPad::ConversationNoJustDown()
     return DPadLeftJustDown();
 }
 
-bool CPad::GroupControlForwardJustDown()
-{
-    if (DisablePlayerControls)
-        return false;
-
-    return DPadUpJustDown();
-}
-
-bool CPad::GroupControlBackJustDown()
-{
-    if (DisablePlayerControls)
-        return false;
-
-    return DPadDownJustDown();
-}
-
-// not in Android's source: from this binary, the bytes of GetWeapon(NULL) inlined, which GetWeapon's if chain gives
-void CPad::ResetAverageWeapon()
-{
-    AverageWeapon = GetWeapon(NULL);
-    AverageEntries = 1;
-}
-
-Int32 CPad::GetAverageWeapon()
-{
-    return AverageWeapon / AverageEntries;
-}
-
 void LittleTest()
 {
     static UInt32 Cunt;
     Cunt++;
-}
-
-// Android's is empty: PC's types into pString from the keyboard, and gives NULL once Enter, up or down is pressed
-char* CPad::EditString(char* pString, Int32 MaxStringLength)
-{
-    Int32 Length = (Int32)strlen(pString);
-    for (Int32 C = 0; C < 26; C++)
-    {
-        if (NewKeyState.kAscii['A' + C] && !OldKeyState.kAscii['A' + C] && Length < MaxStringLength - 1)
-        {
-            pString[Length] = 'A' + C;
-            pString[++Length] = '\0';
-        }
-        if (NewKeyState.kAscii['a' + C] && !OldKeyState.kAscii['a' + C] && Length < MaxStringLength - 1)
-        {
-            pString[Length] = 'a' + C;
-            pString[++Length] = '\0';
-        }
-    }
-    for (Int32 C = 0; C < 10; C++)
-    {
-        if (NewKeyState.kAscii['0' + C] && !OldKeyState.kAscii['0' + C] && Length < MaxStringLength - 1)
-        {
-            pString[Length] = '0' + C;
-            pString[++Length] = '\0';
-        }
-    }
-    if (NewKeyState.kAscii[' '] && !OldKeyState.kAscii[' '] && Length < MaxStringLength - 1)
-    {
-        pString[Length] = ' ';
-        pString[++Length] = '\0';
-    }
-    if ((NewKeyState.kDEL && !OldKeyState.kDEL) || (NewKeyState.kBACKSP && !OldKeyState.kBACKSP))
-    {
-        if (Length > 0)
-            pString[Length - 1] = '\0';
-    }
-    if ((NewKeyState.kENTER && !OldKeyState.kENTER) || (NewKeyState.kUP && !OldKeyState.kUP) || (NewKeyState.kDOWN && !OldKeyState.kDOWN))
-        return NULL;
-    return pString;
 }
 
 RwInt32* CPad::EditCodesForControls(RwInt32* pRwKeyCode, Int32 MaxCodeLength)
@@ -1815,11 +1593,6 @@ RwInt32* CPad::EditCodesForControls(RwInt32* pRwKeyCode, Int32 MaxCodeLength)
         *pRwKeyCode = rsRIGHT_CLICK_MENU;
 
     return pRwKeyCode;
-}
-
-bool ReturnTrue() // real name unknown: named from what it does; nothing calls it (was sub_541A60)
-{
-    return true;
 }
 
 void CPad::Clear(bool bOkToClearTheDisableFlag, bool bReinit)
@@ -1944,9 +1717,4 @@ void CPad::UpdatePads()
 
     OldKeyState = NewKeyState;
     NewKeyState = TempKeyState;
-}
-
-void CPad::FixPadsAfterSave()
-{
-    UpdatePads();
 }

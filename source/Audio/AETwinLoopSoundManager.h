@@ -46,7 +46,6 @@ public:
         return m_bCurrentlyInUse;
     }
     void SetCurrentlyInUse(Bool16);
-    Bool8 IsTwinLoopPlaying();
     void SetEmittedVolume(float ev);
     float GetEmittedVolume();
     void SetRollOffFactor(float);

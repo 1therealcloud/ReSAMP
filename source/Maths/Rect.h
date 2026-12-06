@@ -116,12 +116,6 @@ public:
         x = (left + right) * 0.5f;
         y = (top + bottom) * 0.5f;
     }
-
-    // Android's; libGTASA's DWARF declares it at its Rect.h:37 and defines it at :180, inlined in 30 units
-    CVector2D GetCenter() const
-    {
-        return CVector2D((left + right) * 0.5f, (top + bottom) * 0.5f);
-    }
 };
 
 // Android's free functions. In libGTASA's DWARF they're in-class friends (its Rect.h:40 and 41); no PC object calls

@@ -172,55 +172,6 @@ float CPointLights::GenerateLightsAffectingObject(const CVector* pCoors, float* 
     return LightMult;
 }
 
-float CPointLights::GetLightMultiplier(const CVector* pCoors)
-{
-    float DeltaX, DeltaY, DeltaZ;
-    float Range, Multiplier;
-    float Distance, DistScaled;
-    float lightMult = 1.0f;
-    float lightTotal = 0.0f;
-    Int16 Light;
-
-    for (Light = 0; Light < NumLights; Light++)
-    {
-        if (aLights[Light].Type != PLTYPE_ONLYFOGEFFECT_ALWAYS && aLights[Light].Type != PLTYPE_ONLYFOGEFFECT)
-        {
-            Range = aLights[Light].Range;
-            DeltaX = aLights[Light].Coors.x - pCoors->x;
-            if (DeltaX > -Range && DeltaX < Range)
-            {
-                DeltaY = aLights[Light].Coors.y - pCoors->y;
-                if (DeltaY > -Range && DeltaY < Range)
-                {
-                    DeltaZ = aLights[Light].Coors.z - pCoors->z;
-                    if (DeltaZ > -Range && DeltaZ < Range)
-                    {
-                        Distance = CMaths::Sqrt(DeltaX * DeltaX + DeltaY * DeltaY + DeltaZ * DeltaZ);
-                        if (Distance < Range)
-                        {
-                            DistScaled = Distance / Range;
-                            if (aLights[Light].Type == PLTYPE_ANTILIGHT)
-                            {
-                                lightMult *= DistScaled;
-                            }
-                            else
-                            {
-                                Multiplier = 1.0f - DistScaled;
-
-                                lightTotal += Multiplier * aLights[Light].Red * (1.0f / 3.0f);
-                                lightTotal += Multiplier * aLights[Light].Green * (1.0f / 3.0f);
-                                lightTotal += Multiplier * aLights[Light].Blue * (1.0f / 3.0f);
-                            }
-                        }
-                    }
-                }
-            }
-        }
-    }
-
-    return lightTotal + lightMult;
-}
-
 void CPointLights::RemoveLightsAffectingObject()
 {
     RemoveExtraDirectionalLights(Scene.world);

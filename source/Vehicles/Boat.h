@@ -82,14 +82,9 @@ public:
     virtual void ProcessOpenDoor(CPed* pPed, uint32 nDoor, uint32 nimGroupId, uint32 nAnimId, float fCurrTime) {}
     virtual void BlowUpCar(CEntity* pCulprit, Bool8 bInACutscene);
     void SetupModelNodes();
-    void DisplayHandlingData();
-    void ModifyHandlingValue(const bool& bPlus);
     // not declared
     void DebugCode();
     void PruneWakeTrail();
     void AddWakePoint(CVector pos);
     static void FillBoatList();
-    static bool IsSectorAffectedByWake(CVector2D CentreCoords, float SemiSize, CBoat** apBoatList);
-    static float IsVertexAffectedByWake(CVector Coords, CBoat* pBoat, int16 nWakeQuadrant, bool bForceCheck);
-    static void CheckForSkippingCalculations();
 };

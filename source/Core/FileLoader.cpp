@@ -129,21 +129,6 @@ char* CFileLoader::LoadLine(uint8** ppData, int32& size)
     return pLineStart;
 }
 
-RpClump* CFileLoader::LoadAtomicFile2Return(const char* pFilename)
-{
-    RwStream* pStream;
-    RpClump* pClump = NULL;
-
-    pStream = RwStreamOpen(rwSTREAMFILENAME, rwSTREAMREAD, pFilename);
-
-    if (RwStreamFindChunk(pStream, rwID_CLUMP, NULL, NULL))
-        pClump = RpClumpStreamRead(pStream);
-
-    RwStreamClose(pStream, NULL);
-
-    return pClump;
-}
-
 void GetNameAndDamage(const char* pName, char* pObjName, bool& bIsDamageModel)
 {
     const char* pChar = pName; // unused: libGTASA's DWARF (240, pName's value throughout)
@@ -318,28 +303,6 @@ bool CFileLoader::LoadClumpFile(RwStream* pStream, uint32 index)
     return true;
 }
 
-bool CFileLoader::StartLoadClumpFile(RwStream* pStream, uint32 index)
-{
-    RpClump* pClump;
-    bool rt;
-    bool bIsVehicle = CModelInfo::GetModelInfo(index)->GetModelType() == MI_TYPE_VEHICLE;
-
-    if (RwStreamFindChunk(pStream, rwID_CLUMP, NULL, NULL))
-    {
-        if (bIsVehicle)
-            CVehicleModelInfo::UseCommonVehicleTexDicationary();
-
-        rt = RpClumpGtaStreamRead1(pStream);
-
-        if (bIsVehicle)
-            CVehicleModelInfo::StopUsingCommonVehicleTexDicationary();
-
-        return rt;
-    }
-
-    return false;
-}
-
 bool CFileLoader::FinishLoadClumpFile(RwStream* pStream, uint32 index)
 {
     bool bIsVehicle = CModelInfo::GetModelInfo(index)->GetModelType() == MI_TYPE_VEHICLE;
@@ -459,17 +422,6 @@ bool CFileLoader::LoadCollisionFile(uint8* pBuffer, uint32 size, uint8 level)
     }
 
     return true;
-}
-
-void CFileLoader::LoadBoundingBox(uint8* p, CBoundingBox& boundingBox)
-{
-    boundingBox.GetBoundSphere().m_fRadius = *(float*)p;
-    p += sizeof(float);
-    boundingBox.GetBoundSphere().m_vecCentre = *(CVector*)p;
-    p += sizeof(CVector);
-    boundingBox.GetBoundBox().m_vecMin = *(CVector*)p;
-    p += sizeof(CVector);
-    boundingBox.GetBoundBox().m_vecMax = *(CVector*)p;
 }
 
 // Android's static free function: as a static nothing takes the address of, cl passes cCol in ecx, as the original
@@ -1076,23 +1028,6 @@ void LoadingScreenLoadingFile(const char* pFilename)
     LoadingScreen("Loading the Game", gString, NULL);
 }
 
-void PrintGapsInModelInfoArray()
-{
-    int32 i;
-    int32 start = -1;
-
-    for (i = 0; i < NUM_MODEL_INFOS; i++)
-    {
-        if (start == -1)
-        {
-            if (CModelInfo::GetModelInfo(i) == NULL)
-                start = i;
-        }
-        else if (CModelInfo::GetModelInfo(i) != NULL)
-            start = -1;
-    }
-}
-
 RwTexDictionary* CFileLoader::LoadTexDictionary(const char* pFilename)
 {
     RwTexDictionary* pTxd = NULL;
@@ -1108,17 +1043,6 @@ RwTexDictionary* CFileLoader::LoadTexDictionary(const char* pFilename)
     if (pTxd == NULL)
         pTxd = RwTexDictionaryCreate();
     return pTxd;
-}
-
-void CFileLoader::SaveTexDictionary(RwTexDictionary* pTxd, const char* pFilename)
-{
-    RwStream* pStream = RwStreamOpen(rwSTREAMFILENAME, rwSTREAMWRITE, pFilename);
-
-    if (pStream)
-    {
-        RwTexDictionaryStreamWrite(pTxd, pStream);
-        RwStreamClose(pStream, NULL);
-    }
 }
 
 static RwTexture* MoveTexturesCB(RwTexture* pTexture, void* pData)
@@ -1345,82 +1269,6 @@ void CFileLoader::LoadObjectTypes(const char* pFilename)
                     maxIndex = index;
                 if (index < minIndex)
                     minIndex = index;
-            }
-        }
-    }
-
-    CFileMgr::CloseFile(id);
-}
-
-void CFileLoader::ReloadObjectTypes(const char* pFilename) {}
-
-void CFileLoader::ReloadPaths(const char* pFilename)
-{
-    enum IDELoadingStatus
-    {
-        LOADING_NOTHING,
-        LOADING_PATHS,
-    };
-
-    char* pLine;
-    int32 lineNum = 0; // libGTASA's DWARF declares it here (858), a constant 0
-    IDELoadingStatus status = LOADING_NOTHING;
-    int32 currentMlo = 0;
-    int32 pathNode = -1, pathId;
-    int32 pathType;
-    enum PathTypeEnum
-    {
-        LOADING_PED_PATH,
-        LOADING_CAR_PATH,
-        LOADING_WATER_PATH,
-    };
-
-    s_native id;
-    id = CFileMgr::OpenFile(pFilename, "r");
-
-    while ((pLine = LoadLine(id)) != NULL)
-    {
-        if (LINE_IS_EMPTY_OR_COMMENT(pLine))
-            continue;
-
-        if (status == LOADING_NOTHING)
-        {
-            if (*pLine == 'p' && *(pLine + 1) == 'a' && *(pLine + 2) == 't' && *(pLine + 3) == 'h')
-            {
-                status = LOADING_PATHS;
-                ThePaths.AllocatePathFindInfoMem();
-            }
-        }
-        else
-        {
-            if (*pLine == 'e' && *(pLine + 1) == 'n' && *(pLine + 2) == 'd')
-            {
-                status = LOADING_NOTHING;
-            }
-            else
-            {
-                switch (status)
-                {
-                    case LOADING_PATHS:
-                        if (pathNode == -1)
-                        {
-                            pathId = LoadPathHeader(pLine, pathType);
-                            pathNode = 0;
-                        }
-                        else
-                        {
-                            if (pathType == LOADING_PED_PATH)
-                                LoadPedPathNode(pLine, pathId, pathNode);
-                            else if (pathType == LOADING_CAR_PATH)
-                                LoadCarPathNode(pLine, pathId, pathNode, false);
-                            else if (pathType == LOADING_WATER_PATH)
-                                LoadCarPathNode(pLine, pathId, pathNode, true);
-                            pathNode++;
-                            if (pathNode == 12)
-                                pathNode = -1;
-                        }
-                        break;
-                }
             }
         }
     }
@@ -2273,8 +2121,6 @@ void MatchAllModelStrings()
     CModelInfo::GetModelInfoUInt16("imy_bbox", &miImyBbox);
 }
 
-void MatchModelStringUint16(char* pName, UInt16 ModelIndex) {}
-
 int32 CFileLoader::LoadVehicleObject(const char* pLine)
 {
     int32 vehicleId = -1;
@@ -3111,39 +2957,6 @@ void CStreaming::LoadCdDirectory(const char* pDirName, int32 imgIndex)
 
         CFileMgr::CloseFile(fid);
     }
-}
-
-RwTexture* CreateCarColourTexture(uint8 r, uint8 g, uint8 b)
-{
-    RwImage* pImage = RwImageCreate(2, 2, 32);
-    int32 w, h, d, f;
-    uint8* pPixels = (uint8*)CMemoryMgr::Malloc(16, 0);
-    int32 i;
-
-    for (i = 0; i < 4; i++)
-    {
-        pPixels[i * 4 + 0] = r;
-        pPixels[i * 4 + 1] = g;
-        pPixels[i * 4 + 2] = b;
-        pPixels[i * 4 + 3] = 255;
-    }
-
-    RwImageSetPixels(pImage, pPixels);
-    RwImageSetStride(pImage, 8);
-
-    RwImageFindRasterFormat(pImage, rwRASTERTYPETEXTURE, &w, &h, &d, &f);
-
-    RwRaster* pRaster = RwRasterCreate(w, h, d, f);
-
-    RwRasterSetFromImage(pRaster, pImage);
-
-    RwImageDestroy(pImage);
-    CMemoryMgr::Free(pPixels);
-
-    RwTexture* pTexture = RwTextureCreate(pRaster);
-    pTexture->name[0] = '@';
-
-    return pTexture;
 }
 
 void CVehicleModelInfo::LoadVehicleUpgrades()

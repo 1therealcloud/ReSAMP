@@ -44,8 +44,6 @@ void CommonSize::Free(HeapFreeBlockDesc* pData)
     m_free++;
 }
 
-void HeapBlockDesc::InsertHeapBlock(HeapBlockDesc* pBlock) {}
-
 void HeapFreeBlockDesc::InsertHeapFreeBlock(HeapFreeBlockDesc* pBlock)
 {
     pBlock->m_pNextFreeBlock = m_pNextFreeBlock;
@@ -74,14 +72,6 @@ void HeapFreeBlockDesc::RemoveHeapFreeBlock()
 {
     m_pNextFreeBlock->m_pPrevFreeBlock = m_pPrevFreeBlock;
     m_pPrevFreeBlock->m_pNextFreeBlock = m_pNextFreeBlock;
-}
-
-void HeapFreeBlockDesc::ReplaceHeapFreeBlock(HeapFreeBlockDesc* pBlock)
-{
-    pBlock->m_pNextFreeBlock = m_pNextFreeBlock;
-    m_pNextFreeBlock->m_pPrevFreeBlock = pBlock;
-    pBlock->m_pPrevFreeBlock = m_pPrevFreeBlock;
-    m_pPrevFreeBlock->m_pNextFreeBlock = pBlock;
 }
 
 CMemoryHeap::CMemoryHeap() : m_pHeap(NULL) {}
@@ -396,62 +386,6 @@ int32 CMemoryHeap::GetSizeOfHoles() const
     return size;
 }
 
-void CMemoryHeap::ParseHeap() const
-{
-    HeapFreeBlockDesc* pFreeBlock;
-    HeapBlockDesc* pBlock;
-    int32 size;
-    int32 totalSize = 0;
-    char c;
-    char str[16];
-    s_native fd = CFileMgr::OpenFileForWriting("heap.txt");
-
-    CTimer::Stop();
-    // PC checks the heap first, which Android's doesn't
-    IntegrityCheck();
-
-    // a map of the heap in heap.txt: per block a '#' for its header, then one character per 16 bytes, the owner's
-    // id as a letter ('*' for id 0); 64 characters (1K) per line
-    pBlock = (HeapBlockDesc*)m_pHeap;
-    while (pBlock < m_pHeapEnd)
-    {
-        // Android's is blockSize >> 4. The original counts the header too and takes it back after the if/else: it
-        // runs both the `inc` and the `dec`, which cl never adds or keeps apart by itself (#2097's rule)
-        size = (int32)((pBlock->blockSize >> HEAP_BLOCK_ALIGNMENT_SHIFT) + 1);
-        c = pBlock->refId;
-        if (c == 0)
-            c = '*';
-        else
-            c += '@';
-        size--;
-
-        // a test of the low bits (test bl, 3Fh), where Android's % 64 is a signed remainder
-        if ((totalSize & (HEAP_MAP_LINE_LENGTH - 1)) == 0)
-        {
-            sprintf(str, "\n%5dK:", totalSize / HEAP_MAP_LINE_LENGTH);
-            CFileMgr::Write(fd, str, 8);
-        }
-        CFileMgr::Write(fd, "#", 1);
-        totalSize++;
-
-        while (size--)
-        {
-            if ((totalSize & (HEAP_MAP_LINE_LENGTH - 1)) == 0)
-            {
-                sprintf(str, "\n%5dK:", totalSize / HEAP_MAP_LINE_LENGTH);
-                CFileMgr::Write(fd, str, 8);
-            }
-            CFileMgr::Write(fd, &c, 1);
-            totalSize++;
-        }
-        pBlock = GetNextHeapBlock(pBlock);
-    }
-
-    CTimer::Update();
-
-    CFileMgr::CloseFile(fd);
-}
-
 void CMemoryHeap::RegisterMalloc(HeapBlockDesc* pBlock)
 {
     pBlock->isAllocated = true;
@@ -462,18 +396,6 @@ void CMemoryHeap::RegisterMalloc(HeapBlockDesc* pBlock)
 void CMemoryHeap::RegisterFree(HeapFreeBlockDesc* pBlock)
 {
     m_memUsed -= pBlock->hb.blockSize + sizeof(HeapBlockDesc);
-}
-
-void CMemoryHeap::SetDebugInfo(void* pMem, uint32 info)
-{
-    HeapBlockDesc* pDesc = GetHeapBlockFromMemPtr(pMem);
-    pDesc->m_debugInfo = info;
-}
-
-uint32 CMemoryHeap::GetDebugInfo(void* pMem)
-{
-    HeapBlockDesc* pDesc = GetHeapBlockFromMemPtr(pMem);
-    return pDesc->m_debugInfo;
 }
 
 void ScratchPadMemcpy(void* dest, void* src, size_t size)

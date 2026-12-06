@@ -149,14 +149,6 @@ public:
         return m_szHostName;
     }
     void SetHostName(const char* szName);
-    const char* GetHostAddress()
-    {
-        return m_szHostOrIp;
-    }
-    int GetHostPort()
-    {
-        return m_iPort;
-    }
     bool GetLanMode()
     {
         return m_bLanMode;

@@ -293,23 +293,6 @@ public:
     ~CEffectUserList() {}
     void Flush();
     bool AddUserByModel(const int);
-    bool AddUserByType(const int iPedTypeID)
-    {
-        m_bUseList = true;
-        int i = 0;
-        bool bFoundSlot = false;
-        while (i < MAX_NUM_USER_TYPES && !bFoundSlot)
-        {
-            if (m_userTypes[i] == EMPTY_SLOT)
-            {
-                m_userTypes[i] = SLOT_IS_PEDTYPE;
-                m_userTypesByPedType[i] = iPedTypeID;
-                bFoundSlot = true;
-            }
-            i++;
-        }
-        return bFoundSlot;
-    }
     bool IsUserModel(const int iModelIndex)
     {
         if (!m_bUseList)
@@ -377,7 +360,6 @@ public:
     CScriptedEffectPair m_pairs[MAX_NUM_EFFECT_PAIRS];
     CScriptedEffectPairs();
     ~CScriptedEffectPairs();
-    void AddPair(const CScriptedEffectPair& a);
     void Flush();
 };
 
@@ -398,8 +380,6 @@ public:
     static bool ms_useAgainFlags[MAX_NUM_SCRIPTED_EFFECTS];
     static float ms_radii[MAX_NUM_SCRIPTED_EFFECTS];
     static const CScriptedEffectPairs& GetEffectPairs(const C2dEffect* pEffect);
-    static int32 AddScripted2DEffect(const float fRadius);
-    static void ReturnScripted2DEffect(int32 id);
     static int GetIndex(const C2dEffect* pEffect);
     static void Init();
 };

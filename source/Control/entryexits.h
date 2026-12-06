@@ -191,17 +191,9 @@ public:
     }
     static void GetPositionRelativeToOutsideWorld(CVector& posn);
     static CEntity* FindNearestDoor(const CEntryExit& entryExit, float range);
-    static void EnableBurglaryHouses(bool bEnable);
-    static CEntryExitPool& GetEntryExitPool()
-    {
-        return *mp_poolEntryExits;
-    }
     static bool Save();
     static bool Load();
     static void SetAreaCodeForVisibleObjects();
     static void ResetAreaCodeForVisibleObjects();
     static void GotoEntryExit(CEntryExit* pEE);
-    static void GotoEntryExitVC(const char* pName);
-    static void GotoNextEntryExit();
-    static void GotoPreviousEntryExit();
 };

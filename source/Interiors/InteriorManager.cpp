@@ -45,11 +45,6 @@ void InteriorManager_c::Exit()
     g_furnitureMan.Exit();
 }
 
-void InteriorManager_c::Freeze(bool8 freeze)
-{
-    m_freeze = freeze;
-}
-
 void InteriorManager_c::Activate(bool8 active)
 {
     m_active = active;
@@ -100,21 +95,6 @@ void InteriorManager_c::SetEntryExitPtr(CEntryExit* pEntryExit)
     m_entryExitRect = pEntryExit->rect;
 }
 
-bool8 InteriorManager_c::IsGroupActive(int32 groupId)
-{
-    InteriorGroup_c* pInteriorGroup = (InteriorGroup_c*)m_interiorGroupList.GetHead();
-
-    while (pInteriorGroup)
-    {
-        if (pInteriorGroup->m_groupType == groupId)
-            return true;
-
-        pInteriorGroup = (InteriorGroup_c*)m_interiorGroupList.GetNext(pInteriorGroup);
-    }
-
-    return false;
-}
-
 bool8 InteriorManager_c::HasInteriorHadStealDataSetup(Interior_c* pInterior)
 {
     for (int32 i = 0; i < m_numStealInfosIds; i++)
@@ -161,27 +141,6 @@ void InteriorManager_c::SetStealableObjectStolen(CEntity* pEntity, bool8 isStole
             return;
         }
     }
-}
-
-Interior_c* InteriorManager_c::GetVectorsInterior(CVector* pVector)
-{
-    InteriorGroup_c* pInteriorGroup = (InteriorGroup_c*)m_interiorGroupList.GetHead();
-
-    while (pInteriorGroup)
-    {
-        for (int32 i = 0; i < 8; i++)
-        {
-            if (pInteriorGroup->m_pInteriors[i])
-            {
-                if (pInteriorGroup->m_pInteriors[i]->IsPtInside((RwV3d*)pVector, 0.0f, 0.0f, 0.0f))
-                    return pInteriorGroup->m_pInteriors[i];
-            }
-        }
-
-        pInteriorGroup = (InteriorGroup_c*)m_interiorGroupList.GetNext(pInteriorGroup);
-    }
-
-    return NULL;
 }
 
 void InteriorManager_c::AddSameGroupEffectInfos(InteriorEffectInfo_t* pInteriorEffectInfo, int32 maxSize)

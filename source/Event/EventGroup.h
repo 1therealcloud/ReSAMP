@@ -46,10 +46,6 @@ public:
     int CountTasks(SArray<CTask*>&) const;
     int CountEvents() const;
     bool HasScriptCommandOfTaskType(const int iTaskType) const;
-    CEvent* GetEvent(int i)
-    {
-        return m_events[i];
-    }
 };
 
 class CEventGlobalGroup : public CEventGroup

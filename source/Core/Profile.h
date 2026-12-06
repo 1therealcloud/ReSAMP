@@ -30,6 +30,4 @@ public:
     static void EndProfile(eProfile);
     static void ResetProfile(eProfile);
     static void ResumeProfile(eProfile);
-    static void SuspendProfile(eProfile ProfileType);
-    static void ShowResults();
 };

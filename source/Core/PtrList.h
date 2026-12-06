@@ -78,7 +78,6 @@ public:
     {
         return m_pHead;
     }
-    Int32 CountElements();
     bool IsMemberOfList(void* pMember);
 };
 

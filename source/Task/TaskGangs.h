@@ -617,7 +617,6 @@ public:
     virtual CTask* CreateFirstSubTask(CPed* pPed);
     virtual CTask* ControlSubTask(CPed* pPed);
     static bool IsTaskValid(CPed* pProzzyPed, CPed* pPunterPed);
-    static void GetRidOfPlayerProstitute();
     bool IsInSexCamMode()
     {
         return m_bSexCamModeEnabled;

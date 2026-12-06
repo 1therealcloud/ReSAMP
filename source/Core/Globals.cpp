@@ -10,17 +10,5 @@
 // flags, gbDebugStuffInRelease, gfTommyFatness or the two gGameCracked bytes.
 class CPhysical;
 
-Int32 gPerfCounter1 = 0;
-Int32 gPerfCounter2 = 0;
-Int32 gPerfCounter3 = 0;
-Int32 gPerfCounter4 = 0;
-Int32 gPrintStuff = 0;
-CPhysical* gpTraceObject = NULL;
 float gfLaRiotsLightMult = 1.0f;
 bool gbBigWhiteDebugLightSwitchedOn = false;
-bool gbShowCarRoadGroups = false;
-bool gbShowPedRoadGroups = false;
-bool gbDebugStuffInRelease = false;
-float gfTommyFatness = 1.0f;
-UInt8 gGameCracked1 = 0;
-UInt8 gGameCracked2 = 0;

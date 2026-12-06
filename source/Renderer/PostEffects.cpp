@@ -163,8 +163,6 @@ fxSpeedSettings FX_SPEED_VARS[7] = {
     {0.6f, 1, 4, 0}, {0.7f, 2, 4, 0}, {0.8f, 3, 4, 0}, {0.9f, 3, 4, 0}, {0.93f, 4, 4, 1}, {0.96f, 4, 4, 2}, {1.0f, 5, 4, 3},
 };
 
-bool TEST_SPEEDFX_OLD_VALUES = true;
-
 Int32 CPostEffects::m_DarknessFilterAlpha = 170;
 
 static Int32 hpX[NUM_HEAT_HAZE_PARTICLES];
@@ -175,8 +173,6 @@ static float fDayNightBalanceParamOld;
 
 // with an initialiser, after pRasterFrontBuffer
 static float gfFogAngle = 0.0f;
-// an unread dword between the two; only an external definition keeps it in the object
-int32 postEffectsUnreferencedWord = 0;
 static float gfFogRadius = 0.0f;
 
 // maths.h's DEGTORAD
@@ -464,13 +460,6 @@ void CPostEffects::DrawQuadSetUVs(RwReal u1, RwReal v1, RwReal u2, RwReal v2, Rw
     RwIm2DVertexSetV(&ms_imf.quad[3], v3, ms_imf.recipCameraZ);
 }
 
-void CPostEffects::DrawQuadSetPixelUVs(RwReal u1, RwReal v1, RwReal u2, RwReal v2, RwReal u3, RwReal v3, RwReal u4, RwReal v4)
-{
-    RwReal oosx = 1.0f / ms_imf.sizeDrawBufferX;
-    RwReal oosy = 1.0f / ms_imf.sizeDrawBufferY;
-    DrawQuadSetUVs(u1 * oosx, v1 * oosy, u2 * oosx, v2 * oosy, u3 * oosx, v3 * oosy, u4 * oosx, v4 * oosy);
-}
-
 void CPostEffects::DrawQuadSetDefaultUVs()
 {
     DrawQuadSetUVs(0.0f, 0.0f, 1.0f, 0.0f, 1.0f, 1.0f, 0.0f, 1.0f);
@@ -494,53 +483,6 @@ void CPostEffects::ScriptResetForEffects()
     m_bDarknessFilter = false;
     m_bCCTV = false;
     CWaterLevel::ScriptWaterFogToggle(true);
-}
-
-void CPostEffects::ScriptNightVisionSwitch(bool n)
-{
-    if (n != false)
-    {
-        m_bNightVision = true;
-        m_bInfraredVision = false;
-    }
-    else
-        m_bNightVision = false;
-}
-
-void CPostEffects::ScriptInfraredVisionSwitch(bool n)
-{
-    if (n != false)
-    {
-        m_bInfraredVision = true;
-        m_bNightVision = false;
-    }
-    else
-        m_bInfraredVision = false;
-}
-
-void CPostEffects::ScriptHeatHazeFXSwitch(bool n)
-{
-    m_bHeatHazeFX = n;
-}
-
-void CPostEffects::ScriptDarknessFilterSwitch(bool n, Int32 alpha)
-{
-    m_bDarknessFilter = n;
-    if (alpha == -1)
-        m_DarknessFilterAlpha = m_DarknessFilterAlphaDefault;
-    else
-    {
-        if (alpha < 0)
-            alpha = 0;
-        else if (alpha > 255)
-            alpha = 255;
-        m_DarknessFilterAlpha = alpha;
-    }
-}
-
-void CPostEffects::ScriptCCTVSwitch(bool n)
-{
-    m_bCCTV = n;
 }
 
 void CPostEffects::Render()
@@ -867,12 +809,6 @@ void CPostEffects::InfraredVision(RwRGBA colour, RwRGBA colourMain)
     ImmediateModeRenderStatesReStore();
 
     SetFilterMainColour(pDrawBuffer, colourMain);
-}
-
-void CPostEffects::InfraredVisionSetLightsForHeatObjects()
-{
-    if (m_bInfraredVision && !m_bInCutscene)
-        SetLightsForInfraredVisionHeatObjects();
 }
 
 void CPostEffects::InfraredVisionStoreAndSetLightsForHeatObjects(CPed* pPed)
@@ -1503,116 +1439,6 @@ void CPostEffects::Fog()
     ImmediateModeRenderStatesReStore();
 }
 
-void CPostEffects::SpeedFX(float speed)
-{
-    bool bDrawFXAsStrips = true;
-    bool bLeftView = false;
-    bool bRightView = false;
-    if (TheCamera.Cams[TheCamera.ActiveCam].DirectionWasLooking == LOOKING_LEFT)
-        bLeftView = true;
-    if (TheCamera.Cams[TheCamera.ActiveCam].DirectionWasLooking == LOOKING_RIGHT)
-        bRightView = true;
-    // the counts stay 0, which returns below
-    Int32 fxLoop = 0, shift = 0, speedFXShake = 0;
-
-    for (int i = 6; i >= 0; i--)
-    {
-        if (speed >= FX_SPEED_VARS[i].fSpeedThreshHold)
-        {
-            fxLoop = FX_SPEED_VARS[i].nLoops;
-            shift = FX_SPEED_VARS[i].nShift;
-            speedFXShake = FX_SPEED_VARS[i].nShake;
-            break;
-        }
-    }
-
-    if (bLeftView || bRightView)
-    {
-        shift = shift / 2;
-        speedFXShake = 0;
-    }
-
-    if (fxLoop <= 0)
-        return;
-
-    ImmediateModeRenderStatesStore();
-    ImmediateModeRenderStatesSet();
-
-    float fU1Rand = 0.0f;
-    float fV1Rand = 0.0f;
-    float fU2Rand = 0.0f;
-    float fV2Rand = 0.0f;
-    if (speedFXShake > 0)
-    {
-        float fShakeTweak = 250.0f;
-        float fShakeRange = speedFXShake / fShakeTweak;
-        float fShakeRangeU = fShakeRange * ms_imf.fFrontBufferU2;
-        float fShakeRangeV = fShakeRange * ms_imf.fFrontBufferV2;
-        fU1Rand = CGeneral::GetRandomNumberInRange(0.0f, fShakeRangeU);
-        fV1Rand = CGeneral::GetRandomNumberInRange(0.0f, fShakeRangeV);
-        fU2Rand = fU1Rand;
-        fV2Rand = fV1Rand;
-    }
-
-    float fShiftTweak = 400.0f;
-    float fShiftU = shift * ms_imf.fFrontBufferU2 / fShiftTweak;
-    float fShiftV = shift * ms_imf.fFrontBufferV2 / fShiftTweak;
-    float fv1uShift = fShiftU;
-    float fv1vShift = fShiftV;
-    float fv2uShift = -fShiftU;
-    float fv2vShift = fShiftV;
-    float fv3uShift = -fShiftU;
-    float fv3vShift = -fShiftV;
-    float fv4uShift = fShiftU;
-    float fv4vShift = -fShiftV;
-
-    for (Int32 i = 0; i < fxLoop; i++)
-    {
-        if (bLeftView)
-        {
-            fU1Rand = 0.0f;
-            fU2Rand = 0.0f;
-            fV1Rand = 0.0f;
-            fV2Rand = 0.0f;
-            fv1vShift = 0.0f;
-            fv2uShift = 0.0f;
-            fv2vShift = 0.0f;
-            fv3uShift = 0.0f;
-            fv3vShift = 0.0f;
-            fv4vShift = 0.0f;
-        }
-        if (bRightView)
-        {
-            fU1Rand = 0.0f;
-            fU2Rand = 0.0f;
-            fV1Rand = 0.0f;
-            fV2Rand = 0.0f;
-            fv1uShift = 0.0f;
-            fv1vShift = 0.0f;
-            fv2vShift = 0.0f;
-            fv3vShift = 0.0f;
-            fv4uShift = 0.0f;
-            fv4vShift = 0.0f;
-        }
-
-        DrawQuadSetUVs(ms_imf.fFrontBufferU1 + fv1uShift + fU1Rand, ms_imf.fFrontBufferV1 + fv1vShift + fV1Rand, ms_imf.fFrontBufferU2 + fv2uShift - fU2Rand,
-                       ms_imf.fFrontBufferV1 + fv2vShift + fV1Rand, ms_imf.fFrontBufferU2 + fv3uShift - fU2Rand, ms_imf.fFrontBufferV2 + fv3vShift - fV2Rand,
-                       ms_imf.fFrontBufferU1 + fv4uShift + fU1Rand, ms_imf.fFrontBufferV2 + fv4vShift - fU2Rand);
-        DrawQuad(0.0f, 0.0f, RsGlobal.screenWidth, RsGlobal.screenHeight, 255, 255, 255, m_SpeedFXAlpha, pRasterFrontBuffer);
-        fv1uShift += fShiftU;
-        fv1vShift += fShiftV;
-        fv2uShift -= fShiftU;
-        fv2vShift += fShiftV;
-        fv3uShift -= fShiftU;
-        fv3vShift -= fShiftV;
-        fv4uShift += fShiftU;
-        fv4vShift -= fShiftV;
-    }
-
-    DrawQuadSetDefaultUVs();
-    ImmediateModeRenderStatesReStore();
-}
-
 void CPostEffects::FilterFX_StoreAndSetDayNightBalance()
 {
     if (!m_bInCutscene)
@@ -1812,5 +1638,3 @@ void CPostEffects::UnderWaterRipple(RwRGBA col, float xoffset, float yoffset, in
 
     ImmediateModeRenderStatesReStore();
 }
-
-void CPostEffects::UnderWaterRippleFadeToFX() {}

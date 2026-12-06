@@ -39,14 +39,6 @@
 #include "hud.h"
 #include "hud_colour.h"
 #include "menusystem.h"
-// Was FAKEMATCH #2915; accepted as class ST under the naming rule and ruling 1, maintainer 2026-11-20 on #3296. It sits
-// in Frontend.cpp's run of header inline copies (fm7), after Pad.h's GetRightMouseButtonJustDown, so it's most likely a
-// header inline this file used. EmptyFrontendFunction2 is written as a free function with an invented name: nothing in
-// the exe refers to it, so its class, name and parameters are unknown, and only its address puts it here. (Its
-// neighbour at 572d90 was CMousePointerStateHelper::Init's copy, Pad.h.) It's defined here, ahead of
-// maintainer's ruling 2026-11-28 12:43Z, #3750; #3751 wp5)
-void EmptyFrontendFunction2() // real name unknown: an empty function nothing calls (was sub_572E90)
-{}
 // Renderer.h isn't in the unit's precompiled header (precompiled_vtimer.h): its line is where the original's run has
 // CRenderer::SetLodDistanceScale's copy (572ea0), after EmptyFrontendFunction2 and ahead of GetSlot
 #include "../Core/Main.h"

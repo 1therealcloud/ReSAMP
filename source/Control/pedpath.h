@@ -56,13 +56,10 @@ public:
         PPFLG_CANJUMPCARS,
         PPFLG_FREETHENJUMP,
     };
-
-    static UInt8 CalcPedRoute(UInt8 Flag, CVector StartCoors, CVector TargetCoors, CVector* pCoorsList, Int16* pNumNodesGiven, Int16 NumNodesRequested);
     static void PossiblyAddThisNode(CPedPathNode* pNode, Int16 Distance, CPedPathNode* pDistList);
     static void RemoveNodeFromList(CPedPathNode* pNode);
     static void AddNodeToList(CPedPathNode* pNode, Int16 Dist, CPedPathNode* pDistList);
     static void AddBlockade(CEntity* pEntity, CPedPathNode (*aNodes)[PEDPATH_GRID_SIZE], CVector* pTopLeftPoint);
     static void AddBlockadeSectorList(CPtrList& list, CPedPathNode (*aNodes)[PEDPATH_GRID_SIZE], CVector* pTopLeftPoint);
     static void AddBuildingBlockade(CEntity* pEntity, CPedPathNode (*aNodes)[PEDPATH_GRID_SIZE], CVector* pTopLeftPoint);
-    static void AddBuildingBlockadeSectorList(CPtrList& list, CPedPathNode (*aNodes)[PEDPATH_GRID_SIZE], CVector* pTopLeftPoint);
 };

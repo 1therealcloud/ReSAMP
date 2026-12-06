@@ -27,13 +27,11 @@ public:
     void CreateAssociations(const char* pAnimBlockName, const char* pAnimNames, const char* pModelNames, int32 iElementSize);
     void CreateAssociations(const char* pAnimBlockName, RpClump* pClump);
     void CreateAssociations(const char* pAnimBlockName, RpClump* pClump, const char** ppRequiredAnims, int32 num);
-    void InitEmptyAssociations(RpClump* pClump);
     void DestroyAssociations();
     CAnimBlendStaticAssociation* GetAnimation(const char* pName);
     CAnimBlendAssociation* CopyAnimation(const char* pName);
     CAnimBlendStaticAssociation* GetAnimation(uint32 id);
     CAnimBlendAssociation* CopyAnimation(uint32 id);
-    uint32 GetAnimationId(const char* pName);
     // The inline bodies aren't in the DWARF; from their uses (CAnimManager)
     void SetGroupId(int32 grpId)
     {

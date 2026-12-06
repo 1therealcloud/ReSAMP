@@ -33,27 +33,11 @@ CStack<int32, 16> CMemoryMgr::m_idStack;
 int32 CMemoryMgr::m_id;
 int32* CMemoryMgr::m_pMemUsedArray;
 int32* CMemoryMgr::m_pBlockArray;
-// real name unknown: nothing in the original refers to c87b10-c87b13, ahead of m_pBlockArray, so it's defined last (was
-// the end of MemoryHeap.cpp's row); the section is 8-aligned for gMainHeap (c87b40)
-int32 memoryMgrUnreferencedWord;
 
 // CreateSemaphoreA, for fuckoff below: nothing else in this file uses the Windows API. winbase.h's MoveMemory macro
 // (RtlMoveMemory) would rename CMemoryMgr::MoveMemory below, so it goes.
 #include <windows.h>
 #undef MoveMemory
-
-// PC-only functions with no name or use in any source (was FAKEMATCH #2926; closed as unimprovable, maintainer 2026-11-19)
-// fuckoff, nullsub_470 and nullsub_471 are written as free functions with their placeholder names:
-// nothing in the exe refers to any of them, so their class, names and parameters are unknown, and only their addresses
-// put them here, ahead of the file's other functions (72f380-72f3a0), which is where cl emits them from.
-HANDLE fuckoff()
-{
-    return CreateSemaphoreA(NULL, 1, 1, NULL);
-}
-
-void nullsub_470() {}
-
-void nullsub_471() {}
 
 void CMemoryMgr::Init() {}
 
@@ -78,51 +62,6 @@ void* CMemoryMgr::InternalMalloc(size_t size)
     return gMainHeap.Malloc(size);
 }
 
-void* CMemoryMgr::InternalRealloc(void* pMem, size_t size)
-{
-    void* pNewMem;
-
-    if (InHeap(pMem, gScratchPadHeap))
-    {
-        pNewMem = gScratchPadHeap.Realloc(pMem, size);
-    }
-    else if (InHeap(pMem, gSmallHeap))
-    {
-        if (size <= SMALL_HEAP_MAX_ALLOC)
-        {
-            pNewMem = gSmallHeap.Realloc(pMem, size);
-        }
-        else
-        {
-            pNewMem = InternalMalloc(size);
-
-            if (pNewMem)
-            {
-                memcpy(pNewMem, pMem, CMaths::Min(size, CMemoryHeap::GetMemorySize(pMem)));
-                Free(pMem);
-            }
-        }
-    }
-    else
-    {
-        if (size > SMALL_HEAP_MAX_ALLOC)
-        {
-            pNewMem = gMainHeap.Realloc(pMem, size);
-        }
-        else
-        {
-            pNewMem = InternalMalloc(size);
-
-            if (pNewMem)
-            {
-                memcpy(pNewMem, pMem, CMaths::Min(size, CMemoryHeap::GetMemorySize(pMem)));
-                Free(pMem);
-            }
-        }
-    }
-
-    return pNewMem;
-}
 void* CMemoryMgr::Malloc(size_t size, uint32)
 {
     return malloc(size);
@@ -155,15 +94,6 @@ void* CMemoryMgr::MallocFromScratchPad(size_t size)
     RegisterMalloc(pMem);
 
     return pMem;
-}
-void* CMemoryMgr::MallocAlignFromScratchPad(size_t size, size_t align)
-{
-    void* memAddr = MallocFromScratchPad(size + align);
-
-    void* pAlignedMem = (void*)(((uintptr_t)memAddr + align) & ~(align - 1));
-    *((void**)pAlignedMem - 1) = memAddr;
-
-    return pAlignedMem;
 }
 
 void CMemoryMgr::LockScratchPad() {}
@@ -211,27 +141,6 @@ uint32 CMemoryMgr::GetLargestFreeBlock()
 uint32 CMemoryMgr::GetSizeOfHoles()
 {
     return gMainHeap.GetSizeOfHoles() + gSmallHeap.GetSizeOfHoles();
-}
-
-void CMemoryMgr::PrintFrequencies() {}
-
-void CMemoryMgr::InitMemoryTracking(int32 numIds)
-{
-    m_memUsed = 0;
-
-    PushMemId(1);
-    PushMemId(-1);
-
-    m_pMemUsedArray = (int32*)Malloc(numIds * sizeof(int32), 0);
-    m_pBlockArray = (int32*)Malloc(numIds * sizeof(int32), 0);
-
-    PopMemId();
-
-    for (int32 i = 0; i < numIds; i++)
-    {
-        m_pMemUsedArray[i] = 0;
-        m_pBlockArray[i] = 0;
-    }
 }
 
 void CMemoryMgr::RegisterMalloc(void* pMem)
@@ -289,19 +198,4 @@ void CMemoryMgr::PopMemId()
     m_id = m_idStack.pop();
     gMainHeap.SetMemId(m_id);
     gSmallHeap.SetMemId(m_id);
-}
-
-void* mallocAlignPC(int32 size, int32 align)
-{
-    void* memAddr = CMemoryMgr::Malloc(size + align, 0);
-
-    void* pAlignedMem = (void*)(((uintptr_t)memAddr + align) & ~(align - 1));
-    *((void**)pAlignedMem - 1) = memAddr;
-
-    return pAlignedMem;
-}
-
-void freeAlignPC(void* pMem)
-{
-    CMemoryMgr::Free(*((void**)pMem - 1));
 }

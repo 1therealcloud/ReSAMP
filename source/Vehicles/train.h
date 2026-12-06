@@ -166,31 +166,18 @@ public:
     virtual float GetDooorAngleOpenRatio(const eDoors DoorId) const;
     virtual float GetDooorAngleOpenRatio(uint32 iDoorIndex) const;
     virtual bool IsRoomForPedToLeaveCar(uint32 nDoor, CVector* pvecCarJackOffset);
-    bool IsInTunnel();
     static void ReadAndInterpretTrackFile(char* pFileName, CTrainNode** ppTrackNodes, Int32* pNumTrackNodes, float* pTotalLengthOfTrack, Int32 TrackType);
     static void InitTrains();
     static void Shutdown();
     static void UpdateTrains();
     static void CreateMissionTrain(CVector StartCoors, bool bDirection, UInt32 TrainConfig, CTrain** ppEngine, CTrain** ppLastCarriage, Int32 Node, Int32 TrackType,
                                    bool bIsMissionTrain);
-    static void RemoveMissionTrains();
-    static void ReleaseMissionTrains();
-    static void ReleaseOneMissionTrain(CTrain* pEngine);
     static void RemoveOneMissionTrain(CTrain* pEngine);
-    static void RemoveAllTrains();
-    static void SetTrainSpeed(CTrain* pTrain, float NewSpeed);
-    static void SetTrainCruiseSpeed(CTrain* pTrain, float NewSpeed);
-    static CTrain* FindCaboose(CTrain* pEngine);
     static CTrain* FindEngine(CTrain* pEngine);
-    static CTrain* FindCarriage(CTrain* pEngine, UInt8 CarriageNumber);
-    static void FindCoorsFromPositionOnTrack(float Position, Int32 Track, CVector* pCoors);
     static Int32 FindClosestTrackNode(CVector Coors, Int32* pTrackType);
     static CTrain* FindNearestTrain(CVector Coors, bool bOnlyEngine);
     static void SetNewTrainPosition(CTrain* pEngine, CVector NewCoors);
-    static bool IsNextStationAllowed(CTrain* pTrain);
-    static void SkipToNextAllowedStation(CTrain* pTrain);
     static void FindNextStationPositionInDirection(bool bDir, float PosOnTrack, float* pResultPosOnTrack, Int32* pStation);
-    void OpenTrainDoor(float timeRatio);
     // not declared: libGTASA's GetNearestDoor (its train.h:171), which PC has nothing of (#2746, mvt)
     bool FindMaximumSpeedToStopAtStations(float* pMaxSpeed);
     Int32 FindNumCarriagesPulled();

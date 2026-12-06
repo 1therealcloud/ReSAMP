@@ -208,18 +208,13 @@ public:
     void EvaluateCarPosition(CEntity* pEntity, CPed* pPed, float Distance, float* pCloseness, CVehicle** ppClosestVehicle);
     CVector GetSpeed();
     CVector GetPos();
-    Bool8 IsRestartingAfterDeath();
-    Bool8 IsRestartingAfterMissionFailed();
     bool Save();
     bool Load();
     void KillPlayer();
     void WorkOutEnergyFromHunger();
-    void CancelPlayerEnteringCars(CVehicle* pSpecificCar);
     void MakePlayerSafe(bool bSafeState, float ExtinguishRange);
-    void BlowUpRCBuggy(bool bCauseExplosion);
     // libGTASA's DWARF declares this (player.h:355); no libGTASA unit defines it: a payment (#3499)
     void AwardMoneyForExplosion(CVehicle*);
-    void SetPlayerSkin(const char* pSkinName);
     void LoadPlayerSkin();
     void DeletePlayerSkin();
     // libGTASA's DWARF declares these (player.h:360-361); no libGTASA unit defines them: a payment (#3499)

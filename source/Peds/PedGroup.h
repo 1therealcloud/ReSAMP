@@ -51,17 +51,11 @@ public:
     void RemoveMember(CPed* pMember);
     bool IsFollower(const CPed* pFollower) const;
     int CountMembersExcludingLeader() const;
-    void SetMaxSeparation(float fNewSeparationRange)
-    {
-        m_fMaxSeparation = fNewSeparationRange;
-    }
     void SetLeader(CPed* pLeader);
-    void AddFollower(CPed* pFollower);
     CPed* GetLeader() const;
     CPed* GetMember(const int i) const;
     int CountMembers() const;
     void RemoveAllFollowers(bool bLeaveMissionPeds);
-    void RemoveNFollowers(Int32 N);
     bool IsMember(const CPed* pMember) const;
     bool IsLeader(const CPed* pLeader) const;
     void Process();
@@ -243,19 +237,13 @@ public:
     {
         return m_iDecisionMaker;
     }
-    void SetGroupSequenceTaskID(const int iSequenceID)
-    {
-        m_iSequenceTaskID = iSequenceID;
-    }
     int GetGroupSequenceTaskID() const
     {
         return m_iSequenceTaskID;
     }
     void SetDefaultTaskAllocatorType(const int iType);
     void SetDefaultTaskAllocator(const CPedGroupDefaultTaskAllocator* p);
-    void SetPrimaryTaskAllocator(CTaskAllocator* p);
     CTaskAllocator* GetPrimaryTaskAllocator();
-    void SetEventResponseTaskAllocator(CTaskAllocator* p);
     CTaskAllocator* GetEventResponseTaskAllocator();
     void ComputeDefaultTasks(CPed* pPed);
     void ComputeScriptCommandTasks();
@@ -308,7 +296,6 @@ protected:
     static CTaskAllocator* ComputeGreetResponse(CPedGroup* pPedGroup, CPed* pFriendPed, CPed* pOriginatorPed);
     static CTaskAllocator* ComputeHandSignalResponse(CPedGroup* pPedGroup, CPed* pThreatPed, CPed* pOriginatorPed);
     static CTaskAllocator* ComputeDrivebyResponse(CPedGroup* pPedGroup, CPed* pThreatPed, CPed* pOriginatorPed);
-    static CTaskAllocator* ComputeWalkAlongsideResponse(CPedGroup* pPedGroup, CPed* pFriendPed, CPed* pOriginatorPed);
     // public, as this file's first pull request accepted it (Android has it protected)
 public:
     static bool IsKillTaskAppropriate(CPedGroup* pPedGroup, CPed* pOtherPed);
@@ -347,7 +334,6 @@ public:
     void Process();
     void RemoveAllFollowers();
     void PlayerGaveCommand_Attack(CPed* pOriginatorPed, CPed* pAttackedPed);
-    void PlayerGaveCommand_Gather(CPed* pOriginatorPed);
     CPed* GetClosestGroupPed(CPed* pPed, float* retDistSqr);
     void Flush();
     bool IsAnyoneUsingCar(const CVehicle& vehicle) const;
@@ -380,7 +366,6 @@ public:
     static void Init();
     static int32 AddGroup();
     static void RemoveGroup(const int iGroupID);
-    static void RemoveAllFollowersFromGroup(const int iGroupID);
     static void CleanUpForShutDown();
     static bool IsGroupLeader(CPed* pPed);
     static int32 GetGroupId(CPedGroup* pPedGroup);

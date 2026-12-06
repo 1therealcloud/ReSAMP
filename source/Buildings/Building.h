@@ -13,7 +13,6 @@ public:
     CBuilding();
     static void* operator new(size_t nSize);
     static void operator delete(void* pVoid);
-    void ReplaceWithNewModel(int32 index);
 };
 
 class CAnimatedBuilding : public CBuilding

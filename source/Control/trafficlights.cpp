@@ -43,15 +43,6 @@ UInt8 aTrafficLightColoursR[3] = {0, 255, 255};
 UInt8 aTrafficLightColoursG[3] = {255, 128, 0};
 UInt8 aTrafficLightColoursB[3] = {0, 0, 0};
 
-bool DoesLineSegmentIntersect(float A1X, float A1Y, float A2X, float A2Y, float B1X, float B1Y, float B2X, float B2Y)
-{
-    if (((A2X - A1X) * (B1Y - A1Y) - (A2Y - A1Y) * (B1X - A1X)) * ((A2X - A1X) * (B2Y - A1Y) - (A2Y - A1Y) * (B2X - A1X)) > 0.0f)
-        return false;
-    if (((B2X - B1X) * (A1Y - B1Y) - (B2Y - B1Y) * (A1X - B1X)) * ((B2X - B1X) * (A2Y - B1Y) - (B2Y - B1Y) * (A2X - B1X)) > 0.0f)
-        return false;
-    return true;
-}
-
 UInt8 CTrafficLights::ShouldCarStopForLight(CVehicle* pCar, bool bDontCheckLights)
 {
     float Offset;

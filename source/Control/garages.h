@@ -195,8 +195,6 @@ public:
     bool IsAnyOtherCarTouchingGarage(CVehicle* pException);
     void ThrowCarsNearDoorOutOfGarage(CVehicle* pException);
     static void BuildRotatedDoorMatrix(CEntity* pDoor, float RotationAmount);
-    void OpenThisGarage();
-    void CloseThisGarage();
     float CalcDistToGarageRectangleSquared(float X, float Y);
     void FindDoorsEntities();
     void FindDoorsEntitiesSectorList(CPtrList&, bool);
@@ -274,10 +272,7 @@ public:
     static void ChangeGarageType(Int16 NumGarage, UInt8 NewType, UInt32 ModelIndexToBeCollected);
     static void PrintMessages();
     static void TriggerMessage(char* pMessageID, Int16 NumberInString, UInt16 Duration, Int16 NumberInString2);
-    static void DeActivateGarage(Int16 NumGarage);
-    static void ActivateGarage(Int16 NumGarage);
     static bool IsGarageOpen(Int16 NumGarage);
-    static bool IsGarageClosed(Int16 NumGarage);
     static bool IsPointInAGarageCameraZone(CVector Coors);
     static bool CameraShouldBeOutside();
     static float FindDoorHeightForMI(UInt32 MI);
@@ -285,5 +280,4 @@ public:
     static bool IsModelIndexADoor(Int32 MI);
     static bool IsPointWithinAnyGarage(CVector& Point);
     static Int32 FindGarageForObject(CObject* pObject);
-    static void AllRespraysCloseOrOpen(bool bOpen);
 };

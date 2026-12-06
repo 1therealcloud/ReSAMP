@@ -365,7 +365,6 @@
     <ClCompile Include="Renderer\glass.cpp" />
     <ClCompile Include="Renderer\gridref.cpp" />
     <ClCompile Include="Renderer\lightning.cpp" />
-    <ClCompile Include="Renderer\Lines.cpp" />
     <ClCompile Include="Renderer\mblur.cpp" />
     <ClCompile Include="Renderer\occlusion.cpp" />
     <ClCompile Include="Renderer\PlayerSkin.cpp" />
@@ -767,7 +766,6 @@
     <ClInclude Include="Renderer\glass.h" />
     <ClInclude Include="Renderer\gridref.h" />
     <ClInclude Include="Renderer\HierarchyIds.h" />
-    <ClInclude Include="Renderer\Lines.h" />
     <ClInclude Include="Renderer\mblur.h" />
     <ClInclude Include="Renderer\occlusion.h" />
     <ClInclude Include="Renderer\PlayerSkin.h" />

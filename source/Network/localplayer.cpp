@@ -2096,13 +2096,6 @@ bool CLocalPlayer::Process()
     return true;
 }
 
-void CLocalPlayer::OnEnterVehicle(CVehicle* pVehicle, bool bPassenger)
-{
-    WORD wID = pNetGame->GetVehiclePool()->FindIDFromGtaPtr(pVehicle);
-    if (wID != INVALID_VEHICLE_ID)
-        SendEnterVehicleNotification(wID, bPassenger);
-}
-
 bool CLocalPlayer::OnExitVehicle(CVehicle* pVehicle)
 {
     WORD wID = pNetGame->GetVehiclePool()->FindIDFromGtaPtr(pVehicle);

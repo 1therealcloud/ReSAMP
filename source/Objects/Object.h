@@ -208,19 +208,10 @@ public:
     bool8 TryToExplode();
     void Explode();
     void ObjectDamage(float fImpulse, CVector* colPos, CVector* colNormal, CEntity* pEntityResponsible, eWeaponType WeaponUsed);
-    bool8 IsObjectDamaged()
-    {
-        if (m_nFlags.bRenderDamaged || !m_nFlags.bIsVisible)
-            return TRUE;
-        return FALSE;
-    }
-    void SetObjectTargettable(Bool8 bTargettable);
     Bool8 CanBeTargetted();
     void RefModelInfo(int32 nModelIdx);
     static void TryToFreeUpTempObjects(int32 num);
-    static void DeleteAllTempObjects();
     static void DeleteAllTempObjectsInArea(CVector Centre, float Radius);
-    static void DeleteAllMissionObjects();
     void SetRemapTexture(RwTexture* pTexture, int32 txdIndex);
     void AddToControlCodeList();
     void RemoveFromControlCodeList();
@@ -228,11 +219,6 @@ public:
     {
         m_fScale = scale;
     }
-    float GetRopeHeight();
-    void SetRopeHeight(float Val);
-    CPhysical* GetObjectCarriedWithRope();
-    void ReleaseObjectCarriedWithRope();
-    void GrabObjectToCarryWithRope(CPhysical* pTarget);
     bool CanBeUsedToTakeCoverBehind();
     void ResetDoorAngle();
     void LockDoor();

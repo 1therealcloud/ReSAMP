@@ -83,11 +83,6 @@ void CCarFXRenderer::SetFxEnvMapLightMult(float m)
     CCustomCarEnvMapPipeline::SetEnvMapLightingMult(m);
 }
 
-float CCarFXRenderer::GetFxEnvMapLightMult()
-{
-    return CCustomCarEnvMapPipeline::GetEnvMapLightingMult();
-}
-
 RwBool CCarFXRenderer::InitialiseDirtTexture()
 {
     int32 vehicleTxdId = CTxdStore::FindTxdSlot("vehicle");
@@ -156,14 +151,6 @@ RpMaterial* CCarFXRenderer::MaterialRemapDirtCB(RpMaterial* pMaterial, void* pDa
     }
 
     return pMaterial;
-}
-
-RpAtomic* CCarFXRenderer::AtomicRemapDirtCB(RpAtomic* pAtomic, void* pData)
-{
-    RpGeometry* pGeom = RpAtomicGetGeometry(pAtomic);
-    RpGeometryForAllMaterials(pGeom, MaterialRemapDirtCB, pData);
-
-    return pAtomic;
 }
 
 void CCarFXRenderer::RemapDirt(CVehicleModelInfo* pModelInfo, UInt32 dirtLevel)

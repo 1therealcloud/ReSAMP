@@ -39,17 +39,8 @@ public:
 
     void ResetDialogControls(CDXUTDialog* dialog);
     void ResetFonts();
-    int GetFilesCount()
-    {
-        return (int)m_records.size();
-    }
-    DownloadRecord* GetRecord(DWORD index)
-    {
-        return index < m_records.size() ? &m_records[index] : nullptr;
-    }
     int FindRecord(DWORD id);
     void ClearRecords();
-    void UpdateRecord(BYTE type, DWORD id, BYTE status, DWORD downloaded, DWORD total, int error, const char* detail);
     void Show(DWORD mode);
     void Hide();
     void GetRect(RECT* out);

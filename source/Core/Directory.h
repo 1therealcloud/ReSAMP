@@ -26,7 +26,6 @@ public:
     void Init(int32 size, void* pBuffer);
     void AddItem(const CDirectory::DirectoryInfo& dirInfo);
     void ReadDirFile(const char* pFilename);
-    bool WriteDirFile(const char* pFilename);
     bool FindItem(const char* pFilename, uint32& posn, uint32& size);
     bool FindItem(uint32 key, uint32& posn, uint32& size);
     CDirectory::DirectoryInfo* FindItem(const char* pFilename);

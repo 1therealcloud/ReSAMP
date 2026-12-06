@@ -26,7 +26,6 @@ class CPlayerRelationshipRecorder
 public:
     ~CPlayerRelationshipRecorder();
     void RecordRelationshipWithPlayer(const CPed* pPed);
-    uint8 GetRelationshipWithPlayer(const CPed* pPed) const;
     void ClearRelationshipWithPlayer(const CPed* pPed);
     void Flush();
 

@@ -49,30 +49,6 @@ void CPedScriptedTaskRecordData::Set(CPed* pPed, const int iCommandType, const C
     m_iStage = ACTIVE_TASK_STAGE;
 }
 
-void CPedScriptedTaskRecordData::SetAsAttractorScriptTask(CPed* pPed, const int iCommandType, const CTask* pTask)
-{
-    Flush();
-
-    m_pPed = pPed;
-    REGISTER_REFERENCE(m_pPed, (CEntity**)&m_pPed);
-    m_iCommandType = iCommandType;
-    m_pEvent = NULL;
-    m_pTask = pTask;
-    m_iStage = ATTRACTOR_SCRIPT_TASK_STAGE;
-}
-
-void CPedScriptedTaskRecordData::SetAsGroupTask(CPed* pPed, const int iCommandType, const CTask* pTask)
-{
-    Flush();
-
-    m_pPed = pPed;
-    REGISTER_REFERENCE(m_pPed, (CEntity**)&m_pPed);
-    m_iCommandType = iCommandType;
-    m_pEvent = NULL;
-    m_pTask = pTask;
-    m_iStage = GROUP_TASK_STAGE;
-}
-
 void CPedScriptedTaskRecordData::AssociateWithEvent(CEventScriptCommand* p)
 {
     m_pEvent = p;
@@ -111,23 +87,6 @@ CPedScriptedTaskRecordData* CPedScriptedTaskRecord::GetRecordAssociatedWithEvent
     for (i = 0; i < MAX_NUM_SCRIPTED_TASKS; i++)
     {
         if (ms_scriptedTasks[i].m_pEvent == p)
-        {
-            pRecord = &ms_scriptedTasks[i];
-            break;
-        }
-    }
-
-    return pRecord;
-}
-
-CPedScriptedTaskRecordData* CPedScriptedTaskRecord::GetRecordAssociatedWithTask(CTask* p)
-{
-    CPedScriptedTaskRecordData* pRecord = NULL;
-
-    int i;
-    for (i = 0; i < MAX_NUM_SCRIPTED_TASKS; i++)
-    {
-        if (ms_scriptedTasks[i].m_pTask == p)
         {
             pRecord = &ms_scriptedTasks[i];
             break;

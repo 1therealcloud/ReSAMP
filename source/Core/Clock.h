@@ -26,7 +26,6 @@ public:
     static void Initialise(uint32 nMillisecondsPerGameMinute);
     static void SetGameClock(uint8 nHours, uint8 nMinutes, uint8 nDay);
     static void NormaliseGameClock();
-    static uint32 GetGameClockMinutesUntil(uint8 nHours, uint8 nMinutes);
     static void Update();
     static uint8 GetGameClockMonths()
     {
@@ -55,7 +54,4 @@ public:
         // without them, and also in Android's order (minutes first, no parentheses)
         return ms_nGameClockHours * 60 + ms_nGameClockMinutes + (ms_nGameClockSeconds / 60.0f);
     }
-    static void StoreClock();
-    static void RestoreClock();
-    static void OffsetClockByADay(Bool bForward);
 };

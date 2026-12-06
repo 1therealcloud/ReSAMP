@@ -902,10 +902,6 @@ public:
     {
         m_bAimImmediate = b;
     }
-    void SetWaitForPlayerToBeSafe(const bool b)
-    {
-        m_bWaitForPlayerToBeSafe = b;
-    }
     void AbortIK(CPed* pPed);
 
 protected:
@@ -1242,11 +1238,6 @@ public:
     void SetFromScriptCommand(const bool b)
     {
         m_bFromScriptCommand = b;
-    }
-    void SetUpForCameraFire(CWeaponInfo* pWeaponInfo, int8 nShootDirn)
-    {
-        m_pWeaponInfo = pWeaponInfo;
-        m_nFakeShootDirn = nShootDirn;
     }
     void FireGun(CPed* pPed);
 

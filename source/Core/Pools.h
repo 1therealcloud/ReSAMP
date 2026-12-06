@@ -155,10 +155,8 @@ public:
     static bool SavePedTasks();
     static bool LoadPedTasks();
     static void MakeSureSlotInObjectPoolIsEmpty(Int32 Slot);
-    static Int32 CheckBuildingAtomics();
     static void Initialise();
     static void ShutDown();
-    static void CheckPoolsEmpty();
     static CPtrNodeSingleLinkPool& GetPtrNodeSingleLinkPool()
     {
         return *ms_pPtrNodeSingleLinkPool;
@@ -229,8 +227,6 @@ public:
     }
     static int32 GetPedRef(CPed* pPed);
     static CPed* GetPed(int32 nRef);
-    static int32 GetVehicleRef(CVehicle* pVehicle);
     static CVehicle* GetVehicle(int32 nRef);
-    static int32 GetObjectRef(CObject* pObject);
     static CObject* GetObject(int32 nRef);
 };

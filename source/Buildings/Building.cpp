@@ -22,16 +22,6 @@ void CBuilding::operator delete(void* pVoid)
     CPools::GetBuildingPool().Delete((CBuilding*)pVoid);
 }
 
-void CBuilding::ReplaceWithNewModel(int32 index)
-{
-    DeleteRwObject();
-
-    if (CModelInfo::GetModelInfo(m_nModelIndex)->GetNumRefs() == 0)
-        CStreaming::RemoveModel(m_nModelIndex);
-
-    m_nModelIndex = index;
-}
-
 bool IsBuildingPointerValid(CBuilding* pBuilding)
 {
     if (pBuilding == NULL)

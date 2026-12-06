@@ -114,19 +114,6 @@ void CPedGroupMembership::RemoveAllFollowers(bool bLeaveMissionPeds)
     }
 }
 
-void CPedGroupMembership::RemoveNFollowers(Int32 N)
-{
-    int i;
-    for (i = 0; i < LEADER; i++)
-    {
-        if (m_pMembers[i] && N > 0 && m_pMembers[i]->GetCharCreatedBy() != MISSION_CHAR)
-        {
-            RemoveMember(i);
-            N--;
-        }
-    }
-}
-
 void CPedGroupMembership::From(const CPedGroupMembership& src)
 {
     int i;
@@ -177,47 +164,6 @@ void CPedGroupMembership::SetLeader(CPed* pLeader)
             if (modelIndex != -1)
             {
                 pLeader->GiveObjectToPedToHold(modelIndex, true);
-            }
-        }
-    }
-}
-
-void CPedGroupMembership::AddFollower(CPed* pFollower)
-{
-    pFollower->m_nPedFlags.bHasGroupDriveTask = false;
-
-    if (GetLeader() && GetLeader()->GetPlayerData())
-    {
-        pFollower->m_nPedFlags.bDrownsInWater = false;
-    }
-
-    if (!IsMember(pFollower))
-    {
-        int iSlot = -1;
-        int i;
-        for (i = 0; i < LEADER; i++)
-        {
-            if (m_pMembers[i] == NULL)
-            {
-                iSlot = i;
-                break;
-            }
-        }
-
-        if (iSlot != -1)
-        {
-            AddMember(pFollower, iSlot);
-            if (m_pPedGroup->GetGroupCreatedBy() == CPedGroup::RANDOM_GROUP)
-            {
-                CWeapon* currWeapon = pFollower->GetWeapon();
-                if (currWeapon->GetWeaponType() == WEAPONTYPE_UNARMED)
-                {
-                    int32 modelIndex = GetObjectForPedToHold();
-                    if (modelIndex != -1)
-                    {
-                        pFollower->GiveObjectToPedToHold(modelIndex, true);
-                    }
-                }
             }
         }
     }
@@ -731,18 +677,6 @@ void CPedGroupIntelligence::SetDefaultTaskAllocator(const CPedGroupDefaultTaskAl
 {
     m_pDefaultTaskAllocator = p;
     ComputeDefaultTasks(NULL);
-}
-
-void CPedGroupIntelligence::SetPrimaryTaskAllocator(CTaskAllocator* p)
-{
-    delete m_pPrimaryTaskAllocator;
-    m_pPrimaryTaskAllocator = p;
-}
-
-void CPedGroupIntelligence::SetEventResponseTaskAllocator(CTaskAllocator* p)
-{
-    delete m_pEventResponseTaskAllocator;
-    m_pEventResponseTaskAllocator = p;
 }
 
 // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #3818).
@@ -2462,47 +2396,6 @@ CTaskAllocator* CGroupEventHandler::ComputeHandSignalResponse(CPedGroup* pPedGro
     return NULL;
 }
 
-CTaskAllocator* CGroupEventHandler::ComputeWalkAlongsideResponse(CPedGroup* pPedGroup, CPed* pFriendPed, CPed* pOriginatorPed)
-{
-    if (pFriendPed == NULL)
-    {
-        return NULL;
-    }
-
-    const CPedGroupMembership& membership = *pPedGroup->GetGroupMembership();
-    CPedGroupIntelligence* pIntelligence = pPedGroup->GetGroupIntelligence();
-
-    int i;
-    float smallestDistSq = 999999.0f;
-    CPed* pMemberClosest = NULL;
-    for (i = 0; i < CPedGroupMembership::LEADER; i++)
-    {
-        CPed* pMember = membership.GetMember(i);
-        if (pMember)
-        {
-            CVector vec = pFriendPed->GetPosition() - pMember->GetPosition();
-            float distSq = vec.MagnitudeSqr();
-            if (distSq < smallestDistSq)
-            {
-                smallestDistSq = distSq;
-                pMemberClosest = pMember;
-            }
-        }
-    }
-
-    if (pMemberClosest == NULL)
-    {
-        return NULL;
-    }
-
-    CTaskComplexWalkAlongsidePed task(pFriendPed, 10.0f);
-    pIntelligence->SetEventResponseTask(pMemberClosest, true, task, false, CTaskSimpleNone(), -1);
-
-    pPedGroup->m_lastPedRespondedTo = pFriendPed;
-
-    return NULL;
-}
-
 CTaskAllocator* CGroupEventHandler::ComputeMemberResponses(const CEvent& rEvent, CPedGroup* pPedGroup, CPed* pOriginatorPed)
 {
     const CPedGroupMembership& membership = *pPedGroup->GetGroupMembership();
@@ -2662,36 +2555,6 @@ void CPedGroup::PlayerGaveCommand_Attack(CPed* pOriginatorPed, CPed* pAttackedPe
     }
 }
 
-void CPedGroup::PlayerGaveCommand_Gather(CPed* pOriginatorPed)
-{
-    CPedGroupMembership& membership = *GetGroupMembership();
-    CPedGroupIntelligence* pGroupIntelligence = GetGroupIntelligence();
-    CPed* pMember;
-    CVector TargetCrs;
-    CPedList TempPedList;
-
-    TempPedList.BuildListFromGroup_NotInCar_NoLeader(&membership);
-    if (pOriginatorPed->GetPedIntelligence()->IsInACarOrEnteringOne() && pOriginatorPed->m_pMyVehicle)
-    {
-        CFormation::GenerateGatherDestinations_AroundCar(&TempPedList, pOriginatorPed->m_pMyVehicle);
-    }
-    else
-    {
-        CFormation::GenerateGatherDestinations(&TempPedList, pOriginatorPed);
-    }
-    CFormation::DistributeDestinations(&TempPedList);
-
-    for (Int32 i = 0; i < TempPedList.m_nMembers; i++)
-    {
-        pMember = TempPedList.m_aMembers[i];
-        if (CFormation::ReturnDestinationForPed(pMember, TargetCrs))
-        {
-            CTaskSimpleGoToPoint task(PEDMOVE_SPRINT, TargetCrs, 2.0f, true, false);
-            pGroupIntelligence->SetEventResponseTask(pMember, true, task, false, CTaskSimpleNone(), -1);
-        }
-    }
-}
-
 CPed* CPedGroup::GetClosestGroupPed(CPed* pPed, float* retDistSqr)
 {
     CPed* pClosestPed = NULL;
@@ -2816,14 +2679,6 @@ void CPedGroups::RemoveGroup(const int iGroupID)
     {
         ms_activeGroups[iGroupID] = false;
         ms_groups[iGroupID].Flush();
-    }
-}
-
-void CPedGroups::RemoveAllFollowersFromGroup(const int iGroupID)
-{
-    if (ms_activeGroups[iGroupID])
-    {
-        ms_groups[iGroupID].RemoveAllFollowers();
     }
 }
 

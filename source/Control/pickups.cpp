@@ -363,48 +363,6 @@ void CPickups::RemovePickUp(Int32 PickUpNum)
     aPickUps[ActualIndex].Remove();
 }
 
-void CPickups::UpdateMoneyPerDay(Int32 PickUpNum, UInt16 NewVal)
-{
-    Int32 ActualIndex;
-    ActualIndex = GetActualPickupIndex(PickUpNum);
-    if (ActualIndex == -1)
-        return;
-    aPickUps[ActualIndex].MoneyPerDay = NewVal;
-}
-
-void CPickups::DetonateMinesHitByGunShot(CVector* pStart, CVector* pEnd)
-{
-    Int32 Index;
-
-    for (Index = 0; Index < NUMPICKUPS; Index++)
-    {
-        if (aPickUps[Index].Type == PICKUP_NAUTICAL_MINE_ARMED)
-            aPickUps[Index].ProcessGunShot(pStart, pEnd);
-    }
-}
-
-void ModifyStringLabelForControlSetting(char* pTextLabel)
-{
-    Int32 Length = (Int32)strlen(pTextLabel);
-
-    if (Length > 2 && pTextLabel[Length - 2] == '_')
-    {
-        switch (CPad::GetPad(0)->Mode)
-        {
-            case 0:
-            case 1:
-                pTextLabel[Length - 1] = 'L';
-                break;
-            case 2:
-                pTextLabel[Length - 1] = 'T';
-                break;
-            case 3:
-                pTextLabel[Length - 1] = 'C';
-                break;
-        }
-    }
-}
-
 // The refusal chain is `if (!(... || ...)) { shake test; WeaponForModel; switch }` inside `if (bPickedUp)`: libGTASA's
 // rows run 1437-1443, 1437:11, then the shake test at 1445, and 1444 holds only the `{`. Three statement orders come from
 // the original's bytes, where Android's text gives the same calls: the floating package's `Remove(); ReturnValue = true;`
@@ -1670,21 +1628,6 @@ int32 CPickups::GetActualPickupIndex(int32 Index)
     return ArrayIndex;
 }
 
-void CPickups::RemovePickupObjects()
-{
-    for (Int32 C = 0; C < NUMPICKUPS; C++)
-    {
-        if (aPickUps[C].Type != PICKUP_NONE)
-        {
-            if (aPickUps[C].pObject)
-            {
-                aPickUps[C].GetRidOfObjects();
-                aPickUps[C].bIsPickupNearby = false;
-            }
-        }
-    }
-}
-
 bool CPickups::PlayerCanPickUpThisWeaponTypeAtThisMoment(eWeaponType WeaponType)
 {
     CWeaponInfo* pWeaponInfo = CWeaponInfo::GetWeaponInfo(WeaponType, WEAPONSKILL_STD);
@@ -1726,28 +1669,4 @@ bool CPed::PedCanPickUpPickUp()
 {
     return !CWorld::Players[0].pPed->GetPedIntelligence()->FindTaskByType(CTaskTypes::TASK_COMPLEX_ENTER_CAR_AS_DRIVER) &&
            !CWorld::Players[0].pPed->GetPedIntelligence()->FindTaskByType(CTaskTypes::TASK_COMPLEX_USE_MOBILE_PHONE);
-}
-
-void CPickups::RemovePickUpsInArea(float MinX, float MaxX, float MinY, float MaxY, float MinZ, float MaxZ)
-{
-    for (Int32 C = 0; C < NUMPICKUPS; C++)
-    {
-        if (aPickUps[C].Type != PICKUP_NONE)
-        {
-            if (aPickUps[C].GetCoorsX() >= MinX && aPickUps[C].GetCoorsX() <= MaxX && aPickUps[C].GetCoorsY() >= MinY && aPickUps[C].GetCoorsY() <= MaxY &&
-                aPickUps[C].GetCoorsZ() >= MinZ && aPickUps[C].GetCoorsZ() <= MaxZ)
-            {
-                aPickUps[C].Remove();
-            }
-        }
-    }
-}
-
-void CPickups::RemoveMissionPickUps()
-{
-    for (Int32 C = 0; C < NUMPICKUPS; C++)
-    {
-        if (aPickUps[C].Type == PICKUP_ONCE_FOR_MISSION)
-            aPickUps[C].Remove();
-    }
 }

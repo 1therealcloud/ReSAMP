@@ -33,7 +33,6 @@ public:
     float RetTranslationWhenOpen() const;
     bool IsClosed() const;
     bool IsFullyOpen() const;
-    bool IsInUse();
     uint8 RetAxes() const;
     UInt8 RetDoorState() const;
 };
@@ -157,7 +156,6 @@ public:
     static float BOUNCE_VEL_CHANGE_LIMIT;
     static float BOUNCE_HANGING_DAMP_MULT;
     static float BOUNCE_HANGING_RETURN_MULT;
-    void ResetPanel();
     void SetPanel(int16 nIndex, int16 nAxis, float fMult);
     int16 GetCompIndex() const
     {

@@ -57,12 +57,8 @@ struct ClumpVisibilityPlugin
 RwInt32 CVisibilityPlugins::ms_atomicPluginOffset = -1;
 RwInt32 CVisibilityPlugins::ms_framePluginOffset = -1;
 RwInt32 CVisibilityPlugins::ms_clumpPluginOffset = -1;
-// unreferenced
-int32 visibilityPluginsUnreferencedWord;
 RwV3d* CVisibilityPlugins::ms_pCameraPosn;
 RwCamera* CVisibilityPlugins::ms_pCamera;
-// unreferenced
-int32 visibilityPluginsUnreferencedWord2;
 CLinkList<CVisibilityPlugins::AlphaObjectInfo> CVisibilityPlugins::m_alphaList;
 CLinkList<CVisibilityPlugins::AlphaObjectInfo> CVisibilityPlugins::m_alphaBoatAtomicList;
 CLinkList<CVisibilityPlugins::AlphaObjectInfo> CVisibilityPlugins::m_alphaEntityList;
@@ -327,16 +323,6 @@ int32 CVisibilityPlugins::GetAtomicId(RpAtomic* pAtomic)
     return ATOMICPLG(pAtomic, m_flags);
 }
 
-void CVisibilityPlugins::SetUserValue(RpAtomic* pAtomic, uint16 value)
-{
-    ATOMICPLG(pAtomic, m_flags) = value;
-}
-
-uint16 CVisibilityPlugins::GetUserValue(RpAtomic* pAtomic)
-{
-    return ATOMICPLG(pAtomic, m_flags);
-}
-
 void CVisibilityPlugins::SetupVehicleVariables(RpClump* pClump)
 {
     if (RwObjectGetType(pClump) != rpCLUMP)
@@ -352,33 +338,8 @@ void CVisibilityPlugins::SetupVehicleVariables(RpClump* pClump)
     gAngleWithHorizontal = CMaths::ATan2(result.z, CMaths::Sqrt(result.x * result.x + result.y * result.y));
 }
 
-RpMaterial* SetAlphaCB(RpMaterial* pMaterial, void* pData)
-{
-    RpMaterialGetColor(pMaterial)->alpha = (RwUInt8)(uint32)(u_native)pData;
-    return pMaterial;
-}
-
 RpAtomic* CVisibilityPlugins::RenderWheelAtomicCB(RpAtomic* pAtomic)
 {
-    AtomicDefaultRenderCallBack(pAtomic);
-    return pAtomic;
-}
-
-RpAtomic* CVisibilityPlugins::RenderObjNormalAtomic(RpAtomic* pAtomic)
-{
-    RwMatrix* pAtomMatrix = RwFrameGetLTM(RpAtomicGetFrame(pAtomic));
-    RwV3d result;
-    float len;
-
-    RwV3dSub(&result, RwMatrixGetPos(pAtomMatrix), ms_pCameraPosn);
-
-    len = RwV3dLength(&result);
-
-    // Line 820's columns put the dot product test first (LLVM swaps the two tests).
-    float dotProduct = RwV3dDotProduct(&result, RwMatrixGetUp(pAtomMatrix));
-    if (dotProduct < -0.3f * len && len > 8.0f)
-        return pAtomic;
-
     AtomicDefaultRenderCallBack(pAtomic);
     return pAtomic;
 }
@@ -814,16 +775,6 @@ RpMaterial* SetTextureCB(RpMaterial* pMaterial, void* pData)
     return pMaterial;
 }
 
-RpAtomic* CVisibilityPlugins::RenderPlayerCB(RpAtomic* pAtomic)
-{
-    RwTexture* pTexture = CWorld::Players[0].m_pSkinTexture;
-    if (pTexture)
-        RpGeometryForAllMaterials(RpAtomicGetGeometry(pAtomic), SetTextureCB, pTexture);
-
-    AtomicDefaultRenderCallBack(pAtomic);
-    return pAtomic;
-}
-
 RpAtomic* CVisibilityPlugins::RenderPedCB(RpAtomic* pAtomic)
 {
     RpClump* pClump = RpAtomicGetClump(pAtomic);
@@ -893,14 +844,6 @@ void CVisibilityPlugins::SetRenderWareCamera(RwCamera* pCamera)
     ms_pedFadeDist = 2.0f * SQR(TheCamera.LODDistMultiplier * 70.0f);
 }
 
-RwBool CVisibilityPlugins::IsAtomicVisible(RpAtomic* pAtomic)
-{
-    RwSphere sphere;
-    sphere = *RpAtomicGetBoundingSphere(pAtomic);
-    RwV3dTransformPoints(&sphere.center, &sphere.center, 1, RwFrameGetMatrix(RpAtomicGetFrame(pAtomic)));
-    return RwCameraFrustumTestSphere(ms_pCamera, &sphere) != rwSPHEREOUTSIDE;
-}
-
 void CVisibilityPlugins::SetFrameHierarchyId(RwFrame* pFrame, s_native value)
 {
     FRAMEPLG(pFrame, m_hierarchyId) = value;
@@ -963,11 +906,6 @@ void CVisibilityPlugins::SetClumpModelInfo(RpClump* pClump, CClumpModelInfo* pMo
 CClumpModelInfo* CVisibilityPlugins::GetClumpModelInfo(RpClump* pClump)
 {
     return (CClumpModelInfo*)GetFrameHierarchyId(RpClumpGetFrame(pClump));
-}
-
-RwBool CVisibilityPlugins::IsClumpVisible(RpClump* pClump)
-{
-    return CLUMPPLG(pClump, m_visibilityCB)(pClump);
 }
 
 void CVisibilityPlugins::SetClumpAlpha(RpClump* pClump, int32 alpha)
@@ -1040,26 +978,6 @@ Bool8 CVisibilityPlugins::InsertEntityIntoUnderwaterList(CEntity* pEntity, float
     info.dist = dist;
 
     return m_alphaUnderwaterEntityList.InsertSorted(info) != NULL;
-}
-
-Bool8 CVisibilityPlugins::InsertObjectIntoSortedList(void* pObj, float dist, RenderFunction fn)
-{
-    AlphaObjectInfo info;
-    info.pObj = pObj;
-    info.RenderFn = fn;
-    info.dist = dist;
-
-    return m_alphaEntityList.InsertSorted(info) != NULL;
-}
-
-Bool8 CVisibilityPlugins::InsertAtomicIntoReallyDrawLastList(RpAtomic* pAtomic, float dist)
-{
-    AlphaObjectInfo info;
-    info.pObj = pAtomic;
-    info.RenderFn = RenderAtomic;
-    info.dist = dist;
-
-    return m_alphaReallyDrawLastList.InsertSorted(info) != NULL;
 }
 
 Bool8 CVisibilityPlugins::InsertEntityIntoReallyDrawLastList(CEntity* pEntity, float dist)

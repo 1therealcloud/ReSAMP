@@ -238,11 +238,6 @@ bool CDamageManager::ProgressDoorDamage(uint8 ComponentNumber, CAutomobile* pCar
     return true;
 }
 
-bool CDamageManager::ProgressEngineDamage(float fDamageMultiplier)
-{
-    return false;
-}
-
 bool CDamageManager::ProgressPanelDamage(uint8 ComponentNumber)
 {
     uint8 Status = GetPanelStatus(ComponentNumber);

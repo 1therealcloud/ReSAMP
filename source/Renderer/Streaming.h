@@ -161,16 +161,7 @@ public:
     static bool IsInitialised();
     static void InitImageList();
     static int32 AddImageToList(const char* pImageName, bool bRegisterFiles);
-    static void UpdateForAnimViewer();
     static void Shutdown();
-    static void DisableStreaming()
-    {
-        ms_disableStreaming = true;
-    }
-    static void EnableStreaming()
-    {
-        ms_disableStreaming = false;
-    }
     static bool IsStreamingDisabled()
     {
         return ms_disableStreaming;
@@ -183,25 +174,13 @@ public:
     {
         return ms_aInfoForModel[index].GetFlags();
     }
-    static bool IsObjectInCdImage(int32 index);
     static int32 GetNumberModelsRequested()
     {
         return ms_numModelsRequested;
     }
     static void ClearFlagForAll(uint32 flag);
-    static char* GetStreamingBuffer()
-    {
-        return ms_pStreamingBuffer[0];
-    }
-    // returns the size in bytes
-    static int32 GetStreamingBufferSize()
-    {
-        return ms_streamingBufferSize << 12;
-    }
     static bool IsVeryBusy();
-    static void DeleteFarAwayRwObjects(const CVector& posn);
     static void DeleteAllRwObjects();
-    static void DeleteRwObjectsAfterDeath(const CVector& posn);
     static void AddModelsToRequestList(const CVector& posn, uint32 reqFlag);
     static void AddLodsToRequestList(const CVector& posn, uint32 reqFlag);
     static void InstanceLoadedModels(const CVector& posn);
@@ -211,7 +190,6 @@ public:
     static void RemoveUnusedModelsInLoadedList();
     static void LoadAllRequestedModels(bool bPriorityRequestsOnly);
     static void LoadRequestedModels();
-    static void RequestFilesInChannel(int32 ch);
     static void FlushChannels();
     static void FlushRequestList();
     static void LoadScene(const CVector& posn);
@@ -220,39 +198,21 @@ public:
     static void SetModelTxdIsDeletable(int32 index);
     static void SetMissionDoesntRequireModel(int32 index);
     static void RequestSpecialModel(int32 index, const char* pName, int32 flags);
-    static void RequestPlayerSection(int32 index, const char* pName, int32 flags);
     static void RequestFile(int32 index, int32 posn, int32 size, int32 image, int32 flags);
     static void MakeSpaceFor(int32 bytes);
     static void ImGonnaUseStreamingMemory();
     static void IHaveUsedStreamingMemory();
-    static void UpdateMemoryUsed();
-    static void RemoveBigBuildings();
     static void RequestBigBuildings(const CVector& posn);
     static void RemoveBuildingsNotInArea(int32 area);
-    static void RequestAllModels();
     static void RequestModelStream(int32 ch);
     static void PurgeRequestList();
     static int32 GetDefaultCopModel();
-    static int32 GetDefaultCopCarModel(Bool bNoBikes);
     static void StreamCopModels(int32 level);
-    static void DisableCopBikes(bool disable);
-    static int32 GetDefaultMedicModel();
-    static int32 GetDefaultAmbulanceModel();
-    static int32 GetDefaultFiremanModel();
-    static int32 GetDefaultFireEngineModel();
     static int32 GetDefaultCabDriverModel();
-    static bool StreamAmbulanceAndMedic(bool bInMemory);
-    static bool StreamFireEngineAndFireman(bool bInMemory);
     static void StreamZoneModels(const CVector& posn);
     static void LoadInitialPeds();
-    static void RemoveInappropriatePedModels();
-    static void RequestSpecialChar(int32 index, const char* pName, int32 flags);
-    static bool HasSpecialCharLoaded(int32 index);
-    static void SetSpecialCharIsDeletable(int32 index);
-    static void SetMissionDoesntRequireSpecialChar(int32 index);
     static void ReclassifyLoadedCars();
     static bool IsCarModelNeededInCurrentZone(Int32 MI);
-    static void RemoveCurrentZonesModels();
     static bool RemoveLoadedZoneModel();
     static void StreamPedsIntoRandomSlots(Int32* pMI);
     static void RemoveDodgyPedsFromRandomSlots();
@@ -312,25 +272,9 @@ public:
     {
         SetModelIsDeletable(index + RESOURCE_ID_IFP);
     }
-    static void SetMissionDoesntRequireAnimations(int32 index)
-    {
-        SetMissionDoesntRequireModel(index + RESOURCE_ID_IFP);
-    }
-    static void RequestScript(int32 index, int32 flags)
-    {
-        RequestModel(index + RESOURCE_ID_SCM, flags);
-    }
     static void RemoveScript(int32 index)
     {
         RemoveModel(index + RESOURCE_ID_SCM);
-    }
-    static bool HasScriptLoaded(int32 index)
-    {
-        return HasModelLoaded(index + RESOURCE_ID_SCM);
-    }
-    static void SetMissionDoesntRequireScript(int32 index)
-    {
-        SetMissionDoesntRequireModel(index + RESOURCE_ID_SCM);
     }
     static void RequestVehicleUpgrade(int32 modelId, int32 flags);
     static bool HasVehicleUpgradeLoaded(int32 modelId);
@@ -341,15 +285,9 @@ public:
     static bool DeleteLeastUsedEntityRwObject(bool bVisibleOnly, uint32 ignoreFlags);
     static bool Save();
     static bool Load();
-    static int32 GetDiscInDrive();
-    static void ForceLayerToRead(int32 layer);
     static uint32 ms_memoryAvailable;
-    static void PossiblyStreamCarOutAfterCreation(Int32 MI);
     static bool WeAreTryingToPhaseVehicleOut(Int32 MI);
     static void ClearSlots(Int32 SlotsToClear);
-    static void StreamPedsForInterior(Int32 InteriorType);
-    static Int32 FindMIPedSlotForInterior(Int32 Slot);
-    static int32 GetGta3ImageIndex();
     static void LoadCdDirectory();
     static void LoadCdDirectory(const char* pDirName, int32 imgIndex);
     static void DeleteRwObjectsInSectorList(CPtrList& list, Int32 x = -1, Int32 y = -1);
@@ -362,13 +300,8 @@ public:
     static bool DeleteRwObjectsNotInFrustumInSectorList(CPtrList& list, int32 memory);
     static bool AreAnimsUsedByRequestedModels(int32 index);
     static bool IsTxdUsedByRequestedModels(int32 txd);
-    // removes unreferenced txds until memory is free
-    static bool RemoveUnusedTxds(int32 memory);
     // removes loaded txds from the least used until memory is free
     static bool RemoveLeastUsedTxds(int32 memory);
-    static void RemoveModelsNotVisibleFromCullzone();
-    static void RemoveModelsNotVisibleFromCullzoneInSectorList(CPtrList& list);
-    static int32 GetCdImageOffset(int32 cdPosn);
     static int32 GetNextFileOnCd(int32 cdPosn, bool bUsePriority);
     static bool ProcessLoadingChannel(int32 ch);
     static bool ConvertBufferToObject(char* pBuffer, int32 index, int32 ch);

@@ -71,7 +71,6 @@ public:
     void Reset();
     BoneNode_c* GetBoneNode();
     void ReturnBoneNode(BoneNode_c* pBoneNode);
-    int32 GetNumBoneNodesLeft();
 
     friend class BoneNode_c;
     friend class IKChain_c;

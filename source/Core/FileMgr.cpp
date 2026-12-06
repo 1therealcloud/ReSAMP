@@ -91,11 +91,6 @@ s_native CFileMgr::OpenFileForWriting(const char* pFilename)
     return OpenFile(pFilename, "wb");
 }
 
-s_native CFileMgr::OpenFileForAppending(const char* pFilename)
-{
-    return OpenFile(pFilename, "a");
-}
-
 int32 CFileMgr::Read(s_native id, char* pData, int32 size)
 {
     return (int32)fread(pData, 1, size, (FILE*)id);
@@ -128,43 +123,4 @@ int32 CFileMgr::GetTotalSize(s_native id)
     int32 size = RwOsGetFileInterface()->rwftell((void*)id);
     RwOsGetFileInterface()->rwfseek((void*)id, pos, SEEK_SET);
     return size;
-}
-
-int32 CFileMgr::Tell(s_native id)
-{
-    return RwOsGetFileInterface()->rwftell((void*)id);
-}
-
-void CFileMgr::InitCdSystem() {}
-
-void CFileMgr::InitCd() {}
-
-int CFileMgr::GetErrorReadWrite(s_native FileHandle)
-{
-    return ferror((FILE*)FileHandle);
-}
-
-int32 CFileMgr::GetCdError()
-{
-    return 0;
-}
-
-const char* CFileMgr::GetCdErrorString(int32 err)
-{
-    return NULL;
-}
-
-bool CFileMgr::GetCdFile(const char* pFilename, uint32& posn, uint32& size)
-{
-    return false;
-}
-
-int32 CFileMgr::ReadCd(uint32 sector, char* pData, uint32 size)
-{
-    return 0;
-}
-
-bool CFileMgr::SyncCd()
-{
-    return false;
 }

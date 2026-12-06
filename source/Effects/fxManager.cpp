@@ -144,22 +144,6 @@ void FxManager_c::Render(RwCamera* camPtr, bool8 doHeatHaze)
     RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void*)TRUE);
 }
 
-void FxManager_c::UnloadFxProject()
-{
-    DestroyAllFxSystems();
-
-    m_fxSystemBPList.RemoveAll();
-
-    m_fxMemPool.Reset();
-
-    m_emitterParticleList.RemoveAll();
-
-    m_emitterParticles = new FxEmitterPrt_c[FX_NUM_EMITTER_PARTICLES];
-
-    for (int32 i = 0; i < FX_NUM_EMITTER_PARTICLES; i++)
-        m_emitterParticleList.AddItem(&m_emitterParticles[i]);
-}
-
 FxSystem_c* FxManager_c::CreateFxSystem(char* bpName, RwMatrix* offsetMat, RwMatrix* parentMat, bool8 forceCreation)
 {
     return CreateFxSystem(FindFxSystemBP(bpName), offsetMat, parentMat, forceCreation);

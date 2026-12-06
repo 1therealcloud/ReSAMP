@@ -49,35 +49,6 @@ void CPedModelInfo::DeleteRwObject()
     m_pHitColModel = NULL;
 }
 
-RpAtomic* GetAtomicListCB(RpAtomic* pAtomic, void* pData)
-{
-    **(RpAtomic***)pData = pAtomic;
-    (*(RpAtomic***)pData)++;
-    return pAtomic;
-}
-
-RpAtomic* AttachAtomicsFromListCB(RpAtomic* pAtomic, void* pData)
-{
-    RwFrame* pFrame = RpAtomicGetFrame(pAtomic);
-    RpAtomic* pLowAtomic = **(RpAtomic***)pData;
-    RpClump* pClump = RpAtomicGetClump(pAtomic);
-    RpClump* pOldClump = RpAtomicGetClump(pLowAtomic);
-
-    RpAtomicSetFrame(pLowAtomic, pFrame);
-    RpClumpRemoveAtomic(pOldClump, pLowAtomic);
-    RpClumpAddAtomic(pClump, pLowAtomic);
-
-    (*(RpAtomic***)pData)++;
-
-    return pAtomic;
-}
-
-RpAtomic* CountAtomicsCB(RpAtomic* pAtomic, void* pData)
-{
-    (*(int32*)pData)++;
-    return pAtomic;
-}
-
 RwFrame* FindPedFrameFromNameCB(RwFrame* pFrame, void* pData)
 {
     if (CGeneral::faststricmp(((RwObjectNameAssoc*)pData)->pName + 1, GetFrameNodeName(pFrame) + 1) == 0)
@@ -91,19 +62,6 @@ RwFrame* FindPedFrameFromNameCB(RwFrame* pFrame, void* pData)
     if (((RwObjectNameAssoc*)pData)->pObject != NULL)
         return NULL;
     return pFrame;
-}
-
-void CPedModelInfo::AddXtraAtomics(RpClump* pClump) {}
-
-void CPedModelInfo::SetFaceTexture(RwTexture* pTexture) {}
-
-RwObject* FindHeadRadiusCB(RwObject* object, void* data)
-{
-    float* pFloat = (float*)data;
-
-    *pFloat = RpAtomicGetBoundingSphere((RpAtomic*)object)->radius;
-
-    return NULL;
 }
 
 void CPedModelInfo::CreateHitColModelSkinned(RpClump* pClump)

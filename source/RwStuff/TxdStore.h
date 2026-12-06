@@ -54,7 +54,6 @@ public:
         return ms_pTxdPool->GetSlot(index)->parentId;
     }
     static int32 FindTxdSlot(const char* pName);
-    static int32 FindTxdSlotFromHashKey(const int32 hashKey);
     static void Create(int32 index);
     static bool LoadTxd(int32 index, const char* pFilename);
     static bool LoadTxd(int32 index, RwStream* pStream);

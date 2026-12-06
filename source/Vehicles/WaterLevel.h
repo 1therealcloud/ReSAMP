@@ -211,7 +211,6 @@ public:
     static void WaterLevelInitialise();
     // libGTASA's DWARF declares this (WaterLevel.h:285); no libGTASA unit defines it: a payment (#3499)
     static void FixBadVertexSeams();
-    static void FixVertexOnToLine(CWaterVertex* pVertex, CWaterVertex* pLineVertex1, CWaterVertex* pLineVertex2, float* pTotalChange);
     static void FillQuadsAndTrianglesList();
     static void AddToQuadsAndTrianglesList(Int32 BlockX, Int32 BlockY, Int32 Element, UInt32 Type);
     static void MarkQuadsAndPolysToBeRendered(Int32 BlockX, Int32 BlockY, bool bInInterior);
@@ -253,21 +252,15 @@ public:
     static void SplitWaterRectangleAlongXLine(Int32 SplitX, Int32 MinX, Int32 MaxX, Int32 Y1, Int32 Y2, CRenPar P1, CRenPar P2, CRenPar P3, CRenPar P4);
     static void SplitWaterRectangleAlongYLine(Int32 SplitY, Int32 MinX, Int32 MaxX, Int32 Y1, Int32 Y2, CRenPar P1, CRenPar P2, CRenPar P3, CRenPar P4);
     static void FindNearestWaterAndItsFlow();
-    static void RenderTransparentWater();
     static void RenderBoatWakes();
     static void RenderWakeSegment(CVector2D& vecA, CVector2D& vecB, CVector2D& vecC, CVector2D& vecD, float& fWidthA, float& fWidthB, float& fAlphaA, float& fAlphaB,
                                   float& fWakeZ);
     static void RenderAndEmptyRenderBuffer();
-    static void ChangeWaterConfiguration(Int32 NewWaterConfig);
-    static void SyncWater();
-    static void RenderShipsOnHorizon();
     static void HandleBeachToysStuff();
-    static CObject* CreateBeachToy(const CVector& pos, eBeachToy beachToy);
     // libGTASA's DWARF declares this (WaterLevel.h:358, Android's text); no libGTASA unit defines it: Camera.cpp's
     // payment under the precompiled header (carai)
     static CObject* CreateSeaLifeForms(const CVector&, UInt16, int32);
     static bool GetGroundLevel(const CVector& pos, float* groundZ, ColData* pColData, float H);
-    static bool GetGroundLevel_WS(const CVector& pos, float* groundZ, ColData* pColData, float H);
     static bool IsLocationOutOfWorldBounds_WS(const CVector& pos, int32 nBorderValue);
     static bool GetWaterDepth(const CVector& pos, float* pWaterDepth, float* pWaterZ, float* pGroundZ);
     static void SetUpWaterFog(Int32 minX, Int32 minY, Int32 maxX, Int32 maxY);

@@ -77,11 +77,6 @@ void CProjectileInfo::Shutdown()
     }
 }
 
-CProjectileInfo* CProjectileInfo::GetProjectileInfo(int32 i)
-{
-    return &gaProjectileInfo[i];
-}
-
 void CProjectileInfo::RemoveNotAdd(CEntity* pProjOwner, eWeaponType ProjType, CVector vecPosn)
 {
     if (ProjType == WEAPONTYPE_GRENADE || ProjType == WEAPONTYPE_REMOTE_SATCHEL_CHARGE)
@@ -720,45 +715,6 @@ void CProjectileInfo::Update()
             }
         }
     }
-}
-
-bool CProjectileInfo::IsProjectileInRange(float MinX, float MaxX, float MinY, float MaxY, float MinZ, float MaxZ, bool bRemoveThem)
-{
-    bool bReturnVal = false;
-
-    for (int32 i = 0; i < MAX_PROJECTILES; i++)
-    {
-        CProjectile* pProj = ms_apProjectile[i];
-        CProjectileInfo* pProjInfo = &gaProjectileInfo[i];
-
-        if (pProjInfo->m_bProjectileActive)
-        {
-            // the types one by one, from the last: 19, 20, 18, 17, 16
-            if (pProjInfo->m_eProjectileType == WEAPONTYPE_ROCKET || pProjInfo->m_eProjectileType == WEAPONTYPE_ROCKET_HS || pProjInfo->m_eProjectileType == WEAPONTYPE_MOLOTOV ||
-                pProjInfo->m_eProjectileType == WEAPONTYPE_TEARGAS || pProjInfo->m_eProjectileType == WEAPONTYPE_GRENADE)
-            {
-                if (pProj->GetPosition().x >= MinX && pProj->GetPosition().x <= MaxX && pProj->GetPosition().y >= MinY && pProj->GetPosition().y <= MaxY &&
-                    pProj->GetPosition().z >= MinZ && pProj->GetPosition().z <= MaxZ)
-                {
-                    bReturnVal = true;
-
-                    if (bRemoveThem)
-                    {
-                        pProjInfo->m_bProjectileActive = false;
-                        pProjInfo->RemoveFXSystem(false);
-
-                        CRadar::ClearBlipForEntity(BLIPTYPE_OBJECT, CPools::GetObjectPool().GetIndex(pProj));
-
-                        CWorld::Remove(pProj);
-
-                        delete pProj;
-                    }
-                }
-            }
-        }
-    }
-
-    return bReturnVal;
 }
 
 void CProjectileInfo::RemoveAllProjectiles()

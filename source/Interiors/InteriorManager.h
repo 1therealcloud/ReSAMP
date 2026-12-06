@@ -68,12 +68,9 @@ public:
     bool8 Init();
     void Exit();
     bool Update();
-    void Freeze(bool8 freeze);
     void Activate(bool8 active);
     bool8 GetBoundingBox(CEntity* pEntity, CVector* pCorners);
     void SetEntryExitPtr(CEntryExit* pEntryExit);
-    Interior_c* GetVectorsInterior(CVector* pVector);
-    bool8 IsGroupActive(int32 groupId);
     bool8 HasInteriorHadStealDataSetup(Interior_c* pInterior);
     int32 FindStealableObjectId(int32 interiorId, int32 modelIndex, CVector pos);
     int32 FindStealableObjectId(CEntity* pEntity);

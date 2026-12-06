@@ -170,25 +170,6 @@ CTaskAllocatorAttack::~CTaskAllocatorAttack()
     }
 }
 
-Bool CTaskAllocatorAttack::TargetIsArmed()
-{
-    if (m_GroupTargetID == -1)
-    {
-        return !m_pTarget->GetWeapon()->IsTypeMelee();
-    }
-    else
-    {
-        CPedGroup* pTargetGroup = &CPedGroups::ms_groups[m_GroupTargetID];
-        CPedGroupMembership* pMembers = pTargetGroup->GetGroupMembership();
-        for (int i = 0; i < CPedGroupMembership::MAX_NUM_MEMBERS; i++)
-        {
-            if (pMembers->GetMember(i) && !pMembers->GetMember(i)->GetWeapon()->IsTypeMelee())
-                return true;
-        }
-    }
-    return false;
-}
-
 CTaskAllocator* CTaskAllocatorAttack::ProcessGroup(CPedGroupIntelligence* pGroupIntelligence)
 {
     if (!m_NextUpdateTimer.IsSet() || m_NextUpdateTimer.IsOutOfTime())

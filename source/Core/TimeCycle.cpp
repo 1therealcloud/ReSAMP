@@ -1,9 +1,5 @@
 #include "TimeCycle.h"
-// unnamed, nothing calls it
-float ReturnFloat(float f)
-{
-    return f;
-}
+
 #include "../FrontEnd/Frontend.h"
 #include "../Maths/Maths.h"
 #include "../Renderer/Coronas.h"

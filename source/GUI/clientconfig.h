@@ -35,7 +35,6 @@ public:
     int GetIndex(const char* name);
     bool DoesExist(const char* name);
     int GetIntValue(const char* name);
-    float GetFloatValue(const char* name);
     const char* GetStringValue(const char* name);
 
     BOOL Write(const char* name, int value, BOOL readOnly = FALSE);

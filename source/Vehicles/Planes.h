@@ -67,7 +67,6 @@ public:
     virtual void ProcessFlyingCarStuff();
     virtual void PreRender();
     virtual void Render();
-    void IsAlreadyFlying();
     virtual void VehicleDamage(float fImpulse, uint16 nPieceType, CEntity* pDamageEntity, CVector* pVecDamagePos, CVector* pVecDamageNormal, eWeaponType weaponType);
     void SetGearUp();
     void SetGearDown();

@@ -36,7 +36,6 @@ public:
 
     void New(PICKUP* pPickup, int iPickup);
     void Destroy(int iPickup);
-    void NewWeaponPickup(int iModel, float fX, float fY, float fZ, int iAmmo, WORD wFromPlayer);
     void DestroyDropped(WORD wFromPlayer);
 
     // engine notification, CPickups slot index that the local player collected

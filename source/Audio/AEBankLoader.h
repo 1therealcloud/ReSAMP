@@ -87,8 +87,6 @@ public:
     ~CAEBankLoader();
     Bool8 Initialise();
     void readAudioStreams();
-    // real name unknown: named from what it does: a bank slot's buffer and size (was sub_4DFDE0)
-    char* GetBankSlotBuffer(UInt16 BankSlotID, UInt32* pNumBytes);
     float GetSoundHeadroom(UInt16 SoundID, Int16 BankSlotID);
     void UpdateVirtualChannels(tVirtualChannelSettings* pSettings, Int16* pSoundLengths, Int16* pLoopTimes);
 

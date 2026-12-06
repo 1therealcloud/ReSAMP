@@ -3,12 +3,6 @@
 #include "../Vehicles/Vehicle.h"
 #include "PedType.h"
 
-// PC-only stub with no name or use in any source (was FAKEMATCH #2919; closed as unimprovable, maintainer 2026-11-19)
-// EmptyEmergencyPedFunction is written as a free function with an invented name: nothing in
-// the exe refers to it, so its class, name and parameters are unknown, and only its address puts it here.
-void EmptyEmergencyPedFunction() // an empty function nothing calls
-{}
-
 CEmergencyPed::CEmergencyPed(uint32 pedType, uint32 pedModelId) : CPed(pedType)
 {
     SetModelIndex(pedModelId);
@@ -50,15 +44,3 @@ void CEmergencyPed::MedicAI() {}
 
 // empty here, as on Android
 void CEmergencyPed::FiremanAI() {}
-
-bool CEmergencyPed::InRange(CPed* pInjuredPed)
-{
-    CVector vecToAmbulance;
-    if (m_pMyVehicle)
-    {
-        vecToAmbulance = m_pMyVehicle->GetPosition() - pInjuredPed->GetPosition();
-        if (vecToAmbulance.Magnitude() > 30.0f)
-            return false;
-    }
-    return true;
-}

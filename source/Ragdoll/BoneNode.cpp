@@ -370,8 +370,3 @@ void BoneNodeManager_c::ReturnBoneNode(BoneNode_c* pBoneNode)
 {
     m_boneNodePool.AddItem(pBoneNode);
 }
-
-int32 BoneNodeManager_c::GetNumBoneNodesLeft()
-{
-    return m_boneNodePool.GetNumItems();
-}

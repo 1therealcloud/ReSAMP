@@ -302,10 +302,6 @@ public:
     {
         return m_pClimbEnt;
     }
-    float GetFallVelocity()
-    {
-        return m_fFallVel;
-    }
     static void DeleteInAirAnimCB(CAnimBlendAssociation* pAnim, void* pData);
     void ApplyRollAndPitch(CPed* pPed);
 };

@@ -79,19 +79,16 @@ public:
     static void Pause();
     static void Continue();
     static void SetLoadingBarMsg(const char* pMsg, const char* pMsg2);
-    static void DisplayMessage(const char* pMsg);
     static void DisplayNextSplash();
     static void RenderSplash();
     static void NewChunkLoaded();
     static void DoPCTitleFadeIn();
-    static void DoPCTitleFadeOut();
     // PC's takes one argument: every caller pushes one, and the body has no other
     static void DoPCScreenChange(Bool bLastOne);
     static void Update();
 
 private:
     static void DisplayPCScreen();
-    static void RenderLoadingBar();
     static void StartFading();
     static float GetClockTime(bool bRealTime);
 };

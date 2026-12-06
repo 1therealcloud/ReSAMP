@@ -29,33 +29,20 @@
 // range for each pair at startup (the file's static initializers, 84c780 to 84c820), where Android has only the thrust's;
 // those Android doesn't name are named after their neighbours in the DWARF's order.
 static float AE_JETPACK_MASTER_VOLUME = 0.0f;
-// real name unknown: nothing in the original refers to b61388-b6138b, between AE_JETPACK_MASTER_VOLUME and the header
-// constants: a static set to 0, as those come after the plain globals, in definition order (was unk_b61388)
-static int32 pedAudioUnreferencedWord = 0;
 static float AE_JETPACK_GAS_MIN_VOLUME = AE_VOLUME_SILENT;
 static float AE_JETPACK_GAS_MAX_VOLUME = -17.0f;
-// real name unknown: a gap in libGTASA's DWARF declaration order at this place, named by the pattern of its neighbours (was unk_b613a4)
-static float AE_JETPACK_GAS_VOLUME_RANGE = AE_JETPACK_GAS_MAX_VOLUME - AE_JETPACK_GAS_MIN_VOLUME;
 static float AE_JETPACK_GAS_MIN_FREQ = 0.56f;
 // real name unknown: a gap in libGTASA's DWARF declaration order at this place, named by the pattern of its neighbours (was unk_8ae5fc)
 static float AE_JETPACK_GAS_MAX_FREQ = 0.56f;
-// real name unknown: a gap in libGTASA's DWARF declaration order at this place, named by the pattern of its neighbours (was unk_b613a8)
-static float AE_JETPACK_GAS_FREQ_RANGE = AE_JETPACK_GAS_MAX_FREQ - AE_JETPACK_GAS_MIN_FREQ;
 static float AE_JETPACK_THRUST_MIN_VOLUME = AE_VOLUME_SILENT;
 static float AE_JETPACK_THRUST_MAX_VOLUME = -15.0f;
-// real name unknown: a gap in libGTASA's DWARF declaration order at this place, named by the pattern of its neighbours (was unk_b613ac)
-static float AE_JETPACK_THRUST_VOLUME_RANGE = AE_JETPACK_THRUST_MAX_VOLUME - AE_JETPACK_THRUST_MIN_VOLUME;
 static float AE_JETPACK_THRUST_MIN_FREQ = 1.0f;
 static float AE_JETPACK_THRUST_MAX_FREQ = 0.93f;
 static float AE_JETPACK_THRUST_FREQ_RANGE = AE_JETPACK_THRUST_MAX_FREQ - AE_JETPACK_THRUST_MIN_FREQ;
 static float AE_JETPACK_ROAR_MIN_VOLUME = 2.0f;
 static float AE_JETPACK_ROAR_MAX_VOLUME = 11.0f;
-// real name unknown: a gap in libGTASA's DWARF declaration order at this place, named by the pattern of its neighbours (was unk_b613b4)
-static float AE_JETPACK_ROAR_VOLUME_RANGE = AE_JETPACK_ROAR_MAX_VOLUME - AE_JETPACK_ROAR_MIN_VOLUME;
 static float AE_JETPACK_ROAR_MIN_FREQ = 0.4f;
 static float AE_JETPACK_ROAR_MAX_FREQ = 0.71f;
-// real name unknown: a gap in libGTASA's DWARF declaration order at this place, named by the pattern of its neighbours (was unk_b613b8)
-static float AE_JETPACK_ROAR_FREQ_RANGE = AE_JETPACK_ROAR_MAX_FREQ - AE_JETPACK_ROAR_MIN_FREQ;
 static float AE_JETPACK_ROAR_FREQ_RANGE_ANGLE = 0.2f;
 static float AE_ROAR_DEC = 0.3f;
 static float AE_ROAR_INC = 0.3f;
@@ -84,28 +71,14 @@ static float AE_SHIRT_FLAP_PARACHUTE_MAX_FREQ = 1.6f;
 static float AE_SHIRT_FLAP_PARACHUTE_FREQ_RANGE = AE_SHIRT_FLAP_PARACHUTE_MAX_FREQ - AE_SHIRT_FLAP_PARACHUTE_MIN_FREQ;
 static float AE_SHIRT_FLAP_INC = 5.0f;
 static float AE_SHIRT_FLAP_DEC = 2.0f;
-// real name unknown: unread, in a second set of shirt flap values the DWARF's declaration order has a gap for; named after the first set (was unk_8ae678)
-static float AE_SHIRT_FLAP2_SKYDIVE_VOLUME = 4.0f;
 // real name unknown: unread, in a second set of shirt flap values the DWARF's declaration order has a gap for; named after the first set (was unk_8ae67c)
 static float AE_SHIRT_FLAP2_BIKE_MIN_FREQ = 0.8f;
 // real name unknown: unread, in a second set of shirt flap values the DWARF's declaration order has a gap for; named after the first set (was unk_8ae680)
 static float AE_SHIRT_FLAP2_BIKE_MAX_FREQ = 1.2f;
-// real name unknown: unread, in a second set of shirt flap values the DWARF's declaration order has a gap for; named after the first set (was unk_b613c4)
-static float AE_SHIRT_FLAP2_BIKE_FREQ_RANGE = AE_SHIRT_FLAP2_BIKE_MAX_FREQ - AE_SHIRT_FLAP2_BIKE_MIN_FREQ;
-// real name unknown: unread, in a second set of shirt flap values the DWARF's declaration order has a gap for; named after the first set (was unk_8ae684)
-static float AE_SHIRT_FLAP2_ON_FOOT_MAX_VOL = -4.0f;
-// real name unknown: unread, in a second set of shirt flap values the DWARF's declaration order has a gap for; named after the first set (was unk_8ae688)
-static float AE_SHIRT_FLAP2_PARACHUTE_MAX_VOL = -6.0f;
 // real name unknown: unread, in a second set of shirt flap values the DWARF's declaration order has a gap for; named after the first set (was unk_8ae68c)
 static float AE_SHIRT_FLAP2_PARACHUTE_MIN_FREQ = 1.0f;
 // real name unknown: unread, in a second set of shirt flap values the DWARF's declaration order has a gap for; named after the first set (was unk_8ae690)
 static float AE_SHIRT_FLAP2_PARACHUTE_MAX_FREQ = 1.6f;
-// real name unknown: unread, in a second set of shirt flap values the DWARF's declaration order has a gap for; named after the first set (was unk_b613c8)
-static float AE_SHIRT_FLAP2_PARACHUTE_FREQ_RANGE = AE_SHIRT_FLAP2_PARACHUTE_MAX_FREQ - AE_SHIRT_FLAP2_PARACHUTE_MIN_FREQ;
-// real name unknown: unread, in a second set of shirt flap values the DWARF's declaration order has a gap for; named after the first set (was unk_8ae694)
-static float AE_SHIRT_FLAP2_INC = 5.0f;
-// real name unknown: unread, in a second set of shirt flap values the DWARF's declaration order has a gap for; named after the first set (was unk_8ae698)
-static float AE_SHIRT_FLAP2_DEC = 2.0f;
 static float MIN_AUDIO_FLAP_SPEED_ON_FOOT = 0.5f;
 static float AUDIO_FLAP_SPEED_RANGE_ON_FOOT = 1.0f - MIN_AUDIO_FLAP_SPEED_ON_FOOT;
 static float AE_WIND_SHIRT_MIN_SMOOTHED_VOLUME = -20.0f;
@@ -1183,10 +1156,6 @@ void CAEPedAudioEntity::StopJetPackSound()
         m_pJetPackRoarSound = NULL;
     }
 }
-
-// Empty in this build, as in Android's: nothing starts m_pWindRushSound. PC has it here (nullsub_266, a bare `ret 8` for
-// the two floats), where Android's file has it last.
-void CAEPedAudioEntity::PlayWindRush(float fVolume, float fFrequency) {}
 
 void CAEPedAudioEntity::PlayShirtFlap(float fVolume, float fFrequency)
 {

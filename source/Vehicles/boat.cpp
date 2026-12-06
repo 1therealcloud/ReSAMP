@@ -768,32 +768,6 @@ void CBoat::Teleport(CVector NewCoors, Bool8 bClearOrientation)
     CWorld::Add(this);
 }
 
-void CBoat::DisplayHandlingData()
-{
-    char szBuffer[64];
-    int x = 1, y = 3; // unused
-
-    sprintf(szBuffer, "Thrust %3.2f", pHandling->Transmission.m_fEngineAcceleration * pHandling->fMass);
-
-    sprintf(szBuffer, "Rudder Angle  %3.2f", pHandling->fSteeringLock);
-}
-
-void CBoat::ModifyHandlingValue(const bool& bPlus)
-{
-    float fSign = -1.0f;
-    int nSign = 1; // unused
-
-    if (bPlus)
-        fSign = 1.0f;
-
-    switch (nCurrentField)
-    {
-        case 4:
-            pHandling->fSteeringLock += fSign;
-            break;
-    }
-}
-
 void CBoat::BlowUpCar(CEntity* pCulprit, Bool8 bInACutscene)
 {
     if (!m_nVehicleFlags.bCanBeDamaged)
@@ -914,36 +888,6 @@ void CBoat::PruneWakeTrail()
     }
 }
 
-bool CBoat::IsSectorAffectedByWake(CVector2D CentreCoords, float SemiSize, CBoat** apBoatList)
-{
-    UInt8 nFoundBoats = 0;
-    CBoat* pBoat;
-    float fRadius;
-
-    if (apFrameWakeGeneratingBoats[0] == NULL)
-        return false;
-
-    for (int16 i = 0; i < MAX_WAKE_GENERATING_BOATS; i++)
-    {
-        pBoat = apFrameWakeGeneratingBoats[i];
-        if (pBoat == NULL)
-            break;
-
-        for (int16 j = 0; j < pBoat->m_nNumWakeCoords; j++)
-        {
-            fRadius = fShapeLength * j + fShapeTime * (WAKE_LIFETIME - pBoat->m_fWakePtCounters[j]);
-            if (CMaths::Abs(pBoat->m_vecWakeCoords[j].x - CentreCoords.x) < fRadius + SemiSize && CMaths::Abs(pBoat->m_vecWakeCoords[j].y - CentreCoords.y) < fRadius + SemiSize)
-            {
-                apBoatList[nFoundBoats] = pBoat;
-                nFoundBoats = 1;
-                break;
-            }
-        }
-    }
-
-    return nFoundBoats;
-}
-
 void CBoat::AddWakePoint(CVector pos)
 {
     uint8 boatSpeed = m_vecMoveSpeed.Magnitude() * 100.0f;
@@ -1047,64 +991,5 @@ void CBoat::FillBoatList()
                 }
             }
         }
-    }
-}
-
-float CBoat::IsVertexAffectedByWake(CVector Coords, CBoat* pBoat, int16 nWakeQuadrant, bool bForceCheck)
-{
-    float fRadius, fRadiusSqr;
-    float xdiff, ydiff;
-    float fRangeSqr;
-    float fRangeDiffApprox;
-
-    if (bForceCheck)
-    {
-        nWakeSkipCounters[nWakeQuadrant] = 0;
-        nWakeSkipCounterVertex[nWakeQuadrant] = 8;
-    }
-    else if (nWakeSkipCounters[nWakeQuadrant] > 0)
-    {
-        return 0.0f;
-    }
-
-    for (int16 j = 0; j < pBoat->m_nNumWakeCoords; j++)
-    {
-        fRadius = fShapeLength * j + fShapeTime * (WAKE_LIFETIME - pBoat->m_fWakePtCounters[j]);
-        fRadiusSqr = fRadius * fRadius;
-
-        xdiff = pBoat->m_vecWakeCoords[j].x - Coords.x;
-        ydiff = pBoat->m_vecWakeCoords[j].y - Coords.y;
-
-        fRangeSqr = xdiff * xdiff + ydiff * ydiff;
-        if (fRangeSqr < fRadiusSqr)
-        {
-            nWakeSkipCounterVertex[nWakeQuadrant] = 0;
-            return 1.0f - MIN(1.0f, CMaths::Sqrt(fRangeSqr / fRadiusSqr) * fRangeMult + fTimeMult * (WAKE_LIFETIME - pBoat->m_fWakePtCounters[j]));
-        }
-
-        fRangeDiffApprox = fRangeSqr - fRadiusSqr;
-        if (fRangeDiffApprox > 20.0f)
-            nWakeSkipCounterVertex[nWakeQuadrant] = nWakeSkipCounterVertex[nWakeQuadrant] > 3 ? 3 : nWakeSkipCounterVertex[nWakeQuadrant];
-        else if (fRangeDiffApprox > 10.0f)
-            nWakeSkipCounterVertex[nWakeQuadrant] = nWakeSkipCounterVertex[nWakeQuadrant] > 2 ? 2 : nWakeSkipCounterVertex[nWakeQuadrant];
-    }
-
-    return 0.0f;
-}
-
-void CBoat::CheckForSkippingCalculations()
-{
-    for (int16 i = 0; i < NUM_WAKE_QUADRANTS; i++)
-    {
-        if (nWakeSkipCounterVertex[i] > 0 && nWakeSkipCounterVertex[i] < 8)
-        {
-            nWakeSkipCounters[i] = MAX(nWakeSkipCounterVertex[i], nWakeSkipCounters[i] - 1);
-        }
-        else if (nWakeSkipCounters[i] > 0)
-        {
-            nWakeSkipCounters[i] -= 1;
-        }
-
-        nWakeSkipCounterVertex[i] = 8;
     }
 }

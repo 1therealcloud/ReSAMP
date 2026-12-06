@@ -1126,18 +1126,6 @@ public:
             Flush();
         }
     }
-    void SetCanBeEmptied(const bool b)
-    {
-        if (0 == m_iRefCount && b == true)
-        {
-            m_bCanBeEmptied = false;
-            Flush();
-        }
-        else
-        {
-            m_bCanBeEmptied = b;
-        }
-    }
 
 private:
     int m_iProgress;
@@ -1165,7 +1153,6 @@ public:
     static CTaskComplexSequence ms_taskSequence[MAX_NUM_SEQUENCE_TASKS];
     static void CleanUpForShutdown();
     static void Init();
-    static int32 GetAvailableSlot(Bool8 bSequenceForMission);
     static int CountTasks(SArray<CTask*>&);
     static int CountEvents();
 };
@@ -1467,7 +1454,6 @@ public:
     }
     virtual bool8 CreateIKChain(CPed* pPed);
     void UpdatePointArmInfo(char* idString, CEntity* pEntity, int32 offsetBoneTag, RwV3d offsetPos, float speed, int32 blendTime);
-    CEntity* GetPointAtEntity();
 };
 
 class CTaskSimpleTriggerLookAt : public CTaskSimple
@@ -1533,9 +1519,7 @@ public:
     virtual bool MakeAbortable(CPed* pPed, const int iPriority, const CEvent* pEvent);
     virtual bool ProcessPed(CPed* pPed);
     int32 AddIKChainTask(CTaskSimpleIKChain* pIKChainTask, int32 slotID);
-    void RemoveIKChainTask(int32 slotID);
     void BlendOut(int32 slotID, int32 blendOutTime);
-    bool8 IsSlotEmpty(int32 slotID);
     CTaskSimpleIKChain* GetTaskAtSlot(int32 slotID);
 };
 
@@ -1710,14 +1694,6 @@ public:
     virtual CTask* CreateNextSubTask(CPed* pPed);
     virtual CTask* CreateFirstSubTask(CPed* pPed);
     virtual CTask* ControlSubTask(CPed* pPed);
-    int GetProgress1() const
-    {
-        return m_iProgress1;
-    }
-    int GetProgress2() const
-    {
-        return m_iProgress2;
-    }
     void SetProgress(const int iProgress1, const int iProgress2)
     {
         m_iProgress1 = iProgress1;

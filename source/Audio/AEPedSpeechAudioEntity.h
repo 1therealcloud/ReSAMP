@@ -79,10 +79,6 @@ public:
     {
         m_pAudioEntity = ae;
     }
-    CAESound* GetSound()
-    {
-        return m_pSound;
-    }
     void SetSound(CAESound* s)
     {
         m_pSound = s;
@@ -199,8 +195,6 @@ public:
     static void SetUpConversation();
     static Int16 GetAudioPedType(char* pString);
     static Int16 GetVoice(char* pString, Int16 AudioPedType);
-    static void DisableAllPedSpeech();
-    static void EnableAllPedSpeech();
     static Int16 GetCurrentCJMood();
     static void SetCJMood(Int16 nBasicMood, UInt32 nTimeInMilliseconds, Int16 nGangBanging, Int16 nFat, Int16 nWellDressed);
     static Bool8 IsCJDressedInForGangSpeech();
@@ -230,7 +224,6 @@ public:
     Bool8 GetVoiceAndTypeFromModel(Int32 iModel);
     Bool8 GetVoiceAndTypeForSpecialPed(uint32 HashKey);
     Bool8 GetSexFromModel(Int32 iModel);
-    Bool8 GetSexForSpecialPed(uint32 HashKey);
     void LoadAndPlaySpeech(UInt32 StartTimeDelay);
     Int16 GetSoundAndBankIDs(Int16 GlobalSpeechContext, Int16* pSpecificSpeechContext);
     Bool8 GetSoundAndBankIDsForScriptedSpeech(tAudioEvent ScriptID);
@@ -239,12 +232,9 @@ public:
     Bool8 IsGlobalContextImportantForStreaming(Int16 GlobalContext);
     Bool8 IsGlobalContextImportantForWidescreen(Int16 GlobalContext);
     Bool8 IsGlobalContextImportantForInterupting(Int16 GlobalContext);
-    Bool8 IsGlobalContextUberImportant(Int16 GlobalContext);
-    Int16 GetRepeatTime(Int16 GlobalSpeechContext);
     Int16 CanWePlayGlobalSpeechContext(Int16 GlobalSpeechContext);
     Bool8 CanPedSayGlobalContext(Int16 GlobalContext);
     Int16 CanWePlayScriptedSpeech();
-    Int16 GetNumSlotsPlayingContext(Int16 GlobalSpeechContext);
     UInt32 GetNextPlayTime(Int16 GlobalSpeechContext);
     void SetNextPlayTime(Int16 GlobalSpeechContext);
     Int16 GetNextMoodToUse(Int16 LastMood);

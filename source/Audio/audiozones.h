@@ -83,7 +83,6 @@ public:
     static void Update(bool bForceUpdate, CVector TestCoors);
     static void RegisterAudioSphere(char* pName, Int32 Sound, bool bActive, float CoorsX, float CoorsY, float CoorsZ, float Range);
     static void RegisterAudioBox(char* pName, Int32 Sound, bool bActive, float MinCoorsX, float MinCoorsY, float MinCoorsZ, float MaxCoorsX, float MaxCoorsY, float MaxCoorsZ);
-    static void SwitchAudioZone(char* pName, bool bNewActive);
 };
 
 // the audio zones' sounds (m_Sound of the spheres and boxes)

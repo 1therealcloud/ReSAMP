@@ -54,7 +54,6 @@ public:
         return wActorID < MAX_ACTORS && m_bActorSlotState[wActorID];
     }
     WORD FindIDFromGtaPtr(CPed* pGtaPed);
-    WORD FindInRay(float fMaxCameraDistance, const CVector& vecOrigin, const CVector& vecEnd);
     int GetLastActorId()
     {
         return m_iLastActorId;

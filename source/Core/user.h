@@ -15,7 +15,6 @@ public:
     void Init();
     GxtChar* GetForMap(float x, float y);
     void Process();
-    void ProcessAfterFrontEndShutDown();
     void Display();
 };
 

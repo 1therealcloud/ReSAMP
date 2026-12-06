@@ -86,9 +86,7 @@ public:
     Bool8 IsWithinArea(float x1, float y1, float x2, float y2) const;
     Bool8 IsWithinArea(float x1, float y1, float z1, float x2, float y2, float z2) const;
     static void InitMatrixArray();
-    static void ShutdownMatrixArray();
     void AllocateStaticMatrix();
-    void FreeStaticMatrix();
     void RemoveMatrix();
     // an if and two returns: CProjectileInfo::AddProjectile stores each arm into its local
     float GetHeading() const

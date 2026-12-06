@@ -68,8 +68,6 @@ public:
     void RemoveMember(Int32 OldMember);
     Int32 GetMember(Int32 Member);
     Int32 CountMembers();
-    Int32 PickRandomCar(bool bNotTooMany, const bool bOnlyPickNormalCars);
-    Int32 PickLeastUsedModel(Int32 MaxUsage);
     void SortBasedOnUsage();
 };
 
@@ -98,10 +96,8 @@ public:
     static bool IsSkateable(const CVector& vPos);
     static float PedCreationDistMultiplier();
     static bool IsSunbather(const Int32 iModelID);
-    static Int32 FindSpecificDriverModelForCar_ToUse(Int32 CarMI);
     static void RemoveSpecificDriverModelsForCar(Int32 CarMI);
     static void RemoveAllRandomPeds();
-    static void ConvertAllObjectsToDummyObjects();
     static void ConvertToDummyObject(CObject* pObject);
     static void ConvertToRealObject(class CDummyObject* pDummyObject);
     static bool TestRoomForDummyObject(CObject* pObject);
@@ -130,10 +126,7 @@ public:
     static bool m_bOnlyCreateRandomGangMembers;
     static bool m_bDontCreateRandomGangMembers;
     static bool m_bDontCreateRandomCops;
-    static CPed* AddPed(ePedType PedType, UInt32 PedOcc, const CVector& vecPosition, bool bGiveDefaultTask);
     static void RemovePed(CPed* pPed);
-    static Int32 ChooseCivilianOccupation(bool bMustBeMale, bool bMustBeFemale, Int32 MustHaveAnimGroup, Int32 AvoidThisOccupation, Int32 compatibleWithThisPedStat,
-                                          bool bOnlyOnFoots, bool bTestForUsedOccupations, bool bAtAttractor, char* pAttractorScriptName);
 
 private:
     static UInt16 m_CarGroups[NUM_CAR_GROUPS][MAX_CARS_IN_CAR_GROUP];
@@ -153,7 +146,6 @@ public:
     static void ManagePopulation();
     static bool8 ArePedStatsCompatible(int32 pedStat1, int32 pedStat2);
     static bool PedMICanBeCreatedAtThisAttractor(Int32 MI, char* pBrain);
-    static int32 ChooseCivilianOccupationForVehicle(bool bMustBeMale, CVehicle* pVeh);
     static void MoveCarsAndPedsOutOfAbandonedZones();
     // declared only
     static void FindCollisionZoneForCoors(CVector*, Int32*, eLevelName*);
@@ -165,10 +157,6 @@ public:
         Int32 Result = m_PedGroups[m_TranslationArray[PedGroup][WorldZone]][PedWithinGroup];
         return Result;
     }
-    static bool GetPedGroupPedIsEmpty(Int32 PedGroup, Int32 PedWithinGroup, Int32 WorldZone)
-    {
-        return m_PedGroups[m_TranslationArray[PedGroup][WorldZone]][PedWithinGroup] == POP_GROUP_EMPTY_SLOT;
-    }
     static void SetPedGroupPed(Int32 TotalPedGroup, Int32 PedWithinGroup, Int32 MI)
     {
         m_PedGroups[TotalPedGroup][PedWithinGroup] = MI;
@@ -176,14 +164,6 @@ public:
     static void SetPedGroupPedIsEmpty(Int32 TotalPedGroup, Int32 PedWithinGroup)
     {
         m_PedGroups[TotalPedGroup][PedWithinGroup] = POP_GROUP_EMPTY_SLOT;
-    }
-    static Int32 GetCarGroupCar(Int32 CarGroup, Int32 CarWithinGroup)
-    {
-        return m_CarGroups[CarGroup][CarWithinGroup];
-    }
-    static bool GetCarGroupCarIsEmpty(Int32 CarGroup, Int32 CarWithinGroup)
-    {
-        return m_CarGroups[CarGroup][CarWithinGroup] == POP_GROUP_EMPTY_SLOT;
     }
     static void SetCarGroupCar(Int32 CarGroup, Int32 CarWithinGroup, Int32 MI)
     {
@@ -200,10 +180,6 @@ public:
     static void SetNumPedsInGroup(Int32 TotalPedGroup, Int32 Num)
     {
         m_nNumPedsInGroup[TotalPedGroup] = Num;
-    }
-    static Int32 GetNumCarsInGroup(Int32 CarGroup)
-    {
-        return m_nNumCarsInGroup[CarGroup];
     }
     static void SetNumCarsInGroup(Int32 CarGroup, Int32 Num);
     static bool IsCarInCarGroup(Int32 CarGroup, Int32 MI);

@@ -57,19 +57,6 @@ void CSprite2d::SetTexture(char* pFilename, char* pMaskFilename)
         mpTexture = RwTextureRead(pFilename, pMaskFilename);
 }
 
-RwTexture* CSprite2d::SetAddressingUV(RwTextureAddressMode addressU, RwTextureAddressMode addressV)
-{
-    if (mpTexture)
-    {
-        RwTexture* tex1 = RwTextureSetAddressingU(mpTexture, addressU);
-        RwTexture* tex2 = RwTextureSetAddressingV(mpTexture, addressV);
-
-        return tex1;
-    }
-
-    return NULL;
-}
-
 RwTexture* CSprite2d::SetAddressing(RwTextureAddressMode address)
 {
     if (mpTexture)
@@ -103,11 +90,6 @@ void CSprite2d::AddToBuffer(const CRect& Rectangle, const CRGBA& rgba, float tu1
         RenderVertexBuffer();
 }
 
-bool CSprite2d::IsVertexBufferEmpty()
-{
-    return nextBufferVertex == 0;
-}
-
 // full when it hasn't room for one more quad (4 vertices, 6 indices)
 bool CSprite2d::IsVertexBufferFull()
 {
@@ -139,16 +121,6 @@ void CSprite2d::Draw(const CRect& Rectangle, const CRGBA& rgba)
     SetRenderState();
     RwIm2DRenderPrimitive_BUGFIX(rwPRIMTYPETRIFAN, maVertices, 4);
     RwRenderStateSet(rwRENDERSTATETEXTURERASTER, (void*)NULL);
-}
-
-void CSprite2d::DrawWithBilinearOffset(const CRect& Rectangle, const CRGBA& rgba)
-{
-    RwRaster* pRaster = RwTextureGetRaster(mpTexture);
-
-    SetVertices(Rectangle, rgba, rgba, rgba, rgba);
-    OffsetTexCoordForBilinearFiltering(RwRasterGetWidth(pRaster), RwRasterGetHeight(pRaster));
-    SetRenderState();
-    RwIm2DRenderPrimitive_BUGFIX(rwPRIMTYPETRIFAN, maVertices, 4);
 }
 
 void CSprite2d::Draw(const CRect& Rectangle, const CRGBA& rgba, float tu1, float tv1, float tu2, float tv2, float tu3, float tv3, float tu4, float tv4)
@@ -470,41 +442,11 @@ void CSprite2d::DrawRect(const CRect& Rectangle, const CRGBA& rgba)
     RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void*)FALSE);
 }
 
-void CSprite2d::DrawTxRect(const CRect& Rectangle, const CRGBA& rgba)
-{
-    SetVertices(Rectangle, rgba, rgba, rgba, rgba);
-    RwIm2DRenderPrimitive_BUGFIX(rwPRIMTYPETRIFAN, maVertices, 4);
-}
-
 void CSprite2d::DrawRect(const CRect& Rectangle, const CRGBA& topleftrgba, const CRGBA& toprightrgba, const CRGBA& bottomleftrgba, const CRGBA& bottomrightrgba)
 {
     RwRenderStateSet(rwRENDERSTATETEXTURERASTER, (void*)NULL);
 
     SetVertices(Rectangle, topleftrgba, toprightrgba, bottomleftrgba, bottomrightrgba);
-
-    RwIm2DRenderPrimitive_BUGFIX(rwPRIMTYPETRIFAN, maVertices, 4);
-}
-
-void CSprite2d::DrawRectXLU(const CRect& Rectangle, const CRGBA& topleftrgba, const CRGBA& toprightrgba, const CRGBA& bottomleftrgba, const CRGBA& bottomrightrgba)
-{
-    SetVertices(Rectangle, topleftrgba, toprightrgba, bottomleftrgba, bottomrightrgba);
-
-    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, (void*)NULL);
-    RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void*)TRUE);
-    RwRenderStateSet(rwRENDERSTATESRCBLEND, (void*)rwBLENDSRCALPHA);
-    RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void*)rwBLENDINVSRCALPHA);
-    RwIm2DRenderPrimitive_BUGFIX(rwPRIMTYPETRIFAN, maVertices, 4);
-}
-
-void CSprite2d::DrawAnyRect(float X1, float Y1, float X2, float Y2, float X3, float Y3, float X4, float Y4, const CRGBA& RGBA1, const CRGBA& RGBA2, const CRGBA& RGBA3,
-                            const CRGBA& RGBA4)
-{
-    SetVertices(X1, Y1, X2, Y2, X3, Y3, X4, Y4, RGBA1, RGBA2, RGBA3, RGBA4);
-
-    if (RGBA1.alpha == 255 && RGBA2.alpha == 255 && RGBA3.alpha == 255 && RGBA4.alpha == 255)
-        RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void*)FALSE);
-    else
-        RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void*)TRUE);
 
     RwIm2DRenderPrimitive_BUGFIX(rwPRIMTYPETRIFAN, maVertices, 4);
 }
@@ -561,46 +503,6 @@ void CSprite2d::DrawCircleAtNearClip(const CVector2D& CenterOfCircle, float Radi
 
         RwIm2DRenderTriangle(maVertices, 3, 2, 1, 0);
     }
-}
-
-void CSprite2d::SetVerticesForSniper(const CRect& Rectangle, const CRGBA& TopLeftrgba, const CRGBA& TopRightrgba, const CRGBA& BottomLeftrgba, const CRGBA& BottomRightrgba)
-{
-    float fRecipCameraZ, fScreenZ;
-
-    fScreenZ = NearScreenZ + SNIPER_SCREEN_Z_BIAS;
-    fRecipCameraZ = RecipNearClip;
-
-    RwIm2DVertexSetScreenX(&maVertices[0], Rectangle.left);
-    RwIm2DVertexSetScreenY(&maVertices[0], Rectangle.bottom);
-    RwIm2DVertexSetScreenZ(&maVertices[0], fScreenZ);
-    RwIm2DVertexSetRecipCameraZ(&maVertices[0], fRecipCameraZ);
-    RwIm2DVertexSetU(&maVertices[0], 0.0f, fRecipCameraZ);
-    RwIm2DVertexSetV(&maVertices[0], 0.0f, fRecipCameraZ);
-    RwIm2DVertexSetIntRGBA(&maVertices[0], BottomLeftrgba.red, BottomLeftrgba.green, BottomLeftrgba.blue, BottomLeftrgba.alpha);
-
-    RwIm2DVertexSetScreenX(&maVertices[1], Rectangle.right);
-    RwIm2DVertexSetScreenY(&maVertices[1], Rectangle.bottom);
-    RwIm2DVertexSetScreenZ(&maVertices[1], fScreenZ);
-    RwIm2DVertexSetRecipCameraZ(&maVertices[1], fRecipCameraZ);
-    RwIm2DVertexSetU(&maVertices[1], 1.0f, fRecipCameraZ);
-    RwIm2DVertexSetV(&maVertices[1], 0.0f, fRecipCameraZ);
-    RwIm2DVertexSetIntRGBA(&maVertices[1], BottomRightrgba.red, BottomRightrgba.green, BottomRightrgba.blue, BottomRightrgba.alpha);
-
-    RwIm2DVertexSetScreenX(&maVertices[2], Rectangle.right);
-    RwIm2DVertexSetScreenY(&maVertices[2], Rectangle.top);
-    RwIm2DVertexSetScreenZ(&maVertices[2], fScreenZ);
-    RwIm2DVertexSetRecipCameraZ(&maVertices[2], fRecipCameraZ);
-    RwIm2DVertexSetU(&maVertices[2], 1.0f, fRecipCameraZ);
-    RwIm2DVertexSetV(&maVertices[2], 1.0f, fRecipCameraZ);
-    RwIm2DVertexSetIntRGBA(&maVertices[2], TopRightrgba.red, TopRightrgba.green, TopRightrgba.blue, TopRightrgba.alpha);
-
-    RwIm2DVertexSetScreenX(&maVertices[3], Rectangle.left);
-    RwIm2DVertexSetScreenY(&maVertices[3], Rectangle.top);
-    RwIm2DVertexSetScreenZ(&maVertices[3], fScreenZ);
-    RwIm2DVertexSetRecipCameraZ(&maVertices[3], fRecipCameraZ);
-    RwIm2DVertexSetU(&maVertices[3], 0.0f, fRecipCameraZ);
-    RwIm2DVertexSetV(&maVertices[3], 1.0f, fRecipCameraZ);
-    RwIm2DVertexSetIntRGBA(&maVertices[3], TopLeftrgba.red, TopLeftrgba.green, TopLeftrgba.blue, TopLeftrgba.alpha);
 }
 
 void CSprite2d::OffsetTexCoordForBilinearFiltering(float xsize, float ysize)

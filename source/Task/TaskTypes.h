@@ -414,7 +414,6 @@ public:
 private:
     static void IsKillPedTask(const CTask* pTask, bool& bIsKillPedTask, bool& bIsKillPlayerTask);
     static void IsFollowPedTask(const CTask* pTask, bool& bIsFollowPedTask, bool& bIsFollowPlayerTask);
-    static void IsFleePedTask(const CTask* pTask, bool& bIsFleePedTask, bool& bIsFleePlayerTask);
 
 public:
     // ComputeTaskCategory's results

@@ -631,31 +631,6 @@ void CFonts::DrawLittleText(const char* text, RECT rect, int format, DWORD color
     m_pLittleFont->DrawTextA(true, text, -1, &rect, format, color);
 }
 
-void CFonts::DrawLicensePlateText(const char* text, RECT rect, DWORD color)
-{
-    if (!text || !*text)
-        return;
-    if (strlen(text) > 100000)
-        return;
-    strncpy_s(m_szTempBuffer, 100001, text, _TRUNCATE);
-    ChatStripColorTags(m_szTempBuffer);
-    int length = (int)strlen(m_szTempBuffer);
-    const DWORD format = DT_NOCLIP | DT_CENTER | DT_VCENTER;
-    rect.top -= 2;
-    m_pLicensePlateFont->DrawTextA(true, m_szTempBuffer, length, &rect, format, 0xb4f0eee4);
-    rect.top += 2;
-    rect.left += 2;
-    m_pLicensePlateFont->DrawTextA(true, m_szTempBuffer, length, &rect, format, 0xb4f0eee4);
-    rect.left -= 2;
-    rect.top += 2;
-    m_pLicensePlateFont->DrawTextA(true, m_szTempBuffer, length, &rect, format, 0xb4f0eee4);
-    rect.top -= 2;
-    rect.left -= 2;
-    m_pLicensePlateFont->DrawTextA(true, m_szTempBuffer, length, &rect, format, 0xb4f0eee4);
-    rect.left += 2;
-    m_pLicensePlateFont->DrawTextA(true, text, -1, &rect, format, color);
-}
-
 int FontGetHeight()
 {
     int width = GuiScreenWidth(), height;

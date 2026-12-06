@@ -48,16 +48,6 @@ void CPtrListDoubleLink::Flush()
     }
 }
 
-Int32 CPtrList::CountElements()
-{
-    Int32 Result = 0;
-    CPtrNode* pNode;
-
-    for (pNode = GetHeadPtr(); pNode; pNode = pNode->GetNextPtr())
-        Result++;
-    return Result;
-}
-
 bool CPtrList::IsMemberOfList(void* pMember)
 {
     CPtrNode* pNode;

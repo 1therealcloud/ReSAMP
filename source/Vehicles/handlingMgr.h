@@ -459,7 +459,6 @@ public:
 private:
     int FindExactWord(char* szLine, char* szArray, int nWidth, int nMaxCount);
     void LoadHandlingData();
-    void ConvertDataToWorldUnits(tHandlingData* pHand);
     void ConvertDataToGameUnits(tHandlingData* pHand);
 
 public:
@@ -473,7 +472,6 @@ public:
     {
         return &m_aBikeHandlingData[bike - FIRST_BIKE_HANDLING];
     }
-    void ConvertBikeDataToWorldUnits(tBikeHandlingData* pBikeHand);
     void ConvertBikeDataToGameUnits(tBikeHandlingData* pBikeHand);
     tFlyingHandlingData* GetFlyingPointer(uint8 plane);
     tBoatHandlingData* GetBoatPointer(uint8 boat);

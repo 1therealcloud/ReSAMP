@@ -207,8 +207,6 @@ static float sfWindOffset;
 static bool sbWindOffset = true;
 static float sfWindFreq;
 static float sfOldFreqLeft = 1.0f;
-// unused
-static float sfOldFreqRight = 1.0f;
 static float AE_SWITCH_PROBABILITY = 0.07f;
 static float fWindRatioLowerRange[3][2] = {{0.0f, 0.0f}, {0.3f, 0.4f}, {1.0001f, 0.5f}};
 static float fWindRatioUpperRange[3][2] = {{0.0f, 0.5f}, {0.3f, 1.0f}, {1.0001f, 1.0f}};

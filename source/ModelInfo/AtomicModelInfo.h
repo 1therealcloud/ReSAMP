@@ -52,7 +52,6 @@ public:
     {
         return (RpAtomic*)m_pRwObject;
     }
-    RpAtomic* GetAtomicFromDistance(float dist);
     uint32 GetWetRoadReflection() const
     {
         return m_flags & MI_WET_ROAD_REFLECTION;
@@ -81,10 +80,6 @@ public:
     {
         if (isGeneric)
             m_flags = (m_flags & ~MI_ATOMIC_SPECIAL_MASK) | MI_ATOMIC_ARTISTGLASS << MI_ATOMIC_SPECIAL_SHIFT;
-    }
-    uint32 GetIsTag() const
-    {
-        return (m_flags & MI_ATOMIC_SPECIAL_MASK) == MI_ATOMIC_TAG << MI_ATOMIC_SPECIAL_SHIFT;
     }
     void SetIsTag(uint32 isGeneric)
     {
@@ -138,10 +133,6 @@ public:
         return (m_flags & MI_ATOMIC_SPECIAL_MASK) == MI_ATOMIC_CRANE << MI_ATOMIC_SPECIAL_SHIFT;
     }
     void SetIsCrane(uint32);
-    uint32 GetIsDisplayInWetOnly() const
-    {
-        return (m_flags & MI_ATOMIC_SPECIAL_MASK) == MI_ATOMIC_DISPLAY_WET_ONLY << MI_ATOMIC_SPECIAL_SHIFT;
-    }
     void SetIsDisplayInWetOnly(uint32 isDisplayWet)
     {
         if (isDisplayWet)

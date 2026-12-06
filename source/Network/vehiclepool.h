@@ -105,9 +105,6 @@ public:
     {
         return m_iLastVehicleId;
     }
-
-    void SetForRespawn(WORD VehicleID);
-    void NotifyVehicleDeath(WORD VehicleID);
     void AssignSpecialParams(WORD VehicleID, BYTE byteObjective, BYTE byteDoorsLocked);
     void LinkToInterior(WORD VehicleID, int iInterior);
     void SetNumberPlate(WORD VehicleID, const char* szPlate);

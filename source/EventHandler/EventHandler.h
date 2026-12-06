@@ -40,9 +40,7 @@ public:
     void ClearAllEvents();
     void ClearTempEvent();
     void ClearNonTempEvent();
-    int GetCurrentEventPriority() const;
     CEvent* GetCurrentEvent() const;
-    CEvent* GetStoredActiveEvent() const;
     bool IsRespondingToEvent(const int iEventType) const;
     void TickStoredEvent(CPed* pPed);
     int CountEvents() const;
@@ -95,8 +93,6 @@ public:
     int CountEvents() const;
 
 private:
-    void RecordActiveEvent(const CEvent& event);
-    void RecordPassiveEvent(const CEvent& event);
     void ComputeEventResponseTask(CEvent* pEvent, CTask* pAbortedTaskEventResponse);
     void ComputeDraggedOutCarResponse(CEvent* pEvent, CTask* pTaskActive, CTask* pTaskActiveSimplest);
     void ComputeVehicleCollisionResponse(CEvent* pEvent, CTask* pTaskActive, CTask* pTaskActiveSimplest);
@@ -124,7 +120,6 @@ private:
     void ComputePotentialPedCollideResponse(CEvent* pEvent, CTask* pTaskActive, CTask* pTaskActiveSimplest);
     void ComputeVehicleToStealResponse(CEvent* pEvent, CTask* pTaskActive, CTask* pTaskActiveSimplest);
     void ComputeKnockOffBikeResponse(CEvent* pEvent, CTask* pTaskActive, CTask* pTaskActiveSimplest);
-    void ComputeGunAimedAtResponse(CEvent* pEvent, CTask* pTaskActive, CTask* pTaskActiveSimplest);
     void ComputeScriptCommandResponse(CEvent* pEvent, CTask* pTaskActive, CTask* pTaskActiveSimplest);
     void ComputeVehicleDiedResponse(CEvent* pEvent, CTask* pTaskActive, CTask* pTaskActiveSimplest);
     void ComputePedFriendResponse(CEvent* pEvent, CTask* pTaskActive, CTask* pTaskActiveSimplest);

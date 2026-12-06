@@ -33,42 +33,6 @@ void CPlayerSkin::Shutdown()
     CTxdStore::RemoveTxdSlot(m_txdSlot);
 }
 
-void CPlayerSkin::BeginFrontendSkinEdit() {}
-
-void CPlayerSkin::EndFrontendSkinEdit() {}
-
-void CPlayerSkin::RenderFrontendSkinEdit()
-{
-    static float rotation = 0.0f;
-    static UInt32 LastFlash = 0;
-
-    RwMatrix* pCamMat = RwFrameGetMatrix(RwCameraGetFrame(Scene.camera));
-    RwV3d xaxis;
-    RwV3d yaxis = {0.0f, 1.0f, 0.0f};
-    RwV3d zaxis;
-    RwV3d offset = {PLAYERSKIN_OFFSET_X, PLAYERSKIN_OFFSET_Y, PLAYERSKIN_OFFSET_Z};
-    RwFrame* pFrame = RpClumpGetFrame(gpPlayerClump);
-    RwRGBAReal ambColour = {PLAYERSKIN_AMBIENT, PLAYERSKIN_AMBIENT, PLAYERSKIN_AMBIENT, 1.0f};
-
-    if (CTimer::GetCurrentTimeInPauseMode() - LastFlash > PLAYERSKIN_ROTATE_INTERVAL)
-    {
-        rotation += PLAYERSKIN_ROTATE_STEP;
-        if (rotation > 360.0f)
-            rotation -= 360.0f;
-
-        LastFlash = CTimer::m_snTimeInMillisecondsPauseMode;
-    }
-
-    RwFrameTransform(pFrame, pCamMat, rwCOMBINEREPLACE);
-    RwFrameTranslate(pFrame, &offset, rwCOMBINEPRECONCAT);
-    RwFrameRotate(pFrame, &yaxis, rotation, rwCOMBINEPRECONCAT);
-    RwFrameUpdateObjects(pFrame);
-
-    SetAmbientColours(&ambColour);
-
-    RpClumpRender(gpPlayerClump);
-}
-
 RwTexture* CPlayerSkin::GetSkinTexture(const char* pName)
 {
     RwTexture* pTexture;

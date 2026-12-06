@@ -184,7 +184,6 @@ public:
     // bool in Android, but PC's leaves al alone and CRealTimeShadowManager::Update never asks
     static void StoreRealTimeShadow(CPhysical* pPhysical, float ShadowDisplacementX, float ShadowDisplacementY, float ShadowFrontX, float ShadowFrontY, float ShadowSideX,
                                     float ShadowSideY);
-    static void StoreShadowForTree(CEntity* pTree);
     static void StoreShadowForPole(CEntity* pPole, float OffsetX, float OffsetY, float ShiftUp, float Length, float Width, UInt32 Number);
     static void SetRenderModeForShadowType(UInt8 ShadowType);
     static void RenderStoredShadows();
@@ -206,8 +205,6 @@ public:
                                     UInt8 Blue, float ShadowDepth, float TextureScale, CPolyBunch** ppBunch, CRealTimeShadow* pRealTimeShadow, UInt8* lightingMult);
     static void UpdateStaticShadows();
     static void UpdatePermanentShadows();
-    static void RemoveOilInArea(float MinX, float MaxX, float MinY, float MaxY);
-    static void PrintDebugPoly(CVector* pVect1, CVector* pVect2, CVector* pVect3);
     static void CalcPedShadowValues(CVector UnitVecToLight, float* pShadowFrontX, float* pShadowFrontY, float* pShadowSideX, float* pShadowSideY, float* pShadowDisplacementX,
                                     float* pShadowDisplacementY);
     static void RenderExtraPlayerShadows();

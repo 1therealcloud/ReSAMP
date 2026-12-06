@@ -464,20 +464,15 @@ public:
     static UInt32 m_MaxHealthCounter;
     static UInt32 m_AddToHealthCounter;
     static int32 m_LastWeaponTypeFired;
-    static char* GetStatID(UInt16 index);
-    static bool8 GetStatType(UInt16 index);
     static float GetStatValue(UInt16 index);
     static void SetStatValue(UInt16 index, float NewValue);
     static bool8 PopulateFavoriteRadioStationList();
-    static float GetFavoriteRadioStationList(Int32 station);
     static Int32* GetFullFavoriteRadioStationList();
     static Int32 FindMostFavoriteRadioStation();
-    static Int32 FindLeastFavoriteRadioStation();
     static void Init();
     static bool Save();
     static bool Load();
     static void LoadActionReactionStats();
-    static Int32 FindMaxNumberOfGroupMembers();
     static void UpdateFatAndMuscleStats(uint32 nExerciseRate);
     static void UpdateStatsWhenSprinting();
     static void UpdateStatsWhenRunning();
@@ -487,7 +482,6 @@ public:
     static void UpdateStatsWhenFlying(CVehicle* pVehicle);
     static void UpdateStatsWhenOnMotorBike(CBike* pBike);
     static void UpdateStatsWhenWeaponHit(int32 nWeaponType);
-    static void UpdateStatsWhenFighting();
     static void UpdateStatsOnRespawn();
     static void UpdateStatsAddToHealth(uint32 nAdd);
     static float GetFatAndMuscleModifier(eStatModAbilities nAbility);

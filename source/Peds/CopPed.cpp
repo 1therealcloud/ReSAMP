@@ -209,15 +209,6 @@ int32 CCopPed::AddCriminalToKill(CPed* pCriminal)
     return index;
 }
 
-void CCopPed::RemoveCriminalToKill(CPed* pCriminal, int32 i)
-{
-    if (m_aCriminalsImAfter[i])
-    {
-        CLEAN_UP_REFERENCE(m_aCriminalsImAfter[i], (CEntity**)&m_aCriminalsImAfter[i]);
-        m_aCriminalsImAfter[i] = NULL;
-    }
-}
-
 void CCopPed::ClearCriminalsToKill()
 {
     for (int32 i = 0; i < NUM_COP_CRIMINALS; i++)

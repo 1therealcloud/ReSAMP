@@ -148,38 +148,6 @@ int CCarEnterExit::ComputeOppositeDoorFlag(const CVehicle& vehicle, const int iD
     return iDoorFlag;
 }
 
-bool CCarEnterExit::IsDriverDoorFlag(const CVehicle& vehicle, const uint8 flag, const bool bSettingFlags)
-{
-    bool bIsDoor = false;
-    if (bSettingFlags && (vehicle.GetBaseVehicleType() == VEHICLE_TYPE_BIKE || vehicle.UsesTandemSeating()))
-    {
-        switch (flag)
-        {
-            case CAR_DOOR_FLAG_FRONT_SEAT:
-                bIsDoor = true;
-                break;
-            case CAR_DOOR_FLAG_REAR_SEAT:
-                bIsDoor = false;
-                break;
-        }
-    }
-    else
-    {
-        switch (flag)
-        {
-            case CAR_DOOR_FLAG_LF:
-                bIsDoor = true;
-                break;
-            case CAR_DOOR_FLAG_LR:
-            case CAR_DOOR_FLAG_RF:
-            case CAR_DOOR_FLAG_RR:
-                bIsDoor = false;
-                break;
-        }
-    }
-    return bIsDoor;
-}
-
 bool CCarEnterExit::IsRoomForPedToLeaveCar(const CVehicle& vehicle, const int iDoor, CVector* pvecCarJackOffset)
 {
     CVector vecLocalSeatPosition, Seat, ExitPoint, ExtendedExitPoint, AnimExitPoint, vecAnimPos, Diff;
@@ -578,21 +546,6 @@ bool CCarEnterExit::IsCarSlowJackRequired(const CVehicle& vehicle, const int iDo
     return b;
 }
 
-CPed* CCarEnterExit::ComputeQuickJackedPed(const CVehicle& vehicle, const int iTargetDoor)
-{
-    CPed* pPed = NULL;
-    switch (iTargetDoor)
-    {
-        case CAR_DOOR_LF:
-            pPed = vehicle.pDriver;
-            break;
-        case CAR_DOOR_LR:
-            pPed = vehicle.pPassengers[1];
-            break;
-    }
-    return pPed;
-}
-
 CPed* CCarEnterExit::ComputeSlowJackedPed(const CVehicle& vehicle, const int iTargetDoor)
 {
     CPed* pPed = NULL;
@@ -849,13 +802,6 @@ void CCarEnterExit::MakeUndraggedPassengerPedsLeaveCar(const CVehicle& vehicle, 
             pPassenger->GetPedIntelligence()->AddEvent(event, false);
         }
     }
-}
-
-void CCarEnterExit::MakeUndraggedDriverPedLeaveCar(const CVehicle& vehicle, const CPed& pedGettingIn)
-{
-    CPed* pDriver = vehicle.pDriver;
-    CEventDraggedOutCar event(&vehicle, &pedGettingIn, true);
-    pDriver->GetPedIntelligence()->AddEvent(event, false);
 }
 
 void CCarEnterExit::RemoveCarSitAnim(const CPed& ped)
@@ -1552,104 +1498,6 @@ CVector CTaskUtilityLineUpPedWithCar::GetLocalPositionToOpenCarDoor(CVehicle* pV
     }
 
     return vecPositionToRunAnim;
-}
-
-void CCarEnterExit::QuitEnteringCar(CPed* pPed, CVehicle* pVehicle, const int iTargetDoor, bool bCarJacker)
-{
-    RemoveGetInAnims(*pPed);
-    pPed->RestartNonPartialAnims();
-
-    CAnimBlendAssociation* pAnim = RpAnimBlendClumpGetAssociation((RpClump*)pPed->m_pRwObject, ANIM_STD_IDLE);
-    if (!pAnim)
-        CAnimManager::BlendAnimation((RpClump*)pPed->m_pRwObject, pPed->m_motionAnimGroup, ANIM_STD_IDLE, 1000.0f);
-
-    if (bCarJacker)
-        pVehicle->m_nVehicleFlags.bIsBeingCarJacked = false;
-
-    if (pVehicle->m_nNumGettingIn > 0)
-        pVehicle->m_nNumGettingIn--;
-
-    if (pVehicle->GetBaseVehicleType() == VEHICLE_TYPE_BIKE || pVehicle->UsesTandemSeating())
-    {
-        if (iTargetDoor == CAR_DOOR_LF || iTargetDoor == CAR_DOOR_RF)
-            pVehicle->ClearGettingInFlags(CAR_DOOR_FLAG_FRONT_SEAT);
-        else if (iTargetDoor == CAR_DOOR_LR || iTargetDoor == CAR_DOOR_RR)
-            pVehicle->ClearGettingInFlags(CAR_DOOR_FLAG_REAR_SEAT);
-        ((CBike*)pVehicle)->m_nBikeFlags.bGettingPickedUp = false;
-    }
-    else
-    {
-        switch (iTargetDoor)
-        {
-            case CAR_DOOR_LF:
-                if (pVehicle->m_nMaxPassengers > 0)
-                    pVehicle->ClearGettingInFlags(CAR_DOOR_FLAG_LF);
-                else
-                    pVehicle->ClearGettingInFlags(CAR_DOOR_FLAG_LEFT_SIDE);
-                break;
-            case CAR_DOOR_LR:
-                if (pVehicle->m_nMaxPassengers > 0)
-                    pVehicle->ClearGettingInFlags(CAR_DOOR_FLAG_LR);
-                else
-                    pVehicle->ClearGettingInFlags(CAR_DOOR_FLAG_LEFT_SIDE);
-                break;
-            case CAR_DOOR_RF:
-                pVehicle->ClearGettingInFlags(CAR_DOOR_FLAG_RF);
-                break;
-            case CAR_DOOR_RR:
-                pVehicle->ClearGettingInFlags(CAR_DOOR_FLAG_RR);
-                break;
-        }
-    }
-
-    pPed->SetUsesCollision(true);
-}
-
-bool CCarEnterExit::SetPedInCarDirect(CPed* pPed, CVehicle* pVehicle, const int iTargetDoor, bool bDriver)
-{
-    if (bDriver)
-    {
-        CTaskSimpleCarSetPedInAsDriver task(pVehicle, NULL);
-        task.SetIsWarpingPedIntoCar();
-        task.ProcessPed(pPed);
-
-        CTaskComplexCarDrive* p = new CTaskComplexCarDriveWander(pVehicle, pVehicle->AutoPilot.DrivingMode, (float)pVehicle->AutoPilot.CruiseSpeed);
-        p->SetAsDriver(true);
-        pPed->GetPedIntelligence()->AddTaskPrimary(p, false);
-    }
-    else
-    {
-        const int passengerIndex = ComputePassengerIndexFromCarDoor(*pVehicle, iTargetDoor);
-        CTaskSimpleCarSetPedInAsPassenger task(pVehicle, iTargetDoor, NULL);
-        task.SetIsWarpingPedIntoCar();
-        task.ProcessPed(pPed);
-
-        if (pVehicle->GetBaseVehicleType() == VEHICLE_TYPE_BIKE)
-        {
-            CTaskComplexCarDrive* p = new CTaskComplexCarDrive(pVehicle);
-            p->SetAsDriver(false);
-            pPed->GetPedIntelligence()->AddTaskPrimary(p, false);
-        }
-
-        if (pVehicle->pDriver && pPed->GetCharCreatedBy() != MISSION_CHAR)
-            pPed->m_acquaintances.SetAsAcquaintance(ACQUAINTANCE_TYPE_PED_RESPECT, CPedType::GetPedFlag(pVehicle->pDriver->GetPedType()));
-        if (pVehicle->pDriver && pVehicle->pDriver->GetCharCreatedBy() != MISSION_CHAR)
-            pVehicle->pDriver->m_acquaintances.SetAsAcquaintance(ACQUAINTANCE_TYPE_PED_RESPECT, CPedType::GetPedFlag(pPed->GetPedType()));
-
-        int i;
-        for (i = 0; i < passengerIndex; i++)
-        {
-            CPed* pPassenger = pVehicle->pPassengers[i];
-            if (pPassenger)
-            {
-                if (pPed->GetCharCreatedBy() != MISSION_CHAR)
-                    pPed->m_acquaintances.SetAsAcquaintance(ACQUAINTANCE_TYPE_PED_RESPECT, CPedType::GetPedFlag(pPassenger->GetPedType()));
-                if (pPassenger->GetCharCreatedBy() != MISSION_CHAR)
-                    pPassenger->m_acquaintances.SetAsAcquaintance(ACQUAINTANCE_TYPE_PED_RESPECT, CPedType::GetPedFlag(pPed->GetPedType()));
-            }
-        }
-    }
-    return true;
 }
 
 bool CCarEnterExit::GetNearestCarPassengerDoor(const CPed& ped, const CVehicle& vehicle, CVector& vDoorPos, int& iDoor, const bool bRequireSeatNotBeingUsed,

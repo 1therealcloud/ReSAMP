@@ -126,10 +126,6 @@ public:
         else
             m_flags &= ~MI_CLUMP_HAS_COMPLEX_HIERARCHY;
     }
-    uint32 GetIsDoor() const
-    {
-        return m_flags & MI_CLUMP_IS_DOOR;
-    }
     void SetIsDoor(uint32 isDoor)
     {
         if (isDoor)

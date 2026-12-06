@@ -1294,11 +1294,6 @@ void CObject::ObjectFireDamage(float Amount, CEntity* pEntityResponsible)
     }
 }
 
-void CObject::SetObjectTargettable(Bool8 bTargettable)
-{
-    m_nObjectFlags.bCanBeTargettedByPlayer = bTargettable;
-}
-
 // != 0: returning the bit as it is gives and eax, 1 where the original has and al, 1
 Bool8 CObject::CanBeTargetted()
 {
@@ -1353,46 +1348,6 @@ void CObject::TryToFreeUpTempObjects(int32 num)
     }
 }
 
-void CObject::DeleteAllTempObjects()
-{
-    CObject* pObj;
-    CObjectPool& pObjPool = CPools::GetObjectPool();
-    int32 nPoolSize = pObjPool.GetSize();
-
-    for (int32 i = 0; i < nPoolSize; i++)
-    {
-        pObj = pObjPool.GetSlot(i);
-        if (pObj)
-        {
-            if (pObj->ObjectCreatedBy == TEMP_OBJECT)
-            {
-                CWorld::Remove(pObj);
-                delete pObj;
-            }
-        }
-    }
-}
-
-void CObject::DeleteAllMissionObjects()
-{
-    CObject* pObj;
-    CObjectPool& pObjPool = CPools::GetObjectPool();
-    int32 nPoolSize = pObjPool.GetSize();
-
-    for (int32 i = 0; i < nPoolSize; i++)
-    {
-        pObj = pObjPool.GetSlot(i);
-        if (pObj)
-        {
-            if (pObj->ObjectCreatedBy == MISSION_OBJECT || pObj->ObjectCreatedBy == MISSION_BRAIN_OBJECT)
-            {
-                CWorld::Remove(pObj);
-                delete pObj;
-            }
-        }
-    }
-}
-
 void CObject::DeleteAllTempObjectsInArea(CVector Centre, float Radius)
 {
     CObject* pObj;
@@ -1417,47 +1372,6 @@ void CObject::DeleteAllTempObjectsInArea(CVector Centre, float Radius)
             }
         }
     }
-}
-
-float CObject::GetRopeHeight()
-{
-    Int32 RopeIndex = CRopes::FindRope((u_native)this);
-
-    return CRopes::aRopes[RopeIndex].m_fWinchHeight;
-}
-
-void CObject::SetRopeHeight(float Val)
-{
-    Int32 RopeIndex = CRopes::FindRope((u_native)this);
-
-    CRopes::aRopes[RopeIndex].m_fWinchHeight = Val;
-}
-
-CPhysical* CObject::GetObjectCarriedWithRope()
-{
-    Int32 RopeIndex = CRopes::FindRope((u_native)this);
-
-    return CRopes::aRopes[RopeIndex].m_pWinchCarriedObject;
-}
-
-void CObject::ReleaseObjectCarriedWithRope()
-{
-    Int32 RopeIndex = CRopes::FindRope((u_native)this);
-
-    CRopes::aRopes[RopeIndex].ReleasePickedUpObject();
-}
-
-void CObject::GrabObjectToCarryWithRope(CPhysical* pTarget)
-{
-    Int32 RopeIndex = CRopes::FindRope((u_native)this);
-
-    CRopes::aRopes[RopeIndex].ReleasePickedUpObject();
-    CRopes::aRopes[RopeIndex].m_pWinchCarriedObject = pTarget;
-    REGISTER_REFERENCE(pTarget, (CEntity**)&CRopes::aRopes[RopeIndex].m_pWinchCarriedObject);
-
-    CRopes::aRopes[RopeIndex].m_pWinchHookObject->SetPosition(CRopes::aRopes[RopeIndex].m_pWinchCarriedObject->GetMatrix() *
-                                                              CVector(0.0f, 0.0f, CRopes::FindPickUpHeight(pTarget)));
-    CRopes::aRopes[RopeIndex].m_pWinchHookObject->SetUsesCollision(false);
 }
 
 void CObject::AddToControlCodeList()

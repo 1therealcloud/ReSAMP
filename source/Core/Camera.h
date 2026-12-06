@@ -122,7 +122,6 @@ class CCam
 {
 public:
     bool Using3rdPersonMouseCam();
-    void DoCamBump(float fBumpHorz, float fBumpVert);
     bool GetWeaponFirstPersonOn();
     // the camera modes (an anonymous enum in the DWARF, Camera.h:101)
     enum
@@ -338,7 +337,6 @@ public:
     bool GetBoatLook_L_R_HeightOffset(float& HeightOffset);
     void GetVectorsReadyForRW();
     bool LookBehind();
-    bool LookLeft();
     bool LookRight(bool bIsRight);
     // From the DWARF (Camera.h:297-306): declared in the original, with no PC function known to be them
     bool CollisionPointsVerticalLineCheck(const CVector&, const float&, const CVector&, const float, const float, float&, bool, const CVector&);
@@ -347,7 +345,6 @@ public:
     void PrintMode();
     void KeepTrackOfTheSpeed(const CVector& TheSource, const CVector& TheTargetToLookAt, const CVector& TheUpVector, const float& TrueAlpha, const float& TrueBeta,
                              const float& TheFOV);
-    bool RotCamIfInFrontCar(const CVector& TargetCoors, float TargetOrientation);
     void Process_Fixed(const CVector& ThisCamsTarget, float TargetOrientation, float SpeedVar, float SpeedVarDesired);
     void Process_SpecialFixedForSyphon(const CVector& ThisCamsTarget, float TargetOrientation, float SpeedVar, float SpeedVarDesired);
     void Process_1stPerson(const CVector& ThisCamsTarget, float TargetOrientation, float SpeedVar, float SpeedVarDesired);
@@ -368,7 +365,6 @@ public:
     bool CheckCollisionAboveVehicle(class CVehicle*, CVector*);
     void ResetFirstPersonUpCastFixer();
     void ClipAlpha();
-    void ProcessBetaForCar(const CVector&, float, float);
     void Process_Rocket(const CVector& ThisCamsTarget, float TargetOrientation, float SpeedVar, float SpeedVarDesired, bool bHeatSeeking);
     void Process_AttachedCam();
     void Process_AimWeapon(const CVector& ThisCamsTarget, float TargetOrientation, float SpeedVar, float SpeedVarDesired);
@@ -395,33 +391,7 @@ public:
     void Process_FollowCar_SA(const CVector& ThisCamsTarget, float TargetOrientation, float SpeedVar, float SpeedVarDesired, bool bScriptSetAngles);
     bool Process_DW_DogFightCam(bool bCheckValid);
     bool Process_DW_FishCam(bool bCheckValid);
-    // Was FAKEMATCH #2909; accepted as class ST under the naming rule and ruling 1, maintainer 2026-11-20 on #3296.
-    // PC's empty stubs at 50e290-50e3d0, between CCam's members, as CCam members with their
-    // placeholder names and int32 parameters for their pops: nothing in the exe refers to them, so their names and
-    // parameters are unknown, and some may be the DWARF members above that nothing defines (Process_Circle,
-    // Process_Debug, ...), which would make these declarations a pad of their cost (n + 1 each, 59 in all). 50e3c0, the
-    // only `ret 0Ch` stub, is taken for ProcessBetaForCar, the only three-argument one; 50e330 (`ret 8`, three
-    // candidates) stays a free function. The count is what holds the count-fragile functions (the full list is crU's,
-    // #3697: docs/symptoms/2026-11-21-1049-*) with nullsub_367 and IsThrowWeapon declared
-    // (docs/symptoms/2026-11-17-0300-*)
-    void nullsub_292(int32, int32, int32, int32);
-    void nullsub_293(int32, int32, int32, int32);
-    void nullsub_294();
-    void nullsub_295(int32, int32, int32, int32);
-    void nullsub_296(int32);
-    void nullsub_297(int32, int32, int32, int32);
-    void nullsub_298(int32, int32, int32, int32);
-    void nullsub_299(int32, int32, int32, int32);
-    void nullsub_300(int32, int32, int32, int32);
-    void nullsub_301(int32, int32, int32, int32);
-    void nullsub_303(int32, int32, int32, int32);
-    void nullsub_304(int32, int32, int32, int32);
-    void nullsub_305(int32, int32, int32, int32);
-    void nullsub_307();
-    bool IsTargetInWater(const CVector& CamPos);
-    CVector DoAverageOnVector(const CVector& ThingToAverage);
     bool ProcessArrestCamOne();
-    bool ProcessArrestCamTwo();
     // From the DWARF (Camera.h:413-421): PC's idle camera is CIdleCam's, so these are the original's leftovers
     bool PossiblyProcessIdleCam();
     bool SelectNewIdleTarget();
@@ -765,26 +735,10 @@ public:
     void SetCamPositionForFixedMode(const CVector& CamPosToGoTo, const CVector& UpOffsets);
     void DrawBordersForWideScreen();
     void ProcessMusicFade();
-    void SetIgnoreFadingForMusic(bool IgnoreTrueOrFalse)
-    {
-        m_bIgnoreFadingStuffForMusic = IgnoreTrueOrFalse;
-    }
     void RenderMotionBlur();
     void SetMotionBlurAlpha(int blur);
     void InitialiseScriptableComponents();
     void ResetDuckingSystem(CPed* pPed);
-    void ForceCinemaCam(bool bSet)
-    {
-        m_bForceCinemaCam = bSet;
-    }
-    bool IsCamTrackScriptRunning()
-    {
-        return CTimer::GetTimeInMilliseconds() <= m_vectorTrackEndTime;
-    }
-    bool IsCamMoveScriptRunning()
-    {
-        return CTimer::GetTimeInMilliseconds() <= m_vectorMoveEndTime;
-    }
     void PersistLookAt(bool bSet)
     {
         m_bPersistCamLookAt = bSet;
@@ -793,15 +747,10 @@ public:
     {
         m_bPersistCamPos = bSet;
     }
-    void PersistFOV(bool bSet)
-    {
-        m_bPersistFOV = bSet;
-    }
     float GetAverageCameraSpeed()
     {
         return m_CameraAverageSpeed;
     }
-    void SetParametersForScriptInterpolation(float PercentageInterToStopMoving, float PercentageInterToCatchUp, UInt32 TimeForInterPolation);
     void ProcessWideScreenOn();
     void ProcessVectorTrackLinear();
     void ProcessVectorTrackLinear(float t);
@@ -815,10 +764,8 @@ public:
     void SetMotionBlur(int Red, int Green, int Blue, int blur, int Type);
     bool Using1stPersonWeaponMode();
     void SetCameraDirectlyBehindForFollowPed_CamOnAString();
-    void SetCameraDirectlyInFrontForFollowPed_CamOnAString();
     void SetZoomValueFollowPedScript(Int16 ZoomVal);
     int GetFadingDirection();
-    void ProcessObbeCinemaCameraPed();
     void StartTransition(Int16 Mode);
     void StartTransitionWhenNotFinishedInter(Int16 Mode);
     void UpdateAimingCoors(const CVector& NewAimingCoors);
@@ -911,7 +858,6 @@ public:
     {
         return m_fGaitSwayBuffer;
     }
-    void SetZoomValueCamStringScript(Int16 ZoomVal);
     int GetScreenFadeStatus();
     int GetBlurType()
     {
@@ -921,30 +867,21 @@ public:
     void SetNewPlayerWeaponMode(Int16 Mode, Int16 MinZoom, Int16 MaxZoom);
     bool Find3rdPersonCamTargetVector(float fRange, CVector vecGunMuzzle, CVector& vecSource, CVector& vecTarget);
     void ClearPlayerWeaponMode();
-    void SetCamDirectlyBehind(bool bCamBehind)
-    {
-        m_bCamDirectlyBehind = bCamBehind;
-        if (!bCamBehind)
-            m_bCamDirectlyInFront = false;
-    }
     // From the DWARF: an anonymous enum in the original's CCamera (Camera.h line 457), Fade's OutOrIn
     enum
     {
         FADE_OUT,
         FADE_IN,
     };
-    float GetPositionAlongSpline();
     void SetNearClipScript(float NearClipValue);
     void SetWideScreenOn();
     void SetWideScreenOff();
-    void TakeControlAttachToEntity(CEntity* NewTarget, CEntity* AttachEntity, CVector& vecOffset, CVector& vecLookAt, float fTilt, Int16 CamSwitchStyle, int WhoIsTakingControl);
     bool ConeCastCollisionResolve(CVector* pPos, CVector* pLookAt, CVector* pDest, float rad, float minDist, float* pDist);
     bool CameraColDetAndReact(CVector* pSource, CVector* pVecTargetCoords);
     void AvoidTheGeometry(const CVector& TheCamPos, const CVector& TheTargetPos, CVector& ResultantCameraPos, float fFOV);
     float GetRoughDistanceToGround();
     bool IsExtraEntityToIgnore(CEntity* pEntity);
     void CopyCameraMatrixToRWCam(bool bMirrorCam);
-    void SetNearClipBasedOnPedCollision(float nearestDist);
     void CameraGenericModeSpecialCases(CPed* pPed);
     void CameraVehicleModeSpecialCases(class CVehicle* pVehicle);
     void CameraPedAimModeSpecialCases(CPed* pPed);
@@ -956,18 +893,13 @@ public:
     void HandleCameraMotionForDucking(CPed* pPed, CVector* pSource, CVector* pTarget, bool bIsLookingBehind);
     void HandleCameraMotionForDuckingDuringAim(CPed* pPed, CVector* pSource, CVector* pTarget, bool bIsLookingBehind);
     void VectorTrackLinear(CVector* pTo, CVector* pFrom, float time, bool bSetSmoothEnds);
-    void AddShake(float durationMs, float scaleShake, float twitchFreq, float twitchScale, float dummy);
     void AddShakeSimple(float durationMs, int32 shakeCamId, float degreeOfShake);
     void ProcessShake();
     void ProcessShake(float time);
-    void LerpFOV(float from, float to, float time, bool bSetSmoothEnds);
     void VectorMoveLinear(CVector* pTo, CVector* pFrom, float time, bool bSetSmoothEnds);
     void DontProcessObbeCinemaCamera();
     void GetScreenRect(class CRect& rect);
-    void Enable1rstPersonCamCntrlsScript();
-    void Enable1rstPersonWeaponsCamera();
     bool GetArrPosForVehicleType(int eTypeOfVehicle, int& ArrPosResult);
-    void InitialiseCameraForDebugMode();
     // InitCameraVehicleTweaks' and ApplyVehicleCameraTweaks' settings: one per model, 0x10 bytes. The class and its
     // data are here, ahead of InitCameraVehicleTweaks, where libGTASA's DWARF declares them (Camera.h:1034-1052, after
     // GetGaitSway :758 and GetBlurType :764), so Camera.obj's copy of the destructor comes after theirs (509800)
@@ -1006,8 +938,6 @@ public:
     int32 m_VehicleTweakLastModelId;              // 0xd54
     void InitCameraVehicleTweaks();
     void ApplyVehicleCameraTweaks(class CVehicle* pVehicle);
-    void SetCameraDirectlyBehindForFollowPed_ForAPed_CamOnAString(CPed* pPed);
-    void SetCameraDirectlyInFrontForFollowPed_ForAPed_CamOnAString(CPed* pPed);
     void StoreValuesDuringInterPol(CVector& TheSource, CVector& TheTarget, CVector& TheUp, float& TheFOV);
     void CalculateFrustumPlanes(bool bMirrored);
     bool TryToStartNewCamMode(Int32 MovieCamMode);
@@ -1019,7 +949,6 @@ public:
     void ProcessObbeCinemaCameraBoat();
     void UpdateTargetEntity();
     void ImproveNearClip(class CVehicle* pVehicle, CPed* pPed, CVector* pSource, CVector* pTarget);
-    Int8 ShouldPedControlsBeRelative();
     void CalculateMirroredMatrix(CVector MirrorNormal, float MirrorV, CMatrix* pMat, CMatrix* pResult);
     CCamera();
     ~CCamera();

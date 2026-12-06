@@ -478,18 +478,6 @@ void CVehicle::RemoveLighting(bool reset)
     DeActivateDirectional();
 }
 
-float CalcNewDelta(RwV2d* pStartPoint, RwV2d* pEndPoint)
-{
-    return (pEndPoint->x - pStartPoint->x) / (pEndPoint->y - pStartPoint->y);
-}
-
-void LimitFrustumVector(CVector& vec, const CVector& origin, float minZ)
-{
-    float ratio = (minZ - origin.z) / (vec.z - origin.z);
-
-    vec = origin + (vec - origin) * ratio;
-}
-
 void CRenderer::ScanWorld()
 {
     static CVector oldCameraPosn;
@@ -1336,13 +1324,6 @@ void CRenderer::AddToLodRenderList(CEntity* pEntity, float dist)
     ms_pLodRenderList->pEntity = pEntity;
     ms_pLodRenderList->dist = dist;
     ms_pLodRenderList++;
-}
-
-void CRenderer::AddToLodDontRenderList(CEntity* pEntity, float dist)
-{
-    ms_pLodDontRenderList->pEntity = pEntity;
-    ms_pLodDontRenderList->dist = dist;
-    ms_pLodDontRenderList++;
 }
 
 void CRenderer::ProcessLodRenderLists()

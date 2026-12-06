@@ -58,7 +58,6 @@ public:
     void SetNotFreeAt(int32 index);
     int32 GetIndex(T* pT);
     int32 GetJustIndex(T* pT);
-    int32 GetJustIndex_NoFreeAssert(T* pT);
     void SetFlagsValue(Int32, UInt8);
     void StoreInMem(UInt8**, UInt8**);
     void CopyBackFromMem(UInt8**, UInt8**);
@@ -252,13 +251,6 @@ inline int32 CPool<T, S>::GetIndex(T* pT)
 
 template <typename T, typename S>
 inline int32 CPool<T, S>::GetJustIndex(T* pT)
-{
-    int32 index = (int32)((StorageType*)pT - m_aStorage);
-    return index;
-}
-
-template <typename T, typename S>
-inline int32 CPool<T, S>::GetJustIndex_NoFreeAssert(T* pT)
 {
     int32 index = (int32)((StorageType*)pT - m_aStorage);
     return index;

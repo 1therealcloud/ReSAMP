@@ -212,7 +212,6 @@ public:
     void AddAudioEvent(tAudioEvent AudioEvent, CEntity* pEntity);
     virtual void UpdateParameters(CAESound* pSound, Int16 PlayTime);
     static void StaticInitialise();
-    static void StaticService();
     static tVehicleAudioSettings* StaticGetPlayerVehicleAudioSettingsForRadio();
     static tVehicleAudioSettings GetVehicleAudioSettings(Int16 ModelId);
     static void DisableHelicoptors();
@@ -235,8 +234,6 @@ public:
         return m_ACPlayPercentWhenStopped;
     }
     void PlayerAboutToExitVehicleAsDriver();
-    void DisableHelicoptor();
-    void EnableHelicoptor();
     void TurnOnRadioForVehicle();
     void TurnOffRadioForVehicle();
 
@@ -265,7 +262,6 @@ private:
     void JustGotInVehicleAsDriver();
     void JustGotOutOfVehicleAsDriver();
     void JustWreckedVehicle();
-    Bool8 CopHeli();
     void GetAccelAndBrake(cVehicleParams& vp);
     Bool8 JustFinishedAccelerationLoop();
     float GetFreqForPlayerEngineSound(cVehicleParams& vp, Int16 SoundType);
@@ -273,7 +269,6 @@ private:
     float GetVolForPlayerEngineSound(cVehicleParams& vp, Int16 SoundType);
     float GetVehicleDriveWheelSkidValue(CVehicle* pVehicle, int32 WheelState, float fGasPedalAudioRevs, cTransmission* pTransmission, float fSpeed);
     float GetVehicleNonDriveWheelSkidValue(CVehicle* pVehicle, int32 WheelState, cTransmission* pTransmission, float fSpeed);
-    Bool8 IsAccInhibitedBackwards(cVehicleParams& vp);
     Bool8 IsAccInhibited(cVehicleParams& vp);
     Bool8 IsAccInhibitedForLowSpeed(cVehicleParams& vp);
     Bool8 IsAccInhibitedForTime();
@@ -310,22 +305,16 @@ private:
     void StopGenericEngineSound(Int16 SoundType);
     void ProcessBoatMovingOverWater(cVehicleParams& VehicleParams);
     void ProcessDummyTrainEngine(cVehicleParams& VehicleParams);
-    void ProcessPlayerTrainEngine(cVehicleParams& VehicleParams);
     void UpdateTrainSound(Int16 SoundType, Int16 SlotID, Int16 SoundID, float Frequency, float Volume);
     void ProcessTrainTrackSound(cVehicleParams& VehicleParams);
     void ProcessPlayerTrainBrakes(cVehicleParams& VehicleParams);
     void PlayTrainBrakeSound(Int16 SurfaceSoundID, float Frequency, float VehicleRelativeVolume);
     void ProcessSpecialVehicle(cVehicleParams& VehicleParams);
     void ProcessDummyRCPlane(cVehicleParams& vp);
-    void ProcessPlayerRCPlane(cVehicleParams& vp);
     void ProcessDummyRCHeli(cVehicleParams& vp);
-    void ProcessPlayerRCHeli(cVehicleParams& vp);
     void ProcessDummyRCCar(cVehicleParams& vp);
-    void ProcessPlayerRCCar(cVehicleParams& vp);
     void ProcessDummyHovercraft(cVehicleParams& vp);
-    void ProcessPlayerHovercraft(cVehicleParams& vp);
     void ProcessDummyGolfCart(cVehicleParams& vp);
-    void ProcessPlayerGolfCart(cVehicleParams& vp);
     void ProcessPlayerCombine(cVehicleParams& vp);
     void ProcessEngineDamage(cVehicleParams& vp);
     void UpdateGenericVehicleSound(Int16 SoundType, Int16 SlotID, Int16 BankID, Int16 SoundID, float fFrequency, float fVolume, float fRollOff);

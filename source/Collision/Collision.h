@@ -123,14 +123,11 @@ public:
     static bool ProcessLineSphere(const CColLine& line, const CColSphere& sphere, CColPoint& colPoint, float& fCollisionRatio);
     static bool TestLineBox_DW(const CColLine& line, const CBox& box);
     static bool TestLineBox(const CColLine& line, const CBox& box);
-    static bool TestVerticalLineBox(const CColLine& Line, const CBox& box);
     static bool ProcessLineBox(const CColLine& line, const CColBox& box, CColPoint& colPoint, float& fCollisionRatio);
     static bool Test2DLineAgainst2DLine(float Start1X, float Start1Y, float Delta1X, float Delta1Y, float Start2X, float Start2Y, float Delta2X, float Delta2Y);
     static bool TestLineTriangle(const CColLine& line, const CollisionVector* aVectors, const CColTriangle& triangle, const CColTrianglePlane& plane);
     static bool ProcessLineTriangle(const CColLine& line, const CollisionVector* aVectors, const CColTriangle& triangle, const CColTrianglePlane& plane, CColPoint& colPoint,
                                     float& fCollisionRatio, CStoredCollPoly* pStoredPoly);
-    static bool ProcessVerticalLineTriangle(const CColLine& line, const CollisionVector* aVectors, const CColTriangle& triangle, const CColTrianglePlane& plane,
-                                            CColPoint& colPoint, float& fCollisionRatio, CStoredCollPoly* pStoredPoly);
     static bool ProcessSphereTriangle(const CColSphere& sphere, const CollisionVector* aVectors, const CColTriangle& triangle, const CColTrianglePlane& plane, CColPoint& colPoint,
                                       float& fDistanceSqr);
     static bool TestLineSphere(const CColLine& line, const CColSphere& sphere);
@@ -140,7 +137,6 @@ public:
     static float DistToMathematicalLine(const CVector* pVecStart, const CVector* pVecEnd, const CVector* pPoint);
     static float DistToMathematicalLine2D(float LineStartX, float LineStartY, float LineDirX, float LineDirY, float PointX, float PointY);
     static float DistAlongLine2D(float LineStartX, float LineStartY, float LineDirX, float LineDirY, float PointX, float PointY);
-    bool PointInTriangle(const CVector& testPoint, const CVector* triPts);
     static bool CheckCameraCollisionBuildings(int32 X, int32 Y, CColBox* pBox, CColSphere* pSph, CColSphere* pA, CColSphere* pB);
     static bool IsStoredPolyStillValidVerticalLine(const CVector& vecStart, float zEnd, CColPoint& colPoint, CStoredCollPoly* pStoredPoly);
     static bool TestLineOfSight(const CColLine& line, const CMatrix& mat, CColModel& colModel, bool bSeeThroughStuff, bool bShootThroughStuff);
@@ -164,16 +160,13 @@ public:
     static bool SphereCastVsEntity(CColSphere* pA, CColSphere* pB, CEntity* pEntity);
     static bool SphereCastVsCaches(CColSphere* pA, CVector* pVel, int32 numTest, CColCacheEntry* pTest, int32* pNumWrite, CColCacheEntry* pWrite);
     static bool SphereCastVsBBox(CColSphere* pA, CColSphere* pB, CColBox* pBox);
-    static int32 RayPolyPOP(CVector* pRS, CVector* pRD, CColTriangle* pP, CVector* pNormal, CVector* pVert);
     static int32 GetPrincipleAxis(CVector* pNormal);
     static bool PointInPoly(CVector* pP, CColTriangle* pPoly, CVector* pNormal, CVector* pV);
     static void ClosestPointOnLine(CVector* pP, CVector* pS, CVector* pE, CVector* pClosest);
     static void ClosestPointsOnPoly(CColTriangle* pP, CVector* pV, CVector* pClosest, CVector* pVec);
     static void Closest3(CVector* pP, CVector* pClosest);
-    static void ClosestPointOnPoly(CColTriangle* pP, CVector* pVerts, CVector* pClosest);
     static bool CheckCameraCollisionPeds(int32 X, int32 Y, CVector* pPos, CVector* pNorm, float* pNearestDist);
     static bool CheckPeds(CVector* pSource, CVector* pNorm, float* pNearest);
-    static bool SphereVsEntity(CColSphere* pA, CEntity* pEntity);
     static bool IsThisVehicleSittingOnMe(CVehicle* pVehicleMe, CVehicle* pVehicleTest);
 };
 

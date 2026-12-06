@@ -991,13 +991,3 @@ void CAESoundManager::CancelSoundsOwnedByAudioEntity(CAEAudioEntity* pAudioEntit
         }
     }
 }
-
-tSoundReference CAESoundManager::GetVirtualChannelForPhysicalChannel(tSoundReference PhysicalChannel)
-{
-    PhysicalChannel -= m_AudioHardwareHandle;
-
-    if (PhysicalChannel >= 0 && PhysicalChannel < m_AllocatedPhysicalChannels)
-        return m_PhysicallyPlayingSoundList[PhysicalChannel].m_SoundReference;
-
-    return -1;
-}

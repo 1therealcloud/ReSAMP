@@ -98,7 +98,6 @@ public:
     void Update(float timeStep);
     void Render(bool8 renderAlphas);
     bool8 Add(CObject* pObject, RwV3d* vel, float error, int32 breakStyle);
-    void ResetAll();
 
 private:
     BreakObject_c* GetFirstFreeSlot();

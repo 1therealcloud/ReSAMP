@@ -59,32 +59,12 @@ void CCustomRoadsignMgr::Shutdown()
     }
 }
 
-bool8 CCustomRoadsignMgr::RenderTest(const CVector& campos)
-{
-    return TRUE;
-}
-
-void CCustomRoadsignMgr::DebugDrawInternalTexture() {}
-
 static RpMaterial* SetTextureMatCB(RpMaterial* pMaterial, void* pData)
 {
     RwTexture* pNewTexture = (RwTexture*)pData;
     RpMaterialSetTexture(pMaterial, pNewTexture);
 
     return pMaterial;
-}
-
-RpAtomic* CCustomRoadsignMgr::SetupRoadsignAtomic(RpAtomic* pAtomic, char* RoadsignText, int32 nNumLetters)
-{
-    RpGeometry* pGeometry = RpAtomicGetGeometry(pAtomic);
-
-    RwTexture* pTexture = CreateRoadsignTexture(RoadsignText, nNumLetters);
-    if (!pTexture)
-        return NULL;
-
-    RpGeometryForAllMaterials(pGeometry, SetTextureMatCB, pTexture);
-
-    return pAtomic;
 }
 
 static RpMaterial* SetMaterialAlphaCB(RpMaterial* pMaterial, void* data)

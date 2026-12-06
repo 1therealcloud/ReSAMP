@@ -106,11 +106,6 @@ CEntity* InteriorGroup_c::GetEntity()
     return m_pEntity;
 }
 
-CEntryExit* InteriorGroup_c::GetEntryExitPtr()
-{
-    return m_pEntryExit;
-}
-
 void InteriorGroup_c::Setup()
 {
     if (ContainsInteriorType(IT_LOUNGE))

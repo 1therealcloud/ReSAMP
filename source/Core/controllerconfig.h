@@ -245,13 +245,11 @@ public:
         InitDefaultControlConfiguration();
         InitialiseControllerActionNameArray();
     }
-    eJOY_BUTTONS GetJoyButtonJustUp();
     eJOY_BUTTONS GetJoyButtonJustDown();
     void InitDefaultControlConfiguration();
     void InitDefaultControlConfigMouse(const CMouseControllerState& MouseSetUp, bool bMouseControls);
     void InitDefaultControlConfigJoyPad(UInt32 NumButtons);
     void InitialiseControllerActionNameArray();
-    void StoreMouseButtonState(eMouseButtons MouseButton, bool ButtonState);
     void UpdateJoyInConfigMenus_ButtonDown(RwInt32 ButtonPress, int PadNumber);
     void AffectControllerStateOn_ButtonDown(RwInt32 ButtonPress, eControllerType ControllerType);
     void AffectControllerStateOn_ButtonDown_Driving(RwInt32 ButtonPress, eControllerType ControllerType, CControllerState& ControllerToUpdate);
@@ -259,15 +257,12 @@ public:
     void AffectControllerStateOn_ButtonDown_ThirdPersonOnly(RwInt32 ButtonPress, eControllerType ControllerType, CControllerState& ControllerToUpdate);
     void AffectControllerStateOn_ButtonDown_FirstAndThirdPersonOnly(RwInt32 ButtonPress, eControllerType ControllerType, CControllerState& ControllerToUpdate);
     void AffectControllerStateOn_ButtonDown_VehicleAndThirdPersonOnly(RwInt32 ButtonPress, eControllerType ControllerType, CControllerState& ControllerToUpdate);
-    void AffectControllerStateOn_ButtonDown_DebugStuff(RwInt32 ButtonPress, eControllerType ControllerType);
     void AffectControllerStateOn_ButtonDown_AllStates(RwInt32 ButtonPress, eControllerType ControllerType, CControllerState& ControllerToUpdate);
     void ClearSimButtonPressCheckers();
-    char* GetFirstKeyboardControllerText(e_ControllerAction Action);
     eACTION_TYPE GetActionType(e_ControllerAction Action);
     void UpdateJoyInConfigMenus_ButtonUp(RwInt32 ButtonPress, int PadNumber);
     void AffectControllerStateOn_ButtonUp(RwInt32 ButtonPress, eControllerType ControllerType);
     void AffectControllerStateOn_ButtonUp_All_Player_States(RwInt32 ButtonPress, eControllerType ControllerType, CControllerState& ControllerToUpdate);
-    void AffectControllerStateOn_ButtonUp_DebugStuff(RwInt32 ButtonPress, eControllerType ControllerType);
     void ClearSettingsAssociatedWithAction(e_ControllerAction Action, eControllerType ArrayToEnter);
     void ClearUniquePcButtons();
     void MakeControllerActionsBlank();
@@ -291,7 +286,6 @@ public:
     void AffectPadFromKeyBoard();
     void AffectPadFromMouse();
     bool GetIsKeyboardKeyDown(RsKeyCodes RwKeyCodeToCheck);
-    bool GetIsMouseButtonJustUp(RsKeyCodes RwKeyCodeToCheck);
     bool GetIsMouseButtonDown(RsKeyCodes RwKeyCodeToCheck);
     bool GetIsMouseButtonUp(RsKeyCodes RwKeyCodeToCheck);
     void ResetSettingOrder(e_ControllerAction Action);
@@ -306,9 +300,6 @@ protected:
     void DeleteMatching1rstPersonControls(e_ControllerAction Action, RwInt32 KeyToBeChecked, eControllerType ControllerTypeToBeChecked);
     void DeleteMatching1rst3rdPersonControls(e_ControllerAction Action, RwInt32 KeyToBeChecked, eControllerType ControllerTypeToBeChecked);
     bool GetIsKeyBlank(RwInt32 KeyToBeChecked, eControllerType ControllerTypeToBeChecked);
-
-public:
-    bool GetIsKeyboardKeyJustDown(RsKeyCodes RwKeyCodeToCheck);
 };
 
 // defined in ControllerConfig.cpp

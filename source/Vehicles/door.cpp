@@ -287,17 +287,6 @@ bool CTrainDoor::IsFullyOpen() const
     return false;
 }
 
-bool CTrainDoor::IsInUse()
-{
-    if (CMaths::Abs(m_fPrevTrans - m_fTrans) > DOOR_SPEED_MIN_LIMIT_TRAIN)
-    {
-        m_fPrevTrans = m_fTrans;
-        return true;
-    }
-    m_fPrevTrans = m_fTrans;
-    return false;
-}
-
 float CTrainDoor::RetTranslationWhenClosed() const
 {
     if (CMaths::Abs(fMinTrans) > CMaths::Abs(fMaxTrans))
@@ -332,11 +321,6 @@ void CTrainDoor::Open(float fRatio)
         m_nDoorState = DOOR_STATE_HIT_OPEN;
         m_fTrans = fTransWhenFullyOpen;
     }
-}
-
-void CBouncingPanel::ResetPanel()
-{
-    m_nComponentIndex = -1;
 }
 
 void CBouncingPanel::SetPanel(int16 nIndex, int16 nAxis, float fMult)

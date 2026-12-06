@@ -163,9 +163,6 @@ int16 DEFAULT_COLLISION_EXTENDLIMIT = 2500;
 float FRONT_DAMAGE_MAG_MIN_BONNET = 0.3f;
 float FRONT_DAMAGE_MAG_MIN_WSCREEN = 0.2f;
 float FRONT_DAMAGE_MAG_MIN_WING = 0.35f;
-float MOVE_UNDERWATER_CAR_COB = -0.3f;
-float MOVE_UNDERWATER_BUBBLE_MOVESPDSQR = 0.02f;
-int16 nTestRotateAxis = 1;
 float fBurstForceMult = 0.03f;
 uint32 TIGER_GUNFIRE_RATE = 60;
 float ROLL_ONTO_WHEELS_FORCE = 0.0025f;
@@ -174,7 +171,6 @@ float ROLL_ONTO_WHEELS_FORCE = 0.0025f;
 // no reader on PC or Android; the original has an unread dword between the other two, which fits it. Android's
 // bHeliControl, a bool, has no reader either, so whether PC has it in the padding there isn't known.
 static RwTexture* pOldMatTexture;
-float fTestRotateAngle;
 Bool8 CAutomobile::m_sAllTaxiLights;
 
 CVector PACKER_COL_PIVOT(0.0f, 0.0f, 2.0f);
@@ -1208,36 +1204,6 @@ CVector CAutomobile::AddMovingCollisionSpeed(CVector& vecOffset)
     return vecResult;
 }
 
-// CVehicle__GetExtraPartsAngle (6a2150): filed under Vehicle.cpp (#22), but it's CAutomobile's and sits among its
-// moving-collision functions
-float CAutomobile::GetMovingCollisionOffset()
-{
-    if (m_nSuspensionHydraulics > 0)
-    {
-        if (GetModelIndex() == MODEL_DUMPER && m_aCarNodes[CAR_MISC_C])
-        {
-            return CMonsterTruck::DUMPER_COL_ANGLEMULT * m_nSuspensionHydraulics;
-        }
-        else if (GetModelIndex() == MODEL_PACKER)
-        {
-            return PACKER_COL_ANGLEMULT * m_nSuspensionHydraulics;
-        }
-        else if (GetModelIndex() == MODEL_DOZER && m_aCarNodes[CAR_MISC_A])
-        {
-            return DOZER_COL_ANGLEMULT * m_nSuspensionHydraulics;
-        }
-        else if (GetModelIndex() == MODEL_ANDROM && m_aCarNodes[CAR_MISC_E])
-        {
-            return CPlane::ANDROM_COL_ANGLE_MULT * m_nSuspensionHydraulics;
-        }
-        else if (GetModelIndex() == MODEL_FORKLIFT)
-        {
-            return FORKLIFT_MOVE_MULT * m_nSuspensionHydraulics;
-        }
-    }
-    return 0.0f;
-}
-
 void CAutomobile::GetComponentWorldPosition(int32 component, CVector& posn)
 {
     RwMatrix* pMatrix;
@@ -1986,59 +1952,12 @@ void CAutomobile::VehicleDamage(float fImpulse, uint16 nPieceType, CEntity* pDam
     }
 }
 
-void CAutomobile::TellHeliToGoToCoors(float TargetX, float TargetY, float TargetZ, float MinHeightAboveTerrain, float LowestFlightHeight)
-{
-    AutoPilot.Mission = CAutoPilot::MISSION_HELI_FLYTOCOORS;
-    AutoPilot.TargetCoors.x = TargetX;
-    AutoPilot.TargetCoors.y = TargetY;
-    AutoPilot.TargetCoors.z = TargetZ;
-    AutoPilot.CruiseSpeed = 100;
-    ((CHeli*)this)->m_MinHeightAboveTerrain = MinHeightAboveTerrain;
-    ((CHeli*)this)->m_LowestFlightHeight = LowestFlightHeight;
-    SetStatus(STATUS_PHYSICS);
-
-    if (ZRot == 0.0f)
-    {
-        ZRot = CGeneral::GetATanOfXY(GetMatrix().GetForward().x, GetMatrix().GetForward().y) + PI;
-        while (ZRot > TWOPI)
-            ZRot -= TWOPI;
-    }
-}
-
 void CAutomobile::SetHeliOrientation(float Orientation)
 {
     HeliRequestedOrientation = Orientation;
 }
 
-void CAutomobile::ClearHeliOrientation()
-{
-    HeliRequestedOrientation = -1.0f;
-}
-
-void CAutomobile::TellPlaneToGoToCoors(float TargetX, float TargetY, float TargetZ, float MinHeightAboveTerrain, float LowestFlightHeight)
-{
-    AutoPilot.Mission = CAutoPilot::MISSION_PLANE_FLYTOCOORS;
-    AutoPilot.TargetCoors.x = TargetX;
-    AutoPilot.TargetCoors.y = TargetY;
-    AutoPilot.TargetCoors.z = TargetZ;
-    AutoPilot.CruiseSpeed = 0;
-    ((CPlane*)this)->m_MinHeightAboveTerrain = MinHeightAboveTerrain;
-    ((CPlane*)this)->m_LowestFlightHeight = MAX(LowestFlightHeight, TargetZ);
-    SetStatus(STATUS_PHYSICS);
-
-    if (ZRot == 0.0f)
-    {
-        ZRot = CGeneral::GetATanOfXY(GetMatrix().GetForward().x, GetMatrix().GetForward().y);
-    }
-
-    m_nVehicleFlags.bEngineOn = true;
-}
-
 void CAutomobile::ProcessFlyingCarStuff() {}
-
-void CAutomobile::HideAllComps() {}
-
-void CAutomobile::ShowAllComps() {}
 
 void CAutomobile::SetBumperDamage(ePanels PanelID, bool bDontSpawnStuff)
 {
@@ -2221,152 +2140,6 @@ void CAutomobile::SetDoorDamage(eDoors DoorID, bool bDontSpawnStuff)
         if (DoorID == BONNET)
             Door[DoorID].m_fAngVel = 0.2f;
     }
-}
-
-void CAutomobile::SetRandomDamage(bool bLotsOfDamage)
-{
-    int32 i, numDamagedDoors, nonDamaged, numDamagedPanels, rand, door, index, panel;
-    bool DamagedDoors[MAX_DOORS];
-    bool DamagedPanels[MAX_PANELS];
-    eDoors DoorID;
-    ePanels PanelID;
-
-    for (i = 0; i < MAX_DOORS; i++)
-    {
-        DamagedDoors[i] = false;
-    }
-
-    for (i = 0; i < MAX_PANELS; i++)
-    {
-        if (i == REAR_LEFT_PANEL || i == REAR_RIGHT_PANEL || i == WINDSCREEN_PANEL)
-            DamagedPanels[i] = true;
-        else
-            DamagedPanels[i] = false;
-    }
-
-    if (bLotsOfDamage)
-    {
-        numDamagedDoors = CGeneral::GetRandomNumberInRange(0, 6);
-        if (numDamagedDoors == 0)
-            numDamagedPanels = CGeneral::GetRandomNumberInRange(1, 4);
-        else
-            numDamagedPanels = CGeneral::GetRandomNumberInRange(0, 4);
-    }
-    else
-    {
-        numDamagedDoors = CGeneral::GetRandomNumberInRange(0, 1);
-        if (numDamagedDoors == 0)
-            numDamagedPanels = 1;
-        else
-            numDamagedPanels = CGeneral::GetRandomNumberInRange(0, 1);
-    }
-
-    for (i = 0; i < numDamagedDoors; i++)
-    {
-        rand = CGeneral::GetRandomNumberInRange(0, MAX_DOORS - i);
-
-        if (i == 0)
-        {
-            door = rand;
-        }
-        else
-        {
-            nonDamaged = -1;
-            door = -1;
-            while (nonDamaged < rand && door < MAX_DOORS)
-            {
-                if (!DamagedDoors[++door])
-                    nonDamaged++;
-            }
-        }
-
-        DoorID = (eDoors)door;
-        index = CDamageManager::GetCarNodeIndexFromDoor(DoorID);
-        if (Damage.GetDoorStatus(DoorID) == DT_DOOR_INTACT && ((CVehicleModelInfo*)CModelInfo::GetModelInfo(GetModelIndex()))->IsCompDamageModelAvailable(index))
-        {
-            Damage.SetDoorStatus(DoorID, DT_DOOR_BASHED);
-            SetComponentVisibility(m_aCarNodes[index], VEHICLE_ATOMIC_DAMAGED);
-        }
-        DamagedDoors[door] = true;
-    }
-
-    for (i = 0; i < numDamagedPanels; i++)
-    {
-        rand = CGeneral::GetRandomNumberInRange(0, 4 - i);
-
-        nonDamaged = -1;
-        panel = -1;
-        while (nonDamaged < rand && panel < MAX_PANELS)
-        {
-            if (!DamagedPanels[++panel])
-                nonDamaged++;
-        }
-
-        PanelID = (ePanels)panel;
-        index = CDamageManager::GetCarNodeIndexFromPanel(PanelID);
-        if (Damage.GetPanelStatus(PanelID) == DT_PANEL_INTACT && ((CVehicleModelInfo*)CModelInfo::GetModelInfo(GetModelIndex()))->IsCompDamageModelAvailable(index))
-        {
-            Damage.SetPanelStatus(PanelID, DT_PANEL_BASHED);
-            SetComponentVisibility(m_aCarNodes[index], VEHICLE_ATOMIC_DAMAGED);
-        }
-        DamagedPanels[panel] = true;
-    }
-}
-
-void CAutomobile::SetTotalDamage(bool bRemoveStuff)
-{
-    int32 door, index, panel;
-    eDoors DoorID;
-    ePanels PanelID;
-
-    for (door = 0; door < MAX_DOORS; door++)
-    {
-        DoorID = (eDoors)door;
-        index = CDamageManager::GetCarNodeIndexFromDoor(DoorID);
-
-        if (m_aCarNodes[index])
-        {
-            if (bRemoveStuff && CGeneral::GetRandomNumberInRange(0, 3) == 0)
-            {
-                Damage.SetDoorStatus(DoorID, DT_DOOR_MISSING);
-                SetComponentVisibility(m_aCarNodes[index], VEHICLE_ATOMIC_NONE);
-            }
-            else if (Damage.GetDoorStatus(DoorID) == DT_DOOR_INTACT && ((CVehicleModelInfo*)CModelInfo::GetModelInfo(GetModelIndex()))->IsCompDamageModelAvailable(index))
-            {
-                Damage.SetDoorStatus(DoorID, DT_DOOR_BASHED);
-                SetComponentVisibility(m_aCarNodes[index], VEHICLE_ATOMIC_DAMAGED);
-            }
-        }
-    }
-
-    for (panel = 0; panel < MAX_PANELS; panel++)
-    {
-        if (panel == REAR_LEFT_PANEL || panel == REAR_RIGHT_PANEL)
-            continue;
-
-        PanelID = (ePanels)panel;
-        index = CDamageManager::GetCarNodeIndexFromPanel(PanelID);
-
-        if (m_aCarNodes[index])
-        {
-            if (bRemoveStuff && CGeneral::GetRandomNumberInRange(0, 3) == 0)
-            {
-                Damage.SetPanelStatus(PanelID, DT_PANEL_MISSING);
-                SetComponentVisibility(m_aCarNodes[index], VEHICLE_ATOMIC_NONE);
-            }
-            else if (Damage.GetPanelStatus(PanelID) == DT_PANEL_INTACT && ((CVehicleModelInfo*)CModelInfo::GetModelInfo(GetModelIndex()))->IsCompDamageModelAvailable(index))
-            {
-                Damage.SetPanelStatus(PanelID, DT_PANEL_BASHED);
-                SetComponentVisibility(m_aCarNodes[index], VEHICLE_ATOMIC_DAMAGED);
-            }
-        }
-    }
-}
-
-RpMaterial* DisableMatFx(RpMaterial* pMaterial, void* data)
-{
-    RpMatFXMaterialSetEffects(pMaterial, rpMATFXEFFECTNULL);
-    return pMaterial;
 }
 
 CPhysical* CAutomobile::SpawnFlyingComponent(int32 index, uint32 type)
@@ -6019,36 +5792,6 @@ void CAutomobile::FixDoor(int32 index, eDoors iDoor)
     }
 }
 
-void CAutomobile::PopDoor(int32 index, eDoors iDoor, bool bSpawnStuff)
-{
-    uint8 Status = Damage.GetDoorStatus(iDoor);
-
-    if (Status == DT_DOOR_MISSING)
-    {
-        return;
-    }
-
-    if (bSpawnStuff)
-    {
-        // the original compares the frame index with eDoors values
-        switch (index)
-        {
-            case BOOT:
-                SpawnFlyingComponent(index, CG_BOOT);
-                break;
-            case BONNET:
-                m_VehicleAudioEntity.AddAudioEvent(AUDIO_EVENT_BONNET_FLUBBER_FLUBBER, SpawnFlyingComponent(index, CG_BONNET));
-                break;
-            default:
-                SpawnFlyingComponent(index, CG_DOOR);
-                break;
-        }
-    }
-
-    Damage.SetDoorStatus(iDoor, DT_DOOR_MISSING);
-    SetComponentVisibility(m_aCarNodes[index], VEHICLE_ATOMIC_NONE);
-}
-
 void CAutomobile::FixPanel(int32 index, ePanels iPanel)
 {
     Damage.SetPanelStatus(iPanel, DT_PANEL_INTACT);
@@ -6070,32 +5813,6 @@ void CAutomobile::FixPanel(int32 index, ePanels iPanel)
         matrix.SetTranslate(matrix.GetTranslate());
         matrix.UpdateRW();
     }
-}
-
-void CAutomobile::PopPanel(int32 index, ePanels iPanel, bool bSpawnStuff)
-{
-    uint8 Status = Damage.GetPanelStatus(iPanel);
-
-    if (Status == DT_PANEL_MISSING)
-    {
-        return;
-    }
-
-    if (bSpawnStuff)
-    {
-        // the original compares the frame index with ePanels values
-        if (index >= FRONT_BUMPER && index <= REAR_BUMPER)
-        {
-            SpawnFlyingComponent(index, CG_BUMPER);
-        }
-        else
-        {
-            SpawnFlyingComponent(index, CG_PANEL);
-        }
-    }
-
-    Damage.SetPanelStatus(iPanel, DT_PANEL_MISSING);
-    SetComponentVisibility(m_aCarNodes[index], VEHICLE_ATOMIC_NONE);
 }
 
 void CAutomobile::SetupDamageAfterLoad()
@@ -6120,16 +5837,6 @@ void CAutomobile::SetupDamageAfterLoad()
         SetPanelDamage(FRONT_LEFT_PANEL, false);
     if (m_aCarNodes[CAR_WING_RF])
         SetPanelDamage(FRONT_RIGHT_PANEL, false);
-}
-
-void CAutomobile::SetTaxiLight(bool State)
-{
-    m_nAutomobileFlags.bTaxiLight = State;
-}
-
-void CAutomobile::SetAllTaxiLights(bool State)
-{
-    m_sAllTaxiLights = State;
 }
 
 void CAutomobile::PlayCarHorn()
@@ -6476,19 +6183,6 @@ void CPed::MakeTyresMuddySectorList(CPtrList& list)
     }
 }
 
-void CAutomobile::SetBusDoorTimer(uint32 nTime, uint8 nStatus)
-{
-    if (nTime < 1000)
-        nTime = 1000;
-
-    if (nStatus == 0)
-        m_nBusDoorStart = CTimer::GetTimeInMilliseconds();
-    else
-        m_nBusDoorStart = CTimer::GetTimeInMilliseconds() - 500;
-
-    m_nBusDoorTimer = m_nBusDoorStart + nTime;
-}
-
 void CAutomobile::ProcessAutoBusDoors()
 {
     if (m_nBusDoorTimer > CTimer::GetTimeInMilliseconds())
@@ -6676,29 +6370,6 @@ void CAutomobile::TankControl()
 
                     CVector fireDir = ShotTarget - ShotOrigin;
                     g_fx.TriggerTankFire(ShotOrigin, fireDir);
-                }
-            }
-        }
-    }
-}
-
-void CAutomobile::BlowUpCarsInPath()
-{
-    Int32 Collision;
-
-    if (m_vecMoveSpeed.Magnitude() > 0.1f && m_nAutomobileFlags.bTankExplodesCars)
-    {
-        for (Collision = 0; Collision < m_nNoOfCollisionRecords; Collision++)
-        {
-            if (m_aCollisionRecordPtrs[Collision])
-            {
-                if (m_aCollisionRecordPtrs[Collision]->GetIsTypeVehicle())
-                {
-                    if (m_aCollisionRecordPtrs[Collision]->GetModelIndex() != MODEL_RHINO)
-                    {
-                        if (!((CVehicle*)m_aCollisionRecordPtrs[Collision])->m_nPhysicalFlags.bRenderScorched)
-                            ((CVehicle*)m_aCollisionRecordPtrs[Collision])->BlowUpCar(this, false);
-                    }
                 }
             }
         }
@@ -7237,86 +6908,6 @@ void CAutomobile::PlaceOnRoadProperly()
     if (GetVehicleType() == VEHICLE_TYPE_PLANE)
     {
         ((CPlane*)this)->m_TakeOffDirection = CGeneral::GetATanOfXY(GetMatrix().GetForward().x, GetMatrix().GetForward().y);
-    }
-}
-
-CPed* CAutomobile::KnockPedOutCar(eWeaponType nHitType, uint16 nDoor, CPed* pPed)
-{
-    return pPed;
-}
-
-void CAutomobile::PopBoot()
-{
-    switch (Damage.GetDoorStatus(BOOT))
-    {
-        case DT_DOOR_INTACT:
-        case DT_DOOR_BASHED:
-        {
-            Door[BOOT].m_fAngle = Door[BOOT].m_fOpenAngle;
-
-            CMatrix matrix(RwFrameGetMatrix(m_aCarNodes[CAR_BOOT]), false);
-            CVector posn = matrix.GetTranslate();
-            float orien[3] = {0.0f, 0.0f, 0.0f};
-
-            orien[Door[BOOT].RetAxes()] = Door[BOOT].RetDoorAngle();
-
-            matrix.SetRotate(orien[0], orien[1], orien[2]);
-            matrix.Translate(posn);
-            matrix.UpdateRW();
-            break;
-        }
-    }
-}
-
-void CAutomobile::PopBootUsingPhysics()
-{
-    switch (Damage.GetDoorStatus(BOOT))
-    {
-        case DT_DOOR_INTACT:
-            Damage.SetDoorStatus(BOOT, DT_DOOR_SWINGING_FREE);
-        case DT_DOOR_BASHED:
-            Damage.SetDoorStatus(BOOT, DT_DOOR_BASHED_AND_SWINGING_FREE);
-            break;
-    }
-
-    Door[BOOT].m_fAngVel = -2.0f;
-}
-
-void CAutomobile::CloseBoot()
-{
-    Door[BOOT].m_fAngle = Door[BOOT].m_fClosedAngle;
-
-    CMatrix matrix(RwFrameGetMatrix(m_aCarNodes[CAR_BOOT]), false);
-    CVector posn = matrix.GetTranslate();
-    float orien[3] = {0.0f, 0.0f, 0.0f};
-
-    orien[Door[BOOT].RetAxes()] = Door[BOOT].RetDoorAngle();
-
-    matrix.SetRotate(orien[0], orien[1], orien[2]);
-    matrix.Translate(posn);
-    matrix.UpdateRW();
-}
-
-void CAutomobile::CloseAllDoors()
-{
-    CVehicleModelInfo* pModelInfo = (CVehicleModelInfo*)CModelInfo::GetModelInfo(GetModelIndex());
-
-    if (!IsDoorMissing(FRONT_LEFT_DOOR))
-        OpenDoor(NULL, CAR_DOOR_LF, FRONT_LEFT_DOOR, 0.0f, true);
-
-    if (pModelInfo->GetNumberOfDoors() > 1)
-    {
-        if (!IsDoorMissing(FRONT_RIGHT_DOOR))
-            OpenDoor(NULL, CAR_DOOR_RF, FRONT_RIGHT_DOOR, 0.0f, true);
-
-        if (pModelInfo->GetNumberOfDoors() > 2)
-        {
-            if (!IsDoorMissing(REAR_LEFT_DOOR))
-                OpenDoor(NULL, CAR_DOOR_LR, REAR_LEFT_DOOR, 0.0f, true);
-
-            if (!IsDoorMissing(REAR_RIGHT_DOOR))
-                OpenDoor(NULL, CAR_DOOR_RR, REAR_RIGHT_DOOR, 0.0f, true);
-        }
     }
 }
 
@@ -7870,29 +7461,6 @@ void CAutomobile::ProcessCarWheelPair(int32 nWheel1, int32 nWheel2, float fSteer
     }
 }
 #pragma optimize("", on)
-
-float CAutomobile::GetCarRoll()
-{
-    float fRoll = GetMatrix().GetRight().Magnitude2D();
-
-    if (GetMatrix().GetUp().z < 0.0f)
-        fRoll *= -1.0f;
-
-    fRoll = CMaths::ATan2(GetMatrix().GetRight().z, fRoll);
-    fRoll = RADTODEG(fRoll);
-
-    return fRoll;
-}
-
-float CAutomobile::GetCarPitch()
-{
-    float fPitch = GetMatrix().GetForward().Magnitude2D();
-
-    if (GetMatrix().GetUp().z < 0.0f)
-        fPitch *= -1.0f;
-
-    return CMaths::ATan2(GetMatrix().GetForward().z, fPitch);
-}
 
 float CAutomobile::FindWheelWidth(bool bRear)
 {

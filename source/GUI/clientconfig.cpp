@@ -87,14 +87,6 @@ int CConfig::GetIntValue(const char* name)
     return m_entries[i].intValue;
 }
 
-float CConfig::GetFloatValue(const char* name)
-{
-    int i = GetIndex(name);
-    if (i < 0 || m_entries[i].type != VALUE_TYPE_FLOAT)
-        return 0.0f;
-    return m_entries[i].floatValue;
-}
-
 const char* CConfig::GetStringValue(const char* name)
 {
     int i = GetIndex(name);
@@ -349,4 +341,3 @@ void ClientConfigShutdown()
     delete g_pConfig;
     g_pConfig = nullptr;
 }
-

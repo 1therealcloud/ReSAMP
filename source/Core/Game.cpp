@@ -208,12 +208,6 @@ void CGame::FinalShutdown()
     CdStreamShutdown();
 }
 
-void CGame::InitAfterLostFocus()
-{
-    if (!FrontEndMenuManager.m_MainMenu && !FrontEndMenuManager.m_field5c)
-        FrontEndMenuManager.m_field33 = true;
-}
-
 bool CGame::Initialise(const char* pDatFile)
 {
     Init1(pDatFile);
@@ -239,8 +233,6 @@ bool CGame::Initialise(const char* pDatFile)
 
     return true;
 }
-
-void CGame::ReloadIPLs() {}
 
 void CGame::Process()
 {
@@ -355,8 +347,6 @@ void CGame::Process()
     CWaterLevel::PreRenderWater();
 }
 
-void CGame::GenerateTempPedAtStartOfNetworkGame() {}
-
 bool MoveMem(void** ppMem)
 {
     void* pNewMem;
@@ -371,62 +361,6 @@ bool MoveMem(void** ppMem)
             return true;
         }
     }
-    return false;
-}
-
-bool MoveColModelMemory(CColModel& colModel, bool bQuit)
-{
-    CCollisionData* pColData = colModel.GetCollisionData();
-
-    if (pColData == NULL)
-        return false;
-
-    if (colModel.m_useSingleAlloc)
-    {
-        CCollisionData* pNewColData = (CCollisionData*)CMemoryMgr::MoveMemory(pColData);
-        if (pNewColData != pColData)
-        {
-            s_native offset = (uint8*)pNewColData - (uint8*)pColData;
-            colModel.m_pColData = pNewColData;
-
-            if (pNewColData->m_pSphereArray)
-                pNewColData->m_pSphereArray = (CColSphere*)((uint8*)pNewColData->m_pSphereArray + offset);
-            if (pNewColData->m_pBoxArray)
-                pNewColData->m_pBoxArray = (CColBox*)((uint8*)pNewColData->m_pBoxArray + offset);
-            if (pNewColData->m_pLineArray)
-                pNewColData->m_pLineArray = (CColLine*)((uint8*)pNewColData->m_pLineArray + offset);
-            if (pNewColData->m_pTriCompressedVectorArray)
-                pNewColData->m_pTriCompressedVectorArray = (CollisionVector*)((uint8*)pNewColData->m_pTriCompressedVectorArray + offset);
-            if (pNewColData->m_pTriangleArray)
-                pNewColData->m_pTriangleArray = (CColTriangle*)((uint8*)pNewColData->m_pTriangleArray + offset);
-
-            if (pNewColData->m_pTrianglePlaneArray)
-            {
-                CLink<CCollisionData*>* pLink = pNewColData->GetLinkPtr();
-                pLink->item = pNewColData;
-            }
-            pColData = pNewColData;
-            if (bQuit)
-                return true;
-        }
-    }
-    else
-    {
-        if (MoveMem((void**)&pColData->m_pSphereArray) && bQuit)
-            return true;
-        if (MoveMem((void**)&pColData->m_pLineArray) && bQuit)
-            return true;
-        if (MoveMem((void**)&pColData->m_pBoxArray) && bQuit)
-            return true;
-        if (MoveMem((void**)&pColData->m_pTriCompressedVectorArray) && bQuit)
-            return true;
-        if (MoveMem((void**)&pColData->m_pTriangleArray) && bQuit)
-            return true;
-    }
-
-    if (MoveMem((void**)&pColData->m_pTrianglePlaneArray) && bQuit)
-        return true;
-
     return false;
 }
 
@@ -453,30 +387,6 @@ RpGeometry* MoveGeometryMemory(RpGeometry* pGeom)
     return NULL;
 }
 
-bool TidyUpModelInfo2(CEntity* pEntity, bool bQuit)
-{
-    CAtomicModelInfo* pModelInfo = CModelInfo::GetModelInfo(pEntity->GetModelIndex())->AsAtomicModelInfoPtr();
-    if (pModelInfo == NULL)
-        return false;
-
-    RpAtomic* pLodAtomic;
-    RpAtomic* pAtomic = (RpAtomic*)pEntity->GetRwObject();
-    if (pModelInfo->GetNumRefs() > 1)
-        return false;
-
-    pLodAtomic = pModelInfo->GetAtomic();
-    RpGeometry* pGeom = MoveGeometryMemory(pLodAtomic->geometry);
-    if (pGeom)
-    {
-        if (pAtomic->geometry == pLodAtomic->geometry)
-            pAtomic->geometry = pGeom;
-        pLodAtomic->geometry = pGeom;
-        if (bQuit)
-            return true;
-    }
-    return false;
-}
-
 void CGame::DrasticTidyUpMemory(bool bWait)
 {
     if (0)
@@ -494,13 +404,6 @@ void CGame::TidyUpMemory(bool bMoveTextures, bool bWait)
         D3DPoolsReleaseTextures(GAME_TIDY_UP_NUM_TEXTURES);
         D3DPoolsReleaseIndexBuffers(GAME_TIDY_UP_NUM_INDEX_BUFFERS);
     }
-}
-
-// empty function nothing calls; real name unknown
-void EmptyGameFunction()
-{
-    if (0)
-        CGame::CanSeeOutSideFromCurrArea();
 }
 
 bool CGame::CanSeeOutSideFromCurrArea()
@@ -629,10 +532,6 @@ static sFilename WeaponFilenames[] = {
 static const float MIN_REAL_GROUND_DIST = 1.85f;
 // CCamera::Init's m_fTargetCloseInDist is this less MIN_REAL_GROUND_DIST
 static const float INIT_TARGET_ZM_CLOSE_IN = 2.08378f;
-// worked out at startup, never read
-static const float CAM_UNUSED_DIST_1_FROM_GROUND = 3.35f - MIN_REAL_GROUND_DIST;
-// worked out at startup, never read
-static const float CAM_UNUSED_DIST_2_FROM_GROUND = 5.85f - MIN_REAL_GROUND_DIST;
 
 RwCamera* CameraCreate(RwInt32 width, RwInt32 height, RwBool zBuffer);
 RpWorld* LightsCreate(RpWorld* world);
@@ -649,11 +548,6 @@ RwBool Initialise3D(void* param)
     return FALSE;
 }
 
-void GameInit()
-{
-    Initialise3D(NULL);
-    CGeneral::SetRandomSeed(RsTimer());
-}
 void ValidateVersion()
 {
     char buffer[128];
@@ -754,12 +648,6 @@ bool CGame::InitialiseRenderWare()
     savedD3DDeviceRestoreCallback = _rwD3D9DeviceGetRestoreCallback();
     _rwD3D9DeviceSetRestoreCallback(D3DDeviceRestoreCallback);
 
-    return true;
-}
-
-// always true
-bool DoHaspChecks()
-{
     return true;
 }
 
@@ -876,28 +764,6 @@ bool CGame::InitialiseCoreDataAfterRW()
         return true;
 
     return false;
-}
-
-void ReadPlayerCoordsFile()
-{
-    char* pLine;
-    CVector posn;
-    s_native fid = CFileMgr::OpenFile("playercoords.txt", "r");
-
-    if (fid > 0)
-    {
-        pLine = CFileLoader::LoadLine(fid);
-        if (sscanf(pLine, "%f%f%f", &posn.x, &posn.y, &posn.z) == 3)
-        {
-            CPed* pPlayer = CWorld::Players[0].pPed;
-            if (pPlayer)
-            {
-                CStreaming::LoadScene(posn);
-                pPlayer->SetPosition(posn);
-            }
-        }
-        CFileMgr::CloseFile(fid);
-    }
 }
 
 bool CGame::Init2(const char* pDatFile)

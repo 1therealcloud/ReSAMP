@@ -147,8 +147,6 @@ public:
     static eWeaponType WeaponForModel(Int32 MI);
     static bool IsPickUpPickedUp(Int32 PickUpNum);
     static void RemovePickUp(Int32 PickUpNum);
-    static void UpdateMoneyPerDay(Int32 PickUpNum, UInt16 NewVal);
-    static void DetonateMinesHitByGunShot(CVector* pStart, CVector* pEnd);
     static Int32 FindColourIndexForWeaponMI(Int32);
     static void RegisterLineEffect(CVector, UInt8, UInt8, UInt8, float, float, bool, bool);
     static void DoPickUpEffects(CEntity* pEntity);
@@ -171,8 +169,5 @@ public:
     static void RemoveUnnecessaryPickups(const CVector& Centre, float Radius);
     static void SendUpdateToClients();
     static void ProcessUpdateFromServer(UInt8*);
-    static void RemovePickupObjects();
     static bool PlayerCanPickUpThisWeaponTypeAtThisMoment(eWeaponType WeaponType);
-    static void RemovePickUpsInArea(float MinX, float MaxX, float MinY, float MaxY, float MinZ, float MaxZ);
-    static void RemoveMissionPickUps();
 };

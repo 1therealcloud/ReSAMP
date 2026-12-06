@@ -127,7 +127,6 @@ static const CVector s_TornadoGunPos(0.0f, 0.0f, 0.0f);
 static const CVector s_SeaSparrowOrdnancePos(0.0f, 0.0f, 0.0f);
 static const CVector s_TornadoOrdnancePos(0.0f, 0.0f, 0.0f);
 static const CVector s_RCBaronOrdnancePos(0.0f, 0.0f, 0.0f);
-int32 vehicleUnreferencedWords[3];
 static uint32 ROTOR_LAST_COL_TIME;
 bool CVehicle::s_bPlaneGunsEjectShellCasings;
 bool8 CVehicle::ms_forceVehicleLightsOff;
@@ -138,7 +137,6 @@ bool CVehicle::m_bEnableMouseSteering;
 bool CVehicle::bDisableRemoteDetonationOnContact;
 bool CVehicle::bDisableRemoteDetonation;
 tHydraulicData CVehicle::m_aSpecialHydraulicData[NUM_SPECIAL_COL_MODELS];
-int32 vehicleUnreferencedWord;
 static RpClump* gpClumpToAddTo;
 
 float CVehicle::WHEELSPIN_TARGET_RATE = 1.0f;
@@ -151,7 +149,6 @@ float CVehicle::ms_fRailTrackResistanceDefault = 0.003f;
 
 float fBurstTyreMod = 0.13f;
 float fBurstSpeedMax = 0.3f;
-float CAR_NOS_EXTRA_SKID_LOSS = 0.9f;
 float WS_TRAC_FRAC_LIMIT = 0.3f;
 float WS_ALREADY_SPINNING_LOSS = 0.2f;
 
@@ -171,7 +168,6 @@ int32 ROTOR_AUDIO_IMPACT_TIME_MIN = 150;
 int32 ROTOR_AUDIO_IMPACT_TIME_MAX = 250;
 
 float fSpeedMult[6] = {0.8f, 0.75f, 0.85f, 0.9f, 0.85f, 0.85f};
-float fDamagePosSpeedShift = 0.4f;
 
 AnimationId aDriveAnimIdsLow[4] = {ANIM_STD_CAR_SIT_LO, ANIM_STD_CAR_DRIVE_LEFT_LO, ANIM_STD_CAR_DRIVE_RIGHT_LO, ANIM_STD_CAR_LOOKBEHIND};
 AnimationId aDriveAnimIdsBoat[4] = {ANIM_STD_BOAT_DRIVE, ANIM_STD_BOAT_DRIVE_LEFT, ANIM_STD_BOAT_DRIVE_RIGHT, ANIM_STD_BOAT_LOOKBEHIND};
@@ -183,15 +179,6 @@ AnimationId aDriveAnimIdsPro[4] = {ANIM_STD_CAR_SIT_PRO, ANIM_STD_CAR_DRIVE_LEFT
 AnimationId aDriveAnimIdsProSlow[4] = {ANIM_STD_CAR_SIT_PRO, ANIM_STD_CAR_DRIVE_LEFT_PRO_SLOW, ANIM_STD_CAR_DRIVE_RIGHT_PRO_SLOW, ANIM_STD_CAR_LOOKBEHIND_PRO};
 AnimationId aDriveAnimIdsTruck[4] = {ANIM_STD_CAR_SIT_TRUCK, ANIM_STD_CAR_DRIVE_LEFT_TRUCK, ANIM_STD_CAR_DRIVE_RIGHT_TRUCK, ANIM_STD_CAR_LOOKBEHIND_TRUCK};
 AnimationId aDriveAnimIdsKart[4] = {ANIM_STD_CAR_SIT_KART, ANIM_STD_CAR_DRIVE_LEFT_KART, ANIM_STD_CAR_DRIVE_RIGHT_KART, ANIM_STD_CAR_LOOKBEHIND_KART};
-
-float DIFF_LIMIT = 0.8f;
-float DIFF_SPRING_MULT_X = 0.05f;
-float DIFF_SPRING_MULT_Y = 0.05f;
-float DIFF_SPRING_MULT_Z = 0.1f;
-float DIFF_SPRING_COMPRESS_MULT = 2.0f;
-float DIFF_DAMP_MULT_Y = -0.1f;
-float ROT_DAMP_MULT_X = -0.02f;
-float ROT_DAMP_MULT_Z = -0.03f;
 
 bool IsVehiclePointerValid_NotInWorld(CVehicle* pVehicle);
 
@@ -2014,20 +2001,6 @@ bool IsVehiclePointerValid_NotInWorld(CVehicle* pVeh)
     return CPools::GetVehiclePool().IsValidPtr(pVeh);
 }
 
-bool CVehicle::IsVehicleNormal() const
-{
-    CVehicleModelInfo* pModelInfo;
-    bool bResult = false;
-
-    if (pDriver && m_nNumPassengers == 0 && GetStatus() != STATUS_WRECKED)
-    {
-        pModelInfo = (CVehicleModelInfo*)CModelInfo::GetModelInfo(GetModelIndex());
-        if (pModelInfo->GetVehicleList() != -1)
-            bResult = true;
-    }
-    return bResult;
-}
-
 void CVehicle::ChangeLawEnforcerState(Bool8 NewState)
 {
     if (NewState)
@@ -2068,11 +2041,6 @@ Bool8 CVehicle::IsLawEnforcementVehicle() const
         default:
             return false;
     }
-}
-
-bool CVehicle::ShufflePassengersToMakeSpace()
-{
-    return true;
 }
 
 void CVehicle::ExtinguishCarFire()
@@ -3463,131 +3431,6 @@ void CVehicle::UpdateClumpAlpha()
     CVisibilityPlugins::SetClumpAlpha((RpClump*)GetRwObject(), alpha);
 }
 
-void CVehicle::DoSunGlare()
-{
-    if (m_nPhysicalFlags.bRenderScorched)
-        return;
-    if (GetMatrix().GetUp().z < 0.0f)
-        return;
-    if (GetVehicleAppearance() != APR_CAR)
-        return;
-
-    if (CWeather::SunGlare > 0.0f)
-    {
-        CVector Coors;
-        CVector SunCoors, ToSunVector, ToCamVector;
-        CVector TriangleCoors[4];
-        Int32 TriangleIndices[4], TestIndex;
-        Int32 TranglesDone = 0, PointsNotShared;
-        float DistToCar;
-        float Length;
-        UInt8 ColourR, ColourG, ColourB;
-
-        ToCamVector = TheCamera.GetPosition() - GetPosition();
-        DistToCar = ToCamVector.Magnitude();
-        ToCamVector *= (2.0f / DistToCar);
-        SunCoors = CTimeCycle::m_VectorToSun[CTimeCycle::m_CurrentStoredValue] + ToCamVector;
-        ToSunVector.x = DotProduct(GetMatrix().GetRight(), SunCoors);
-        ToSunVector.y = DotProduct(GetMatrix().GetForward(), SunCoors);
-        ToSunVector.z = 0.0f;
-        ToSunVector.Normalise();
-
-        CVector2D Vec1, Vec2;
-        Vec1.x = GetMatrix().GetForward().x;
-        Vec1.y = GetMatrix().GetForward().y;
-        Vec2.x = ToCamVector.x;
-        Vec2.y = ToCamVector.y;
-        Vec1.Normalise();
-        Vec2.Normalise();
-        float Strength = ABS(Vec1.x * Vec2.x + Vec1.y * Vec2.y);
-        if (Strength > 0.995f)
-            Strength = 1.0f;
-        else if (Strength > 0.99f)
-            Strength = (Strength - 0.99f) * 200.0f;
-        else
-            return;
-
-        if (DistToCar > 30.0f)
-        {
-        }
-        else if (DistToCar > 13.0f)
-            Strength *= (DistToCar - 13.0f) / 17.0f;
-        else
-            return;
-
-        Strength *= 0.8f;
-
-        ColourR = Strength * CWeather::SunGlare * (CTimeCycle::GetSunCoreRed() + 2 * 255) / 3.0f;
-        ColourG = Strength * CWeather::SunGlare * (CTimeCycle::GetSunCoreGreen() + 2 * 255) / 3.0f;
-        ColourB = Strength * CWeather::SunGlare * (CTimeCycle::GetSunCoreBlue() + 2 * 255) / 3.0f;
-
-        CColModel* pColModel = &GetColModel();
-        CCollisionData* pColData = pColModel->GetCollisionData();
-
-        CCollision::CalculateTrianglePlanes(pColData);
-
-        for (; TranglesDone <= pColData->m_nNoOfTriangles - 2; TranglesDone += 2)
-        {
-            TriangleIndices[0] = pColData->m_pTriangleArray[TranglesDone].m_nIndex1;
-            TriangleCoors[0] = CVector((pColData->m_pTriCompressedVectorArray[TriangleIndices[0]].x / COMPRESSED_TRANSLATION_SCALE),
-                                       (pColData->m_pTriCompressedVectorArray[TriangleIndices[0]].y / COMPRESSED_TRANSLATION_SCALE),
-                                       (pColData->m_pTriCompressedVectorArray[TriangleIndices[0]].z / COMPRESSED_TRANSLATION_SCALE));
-
-            if (TriangleCoors[0].z > 0.0f)
-            {
-                TriangleIndices[1] = pColData->m_pTriangleArray[TranglesDone].m_nIndex2;
-                TriangleCoors[1] = CVector((pColData->m_pTriCompressedVectorArray[TriangleIndices[1]].x / COMPRESSED_TRANSLATION_SCALE),
-                                           (pColData->m_pTriCompressedVectorArray[TriangleIndices[1]].y / COMPRESSED_TRANSLATION_SCALE),
-                                           (pColData->m_pTriCompressedVectorArray[TriangleIndices[1]].z / COMPRESSED_TRANSLATION_SCALE));
-                TriangleIndices[2] = pColData->m_pTriangleArray[TranglesDone].m_nIndex3;
-                TriangleCoors[2] = CVector((pColData->m_pTriCompressedVectorArray[TriangleIndices[2]].x / COMPRESSED_TRANSLATION_SCALE),
-                                           (pColData->m_pTriCompressedVectorArray[TriangleIndices[2]].y / COMPRESSED_TRANSLATION_SCALE),
-                                           (pColData->m_pTriCompressedVectorArray[TriangleIndices[2]].z / COMPRESSED_TRANSLATION_SCALE));
-
-                PointsNotShared = 0;
-                TestIndex = pColData->m_pTriangleArray[TranglesDone + 1].m_nIndex1;
-                if (TestIndex != TriangleIndices[0] && TestIndex != TriangleIndices[1] && TestIndex != TriangleIndices[2])
-                {
-                    TriangleCoors[3] = CVector((pColData->m_pTriCompressedVectorArray[TestIndex].x / COMPRESSED_TRANSLATION_SCALE),
-                                               (pColData->m_pTriCompressedVectorArray[TestIndex].y / COMPRESSED_TRANSLATION_SCALE),
-                                               (pColData->m_pTriCompressedVectorArray[TestIndex].z / COMPRESSED_TRANSLATION_SCALE));
-                    PointsNotShared++;
-                }
-                TestIndex = pColData->m_pTriangleArray[TranglesDone + 1].m_nIndex2;
-                if (TestIndex != TriangleIndices[0] && TestIndex != TriangleIndices[1] && TestIndex != TriangleIndices[2])
-                {
-                    TriangleCoors[3] = CVector((pColData->m_pTriCompressedVectorArray[TestIndex].x / COMPRESSED_TRANSLATION_SCALE),
-                                               (pColData->m_pTriCompressedVectorArray[TestIndex].y / COMPRESSED_TRANSLATION_SCALE),
-                                               (pColData->m_pTriCompressedVectorArray[TestIndex].z / COMPRESSED_TRANSLATION_SCALE));
-                    PointsNotShared++;
-                }
-                TestIndex = pColData->m_pTriangleArray[TranglesDone + 1].m_nIndex3;
-                if (TestIndex != TriangleIndices[0] && TestIndex != TriangleIndices[1] && TestIndex != TriangleIndices[2])
-                {
-                    TriangleCoors[3] = CVector((pColData->m_pTriCompressedVectorArray[TestIndex].x / COMPRESSED_TRANSLATION_SCALE),
-                                               (pColData->m_pTriCompressedVectorArray[TestIndex].y / COMPRESSED_TRANSLATION_SCALE),
-                                               (pColData->m_pTriCompressedVectorArray[TestIndex].z / COMPRESSED_TRANSLATION_SCALE));
-                    PointsNotShared++;
-                }
-
-                if (PointsNotShared == 1)
-                {
-                    CVector CenterCoors = (TriangleCoors[0] + TriangleCoors[1] + TriangleCoors[2] + TriangleCoors[3]) * 0.25f;
-                    Length = 1.4f * MIN(ABS(CenterCoors.x - TriangleCoors[0].x), ABS(CenterCoors.y - TriangleCoors[0].y));
-                    if (Length > 0.6f)
-                    {
-                        Coors = GetMatrix() * (CenterCoors + CVector(Length * ToSunVector.x, Length * ToSunVector.y, Length * ToSunVector.z));
-                        Coors += ToCamVector;
-                        CCoronas::RegisterCorona((u_native)this + 27 + TranglesDone, NULL, ColourR, ColourG, ColourB, 255, Coors, CWeather::SunGlare * 0.9f, 90.0f,
-                                                 CCoronas::CORONATYPE_SHINYSTAR, CCoronas::FLARETYPE_NONE, CCoronas::CORREFL_NONE, CCoronas::LOSCHECK_OFF, CCoronas::TRAIL_OFF,
-                                                 0.0f, false, CORONA_DEFAULT_PULL_TOWARDS_CAM, false, CORONA_DEFAULT_FADE_SPEED, false, false);
-                    }
-                }
-            }
-        }
-    }
-}
-
 void CVehicle::UpdatePassengerList()
 {
     bool bHasPassenger = false;
@@ -4878,11 +4721,6 @@ void CVehicle::SetHasslePosId(int32 posId, bool used)
         m_hassleStatus ^= 1 << posId;
 }
 
-void CVehicle::InitWinch(Int32 ArgWinchType)
-{
-    WinchType = ArgWinchType;
-}
-
 void CVehicle::UpdateWinch()
 {
     if (WinchType == WINCHTYPE_NONE)
@@ -4906,44 +4744,6 @@ void CVehicle::UpdateWinch()
     }
     CVector RopeBase = GetMatrix() * CVector(0.0f, 0.0f, RopeZOffset);
     CRopes::RegisterRope(RopeID, WinchType, RopeBase, false, FixedAtNode, true, this, 20000);
-}
-
-void CVehicle::RemoveWinch()
-{
-    Int32 RopeIndex = CRopes::FindRope((u_native)(this + 29));
-    if (RopeIndex >= 0)
-        CRopes::aRopes[RopeIndex].Remove();
-    WinchType = WINCHTYPE_NONE;
-}
-
-void CVehicle::ReleasePickedUpEntityWithWinch()
-{
-    Int32 RopeIndex = CRopes::FindRope((u_native)this + 29);
-    CRopes::aRopes[RopeIndex].ReleasePickedUpObject();
-}
-
-void CVehicle::PickUpEntityWithWinch(CEntity* pToBePickedUp)
-{
-    Int32 RopeIndex = CRopes::FindRope((u_native)this + 29);
-    CRopes::aRopes[RopeIndex].PickUpObject(pToBePickedUp);
-}
-
-CPhysical* CVehicle::QueryPickedUpEntityWithWinch()
-{
-    Int32 RopeIndex = CRopes::FindRope((u_native)this + 29);
-    return CRopes::aRopes[RopeIndex].m_pWinchCarriedObject;
-}
-
-float CVehicle::GetRopeHeightForHeli()
-{
-    Int32 RopeIndex = CRopes::FindRope((u_native)this + 29);
-    return CRopes::aRopes[RopeIndex].m_fWinchHeight;
-}
-
-void CVehicle::SetRopeHeightForHeli(float RopeHeight)
-{
-    Int32 RopeIndex = CRopes::FindRope((u_native)this + 29);
-    CRopes::aRopes[RopeIndex].m_fWinchHeight = RopeHeight;
 }
 
 bool CVehicle::GetTowHitchPos(CVector& vecResult, bool bGenericPosOk, CVehicle* pVeh)
@@ -5230,19 +5030,6 @@ int CVehicle::GetPlaneNumGuns()
         default:
             return 0;
     }
-}
-
-void CVehicle::SetFiringRateMultiplier(float val)
-{
-    if (val < 0.0f)
-        val = 0.0f;
-    else if (val > 15.9375f)
-        val = 15.9375f;
-
-    if (GetVehicleType() == VEHICLE_TYPE_PLANE)
-        ((CPlane*)this)->m_FiringRateMultiplier = (uint8)(val * 16.0f);
-    else if (GetVehicleType() == VEHICLE_TYPE_HELI)
-        ((CHeli*)this)->m_FiringRateMultiplier = (uint8)(val * 16.0f);
 }
 
 float CVehicle::GetFiringRateMultiplier()
@@ -6249,9 +6036,6 @@ bool8 CVehicle::DoTailLightEffect(int32 lightId, CMatrix& matVehicle, bool8 isRi
     }
     return isLightOn && !forcedOff;
 }
-
-// nothing calls it
-void CVehicle::DoReverseLightEffect(int32 lightId, CMatrix& matVehicle, bool8 isRight, bool8 forcedOff, uint32 nLightFlags, bool8 lightsOn) {}
 
 void CVehicle::DoVehicleLights(CMatrix& matVehicle, uint32 nLightFlags)
 {

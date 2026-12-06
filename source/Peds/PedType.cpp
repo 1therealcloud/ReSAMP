@@ -148,17 +148,6 @@ ePedStats CPedStats::GetPedStatType(char* pString)
     return PEDSTAT_SENSIBLE_GUY;
 }
 
-Int32 CPedStats::FindIndexWithPedStat(CPedStats* pTestPointer)
-{
-    for (Int32 C = 0; C < PEDSTAT_NUM; C++)
-    {
-        if (pTestPointer == &ms_apPedStats[C])
-            return C;
-    }
-
-    return 0;
-}
-
 void CAcquaintance::SetAcquaintances(int32 AcquaintanceType, uint32 acquaintances)
 {
     m_nAcquaintances[AcquaintanceType] = acquaintances;
@@ -202,21 +191,6 @@ const CAcquaintance& CPedType::GetPedTypeAcquaintances(int32 PedType)
 uint32 CPedType::GetPedTypeAcquaintances(int32 AcquaintanceType, int32 PedType)
 {
     return ms_apPedTypes[PedType].m_acquaintances.GetAcquaintances(AcquaintanceType);
-}
-
-void CPedType::SetPedTypeAsAcquaintance(int32 AcquaintanceType, int32 PedType, uint32 AcquaintancePedTypeFlag)
-{
-    ms_apPedTypes[PedType].m_acquaintances.SetAsAcquaintance(AcquaintanceType, AcquaintancePedTypeFlag);
-}
-
-void CPedType::ClearPedTypeAsAcquaintance(int32 AcquaintanceType, int32 PedType, uint32 AcquaintancePedTypeFlag)
-{
-    ms_apPedTypes[PedType].m_acquaintances.ClearAsAcquaintance(AcquaintanceType, AcquaintancePedTypeFlag);
-}
-
-void CPedType::ClearPedTypeAcquaintances(int32 AcquaintanceType, int32 PedType)
-{
-    ms_apPedTypes[PedType].m_acquaintances.ClearAcquaintances(AcquaintanceType);
 }
 
 bool CPedType::PoliceDontCareAboutCrimesAgainstPedType(Int32 PedType)

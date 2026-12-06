@@ -78,8 +78,6 @@ public:
     static float fWeaponSpreadRate;
     static void ResetLineTestOptions();
     static void Initialise();
-    static void FindObjectsIntersectingCube(const CVector& CoorsMin, const CVector& CoorsMax, Int16* pNum, Int16 MaxNum, CEntity** ppResults, bool bCheckBuildings,
-                                            bool bCheckVehicles, bool bCheckPeds, bool bCheckObjects, bool bCheckDummies);
     static void FindObjectsInRange(const CVector& Coors, float Range, bool Dist2D, Int16* pNum, Int16 MaxNum, CEntity** ppResults, bool bCheckBuildings, bool bCheckVehicles,
                                    bool bCheckPeds, bool bCheckObjects, bool bCheckDummies);
     static void FindObjectsOfTypeInRange(uint32 ModelIndx, const CVector& Coors, float Range, bool Dist2D, Int16* pNum, Int16 MaxNum, CEntity** ppResults, bool bCheckBuildings,
@@ -99,28 +97,18 @@ public:
     static bool GetIsLineOfSightSectorListClear(CPtrList& list, const CColLine& line, bool bSeeThroughStuff, bool bIgnoreSomeObjectsForCamera);
     static void FindObjectsKindaCollidingSectorList(CPtrList& list, const CVector& Coors, float Range, bool Dist2D, Int16* pNum, Int16 MaxNum, CEntity** ppResults);
     static void FindObjectsIntersectingCubeSectorList(CPtrList& list, const CVector& CoorsMin, const CVector& CoorsMax, Int16* pNum, Int16 MaxNum, CEntity** ppResults);
-    static void FindObjectsIntersectingAngledCollisionBox(const CBox& Box, const CMatrix& RotationOfBoxMatrix, const CVector& BoxCentre, float MinX, float MinY, float MaxX,
-                                                          float MaxY, Int16* pNum, Int16 MaxNum, CEntity** ppResults, bool bCheckBuildings, bool bCheckVehicles, bool bCheckPeds,
-                                                          bool bCheckObjects, bool bCheckDummies);
     static void FindObjectsIntersectingAngledCollisionBoxSectorList(CPtrList& list, const CBox& Box, const CMatrix& RotationOfBoxMatrix, const CVector& BoxCentre, Int16* pNum,
                                                                     Int16 MaxNum, CEntity** ppResults);
-    static void FindMissionEntitiesIntersectingCube(const CVector& CoorsMin, const CVector& CoorsMax, Int16* pNum, Int16 MaxNum, CEntity** ppResults, bool bCheckVehicles,
-                                                    bool bCheckPeds, bool bCheckObjects);
     static void FindMissionEntitiesIntersectingCubeSectorList(CPtrList& list, const CVector& CoorsMin, const CVector& CoorsMax, Int16* pNum, Int16 MaxNum, CEntity** ppResults,
                                                               bool EntitiesAreVehicles, bool EntitiesArePeds, bool EntitiesAreObjects);
-    static CEntity* FindNearestObjectOfType(Int32 ModelIndex, const CVector& Coors, float Range, bool Dist2D, bool bCheckBuildings, bool bCheckVehicles, bool bCheckPeds,
-                                            bool bCheckObjects, bool bCheckDummies);
     static void FindNearestObjectOfTypeSectorList(Int32 ModelIndex, CPtrList& list, const CVector& Coors, float Range, bool Dist2D, CEntity** ppResult, float* pNearestDist);
     static void TriggerExplosion(const CVector& vecPosition, float fEffectRadius, float fImpulseMagnitude, CEntity* pExplodingEntity, CEntity* pExplosionOwner, bool BlowUpQuick,
                                  float DamagePercentage);
     static void TriggerExplosionSectorList(CPtrList& list, const CVector& vecPosition, float fEffectRadius, float fImpulseMagnitude, CEntity* pExplodingEntity,
                                            CEntity* pExplosionOwner, bool BlowUpQuick, float DamagePercentage);
-    static void RepositionCertainDynamicObjects();
     static void RepositionOneObject(CEntity* pEntity);
     static bool ProcessVerticalLineSector(CSector& sector, CRepeatSector& rsector, const CColLine& Line, CColPoint& colPoint, CEntity*& refEntityPtr, bool bCheckBuildings,
                                           bool bCheckVehicles, bool bCheckPeds, bool bCheckObjects, bool bCheckDummies, bool bSeeThroughStuff, CStoredCollPoly* pStoredPoly);
-    static bool ProcessVerticalLine_FillGlobeColPoints(const CVector& vecStart, float zEnd, CEntity*& refEntityPtr, bool bCheckBuildings, bool bCheckVehicles, bool bCheckPeds,
-                                                       bool bCheckObjects, bool bCheckDummies, bool bSeeThroughStuff, CStoredCollPoly* pStoredPoly);
     static bool ProcessVerticalLineSector_FillGlobeColPoints(CSector& sector, CRepeatSector& rsector, const CColLine& Line, CEntity*& refEntityPtr, bool bCheckBuildings,
                                                              bool bCheckVehicles, bool bCheckPeds, bool bCheckObjects, bool bCheckDummies, bool bSeeThroughStuff,
                                                              CStoredCollPoly* pStoredPoly);
@@ -189,7 +177,6 @@ public:
         }
     }
     static void ClearScanCodes();
-    static void CheckBlockListIntegrity();
     static void Process();
     static void ShutDown();
     // libGTASA's DWARF declares these (World.h:127, 136, 192, 237); no libGTASA unit defines them: a payment (#3499)
@@ -212,7 +199,6 @@ public:
     static float FindGroundZForCoord(float x, float y);
     static float FindGroundZFor3DCoord(float x, float y, float z, bool* pBool, CEntity** ppEnt);
     static float FindRoofZFor3DCoord(float x, float y, float z, bool* pBool);
-    static float FindLowestZForCoord(float x, float y);
     static uint32 ms_iProcessLineNumCrossings;
     static CPtrListDoubleLink ms_listObjectsWithControlCode;
     static CPtrListDoubleLink ms_listMovingEntityPtrs;
@@ -225,19 +211,11 @@ public:
     static void ExtinguishAllCarFiresInArea(CVector Centre, float Radius);
     static void StopAllLawEnforcersInTheirTracks();
     static void ClearExcitingStuffFromArea(const CVector& Centre, float Radius, Bool8 bRemoveProjectiles);
-    static void ClearCarsFromArea(float MinX, float MinY, float MinZ, float MaxX, float MaxY, float MaxZ);
-    static void ClearPedsFromArea(float MinX, float MinY, float MinZ, float MaxX, float MaxY, float MaxZ);
-    static CVehicle* FindUnsuspectingTargetCar(CVector Coors, CVector AimTowardsCoors);
-    static CPed* FindUnsuspectingTargetPed(CVector Coors, CVector AimTowardsCoors);
     static void CastShadowSectorList(CPtrList& list, float xmin, float ymin, float xmax, float ymax);
-    static void ProcessForAnimViewer();
-    static void CastShadow(float xmin, float ymin, float xmax, float ymax);
     static void ProcessAttachedEntities();
     static void RemoveFallenPeds();
     static void RemoveFallenCars();
     static void UseDetonator(CEntity* pUser);
-    static void RemoveStaticObjects();
-    static void PrintCarChanges();
     static void TestForBuildingsOnTopOfEachOther();
     static void TestForBuildingsOnTopOfEachOther(CPtrList& list);
     static void TestForUnusedModels();
@@ -248,8 +226,6 @@ public:
                                                       float BiggerMaxY);
     static void CallOffChaseForAreaSectorListPeds(CPtrList& list, float MinX, float MinY, float MaxX, float MaxY, float BiggerMinX, float BiggerMinY, float BiggerMaxX,
                                                   float BiggerMaxY);
-    static void HandleCollisionZoneChange(eLevelName OldZone, eLevelName NewZone);
-    static void DoZoneTestForChaser(CPhysical* pPhysical);
     static CPtrListSingleLink ms_aLodPtrLists[NUM_LOD_SECTORS_X * NUM_LOD_SECTORS_Y];
 };
 

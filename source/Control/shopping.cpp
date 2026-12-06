@@ -463,24 +463,6 @@ const char* CShopping::GetNameTag(uint32 key)
     return ms_prices[item].nameTag;
 }
 
-int32 CShopping::GetExtraInfo(uint32 key, int32 index)
-{
-    int32 item = FindItem(key);
-
-    int32 info = 0;
-    switch (index)
-    {
-        case 0:
-            info = ms_prices[item].general.extra1;
-            break;
-        case 1:
-            info = ms_prices[item].general.extra2;
-            break;
-    }
-
-    return info;
-}
-
 void CShopping::RemoveLoadedShop()
 {
     ms_shopLoaded[0] = '\0';
@@ -678,11 +660,6 @@ void CShopping::Buy(uint32 key, int32 extraInfo)
     }
 }
 
-void CShopping::SetCurrentProperty(CMultiBuilding* pProperty)
-{
-    gpCurrentProperty = pProperty;
-}
-
 void CShopping::StoreVehicleMods()
 {
     CVehicle* pVehicle = FindPlayerVehicle();
@@ -811,11 +788,4 @@ void CShopping::RestoreVehicleMods()
             }
         }
     }
-}
-
-bool CShopping::HasPlayerBought(uint32 key)
-{
-    int32 index = GetItemIndex(key);
-
-    return ms_bHasBought[index];
 }

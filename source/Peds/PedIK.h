@@ -68,8 +68,6 @@ private:
 
 public:
     CPedIK(CPed*);
-    static RwMatrix* GetWorldMatrix(RwFrame* pFrame, RwMatrix* pMatrix);
-    void ExtractYawAndPitchWorld(RwMatrix* pMatrix, float& yaw, float& pitch);
     void SetFlag(uint32 flag)
     {
         m_flags |= flag;
@@ -103,10 +101,6 @@ public:
     void SetSlopeRollAngle(float fRoll)
     {
         m_fSlopeRoll = fRoll;
-    }
-    float GetBodyRollAngle()
-    {
-        return m_fBodyRoll;
     }
     void SetBodyRollAngle(float fRoll)
     {

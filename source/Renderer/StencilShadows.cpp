@@ -132,15 +132,6 @@ inline bool IsStencilShadowCasterHidden(CEntity* pEntity)
     return false;
 }
 
-// a thiscall function of an unknown class that returns its object, as a free function; nothing calls it
-void* __fastcall StencilShadowsReturnThis(void* p)
-{
-    return p;
-}
-
-// empty and unused
-void nullsub_449() {}
-
 // medium effects quality or better and a 32-bit raster
 bool AreStencilShadowsEnabled()
 {
@@ -460,16 +451,6 @@ bool someShittyCrash_afterCarBlownUp(CStencilShadowObject* pObject, const CVecto
     return true;
 }
 
-bool SetStencilShadowLightFromLight(RpLight* pLight)
-{
-    if (!pLight)
-        return false;
-    CVector vecDir = RwFrameGetMatrix(RpLightGetFrame(pLight))->at;
-    vecDir.Normalise();
-    vecStencilShadowLightDirection = vecDir;
-    return true;
-}
-
 bool SetStencilShadowLightDirection(const CVector& vecDirection)
 {
     CVector vecDir = vecDirection;
@@ -686,25 +667,6 @@ inline void MoveStencilShadowObject(CStencilShadowObject** ppFrom, CStencilShado
         pObject->m_pNext->m_pPrev = pObject;
 }
 
-void FlushStencilShadowBuffers(bool bForce, Int32 numIndices, Int32 numVertices)
-{
-    if (TempBufferIndicesStored + numIndices >= TEMPBUFFERINDEXSIZE || TempBufferVerticesStored + numVertices >= TEMPBUFFERVERTSIZE || bForce)
-    {
-        if (TempBufferIndicesStored && TempBufferVerticesStored)
-        {
-            RwRenderStateSet(rwRENDERSTATETEXTURERASTER, NULL);
-            LittleTest();
-            if (RwIm3DTransform(TempVertexBuffer.m_3d, TempBufferVerticesStored, NULL, rwIM3D_VERTEXXYZ | rwIM3D_VERTEXRGBA))
-            {
-                RwIm3DRenderIndexedPrimitive(rwPRIMTYPETRILIST, TempBufferRenderIndexList, TempBufferIndicesStored);
-                RwIm3DEnd();
-            }
-            TempBufferVerticesStored = 0;
-            TempBufferIndicesStored = 0;
-        }
-    }
-}
-
 void FlushStencilShadowBuffersIfFull(Int32 numIndices, Int32 numVertices)
 {
     if (TempBufferIndicesStored + numIndices >= TEMPBUFFERINDEXSIZE || TempBufferVerticesStored + numVertices >= TEMPBUFFERVERTSIZE)
@@ -819,31 +781,6 @@ bool RenderStencilShadowVolumes(const CRGBA& colourArg)
         TempBufferIndicesStored = 0;
     }
     return true;
-}
-
-CStencilShadowObject* CreateStencilShadow(CEntity* pEntity, UInt8 type, bool bFindExisting)
-{
-    if (bFindExisting)
-    {
-        CStencilShadowObject* pObject = FindStencilShadowObject(pEntity);
-
-        if (pObject)
-            return pObject;
-    }
-
-    CStencilShadowObject* pObject = pFreeStencilShadowObjects;
-
-    if (pObject && pObject->Init(pEntity, type))
-        return pObject;
-    return NULL;
-}
-
-void RemoveStencilShadow(CEntity* pEntity) // named from what it does (PC only)
-{
-    CStencilShadowObject* pObject = FindStencilShadowObject(pEntity);
-
-    if (pObject)
-        pObject->Shutdown();
 }
 
 /* Drops the shadows that are no longer wanted and, unless bCleanUpOnly, gives the vehicles, buildings and objects within

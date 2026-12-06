@@ -4,8 +4,6 @@
 #include "../Maths/Maths.h"
 #include "../Maths/Vector.h"
 
-void CCurves::TestCurves() {}
-
 float CCurves::DistForLineToCrossOtherLine(float LineBaseX, float LineBaseY, float LineDirX, float LineDirY, float OtherLineBaseX, float OtherLineBaseY, float OtherLineDirX,
                                            float OtherLineDirY)
 {

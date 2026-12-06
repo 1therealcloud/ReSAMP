@@ -51,7 +51,6 @@ public:
     void Update(RwCamera* camPtr, float deltaTime);
     void Render(RwCamera* camPtr, bool8 doHeatHaze);
     bool8 LoadFxProject(char* filename);
-    void UnloadFxProject();
     FxSystem_c* CreateFxSystem(char* bpName, RwMatrix* offsetMat, RwMatrix* parentMat, bool8 forceCreation);
     FxSystem_c* CreateFxSystem(char* bpName, RwV3d* offsetPos, RwMatrix* parentMat, bool8 forceCreation);
     FxSystem_c* CreateFxSystem(FxSystemBP_c* fxSysBPPtr, RwMatrix* offsetMat, RwMatrix* parentMat, bool8 forceCreation);

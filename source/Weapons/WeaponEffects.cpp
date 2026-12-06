@@ -21,11 +21,6 @@ CWeaponEffects gCrossHair[NUM_CROSSHAIRS];
 RwTexture* gpCrossHairTex;
 RwTexture* gpCrossHairTexFlight[2];
 
-// PC-only stub with no name or use in any source (was FAKEMATCH #2928; closed as unimprovable, maintainer 2026-11-19)
-// nullsub_479 is written as a free function with its placeholder name:
-// nothing in the exe refers to it, so its class, name and parameters are unknown, and only its address puts it here.
-void nullsub_479() {}
-
 CWeaponEffects::CWeaponEffects() {}
 
 CWeaponEffects::~CWeaponEffects() {}
@@ -97,13 +92,6 @@ void CWeaponEffects::ClearCrossHairImmediately(Int32 Index)
 {
     gCrossHair[Index].clearTargetTimer = CTimer::GetTimeInMilliseconds() - 100;
     gCrossHair[Index].m_bRender = false;
-}
-
-// libGTASA DWARF: WeaponEffects.cpp:226 (was ClearCrossHairsImmediately, the label's name)
-void CWeaponEffects::ClearAllCrosshairs()
-{
-    for (Int32 C = 0; C < NUM_CROSSHAIRS; C++)
-        ClearCrossHairImmediately(C);
 }
 
 // Maths.h's DEGTORAD: libGTASA's rows 477:66, 479:66 and 481:66 put the multiply and the divide in one column (was
@@ -291,5 +279,3 @@ void CWeaponEffects::Render()
     for (Int32 C = 0; C < NUM_CROSSHAIRS; C++)
         CWorld::Players[C].CrossHair.Render(C);
 }
-
-void CWeaponEffects::DrawCrossHair(uint32, float) {}

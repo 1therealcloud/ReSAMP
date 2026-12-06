@@ -128,23 +128,14 @@ public:
     void Init();
     void Shutdown();
     CFire* GetNextFreeFire(Bool8 bCanOverwriteAnExistingFire);
-    UInt16 GetNumOfNonScriptFires();
     CFire* FindNearestFire(const CVector& vSearchPosition, const bool bRequireUnattendedFire, const bool bRequireNonScriptFire);
     CFire* StartFire(CVector vecLocation, float fFireSize, bool8 bExtinguishEnabled, CEntity* pStartedFireEntity, UInt32 ArgBurnTime, Int8 NumGenerationsAllowed,
                      Bool8 bReportFire);
     CFire* StartFire(CEntity* pBurningEntity, CEntity* pStartedFireEntity, float fFireSize, bool8 bExtinguishEnabled, UInt32 ArgBurnTime, Int8 NumGenerationsAllowed);
-    Int32 StartScriptFire(const CVector& Coors, CEntity* pEntity, float fFireSize, bool8 bExtinguishEnabled, Int8 NumGenerationsAllowed, Int32 Strength);
     void Update();
     void ExtinguishPoint(CVector Coors, float Radius);
     bool ExtinguishPointWithWater(CVector Coors, float Radius, float fStrength);
-    bool8 IsScriptFireExtinguished(Int16 FireNum);
-    void RemoveScriptFire(Int16 FireNum);
-    void RemoveAllScriptFires();
-    void ClearAllScriptFireFlags();
-    void SetScriptFireAudio(Int16 FireNum, bool bAudioFlag);
-    CVector& GetScriptFireCoords(Int16 FireNum);
     int32 GetNumFiresInRange(CVector* pos, float range);
-    int32 GetNumFiresInArea(float MinX, float MinY, float MinZ, float MaxX, float MaxY, float MaxZ);
     bool PlentyFiresAvailable();
 };
 
@@ -169,7 +160,6 @@ public:
     };
 
     static UInt8 m_aFireStatus[CRFIRE_GRIDSIZE][CRFIRE_GRIDSIZE];
-    static void SetReadyToBurn();
     static void Update();
     static bool TryToStartFireAtCoors(CVector NewFireCoors, Int8 NewNumGenerationsAllowed, bool bIgnoreMaterial, bool bCreatedByScript, float MaxDownDist);
 };

@@ -97,9 +97,6 @@ public:
         return m_pTarget;
     }
     virtual CTaskAllocator* ProcessGroup(CPedGroupIntelligence* pGroupIntelligence);
-
-private:
-    Bool TargetIsArmed();
 };
 
 class CTaskAllocatorRetreat : public CTaskAllocator
@@ -126,10 +123,6 @@ public:
         return CTaskAllocatorTypes::PLAYER_COMMAND_ATTACK;
     }
     virtual CTaskAllocator* ProcessGroup(CPedGroupIntelligence* pGroupIntelligence);
-    Int32 GetPedTypeToAttack()
-    {
-        return m_PedTypeToAttack;
-    }
 };
 
 class CTaskAllocatorPlayerCommandRetreat : public CTaskAllocatorRetreat

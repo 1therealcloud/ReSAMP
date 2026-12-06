@@ -265,20 +265,6 @@ Int32 CPopCycle::GetCurrentPercOther_Cars()
     return m_nPercOther[m_nCurrentTimeIndex][m_nCurrentTimeOfWeek][m_nCurrentZoneType];
 }
 
-Int32 CPopCycle::PickARandomGroupOfOtherPeds()
-{
-    Int32 Random = CGeneral::GetRandomNumberInRange(0, 100);
-    Int32 Group = 0;
-
-    while (m_nPercTypeGroup[m_nCurrentTimeIndex][m_nCurrentTimeOfWeek][m_pCurrZoneInfo->ZonePopulationType][Group] < Random)
-    {
-        Random -= m_nPercTypeGroup[m_nCurrentTimeIndex][m_nCurrentTimeOfWeek][m_pCurrZoneInfo->ZonePopulationType][Group];
-        Group++;
-    }
-
-    return Group;
-}
-
 bool CPopCycle::PedIsAcceptableInCurrentZone(Int32 MI)
 {
     if (!m_pCurrZoneInfo)

@@ -73,7 +73,6 @@ public:
     }
     void StopAmbienceTrack();
     Bool8 IsAmbienceTrackActive();
-    Int8 GetAmbienceTrackStatus();
     Bool8 IsAmbienceRadioActive();
     void PlaySpecialMissionAmbienceTrack(int TrackID);
     void StopSpecialMissionAmbienceTrack();

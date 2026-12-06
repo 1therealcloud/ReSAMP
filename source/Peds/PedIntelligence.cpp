@@ -122,9 +122,6 @@ int CPedIntelligence::ms_iDesiredMoveState = PEDMOVE_RUN;
 float LIGHT_AI_LEVEL_MAX = 0.3f;
 float LIGHT_AI_SCALE_RANGE = 30.0f;
 float LIGHT_AI_SCALE_RANGE2 = 50.0f;
-float LIGHT_AI_SCALE_MIN = 0.5f;
-float LIGHT_AI_SCALE_MIN_SEEN = 2.0f;
-float LIGHT_AI_SCALE_THRESHOLD_DIST = 1.0f;
 float STEALTH_KILL_RANGE = 2.5f;
 
 // libGTASA defines this here (PedIntelligence.cpp:71, ahead of TestPedStuck), as Android does (:78), as a strong
@@ -764,62 +761,6 @@ CPed* CAttractorScanner::GetNearestPedNotUsingAttractor(const C2dEffect& effect)
     return pNearestPed;
 }
 
-bool CAttractorScanner::GetClosestAttractorOfType(const CVector& pos, const float radius, const Int32 ModelIndexToFind, const int32 queueType, const char* pTriggeredScriptName,
-                                                  const bool bMustBeFree, const C2dEffect* pEffectToNeglect, C2dEffect*& pClosestEffect, CEntity*& pClosestEntity)
-{
-    CVector vecEffectPosInWorldCoords;
-
-    pClosestEffect = NULL;
-    pClosestEntity = NULL;
-
-    bool bFoundAMatch = false;
-    float closestDistSq = 100000000.0f;
-
-    int16 numNearEntities = -1;
-    CEntity* pNearEntities[1024];
-    CWorld::FindObjectsInRange(pos, radius, false, &numNearEntities, 1024, pNearEntities, true, false, false, true, false);
-
-    for (int32 i = 0; i < numNearEntities; i++)
-    {
-        const uint32 modelIndex = pNearEntities[i]->GetModelIndex();
-        if (ModelIndexToFind == -1 || ModelIndexToFind == modelIndex)
-        {
-            CBaseModelInfo* pBaseModel = CModelInfo::GetModelInfo(modelIndex);
-            for (int32 j = 0; j < pBaseModel->GetNum2dEffects(); j++)
-            {
-                C2dEffect* pEffect = pBaseModel->Get2dEffect(j);
-
-                if (pEffectToNeglect && pEffectToNeglect == pEffect)
-                    continue;
-
-                if (pEffect->m_type != ET_PEDQUEUE)
-                    continue;
-
-                if (pEffect->attr.q.m_type != queueType)
-                    continue;
-
-                if (pTriggeredScriptName && _stricmp(pTriggeredScriptName, pEffect->attr.q.m_scriptName) != 0)
-                    continue;
-
-                if (!bMustBeFree || GetPedAttractorManager()->HasEmptySlot(pEffect, pNearEntities[i]))
-                {
-                    pNearEntities[i]->TransformIntoWorldSpace(vecEffectPosInWorldCoords, pEffect->m_posn);
-                    float dist = (pos - vecEffectPosInWorldCoords).MagnitudeSqr();
-                    if (dist < closestDistSq)
-                    {
-                        closestDistSq = dist;
-                        pClosestEffect = pEffect;
-                        pClosestEntity = pNearEntities[i];
-                        bFoundAMatch = true;
-                    }
-                }
-            }
-        }
-    }
-
-    return bFoundAMatch;
-}
-
 void CPedPotentialCollisionScanner::ScanForPedPotentialCollisionEvents(const CPed& ped, CPed* pClosestPed) const
 {
     if (!pClosestPed)
@@ -958,9 +899,6 @@ void CVehiclePotentialCollisionScanner::ScanForVehiclePotentialCollisionEvents(c
         }
     }
 }
-
-// nullsub_404 (ret 4): Android's only empty one-argument function before SetTimer
-void CBuildingPotentialCollisionScanner::ScanForBuildingPotentialCollisionEvents(const CPed& ped) {}
 
 // PC uses the object itself where Android's has a CEntity alias of it, tests bHasBeenShattered first, and writes the
 // height overlap as a negated ||
@@ -1338,29 +1276,6 @@ bool CPedAcquaintanceScanner::IsScanPermitted(const CPed& ped) const
     return bIsPermitted;
 }
 
-bool CPedAcquaintanceScanner::CanJoinLARiot(const CPed& ped, const CPed& otherPed)
-{
-    const int pedType = ped.GetPedType();
-    if (pedType == PEDTYPE_COP || pedType == PEDTYPE_MEDIC || pedType == PEDTYPE_FIRE || ped.IsPlayer() || ped.GetCharCreatedBy() == MISSION_CHAR)
-        return false;
-
-    if (otherPed.IsPlayer())
-        return !ped.GetPedIntelligence()->Respects(otherPed);
-    else
-    {
-        CPedGroup* pPedGroup = CPedGroups::GetPedsGroup(&otherPed);
-        if (pPedGroup && pPedGroup->GetGroupMembership()->GetLeader() && pPedGroup->GetGroupMembership()->GetLeader()->IsPlayer())
-            return !ped.GetPedIntelligence()->Respects(*pPedGroup->GetGroupMembership()->GetLeader());
-        else
-        {
-            const bool bIsGangType = CPedType::IsGangType(pedType);
-            const bool bIsOtherGangType = CPedType::IsGangType(otherPed.GetPedType());
-            const bool bAreBothGangTypes = bIsGangType && bIsOtherGangType;
-            return !bAreBothGangTypes || pedType != otherPed.GetPedType();
-        }
-    }
-}
-
 void CPedAcquaintanceScanner::SetTimer(int32 msTime)
 {
     m_timer.Set(CTimer::GetTimeInMilliseconds(), msTime);
@@ -1436,22 +1351,6 @@ void CSexyPedScanner::ScanForSexyPedEvents(const CPed& ped, CEntity** ppNearbyPe
                 ped.GetPedIntelligence()->AddEvent(event, false);
                 m_timer.Set(CTimer::GetTimeInMilliseconds(), ms_iSexyPedLatencyPeriod);
             }
-        }
-    }
-}
-
-// nullsub_405 (ret 14h): empty in Android too, between CSexyPedScanner::IsScanPermitted and CDecision::SetDefault
-void CVehicleThreatScanner::ScanForVehicleThreatEvents(const CPed& ped, const CVehicleThreats& vehicleThreats, CEntity** ppNearbyVehicles, const int iMaxNumVehicles,
-                                                       CEventGroup* pEventGroup) const
-{
-    // libGTASA's DWARF keeps `int i` (PedIntelligence.cpp:2335) with no location, and the function has no code on
-    // either platform: the loop over the vehicles tests IsThreat, which returns false, so it compiles out and leaves
-    // IsThreat's copy (5feba0)
-    int i;
-    for (i = 0; i < iMaxNumVehicles; i++)
-    {
-        if (ppNearbyVehicles[i] && vehicleThreats.IsThreat(*(CVehicle*)ppNearbyVehicles[i]))
-        {
         }
     }
 }
@@ -1919,29 +1818,6 @@ void CDecisionMakerTypes::RemoveDecisionMaker(const int iDecisionMakerIndex)
     }
 }
 
-int CDecisionMakerTypes::CopyDecisionMaker(const int index, const int iType, const Bool8 bDecisionMakerForMission)
-{
-    if (index == DEFAULT_DECISION_MAKER)
-    {
-        // iType: 0 a ped's decision maker, else a group's
-        if (iType == 0)
-        {
-            const CDecisionMaker& dm = m_defaultMissionPedDecisionMaker;
-            return AddDecisionMaker(dm, iType, bDecisionMakerForMission);
-        }
-        else
-        {
-            const CDecisionMaker& dm = m_defaultMissionPedGroupDecisionMaker;
-            return AddDecisionMaker(dm, iType, bDecisionMakerForMission);
-        }
-    }
-    else
-    {
-        const CDecisionMaker& dm = m_decisionMakers[index];
-        return AddDecisionMaker(dm, iType, bDecisionMakerForMission);
-    }
-}
-
 // PC sets m_fMaxInformFriendDistance to a literal 15.0f (an immediate), where Android's uses ms_fSenseRange, and a gang
 // ped's seeing range before its hearing range
 CPedIntelligence::CPedIntelligence(CPed* pPed) :
@@ -1965,37 +1841,11 @@ CPedIntelligence::~CPedIntelligence()
     GetPlayerRelationshipRecorder()->ClearRelationshipWithPlayer(m_pPed);
 }
 
-void CDecisionMakerTypes::FlushDecisionMakerEventResponse(const int iDecisionMakerIndex, const int iEventType)
-{
-    CDecisionMaker& decisionMaker = m_decisionMakers[iDecisionMakerIndex];
-    const int index = m_eventIndices[iEventType];
-    decisionMaker.FlushDecision(index);
-}
-
 void CDecisionMakerTypes::AddEventResponse(const int iDecisionMakerIndex, const int iEventType, const int iTaskType, float* pProbs, int* pBools)
 {
     CDecisionMaker& decisionMaker = m_decisionMakers[iDecisionMakerIndex];
     const int index = m_eventIndices[iEventType];
     decisionMaker.AddEventResponse(index, iTaskType, pProbs, pBools);
-}
-
-void CDecisionMakerTypesFileLoader::GetPedDMName(const int index, char* pName)
-{
-    sprintf(pName, ms_ped_DM_Names[index]);
-}
-
-void CDecisionMakerTypesFileLoader::GetGrpDMName(const int index, char* pName)
-{
-    sprintf(pName, ms_grp_DM_Names[index]);
-}
-
-void CDecisionMakerTypesFileLoader::ReStart()
-{
-    // the script-loaded decision makers
-    for (int8 i = CDecisionMakerTypes::DECISION_MAKER_MISSION0; i < CDecisionMakerTypes::MAX_NUM_DECISION_MAKER_TYPES; i++)
-    {
-        UnloadDecisionMaker(i);
-    }
 }
 
 int CDecisionMakerTypesFileLoader::LoadDecisionMaker(const char* pFileName, const uint8 iType, const bool8 bDecisionMakerForMission)
@@ -2578,11 +2428,6 @@ void CPedIntelligence::SetPedDecisionMakerType(const int iType)
         SetInformRespectedFriends(5.0f, 15);
 }
 
-void CPedIntelligence::SetPedDecisionMakerTypeInGroup(const int iType)
-{
-    m_iDecisionMakerTypeInGroup = iType;
-}
-
 void CPedIntelligence::RestorePedDecisionMakerType()
 {
     if (m_iDecisionMakerType == CDecisionMakerTypes::DECISION_MAKER_PED_GROUPMEMBER)
@@ -2597,13 +2442,6 @@ void CPedIntelligence::SetHearingRange(const float fRange)
 void CPedIntelligence::SetSeeingRange(const float fRange)
 {
     m_fSeeingRange = fRange;
-}
-
-bool CPedIntelligence::IsInHearingRange(const CVector& vTarget) const
-{
-    CVector vDiff;
-    vDiff.FromSubtract(vTarget, m_pPed->GetPosition());
-    return vDiff.MagnitudeSqr() < m_fHearingRange * m_fHearingRange;
 }
 
 // one return with &&, where Android's has an if: PC returns the comparisons' value on both failures
@@ -3143,11 +2981,6 @@ const float CPedIntelligence::ms_fSenseRangeOfGangPeds = 40.0f;
 const float CPedIntelligence::ms_fFollowNodeThresholdDistance = 30.0f;
 const int CPedIntelligence::ms_iStaticCounterStuckCount = 30;
 
-void CPedIntelligence::ProcessEventHandler()
-{
-    m_eventHandler.HandleEvents();
-}
-
 bool CPedIntelligence::IsFriendlyWith(const CPed& otherPed) const
 {
     const int32 nBitFieldRespect = m_pPed->m_acquaintances.GetAcquaintances(ACQUAINTANCE_TYPE_PED_RESPECT);
@@ -3261,14 +3094,6 @@ void CPedIntelligence::ProcessStaticCounter()
             m_iNumFramesWithoutCollision = ms_iNumCollisionFramesTolerance;
         m_iStaticCounter = 0;
     }
-}
-
-bool CPedIntelligence::IsPedGoingSomewhereOnFoot() const
-{
-    CTask* pSimplestTask = GetTaskActiveSimplest();
-    if (!pSimplestTask)
-        return false;
-    return CTask::IsGoToTask(pSimplestTask);
 }
 
 int CPedIntelligence::GetMoveStateFromGoToTask() const
@@ -3414,54 +3239,6 @@ void CPedIntelligence::LookAtInterestingEntities()
     }
 }
 
-// m_pInterestingEntities is newest first: the others shift down and the oldest drops out.
-void CPedIntelligence::AddInterestingEntity(CEntity* pEntity)
-{
-    for (int32 i = 2; i > 0; i--)
-    {
-        CLEAR_REFERENCE(m_pInterestingEntities[i]);
-        m_pInterestingEntities[i] = m_pInterestingEntities[i - 1];
-        if (m_pInterestingEntities[i])
-            REGISTER_REFERENCE(m_pInterestingEntities[i], &m_pInterestingEntities[i]);
-    }
-
-    CLEAR_REFERENCE(m_pInterestingEntities[0]);
-    m_pInterestingEntities[0] = pEntity;
-    if (pEntity)
-        REGISTER_REFERENCE(pEntity, &m_pInterestingEntities[0]);
-}
-
-bool8 CPedIntelligence::RemoveInterestingEntity(CEntity* pEntity)
-{
-    int32 shift_loop;
-    for (int32 i = 0; i < 3; i++)
-    {
-        if (m_pInterestingEntities[i] == pEntity)
-        {
-            for (shift_loop = i; shift_loop < 2; shift_loop++)
-            {
-                CLEAR_REFERENCE(m_pInterestingEntities[shift_loop]);
-                m_pInterestingEntities[shift_loop] = m_pInterestingEntities[shift_loop + 1];
-                if (m_pInterestingEntities[shift_loop])
-                    REGISTER_REFERENCE(m_pInterestingEntities[shift_loop], &m_pInterestingEntities[shift_loop]);
-            }
-            CLEAR_REFERENCE(m_pInterestingEntities[2]);
-            m_pInterestingEntities[2] = NULL;
-            return true;
-        }
-    }
-    return false;
-}
-
-void CPedIntelligence::RemoveAllInterestingEntities()
-{
-    for (int32 i = 0; i < 3; i++)
-    {
-        CLEAR_REFERENCE(m_pInterestingEntities[i]);
-        m_pInterestingEntities[i] = NULL;
-    }
-}
-
 bool CPedIntelligence::IsPedGoingForCarDoor()
 {
     CTask* pTaskActiveSimplest = GetTaskActiveSimplest();
@@ -3484,57 +3261,6 @@ bool CPedIntelligence::IsPedGoingForCarDoor()
             return true;
     }
     return false;
-}
-
-void CPedIntelligence::SortAndStaggerAllPedsEventScannerTimers()
-{
-    CPedPool& pool = CPools::GetPedPool();
-    int poolSize = pool.GetSize();
-    CPed* pPed;
-    CTaskTimer* timer;
-    CTickCounter* ticker;
-    int32 r;
-
-    for (int p = 0; p < poolSize; p++)
-    {
-        pPed = pool.GetSlot(p);
-        if (pPed)
-        {
-            CPedIntelligence* pInt = pPed->GetPedIntelligence();
-
-            r = CGeneral::GetRandomNumberInRange(0, CEntityScanner::ms_iScanPeriod);
-            ticker = pInt->m_vehicleScanner.GetTimer();
-            ticker->SetCount(r);
-
-            r = CGeneral::GetRandomNumberInRange(0, CEntityScanner::ms_iScanPeriod);
-            ticker = pInt->m_pedScanner.GetTimer();
-            ticker->SetCount(r);
-
-            r = CGeneral::GetRandomNumberInRange(0, CVehiclePotentialCollisionScanner::ms_iPeriod);
-            timer = pInt->m_eventScanner.m_vehicleCollisionScanner.GetTimer();
-            timer->Set(CTimer::GetTimeInMilliseconds(), r);
-
-            r = CGeneral::GetRandomNumberInRange(0, CObjectPotentialCollisionScanner::ms_iPeriod);
-            timer = pInt->m_eventScanner.m_objectCollisionScanner.GetTimer();
-            timer->Set(CTimer::GetTimeInMilliseconds(), r);
-
-            r = CGeneral::GetRandomNumberInRange(0, CAttractorScanner::ms_iScanPeriod);
-            timer = pInt->m_eventScanner.m_attractorScanner.GetTimer();
-            timer->Set(CTimer::GetTimeInMilliseconds(), r);
-
-            r = CGeneral::GetRandomNumberInRange(0, CPedAcquaintanceScanner::ms_iAcquaintanceScanPeriod);
-            timer = pInt->m_eventScanner.m_acquaintanceScanner.GetTimer();
-            timer->Set(CTimer::GetTimeInMilliseconds(), r);
-
-            r = CGeneral::GetRandomNumberInRange(0, CSexyPedScanner::ms_iScanPeriod);
-            timer = pInt->m_eventScanner.m_sexyPedScanner.GetTimer();
-            timer->Set(CTimer::GetTimeInMilliseconds(), r);
-
-            r = CGeneral::GetRandomNumberInRange(0, CNearbyFireScanner::ms_iLatencyPeriod);
-            timer = pInt->m_eventScanner.m_fireScanner.GetTimer();
-            timer->Set(CTimer::GetTimeInMilliseconds(), r);
-        }
-    }
 }
 
 void* CPedIntelligence::operator new(size_t nSize)

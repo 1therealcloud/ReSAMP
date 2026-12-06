@@ -191,41 +191,6 @@ bool CCullZones::NoPolice()
     return false;
 }
 
-bool CCullZones::PoliceAbandonCars()
-{
-    if (CurrentFlags_Player & ATTRZONE_POLICEABANDONCARS)
-        return true;
-    return false;
-}
-
-bool CCullZones::InRoomForAudio()
-{
-    if (CurrentFlags_Camera & ATTRZONE_INROOMFORAUDIO)
-        return true;
-    return false;
-}
-
-bool CCullZones::FewerCars()
-{
-    if (CurrentFlags_Player & ATTRZONE_FEWERCARS)
-        return true;
-    return false;
-}
-
-bool CCullZones::FewerPeds()
-{
-    if (CurrentFlags_Player & ATTRZONE_FEWERPEDS)
-        return true;
-    return false;
-}
-
-bool CCullZones::DoINeedToLoadCollision()
-{
-    if (CurrentFlags_Player & ATTRZONE_LOADCOLLISION)
-        return true;
-    return false;
-}
-
 bool CCullZones::CamNoRain()
 {
     if (CurrentFlags_Camera & ATTRZONE_NORAIN)
@@ -245,21 +210,6 @@ bool CCullZones::DoExtraAirResistanceForPlayer()
     if (CurrentFlags_Player & ATTRZONE_EXTRAAIRRESISTANCE)
         return true;
     return false;
-}
-
-bool IsPointWithinArbitraryArea(float TestPointX, float TestPointY, float Point1X, float Point1Y, float Point2X, float Point2Y, float Point3X, float Point3Y, float Point4X,
-                                float Point4Y)
-{
-    if ((TestPointX - Point1X) * (Point2Y - Point1Y) - (TestPointY - Point1Y) * (Point2X - Point1X) < 0.0f)
-        return false;
-    if ((TestPointX - Point2X) * (Point3Y - Point2Y) - (TestPointY - Point2Y) * (Point3X - Point2X) < 0.0f)
-        return false;
-    if ((TestPointX - Point3X) * (Point4Y - Point3Y) - (TestPointY - Point3Y) * (Point4X - Point3X) < 0.0f)
-        return false;
-    if ((TestPointX - Point4X) * (Point1Y - Point4Y) - (TestPointY - Point4Y) * (Point1X - Point4X) < 0.0f)
-        return false;
-
-    return true;
 }
 
 void CCullZones::Update()

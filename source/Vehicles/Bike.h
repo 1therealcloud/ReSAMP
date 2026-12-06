@@ -171,8 +171,6 @@ public:
     static void ProcessRiderAnims(CPed* pPed, CVehicle* pVehicle, CRideAnimData* pRideData, tBikeHandlingData* pBikeHandData, int16 nFlags);
     void FixHandsToBars(CPed* pPed);
     void CalculateLeanMatrix();
-    CPed* KnockOffRider(eWeaponType nHitType, uint8 nLocalDirn, CPed* pPed, bool bBeingJacked);
-    void SetRemoveAnimFlags(CPed* pPed);
     void RemoveOnBikeAnims(CPed*); // Android's and the DWARF's declaration (Bike.h:131), with no body there either
     void PlaceOnRoadProperly();
     void GetCorrectedWorldDoorPosition(CVector& vecPosToRunTo, CVector vecAnimOffset, CVector vecSeatPos);

@@ -12,9 +12,6 @@
 #include "../FrontEnd/Frontend.h"
 #include "../Vehicles/handlingMgr.h"
 
-// Android's (event.cpp:6); nothing on PC reads it
-RwInt32 LastFiveKeyPresses[5];
-
 // PC's, not in Android's event.cpp: a key goes into CPad::TempKeyState, and with pad one mapped to pad two the letter
 // keys drive pad two's PCTempKeyState. Not static, as KeyboardHandler calls them with the standard convention.
 RsEventStatus HandleKeyDown(RsKeyStatus* pKeyStatus)

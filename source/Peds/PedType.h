@@ -118,9 +118,6 @@ public:
     static uint32 GetPedFlag(int32 nPedType);
     static const CAcquaintance& GetPedTypeAcquaintances(int32 PedType);
     static uint32 GetPedTypeAcquaintances(int32 AcquaintanceType, int32 PedType);
-    static void SetPedTypeAsAcquaintance(int32 AcquaintanceType, int32 PedType, uint32 AcquaintancePedTypeFlag);
-    static void ClearPedTypeAsAcquaintance(int32 AcquaintanceType, int32 PedType, uint32 AcquaintancePedTypeFlag);
-    static void ClearPedTypeAcquaintances(int32 AcquaintanceType, int32 PedType);
     static bool IsFemaleType(const int32 PedTypeIndex)
     {
         return PedTypeIndex == PEDTYPE_PROSTITUTE || PedTypeIndex == PEDTYPE_CIVFEMALE;
@@ -211,5 +208,4 @@ public:
         return &ms_apPedStats[nStatType];
     }
     static ePedStats GetPedStatType(char* pString);
-    static Int32 FindIndexWithPedStat(CPedStats* pTestPointer);
 };

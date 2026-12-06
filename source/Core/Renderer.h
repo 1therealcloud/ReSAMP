@@ -116,6 +116,5 @@ protected:
     static EntityInfo* GetLodDontRenderListBase();
     static void ResetLodRenderLists();
     static void AddToLodRenderList(CEntity* pEntity, float dist);
-    static void AddToLodDontRenderList(CEntity* pEntity, float dist);
     static void ProcessLodRenderLists();
 };

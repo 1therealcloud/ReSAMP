@@ -100,8 +100,6 @@ private:
     void SetCornerTiles(int32 wallId, int32 size, int32 status, bool8 force);
     int32 GetTileStatus(int32 x, int32 y);
     int32 GetNumEmptyTiles(int32 x, int32 y, int32 dir, int32 size);
-    int32 FindFirstEmptyTile(int32 x, int32 y, int32 dir);
-    void GetRandomTile(int32 status, int32* x, int32* y);
     void GetTileCentre(float x, float y, RwV3d* centre);
     bool8 FindEmptyTiles(int32 w, int32 h, int32* x, int32* y);
     void AddGotoPt(int32 tileX, int32 tileY, float offsetX, float offsetY);

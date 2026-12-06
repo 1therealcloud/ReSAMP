@@ -112,11 +112,6 @@ bool8 FxSystemBP_c::FreePrtFromSystem(FxSystem_c* pFxSys)
     return false;
 }
 
-FxSphere_c* FxSystemBP_c::GetBoundingSphere()
-{
-    return m_boundingSphere;
-}
-
 void FxSystemBP_c::SetBoundingSphere(RwV3d* center, float radius)
 {
     if (m_boundingSphere == NULL && radius > 0.0f)
@@ -266,12 +261,6 @@ void FxSystem_c::SetOffsetPos(RwV3d* pos)
     RwMatrixUpdate(&m_offsetMat);
 }
 
-void FxSystem_c::AddOffsetPos(RwV3d* pos)
-{
-    RwV3dAdd(&m_offsetMat.pos, pos, &m_offsetMat.pos);
-    RwMatrixUpdate(&m_offsetMat);
-}
-
 void FxSystem_c::SetConstTime(bool8 on, float time)
 {
     m_useConstTime = on;
@@ -281,11 +270,6 @@ void FxSystem_c::SetConstTime(bool8 on, float time)
 void FxSystem_c::SetRateMult(float rateMult)
 {
     m_rateMult_ui16 = (int32)(rateMult * FX_MULT_SCALE);
-}
-
-void FxSystem_c::SetTimeMult(float timeMult)
-{
-    m_timeMult_ui16 = (int32)(timeMult * FX_MULT_SCALE);
 }
 
 void FxSystem_c::SetVelAdd(RwV3d* vel)
@@ -596,16 +580,6 @@ bool8 FxSystem_c::GetBoundingSphereWld(FxSphere_c* bSphere)
     return true;
 }
 
-bool8 FxSystem_c::GetBoundingSphereLcl(FxSphere_c* bSphere)
-{
-    if (!m_boundingSphere)
-        return false;
-
-    *bSphere = *m_boundingSphere;
-
-    return true;
-}
-
 void FxSystem_c::SetBoundingSphere(FxSphere_c* bSphere)
 {
     if (bSphere)
@@ -623,30 +597,6 @@ void FxSystem_c::SetBoundingSphere(FxSphere_c* bSphere)
             m_boundingSphere = NULL;
         }
     }
-}
-
-void FxSystem_c::ResetBoundingSphere()
-{
-    if (m_bpPtr->m_boundingSphere)
-    {
-        if (m_boundingSphere == NULL)
-            m_boundingSphere = new (1) FxSphere_c;
-
-        *m_boundingSphere = *m_bpPtr->m_boundingSphere;
-    }
-    else
-    {
-        if (m_boundingSphere)
-        {
-            delete m_boundingSphere;
-            m_boundingSphere = NULL;
-        }
-    }
-}
-
-void FxSystem_c::SetZTestEnable(bool8 on)
-{
-    m_useZTest = on;
 }
 
 void FxSystem_c::SetMustCreatePrts(bool8 on)

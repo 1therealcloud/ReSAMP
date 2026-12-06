@@ -72,22 +72,6 @@ CFlareDefinition HeadLightsFlareDef[MAX_NUM_FLARE_DEFINITIONS] = {
     {-6.0f, 24.0f, 70, 70, 70, 200, 4}, {-9.0f, 14.0f, 70, 50, 70, 200, 4},  {0.0f, 0.0f, 255, 255, 255, 255, 0},
 };
 
-void CCoronas::RenderOutGeometryBufferForReflections()
-{
-    if (TempBufferIndicesStored)
-    {
-        LittleTest();
-
-        if (RwIm3DTransform(TempVertexBuffer.m_3d, TempBufferVerticesStored, NULL, rwIM3D_VERTEXUV))
-        {
-            RwIm3DRenderIndexedPrimitive(rwPRIMTYPETRILIST, TempBufferRenderIndexList, TempBufferIndicesStored);
-            RwIm3DEnd();
-        }
-
-        TempBufferIndicesStored = TempBufferVerticesStored = 0;
-    }
-}
-
 void CCoronas::Init()
 {
     UInt16 CoronaNum, C;
@@ -811,43 +795,6 @@ void CCoronas::UpdateCoronaCoors(u_native ID, const CVector& Coors, float Range,
     {
         aCoronas[Index].Coordinates = Coors;
         aCoronas[Index].NormalAngle = fNormalAngle;
-    }
-}
-
-void CCoronas::DoSunAndMoon()
-{
-    float ScaleX, ScaleY;
-    RwV3d DudeOnScreen;
-
-    CVector SunOffset = CTimeCycle::m_VectorToSun[CTimeCycle::m_CurrentStoredValue];
-    SunOffset *= CDraw::GetFarClipZ() * SUN_DIST_FARCLIP_MULT;
-    SunOffset += TheCamera.GetPosition();
-
-    if (CGame::CanSeeOutSideFromCurrArea())
-    {
-        if (CTimeCycle::m_VectorToSun[CTimeCycle::m_CurrentStoredValue].z > -0.1f)
-        {
-            RegisterCorona(SPECIALCORONA_SUNCORE, NULL, CTimeCycle::GetSunCoreRed(), CTimeCycle::GetSunCoreGreen(), CTimeCycle::GetSunCoreBlue(), 255, SunOffset,
-                           CTimeCycle::GetSunSize() * SUN_CORE_SIZE_MULT, SUN_CORONA_RANGE, CORONATYPE_SHINYSTAR, FLARETYPE_NONE, CORREFL_NONE, LOSCHECK_OFF, TRAIL_OFF, 0.0f,
-                           false, CORONA_DEFAULT_PULL_TOWARDS_CAM, false, CORONA_DEFAULT_FADE_SPEED, false, false);
-
-            if (CTimeCycle::m_VectorToSun[CTimeCycle::m_CurrentStoredValue].z > 0.0f && !CGame::currArea)
-            {
-                RegisterCorona(SPECIALCORONA_SUNCORONA, NULL, CTimeCycle::GetSunCoronaRed(), CTimeCycle::GetSunCoronaGreen(), CTimeCycle::GetSunCoronaBlue(), 255, SunOffset,
-                               CTimeCycle::GetSunSize() * SUN_CORONA_SIZE_MULT, SUN_CORONA_RANGE, CORONATYPE_SHINYSTAR, FLARETYPE_SUN, CORREFL_NONE, LOSCHECK_ON, TRAIL_OFF, 0.0f,
-                               false, CORONA_DEFAULT_PULL_TOWARDS_CAM, false, CORONA_DEFAULT_FADE_SPEED, false, false);
-            }
-        }
-
-        if (CSprite::CalcScreenCoors(SunOffset, &DudeOnScreen, &ScaleX, &ScaleY, true, true))
-        {
-            SunScreenX = DudeOnScreen.x;
-            SunScreenY = DudeOnScreen.y;
-        }
-        else
-        {
-            SunScreenX = SunScreenY = SUN_SCREEN_OFFSCREEN;
-        }
     }
 }
 

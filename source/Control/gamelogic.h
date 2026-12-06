@@ -56,12 +56,9 @@ public:
     static float AfterDeathStartPointOrientations[MAX_AFTER_DEATH_START_POINTS];
     static void InitAtStartOfGame();
     static void Update();
-    static void ForceDeathRestart();
     static void SortOutStreamingAndMemory(const CVector& posn, float heading);
     static void RestorePlayerStuffDuringResurrection(CPlayerPed* pPlayerPed, CVector NewCoors, float NewHeading);
-    static void ResetStuffUponResurrection();
     static void PassTime(UInt32 GameMinutes);
-    static bool IsPointWithinLineArea(CVector* pPointArray, Int32 NumPoints, CVector TestPoint);
     static float CalcDistanceToForbiddenTrainCrossing(CVector Point, CVector Forward, bool bIgnoreSpeed, CVector* pVecToBarrier);
     static Int32 FindCityClosestToPoint(CVector Point);
 };

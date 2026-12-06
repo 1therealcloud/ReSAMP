@@ -347,22 +347,6 @@ void CAEPoliceScannerAudioEntity::LoadSlots()
         s_nScannerPlaybackState = AE_PS_WAITING_TO_PLAY;
 }
 
-void CAEPoliceScannerAudioEntity::DisableScanner(Bool8 bCurtail, Bool8 bInstantCurtail)
-{
-    s_bScannerDisabled = true;
-
-    if (bCurtail)
-    {
-        if (s_nScannerPlaybackState != AE_PS_IDLE && s_pPSControlling)
-            StopScanner(bInstantCurtail);
-    }
-}
-
-void CAEPoliceScannerAudioEntity::EnableScanner()
-{
-    s_bScannerDisabled = false;
-}
-
 void CAEPoliceScannerAudioEntity::StopScanner(Bool8 bInstantStop)
 {
     if (s_nScannerPlaybackState != AE_PS_IDLE)

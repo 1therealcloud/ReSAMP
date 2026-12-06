@@ -39,8 +39,6 @@ public:
     void Flush();
     void Set(CPed* pPed, const int iCommandType, const CEventScriptCommand* pEvent);
     void Set(CPed* pPed, const int iCommandType, const CTask* pTask);
-    void SetAsAttractorScriptTask(CPed* pPed, const int iCommandType, const CTask* pTask);
-    void SetAsGroupTask(CPed* pPed, const int iCommandType, const CTask* pTask);
     void AssociateWithEvent(CEventScriptCommand* p);
     void AssociateWithTask(CTask* p);
 };
@@ -60,7 +58,6 @@ public:
     static int GetStatus(const CPed* pPed, const int iCommandType);
     static int GetStatus(const CPed* pPed);
     static CPedScriptedTaskRecordData* GetRecordAssociatedWithEvent(CEventScriptCommand* p);
-    static CPedScriptedTaskRecordData* GetRecordAssociatedWithTask(CTask* p);
     static void Save();
     static void Load();
 };

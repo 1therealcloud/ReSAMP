@@ -50,20 +50,6 @@ void CAccidentManager::ReportAccident(CPed* pInjuredPed)
     }
 }
 
-int CAccidentManager::ComputeNoOfFreeAccidents() const
-{
-    int i = 0;
-    int iNoOfFreeAccidents = 0;
-    while (i < MAX_NUM_ACCIDENTS)
-    {
-        const CAccident& accident = m_accidents[i];
-        i++;
-        if (accident.IsFree())
-            iNoOfFreeAccidents++;
-    }
-    return iNoOfFreeAccidents;
-}
-
 CAccidentManager* GetAccidentManager()
 {
     static CAccidentManager* spAccidentManager = NULL;

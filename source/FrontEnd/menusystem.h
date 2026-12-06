@@ -90,17 +90,13 @@ public:
     static void ActivateItems(uint8 id, bool8 active1, bool8 active2, bool8 active3, bool8 active4, bool8 active5, bool8 active6, bool8 active7, bool8 active8, bool8 active9,
                               bool8 active10, bool8 active11, bool8 active12);
     static void ActivateOneItem(uint8 id, uint8 item, bool8 active);
-    static void HighlightOneItem(uint8 id, uint8 item, bool8 highlight);
     static void SetColumnHeader(uint8 id, uint8 column, char* Item);
-    static void SetDPadInput(uint8 id, bool8 input);
-    static void GetMenuPosition(uint8 id, float* x, float* y);
     static void InsertOneMenuItem(uint8 id, uint8 column, uint8 item, char* Item);
     static void InsertOneMenuItemWithNumber(UInt8 MenuIndex, UInt8 ColumnIndex, UInt8 RowIndex, char* String, Int32 FirstNumber, Int32 SecondNumber);
     static void InsertMenu(uint8 id, uint8 column, char* Header, char* Item1, char* Item2, char* Item3, char* Item4, char* Item5, char* Item6, char* Item7, char* Item8,
                            char* Item9, char* Item10, char* Item11, char* Item12);
     static void SetColumnWidth(uint8 id, uint8 column, uint16 size);
     static void SetColumnOrientation(uint8 id, uint8 column, uint8 orientation);
-    static void SetHeaderOrientation(uint8 id, uint8 column, uint8 orientation);
     static uint8 NumMenusInUse()
     {
         return num_menus_in_use;

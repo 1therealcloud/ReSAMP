@@ -41,11 +41,9 @@ public:
     ~CAudioEngine() {}
     Bool8 Initialise();
     void Service();
-    void ServiceLoadingTune(float fVolume);
     Bool8 IsLoadingTuneActive();
     void InitialisePostLoading();
     void Reset();
-    void ResetStatistics();
     void Restart();
     void Shutdown();
     void SetMusicMasterVolume(Int8 Volume);
@@ -90,11 +88,7 @@ public:
     Int8 GetCutsceneTrackStatus();
     void PreloadBeatTrack(Int16 BeatTrack);
     Int8 GetBeatTrackStatus();
-    void PlayPreloadedBeatTrack(Bool8 bIsMissionComplete);
-    void StopBeatTrack();
     tBeatInfo* GetBeatInfo();
-    void PauseBeatTrack(Bool8 On);
-    bool IsBeatInfoPresent();
     Bool8 IsAmbienceTrackActive();
     void StopAmbienceTrack(Bool8 bWaitForFinish);
     Bool8 DoesAmbienceTrackOverrideRadio();
@@ -107,8 +101,6 @@ public:
     CVector* GetMissionAudioPosition(UInt8 Slot);
     void ClearMissionAudio(UInt8 Slot);
     void SetMissionAudioPosition(UInt8 Slot, CVector& vPosition);
-    void AttachMissionAudioToPed(UInt8 Slot, CPed* pPed);
-    void AttachMissionAudioToObject(UInt8 Slot, CObject* pObject);
     void AttachMissionAudioToPhysical(UInt8 Slot, CPhysical* pPhysical);
     void ReportMissionAudioEvent(UInt16 Event, CVector& vPosition);
     void ReportMissionAudioEvent(UInt16 Event, CObject* pObject);
@@ -117,7 +109,6 @@ public:
     void ReportMissionAudioEvent(UInt16 Event, CPhysical* pPhysical, float fVolumeOffsetdB, float fFrequencyScaling);
     void SayPedless(tAudioEvent AudioEvent, Int16 GlobalSpeechContext, CEntity* pEntityAttachedTo, UInt32 StartTimeDelay, float Probability, Bool8 OverideSilence,
                     Bool8 bForceAudible, Bool8 bFrontEnd);
-    void StartLoadingTune();
     void PauseAllSounds();
     void ResumeAllSounds();
     void Save();

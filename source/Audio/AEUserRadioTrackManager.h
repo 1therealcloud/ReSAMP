@@ -78,7 +78,6 @@ public:
 
     CUserTracksStuff();
     ~CUserTracksStuff();
-    void SetScanState(Int32 state);
     void Func4f2fb0();
     bool readSaUtraxDat();
     char* GetTrackPath(Int32 TrackID);
@@ -87,7 +86,6 @@ public:
     // real name unknown: named from what it does: the next track by the play mode (PC only) (was sub_4f3250)
     Int32 GetNextTrackID();
     bool IsShortcutFile(const char* pName);
-    void CancelScan();
     // real name unknown: named from what it does: the front end's play mode (PC only) (was sub_4F3330)
     Int8 GetPlayMode();
     void SetLastTrackID(Int32 TrackID); // real name unknown: named from what it does (PC only) (was sub_4F3340)

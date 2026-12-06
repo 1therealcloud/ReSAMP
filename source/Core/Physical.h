@@ -165,10 +165,6 @@ public:
     {
         m_fTurnMass = fTurnMass;
     }
-    float GetTurnMass()
-    {
-        return m_fTurnMass;
-    }
     // PC has no GetAirResistance, GetElasticity or GetBuoyancyConstant: no function in the exe and nothing calls one.
     // libGTASA's DWARF declares them (Physical.h:179, 181, 183) and no libGTASA unit defines one
     void SetAirResistance(float fAirResistance)
@@ -222,7 +218,6 @@ public:
         m_nNoOfCollisionRecords = 0;
     }
     void AddCollisionRecord(CEntity* pEntity);
-    bool GetHasCollidedWithAnyObject();
     // ahead of FlushDamagedPieceRecord, where libGTASA has it after (:208, :212): Physical.cpp's copies run
     // FlushCollisionRecords 5420f0, GetDamageImpulseMagnitude 542100, FlushDamagedPieceRecord 542110
     float GetDamageImpulseMagnitude() const
@@ -269,8 +264,6 @@ public:
         return m_fTrueDistanceTravelled;
     }
     void RemoveRefsToEntity(CEntity* pEntity);
-    static void PlacePhysicalRelativeToOtherPhysical(CPhysical* pBasePhysical, CPhysical* pToBePlacedPhysical, CVector Offset);
-    float ApplyScriptCollision(CVector vecColNormal, float fElasticity, float fAdhesiveLimit, CVector* pVecColPos);
     CEntity* AttachEntityToEntity(CEntity* pEnt, CVector* pVecPos, RtQuat* pQuat);
     CEntity* AttachEntityToEntity(CEntity* pEnt, CVector vecPos, CVector vecTilt);
     void DettachEntityFromEntity(float height, float direction, float strength, bool bMakeSpin);
@@ -296,7 +289,6 @@ public:
     bool ApplySpringCollisionAlt(float fSpringStrength, CVector& vecDirection, CVector& vecOffset, float fCompressionRatio, float fSuspensionBias, CVector& vecColNormal,
                                  float& fImpulseMagnitude);
     bool ApplySpringDampening(float fDampeningScalar, float fSpringForce, CVector& vecDirection, CVector& vecOffset, CVector& vecSpeed);
-    bool ApplySpringDampeningOld(float fDampeningScalar, float fSpringForce, CVector& vecDirection, CVector& vecOffset, CVector& vecSpeed);
     void ApplyFrictionMoveForce(float, float, float);
     void ApplyFrictionMoveForce(CVector vecForce);
     void ApplyFrictionTurnForce(float, float, float, float, float, float);

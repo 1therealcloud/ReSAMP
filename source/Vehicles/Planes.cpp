@@ -1450,11 +1450,6 @@ void CPlane::Render()
     CVehicle::Render();
 }
 
-void CPlane::IsAlreadyFlying()
-{
-    m_OnGroundTimer = CTimer::GetTimeInMilliseconds() - 20000;
-}
-
 void CPlane::Fix()
 {
     Damage.ResetDamageStatus();

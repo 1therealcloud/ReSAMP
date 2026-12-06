@@ -1009,47 +1009,6 @@ int32 Interior_c::GetNumEmptyTiles(int32 x, int32 y, int32 dir, int32 size)
     return numEmpty;
 }
 
-int32 Interior_c::FindFirstEmptyTile(int32 x, int32 y, int32 dir)
-{
-    int32 increment = 1;
-
-    if (dir == 3 || dir == 0)
-        increment = -1;
-
-    if (dir == 3 || dir == 1)
-    {
-        int32 currX = x;
-        while (GetTileStatus(currX, y) != TILE_EMPTY)
-            currX += increment;
-        return currX;
-    }
-    else
-    {
-        int32 currY = y;
-        while (GetTileStatus(x, currY) != TILE_EMPTY)
-            currY += increment;
-        return currY;
-    }
-}
-
-void Interior_c::GetRandomTile(int32 status, int32* x, int32* y)
-{
-    int32 randX, randY;
-    bool8 found = false;
-
-    while (!found)
-    {
-        randX = CGeneral::GetRandomNumberInRange(0, m_box->m_width);
-        randY = CGeneral::GetRandomNumberInRange(0, m_box->m_depth);
-
-        if (GetTileStatus(randX, randY) == status)
-            found = true;
-    }
-
-    *x = randX;
-    *y = randY;
-}
-
 void Interior_c::GetTileCentre(float x, float y, RwV3d* centre)
 {
     centre->x = (-m_box->m_width * 0.5f) + x + 0.5f;

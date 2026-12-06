@@ -5,7 +5,6 @@
 
 #include <stddef.h>
 
-int32 nUnusedB717D0;
 char gString[352];
 char gString2[352];
 

@@ -46,7 +46,6 @@ public:
     static bool CanPedTargetPoint(const CPed& ped, const CVector& vTarget, const bool bUseDirectionTest);
     static bool CanPedTargetPed(CPed& targetter, CPed& targettee, const bool bUseDirectionTest);
     static bool IsInAir(const CPed& ped);
-    static const CPed* GetNearestPed(const CVector& vPos);
     static void ComputeClearTarget(const CPed& ped, const CVector& vTarget, CVector& vClearTarget);
     static int ComputeBuildingHitPoints(const CVector& vStart, const CVector& vTarget);
     static bool LiesInsideBoundingBox(const CPed& ped, const CVector& vPos, CEntity& entity);

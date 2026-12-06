@@ -312,30 +312,17 @@ public:
     {
         return m_fRearHeightAboveRoad;
     }
-    void TellHeliToGoToCoors(float TargetX, float TargetY, float TargetZ, float MinHeightAboveTerrain, float LowestFlightHeight);
-    void TellPlaneToGoToCoors(float TargetX, float TargetY, float TargetZ, float MinHeightAboveTerrain, float LowestFlightHeight);
     void SetHeliOrientation(float Orientation);
-    void ClearHeliOrientation();
-    void HideAllComps();
-    void ShowAllComps();
     void ReduceHornCounter();
     void CustomCarPlate_BeforeRenderingStart(CVehicleModelInfo* pModelInfo);
     void CustomCarPlate_AfterRenderingStop(CVehicleModelInfo* pModelInfo);
     Bool8 GetAllWheelsOffGround() const;
     void DebugCode();
-    void SetTaxiLight(bool State);
-    static void SetAllTaxiLights(bool State);
     void StopNitroEffect();
-    void PopBootUsingPhysics();
-    void CloseAllDoors();
     void ProcessSwingingDoor(int32 index, eDoors DoorID);
     void DoSoftGroundResistance(uint32& nProcContFlags);
     bool16 RcbanditCheckHitWheels() const;
     bool16 RcbanditCheck1CarWheels(CPtrList& list) const;
-    void SetRandomDamage(bool bLotsOfDamage);
-    void SetTotalDamage(bool bRemoveStuff);
-    void PopBoot();
-    void CloseBoot();
     void ProcessAutoBusDoors();
     void BoostJumpControl();
     void NitrousControl(int8 nGiveBoosts);
@@ -343,18 +330,10 @@ public:
     void TowTruckControl();
     CPhysical* SpawnFlyingComponent(int32 index, uint32 type);
     CPhysical* RemoveBonnetInPedCollision();
-    void PopDoor(int32 index, eDoors iDoor, bool bSpawnStuff);
-    void PopPanel(int32 index, ePanels iPanel, bool bSpawnStuff);
     void ScanForCrimes();
-    void BlowUpCarsInPath();
     void PlayHornIfNecessary();
     bool HasCarStoppedBecauseOfLight() const;
-    void SetBusDoorTimer(uint32 nTime, uint8 nStatus);
-    CPed* KnockPedOutCar(eWeaponType nHitType, uint16 nDoor, CPed* pPed);
-    float GetCarRoll();
-    float GetCarPitch();
     bool8 IsInAir();
-    float GetMovingCollisionOffset();
 };
 
 // Automobile.cpp's

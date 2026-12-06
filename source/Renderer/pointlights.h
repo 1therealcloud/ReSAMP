@@ -76,7 +76,6 @@ public:
                          CEntity* pArgCastingEntity);
     static float GenerateLightsAffectingObject(const CVector* pCoors, float* pPointLightsTotal, CEntity* pEntity);
     static void RemoveLightsAffectingObject();
-    static float GetLightMultiplier(const CVector* pCoors);
     static void RenderFogEffect();
     static bool ProcessVerticalLineUsingCache(CVector Coors, float* pResult);
 };

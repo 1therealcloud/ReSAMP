@@ -160,28 +160,6 @@ CZone* CTheZones::GetNavigationZone(const UInt16 Index)
     return &NavigationZoneArray[Index];
 }
 
-CZone* CTheZones::GetMapZone(const UInt16 Index)
-{
-    return &MapZoneArray[Index];
-}
-
-float CTheZones::Calc2DDistanceBetween2Zones(CZone* pZone1, CZone* pZone2)
-{
-    float DistanceX = 0.0f, DistanceY = 0.0f;
-
-    if (pZone1->x1 > pZone2->x2)
-        DistanceX = pZone1->x1 - pZone2->x2;
-    else if (pZone1->x2 < pZone2->x1)
-        DistanceX = pZone2->x1 - pZone1->x2;
-
-    if (pZone1->y1 > pZone2->y2)
-        DistanceY = pZone1->y1 - pZone2->y2;
-    else if (pZone1->y2 < pZone2->y1)
-        DistanceY = pZone2->y1 - pZone1->y2;
-
-    return CMaths::Sqrt(DistanceX * DistanceX + DistanceY * DistanceY);
-}
-
 void CTheZones::Init()
 {
     UInt16 loop;
@@ -349,90 +327,7 @@ void CTheZones::CreateZone(Char* pNewInfoLabel, eZoneType NewZoneType, float New
     }
 }
 
-void CTheZones::CheckZonesForOverlap()
-{
-    UInt16 loop, loop2;
-
-    for (loop = 1; loop < TotalNumberOfNavigationZones; loop++)
-    {
-        for (loop2 = 1; loop2 < TotalNumberOfNavigationZones; loop2++)
-        {
-            if (loop != loop2 && ZoneIsEntirelyContainedWithinOtherZone(&NavigationZoneArray[loop], &NavigationZoneArray[loop2]))
-            {
-            }
-        }
-    }
-}
-
 void CTheZones::PostZoneCreation() {}
-
-Bool8 CTheZones::DoesPointLieWithinZoneWithGivenName(const CVector* pPoint, UInt64 FindZoneInt, eZoneType ZType)
-{
-    CZone* CurrZone;
-    UInt16 FindIndex;
-
-    switch (ZType)
-    {
-        case ZONE_NAVIGATION:
-            for (FindIndex = 0; FindIndex < TotalNumberOfNavigationZones; FindIndex++)
-            {
-                CurrZone = GetNavigationZone(FindIndex);
-                if (CurrZone->TextLabel == FindZoneInt)
-                {
-                    if (PointLiesWithinZone(pPoint, CurrZone))
-                        return true;
-                }
-            }
-            break;
-        case ZONE_INFORMATION:
-            for (FindIndex = 0; FindIndex < TotalNumberOfNavigationZones; FindIndex++)
-            {
-                CurrZone = GetNavigationZone(FindIndex);
-                if (CurrZone->InfoLabel == FindZoneInt)
-                {
-                    if (PointLiesWithinZone(pPoint, CurrZone))
-                        return true;
-                }
-            }
-            break;
-    }
-
-    return false;
-}
-
-Int16 CTheZones::FindZoneByLabelAndReturnIndex(Char* FindLabel, eZoneType ZType)
-{
-    CZone* CurrZone;
-    UInt64 FindInt = 0;
-    UInt16 FindIndex;
-
-    strcpy((char*)&FindInt, FindLabel);
-
-    switch (ZType)
-    {
-        case ZONE_INFORMATION:
-            for (FindIndex = 0; FindIndex < TotalNumberOfNavigationZones; FindIndex++)
-            {
-                CurrZone = GetNavigationZone(FindIndex);
-                if (CurrZone->InfoLabel == FindInt)
-                    return FindIndex;
-            }
-            break;
-    }
-
-    return -1;
-}
-
-void CTheZones::SetZoneRadarColours(const int32 ZoneIndex, const UInt8 ArgRadarMode, const UInt8 ArgRadarRed, const UInt8 ArgRadarGreen, const UInt8 ArgRadarBlue)
-{
-    CZoneInfo* pZoneInfo;
-    CZone* pZone = GetNavigationZone(ZoneIndex);
-    pZoneInfo = &ZoneInfoArray[pZone->ZoneInfoIndex];
-    pZoneInfo->RadarMode = ArgRadarMode;
-    pZoneInfo->RadarRed = ArgRadarRed;
-    pZoneInfo->RadarGreen = ArgRadarGreen;
-    pZoneInfo->RadarBlue = ArgRadarBlue;
-}
 
 void CTheZones::Update()
 {

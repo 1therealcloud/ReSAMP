@@ -639,65 +639,6 @@ CPedAttractorManager* GetPedAttractorManager()
     return p;
 }
 
-void CPedAttractorManager::RestoreStuffFromMem()
-{
-    m_seats.clear();
-    m_atms.clear();
-    m_stops.clear();
-    m_pizzas.clear();
-    m_shelters.clear();
-    m_triggerScripts.clear();
-    m_lookAts.clear();
-    m_scripted.clear();
-    m_parks.clear();
-    m_steps.clear();
-
-    CPedAttractorPool& PedAttractorPool = CPools::GetPedAttractorPool();
-    CPedAttractor* pPedAttractor;
-    int i;
-    i = PedAttractorPool.GetSize();
-    while (i--)
-    {
-        pPedAttractor = PedAttractorPool.GetSlot(i);
-        if (pPedAttractor)
-        {
-            switch (pPedAttractor->GetType())
-            {
-                case QT_SEAT:
-                    m_seats.push_back(pPedAttractor);
-                    break;
-                case QT_ATM:
-                    m_atms.push_back(pPedAttractor);
-                    break;
-                case QT_BUS_STOP:
-                    m_stops.push_back(pPedAttractor);
-                    break;
-                case QT_PIZZA:
-                    m_pizzas.push_back(pPedAttractor);
-                    break;
-                case QT_SHELTER:
-                    m_shelters.push_back(pPedAttractor);
-                    break;
-                case QT_TRIGGER_SCRIPT:
-                    m_triggerScripts.push_back(pPedAttractor);
-                    break;
-                case QT_LOOK_AT:
-                    m_lookAts.push_back(pPedAttractor);
-                    break;
-                case QT_SCRIPTED:
-                    m_scripted.push_back(pPedAttractor);
-                    break;
-                case QT_PARK:
-                    m_parks.push_back(pPedAttractor);
-                    break;
-                case QT_STEP:
-                    m_steps.push_back(pPedAttractor);
-                    break;
-            }
-        }
-    }
-}
-
 CPedAttractor* CPedAttractorManager::RegisterPedWithAttractor(CPed* pPed, C2dEffect* pEffect, CEntity* pEntity, const int iMoveState)
 {
     if (CScripted2dEffects::GetIndex(pEffect) < 0 && !CEventAttractor::IsEffectActive(pEntity, pEffect))
@@ -902,64 +843,6 @@ bool CPedAttractorManager::HasEmptySlot(const C2dEffect* pEffect, const CEntity*
     if (!pAttractor)
         return true;
     return pAttractor->HasEmptySlot();
-}
-
-bool CPedAttractorManager::HasQueueTailArrivedAtSlot(const C2dEffect* pEffect, const CEntity* pEntity)
-{
-    if (!pEffect)
-        return false;
-
-    if (pEffect->m_type != ET_PEDQUEUE)
-        return false;
-
-    CPedAttractor* pAttractor = NULL;
-    switch (pEffect->attr.q.m_type)
-    {
-        case QT_ATM:
-            pAttractor = FindAssociatedAttractor(pEffect, pEntity, m_atms);
-            break;
-        case QT_SEAT:
-            pAttractor = FindAssociatedAttractor(pEffect, pEntity, m_seats);
-            break;
-        case QT_BUS_STOP:
-            pAttractor = FindAssociatedAttractor(pEffect, pEntity, m_stops);
-            break;
-        case QT_PIZZA:
-            pAttractor = FindAssociatedAttractor(pEffect, pEntity, m_pizzas);
-            break;
-        case QT_SHELTER:
-            pAttractor = FindAssociatedAttractor(pEffect, pEntity, m_shelters);
-            break;
-        case QT_TRIGGER_SCRIPT:
-            pAttractor = FindAssociatedAttractor(pEffect, pEntity, m_triggerScripts);
-            break;
-        case QT_LOOK_AT:
-            pAttractor = FindAssociatedAttractor(pEffect, pEntity, m_lookAts);
-            break;
-        case QT_SCRIPTED:
-            pAttractor = FindAssociatedAttractor(pEffect, pEntity, m_scripted);
-            break;
-        case QT_PARK:
-            pAttractor = FindAssociatedAttractor(pEffect, pEntity, m_parks);
-            break;
-        case QT_STEP:
-            pAttractor = FindAssociatedAttractor(pEffect, pEntity, m_steps);
-            break;
-    }
-
-    if (!pAttractor)
-        return true;
-
-    const int iTargetSlot = pAttractor->ComputeFreeSlot() - 1;
-    const CPed* pTail = pAttractor->GetTailOfQueue();
-    if (!pTail)
-        return true;
-
-    if (pTail == pAttractor->GetHeadOfQueue())
-        return pTail->GetPedIntelligence()->FindTaskActiveByType(CTaskTypes::TASK_COMPLEX_USE_ATTRACTOR) ? true : false;
-
-    CTaskComplexWaitAtAttractor* pTask = (CTaskComplexWaitAtAttractor*)pTail->GetPedIntelligence()->FindTaskActiveByType(CTaskTypes::TASK_COMPLEX_WAIT_AT_ATTRACTOR);
-    return (pTask && pTask->GetQueueSlot() == iTargetSlot);
 }
 
 bool CPedAttractorManager::BroadcastDeparture(CPed* pPed, CPedAttractor* pAttractor)
@@ -1401,39 +1284,3 @@ void CPedAttractorManager::ComputeEffectForwardDir(const C2dEffect* pEffect, con
 }
 
 std::vector<CVector> CPedShelterAttractor::ms_displacements;
-
-void CPedAttractorPedPlacer::PlacePedAtEffect(const C2dEffect& effect, CEntity* pEntity, CPed* pPed, float dist)
-{
-    CMatrix mat;
-    if (!pEntity)
-        mat.SetUnity();
-    else
-        mat = pEntity->GetMatrix();
-
-    CVector vAttractorPos;
-    CPedAttractorManager::ComputeEffectPos(&effect, mat, vAttractorPos);
-    CVector vUseDir;
-    CPedAttractorManager::ComputeEffectUseDir(&effect, mat, vUseDir);
-    CVector vForwardDir;
-    CPedAttractorManager::ComputeEffectForwardDir(&effect, mat, vForwardDir);
-    CVector vQueueDir;
-    CPedAttractorManager::ComputeEffectQueueDir(&effect, mat, vQueueDir);
-
-    CVector vScaledForwardDir = vForwardDir;
-    vScaledForwardDir *= dist;
-    CVector vUsePos;
-    vUsePos.FromAdd(vAttractorPos, vScaledForwardDir);
-    CPedPlacement::FindZCoorForPed(&vUsePos);
-    pPed->SetPosition(vUsePos);
-
-    float heading = CGeneral::GetRadianAngleBetweenPoints(vUseDir.x, vUseDir.y, 0.0f, 0.0f);
-    heading = CGeneral::LimitRadianAngle(heading);
-    pPed->SetDesiredHeading(heading);
-    pPed->SetCurrentHeading(heading);
-    pPed->SetHeading(heading);
-
-    float fDesiredHeading = CGeneral::GetRadianAngleBetweenPoints(vUseDir.x, vUseDir.y, 0.0f, 0.0f);
-    fDesiredHeading = CGeneral::LimitRadianAngle(fDesiredHeading);
-    pPed->SetDesiredHeading(fDesiredHeading);
-    pPed->SetCurrentHeading(fDesiredHeading);
-}

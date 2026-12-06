@@ -36,13 +36,8 @@ const float CPedGeometryAnalyser::ms_fTargetRange = 40.0f;
 const float CPedGeometryAnalyser::ms_fInAirOffset = 1.5f;
 const float CPedGeometryAnalyser::ms_fClearTargetSearchDistance = 5.0f;
 float CPedGeometryAnalyser::ms_fPedNominalRadius = 0.35f;
-// unread
-int gs_iNumWorldProcessLineOfSightUnCached;
 
 static const float ms_EntityIsTall = 6.0f;
-
-// empty, no callers
-void ResetDebugPedAICounters() {}
 
 int CPedGeometryAnalyser::ComputePedShotSide(const CPed& ped, const CVector& ShotOrigin)
 {
@@ -970,30 +965,6 @@ bool CPedGeometryAnalyser::CanPedJumpObstacle(const CPed& ped, const CEntity& en
     }
 
     return false;
-}
-
-const CPed* CPedGeometryAnalyser::GetNearestPed(const CVector& vPos)
-{
-    CPed* pNearestPed = NULL;
-    float fNearestDist2 = FLT_MAX;
-    CPedPool& pool = CPools::GetPedPool();
-    int32 i = pool.GetSize();
-    while (i--)
-    {
-        CPed* pPed = pool.GetSlot(i);
-        if (pPed)
-        {
-            CVector vDiff;
-            vDiff.FromSubtract(vPos, pPed->GetPosition());
-            const float fDist2 = vDiff.MagnitudeSqr();
-            if (fDist2 < fNearestDist2)
-            {
-                fNearestDist2 = fDist2;
-                pNearestPed = pPed;
-            }
-        }
-    }
-    return pNearestPed;
 }
 
 int CPedGeometryAnalyser::ComputePedHitSide(const CPed& ped, const CPhysical& physical)
