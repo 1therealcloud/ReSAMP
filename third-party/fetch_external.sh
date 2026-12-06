@@ -15,3 +15,12 @@ curl -sfLO https://downloads.xiph.org/releases/ogg/libogg-1.3.5.tar.gz
 curl -sfLO https://downloads.xiph.org/releases/vorbis/libvorbis-1.3.7.tar.gz
 tar xzf libogg-1.3.5.tar.gz
 tar xzf libvorbis-1.3.7.tar.gz
+
+curl -sfLO https://github.com/libsdl-org/SDL/releases/download/release-3.2.30/SDL3-3.2.30.tar.gz
+tar xzf SDL3-3.2.30.tar.gz
+rm -rf SDL3
+mv SDL3-3.2.30 SDL3
+
+# iconv.vcxproj takes its msvc config.h, iconv.h and localcharset.h from third-party/iconv_msvc
+curl -sfLO https://ftp.gnu.org/pub/gnu/libiconv/libiconv-1.18.tar.gz
+tar xzf libiconv-1.18.tar.gz
