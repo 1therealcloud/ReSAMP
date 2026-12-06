@@ -26,16 +26,13 @@ jobs:
 
       - uses: mozilla-actions/sccache-action@v0.0.9
 
-      # ninja for the compiler launcher, /Z7 so sccache can cache the objects, the pdb still comes out of the link
+      # ninja for the compiler launcher, which the vs generator has no use for
       - name: configure
         run: >
           cmake -S . -B build/ci -G Ninja
-          -DCMAKE_BUILD_TYPE=Release
+          -DCMAKE_BUILD_TYPE=MinSizeRel
           -DCMAKE_C_COMPILER_LAUNCHER=sccache
           -DCMAKE_CXX_COMPILER_LAUNCHER=sccache
-          -DCMAKE_POLICY_DEFAULT_CMP0141=NEW
-          -DCMAKE_MSVC_DEBUG_INFORMATION_FORMAT=Embedded
-          "-DCMAKE_EXE_LINKER_FLAGS_RELEASE=/DEBUG /OPT:REF /OPT:ICF"
 
       - name: build
         run: cmake --build build/ci --target gta_sa
@@ -43,9 +40,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: gta_sa-windows-x64
-          path: |
-            build/binaries/x64/Release/gta_sa.exe
-            build/binaries/x64/Release/gta_sa.pdb
+          path: build/binaries/x64/MinSizeRel/gta_sa.exe
 
   linux:
     runs-on: ubuntu-24.04
@@ -70,7 +65,7 @@ jobs:
       # ubuntu has no sdl3 package: the submodule's, static, so the binary needs no libSDL3
       - name: sdl3
         run: |
-          cmake -S third-party/SDL -B build/sdl -G Ninja -DCMAKE_BUILD_TYPE=Release \
+          cmake -S third-party/SDL -B build/sdl -G Ninja -DCMAKE_BUILD_TYPE=MinSizeRel \
             -DCMAKE_C_COMPILER_LAUNCHER=ccache -DSDL_SHARED=OFF -DSDL_STATIC=ON -DSDL_TEST_LIBRARY=OFF \
             -DCMAKE_POSITION_INDEPENDENT_CODE=ON -DCMAKE_INSTALL_PREFIX=$PWD/build/sdl-install
           cmake --build build/sdl --target install
@@ -78,7 +73,7 @@ jobs:
       - name: configure
         run: >
           cmake -S . -B build/ci -G Ninja
-          -DCMAKE_BUILD_TYPE=Release
+          -DCMAKE_BUILD_TYPE=MinSizeRel
           -DCMAKE_C_COMPILER_LAUNCHER=ccache
           -DCMAKE_CXX_COMPILER_LAUNCHER=ccache
           -DCMAKE_PREFIX_PATH=$PWD/build/sdl-install
@@ -89,7 +84,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: gta_sa-linux-x64
-          path: build/binaries/x64/Release/gta_sa
+          path: build/binaries/x64/MinSizeRel/gta_sa
 
   # every master build that passes replaces the nightly release
   nightly:
@@ -106,8 +101,8 @@ jobs:
       - name: package
         run: |
           cd artifacts
-          (cd gta_sa-windows-x64 && zip -9 ../gta_sa-windows-x64.zip gta_sa.exe && zip -9 ../gta_sa-windows-x64-pdb.zip gta_sa.pdb)
-          (cd gta_sa-linux-x64 && chmod +x gta_sa && tar -czf ../gta_sa-linux-x64.tar.gz gta_sa)
+          (cd gta_sa-windows-x64 && zip -9 ../windows-x64.zip gta_sa.exe)
+          (cd gta_sa-linux-x64 && chmod +x gta_sa && tar -czf ../linux-x64.tar.gz gta_sa)
 
       - name: release
         env:
@@ -117,4 +112,4 @@ jobs:
           gh release delete nightly --cleanup-tag --yes || true
           gh release create nightly --prerelease --target "$GITHUB_SHA" --title "nightly" \
             --notes "built from $GITHUB_SHA" \
-            artifacts/gta_sa-windows-x64.zip artifacts/gta_sa-windows-x64-pdb.zip artifacts/gta_sa-linux-x64.tar.gz
+            artifacts/windows-x64.zip artifacts/linux-x64.tar.gz
