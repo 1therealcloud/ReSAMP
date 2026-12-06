@@ -2,6 +2,7 @@
 #include <windows.h>
 
 #include "../Maths/Maths.h"
+#include "../platform/platform.h"
 #include "../Renderer/specialfx.h"
 #include "../skeleton/skeleton.h"
 
@@ -41,6 +42,11 @@ uint64 GetMillisecondTime()
     return RsTimer();
 }
 
+uint64 GetPerformanceTime()
+{
+    return PlatGetPerformanceCounter();
+}
+
 void CTimer::Initialise()
 {
     uint64 (*GetTime)();
@@ -62,9 +68,19 @@ void CTimer::Initialise()
     gTimerRunning = false;
     game_FPS = 0.0f;
 
-    // always the millisecond timer, never the performance counter
-    GetTime = GetMillisecondTime;
-    timerDef.millisecondRatio = 1;
+    // the performance counter where there is one, as the original's QueryPerformanceFrequency test: whole
+    // milliseconds make the time step jump by 5% a frame
+    uint32 frequency = (uint32)PlatGetPerformanceFrequency();
+    if (frequency >= 1000)
+    {
+        GetTime = GetPerformanceTime;
+        timerDef.millisecondRatio = frequency / 1000;
+    }
+    else
+    {
+        GetTime = GetMillisecondTime;
+        timerDef.millisecondRatio = 1;
+    }
 
     timerDef.GetTime = GetTime;
     oldTimerValue = GetTime();
@@ -169,8 +185,11 @@ uint32 CTimer::GetCyclesPerMillisecond()
 
 uint32 CTimer::GetCurrentTimeInCycles()
 {
-    // timerDef.GetTime is always the millisecond timer, and isn't set yet for the first calls
-    return (uint32)(GetMillisecondTime() - oldTimerValue);
+    // deviation: the original reads the performance counter directly; before Initialise sets timerDef.GetTime the
+    // calls count milliseconds, as the ratio of one does then
+    if (!timerDef.GetTime)
+        return (uint32)(GetMillisecondTime() - oldTimerValue);
+    return (uint32)(timerDef.GetTime() - oldTimerValue);
 }
 
 void CTimer::Stop()

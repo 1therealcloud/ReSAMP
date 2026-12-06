@@ -329,10 +329,7 @@ void ClientConfigInitialise()
     }
     ClientSetFrameLimiter(limit);
 
-    if (!g_pConfig->DoesExist("multicore"))
-        g_pConfig->Write("multicore", 1);
-    if (!g_pConfig->GetIntValue("multicore"))
-        SetProcessAffinityMask(GetCurrentProcess(), 1);
+    // deviation: sa-mp's multicore setting is gone, the game always runs on one core (winmain)
 
     g_bHeadMove = g_pConfig->GetIntValue("disableheadmove") == 0;
 }
