@@ -15,7 +15,7 @@ typedef struct
     unsigned int size;
     void* pBuffer;
     char dmaToEE;
-    char sync;
+    SDL_AtomicInt sync; // deviation: a char in the original, see CdStreamSync
     char loading;
     int error;
     SDL_Semaphore* semaphore;
@@ -106,8 +106,12 @@ int CdStreamSync(int cid)
     {
         if (pReadInfo->size)
         {
-            pReadInfo->sync = true;
-            SDL_WaitSemaphore(pReadInfo->semaphore);
+            // original bug: it tested size and then set sync, so a read ending between the two never signalled and
+            // this waited for good. here the flag is set first and whichever side takes it back answers for the signal
+            SDL_AtomicInt* pSync = (SDL_AtomicInt*)&pReadInfo->sync;
+            SDL_SetAtomicInt(pSync, 1);
+            if (pReadInfo->size || !SDL_CompareAndSwapAtomicInt(pSync, 1, 0))
+                SDL_WaitSemaphore(pReadInfo->semaphore);
         }
 
         pReadInfo->loading = false;
@@ -155,6 +159,11 @@ static int SDLCALL CdStreamThread(void* data)
     volatile CdStreamReadInfo* pReadInfo;
     int32 i;
 
+    // deviation: the original's thread had its creator's priority. the game runs on one core (osw's affinity) and
+    // spins on the reads (CAudioEngine::InitialisePostLoading, the bank loader), so a read at the same priority waits
+    // for the spinning thread's quantum; above it, the read runs as soon as it is queued
+    SDL_SetCurrentThreadPriority(SDL_THREAD_PRIORITY_HIGH);
+
     while (true)
     {
         SDL_WaitSemaphore(cdSemaphore);
@@ -171,7 +180,7 @@ static int SDLCALL CdStreamThread(void* data)
         RemoveFirstInQueue(&gChannelRequestQ);
 
         pReadInfo->size = 0;
-        if (pReadInfo->sync)
+        if (SDL_CompareAndSwapAtomicInt((SDL_AtomicInt*)&pReadInfo->sync, 1, 0))
             SDL_SignalSemaphore(pReadInfo->semaphore);
         pReadInfo->loading = false;
     }
@@ -274,7 +283,7 @@ int CdStreamRead(int cid, void* pBuffer, unsigned int posn, unsigned int size)
         pReadInfo->posn = posn;
         pReadInfo->size = size;
         pReadInfo->pBuffer = pBuffer;
-        pReadInfo->sync = false;
+        SDL_SetAtomicInt((SDL_AtomicInt*)&pReadInfo->sync, 0);
 
         AddToQueue(&gChannelRequestQ, cid);
         SDL_SignalSemaphore(cdSemaphore);
