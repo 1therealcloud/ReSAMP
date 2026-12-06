@@ -183,7 +183,13 @@ void CRemotePlayer::Process()
                     m_pPlayerPed->SetUsesCollision(false);
             }
             else
-                m_pPlayerPed->SetUsesCollision(m_ofSync.byteSpecialAction != SPECIAL_ACTION_ENTER_VEHICLE);
+            {
+                // deviation: sa-mp drops it for the whole entry, but a ped without collision doesn't apply its move speed
+                // (CPhysical::ProcessCollision), so it ran on the spot until the sync teleported it; walking to the door
+                // keeps collision
+                bool bGoingToDoor = m_pPlayerPed->GetPedIntelligence()->FindTaskByType(CTaskTypes::TASK_COMPLEX_GO_TO_CAR_DOOR_AND_STAND_STILL) != nullptr;
+                m_pPlayerPed->SetUsesCollision(m_ofSync.byteSpecialAction != SPECIAL_ACTION_ENTER_VEHICLE || bGoingToDoor);
+            }
         }
         if (!m_pPlayerPed->IsInVehicle())
         {
