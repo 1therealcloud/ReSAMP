@@ -45,10 +45,11 @@ static intro_script_rectangle* NextRectangle(float MinX, float MinY, float MaxX,
         return NULL;
     UseTextCommands();
     intro_script_rectangle* pRect = &CScriptState::IntroRectangles[CScriptState::NumberOfIntroRectanglesThisFrame++];
-    pRect->ScriptRectMinX = MinX * (RsGlobal.screenWidth * (1.0f / DEFAULT_SCREEN_WIDTH));
-    pRect->ScriptRectMinY = MinY * (RsGlobal.screenHeight * (1.0f / DEFAULT_SCREEN_HEIGHT));
-    pRect->ScriptRectMaxX = MaxX * (RsGlobal.screenWidth * (1.0f / DEFAULT_SCREEN_WIDTH));
-    pRect->ScriptRectMaxY = MaxY * (RsGlobal.screenHeight * (1.0f / DEFAULT_SCREEN_HEIGHT));
+    // the scripts' sprites and windows keep their aspect, centred on the screen as hud.cpp's script text
+    pRect->ScriptRectMinX = ScreenCentreX(MinX);
+    pRect->ScriptRectMinY = ScreenCentreY(MinY);
+    pRect->ScriptRectMaxX = ScreenCentreX(MaxX);
+    pRect->ScriptRectMaxY = ScreenCentreY(MaxY);
     pRect->ScriptRectRotation = 0.0f;
     pRect->ScriptSpriteIndex = -1;
     pRect->pTitle[0] = '\0';

@@ -420,7 +420,7 @@ void CSpecialFX::Render2DFXs()
     {
         int32 ScanLine, BarPos;
 
-        CFont::SetScale(1.5f * (RsGlobal.screenWidth * (1.0f / DEFAULT_SCREEN_WIDTH)), 1.5f * (RsGlobal.screenHeight * (1.0f / DEFAULT_SCREEN_HEIGHT)));
+        CFont::SetScale(ScreenSize(1.5f), ScreenSize(1.5f));
         CFont::SetBackground(false, false);
         CFont::SetProportional(true);
         CFont::SetOrientation(FO_LEFT);
@@ -429,7 +429,7 @@ void CSpecialFX::Render2DFXs()
 
         sprintf(gString, "%d", CTimer::m_FrameCounter & 63);
         AsciiToGxtChar(gString, gGxtString);
-        CFont::PrintString(RsGlobal.screenWidth * 8 / 10, RsGlobal.screenHeight * 8 / 10, gGxtString);
+        CFont::PrintString(ScreenRight(DEFAULT_SCREEN_WIDTH * 0.8f), ScreenBottom(DEFAULT_SCREEN_HEIGHT * 0.8f), gGxtString);
 
         for (ScanLine = 0; ScanLine < RsGlobal.screenHeight; ScanLine += 4)
         {
@@ -454,7 +454,7 @@ void CSpecialFX::Render2DFXs()
     {
         int32 ScanLine, BarPos;
 
-        CFont::SetScale(1.5f * (RsGlobal.screenWidth * (1.0f / DEFAULT_SCREEN_WIDTH)), 1.5f * (RsGlobal.screenHeight * (1.0f / DEFAULT_SCREEN_HEIGHT)));
+        CFont::SetScale(ScreenSize(1.5f), ScreenSize(1.5f));
         CFont::SetBackground(false, false);
         CFont::SetOrientation(FO_LEFT);
         CFont::SetProportional(true);

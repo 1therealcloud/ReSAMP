@@ -836,11 +836,10 @@ void CGarages::PrintMessages()
     {
         char* pString;
 
-        CFont::SetScale(GARAGE_MESSAGE_SCALE_X * (RsGlobal.screenWidth * (1.0f / DEFAULT_SCREEN_WIDTH)),
-                        GARAGE_MESSAGE_SCALE_Y * (RsGlobal.screenHeight * (1.0f / DEFAULT_SCREEN_HEIGHT)));
+        CFont::SetScale(ScreenSize(GARAGE_MESSAGE_SCALE_X), ScreenSize(GARAGE_MESSAGE_SCALE_Y));
         CFont::SetProportional(true);
         CFont::SetBackground(false, false);
-        CFont::SetCentreSize(RsGlobal.screenWidth - GARAGE_MESSAGE_SIDE_MARGIN * (RsGlobal.screenWidth * (1.0f / DEFAULT_SCREEN_WIDTH)));
+        CFont::SetCentreSize(ScreenSize(DEFAULT_SCREEN_WIDTH - GARAGE_MESSAGE_SIDE_MARGIN));
         CFont::SetOrientation(FO_CENTRE);
         CFont::SetFontStyle(FO_FONT_STYLE_SPACEAGE);
         CFont::SetColor(HudColour.GetRGBA(HUD_COLOUR_LIGHTBLUE));
@@ -851,18 +850,18 @@ void CGarages::PrintMessages()
         {
             pString = TheText.Get(MessageIDString);
             CMessages::InsertNumberInString(pString, MessageNumberInString, MessageNumberInString2, -1, -1, -1, -1, gGxtString);
-            CFont::PrintString(RsGlobal.screenWidth / 2, GARAGE_MESSAGE_Y * (RsGlobal.screenHeight * (1.0f / DEFAULT_SCREEN_HEIGHT)), gGxtString);
+            CFont::PrintString(RsGlobal.screenWidth / 2, ScreenTop(GARAGE_MESSAGE_Y), gGxtString);
         }
         else if (MessageNumberInString >= 0)
         {
             pString = TheText.Get(MessageIDString);
             CMessages::InsertNumberInString(pString, MessageNumberInString, -1, -1, -1, -1, -1, gGxtString);
-            CFont::PrintString(RsGlobal.screenWidth / 2, GARAGE_MESSAGE_Y * (RsGlobal.screenHeight * (1.0f / DEFAULT_SCREEN_HEIGHT)), gGxtString);
+            CFont::PrintString(RsGlobal.screenWidth / 2, ScreenTop(GARAGE_MESSAGE_Y), gGxtString);
         }
         else
         {
             pString = TheText.Get(MessageIDString);
-            CFont::PrintString(RsGlobal.screenWidth / 2, GARAGE_MESSAGE_Y * (RsGlobal.screenHeight * (1.0f / DEFAULT_SCREEN_HEIGHT)), pString);
+            CFont::PrintString(RsGlobal.screenWidth / 2, ScreenTop(GARAGE_MESSAGE_Y), pString);
         }
     }
     else
