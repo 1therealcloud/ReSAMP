@@ -890,274 +890,6 @@ void ToggleWindowedMode()
 }
 
 // real name unknown: named from its use: DialogFunc's WM_INITDIALOG (was sub_745cc0)
-#if defined(NONMATCHING)
-// windows only, as the device dialog: the renderer's list, the restart and the note are win32's
-// The non-matching builds' renderer choice (#4685, #4686): a third list in the device selection dialog (gta_sa.rc's
-// NONMATCHING resource 104, control 1003), saved as the registry's "Renderer" beside the adapter's "Adapter". Windows
-// offers D3D9, OpenGL and Vulkan. The clang-built exe links RWMBR's renderer beside RenderWare's D3D9 driver
-// (tools/modernrender.py, #4688), whose PortRenderSetLinked says which it has and PortRenderSetSelect picks one
-// before RwEngineInit; this build links opengl only (the forms below)
-static const struct
-{
-    const char* name; // the registry's value, and the renderer's for PortRenderSetSelect
-    const char* label;
-} rendererOptions[] = {
-    {"d3d9", "Direct3D 9"},
-    {"opengl", "OpenGL"},
-    {"vulkan", "Vulkan"},
-};
-
-static int PortRenderSetLinked(const char* name)
-{
-    return strcmp(name, "opengl") == 0;
-}
-
-static int PortRenderSetSelect(const char* name)
-{
-    return strcmp(name, "opengl") == 0;
-}
-
-static const char* PortRenderSetFailure()
-{
-    return "";
-}
-
-#define RENDERER_AVAILABLE(i) PortRenderSetLinked(rendererOptions[i].name)
-
-static int32 selectedRenderer;
-// the renderer RenderWare's driver is (SelectSavedRenderer's), which a different choice in the dialog restarts the
-// game for: a driver is chosen before RwEngineInit, which registers its plugins
-static int32 activeRenderer;
-// psSelectDevice was reached: RenderWare's driver opened
-static rw::bool32 rendererOpened;
-// psSelectDevice took the dialog's choices (not EXIT, nor a restart for another renderer): what fails from here on
-// (the subsystem, the mode, RwEngineStart) is the renderer's
-static rw::bool32 deviceSelected;
-
-// What the last start's renderer said, shown under the dialog's lists (control 1007), as the Linux port's selection
-// window shows settings.ini's RendererNote (#4745): why it didn't start, or that it stopped the game while starting.
-// The renderer stays chosen; the player picks another (the user's ruling, 2026-12-01: no renderer is taken in the
-// place of one that can't start). Kept in the registry beside "Renderer"
-#define RENDERER_NOTE "RendererNote"
-// the renderer a start is opening, while RenderWare opens and starts it (not while the dialog is up): still there at
-// the next start, it stopped the game (a crash in its driver, say)
-#define RENDERER_STARTING "RendererStarting"
-static char rendererNote[256];
-
-// the registry's string, or "" (its buffer holds size - 1 characters)
-static void ReadRegistryString(const char* name, char* value, uint32 size)
-{
-    uint32 type;
-
-    if (ReadRegistryValue(name, value, &type, size - 1) != 0 || type != PLAT_SETTING_STRING)
-        value[0] = '\0';
-    value[size - 1] = '\0';
-}
-
-// the saved renderer, if this build has it, else the first it has
-static void ReadRendererChoice()
-{
-    char name[32];
-
-    selectedRenderer = 0;
-    ReadRegistryString("Renderer", name, sizeof(name));
-    for (int32 i = 0; i < (int32)(sizeof(rendererOptions) / sizeof(rendererOptions[0])); i++)
-    {
-        if (RENDERER_AVAILABLE(i) && strcmp(rendererOptions[i].name, name) == 0)
-            selectedRenderer = i;
-    }
-}
-
-// the last start's note, or that its renderer never finished starting (sprintf: RenderWare's rwsprintf isn't there
-// before RwEngineInit)
-static void ReadRendererNote()
-{
-    char starting[32];
-
-    ReadRegistryString(RENDERER_NOTE, rendererNote, sizeof(rendererNote));
-    ReadRegistryString(RENDERER_STARTING, starting, sizeof(starting));
-    for (int32 i = 0; i < (int32)(sizeof(rendererOptions) / sizeof(rendererOptions[0])); i++)
-    {
-        if (strcmp(rendererOptions[i].name, starting) == 0)
-            sprintf(rendererNote, "%s stopped the game while starting (a crash in its driver?)", rendererOptions[i].label);
-    }
-}
-
-// From WinMain, before RenderWare starts: the saved renderer's driver
-static void SelectSavedRenderer()
-{
-    ReadRendererChoice();
-    if (!PortRenderSetSelect(rendererOptions[selectedRenderer].name))
-    {
-        selectedRenderer = 0;
-        PortRenderSetSelect(rendererOptions[0].name);
-    }
-    activeRenderer = selectedRenderer;
-
-    ReadRendererNote();
-    WriteRegistryString(RENDERER_STARTING, rendererOptions[activeRenderer].name);
-}
-
-// From WinMain: RenderWare started, so the next dialog has nothing to say
-static void RendererStarted()
-{
-    WriteRegistryString(RENDERER_NOTE, "");
-    WriteRegistryString(RENDERER_STARTING, "");
-}
-
-// From WinMain: RenderWare didn't start. If its renderer is why, the reason is said and kept for the next start's
-// dialog, where that renderer stays chosen; the game ends either way, as PC's does
-static void RendererStartFailed()
-{
-    WriteRegistryString(RENDERER_STARTING, "");
-    if (rendererOpened && !deviceSelected)
-        return; // EXIT, or a restart for another renderer
-
-    const char* label = rendererOptions[activeRenderer].label;
-    const char* why = PortRenderSetFailure();
-    char text[1024];
-
-    if (!why || !why[0])
-        why = "(no reason given)";
-    sprintf(rendererNote, "%s didn't start: %.200s", label, why);
-    WriteRegistryString(RENDERER_NOTE, rendererNote);
-    sprintf(text,
-            "The %s renderer could not start.\n\n%.700s\n\nIt stays chosen: the next start's device selection says "
-            "why, and another renderer can be chosen there.",
-            label, why);
-    // the game's window is gone (WinMain destroyed it, so it can't cover the message), and its WM_DESTROY posted
-    // WM_QUIT, which would end the message box before it showed
-    MSG quit;
-    PeekMessageA(&quit, NULL, WM_QUIT, WM_QUIT, PM_REMOVE);
-    PlatMessageBox("GTA: San Andreas", text, PLAT_MESSAGEBOX_WARNING);
-}
-
-// The dialog's note (control 1007, hidden in the resource): shown when there is one, the buttons and the dialog moved
-// down by its height, as the Linux port's window grows by its note
-static void ShowRendererNote(HWND hDlg)
-{
-    static const int buttons[] = {IDOK, 1002};
-    RECT shift = {0, 0, 0, 36}; // the note's four lines, and a gap
-    RECT rect;
-    HWND note = GetDlgItem(hDlg, 1007);
-
-    if (!rendererNote[0] || !note)
-        return;
-
-    MapDialogRect(hDlg, &shift);
-    SetWindowTextA(note, rendererNote);
-    ShowWindow(note, SW_SHOW);
-    for (int32 i = 0; i < (int32)(sizeof(buttons) / sizeof(buttons[0])); i++)
-    {
-        HWND button = GetDlgItem(hDlg, buttons[i]);
-
-        GetWindowRect(button, &rect);
-        MapWindowPoints(NULL, hDlg, (POINT*)&rect, 2);
-        SetWindowPos(button, NULL, rect.left, rect.top + shift.bottom, 0, 0, SWP_NOSIZE | SWP_NOZORDER);
-    }
-    GetWindowRect(hDlg, &rect);
-    SetWindowPos(hDlg, NULL, rect.left, rect.top - shift.bottom / 2, rect.right - rect.left, rect.bottom - rect.top + shift.bottom, SWP_NOZORDER);
-}
-
-// The environment a restart for another renderer gives the new process (RestartForRenderer): the old one's id, which
-// it waits for (isAlreadyRunning's event is the old one's until it ends), and the mode chosen in the dialog, which it
-// takes without showing it again
-#define RESTART_PROCESS "GTASA_RENDERER_RESTART_PROCESS"
-#define RESTART_MODE "GTASA_RENDERER_RESTART_MODE"
-
-// The dialog chose another renderer than RenderWare's driver is: the game starts again with it, in the mode chosen
-static rw::bool32 RestartForRenderer(int32 mode)
-{
-    rw::VideoMode vm;
-    char value[64];
-    char path[MAX_PATH];
-    STARTUPINFOA startup;
-    PROCESS_INFORMATION process;
-
-    rw::Engine::getVideoModeInfo(&vm, mode);
-    sprintf(value, "%dx%dx%d", vm.width, vm.height, vm.depth);
-    SetEnvironmentVariableA(RESTART_MODE, value);
-    sprintf(value, "%lu", GetCurrentProcessId());
-    SetEnvironmentVariableA(RESTART_PROCESS, value);
-    GetModuleFileNameA(NULL, path, sizeof(path));
-    memset(&startup, 0, sizeof(startup));
-    startup.cb = sizeof(startup);
-    if (!CreateProcessA(path, GetCommandLineA(), NULL, NULL, FALSE, 0, NULL, NULL, &startup, &process))
-        return FALSE;
-    CloseHandle(process.hThread);
-    CloseHandle(process.hProcess);
-    return TRUE;
-}
-
-// In the new process, before isAlreadyRunning: the old one gone
-static void WaitForRestartedProcess()
-{
-    char value[32];
-    HANDLE process;
-
-    if (!GetEnvironmentVariableA(RESTART_PROCESS, value, sizeof(value)))
-        return;
-    SetEnvironmentVariableA(RESTART_PROCESS, NULL);
-    process = OpenProcess(SYNCHRONIZE, FALSE, strtoul(value, NULL, 10));
-    if (process)
-    {
-        WaitForSingleObject(process, 30000);
-        CloseHandle(process);
-    }
-}
-
-// In the new process, for the dialog: the mode chosen before the restart, in this driver's list, or -1
-static int32 RestartedMode()
-{
-    char value[64];
-    int32 width, height, depth;
-    rw::VideoMode vm;
-
-    if (!GetEnvironmentVariableA(RESTART_MODE, value, sizeof(value)))
-        return -1;
-    SetEnvironmentVariableA(RESTART_MODE, NULL);
-    if (sscanf(value, "%dx%dx%d", &width, &height, &depth) != 3)
-        return -1;
-    for (int32 i = 0; i < rw::Engine::getNumVideoModes(); i++)
-    {
-        rw::Engine::getVideoModeInfo(&vm, i);
-        if (vm.width == width && vm.height == height && vm.depth == depth && (vm.flags & rw::VIDEOMODEEXCLUSIVE))
-            return i;
-    }
-    return -1;
-}
-
-static void RendererList(HWND hWndRenderer)
-{
-    for (int32 i = 0; i < (int32)(sizeof(rendererOptions) / sizeof(rendererOptions[0])); i++)
-    {
-        char text[64];
-
-        sprintf(text, "%s%s", rendererOptions[i].label, RENDERER_AVAILABLE(i) ? "" : " (not in this build)");
-        int32 index = (int32)SendMessageA(hWndRenderer, CB_ADDSTRING, 0, (LPARAM)text);
-        SendMessageA(hWndRenderer, CB_SETITEMDATA, index, i);
-    }
-
-    SendMessageA(hWndRenderer, CB_SETCURSEL, selectedRenderer, 0);
-}
-
-// the list's choice: one this build hasn't got goes back to the one before
-static void RendererChanged(HWND hWndRenderer)
-{
-    int32 selection = (int32)SendMessageA(hWndRenderer, CB_GETCURSEL, 0, 0);
-    int32 option = (int32)SendMessageA(hWndRenderer, CB_GETITEMDATA, selection, 0);
-
-    if (option >= 0 && option < (int32)(sizeof(rendererOptions) / sizeof(rendererOptions[0])) && RENDERER_AVAILABLE(option))
-    {
-        selectedRenderer = option;
-    }
-    else
-    {
-        MessageBeep(MB_ICONEXCLAMATION);
-        SendMessageA(hWndRenderer, CB_SETCURSEL, selectedRenderer, 0);
-    }
-}
-#endif
 
 // the device selection dialog (gta_sa.rc's 104), win32's
 #if defined(_WIN32)
@@ -1195,31 +927,8 @@ static void DialogInitDialog(HWND hDlg, UINT message, WPARAM wParam, LPARAM lPar
         GcurSelVM = 0;
     }
 
-#if defined(NONMATCHING)
-    // no saved resolution (the menu's 0, a first start): 800x600x32, psSelectDevice's own choice without the dialog
-    if (FrontEndMenuManager.m_PrefsResolutionDisp == 0)
-    {
-        int32 count = (int32)SendMessageA(hWndVM, CB_GETCOUNT, 0, 0);
-
-        for (int32 i = 0; i < count; i++)
-        {
-            rw::VideoMode vm;
-
-            rw::Engine::getVideoModeInfo(&vm, (int32)SendMessageA(hWndVM, CB_GETITEMDATA, i, 0));
-            if (vm.width == 800 && vm.height == 600 && vm.depth == 32)
-            {
-                GcurSelVM = i;
-                break;
-            }
-        }
-    }
-#endif
 
     SendMessageA(hWndVM, CB_SETCURSEL, GcurSelVM, 0);
-#if defined(NONMATCHING)
-    RendererList(GetDlgItem(hDlg, 1003));
-    ShowRendererNote(hDlg);
-#endif
     SetFocus(hWndDevice);
 }
 
@@ -1273,13 +982,6 @@ INT_PTR CALLBACK DialogFunc(HWND hDlg, UINT message, WPARAM wParam, LPARAM lPara
 
                     return TRUE;
 
-#if defined(NONMATCHING)
-                case 1003:
-                    if (HIWORD(wParam) == CBN_SELCHANGE)
-                        RendererChanged(GetDlgItem(hDlg, 1003));
-
-                    return TRUE;
-#endif
 
                 case IDOK:
                     if (HIWORD(wParam) == BN_CLICKED)
@@ -1288,10 +990,6 @@ INT_PTR CALLBACK DialogFunc(HWND hDlg, UINT message, WPARAM wParam, LPARAM lPara
                         int32 selection = (int32)SendMessageA(hWndVM, CB_GETCURSEL, 0, 0);
 
                         GcurSelVM = (int32)SendMessageA(hWndVM, CB_GETITEMDATA, selection, 0);
-#if defined(NONMATCHING)
-                        WriteRegistryString("Renderer", rendererOptions[selectedRenderer].name);
-                        WriteRegistryDword("Adapter", uiAdapter);
-#endif
                         EndDialog(hDlg, TRUE);
                     }
 
@@ -1369,61 +1067,6 @@ rw::bool32 psSelectDevice()
         dwTimeStampLow = (uint32)timeStamp;
     }
 
-#if defined(NONMATCHING)
-    // the non-matching builds show the dialog on every start, with the renderer's list (#4686), where PC shows it
-    // only with more than one adapter; its adapter and renderer are the saved ones, its mode the menu's (gta_sa.set),
-    // and the choices are saved again on OK
-    if (!multiMonitor)
-    {
-        uint32 adapter;
-        uint32 type;
-
-        selectedRenderer = activeRenderer; // the one WinMain selected (SelectSavedRenderer)
-        if (ReadRegistryValue("Adapter", &adapter, &type, sizeof(adapter)) == 0 && type == PLAT_SETTING_DWORD && (int32)adapter < monitorCount &&
-            (int32)adapter != uiAdapter && rw::Engine::setSubSystem(adapter))
-        {
-            uiAdapter = adapter;
-        }
-    }
-
-    if (TRUE)
-    {
-        int32 restartedMode = multiMonitor ? -1 : RestartedMode();
-
-        rendererOpened = TRUE;
-        bMultipleMonitors = monitorCount > 1;
-        if (!multiMonitor)
-            WriteRegistryString(RENDERER_STARTING, ""); // opened; nothing to say if the game ends in the dialog
-
-        if (restartedMode >= 0)
-            GcurSelVM = restartedMode; // chosen in the dialog before the restart
-        else if (!multiMonitor && !ShowDeviceDialog(hInstance, hWnd))
-            return FALSE;
-
-        if (selectedRenderer != activeRenderer)
-        {
-            // another renderer than RenderWare's driver: the game starts again with it (its choice is saved)
-            RestartForRenderer(GcurSelVM);
-            return FALSE;
-        }
-
-        deviceSelected = TRUE;
-        if (!multiMonitor)
-            WriteRegistryString(RENDERER_STARTING, rendererOptions[activeRenderer].name); // RwEngineStart next
-
-        if (!rw::Engine::setSubSystem(uiAdapter))
-            return FALSE;
-
-        if (!multiMonitor && GcurSelVM >= 0 && (FrontEndMenuManager.m_PrefsResolution != GcurSelVM || FrontEndMenuManager.m_PrefsResolutionDisp != GcurSelVM))
-        {
-            // the menu's resolution, which gta_sa.set keeps for the next start
-            FrontEndMenuManager.m_PrefsResolution = FrontEndMenuManager.m_PrefsResolutionDisp = GcurSelVM;
-            FrontEndMenuManager.SaveSettings();
-        }
-
-        rw::Engine::getVideoModeInfo(&vm, GcurSelVM);
-    }
-#else
     if (monitorCount > 1)
     {
         bMultipleMonitors = TRUE;
@@ -1444,7 +1087,6 @@ rw::bool32 psSelectDevice()
 
         rw::Engine::getVideoModeInfo(&vm, GcurSelVM);
     }
-#endif
     else
     {
         bMultipleMonitors = FALSE;
@@ -3005,10 +2647,6 @@ static int GameMain(void* instance)
     PlatClearForegroundLockTimeout();
     // 1ms sleeps for the frame limiter: sdl holds the 1ms timer period from its start
 
-#if defined(NONMATCHING)
-    // a restart for another renderer (#4688): the old process gone first
-    WaitForRestartedProcess();
-#endif
 
     if (isAlreadyRunning())
     {
@@ -3065,26 +2703,14 @@ static int GameMain(void* instance)
 
     ControlsManager.InitDefaultControlConfigMouse(MousePointerStateHelper.GetMouseSetUp(), FrontEndMenuManager.m_ControlMethod == CONTROL_METHOD_MOUSE_KEYBOARD);
 
-#if defined(NONMATCHING)
-    // the saved renderer's driver, before RenderWare starts (#4688)
-    SelectSavedRenderer();
-#endif
 
     if (!RsEventHandler(rsRWINITIALIZE, PSGLOBAL(m_field0)))
     {
         SDL_DestroyWindow(s_window);
         s_window = NULL;
-#if defined(NONMATCHING)
-        // a renderer that didn't start (no OpenGL 4.1, say): why, now and in the next start's dialog; after the
-        // window's gone, which would hide the message
-        RendererStartFailed();
-#endif
         RsEventHandler(rsTERMINATE, NULL);
         return FALSE;
     }
-#if defined(NONMATCHING)
-    RendererStarted();
-#endif
 
     // WS_POPUP's
     if (!bMultipleMonitors || PSGLOBAL(fullScreen))
