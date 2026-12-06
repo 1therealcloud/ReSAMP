@@ -2,7 +2,7 @@
 // CAEMP3Decoder in its place.
 #pragma once
 
-// the Ogg Vorbis SDK 1.0.1's (deps/oggvorbis-win32sdk-1.0.1): ov_callbacks, OggVorbis_File (0x2d0 bytes), vorbis_info
+// libvorbisfile 1.3.7 (third-party/vorbis.vcxproj): ov_callbacks, OggVorbis_File, vorbis_info
 // and the ov_ functions
 #include "AEStreamingDecoder.h"
 
