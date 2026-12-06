@@ -1,3 +1,6 @@
+#if defined(_WIN32)
+#include <objbase.h> // CoInitialize
+#endif
 #include "../FrontEnd/Frontend.h"
 #include "../Maths/Maths.h"
 #include "../skeleton/skeleton.h"

@@ -9,12 +9,14 @@
 
 // IsForeground (Android's has IsForegroundApp in its place)
 #include "../win/osw.h"
+#include "../platform/platform.h"
 
 CAEStreamThread::CAEStreamThread() {}
 
 CAEStreamThread::~CAEStreamThread()
 {
-    DeleteCriticalSection(&m_mutex);
+    if (m_thread.joinable())
+        m_thread.detach();
 }
 
 // unlike Android's, it doesn't test for the streaming channel, and it starts the thread suspended
@@ -31,9 +33,7 @@ bool CAEStreamThread::Initialise(CAEStreamingChannel* pStreamingChannel)
     m_activeTrackID = pStreamingChannel->GetActiveTrackID();
     m_trackLengthMs = pStreamingChannel->GetLength();
 
-    m_thread = CreateThread(NULL, 0, MainLoop, this, CREATE_SUSPENDED, &field_4);
-    SetThreadPriority(m_thread, THREAD_PRIORITY_NORMAL);
-    InitializeCriticalSection(&m_mutex);
+    // deviation: the original created the thread suspended here, std::thread starts it in Start
 
     m_pStreamingChannel = pStreamingChannel;
 
@@ -46,7 +46,7 @@ bool CAEStreamThread::Initialise(CAEStreamingChannel* pStreamingChannel)
 void CAEStreamThread::Start()
 {
     m_bActive = true;
-    ResumeThread(m_thread);
+    m_thread = std::thread(MainLoop, this);
 }
 
 // unlike Android's, it doesn't close the thread
@@ -60,24 +60,26 @@ void CAEStreamThread::Stop()
     m_bInitialised = false;
 }
 
+// deviation: a flag the loop tests in place of SuspendThread and ResumeThread, which std::thread doesn't have
 void CAEStreamThread::Pause()
 {
-    SuspendThread(m_thread);
+    m_bPaused = true;
 }
 
 void CAEStreamThread::Resume()
 {
-    ResumeThread(m_thread);
+    m_bPaused = false;
 }
 
 void CAEStreamThread::WaitForExit()
 {
-    WaitForSingleObject(m_thread, INFINITE);
+    if (m_thread.joinable())
+        m_thread.join();
 }
 
 // Android's Check is inlined here without its mutex, and the foreground flags it declares are used: the stream pauses
 // while the game is in the background, and plays again when it comes back
-DWORD WINAPI CAEStreamThread::MainLoop(void* pData)
+void CAEStreamThread::MainLoop(void* pData)
 {
     CAEStreamThread* _this = (CAEStreamThread*)pData;
     uint32 lastTime, now;
@@ -86,6 +88,12 @@ DWORD WINAPI CAEStreamThread::MainLoop(void* pData)
 
     while (_this->m_bActive)
     {
+        if (_this->m_bPaused)
+        {
+            PlatSleep(5);
+            continue;
+        }
+
         // sa-mp: windowed keeps streaming in the background
         Foreground = IsAudioForeground();
 
@@ -100,7 +108,7 @@ DWORD WINAPI CAEStreamThread::MainLoop(void* pData)
             now = (uint32)CAEAudioUtility::GetCurrentTimeInMilliseconds();
 
             if (now - lastTime < 5)
-                Sleep(5 - (now - lastTime));
+                PlatSleep(5 - (now - lastTime));
         }
         else if (wasForeground)
         {
@@ -114,16 +122,14 @@ DWORD WINAPI CAEStreamThread::MainLoop(void* pData)
         }
 
         wasForeground = Foreground;
-        Sleep(100);
+        PlatSleep(100);
     }
-
-    return 0;
 }
 
 // unlike Android's, it doesn't test IsRemovedTrack first
 void CAEStreamThread::PlayTrack(unsigned int TrackID, int NextTrackID, unsigned int StartOffsetMs, char TrackFlags, bool bUserTrack, bool bUserNextTrack)
 {
-    EnterCriticalSection(&m_mutex);
+    m_mutex.lock();
 
     if (m_pStreamingChannel->GetPlayTime() == STREAM_STATUS_READY)
         m_pStreamingChannel->Stop();
@@ -137,7 +143,7 @@ void CAEStreamThread::PlayTrack(unsigned int TrackID, int NextTrackID, unsigned 
 
     m_bNeedService = true;
 
-    LeaveCriticalSection(&m_mutex);
+    m_mutex.unlock();
 }
 
 // unlike Android's, it decodes Ogg Vorbis or a user track, only holds the mutex while it services, and doesn't test
@@ -170,7 +176,7 @@ void CAEStreamThread::Service()
         return;
     }
 
-    EnterCriticalSection(&m_mutex);
+    m_mutex.lock();
 
     TrackID = m_trackID;
     NextTrackID = m_nextTrackID;
@@ -259,7 +265,7 @@ void CAEStreamThread::Service()
         }
     }
 
-    LeaveCriticalSection(&m_mutex);
+    m_mutex.unlock();
 }
 
 // unlike Android's, it doesn't test for the streaming channel

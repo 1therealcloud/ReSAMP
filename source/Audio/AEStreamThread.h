@@ -1,18 +1,20 @@
 // Partial: declarations are added as decompiled units need them.
 #pragma once
 
-#include <windows.h>
-
 #include "../Core/dma.h"
+
+#include <mutex>
+#include <thread>
 
 class CAETrackLoader;
 class CAEStreamingChannel;
 
-// Android's members, with Win32's thread and critical section for its OS wrapper's thread, mutexes and semaphore
+// Android's members, with a thread and a mutex for its OS wrapper's thread, mutexes and semaphore
+// deviation: std::thread and std::mutex in place of the original's CreateThread handle, thread id and critical section,
+// so the layout differs
 class CAEStreamThread
 {
-    HANDLE m_thread;                          // 0x0
-    DWORD field_4;                            // 0x4: CreateThread's thread ID
+    std::thread m_thread;
     CAEStreamingChannel* m_pStreamingChannel; // 0x8
     CAETrackLoader* m_pTrackLoader;           // 0xc
     bool m_bInitialised;                      // 0x10
@@ -30,7 +32,8 @@ class CAEStreamThread
     int m_trackLengthMs;                      // 0x2c
     int m_activeTrackID;                      // 0x30
     int m_playingTrackID;                     // 0x34
-    CRITICAL_SECTION m_mutex;                 // 0x38
+    std::mutex m_mutex;
+    bool m_bPaused = false;
 public:
     CAEStreamThread();
     ~CAEStreamThread();
@@ -50,5 +53,5 @@ public:
 
 private:
     void Service();
-    static DWORD WINAPI MainLoop(void* pData);
+    static void MainLoop(void* pData);
 };

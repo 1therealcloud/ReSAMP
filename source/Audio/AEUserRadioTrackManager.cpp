@@ -2,6 +2,8 @@
 // each one is in it), and makes a decoder for one
 #include <windows.h>
 
+#include <thread>
+
 #include "../FrontEnd/Frontend.h"
 // the Linux port has no shell links
 #ifndef PLATFORM_LINUX
@@ -374,7 +376,7 @@ int32 CUserTracksStuff::writeSaUtraxDat(char* pPath, std::vector<tUserTrackInfo*
 }
 
 // startUtraxThread's thread: the scan of My Documents' "User Tracks"
-DWORD WINAPI writeUtraxThread(LPVOID pParam)
+static void writeUtraxThread(void* pParam)
 {
     CUserTracksStuff* pUserTracks = (CUserTracksStuff*)pParam;
     int32 offset = 0;
@@ -388,7 +390,7 @@ DWORD WINAPI writeUtraxThread(LPVOID pParam)
     if (!file)
     {
         pUserTracks->m_nScanState = USER_TRACKS_SCAN_FAILED;
-        return 0;
+        return;
     }
 
     char* pPath = new char[lstrlenA(CFileMgr::GetCurrentDirectory()) + 15];
@@ -411,7 +413,6 @@ DWORD WINAPI writeUtraxThread(LPVOID pParam)
     FrontEndMenuManager.m_PrefsLastUserTrackID = 0;
     pUserTracks->m_nScanState = USER_TRACKS_SCAN_DONE;
     CoUninitialize();
-    return 0;
 }
 
 // true when the scan has finished, either way; the first call starts it
@@ -423,7 +424,7 @@ bool CUserTracksStuff::startUtraxThread()
     {
         case USER_TRACKS_SCAN_IDLE:
             m_nScanState = USER_TRACKS_SCAN_RUNNING;
-            m_hThread = CreateThread(NULL, 0, writeUtraxThread, this, 0, &m_ThreadID);
+            std::thread(writeUtraxThread, this).detach();
             return false;
         case USER_TRACKS_SCAN_RUNNING:
             return false;

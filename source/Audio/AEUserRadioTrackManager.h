@@ -3,8 +3,6 @@
 // AEUserRadioTrackManager.cpp has no code). The class keeps the asm's name: PC's isn't known.
 #pragma once
 
-#include <windows.h>
-
 #include "../Core/dma.h"
 
 #include <vector>
@@ -48,8 +46,9 @@ public:
     bool m_bInitialised;                            // 0x05
     uint16 m_nNumTracks;                            // 0x06
     bool m_bDecoderAvailable[NUM_USER_TRACK_TYPES]; // 0x08
-    DWORD m_ThreadID;                               // 0x10
-    HANDLE m_hThread;                               // 0x14
+    // deviation: the scan runs on a detached std::thread, the original kept CreateThread's id and handle here
+    uint32 m_ThreadID;                              // 0x10
+    void* m_hThread;                                // 0x14
     int32 m_nScanState;                             // 0x18: 1 while the scan runs, 2 when it worked and 3 when it failed
 
     // the copy at 4d83b0 (AEAudioHardwarePC.cpp's), the scan's result, cleared once it's read as finished; PC only, and
