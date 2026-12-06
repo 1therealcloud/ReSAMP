@@ -323,12 +323,12 @@ rw::Atomic* CCustomRoadsignMgr::CreateRoadsignAtomicA(float fRsWidth, float fRsH
         tlist[i * 2].v[0] = i * 4;
         tlist[i * 2].v[1] = i * 4 + 1;
         tlist[i * 2].v[2] = i * 4 + 2;
-        tlist[i * 2].matId = (rw::uint16)pGeometry->matList.findIndex(pMaterials[i]);
+        tlist[i * 2].matId = GeometryMaterialIndex(pGeometry, pMaterials[i]);
 
         tlist[i * 2 + 1].v[0] = i * 4;
         tlist[i * 2 + 1].v[1] = i * 4 + 2;
         tlist[i * 2 + 1].v[2] = i * 4 + 3;
-        tlist[i * 2 + 1].matId = (rw::uint16)pGeometry->matList.findIndex(pMaterials[i]);
+        tlist[i * 2 + 1].matId = GeometryMaterialIndex(pGeometry, pMaterials[i]);
 
         pMaterials[i]->destroy();
         pMaterials[i] = NULL;

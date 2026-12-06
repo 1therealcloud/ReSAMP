@@ -100,3 +100,12 @@ inline void TextureMake8888(rw::Texture* pTexture)
     pTexture->raster = RasterCopyAs8888(pRaster);
     pRaster->destroy();
 }
+
+// RpGeometryTriangleSetMaterial's index: the material joins the geometry's list the first time it's used
+inline rw::uint16 GeometryMaterialIndex(rw::Geometry* pGeometry, rw::Material* pMaterial)
+{
+    int32 index = pGeometry->matList.findIndex(pMaterial);
+    if (index < 0)
+        index = pGeometry->matList.appendMaterial(pMaterial);
+    return (rw::uint16)index;
+}

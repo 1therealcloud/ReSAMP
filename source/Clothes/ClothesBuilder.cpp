@@ -510,13 +510,15 @@ void CClothesBuilder::ConstructGeometryAndSkinArrays(rw::HAnimHierarchy* pBoneHi
             pTexCoords++;
         }
 
+        rw::uint16 matId = GeometryMaterialIndex(pGeometry, pMaterials[i]);
+
         rw::Triangle* pSrcTri = pSrcGeometry->triangles;
         for (j = 0; j < numSrcTris; j++)
         {
             pTri->v[0] = pSrcTri->v[0] + vertOffset;
             pTri->v[1] = pSrcTri->v[1] + vertOffset;
             pTri->v[2] = pSrcTri->v[2] + vertOffset;
-            pTri->matId = (rw::uint16)pGeometry->matList.findIndex(pMaterials[i]);
+            pTri->matId = matId;
             pTri++;
             pSrcTri++;
         }
