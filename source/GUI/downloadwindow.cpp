@@ -1,5 +1,6 @@
 #include "downloadwindow.h"
 
+#include "../platform/platform.h"
 #include "DXUT/dxutgui.h"
 #include "DXUT/fontrender.h"
 #include "gui.h"
@@ -30,7 +31,7 @@ CDownloadWindow::CDownloadWindow()
     m_nColumnWidths[2] = 0;
     m_dwCompleted = 0;
     m_dwMode = 0xffffffff;
-    m_dwRateTick = GetTickCount();
+    m_dwRateTick = PlatGetTickCount();
     m_dwRateBytes = 0;
     m_fRate = 0.0f;
 }

@@ -18,6 +18,7 @@
 #include "../Vehicles/Planes.h"
 #include "../Vehicles/Vehicle.h"
 #include "../Vehicles/train.h"
+#include "../platform/platform.h"
 #include "localplayer.h"
 #include "nethooks.h"
 #include "playerpool.h"
@@ -344,7 +345,7 @@ void CNetVehiclePool::Process()
     CPlayerPed* pLocalPed = GetLocalPed();
     CLocalPlayer* pLocal = pNetGame ? pNetGame->GetPlayerPool()->GetLocalPlayer() : nullptr;
     bool bManual = pNetGame && pNetGame->GetSettings()->bManualVehicleEngineAndLight;
-    DWORD dwNow = GetTickCount();
+    DWORD dwNow = PlatGetTickCount();
     int iUnoccupiedSent = 0;
 
     for (int i = 0; i <= m_iLastVehicleId; i++)
@@ -397,7 +398,7 @@ void CNetVehiclePool::Process()
         if (pLocal && !pVehicle->pDriver && !bTowedTrailer && iUnoccupiedSent < 3 && dwNow - nv->dwLastUnoccupiedSync > UNOCCUPIED_SYNC_RATE &&
             pLocal->ProcessUnoccupiedSync((WORD)i, pVehicle))
         {
-            nv->dwLastUnoccupiedSync = GetTickCount();
+            nv->dwLastUnoccupiedSync = PlatGetTickCount();
             iUnoccupiedSent++;
         }
 

@@ -3,6 +3,7 @@
 #include "../FrontEnd/Radar.h"
 #include "../Maths/Rect.h"
 #include "../Renderer/color.h"
+#include "../platform/platform.h"
 #include "nethooks.h"
 
 #define GANG_ZONE_FLASH_TIME 500
@@ -68,7 +69,7 @@ void CGangZonePool::Delete(WORD wZone)
 
 void CGangZonePool::Draw(bool bFullMap)
 {
-    bool bAlt = (GetTickCount() / GANG_ZONE_FLASH_TIME) & 1;
+    bool bAlt = (PlatGetTickCount() / GANG_ZONE_FLASH_TIME) & 1;
     for (int i = 0; i < MAX_GANG_ZONES; i++)
     {
         if (!m_bSlotState[i])

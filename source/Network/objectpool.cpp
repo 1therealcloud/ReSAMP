@@ -8,6 +8,7 @@
 #include "../ModelInfo/ModelUtil.h"
 #include "../Objects/Object.h"
 #include "../Objects/ObjectMaterial.h"
+#include "../platform/platform.h"
 #include "localplayer.h"
 #include "nethooks.h"
 #include "playerpool.h"
@@ -26,7 +27,7 @@ CNetObjectPool::CNetObjectPool()
         m_Objects[i].wAttachedObjectID = INVALID_OBJECT_ID;
     }
     m_iLastObjectId = 0;
-    m_dwLastProcessTick = GetTickCount();
+    m_dwLastProcessTick = PlatGetTickCount();
 }
 
 CNetObjectPool::~CNetObjectPool()
@@ -166,7 +167,7 @@ void CNetObjectPool::MoveObject(WORD wObjectID, CVector vecTarget, float fSpeed,
         pObject->ApplyScriptMatrix(mat);
     }
 
-    pNet->dwMoveStartTick = GetTickCount();
+    pNet->dwMoveStartTick = PlatGetTickCount();
     pNet->vecTarget = vecTarget;
     pNet->fMoveSpeed = fSpeed;
     pNet->bIsMoving = true;
@@ -327,7 +328,7 @@ void CNetObjectPool::ProcessMovement(NetObject* pNetObject, float fElapsed)
     CMatrix mat(pObject->GetMatrix());
     float fStep = fElapsed * pNetObject->fMoveSpeed;
     float fRemaining = (mat.GetTranslate() - pNetObject->vecTarget).Magnitude();
-    float fClockDistance = (GetTickCount() - pNetObject->dwMoveStartTick) * 0.001f * pNetObject->fMoveSpeed;
+    float fClockDistance = (PlatGetTickCount() - pNetObject->dwMoveStartTick) * 0.001f * pNetObject->fMoveSpeed;
     CVector vecOld = mat.GetTranslate();
     float fTravelled = pNetObject->fMoveDistance - fRemaining;
     if (fStep >= fRemaining)
@@ -379,7 +380,7 @@ void CNetObjectPool::ProcessMovement(NetObject* pNetObject, float fElapsed)
 // as sa-mp's CObjectPool::Process and CObject::Process
 void CNetObjectPool::Process()
 {
-    DWORD dwNow = GetTickCount();
+    DWORD dwNow = PlatGetTickCount();
     float fElapsed = (float)(LONG)(dwNow - m_dwLastProcessTick) * 0.001f;
     for (int i = 0; i <= m_iLastObjectId; i++)
     {

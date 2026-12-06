@@ -115,6 +115,9 @@
     <Filter Include="Weapons">
       <UniqueIdentifier>{be39ad00-3ba7-4876-ba79-e6e10b363710}</UniqueIdentifier>
     </Filter>
+    <Filter Include="platform">
+      <UniqueIdentifier>{3c1f6a52-8e0b-4d7a-9b21-5f4e2d7c9a13}</UniqueIdentifier>
+    </Filter>
     <Filter Include="win">
       <UniqueIdentifier>{9395b378-f21b-4356-9a3f-b2a812877d28}</UniqueIdentifier>
     </Filter>
@@ -1085,6 +1088,9 @@
     </ClCompile>
     <ClCompile Include="win\event.cpp">
       <Filter>win</Filter>
+    </ClCompile>
+    <ClCompile Include="platform\platform.cpp">
+      <Filter>platform</Filter>
     </ClCompile>
     <ClCompile Include="win\osw.cpp">
       <Filter>win</Filter>
@@ -2288,6 +2294,12 @@
     </ClInclude>
     <ClInclude Include="win\GameState.h">
       <Filter>win</Filter>
+    </ClInclude>
+    <ClInclude Include="platform\platform.h">
+      <Filter>platform</Filter>
+    </ClInclude>
+    <ClInclude Include="platform\vkcodes.h">
+      <Filter>platform</Filter>
     </ClInclude>
     <ClInclude Include="win\osw.h">
       <Filter>win</Filter>

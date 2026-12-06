@@ -460,6 +460,7 @@
     <ClCompile Include="Weapons\WeaponInfo.cpp" />
     <ClCompile Include="win\event.cpp" />
     <ClCompile Include="win\osw.cpp" />
+    <ClCompile Include="platform\platform.cpp" />
     <ClCompile Include="win\protCheck.cpp" />
     <ClCompile Include="GUI\chatbubble.cpp" />
     <ClCompile Include="GUI\chatwindow.cpp" />
@@ -864,6 +865,8 @@
     <ClInclude Include="win\event.h" />
     <ClInclude Include="win\GameState.h" />
     <ClInclude Include="win\osw.h" />
+    <ClInclude Include="platform\platform.h" />
+    <ClInclude Include="platform\vkcodes.h" />
     <ClInclude Include="win\protCheck.h" />
     <ClInclude Include="win\win.h" />
     <ClInclude Include="GUI\chatbubble.h" />

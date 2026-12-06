@@ -32,6 +32,7 @@
 #include "../Task/TaskTypes.h"
 #include "../Vehicles/Vehicle.h"
 #include "../Weapons/WeaponInfo.h"
+#include "../platform/platform.h"
 #include "Ped.h"
 #include "PedIntelligence.h"
 #include "PedType.h"
@@ -680,7 +681,7 @@ void CPed::ProcessHead(const CVector& vecAimFront, int iTime)
     PedSpecialState* s = GetState(this);
     if (!s || s->iStuffType || !g_bHeadMove)
         return;
-    DWORD dwNow = GetTickCount();
+    DWORD dwNow = PlatGetTickCount();
     if (dwNow - s->dwHeadDirTick > 1000)
     {
         s->dwHeadDirTick = dwNow;
@@ -745,7 +746,7 @@ void ProcessDrunk(CPed* pPed)
     if (pPed && pPed->m_nPedFlags.bInVehicle && pPed->m_pMyVehicle && pPed->m_pMyVehicle->pDriver == pPed)
     {
         CVehicle* pVehicle = pPed->m_pMyVehicle;
-        DWORD dwNow = GetTickCount();
+        DWORD dwNow = PlatGetTickCount();
         if (!s_dwDrunkVehicleTick || dwNow - s_dwDrunkVehicleTick > 200)
         {
             float fDelta = 0.0f;
@@ -763,7 +764,7 @@ void ProcessDrunk(CPed* pPed)
                 vecTurn.z += fDelta;
                 pVehicle->SetTurnSpeed(vecTurn);
             }
-            s_dwDrunkVehicleTick = GetTickCount();
+            s_dwDrunkVehicleTick = PlatGetTickCount();
         }
     }
     s_dwDrunkLevel--;

@@ -4,6 +4,7 @@
 #include "../Core/Camera.h"
 #include "../Core/player.h"
 #include "../Peds/PlayerPed.h"
+#include "../platform/platform.h"
 #include "label.h"
 #include "netapi.h"
 
@@ -62,7 +63,7 @@ void CChatBubble::Add(WORD player, const char* text, DWORD color, float drawDist
     entry->color = (color >> 8) | 0xff000000;
     entry->drawDistance = drawDistance;
     entry->lifespan = (DWORD)lifespan;
-    entry->created = GetTickCount();
+    entry->created = PlatGetTickCount();
     entry->active = TRUE;
 }
 
@@ -72,7 +73,7 @@ void CChatBubble::Draw()
     CPlayerPool* players = pNetGame ? pNetGame->GetPlayerPool() : nullptr;
     if (!local || !players || !pLabel)
         return;
-    DWORD now = GetTickCount();
+    DWORD now = PlatGetTickCount();
     for (int player = 0; player < MAX_CHAT_BUBBLES; player++)
     {
         ChatBubbleEntry* entry = &m_entries[player];

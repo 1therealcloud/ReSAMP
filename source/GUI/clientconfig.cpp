@@ -4,6 +4,7 @@
 #include "../Core/player.h"
 #include "../Peds/PlayerPed.h"
 #include "../Ragdoll/IKChain.h"
+#include "../platform/platform.h"
 #include "../skeleton/skeleton.h"
 #include "../win/osw.h"
 #include "DXUT/guibase.h"
@@ -278,16 +279,16 @@ static void InitialisePaths()
     const char* userFiles = InitUserDirectories();
     if (!userFiles || !*userFiles)
     {
-        GetCurrentDirectoryA(sizeof(s_dataDirectory), s_dataDirectory);
+        PlatGetCurrentDirectory(s_dataDirectory, sizeof(s_dataDirectory));
         return;
     }
     snprintf(s_dataDirectory, sizeof(s_dataDirectory), "%s\\SAMP", userFiles);
     if (!PathExists(s_dataDirectory))
-        CreateDirectoryA(s_dataDirectory, nullptr);
+        PlatCreateDirectory(s_dataDirectory);
     char screens[MAX_PATH];
     snprintf(screens, sizeof(screens), "%s\\screens", s_dataDirectory);
     if (!PathExists(screens))
-        CreateDirectoryA(screens, nullptr);
+        PlatCreateDirectory(screens);
 }
 
 // samp only moves the engine's fps cap, the menu frame limiter still gates it

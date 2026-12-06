@@ -11,6 +11,7 @@
 #include "../Task/TaskAnims.h"
 #include "../Task/TaskManager.h"
 #include "../Task/TaskTypes.h"
+#include "../platform/platform.h"
 #include "AnimBlendAssociation.h"
 #include "AnimBlendHierarchy.h"
 #include "AnimManager.h"
@@ -1974,7 +1975,7 @@ void CPed::ApplyAnimation(const char* szLibrary, const char* szName, float fDelt
         {
             if (i == 14)
                 return;
-            Sleep(1);
+            PlatSleep(1);
         }
     }
 
