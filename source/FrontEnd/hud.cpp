@@ -948,10 +948,7 @@ void CHud::Draw()
 
     if (!TheCamera.m_WideScreenOn)
     {
-        bool bScaleFix = NetHook_HudScaleFixBegin(true); // sa-mp /hudscalefix
         DrawCrossHairs();
-        if (bScaleFix)
-            NetHook_HudScaleFixEnd();
 
         if (FrontEndMenuManager.m_PrefsDisplayHud && CScriptState::bDisplayHud && !NetHook_HudHidden())
         {
@@ -966,10 +963,7 @@ void CHud::Draw()
     if (!bScriptDontDisplayRadar && !TheCamera.m_WideScreenOn && !NetHook_HudHidden())
     {
         // The multiplayer HUD does not expose the single-player vital-stats overlay on the stats key.
-        bool bScaleFix = NetHook_HudScaleFixBegin(false);
         DrawRadar();
-        if (bScaleFix)
-            NetHook_HudScaleFixEnd();
     }
 
     if (m_Wants_To_Draw_3dMarkers == true && !TheCamera.m_WideScreenOn)

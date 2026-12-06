@@ -30,7 +30,6 @@
 
 bool g_bShowVehicleInfo;
 bool g_bCameraTargetLabels;
-bool g_bHudScaleFix = true;
 bool g_bObjectLighting = true;
 
 void cmdQuit(char*)
@@ -208,37 +207,6 @@ void cmdAudioMsg(char*)
     ToggleConfigFlag("audiomsgoff", "Audio messages", true);
 }
 
-void cmdHudScaleFix(char*)
-{
-    g_bHudScaleFix = !g_bHudScaleFix;
-}
-
-// sa-mp's hud aspect fix: on screens 1.6:1 and wider the radar (and the on-foot aiming crosshair) keep their
-// 4:3 shape instead of stretching
-static float s_fSavedHudScaleX, s_fSavedHudScaleY;
-
-bool NetHook_HudScaleFixBegin(bool bCrossHair)
-{
-    if (!pNetGame || !g_bHudScaleFix || !RsGlobal.screenHeight)
-        return false;
-    float fAspect = (float)RsGlobal.screenWidth / (float)RsGlobal.screenHeight;
-    if (fAspect < 1.6f)
-        return false;
-    if (bCrossHair && TheCamera.Cams[TheCamera.ActiveCam].Mode != CCam::MODE_AIMWEAPON)
-        return false;
-    s_fSavedHudScaleX = gfHudScaleX;
-    s_fSavedHudScaleY = gfHudScaleY;
-    gfHudScaleX = 0.00222f / fAspect;
-    gfHudScaleY = 0.00242f; // sa-mp's 0x3b1e98dd
-    return true;
-}
-
-void NetHook_HudScaleFixEnd()
-{
-    gfHudScaleX = s_fSavedHudScaleX;
-    gfHudScaleY = s_fSavedHudScaleY;
-}
-
 void cmdDebugLabels(char*)
 {
     g_bShowVehicleInfo = !g_bShowVehicleInfo;
@@ -366,7 +334,6 @@ void SetupCommands()
     pCmdWindow->AddCommand("nametagstatus", cmdNameTagStatus);
     pCmdWindow->AddCommand("timestamp", cmdTimestamp);
     pCmdWindow->AddCommand("headmove", cmdHeadMove);
-    pCmdWindow->AddCommand("hudscalefix", cmdHudScaleFix);
     pCmdWindow->AddCommand("testdw", cmdTestDeathWindow);
     pCmdWindow->AddCommand("interior", cmdInterior);
     pCmdWindow->AddCommand("togobjlight", cmdToggleObjectLight);

@@ -93,8 +93,56 @@ extern RsGlobalType RsGlobal;
 #define SCREEN_SCALE_X(a) ((a) * ((float)RsGlobal.screenWidth / DEFAULT_SCREEN_WIDTH))
 #define SCREEN_SCALE_Y(a) ((a) * ((float)RsGlobal.screenHeight / DEFAULT_SCREEN_HEIGHT))
 
-// the hud's and radar's 1 / 640 and 1 / 448 as variables (the exe's 859520 and 859524), sa-mp's /hudscalefix
-// changes them around the radar and crosshair draws
+// deviation: the fixed 2d ui (hud, radar, menu, loading screen, big messages) keeps the 640 x 448 screen's aspect
+// instead of stretching it: one scale for both axes (the smaller of the two), with places anchored to the screen's
+// left, right, top, bottom or centre; full-screen things and sa-mp's textdraws keep SCREEN_SCALE_X / SCREEN_SCALE_Y
+inline float ScreenScale()
+{
+    float x = (float)RsGlobal.screenWidth / DEFAULT_SCREEN_WIDTH;
+    float y = (float)RsGlobal.screenHeight / DEFAULT_SCREEN_HEIGHT;
+    return x < y ? x : y;
+}
+
+// a size on the 640 x 448 screen
+inline float ScreenSize(float a)
+{
+    return a * ScreenScale();
+}
+
+// an x on the 640 x 448 screen kept at the same distance from the left, the right or the centre
+inline float ScreenLeft(float x)
+{
+    return x * ScreenScale();
+}
+
+inline float ScreenRight(float x)
+{
+    return (float)RsGlobal.screenWidth - (DEFAULT_SCREEN_WIDTH - x) * ScreenScale();
+}
+
+inline float ScreenCentreX(float x)
+{
+    return (float)RsGlobal.screenWidth * 0.5f + (x - DEFAULT_SCREEN_WIDTH * 0.5f) * ScreenScale();
+}
+
+// a y on the 640 x 448 screen kept at the same distance from the top, the bottom or the centre
+inline float ScreenTop(float y)
+{
+    return y * ScreenScale();
+}
+
+inline float ScreenBottom(float y)
+{
+    return (float)RsGlobal.screenHeight - (DEFAULT_SCREEN_HEIGHT - y) * ScreenScale();
+}
+
+inline float ScreenCentreY(float y)
+{
+    return (float)RsGlobal.screenHeight * 0.5f + (y - DEFAULT_SCREEN_HEIGHT * 0.5f) * ScreenScale();
+}
+
+// the hud's and radar's 1 / 640 and 1 / 448 as variables (the exe's 859520 and 859524); sa-mp's textdraws scale by
+// them
 extern float gfHudScaleX;
 extern float gfHudScaleY;
 #define HUD_SCALE_X(a) ((a) * ((float)RsGlobal.screenWidth * gfHudScaleX))

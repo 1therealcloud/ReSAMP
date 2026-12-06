@@ -71,10 +71,6 @@ void NetHook_ObjectRenderEnd(CObject* pObject);
 // packed by sa-mp when no named anim task runs (Animation/PedAnims.cpp); fDelta < 0 keeps the last blend
 void NetHook_PedAnimationQueued(RpClump* pClump, int iGroup, int iAnim, float fDelta);
 
-// FrontEnd/hud.cpp CHud::Draw: /hudscalefix around the radar and the crosshair; true when the scale changed and
-// NetHook_HudScaleFixEnd must be called (cmdprocs.cpp)
-bool NetHook_HudScaleFixBegin(bool bCrossHair);
-void NetHook_HudScaleFixEnd();
 // Peds/PlayerPed.cpp ProcessAnimGroups: the cj motion groups only when the server set UsePlayerPedAnims, true
 // outside a net game (netgame.cpp)
 bool NetHook_UsePlayerPedAnims();

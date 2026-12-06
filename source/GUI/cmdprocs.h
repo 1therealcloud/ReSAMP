@@ -18,7 +18,6 @@ void cmdMem(char* params);
 void cmdInterior(char* params);
 void cmdRcon(char* params);
 void cmdAudioMsg(char* params);
-void cmdHudScaleFix(char* params);
 void cmdDebugLabels(char* params);
 void cmdCameraTargetLabels(char* params);
 void cmdToggleObjectLight(char* params);
@@ -27,7 +26,6 @@ void cmdCmpStat(char* params);
 // toggles samp keeps for its renderers
 extern bool g_bShowVehicleInfo;
 extern bool g_bCameraTargetLabels;
-extern bool g_bHudScaleFix;
 extern bool g_bObjectLighting;
 
 // /dl vehicle info and /ctd camera target labels, drawn with the world space gui
