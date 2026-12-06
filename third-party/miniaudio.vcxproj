@@ -53,7 +53,7 @@
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
     <ClCompile>
       <Optimization>Disabled</Optimization>
-      <AdditionalIncludeDirectories>$(ProjectDir)external\miniaudio;$(ProjectDir)external\dr_libs;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(ProjectDir)miniaudio;$(ProjectDir)dr_libs;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <PreprocessorDefinitions>WIN32;_DEBUG;_LIB;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <MinimalRebuild>false</MinimalRebuild>
       <BasicRuntimeChecks>EnableFastChecks</BasicRuntimeChecks>
@@ -72,7 +72,7 @@
       <Optimization>MaxSpeed</Optimization>
       <InlineFunctionExpansion>OnlyExplicitInline</InlineFunctionExpansion>
       <IntrinsicFunctions>true</IntrinsicFunctions>
-      <AdditionalIncludeDirectories>$(ProjectDir)external\miniaudio;$(ProjectDir)external\dr_libs;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(ProjectDir)miniaudio;$(ProjectDir)dr_libs;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <PreprocessorDefinitions>WIN32;NDEBUG;_LIB;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <StringPooling>true</StringPooling>
       <RuntimeLibrary>MultiThreaded</RuntimeLibrary>
@@ -87,14 +87,14 @@
     </Lib>
   </ItemDefinitionGroup>
   <ItemGroup>
-    <ClCompile Include="external\miniaudio\miniaudio.c" />
+    <ClCompile Include="miniaudio\miniaudio.c" />
     <ClCompile Include="audio_impl.c" />
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="external\miniaudio\miniaudio.h" />
-    <ClInclude Include="external\dr_libs\dr_mp3.h" />
-    <ClInclude Include="external\dr_libs\dr_flac.h" />
-    <ClInclude Include="external\dr_libs\dr_wav.h" />
+    <ClInclude Include="miniaudio\miniaudio.h" />
+    <ClInclude Include="dr_libs\dr_mp3.h" />
+    <ClInclude Include="dr_libs\dr_flac.h" />
+    <ClInclude Include="dr_libs\dr_wav.h" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

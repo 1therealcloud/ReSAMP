@@ -53,7 +53,7 @@
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
     <ClCompile>
       <Optimization>Disabled</Optimization>
-      <AdditionalIncludeDirectories>$(ProjectDir)external\libvorbis-1.3.7\include;$(ProjectDir)external\libvorbis-1.3.7\lib;$(ProjectDir)external\libogg-1.3.5\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(ProjectDir)vorbis\include;$(ProjectDir)vorbis\lib;$(ProjectDir)ogg\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <PreprocessorDefinitions>WIN32;_DEBUG;_LIB;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <MinimalRebuild>false</MinimalRebuild>
       <BasicRuntimeChecks>EnableFastChecks</BasicRuntimeChecks>
@@ -72,7 +72,7 @@
       <Optimization>MaxSpeed</Optimization>
       <InlineFunctionExpansion>OnlyExplicitInline</InlineFunctionExpansion>
       <IntrinsicFunctions>true</IntrinsicFunctions>
-      <AdditionalIncludeDirectories>$(ProjectDir)external\libvorbis-1.3.7\include;$(ProjectDir)external\libvorbis-1.3.7\lib;$(ProjectDir)external\libogg-1.3.5\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(ProjectDir)vorbis\include;$(ProjectDir)vorbis\lib;$(ProjectDir)ogg\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <PreprocessorDefinitions>WIN32;NDEBUG;_LIB;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <StringPooling>true</StringPooling>
       <RuntimeLibrary>MultiThreaded</RuntimeLibrary>
@@ -87,31 +87,31 @@
     </Lib>
   </ItemDefinitionGroup>
   <ItemGroup>
-    <ClCompile Include="external\libvorbis-1.3.7\lib\analysis.c" />
-    <ClCompile Include="external\libvorbis-1.3.7\lib\bitrate.c" />
-    <ClCompile Include="external\libvorbis-1.3.7\lib\block.c" />
-    <ClCompile Include="external\libvorbis-1.3.7\lib\codebook.c" />
-    <ClCompile Include="external\libvorbis-1.3.7\lib\envelope.c" />
-    <ClCompile Include="external\libvorbis-1.3.7\lib\floor0.c" />
-    <ClCompile Include="external\libvorbis-1.3.7\lib\floor1.c" />
-    <ClCompile Include="external\libvorbis-1.3.7\lib\info.c" />
-    <ClCompile Include="external\libvorbis-1.3.7\lib\lookup.c" />
-    <ClCompile Include="external\libvorbis-1.3.7\lib\lpc.c" />
-    <ClCompile Include="external\libvorbis-1.3.7\lib\lsp.c" />
-    <ClCompile Include="external\libvorbis-1.3.7\lib\mapping0.c" />
-    <ClCompile Include="external\libvorbis-1.3.7\lib\mdct.c" />
-    <ClCompile Include="external\libvorbis-1.3.7\lib\psy.c" />
-    <ClCompile Include="external\libvorbis-1.3.7\lib\registry.c" />
-    <ClCompile Include="external\libvorbis-1.3.7\lib\res0.c" />
-    <ClCompile Include="external\libvorbis-1.3.7\lib\sharedbook.c" />
-    <ClCompile Include="external\libvorbis-1.3.7\lib\smallft.c" />
-    <ClCompile Include="external\libvorbis-1.3.7\lib\synthesis.c" />
-    <ClCompile Include="external\libvorbis-1.3.7\lib\window.c" />
-    <ClCompile Include="external\libvorbis-1.3.7\lib\vorbisfile.c" />
+    <ClCompile Include="vorbis\lib\analysis.c" />
+    <ClCompile Include="vorbis\lib\bitrate.c" />
+    <ClCompile Include="vorbis\lib\block.c" />
+    <ClCompile Include="vorbis\lib\codebook.c" />
+    <ClCompile Include="vorbis\lib\envelope.c" />
+    <ClCompile Include="vorbis\lib\floor0.c" />
+    <ClCompile Include="vorbis\lib\floor1.c" />
+    <ClCompile Include="vorbis\lib\info.c" />
+    <ClCompile Include="vorbis\lib\lookup.c" />
+    <ClCompile Include="vorbis\lib\lpc.c" />
+    <ClCompile Include="vorbis\lib\lsp.c" />
+    <ClCompile Include="vorbis\lib\mapping0.c" />
+    <ClCompile Include="vorbis\lib\mdct.c" />
+    <ClCompile Include="vorbis\lib\psy.c" />
+    <ClCompile Include="vorbis\lib\registry.c" />
+    <ClCompile Include="vorbis\lib\res0.c" />
+    <ClCompile Include="vorbis\lib\sharedbook.c" />
+    <ClCompile Include="vorbis\lib\smallft.c" />
+    <ClCompile Include="vorbis\lib\synthesis.c" />
+    <ClCompile Include="vorbis\lib\window.c" />
+    <ClCompile Include="vorbis\lib\vorbisfile.c" />
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="external\libvorbis-1.3.7\include\vorbis\codec.h" />
-    <ClInclude Include="external\libvorbis-1.3.7\include\vorbis\vorbisfile.h" />
+    <ClInclude Include="vorbis\include\vorbis\codec.h" />
+    <ClInclude Include="vorbis\include\vorbis\vorbisfile.h" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

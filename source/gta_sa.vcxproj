@@ -53,7 +53,7 @@
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
     <ClCompile>
       <Optimization>Disabled</Optimization>
-      <AdditionalIncludeDirectories>$(SolutionDir)third-party\external\miniaudio;$(SolutionDir)third-party\external\dr_libs;$(SolutionDir)third-party\external\libogg-1.3.5\include;$(SolutionDir)third-party\external\libvorbis-1.3.7\include;$(SolutionDir)third-party\include;$(SolutionDir)third-party\include\rw;$(SolutionDir)third-party\RakNet\Include;$(SolutionDir)third-party\external\SDL3\include;$(SolutionDir)third-party\iconv_msvc;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(SolutionDir)third-party;$(SolutionDir)third-party\miniaudio;$(SolutionDir)third-party\dr_libs;$(SolutionDir)third-party\ogg\include;$(SolutionDir)third-party\vorbis\include;$(SolutionDir)third-party\rw\include;$(SolutionDir)third-party\RakNet\Include;$(SolutionDir)third-party\SDL\include;$(SolutionDir)third-party\iconv;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <PreprocessorDefinitions>WIN32;_DEBUG;_WINDOWS;_WINSOCKAPI_;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <MinimalRebuild>false</MinimalRebuild>
       <BasicRuntimeChecks>EnableFastChecks</BasicRuntimeChecks>
@@ -66,7 +66,7 @@
     </ClCompile>
     <Link>
       <OutputFile>$(OutDir)gta_sa.exe</OutputFile>
-      <AdditionalLibraryDirectories>$(SolutionDir)third-party\libraries;$(SolutionDir)third-party\libraries\rw;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+      <AdditionalLibraryDirectories>$(SolutionDir)third-party\bass;$(SolutionDir)third-party\rw\lib;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
       <GenerateDebugInformation>true</GenerateDebugInformation>
       <ProgramDatabaseFile>$(OutDir)gta_sa.pdb</ProgramDatabaseFile>
       <SubSystem>Windows</SubSystem>
@@ -75,13 +75,13 @@
       <AdditionalDependencies>kernel32.lib;user32.lib;gdi32.lib;winspool.lib;comdlg32.lib;advapi32.lib;shell32.lib;ole32.lib;oleaut32.lib;uuid.lib;odbc32.lib;odbccp32.lib;legacy_stdio_definitions.lib;winmm.lib;d3d9.lib;ddraw.lib;ws2_32.lib;bass.lib;imm32.lib;usp10.lib;setupapi.lib;version.lib;cfgmgr32.lib;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
     <PostBuildEvent>
-      <Command>xcopy /y /d "$(SolutionDir)third-party\binaries\bass.dll" "$(OutDir)"</Command>
+      <Command>xcopy /y /d "$(SolutionDir)third-party\bass\bass.dll" "$(OutDir)"</Command>
       <Message>copying bass.dll</Message>
     </PostBuildEvent>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
     <ClCompile>
-      <AdditionalIncludeDirectories>$(SolutionDir)third-party\external\miniaudio;$(SolutionDir)third-party\external\dr_libs;$(SolutionDir)third-party\external\libogg-1.3.5\include;$(SolutionDir)third-party\external\libvorbis-1.3.7\include;$(SolutionDir)third-party\include;$(SolutionDir)third-party\include\rw;$(SolutionDir)third-party\RakNet\Include;$(SolutionDir)third-party\external\SDL3\include;$(SolutionDir)third-party\iconv_msvc;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(SolutionDir)third-party;$(SolutionDir)third-party\miniaudio;$(SolutionDir)third-party\dr_libs;$(SolutionDir)third-party\ogg\include;$(SolutionDir)third-party\vorbis\include;$(SolutionDir)third-party\rw\include;$(SolutionDir)third-party\RakNet\Include;$(SolutionDir)third-party\SDL\include;$(SolutionDir)third-party\iconv;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <PreprocessorDefinitions>WIN32;NDEBUG;_WINDOWS;_WINSOCKAPI_;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <MinimalRebuild>false</MinimalRebuild>
       <RuntimeLibrary>MultiThreaded</RuntimeLibrary>
@@ -93,7 +93,7 @@
     </ClCompile>
     <Link>
       <OutputFile>$(OutDir)gta_sa.exe</OutputFile>
-      <AdditionalLibraryDirectories>$(SolutionDir)third-party\libraries;$(SolutionDir)third-party\libraries\rw;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+      <AdditionalLibraryDirectories>$(SolutionDir)third-party\bass;$(SolutionDir)third-party\rw\lib;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
       <GenerateDebugInformation>true</GenerateDebugInformation>
       <SubSystem>Windows</SubSystem>
       <OptimizeReferences>true</OptimizeReferences>
@@ -103,7 +103,7 @@
       <AdditionalDependencies>kernel32.lib;user32.lib;gdi32.lib;winspool.lib;comdlg32.lib;advapi32.lib;shell32.lib;ole32.lib;oleaut32.lib;uuid.lib;odbc32.lib;odbccp32.lib;legacy_stdio_definitions.lib;winmm.lib;d3d9.lib;ddraw.lib;ws2_32.lib;bass.lib;imm32.lib;usp10.lib;setupapi.lib;version.lib;cfgmgr32.lib;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
     <PostBuildEvent>
-      <Command>xcopy /y /d "$(SolutionDir)third-party\binaries\bass.dll" "$(OutDir)"</Command>
+      <Command>xcopy /y /d "$(SolutionDir)third-party\bass\bass.dll" "$(OutDir)"</Command>
       <Message>copying bass.dll</Message>
     </PostBuildEvent>
   </ItemDefinitionGroup>

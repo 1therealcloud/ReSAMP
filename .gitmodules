@@ -1,0 +1,18 @@
+[submodule "third-party/SDL"]
+	path = third-party/SDL
+	url = https://github.com/libsdl-org/SDL
+[submodule "third-party/ogg"]
+	path = third-party/ogg
+	url = https://github.com/xiph/ogg
+[submodule "third-party/vorbis"]
+	path = third-party/vorbis
+	url = https://github.com/xiph/vorbis
+[submodule "third-party/miniaudio"]
+	path = third-party/miniaudio
+	url = https://github.com/mackron/miniaudio
+[submodule "third-party/dr_libs"]
+	path = third-party/dr_libs
+	url = https://github.com/mackron/dr_libs
+[submodule "third-party/stb"]
+	path = third-party/stb
+	url = https://github.com/nothings/stb
