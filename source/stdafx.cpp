@@ -1,7 +1,6 @@
 #include "stdafx.h"
 
 // audio
-#pragma comment(lib, "qtmlClient.lib")
 
 // renderware
 #pragma comment(lib, "rpadc.lib")

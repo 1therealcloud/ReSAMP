@@ -3,13 +3,11 @@
 #include <windows.h>
 
 #include "../FrontEnd/Frontend.h"
-// the Linux port has no shell links or Windows Media: its decoders are port/linux/audio/usertracks_ffmpeg.cpp's
+// the Linux port has no shell links
 #ifndef PLATFORM_LINUX
 #include <initguid.h>
 #include <shlguid.h>
 #include <shlobj.h>
-// the Windows Media Format SDK
-#include <wmsdk.h>
 #endif
 #include "../Core/Camera.h"
 #include "../RwStuff/MemoryMgr.h"
@@ -17,36 +15,12 @@
 #include "AEDataStream.h"
 #include "AEStreamingDecoder.h"
 #include "AEUserRadioTrackManager.h"
+#include "AEUserTrackDecoder.h"
 #include "AEVorbisDecoder.h"
-#include "AEWMADecoder.h"
-#include "AEWaveDecoder.h"
-#include "AudioFileQT.h"
 
 #include <stdio.h>
 #include <string.h>
 #include <vector>
-
-// the decoder that goes through Windows Media (0x20038 bytes)
-class CAEWMADecoder : public CAEStreamingDecoder
-{
-#if defined(PLATFORM_LINUX)
-    // the Linux port's: FFmpeg reading the track's data stream (port/linux/audio/usertracks_ffmpeg.cpp)
-    bool m_bInitialised;
-    struct tPortAudioFile* m_pFile;
-#else
-    uint8 _pad8[0x20038 - 8];
-#endif
-public:
-    CAEWMADecoder(CAEDataStream* dataStream);
-    virtual bool Initialise();
-    virtual long FillBuffer(void*, unsigned long);
-    virtual long GetStreamLengthMs();
-    virtual long GetStreamPlayTimeMs();
-    virtual void SetCursor(unsigned long);
-    virtual long GetSampleRate();
-    virtual ~CAEWMADecoder();
-    virtual int GetStreamID();
-};
 
 struct tUserTrackFileType
 {
@@ -54,10 +28,13 @@ struct tUserTrackFileType
     Int32 m_nType;
 };
 
-// an mp3 is QuickTime's, or Windows Media's without it (InitializeUtrax)
-tUserTrackFileType audioFileTypes[8] = {
-    {".ogg", USER_TRACK_OGG}, {".mp3", USER_TRACK_QUICKTIME}, {".wav", USER_TRACK_WAV},       {".wma", USER_TRACK_WMA},
-    {".wmv", USER_TRACK_WMA}, {".aac", USER_TRACK_QUICKTIME}, {".m4a", USER_TRACK_QUICKTIME}, {".mov", USER_TRACK_QUICKTIME},
+// deviation: the original's are .ogg, .mp3, .wav, .wma, .wmv, .aac, .m4a and .mov, through QuickTime and Windows Media:
+// only what the portable decoders read is scanned
+tUserTrackFileType audioFileTypes[4] = {
+    {".ogg", USER_TRACK_OGG},
+    {".mp3", USER_TRACK_MP3},
+    {".wav", USER_TRACK_WAV},
+    {".flac", USER_TRACK_FLAC},
 };
 
 // windows.h's GetCurrentDirectory macro would turn CFileMgr::GetCurrentDirectory into GetCurrentDirectoryA
@@ -82,8 +59,6 @@ void CUserTracksStuff::Func4f2fb0()
 {
     if (m_bTracksLoaded && m_pTrackInfo)
         CMemoryMgr::Free(m_pTrackInfo);
-    unloadWmvcore();
-    unloadQuickTime();
 }
 
 bool CUserTracksStuff::InitializeUtrax()
@@ -93,10 +68,8 @@ bool CUserTracksStuff::InitializeUtrax()
         m_bDecoderAvailable[i] = false;
     m_bDecoderAvailable[USER_TRACK_OGG] = true;
     m_bDecoderAvailable[USER_TRACK_WAV] = true;
-    m_bDecoderAvailable[USER_TRACK_WMA] = loadWmvcore();
-    m_bDecoderAvailable[USER_TRACK_QUICKTIME] = loadQuickTime();
-    if (!m_bDecoderAvailable[USER_TRACK_QUICKTIME])
-        audioFileTypes[1].m_nType = USER_TRACK_WMA;
+    m_bDecoderAvailable[USER_TRACK_MP3] = true;
+    m_bDecoderAvailable[USER_TRACK_FLAC] = true;
     return true;
 }
 
@@ -195,7 +168,7 @@ Int32 CUserTracksStuff::getAudioFileTypeByName(const char* pName)
 
     if (!pExtension)
         return USER_TRACK_NONE;
-    for (UInt32 i = 0; i < 8; i++)
+    for (UInt32 i = 0; i < sizeof(audioFileTypes) / sizeof(audioFileTypes[0]); i++)
     {
         if (!_stricmp(audioFileTypes[i].m_Extension, pExtension))
             return audioFileTypes[i].m_nType;
@@ -249,53 +222,60 @@ void CUserTracksStuff::SetLastTrackID(Int32 TrackID)
         FrontEndMenuManager.m_PrefsLastUserTrackID = TrackID;
 }
 
-// a decoder for one of the tracks, or NULL
+// a decoder for one of the tracks, or NULL. The type is the path's: an sa-utrax.dat from before the portable decoders
+// has the old types' numbers
 CAEStreamingDecoder* CUserTracksStuff::CreateDecoder(Int32 TrackID)
 {
     if (!m_bTracksLoaded)
         return NULL;
-    if (TrackID < 0 || TrackID >= m_nNumTracks || !m_bDecoderAvailable[m_pTrackInfo[TrackID].m_nType])
+    if (TrackID < 0 || TrackID >= m_nNumTracks)
         return NULL;
 
     char* pPath = GetTrackPath(TrackID);
 
     if (!pPath)
         return NULL;
-    CAEStreamingDecoder* pDecoder = NULL;
 
-    if (m_pTrackInfo[TrackID].m_nType == USER_TRACK_QUICKTIME)
-        pDecoder = new CAudioFileQT(pPath, TrackID);
-    else
+    Int32 type = getAudioFileTypeByName(pPath);
+
+    if (type == USER_TRACK_NONE || !m_bDecoderAvailable[type])
     {
-        CAEDataStream* pStream = new CAEDataStream(TrackID, pPath, 0, 0, false);
-
-        if (!pStream)
-            return NULL;
-
-        CFileMgr::SetDirMyDocuments();
-        bool bInitialised = pStream->Initialise();
-        CFileMgr::SetDir("");
-        if (!bInitialised)
-        {
-            delete pStream;
-            return NULL;
-        }
-
-        switch (m_pTrackInfo[TrackID].m_nType)
-        {
-            case USER_TRACK_OGG:
-                pDecoder = new CAEVorbisDecoder(pStream, true);
-                break;
-            case USER_TRACK_WAV:
-                pDecoder = new CAEWaveDecoder(pStream);
-                break;
-            case USER_TRACK_WMA:
-                pDecoder = new CAEWMADecoder(pStream);
-                break;
-        }
-        if (!pDecoder)
-            delete pStream;
+        delete[] pPath;
+        return NULL;
     }
+
+    CAEStreamingDecoder* pDecoder = NULL;
+    CAEDataStream* pStream = new CAEDataStream(TrackID, pPath, 0, 0, false);
+
+    if (!pStream)
+        return NULL;
+
+    CFileMgr::SetDirMyDocuments();
+    bool bInitialised = pStream->Initialise();
+    CFileMgr::SetDir("");
+    if (!bInitialised)
+    {
+        delete pStream;
+        return NULL;
+    }
+
+    switch (type)
+    {
+        case USER_TRACK_OGG:
+            pDecoder = new CAEVorbisDecoder(pStream, true);
+            break;
+        case USER_TRACK_WAV:
+            pDecoder = new CAEUserTrackDecoder(pStream, CAEUserTrackDecoder::FORMAT_WAV);
+            break;
+        case USER_TRACK_MP3:
+            pDecoder = new CAEUserTrackDecoder(pStream, CAEUserTrackDecoder::FORMAT_MP3);
+            break;
+        case USER_TRACK_FLAC:
+            pDecoder = new CAEUserTrackDecoder(pStream, CAEUserTrackDecoder::FORMAT_FLAC);
+            break;
+    }
+    if (!pDecoder)
+        delete pStream;
     return pDecoder;
 }
 

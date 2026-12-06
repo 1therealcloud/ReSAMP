@@ -123,6 +123,7 @@
     <ClCompile Include="Objects\ObjectMaterial.cpp" />
     <ClCompile Include="Peds\PedAttachments.cpp" />
     <ClCompile Include="Audio\AEAudioMixer.cpp" />
+    <ClCompile Include="Audio\AEUserTrackDecoder.cpp" />
     <ClCompile Include="Audio\AudioStream.cpp" />
     <ClCompile Include="Network\objectpool.cpp" />
     <ClCompile Include="Network\pickuppool.cpp" />
@@ -178,12 +179,9 @@
     <ClCompile Include="Audio\AEVehicleAudioEntity.cpp" />
     <ClCompile Include="Audio\AEVorbisDecoder.cpp" />
     <ClCompile Include="Audio\AEWaterCannonAudioEntity.cpp" />
-    <ClCompile Include="Audio\AEWaveDecoder.cpp" />
     <ClCompile Include="Audio\AEWeaponAudioEntity.cpp" />
     <ClCompile Include="Audio\AEWeatherAudioEntity.cpp" />
-    <ClCompile Include="Audio\AEWMADecoder.cpp" />
     <ClCompile Include="Audio\AudioEngine.cpp" />
-    <ClCompile Include="Audio\AudioFileQT.cpp" />
     <ClCompile Include="Audio\audiozones.cpp" />
     <ClCompile Include="Buildings\Building.cpp" />
     <ClCompile Include="Buildings\IplStore.cpp" />
@@ -505,6 +503,7 @@
     <ClInclude Include="Objects\ObjectMaterial.h" />
     <ClInclude Include="Peds\PedAttachments.h" />
     <ClInclude Include="Audio\AEAudioMixer.h" />
+    <ClInclude Include="Audio\AEUserTrackDecoder.h" />
     <ClInclude Include="Audio\AudioStream.h" />
     <ClInclude Include="Network\objectpool.h" />
     <ClInclude Include="Network\pickuppool.h" />
@@ -565,13 +564,10 @@
     <ClInclude Include="Audio\AEVehicleAudioEntity.h" />
     <ClInclude Include="Audio\AEVorbisDecoder.h" />
     <ClInclude Include="Audio\AEWaterCannonAudioEntity.h" />
-    <ClInclude Include="Audio\AEWaveDecoder.h" />
     <ClInclude Include="Audio\AEWeaponAudioEntity.h" />
     <ClInclude Include="Audio\AEWeatherAudioEntity.h" />
-    <ClInclude Include="Audio\AEWMADecoder.h" />
     <ClInclude Include="Audio\AudioCollisionTypes.h" />
     <ClInclude Include="Audio\AudioEngine.h" />
-    <ClInclude Include="Audio\AudioFileQT.h" />
     <ClInclude Include="Audio\AudioTracks.h" />
     <ClInclude Include="Audio\audiozones.h" />
     <ClInclude Include="Audio\IOPAudioRPC.h" />
