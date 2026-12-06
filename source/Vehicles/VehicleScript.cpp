@@ -4,7 +4,7 @@
 #include "../ModelInfo/VehicleModelInfo.h"
 #include "../Peds/Ped.h"
 #include "../Peds/PedIntelligence.h"
-#include "../Peds/Population.h"
+#include "../Peds/population.h"
 #include "../Renderer/CustomCarPlateMgr.h"
 #include "../Renderer/HierarchyIds.h"
 #include "Automobile.h"

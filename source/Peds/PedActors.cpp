@@ -8,7 +8,7 @@
 #include "CivilianPed.h"
 #include "Ped.h"
 #include "PedIntelligence.h"
-#include "Population.h"
+#include "population.h"
 
 #define ACTOR_DECISION_MAKER 0x10006 // script handle of DECISION_MAKER_PED_EMPTY
 

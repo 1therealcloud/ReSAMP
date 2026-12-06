@@ -1,7 +1,7 @@
 #include "gui.h"
 
 #include "../FrontEnd/Frontend.h"
-#include "../FrontEnd/Hud.h"
+#include "../FrontEnd/hud.h"
 #include "../Peds/PedSpecialActions.h"
 #include "../Peds/PlayerPed.h"
 #include "../Renderer/font.h"

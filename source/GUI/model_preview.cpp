@@ -9,7 +9,7 @@
 #include "../ModelInfo/VehicleModelInfo.h"
 #include "../Peds/PlayerPed.h"
 #include "../Peds/PlayerSlots.h"
-#include "../Peds/Population.h"
+#include "../Peds/population.h"
 #include "../Renderer/Streaming.h"
 #include "../RwStuff/VisibilityPlugins.h"
 #include "../RwStuff/setup.h"

@@ -17,7 +17,7 @@
 #include "../ModelInfo/ModelUtil.h"
 #include "../Peds/CivilianPed.h"
 #include "../Peds/PedIntelligence.h"
-#include "../Peds/Population.h"
+#include "../Peds/population.h"
 #include "../Renderer/Streaming.h"
 #include "../Scripts/ScriptState.h"
 #include "../Task/TaskAnims.h"

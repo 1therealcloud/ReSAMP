@@ -6,7 +6,7 @@
 #include "../Core/Stats.h"
 #include "../Core/Timer.h"
 #include "../Core/World.h"
-#include "../FrontEnd/Hud.h"
+#include "../FrontEnd/hud.h"
 #include "../GUI/gui.h"
 #include "../ModelInfo/BaseModelInfo.h"
 #include "../ModelInfo/ModelInfo.h"

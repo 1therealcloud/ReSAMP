@@ -12,7 +12,7 @@
 #include "../Core/ScriptCamera.h"
 #include "../Core/World.h"
 #include "../Core/player.h"
-#include "../FrontEnd/Hud.h"
+#include "../FrontEnd/hud.h"
 #include "../GUI/DXUT/guibase.h"
 #include "../GUI/gui.h"
 #include "../ModelInfo/ModelUtil.h"

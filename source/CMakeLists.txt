@@ -190,7 +190,7 @@ add_executable(gta_sa WIN32
 	Interiors/InteriorManager.cpp
 	Interiors/InteriorOffice.cpp
 	Interiors/InteriorShop.cpp
-	Iop/cdstream/eecdstream_osw.cpp
+	IOP/cdstream/eecdstream_osw.cpp
 	jpeg/jpeg.cpp
 	Maths/EulerAng.cpp
 	Maths/Maths.cpp
@@ -242,10 +242,10 @@ add_executable(gta_sa WIN32
 	Peds/PedActors.cpp
 	Pipes/CarFXRenderer.cpp
 	Pipes/CustomBuildingRenderer.cpp
-	Pipes/Mbr/CustomBuildingDNPipeline.cpp
-	Pipes/Mbr/CustomBuildingPipeline.cpp
-	Pipes/Mbr/CustomCarEnvMapPipeline.cpp
-	Pipes/Mbr/CustomPipelinesCommon.cpp
+	Pipes/MBR/CustomBuildingDNPipeline.cpp
+	Pipes/MBR/CustomBuildingPipeline.cpp
+	Pipes/MBR/CustomCarEnvMapPipeline.cpp
+	Pipes/MBR/CustomPipelinesCommon.cpp
 	Ragdoll/BoneNode.cpp
 	Ragdoll/IKChain.cpp
 	Renderer/2dEffect.cpp

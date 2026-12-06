@@ -28,7 +28,7 @@
 #include "../Peds/PedIntelligence.h"
 #include "../Peds/PlayerPed.h"
 #include "../Peds/population.h"
-#include "../Renderer/streaming.h"
+#include "../Renderer/Streaming.h"
 #include "../Renderer/weather.h"
 #include "../Renderer/zonecull.h"
 #include "../Task/TaskPlayer.h"
