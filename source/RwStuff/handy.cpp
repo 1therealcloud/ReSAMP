@@ -29,7 +29,7 @@ void DefinedState()
 
     rw::SetRenderState(rw::CULLMODE, rw::CULLNONE);
 
-    rw::SetRenderState(rw::ALPHATESTFUNC, rw::ALPHAGREATEREQUAL);
+    rw::SetRenderState(rw::ALPHATESTFUNC, rw::ALPHAGREATER);
     rw::SetRenderState(rw::ALPHATESTREF, 2);
 }
 
@@ -46,7 +46,7 @@ void DefinedState2d()
 
     rw::SetRenderState(rw::CULLMODE, rw::CULLNONE);
 
-    rw::SetRenderState(rw::ALPHATESTFUNC, rw::ALPHAGREATEREQUAL);
+    rw::SetRenderState(rw::ALPHATESTFUNC, rw::ALPHAGREATER);
     rw::SetRenderState(rw::ALPHATESTREF, 2);
 }
 

@@ -1506,7 +1506,7 @@ void CPlayerPed::DrawTriangleForMouseRecruitPed() const
     rw::SetRenderState(rw::SRCBLEND, rw::BLENDSRCALPHA);
     rw::SetRenderState(rw::DESTBLEND, rw::BLENDINVSRCALPHA);
     rw::SetRenderState(rw::VERTEXALPHA, FALSE);
-    rw::SetRenderState(rw::ALPHATESTFUNC, rw::ALPHAGREATEREQUAL);
+    rw::SetRenderState(rw::ALPHATESTFUNC, rw::ALPHAGREATER);
 }
 
 bool CPlayerPed::CanIKReachThisTarget(CVector Target, CWeapon* pWeapon, bool bTestYaw)

@@ -5830,7 +5830,7 @@ void CVehicle::DoHeadLightBeam(int32 lightId, CMatrix& matVehicle, bool isRight)
     rw::SetRenderStatePtr(rw::TEXTURERASTER, nullptr);
     rw::SetRenderState(rw::CULLMODE, rw::CULLNONE);
 
-    rw::SetRenderState(rw::ALPHATESTFUNC, rw::ALPHAGREATEREQUAL);
+    rw::SetRenderState(rw::ALPHATESTFUNC, rw::ALPHAGREATER);
     rw::SetRenderState(rw::ALPHATESTREF, 0);
 
     uint8 col = 32.0f * (1.0f - CMaths::Abs(dotProd));

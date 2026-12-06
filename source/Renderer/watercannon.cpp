@@ -115,7 +115,7 @@ void CWaterCannon::Render()
     rw::SetRenderState(rw::FOGENABLE, TRUE);
     rw::SetRenderStatePtr(rw::TEXTURERASTER, nullptr);
 
-    rw::SetRenderState(rw::ALPHATESTFUNC, rw::ALPHAGREATEREQUAL);
+    rw::SetRenderState(rw::ALPHATESTFUNC, rw::ALPHAGREATER);
     rw::SetRenderState(rw::ALPHATESTREF, 0);
 
     TextCo = (CGeneral::GetRandomNumber() & 255) / 256.0f;

@@ -939,7 +939,7 @@ void CHud::Draw()
     rw::SetRenderState(rw::TEXTUREADDRESS, rw::Texture::CLAMP);
     rw::SetRenderStatePtr(rw::TEXTURERASTER, nullptr);
 
-    rw::SetRenderState(rw::ALPHATESTFUNC, rw::ALPHAGREATEREQUAL);
+    rw::SetRenderState(rw::ALPHATESTFUNC, rw::ALPHAGREATER);
     rw::SetRenderState(rw::ALPHATESTREF, 0);
 
     if (!TheCamera.m_WideScreenOn)

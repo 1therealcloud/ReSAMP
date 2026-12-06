@@ -177,7 +177,7 @@ void CRadar::DrawRadarMask()
         rw::im2d::RenderPrimitive(rw::PRIMTYPETRIFAN, CSprite2d::maVertices, 8);
     }
 
-    rw::SetRenderState(rw::ALPHATESTFUNC, rw::ALPHAGREATEREQUAL);
+    rw::SetRenderState(rw::ALPHATESTFUNC, rw::ALPHAGREATER);
 }
 
 void CRadar::StreamRadarSections(const CVector& posn)
