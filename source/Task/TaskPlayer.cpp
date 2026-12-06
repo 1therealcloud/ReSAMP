@@ -120,7 +120,7 @@ bool CTaskSimplePlayerOnFoot::MakeAbortable(CPed* pPed, const int iPriority, con
     if (iPriority == ABORT_PRIORITY_IMMEDIATE)
     {
         pPed->GetPlayerData()->m_moveBlendRatio = 0.0f;
-        CAnimManager::BlendAnimation((RpClump*)pPed->m_pRwObject, pPed->m_motionAnimGroup, ANIM_STD_IDLE, 1000.0f);
+        CAnimManager::BlendAnimation((rw::Clump*)pPed->m_pRwObject, pPed->m_motionAnimGroup, ANIM_STD_IDLE, 1000.0f);
         bReturn = true;
     }
     else if (iPriority == ABORT_PRIORITY_URGENT)
@@ -248,16 +248,16 @@ void CTaskSimplePlayerOnFoot::ProcessPlayerWeapon(CPlayerPed* pPlayerPed)
                 if (pPlayerPed->m_nPedFlags.bIsDucking)
                 {
                     if (pPlayerPed->GetPedIntelligence()->GetTaskDuck(true) && pPlayerPed->GetPedIntelligence()->GetTaskDuck(true)->StopAimGun())
-                        pStealthReadyAnim = RpAnimBlendClumpGetFirstAssociation((RpClump*)pPlayerPed->GetRwObject());
+                        pStealthReadyAnim = RpAnimBlendClumpGetFirstAssociation((rw::Clump*)pPlayerPed->GetRwObject());
                     else
-                        pStealthReadyAnim = CAnimManager::BlendAnimation((RpClump*)pPlayerPed->m_pRwObject, pWeaponInfo->GetStealthAnimGroup(), ANIM_STEALTH_READY, 8.0f);
+                        pStealthReadyAnim = CAnimManager::BlendAnimation((rw::Clump*)pPlayerPed->m_pRwObject, pWeaponInfo->GetStealthAnimGroup(), ANIM_STEALTH_READY, 8.0f);
                 }
                 else
-                    pStealthReadyAnim = CAnimManager::BlendAnimation((RpClump*)pPlayerPed->m_pRwObject, pWeaponInfo->GetStealthAnimGroup(), ANIM_STEALTH_READY, 8.0f);
+                    pStealthReadyAnim = CAnimManager::BlendAnimation((rw::Clump*)pPlayerPed->m_pRwObject, pWeaponInfo->GetStealthAnimGroup(), ANIM_STEALTH_READY, 8.0f);
             }
             else
             {
-                pStealthReadyAnim = RpAnimBlendClumpGetAssociation((RpClump*)pPlayerPed->m_pRwObject, ANIM_STEALTH_READY);
+                pStealthReadyAnim = RpAnimBlendClumpGetAssociation((rw::Clump*)pPlayerPed->m_pRwObject, ANIM_STEALTH_READY);
                 if (pStealthReadyAnim)
                     pStealthReadyAnim->SetBlendAmount(-2.0f);
             }
@@ -284,7 +284,7 @@ void CTaskSimplePlayerOnFoot::ProcessPlayerWeapon(CPlayerPed* pPlayerPed)
         {
             if (pPad->MeleeAttackJustDown())
                 nAttackCombo = MCOMMAND_ATTACK_1;
-            pStealthReadyAnim = RpAnimBlendClumpGetAssociation((RpClump*)pPlayerPed->m_pRwObject, ANIM_STEALTH_READY);
+            pStealthReadyAnim = RpAnimBlendClumpGetAssociation((rw::Clump*)pPlayerPed->m_pRwObject, ANIM_STEALTH_READY);
             if (pStealthReadyAnim)
                 pStealthReadyAnim->SetBlendAmount(-2.0f);
         }
@@ -435,16 +435,16 @@ void CTaskSimplePlayerOnFoot::ProcessPlayerWeapon(CPlayerPed* pPlayerPed)
             if (pWeaponInfo->GetCrouchReloadAnim() && FORCE_CROUCH_RELOAD_ANIMS && pPlayerPed->GetPedIntelligence()->GetTaskDuck(true) &&
                 !pPlayerPed->GetPedIntelligence()->GetTaskDuck(true)->StopAimGun())
             {
-                pReloadAnim = RpAnimBlendClumpGetAssociation((RpClump*)pPlayerPed->m_pRwObject, pWeaponInfo->GetCrouchReloadAnim());
+                pReloadAnim = RpAnimBlendClumpGetAssociation((rw::Clump*)pPlayerPed->m_pRwObject, pWeaponInfo->GetCrouchReloadAnim());
                 if (!pReloadAnim)
-                    CAnimManager::BlendAnimation((RpClump*)pPlayerPed->m_pRwObject, pWeaponInfo->GetAnimGroup(), pWeaponInfo->GetCrouchReloadAnim(), 4.0f);
+                    CAnimManager::BlendAnimation((rw::Clump*)pPlayerPed->m_pRwObject, pWeaponInfo->GetAnimGroup(), pWeaponInfo->GetCrouchReloadAnim(), 4.0f);
             }
         }
         else
         {
-            pReloadAnim = RpAnimBlendClumpGetAssociation((RpClump*)pPlayerPed->m_pRwObject, pWeaponInfo->GetReloadAnim());
+            pReloadAnim = RpAnimBlendClumpGetAssociation((rw::Clump*)pPlayerPed->m_pRwObject, pWeaponInfo->GetReloadAnim());
             if (!pReloadAnim)
-                CAnimManager::BlendAnimation((RpClump*)pPlayerPed->m_pRwObject, pWeaponInfo->GetAnimGroup(), pWeaponInfo->GetReloadAnim(), 4.0f);
+                CAnimManager::BlendAnimation((rw::Clump*)pPlayerPed->m_pRwObject, pWeaponInfo->GetAnimGroup(), pWeaponInfo->GetReloadAnim(), 4.0f);
         }
     }
 
@@ -770,7 +770,7 @@ void CTaskSimplePlayerOnFoot::PlayerControlDucked(CPlayerPed* pPlayerPed)
         {
             if (moveBlendRatio > PLAYER_DUCK_STAND_UP_STICK)
             {
-                pAnim = CAnimManager::BlendAnimation((RpClump*)pPlayerPed->m_pRwObject, ANIM_STD_PED, ANIM_STD_WEAPON_FWD, fStandUpBlendDelta);
+                pAnim = CAnimManager::BlendAnimation((rw::Clump*)pPlayerPed->m_pRwObject, ANIM_STD_PED, ANIM_STD_WEAPON_FWD, fStandUpBlendDelta);
                 pAnim->SetFlag(ABA_FLAG_ISPLAYING);
                 pPlayerPed->GetPlayerData()->m_moveBlendRatio = 1.0f;
                 CVector2D vecTempGunMove(1.0f, 0.0f);
@@ -781,7 +781,7 @@ void CTaskSimplePlayerOnFoot::PlayerControlDucked(CPlayerPed* pPlayerPed)
         {
             if (pPad->GetSprint() && moveBlendRatio > PLAYER_DUCK_STAND_UP_STICK)
             {
-                pAnim = CAnimManager::BlendAnimation((RpClump*)pPlayerPed->m_pRwObject, pPlayerPed->m_motionAnimGroup, ANIM_STD_RUN, fStandUpBlendDelta);
+                pAnim = CAnimManager::BlendAnimation((rw::Clump*)pPlayerPed->m_pRwObject, pPlayerPed->m_motionAnimGroup, ANIM_STD_RUN, fStandUpBlendDelta);
                 pAnim->SetFlag(ABA_FLAG_ISPLAYING);
                 pPlayerPed->GetPlayerData()->m_moveBlendRatio = TEST_PLAYER_BLEND_RUN_FROM_DUCK_SPEED;
                 pPlayerPed->m_eMoveState = PEDMOVE_RUN;
@@ -789,7 +789,7 @@ void CTaskSimplePlayerOnFoot::PlayerControlDucked(CPlayerPed* pPlayerPed)
             }
             else if (moveBlendRatio > PLAYER_DUCK_STAND_UP_STICK)
             {
-                pAnim = CAnimManager::BlendAnimation((RpClump*)pPlayerPed->m_pRwObject, pPlayerPed->m_motionAnimGroup, ANIM_STD_WALK, fStandUpBlendDelta);
+                pAnim = CAnimManager::BlendAnimation((rw::Clump*)pPlayerPed->m_pRwObject, pPlayerPed->m_motionAnimGroup, ANIM_STD_WALK, fStandUpBlendDelta);
                 pAnim->SetFlag(ABA_FLAG_ISPLAYING);
                 pPlayerPed->GetPlayerData()->m_moveBlendRatio = TEST_PLAYER_BLEND_RUN_FROM_DUCK_SPEED;
                 pPlayerPed->m_eMoveState = PEDMOVE_WALK;
@@ -871,8 +871,8 @@ void CTaskSimplePlayerOnFoot::PlayerControlZelda(CPlayerPed* pPlayerPed, const b
 
     pPlayerPed->SetRealMoveAnim();
     // both unused: leftovers of a skating move
-    CAnimBlendAssociation* pSkateLeft = RpAnimBlendClumpGetAssociation((RpClump*)pPlayerPed->GetRwObject(), PLAYER_SKATE_LEFT_ANIM);
-    CAnimBlendAssociation* pSkateRight = RpAnimBlendClumpGetAssociation((RpClump*)pPlayerPed->GetRwObject(), PLAYER_SKATE_RIGHT_ANIM);
+    CAnimBlendAssociation* pSkateLeft = RpAnimBlendClumpGetAssociation((rw::Clump*)pPlayerPed->GetRwObject(), PLAYER_SKATE_LEFT_ANIM);
+    CAnimBlendAssociation* pSkateRight = RpAnimBlendClumpGetAssociation((rw::Clump*)pPlayerPed->GetRwObject(), PLAYER_SKATE_RIGHT_ANIM);
 
     if (pPad->DuckJustDown() && CTaskSimpleDuck::CanPedDuck(pPlayerPed) && !bMoveOnly)
         pPlayerPed->GetPedIntelligence()->SetTaskDuckSecondary(0);
@@ -953,13 +953,13 @@ bool CTaskSimpleSwim::MakeAbortable(CPed* pPed, const int iPriority, const CEven
 {
     if (iPriority == ABORT_PRIORITY_IMMEDIATE)
     {
-        CAnimManager::BlendAnimation((RpClump*)pPed->m_pRwObject, pPed->m_motionAnimGroup, ANIM_STD_IDLE, 1000.0f);
+        CAnimManager::BlendAnimation((rw::Clump*)pPed->m_pRwObject, pPed->m_motionAnimGroup, ANIM_STD_IDLE, 1000.0f);
         // stores the move state directly
         pPed->m_eMoveState = PEDMOVE_STILL;
         pPed->m_eMoveStateAnim = PEDMOVE_STILL;
         if (m_nSwimAnim != ANIM_STD_NUM)
         {
-            CAnimBlendAssociation* pAnim = RpAnimBlendClumpGetAssociation((RpClump*)pPed->m_pRwObject, m_nSwimAnim);
+            CAnimBlendAssociation* pAnim = RpAnimBlendClumpGetAssociation((rw::Clump*)pPed->m_pRwObject, m_nSwimAnim);
             if (pAnim)
                 pAnim->SetBlendDelta(-1000.0f);
         }
@@ -985,7 +985,7 @@ bool CTaskSimpleSwim::ProcessPed(CPed* pPed)
 {
     if (m_pClimbEnt)
     {
-        CAnimManager::BlendAnimation((RpClump*)pPed->m_pRwObject, pPed->m_motionAnimGroup, ANIM_STD_IDLE, 8.0f);
+        CAnimManager::BlendAnimation((rw::Clump*)pPed->m_pRwObject, pPed->m_motionAnimGroup, ANIM_STD_IDLE, 8.0f);
         pPed->m_eMoveState = PEDMOVE_STILL;
         pPed->m_eMoveStateAnim = PEDMOVE_STILL;
         DestroyFxSystem();
@@ -996,7 +996,7 @@ bool CTaskSimpleSwim::ProcessPed(CPed* pPed)
     {
         CAnimBlendAssociation* pAnim = NULL;
         if (m_nSwimAnim != ANIM_STD_NUM)
-            pAnim = RpAnimBlendClumpGetAssociation((RpClump*)pPed->m_pRwObject, m_nSwimAnim);
+            pAnim = RpAnimBlendClumpGetAssociation((rw::Clump*)pPed->m_pRwObject, m_nSwimAnim);
         AnimationId nAddAnimId = ANIM_STD_IDLE;
         pPed->m_eMoveStateAnim = PEDMOVE_STILL;
         pPed->m_eMoveState = PEDMOVE_STILL;
@@ -1020,7 +1020,7 @@ bool CTaskSimpleSwim::ProcessPed(CPed* pPed)
                 pPed->m_eMoveState = PEDMOVE_RUN;
             }
         }
-        CAnimManager::BlendAnimation((RpClump*)pPed->m_pRwObject, pPed->m_motionAnimGroup, nAddAnimId, 4.0f);
+        CAnimManager::BlendAnimation((rw::Clump*)pPed->m_pRwObject, pPed->m_motionAnimGroup, nAddAnimId, 4.0f);
         pPed->RestoreHeadingRate();
         DestroyFxSystem();
         return true;
@@ -1041,7 +1041,7 @@ bool CTaskSimpleSwim::ProcessPed(CPed* pPed)
             if (pPed->GetPlayerData()->m_moveBlendRatio < SWIM_PLAYER_TARGET_RANGE)
             {
                 pPed->GetPlayerData()->m_moveBlendRatio = 0.0f;
-                CAnimManager::BlendAnimation((RpClump*)pPed->m_pRwObject, pPed->m_motionAnimGroup, ANIM_STD_IDLE, 4.0f);
+                CAnimManager::BlendAnimation((rw::Clump*)pPed->m_pRwObject, pPed->m_motionAnimGroup, ANIM_STD_IDLE, 4.0f);
                 pPed->RestoreHeadingRate();
                 DestroyFxSystem();
                 return true;
@@ -1060,7 +1060,7 @@ bool CTaskSimpleSwim::ProcessPed(CPed* pPed)
         if (m_nSwimState == SWIM_UNDERWATER)
         {
             bUnderWater = true;
-            CAnimBlendAssociation* pAnim = RpAnimBlendClumpGetAssociation((RpClump*)pPed->m_pRwObject, ANIM_SWIM_UWATER);
+            CAnimBlendAssociation* pAnim = RpAnimBlendClumpGetAssociation((rw::Clump*)pPed->m_pRwObject, ANIM_SWIM_UWATER);
             if (pAnim)
                 fUseBreathRate = 1.0f + pAnim->GetSpeed() * pAnim->GetBlendAmount();
         }
@@ -1373,14 +1373,14 @@ void CTaskSimpleSwim::ProcessControlAI(CPed* pPed)
 
 void CTaskSimpleSwim::ProcessSwimAnims(CPed* pPed)
 {
-    CAnimBlendAssociation* pIdle = RpAnimBlendClumpGetAssociation((RpClump*)pPed->m_pRwObject, ANIM_STD_IDLE_SWIM);
+    CAnimBlendAssociation* pIdle = RpAnimBlendClumpGetAssociation((rw::Clump*)pPed->m_pRwObject, ANIM_STD_IDLE_SWIM);
     if (!m_bAddedIdleAnim)
     {
         if (pIdle == NULL)
-            pIdle = CAnimManager::BlendAnimation((RpClump*)pPed->m_pRwObject, ANIM_STD_PED, ANIM_STD_IDLE_SWIM, 8.0f);
+            pIdle = CAnimManager::BlendAnimation((rw::Clump*)pPed->m_pRwObject, ANIM_STD_PED, ANIM_STD_IDLE_SWIM, 8.0f);
         if (pIdle && pIdle->GetBlendAmount() >= 1.0f)
             m_bAddedIdleAnim = true;
-        RpAnimBlendClumpSetBlendDeltas((RpClump*)pPed->m_pRwObject, ABA_FLAG_ISPARTIAL, -8.0f);
+        RpAnimBlendClumpSetBlendDeltas((rw::Clump*)pPed->m_pRwObject, ABA_FLAG_ISPARTIAL, -8.0f);
         if (pPed->GetWeapon()->m_pWeaponFxSys)
         {
             pPed->GetWeapon()->m_pWeaponFxSys->Kill();
@@ -1395,7 +1395,7 @@ void CTaskSimpleSwim::ProcessSwimAnims(CPed* pPed)
         }
     }
     else if (pIdle && pIdle->GetBlendAmount() < 1.0f && pIdle->GetBlendDelta() <= 0.0f)
-        CAnimManager::BlendAnimation((RpClump*)pPed->m_pRwObject, ANIM_STD_PED, ANIM_STD_IDLE_SWIM, 8.0f);
+        CAnimManager::BlendAnimation((rw::Clump*)pPed->m_pRwObject, ANIM_STD_PED, ANIM_STD_IDLE_SWIM, 8.0f);
 
     if (!m_bAnimsReferenced)
     {
@@ -1421,12 +1421,12 @@ void CTaskSimpleSwim::ProcessSwimAnims(CPed* pPed)
         case SWIM_JUMP:
             if (m_nSwimAnim == ANIM_SWIM_JUMP)
             {
-                pAnim = RpAnimBlendClumpGetAssociation((RpClump*)pPed->m_pRwObject, ANIM_SWIM_JUMP);
+                pAnim = RpAnimBlendClumpGetAssociation((rw::Clump*)pPed->m_pRwObject, ANIM_SWIM_JUMP);
                 if (pAnim)
                 {
                     if (pAnim->GetCurrentTime() + pAnim->GetTimeStep() >= pAnim->GetTotalTime() * SWIM_JUMP_TIME_TO_ADD_GRAB_ANIM)
                     {
-                        pAnim = CAnimManager::BlendAnimation((RpClump*)pPed->m_pRwObject, ANIM_STD_PED, ANIM_STD_CLIMB_GRAB, 8.0f);
+                        pAnim = CAnimManager::BlendAnimation((rw::Clump*)pPed->m_pRwObject, ANIM_STD_PED, ANIM_STD_CLIMB_GRAB, 8.0f);
                         pAnim->SetFlag(ABA_FLAG_ISFINISHAUTOREMOVE);
                         m_nSwimAnim = ANIM_STD_CLIMB_GRAB;
                     }
@@ -1436,7 +1436,7 @@ void CTaskSimpleSwim::ProcessSwimAnims(CPed* pPed)
             }
             else if (m_nSwimAnim == ANIM_STD_CLIMB_GRAB)
             {
-                pAnim = RpAnimBlendClumpGetAssociation((RpClump*)pPed->m_pRwObject, ANIM_STD_CLIMB_GRAB);
+                pAnim = RpAnimBlendClumpGetAssociation((rw::Clump*)pPed->m_pRwObject, ANIM_STD_CLIMB_GRAB);
                 if (pAnim)
                 {
                     float fWaterZPos = 0.0f;
@@ -1449,7 +1449,7 @@ void CTaskSimpleSwim::ProcessSwimAnims(CPed* pPed)
             }
             else
             {
-                CAnimManager::BlendAnimation((RpClump*)pPed->m_pRwObject, ANIM_SWIM_PED, ANIM_SWIM_JUMP, 8.0f);
+                CAnimManager::BlendAnimation((rw::Clump*)pPed->m_pRwObject, ANIM_SWIM_PED, ANIM_SWIM_JUMP, 8.0f);
                 m_nSwimAnim = ANIM_SWIM_JUMP;
                 pPed->m_vecMoveSpeed.z = SWIM_JUMP_LAUNCH_FORCE / pPed->m_fMass;
                 m_pClimbEnt = CTaskSimpleClimb::TestForClimb(pPed, m_vecEdge, m_fEdgeHeading, m_nEdgeSurfaceType, true);
@@ -1460,12 +1460,12 @@ void CTaskSimpleSwim::ProcessSwimAnims(CPed* pPed)
         case SWIM_DIVE:
             if (m_nSwimAnim != ANIM_SWIM_DIVE)
             {
-                CAnimManager::BlendAnimation((RpClump*)pPed->m_pRwObject, ANIM_SWIM_PED, ANIM_SWIM_DIVE, 8.0f);
+                CAnimManager::BlendAnimation((rw::Clump*)pPed->m_pRwObject, ANIM_SWIM_PED, ANIM_SWIM_DIVE, 8.0f);
                 m_nSwimAnim = ANIM_SWIM_DIVE;
             }
             else
             {
-                pAnim = RpAnimBlendClumpGetAssociation((RpClump*)pPed->m_pRwObject, ANIM_SWIM_DIVE);
+                pAnim = RpAnimBlendClumpGetAssociation((rw::Clump*)pPed->m_pRwObject, ANIM_SWIM_DIVE);
                 if (pAnim)
                 {
                     if (pAnim->GetCurrentTime() == pAnim->GetTotalTime())
@@ -1478,10 +1478,10 @@ void CTaskSimpleSwim::ProcessSwimAnims(CPed* pPed)
         case SWIM_UNDERWATER:
             if ((m_nSwimAnim != ANIM_SWIM_UWATER && m_nSwimAnim != ANIM_SWIM_UWATER_IDLE) || m_fDiveSurfaceSpeed < 0.0f)
             {
-                pAnim = RpAnimBlendClumpGetAssociation((RpClump*)pPed->m_pRwObject, ANIM_SWIM_UWATER);
+                pAnim = RpAnimBlendClumpGetAssociation((rw::Clump*)pPed->m_pRwObject, ANIM_SWIM_UWATER);
                 if (pAnim == NULL)
                 {
-                    CAnimManager::BlendAnimation((RpClump*)pPed->m_pRwObject, ANIM_SWIM_PED, ANIM_SWIM_UWATER, 1000.0f);
+                    CAnimManager::BlendAnimation((rw::Clump*)pPed->m_pRwObject, ANIM_SWIM_PED, ANIM_SWIM_UWATER, 1000.0f);
                     if (m_nSwimAnim == ANIM_STD_IDLE_SWIM || m_nSwimAnim == ANIM_STD_NUM)
                         m_fDiveSurfaceSpeed = -SWIM_DIVE_FROM_IDLE_SPEED;
                     else
@@ -1501,9 +1501,9 @@ void CTaskSimpleSwim::ProcessSwimAnims(CPed* pPed)
             {
                 if (pPed->GetPlayerData() && ((CPlayerPed*)pPed)->GetButtonSprintResults(SPRINT_UNDER_WATER) >= 1.0f)
                 {
-                    pAnim = RpAnimBlendClumpGetAssociation((RpClump*)pPed->m_pRwObject, ANIM_SWIM_UWATER);
+                    pAnim = RpAnimBlendClumpGetAssociation((rw::Clump*)pPed->m_pRwObject, ANIM_SWIM_UWATER);
                     if (pAnim == NULL || pAnim->GetBlendDelta() < 0.0f || pAnim->GetBlendAmount() == 0.0f)
-                        pAnim = CAnimManager::BlendAnimation((RpClump*)pPed->m_pRwObject, ANIM_SWIM_PED, ANIM_SWIM_UWATER, 4.0f);
+                        pAnim = CAnimManager::BlendAnimation((rw::Clump*)pPed->m_pRwObject, ANIM_SWIM_PED, ANIM_SWIM_UWATER, 4.0f);
                     if (pAnim->GetCurrentTime() == pAnim->GetTotalTime())
                     {
                         pAnim->Start(0.0f);
@@ -1513,9 +1513,9 @@ void CTaskSimpleSwim::ProcessSwimAnims(CPed* pPed)
                 }
                 else
                 {
-                    pAnim = RpAnimBlendClumpGetAssociation((RpClump*)pPed->m_pRwObject, ANIM_SWIM_UWATER_IDLE);
+                    pAnim = RpAnimBlendClumpGetAssociation((rw::Clump*)pPed->m_pRwObject, ANIM_SWIM_UWATER_IDLE);
                     if (pAnim == NULL || pAnim->GetBlendDelta() < 0.0f || pAnim->GetBlendAmount() == 0.0f)
-                        CAnimManager::BlendAnimation((RpClump*)pPed->m_pRwObject, ANIM_SWIM_PED, ANIM_SWIM_UWATER_IDLE, 4.0f);
+                        CAnimManager::BlendAnimation((rw::Clump*)pPed->m_pRwObject, ANIM_SWIM_PED, ANIM_SWIM_UWATER_IDLE, 4.0f);
                     m_nSwimAnim = ANIM_SWIM_UWATER_IDLE;
                 }
             }
@@ -1523,12 +1523,12 @@ void CTaskSimpleSwim::ProcessSwimAnims(CPed* pPed)
         case SWIM_BREAST:
             if (m_nSwimAnim != ANIM_SWIM_BREAST)
             {
-                CAnimManager::BlendAnimation((RpClump*)pPed->m_pRwObject, ANIM_SWIM_PED, ANIM_SWIM_BREAST, 2.0f);
+                CAnimManager::BlendAnimation((rw::Clump*)pPed->m_pRwObject, ANIM_SWIM_PED, ANIM_SWIM_BREAST, 2.0f);
                 m_nSwimAnim = ANIM_SWIM_BREAST;
             }
             else
             {
-                pAnim = RpAnimBlendClumpGetAssociation((RpClump*)pPed->m_pRwObject, ANIM_SWIM_BREAST);
+                pAnim = RpAnimBlendClumpGetAssociation((rw::Clump*)pPed->m_pRwObject, ANIM_SWIM_BREAST);
                 if (pAnim)
                 {
                     if (pPed->IsPlayer())
@@ -1543,12 +1543,12 @@ void CTaskSimpleSwim::ProcessSwimAnims(CPed* pPed)
         case SWIM_CRAWL:
             if (m_nSwimAnim != ANIM_SWIM_CRAWL)
             {
-                CAnimManager::BlendAnimation((RpClump*)pPed->m_pRwObject, ANIM_SWIM_PED, ANIM_SWIM_CRAWL, 2.0f);
+                CAnimManager::BlendAnimation((rw::Clump*)pPed->m_pRwObject, ANIM_SWIM_PED, ANIM_SWIM_CRAWL, 2.0f);
                 m_nSwimAnim = ANIM_SWIM_CRAWL;
             }
             else
             {
-                pAnim = RpAnimBlendClumpGetAssociation((RpClump*)pPed->m_pRwObject, ANIM_SWIM_CRAWL);
+                pAnim = RpAnimBlendClumpGetAssociation((rw::Clump*)pPed->m_pRwObject, ANIM_SWIM_CRAWL);
                 if (pAnim)
                 {
                     if (pPed->GetPlayerData())
@@ -1563,19 +1563,19 @@ void CTaskSimpleSwim::ProcessSwimAnims(CPed* pPed)
         case SWIM_IDLE:
             if (m_nSwimAnim != ANIM_STD_IDLE_SWIM)
             {
-                if ((pAnim = RpAnimBlendClumpGetAssociation((RpClump*)pPed->m_pRwObject, ANIM_SWIM_BREAST)))
+                if ((pAnim = RpAnimBlendClumpGetAssociation((rw::Clump*)pPed->m_pRwObject, ANIM_SWIM_BREAST)))
                     pAnim->SetBlendDelta(-1.0f);
-                if ((pAnim = RpAnimBlendClumpGetAssociation((RpClump*)pPed->m_pRwObject, ANIM_SWIM_CRAWL)))
+                if ((pAnim = RpAnimBlendClumpGetAssociation((rw::Clump*)pPed->m_pRwObject, ANIM_SWIM_CRAWL)))
                     pAnim->SetBlendDelta(-1.0f);
-                if ((pAnim = RpAnimBlendClumpGetAssociation((RpClump*)pPed->m_pRwObject, ANIM_SWIM_DIVE)))
+                if ((pAnim = RpAnimBlendClumpGetAssociation((rw::Clump*)pPed->m_pRwObject, ANIM_SWIM_DIVE)))
                     pAnim->SetBlendDelta(-4.0f);
-                if ((pAnim = RpAnimBlendClumpGetAssociation((RpClump*)pPed->m_pRwObject, ANIM_SWIM_UWATER)))
+                if ((pAnim = RpAnimBlendClumpGetAssociation((rw::Clump*)pPed->m_pRwObject, ANIM_SWIM_UWATER)))
                     pAnim->SetBlendDelta(-2.0f);
-                if ((pAnim = RpAnimBlendClumpGetAssociation((RpClump*)pPed->m_pRwObject, ANIM_SWIM_UWATER_IDLE)))
+                if ((pAnim = RpAnimBlendClumpGetAssociation((rw::Clump*)pPed->m_pRwObject, ANIM_SWIM_UWATER_IDLE)))
                     pAnim->SetBlendDelta(-2.0f);
-                if ((pAnim = RpAnimBlendClumpGetAssociation((RpClump*)pPed->m_pRwObject, ANIM_SWIM_JUMP)))
+                if ((pAnim = RpAnimBlendClumpGetAssociation((rw::Clump*)pPed->m_pRwObject, ANIM_SWIM_JUMP)))
                     pAnim->SetBlendDelta(-4.0f);
-                if ((pAnim = RpAnimBlendClumpGetAssociation((RpClump*)pPed->m_pRwObject, ANIM_STD_CLIMB_GRAB)))
+                if ((pAnim = RpAnimBlendClumpGetAssociation((rw::Clump*)pPed->m_pRwObject, ANIM_STD_CLIMB_GRAB)))
                     pAnim->SetBlendDelta(-4.0f);
                 m_nSwimAnim = ANIM_STD_IDLE_SWIM;
             }
@@ -1599,8 +1599,8 @@ void CTaskSimpleSwim::ProcessSwimmingResistance(CPed* pPed)
         case SWIM_BREAST:
         case SWIM_CRAWL:
         {
-            CAnimBlendAssociation* pBreast = RpAnimBlendClumpGetAssociation((RpClump*)pPed->m_pRwObject, ANIM_SWIM_BREAST);
-            CAnimBlendAssociation* pCrawl = RpAnimBlendClumpGetAssociation((RpClump*)pPed->m_pRwObject, ANIM_SWIM_CRAWL);
+            CAnimBlendAssociation* pBreast = RpAnimBlendClumpGetAssociation((rw::Clump*)pPed->m_pRwObject, ANIM_SWIM_BREAST);
+            CAnimBlendAssociation* pCrawl = RpAnimBlendClumpGetAssociation((rw::Clump*)pPed->m_pRwObject, ANIM_SWIM_CRAWL);
             float fIdleBlend = 1.0f;
             fHeightBelowWater = 0.0f;
             if (pBreast)
@@ -1619,16 +1619,16 @@ void CTaskSimpleSwim::ProcessSwimmingResistance(CPed* pPed)
             break;
         }
         case SWIM_JUMP:
-            pAnim = RpAnimBlendClumpGetAssociation((RpClump*)pPed->m_pRwObject, ANIM_STD_CLIMB_GRAB);
+            pAnim = RpAnimBlendClumpGetAssociation((rw::Clump*)pPed->m_pRwObject, ANIM_STD_CLIMB_GRAB);
             if (pAnim == NULL)
-                pAnim = RpAnimBlendClumpGetAssociation((RpClump*)pPed->m_pRwObject, ANIM_SWIM_JUMP);
+                pAnim = RpAnimBlendClumpGetAssociation((rw::Clump*)pPed->m_pRwObject, ANIM_SWIM_JUMP);
             if (pAnim && pAnim->GetCurrentTime() < pAnim->GetTotalTime() && (pAnim->GetBlendAmount() >= 1.0f || pAnim->GetBlendDelta() > 0.0f))
                 pPed->ApplyMoveForce(0.0f, 0.0f, PHYSICAL_GRAVITY * SWIM_IN_AIR_PRETEND_GRAB_UP_FORCE * pPed->m_fMass * CTimer::GetTimeStep());
             return;
         case SWIM_DIVE:
             vecNewSpeed += pPed->GetMatrix().GetRight() * pPed->m_extractedVelocity.x;
             vecNewSpeed += pPed->GetMatrix().GetForward() * pPed->m_extractedVelocity.y;
-            pAnim = RpAnimBlendClumpGetAssociation((RpClump*)pPed->m_pRwObject, ANIM_SWIM_DIVE);
+            pAnim = RpAnimBlendClumpGetAssociation((rw::Clump*)pPed->m_pRwObject, ANIM_SWIM_DIVE);
             if (pAnim)
                 vecNewSpeed.z = pAnim->GetCurrentTime() / pAnim->GetTotalTime() * -SWIM_DIVE_SINK_SPEED;
             break;
@@ -1721,7 +1721,7 @@ void CTaskSimpleSwim::ApplyRollAndPitch(CPed* pPed)
     pPed->UpdateRwFrame();
 }
 
-void CTaskSimpleSwim::CreateFxSystem(CPed* pPed, RwMatrix* pMat)
+void CTaskSimpleSwim::CreateFxSystem(CPed* pPed, rw::Matrix* pMat)
 {
     CVector offset(0.0f, 0.0f, 0.0f);
     m_pFxSys = g_fxMan.CreateFxSystem("water_ripples", &offset, pMat, false);
@@ -1752,11 +1752,11 @@ void CTaskSimpleSwim::ProcessEffects(CPed* pPed)
 
     if (m_nSwimState == SWIM_IDLE)
     {
-        RwMatrix* pMat = RwMatrixCreate();
+        rw::Matrix* pMat = rw::Matrix::create();
         pMat->pos.x = ripplePos.x;
         pMat->pos.y = ripplePos.y;
         pMat->pos.z = ripplePos.z;
-        RwMatrixUpdate(pMat);
+        pMat->update();
         if (m_pFxSys == NULL)
             CreateFxSystem(pPed, pMat);
         if (m_pFxSys)
@@ -1764,7 +1764,7 @@ void CTaskSimpleSwim::ProcessEffects(CPed* pPed)
             m_pFxSys->SetMatrix(pMat);
             m_pFxSys->SetLocalParticles(true);
         }
-        RwMatrixDestroy(pMat);
+        pMat->destroy();
     }
     else
         DestroyFxSystem();
@@ -1784,15 +1784,15 @@ void CTaskSimpleSwim::ProcessEffects(CPed* pPed)
 
             if (m_nSwimState == SWIM_CRAWL)
             {
-                RpHAnimHierarchy* pHierarchy = GetAnimHierarchyFromSkinClump((RpClump*)pPed->GetRwObject());
-                int32 boneId = RpHAnimIDGetIndex(pHierarchy, BONETAG_R_HAND);
-                RwV3d* pRHandPos = &RpHAnimHierarchyGetMatrixArray(pHierarchy)[boneId].pos;
-                boneId = RpHAnimIDGetIndex(pHierarchy, BONETAG_L_HAND);
-                RwV3d* pLHandPos = &RpHAnimHierarchyGetMatrixArray(pHierarchy)[boneId].pos;
-                boneId = RpHAnimIDGetIndex(pHierarchy, BONETAG_R_FOOT);
-                RwV3d* pRFootPos = &RpHAnimHierarchyGetMatrixArray(pHierarchy)[boneId].pos;
-                boneId = RpHAnimIDGetIndex(pHierarchy, BONETAG_L_FOOT);
-                RwV3d* pLFootPos = &RpHAnimHierarchyGetMatrixArray(pHierarchy)[boneId].pos;
+                rw::HAnimHierarchy* pHierarchy = GetAnimHierarchyFromSkinClump((rw::Clump*)pPed->GetRwObject());
+                int32 boneId = pHierarchy->getIndex(BONETAG_R_HAND);
+                rw::V3d* pRHandPos = &pHierarchy->matrices[boneId].pos;
+                boneId = pHierarchy->getIndex(BONETAG_L_HAND);
+                rw::V3d* pLHandPos = &pHierarchy->matrices[boneId].pos;
+                boneId = pHierarchy->getIndex(BONETAG_R_FOOT);
+                rw::V3d* pRFootPos = &pHierarchy->matrices[boneId].pos;
+                boneId = pHierarchy->getIndex(BONETAG_L_FOOT);
+                rw::V3d* pLFootPos = &pHierarchy->matrices[boneId].pos;
 
                 float pedZ = pPed->GetPosition().z;
                 if (CMaths::Abs(pRHandPos->z - pedZ) < SWIM_STROKE_SPLASH_HEIGHT)
@@ -1853,9 +1853,9 @@ void CTaskSimpleSwim::ProcessEffects(CPed* pPed)
             }
             if (CGeneral::GetRandomNumberInRange(0, 100) < chance)
             {
-                RpHAnimHierarchy* pHierarchy = GetAnimHierarchyFromSkinClump((RpClump*)pPed->m_pRwObject);
+                rw::HAnimHierarchy* pHierarchy = GetAnimHierarchyFromSkinClump((rw::Clump*)pPed->m_pRwObject);
                 // node 3 of the skin hierarchy: the head (headPos), by index, not through RpHAnimIDGetIndex
-                RwMatrix* pNodeMatrix = &RpHAnimHierarchyGetMatrixArray(pHierarchy)[SWIM_BUBBLE_NODE];
+                rw::Matrix* pNodeMatrix = &pHierarchy->matrices[SWIM_BUBBLE_NODE];
                 CVector headPos(pNodeMatrix->pos);
                 static FxPrtMult_c fxMults(1.0f, 1.0f, 1.0f, SWIM_BUBBLE_ALPHA, SWIM_BUBBLE_SIZE, 0.0f, SWIM_BUBBLE_LIFE);
                 CVector vel(0.0f, 0.0f, SWIM_BUBBLE_RISE_SPEED);

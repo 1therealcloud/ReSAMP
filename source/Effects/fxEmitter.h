@@ -26,8 +26,8 @@ class FxEmitterPrt_c : public Particle_c
 
     float m_life;
     float m_currLife;
-    RwV3d m_pos;
-    RwV3d m_vel;
+    rw::V3d m_pos;
+    rw::V3d m_vel;
     FxSystem_c* m_fxSysPtr;
     // FxPrtMult_c's multipliers in 255ths (255: 1, left out when rendering)
     uint8 m_multR;
@@ -67,8 +67,8 @@ public:
     virtual bool LoadTextures(FxName32_t* textureInfo, int32 version);
     virtual FxPrim_c* CreateInstance();
     virtual int32 Update(float deltaTime);
-    virtual void Render(RwCamera* camPtr, uint32 txdHashKey, float brightness, bool doHeatHaze);
-    void RenderHeatHaze(RwCamera* camPtr, uint32 txdHashKey, float brightness);
+    virtual void Render(rw::Camera* camPtr, uint32 txdHashKey, float brightness, bool doHeatHaze);
+    void RenderHeatHaze(rw::Camera* camPtr, uint32 txdHashKey, float brightness);
     virtual bool FreePrtFromPrim(FxSystem_c* pFxSys);
     bool UpdateParticle(float deltaTime, FxEmitterPrt_c* prtPtr);
     bool IsFxInfoPresent(int32 type);
@@ -84,14 +84,14 @@ private:
     virtual bool Init(FxPrimBP_c* fxPrimBPPtr, FxSystem_c* fxSysPtr);
     virtual void Update(float currTime, float deltaTime);
     virtual void Reset();
-    virtual void AddParticle(RwV3d* pos, RwV3d* vel, float timeSince, FxPrtMult_c* fxMults, float zRot, float brightness, bool createLocal);
-    virtual void AddParticle(RwMatrix* mat, RwV3d* vel, float timeSince, FxPrtMult_c* fxMults, float zRot, float brightness, bool createLocal);
+    virtual void AddParticle(rw::V3d* pos, rw::V3d* vel, float timeSince, FxPrtMult_c* fxMults, float zRot, float brightness, bool createLocal);
+    virtual void AddParticle(rw::Matrix* mat, rw::V3d* vel, float timeSince, FxPrtMult_c* fxMults, float zRot, float brightness, bool createLocal);
     void CreateParticles(float currTime, float deltaTime);
-    FxEmitterPrt_c* CreateParticle(EmissionInfo_t* emissionInfo, RwMatrix* wldMat, RwV3d* velOverride, float timeSince, FxPrtMult_c* fxMults, float brightness, bool createLocal);
+    FxEmitterPrt_c* CreateParticle(EmissionInfo_t* emissionInfo, rw::Matrix* wldMat, rw::V3d* velOverride, float timeSince, FxPrtMult_c* fxMults, float brightness, bool createLocal);
 };
 
 // defined in fxEmitter.cpp; that this header declares them is unconfirmed
-void RenderBegin(RwRaster* pRaster, RwMatrix* pMatrix, uint32 rwFlags);
+void RenderBegin(rw::Raster* pRaster, rw::Matrix* pMatrix, uint32 rwFlags);
 void RenderAddTri(float x1, float y1, float z1, float x2, float y2, float z2, float x3, float y3, float z3, float u1, float v1, float u2, float v2, float u3, float v3, int32 r1,
                   int32 g1, int32 b1, int32 a1, int32 r2, int32 g2, int32 b2, int32 a2, int32 r3, int32 g3, int32 b3, int32 a3);
 void RenderEnd();

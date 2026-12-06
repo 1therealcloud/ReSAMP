@@ -4,7 +4,6 @@
 #include "../Core/dma.h"
 #include "Object.h"
 
-#include <rwcore.h>
 
 class CPed;
 
@@ -14,7 +13,7 @@ class CHandObject : public CObject
 private:
     CPed* m_pOwner;        // 0x17c
     int32 m_boneIndex;     // 0x180
-    RwTexture* m_pTexture; // 0x184
+    rw::Texture* m_pTexture; // 0x184
     bool m_firstFrame;     // 0x188
 
 public:

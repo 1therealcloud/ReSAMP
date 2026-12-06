@@ -12,20 +12,20 @@
 #include "../Vehicles/handlingMgr.h"
 
 int32 NumExtraDirLightsInWorld;
-RpLight* pExtraDirectionals[6];
-RpLight* pDirect;
-RpLight* pAmbient;
-RwRGBAReal AmbientLightColourForFrame;
-RwRGBAReal AmbientLightColourForFrame_PedsCarsAndObjects;
-RwRGBAReal DirectionalLightColourForFrame;
-RwRGBAReal FullLight = {1.0f, 1.0f, 1.0f, 1.0f};
+rw::Light* pExtraDirectionals[6];
+rw::Light* pDirect;
+rw::Light* pAmbient;
+rw::RGBAf AmbientLightColourForFrame;
+rw::RGBAf AmbientLightColourForFrame_PedsCarsAndObjects;
+rw::RGBAf DirectionalLightColourForFrame;
+rw::RGBAf FullLight = {1.0f, 1.0f, 1.0f, 1.0f};
 
-static RwRGBAReal AmbientLightColour;
-static RwRGBAReal DirectionalLightColour;
+static rw::RGBAf AmbientLightColour;
+static rw::RGBAf DirectionalLightColour;
 
-void SetLightsWithTimeOfDayColour(RpWorld* world)
+void SetLightsWithTimeOfDayColour(rw::World* world)
 {
-    RwMatrix Matrix;
+    rw::Matrix Matrix;
     CVector OtherVec1, OtherVec2;
 
     if (pAmbient)
@@ -44,7 +44,7 @@ void SetLightsWithTimeOfDayColour(RpWorld* world)
             AmbientLightColourForFrame_PedsCarsAndObjects.red = AmbientLightColourForFrame_PedsCarsAndObjects.green = AmbientLightColourForFrame_PedsCarsAndObjects.blue = 1.0f;
         }
 
-        RpLightSetColor(pAmbient, &AmbientLightColourForFrame);
+        pAmbient->setColor(AmbientLightColourForFrame.red, AmbientLightColourForFrame.green, AmbientLightColourForFrame.blue);
     }
 
     if (pDirect)
@@ -53,7 +53,7 @@ void SetLightsWithTimeOfDayColour(RpWorld* world)
         DirectionalLightColourForFrame.green = CMaths::MultNorm(CTimeCycle::GetDirectionalGreen(), CCoronas::LightsMult);
         DirectionalLightColourForFrame.blue = CMaths::MultNorm(CTimeCycle::GetDirectionalBlue(), CCoronas::LightsMult);
 
-        RpLightSetColor(pDirect, &DirectionalLightColourForFrame);
+        pDirect->setColor(DirectionalLightColourForFrame.red, DirectionalLightColourForFrame.green, DirectionalLightColourForFrame.blue);
 
         CVector vecToSun = CTimeCycle::m_vecDirnLightToSun;
 
@@ -71,13 +71,13 @@ void SetLightsWithTimeOfDayColour(RpWorld* world)
         Matrix.up.x = OtherVec2.x;
         Matrix.up.y = OtherVec2.y;
         Matrix.up.z = OtherVec2.z;
-        RwFrameTransform(RpLightGetFrame(pDirect), &Matrix, rwCOMBINEREPLACE);
+        pDirect->getFrame()->transform(&Matrix, rw::COMBINEREPLACE);
     }
 }
 
-void LightsEnable(RwBool enable) {}
+void LightsEnable(rw::bool32 enable) {}
 
-RpWorld* LightsDestroy(RpWorld* world)
+rw::World* LightsDestroy(rw::World* world)
 {
     int16 ExtraDirNum;
 
@@ -85,16 +85,16 @@ RpWorld* LightsDestroy(RpWorld* world)
     {
         if (pAmbient)
         {
-            RpWorldRemoveLight(world, pAmbient);
-            RpLightDestroy(pAmbient);
+            world->removeLight(pAmbient);
+            pAmbient->destroy();
             pAmbient = NULL;
         }
 
         if (pDirect)
         {
-            RpWorldRemoveLight(world, pDirect);
-            RwFrameDestroy(RpLightGetFrame(pDirect));
-            RpLightDestroy(pDirect);
+            world->removeLight(pDirect);
+            pDirect->getFrame()->destroy();
+            pDirect->destroy();
             pDirect = NULL;
         }
 
@@ -102,9 +102,9 @@ RpWorld* LightsDestroy(RpWorld* world)
         {
             if (pExtraDirectionals[ExtraDirNum])
             {
-                RpWorldRemoveLight(world, pExtraDirectionals[ExtraDirNum]);
-                RwFrameDestroy(RpLightGetFrame(pExtraDirectionals[ExtraDirNum]));
-                RpLightDestroy(pExtraDirectionals[ExtraDirNum]);
+                world->removeLight(pExtraDirectionals[ExtraDirNum]);
+                pExtraDirectionals[ExtraDirNum]->getFrame()->destroy();
+                pExtraDirectionals[ExtraDirNum]->destroy();
                 pExtraDirectionals[ExtraDirNum] = NULL;
             }
         }
@@ -113,31 +113,31 @@ RpWorld* LightsDestroy(RpWorld* world)
     return world;
 }
 
-void WorldReplaceNormalLightsWithScorched(RpWorld* world, float Darkness)
+void WorldReplaceNormalLightsWithScorched(rw::World* world, float Darkness)
 {
-    RwRGBAReal color;
+    rw::RGBAf color;
 
     color.red = Darkness;
     color.green = Darkness;
     color.blue = Darkness;
-    RpLightSetColor(pAmbient, &color);
-    RpLightSetFlags(pDirect, 0);
+    pAmbient->setColor(color.red, color.green, color.blue);
+    pDirect->setFlags(0);
 }
 
-void WorldReplaceScorchedLightsWithNormal(RpWorld* world)
+void WorldReplaceScorchedLightsWithNormal(rw::World* world)
 {
-    RpLightSetColor(pAmbient, &AmbientLightColourForFrame);
-    RpLightSetFlags(pDirect, rpLIGHTLIGHTATOMICS);
+    pAmbient->setColor(AmbientLightColourForFrame.red, AmbientLightColourForFrame.green, AmbientLightColourForFrame.blue);
+    pDirect->setFlags(rw::Light::LIGHTATOMICS);
 }
 
 float LightStrengths[6];
 
-void AddAnExtraDirectionalLight(RpWorld* world, float DirX, float DirY, float DirZ, float R, float G, float B)
+void AddAnExtraDirectionalLight(rw::World* world, float DirX, float DirY, float DirZ, float R, float G, float B)
 {
-    RwRGBAReal color;
+    rw::RGBAf color;
     CVector OtherVec1, OtherVec2;
-    RwFrame* pFrame;
-    RwMatrix* pMatrix;
+    rw::Frame* pFrame;
+    rw::Matrix* pMatrix;
     float OurStrength, LowestStrength;
     int32 SlotToBeAdded;
     int32 C;
@@ -174,19 +174,19 @@ void AddAnExtraDirectionalLight(RpWorld* world, float DirX, float DirY, float Di
         color.red = R;
         color.green = G;
         color.blue = B;
-        RpLightSetColor(pExtraDirectionals[SlotToBeAdded], &color);
+        pExtraDirectionals[SlotToBeAdded]->setColor(color.red, color.green, color.blue);
 
-        pFrame = RpLightGetFrame(pExtraDirectionals[SlotToBeAdded]);
-        pMatrix = RwFrameGetMatrix(pFrame);
+        pFrame = pExtraDirectionals[SlotToBeAdded]->getFrame();
+        pMatrix = (&pFrame->matrix);
 
         pMatrix->at.x = -DirX;
         pMatrix->at.y = -DirY;
         pMatrix->at.z = -DirZ;
 
-        RwMatrixUpdate(pMatrix);
-        RwFrameUpdateObjects(pFrame);
+        pMatrix->update();
+        pFrame->updateObjects();
 
-        RpLightSetFlags(pExtraDirectionals[SlotToBeAdded], rpLIGHTLIGHTATOMICS);
+        pExtraDirectionals[SlotToBeAdded]->setFlags(rw::Light::LIGHTATOMICS);
 
         LightStrengths[SlotToBeAdded] = OurStrength;
 
@@ -194,12 +194,12 @@ void AddAnExtraDirectionalLight(RpWorld* world, float DirX, float DirY, float Di
     }
 }
 
-void RemoveExtraDirectionalLights(RpWorld* world)
+void RemoveExtraDirectionalLights(rw::World* world)
 {
     int32 C;
 
     for (C = 0; C < 6; C++)
-        RpLightSetFlags(pExtraDirectionals[C], 0);
+        pExtraDirectionals[C]->setFlags(0);
 
     NumExtraDirLightsInWorld = 0;
 }
@@ -213,8 +213,8 @@ void SetAmbientAndDirectionalColours(float Mult)
     DirectionalLightColour.green = CMaths::MultNorm(DirectionalLightColourForFrame.green, Mult);
     DirectionalLightColour.blue = CMaths::MultNorm(DirectionalLightColourForFrame.blue, Mult);
 
-    RpLightSetColor(pAmbient, &AmbientLightColour);
-    RpLightSetColor(pDirect, &DirectionalLightColour);
+    pAmbient->setColor(AmbientLightColour.red, AmbientLightColour.green, AmbientLightColour.blue);
+    pDirect->setColor(DirectionalLightColour.red, DirectionalLightColour.green, DirectionalLightColour.blue);
 }
 
 void SetFlashyColours(float Mult)
@@ -228,8 +228,8 @@ void SetFlashyColours(float Mult)
         DirectionalLightColour.green = DirectionalLightColourForFrame.green;
         DirectionalLightColour.blue = DirectionalLightColourForFrame.blue;
 
-        RpLightSetColor(pAmbient, &AmbientLightColour);
-        RpLightSetColor(pDirect, &DirectionalLightColour);
+        pAmbient->setColor(AmbientLightColour.red, AmbientLightColour.green, AmbientLightColour.blue);
+        pDirect->setColor(DirectionalLightColour.red, DirectionalLightColour.green, DirectionalLightColour.blue);
     }
     else
     {
@@ -248,8 +248,8 @@ void SetFlashyColours_Mild(float Mult)
         DirectionalLightColour.green = DirectionalLightColourForFrame.green;
         DirectionalLightColour.blue = DirectionalLightColourForFrame.blue;
 
-        RpLightSetColor(pAmbient, &AmbientLightColour);
-        RpLightSetColor(pDirect, &DirectionalLightColour);
+        pAmbient->setColor(AmbientLightColour.red, AmbientLightColour.green, AmbientLightColour.blue);
+        pDirect->setColor(DirectionalLightColour.red, DirectionalLightColour.green, DirectionalLightColour.blue);
     }
     else
     {
@@ -267,24 +267,24 @@ void SetBrightMarkerColours(float Mult)
     DirectionalLightColour.green = 1.0f;
     DirectionalLightColour.blue = 1.0f;
 
-    RpLightSetColor(pAmbient, &AmbientLightColour);
-    RpLightSetColor(pDirect, &DirectionalLightColour);
+    pAmbient->setColor(AmbientLightColour.red, AmbientLightColour.green, AmbientLightColour.blue);
+    pDirect->setColor(DirectionalLightColour.red, DirectionalLightColour.green, DirectionalLightColour.blue);
 }
 
 void ReSetAmbientAndDirectionalColours()
 {
-    RpLightSetColor(pAmbient, &AmbientLightColourForFrame);
-    RpLightSetColor(pDirect, &DirectionalLightColourForFrame);
+    pAmbient->setColor(AmbientLightColourForFrame.red, AmbientLightColourForFrame.green, AmbientLightColourForFrame.blue);
+    pDirect->setColor(DirectionalLightColourForFrame.red, DirectionalLightColourForFrame.green, DirectionalLightColourForFrame.blue);
 }
 
 void DeActivateDirectional()
 {
-    RpLightSetFlags(pDirect, 0);
+    pDirect->setFlags(0);
 }
 
 void ActivateDirectional()
 {
-    RpLightSetFlags(pDirect, rpLIGHTLIGHTATOMICS);
+    pDirect->setFlags(rw::Light::LIGHTATOMICS);
 }
 
 uint8 IndicateR[7] = {0, 255, 0, 0, 255, 255, 0};
@@ -297,27 +297,27 @@ void SetAmbientColoursToIndicateRoadGroup(int32 Number)
     AmbientLightColour.green = IndicateG[Number % 7] / 255.0f;
     AmbientLightColour.blue = IndicateB[Number % 7] / 255.0f;
 
-    RpLightSetColor(pAmbient, &AmbientLightColour);
+    pAmbient->setColor(AmbientLightColour.red, AmbientLightColour.green, AmbientLightColour.blue);
 }
 
 void SetFullAmbient()
 {
-    RpLightSetColor(pAmbient, &FullLight);
+    pAmbient->setColor(FullLight.red, FullLight.green, FullLight.blue);
 }
 
 void SetAmbientColours()
 {
-    RpLightSetColor(pAmbient, &AmbientLightColourForFrame);
+    pAmbient->setColor(AmbientLightColourForFrame.red, AmbientLightColourForFrame.green, AmbientLightColourForFrame.blue);
 }
 
-void SetAmbientColours(RwRGBAReal* pRgba)
+void SetAmbientColours(rw::RGBAf* pRgba)
 {
-    RpLightSetColor(pAmbient, pRgba);
+    pAmbient->setColor(pRgba->red, pRgba->green, pRgba->blue);
 }
 
-void SetDirectionalColours(RwRGBAReal* pRgba)
+void SetDirectionalColours(rw::RGBAf* pRgba)
 {
-    RpLightSetColor(pDirect, pRgba);
+    pDirect->setColor(pRgba->red, pRgba->green, pRgba->blue);
 }
 
 void SetLightColoursForPedsCarsAndObjects(float Mult)
@@ -334,18 +334,18 @@ void SetLightColoursForPedsCarsAndObjects(float Mult)
     AmbientLightColour.green = CTimeCycle::m_BrightnessAddedToAmbientGreen + AmbientLightColour.green;
     AmbientLightColour.blue = CTimeCycle::m_BrightnessAddedToAmbientBlue + AmbientLightColour.blue;
 
-    RpLightSetColor(pAmbient, &AmbientLightColour);
-    RpLightSetColor(pDirect, &DirectionalLightColour);
+    pAmbient->setColor(AmbientLightColour.red, AmbientLightColour.green, AmbientLightColour.blue);
+    pDirect->setColor(DirectionalLightColour.red, DirectionalLightColour.green, DirectionalLightColour.blue);
 }
 
 void SetLightsForInfraredVisionHeatObjects()
 {
-    RpLightSetColor(pAmbient, &CPostEffects::m_fInfraredVisionHeatObjectCol);
-    RpLightSetColor(pDirect, &CPostEffects::m_fInfraredVisionHeatObjectCol);
+    pAmbient->setColor(CPostEffects::m_fInfraredVisionHeatObjectCol.red, CPostEffects::m_fInfraredVisionHeatObjectCol.green, CPostEffects::m_fInfraredVisionHeatObjectCol.blue);
+    pDirect->setColor(CPostEffects::m_fInfraredVisionHeatObjectCol.red, CPostEffects::m_fInfraredVisionHeatObjectCol.green, CPostEffects::m_fInfraredVisionHeatObjectCol.blue);
 }
 
-static RwRGBAReal originalAmbientColour;
-static RwRGBAReal originalDirectionalColour;
+static rw::RGBAf originalAmbientColour;
+static rw::RGBAf originalDirectionalColour;
 
 void StoreAndSetLightsForInfraredVisionHeatObjects()
 {
@@ -357,22 +357,22 @@ void StoreAndSetLightsForInfraredVisionHeatObjects()
 
 void RestoreLightsForInfraredVisionHeatObjects()
 {
-    RpLightSetColor(pAmbient, &originalAmbientColour);
-    RpLightSetColor(pDirect, &originalDirectionalColour);
+    pAmbient->setColor(originalAmbientColour.red, originalAmbientColour.green, originalAmbientColour.blue);
+    pDirect->setColor(originalDirectionalColour.red, originalDirectionalColour.green, originalDirectionalColour.blue);
 }
 
 void SetLightsForInfraredVisionDefaultObjects()
 {
-    RwRGBAReal InfraredVisionFXColorDefault = {0.0f, 0.0f, 1.0f, 1.0f};
+    rw::RGBAf InfraredVisionFXColorDefault = {0.0f, 0.0f, 1.0f, 1.0f};
 
-    RpLightSetColor(pAmbient, &InfraredVisionFXColorDefault);
-    RpLightSetColor(pDirect, &InfraredVisionFXColorDefault);
+    pAmbient->setColor(InfraredVisionFXColorDefault.red, InfraredVisionFXColorDefault.green, InfraredVisionFXColorDefault.blue);
+    pDirect->setColor(InfraredVisionFXColorDefault.red, InfraredVisionFXColorDefault.green, InfraredVisionFXColorDefault.blue);
 }
 
 void SetLightsForNightVision()
 {
-    RwRGBAReal NightVisionFXColor = {0.0f, 1.0f, 0.0f, 1.0f};
+    rw::RGBAf NightVisionFXColor = {0.0f, 1.0f, 0.0f, 1.0f};
 
-    RpLightSetColor(pAmbient, &NightVisionFXColor);
-    RpLightSetColor(pDirect, &NightVisionFXColor);
+    pAmbient->setColor(NightVisionFXColor.red, NightVisionFXColor.green, NightVisionFXColor.blue);
+    pDirect->setColor(NightVisionFXColor.red, NightVisionFXColor.green, NightVisionFXColor.blue);
 }

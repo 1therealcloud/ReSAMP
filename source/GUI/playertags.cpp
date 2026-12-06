@@ -33,7 +33,7 @@ void CPlayerTags::EndLabel() {}
 
 static bool ProjectTag(const CVector* position, float distance, float* x, float* y)
 {
-    RwV3d point = {position->x, position->y, position->z + distance * s_distanceHeight + s_heightLift};
+    rw::V3d point = {position->x, position->y, position->z + distance * s_distanceHeight + s_heightLift};
     float sx, sy;
     if (!GuiWorldToScreen(point, &sx, &sy))
         return false;
@@ -118,7 +118,7 @@ static void ForEachTaggedPlayer(F draw)
         float distance = (ped->GetPosition() - camera).Magnitude();
         if (!(distance <= drawDistance))
             continue;
-        RwV3d bone;
+        rw::V3d bone;
         ped->GetBonePosition(bone, BONETAG_HEAD, false);
         CVector position(bone.x, bone.y, bone.z);
         if (!CWorld::GetIsLineOfSightClear(camera, position, true, false, false, true, false, false, false))

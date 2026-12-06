@@ -1531,7 +1531,7 @@ void CEventDamage::ComputeDeathAnim(CPed* pPed, bool bAtGenerateEventStage)
          pPed->GetPedIntelligence()->GetTaskActiveSimplest()->GetTaskType() == CTaskTypes::TASK_SIMPLE_GET_UP))
     {
         m_bFallDown = true;
-        if (RpAnimBlendClumpGetFirstAssociation((RpClump*)pPed->m_pRwObject, ABA_FLAG_USER4))
+        if (RpAnimBlendClumpGetFirstAssociation((rw::Clump*)pPed->m_pRwObject, ABA_FLAG_USER4))
             m_nAnimId = ANIM_STD_HIT_FLOOR_FRONT;
         else
             m_nAnimId = ANIM_STD_HIT_FLOOR;
@@ -1775,7 +1775,7 @@ void CEventDamage::ComputeDamageAnim(CPed* pPed, bool bAtGenerateEventStage)
         (pTaskSimplest->GetTaskType() == CTaskTypes::TASK_SIMPLE_FALL || pTaskSimplest->GetTaskType() == CTaskTypes::TASK_SIMPLE_GET_UP))
     {
         m_bFallDown = true;
-        if (RpAnimBlendClumpGetFirstAssociation((RpClump*)pPed->m_pRwObject, ABA_FLAG_USER4))
+        if (RpAnimBlendClumpGetFirstAssociation((rw::Clump*)pPed->m_pRwObject, ABA_FLAG_USER4))
             m_nAnimId = ANIM_STD_HIT_FLOOR_FRONT;
         else
             m_nAnimId = ANIM_STD_HIT_FLOOR;

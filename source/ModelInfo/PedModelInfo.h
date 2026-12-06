@@ -76,8 +76,8 @@ public:
     {
         return MI_TYPE_PED;
     }
-    virtual void SetClump(RpClump* pClump);
-    void SetLowDetailClump(RpClump*);
+    virtual void SetClump(rw::Clump* pClump);
+    void SetLowDetailClump(rw::Clump*);
     virtual void DeleteRwObject();
     void SetMotionAnimGroup(AssocGroupId grp)
     {
@@ -127,7 +127,7 @@ public:
     {
         return m_flags & (1 << type);
     }
-    static RwTexture* GetLastFaceTexture();
+    static rw::Texture* GetLastFaceTexture();
     CColModel* GetHitColModel()
     {
         return m_pHitColModel;
@@ -145,9 +145,9 @@ public:
     {
         return m_radio2;
     }
-    void CreateHitColModelSkinned(RpClump* pClump);
-    CColModel* AnimatePedColModelSkinned(RpClump* pClump);
-    CColModel* AnimatePedColModelSkinnedWorld(RpClump* pClump);
+    void CreateHitColModelSkinned(rw::Clump* pClump);
+    CColModel* AnimatePedColModelSkinned(rw::Clump* pClump);
+    CColModel* AnimatePedColModelSkinnedWorld(rw::Clump* pClump);
     void SetAudioPedType(int16 apt)
     {
         m_AudioPedType = apt;

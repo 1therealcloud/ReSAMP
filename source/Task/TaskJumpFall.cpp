@@ -118,8 +118,6 @@
 #include "TaskFlee.h"
 #include "TaskPlayer.h"
 
-#include <rphanim.h>
-#include <rtquat.h>
 
 // windows.h's macro would turn CAnimBlendAssociation::GetCurrentTime into GetTickCount
 #undef GetCurrentTime
@@ -188,8 +186,8 @@ float CTaskSimpleJetPack::LEG_SWING_MAX_ANGLE = DEGTORAD(45.0f);
 float CTaskSimpleJetPack::LEG_SWING_DELTA_V_MULT = -0.2f;
 float CTaskSimpleJetPack::LEG_SWING_GRAVITY_MULT = 0.01f;
 float CTaskSimpleJetPack::LEG_SWING_DAMP_FRAC = 0.98f;
-RwV3d JETPACK_POS_OFFSET = {0.1f, 0.08f, 0.0f};
-RwV3d JETPACK_ROT_AXIS = {0.0f, 1.0f, 0.0f};
+rw::V3d JETPACK_POS_OFFSET = {0.1f, 0.08f, 0.0f};
+rw::V3d JETPACK_ROT_AXIS = {0.0f, 1.0f, 0.0f};
 
 static TweakFloat JETPACK_HEIGHT_LIMIT_ABOVE_GROUND = 100.0f;
 static TweakFloat JETPACK_LIMIT_Z_VEC = 0.75f;
@@ -316,11 +314,11 @@ bool CTaskSimpleGetUp::StartAnim(CPed* pPed)
         pPed->m_pNOCollisionVehicle = NULL;
     }
 
-    CAnimBlendAssociation* pFallAnim = RpAnimBlendClumpGetFirstAssociation((RpClump*)pPed->m_pRwObject, ABA_FLAG_USER4);
+    CAnimBlendAssociation* pFallAnim = RpAnimBlendClumpGetFirstAssociation((rw::Clump*)pPed->m_pRwObject, ABA_FLAG_USER4);
     if (pFallAnim)
-        m_pAnim = CAnimManager::BlendAnimation((RpClump*)pPed->m_pRwObject, ANIM_STD_PED, ANIM_STD_GET_UP_FRONT, 1000.0f);
+        m_pAnim = CAnimManager::BlendAnimation((rw::Clump*)pPed->m_pRwObject, ANIM_STD_PED, ANIM_STD_GET_UP_FRONT, 1000.0f);
     else
-        m_pAnim = CAnimManager::BlendAnimation((RpClump*)pPed->m_pRwObject, ANIM_STD_PED, ANIM_STD_GET_UP, 1000.0f);
+        m_pAnim = CAnimManager::BlendAnimation((rw::Clump*)pPed->m_pRwObject, ANIM_STD_PED, ANIM_STD_GET_UP, 1000.0f);
     m_pAnim->SetFinishCallback(FinishAnimGetUpCB, this);
     pPed->SetPedState(PED_IDLE);
     return true;
@@ -400,13 +398,13 @@ CTaskSimpleFall::~CTaskSimpleFall()
 
 bool CTaskSimpleFall::MakeAbortable(CPed* pPed, const int iPriority, const CEvent* pEvent)
 {
-    CAnimBlendAssociation* pFallingAnim = RpAnimBlendClumpGetAssociation((RpClump*)pPed->m_pRwObject, ANIM_STD_FALL_ONFRONT);
+    CAnimBlendAssociation* pFallingAnim = RpAnimBlendClumpGetAssociation((rw::Clump*)pPed->m_pRwObject, ANIM_STD_FALL_ONFRONT);
     if (!pFallingAnim)
-        pFallingAnim = RpAnimBlendClumpGetAssociation((RpClump*)pPed->m_pRwObject, ANIM_STD_FALL_ONBACK);
+        pFallingAnim = RpAnimBlendClumpGetAssociation((rw::Clump*)pPed->m_pRwObject, ANIM_STD_FALL_ONBACK);
 
     if (iPriority == ABORT_PRIORITY_IMMEDIATE)
     {
-        CAnimBlendAssociation* pAnim = RpAnimBlendClumpGetAssociation((RpClump*)pPed->GetRwObject(), m_animID);
+        CAnimBlendAssociation* pAnim = RpAnimBlendClumpGetAssociation((rw::Clump*)pPed->GetRwObject(), m_animID);
         if (pAnim)
             pAnim->SetBlendDelta(-1000.0f);
         if (pFallingAnim)
@@ -472,22 +470,22 @@ void CTaskSimpleFall::ProcessFall(CPed* pPed)
     if (pPed->IsPlayer() && (pPed->m_nPedFlags.bKnockedUpIntoAir || pPed->m_nPedFlags.bKnockedOffBike) && !pPed->GetIsStanding())
     {
         CAnimBlendAssociation *pFallAnim, *pFallingAnim;
-        pFallAnim = RpAnimBlendClumpGetFirstAssociation((RpClump*)pPed->m_pRwObject, ABA_FLAG_ISPARTIAL);
+        pFallAnim = RpAnimBlendClumpGetFirstAssociation((rw::Clump*)pPed->m_pRwObject, ABA_FLAG_ISPARTIAL);
         if (pFallAnim && (pFallAnim->GetAnimId() == ANIM_STD_FALL_ONBACK || pFallAnim->GetAnimId() == ANIM_STD_FALL_ONFRONT))
             pFallingAnim = pFallAnim;
         else
-            pFallingAnim = RpAnimBlendClumpGetAssociation((RpClump*)pPed->m_pRwObject, ANIM_STD_FALL_ONBACK);
+            pFallingAnim = RpAnimBlendClumpGetAssociation((rw::Clump*)pPed->m_pRwObject, ANIM_STD_FALL_ONBACK);
         if (!pFallingAnim)
-            pFallingAnim = RpAnimBlendClumpGetAssociation((RpClump*)pPed->m_pRwObject, ANIM_STD_FALL_ONFRONT);
+            pFallingAnim = RpAnimBlendClumpGetAssociation((rw::Clump*)pPed->m_pRwObject, ANIM_STD_FALL_ONFRONT);
 
         // The line table: `!pFallingAnim` first (its && at column 20), 0.8f first in the product (column 70), and the
         // speed-up test an else-if of this one (line 456, column 11), with no return in this block
         if (!pFallingAnim && pFallAnim && pFallAnim->GetCurrentTime() > FALL_TUMBLE_START_ANIM_FRAC * pFallAnim->GetTotalTime())
         {
             if (pFallAnim->IsFlagSet(ABA_FLAG_USER4))
-                CAnimManager::BlendAnimation((RpClump*)pPed->m_pRwObject, ANIM_STD_PED, ANIM_STD_FALL_ONFRONT, 8.0f);
+                CAnimManager::BlendAnimation((rw::Clump*)pPed->m_pRwObject, ANIM_STD_PED, ANIM_STD_FALL_ONFRONT, 8.0f);
             else
-                CAnimManager::BlendAnimation((RpClump*)pPed->m_pRwObject, ANIM_STD_PED, ANIM_STD_FALL_ONBACK, 8.0f);
+                CAnimManager::BlendAnimation((rw::Clump*)pPed->m_pRwObject, ANIM_STD_PED, ANIM_STD_FALL_ONBACK, 8.0f);
         }
         else if (pFallingAnim && pFallingAnim->GetBlendAmount() > FALL_TUMBLE_MIN_BLEND && pFallingAnim->GetBlendDelta() >= 0.0f &&
                  pFallingAnim->GetCurrentTime() > ms_fFallingLoopEnd && pFallingAnim->GetCurrentTime() - pFallingAnim->GetTimeStep() <= ms_fFallingLoopEnd)
@@ -502,15 +500,15 @@ void CTaskSimpleFall::ProcessFall(CPed* pPed)
     else if ((pPed->m_nPedFlags.bKnockedUpIntoAir || pPed->m_nPedFlags.bKnockedOffBike) && pPed->GetIsStanding() && !pPed->GetWasStanding())
     {
         CAnimBlendAssociation* pAnim;
-        if ((pAnim = RpAnimBlendClumpGetAssociation((RpClump*)pPed->m_pRwObject, ANIM_STD_FALL_ONBACK)) ||
-            (pAnim = RpAnimBlendClumpGetAssociation((RpClump*)pPed->m_pRwObject, ANIM_STD_FALL_ONFRONT)))
+        if ((pAnim = RpAnimBlendClumpGetAssociation((rw::Clump*)pPed->m_pRwObject, ANIM_STD_FALL_ONBACK)) ||
+            (pAnim = RpAnimBlendClumpGetAssociation((rw::Clump*)pPed->m_pRwObject, ANIM_STD_FALL_ONFRONT)))
         {
             pPed->m_nPedFlags.bKnockedUpIntoAir = false;
             pAnim->SetSpeed(FALL_LANDED_ANIM_SPEED);
         }
         else
         {
-            pAnim = RpAnimBlendClumpGetFirstAssociation((RpClump*)pPed->m_pRwObject, ABA_FLAG_ISPARTIAL);
+            pAnim = RpAnimBlendClumpGetFirstAssociation((rw::Clump*)pPed->m_pRwObject, ABA_FLAG_ISPARTIAL);
             if (pAnim && !pAnim->IsFlagSet(ABA_FLAG_ISPLAYING))
                 pPed->m_nPedFlags.bKnockedUpIntoAir = false;
         }
@@ -524,16 +522,16 @@ bool CTaskSimpleFall::StartAnim(CPed* pPed)
 
     if (m_animID == ANIM_STD_NUM)
     {
-        m_pAnim = RpAnimBlendClumpGetAssociation((RpClump*)pPed->m_pRwObject, ANIM_STD_BIKE_FALLOFF);
+        m_pAnim = RpAnimBlendClumpGetAssociation((rw::Clump*)pPed->m_pRwObject, ANIM_STD_BIKE_FALLOFF);
         if (!m_pAnim)
-            m_pAnim = RpAnimBlendClumpGetAssociation((RpClump*)pPed->m_pRwObject, ANIM_STD_BIKE_FALLBACK);
+            m_pAnim = RpAnimBlendClumpGetAssociation((rw::Clump*)pPed->m_pRwObject, ANIM_STD_BIKE_FALLBACK);
 
         if (m_pAnim)
             m_pAnim->SetFinishCallback(FinishAnimFallCB, this);
     }
     else
     {
-        m_pAnim = RpAnimBlendClumpGetAssociation((RpClump*)pPed->m_pRwObject, m_animID);
+        m_pAnim = RpAnimBlendClumpGetAssociation((rw::Clump*)pPed->m_pRwObject, m_animID);
         if (m_pAnim)
         {
             m_pAnim->SetCurrentTime(0.0f);
@@ -545,7 +543,7 @@ bool CTaskSimpleFall::StartAnim(CPed* pPed)
         }
         else
         {
-            m_pAnim = CAnimManager::BlendAnimation((RpClump*)pPed->m_pRwObject, m_animGroup, m_animID, 8.0f);
+            m_pAnim = CAnimManager::BlendAnimation((rw::Clump*)pPed->m_pRwObject, m_animGroup, m_animID, 8.0f);
             m_pAnim->SetFlag(ABA_FLAG_ISBLENDAUTOREMOVE);
             m_pAnim->ClearFlag(ABA_FLAG_ISFINISHAUTOREMOVE);
             m_pAnim->SetFinishCallback(FinishAnimFallCB, this);
@@ -936,17 +934,17 @@ bool CTaskSimpleInAir::ProcessPed(CPed* pPed)
 
         if (m_bIsJumping)
         {
-            m_pAnim = RpAnimBlendClumpGetAssociation((RpClump*)pPed->m_pRwObject, ANIM_STD_JUMP_GLIDE);
+            m_pAnim = RpAnimBlendClumpGetAssociation((rw::Clump*)pPed->m_pRwObject, ANIM_STD_JUMP_GLIDE);
             if (!m_pAnim)
-                m_pAnim = RpAnimBlendClumpGetAssociation((RpClump*)pPed->m_pRwObject, ANIM_STD_CLIMB_GRAB);
+                m_pAnim = RpAnimBlendClumpGetAssociation((rw::Clump*)pPed->m_pRwObject, ANIM_STD_CLIMB_GRAB);
             if (!m_pAnim || (m_pAnim->GetBlendAmount() < 1.0f && m_pAnim->GetBlendDelta() <= 0.0f))
-                CAnimManager::BlendAnimation((RpClump*)pPed->m_pRwObject, ANIM_STD_PED, ANIM_STD_JUMP_GLIDE, 4.0f);
+                CAnimManager::BlendAnimation((rw::Clump*)pPed->m_pRwObject, ANIM_STD_PED, ANIM_STD_JUMP_GLIDE, 4.0f);
         }
         else if (m_bIsFallingToDeath)
         {
             if (pPed->m_vecMoveSpeed.z <= IN_AIR_FALLTODEATH_ANIMSTART_VEL)
             {
-                m_pAnim = CAnimManager::BlendAnimation((RpClump*)pPed->m_pRwObject, ANIM_STD_PED, ANIM_STD_FALL_GLIDE, 4.0f);
+                m_pAnim = CAnimManager::BlendAnimation((rw::Clump*)pPed->m_pRwObject, ANIM_STD_PED, ANIM_STD_FALL_GLIDE, 4.0f);
                 m_pAnim->SetDeleteCallback(DeleteInAirAnimCB, this);
                 m_pAnim->SetBlendDelta(0.5f);
                 m_pAnim->SetBlendAmount(1.0f);
@@ -955,9 +953,9 @@ bool CTaskSimpleInAir::ProcessPed(CPed* pPed)
         else
         {
             if (!m_pAnim)
-                m_pAnim = RpAnimBlendClumpGetAssociation((RpClump*)pPed->m_pRwObject, ANIM_STD_CLIMB_GRAB);
+                m_pAnim = RpAnimBlendClumpGetAssociation((rw::Clump*)pPed->m_pRwObject, ANIM_STD_CLIMB_GRAB);
             if (!m_pAnim || (m_pAnim->GetBlendAmount() < 1.0f && m_pAnim->GetBlendDelta() <= 0.0f))
-                m_pAnim = CAnimManager::BlendAnimation((RpClump*)pPed->m_pRwObject, ANIM_STD_PED, ANIM_STD_FALL_GLIDE, 4.0f);
+                m_pAnim = CAnimManager::BlendAnimation((rw::Clump*)pPed->m_pRwObject, ANIM_STD_PED, ANIM_STD_FALL_GLIDE, 4.0f);
         }
 
         if (m_pAnim)
@@ -1006,7 +1004,7 @@ bool CTaskSimpleInAir::ProcessPed(CPed* pPed)
                 if (pPed->m_vecMoveSpeed.z < -IN_AIR_FALL_ANIM_SPEED && (m_pAnim == NULL || m_pAnim->GetAnimId() != ANIM_STD_FALL) && m_pAnim)
                 {
                     m_pAnim->SetDeleteCallback(CDefaultAnimCallback::DefaultAnimCB, NULL);
-                    m_pAnim = CAnimManager::BlendAnimation((RpClump*)pPed->m_pRwObject, ANIM_STD_PED, ANIM_STD_FALL, 4.0f);
+                    m_pAnim = CAnimManager::BlendAnimation((rw::Clump*)pPed->m_pRwObject, ANIM_STD_PED, ANIM_STD_FALL, 4.0f);
                     m_pAnim->SetDeleteCallback(DeleteInAirAnimCB, this);
                 }
             }
@@ -1115,7 +1113,7 @@ bool CTaskSimpleLand::ProcessPed(CPed* pPed)
             AnimationId moveAnims[LAND_NUM_MOVE_ANIMS] = {ANIM_STD_WALK, ANIM_STD_RUN, ANIM_STD_RUNFAST};
             for (int32 i = 0; i < LAND_NUM_MOVE_ANIMS; i++)
             {
-                m_pAnim = RpAnimBlendClumpGetAssociation((RpClump*)pPed->m_pRwObject, moveAnims[i]);
+                m_pAnim = RpAnimBlendClumpGetAssociation((rw::Clump*)pPed->m_pRwObject, moveAnims[i]);
                 if (m_pAnim)
                     m_pAnim->SetCurrentTime(0.0f);
             }
@@ -1128,7 +1126,7 @@ bool CTaskSimpleLand::ProcessPed(CPed* pPed)
     // Line 1387: the m_pAnim test first (its load at column 5, the && at 19: `m_pAnim==NULL`)
     if (m_pAnim == NULL && !m_bDontPlayAnim)
     {
-        m_pAnim = CAnimManager::BlendAnimation((RpClump*)pPed->m_pRwObject, ANIM_STD_PED, m_animID, 100.0f);
+        m_pAnim = CAnimManager::BlendAnimation((rw::Clump*)pPed->m_pRwObject, ANIM_STD_PED, m_animID, 100.0f);
         m_pAnim->SetFinishCallback(FinishAnimLandCB, this);
     }
 
@@ -1204,14 +1202,14 @@ bool CTaskComplexFallToDeath::MakeAbortable(CPed* pPed, const int iPriority, con
     {
         if (m_KnockedBackAnimID != -1)
         {
-            CAnimBlendAssociation* pKnockedBackAnim = RpAnimBlendClumpGetAssociation((RpClump*)pPed->m_pRwObject, m_KnockedBackAnimID);
+            CAnimBlendAssociation* pKnockedBackAnim = RpAnimBlendClumpGetAssociation((rw::Clump*)pPed->m_pRwObject, m_KnockedBackAnimID);
             if (pKnockedBackAnim)
                 pKnockedBackAnim->SetBlendDelta(-1000.0f);
         }
 
         if (m_DeathAnimID != -1)
         {
-            CAnimBlendAssociation* pDeathAnim = RpAnimBlendClumpGetAssociation((RpClump*)pPed->m_pRwObject, m_DeathAnimID);
+            CAnimBlendAssociation* pDeathAnim = RpAnimBlendClumpGetAssociation((rw::Clump*)pPed->m_pRwObject, m_DeathAnimID);
             if (pDeathAnim)
                 pDeathAnim->SetBlendDelta(-1000.0f);
         }
@@ -1255,7 +1253,7 @@ CTask* CTaskComplexFallToDeath::CreateFirstSubTask(CPed* pPed)
     // `&&`'s column)
     if (m_KnockedBackAnimID >= 0 && m_KnockedBackAnimID < 4) // PC's: < 4
     {
-        CAnimBlendAssociation* pKnockedBackAnim = CAnimManager::BlendAnimation((RpClump*)pPed->m_pRwObject, ANIM_STD_PED, m_KnockedBackAnimID, 1000.0f);
+        CAnimBlendAssociation* pKnockedBackAnim = CAnimManager::BlendAnimation((rw::Clump*)pPed->m_pRwObject, ANIM_STD_PED, m_KnockedBackAnimID, 1000.0f);
     }
 
     return new CTaskSimpleInAir(false, true, false);
@@ -1287,12 +1285,12 @@ CTask* CTaskComplexFallToDeath::CreateNextSubTask(CPed* pPed)
                 {
                     if (m_KnockedBackAnimID != -1)
                     {
-                        CAnimBlendAssociation* pKnockedBackAnim = RpAnimBlendClumpGetAssociation((RpClump*)pPed->m_pRwObject, m_KnockedBackAnimID);
+                        CAnimBlendAssociation* pKnockedBackAnim = RpAnimBlendClumpGetAssociation((rw::Clump*)pPed->m_pRwObject, m_KnockedBackAnimID);
                         if (pKnockedBackAnim)
                             pKnockedBackAnim->SetBlendDelta(-1000.0f);
                     }
                     m_DeathAnimID = ANIM_STD_HIGHIMPACT_FRONT;
-                    CAnimBlendAssociation* pDeathAnim = CAnimManager::BlendAnimation((RpClump*)pPed->m_pRwObject, ANIM_STD_PED, m_DeathAnimID, 8.0f);
+                    CAnimBlendAssociation* pDeathAnim = CAnimManager::BlendAnimation((rw::Clump*)pPed->m_pRwObject, ANIM_STD_PED, m_DeathAnimID, 8.0f);
                 }
                 pPed->GetPedIntelligence()->ClearTasks(false, true);
                 pNextSubTask = new CTaskSimpleDead(CTimer::GetTimeInMilliseconds(), false);
@@ -1324,14 +1322,14 @@ CTask* CTaskComplexFallToDeath::ControlSubTask(CPed* pPed)
 
         if (m_KnockedBackAnimID != -1)
         {
-            CAnimBlendAssociation* pKnockedBackAnim = RpAnimBlendClumpGetAssociation((RpClump*)pPed->m_pRwObject, m_KnockedBackAnimID);
+            CAnimBlendAssociation* pKnockedBackAnim = RpAnimBlendClumpGetAssociation((rw::Clump*)pPed->m_pRwObject, m_KnockedBackAnimID);
             if (pKnockedBackAnim)
                 pKnockedBackAnim->SetBlendDelta(-1000.0f);
         }
 
         if (m_DeathAnimID != -1)
         {
-            CAnimBlendAssociation* pDeathAnim = RpAnimBlendClumpGetAssociation((RpClump*)pPed->m_pRwObject, m_DeathAnimID);
+            CAnimBlendAssociation* pDeathAnim = RpAnimBlendClumpGetAssociation((rw::Clump*)pPed->m_pRwObject, m_DeathAnimID);
             if (pDeathAnim)
                 pDeathAnim->SetBlendDelta(-1000.0f);
         }
@@ -1510,11 +1508,11 @@ bool CTaskSimpleJump::HasPedHitHead(CPed* pPed)
 
 bool CTaskSimpleJump::StartLaunchAnim(CPed* pPed)
 {
-    m_pAnim = RpAnimBlendClumpGetAssociation((RpClump*)pPed->m_pRwObject, ANIM_STD_JUMP_LAUNCH);
+    m_pAnim = RpAnimBlendClumpGetAssociation((rw::Clump*)pPed->m_pRwObject, ANIM_STD_JUMP_LAUNCH);
     if (m_pAnim)
         return false;
 
-    m_pAnim = RpAnimBlendClumpGetAssociation((RpClump*)pPed->m_pRwObject, ANIM_STD_JUMP_LAUNCH_R);
+    m_pAnim = RpAnimBlendClumpGetAssociation((rw::Clump*)pPed->m_pRwObject, ANIM_STD_JUMP_LAUNCH_R);
     if (m_pAnim)
         return false;
 
@@ -1527,11 +1525,11 @@ bool CTaskSimpleJump::StartLaunchAnim(CPed* pPed)
         }
     }
 
-    CAnimBlendAssociation* pMoveAnim = RpAnimBlendClumpGetAssociation((RpClump*)pPed->m_pRwObject, ANIM_STD_RUNFAST);
+    CAnimBlendAssociation* pMoveAnim = RpAnimBlendClumpGetAssociation((rw::Clump*)pPed->m_pRwObject, ANIM_STD_RUNFAST);
     if (!pMoveAnim || pMoveAnim->GetBlendAmount() < JUMP_MOVE_ANIM_MIN_BLEND)
-        pMoveAnim = RpAnimBlendClumpGetAssociation((RpClump*)pPed->m_pRwObject, ANIM_STD_RUN);
+        pMoveAnim = RpAnimBlendClumpGetAssociation((rw::Clump*)pPed->m_pRwObject, ANIM_STD_RUN);
     if (!pMoveAnim || pMoveAnim->GetBlendAmount() < JUMP_MOVE_ANIM_MIN_BLEND)
-        pMoveAnim = RpAnimBlendClumpGetAssociation((RpClump*)pPed->m_pRwObject, ANIM_STD_WALK);
+        pMoveAnim = RpAnimBlendClumpGetAssociation((rw::Clump*)pPed->m_pRwObject, ANIM_STD_WALK);
 
     float fAnimTime = 0.0f;
     if (pMoveAnim && pMoveAnim->GetBlendAmount() > JUMP_MOVE_ANIM_MIN_BLEND)
@@ -1544,9 +1542,9 @@ bool CTaskSimpleJump::StartLaunchAnim(CPed* pPed)
 
     // PC's: a double 0.5, and two calls where Android picks the anim with ?:
     if (fAnimTime < 0.5)
-        m_pAnim = CAnimManager::BlendAnimation((RpClump*)pPed->m_pRwObject, ANIM_STD_PED, ANIM_STD_JUMP_LAUNCH, 8.0f);
+        m_pAnim = CAnimManager::BlendAnimation((rw::Clump*)pPed->m_pRwObject, ANIM_STD_PED, ANIM_STD_JUMP_LAUNCH, 8.0f);
     else
-        m_pAnim = CAnimManager::BlendAnimation((RpClump*)pPed->m_pRwObject, ANIM_STD_PED, ANIM_STD_JUMP_LAUNCH_R, 8.0f);
+        m_pAnim = CAnimManager::BlendAnimation((rw::Clump*)pPed->m_pRwObject, ANIM_STD_PED, ANIM_STD_JUMP_LAUNCH_R, 8.0f);
 
     if (pPed->GetPlayerData())
         m_pAnim->SetSpeed(CStats::GetFatAndMuscleModifier(STAT_MODIFIER_JUMP_SPEED));
@@ -1562,9 +1560,9 @@ void CTaskSimpleJump::Launch(CPed* pPed)
     // PC's starts from the walking speed
     CAnimBlendAssociation* pRunAnim;
     float fMinJumpSpeed = ms_fMinJumpSpeed;
-    if ((pRunAnim = RpAnimBlendClumpGetAssociation((RpClump*)pPed->m_pRwObject, ANIM_STD_RUNFAST)))
+    if ((pRunAnim = RpAnimBlendClumpGetAssociation((rw::Clump*)pPed->m_pRwObject, ANIM_STD_RUNFAST)))
         fMinJumpSpeed = ms_fRunJumpSpeed + (ms_fSprintJumpSpeed - ms_fRunJumpSpeed) * pRunAnim->GetBlendAmount();
-    else if ((pRunAnim = RpAnimBlendClumpGetAssociation((RpClump*)pPed->m_pRwObject, ANIM_STD_RUN)))
+    else if ((pRunAnim = RpAnimBlendClumpGetAssociation((rw::Clump*)pPed->m_pRwObject, ANIM_STD_RUN)))
         fMinJumpSpeed = ms_fMinJumpSpeed + (ms_fRunJumpSpeed - ms_fMinJumpSpeed) * pRunAnim->GetBlendAmount();
 
     float fJumpUpForce = ms_fPedJumpForce;
@@ -1606,20 +1604,20 @@ void CTaskSimpleJump::Launch(CPed* pPed)
     {
         if (m_bFacingWall)
         {
-            CAnimBlendAssociation* pAnim = CAnimManager::BlendAnimation((RpClump*)pPed->m_pRwObject, ANIM_STD_PED, ANIM_STD_CLIMB_GRAB, 8.0f);
+            CAnimBlendAssociation* pAnim = CAnimManager::BlendAnimation((rw::Clump*)pPed->m_pRwObject, ANIM_STD_PED, ANIM_STD_CLIMB_GRAB, 8.0f);
             pAnim->SetFlag(ABA_FLAG_ISFINISHAUTOREMOVE);
         }
         else
-            CAnimManager::BlendAnimation((RpClump*)pPed->m_pRwObject, ANIM_STD_PED, ANIM_STD_JUMP_GLIDE, 8.0f);
+            CAnimManager::BlendAnimation((rw::Clump*)pPed->m_pRwObject, ANIM_STD_PED, ANIM_STD_JUMP_GLIDE, 8.0f);
     }
 
     if (pPed->m_nPedFlags.bDoBloodyFootprints && CLocalisation::Blood())
     {
         CVector vec(0.0f, 0.0f, 0.0f);
-        RpHAnimHierarchy* pHierarchy = GetAnimHierarchyFromSkinClump((RpClump*)pPed->m_pRwObject);
-        int32 bone = RpHAnimIDGetIndex(pHierarchy, pPed->m_aPedFrames[PED_FOOTL]->boneTag);
-        RwMatrix* pMatrix = &RpHAnimHierarchyGetMatrixArray(pHierarchy)[bone];
-        RwV3dTransformPoints(&vec, &vec, 1, pMatrix);
+        rw::HAnimHierarchy* pHierarchy = GetAnimHierarchyFromSkinClump((rw::Clump*)pPed->m_pRwObject);
+        int32 bone = pHierarchy->getIndex(pPed->m_aPedFrames[PED_FOOTL]->boneTag);
+        rw::Matrix* pMatrix = &pHierarchy->matrices[bone];
+        rw::V3d::transformPoints(&vec, &vec, 1, pMatrix);
 
         const CVector vecFwd = pPed->GetMatrix().GetForward();
         const CVector vecRgt = pPed->GetMatrix().GetRight();
@@ -1629,10 +1627,10 @@ void CTaskSimpleJump::Launch(CPed* pPed)
                                      1.0f);
 
         vec = CVector(0.0f, 0.0f, 0.0f);
-        pHierarchy = GetAnimHierarchyFromSkinClump((RpClump*)pPed->m_pRwObject);
-        bone = RpHAnimIDGetIndex(pHierarchy, pPed->m_aPedFrames[PED_FOOTR]->boneTag);
-        pMatrix = &RpHAnimHierarchyGetMatrixArray(pHierarchy)[bone];
-        RwV3dTransformPoints(&vec, &vec, 1, pMatrix);
+        pHierarchy = GetAnimHierarchyFromSkinClump((rw::Clump*)pPed->m_pRwObject);
+        bone = pHierarchy->getIndex(pPed->m_aPedFrames[PED_FOOTR]->boneTag);
+        pMatrix = &pHierarchy->matrices[bone];
+        rw::V3d::transformPoints(&vec, &vec, 1, pMatrix);
 
         vec.z += -0.1f;
         vec += 0.2f * vecFwd;
@@ -2106,10 +2104,10 @@ void CTaskSimpleClimb::StartAnim(CPed* pPed)
             if (m_pAnim)
             {
                 m_pAnim->SetDeleteCallback(CDefaultAnimCallback::DefaultAnimCB, NULL);
-                m_pAnim = CAnimManager::BlendAnimation((RpClump*)pPed->m_pRwObject, ANIM_STD_PED, ANIM_STD_CLIMB_IDLE, 4.0f);
+                m_pAnim = CAnimManager::BlendAnimation((rw::Clump*)pPed->m_pRwObject, ANIM_STD_PED, ANIM_STD_CLIMB_IDLE, 4.0f);
             }
             else
-                m_pAnim = CAnimManager::BlendAnimation((RpClump*)pPed->m_pRwObject, ANIM_STD_PED, ANIM_STD_CLIMB_GRAB, 8.0f);
+                m_pAnim = CAnimManager::BlendAnimation((rw::Clump*)pPed->m_pRwObject, ANIM_STD_PED, ANIM_STD_CLIMB_GRAB, 8.0f);
             m_nHeightForPos = CLIMB_GRAB;
             m_bChangePosition = false;
             m_bChangeAnimation = false;
@@ -2120,14 +2118,14 @@ void CTaskSimpleClimb::StartAnim(CPed* pPed)
             {
                 m_nHeightForAnim = CLIMB_STANDUP;
                 m_nHeightForPos = CLIMB_STANDUP;
-                m_pAnim = CAnimManager::BlendAnimation((RpClump*)pPed->m_pRwObject, ANIM_STD_PED, ANIM_STD_CLIMB_STANDUP, 4.0f);
+                m_pAnim = CAnimManager::BlendAnimation((rw::Clump*)pPed->m_pRwObject, ANIM_STD_PED, ANIM_STD_CLIMB_STANDUP, 4.0f);
                 m_pAnim->ClearFlag(ABA_FLAG_ISPLAYING);
             }
             else
             {
                 if (m_pAnim)
                     m_pAnim->SetDeleteCallback(CDefaultAnimCallback::DefaultAnimCB, NULL);
-                m_pAnim = CAnimManager::BlendAnimation((RpClump*)pPed->m_pRwObject, ANIM_STD_PED, ANIM_STD_CLIMB_PULLUP, 1000.0f);
+                m_pAnim = CAnimManager::BlendAnimation((rw::Clump*)pPed->m_pRwObject, ANIM_STD_PED, ANIM_STD_CLIMB_PULLUP, 1000.0f);
                 m_nHeightForPos = CLIMB_PULLUP;
             }
             m_bChangePosition = false;
@@ -2136,7 +2134,7 @@ void CTaskSimpleClimb::StartAnim(CPed* pPed)
         case CLIMB_STANDUP:
             if (m_pAnim)
                 m_pAnim->SetDeleteCallback(CDefaultAnimCallback::DefaultAnimCB, NULL);
-            m_pAnim = CAnimManager::BlendAnimation((RpClump*)pPed->m_pRwObject, ANIM_STD_PED, ANIM_STD_CLIMB_STANDUP, 1000.0f);
+            m_pAnim = CAnimManager::BlendAnimation((rw::Clump*)pPed->m_pRwObject, ANIM_STD_PED, ANIM_STD_CLIMB_STANDUP, 1000.0f);
             m_bChangeAnimation = false;
             m_bChangePosition = true;
             break;
@@ -2145,16 +2143,16 @@ void CTaskSimpleClimb::StartAnim(CPed* pPed)
             if (m_pAnim)
                 m_pAnim->SetDeleteCallback(CDefaultAnimCallback::DefaultAnimCB, NULL);
             if (m_pAnim && m_pAnim->GetAnimId() == ANIM_STD_CLIMB_STANDUP)
-                m_pAnim = CAnimManager::BlendAnimation((RpClump*)pPed->m_pRwObject, ANIM_STD_PED, ANIM_STD_CLIMB_VAULTOVER, 16.0f);
+                m_pAnim = CAnimManager::BlendAnimation((rw::Clump*)pPed->m_pRwObject, ANIM_STD_PED, ANIM_STD_CLIMB_VAULTOVER, 16.0f);
             else
-                m_pAnim = CAnimManager::BlendAnimation((RpClump*)pPed->m_pRwObject, ANIM_STD_PED, ANIM_STD_CLIMB_VAULTOVER, 1000.0f);
+                m_pAnim = CAnimManager::BlendAnimation((rw::Clump*)pPed->m_pRwObject, ANIM_STD_PED, ANIM_STD_CLIMB_VAULTOVER, 1000.0f);
             m_bChangeAnimation = false;
             m_bChangePosition = true;
             break;
         }
         case CLIMB_FINISHED:
         case CLIMB_FINISHED_V:
-            CAnimManager::BlendAnimation((RpClump*)pPed->m_pRwObject, pPed->m_motionAnimGroup, ANIM_STD_IDLE, 1000.0f);
+            CAnimManager::BlendAnimation((rw::Clump*)pPed->m_pRwObject, pPed->m_motionAnimGroup, ANIM_STD_IDLE, 1000.0f);
             pPed->SetMoveState(PEDMOVE_STILL);
             pPed->SetMoveAnim();
             if (pPed->GetPlayerData())
@@ -2165,9 +2163,9 @@ void CTaskSimpleClimb::StartAnim(CPed* pPed)
 
             // PC's: two calls, where Android picks the anim with ?:
             if (m_nHeightForAnim == CLIMB_FINISHED_V)
-                m_pAnim = CAnimManager::BlendAnimation((RpClump*)pPed->m_pRwObject, ANIM_STD_PED, ANIM_STD_CLIMB_VAULTFINISH, 1000.0f);
+                m_pAnim = CAnimManager::BlendAnimation((rw::Clump*)pPed->m_pRwObject, ANIM_STD_PED, ANIM_STD_CLIMB_VAULTFINISH, 1000.0f);
             else
-                m_pAnim = CAnimManager::BlendAnimation((RpClump*)pPed->m_pRwObject, ANIM_STD_PED, ANIM_STD_CLIMB_STANDFINISH, 1000.0f);
+                m_pAnim = CAnimManager::BlendAnimation((rw::Clump*)pPed->m_pRwObject, ANIM_STD_PED, ANIM_STD_CLIMB_STANDFINISH, 1000.0f);
             m_bChangeAnimation = false;
             m_bChangePosition = true;
             break;
@@ -2705,8 +2703,8 @@ CTaskSimpleJetPack::~CTaskSimpleJetPack()
         CClumpModelInfo* pModelInfo = CVisibilityPlugins::GetClumpModelInfo(m_pJetPackClump);
         pModelInfo->RemoveRef();
         if (IsClumpSkinned(m_pJetPackClump))
-            RpClumpForAllAtomics(m_pJetPackClump, AtomicRemoveAnimFromSkinCB, NULL);
-        RpClumpDestroy(m_pJetPackClump);
+            FORLIST(lnk, m_pJetPackClump->atomics) if (!AtomicRemoveAnimFromSkinCB(rw::Atomic::fromClump(lnk), NULL)) break;
+        m_pJetPackClump->destroy();
         m_pJetPackClump = NULL;
     }
     StopJetPackEffect();
@@ -2805,7 +2803,7 @@ bool CTaskSimpleJetPack::ProcessAnims(CPed* pPed)
     else if (!m_pJetPackClump)
     {
         CBaseModelInfo* pModelInfo = CModelInfo::GetModelInfo(MODEL_JETPACK);
-        m_pJetPackClump = (RpClump*)pModelInfo->CreateInstance();
+        m_pJetPackClump = (rw::Clump*)pModelInfo->CreateInstance();
         pModelInfo->AddRef();
     }
 
@@ -2819,7 +2817,7 @@ bool CTaskSimpleJetPack::ProcessAnims(CPed* pPed)
     }
     else
     {
-        CAnimManager::BlendAnimation((RpClump*)pPed->m_pRwObject, pPed->m_motionAnimGroup, ANIM_STD_IDLE, 4.0f);
+        CAnimManager::BlendAnimation((rw::Clump*)pPed->m_pRwObject, pPed->m_motionAnimGroup, ANIM_STD_IDLE, 4.0f);
         pPed->SetMoveState(PEDMOVE_STILL);
     }
     return true;
@@ -3079,11 +3077,11 @@ void CTaskSimpleJetPack::ApplyRollAndPitch(CPed* pPed)
     if (!pPed->GetIsStanding() && !pPed->GetWasStanding())
     {
         RpHAnimBlendInterpFrame* iFrame = pPed->m_aPedFrames[PED_UPPERLEGL]->pStdKeyFrame;
-        RtQuatRotate(&iFrame->q, &CPedIK::ZaxisIK, RADTODEG(m_fLegSwingFwd), rwCOMBINEPOSTCONCAT);
-        RtQuatRotate(&iFrame->q, &CPedIK::YaxisIK, RADTODEG(m_fLegSwingSide), rwCOMBINEPOSTCONCAT);
+        iFrame->q.rotate(&CPedIK::ZaxisIK, RADTODEG(m_fLegSwingFwd), rw::COMBINEPOSTCONCAT);
+        iFrame->q.rotate(&CPedIK::YaxisIK, RADTODEG(m_fLegSwingSide), rw::COMBINEPOSTCONCAT);
         iFrame = pPed->m_aPedFrames[PED_UPPERLEGR]->pStdKeyFrame;
-        RtQuatRotate(&iFrame->q, &CPedIK::ZaxisIK, RADTODEG(m_fLegSwingFwd), rwCOMBINEPOSTCONCAT);
-        RtQuatRotate(&iFrame->q, &CPedIK::YaxisIK, RADTODEG(m_fLegSwingSide), rwCOMBINEPOSTCONCAT);
+        iFrame->q.rotate(&CPedIK::ZaxisIK, RADTODEG(m_fLegSwingFwd), rw::COMBINEPOSTCONCAT);
+        iFrame->q.rotate(&CPedIK::YaxisIK, RADTODEG(m_fLegSwingSide), rw::COMBINEPOSTCONCAT);
 
         pPed->m_nPedFlags.bUpdateMatricesRequired = true;
     }
@@ -3093,17 +3091,17 @@ void CTaskSimpleJetPack::RenderJetPack(CPed* pPed)
 {
     if (m_pJetPackClump && !m_bIsFinished)
     {
-        RpHAnimHierarchy* pHierarchy = GetAnimHierarchyFromSkinClump((RpClump*)pPed->m_pRwObject);
+        rw::HAnimHierarchy* pHierarchy = GetAnimHierarchyFromSkinClump((rw::Clump*)pPed->m_pRwObject);
         // the jetpack hangs off the upper spine: the matrix array is indexed with the bone's tag (BONETAG_SPINE1 is 3,
         // its index too), the CU's only use of the BONETAG enum (unconfirmed)
-        RwMatrix* pNodeMatrix = &RpHAnimHierarchyGetMatrixArray(pHierarchy)[BONETAG_SPINE1];
-        RwFrame* pJetPackFrame = RpClumpGetFrame(m_pJetPackClump);
-        RwMatrix* pJetPackMatrix = RwFrameGetMatrix(pJetPackFrame);
+        rw::Matrix* pNodeMatrix = &pHierarchy->matrices[BONETAG_SPINE1];
+        rw::Frame* pJetPackFrame = m_pJetPackClump->getFrame();
+        rw::Matrix* pJetPackMatrix = (&pJetPackFrame->matrix);
 
         *pJetPackMatrix = *pNodeMatrix;
 
-        RwMatrixTranslate(pJetPackMatrix, &JETPACK_POS_OFFSET, rwCOMBINEPRECONCAT);
-        RwMatrixRotate(pJetPackMatrix, &JETPACK_ROT_AXIS, JETPACK_ROT_ANGLE, rwCOMBINEPRECONCAT);
+        pJetPackMatrix->translate(&JETPACK_POS_OFFSET, rw::COMBINEPRECONCAT);
+        pJetPackMatrix->rotate(&JETPACK_ROT_AXIS, JETPACK_ROT_ANGLE, rw::COMBINEPRECONCAT);
 
         float fHeadingRotate = pPed->m_fDesiredHeading;
         if (fHeadingRotate > m_fOldHeading + PI)
@@ -3123,14 +3121,14 @@ void CTaskSimpleJetPack::RenderJetPack(CPed* pPed)
             fHeadingRotate = -JETPACK_STATIC_NOZZLE_HEADING_LIMIT;
         fHeadingRotate = RADTODEG(fHeadingRotate) * JETPACK_STATIC_NOZZLE_HEADING_MULT;
 
-        RwV3d pos;
+        rw::V3d pos;
         float fXRot, fYRot;
-        RwMatrix* pNozzleMatrix;
+        rw::Matrix* pNozzleMatrix;
 
-        RwFrame* pNozzleFrame = CClumpModelInfo::GetFrameFromName(m_pJetPackClump, "jetball1");
+        rw::Frame* pNozzleFrame = CClumpModelInfo::GetFrameFromName(m_pJetPackClump, "jetball1");
         if (pNozzleFrame)
         {
-            pNozzleMatrix = RwFrameGetMatrix(pNozzleFrame);
+            pNozzleMatrix = (&pNozzleFrame->matrix);
             pos = pNozzleMatrix->pos;
             if (m_nThrustStop)
             {
@@ -3142,15 +3140,15 @@ void CTaskSimpleJetPack::RenderJetPack(CPed* pPed)
                 fXRot = CMaths::Max(-JETPACK_NOZZLE_MAX_ANGLE, CMaths::Min(JETPACK_NOZZLE_MAX_ANGLE, RADTODEG(m_fThrustAngle) + fHeadingRotate));
                 fYRot = CMaths::Max(0.0f, JETPACK_NOZZLE_STRAFE_ANGLE * m_fThrustStrafe);
             }
-            RwMatrixRotate(pNozzleMatrix, &CPedIK::XaxisIK, fXRot, rwCOMBINEREPLACE);
-            RwMatrixRotate(pNozzleMatrix, &CPedIK::YaxisIK, fYRot, rwCOMBINEPRECONCAT);
+            pNozzleMatrix->rotate(&CPedIK::XaxisIK, fXRot, rw::COMBINEREPLACE);
+            pNozzleMatrix->rotate(&CPedIK::YaxisIK, fYRot, rw::COMBINEPRECONCAT);
             pNozzleMatrix->pos = pos;
         }
 
         pNozzleFrame = CClumpModelInfo::GetFrameFromName(m_pJetPackClump, "jetball2");
         if (pNozzleFrame)
         {
-            pNozzleMatrix = RwFrameGetMatrix(pNozzleFrame);
+            pNozzleMatrix = (&pNozzleFrame->matrix);
             pos = pNozzleMatrix->pos;
             if (m_nThrustStop)
             {
@@ -3162,14 +3160,14 @@ void CTaskSimpleJetPack::RenderJetPack(CPed* pPed)
                 fXRot = CMaths::Max(-JETPACK_NOZZLE_MAX_ANGLE, CMaths::Min(JETPACK_NOZZLE_MAX_ANGLE, RADTODEG(m_fThrustAngle) - fHeadingRotate));
                 fYRot = CMaths::Min(0.0f, JETPACK_NOZZLE_STRAFE_ANGLE * m_fThrustStrafe);
             }
-            RwMatrixRotate(pNozzleMatrix, &CPedIK::XaxisIK, fXRot, rwCOMBINEREPLACE);
-            RwMatrixRotate(pNozzleMatrix, &CPedIK::YaxisIK, fYRot, rwCOMBINEPRECONCAT);
+            pNozzleMatrix->rotate(&CPedIK::XaxisIK, fXRot, rw::COMBINEREPLACE);
+            pNozzleMatrix->rotate(&CPedIK::YaxisIK, fYRot, rw::COMBINEPRECONCAT);
             pNozzleMatrix->pos = pos;
         }
 
-        RwFrameUpdateObjects(pJetPackFrame);
+        pJetPackFrame->updateObjects();
 
-        RpClumpRender(m_pJetPackClump);
+        m_pJetPackClump->render();
 
         DoJetPackEffect(pPed);
     }
@@ -3181,7 +3179,7 @@ void CTaskSimpleJetPack::RenderJetPack(CPed* pPed)
 
 void CTaskSimpleJetPack::DoJetPackEffect(CPed* pPed)
 {
-    RwMatrix* pParentMat = pPed->GetRwMatrix();
+    rw::Matrix* pParentMat = pPed->GetRwMatrix();
     if (pParentMat)
     {
         if (!m_pFxSysL)
@@ -3215,16 +3213,16 @@ void CTaskSimpleJetPack::DoJetPackEffect(CPed* pPed)
 
     if (m_pFxSysL)
     {
-        RwFrame* pNozzleFrame = CClumpModelInfo::GetFrameFromName(m_pJetPackClump, "jetball1");
-        RwMatrix* pNozzleMatrix = RwFrameGetLTM(pNozzleFrame);
+        rw::Frame* pNozzleFrame = CClumpModelInfo::GetFrameFromName(m_pJetPackClump, "jetball1");
+        rw::Matrix* pNozzleMatrix = pNozzleFrame->getLTM();
         m_pFxSysL->SetMatrix(pNozzleMatrix);
         m_pFxSysL->SetOffsetPos(&offset);
     }
 
     if (m_pFxSysR)
     {
-        RwFrame* pNozzleFrame = CClumpModelInfo::GetFrameFromName(m_pJetPackClump, "jetball2");
-        RwMatrix* pNozzleMatrix = RwFrameGetLTM(pNozzleFrame);
+        rw::Frame* pNozzleFrame = CClumpModelInfo::GetFrameFromName(m_pJetPackClump, "jetball2");
+        rw::Matrix* pNozzleMatrix = pNozzleFrame->getLTM();
         m_pFxSysR->SetMatrix(pNozzleMatrix);
         m_pFxSysR->SetOffsetPos(&offset);
     }
@@ -3391,7 +3389,7 @@ CTask* CTaskComplexStuckInAir::ControlSubTask(CPed* pPed)
                 CAnimBlendAssociation* pAnim;
                 for (int i = ANIM_STD_JUMP_LAUNCH; i <= ANIM_STD_FALL_GLIDE; i++)
                 {
-                    pAnim = RpAnimBlendClumpGetAssociation((RpClump*)pPed->GetRwObject(), i);
+                    pAnim = RpAnimBlendClumpGetAssociation((rw::Clump*)pPed->GetRwObject(), i);
                     if (pAnim && pAnim->GetBlendAmount() > 0.0f && pAnim->GetBlendDelta() >= 0.0f)
                         pAnim->SetBlendDelta(-8.0f);
                 }

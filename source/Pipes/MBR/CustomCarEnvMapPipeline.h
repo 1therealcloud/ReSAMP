@@ -5,8 +5,6 @@
 #include "../../Core/dma.h"
 #include "../../Templates/Pool.h"
 
-#include <rpworld.h>
-#include <rwcore.h>
 
 #include <string.h>
 
@@ -23,7 +21,7 @@ struct CustomEnvMapPipeMaterialDiskData
     float fEnvTransSclX;
     float fEnvTransSclY;
     float fShininess;
-    RwTexture* pEnvTexture;
+    rw::Texture* pEnvTexture;
 };
 
 struct CustomEnvMapPipeMaterialData
@@ -35,7 +33,7 @@ struct CustomEnvMapPipeMaterialData
     uint8 cfShininess;
     uint8 __pad0;
     uint16 nCurrentRenderFrame;
-    RwTexture* pEnvTexture;
+    rw::Texture* pEnvTexture;
     float GetfEnvScaleX()
     {
         return DecompressTranslationFloat8(cfEnvScaleX);
@@ -96,7 +94,7 @@ struct CustomSpecMapPipeMaterialDiskData
 struct CustomSpecMapPipeMaterialData
 {
     float fSpecularity;
-    RwTexture* pSpecularTexture;
+    rw::Texture* pSpecularTexture;
 };
 
 // the pools' sizes. Real names unknown: Android has the literals
@@ -112,7 +110,7 @@ typedef class CPool<CustomSpecMapPipeMaterialData, CustomSpecMapPipeMaterialData
 
 class CCustomCarEnvMapPipeline
 {
-    static RxPipeline* ObjPipeline;
+    static rw::gl3::ObjPipeline* ObjPipeline;
 
 public:
     static int32 ms_envMapPluginOffset;
@@ -125,53 +123,52 @@ public:
     static CustomSpecMapPipeMaterialDataPool* m_gSpecMapPipeMatDataPool;
 
 private:
-    static void* pluginEnvMatDestructorCB(void* object, RwInt32 offsetInObject, RwInt32 sizeInObject);
-    static void* pluginEnvMatConstructorCB(void* object, RwInt32 offsetInObject, RwInt32 sizeInObject);
-    static void* pluginEnvMatCopyConstructorCB(void* dstObject, const void* srcObject, RwInt32 offsetInObject, RwInt32 sizeInObject);
-    static RwStream* pluginEnvMatStreamWriteCB(RwStream* stream, RwInt32 binaryLength, const void* object, RwInt32 offsetInObject, RwInt32 sizeInObject);
-    static RwStream* pluginEnvMatStreamReadCB(RwStream* stream, RwInt32 binaryLength, void* object, RwInt32 offsetInObject, RwInt32 sizeInObject);
-    static RwInt32 pluginEnvMatStreamGetSizeCB(const void* object, RwInt32 offsetInObject, RwInt32 sizeInObject);
-    static void* pluginEnvAtmDestructorCB(void* object, RwInt32 offsetInObject, RwInt32 sizeInObject);
-    static void* pluginEnvAtmConstructorCB(void* object, RwInt32 offsetInObject, RwInt32 sizeInObject);
-    static void* pluginEnvAtmCopyConstructorCB(void* dstObject, const void* srcObject, RwInt32 offsetInObject, RwInt32 sizeInObject);
+    static void* pluginEnvMatDestructorCB(void* object, int32 offsetInObject, int32 sizeInObject);
+    static void* pluginEnvMatConstructorCB(void* object, int32 offsetInObject, int32 sizeInObject);
+    static void* pluginEnvMatCopyConstructorCB(void* dstObject, void* srcObject, int32 offsetInObject, int32 sizeInObject);
+    static rw::Stream* pluginEnvMatStreamWriteCB(rw::Stream* stream, int32 binaryLength, void* object, int32 offsetInObject, int32 sizeInObject);
+    static rw::Stream* pluginEnvMatStreamReadCB(rw::Stream* stream, int32 binaryLength, void* object, int32 offsetInObject, int32 sizeInObject);
+    static int32 pluginEnvMatStreamGetSizeCB(void* object, int32 offsetInObject, int32 sizeInObject);
+    static void* pluginEnvAtmDestructorCB(void* object, int32 offsetInObject, int32 sizeInObject);
+    static void* pluginEnvAtmConstructorCB(void* object, int32 offsetInObject, int32 sizeInObject);
+    static void* pluginEnvAtmCopyConstructorCB(void* dstObject, void* srcObject, int32 offsetInObject, int32 sizeInObject);
     static void* pluginSpecMatConstructorCB(void* object, int offsetInObject, int sizeInObject);
     static void* pluginSpecMatDestructorCB(void* object, int offsetInObject, int sizeInObject);
-    static void* pluginSpecMatCopyConstructorCB(void* dstObject, const void* srcObject, int offsetInObject, int sizeInObject);
-    static RwStream* pluginSpecMatStreamWriteCB(RwStream* pStream, RwInt32 len, const void* pData, RwInt32 offset, RwInt32 size);
-    static RwStream* pluginSpecMatStreamReadCB(RwStream* pStream, RwInt32 len, void* pData, RwInt32 offset, RwInt32 size);
-    static RwInt32 pluginSpecMatStreamGetSizeCB(const void* pData, RwInt32 offset, RwInt32 size);
-    static RwBool IsTextureUsingEnvMap2FX(RwTexture* pTexture)
+    static void* pluginSpecMatCopyConstructorCB(void* dstObject, void* srcObject, int offsetInObject, int sizeInObject);
+    static rw::Stream* pluginSpecMatStreamWriteCB(rw::Stream* pStream, int32 len, void* pData, int32 offset, int32 size);
+    static rw::Stream* pluginSpecMatStreamReadCB(rw::Stream* pStream, int32 len, void* pData, int32 offset, int32 size);
+    static int32 pluginSpecMatStreamGetSizeCB(void* pData, int32 offset, int32 size);
+    static rw::bool32 IsTextureUsingEnvMap2FX(rw::Texture* pTexture)
     {
         return pTexture->name[0] == 'x';
     }
-    static RwBool IsCustomEnvMapPipeMaterialDataDefault(CustomEnvMapPipeMaterialData* pData)
+    static rw::bool32 IsCustomEnvMapPipeMaterialDataDefault(CustomEnvMapPipeMaterialData* pData)
     {
         return memcmp(pData, &fakeEnvMapPipeMatData, sizeof(CustomEnvMapPipeMaterialData)) == 0;
     }
     static void SetCustomEnvMapPipeMaterialDataDefaults(CustomEnvMapPipeMaterialData* pData);
-    static RpMaterial* CustomPipeMaterialSetup(RpMaterial* pMaterial, void* __unused__);
-    static RxPipeline* CreateCustomD3D9ObjPipe();
-    static void CustomPipeRenderCB(RwResEntry* repEntry, void* object, RwUInt8 type, RwUInt32 flags);
-    static RwBool CustomPipeInstanceCB(void* object, RwResEntry* resEntry, RxD3D9AllInOneInstanceCallBack instanceCallback);
+    static rw::Material* CustomPipeMaterialSetup(rw::Material* pMaterial, void* __unused__);
+    static rw::gl3::ObjPipeline* CreateCustomObjPipe();
+    static void CustomPipeRenderCB(rw::Atomic* atomic, rw::gl3::InstanceDataHeader* header);
 
 public:
     CCustomCarEnvMapPipeline();
     ~CCustomCarEnvMapPipeline();
-    static RwBool CreatePipe();
+    static rw::bool32 CreatePipe();
     static void DestroyPipe();
-    static RwBool RegisterPlugin();
-    static CustomEnvMapPipeAtomicData* AllocEnvMapPipeAtomicData(RpAtomic* pAtomic);
+    static rw::bool32 RegisterPlugin();
+    static CustomEnvMapPipeAtomicData* AllocEnvMapPipeAtomicData(rw::Atomic* pAtomic);
     static void SetCustomEnvMapPipeAtomicDataDefaults(CustomEnvMapPipeAtomicData* pData);
-    static void SetFxEnvTexture(RpMaterial* pMaterial, RwTexture* fxTexture);
-    static RwTexture* GetFxEnvTexture(RpMaterial* pMaterial);
-    static void SetFxEnvShininess(RpMaterial* pMaterial, float envShininess);
-    static float GetFxEnvShininess(RpMaterial* pMaterial);
-    static void SetFxEnvScale(RpMaterial* pMaterial, float envScaleX, float envScaleY);
-    static float GetFxEnvScaleX(RpMaterial* pMaterial);
-    static float GetFxEnvScaleY(RpMaterial* pMaterial);
-    static void SetFxEnvTransScl(RpMaterial* pMaterial, float envTransX, float envTransY);
-    static float GetFxEnvTransSclX(RpMaterial* pMaterial);
-    static float GetFxEnvTransSclY(RpMaterial* pMaterial);
+    static void SetFxEnvTexture(rw::Material* pMaterial, rw::Texture* fxTexture);
+    static rw::Texture* GetFxEnvTexture(rw::Material* pMaterial);
+    static void SetFxEnvShininess(rw::Material* pMaterial, float envShininess);
+    static float GetFxEnvShininess(rw::Material* pMaterial);
+    static void SetFxEnvScale(rw::Material* pMaterial, float envScaleX, float envScaleY);
+    static float GetFxEnvScaleX(rw::Material* pMaterial);
+    static float GetFxEnvScaleY(rw::Material* pMaterial);
+    static void SetFxEnvTransScl(rw::Material* pMaterial, float envTransX, float envTransY);
+    static float GetFxEnvTransSclX(rw::Material* pMaterial);
+    static float GetFxEnvTransSclY(rw::Material* pMaterial);
     // SetEnvMapLightingMult's body ahead of GetEnvMapLightingMult's: the original's copies in CarFXRenderer.cpp's run
     // are SetEnvMapLightingMult (5d5aa0) then GetEnvMapLightingMult (5d5ab0). libGTASA declares the getter first
     // (CustomCarEnvMapPipeline.h:173, the setter :174) but defines both after the class, the setter (:238) ahead of the
@@ -186,9 +183,9 @@ public:
         return m_EnvMapLightingMult;
     }
     static CustomEnvMapPipeMaterialData* DuplicateCustomEnvMapPipeMaterialData(CustomEnvMapPipeMaterialData** ppData);
-    static RwTexture* GetFxSpecTexture(RpMaterial* pMaterial);
-    static float GetFxSpecSpecularity(RpMaterial* pMaterial);
-    static RpAtomic* CustomPipeAtomicSetup(RpAtomic* pAtomic);
+    static rw::Texture* GetFxSpecTexture(rw::Material* pMaterial);
+    static float GetFxSpecSpecularity(rw::Material* pMaterial);
+    static rw::Atomic* CustomPipeAtomicSetup(rw::Atomic* pAtomic);
 };
 
 // name ours, not the original's (unconfirmed): the material's slot in the env map plugin (CustomCarEnvMapPipeline.cpp,

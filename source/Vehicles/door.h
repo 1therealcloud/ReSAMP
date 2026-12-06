@@ -4,7 +4,6 @@
 #include "../Core/dma.h"
 #include "../Maths/Vector.h"
 
-#include <rwcore.h>
 
 #include <string.h>
 
@@ -161,5 +160,5 @@ public:
     {
         return m_nComponentIndex;
     }
-    void ProcessPanel(CVehicle* pVehicle, RwFrame* pNode, CVector vecOldMoveSpeed, CVector vecOldTurnSpeed, float fReturnMult, float fDampMult);
+    void ProcessPanel(CVehicle* pVehicle, rw::Frame* pNode, CVector vecOldMoveSpeed, CVector vecOldTurnSpeed, float fReturnMult, float fDampMult);
 };

@@ -4,7 +4,6 @@
 #include "../Animation/RpAnimBlend.h"
 #include "../Maths/Maths.h"
 
-#include <rtslerp.h>
 
 #include <math.h>
 
@@ -69,7 +68,7 @@ void BoneNode_c::ClampLimitsCurrent(bool xAxis, bool yAxis, bool zAxis)
 
     if (!bTestSkipClampCurrent)
     {
-        RwV3d angles;
+        rw::V3d angles;
         QuatToEuler(&m_keyFrameQuat, &angles);
 
         if (xAxis)
@@ -121,7 +120,7 @@ void BoneNode_c::SetLimits(int32 axis, float min, float max)
 
 void BoneNode_c::Limit(float blend)
 {
-    RwV3d angles;
+    rw::V3d angles;
 
     QuatToEuler(&m_keyFrameQuat, &angles);
 
@@ -204,13 +203,13 @@ BoneInfo_t BoneNodeManager_c::ms_boneInfos[32] = {
 
 BoneNodeManager_c g_boneNodeMan;
 
-void BoneNode_c::CalcWldMat(RwMatrix* pParentMat)
+void BoneNode_c::CalcWldMat(rw::Matrix* pParentMat)
 {
-    RwMatrix thisMat;
+    rw::Matrix thisMat;
 
-    RtQuatConvertToMatrix(&m_keyFrameQuat, &thisMat);
+    rw::Matrix::makeRotation(&thisMat, m_keyFrameQuat);
     thisMat.pos = m_keyFrameTrans;
-    RwMatrixMultiply(&m_wldMat, &thisMat, pParentMat);
+    rw::Matrix::mult(&m_wldMat, &thisMat, pParentMat);
 
     BoneNode_c* pChildNode = (BoneNode_c*)m_childList.GetHead();
     while (pChildNode)
@@ -228,12 +227,10 @@ void BoneNode_c::BlendKeyframe(float blend)
     }
     else if (blend > 0.0f)
     {
-        RtQuat q1 = m_pAnimKeyFrame->q;
-        RtQuat q2 = m_keyFrameQuat;
-        RtQuatSlerpCache slerpCache;
+        rw::Quat q1 = m_pAnimKeyFrame->q;
+        rw::Quat q2 = m_keyFrameQuat;
 
-        RtQuatSetupSlerpCache(&q1, &q2, &slerpCache);
-        RtQuatSlerp(&m_pAnimKeyFrame->q, &q1, &q2, blend, &slerpCache);
+        m_pAnimKeyFrame->q = rw::slerp(q1, q2, blend);
     }
 }
 
@@ -249,7 +246,7 @@ int32 BoneNode_c::GetIdFromBoneTag(int32 boneTag)
 }
 
 // keeps the x and z angles in floats like yr
-void BoneNode_c::QuatToEuler(RtQuat* quat, RwV3d* euler)
+void BoneNode_c::QuatToEuler(rw::Quat* quat, rw::V3d* euler)
 {
     float matrix[3][3];
     float cx, sx;
@@ -257,11 +254,11 @@ void BoneNode_c::QuatToEuler(RtQuat* quat, RwV3d* euler)
     float xr, zr;
     float cz, sz;
 
-    matrix[0][0] = 1.0f - (2.0f * quat->imag.y * quat->imag.y) - (2.0f * quat->imag.z * quat->imag.z);
-    matrix[1][0] = (2.0f * quat->imag.x * quat->imag.y) + (2.0f * quat->real * quat->imag.z);
-    matrix[2][0] = (2.0f * quat->imag.x * quat->imag.z) - (2.0f * quat->real * quat->imag.y);
-    matrix[2][1] = (2.0f * quat->imag.y * quat->imag.z) + (2.0f * quat->real * quat->imag.x);
-    matrix[2][2] = 1.0f - (2.0f * quat->imag.x * quat->imag.x) - (2.0f * quat->imag.y * quat->imag.y);
+    matrix[0][0] = 1.0f - (2.0f * quat->y * quat->y) - (2.0f * quat->z * quat->z);
+    matrix[1][0] = (2.0f * quat->x * quat->y) + (2.0f * quat->w * quat->z);
+    matrix[2][0] = (2.0f * quat->x * quat->z) - (2.0f * quat->w * quat->y);
+    matrix[2][1] = (2.0f * quat->y * quat->z) + (2.0f * quat->w * quat->x);
+    matrix[2][2] = 1.0f - (2.0f * quat->x * quat->x) - (2.0f * quat->y * quat->y);
 
     sy = -matrix[2][0];
     cy = sqrt(1 - (sy * sy));
@@ -282,8 +279,8 @@ void BoneNode_c::QuatToEuler(RtQuat* quat, RwV3d* euler)
     }
     else
     {
-        matrix[1][1] = 1.0f - (2.0f * quat->imag.x * quat->imag.x) - (2.0f * quat->imag.z * quat->imag.z);
-        matrix[1][2] = (2.0f * quat->imag.y * quat->imag.z) - (2.0f * quat->real * quat->imag.x);
+        matrix[1][1] = 1.0f - (2.0f * quat->x * quat->x) - (2.0f * quat->z * quat->z);
+        matrix[1][2] = (2.0f * quat->y * quat->z) - (2.0f * quat->w * quat->x);
         cx = matrix[1][1];
         sx = -matrix[1][2];
         xr = atan2(sx, cx);
@@ -296,7 +293,7 @@ void BoneNode_c::QuatToEuler(RtQuat* quat, RwV3d* euler)
     }
 }
 
-void BoneNode_c::EulerToQuat(RwV3d* euler, RtQuat* quat)
+void BoneNode_c::EulerToQuat(rw::V3d* euler, rw::Quat* quat)
 {
     float rx, ry, rz;
     float tx, ty, tz;
@@ -325,17 +322,17 @@ void BoneNode_c::EulerToQuat(RwV3d* euler, RtQuat* quat)
     sc = cz * sx;
     ss = sx * sz;
 
-    quat->imag.x = (cy * sc) - (sy * cs);
-    quat->imag.y = (cc * sy) + (cy * ss);
-    quat->imag.z = (cy * cs) - (sy * sc);
-    quat->real = (cy * cc) + (sy * ss);
+    quat->x = (cy * sc) - (sy * cs);
+    quat->y = (cc * sy) + (cy * ss);
+    quat->z = (cy * cs) - (sy * sc);
+    quat->w = (cy * cc) + (sy * ss);
 
-    magnitude = quat->imag.x * quat->imag.x + quat->imag.y * quat->imag.y + quat->imag.z * quat->imag.z + quat->real * quat->real;
+    magnitude = quat->x * quat->x + quat->y * quat->y + quat->z * quat->z + quat->w * quat->w;
 
-    quat->imag.x /= magnitude;
-    quat->imag.y /= magnitude;
-    quat->imag.z /= magnitude;
-    quat->real /= magnitude;
+    quat->x /= magnitude;
+    quat->y /= magnitude;
+    quat->z /= magnitude;
+    quat->w /= magnitude;
 }
 
 BoneNodeManager_c::BoneNodeManager_c() {}

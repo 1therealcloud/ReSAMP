@@ -7,7 +7,6 @@
 #include "../Maths/Vector.h"
 #include "../Renderer/color.h"
 
-#include <rwcore.h>
 
 #include <string.h>
 

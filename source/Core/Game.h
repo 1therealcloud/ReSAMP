@@ -3,9 +3,8 @@
 
 #include "dma.h"
 
-#include <rwcore.h>
 
-RwBool Initialise3D(void* param);
+rw::bool32 Initialise3D(void* param);
 
 enum eLevelName
 {
@@ -54,8 +53,8 @@ public:
     static eLevelName currLevel;
     static int32 currArea;
     static char aDatFile[32];
-    static RwMatrix* m_pWorkingMatrix1;
-    static RwMatrix* m_pWorkingMatrix2;
+    static rw::Matrix* m_pWorkingMatrix1;
+    static rw::Matrix* m_pWorkingMatrix2;
     static bool InitialiseOnceBeforeRW();
     static bool InitialiseRenderWare();
     static bool InitialiseEssentialsAfterRW();

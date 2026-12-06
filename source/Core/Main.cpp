@@ -57,15 +57,6 @@
 #include "ropes.h"
 #include "user.h"
 
-#include <rpanisot.h>
-#include <rphanim.h>
-#include <rpmatfx.h>
-#include <rpskin.h>
-#include <rpuvanim.h>
-#include <rpworld.h>
-#include <rtanim.h>
-#include <rtbmp.h>
-#include <rwcore.h>
 
 #include <stdio.h>
 #include <string.h>
@@ -79,14 +70,6 @@ class CWorldPeds
 public:
 };
 
-// d3d9.h for Terminate3D's device, its gamma ramp and D3DSGR_CALIBRATE
-#ifdef PLATFORM_LINUX // the Linux port's stand-in (port/linux/include), until its GL renderer gives the ramp
-#include <d3d9.h>
-#else
-#include "d3d9.h"
-#endif
-
-// savedGamma, the gamma ramp that was in use before the game changed it, and bGammaSaved, whether it has
 #include "../Animation/RpAnimBlend.h"
 #include "../Network/netgame.h"        // sa-mp
 #include "../Objects/ObjectMaterial.h" // sa-mp
@@ -141,7 +124,7 @@ bool DoRWStuffStartOfFrame(int16 TopRed, int16 TopGreen, int16 TopBlue, int16 Bo
 
     CVisibilityPlugins::SetRenderWareCamera(Scene.camera);
 
-    RwCameraClear(Scene.camera, (RwRGBA*)&ColourTop, rwCAMERACLEARZ);
+    Scene.camera->clear((rw::RGBA*)&ColourTop, rw::Camera::CLEARZ);
 
     if (!RsCameraBeginUpdate(Scene.camera))
         return false;
@@ -166,7 +149,7 @@ bool DoRWStuffStartOfFrame_Horizon(int16 TopRed, int16 TopGreen, int16 TopBlue, 
 
     CVisibilityPlugins::SetRenderWareCamera(Scene.camera);
 
-    RwCameraClear(Scene.camera, (RwRGBA*)&gColourTop, rwCAMERACLEARZ | rwCAMERACLEARSTENCIL);
+    Scene.camera->clear((rw::RGBA*)&gColourTop, rw::Camera::CLEARZ | rw::Camera::CLEARSTENCIL);
 
     if (!RsCameraBeginUpdate(Scene.camera))
         return false;
@@ -185,24 +168,21 @@ void DoRWStuffEndOfFrame()
 
     FlushObrsPrintfs();
 
-    RwCameraEndUpdate(Scene.camera);
+    Scene.camera->endUpdate();
 
     RsCameraShowRaster(Scene.camera);
 }
 
-RwBool PluginAttach()
+rw::bool32 PluginAttach()
 {
-    if (!RpWorldPluginAttach())
-        return FALSE;
+    // librw's core plugins, which rw 3.x has built in
+    rw::registerMeshPlugin();
+    rw::registerNativeDataPlugin();
+    rw::registerAtomicRightsPlugin();
+    rw::registerMaterialRightsPlugin();
 
-    if (!RpSkinPluginAttach())
-        return FALSE;
-
-    if (!RtAnimInitialize())
-        return FALSE;
-
-    if (!RpHAnimPluginAttach())
-        return FALSE;
+    rw::registerSkinPlugin();
+    rw::registerHAnimPlugin();
 
     if (!NodeNamePluginAttach())
         return FALSE;
@@ -216,11 +196,8 @@ RwBool PluginAttach()
     if (!CTxdStore::PluginAttach())
         return FALSE;
 
-    if (!RpMatFXPluginAttach())
-        return FALSE;
-
-    if (!RpUVAnimPluginAttach())
-        return FALSE;
+    rw::registerMatFXPlugin();
+    rw::registerUVAnimPlugin();
 
     if (!CCustomBuildingRenderer::PluginAttach())
         return FALSE;
@@ -228,7 +205,7 @@ RwBool PluginAttach()
     if (!CCarFXRenderer::RegisterPlugins())
         return FALSE;
 
-    RpAnisotPluginAttach();
+    rw::registerAnisotropyPlugin();
 
     if (!BreakablePluginAttach())
         return FALSE;
@@ -249,14 +226,7 @@ void Terminate3D(void* param)
 {
     CGame::ShutdownRenderWare();
 
-    if (bGammaSaved)
-    {
-        IDirect3DDevice9* pDevice = (IDirect3DDevice9*)RwD3D9GetCurrentD3DDevice();
-        if (pDevice)
-            pDevice->SetGammaRamp(0, D3DSGR_CALIBRATE, &savedGamma);
-        bGammaSaved = false;
-    }
-
+    // deviation: the original gives the desktop its gamma ramp back here; sdl3 has none, so the game never set one
     RsRwTerminate();
 }
 
@@ -275,10 +245,10 @@ void RenderScene()
     static float gBufferFixAmount = 2.0f;
     static float smallestZUnit = 1.0f / 16777216.0f;
 
-    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, (void*)NULL);
-    RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void*)FALSE);
-    RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void*)FALSE);
-    RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void*)FALSE);
+    rw::SetRenderStatePtr(rw::TEXTURERASTER, nullptr);
+    rw::SetRenderState(rw::ZTESTENABLE, FALSE);
+    rw::SetRenderState(rw::ZWRITEENABLE, FALSE);
+    rw::SetRenderState(rw::VERTEXALPHA, FALSE);
 
     if (CMirrors::TypeOfMirror == CMirrors::MIRTYPE_NONE)
     {
@@ -286,9 +256,8 @@ void RenderScene()
         CClouds::Render();
     }
 
-    RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void*)TRUE);
-    RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void*)TRUE);
-    RwRenderStateSet(rwRENDERSTATESHADEMODE, (void*)rwSHADEMODEGOURAUD);
+    rw::SetRenderState(rw::ZTESTENABLE, TRUE);
+    rw::SetRenderState(rw::ZWRITEENABLE, TRUE);
 
     DoRWRenderHorizon();
 
@@ -304,9 +273,9 @@ void RenderScene()
 
     if (!bUnderWater)
     {
-        RwRenderStateSet(rwRENDERSTATECULLMODE, (void*)rwCULLMODECULLNONE);
+        rw::SetRenderState(rw::CULLMODE, rw::CULLNONE);
         CWaterLevel::RenderWater();
-        RwRenderStateSet(rwRENDERSTATECULLMODE, (void*)rwCULLMODECULLBACK);
+        rw::SetRenderState(rw::CULLMODE, rw::CULLBACK);
     }
 
     CRenderer::RenderFadingInEntities();
@@ -314,27 +283,27 @@ void RenderScene()
     if (!CMirrors::bRenderingReflection)
     {
         float zFix = smallestZUnit * gBufferFixAmount;
-        float clipNearOld = RwCameraGetNearClipPlane(Scene.camera);
+        float clipNearOld = Scene.camera->nearPlane;
         float lookDownAmount = TheCamera.Cams[TheCamera.ActiveCam].Front.z;
         lookDownAmount = lookDownAmount > 0.0f ? 0.0f : -lookDownAmount;
-        float n = (zFix + (zFix * 0.25f - zFix) * lookDownAmount) * (RwCameraGetFarClipPlane(Scene.camera) - clipNearOld);
+        float n = (zFix + (zFix * 0.25f - zFix) * lookDownAmount) * (Scene.camera->farPlane - clipNearOld);
 
-        RwCameraEndUpdate(Scene.camera);
-        RwCameraSetNearClipPlane(Scene.camera, clipNearOld + n);
-        RwCameraBeginUpdate(Scene.camera);
+        Scene.camera->endUpdate();
+        Scene.camera->setNearPlane(clipNearOld + n);
+        Scene.camera->beginUpdate();
 
         CShadows::UpdateStaticShadows();
         CShadows::RenderStaticShadows();
         CShadows::RenderStoredShadows();
 
-        RwCameraEndUpdate(Scene.camera);
-        RwCameraSetNearClipPlane(Scene.camera, clipNearOld);
-        RwCameraBeginUpdate(Scene.camera);
+        Scene.camera->endUpdate();
+        Scene.camera->setNearPlane(clipNearOld);
+        Scene.camera->beginUpdate();
     }
 
     g_breakMan.Render(true);
 
-    RwRenderStateSet(rwRENDERSTATECULLMODE, (void*)rwCULLMODECULLNONE);
+    rw::SetRenderState(rw::CULLMODE, rw::CULLNONE);
 
     if (CMirrors::TypeOfMirror == CMirrors::MIRTYPE_NONE)
     {
@@ -345,9 +314,9 @@ void RenderScene()
 
     if (bUnderWater)
     {
-        RwRenderStateSet(rwRENDERSTATECULLMODE, (void*)rwCULLMODECULLNONE);
+        rw::SetRenderState(rw::CULLMODE, rw::CULLNONE);
         CWaterLevel::RenderWater();
-        RwRenderStateSet(rwRENDERSTATECULLMODE, (void*)rwCULLMODECULLBACK);
+        rw::SetRenderState(rw::CULLMODE, rw::CULLBACK);
     }
 
     RenderStencilShadows();
@@ -402,14 +371,14 @@ void RenderEffects()
 
 void Render2dStuff()
 {
-    RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void*)FALSE);
-    RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void*)FALSE);
-    RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void*)TRUE);
-    RwRenderStateSet(rwRENDERSTATESRCBLEND, (void*)rwBLENDSRCALPHA);
-    RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void*)rwBLENDINVSRCALPHA);
-    RwRenderStateSet(rwRENDERSTATEFOGENABLE, (void*)FALSE);
+    rw::SetRenderState(rw::ZTESTENABLE, FALSE);
+    rw::SetRenderState(rw::ZWRITEENABLE, FALSE);
+    rw::SetRenderState(rw::VERTEXALPHA, TRUE);
+    rw::SetRenderState(rw::SRCBLEND, rw::BLENDSRCALPHA);
+    rw::SetRenderState(rw::DESTBLEND, rw::BLENDINVSRCALPHA);
+    rw::SetRenderState(rw::FOGENABLE, FALSE);
 
-    RwRenderStateSet(rwRENDERSTATECULLMODE, (void*)rwCULLMODECULLNONE);
+    rw::SetRenderState(rw::CULLMODE, rw::CULLNONE);
 
     CPopCycle::Display();
 
@@ -554,7 +523,7 @@ void Idle(void* param)
 
     if (!FrontEndMenuManager.m_field5c && TheCamera.GetScreenFadeStatus() != DARK_SCREEN)
     {
-        RwV2d pos;
+        rw::V2d pos;
         pos.x = RsGlobal.screenWidth * 0.5f;
         pos.y = RsGlobal.screenHeight * 0.5f;
         RsMouseSetPos(&pos);
@@ -588,7 +557,7 @@ void Idle(void* param)
 
         DefinedState();
 
-        RwCameraSetFarClipPlane(Scene.camera, CTimeCycle::GetFarClip());
+        Scene.camera->setFarPlane(CTimeCycle::GetFarClip());
         Scene.camera->fogPlane = CTimeCycle::GetFogStart();
 
         CMirrors::RenderMirrorBuffer();
@@ -612,14 +581,14 @@ void Idle(void* param)
         CDraw::CalculateAspectRatio();
         CameraSize(Scene.camera, NULL, CMaths::Tan(CDraw::GetFOV() * (PI / 360.0f)), CDraw::GetAspectRatio());
         CVisibilityPlugins::SetRenderWareCamera(Scene.camera);
-        RwCameraClear(Scene.camera, (RwRGBA*)&gColourTop, rwCAMERACLEARZ);
+        Scene.camera->clear((rw::RGBA*)&gColourTop, rw::Camera::CLEARZ);
         if (!RsCameraBeginUpdate(Scene.camera))
             return;
     }
 
     drawMenu();
 
-    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, (void*)NULL);
+    rw::SetRenderStatePtr(rw::TEXTURERASTER, nullptr);
     DoFade();
 
     Render2dStuffAfterFade();
@@ -638,13 +607,13 @@ RsEventStatus AppEventHandler(RsEvent event, void* param)
         case rsCAMERASIZE:
         {
             float ViewWindow = CMaths::Tan(CDraw::GetFOV() * (PI / 360.0f));
-            CameraSize(Scene.camera, (RwRect*)param, ViewWindow, 4.0f / 3.0f);
+            CameraSize(Scene.camera, (rw::Rect*)param, ViewWindow, 4.0f / 3.0f);
             return rsEVENTPROCESSED;
         }
 
         case rsRWINITIALIZE:
         {
-            RwBool rt = Initialise3D(param);
+            rw::bool32 rt = Initialise3D(param);
             return rt ? rsEVENTPROCESSED : rsEVENTERROR;
         }
 

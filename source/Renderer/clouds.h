@@ -5,10 +5,9 @@
 #include "../Maths/Vector.h"
 #include "color.h"
 
-#include <rwcore.h>
 
 // defined in clouds.cpp; that this header declares them is unconfirmed
-extern RwTexture* gpMoonMask;
+extern rw::Texture* gpMoonMask;
 
 // Names ours, not the original's (unconfirmed)
 #define NUM_VOLUMETRIC_CLOUDS 180
@@ -49,7 +48,7 @@ extern RwTexture* gpMoonMask;
 #define MOVING_FOG_SPREAD_Z 5.0f
 #define MOVING_FOG_FADE_TIME 300.0f
 
-extern RwTexture* gpCloudTex[2];
+extern rw::Texture* gpCloudTex[2];
 
 class CClouds
 {
@@ -92,13 +91,13 @@ public:
         CVector pos[NUM_VOLUMETRIC_CLOUDS];           // 0x168
         CVector size[NUM_VOLUMETRIC_CLOUDS];          // 0x9d8
         int32 alpha[NUM_VOLUMETRIC_CLOUDS];           // 0x1248
-        RwTexture* pTexture[V_CLOUD_TEXTURES_TOTAL];  // 0x1518
+        rw::Texture* pTexture[V_CLOUD_TEXTURES_TOTAL];  // 0x1518
         CVector quadNormal[3];                        // 0x151c
-        RwReal modelX[NUM_VOLUMETRIC_CLOUD_VERTICES]; // 0x1540
-        RwReal modelY[NUM_VOLUMETRIC_CLOUD_VERTICES]; // 0x1588
-        RwReal modelZ[NUM_VOLUMETRIC_CLOUD_VERTICES]; // 0x15d0
-        RwReal modelU[NUM_VOLUMETRIC_CLOUD_VERTICES]; // 0x1618
-        RwReal modelV[NUM_VOLUMETRIC_CLOUD_VERTICES]; // 0x1660
+        float modelX[NUM_VOLUMETRIC_CLOUD_VERTICES]; // 0x1540
+        float modelY[NUM_VOLUMETRIC_CLOUD_VERTICES]; // 0x1588
+        float modelZ[NUM_VOLUMETRIC_CLOUD_VERTICES]; // 0x15d0
+        float modelU[NUM_VOLUMETRIC_CLOUD_VERTICES]; // 0x1618
+        float modelV[NUM_VOLUMETRIC_CLOUD_VERTICES]; // 0x1660
     };
     static CClouds::volumeClouds ms_vc;
     static void VolumetricCloudsInit();
@@ -112,13 +111,13 @@ public:
     {
         bool bUsed[NUM_MOVING_FOG];             // 0x0
         CVector pos[NUM_MOVING_FOG];            // 0x160
-        RwReal fSize[NUM_MOVING_FOG];           // 0x11c8
+        float fSize[NUM_MOVING_FOG];           // 0x11c8
         float fAlpha[NUM_MOVING_FOG];           // 0x1740
         float fAlphaMax[NUM_MOVING_FOG];        // 0x1cb8
         CVector windVector;                     // 0x2230
         float fSpeedFactor[NUM_MOVING_FOG];     // 0x223c
-        RwReal modelU[NUM_MOVING_FOG_VERTICES]; // 0x27b4
-        RwReal modelV[NUM_MOVING_FOG_VERTICES]; // 0x27cc
+        float modelU[NUM_MOVING_FOG_VERTICES]; // 0x27b4
+        float modelV[NUM_MOVING_FOG_VERTICES]; // 0x27cc
         int32 quadVT[NUM_MOVING_FOG_VERTICES];  // 0x27e4
     };
     static CClouds::movingFog ms_mf;

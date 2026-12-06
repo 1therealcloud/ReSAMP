@@ -3,9 +3,8 @@
 
 #include "../Core/dma.h"
 
-#include <rwplcore.h>
 
-class CRGBA : public RwRGBA
+class CRGBA : public rw::RGBA
 {
 public:
     CRGBA() {}

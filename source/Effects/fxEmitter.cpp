@@ -21,14 +21,14 @@
 #define FX_DIV64(x) ((x) / FX_LOD_SCALE)
 
 // in the reverse of the original's .bss order, as the precompiled header lays out the last defined first
-RwIm3DVertex* g_pVertex3d;
-RwMatrix* g_pMatrix;
-RwRaster* g_pRaster;
+rw::RWDEVICE::Im3DVertex* g_pVertex3d;
+rw::Matrix* g_pMatrix;
+rw::Raster* g_pRaster;
 uint32 g_rwFlags;
 int g_numTris;
 int g_numVertices;
 
-void RenderBegin(RwRaster* pRaster, RwMatrix* pMatrix, uint32 rwFlags)
+void RenderBegin(rw::Raster* pRaster, rw::Matrix* pMatrix, uint32 rwFlags)
 {
     void* currRaster;
 
@@ -41,48 +41,54 @@ void RenderBegin(RwRaster* pRaster, RwMatrix* pMatrix, uint32 rwFlags)
 
     g_pVertex3d = TempVertexBuffer.m_3d;
 
-    RwRenderStateGet(rwRENDERSTATETEXTURERASTER, &currRaster);
+    currRaster = (rw::Raster*)rw::GetRenderStatePtr(rw::TEXTURERASTER);
 
     if (currRaster != pRaster)
-        RwRenderStateSet(rwRENDERSTATETEXTURERASTER, pRaster);
+        rw::SetRenderStatePtr(rw::TEXTURERASTER, pRaster);
 }
 
 void RenderAddTri(float x1, float y1, float z1, float x2, float y2, float z2, float x3, float y3, float z3, float u1, float v1, float u2, float v2, float u3, float v3, int32 r1,
                   int32 g1, int32 b1, int32 a1, int32 r2, int32 g2, int32 b2, int32 a2, int32 r3, int32 g3, int32 b3, int32 a3)
 {
-    RwIm3DVertexSetPos(g_pVertex3d, x1, y1, z1);
-    RwIm3DVertexSetRGBA(g_pVertex3d, r1, g1, b1, a1);
+    g_pVertex3d->setX(x1);
+    g_pVertex3d->setY(y1);
+    g_pVertex3d->setZ(z1);
+    g_pVertex3d->setColor(r1, g1, b1, a1);
     g_pVertex3d++;
     g_numVertices++;
 
-    RwIm3DVertexSetPos(g_pVertex3d, x2, y2, z2);
-    RwIm3DVertexSetRGBA(g_pVertex3d, r2, g2, b2, a2);
+    g_pVertex3d->setX(x2);
+    g_pVertex3d->setY(y2);
+    g_pVertex3d->setZ(z2);
+    g_pVertex3d->setColor(r2, g2, b2, a2);
     g_pVertex3d++;
     g_numVertices++;
 
-    RwIm3DVertexSetPos(g_pVertex3d, x3, y3, z3);
-    RwIm3DVertexSetRGBA(g_pVertex3d, r3, g3, b3, a3);
+    g_pVertex3d->setX(x3);
+    g_pVertex3d->setY(y3);
+    g_pVertex3d->setZ(z3);
+    g_pVertex3d->setColor(r3, g3, b3, a3);
     g_pVertex3d++;
     g_numVertices++;
 
     if (g_pRaster)
     {
-        RwIm3DVertexSetU(&g_pVertex3d[-3], u1);
-        RwIm3DVertexSetV(&g_pVertex3d[-3], v1);
-        RwIm3DVertexSetU(&g_pVertex3d[-2], u2);
-        RwIm3DVertexSetV(&g_pVertex3d[-2], v2);
-        RwIm3DVertexSetU(&g_pVertex3d[-1], u3);
-        RwIm3DVertexSetV(&g_pVertex3d[-1], v3);
+        g_pVertex3d[-3].setU(u1);
+        g_pVertex3d[-3].setV(v1);
+        g_pVertex3d[-2].setU(u2);
+        g_pVertex3d[-2].setV(v2);
+        g_pVertex3d[-1].setU(u3);
+        g_pVertex3d[-1].setV(v3);
     }
 
     g_numTris++;
 
     if (g_numVertices >= TEMPBUFFERVERTSIZE - 3 || g_numTris >= 4095)
     {
-        if (RwIm3DTransform(TempVertexBuffer.m_3d, g_numTris * 3, g_pMatrix, g_rwFlags))
+        rw::im3d::Transform(TempVertexBuffer.m_3d, g_numTris * 3, g_pMatrix, g_rwFlags);
         {
-            RwIm3DRenderPrimitive(rwPRIMTYPETRILIST);
-            RwIm3DEnd();
+            rw::im3d::RenderPrimitive(rw::PRIMTYPETRILIST);
+            rw::im3d::End();
         }
 
         g_numTris = 0;
@@ -96,10 +102,10 @@ void RenderEnd()
 {
     if (g_numTris)
     {
-        if (RwIm3DTransform(TempVertexBuffer.m_3d, g_numTris * 3, g_pMatrix, g_rwFlags))
+        rw::im3d::Transform(TempVertexBuffer.m_3d, g_numTris * 3, g_pMatrix, g_rwFlags);
         {
-            RwIm3DRenderPrimitive(rwPRIMTYPETRILIST);
-            RwIm3DEnd();
+            rw::im3d::RenderPrimitive(rw::PRIMTYPETRILIST);
+            rw::im3d::End();
         }
 
         g_numTris = 0;
@@ -109,20 +115,20 @@ void RenderEnd()
     }
 }
 
-void RotateVecIntoVec(RwV3d* vecRes, RwV3d* vec, RwV3d* vecAlign)
+void RotateVecIntoVec(rw::V3d* vecRes, rw::V3d* vec, rw::V3d* vecAlign)
 {
-    RwV3d vecTest;
-    RwV3d vecOrth1, vecOrth2;
+    rw::V3d vecTest;
+    rw::V3d vecOrth1, vecOrth2;
 
     vecTest.x = 0.4243f;
     vecTest.y = 0.5657f;
     vecTest.z = 0.7071f;
 
-    RwV3dCrossProduct(&vecOrth1, vecAlign, &vecTest);
-    RwV3dNormalize(&vecOrth1, &vecOrth1);
-    RwV3dCrossProduct(&vecOrth2, vecAlign, &vecOrth1);
+    vecOrth1 = rw::cross(*vecAlign, vecTest);
+    V3dNormalize(&vecOrth1, &vecOrth1);
+    vecOrth2 = rw::cross(*vecAlign, vecOrth1);
 
-    RwMatrix* pMat = g_fxMan.FxRwMatrixCreate();
+    rw::Matrix* pMat = g_fxMan.FxRwMatrixCreate();
 
     pMat->right.x = vecOrth1.x;
     pMat->right.y = vecOrth1.y;
@@ -140,14 +146,14 @@ void RotateVecIntoVec(RwV3d* vecRes, RwV3d* vec, RwV3d* vecAlign)
     pMat->pos.y = 0.0f;
     pMat->pos.z = 0.0f;
 
-    RwMatrixUpdate(pMat);
+    pMat->update();
 
-    RwV3dTransformVectors(vecRes, vec, 1, pMat);
+    rw::V3d::transformVectors(vecRes, vec, 1, pMat);
 
     g_fxMan.FxRwMatrixDestroy(pMat);
 }
 
-void RotateVecAboutVec(RwV3d* vecRes, RwV3d* vec, RwV3d* axis, float angle)
+void RotateVecAboutVec(rw::V3d* vecRes, rw::V3d* vec, rw::V3d* axis, float angle)
 {
     float c = CMaths::CosTabel(angle);
     float s = CMaths::SinTabel(angle);
@@ -250,7 +256,7 @@ int32 FxEmitterBP_c::Update(float deltaTime)
 
 // pos and the vecPos local are what gives this frame. The new raster is stored ahead of RenderBegin's call, as the
 // original has it (Android stores it after).
-void FxEmitterBP_c::Render(RwCamera* camPtr, uint32 txdHashKey, float brightness, bool doHeatHaze)
+void FxEmitterBP_c::Render(rw::Camera* camPtr, uint32 txdHashKey, float brightness, bool doHeatHaze)
 {
     bool hasHeatHazeInfo = IsFxInfoPresent(FX_INFO_HEATHAZE_DATA);
 
@@ -279,44 +285,44 @@ void FxEmitterBP_c::Render(RwCamera* camPtr, uint32 txdHashKey, float brightness
         return;
     }
 
-    static RwImVertexIndex axisVertexIndices[4];
-    RwV3d prtUp, prtRight, prtAt;
-    RwRaster* pRaster = RwTextureGetRaster(m_texturePtr);
-    RwRaster* pNewRaster;
+    static uint16 axisVertexIndices[4];
+    rw::V3d prtUp, prtRight, prtAt;
+    rw::Raster* pRaster = m_texturePtr->raster;
+    rw::Raster* pNewRaster;
 
     if (m_particleList.GetNumItems() == 0)
     {
         return;
     }
 
-    RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void*)(RwInt32)m_alphaOn);
+    rw::SetRenderState(rw::VERTEXALPHA, m_alphaOn);
     if (m_alphaOn)
     {
-        RwRenderStateSet(rwRENDERSTATESRCBLEND, (void*)g_blendFunctions[m_srcBlendId]);
-        RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void*)g_blendFunctions[m_dstBlendId]);
+        rw::SetRenderState(rw::SRCBLEND, g_blendFunctions[m_srcBlendId]);
+        rw::SetRenderState(rw::DESTBLEND, g_blendFunctions[m_dstBlendId]);
     }
     else
     {
-        RwRenderStateSet(rwRENDERSTATESRCBLEND, (void*)g_blendFunctions[1]);
-        RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void*)g_blendFunctions[0]);
+        rw::SetRenderState(rw::SRCBLEND, g_blendFunctions[1]);
+        rw::SetRenderState(rw::DESTBLEND, g_blendFunctions[0]);
     }
 
-    RenderBegin(pRaster, NULL, rwIM3D_VERTEXUV);
+    RenderBegin(pRaster, NULL, rw::im3d::VERTEXUV);
 
-    RwMatrix* camMat = RwFrameGetMatrix(RwCameraGetFrame(camPtr));
+    rw::Matrix* camMat = (&camPtr->getFrame()->matrix);
 
     FxEmitterPrt_c* prtPtr = (FxEmitterPrt_c*)m_particleList.GetHead();
     while (prtPtr)
     {
-        RwV3d prtPos;
+        rw::V3d prtPos;
 
         if (prtPtr->m_localToSystem)
         {
-            RwMatrix* pSysMat = g_fxMan.FxRwMatrixCreate();
+            rw::Matrix* pSysMat = g_fxMan.FxRwMatrixCreate();
 
             prtPtr->m_fxSysPtr->GetCompositeMatrix(pSysMat);
 
-            RwV3dTransformPoints(&prtPos, &prtPtr->m_pos, 1, pSysMat);
+            rw::V3d::transformPoints(&prtPos, &prtPtr->m_pos, 1, pSysMat);
 
             g_fxMan.FxRwMatrixDestroy(pSysMat);
         }
@@ -353,10 +359,10 @@ void FxEmitterBP_c::Render(RwCamera* camPtr, uint32 txdHashKey, float brightness
             g_fx.m_fxSysSmokeHuge->AddParticle(&pos, &vel, 0.0f, &fxMults, FX_NO_ZROT, FX_LIGHT_MULT_FULL, FX_LIGHT_MULT_LIMIT, false);
         }
 
-        RwMatrix* pPrtMat = g_fxMan.FxRwMatrixCreate();
-        RwMatrixSetIdentityMacro(pPrtMat);
+        rw::Matrix* pPrtMat = g_fxMan.FxRwMatrixCreate();
+        pPrtMat->setIdentity();
 
-        RwV3d prevToCurrVec;
+        rw::V3d prevToCurrVec;
 
         if (renderInfo.trailId > FX_TRAIL_NONE)
         {
@@ -375,12 +381,12 @@ void FxEmitterBP_c::Render(RwCamera* camPtr, uint32 txdHashKey, float brightness
             }
             else
             {
-                RwV3d prevPos = prtPtr->m_pos;
+                rw::V3d prevPos = prtPtr->m_pos;
                 prevPos.x -= prtPtr->m_vel.x * renderInfo.trailTime;
                 prevPos.y -= prtPtr->m_vel.y * renderInfo.trailTime;
                 prevPos.z -= prtPtr->m_vel.z * renderInfo.trailTime;
 
-                RwV3dSub(&prevToCurrVec, &prtPtr->m_pos, &prevPos);
+                prevToCurrVec = rw::sub(prtPtr->m_pos, prevPos);
             }
 
             prtUp = prevToCurrVec;
@@ -391,14 +397,14 @@ void FxEmitterBP_c::Render(RwCamera* camPtr, uint32 txdHashKey, float brightness
             }
             else
             {
-                RwV3dNormalize(&prtUp, &prtUp);
+                V3dNormalize(&prtUp, &prtUp);
             }
 
-            RwV3d camToPrt;
-            RwV3dSub(&camToPrt, &prtPtr->m_pos, &camMat->pos);
-            RwV3dNormalize(&camToPrt, &camToPrt);
-            RwV3dCrossProduct(&prtRight, &prtUp, &camToPrt);
-            RwV3dCrossProduct(&prtAt, &prtUp, &prtRight);
+            rw::V3d camToPrt;
+            camToPrt = rw::sub(prtPtr->m_pos, camMat->pos);
+            V3dNormalize(&camToPrt, &camToPrt);
+            prtRight = rw::cross(prtUp, camToPrt);
+            prtAt = rw::cross(prtUp, prtRight);
 
             pPrtMat->right = prtRight;
             pPrtMat->up = prtUp;
@@ -422,13 +428,13 @@ void FxEmitterBP_c::Render(RwCamera* camPtr, uint32 txdHashKey, float brightness
                 prtUp.z = renderInfo.dirVec.z;
             }
 
-            RwV3dNormalize(&prtUp, &prtUp);
+            V3dNormalize(&prtUp, &prtUp);
 
-            RwV3d camToPrt;
-            RwV3dSub(&camToPrt, &prtPos, &camMat->pos);
-            RwV3dNormalize(&camToPrt, &camToPrt);
-            RwV3dCrossProduct(&prtRight, &prtUp, &camToPrt);
-            RwV3dCrossProduct(&prtAt, &prtUp, &prtRight);
+            rw::V3d camToPrt;
+            camToPrt = rw::sub(prtPos, camMat->pos);
+            V3dNormalize(&camToPrt, &camToPrt);
+            prtRight = rw::cross(prtUp, camToPrt);
+            prtAt = rw::cross(prtUp, prtRight);
 
             pPrtMat->right = prtRight;
             pPrtMat->up = prtUp;
@@ -463,7 +469,7 @@ void FxEmitterBP_c::Render(RwCamera* camPtr, uint32 txdHashKey, float brightness
         if (prtPtr->m_currRot > 0.0f)
         {
             RotateVecAboutVec(&prtRight, &pPrtMat->right, &prtAt, prtPtr->m_currRot * (3.14159f / 180.0f));
-            RwV3dCrossProduct(&prtUp, &prtAt, &prtRight);
+            prtUp = rw::cross(prtAt, prtRight);
         }
         else
         {
@@ -576,54 +582,54 @@ void FxEmitterBP_c::Render(RwCamera* camPtr, uint32 txdHashKey, float brightness
         {
             if (renderInfo.currTexId == 1)
             {
-                pNewRaster = RwTextureGetRaster(m_texturePtr);
+                pNewRaster = m_texturePtr->raster;
             }
             else if (renderInfo.currTexId == 2)
             {
                 if (m_texturePtr2)
-                    pNewRaster = RwTextureGetRaster(m_texturePtr2);
+                    pNewRaster = m_texturePtr2->raster;
                 else
-                    pNewRaster = RwTextureGetRaster(m_texturePtr);
+                    pNewRaster = m_texturePtr->raster;
             }
             else if (renderInfo.currTexId == 3)
             {
                 if (m_texturePtr3)
-                    pNewRaster = RwTextureGetRaster(m_texturePtr3);
+                    pNewRaster = m_texturePtr3->raster;
                 else
-                    pNewRaster = RwTextureGetRaster(m_texturePtr);
+                    pNewRaster = m_texturePtr->raster;
             }
             else if (renderInfo.currTexId == 4)
             {
                 if (m_texturePtr4)
-                    pNewRaster = RwTextureGetRaster(m_texturePtr4);
+                    pNewRaster = m_texturePtr4->raster;
                 else
-                    pNewRaster = RwTextureGetRaster(m_texturePtr);
+                    pNewRaster = m_texturePtr->raster;
             }
         }
         else
         {
-            pNewRaster = RwTextureGetRaster(m_texturePtr);
+            pNewRaster = m_texturePtr->raster;
         }
 
         if (pRaster != pNewRaster)
         {
             RenderEnd();
             pRaster = pNewRaster;
-            RenderBegin(pNewRaster, NULL, rwIM3D_VERTEXUV);
+            RenderBegin(pNewRaster, NULL, rw::im3d::VERTEXUV);
         }
 
         if (renderInfo.trailId > FX_TRAIL_NONE)
         {
-            float distToPrev = RwV3dLength(&prevToCurrVec);
+            float distToPrev = rw::length(prevToCurrVec);
             renderInfo.spriteRect.x = distToPrev;
             renderInfo.spriteRect.y = 0.0f;
         }
 
-        RwV3d left, right, top, bottom;
-        RwV3dScale(&top, &prtUp, renderInfo.size.y * renderInfo.spriteRect.x);
-        RwV3dScale(&bottom, &prtUp, renderInfo.size.y * renderInfo.spriteRect.y);
-        RwV3dScale(&left, &prtRight, renderInfo.size.x * renderInfo.spriteRect.z);
-        RwV3dScale(&right, &prtRight, renderInfo.size.x * renderInfo.spriteRect.w);
+        rw::V3d left, right, top, bottom;
+        top = rw::scale(prtUp, renderInfo.size.y * renderInfo.spriteRect.x);
+        bottom = rw::scale(prtUp, renderInfo.size.y * renderInfo.spriteRect.y);
+        left = rw::scale(prtRight, renderInfo.size.x * renderInfo.spriteRect.z);
+        right = rw::scale(prtRight, renderInfo.size.x * renderInfo.spriteRect.w);
 
         RenderAddTri(prtPos.x + top.x + left.x, prtPos.y + top.y + left.y, prtPos.z + top.z + left.z, prtPos.x + bottom.x + right.x, prtPos.y + bottom.y + right.y,
                      prtPos.z + bottom.z + right.z, prtPos.x + top.x + right.x, prtPos.y + top.y + right.y, prtPos.z + top.z + right.z, 0.0f, 0.0f, 1.0f, 1.0f, 1.0f, 0.0f,
@@ -645,43 +651,43 @@ void FxEmitterBP_c::Render(RwCamera* camPtr, uint32 txdHashKey, float brightness
 // moves the numbers of the C2 temporaries made after it: the two triangles' shared bottom.x + right.x is tv1036 without
 // them and tv1040 with them, and as a temporary's rank is its number times 64 (16 bits), that's 0x300 against 0x400,
 // beside prtPos.x's 0x3a0 ($29): only the higher one is loaded first (opx, 2026-11-13, the logging compiler's commute lines).
-void FxEmitterBP_c::RenderHeatHaze(RwCamera* camPtr, uint32 txdHashKey, float brightness)
+void FxEmitterBP_c::RenderHeatHaze(rw::Camera* camPtr, uint32 txdHashKey, float brightness)
 {
     if (m_particleList.GetNumItems() == 0)
     {
         return;
     }
 
-    static RwImVertexIndex axisVertexIndices[4];
-    RwV3d prtUp, prtRight, prtAt;
-    RwRaster* pRaster = RwTextureGetRaster(m_texturePtr);
-    RwRaster* pNewRaster;
+    static uint16 axisVertexIndices[4];
+    rw::V3d prtUp, prtRight, prtAt;
+    rw::Raster* pRaster = m_texturePtr->raster;
+    rw::Raster* pNewRaster;
 
     if (m_particleList.GetNumItems() == 0)
     {
         return;
     }
 
-    RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void*)TRUE);
-    RwRenderStateSet(rwRENDERSTATESRCBLEND, (void*)rwBLENDSRCALPHA);
-    RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void*)rwBLENDONE);
+    rw::SetRenderState(rw::VERTEXALPHA, TRUE);
+    rw::SetRenderState(rw::SRCBLEND, rw::BLENDSRCALPHA);
+    rw::SetRenderState(rw::DESTBLEND, rw::BLENDONE);
 
-    RenderBegin(pRaster, NULL, rwIM3D_VERTEXUV);
+    RenderBegin(pRaster, NULL, rw::im3d::VERTEXUV);
 
-    RwMatrix* camMat = RwFrameGetMatrix(RwCameraGetFrame(camPtr));
+    rw::Matrix* camMat = (&camPtr->getFrame()->matrix);
 
     FxEmitterPrt_c* prtPtr = (FxEmitterPrt_c*)m_particleList.GetHead();
     while (prtPtr)
     {
-        RwV3d prtPos;
+        rw::V3d prtPos;
 
         if (prtPtr->m_localToSystem)
         {
-            RwMatrix* pSysMat = g_fxMan.FxRwMatrixCreate();
+            rw::Matrix* pSysMat = g_fxMan.FxRwMatrixCreate();
 
             prtPtr->m_fxSysPtr->GetCompositeMatrix(pSysMat);
 
-            RwV3dTransformPoints(&prtPos, &prtPtr->m_pos, 1, pSysMat);
+            rw::V3d::transformPoints(&prtPos, &prtPtr->m_pos, 1, pSysMat);
 
             g_fxMan.FxRwMatrixDestroy(pSysMat);
         }
@@ -693,8 +699,8 @@ void FxEmitterBP_c::RenderHeatHaze(RwCamera* camPtr, uint32 txdHashKey, float br
         RenderInfo_t renderInfo;
         m_fxInfoMan.ProcessRenderInfo(prtPtr->m_fxSysPtr->m_currTime, prtPtr->m_currLife / prtPtr->m_life, 0.0f, prtPtr->m_fxSysPtr->m_bpPtr->m_length, false, &renderInfo);
 
-        RwMatrix* pPrtMat = g_fxMan.FxRwMatrixCreate();
-        RwMatrixSetIdentityMacro(pPrtMat);
+        rw::Matrix* pPrtMat = g_fxMan.FxRwMatrixCreate();
+        pPrtMat->setIdentity();
 
         if (renderInfo.hasDir)
         {
@@ -709,13 +715,13 @@ void FxEmitterBP_c::RenderHeatHaze(RwCamera* camPtr, uint32 txdHashKey, float br
                 prtUp.z = renderInfo.dirVec.z;
             }
 
-            RwV3dNormalize(&prtUp, &prtUp);
+            V3dNormalize(&prtUp, &prtUp);
 
-            RwV3d camToPrt;
-            RwV3dSub(&camToPrt, &prtPos, &camMat->pos);
-            RwV3dNormalize(&camToPrt, &camToPrt);
-            RwV3dCrossProduct(&prtRight, &prtUp, &camToPrt);
-            RwV3dCrossProduct(&prtAt, &prtUp, &prtRight);
+            rw::V3d camToPrt;
+            camToPrt = rw::sub(prtPos, camMat->pos);
+            V3dNormalize(&camToPrt, &camToPrt);
+            prtRight = rw::cross(prtUp, camToPrt);
+            prtAt = rw::cross(prtUp, prtRight);
 
             pPrtMat->right = prtRight;
             pPrtMat->up = prtUp;
@@ -750,7 +756,7 @@ void FxEmitterBP_c::RenderHeatHaze(RwCamera* camPtr, uint32 txdHashKey, float br
         if (prtPtr->m_currRot > 0.0f)
         {
             RotateVecAboutVec(&prtRight, &pPrtMat->right, &prtAt, prtPtr->m_currRot * (3.14159f / 180.0f));
-            RwV3dCrossProduct(&prtUp, &prtAt, &prtRight);
+            prtUp = rw::cross(prtAt, prtRight);
         }
         else
         {
@@ -777,47 +783,47 @@ void FxEmitterBP_c::RenderHeatHaze(RwCamera* camPtr, uint32 txdHashKey, float br
         {
             if (renderInfo.currTexId == 1)
             {
-                pNewRaster = RwTextureGetRaster(m_texturePtr);
+                pNewRaster = m_texturePtr->raster;
             }
             else if (renderInfo.currTexId == 2)
             {
                 if (m_texturePtr2)
-                    pNewRaster = RwTextureGetRaster(m_texturePtr2);
+                    pNewRaster = m_texturePtr2->raster;
                 else
-                    pNewRaster = RwTextureGetRaster(m_texturePtr);
+                    pNewRaster = m_texturePtr->raster;
             }
             else if (renderInfo.currTexId == 3)
             {
                 if (m_texturePtr3)
-                    pNewRaster = RwTextureGetRaster(m_texturePtr3);
+                    pNewRaster = m_texturePtr3->raster;
                 else
-                    pNewRaster = RwTextureGetRaster(m_texturePtr);
+                    pNewRaster = m_texturePtr->raster;
             }
             else if (renderInfo.currTexId == 4)
             {
                 if (m_texturePtr4)
-                    pNewRaster = RwTextureGetRaster(m_texturePtr4);
+                    pNewRaster = m_texturePtr4->raster;
                 else
-                    pNewRaster = RwTextureGetRaster(m_texturePtr);
+                    pNewRaster = m_texturePtr->raster;
             }
         }
         else
         {
-            pNewRaster = RwTextureGetRaster(m_texturePtr);
+            pNewRaster = m_texturePtr->raster;
         }
 
         if (pRaster != pNewRaster)
         {
             RenderEnd();
             pRaster = pNewRaster;
-            RenderBegin(pRaster, NULL, rwIM3D_VERTEXUV);
+            RenderBegin(pRaster, NULL, rw::im3d::VERTEXUV);
         }
 
-        RwV3d left, right, top, bottom;
-        RwV3dScale(&top, &prtUp, renderInfo.size.y * renderInfo.spriteRect.x);
-        RwV3dScale(&bottom, &prtUp, renderInfo.size.y * renderInfo.spriteRect.y);
-        RwV3dScale(&left, &prtRight, renderInfo.size.x * renderInfo.spriteRect.z);
-        RwV3dScale(&right, &prtRight, renderInfo.size.x * renderInfo.spriteRect.w);
+        rw::V3d left, right, top, bottom;
+        top = rw::scale(prtUp, renderInfo.size.y * renderInfo.spriteRect.x);
+        bottom = rw::scale(prtUp, renderInfo.size.y * renderInfo.spriteRect.y);
+        left = rw::scale(prtRight, renderInfo.size.x * renderInfo.spriteRect.z);
+        right = rw::scale(prtRight, renderInfo.size.x * renderInfo.spriteRect.w);
 
         RenderAddTri(prtPos.x + top.x + left.x, prtPos.y + top.y + left.y, prtPos.z + top.z + left.z, prtPos.x + bottom.x + right.x, prtPos.y + bottom.y + right.y,
                      prtPos.z + bottom.z + right.z, prtPos.x + top.x + right.x, prtPos.y + top.y + right.y, prtPos.z + top.z + right.z, 0.0f, 0.0f, 1.0f, 1.0f, 1.0f, 0.0f,
@@ -977,20 +983,20 @@ void FxEmitter_c::Reset()
     m_particleCount = 0.0f;
 }
 
-void FxEmitter_c::AddParticle(RwV3d* pos, RwV3d* vel, float timeSince, FxPrtMult_c* fxMults, float zRot, float brightness, bool createLocal)
+void FxEmitter_c::AddParticle(rw::V3d* pos, rw::V3d* vel, float timeSince, FxPrtMult_c* fxMults, float zRot, float brightness, bool createLocal)
 {
     EmissionInfo_t emissionInfo;
     m_bpPtr->m_fxInfoMan.ProcessEmissionInfo(0.0f, 0.0f, m_fxSysPtr->m_bpPtr->m_length, m_fxSysPtr->m_useConstTime, &emissionInfo);
 
-    RwMatrix* pWldMat = g_fxMan.FxRwMatrixCreate();
-    RwMatrix* pCompositeMat = g_fxMan.FxRwMatrixCreate();
-    RwMatrix* pOffsetMat = g_fxMan.FxRwMatrixCreate();
+    rw::Matrix* pWldMat = g_fxMan.FxRwMatrixCreate();
+    rw::Matrix* pCompositeMat = g_fxMan.FxRwMatrixCreate();
+    rw::Matrix* pOffsetMat = g_fxMan.FxRwMatrixCreate();
 
-    RwMatrixSetIdentityMacro(pOffsetMat);
+    pOffsetMat->setIdentity();
     pOffsetMat->pos.x = pos->x;
     pOffsetMat->pos.y = pos->y;
     pOffsetMat->pos.z = pos->z;
-    RwMatrixUpdate(pOffsetMat);
+    pOffsetMat->update();
 
     if (m_fxSysPtr->m_parentMat == NULL)
     {
@@ -998,12 +1004,12 @@ void FxEmitter_c::AddParticle(RwV3d* pos, RwV3d* vel, float timeSince, FxPrtMult
     }
     else
     {
-        RwMatrixMultiply(pCompositeMat, pOffsetMat, m_fxSysPtr->m_parentMat);
+        rw::Matrix::mult(pCompositeMat, pOffsetMat, m_fxSysPtr->m_parentMat);
     }
 
-    RwMatrix* pRwMat = g_fxMan.FxRwMatrixCreate();
+    rw::Matrix* pRwMat = g_fxMan.FxRwMatrixCreate();
     m_bpPtr->GetRWMatrix(pRwMat);
-    RwMatrixMultiply(pWldMat, pRwMat, pCompositeMat);
+    rw::Matrix::mult(pWldMat, pRwMat, pCompositeMat);
     g_fxMan.FxRwMatrixDestroy(pRwMat);
 
     FxEmitterPrt_c* prtPtr = CreateParticle(&emissionInfo, pWldMat, vel, timeSince, fxMults, brightness, createLocal);
@@ -1017,18 +1023,18 @@ void FxEmitter_c::AddParticle(RwV3d* pos, RwV3d* vel, float timeSince, FxPrtMult
     g_fxMan.FxRwMatrixDestroy(pWldMat);
 }
 
-void FxEmitter_c::AddParticle(RwMatrix* mat, RwV3d* vel, float timeSince, FxPrtMult_c* fxMults, float zRot, float brightness, bool createLocal)
+void FxEmitter_c::AddParticle(rw::Matrix* mat, rw::V3d* vel, float timeSince, FxPrtMult_c* fxMults, float zRot, float brightness, bool createLocal)
 {
     EmissionInfo_t emissionInfo;
     m_bpPtr->m_fxInfoMan.ProcessEmissionInfo(0.0f, 0.0f, m_fxSysPtr->m_bpPtr->m_length, m_fxSysPtr->m_useConstTime, &emissionInfo);
 
-    RwMatrix* pWldMat = g_fxMan.FxRwMatrixCreate();
-    RwMatrix* pCompositeMat = g_fxMan.FxRwMatrixCreate();
-    RwMatrix* pOffsetMat = g_fxMan.FxRwMatrixCreate();
+    rw::Matrix* pWldMat = g_fxMan.FxRwMatrixCreate();
+    rw::Matrix* pCompositeMat = g_fxMan.FxRwMatrixCreate();
+    rw::Matrix* pOffsetMat = g_fxMan.FxRwMatrixCreate();
 
-    RwMatrixSetIdentityMacro(pOffsetMat);
+    pOffsetMat->setIdentity();
     *pOffsetMat = *mat;
-    RwMatrixUpdate(pOffsetMat);
+    pOffsetMat->update();
 
     if (m_fxSysPtr->m_parentMat == NULL)
     {
@@ -1036,12 +1042,12 @@ void FxEmitter_c::AddParticle(RwMatrix* mat, RwV3d* vel, float timeSince, FxPrtM
     }
     else
     {
-        RwMatrixMultiply(pCompositeMat, pOffsetMat, m_fxSysPtr->m_parentMat);
+        rw::Matrix::mult(pCompositeMat, pOffsetMat, m_fxSysPtr->m_parentMat);
     }
 
-    RwMatrix* pRwMat = g_fxMan.FxRwMatrixCreate();
+    rw::Matrix* pRwMat = g_fxMan.FxRwMatrixCreate();
     m_bpPtr->GetRWMatrix(pRwMat);
-    RwMatrixMultiply(pWldMat, pRwMat, pCompositeMat);
+    rw::Matrix::mult(pWldMat, pRwMat, pCompositeMat);
     g_fxMan.FxRwMatrixDestroy(pRwMat);
 
     FxEmitterPrt_c* prtPtr = CreateParticle(&emissionInfo, pWldMat, vel, timeSince, fxMults, brightness, createLocal);
@@ -1096,10 +1102,10 @@ void FxEmitter_c::CreateParticles(float currTime, float deltaTime)
         return;
     }
 
-    RwMatrix* pWldMat = g_fxMan.FxRwMatrixCreate();
-    RwMatrix* pCompositeMat = g_fxMan.FxRwMatrixCreate();
+    rw::Matrix* pWldMat = g_fxMan.FxRwMatrixCreate();
+    rw::Matrix* pCompositeMat = g_fxMan.FxRwMatrixCreate();
 
-    RwMatrixUpdate(&m_fxSysPtr->m_offsetMat);
+    m_fxSysPtr->m_offsetMat.update();
 
     if (m_fxSysPtr->m_parentMat == NULL)
     {
@@ -1107,12 +1113,12 @@ void FxEmitter_c::CreateParticles(float currTime, float deltaTime)
     }
     else
     {
-        RwMatrixMultiply(pCompositeMat, &m_fxSysPtr->m_offsetMat, m_fxSysPtr->m_parentMat);
+        rw::Matrix::mult(pCompositeMat, &m_fxSysPtr->m_offsetMat, m_fxSysPtr->m_parentMat);
     }
 
-    RwMatrix* pRwMat = g_fxMan.FxRwMatrixCreate();
+    rw::Matrix* pRwMat = g_fxMan.FxRwMatrixCreate();
     m_bpPtr->GetRWMatrix(pRwMat);
-    RwMatrixMultiply(pWldMat, pRwMat, pCompositeMat);
+    rw::Matrix::mult(pWldMat, pRwMat, pCompositeMat);
     g_fxMan.FxRwMatrixDestroy(pRwMat);
 
     for (int32 i = 0; i < (int32)m_particleCount; i++)
@@ -1127,7 +1133,7 @@ void FxEmitter_c::CreateParticles(float currTime, float deltaTime)
     g_fxMan.FxRwMatrixDestroy(pWldMat);
 }
 
-FxEmitterPrt_c* FxEmitter_c::CreateParticle(EmissionInfo_t* emissionInfo, RwMatrix* wldMat, RwV3d* velOverride, float timeSince, FxPrtMult_c* fxMults, float brightness,
+FxEmitterPrt_c* FxEmitter_c::CreateParticle(EmissionInfo_t* emissionInfo, rw::Matrix* wldMat, rw::V3d* velOverride, float timeSince, FxPrtMult_c* fxMults, float brightness,
                                             bool createLocal)
 {
     FxEmitterPrt_c* prtPtr = (FxEmitterPrt_c*)g_fxMan.GetParticle(FX_PRIM_EMITTER);
@@ -1210,8 +1216,8 @@ FxEmitterPrt_c* FxEmitter_c::CreateParticle(EmissionInfo_t* emissionInfo, RwMatr
             float phi = (0.0f + (rand() % 10000) * 0.0001f) * (emissionInfo->angle.y * (3.14159f / 180.0f) - emissionInfo->angle.x * (3.14159f / 180.0f)) +
                         emissionInfo->angle.x * (3.14159f / 180.0f);
 
-            RwV3d vecLcl;
-            RwV3d vecWld;
+            rw::V3d vecLcl;
+            rw::V3d vecWld;
 
             float fSinPhi = CMaths::SinTabel(phi);
 
@@ -1219,8 +1225,8 @@ FxEmitterPrt_c* FxEmitter_c::CreateParticle(EmissionInfo_t* emissionInfo, RwMatr
             vecLcl.y = CMaths::CosTabel(phi);
             vecLcl.z = fSinPhi * CMaths::SinTabel(theta);
 
-            RwV3d wldEmissionDir;
-            RwV3d lclEmissionDir;
+            rw::V3d wldEmissionDir;
+            rw::V3d lclEmissionDir;
 
             if (emissionInfo->dir.x > 10.0f)
             {
@@ -1234,10 +1240,10 @@ FxEmitterPrt_c* FxEmitter_c::CreateParticle(EmissionInfo_t* emissionInfo, RwMatr
                 lclEmissionDir.y = emissionInfo->dir.y;
                 lclEmissionDir.z = emissionInfo->dir.z;
 
-                RwV3dNormalize(&lclEmissionDir, &lclEmissionDir);
+                V3dNormalize(&lclEmissionDir, &lclEmissionDir);
             }
 
-            RwV3dTransformVectors(&wldEmissionDir, &lclEmissionDir, 1, wldMat);
+            rw::V3d::transformVectors(&wldEmissionDir, &lclEmissionDir, 1, wldMat);
 
             RotateVecIntoVec(&vecWld, &vecLcl, &wldEmissionDir);
 

@@ -4,8 +4,6 @@
 #include "../Core/dma.h"
 #include "../Effects/fxList.h"
 
-#include <rtquat.h>
-#include <rwcore.h>
 
 class BoneNode_c;
 struct RpHAnimBlendInterpFrame;
@@ -24,13 +22,13 @@ class BoneNode_c : public ListItem_c
 {
     int32 m_boneTag;
     RpHAnimBlendInterpFrame* m_pAnimKeyFrame;
-    RtQuat m_keyFrameQuat;
-    RwV3d m_keyFrameTrans;
+    rw::Quat m_keyFrameQuat;
+    rw::V3d m_keyFrameTrans;
     BoneNode_c* m_parent;
     List_c m_childList;
-    RwMatrix m_wldMat;
-    RwV3d m_minLimit;
-    RwV3d m_maxLimit;
+    rw::Matrix m_wldMat;
+    rw::V3d m_minLimit;
+    rw::V3d m_maxLimit;
     float m_speed;
 
 public:
@@ -46,12 +44,12 @@ public:
     void Limit(float blend);
     float GetSpeed();
     void SetSpeed(float speed);
-    void CalcWldMat(RwMatrix* pParentMat);
+    void CalcWldMat(rw::Matrix* pParentMat);
     void BlendKeyframe(float blend);
 
 private:
-    static void QuatToEuler(RtQuat* quat, RwV3d* euler);
-    static void EulerToQuat(RwV3d* euler, RtQuat* quat);
+    static void QuatToEuler(rw::Quat* quat, rw::V3d* euler);
+    static void EulerToQuat(rw::V3d* euler, rw::Quat* quat);
     static int32 GetIdFromBoneTag(int32 boneTag);
 
     friend class IKChain_c;

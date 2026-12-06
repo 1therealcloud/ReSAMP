@@ -9,15 +9,13 @@
 #include "AnimBlendHierarchy.h"
 #include "AnimManagerData.h"
 
-#include <rpworld.h>
-#include <rwcore.h>
 
 #include <string.h>
 
 class CAnimBlendAssociation;
 class CAnimBlendHierarchy;
 class CAnimBlendStaticAssociation;
-struct RpClump;
+struct rw::Clump;
 
 // CAnimManager's tables. Real names unknown: Android has the literals
 #define NUM_ANIMATIONS 2500              // real name unknown: ms_aAnimations, every loaded animation hierarchy
@@ -101,7 +99,7 @@ public:
     static void LoadAnimFiles();
     static int32 RegisterAnimBlock(const char* pName);
     static void LoadAnimFile(const char* pShortName);
-    static void LoadAnimFile(RwStream* pStream, bool bLoadCompressed, const char (*pLoadUncompressed)[ANIM_UNCOMPRESSED_NAME_LENGTH]);
+    static void LoadAnimFile(rw::Stream* pStream, bool bLoadCompressed, const char (*pLoadUncompressed)[ANIM_UNCOMPRESSED_NAME_LENGTH]);
     static void RemoveAnimBlock(int32 index);
     static CAnimManager::AnimAssocDefinition* AddAnimAssocDefinition(const char* pName, const char* pFile, uint32 modelId, uint32 numAnims,
                                                                      CAnimManager::AnimDescriptor* pAnimDescs);
@@ -115,10 +113,10 @@ public:
     static CAnimBlendAssociation* CreateAnimAssociation(AssocGroupId groupId, AnimationId animId);
     static CAnimBlendStaticAssociation* GetAnimAssociation(AssocGroupId groupId, AnimationId animId);
     static CAnimBlendStaticAssociation* GetAnimAssociation(AssocGroupId groupId, const char* pName);
-    static CAnimBlendAssociation* AddAnimation(RpClump* pClump, AssocGroupId groupId, AnimationId animId);
-    static CAnimBlendAssociation* AddAnimation(RpClump* pClump, CAnimBlendHierarchy* pHier, int32 flags);
-    static CAnimBlendAssociation* BlendAnimation(RpClump* pClump, AssocGroupId groupId, AnimationId animId, float delta);
-    static CAnimBlendAssociation* BlendAnimation(RpClump* pClump, CAnimBlendHierarchy* pHier, int32 flags, float delta);
+    static CAnimBlendAssociation* AddAnimation(rw::Clump* pClump, AssocGroupId groupId, AnimationId animId);
+    static CAnimBlendAssociation* AddAnimation(rw::Clump* pClump, CAnimBlendHierarchy* pHier, int32 flags);
+    static CAnimBlendAssociation* BlendAnimation(rw::Clump* pClump, AssocGroupId groupId, AnimationId animId, float delta);
+    static CAnimBlendAssociation* BlendAnimation(rw::Clump* pClump, CAnimBlendHierarchy* pHier, int32 flags, float delta);
     static const char* GetAnimGroupName(AssocGroupId groupId);
     static const char* GetAnimBlockName(AssocGroupId groupId);
     static CAnimBlendAssocGroup* GetAnimBlendAssoc(AssocGroupId groupId)
@@ -153,7 +151,7 @@ public:
     static CAnimBlendHierarchy ms_aAnimations[NUM_ANIMATIONS];
 
 protected:
-    static CAnimBlendAssociation* AddAnimationAndSync(RpClump* pClump, CAnimBlendAssociation* pSyncAnim, AssocGroupId groupId, AnimationId animId);
+    static CAnimBlendAssociation* AddAnimationAndSync(rw::Clump* pClump, CAnimBlendAssociation* pSyncAnim, AssocGroupId groupId, AnimationId animId);
     static int32 ms_numAnimations;
     static int32 ms_numAnimBlocks;
     static CAnimBlendAssocGroup* ms_aAnimAssocGroups;

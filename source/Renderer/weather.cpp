@@ -27,7 +27,6 @@
 #include "specialfx.h"
 #include "zonecull.h"
 
-#include <rwcore.h>
 
 #include <new>
 
@@ -620,7 +619,7 @@ void CWeather::AddRain()
         for (i = 0; i < NumOfRainDrop; i++)
         {
             FxPrtMult_c fxMults(1.0f, 1.0f, 1.0f, 0.25f, 0.02f, 0.0f, 0.03f);
-            RwV3d zeroVec = {0.0f, 0.0f, 0.0f};
+            rw::V3d zeroVec = {0.0f, 0.0f, 0.0f};
 
             Distance = CGeneral::GetRandomNumberInRange(0.0f, range * 0.5f);
 
@@ -705,18 +704,18 @@ void CWeather::RenderRainStreaks()
     TempBufferIndicesStored = 0;
     TempBufferVerticesStored = 0;
 
-    static RwInt32* yCoor = NULL;
-    static RwInt32* xCoor = NULL;
-    static RwInt32* zCoor = NULL;
-    static RwUInt8* rainAlpha = NULL;
+    static int32* yCoor = NULL;
+    static int32* xCoor = NULL;
+    static int32* zCoor = NULL;
+    static uint8* rainAlpha = NULL;
     int32 i;
 
     if (xCoor == NULL)
     {
-        yCoor = new RwInt32[NUM_RAIN_STREAKS];
-        xCoor = new RwInt32[NUM_RAIN_STREAKS];
-        zCoor = new RwInt32[NUM_RAIN_STREAKS];
-        rainAlpha = new RwUInt8[NUM_RAIN_STREAKS];
+        yCoor = new int32[NUM_RAIN_STREAKS];
+        xCoor = new int32[NUM_RAIN_STREAKS];
+        zCoor = new int32[NUM_RAIN_STREAKS];
+        rainAlpha = new uint8[NUM_RAIN_STREAKS];
 
         for (i = 0; i < NUM_RAIN_STREAKS; i++)
         {
@@ -772,10 +771,14 @@ void CWeather::RenderRainStreaks()
         ShiftRandom.y = CGeneral::GetRandomNumberInRange(-0.2f, 0.2f);
         ShiftRandom.z = CGeneral::GetRandomNumberInRange(-0.1f, 0.1f);
 
-        RwIm3DVertexSetRGBA(&TempVertexBuffer.m_3d[TempBufferVerticesStored], 210, 210, 230, rainAlpha[i]);
-        RwIm3DVertexSetPos(&TempVertexBuffer.m_3d[TempBufferVerticesStored], ShiftRandom.x + xCoor[i], ShiftRandom.y + yCoor[i], ShiftRandom.z + zCoor[i]);
-        RwIm3DVertexSetRGBA(&TempVertexBuffer.m_3d[TempBufferVerticesStored + 1], 210, 210, 230, rainAlpha[i] / 2);
-        RwIm3DVertexSetPos(&TempVertexBuffer.m_3d[TempBufferVerticesStored + 1], x + ShiftRandom.x, y + ShiftRandom.y, z + ySize + ShiftRandom.z);
+        TempVertexBuffer.m_3d[TempBufferVerticesStored].setColor(210, 210, 230, rainAlpha[i]);
+        TempVertexBuffer.m_3d[TempBufferVerticesStored].setX(ShiftRandom.x + xCoor[i]);
+        TempVertexBuffer.m_3d[TempBufferVerticesStored].setY(ShiftRandom.y + yCoor[i]);
+        TempVertexBuffer.m_3d[TempBufferVerticesStored].setZ(ShiftRandom.z + zCoor[i]);
+        TempVertexBuffer.m_3d[TempBufferVerticesStored + 1].setColor(210, 210, 230, rainAlpha[i] / 2);
+        TempVertexBuffer.m_3d[TempBufferVerticesStored + 1].setX(x + ShiftRandom.x);
+        TempVertexBuffer.m_3d[TempBufferVerticesStored + 1].setY(y + ShiftRandom.y);
+        TempVertexBuffer.m_3d[TempBufferVerticesStored + 1].setZ(z + ySize + ShiftRandom.z);
 
         TempBufferVerticesStored += 2;
         TempBufferIndicesStored += 2;
@@ -791,27 +794,26 @@ void CWeather::RenderRainStreaks()
 
     if (TempBufferIndicesStored)
     {
-        RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void*)FALSE);
-        RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void*)TRUE);
-        RwRenderStateSet(rwRENDERSTATEFOGENABLE, (void*)FALSE);
-        RwRenderStateSet(rwRENDERSTATEFOGTYPE, (void*)rwFOGTYPELINEAR);
-        RwRenderStateSet(rwRENDERSTATESRCBLEND, (void*)rwBLENDSRCALPHA);
-        RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void*)rwBLENDINVSRCALPHA);
-        RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void*)TRUE);
-        RwRenderStateSet(rwRENDERSTATETEXTURERASTER, (void*)NULL);
+        rw::SetRenderState(rw::ZWRITEENABLE, FALSE);
+        rw::SetRenderState(rw::ZTESTENABLE, TRUE);
+        rw::SetRenderState(rw::FOGENABLE, FALSE);
+        rw::SetRenderState(rw::SRCBLEND, rw::BLENDSRCALPHA);
+        rw::SetRenderState(rw::DESTBLEND, rw::BLENDINVSRCALPHA);
+        rw::SetRenderState(rw::VERTEXALPHA, TRUE);
+        rw::SetRenderStatePtr(rw::TEXTURERASTER, nullptr);
 
-        if (RwIm3DTransform(TempVertexBuffer.m_3d, TempBufferVerticesStored, NULL, rwIM3D_VERTEXXYZ))
+        rw::im3d::Transform(TempVertexBuffer.m_3d, TempBufferVerticesStored, NULL, rw::im3d::VERTEXXYZ);
         {
-            RwIm3DRenderIndexedPrimitive(rwPRIMTYPELINELIST, TempBufferRenderIndexList, TempBufferIndicesStored);
-            RwIm3DEnd();
+            rw::im3d::RenderIndexedPrimitive(rw::PRIMTYPELINELIST, TempBufferRenderIndexList, TempBufferIndicesStored);
+            rw::im3d::End();
         }
 
-        RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void*)TRUE);
-        RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void*)TRUE);
-        RwRenderStateSet(rwRENDERSTATESRCBLEND, (void*)rwBLENDSRCALPHA);
-        RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void*)rwBLENDINVSRCALPHA);
-        RwRenderStateSet(rwRENDERSTATEFOGENABLE, (void*)FALSE);
-        RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void*)FALSE);
+        rw::SetRenderState(rw::ZWRITEENABLE, TRUE);
+        rw::SetRenderState(rw::ZTESTENABLE, TRUE);
+        rw::SetRenderState(rw::SRCBLEND, rw::BLENDSRCALPHA);
+        rw::SetRenderState(rw::DESTBLEND, rw::BLENDINVSRCALPHA);
+        rw::SetRenderState(rw::FOGENABLE, FALSE);
+        rw::SetRenderState(rw::VERTEXALPHA, FALSE);
     }
 
     TempBufferIndicesStored = 0;

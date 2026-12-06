@@ -195,7 +195,7 @@ void CTrain::SetModelIndex(uint32 index)
 
     for (int32 i = 0; i < MAX_TRAIN_NODES; i++)
         m_aTrainNodes[i] = NULL;
-    CClumpModelInfo::FillFrameArray((RpClump*)m_pRwObject, m_aTrainNodes);
+    CClumpModelInfo::FillFrameArray((rw::Clump*)m_pRwObject, m_aTrainNodes);
 }
 
 void CTrain::PreRender()
@@ -396,14 +396,14 @@ void CTrain::OpenDoor(CPed* pPed, int32 index, eDoors DoorID, float timeRatio, b
     if (m_aTrainNodes[index] == NULL)
         return;
 
-    CMatrix matrix(RwFrameGetMatrix(m_aTrainNodes[index]), false);
+    CMatrix matrix((&m_aTrainNodes[index]->matrix), false);
     CVector posn = matrix.GetTranslate();
     float orien[3] = {0.0f, 0.0f, 0.0f};
     bool bClosedAtStart = false;
 
     if (Door[DoorID].IsClosed())
     {
-        RwFrameForAllObjects(m_aTrainNodes[index], CVehicleModelInfo::ClearAtomicFlagCB, (void*)VEHICLE_ATOMIC_DONTCULL);
+        FORLIST(lnk, m_aTrainNodes[index]->objectList) if (!CVehicleModelInfo::ClearAtomicFlagCB((rw::Object*)rw::ObjectWithFrame::fromFrame(lnk), (void*)VEHICLE_ATOMIC_DONTCULL)) break;
         bClosedAtStart = true;
     }
 
@@ -413,7 +413,7 @@ void CTrain::OpenDoor(CPed* pPed, int32 index, eDoors DoorID, float timeRatio, b
     {
         if (Door[DoorID].RetDoorAngle() != Door[DoorID].RetAngleWhenClosed())
         {
-            RwFrameForAllObjects(m_aTrainNodes[index], CVehicleModelInfo::SetAtomicFlagCB, (void*)VEHICLE_ATOMIC_DONTCULL);
+            FORLIST(lnk, m_aTrainNodes[index]->objectList) if (!CVehicleModelInfo::SetAtomicFlagCB((rw::Object*)rw::ObjectWithFrame::fromFrame(lnk), (void*)VEHICLE_ATOMIC_DONTCULL)) break;
             if (pPed)
             {
                 CEventSoundQuiet eventFootstepNoise(pPed, 60.0f, -1, CVector(0.0f, 0.0f, 0.0f));

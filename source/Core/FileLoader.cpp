@@ -154,12 +154,12 @@ void GetNameAndDamage(const char* pName, char* pObjName, bool& bIsDamageModel)
     }
 }
 
-RpAtomic* CFileLoader::SetRelatedModelInfoCB(RpAtomic* pAtomic, void* data)
+rw::Atomic* CFileLoader::SetRelatedModelInfoCB(rw::Atomic* pAtomic, void* data)
 {
     CAtomicModelInfo* pModelInfo = CModelInfo::GetModelInfo(gpRelatedModelInfoIndex)->AsAtomicModelInfoPtr();
-    RpClump* pClump = (RpClump*)data;
-    RwFrame* pFrame = RpAtomicGetFrame(pAtomic);
-    RwFrame* pNewFrame;
+    rw::Clump* pClump = (rw::Clump*)data;
+    rw::Frame* pFrame = pAtomic->getFrame();
+    rw::Frame* pNewFrame;
     char objName[21];
     bool bDamage;
 
@@ -177,20 +177,20 @@ RpAtomic* CFileLoader::SetRelatedModelInfoCB(RpAtomic* pAtomic, void* data)
         pModelInfo->SetAtomic(pAtomic);
     }
 
-    RpClumpRemoveAtomic(pClump, pAtomic);
-    pNewFrame = RwFrameCreate();
-    RpAtomicSetFrame(pAtomic, pNewFrame);
+    pClump->removeAtomic(pAtomic);
+    pNewFrame = rw::Frame::create();
+    pAtomic->setFrame(pNewFrame);
 
     CVisibilityPlugins::SetModelInfoIndex(pAtomic, gpRelatedModelInfoIndex);
 
-    RpGeometry* pGeom; // unused: libGTASA's DWARF declares it here, with no location
+    rw::Geometry* pGeom; // unused: libGTASA's DWARF declares it here, with no location
 
     return pAtomic;
 }
 
-bool CFileLoader::LoadAtomicFile(RwStream* pStream, uint32 index)
+bool CFileLoader::LoadAtomicFile(rw::Stream* pStream, uint32 index)
 {
-    RpClump* pClump;
+    rw::Clump* pClump;
     CAtomicModelInfo* pModelInfo = CModelInfo::GetModelInfo(index)->AsAtomicModelInfoPtr();
     bool bIsUpgrade = false;
 
@@ -200,15 +200,15 @@ bool CFileLoader::LoadAtomicFile(RwStream* pStream, uint32 index)
         CVehicleModelInfo::UseCommonVehicleTexDicationary();
     }
 
-    if (RwStreamFindChunk(pStream, rwID_CLUMP, NULL, NULL))
+    if (rw::findChunk(pStream, rw::ID_CLUMP, NULL, NULL))
     {
-        pClump = RpClumpStreamRead(pStream);
+        pClump = rw::Clump::streamRead(pStream);
 
         if (pClump)
         {
             gpRelatedModelInfoIndex = index;
-            RpClumpForAllAtomics(pClump, SetRelatedModelInfoCB, pClump);
-            RpClumpDestroy(pClump);
+            FORLIST(lnk, pClump->atomics) if (!SetRelatedModelInfoCB(rw::Atomic::fromClump(lnk), pClump)) break;
+            pClump->destroy();
         }
         else
         {
@@ -227,51 +227,51 @@ bool CFileLoader::LoadAtomicFile(RwStream* pStream, uint32 index)
     return true;
 }
 
-static RpAtomic* ClumpAtomicCloneAndAttach(RpAtomic* atomic, void* pData)
+static rw::Atomic* ClumpAtomicCloneAndAttach(rw::Atomic* atomic, void* pData)
 {
-    RpClump* pClump = (RpClump*)pData;
-    RpAtomic* newAtomic = RpAtomicClone(atomic);
-    RwFrame* frame = RpAtomicGetFrame(atomic);
+    rw::Clump* pClump = (rw::Clump*)pData;
+    rw::Atomic* newAtomic = atomic->clone();
+    rw::Frame* frame = atomic->getFrame();
 
-    RpAtomicSetFrame(newAtomic, frame->root);
+    newAtomic->setFrame(frame->root);
 
-    RpClumpAddAtomic(pClump, newAtomic);
+    pClump->addAtomic(newAtomic);
 
     return atomic;
 }
 
-bool CFileLoader::LoadClumpFile(RwStream* pStream, uint32 index)
+bool CFileLoader::LoadClumpFile(rw::Stream* pStream, uint32 index)
 {
     CClumpModelInfo* pModelInfo = (CClumpModelInfo*)CModelInfo::GetModelInfo(index);
-    RpClump* pClump;
+    rw::Clump* pClump;
     bool bIsVehicle = pModelInfo->GetModelType() == MI_TYPE_VEHICLE;
 
     if (pModelInfo->GetHasComplexHierarchy())
     {
-        RpClump* pRootClump = RpClumpCreate();
-        RwFrame* pRootFrame = RwFrameCreate();
+        rw::Clump* pRootClump = rw::Clump::create();
+        rw::Frame* pRootFrame = rw::Frame::create();
 
-        RpClumpSetFrame(pRootClump, pRootFrame);
+        pRootClump->setFrame(pRootFrame);
 
-        while (RwStreamFindChunk(pStream, rwID_CLUMP, NULL, NULL))
+        while (rw::findChunk(pStream, rw::ID_CLUMP, NULL, NULL))
         {
-            pClump = RpClumpStreamRead(pStream);
+            pClump = rw::Clump::streamRead(pStream);
 
             if (pClump == NULL)
                 return false;
 
-            RwFrame* pNewFrame = _rwFrameCloneAndLinkClones(RpClumpGetFrame(pClump));
-            RwFrameAddChild(pRootFrame, pNewFrame);
-            RpClumpForAllAtomics(pClump, ClumpAtomicCloneAndAttach, pRootClump);
+            rw::Frame* pNewFrame = pClump->getFrame()->cloneAndLink();
+            pRootFrame->addChild(pNewFrame);
+            FORLIST(lnk, pClump->atomics) if (!ClumpAtomicCloneAndAttach(rw::Atomic::fromClump(lnk), pRootClump)) break;
 
-            RpClumpDestroy(pClump);
+            pClump->destroy();
         }
 
         pModelInfo->SetClump(pRootClump);
     }
     else
     {
-        if (!RwStreamFindChunk(pStream, rwID_CLUMP, NULL, NULL))
+        if (!rw::findChunk(pStream, rw::ID_CLUMP, NULL, NULL))
             return false;
 
         if (bIsVehicle)
@@ -280,7 +280,7 @@ bool CFileLoader::LoadClumpFile(RwStream* pStream, uint32 index)
             CVehicleModelInfo::UseCommonVehicleTexDicationary();
         }
 
-        pClump = RpClumpStreamRead(pStream);
+        pClump = rw::Clump::streamRead(pStream);
 
         if (bIsVehicle)
         {
@@ -303,10 +303,10 @@ bool CFileLoader::LoadClumpFile(RwStream* pStream, uint32 index)
     return true;
 }
 
-bool CFileLoader::FinishLoadClumpFile(RwStream* pStream, uint32 index)
+bool CFileLoader::FinishLoadClumpFile(rw::Stream* pStream, uint32 index)
 {
     bool bIsVehicle = CModelInfo::GetModelInfo(index)->GetModelType() == MI_TYPE_VEHICLE;
-    RpClump* pClump;
+    rw::Clump* pClump;
 
     if (bIsVehicle)
         CVehicleModelInfo::UseCommonVehicleTexDicationary();
@@ -1028,46 +1028,46 @@ void LoadingScreenLoadingFile(const char* pFilename)
     LoadingScreen("Loading the Game", gString, NULL);
 }
 
-RwTexDictionary* CFileLoader::LoadTexDictionary(const char* pFilename)
+rw::TexDictionary* CFileLoader::LoadTexDictionary(const char* pFilename)
 {
-    RwTexDictionary* pTxd = NULL;
-    RwStream* pStream = RwStreamOpen(rwSTREAMFILENAME, rwSTREAMREAD, pFilename);
+    rw::TexDictionary* pTxd = NULL;
+    rw::Stream* pStream = StreamOpenFileRead(pFilename);
 
     if (pStream)
     {
-        if (RwStreamFindChunk(pStream, rwID_TEXDICTIONARY, NULL, NULL))
+        if (rw::findChunk(pStream, rw::ID_TEXDICTIONARY, NULL, NULL))
             pTxd = RwTexDictionaryGtaStreamRead(pStream);
-        RwStreamClose(pStream, NULL);
+        StreamClose(pStream);
     }
 
     if (pTxd == NULL)
-        pTxd = RwTexDictionaryCreate();
+        pTxd = rw::TexDictionary::create();
     return pTxd;
 }
 
-static RwTexture* MoveTexturesCB(RwTexture* pTexture, void* pData)
+static rw::Texture* MoveTexturesCB(rw::Texture* pTexture, void* pData)
 {
-    RwTexDictionary* pTxd = (RwTexDictionary*)pData;
-    RwTexDictionaryAddTexture(pTxd, pTexture);
+    rw::TexDictionary* pTxd = (rw::TexDictionary*)pData;
+    pTxd->add(pTexture);
     return pTexture;
 }
 
-void CFileLoader::AddTexDictionaries(RwTexDictionary* pMasterTxd, RwTexDictionary* pTxd)
+void CFileLoader::AddTexDictionaries(rw::TexDictionary* pMasterTxd, rw::TexDictionary* pTxd)
 {
-    RwTexDictionaryForAllTextures(pTxd, MoveTexturesCB, pMasterTxd);
+    FORLIST(lnk, pTxd->textures) if (!MoveTexturesCB(rw::Texture::fromDict(lnk), pMasterTxd)) break;
 }
 
-RpAtomic* CFileLoader::FindRelatedModelInfoCB(RpAtomic* pAtomic, void* data)
+rw::Atomic* CFileLoader::FindRelatedModelInfoCB(rw::Atomic* pAtomic, void* data)
 {
-    RpClump* pClump = (RpClump*)data;
-    RwFrame* pFrame;
-    RwFrame* pNewFrame;
+    rw::Clump* pClump = (rw::Clump*)data;
+    rw::Frame* pFrame;
+    rw::Frame* pNewFrame;
     char objName[21];
     int32 index;
     CBaseModelInfo* pModel;
     bool bDamage;
 
-    pFrame = RpAtomicGetFrame(pAtomic);
+    pFrame = pAtomic->getFrame();
     GetNameAndDamage(GetFrameNodeName(pFrame), objName, bDamage);
     pModel = CModelInfo::GetModelInfo(objName, &index);
     if (pModel)
@@ -1082,11 +1082,11 @@ RpAtomic* CFileLoader::FindRelatedModelInfoCB(RpAtomic* pAtomic, void* data)
         else
             pAtomicModel->SetAtomic(pAtomic);
 
-        RpGeometry* pGeom; // unused: libGTASA's DWARF declares it here, with no location
+        rw::Geometry* pGeom; // unused: libGTASA's DWARF declares it here, with no location
 
-        RpClumpRemoveAtomic(pClump, pAtomic);
-        pNewFrame = RwFrameCreate();
-        RpAtomicSetFrame(pAtomic, pNewFrame);
+        pClump->removeAtomic(pAtomic);
+        pNewFrame = rw::Frame::create();
+        pAtomic->setFrame(pNewFrame);
         CVisibilityPlugins::SetModelInfoIndex(pAtomic, index);
     }
     return pAtomic;
@@ -1094,43 +1094,43 @@ RpAtomic* CFileLoader::FindRelatedModelInfoCB(RpAtomic* pAtomic, void* data)
 
 void CFileLoader::LoadAtomicFile(const char* pFilename)
 {
-    RwStream* pStream;
-    RpClump* pClump;
+    rw::Stream* pStream;
+    rw::Clump* pClump;
 
-    pStream = RwStreamOpen(rwSTREAMFILENAME, rwSTREAMREAD, pFilename);
+    pStream = StreamOpenFileRead(pFilename);
 
-    if (RwStreamFindChunk(pStream, rwID_CLUMP, NULL, NULL))
+    if (rw::findChunk(pStream, rw::ID_CLUMP, NULL, NULL))
     {
-        pClump = RpClumpStreamRead(pStream);
+        pClump = rw::Clump::streamRead(pStream);
         if (pClump)
         {
-            RpClumpForAllAtomics(pClump, FindRelatedModelInfoCB, pClump);
-            RpClumpDestroy(pClump);
+            FORLIST(lnk, pClump->atomics) if (!FindRelatedModelInfoCB(rw::Atomic::fromClump(lnk), pClump)) break;
+            pClump->destroy();
         }
     }
-    RwStreamClose(pStream, NULL);
+    StreamClose(pStream);
 }
 
 void CFileLoader::LoadClumpFile(const char* pFilename)
 {
-    RwStream* pStream;
-    RpClump* pClump;
+    rw::Stream* pStream;
+    rw::Clump* pClump;
 
-    pStream = RwStreamOpen(rwSTREAMFILENAME, rwSTREAMREAD, pFilename);
-    while (RwStreamFindChunk(pStream, rwID_CLUMP, NULL, NULL))
+    pStream = StreamOpenFileRead(pFilename);
+    while (rw::findChunk(pStream, rw::ID_CLUMP, NULL, NULL))
     {
-        pClump = RpClumpStreamRead(pStream);
+        pClump = rw::Clump::streamRead(pStream);
         if (pClump)
         {
-            RwFrame* pFrame = RpClumpGetFrame(pClump);
+            rw::Frame* pFrame = pClump->getFrame();
             CClumpModelInfo* pModel = (CClumpModelInfo*)CModelInfo::GetModelInfo(GetFrameNodeName(pFrame), NULL);
             if (pModel)
                 pModel->SetClump(pClump);
             else
-                RpClumpDestroy(pClump);
+                pClump->destroy();
         }
     }
-    RwStreamClose(pStream, NULL);
+    StreamClose(pStream);
 }
 
 // LoadObjectTypes and LoadScene are defined in libGTASA's order (FileLoader_overlay.cpp:651, ahead of ReloadObjectTypes
@@ -1529,7 +1529,7 @@ void CFileLoader::LoadZone(const char* pLine)
 {
     char name[21];
     char text_label[10];
-    RwV3d min, max;
+    rw::V3d min, max;
     int32 type;
     int32 level;
 
@@ -2435,8 +2435,8 @@ void CFileLoader::Load2dEffect(const char* pLine)
             pEffect->attr.l.m_lightDirY = lightDirY;
             pEffect->attr.l.m_lightDirZ = lightDirZ;
 
-            pEffect->attr.l.m_pCoronaTex = RwTextureRead(coronaName, NULL);
-            pEffect->attr.l.m_pShadowTex = RwTextureRead(shadowName, NULL);
+            pEffect->attr.l.m_pCoronaTex = rw::Texture::read(coronaName, NULL);
+            pEffect->attr.l.m_pShadowTex = rw::Texture::read(shadowName, NULL);
 
             if (flags & LIGHT_FLAG_FOG_ALWAYS)
                 pEffect->attr.l.m_flags &= ~LIGHT_FLAG_FOG_ON;
@@ -3328,8 +3328,8 @@ void CVehicleModelInfo::SetupCommonData()
 
     if (txdSlot != -1)
         vehicleTxd = CTxdStore::GetTxd(txdSlot);
-    ms_pLightsTexture = RwTexDictionaryFindNamedTexture(vehicleTxd, "vehiclelights128");
-    ms_pLightsOnTexture = RwTexDictionaryFindNamedTexture(vehicleTxd, "vehiclelightson128");
+    ms_pLightsTexture = vehicleTxd->find("vehiclelights128");
+    ms_pLightsOnTexture = vehicleTxd->find("vehiclelightson128");
 
     CLoadingScreen::NewChunkLoaded();
 
@@ -3349,14 +3349,14 @@ void CFileLoader::LoadLevel(const char* pDatFilename)
     char* pLine;
     char filename[64];
     char* pFilename;
-    RwTexDictionary* pCurrentTxd = RwTexDictionaryGetCurrent();
-    RwTexDictionary* pTxd;
+    rw::TexDictionary* pCurrentTxd = rw::TexDictionary::getCurrent();
+    rw::TexDictionary* pTxd;
     bool startedLoadingIPLs = false;
 
     if (pCurrentTxd == NULL)
     {
-        pCurrentTxd = RwTexDictionaryCreate();
-        RwTexDictionarySetCurrent(pCurrentTxd);
+        pCurrentTxd = rw::TexDictionary::create();
+        rw::TexDictionary::setCurrent(pCurrentTxd);
     }
 
     fd = CFileMgr::OpenFile(pDatFilename, "r");
@@ -3375,7 +3375,7 @@ void CFileLoader::LoadLevel(const char* pDatFilename)
             LoadingScreenLoadingFile(filename);
             pTxd = LoadTexDictionary(filename);
             AddTexDictionaries(pCurrentTxd, pTxd);
-            RwTexDictionaryDestroy(pTxd);
+            pTxd->destroy();
         }
         else if (!strncmp("IMG", pLine, 3))
         {
@@ -3447,7 +3447,7 @@ void CFileLoader::LoadLevel(const char* pDatFilename)
 
     CFileMgr::CloseFile(fd);
 
-    RwTexDictionarySetCurrent(pCurrentTxd);
+    rw::TexDictionary::setCurrent(pCurrentTxd);
 
     if (startedLoadingIPLs)
     {

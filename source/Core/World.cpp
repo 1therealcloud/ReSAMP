@@ -821,7 +821,7 @@ bool CWorld::ProcessLineOfSightSectorList(CPtrList& list, const CColLine& line, 
                 {
                     if (pEntity8->GetUsesCollision() || ((CPed*)pEntity8)->m_pAttachToEntity || (bProcessDeadPeds && !((CPed*)pEntity8)->IsAlive()) ||
                         (bProcessBikers && ((CPed*)pEntity8)->m_nPedFlags.bTestForShotInVehicle))
-                        pColModel = ((CPedModelInfo*)CModelInfo::GetModelInfo(pEntity8->GetModelIndex()))->AnimatePedColModelSkinned((RpClump*)pEntity8->m_pRwObject);
+                        pColModel = ((CPedModelInfo*)CModelInfo::GetModelInfo(pEntity8->GetModelIndex()))->AnimatePedColModelSkinned((rw::Clump*)pEntity8->m_pRwObject);
                 }
                 else if (pEntity8->GetUsesCollision())
                     pColModel = &pEntity8->GetColModel();

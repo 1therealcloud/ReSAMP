@@ -36,7 +36,7 @@ uint8 ScrollCharSet[295] = {0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x1d, 0x00
                             0x1f, 0x14, 0x14, 0x16, 0x09, 0x09, 0x15, 0x15, 0x15, 0x02, 0x10, 0x10, 0x1f, 0x10, 0x10, 0x1e, 0x01, 0x01, 0x01, 0x1e, 0x1c, 0x02, 0x01, 0x02, 0x1c,
                             0x1e, 0x01, 0x06, 0x01, 0x1e, 0x11, 0x0a, 0x04, 0x0a, 0x11, 0x18, 0x04, 0x03, 0x04, 0x18, 0x11, 0x13, 0x15, 0x19, 0x11};
 
-RwImVertexIndex TrailIndices[NUM_PLANE_TRAIL_POINTS * 2] = {0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6, 7, 7, 8, 8, 9, 9, 10, 10, 11, 11, 12, 12, 13, 13, 14, 14, 15, 15, 16};
+uint16 TrailIndices[NUM_PLANE_TRAIL_POINTS * 2] = {0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6, 7, 7, 8, 8, 9, 9, 10, 10, 11, 11, 12, 12, 13, 13, 14, 14, 15, 15, 16};
 
 CEscalator CEscalators::aArray[NUM_ESCALATORS];
 CPlaneTrail CPlaneTrails::aArray[NUM_PLANE_TRAILS];
@@ -95,23 +95,25 @@ void CPlaneTrail::Render(float WeatherAlpha)
                 // MIN, not CMaths::Min: libGTASA's DWARF has no inlined call here, and row 2416 has the conversion,
                 // subtract, divide and vmin at one column (24)
                 Alpha2 = Alpha * MIN(1.0f, (30000.0f - Age) / 10000.0f);
-                RwIm3DVertexSetRGBA(&TempVertexBuffer.m_3d[PointsOnLine], 255, 255, 255, Alpha2);
-                RwIm3DVertexSetPos(&TempVertexBuffer.m_3d[PointsOnLine], aPoints[Segment].x, aPoints[Segment].y, aPoints[Segment].z);
+                TempVertexBuffer.m_3d[PointsOnLine].setColor(255, 255, 255, Alpha2);
+                TempVertexBuffer.m_3d[PointsOnLine].setX(aPoints[Segment].x);
+                TempVertexBuffer.m_3d[PointsOnLine].setY(aPoints[Segment].y);
+                TempVertexBuffer.m_3d[PointsOnLine].setZ(aPoints[Segment].z);
                 PointsOnLine++;
             }
         }
 
         if (PointsOnLine > 1)
         {
-            RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void*)TRUE);
-            RwRenderStateSet(rwRENDERSTATESRCBLEND, (void*)rwBLENDSRCALPHA);
-            RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void*)rwBLENDINVSRCALPHA);
-            RwRenderStateSet(rwRENDERSTATETEXTURERASTER, NULL);
+            rw::SetRenderState(rw::VERTEXALPHA, TRUE);
+            rw::SetRenderState(rw::SRCBLEND, rw::BLENDSRCALPHA);
+            rw::SetRenderState(rw::DESTBLEND, rw::BLENDINVSRCALPHA);
+            rw::SetRenderStatePtr(rw::TEXTURERASTER, nullptr);
 
-            if (RwIm3DTransform(TempVertexBuffer.m_3d, PointsOnLine, NULL, rwIM3D_VERTEXXYZ | rwIM3D_VERTEXRGBA))
+            rw::im3d::Transform(TempVertexBuffer.m_3d, PointsOnLine, NULL, rw::im3d::VERTEXXYZ | rw::im3d::VERTEXRGBA);
             {
-                RwIm3DRenderIndexedPrimitive(rwPRIMTYPELINELIST, TrailIndices, PointsOnLine * 2 - 2);
-                RwIm3DEnd();
+                rw::im3d::RenderIndexedPrimitive(rw::PRIMTYPELINELIST, TrailIndices, PointsOnLine * 2 - 2);
+                rw::im3d::End();
             }
         }
     }

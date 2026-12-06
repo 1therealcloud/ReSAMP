@@ -6,7 +6,6 @@
 #include "fxList.h"
 #include "fxSystem.h"
 
-#include <rwcore.h>
 
 // FxPrimBP_c::m_type, the kind of primitive (and of particle FxManager_c::GetParticle hands out): only emitters exist
 // (name ours, not the original's (unconfirmed))
@@ -27,7 +26,7 @@ class FxPrim_c;
 class FxPrtMult_c;
 class FxSystem_c;
 
-extern RwBlendFunction g_blendFunctions[FX_NUM_BLEND_FUNCTIONS];
+extern rw::BlendFunction g_blendFunctions[FX_NUM_BLEND_FUNCTIONS];
 
 class Particle_c : public ListItem_c
 {};
@@ -48,10 +47,10 @@ protected:
     int8 m_dstBlendId;
     bool m_alphaOn;
     int16* m_matVals_i16;
-    RwTexture* m_texturePtr;
-    RwTexture* m_texturePtr2;
-    RwTexture* m_texturePtr3;
-    RwTexture* m_texturePtr4;
+    rw::Texture* m_texturePtr;
+    rw::Texture* m_texturePtr2;
+    rw::Texture* m_texturePtr3;
+    rw::Texture* m_texturePtr4;
     int32 m_txdIndex;
     List_c m_particleList;
     FxInfoManager_c m_fxInfoMan;
@@ -61,9 +60,9 @@ protected:
     virtual bool LoadTextures(FxName32_t*, int32) = 0;
     virtual FxPrim_c* CreateInstance() = 0;
     virtual int32 Update(float) = 0;
-    virtual void Render(RwCamera*, uint32, float, bool) = 0;
+    virtual void Render(rw::Camera*, uint32, float, bool) = 0;
     virtual bool FreePrtFromPrim(FxSystem_c*) = 0;
-    void GetRWMatrix(RwMatrix* mat);
+    void GetRWMatrix(rw::Matrix* mat);
 };
 
 class FxPrim_c
@@ -79,7 +78,7 @@ protected:
     virtual bool Init(FxPrimBP_c*, FxSystem_c*) = 0;
     virtual void Update(float, float) = 0;
     virtual void Reset() = 0;
-    virtual void AddParticle(RwV3d*, RwV3d*, float, FxPrtMult_c*, float, float, bool) = 0;
-    virtual void AddParticle(RwMatrix*, RwV3d*, float, FxPrtMult_c*, float, float, bool) = 0;
+    virtual void AddParticle(rw::V3d*, rw::V3d*, float, FxPrtMult_c*, float, float, bool) = 0;
+    virtual void AddParticle(rw::Matrix*, rw::V3d*, float, FxPrtMult_c*, float, float, bool) = 0;
     void Enable(bool on);
 };

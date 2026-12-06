@@ -100,7 +100,7 @@ bool CMenuManager::CheckHover(int32 bleft, int32 bright, int32 btop, int32 bbott
 
 void CMenuManager::CentreMousePointer()
 {
-    RwV2d CenterOfScreen;
+    rw::V2d CenterOfScreen;
 
     CenterOfScreen.x = RsGlobal.screenWidth * 0.5f;
     CenterOfScreen.y = RsGlobal.screenHeight * 0.5f;
@@ -229,7 +229,7 @@ void CMenuManager::SaveSettings()
         CFileMgr::Write(fid, (char*)&m_PrefsShowLegend, sizeof(m_PrefsShowLegend));
         CFileMgr::Write(fid, (char*)&m_PrefsLastUserTrackID, sizeof(m_PrefsLastUserTrackID));
 
-        int32 SubSystem = RwEngineGetCurrentSubSystem();
+        int32 SubSystem = rw::Engine::getCurrentSubSystem();
 
         CFileMgr::Write(fid, (char*)&SubSystem, sizeof(SubSystem));
         CFileMgr::Write(fid, (char*)&Check3, sizeof(Check3));
@@ -421,7 +421,7 @@ bool CMenuManager::ProcessPCMenuOptions(int8 LeftRight, bool EnterMenuOption)
             break;
         case MENUOPT_ONOFF_MIPMAP:
             m_PrefsMipMap = !m_PrefsMipMap;
-            RwTextureSetMipmapping(m_PrefsMipMap);
+            rw::Texture::setMipmapping(m_PrefsMipMap);
             SaveSettings();
             break;
         case MENUOPT_ONOFF_MP3_MEDIA_SCAN:
@@ -483,7 +483,7 @@ bool CMenuManager::ProcessPCMenuOptions(int8 LeftRight, bool EnterMenuOption)
                 {
                     m_PrefsAntiAliasingDisp++;
 
-                    if (m_PrefsAntiAliasingDisp > ANTIALIASING_MAX_LEVEL || m_PrefsAntiAliasingDisp > RwD3D9EngineGetMaxMultiSamplingLevels())
+                    if (m_PrefsAntiAliasingDisp > ANTIALIASING_MAX_LEVEL || m_PrefsAntiAliasingDisp > (int32)rw::Engine::getMaxMultiSamplingLevels())
                         m_PrefsAntiAliasingDisp = 1;
                 }
                 else
@@ -492,17 +492,17 @@ bool CMenuManager::ProcessPCMenuOptions(int8 LeftRight, bool EnterMenuOption)
 
                     if (m_PrefsAntiAliasingDisp < 1)
                     {
-                        if (RwD3D9EngineGetMaxMultiSamplingLevels() > ANTIALIASING_MAX_LEVEL)
+                        if ((int32)rw::Engine::getMaxMultiSamplingLevels() > ANTIALIASING_MAX_LEVEL)
                             m_PrefsAntiAliasingDisp = ANTIALIASING_MAX_LEVEL;
                         else
-                            m_PrefsAntiAliasingDisp = RwD3D9EngineGetMaxMultiSamplingLevels();
+                            m_PrefsAntiAliasingDisp = (int32)rw::Engine::getMaxMultiSamplingLevels();
                     }
                 }
             }
             else if (m_PrefsAntiAliasingDisp != m_PrefsAntiAliasing)
             {
                 m_PrefsAntiAliasing = m_PrefsAntiAliasingDisp;
-                RwD3D9ChangeMultiSamplingLevels(m_PrefsAntiAliasing);
+                rw::Engine::setMultiSamplingLevels(m_PrefsAntiAliasing);
                 CSettings__SetCurrentVideoMode(m_PrefsResolution);
                 SaveSettings();
             }
@@ -535,7 +535,7 @@ bool CMenuManager::ProcessPCMenuOptions(int8 LeftRight, bool EnterMenuOption)
             switch (aScreens[CurrentScreen].m_aEntries[2].m_nTargetMenu)
             {
                 case SCR_DISPLAY_ADVANCED:
-                    RwD3D9ChangeMultiSamplingLevels(m_PrefsAntiAliasing);
+                    rw::Engine::setMultiSamplingLevels(m_PrefsAntiAliasing);
                     CSettings__SetCurrentVideoMode(m_PrefsResolution);
                     break;
                 case SCR_CONTROLLER_CONFIG_PC:

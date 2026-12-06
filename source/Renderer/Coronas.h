@@ -4,7 +4,6 @@
 #include "../Core/dma.h"
 #include "../Maths/Vector.h"
 
-#include <rwcore.h>
 
 class CEntity;
 
@@ -25,7 +24,7 @@ class CRegisteredCorona
 public:
     CVector Coordinates;       // 0x0
     u_native Identifier;       // 0xc
-    RwTexture* pTex;           // 0x10
+    rw::Texture* pTex;           // 0x10
     float Size;                // 0x14
     float NormalAngle;         // 0x18
     float Range;               // 0x1c
@@ -178,7 +177,7 @@ public:
                                uint8 FlareType, uint8 ReflType, uint8 LOSCheck, uint8 UsesTrails, float fNormalAngle, bool bNeonFade, float ArgPullTowardsCam,
                                bool bFullBrightAtStart, float FadeSpeed, bool bOnlyFromBelow, bool bWhiteCore);
     static void RegisterCorona(u_native ID, CEntity* pAttachedToEntity, uint8 R, uint8 G, uint8 B, uint8 Intensity, const CVector& Coors, float Size, float Range,
-                               RwTexture* pCoronaTex, uint8 FlareType, uint8 ReflType, uint8 LOSCheck, uint8 UsesTrails, float fNormalAngle, bool bNeonFade,
+                               rw::Texture* pCoronaTex, uint8 FlareType, uint8 ReflType, uint8 LOSCheck, uint8 UsesTrails, float fNormalAngle, bool bNeonFade,
                                float ArgPullTowardsCam, bool bFullBrightAtStart, float FadeSpeed, bool bOnlyFromBelow, bool bWhiteCore);
     static void UpdateCoronaCoors(u_native ID, const CVector& Coors, float Range, float fNormalAngle);
     // libGTASA's DWARF declares this (Coronas.h:142); no libGTASA unit defines it
@@ -186,4 +185,4 @@ public:
 };
 
 // defined in Coronas.cpp
-extern RwTexture* gpCoronaTexture[NUM_CORONA_TEXTURES];
+extern rw::Texture* gpCoronaTexture[NUM_CORONA_TEXTURES];

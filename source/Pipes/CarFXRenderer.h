@@ -3,8 +3,6 @@
 
 #include "../Core/dma.h"
 
-#include <rpworld.h>
-#include <rwcore.h>
 
 class CVehicleModelInfo;
 
@@ -13,22 +11,22 @@ class CVehicleModelInfo;
 
 class CCarFXRenderer
 {
-    static RwTexture* ms_aDirtTextures[NUM_DIRT_TEXTURES];
+    static rw::Texture* ms_aDirtTextures[NUM_DIRT_TEXTURES];
 
 public:
-    static RwBool Initialise();
-    static RwBool RegisterPlugins();
+    static rw::bool32 Initialise();
+    static rw::bool32 RegisterPlugins();
     static void Shutdown();
-    static RpClump* CustomCarPipeClumpSetup(RpClump* pClump);
-    static RpAtomic* CustomCarPipeAtomicSetup(RpAtomic* pAtomic);
-    static RwBool IsCCPCPipelineAttached(RpAtomic* pAtomic);
-    static RpAtomic* SetCustomFXAtomicRenderPipelinesVMICB(RpAtomic* pAtomic, void* pData);
+    static rw::Clump* CustomCarPipeClumpSetup(rw::Clump* pClump);
+    static rw::Atomic* CustomCarPipeAtomicSetup(rw::Atomic* pAtomic);
+    static rw::bool32 IsCCPCPipelineAttached(rw::Atomic* pAtomic);
+    static rw::Atomic* SetCustomFXAtomicRenderPipelinesVMICB(rw::Atomic* pAtomic, void* pData);
     static void SetFxEnvMapLightMult(float m);
-    static RwBool InitialiseDirtTexture();
+    static rw::bool32 InitialiseDirtTexture();
     static void RemapDirt(CVehicleModelInfo* pModelInfo, uint32 dirtLevel);
 
 private:
-    static RpMaterial* MaterialRemapDirtCB(RpMaterial* pMaterial, void* pData);
+    static rw::Material* MaterialRemapDirtCB(rw::Material* pMaterial, void* pData);
 };
 
 // PC's, where Android's CCarFXRenderer::PreRenderUpdate is: not in Android's source

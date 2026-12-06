@@ -4,7 +4,6 @@
 #include "../Core/dma.h"
 #include "../Maths/Vector.h"
 
-#include <rwcore.h>
 
 // gCrossHair's crosshairs, one per player, and how long (milliseconds) ClearCrossHair leaves one showing. Real names
 // unknown: Android has the literals

@@ -5,7 +5,6 @@
 #include "../Maths/Vector2D.h"
 #include "color.h"
 
-#include <rwcore.h>
 
 // DrawBarChart's legend (the value in %): its scale per pixel of the bar's height, and where it goes. It's drawn right
 // of the bar's end, this many pixels on, when the end is within BAR_LEGEND_MIN_WIDTH of the bar's start. Real names
@@ -21,8 +20,8 @@
 class CSprite2d
 {
 public:
-    RwTexture* mpTexture;
-    static RwIm2DVertex maVertices[8];
+    rw::Texture* mpTexture;
+    static rw::RWDEVICE::Im2DVertex maVertices[8];
     static float RecipNearClip;
     static float NearScreenZ;
     static int32 nextBufferVertex;
@@ -31,7 +30,7 @@ public:
     ~CSprite2d();
     static void SetRecipNearClip();
     static void InitPerFrame();
-    static void AddTrilistIndices(RwImVertexIndex* pIndices, RwImVertexIndex baseIndex)
+    static void AddTrilistIndices(uint16* pIndices, uint16 baseIndex)
     {
         pIndices[0] = baseIndex;
         pIndices[1] = baseIndex + 1;
@@ -46,7 +45,7 @@ public:
     void Delete();
     void SetTexture(char* pFilename);
     void SetTexture(char* pFilename, char* pMaskFilename);
-    RwTexture* SetAddressing(RwTextureAddressMode address);
+    rw::Texture* SetAddressing(rw::Texture::Addressing address);
     void Draw(float x, float y, float Width, float Height, const CRGBA& rgba);
     void Draw(const CRect& Rectangle, const CRGBA& rgba);
     void Draw(const CRect& Rectangle, const CRGBA& TopLeftrgba, const CRGBA& TopRightrgba, const CRGBA& BottomLeftrgba, const CRGBA& BottomRightrgba);
@@ -60,7 +59,7 @@ public:
     static void SetVertices(int32 number, float* pVert, float* pTc, const CRGBA& rgba);
     static void SetVertices(int32 number, float* pVert, CRGBA* pRGBA);
     static void SetMaskVertices(int32 number, float* pVert, float z);
-    static void SetVertices(RwIm2DVertex* pVerts, const CRect& Rectangle, const CRGBA& TopLeftrgba, const CRGBA& TopRightrgba, const CRGBA& BottomLeftrgba,
+    static void SetVertices(rw::RWDEVICE::Im2DVertex* pVerts, const CRect& Rectangle, const CRGBA& TopLeftrgba, const CRGBA& TopRightrgba, const CRGBA& BottomLeftrgba,
                             const CRGBA& BottomRightrgba, float tu1, float tv1, float tu2, float tv2, float tu3, float tv3, float tu4, float tv4);
     void SetRenderState();
     static void DrawRect(const CRect& Rectangle, const CRGBA& rgba);

@@ -5,7 +5,6 @@
 #include "fxInterp.h"
 #include "fxManager.h"
 
-#include <rwcore.h>
 
 #include <stddef.h>
 
@@ -62,21 +61,21 @@ typedef struct
 {
     float count;
     float radius;
-    RwV3d sizeMin;
-    RwV3d sizeMax;
-    RwV2d speed;
-    RwV3d dir;
-    RwV2d angle;
-    RwV2d life;
-    RwV3d pos;
+    rw::V3d sizeMin;
+    rw::V3d sizeMax;
+    rw::V2d speed;
+    rw::V3d dir;
+    rw::V2d angle;
+    rw::V2d life;
+    rw::V3d pos;
     float rot[2];
     float weather[4];
 } EmissionInfo_t;
 
 typedef struct
 {
-    RwV3d pos;
-    RwV3d vel;
+    rw::V3d pos;
+    rw::V3d vel;
     float rot[4];
     bool hasFloatInfo;
     bool hasUnderwaterInfo;
@@ -98,24 +97,24 @@ typedef struct
 
 typedef struct
 {
-    RwRGBA colour;
-    RwRGBA colour2;
+    rw::RGBA colour;
+    rw::RGBA colour2;
     int32 colId;
-    RwV2d size;
-    RwV2d sizeBias;
-    RwV4d spriteRect;
+    rw::V2d size;
+    rw::V2d sizeBias;
+    rw::V4d spriteRect;
     int32 trailId;
     float trailTime;
     bool hasAnimTextures;
     int8 currTexId;
     bool hasHeatHaze;
     bool isSelfLit;
-    RwMatrix flatMat;
+    rw::Matrix flatMat;
     bool isFlat;
     bool hasDir;
     bool useVel;
     int8 smokeType;
-    RwV3d dirVec;
+    rw::V3d dirVec;
     float smokeRed;
     float smokeGreen;
     float smokeBlue;

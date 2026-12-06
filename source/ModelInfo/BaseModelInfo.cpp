@@ -107,21 +107,21 @@ void CBaseModelInfo::Init2dEffects()
 
 C2dEffect* CBaseModelInfo::Get2dEffect(int32 i)
 {
-    RpGeometry* pGeom = NULL;
+    rw::Geometry* pGeom = NULL;
     int32 num2dEffects = m_num2dEffects;
 
-    if (GetRwModelType() == rpATOMIC && GetRwObject())
+    if (GetRwModelType() == rw::Atomic::ID && GetRwObject())
     {
-        RpAtomic* pAtomic = (RpAtomic*)GetRwObject();
-        pGeom = RpAtomicGetGeometry(pAtomic);
+        rw::Atomic* pAtomic = (rw::Atomic*)GetRwObject();
+        pGeom = pAtomic->geometry;
         num2dEffects -= RpGeometryGetNum2dEffects(pGeom);
     }
-    else if (GetRwModelType() == rpCLUMP && GetRwObject())
+    else if (GetRwModelType() == rw::Clump::ID && GetRwObject())
     {
-        RpAtomic* pAtomic = Get2DEffectAtomic((RpClump*)GetRwObject());
+        rw::Atomic* pAtomic = Get2DEffectAtomic((rw::Clump*)GetRwObject());
         if (pAtomic)
         {
-            pGeom = RpAtomicGetGeometry(pAtomic);
+            pGeom = pAtomic->geometry;
             num2dEffects -= RpGeometryGetNum2dEffects(pGeom);
         }
     }

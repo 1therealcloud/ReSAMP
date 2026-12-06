@@ -22,7 +22,6 @@
 #include "weather.h"
 #include "zonecull.h"
 
-#include <rpworld.h>
 
 #include <string.h>
 
@@ -34,8 +33,8 @@ float CClouds::m_fVolumetricCloudDensity = 1.0f;
 bool CClouds::m_bVolumetricCloudHeightSwitch = true;
 float CClouds::m_fVolumetricCloudWindMoveFactor = 0.1f;
 
-RwTexture* gpCloudTex[2];
-RwTexture* gpMoonMask;
+rw::Texture* gpCloudTex[2];
+rw::Texture* gpMoonMask;
 float CClouds::CloudRotation;
 uint32 CClouds::IndividualRotation;
 CRGBA CClouds::ms_colourTop;
@@ -78,10 +77,10 @@ void CClouds::Init()
 {
     CTxdStore::PushCurrentTxd();
     CTxdStore::SetCurrentTxd(CTxdStore::FindTxdSlot("particle"));
-    gpCloudTex[0] = RwTextureRead("cloud1", NULL);
-    gpCloudTex[1] = RwTextureRead("cloudmasked", NULL);
-    gpMoonMask = RwTextureRead("lunar", "lunarm");
-    ms_vc.pTexture[V_CLOUD_TEXTURE_1] = RwTextureRead("cloudhigh", "cloudhighm");
+    gpCloudTex[0] = rw::Texture::read("cloud1", NULL);
+    gpCloudTex[1] = rw::Texture::read("cloudmasked", NULL);
+    gpMoonMask = rw::Texture::read("lunar", "lunarm");
+    ms_vc.pTexture[V_CLOUD_TEXTURE_1] = rw::Texture::read("cloudhigh", "cloudhighm");
     CTxdStore::PopCurrentTxd();
     CloudRotation = 0.0f;
     VolumetricCloudsInit();
@@ -90,11 +89,11 @@ void CClouds::Init()
 
 void CClouds::Shutdown()
 {
-    RwTextureDestroy(gpCloudTex[0]);
+    gpCloudTex[0]->destroy();
     gpCloudTex[0] = NULL;
-    RwTextureDestroy(gpCloudTex[1]);
+    gpCloudTex[1]->destroy();
     gpCloudTex[1] = NULL;
-    RwTextureDestroy(ms_vc.pTexture[V_CLOUD_TEXTURE_1]);
+    ms_vc.pTexture[V_CLOUD_TEXTURE_1]->destroy();
     ms_vc.pTexture[V_CLOUD_TEXTURE_1] = NULL;
 }
 
@@ -109,9 +108,9 @@ void CClouds::Update()
 
 void CClouds::Render()
 {
-    static RwImVertexIndex LTrailIndices[2] = {0, 1};
+    static uint16 LTrailIndices[2] = {0, 1};
 
-    RwV3d ScreenCoors;
+    rw::V3d ScreenCoors;
     float ScaleX, ScaleY;
 
     if (!CGame::CanSeeOutSideFromCurrArea())
@@ -119,12 +118,12 @@ void CClouds::Render()
 
     CCoronas::SunBlockedByClouds = false;
 
-    RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void*)FALSE);
-    RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void*)FALSE);
-    RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void*)TRUE);
+    rw::SetRenderState(rw::ZWRITEENABLE, FALSE);
+    rw::SetRenderState(rw::ZTESTENABLE, FALSE);
+    rw::SetRenderState(rw::VERTEXALPHA, TRUE);
 
-    RwRenderStateSet(rwRENDERSTATESRCBLEND, (void*)rwBLENDONE);
-    RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void*)rwBLENDONE);
+    rw::SetRenderState(rw::SRCBLEND, rw::BLENDONE);
+    rw::SetRenderState(rw::DESTBLEND, rw::BLENDONE);
 
     CSprite::InitSpriteBuffer();
 
@@ -144,16 +143,16 @@ void CClouds::Render()
                 const float RecipZ = 1.0f / CDraw::GetFarClipZ();
                 float LunarCycle = CClock::GetGameClockDays() / MOON_CYCLE_DAYS;
 
-                RwRenderStateSet(rwRENDERSTATETEXTURERASTER, NULL);
-                RwRenderStateSet(rwRENDERSTATESRCBLEND, (void*)rwBLENDSRCALPHA);
-                RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void*)rwBLENDONE);
+                rw::SetRenderStatePtr(rw::TEXTURERASTER, nullptr);
+                rw::SetRenderState(rw::SRCBLEND, rw::BLENDSRCALPHA);
+                rw::SetRenderState(rw::DESTBLEND, rw::BLENDONE);
 
                 CSprite::RenderOneXLUSprite(ScreenCoors.x, ScreenCoors.y, CDraw::GetFarClipZ(), (4.0f + CCoronas::MoonSize * 2.0f) * ScaleX,
                                             (4.0f + CCoronas::MoonSize * 2.0f) * ScaleY, 0, 0, 0, 255, 1.0f / CDraw::GetFarClipZ(), 255, 0, 0);
 
-                RwRenderStateSet(rwRENDERSTATETEXTURERASTER, RwTextureGetRaster(gpMoonMask));
-                RwRenderStateSet(rwRENDERSTATESRCBLEND, (void*)rwBLENDSRCALPHA);
-                RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void*)rwBLENDONE);
+                rw::SetRenderStatePtr(rw::TEXTURERASTER, gpMoonMask->raster);
+                rw::SetRenderState(rw::SRCBLEND, rw::BLENDSRCALPHA);
+                rw::SetRenderState(rw::DESTBLEND, rw::BLENDONE);
 
                 float ShadowTravelX = ScaleX * (4.0f + CCoronas::MoonSize * 2.0f) * 2.7f * 2.0f;
                 LunarCycle = (LunarCycle - 0.5f) * ShadowTravelX;
@@ -162,18 +161,18 @@ void CClouds::Render()
                 CSprite::RenderOneXLUSprite(ScreenCoors.x + LunarCycle, ScreenCoors.y + ShadowTravelY, CDraw::GetFarClipZ(), ScaleX * (4.0f + CCoronas::MoonSize * 2.0f) * 1.7f,
                                             ScaleY * (4.0f + CCoronas::MoonSize * 2.0f) * 1.7f, 0, 0, 0, 0, 1.0f / CDraw::GetFarClipZ(), 255, 0, 0);
 
-                RwRenderStateSet(rwRENDERSTATESRCBLEND, (void*)rwBLENDDESTALPHA);
-                RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void*)rwBLENDONE);
+                rw::SetRenderState(rw::SRCBLEND, rw::BLENDDESTALPHA);
+                rw::SetRenderState(rw::DESTBLEND, rw::BLENDONE);
 
-                RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void*)FALSE);
-                RwRenderStateSet(rwRENDERSTATETEXTURERASTER, RwTextureGetRaster(gpCoronaTexture[CCoronas::CORONATYPE_MOON]));
+                rw::SetRenderState(rw::ZWRITEENABLE, FALSE);
+                rw::SetRenderStatePtr(rw::TEXTURERASTER, gpCoronaTexture[CCoronas::CORONATYPE_MOON]->raster);
 
                 CSprite::RenderOneXLUSprite(ScreenCoors.x, ScreenCoors.y, CDraw::GetFarClipZ(), (4.0f + CCoronas::MoonSize * 2.0f) * ScaleX,
                                             (4.0f + CCoronas::MoonSize * 2.0f) * ScaleY, MoonBrightNess, MoonBrightNess, MoonBrightNess * 0.85f, 255, 1.0f / CDraw::GetFarClipZ(),
                                             255, 0, 0);
 
-                RwRenderStateSet(rwRENDERSTATESRCBLEND, (void*)rwBLENDONE);
-                RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void*)rwBLENDONE);
+                rw::SetRenderState(rw::SRCBLEND, rw::BLENDONE);
+                rw::SetRenderState(rw::DESTBLEND, rw::BLENDONE);
             }
         }
     }
@@ -192,7 +191,7 @@ void CClouds::Render()
         {
             StarsBrightNess *= (1.0f - MAX(CWeather::CloudCoverage, CWeather::Foggyness));
 
-            RwRenderStateSet(rwRENDERSTATETEXTURERASTER, RwTextureGetRaster(gpCoronaTexture[CCoronas::CORONATYPE_SHINYSTAR]));
+            rw::SetRenderStatePtr(rw::TEXTURERASTER, gpCoronaTexture[CCoronas::CORONATYPE_SHINYSTAR]->raster);
 
             // eleven stars from nine positions: the last two mirror the first two to the other side
             for (int32 Stars = 0; Stars < NUM_STARS; Stars++)
@@ -238,7 +237,7 @@ void CClouds::Render()
     const uint8 CloudGreen = CTimeCycle::GetLowCloudsGreen() * Cloudness;
     const uint8 CloudBlue = CTimeCycle::GetLowCloudsBlue() * Cloudness;
 
-    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, RwTextureGetRaster(gpCloudTex[0]));
+    rw::SetRenderStatePtr(rw::TEXTURERASTER, gpCloudTex[0]->raster);
 
     ms_cameraRoll = TheCamera.GetRoll();
 
@@ -260,7 +259,7 @@ void CClouds::Render()
 
     if (CWeather::Rainbow != 0.0f)
     {
-        RwRenderStateSet(rwRENDERSTATETEXTURERASTER, RwTextureGetRaster(gpCoronaTexture[CCoronas::CORONATYPE_SHINYSTAR]));
+        rw::SetRenderStatePtr(rw::TEXTURERASTER, gpCoronaTexture[CCoronas::CORONATYPE_SHINYSTAR]->raster);
 
         for (int32 Bit = 0; Bit < NUM_RAINBOW_BANDS; Bit++)
         {
@@ -277,8 +276,8 @@ void CClouds::Render()
         CSprite::FlushSpriteBuffer();
     }
 
-    RwRenderStateSet(rwRENDERSTATESRCBLEND, (void*)rwBLENDSRCALPHA);
-    RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void*)rwBLENDINVSRCALPHA);
+    rw::SetRenderState(rw::SRCBLEND, rw::BLENDSRCALPHA);
+    rw::SetRenderState(rw::DESTBLEND, rw::BLENDINVSRCALPHA);
 
     if (CClock::GetGameClockHours() < 5 && IsExtraSunny(CWeather::OldWeatherType) && IsExtraSunny(CWeather::NewWeatherType))
     {
@@ -300,15 +299,19 @@ void CClouds::Render()
             CVector Coors1 = Coors + AlongLine1 * Dir;
             CVector Coors2 = Coors + AlongLine2 * Dir;
 
-            RwIm3DVertexSetRGBA(&TempVertexBuffer.m_3d[0], 255, 255, 255, 225);
-            RwIm3DVertexSetPos(&TempVertexBuffer.m_3d[0], Coors1.x, Coors1.y, Coors1.z);
-            RwIm3DVertexSetRGBA(&TempVertexBuffer.m_3d[1], 255, 255, 255, 0);
-            RwIm3DVertexSetPos(&TempVertexBuffer.m_3d[1], Coors2.x, Coors2.y, Coors2.z);
+            TempVertexBuffer.m_3d[0].setColor(255, 255, 255, 225);
+            TempVertexBuffer.m_3d[0].setX(Coors1.x);
+            TempVertexBuffer.m_3d[0].setY(Coors1.y);
+            TempVertexBuffer.m_3d[0].setZ(Coors1.z);
+            TempVertexBuffer.m_3d[1].setColor(255, 255, 255, 0);
+            TempVertexBuffer.m_3d[1].setX(Coors2.x);
+            TempVertexBuffer.m_3d[1].setY(Coors2.y);
+            TempVertexBuffer.m_3d[1].setZ(Coors2.z);
 
-            if (RwIm3DTransform(TempVertexBuffer.m_3d, 2, NULL, rwIM3D_VERTEXXYZ | rwIM3D_VERTEXRGBA))
+            rw::im3d::Transform(TempVertexBuffer.m_3d, 2, NULL, rw::im3d::VERTEXXYZ | rw::im3d::VERTEXRGBA);
             {
-                RwIm3DRenderIndexedPrimitive(rwPRIMTYPEPOLYLINE, LTrailIndices, 2);
-                RwIm3DEnd();
+                rw::im3d::RenderIndexedPrimitive(rw::PRIMTYPEPOLYLINE, LTrailIndices, 2);
+                rw::im3d::End();
             }
         }
     }
@@ -317,25 +320,33 @@ void CClouds::Render()
 void CClouds::SetUpOneSkyPoly(CVector Coors1, CVector Coors2, CVector Coors3, CVector Coors4, uint8 R_1and2, uint8 G_1and2, uint8 B_1and2, uint8 R_3and4, uint8 G_3and4,
                               uint8 B_3and4)
 {
-    RwIm3DVertexSetRGBA(&TempVertexBuffer.m_3d[TempBufferVerticesStored + 0], R_1and2, G_1and2, B_1and2, 255);
-    RwIm3DVertexSetPos(&TempVertexBuffer.m_3d[TempBufferVerticesStored + 0], Coors1.x, Coors1.y, Coors1.z);
-    RwIm3DVertexSetU(&TempVertexBuffer.m_3d[TempBufferVerticesStored + 0], 0.0f);
-    RwIm3DVertexSetV(&TempVertexBuffer.m_3d[TempBufferVerticesStored + 0], 0.0f);
+    TempVertexBuffer.m_3d[TempBufferVerticesStored + 0].setColor(R_1and2, G_1and2, B_1and2, 255);
+    TempVertexBuffer.m_3d[TempBufferVerticesStored + 0].setX(Coors1.x);
+    TempVertexBuffer.m_3d[TempBufferVerticesStored + 0].setY(Coors1.y);
+    TempVertexBuffer.m_3d[TempBufferVerticesStored + 0].setZ(Coors1.z);
+    TempVertexBuffer.m_3d[TempBufferVerticesStored + 0].setU(0.0f);
+    TempVertexBuffer.m_3d[TempBufferVerticesStored + 0].setV(0.0f);
 
-    RwIm3DVertexSetRGBA(&TempVertexBuffer.m_3d[TempBufferVerticesStored + 1], R_1and2, G_1and2, B_1and2, 255);
-    RwIm3DVertexSetPos(&TempVertexBuffer.m_3d[TempBufferVerticesStored + 1], Coors2.x, Coors2.y, Coors2.z);
-    RwIm3DVertexSetU(&TempVertexBuffer.m_3d[TempBufferVerticesStored + 1], 0.0f);
-    RwIm3DVertexSetV(&TempVertexBuffer.m_3d[TempBufferVerticesStored + 1], 0.0f);
+    TempVertexBuffer.m_3d[TempBufferVerticesStored + 1].setColor(R_1and2, G_1and2, B_1and2, 255);
+    TempVertexBuffer.m_3d[TempBufferVerticesStored + 1].setX(Coors2.x);
+    TempVertexBuffer.m_3d[TempBufferVerticesStored + 1].setY(Coors2.y);
+    TempVertexBuffer.m_3d[TempBufferVerticesStored + 1].setZ(Coors2.z);
+    TempVertexBuffer.m_3d[TempBufferVerticesStored + 1].setU(0.0f);
+    TempVertexBuffer.m_3d[TempBufferVerticesStored + 1].setV(0.0f);
 
-    RwIm3DVertexSetRGBA(&TempVertexBuffer.m_3d[TempBufferVerticesStored + 2], R_3and4, G_3and4, B_3and4, 255);
-    RwIm3DVertexSetPos(&TempVertexBuffer.m_3d[TempBufferVerticesStored + 2], Coors3.x, Coors3.y, Coors3.z);
-    RwIm3DVertexSetU(&TempVertexBuffer.m_3d[TempBufferVerticesStored + 2], 0.0f);
-    RwIm3DVertexSetV(&TempVertexBuffer.m_3d[TempBufferVerticesStored + 2], 0.0f);
+    TempVertexBuffer.m_3d[TempBufferVerticesStored + 2].setColor(R_3and4, G_3and4, B_3and4, 255);
+    TempVertexBuffer.m_3d[TempBufferVerticesStored + 2].setX(Coors3.x);
+    TempVertexBuffer.m_3d[TempBufferVerticesStored + 2].setY(Coors3.y);
+    TempVertexBuffer.m_3d[TempBufferVerticesStored + 2].setZ(Coors3.z);
+    TempVertexBuffer.m_3d[TempBufferVerticesStored + 2].setU(0.0f);
+    TempVertexBuffer.m_3d[TempBufferVerticesStored + 2].setV(0.0f);
 
-    RwIm3DVertexSetRGBA(&TempVertexBuffer.m_3d[TempBufferVerticesStored + 3], R_3and4, G_3and4, B_3and4, 255);
-    RwIm3DVertexSetPos(&TempVertexBuffer.m_3d[TempBufferVerticesStored + 3], Coors4.x, Coors4.y, Coors4.z);
-    RwIm3DVertexSetU(&TempVertexBuffer.m_3d[TempBufferVerticesStored + 3], 0.0f);
-    RwIm3DVertexSetV(&TempVertexBuffer.m_3d[TempBufferVerticesStored + 3], 0.0f);
+    TempVertexBuffer.m_3d[TempBufferVerticesStored + 3].setColor(R_3and4, G_3and4, B_3and4, 255);
+    TempVertexBuffer.m_3d[TempBufferVerticesStored + 3].setX(Coors4.x);
+    TempVertexBuffer.m_3d[TempBufferVerticesStored + 3].setY(Coors4.y);
+    TempVertexBuffer.m_3d[TempBufferVerticesStored + 3].setZ(Coors4.z);
+    TempVertexBuffer.m_3d[TempBufferVerticesStored + 3].setU(0.0f);
+    TempVertexBuffer.m_3d[TempBufferVerticesStored + 3].setV(0.0f);
 
     TempBufferRenderIndexList[TempBufferIndicesStored + 0] = TempBufferVerticesStored + 0;
     TempBufferRenderIndexList[TempBufferIndicesStored + 1] = TempBufferVerticesStored + 2;
@@ -366,14 +377,14 @@ void CClouds::RenderSkyPolys()
     InterpolatedGreyColour.green = CMaths::MultNorm(CTimeCycle::GetBelowHorizonGreyGreen(), (1.0f - I)) + CMaths::MultNorm(CTimeCycle::GetFogGreen(), I);
     InterpolatedGreyColour.blue = CMaths::MultNorm(CTimeCycle::GetBelowHorizonGreyBlue(), (1.0f - I)) + CMaths::MultNorm(CTimeCycle::GetFogBlue(), I);
 
-    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, NULL);
-    RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void*)FALSE);
-    RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void*)FALSE);
-    RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void*)FALSE);
-    RwRenderStateSet(rwRENDERSTATESRCBLEND, (void*)rwBLENDSRCALPHA);
-    RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void*)rwBLENDINVSRCALPHA);
-    RwRenderStateSet(rwRENDERSTATEFOGENABLE, (void*)FALSE);
-    RwRenderStateSet(rwRENDERSTATECULLMODE, (void*)rwCULLMODECULLNONE);
+    rw::SetRenderStatePtr(rw::TEXTURERASTER, nullptr);
+    rw::SetRenderState(rw::ZTESTENABLE, FALSE);
+    rw::SetRenderState(rw::ZWRITEENABLE, FALSE);
+    rw::SetRenderState(rw::VERTEXALPHA, FALSE);
+    rw::SetRenderState(rw::SRCBLEND, rw::BLENDSRCALPHA);
+    rw::SetRenderState(rw::DESTBLEND, rw::BLENDINVSRCALPHA);
+    rw::SetRenderState(rw::FOGENABLE, FALSE);
+    rw::SetRenderState(rw::CULLMODE, rw::CULLNONE);
 
     TempBufferIndicesStored = 0;
     TempBufferVerticesStored = 0;
@@ -434,13 +445,13 @@ void CClouds::RenderBottomFromHeight()
     static float WindShift;
     WindShift += CWeather::Wind * CTimer::GetTimeStep() * 0.25f;
 
-    RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void*)FALSE);
-    RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void*)TRUE);
-    RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void*)TRUE);
-    RwRenderStateSet(rwRENDERSTATEFOGENABLE, (void*)FALSE);
-    RwRenderStateSet(rwRENDERSTATESRCBLEND, (void*)rwBLENDSRCALPHA);
-    RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void*)rwBLENDINVSRCALPHA);
-    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, RwTextureGetRaster(gpCloudTex[1]));
+    rw::SetRenderState(rw::ZWRITEENABLE, FALSE);
+    rw::SetRenderState(rw::ZTESTENABLE, TRUE);
+    rw::SetRenderState(rw::VERTEXALPHA, TRUE);
+    rw::SetRenderState(rw::FOGENABLE, FALSE);
+    rw::SetRenderState(rw::SRCBLEND, rw::BLENDSRCALPHA);
+    rw::SetRenderState(rw::DESTBLEND, rw::BLENDINVSRCALPHA);
+    rw::SetRenderStatePtr(rw::TEXTURERASTER, gpCloudTex[1]->raster);
 
     int32 Alpha;
 
@@ -491,26 +502,34 @@ void CClouds::RenderBottomFromHeight()
                     TempBufferRenderIndexList[TempBufferIndicesStored + 4] = TempBufferVerticesStored + 3;
                     TempBufferRenderIndexList[TempBufferIndicesStored + 5] = TempBufferVerticesStored + 1;
 
-                    RwIm3DVertexSetRGBA(&TempVertexBuffer.m_3d[TempBufferVerticesStored + 0], CloudsR_Highlight, CloudsG_Highlight, CloudsB_Highlight, Alpha);
-                    RwIm3DVertexSetPos(&TempVertexBuffer.m_3d[TempBufferVerticesStored + 0], Coors.x - Offset1.x + Offset2.x, Coors.y - Offset1.y + Offset2.y, Coors.z);
+                    TempVertexBuffer.m_3d[TempBufferVerticesStored + 0].setColor(CloudsR_Highlight, CloudsG_Highlight, CloudsB_Highlight, Alpha);
+                    TempVertexBuffer.m_3d[TempBufferVerticesStored + 0].setX(Coors.x - Offset1.x + Offset2.x);
+                    TempVertexBuffer.m_3d[TempBufferVerticesStored + 0].setY(Coors.y - Offset1.y + Offset2.y);
+                    TempVertexBuffer.m_3d[TempBufferVerticesStored + 0].setZ(Coors.z);
 
-                    RwIm3DVertexSetRGBA(&TempVertexBuffer.m_3d[TempBufferVerticesStored + 1], CloudsR, CloudsG, CloudsB, Alpha);
-                    RwIm3DVertexSetPos(&TempVertexBuffer.m_3d[TempBufferVerticesStored + 1], Coors.x + Offset1.x + Offset2.x, Coors.y + Offset1.y + Offset2.y, Coors.z);
+                    TempVertexBuffer.m_3d[TempBufferVerticesStored + 1].setColor(CloudsR, CloudsG, CloudsB, Alpha);
+                    TempVertexBuffer.m_3d[TempBufferVerticesStored + 1].setX(Coors.x + Offset1.x + Offset2.x);
+                    TempVertexBuffer.m_3d[TempBufferVerticesStored + 1].setY(Coors.y + Offset1.y + Offset2.y);
+                    TempVertexBuffer.m_3d[TempBufferVerticesStored + 1].setZ(Coors.z);
 
-                    RwIm3DVertexSetRGBA(&TempVertexBuffer.m_3d[TempBufferVerticesStored + 2], CloudsR, CloudsG, CloudsB, Alpha);
-                    RwIm3DVertexSetPos(&TempVertexBuffer.m_3d[TempBufferVerticesStored + 2], Coors.x - Offset1.x - Offset2.x, Coors.y - Offset1.y - Offset2.y, Coors.z);
+                    TempVertexBuffer.m_3d[TempBufferVerticesStored + 2].setColor(CloudsR, CloudsG, CloudsB, Alpha);
+                    TempVertexBuffer.m_3d[TempBufferVerticesStored + 2].setX(Coors.x - Offset1.x - Offset2.x);
+                    TempVertexBuffer.m_3d[TempBufferVerticesStored + 2].setY(Coors.y - Offset1.y - Offset2.y);
+                    TempVertexBuffer.m_3d[TempBufferVerticesStored + 2].setZ(Coors.z);
 
-                    RwIm3DVertexSetRGBA(&TempVertexBuffer.m_3d[TempBufferVerticesStored + 3], CloudsR, CloudsG, CloudsB, Alpha);
-                    RwIm3DVertexSetPos(&TempVertexBuffer.m_3d[TempBufferVerticesStored + 3], Coors.x + Offset1.x - Offset2.x, Coors.y + Offset1.y - Offset2.y, Coors.z);
+                    TempVertexBuffer.m_3d[TempBufferVerticesStored + 3].setColor(CloudsR, CloudsG, CloudsB, Alpha);
+                    TempVertexBuffer.m_3d[TempBufferVerticesStored + 3].setX(Coors.x + Offset1.x - Offset2.x);
+                    TempVertexBuffer.m_3d[TempBufferVerticesStored + 3].setY(Coors.y + Offset1.y - Offset2.y);
+                    TempVertexBuffer.m_3d[TempBufferVerticesStored + 3].setZ(Coors.z);
 
-                    RwIm3DVertexSetU(&TempVertexBuffer.m_3d[TempBufferVerticesStored + 0], 0.0f);
-                    RwIm3DVertexSetV(&TempVertexBuffer.m_3d[TempBufferVerticesStored + 0], 0.0f);
-                    RwIm3DVertexSetU(&TempVertexBuffer.m_3d[TempBufferVerticesStored + 1], 0.0f);
-                    RwIm3DVertexSetV(&TempVertexBuffer.m_3d[TempBufferVerticesStored + 1], 1.0f);
-                    RwIm3DVertexSetU(&TempVertexBuffer.m_3d[TempBufferVerticesStored + 2], 1.0f);
-                    RwIm3DVertexSetV(&TempVertexBuffer.m_3d[TempBufferVerticesStored + 2], 0.0f);
-                    RwIm3DVertexSetU(&TempVertexBuffer.m_3d[TempBufferVerticesStored + 3], 1.0f);
-                    RwIm3DVertexSetV(&TempVertexBuffer.m_3d[TempBufferVerticesStored + 3], 1.0f);
+                    TempVertexBuffer.m_3d[TempBufferVerticesStored + 0].setU(0.0f);
+                    TempVertexBuffer.m_3d[TempBufferVerticesStored + 0].setV(0.0f);
+                    TempVertexBuffer.m_3d[TempBufferVerticesStored + 1].setU(0.0f);
+                    TempVertexBuffer.m_3d[TempBufferVerticesStored + 1].setV(1.0f);
+                    TempVertexBuffer.m_3d[TempBufferVerticesStored + 2].setU(1.0f);
+                    TempVertexBuffer.m_3d[TempBufferVerticesStored + 2].setV(0.0f);
+                    TempVertexBuffer.m_3d[TempBufferVerticesStored + 3].setU(1.0f);
+                    TempVertexBuffer.m_3d[TempBufferVerticesStored + 3].setV(1.0f);
 
                     TempBufferIndicesStored += 6;
                     TempBufferVerticesStored += 4;
@@ -520,10 +539,10 @@ void CClouds::RenderBottomFromHeight()
 
         if (TempBufferIndicesStored != 0)
         {
-            if (RwIm3DTransform(TempVertexBuffer.m_3d, TempBufferVerticesStored, NULL, rwIM3D_VERTEXUV | rwIM3D_VERTEXXYZ | rwIM3D_VERTEXRGBA))
+            rw::im3d::Transform(TempVertexBuffer.m_3d, TempBufferVerticesStored, NULL, rw::im3d::VERTEXUV | rw::im3d::VERTEXXYZ | rw::im3d::VERTEXRGBA);
             {
-                RwIm3DRenderIndexedPrimitive(rwPRIMTYPETRILIST, TempBufferRenderIndexList, TempBufferIndicesStored);
-                RwIm3DEnd();
+                rw::im3d::RenderIndexedPrimitive(rw::PRIMTYPETRILIST, TempBufferRenderIndexList, TempBufferIndicesStored);
+                rw::im3d::End();
             }
         }
 
@@ -582,21 +601,21 @@ void CClouds::RenderBottomFromHeight()
     }
     CSprite::FlushSpriteBuffer();
 
-    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, NULL);
-    RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void*)FALSE);
-    RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void*)TRUE);
-    RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void*)TRUE);
+    rw::SetRenderStatePtr(rw::TEXTURERASTER, nullptr);
+    rw::SetRenderState(rw::VERTEXALPHA, FALSE);
+    rw::SetRenderState(rw::ZWRITEENABLE, TRUE);
+    rw::SetRenderState(rw::ZTESTENABLE, TRUE);
 }
 
 void CClouds::VolumetricCloudsInit()
 {
-    RwReal sizeX = 1.0f;
-    RwReal sizeY = 1.0f;
-    RwReal sizeZ = 1.0f;
+    float sizeX = 1.0f;
+    float sizeY = 1.0f;
+    float sizeZ = 1.0f;
 
-    RwReal halfSizeX = sizeX * 0.5f;
-    RwReal halfSizeY = sizeY * 0.5f;
-    RwReal halfSizeZ = sizeZ * 0.5f;
+    float halfSizeX = sizeX * 0.5f;
+    float halfSizeY = sizeY * 0.5f;
+    float halfSizeZ = sizeZ * 0.5f;
 
     int32 n = 0;
 
@@ -843,7 +862,7 @@ int32 CClouds::VolumetricClouds_Create(CVector* pPos)
 float CClouds::VolumetricCloudsGetMaxDistance()
 {
     float maxDistance = VOLUMETRIC_CLOUD_MAX_DIST;
-    float farPlane = RwCameraGetFarClipPlane(Scene.camera);
+    float farPlane = Scene.camera->farPlane;
 
     if (farPlane < maxDistance)
         maxDistance = farPlane;
@@ -903,18 +922,18 @@ void CClouds::VolumetricCloudsRender()
     CPostEffects::ImmediateModeRenderStatesStore();
     CPostEffects::ImmediateModeRenderStatesSet();
 
-    RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void*)TRUE);
+    rw::SetRenderState(rw::ZTESTENABLE, TRUE);
 
-    RwTexture* pTexture = ms_vc.pTexture[V_CLOUD_TEXTURE_1];
-    RwRaster* pRaster = RwTextureGetRaster(pTexture);
+    rw::Texture* pTexture = ms_vc.pTexture[V_CLOUD_TEXTURE_1];
+    rw::Raster* pRaster = pTexture->raster;
 
-    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, pRaster);
-    RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, (void*)rwFILTERLINEAR);
+    rw::SetRenderStatePtr(rw::TEXTURERASTER, pRaster);
+    rw::SetRenderState(rw::TEXTUREFILTER, rw::Texture::LINEAR);
 
-    RwUInt32 transformFlags = rwIM3D_VERTEXUV | rwIM3D_VERTEXXYZ;
+    uint32 transformFlags = rw::im3d::VERTEXUV | rw::im3d::VERTEXXYZ;
 
-    RwReal x, y, z;
-    RwReal sx, sy, sz;
+    float x, y, z;
+    float sx, sy, sz;
 
     CVehicle* pVehicle = FindPlayerVehicle();
 
@@ -1048,12 +1067,14 @@ void CClouds::VolumetricCloudsRender()
                 alpha[a] = CMaths::Abs(dot) * alphaCloud;
             }
 
-            RwRGBA color[3] = {{r, g, b, alpha[0]}, {r, g, b, alpha[1]}, {r, g, b, alpha[2]}};
+            rw::RGBA color[3] = {{r, g, b, alpha[0]}, {r, g, b, alpha[1]}, {r, g, b, alpha[2]}};
 
             for (int32 i = 0; i < NUM_VOLUMETRIC_CLOUD_VERTICES; i++)
             {
-                RwIm3DVertexSetPos(&TempVertexBuffer.m_3d[n], x + sx * ms_vc.modelX[i], y + sy * ms_vc.modelY[i], z + sz * ms_vc.modelZ[i]);
-                RwIm3DVertexSetRGBA(&TempVertexBuffer.m_3d[n], color[colorIndex].red, color[colorIndex].green, color[colorIndex].blue, color[colorIndex].alpha);
+                TempVertexBuffer.m_3d[n].setX(x + sx * ms_vc.modelX[i]);
+                TempVertexBuffer.m_3d[n].setY(y + sy * ms_vc.modelY[i]);
+                TempVertexBuffer.m_3d[n].setZ(z + sz * ms_vc.modelZ[i]);
+                TempVertexBuffer.m_3d[n].setColor(color[colorIndex].red, color[colorIndex].green, color[colorIndex].blue, color[colorIndex].alpha);
 
                 colorIndexCount++;
                 if (colorIndexCount == 6)
@@ -1062,17 +1083,17 @@ void CClouds::VolumetricCloudsRender()
                     colorIndexCount = 0;
                 }
 
-                RwIm3DVertexSetU(&TempVertexBuffer.m_3d[n], ms_vc.modelU[i]);
-                RwIm3DVertexSetV(&TempVertexBuffer.m_3d[n], ms_vc.modelV[i]);
+                TempVertexBuffer.m_3d[n].setU(ms_vc.modelU[i]);
+                TempVertexBuffer.m_3d[n].setV(ms_vc.modelV[i]);
 
                 n++;
 
                 if (n == maxImmediateModeVerticesAvailable)
                 {
-                    if (RwIm3DTransform(TempVertexBuffer.m_3d, n, NULL, transformFlags))
+                    rw::im3d::Transform(TempVertexBuffer.m_3d, n, NULL, transformFlags);
                     {
-                        RwIm3DRenderPrimitive(rwPRIMTYPETRILIST);
-                        RwIm3DEnd();
+                        rw::im3d::RenderPrimitive(rw::PRIMTYPETRILIST);
+                        rw::im3d::End();
                     }
                     n = 0;
                 }
@@ -1080,13 +1101,11 @@ void CClouds::VolumetricCloudsRender()
         }
     }
 
-    if (n <= 0)
+    if (n > 0)
     {
-    }
-    else if (RwIm3DTransform(TempVertexBuffer.m_3d, n, NULL, transformFlags))
-    {
-        RwIm3DRenderPrimitive(rwPRIMTYPETRILIST);
-        RwIm3DEnd();
+        rw::im3d::Transform(TempVertexBuffer.m_3d, n, NULL, transformFlags);
+        rw::im3d::RenderPrimitive(rw::PRIMTYPETRILIST);
+        rw::im3d::End();
     }
 
     CPostEffects::ImmediateModeRenderStatesReStore();
@@ -1239,19 +1258,19 @@ void CClouds::MovingFogRender()
     CPostEffects::ImmediateModeRenderStatesStore();
     CPostEffects::ImmediateModeRenderStatesSet();
 
-    RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void*)TRUE);
+    rw::SetRenderState(rw::ZTESTENABLE, TRUE);
 
-    RwTexture* pTexture = gpCloudTex[1];
-    RwRaster* pRaster = RwTextureGetRaster(pTexture);
+    rw::Texture* pTexture = gpCloudTex[1];
+    rw::Raster* pRaster = pTexture->raster;
 
-    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, pRaster);
-    RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, (void*)rwFILTERLINEAR);
+    rw::SetRenderStatePtr(rw::TEXTURERASTER, pRaster);
+    rw::SetRenderState(rw::TEXTUREFILTER, rw::Texture::LINEAR);
 
-    RwUInt32 transformFlags = rwIM3D_VERTEXUV | rwIM3D_VERTEXXYZ;
+    uint32 transformFlags = rw::im3d::VERTEXUV | rw::im3d::VERTEXXYZ;
 
-    RwReal x, y, z;
-    RwReal u, v;
-    RwReal s;
+    float x, y, z;
+    float u, v;
+    float s;
 
     int32 n = 0;
 
@@ -1297,7 +1316,7 @@ void CClouds::MovingFogRender()
 
             for (int32 i = 0; i < NUM_MOVING_FOG_VERTICES; i++)
             {
-                RwReal vx, vy, vz;
+                float vx, vy, vz;
 
                 if (ms_mf.quadVT[i] == 0)
                 {
@@ -1332,18 +1351,20 @@ void CClouds::MovingFogRender()
                     v = 1.0f;
                 }
 
-                RwIm3DVertexSetPos(&TempVertexBuffer.m_3d[n], vx, vy, vz);
-                RwIm3DVertexSetRGBA(&TempVertexBuffer.m_3d[n], r, g, b, a);
-                RwIm3DVertexSetU(&TempVertexBuffer.m_3d[n], u);
-                RwIm3DVertexSetV(&TempVertexBuffer.m_3d[n], v);
+                TempVertexBuffer.m_3d[n].setX(vx);
+                TempVertexBuffer.m_3d[n].setY(vy);
+                TempVertexBuffer.m_3d[n].setZ(vz);
+                TempVertexBuffer.m_3d[n].setColor(r, g, b, a);
+                TempVertexBuffer.m_3d[n].setU(u);
+                TempVertexBuffer.m_3d[n].setV(v);
                 n++;
 
                 if (n == maxImmediateModeVerticesAvailable)
                 {
-                    if (RwIm3DTransform(TempVertexBuffer.m_3d, n, NULL, transformFlags))
+                    rw::im3d::Transform(TempVertexBuffer.m_3d, n, NULL, transformFlags);
                     {
-                        RwIm3DRenderPrimitive(rwPRIMTYPETRILIST);
-                        RwIm3DEnd();
+                        rw::im3d::RenderPrimitive(rw::PRIMTYPETRILIST);
+                        rw::im3d::End();
                     }
                     n = 0;
                 }
@@ -1353,10 +1374,10 @@ void CClouds::MovingFogRender()
 
     if (n > 0)
     {
-        if (RwIm3DTransform(TempVertexBuffer.m_3d, n, NULL, transformFlags))
+        rw::im3d::Transform(TempVertexBuffer.m_3d, n, NULL, transformFlags);
         {
-            RwIm3DRenderPrimitive(rwPRIMTYPETRILIST);
-            RwIm3DEnd();
+            rw::im3d::RenderPrimitive(rw::PRIMTYPETRILIST);
+            rw::im3d::End();
         }
     }
 

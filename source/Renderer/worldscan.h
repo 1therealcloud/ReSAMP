@@ -3,7 +3,6 @@
 
 #include "../Core/dma.h"
 
-#include <rwplcore.h>
 
 // ScanWorld's points: at most the frustum's five (the camera and its far plane's corners). Real name unknown: Android
 // has the literal
@@ -16,5 +15,5 @@
 class CWorldScan
 {
 public:
-    static void ScanWorld(RwV2d* Points, int32 NumPoints, void (*HitFunc)(int32, int32));
+    static void ScanWorld(rw::V2d* Points, int32 NumPoints, void (*HitFunc)(int32, int32));
 };

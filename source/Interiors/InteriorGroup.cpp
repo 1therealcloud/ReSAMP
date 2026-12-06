@@ -204,7 +204,7 @@ void InteriorGroup_c::SetupPaths()
         int32 node = nodeOffset;
         int32 numNodes = 0;
         int32 nodeIds[16];
-        RwV3d nodePositions[16];
+        rw::V3d nodePositions[16];
         bool nodeJoined[16];
         CNodeAddress nodeAddr;
 
@@ -475,8 +475,8 @@ void InteriorGroup_c::SetupPaths()
                 {
                     if (!nodeJoined[j])
                     {
-                        RwV3d vec;
-                        RwV3dSub(&vec, &nodePositions[i], &nodePositions[j]);
+                        rw::V3d vec;
+                        vec = rw::sub(nodePositions[i], nodePositions[j]);
 
                         float distSq = vec.x * vec.x + vec.y * vec.y + vec.z * vec.z;
 

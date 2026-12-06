@@ -10,10 +10,10 @@
 #include "../Core/Camera.h"
 
 // The dot product works each difference out again (cl reuses ab's x from its stored copy, as the original does).
-void FindClosestPtOnLine(RwV3d* res, RwV3d* lineA, RwV3d* lineB, RwV3d* pt)
+void FindClosestPtOnLine(rw::V3d* res, rw::V3d* lineA, rw::V3d* lineB, rw::V3d* pt)
 {
-    RwV3d ab;
-    RwV3dSub(&ab, lineB, lineA);
+    rw::V3d ab;
+    ab = rw::sub(*lineB, *lineA);
 
     float d = ((pt->z - lineA->z) * (lineB->z - lineA->z) + (pt->y - lineA->y) * (lineB->y - lineA->y) + (pt->x - lineA->x) * (lineB->x - lineA->x)) /
               (ab.z * ab.z + ab.y * ab.y + ab.x * ab.x);
@@ -536,22 +536,22 @@ void FxInfoNoise_c::GetValue(float st, float pt, float dt, float len, bool useCo
     float values[FX_INFO_MAX_ATTRIBS];
     m_interpInfo.GetVal(values, time);
 
-    RwV3d randomVec;
+    rw::V3d randomVec;
     randomVec.x = FX_RAND_SIGNED();
     randomVec.y = FX_RAND_SIGNED();
     randomVec.z = FX_RAND_SIGNED();
 
-    RwV3dNormalize(&randomVec, &randomVec);
-    RwV3dScale(&randomVec, &randomVec, values[0] * dt);
+    V3dNormalize(&randomVec, &randomVec);
+    randomVec = rw::scale(randomVec, values[0] * dt);
 
-    float origLen = RwV3dLength(&((MovementInfo_t*)settings)->vel);
+    float origLen = rw::length(*(&((MovementInfo_t*)settings)->vel));
 
-    RwV3dAdd(&((MovementInfo_t*)settings)->vel, &((MovementInfo_t*)settings)->vel, &randomVec);
+    *(&((MovementInfo_t*)settings)->vel) = rw::add(*(&((MovementInfo_t*)settings)->vel), randomVec);
 
-    if (RwV3dLength(&((MovementInfo_t*)settings)->vel) > 0.0f)
-        RwV3dNormalize(&((MovementInfo_t*)settings)->vel, &((MovementInfo_t*)settings)->vel);
+    if (rw::length(*(&((MovementInfo_t*)settings)->vel)) > 0.0f)
+        V3dNormalize(&((MovementInfo_t*)settings)->vel, &((MovementInfo_t*)settings)->vel);
 
-    RwV3dScale(&((MovementInfo_t*)settings)->vel, &((MovementInfo_t*)settings)->vel, origLen);
+    *(&((MovementInfo_t*)settings)->vel) = rw::scale(*(&((MovementInfo_t*)settings)->vel), origLen);
 }
 
 FxInfoForce_c::FxInfoForce_c()
@@ -607,7 +607,7 @@ void FxInfoFriction_c::GetValue(float st, float pt, float dt, float len, bool us
 
     float scale = CMaths::Pow(values[0], dt * 50.0f);
 
-    RwV3dScale(&((MovementInfo_t*)settings)->vel, &((MovementInfo_t*)settings)->vel, scale);
+    *(&((MovementInfo_t*)settings)->vel) = rw::scale(*(&((MovementInfo_t*)settings)->vel), scale);
 }
 
 FxInfoAttractPt_c::FxInfoAttractPt_c()
@@ -633,23 +633,23 @@ void FxInfoAttractPt_c::GetValue(float st, float pt, float dt, float len, bool u
     float values[FX_INFO_MAX_ATTRIBS];
     m_interpInfo.GetVal(values, time);
 
-    RwV3d attPos;
-    RwV3d prtToAtt;
+    rw::V3d attPos;
+    rw::V3d prtToAtt;
     attPos.x = values[0];
     attPos.y = values[1];
     attPos.z = values[2];
 
-    RwV3dSub(&prtToAtt, &attPos, &((MovementInfo_t*)settings)->pos);
+    prtToAtt = rw::sub(attPos, *(&((MovementInfo_t*)settings)->pos));
 
-    float dist = RwV3dLength(&prtToAtt);
+    float dist = rw::length(prtToAtt);
     if (dist > 0.0f)
-        RwV3dNormalize(&prtToAtt, &prtToAtt);
+        V3dNormalize(&prtToAtt, &prtToAtt);
 
     if (dist > 0.1f)
     {
-        RwV3dScale(&prtToAtt, &prtToAtt, values[0] * dt);
+        prtToAtt = rw::scale(prtToAtt, values[0] * dt);
 
-        RwV3dAdd(&((MovementInfo_t*)settings)->vel, &((MovementInfo_t*)settings)->vel, &prtToAtt);
+        *(&((MovementInfo_t*)settings)->vel) = rw::add(*(&((MovementInfo_t*)settings)->vel), prtToAtt);
     }
 }
 
@@ -676,8 +676,8 @@ void FxInfoAttractLine_c::GetValue(float st, float pt, float dt, float len, bool
     float values[FX_INFO_MAX_ATTRIBS];
     m_interpInfo.GetVal(values, time);
 
-    RwV3d attPos;
-    RwV3d lineA, lineB;
+    rw::V3d attPos;
+    rw::V3d lineA, lineB;
 
     lineA.x = values[0];
     lineA.y = values[1];
@@ -689,18 +689,18 @@ void FxInfoAttractLine_c::GetValue(float st, float pt, float dt, float len, bool
 
     FindClosestPtOnLine(&attPos, &lineA, &lineB, &((MovementInfo_t*)settings)->pos);
 
-    RwV3d prtToAtt;
-    RwV3dSub(&prtToAtt, &attPos, &((MovementInfo_t*)settings)->pos);
+    rw::V3d prtToAtt;
+    prtToAtt = rw::sub(attPos, *(&((MovementInfo_t*)settings)->pos));
 
-    float dist = RwV3dLength(&prtToAtt);
+    float dist = rw::length(prtToAtt);
     if (dist > 0.0f)
-        RwV3dNormalize(&prtToAtt, &prtToAtt);
+        V3dNormalize(&prtToAtt, &prtToAtt);
 
     if (dist > 0.1f)
     {
-        RwV3dScale(&prtToAtt, &prtToAtt, values[6] * dt);
+        prtToAtt = rw::scale(prtToAtt, values[6] * dt);
 
-        RwV3dAdd(&((MovementInfo_t*)settings)->vel, &((MovementInfo_t*)settings)->vel, &prtToAtt);
+        *(&((MovementInfo_t*)settings)->vel) = rw::add(*(&((MovementInfo_t*)settings)->vel), prtToAtt);
     }
 }
 
@@ -729,7 +729,7 @@ void FxInfoGroundCollide_c::GetValue(float st, float pt, float dt, float len, bo
     CEntity* testEntity;
     bool isCollision;
     float groundLevel;
-    RwV3d groundNormal;
+    rw::V3d groundNormal;
 
     testCoords.x = ((MovementInfo_t*)settings)->pos.x;
     testCoords.y = ((MovementInfo_t*)settings)->pos.y;
@@ -751,30 +751,30 @@ void FxInfoGroundCollide_c::GetValue(float st, float pt, float dt, float len, bo
             float values[FX_INFO_MAX_ATTRIBS];
             m_interpInfo.GetVal(values, time);
 
-            RwV3d inRay;
+            rw::V3d inRay;
             inRay.x = ((MovementInfo_t*)settings)->vel.x;
             inRay.y = ((MovementInfo_t*)settings)->vel.y;
             inRay.z = ((MovementInfo_t*)settings)->vel.z;
-            float twoCosTheta = 2.0f * RwV3dDotProduct(&groundNormal, &inRay) * values[0];
+            float twoCosTheta = 2.0f * rw::dot(groundNormal, inRay) * values[0];
             float speedMult = values[1];
 
             inRay.x = inRay.x - groundNormal.x * twoCosTheta;
             inRay.y = inRay.y - groundNormal.y * twoCosTheta;
             inRay.z = inRay.z - groundNormal.z * twoCosTheta;
 
-            RwV3d randomVec;
+            rw::V3d randomVec;
             randomVec.x = FX_RAND_SIGNED();
             randomVec.y = FX_RAND_SIGNED();
             randomVec.z = FX_RAND_SIGNED();
 
-            RwV3dNormalize(&randomVec, &randomVec);
-            RwV3dScale(&randomVec, &randomVec, values[2] * dt * 5.0f);
+            V3dNormalize(&randomVec, &randomVec);
+            randomVec = rw::scale(randomVec, values[2] * dt * 5.0f);
 
-            float origLen = RwV3dLength(&inRay);
+            float origLen = rw::length(inRay);
 
-            RwV3dAdd(&inRay, &inRay, &randomVec);
-            RwV3dNormalize(&inRay, &inRay);
-            RwV3dScale(&inRay, &inRay, origLen);
+            inRay = rw::add(inRay, randomVec);
+            V3dNormalize(&inRay, &inRay);
+            inRay = rw::scale(inRay, origLen);
 
             ((MovementInfo_t*)settings)->vel.x = speedMult * inRay.x;
             ((MovementInfo_t*)settings)->vel.y = speedMult * inRay.y;
@@ -839,15 +839,15 @@ void FxInfoJitter_c::GetValue(float st, float pt, float dt, float len, bool useC
     float values[FX_INFO_MAX_ATTRIBS];
     m_interpInfo.GetVal(values, time);
 
-    RwV3d randomVec;
+    rw::V3d randomVec;
     randomVec.x = FX_RAND_SIGNED();
     randomVec.y = FX_RAND_SIGNED();
     randomVec.z = FX_RAND_SIGNED();
 
-    RwV3dNormalize(&randomVec, &randomVec);
-    RwV3dScale(&randomVec, &randomVec, values[0] * dt);
+    V3dNormalize(&randomVec, &randomVec);
+    randomVec = rw::scale(randomVec, values[0] * dt);
 
-    RwV3dAdd(&((MovementInfo_t*)settings)->pos, &((MovementInfo_t*)settings)->pos, &randomVec);
+    *(&((MovementInfo_t*)settings)->pos) = rw::add(*(&((MovementInfo_t*)settings)->pos), randomVec);
 }
 
 FxInfoRotSpeed_c::FxInfoRotSpeed_c()
@@ -1093,7 +1093,7 @@ void FxInfoFlat_c::GetValue(float st, float pt, float dt, float len, bool useCon
     ((RenderInfo_t*)settings)->flatMat.at.y = values[7];
     ((RenderInfo_t*)settings)->flatMat.at.z = values[8];
 
-    RwMatrixUpdate(&((RenderInfo_t*)settings)->flatMat);
+    (&((RenderInfo_t*)settings)->flatMat)->update();
 }
 
 FxInfoDir_c::FxInfoDir_c()
@@ -1124,7 +1124,7 @@ void FxInfoDir_c::GetValue(float st, float pt, float dt, float len, bool useCons
     ((RenderInfo_t*)settings)->dirVec.y = values[1];
     ((RenderInfo_t*)settings)->dirVec.z = values[2];
 
-    if (RwV3dLength(&((RenderInfo_t*)settings)->dirVec) < 0.001f)
+    if (rw::length(*(&((RenderInfo_t*)settings)->dirVec)) < 0.001f)
         ((RenderInfo_t*)settings)->useVel = true;
 }
 
@@ -1179,14 +1179,14 @@ void FxInfoColourRange_c::GetValue(float st, float pt, float dt, float len, bool
     float values[FX_INFO_MAX_ATTRIBS];
     m_interpInfo.GetVal(values, time);
 
-    ((RenderInfo_t*)settings)->colour.red = (RwUInt32)values[0];
-    ((RenderInfo_t*)settings)->colour.green = (RwUInt32)values[2];
-    ((RenderInfo_t*)settings)->colour.blue = (RwUInt32)values[4];
-    ((RenderInfo_t*)settings)->colour.alpha = (RwUInt32)values[6];
+    ((RenderInfo_t*)settings)->colour.red = (uint32)values[0];
+    ((RenderInfo_t*)settings)->colour.green = (uint32)values[2];
+    ((RenderInfo_t*)settings)->colour.blue = (uint32)values[4];
+    ((RenderInfo_t*)settings)->colour.alpha = (uint32)values[6];
 
-    ((RenderInfo_t*)settings)->colour2.red = (RwUInt32)values[1];
-    ((RenderInfo_t*)settings)->colour2.green = (RwUInt32)values[3];
-    ((RenderInfo_t*)settings)->colour2.blue = (RwUInt32)values[5];
+    ((RenderInfo_t*)settings)->colour2.red = (uint32)values[1];
+    ((RenderInfo_t*)settings)->colour2.green = (uint32)values[3];
+    ((RenderInfo_t*)settings)->colour2.blue = (uint32)values[5];
 
     ((RenderInfo_t*)settings)->colId = FX_COLOUR_RANGE;
 }
@@ -1227,11 +1227,11 @@ void FxInfoColourBright_c::GetValue(float st, float pt, float dt, float len, boo
     float values[FX_INFO_MAX_ATTRIBS];
     m_interpInfo.GetVal(values, time);
 
-    ((RenderInfo_t*)settings)->colour.red = (RwUInt32)values[0];
-    ((RenderInfo_t*)settings)->colour.green = (RwUInt32)values[1];
-    ((RenderInfo_t*)settings)->colour.blue = (RwUInt32)values[2];
-    ((RenderInfo_t*)settings)->colour.alpha = (RwUInt32)values[3];
-    ((RenderInfo_t*)settings)->colour2.alpha = (RwUInt32)values[4];
+    ((RenderInfo_t*)settings)->colour.red = (uint32)values[0];
+    ((RenderInfo_t*)settings)->colour.green = (uint32)values[1];
+    ((RenderInfo_t*)settings)->colour.blue = (uint32)values[2];
+    ((RenderInfo_t*)settings)->colour.alpha = (uint32)values[3];
+    ((RenderInfo_t*)settings)->colour2.alpha = (uint32)values[4];
 
     ((RenderInfo_t*)settings)->colId = FX_COLOUR_BRIGHT;
 }

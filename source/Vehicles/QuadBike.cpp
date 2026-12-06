@@ -326,7 +326,7 @@ void CQuadBike::PreRender()
 
     if (m_aCarNodes[QUAD_SUSPENSION_LF])
     {
-        matrix.Attach(RwFrameGetMatrix(m_aCarNodes[QUAD_SUSPENSION_LF]), false);
+        matrix.Attach((&m_aCarNodes[QUAD_SUSPENSION_LF]->matrix), false);
         posn = matrix.GetTranslate();
 
         fDiffWheelZ = m_aWheelSuspensionHeights[FRONT_LEFT_WHEEL] - wheelPosn.z;
@@ -340,7 +340,7 @@ void CQuadBike::PreRender()
 
     if (m_aCarNodes[QUAD_SUSPENSION_RF])
     {
-        matrix.Attach(RwFrameGetMatrix(m_aCarNodes[QUAD_SUSPENSION_RF]), false);
+        matrix.Attach((&m_aCarNodes[QUAD_SUSPENSION_RF]->matrix), false);
         posn = matrix.GetTranslate();
 
         fDiffWheelZ = m_aWheelSuspensionHeights[FRONT_RIGHT_WHEEL] - wheelPosn.z;
@@ -354,7 +354,7 @@ void CQuadBike::PreRender()
 
     if (m_aCarNodes[QUAD_HANDLEBARS])
     {
-        matrix.Attach(RwFrameGetMatrix(m_aCarNodes[QUAD_HANDLEBARS]), false);
+        matrix.Attach((&m_aCarNodes[QUAD_HANDLEBARS]->matrix), false);
         posn = matrix.GetTranslate();
 
         matrix.SetRotateZ(QUAD_HBSTEER_ANIM_MULT * RideAnimData.m_fAnimLeanLeft);
@@ -374,7 +374,7 @@ void CQuadBike::Fix()
 
     m_nVehicleFlags.bIsDamaged = false;
 
-    RpClumpForAllAtomics((RpClump*)m_pRwObject, CVehicleModelInfo::HideAllComponentsAtomicCB, (void*)VEHICLE_ATOMIC_DAMAGED);
+    FORLIST(lnk, ((rw::Clump*)m_pRwObject)->atomics) if (!CVehicleModelInfo::HideAllComponentsAtomicCB(rw::Atomic::fromClump(lnk), (void*)VEHICLE_ATOMIC_DAMAGED)) break;
 
     Damage.SetWheelStatus(FRONT_LEFT_WHEEL, DT_WHEEL_INTACT);
     Damage.SetWheelStatus(REAR_LEFT_WHEEL, DT_WHEEL_INTACT);

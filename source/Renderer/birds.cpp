@@ -312,7 +312,7 @@ void CBirds::Render()
             if (pBird->Activity == CACT_FLYAWAYATRANDOM || pBird->Activity == CACT_FLYTOWARDSCAM)
                 BirdMat.tz += 0.1f * CMaths::Sin(((CTimer::GetTimeInMilliseconds() + Bird * 100) % (pBird->FlapTime)) * (6.28f / (pBird->FlapTime)));
 
-            RwV3d ScreenCoors;
+            rw::V3d ScreenCoors;
             if (CSprite::CalcScreenCoors(BirdMat.GetTranslate(), &ScreenCoors, &ScaleX, &ScaleY, false, true))
             {
                 float DisplayOrientation = pBird->Orientation;
@@ -410,10 +410,12 @@ void CBirds::Render()
                         VtxCoorsOrg.y = YCoors[Vertex];
                         VtxCoors = BirdMat * VtxCoorsOrg;
 
-                        RwIm3DVertexSetRGBA(&TempVertexBuffer.m_3d[TempBufferVerticesStored + Vertex], VertR, VertG, VertB, Opaqueness);
-                        RwIm3DVertexSetPos(&TempVertexBuffer.m_3d[TempBufferVerticesStored + Vertex], VtxCoors.x, VtxCoors.y, VtxCoors.z);
-                        RwIm3DVertexSetU(&TempVertexBuffer.m_3d[TempBufferVerticesStored + Vertex], UCoors[Vertex]);
-                        RwIm3DVertexSetV(&TempVertexBuffer.m_3d[TempBufferVerticesStored + Vertex], VCoors[Vertex]);
+                        TempVertexBuffer.m_3d[TempBufferVerticesStored + Vertex].setColor(VertR, VertG, VertB, Opaqueness);
+                        TempVertexBuffer.m_3d[TempBufferVerticesStored + Vertex].setX(VtxCoors.x);
+                        TempVertexBuffer.m_3d[TempBufferVerticesStored + Vertex].setY(VtxCoors.y);
+                        TempVertexBuffer.m_3d[TempBufferVerticesStored + Vertex].setZ(VtxCoors.z);
+                        TempVertexBuffer.m_3d[TempBufferVerticesStored + Vertex].setU(UCoors[Vertex]);
+                        TempVertexBuffer.m_3d[TempBufferVerticesStored + Vertex].setV(VCoors[Vertex]);
 
                         // the other half: mirrored and a little darker
                         VtxCoorsOrg.x = -VtxCoorsOrg.x;
@@ -422,10 +424,12 @@ void CBirds::Render()
                         VertG *= 0.8f;
                         VertB *= 0.8f;
 
-                        RwIm3DVertexSetRGBA(&TempVertexBuffer.m_3d[TempBufferVerticesStored + Vertex + BIRD_VERTICES_PER_HALF], VertR, VertG, VertB, Opaqueness);
-                        RwIm3DVertexSetPos(&TempVertexBuffer.m_3d[TempBufferVerticesStored + Vertex + BIRD_VERTICES_PER_HALF], VtxCoors.x, VtxCoors.y, VtxCoors.z);
-                        RwIm3DVertexSetU(&TempVertexBuffer.m_3d[TempBufferVerticesStored + Vertex + BIRD_VERTICES_PER_HALF], UCoors[Vertex]);
-                        RwIm3DVertexSetV(&TempVertexBuffer.m_3d[TempBufferVerticesStored + Vertex + BIRD_VERTICES_PER_HALF], VCoors[Vertex]);
+                        TempVertexBuffer.m_3d[TempBufferVerticesStored + Vertex + BIRD_VERTICES_PER_HALF].setColor(VertR, VertG, VertB, Opaqueness);
+                        TempVertexBuffer.m_3d[TempBufferVerticesStored + Vertex + BIRD_VERTICES_PER_HALF].setX(VtxCoors.x);
+                        TempVertexBuffer.m_3d[TempBufferVerticesStored + Vertex + BIRD_VERTICES_PER_HALF].setY(VtxCoors.y);
+                        TempVertexBuffer.m_3d[TempBufferVerticesStored + Vertex + BIRD_VERTICES_PER_HALF].setZ(VtxCoors.z);
+                        TempVertexBuffer.m_3d[TempBufferVerticesStored + Vertex + BIRD_VERTICES_PER_HALF].setU(UCoors[Vertex]);
+                        TempVertexBuffer.m_3d[TempBufferVerticesStored + Vertex + BIRD_VERTICES_PER_HALF].setV(VCoors[Vertex]);
                     }
 
                     TempBufferIndicesStored += 2 * BIRD_INDICES_PER_HALF;
@@ -437,13 +441,13 @@ void CBirds::Render()
 
     if (TempBufferIndicesStored)
     {
-        RwRenderStateSet(rwRENDERSTATESRCBLEND, (void*)rwBLENDSRCALPHA);
-        RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void*)rwBLENDINVSRCALPHA);
-        RwRenderStateSet(rwRENDERSTATETEXTUREADDRESS, (void*)rwTEXTUREADDRESSCLAMP);
-        RwRenderStateSet(rwRENDERSTATEFOGENABLE, (void*)FALSE);
-        RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void*)TRUE);
-        RwRaster* pRaster = RwTextureGetRaster(gpCloudTex[1]);
-        RwRenderStateSet(rwRENDERSTATETEXTURERASTER, pRaster);
+        rw::SetRenderState(rw::SRCBLEND, rw::BLENDSRCALPHA);
+        rw::SetRenderState(rw::DESTBLEND, rw::BLENDINVSRCALPHA);
+        rw::SetRenderState(rw::TEXTUREADDRESS, rw::Texture::CLAMP);
+        rw::SetRenderState(rw::FOGENABLE, FALSE);
+        rw::SetRenderState(rw::VERTEXALPHA, TRUE);
+        rw::Raster* pRaster = gpCloudTex[1]->raster;
+        rw::SetRenderStatePtr(rw::TEXTURERASTER, pRaster);
 
         CBrightLights::RenderOutGeometryBuffer();
     }

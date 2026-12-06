@@ -1,6 +1,6 @@
 #include "Quaternion.h"
 
-void CQuaternion::Get(RwMatrix* pmat) const
+void CQuaternion::Get(rw::Matrix* pmat) const
 {
     float x2 = x + x, y2 = y + y, z2 = z + z;
     float xx = x * x2, xy = x * y2, xz = x * z2;
@@ -19,7 +19,7 @@ void CQuaternion::Get(RwMatrix* pmat) const
 
 void CQuaternion::Get(float* pax, float* pay, float* paz) const
 {
-    RwMatrix mat;
+    rw::Matrix mat;
     Get(&mat);
 
     *paz = CMaths::ATan2(mat.right.y, mat.up.y);
@@ -37,7 +37,7 @@ void CQuaternion::Get(float* pax, float* pay, float* paz) const
         *pay += TWOPI;
 }
 
-void CQuaternion::Get(RwV3d* pVec, float* fRotation) const
+void CQuaternion::Get(rw::V3d* pVec, float* fRotation) const
 {
     *fRotation = CMaths::ACos(2.0f * w);
     float fOOSinRotation = 1.0f / CMaths::Sin(*fRotation);
@@ -74,7 +74,7 @@ void CQuaternion::Slerp(const CQuaternion& quatStart, const CQuaternion& quatEnd
     }
 }
 
-void CQuaternion::Set(const RwMatrix& mat)
+void CQuaternion::Set(const rw::Matrix& mat)
 {
     // libGTASA's DWARF: t (9) then rs (10), declared before the first test; each test assigns t on its row (12, 23, 34:
     // the third's operators sit at -mat.right.x + mat.up.y's columns), as an r15c splice of this form shows
@@ -140,7 +140,7 @@ void CQuaternion::Set(float ax, float ay, float az)
     z = cz * cxsy - sz * sxcy;
 }
 
-void CQuaternion::Set(RwV3d* pVec, float fRotation)
+void CQuaternion::Set(rw::V3d* pVec, float fRotation)
 {
     float fCosRotation = CMaths::Cos(fRotation * 0.5f);
     float fSinRotation = CMaths::Sin(fRotation * 0.5f);

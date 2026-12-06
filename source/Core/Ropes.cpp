@@ -23,12 +23,11 @@
 #include "Timer.h"
 #include "World.h"
 
-#include <rwcore.h>
 
 CRope CRopes::aRopes[MAX_ROPES];
 int32 CRopes::PlayerControlsCrane;
 
-RwImVertexIndex RopeIndices[64] = {
+uint16 RopeIndices[64] = {
     0,  1,  1,  2,  2,  3,  3,  4,  4,  5,  5,  6,  6,  7,  7,  8,  8,  9,  9,  10, 10, 11, 11, 12, 12, 13, 13, 14, 14, 15, 15, 16,
     16, 17, 17, 18, 18, 19, 19, 20, 20, 21, 21, 22, 22, 23, 23, 24, 24, 25, 25, 26, 26, 27, 27, 28, 28, 29, 29, 30, 30, 31, 31, 32,
 };
@@ -99,7 +98,7 @@ bool CRope::DoControlsApply()
     bool bCraneControlled = (RopeType == ROPETYPE_CRANEDOCKS && CRopes::PlayerControlsCrane == CONTROL_DOCKCRANE) ||
                             (RopeType == ROPETYPE_CRANEBUILDINGSITE && CRopes::PlayerControlsCrane == CONTROL_BUILDINGSITECRANE) ||
                             (RopeType == ROPETYPE_CRANELASVEGAS && CRopes::PlayerControlsCrane == CONTROL_LASVEGASCRANE) ||
-                            (RopeType == ROPETYPE_CRANEQUARRY && CRopes::PlayerControlsCrane == CONTROL_QUARRYCRANE);
+                            RopeType == ROPETYPE_CRANEQUARRY && CRopes::PlayerControlsCrane == CONTROL_QUARRYCRANE;
     return (bCraneControlled || RopeType == ROPETYPE_WINCHMAGNET || RopeType == ROPETYPE_RCHELI || RopeType == ROPETYPE_WINCHPEOPLEPICKUP) ? true : false;
 }
 
@@ -259,30 +258,36 @@ void CRope::Render()
             uint32 Alpha = 120;
             for (C = 0; C < ROPE_NUM_POINTS; C++)
             {
-                RwIm3DVertexSetRGBA(&TempVertexBuffer.m_3d[C], 0, 0, 0, 128);
-                RwIm3DVertexSetPos(&TempVertexBuffer.m_3d[C], aCoors[C].x, aCoors[C].y, aCoors[C].z);
+                TempVertexBuffer.m_3d[C].setColor(0, 0, 0, 128);
+                TempVertexBuffer.m_3d[C].setX(aCoors[C].x);
+                TempVertexBuffer.m_3d[C].setY(aCoors[C].y);
+                TempVertexBuffer.m_3d[C].setZ(aCoors[C].z);
             }
-            RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void*)TRUE);
-            RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void*)TRUE);
-            RwRenderStateSet(rwRENDERSTATESRCBLEND, (void*)rwBLENDSRCALPHA);
-            RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void*)rwBLENDINVSRCALPHA);
-            RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, (void*)rwFILTERLINEAR);
-            RwRenderStateSet(rwRENDERSTATETEXTURERASTER, (void*)NULL);
-            if (RwIm3DTransform(TempVertexBuffer.m_3d, ROPE_NUM_POINTS, NULL, 0))
+            rw::SetRenderState(rw::ZWRITEENABLE, TRUE);
+            rw::SetRenderState(rw::VERTEXALPHA, TRUE);
+            rw::SetRenderState(rw::SRCBLEND, rw::BLENDSRCALPHA);
+            rw::SetRenderState(rw::DESTBLEND, rw::BLENDINVSRCALPHA);
+            rw::SetRenderState(rw::TEXTUREFILTER, rw::Texture::LINEAR);
+            rw::SetRenderStatePtr(rw::TEXTURERASTER, nullptr);
+            rw::im3d::Transform(TempVertexBuffer.m_3d, ROPE_NUM_POINTS, NULL, 0);
             {
-                RwIm3DRenderIndexedPrimitive(rwPRIMTYPELINELIST, RopeIndices, 2 * (ROPE_NUM_POINTS - 1));
-                RwIm3DEnd();
+                rw::im3d::RenderIndexedPrimitive(rw::PRIMTYPELINELIST, RopeIndices, 2 * (ROPE_NUM_POINTS - 1));
+                rw::im3d::End();
             }
             if (RopeType == ROPETYPE_CRANEQUARRY)
             {
-                RwIm3DVertexSetRGBA(&TempVertexBuffer.m_3d[0], 0, 0, 0, 128);
-                RwIm3DVertexSetPos(&TempVertexBuffer.m_3d[0], aCoors[0].x, aCoors[0].y, aCoors[0].z);
-                RwIm3DVertexSetRGBA(&TempVertexBuffer.m_3d[1], 0, 0, 0, 128);
-                RwIm3DVertexSetPos(&TempVertexBuffer.m_3d[1], 709.32f, 916.2f, 53.0f);
-                if (RwIm3DTransform(TempVertexBuffer.m_3d, 2, NULL, 0))
+                TempVertexBuffer.m_3d[0].setColor(0, 0, 0, 128);
+                TempVertexBuffer.m_3d[0].setX(aCoors[0].x);
+                TempVertexBuffer.m_3d[0].setY(aCoors[0].y);
+                TempVertexBuffer.m_3d[0].setZ(aCoors[0].z);
+                TempVertexBuffer.m_3d[1].setColor(0, 0, 0, 128);
+                TempVertexBuffer.m_3d[1].setX(709.32f);
+                TempVertexBuffer.m_3d[1].setY(916.2f);
+                TempVertexBuffer.m_3d[1].setZ(53.0f);
+                rw::im3d::Transform(TempVertexBuffer.m_3d, 2, NULL, 0);
                 {
-                    RwIm3DRenderIndexedPrimitive(rwPRIMTYPELINELIST, RopeIndices, 2);
-                    RwIm3DEnd();
+                    rw::im3d::RenderIndexedPrimitive(rw::PRIMTYPELINELIST, RopeIndices, 2);
+                    rw::im3d::End();
                 }
             }
         }

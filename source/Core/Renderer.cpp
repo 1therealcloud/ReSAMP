@@ -38,8 +38,6 @@
 #include "World.h"
 #include "player.h"
 
-#include <rpworld.h>
-#include <rwcore.h>
 
 struct EntityInfo
 {
@@ -135,7 +133,7 @@ void CRenderer::ConstructRenderList()
 
     ms_vecCameraPosition = TheCamera.GetPosition();
     ms_fCameraHeading = TheCamera.GetHeading();
-    ms_fFarClipPlane = RwCameraGetFarClipPlane((RwCamera*)TheCamera);
+    ms_fFarClipPlane = ((rw::Camera*)TheCamera)->farPlane;
 
     ResetLodRenderLists();
 
@@ -186,9 +184,9 @@ void CRenderer::PreRender()
 
 void CRenderer::RenderRoads()
 {
-    RwRenderStateSet(rwRENDERSTATEFOGENABLE, (void*)TRUE);
-    RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void*)TRUE);
-    RwRenderStateSet(rwRENDERSTATECULLMODE, (void*)rwCULLMODECULLBACK);
+    rw::SetRenderState(rw::FOGENABLE, TRUE);
+    rw::SetRenderState(rw::VERTEXALPHA, TRUE);
+    rw::SetRenderState(rw::CULLMODE, rw::CULLBACK);
 
     DeActivateDirectional();
     SetAmbientColours();
@@ -203,9 +201,9 @@ void CRenderer::RenderRoads()
 
 void CRenderer::RenderFadingInEntities()
 {
-    RwRenderStateSet(rwRENDERSTATEFOGENABLE, (void*)TRUE);
-    RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void*)TRUE);
-    RwRenderStateSet(rwRENDERSTATECULLMODE, (void*)rwCULLMODECULLBACK);
+    rw::SetRenderState(rw::FOGENABLE, TRUE);
+    rw::SetRenderState(rw::VERTEXALPHA, TRUE);
+    rw::SetRenderState(rw::CULLMODE, rw::CULLBACK);
 
     DeActivateDirectional();
     SetAmbientColours();
@@ -223,12 +221,12 @@ void CRenderer::RenderFadingInUnderwaterEntities()
 
 void CRenderer::RenderEverythingBarRoads()
 {
-    RwRenderStateSet(rwRENDERSTATEFOGENABLE, (void*)TRUE);
-    RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void*)TRUE);
-    RwRenderStateSet(rwRENDERSTATECULLMODE, (void*)rwCULLMODECULLBACK);
+    rw::SetRenderState(rw::FOGENABLE, TRUE);
+    rw::SetRenderState(rw::VERTEXALPHA, TRUE);
+    rw::SetRenderState(rw::CULLMODE, rw::CULLBACK);
 
     if (CGame::currArea == AREA_MAIN_MAP)
-        RwRenderStateSet(rwRENDERSTATEALPHATESTFUNCTIONREF, (void*)140);
+        rw::SetRenderState(rw::ALPHATESTREF, 140);
 
     for (int32 i = 0; i < ms_nNoOfVisibleEntities; i++)
     {
@@ -236,7 +234,7 @@ void CRenderer::RenderEverythingBarRoads()
         if (pEntity->GetIsTypeBuilding() && ((CAtomicModelInfo*)CModelInfo::GetModelInfo(pEntity->GetModelIndex()))->GetWetRoadReflection())
             continue;
 
-        if (pEntity->GetIsTypeVehicle() || (pEntity->GetIsTypePed() && CVisibilityPlugins::GetClumpAlpha((RpClump*)pEntity->GetRwObject()) != 255))
+        if (pEntity->GetIsTypeVehicle() || (pEntity->GetIsTypePed() && CVisibilityPlugins::GetClumpAlpha((rw::Clump*)pEntity->GetRwObject()) != 255))
         {
             bool bUnderwater = false;
             if (pEntity->GetIsTypeVehicle())
@@ -247,7 +245,7 @@ void CRenderer::RenderEverythingBarRoads()
                     if (!(TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_WHEELCAM ||
                           (TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_1STPERSON && TheCamera.GetLookDirection() != LOOKING_FORWARD &&
                            TheCamera.GetLookDirection() != LOOKING_BEHIND) ||
-                          CVisibilityPlugins::GetClumpAlpha((RpClump*)pEntity->GetRwObject()) != 255))
+                          CVisibilityPlugins::GetClumpAlpha((rw::Clump*)pEntity->GetRwObject()) != 255))
                         bUnderwater = true;
                 }
                 else if (((CPhysical*)pEntity)->m_nPhysicalFlags.bForceFullWaterCheck)
@@ -270,16 +268,16 @@ void CRenderer::RenderEverythingBarRoads()
     }
 
     float oldZShift = Scene.camera->zShift;
-    RwCameraEndUpdate(Scene.camera);
+    Scene.camera->endUpdate();
     Scene.camera->zShift += gfLodZShift;
-    RwCameraBeginUpdate(Scene.camera);
+    Scene.camera->beginUpdate();
 
     for (int32 i = 0; i < ms_nNoOfVisibleLods; i++)
         RenderOneNonRoad(ms_aVisibleLodPtrs[i]);
 
-    RwCameraEndUpdate(Scene.camera);
+    Scene.camera->endUpdate();
     Scene.camera->zShift = oldZShift;
-    RwCameraBeginUpdate(Scene.camera);
+    Scene.camera->beginUpdate();
 }
 
 void CRenderer::RenderFirstPersonVehicle()
@@ -291,22 +289,22 @@ void CRenderer::RenderFirstPersonVehicle()
         if (pPlayer->GetWeapon()->GetWeaponType() == WEAPONTYPE_MICRO_UZI)
         {
             bDontDrawWindows = true;
-            RwRenderStateSet(rwRENDERSTATEALPHATESTFUNCTIONREF, (void*)80);
+            rw::SetRenderState(rw::ALPHATESTREF, 80);
         }
 
-        RwRenderStateSet(rwRENDERSTATEFOGENABLE, (void*)TRUE);
-        RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void*)TRUE);
-        RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void*)TRUE);
-        RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void*)TRUE);
-        RwRenderStateSet(rwRENDERSTATESRCBLEND, (void*)rwBLENDSRCALPHA);
-        RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void*)rwBLENDINVSRCALPHA);
+        rw::SetRenderState(rw::FOGENABLE, TRUE);
+        rw::SetRenderState(rw::ZWRITEENABLE, TRUE);
+        rw::SetRenderState(rw::ZTESTENABLE, TRUE);
+        rw::SetRenderState(rw::VERTEXALPHA, TRUE);
+        rw::SetRenderState(rw::SRCBLEND, rw::BLENDSRCALPHA);
+        rw::SetRenderState(rw::DESTBLEND, rw::BLENDINVSRCALPHA);
 
         RenderOneNonRoad(m_pFirstPersonVehicle);
 
-        RwRenderStateSet(rwRENDERSTATEFOGENABLE, (void*)FALSE);
+        rw::SetRenderState(rw::FOGENABLE, FALSE);
 
         if (bDontDrawWindows == true)
-            RwRenderStateSet(rwRENDERSTATEALPHATESTFUNCTIONREF, (void*)0);
+            rw::SetRenderState(rw::ALPHATESTREF, 0);
     }
 }
 
@@ -335,7 +333,7 @@ void CRenderer::RenderOneNonRoad(CEntity* pEntity)
 
     if (pEntity->GetIsTypeVehicle())
     {
-        CVisibilityPlugins::SetupVehicleVariables((RpClump*)pEntity->GetRwObject());
+        CVisibilityPlugins::SetupVehicleVariables((rw::Clump*)pEntity->GetRwObject());
         CVisibilityPlugins::InitAlphaAtomicList();
         CVehicle* pVehicle = (CVehicle*)pEntity;
         pVehicle->RenderDriverAndPassengers();
@@ -343,7 +341,7 @@ void CRenderer::RenderOneNonRoad(CEntity* pEntity)
     }
     else if (!pEntity->m_nFlags.bBackfaceCulled)
     {
-        RwRenderStateSet(rwRENDERSTATECULLMODE, (void*)rwCULLMODECULLNONE);
+        rw::SetRenderState(rw::CULLMODE, rw::CULLNONE);
     }
 
     if (CPostEffects::IsVisionFXActive())
@@ -370,7 +368,7 @@ void CRenderer::RenderOneNonRoad(CEntity* pEntity)
     }
     else if (!pEntity->m_nFlags.bBackfaceCulled)
     {
-        RwRenderStateSet(rwRENDERSTATECULLMODE, (void*)rwCULLMODECULLBACK);
+        rw::SetRenderState(rw::CULLMODE, rw::CULLBACK);
     }
 
     pEntity->RemoveLighting(ResetColours);
@@ -482,18 +480,18 @@ void CRenderer::ScanWorld()
 {
     static CVector oldCameraPosn;
     static CVector oldCameraView;
-    const RwV2d* pVw = RwCameraGetViewWindow(TheCamera.m_pRwCamera);
-    float farPlane = RwCameraGetFarClipPlane((RwCamera*)TheCamera);
-    RwV3d frustumPoints[13] = {
+    const rw::V2d* pVw = (&TheCamera.m_pRwCamera->viewWindow);
+    float farPlane = ((rw::Camera*)TheCamera)->farPlane;
+    rw::V3d frustumPoints[13] = {
         {0.0f, 0.0f, 0.0f},
         {-pVw->x * farPlane, pVw->y * farPlane, farPlane},
         {pVw->x * farPlane, pVw->y * farPlane, farPlane},
         {pVw->x * farPlane, -pVw->y * farPlane, farPlane},
         {-pVw->x * farPlane, -pVw->y * farPlane, farPlane},
     };
-    RwV2d frustumTri[5];
-    RwFrame* pFrame = RwCameraGetFrame((RwCamera*)TheCamera);
-    RwMatrix* pMatrix = RwFrameGetMatrix(pFrame);
+    rw::V2d frustumTri[5];
+    rw::Frame* pFrame = ((rw::Camera*)TheCamera)->getFrame();
+    rw::Matrix* pMatrix = (&pFrame->matrix);
 
     m_pFirstPersonVehicle = NULL;
 
@@ -528,7 +526,7 @@ void CRenderer::ScanWorld()
     frustumPoints[11].y *= 0.2f;
     frustumPoints[12].y *= 0.2f;
 
-    RwV3dTransformPoints(frustumPoints, frustumPoints, 13, pMatrix);
+    rw::V3d::transformPoints(frustumPoints, frustumPoints, 13, pMatrix);
 
     m_loadingPriority = false;
 
@@ -592,7 +590,7 @@ void CRenderer::AddEntityToRenderList(CEntity* pEntity, float dist)
 
 CRenderer::VisibilityState CRenderer::SetupMapEntityVisibility(CEntity* pEntity, CBaseModelInfo* pModelInfo, float dist, bool doStream)
 {
-    RwObject* pRwObject = pModelInfo->GetRwObject();
+    rw::Object* pRwObject = pModelInfo->GetRwObject();
     CEntity* pLod = pEntity->GetLod();
     float fadeDist = LOD_FADE_LENGTH;
     float lodDist = CMaths::Min(pModelInfo->GetLodDistance(), ms_fFarClipPlane + pModelInfo->GetColModel().GetBoundRadius());
@@ -1100,37 +1098,37 @@ void CRenderer::ScanPtrList_RequestModels(CPtrList& ptrList)
 
 void CRenderer::RequestObjectsInDirection(const CVector& posn, float heading, int32 flags)
 {
-    RwMatrix matrix;
-    RwV3d xAxis = {1.0f, 0.0f, 0.0f};
-    RwV3d zAxis = {0.0f, 0.0f, 1.0f};
+    rw::Matrix matrix;
+    rw::V3d xAxis = {1.0f, 0.0f, 0.0f};
+    rw::V3d zAxis = {0.0f, 0.0f, 1.0f};
 
-    RwMatrixSetIdentityMacro(&matrix);
-    RwMatrixRotate(&matrix, &xAxis, 90.0f, rwCOMBINEREPLACE);
-    RwMatrixRotate(&matrix, &zAxis, RADTODEG(heading) + 180.0f, rwCOMBINEPOSTCONCAT);
-    RwMatrixTranslate(&matrix, &posn, rwCOMBINEPOSTCONCAT);
+    matrix.setIdentity();
+    matrix.rotate(&xAxis, 90.0f, rw::COMBINEREPLACE);
+    matrix.rotate(&zAxis, RADTODEG(heading) + 180.0f, rw::COMBINEPOSTCONCAT);
+    matrix.translate(&posn, rw::COMBINEPOSTCONCAT);
 
     RequestObjectsInFrustum(&matrix, STRFLAG_LOADSCENE);
 }
 
-void CRenderer::RequestObjectsInFrustum(RwMatrix* pMatrix, int32 flags)
+void CRenderer::RequestObjectsInFrustum(rw::Matrix* pMatrix, int32 flags)
 {
-    const RwV2d* pVw = &TheCamera.m_pRwCamera->viewWindow;
-    float farPlane = RwCameraGetFarClipPlane((RwCamera*)TheCamera);
-    RwV3d frustumPoints[13] = {
+    const rw::V2d* pVw = &TheCamera.m_pRwCamera->viewWindow;
+    float farPlane = ((rw::Camera*)TheCamera)->farPlane;
+    rw::V3d frustumPoints[13] = {
         {0.0f, 0.0f, 0.0f},
         {-pVw->x * farPlane, pVw->y * farPlane, farPlane},
         {pVw->x * farPlane, pVw->y * farPlane, farPlane},
         {pVw->x * farPlane, -pVw->y * farPlane, farPlane},
         {-pVw->x * farPlane, -pVw->y * farPlane, farPlane},
     };
-    RwV2d frustumTri[4];
+    rw::V2d frustumTri[4];
 
     CWorld::AdvanceCurrentScanCode();
 
     if (pMatrix == NULL)
     {
-        RwFrame* pFrame = RwCameraGetFrame(TheCamera.m_pRwCamera);
-        pMatrix = RwFrameGetMatrix(pFrame);
+        rw::Frame* pFrame = TheCamera.m_pRwCamera->getFrame();
+        pMatrix = (&pFrame->matrix);
     }
 
     ms_vecCameraPosition = *(CVector*)&pMatrix->pos;
@@ -1148,7 +1146,7 @@ void CRenderer::RequestObjectsInFrustum(RwMatrix* pMatrix, int32 flags)
         *(CVector*)&frustumPoints[6] = CVector(frustumPoints[3]) * 300.0f / farPlane;
     }
 
-    RwV3dTransformPoints(frustumPoints, frustumPoints, 13, pMatrix);
+    rw::V3d::transformPoints(frustumPoints, frustumPoints, 13, pMatrix);
 
     uint32 camMode; // unused
 
@@ -1229,26 +1227,26 @@ void CRenderer::ScanSectorList_ListModelsVisible(int32 BlockX, int32 BlockY)
     }
 }
 
-int32 CRenderer::GetObjectsInFrustum(CEntity** pEntityList, float farPlane, RwMatrix* pMatrix)
+int32 CRenderer::GetObjectsInFrustum(CEntity** pEntityList, float farPlane, rw::Matrix* pMatrix)
 {
-    const RwV2d* pVw = &TheCamera.m_pRwCamera->viewWindow;
-    RwV3d frustumPoints[13] = {
+    const rw::V2d* pVw = &TheCamera.m_pRwCamera->viewWindow;
+    rw::V3d frustumPoints[13] = {
         {0.0f, 0.0f, 0.0f},
         {-pVw->x * farPlane, pVw->y * farPlane, farPlane},
         {pVw->x * farPlane, pVw->y * farPlane, farPlane},
         {pVw->x * farPlane, -pVw->y * farPlane, farPlane},
         {-pVw->x * farPlane, -pVw->y * farPlane, farPlane},
     };
-    RwV2d frustumTri[4];
+    rw::V2d frustumTri[4];
 
     CWorld::AdvanceCurrentScanCode();
 
-    RwMatrix* pMatrix2;
+    rw::Matrix* pMatrix2;
 
     if (pMatrix == NULL)
     {
-        RwFrame* pFrame = RwCameraGetFrame(TheCamera.m_pRwCamera);
-        pMatrix2 = RwFrameGetMatrix(pFrame);
+        rw::Frame* pFrame = TheCamera.m_pRwCamera->getFrame();
+        pMatrix2 = (&pFrame->matrix);
     }
     else
         pMatrix2 = pMatrix;
@@ -1262,7 +1260,7 @@ int32 CRenderer::GetObjectsInFrustum(CEntity** pEntityList, float farPlane, RwMa
         frustumPoints[2] = frustumPoints[3];
     }
 
-    RwV3dTransformPoints(frustumPoints, frustumPoints, 13, pMatrix2);
+    rw::V3d::transformPoints(frustumPoints, frustumPoints, 13, pMatrix2);
 
     frustumTri[0].x = WORLD_TO_SECTOR(frustumPoints[0].x);
     frustumTri[0].y = WORLD_TO_SECTOR(frustumPoints[0].y);

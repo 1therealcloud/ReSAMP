@@ -6,9 +6,8 @@
 #include "Timer.h" // as Android's Camera.h
 #include "dma.h"
 
-#include <rwcore.h>
 
-struct RwCamera;
+struct rw::Camera;
 class CEntity;
 class CPed;
 class CVector;
@@ -629,7 +628,7 @@ public:
     CVector m_vecAttachedCamOffset;                         // 0x938
     CVector m_vecAttachedCamLookAt;                         // 0x944
     float m_fAttachedCamAngle;                              // 0x950
-    RwCamera* m_pRwCamera;                                  // 0x954
+    rw::Camera* m_pRwCamera;                                  // 0x954
     CEntity* pTargetEntity;                                 // 0x958
     CEntity* pAttachedEntity;                               // 0x95c
     CCamPathSplines m_arrPathArray[NUM_CAM_PATH_SPLINES];   // 0x960
@@ -708,7 +707,7 @@ public:
     bool m_bForceCinemaCam;               // 0xcf0
     bool GetLookingLRBFirstPerson();
     bool GetLookingForwardFirstPerson();
-    operator RwCamera*()
+    operator rw::Camera*()
     {
         return m_pRwCamera;
     }
@@ -724,7 +723,7 @@ public:
     void Process();
     void CamControl();
     void ProcessFade();
-    void SetRwCamera(RwCamera* pRwCamera);
+    void SetRwCamera(rw::Camera* pRwCamera);
     bool Get_Just_Switched_Status();
     int GetLookDirection();
     void SetFadeColour(uint8 RedFade, uint8 GreenFade, uint8 BlueFade);
@@ -818,7 +817,7 @@ public:
     bool IsSphereVisible(const CVector& posn, float radius, const CMatrix* pMat)
     {
         CVector vecCentre(posn.x, posn.y, posn.z);
-        RwV3dTransformPoints(&vecCentre, &vecCentre, 1, (const RwMatrix*)pMat);
+        rw::V3d::transformPoints(&vecCentre, &vecCentre, 1, (const rw::Matrix*)pMat);
         if (vecCentre.y + radius < CDraw::GetNearClipZ())
             return false;
         if (vecCentre.y - radius > CDraw::GetFarClipZ())

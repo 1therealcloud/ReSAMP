@@ -1,29 +1,25 @@
-#ifndef PLATFORM_LINUX // nothing here reads it; the Linux port has no DirectX SDK (docs/linux-port.md)
-#include "d3d9.h"
-#endif
 #include "../FrontEnd/Frontend.h"
 #include "../Renderer/Draw.h"
 #include "../skeleton/skeleton.h"
 
-#include <rwcore.h>
 
-void CameraSize(RwCamera* camera, RwRect* rect, RwReal viewWindow, RwReal aspectRatio)
+void CameraSize(rw::Camera* camera, rw::Rect* rect, float viewWindow, float aspectRatio)
 {
     if (camera)
     {
-        RwRect origSize;
-        RwV2d vw;
-        RwVideoMode videoMode;
-        RwRect r;
+        rw::Rect origSize;
+        rw::V2d vw;
+        rw::VideoMode videoMode;
+        rw::Rect r;
 
-        RwEngineGetVideoModeInfo(&videoMode, RwEngineGetCurrentVideoMode());
+        rw::Engine::getVideoModeInfo(&videoMode, rw::Engine::getCurrentVideoMode());
 
-        origSize.w = RwRasterGetWidth(RwCameraGetRaster(camera));
-        origSize.h = RwRasterGetHeight(RwCameraGetRaster(camera));
+        origSize.w = camera->frameBuffer->width;
+        origSize.h = camera->frameBuffer->height;
 
         if (!rect)
         {
-            if (videoMode.flags & rwVIDEOMODEEXCLUSIVE)
+            if (videoMode.flags & rw::VIDEOMODEEXCLUSIVE)
             {
                 r.w = videoMode.width;
                 r.h = videoMode.height;
@@ -40,18 +36,18 @@ void CameraSize(RwCamera* camera, RwRect* rect, RwReal viewWindow, RwReal aspect
 
         if (origSize.w != rect->w || origSize.h != rect->h)
         {
-            RwRaster* raster;
-            RwRaster* zRaster;
+            rw::Raster* raster;
+            rw::Raster* zRaster;
 
-            raster = RwCameraGetRaster(camera);
-            zRaster = RwCameraGetZRaster(camera);
+            raster = camera->frameBuffer;
+            zRaster = camera->zBuffer;
 
             raster->width = zRaster->width = rect->w;
             raster->height = zRaster->height = rect->h;
         }
 
         // deviation: a fixed widescreen setting applies in a window too, where the original took the window's shape
-        if ((videoMode.flags & rwVIDEOMODEEXCLUSIVE) || FrontEndMenuManager.m_PrefsUseWideScreen != ASPECT_RATIO_DEFAULT)
+        if ((videoMode.flags & rw::VIDEOMODEEXCLUSIVE) || FrontEndMenuManager.m_PrefsUseWideScreen != ASPECT_RATIO_DEFAULT)
         {
             vw.x = viewWindow;
             vw.y = viewWindow / aspectRatio;
@@ -67,53 +63,53 @@ void CameraSize(RwCamera* camera, RwRect* rect, RwReal viewWindow, RwReal aspect
             vw.y = viewWindow;
         }
 
-        RwCameraSetViewWindow(camera, &vw);
+        camera->setViewWindow(&vw);
 
         RsGlobal.screenWidth = rect->w;
         RsGlobal.screenHeight = rect->h;
     }
 }
 
-void CameraDestroy(RwCamera* camera)
+void CameraDestroy(rw::Camera* camera)
 {
-    RwRaster *raster, *tmpRaster;
-    RwFrame* frame;
+    rw::Raster *raster, *tmpRaster;
+    rw::Frame* frame;
 
     if (camera)
     {
-        frame = RwCameraGetFrame(camera);
+        frame = camera->getFrame();
         if (frame)
         {
-            RwCameraSetFrame(camera, NULL);
-            RwFrameDestroy(frame);
+            camera->setFrame(NULL);
+            frame->destroy();
         }
 
-        raster = RwCameraGetRaster(camera);
+        raster = camera->frameBuffer;
         if (raster)
         {
             tmpRaster = raster->parent;
 
-            RwRasterDestroy(raster);
+            raster->destroy();
 
             if (tmpRaster && tmpRaster != raster)
             {
-                RwRasterDestroy(tmpRaster);
+                tmpRaster->destroy();
             }
         }
 
-        raster = RwCameraGetZRaster(camera);
+        raster = camera->zBuffer;
         if (raster)
         {
             tmpRaster = raster->parent;
 
-            RwRasterDestroy(raster);
+            raster->destroy();
 
             if (tmpRaster && tmpRaster != raster)
             {
-                RwRasterDestroy(tmpRaster);
+                tmpRaster->destroy();
             }
         }
 
-        RwCameraDestroy(camera);
+        camera->destroy();
     }
 }

@@ -128,33 +128,33 @@ void CPathFind::LoadPathFindData(int32 Region)
     CTimer::Suspend();
 
     sprintf(gString, "data\\paths\\nodes%d.dat", Region);
-    RwStream* pStream = RwStreamOpen(rwSTREAMFILENAME, rwSTREAMREAD, gString);
+    rw::Stream* pStream = StreamOpenFileRead(gString);
 
     LoadPathFindData(pStream, Region);
 
-    RwStreamClose(pStream, NULL);
+    StreamClose(pStream);
 
     CTimer::Resume();
 }
 
-void CPathFind::LoadPathFindData(RwStream* pStream, int32 Region)
+void CPathFind::LoadPathFindData(rw::Stream* pStream, int32 Region)
 {
     int32 NodeSwitch;
 
-    RwStreamRead(pStream, &NumNodes[Region], 4);
-    RwStreamRead(pStream, &NumNodesCarNodes[Region], 4);
-    RwStreamRead(pStream, &NumNodesPedNodes[Region], 4);
-    RwStreamRead(pStream, &NumCarPathLinks[Region], 4);
-    RwStreamRead(pStream, &NumAdjNodesOnList[Region], 4);
+    pStream->read8(&NumNodes[Region], 4);
+    pStream->read8(&NumNodesCarNodes[Region], 4);
+    pStream->read8(&NumNodesPedNodes[Region], 4);
+    pStream->read8(&NumCarPathLinks[Region], 4);
+    pStream->read8(&NumAdjNodesOnList[Region], 4);
 
     if (NumNodes[Region])
     {
         pNodes[Region] = (CPathNode*)CMemoryMgr::Malloc(NumNodes[Region] * sizeof(CPathNode), 0);
 #if !defined(GTA_PORT)
-        RwStreamRead(pStream, pNodes[Region], NumNodes[Region] * sizeof(CPathNode));
+        pStream->read8(pNodes[Region], NumNodes[Region] * sizeof(CPathNode));
 #else
         CPathNodeSerialize* pFileNodes = (CPathNodeSerialize*)CMemoryMgr::Malloc(NumNodes[Region] * sizeof(CPathNodeSerialize), 0);
-        RwStreamRead(pStream, pFileNodes, NumNodes[Region] * sizeof(CPathNodeSerialize));
+        pStream->read8(pFileNodes, NumNodes[Region] * sizeof(CPathNodeSerialize));
         for (int32 i = 0; i < NumNodes[Region]; i++)
         {
             memcpy(&pNodes[Region][i].CoorsX, &pFileNodes[i].CoorsX, sizeof(CPathNodeSerialize) - 2 * sizeof(fakePtr));
@@ -172,7 +172,7 @@ void CPathFind::LoadPathFindData(RwStream* pStream, int32 Region)
     if (NumCarPathLinks[Region])
     {
         pLinks[Region] = (CCarPathLink*)CMemoryMgr::Malloc(NumCarPathLinks[Region] * sizeof(CCarPathLink), 0);
-        RwStreamRead(pStream, pLinks[Region], NumCarPathLinks[Region] * sizeof(CCarPathLink));
+        pStream->read8(pLinks[Region], NumCarPathLinks[Region] * sizeof(CCarPathLink));
     }
     else
     {
@@ -186,10 +186,10 @@ void CPathFind::LoadPathFindData(RwStream* pStream, int32 Region)
         pAdjacentNodesDist[Region] = (uint8*)CMemoryMgr::Malloc(NumAdjNodesOnList[Region] + PF_NUM_SPARE_ADJ_NODES, 0);
         pAdjacentNodesFlags[Region] = (uint8*)CMemoryMgr::Malloc(NumAdjNodesOnList[Region] + PF_NUM_SPARE_ADJ_NODES, 0);
 
-        RwStreamRead(pStream, pAdjacentNodes[Region], (NumAdjNodesOnList[Region] + PF_NUM_SPARE_ADJ_NODES) * sizeof(CNodeAddress));
-        RwStreamRead(pStream, pAdjacentLinks[Region], NumAdjNodesOnList[Region] * sizeof(CLinkAddress));
-        RwStreamRead(pStream, pAdjacentNodesDist[Region], NumAdjNodesOnList[Region] + PF_NUM_SPARE_ADJ_NODES);
-        RwStreamRead(pStream, pAdjacentNodesFlags[Region], NumAdjNodesOnList[Region] + PF_NUM_SPARE_ADJ_NODES);
+        pStream->read8(pAdjacentNodes[Region], (NumAdjNodesOnList[Region] + PF_NUM_SPARE_ADJ_NODES) * sizeof(CNodeAddress));
+        pStream->read8(pAdjacentLinks[Region], NumAdjNodesOnList[Region] * sizeof(CLinkAddress));
+        pStream->read8(pAdjacentNodesDist[Region], NumAdjNodesOnList[Region] + PF_NUM_SPARE_ADJ_NODES);
+        pStream->read8(pAdjacentNodesFlags[Region], NumAdjNodesOnList[Region] + PF_NUM_SPARE_ADJ_NODES);
     }
     else
     {

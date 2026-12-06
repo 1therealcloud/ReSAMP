@@ -2,7 +2,6 @@
 #include "../Renderer/color.h"
 #include "../Renderer/font.h"
 
-#include <rwcore.h>
 
 #include <stdio.h>
 

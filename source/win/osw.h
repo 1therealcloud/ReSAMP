@@ -24,25 +24,23 @@ public:
 extern CGamma gamma;
 
 // osw.cpp's globals that other units read (PsGlobal and AllValidWinJoys are in win.h, with their types)
-extern bool bGammaSaved; // whether savedGamma holds the ramp in use before the game changed it
 // libGTASA's int PC_Scratch[16384]; PC's is 16384 bytes (osw.cpp)
 extern int32 PC_Scratch[4096];
-extern "C" struct _D3DGAMMARAMP savedGamma; // a D3DGAMMARAMP (d3d9types.h)
 extern uint32 gGameState;                   // GameState.h's values
 
 // osw.cpp's functions that other units call. PC only, not in Android's source: the names are the asm's labels.
 // DirectInput's types aren't needed here: an HRESULT is a long
 char* InitUserDirectories();
 // it only jumps to RwEngineGetNumVideoModes
-RwInt32 j__RwEngineGetNumVideoModes();
+int32 j__RwEngineGetNumVideoModes();
 extern "C" char** GetVideoModeStringArray_();
-extern "C" void CSettings__SetCurrentVideoMode(RwInt32 Mode);
-RwUInt8 isCurrentModeFullscreen();
+extern "C" void CSettings__SetCurrentVideoMode(int32 Mode);
+uint8 isCurrentModeFullscreen();
 bool IsForeground();
 // sa-mp: windowed mode (alt+enter)
-RwBool IsWindowedMode();
+rw::bool32 IsWindowedMode();
 void ToggleWindowedMode();
-RwBool IsMouseOutsideGameWindow();
+rw::bool32 IsMouseOutsideGameWindow();
 // audio keeps playing: focused, or windowed in the background
 bool IsAudioForeground();
 // pumps the window's messages

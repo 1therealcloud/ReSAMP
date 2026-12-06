@@ -493,7 +493,7 @@ void CMenuSystem::DisplayGridMenu(uint8 id, bool selected)
     {
         for (uint8 Column = 0; Column < MenuNumber[id]->TotalColumnsInThisMenu; Column++)
         {
-            RwRGBA col = CVehicleModelInfo::GetVehicleColour(MenuNumber[id]->CarColsNum[colour_count]);
+            rw::RGBA col = CVehicleModelInfo::GetVehicleColour(MenuNumber[id]->CarColsNum[colour_count]);
 
             if (colour_count == MenuNumber[id]->CurrentSelectedItem)
             {
@@ -736,7 +736,7 @@ void CMenuSystem::FillGridWithCarColours(uint8 id)
 
     while (num < NUM_GRID_CAR_COLOURS)
     {
-        RwRGBA col = CVehicleModelInfo::GetVehicleColour(colour_count);
+        rw::RGBA col = CVehicleModelInfo::GetVehicleColour(colour_count);
         uint8 temp_col_num = colour_count;
         CRGBA temp_col(col.red, col.green, col.blue, 255);
 

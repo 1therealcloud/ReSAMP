@@ -33,7 +33,7 @@ struct AnimBlendFrameData;
 class CVehicle;
 class CControllerState;
 struct ShotData;
-struct RpClump;
+struct rw::Clump;
 
 enum ePedState
 {
@@ -283,7 +283,7 @@ public:
         m_nPedFlags.bWasStanding = bWasStanding;
     }
     void KillPedWithCar(CVehicle* pVehicle, float fImpulse, bool bAddAnims);
-    static void ShoulderBoneRotation(RpClump* pClump);
+    static void ShoulderBoneRotation(rw::Clump* pClump);
     CPedIntelligence* GetPedIntelligence() const
     {
         return m_pPedIntelligence;
@@ -303,9 +303,9 @@ public:
     AssocGroupId m_motionAnimGroup;       // 0x4d4
     CVector2D m_extractedVelocity;        // 0x4d8
     CAcquaintance m_acquaintances;        // 0x4e0
-    RpClump* m_pWeaponClump;              // 0x4f4
-    RwFrame* m_pWeaponFlashFrame;         // 0x4f8
-    RpClump* m_pGogglesClump;             // 0x4fc
+    rw::Clump* m_pWeaponClump;              // 0x4f4
+    rw::Frame* m_pWeaponFlashFrame;         // 0x4f8
+    rw::Clump* m_pGogglesClump;             // 0x4fc
     bool* m_pbGogglesEffect;              // 0x500
     int16 m_nGunFlashBlendAmount;         // 0x504
     int16 m_nGunFlashBlendOutRate;        // 0x506
@@ -610,8 +610,8 @@ public:
     void SetArmour(const float);
     float GetArmour() const;
     void ApplyDamageResponse(const CPedDamageResponse&);
-    void GetBonePosition(RwV3d& posn, uint32 boneTag, bool bCalledFromCamera);
-    void GetTransformedBonePosition(RwV3d& posn, uint32 boneTag, bool bCalledFromCamera);
+    void GetBonePosition(rw::V3d& posn, uint32 boneTag, bool bCalledFromCamera);
+    void GetTransformedBonePosition(rw::V3d& posn, uint32 boneTag, bool bCalledFromCamera);
     class CTaskSimpleHoldEntity* GetHoldingTask();
     bool CanWeRunAndFireWithWeapon();
     void PlayFootSteps();

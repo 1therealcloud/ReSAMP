@@ -6,7 +6,6 @@
 #include "fxMem.h"
 #include "fxSystem.h"
 
-#include <rwcore.h>
 
 // names ours, not the original's (unconfirmed)
 #define FX_NUM_TEMP_MATRICES 8        // FxRwMatrixCreate's matrices
@@ -34,12 +33,12 @@ class FxManager_c
     FxEmitterPrt_c* m_emitterParticles;
     List_c m_emitterParticleList;
     int32 m_txdIndex;
-    RwV3d* m_windDir;
+    rw::V3d* m_windDir;
     float* m_windStrength;
     FxFrustumInfo_c m_frustumInfo;
     int32 m_currTempMatrix;
     // a stack: FxRwMatrixCreate takes the next, FxRwMatrixDestroy gives back the last
-    RwMatrix* m_pFxMatrices[FX_NUM_TEMP_MATRICES];
+    rw::Matrix* m_pFxMatrices[FX_NUM_TEMP_MATRICES];
 
 public:
     FxMemoryPool_c m_fxMemPool;
@@ -48,27 +47,27 @@ public:
     ~FxManager_c();
     bool Init();
     void Exit();
-    void Update(RwCamera* camPtr, float deltaTime);
-    void Render(RwCamera* camPtr, bool doHeatHaze);
+    void Update(rw::Camera* camPtr, float deltaTime);
+    void Render(rw::Camera* camPtr, bool doHeatHaze);
     bool LoadFxProject(char* filename);
-    FxSystem_c* CreateFxSystem(char* bpName, RwMatrix* offsetMat, RwMatrix* parentMat, bool forceCreation);
-    FxSystem_c* CreateFxSystem(char* bpName, RwV3d* offsetPos, RwMatrix* parentMat, bool forceCreation);
-    FxSystem_c* CreateFxSystem(FxSystemBP_c* fxSysBPPtr, RwMatrix* offsetMat, RwMatrix* parentMat, bool forceCreation);
-    FxSystem_c* CreateFxSystem(FxSystemBP_c* fxSysBPPtr, RwV3d* offsetPos, RwMatrix* parentMat, bool forceCreation);
+    FxSystem_c* CreateFxSystem(char* bpName, rw::Matrix* offsetMat, rw::Matrix* parentMat, bool forceCreation);
+    FxSystem_c* CreateFxSystem(char* bpName, rw::V3d* offsetPos, rw::Matrix* parentMat, bool forceCreation);
+    FxSystem_c* CreateFxSystem(FxSystemBP_c* fxSysBPPtr, rw::Matrix* offsetMat, rw::Matrix* parentMat, bool forceCreation);
+    FxSystem_c* CreateFxSystem(FxSystemBP_c* fxSysBPPtr, rw::V3d* offsetPos, rw::Matrix* parentMat, bool forceCreation);
     void DestroyFxSystem(FxSystem_c* fxSysPtr);
     void DestroyAllFxSystems();
     FxSystemBP_c* FindFxSystemBP(char* name);
-    void SetWindData(RwV3d* dir, float* strength);
+    void SetWindData(rw::V3d* dir, float* strength);
     FxFrustumInfo_c* GetFrustumInfo();
-    RwMatrix* FxRwMatrixCreate();
-    void FxRwMatrixDestroy(RwMatrix* pTempMatrix);
+    rw::Matrix* FxRwMatrixCreate();
+    void FxRwMatrixDestroy(rw::Matrix* pTempMatrix);
 
 private:
-    bool ShouldCreate(FxSystemBP_c* fxSysBPPtr, RwMatrix* offsetMat, RwMatrix* parentMat, bool forceCreation);
+    bool ShouldCreate(FxSystemBP_c* fxSysBPPtr, rw::Matrix* offsetMat, rw::Matrix* parentMat, bool forceCreation);
     FxSystemBP_c* LoadFxSystemBP(char* filename, s_native fileId);
     Particle_c* GetParticle(int8 primType);
     void ReturnParticle(FxEmitterPrt_c* prtPtr);
-    void CalcFrustumInfo(RwCamera* camPtr);
+    void CalcFrustumInfo(rw::Camera* camPtr);
     void FreeUpParticle();
 };
 

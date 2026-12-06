@@ -145,10 +145,10 @@ void CBulletInfo::Update()
                     if (pHitPed->GetPedState() == PED_DEAD)
                     {
                         CAnimBlendAssociation* pNewAnim;
-                        if (RpAnimBlendClumpGetFirstAssociation((RpClump*)pHitPed->m_pRwObject, ABA_FLAG_USER4))
-                            pNewAnim = CAnimManager::BlendAnimation((RpClump*)pHitPed->m_pRwObject, ANIM_STD_PED, ANIM_STD_HIT_FLOOR_FRONT, 8.0f);
+                        if (RpAnimBlendClumpGetFirstAssociation((rw::Clump*)pHitPed->m_pRwObject, ABA_FLAG_USER4))
+                            pNewAnim = CAnimManager::BlendAnimation((rw::Clump*)pHitPed->m_pRwObject, ANIM_STD_PED, ANIM_STD_HIT_FLOOR_FRONT, 8.0f);
                         else
-                            pNewAnim = CAnimManager::BlendAnimation((RpClump*)pHitPed->m_pRwObject, ANIM_STD_PED, ANIM_STD_HIT_FLOOR, 8.0f);
+                            pNewAnim = CAnimManager::BlendAnimation((rw::Clump*)pHitPed->m_pRwObject, ANIM_STD_PED, ANIM_STD_HIT_FLOOR, 8.0f);
 
                         if (pNewAnim)
                         {

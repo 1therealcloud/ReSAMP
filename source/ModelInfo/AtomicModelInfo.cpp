@@ -14,20 +14,20 @@
 
 bool CDamageAtomicModelInfo::m_bCreateDamagedVersion;
 
-void CAtomicModelInfo::SetAtomic(RpAtomic* pAtomic)
+void CAtomicModelInfo::SetAtomic(rw::Atomic* pAtomic)
 {
-    RpGeometry* pGeom;
+    rw::Geometry* pGeom;
 
     if (m_pRwObject)
     {
-        pGeom = RpAtomicGetGeometry((RpAtomic*)m_pRwObject);
+        pGeom = ((rw::Atomic*)m_pRwObject)->geometry;
 
         m_num2dEffects -= RpGeometryGetNum2dEffects(pGeom);
     }
 
-    m_pRwObject = (RwObject*)pAtomic;
+    m_pRwObject = (rw::Object*)pAtomic;
 
-    pGeom = RpAtomicGetGeometry(pAtomic);
+    pGeom = pAtomic->geometry;
 
     m_num2dEffects += RpGeometryGetNum2dEffects(pGeom);
 
@@ -56,13 +56,13 @@ void CAtomicModelInfo::DeleteRwObject()
 {
     if (m_pRwObject)
     {
-        RpGeometry* pGeom = RpAtomicGetGeometry((RpAtomic*)m_pRwObject);
+        rw::Geometry* pGeom = ((rw::Atomic*)m_pRwObject)->geometry;
 
         m_num2dEffects -= RpGeometryGetNum2dEffects(pGeom);
 
-        RwFrame* pFrame = RpAtomicGetFrame((RpAtomic*)m_pRwObject);
-        RpAtomicDestroy((RpAtomic*)m_pRwObject);
-        RwFrameDestroy(pFrame);
+        rw::Frame* pFrame = ((rw::Atomic*)m_pRwObject)->getFrame();
+        ((rw::Atomic*)m_pRwObject)->destroy();
+        pFrame->destroy();
         m_pRwObject = NULL;
 
         RemoveTexDictionaryRef();
@@ -71,37 +71,37 @@ void CAtomicModelInfo::DeleteRwObject()
     }
 }
 
-RwObject* CAtomicModelInfo::CreateInstance(RwMatrix* pMatrix)
+rw::Object* CAtomicModelInfo::CreateInstance(rw::Matrix* pMatrix)
 {
     if (m_pRwObject == NULL)
         return NULL;
 
     AddRef();
 
-    RpAtomic* pAtomic = RpAtomicClone((RpAtomic*)m_pRwObject);
-    RwFrame* pFrame = RwFrameCreate();
-    *RwFrameGetMatrix(pFrame) = *pMatrix;
-    RpAtomicSetFrame(pAtomic, pFrame);
+    rw::Atomic* pAtomic = ((rw::Atomic*)m_pRwObject)->clone();
+    rw::Frame* pFrame = rw::Frame::create();
+    *(&pFrame->matrix) = *pMatrix;
+    pAtomic->setFrame(pFrame);
 
     RemoveRef();
 
-    return (RwObject*)pAtomic;
+    return (rw::Object*)pAtomic;
 }
 
-RwObject* CAtomicModelInfo::CreateInstance()
+rw::Object* CAtomicModelInfo::CreateInstance()
 {
     if (m_pRwObject == NULL)
         return NULL;
 
     AddRef();
 
-    RpAtomic* pAtomic = RpAtomicClone((RpAtomic*)m_pRwObject);
-    RwFrame* pFrame = RwFrameCreate();
-    RpAtomicSetFrame(pAtomic, pFrame);
+    rw::Atomic* pAtomic = ((rw::Atomic*)m_pRwObject)->clone();
+    rw::Frame* pFrame = rw::Frame::create();
+    pAtomic->setFrame(pFrame);
 
     RemoveRef();
 
-    return (RwObject*)pAtomic;
+    return (rw::Object*)pAtomic;
 }
 
 // The prefix tables are locals here, built on the stack after the upgrade test, where Android's are static. Their
@@ -211,7 +211,7 @@ void CDamageAtomicModelInfo::Init()
     m_pDamageAtomic = NULL;
 }
 
-void CDamageAtomicModelInfo::SetDamagedAtomic(RpAtomic* pAtomic)
+void CDamageAtomicModelInfo::SetDamagedAtomic(rw::Atomic* pAtomic)
 {
     m_pDamageAtomic = pAtomic;
 
@@ -225,34 +225,34 @@ void CDamageAtomicModelInfo::SetDamagedAtomic(RpAtomic* pAtomic)
     }
 }
 
-RwObject* CDamageAtomicModelInfo::CreateInstance(RwMatrix* pMatrix)
+rw::Object* CDamageAtomicModelInfo::CreateInstance(rw::Matrix* pMatrix)
 {
     if (m_bCreateDamagedVersion)
     {
         if (m_pDamageAtomic == NULL)
             return NULL;
 
-        RpAtomic* pAtomic = RpAtomicClone(m_pDamageAtomic);
-        RwFrame* pFrame = RwFrameCreate();
-        *RwFrameGetMatrix(pFrame) = *pMatrix;
-        RpAtomicSetFrame(pAtomic, pFrame);
-        return (RwObject*)pAtomic;
+        rw::Atomic* pAtomic = m_pDamageAtomic->clone();
+        rw::Frame* pFrame = rw::Frame::create();
+        *(&pFrame->matrix) = *pMatrix;
+        pAtomic->setFrame(pFrame);
+        return (rw::Object*)pAtomic;
     }
 
     return CAtomicModelInfo::CreateInstance(pMatrix);
 }
 
-RwObject* CDamageAtomicModelInfo::CreateInstance()
+rw::Object* CDamageAtomicModelInfo::CreateInstance()
 {
     if (m_bCreateDamagedVersion)
     {
         if (m_pDamageAtomic == NULL)
             return NULL;
 
-        RpAtomic* pAtomic = RpAtomicClone(m_pDamageAtomic);
-        RwFrame* pFrame = RwFrameCreate();
-        RpAtomicSetFrame(pAtomic, pFrame);
-        return (RwObject*)pAtomic;
+        rw::Atomic* pAtomic = m_pDamageAtomic->clone();
+        rw::Frame* pFrame = rw::Frame::create();
+        pAtomic->setFrame(pFrame);
+        return (rw::Object*)pAtomic;
     }
 
     return CAtomicModelInfo::CreateInstance();
@@ -262,9 +262,9 @@ void CDamageAtomicModelInfo::DeleteRwObject()
 {
     if (m_pDamageAtomic)
     {
-        RwFrame* pFrame = RpAtomicGetFrame(m_pDamageAtomic);
-        RpAtomicDestroy(m_pDamageAtomic);
-        RwFrameDestroy(pFrame);
+        rw::Frame* pFrame = m_pDamageAtomic->getFrame();
+        m_pDamageAtomic->destroy();
+        pFrame->destroy();
         m_pDamageAtomic = NULL;
     }
 

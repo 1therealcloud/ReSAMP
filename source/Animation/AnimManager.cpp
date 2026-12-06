@@ -166,7 +166,7 @@ CAnimBlendStaticAssociation* CAnimManager::GetAnimAssociation(AssocGroupId group
     return ms_aAnimAssocGroups[groupId].GetAnimation(pName);
 }
 
-CAnimBlendAssociation* CAnimManager::AddAnimation(RpClump* pClump, AssocGroupId groupId, AnimationId animId)
+CAnimBlendAssociation* CAnimManager::AddAnimation(rw::Clump* pClump, AssocGroupId groupId, AnimationId animId)
 {
     NetHook_PedAnimationQueued(pClump, groupId, animId, -1.0f);
     CAnimBlendAssociation* pAssociation = CreateAnimAssociation(groupId, animId);
@@ -203,7 +203,7 @@ CAnimBlendAssociation* CAnimManager::AddAnimation(RpClump* pClump, AssocGroupId 
     return pAssociation;
 }
 
-CAnimBlendAssociation* CAnimManager::AddAnimation(RpClump* pClump, CAnimBlendHierarchy* pHier, int32 flags)
+CAnimBlendAssociation* CAnimManager::AddAnimation(rw::Clump* pClump, CAnimBlendHierarchy* pHier, int32 flags)
 {
     CAnimBlendAssociation* pAssociation = new CAnimBlendAssociation(pClump, pHier);
     CAnimBlendAssociation* pSyncAnim;
@@ -243,7 +243,7 @@ CAnimBlendAssociation* CAnimManager::AddAnimation(RpClump* pClump, CAnimBlendHie
     return pAssociation;
 }
 
-CAnimBlendAssociation* CAnimManager::AddAnimationAndSync(RpClump* pClump, CAnimBlendAssociation* pSyncAnim, AssocGroupId groupId, AnimationId animId)
+CAnimBlendAssociation* CAnimManager::AddAnimationAndSync(rw::Clump* pClump, CAnimBlendAssociation* pSyncAnim, AssocGroupId groupId, AnimationId animId)
 {
     CAnimBlendAssociation* pAssociation = CreateAnimAssociation(groupId, animId);
     CAnimBlendClumpData* pAnimBlendClump;
@@ -264,7 +264,7 @@ CAnimBlendAssociation* CAnimManager::AddAnimationAndSync(RpClump* pClump, CAnimB
     return pAssociation;
 }
 
-CAnimBlendAssociation* CAnimManager::BlendAnimation(RpClump* pClump, CAnimBlendHierarchy* pHier, int32 flags, float delta)
+CAnimBlendAssociation* CAnimManager::BlendAnimation(rw::Clump* pClump, CAnimBlendHierarchy* pHier, int32 flags, float delta)
 {
     int32 numAnims = 0;
     CAnimBlendAssociation* pAnim;
@@ -328,7 +328,7 @@ CAnimBlendAssociation* CAnimManager::BlendAnimation(RpClump* pClump, CAnimBlendH
     return pNewAnim;
 }
 
-CAnimBlendAssociation* CAnimManager::BlendAnimation(RpClump* pClump, AssocGroupId groupId, AnimationId animId, float delta)
+CAnimBlendAssociation* CAnimManager::BlendAnimation(rw::Clump* pClump, AssocGroupId groupId, AnimationId animId, float delta)
 {
     NetHook_PedAnimationQueued(pClump, groupId, animId, delta);
     int32 numAnims = 0;
@@ -464,13 +464,13 @@ void CAnimManager::CreateAnimAssocGroups()
             continue;
 
         CBaseModelInfo* pModelInfo;
-        RpClump* pClump = NULL;
+        rw::Clump* pClump = NULL;
         int32 modelId = ms_aAnimAssocDefinitions[i].associatedClumpId;
         if (modelId != -1)
         {
-            RwObject* pObj;
+            rw::Object* pObj;
             pModelInfo = CModelInfo::GetModelInfo(modelId);
-            pClump = (RpClump*)pModelInfo->CreateInstance();
+            pClump = (rw::Clump*)pModelInfo->CreateInstance();
             RpAnimBlendClumpInit(pClump);
         }
 
@@ -488,8 +488,8 @@ void CAnimManager::CreateAnimAssocGroups()
         if (pClump)
         {
             if (IsClumpSkinned(pClump))
-                RpClumpForAllAtomics(pClump, AtomicRemoveAnimFromSkinCB, NULL);
-            RpClumpDestroy(pClump);
+                FORLIST(lnk, pClump->atomics) if (!AtomicRemoveAnimFromSkinCB(rw::Atomic::fromClump(lnk), NULL)) break;
+            pClump->destroy();
         }
     }
 }
@@ -523,7 +523,7 @@ int32 CAnimManager::RegisterAnimBlock(const char* pName)
 // The ANP2/ANP3 path comes first in the source (the two `new`s' EH states) and ends in its own copy of the tail and a
 // `return`; libGTASA's DWARF has its own pAnimBlock (line 1040) apart from the function-scope one (line 1263). The old
 // format's KRT0 keys have no clamps here, and the ANP3 flag is an if/else (below).
-void CAnimManager::LoadAnimFile(RwStream* pStream, bool bLoadCompressed, const char (*pLoadUncompressed)[ANIM_UNCOMPRESSED_NAME_LENGTH])
+void CAnimManager::LoadAnimFile(rw::Stream* pStream, bool bLoadCompressed, const char (*pLoadUncompressed)[ANIM_UNCOMPRESSED_NAME_LENGTH])
 {
     IFFBlockHeader anpkblock;
     IFFBlockHeader dganblock;
@@ -535,7 +535,7 @@ void CAnimManager::LoadAnimFile(RwStream* pStream, bool bLoadCompressed, const c
     int32 animIndex;
     bool bLoadThisAnimCompressed;
 
-    RwStreamRead(pStream, &anpkblock, sizeof(IFFBlockHeader));
+    pStream->read8(&anpkblock, sizeof(IFFBlockHeader));
 
     if (!strncmp(anpkblock.tag, "ANP2", 4) || !strncmp(anpkblock.tag, "ANP3", 4))
     {
@@ -559,8 +559,8 @@ void CAnimManager::LoadAnimFile(RwStream* pStream, bool bLoadCompressed, const c
         int32 i, j;
         CAnimBlock* pAnimBlock;
 
-        RwStreamRead(pStream, cNameBuffer, ANIM_NAME_LENGTH);
-        RwStreamRead(pStream, &iNumAnims, sizeof(int32));
+        pStream->read8(cNameBuffer, ANIM_NAME_LENGTH);
+        pStream->read8(&iNumAnims, sizeof(int32));
 
         pAnimBlock = GetAnimationBlock(cNameBuffer);
         if (!pAnimBlock)
@@ -596,13 +596,13 @@ void CAnimManager::LoadAnimFile(RwStream* pStream, bool bLoadCompressed, const c
 
             CAnimBlendHierarchy* pAnim = &ms_aAnimations[animIndex++];
 
-            RwStreamRead(pStream, cNameBuffer, ANIM_NAME_LENGTH);
-            RwStreamRead(pStream, &iNumNodes, sizeof(int32));
+            pStream->read8(cNameBuffer, ANIM_NAME_LENGTH);
+            pStream->read8(&iNumNodes, sizeof(int32));
 
             if (bBlockAllocInfo)
             {
-                RwStreamRead(pStream, &iAllocSize, sizeof(int32));
-                RwStreamRead(pStream, &iFlags, sizeof(int32));
+                pStream->read8(&iAllocSize, sizeof(int32));
+                pStream->read8(&iFlags, sizeof(int32));
 
                 // an if/else, not SetCompressed(iFlags & ...): libGTASA tests iFlags at 1112 (`if(` columns) and its one
                 // merged inlined SetCompressed has call line 1118, the else arm's. In a function with EH, cl 13 keeps the
@@ -628,10 +628,10 @@ void CAnimManager::LoadAnimFile(RwStream* pStream, bool bLoadCompressed, const c
             {
                 int32 iNumKeys, iType, iBoneTag;
 
-                RwStreamRead(pStream, cNameBuffer, ANIM_NAME_LENGTH);
-                RwStreamRead(pStream, &iType, sizeof(int32));
-                RwStreamRead(pStream, &iNumKeys, sizeof(int32));
-                RwStreamRead(pStream, &iBoneTag, sizeof(int32));
+                pStream->read8(cNameBuffer, ANIM_NAME_LENGTH);
+                pStream->read8(&iType, sizeof(int32));
+                pStream->read8(&iNumKeys, sizeof(int32));
+                pStream->read8(&iBoneTag, sizeof(int32));
 
                 CAnimBlendSequence* pAnimSeq = pAnim->GetAnimSequence(j);
 
@@ -654,25 +654,25 @@ void CAnimManager::LoadAnimFile(RwStream* pStream, bool bLoadCompressed, const c
                 {
                     case TYPE_ROT:
                         pAnimSeq->SetNumFrames(iNumKeys, false, false, pPreAlloc);
-                        RwStreamRead(pStream, &pAnimSeq->GetKeyFrame(0), iNumKeys * sizeof(CAnimBlendKeyFrameNoTrans));
+                        pStream->read8(&pAnimSeq->GetKeyFrame(0), iNumKeys * sizeof(CAnimBlendKeyFrameNoTrans));
                         if (bBlockAllocInfo)
                             pPreAlloc += iNumKeys * sizeof(CAnimBlendKeyFrameNoTrans);
                         break;
                     case TYPE_ROT_TRANS:
                         pAnimSeq->SetNumFrames(iNumKeys, true, false, pPreAlloc);
-                        RwStreamRead(pStream, &pAnimSeq->GetKeyFrame(0), iNumKeys * sizeof(CAnimBlendKeyFrame));
+                        pStream->read8(&pAnimSeq->GetKeyFrame(0), iNumKeys * sizeof(CAnimBlendKeyFrame));
                         if (bBlockAllocInfo)
                             pPreAlloc += iNumKeys * sizeof(CAnimBlendKeyFrame);
                         break;
                     case TYPE_ROT_COMPRESSED:
                         pAnimSeq->SetNumFrames(iNumKeys, false, true, pPreAlloc);
-                        RwStreamRead(pStream, &pAnimSeq->GetCompressedKeyFrame(0), iNumKeys * sizeof(CCompressedAnimBlendKeyFrameNoTrans));
+                        pStream->read8(&pAnimSeq->GetCompressedKeyFrame(0), iNumKeys * sizeof(CCompressedAnimBlendKeyFrameNoTrans));
                         if (bBlockAllocInfo)
                             pPreAlloc += iNumKeys * sizeof(CCompressedAnimBlendKeyFrameNoTrans);
                         break;
                     case TYPE_ROT_TRANS_COMPRESSED:
                         pAnimSeq->SetNumFrames(iNumKeys, true, true, pPreAlloc);
-                        RwStreamRead(pStream, &pAnimSeq->GetCompressedKeyFrame(0), iNumKeys * sizeof(CCompressedAnimBlendKeyFrame));
+                        pStream->read8(&pAnimSeq->GetCompressedKeyFrame(0), iNumKeys * sizeof(CCompressedAnimBlendKeyFrame));
                         if (bBlockAllocInfo)
                             pPreAlloc += iNumKeys * sizeof(CCompressedAnimBlendKeyFrame);
                         break;
@@ -697,11 +697,11 @@ void CAnimManager::LoadAnimFile(RwStream* pStream, bool bLoadCompressed, const c
     ROUNDSIZE(anpkblock.size);
 
     size = 0;
-    size += RwStreamRead(pStream, &block, sizeof(IFFBlockHeader));
+    size += pStream->read8(&block, sizeof(IFFBlockHeader));
 
     ROUNDSIZE(block.size);
 
-    size += RwStreamRead(pStream, blockData, block.size);
+    size += pStream->read8(blockData, block.size);
 
     CAnimBlock* pAnimBlock = GetAnimationBlock(blockData + sizeof(int32));
     if (!pAnimBlock)
@@ -724,11 +724,11 @@ void CAnimManager::LoadAnimFile(RwStream* pStream, bool bLoadCompressed, const c
 
     for (int32 anim = 0; anim < pAnimBlock->m_numAnims; anim++)
     {
-        size += RwStreamRead(pStream, &block, sizeof(IFFBlockHeader));
+        size += pStream->read8(&block, sizeof(IFFBlockHeader));
 
         ROUNDSIZE(block.size);
 
-        size += RwStreamRead(pStream, blockData, block.size);
+        size += pStream->read8(blockData, block.size);
 
         CAnimBlendHierarchy* pAnim = &ms_aAnimations[animIndex++];
 
@@ -754,15 +754,15 @@ void CAnimManager::LoadAnimFile(RwStream* pStream, bool bLoadCompressed, const c
         pAnim->SetRunCompressed(false);
 
         animSize = 0;
-        size += RwStreamRead(pStream, &dganblock, sizeof(IFFBlockHeader));
+        size += pStream->read8(&dganblock, sizeof(IFFBlockHeader));
 
         ROUNDSIZE(dganblock.size);
 
-        animSize += RwStreamRead(pStream, &block, sizeof(IFFBlockHeader));
+        animSize += pStream->read8(&block, sizeof(IFFBlockHeader));
 
         ROUNDSIZE(block.size);
 
-        animSize += RwStreamRead(pStream, blockData, block.size);
+        animSize += pStream->read8(blockData, block.size);
 
         int32 iNumNodes = *(int32*)blockData;
 
@@ -771,15 +771,15 @@ void CAnimManager::LoadAnimFile(RwStream* pStream, bool bLoadCompressed, const c
 
         for (int32 node = 0; node < iNumNodes; node++)
         {
-            animSize += RwStreamRead(pStream, &block, sizeof(IFFBlockHeader));
+            animSize += pStream->read8(&block, sizeof(IFFBlockHeader));
 
             ROUNDSIZE(block.size);
 
-            animSize += RwStreamRead(pStream, &block, sizeof(IFFBlockHeader));
+            animSize += pStream->read8(&block, sizeof(IFFBlockHeader));
 
             ROUNDSIZE(block.size);
 
-            animSize += RwStreamRead(pStream, blockData, block.size);
+            animSize += pStream->read8(blockData, block.size);
 
             CIFFAnimData* pIFFAnimData = (CIFFAnimData*)blockData;
             CAnimBlendSequence* pAnimSeq = pAnim->GetAnimSequence(node);
@@ -793,7 +793,7 @@ void CAnimManager::LoadAnimFile(RwStream* pStream, bool bLoadCompressed, const c
             {
                 bool hasScaleAndTranslation = false, hasTranslation = false;
 
-                animSize += RwStreamRead(pStream, &block, sizeof(IFFBlockHeader));
+                animSize += pStream->read8(&block, sizeof(IFFBlockHeader));
 
                 if (!strncmp(block.tag, "KRTS", 4))
                 {
@@ -817,7 +817,7 @@ void CAnimManager::LoadAnimFile(RwStream* pStream, bool bLoadCompressed, const c
                         CIFFRTSKey key;
                         CQuaternion q;
 
-                        animSize += RwStreamRead(pStream, &key, sizeof(CIFFRTSKey));
+                        animSize += pStream->read8(&key, sizeof(CIFFRTSKey));
 
                         q = CQuaternion(key.quatRotation);
                         q.Invert();
@@ -844,7 +844,7 @@ void CAnimManager::LoadAnimFile(RwStream* pStream, bool bLoadCompressed, const c
                         CIFFRTKey key;
                         CQuaternion q;
 
-                        animSize += RwStreamRead(pStream, &key, sizeof(CIFFRTKey));
+                        animSize += pStream->read8(&key, sizeof(CIFFRTKey));
 
                         q = CQuaternion(key.quatRotation);
                         q.Invert();
@@ -872,7 +872,7 @@ void CAnimManager::LoadAnimFile(RwStream* pStream, bool bLoadCompressed, const c
                         CIFFRKey key;
                         CQuaternion q;
 
-                        animSize += RwStreamRead(pStream, &key, sizeof(CIFFRKey));
+                        animSize += pStream->read8(&key, sizeof(CIFFRKey));
 
                         q = CQuaternion(key.quatRotation);
                         q.Invert();
@@ -910,15 +910,15 @@ void CAnimManager::LoadAnimFile(RwStream* pStream, bool bLoadCompressed, const c
 void CAnimManager::LoadAnimFile(const char* pShortName)
 {
     char pFilename[260];
-    RwStream* pStream;
+    rw::Stream* pStream;
 
     sprintf(pFilename, "%s", pShortName);
 
-    pStream = RwStreamOpen(rwSTREAMFILENAME, rwSTREAMREAD, pFilename);
+    pStream = StreamOpenFileRead(pFilename);
 
     LoadAnimFile(pStream, true, NULL);
 
-    RwStreamClose(pStream, NULL);
+    StreamClose(pStream);
 }
 
 void CAnimManager::RemoveAnimBlock(int32 index)

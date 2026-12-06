@@ -27,7 +27,7 @@ class CEvent;
 class CPlayerPed;
 class CTask;
 class FxSystem_c;
-struct RpClump;
+struct rw::Clump;
 
 // CTaskSimpleGetUp's tuning: damage more than three frames old doesn't stop the get-up, the ped counts as fallen down
 // until three quarters of the anim, the stuck-under-car test runs every 8th frame (offset by the ped's seed), and a
@@ -696,7 +696,7 @@ class CTaskSimpleJetPack : public CTaskSimple
     float m_fLegTwistSpeed;
     CVector m_vecOldSpeed;
     float m_fOldHeading;
-    RpClump* m_pJetPackClump;
+    rw::Clump* m_pJetPackClump;
     CAnimBlendAssociation* m_pAnim;
     CVector m_vecTargetPos;
     float m_fCruiseHeight;

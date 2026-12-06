@@ -6,7 +6,6 @@
 #include <windows.h>
 
 #include <imm.h>
-#include <rwcore.h>
 #include <usp10.h>
 
 #include <string.h>
@@ -169,7 +168,7 @@ public:
 struct DXUTTextureNode
 {
     char strFilename[MAX_PATH];
-    RwRaster* pTexture;
+    rw::Raster* pTexture;
     uint32 dwWidth;
     uint32 dwHeight;
     // the raster's real size, d3dx rounds the file up to a power of two

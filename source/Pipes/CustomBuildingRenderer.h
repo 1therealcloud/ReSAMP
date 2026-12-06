@@ -3,18 +3,16 @@
 
 #include "MBR/CustomBuildingDNPipeline.h"
 
-#include <rpworld.h>
-#include <rwcore.h>
 
 class CCustomBuildingRenderer
 {
 public:
     CCustomBuildingRenderer();
     ~CCustomBuildingRenderer();
-    static RwBool IsCBPCPipelineAttached(RpAtomic* pAtomic);
-    static RpAtomic* AtomicSetup(RpAtomic* pAtomic);
-    static RwBool Initialise();
-    static RwBool PluginAttach();
+    static rw::bool32 IsCBPCPipelineAttached(rw::Atomic* pAtomic);
+    static rw::Atomic* AtomicSetup(rw::Atomic* pAtomic);
+    static rw::bool32 Initialise();
+    static rw::bool32 PluginAttach();
     static void Shutdown();
     static void Update();
     static void SetDayNightBalanceParam(float b)

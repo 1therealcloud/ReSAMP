@@ -12,7 +12,6 @@
 #include "fontrender.h"
 
 #include <SDL3/SDL.h>
-#include <rtpng.h>
 #include <wincodec.h>
 
 #include <string.h>
@@ -39,7 +38,7 @@ void GuiDrawRect(float x, float y, float w, float h, uint32 argb)
     CRGBA color((argb >> 16) & 0xff, (argb >> 8) & 0xff, argb & 0xff, argb >> 24);
     CSprite2d::DrawRect(CRect(x, y, x + w, y + h), color);
     // DrawRect leaves vertex alpha off, the rest of the gui relies on it
-    RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void*)TRUE);
+    rw::SetRenderState(rw::VERTEXALPHA, TRUE);
 }
 
 void GuiDrawFrame(float x, float y, float w, float h, uint32 argb)
@@ -50,11 +49,11 @@ void GuiDrawFrame(float x, float y, float w, float h, uint32 argb)
     GuiDrawRect(x + w - 1, y, 1, h, argb);
 }
 
-void GuiDrawTexture(RwTexture* texture, float x, float y, float w, float h, uint32 argb, float u0, float v0, float u1, float v1)
+void GuiDrawTexture(rw::Texture* texture, float x, float y, float w, float h, uint32 argb, float u0, float v0, float u1, float v1)
 {
     if (!texture)
         return;
-    RwIm2DVertex verts[4];
+    rw::RWDEVICE::Im2DVertex verts[4];
     float z = CSprite2d::NearScreenZ, rz = CSprite2d::RecipNearClip;
     float px[4] = {x, x + w, x + w, x};
     float py[4] = {y, y, y + h, y + h};
@@ -62,23 +61,23 @@ void GuiDrawTexture(RwTexture* texture, float x, float y, float w, float h, uint
     float pv[4] = {v0, v0, v1, v1};
     for (int i = 0; i < 4; i++)
     {
-        RwIm2DVertexSetScreenX(&verts[i], px[i]);
-        RwIm2DVertexSetScreenY(&verts[i], py[i]);
-        RwIm2DVertexSetScreenZ(&verts[i], z);
-        RwIm2DVertexSetRecipCameraZ(&verts[i], rz);
-        RwIm2DVertexSetU(&verts[i], pu[i], rz);
-        RwIm2DVertexSetV(&verts[i], pv[i], rz);
-        RwIm2DVertexSetIntRGBA(&verts[i], (argb >> 16) & 0xff, (argb >> 8) & 0xff, argb & 0xff, argb >> 24);
+        verts[i].setScreenX(px[i]);
+        verts[i].setScreenY(py[i]);
+        verts[i].setScreenZ(z);
+        verts[i].setRecipCameraZ(rz);
+        verts[i].setU(pu[i], rz);
+        verts[i].setV(pv[i], rz);
+        verts[i].setColor((argb >> 16) & 0xff, (argb >> 8) & 0xff, argb & 0xff, argb >> 24);
     }
-    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, (void*)RwTextureGetRaster(texture));
-    RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, (void*)rwFILTERLINEAR);
-    RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void*)TRUE);
-    RwIm2DRenderPrimitive(rwPRIMTYPETRIFAN, verts, 4);
+    rw::SetRenderStatePtr(rw::TEXTURERASTER, texture->raster);
+    rw::SetRenderState(rw::TEXTUREFILTER, rw::Texture::LINEAR);
+    rw::SetRenderState(rw::VERTEXALPHA, TRUE);
+    rw::im2d::RenderPrimitive(rw::PRIMTYPETRIFAN, verts, 4);
 }
 
-bool GuiWorldToScreen(const RwV3d& world, float* sx, float* sy, float* depth)
+bool GuiWorldToScreen(const rw::V3d& world, float* sx, float* sy, float* depth)
 {
-    RwV3d out;
+    rw::V3d out;
     float w, h;
     if (!CSprite::CalcScreenCoors(world, &out, &w, &h, true, true))
         return false;
@@ -287,31 +286,31 @@ void GuiUpdateMouse()
     s_mouseWheel = 0;
 }
 
-void GuiSetVertex(RwIm2DVertex& vertex, float x, float y, float u, float v, uint32 argb)
+void GuiSetVertex(rw::RWDEVICE::Im2DVertex& vertex, float x, float y, float u, float v, uint32 argb)
 {
     float rz = CSprite2d::RecipNearClip;
-    RwIm2DVertexSetScreenX(&vertex, x);
-    RwIm2DVertexSetScreenY(&vertex, y);
-    RwIm2DVertexSetScreenZ(&vertex, CSprite2d::NearScreenZ);
-    RwIm2DVertexSetRecipCameraZ(&vertex, rz);
-    RwIm2DVertexSetU(&vertex, u, rz);
-    RwIm2DVertexSetV(&vertex, v, rz);
-    RwIm2DVertexSetIntRGBA(&vertex, (argb >> 16) & 0xff, (argb >> 8) & 0xff, argb & 0xff, argb >> 24);
+    vertex.setScreenX(x);
+    vertex.setScreenY(y);
+    vertex.setScreenZ(CSprite2d::NearScreenZ);
+    vertex.setRecipCameraZ(rz);
+    vertex.setU(u, rz);
+    vertex.setV(v, rz);
+    vertex.setColor((argb >> 16) & 0xff, (argb >> 8) & 0xff, argb & 0xff, argb >> 24);
 }
 
 static bool LoadImageRw(const char* file, GuiImage& image)
 {
     if (!PlatPathExists(file))
         return false;
-    RwImage* rw = RtPNGImageRead(file);
+    rw::Image* rw = rw::readPNG(file);
     if (!rw)
         return false;
-    int w = RwImageGetWidth(rw), h = RwImageGetHeight(rw), depth = RwImageGetDepth(rw), stride = RwImageGetStride(rw);
-    RwUInt8* pixels = RwImageGetPixels(rw);
-    RwRGBA* palette = RwImageGetPalette(rw);
+    int w = rw->width, h = rw->height, depth = rw->depth, stride = rw->stride;
+    uint8* pixels = rw->pixels;
+    rw::RGBA* palette = (rw::RGBA*)rw->palette;
     if (!pixels || w <= 0 || h <= 0 || !(depth == 32 || (depth == 8 && palette)))
     {
-        RwImageDestroy(rw);
+        rw->destroy();
         return false;
     }
     image.width = w;
@@ -319,14 +318,14 @@ static bool LoadImageRw(const char* file, GuiImage& image)
     image.pixels.resize(w * h);
     for (int y = 0; y < h; y++)
     {
-        const RwUInt8* row = pixels + y * stride;
+        const uint8* row = pixels + y * stride;
         for (int x = 0; x < w; x++)
         {
-            RwRGBA c = depth == 32 ? ((const RwRGBA*)row)[x] : palette[row[x]];
+            rw::RGBA c = depth == 32 ? ((const rw::RGBA*)row)[x] : palette[row[x]];
             image.pixels[y * w + x] = ((uint32)c.alpha << 24) | ((uint32)c.red << 16) | ((uint32)c.green << 8) | c.blue;
         }
     }
-    RwImageDestroy(rw);
+    rw->destroy();
     return true;
 }
 
@@ -409,7 +408,7 @@ static void GuiResample(const GuiImage& image, int w, int h, std::vector<uint32>
     }
 }
 
-RwRaster* GuiCreateRaster(const GuiImage& image, bool mipmaps)
+rw::Raster* GuiCreateRaster(const GuiImage& image, bool mipmaps)
 {
     if (image.width <= 0 || image.height <= 0)
         return nullptr;
@@ -419,19 +418,19 @@ RwRaster* GuiCreateRaster(const GuiImage& image, bool mipmaps)
         level = image.pixels;
     else
         GuiResample(image, w, h, level);
-    RwRaster* raster = RwRasterCreate(w, h, 32, rwRASTERTYPETEXTURE | rwRASTERFORMAT8888 | (mipmaps ? rwRASTERFORMATMIPMAP : 0));
+    rw::Raster* raster = rw::Raster::create(w, h, 32, rw::Raster::TEXTURE | rw::Raster::C8888 | (mipmaps ? rw::Raster::MIPMAP : 0));
     if (!raster)
         return nullptr;
-    int levels = RwRasterGetNumLevels(raster);
+    int levels = raster->getNumLevels();
     for (int i = 0; i < levels; i++)
     {
-        RwUInt8* pixels = RwRasterLock(raster, (RwUInt8)i, rwRASTERLOCKWRITE);
+        uint8* pixels = raster->lock((uint8)i, rw::Raster::LOCKWRITE);
         if (pixels)
         {
-            int stride = RwRasterGetStride(raster);
+            int stride = raster->stride;
             for (int y = 0; y < h; y++)
                 memcpy(pixels + y * stride, &level[y * w], w * 4);
-            RwRasterUnlock(raster);
+            raster->unlock(0);
         }
         if (i + 1 == levels)
             break;
@@ -461,13 +460,13 @@ RwRaster* GuiCreateRaster(const GuiImage& image, bool mipmaps)
     return raster;
 }
 
-static RwRaster* s_cursorRaster;
+static rw::Raster* s_cursorRaster;
 static bool s_cursorLoaded;
 
 void GuiReleaseCursor()
 {
     if (s_cursorRaster)
-        RwRasterDestroy(s_cursorRaster);
+        s_cursorRaster->destroy();
     s_cursorRaster = nullptr;
     s_cursorLoaded = false;
 }
@@ -496,18 +495,18 @@ void GuiDrawCursor()
         return;
     // hardware cursor, hotspot 0,0, drawn 1:1
     float x = (float)(int)g_guiMouse.x - 0.5f, y = (float)(int)g_guiMouse.y - 0.5f;
-    RwIm2DVertex verts[4];
+    rw::RWDEVICE::Im2DVertex verts[4];
     GuiSetVertex(verts[0], x, y, 0.0f, 0.0f, 0xffffffff);
     GuiSetVertex(verts[1], x + 32, y, 1.0f, 0.0f, 0xffffffff);
     GuiSetVertex(verts[2], x + 32, y + 32, 1.0f, 1.0f, 0xffffffff);
     GuiSetVertex(verts[3], x, y + 32, 0.0f, 1.0f, 0xffffffff);
-    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, (void*)s_cursorRaster);
-    RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, (void*)rwFILTERNEAREST);
-    RwRenderStateSet(rwRENDERSTATETEXTUREADDRESS, (void*)rwTEXTUREADDRESSCLAMP);
-    RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void*)TRUE);
-    RwRenderStateSet(rwRENDERSTATESRCBLEND, (void*)rwBLENDSRCALPHA);
-    RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void*)rwBLENDINVSRCALPHA);
-    RwIm2DRenderPrimitive(rwPRIMTYPETRIFAN, verts, 4);
+    rw::SetRenderStatePtr(rw::TEXTURERASTER, s_cursorRaster);
+    rw::SetRenderState(rw::TEXTUREFILTER, rw::Texture::NEAREST);
+    rw::SetRenderState(rw::TEXTUREADDRESS, rw::Texture::CLAMP);
+    rw::SetRenderState(rw::VERTEXALPHA, TRUE);
+    rw::SetRenderState(rw::SRCBLEND, rw::BLENDSRCALPHA);
+    rw::SetRenderState(rw::DESTBLEND, rw::BLENDINVSRCALPHA);
+    rw::im2d::RenderPrimitive(rw::PRIMTYPETRIFAN, verts, 4);
 }
 
 bool GuiMouseIn(float x, float y, float w, float h)
@@ -519,5 +518,5 @@ void GuiDrawTriangle(float x0, float y0, float x1, float y1, float x2, float y2,
 {
     CRGBA color((argb >> 16) & 0xff, (argb >> 8) & 0xff, argb & 0xff, argb >> 24);
     CSprite2d::Draw2DPolygon(x0, y0, x0, y0, x1, y1, x2, y2, color);
-    RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void*)TRUE);
+    rw::SetRenderState(rw::VERTEXALPHA, TRUE);
 }

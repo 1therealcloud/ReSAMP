@@ -9,7 +9,7 @@
 #include "../Core/Camera.h"
 #include "../Vehicles/handlingMgr.h"
 
-RwInt32 g2dEffectPluginOffset;
+int32 g2dEffectPluginOffset;
 
 // the plugin's RenderWare ID: Rockstar's vendor ID (0x253F2) and plugin 0xF8; name ours, not the original's
 // (unconfirmed)
@@ -26,7 +26,7 @@ float CScripted2dEffects::ms_radii[MAX_NUM_SCRIPTED_EFFECTS];
 
 typedef struct
 {
-    RwRGBA m_colour;
+    rw::RGBA m_colour;
     float m_lodDistance;
     float m_size;
     float m_coronaSize;
@@ -44,7 +44,7 @@ typedef struct
 
 typedef struct
 {
-    RwRGBA m_colour;
+    rw::RGBA m_colour;
     float m_lodDistance;
     float m_size;
     float m_coronaSize;
@@ -177,30 +177,30 @@ int CScripted2dEffects::GetIndex(const C2dEffect* pEffect)
     return index;
 }
 
-static void* RpGeometry2dEffectConstructor(void* pGeometry, RwInt32 offset, RwInt32 size)
+static void* RpGeometry2dEffectConstructor(void* pGeometry, int32 offset, int32 size)
 {
-    *RWPLUGINOFFSET(void*, pGeometry, g2dEffectPluginOffset) = NULL;
+    *PLUGINOFFSET(void*, pGeometry, g2dEffectPluginOffset) = NULL;
     return pGeometry;
 }
 
-static void* RpGeometry2dEffectDestructor(void* pGeometry, RwInt32 offset, RwInt32 size)
+static void* RpGeometry2dEffectDestructor(void* pGeometry, int32 offset, int32 size)
 {
-    for (int32 i = 0; i < RpGeometryGetNum2dEffects((RpGeometry*)pGeometry); i++)
-        RpGeometryGet2dEffect((RpGeometry*)pGeometry, i)->Shutdown();
+    for (int32 i = 0; i < RpGeometryGetNum2dEffects((rw::Geometry*)pGeometry); i++)
+        RpGeometryGet2dEffect((rw::Geometry*)pGeometry, i)->Shutdown();
 
-    if (*RWPLUGINOFFSET(void*, pGeometry, g2dEffectPluginOffset))
-        CMemoryMgr::Free(*RWPLUGINOFFSET(void*, pGeometry, g2dEffectPluginOffset));
+    if (*PLUGINOFFSET(void*, pGeometry, g2dEffectPluginOffset))
+        CMemoryMgr::Free(*PLUGINOFFSET(void*, pGeometry, g2dEffectPluginOffset));
 
     return pGeometry;
 }
 
-static void* RpGeometry2dEffectCopy(void* pGeometry, const void* pOtherGeometry, RwInt32 offset, RwInt32 size)
+static void* RpGeometry2dEffectCopy(void* pGeometry, void* pOtherGeometry, int32 offset, int32 size)
 {
-    *RWPLUGINOFFSET(void*, pGeometry, g2dEffectPluginOffset) = NULL;
+    *PLUGINOFFSET(void*, pGeometry, g2dEffectPluginOffset) = NULL;
     return pGeometry;
 }
 
-static RwStream* RpGeometry2dEffectStreamRead(RwStream* pStream, RwInt32 len, void* pData, RwInt32 offset, RwInt32 size)
+static rw::Stream* RpGeometry2dEffectStreamRead(rw::Stream* pStream, int32 len, void* pData, int32 offset, int32 size)
 {
     uint32 num;
     uint32 effectFileSize;
@@ -210,7 +210,7 @@ static RwStream* RpGeometry2dEffectStreamRead(RwStream* pStream, RwInt32 len, vo
     if (particleTxdSlot == -1)
         particleTxdSlot = CTxdStore::FindTxdSlot("particle");
 
-    RwStreamRead(pStream, &num, sizeof(num));
+    pStream->read8(&num, sizeof(num));
 
     if (num > 0)
     {
@@ -222,10 +222,10 @@ static RwStream* RpGeometry2dEffectStreamRead(RwStream* pStream, RwInt32 len, vo
         {
             bool bFail = false;
 
-            RwStreamRead(pStream, &pEffects[i].m_posn, sizeof(CVector));
-            RwStreamRead(pStream, &type, sizeof(type));
+            pStream->read8(&pEffects[i].m_posn, sizeof(CVector));
+            pStream->read8(&type, sizeof(type));
             pEffects[i].m_type = type;
-            RwStreamRead(pStream, &effectFileSize, sizeof(effectFileSize));
+            pStream->read8(&effectFileSize, sizeof(effectFileSize));
 
             if (pEffects[i].m_type == ET_LIGHT)
             {
@@ -233,7 +233,7 @@ static RwStream* RpGeometry2dEffectStreamRead(RwStream* pStream, RwInt32 len, vo
 
                 if (effectFileSize == sizeof(LightAttrFileStructure))
                 {
-                    RwStreamRead(pStream, &light, sizeof(LightAttrFileStructure));
+                    pStream->read8(&light, sizeof(LightAttrFileStructure));
                     // PC adds the two flag bytes (add), where Android ors them
                     pEffects[i].attr.l.m_colour = light.m_colour;
                     pEffects[i].attr.l.m_lodDistance = light.m_lodDistance;
@@ -252,14 +252,14 @@ static RwStream* RpGeometry2dEffectStreamRead(RwStream* pStream, RwInt32 len, vo
 
                     CTxdStore::PushCurrentTxd();
                     CTxdStore::SetCurrentTxd(particleTxdSlot);
-                    pEffects[i].attr.l.m_pCoronaTex = RwTextureRead(light.m_coronaTex, NULL);
-                    pEffects[i].attr.l.m_pShadowTex = RwTextureRead(light.m_shadowTex, NULL);
+                    pEffects[i].attr.l.m_pCoronaTex = rw::Texture::read(light.m_coronaTex, NULL);
+                    pEffects[i].attr.l.m_pShadowTex = rw::Texture::read(light.m_shadowTex, NULL);
                     CTxdStore::PopCurrentTxd();
                 }
                 else if (effectFileSize == sizeof(OldLightAttrFileStructure))
                 {
                     // the old format has no light direction: it defaults to (0, 0, 100)
-                    RwStreamRead(pStream, &light, sizeof(OldLightAttrFileStructure));
+                    pStream->read8(&light, sizeof(OldLightAttrFileStructure));
                     pEffects[i].attr.l.m_colour = light.m_colour;
                     pEffects[i].attr.l.m_lodDistance = light.m_lodDistance;
                     pEffects[i].attr.l.m_size = light.m_size;
@@ -277,8 +277,8 @@ static RwStream* RpGeometry2dEffectStreamRead(RwStream* pStream, RwInt32 len, vo
 
                     CTxdStore::PushCurrentTxd();
                     CTxdStore::SetCurrentTxd(particleTxdSlot);
-                    pEffects[i].attr.l.m_pCoronaTex = RwTextureRead(light.m_coronaTex, NULL);
-                    pEffects[i].attr.l.m_pShadowTex = RwTextureRead(light.m_shadowTex, NULL);
+                    pEffects[i].attr.l.m_pCoronaTex = rw::Texture::read(light.m_coronaTex, NULL);
+                    pEffects[i].attr.l.m_pShadowTex = rw::Texture::read(light.m_shadowTex, NULL);
                     CTxdStore::PopCurrentTxd();
                 }
                 else
@@ -292,7 +292,7 @@ static RwStream* RpGeometry2dEffectStreamRead(RwStream* pStream, RwInt32 len, vo
 
                 if (effectFileSize == sizeof(ParticleAttrFileStructure))
                 {
-                    RwStreamRead(pStream, &particle, sizeof(ParticleAttrFileStructure));
+                    pStream->read8(&particle, sizeof(ParticleAttrFileStructure));
                     strcpy(pEffects[i].attr.p.m_name, particle.m_name);
                 }
                 else
@@ -306,7 +306,7 @@ static RwStream* RpGeometry2dEffectStreamRead(RwStream* pStream, RwInt32 len, vo
 
                 if (effectFileSize == sizeof(RoadsignAttrFileStructure))
                 {
-                    RwStreamRead(pStream, &fsRoadsign, sizeof(RoadsignAttrFileStructure));
+                    pStream->read8(&fsRoadsign, sizeof(RoadsignAttrFileStructure));
 
                     CRoadsignAttr* attrRoadsign = &pEffects[i].attr.rs;
                     attrRoadsign->width = fsRoadsign.width;
@@ -338,7 +338,7 @@ static RwStream* RpGeometry2dEffectStreamRead(RwStream* pStream, RwInt32 len, vo
 
                 if (effectFileSize == sizeof(CEntryExitAttr) || effectFileSize == sizeof(CEntryExitAttr) - 4)
                 {
-                    RwStreamRead(pStream, &entryexit, effectFileSize);
+                    pStream->read8(&entryexit, effectFileSize);
 
                     CEntryExitAttr* attrEntryExit = &pEffects[i].attr.e;
                     attrEntryExit->prot = entryexit.prot;
@@ -367,7 +367,7 @@ static RwStream* RpGeometry2dEffectStreamRead(RwStream* pStream, RwInt32 len, vo
 
                 if (effectFileSize == sizeof(CCoverPointAttr))
                 {
-                    RwStreamRead(pStream, &coverpoint, sizeof(CCoverPointAttr));
+                    pStream->read8(&coverpoint, sizeof(CCoverPointAttr));
 
                     CCoverPointAttr* attrCoverPoint = &pEffects[i].attr.c;
                     attrCoverPoint->DirOfCoverX = coverpoint.DirOfCoverX;
@@ -388,7 +388,7 @@ static RwStream* RpGeometry2dEffectStreamRead(RwStream* pStream, RwInt32 len, vo
 
                 if (effectFileSize == sizeof(CTriggerPointAttr))
                 {
-                    RwStreamRead(pStream, &trigger, sizeof(CTriggerPointAttr));
+                    pStream->read8(&trigger, sizeof(CTriggerPointAttr));
 
                     CTriggerPointAttr* attrTriggerPoint = &pEffects[i].attr.t;
                     attrTriggerPoint->Index = trigger.Index;
@@ -404,7 +404,7 @@ static RwStream* RpGeometry2dEffectStreamRead(RwStream* pStream, RwInt32 len, vo
 
                 if (effectFileSize == sizeof(CEscalatorAttr))
                 {
-                    RwStreamRead(pStream, &escalator, sizeof(CEscalatorAttr));
+                    pStream->read8(&escalator, sizeof(CEscalatorAttr));
 
                     CEscalatorAttr* attrEscalator = &pEffects[i].attr.es;
                     attrEscalator->bGoingUp = escalator.bGoingUp;
@@ -429,7 +429,7 @@ static RwStream* RpGeometry2dEffectStreamRead(RwStream* pStream, RwInt32 len, vo
 
                 if (effectFileSize == sizeof(PedQueueAttrFileStructure))
                 {
-                    RwStreamRead(pStream, &pedqueue, sizeof(PedQueueAttrFileStructure));
+                    pStream->read8(&pedqueue, sizeof(PedQueueAttrFileStructure));
 
                     CPedQueueAttr* attrPedQueue = &pEffects[i].attr.q;
                     attrPedQueue->m_queueDir.x = pedqueue.dx;
@@ -456,25 +456,25 @@ static RwStream* RpGeometry2dEffectStreamRead(RwStream* pStream, RwInt32 len, vo
             // an effect of an unknown size is skipped and dropped from the count
             if (bFail)
             {
-                RwStreamSkip(pStream, effectFileSize);
+                pStream->seek(effectFileSize);
                 i--;
                 num--;
             }
         }
 
         *(uint32*)pBuffer = num;
-        *RWPLUGINOFFSET(void*, pData, g2dEffectPluginOffset) = pBuffer;
+        *PLUGINOFFSET(void*, pData, g2dEffectPluginOffset) = pBuffer;
     }
 
     return pStream;
 }
 
-static RwStream* RpGeometry2dEffectStreamWrite(RwStream* pStream, RwInt32 len, const void* pData, RwInt32 offset, RwInt32 size)
+static rw::Stream* RpGeometry2dEffectStreamWrite(rw::Stream* pStream, int32 len, void* pData, int32 offset, int32 size)
 {
     return pStream;
 }
 
-static RwInt32 RpGeometry2dEffectStreamGetSize(const void* pData, RwInt32 offset, RwInt32 size)
+static int32 RpGeometry2dEffectStreamGetSize(void* pData, int32 offset, int32 size)
 {
     return -1;
 }
@@ -483,9 +483,9 @@ bool C2dEffect::PluginAttach()
 {
     int plugInSize = sizeof(void*);
 
-    g2dEffectPluginOffset = RpGeometryRegisterPlugin(plugInSize, rwID_2DEFFECTPLUGIN, RpGeometry2dEffectConstructor, RpGeometry2dEffectDestructor, RpGeometry2dEffectCopy);
+    g2dEffectPluginOffset = rw::Geometry::registerPlugin(plugInSize, rwID_2DEFFECTPLUGIN, RpGeometry2dEffectConstructor, RpGeometry2dEffectDestructor, RpGeometry2dEffectCopy);
 
-    RpGeometryRegisterPluginStream(rwID_2DEFFECTPLUGIN, RpGeometry2dEffectStreamRead, RpGeometry2dEffectStreamWrite, RpGeometry2dEffectStreamGetSize);
+    rw::Geometry::registerPluginStream(rwID_2DEFFECTPLUGIN, RpGeometry2dEffectStreamRead, RpGeometry2dEffectStreamWrite, RpGeometry2dEffectStreamGetSize);
 
     return g2dEffectPluginOffset != -1;
 }

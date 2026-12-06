@@ -3,7 +3,6 @@
 
 #include "../Core/dma.h"
 
-#include <rwplcore.h>
 
 class CPed;
 class CSprite2d;
@@ -123,7 +122,7 @@ public:
     static void DrawWeaponAmmo(CPed* pPed, int32 x, int32 y, float fAlpha);
     static void Initialise();
     static void Draw();
-    static float DrawFadeState(DRAW_FADE_STATE flag, RwBool change);
+    static float DrawFadeState(DRAW_FADE_STATE flag, rw::bool32 change);
     static void DrawAfterFade();
     static void DrawCrossHairs();
     static void DrawAreaName();

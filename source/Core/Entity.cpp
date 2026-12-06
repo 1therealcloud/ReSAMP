@@ -9,13 +9,13 @@
 // aren't known (was FAKEMATCH #2870; accepted as class ST under the naming rule and ruling 1, maintainer 2026-11-20 on
 // #3296)
 // real name unknown: named from what it does: an invented inline that calls nvc (was sub_5327C0)
-inline void UpdateAtomicDNColours(RpAtomic* pAtomic, RwBool bForce)
+inline void UpdateAtomicDNColours(rw::Atomic* pAtomic, rw::bool32 bForce)
 {
     nvc(pAtomic, bForce);
 }
 
 // real name unknown: named from what it does: an invented inline that calls nvcClump (was sub_5327D0)
-inline void UpdateClumpDNColours(RpClump* pClump, RwBool bForce)
+inline void UpdateClumpDNColours(rw::Clump* pClump, rw::bool32 bForce)
 {
     nvcClump(pClump, bForce);
 }
@@ -68,8 +68,6 @@ inline void UpdateClumpDNColours(RpClump* pClump, RwBool bForce)
 #include "World.h"
 
 // RenderWare's UV animation and MatFX plugins
-#include <rpmatfx.h>
-#include <rpuvanim.h>
 
 CEntity::CEntity()
 {
@@ -193,31 +191,32 @@ void CEntity::CreateEffects()
                 char* pText3 = textTabPtr + 32;
                 char* pText4 = textTabPtr + 48;
 
-                RpAtomic* rsAtomic = CCustomRoadsignMgr::CreateRoadsignAtomic(
+                rw::Atomic* rsAtomic = CCustomRoadsignMgr::CreateRoadsignAtomic(
                     pEffect->attr.rs.width, pEffect->attr.rs.height, C2dEffect::Roadsign_GetNumLinesFromFlags(pEffect->attr.rs.rsFlags), pText1, pText2, pText3, pText4,
                     C2dEffect::Roadsign_GetNumLettersFromFlags(pEffect->attr.rs.rsFlags), C2dEffect::Roadsign_GetPaletteIDFromFlags(pEffect->attr.rs.rsFlags));
 
-                RwFrame* rsFrame = RpAtomicGetFrame(rsAtomic);
+                rw::Frame* rsFrame = rsAtomic->getFrame();
 
-                RwFrameSetIdentity(rsFrame);
+                rsFrame->matrix.setIdentity();
+                rsFrame->updateObjects();
 
                 // RV (#3296): libGTASA's axisX/axisY/axisZ are function-local statics (DW_OP_addr, 313-315), but PC builds
                 // them on the stack, and `static const RwV3d` gives other bytes (sta, rvn, 2026-11-21)
-                const RwV3d axisX = {1.0f, 0.0f, 0.0f};
-                const RwV3d axisY = {0.0f, 1.0f, 0.0f};
-                const RwV3d axisZ = {0.0f, 0.0f, 1.0f};
+                const rw::V3d axisX = {1.0f, 0.0f, 0.0f};
+                const rw::V3d axisY = {0.0f, 1.0f, 0.0f};
+                const rw::V3d axisZ = {0.0f, 0.0f, 1.0f};
 
-                RwFrameRotate(rsFrame, &axisZ, pEffect->attr.rs.rotZ, rwCOMBINEREPLACE);
-                RwFrameRotate(rsFrame, &axisX, pEffect->attr.rs.rotX, rwCOMBINEPOSTCONCAT);
-                RwFrameRotate(rsFrame, &axisY, pEffect->attr.rs.rotY, rwCOMBINEPOSTCONCAT);
+                rsFrame->rotate(&axisZ, pEffect->attr.rs.rotZ, rw::COMBINEREPLACE);
+                rsFrame->rotate(&axisX, pEffect->attr.rs.rotX, rw::COMBINEPOSTCONCAT);
+                rsFrame->rotate(&axisY, pEffect->attr.rs.rotY, rw::COMBINEPOSTCONCAT);
 
-                RwV3d trans;
+                rw::V3d trans;
                 trans.x = pEffect->m_posn.x;
                 trans.y = pEffect->m_posn.y;
                 trans.z = pEffect->m_posn.z;
-                RwFrameTranslate(rsFrame, &trans, rwCOMBINEPOSTCONCAT);
+                rsFrame->translate(&trans, rw::COMBINEPOSTCONCAT);
 
-                RwFrameUpdateObjects(rsFrame);
+                rsFrame->updateObjects();
 
                 pEffect->attr.rs.m_rsAtomic = rsAtomic;
                 break;
@@ -282,7 +281,7 @@ void CEntity::DestroyEffects()
         }
         else if (pEffect->m_type == ET_ROADSIGN)
         {
-            RpAtomic* pAtomic = pEffect->attr.rs.m_rsAtomic;
+            rw::Atomic* pAtomic = pEffect->attr.rs.m_rsAtomic;
             if (pAtomic)
             {
                 DESTROYATOMIC(pAtomic);
@@ -328,16 +327,16 @@ void CEntity::CreateRwObject()
             gBuildings++;
 
         if (HasFullTransform())
-            m_pMat->UpdateRwMatrix(&((RwFrame*)m_pRwObject->parent)->modelling);
+            m_pMat->UpdateRwMatrix(&((rw::Frame*)m_pRwObject->parent)->matrix);
         else
-            m_transform.UpdateRwMatrix(&((RwFrame*)m_pRwObject->parent)->modelling);
+            m_transform.UpdateRwMatrix(&((rw::Frame*)m_pRwObject->parent)->matrix);
 
-        if (RwObjectGetType(m_pRwObject) == rpATOMIC)
+        if (m_pRwObject->type == rw::Atomic::ID)
         {
             if (m_pRwObject)
-                UpdateAtomicDNColours((RpAtomic*)m_pRwObject, true);
+                UpdateAtomicDNColours((rw::Atomic*)m_pRwObject, true);
         }
-        else if (RwObjectGetType(m_pRwObject) == rpCLUMP)
+        else if (m_pRwObject->type == rw::Clump::ID)
         {
             if (((CClumpModelInfo*)pModel)->GetIsAnimated())
             {
@@ -353,12 +352,12 @@ void CEntity::CreateRwObject()
                     pMovingListNode->Add(CWorld::GetMovingEntityPtrList());
                 }
 
-                if (m_pLod && m_pLod->m_pRwObject && RwObjectGetType(m_pLod->m_pRwObject) == rpCLUMP)
+                if (m_pLod && m_pLod->m_pRwObject && m_pLod->m_pRwObject->type == rw::Clump::ID)
                 {
-                    CAnimBlendAssociation* pLodAnim = RpAnimBlendClumpGetFirstAssociation((RpClump*)m_pLod->m_pRwObject);
+                    CAnimBlendAssociation* pLodAnim = RpAnimBlendClumpGetFirstAssociation((rw::Clump*)m_pLod->m_pRwObject);
                     if (pLodAnim)
                     {
-                        CAnimBlendAssociation* pAnim = RpAnimBlendClumpGetFirstAssociation((RpClump*)m_pRwObject);
+                        CAnimBlendAssociation* pAnim = RpAnimBlendClumpGetFirstAssociation((rw::Clump*)m_pRwObject);
                         if (pAnim)
                             pAnim->SetCurrentTime(pLodAnim->GetCurrentTime());
                     }
@@ -372,18 +371,18 @@ void CEntity::CreateRwObject()
 
         CreateEffects();
 
-        RpAtomic* pAtomic;
-        if (RwObjectGetType(m_pRwObject) == rpATOMIC)
-            pAtomic = (RpAtomic*)m_pRwObject;
+        rw::Atomic* pAtomic;
+        if (m_pRwObject->type == rw::Atomic::ID)
+            pAtomic = (rw::Atomic*)m_pRwObject;
         else
-            pAtomic = GetFirstAtomic((RpClump*)m_pRwObject);
+            pAtomic = GetFirstAtomic((rw::Clump*)m_pRwObject);
 
         if (!CCustomBuildingRenderer::IsCBPCPipelineAttached(pAtomic))
             m_nFlags.bLightObject = true;
     }
 }
 
-void CEntity::AttachToRwObject(RwObject* pObj, bool bUpdateMatrix)
+void CEntity::AttachToRwObject(rw::Object* pObj, bool bUpdateMatrix)
 {
     if (!m_nFlags.bIsVisible)
         return;
@@ -392,13 +391,13 @@ void CEntity::AttachToRwObject(RwObject* pObj, bool bUpdateMatrix)
     if (m_pRwObject)
     {
         if (bUpdateMatrix)
-            GetMatrix().UpdateMatrix(&((RwFrame*)m_pRwObject->parent)->modelling);
+            GetMatrix().UpdateMatrix(&((rw::Frame*)m_pRwObject->parent)->matrix);
 
         // the original tests for rpATOMIC first (cmp al, 1 / je to the end), with nothing to do for it
-        if (RwObjectGetType(m_pRwObject) == rpATOMIC)
+        if (m_pRwObject->type == rw::Atomic::ID)
         {
         }
-        else if (RwObjectGetType(m_pRwObject) == rpCLUMP)
+        else if (m_pRwObject->type == rw::Clump::ID)
         {
             CClumpModelInfo* pModel = (CClumpModelInfo*)CModelInfo::GetModelInfo(m_nModelIndex);
             if (pModel->GetIsAnimated())
@@ -447,19 +446,19 @@ void CEntity::DeleteRwObject()
 {
     if (m_pRwObject)
     {
-        if (RwObjectGetType(m_pRwObject) == rpATOMIC)
+        if (m_pRwObject->type == rw::Atomic::ID)
         {
-            RpAtomic* pAtomic = (RpAtomic*)m_pRwObject;
-            RwFrame* pFrame = RpAtomicGetFrame(pAtomic);
-            RpAtomicDestroy(pAtomic);
-            RwFrameDestroy(pFrame);
+            rw::Atomic* pAtomic = (rw::Atomic*)m_pRwObject;
+            rw::Frame* pFrame = pAtomic->getFrame();
+            pAtomic->destroy();
+            pFrame->destroy();
         }
-        else if (RwObjectGetType(m_pRwObject) == rpCLUMP)
+        else if (m_pRwObject->type == rw::Clump::ID)
         {
-            RpClump* pClump = (RpClump*)m_pRwObject;
+            rw::Clump* pClump = (rw::Clump*)m_pRwObject;
             if (IsClumpSkinned(pClump))
-                RpClumpForAllAtomics(pClump, AtomicRemoveAnimFromSkinCB, NULL);
-            RpClumpDestroy(pClump);
+                FORLIST(lnk, pClump->atomics) if (!AtomicRemoveAnimFromSkinCB(rw::Atomic::fromClump(lnk), NULL)) break;
+            pClump->destroy();
         }
 
         m_pRwObject = NULL;
@@ -521,15 +520,15 @@ void CEntity::GetBoundCentre(CVector& centre) const
 void CEntity::UpdateRwFrame()
 {
     if (m_pRwObject)
-        RwFrameUpdateObjects((RwFrame*)rwObjectGetParent(m_pRwObject));
+        ((rw::Frame*)m_pRwObject->parent)->updateObjects();
 }
 
 void CEntity::UpdateRpHAnim()
 {
-    if (IsClumpSkinned((RpClump*)m_pRwObject))
+    if (IsClumpSkinned((rw::Clump*)m_pRwObject))
     {
         if (!m_nFlags.bDontUpdateHierarchy)
-            RpHAnimHierarchyUpdateMatrices(GETANIMHIERARCHYFROMSKINCLUMP((RpClump*)m_pRwObject));
+            GETANIMHIERARCHYFROMSKINCLUMP((rw::Clump*)m_pRwObject)->updateMatrices();
     }
 }
 
@@ -539,17 +538,17 @@ void CEntity::UpdateAnim()
 
     if (m_pRwObject)
     {
-        if (RwObjectGetType(m_pRwObject) == rpCLUMP)
+        if (m_pRwObject->type == rw::Clump::ID)
         {
-            if (RpAnimBlendClumpGetFirstAssociation((RpClump*)m_pRwObject))
+            if (RpAnimBlendClumpGetFirstAssociation((rw::Clump*)m_pRwObject))
             {
                 if (GetIsTypeObject() && ((CObject*)this)->ObjectCreatedBy == CUTSCENE_OBJECT)
-                    RpAnimBlendClumpUpdateAnimations((RpClump*)m_pRwObject, CTimer::GetTimeStepInSecondsNonClipped(), true);
+                    RpAnimBlendClumpUpdateAnimations((rw::Clump*)m_pRwObject, CTimer::GetTimeStepInSecondsNonClipped(), true);
                 else
                 {
                     if (!m_nFlags.bOffscreen)
                         m_nFlags.bOffscreen = !GetIsOnScreen();
-                    RpAnimBlendClumpUpdateAnimations((RpClump*)m_pRwObject, CTimer::GetTimeStepInSeconds(), !m_nFlags.bOffscreen);
+                    RpAnimBlendClumpUpdateAnimations((rw::Clump*)m_pRwObject, CTimer::GetTimeStepInSeconds(), !m_nFlags.bOffscreen);
                 }
             }
         }
@@ -591,12 +590,12 @@ bool CEntity::DoesNotCollideWithFlyers()
     return false;
 }
 
-RpMaterial* MaterialUpdateUVAnimCB(RpMaterial* material, void* data)
+rw::Material* MaterialUpdateUVAnimCB(rw::Material* material, void* data)
 {
-    if (RpMaterialUVAnimExists(material))
+    if (rw::UVAnim::exists(material))
     {
-        RpMaterialUVAnimAddAnimTime(material, CTimer::GetTimeStepInSeconds());
-        RpMaterialUVAnimApplyUpdate(material);
+        rw::UVAnim::addTime(material, CTimer::GetTimeStepInSeconds());
+        rw::UVAnim::applyUpdate(material);
     }
     return material;
 }
@@ -619,12 +618,12 @@ void CEntity::PreRender()
 
         if (pAtomicModel)
         {
-            RpAtomic* pAtomic = pAtomicModel->GetAtomic();
-            if (pAtomic && RpMatFXAtomicQueryEffects(pAtomic))
+            rw::Atomic* pAtomic = pAtomicModel->GetAtomic();
+            if (pAtomic && rw::MatFX::getEffects(pAtomic))
             {
-                RpGeometry* pGeom = RpAtomicGetGeometry(pAtomic);
+                rw::Geometry* pGeom = pAtomic->geometry;
                 if (pGeom)
-                    RpGeometryForAllMaterials(pGeom, MaterialUpdateUVAnimCB, NULL);
+                    for (rw::int32 i_ = 0; i_ < pGeom->matList.numMaterials; i_++) if (!MaterialUpdateUVAnimCB(pGeom->matList.materials[i_], NULL)) break;
             }
         }
 
@@ -633,7 +632,7 @@ void CEntity::PreRender()
         if (pAtomicModel)
             UpdateAtomicDNColours(pAtomicModel->GetAtomic(), false);
         else if (pBaseModel->GetModelType() == MI_TYPE_CLUMP)
-            UpdateClumpDNColours((RpClump*)pBaseModel->GetRwObject(), false);
+            UpdateClumpDNColours((rw::Clump*)pBaseModel->GetRwObject(), false);
     }
 
     if (!m_nFlags.bHasPreRenderEffects)
@@ -875,22 +874,22 @@ void CEntity::Render()
     uint32 currAlphaRef = 0;
     if (GetModelIndex() == MI_JELLYFISH || GetModelIndex() == MI_JELLYFISH01)
     {
-        RwRenderStateGet(rwRENDERSTATEALPHATESTFUNCTIONREF, &currAlphaRef);
-        RwRenderStateSet(rwRENDERSTATEALPHATESTFUNCTIONREF, (void*)0);
+        currAlphaRef = rw::GetRenderState(rw::ALPHATESTREF);
+        rw::SetRenderState(rw::ALPHATESTREF, 0);
     }
 
     m_nFlags.bImBeingRendered = true;
-    if (RwObjectGetType(m_pRwObject) == rpATOMIC)
-        RpAtomicRender((RpAtomic*)m_pRwObject);
+    if (m_pRwObject->type == rw::Atomic::ID)
+        ((rw::Atomic*)m_pRwObject)->render();
     else
-        RpClumpRender((RpClump*)m_pRwObject);
+        ((rw::Clump*)m_pRwObject)->render();
 
     CStreaming::RenderEntity(m_pLastRenderedLink);
 
     RenderEffects();
 
     if (GetModelIndex() == MI_JELLYFISH || GetModelIndex() == MI_JELLYFISH01)
-        RwRenderStateSet(rwRENDERSTATEALPHATESTFUNCTIONREF, (void*)currAlphaRef);
+        rw::SetRenderState(rw::ALPHATESTREF, currAlphaRef);
 
     m_nFlags.bImBeingRendered = false;
 }
@@ -1111,7 +1110,7 @@ void CEntity::ModifyMatrixForTreeInWind()
 {
     if (TIMER_NOT_PAUSED)
     {
-        RwMatrix* pRwMatrix = GetRwMatrix();
+        rw::Matrix* pRwMatrix = GetRwMatrix();
         if (!pRwMatrix)
             return;
 
@@ -1151,7 +1150,7 @@ void CEntity::ModifyMatrixForCrane()
 {
     if (TIMER_NOT_PAUSED)
     {
-        RwMatrix* pRwMatrix = GetRwMatrix();
+        rw::Matrix* pRwMatrix = GetRwMatrix();
         if (pRwMatrix)
         {
             CMatrix CraneMat(GetRwMatrix(), false);
@@ -1171,19 +1170,19 @@ void CEntity::PreRenderForGlassWindow()
     }
 }
 
-static RpMaterial* SetCompAlphaCB(RpMaterial* pMaterial, void* pData)
+static rw::Material* SetCompAlphaCB(rw::Material* pMaterial, void* pData)
 {
-    pMaterial->color.alpha = (RwUInt8)(s_native)pData;
+    pMaterial->color.alpha = (uint8)(s_native)pData;
     return pMaterial;
 }
 
-static RpAtomic* SetAtomicAlpha(RpAtomic* pAtomic, void* data)
+static rw::Atomic* SetAtomicAlpha(rw::Atomic* pAtomic, void* data)
 {
     int32 nAlpha = (int32)(s_native)data;
-    RpGeometry* pGeom = RpAtomicGetGeometry(pAtomic);
-    uint32 flags = RpGeometryGetFlags(pGeom);
-    RpGeometrySetFlags(pGeom, flags | rpGEOMETRYMODULATEMATERIALCOLOR);
-    RpGeometryForAllMaterials(pGeom, SetCompAlphaCB, (void*)nAlpha);
+    rw::Geometry* pGeom = pAtomic->geometry;
+    uint32 flags = pGeom->flags;
+    pGeom->flags = flags | rw::Geometry::MODULATE;
+    for (rw::int32 i_ = 0; i_ < pGeom->matList.numMaterials; i_++) if (!SetCompAlphaCB(pGeom->matList.materials[i_], (void*)nAlpha)) break;
     return pAtomic;
 }
 

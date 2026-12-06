@@ -110,18 +110,18 @@ void CTrailer::SetupSuspensionLines()
 
     if (m_aCarNodes[CAR_MISC_A])
     {
-        RwMatrix tempNodeMatrx;
-        RwFrame* pFrame = m_aCarNodes[CAR_MISC_A];
-        RwFrame* pParentFrame = pFrame;
+        rw::Matrix tempNodeMatrx;
+        rw::Frame* pFrame = m_aCarNodes[CAR_MISC_A];
+        rw::Frame* pParentFrame = pFrame;
 
-        RwMatrixCopy(&tempNodeMatrx, RwFrameGetMatrix(pFrame));
+        tempNodeMatrx = *(&pFrame->matrix);
 
-        pFrame = RwFrameGetParent(pFrame);
+        pFrame = pFrame->getParent();
         while (pFrame)
         {
-            RwMatrixTransform(&tempNodeMatrx, RwFrameGetMatrix(pFrame), rwCOMBINEPOSTCONCAT);
+            tempNodeMatrx.transform((&pFrame->matrix), rw::COMBINEPOSTCONCAT);
 
-            pFrame = RwFrameGetParent(pFrame);
+            pFrame = pFrame->getParent();
             if (pFrame == pParentFrame)
             {
                 pFrame = NULL;
@@ -356,7 +356,7 @@ void CTrailer::PreRender()
         (m_vecMoveSpeed.x != 0.0f || m_vecMoveSpeed.y != 0.0f || m_vecMoveSpeed.z != 0.0 || m_vecTurnSpeed.x != 0.0f || m_vecTurnSpeed.y != 0.0f || m_vecTurnSpeed.z != 0.0f ||
          !m_nNoOfStaticFrames))
     {
-        matrix.Attach(RwFrameGetMatrix(m_aCarNodes[CAR_MISC_A]), false);
+        matrix.Attach((&m_aCarNodes[CAR_MISC_A]->matrix), false);
 
         posn = matrix.GetTranslate();
 

@@ -62,25 +62,25 @@ DXUTColor::operator uint32() const
 }
 
 // one quad through rw im2d, raster null for untextured
-static void DXUTDrawQuad(RwRaster* raster, float x0, float y0, float x1, float y1, float u0, float v0, float u1, float v1, uint32 topLeft, uint32 topRight, uint32 bottomRight,
+static void DXUTDrawQuad(rw::Raster* raster, float x0, float y0, float x1, float y1, float u0, float v0, float u1, float v1, uint32 topLeft, uint32 topRight, uint32 bottomRight,
                          uint32 bottomLeft)
 {
-    RwIm2DVertex verts[4];
+    rw::RWDEVICE::Im2DVertex verts[4];
     GuiSetVertex(verts[0], x0, y0, u0, v0, topLeft);
     GuiSetVertex(verts[1], x1, y0, u1, v0, topRight);
     GuiSetVertex(verts[2], x1, y1, u1, v1, bottomRight);
     GuiSetVertex(verts[3], x0, y1, u0, v1, bottomLeft);
-    RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void*)TRUE);
-    RwRenderStateSet(rwRENDERSTATESRCBLEND, (void*)rwBLENDSRCALPHA);
-    RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void*)rwBLENDINVSRCALPHA);
-    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, (void*)raster);
+    rw::SetRenderState(rw::VERTEXALPHA, TRUE);
+    rw::SetRenderState(rw::SRCBLEND, rw::BLENDSRCALPHA);
+    rw::SetRenderState(rw::DESTBLEND, rw::BLENDINVSRCALPHA);
+    rw::SetRenderStatePtr(rw::TEXTURERASTER, raster);
     if (raster)
     {
         // id3dxsprite samples linear with mips and clamps
-        RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, (void*)rwFILTERLINEARMIPLINEAR);
-        RwRenderStateSet(rwRENDERSTATETEXTUREADDRESS, (void*)rwTEXTUREADDRESSCLAMP);
+        rw::SetRenderState(rw::TEXTUREFILTER, rw::Texture::LINEARMIPLINEAR);
+        rw::SetRenderState(rw::TEXTUREADDRESS, rw::Texture::CLAMP);
     }
-    RwIm2DRenderPrimitive(rwPRIMTYPETRIFAN, verts, 4);
+    rw::im2d::RenderPrimitive(rw::PRIMTYPETRIFAN, verts, 4);
 }
 
 // CDXUTDialog
@@ -960,7 +960,7 @@ void CDXUTDialogResourceManager::OnDestroyDevice()
     {
         DXUTTextureNode* pTextureNode = m_TextureCache.GetAt(i);
         if (pTextureNode->pTexture)
-            RwRasterDestroy(pTextureNode->pTexture);
+            pTextureNode->pTexture->destroy();
         pTextureNode->pTexture = nullptr;
     }
 }
@@ -1030,8 +1030,8 @@ HRESULT CDXUTDialogResourceManager::CreateTexture(UINT iTexture)
         return E_FAIL;
     pTextureNode->dwWidth = image.width;
     pTextureNode->dwHeight = image.height;
-    pTextureNode->nRasterWidth = RwRasterGetWidth(pTextureNode->pTexture);
-    pTextureNode->nRasterHeight = RwRasterGetHeight(pTextureNode->pTexture);
+    pTextureNode->nRasterWidth = pTextureNode->pTexture->width;
+    pTextureNode->nRasterHeight = pTextureNode->pTexture->height;
     return S_OK;
 }
 

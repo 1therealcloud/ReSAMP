@@ -482,14 +482,14 @@ void CHeli::ProcessFlyingCarStuff()
         {
             float fRotorRadius = 0.0f;
             CMatrix matRotor;
-            matRotor.Attach(RwFrameGetMatrix(m_aCarNodes[HELI_STATIC_ROTOR]), false);
+            matRotor.Attach((&m_aCarNodes[HELI_STATIC_ROTOR]->matrix), false);
 
-            RpAtomic* pRotorAtomic = NULL;
-            RpAtomic** ppAtomicData = &pRotorAtomic;
-            RwFrameForAllObjects(m_aCarNodes[HELI_STATIC_ROTOR], GetCurrentAtomicObjectCB, ppAtomicData);
+            rw::Atomic* pRotorAtomic = NULL;
+            rw::Atomic** ppAtomicData = &pRotorAtomic;
+            FORLIST(lnk, m_aCarNodes[HELI_STATIC_ROTOR]->objectList) if (!GetCurrentAtomicObjectCB((rw::Object*)rw::ObjectWithFrame::fromFrame(lnk), ppAtomicData)) break;
             if (pRotorAtomic)
             {
-                fRotorRadius = RpAtomicGetBoundingSphere(pRotorAtomic)->radius;
+                fRotorRadius = pRotorAtomic->boundingSphere.radius;
 
                 if (fRotorRadius > 0.1f)
                 {
@@ -548,7 +548,7 @@ void CHeli::ProcessFlyingCarStuff()
         if (vecCameraOffset.MagnitudeSqr() < 400.0f && CMaths::Abs(PropRotate - m_aWheelPitchAngles[1]) > 0.5235988f)
         {
             CMatrix rotorMat, tempMat;
-            rotorMat.Attach(RwFrameGetMatrix(m_aCarNodes[HELI_STATIC_ROTOR]), false);
+            rotorMat.Attach((&m_aCarNodes[HELI_STATIC_ROTOR]->matrix), false);
 
             CVector vecRotorRight = rotorMat.GetRight();
             vecRotorRight = Multiply3x3(GetMatrix(), vecRotorRight);
@@ -638,7 +638,7 @@ void CHeli::PreRender()
 
     if (m_aCarNodes[HELI_STATIC_ROTOR])
     {
-        matrix.Attach(RwFrameGetMatrix(m_aCarNodes[HELI_STATIC_ROTOR]), false);
+        matrix.Attach((&m_aCarNodes[HELI_STATIC_ROTOR]->matrix), false);
         posn = matrix.GetTranslate();
         matrix.SetRotateZ(m_fMainRotorAngle);
         matrix.Translate(posn);
@@ -647,7 +647,7 @@ void CHeli::PreRender()
 
     if (m_aCarNodes[HELI_MOVING_ROTOR])
     {
-        matrix.Attach(RwFrameGetMatrix(m_aCarNodes[HELI_MOVING_ROTOR]), false);
+        matrix.Attach((&m_aCarNodes[HELI_MOVING_ROTOR]->matrix), false);
         posn = matrix.GetTranslate();
         matrix.SetRotateZ(m_fMainRotorAngle);
         matrix.Translate(posn);
@@ -656,7 +656,7 @@ void CHeli::PreRender()
 
     if (m_aCarNodes[HELI_STATIC_ROTOR2])
     {
-        matrix.Attach(RwFrameGetMatrix(m_aCarNodes[HELI_STATIC_ROTOR2]), false);
+        matrix.Attach((&m_aCarNodes[HELI_STATIC_ROTOR2]->matrix), false);
         posn = matrix.GetTranslate();
         matrix.SetRotateX(m_fRearRotorAngle);
         matrix.Translate(posn);
@@ -665,7 +665,7 @@ void CHeli::PreRender()
 
     if (m_aCarNodes[HELI_MOVING_ROTOR2])
     {
-        matrix.Attach(RwFrameGetMatrix(m_aCarNodes[HELI_MOVING_ROTOR2]), false);
+        matrix.Attach((&m_aCarNodes[HELI_MOVING_ROTOR2]->matrix), false);
         posn = matrix.GetTranslate();
         matrix.SetRotateX(m_fRearRotorAngle);
         matrix.Translate(posn);
@@ -688,12 +688,12 @@ void CHeli::Render()
 
     {
         int32 alpha1 = ROTOR_MOVING_MAX_ALPHA, alpha2 = 0;
-        RpAtomic* pRotorAtomic = NULL;
-        RpAtomic** ppAtomicData = &pRotorAtomic;
+        rw::Atomic* pRotorAtomic = NULL;
+        rw::Atomic** ppAtomicData = &pRotorAtomic;
 
         if (m_aCarNodes[HELI_STATIC_ROTOR])
         {
-            RwFrameForAllObjects(m_aCarNodes[HELI_STATIC_ROTOR], GetCurrentAtomicObjectCB, ppAtomicData);
+            FORLIST(lnk, m_aCarNodes[HELI_STATIC_ROTOR]->objectList) if (!GetCurrentAtomicObjectCB((rw::Object*)rw::ObjectWithFrame::fromFrame(lnk), ppAtomicData)) break;
             if (pRotorAtomic)
                 SetComponentAtomicAlpha(pRotorAtomic, alpha1);
         }
@@ -701,7 +701,7 @@ void CHeli::Render()
         pRotorAtomic = NULL;
         if (m_aCarNodes[HELI_STATIC_ROTOR2])
         {
-            RwFrameForAllObjects(m_aCarNodes[HELI_STATIC_ROTOR2], GetCurrentAtomicObjectCB, ppAtomicData);
+            FORLIST(lnk, m_aCarNodes[HELI_STATIC_ROTOR2]->objectList) if (!GetCurrentAtomicObjectCB((rw::Object*)rw::ObjectWithFrame::fromFrame(lnk), ppAtomicData)) break;
             if (pRotorAtomic)
                 SetComponentAtomicAlpha(pRotorAtomic, alpha1);
         }
@@ -709,7 +709,7 @@ void CHeli::Render()
         pRotorAtomic = NULL;
         if (m_aCarNodes[HELI_MOVING_ROTOR])
         {
-            RwFrameForAllObjects(m_aCarNodes[HELI_MOVING_ROTOR], GetCurrentAtomicObjectCB, ppAtomicData);
+            FORLIST(lnk, m_aCarNodes[HELI_MOVING_ROTOR]->objectList) if (!GetCurrentAtomicObjectCB((rw::Object*)rw::ObjectWithFrame::fromFrame(lnk), ppAtomicData)) break;
             if (pRotorAtomic)
                 SetComponentAtomicAlpha(pRotorAtomic, alpha2);
         }
@@ -717,7 +717,7 @@ void CHeli::Render()
         pRotorAtomic = NULL;
         if (m_aCarNodes[HELI_MOVING_ROTOR2])
         {
-            RwFrameForAllObjects(m_aCarNodes[HELI_MOVING_ROTOR2], GetCurrentAtomicObjectCB, ppAtomicData);
+            FORLIST(lnk, m_aCarNodes[HELI_MOVING_ROTOR2]->objectList) if (!GetCurrentAtomicObjectCB((rw::Object*)rw::ObjectWithFrame::fromFrame(lnk), ppAtomicData)) break;
             if (pRotorAtomic)
                 SetComponentAtomicAlpha(pRotorAtomic, alpha2);
         }
@@ -867,8 +867,12 @@ void CHeli::SearchLightCone(int32 UniqueID, CVector position, CVector targetPos,
                 posBot = posTop + topToBot * 100.0f;
             }
 
-            RwIm3DVertexSetPos(&TempVertexBuffer.m_3d[TempBufferVerticesStored], posTop.x, posTop.y, posTop.z);
-            RwIm3DVertexSetPos(&TempVertexBuffer.m_3d[TempBufferVerticesStored + 1], posBot.x, posBot.y, posBot.z);
+            TempVertexBuffer.m_3d[TempBufferVerticesStored].setX(posTop.x);
+            TempVertexBuffer.m_3d[TempBufferVerticesStored].setY(posTop.y);
+            TempVertexBuffer.m_3d[TempBufferVerticesStored].setZ(posTop.z);
+            TempVertexBuffer.m_3d[TempBufferVerticesStored + 1].setX(posBot.x);
+            TempVertexBuffer.m_3d[TempBufferVerticesStored + 1].setY(posBot.y);
+            TempVertexBuffer.m_3d[TempBufferVerticesStored + 1].setZ(posBot.z);
 
             float alphaTop = (0.1f + CCustomBuildingDNPipeline::GetDNBalanceParam() * 0.15f);
             float alphaBot = 0.0f;
@@ -911,15 +915,15 @@ void CHeli::SearchLightCone(int32 UniqueID, CVector position, CVector targetPos,
         for (int32 i = 0; i < TempBufferVerticesStored; i++)
         {
             float colMult = vertexAlphas[i] * vertexAlphaMults[i] / maxAlphaMult;
-            RwIm3DVertexSetRGBA(&TempVertexBuffer.m_3d[i], (uint8)(colMult * 200.0f), (uint8)(colMult * 200.0f), (uint8)(colMult * 255.0f), 0);
+            TempVertexBuffer.m_3d[i].setColor((uint8)(colMult * 200.0f), (uint8)(colMult * 200.0f), (uint8)(colMult * 255.0f), 0);
         }
 
         if (TempBufferIndicesStored > 0)
         {
-            if (RwIm3DTransform(TempVertexBuffer.m_3d, TempBufferVerticesStored, NULL, rwIM3D_VERTEXXYZ | rwIM3D_VERTEXRGBA))
+            rw::im3d::Transform(TempVertexBuffer.m_3d, TempBufferVerticesStored, NULL, rw::im3d::VERTEXXYZ | rw::im3d::VERTEXRGBA);
             {
-                RwIm3DRenderIndexedPrimitive(rwPRIMTYPETRILIST, TempBufferRenderIndexList, TempBufferIndicesStored);
-                RwIm3DEnd();
+                rw::im3d::RenderIndexedPrimitive(rw::PRIMTYPETRILIST, TempBufferRenderIndexList, TempBufferIndicesStored);
+                rw::im3d::End();
             }
         }
 
@@ -960,31 +964,30 @@ void CHeli::SearchLightCone(int32 UniqueID, CVector position, CVector targetPos,
 
 void CHeli::Pre_SearchLightCone()
 {
-    RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void*)FALSE);
-    RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void*)TRUE);
-    RwRenderStateSet(rwRENDERSTATESRCBLEND, (void*)rwBLENDONE);
-    RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void*)rwBLENDONE);
-    RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void*)TRUE);
-    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, (void*)NULL);
-    RwRenderStateSet(rwRENDERSTATEFOGENABLE, (void*)FALSE);
+    rw::SetRenderState(rw::ZWRITEENABLE, FALSE);
+    rw::SetRenderState(rw::ZTESTENABLE, TRUE);
+    rw::SetRenderState(rw::SRCBLEND, rw::BLENDONE);
+    rw::SetRenderState(rw::DESTBLEND, rw::BLENDONE);
+    rw::SetRenderState(rw::VERTEXALPHA, TRUE);
+    rw::SetRenderStatePtr(rw::TEXTURERASTER, nullptr);
+    rw::SetRenderState(rw::FOGENABLE, FALSE);
 
-    RwRenderStateSet(rwRENDERSTATESHADEMODE, (void*)rwSHADEMODEGOURAUD);
 
-    RwRenderStateSet(rwRENDERSTATEALPHATESTFUNCTION, (void*)rwALPHATESTFUNCTIONGREATEREQUAL);
-    RwRenderStateSet(rwRENDERSTATEALPHATESTFUNCTIONREF, (void*)0);
+    rw::SetRenderState(rw::ALPHATESTFUNC, rw::ALPHAGREATEREQUAL);
+    rw::SetRenderState(rw::ALPHATESTREF, 0);
 }
 
 void CHeli::Post_SearchLightCone()
 {
-    RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void*)TRUE);
-    RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void*)TRUE);
-    RwRenderStateSet(rwRENDERSTATESRCBLEND, (void*)rwBLENDSRCALPHA);
-    RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void*)rwBLENDINVSRCALPHA);
-    RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void*)FALSE);
-    RwRenderStateSet(rwRENDERSTATECULLMODE, (void*)2);
+    rw::SetRenderState(rw::ZWRITEENABLE, TRUE);
+    rw::SetRenderState(rw::ZTESTENABLE, TRUE);
+    rw::SetRenderState(rw::SRCBLEND, rw::BLENDSRCALPHA);
+    rw::SetRenderState(rw::DESTBLEND, rw::BLENDINVSRCALPHA);
+    rw::SetRenderState(rw::VERTEXALPHA, FALSE);
+    rw::SetRenderState(rw::CULLMODE, 2);
 
-    RwRenderStateSet(rwRENDERSTATEALPHATESTFUNCTION, (void*)rwALPHATESTFUNCTIONGREATER);
-    RwRenderStateSet(rwRENDERSTATEALPHATESTFUNCTIONREF, (void*)2);
+    rw::SetRenderState(rw::ALPHATESTFUNC, rw::ALPHAGREATEREQUAL);
+    rw::SetRenderState(rw::ALPHATESTREF, 2);
 }
 
 void CHeli::SpecialHeliPreRender() {}
@@ -1036,7 +1039,7 @@ void CHeli::BlowUpCar(CEntity* pCulprit, bool bInACutscene)
     m_nPhysicalFlags.bRenderScorched = true;
     m_nTimeOfDeath = CTimer::GetTimeInMilliseconds();
 
-    CVisibilityPlugins::SetClumpForAllAtomicsFlag((RpClump*)m_pRwObject, VEHICLE_ATOMIC_PIPE_NO_EXTRA_PASSES);
+    CVisibilityPlugins::SetClumpForAllAtomicsFlag((rw::Clump*)m_pRwObject, VEHICLE_ATOMIC_PIPE_NO_EXTRA_PASSES);
 
     Damage.FuckCarCompletely(false);
 
@@ -1055,12 +1058,12 @@ void CHeli::BlowUpCar(CEntity* pCulprit, bool bInACutscene)
 
         SpawnFlyingComponent(CAR_WHEEL_LF, CG_WHEEL);
 
-        RpAtomic* pCurrentAtomic = NULL;
-        RpAtomic** ppAtomicData = &pCurrentAtomic;
+        rw::Atomic* pCurrentAtomic = NULL;
+        rw::Atomic** ppAtomicData = &pCurrentAtomic;
 
-        RwFrameForAllObjects(m_aCarNodes[CAR_WHEEL_LF], GetCurrentAtomicObjectCB, ppAtomicData);
+        FORLIST(lnk, m_aCarNodes[CAR_WHEEL_LF]->objectList) if (!GetCurrentAtomicObjectCB((rw::Object*)rw::ObjectWithFrame::fromFrame(lnk), ppAtomicData)) break;
         if (pCurrentAtomic)
-            RpAtomicSetFlags(pCurrentAtomic, 0);
+            pCurrentAtomic->setFlags(0);
     }
 
     m_nHealth = 0.0f;

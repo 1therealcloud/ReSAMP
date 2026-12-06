@@ -61,7 +61,6 @@
 #include "../Renderer/zonecull.h"
 #include "../RwStuff/MemoryMgr.h"
 #include "../RwStuff/RwCam.h"
-#include "../RwStuff/TexturePool.h"
 #include "../RwStuff/TxdStore.h"
 #include "../RwStuff/VisibilityPlugins.h"
 #include "../RwStuff/handy.h"
@@ -151,8 +150,8 @@ CAutomobile* gpCar = NULL;
 extern "C" CBoat* gpBoat;
 CBoat* gpBoat = NULL;
 int32 gameTxdSlot;
-RwMatrix* CGame::m_pWorkingMatrix1 = NULL;
-RwMatrix* CGame::m_pWorkingMatrix2 = NULL;
+rw::Matrix* CGame::m_pWorkingMatrix1 = NULL;
+rw::Matrix* CGame::m_pWorkingMatrix2 = NULL;
 
 static int32 gNumMemMoved;
 
@@ -170,8 +169,8 @@ void CGame::ShutdownRenderWare()
 {
     int32 i;
 
-    RwMatrixDestroy(m_pWorkingMatrix1);
-    RwMatrixDestroy(m_pWorkingMatrix2);
+    m_pWorkingMatrix1->destroy();
+    m_pWorkingMatrix2->destroy();
 
     CLoadingScreen::Shutdown(false);
     CHud::Shutdown();
@@ -186,14 +185,12 @@ void CGame::ShutdownRenderWare()
 
     CVisibilityPlugins::Shutdown();
 
-    RpWorldRemoveCamera(Scene.world, Scene.camera);
+    Scene.world->removeCamera(Scene.camera);
 
-    RpWorldDestroy(Scene.world);
+    Scene.world->destroy();
     CameraDestroy(Scene.camera);
     Scene.world = NULL;
     Scene.camera = NULL;
-
-    D3DPoolsShutdown();
 
     CPostEffects::Close();
 }
@@ -369,9 +366,9 @@ bool MoveMem(void** ppMem)
     return false;
 }
 
-RpGeometry* MoveGeometryMemory(RpGeometry* pGeom)
+rw::Geometry* MoveGeometryMemory(rw::Geometry* pGeom)
 {
-    RpGeometry* pNewGeom = (RpGeometry*)CMemoryMgr::MoveMemory(pGeom);
+    rw::Geometry* pNewGeom = (rw::Geometry*)CMemoryMgr::MoveMemory(pGeom);
     s_native offset;
 
     if (pNewGeom != pGeom)
@@ -379,14 +376,14 @@ RpGeometry* MoveGeometryMemory(RpGeometry* pGeom)
         offset = (s_native)pNewGeom - (s_native)pGeom;
 
         if (pNewGeom->triangles)
-            pNewGeom->triangles = (RpTriangle*)((s_native)pNewGeom->triangles + offset);
-        if (pNewGeom->preLitLum)
-            pNewGeom->preLitLum = (RwRGBA*)((s_native)pNewGeom->preLitLum + offset);
+            pNewGeom->triangles = (rw::Triangle*)((s_native)pNewGeom->triangles + offset);
+        if (pNewGeom->colors)
+            pNewGeom->colors = (rw::RGBA*)((s_native)pNewGeom->colors + offset);
         if (pNewGeom->texCoords[0])
-            pNewGeom->texCoords[0] = (RwTexCoords*)((s_native)pNewGeom->texCoords[0] + offset);
+            pNewGeom->texCoords[0] = (rw::TexCoords*)((s_native)pNewGeom->texCoords[0] + offset);
         if (pNewGeom->texCoords[1])
-            pNewGeom->texCoords[1] = (RwTexCoords*)((s_native)pNewGeom->texCoords[1] + offset);
-        pNewGeom->morphTarget->parentGeom = pNewGeom;
+            pNewGeom->texCoords[1] = (rw::TexCoords*)((s_native)pNewGeom->texCoords[1] + offset);
+        pNewGeom->morphTargets->parent = pNewGeom;
         return pNewGeom;
     }
     return NULL;
@@ -396,19 +393,13 @@ void CGame::DrasticTidyUpMemory(bool bWait)
 {
     if (0)
         TidyUpMemory(false, false);
-    D3DPoolsReleaseTextures(GAME_TIDY_UP_NUM_TEXTURES);
-    D3DPoolsReleaseIndexBuffers(GAME_TIDY_UP_NUM_INDEX_BUFFERS);
+    // deviation: the original also frees its pooled d3d9 textures and index buffers here; gl3 has no such pools
 }
 
 void CGame::TidyUpMemory(bool bMoveTextures, bool bWait)
 {
     if (0)
         CanSeeOutSideFromCurrArea();
-    if (FindPlayerPed(0) && bWait)
-    {
-        D3DPoolsReleaseTextures(GAME_TIDY_UP_NUM_TEXTURES);
-        D3DPoolsReleaseIndexBuffers(GAME_TIDY_UP_NUM_INDEX_BUFFERS);
-    }
 }
 
 bool CGame::CanSeeOutSideFromCurrArea()
@@ -429,7 +420,6 @@ bool CGame::Shutdown()
     g_interiorMan.Exit();
     g_waterCreatureMan.Exit();
 
-    D3DPoolsSetEnabled(0);
     ShutdownStencilShadows();
 
     CRopes::Shutdown();
@@ -523,8 +513,6 @@ bool CGame::Shutdown()
 
     CMBlur::MotionBlurClose();
     CdStreamRemoveImages();
-    D3DPoolsClear();
-
     return true;
 }
 
@@ -538,13 +526,13 @@ static const float MIN_REAL_GROUND_DIST = 1.85f;
 // CCamera::Init's m_fTargetCloseInDist is this less MIN_REAL_GROUND_DIST
 static const float INIT_TARGET_ZM_CLOSE_IN = 2.08378f;
 
-RwCamera* CameraCreate(RwInt32 width, RwInt32 height, RwBool zBuffer);
-RpWorld* LightsCreate(RpWorld* world);
+rw::Camera* CameraCreate(int32 width, int32 height, rw::bool32 zBuffer);
+rw::World* LightsCreate(rw::World* world);
 void InitModelIndices();
 // defined in Camera.cpp
 extern bool gPlayerPedVisible;
 
-RwBool Initialise3D(void* param)
+rw::bool32 Initialise3D(void* param)
 {
     if (RsRwInitialize(param))
     {
@@ -587,27 +575,11 @@ void ValidateVersion()
         ;
 }
 
-// InitialiseRenderWare chains this in front of the callback RenderWare had
-static rwD3D9DeviceRestoreCallBack savedD3DDeviceRestoreCallback;
-
-static void D3DDeviceRestoreCallback()
-{
-    if (savedD3DDeviceRestoreCallback)
-        savedD3DDeviceRestoreCallback();
-
-    if (g_realTimeShadowMan.m_initialised)
-        g_realTimeShadowMan.m_needReinit = true;
-    CMirrors::d3dRestored = true;
-    NetHook_DeviceRestored(); // sa-mp
-}
-
 bool CGame::InitialiseRenderWare()
 {
-    RwBBox bbox;
+    rw::BBox bbox;
 
     ValidateVersion();
-    D3DPoolsInitialise();
-
     CTxdStore::Initialise();
     CVisibilityPlugins::Initialise();
 
@@ -618,15 +590,15 @@ bool CGame::InitialiseRenderWare()
     TheCamera.Init();
     TheCamera.SetRwCamera(Scene.camera);
 
-    RwCameraSetFarClipPlane(Scene.camera, 2000.0f);
-    RwCameraSetNearClipPlane(Scene.camera, 0.9f);
+    Scene.camera->setFarPlane(2000.0f);
+    Scene.camera->setNearPlane(0.9f);
 
     CameraSize(Scene.camera, NULL, 0.7f, 4.0f / 3.0f);
 
     bbox.sup.x = bbox.sup.y = bbox.sup.z = 10000.0f;
     bbox.inf.x = bbox.inf.y = bbox.inf.z = -10000.0f;
 
-    Scene.world = RpWorldCreate(&bbox);
+    Scene.world = rw::World::create(&bbox);
     if (Scene.world == NULL)
     {
         CameraDestroy(Scene.camera);
@@ -634,7 +606,7 @@ bool CGame::InitialiseRenderWare()
         return false;
     }
 
-    RpWorldAddCamera(Scene.world, Scene.camera);
+    Scene.world->addCamera(Scene.camera);
 
     LightsCreate(Scene.world);
 
@@ -647,11 +619,11 @@ bool CGame::InitialiseRenderWare()
 
     CPostEffects::Initialise();
 
-    m_pWorkingMatrix1 = RwMatrixCreate();
-    m_pWorkingMatrix2 = RwMatrixCreate();
+    m_pWorkingMatrix1 = rw::Matrix::create();
+    m_pWorkingMatrix2 = rw::Matrix::create();
 
-    savedD3DDeviceRestoreCallback = _rwD3D9DeviceGetRestoreCallback();
-    _rwD3D9DeviceSetRestoreCallback(D3DDeviceRestoreCallback);
+    // deviation: gl3 loses no device, so the original's d3d9 restore callback (which reinits the real time shadows,
+    // the mirrors and sa-mp's device objects) has nothing to chain to
 
     return true;
 }
@@ -680,8 +652,6 @@ bool CGame::Init1(const char* pDatFile)
     CPlaceable::InitMatrixArray();
 
     CIniFile::LoadIniFile();
-    D3DPoolsSetEnabled(0);
-
     currLevel = LEVEL_GENERIC;
     currArea = AREA_MAIN_MAP;
 
@@ -887,8 +857,6 @@ bool CGame::Init3(const char* pDatFile)
     CPad::GetPad(0)->Clear(true, true);
     CPad::GetPad(1)->Clear(true, true);
 
-    D3DPoolsSetEnabled(1);
-
     LoadingScreen("Loading the Game", "Procedural Interiors", NULL);
     g_interiorMan.Init();
 
@@ -899,21 +867,21 @@ bool CGame::Init3(const char* pDatFile)
     return true;
 }
 
-RwCamera* CameraCreate(RwInt32 width, RwInt32 height, RwBool zBuffer)
+rw::Camera* CameraCreate(int32 width, int32 height, rw::bool32 zBuffer)
 {
-    RwCamera* camera;
-    RwRect rect;
+    rw::Camera* camera;
+    rw::Rect rect;
 
-    camera = RwCameraCreate();
+    camera = rw::Camera::create();
     if (camera)
     {
-        RwCameraSetFrame(camera, RwFrameCreate());
-        RwCameraSetRaster(camera, RwRasterCreate(width, height, 0, rwRASTERTYPECAMERA));
+        camera->setFrame(rw::Frame::create());
+        camera->frameBuffer = rw::Raster::create(width, height, 0, rw::Raster::CAMERA);
         if (zBuffer)
-            RwCameraSetZRaster(camera, RwRasterCreate(width, height, 0, rwRASTERTYPEZBUFFER));
+            camera->zBuffer = rw::Raster::create(width, height, 0, rw::Raster::ZBUFFER);
 
-        if (RwCameraGetFrame(camera) && RwCameraGetRaster(camera) && RwCameraGetRaster(camera)->parent &&
-            (!zBuffer || (RwCameraGetZRaster(camera) && RwCameraGetZRaster(camera)->parent)))
+        if (camera->getFrame() && camera->frameBuffer && camera->frameBuffer->parent &&
+            (!zBuffer || (camera->zBuffer && camera->zBuffer->parent)))
         {
             return camera;
         }
@@ -922,52 +890,52 @@ RwCamera* CameraCreate(RwInt32 width, RwInt32 height, RwBool zBuffer)
     return NULL;
 }
 
-RpWorld* LightsCreate(RpWorld* world)
+rw::World* LightsCreate(rw::World* world)
 {
-    RwFrame* frame;
+    rw::Frame* frame;
     int16 ExtraDirNum;
 
     if (world)
     {
-        RwRGBAReal color;
-        RwV3d axis;
+        rw::RGBAf color;
+        rw::V3d axis;
 
-        pAmbient = RpLightCreate(rpLIGHTAMBIENT);
-        RpLightSetFlags(pAmbient, rpLIGHTLIGHTATOMICS);
+        pAmbient = rw::Light::create(rw::Light::AMBIENT);
+        pAmbient->setFlags(rw::Light::LIGHTATOMICS);
         color.red = 0.25f;
         color.green = 0.25f;
         color.blue = 0.2f;
-        RpLightSetColor(pAmbient, &color);
+        pAmbient->setColor(color.red, color.green, color.blue);
 
-        pDirect = RpLightCreate(rpLIGHTDIRECTIONAL);
-        RpLightSetFlags(pDirect, rpLIGHTLIGHTATOMICS);
+        pDirect = rw::Light::create(rw::Light::DIRECTIONAL);
+        pDirect->setFlags(rw::Light::LIGHTATOMICS);
         color.red = 1.0f;
         color.green = 0.85f;
         color.blue = 0.45f;
-        RpLightSetColor(pDirect, &color);
-        RpLightSetRadius(pDirect, 2.0f);
-        frame = RwFrameCreate();
-        RpLightSetFrame(pDirect, frame);
+        pDirect->setColor(color.red, color.green, color.blue);
+        pDirect->radius = 2.0f;
+        frame = rw::Frame::create();
+        pDirect->setFrame(frame);
         axis.x = 1.0f;
         axis.y = 1.0f;
         axis.z = 0.0f;
-        RwFrameRotate(frame, &axis, 160.0f, rwCOMBINEPRECONCAT);
+        frame->rotate(&axis, 160.0f, rw::COMBINEPRECONCAT);
 
-        RpWorldAddLight(world, pAmbient);
-        RpWorldAddLight(world, pDirect);
+        world->addLight(pAmbient);
+        world->addLight(pDirect);
 
         for (ExtraDirNum = 0; ExtraDirNum < 6; ExtraDirNum++)
         {
-            pExtraDirectionals[ExtraDirNum] = RpLightCreate(rpLIGHTDIRECTIONAL);
-            RpLightSetFlags(pExtraDirectionals[ExtraDirNum], 0);
+            pExtraDirectionals[ExtraDirNum] = rw::Light::create(rw::Light::DIRECTIONAL);
+            pExtraDirectionals[ExtraDirNum]->setFlags(0);
             color.red = 1.0f;
             color.green = 0.5f;
             color.blue = 0.0f;
-            RpLightSetColor(pExtraDirectionals[ExtraDirNum], &color);
-            RpLightSetRadius(pExtraDirectionals[ExtraDirNum], 2.0f);
-            frame = RwFrameCreate();
-            RpLightSetFrame(pExtraDirectionals[ExtraDirNum], frame);
-            RpWorldAddLight(world, pExtraDirectionals[ExtraDirNum]);
+            pExtraDirectionals[ExtraDirNum]->setColor(color.red, color.green, color.blue);
+            pExtraDirectionals[ExtraDirNum]->radius = 2.0f;
+            frame = rw::Frame::create();
+            pExtraDirectionals[ExtraDirNum]->setFrame(frame);
+            world->addLight(pExtraDirectionals[ExtraDirNum]);
         }
         return world;
     }

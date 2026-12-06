@@ -556,10 +556,10 @@ void CScriptWorld::InitInitil2()
         pBulb->m_nPhysicalFlags.bOnlyDamagedByPlayer = TRUE;
 
         // the effect shot lights play, attached to the bulb
-        RwV3d fxPos = {0.0f, 1.181f, 0.768f};
+        rw::V3d fxPos = {0.0f, 1.181f, 0.768f};
         if (!pBulb->GetRwObject())
             pBulb->CreateRwObject();
-        RwMatrix* pParentMat = pBulb->GetRwMatrix();
+        rw::Matrix* pParentMat = pBulb->GetRwMatrix();
         if (pParentMat)
         {
             char fxName[] = "SHOOTLIGHT";

@@ -30,7 +30,6 @@
 #include "color.h"
 #include "sprite2d.h"
 
-#include <rwcore.h>
 
 // LittleTest
 #include "../Core/Pad.h"
@@ -79,7 +78,7 @@ CStencilShadowEdge* pStencilShadowEdges;
 CStencilShadowObject* pStencilShadowObjects;
 CStencilShadowObject* pFreeStencilShadowObjects;
 
-RwV3d vecStencilShadowLightDirection = {1.0f, 1.0f, -2.0f};
+rw::V3d vecStencilShadowLightDirection = {1.0f, 1.0f, -2.0f};
 
 /* A shadow's silhouette edges, while it's built: pairs of indices into pointOut */
 struct CStencilShadowEdge
@@ -100,9 +99,9 @@ void ResetStencilShadowBuffers()
 }
 
 // takes indices from the temporary buffer
-RwImVertexIndex* AllocStencilShadowIndices(int32* pFirstIndex, int32 numIndices)
+uint16* AllocStencilShadowIndices(int32* pFirstIndex, int32 numIndices)
 {
-    RwImVertexIndex* pIndices = &TempBufferRenderIndexList[TempBufferIndicesStored];
+    uint16* pIndices = &TempBufferRenderIndexList[TempBufferIndicesStored];
 
     *pFirstIndex = TempBufferIndicesStored;
     TempBufferIndicesStored += numIndices;
@@ -110,9 +109,9 @@ RwImVertexIndex* AllocStencilShadowIndices(int32* pFirstIndex, int32 numIndices)
 }
 
 // takes vertices from the temporary buffer
-RwIm3DVertex* AllocStencilShadowVertices(int32 numVertices)
+rw::RWDEVICE::Im3DVertex* AllocStencilShadowVertices(int32 numVertices)
 {
-    RwIm3DVertex* pVertices = &TempVertexBuffer.m_3d[TempBufferVerticesStored];
+    rw::RWDEVICE::Im3DVertex* pVertices = &TempVertexBuffer.m_3d[TempBufferVerticesStored];
     TempBufferVerticesStored += numVertices;
     return pVertices;
 }
@@ -137,7 +136,7 @@ bool AreStencilShadowsEnabled()
 {
     bool bEnabled = false;
 
-    if (g_fx.GetFxQuality() >= FX_QUALITY_MEDIUM && RwRasterGetDepth(RwCameraGetRaster(Scene.camera)) >= STENCIL_SHADOW_MIN_RASTER_DEPTH)
+    if (g_fx.GetFxQuality() >= FX_QUALITY_MEDIUM && Scene.camera->frameBuffer->depth >= STENCIL_SHADOW_MIN_RASTER_DEPTH)
         bEnabled = true;
     return bEnabled;
 }
@@ -147,7 +146,7 @@ static bool (*const portAreStencilShadowsEnabled)() __attribute__((used)) = AreS
 
 bool InitUnknownRenderingSubsystem()
 {
-    RwD3D9SetStencilClear(0);
+    // the original sets d3d9's stencil clear value to 0, gl's default
     pFreeStencilShadowObjects = aStencilShadowObjects;
     pStencilShadowObjects = NULL;
     for (int32 i = 0; i < MAX_STENCIL_SHADOW_OBJECTS; i++)
@@ -581,62 +580,58 @@ bool RenderStencilShadows() // named from what it does (PC only)
     if (!AreStencilShadowsEnabled())
         return false;
 
-    RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void*)FALSE);
-    RwRenderStateSet(rwRENDERSTATESTENCILENABLE, (void*)TRUE);
-    RwRenderStateSet(rwRENDERSTATESHADEMODE, (void*)rwSHADEMODEFLAT);
-    RwRenderStateSet(rwRENDERSTATEFOGENABLE, (void*)FALSE);
-    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, NULL);
-    RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void*)TRUE);
-    RwRenderStateSet(rwRENDERSTATESRCBLEND, (void*)rwBLENDZERO);
-    RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void*)rwBLENDONE);
-    RwRenderStateSet(rwRENDERSTATESTENCILFUNCTIONMASK, (void*)0xffffffff);
-    RwRenderStateSet(rwRENDERSTATESTENCILFUNCTIONWRITEMASK, (void*)0xffffffff);
-    RwRenderStateSet(rwRENDERSTATESTENCILFUNCTION, (void*)rwSTENCILFUNCTIONALWAYS);
-    RwRenderStateSet(rwRENDERSTATESTENCILFAIL, (void*)rwSTENCILOPERATIONKEEP);
-    RwRenderStateSet(rwRENDERSTATESTENCILZFAIL, (void*)rwSTENCILOPERATIONKEEP);
-    RwRenderStateSet(rwRENDERSTATESTENCILPASS, (void*)rwSTENCILOPERATIONKEEP);
-    RwRenderStateSet(rwRENDERSTATESTENCILFUNCTIONREF, (void*)0);
-    RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void*)TRUE);
-    RwRenderStateSet(rwRENDERSTATESTENCILZFAIL, (void*)rwSTENCILOPERATIONINCR);
-    RwRenderStateSet(rwRENDERSTATECULLMODE, (void*)rwCULLMODECULLFRONT);
+    rw::SetRenderState(rw::ZWRITEENABLE, FALSE);
+    rw::SetRenderState(rw::STENCILENABLE, TRUE);
+    rw::SetRenderState(rw::FOGENABLE, FALSE);
+    rw::SetRenderStatePtr(rw::TEXTURERASTER, nullptr);
+    rw::SetRenderState(rw::VERTEXALPHA, TRUE);
+    rw::SetRenderState(rw::SRCBLEND, rw::BLENDZERO);
+    rw::SetRenderState(rw::DESTBLEND, rw::BLENDONE);
+    rw::SetRenderState(rw::STENCILFUNCTIONMASK, 0xffffffff);
+    rw::SetRenderState(rw::STENCILFUNCTIONWRITEMASK, 0xffffffff);
+    rw::SetRenderState(rw::STENCILFUNCTION, rw::STENCILALWAYS);
+    rw::SetRenderState(rw::STENCILFAIL, rw::STENCILKEEP);
+    rw::SetRenderState(rw::STENCILZFAIL, rw::STENCILKEEP);
+    rw::SetRenderState(rw::STENCILPASS, rw::STENCILKEEP);
+    rw::SetRenderState(rw::STENCILFUNCTIONREF, 0);
+    rw::SetRenderState(rw::ZTESTENABLE, TRUE);
+    rw::SetRenderState(rw::STENCILZFAIL, rw::STENCILINCSAT);
+    rw::SetRenderState(rw::CULLMODE, rw::CULLFRONT);
     RenderStencilShadowVolumes(CRGBA(0, 0, 0, 255));
-    RwRenderStateSet(rwRENDERSTATESTENCILZFAIL, (void*)rwSTENCILOPERATIONDECR);
-    RwRenderStateSet(rwRENDERSTATECULLMODE, (void*)rwCULLMODECULLBACK);
+    rw::SetRenderState(rw::STENCILZFAIL, rw::STENCILDECSAT);
+    rw::SetRenderState(rw::CULLMODE, rw::CULLBACK);
     RenderStencilShadowVolumes(CRGBA(0, 0, 0, 255));
-    RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void*)FALSE);
-    RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void*)TRUE);
-    RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void*)TRUE);
-    RwRenderStateSet(rwRENDERSTATESTENCILENABLE, (void*)FALSE);
-    RwRenderStateSet(rwRENDERSTATESHADEMODE, (void*)rwSHADEMODEGOURAUD);
-    RwRenderStateSet(rwRENDERSTATECULLMODE, (void*)rwCULLMODECULLBACK);
+    rw::SetRenderState(rw::VERTEXALPHA, FALSE);
+    rw::SetRenderState(rw::ZWRITEENABLE, TRUE);
+    rw::SetRenderState(rw::ZTESTENABLE, TRUE);
+    rw::SetRenderState(rw::STENCILENABLE, FALSE);
+    rw::SetRenderState(rw::CULLMODE, rw::CULLBACK);
 
-    RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void*)FALSE);
-    RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void*)FALSE);
-    RwRenderStateSet(rwRENDERSTATESTENCILENABLE, (void*)TRUE);
-    RwRenderStateSet(rwRENDERSTATEFOGENABLE, (void*)FALSE);
-    RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void*)TRUE);
-    RwRenderStateSet(rwRENDERSTATESRCBLEND, (void*)rwBLENDSRCALPHA);
-    RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void*)rwBLENDINVSRCALPHA);
-    RwRenderStateSet(rwRENDERSTATESHADEMODE, (void*)rwSHADEMODEFLAT);
-    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, NULL);
-    RwRenderStateSet(rwRENDERSTATECULLMODE, (void*)rwCULLMODECULLNONE);
-    RwRenderStateSet(rwRENDERSTATESTENCILFUNCTIONREF, (void*)1);
-    RwRenderStateSet(rwRENDERSTATESTENCILFUNCTION, (void*)rwSTENCILFUNCTIONLESSEQUAL);
-    RwRenderStateSet(rwRENDERSTATESTENCILFAIL, (void*)rwSTENCILOPERATIONKEEP);
-    RwRenderStateSet(rwRENDERSTATESTENCILZFAIL, (void*)rwSTENCILOPERATIONKEEP);
-    RwRenderStateSet(rwRENDERSTATESTENCILPASS, (void*)rwSTENCILOPERATIONKEEP);
+    rw::SetRenderState(rw::ZWRITEENABLE, FALSE);
+    rw::SetRenderState(rw::ZTESTENABLE, FALSE);
+    rw::SetRenderState(rw::STENCILENABLE, TRUE);
+    rw::SetRenderState(rw::FOGENABLE, FALSE);
+    rw::SetRenderState(rw::VERTEXALPHA, TRUE);
+    rw::SetRenderState(rw::SRCBLEND, rw::BLENDSRCALPHA);
+    rw::SetRenderState(rw::DESTBLEND, rw::BLENDINVSRCALPHA);
+    rw::SetRenderStatePtr(rw::TEXTURERASTER, nullptr);
+    rw::SetRenderState(rw::CULLMODE, rw::CULLNONE);
+    rw::SetRenderState(rw::STENCILFUNCTIONREF, 1);
+    rw::SetRenderState(rw::STENCILFUNCTION, rw::STENCILLESSEQUAL);
+    rw::SetRenderState(rw::STENCILFAIL, rw::STENCILKEEP);
+    rw::SetRenderState(rw::STENCILZFAIL, rw::STENCILKEEP);
+    rw::SetRenderState(rw::STENCILPASS, rw::STENCILKEEP);
     CSprite2d::InitPerFrame();
 
     CRGBA colour(0, 0, 0, 80); // samp: darker shadows
 
     colour.alpha = (colour.alpha * CTimeCycle::GetShadowStrength()) >> 8;
     CSprite2d::DrawRect(CRect(0.0f, 0.0f, (float)RsGlobal.screenWidth, (float)RsGlobal.screenHeight), colour);
-    RwRenderStateSet(rwRENDERSTATESTENCILENABLE, (void*)FALSE);
-    RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void*)TRUE);
-    RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void*)TRUE);
-    RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void*)FALSE);
-    RwRenderStateSet(rwRENDERSTATESHADEMODE, (void*)rwSHADEMODEGOURAUD);
-    RwRenderStateSet(rwRENDERSTATECULLMODE, (void*)rwCULLMODECULLBACK);
+    rw::SetRenderState(rw::STENCILENABLE, FALSE);
+    rw::SetRenderState(rw::ZWRITEENABLE, TRUE);
+    rw::SetRenderState(rw::ZTESTENABLE, TRUE);
+    rw::SetRenderState(rw::VERTEXALPHA, FALSE);
+    rw::SetRenderState(rw::CULLMODE, rw::CULLBACK);
     return true;
 }
 
@@ -673,12 +668,12 @@ void FlushStencilShadowBuffersIfFull(int32 numIndices, int32 numVertices)
     {
         if (TempBufferIndicesStored && TempBufferVerticesStored)
         {
-            RwRenderStateSet(rwRENDERSTATETEXTURERASTER, NULL);
+            rw::SetRenderStatePtr(rw::TEXTURERASTER, nullptr);
             LittleTest();
-            if (RwIm3DTransform(TempVertexBuffer.m_3d, TempBufferVerticesStored, NULL, rwIM3D_VERTEXXYZ | rwIM3D_VERTEXRGBA))
+            rw::im3d::Transform(TempVertexBuffer.m_3d, TempBufferVerticesStored, NULL, rw::im3d::VERTEXXYZ | rw::im3d::VERTEXRGBA);
             {
-                RwIm3DRenderIndexedPrimitive(rwPRIMTYPETRILIST, TempBufferRenderIndexList, TempBufferIndicesStored);
-                RwIm3DEnd();
+                rw::im3d::RenderIndexedPrimitive(rw::PRIMTYPETRILIST, TempBufferRenderIndexList, TempBufferIndicesStored);
+                rw::im3d::End();
             }
             TempBufferVerticesStored = 0;
             TempBufferIndicesStored = 0;
@@ -716,32 +711,44 @@ bool RenderStencilShadowVolumes(const CRGBA& colourArg)
 
             i += 6;
             FlushStencilShadowBuffersIfFull(6, 6);
-            RwImVertexIndex* pIndices = AllocStencilShadowIndices(&first, 6);
+            uint16* pIndices = AllocStencilShadowIndices(&first, 6);
             pIndices[0] = first;
             pIndices[1] = first + 1;
             pIndices[2] = first + 2;
             pIndices[3] = first + 3;
             pIndices[4] = first + 4;
             pIndices[5] = first + 5;
-            RwIm3DVertex* pBase = AllocStencilShadowVertices(6);
-            RwIm3DVertex* pVertices = pBase;
-            RwIm3DVertexSetPos(pVertices, v0.x, v0.y, v0.z);
-            RwIm3DVertexSetRGBA(pVertices, colour.red, colour.green, colour.blue, colour.alpha);
+            rw::RWDEVICE::Im3DVertex* pBase = AllocStencilShadowVertices(6);
+            rw::RWDEVICE::Im3DVertex* pVertices = pBase;
+            pVertices->setX(v0.x);
+            pVertices->setY(v0.y);
+            pVertices->setZ(v0.z);
+            pVertices->setColor(colour.red, colour.green, colour.blue, colour.alpha);
             pVertices = &pBase[1];
-            RwIm3DVertexSetPos(pVertices, v1.x, v1.y, v1.z);
-            RwIm3DVertexSetRGBA(pVertices, colour.red, colour.green, colour.blue, colour.alpha);
+            pVertices->setX(v1.x);
+            pVertices->setY(v1.y);
+            pVertices->setZ(v1.z);
+            pVertices->setColor(colour.red, colour.green, colour.blue, colour.alpha);
             pVertices = &pBase[2];
-            RwIm3DVertexSetPos(pVertices, v2.x, v2.y, v2.z);
-            RwIm3DVertexSetRGBA(pVertices, colour.red, colour.green, colour.blue, colour.alpha);
+            pVertices->setX(v2.x);
+            pVertices->setY(v2.y);
+            pVertices->setZ(v2.z);
+            pVertices->setColor(colour.red, colour.green, colour.blue, colour.alpha);
             pVertices = &pBase[3];
-            RwIm3DVertexSetPos(pVertices, v3.x, v3.y, v3.z);
-            RwIm3DVertexSetRGBA(pVertices, colour.red, colour.green, colour.blue, colour.alpha);
+            pVertices->setX(v3.x);
+            pVertices->setY(v3.y);
+            pVertices->setZ(v3.z);
+            pVertices->setColor(colour.red, colour.green, colour.blue, colour.alpha);
             pVertices = &pBase[4];
-            RwIm3DVertexSetPos(pVertices, v4.x, v4.y, v4.z);
-            RwIm3DVertexSetRGBA(pVertices, colour.red, colour.green, colour.blue, colour.alpha);
+            pVertices->setX(v4.x);
+            pVertices->setY(v4.y);
+            pVertices->setZ(v4.z);
+            pVertices->setColor(colour.red, colour.green, colour.blue, colour.alpha);
             pVertices = &pBase[5];
-            RwIm3DVertexSetPos(pVertices, v5.x, v5.y, v5.z);
-            RwIm3DVertexSetRGBA(pVertices, colour.red, colour.green, colour.blue, colour.alpha);
+            pVertices->setX(v5.x);
+            pVertices->setY(v5.y);
+            pVertices->setZ(v5.z);
+            pVertices->setColor(colour.red, colour.green, colour.blue, colour.alpha);
         }
         if ((pObject->m_nNumVertices / 3) & 1)
         {
@@ -751,31 +758,37 @@ bool RenderStencilShadowVolumes(const CRGBA& colourArg)
             int32 first;
 
             FlushStencilShadowBuffersIfFull(3, 3);
-            RwImVertexIndex* pIndices = AllocStencilShadowIndices(&first, 3);
+            uint16* pIndices = AllocStencilShadowIndices(&first, 3);
             pIndices[0] = first;
             pIndices[1] = first + 1;
             pIndices[2] = first + 2;
-            RwIm3DVertex* pBase = AllocStencilShadowVertices(3);
-            RwIm3DVertex* pVertices = pBase;
-            RwIm3DVertexSetPos(pVertices, v0.x, v0.y, v0.z);
-            RwIm3DVertexSetRGBA(pVertices, colour.red, colour.green, colour.blue, colour.alpha);
+            rw::RWDEVICE::Im3DVertex* pBase = AllocStencilShadowVertices(3);
+            rw::RWDEVICE::Im3DVertex* pVertices = pBase;
+            pVertices->setX(v0.x);
+            pVertices->setY(v0.y);
+            pVertices->setZ(v0.z);
+            pVertices->setColor(colour.red, colour.green, colour.blue, colour.alpha);
             pVertices = &pBase[1];
-            RwIm3DVertexSetPos(pVertices, v1.x, v1.y, v1.z);
-            RwIm3DVertexSetRGBA(pVertices, colour.red, colour.green, colour.blue, colour.alpha);
+            pVertices->setX(v1.x);
+            pVertices->setY(v1.y);
+            pVertices->setZ(v1.z);
+            pVertices->setColor(colour.red, colour.green, colour.blue, colour.alpha);
             pVertices = &pBase[2];
-            RwIm3DVertexSetPos(pVertices, v2.x, v2.y, v2.z);
-            RwIm3DVertexSetRGBA(pVertices, colour.red, colour.green, colour.blue, colour.alpha);
+            pVertices->setX(v2.x);
+            pVertices->setY(v2.y);
+            pVertices->setZ(v2.z);
+            pVertices->setColor(colour.red, colour.green, colour.blue, colour.alpha);
         }
     }
 
     if (TempBufferIndicesStored && TempBufferVerticesStored)
     {
-        RwRenderStateSet(rwRENDERSTATETEXTURERASTER, NULL);
+        rw::SetRenderStatePtr(rw::TEXTURERASTER, nullptr);
         LittleTest();
-        if (RwIm3DTransform(TempVertexBuffer.m_3d, TempBufferVerticesStored, NULL, rwIM3D_VERTEXXYZ | rwIM3D_VERTEXRGBA))
+        rw::im3d::Transform(TempVertexBuffer.m_3d, TempBufferVerticesStored, NULL, rw::im3d::VERTEXXYZ | rw::im3d::VERTEXRGBA);
         {
-            RwIm3DRenderIndexedPrimitive(rwPRIMTYPETRILIST, TempBufferRenderIndexList, TempBufferIndicesStored);
-            RwIm3DEnd();
+            rw::im3d::RenderIndexedPrimitive(rw::PRIMTYPETRILIST, TempBufferRenderIndexList, TempBufferIndicesStored);
+            rw::im3d::End();
         }
         TempBufferVerticesStored = 0;
         TempBufferIndicesStored = 0;

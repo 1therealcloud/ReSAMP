@@ -18,7 +18,7 @@ RsEventStatus HandleKeyDown(RsKeyStatus* pKeyStatus)
 {
     CPad* pad0 = CPad::GetPad(0);
     CPad* pad1 = CPad::GetPad(1);
-    RwInt32 c = pKeyStatus->keyCharCode;
+    int32 c = pKeyStatus->keyCharCode;
 
     if (c != rsNULL)
     {
@@ -308,7 +308,7 @@ RsEventStatus HandleKeyUp(RsKeyStatus* pKeyStatus)
 {
     CPad* pad0 = CPad::GetPad(0);
     CPad* pad1 = CPad::GetPad(1);
-    RwInt32 c = pKeyStatus->keyCharCode;
+    int32 c = pKeyStatus->keyCharCode;
 
     if (c != rsNULL)
     {
@@ -614,12 +614,12 @@ static RsEventStatus KeyboardHandler(RsEvent event, void* param)
 // unless the menu is up or pad one is mapped to pad two, and uses 0 for PadID when it isn't mapped. The flag is
 // tested twice, once for PadID and once for UsingDebugPad: cl threads the second test, which lays the `PadID = 0`
 // arm out after the loop's first call and jumps back from it, as the original does (one if/else for both doesn't).
-static RsEventStatus HandlePadButtonDown(RwInt32* pPadID)
+static RsEventStatus HandlePadButtonDown(int32* pPadID)
 {
     bool UsingDebugPad = false;
-    RwInt32 PadID;
+    int32 PadID;
     eJOY_BUTTONS JoyButtonPressed;
-    RwInt32 ButtonNum;
+    int32 ButtonNum;
 
     PadID = *pPadID;
     CPad::GetPad(PadID);
@@ -651,13 +651,13 @@ static RsEventStatus HandlePadButtonDown(RwInt32* pPadID)
 
 // Android's HandlePadUp, with PC's tests as in HandlePadButtonDown (the flag tested twice), and none of it during a
 // fixed or fly-by camera.
-static RsEventStatus HandlePadButtonUp(RwInt32* pPadID)
+static RsEventStatus HandlePadButtonUp(int32* pPadID)
 {
     bool UsingDebugPad = false;
     bool InCutScene = false;
-    RwInt32 PadID;
+    int32 PadID;
     eJOY_BUTTONS JoyButtonReleased;
-    RwInt32 ButtonNum;
+    int32 ButtonNum;
 
     PadID = *pPadID;
     CPad::GetPad(PadID);
@@ -696,12 +696,12 @@ static RsEventStatus PadHandler(RsEvent event, void* param)
     {
         case rsPADBUTTONDOWN:
         {
-            return HandlePadButtonDown((RwInt32*)param);
+            return HandlePadButtonDown((int32*)param);
         }
 
         case rsPADBUTTONUP:
         {
-            return HandlePadButtonUp((RwInt32*)param);
+            return HandlePadButtonUp((int32*)param);
         }
 
         default:
@@ -711,7 +711,7 @@ static RsEventStatus PadHandler(RsEvent event, void* param)
     }
 }
 
-RwBool AttachInputDevices()
+rw::bool32 AttachInputDevices()
 {
     RsInputDeviceAttach(rsKEYBOARD, KeyboardHandler);
     RsInputDeviceAttach(rsPAD, PadHandler);

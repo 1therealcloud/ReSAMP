@@ -51,7 +51,7 @@ void CAEFireAudioEntity::AddAudioEvent(tAudioEvent AudioEvent, CVector& vPositio
 void CAEFireAudioEntity::UpdateParameters(CAESound* pSound, int16 PlayTime)
 {
     float fOldEmittedVolume;
-    RwMatrix mFireMatrix;
+    rw::Matrix mFireMatrix;
 
     if (PlayTime > 0)
     {

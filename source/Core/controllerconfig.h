@@ -4,7 +4,6 @@
 #include "../skeleton/skeleton.h"
 #include "dma.h"
 
-#include <rwcore.h>
 #include <stdint.h>
 
 // deviation: directinput's DIJOYSTATE2, laid out as it was (0x110 bytes), filled from sdl's gamepads (osw.cpp)
@@ -262,19 +261,19 @@ public:
     void InitDefaultControlConfigMouse(const CMouseControllerState& MouseSetUp, bool bMouseControls);
     void InitDefaultControlConfigJoyPad(uint32 NumButtons);
     void InitialiseControllerActionNameArray();
-    void UpdateJoyInConfigMenus_ButtonDown(RwInt32 ButtonPress, int PadNumber);
-    void AffectControllerStateOn_ButtonDown(RwInt32 ButtonPress, eControllerType ControllerType);
-    void AffectControllerStateOn_ButtonDown_Driving(RwInt32 ButtonPress, eControllerType ControllerType, CControllerState& ControllerToUpdate);
-    void AffectControllerStateOn_ButtonDown_FirstPersonOnly(RwInt32 ButtonPress, eControllerType ControllerType, CControllerState& ControllerToUpdate);
-    void AffectControllerStateOn_ButtonDown_ThirdPersonOnly(RwInt32 ButtonPress, eControllerType ControllerType, CControllerState& ControllerToUpdate);
-    void AffectControllerStateOn_ButtonDown_FirstAndThirdPersonOnly(RwInt32 ButtonPress, eControllerType ControllerType, CControllerState& ControllerToUpdate);
-    void AffectControllerStateOn_ButtonDown_VehicleAndThirdPersonOnly(RwInt32 ButtonPress, eControllerType ControllerType, CControllerState& ControllerToUpdate);
-    void AffectControllerStateOn_ButtonDown_AllStates(RwInt32 ButtonPress, eControllerType ControllerType, CControllerState& ControllerToUpdate);
+    void UpdateJoyInConfigMenus_ButtonDown(int32 ButtonPress, int PadNumber);
+    void AffectControllerStateOn_ButtonDown(int32 ButtonPress, eControllerType ControllerType);
+    void AffectControllerStateOn_ButtonDown_Driving(int32 ButtonPress, eControllerType ControllerType, CControllerState& ControllerToUpdate);
+    void AffectControllerStateOn_ButtonDown_FirstPersonOnly(int32 ButtonPress, eControllerType ControllerType, CControllerState& ControllerToUpdate);
+    void AffectControllerStateOn_ButtonDown_ThirdPersonOnly(int32 ButtonPress, eControllerType ControllerType, CControllerState& ControllerToUpdate);
+    void AffectControllerStateOn_ButtonDown_FirstAndThirdPersonOnly(int32 ButtonPress, eControllerType ControllerType, CControllerState& ControllerToUpdate);
+    void AffectControllerStateOn_ButtonDown_VehicleAndThirdPersonOnly(int32 ButtonPress, eControllerType ControllerType, CControllerState& ControllerToUpdate);
+    void AffectControllerStateOn_ButtonDown_AllStates(int32 ButtonPress, eControllerType ControllerType, CControllerState& ControllerToUpdate);
     void ClearSimButtonPressCheckers();
     eACTION_TYPE GetActionType(e_ControllerAction Action);
-    void UpdateJoyInConfigMenus_ButtonUp(RwInt32 ButtonPress, int PadNumber);
-    void AffectControllerStateOn_ButtonUp(RwInt32 ButtonPress, eControllerType ControllerType);
-    void AffectControllerStateOn_ButtonUp_All_Player_States(RwInt32 ButtonPress, eControllerType ControllerType, CControllerState& ControllerToUpdate);
+    void UpdateJoyInConfigMenus_ButtonUp(int32 ButtonPress, int PadNumber);
+    void AffectControllerStateOn_ButtonUp(int32 ButtonPress, eControllerType ControllerType);
+    void AffectControllerStateOn_ButtonUp_All_Player_States(int32 ButtonPress, eControllerType ControllerType, CControllerState& ControllerToUpdate);
     void ClearSettingsAssociatedWithAction(e_ControllerAction Action, eControllerType ArrayToEnter);
     void ClearUniquePcButtons();
     void MakeControllerActionsBlank();
@@ -294,7 +293,7 @@ public:
     int32 GetControllerKeyAssociatedWithAction(e_ControllerAction Action, eControllerType ControllerArraytoEnter);
     void SetMouseButtonAssociatedWithAction(e_ControllerAction Action, int32 MouseAction);
     int32 GetMouseButtonAssociatedWithAction(e_ControllerAction Action);
-    void DeleteMatchingActionInitiators(e_ControllerAction Action, RwInt32 KeyToBeChecked, eControllerType ControllerTypeToBeChecked);
+    void DeleteMatchingActionInitiators(e_ControllerAction Action, int32 KeyToBeChecked, eControllerType ControllerTypeToBeChecked);
     void AffectPadFromKeyBoard();
     void AffectPadFromMouse();
     bool GetIsKeyboardKeyDown(RsKeyCodes RwKeyCodeToCheck);
@@ -305,13 +304,13 @@ public:
     bool LoadSettings(s_native FileHandle);
 
 protected:
-    void DeleteMatchingCommonControls(e_ControllerAction Action, RwInt32 KeyToBeChecked, eControllerType ControllerTypeToBeChecked);
-    void DeleteMatching3rdPersonControls(e_ControllerAction Action, RwInt32 KeyToBeChecked, eControllerType ControllerTypeToBeChecked);
-    void DeleteMatchingVehicleControls(e_ControllerAction Action, RwInt32 KeyToBeChecked, eControllerType ControllerTypeToBeChecked);
-    void DeleteMatchingVehicle_3rdPersonControls(e_ControllerAction Action, RwInt32 KeyToBeChecked, eControllerType ControllerTypeToBeChecked);
-    void DeleteMatching1rstPersonControls(e_ControllerAction Action, RwInt32 KeyToBeChecked, eControllerType ControllerTypeToBeChecked);
-    void DeleteMatching1rst3rdPersonControls(e_ControllerAction Action, RwInt32 KeyToBeChecked, eControllerType ControllerTypeToBeChecked);
-    bool GetIsKeyBlank(RwInt32 KeyToBeChecked, eControllerType ControllerTypeToBeChecked);
+    void DeleteMatchingCommonControls(e_ControllerAction Action, int32 KeyToBeChecked, eControllerType ControllerTypeToBeChecked);
+    void DeleteMatching3rdPersonControls(e_ControllerAction Action, int32 KeyToBeChecked, eControllerType ControllerTypeToBeChecked);
+    void DeleteMatchingVehicleControls(e_ControllerAction Action, int32 KeyToBeChecked, eControllerType ControllerTypeToBeChecked);
+    void DeleteMatchingVehicle_3rdPersonControls(e_ControllerAction Action, int32 KeyToBeChecked, eControllerType ControllerTypeToBeChecked);
+    void DeleteMatching1rstPersonControls(e_ControllerAction Action, int32 KeyToBeChecked, eControllerType ControllerTypeToBeChecked);
+    void DeleteMatching1rst3rdPersonControls(e_ControllerAction Action, int32 KeyToBeChecked, eControllerType ControllerTypeToBeChecked);
+    bool GetIsKeyBlank(int32 KeyToBeChecked, eControllerType ControllerTypeToBeChecked);
 };
 
 // defined in ControllerConfig.cpp

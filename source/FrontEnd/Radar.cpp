@@ -36,7 +36,6 @@
 #include "hud.h"
 #include "hud_colour.h"
 
-#include <rwcore.h>
 
 #include <stdio.h>
 
@@ -148,22 +147,21 @@ void CRadar::DrawRadarMask()
     CVector2D radarPt;
     int32 i, j;
 
-    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, NULL);
-    RwRenderStateSet(rwRENDERSTATESRCBLEND, (void*)rwBLENDSRCALPHA);
-    RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void*)rwBLENDINVSRCALPHA);
-    RwRenderStateSet(rwRENDERSTATEFOGENABLE, (void*)FALSE);
-    RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, (void*)rwFILTERLINEAR);
-    RwRenderStateSet(rwRENDERSTATESHADEMODE, (void*)rwSHADEMODEFLAT);
-    RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void*)FALSE);
-    RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void*)TRUE);
-    RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void*)TRUE);
-    RwRenderStateSet(rwRENDERSTATEALPHATESTFUNCTION, (void*)rwALPHATESTFUNCTIONALWAYS);
+    rw::SetRenderStatePtr(rw::TEXTURERASTER, nullptr);
+    rw::SetRenderState(rw::SRCBLEND, rw::BLENDSRCALPHA);
+    rw::SetRenderState(rw::DESTBLEND, rw::BLENDINVSRCALPHA);
+    rw::SetRenderState(rw::FOGENABLE, FALSE);
+    rw::SetRenderState(rw::TEXTUREFILTER, rw::Texture::LINEAR);
+    rw::SetRenderState(rw::ZTESTENABLE, FALSE);
+    rw::SetRenderState(rw::ZWRITEENABLE, TRUE);
+    rw::SetRenderState(rw::VERTEXALPHA, TRUE);
+    rw::SetRenderState(rw::ALPHATESTFUNC, rw::ALPHAALWAYS);
 
     for (i = 0; i < 4; i++)
         TransformRadarPointToScreenSpace(screenPt[i], radarCorners[i]);
 
-    CSprite2d::SetMaskVertices(4, (float*)screenPt, RwIm2DGetFarScreenZ());
-    RwIm2DRenderPrimitive_BUGFIX(rwPRIMTYPETRIFAN, CSprite2d::maVertices, 4);
+    CSprite2d::SetMaskVertices(4, (float*)screenPt, rw::im2d::GetFarZ());
+    rw::im2d::RenderPrimitive(rw::PRIMTYPETRIFAN, CSprite2d::maVertices, 4);
 
     for (i = 0; i < 4; i++)
     {
@@ -176,10 +174,10 @@ void CRadar::DrawRadarMask()
             TransformRadarPointToScreenSpace(screenPt[j + 1], radarPt);
         }
         CSprite2d::SetMaskVertices(8, (float*)screenPt, CSprite2d::NearScreenZ);
-        RwIm2DRenderPrimitive_BUGFIX(rwPRIMTYPETRIFAN, CSprite2d::maVertices, 8);
+        rw::im2d::RenderPrimitive(rw::PRIMTYPETRIFAN, CSprite2d::maVertices, 8);
     }
 
-    RwRenderStateSet(rwRENDERSTATEALPHATESTFUNCTION, (void*)rwALPHATESTFUNCTIONGREATER);
+    rw::SetRenderState(rw::ALPHATESTFUNC, rw::ALPHAGREATEREQUAL);
 }
 
 void CRadar::StreamRadarSections(const CVector& posn)
@@ -907,7 +905,7 @@ void CRadar::ShowRadarTraceWithHeight(float fXPos, float fYPos, uint32 Size, uin
         LimitToMap(&fXPos, &fYPos);
     }
 
-    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, NULL);
+    rw::SetRenderStatePtr(rw::TEXTURERASTER, nullptr);
 
     switch (h)
     {
@@ -1340,11 +1338,11 @@ void CRadar::DrawAreaOnRadar(const CRect& rect, const CRGBA& rgba, bool bFullMap
         }
     }
 
-    RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void*)TRUE);
-    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, NULL);
+    rw::SetRenderState(rw::VERTEXALPHA, TRUE);
+    rw::SetRenderStatePtr(rw::TEXTURERASTER, nullptr);
     CSprite2d::SetVertices(num, (float*)sc, (float*)tc, rgba);
     if (num > 2)
-        RwIm2DRenderPrimitive_BUGFIX(rwPRIMTYPETRIFAN, CSprite2d::maVertices, num);
+        rw::im2d::RenderPrimitive(rw::PRIMTYPETRIFAN, CSprite2d::maVertices, num);
 }
 
 void CRadar::SetMapCentreToPlayerCoords()
@@ -1523,7 +1521,7 @@ void CRadar::DrawRadarSprite(uint16 SpriteID, float fXPos, float fYPos, uint8 Al
 
 void CRadar::DrawRadarSection(int32 x, int32 y)
 {
-    RwTexture* pTexture = NULL;
+    rw::Texture* pTexture = NULL;
     CVector2D pt[8];
     GetTextureCorners(x, y, pt);
 
@@ -1536,7 +1534,7 @@ void CRadar::DrawRadarSection(int32 x, int32 y)
         int32 tex = x + y * RADAR_NUM_TILES;
         if (gRadarTextures[tex] == -1)
             return;
-        RwTexDictionary* pTxd = CTxdStore::GetTxd(gRadarTextures[tex]);
+        rw::TexDictionary* pTxd = CTxdStore::GetTxd(gRadarTextures[tex]);
         if (pTxd == NULL)
             return;
         pTexture = GetFirstTexture(pTxd);
@@ -1564,29 +1562,29 @@ void CRadar::DrawRadarSection(int32 x, int32 y)
 
     if (bOffMap)
     {
-        RwRenderStateSet(rwRENDERSTATETEXTURERASTER, NULL);
+        rw::SetRenderStatePtr(rw::TEXTURERASTER, nullptr);
         CSprite2d::SetVertices(num, (float*)sc, (float*)tc, CRGBA(111, 137, 170, 255));
     }
     else if (CScriptState::bPlayerIsOffTheMap)
     {
-        RwRenderStateSet(rwRENDERSTATETEXTURERASTER, NULL);
+        rw::SetRenderStatePtr(rw::TEXTURERASTER, nullptr);
         CSprite2d::SetVertices(num, (float*)sc, (float*)tc, CRGBA(204, 204, 204, 255));
     }
     else
     {
-        RwRenderStateSet(rwRENDERSTATETEXTURERASTER, RwTextureGetRaster(pTexture));
+        rw::SetRenderStatePtr(rw::TEXTURERASTER, pTexture->raster);
         CSprite2d::SetVertices(num, (float*)sc, (float*)tc, CRGBA(255, 255, 255, 255));
     }
 
     if (num > 2)
-        RwIm2DRenderPrimitive_BUGFIX(rwPRIMTYPETRIFAN, CSprite2d::maVertices, num);
+        rw::im2d::RenderPrimitive(rw::PRIMTYPETRIFAN, CSprite2d::maVertices, num);
 }
 
 void CRadar::DrawRadarSectionMap(int32 x, int32 y, CRect Pos)
 {
     int32 tex;
-    RwTexDictionary* pTxd;
-    RwTexture* pTexture;
+    rw::TexDictionary* pTxd;
+    rw::Texture* pTexture;
 
     int32 xTemp = x;
     int32 yTemp = y;
@@ -1601,9 +1599,9 @@ void CRadar::DrawRadarSectionMap(int32 x, int32 y, CRect Pos)
                 pTexture = GetFirstTexture(pTxd);
                 if (pTexture)
                 {
-                    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, RwTextureGetRaster(pTexture));
+                    rw::SetRenderStatePtr(rw::TEXTURERASTER, pTexture->raster);
                     CSprite2d::SetVertices(Pos, CRGBA(255, 255, 255, 255), CRGBA(255, 255, 255, 255), CRGBA(255, 255, 255, 255), CRGBA(255, 255, 255, 255));
-                    RwIm2DRenderPrimitive_BUGFIX(rwPRIMTYPETRIFAN, CSprite2d::maVertices, 4);
+                    rw::im2d::RenderPrimitive(rw::PRIMTYPETRIFAN, CSprite2d::maVertices, 4);
                 }
             }
         }
@@ -1624,16 +1622,14 @@ void CRadar::DrawRadarMap()
     SetupRadarRect(tileX, tileY);
     StreamRadarSections(tileX, tileY);
 
-    RwRenderStateSet(rwRENDERSTATEFOGENABLE, (void*)FALSE);
-    RwRenderStateSet(rwRENDERSTATESRCBLEND, (void*)rwBLENDSRCALPHA);
-    RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void*)rwBLENDINVSRCALPHA);
-    RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, (void*)rwFILTERLINEAR);
-    RwRenderStateSet(rwRENDERSTATESHADEMODE, (void*)rwSHADEMODEFLAT);
-    RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void*)TRUE);
-    RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void*)FALSE);
-    RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void*)FALSE);
-    RwRenderStateSet(rwRENDERSTATETEXTUREADDRESS, (void*)rwTEXTUREADDRESSCLAMP);
-    RwRenderStateSet(rwRENDERSTATETEXTUREPERSPECTIVE, (void*)FALSE);
+    rw::SetRenderState(rw::FOGENABLE, FALSE);
+    rw::SetRenderState(rw::SRCBLEND, rw::BLENDSRCALPHA);
+    rw::SetRenderState(rw::DESTBLEND, rw::BLENDINVSRCALPHA);
+    rw::SetRenderState(rw::TEXTUREFILTER, rw::Texture::LINEAR);
+    rw::SetRenderState(rw::ZTESTENABLE, TRUE);
+    rw::SetRenderState(rw::ZWRITEENABLE, FALSE);
+    rw::SetRenderState(rw::VERTEXALPHA, FALSE);
+    rw::SetRenderState(rw::TEXTUREADDRESS, rw::Texture::CLAMP);
 
     DrawRadarSection(tileX - 1, tileY - 1);
     DrawRadarSection(tileX, tileY - 1);
@@ -1664,7 +1660,7 @@ void CRadar::DrawRadarMap()
 
     NetHook_DrawRadarAreas(); // sa-mp: gang zones under the blips
 
-    RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void*)FALSE);
+    rw::SetRenderState(rw::ZTESTENABLE, FALSE);
 }
 
 void CRadar::DrawMap()
@@ -2178,12 +2174,12 @@ void CRadar::DrawBlips()
 
     SetupAirstripBlips();
 
-    RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void*)FALSE);
-    RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void*)FALSE);
-    RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void*)TRUE);
-    RwRenderStateSet(rwRENDERSTATESRCBLEND, (void*)rwBLENDSRCALPHA);
-    RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void*)rwBLENDINVSRCALPHA);
-    RwRenderStateSet(rwRENDERSTATEFOGENABLE, (void*)FALSE);
+    rw::SetRenderState(rw::ZWRITEENABLE, FALSE);
+    rw::SetRenderState(rw::ZTESTENABLE, FALSE);
+    rw::SetRenderState(rw::VERTEXALPHA, TRUE);
+    rw::SetRenderState(rw::SRCBLEND, rw::BLENDSRCALPHA);
+    rw::SetRenderState(rw::DESTBLEND, rw::BLENDINVSRCALPHA);
+    rw::SetRenderState(rw::FOGENABLE, FALSE);
 
     TransformRadarPointToScreenSpace(screenPt, CVector2D(0.0f, 0.0f));
 

@@ -204,7 +204,7 @@ CTask* CTaskComplexGangLeader::ControlSubTask(CPed* pPed)
     if (m_exhaleTimer.IsSet() && m_exhaleTimer.IsOutOfTime())
     {
         CVector offsetPos(0.0f, GANG_EXHALE_OFFSET_Y, 0.0f);
-        RwMatrix* pParentMat = pPed->GetRwMatrix();
+        rw::Matrix* pParentMat = pPed->GetRwMatrix();
         if (pParentMat)
         {
             FxSystem_c* pFxSys = g_fxMan.CreateFxSystem("exhale", &offsetPos, pParentMat, false);
@@ -235,10 +235,10 @@ CTask* CTaskComplexGangLeader::ControlSubTask(CPed* pPed)
             CEntity* pEntity = pPed->GetEntityThatThisPedIsHolding();
             if (pEntity)
             {
-                CAnimBlendAssociation* pAnimDrink = RpAnimBlendClumpGetAssociation((RpClump*)pPed->m_pRwObject, ANIM_GANG_DRINK);
-                CAnimBlendAssociation* pAnimSmoke = RpAnimBlendClumpGetAssociation((RpClump*)pPed->m_pRwObject, ANIM_GANG_SMOKE);
-                CAnimBlendAssociation* pAnimDrinkF = RpAnimBlendClumpGetAssociation((RpClump*)pPed->m_pRwObject, ANIM_GANG_DRINK_FAT);
-                CAnimBlendAssociation* pAnimSmokeF = RpAnimBlendClumpGetAssociation((RpClump*)pPed->m_pRwObject, ANIM_GANG_SMOKE_FAT);
+                CAnimBlendAssociation* pAnimDrink = RpAnimBlendClumpGetAssociation((rw::Clump*)pPed->m_pRwObject, ANIM_GANG_DRINK);
+                CAnimBlendAssociation* pAnimSmoke = RpAnimBlendClumpGetAssociation((rw::Clump*)pPed->m_pRwObject, ANIM_GANG_SMOKE);
+                CAnimBlendAssociation* pAnimDrinkF = RpAnimBlendClumpGetAssociation((rw::Clump*)pPed->m_pRwObject, ANIM_GANG_DRINK_FAT);
+                CAnimBlendAssociation* pAnimSmokeF = RpAnimBlendClumpGetAssociation((rw::Clump*)pPed->m_pRwObject, ANIM_GANG_SMOKE_FAT);
                 if (pAnimDrink || pAnimSmoke || pAnimDrinkF || pAnimSmokeF)
                 {
                     if (g_ikChainMan.IsLooking(pPed))
@@ -638,7 +638,7 @@ CTask* CTaskComplexGangFollower::ControlSubTask(CPed* pPed)
     if (m_pSubTask->GetTaskType() == CTaskTypes::TASK_SIMPLE_CAR_DRIVE)
         return m_pSubTask;
 
-    CAnimBlendAssociation* pAnim = RpAnimBlendClumpGetAssociation((RpClump*)pPed->m_pRwObject, ANIM_STD_WALK);
+    CAnimBlendAssociation* pAnim = RpAnimBlendClumpGetAssociation((rw::Clump*)pPed->m_pRwObject, ANIM_STD_WALK);
     int eLeaderMoveState = m_pLeader->GetPedIntelligence()->GetMoveStateFromGoToTask();
     bool bLeaderIsMoving = eLeaderMoveState == PEDMOVE_WALK || eLeaderMoveState == PEDMOVE_RUN || eLeaderMoveState == PEDMOVE_SPRINT;
     CalculateOffsetPosition(m_offsetPos);
@@ -757,7 +757,7 @@ CTask* CTaskComplexGangFollower::ControlSubTask(CPed* pPed)
 
     if (m_exhaleTimer.IsSet() && m_exhaleTimer.IsOutOfTime())
     {
-        RwMatrix* pParentMat = pPed->GetRwMatrix();
+        rw::Matrix* pParentMat = pPed->GetRwMatrix();
         if (pParentMat)
         {
             CVector offsetPos(0.0f, GANG_EXHALE_OFFSET_Y, 0.0f);
@@ -789,10 +789,10 @@ CTask* CTaskComplexGangFollower::ControlSubTask(CPed* pPed)
             CEntity* pEntity = pPed->GetEntityThatThisPedIsHolding();
             if (pEntity)
             {
-                CAnimBlendAssociation* pAnimDrink = RpAnimBlendClumpGetAssociation((RpClump*)pPed->m_pRwObject, ANIM_GANG_DRINK);
-                CAnimBlendAssociation* pAnimSmoke = RpAnimBlendClumpGetAssociation((RpClump*)pPed->m_pRwObject, ANIM_GANG_SMOKE);
-                CAnimBlendAssociation* pAnimDrinkF = RpAnimBlendClumpGetAssociation((RpClump*)pPed->m_pRwObject, ANIM_GANG_DRINK_FAT);
-                CAnimBlendAssociation* pAnimSmokeF = RpAnimBlendClumpGetAssociation((RpClump*)pPed->m_pRwObject, ANIM_GANG_SMOKE_FAT);
+                CAnimBlendAssociation* pAnimDrink = RpAnimBlendClumpGetAssociation((rw::Clump*)pPed->m_pRwObject, ANIM_GANG_DRINK);
+                CAnimBlendAssociation* pAnimSmoke = RpAnimBlendClumpGetAssociation((rw::Clump*)pPed->m_pRwObject, ANIM_GANG_SMOKE);
+                CAnimBlendAssociation* pAnimDrinkF = RpAnimBlendClumpGetAssociation((rw::Clump*)pPed->m_pRwObject, ANIM_GANG_DRINK_FAT);
+                CAnimBlendAssociation* pAnimSmokeF = RpAnimBlendClumpGetAssociation((rw::Clump*)pPed->m_pRwObject, ANIM_GANG_SMOKE_FAT);
                 if (pAnimDrink || pAnimSmoke || pAnimDrinkF || pAnimSmokeF)
                 {
                     if (g_ikChainMan.IsLooking(pPed))
@@ -987,11 +987,11 @@ float CTaskSimpleGoToPointFine::BaseRatio(eMoveState movestate)
 
 void CTaskSimpleGoToPointFine::SetBlendedMoveAnim(CPed* pPed)
 {
-    CAnimBlendAssociation* pIdle = RpAnimBlendClumpGetAssociation((RpClump*)pPed->m_pRwObject, ANIM_STD_IDLE);
-    CAnimBlendAssociation* pWalk = RpAnimBlendClumpGetAssociation((RpClump*)pPed->m_pRwObject, ANIM_STD_WALK);
-    CAnimBlendAssociation* pRun = RpAnimBlendClumpGetAssociation((RpClump*)pPed->m_pRwObject, ANIM_STD_RUN);
-    CAnimBlendAssociation* pSprint = RpAnimBlendClumpGetAssociation((RpClump*)pPed->m_pRwObject, ANIM_STD_RUNFAST);
-    CAnimBlendAssociation* pIdleTired = RpAnimBlendClumpGetAssociation((RpClump*)pPed->m_pRwObject, ANIM_STD_IDLE_TIRED);
+    CAnimBlendAssociation* pIdle = RpAnimBlendClumpGetAssociation((rw::Clump*)pPed->m_pRwObject, ANIM_STD_IDLE);
+    CAnimBlendAssociation* pWalk = RpAnimBlendClumpGetAssociation((rw::Clump*)pPed->m_pRwObject, ANIM_STD_WALK);
+    CAnimBlendAssociation* pRun = RpAnimBlendClumpGetAssociation((rw::Clump*)pPed->m_pRwObject, ANIM_STD_RUN);
+    CAnimBlendAssociation* pSprint = RpAnimBlendClumpGetAssociation((rw::Clump*)pPed->m_pRwObject, ANIM_STD_RUNFAST);
+    CAnimBlendAssociation* pIdleTired = RpAnimBlendClumpGetAssociation((rw::Clump*)pPed->m_pRwObject, ANIM_STD_IDLE_TIRED);
 
     if (pPed->m_nPedFlags.bIsDucking)
     {
@@ -1019,7 +1019,7 @@ void CTaskSimpleGoToPointFine::SetBlendedMoveAnim(CPed* pPed)
     if (m_moveBlendRatio == 0.0f)
     {
         if (!pIdle)
-            pIdle = CAnimManager::BlendAnimation((RpClump*)pPed->m_pRwObject, pPed->m_motionAnimGroup, ANIM_STD_IDLE, 4.0f);
+            pIdle = CAnimManager::BlendAnimation((rw::Clump*)pPed->m_pRwObject, pPed->m_motionAnimGroup, ANIM_STD_IDLE, 4.0f);
         if (pWalk)
             delete pWalk;
         if (pRun)
@@ -1050,7 +1050,7 @@ void CTaskSimpleGoToPointFine::SetBlendedMoveAnim(CPed* pPed)
         {
             if (!pWalk)
             {
-                pWalk = CAnimManager::AddAnimation((RpClump*)pPed->m_pRwObject, pPed->m_motionAnimGroup, ANIM_STD_WALK);
+                pWalk = CAnimManager::AddAnimation((rw::Clump*)pPed->m_pRwObject, pPed->m_motionAnimGroup, ANIM_STD_WALK);
                 pWalk->SetBlendAmount(0.0f);
                 pWalk->SetSpeed(1.0f);
             }
@@ -1069,7 +1069,7 @@ void CTaskSimpleGoToPointFine::SetBlendedMoveAnim(CPed* pPed)
         {
             if (!pWalk)
             {
-                pWalk = CAnimManager::AddAnimation((RpClump*)pPed->m_pRwObject, pPed->m_motionAnimGroup, ANIM_STD_WALK);
+                pWalk = CAnimManager::AddAnimation((rw::Clump*)pPed->m_pRwObject, pPed->m_motionAnimGroup, ANIM_STD_WALK);
                 pWalk->SetBlendAmount(0.0f);
                 pWalk->SetSpeed(1.0f);
             }
@@ -1078,7 +1078,7 @@ void CTaskSimpleGoToPointFine::SetBlendedMoveAnim(CPed* pPed)
             pWalk->SetBlendDelta(0.0f);
             if (!pRun)
             {
-                pRun = CAnimManager::AddAnimation((RpClump*)pPed->m_pRwObject, pPed->m_motionAnimGroup, ANIM_STD_RUN);
+                pRun = CAnimManager::AddAnimation((rw::Clump*)pPed->m_pRwObject, pPed->m_motionAnimGroup, ANIM_STD_RUN);
                 pRun->SetBlendAmount(0.0f);
                 pRun->SetSpeed(1.0f);
             }
@@ -1097,7 +1097,7 @@ void CTaskSimpleGoToPointFine::SetBlendedMoveAnim(CPed* pPed)
                 delete pWalk;
             if (!pRun)
             {
-                pRun = CAnimManager::AddAnimation((RpClump*)pPed->m_pRwObject, pPed->m_motionAnimGroup, ANIM_STD_RUN);
+                pRun = CAnimManager::AddAnimation((rw::Clump*)pPed->m_pRwObject, pPed->m_motionAnimGroup, ANIM_STD_RUN);
                 pRun->SetBlendAmount(0.0f);
                 pRun->SetSpeed(1.0f);
             }
@@ -1106,7 +1106,7 @@ void CTaskSimpleGoToPointFine::SetBlendedMoveAnim(CPed* pPed)
             pRun->SetBlendDelta(0.0f);
             if (!pSprint)
             {
-                pSprint = CAnimManager::AddAnimation((RpClump*)pPed->m_pRwObject, pPed->m_motionAnimGroup, ANIM_STD_RUNFAST);
+                pSprint = CAnimManager::AddAnimation((rw::Clump*)pPed->m_pRwObject, pPed->m_motionAnimGroup, ANIM_STD_RUNFAST);
                 pSprint->SetBlendAmount(0.0f);
                 pSprint->SetSpeed(1.0f);
             }
@@ -1593,15 +1593,15 @@ CTask* CTaskGangHassleVehicle::ControlSubTask(CPed* pPed)
                     if (distToTargetSq > m_targetRadius * m_targetRadius)
                         m_pSubTask->MakeAbortable(pPed, ABORT_PRIORITY_URGENT, NULL);
 
-                    CAnimBlendAssociation* pAnim = RpAnimBlendClumpGetAssociation((RpClump*)pPed->m_pRwObject, ANIM_GANG_SHAKE_CAR);
+                    CAnimBlendAssociation* pAnim = RpAnimBlendClumpGetAssociation((rw::Clump*)pPed->m_pRwObject, ANIM_GANG_SHAKE_CAR);
                     float moveCarTime = GANG_SHAKE_CAR_HIT_TIME;
                     if (!pAnim)
                     {
-                        pAnim = RpAnimBlendClumpGetAssociation((RpClump*)pPed->m_pRwObject, ANIM_GANG_BARGE_CAR);
+                        pAnim = RpAnimBlendClumpGetAssociation((rw::Clump*)pPed->m_pRwObject, ANIM_GANG_BARGE_CAR);
                         moveCarTime = GANG_BARGE_CAR_HIT_TIME;
                         if (!pAnim)
                         {
-                            pAnim = RpAnimBlendClumpGetAssociation((RpClump*)pPed->m_pRwObject, ANIM_GANG_KICK_CAR);
+                            pAnim = RpAnimBlendClumpGetAssociation((rw::Clump*)pPed->m_pRwObject, ANIM_GANG_KICK_CAR);
                             moveCarTime = GANG_KICK_CAR_HIT_TIME;
                         }
                     }
@@ -2320,7 +2320,7 @@ bool CTaskLeanOnVehicle::ProcessPed(CPed* pPed)
 
     if (m_taskFinished)
     {
-        CAnimBlendAssociation* pAnim = RpAnimBlendClumpGetAssociation((RpClump*)pPed->m_pRwObject, ANIM_GANG_CARLEAN_OUT);
+        CAnimBlendAssociation* pAnim = RpAnimBlendClumpGetAssociation((rw::Clump*)pPed->m_pRwObject, ANIM_GANG_CARLEAN_OUT);
         if (!pAnim)
         {
             pPed->m_pNOCollisionVehicle = NULL;
@@ -2335,7 +2335,7 @@ bool CTaskLeanOnVehicle::ProcessPed(CPed* pPed)
         else if (currAnimId == ANIM_GANG_CARLEAN_LOOP)
         {
             m_pAnim->SetDeleteCallback(CDefaultAnimCallback::DefaultAnimCB, NULL);
-            m_pAnim = CAnimManager::BlendAnimation((RpClump*)pPed->m_pRwObject, ANIM_GANG_PED, ANIM_GANG_CARLEAN_OUT, 1000.0f);
+            m_pAnim = CAnimManager::BlendAnimation((rw::Clump*)pPed->m_pRwObject, ANIM_GANG_PED, ANIM_GANG_CARLEAN_OUT, 1000.0f);
             m_pAnim->SetFinishCallback(FinishAnimCB, this);
             return false;
         }
@@ -2351,12 +2351,12 @@ bool CTaskLeanOnVehicle::ProcessPed(CPed* pPed)
             {
                 if (m_duration >= 0)
                     m_taskTimer.Set(CTimer::GetTimeInMilliseconds(), m_duration);
-                m_pAnim = CAnimManager::BlendAnimation((RpClump*)pPed->m_pRwObject, ANIM_GANG_PED, ANIM_GANG_CARLEAN_LOOP, 1000.0f);
+                m_pAnim = CAnimManager::BlendAnimation((rw::Clump*)pPed->m_pRwObject, ANIM_GANG_PED, ANIM_GANG_CARLEAN_LOOP, 1000.0f);
                 m_pAnim->SetFinishCallback(FinishAnimCB, this);
             }
             else
             {
-                m_pAnim = CAnimManager::BlendAnimation((RpClump*)pPed->m_pRwObject, ANIM_GANG_PED, ANIM_GANG_CARLEAN_IN, 4.0f);
+                m_pAnim = CAnimManager::BlendAnimation((rw::Clump*)pPed->m_pRwObject, ANIM_GANG_PED, ANIM_GANG_CARLEAN_IN, 4.0f);
                 m_pAnim->SetFinishCallback(FinishAnimCB, this);
             }
         }
@@ -2364,7 +2364,7 @@ bool CTaskLeanOnVehicle::ProcessPed(CPed* pPed)
         {
             if (m_duration >= 0)
                 m_taskTimer.Set(CTimer::GetTimeInMilliseconds(), m_duration);
-            m_pAnim = CAnimManager::BlendAnimation((RpClump*)pPed->m_pRwObject, ANIM_GANG_PED, ANIM_GANG_CARLEAN_LOOP, 1000.0f);
+            m_pAnim = CAnimManager::BlendAnimation((rw::Clump*)pPed->m_pRwObject, ANIM_GANG_PED, ANIM_GANG_CARLEAN_LOOP, 1000.0f);
             m_pAnim->SetFinishCallback(FinishAnimCB, this);
         }
     }
@@ -2373,7 +2373,7 @@ bool CTaskLeanOnVehicle::ProcessPed(CPed* pPed)
         if (m_pAnim->GetAnimId() != ANIM_GANG_CARLEAN_OUT)
         {
             m_pAnim->SetDeleteCallback(CDefaultAnimCallback::DefaultAnimCB, NULL);
-            m_pAnim = CAnimManager::BlendAnimation((RpClump*)pPed->m_pRwObject, ANIM_GANG_PED, ANIM_GANG_CARLEAN_OUT, 1000.0f);
+            m_pAnim = CAnimManager::BlendAnimation((rw::Clump*)pPed->m_pRwObject, ANIM_GANG_PED, ANIM_GANG_CARLEAN_OUT, 1000.0f);
             m_pAnim->SetFinishCallback(FinishAnimCB, this);
         }
     }
@@ -2430,7 +2430,7 @@ CTask* CTaskComplexPassObject::CreateNextSubTask(CPed* pPed)
 {
     if (m_pPed && m_pSubTask->GetTaskType() == CTaskTypes::TASK_COMPLEX_TURN_TO_FACE_ENTITY)
     {
-        g_ikChainMan.PointArm("CTaskComplexPassObject", PASS_OBJECT_ARM, pPed, NULL, -1, (RwV3d*)&m_targetPos, 0.25f, 250, 30.0f);
+        g_ikChainMan.PointArm("CTaskComplexPassObject", PASS_OBJECT_ARM, pPed, NULL, -1, (rw::V3d*)&m_targetPos, 0.25f, 250, 30.0f);
         return new CTaskSimpleStandStill(PASS_OBJECT_STAND_TIME, false, false, 8.0f);
     }
     AbortIK(pPed);

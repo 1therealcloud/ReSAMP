@@ -9,7 +9,6 @@
 #include "AnimBlendHierarchy.h"
 #include "RpAnimBlend.h"
 
-#include <rtanim.h>
 
 #include <string.h>
 
@@ -36,7 +35,7 @@ static void FrameFindByNameCBnonskin(AnimBlendFrameData* pFrameData, void* pData
         pFrameDataFound = pFrameData;
 }
 
-AnimBlendFrameData* RpAnimBlendClumpFindFrame(RpClump* pClump, const char* pName)
+AnimBlendFrameData* RpAnimBlendClumpFindFrame(rw::Clump* pClump, const char* pName)
 {
     CAnimBlendClumpData* pAnimBlendClump = RPANIMBLENDCLUMPDATAPTR(pClump);
 
@@ -67,7 +66,7 @@ static void FrameFindByHashKeyCBnonskin(AnimBlendFrameData* pFrameData, void* pD
         pFrameDataFound = pFrameData;
 }
 
-AnimBlendFrameData* RpAnimBlendClumpFindFrameFromHashKey(RpClump* pClump, uint32 key)
+AnimBlendFrameData* RpAnimBlendClumpFindFrameFromHashKey(rw::Clump* pClump, uint32 key)
 {
     CAnimBlendClumpData* pAnimBlendClump = RPANIMBLENDCLUMPDATAPTR(pClump);
 
@@ -87,7 +86,7 @@ static void FrameFindByBoneCB(AnimBlendFrameData* pFrameData, void* pData)
         pFrameDataFound = pFrameData;
 }
 
-AnimBlendFrameData* RpAnimBlendClumpFindBone(RpClump* pClump, uint32 boneTag)
+AnimBlendFrameData* RpAnimBlendClumpFindBone(rw::Clump* pClump, uint32 boneTag)
 {
     CAnimBlendClumpData* pAnimBlendClump = RPANIMBLENDCLUMPDATAPTR(pClump);
 
@@ -104,21 +103,21 @@ static void FillFrameArrayCBnonskin(AnimBlendFrameData* pFrameData, void* pData)
     ((AnimBlendFrameData**)pData)[id] = pFrameData;
 }
 
-static void FillFrameArrayIndiciesSkinned(RpClump* pClump, AnimBlendFrameData** ppFrameArray)
+static void FillFrameArrayIndiciesSkinned(rw::Clump* pClump, AnimBlendFrameData** ppFrameArray)
 {
     CAnimBlendClumpData* pAnimBlendClump = RPANIMBLENDCLUMPDATAPTR(pClump);
-    RpHAnimHierarchy* pHierarchy = GETANIMHIERARCHYFROMSKINCLUMP(pClump);
+    rw::HAnimHierarchy* pHierarchy = GETANIMHIERARCHYFROMSKINCLUMP(pClump);
 
     for (int32 i = 1; i < MAX_PED_NODES; i++)
     {
         int32 bone = ConvertPedNode2BoneTag(i);
-        int32 boneIndex = RpHAnimIDGetIndex(pHierarchy, bone);
+        int32 boneIndex = pHierarchy->getIndex(bone);
 
         ppFrameArray[i] = &pAnimBlendClump->GetFrameDataArray()[boneIndex];
     }
 }
 
-void RpAnimBlendClumpFillFrameArray(RpClump* pClump, AnimBlendFrameData** ppFrameArray)
+void RpAnimBlendClumpFillFrameArray(rw::Clump* pClump, AnimBlendFrameData** ppFrameArray)
 {
     CAnimBlendClumpData* pAnimBlendClump = RPANIMBLENDCLUMPDATAPTR(pClump);
 
@@ -133,30 +132,30 @@ static void FrameInitCBskin(AnimBlendFrameData* pFrameData, void* pData)
     pFrameData->Flags = 0;
 }
 
-static void RpAnimBlendClumpInitSkinned(RpClump* pClump)
+static void RpAnimBlendClumpInitSkinned(rw::Clump* pClump)
 {
     RpAnimBlendAllocateData(pClump);
 
     CAnimBlendClumpData* pAnimBlendClump = RPANIMBLENDCLUMPDATAPTR(pClump);
 
-    RpAtomic* pAtomic = GETATOMICFROMCLUMP(pClump);
-    RpSkin* pSkin = GETSKINFROMATOMIC(pAtomic);
+    rw::Atomic* pAtomic = GETATOMICFROMCLUMP(pClump);
+    rw::Skin* pSkin = GETSKINFROMATOMIC(pAtomic);
 
-    const int32 numBones = RpSkinGetNumBones(pSkin);
+    const int32 numBones = pSkin->numBones;
 
     pAnimBlendClump->SetNumberOfBones(numBones);
 
-    RpHAnimHierarchy* pHierarchy = GETANIMHIERARCHYFROMSKINCLUMP(pClump);
+    rw::HAnimHierarchy* pHierarchy = GETANIMHIERARCHYFROMSKINCLUMP(pClump);
 
-    RwV3d BonePositions[MAX_SKIN_BONE_POSITIONS] = {0};
+    rw::V3d BonePositions[MAX_SKIN_BONE_POSITIONS] = {0};
     SkinGetBonePositionsToTable(pClump, BonePositions);
 
     AnimBlendFrameData* pFrameDataArray = pAnimBlendClump->GetFrameDataArray();
     for (int32 i = 0; i < numBones; i++)
     {
-        const int32 boneTag = pHierarchy->pNodeInfo[i].nodeID;
+        const int32 boneTag = pHierarchy->nodeInfo[i].id;
         {
-            RpHAnimBlendInterpFrame* pStdKeyFrame = (RpHAnimBlendInterpFrame*)((RwUInt8*)&pHierarchy->currentAnim[1] + i * pHierarchy->currentAnim->currentInterpKeyFrameSize);
+            RpHAnimBlendInterpFrame* pStdKeyFrame = (RpHAnimBlendInterpFrame*)pHierarchy->interpolator->getInterpFrame(i);
             pFrameDataArray[i].pStdKeyFrame = pStdKeyFrame;
             pFrameDataArray[i].boneTag = boneTag;
         }
@@ -168,51 +167,51 @@ static void RpAnimBlendClumpInitSkinned(RpClump* pClump)
     pAnimBlendClump->GetFrameDataArray()[0].Flags |= ANIMFRAME_VELOCITY_EXTRACTION;
 }
 
-static RwFrame* FrameForAllChildrenCountCBnonskin(RwFrame* pFrame, void* pData)
+static rw::Frame* FrameForAllChildrenCountCBnonskin(rw::Frame* pFrame, void* pData)
 {
     (*(int32*)pData)++;
-    RwFrameForAllChildren(pFrame, FrameForAllChildrenCountCBnonskin, pData);
+    pFrame->forAllChildren(FrameForAllChildrenCountCBnonskin, pData);
     return pFrame;
 }
 
 static void FrameInitCBnonskin(AnimBlendFrameData* pFrameData, void* pData)
 {
     pFrameData->Flags = 0;
-    pFrameData->posn = RwFrameGetMatrix(pFrameData->pFrame)->pos;
+    pFrameData->posn = pFrameData->pFrame->matrix.pos;
     pFrameData->boneTag = -1;
 }
 
-static RwFrame* FrameForAllChildrenFillFrameArrayCBnonskin(RwFrame* pFrame, void* pData)
+static rw::Frame* FrameForAllChildrenFillFrameArrayCBnonskin(rw::Frame* pFrame, void* pData)
 {
     (*(AnimBlendFrameData**)pData)->pFrame = pFrame;
     (*(AnimBlendFrameData**)pData)++;
-    RwFrameForAllChildren(pFrame, FrameForAllChildrenFillFrameArrayCBnonskin, pData);
+    pFrame->forAllChildren(FrameForAllChildrenFillFrameArrayCBnonskin, pData);
 
     return pFrame;
 }
 
-static void RpAnimBlendClumpInitNonSkinned(RpClump* pClump)
+static void RpAnimBlendClumpInitNonSkinned(rw::Clump* pClump)
 {
     int32 count = 0;
 
     RpAnimBlendAllocateData(pClump);
 
     CAnimBlendClumpData* pAnimBlendClump = RPANIMBLENDCLUMPDATAPTR(pClump);
-    RwFrame* pFrame = RpClumpGetFrame(pClump);
+    rw::Frame* pFrame = pClump->getFrame();
 
-    RwFrameForAllChildren(pFrame, FrameForAllChildrenCountCBnonskin, &count);
+    pFrame->forAllChildren(FrameForAllChildrenCountCBnonskin, &count);
 
     pAnimBlendClump->SetNumberOfFrames(count);
 
     AnimBlendFrameData* pFrameDataArray = pAnimBlendClump->GetFrameDataArray();
-    RwFrameForAllChildren(pFrame, FrameForAllChildrenFillFrameArrayCBnonskin, &pFrameDataArray);
+    pFrame->forAllChildren(FrameForAllChildrenFillFrameArrayCBnonskin, &pFrameDataArray);
 
     pAnimBlendClump->ForAllFrames(FrameInitCBnonskin, NULL);
 
     pAnimBlendClump->GetFrameDataArray()[0].Flags |= ANIMFRAME_VELOCITY_EXTRACTION;
 }
 
-void RpAnimBlendClumpInit(RpClump* pClump)
+void RpAnimBlendClumpInit(rw::Clump* pClump)
 {
     if (IsClumpSkinned(pClump))
         RpAnimBlendClumpInitSkinned(pClump);
@@ -220,12 +219,12 @@ void RpAnimBlendClumpInit(RpClump* pClump)
         RpAnimBlendClumpInitNonSkinned(pClump);
 }
 
-bool RpAnimBlendClumpIsInitialized(RpClump* pClump)
+bool RpAnimBlendClumpIsInitialized(rw::Clump* pClump)
 {
     return RPANIMBLENDCLUMPDATAPTR(pClump) && RPANIMBLENDCLUMPDATAPTR(pClump)->GetNumberOfBones() != 0;
 }
 
-CAnimBlendAssociation* RpAnimBlendClumpAddAssociation(RpClump* pClump, CAnimBlendAssociation* pAssociation, uint32 PlayFlags, float fStartTime, float fBlendAmount)
+CAnimBlendAssociation* RpAnimBlendClumpAddAssociation(rw::Clump* pClump, CAnimBlendAssociation* pAssociation, uint32 PlayFlags, float fStartTime, float fBlendAmount)
 {
     CAnimBlendClumpData* pAnimBlendClump;
 
@@ -239,7 +238,7 @@ CAnimBlendAssociation* RpAnimBlendClumpAddAssociation(RpClump* pClump, CAnimBlen
     return pAssociation;
 }
 
-void RpAnimBlendClumpSetBlendDeltas(RpClump* pClump, uint32 flag, float delta)
+void RpAnimBlendClumpSetBlendDeltas(rw::Clump* pClump, uint32 flag, float delta)
 {
     CAnimBlendClumpData* pAnimBlendClump = RPANIMBLENDCLUMPDATAPTR(pClump);
     ListLink* pList = pAnimBlendClump->m_list.pNext;
@@ -257,12 +256,12 @@ void RpAnimBlendClumpSetBlendDeltas(RpClump* pClump, uint32 flag, float delta)
     }
 }
 
-void RpAnimBlendClumpRemoveAllAssociations(RpClump* pClump)
+void RpAnimBlendClumpRemoveAllAssociations(rw::Clump* pClump)
 {
     RpAnimBlendClumpRemoveAssociations(pClump, 0);
 }
 
-void RpAnimBlendClumpRemoveAssociations(RpClump* pClump, uint32 flag)
+void RpAnimBlendClumpRemoveAssociations(rw::Clump* pClump, uint32 flag)
 {
     CAnimBlendClumpData* pAnimBlendClump = RPANIMBLENDCLUMPDATAPTR(pClump);
     ListLink* pList = pAnimBlendClump->m_list.pNext;
@@ -280,7 +279,7 @@ void RpAnimBlendClumpRemoveAssociations(RpClump* pClump, uint32 flag)
     }
 }
 
-CAnimBlendAssociation* RpAnimBlendClumpGetAssociation(RpClump* pClump, const char* pName)
+CAnimBlendAssociation* RpAnimBlendClumpGetAssociation(rw::Clump* pClump, const char* pName)
 {
     CAnimBlendClumpData* pAnimBlendClump = RPANIMBLENDCLUMPDATAPTR(pClump);
     uint32 hashKey = CKeyGen::GetUppercaseKey(pName);
@@ -295,7 +294,7 @@ CAnimBlendAssociation* RpAnimBlendClumpGetAssociation(RpClump* pClump, const cha
     return NULL;
 }
 
-CAnimBlendAssociation* RpAnimBlendClumpGetAssociation(RpClump* pClump, uint32 id)
+CAnimBlendAssociation* RpAnimBlendClumpGetAssociation(rw::Clump* pClump, uint32 id)
 {
     CAnimBlendClumpData* pAnimBlendClump = RPANIMBLENDCLUMPDATAPTR(pClump);
 
@@ -309,7 +308,7 @@ CAnimBlendAssociation* RpAnimBlendClumpGetAssociation(RpClump* pClump, uint32 id
     return NULL;
 }
 
-CAnimBlendAssociation* RpAnimBlendClumpGetAssociation(RpClump* pClump, bool bStopFunctionConfusion, CAnimBlendHierarchy* pHierarchy)
+CAnimBlendAssociation* RpAnimBlendClumpGetAssociation(rw::Clump* pClump, bool bStopFunctionConfusion, CAnimBlendHierarchy* pHierarchy)
 {
     CAnimBlendClumpData* pAnimBlendClump = RPANIMBLENDCLUMPDATAPTR(pClump);
 
@@ -323,7 +322,7 @@ CAnimBlendAssociation* RpAnimBlendClumpGetAssociation(RpClump* pClump, bool bSto
     return NULL;
 }
 
-CAnimBlendAssociation* RpAnimBlendClumpGetMainAssociation(RpClump* pClump, CAnimBlendAssociation** pp2ndAnim, float* pBlendVal2nd)
+CAnimBlendAssociation* RpAnimBlendClumpGetMainAssociation(rw::Clump* pClump, CAnimBlendAssociation** pp2ndAnim, float* pBlendVal2nd)
 {
     float HighestVal = 0.0f, HighestVal2nd = 0.0f;
     CAnimBlendAssociation *pHighestAnim = NULL, *pHighestAnim2nd = NULL;
@@ -359,7 +358,7 @@ CAnimBlendAssociation* RpAnimBlendClumpGetMainAssociation(RpClump* pClump, CAnim
     return pHighestAnim;
 }
 
-CAnimBlendAssociation* RpAnimBlendClumpGetMainPartialAssociation(RpClump* pClump)
+CAnimBlendAssociation* RpAnimBlendClumpGetMainPartialAssociation(rw::Clump* pClump)
 {
     float HighestVal = 0.0f;
     CAnimBlendAssociation* pHighestAnim = NULL;
@@ -379,7 +378,7 @@ CAnimBlendAssociation* RpAnimBlendClumpGetMainPartialAssociation(RpClump* pClump
     return pHighestAnim;
 }
 
-CAnimBlendAssociation* RpAnimBlendClumpGetMainAssociation_N(RpClump* pClump, int32 N)
+CAnimBlendAssociation* RpAnimBlendClumpGetMainAssociation_N(rw::Clump* pClump, int32 N)
 {
     int32 Counter = 0;
 
@@ -399,7 +398,7 @@ CAnimBlendAssociation* RpAnimBlendClumpGetMainAssociation_N(RpClump* pClump, int
     return NULL;
 }
 
-CAnimBlendAssociation* RpAnimBlendClumpGetMainPartialAssociation_N(RpClump* pClump, int32 N)
+CAnimBlendAssociation* RpAnimBlendClumpGetMainPartialAssociation_N(rw::Clump* pClump, int32 N)
 {
     int32 Counter = 0;
 
@@ -419,7 +418,7 @@ CAnimBlendAssociation* RpAnimBlendClumpGetMainPartialAssociation_N(RpClump* pClu
     return NULL;
 }
 
-CAnimBlendAssociation* RpAnimBlendClumpGetFirstAssociation(RpClump* pClump, uint32 flag)
+CAnimBlendAssociation* RpAnimBlendClumpGetFirstAssociation(rw::Clump* pClump, uint32 flag)
 {
     CAnimBlendClumpData* pAnimBlendClump = RPANIMBLENDCLUMPDATAPTR(pClump);
 
@@ -460,7 +459,7 @@ CAnimBlendAssociation* RpAnimBlendGetNextAssociation(CAnimBlendAssociation* pAss
     return NULL;
 }
 
-void RpAnimBlendClumpPauseAllAnimations(RpClump* pClump)
+void RpAnimBlendClumpPauseAllAnimations(rw::Clump* pClump)
 {
     CAnimBlendClumpData* pAnimBlendClump = RPANIMBLENDCLUMPDATAPTR(pClump);
 
@@ -469,7 +468,7 @@ void RpAnimBlendClumpPauseAllAnimations(RpClump* pClump)
         ANIMBLENDASSOC_FROM_LINK(pList)->ClearFlag(ABA_FLAG_ISPLAYING);
 }
 
-void RpAnimBlendClumpUnPauseAllAnimations(RpClump* pClump)
+void RpAnimBlendClumpUnPauseAllAnimations(rw::Clump* pClump)
 {
     CAnimBlendClumpData* pAnimBlendClump = RPANIMBLENDCLUMPDATAPTR(pClump);
 
@@ -478,7 +477,7 @@ void RpAnimBlendClumpUnPauseAllAnimations(RpClump* pClump)
         ANIMBLENDASSOC_FROM_LINK(pList)->SetFlag(ABA_FLAG_ISPLAYING);
 }
 
-int32 RpAnimBlendClumpGetNumAssociations(RpClump* pClump)
+int32 RpAnimBlendClumpGetNumAssociations(rw::Clump* pClump)
 {
     CAnimBlendClumpData* pAnimBlendClump = RPANIMBLENDCLUMPDATAPTR(pClump);
     int32 count = 0;
@@ -490,7 +489,7 @@ int32 RpAnimBlendClumpGetNumAssociations(RpClump* pClump)
     return count;
 }
 
-int32 RpAnimBlendClumpGetNumPartialAssociations(RpClump* pClump)
+int32 RpAnimBlendClumpGetNumPartialAssociations(rw::Clump* pClump)
 {
     CAnimBlendClumpData* pAnimBlendClump = RPANIMBLENDCLUMPDATAPTR(pClump);
     int32 count = 0;
@@ -505,7 +504,7 @@ int32 RpAnimBlendClumpGetNumPartialAssociations(RpClump* pClump)
     return count;
 }
 
-int32 RpAnimBlendClumpGetNumNonPartialAssociations(RpClump* pClump)
+int32 RpAnimBlendClumpGetNumNonPartialAssociations(rw::Clump* pClump)
 {
     CAnimBlendClumpData* pAnimBlendClump = RPANIMBLENDCLUMPDATAPTR(pClump);
     int32 count = 0;
@@ -520,7 +519,7 @@ int32 RpAnimBlendClumpGetNumNonPartialAssociations(RpClump* pClump)
     return count;
 }
 
-CAnimBlendAssociation* RpAnimBlendClumpExtractAssociations(RpClump* pClump)
+CAnimBlendAssociation* RpAnimBlendClumpExtractAssociations(rw::Clump* pClump)
 {
     CAnimBlendClumpData* pAnimBlendClump = RPANIMBLENDCLUMPDATAPTR(pClump);
     ListLink* pList = pAnimBlendClump->m_list.pNext;
@@ -532,7 +531,7 @@ CAnimBlendAssociation* RpAnimBlendClumpExtractAssociations(RpClump* pClump)
     return pAssoc;
 }
 
-void RpAnimBlendClumpGiveAssociations(RpClump* pClump, CAnimBlendAssociation* pAssociations)
+void RpAnimBlendClumpGiveAssociations(rw::Clump* pClump, CAnimBlendAssociation* pAssociations)
 {
     CAnimBlendClumpData* pAnimBlendClump = RPANIMBLENDCLUMPDATAPTR(pClump);
 

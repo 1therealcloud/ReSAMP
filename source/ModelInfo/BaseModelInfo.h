@@ -5,8 +5,6 @@
 #include "../Core/KeyGen.h"
 #include "../Core/dma.h"
 
-#include <rpworld.h>
-#include <rwcore.h>
 
 class C2dEffect;
 class CAtomicModelInfo;
@@ -63,7 +61,7 @@ protected:
     uint16 m_flags;
     CColModel* m_pColModel;
     float m_lodDistance;
-    RwObject* m_pRwObject;
+    rw::Object* m_pRwObject;
 
 public:
     CBaseModelInfo();
@@ -260,9 +258,9 @@ public:
     virtual void Shutdown();
     virtual void DeleteRwObject() = 0;
     virtual int32 GetRwModelType() = 0;
-    virtual RwObject* CreateInstance() = 0;
-    virtual RwObject* CreateInstance(RwMatrix* pMatrix) = 0;
-    RwObject* GetRwObject()
+    virtual rw::Object* CreateInstance() = 0;
+    virtual rw::Object* CreateInstance(rw::Matrix* pMatrix) = 0;
+    rw::Object* GetRwObject()
     {
         return m_pRwObject;
     }

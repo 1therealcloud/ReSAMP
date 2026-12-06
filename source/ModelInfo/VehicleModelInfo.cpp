@@ -18,7 +18,6 @@
 #include "../Vehicles/handlingMgr.h"
 #include "ModelInfo.h"
 
-#include <rpmatfx.h>
 
 #include <ctype.h>
 #include <math.h>
@@ -30,7 +29,7 @@ int8 CVehicleModelInfo::ms_compsToUse[2] = {-2, -2};
 CPool<CVehicleModelInfo::CVehicleStructure, CVehicleModelInfo::CVehicleStructure>* CVehicleModelInfo::CVehicleStructure::m_pInfoPool;
 
 // 16 and nothing else, where Android has {5, 0, 1}
-RwSurfaceProperties gLightSurfProps = {16.0f, 0.0f, 0.0f};
+rw::SurfaceProperties gLightSurfProps = {16.0f, 0.0f, 0.0f};
 
 // The frame lists are Android's, entry for entry, but the original has them in this order, plane's and heli's
 // before truck's: their definitions' order
@@ -476,11 +475,11 @@ VehicleDesc CVehicleModelInfo::ms_vehicleDescs[] = {
 };
 
 // holds the common vehicle textures: FileLoader's SetupCommonData sets it (PC's, after gbUseCarColTex: b4e688)
-RwTexDictionary* vehicleTxd = NULL;
+rw::TexDictionary* vehicleTxd = NULL;
 
 // sa-mp: the table grows to 256 with sa-mp's defaults, carcols.dat then overwrites its own entries. single player
 // never indexes past 127
-RwRGBA CVehicleModelInfo::ms_vehicleColourTable[NUM_VEHICLE_COLOURS] = {
+rw::RGBA CVehicleModelInfo::ms_vehicleColourTable[NUM_VEHICLE_COLOURS] = {
     {0, 0, 0, 255},       {245, 245, 245, 255}, {42, 119, 161, 255},  {132, 4, 16, 255},    {38, 55, 57, 255},    {134, 68, 110, 255},  {215, 142, 16, 255},  {76, 117, 183, 255},
     {189, 190, 198, 255}, {94, 112, 114, 255},  {70, 89, 122, 255},   {101, 106, 121, 255}, {93, 126, 141, 255},  {88, 89, 90, 255},    {214, 218, 214, 255}, {156, 161, 163, 255},
     {51, 95, 63, 255},    {115, 14, 26, 255},   {123, 10, 42, 255},   {159, 157, 148, 255}, {59, 78, 120, 255},   {115, 46, 62, 255},   {105, 30, 59, 255},   {150, 145, 140, 255},
@@ -514,21 +513,21 @@ RwRGBA CVehicleModelInfo::ms_vehicleColourTable[NUM_VEHICLE_COLOURS] = {
     {49, 148, 144, 255},  {86, 148, 29, 255},   {89, 22, 61, 255},    {27, 138, 47, 255},   {56, 22, 11, 255},    {4, 24, 4, 255},      {53, 93, 142, 255},   {46, 63, 91, 255},
     {86, 26, 40, 255},    {78, 14, 39, 255},    {112, 108, 103, 255}, {59, 62, 66, 255},    {46, 45, 51, 255},    {123, 126, 125, 255}, {74, 68, 66, 255},    {40, 52, 78, 255},
 };
-RwTexture* CVehicleModelInfo::ms_pLightsTexture = NULL;
-RwTexture* CVehicleModelInfo::ms_pLightsOnTexture = NULL;
+rw::Texture* CVehicleModelInfo::ms_pLightsTexture = NULL;
+rw::Texture* CVehicleModelInfo::ms_pLightsOnTexture = NULL;
 // the labels of these two, and of GetNumWheelUpgrades and GetWheelUpgrade, are the wrong way round: the 120 bytes are the wheels
 int16 CVehicleModelInfo::ms_numWheelUpgrades[NUM_WHEEL_UPGRADE_CLASSES];
 int16 CVehicleModelInfo::ms_upgradeWheels[NUM_WHEEL_UPGRADE_CLASSES][MAX_WHEEL_UPGRADES];
 int8 CVehicleModelInfo::ms_compsUsed[2];
 uint8 CVehicleModelInfo::ms_currentCol[NUM_VEHICLE_COLOUR_SLOTS];
-RwTexture* CVehicleModelInfo::ms_pRemapTexture;
+rw::Texture* CVehicleModelInfo::ms_pRemapTexture;
 CVehicleModelInfo::CLinkedUpgradeList CVehicleModelInfo::ms_linkedUpgrades;
 
-RwTexture* gpWhiteTexture;
+rw::Texture* gpWhiteTexture;
 
 bool CVehicleModelInfo::ms_lightsOn[4];
 
-static RwTextureCallBackFind gDefaultFindCB = NULL;
+static rw::Texture* (*gDefaultFindCB)(const char* name) = NULL;
 
 static int32 wheelIds[4] = {CAR_WHEEL_LF, CAR_WHEEL_LR, CAR_WHEEL_RF, CAR_WHEEL_RR};
 
@@ -553,7 +552,7 @@ static uint32 gStoredMaterials[512];
 static u_native gStoredMaterials[768];
 #endif
 
-static RwFrame* pMatFxIdentityFrame = NULL;
+static rw::Frame* pMatFxIdentityFrame = NULL;
 static float fEnvMapCoefficient = 0.25f;
 static bool initialised = false;
 
@@ -578,9 +577,9 @@ CVehicleModelInfo::CVehicleStructure::~CVehicleStructure()
 {
     for (int32 i = 0; i < m_numXtraAtomics; i++)
     {
-        RwFrame* pFrame = RpAtomicGetFrame(m_pXtraAtomic[i]);
-        RpAtomicDestroy(m_pXtraAtomic[i]);
-        RwFrameDestroy(pFrame);
+        rw::Frame* pFrame = m_pXtraAtomic[i]->getFrame();
+        m_pXtraAtomic[i]->destroy();
+        pFrame->destroy();
     }
 }
 
@@ -588,13 +587,13 @@ void CVehicleModelInfo::ShutdownLightTexture()
 {
     if (ms_pLightsTexture)
     {
-        RwTextureDestroy(ms_pLightsTexture);
+        ms_pLightsTexture->destroy();
         ms_pLightsTexture = NULL;
     }
 
     if (ms_pLightsOnTexture)
     {
-        RwTextureDestroy(ms_pLightsOnTexture);
+        ms_pLightsOnTexture->destroy();
         ms_pLightsOnTexture = NULL;
     }
 }
@@ -621,13 +620,13 @@ int16 CVehicleModelInfo::CLinkedUpgradeList::FindOtherUpgrade(int16 modelId) con
     return -1;
 }
 
-RwTexture* CVehicleModelInfo::FindTextureCB(const char* pTexname)
+rw::Texture* CVehicleModelInfo::FindTextureCB(const char* pTexname)
 {
-    RwTexture* pFound = RwTexDictionaryFindNamedTexture(vehicleTxd, pTexname);
+    rw::Texture* pFound = vehicleTxd->find(pTexname);
 
     if (pFound == NULL)
     {
-        RwTexture* pTexture = RwTexDictionaryFindNamedTexture(RwTexDictionaryGetCurrent(), pTexname);
+        rw::Texture* pTexture = rw::TexDictionary::getCurrent()->find(pTexname);
 
         if (!strncmp(pTexname, "remap", 5))
         {
@@ -637,7 +636,7 @@ RwTexture* CVehicleModelInfo::FindTextureCB(const char* pTexname)
 
                 strcpy(name, pTexname);
                 name[0] = '#';
-                return RwTexDictionaryFindNamedTexture(RwTexDictionaryGetCurrent(), name);
+                return rw::TexDictionary::getCurrent()->find(name);
             }
 
             pTexture->name[0] = '#';
@@ -651,13 +650,13 @@ RwTexture* CVehicleModelInfo::FindTextureCB(const char* pTexname)
 
 void CVehicleModelInfo::UseCommonVehicleTexDicationary()
 {
-    gDefaultFindCB = RwTextureGetFindCallBack();
-    RwTextureSetFindCallBack(FindTextureCB);
+    gDefaultFindCB = rw::Texture::findCB;
+    rw::Texture::findCB = FindTextureCB;
 }
 
 void CVehicleModelInfo::StopUsingCommonVehicleTexDicationary()
 {
-    RwTextureSetFindCallBack(gDefaultFindCB);
+    rw::Texture::findCB = gDefaultFindCB;
     gDefaultFindCB = NULL;
 }
 
@@ -698,7 +697,7 @@ void CVehicleModelInfo::ConvertAnimFileIndex()
     m_animFileIndex = (char*)(s_native)index;
 }
 
-void CVehicleModelInfo::SetClump(RpClump* pClump)
+void CVehicleModelInfo::SetClump(rw::Clump* pClump)
 {
     m_pStructure = new CVehicleStructure;
 
@@ -725,13 +724,13 @@ void CVehicleModelInfo::SetClump(RpClump* pClump)
 // bytes). The frame is packed before cross-jumping, so the second arm's store is the fifth reference, and the two calls
 // are merged into the one at 4c96b5 (docs/symptoms/2026-11-13-0710-code-cl-merges-*). The split isn't decided: bike
 // alone and then the other two, or three arms, match too; `< boat` first is 5 bytes off.
-RwObject* CVehicleModelInfo::CreateInstance()
+rw::Object* CVehicleModelInfo::CreateInstance()
 {
-    RpClump* pClump = (RpClump*)CClumpModelInfo::CreateInstance();
+    rw::Clump* pClump = (rw::Clump*)CClumpModelInfo::CreateInstance();
 
     if (m_pStructure->m_numXtraAtomics)
     {
-        RwFrame* pParentFrame = NULL;
+        rw::Frame* pParentFrame = NULL;
 
         if (m_vehicleType == VEHICLE_TYPE_BIKE || m_vehicleType == VEHICLE_TYPE_BMX)
             pParentFrame = CClumpModelInfo::GetFrameFromId(pClump, CAR_CHASSIS);
@@ -739,35 +738,35 @@ RwObject* CVehicleModelInfo::CreateInstance()
             pParentFrame = CClumpModelInfo::GetFrameFromId(pClump, CAR_CHASSIS);
 
         if (pParentFrame == NULL)
-            pParentFrame = RpClumpGetFrame(pClump);
+            pParentFrame = pClump->getFrame();
 
         int32 index = ChooseComponent();
         if (index != -1 && m_pStructure->m_pXtraAtomic[index])
         {
-            RpAtomic* pAtomic = RpAtomicClone(m_pStructure->m_pXtraAtomic[index]);
-            RwFrame* pFrame = RwFrameCreate();
+            rw::Atomic* pAtomic = m_pStructure->m_pXtraAtomic[index]->clone();
+            rw::Frame* pFrame = rw::Frame::create();
 
-            RwFrameTransform(pFrame, RwFrameGetMatrix(RpAtomicGetFrame(m_pStructure->m_pXtraAtomic[index])), rwCOMBINEREPLACE);
-            RpAtomicSetFrame(pAtomic, pFrame);
+            pFrame->transform((&m_pStructure->m_pXtraAtomic[index]->getFrame()->matrix), rw::COMBINEREPLACE);
+            pAtomic->setFrame(pFrame);
 
-            RpClumpAddAtomic(pClump, pAtomic);
+            pClump->addAtomic(pAtomic);
 
-            RwFrameAddChild(pParentFrame, pFrame);
+            pParentFrame->addChild(pFrame);
         }
         ms_compsUsed[0] = index;
 
         index = ChooseSecondComponent();
         if (index != -1 && m_pStructure->m_pXtraAtomic[index])
         {
-            RpAtomic* pAtomic = RpAtomicClone(m_pStructure->m_pXtraAtomic[index]);
-            RwFrame* pFrame = RwFrameCreate();
+            rw::Atomic* pAtomic = m_pStructure->m_pXtraAtomic[index]->clone();
+            rw::Frame* pFrame = rw::Frame::create();
 
-            RwFrameTransform(pFrame, RwFrameGetMatrix(RpAtomicGetFrame(m_pStructure->m_pXtraAtomic[index])), rwCOMBINEREPLACE);
-            RpAtomicSetFrame(pAtomic, pFrame);
+            pFrame->transform((&m_pStructure->m_pXtraAtomic[index]->getFrame()->matrix), rw::COMBINEREPLACE);
+            pAtomic->setFrame(pFrame);
 
-            RpClumpAddAtomic(pClump, pAtomic);
+            pClump->addAtomic(pAtomic);
 
-            RwFrameAddChild(pParentFrame, pFrame);
+            pParentFrame->addChild(pFrame);
         }
         ms_compsUsed[1] = index;
     }
@@ -777,9 +776,9 @@ RwObject* CVehicleModelInfo::CreateInstance()
         ms_compsUsed[1] = -1;
     }
 
-    RpClumpForAllAtomics(pClump, SetEnvironmentMapAtomicCB, (void*)0);
+    FORLIST(lnk, pClump->atomics) if (!SetEnvironmentMapAtomicCB(rw::Atomic::fromClump(lnk), (void*)0)) break;
 
-    return (RwObject*)pClump;
+    return (rw::Object*)pClump;
 }
 
 void CVehicleModelInfo::SetEnvMapCoeff(float coeff)
@@ -787,7 +786,7 @@ void CVehicleModelInfo::SetEnvMapCoeff(float coeff)
     uint32 intCoeff = CMaths::Floor(coeff * ENVMAP_COEFF_SCALE);
 
     if (m_pRwObject)
-        RpClumpForAllAtomics((RpClump*)m_pRwObject, SetEnvMapCoeffAtomicCB, (void*)intCoeff);
+        FORLIST(lnk, ((rw::Clump*)m_pRwObject)->atomics) if (!SetEnvMapCoeffAtomicCB(rw::Atomic::fromClump(lnk), (void*)intCoeff)) break;
 }
 
 void CVehicleModelInfo::DeleteRwObject()
@@ -801,29 +800,29 @@ void CVehicleModelInfo::DeleteRwObject()
     CClumpModelInfo::DeleteRwObject();
 }
 
-RwFrame* CVehicleModelInfo::CollapseFramesCB(RwFrame* pFrame, void* pData)
+rw::Frame* CVehicleModelInfo::CollapseFramesCB(rw::Frame* pFrame, void* pData)
 {
-    RwFrameForAllChildren(pFrame, CollapseFramesCB, pData);
-    RwFrameForAllObjects(pFrame, MoveObjectsCB, pData);
-    RwFrameDestroy(pFrame);
+    pFrame->forAllChildren(CollapseFramesCB, pData);
+    FORLIST(lnk, pFrame->objectList) if (!MoveObjectsCB((rw::Object*)rw::ObjectWithFrame::fromFrame(lnk), pData)) break;
+    pFrame->destroy();
 
     return pFrame;
 }
 
-RwObject* CVehicleModelInfo::MoveObjectsCB(RwObject* pObj, void* pData)
+rw::Object* CVehicleModelInfo::MoveObjectsCB(rw::Object* pObj, void* pData)
 {
-    RpAtomicSetFrame((RpAtomic*)pObj, (RwFrame*)pData);
+    ((rw::Atomic*)pObj)->setFrame((rw::Frame*)pData);
 
     return pObj;
 }
 
-RpAtomic* CVehicleModelInfo::HideDamagedAtomicCB(RpAtomic* pAtomic, void* pData)
+rw::Atomic* CVehicleModelInfo::HideDamagedAtomicCB(rw::Atomic* pAtomic, void* pData)
 {
-    RwFrame* pFrame = RpAtomicGetFrame(pAtomic);
+    rw::Frame* pFrame = pAtomic->getFrame();
 
     if (strstr(GetFrameNodeName(pFrame), "_dam"))
     {
-        rwObjectSetFlags(pAtomic, 0);
+        pAtomic->setFlags(0);
         CVisibilityPlugins::SetAtomicFlag(pAtomic, VEHICLE_ATOMIC_DAMAGED);
     }
     else if (strstr(GetFrameNodeName(pFrame), "_ok"))
@@ -832,21 +831,21 @@ RpAtomic* CVehicleModelInfo::HideDamagedAtomicCB(RpAtomic* pAtomic, void* pData)
     return pAtomic;
 }
 
-RpAtomic* CVehicleModelInfo::HideAllComponentsAtomicCB(RpAtomic* pAtomic, void* pData)
+rw::Atomic* CVehicleModelInfo::HideAllComponentsAtomicCB(rw::Atomic* pAtomic, void* pData)
 {
-    RwFrame* pFrame = RpAtomicGetFrame(pAtomic); // unused: libGTASA's DWARF declares it here, with no location
+    rw::Frame* pFrame = pAtomic->getFrame(); // unused: libGTASA's DWARF declares it here, with no location
 
     if (CVisibilityPlugins::GetAtomicId(pAtomic) & (uint32)(u_native)pData)
-        rwObjectSetFlags(pAtomic, 0);
+        pAtomic->setFlags(0);
     else
-        rwObjectSetFlags(pAtomic, rpATOMICRENDER);
+        pAtomic->setFlags(rw::Atomic::RENDER);
 
     return pAtomic;
 }
 
-RpMaterial* CVehicleModelInfo::HasAlphaMaterialCB(RpMaterial* pMaterial, void* pData)
+rw::Material* CVehicleModelInfo::HasAlphaMaterialCB(rw::Material* pMaterial, void* pData)
 {
-    const RwRGBA* pColour = RpMaterialGetColor(pMaterial);
+    const rw::RGBA* pColour = (&pMaterial->color);
 
     if (pColour->alpha != 255)
     {
@@ -857,9 +856,9 @@ RpMaterial* CVehicleModelInfo::HasAlphaMaterialCB(RpMaterial* pMaterial, void* p
     return pMaterial;
 }
 
-RpAtomic* CVehicleModelInfo::SetAtomicRendererCB(RpAtomic* pAtomic, void* pData)
+rw::Atomic* CVehicleModelInfo::SetAtomicRendererCB(rw::Atomic* pAtomic, void* pData)
 {
-    RwFrame* pFrame = RpAtomicGetFrame(pAtomic);
+    rw::Frame* pFrame = pAtomic->getFrame();
     const char* pName = GetFrameNodeName(pFrame);
 
     if (strstr(pName, "_vlo"))
@@ -868,7 +867,7 @@ RpAtomic* CVehicleModelInfo::SetAtomicRendererCB(RpAtomic* pAtomic, void* pData)
     {
         bool hasAlpha = false;
 
-        RpGeometryForAllMaterials(RpAtomicGetGeometry(pAtomic), HasAlphaMaterialCB, &hasAlpha);
+        for (rw::int32 i_ = 0; i_ < pAtomic->geometry->matList.numMaterials; i_++) if (!HasAlphaMaterialCB(pAtomic->geometry->matList.materials[i_], &hasAlpha)) break;
 
         if (hasAlpha)
             CVisibilityPlugins::SetAtomicRenderCallback(pAtomic, CVisibilityPlugins::RenderVehicleHiDetailAlphaCB);
@@ -883,9 +882,9 @@ RpAtomic* CVehicleModelInfo::SetAtomicRendererCB(RpAtomic* pAtomic, void* pData)
     return pAtomic;
 }
 
-RpAtomic* CVehicleModelInfo::SetAtomicRendererCB_RealHeli(RpAtomic* pAtomic, void* pData)
+rw::Atomic* CVehicleModelInfo::SetAtomicRendererCB_RealHeli(rw::Atomic* pAtomic, void* pData)
 {
-    RwFrame* pFrame = RpAtomicGetFrame(pAtomic);
+    rw::Frame* pFrame = pAtomic->getFrame();
     const char* pName = GetFrameNodeName(pFrame);
 
     if (!strcmp(pName, "moving_rotor"))
@@ -898,7 +897,7 @@ RpAtomic* CVehicleModelInfo::SetAtomicRendererCB_RealHeli(RpAtomic* pAtomic, voi
     {
         bool hasAlpha = false;
 
-        RpGeometryForAllMaterials(RpAtomicGetGeometry(pAtomic), HasAlphaMaterialCB, &hasAlpha);
+        for (rw::int32 i_ = 0; i_ < pAtomic->geometry->matList.numMaterials; i_++) if (!HasAlphaMaterialCB(pAtomic->geometry->matList.materials[i_], &hasAlpha)) break;
 
         if (hasAlpha)
             CVisibilityPlugins::SetAtomicRenderCallback(pAtomic, CVisibilityPlugins::RenderVehicleHiDetailAlphaCB);
@@ -913,9 +912,9 @@ RpAtomic* CVehicleModelInfo::SetAtomicRendererCB_RealHeli(RpAtomic* pAtomic, voi
     return pAtomic;
 }
 
-RpAtomic* CVehicleModelInfo::SetAtomicRendererCB_BigVehicle(RpAtomic* pAtomic, void* pData)
+rw::Atomic* CVehicleModelInfo::SetAtomicRendererCB_BigVehicle(rw::Atomic* pAtomic, void* pData)
 {
-    RwFrame* pFrame = RpAtomicGetFrame(pAtomic);
+    rw::Frame* pFrame = pAtomic->getFrame();
     const char* pName = GetFrameNodeName(pFrame);
 
     if (strstr(pName, "_vlo"))
@@ -924,7 +923,7 @@ RpAtomic* CVehicleModelInfo::SetAtomicRendererCB_BigVehicle(RpAtomic* pAtomic, v
     {
         bool hasAlpha = false;
 
-        RpGeometryForAllMaterials(RpAtomicGetGeometry(pAtomic), HasAlphaMaterialCB, &hasAlpha);
+        for (rw::int32 i_ = 0; i_ < pAtomic->geometry->matList.numMaterials; i_++) if (!HasAlphaMaterialCB(pAtomic->geometry->matList.materials[i_], &hasAlpha)) break;
 
         if (hasAlpha)
             CVisibilityPlugins::SetAtomicRenderCallback(pAtomic, CVisibilityPlugins::RenderVehicleHiDetailAlphaCB_BigVehicle);
@@ -937,13 +936,13 @@ RpAtomic* CVehicleModelInfo::SetAtomicRendererCB_BigVehicle(RpAtomic* pAtomic, v
     return pAtomic;
 }
 
-RpAtomic* CVehicleModelInfo::SetAtomicRendererCB_Boat(RpAtomic* pAtomic, void* pData)
+rw::Atomic* CVehicleModelInfo::SetAtomicRendererCB_Boat(rw::Atomic* pAtomic, void* pData)
 {
-    RwFrame* pFrame = RpAtomicGetFrame(pAtomic);
+    rw::Frame* pFrame = pAtomic->getFrame();
     const char* pName = GetFrameNodeName(pFrame);
     bool hasAlpha = false;
 
-    RpGeometryForAllMaterials(RpAtomicGetGeometry(pAtomic), HasAlphaMaterialCB, &hasAlpha);
+    for (rw::int32 i_ = 0; i_ < pAtomic->geometry->matList.numMaterials; i_++) if (!HasAlphaMaterialCB(pAtomic->geometry->matList.materials[i_], &hasAlpha)) break;
 
     if (!strcmp(pName, "boat_hi"))
         CVisibilityPlugins::SetAtomicRenderCallback(pAtomic, CVisibilityPlugins::RenderVehicleHiDetailCB_Boat);
@@ -962,9 +961,9 @@ RpAtomic* CVehicleModelInfo::SetAtomicRendererCB_Boat(RpAtomic* pAtomic, void* p
     return pAtomic;
 }
 
-RpAtomic* CVehicleModelInfo::SetAtomicRendererCB_Train(RpAtomic* pAtomic, void* pData)
+rw::Atomic* CVehicleModelInfo::SetAtomicRendererCB_Train(rw::Atomic* pAtomic, void* pData)
 {
-    RwFrame* pFrame = RpAtomicGetFrame(pAtomic);
+    rw::Frame* pFrame = pAtomic->getFrame();
     const char* pName = GetFrameNodeName(pFrame);
 
     if (strstr(pName, "_vlo"))
@@ -973,7 +972,7 @@ RpAtomic* CVehicleModelInfo::SetAtomicRendererCB_Train(RpAtomic* pAtomic, void* 
     {
         bool hasAlpha = false;
 
-        RpGeometryForAllMaterials(RpAtomicGetGeometry(pAtomic), HasAlphaMaterialCB, &hasAlpha);
+        for (rw::int32 i_ = 0; i_ < pAtomic->geometry->matList.numMaterials; i_++) if (!HasAlphaMaterialCB(pAtomic->geometry->matList.materials[i_], &hasAlpha)) break;
 
         if (hasAlpha)
             CVisibilityPlugins::SetAtomicRenderCallback(pAtomic, CVisibilityPlugins::RenderTrainHiDetailAlphaCB);
@@ -989,76 +988,76 @@ RpAtomic* CVehicleModelInfo::SetAtomicRendererCB_Train(RpAtomic* pAtomic, void* 
 void CVehicleModelInfo::SetAtomicRenderCallbacks()
 {
     if (GetVehicleClass() == VEHICLE_TYPE_TRAIN)
-        RpClumpForAllAtomics((RpClump*)m_pRwObject, SetAtomicRendererCB_Train, NULL);
+        FORLIST(lnk, ((rw::Clump*)m_pRwObject)->atomics) if (!SetAtomicRendererCB_Train(rw::Atomic::fromClump(lnk), NULL)) break;
     else if (GetVehicleClass() == VEHICLE_TYPE_FAKE_PLANE || GetVehicleClass() == VEHICLE_TYPE_PLANE)
-        RpClumpForAllAtomics((RpClump*)m_pRwObject, SetAtomicRendererCB_BigVehicle, NULL);
+        FORLIST(lnk, ((rw::Clump*)m_pRwObject)->atomics) if (!SetAtomicRendererCB_BigVehicle(rw::Atomic::fromClump(lnk), NULL)) break;
     else if (GetVehicleClass() == VEHICLE_TYPE_BOAT)
-        RpClumpForAllAtomics((RpClump*)m_pRwObject, SetAtomicRendererCB_Boat, m_pRwObject);
+        FORLIST(lnk, ((rw::Clump*)m_pRwObject)->atomics) if (!SetAtomicRendererCB_Boat(rw::Atomic::fromClump(lnk), m_pRwObject)) break;
     else if (GetVehicleClass() == VEHICLE_TYPE_HELI)
-        RpClumpForAllAtomics((RpClump*)m_pRwObject, SetAtomicRendererCB_RealHeli, m_pRwObject);
+        FORLIST(lnk, ((rw::Clump*)m_pRwObject)->atomics) if (!SetAtomicRendererCB_RealHeli(rw::Atomic::fromClump(lnk), m_pRwObject)) break;
     else
-        RpClumpForAllAtomics((RpClump*)m_pRwObject, SetAtomicRendererCB, m_pRwObject);
+        FORLIST(lnk, ((rw::Clump*)m_pRwObject)->atomics) if (!SetAtomicRendererCB(rw::Atomic::fromClump(lnk), m_pRwObject)) break;
 }
 
-RwObject* CVehicleModelInfo::SetAtomicFlagCB(RwObject* pObj, void* pData)
+rw::Object* CVehicleModelInfo::SetAtomicFlagCB(rw::Object* pObj, void* pData)
 {
-    CVisibilityPlugins::SetAtomicFlag((RpAtomic*)pObj, (uint32)(u_native)pData);
+    CVisibilityPlugins::SetAtomicFlag((rw::Atomic*)pObj, (uint32)(u_native)pData);
 
     return pObj;
 }
 
-RwObject* CVehicleModelInfo::ClearAtomicFlagCB(RwObject* pObj, void* pData)
+rw::Object* CVehicleModelInfo::ClearAtomicFlagCB(rw::Object* pObj, void* pData)
 {
-    CVisibilityPlugins::ClearAtomicFlag((RpAtomic*)pObj, (uint32)(u_native)pData);
+    CVisibilityPlugins::ClearAtomicFlag((rw::Atomic*)pObj, (uint32)(u_native)pData);
 
     return pObj;
 }
 
-RwObject* GetOkAndDamagedAtomicCB(RwObject* pObj, void* pData)
+rw::Object* GetOkAndDamagedAtomicCB(rw::Object* pObj, void* pData)
 {
-    if (CVisibilityPlugins::GetAtomicId((RpAtomic*)pObj) & VEHICLE_ATOMIC_OK)
-        ((RpAtomic**)pData)[0] = (RpAtomic*)pObj;
-    else if (CVisibilityPlugins::GetAtomicId((RpAtomic*)pObj) & VEHICLE_ATOMIC_DAMAGED)
-        ((RpAtomic**)pData)[1] = (RpAtomic*)pObj;
+    if (CVisibilityPlugins::GetAtomicId((rw::Atomic*)pObj) & VEHICLE_ATOMIC_OK)
+        ((rw::Atomic**)pData)[0] = (rw::Atomic*)pObj;
+    else if (CVisibilityPlugins::GetAtomicId((rw::Atomic*)pObj) & VEHICLE_ATOMIC_DAMAGED)
+        ((rw::Atomic**)pData)[1] = (rw::Atomic*)pObj;
 
     return pObj;
 }
 
-void CVehicleModelInfo::SetVehicleComponentFlags(RwFrame* pFrame, uint32 flags)
+void CVehicleModelInfo::SetVehicleComponentFlags(rw::Frame* pFrame, uint32 flags)
 {
     tHandlingData* pHandling = mod_HandlingManager.GetPointer(m_handlingId);
 
     if (flags & VEHCOMP_FLAT)
-        RwFrameForAllObjects(pFrame, SetAtomicFlagCB, (void*)VEHICLE_ATOMIC_FLAT);
+        FORLIST(lnk, pFrame->objectList) if (!SetAtomicFlagCB((rw::Object*)rw::ObjectWithFrame::fromFrame(lnk), (void*)VEHICLE_ATOMIC_FLAT)) break;
 
     if (flags & VEHCOMP_DONTCULL)
-        RwFrameForAllObjects(pFrame, SetAtomicFlagCB, (void*)VEHICLE_ATOMIC_DONTCULL);
+        FORLIST(lnk, pFrame->objectList) if (!SetAtomicFlagCB((rw::Object*)rw::ObjectWithFrame::fromFrame(lnk), (void*)VEHICLE_ATOMIC_DONTCULL)) break;
 
     if (flags & VEHCOMP_UNIQUE_MATERIALS)
-        RwFrameForAllObjects(pFrame, SetAtomicFlagCB, (void*)VEHICLE_ATOMIC_UNIQUE_MATERIALS);
+        FORLIST(lnk, pFrame->objectList) if (!SetAtomicFlagCB((rw::Object*)rw::ObjectWithFrame::fromFrame(lnk), (void*)VEHICLE_ATOMIC_UNIQUE_MATERIALS)) break;
 
     if (flags & VEHCOMP_FRONT)
-        RwFrameForAllObjects(pFrame, SetAtomicFlagCB, (void*)VEHICLE_ATOMIC_FRONT);
+        FORLIST(lnk, pFrame->objectList) if (!SetAtomicFlagCB((rw::Object*)rw::ObjectWithFrame::fromFrame(lnk), (void*)VEHICLE_ATOMIC_FRONT)) break;
     else
     {
         if ((flags & VEHCOMP_REAR) && ((pHandling->mFlags & MF_IS_VAN) || !(flags & (VEHCOMP_LEFT | VEHCOMP_RIGHT))))
-            RwFrameForAllObjects(pFrame, SetAtomicFlagCB, (void*)VEHICLE_ATOMIC_REAR);
+            FORLIST(lnk, pFrame->objectList) if (!SetAtomicFlagCB((rw::Object*)rw::ObjectWithFrame::fromFrame(lnk), (void*)VEHICLE_ATOMIC_REAR)) break;
         else if (flags & VEHCOMP_LEFT)
-            RwFrameForAllObjects(pFrame, SetAtomicFlagCB, (void*)VEHICLE_ATOMIC_LEFT);
+            FORLIST(lnk, pFrame->objectList) if (!SetAtomicFlagCB((rw::Object*)rw::ObjectWithFrame::fromFrame(lnk), (void*)VEHICLE_ATOMIC_LEFT)) break;
         else if (flags & VEHCOMP_RIGHT)
-            RwFrameForAllObjects(pFrame, SetAtomicFlagCB, (void*)VEHICLE_ATOMIC_RIGHT);
+            FORLIST(lnk, pFrame->objectList) if (!SetAtomicFlagCB((rw::Object*)rw::ObjectWithFrame::fromFrame(lnk), (void*)VEHICLE_ATOMIC_RIGHT)) break;
     }
 
     if ((flags & VEHCOMP_TOP) && ((pHandling->mFlags & MF_IS_HATCHBACK) || (flags & (VEHCOMP_REARDOOR | VEHCOMP_FRONTDOOR))))
-        RwFrameForAllObjects(pFrame, SetAtomicFlagCB, (void*)VEHICLE_ATOMIC_TOP);
+        FORLIST(lnk, pFrame->objectList) if (!SetAtomicFlagCB((rw::Object*)rw::ObjectWithFrame::fromFrame(lnk), (void*)VEHICLE_ATOMIC_TOP)) break;
 
     if (flags & VEHCOMP_REARDOOR)
-        RwFrameForAllObjects(pFrame, SetAtomicFlagCB, (void*)VEHICLE_ATOMIC_REARDOOR);
+        FORLIST(lnk, pFrame->objectList) if (!SetAtomicFlagCB((rw::Object*)rw::ObjectWithFrame::fromFrame(lnk), (void*)VEHICLE_ATOMIC_REARDOOR)) break;
     else if (flags & VEHCOMP_FRONTDOOR)
-        RwFrameForAllObjects(pFrame, SetAtomicFlagCB, (void*)VEHICLE_ATOMIC_FRONTDOOR);
+        FORLIST(lnk, pFrame->objectList) if (!SetAtomicFlagCB((rw::Object*)rw::ObjectWithFrame::fromFrame(lnk), (void*)VEHICLE_ATOMIC_FRONTDOOR)) break;
 
     if (flags & VEHCOMP_ALPHA)
-        RwFrameForAllObjects(pFrame, SetAtomicFlagCB, (void*)VEHICLE_ATOMIC_ALPHA);
+        FORLIST(lnk, pFrame->objectList) if (!SetAtomicFlagCB((rw::Object*)rw::ObjectWithFrame::fromFrame(lnk), (void*)VEHICLE_ATOMIC_ALPHA)) break;
 }
 
 void CVehicleModelInfo::PreprocessHierarchy()
@@ -1066,11 +1065,11 @@ void CVehicleModelInfo::PreprocessHierarchy()
     VehicleDesc* pVehicle = &ms_vehicleDescs[m_vehicleType];
     tHandlingData* pHandling = mod_HandlingManager.GetPointer(m_handlingId);
     int32 i;
-    RwFrame* pFrame;
-    RwMatrix* pMatrix;
-    RpAtomic* pAtomic;
-    RpAtomic* pParentWheelAtomic = NULL;
-    RpAtomic* pParentCloneAtomic = NULL;
+    rw::Frame* pFrame;
+    rw::Matrix* pMatrix;
+    rw::Atomic* pAtomic;
+    rw::Atomic* pParentWheelAtomic = NULL;
+    rw::Atomic* pParentCloneAtomic = NULL;
 
     m_numDoors = 0;
 
@@ -1083,37 +1082,36 @@ void CVehicleModelInfo::PreprocessHierarchy()
 
             nameAssoc.pObject = NULL;
             nameAssoc.pName = pVehicle->pAssocArray[i].pName;
-            RwFrameForAllChildren(RpClumpGetFrame((RpClump*)m_pRwObject), FindFrameFromNameWithoutIdCB, &nameAssoc);
+            (((rw::Clump*)m_pRwObject)->getFrame())->forAllChildren(FindFrameFromNameWithoutIdCB, &nameAssoc);
             if (nameAssoc.pObject)
             {
                 if (pVehicle->pAssocArray[i].flags & VEHCOMP_POSITION)
                 {
-                    pFrame = (RwFrame*)nameAssoc.pObject;
-                    pMatrix = RwFrameGetMatrix(pFrame);
+                    pFrame = (rw::Frame*)nameAssoc.pObject;
+                    pMatrix = (&pFrame->matrix);
 
                     CVector vecPos = pMatrix->pos;
                     m_pStructure->m_positions[pVehicle->pAssocArray[i].hierId] = vecPos;
 
-                    pFrame = RwFrameGetParent(pFrame);
+                    pFrame = pFrame->getParent();
                     if (pFrame)
                     {
-                        while (RwFrameGetParent(pFrame))
+                        while (pFrame->getParent())
                         {
-                            pMatrix = RwFrameGetMatrix(pFrame);
-                            RwV3dTransformPoints(&m_pStructure->m_positions[pVehicle->pAssocArray[i].hierId], &m_pStructure->m_positions[pVehicle->pAssocArray[i].hierId], 1,
-                                                 pMatrix);
-                            pFrame = RwFrameGetParent(pFrame);
+                            pMatrix = (&pFrame->matrix);
+                            rw::V3d::transformPoints(&m_pStructure->m_positions[pVehicle->pAssocArray[i].hierId], &m_pStructure->m_positions[pVehicle->pAssocArray[i].hierId], 1, pMatrix);
+                            pFrame = pFrame->getParent();
                         }
                     }
 
-                    RwFrameDestroy((RwFrame*)nameAssoc.pObject);
+                    ((rw::Frame*)nameAssoc.pObject)->destroy();
                 }
                 else if (pVehicle->pAssocArray[i].flags & VEHCOMP_UPGRADE_POSN)
                 {
-                    pFrame = (RwFrame*)nameAssoc.pObject;
+                    pFrame = (rw::Frame*)nameAssoc.pObject;
                     const int32 id = pVehicle->pAssocArray[i].hierId;
-                    RwMatrix* pMatrix = RwFrameGetMatrix(pFrame);
-                    RwFrame* pParentFrame = RwFrameGetParent(pFrame);
+                    rw::Matrix* pMatrix = (&pFrame->matrix);
+                    rw::Frame* pParentFrame = pFrame->getParent();
                     const int32 parentId = (int32)CVisibilityPlugins::GetFrameHierarchyId(pParentFrame);
 
                     CVector vecPos = pMatrix->pos;
@@ -1123,11 +1121,11 @@ void CVehicleModelInfo::PreprocessHierarchy()
                 }
                 else
                 {
-                    pFrame = (RwFrame*)nameAssoc.pObject;
-                    pAtomic = (RpAtomic*)GetFirstObject(pFrame);
+                    pFrame = (rw::Frame*)nameAssoc.pObject;
+                    pAtomic = (rw::Atomic*)GetFirstObject(pFrame);
 
-                    RpClumpRemoveAtomic((RpClump*)m_pRwObject, pAtomic);
-                    RwFrameRemoveChild(pFrame);
+                    ((rw::Clump*)m_pRwObject)->removeAtomic(pAtomic);
+                    pFrame->removeChild();
                     SetVehicleComponentFlags(pFrame, pVehicle->pAssocArray[i].flags);
 
                     m_pStructure->m_pXtraAtomic[m_pStructure->m_numXtraAtomics++] = pAtomic;
@@ -1141,17 +1139,17 @@ void CVehicleModelInfo::PreprocessHierarchy()
 
             assoc.pObject = NULL;
             assoc.id = pVehicle->pAssocArray[i].hierId;
-            RwFrameForAllChildren(RpClumpGetFrame((RpClump*)m_pRwObject), FindFrameFromIdCB, &assoc);
-            pFrame = (RwFrame*)assoc.pObject;
+            (((rw::Clump*)m_pRwObject)->getFrame())->forAllChildren(FindFrameFromIdCB, &assoc);
+            pFrame = (rw::Frame*)assoc.pObject;
 
             while (pFrame)
             {
                 if (GetFirstObject(pFrame))
                 {
                     if (pVehicle->pAssocArray[i].flags & VEHCOMP_PARENT_WHEEL)
-                        pParentWheelAtomic = (RpAtomic*)GetFirstObject(pFrame);
+                        pParentWheelAtomic = (rw::Atomic*)GetFirstObject(pFrame);
                     else
-                        pParentCloneAtomic = (RpAtomic*)GetFirstObject(pFrame);
+                        pParentCloneAtomic = (rw::Atomic*)GetFirstObject(pFrame);
                     break;
                 }
 
@@ -1174,7 +1172,7 @@ void CVehicleModelInfo::PreprocessHierarchy()
 
         assoc.pObject = NULL;
         assoc.id = pVehicle->pAssocArray[i].hierId;
-        RwFrameForAllChildren(RpClumpGetFrame((RpClump*)m_pRwObject), FindFrameFromIdCB, &assoc);
+        (((rw::Clump*)m_pRwObject)->getFrame())->forAllChildren(FindFrameFromIdCB, &assoc);
 
         if (assoc.pObject != NULL)
         {
@@ -1183,21 +1181,21 @@ void CVehicleModelInfo::PreprocessHierarchy()
 
             if (pVehicle->pAssocArray[i].flags & VEHCOMP_DAMAGEABLE)
             {
-                RpAtomic* pAtomics[2] = {NULL, NULL};
+                rw::Atomic* pAtomics[2] = {NULL, NULL};
 
-                RwFrameForAllChildren((RwFrame*)assoc.pObject, CollapseFramesCB, assoc.pObject);
-                RwFrameUpdateObjects((RwFrame*)assoc.pObject);
+                ((rw::Frame*)assoc.pObject)->forAllChildren(CollapseFramesCB, assoc.pObject);
+                ((rw::Frame*)assoc.pObject)->updateObjects();
 
-                RwFrameForAllObjects((RwFrame*)assoc.pObject, GetOkAndDamagedAtomicCB, pAtomics);
+                FORLIST(lnk, ((rw::Frame*)assoc.pObject)->objectList) if (!GetOkAndDamagedAtomicCB((rw::Object*)rw::ObjectWithFrame::fromFrame(lnk), pAtomics)) break;
                 if (pAtomics[0] && pAtomics[1])
                 {
-                    RpAtomicSetRenderCallBack(pAtomics[1], RpAtomicGetRenderCallBack(pAtomics[0]));
+                    pAtomics[1]->setRenderCB(pAtomics[0]->renderCB);
 
                     m_pStructure->m_nFlagDamageModelsAvailable |= (1 << pVehicle->pAssocArray[i].hierId);
                 }
             }
 
-            SetVehicleComponentFlags((RwFrame*)assoc.pObject, pVehicle->pAssocArray[i].flags);
+            SetVehicleComponentFlags((rw::Frame*)assoc.pObject, pVehicle->pAssocArray[i].flags);
 
             if (pVehicle->pAssocArray[i].flags & (VEHCOMP_WHEEL | VEHCOMP_PARENT_WHEEL))
             {
@@ -1205,41 +1203,41 @@ void CVehicleModelInfo::PreprocessHierarchy()
                 {
                     if (!(pVehicle->pAssocArray[i].flags & VEHCOMP_PARENT_WHEEL))
                     {
-                        pAtomic = RpAtomicClone(pParentWheelAtomic);
-                        RpAtomicSetFrame(pAtomic, (RwFrame*)assoc.pObject);
-                        RpClumpAddAtomic((RpClump*)m_pRwObject, pAtomic);
+                        pAtomic = pParentWheelAtomic->clone();
+                        pAtomic->setFrame((rw::Frame*)assoc.pObject);
+                        ((rw::Clump*)m_pRwObject)->addAtomic(pAtomic);
 
                         CVisibilityPlugins::SetAtomicRenderCallback(pAtomic, CVisibilityPlugins::RenderWheelAtomicCB);
 
                         if (pVehicle->pAssocArray[i].hierId != CAR_WHEEL_RF && pVehicle->pAssocArray[i].hierId != CAR_WHEEL_LF && (pHandling->mFlags & MF_DOUBLE_REAR_WHEELS))
                         {
-                            pAtomic = RpAtomicClone(pParentWheelAtomic);
-                            RwFrame* pExtraFrame = RwFrameCreate();
-                            RpAtomicSetFrame(pAtomic, pExtraFrame);
-                            RwFrameAddChild((RwFrame*)assoc.pObject, pExtraFrame);
-                            RwMatrix* pExtraMatrix = RwFrameGetMatrix(pExtraFrame);
-                            RwMatrixSetIdentityMacro(pExtraMatrix);
+                            pAtomic = pParentWheelAtomic->clone();
+                            rw::Frame* pExtraFrame = rw::Frame::create();
+                            pAtomic->setFrame(pExtraFrame);
+                            ((rw::Frame*)assoc.pObject)->addChild(pExtraFrame);
+                            rw::Matrix* pExtraMatrix = (&pExtraFrame->matrix);
+                            pExtraMatrix->setIdentity();
                             static float DOUBLE_WHEEL_POS_MULT = 1.15f;
                             pExtraMatrix->pos.x = -0.25f * DOUBLE_WHEEL_POS_MULT;
 
-                            RpClumpAddAtomic((RpClump*)m_pRwObject, pAtomic);
+                            ((rw::Clump*)m_pRwObject)->addAtomic(pAtomic);
 
                             CVisibilityPlugins::SetAtomicRenderCallback(pAtomic, CVisibilityPlugins::RenderWheelAtomicCB);
                         }
                     }
                     else
                     {
-                        RwFrameForAllChildren((RwFrame*)assoc.pObject, CollapseFramesCB, assoc.pObject);
-                        RwFrameUpdateObjects((RwFrame*)assoc.pObject);
+                        ((rw::Frame*)assoc.pObject)->forAllChildren(CollapseFramesCB, assoc.pObject);
+                        ((rw::Frame*)assoc.pObject)->updateObjects();
                         CVisibilityPlugins::SetAtomicRenderCallback(pParentWheelAtomic, CVisibilityPlugins::RenderWheelAtomicCB);
                     }
                 }
             }
             else if ((pVehicle->pAssocArray[i].flags & VEHCOMP_CLONE) && pParentCloneAtomic)
             {
-                pAtomic = RpAtomicClone(pParentCloneAtomic);
-                RpAtomicSetFrame(pAtomic, (RwFrame*)assoc.pObject);
-                RpClumpAddAtomic((RpClump*)m_pRwObject, pAtomic);
+                pAtomic = pParentCloneAtomic->clone();
+                pAtomic->setFrame((rw::Frame*)assoc.pObject);
+                ((rw::Clump*)m_pRwObject)->addAtomic(pAtomic);
                 CVisibilityPlugins::SetAtomicRenderCallback(pAtomic, CVisibilityPlugins::RenderWheelAtomicCB);
             }
         }
@@ -1273,24 +1271,24 @@ void AddVehicleRemapTxd(const char* pName, int32 txdIndex)
 
 void CVehicleModelInfo::GetWheelPosn(int32 num, CVector& posn, bool bSkipTransforms)
 {
-    RwFrame* pFrame;
-    pFrame = CClumpModelInfo::GetFrameFromId((RpClump*)m_pRwObject, wheelIds[num]);
+    rw::Frame* pFrame;
+    pFrame = CClumpModelInfo::GetFrameFromId((rw::Clump*)m_pRwObject, wheelIds[num]);
 
     if (m_vehicleType == VEHICLE_TYPE_PLANE && !bSkipTransforms)
     {
-        RwMatrix* pNodeLTM = RwMatrixCreate();
-        *pNodeLTM = *RwFrameGetMatrix(pFrame);
+        rw::Matrix* pNodeLTM = rw::Matrix::create();
+        *pNodeLTM = *(&pFrame->matrix);
 
-        for (pFrame = RwFrameGetParent(pFrame); pFrame; pFrame = RwFrameGetParent(pFrame))
-            RwMatrixTransform(pNodeLTM, RwFrameGetMatrix(pFrame), rwCOMBINEPOSTCONCAT);
+        for (pFrame = pFrame->getParent(); pFrame; pFrame = pFrame->getParent())
+            pNodeLTM->transform((&pFrame->matrix), rw::COMBINEPOSTCONCAT);
 
         posn = *(CVector*)&pNodeLTM->pos;
 
-        RwMatrixDestroy(pNodeLTM);
+        pNodeLTM->destroy();
     }
     else
     {
-        RwMatrix* pMat = RwFrameGetMatrix(pFrame);
+        rw::Matrix* pMat = (&pFrame->matrix);
         posn.x = pMat->pos.x;
         posn.y = pMat->pos.y;
         posn.z = pMat->pos.z;
@@ -1299,12 +1297,12 @@ void CVehicleModelInfo::GetWheelPosn(int32 num, CVector& posn, bool bSkipTransfo
 
 bool CVehicleModelInfo::GetOriginalCompPosition(CVector& posn, int32 nId)
 {
-    RwFrame* pFrame;
-    pFrame = CClumpModelInfo::GetFrameFromId((RpClump*)m_pRwObject, nId);
+    rw::Frame* pFrame;
+    pFrame = CClumpModelInfo::GetFrameFromId((rw::Clump*)m_pRwObject, nId);
 
     if (pFrame)
     {
-        RwMatrix* pMat = RwFrameGetMatrix(pFrame);
+        rw::Matrix* pMat = (&pFrame->matrix);
         posn.x = pMat->pos.x;
         posn.y = pMat->pos.y;
         posn.z = pMat->pos.z;
@@ -1465,19 +1463,19 @@ int32 CVehicleModelInfo::ChooseSecondComponent()
     return index;
 }
 
-RpMaterial* CVehicleModelInfo::SetEditableMaterialsCB(RpMaterial* pMat, void* pData)
+rw::Material* CVehicleModelInfo::SetEditableMaterialsCB(rw::Material* pMat, void* pData)
 {
     MATERIAL_WORD** ppData = (MATERIAL_WORD**)pData;
     int32 index;
-    uint32 matCol = *(uint32*)RpMaterialGetColor(pMat) & VEHICLE_MATCOL_MASK;
+    uint32 matCol = *(uint32*)(&pMat->color) & VEHICLE_MATCOL_MASK;
 
-    if (ms_pRemapTexture && RpMaterialGetTexture(pMat) && RpMaterialGetTexture(pMat)->name[0] == '#')
+    if (ms_pRemapTexture && pMat->texture && pMat->texture->name[0] == '#')
     {
         STORE_MATERIAL_VALUE(ppData, &pMat->texture);
         pMat->texture = ms_pRemapTexture;
     }
 
-    if (RpMaterialGetTexture(pMat) == ms_pLightsTexture)
+    if (pMat->texture == ms_pLightsTexture)
     {
         index = -1;
 
@@ -1490,9 +1488,9 @@ RpMaterial* CVehicleModelInfo::SetEditableMaterialsCB(RpMaterial* pMat, void* pD
         else if (matCol == VEHICLE_MATCOL_LIGHT_REAR_RIGHT)
             index = REAR_RIGHT_LIGHT;
 
-        STORE_MATERIAL_VALUE(ppData, RpMaterialGetColor(pMat));
+        STORE_MATERIAL_VALUE(ppData, (&pMat->color));
 
-        *(uint32*)RpMaterialGetColor(pMat) |= VEHICLE_MATCOL_MASK;
+        *(uint32*)(&pMat->color) |= VEHICLE_MATCOL_MASK;
 
         if (index != -1 && ms_lightsOn[index])
         {
@@ -1515,49 +1513,49 @@ RpMaterial* CVehicleModelInfo::SetEditableMaterialsCB(RpMaterial* pMat, void* pD
         else
             return pMat;
 
-        STORE_MATERIAL_VALUE(ppData, RpMaterialGetColor(pMat));
-        RpMaterialGetColor(pMat)->red = ms_vehicleColourTable[index].red;
-        RpMaterialGetColor(pMat)->green = ms_vehicleColourTable[index].green;
-        RpMaterialGetColor(pMat)->blue = ms_vehicleColourTable[index].blue;
+        STORE_MATERIAL_VALUE(ppData, (&pMat->color));
+        pMat->color.red = ms_vehicleColourTable[index].red;
+        pMat->color.green = ms_vehicleColourTable[index].green;
+        pMat->color.blue = ms_vehicleColourTable[index].blue;
     }
 
     return pMat;
 }
 
-RpMaterial* RemoveWindowAlphaCB(RpMaterial* pMat, void* pData)
+rw::Material* RemoveWindowAlphaCB(rw::Material* pMat, void* pData)
 {
     MATERIAL_WORD** ppData = (MATERIAL_WORD**)pData;
 
-    if (RpMaterialGetColor(pMat)->alpha < 255)
+    if (pMat->color.alpha < 255)
     {
-        STORE_MATERIAL_VALUE(ppData, RpMaterialGetColor(pMat));
-        *(uint32*)RpMaterialGetColor(pMat) = 0;
+        STORE_MATERIAL_VALUE(ppData, (&pMat->color));
+        *(uint32*)(&pMat->color) = 0;
     }
 
     return pMat;
 }
 
-RpAtomic* CVehicleModelInfo::SetEditableMaterialsCB(RpAtomic* pAtomic, void* pData)
+rw::Atomic* CVehicleModelInfo::SetEditableMaterialsCB(rw::Atomic* pAtomic, void* pData)
 {
-    if (RpAtomicGetFlags(pAtomic) & rpATOMICRENDER)
+    if (pAtomic->getFlags() & rw::Atomic::RENDER)
     {
         if (CVisibilityPlugins::GetAtomicId(pAtomic) & VEHICLE_ATOMIC_DONTRENDERALPHA)
-            RpGeometryForAllMaterials(RpAtomicGetGeometry(pAtomic), RemoveWindowAlphaCB, pData);
+            for (rw::int32 i_ = 0; i_ < pAtomic->geometry->matList.numMaterials; i_++) if (!RemoveWindowAlphaCB(pAtomic->geometry->matList.materials[i_], pData)) break;
 
-        RpGeometryForAllMaterials(RpAtomicGetGeometry(pAtomic), SetEditableMaterialsCB, pData);
+        for (rw::int32 i_ = 0; i_ < pAtomic->geometry->matList.numMaterials; i_++) if (!SetEditableMaterialsCB(pAtomic->geometry->matList.materials[i_], pData)) break;
     }
 
     return pAtomic;
 }
 
-void CVehicleModelInfo::SetEditableMaterials(RpClump* pClump)
+void CVehicleModelInfo::SetEditableMaterials(rw::Clump* pClump)
 {
     MATERIAL_WORD* pData = gStoredMaterials;
-    RpClumpForAllAtomics(pClump, SetEditableMaterialsCB, &pData);
+    FORLIST(lnk, pClump->atomics) if (!SetEditableMaterialsCB(rw::Atomic::fromClump(lnk), &pData)) break;
     *pData = 0;
 }
 
-void CVehicleModelInfo::ResetEditableMaterials(RpClump* pClump)
+void CVehicleModelInfo::ResetEditableMaterials(rw::Clump* pClump)
 {
     MATERIAL_WORD* pData = gStoredMaterials;
 
@@ -1676,9 +1674,9 @@ void CVehicleModelInfo::LoadEnvironmentMaps()
 
     if (gpWhiteTexture == NULL)
     {
-        gpWhiteTexture = RwTextureRead("white", NULL);
+        gpWhiteTexture = rw::Texture::read("white", NULL);
         gpWhiteTexture->name[0] = '@';
-        *(uint8*)&gpWhiteTexture->filterAddressing = rwFILTERLINEAR;
+        *(uint8*)&gpWhiteTexture->filterAddressing = rw::Texture::LINEAR;
     }
 
     CTxdStore::PopCurrentTxd();
@@ -1688,77 +1686,77 @@ void CVehicleModelInfo::ShutdownEnvironmentMaps()
 {
     initialised = false;
 
-    RwTextureDestroy(gpWhiteTexture);
+    gpWhiteTexture->destroy();
     gpWhiteTexture = NULL;
 
     if (pMatFxIdentityFrame)
-        RwFrameDestroy(pMatFxIdentityFrame);
+        pMatFxIdentityFrame->destroy();
     pMatFxIdentityFrame = NULL;
 }
 
-RpAtomic* CVehicleModelInfo::SetEnvironmentMapAtomicCB(RpAtomic* pAtomic, void* pData)
+rw::Atomic* CVehicleModelInfo::SetEnvironmentMapAtomicCB(rw::Atomic* pAtomic, void* pData)
 {
-    RpGeometryForAllMaterials(RpAtomicGetGeometry(pAtomic), SetEnvironmentMapCB, pData);
+    for (rw::int32 i_ = 0; i_ < pAtomic->geometry->matList.numMaterials; i_++) if (!SetEnvironmentMapCB(pAtomic->geometry->matList.materials[i_], pData)) break;
 
     return pAtomic;
 }
 
-RpMaterial* CVehicleModelInfo::SetEnvironmentMapCB(RpMaterial* pMaterial, void* pData)
+rw::Material* CVehicleModelInfo::SetEnvironmentMapCB(rw::Material* pMaterial, void* pData)
 {
     if ((uint32)(u_native)pData == ENVMAP_DISABLED)
     {
-        RpMatFXMaterialSetEffects(pMaterial, rpMATFXEFFECTNULL);
+        rw::MatFX::setEffects(pMaterial, rw::MatFX::NOTHING);
         return pMaterial;
     }
 
-    if (RpMatFXMaterialGetEffects(pMaterial) == rpMATFXEFFECTENVMAP)
+    if (rw::MatFX::getEffects(pMaterial) == rw::MatFX::ENVMAP)
     {
-        RpMatFXMaterialSetEnvMapFrame(pMaterial, pMatFxIdentityFrame);
+        rw::MatFX::get(pMaterial)->setEnvFrame(pMatFxIdentityFrame);
 
-        if (RpMaterialGetTexture(pMaterial) == NULL)
-            RpMaterialSetTexture(pMaterial, gpWhiteTexture);
+        if (pMaterial->texture == NULL)
+            pMaterial->setTexture(gpWhiteTexture);
 
-        RpMatFXMaterialSetEnvMapCoefficient(pMaterial, fEnvMapCoefficient);
+        rw::MatFX::get(pMaterial)->setEnvCoefficient(fEnvMapCoefficient);
     }
 
     return pMaterial;
 }
 
-RpAtomic* CVehicleModelInfo::SetEnvMapCoeffAtomicCB(RpAtomic* pAtomic, void* pData)
+rw::Atomic* CVehicleModelInfo::SetEnvMapCoeffAtomicCB(rw::Atomic* pAtomic, void* pData)
 {
-    RpGeometryForAllMaterials(RpAtomicGetGeometry(pAtomic), SetEnvMapCoeffCB, pData);
+    for (rw::int32 i_ = 0; i_ < pAtomic->geometry->matList.numMaterials; i_++) if (!SetEnvMapCoeffCB(pAtomic->geometry->matList.materials[i_], pData)) break;
 
     return pAtomic;
 }
 
-RpMaterial* CVehicleModelInfo::SetEnvMapCoeffCB(RpMaterial* pMaterial, void* pData)
+rw::Material* CVehicleModelInfo::SetEnvMapCoeffCB(rw::Material* pMaterial, void* pData)
 {
     uint32 coeff = (uint32)(u_native)pData;
 
-    if (RpMatFXMaterialGetEffects(pMaterial) == rpMATFXEFFECTENVMAP)
-        RpMatFXMaterialSetEnvMapCoefficient(pMaterial, (RwReal)coeff / ENVMAP_COEFF_SCALE);
+    if (rw::MatFX::getEffects(pMaterial) == rw::MatFX::ENVMAP)
+        rw::MatFX::get(pMaterial)->setEnvCoefficient((float)coeff / ENVMAP_COEFF_SCALE);
 
     return pMaterial;
 }
 
-RpAtomic* CVehicleModelInfo::SetRenderPipelinesCB(RpAtomic* pAtomic, void* pData)
+rw::Atomic* CVehicleModelInfo::SetRenderPipelinesCB(rw::Atomic* pAtomic, void* pData)
 {
     return pAtomic;
 }
 
 void CVehicleModelInfo::SetRenderPipelines()
 {
-    CCarFXRenderer::CustomCarPipeClumpSetup((RpClump*)m_pRwObject);
+    CCarFXRenderer::CustomCarPipeClumpSetup((rw::Clump*)m_pRwObject);
 
     if (pMatFxIdentityFrame == NULL)
     {
-        RwV3d axis = {1.0f, 0.0f, 0.0f};
+        rw::V3d axis = {1.0f, 0.0f, 0.0f};
 
-        pMatFxIdentityFrame = RwFrameCreate();
-        RwMatrixRotate(RwFrameGetMatrix(pMatFxIdentityFrame), &axis, 60.0f, rwCOMBINEREPLACE);
+        pMatFxIdentityFrame = rw::Frame::create();
+        pMatFxIdentityFrame->matrix.rotate(&axis, 60.0f, rw::COMBINEREPLACE);
 
-        RwFrameUpdateObjects(pMatFxIdentityFrame);
-        RwFrameGetLTM(pMatFxIdentityFrame);
+        pMatFxIdentityFrame->updateObjects();
+        pMatFxIdentityFrame->getLTM();
     }
 }
 
@@ -1771,7 +1769,7 @@ void CVehicleModelInfo::SetCarCustomPlate()
     char plateText[CARPLATE_NUM_CHARS + 1] = "DEFAULT";
     CCustomCarPlateMgr::GeneratePlateText(plateText, CARPLATE_NUM_CHARS);
 
-    RpMaterial* pMaterial = CCustomCarPlateMgr::SetupClump((RpClump*)m_pRwObject, plateText, GetCustomCarPlateDesign());
+    rw::Material* pMaterial = CCustomCarPlateMgr::SetupClump((rw::Clump*)m_pRwObject, plateText, GetCustomCarPlateDesign());
     if (pMaterial)
         pCustomPlateMaterial = pMaterial;
 }
@@ -1849,7 +1847,7 @@ int32 CVehicleModelInfo::GetMaximumNumberOfPassengersFromNumberOfDoors(int32 mod
 // false either way. So the search loop is left with no body (add ecx, 4; dec eax; jne) and every material is appended,
 // as Android's comment on AddUniqueMaterialToList says
 // real name unknown: named from what it does: AddUniqueMaterialToList's comparison (was sub_4C8B00)
-static bool AreMaterialsEqual(RpMaterial* pMaterial1, RpMaterial* pMaterial2)
+static bool AreMaterialsEqual(rw::Material* pMaterial1, rw::Material* pMaterial2)
 {
     // Android's if has an empty body, which cl drops, comparison and all, before inlining. The original's last
     // compare ends in a bare `fnstsw ax`: its jump went only once the cross-jumper merged this `return false` into the
@@ -1862,7 +1860,7 @@ static bool AreMaterialsEqual(RpMaterial* pMaterial1, RpMaterial* pMaterial2)
 }
 
 // Android's, which is void there; the out-of-line copy at 4c8b30 returns 0 (xor eax, eax) after the append
-static int32 AddUniqueMaterialToList(RpMaterialList* pMatList, RpMaterial* pMat)
+static int32 AddUniqueMaterialToList(rw::MaterialList* pMatList, rw::Material* pMat)
 {
     for (int32 i = 0; i < pMatList->numMaterials; i++)
     {
@@ -1870,24 +1868,24 @@ static int32 AddUniqueMaterialToList(RpMaterialList* pMatList, RpMaterial* pMat)
             return i;
     }
 
-    _rpMaterialListAppendMaterial(pMatList, pMat);
+    pMatList->appendMaterial(pMat);
 
     return 0;
 }
 
 // The early return is the original's: Android's if round the loop gives two copies of the return
-static RpAtomic* UseReducedMaterialListCB(RpAtomic* pAtomic, void* pData)
+static rw::Atomic* UseReducedMaterialListCB(rw::Atomic* pAtomic, void* pData)
 {
-    RpMaterialList* pMatList = (RpMaterialList*)pData;
-    RpGeometry* pGeom = RpAtomicGetGeometry(pAtomic);
-    RpMesh* pMesh = (RpMesh*)(pGeom->mesh + 1);
+    rw::MaterialList* pMatList = (rw::MaterialList*)pData;
+    rw::Geometry* pGeom = pAtomic->geometry;
+    rw::Mesh* pMesh = pGeom->meshHeader->getMeshes();
 
     if (CVisibilityPlugins::GetAtomicId(pAtomic) & VEHICLE_ATOMIC_UNIQUE_MATERIALS)
         return pAtomic;
 
-    for (int32 i = 0; i < pGeom->mesh->numMeshes; i++)
+    for (int32 i = 0; i < pGeom->meshHeader->numMeshes; i++)
     {
-        RpMaterial* pMat = pMesh->material;
+        rw::Material* pMat = pMesh->material;
         AddUniqueMaterialToList(pMatList, pMat);
         pMesh++;
     }
@@ -1897,19 +1895,18 @@ static RpAtomic* UseReducedMaterialListCB(RpAtomic* pAtomic, void* pData)
 
 void CVehicleModelInfo::ReduceMaterialsInVehicle()
 {
-    RpMaterialList matList;
-    RpClump* pClump = GetClump();
+    rw::MaterialList matList;
+    rw::Clump* pClump = GetClump();
 
     CMemoryMgr::LockScratchPad();
     CMemoryMgr::InitScratchPad();
 
-    matList.space = 20;
-    matList.materials = (RpMaterial**)CMemoryMgr::Malloc(20 * sizeof(RpMaterial*), 0);
-    matList.numMaterials = 0;
+    // deviation: librw grows the list with its own allocator, so it starts empty rather than on the scratch pad
+    matList.init();
 
     uint32 time = CTimer::GetCurrentTimeInCycles();
 
-    RpClumpForAllAtomics(pClump, UseReducedMaterialListCB, &matList);
+    FORLIST(lnk, pClump->atomics) if (!UseReducedMaterialListCB(rw::Atomic::fromClump(lnk), &matList)) break;
     for (int32 i = 0; i < m_pStructure->m_numXtraAtomics; i++)
         UseReducedMaterialListCB(m_pStructure->m_pXtraAtomic[i], &matList);
 
@@ -1918,7 +1915,7 @@ void CVehicleModelInfo::ReduceMaterialsInVehicle()
 
     float timef = (float)time / CTimer::GetCyclesPerMillisecond();
 
-    _rpMaterialListDeinitialize(&matList);
+    matList.deinit();
 
     CMemoryMgr::ReleaseScratchPad();
 

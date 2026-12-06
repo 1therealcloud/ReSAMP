@@ -3,8 +3,6 @@
 
 #include "../Core/dma.h"
 
-#include <rpworld.h>
-#include <rwcore.h>
 
 #include <stddef.h>
 
@@ -25,8 +23,8 @@ public:
     ~CAnimBlendAssocGroup();
     void CreateAssociations(const char* pAnimBlockName);
     void CreateAssociations(const char* pAnimBlockName, const char* pAnimNames, const char* pModelNames, int32 iElementSize);
-    void CreateAssociations(const char* pAnimBlockName, RpClump* pClump);
-    void CreateAssociations(const char* pAnimBlockName, RpClump* pClump, const char** ppRequiredAnims, int32 num);
+    void CreateAssociations(const char* pAnimBlockName, rw::Clump* pClump);
+    void CreateAssociations(const char* pAnimBlockName, rw::Clump* pClump, const char** ppRequiredAnims, int32 num);
     void DestroyAssociations();
     CAnimBlendStaticAssociation* GetAnimation(const char* pName);
     CAnimBlendAssociation* CopyAnimation(const char* pName);

@@ -3,10 +3,6 @@
 
 #include "../Network/nethooks.h"
 
-#include <rpuvanim.h>
-#include <rpworld.h>
-#include <rtdict.h>
-#include <rwcore.h>
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -137,7 +133,7 @@ extern "C" __declspec(dllimport) void __stdcall OutputDebugStringA(const char*);
 CStreamingFile CStreaming::ms_files[STREAMING_MAX_IMAGES];
 CDirectory* CStreaming::ms_pExtraObjectsDir;
 CLinkList<CEntity*> CStreaming::ms_rwObjectInstances;
-static RwStream gStreamingStream;
+static rw::StreamMemory gStreamingStream;
 static int32 gGta3ImageIndex;
 static int32 gGtaIntImageIndex; // not in Android's
 static CLink<CEntity*>* pCurrentRenderLink;
@@ -846,15 +842,14 @@ bool CStreaming::ConvertBufferToObject(char* pBuffer, int32 index, int32 ch)
 {
     CBaseModelInfo* pModelInfo;
     CStreamingInfo* pHasLoaded = &ms_aInfoForModel[index];
-    RwMemory memInfo;
     int32 size;
     bool fail = false, rt; // fail is unused (libGTASA's DWARF: const 0)
 
     size = pHasLoaded->GetCdSize();
-    memInfo.start = (RwUInt8*)pBuffer;
-    memInfo.length = size * CDSTREAM_SECTOR_SIZE;
+    uint8* pStreamData = (uint8*)pBuffer;
+    uint32 streamLength = size * CDSTREAM_SECTOR_SIZE;
 
-    RwStream* pStream = _rwStreamInitialize(&gStreamingStream, FALSE, rwSTREAMMEMORY, rwSTREAMREAD, &memInfo);
+    rw::Stream* pStream = gStreamingStream.open(pStreamData, streamLength);
 
     if (index < RESOURCE_ID_TXD)
     {
@@ -869,22 +864,25 @@ bool CStreaming::ConvertBufferToObject(char* pBuffer, int32 index, int32 ch)
 
             CTxdStore::SetCurrentTxd(pModelInfo->GetTexDictionary());
 
-            if (pModelInfo->GetRwModelType() == rpATOMIC)
+            if (pModelInfo->GetRwModelType() == rw::Atomic::ID)
             {
-                RtDict* pUVDict = NULL;
-                RwChunkHeaderInfo chunkHeader;
+                rw::UVAnimDictionary* pUVDict = NULL;
+                rw::ChunkHeaderInfo chunkHeader;
 
-                RwStreamReadChunkHeaderInfo(pStream, &chunkHeader);
-                if (chunkHeader.type == rwID_UVANIMDICT)
+                rw::readChunkHeaderInfo(pStream, &chunkHeader);
+                if (chunkHeader.type == rw::ID_UVANIMDICT)
                 {
-                    pUVDict = RtDictSchemaStreamReadDict(&_rpUVAnimDictSchema, pStream);
-                    RtDictSchemaSetCurrentDict(&_rpUVAnimDictSchema, pUVDict);
+                    pUVDict = rw::UVAnimDictionary::streamRead(pStream);
+                    rw::currentUVAnimDictionary = pUVDict;
                 }
-                RwStreamClose(pStream, &memInfo);
-                RwStream* pStream = _rwStreamInitialize(&gStreamingStream, FALSE, rwSTREAMMEMORY, rwSTREAMREAD, &memInfo);
+                pStream->close();
+                rw::Stream* pStream = gStreamingStream.open(pStreamData, streamLength);
                 rt = CFileLoader::LoadAtomicFile(pStream, index);
                 if (pUVDict)
-                    RtDictDestroy(pUVDict);
+                {
+                    rw::currentUVAnimDictionary = NULL;
+                    pUVDict->destroy();
+                }
             }
             else
             {
@@ -909,7 +907,7 @@ bool CStreaming::ConvertBufferToObject(char* pBuffer, int32 index, int32 ch)
                 // Accepted as the original's: class U, maintainer 2026-11-20 on #3296 (was FAKEMATCH #2832).
                 // ms_aInfoForModel[index] for Android's pHasLoaded, which then takes a stack slot
                 RequestModel(index, ms_aInfoForModel[index].GetFlags());
-                RwStreamClose(pStream, &memInfo);
+                pStream->close();
                 return false;
             }
         }
@@ -919,7 +917,7 @@ bool CStreaming::ConvertBufferToObject(char* pBuffer, int32 index, int32 ch)
             // Accepted as the original's: class U, maintainer 2026-11-20 on #3296 (was FAKEMATCH #2832).
             // ms_aInfoForModel[index] for Android's pHasLoaded, which then takes a stack slot
             RequestModel(index, ms_aInfoForModel[index].GetFlags());
-            RwStreamClose(pStream, &memInfo);
+            pStream->close();
             return false;
         }
     }
@@ -933,7 +931,7 @@ bool CStreaming::ConvertBufferToObject(char* pBuffer, int32 index, int32 ch)
             if (!ms_aInfoForModel[index].IsFlagSet(STRFLAG_DONTDELETE | STRFLAG_MISSION_REQUIRED | STRFLAG_FORCE_LOAD) && !IsTxdUsedByRequestedModels(txd))
             {
                 RemoveModel(index);
-                RwStreamClose(pStream, &memInfo);
+                pStream->close();
                 return false;
             }
             if (ms_bLoadingBigModel)
@@ -949,7 +947,7 @@ bool CStreaming::ConvertBufferToObject(char* pBuffer, int32 index, int32 ch)
             {
                 RemoveModel(index);
                 RequestModel(index, ms_aInfoForModel[index].GetFlags());
-                RwStreamClose(pStream, &memInfo);
+                pStream->close();
                 return false;
             }
         }
@@ -957,7 +955,7 @@ bool CStreaming::ConvertBufferToObject(char* pBuffer, int32 index, int32 ch)
         {
             RemoveModel(index);
             RequestModel(index, ms_aInfoForModel[index].GetFlags());
-            RwStreamClose(pStream, &memInfo);
+            pStream->close();
             return false;
         }
     }
@@ -969,7 +967,7 @@ bool CStreaming::ConvertBufferToObject(char* pBuffer, int32 index, int32 ch)
             // Accepted as the original's: class U, maintainer 2026-11-20 on #3296 (was FAKEMATCH #2832).
             // ms_aInfoForModel[index] for Android's pHasLoaded, which then takes a stack slot
             RequestModel(index, ms_aInfoForModel[index].GetFlags());
-            RwStreamClose(pStream, &memInfo);
+            pStream->close();
             return false;
         }
     }
@@ -981,7 +979,7 @@ bool CStreaming::ConvertBufferToObject(char* pBuffer, int32 index, int32 ch)
             // Accepted as the original's: class U, maintainer 2026-11-20 on #3296 (was FAKEMATCH #2832).
             // ms_aInfoForModel[index] for Android's pHasLoaded, which then takes a stack slot
             RequestModel(index, ms_aInfoForModel[index].GetFlags());
-            RwStreamClose(pStream, &memInfo);
+            pStream->close();
             return false;
         }
     }
@@ -994,14 +992,14 @@ bool CStreaming::ConvertBufferToObject(char* pBuffer, int32 index, int32 ch)
         if (!pHasLoaded->IsFlagSet(STRFLAG_DONTDELETE | STRFLAG_MISSION_REQUIRED | STRFLAG_FORCE_LOAD) && !AreAnimsUsedByRequestedModels(index - RESOURCE_ID_IFP))
         {
             RemoveModel(index);
-            RwStreamClose(pStream, &memInfo);
+            pStream->close();
             return false;
         }
         CAnimManager::LoadAnimFile(pStream, true, NULL);
         CAnimManager::CreateAnimAssocGroups();
     }
 
-    RwStreamClose(pStream, &memInfo);
+    pStream->close();
 
     if (index < RESOURCE_ID_TXD)
     {
@@ -1038,7 +1036,6 @@ bool CStreaming::ConvertBufferToObject(char* pBuffer, int32 index, int32 ch)
 
 bool CStreaming::FinishLoadingLargeFile(char* pBuffer, int32 index)
 {
-    RwMemory memInfo;
     bool fail = false, rt; // fail is unused (libGTASA's DWARF: const 0)
     CBaseModelInfo* pModelInfo;
 
@@ -1049,10 +1046,10 @@ bool CStreaming::FinishLoadingLargeFile(char* pBuffer, int32 index)
         return false;
     }
 
-    memInfo.start = (RwUInt8*)pBuffer;
-    memInfo.length = ms_aInfoForModel[index].GetCdSize() * CDSTREAM_SECTOR_SIZE;
+    uint8* pStreamData = (uint8*)pBuffer;
+    uint32 streamLength = ms_aInfoForModel[index].GetCdSize() * CDSTREAM_SECTOR_SIZE;
 
-    RwStream* pStream = _rwStreamInitialize(&gStreamingStream, FALSE, rwSTREAMMEMORY, rwSTREAMREAD, &memInfo);
+    rw::Stream* pStream = gStreamingStream.open(pStreamData, streamLength);
 
     if (index < RESOURCE_ID_TXD)
     {
@@ -1073,7 +1070,7 @@ bool CStreaming::FinishLoadingLargeFile(char* pBuffer, int32 index)
         CTxdStore::RemoveRefWithoutDelete(index - RESOURCE_ID_TXD);
     }
 
-    RwStreamClose(pStream, &memInfo);
+    pStream->close();
 
     ms_aInfoForModel[index].SetStatus(STRINFO_LOADED);
     ms_memoryUsed += ms_aInfoForModel[index].GetCdSize() * CDSTREAM_SECTOR_SIZE;
@@ -1620,7 +1617,7 @@ void CStreaming::RequestBigBuildings(const CVector& posn)
     CBuildingPool& pool = CPools::GetBuildingPool();
     CEntity* pEntity;
     i = pool.GetSize();
-    float farPlane = RwCameraGetFarClipPlane(TheCamera.m_pRwCamera);
+    float farPlane = TheCamera.m_pRwCamera->farPlane;
 
     while (i--)
     {
@@ -1775,7 +1772,7 @@ bool CStreaming::DeleteLeastUsedEntityRwObject(bool bVisibleOnly, uint32 ignoreF
 {
     CLink<CEntity*>* pLastLink = ms_rwObjectInstances.GetLast()->GetPrevious();
     CPlayerPed* pPlayerPed = FindPlayerPed();
-    float farPlane = RwCameraGetFarClipPlane(TheCamera.m_pRwCamera);
+    float farPlane = TheCamera.m_pRwCamera->farPlane;
 
     while (pLastLink != ms_rwObjectInstances.GetFirst())
     {

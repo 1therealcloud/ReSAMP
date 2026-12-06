@@ -18,7 +18,7 @@ public:
     {
         return MI_TYPE_WEAPON;
     }
-    virtual void SetClump(RpClump* pClump);
+    virtual void SetClump(rw::Clump* pClump);
     void SetWeaponInfo(int weapon)
     {
         m_weaponInfo = weapon;

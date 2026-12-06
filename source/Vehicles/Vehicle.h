@@ -353,7 +353,7 @@ public:
 
 protected:
     friend class CNetVehiclePool;   // sa-mp SetVehicleNumberPlate swaps the plate texture
-    RwTexture* pCustomPlateTexture; // 0x588
+    rw::Texture* pCustomPlateTexture; // 0x588
     float fSteer;                   // 0x58c
 public:
     int32 m_baseVehicleType;  // 0x590
@@ -361,7 +361,7 @@ public:
     int16 m_remapTxdIndex;    // 0x598: Android's m_remapTxdName, an index here (CObject::SetRemapTexture)
     int16 m_newRemapTxdIndex; // 0x59a: Android's m_newRemapTxdName
 protected:
-    RwTexture* m_pRemapTexture; // 0x59c
+    rw::Texture* m_pRemapTexture; // 0x59c
 
 public:
     CVehicle(uint8 CreatedBy);
@@ -505,8 +505,8 @@ public:
                           eBikeWheelSpecial WheelSp, uint16 nWheelDamage);
     void ProcessDelayedExplosion();
     void UpdateTractorLink(bool bApplyFullVelocityAtHookUp, bool bApplyDistToSpeed);
-    void SetComponentRotation(RwFrame* pFrame, int32 nAxis, float fAngle, bool bSetRotate);
-    void SetTransmissionRotation(RwFrame* pFrame, float fHeightLeft, float fHeightRight, CVector vecWheelPos, bool bFrontAxle);
+    void SetComponentRotation(rw::Frame* pFrame, int32 nAxis, float fAngle, bool bSetRotate);
+    void SetTransmissionRotation(rw::Frame* pFrame, float fHeightLeft, float fHeightRight, CVector vecWheelPos, bool bFrontAxle);
     void SetGettingInFlags(uint8 nGettingIn);
     void SetGettingOutFlags(uint8 nGettingOut);
     void ClearGettingInFlags(uint8 nGettingIn);
@@ -609,11 +609,11 @@ public:
     void RemoveVehicleUpgrade(int32 modelId);
     bool SetVehicleUpgradeFlags(int32 modelId, int32 upgrade, int32& replacing);
     bool ClearVehicleUpgradeFlags(int32 modelId, int32 upgrade);
-    RpAtomic* CreateUpgradeAtomic(CBaseModelInfo* pUpgradeModel, const UpgradePosnDesc* pUpgradeDesc, RwFrame* pParentFrame, bool bDamaged);
+    rw::Atomic* CreateUpgradeAtomic(CBaseModelInfo* pUpgradeModel, const UpgradePosnDesc* pUpgradeDesc, rw::Frame* pParentFrame, bool bDamaged);
     void AddUpgrade(int32 modelId, int32 upgrade);
     void RemoveUpgrade(int32 upgrade);
     int32 GetUpgrade(int32 upgrade);
-    RpAtomic* CreateReplacementAtomic(CBaseModelInfo* pUpgradeModel, RwFrame* pParentFrame, int32 flags, bool bDamaged, bool bCreateFrame);
+    rw::Atomic* CreateReplacementAtomic(CBaseModelInfo* pUpgradeModel, rw::Frame* pParentFrame, int32 flags, bool bDamaged, bool bCreateFrame);
     void AddReplacementUpgrade(int32 modelId, int32 component);
     void RemoveReplacementUpgrade(int32 component);
     int32 GetReplacementUpgrade(int32 component);
@@ -629,7 +629,7 @@ public:
     void RenderDriverAndPassengers();
     bool GetSpecialColModel();
     bool CanVehicleBeDamaged(CEntity* pInflictor, eWeaponType WeaponUsed, bool* pBeingShotAt);
-    void SetComponentVisibility(RwFrame* pFrame, uint32 flag);
+    void SetComponentVisibility(rw::Frame* pFrame, uint32 flag);
     void SetEngineOn(bool bValue)
     {
         if (!m_nVehicleFlags.bEngineBroken)
@@ -695,7 +695,7 @@ public:
     void DoFixedMachineGuns();
     void FireFixedMachineGuns();
     int GetPlaneNumGuns();
-    static void SetComponentAtomicAlpha(RpAtomic* pAtomic, int32 nAlpha);
+    static void SetComponentAtomicAlpha(rw::Atomic* pAtomic, int32 nAlpha);
     // declared but never defined
     static void HeliDustGenerate(CEntity*, float, float, int32);
     void ChangeLawEnforcerState(bool NewState);

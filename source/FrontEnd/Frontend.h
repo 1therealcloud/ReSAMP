@@ -13,7 +13,6 @@ inline uint32 GETTIMEINMILLISECONDS()
 #include "../Core/controllerconfig.h"
 #include "../Renderer/sprite2d.h"
 
-#include <rwcore.h>
 
 class CRect;
 
@@ -334,7 +333,7 @@ public:
     bool m_field33;                        // 0x33: CGame::InitAfterLostFocus sets it
     bool bPauseWhenInWidescreen;           // 0x34: lets the pause menu open while the camera is in widescreen (SwitchMenuOnAndOff)
     bool m_field35;                        // 0x35: with m_field33, SwitchMenuOnAndOff opens the menu without its start sound
-    RwInt32 m_KeyPressedCode;              // 0x38
+    int32 m_KeyPressedCode;              // 0x38
     int32 m_field3c;                       // 0x3c: the brightness, as CTimeCycle::CalcColoursForPoint reads it at ba6784; LoadSettings sets
                                            // the gamma to it / 512
     float m_PrefsLOD;                      // 0x40
@@ -378,7 +377,7 @@ public:
     int32 ListSelection;                     // 0x90
     int32 RenderScreenOnce;                  // 0x94
     char* gallery_image_buffer;              // 0x98: jpeg.cpp's BufferFillInputBuffer reads it at ba67e0
-    RwRaster* gpJpgTex;                      // 0x9c
+    rw::Raster* gpJpgTex;                      // 0x9c
     bool m_bStartUpFrontEndRequestedForPads; // 0xa0
     int32 ScreenXOffset;                     // 0xa4
     int32 ScreenYOffset;                     // 0xa8
@@ -396,11 +395,11 @@ public:
     int32 MousePosY;                         // 0xc0
     bool m_PrefsMipMap;                      // 0xc4
     bool m_PrefsAutoMediaScan;               // 0xc5
-    RwInt32 m_PrefsAntiAliasing;             // 0xc8
-    RwInt32 m_PrefsAntiAliasingDisp;         // 0xcc
+    int32 m_PrefsAntiAliasing;             // 0xc8
+    int32 m_PrefsAntiAliasingDisp;         // 0xcc
     int8 m_ControlMethod;                    // 0xd0: 0 mouse and keyboard, 1 joypad
-    RwInt32 m_PrefsResolution;               // 0xd4
-    RwInt32 m_PrefsResolutionDisp;           // 0xd8
+    int32 m_PrefsResolution;               // 0xd4
+    int32 m_PrefsResolutionDisp;           // 0xd8
     int32 m_PrefsSubSystem;                  // 0xdc
     int32 WinMousePosX;                      // 0xe0
     int32 WinMousePosY;                      // 0xe4
@@ -412,7 +411,7 @@ private:
 public:
     void* m_fieldec; // 0xec: CheckRedefineControlInput tests it with pControlEdit
 private:
-    RwInt32* pControlEdit; // 0xf0
+    int32* pControlEdit; // 0xf0
 public:
     bool m_fieldf4; // 0xf4: Initialise only goes back to the first screen when it's clear
 private:

@@ -1463,7 +1463,7 @@ void LittleTest()
     Cunt++;
 }
 
-RwInt32* CPad::EditCodesForControls(RwInt32* pRwKeyCode, int32 MaxCodeLength)
+int32* CPad::EditCodesForControls(int32* pRwKeyCode, int32 MaxCodeLength)
 {
     int32 Key;
     *pRwKeyCode = rsNULL;

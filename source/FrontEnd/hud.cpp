@@ -378,8 +378,7 @@ void CHud::DrawRadar()
     if (m_ItemToFlash == HUD_FLASH_RADAR && !(CTimer::m_FrameCounter & 8))
         return;
 
-    RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, (void*)rwFILTERLINEAR);
-    RwRenderStateSet(rwRENDERSTATESHADEMODE, (void*)rwSHADEMODEFLAT);
+    rw::SetRenderState(rw::TEXTUREFILTER, rw::Texture::LINEAR);
 
     CRadar::DrawMap();
 
@@ -422,7 +421,7 @@ void CHud::DrawRadar()
             else
                 fBar = HUD_SCALE_Y(RADAR_HEIGHT) * (fCurrentHeight / 200.0f);
 
-            RwRenderStateSet(rwRENDERSTATETEXTURERASTER, NULL);
+            rw::SetRenderStatePtr(rw::TEXTURERASTER, nullptr);
 
             // the thumb's y written out twice, no local
             CSprite2d::DrawRect(CRect(HUD_SCALE_X(RADAR_LEFT) - HUD_SCALE_X(25.0f),
@@ -929,20 +928,19 @@ void CHud::Draw()
     if (CWeapon::ms_bTakePhoto || FrontEndMenuManager.m_field33 || gbCineyCamProcessedOnFrame == CTimer::m_FrameCounter)
         return;
 
-    RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, (void*)rwFILTERNEAREST);
-    RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void*)FALSE);
-    RwRenderStateSet(rwRENDERSTATEFOGENABLE, (void*)FALSE);
+    rw::SetRenderState(rw::TEXTUREFILTER, rw::Texture::NEAREST);
+    rw::SetRenderState(rw::VERTEXALPHA, FALSE);
+    rw::SetRenderState(rw::FOGENABLE, FALSE);
 
-    RwRenderStateSet(rwRENDERSTATESRCBLEND, (void*)rwBLENDSRCALPHA);
-    RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void*)rwBLENDINVSRCALPHA);
-    RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void*)TRUE);
-    RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, (void*)rwFILTERLINEAR);
-    RwRenderStateSet(rwRENDERSTATETEXTUREADDRESS, (void*)rwTEXTUREADDRESSCLAMP);
-    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, (void*)NULL);
-    RwRenderStateSet(rwRENDERSTATESHADEMODE, (void*)rwSHADEMODEFLAT);
+    rw::SetRenderState(rw::SRCBLEND, rw::BLENDSRCALPHA);
+    rw::SetRenderState(rw::DESTBLEND, rw::BLENDINVSRCALPHA);
+    rw::SetRenderState(rw::VERTEXALPHA, TRUE);
+    rw::SetRenderState(rw::TEXTUREFILTER, rw::Texture::LINEAR);
+    rw::SetRenderState(rw::TEXTUREADDRESS, rw::Texture::CLAMP);
+    rw::SetRenderStatePtr(rw::TEXTURERASTER, nullptr);
 
-    RwRenderStateSet(rwRENDERSTATEALPHATESTFUNCTION, (void*)rwALPHATESTFUNCTIONGREATER);
-    RwRenderStateSet(rwRENDERSTATEALPHATESTFUNCTIONREF, (void*)0);
+    rw::SetRenderState(rw::ALPHATESTFUNC, rw::ALPHAGREATEREQUAL);
+    rw::SetRenderState(rw::ALPHATESTREF, 0);
 
     if (!TheCamera.m_WideScreenOn)
     {
@@ -1167,10 +1165,10 @@ void CHud::DrawMissionTitle()
 
 void CHud::DrawAfterFade()
 {
-    RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, (void*)rwFILTERNEAREST);
-    RwRenderStateSet(rwRENDERSTATETEXTUREADDRESS, (void*)rwTEXTUREADDRESSCLAMP);
+    rw::SetRenderState(rw::TEXTUREFILTER, rw::Texture::NEAREST);
+    rw::SetRenderState(rw::TEXTUREADDRESS, rw::Texture::CLAMP);
 
-    RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void*)FALSE);
+    rw::SetRenderState(rw::VERTEXALPHA, FALSE);
 
     if (CTimer::m_UserPause || CWeapon::ms_bTakePhoto)
         return;
@@ -1192,28 +1190,28 @@ void CHud::DrawAfterFade()
 
 void CHud::DrawWeaponIcon(CPed* pPed, int32 x, int32 y, float fAlpha)
 {
-    RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, (void*)rwFILTERLINEAR);
+    rw::SetRenderState(rw::TEXTUREFILTER, rw::Texture::LINEAR);
 
     CWeaponInfo* pWeaponInfo = CWeaponInfo::GetWeaponInfo(pPed->GetWeapon()->GetWeaponType(), WEAPONSKILL_STD);
 
     if (pWeaponInfo->m_modelId > 0)
     {
         CBaseModelInfo* pModelInfo = CModelInfo::GetModelInfo(pWeaponInfo->m_modelId);
-        RwTexDictionary* pTxd = CTxdStore::GetTxd(pModelInfo->GetTexDictionary());
+        rw::TexDictionary* pTxd = CTxdStore::GetTxd(pModelInfo->GetTexDictionary());
 
         if (pTxd)
         {
-            RwTexture* pTexture = RwTexDictionaryFindHashNamedTexture(pTxd, CKeyGen::AppendStringToKey(pModelInfo->GetHashKey(), "ICON"));
+            rw::Texture* pTexture = RwTexDictionaryFindHashNamedTexture(pTxd, CKeyGen::AppendStringToKey(pModelInfo->GetHashKey(), "ICON"));
 
             if (pTexture)
             {
-                RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void*)FALSE);
-                RwRenderStateSet(rwRENDERSTATETEXTURERASTER, RwTextureGetRaster(pTexture));
+                rw::SetRenderState(rw::ZTESTENABLE, FALSE);
+                rw::SetRenderStatePtr(rw::TEXTURERASTER, pTexture->raster);
 
                 CSprite::RenderOneXLUSprite(x + HUD_SCALE_X(HUD_WEAPON_ICON_WIDTH) * 0.5f, y + HUD_SCALE_Y(HUD_WEAPON_ICON_HEIGHT) * 0.5f, 1.0f,
                                             HUD_SCALE_X(HUD_WEAPON_ICON_WIDTH) * 0.5f, HUD_SCALE_Y(HUD_WEAPON_ICON_HEIGHT) * 0.5f, 255, 255, 255, 255, 1.0f, 255, 0, 0);
 
-                RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void*)FALSE);
+                rw::SetRenderState(rw::ZWRITEENABLE, FALSE);
             }
         }
     }
@@ -1293,7 +1291,7 @@ void CHud::DrawWanted()
 // The HUD items that fade (the wanted level, health lost, the money, the weapon), each with its own state and timers
 // (ZONE_* states): a change fades the item in over a second, it stays ten seconds, then fades out. ZONE_FORCE_ON keeps
 // the item on, untimed.
-float CHud::DrawFadeState(DRAW_FADE_STATE flag, RwBool change)
+float CHud::DrawFadeState(DRAW_FADE_STATE flag, rw::bool32 change)
 {
     int32 state;
     int32 timer, fadeTimer;
@@ -1453,8 +1451,8 @@ void CHud::DrawCrossHairs()
 
     if (bOrig1stPersonMode || bExtraCrossHairMode || CScriptState::bDrawCrossHair != SCRIPT_CROSSHAIR_OFF)
     {
-        RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, (void*)rwFILTERLINEAR);
-        RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void*)FALSE);
+        rw::SetRenderState(rw::TEXTUREFILTER, rw::Texture::LINEAR);
+        rw::SetRenderState(rw::ZWRITEENABLE, FALSE);
 
         if (bExtraCrossHairMode && (TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_AIMWEAPON || TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_AIMWEAPON_FROMCAR ||
                                     TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_AIMWEAPON_ATTACHED))
@@ -1498,9 +1496,9 @@ void CHud::DrawCrossHairs()
         else
         {
             float fSizex, fSizey;
-            RwTexture* pTexture = NULL;
+            rw::Texture* pTexture = NULL;
 
-            RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, (void*)rwFILTERLINEAR);
+            rw::SetRenderState(rw::TEXTUREFILTER, rw::Texture::LINEAR);
 
             if (FindPlayerPed()->GetWeapon()->m_eWeaponType == WEAPONTYPE_CAMERA || FindPlayerPed()->GetWeapon()->m_eWeaponType == WEAPONTYPE_SNIPERRIFLE ||
                 CScriptState::bDrawCrossHair == SCRIPT_CROSSHAIR_CAMERA)
@@ -1523,7 +1521,7 @@ void CHud::DrawCrossHairs()
                 if (pWeaponInfo->m_modelId > 0)
                 {
                     CBaseModelInfo* pModelInfo = CModelInfo::GetModelInfo(pWeaponInfo->m_modelId);
-                    RwTexDictionary* pTxd = CTxdStore::GetTxd(pModelInfo->GetTexDictionary());
+                    rw::TexDictionary* pTxd = CTxdStore::GetTxd(pModelInfo->GetTexDictionary());
 
                     if (pTxd)
                         pTexture = RwTexDictionaryFindHashNamedTexture(pTxd, CKeyGen::AppendStringToKey(pModelInfo->GetHashKey(), "CROSSHAIR"));
@@ -1542,9 +1540,9 @@ void CHud::DrawCrossHairs()
 
             if (pTexture)
             {
-                RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void*)FALSE);
-                RwRenderStateSet(rwRENDERSTATETEXTUREADDRESS, (void*)rwTEXTUREADDRESSCLAMP);
-                RwRenderStateSet(rwRENDERSTATETEXTURERASTER, RwTextureGetRaster(pTexture));
+                rw::SetRenderState(rw::ZTESTENABLE, FALSE);
+                rw::SetRenderState(rw::TEXTUREADDRESS, rw::Texture::CLAMP);
+                rw::SetRenderStatePtr(rw::TEXTURERASTER, pTexture->raster);
 
                 CSprite::RenderOneXLUSprite(RsGlobal.screenWidth / 2 - fSizex * 0.5f - fOffsetx, RsGlobal.screenHeight / 2 - fSizey * 0.5f - fOffsety, 1.0f, fSizex * 0.5f,
                                             fSizey * 0.5f, 255, 255, 255, 255, 0.01f, 255, false, false);
@@ -1555,13 +1553,13 @@ void CHud::DrawCrossHairs()
                 CSprite::RenderOneXLUSprite(RsGlobal.screenWidth / 2 + fSizex * 0.5f + fOffsetx, RsGlobal.screenHeight / 2 + fSizey * 0.5f + fOffsety, 1.0f, fSizex * 0.5f,
                                             fSizey * 0.5f, 255, 255, 255, 255, 0.01f, 255, true, true);
 
-                RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void*)FALSE);
+                rw::SetRenderState(rw::ZWRITEENABLE, FALSE);
             }
         }
 
-        RwRenderStateSet(rwRENDERSTATESRCBLEND, (void*)rwBLENDSRCALPHA);
-        RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void*)rwBLENDINVSRCALPHA);
-        RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void*)TRUE);
+        rw::SetRenderState(rw::SRCBLEND, rw::BLENDSRCALPHA);
+        rw::SetRenderState(rw::DESTBLEND, rw::BLENDINVSRCALPHA);
+        rw::SetRenderState(rw::ZWRITEENABLE, TRUE);
     }
 }
 

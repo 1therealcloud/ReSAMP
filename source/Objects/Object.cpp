@@ -106,11 +106,11 @@ CObject::CObject(CDummyObject* pDummy)
 
     if (m_pRwObject)
     {
-        RpAtomic* pAtomic;
-        if (RwObjectGetType(m_pRwObject) == rpATOMIC)
-            pAtomic = (RpAtomic*)m_pRwObject;
+        rw::Atomic* pAtomic;
+        if (m_pRwObject->type == rw::Atomic::ID)
+            pAtomic = (rw::Atomic*)m_pRwObject;
         else
-            pAtomic = GetFirstAtomic((RpClump*)m_pRwObject);
+            pAtomic = GetFirstAtomic((rw::Clump*)m_pRwObject);
 
         if (!CCustomBuildingRenderer::IsCBPCPipelineAttached(pAtomic))
             m_nFlags.bLightObject = true;
@@ -357,7 +357,7 @@ void CObject::ProcessControl()
     bool bIsAnimated = false;
 
     CBaseModelInfo* pModelInfo = CModelInfo::GetModelInfo(m_nModelIndex);
-    if (pModelInfo->GetRwModelType() == rpCLUMP && ((CClumpModelInfo*)pModelInfo)->GetIsAnimated() && GetRwObject())
+    if (pModelInfo->GetRwModelType() == rw::Clump::ID && ((CClumpModelInfo*)pModelInfo)->GetIsAnimated() && GetRwObject())
         bIsAnimated = true;
 
     if (GetDamageImpulseMagnitude() > 0.0f && m_nObjectFlags.bLandedOnMovingCol && m_pAttachToEntity == NULL && !IsMIMagnet(GetModelIndex()) && !m_nPhysicalFlags.bDoorPhysics &&
@@ -377,7 +377,7 @@ void CObject::ProcessControl()
             CVector vecSpeed = pCar->GetSpeed(vecOffset) - m_vecMoveSpeed;
             if (vecSpeed.MagnitudeSqr() < OBJECT_AUTO_ATTACH_SPEED && m_vecTurnSpeed.MagnitudeSqr() < OBJECT_AUTO_ATTACH_ROTSPEED)
             {
-                AttachEntityToEntity(pCar, (CVector*)NULL, (RtQuat*)NULL);
+                AttachEntityToEntity(pCar, (CVector*)NULL, (rw::Quat*)NULL);
                 SetElasticity(0.2f);
             }
         }
@@ -608,16 +608,16 @@ void CObject::PreRender()
     if (m_pAttachToEntity == NULL)
         m_lightingFromCollision = CColTriangle::CalculateLighting(m_storedCollisionLighting, 0.5f);
 
-    if (GetRwObject() && RwObjectGetType(GetRwObject()) == rpCLUMP)
+    if (GetRwObject() && GetRwObject()->type == rw::Clump::ID)
     {
         if (m_nObjectFlags.bFadeOut)
         {
-            int32 alpha = CVisibilityPlugins::GetClumpAlpha((RpClump*)GetRwObject());
+            int32 alpha = CVisibilityPlugins::GetClumpAlpha((rw::Clump*)GetRwObject());
             alpha -= OBJECT_FADE_OUT_STEP;
             if (alpha < 0)
                 alpha = 0;
 
-            CVisibilityPlugins::SetClumpAlpha((RpClump*)GetRwObject(), alpha);
+            CVisibilityPlugins::SetClumpAlpha((rw::Clump*)GetRwObject(), alpha);
         }
     }
 
@@ -625,15 +625,15 @@ void CObject::PreRender()
 
     if (m_fScale != 1.0f || m_nObjectFlags.bScaled)
     {
-        RwV3d scale;
+        rw::V3d scale;
         scale.x = m_fScale;
         scale.y = m_fScale;
         scale.z = m_fScale;
-        RwFrame* pFrame = RwFrameGetParent(m_pRwObject);
-        RwMatrix* pRwMatrix = RwFrameGetMatrix(pFrame);
+        rw::Frame* pFrame = (rw::Frame*)m_pRwObject->parent;
+        rw::Matrix* pRwMatrix = (&pFrame->matrix);
         UpdateRwMatrix();
-        RwMatrixScale(pRwMatrix, &scale, rwCOMBINEPRECONCAT);
-        RwFrameUpdateObjects(pFrame);
+        pRwMatrix->scale(&scale, rw::COMBINEPRECONCAT);
+        pFrame->updateObjects();
         // Android clears bScaled here. PC sets it, then converts the bit to float and clears it again if that is 1.0f
         // (fild of the bit, fcomp fOne)
         m_nObjectFlags.bScaled = true;
@@ -641,7 +641,7 @@ void CObject::PreRender()
             m_nObjectFlags.bScaled = false;
     }
 
-    if (m_pRwObject && RwObjectGetType(GetRwObject()) == rpCLUMP)
+    if (m_pRwObject && GetRwObject()->type == rw::Clump::ID)
         UpdateRpHAnim();
 }
 
@@ -1055,7 +1055,7 @@ void CObject::ObjectDamage(float fImpulse, CVector* colPos, CVector* colNormal, 
             case D_EFFECT_BREAKABLE:
             case D_EFFECT_BREAKABLE_REMOVE:
             {
-                RwV3d vel = {m_pObjectInfo->m_breakVelX, m_pObjectInfo->m_breakVelY, m_pObjectInfo->m_breakVelZ};
+                rw::V3d vel = {m_pObjectInfo->m_breakVelX, m_pObjectInfo->m_breakVelY, m_pObjectInfo->m_breakVelZ};
                 if (fImpulse * m_pObjectInfo->m_fCollisionDamageMultiplier > m_pObjectInfo->m_smashMult * OBJECT_DAMAGE_IMPULSE)
                     g_breakMan.Add(this, &vel, m_pObjectInfo->m_breakVelRand, BREAKSTYLE_SMASH);
                 else
@@ -1153,7 +1153,7 @@ void CObject::ObjectDamage(float fImpulse, CVector* colPos, CVector* colNormal, 
             if (colPos == NULL)
                 return;
 
-            RwMatrix mat;
+            rw::Matrix mat;
             g_fx.CreateMatFromVec(&mat, colPos, colNormal);
             pFxSys = g_fxMan.CreateFxSystem(m_pObjectInfo->m_pFxSysBP, &mat, NULL, false);
         }
@@ -1267,7 +1267,7 @@ void CObject::ObjectFireDamage(float Amount, CEntity* pEntityResponsible)
                         if (!m_nObjectFlags.bHasBeenShattered)
                             AudioEngine.ReportObjectDestruction(this);
 
-                        RwV3d vel = {m_pObjectInfo->m_breakVelX, m_pObjectInfo->m_breakVelY, m_pObjectInfo->m_breakVelZ};
+                        rw::V3d vel = {m_pObjectInfo->m_breakVelX, m_pObjectInfo->m_breakVelY, m_pObjectInfo->m_breakVelZ};
                         g_breakMan.Add(this, &vel, m_pObjectInfo->m_breakVelRand, BREAKSTYLE_SMASH);
 
                         m_nFlags.bUsesCollision = false;
@@ -1306,7 +1306,7 @@ void CObject::RefModelInfo(int32 nModelIdx)
     CModelInfo::GetModelInfo(nModelIdx)->AddRef();
 }
 
-void CObject::SetRemapTexture(RwTexture* pTexture, int32 txdIndex)
+void CObject::SetRemapTexture(rw::Texture* pTexture, int32 txdIndex)
 {
     m_pRemapTexture = pTexture;
     m_remapTxdIndex = txdIndex;

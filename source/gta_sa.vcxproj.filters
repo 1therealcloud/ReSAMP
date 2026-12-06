@@ -900,9 +900,6 @@
     <ClCompile Include="RwStuff\RwCam.cpp">
       <Filter>RwStuff</Filter>
     </ClCompile>
-    <ClCompile Include="RwStuff\TexturePool.cpp">
-      <Filter>RwStuff</Filter>
-    </ClCompile>
     <ClCompile Include="RwStuff\TxdLoad.cpp">
       <Filter>RwStuff</Filter>
     </ClCompile>
@@ -2070,6 +2067,9 @@
     <ClInclude Include="RwStuff\handy.h">
       <Filter>RwStuff</Filter>
     </ClInclude>
+    <ClInclude Include="RwStuff\RwHelpers.h">
+      <Filter>RwStuff</Filter>
+    </ClInclude>
     <ClInclude Include="RwStuff\lights.h">
       <Filter>RwStuff</Filter>
     </ClInclude>
@@ -2086,9 +2086,6 @@
       <Filter>RwStuff</Filter>
     </ClInclude>
     <ClInclude Include="RwStuff\setup.h">
-      <Filter>RwStuff</Filter>
-    </ClInclude>
-    <ClInclude Include="RwStuff\TexturePool.h">
       <Filter>RwStuff</Filter>
     </ClInclude>
     <ClInclude Include="RwStuff\TxdLoad.h">

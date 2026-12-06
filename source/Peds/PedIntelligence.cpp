@@ -62,7 +62,6 @@
 #include "../Vehicles/Vehicle.h"
 #include "../Weapons/Weapon.h"
 
-#include <rphanim.h>
 
 // The original's .bss (c0afe0-c0b03c): CDecisionMakerTypes' m_types, ScriptReferenceIndex and m_bIsActive (defined
 // below, at Android's PedIntelligence.cpp:1690-1692), then m_pPedDecisionTypes, then the two with a zero initialiser in
@@ -2662,7 +2661,7 @@ bool CPedIntelligence::GetUsingParachute() const
 {
     if (m_pPed->GetWeapon()->GetWeaponType() == WEAPONTYPE_PARACHUTE && !m_pPed->GetIsStanding() && !m_pPed->m_nPhysicalFlags.bIsInWater)
     {
-        CAnimBlendAssociation* pAnim = RpAnimBlendClumpGetFirstAssociation((RpClump*)m_pPed->m_pRwObject, ABA_FLAG_ISPARTIAL);
+        CAnimBlendAssociation* pAnim = RpAnimBlendClumpGetFirstAssociation((rw::Clump*)m_pPed->m_pRwObject, ABA_FLAG_ISPARTIAL);
         for (; pAnim; pAnim = RpAnimBlendGetNextAssociation(pAnim))
         {
             if (!_stricmp(CAnimManager::GetAnimationBlock(pAnim->GetAnimHierarchy()->GetAnimBlock())->m_name, "parachute"))
@@ -2948,20 +2947,20 @@ void CPedIntelligence::ProcessAfterPreRender()
         if (pWeapon->m_pWeaponFxSys)
         {
             // the molotov's effect follows the hand
-            RpHAnimHierarchy* pHierarchy = GetAnimHierarchyFromSkinClump((RpClump*)m_pPed->GetRwObject());
-            int32 boneId = RpHAnimIDGetIndex(pHierarchy, BONETAG_R_HAND);
-            RwMatrix* pPedHandMat = &RpHAnimHierarchyGetMatrixArray(pHierarchy)[boneId];
+            rw::HAnimHierarchy* pHierarchy = GetAnimHierarchyFromSkinClump((rw::Clump*)m_pPed->GetRwObject());
+            int32 boneId = pHierarchy->getIndex(BONETAG_R_HAND);
+            rw::Matrix* pPedHandMat = &pHierarchy->matrices[boneId];
 
-            RwV3d offsetPos = {0.05f, 0.05f, 0.14f};
-            RwV3d newOffsetPos;
-            RwV3dTransformPoint(&newOffsetPos, &offsetPos, pPedHandMat);
+            rw::V3d offsetPos = {0.05f, 0.05f, 0.14f};
+            rw::V3d newOffsetPos;
+            rw::V3d::transformPoints(&newOffsetPos, &offsetPos, 1, pPedHandMat);
 
-            RwMatrix fxMat = *m_pPed->GetRwMatrix();
+            rw::Matrix fxMat = *m_pPed->GetRwMatrix();
             fxMat.pos.x = newOffsetPos.x;
             fxMat.pos.y = newOffsetPos.y;
             fxMat.pos.z = newOffsetPos.z;
 
-            RwMatrixUpdate(&fxMat);
+            fxMat.update();
             pWeapon->m_pWeaponFxSys->SetMatrix(&fxMat);
         }
     }

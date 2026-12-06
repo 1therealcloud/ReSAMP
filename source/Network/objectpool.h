@@ -26,7 +26,7 @@ struct NetObjectMaterial
     uint32 dwBackgroundColor;
     uint8 byteAlignment;
     // engine side: the txd texture (ref held, with its txd slot) or the rendered text texture
-    RwTexture* pTexture;
+    rw::Texture* pTexture;
     int iTxdSlot;
 };
 

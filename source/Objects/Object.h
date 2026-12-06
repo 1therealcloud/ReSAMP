@@ -170,7 +170,7 @@ public:
     int16 StreamedScriptBrainToLoad;      // 0x168
     int16 m_remapTxdIndex;                // 0x16a: a name in Android's, an index here (SetRemapTexture)
 private:
-    RwTexture* m_pRemapTexture;    // 0x16c
+    rw::Texture* m_pRemapTexture;    // 0x16c
     CDummyObject* m_pRelatedDummy; // 0x170
     int32 m_burnTimer;             // 0x174
     float m_burnMult;              // 0x178
@@ -212,7 +212,7 @@ public:
     void RefModelInfo(int32 nModelIdx);
     static void TryToFreeUpTempObjects(int32 num);
     static void DeleteAllTempObjectsInArea(CVector Centre, float Radius);
-    void SetRemapTexture(RwTexture* pTexture, int32 txdIndex);
+    void SetRemapTexture(rw::Texture* pTexture, int32 txdIndex);
     void AddToControlCodeList();
     void RemoveFromControlCodeList();
     void SetObjectScale(float scale)

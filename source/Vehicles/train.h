@@ -146,7 +146,7 @@ public:
     CTrain* pLinkedToForward;   // 0x5d0
     CTrain* pLinkedToBackward;  // 0x5d4
     CDoor Door[MAX_DOORS];      // 0x5d8
-    RwFrame* m_aTrainNodes[17]; // 0x668
+    rw::Frame* m_aTrainNodes[17]; // 0x668
 
     static CVector aStationCoors[NUM_TRAIN_STATIONS];
 

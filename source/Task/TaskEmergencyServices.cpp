@@ -66,7 +66,7 @@ void CTaskSimpleGiveCPR::ReviveDeadPed(CPed* pPed) const
 
 void CTaskSimpleGiveCPR::StartAnim(CPed* pPed)
 {
-    m_pAnim = CAnimManager::BlendAnimation((RpClump*)pPed->m_pRwObject, ANIM_MEDIC_PED, ANIM_MEDIC_CPR, 4.0f);
+    m_pAnim = CAnimManager::BlendAnimation((rw::Clump*)pPed->m_pRwObject, ANIM_MEDIC_PED, ANIM_MEDIC_CPR, 4.0f);
     m_pAnim->SetFinishCallback(FinishGiveCPRAnimCB, this);
 }
 

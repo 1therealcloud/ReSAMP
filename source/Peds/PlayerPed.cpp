@@ -219,7 +219,7 @@ void CPlayerPed::SetInitialState()
 
     GetPedIntelligence()->FlushIntelligence();
 
-    RpAnimBlendClumpRemoveAllAssociations((RpClump*)m_pRwObject);
+    RpAnimBlendClumpRemoveAllAssociations((rw::Clump*)m_pRwObject);
 
     GetPedIntelligence()->AddTaskDefault(new CTaskSimplePlayerOnFoot(), false);
 
@@ -600,13 +600,13 @@ void CPlayerPed::ReApplyMoveAnims()
 
     for (int32 i = 0; i < 5; i++)
     {
-        pAnim = RpAnimBlendClumpGetAssociation((RpClump*)m_pRwObject, moveAnims[i]);
+        pAnim = RpAnimBlendClumpGetAssociation((rw::Clump*)m_pRwObject, moveAnims[i]);
         if (pAnim)
         {
             pNeededAnim = CAnimManager::GetAnimAssociation(m_motionAnimGroup, moveAnims[i]);
             if (pAnim->GetAnimHashKey() != pNeededAnim->GetAnimHashKey())
             {
-                CAnimBlendAssociation* pNewAnim = CAnimManager::AddAnimation((RpClump*)m_pRwObject, m_motionAnimGroup, moveAnims[i]);
+                CAnimBlendAssociation* pNewAnim = CAnimManager::AddAnimation((rw::Clump*)m_pRwObject, m_motionAnimGroup, moveAnims[i]);
                 pNewAnim->SetBlendDelta(pAnim->GetBlendDelta());
                 pNewAnim->SetBlendAmount(pAnim->GetBlendAmount());
                 pAnim->SetBlendDelta(-1000.0f);
@@ -618,17 +618,17 @@ void CPlayerPed::ReApplyMoveAnims()
 
 void CPlayerPed::SetRealMoveAnim()
 {
-    CAnimBlendAssociation* pWalk = RpAnimBlendClumpGetAssociation((RpClump*)m_pRwObject, ANIM_STD_WALK);
-    CAnimBlendAssociation* pRun = RpAnimBlendClumpGetAssociation((RpClump*)m_pRwObject, ANIM_STD_RUN);
-    CAnimBlendAssociation* pSprint = RpAnimBlendClumpGetAssociation((RpClump*)m_pRwObject, ANIM_STD_RUNFAST);
-    CAnimBlendAssociation* pStartWalk = RpAnimBlendClumpGetAssociation((RpClump*)m_pRwObject, ANIM_STD_STARTWALK);
-    CAnimBlendAssociation* pIdle = RpAnimBlendClumpGetAssociation((RpClump*)m_pRwObject, ANIM_STD_IDLE);
-    CAnimBlendAssociation* pRunStop1 = RpAnimBlendClumpGetAssociation((RpClump*)m_pRwObject, ANIM_STD_RUNSTOP1);
-    CAnimBlendAssociation* pRunStop2 = RpAnimBlendClumpGetAssociation((RpClump*)m_pRwObject, ANIM_STD_RUNSTOP2);
-    CAnimBlendAssociation* pLeft = RpAnimBlendClumpGetAssociation((RpClump*)m_pRwObject, ANIM_STD_TURN_L);
-    CAnimBlendAssociation* pRight = RpAnimBlendClumpGetAssociation((RpClump*)m_pRwObject, ANIM_STD_TURN_R);
+    CAnimBlendAssociation* pWalk = RpAnimBlendClumpGetAssociation((rw::Clump*)m_pRwObject, ANIM_STD_WALK);
+    CAnimBlendAssociation* pRun = RpAnimBlendClumpGetAssociation((rw::Clump*)m_pRwObject, ANIM_STD_RUN);
+    CAnimBlendAssociation* pSprint = RpAnimBlendClumpGetAssociation((rw::Clump*)m_pRwObject, ANIM_STD_RUNFAST);
+    CAnimBlendAssociation* pStartWalk = RpAnimBlendClumpGetAssociation((rw::Clump*)m_pRwObject, ANIM_STD_STARTWALK);
+    CAnimBlendAssociation* pIdle = RpAnimBlendClumpGetAssociation((rw::Clump*)m_pRwObject, ANIM_STD_IDLE);
+    CAnimBlendAssociation* pRunStop1 = RpAnimBlendClumpGetAssociation((rw::Clump*)m_pRwObject, ANIM_STD_RUNSTOP1);
+    CAnimBlendAssociation* pRunStop2 = RpAnimBlendClumpGetAssociation((rw::Clump*)m_pRwObject, ANIM_STD_RUNSTOP2);
+    CAnimBlendAssociation* pLeft = RpAnimBlendClumpGetAssociation((rw::Clump*)m_pRwObject, ANIM_STD_TURN_L);
+    CAnimBlendAssociation* pRight = RpAnimBlendClumpGetAssociation((rw::Clump*)m_pRwObject, ANIM_STD_TURN_R);
 
-    CAnimBlendAssociation* pIdleTired = RpAnimBlendClumpGetAssociation((RpClump*)m_pRwObject, ANIM_STD_IDLE_TIRED);
+    CAnimBlendAssociation* pIdleTired = RpAnimBlendClumpGetAssociation((rw::Clump*)m_pRwObject, ANIM_STD_IDLE_TIRED);
 
     if (m_nPedFlags.bResetWalkAnims)
     {
@@ -664,7 +664,7 @@ void CPlayerPed::SetRealMoveAnim()
         RestoreHeadingRate();
 
         if (pIdle == NULL)
-            pIdle = CAnimManager::BlendAnimation((RpClump*)m_pRwObject, m_motionAnimGroup, ANIM_STD_IDLE, 8.0f);
+            pIdle = CAnimManager::BlendAnimation((rw::Clump*)m_pRwObject, m_motionAnimGroup, ANIM_STD_IDLE, 8.0f);
         pIdle->SetBlendAmount(0.0f);
         pIdle->SetBlendDelta(8.0f);
     }
@@ -676,13 +676,13 @@ void CPlayerPed::SetRealMoveAnim()
             if (GetPadFromPlayer()->AimWeaponLeftRight(NULL) < 0.0)
             {
                 if (pLeft == NULL || pLeft->GetBlendDelta() < 0.0f || (pLeft->GetBlendAmount() < 1.0f && pLeft->GetBlendDelta() <= 0.0f))
-                    pLeft = CAnimManager::BlendAnimation((RpClump*)m_pRwObject, ANIM_STD_PED, ANIM_STD_TURN_L, 16.0f);
+                    pLeft = CAnimManager::BlendAnimation((rw::Clump*)m_pRwObject, ANIM_STD_PED, ANIM_STD_TURN_L, 16.0f);
                 pLeft->SetSpeed(fabsf(GetPadFromPlayer()->AimWeaponLeftRight(NULL)) * PLAYER_TURN_ON_SPOT_ANIM_SPEED_MULT / PAD_STICK_RANGE);
             }
             else
             {
                 if (pRight == NULL || pRight->GetBlendDelta() < 0.0f || (pRight->GetBlendAmount() < 1.0f && pRight->GetBlendDelta() <= 0.0f))
-                    pRight = CAnimManager::BlendAnimation((RpClump*)m_pRwObject, ANIM_STD_PED, ANIM_STD_TURN_R, 16.0f);
+                    pRight = CAnimManager::BlendAnimation((rw::Clump*)m_pRwObject, ANIM_STD_PED, ANIM_STD_TURN_R, 16.0f);
                 pRight->SetSpeed(fabsf(GetPadFromPlayer()->AimWeaponLeftRight(NULL)) * PLAYER_TURN_ON_SPOT_ANIM_SPEED_MULT / PAD_STICK_RANGE);
             }
 
@@ -690,7 +690,7 @@ void CPlayerPed::SetRealMoveAnim()
                 delete pIdle;
         }
         else if (pIdle == NULL)
-            CAnimManager::BlendAnimation((RpClump*)m_pRwObject, m_motionAnimGroup, ANIM_STD_IDLE, 4.0f);
+            CAnimManager::BlendAnimation((rw::Clump*)m_pRwObject, m_motionAnimGroup, ANIM_STD_IDLE, 4.0f);
 
         if (GetPlayerData()->m_fSprintEnergy < 0.0f && !GetPedIntelligence()->GetTaskFighting() && !GetPedIntelligence()->GetTaskUseGun() &&
             !GetPedIntelligence()->GetTaskDuck(true) && !GetPedIntelligence()->GetTaskThrow() && !GetPedIntelligence()->GetTaskJetPack() &&
@@ -699,9 +699,9 @@ void CPlayerPed::SetRealMoveAnim()
             if (pIdleTired == NULL)
             {
                 if (CClothes::GetDefaultPlayerMotionGroup() == ANIM_PLAYER_FAT_PED)
-                    pIdleTired = CAnimManager::BlendAnimation((RpClump*)m_pRwObject, ANIM_PLAYER_FAT_TIRED_PED, ANIM_STD_IDLE_TIRED, 4.0f);
+                    pIdleTired = CAnimManager::BlendAnimation((rw::Clump*)m_pRwObject, ANIM_PLAYER_FAT_TIRED_PED, ANIM_STD_IDLE_TIRED, 4.0f);
                 else
-                    pIdleTired = CAnimManager::BlendAnimation((RpClump*)m_pRwObject, ANIM_STD_PED, ANIM_STD_IDLE_TIRED, 4.0f);
+                    pIdleTired = CAnimManager::BlendAnimation((rw::Clump*)m_pRwObject, ANIM_STD_PED, ANIM_STD_IDLE_TIRED, 4.0f);
                 pIdleTired->SetFlag(ABA_FLAG_ISPLAYING);
             }
         }
@@ -719,7 +719,7 @@ void CPlayerPed::SetRealMoveAnim()
         {
             if (!pStartWalk)
             {
-                pStartWalk = CAnimManager::AddAnimation((RpClump*)m_pRwObject, m_motionAnimGroup, ANIM_STD_STARTWALK);
+                pStartWalk = CAnimManager::AddAnimation((rw::Clump*)m_pRwObject, m_motionAnimGroup, ANIM_STD_STARTWALK);
             }
             else
             {
@@ -755,12 +755,12 @@ void CPlayerPed::SetRealMoveAnim()
 
         if (pWalk == NULL)
         {
-            pWalk = CAnimManager::AddAnimation((RpClump*)m_pRwObject, m_motionAnimGroup, ANIM_STD_WALK);
+            pWalk = CAnimManager::AddAnimation((rw::Clump*)m_pRwObject, m_motionAnimGroup, ANIM_STD_WALK);
             pWalk->SetBlendAmount(0.0f);
         }
         if (pRun == NULL)
         {
-            pRun = CAnimManager::AddAnimation((RpClump*)m_pRwObject, m_motionAnimGroup, ANIM_STD_RUN);
+            pRun = CAnimManager::AddAnimation((rw::Clump*)m_pRwObject, m_motionAnimGroup, ANIM_STD_RUN);
             pRun->SetBlendAmount(0.0f);
         }
 
@@ -797,13 +797,13 @@ void CPlayerPed::SetRealMoveAnim()
             {
                 if (pSprint->GetCurrentTime() / pSprint->GetTotalTime() < 0.5)
                 {
-                    pRunStop1 = CAnimManager::AddAnimation((RpClump*)m_pRwObject, ANIM_STD_PED, ANIM_STD_RUNSTOP1);
+                    pRunStop1 = CAnimManager::AddAnimation((rw::Clump*)m_pRwObject, ANIM_STD_PED, ANIM_STD_RUNSTOP1);
                     pRunStop1->SetBlendAmount(1.0f);
                     pRunStop1->SetDeleteCallback(RestoreHeadingRateCB, this);
                 }
                 else
                 {
-                    pRunStop2 = CAnimManager::AddAnimation((RpClump*)m_pRwObject, ANIM_STD_PED, ANIM_STD_RUNSTOP2);
+                    pRunStop2 = CAnimManager::AddAnimation((rw::Clump*)m_pRwObject, ANIM_STD_PED, ANIM_STD_RUNSTOP2);
                     pRunStop2->SetBlendAmount(1.0f);
                     pRunStop2->SetDeleteCallback(RestoreHeadingRateCB, this);
                 }
@@ -846,13 +846,13 @@ void CPlayerPed::SetRealMoveAnim()
                         pWalk->SetBlendAmount(1.0f);
 
                     if (pRun->GetBlendDelta() <= 0.0f)
-                        pRun = CAnimManager::BlendAnimation((RpClump*)m_pRwObject, m_motionAnimGroup, ANIM_STD_RUN, 4.0f);
+                        pRun = CAnimManager::BlendAnimation((rw::Clump*)m_pRwObject, m_motionAnimGroup, ANIM_STD_RUN, 4.0f);
 
                     GetPlayerData()->m_moveBlendRatio = 1.0f + pRun->GetBlendDelta();
                 }
                 else
                 {
-                    pSprint = CAnimManager::BlendAnimation((RpClump*)m_pRwObject, m_motionAnimGroup, ANIM_STD_RUNFAST, 2.0f);
+                    pSprint = CAnimManager::BlendAnimation((rw::Clump*)m_pRwObject, m_motionAnimGroup, ANIM_STD_RUNFAST, 2.0f);
                 }
             }
             else if (pSprint->GetBlendDelta() < 0.0f)
@@ -1077,7 +1077,7 @@ void CPlayerPed::MakeChangesForNewWeapon(eWeaponType NewWeaponType)
     if (!pWeaponInfo->IsWeaponFlagSet(WEAPONINFO_ONLYFREEAIM))
         GetPlayerData()->m_bFreeAiming = false;
 
-    CAnimBlendAssociation* pAnim = RpAnimBlendClumpGetAssociation((RpClump*)m_pRwObject, ANIM_WEAPON_ATTACK);
+    CAnimBlendAssociation* pAnim = RpAnimBlendClumpGetAssociation((rw::Clump*)m_pRwObject, ANIM_WEAPON_ATTACK);
     if (pAnim)
     {
         pAnim->SetFlag(ABA_FLAG_ISPLAYING);
@@ -1414,13 +1414,13 @@ void CPlayerPed::DrawTriangleForMouseRecruitPed() const
     if (!m_pMouseLockOnRecruitPed)
         return;
 
-    RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void*)FALSE);
-    RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void*)TRUE);
-    RwRenderStateSet(rwRENDERSTATESRCBLEND, (void*)rwBLENDSRCALPHA);
-    RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void*)rwBLENDINVSRCALPHA);
-    RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void*)TRUE);
-    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, NULL);
-    RwRenderStateSet(rwRENDERSTATEALPHATESTFUNCTION, (void*)rwALPHATESTFUNCTIONALWAYS);
+    rw::SetRenderState(rw::ZWRITEENABLE, FALSE);
+    rw::SetRenderState(rw::ZTESTENABLE, TRUE);
+    rw::SetRenderState(rw::SRCBLEND, rw::BLENDSRCALPHA);
+    rw::SetRenderState(rw::DESTBLEND, rw::BLENDINVSRCALPHA);
+    rw::SetRenderState(rw::VERTEXALPHA, TRUE);
+    rw::SetRenderStatePtr(rw::TEXTURERASTER, nullptr);
+    rw::SetRenderState(rw::ALPHATESTFUNC, rw::ALPHAALWAYS);
 
     uint8 Red, Green, Blue;
     float targetHealth = m_pMouseLockOnRecruitPed->m_nHealth / m_pMouseLockOnRecruitPed->m_nMaxHealth;
@@ -1477,30 +1477,36 @@ void CPlayerPed::DrawTriangleForMouseRecruitPed() const
     ptToCam.Normalise();
     pos2 += ptToCam;
 
-    RwIm3DVertexSetPos(&TempVertexBuffer.m_3d[0], pos0.x, pos0.y, pos0.z);
-    RwIm3DVertexSetRGBA(&TempVertexBuffer.m_3d[0], Red, Green, Blue, Alpha);
-    RwIm3DVertexSetPos(&TempVertexBuffer.m_3d[1], pos1.x, pos1.y, pos1.z);
-    RwIm3DVertexSetRGBA(&TempVertexBuffer.m_3d[1], Red, Green, Blue, 0);
-    RwIm3DVertexSetPos(&TempVertexBuffer.m_3d[2], pos2.x, pos2.y, pos2.z);
-    RwIm3DVertexSetRGBA(&TempVertexBuffer.m_3d[2], Red, Green, Blue, 0);
+    TempVertexBuffer.m_3d[0].setX(pos0.x);
+    TempVertexBuffer.m_3d[0].setY(pos0.y);
+    TempVertexBuffer.m_3d[0].setZ(pos0.z);
+    TempVertexBuffer.m_3d[0].setColor(Red, Green, Blue, Alpha);
+    TempVertexBuffer.m_3d[1].setX(pos1.x);
+    TempVertexBuffer.m_3d[1].setY(pos1.y);
+    TempVertexBuffer.m_3d[1].setZ(pos1.z);
+    TempVertexBuffer.m_3d[1].setColor(Red, Green, Blue, 0);
+    TempVertexBuffer.m_3d[2].setX(pos2.x);
+    TempVertexBuffer.m_3d[2].setY(pos2.y);
+    TempVertexBuffer.m_3d[2].setZ(pos2.z);
+    TempVertexBuffer.m_3d[2].setColor(Red, Green, Blue, 0);
 
     TempBufferRenderIndexList[0] = 0;
     TempBufferRenderIndexList[1] = 1;
     TempBufferRenderIndexList[2] = 2;
 
-    if (RwIm3DTransform(TempVertexBuffer.m_3d, 3, NULL, rwIM3D_VERTEXXYZ | rwIM3D_VERTEXRGBA))
+    rw::im3d::Transform(TempVertexBuffer.m_3d, 3, NULL, rw::im3d::VERTEXXYZ | rw::im3d::VERTEXRGBA);
     {
-        RwIm3DRenderIndexedPrimitive(rwPRIMTYPETRILIST, TempBufferRenderIndexList, 3);
-        RwIm3DEnd();
+        rw::im3d::RenderIndexedPrimitive(rw::PRIMTYPETRILIST, TempBufferRenderIndexList, 3);
+        rw::im3d::End();
     }
 
-    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, NULL);
-    RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void*)TRUE);
-    RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void*)TRUE);
-    RwRenderStateSet(rwRENDERSTATESRCBLEND, (void*)rwBLENDSRCALPHA);
-    RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void*)rwBLENDINVSRCALPHA);
-    RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void*)FALSE);
-    RwRenderStateSet(rwRENDERSTATEALPHATESTFUNCTION, (void*)rwALPHATESTFUNCTIONGREATER);
+    rw::SetRenderStatePtr(rw::TEXTURERASTER, nullptr);
+    rw::SetRenderState(rw::ZWRITEENABLE, TRUE);
+    rw::SetRenderState(rw::ZTESTENABLE, TRUE);
+    rw::SetRenderState(rw::SRCBLEND, rw::BLENDSRCALPHA);
+    rw::SetRenderState(rw::DESTBLEND, rw::BLENDINVSRCALPHA);
+    rw::SetRenderState(rw::VERTEXALPHA, FALSE);
+    rw::SetRenderState(rw::ALPHATESTFUNC, rw::ALPHAGREATEREQUAL);
 }
 
 bool CPlayerPed::CanIKReachThisTarget(CVector Target, CWeapon* pWeapon, bool bTestYaw)

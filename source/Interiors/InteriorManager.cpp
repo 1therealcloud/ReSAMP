@@ -415,7 +415,7 @@ bool InteriorManager_c::Update()
                 pInterior->m_box = &visibleEffects[i].pEffects[j]->attr.i;
                 pInterior->m_areaCode = visibleEffects[i].pEntity->GetAreaCode();
                 pInterior->m_pInteriorGroup = pInteriorGroup;
-                pInterior->Init((RwV3d*)&visibleEffects[i].pEffects[j]->m_posn);
+                pInterior->Init((rw::V3d*)&visibleEffects[i].pEffects[j]->m_posn);
                 pInteriorGroup->AddInterior(pInterior);
                 bCreatedInterior = true;
             }

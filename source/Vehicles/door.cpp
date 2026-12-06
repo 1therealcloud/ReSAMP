@@ -333,9 +333,9 @@ void CBouncingPanel::SetPanel(int16 nIndex, int16 nAxis, float fMult)
     m_vecBounceTurnSpeed = CVector(0.0f, 0.0f, 0.0f);
 }
 
-void CBouncingPanel::ProcessPanel(CVehicle* pVehicle, RwFrame* pNode, CVector vecOldMoveSpeed, CVector vecOldTurnSpeed, float fReturnMult, float fDampMult)
+void CBouncingPanel::ProcessPanel(CVehicle* pVehicle, rw::Frame* pNode, CVector vecOldMoveSpeed, CVector vecOldTurnSpeed, float fReturnMult, float fDampMult)
 {
-    CMatrix matrix(RwFrameGetMatrix(pNode), false);
+    CMatrix matrix((&pNode->matrix), false);
     CVector vecOffset = Multiply3x3(pVehicle->GetMatrix(), matrix.GetTranslate());
 
     CVector vecVelocity = pVehicle->GetSpeed(vecOffset);

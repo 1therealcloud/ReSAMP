@@ -3,7 +3,6 @@
 
 #include "../Core/dma.h"
 
-#include <rwcore.h>
 
 class BreakObject_c;
 class CObject;
@@ -25,7 +24,7 @@ typedef struct
     uint16* vtxIndices;
     uint16* groupId;
     uint16 numGroups;
-    RwTexture** pTexture;
+    rw::Texture** pTexture;
     Name32_t* texNames;
     Name32_t* texMaskNames;
     float* matCols;
@@ -34,24 +33,24 @@ typedef struct
 // 0x48 bytes
 typedef struct
 {
-    RwV3d m_verts[3];
-    RwTexCoords m_texCoords[3];
-    RwRGBA m_col[3];
+    rw::V3d m_verts[3];
+    rw::TexCoords m_texCoords[3];
+    rw::RGBA m_col[3];
 } BreakTri_t;
 
 // 0x74 bytes
 typedef struct
 {
-    RwMatrix m_mat;
-    RwV3d m_vel;           // 0x40
+    rw::Matrix m_mat;
+    rw::V3d m_vel;           // 0x40
     bool m_atRest;         // 0x4c
     uint16 m_numTris;      // 0x4e
     BreakTri_t* m_tris;    // 0x50
-    RwTexture* m_pTexture; // 0x54
+    rw::Texture* m_pTexture; // 0x54
     uint8 m_restAxisId;    // 0x58
     float m_restHeight;    // 0x5c
     float m_spinSpeed;     // 0x60
-    RwV3d m_spinAxis;      // 0x64
+    rw::V3d m_spinAxis;      // 0x64
     int32 m_timer;         // 0x70
 } BreakGroup_t;
 
@@ -66,20 +65,20 @@ class BreakObject_c
     BreakGroup_t* m_groups;
     int32 m_age;
     float m_groundZ;
-    RwV3d m_groundNormal;
+    rw::V3d m_groundNormal;
     friend class BreakManager_c;
 
 public:
     BreakObject_c();
     ~BreakObject_c();
-    bool Init(CObject* pObj, RwV3d* vel, float error, int32 breakStyle);
+    bool Init(CObject* pObj, rw::V3d* vel, float error, int32 breakStyle);
     void Exit();
     void Update(float timeStep);
     void Render(bool renderAlphas);
     void DoCollision(BreakGroup_t* group, float timeStep);
-    void DoCollisionResponse(BreakGroup_t* group, float timeStep, RwV3d* groundNormal, float groundZ);
+    void DoCollisionResponse(BreakGroup_t* group, float timeStep, rw::V3d* groundNormal, float groundZ);
     void CalcGroupCenter(BreakGroup_t* group);
-    void SetGroupData(RwMatrix* objMat, RwV3d* vel, float error);
+    void SetGroupData(rw::Matrix* objMat, rw::V3d* vel, float error);
     void SetBreakInfo(BreakInfo_t* pInfo, int32 breakStyle);
 };
 
@@ -97,7 +96,7 @@ public:
     void Exit();
     void Update(float timeStep);
     void Render(bool renderAlphas);
-    bool Add(CObject* pObject, RwV3d* vel, float error, int32 breakStyle);
+    bool Add(CObject* pObject, rw::V3d* vel, float error, int32 breakStyle);
 
 private:
     BreakObject_c* GetFirstFreeSlot();
@@ -115,4 +114,4 @@ private:
 extern BreakManager_c g_breakMan;
 
 // the breakable object plugin (BreakObject.cpp)
-RwBool BreakablePluginAttach();
+rw::bool32 BreakablePluginAttach();

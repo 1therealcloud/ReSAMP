@@ -110,7 +110,7 @@ void CTaskSimpleGoTo::SetUpIK(CPed* pPed)
             lookAtPos.z = pPed->GetPosition().z;
             lookAtPos += vecToTarget * GOTO_IK_LOOK_AHEAD_DIST;
             lookAtPos.z += GOTO_IK_HEAD_HEIGHT;
-            RwV3d offsetPos = lookAtPos;
+            rw::V3d offsetPos = lookAtPos;
             g_ikChainMan.LookAt("TaskGoTo", pPed, NULL, GOTO_IK_LOOK_TIME, -1, &offsetPos, false, LOOK_AT_DEFAULT_SPEED, LOOK_AT_DEFAULT_BLEND_TIME, LOOK_AT_DEFAULT_PRIORITY,
                                 false);
             m_bDoingIK = true;
@@ -319,7 +319,7 @@ void CTaskSimpleAchieveHeading::SetUpIK(CPed* pPed)
     lookAtPos.x = pPed->GetPosition().x + GOTO_IK_LOOK_AHEAD_DIST * CMaths::Sin(m_fDesiredHeading);
     lookAtPos.y = pPed->GetPosition().y + GOTO_IK_LOOK_AHEAD_DIST * CMaths::Cos(m_fDesiredHeading);
     lookAtPos.z = pPed->GetPosition().z + GOTO_IK_HEAD_HEIGHT;
-    RwV3d offsetPos = lookAtPos;
+    rw::V3d offsetPos = lookAtPos;
     g_ikChainMan.LookAt("TaskAchvHeading", pPed, NULL, GOTO_IK_LOOK_TIME, -1, &offsetPos, false, LOOK_AT_DEFAULT_SPEED, LOOK_AT_DEFAULT_BLEND_TIME, LOOK_AT_DEFAULT_PRIORITY,
                         false);
     m_bDoingIK = true;
@@ -2278,7 +2278,7 @@ void CTaskComplexAvoidOtherPedWhileWandering::SetUpIK(CPed* pPed)
             lookAtPos.z = pPed->GetPosition().z;
             lookAtPos += vecToTarget * GOTO_IK_LOOK_AHEAD_DIST;
             lookAtPos.z += GOTO_IK_HEAD_HEIGHT;
-            RwV3d offsetPos = lookAtPos;
+            rw::V3d offsetPos = lookAtPos;
             g_ikChainMan.LookAt("TaskAvoidOthPed", pPed, NULL, GOTO_IK_LOOK_TIME, -1, &offsetPos, false, LOOK_AT_DEFAULT_SPEED, LOOK_AT_DEFAULT_BLEND_TIME,
                                 LOOK_AT_DEFAULT_PRIORITY, false);
             m_bDoingIK = true;
@@ -2426,7 +2426,7 @@ void CTaskComplexAvoidEntity::SetUpIK(CPed* pPed)
             lookAtPos.z = pPed->GetPosition().z;
             lookAtPos += vecToTarget * GOTO_IK_LOOK_AHEAD_DIST;
             lookAtPos.z += GOTO_IK_HEAD_HEIGHT;
-            RwV3d offsetPos = lookAtPos;
+            rw::V3d offsetPos = lookAtPos;
             g_ikChainMan.LookAt("TaskAvoidEntity", pPed, NULL, GOTO_IK_LOOK_TIME, -1, &offsetPos, false, LOOK_AT_DEFAULT_SPEED, LOOK_AT_DEFAULT_BLEND_TIME,
                                 LOOK_AT_DEFAULT_PRIORITY, false);
             m_bDoingIK = true;
@@ -3504,9 +3504,9 @@ CTask* CTaskComplexGotoDoorAndOpen::CreateFirstSubTask(CPed* pPed)
             m_pDoor->m_nPhysicalFlags.bInfiniteMass = false;
         }
 
-        CAnimBlendAssociation* pSprint = RpAnimBlendClumpGetAssociation((RpClump*)pPed->m_pRwObject, ANIM_STD_RUNFAST);
+        CAnimBlendAssociation* pSprint = RpAnimBlendClumpGetAssociation((rw::Clump*)pPed->m_pRwObject, ANIM_STD_RUNFAST);
         if (pSprint)
-            CAnimManager::BlendAnimation((RpClump*)pPed->m_pRwObject, pPed->m_motionAnimGroup, ANIM_STD_WALK, 1000.0f);
+            CAnimManager::BlendAnimation((rw::Clump*)pPed->m_pRwObject, pPed->m_motionAnimGroup, ANIM_STD_WALK, 1000.0f);
 
         CTask* p = new CTaskSimpleGoToPoint(PEDMOVE_WALK, m_target1, GOTO_DOOR_TARGET1_RADIUS, false, false);
         return p;
@@ -3778,7 +3778,7 @@ CTask* CTaskComplexInvestigateDisturbance::CreateFirstSubTask(CPed* pPed)
     CVector vecToTarget = m_vTargetPos - pPed->GetPosition();
     vecToTarget.Normalise();
     if (DotProduct(vecToTarget, pPed->GetMatrix().GetForward()) < INVESTIGATE_LOOK_AT_MAX_DOT)
-        g_ikChainMan.LookAt("TaskInvDisturb", pPed, NULL, GOTO_IK_LOOK_TIME, -1, (RwV3d*)&m_vTargetPos, false, LOOK_AT_DEFAULT_SPEED, LOOK_AT_DEFAULT_BLEND_TIME,
+        g_ikChainMan.LookAt("TaskInvDisturb", pPed, NULL, GOTO_IK_LOOK_TIME, -1, (rw::V3d*)&m_vTargetPos, false, LOOK_AT_DEFAULT_SPEED, LOOK_AT_DEFAULT_BLEND_TIME,
                             LOOK_AT_DEFAULT_PRIORITY, false);
     else
         pPed->GetPedIntelligence()->SetTaskDuckSecondary(INVESTIGATE_DUCK_TIME);

@@ -44,7 +44,6 @@
 // CRenderer::SetLodDistanceScale's copy (572ea0), after EmptyFrontendFunction2 and ahead of GetSlot
 #include "../Core/Main.h"
 #include "../Core/Renderer.h"
-#include "../RwStuff/TexturePool.h"
 #include "../Text/messages.h"
 #include "../Vehicles/Vehicle.h"
 #include "../skeleton/skeleton.h"
@@ -153,7 +152,7 @@ void CMenuManager::Initialise()
     m_field15f = 0;
     if (m_field1ade)
     {
-        RwD3D9ChangeMultiSamplingLevels(m_PrefsAntiAliasing);
+        rw::Engine::setMultiSamplingLevels(m_PrefsAntiAliasing);
         m_field1ade = false;
     }
     CentreMousePointer();
@@ -209,7 +208,7 @@ void CMenuManager::LoadAllTextures()
     for (int32 Counter = SPRITEI_MENU_ARROW; Counter < SPRITEI_MENU_BACKGROUND2; Counter++)
     {
         FrontEndSprites[Counter].SetTexture(FrontEndFilenames[Counter][0], FrontEndFilenames[Counter][1]);
-        FrontEndSprites[Counter].SetAddressing(rwTEXTUREADDRESSCLAMP);
+        FrontEndSprites[Counter].SetAddressing(rw::Texture::CLAMP);
     }
     CTxdStore::PopCurrentTxd();
     CStreaming::IHaveUsedStreamingMemory();
@@ -227,7 +226,7 @@ void CMenuManager::LoadAllTextures()
     for (int32 Counter = SPRITEI_MOUSE_POINTER; Counter < SPRITEI_MAX_NUM; Counter++)
     {
         FrontEndSprites[Counter].SetTexture(FrontEndFilenames[Counter][0], FrontEndFilenames[Counter][1]);
-        FrontEndSprites[Counter].SetAddressing(rwTEXTUREADDRESSCLAMP);
+        FrontEndSprites[Counter].SetAddressing(rw::Texture::CLAMP);
     }
     CTxdStore::PopCurrentTxd();
     CStreaming::IHaveUsedStreamingMemory();
@@ -244,7 +243,7 @@ void CMenuManager::LoadAllTextures()
     for (int32 Counter = SPRITEI_MENU_BACKGROUND2; Counter < SPRITEI_MENU_BACKGROUND8_A; Counter++)
     {
         FrontEndSprites[Counter].SetTexture(FrontEndFilenames[Counter][0], FrontEndFilenames[Counter][1]);
-        FrontEndSprites[Counter].SetAddressing(rwTEXTUREADDRESSCLAMP);
+        FrontEndSprites[Counter].SetAddressing(rw::Texture::CLAMP);
     }
     CTxdStore::PopCurrentTxd();
     CStreaming::IHaveUsedStreamingMemory();
@@ -307,7 +306,7 @@ void CMenuManager::SwapTexturesRound(bool loadMap)
         for (int32 Counter = SPRITEI_MENU_BACKGROUND2; Counter < SPRITEI_MENU_BACKGROUND8_A; Counter++)
         {
             FrontEndSprites[Counter].SetTexture(FrontEndFilenames[Counter][0], FrontEndFilenames[Counter][1]);
-            FrontEndSprites[Counter].SetAddressing(rwTEXTUREADDRESSCLAMP);
+            FrontEndSprites[Counter].SetAddressing(rw::Texture::CLAMP);
         }
         CTxdStore::PopCurrentTxd();
         CStreaming::IHaveUsedStreamingMemory();
@@ -331,7 +330,7 @@ void CMenuManager::SwapTexturesRound(bool loadMap)
         for (int32 Counter = SPRITEI_MENU_BACKGROUND8_A; Counter < SPRITEI_MOUSE_POINTER; Counter++)
         {
             FrontEndSprites[Counter].SetTexture(FrontEndFilenames[Counter][0], FrontEndFilenames[Counter][1]);
-            FrontEndSprites[Counter].SetAddressing(rwTEXTUREADDRESSCLAMP);
+            FrontEndSprites[Counter].SetAddressing(rw::Texture::CLAMP);
         }
         CTxdStore::PopCurrentTxd();
         CStreaming::IHaveUsedStreamingMemory();
@@ -959,10 +958,10 @@ void CMenuManager::DrawStandardMenus(bool DrawingCurrentScreen)
                 {
                     // the mode's name, less what's in brackets and the spaces before it
                     char** VideoModes = GetVideoModeStringArray_();
-                    RwInt32 mode = m_PrefsResolutionDisp;
-                    RwInt32 modeCount = RwEngineGetNumVideoModes();
+                    int32 mode = m_PrefsResolutionDisp;
+                    int32 modeCount = rw::Engine::getNumVideoModes();
                     if (mode < 0 || mode >= modeCount || !VideoModes[mode])
-                        mode = RwEngineGetCurrentVideoMode();
+                        mode = rw::Engine::getCurrentVideoMode();
 
                     if (mode >= 0 && mode < modeCount && VideoModes[mode])
                     {
@@ -970,8 +969,8 @@ void CMenuManager::DrawStandardMenus(bool DrawingCurrentScreen)
                     }
                     else if (mode >= 0 && mode < modeCount)
                     {
-                        RwVideoMode videoMode;
-                        RwEngineGetVideoModeInfo(&videoMode, mode);
+                        rw::VideoMode videoMode;
+                        rw::Engine::getVideoModeInfo(&videoMode, mode);
                         sprintf(PrintString, "%lu X %lu X %lu", videoMode.width, videoMode.height, videoMode.depth);
                     }
                     else
@@ -993,10 +992,10 @@ void CMenuManager::DrawStandardMenus(bool DrawingCurrentScreen)
                 }
                 case MENUOPT_ANTIALIASING:
                 {
-                    RwChar* pStr = (RwChar*)CMemoryMgr::Calloc(100, 1, 0);
+                    char* pStr = (char*)CMemoryMgr::Calloc(100, 1, 0);
                     if (m_PrefsAntiAliasingDisp > 1)
                     {
-                        RWSRCGLOBAL(stringFuncs).vecSprintf(pStr, "%d", m_PrefsAntiAliasingDisp - 1);
+                        sprintf(pStr, "%d", m_PrefsAntiAliasingDisp - 1);
                         AsciiToGxtChar(pStr, PrintString);
                         pExtraString = PrintString;
                     }
@@ -1642,8 +1641,6 @@ void CMenuManager::Process()
     {
         ProcessStreaming(m_field5b);
         UserInput();
-        D3DPoolsReleaseIndexBuffers(1);
-        D3DPoolsReleaseTextures(1);
     }
     SwitchMenuOnAndOff();
 }
@@ -2476,15 +2473,15 @@ void CMenuManager::AdditionalOptionInput(bool* pGoUpMenu, bool* pGoDownMenu)
 
 void CMenuManager::SetFrontEndRenderStates()
 {
-    RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void*)FALSE);
-    RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void*)FALSE);
-    RwRenderStateSet(rwRENDERSTATEFOGENABLE, (void*)FALSE);
-    RwRenderStateSet(rwRENDERSTATESRCBLEND, (void*)rwBLENDSRCALPHA);
-    RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void*)rwBLENDINVSRCALPHA);
-    RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void*)TRUE);
-    RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, (void*)rwFILTERLINEAR);
-    RwRenderStateSet(rwRENDERSTATETEXTUREADDRESS, (void*)rwTEXTUREADDRESSCLAMP);
-    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, NULL);
+    rw::SetRenderState(rw::ZTESTENABLE, FALSE);
+    rw::SetRenderState(rw::ZWRITEENABLE, FALSE);
+    rw::SetRenderState(rw::FOGENABLE, FALSE);
+    rw::SetRenderState(rw::SRCBLEND, rw::BLENDSRCALPHA);
+    rw::SetRenderState(rw::DESTBLEND, rw::BLENDINVSRCALPHA);
+    rw::SetRenderState(rw::VERTEXALPHA, TRUE);
+    rw::SetRenderState(rw::TEXTUREFILTER, rw::Texture::LINEAR);
+    rw::SetRenderState(rw::TEXTUREADDRESS, rw::Texture::CLAMP);
+    rw::SetRenderStatePtr(rw::TEXTURERASTER, nullptr);
 }
 
 void CMenuManager::SetDefaultPreferences(int8 ScreenToDefault)

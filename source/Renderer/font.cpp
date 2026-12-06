@@ -15,7 +15,6 @@
 #include "Sprite.h"
 #include "sprite2d.h"
 
-#include <rwcore.h>
 
 #include <stdio.h>
 #include <string.h>
@@ -338,7 +337,7 @@ void CFont::RenderFontBuffer()
 
     Sprite[RenderState.Style].SetRenderState();
 
-    RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void*)TRUE);
+    rw::SetRenderState(rw::VERTEXALPHA, TRUE);
 
     char* pBufferPosn = fontBuffer;
     RenderState = *(CFontRenderState*)pBufferPosn;

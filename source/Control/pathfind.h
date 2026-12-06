@@ -438,7 +438,7 @@ public:
     void AddDynamicLinkBetween2Nodes(CNodeAddress NodeAddress1, CNodeAddress NodeAddress2);
     CLinkAddress FindLinkBetweenNodes(CNodeAddress Node1, CNodeAddress Node2);
     void LoadPathFindData(int32 Region);
-    void LoadPathFindData(RwStream* pStream, int32 Region);
+    void LoadPathFindData(rw::Stream* pStream, int32 Region);
     void UnLoadPathFindData(int32 Region);
     void LoadSceneForPathNodes(CVector CenterCoors);
     bool IsWaterNodeNearby(CVector Coors, float Range);

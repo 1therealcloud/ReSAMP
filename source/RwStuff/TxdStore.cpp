@@ -11,30 +11,30 @@
 
 #include "TxdLoad.h"
 
-static RwInt32 ms_txdPluginOffset;
+static int32 ms_txdPluginOffset;
 int32 CTxdStore::ms_lastSlotFound;
-RwTexDictionary* CTxdStore::ms_pStoredTxd;
+rw::TexDictionary* CTxdStore::ms_pStoredTxd;
 CPool<TxdDef, TxdDef>* CTxdStore::ms_pTxdPool;
 static int16 gSpecialSlots[4];
 
-void* TxdParentConstructor(void* pTxd, RwInt32 offset, RwInt32 size)
+void* TxdParentConstructor(void* pTxd, int32 offset, int32 size)
 {
-    *(RwTexDictionary**)((RwUInt8*)pTxd + ms_txdPluginOffset) = NULL;
+    *(rw::TexDictionary**)((uint8*)pTxd + ms_txdPluginOffset) = NULL;
     return pTxd;
 }
 
-void* TxdParentDestructor(void* pTxd, RwInt32 offset, RwInt32 size)
+void* TxdParentDestructor(void* pTxd, int32 offset, int32 size)
 {
     return pTxd;
 }
 
-void* TxdParentCopyConstructor(void* pDestTxd, const void* pSrcTxd, RwInt32 offset, RwInt32 size)
+void* TxdParentCopyConstructor(void* pDestTxd, void* pSrcTxd, int32 offset, int32 size)
 {
-    *(RwTexDictionary**)((RwUInt8*)pDestTxd + ms_txdPluginOffset) = *(RwTexDictionary* const*)((const RwUInt8*)pSrcTxd + ms_txdPluginOffset);
+    *(rw::TexDictionary**)((uint8*)pDestTxd + ms_txdPluginOffset) = *(rw::TexDictionary* const*)((const uint8*)pSrcTxd + ms_txdPluginOffset);
     return pDestTxd;
 }
 
-RwTexture* TxdStoreLoadCB(const char* pTexname, const char* pMaskName);
+rw::Texture* TxdStoreLoadCB(const char* pTexname, const char* pMaskName);
 
 void CTxdStore::Initialise()
 {
@@ -44,14 +44,14 @@ void CTxdStore::Initialise()
     for (int32 i = 0; i < 4; i++)
         gSpecialSlots[i] = AddTxdSlot("*");
 
-    RwTextureSetFindCallBack(TxdStoreFindCB);
-    RwTextureSetReadCallBack(TxdStoreLoadCB);
+    rw::Texture::findCB = TxdStoreFindCB;
+    rw::Texture::readCB = TxdStoreLoadCB;
 }
 
 bool CTxdStore::PluginAttach()
 {
-    int plugInSize = sizeof(RwTexDictionary*);
-    ms_txdPluginOffset = RwTexDictionaryRegisterPlugin(plugInSize, rwID_TXDPARENTPLUGIN, TxdParentConstructor, TxdParentDestructor, TxdParentCopyConstructor);
+    int plugInSize = sizeof(rw::TexDictionary*);
+    ms_txdPluginOffset = rw::TexDictionary::registerPlugin(plugInSize, rwID_TXDPARENTPLUGIN, TxdParentConstructor, TxdParentDestructor, TxdParentCopyConstructor);
 
     return ms_txdPluginOffset != -1;
 }
@@ -90,7 +90,7 @@ void CTxdStore::RemoveTxdSlot(int32 index)
     TxdDef* pTxdDef = ms_pTxdPool->GetSlot(index);
 
     if (pTxdDef->pTxd)
-        RwTexDictionaryDestroy(pTxdDef->pTxd);
+        pTxdDef->pTxd->destroy();
 
     ms_pTxdPool->Delete(ms_pTxdPool->GetSlot(index));
 }
@@ -128,19 +128,19 @@ int32 CTxdStore::FindTxdSlot(const char* pName)
 bool CTxdStore::LoadTxd(int32 index, const char* pFilename)
 {
     char path[260];
-    RwStream* pStream;
+    rw::Stream* pStream;
 
     sprintf(path, "%s", pFilename);
 
     do
     {
-        pStream = RwStreamOpen(rwSTREAMFILENAME, rwSTREAMREAD, path);
+        pStream = StreamOpenFileRead(path);
     }
     while (pStream == NULL);
 
     bool bResult = LoadTxd(index, pStream);
 
-    RwStreamClose(pStream, NULL);
+    StreamClose(pStream);
 
     return bResult;
 }
@@ -158,11 +158,11 @@ void CTxdStore::SetupTxdParent(int32 index)
     }
 }
 
-bool CTxdStore::LoadTxd(int32 index, RwStream* pStream)
+bool CTxdStore::LoadTxd(int32 index, rw::Stream* pStream)
 {
     TxdDef* pTxdDef = ms_pTxdPool->GetSlot(index);
 
-    if (RwStreamFindChunk(pStream, rwID_TEXDICTIONARY, NULL, NULL))
+    if (rw::findChunk(pStream, rw::ID_TEXDICTIONARY, NULL, NULL))
     {
         pTxdDef->pTxd = RwTexDictionaryGtaStreamRead(pStream);
 
@@ -175,11 +175,11 @@ bool CTxdStore::LoadTxd(int32 index, RwStream* pStream)
     return false;
 }
 
-bool CTxdStore::StartLoadTxd(int32 index, RwStream* pStream)
+bool CTxdStore::StartLoadTxd(int32 index, rw::Stream* pStream)
 {
     TxdDef* pTxdDef = ms_pTxdPool->GetSlot(index);
 
-    if (RwStreamFindChunk(pStream, rwID_TEXDICTIONARY, NULL, NULL))
+    if (rw::findChunk(pStream, rw::ID_TEXDICTIONARY, NULL, NULL))
     {
         pTxdDef->pTxd = RwTexDictionaryGtaStreamRead1(pStream);
 
@@ -189,7 +189,7 @@ bool CTxdStore::StartLoadTxd(int32 index, RwStream* pStream)
     return false;
 }
 
-bool CTxdStore::FinishLoadTxd(int32 index, RwStream* pStream)
+bool CTxdStore::FinishLoadTxd(int32 index, rw::Stream* pStream)
 {
     TxdDef* pTxdDef = ms_pTxdPool->GetSlot(index);
 
@@ -205,15 +205,15 @@ void CTxdStore::Create(int32 index)
 {
     TxdDef* pTxdDef = ms_pTxdPool->GetSlot(index);
 
-    pTxdDef->pTxd = RwTexDictionaryCreate();
+    pTxdDef->pTxd = rw::TexDictionary::create();
 }
 
-RwTexture* RemoveIfRefCountIsGreaterThanOne(RwTexture* pTexture, void* pData)
+rw::Texture* RemoveIfRefCountIsGreaterThanOne(rw::Texture* pTexture, void* pData)
 {
     if (pTexture->refCount > 1)
     {
-        RwTextureDestroy(pTexture);
-        RwTexDictionaryRemoveTexture(pTexture);
+        pTexture->destroy();
+        pTexture->dict->remove(pTexture);
     }
 
     return pTexture;
@@ -225,8 +225,8 @@ void CTxdStore::RemoveTxd(int32 index)
 
     if (pTxdDef->pTxd)
     {
-        RwTexDictionaryForAllTextures(pTxdDef->pTxd, RemoveIfRefCountIsGreaterThanOne, NULL);
-        RwTexDictionaryDestroy(pTxdDef->pTxd);
+        FORLIST(lnk, pTxdDef->pTxd->textures) if (!RemoveIfRefCountIsGreaterThanOne(rw::Texture::fromDict(lnk), NULL)) break;
+        pTxdDef->pTxd->destroy();
     }
 
     if (pTxdDef->parentId != -1)
@@ -239,17 +239,17 @@ void CTxdStore::SetCurrentTxd(int32 index)
 {
     TxdDef* pTxdDef = ms_pTxdPool->GetSlot(index);
 
-    RwTexDictionarySetCurrent(pTxdDef->pTxd);
+    rw::TexDictionary::setCurrent(pTxdDef->pTxd);
 }
 
 void CTxdStore::PushCurrentTxd()
 {
-    ms_pStoredTxd = RwTexDictionaryGetCurrent();
+    ms_pStoredTxd = rw::TexDictionary::getCurrent();
 }
 
 void CTxdStore::PopCurrentTxd()
 {
-    RwTexDictionarySetCurrent(ms_pStoredTxd);
+    rw::TexDictionary::setCurrent(ms_pStoredTxd);
     ms_pStoredTxd = NULL;
 }
 
@@ -289,28 +289,28 @@ int32 CTxdStore::GetSpecialTxdSlot(int32 index)
     return gSpecialSlots[index];
 }
 
-void CTxdStore::SetTxdParent(RwTexDictionary* pTxd, RwTexDictionary* pParent)
+void CTxdStore::SetTxdParent(rw::TexDictionary* pTxd, rw::TexDictionary* pParent)
 {
-    *(RwTexDictionary**)((RwUInt8*)pTxd + ms_txdPluginOffset) = pParent;
+    *(rw::TexDictionary**)((uint8*)pTxd + ms_txdPluginOffset) = pParent;
 }
 
-RwTexDictionary* CTxdStore::GetTxdParent(RwTexDictionary* pTxd)
+rw::TexDictionary* CTxdStore::GetTxdParent(rw::TexDictionary* pTxd)
 {
-    return *(RwTexDictionary**)((RwUInt8*)pTxd + ms_txdPluginOffset);
+    return *(rw::TexDictionary**)((uint8*)pTxd + ms_txdPluginOffset);
 }
 
-RwTexture* TxdStoreLoadCB(const char* pTexname, const char* pMaskName)
+rw::Texture* TxdStoreLoadCB(const char* pTexname, const char* pMaskName)
 {
     return NULL;
 }
 
-RwTexture* CTxdStore::TxdStoreFindCB(const char* pTexname)
+rw::Texture* CTxdStore::TxdStoreFindCB(const char* pTexname)
 {
-    RwTexDictionary* pCurrent = RwTexDictionaryGetCurrent();
+    rw::TexDictionary* pCurrent = rw::TexDictionary::getCurrent();
 
     while (pCurrent)
     {
-        RwTexture* pTexture = RwTexDictionaryFindNamedTexture(pCurrent, pTexname);
+        rw::Texture* pTexture = pCurrent->find(pTexname);
 
         if (pTexture)
             return pTexture;

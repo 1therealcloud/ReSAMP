@@ -17,7 +17,6 @@
 #include "Object.h"
 #include "ObjectData.h"
 
-#include <rpworld.h>
 
 #include <math.h>
 #if defined(GTA_PORT)
@@ -49,21 +48,21 @@ static_assert(sizeof(BreakInfo_tSerialize) == 0x34, "the breakable plugin's head
 #define rwID_BREAKABLEPLUGIN 0x253F2FD
 
 BreakManager_c g_breakMan;
-RwInt32 g_BreakablePlugin;
+int32 g_BreakablePlugin;
 
-void* BreakableConstructor(void* geom, RwInt32 offset, RwInt32 size)
+void* BreakableConstructor(void* geom, int32 offset, int32 size)
 {
     if (g_BreakablePlugin > 0)
     {
-        *RWPLUGINOFFSET(BreakInfo_t*, geom, g_BreakablePlugin) = NULL;
+        *PLUGINOFFSET(BreakInfo_t*, geom, g_BreakablePlugin) = NULL;
     }
 
     return geom;
 }
 
-void* BreakableDestructor(void* geom, RwInt32 offset, RwInt32 size)
+void* BreakableDestructor(void* geom, int32 offset, int32 size)
 {
-    BreakInfo_t** ppInfo = RWPLUGINOFFSET(BreakInfo_t*, geom, g_BreakablePlugin);
+    BreakInfo_t** ppInfo = PLUGINOFFSET(BreakInfo_t*, geom, g_BreakablePlugin);
     BreakInfo_t* pInfo = *ppInfo;
 
     if (g_BreakablePlugin > 0 && pInfo)
@@ -71,7 +70,7 @@ void* BreakableDestructor(void* geom, RwInt32 offset, RwInt32 size)
         for (int32 groupId = 0; groupId < pInfo->numGroups; groupId++)
         {
             if (pInfo->pTexture[groupId])
-                RwTextureDestroy(pInfo->pTexture[groupId]);
+                pInfo->pTexture[groupId]->destroy();
         }
 
         delete pInfo;
@@ -80,15 +79,15 @@ void* BreakableDestructor(void* geom, RwInt32 offset, RwInt32 size)
     return geom;
 }
 
-RwStream* BreakableStreamWrite(RwStream* pStream, RwInt32 len, const void* pData, RwInt32 offset, RwInt32 size)
+rw::Stream* BreakableStreamWrite(rw::Stream* pStream, int32 len, void* pData, int32 offset, int32 size)
 {
-    BreakInfo_t** ppInfo = RWPLUGINOFFSET(BreakInfo_t*, pData, g_BreakablePlugin);
+    BreakInfo_t** ppInfo = PLUGINOFFSET(BreakInfo_t*, pData, g_BreakablePlugin);
 
 #if !defined(GTA_PORT)
-    RwStreamWrite(pStream, ppInfo, sizeof(BreakInfo_t*));
+    pStream->write8(ppInfo, sizeof(BreakInfo_t*));
 #else
     fakePtr Present = *ppInfo != NULL;
-    RwStreamWrite(pStream, &Present, sizeof(Present));
+    pStream->write8(&Present, sizeof(Present));
 #endif
 
     BreakInfo_t* pInfo = *ppInfo;
@@ -97,7 +96,7 @@ RwStream* BreakableStreamWrite(RwStream* pStream, RwInt32 len, const void* pData
         return pStream;
 
 #if !defined(GTA_PORT)
-    RwStreamWrite(pStream, pInfo, sizeof(BreakInfo_t));
+    pStream->write8(pInfo, sizeof(BreakInfo_t));
 #else
     BreakInfo_tSerialize Header;
     memset(&Header, 0, sizeof(Header));
@@ -105,30 +104,30 @@ RwStream* BreakableStreamWrite(RwStream* pStream, RwInt32 len, const void* pData
     Header.numVerts = pInfo->numVerts;
     Header.numTris = pInfo->numTris;
     Header.numGroups = pInfo->numGroups;
-    RwStreamWrite(pStream, &Header, sizeof(Header));
+    pStream->write8(&Header, sizeof(Header));
 #endif
 
-    RwStreamWrite(pStream, pInfo->verts, pInfo->numVerts * 3 * sizeof(float));
-    RwStreamWrite(pStream, pInfo->texCoords, pInfo->numVerts * 2 * sizeof(float));
-    RwStreamWrite(pStream, pInfo->preLitCols, pInfo->numVerts * 4 * sizeof(uint8));
-    RwStreamWrite(pStream, pInfo->vtxIndices, pInfo->numTris * 3 * sizeof(uint16));
-    RwStreamWrite(pStream, pInfo->groupId, sizeof(uint16) * pInfo->numTris);
-    RwStreamWrite(pStream, pInfo->texNames, sizeof(Name32_t) * pInfo->numGroups);
-    RwStreamWrite(pStream, pInfo->texMaskNames, sizeof(Name32_t) * pInfo->numGroups);
-    RwStreamWrite(pStream, pInfo->matCols, pInfo->numGroups * 3 * sizeof(float));
+    pStream->write8(pInfo->verts, pInfo->numVerts * 3 * sizeof(float));
+    pStream->write8(pInfo->texCoords, pInfo->numVerts * 2 * sizeof(float));
+    pStream->write8(pInfo->preLitCols, pInfo->numVerts * 4 * sizeof(uint8));
+    pStream->write8(pInfo->vtxIndices, pInfo->numTris * 3 * sizeof(uint16));
+    pStream->write8(pInfo->groupId, sizeof(uint16) * pInfo->numTris);
+    pStream->write8(pInfo->texNames, sizeof(Name32_t) * pInfo->numGroups);
+    pStream->write8(pInfo->texMaskNames, sizeof(Name32_t) * pInfo->numGroups);
+    pStream->write8(pInfo->matCols, pInfo->numGroups * 3 * sizeof(float));
 
     return pStream;
 }
 
-RwStream* BreakableStreamRead(RwStream* pStream, RwInt32 len, void* pData, RwInt32 offset, RwInt32 size)
+rw::Stream* BreakableStreamRead(rw::Stream* pStream, int32 len, void* pData, int32 offset, int32 size)
 {
-    BreakInfo_t** ppInfo = RWPLUGINOFFSET(BreakInfo_t*, pData, g_BreakablePlugin);
+    BreakInfo_t** ppInfo = PLUGINOFFSET(BreakInfo_t*, pData, g_BreakablePlugin);
 
 #if !defined(GTA_PORT)
-    RwStreamRead(pStream, ppInfo, sizeof(BreakInfo_t*));
+    pStream->read8(ppInfo, sizeof(BreakInfo_t*));
 #else
     fakePtr Present = 0;
-    RwStreamRead(pStream, &Present, sizeof(Present));
+    pStream->read8(&Present, sizeof(Present));
     *ppInfo = (BreakInfo_t*)(u_native)Present;
 #endif
 
@@ -137,10 +136,10 @@ RwStream* BreakableStreamRead(RwStream* pStream, RwInt32 len, void* pData, RwInt
 
 #if !defined(GTA_PORT)
     BreakInfo_t info;
-    RwStreamRead(pStream, &info, sizeof(BreakInfo_t));
+    pStream->read8(&info, sizeof(BreakInfo_t));
 #else
     BreakInfo_tSerialize Header;
-    RwStreamRead(pStream, &Header, sizeof(Header));
+    pStream->read8(&Header, sizeof(Header));
     BreakInfo_t info;
     memset(&info, 0, sizeof(info));
     info.version = Header.version;
@@ -158,7 +157,7 @@ RwStream* BreakableStreamRead(RwStream* pStream, RwInt32 len, void* pData, RwInt
     int32 sizeTexNames = info.numGroups * sizeof(Name32_t);
     int32 sizeTexNamesM = info.numGroups * sizeof(Name32_t);
     int32 sizeMatCols = info.numGroups * 3 * sizeof(float);
-    int32 sizePTexture = info.numGroups * sizeof(RwTexture*);
+    int32 sizePTexture = info.numGroups * sizeof(rw::Texture*);
 
     int32 offVerts = sizePInfo;
     int32 offTexCoords = offVerts + sizeVerts;
@@ -180,38 +179,38 @@ RwStream* BreakableStreamRead(RwStream* pStream, RwInt32 len, void* pData, RwInt
     char* memPtr = (char*)pInfo;
 
     pInfo->verts = (float*)(memPtr + offVerts);
-    RwStreamRead(pStream, (*ppInfo)->verts, sizeVerts);
+    pStream->read8((*ppInfo)->verts, sizeVerts);
 
     pInfo->texCoords = (float*)(memPtr + offTexCoords);
-    RwStreamRead(pStream, (*ppInfo)->texCoords, sizeTexCoords);
+    pStream->read8((*ppInfo)->texCoords, sizeTexCoords);
 
     pInfo->preLitCols = (uint8*)(memPtr + offPreLitCols);
-    RwStreamRead(pStream, (*ppInfo)->preLitCols, sizePreLitCols);
+    pStream->read8((*ppInfo)->preLitCols, sizePreLitCols);
 
     pInfo->vtxIndices = (uint16*)(memPtr + offVtxIndices);
-    RwStreamRead(pStream, (*ppInfo)->vtxIndices, sizeVtxIndices);
+    pStream->read8((*ppInfo)->vtxIndices, sizeVtxIndices);
 
     pInfo->groupId = (uint16*)(memPtr + offGroupId);
-    RwStreamRead(pStream, (*ppInfo)->groupId, sizeGroupId);
+    pStream->read8((*ppInfo)->groupId, sizeGroupId);
 
     pInfo->texNames = (Name32_t*)(memPtr + offTexNames);
-    RwStreamRead(pStream, (*ppInfo)->texNames, sizeTexNames);
+    pStream->read8((*ppInfo)->texNames, sizeTexNames);
 
     pInfo->texMaskNames = (Name32_t*)(memPtr + offTexNamesM);
-    RwStreamRead(pStream, (*ppInfo)->texMaskNames, sizeTexNamesM);
+    pStream->read8((*ppInfo)->texMaskNames, sizeTexNamesM);
 
     pInfo->matCols = (float*)(memPtr + offMatCols);
-    RwStreamRead(pStream, (*ppInfo)->matCols, sizeMatCols);
+    pStream->read8((*ppInfo)->matCols, sizeMatCols);
 
-    pInfo->pTexture = (RwTexture**)(memPtr + offPTexture);
+    pInfo->pTexture = (rw::Texture**)(memPtr + offPTexture);
 
     for (int32 groupId = 0; groupId < pInfo->numGroups; groupId++)
     {
-        RwTexture* pTexture;
+        rw::Texture* pTexture;
         if (pInfo->texMaskNames[groupId].name[0] == 0)
-            pTexture = RwTextureRead(pInfo->texNames[groupId].name, NULL);
+            pTexture = rw::Texture::read(pInfo->texNames[groupId].name, NULL);
         else
-            pTexture = RwTextureRead(pInfo->texNames[groupId].name, pInfo->texMaskNames[groupId].name);
+            pTexture = rw::Texture::read(pInfo->texNames[groupId].name, pInfo->texMaskNames[groupId].name);
         if (pTexture)
             pInfo->pTexture[groupId] = pTexture;
         else
@@ -221,20 +220,20 @@ RwStream* BreakableStreamRead(RwStream* pStream, RwInt32 len, void* pData, RwInt
     return pStream;
 }
 
-RwInt32 BreakableStreamGetSize(const void* pData, RwInt32 offset, RwInt32 size)
+int32 BreakableStreamGetSize(void* pData, int32 offset, int32 size)
 {
     return sizeof(BreakInfo_t);
 }
 
-RwBool BreakablePluginAttach()
+rw::bool32 BreakablePluginAttach()
 {
     int iSize = 52;
 
-    g_BreakablePlugin = RpGeometryRegisterPlugin(sizeof(BreakInfo_t*), rwID_BREAKABLEPLUGIN, BreakableConstructor, BreakableDestructor, NULL);
+    g_BreakablePlugin = rw::Geometry::registerPlugin(sizeof(BreakInfo_t*), rwID_BREAKABLEPLUGIN, BreakableConstructor, BreakableDestructor, NULL);
 
     if (g_BreakablePlugin != -1)
     {
-        if (RpGeometryRegisterPluginStream(rwID_BREAKABLEPLUGIN, BreakableStreamRead, BreakableStreamWrite, BreakableStreamGetSize) < 0)
+        if (rw::Geometry::registerPluginStream(rwID_BREAKABLEPLUGIN, BreakableStreamRead, BreakableStreamWrite, BreakableStreamGetSize) < 0)
         {
             g_BreakablePlugin = -1;
         }
@@ -254,7 +253,7 @@ BreakObject_c::~BreakObject_c() {}
 
 void BreakObject_c::CalcGroupCenter(BreakGroup_t* group)
 {
-    RwV3d minVec, maxVec;
+    rw::V3d minVec, maxVec;
 
     minVec.x = minVec.y = minVec.z = 9999999.0f;
     maxVec.x = maxVec.y = maxVec.z = -9999999.0f;
@@ -295,24 +294,24 @@ void BreakObject_c::CalcGroupCenter(BreakGroup_t* group)
         }
     }
 
-    RwV3d centerOffset;
+    rw::V3d centerOffset;
     centerOffset.x = (maxVec.x + minVec.x) * 0.5f;
     centerOffset.y = (maxVec.y + minVec.y) * 0.5f;
     centerOffset.z = (maxVec.z + minVec.z) * 0.5f;
 
     for (int32 i = 0; i < group->m_numTris; i++)
     {
-        RwV3dSub(&group->m_tris[i].m_verts[0], &group->m_tris[i].m_verts[0], &centerOffset);
-        RwV3dSub(&group->m_tris[i].m_verts[1], &group->m_tris[i].m_verts[1], &centerOffset);
-        RwV3dSub(&group->m_tris[i].m_verts[2], &group->m_tris[i].m_verts[2], &centerOffset);
+        group->m_tris[i].m_verts[0] = rw::sub(group->m_tris[i].m_verts[0], centerOffset);
+        group->m_tris[i].m_verts[1] = rw::sub(group->m_tris[i].m_verts[1], centerOffset);
+        group->m_tris[i].m_verts[2] = rw::sub(group->m_tris[i].m_verts[2], centerOffset);
     }
 
-    RwV3dSub(&minVec, &minVec, &centerOffset);
-    RwV3dSub(&maxVec, &maxVec, &centerOffset);
+    minVec = rw::sub(minVec, centerOffset);
+    maxVec = rw::sub(maxVec, centerOffset);
 
-    RwV3d wldCenterOffset;
-    RwV3dTransformVector(&wldCenterOffset, &centerOffset, &group->m_mat);
-    RwV3dAdd(&group->m_mat.pos, &group->m_mat.pos, &wldCenterOffset);
+    rw::V3d wldCenterOffset;
+    rw::V3d::transformVectors(&wldCenterOffset, &centerOffset, 1, &group->m_mat);
+    group->m_mat.pos = rw::add(group->m_mat.pos, wldCenterOffset);
 
     float lenX = maxVec.x - minVec.x;
     float lenY = maxVec.y - minVec.y;
@@ -335,7 +334,7 @@ void BreakObject_c::CalcGroupCenter(BreakGroup_t* group)
     }
 }
 
-void BreakObject_c::SetGroupData(RwMatrix* objMat, RwV3d* vel, float error)
+void BreakObject_c::SetGroupData(rw::Matrix* objMat, rw::V3d* vel, float error)
 {
     for (int32 j = 0; j < m_numGroups; j++)
     {
@@ -365,7 +364,7 @@ void BreakObject_c::SetGroupData(RwMatrix* objMat, RwV3d* vel, float error)
         m_groups[j].m_spinAxis.x = CGeneral::GetRandomNumberInRange(-1.0f, 1.0f);
         m_groups[j].m_spinAxis.y = CGeneral::GetRandomNumberInRange(-1.0f, 1.0f);
         m_groups[j].m_spinAxis.z = CGeneral::GetRandomNumberInRange(-1.0f, 1.0f);
-        RwV3dNormalize(&m_groups[j].m_spinAxis, &m_groups[j].m_spinAxis);
+        V3dNormalize(&m_groups[j].m_spinAxis, &m_groups[j].m_spinAxis);
 
         m_groups[j].m_atRest = false;
     }
@@ -500,7 +499,7 @@ void BreakObject_c::Exit()
         {
             if (m_groups[j].m_pTexture)
             {
-                RwTextureDestroy(m_groups[j].m_pTexture);
+                m_groups[j].m_pTexture->destroy();
                 m_groups[j].m_pTexture = NULL;
             }
 
@@ -516,35 +515,35 @@ void BreakObject_c::Exit()
     m_active = false;
 }
 
-void BreakObject_c::DoCollisionResponse(BreakGroup_t* group, float timeStep, RwV3d* groundNormal, float groundZ)
+void BreakObject_c::DoCollisionResponse(BreakGroup_t* group, float timeStep, rw::V3d* groundNormal, float groundZ)
 {
     static float bounce = 0.85f;
     static float speedMult = 0.8f;
     static float error = 0.05f;
 
-    RwV3d inRay;
+    rw::V3d inRay;
     inRay.x = group->m_vel.x;
     inRay.y = group->m_vel.y;
     inRay.z = group->m_vel.z;
-    float twoCosTheta = 2.0f * RwV3dDotProduct(groundNormal, &inRay) * bounce;
+    float twoCosTheta = 2.0f * rw::dot(*groundNormal, inRay) * bounce;
 
     inRay.x -= twoCosTheta * groundNormal->x;
     inRay.y -= twoCosTheta * groundNormal->y;
     inRay.z -= twoCosTheta * groundNormal->z;
 
-    RwV3d randomVec;
+    rw::V3d randomVec;
     randomVec.x = CGeneral::GetRandomNumberInRange(-1.0f, 1.0f);
     randomVec.y = CGeneral::GetRandomNumberInRange(-1.0f, 1.0f);
     randomVec.z = CGeneral::GetRandomNumberInRange(-1.0f, 1.0f);
 
-    RwV3dNormalize(&randomVec, &randomVec);
-    RwV3dScale(&randomVec, &randomVec, timeStep * error);
+    V3dNormalize(&randomVec, &randomVec);
+    randomVec = rw::scale(randomVec, timeStep * error);
 
-    float origLen = RwV3dLength(&inRay);
+    float origLen = rw::length(inRay);
 
-    RwV3dAdd(&inRay, &inRay, &randomVec);
-    RwV3dNormalize(&inRay, &inRay);
-    RwV3dScale(&inRay, &inRay, origLen);
+    inRay = rw::add(inRay, randomVec);
+    V3dNormalize(&inRay, &inRay);
+    inRay = rw::scale(inRay, origLen);
 
     group->m_vel.x = inRay.x * speedMult;
     group->m_vel.y = inRay.y * speedMult;
@@ -582,7 +581,7 @@ void BreakObject_c::DoCollisionResponse(BreakGroup_t* group, float timeStep, RwV
 
         if (m_produceSparks)
         {
-            float speedOfObj = RwV3dLength(&group->m_vel);
+            float speedOfObj = rw::length(group->m_vel);
             CVector pos = CVector(group->m_mat.pos);
             CVector dir = CVector(0.0f, 0.0f, 1.0f);
             CVector vecMoveSpeed;
@@ -618,11 +617,11 @@ void BreakObject_c::Update(float timeStep)
 
             if (m_age < 5)
             {
-                RwMatrixRotate(&m_groups[j].m_mat, &m_groups[j].m_spinAxis, m_groups[j].m_spinSpeed * timeStep, rwCOMBINEPRECONCAT);
+                m_groups[j].m_mat.rotate(&m_groups[j].m_spinAxis, m_groups[j].m_spinSpeed * timeStep, rw::COMBINEPRECONCAT);
             }
             else
             {
-                RwV3d* objVec;
+                rw::V3d* objVec;
 
                 if (m_groups[j].m_restAxisId == BREAK_REST_AXIS_RIGHT)
                     objVec = &m_groups[j].m_mat.right;
@@ -631,20 +630,20 @@ void BreakObject_c::Update(float timeStep)
                 else if (m_groups[j].m_restAxisId == BREAK_REST_AXIS_AT)
                     objVec = &m_groups[j].m_mat.at;
 
-                RwV3d upAlignVec = m_groundNormal;
-                float angle = acos(RwV3dDotProduct(&upAlignVec, objVec));
+                rw::V3d upAlignVec = m_groundNormal;
+                float angle = acos(rw::dot(upAlignVec, *objVec));
 
                 if (CMaths::Abs(angle) > 0.01f)
                 {
                     angle = RADTODEG(angle);
                     angle = angle * timeStep * 0.05f;
 
-                    RwV3d rotAxis;
-                    RwV3dCrossProduct(&rotAxis, objVec, &upAlignVec);
-                    RwV3dNormalize(&rotAxis, &rotAxis);
+                    rw::V3d rotAxis;
+                    rotAxis = rw::cross(*objVec, upAlignVec);
+                    V3dNormalize(&rotAxis, &rotAxis);
 
-                    RwV3d objPos = m_groups[j].m_mat.pos;
-                    RwMatrixRotate(&m_groups[j].m_mat, &rotAxis, angle, rwCOMBINEPOSTCONCAT);
+                    rw::V3d objPos = m_groups[j].m_mat.pos;
+                    m_groups[j].m_mat.rotate(&rotAxis, angle, rw::COMBINEPOSTCONCAT);
                     m_groups[j].m_mat.pos = objPos;
                 }
             }
@@ -681,13 +680,13 @@ void BreakObject_c::Render(bool renderAlphas)
         return;
     else
     {
-        RwRaster* pRaster = NULL;
-        RwRaster* pNewRaster;
+        rw::Raster* pRaster = NULL;
+        rw::Raster* pNewRaster;
 
         for (int32 j = 0; j < m_numGroups; j++)
         {
             if (m_groups[j].m_pTexture)
-                pNewRaster = RwTextureGetRaster(m_groups[j].m_pTexture);
+                pNewRaster = m_groups[j].m_pTexture->raster;
             else
                 pNewRaster = NULL;
 
@@ -695,23 +694,23 @@ void BreakObject_c::Render(bool renderAlphas)
             {
                 RenderEnd();
                 pRaster = pNewRaster;
-                RenderBegin(pRaster, NULL, rwIM3D_VERTEXUV);
+                RenderBegin(pRaster, NULL, rw::im3d::VERTEXUV);
             }
 
             if (!pNewRaster && pRaster == NULL)
             {
                 RenderEnd();
                 pRaster = NULL;
-                RenderBegin(NULL, NULL, rwIM3D_VERTEXUV);
+                RenderBegin(NULL, NULL, rw::im3d::VERTEXUV);
             }
 
-            RwMatrix* trMat = &m_groups[j].m_mat;
+            rw::Matrix* trMat = &m_groups[j].m_mat;
 
             const int32 count = m_groups[j].m_numTris;
             for (int32 i = 0; i < count; i++)
             {
-                RwV3d screenVec[3];
-                RwV3dTransformPoints(screenVec, m_groups[j].m_tris[i].m_verts, 3, trMat);
+                rw::V3d screenVec[3];
+                rw::V3d::transformPoints(screenVec, m_groups[j].m_tris[i].m_verts, 3, trMat);
 
                 uint8 alpha;
 
@@ -757,10 +756,10 @@ void BreakManager_c::Update(float timeStep)
 
 void BreakManager_c::Render(bool renderAlphas)
 {
-    RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void*)TRUE);
-    RwRenderStateSet(rwRENDERSTATESRCBLEND, (void*)rwBLENDSRCALPHA);
-    RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void*)rwBLENDINVSRCALPHA);
-    RwRenderStateSet(rwRENDERSTATEFOGENABLE, (void*)TRUE);
+    rw::SetRenderState(rw::VERTEXALPHA, TRUE);
+    rw::SetRenderState(rw::SRCBLEND, rw::BLENDSRCALPHA);
+    rw::SetRenderState(rw::DESTBLEND, rw::BLENDINVSRCALPHA);
+    rw::SetRenderState(rw::FOGENABLE, TRUE);
 
     for (int32 i = 0; i < MAX_BREAK_OBJECTS; i++)
     {
@@ -782,24 +781,24 @@ BreakObject_c* BreakManager_c::GetFirstFreeSlot()
     return NULL;
 }
 
-bool BreakObject_c::Init(CObject* pObj, RwV3d* vel, float error, int32 breakStyle)
+bool BreakObject_c::Init(CObject* pObj, rw::V3d* vel, float error, int32 breakStyle)
 {
     if (pObj->m_pRwObject == NULL)
         return false;
 
-    if (RwObjectGetType(pObj->m_pRwObject) == rpATOMIC)
+    if (pObj->m_pRwObject->type == rw::Atomic::ID)
     {
-        RpAtomic* pAtomic = (RpAtomic*)pObj->m_pRwObject;
-        RpGeometry* pGeometry = RpAtomicGetGeometry(pAtomic);
+        rw::Atomic* pAtomic = (rw::Atomic*)pObj->m_pRwObject;
+        rw::Geometry* pGeometry = pAtomic->geometry;
 
-        BreakInfo_t** ppBreakInfo = RWPLUGINOFFSET(BreakInfo_t*, pGeometry, g_BreakablePlugin);
+        BreakInfo_t** ppBreakInfo = PLUGINOFFSET(BreakInfo_t*, pGeometry, g_BreakablePlugin);
 
         if (*ppBreakInfo == NULL)
             return false;
 
         SetBreakInfo(*ppBreakInfo, breakStyle);
 
-        RwMatrix* objMat = RwFrameGetLTM(RpAtomicGetFrame(pAtomic));
+        rw::Matrix* objMat = pAtomic->getFrame()->getLTM();
         SetGroupData(objMat, vel, error);
 
         m_smashed = breakStyle;
@@ -811,7 +810,7 @@ bool BreakObject_c::Init(CObject* pObj, RwV3d* vel, float error, int32 breakStyl
 
         CColPoint testColPoint;
         CEntity* testEntity;
-        RwV3d* origPos = &objMat->pos;
+        rw::V3d* origPos = &objMat->pos;
 
         CVector objPos;
 
@@ -856,7 +855,7 @@ bool BreakObject_c::Init(CObject* pObj, RwV3d* vel, float error, int32 breakStyl
     return false;
 }
 
-bool BreakManager_c::Add(CObject* pObject, RwV3d* vel, float error, int32 breakStyle)
+bool BreakManager_c::Add(CObject* pObject, rw::V3d* vel, float error, int32 breakStyle)
 {
     BreakObject_c* pBreakObj = GetFirstFreeSlot();
 

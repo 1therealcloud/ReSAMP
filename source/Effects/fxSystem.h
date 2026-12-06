@@ -5,7 +5,6 @@
 #include "../Core/dma.h"
 #include "fxList.h"
 
-#include <rwcore.h>
 
 #include <stddef.h>
 
@@ -37,7 +36,7 @@ public:
 class FxPlane_c
 {
 public:
-    RwV3d m_normal;
+    rw::V3d m_normal;
     float m_dist;
 };
 
@@ -45,7 +44,7 @@ public:
 class FxSphere_c
 {
 public:
-    RwV3d m_center;
+    rw::V3d m_center;
     float m_radius;
     int32 m_lastPlaneRejected;
     FxSphere_c();
@@ -114,11 +113,11 @@ private:
     bool Load(char* filename, s_native fileId, int32 version);
     void Unload();
     int32 Update(float deltaTime);
-    void Render(RwCamera* camPtr, float brightness, bool doHeatHaze);
+    void Render(rw::Camera* camPtr, float brightness, bool doHeatHaze);
     bool FreePrtFromSystem(FxSystem_c* pFxSys);
 
 public:
-    void SetBoundingSphere(RwV3d* center, float radius);
+    void SetBoundingSphere(rw::V3d* center, float radius);
 };
 
 // 0x104 bytes (FxManager_c::CreateFxSystem's operator new). PC has no m_pEntity: m_offsetMat is at 0x10
@@ -150,8 +149,8 @@ class FxSystem_c : public ListItem_c
     friend class FxEmitter_c;
 
     FxSystemBP_c* m_bpPtr;
-    RwMatrix* m_parentMat;
-    RwMatrix m_offsetMat;
+    rw::Matrix* m_parentMat;
+    rw::Matrix m_offsetMat;
     int8 m_playStatus;
     int8 m_killStatus;
     bool m_useConstTime;
@@ -167,7 +166,7 @@ class FxSystem_c : public ListItem_c
     bool m_prevCulled : 1;
     bool m_mustCreatePrts : 1;
     float m_loopInterval;
-    RwV3d m_velAdd;
+    rw::V3d m_velAdd;
     FxSphere_c* m_boundingSphere;
     FxPrim_c** m_fxPrimPtrs;
     CAEFireAudioEntity m_FireAudioEntity;
@@ -181,16 +180,16 @@ public:
     void PlayAndKill();
     void Kill();
     void AttachToBone(CEntity* pEntity, int32 boneTag);
-    void AddParticle(RwV3d* pos, RwV3d* vel, float timeSince, FxPrtMult_c* fxMults, float zRot, float lightMult, float lightMultLimit, bool createLocal);
-    void AddParticle(RwMatrix* mat, RwV3d* vel, float timeSince, FxPrtMult_c* fxMults, float zRot, float lightMult, float lightMultLimit, bool createLocal);
+    void AddParticle(rw::V3d* pos, rw::V3d* vel, float timeSince, FxPrtMult_c* fxMults, float zRot, float lightMult, float lightMultLimit, bool createLocal);
+    void AddParticle(rw::Matrix* mat, rw::V3d* vel, float timeSince, FxPrtMult_c* fxMults, float zRot, float lightMult, float lightMultLimit, bool createLocal);
     void EnablePrim(int32 primId, bool on);
-    void SetMatrix(RwMatrix* mat);
-    void SetOffsetPos(RwV3d* pos);
+    void SetMatrix(rw::Matrix* mat);
+    void SetOffsetPos(rw::V3d* pos);
     void SetConstTime(bool on, float time);
     void SetRateMult(float rateMult);
-    void SetVelAdd(RwV3d* vel);
+    void SetVelAdd(rw::V3d* vel);
     void CopyParentMatrix();
-    void GetCompositeMatrix(RwMatrix* compMat);
+    void GetCompositeMatrix(rw::Matrix* compMat);
     int32 GetPlayStatus();
     void SetLocalParticles(bool on);
     int32 ForAllParticles(particleCB particleCB, void* userPtr);
@@ -201,9 +200,9 @@ public:
     void SetMustCreatePrts(bool on);
 
 private:
-    bool Init(FxSystemBP_c* fxSysBPPtr, RwMatrix* offsetMat, RwMatrix* parentMat);
+    bool Init(FxSystemBP_c* fxSysBPPtr, rw::Matrix* offsetMat, rw::Matrix* parentMat);
     void Exit();
-    bool Update(RwCamera* camPtr, float deltaTime);
+    bool Update(rw::Camera* camPtr, float deltaTime);
     bool IsVisible();
     void DoFxAudio(CVector fxPos);
 };

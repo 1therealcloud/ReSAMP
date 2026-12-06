@@ -27,7 +27,7 @@
 Fx_c g_fx;
 
 // nothing reads them
-RwV3d g_windDir = {1.0f, 0.0f, 0.0f};
+rw::V3d g_windDir = {1.0f, 0.0f, 0.0f};
 
 Fx_c::Fx_c() {}
 
@@ -56,12 +56,12 @@ void Fx_c::Exit()
     g_fxMan.Exit();
 }
 
-void Fx_c::Update(RwCamera* camPtr, float deltaTime)
+void Fx_c::Update(rw::Camera* camPtr, float deltaTime)
 {
     g_fxMan.Update(camPtr, deltaTime);
 }
 
-void Fx_c::Render(RwCamera* camPtr, bool doHeatHaze)
+void Fx_c::Render(rw::Camera* camPtr, bool doHeatHaze)
 {
     g_fxMan.Render(camPtr, doHeatHaze);
 }
@@ -74,7 +74,7 @@ void Fx_c::Reset()
 
 void Fx_c::InitStaticSystems()
 {
-    RwV3d posOrigin = {0.0f, 0.0f, 0.0f};
+    rw::V3d posOrigin = {0.0f, 0.0f, 0.0f};
 
     m_fxSysBlood = g_fxMan.CreateFxSystem("prt_blood", &posOrigin, NULL, true);
     m_fxSysBoatSplash = g_fxMan.CreateFxSystem("prt_boatsplash", &posOrigin, NULL, true);
@@ -324,7 +324,7 @@ void Fx_c::AddPunchImpact(CVector& pos, CVector& dir, int32 num)
     g_fx.m_fxSysSmoke2->AddParticle(&pos, &dir, 0.05f, &fxMults, FX_NO_ZROT, FX_LIGHT_MULT_FULL, FX_LIGHT_MULT_LIMIT, false);
 }
 
-void Fx_c::AddDebris(CVector& pos, RwRGBA& col, float sizeScale, int32 num)
+void Fx_c::AddDebris(CVector& pos, rw::RGBA& col, float sizeScale, int32 num)
 {
     CVector vec = TheCamera.GetPosition() - pos;
     if (vec.MagnitudeSqr() > FX_CULL_DIST * FX_CULL_DIST)
@@ -362,7 +362,7 @@ void Fx_c::AddDebris(CVector& pos, RwRGBA& col, float sizeScale, int32 num)
     }
 }
 
-void Fx_c::AddGlass(CVector& pos, RwRGBA& col, float sizeScale, int32 num)
+void Fx_c::AddGlass(CVector& pos, rw::RGBA& col, float sizeScale, int32 num)
 {
     CVector vec = TheCamera.GetPosition() - pos;
     if (vec.MagnitudeSqr() > FX_CULL_DIST * FX_CULL_DIST)
@@ -441,7 +441,7 @@ void Fx_c::AddWheelSpray(CVehicle* pVeh, CVector pos, bool bWheelsSpinning, bool
             fxMults.m_size = 0.2f + ratio * 0.2f;
 
             float variance = 10.0f + ratio * 10.0f;
-            RwV3d vel = pVeh->m_vecMoveSpeed * CGeneral::GetRandomNumberInRange(30.0f - variance, 30.0f + variance);
+            rw::V3d vel = pVeh->m_vecMoveSpeed * CGeneral::GetRandomNumberInRange(30.0f - variance, 30.0f + variance);
 
             float particlesPerMeter = 1.0f;
             CVector moveVec = pVeh->m_vecMoveSpeed * CTimer::GetTimeStep();
@@ -450,8 +450,8 @@ void Fx_c::AddWheelSpray(CVehicle* pVeh, CVector pos, bool bWheelsSpinning, bool
 
             for (int32 i = 0; i < numParticles; i++)
             {
-                RwV3d pos2 = pos - pVeh->m_vecMoveSpeed / (float)numParticles * (float)i * CTimer::GetTimeStep() + CVector(0.0f, 0.0f, 0.25f);
-                RwV3d vel2 = vel;
+                rw::V3d pos2 = pos - pVeh->m_vecMoveSpeed / (float)numParticles * (float)i * CTimer::GetTimeStep() + CVector(0.0f, 0.0f, 0.25f);
+                rw::V3d vel2 = vel;
 
                 vel2.z += ratio * CGeneral::GetRandomNumberInRange(1.0f, 2.0f);
 
@@ -496,12 +496,12 @@ void Fx_c::AddWheelGrass(CVehicle* pVeh, CVector pos, bool bWheelsSpinning, floa
         {
             fxMults.m_size = CGeneral::GetRandomNumberInRange(0.03f, 0.06f);
 
-            RwV3d vel;
+            rw::V3d vel;
             vel.x = CGeneral::GetRandomNumberInRange(0.0f, pVeh->m_vecMoveSpeed.x * -1.5f);
             vel.y = CGeneral::GetRandomNumberInRange(0.0f, pVeh->m_vecMoveSpeed.y * -1.5f);
             vel.z = CGeneral::GetRandomNumberInRange(2.0f, 3.5f);
 
-            RwV3d pos2 = pos;
+            rw::V3d pos2 = pos;
             pos2.x += CGeneral::GetRandomNumberInRange(-0.2f, 0.2f);
             pos2.y += CGeneral::GetRandomNumberInRange(-0.2f, 0.2f);
 
@@ -545,12 +545,12 @@ void Fx_c::AddWheelGravel(CVehicle* pVeh, CVector pos, bool bWheelsSpinning, flo
         {
             fxMults.m_size = CGeneral::GetRandomNumberInRange(0.03f, 0.06f);
 
-            RwV3d vel;
+            rw::V3d vel;
             vel.x = CGeneral::GetRandomNumberInRange(0.0f, pVeh->m_vecMoveSpeed.x * -1.5f);
             vel.y = CGeneral::GetRandomNumberInRange(0.0f, pVeh->m_vecMoveSpeed.y * -1.5f);
             vel.z = CGeneral::GetRandomNumberInRange(2.0f, 3.5f);
 
-            RwV3d pos2 = pos;
+            rw::V3d pos2 = pos;
             pos2.x += CGeneral::GetRandomNumberInRange(-0.2f, 0.2f);
             pos2.y += CGeneral::GetRandomNumberInRange(-0.2f, 0.2f);
 
@@ -594,12 +594,12 @@ void Fx_c::AddWheelMud(CVehicle* pVeh, CVector pos, bool bWheelsSpinning, float 
         {
             fxMults.m_size = CGeneral::GetRandomNumberInRange(0.03f, 0.06f);
 
-            RwV3d vel;
+            rw::V3d vel;
             vel.x = CGeneral::GetRandomNumberInRange(0.0f, pVeh->m_vecMoveSpeed.x * -1.5f);
             vel.y = CGeneral::GetRandomNumberInRange(0.0f, pVeh->m_vecMoveSpeed.y * -1.5f);
             vel.z = CGeneral::GetRandomNumberInRange(2.0f, 3.5f);
 
-            RwV3d pos2 = pos;
+            rw::V3d pos2 = pos;
             pos2.x += CGeneral::GetRandomNumberInRange(-0.2f, 0.2f);
             pos2.y += CGeneral::GetRandomNumberInRange(-0.2f, 0.2f);
 
@@ -687,7 +687,7 @@ void Fx_c::AddWheelSand(CVehicle* pVeh, CVector pos, bool bWheelsSpinning, float
 
         for (int32 i = 0; i < numParticles; i++)
         {
-            RwV3d vel;
+            rw::V3d vel;
             vel.x = CGeneral::GetRandomNumberInRange(0.0f, pVeh->m_vecMoveSpeed.x * absGasPedal * -40.0f);
             vel.y = CGeneral::GetRandomNumberInRange(0.0f, pVeh->m_vecMoveSpeed.y * absGasPedal * -40.0f);
             vel.z = CGeneral::GetRandomNumberInRange(0.2f, ratio + 0.8f);
@@ -778,7 +778,7 @@ void Fx_c::AddWheelDust(CVehicle* pVeh, CVector pos, bool bWheelsSpinning, float
 
         for (int32 i = 0; i < numParticles; i++)
         {
-            RwV3d vel;
+            rw::V3d vel;
             vel.x = CGeneral::GetRandomNumberInRange(0.0f, pVeh->m_vecMoveSpeed.x * absGasPedal * -40.0f);
             vel.y = CGeneral::GetRandomNumberInRange(0.0f, pVeh->m_vecMoveSpeed.y * absGasPedal * -40.0f);
             vel.z = CGeneral::GetRandomNumberInRange(0.2f, ratio + 0.8f);
@@ -813,9 +813,9 @@ void Fx_c::TriggerGunshot(CEntity* pEntity, CVector& pos, CVector& dir, bool bDo
         return;
     }
 
-    RwV3d offset;
-    RwMatrix* pMatrix;
-    RwMatrix* pAimMat = NULL;
+    rw::V3d offset;
+    rw::Matrix* pMatrix;
+    rw::Matrix* pAimMat = NULL;
 
     if (pEntity)
     {
@@ -875,10 +875,10 @@ void Fx_c::TriggerTankFire(CVector& pos, CVector& dir)
         return;
     }
 
-    RwMatrix* pAimMat = g_fxMan.FxRwMatrixCreate();
+    rw::Matrix* pAimMat = g_fxMan.FxRwMatrixCreate();
     CreateMatFromVec(pAimMat, &pos, &dir);
 
-    RwV3d offset = {0.0f, 0.0f, 0.0f};
+    rw::V3d offset = {0.0f, 0.0f, 0.0f};
 
     FxSystem_c* fxSysPtr = g_fxMan.CreateFxSystem("tank_fire", &offset, pAimMat, false);
     if (fxSysPtr)
@@ -935,22 +935,22 @@ void Fx_c::TriggerFootSplash(CVector& pos)
     }
 }
 
-void Fx_c::CreateMatFromVec(RwMatrix* resMat, CVector* pos, CVector* dir)
+void Fx_c::CreateMatFromVec(rw::Matrix* resMat, CVector* pos, CVector* dir)
 {
-    RwV3d randVec;
+    rw::V3d randVec;
     randVec.x = 0.0f;
     randVec.y = 0.0f;
     randVec.z = -1.0f;
 
-    RwMatrixSetIdentityMacro(resMat);
+    resMat->setIdentity();
     resMat->pos = *pos;
     resMat->up.x = dir->x;
     resMat->up.y = dir->y;
     resMat->up.z = dir->z;
-    RwV3dNormalize(&resMat->up, &resMat->up);
-    RwV3dCrossProduct(&resMat->right, &randVec, &resMat->up);
-    RwV3dCrossProduct(&resMat->at, &resMat->right, &resMat->up);
-    RwMatrixUpdate(resMat);
+    V3dNormalize(&resMat->up, &resMat->up);
+    resMat->right = rw::cross(randVec, resMat->up);
+    resMat->at = rw::cross(resMat->right, resMat->up);
+    resMat->update();
 }
 
 void Fx_c::SetFxQuality(FxQuality_e fxQuality)
@@ -981,7 +981,7 @@ void Fx_c::ExitEntitySystems()
     }
 }
 
-void Fx_c::CreateEntityFx(CEntity* pEntity, char* bpName, RwV3d* offsetPos, RwMatrix* parentMat)
+void Fx_c::CreateEntityFx(CEntity* pEntity, char* bpName, rw::V3d* offsetPos, rw::Matrix* parentMat)
 {
     FxSystem_c* fxSysPtr = g_fxMan.CreateFxSystem(bpName, offsetPos, parentMat, true);
 

@@ -1,12 +1,10 @@
 #pragma once
 
-#include <rpworld.h>
-#include <rwcore.h>
 
-typedef RpAtomic* (*LoadAtomicCallback)(RpAtomic*);
+typedef rw::Atomic* (*LoadAtomicCallback)(rw::Atomic*);
 
-bool RpClumpStreamReadAtomics(RwStream* pStream, LoadAtomicCallback atomCB);
-RpClump* RpClumpGtaStreamRead(RwStream* pStream);
-bool RpClumpGtaStreamRead1(RwStream* pStream);
-RpClump* RpClumpGtaStreamRead2(RwStream* pStream);
+bool RpClumpStreamReadAtomics(rw::Stream* pStream, LoadAtomicCallback atomCB);
+rw::Clump* RpClumpGtaStreamRead(rw::Stream* pStream);
+bool RpClumpGtaStreamRead1(rw::Stream* pStream);
+rw::Clump* RpClumpGtaStreamRead2(rw::Stream* pStream);
 void RpClumpGtaCancelStream();

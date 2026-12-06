@@ -8,7 +8,7 @@ CCustomBuildingRenderer::CCustomBuildingRenderer() {}
 
 CCustomBuildingRenderer::~CCustomBuildingRenderer() {}
 
-RwBool CCustomBuildingRenderer::Initialise()
+rw::bool32 CCustomBuildingRenderer::Initialise()
 {
     if (!CCustomBuildingPipeline::CreatePipe())
         return FALSE;
@@ -25,7 +25,7 @@ void CCustomBuildingRenderer::Shutdown()
     CCustomBuildingDNPipeline::DestroyPipe();
 }
 
-RwBool CCustomBuildingRenderer::PluginAttach()
+rw::bool32 CCustomBuildingRenderer::PluginAttach()
 {
     if (!CCustomBuildingDNPipeline::ExtraVertColourPluginAttach())
         return FALSE;
@@ -33,26 +33,26 @@ RwBool CCustomBuildingRenderer::PluginAttach()
     return TRUE;
 }
 
-RpAtomic* CCustomBuildingRenderer::AtomicSetup(RpAtomic* pAtomic)
+rw::Atomic* CCustomBuildingRenderer::AtomicSetup(rw::Atomic* pAtomic)
 {
-    RpGeometry* pGeom = RpAtomicGetGeometry(pAtomic);
+    rw::Geometry* pGeom = pAtomic->geometry;
 
     // PC has no test of the geometry's prelit flags here, only the extra vertex colours
-    if (CCustomBuildingDNPipeline::GetExtraVertColourPtr(pGeom) && pGeom->preLitLum)
+    if (CCustomBuildingDNPipeline::GetExtraVertColourPtr(pGeom) && pGeom->colors)
         return CCustomBuildingDNPipeline::CustomPipeAtomicSetup(pAtomic);
 
     return CCustomBuildingPipeline::CustomPipeAtomicSetup(pAtomic);
 }
 
-RwBool CCustomBuildingRenderer::IsCBPCPipelineAttached(RpAtomic* pAtomic)
+rw::bool32 CCustomBuildingRenderer::IsCBPCPipelineAttached(rw::Atomic* pAtomic)
 {
     const uint32 pipelineID = GetPipelineID(pAtomic);
-    RpGeometry* pGeom = RpAtomicGetGeometry(pAtomic);
+    rw::Geometry* pGeom = pAtomic->geometry;
 
     if (pipelineID == CUSTOM_BUILDING_PIPE_ID || pipelineID == CUSTOM_BUILDING_DN_PIPE_ID)
         return TRUE;
 
-    if (CCustomBuildingDNPipeline::GetExtraVertColourPtr(pGeom) && pGeom->preLitLum)
+    if (CCustomBuildingDNPipeline::GetExtraVertColourPtr(pGeom) && pGeom->colors)
         return TRUE;
 
     return FALSE;

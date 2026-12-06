@@ -53,7 +53,7 @@
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
     <ClCompile>
       <Optimization>Disabled</Optimization>
-      <AdditionalIncludeDirectories>$(SolutionDir)third-party;$(SolutionDir)third-party\miniaudio;$(SolutionDir)third-party\dr_libs;$(SolutionDir)third-party\ogg\include;$(SolutionDir)third-party\vorbis\include;$(SolutionDir)third-party\librw;$(SolutionDir)third-party\librwgta\src;$(SolutionDir)third-party\rw\include;$(SolutionDir)third-party\RakNet\Include;$(SolutionDir)third-party\SDL\include;$(SolutionDir)third-party\iconv;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(SolutionDir)third-party;$(SolutionDir)third-party\miniaudio;$(SolutionDir)third-party\dr_libs;$(SolutionDir)third-party\ogg\include;$(SolutionDir)third-party\vorbis\include;$(SolutionDir)third-party\librw;$(SolutionDir)third-party\librwgta\src;$(SolutionDir)third-party\RakNet\Include;$(SolutionDir)third-party\SDL\include;$(SolutionDir)third-party\iconv;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <PreprocessorDefinitions>WIN32;_DEBUG;_WINDOWS;_WINSOCKAPI_;RW_GL3;LIBRW_SDL3;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <MinimalRebuild>false</MinimalRebuild>
       <BasicRuntimeChecks>EnableFastChecks</BasicRuntimeChecks>
@@ -66,13 +66,13 @@
     </ClCompile>
     <Link>
       <OutputFile>$(OutDir)gta_sa.exe</OutputFile>
-      <AdditionalLibraryDirectories>$(SolutionDir)third-party\bass;$(SolutionDir)third-party\rw\lib;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+      <AdditionalLibraryDirectories>$(SolutionDir)third-party\bass;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
       <GenerateDebugInformation>true</GenerateDebugInformation>
       <ProgramDatabaseFile>$(OutDir)gta_sa.pdb</ProgramDatabaseFile>
       <SubSystem>Windows</SubSystem>
       <TargetMachine>MachineX86</TargetMachine>
       <ImageHasSafeExceptionHandlers>false</ImageHasSafeExceptionHandlers>
-      <AdditionalDependencies>kernel32.lib;user32.lib;gdi32.lib;winspool.lib;comdlg32.lib;advapi32.lib;shell32.lib;ole32.lib;oleaut32.lib;uuid.lib;odbc32.lib;odbccp32.lib;legacy_stdio_definitions.lib;winmm.lib;d3d9.lib;ddraw.lib;ws2_32.lib;bass.lib;imm32.lib;usp10.lib;setupapi.lib;version.lib;cfgmgr32.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies>kernel32.lib;user32.lib;gdi32.lib;winspool.lib;comdlg32.lib;advapi32.lib;shell32.lib;ole32.lib;oleaut32.lib;uuid.lib;odbc32.lib;odbccp32.lib;legacy_stdio_definitions.lib;winmm.lib;ws2_32.lib;bass.lib;imm32.lib;usp10.lib;setupapi.lib;version.lib;cfgmgr32.lib;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
     <PostBuildEvent>
       <Command>xcopy /y /d "$(SolutionDir)third-party\bass\bass.dll" "$(OutDir)"</Command>
@@ -81,7 +81,7 @@
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
     <ClCompile>
-      <AdditionalIncludeDirectories>$(SolutionDir)third-party;$(SolutionDir)third-party\miniaudio;$(SolutionDir)third-party\dr_libs;$(SolutionDir)third-party\ogg\include;$(SolutionDir)third-party\vorbis\include;$(SolutionDir)third-party\librw;$(SolutionDir)third-party\librwgta\src;$(SolutionDir)third-party\rw\include;$(SolutionDir)third-party\RakNet\Include;$(SolutionDir)third-party\SDL\include;$(SolutionDir)third-party\iconv;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(SolutionDir)third-party;$(SolutionDir)third-party\miniaudio;$(SolutionDir)third-party\dr_libs;$(SolutionDir)third-party\ogg\include;$(SolutionDir)third-party\vorbis\include;$(SolutionDir)third-party\librw;$(SolutionDir)third-party\librwgta\src;$(SolutionDir)third-party\RakNet\Include;$(SolutionDir)third-party\SDL\include;$(SolutionDir)third-party\iconv;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <PreprocessorDefinitions>WIN32;NDEBUG;_WINDOWS;_WINSOCKAPI_;RW_GL3;LIBRW_SDL3;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <MinimalRebuild>false</MinimalRebuild>
       <RuntimeLibrary>MultiThreaded</RuntimeLibrary>
@@ -93,14 +93,14 @@
     </ClCompile>
     <Link>
       <OutputFile>$(OutDir)gta_sa.exe</OutputFile>
-      <AdditionalLibraryDirectories>$(SolutionDir)third-party\bass;$(SolutionDir)third-party\rw\lib;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+      <AdditionalLibraryDirectories>$(SolutionDir)third-party\bass;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
       <GenerateDebugInformation>true</GenerateDebugInformation>
       <SubSystem>Windows</SubSystem>
       <OptimizeReferences>true</OptimizeReferences>
       <EnableCOMDATFolding>true</EnableCOMDATFolding>
       <TargetMachine>MachineX86</TargetMachine>
       <ImageHasSafeExceptionHandlers>false</ImageHasSafeExceptionHandlers>
-      <AdditionalDependencies>kernel32.lib;user32.lib;gdi32.lib;winspool.lib;comdlg32.lib;advapi32.lib;shell32.lib;ole32.lib;oleaut32.lib;uuid.lib;odbc32.lib;odbccp32.lib;legacy_stdio_definitions.lib;winmm.lib;d3d9.lib;ddraw.lib;ws2_32.lib;bass.lib;imm32.lib;usp10.lib;setupapi.lib;version.lib;cfgmgr32.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies>kernel32.lib;user32.lib;gdi32.lib;winspool.lib;comdlg32.lib;advapi32.lib;shell32.lib;ole32.lib;oleaut32.lib;uuid.lib;odbc32.lib;odbccp32.lib;legacy_stdio_definitions.lib;winmm.lib;ws2_32.lib;bass.lib;imm32.lib;usp10.lib;setupapi.lib;version.lib;cfgmgr32.lib;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
     <PostBuildEvent>
       <Command>xcopy /y /d "$(SolutionDir)third-party\bass\bass.dll" "$(OutDir)"</Command>
@@ -395,7 +395,6 @@
     <ClCompile Include="RwStuff\NodeNamePlugin.cpp" />
     <ClCompile Include="RwStuff\PipelinePlugin.cpp" />
     <ClCompile Include="RwStuff\RwCam.cpp" />
-    <ClCompile Include="RwStuff\TexturePool.cpp" />
     <ClCompile Include="RwStuff\TxdLoad.cpp" />
     <ClCompile Include="RwStuff\TxdStore.cpp" />
     <ClCompile Include="RwStuff\VisibilityPlugins.cpp" />
@@ -791,13 +790,13 @@
     <ClInclude Include="Renderer\StreamingUtil.h" />
     <ClInclude Include="RwStuff\ClumpLoad.h" />
     <ClInclude Include="RwStuff\handy.h" />
+    <ClInclude Include="RwStuff\RwHelpers.h" />
     <ClInclude Include="RwStuff\lights.h" />
     <ClInclude Include="RwStuff\MemoryMgr.h" />
     <ClInclude Include="RwStuff\NodeNamePlugin.h" />
     <ClInclude Include="RwStuff\PipelinePlugin.h" />
     <ClInclude Include="RwStuff\RwCam.h" />
     <ClInclude Include="RwStuff\setup.h" />
-    <ClInclude Include="RwStuff\TexturePool.h" />
     <ClInclude Include="RwStuff\TxdLoad.h" />
     <ClInclude Include="RwStuff\TxdStore.h" />
     <ClInclude Include="RwStuff\VisibilityPlugins.h" />

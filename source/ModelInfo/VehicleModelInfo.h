@@ -6,8 +6,6 @@
 #include "../Templates/Pool.h"
 #include "ClumpModelInfo.h"
 
-#include <rpworld.h>
-#include <rwcore.h>
 
 #include <string.h>
 
@@ -189,12 +187,12 @@ class CVehicle;
 // a txd named after a vehicle with digits is one of its remaps
 void AddVehicleRemapTxd(const char* pName, int32 txdIndex);
 // the common vehicle textures (VehicleModelInfo.cpp)
-extern RwTexDictionary* vehicleTxd;
+extern rw::TexDictionary* vehicleTxd;
 
 class CVehicleModelInfo : public CClumpModelInfo
 {
 private:
-    RpMaterial* pCustomPlateMaterial;                  // 0x24
+    rw::Material* pCustomPlateMaterial;                  // 0x24
     char tabCustomPlateText[CARPLATE_TEXT_LENGTH + 1]; // 0x28
     uint8 nCarplateDesign;                             // 0x31
     char m_gameName[VEHICLE_GAME_NAME_LENGTH];         // 0x32
@@ -223,7 +221,7 @@ public:
     public:
         CVector m_positions[15];                     // 0x0
         UpgradePosnDesc m_upgrades[18];              // 0xb4
-        RpAtomic* m_pXtraAtomic[NUM_VEHICLE_EXTRAS]; // 0x2f4
+        rw::Atomic* m_pXtraAtomic[NUM_VEHICLE_EXTRAS]; // 0x2f4
         int8 m_numXtraAtomics;                       // 0x30c
         uint32 m_nFlagDamageModelsAvailable;         // 0x310
         static CPool<CVehicleModelInfo::CVehicleStructure, CVehicleModelInfo::CVehicleStructure>* m_pInfoPool;
@@ -241,12 +239,12 @@ public:
 
 private:
     CVehicleStructure* m_pStructure; // 0x5c
-    RpMaterial* m_firstColour[49];   // 0x60
-    RpMaterial* m_secondColour[33];  // 0x124
-    RpMaterial* m_thirdColour[17];   // 0x1a8
-    RpMaterial* m_fourthColour[17];  // 0x1ec
+    rw::Material* m_firstColour[49];   // 0x60
+    rw::Material* m_secondColour[33];  // 0x124
+    rw::Material* m_thirdColour[17];   // 0x1a8
+    rw::Material* m_fourthColour[17];  // 0x1ec
     // 32 here by what's left for it, where Android has 64. CCarFXRenderer::RemapDirt's loop goes through 16 of them
-    RpMaterial* m_aDirtMaterials[32];                                                // 0x230
+    rw::Material* m_aDirtMaterials[32];                                                // 0x230
     uint8 m_possibleColours[NUM_VEHICLE_COLOUR_SLOTS][MAX_POSSIBLE_VEHICLE_COLOURS]; // 0x2b0
     uint8 m_numPossibleColours;                                                      // 0x2d0
     uint8 m_lastColUsed;                                                             // 0x2d1
@@ -257,14 +255,14 @@ private:
     // the name of the animation file, until ConvertAnimFileIndex swaps it for the animation block's index, as in CClumpModelInfo
     char* m_animFileIndex; // 0x304
 
-    static RwRGBA ms_vehicleColourTable[NUM_VEHICLE_COLOURS];
+    static rw::RGBA ms_vehicleColourTable[NUM_VEHICLE_COLOURS];
     static VehicleDesc ms_vehicleDescs[];
-    static RwTexture* ms_pLightsTexture;
-    static RwTexture* ms_pLightsOnTexture;
+    static rw::Texture* ms_pLightsTexture;
+    static rw::Texture* ms_pLightsOnTexture;
     static int16 ms_numWheelUpgrades[NUM_WHEEL_UPGRADE_CLASSES];
     static int16 ms_upgradeWheels[NUM_WHEEL_UPGRADE_CLASSES][MAX_WHEEL_UPGRADES];
     static uint8 ms_currentCol[NUM_VEHICLE_COLOUR_SLOTS];
-    static RwTexture* ms_pRemapTexture;
+    static rw::Texture* ms_pRemapTexture;
     static int8 ms_compsUsed[2];
     static int8 ms_compsToUse[2];
 
@@ -314,9 +312,9 @@ public:
     {
         return MI_TYPE_VEHICLE;
     }
-    virtual void SetClump(RpClump* pClump);
+    virtual void SetClump(rw::Clump* pClump);
     virtual void DeleteRwObject();
-    virtual RwObject* CreateInstance();
+    virtual rw::Object* CreateInstance();
     static void LoadVehicleColours();
     static void LoadVehicleUpgrades();
     using CClumpModelInfo::CreateInstance;
@@ -377,7 +375,7 @@ public:
     int32 ChooseSecondComponent();
     static int32 GetMaximumNumberOfPassengersFromNumberOfDoors(int32 model_index);
     static void DeleteVehicleColourTextures();
-    static RwRGBA& GetVehicleColour(int32 col)
+    static rw::RGBA& GetVehicleColour(int32 col)
     {
         return ms_vehicleColourTable[col];
     }
@@ -390,9 +388,9 @@ public:
     void ChooseVehicleColour(uint8& col1, uint8& col2, uint8& col3, uint8& col4, int32 inc);
     // declared but never defined
     void AvoidSameVehicleColour(uint8*, uint8*, uint8*, uint8*);
-    static void UpdateVehicleColour(RpClump*, CVehicleModelInfo*);
+    static void UpdateVehicleColour(rw::Clump*, CVehicleModelInfo*);
     void SetEnvMapCoeff(float coeff);
-    RpMaterial* GetDirtMaterial(uint32 idx)
+    rw::Material* GetDirtMaterial(uint32 idx)
     {
         return m_aDirtMaterials[idx];
     }
@@ -402,7 +400,7 @@ public:
     {
         return m_remaps[index];
     }
-    static void SetRemapTexture(RwTexture* pRemap)
+    static void SetRemapTexture(rw::Texture* pRemap)
     {
         ms_pRemapTexture = pRemap;
     }
@@ -410,7 +408,7 @@ public:
     void SetRenderPipelines();
     void SetCarCustomPlate();
     static void ShutdownEnvironmentMaps();
-    static RpAtomic* SetRenderPipelinesCB(RpAtomic* pAtomic, void* pData);
+    static rw::Atomic* SetRenderPipelinesCB(rw::Atomic* pAtomic, void* pData);
     static void GetComponentsUsed(int8& comp1, int8& comp2)
     {
         comp1 = ms_compsUsed[0];
@@ -431,9 +429,9 @@ public:
     {
         return m_wheelUpgradeClass;
     }
-    static RwObject* SetAtomicFlagCB(RwObject* pObj, void* pData);
-    static RwObject* ClearAtomicFlagCB(RwObject* pObj, void* pData);
-    static RpAtomic* HideAllComponentsAtomicCB(RpAtomic* pAtomic, void* pData);
+    static rw::Object* SetAtomicFlagCB(rw::Object* pObj, void* pData);
+    static rw::Object* ClearAtomicFlagCB(rw::Object* pObj, void* pData);
+    static rw::Atomic* HideAllComponentsAtomicCB(rw::Atomic* pAtomic, void* pData);
     static void UseCommonVehicleTexDicationary();
     static void StopUsingCommonVehicleTexDicationary();
     static void SetupLightFlags(CVehicle* pVehicle);
@@ -451,11 +449,11 @@ public:
     {
         return nCarplateDesign;
     }
-    static RpMaterial* HasAlphaMaterialCB(RpMaterial* pMaterial, void* pData);
-    static void SetEditableMaterials(RpClump* pClump);
-    static RpAtomic* SetEditableMaterialsCB(RpAtomic* pAtomic, void* pData);
+    static rw::Material* HasAlphaMaterialCB(rw::Material* pMaterial, void* pData);
+    static void SetEditableMaterials(rw::Clump* pClump);
+    static rw::Atomic* SetEditableMaterialsCB(rw::Atomic* pAtomic, void* pData);
     void SetAtomicRenderCallbacks();
-    void SetVehicleComponentFlags(RwFrame* pFrame, uint32 flags);
+    void SetVehicleComponentFlags(rw::Frame* pFrame, uint32 flags);
     // declared but never defined
 private:
     void SetVehicleComponentFlags();
@@ -540,7 +538,7 @@ public:
     {
         m_wheelUpgradeClass = wheelClass;
     }
-    RpMaterial* GetCustomPlateMaterial()
+    rw::Material* GetCustomPlateMaterial()
     {
         return pCustomPlateMaterial;
     }
@@ -554,19 +552,19 @@ public:
     }
     void PreprocessHierarchy();
     void ReduceMaterialsInVehicle();
-    static void ResetEditableMaterials(RpClump* pClump);
-    static RwFrame* CollapseFramesCB(RwFrame* pFrame, void* pData);
-    static RwObject* MoveObjectsCB(RwObject* pObj, void* pData);
-    static RpAtomic* SetAtomicRendererCB(RpAtomic* pAtomic, void* pData);
-    static RpAtomic* SetAtomicRendererCB_RealHeli(RpAtomic* pAtomic, void* pData);
-    static RpAtomic* SetAtomicRendererCB_Boat(RpAtomic* pAtomic, void* pData);
-    static RpAtomic* SetAtomicRendererCB_Train(RpAtomic* pAtomic, void* pData);
-    static RpAtomic* SetAtomicRendererCB_BigVehicle(RpAtomic* pAtomic, void* pData);
-    static RpAtomic* HideDamagedAtomicCB(RpAtomic* pAtomic, void* pData);
-    static RpMaterial* SetEditableMaterialsCB(RpMaterial* pMat, void* pData);
-    static RpMaterial* SetEnvironmentMapCB(RpMaterial* pMaterial, void* pData);
-    static RpAtomic* SetEnvironmentMapAtomicCB(RpAtomic* pAtomic, void* pData);
-    static RpAtomic* SetEnvMapCoeffAtomicCB(RpAtomic* pAtomic, void* pData);
-    static RpMaterial* SetEnvMapCoeffCB(RpMaterial* pMaterial, void* pData);
-    static RwTexture* FindTextureCB(const char* pTexname);
+    static void ResetEditableMaterials(rw::Clump* pClump);
+    static rw::Frame* CollapseFramesCB(rw::Frame* pFrame, void* pData);
+    static rw::Object* MoveObjectsCB(rw::Object* pObj, void* pData);
+    static rw::Atomic* SetAtomicRendererCB(rw::Atomic* pAtomic, void* pData);
+    static rw::Atomic* SetAtomicRendererCB_RealHeli(rw::Atomic* pAtomic, void* pData);
+    static rw::Atomic* SetAtomicRendererCB_Boat(rw::Atomic* pAtomic, void* pData);
+    static rw::Atomic* SetAtomicRendererCB_Train(rw::Atomic* pAtomic, void* pData);
+    static rw::Atomic* SetAtomicRendererCB_BigVehicle(rw::Atomic* pAtomic, void* pData);
+    static rw::Atomic* HideDamagedAtomicCB(rw::Atomic* pAtomic, void* pData);
+    static rw::Material* SetEditableMaterialsCB(rw::Material* pMat, void* pData);
+    static rw::Material* SetEnvironmentMapCB(rw::Material* pMaterial, void* pData);
+    static rw::Atomic* SetEnvironmentMapAtomicCB(rw::Atomic* pAtomic, void* pData);
+    static rw::Atomic* SetEnvMapCoeffAtomicCB(rw::Atomic* pAtomic, void* pData);
+    static rw::Material* SetEnvMapCoeffCB(rw::Material* pMaterial, void* pData);
+    static rw::Texture* FindTextureCB(const char* pTexname);
 };

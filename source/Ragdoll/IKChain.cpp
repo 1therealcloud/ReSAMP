@@ -25,19 +25,19 @@ IKChain_c::IKChain_c() {}
 
 IKChain_c::~IKChain_c() {}
 
-bool IKChain_c::Init(char* idString, int32 slotId, CPed* pPed, int32 effectorBoneTag, RwV3d effectorVec, int32 pivotBoneTag, CEntity* pEntity, int32 offsetBoneTag, RwV3d offsetPos,
+bool IKChain_c::Init(char* idString, int32 slotId, CPed* pPed, int32 effectorBoneTag, rw::V3d effectorVec, int32 pivotBoneTag, CEntity* pEntity, int32 offsetBoneTag, rw::V3d offsetPos,
                      float speed, int32 priority)
 {
     m_pPed = pPed;
 
-    CAnimBlendClumpData* pAnimBlendClump = *RWPLUGINOFFSET(CAnimBlendClumpData*, m_pPed->GetRwObject(), ClumpOffset);
+    CAnimBlendClumpData* pAnimBlendClump = *PLUGINOFFSET(CAnimBlendClumpData*, m_pPed->GetRwObject(), ClumpOffset);
     AnimBlendFrameData* frameData = pAnimBlendClump->GetFrameDataArray();
 
     if ((frameData->Flags & ANIMFRAME_UPDATED_OFFSCREEN) || !(frameData->Flags & ANIMFRAME_UPDATED) || !m_pPed->m_nPedFlags.bHasBeenRendered)
         return false;
 
-    RpHAnimHierarchy* pHierarchy = GetAnimHierarchyFromSkinClump((RpClump*)m_pPed->GetRwObject());
-    int32 boneId = RpHAnimIDGetIndex(pHierarchy, effectorBoneTag);
+    rw::HAnimHierarchy* pHierarchy = GetAnimHierarchyFromSkinClump((rw::Clump*)m_pPed->GetRwObject());
+    int32 boneId = pHierarchy->getIndex(effectorBoneTag);
     if (frameData[boneId].pStdKeyFrame->t.x == 0.0f && frameData[boneId].pStdKeyFrame->t.y == 0.0f && frameData[boneId].pStdKeyFrame->t.z == 0.0f)
         return false;
 
@@ -76,8 +76,8 @@ void IKChain_c::Exit()
 
 void IKChain_c::Update(float deltaTime)
 {
-    RpHAnimHierarchy* pHierarchy = GetAnimHierarchyFromSkinClump((RpClump*)GetParentPed()->m_pRwObject);
-    m_pPivotWldMat = &RpHAnimHierarchyGetMatrixArray(pHierarchy)[RpHAnimIDGetIndex(pHierarchy, m_pivotBoneTag)];
+    rw::HAnimHierarchy* pHierarchy = GetAnimHierarchyFromSkinClump((rw::Clump*)GetParentPed()->m_pRwObject);
+    m_pPivotWldMat = &pHierarchy->matrices[pHierarchy->getIndex(m_pivotBoneTag)];
 
     m_ppBoneNodes[m_numBoneNodes - 1]->CalcWldMat(m_pPivotWldMat);
 
@@ -95,7 +95,7 @@ void IKChain_c::MoveBonesToTarget()
     {
         if (m_pEntity)
         {
-            RwMatrix* pEntityMatrix = m_pEntity->GetRwMatrix();
+            rw::Matrix* pEntityMatrix = m_pEntity->GetRwMatrix();
             TestMatrix(pEntityMatrix);
 
             if (m_offsetBoneTag != -1)
@@ -104,15 +104,15 @@ void IKChain_c::MoveBonesToTarget()
                 if (pEntityMatrix)
                 {
                     TestMatrix(pEntityMatrix);
-                    RwV3d vecOffset;
-                    RwV3dTransformVector(&vecOffset, &m_offsetPos, pEntityMatrix);
-                    RwV3dAdd(&m_targetPos, &m_targetPos, &vecOffset);
+                    rw::V3d vecOffset;
+                    rw::V3d::transformVectors(&vecOffset, &m_offsetPos, 1, pEntityMatrix);
+                    m_targetPos = rw::add(m_targetPos, vecOffset);
                 }
             }
             else
             {
                 if (pEntityMatrix)
-                    RwV3dTransformPoint(&m_targetPos, &m_offsetPos, pEntityMatrix);
+                    rw::V3d::transformPoints(&m_targetPos, &m_offsetPos, 1, pEntityMatrix);
             }
         }
         else
@@ -125,48 +125,48 @@ void IKChain_c::MoveBonesToTarget()
     {
         BoneNode_c* pCurrNode = m_ppBoneNodes[i];
 
-        RwV3d bonePos = pCurrNode->m_wldMat.pos;
+        rw::V3d bonePos = pCurrNode->m_wldMat.pos;
 
-        RwV3d boneToEffector;
-        RwV3d effectorPos = pEffectorNode->m_wldMat.pos;
-        RwV3d effectorVec;
-        RwV3dTransformVector(&effectorVec, &m_effectorVec, &pEffectorNode->m_wldMat);
-        RwV3dAdd(&effectorPos, &effectorPos, &effectorVec);
-        RwV3dSub(&boneToEffector, &effectorPos, &bonePos);
-        float len = RwV3dLength(&boneToEffector);
+        rw::V3d boneToEffector;
+        rw::V3d effectorPos = pEffectorNode->m_wldMat.pos;
+        rw::V3d effectorVec;
+        rw::V3d::transformVectors(&effectorVec, &m_effectorVec, 1, &pEffectorNode->m_wldMat);
+        effectorPos = rw::add(effectorPos, effectorVec);
+        boneToEffector = rw::sub(effectorPos, bonePos);
+        float len = rw::length(boneToEffector);
         if (len > 0.00001f)
-            RwV3dNormalize(&boneToEffector, &boneToEffector);
+            V3dNormalize(&boneToEffector, &boneToEffector);
         else
             continue;
 
-        RwV3d boneToTarget;
-        RwV3dSub(&boneToTarget, &m_targetPos, &bonePos);
-        len = RwV3dLength(&boneToTarget);
+        rw::V3d boneToTarget;
+        boneToTarget = rw::sub(m_targetPos, bonePos);
+        len = rw::length(boneToTarget);
         if (len > 0.00001f)
-            RwV3dNormalize(&boneToTarget, &boneToTarget);
+            V3dNormalize(&boneToTarget, &boneToTarget);
         else
             continue;
 
-        float dot = RwV3dDotProduct(&boneToTarget, &boneToEffector);
+        float dot = rw::dot(boneToTarget, boneToEffector);
         if (dot < 0.997f)
         {
             float angle = CMaths::ACos(dot) * (180.0f / PI) * m_speed * pCurrNode->GetSpeed();
 
-            RwV3d rotAxis;
-            RwV3dCrossProduct(&rotAxis, &boneToEffector, &boneToTarget);
+            rw::V3d rotAxis;
+            rotAxis = rw::cross(boneToEffector, boneToTarget);
 
-            RtQuat parentQuat, invParentQuat;
+            rw::Quat parentQuat, invParentQuat;
             if (pCurrNode->m_parent)
-                RtQuatConvertFromMatrix(&parentQuat, &pCurrNode->m_parent->m_wldMat);
+                parentQuat = pCurrNode->m_parent->m_wldMat.getRotation();
             else
-                RtQuatConvertFromMatrix(&parentQuat, m_pPivotWldMat);
+                parentQuat = m_pPivotWldMat->getRotation();
 
-            RtQuatReciprocal(&invParentQuat, &parentQuat);
+            invParentQuat = rw::inv(parentQuat);
 
-            RwV3d relativeAxis;
-            RtQuatTransformVectors(&relativeAxis, &rotAxis, 1, &invParentQuat);
+            rw::V3d relativeAxis;
+            relativeAxis = rw::rotate(rotAxis, invParentQuat);
 
-            RtQuatRotate(&pCurrNode->m_keyFrameQuat, &relativeAxis, angle, rwCOMBINEPOSTCONCAT);
+            pCurrNode->m_keyFrameQuat.rotate(&relativeAxis, angle, rw::COMBINEPOSTCONCAT);
 
             // libGTASA's DWARF lists it before `this`: a function-local static (L311, its use 312-313 in this block)
             static bool testClampStuff = true;
@@ -186,7 +186,7 @@ void IKChain_c::SetBlend(float blend)
     m_blend = blend;
 }
 
-void IKChain_c::SetOffsetPos(RwV3d offsetPos)
+void IKChain_c::SetOffsetPos(rw::V3d offsetPos)
 {
     m_offsetPos = offsetPos;
 }
@@ -224,24 +224,24 @@ BoneNode_c* IKChain_c::GetBoneNodeFromTag(int32 boneTag)
     return NULL;
 }
 
-void IKChain_c::SetupBones(int32 effectorBoneTag, RwV3d effectorVec, int32 pivotBoneTag, AnimBlendFrameData* frameData)
+void IKChain_c::SetupBones(int32 effectorBoneTag, rw::V3d effectorVec, int32 pivotBoneTag, AnimBlendFrameData* frameData)
 {
     BoneNode_c* tempBoneNodes[32];
 
     m_numBoneNodes = 0;
 
-    RpHAnimHierarchy* pHierarchy = GetAnimHierarchyFromSkinClump((RpClump*)m_pPed->GetRwObject());
+    rw::HAnimHierarchy* pHierarchy = GetAnimHierarchyFromSkinClump((rw::Clump*)m_pPed->GetRwObject());
     int32 currNodeTag = effectorBoneTag;
 
-    int32 boneId = RpHAnimIDGetIndex(pHierarchy, pivotBoneTag);
-    m_pPivotWldMat = &RpHAnimHierarchyGetMatrixArray(pHierarchy)[boneId];
+    int32 boneId = pHierarchy->getIndex(pivotBoneTag);
+    m_pPivotWldMat = &pHierarchy->matrices[boneId];
     m_pivotBoneTag = pivotBoneTag;
 
     while (currNodeTag != pivotBoneTag)
     {
         BoneNode_c* pBoneNode = g_boneNodeMan.GetBoneNode();
 
-        boneId = RpHAnimIDGetIndex(pHierarchy, currNodeTag);
+        boneId = pHierarchy->getIndex(currNodeTag);
         RpHAnimBlendInterpFrame* pAnimKeyFrame = frameData[boneId].pStdKeyFrame;
         pBoneNode->Init(currNodeTag, pAnimKeyFrame);
 
@@ -274,7 +274,7 @@ void IKChain_c::UpdateEntity(CEntity* pEntity)
         REGISTER_REFERENCE(pEntity, &m_pEntity);
 }
 
-void IKChain_c::UpdateOffset(int32 offsetBoneTag, RwV3d offsetPos)
+void IKChain_c::UpdateOffset(int32 offsetBoneTag, rw::V3d offsetPos)
 {
     m_offsetBoneTag = offsetBoneTag;
     m_offsetPos = offsetPos;
@@ -287,16 +287,16 @@ void IKChain_c::UpdateTarget(bool update)
 
 bool IKChain_c::IsFacingTarget()
 {
-    RwV3d bonePos = m_ppBoneNodes[0]->m_wldMat.pos;
-    RwV3d effectorVec;
-    RwV3dTransformVector(&effectorVec, &m_effectorVec, &m_ppBoneNodes[0]->m_wldMat);
-    RwV3dNormalize(&effectorVec, &effectorVec);
+    rw::V3d bonePos = m_ppBoneNodes[0]->m_wldMat.pos;
+    rw::V3d effectorVec;
+    rw::V3d::transformVectors(&effectorVec, &m_effectorVec, 1, &m_ppBoneNodes[0]->m_wldMat);
+    V3dNormalize(&effectorVec, &effectorVec);
 
-    RwV3d boneToTarget;
-    RwV3dSub(&boneToTarget, &m_targetPos, &bonePos);
-    RwV3dNormalize(&boneToTarget, &boneToTarget);
+    rw::V3d boneToTarget;
+    boneToTarget = rw::sub(m_targetPos, bonePos);
+    V3dNormalize(&boneToTarget, &boneToTarget);
 
-    float dot = RwV3dDotProduct(&boneToTarget, &effectorVec);
+    float dot = rw::dot(boneToTarget, effectorVec);
 
     if (dot >= 0.95f && m_blend > 0.98f)
         return true;
@@ -363,8 +363,8 @@ void IKChainManager_c::Update(float deltaTime)
     }
 }
 
-IKChain_c* IKChainManager_c::AddIKChain(char* idString, int32 slotId, CPed* pPed, int32 effectorBoneTag, RwV3d effectorVec, int32 pivotBoneTag, CEntity* pEntity,
-                                        int32 offsetBoneTag, RwV3d offsetPos, float speed, int32 priority)
+IKChain_c* IKChainManager_c::AddIKChain(char* idString, int32 slotId, CPed* pPed, int32 effectorBoneTag, rw::V3d effectorVec, int32 pivotBoneTag, CEntity* pEntity,
+                                        int32 offsetBoneTag, rw::V3d offsetPos, float speed, int32 priority)
 {
     IKChain_c* pIKChain = (IKChain_c*)m_ikChainPool.RemoveHead();
 
@@ -423,23 +423,23 @@ bool IKChainManager_c::CanAcceptLookAt(CPed* pPed)
     if (pPed->m_ik.IsFlagSet(0x10))
         return false;
 
-    if (RpAnimBlendClumpGetAssociation((RpClump*)pPed->m_pRwObject, ANIM_GANG_DRINK))
+    if (RpAnimBlendClumpGetAssociation((rw::Clump*)pPed->m_pRwObject, ANIM_GANG_DRINK))
         return false;
 
-    if (RpAnimBlendClumpGetAssociation((RpClump*)pPed->m_pRwObject, ANIM_GANG_SMOKE))
+    if (RpAnimBlendClumpGetAssociation((rw::Clump*)pPed->m_pRwObject, ANIM_GANG_SMOKE))
         return false;
 
-    if (RpAnimBlendClumpGetAssociation((RpClump*)pPed->m_pRwObject, ANIM_GANG_DRINK_FAT))
+    if (RpAnimBlendClumpGetAssociation((rw::Clump*)pPed->m_pRwObject, ANIM_GANG_DRINK_FAT))
         return false;
 
-    if (RpAnimBlendClumpGetAssociation((RpClump*)pPed->m_pRwObject, ANIM_GANG_SMOKE_FAT))
+    if (RpAnimBlendClumpGetAssociation((rw::Clump*)pPed->m_pRwObject, ANIM_GANG_SMOKE_FAT))
         return false;
 
     return true;
 }
 
 // PC tests its bTestReturnFromLookAt global only for a call that isn't from a script
-void IKChainManager_c::LookAt(char* idString, CPed* pPed, CEntity* pEntity, int32 time, int32 offsetBoneTag, RwV3d* pOffsetPos, bool useTorso, float speed, int32 blendTime,
+void IKChainManager_c::LookAt(char* idString, CPed* pPed, CEntity* pEntity, int32 time, int32 offsetBoneTag, rw::V3d* pOffsetPos, bool useTorso, float speed, int32 blendTime,
                               int32 priority, bool fromScript)
 {
     // Android's local; PC reads it from memory, and the original's .bss has it in a section of its own at c1542c,
@@ -460,7 +460,7 @@ void IKChainManager_c::LookAt(char* idString, CPed* pPed, CEntity* pEntity, int3
         pIKManagerTask = (CTaskSimpleIKManager*)pPed->GetPedIntelligence()->GetTaskSecondaryIK();
     }
 
-    RwV3d offsetPos;
+    rw::V3d offsetPos;
     offsetPos.x = 0.0f;
     offsetPos.y = 0.0f;
     offsetPos.z = 0.0f;
@@ -552,7 +552,7 @@ void IKChainManager_c::AbortLookAt(CPed* pPed, int32 blendTime)
         pTaskIKLookAt->BlendOut(blendTime);
 }
 
-void IKChainManager_c::PointArm(char* idString, int32 armId, CPed* pPed, CEntity* pEntity, int32 offsetBoneTag, RwV3d* pOffsetPos, float speed, int32 blendTime, float cullDist)
+void IKChainManager_c::PointArm(char* idString, int32 armId, CPed* pPed, CEntity* pEntity, int32 offsetBoneTag, rw::V3d* pOffsetPos, float speed, int32 blendTime, float cullDist)
 {
     if (!CanAccept(pPed, cullDist))
         return;
@@ -564,7 +564,7 @@ void IKChainManager_c::PointArm(char* idString, int32 armId, CPed* pPed, CEntity
         pIKManagerTask = (CTaskSimpleIKManager*)pPed->GetPedIntelligence()->GetTaskSecondaryIK();
     }
 
-    RwV3d offsetPos;
+    rw::V3d offsetPos;
     offsetPos.x = 0.0f;
     offsetPos.y = 0.0f;
     offsetPos.z = 0.0f;
