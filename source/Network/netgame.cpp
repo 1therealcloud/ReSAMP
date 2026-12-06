@@ -350,7 +350,6 @@ void CNetGame::ProcessGameStuff()
     CheckpointsProcess();
     ProcessScriptCamera();
     RemoveStaleAttachedObjects();
-    AudioStreamProcess();
     // scores and pings are only asked for while the scoreboard draws (GuiScoreBoardUpdate)
 }
 
@@ -1227,6 +1226,9 @@ void NetGameProcessPedsAfterPreRender()
 void NetGameProcessFrame()
 {
     NetProcessMapClick();
+    // sa-mp's stream thread mutes it in the menu, which the network's step doesn't run in
+    if (pNetGame)
+        AudioStreamProcess();
 }
 
 void NetGameShutdown()

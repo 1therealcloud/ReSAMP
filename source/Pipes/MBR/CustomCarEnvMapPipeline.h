@@ -21,8 +21,10 @@ struct CustomEnvMapPipeMaterialDiskData
     float fEnvTransSclX;
     float fEnvTransSclY;
     float fShininess;
-    rw::Texture* pEnvTexture;
+    // the file's layout has a 32-bit pointer here, so the record stays 24 bytes on 64-bit
+    uint32 pEnvTexture;
 };
+static_assert(sizeof(CustomEnvMapPipeMaterialDiskData) == 24, "env map plugin record as in the files");
 
 struct CustomEnvMapPipeMaterialData
 {

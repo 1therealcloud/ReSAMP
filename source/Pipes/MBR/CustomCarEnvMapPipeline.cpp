@@ -611,7 +611,7 @@ void CopyCustomEnvMapPipeMaterialDataDiskToMem(CustomEnvMapPipeMaterialDiskData*
     pMemData->SetfEnvTransSclX(pDiskData->fEnvTransSclX);
     pMemData->SetfEnvTransSclY(pDiskData->fEnvTransSclY);
     pMemData->SetfShininess(pDiskData->fShininess);
-    pMemData->pEnvTexture = pDiskData->pEnvTexture;
+    pMemData->pEnvTexture = (rw::Texture*)(uintptr_t)pDiskData->pEnvTexture;
     pMemData->nCurrentRenderFrame = 0;
 }
 
@@ -622,7 +622,7 @@ void CopyCustomEnvMapPipeMaterialDataMemToDisk(CustomEnvMapPipeMaterialData* pMe
     pDiskData->fEnvTransSclX = pMemData->GetfEnvTransSclX();
     pDiskData->fEnvTransSclY = pMemData->GetfEnvTransSclY();
     pDiskData->fShininess = pMemData->GetfShininess();
-    pDiskData->pEnvTexture = pMemData->pEnvTexture;
+    pDiskData->pEnvTexture = (uint32)(uintptr_t)pMemData->pEnvTexture;
 }
 
 rw::Stream* CCustomCarEnvMapPipeline::pluginEnvMatStreamReadCB(rw::Stream* stream, int32 binaryLength, void* object, int32 offsetInObject, int32 sizeInObject)

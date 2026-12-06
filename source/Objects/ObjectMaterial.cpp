@@ -392,6 +392,7 @@ static rw::Atomic* SwapAtomicMaterials(rw::Atomic* pAtomic, void* data)
     return pAtomic;
 }
 
+#pragma todo("server-retextured ground (snow maps) turns see-through at some camera angles since librw, fine in the original: not z-fighting (invariant position didn't help), not mip alpha")
 bool NetHook_ObjectRenderBegin(CObject* pObject)
 {
     if (s_objects.empty() || s_pRendering)
