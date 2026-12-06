@@ -433,20 +433,21 @@ void Render2dStuff()
 
     if ((weaponType == WEAPONTYPE_SNIPERRIFLE || weaponType == WEAPONTYPE_ROCKET) && bFirstPersonWeapon)
     {
+        // the scope's black surround matches the hud's aspect-kept scope sprite
         CRGBA black(0, 0, 0, 255);
 
         if (weaponType == WEAPONTYPE_ROCKET)
         {
-            CSprite2d::DrawRect(CRect(0.0f, 0.0f, RsGlobal.screenWidth, RsGlobal.screenHeight / 2 - SCREEN_SCALE_Y(ROCKET_SCOPE_CLEAR_TOP)), black);
-            CSprite2d::DrawRect(CRect(0.0f, RsGlobal.screenHeight / 2 + SCREEN_SCALE_Y(ROCKET_SCOPE_CLEAR_BOTTOM), RsGlobal.screenWidth, RsGlobal.screenHeight), black);
+            CSprite2d::DrawRect(CRect(0.0f, 0.0f, RsGlobal.screenWidth, RsGlobal.screenHeight / 2 - ScreenSize(ROCKET_SCOPE_CLEAR_TOP)), black);
+            CSprite2d::DrawRect(CRect(0.0f, RsGlobal.screenHeight / 2 + ScreenSize(ROCKET_SCOPE_CLEAR_BOTTOM), RsGlobal.screenWidth, RsGlobal.screenHeight), black);
         }
         else
         {
-            CSprite2d::DrawRect(CRect(0.0f, 0.0f, RsGlobal.screenWidth, RsGlobal.screenHeight / 2 - SCREEN_SCALE_Y(SNIPER_SCOPE_CLEAR_HALF_HEIGHT)), black);
-            CSprite2d::DrawRect(CRect(0.0f, RsGlobal.screenHeight / 2 + SCREEN_SCALE_Y(SNIPER_SCOPE_CLEAR_HALF_HEIGHT), RsGlobal.screenWidth, RsGlobal.screenHeight), black);
+            CSprite2d::DrawRect(CRect(0.0f, 0.0f, RsGlobal.screenWidth, RsGlobal.screenHeight / 2 - ScreenSize(SNIPER_SCOPE_CLEAR_HALF_HEIGHT)), black);
+            CSprite2d::DrawRect(CRect(0.0f, RsGlobal.screenHeight / 2 + ScreenSize(SNIPER_SCOPE_CLEAR_HALF_HEIGHT), RsGlobal.screenWidth, RsGlobal.screenHeight), black);
         }
-        CSprite2d::DrawRect(CRect(0.0f, 0.0f, RsGlobal.screenWidth / 2 - SCREEN_SCALE_X(SCOPE_CLEAR_HALF_WIDTH), RsGlobal.screenHeight), black);
-        CSprite2d::DrawRect(CRect(RsGlobal.screenWidth / 2 + SCREEN_SCALE_X(SCOPE_CLEAR_HALF_WIDTH), 0.0f, RsGlobal.screenWidth, RsGlobal.screenHeight), black);
+        CSprite2d::DrawRect(CRect(0.0f, 0.0f, RsGlobal.screenWidth / 2 - ScreenSize(SCOPE_CLEAR_HALF_WIDTH), RsGlobal.screenHeight), black);
+        CSprite2d::DrawRect(CRect(RsGlobal.screenWidth / 2 + ScreenSize(SCOPE_CLEAR_HALF_WIDTH), 0.0f, RsGlobal.screenWidth, RsGlobal.screenHeight), black);
     }
 
     AudioEngine.DisplayRadioStationName();

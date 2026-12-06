@@ -145,8 +145,10 @@ inline float ScreenCentreY(float y)
 // them
 extern float gfHudScaleX;
 extern float gfHudScaleY;
-#define HUD_SCALE_X(a) ((a) * ((float)RsGlobal.screenWidth * gfHudScaleX))
-#define HUD_SCALE_Y(a) ((a) * ((float)RsGlobal.screenHeight * gfHudScaleY))
+// deviation: the hud and radar scale both axes by ScreenScale (the code's `screenWidth - HUD_SCALE_X(a)` and
+// `screenHeight - HUD_SCALE_Y(a)` places then stay anchored to the right and the bottom)
+#define HUD_SCALE_X(a) ((a) * ScreenScale())
+#define HUD_SCALE_Y(a) ((a) * ScreenScale())
 
 enum RsKeyCodes
 {
