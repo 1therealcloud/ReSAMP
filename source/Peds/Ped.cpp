@@ -2697,6 +2697,14 @@ void CPed::GiveDelayedWeapon(eWeaponType weaponType, uint32 ammo)
     }
 }
 
+// deviation: the ammo is signed (sa-mp's GivePlayerWeapon passes a negative amount to take ammo away) and the sum is
+// kept in 0..WEAPON_MAX_AMMO; the original only capped the top, so a negative or wrapped total jammed the weapon
+static int32 AddAmmoClamped(int32 total, uint32 ammoQuantity)
+{
+    int64 sum = (int64)total + (int32)ammoQuantity;
+    return (int32)CLAMP(sum, (int64)0, (int64)WEAPON_MAX_AMMO);
+}
+
 int32 CPed::GiveWeapon(eWeaponType weaponType, uint32 ammoQuantity, bool GenerateOldWeaponPickup)
 {
     int32 nSlot = GetWeaponSlot(weaponType);
@@ -2710,8 +2718,7 @@ int32 CPed::GiveWeapon(eWeaponType weaponType, uint32 ammoQuantity, bool Generat
         if (nSlot == WEAPONSLOT_TYPE_GIFT)
             return WEAPONSLOT_TYPE_GIFT;
 
-        m_WeaponSlots[nSlot].m_nAmmoTotal += ammoQuantity;
-        m_WeaponSlots[nSlot].m_nAmmoTotal = MIN(m_WeaponSlots[nSlot].m_nAmmoTotal, WEAPON_MAX_AMMO);
+        m_WeaponSlots[nSlot].m_nAmmoTotal = AddAmmoClamped(m_WeaponSlots[nSlot].m_nAmmoTotal, ammoQuantity);
         m_WeaponSlots[nSlot].Reload(this);
 
         if (m_WeaponSlots[nSlot].m_eState == WEAPONSTATE_OUT_OF_AMMO && m_WeaponSlots[nSlot].m_nAmmoTotal > 0)
@@ -2722,7 +2729,7 @@ int32 CPed::GiveWeapon(eWeaponType weaponType, uint32 ammoQuantity, bool Generat
         if (m_WeaponSlots[nSlot].m_eWeaponType != WEAPONTYPE_UNARMED)
         {
             if (CWeapon::WeaponGroupSharesAmmo(nSlot))
-                ammoQuantity += m_WeaponSlots[nSlot].m_nAmmoTotal;
+                ammoQuantity = (uint32)AddAmmoClamped(m_WeaponSlots[nSlot].m_nAmmoTotal, ammoQuantity);
 
             RemoveWeaponModel(CWeaponInfo::GetWeaponInfo(m_WeaponSlots[nSlot].m_eWeaponType, WEAPONSKILL_STD)->GetModelId());
 
@@ -2780,8 +2787,7 @@ void CPed::GrantAmmo(eWeaponType weaponType, uint32 ammoQuantity)
 
     if (slot != -1)
     {
-        m_WeaponSlots[slot].m_nAmmoTotal += ammoQuantity;
-        m_WeaponSlots[slot].m_nAmmoTotal = MIN(m_WeaponSlots[slot].m_nAmmoTotal, WEAPON_MAX_AMMO);
+        m_WeaponSlots[slot].m_nAmmoTotal = AddAmmoClamped(m_WeaponSlots[slot].m_nAmmoTotal, ammoQuantity);
 
         if (m_WeaponSlots[slot].m_eState == WEAPONSTATE_OUT_OF_AMMO && m_WeaponSlots[slot].m_nAmmoTotal > 0)
             m_WeaponSlots[slot].m_eState = WEAPONSTATE_READY;

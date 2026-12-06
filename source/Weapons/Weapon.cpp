@@ -83,6 +83,8 @@ CWeapon::CWeapon(eWeaponType WeaponType, int32 nAmmoTotal)
     // stored, then clamped in place, as in Initialise
     m_nAmmoTotal = nAmmoTotal;
     m_nAmmoTotal = MIN(WEAPON_MAX_AMMO, m_nAmmoTotal);
+    // deviation: a negative amount (sa-mp's GivePlayerWeapon) leaves the weapon empty instead of jammed
+    m_nAmmoTotal = MAX(0, m_nAmmoTotal);
     m_nAmmoInClip = 0;
     Reload(NULL);
     m_nTimer = 0;
@@ -128,6 +130,8 @@ void CWeapon::Initialise(eWeaponType WeaponType, int32 nAmmoTotal, CPed* pOwnerP
     // stored, then clamped in place
     m_nAmmoTotal = nAmmoTotal;
     m_nAmmoTotal = MIN(WEAPON_MAX_AMMO, m_nAmmoTotal);
+    // deviation: a negative amount (sa-mp's GivePlayerWeapon) leaves the weapon empty instead of jammed
+    m_nAmmoTotal = MAX(0, m_nAmmoTotal);
     m_nAmmoInClip = 0;
     Reload(pOwnerPed);
     m_nTimer = 0;
