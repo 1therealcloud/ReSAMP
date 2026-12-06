@@ -17,8 +17,10 @@ jobs:
       SCCACHE_GHA_ENABLED: "true"
     steps:
       - uses: actions/checkout@v4
-        with:
-          submodules: true
+
+      # by hand: checkout's submodule step walks librwgta's nested ones, which have no url
+      - name: submodules
+        run: git submodule update --init --depth 1
 
       - uses: ilammy/msvc-dev-cmd@v1
         with:
@@ -46,8 +48,10 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
-        with:
-          submodules: true
+
+      # by hand: checkout's submodule step walks librwgta's nested ones, which have no url
+      - name: submodules
+        run: git submodule update --init --depth 1
 
       - name: packages
         run: |
