@@ -535,13 +535,6 @@ static int32 wheelIds[4] = {CAR_WHEEL_LF, CAR_WHEEL_LR, CAR_WHEEL_RF, CAR_WHEEL_
 // its address, then its old word. libGTASA's rows put each whole save (Android's three pushes there: the address, the
 // value's size and the old value) on one row at one column, where the pushes written out have a row each: a macro
 // (#2777). real name unknown: named from what it does
-#if !defined(GTA_PORT)
-#define STORE_MATERIAL_VALUE(pp, pValue) (*(*(pp))++ = (uint32)(pValue), *(*(pp))++ = *(uint32*)(pValue))
-// a word of gStoredMaterials
-#define MATERIAL_WORD uint32
-
-static uint32 gStoredMaterials[512];
-#else
 // the ports' (#4421): an address doesn't fit a uint32, nor does a texture pointer, so each save is three words, as
 // Android's: the address, the value's size (a pointer's, or the word PC saves of the others) and the old value
 #define STORE_MATERIAL_VALUE(pp, pValue)                                                                                                                                           \
@@ -550,7 +543,6 @@ static uint32 gStoredMaterials[512];
 #define MATERIAL_WORD u_native
 
 static u_native gStoredMaterials[768];
-#endif
 
 static rw::Frame* pMatFxIdentityFrame = NULL;
 static float fEnvMapCoefficient = 0.25f;
@@ -1583,17 +1575,12 @@ void CVehicleModelInfo::ResetEditableMaterials(rw::Clump* pClump)
 
     while (*pData)
     {
-#if !defined(GTA_PORT)
-        uint32* pDest = (uint32*)*pData++;
-        *pDest = *pData++;
-#else
         u_native Address = *pData++;
         u_native Size = *pData++;
         if (Size == sizeof(u_native))
             *(u_native*)Address = *pData++;
         else
             *(uint32*)Address = (uint32)*pData++;
-#endif
     }
 }
 

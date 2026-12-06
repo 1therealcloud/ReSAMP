@@ -19,7 +19,6 @@
 
 
 #include <math.h>
-#if defined(GTA_PORT)
 #include "../Core/Arch64Serialize.h"
 
 // BreakInfo_t as a breakable geometry's plugin data stores it
@@ -40,7 +39,6 @@ typedef struct
     fakePtr matCols;
 } BreakInfo_tSerialize;
 static_assert(sizeof(BreakInfo_tSerialize) == 0x34, "the breakable plugin's header is 0x34 bytes");
-#endif
 
 // update's angle conversion is Maths.h's RADTODEG
 
@@ -83,21 +81,14 @@ rw::Stream* BreakableStreamWrite(rw::Stream* pStream, int32 len, void* pData, in
 {
     BreakInfo_t** ppInfo = PLUGINOFFSET(BreakInfo_t*, pData, g_BreakablePlugin);
 
-#if !defined(GTA_PORT)
-    pStream->write8(ppInfo, sizeof(BreakInfo_t*));
-#else
     fakePtr Present = *ppInfo != NULL;
     pStream->write8(&Present, sizeof(Present));
-#endif
 
     BreakInfo_t* pInfo = *ppInfo;
 
     if (!pInfo)
         return pStream;
 
-#if !defined(GTA_PORT)
-    pStream->write8(pInfo, sizeof(BreakInfo_t));
-#else
     BreakInfo_tSerialize Header;
     memset(&Header, 0, sizeof(Header));
     Header.version = pInfo->version;
@@ -105,7 +96,6 @@ rw::Stream* BreakableStreamWrite(rw::Stream* pStream, int32 len, void* pData, in
     Header.numTris = pInfo->numTris;
     Header.numGroups = pInfo->numGroups;
     pStream->write8(&Header, sizeof(Header));
-#endif
 
     pStream->write8(pInfo->verts, pInfo->numVerts * 3 * sizeof(float));
     pStream->write8(pInfo->texCoords, pInfo->numVerts * 2 * sizeof(float));
@@ -123,21 +113,13 @@ rw::Stream* BreakableStreamRead(rw::Stream* pStream, int32 len, void* pData, int
 {
     BreakInfo_t** ppInfo = PLUGINOFFSET(BreakInfo_t*, pData, g_BreakablePlugin);
 
-#if !defined(GTA_PORT)
-    pStream->read8(ppInfo, sizeof(BreakInfo_t*));
-#else
     fakePtr Present = 0;
     pStream->read8(&Present, sizeof(Present));
     *ppInfo = (BreakInfo_t*)(u_native)Present;
-#endif
 
     if (*ppInfo == NULL)
         return pStream;
 
-#if !defined(GTA_PORT)
-    BreakInfo_t info;
-    pStream->read8(&info, sizeof(BreakInfo_t));
-#else
     BreakInfo_tSerialize Header;
     pStream->read8(&Header, sizeof(Header));
     BreakInfo_t info;
@@ -146,7 +128,6 @@ rw::Stream* BreakableStreamRead(rw::Stream* pStream, int32 len, void* pData, int
     info.numVerts = Header.numVerts;
     info.numTris = Header.numTris;
     info.numGroups = Header.numGroups;
-#endif
 
     int32 sizePInfo = sizeof(BreakInfo_t);
     int32 sizeVerts = info.numVerts * 3 * sizeof(float);

@@ -138,7 +138,7 @@ bool AreStencilShadowsEnabled()
         bEnabled = true;
     return bEnabled;
 }
-#if (defined(GTA_PORT) && defined(__GNUC__)) || defined(__clang__)
+#if defined(__GNUC__) || defined(__clang__)
 static bool (*const portAreStencilShadowsEnabled)() __attribute__((used)) = AreStencilShadowsEnabled;
 #endif
 

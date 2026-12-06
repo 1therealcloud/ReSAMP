@@ -133,8 +133,8 @@ bool CAEBankLoader::LoadSFXPakLookupFile()
 
 void CAEBankLoader::readAudioStreams()
 {
-    // deviation: always on here (GTA_FIXES elsewhere), the sdl cd stream's timing hits the race on every start
-    // A fix of PC's own race (#4677, GTA_FIXES: docs/decompiling.md): the requests share one CD stream channel, and PC
+    // deviation: always on, the sdl cd stream's timing hits the race on every start
+    // A fix of PC's own race (#4677): the requests share one CD stream channel, and PC
     // asks for its status again at each request, in slot order. Two requests for the same bank slot can then end in the
     // wrong order: the loading tune's half, asked for first (slot 5, request 4), waits in state 3 for the channel while
     // the weapons bank (request 13) reads; that read ends between request 4's look and request 13's, so the bank is

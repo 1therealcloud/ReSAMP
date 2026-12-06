@@ -76,12 +76,9 @@ void CLoadingScreen::NewChunkLoaded()
         return;
     }
 
-#if defined(GTA_FIXES)
+    // deviation: don't step past the last splash
     if (m_currDisplayedSplash < NUM_LOADING_SPLASHES - 1 &&
         ((m_currDisplayedSplash == 0 && timeSince >= LOADING_FIRST_SPLASH_TIME) || (m_currDisplayedSplash != 0 && timeSince >= LOADING_SPLASH_TIME)))
-#else
-    if ((m_currDisplayedSplash == 0 && timeSince >= LOADING_FIRST_SPLASH_TIME) || (m_currDisplayedSplash != 0 && timeSince >= LOADING_SPLASH_TIME))
-#endif
     {
         DoPCScreenChange(false);
         m_timeSinceLastScreen = time;

@@ -241,12 +241,8 @@ void CCollisionData::CalculateTrianglePlanes()
 {
     // room for the link pointer after the planes (SetLinkPtr)
     m_pTrianglePlaneArray = (CColTrianglePlane*)CMemoryMgr::Malloc(
-#if !defined(GTA_PORT)
-        m_nNoOfTriangles * sizeof(CColTrianglePlane) + sizeof(CColTrianglePlane), 0);
-#else
         // room for an 8-byte link pointer at an 8-byte boundary too
         m_nNoOfTriangles * sizeof(CColTrianglePlane) + sizeof(CColTrianglePlane) + sizeof(void*), 0);
-#endif
 
     for (int32 i = 0; i < m_nNoOfTriangles; i++)
         m_pTrianglePlaneArray[i].Set(m_pTriCompressedVectorArray, m_pTriangleArray[i]);
@@ -277,24 +273,16 @@ void CCollisionData::RemoveTrianglePlanes()
 void CCollisionData::SetLinkPtr(CLink<CCollisionData*>* pLink)
 {
     u_native ptr = (u_native)&m_pTrianglePlaneArray[m_nNoOfTriangles];
-#if !defined(GTA_PORT)
-    ptr = (ptr + 3) & ~3;
-#else
     // aligned to a pointer's size
     ptr = (ptr + sizeof(void*) - 1) & ~(u_native)(sizeof(void*) - 1);
-#endif
     *(CLink<CCollisionData*>**)ptr = pLink;
 }
 
 CLink<CCollisionData*>* CCollisionData::GetLinkPtr()
 {
     u_native ptr = (u_native)&m_pTrianglePlaneArray[m_nNoOfTriangles];
-#if !defined(GTA_PORT)
-    ptr = (ptr + 3) & ~3;
-#else
     // aligned to a pointer's size
     ptr = (ptr + sizeof(void*) - 1) & ~(u_native)(sizeof(void*) - 1);
-#endif
     return *(CLink<CCollisionData*>**)ptr;
 }
 

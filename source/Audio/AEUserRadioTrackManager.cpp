@@ -81,12 +81,8 @@ bool CUserTracksStuff::readSaUtraxDat()
     CFileMgr::SetDirMyDocuments();
     s_native file = CFileMgr::OpenFile("sa-utrax.dat", "rb");
     CFileMgr::SetDir("");
-#if defined(GTA_PORT)
     // the ports': a FILE pointer above 2 GB is negative as an s_native
     if (!file)
-#else
-    if (file <= 0)
-#endif
         return false;
 
     int32 size = CFileMgr::GetTotalSize(file);
@@ -112,11 +108,7 @@ char* CUserTracksStuff::GetTrackPath(int32 TrackID)
     CFileMgr::SetDirMyDocuments();
     s_native file = CFileMgr::OpenFile("sa-ufiles.dat", "rb");
     CFileMgr::SetDir("");
-#if defined(GTA_PORT)
     if (!file) // as in readSaUtraxDat
-#else
-    if (file < 0)
-#endif
         return NULL;
 
     char* pPath = new char[m_pTrackInfo[TrackID].m_nPathLength + 1];

@@ -67,18 +67,11 @@ float padX1;
 float padY2;
 float padX2;
 psGlobalType PsGlobal;
-#if defined(GTA_PORT)
 // MEMORYSTATUS's fields are SIZE_T, which a 64-bit build has 64 bits wide (#4471)
 size_t dwAvailVirtualMemory;
 size_t dwTotalVirtualMemory;
 size_t dwAvailPhysMemory;
 size_t dwTotalPhysMemory;
-#else
-uint32 dwAvailVirtualMemory;
-uint32 dwTotalVirtualMemory;
-uint32 dwAvailPhysMemory;
-uint32 dwTotalPhysMemory;
-#endif
 extern "C"
 {
     uint32 DXVersion;
@@ -903,7 +896,7 @@ void ToggleWindowedMode()
 // NONMATCHING resource 104, control 1003), saved as the registry's "Renderer" beside the adapter's "Adapter". Windows
 // offers D3D9, OpenGL and Vulkan. The clang-built exe links RWMBR's renderer beside RenderWare's D3D9 driver
 // (tools/modernrender.py, #4688), whose PortRenderSetLinked says which it has and PortRenderSetSelect picks one
-// before RwEngineInit (GTASA_RENDER_SETS); any other build has D3D9 only (the forms below)
+// before RwEngineInit; this build links opengl only (the forms below)
 static const struct
 {
     const char* name; // the registry's value, and the renderer's for PortRenderSetSelect
@@ -914,12 +907,6 @@ static const struct
     {"vulkan", "Vulkan"},
 };
 
-#if defined(GTASA_RENDER_SETS)
-// modern.py --link's dispatcher between the renderers (tools/modernrender.py)
-extern "C" int PortRenderSetLinked(const char* name);
-extern "C" int PortRenderSetSelect(const char* name);
-extern "C" const char* PortRenderSetFailure();
-#else
 static int PortRenderSetLinked(const char* name)
 {
     return strcmp(name, "opengl") == 0;
@@ -934,7 +921,6 @@ static const char* PortRenderSetFailure()
 {
     return "";
 }
-#endif
 
 #define RENDERER_AVAILABLE(i) PortRenderSetLinked(rendererOptions[i].name)
 

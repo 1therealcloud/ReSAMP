@@ -322,12 +322,8 @@ public:
     virtual void ConvertAnimFileIndex();
     virtual int32 GetAnimFileIndex()
     {
-#if defined(GTA_PORT)
         // an index in a pointer's slot (ConvertAnimFileIndex)
         return (int32)(s_native)m_animFileIndex;
-#else
-        return (int32)m_animFileIndex;
-#endif
     }
     int32 GetVehicleClass() const
     {

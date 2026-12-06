@@ -18,7 +18,6 @@
 
 #include <stdio.h>
 #include <string.h>
-#if defined(GTA_PORT)
 #include "../Core/Arch64Serialize.h"
 
 // CPathNode as nodes*.dat stores it
@@ -46,7 +45,6 @@ struct CPathNodeSerialize
     uint8 SpecialFunction : 4;
 };
 static_assert(sizeof(CPathNodeSerialize) == 28, "nodes*.dat's nodes are 28 bytes");
-#endif
 
 // maths.h's RADTODEG
 
@@ -150,9 +148,6 @@ void CPathFind::LoadPathFindData(rw::Stream* pStream, int32 Region)
     if (NumNodes[Region])
     {
         pNodes[Region] = (CPathNode*)CMemoryMgr::Malloc(NumNodes[Region] * sizeof(CPathNode), 0);
-#if !defined(GTA_PORT)
-        pStream->read8(pNodes[Region], NumNodes[Region] * sizeof(CPathNode));
-#else
         CPathNodeSerialize* pFileNodes = (CPathNodeSerialize*)CMemoryMgr::Malloc(NumNodes[Region] * sizeof(CPathNodeSerialize), 0);
         pStream->read8(pFileNodes, NumNodes[Region] * sizeof(CPathNodeSerialize));
         for (int32 i = 0; i < NumNodes[Region]; i++)
@@ -162,7 +157,6 @@ void CPathFind::LoadPathFindData(rw::Stream* pStream, int32 Region)
             pNodes[Region][i].SetPrevious((CPathNode*)(u_native)pFileNodes[i].pPrevious);
         }
         CMemoryMgr::Free(pFileNodes);
-#endif
     }
     else
     {

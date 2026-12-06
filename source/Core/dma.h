@@ -15,14 +15,9 @@ typedef uint16 GxtChar;
 // Android's arch64define.h's u_native and s_native, which the 64-bit port needs (#4421). The matching builds see
 // macros, not typedefs: a typedef is one more symbol for cl 13 to number, and would move the count-fragile functions
 // (docs/decompiling.md#count-fragile-functions). The macros give cl the types the game had, so the same bytes and names
-#if defined(GTA_PORT)
 #include <stdint.h>
 typedef uintptr_t u_native;
 typedef intptr_t s_native;
-#else
-#define u_native uint32
-#define s_native int32
-#endif
 
 // the crt helpers, and msvc's crt names elsewhere
 #include "../platform/platcrt.h"

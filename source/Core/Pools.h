@@ -48,7 +48,7 @@ class CVehicle;
 #define NUM_PEDINTELLIGENCES NUM_PEDS
 #define NUM_PEDATTRACTORS 240
 
-// The slots sized by hand, in bytes: each is its pool's largest class's size (Pools.cpp checks them under GTA_PORT).
+// The slots sized by hand, in bytes: each is its pool's largest class's size (Pools.cpp checks them on 64-bit).
 // Real names unknown: libGTASA's DWARF has only the char arrays
 #if !defined(__aarch64__) && !defined(_WIN64) && !defined(__LP64__)
 #define TASK_POOL_SLOT_SIZE 128 // real name unknown
@@ -78,13 +78,11 @@ typedef class CPool<CPed, CCopPed> CPedPool;
 // Each pool's second argument is its largest class, which the arm64 build's 8-byte pointers change. The original has
 // these typedefs on the same lines in both builds (57, 91 and 92), so it chose them elsewhere, by a macro or an
 // earlier conditional; which one, and the macro it tested, is unconfirmed (here __aarch64__). The 64-bit port's
-// (#4421) take arm64's sizes, which x86-64's largest classes fit as well (Pools.cpp checks it under GTA_PORT), but the
+// (#4421) take arm64's sizes, which x86-64's largest classes fit as well (Pools.cpp checks it on 64-bit), but the
 // vehicle pool's slot is sized by hand: CPlane as its argument would need CPlane.h in every unit that reads the pool,
 // where PC's units include Heli.h. CPlane is 3,136 bytes on x86-64
 #if !defined(__aarch64__) && !defined(_WIN64) && !defined(__LP64__)
 typedef class CPool<CVehicle, CHeli> CVehiclePool;
-#elif !defined(GTA_PORT)
-typedef class CPool<CVehicle, CPlane> CVehiclePool;
 #else
 typedef class CPool<CVehicle, char[VEHICLE_POOL_SLOT_SIZE_64]> CVehiclePool;
 #endif

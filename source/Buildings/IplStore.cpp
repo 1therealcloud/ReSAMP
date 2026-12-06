@@ -36,7 +36,6 @@
 
 #include <string.h>
 
-#if defined(GTA_PORT)
 // the ports' (#4421): a binary IPL's header has PC's 32-bit offsets where CIPLFileBinaryHeader has pointers, so it's
 // read into one field by field, as Android's arm64 build does (its CIPLFileBinaryHeaderSerialize)
 static void ReadBinaryIplHeader(CIPLFileBinaryHeader* pTo, const uint8* pFile)
@@ -62,7 +61,6 @@ static void ReadBinaryIplHeader(CIPLFileBinaryHeader* pTo, const uint8* pFile)
         (&pTo->pStuntJumps)[i] = (void*)(u_native)Offset;
     }
 }
-#endif
 
 // Android's definitions, with ppEntityIndexArray ahead of numEntityIndexArrays: the original's .bss (8e3ef8-8e3fdc) is
 // the plain ones reversed, entityAreaCode to ms_pPool, then m_onlyBB (8e3fb4), the header constants and gIplPosn.
@@ -210,13 +208,9 @@ bool CIplStore::LoadIpl(int32 index, uint8* pData, int32 size)
 
     if (strncmp((char*)pData, "bnry", 4) == 0)
     {
-#if !defined(GTA_PORT)
-        CIPLFileBinaryHeader* p_Header = (CIPLFileBinaryHeader*)(pData + 4);
-#else
         CIPLFileBinaryHeader Header;
         ReadBinaryIplHeader(&Header, pData + 4);
         CIPLFileBinaryHeader* p_Header = &Header;
-#endif
 
         if (p_Header->iNumObjectInstance > 0)
         {
@@ -333,13 +327,9 @@ bool CIplStore::LoadIplBoundingBox(int32 index, uint8* pData, int32 size)
 
     if (strncmp((char*)pData, "bnry", 4) == 0)
     {
-#if !defined(GTA_PORT)
-        CIPLFileBinaryHeader* p_Header = (CIPLFileBinaryHeader*)(pData + 4);
-#else
         CIPLFileBinaryHeader Header;
         ReadBinaryIplHeader(&Header, pData + 4);
         CIPLFileBinaryHeader* p_Header = &Header;
-#endif
 
         if (p_Header->iNumObjectInstance > 0)
         {
