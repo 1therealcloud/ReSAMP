@@ -342,10 +342,11 @@ void CGame::Process()
         g_waterCreatureMan.Update(CTimer::GetTimeStepInSeconds());
     }
 
-    // sa-mp runs the network in place of Idle's RenderScene call (53eb13): not while the menu is up or the screen
-    // is faded out, so the server sees a paused player
+    // sa-mp runs the network in place of Idle's RenderScene call (53eb13), not while the menu is up, so the server
+    // sees a paused player
     // deviation: here, before the render list is built, so entities the server deletes are not left in it
-    if (!FrontEndMenuManager.m_field5c && TheCamera.GetScreenFadeStatus() != DARK_SCREEN)
+    // deviation: a faded out screen still runs it
+    if (!FrontEndMenuManager.m_field5c)
         NetGameProcess();
 
     CWaterLevel::PreRenderWater();
