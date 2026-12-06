@@ -6,6 +6,7 @@
 #include "AEAudioChannel.h"
 #include "AEAudioEnvironment.h"
 #include "AEAudioHardware.h"
+#include "AEAudioMixer.h"
 #include "AEAudioUtility.h"
 #include "AEMP3BankLoader.h"
 #include "AEStaticChannel.h"
@@ -17,7 +18,8 @@
 #include "AESmoothFadeThread.h"
 #include "AEUserRadioTrackManager.h"
 
-#include <eax/eax.h>
+#include <chrono>
+#include <thread>
 
 CAEAudioHardware AEAudioHardware;
 CAESmoothFadeThread AESmoothFadeThread;
@@ -45,75 +47,12 @@ CAEAudioHardware::CAEAudioHardware()
     m_fNonStreamFaderScalingFactor = 1.0f;
 
     m_nAvailableChannels = 0;
-    m_nDA8 = 0;
 
     m_bEffectsLoadingDisabled = false;
     m_bInitialised = false;
 
     m_nReverbEnvironment = -1;
     m_nReverbDepth = -10000;
-}
-
-void CAEAudioHardware::InitialiseEAX()
-{
-    IDirectSoundBuffer* pDirectSoundBuffer;
-    IDirectSound3DBuffer* pDirectSound3DBuffer;
-    IKsPropertySet* pPropertySet;
-    Int32 Environment;
-    Int32 Room;
-    GUID PropertySet;
-    WAVEFORMATEX WaveFormat;
-    DSBUFFERDESC BufferDesc;
-
-    BufferDesc.dwFlags = DSBCAPS_CTRL3D;
-    BufferDesc.dwReserved = 0;
-    BufferDesc.dwSize = sizeof(DSBUFFERDESC);
-    BufferDesc.guid3DAlgorithm = GUID_NULL;
-    BufferDesc.lpwfxFormat = &WaveFormat;
-    BufferDesc.dwBufferBytes = 1024;
-    WaveFormat.nChannels = 1;
-    WaveFormat.wFormatTag = WAVE_FORMAT_PCM;
-    WaveFormat.cbSize = 0;
-    WaveFormat.wBitsPerSample = 16;
-    WaveFormat.nSamplesPerSec = 44100;
-    WaveFormat.nAvgBytesPerSec = 88200;
-    WaveFormat.nBlockAlign = 2;
-
-    if (field_DA0->CreateSoundBuffer(&BufferDesc, &pDirectSoundBuffer, NULL) < 0)
-        return;
-
-    if (pDirectSoundBuffer->QueryInterface(IID_IDirectSound3DBuffer, (void**)&pDirectSound3DBuffer) < 0)
-        return;
-
-    if (pDirectSoundBuffer && pDirectSound3DBuffer)
-    {
-        if (pDirectSound3DBuffer->QueryInterface(IID_IKsPropertySet, (void**)&pPropertySet) == 0)
-        {
-            Environment = 2;
-            Room = -1000;
-            PropertySet = EAXPROPERTYID_EAX40_FXSlot0;
-
-            if (pPropertySet->Set(EAXPROPERTYID_EAX40_Context, 2, NULL, 0, &PropertySet, sizeof(GUID)) >= 0 &&
-                pPropertySet->Set(EAXPROPERTYID_EAX40_FXSlot0, 2, NULL, 0, &Environment, 4) >= 0 && pPropertySet->Set(EAXPROPERTYID_EAX40_FXSlot0, 5, NULL, 0, &Room, 4) >= 0)
-                m_nDA8 = 1;
-
-            if (pPropertySet)
-                pPropertySet->Release();
-        }
-
-        if (!m_nDA8)
-            m_nDA8 = 2;
-    }
-
-    if (pDirectSound3DBuffer)
-        pDirectSound3DBuffer->Release();
-    pDirectSound3DBuffer = NULL;
-
-    if (pDirectSoundBuffer)
-    {
-        pDirectSoundBuffer->Release();
-        pDirectSoundBuffer = NULL;
-    }
 }
 
 void CAEAudioHardware::Terminate()
@@ -146,25 +85,17 @@ void CAEAudioHardware::Terminate()
         m_pTrackLoader = NULL;
     }
 
-    if (field_E0C)
-        field_E0C->Release();
-    field_E0C = NULL;
-
-    if (field_DA0)
-        field_DA0->Release();
-    field_DA0 = NULL;
+    AEAudioMixer.Shutdown();
 }
 
 void CAEAudioHardware::Service()
 {
     IsForeground();
 
-    field_E0C->CommitDeferredSettings();
-
+    // the original commits the 3D listener's deferred settings here: the mixer's positions apply at once
     RescaleChannelVolumes();
 
-    if (m_nDA8)
-        UpdateReverbEnvironment();
+    // deviation: no EAX, so no UpdateReverbEnvironment
 
     for (int i = 1; i < m_nNumAudioChannels; i++)
         m_pPhysicalAudioChannels[i]->SynchPlayback();
@@ -208,14 +139,7 @@ void CAEAudioHardware::PlaySound(Int16 ClientHandle, UInt16 Channel, UInt16 Soun
                     if (StartOffsetMs > SoundLengthMs)
                         StartOffsetMs = SoundLengthMs;
 
-                    if (m_nDA8)
-                    {
-                        Bool8 bSomething = true;
-                        if (SoundFlags & AE_CHANNEL_FRONT_END_UNPAUSABLE)
-                            bSomething = false;
-                        m_pPhysicalAudioChannels[channel]->UpdateEnvironmentWithSoundType(bSomething);
-                    }
-
+                    // deviation: no EAX, so no UpdateEnvironmentWithSoundType
                     m_pPhysicalAudioChannels[channel]->Play(StartOffsetMs, SoundFlags, FrequencyFac);
 
                     m_nRequestedChannelSoundFlagsList[ClientHandle + Channel] = SoundFlags;
@@ -427,27 +351,6 @@ void CAEAudioHardware::RescaleChannelVolumes()
 
         if (m_pPhysicalAudioChannels[Channel])
             m_pPhysicalAudioChannels[Channel]->SetFrequencyScalingFactor(m_fRequestedChannelFrequencyScalingFactors[Channel]);
-    }
-}
-
-void CAEAudioHardware::UpdateReverbEnvironment()
-{
-    Int8 Environment;
-    Int32 Depth;
-
-    CAEAudioEnvironment::GetReverbEnvironmentAndDepth(&Environment, &Depth);
-
-    if (Environment == m_nReverbEnvironment && Depth == m_nReverbDepth)
-        return;
-
-    for (int i = 0; i < m_nNumAudioChannels; i++)
-    {
-        if (m_pPhysicalAudioChannels[i] && m_pPhysicalAudioChannels[i]->SetReverbAndDepth(Environment, Depth))
-        {
-            m_nReverbEnvironment = Environment;
-            m_nReverbDepth = Depth;
-            return;
-        }
     }
 }
 
@@ -719,8 +622,8 @@ void CAEAudioHardware::ResumeAllSounds()
         RescaleChannelVolumes();
 }
 
-// as many channels as the card has free 3D buffers, if it has 24, up to 64, with 7 kept for smooth fades, or else 48 in
-// software. The user tracks are scanned first if the menu asks for it
+// the original has as many channels as the card has free 3D buffers, if it has 24, up to 64, with 7 kept for smooth
+// fades, or else 48 in software: the mixer's are software ones. The user tracks are scanned first if the menu asks for it
 Bool8 CAEAudioHardware::Initialise()
 {
     int ScanResult;
@@ -734,46 +637,26 @@ Bool8 CAEAudioHardware::Initialise()
     if (!m_pTrackLoader->Initialise())
         return false;
 
+#if defined(_WIN32)
+    // the original's, for DirectSound: kept so the game's thread is a single-threaded apartment before miniaudio's
+    // context asks for a multithreaded one, which then leaves it as it is
     CoInitialize(NULL);
+#endif
 
-    HRESULT hr = EAXDirectSoundCreate8(NULL, &field_DA0, NULL);
-    if (FAILED(hr))
+    // the original's primary buffer is 48 kHz stereo 16-bit, with the 3D listener at the origin facing +y with -z up,
+    // and EAX's reverb set up on it
+    if (!AEAudioMixer.Initialise(48000))
         return false;
 
-    field_DAC.dwSize = sizeof(DSCAPS);
-    field_DA0->GetCaps(&field_DAC);
-
-    hr = field_DA0->SetCooperativeLevel((HWND)PSGLOBAL(m_field0), DSSCL_PRIORITY);
-    if (FAILED(hr))
-        return false;
-
-    if (!InitialisePrimaryBuffer(2, 48000, 16))
-        return false;
-
-    field_DA0->GetSpeakerConfig(&field_DA4);
-
-    m_pStreamingChannel = new CAEStreamingChannel(field_DA0, 0);
+    m_pStreamingChannel = new CAEStreamingChannel(0);
     m_pStreamingChannel->Initialise();
 
-    if (field_DAC.dwFreeHw3DAllBuffers >= 24)
-    {
-        UInt32 actualNumHardwareChannels = field_DAC.dwFreeHw3DAllBuffers;
-        if (actualNumHardwareChannels >= 64)
-            actualNumHardwareChannels = 64;
-
-        m_nNumAudioChannels = actualNumHardwareChannels - 7;
-        m_bHardwareMixing = true;
-        AESmoothFadeThread.SetSmoothFadeLimit(7);
-    }
-    else
-    {
-        m_nNumAudioChannels = 48;
-        m_bHardwareMixing = false;
-        AESmoothFadeThread.SetSmoothFadeLimit(48);
-    }
+    m_nNumAudioChannels = 48;
+    m_bHardwareMixing = false;
+    AESmoothFadeThread.SetSmoothFadeLimit(48);
 
     for (int i = 1; i < m_nNumAudioChannels; i++)
-        m_pPhysicalAudioChannels[i] = new CAEStaticChannel(field_DA0, i, m_bHardwareMixing, 44100, 16);
+        m_pPhysicalAudioChannels[i] = new CAEStaticChannel(i, m_bHardwareMixing, 44100, 16);
 
     m_pPhysicalAudioChannels[0] = m_pStreamingChannel;
     m_pPhysicalAudioChannels[0]->SetVolume(AE_VOLUME_SILENT);
@@ -789,7 +672,7 @@ Bool8 CAEAudioHardware::Initialise()
             ScanResult = userTracksStuff.GetScanResult();
             if (ScanResult != 1)
                 break;
-            Sleep(100);
+            std::this_thread::sleep_for(std::chrono::milliseconds(100));
         }
     }
 
@@ -804,58 +687,6 @@ Bool8 CAEAudioHardware::Initialise()
     m_nAvailableChannels = m_nNumAudioChannels;
 
     m_bInitialised = true;
-
-    return true;
-}
-
-// the primary buffer, with its format, and the 3D listener from it, at the origin facing +y with -z up
-Bool8 CAEAudioHardware::InitialisePrimaryBuffer(UInt16 nChannels, UInt32 nSamplesPerSec, UInt32 wBitsPerSample)
-{
-    IDirectSoundBuffer* pPrimaryBuffer = NULL;
-    DSBUFFERDESC desc;
-    WAVEFORMATEX format;
-
-    if (!field_DA0)
-        return false;
-
-    memset(&desc, 0, sizeof(desc));
-    desc.dwSize = sizeof(desc);
-    desc.dwFlags = DSBCAPS_PRIMARYBUFFER | DSBCAPS_CTRL3D;
-    desc.dwBufferBytes = 0;
-    desc.lpwfxFormat = NULL;
-
-    if (FAILED(field_DA0->CreateSoundBuffer(&desc, &pPrimaryBuffer, NULL)))
-        return false;
-
-    memset(&format, 0, sizeof(format));
-    format.wFormatTag = WAVE_FORMAT_PCM;
-    format.nChannels = nChannels;
-    format.nSamplesPerSec = nSamplesPerSec;
-    format.wBitsPerSample = wBitsPerSample;
-    format.nBlockAlign = (format.wBitsPerSample / 8) * nChannels;
-    format.nAvgBytesPerSec = format.nBlockAlign * nSamplesPerSec;
-
-    if (FAILED(pPrimaryBuffer->SetFormat(&format)))
-        return false;
-
-    if (FAILED(pPrimaryBuffer->QueryInterface(IID_IDirectSound3DListener, (void**)&field_E0C)))
-    {
-        if (pPrimaryBuffer)
-            pPrimaryBuffer->Release();
-        return false;
-    }
-
-    field_E0C->SetPosition(0.0f, 0.0f, 0.0f, DS3D_DEFERRED);
-    field_E0C->SetOrientation(0.0f, 1.0f, 0.0f, 0.0f, 0.0f, -1.0f, DS3D_DEFERRED);
-    field_E0C->SetRolloffFactor(0.0f, DS3D_DEFERRED);
-    field_E0C->SetDopplerFactor(0.0f, DS3D_DEFERRED);
-    field_E0C->CommitDeferredSettings();
-
-    if (pPrimaryBuffer)
-        pPrimaryBuffer->Release();
-    pPrimaryBuffer = NULL;
-
-    InitialiseEAX();
 
     return true;
 }

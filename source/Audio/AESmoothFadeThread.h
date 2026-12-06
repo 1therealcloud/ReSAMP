@@ -1,13 +1,14 @@
 // Partial: declarations are added as decompiled units need them.
 #pragma once
 
-#include <windows.h>
-
 #include "../Core/dma.h"
 
-// Android's OALSource. Here the calls go through IDirectSoundBuffer's vtable slots (GetStatus, GetVolume, SetVolume,
-// Stop, AddRef, Release), with its volumes in hundredths of a decibel
-struct IDirectSoundBuffer;
+#include <thread>
+
+// Android's OALSource. The original's calls go through IDirectSoundBuffer's vtable slots (GetStatus, GetVolume,
+// SetVolume, Stop, AddRef, Release), these through the mixer's buffer's (AEAudioMixer.h), with its volumes in
+// hundredths of a decibel
+class CAESoundBuffer;
 
 // real name unknown: named from its use in CAESmoothFadeThread (m_fadeRequests' size and the loops over it; was 64)
 #define MAX_SMOOTH_FADE_REQUESTS 64
@@ -21,7 +22,7 @@ enum AE_FADE_STATE
 
 typedef struct
 {
-    IDirectSoundBuffer* oalSource;
+    CAESoundBuffer* oalSource;
     float startVol;
     float finishVol;
     float volDiff;
@@ -34,8 +35,8 @@ typedef struct
 
 class CAESmoothFadeThread
 {
-    HANDLE m_Thread;
-    DWORD unk_4; // the thread's id, from CreateThread; not in Android
+    // deviation: a std::thread in place of the original's CreateThread handle and thread id
+    std::thread m_Thread;
     FadeRequest m_fadeRequests[MAX_SMOOTH_FADE_REQUESTS];
     bool m_bInitialised;
     bool m_bActive;
@@ -53,9 +54,9 @@ public:
     void WaitForExit();
     void Start();
     void Stop();
-    bool RequestFade(IDirectSoundBuffer* oalSource, float finishVolume, Int16 duration, bool shouldStop);
-    void CancelFade(IDirectSoundBuffer* oalSource);
-    void SetBufferVolume(IDirectSoundBuffer* oalSource, float volume);
+    bool RequestFade(CAESoundBuffer* oalSource, float finishVolume, Int16 duration, bool shouldStop);
+    void CancelFade(CAESoundBuffer* oalSource);
+    void SetBufferVolume(CAESoundBuffer* oalSource, float volume);
     void Enable();
     void Disable();
     void SetSmoothFadeLimit(int nSmoothFades)
@@ -66,7 +67,7 @@ public:
 
 private:
     void InitialiseRequestSlots();
-    static DWORD SmoothFadeProc(LPVOID param);
+    static void SmoothFadeProc(CAESmoothFadeThread* _this);
     void Service();
 };
 

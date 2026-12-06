@@ -11,14 +11,14 @@
 
 class CAEStreamingDecoder;
 
-// the types a track's extension gives
+// the types a track's extension gives. The original's 3 and 4 are Windows Media's and QuickTime's
 enum
 {
     USER_TRACK_NONE,
     USER_TRACK_OGG,
     USER_TRACK_WAV,
-    USER_TRACK_WMA,
-    USER_TRACK_QUICKTIME,
+    USER_TRACK_MP3,
+    USER_TRACK_FLAC,
     NUM_USER_TRACK_TYPES,
 };
 

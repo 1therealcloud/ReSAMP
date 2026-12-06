@@ -180,6 +180,9 @@
     <ClCompile Include="Audio\AEAudioHardwarePC.cpp">
       <Filter>Audio</Filter>
     </ClCompile>
+    <ClCompile Include="Audio\AEAudioMixer.cpp">
+      <Filter>Audio</Filter>
+    </ClCompile>
     <ClCompile Include="Audio\AEAudioUtility.cpp">
       <Filter>Audio</Filter>
     </ClCompile>
@@ -258,6 +261,9 @@
     <ClCompile Include="Audio\AEUserRadioTrackManager.cpp">
       <Filter>Audio</Filter>
     </ClCompile>
+    <ClCompile Include="Audio\AEUserTrackDecoder.cpp">
+      <Filter>Audio</Filter>
+    </ClCompile>
     <ClCompile Include="Audio\AEVehicleAudioEntity.cpp">
       <Filter>Audio</Filter>
     </ClCompile>
@@ -267,22 +273,13 @@
     <ClCompile Include="Audio\AEWaterCannonAudioEntity.cpp">
       <Filter>Audio</Filter>
     </ClCompile>
-    <ClCompile Include="Audio\AEWaveDecoder.cpp">
-      <Filter>Audio</Filter>
-    </ClCompile>
     <ClCompile Include="Audio\AEWeaponAudioEntity.cpp">
       <Filter>Audio</Filter>
     </ClCompile>
     <ClCompile Include="Audio\AEWeatherAudioEntity.cpp">
       <Filter>Audio</Filter>
     </ClCompile>
-    <ClCompile Include="Audio\AEWMADecoder.cpp">
-      <Filter>Audio</Filter>
-    </ClCompile>
     <ClCompile Include="Audio\AudioEngine.cpp">
-      <Filter>Audio</Filter>
-    </ClCompile>
-    <ClCompile Include="Audio\AudioFileQT.cpp">
       <Filter>Audio</Filter>
     </ClCompile>
     <ClCompile Include="Audio\audiozones.cpp">
@@ -1308,6 +1305,9 @@
     <ClInclude Include="Audio\AEAudioHardware.h">
       <Filter>Audio</Filter>
     </ClInclude>
+    <ClInclude Include="Audio\AEAudioMixer.h">
+      <Filter>Audio</Filter>
+    </ClInclude>
     <ClInclude Include="Audio\AEAudioUtility.h">
       <Filter>Audio</Filter>
     </ClInclude>
@@ -1392,6 +1392,9 @@
     <ClInclude Include="Audio\AEUserRadioTrackManager.h">
       <Filter>Audio</Filter>
     </ClInclude>
+    <ClInclude Include="Audio\AEUserTrackDecoder.h">
+      <Filter>Audio</Filter>
+    </ClInclude>
     <ClInclude Include="Audio\AEVehicleAudioEntity.h">
       <Filter>Audio</Filter>
     </ClInclude>
@@ -1401,25 +1404,16 @@
     <ClInclude Include="Audio\AEWaterCannonAudioEntity.h">
       <Filter>Audio</Filter>
     </ClInclude>
-    <ClInclude Include="Audio\AEWaveDecoder.h">
-      <Filter>Audio</Filter>
-    </ClInclude>
     <ClInclude Include="Audio\AEWeaponAudioEntity.h">
       <Filter>Audio</Filter>
     </ClInclude>
     <ClInclude Include="Audio\AEWeatherAudioEntity.h">
       <Filter>Audio</Filter>
     </ClInclude>
-    <ClInclude Include="Audio\AEWMADecoder.h">
-      <Filter>Audio</Filter>
-    </ClInclude>
     <ClInclude Include="Audio\AudioCollisionTypes.h">
       <Filter>Audio</Filter>
     </ClInclude>
     <ClInclude Include="Audio\AudioEngine.h">
-      <Filter>Audio</Filter>
-    </ClInclude>
-    <ClInclude Include="Audio\AudioFileQT.h">
       <Filter>Audio</Filter>
     </ClInclude>
     <ClInclude Include="Audio\AudioTracks.h">

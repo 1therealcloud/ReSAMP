@@ -53,7 +53,7 @@
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
     <ClCompile>
       <Optimization>Disabled</Optimization>
-      <AdditionalIncludeDirectories>$(SolutionDir)third-party\include;$(SolutionDir)third-party\include\rw;$(SolutionDir)third-party\RakNet\Include;$(SolutionDir)third-party\external\SDL3\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(SolutionDir)third-party\external\miniaudio;$(SolutionDir)third-party\external\dr_libs;$(SolutionDir)third-party\external\libogg-1.3.5\include;$(SolutionDir)third-party\external\libvorbis-1.3.7\include;$(SolutionDir)third-party\include;$(SolutionDir)third-party\include\rw;$(SolutionDir)third-party\RakNet\Include;$(SolutionDir)third-party\external\SDL3\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <PreprocessorDefinitions>WIN32;_DEBUG;_WINDOWS;_WINSOCKAPI_;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <MinimalRebuild>false</MinimalRebuild>
       <BasicRuntimeChecks>EnableFastChecks</BasicRuntimeChecks>
@@ -81,7 +81,7 @@
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
     <ClCompile>
-      <AdditionalIncludeDirectories>$(SolutionDir)third-party\include;$(SolutionDir)third-party\include\rw;$(SolutionDir)third-party\RakNet\Include;$(SolutionDir)third-party\external\SDL3\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(SolutionDir)third-party\external\miniaudio;$(SolutionDir)third-party\external\dr_libs;$(SolutionDir)third-party\external\libogg-1.3.5\include;$(SolutionDir)third-party\external\libvorbis-1.3.7\include;$(SolutionDir)third-party\include;$(SolutionDir)third-party\include\rw;$(SolutionDir)third-party\RakNet\Include;$(SolutionDir)third-party\external\SDL3\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <PreprocessorDefinitions>WIN32;NDEBUG;_WINDOWS;_WINSOCKAPI_;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <MinimalRebuild>false</MinimalRebuild>
       <RuntimeLibrary>MultiThreaded</RuntimeLibrary>
@@ -122,6 +122,8 @@
     <ClCompile Include="Weapons\PedShots.cpp" />
     <ClCompile Include="Objects\ObjectMaterial.cpp" />
     <ClCompile Include="Peds\PedAttachments.cpp" />
+    <ClCompile Include="Audio\AEAudioMixer.cpp" />
+    <ClCompile Include="Audio\AEUserTrackDecoder.cpp" />
     <ClCompile Include="Audio\AudioStream.cpp" />
     <ClCompile Include="Network\objectpool.cpp" />
     <ClCompile Include="Network\pickuppool.cpp" />
@@ -177,12 +179,9 @@
     <ClCompile Include="Audio\AEVehicleAudioEntity.cpp" />
     <ClCompile Include="Audio\AEVorbisDecoder.cpp" />
     <ClCompile Include="Audio\AEWaterCannonAudioEntity.cpp" />
-    <ClCompile Include="Audio\AEWaveDecoder.cpp" />
     <ClCompile Include="Audio\AEWeaponAudioEntity.cpp" />
     <ClCompile Include="Audio\AEWeatherAudioEntity.cpp" />
-    <ClCompile Include="Audio\AEWMADecoder.cpp" />
     <ClCompile Include="Audio\AudioEngine.cpp" />
-    <ClCompile Include="Audio\AudioFileQT.cpp" />
     <ClCompile Include="Audio\audiozones.cpp" />
     <ClCompile Include="Buildings\Building.cpp" />
     <ClCompile Include="Buildings\IplStore.cpp" />
@@ -504,6 +503,8 @@
     <ClInclude Include="Weapons\PedShots.h" />
     <ClInclude Include="Objects\ObjectMaterial.h" />
     <ClInclude Include="Peds\PedAttachments.h" />
+    <ClInclude Include="Audio\AEAudioMixer.h" />
+    <ClInclude Include="Audio\AEUserTrackDecoder.h" />
     <ClInclude Include="Audio\AudioStream.h" />
     <ClInclude Include="Network\objectpool.h" />
     <ClInclude Include="Network\pickuppool.h" />
@@ -564,13 +565,10 @@
     <ClInclude Include="Audio\AEVehicleAudioEntity.h" />
     <ClInclude Include="Audio\AEVorbisDecoder.h" />
     <ClInclude Include="Audio\AEWaterCannonAudioEntity.h" />
-    <ClInclude Include="Audio\AEWaveDecoder.h" />
     <ClInclude Include="Audio\AEWeaponAudioEntity.h" />
     <ClInclude Include="Audio\AEWeatherAudioEntity.h" />
-    <ClInclude Include="Audio\AEWMADecoder.h" />
     <ClInclude Include="Audio\AudioCollisionTypes.h" />
     <ClInclude Include="Audio\AudioEngine.h" />
-    <ClInclude Include="Audio\AudioFileQT.h" />
     <ClInclude Include="Audio\AudioTracks.h" />
     <ClInclude Include="Audio\audiozones.h" />
     <ClInclude Include="Audio\IOPAudioRPC.h" />
@@ -902,6 +900,15 @@
     <ResourceCompile Include="win\gta_sa.rc" />
   </ItemGroup>
   <ItemGroup>
+    <ProjectReference Include="..\third-party\ogg.vcxproj">
+      <Project>{0DC98412-2028-45F0-931A-7B4E3F47BAC3}</Project>
+    </ProjectReference>
+    <ProjectReference Include="..\third-party\vorbis.vcxproj">
+      <Project>{7B3AC0E0-27AB-4B7F-9743-DB847F038CBF}</Project>
+    </ProjectReference>
+    <ProjectReference Include="..\third-party\miniaudio.vcxproj">
+      <Project>{3F1E6B52-8C1D-4E0B-9A57-2B6C1D9E4F21}</Project>
+    </ProjectReference>
     <ProjectReference Include="..\third-party\RakNet.vcxproj">
       <Project>{781B4154-2BF0-4E95-9F30-F2D453B818B5}</Project>
     </ProjectReference>

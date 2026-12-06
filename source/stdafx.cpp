@@ -1,11 +1,6 @@
 #include "stdafx.h"
 
 // audio
-#pragma comment(lib, "eax.lib")
-#pragma comment(lib, "ogg.lib")
-#pragma comment(lib, "vorbis.lib")
-#pragma comment(lib, "vorbisfile.lib")
-#pragma comment(lib, "qtmlClient.lib")
 
 // renderware
 #pragma comment(lib, "rpadc.lib")
