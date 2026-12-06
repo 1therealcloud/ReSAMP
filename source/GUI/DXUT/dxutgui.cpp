@@ -2177,7 +2177,6 @@ HRESULT CDXUTStaticDL::SetText(const char* value)
         return S_OK;
     }
     PlatUtf8Copy(text, sizeof(text), value, 259);
-
     return S_OK;
 }
 

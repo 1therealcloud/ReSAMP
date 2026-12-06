@@ -229,7 +229,8 @@ private:
     int m_iGameState;
     DWORD m_dwLastConnectAttempt;
     DWORD m_dwLastScoreUpdate;
-    char m_szHostName[256];
+    // utf-8
+    char m_szHostName[256 * 4 + 1];
     char m_szHostOrIp[256];
     int m_iPort;
     bool m_bLanMode;

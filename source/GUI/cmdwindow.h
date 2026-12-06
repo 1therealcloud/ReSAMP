@@ -29,7 +29,6 @@ public:
     // samp's recall, the newest first
     char m_szRecallBuffer[MAX_RECALLS][MAX_CMD_INPUT_BYTES + 1];
     char m_szCurrentBuffer[MAX_CMD_INPUT_BYTES + 1];
-
     int m_nCurrentRecall, m_nTotalRecall;
     CMDPROC m_pDefaultCommand;
     // sends an unknown /command to the server (RPC_ServerCommand), set by the netcode

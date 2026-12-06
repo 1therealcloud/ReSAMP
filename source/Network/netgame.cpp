@@ -211,7 +211,10 @@ CNetGame::CNetGame(const char* szHostOrIp, int iPort, const char* szPlayerName, 
     SocketLayerSetDatagramPort((unsigned short)iPort);
     RegisterRPCs(m_pRakClient);
     RegisterScriptRPCs(m_pRakClient);
-    m_pRakClient->SetPassword(szPass);
+    // the password goes out in the server's charset
+    char szServerPass[256];
+    PlatUtf8ToServer(szPass, szServerPass, sizeof(szServerPass));
+    m_pRakClient->SetPassword(szServerPass);
 
     memset(m_iMapIcons, 0, sizeof(m_iMapIcons));
 
@@ -472,7 +475,9 @@ void CNetGame::Packet_ConnectionSucceeded(Packet* p)
     m_iGameState = GAMESTATE_AWAIT_JOIN;
     m_pPlayerPool->SetLocalPlayerID(wPlayerID);
 
-    const char* szName = m_pPlayerPool->GetLocalPlayerName();
+    // the name goes out in the server's charset, at most MAX_PLAYER_NAME bytes of it
+    char szName[MAX_PLAYER_NAME + 1];
+    PlatUtf8ToServer(m_pPlayerPool->GetLocalPlayerName(), szName, sizeof(szName));
     char szGpci[101] = {0};
     // sa-mp seeds with the user files path from its 5th char (0xc9236c)
     const char* szUserDir = InitUserDirectories();
@@ -1052,11 +1057,13 @@ void NetSendRcon(const char* szCommand)
 {
     if (!pNetGame || !pNetGame->GetRakClient())
         return;
+    char szServerCommand[256 * 4 + 1];
+    PlatUtf8ToServer(szCommand, szServerCommand, sizeof(szServerCommand));
     RakNet::BitStream bs;
     bs.Write((BYTE)ID_NET_RCON_COMMAND);
-    DWORD dwLen = (DWORD)strlen(szCommand);
+    DWORD dwLen = (DWORD)strlen(szServerCommand);
     bs.Write(dwLen);
-    bs.Write(szCommand, dwLen);
+    bs.Write(szServerCommand, dwLen);
     pNetGame->GetRakClient()->Send(&bs, HIGH_PRIORITY, RELIABLE, 0);
 }
 
@@ -1069,7 +1076,8 @@ struct NetLaunchArgs
 {
     bool bConnect = false;
     char szHost[256] = "";
-    char szName[MAX_PLAYER_NAME + 1] = "Player";
+    // utf-8 like the rest of the client's text, MAX_PLAYER_NAME characters
+    char szName[MAX_PLAYER_NAME * PLAT_UTF8_MAX_CHAR + 1] = "Player";
     char szPass[256] = "";
     int iPort = 7777;
 };
@@ -1092,21 +1100,23 @@ static void ReadCommandLine(NetLaunchArgs& args)
         }
         if (i + 1 >= argc)
             break;
-        char szValue[256];
-        WideCharToMultiByte(CP_ACP, 0, argv[i + 1], -1, szValue, sizeof(szValue), nullptr, nullptr);
+        // deviation: utf-8 in place of CP_ACP, the client converts its text at the network
+        char szValue[256 * PLAT_UTF8_MAX_CHAR];
+        if (!WideCharToMultiByte(CP_UTF8, 0, argv[i + 1], -1, szValue, sizeof(szValue), nullptr, nullptr))
+            szValue[0] = 0;
         switch (argv[i][1])
         {
             case L'h':
-                strcpy_s(args.szHost, szValue);
+                strncpy_s(args.szHost, szValue, _TRUNCATE);
                 break;
             case L'p':
                 args.iPort = atoi(szValue);
                 break;
             case L'n':
-                strncpy_s(args.szName, szValue, _TRUNCATE);
+                PlatUtf8Copy(args.szName, sizeof(args.szName), szValue, MAX_PLAYER_NAME);
                 break;
             case L'z':
-                strcpy_s(args.szPass, szValue);
+                PlatUtf8Copy(args.szPass, sizeof(args.szPass), szValue, 255);
                 break;
             default:
                 continue;
@@ -1227,13 +1237,16 @@ static void GuiDialogResponse(WORD wDialogID, BYTE byteButton, WORD wListItem, c
 {
     if (!pNetGame || !pNetGame->GetRakClient())
         return;
-    BYTE byteLen = (BYTE)min(strlen(szInput ? szInput : ""), 255u);
+    // the input goes out in the server's charset
+    char szServerInput[256];
+    PlatUtf8ToServer(szInput ? szInput : "", szServerInput, sizeof(szServerInput));
+    BYTE byteLen = (BYTE)min(strlen(szServerInput), 255u);
     RakNet::BitStream bs;
     bs.Write(wDialogID);
     bs.Write(byteButton);
     bs.Write(wListItem);
     bs.Write(byteLen);
-    bs.Write(szInput ? szInput : "", byteLen);
+    bs.Write(szServerInput, byteLen);
     pNetGame->GetRakClient()->RPC(&RPC_DialogResponse, &bs, HIGH_PRIORITY, RELIABLE_ORDERED, 0, false);
 }
 

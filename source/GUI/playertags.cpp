@@ -143,7 +143,6 @@ void ClientDrawLabels()
         // a utf-8 name of up to 24 characters and the id
         char name[24 * 4 + 16];
         sprintf_s(name, "%s (%d)", players->GetPlayerName((WORD)id), id);
-
         pPlayerTags->DrawLabel(&position, name, remote->GetPlayerColorAsARGB(), distance, pNetGame->ShowNameTagStatus(), remote->IsPaused() ? 2 : 0);
     });
     pPlayerTags->EndLabel();

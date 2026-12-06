@@ -498,7 +498,6 @@ void CDialog::Close(char response)
         DXUTListBoxItemDL* item = m_pList->GetItem(m_pList->GetSelectedIndex(-1));
         if (item)
             PlatUtf8Copy(reply, sizeof(reply), item->text, 128);
-
         ChatStripColorTags(reply);
     }
     if (m_bServerSide && m_pResponseProc)

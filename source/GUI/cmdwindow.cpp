@@ -184,7 +184,6 @@ void CCmdWindow::ProcessInput()
         else
         {
             char full[MAX_CMD_INPUT_BYTES + 1];
-
             strcpy_s(full, m_szInput);
             char* name = m_szInput + 1;
             char* space = name;

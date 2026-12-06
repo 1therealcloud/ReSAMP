@@ -153,7 +153,6 @@ void CScoreBoard::UpdateList()
         CRemotePlayer* remote = players->GetAt((WORD)id);
         row->ping = players->GetPlayerPing((WORD)id);
         PlatUtf8Copy(row->name, sizeof(row->name), players->GetPlayerName((WORD)id), 28);
-
         row->score = players->GetPlayerScore((WORD)id);
         row->color = remote ? remote->GetPlayerColorAsARGB() : 0xffffffff;
         row->id = id;

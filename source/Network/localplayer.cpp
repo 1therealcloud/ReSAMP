@@ -1479,10 +1479,13 @@ void CLocalPlayer::Say(const char* szText)
 {
     if (!szText)
         return;
-    BYTE byteLen = (BYTE)strlen(szText);
+    // the client's text is utf-8, the server's in its charset
+    char szServerText[256];
+    PlatUtf8ToServer(szText, szServerText, sizeof(szServerText));
+    BYTE byteLen = (BYTE)strlen(szServerText);
     RakNet::BitStream bs;
     bs.Write(byteLen);
-    bs.Write(szText, byteLen);
+    bs.Write(szServerText, byteLen);
     Rak()->RPC(&RPC_Chat, &bs, HIGH_PRIORITY, RELIABLE, 0, false);
 }
 
@@ -1490,10 +1493,12 @@ void CLocalPlayer::SendCommand(const char* szCmd)
 {
     if (!szCmd)
         return;
-    int iLen = (int)strlen(szCmd);
+    char szServerCmd[256 * 4 + 1];
+    PlatUtf8ToServer(szCmd, szServerCmd, sizeof(szServerCmd));
+    int iLen = (int)strlen(szServerCmd);
     RakNet::BitStream bs;
     bs.Write(iLen);
-    bs.Write(szCmd, iLen);
+    bs.Write(szServerCmd, iLen);
     Rak()->RPC(&RPC_ServerCommand, &bs, HIGH_PRIORITY, RELIABLE, 0, false);
 }
 

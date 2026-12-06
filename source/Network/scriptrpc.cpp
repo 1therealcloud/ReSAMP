@@ -33,6 +33,7 @@
 #include "../Vehicles/train.h"
 #include "../Weapons/Weapon.h"
 #include "../Weapons/explosion.h"
+#include "../platform/platform.h"
 #include "actorpool.h"
 #include "gangzonepool.h"
 #include "localplayer.h"
@@ -114,6 +115,7 @@ static void ReadObjectMaterial(RakNet::BitStream& bs, WORD wObjectID, bool bCrea
         bs.Read(dwBgColor);
         bs.Read(byteAlign);
         StringCompressor::Instance()->DecodeString(szText, 2048, &bs);
+        // the text stays in the server's bytes, cfont draws it (ObjectMaterial.cpp)
         // sa-mp drops an empty text
         if (strlen(szFont) < 32 && strlen(szText))
             pNetGame->GetObjectPool()->SetMaterialText(wObjectID, byteIndex, byteSize, szFont, byteFontSize, byteBold, dwFontColor, dwBgColor, byteAlign, szText);
@@ -132,12 +134,14 @@ static void ScrSetPlayerName(RPCParameters* rpcParams)
     if (!ReadString8(bsData, szName, MAX_PLAYER_NAME + 1))
         return;
     bsData.Read(byteStatus);
+    char szNameUtf8[MAX_PLAYER_NAME * PLAT_UTF8_MAX_CHAR + 1];
+    PlatServerToUtf8(szName, szNameUtf8, sizeof(szNameUtf8));
     // sa-mp renames a remote only on status 1 but always takes the local name
     CPlayerPool* pPlayerPool = pNetGame->GetPlayerPool();
     if (byteStatus == 1)
-        pPlayerPool->SetPlayerName(wPlayerID, szName);
+        pPlayerPool->SetPlayerName(wPlayerID, szNameUtf8);
     if (wPlayerID == pPlayerPool->GetLocalPlayerID())
-        pPlayerPool->SetLocalPlayerName(szName);
+        pPlayerPool->SetLocalPlayerName(szNameUtf8);
 }
 
 static void ScrSetPlayerPos(RPCParameters* rpcParams)

@@ -60,7 +60,6 @@ void CChatBubble::Add(WORD player, const char* text, DWORD color, float drawDist
     if (PlatUtf8Length(text) > 144)
         return;
     WCHAR wide[320] = {0};
-
     MultiByteToWideChar(CP_UTF8, 0, text, -1, wide, 319);
     entry->rows = FormatChatBubbleText(wide, 36, 12);
     WideCharToMultiByte(CP_UTF8, 0, wide, -1, entry->text, sizeof(entry->text), nullptr, nullptr);

@@ -11,7 +11,6 @@ struct DeathWindowEntry
     // utf-8 names of up to 24 characters
     char killer[24 * 4 + 1];
     char victim[24 * 4 + 1];
-
     DWORD killerColor;
     DWORD victimColor;
     BYTE weapon;

@@ -71,7 +71,6 @@ private:
     // limit counts characters, output holds limit * PLAT_UTF8_MAX_CHAR + 1 bytes
     const char* CopyColumn(const char* text, char* output, int limit);
     const char* CopyLine(const char* text, char* output, int limit);
-
     BOOL PopulateList(const char* text, SIZE* size);
     int PopulateTable(const char* text, SIZE* size, BOOL header);
 };
