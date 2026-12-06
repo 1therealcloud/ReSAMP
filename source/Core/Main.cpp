@@ -46,6 +46,7 @@
 #include "../Weapons/WeaponEffects.h"
 #include "../platform/platform.h"
 #include "../skeleton/skeleton.h"
+#include <tracy/Tracy.hpp>
 #include "Camera.h"
 #include "Debug.h"
 #include "Game.h"
@@ -172,9 +173,16 @@ void DoRWStuffEndOfFrame()
     Scene.camera->endUpdate();
 
     // sa-mp's Present hook, so the menu's frames run it too
-    NetGameProcessFrame();
+    {
+        ZoneScopedN("NetGameProcessFrame");
+        NetGameProcessFrame();
+    }
 
-    RsCameraShowRaster(Scene.camera);
+    {
+        ZoneScopedN("Present");
+        RsCameraShowRaster(Scene.camera);
+    }
+    FrameMark;
 }
 
 rw::bool32 PluginAttach()
@@ -244,6 +252,7 @@ void LoadingScreen(const char* pMsg, const char* pMsg2, const char* pSplashName)
 
 void RenderScene()
 {
+    ZoneScoped;
     bool bUnderWater = CWeather::UnderWaterness > 0.0f;
 
     static float gBufferFixAmount = 2.0f;
@@ -263,13 +272,22 @@ void RenderScene()
     rw::SetRenderState(rw::ZTESTENABLE, TRUE);
     rw::SetRenderState(rw::ZWRITEENABLE, TRUE);
 
-    DoRWRenderHorizon();
+    {
+        ZoneScopedN("Horizon");
+        DoRWRenderHorizon();
+    }
 
-    CRenderer::RenderRoads();
+    {
+        ZoneScopedN("RenderRoads");
+        CRenderer::RenderRoads();
+    }
 
     CCoronas::RenderReflections();
 
-    CRenderer::RenderEverythingBarRoads();
+    {
+        ZoneScopedN("RenderEverythingBarRoads");
+        CRenderer::RenderEverythingBarRoads();
+    }
 
     g_breakMan.Render(false);
 
@@ -282,7 +300,10 @@ void RenderScene()
         rw::SetRenderState(rw::CULLMODE, rw::CULLBACK);
     }
 
-    CRenderer::RenderFadingInEntities();
+    {
+        ZoneScopedN("RenderFadingInEntities");
+        CRenderer::RenderFadingInEntities();
+    }
 
     if (!CMirrors::bRenderingReflection)
     {
@@ -323,11 +344,15 @@ void RenderScene()
         rw::SetRenderState(rw::CULLMODE, rw::CULLBACK);
     }
 
-    RenderStencilShadows();
+    {
+        ZoneScopedN("RenderStencilShadows");
+        RenderStencilShadows();
+    }
 }
 
 void RenderEffects()
 {
+    ZoneScoped;
     CBirds::Render();
 
     CSkidmarks::Render();
@@ -370,11 +395,15 @@ void RenderEffects()
 
     CRenderer::RenderFirstPersonVehicle();
 
-    CPostEffects::Render();
+    {
+        ZoneScopedN("PostEffects");
+        CPostEffects::Render();
+    }
 }
 
 void Render2dStuff()
 {
+    ZoneScoped;
     rw::SetRenderState(rw::ZTESTENABLE, FALSE);
     rw::SetRenderState(rw::ZWRITEENABLE, FALSE);
     rw::SetRenderState(rw::VERTEXALPHA, TRUE);
@@ -425,7 +454,10 @@ void Render2dStuff()
 
     AudioEngine.DisplayRadioStationName();
 
-    CHud::Draw();
+    {
+        ZoneScopedN("Hud");
+        CHud::Draw();
+    }
 
     CSpecialFX::Render2DFXs();
     CMessages::Display(true);
@@ -433,7 +465,10 @@ void Render2dStuff()
     RenderFontBuffer();
 
     // samp: input enabling and the textdraws on top of the hud
-    GuiRender2d();
+    {
+        ZoneScopedN("GuiRender2d");
+        GuiRender2d();
+    }
 }
 
 void drawMenu()
@@ -508,6 +543,7 @@ void Idle(void* param)
     // deviation: sleep for the remaining frame time instead of spinning
     for (;;)
     {
+        ZoneScopedN("FrameLimiter");
         uint32 elapsed = CTimer::GetCurrentTimeInMilleseconds() - lastTickTime;
         if (elapsed >= MIN_FRAME_TIME)
             break;
@@ -522,9 +558,15 @@ void Idle(void* param)
 
     CPointLights::InitForFrame();
 
-    CGame::Process();
+    {
+        ZoneScopedN("CGame::Process");
+        CGame::Process();
+    }
 
-    AudioEngine.Service();
+    {
+        ZoneScopedN("AudioEngine::Service");
+        AudioEngine.Service();
+    }
 
     SetLightsWithTimeOfDayColour(Scene.world);
 
@@ -538,17 +580,26 @@ void Idle(void* param)
         pos.y = RsGlobal.screenHeight * 0.5f;
         RsMouseSetPos(&pos);
 
-        CRenderer::ConstructRenderList();
+        {
+            ZoneScopedN("ConstructRenderList");
+            CRenderer::ConstructRenderList();
+        }
 
-        CRenderer::PreRender();
+        {
+            ZoneScopedN("PreRender");
+            CRenderer::PreRender();
+        }
         CWorld::ProcessPedsAfterPreRender();
         NetGameProcessPedsAfterPreRender();
 
         CMirrors::BeforeMainRender();
 
         // samp: textdraw model previews render to texture before the main camera update
-        GuiPreRender();
-        ObjectMaterialsPreRender();
+        {
+            ZoneScopedN("GuiPreRender");
+            GuiPreRender();
+            ObjectMaterialsPreRender();
+        }
 
         if (CWeather::LightningFlash)
         {
@@ -571,7 +622,10 @@ void Idle(void* param)
         Scene.camera->setFarPlane(CTimeCycle::GetFarClip());
         Scene.camera->fogPlane = CTimeCycle::GetFogStart();
 
-        CMirrors::RenderMirrorBuffer();
+        {
+            ZoneScopedN("RenderMirrorBuffer");
+            CMirrors::RenderMirrorBuffer();
+        }
 
         RenderScene();
 
@@ -583,7 +637,10 @@ void Idle(void* param)
         if ((TheCamera.GetBlurType() == 0 || TheCamera.GetBlurType() == 2) && TheCamera.m_ScreenReductionPercentage > 0.0f)
             TheCamera.SetMotionBlurAlpha(150);
 
-        TheCamera.RenderMotionBlur();
+        {
+            ZoneScopedN("RenderMotionBlur");
+            TheCamera.RenderMotionBlur();
+        }
 
         Render2dStuff();
     }
@@ -597,7 +654,10 @@ void Idle(void* param)
             return;
     }
 
-    drawMenu();
+    {
+        ZoneScopedN("drawMenu");
+        drawMenu();
+    }
 
     rw::SetRenderStatePtr(rw::TEXTURERASTER, nullptr);
     DoFade();
@@ -605,7 +665,10 @@ void Idle(void* param)
     Render2dStuffAfterFade();
 
     // samp: the gui overlay of its d3d9 present hook, over the fade
-    GuiRender();
+    {
+        ZoneScopedN("GuiRender");
+        GuiRender();
+    }
 
     DoRWStuffEndOfFrame();
 }
