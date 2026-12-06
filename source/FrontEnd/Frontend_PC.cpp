@@ -138,6 +138,43 @@ void CMenuManager::DisplayNoCDScreen()
     }
 }
 
+// gta_sa.set is these fields written raw one after another: their sizes are the file format
+static_assert(sizeof(SETTINGS_FILE_VERSION) == 4, "gta_sa.set");
+static_assert(NUM_OF_CONTROLLER_ACTIONS == 59 && MAX_WAYS_OF_CONTROL == 4, "gta_sa.set");
+static_assert(sizeof(CControllerConfig) == 8, "gta_sa.set");
+static_assert(sizeof(CCamera::m_fMouseAccelHorzntl) == 4, "gta_sa.set");
+static_assert(sizeof(MousePointerStateHelper.m_bUpAndDownInverted) == 1, "gta_sa.set");
+static_assert(sizeof(CVehicle::m_bEnableMouseSteering) == 1, "gta_sa.set");
+static_assert(sizeof(CVehicle::m_bEnableMouseFlying) == 1, "gta_sa.set");
+static_assert(sizeof(CMenuManager::m_PrefsSfxVolume) == 1, "gta_sa.set");
+static_assert(sizeof(CMenuManager::m_PrefsMusicVolume) == 1, "gta_sa.set");
+static_assert(sizeof(CMenuManager::m_PrefsRadioStation) == 1, "gta_sa.set");
+static_assert(sizeof(CMenuManager::m_PrefsAutoRetune) == 1, "gta_sa.set");
+static_assert(sizeof(CMenuManager::m_PrefsUseBass) == 1, "gta_sa.set");
+static_assert(sizeof(CMenuManager::m_field3c) == 4, "gta_sa.set");
+static_assert(sizeof(CMenuManager::m_PrefsMipMap) == 1, "gta_sa.set");
+static_assert(sizeof(CMenuManager::m_PrefsAutoMediaScan) == 1, "gta_sa.set");
+static_assert(sizeof(CMenuManager::m_PrefsAntiAliasing) == 4, "gta_sa.set");
+static_assert(sizeof(CMenuManager::m_PrefsLOD) == 4, "gta_sa.set");
+static_assert(sizeof(CMenuManager::m_PrefsShowSubtitles) == 1, "gta_sa.set");
+static_assert(sizeof(CMenuManager::m_PrefsUseWideScreen) == 1, "gta_sa.set");
+static_assert(sizeof(CMenuManager::m_PrefsFrameLimiter) == 1, "gta_sa.set");
+static_assert(sizeof(CMenuManager::m_PrefsResolution) == 4, "gta_sa.set");
+static_assert(sizeof(CMenuManager::m_ControlMethod) == 1, "gta_sa.set");
+static_assert(sizeof(CMenuManager::m_PrefsLanguage) == 1, "gta_sa.set");
+static_assert(sizeof(CMenuManager::m_PrefsDisplayHud) == 1, "gta_sa.set");
+static_assert(sizeof(CMenuManager::m_field24) == 4, "gta_sa.set");
+static_assert(sizeof(CMenuManager::m_PrefsPlayMode) == 1, "gta_sa.set");
+static_assert(sizeof(CMenuManager::m_PrefsSavePhotosToGallery) == 1, "gta_sa.set");
+static_assert(sizeof(CMenuManager::m_PrefsJoyLeftXInvert) == 1, "gta_sa.set");
+static_assert(sizeof(CMenuManager::m_PrefsJoyLeftYInvert) == 1, "gta_sa.set");
+static_assert(sizeof(CMenuManager::m_PrefsJoyRightXInvert) == 1, "gta_sa.set");
+static_assert(sizeof(CMenuManager::m_PrefsJoyRightYInvert) == 1, "gta_sa.set");
+static_assert(sizeof(CMenuManager::m_PrefsJoyLeftAxisInvert) == 1, "gta_sa.set");
+static_assert(sizeof(CMenuManager::m_PrefsJoyRightAxisInvert) == 1, "gta_sa.set");
+static_assert(sizeof(CMenuManager::m_PrefsShowLegend) == 1, "gta_sa.set");
+static_assert(sizeof(CMenuManager::m_PrefsLastUserTrackID) == 4, "gta_sa.set");
+
 void CMenuManager::SaveSettings()
 {
     CFileMgr::SetDirMyDocuments();
