@@ -133,7 +133,7 @@ bool CAEBankLoader::LoadSFXPakLookupFile()
 
 void CAEBankLoader::readAudioStreams()
 {
-#if defined(GTA_FIXES)
+    // deviation: always on here (GTA_FIXES elsewhere), the sdl cd stream's timing hits the race on every start
     // A fix of PC's own race (#4677, GTA_FIXES: docs/decompiling.md): the requests share one CD stream channel, and PC
     // asks for its status again at each request, in slot order. Two requests for the same bank slot can then end in the
     // wrong order: the loading tune's half, asked for first (slot 5, request 4), waits in state 3 for the channel while
@@ -149,20 +149,11 @@ void CAEBankLoader::readAudioStreams()
     {
         int i = (field_668 + Age) % 50;
         tBankRequest* pRequest = &field_24[i];
-#else
-    for (int i = 0; i < 50; i++)
-    {
-        tBankRequest* pRequest = &field_24[i];
-#endif
 
         switch (pRequest->Status)
         {
             case 3:
-#if defined(GTA_FIXES)
                 if (ChannelStatus == 0 && pRequest->Sound != -1)
-#else
-                if (CdStreamGetStatus(field_66a) == 0 && pRequest->Sound != -1)
-#endif
                 {
                     memcpy(pRequest->pBankSlot->SRAMAddress + field_1c, pRequest->pData, pRequest->NumBytes);
                     m_pBankSlotData[pRequest->BankSlot].Bank = pRequest->Bank;
@@ -181,11 +172,7 @@ void CAEBankLoader::readAudioStreams()
                 }
                 break;
             case 2:
-#if defined(GTA_FIXES)
                 if (ChannelStatus == 0)
-#else
-                if (CdStreamGetStatus(field_66a) == 0)
-#endif
                 {
                     if (pRequest->Sound == -1)
                     {
@@ -232,18 +219,12 @@ void CAEBankLoader::readAudioStreams()
                         pRequest->pData = (char*)pRequest->pBuffer + (pRequest->Offset - (Sector << 11));
                         CdStreamRead(field_66a, pRequest->pBuffer, field_20[pRequest->PackFile] | (Sector & 0xffffff), NumSectors);
                         pRequest->Status = 3;
-#if defined(GTA_FIXES)
                         ChannelStatus = CDSTREAM_STATUS_READING;
-#endif
                     }
                 }
                 break;
             case 1:
-#if defined(GTA_FIXES)
                 if (ChannelStatus == 0)
-#else
-                if (CdStreamGetStatus(field_66a) == 0)
-#endif
                 {
                     uint32 NumSectors;
 
@@ -258,9 +239,7 @@ void CAEBankLoader::readAudioStreams()
                     pRequest->pData = (char*)pRequest->pBuffer + (pRequest->Offset - (Sector << 11));
                     CdStreamRead(field_66a, pRequest->pBuffer, field_20[pRequest->PackFile] | (Sector & 0xffffff), NumSectors);
                     pRequest->Status = 2;
-#if defined(GTA_FIXES)
                     ChannelStatus = CDSTREAM_STATUS_READING;
-#endif
                 }
                 break;
         }
