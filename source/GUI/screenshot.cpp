@@ -1,10 +1,13 @@
 #include "screenshot.h"
 
+#include "../platform/platform.h"
 #include "../skeleton/skeleton.h"
+#include "../win/osw.h"
 #include "../win/win.h"
 #include "chatwindow.h"
 #include "clientconfig.h"
 
+#include <SDL3/SDL.h>
 #include <d3d9.h>
 #include <stb/stb_image_write.h>
 
@@ -25,11 +28,8 @@ static int FindScreenshotFilename(char* path, size_t size)
     for (index = 0; index < 1000; index++)
     {
         snprintf(path, size, "%s\\screens\\sa-mp-%03i.png", ClientGetDataDirectory(), index);
-        WIN32_FIND_DATAA data;
-        HANDLE found = FindFirstFileA(path, &data);
-        if (found == INVALID_HANDLE_VALUE)
+        if (!PlatPathExists(path))
             break;
-        FindClose(found);
     }
     return index;
 }
@@ -43,7 +43,6 @@ static void WriteToFile(void* context, void* data, int size)
 static bool SaveClientArea(const char* path)
 {
     IDirect3DDevice9* device = (IDirect3DDevice9*)RwD3D9GetCurrentD3DDevice();
-    HWND window = (HWND)PSGLOBAL(m_field0);
     int width = GetSystemMetrics(SM_CXSCREEN), height = GetSystemMetrics(SM_CYSCREEN);
     IDirect3DSurface9* surface = nullptr;
     if (FAILED(device->CreateOffscreenPlainSurface(width, height, D3DFMT_A8R8G8B8, D3DPOOL_SCRATCH, &surface, nullptr)))
@@ -52,11 +51,10 @@ static bool SaveClientArea(const char* path)
     if (SUCCEEDED(device->GetFrontBufferData(0, surface)))
     {
         // the client area in screen space, clipped to the captured screen
-        POINT origin = {0, 0};
-        ClientToScreen(window, &origin);
-        RECT rect;
-        GetClientRect(window, &rect);
-        OffsetRect(&rect, origin.x, origin.y);
+        int x = 0, y = 0, clientWidth = 0, clientHeight = 0;
+        SDL_GetWindowPosition(OswGetWindow(), &x, &y);
+        SDL_GetWindowSizeInPixels(OswGetWindow(), &clientWidth, &clientHeight);
+        RECT rect = {x, y, x + clientWidth, y + clientHeight};
         RECT screen = {0, 0, width, height};
         D3DLOCKED_RECT locked;
         if (IntersectRect(&rect, &rect, &screen) && SUCCEEDED(surface->LockRect(&locked, &rect, D3DLOCK_READONLY)))

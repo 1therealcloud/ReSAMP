@@ -1,5 +1,6 @@
 #include "dxutgui.h"
 
+#include "../../platform/platform.h"
 #include "../../skeleton/skeleton.h"
 #include "../../win/win.h"
 #include "fontrender.h"
@@ -336,7 +337,7 @@ bool CDXUTDialog::MsgProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam)
                         }
                         else
                         {
-                            bool bShiftDown = ((GetAsyncKeyState(VK_SHIFT) & 0x8000) != 0);
+                            bool bShiftDown = ((PlatGetAsyncKeyState(VK_SHIFT) & 0x8000) != 0);
                             return OnCycleFocus(!bShiftDown);
                         }
                         return true;
@@ -1423,19 +1424,12 @@ void CDXUTScrollBar::Cap()
 
 // CUniBuffer
 
-// samp converts WM_CHAR bytes with CP_ACP; the window is ansi, so the bytes arrive in the keyboard
-// layout's code page and are converted with that one to show other scripts correctly
+// the code page of the WM_CHAR bytes the gui receives
 static UINT InputCharCodePage()
 {
-    char value[8];
-    LCID locale = MAKELCID(LOWORD(GetKeyboardLayout(0)), SORT_DEFAULT);
-    if (GetLocaleInfoA(locale, LOCALE_IDEFAULTANSICODEPAGE, value, sizeof(value)))
-    {
-        UINT cp = (UINT)atoi(value);
-        if (cp)
-            return cp;
-    }
-    return CP_ACP;
+    // deviation: samp used the keyboard layout's code page; the event loop now hands the gui sdl's text input
+    // converted to the game's code page
+    return PLAT_GAME_CODEPAGE;
 }
 
 CUniBuffer::CUniBuffer(int nInitialSize)
@@ -1865,48 +1859,24 @@ void CDXUTEditBox::UpdateRects()
 
 void CDXUTEditBox::CopyToClipboard()
 {
-    if (m_nCaret != m_nSelStart && OpenClipboard(nullptr))
+    if (m_nCaret != m_nSelStart)
     {
-        EmptyClipboard();
-        HGLOBAL hBlock = GlobalAlloc(GMEM_MOVEABLE, sizeof(WCHAR) * (m_Buffer.GetTextSize() + 1));
-        if (hBlock)
-        {
-            WCHAR* pwszText = (WCHAR*)GlobalLock(hBlock);
-            if (pwszText)
-            {
-                int nFirst = __min(m_nCaret, m_nSelStart);
-                int nLast = __max(m_nCaret, m_nSelStart);
-                if (nLast - nFirst > 0)
-                    CopyMemory(pwszText, m_Buffer.GetBuffer() + nFirst, (nLast - nFirst) * sizeof(WCHAR));
-                pwszText[nLast - nFirst] = L'\0';
-                GlobalUnlock(hBlock);
-            }
-            // the clipboard owns the block once set, dxut freed it afterwards
-            if (!SetClipboardData(CF_UNICODETEXT, hBlock))
-                GlobalFree(hBlock);
-        }
-        CloseClipboard();
+        int nFirst = __min(m_nCaret, m_nSelStart);
+        int nLast = __max(m_nCaret, m_nSelStart);
+        PlatSetClipboardTextWide(m_Buffer.GetBuffer() + nFirst, (size_t)(nLast - nFirst));
     }
 }
 
 void CDXUTEditBox::PasteFromClipboard()
 {
     DeleteSelectionText();
-    if (OpenClipboard(nullptr))
+    wchar_t* pwszText = PlatGetClipboardTextWide();
+    if (pwszText)
     {
-        HANDLE handle = GetClipboardData(CF_UNICODETEXT);
-        if (handle)
-        {
-            WCHAR* pwszText = (WCHAR*)GlobalLock(handle);
-            if (pwszText)
-            {
-                if (m_Buffer.InsertString(m_nCaret, pwszText))
-                    PlaceCaret(m_nCaret + lstrlenW(pwszText));
-                m_nSelStart = m_nCaret;
-                GlobalUnlock(handle);
-            }
-        }
-        CloseClipboard();
+        if (m_Buffer.InsertString(m_nCaret, pwszText))
+            PlaceCaret(m_nCaret + (int)wcslen(pwszText));
+        m_nSelStart = m_nCaret;
+        PlatFree(pwszText);
     }
 }
 
@@ -1928,7 +1898,7 @@ bool CDXUTEditBox::HandleKeyboard(UINT uMsg, WPARAM wParam, LPARAM lParam)
 
                 case VK_HOME:
                     PlaceCaret(0);
-                    if (GetKeyState(VK_SHIFT) >= 0)
+                    if (PlatGetAsyncKeyState(VK_SHIFT) >= 0)
                         m_nSelStart = m_nCaret;
                     ResetCaretBlink();
                     bHandled = true;
@@ -1936,16 +1906,16 @@ bool CDXUTEditBox::HandleKeyboard(UINT uMsg, WPARAM wParam, LPARAM lParam)
 
                 case VK_END:
                     PlaceCaret(m_Buffer.GetTextSize());
-                    if (GetKeyState(VK_SHIFT) >= 0)
+                    if (PlatGetAsyncKeyState(VK_SHIFT) >= 0)
                         m_nSelStart = m_nCaret;
                     ResetCaretBlink();
                     bHandled = true;
                     break;
 
                 case VK_INSERT:
-                    if (GetKeyState(VK_CONTROL) < 0)
+                    if (PlatGetAsyncKeyState(VK_CONTROL) < 0)
                         CopyToClipboard();
-                    else if (GetKeyState(VK_SHIFT) < 0)
+                    else if (PlatGetAsyncKeyState(VK_SHIFT) < 0)
                         PasteFromClipboard();
                     else
                         m_bInsertMode = !m_bInsertMode;
@@ -1967,28 +1937,28 @@ bool CDXUTEditBox::HandleKeyboard(UINT uMsg, WPARAM wParam, LPARAM lParam)
                     break;
 
                 case VK_LEFT:
-                    if (GetKeyState(VK_CONTROL) < 0)
+                    if (PlatGetAsyncKeyState(VK_CONTROL) < 0)
                     {
                         m_Buffer.GetPriorItemPos(m_nCaret, &m_nCaret);
                         PlaceCaret(m_nCaret);
                     }
                     else if (m_nCaret > 0)
                         PlaceCaret(m_nCaret - 1);
-                    if (GetKeyState(VK_SHIFT) >= 0)
+                    if (PlatGetAsyncKeyState(VK_SHIFT) >= 0)
                         m_nSelStart = m_nCaret;
                     ResetCaretBlink();
                     bHandled = true;
                     break;
 
                 case VK_RIGHT:
-                    if (GetKeyState(VK_CONTROL) < 0)
+                    if (PlatGetAsyncKeyState(VK_CONTROL) < 0)
                     {
                         m_Buffer.GetNextItemPos(m_nCaret, &m_nCaret);
                         PlaceCaret(m_nCaret);
                     }
                     else if (m_nCaret < m_Buffer.GetTextSize())
                         PlaceCaret(m_nCaret + 1);
-                    if (GetKeyState(VK_SHIFT) >= 0)
+                    if (PlatGetAsyncKeyState(VK_SHIFT) >= 0)
                         m_nSelStart = m_nCaret;
                     ResetCaretBlink();
                     bHandled = true;
@@ -2498,7 +2468,7 @@ bool CDXUTListBoxDL::HandleKeyboard(UINT message, WPARAM key, LPARAM lparam)
         {
             for (int i = 0; i < items.GetSize(); ++i)
                 items[i]->selected = false;
-            if (GetKeyState(VK_SHIFT) < 0)
+            if (PlatGetAsyncKeyState(VK_SHIFT) < 0)
             {
                 int first = selectionStart, last = selected;
                 if (first > last)
@@ -2861,13 +2831,14 @@ int CDXUTListBoxDL::GetSelectedIndex(int previous)
 
 char g_inputAnsiText[2049];
 
+// deviation: the game's code page in place of CP_ACP, matching the text input
 const char* InputWideToAnsi(const wchar_t* text)
 {
     memset(g_inputAnsiText, 0, 2048);
-    int length = WideCharToMultiByte(CP_ACP, 0, text, (int)wcslen(text), nullptr, 0, nullptr, nullptr);
+    int length = WideCharToMultiByte(PLAT_GAME_CODEPAGE, 0, text, (int)wcslen(text), nullptr, 0, nullptr, nullptr);
     if (length <= 2048)
     {
-        WideCharToMultiByte(CP_ACP, 0, text, (int)wcslen(text), g_inputAnsiText, length, nullptr, nullptr);
+        WideCharToMultiByte(PLAT_GAME_CODEPAGE, 0, text, (int)wcslen(text), g_inputAnsiText, length, nullptr, nullptr);
         g_inputAnsiText[length] = 0;
     }
     return g_inputAnsiText;
@@ -2876,9 +2847,9 @@ const char* InputWideToAnsi(const wchar_t* text)
 void InputBufferAnsiToWide(const char* text, wchar_t* output, int capacity)
 {
     memset(output, 0, capacity * sizeof(wchar_t));
-    int length = MultiByteToWideChar(CP_ACP, 0, text, (int)strlen(text), nullptr, 0);
+    int length = MultiByteToWideChar(PLAT_GAME_CODEPAGE, 0, text, (int)strlen(text), nullptr, 0);
     if (length < capacity)
-        MultiByteToWideChar(CP_ACP, 0, text, (int)strlen(text), output, length);
+        MultiByteToWideChar(PLAT_GAME_CODEPAGE, 0, text, (int)strlen(text), output, length);
 }
 
 wchar_t g_inputMaskedText[256];
