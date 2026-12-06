@@ -2527,9 +2527,6 @@
       <Filter>Network</Filter>
     </ClInclude>
     <ClInclude Include="stdafx.h" />
-    <ClInclude Include="Scripts\Objects\Roulette.h">
-      <Filter>Scripts\Objects</Filter>
-    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <None Include="Audio\AEPedSpeechAudioEntityData.inl">

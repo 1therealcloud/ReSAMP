@@ -145,3 +145,25 @@ void CBaseModelInfo::Add2dEffect(C2dEffect* pEffect)
         m_num2dEffects++;
     }
 }
+
+void CBaseModelInfo::GetOriginalImage(uint8 (&image)[0x20]) const
+{
+    // deviation: built field by field, so a 64-bit build answers as the 32-bit original; pointers keep their low dword
+    const void* pVtable = *(void* const*)this;
+    uint32 dwVtable = (uint32)(uintptr_t)pVtable;
+    uint32 dwColModel = (uint32)(uintptr_t)m_pColModel;
+    uint32 dwRwObject = (uint32)(uintptr_t)m_pRwObject;
+    memset(image, 0, sizeof(image));
+    memcpy(image + 0x00, &dwVtable, 4);
+    memcpy(image + 0x04, &m_hashKey, 4);
+    memcpy(image + 0x08, &m_numRefs, 2);
+    memcpy(image + 0x0a, &m_txdIndex, 2);
+    memcpy(image + 0x0c, &m_alpha, 1);
+    memcpy(image + 0x0d, &m_num2dEffects, 1);
+    memcpy(image + 0x0e, &m_n2dEffects, 2);
+    memcpy(image + 0x10, &m_dynamicIndex, 2);
+    memcpy(image + 0x12, &m_flags, 2);
+    memcpy(image + 0x14, &dwColModel, 4);
+    memcpy(image + 0x18, &m_lodDistance, 4);
+    memcpy(image + 0x1c, &dwRwObject, 4);
+}

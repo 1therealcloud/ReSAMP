@@ -379,13 +379,19 @@ void NetCarModEvent(eCarModEvent Event, CVehicle* pVehicle, int32 Param1, int32 
     }
 }
 
-// ClientCheck hashes these gta_sa objects raw (server offset + length), so their x86 layout is part of the wire
-NET_GAME_SIZE(CBaseModelInfo, 0x20);
-NET_GAME_SIZE(CColModel, 0x30);
+// ClientCheck hashes these gta_sa objects (server offset + length) as the 32-bit original lays them out, so they
+// are hashed from images built in that layout
 static_assert(offsetof(CColModel, m_level) == 0x28, "CColModel::m_level gta_sa offset");
-static_assert(offsetof(CColModel, m_pColData) == 0x2c, "CColModel::m_pColData gta_sa offset");
-static_assert(offsetof(CPhysical, m_nPhysicalFlags) == 0x40, "CPhysical::m_nPhysicalFlags gta_sa offset");
 static_assert(sizeof(CPhysical::CPhysicalFlags) == 4, "CPhysical flags are one dword");
+
+static void GetColModelImage(const CColModel* pCol, uint8 (&image)[0x30])
+{
+    // the bounds and the flag bytes are the same in both layouts, the data pointer keeps its low dword
+    uint32 dwColData = (uint32)(uintptr_t)pCol->m_pColData;
+    memset(image, 0, sizeof(image));
+    memcpy(image, pCol, 0x2c);
+    memcpy(image + 0x2c, &dwColData, 4);
+}
 
 // bitfield order is the compiler's choice and can't be checked at compile time before c++20: msvc puts
 // bExtraHeavy in bit 0 and bCarriedByRope in bit 31, which is what the server gets for type 2
@@ -418,6 +424,14 @@ static void SendClientCheckResponse(uint8 byteType, uint32 dwArg, uint8 byteResu
     pNetGame->GetRakClient()->RPC(&RPC_ClientCheck, &bs, HIGH_PRIORITY, RELIABLE_ORDERED, 0, false);
 }
 
+// deviation: an image hashed past its end reads what follows it in the game's memory, which an image hasn't got: zeros
+static uint8 ChecksumImage(const uint8* pImage, size_t imageSize, uint16 wOffset, uint16 wLength)
+{
+    uint8 buffer[512] = {};
+    memcpy(buffer, pImage, imageSize);
+    return ClientCheckChecksum(buffer + wOffset, wLength);
+}
+
 static uint8 ChecksumMemory(const void* pBase, uint16 wOffset, uint16 wLength)
 {
     const uint8* pData = (const uint8*)pBase + wOffset;
@@ -446,7 +460,11 @@ static void ClientCheck(RPCParameters* p)
             {
                 CBaseModelInfo* pInfo = CModelInfo::GetModelInfo((int)dwArg);
                 if (pInfo)
-                    byteResult = ChecksumMemory(pInfo, wOffset, wLength);
+                {
+                    uint8 image[0x20];
+                    pInfo->GetOriginalImage(image);
+                    byteResult = ChecksumImage(image, sizeof(image), wOffset, wLength);
+                }
             }
             SendClientCheckResponse(0x46, dwArg, byteResult);
             break;
@@ -478,7 +496,11 @@ static void ClientCheck(RPCParameters* p)
                     CBaseModelInfo* pInfo = CModelInfo::GetModelInfo((int)dwArg);
                     CColModel* pCol = &pInfo->GetColModel();
                     if (pCol)
-                        byteResult = ChecksumMemory(pCol, wOffset, wLength);
+                    {
+                        uint8 image[0x30];
+                        GetColModelImage(pCol, image);
+                        byteResult = ChecksumImage(image, sizeof(image), wOffset, wLength);
+                    }
                     if (!pInfo->GetNumRefs())
                         CStreaming::SetMissionDoesntRequireModel((int)dwArg);
                 }

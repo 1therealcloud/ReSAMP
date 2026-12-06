@@ -85,6 +85,8 @@ public:
     }
     // libGTASA's DWARF declares this (BaseModelInfo.h:87); no libGTASA unit defines it
     const char* GetModelName();
+    // the 0x20 bytes as gta_sa.exe lays them out (32-bit pointers), for sa-mp's ClientCheck
+    void GetOriginalImage(uint8 (&image)[0x20]) const;
     float GetLodDistance()
     {
         return m_lodDistance * TheCamera.LODDistMultiplier;
