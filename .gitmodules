@@ -28,3 +28,6 @@
 [submodule "third-party/freetype"]
 	path = third-party/freetype
 	url = https://github.com/freetype/freetype.git
+[submodule "third-party/RakNet"]
+	path = third-party/RakNet
+	url = https://github.com/1therealcloud/raknet.git

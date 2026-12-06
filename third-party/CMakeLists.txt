@@ -73,9 +73,5 @@ add_library(librwgta STATIC
 target_include_directories(librwgta PUBLIC librwgta/src)
 target_link_libraries(librwgta PUBLIC librw)
 
-file(GLOB RAKNET_SOURCES CONFIGURE_DEPENDS RakNet/Source/*.cpp)
-add_library(RakNet STATIC ${RAKNET_SOURCES})
-target_include_directories(RakNet PUBLIC RakNet/Include)
-if(WIN32)
-	target_link_libraries(RakNet PUBLIC ws2_32)
-endif()
+set(RAKNET_BUILD_SAMPLES OFF CACHE BOOL "" FORCE)
+add_subdirectory(RakNet EXCLUDE_FROM_ALL)
