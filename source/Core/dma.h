@@ -21,7 +21,6 @@ typedef unsigned __int64 UInt64;
 typedef unsigned __int64 uint64;
 typedef char Char;
 typedef unsigned char Bool8;
-typedef unsigned char bool8;
 typedef unsigned short Bool16;
 typedef unsigned short bool16;
 typedef unsigned int bool32;
