@@ -111,7 +111,19 @@ bool CFileMgr::Seek(s_native id, int32 offset, int32 origin)
 
 bool CFileMgr::ReadLine(s_native id, char* pLine, int32 maxLen)
 {
-    return fgets(pLine, maxLen, (FILE*)id);
+    if (!fgets(pLine, maxLen, (FILE*)id))
+        return false;
+    // deviation: crlf ends as lf, as windows' text mode reads it; elsewhere the data's crlf lines kept a cr that
+    // made blank lines count as lines
+    size_t length = strlen(pLine);
+    if (length >= 2 && pLine[length - 2] == '\r' && pLine[length - 1] == '\n')
+    {
+        pLine[length - 2] = '\n';
+        pLine[length - 1] = '\0';
+    }
+    else if (length >= 1 && pLine[length - 1] == '\r')
+        pLine[length - 1] = '\0';
+    return true;
 }
 
 int32 CFileMgr::CloseFile(s_native id)

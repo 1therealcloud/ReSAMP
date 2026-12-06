@@ -24,15 +24,17 @@ public:
     }
     static int32 GetRandomNumber16()
     {
-        return rand() & 0xffff;
+        return GetRandomNumber();
     }
+    // deviation: the game expects msvc's 15-bit rand, glibc's goes to 2^31 and overran the ranges
+    static constexpr int32 RANDOM_MAX = 0x7fff;
     static int32 GetRandomNumber()
     {
-        return rand();
+        return rand() & RANDOM_MAX;
     }
     static bool GetRandomTrueFalse()
     {
-        if (GetRandomNumber() < RAND_MAX / 2)
+        if (GetRandomNumber() < RANDOM_MAX / 2)
             return true;
         else
             return false;

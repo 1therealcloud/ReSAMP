@@ -568,6 +568,9 @@ const char* PlatResolvePath(const char* path, char* buffer, size_t size)
         if (c == '\\')
             c = '/';
     }
+    // windows drops a name's trailing spaces and dots, the data's lists have names with them (gta.dat)
+    while (slashed.size() > 1 && (slashed.back() == ' ' || slashed.back() == '.'))
+        slashed.pop_back();
     std::string result = EntryExists(slashed) ? slashed : ResolveCase(slashed);
     if (result.size() + 1 > size)
         return path;

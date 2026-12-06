@@ -97,7 +97,9 @@ CPhysical::CPhysical()
     m_pMovingListNode = NULL;
     m_nNoOfStaticFrames = 0;
     m_nNoOfCollisionRecords = 0;
-    // PC leaves m_LastMaterialToHaveBeenStandingOn alone
+    // deviation: PC leaves m_LastMaterialToHaveBeenStandingOn alone, which windows' fresh pool memory left at 0 and
+    // elsewhere is garbage past the surface table (the player's sprint check reads it before any ground hit)
+    m_LastMaterialToHaveBeenStandingOn = 0;
 
     for (loop = 0; loop < PHYSICAL_MAX_COLLISION_RECORDS; loop++)
     {

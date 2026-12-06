@@ -4683,7 +4683,7 @@ CTask* CTaskComplexKillPedOnFootArmed::CreateNextSubTask(CPed* pPed)
                                 // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #3473).
                                 // contradicted: libGTASA's DWARF has CGeneral::GetRandomTrueFalse inlined
                                 // here (7129); with it the function differs from +19d
-                                m_StrafeDirection = CGeneral::GetRandomNumber() < RAND_MAX / 2; // STRAFEDIR_LEFT or _RIGHT
+                                m_StrafeDirection = CGeneral::GetRandomNumber() < CGeneral::RANDOM_MAX / 2; // STRAFEDIR_LEFT or _RIGHT
                                 m_nStrafeTimer = CTimer::GetTimeInMilliseconds() + KILL_PED_ARMED_STRAFE_TIME;
                                 m_bStrafeBack = false;
                             }
