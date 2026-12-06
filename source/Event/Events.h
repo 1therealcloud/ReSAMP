@@ -1412,10 +1412,10 @@ class CEventAttractor : public CEventEditableResponse
 protected:
     C2dEffect* m_pEffect;
     CEntity* m_pEntity;
-    bool8 m_forceUse;
+    bool m_forceUse;
 
 public:
-    CEventAttractor(C2dEffect*, CEntity*, bool8);
+    CEventAttractor(C2dEffect*, CEntity*, bool);
     virtual ~CEventAttractor();
     virtual int GetEventType() const
     {
@@ -2218,8 +2218,8 @@ class CEventSignalAtPed : public CEvent
 public:
     CPed* m_pPed;
     int32 m_initialPause;
-    bool8 m_playAnimAtEnd;
-    CEventSignalAtPed(CPed* pPed, int32 initialPause, bool8 playAnimAtEnd)
+    bool m_playAnimAtEnd;
+    CEventSignalAtPed(CPed* pPed, int32 initialPause, bool playAnimAtEnd)
     {
         m_pPed = pPed;
         if (m_pPed)
@@ -2293,8 +2293,8 @@ class CEventPassObject : public CEvent
 {
 public:
     CPed* m_pPed;
-    bool8 m_isPasser;
-    CEventPassObject(CPed* pPed, bool8 isPasser)
+    bool m_isPasser;
+    CEventPassObject(CPed* pPed, bool isPasser)
     {
         m_pPed = pPed;
         if (m_pPed)
@@ -2331,9 +2331,9 @@ class CEventCreatePartnerTask : public CEvent
 public:
     int32 m_type;
     CPed* m_pPartner;
-    bool8 m_isLeader;
+    bool m_isLeader;
     float m_meetDist;
-    CEventCreatePartnerTask(int32 type, CPed* pPartner, bool8 isLeader, float meetDist)
+    CEventCreatePartnerTask(int32 type, CPed* pPartner, bool isLeader, float meetDist)
     {
         m_type = type;
         m_pPartner = pPartner;

@@ -84,17 +84,17 @@ protected:
     float m_meetDist;                            // 0x3c
     CVector m_targetPos;                         // 0x40
     CVector m_targetPosOther;                    // 0x4c
-    bool8 m_isLeader;                            // 0x58
+    bool m_isLeader;                             // 0x58
     int8 m_state;                                // 0x59
     int8 m_firstToTarget;                        // 0x5a
     int8 m_numLoops;                             // 0x5b
-    bool8 m_abortTask;                           // 0x5c
-    bool8 m_fineTune;                            // 0x5d
+    bool m_abortTask;                            // 0x5c
+    bool m_fineTune;                             // 0x5d
     char m_animString[PARTNER_ANIM_STRING_SIZE]; // 0x5e
-    bool8 m_animsReferenced;                     // 0x6e
+    bool m_animsReferenced;                      // 0x6e
     int16 m_timeout;                             // 0x70
 public:
-    CTaskComplexPartner(char* idString, CPed* pPartner, bool8 isLeader, float meetDist, bool8 fineTune, int32 numLoops, CVector targetPos);
+    CTaskComplexPartner(char* idString, CPed* pPartner, bool isLeader, float meetDist, bool fineTune, int32 numLoops, CVector targetPos);
     virtual ~CTaskComplexPartner();
     virtual int GetTaskType() const
     {
@@ -108,17 +108,17 @@ public:
 
 private:
     void CalcTargetPositions(CPed* pPed, CVector* target1, CVector* target2);
-    bool8 IsPartnerStillValid(CPed* pPed);
+    bool IsPartnerStillValid(CPed* pPed);
     int32 GetPartnerState();
     virtual CTask* GetPartnerSequence() = 0;
     void SetTargetPos(CVector* targetPos);
-    void SetFirstToTargetFlag(bool8 val);
+    void SetFirstToTargetFlag(bool val);
 };
 
 class CTaskComplexPartnerDeal : public CTaskComplexPartner
 {
 public:
-    CTaskComplexPartnerDeal(char* idString, CPed* pPartner, bool8 isLeader, float meetDist, CVector targetPos);
+    CTaskComplexPartnerDeal(char* idString, CPed* pPartner, bool isLeader, float meetDist, CVector targetPos);
     virtual ~CTaskComplexPartnerDeal();
     virtual CTask* Clone() const
     {
@@ -139,7 +139,7 @@ class CTaskComplexPartnerGreet : public CTaskComplexPartner
 {
     int32 m_subType; // 0x74
 public:
-    CTaskComplexPartnerGreet(char* idString, CPed* pPartner, bool8 isLeader, float meetDist, int32 subType, CVector targetPos);
+    CTaskComplexPartnerGreet(char* idString, CPed* pPartner, bool isLeader, float meetDist, int32 subType, CVector targetPos);
     virtual ~CTaskComplexPartnerGreet();
     virtual CTask* Clone() const
     {
@@ -161,11 +161,11 @@ class CTaskComplexPartnerChat : public CTaskComplexPartner
     friend class CTaskComplexPartner;
 
 protected:
-    bool8 m_useAudio;          // 0x74
-    bool8 m_defaultToNonAudio; // 0x75
-    bool8 m_chatStarted;       // 0x76
+    bool m_useAudio;          // 0x74
+    bool m_defaultToNonAudio; // 0x75
+    bool m_chatStarted;       // 0x76
 public:
-    CTaskComplexPartnerChat(char* idString, CPed* pPartner, bool8 isLeader, float meetDist, int32 numLoops, bool8 useAudio, bool8 defaultToNonAudio, CVector targetPos);
+    CTaskComplexPartnerChat(char* idString, CPed* pPartner, bool isLeader, float meetDist, int32 numLoops, bool useAudio, bool defaultToNonAudio, CVector targetPos);
     virtual ~CTaskComplexPartnerChat();
     virtual CTask* Clone() const
     {
@@ -191,14 +191,14 @@ private:
 
 class CTaskComplexChat : public CTaskComplex
 {
-    bool8 m_isChatter;           // 0x0c
+    bool m_isChatter;            // 0x0c
     CPed* m_pPartner;            // 0x10
     int32 m_stage;               // 0x14
     Int16 m_GlobalSpeechContext; // 0x18
-    bool8 m_taskFinished;        // 0x1a
+    bool m_taskFinished;         // 0x1a
     int32 m_timeout;             // 0x1c
 public:
-    CTaskComplexChat(bool8 isChatter, CPed* pPartner, int32 stage, Int16 globalSpeechContext);
+    CTaskComplexChat(bool isChatter, CPed* pPartner, int32 stage, Int16 globalSpeechContext);
     virtual ~CTaskComplexChat();
     virtual CTask* Clone() const;
     virtual int GetTaskType() const
@@ -213,7 +213,7 @@ public:
 class CTaskComplexPartnerShove : public CTaskComplexPartner
 {
 public:
-    CTaskComplexPartnerShove(char* idString, CPed* pPartner, bool8 isLeader, float meetDist, int32 numLoops, CVector targetPos);
+    CTaskComplexPartnerShove(char* idString, CPed* pPartner, bool isLeader, float meetDist, int32 numLoops, CVector targetPos);
     virtual ~CTaskComplexPartnerShove();
     virtual CTask* Clone() const
     {
@@ -287,11 +287,11 @@ class CTaskComplexWaitForPed : public CTaskComplex
     CPed* m_pPed;         // 0x0c
     float m_targetDist;   // 0x10
     int32 m_timeout;      // 0x14
-    bool8 m_lookAtPed;    // 0x18
+    bool m_lookAtPed;     // 0x18
     CTaskTimer m_timer;   // 0x1c
     int32 m_frameCounter; // 0x28
 public:
-    CTaskComplexWaitForPed(CPed* pPed, float targetDist, int32 timeout, bool8 lookAtPed);
+    CTaskComplexWaitForPed(CPed* pPed, float targetDist, int32 timeout, bool lookAtPed);
     virtual ~CTaskComplexWaitForPed();
     virtual CTask* Clone() const
     {
@@ -331,14 +331,14 @@ public:
         SIDE_LEFT,
     } PartnerType_e; // a member, not a type
 private:
-    CPed* m_pPed;            // 0x10
-    bool8 m_isLeader;        // 0x14
-    bool8 m_holdHands;       // 0x15
-    bool8 m_lookAtEachOther; // 0x16
-    float m_giveUpDist;      // 0x18
-    uint8 m_prevSide;        // 0x1c
+    CPed* m_pPed;           // 0x10
+    bool m_isLeader;        // 0x14
+    bool m_holdHands;       // 0x15
+    bool m_lookAtEachOther; // 0x16
+    float m_giveUpDist;     // 0x18
+    uint8 m_prevSide;       // 0x1c
 public:
-    CTaskComplexBeInCouple(CPed* pPed, bool8 isLeader, bool8 holdHands, bool8 lookAtEachOther, float giveUpDist);
+    CTaskComplexBeInCouple(CPed* pPed, bool isLeader, bool holdHands, bool lookAtEachOther, float giveUpDist);
     virtual ~CTaskComplexBeInCouple();
     virtual CTask* Clone() const
     {

@@ -1246,8 +1246,8 @@ bool CTaskSimpleFight::FindTargetOnGround(CPed* pPed)
     if (m_pTargetEntity == NULL && pPed->IsPlayer())
     {
         // bDeadPed and bLivePed are unused: libGTASA's DWARF (1734/1735, const 0)
-        bool8 bDeadPed = false;
-        bool8 bLivePed = false;
+        bool bDeadPed = false;
+        bool bLivePed = false;
         float fHeading = 0.0f;
         float fHeadingDiff = 0.0f;
         CVector vecDelta;
@@ -1543,7 +1543,7 @@ int16 CTaskSimpleFightingControl::CalcMoveCommand(CPed* pPed)
 // for a later pass: here after CalcMoveCommand (:2070, :2166). Each constructor is where its class's ??_E is written,
 // so the ??_E copies interleave with the held functions as the original's do (624b30-624dc0). The same holds for the
 // KillPedOnFoot*, DestroyCar*, RoadRage and KillAllThreats constructors below.
-CTaskSimpleUseGun::CTaskSimpleUseGun(CEntity* pTargetEntity, CVector vecTarget, int8 nCommand, int16 nBurstLength, bool8 bAimImmediate) : CTaskSimple()
+CTaskSimpleUseGun::CTaskSimpleUseGun(CEntity* pTargetEntity, CVector vecTarget, int8 nCommand, int16 nBurstLength, bool bAimImmediate) : CTaskSimple()
 {
     m_bIsFinished = false;
     m_bIsInControl = true;
@@ -3333,7 +3333,7 @@ bool CTaskSimpleBeHitWhileMoving::ProcessPed(CPed* pPed)
     return false;
 }
 
-CTaskSimpleChoking::CTaskSimpleChoking(CPed* pAttacker, bool8 isTeargas) : CTaskSimple(), m_pAttacker(pAttacker), m_pAnim(NULL), m_bIsFinished(false), m_bIsTeargas(isTeargas)
+CTaskSimpleChoking::CTaskSimpleChoking(CPed* pAttacker, bool isTeargas) : CTaskSimple(), m_pAttacker(pAttacker), m_pAnim(NULL), m_bIsFinished(false), m_bIsTeargas(isTeargas)
 {
     if (m_pAttacker)
         REGISTER_REFERENCE(m_pAttacker, (CEntity**)&m_pAttacker);
@@ -3426,7 +3426,7 @@ bool CTaskSimpleChoking::ProcessPed(CPed* pPed)
     return false;
 }
 
-void CTaskSimpleChoking::UpdateChoke(CPed* pPed, CPed* pAttacker, bool8 isTeargas)
+void CTaskSimpleChoking::UpdateChoke(CPed* pPed, CPed* pAttacker, bool isTeargas)
 {
     m_bIsTeargas = isTeargas;
     if (pAttacker != m_pAttacker)

@@ -438,7 +438,7 @@ public:
     bool IsPedShootable();
     bool CanSetPedState();
     bool CanStrafeOrMouseControl();
-    void DoFootLanded(bool left, bool8 doWobble);
+    void DoFootLanded(bool left, bool doWobble);
     void CalculateNewVelocity();
     void UpdatePosition();
     void CalculateNewOrientation();
@@ -571,8 +571,8 @@ public:
     void UpdateStatLeavingVehicle();
     void ReleaseCoverPoint();
     CEntity* GetEntityThatThisPedIsHolding();
-    void DropEntityThatThisPedIsHolding(bool8 deleteObj);
-    CEntity* GiveObjectToPedToHold(int32 modelIndex, bool8 dropCurrentObj);
+    void DropEntityThatThisPedIsHolding(bool deleteObj);
+    CEntity* GiveObjectToPedToHold(int32 modelIndex, bool dropCurrentObj);
     bool PedCanPickUpPickUp();
     CPlayerPedData* GetPlayerData() const
     {
@@ -624,7 +624,7 @@ public:
     void PreRenderAfterTest();
     void PositionAttachedPed();
     void GiveWeaponAtStartOfFight();
-    bool8 IsPlayingHandSignal();
+    bool IsPlayingHandSignal();
     bool DoesRenderAndPreRenderThroughVehicle()
     {
         return GetPedState() == PED_DRIVING;

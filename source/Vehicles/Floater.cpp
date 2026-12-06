@@ -490,7 +490,7 @@ bool cBuoyancy::ProcessBuoyancyBoat(CVehicle* pVehicle, float fBouyConst, CVecto
     return false;
 }
 
-void cBuoyancy::AddSplashParticles(CPhysical* pPhysical, CVector pos1, CVector pos2, CVector normal, bool8 isPed)
+void cBuoyancy::AddSplashParticles(CPhysical* pPhysical, CVector pos1, CVector pos2, CVector normal, bool isPed)
 {
     CVector vec = pos2 - pos1;
     float vecLength = vec.Magnitude();

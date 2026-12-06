@@ -24,7 +24,7 @@ public:
 extern CGamma gamma;
 
 // osw.cpp's globals that other units read (PsGlobal and AllValidWinJoys are in win.h, with their types)
-extern bool8 bGammaSaved; // whether savedGamma holds the ramp in use before the game changed it
+extern bool bGammaSaved; // whether savedGamma holds the ramp in use before the game changed it
 // libGTASA's int PC_Scratch[16384]; PC's is 16384 bytes (osw.cpp)
 extern int32 PC_Scratch[4096];
 extern "C" struct _D3DGAMMARAMP savedGamma; // a D3DGAMMARAMP (d3d9types.h)

@@ -25,8 +25,8 @@ IKChain_c::IKChain_c() {}
 
 IKChain_c::~IKChain_c() {}
 
-bool8 IKChain_c::Init(char* idString, int32 slotId, CPed* pPed, int32 effectorBoneTag, RwV3d effectorVec, int32 pivotBoneTag, CEntity* pEntity, int32 offsetBoneTag,
-                      RwV3d offsetPos, float speed, int32 priority)
+bool IKChain_c::Init(char* idString, int32 slotId, CPed* pPed, int32 effectorBoneTag, RwV3d effectorVec, int32 pivotBoneTag, CEntity* pEntity, int32 offsetBoneTag, RwV3d offsetPos,
+                     float speed, int32 priority)
 {
     m_pPed = pPed;
 
@@ -191,7 +191,7 @@ void IKChain_c::SetOffsetPos(RwV3d offsetPos)
     m_offsetPos = offsetPos;
 }
 
-void IKChain_c::ClampLimits(int32 boneTag, bool8 xAxis, bool8 yAxis, bool8 zAxis, int32 current)
+void IKChain_c::ClampLimits(int32 boneTag, bool xAxis, bool yAxis, bool zAxis, int32 current)
 {
     BoneNode_c* pBoneNode = GetBoneNodeFromTag(boneTag);
 
@@ -280,12 +280,12 @@ void IKChain_c::UpdateOffset(int32 offsetBoneTag, RwV3d offsetPos)
     m_offsetPos = offsetPos;
 }
 
-void IKChain_c::UpdateTarget(bool8 update)
+void IKChain_c::UpdateTarget(bool update)
 {
     m_updateTarget = update;
 }
 
-bool8 IKChain_c::IsFacingTarget()
+bool IKChain_c::IsFacingTarget()
 {
     RwV3d bonePos = m_ppBoneNodes[0]->m_wldMat.pos;
     RwV3d effectorVec;
@@ -310,7 +310,7 @@ IKChainManager_c::IKChainManager_c() {}
 
 IKChainManager_c::~IKChainManager_c() {}
 
-bool8 IKChainManager_c::Init()
+bool IKChainManager_c::Init()
 {
     for (int32 i = 0; i < 32; i++)
         m_ikChainPool.AddItem(&m_ikChains[i]);
@@ -389,7 +389,7 @@ void IKChainManager_c::RemoveIKChain(IKChain_c* pIKChain)
     m_ikChainPool.AddItem(pIKChain);
 }
 
-bool8 IKChainManager_c::CanAccept(CPed* pPed, float range)
+bool IKChainManager_c::CanAccept(CPed* pPed, float range)
 {
     if (!pPed->GetRwMatrix())
         return false;
@@ -408,7 +408,7 @@ bool8 IKChainManager_c::CanAccept(CPed* pPed, float range)
     return true;
 }
 
-bool8 IKChainManager_c::CanAcceptLookAt(CPed* pPed)
+bool IKChainManager_c::CanAcceptLookAt(CPed* pPed)
 {
     if (!CanAccept(pPed, 20.0f))
         return false;
@@ -439,8 +439,8 @@ bool8 IKChainManager_c::CanAcceptLookAt(CPed* pPed)
 }
 
 // PC tests its bTestReturnFromLookAt global only for a call that isn't from a script
-void IKChainManager_c::LookAt(char* idString, CPed* pPed, CEntity* pEntity, int32 time, int32 offsetBoneTag, RwV3d* pOffsetPos, bool8 useTorso, float speed, int32 blendTime,
-                              int32 priority, bool8 fromScript)
+void IKChainManager_c::LookAt(char* idString, CPed* pPed, CEntity* pEntity, int32 time, int32 offsetBoneTag, RwV3d* pOffsetPos, bool useTorso, float speed, int32 blendTime,
+                              int32 priority, bool fromScript)
 {
     // Android's local; PC reads it from memory, and the original's .bss has it in a section of its own at c1542c,
     // ahead of the file's (whose g_ikChainMan then falls 8-aligned), as a function's static is
@@ -491,7 +491,7 @@ void IKChainManager_c::LookAt(char* idString, CPed* pPed, CEntity* pEntity, int3
     }
 }
 
-bool8 IKChainManager_c::IsLooking(CPed* pPed)
+bool IKChainManager_c::IsLooking(CPed* pPed)
 {
     CTaskSimpleIKManager* pIKManagerTask = (CTaskSimpleIKManager*)pPed->GetPedIntelligence()->GetTaskSecondaryIK();
     CTaskSimpleIKLookAt* pTaskIKLookAt;
@@ -583,7 +583,7 @@ void IKChainManager_c::PointArm(char* idString, int32 armId, CPed* pPed, CEntity
     }
 }
 
-bool8 IKChainManager_c::IsArmPointing(int32 armId, CPed* pPed)
+bool IKChainManager_c::IsArmPointing(int32 armId, CPed* pPed)
 {
     CTaskSimpleIKManager* pIKManagerTask = (CTaskSimpleIKManager*)pPed->GetPedIntelligence()->GetTaskSecondaryIK();
 
@@ -603,7 +603,7 @@ void IKChainManager_c::AbortPointArm(int32 armId, CPed* pPed, int32 blendTime)
         pTaskIKArm->BlendOut(blendTime);
 }
 
-bool8 IKChainManager_c::IsFacingTarget(CPed* pPed, int32 slotId)
+bool IKChainManager_c::IsFacingTarget(CPed* pPed, int32 slotId)
 {
     CTaskSimpleIKManager* pIKManagerTask = (CTaskSimpleIKManager*)pPed->GetPedIntelligence()->GetTaskSecondaryIK();
 

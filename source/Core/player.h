@@ -76,7 +76,7 @@ public:
     UInt16 m_DPadDownPressedInMilliseconds;        // 0x88
     UInt16 m_DPadUpPressedInMilliseconds;          // 0x8a
     int8 m_wetness;                                // 0x8c
-    bool8 m_playersGangActive;                     // 0x8d
+    bool m_playersGangActive;                      // 0x8d
     uint8 m_waterCoverPerc;                        // 0x8e
     float m_waterHeight;                           // 0x90
     uint32 m_FireHSMissilePressedTime;             // 0x94

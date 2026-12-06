@@ -15,7 +15,7 @@ private:
     CPed* m_pOwner;        // 0x17c
     int32 m_boneIndex;     // 0x180
     RwTexture* m_pTexture; // 0x184
-    bool8 m_firstFrame;    // 0x188
+    bool m_firstFrame;     // 0x188
 
 public:
     CHandObject(int32, CPed*, bool);

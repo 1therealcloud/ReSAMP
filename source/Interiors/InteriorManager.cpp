@@ -45,12 +45,12 @@ void InteriorManager_c::Exit()
     g_furnitureMan.Exit();
 }
 
-void InteriorManager_c::Activate(bool8 active)
+void InteriorManager_c::Activate(bool active)
 {
     m_active = active;
 }
 
-bool8 InteriorManager_c::GetBoundingBox(CEntity* pEntity, CVector* pCorners)
+bool InteriorManager_c::GetBoundingBox(CEntity* pEntity, CVector* pCorners)
 {
     FurnitureEntity_c* pFurnEntity;
     InteriorGroup_c* pInteriorGroup = (InteriorGroup_c*)m_interiorGroupList.GetHead();
@@ -95,7 +95,7 @@ void InteriorManager_c::SetEntryExitPtr(CEntryExit* pEntryExit)
     m_entryExitRect = pEntryExit->rect;
 }
 
-bool8 InteriorManager_c::HasInteriorHadStealDataSetup(Interior_c* pInterior)
+bool InteriorManager_c::HasInteriorHadStealDataSetup(Interior_c* pInterior)
 {
     for (int32 i = 0; i < m_numStealInfosIds; i++)
     {
@@ -131,7 +131,7 @@ int32 InteriorManager_c::FindStealableObjectId(CEntity* pEntity)
     return -1;
 }
 
-void InteriorManager_c::SetStealableObjectStolen(CEntity* pEntity, bool8 isStolen)
+void InteriorManager_c::SetStealableObjectStolen(CEntity* pEntity, bool isStolen)
 {
     for (int32 i = 0; i < m_numStealableObjects; i++)
     {
@@ -180,7 +180,7 @@ void InteriorManager_c::ReturnInteriorToPool(Interior_c* pInterior)
     m_interiorPool.AddItem(pInterior);
 }
 
-bool8 InteriorManager_c::IsInteriorEffectVisible(C2dEffect* pEffect, CEntity* pEntity)
+bool InteriorManager_c::IsInteriorEffectVisible(C2dEffect* pEffect, CEntity* pEntity)
 {
     CVector bbMinLcl = CModelInfo::GetBoundingBox(pEntity->GetModelIndex()).GetBoundBoxMin();
     CVector bbMaxLcl = CModelInfo::GetBoundingBox(pEntity->GetModelIndex()).GetBoundBoxMax();
@@ -215,12 +215,12 @@ bool8 InteriorManager_c::IsInteriorEffectVisible(C2dEffect* pEffect, CEntity* pE
     }
 
     CVector camPos = TheCamera.GetPosition();
-    bool8 camCheck = camPos.x >= bbMinWld.x && camPos.x <= bbMaxWld.x && camPos.y >= bbMinWld.y && camPos.y <= bbMaxWld.y && camPos.z >= bbMinWld.z && camPos.z <= bbMaxWld.z;
+    bool camCheck = camPos.x >= bbMinWld.x && camPos.x <= bbMaxWld.x && camPos.y >= bbMinWld.y && camPos.y <= bbMaxWld.y && camPos.z >= bbMinWld.z && camPos.z <= bbMaxWld.z;
 
     CVector pl1Pos = FindPlayerPed(0)->GetPosition();
-    bool8 pl1Check = pl1Pos.x >= bbMinWld.x && pl1Pos.x <= bbMaxWld.x && pl1Pos.y >= bbMinWld.y && pl1Pos.y <= bbMaxWld.y && pl1Pos.z >= bbMinWld.z && pl1Pos.z <= bbMaxWld.z;
+    bool pl1Check = pl1Pos.x >= bbMinWld.x && pl1Pos.x <= bbMaxWld.x && pl1Pos.y >= bbMinWld.y && pl1Pos.y <= bbMaxWld.y && pl1Pos.z >= bbMinWld.z && pl1Pos.z <= bbMaxWld.z;
 
-    bool8 pl2Check = false;
+    bool pl2Check = false;
     if (FindPlayerPed(1))
     {
         CVector pl2Pos = FindPlayerPed(1)->GetPosition();
@@ -307,7 +307,7 @@ int32 InteriorManager_c::GetVisibleEffects(InteriorEffectInfo_t* pInteriorEffect
             {
                 if (IsInteriorEffectVisible(pEffect, pNearEntities[i]))
                 {
-                    bool8 infoFound = false;
+                    bool infoFound = false;
                     for (int32 k = 0; k < numInteriorEffects; k++)
                     {
                         if (pInteriorEffectInfos[k].pEntity == pNearEntities[i] && pInteriorEffectInfos[k].pEffects[0]->attr.i.m_group == pEffect->attr.i.m_group)
@@ -358,7 +358,7 @@ bool InteriorManager_c::Update()
     {
         InteriorGroup_c* pNextItem = (InteriorGroup_c*)m_interiorGroupList.GetNext(pInteriorGroup);
 
-        bool8 found = false;
+        bool found = false;
         for (int32 i = 0; i < numVisible2dEffects; i++)
         {
             if (pInteriorGroup->m_pEntity == visibleEffects[i].pEntity && pInteriorGroup->m_groupId == visibleEffects[i].pEffects[0]->attr.i.m_group &&
@@ -387,7 +387,7 @@ bool InteriorManager_c::Update()
             continue;
 
         InteriorGroup_c* pInteriorGroup = (InteriorGroup_c*)m_interiorGroupList.GetHead();
-        bool8 found = false;
+        bool found = false;
 
         while (pInteriorGroup)
         {
@@ -436,7 +436,7 @@ bool InteriorManager_c::Update()
     return bCreatedInterior;
 }
 
-bool8 InteriorManager_c::Init()
+bool InteriorManager_c::Init()
 {
     m_freeze = false;
     m_active = true;

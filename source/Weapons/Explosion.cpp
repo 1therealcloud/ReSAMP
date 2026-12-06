@@ -201,7 +201,7 @@ void CExplosion::Update()
 }
 
 bool CExplosion::AddExplosion(CEntity* pExplodingEntity, CEntity* pEntExplosionOwner, eExplosionType ExplosionType, CVector vecExplosionPosition, uint32 ActivationDelay,
-                              bool8 bMakeSound, float fCamShake, bool8 noDamage)
+                              bool bMakeSound, float fCamShake, bool noDamage)
 {
     bool bExplosionFumbled = false;
     bool bFoundGround;

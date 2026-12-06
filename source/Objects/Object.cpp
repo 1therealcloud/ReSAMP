@@ -990,7 +990,7 @@ void CObject::ProcessTrainCrossingBehaviour()
 }
 
 // Android's, with PC's tests: the smash wall returns early (its ped's vehicle tested twice, as in the original), there's
-// no nForceSwitch, hasExploded is a bool8 set by an if (xor bl, bl; mov bl, 1) and the speeds are zeroed member by
+// no nForceSwitch, hasExploded is a bool set by an if (xor bl, bl; mov bl, 1) and the speeds are zeroed member by
 // member
 void CObject::ObjectDamage(float fImpulse, CVector* colPos, CVector* colNormal, CEntity* pEntityResponsible, eWeaponType WeaponUsed)
 {
@@ -1045,7 +1045,7 @@ void CObject::ObjectDamage(float fImpulse, CVector* colPos, CVector* colNormal, 
 
     LastDamagedWeaponType = WeaponUsed;
 
-    bool8 nForceSwitch = false; // libGTASA's DWARF (1621, const 0)
+    bool nForceSwitch = false; // libGTASA's DWARF (1621, const 0)
     int32 fxSystemHitType = 0;
 
     if (fImpulse * m_pObjectInfo->m_fCollisionDamageMultiplier > OBJECT_DAMAGE_IMPULSE || nForceSwitch || m_fHealth == 0.0f)
@@ -1133,7 +1133,7 @@ void CObject::ObjectDamage(float fImpulse, CVector* colPos, CVector* colNormal, 
             m_fHealth = 0.0f;
     }
 
-    bool8 hasExploded = false;
+    bool hasExploded = false;
     if (fxSystemHitType == 1)
     {
         if (TryToExplode())
@@ -1171,7 +1171,7 @@ void CObject::ObjectDamage(float fImpulse, CVector* colPos, CVector* colNormal, 
     }
 }
 
-bool8 CObject::TryToExplode()
+bool CObject::TryToExplode()
 {
     if (m_pObjectInfo->m_causesExplosion && !m_nObjectFlags.bHasExploded)
     {

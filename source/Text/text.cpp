@@ -37,7 +37,7 @@ static unsigned char FrenchUpperCaseTable[128] = {
     224, 225, 226, 227, 228, 229, 230, 231, 232, 233, 234, 235, 236, 237, 238, 239, 240, 241, 242, 243, 244, 245, 246, 247, 248, 249, 250, 251, 252, 253, 254, 255,
 };
 
-bool8 CKeyArray::Load(const UInt32 Bytes, s_native FileId, UInt32* pNumCharsRead, bool8 LoadFromMemoryCard)
+bool CKeyArray::Load(const UInt32 Bytes, s_native FileId, UInt32* pNumCharsRead, bool LoadFromMemoryCard)
 {
     Int32 C;
     Int32 SizeRead;
@@ -144,7 +144,7 @@ CKeyEntry* CKeyArray::BinarySearch(const UInt32 hash_key, CKeyEntry* pBuffer, In
     return NULL;
 }
 
-bool8 CData::Load(const UInt32 Bytes, s_native FileId, UInt32* pNumCharsRead, bool8 LoadFromMemoryCard)
+bool CData::Load(const UInt32 Bytes, s_native FileId, UInt32* pNumCharsRead, bool LoadFromMemoryCard)
 {
     Int32 C;
     Int32 SizeRead;
@@ -302,7 +302,7 @@ void TextCopy(char* pOutStr, const char* pInStr)
     *pOutStr = 0;
 }
 
-bool8 CText::ReadChunkHeader(ChunkHeader* pHead, s_native FileId, UInt32* pNumCharsRead, bool8 LoadFromMemoryCard)
+bool CText::ReadChunkHeader(ChunkHeader* pHead, s_native FileId, UInt32* pNumCharsRead, bool LoadFromMemoryCard)
 {
     Char CharacterFromFile;
     UInt16 loop;
@@ -323,7 +323,7 @@ bool8 CText::ReadChunkHeader(ChunkHeader* pHead, s_native FileId, UInt32* pNumCh
     return true;
 }
 
-void CText::Load(bool8 bKeepMissionText)
+void CText::Load(bool bKeepMissionText)
 {
     ChunkHeader Head;
     Char Filename[18];
@@ -540,7 +540,7 @@ void CText::LoadMissionText(char* pMissionTextStem)
     }
 }
 
-void CText::Unload(bool8 bKeepMissionText)
+void CText::Unload(bool bKeepMissionText)
 {
     UInt16 loop;
     CMessages::ClearAllMessagesDisplayedByGame(false);

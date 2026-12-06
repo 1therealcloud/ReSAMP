@@ -43,18 +43,18 @@ class FxManager_c
 
 public:
     FxMemoryPool_c m_fxMemPool;
-    bool8 m_foundHeatHazeInfo;
+    bool m_foundHeatHazeInfo;
     FxManager_c();
     ~FxManager_c();
-    bool8 Init();
+    bool Init();
     void Exit();
     void Update(RwCamera* camPtr, float deltaTime);
-    void Render(RwCamera* camPtr, bool8 doHeatHaze);
-    bool8 LoadFxProject(char* filename);
-    FxSystem_c* CreateFxSystem(char* bpName, RwMatrix* offsetMat, RwMatrix* parentMat, bool8 forceCreation);
-    FxSystem_c* CreateFxSystem(char* bpName, RwV3d* offsetPos, RwMatrix* parentMat, bool8 forceCreation);
-    FxSystem_c* CreateFxSystem(FxSystemBP_c* fxSysBPPtr, RwMatrix* offsetMat, RwMatrix* parentMat, bool8 forceCreation);
-    FxSystem_c* CreateFxSystem(FxSystemBP_c* fxSysBPPtr, RwV3d* offsetPos, RwMatrix* parentMat, bool8 forceCreation);
+    void Render(RwCamera* camPtr, bool doHeatHaze);
+    bool LoadFxProject(char* filename);
+    FxSystem_c* CreateFxSystem(char* bpName, RwMatrix* offsetMat, RwMatrix* parentMat, bool forceCreation);
+    FxSystem_c* CreateFxSystem(char* bpName, RwV3d* offsetPos, RwMatrix* parentMat, bool forceCreation);
+    FxSystem_c* CreateFxSystem(FxSystemBP_c* fxSysBPPtr, RwMatrix* offsetMat, RwMatrix* parentMat, bool forceCreation);
+    FxSystem_c* CreateFxSystem(FxSystemBP_c* fxSysBPPtr, RwV3d* offsetPos, RwMatrix* parentMat, bool forceCreation);
     void DestroyFxSystem(FxSystem_c* fxSysPtr);
     void DestroyAllFxSystems();
     FxSystemBP_c* FindFxSystemBP(char* name);
@@ -64,7 +64,7 @@ public:
     void FxRwMatrixDestroy(RwMatrix* pTempMatrix);
 
 private:
-    bool8 ShouldCreate(FxSystemBP_c* fxSysBPPtr, RwMatrix* offsetMat, RwMatrix* parentMat, bool8 forceCreation);
+    bool ShouldCreate(FxSystemBP_c* fxSysBPPtr, RwMatrix* offsetMat, RwMatrix* parentMat, bool forceCreation);
     FxSystemBP_c* LoadFxSystemBP(char* filename, s_native fileId);
     Particle_c* GetParticle(int8 primType);
     void ReturnParticle(FxEmitterPrt_c* prtPtr);

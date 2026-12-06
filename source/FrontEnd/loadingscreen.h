@@ -73,7 +73,7 @@ public:
     {
         return m_bActive;
     }
-    static void LoadSplashes(bool8 use_splash_id, uint8 id);
+    static void LoadSplashes(bool use_splash_id, uint8 id);
     static void Init(bool bLegalScreen, bool dont_reload);
     static void Shutdown(bool bForce);
     static void Pause();

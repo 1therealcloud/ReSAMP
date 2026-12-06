@@ -89,9 +89,9 @@ Int32 CHud::m_WeaponFadeTimer;
 Int32 CHud::m_WeaponState;
 Int32 CHud::m_ClockState;
 UInt32 CHud::m_LastBreathTime;
-bool8 CHud::bScriptDontDisplayRadar;
-bool8 CHud::bScriptDontDisplayVehicleName;
-bool8 CHud::bScriptDontDisplayAreaName;
+bool CHud::bScriptDontDisplayRadar;
+bool CHud::bScriptDontDisplayVehicleName;
+bool CHud::bScriptDontDisplayAreaName;
 float BigMessageInUse[NUM_BIG_MESSAGE_ROWS];
 float BigMessageX[NUM_BIG_MESSAGE_ROWS];
 float BigMessageAlpha[NUM_BIG_MESSAGE_ROWS];
@@ -167,7 +167,7 @@ void CHud::ReInitialise()
     m_LastBreathTime = 0;
 }
 
-void CHud::GetRidOfAllHudMessages(bool8 bIgnoreMissionTitle)
+void CHud::GetRidOfAllHudMessages(bool bIgnoreMissionTitle)
 {
     Int32 Counter, Counter2;
 
@@ -205,7 +205,7 @@ float CHud::GetYPosBasedOnHealth(uint8 player, float initial_pos, int8 adjuster)
     return y_position;
 }
 
-void CHud::SetZoneName(char* pZoneName, bool8 forced)
+void CHud::SetZoneName(char* pZoneName, bool forced)
 {
     if (forced || (CGame::currArea == AREA_MAIN_MAP && m_ZoneState == ZONE_OFF))
         m_pZoneName = pZoneName;
@@ -778,7 +778,7 @@ void CHud::DrawSubtitles()
         CFont::SetDropShadowPosition(2);
         CFont::SetDropColor(CRGBA(0, 0, 0, 255));
 
-        static bool8 AreWeInCutScene = false;
+        static bool AreWeInCutScene = false;
 
         if (TheCamera.m_WideScreenOn)
         {
@@ -1234,7 +1234,7 @@ void CHud::DrawWeaponIcon(CPed* pPed, Int32 x, Int32 y, float fAlpha)
 void CHud::DrawWanted()
 {
     // the stars are hidden for the frame the wanted level changes in
-    static bool8 wait_frame;
+    static bool wait_frame;
     float alpha;
 
     Int32 nWantedLevel = FindPlayerWanted()->GetWantedLevel();
@@ -1624,8 +1624,8 @@ void CHud::DrawPlayerInfo()
                                  GetYPosBasedOnHealth(1, GetYPosBasedOnHealth(CWorld::PlayerInFocus, HUD_SCALE_Y(HUD_PLAYER2_ARMOUR_Y), 12), 12));
 
         // breath while swimming, in a sinking vehicle, or for half a second after it was last used
-        bool8 bDrawBreath = false;
-        bool8 bDrawBreath2 = false;
+        bool bDrawBreath = false;
+        bool bDrawBreath2 = false;
 
         if (pPlayerPed->GetPedIntelligence()->GetTaskSwim() ||
             (pPlayerPed->m_nPedFlags.bInVehicle && pPlayerPed->m_pMyVehicle && pPlayerPed->m_pMyVehicle->m_nPhysicalFlags.bIsInWater &&

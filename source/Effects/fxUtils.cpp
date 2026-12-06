@@ -9,7 +9,7 @@ s_native OpenFile(const char* pFilename, const char* pReadString)
     return CFileMgr::OpenFile(pFilename, pReadString);
 }
 
-bool8 ReadLine(s_native id, char* pLine, int32 maxLen)
+bool ReadLine(s_native id, char* pLine, int32 maxLen)
 {
     return CFileMgr::ReadLine(id, pLine, maxLen);
 }

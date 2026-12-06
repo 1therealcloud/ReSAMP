@@ -32,7 +32,7 @@ WaterCreature_c::WaterCreature_c()
 
 WaterCreature_c::~WaterCreature_c() {}
 
-bool8 WaterCreature_c::Init(int32 id, CVector* pos, WaterCreature_c* pLeader, float waterLevel, float waterDepth)
+bool WaterCreature_c::Init(int32 id, CVector* pos, WaterCreature_c* pLeader, float waterLevel, float waterDepth)
 {
     if (CObject::nNoTempObjects >= MAX_TEMP_OBJECTS)
         return false;
@@ -159,7 +159,7 @@ void WaterCreature_c::Update(float deltaTime)
     }
     else
     {
-        bool8 changedDir = false;
+        bool changedDir = false;
         if (!m_processingCollision && !m_speedBurstMult && CGeneral::GetRandomNumberInRange(0.0f, 1.0f) < creatureInfo.turnFreq)
         {
             m_targetHeading = CGeneral::GetRandomNumberInRange(-PI, PI);
@@ -275,7 +275,7 @@ WaterCreatureManager_c::WaterCreatureManager_c() {}
 
 WaterCreatureManager_c::~WaterCreatureManager_c() {}
 
-bool8 WaterCreatureManager_c::Init()
+bool WaterCreatureManager_c::Init()
 {
     for (int32 i = 0; i < NUM_WATER_CREATURES; i++)
         m_waterCreaturePool.AddItem(&m_waterCreatureItems[i]);
@@ -394,7 +394,7 @@ int32 WaterCreatureManager_c::GetRandomWaterCreatureId()
     return WC_DOLPHIN;
 }
 
-bool8 WaterCreatureManager_c::CanAddWaterCreatureAtPos(int32 id, CVector pos)
+bool WaterCreatureManager_c::CanAddWaterCreatureAtPos(int32 id, CVector pos)
 {
     WaterCreatureInfo_t creatureInfo = ms_waterCreatureInfos[id];
     WaterCreature_c* pCreature = (WaterCreature_c*)m_waterCreatureList.GetHead();

@@ -32,7 +32,7 @@
 
 const float CTaskComplexWalkAlongsidePed::ms_fTargetSlowDownDist = 5.0f;
 
-CTaskComplexPartner::CTaskComplexPartner(char* idString, CPed* pPartner, bool8 isLeader, float meetDist, bool8 fineTune, int32 numLoops, CVector targetPos) : CTaskComplex()
+CTaskComplexPartner::CTaskComplexPartner(char* idString, CPed* pPartner, bool isLeader, float meetDist, bool fineTune, int32 numLoops, CVector targetPos) : CTaskComplex()
 {
     m_pPartner = pPartner;
     m_isLeader = isLeader;
@@ -327,7 +327,7 @@ void CTaskComplexPartner::CalcTargetPositions(CPed* pPed, CVector* target1, CVec
     *target2 = target + vec * 0.5f;
 }
 
-bool8 CTaskComplexPartner::IsPartnerStillValid(CPed* pPed)
+bool CTaskComplexPartner::IsPartnerStillValid(CPed* pPed)
 {
     if (m_pPartner)
     {
@@ -355,7 +355,7 @@ void CTaskComplexPartner::SetTargetPos(CVector* targetPos)
     m_targetPos = *targetPos;
 }
 
-void CTaskComplexPartner::SetFirstToTargetFlag(bool8 val)
+void CTaskComplexPartner::SetFirstToTargetFlag(bool val)
 {
     if (m_firstToTarget == -1)
     {
@@ -407,7 +407,7 @@ void CTaskComplexPartner::RemoveStreamedAnims()
     }
 }
 
-CTaskComplexPartnerDeal::CTaskComplexPartnerDeal(char* idString, CPed* pPartner, bool8 isLeader, float meetDist, CVector targetPos) :
+CTaskComplexPartnerDeal::CTaskComplexPartnerDeal(char* idString, CPed* pPartner, bool isLeader, float meetDist, CVector targetPos) :
     CTaskComplexPartner(idString, pPartner, isLeader, meetDist, true, 1, targetPos)
 {
     m_taskType = GetTaskType();
@@ -469,7 +469,7 @@ CTask* CTaskComplexPartnerDeal::GetPartnerSequence()
     return pTaskSeq;
 }
 
-CTaskComplexPartnerGreet::CTaskComplexPartnerGreet(char* idString, CPed* pPartner, bool8 isLeader, float meetDist, int32 subType, CVector targetPos) :
+CTaskComplexPartnerGreet::CTaskComplexPartnerGreet(char* idString, CPed* pPartner, bool isLeader, float meetDist, int32 subType, CVector targetPos) :
     CTaskComplexPartner(idString, pPartner, isLeader, meetDist, true, 1, targetPos)
 {
     m_subType = subType;
@@ -557,7 +557,7 @@ CTask* CTaskComplexPartnerGreet::GetPartnerSequence()
     int32 time2 = CGeneral::GetRandomNumberInRange(PARTNER_GREET_CHAT_TIME_MIN, PARTNER_GREET_CHAT_TIME_MAX);
     int32 time3 = CGeneral::GetRandomNumberInRange(PARTNER_GREET_CHAT_TIME_MIN, PARTNER_GREET_CHAT_TIME_MAX);
     int32 time4 = CGeneral::GetRandomNumberInRange(PARTNER_GREET_CHAT_TIME_MIN, PARTNER_GREET_CHAT_TIME_MAX);
-    bool8 doTwo = CGeneral::GetRandomTrueFalse();
+    bool doTwo = CGeneral::GetRandomTrueFalse();
 
     if (m_isLeader)
     {
@@ -587,7 +587,7 @@ CTask* CTaskComplexPartnerGreet::GetPartnerSequence()
     return pTaskSeq;
 }
 
-CTaskComplexPartnerChat::CTaskComplexPartnerChat(char* idString, CPed* pPartner, bool8 isLeader, float meetDist, int32 numLoops, bool8 useAudio, bool8 defaultToNonAudio,
+CTaskComplexPartnerChat::CTaskComplexPartnerChat(char* idString, CPed* pPartner, bool isLeader, float meetDist, int32 numLoops, bool useAudio, bool defaultToNonAudio,
                                                  CVector targetPos) : CTaskComplexPartner(idString, pPartner, isLeader, meetDist, false, numLoops, targetPos)
 {
     // the call, not the constant, as in CTaskComplexPartnerDeal's constructor
@@ -686,7 +686,7 @@ CTask* CTaskComplexPartnerChat::GetPartnerSequence()
     return pTaskSeq;
 }
 
-CTaskComplexChat::CTaskComplexChat(bool8 isChatter, CPed* pPartner, int32 stage, Int16 GlobalSpeechContext) : CTaskComplex()
+CTaskComplexChat::CTaskComplexChat(bool isChatter, CPed* pPartner, int32 stage, Int16 GlobalSpeechContext) : CTaskComplex()
 {
     m_isChatter = isChatter;
     m_pPartner = pPartner;
@@ -823,7 +823,7 @@ CTask* CTaskComplexChat::ControlSubTask(CPed* pPed)
     return m_pSubTask;
 }
 
-CTaskComplexPartnerShove::CTaskComplexPartnerShove(char* idString, CPed* pPartner, bool8 isLeader, float meetDist, int32 numLoops, CVector targetPos) :
+CTaskComplexPartnerShove::CTaskComplexPartnerShove(char* idString, CPed* pPartner, bool isLeader, float meetDist, int32 numLoops, CVector targetPos) :
     CTaskComplexPartner(idString, pPartner, isLeader, meetDist, false, numLoops, targetPos)
 {
     m_numLoops = numLoops;
@@ -1090,7 +1090,7 @@ CTask* CTaskComplexWalkAlongsidePed::ControlSubTask(CPed* pPed)
     return m_pSubTask;
 }
 
-CTaskComplexWaitForPed::CTaskComplexWaitForPed(CPed* pPed, float targetDist, int32 timeout, bool8 lookAtPed) : CTaskComplex()
+CTaskComplexWaitForPed::CTaskComplexWaitForPed(CPed* pPed, float targetDist, int32 timeout, bool lookAtPed) : CTaskComplex()
 {
     m_pPed = pPed;
     m_targetDist = targetDist;
@@ -1183,7 +1183,7 @@ CTask* CTaskComplexWaitForPed::ControlSubTask(CPed* pPed)
     return m_pSubTask;
 }
 
-CTaskComplexBeInCouple::CTaskComplexBeInCouple(CPed* pPed, bool8 isLeader, bool8 holdHands, bool8 lookAtEachOther, float giveUpDist) : CTaskComplex()
+CTaskComplexBeInCouple::CTaskComplexBeInCouple(CPed* pPed, bool isLeader, bool holdHands, bool lookAtEachOther, float giveUpDist) : CTaskComplex()
 {
     m_pPed = pPed;
     m_isLeader = isLeader;
@@ -1261,7 +1261,7 @@ CTask* CTaskComplexBeInCouple::ControlSubTask(CPed* pPed)
         return NULL;
     }
 
-    bool8 endTask = false;
+    bool endTask = false;
     if (m_isLeader)
     {
         CTaskComplexBeInCouple* pTask = (CTaskComplexBeInCouple*)m_pPed->GetPedIntelligence()->FindTaskByType(CTaskTypes::TASK_COMPLEX_BE_IN_COUPLE);

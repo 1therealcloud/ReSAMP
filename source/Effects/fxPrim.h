@@ -46,7 +46,7 @@ protected:
     int8 m_type;
     int8 m_srcBlendId;
     int8 m_dstBlendId;
-    bool8 m_alphaOn;
+    bool m_alphaOn;
     int16* m_matVals_i16;
     RwTexture* m_texturePtr;
     RwTexture* m_texturePtr2;
@@ -57,12 +57,12 @@ protected:
     FxInfoManager_c m_fxInfoMan;
     FxPrimBP_c();
     virtual ~FxPrimBP_c() = 0;
-    virtual bool8 Load(s_native fileId, int32 version, FxName32_t* textureInfo) = 0;
-    virtual bool8 LoadTextures(FxName32_t*, int32) = 0;
+    virtual bool Load(s_native fileId, int32 version, FxName32_t* textureInfo) = 0;
+    virtual bool LoadTextures(FxName32_t*, int32) = 0;
     virtual FxPrim_c* CreateInstance() = 0;
     virtual int32 Update(float) = 0;
-    virtual void Render(RwCamera*, uint32, float, bool8) = 0;
-    virtual bool8 FreePrtFromPrim(FxSystem_c*) = 0;
+    virtual void Render(RwCamera*, uint32, float, bool) = 0;
+    virtual bool FreePrtFromPrim(FxSystem_c*) = 0;
     void GetRWMatrix(RwMatrix* mat);
 };
 
@@ -73,13 +73,13 @@ class FxPrim_c
 protected:
     FxPrimBP_c* m_bpPtr;
     FxSystem_c* m_fxSysPtr;
-    bool8 m_enabled;
+    bool m_enabled;
     FxPrim_c();
     virtual ~FxPrim_c() = 0;
-    virtual bool8 Init(FxPrimBP_c*, FxSystem_c*) = 0;
+    virtual bool Init(FxPrimBP_c*, FxSystem_c*) = 0;
     virtual void Update(float, float) = 0;
     virtual void Reset() = 0;
-    virtual void AddParticle(RwV3d*, RwV3d*, float, FxPrtMult_c*, float, float, bool8) = 0;
-    virtual void AddParticle(RwMatrix*, RwV3d*, float, FxPrtMult_c*, float, float, bool8) = 0;
-    void Enable(bool8 on);
+    virtual void AddParticle(RwV3d*, RwV3d*, float, FxPrtMult_c*, float, float, bool) = 0;
+    virtual void AddParticle(RwMatrix*, RwV3d*, float, FxPrtMult_c*, float, float, bool) = 0;
+    void Enable(bool on);
 };

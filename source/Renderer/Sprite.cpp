@@ -184,7 +184,7 @@ void CSprite::RenderBufferedOneXLUSprite(float ScreenX, float ScreenY, float Scr
 }
 
 void CSprite::RenderOneXLUSprite(float ScreenX, float ScreenY, float ScreenZ, float SizeX, float SizeY, UInt8 R, UInt8 G, UInt8 B, Int16 Intensity16, float RecipZ, UInt8 Alpha,
-                                 bool8 FlipU, bool8 FlipV)
+                                 bool FlipU, bool FlipV)
 {
     RwReal x[4], y[4], u[4], v[4];
 

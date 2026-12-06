@@ -86,7 +86,7 @@ public:
     // phones.cpp's strings are still GxtChar *
     static void AddMessage(GxtChar* pText, UInt32 Duration, UInt16 Colour, bool bAddToPrevBriefs);
     static void AddMessageJumpQ(char* pText, UInt32 Duration, UInt16 Colour, bool bAddToPrevBriefs);
-    static void ClearMessages(bool8 bIgnoreMissionTitle);
+    static void ClearMessages(bool bIgnoreMissionTitle);
     static void AddBigMessage(char* pText, UInt32 Duration, UInt16 Row);
     static void AddToPreviousBriefArray(char* pText, Int32 NumToInsert, Int32 NumToInsert2, Int32 NumToInsert3, Int32 NumToInsert4, Int32 NumToInsert5, Int32 NumToInsert6,
                                         char* pShortText);
@@ -99,5 +99,5 @@ public:
                                      Int32 NumToInsert6, bool bAddToPrevBriefs);
     static void ClearThisPrint(char* pText);
     static void ClearThisBigPrint(char* pText);
-    static void ClearAllMessagesDisplayedByGame(bool8 bIgnoreMissionTitle);
+    static void ClearAllMessagesDisplayedByGame(bool bIgnoreMissionTitle);
 };

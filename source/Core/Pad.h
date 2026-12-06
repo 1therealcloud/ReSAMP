@@ -71,18 +71,18 @@ class CPlayerPed;
 class CMouseControllerState
 {
 public:
-    bool8 m_bLeftButton;
-    bool8 m_bRightButton;
-    bool8 m_bMiddleButton;
-    bool8 m_bWheelMovedUp;
-    bool8 m_bWheelMovedDown;
-    bool8 m_bMsFirstXButton;
-    bool8 m_bMsSecondXButton;
+    bool m_bLeftButton;
+    bool m_bRightButton;
+    bool m_bMiddleButton;
+    bool m_bWheelMovedUp;
+    bool m_bWheelMovedDown;
+    bool m_bMsFirstXButton;
+    bool m_bMsSecondXButton;
     float m_fWheelMoved;
     RwV2d m_AmountMoved;
     CMouseControllerState();
     void Clear();
-    bool8 CheckForInput();
+    bool CheckForInput();
 };
 
 // MousePointerStateHelper is at 0xba6744: code reads and writes m_bUpAndDownInverted directly
@@ -142,7 +142,7 @@ public:
     int16 m_bVehicleMouseLook;
     int16 m_bRadioTrackSkip;
     void Clear();
-    bool8 CheckForInput();
+    bool CheckForInput();
 };
 
 class CKeyboardState
@@ -234,11 +234,11 @@ public:
     static CMouseControllerState PCTempMouseControllerState;
     static CMouseControllerState NewMouseControllerState;
     static CMouseControllerState OldMouseControllerState;
-    static bool8 m_bMapPadOneToPadTwo;
-    static bool8 m_bDebugCamPCOn;
+    static bool m_bMapPadOneToPadTwo;
+    static bool m_bDebugCamPCOn;
     static void ClearKeyBoardHistory();
     // reads both Enter keys from the keyboard state
-    bool8 GetReturnJustDown()
+    bool GetReturnJustDown()
     {
         return (NewKeyState.kNUMPAD_ENTER && !OldKeyState.kNUMPAD_ENTER) || (NewKeyState.kENTER && !OldKeyState.kENTER);
     }
@@ -427,8 +427,8 @@ public:
     UInt32 GetButtonJustDown();
     UInt32 GetButtonJustUp();
     void ClearMouseHistory();
-    bool8 GetGroupControlForward();
-    bool8 GetGroupControlBack();
+    bool GetGroupControlForward();
+    bool GetGroupControlBack();
     bool ConversationYesJustDown();
     bool ConversationNoJustDown();
     // take the ped and return the stick
@@ -459,7 +459,7 @@ public:
     // what it does isn't known yet
     Int8 MeleeAttackJustDown(bool bAllAttacks = false);
     Bool8 GetStoppie();
-    static bool8 bInvertLook4Pad;
+    static bool bInvertLook4Pad;
     CControllerState ReconcileTwoControllersInput(const CControllerState& From1rstController, const CControllerState& From2ndController);
     void Update(Int16 PadNum);
     void Clear(bool bOkToClearTheDisableFlag, bool bReinit);
@@ -506,8 +506,8 @@ public:
     Bool8 SniperZoomOut();
     Int16 SniperModeLookLeftRight(CPed* pPed);
     Int16 SniperModeLookUpDown(CPed* pPed);
-    static bool8 bSniperAllowMovement;
-    static bool8 bSniperAimWithRightStick;
+    static bool bSniperAllowMovement;
+    static bool bSniperAimWithRightStick;
     bool GetAnaloguePadUp();
     bool GetAnaloguePadDown();
     bool GetAnaloguePadLeft();
@@ -520,7 +520,7 @@ public:
         return false;
     }
     // read the keyboard state
-    bool8 GetReturnJustUp()
+    bool GetReturnJustUp()
     {
         return (!NewKeyState.kNUMPAD_ENTER && OldKeyState.kNUMPAD_ENTER) || (!NewKeyState.kENTER && OldKeyState.kENTER);
     }
@@ -563,17 +563,17 @@ public:
     {
         return !NewState.ButtonCross && OldState.ButtonCross;
     }
-    bool8 GetLeftMouseButtonOn()
+    bool GetLeftMouseButtonOn()
     {
         return NewMouseControllerState.m_bLeftButton;
     }
-    bool8 GetFirstXButtonMouseButtonOn();
-    bool8 GetSecondXButtonMouseButtonOn();
-    bool8 GetMsWheelBackward()
+    bool GetFirstXButtonMouseButtonOn();
+    bool GetSecondXButtonMouseButtonOn();
+    bool GetMsWheelBackward()
     {
         return NewMouseControllerState.m_bWheelMovedDown;
     }
-    bool8 GetMsWheelForward()
+    bool GetMsWheelForward()
     {
         return NewMouseControllerState.m_bWheelMovedUp;
     }
@@ -581,35 +581,35 @@ public:
     {
         return NewMouseControllerState.m_fWheelMoved;
     }
-    bool8 GetLeftMouseButtonJustDown()
+    bool GetLeftMouseButtonJustDown()
     {
         return NewMouseControllerState.m_bLeftButton && !OldMouseControllerState.m_bLeftButton;
     }
-    bool8 GetLeftMouseButtonJustUp()
+    bool GetLeftMouseButtonJustUp()
     {
         return !NewMouseControllerState.m_bLeftButton && OldMouseControllerState.m_bLeftButton;
     }
-    bool8 GetRightMouseButtonJustDown()
+    bool GetRightMouseButtonJustDown()
     {
         return NewMouseControllerState.m_bRightButton && !OldMouseControllerState.m_bRightButton;
     }
-    bool8 GetMiddleMouseButtonJustDown()
+    bool GetMiddleMouseButtonJustDown()
     {
         return NewMouseControllerState.m_bMiddleButton && !OldMouseControllerState.m_bMiddleButton;
     }
-    bool8 GetMouseWheelForwardJustDown()
+    bool GetMouseWheelForwardJustDown()
     {
         return NewMouseControllerState.m_bWheelMovedUp && !OldMouseControllerState.m_bWheelMovedUp;
     }
-    bool8 GetMouseWheelBackwardJustDown()
+    bool GetMouseWheelBackwardJustDown()
     {
         return NewMouseControllerState.m_bWheelMovedDown && !OldMouseControllerState.m_bWheelMovedDown;
     }
-    bool8 GetFirstXButtonMouseButtonJustDown()
+    bool GetFirstXButtonMouseButtonJustDown()
     {
         return NewMouseControllerState.m_bMsFirstXButton && !OldMouseControllerState.m_bMsFirstXButton;
     }
-    bool8 GetSecondXButtonMouseButtonJustDown()
+    bool GetSecondXButtonMouseButtonJustDown()
     {
         return NewMouseControllerState.m_bMsSecondXButton && !OldMouseControllerState.m_bMsSecondXButton;
     }

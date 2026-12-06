@@ -336,8 +336,8 @@ public:
     virtual bool MakeAbortable(CPed* pPed, const int iPriority, const CEvent* pEvent);
     virtual bool ProcessPed(CPed* pPed);
     static void FinishAnimLandCB(CAnimBlendAssociation* pAnim, void* pData);
-    bool8 LeftFootLanded();
-    bool8 RightFootLanded();
+    bool LeftFootLanded();
+    bool RightFootLanded();
 };
 
 // CTaskComplexFallToDeath's tuning: the drop speed below which the ped lands without impact, the speed that counts
@@ -679,11 +679,11 @@ private:
 
 class CTaskSimpleJetPack : public CTaskSimple
 {
-    bool8 m_bIsFinished;
-    bool8 m_bAddedIdleAnim;
-    bool8 m_bAnimsReferenced;
-    bool8 m_bAttackButtonPressed;
-    bool8 m_bSwitchedWeapons;
+    bool m_bIsFinished;
+    bool m_bAddedIdleAnim;
+    bool m_bAnimsReferenced;
+    bool m_bAttackButtonPressed;
+    bool m_bSwitchedWeapons;
     int8 m_nThrustStop;
     int8 m_nThrustFwd;
     float m_fThrustStrafe;

@@ -47,7 +47,7 @@ public:
     static CProjectile* ms_apProjectile[MAX_PROJECTILES];
     static void Initialise();
     static void Shutdown();
-    void RemoveFXSystem(bool8 instantly);
+    void RemoveFXSystem(bool instantly);
     static bool AddProjectile(CEntity* pEntProjOwner, eWeaponType ProjType, CVector vecInitialPosition, float ThrowForce, CVector* pFireDirn, CEntity* pTargetEntity);
     static void RemoveProjectile(CProjectileInfo* pProjInfo, CProjectile* pProj);
     static void RemoveNotAdd(CEntity* pProjOwner, eWeaponType ProjType, CVector vecPosn);

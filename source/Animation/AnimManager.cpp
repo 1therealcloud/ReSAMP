@@ -354,7 +354,7 @@ CAnimBlendAssociation* CAnimManager::BlendAnimation(RpClump* pClump, AssocGroupI
         }
         else if (pAnim->IsFlagSet(ABA_FLAG_ISPARTIAL) == isPartial)
         {
-            bool8 blendOut = TRUE;
+            bool blendOut = TRUE;
             if (isFacial)
             {
                 if (!pAnim->IsFlagSet(ABA_FLAG_FACIAL))

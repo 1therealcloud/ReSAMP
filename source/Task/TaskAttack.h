@@ -495,9 +495,9 @@ private:
     bool m_bIsInControl;            // 0x09
     bool m_bMoveControl;            // 0x0a
     bool m_bFiredGun;               // 0x0b
-    bool8 m_bBlockedLOS;            // 0x0c: a byte, as CTaskSimpleGunControl::ProcessPed converts it to bool
+    bool m_bBlockedLOS;             // 0x0c: a byte, as CTaskSimpleGunControl::ProcessPed converts it to bool
     uint8 m_nFireGunThisFrame;      // 0x0d
-    bool8 m_bSkipAim;               // 0x0e
+    bool m_bSkipAim;                // 0x0e
     int8 m_nNextCommand;            // 0x0f
     int8 m_nLastCommand;            // 0x10
     CVector2D m_vecMoveCommand;     // 0x14
@@ -508,11 +508,11 @@ private:
     int16 m_nBurstLength;           // 0x34
     int16 m_nBurstShots;            // 0x36
     uint8 m_nCountDownFrames;       // 0x38
-    bool8 m_armIkInUse;             // 0x39
-    bool8 m_lookIkInUse;            // 0x3a
-    bool8 m_bAimImmediate;          // 0x3b
+    bool m_armIkInUse;              // 0x39
+    bool m_lookIkInUse;             // 0x3a
+    bool m_bAimImmediate;           // 0x3b
 public:
-    CTaskSimpleUseGun(CEntity*, CVector, int8, int16, bool8);
+    CTaskSimpleUseGun(CEntity*, CVector, int8, int16, bool);
     virtual ~CTaskSimpleUseGun();
     void Reset(CPed* pPed, CEntity* pTargetEntity, CVector vecTarget, int8 nCommand, int16 nBurstLength);
     virtual CTask* Clone() const
@@ -564,7 +564,7 @@ public:
         return m_bIsFinished;
     }
     // returned as a byte; CTaskSimpleGunControl::ProcessPed turns it into a bool
-    bool8 IsLineOfSightBlocked()
+    bool IsLineOfSightBlocked()
     {
         return m_bBlockedLOS;
     }
@@ -600,7 +600,7 @@ class CTaskSimpleGunControl : public CTaskSimple
     uint32 m_nNextAttackTime;
     bool m_bFirstTime;
     bool m_bBlockedLOS;
-    bool8 m_bAimImmediate;
+    bool m_bAimImmediate;
     static uint32 DEFAULT_GUN_ATTACK_PERIOD;
 
 public:
@@ -743,11 +743,11 @@ class CTaskSimpleChoking : public CTaskSimple
     CAnimBlendAssociation* m_pAnim;
     uint32 m_nTimeRemaining;
     uint32 m_nTimeStarted;
-    bool8 m_bIsTeargas;
+    bool m_bIsTeargas;
     bool m_bIsFinished;
 
 public:
-    CTaskSimpleChoking(CPed*, bool8);
+    CTaskSimpleChoking(CPed*, bool);
     virtual ~CTaskSimpleChoking();
     virtual CTask* Clone() const
     {
@@ -759,7 +759,7 @@ public:
     }
     virtual bool MakeAbortable(CPed* pPed, const int iPriority, const CEvent* pEvent);
     virtual bool ProcessPed(CPed* pPed);
-    void UpdateChoke(CPed* pPed, CPed* pAttacker, bool8 isTeargas);
+    void UpdateChoke(CPed* pPed, CPed* pAttacker, bool isTeargas);
     static void DeleteAnimChokeCB(CAnimBlendAssociation* pAnim, void* pData);
 };
 
@@ -986,7 +986,7 @@ class CTaskComplexKillPedOnFootArmed : public CTaskComplex
     bool m_bStrafeBack;
     bool m_bShotFiredByPlayerFlag;
     bool m_bNewTarget;
-    bool8 m_bAimImmediate;
+    bool m_bAimImmediate;
     CVector m_vecLosBlockedOurPos;
     CVector m_vecLosBlockedTargetPos;
     uint32 m_nLosBlockedTime;

@@ -15,8 +15,8 @@ struct HeliSearchLight
     float radius;
     float brightness;
     UInt32 UniqueID;
-    bool8 ClipIfColliding;
-    bool8 bRenderGroundLight;
+    bool ClipIfColliding;
+    bool bRenderGroundLight;
     CVector vecEllipseCentre;
     CVector vecEllipseForward;
     CVector vecEllipseSide;
@@ -102,7 +102,7 @@ public:
     UInt32 m_nNextTalkTimer;                               // 0xa08
     FxSystem_c** m_GunflashFxPtrs;                         // 0xa0c
     uint8 m_FiringRateMultiplier;                          // 0xa10
-    bool8 m_bSearchLightOn;                                // 0xa11
+    bool m_bSearchLightOn;                                 // 0xa11
     float m_crashAndBurnTurnSpeed;                         // 0xa14
 
     CHeli(int, UInt8);
@@ -127,9 +127,9 @@ public:
     CVector FindSwatPositionRelativeToHeli(Int32 SwatNumber);
     static void InitHelis();
     static void UpdateHelis();
-    static void AddHeliSearchLight(const CVector& vecSource, const CVector& vecDest, const float radius, const float brightness, UInt32 UniqueID, bool8 clipIfColliding,
-                                   bool8 bRenderGroundLight);
-    static void SearchLightCone(Int32 UniqueID, CVector position, CVector targetPos, float radius, float brightness, bool8 clipIfColliding, bool8 doGroundLight,
+    static void AddHeliSearchLight(const CVector& vecSource, const CVector& vecDest, const float radius, const float brightness, UInt32 UniqueID, bool clipIfColliding,
+                                   bool bRenderGroundLight);
+    static void SearchLightCone(Int32 UniqueID, CVector position, CVector targetPos, float radius, float brightness, bool clipIfColliding, bool doGroundLight,
                                 CVector* pVecEllipseCentre, CVector* pVecEllipseForward, CVector* pVecEllipseSide, bool bFromScript, float topRadius, float normalX, float normalY,
                                 float normalZ);
     static void Pre_SearchLightCone();

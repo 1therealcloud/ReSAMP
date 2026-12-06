@@ -949,7 +949,7 @@ void CRealTimeShadowManager::ReInit()
 
 void CRealTimeShadowManager::DoShadowThisFrame(CPhysical* pPhysical)
 {
-    bool8 isPlayer = false;
+    bool isPlayer = false;
     if (pPhysical->GetIsTypePed())
         isPlayer = ((CPed*)pPhysical)->GetPedType() == PEDTYPE_PLAYER1;
 
@@ -965,8 +965,8 @@ void CRealTimeShadowManager::DoShadowThisFrame(CPhysical* pPhysical)
 CRealTimeShadow* CRealTimeShadowManager::GetRealTimeShadow(CPhysical* pPhysical)
 {
     CRealTimeShadow* pRealTimeShadow = NULL;
-    bool8 shadowsAllowed = true;
-    bool8 isPlayer = false;
+    bool shadowsAllowed = true;
+    bool isPlayer = false;
     if (pPhysical->GetIsTypePed())
         isPlayer = ((CPed*)pPhysical)->GetPedType() == PEDTYPE_PLAYER1;
 
@@ -1007,7 +1007,7 @@ CRealTimeShadow* CRealTimeShadowManager::GetRealTimeShadow(CPhysical* pPhysical)
 
 void CRealTimeShadowManager::ReturnRealTimeShadow(CRealTimeShadow* pRealTimeShadow)
 {
-    bool8 isPlayer = false; // unused: libGTASA's DWARF (1512, const 0)
+    bool isPlayer = false; // unused: libGTASA's DWARF (1512, const 0)
 
     if (m_initialised)
     {

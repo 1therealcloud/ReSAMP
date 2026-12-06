@@ -59,7 +59,7 @@ void CWeaponEffects::Shutdown()
     gpCrossHairTex = NULL;
 }
 
-bool8 CWeaponEffects::IsLockedOn(Int32 Index)
+bool CWeaponEffects::IsLockedOn(Int32 Index)
 {
     return gCrossHair[Index].m_bLockedOn;
 }

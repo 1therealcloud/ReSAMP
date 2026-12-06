@@ -54,7 +54,7 @@ private:
     void UnderWaterLevel(const CVector&, CVector, tWaterLevel*);
     void SimpleCalcBuoyancy(CPhysical* pPhysical);
     float SimpleSumBuoyancyData(CVector& WaterLevelLocation, tWaterLevel WaterLevelStatus);
-    void AddSplashParticles(CPhysical* pPhysical, CVector pos1, CVector pos2, CVector normal, bool8 isPed);
+    void AddSplashParticles(CPhysical* pPhysical, CVector pos1, CVector pos2, CVector normal, bool isPed);
     void FindWaterLevelNorm(const CVector& ShipPos, CVector* pWaterLevelLocation, tWaterLevel* pWaterLevelStatus, CVector* pVecNormal);
 
 public:

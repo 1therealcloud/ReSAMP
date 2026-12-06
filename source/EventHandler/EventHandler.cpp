@@ -1102,7 +1102,7 @@ void CEventHandler::ComputePedCollisionWithPedResponse(CEvent* pEvent, CTask* pT
                     }
                 }
 
-                bool8 doResponse = false;
+                bool doResponse = false;
                 doResponse =
                     !sameGang || pOtherPed == pOtherPedGroupLeader || (pPedGroupLeader && pPedGroupLeader->GetPedIntelligence()->GetMoveStateFromGoToTask() == PEDMOVE_STILL);
 

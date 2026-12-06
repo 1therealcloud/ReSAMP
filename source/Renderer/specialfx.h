@@ -225,7 +225,7 @@ public:
     float m_roofHeight;
     CVector m_lastPosition;
     uint32 m_OnScreenTestTime;
-    bool8 AddMarker(u_native nIdentifier, uint16 nType, float fSize, uint8 setr, uint8 setg, uint8 setb, uint8 seta, uint16 nPeriod, float fPulseFrac, int16 nRotRate);
+    bool AddMarker(u_native nIdentifier, uint16 nType, float fSize, uint8 setr, uint8 setg, uint8 setb, uint8 seta, uint16 nPeriod, float fPulseFrac, int16 nRotRate);
     void DeleteMarkerObject();
     void Render();
     void UpdateZCoordinate(CVector vecTempPlayerPos, float fSize);
@@ -236,7 +236,7 @@ public:
 class C3dMarkers
 {
 private:
-    static bool8 IgnoreRenderLimit;
+    static bool IgnoreRenderLimit;
 
 public:
     struct user3dMarkers
@@ -284,7 +284,7 @@ public:
     static void Render();
     static RpClump* LoadMarker(const char* name);
     static void PlaceMarkerCone(u_native nIdentifier, CVector& vecPosition, float fSize, uint8 r, uint8 g, uint8 b, uint8 a, uint16 nPeriod, float fPulseFrac, int16 nRotRate,
-                                bool8 useCollision);
+                                bool useCollision);
     static C3dMarker* PlaceMarker(u_native nIdentifier, uint16 nType, CVector& vecPosition, float fSize, uint8 r, uint8 g, uint8 b, uint8 a, uint16 nPeriod, float fPulseFrac,
                                   int16 nRotRate, float normalX, float normalY, float normalZ, bool zCheck);
     static C3dMarker* PlaceMarkerSet(u_native nIdentifier, uint16 nType, CVector& vecPosition, float fSize, uint8 r, uint8 g, uint8 b, uint8 a, uint16 nPeriod, float fPulseFrac,

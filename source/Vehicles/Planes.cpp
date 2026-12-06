@@ -723,7 +723,7 @@ void CPlane::VehicleDamage(float fImpulse, uint16 nPieceType, CEntity* pDamageEn
     }
     else
     {
-        bool8 bIgnore = false;
+        Bool8 bIgnore = false;
         if (!CanVehicleBeDamaged(pDamageEntity, weaponType, &bIgnore))
             return;
 

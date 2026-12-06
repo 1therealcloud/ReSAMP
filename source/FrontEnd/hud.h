@@ -108,10 +108,10 @@ public:
 
     static void Shutdown();
     static void ReInitialise();
-    static void GetRidOfAllHudMessages(bool8 bIgnoreMissionTitle);
+    static void GetRidOfAllHudMessages(bool bIgnoreMissionTitle);
     // the label's name, not Android's (PC only)
     static float GetYPosBasedOnHealth(uint8 player, float initial_pos, int8 adjuster);
-    static void SetZoneName(char* pZoneName, bool8 forced);
+    static void SetZoneName(char* pZoneName, bool forced);
     static void SetVehicleName(char* pVehName);
     static void SetMessage(char* pMessage);
     static void SetBigMessage(char* pMessage, UInt16 Row);
@@ -175,9 +175,9 @@ public:
     static Int32 m_ClockState; // labelled EnableClock
     static UInt32 m_LastBreathTime;
     static CSprite2d Sprites[HUD_END];
-    static bool8 bScriptDontDisplayRadar;
-    static bool8 bScriptDontDisplayVehicleName;
-    static bool8 bScriptDontDisplayAreaName;
+    static bool bScriptDontDisplayRadar;
+    static bool bScriptDontDisplayVehicleName;
+    static bool bScriptDontDisplayAreaName;
 
     // PC's help messages, which Android draws with a widget: the names are the labels'
 };

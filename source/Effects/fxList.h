@@ -38,5 +38,5 @@ public:
         return item->m_next;
     }
     ListItem_c* GetPrev(ListItem_c* item);
-    ListItem_c* GetItemOffset(bool8 head, int32 offset);
+    ListItem_c* GetItemOffset(bool head, int32 offset);
 };

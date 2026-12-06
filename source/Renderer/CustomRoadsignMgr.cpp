@@ -12,7 +12,7 @@ static RwUInt8* pLockedCharsetRaster;
 
 RwTexture* CCustomRoadsignMgr::pCharsetTex;
 
-bool8 CCustomRoadsignMgr::Initialise()
+bool CCustomRoadsignMgr::Initialise()
 {
     int32 particleTxdId = CTxdStore::FindTxdSlot("particle");
 
@@ -772,7 +772,7 @@ static void getCharPXPY(uint8 letter, int32* PX, int32* PY)
     *PY = py;
 }
 
-static bool8 drawPlateTextEE(char* TheText, int32 nNumLetters, RwRaster* pCharsetRaster, uint16* pPalette1555, RwRaster* pPlateRaster)
+static bool drawPlateTextEE(char* TheText, int32 nNumLetters, RwRaster* pCharsetRaster, uint16* pPalette1555, RwRaster* pPlateRaster)
 {
     uint8* pDestRaster = RwRasterLock(pPlateRaster, 0, rwRASTERLOCKWRITE | rwRASTERLOCKNOFETCH);
     if (!pDestRaster)

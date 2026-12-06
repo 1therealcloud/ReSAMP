@@ -1741,7 +1741,7 @@ bool CDecisionMakerTypes::HasResponse(const CPed& ped, const int* pEventTypes, c
     return bHasResponse;
 }
 
-int CDecisionMakerTypes::AddDecisionMaker(const CDecisionMaker& decisionMaker, const uint8 iType, const bool8 bDecisionMakerForMission)
+int CDecisionMakerTypes::AddDecisionMaker(const CDecisionMaker& decisionMaker, const uint8 iType, const bool bDecisionMakerForMission)
 {
     int iDecisionMakerID = -1;
     int i;
@@ -1848,7 +1848,7 @@ void CDecisionMakerTypes::AddEventResponse(const int iDecisionMakerIndex, const 
     decisionMaker.AddEventResponse(index, iTaskType, pProbs, pBools);
 }
 
-int CDecisionMakerTypesFileLoader::LoadDecisionMaker(const char* pFileName, const uint8 iType, const bool8 bDecisionMakerForMission)
+int CDecisionMakerTypesFileLoader::LoadDecisionMaker(const char* pFileName, const uint8 iType, const bool bDecisionMakerForMission)
 {
     CDecisionMaker d;
     LoadDecisionMaker(pFileName, d);
@@ -3029,9 +3029,9 @@ CVehicle* CPedIntelligence::IsInACarOrEnteringOne()
     return NULL;
 }
 
-// bool8 and TRUE/FALSE, where Android returns bool: its callers (CTaskComplexWanderStandard::WillChat) test al and
-// setne, which a bool8 return gives, and this body sets all of eax, which the int constants give
-bool8 CPedIntelligence::AreFriends(const CPed& ped1, const CPed& ped2)
+// bool and TRUE/FALSE, where Android returns bool: its callers (CTaskComplexWanderStandard::WillChat) test al and
+// setne, which a bool return gives, and this body sets all of eax, which the int constants give
+bool CPedIntelligence::AreFriends(const CPed& ped1, const CPed& ped2)
 {
     return ped1.GetPedIntelligence()->IsFriendlyWith(ped2) || ped2.GetPedIntelligence()->IsFriendlyWith(ped1) ? TRUE : FALSE;
 }
@@ -3184,7 +3184,7 @@ void CPedIntelligence::RecordEventForScript(const int iEventType, const int iEve
     }
 }
 
-bool8 CPedIntelligence::HasInterestingEntites()
+bool CPedIntelligence::HasInterestingEntites()
 {
     for (int32 i = 0; i < 3; i++)
     {
@@ -3194,7 +3194,7 @@ bool8 CPedIntelligence::HasInterestingEntites()
     return false;
 }
 
-bool8 CPedIntelligence::IsInterestingEntity(CEntity* pEntity)
+bool CPedIntelligence::IsInterestingEntity(CEntity* pEntity)
 {
     for (int32 i = 0; i < 3; i++)
     {

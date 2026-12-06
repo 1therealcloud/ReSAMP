@@ -41,7 +41,7 @@ public:
     virtual void StopTimer(const CEvent* pEvent) {}
     virtual bool MakeAbortable(CPed*, const int, const CEvent*) = 0;
     static bool IsTaskPtr(void* pData);
-    static bool8 IsGoToTask(const CTask* pTask);
+    static bool IsGoToTask(const CTask* pTask);
 };
 
 class CTaskSimple : public CTask

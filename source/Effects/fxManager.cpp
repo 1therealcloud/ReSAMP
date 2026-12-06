@@ -21,7 +21,7 @@ FxManager_c::FxManager_c()
 
 FxManager_c::~FxManager_c() {}
 
-bool8 FxManager_c::Init()
+bool FxManager_c::Init()
 {
     m_fxMemPool.Init();
 
@@ -121,7 +121,7 @@ void FxManager_c::Update(RwCamera* camPtr, float deltaTime)
     }
 }
 
-void FxManager_c::Render(RwCamera* camPtr, bool8 doHeatHaze)
+void FxManager_c::Render(RwCamera* camPtr, bool doHeatHaze)
 {
     float brightness = 1.0f;
 
@@ -144,17 +144,17 @@ void FxManager_c::Render(RwCamera* camPtr, bool8 doHeatHaze)
     RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void*)TRUE);
 }
 
-FxSystem_c* FxManager_c::CreateFxSystem(char* bpName, RwMatrix* offsetMat, RwMatrix* parentMat, bool8 forceCreation)
+FxSystem_c* FxManager_c::CreateFxSystem(char* bpName, RwMatrix* offsetMat, RwMatrix* parentMat, bool forceCreation)
 {
     return CreateFxSystem(FindFxSystemBP(bpName), offsetMat, parentMat, forceCreation);
 }
 
-FxSystem_c* FxManager_c::CreateFxSystem(char* bpName, RwV3d* offsetPos, RwMatrix* parentMat, bool8 forceCreation)
+FxSystem_c* FxManager_c::CreateFxSystem(char* bpName, RwV3d* offsetPos, RwMatrix* parentMat, bool forceCreation)
 {
     return CreateFxSystem(FindFxSystemBP(bpName), offsetPos, parentMat, forceCreation);
 }
 
-bool8 FxManager_c::ShouldCreate(FxSystemBP_c* fxSysBPPtr, RwMatrix* offsetMat, RwMatrix* parentMat, bool8 forceCreation)
+bool FxManager_c::ShouldCreate(FxSystemBP_c* fxSysBPPtr, RwMatrix* offsetMat, RwMatrix* parentMat, bool forceCreation)
 {
     if (forceCreation)
         return true;
@@ -181,7 +181,7 @@ bool8 FxManager_c::ShouldCreate(FxSystemBP_c* fxSysBPPtr, RwMatrix* offsetMat, R
     return true;
 }
 
-FxSystem_c* FxManager_c::CreateFxSystem(FxSystemBP_c* fxSysBPPtr, RwMatrix* offsetMat, RwMatrix* parentMat, bool8 forceCreation)
+FxSystem_c* FxManager_c::CreateFxSystem(FxSystemBP_c* fxSysBPPtr, RwMatrix* offsetMat, RwMatrix* parentMat, bool forceCreation)
 {
     if (fxSysBPPtr == NULL)
         return NULL;
@@ -204,7 +204,7 @@ FxSystem_c* FxManager_c::CreateFxSystem(FxSystemBP_c* fxSysBPPtr, RwMatrix* offs
     return fxSysPtr;
 }
 
-FxSystem_c* FxManager_c::CreateFxSystem(FxSystemBP_c* fxSysBPPtr, RwV3d* offsetPos, RwMatrix* parentMat, bool8 forceCreation)
+FxSystem_c* FxManager_c::CreateFxSystem(FxSystemBP_c* fxSysBPPtr, RwV3d* offsetPos, RwMatrix* parentMat, bool forceCreation)
 {
     if (fxSysBPPtr == NULL)
         return NULL;
@@ -325,7 +325,7 @@ void FxManager_c::FreeUpParticle()
     // splice gives that only with `if (...FreePrtFromSystem(pFxSys)) done = true;`. Android's
     // `done = ...FreePrtFromSystem(...)` leaves done as const_value 0. The call's row is two lines below the test, and
     // the epilogue's is eight
-    bool8 done = false;
+    bool done = false;
 
     while (!done)
     {

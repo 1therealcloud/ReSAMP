@@ -2,9 +2,9 @@
 
 #include "../FrontEnd/Frontend.h"
 
-bool8 CLocalisation::frenchGame;
-bool8 CLocalisation::germanGame;
-bool8 CLocalisation::nastyGame;
+bool CLocalisation::frenchGame;
+bool CLocalisation::germanGame;
+bool CLocalisation::nastyGame;
 
 void CLocalisation::Initialise()
 {
@@ -27,68 +27,68 @@ void CLocalisation::SetFrenchGame()
     nastyGame = true;
 }
 
-// The getters return their flags as 0 or 1 (the bool8 is compared with 0)
-bool8 CLocalisation::GermanGame()
+// The getters return their flags as 0 or 1 (the bool is compared with 0)
+bool CLocalisation::GermanGame()
 {
     if (germanGame)
         return true;
     return false;
 }
 
-bool8 CLocalisation::Metric()
+bool CLocalisation::Metric()
 {
     if (FrontEndMenuManager.m_PrefsLanguage == LANGUAGE_ENGLISH)
         return false;
     return true;
 }
 
-bool8 CLocalisation::Blood()
+bool CLocalisation::Blood()
 {
     return true;
 }
 
 // unlike the rest, this one's true here whatever nastyGame is
-bool8 CLocalisation::KickingWhenDown()
+bool CLocalisation::KickingWhenDown()
 {
     return true;
 }
 
-bool8 CLocalisation::ShootLimbs()
-{
-    if (!nastyGame)
-        return false;
-    return true;
-}
-
-bool8 CLocalisation::KnockDownPeds()
+bool CLocalisation::ShootLimbs()
 {
     if (!nastyGame)
         return false;
     return true;
 }
 
-bool8 CLocalisation::KillFrenzy()
+bool CLocalisation::KnockDownPeds()
 {
     if (!nastyGame)
         return false;
     return true;
 }
 
-bool8 CLocalisation::StealFromDeadPed()
+bool CLocalisation::KillFrenzy()
 {
     if (!nastyGame)
         return false;
     return true;
 }
 
-bool8 CLocalisation::KillPeds()
+bool CLocalisation::StealFromDeadPed()
 {
     if (!nastyGame)
         return false;
     return true;
 }
 
-bool8 CLocalisation::PedsOnFire()
+bool CLocalisation::KillPeds()
+{
+    if (!nastyGame)
+        return false;
+    return true;
+}
+
+bool CLocalisation::PedsOnFire()
 {
     if (!nastyGame)
         return false;

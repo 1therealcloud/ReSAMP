@@ -239,7 +239,7 @@ public:
     static void Shutdown();
     static int32 GetNewUniqueBlipIndex(int32 ArrayIndex);
     static int32 GetActualBlipArrayIndex(int32 Index);
-    static bool8 DisplayThisBlip(int32 nIndex, int8 force);
+    static bool DisplayThisBlip(int32 nIndex, int8 force);
     static float LimitRadarPoint(CVector2D& radarPt);
     static void LimitToMap(float* pXPos, float* pYPos);
     static UInt8 CalculateBlipAlpha(float AlphaMultiplier);
@@ -248,7 +248,7 @@ public:
     static void TransformRealWorldPointToRadarSpace(CVector2D& radarPt, const CVector2D& worldPt);
     static void TransformRadarPointToRealWorldSpace(CVector2D& worldPt, const CVector2D& radar);
     static void TransformRealWorldToTexCoordSpace(CVector2D& texCoord, const CVector2D& worldPt, int32 tileX, int32 tileY);
-    static UInt32 GetRadarTraceColour(UInt32 nColourIndex, bool8 bBrightness, bool8 bFriend);
+    static UInt32 GetRadarTraceColour(UInt32 nColourIndex, bool bBrightness, bool bFriend);
     static int32 SetCoordBlip(eBlipType BlpType, CVector vecPosition, UInt32 nColour, eBlipDisplay DispFlag, Char* pScriptName);
     static int32 SetShortRangeCoordBlip(eBlipType BlpType, CVector vecPosition, UInt32 nColour, eBlipDisplay DispFlag, Char* pScriptName);
     static int32 SetEntityBlip(eBlipType BlpType, Int32 IndexInPool, UInt32 nColour, eBlipDisplay DispFlag, Char* pScriptName);
@@ -267,12 +267,12 @@ public:
     static void CalculateCachedSinCos();
     static void DrawRotatingRadarSprite(CSprite2d* pSprite, float fXPos, float fYPos, float angle, UInt32 Width, UInt32 Height, CRGBA colour);
     static void DrawYouAreHereSprite(float fXPos, float fYPos);
-    static void AddBlipToLegendList(bool8 ArrowBlip, int32 BlipIndex);
+    static void AddBlipToLegendList(bool ArrowBlip, int32 BlipIndex);
     static void SetRadarMarkerState(int32 ActualIndex, Bool8 NewState);
     static void DrawRadarMask();
     static void SetMapCentreToPlayerCoords();
-    static void DrawCoordBlip(int32 BlipIndex, bool8 bDrawSpriteBlip);
-    static void DrawEntityBlip(int32 BlipIndex, bool8 bDrawSpriteBlip);
+    static void DrawCoordBlip(int32 BlipIndex, bool bDrawSpriteBlip);
+    static void DrawEntityBlip(int32 BlipIndex, bool bDrawSpriteBlip);
     static void ShowRadarTraceWithHeight(float fXPos, float fYPos, UInt32 Size, UInt8 R, UInt8 G, UInt8 B, UInt8 A, uint8 h);
     static void DrawMap();
     // PC's takes no argument: CHud::DrawRadar jumps to it with nothing pushed, and it reads none (Android's takes the

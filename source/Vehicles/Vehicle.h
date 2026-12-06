@@ -182,7 +182,7 @@ typedef struct
 class CVehicle : public CPhysical
 {
 public:
-    static bool8 ms_forceVehicleLightsOff;
+    static bool ms_forceVehicleLightsOff;
     static float ms_fRailTrackResistance;
     static float m_fAirResistanceMult;
     static float ms_fRailTrackResistanceDefault;
@@ -441,7 +441,7 @@ public:
     {
         return false;
     }
-    virtual void ProcessDrivingAnims(CPed* pPed, bool8 playRadioAnim);
+    virtual void ProcessDrivingAnims(CPed* pPed, bool playRadioAnim);
     virtual CRideAnimData* GetRideAnimData()
     {
         return NULL;
@@ -581,7 +581,7 @@ public:
     CVector GetPlaneGunsPosition(int num);
     uint32 GetPlaneOrdnanceRateOfFire(eOrdnanceType iType);
     CVector GetPlaneOrdnancePosition(eOrdnanceType iType);
-    bool8 CustomCarPlate_TextureCreate(class CVehicleModelInfo* pModelInfo);
+    bool CustomCarPlate_TextureCreate(class CVehicleModelInfo* pModelInfo);
     bool IsPassenger(const CPed* pPed) const;
     bool CanPedLeanOut(CPed* pPed) const;
     bool IsPassenger(int iModelIndex) const;
@@ -657,7 +657,7 @@ public:
     Bool8 IsOnItsSide() const;
     bool CanBeDriven() const;
     bool UsesSiren() const;
-    bool8 CarHasRoof() const;
+    bool CarHasRoof() const;
     static void* operator new(size_t nSize);
     static void operator delete(void* pVoid);
     bool UsesTandemSeating() const
@@ -684,15 +684,15 @@ public:
     void UpdateTrailerLink(bool bApplyFullVelocityAtHookUp, bool bApplyDistToSpeed);
     bool IsSphereTouchingVehicle(float CenterX, float CenterY, float CenterZ, float Radius);
     void MakeDirty(CColPoint& WheelColPoint);
-    bool8 GetVehicleLightsStatus();
-    void DoHeadLightReflectionSingle(CMatrix& matVehicle, bool8 isRight);
+    bool GetVehicleLightsStatus();
+    void DoHeadLightReflectionSingle(CMatrix& matVehicle, bool isRight);
     void DoHeadLightReflectionTwin(CMatrix& matVehicle);
-    void DoHeadLightReflection(CMatrix& matVehicle, uint32 nLightFlags, bool8 doLeft, bool8 doRight);
+    void DoHeadLightReflection(CMatrix& matVehicle, uint32 nLightFlags, bool doLeft, bool doRight);
     bool IsAlarmActivated() const
     {
         return CarAlarmState != 0 && CarAlarmState != CAR_ALARM_FITTED && GetStatus() != STATUS_WRECKED;
     }
-    void DoHeadLightBeam(int32 lightId, CMatrix& matVehicle, bool8 isRight);
+    void DoHeadLightBeam(int32 lightId, CMatrix& matVehicle, bool isRight);
     void ProcessCarAlarm();
     void DoFixedMachineGuns();
     void FireFixedMachineGuns();
@@ -708,10 +708,10 @@ public:
     }
     void ExtinguishCarFire();
     static bool s_bPlaneGunsEjectShellCasings;
-    bool8 DoTailLightEffect(int32 lightId, CMatrix& matVehicle, bool8 isRight, bool8 forcedOff, uint32 nLightFlags, bool8 lightsOn);
-    bool8 DoHeadLightEffect(int32 lightId, CMatrix& matVehicle, bool8 isRight, bool8 forcedOff);
+    bool DoTailLightEffect(int32 lightId, CMatrix& matVehicle, bool isRight, bool forcedOff, uint32 nLightFlags, bool lightsOn);
+    bool DoHeadLightEffect(int32 lightId, CMatrix& matVehicle, bool isRight, bool forcedOff);
     void ApplyBoatWaterResistance(struct tBoatHandlingData* pBoatHandling, float fVolumeUnderWater);
-    bool32 AddWheelDirtAndWater(CColPoint& WheelColPoint, bool32 bProduceWheelDrops, bool8 bWheelsSpinning, bool8 bWheelInWater);
+    bool32 AddWheelDirtAndWater(CColPoint& WheelColPoint, bool32 bProduceWheelDrops, bool bWheelsSpinning, bool bWheelInWater);
     bool BladeColSectorList(class CPtrList& list, CColModel& TestColModel, CMatrix& mat, int16 nAxis, float fImpactMult);
 
     // sa-mp's CVehicle wrappers (VehicleScript.cpp)

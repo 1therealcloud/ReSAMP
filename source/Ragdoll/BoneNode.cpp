@@ -12,7 +12,7 @@ BoneNode_c::BoneNode_c() {}
 
 BoneNode_c::~BoneNode_c() {}
 
-bool8 BoneNode_c::Init(int32 boneTag, RpHAnimBlendInterpFrame* pAnimKeyFrame)
+bool BoneNode_c::Init(int32 boneTag, RpHAnimBlendInterpFrame* pAnimKeyFrame)
 {
     m_boneTag = boneTag;
     m_pAnimKeyFrame = pAnimKeyFrame;
@@ -46,7 +46,7 @@ void BoneNode_c::InitLimits()
     m_maxLimit.z = boneInfo.poseRots[2] + boneInfo.zLimits[1];
 }
 
-void BoneNode_c::ClampLimitsDefault(bool8 xAxis, bool8 yAxis, bool8 zAxis)
+void BoneNode_c::ClampLimitsDefault(bool xAxis, bool yAxis, bool zAxis)
 {
     static bool bTestSkipClampDefault = true;
 
@@ -63,7 +63,7 @@ void BoneNode_c::ClampLimitsDefault(bool8 xAxis, bool8 yAxis, bool8 zAxis)
     }
 }
 
-void BoneNode_c::ClampLimitsCurrent(bool8 xAxis, bool8 yAxis, bool8 zAxis)
+void BoneNode_c::ClampLimitsCurrent(bool xAxis, bool yAxis, bool zAxis)
 {
     static bool bTestSkipClampCurrent = true;
 
@@ -342,7 +342,7 @@ BoneNodeManager_c::BoneNodeManager_c() {}
 
 BoneNodeManager_c::~BoneNodeManager_c() {}
 
-bool8 BoneNodeManager_c::Init()
+bool BoneNodeManager_c::Init()
 {
     for (int32 i = 0; i < 128; i++)
         m_boneNodePool.AddItem(&m_boneNodes[i]);

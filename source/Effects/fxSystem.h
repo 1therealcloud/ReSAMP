@@ -51,7 +51,7 @@ public:
     FxSphere_c();
     static void* operator new(size_t nSize, int32 allocMethod);
     static void operator delete(void* pMem);
-    bool8 IsCollision(FxSphere_c* sphere);
+    bool IsCollision(FxSphere_c* sphere);
     float GetDistToPlane(FxPlane_c* plane);
 };
 
@@ -111,11 +111,11 @@ public:
     static void* operator new(size_t nSize);
 
 private:
-    bool8 Load(char* filename, s_native fileId, int32 version);
+    bool Load(char* filename, s_native fileId, int32 version);
     void Unload();
     int32 Update(float deltaTime);
-    void Render(RwCamera* camPtr, float brightness, bool8 doHeatHaze);
-    bool8 FreePrtFromSystem(FxSystem_c* pFxSys);
+    void Render(RwCamera* camPtr, float brightness, bool doHeatHaze);
+    bool FreePrtFromSystem(FxSystem_c* pFxSys);
 
 public:
     void SetBoundingSphere(RwV3d* center, float radius);
@@ -154,18 +154,18 @@ class FxSystem_c : public ListItem_c
     RwMatrix m_offsetMat;
     int8 m_playStatus;
     int8 m_killStatus;
-    bool8 m_useConstTime;
+    bool m_useConstTime;
     float m_currTime;
     float m_distToCam;
     uint16 m_constTime_ui16;
     uint16 m_rateMult_ui16;
     uint16 m_timeMult_ui16;
-    bool8 m_allocatedParentMat : 1;
-    bool8 m_createLocal : 1;
-    bool8 m_useZTest : 1;
-    bool8 m_stopParticleCreation : 1;
-    bool8 m_prevCulled : 1;
-    bool8 m_mustCreatePrts : 1;
+    bool m_allocatedParentMat : 1;
+    bool m_createLocal : 1;
+    bool m_useZTest : 1;
+    bool m_stopParticleCreation : 1;
+    bool m_prevCulled : 1;
+    bool m_mustCreatePrts : 1;
     float m_loopInterval;
     RwV3d m_velAdd;
     FxSphere_c* m_boundingSphere;
@@ -181,29 +181,29 @@ public:
     void PlayAndKill();
     void Kill();
     void AttachToBone(CEntity* pEntity, int32 boneTag);
-    void AddParticle(RwV3d* pos, RwV3d* vel, float timeSince, FxPrtMult_c* fxMults, float zRot, float lightMult, float lightMultLimit, bool8 createLocal);
-    void AddParticle(RwMatrix* mat, RwV3d* vel, float timeSince, FxPrtMult_c* fxMults, float zRot, float lightMult, float lightMultLimit, bool8 createLocal);
-    void EnablePrim(int32 primId, bool8 on);
+    void AddParticle(RwV3d* pos, RwV3d* vel, float timeSince, FxPrtMult_c* fxMults, float zRot, float lightMult, float lightMultLimit, bool createLocal);
+    void AddParticle(RwMatrix* mat, RwV3d* vel, float timeSince, FxPrtMult_c* fxMults, float zRot, float lightMult, float lightMultLimit, bool createLocal);
+    void EnablePrim(int32 primId, bool on);
     void SetMatrix(RwMatrix* mat);
     void SetOffsetPos(RwV3d* pos);
-    void SetConstTime(bool8 on, float time);
+    void SetConstTime(bool on, float time);
     void SetRateMult(float rateMult);
     void SetVelAdd(RwV3d* vel);
     void CopyParentMatrix();
     void GetCompositeMatrix(RwMatrix* compMat);
     int32 GetPlayStatus();
-    void SetLocalParticles(bool8 on);
+    void SetLocalParticles(bool on);
     int32 ForAllParticles(particleCB particleCB, void* userPtr);
     static void UpdateBoundingBoxCB(Particle_c* prtPtr, int32 type, void** userPtr);
     void GetBoundingBox(FxBox_c* bBox);
-    bool8 GetBoundingSphereWld(FxSphere_c* bSphere);
+    bool GetBoundingSphereWld(FxSphere_c* bSphere);
     void SetBoundingSphere(FxSphere_c* bSphere);
-    void SetMustCreatePrts(bool8 on);
+    void SetMustCreatePrts(bool on);
 
 private:
-    bool8 Init(FxSystemBP_c* fxSysBPPtr, RwMatrix* offsetMat, RwMatrix* parentMat);
+    bool Init(FxSystemBP_c* fxSysBPPtr, RwMatrix* offsetMat, RwMatrix* parentMat);
     void Exit();
-    bool8 Update(RwCamera* camPtr, float deltaTime);
-    bool8 IsVisible();
+    bool Update(RwCamera* camPtr, float deltaTime);
+    bool IsVisible();
     void DoFxAudio(CVector fxPos);
 };

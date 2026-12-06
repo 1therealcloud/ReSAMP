@@ -250,7 +250,7 @@ void CMessages::AddMessageJumpQ(char* pText, UInt32 Duration, UInt16 Colour, boo
     }
 }
 
-void CMessages::ClearMessages(bool8 bIgnoreMissionTitle)
+void CMessages::ClearMessages(bool bIgnoreMissionTitle)
 {
     Int16 C, Counter2;
 
@@ -753,7 +753,7 @@ void CMessages::ClearThisBigPrint(char* pText)
     }
 }
 
-void CMessages::ClearAllMessagesDisplayedByGame(bool8 bIgnoreMissionTitle)
+void CMessages::ClearAllMessagesDisplayedByGame(bool bIgnoreMissionTitle)
 {
     ClearMessages(bIgnoreMissionTitle);
     ClearPreviousBriefArray();

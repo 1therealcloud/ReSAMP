@@ -2044,7 +2044,7 @@ void CBike::PreRender()
     if (GetStatus() == STATUS_PHYSICS || GetStatus() == STATUS_PLAYER || GetStatus() == STATUS_PLAYER_PLAYBACKFROMBUFFER || GetStatus() == STATUS_SIMPLE)
     {
         // set when the rear wheel skids, and flag 4 goes on when it isn't
-        bool8 bDoFrontSkidSmoke = false;
+        bool bDoFrontSkidSmoke = false;
         if (m_aWheelState[1] == WS_SKIDDING)
             bDoFrontSkidSmoke = true;
 
@@ -2952,7 +2952,7 @@ void CBike::GetCorrectedWorldDoorPosition(CVector& vecPosToRunTo, CVector vecAni
     vecPosToRunTo += GetPosition();
 }
 
-void CBike::ProcessDrivingAnims(CPed* pPed, bool8 playRadioAnim)
+void CBike::ProcessDrivingAnims(CPed* pPed, bool playRadioAnim)
 {
     if (!m_nFlags.bOffscreen || GetStatus() == STATUS_PLAYER)
         ProcessRiderAnims(pPed, this, &RideAnimData, pBikeHandling, 0);

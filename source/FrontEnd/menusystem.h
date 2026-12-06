@@ -47,14 +47,14 @@ public:
     Int32 SecondNumberToInsert[MAX_MENU_COLUMNS][MAX_MENU_ITEMS];
     char ColumnHeader[MAX_MENU_COLUMNS][MENU_ITEM_TEXT_LENGTH];
     char MainHeader[MENU_ITEM_TEXT_LENGTH];
-    bool8 ItemActive[MAX_MENU_ITEMS];
-    bool8 ItemHighlight[MAX_MENU_ITEMS];
+    bool ItemActive[MAX_MENU_ITEMS];
+    bool ItemHighlight[MAX_MENU_ITEMS];
     uint8 ItemOrientation[MAX_MENU_COLUMNS];
     int8 HeaderOrientation[MAX_MENU_COLUMNS];
     uint8 TotalItemsInThisMenu;
     uint8 TotalColumnsInThisMenu;
-    bool8 InputEnabled;
-    bool8 UseDPad;
+    bool InputEnabled;
+    bool UseDPad;
     float ColumnSize[MAX_MENU_COLUMNS];
     float x_pos;
     float y_pos;
@@ -74,22 +74,22 @@ enum
 class CMenuSystem
 {
 public:
-    static bool8 MenuInUse[MAX_NUM_MENUS];
+    static bool MenuInUse[MAX_NUM_MENUS];
     static int8 CurrentMenuInUse;
 
 private:
     static uint8 num_menus_in_use;
 
 public:
-    static uint8 CreateNewMenu(uint8 type, char* Header, float x, float y, float column_size, uint8 num_columns, bool8 input, bool8 border, uint8 orientation);
+    static uint8 CreateNewMenu(uint8 type, char* Header, float x, float y, float column_size, uint8 num_columns, bool input, bool border, uint8 orientation);
     static void SwitchOffMenu(uint8 id);
     static void Process(int8 menu_num);
     static int8 CheckForAccept(uint8 id);
     static int8 CheckForSelected(uint8 id);
     static void SetActiveMenuItem(uint8 id, int8 item);
-    static void ActivateItems(uint8 id, bool8 active1, bool8 active2, bool8 active3, bool8 active4, bool8 active5, bool8 active6, bool8 active7, bool8 active8, bool8 active9,
-                              bool8 active10, bool8 active11, bool8 active12);
-    static void ActivateOneItem(uint8 id, uint8 item, bool8 active);
+    static void ActivateItems(uint8 id, bool active1, bool active2, bool active3, bool active4, bool active5, bool active6, bool active7, bool active8, bool active9, bool active10,
+                              bool active11, bool active12);
+    static void ActivateOneItem(uint8 id, uint8 item, bool active);
     static void SetColumnHeader(uint8 id, uint8 column, char* Item);
     static void InsertOneMenuItem(uint8 id, uint8 column, uint8 item, char* Item);
     static void InsertOneMenuItemWithNumber(UInt8 MenuIndex, UInt8 ColumnIndex, UInt8 RowIndex, char* String, Int32 FirstNumber, Int32 SecondNumber);
@@ -105,9 +105,9 @@ public:
     static void Initialise();
 
 private:
-    static void Display(uint8 id, bool8 selected);
-    static void DisplayStandardMenu(uint8 id, bool8 selected);
-    static void DisplayGridMenu(uint8 id, bool8 selected);
+    static void Display(uint8 id, bool selected);
+    static void DisplayStandardMenu(uint8 id, bool selected);
+    static void DisplayGridMenu(uint8 id, bool selected);
     static void Input(uint8 id);
     static void InputStandardMenu(uint8 id);
     static void InputGridMenu(uint8 id);

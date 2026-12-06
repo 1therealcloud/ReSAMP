@@ -31,7 +31,7 @@ typedef struct
     C2dEffect* pEffects[MAX_INTERIOR_EFFECT_PARTS];
     int32 effectIds[MAX_INTERIOR_EFFECT_PARTS];
     float distSq;
-    bool8 culled;
+    bool culled;
 } InteriorEffectInfo_t;
 
 typedef struct
@@ -40,7 +40,7 @@ typedef struct
     int32 modelIndex;
     int32 interiorId;
     CVector pos;
-    bool8 isStolen;
+    bool isStolen;
 } StealableInfo_t;
 
 class InteriorManager_c
@@ -60,27 +60,27 @@ class InteriorManager_c
     StealableInfo_t m_stealableInfos[MAX_STEALABLE_INFOS];
     CEntryExit* m_pEntryExit;
     CRect m_entryExitRect;
-    bool8 m_freeze;
-    bool8 m_active;
+    bool m_freeze;
+    bool m_active;
     int32 m_timeLastPickupsGenerated;
 
 public:
-    bool8 Init();
+    bool Init();
     void Exit();
     bool Update();
-    void Activate(bool8 active);
-    bool8 GetBoundingBox(CEntity* pEntity, CVector* pCorners);
+    void Activate(bool active);
+    bool GetBoundingBox(CEntity* pEntity, CVector* pCorners);
     void SetEntryExitPtr(CEntryExit* pEntryExit);
-    bool8 HasInteriorHadStealDataSetup(Interior_c* pInterior);
+    bool HasInteriorHadStealDataSetup(Interior_c* pInterior);
     int32 FindStealableObjectId(int32 interiorId, int32 modelIndex, CVector pos);
     int32 FindStealableObjectId(CEntity* pEntity);
-    void SetStealableObjectStolen(CEntity* pEntity, bool8 isStolen);
+    void SetStealableObjectStolen(CEntity* pEntity, bool isStolen);
     Interior_c* GetInteriorFromPool();
     void ReturnInteriorToPool(Interior_c* pInterior);
 
 private:
     int32 GetVisibleEffects(InteriorEffectInfo_t* pInteriorEffectInfos, int32 maxSize);
-    bool8 IsInteriorEffectVisible(C2dEffect* pEffect, CEntity* pEntity);
+    bool IsInteriorEffectVisible(C2dEffect* pEffect, CEntity* pEntity);
     void AddSameGroupEffectInfos(InteriorEffectInfo_t* pInteriorEffectInfo, int32 maxSize);
     void PruneVisibleEffects(InteriorEffectInfo_t* pInteriorEffectInfos, int32 numInfos, int32 reqdNumInfos, float maxDist);
 };

@@ -89,7 +89,7 @@ static const int ControllerActionsAvailableInCar[NUM_REDEFINE_CAR_ACTIONS] = {CO
                                                                               CONT_TURRETUP,
                                                                               CONT_TURRETDOWN};
 
-bool8 CMenuManager::CheckHover(Int32 bleft, Int32 bright, Int32 btop, Int32 bbottom)
+bool CMenuManager::CheckHover(Int32 bleft, Int32 bright, Int32 btop, Int32 bbottom)
 {
     if (MousePosX > bleft && MousePosX < bright && MousePosY > btop && MousePosY < bbottom)
         return true;
@@ -328,9 +328,9 @@ void CMenuManager::ResetHelperText()
     DefaultsFadeCounter = HELPER_FADE_START;
 }
 
-bool8 CMenuManager::ProcessPCMenuOptions(int8 LeftRight, bool8 EnterMenuOption)
+bool CMenuManager::ProcessPCMenuOptions(int8 LeftRight, bool EnterMenuOption)
 {
-    bool8 action_done = true;
+    bool action_done = true;
 
     switch (aScreens[CurrentScreen].m_aEntries[CurrentOption].m_nAction)
     {
@@ -916,7 +916,7 @@ void CMenuManager::DisplayHelperText(char* passedHelper)
     }
 }
 
-bool8 CMenuManager::CheckRedefineControlInput()
+bool CMenuManager::CheckRedefineControlInput()
 {
     if (m_EditingControlOptions)
     {
@@ -1372,7 +1372,7 @@ void CMenuManager::DrawControllerBound(uint16 StartingYPos, bool bOppositeScreen
 
             if (m_EditingControlOptions)
             {
-                static bool8 ColourSwitch = false;
+                static bool ColourSwitch = false;
                 static UInt32 LastFlash = 0;
 
                 if (GETTIMEINMILLISECONDS() - LastFlash > REDEFINE_FLASH_TIME)
@@ -1415,7 +1415,7 @@ void CMenuManager::DrawControllerBound(uint16 StartingYPos, bool bOppositeScreen
 
 // the keyboard is read through CPad's key states, the analogue stick moves the selection too, max_list_items comes
 // from a switch on RedefiningControls, and Return only counts when m_field30 is negative (no CMenuSystem menu)
-void CMenuManager::RedefineScreenUserInput(bool8* EnterMenuOption, bool8* GoBackOneMenu)
+void CMenuManager::RedefineScreenUserInput(bool* EnterMenuOption, bool* GoBackOneMenu)
 {
     if (m_EditingControlOptions)
         return;
@@ -1465,7 +1465,7 @@ void CMenuManager::RedefineScreenUserInput(bool8* EnterMenuOption, bool8* GoBack
         LastPressed = GETTIMEINMILLISECONDS();
     }
 
-    bool8 CursorMovement = false;
+    bool CursorMovement = false;
 
     if (CPad::GetPad(0)->NewKeyState.kUP || CPad::GetPad(0)->GetAnaloguePadUp() || CPad::GetPad(0)->DPadUpJustDown())
     {
@@ -1744,7 +1744,7 @@ void CMenuManager::UserInput()
         return;
 
     Int8 LeftRight;
-    bool8 GoDownMenu, GoUpMenu, EnterMenuOption, GoBackOneMenu;
+    bool GoDownMenu, GoUpMenu, EnterMenuOption, GoBackOneMenu;
 
     GoDownMenu = GoUpMenu = EnterMenuOption = GoBackOneMenu = false;
 

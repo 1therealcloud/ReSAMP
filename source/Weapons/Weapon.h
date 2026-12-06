@@ -158,7 +158,7 @@ public:
     static void InitialiseWeapons();
     static void ShutdownWeapons();
     static void UpdateWeapons();
-    static bool8 GenerateDamageEvent(CPed* pHitPed, CEntity* pEntity, eWeaponType WeaponType, Int32 WeaponDamage, ePedPieceTypes PieceType, Int32 dir);
+    static bool GenerateDamageEvent(CPed* pHitPed, CEntity* pEntity, eWeaponType WeaponType, Int32 WeaponDamage, ePedPieceTypes PieceType, Int32 dir);
     void AddGunshell(CEntity* pEntity, const CVector& posGunshell, const CVector2D& dirGunshell, float fGunshellSize);
     static void DoTankDoomAiming(CEntity* pTankEntity, CEntity* pDriverEntity, CVector* pShotOrigin, CVector* pShotTarget);
     bool FireProjectile(CEntity* pEntity, CVector* pPosn, CEntity* pTargetEnt, CVector* pTargetPosn, float fThrowForce);

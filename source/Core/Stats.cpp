@@ -37,9 +37,9 @@ Int32 CStats::StatTypesInt[MAX_INT_STATS];
 float CStats::StatReactionValue[59];
 UInt32 CStats::PedsKilledOfThisType[32];
 Int32 CStats::FavoriteRadioStationList[14];
-bool8 CStats::bShowUpdateStats = true;
+bool CStats::bShowUpdateStats = true;
 // PC only: Init clears it
-bool8 CStats::m_byteB794D4 = 0;
+bool CStats::m_byteB794D4 = 0;
 UInt32 CStats::m_SprintStaminaCounter = 0;
 UInt32 CStats::m_CycleStaminaCounter = 0;
 UInt32 CStats::m_CycleSkillCounter = 0;
@@ -111,7 +111,7 @@ void CStats::SetStatValue(UInt16 index, float NewValue)
 
 // Android's FindLeastFavoriteRadioStation stops at RS_MP3; PC's loop runs to 13 (RS_OFF), as FindMostFavoriteRadioStation's
 // does.
-bool8 CStats::PopulateFavoriteRadioStationList()
+bool CStats::PopulateFavoriteRadioStationList()
 {
     Bool8 bStillZero = true;
     Int32* pStationListenTimes = AudioEngine.GetRadioStationListenTimes();

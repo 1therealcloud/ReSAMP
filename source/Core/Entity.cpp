@@ -725,7 +725,7 @@ void CEntity::PreRender()
                     PointRight = GetPosition() + TheCamera.GetMatrix().GetRight() * 0.07f;
                     if (((CPhysical*)this)->m_vecMoveSpeed.Magnitude2D() > 0.03f)
                     {
-                        bool8 doStreak = true;
+                        bool doStreak = true;
                         float waterLevel;
                         if (CWaterLevel::GetWaterLevelNoWaves(GetPosition().x, GetPosition().y, GetPosition().z, &waterLevel, NULL, NULL))
                         {

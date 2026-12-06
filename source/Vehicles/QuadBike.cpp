@@ -184,7 +184,7 @@ void CQuadBike::ProcessSuspension()
     CAutomobile::ProcessSuspension();
 }
 
-void CQuadBike::ProcessDrivingAnims(CPed* pPed, bool8 playRadioAnim)
+void CQuadBike::ProcessDrivingAnims(CPed* pPed, bool playRadioAnim)
 {
     if (!m_nFlags.bOffscreen)
     {

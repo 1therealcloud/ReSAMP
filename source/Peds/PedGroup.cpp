@@ -2025,7 +2025,7 @@ CTaskAllocator* CGroupEventHandler::ComputeLeanOnVehicleResponse(const CEvent& r
     return NULL;
 }
 
-CTaskAllocator* CGroupEventHandler::ComputeKillThreatsBasicResponse(CPedGroup* pPedGroup, CPed* pThreatPed, CPed* pOriginatorPed, bool8 bDamageOriginator)
+CTaskAllocator* CGroupEventHandler::ComputeKillThreatsBasicResponse(CPedGroup* pPedGroup, CPed* pThreatPed, CPed* pOriginatorPed, bool bDamageOriginator)
 {
     CTaskAllocator* pAllocator = NULL;
     if (IsKillTaskAppropriate(pPedGroup, pThreatPed))
@@ -2052,7 +2052,7 @@ CTaskAllocator* CGroupEventHandler::ComputeDrivebyResponse(CPedGroup* pPedGroup,
     return pAllocator;
 }
 
-CTaskAllocator* CGroupEventHandler::ComputeKillPlayerBasicResponse(CPedGroup* pPedGroup, CPed* pThreatPed, CPed* pOriginatorPed, bool8 bDamageOriginator)
+CTaskAllocator* CGroupEventHandler::ComputeKillPlayerBasicResponse(CPedGroup* pPedGroup, CPed* pThreatPed, CPed* pOriginatorPed, bool bDamageOriginator)
 {
     if (!pThreatPed)
         return NULL;
@@ -2187,7 +2187,7 @@ CTaskAllocator* CGroupEventHandler::ComputeHassleSexyPedResponse(CPedGroup* pPed
     return NULL;
 }
 
-CTaskAllocator* CGroupEventHandler::ComputeFleePedResponse(CPedGroup* pPedGroup, CPed* pThreatPed, CPed* pOriginatorPed, bool8 bDamageOriginator)
+CTaskAllocator* CGroupEventHandler::ComputeFleePedResponse(CPedGroup* pPedGroup, CPed* pThreatPed, CPed* pOriginatorPed, bool bDamageOriginator)
 {
     if (pThreatPed == NULL)
     {

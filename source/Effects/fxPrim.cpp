@@ -101,7 +101,7 @@ FxPrim_c::~FxPrim_c()
     m_fxSysPtr = NULL;
 }
 
-void FxPrim_c::Enable(bool8 on)
+void FxPrim_c::Enable(bool on)
 {
     m_enabled = on;
 }

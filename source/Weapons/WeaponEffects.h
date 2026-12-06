@@ -38,7 +38,7 @@ public:
     ~CWeaponEffects();
     static void Init();
     static void Shutdown();
-    static bool8 IsLockedOn(Int32 Index);
+    static bool IsLockedOn(Int32 Index);
     static void MarkTarget(Int32 Index, CVector vecTargetPos, uint8 red, uint8 green, uint8 blue, uint8 alpha, float fScale, uint8 type);
     static void ClearCrossHair(Int32 Index);
     static void ClearCrossHairs();

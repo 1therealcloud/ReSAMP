@@ -22,7 +22,7 @@ extern unsigned int g_tmp_buffer_offset;
 extern uint32* pDst;
 
 bool CopyCameraRasterScanlineToTexture(RwRaster* pRaster, int32 scanline, uint32 start_x, uint32 end_x);
-bool8 JPegDecompressToRaster(RwRaster* pRaster, const uint8* pData, int32 size);
+bool JPegDecompressToRaster(RwRaster* pRaster, const uint8* pData, int32 size);
 void JPegCompressScreenToBuffer(RwCamera* pCamera, char** buffer, unsigned int* size);
-bool8 JPegDecompressToVramFromBuffer(RwRaster* pRaster, char** buffer);
+bool JPegDecompressToVramFromBuffer(RwRaster* pRaster, char** buffer);
 void JPegCompressScreenToFile(RwCamera* pCamera, const char* pFilename);

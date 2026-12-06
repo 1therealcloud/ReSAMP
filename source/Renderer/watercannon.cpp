@@ -127,7 +127,7 @@ void CWaterCannon::Render()
         NextIndex += NUM_WATERCANNON_POINTS;
 
     bOffsetCalculated = false;
-    bool8 bFinished = false;
+    bool bFinished = false;
 
     m_AEWaterCannonAudioEntity.ClearSplashInfo();
 

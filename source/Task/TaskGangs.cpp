@@ -384,7 +384,7 @@ AnimationId CTaskComplexGangLeader::GetRandomGangAmbientAnim(CPed* pPed, CEntity
     return (AnimationId)(ANIM_GANG_TALK_A + randNum);
 }
 
-bool8 CTaskComplexGangLeader::ShouldLoadGangAnims()
+bool CTaskComplexGangLeader::ShouldLoadGangAnims()
 {
     CVehicle* pVehicle = CWorld::Players[CWorld::PlayerInFocus].pPed->m_pMyVehicle;
     if ((CWorld::Players[CWorld::PlayerInFocus].pPed->m_nPedFlags.bInVehicle && pVehicle &&
@@ -911,7 +911,7 @@ CTask* CTaskComplexGangFollower::ControlSubTask(CPed* pPed)
     return m_pSubTask;
 }
 
-void CTaskComplexGangFollower::SetFollowLeader(bool8 val)
+void CTaskComplexGangFollower::SetFollowLeader(bool val)
 {
     m_followLeader = val;
 }
@@ -1133,7 +1133,7 @@ void CTaskSimpleGoToPointFine::SetMoveRatio(float moveRatio)
 ///////////////////////////////////////////////////////////////////////////////
 // CTaskComplexTrackEntity
 
-CTaskComplexTrackEntity::CTaskComplexTrackEntity(CEntity* pEntity, CVector offsetPos, bool8 useSprint, int32 giveUpTime, float nodeRouteDist, float giveUpDist, bool8 localOffset) :
+CTaskComplexTrackEntity::CTaskComplexTrackEntity(CEntity* pEntity, CVector offsetPos, bool useSprint, int32 giveUpTime, float nodeRouteDist, float giveUpDist, bool localOffset) :
     CTaskComplex()
 {
     m_pEntity = pEntity;
@@ -1328,7 +1328,7 @@ float CTaskComplexTrackEntity::GetDistToTargetSq()
 ///////////////////////////////////////////////////////////////////////////////
 // CTaskGangHassleVehicle
 
-CTaskGangHassleVehicle::CTaskGangHassleVehicle(CVehicle* pVehicle, int32 posId, bool8 beAggressive, float targetRadius, float bbOffset) : CTaskComplex()
+CTaskGangHassleVehicle::CTaskGangHassleVehicle(CVehicle* pVehicle, int32 posId, bool beAggressive, float targetRadius, float bbOffset) : CTaskComplex()
 {
     m_pVehicle = pVehicle;
     m_posId = -1; // posId isn't kept: CreateFirstSubTask takes a free slot round the vehicle
@@ -1905,7 +1905,7 @@ CTask* CTaskComplexStareAtPed::ControlSubTask(CPed* pPed)
         }
         else
         {
-            bool8 triggerLook = false;
+            bool triggerLook = false;
             if (g_ikChainMan.GetLookAtEntity(pPed) != m_pPed)
                 triggerLook = true;
             if (triggerLook)
@@ -1990,7 +1990,7 @@ bool CTaskSimpleDoHandSignal::ProcessPed(CPed* pPed)
 ///////////////////////////////////////////////////////////////////////////////
 // CTaskComplexSignalAtPed
 
-CTaskComplexSignalAtPed::CTaskComplexSignalAtPed(CPed* pPed, int32 initialPause, bool8 playAnimAtEnd) : CTaskComplex()
+CTaskComplexSignalAtPed::CTaskComplexSignalAtPed(CPed* pPed, int32 initialPause, bool playAnimAtEnd) : CTaskComplex()
 {
     m_pPed = pPed;
     m_initialPause = 0; // original bug: initialPause is dropped, so the random pause (-1) never happens
@@ -2256,7 +2256,7 @@ CVector CTaskGoToVehicleAndLean::CalcTargetPos(CPed* pPed)
 ///////////////////////////////////////////////////////////////////////////////
 // CTaskLeanOnVehicle
 
-CTaskLeanOnVehicle::CTaskLeanOnVehicle(CEntity* pEntity, int32 duration, bool8 doInstantly) : CTaskSimple()
+CTaskLeanOnVehicle::CTaskLeanOnVehicle(CEntity* pEntity, int32 duration, bool doInstantly) : CTaskSimple()
 {
     m_pEntity = pEntity;
     m_duration = duration;
@@ -2400,7 +2400,7 @@ void CTaskLeanOnVehicle::FinishAnimCB(CAnimBlendAssociation* pAnim, void* pData)
 ///////////////////////////////////////////////////////////////////////////////
 // CTaskComplexPassObject
 
-CTaskComplexPassObject::CTaskComplexPassObject(CPed* pPed, bool8 isPasser) : CTaskComplex()
+CTaskComplexPassObject::CTaskComplexPassObject(CPed* pPed, bool isPasser) : CTaskComplex()
 {
     m_pPed = pPed;
     m_isPasser = isPasser;

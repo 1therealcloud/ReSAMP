@@ -111,7 +111,7 @@ void CLoadingScreen::RenderSplash()
         m_aSplashes[0].Draw(ScreenRect, ScreenColor);
 }
 
-void CLoadingScreen::LoadSplashes(bool8 use_splash_id, uint8 id)
+void CLoadingScreen::LoadSplashes(bool use_splash_id, uint8 id)
 {
     // sa-mp: load only title from loadscs.txd
     (void)use_splash_id;

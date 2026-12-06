@@ -1172,7 +1172,7 @@ void CTaskSimpleLand::FinishAnimLandCB(CAnimBlendAssociation* pAnim, void* pData
         pAnim->SetBlendDelta(-100.0f);
 }
 
-bool8 CTaskSimpleLand::RightFootLanded()
+bool CTaskSimpleLand::RightFootLanded()
 {
     const float landingTime = 0.1f;
     if (!m_pAnim)
@@ -1181,7 +1181,7 @@ bool8 CTaskSimpleLand::RightFootLanded()
     return m_pAnim->GetCurrentTime() >= landingTime && m_pAnim->GetCurrentTime() - m_pAnim->GetTimeStep() < landingTime;
 }
 
-bool8 CTaskSimpleLand::LeftFootLanded()
+bool CTaskSimpleLand::LeftFootLanded()
 {
     const float landingTime = 0.2f;
     if (!m_pAnim)

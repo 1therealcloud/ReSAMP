@@ -34,7 +34,7 @@ class CCustomRoadsignMgr
 public:
     CCustomRoadsignMgr();
     ~CCustomRoadsignMgr();
-    static bool8 Initialise();
+    static bool Initialise();
     static void Shutdown();
     static RpAtomic* CreateRoadsignAtomic(float rsWidth, float rsHeight, int32 nNumLines, char* text1, char* text2, char* text3, char* text4, int32 nNumLettersInLine,
                                           uint8 nPalID);

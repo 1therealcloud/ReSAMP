@@ -36,11 +36,11 @@ class BoneNode_c : public ListItem_c
 public:
     BoneNode_c();
     ~BoneNode_c();
-    bool8 Init(int32 boneTag, RpHAnimBlendInterpFrame* pAnimKeyFrame);
+    bool Init(int32 boneTag, RpHAnimBlendInterpFrame* pAnimKeyFrame);
     void AddChild(BoneNode_c* pChildBoneNode);
     void InitLimits();
-    void ClampLimitsCurrent(bool8 xAxis, bool8 yAxis, bool8 zAxis);
-    void ClampLimitsDefault(bool8 xAxis, bool8 yAxis, bool8 zAxis);
+    void ClampLimitsCurrent(bool xAxis, bool yAxis, bool zAxis);
+    void ClampLimitsDefault(bool xAxis, bool yAxis, bool zAxis);
     void GetLimits(int32 axis, float* min, float* max);
     void SetLimits(int32 axis, float min, float max);
     void Limit(float blend);
@@ -66,7 +66,7 @@ class BoneNodeManager_c
 public:
     BoneNodeManager_c();
     ~BoneNodeManager_c();
-    bool8 Init();
+    bool Init();
     void Exit();
     void Reset();
     BoneNode_c* GetBoneNode();

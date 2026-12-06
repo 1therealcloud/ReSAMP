@@ -20,7 +20,7 @@
 #include <stdio.h>
 #include <string.h>
 
-bool8 CFont::NewLine;
+bool CFont::NewLine;
 uint8 CFont::PS2Symbol;
 CFontDetails CFont::Details;
 CFontRenderState CFont::RenderState;
@@ -118,7 +118,7 @@ float CFont::GetCharacterSizeFromScript(uint8 Character)
     uint8 extrafont;
     float scale;
     int8 edge;
-    bool8 proportional;
+    bool proportional;
 
     proportional = CScriptState::IntroTextLines[CScriptState::NumberOfIntroTextLinesThisFrame].ScriptTextProportional;
     scale = CScriptState::IntroTextLines[CScriptState::NumberOfIntroTextLinesThisFrame].ScriptTextXScale;
@@ -267,7 +267,7 @@ void CFont::PrintChar(float x, float y, uint8 Character)
     }
     else
     {
-        bool8 CharacterIsSpace;
+        bool CharacterIsSpace;
         float Texx, Texy;
         float Width;
 
@@ -599,11 +599,11 @@ void CFont::ProcessStringToDisplay(float x, float y, char* pCharacters)
 }
 
 // the loop's second term, `&& *pNewStringChars`, is redundant
-Int16 CFont::ProcessCurrentString(bool8 PrintTheString, float x, float y, char* NewStringChars)
+Int16 CFont::ProcessCurrentString(bool PrintTheString, float x, float y, char* NewStringChars)
 {
     char* pNewStringChars = NewStringChars;
     char NewTempChars[1024]; // sa-mp: long textdraws (original 256)
-    bool8 FirstWord;
+    bool FirstWord;
     Int16 NumberSpaces = 0;
     float LastWordEndx;
     char* LineCharStart;
@@ -791,13 +791,13 @@ void CFont::GetTextRect(CRect* pRect, float x, float y, char* pCharacters)
     pRect->bottom = y + (HALF_GLYPH_HEIGHT(Details.ScaleY, FONT_GLYPH_SIZE) + Details.ScaleY * FONT_LINE_SPACING) * NumberLines + FONT_TEXT_RECT_MARGIN;
 }
 
-float CFont::GetStringWidth(char* pInCharacters, bool8 bIncludeSpaces, bool8 bUsingWithScriptValues)
+float CFont::GetStringWidth(char* pInCharacters, bool bIncludeSpaces, bool bUsingWithScriptValues)
 {
     char* pCharacters = pInCharacters;
 
     float Width = 0.0f;
-    bool8 FoundTilda = false;
-    bool8 FoundWord = false;
+    bool FoundTilda = false;
+    bool FoundWord = false;
     char TempString[FONT_MAX_WIDTH_STRING];
     Int32 NewCharLoop;
 
@@ -852,7 +852,7 @@ char* CFont::GetNextSpace(char* pCharacters)
     return pCharacters;
 }
 
-char* CFont::ParseToken(char* pCharacters, CRGBA& color, bool8 shadow, char* latest_token)
+char* CFont::ParseToken(char* pCharacters, CRGBA& color, bool shadow, char* latest_token)
 {
     pCharacters++;
 
@@ -1185,12 +1185,12 @@ void CFont::SetEdge(int8 Amount)
     Details.EdgeSpace = Amount;
 }
 
-void CFont::SetProportional(bool8 prop)
+void CFont::SetProportional(bool prop)
 {
     Details.Proportional = prop;
 }
 
-void CFont::SetBackground(bool8 bground, bool8 outline)
+void CFont::SetBackground(bool bground, bool outline)
 {
     Details.Background = bground;
     Details.BackgroundOutline = outline;
@@ -1201,7 +1201,7 @@ void CFont::SetBackgroundColor(CRGBA Color)
     Details.BGColor = Color;
 }
 
-void CFont::SetJustify(bool8 justify)
+void CFont::SetJustify(bool justify)
 {
     Details.Justify = justify;
 }

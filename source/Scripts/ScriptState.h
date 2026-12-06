@@ -193,8 +193,8 @@ public:
     static const Bool8 DbgFlag;
     static Bool8 bPlayerIsOffTheMap;
     static UInt8 RadarZoomValue;
-    static bool8 RadarShowBlipOnAllLevels;
-    static bool8 HideAllFrontEndMapBlips;
+    static bool RadarShowBlipOnAllLevels;
+    static bool HideAllFrontEndMapBlips;
     static Bool8 bDisplayHud;
     static float fCameraHeadingWhenPlayerIsAttached;
     static float fCameraHeadingStepWhenPlayerIsAttached;

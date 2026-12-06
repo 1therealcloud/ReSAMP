@@ -217,7 +217,7 @@ void CRadar::InitFrontEndMap()
         ArrowBlipColour[c] = CRGBA(0, 0, 0, 0);
 }
 
-void CRadar::AddBlipToLegendList(bool8 ArrowBlip, int32 BlipIndex)
+void CRadar::AddBlipToLegendList(bool ArrowBlip, int32 BlipIndex)
 {
     if (FrontEndMenuManager.DisplayingMap)
     {
@@ -243,7 +243,7 @@ void CRadar::AddBlipToLegendList(bool8 ArrowBlip, int32 BlipIndex)
         }
 
         {
-            bool8 IsFound = false;
+            bool IsFound = false;
             for (UInt16 c = 0; c < NUM_RADAR_TRACES; c++)
             {
                 if (type_of_blip == MapLegendList[c])
@@ -780,7 +780,7 @@ void CRadar::ChangeBlipColour(int32 nIndex, UInt32 nNewColour)
         ms_RadarTrace[ActualIndex].nColour = nNewColour;
 }
 
-bool8 CRadar::DisplayThisBlip(int32 nIndex, int8 force)
+bool CRadar::DisplayThisBlip(int32 nIndex, int8 force)
 {
     if (CGame::currArea == AREA_MAIN_MAP && FindPlayerPed()->GetAreaCode() == AREA_MAIN_MAP)
     {
@@ -941,7 +941,7 @@ void CRadar::ShowRadarMarker(CVector vecTargetPos, UInt32 nColour, float fScale)
     // drew script debug lines, which were empty
 }
 
-UInt32 CRadar::GetRadarTraceColour(UInt32 nColourIndex, bool8 bBrightness, bool8 bFriend)
+UInt32 CRadar::GetRadarTraceColour(UInt32 nColourIndex, bool bBrightness, bool bFriend)
 {
     unsigned int nNetColour;
     if (NetHook_RadarTraceColour(nColourIndex, &nNetColour)) // sa-mp: player colour table
@@ -1013,7 +1013,7 @@ void CRadar::DrawYouAreHereSprite(float fXPos, float fYPos)
     uint32 HalfSizeY;
 
     static UInt32 LastFlash;
-    static bool8 ToDisplayPlayer = true;
+    static bool ToDisplayPlayer = true;
 
     if (ToDisplayPlayer)
     {
@@ -1719,7 +1719,7 @@ void CRadar::DrawMap()
         DrawRadarMap();
 }
 
-void CRadar::DrawCoordBlip(int32 BlipIndex, bool8 bDrawSpriteBlip)
+void CRadar::DrawCoordBlip(int32 BlipIndex, bool bDrawSpriteBlip)
 {
     sRadarTrace* p_RadarTrace = &ms_RadarTrace[BlipIndex];
 
@@ -1799,7 +1799,7 @@ void CRadar::DrawCoordBlip(int32 BlipIndex, bool8 bDrawSpriteBlip)
 
 // the legend's group m_field45[2] hides the arrows on the map, the sprites' sizes are HUD-scaled, and the airstrip
 // transforms its point once more before moving it along the runway
-void CRadar::DrawEntityBlip(int32 BlipIndex, bool8 bDrawSpriteBlip)
+void CRadar::DrawEntityBlip(int32 BlipIndex, bool bDrawSpriteBlip)
 {
     CPed* pPed;
     CEntity* pEntity = NULL;
@@ -1808,7 +1808,7 @@ void CRadar::DrawEntityBlip(int32 BlipIndex, bool8 bDrawSpriteBlip)
     float AlphaMult;
     int32 ActualSearchlightIndex;
     script_searchlight_struct* pSearchLight = NULL;
-    bool8 bAirStrip = false;
+    bool bAirStrip = false;
     int32 ActualPickupIndex;
     CPickup* pPickup = NULL;
     CVector WorldPosition;
@@ -1850,7 +1850,7 @@ void CRadar::DrawEntityBlip(int32 BlipIndex, bool8 bDrawSpriteBlip)
             break;
     }
 
-    static bool8 dont_display = false;
+    static bool dont_display = false;
     float Distance;
     if (bAirStrip)
         Distance = CMaths::Sqrt(
@@ -2213,7 +2213,7 @@ void CRadar::DrawBlips()
         }
     }
 
-    bool8 Order = true;
+    bool Order = true;
     do
     {
         for (uint8 c = 1; c <= 3; c++)

@@ -185,7 +185,7 @@ public:
     static const float ms_fSlowDownDistance;
     static const float ms_fFollowNodeThresholdHeightChange;
     CTaskComplexSeekEntity(CEntity* pEntity, const int iMaxSeekTime, const int iPeriod, const float fTargetRadius, const float fSlowDownDistance,
-                           const float fFollowNodeThresholdHeightChange, const bool8 bPlayTiredAnim, const bool8 bFaceEntityWhenDone = true);
+                           const float fFollowNodeThresholdHeightChange, const bool bPlayTiredAnim, const bool bFaceEntityWhenDone = true);
     virtual ~CTaskComplexSeekEntity();
     virtual CTask* Clone() const;
     virtual int GetTaskType() const
@@ -231,7 +231,7 @@ public:
     {
         return m_fSlowDownDistance;
     }
-    void SetTrackingEntity(bool8 bTrackingEntity)
+    void SetTrackingEntity(bool bTrackingEntity)
     {
         m_bTrackingEntity = bTrackingEntity;
     }
@@ -278,7 +278,7 @@ const float CTaskComplexSeekEntity<T>::ms_fFollowNodeThresholdHeightChange = 2.0
 
 template <typename T>
 CTaskComplexSeekEntity<T>::CTaskComplexSeekEntity(CEntity* pEntity, const int iMaxSeekTime, const int iPeriod, const float fTargetRadius, const float fSlowDownDistance,
-                                                  const float fFollowNodeThresholdHeightChange, const bool8 bPlayTiredAnim, const bool8 bFaceEntityWhenDone) :
+                                                  const float fFollowNodeThresholdHeightChange, const bool bPlayTiredAnim, const bool bFaceEntityWhenDone) :
     m_pEntity(pEntity), m_iMaxSeekTime(iMaxSeekTime), m_iPeriod(iPeriod), m_fTargetRadius(fTargetRadius), m_fSlowDownDistance(fSlowDownDistance), m_fGoToPointDistance(0.0f),
     m_fFollowNodeThresholdHeightChange(fFollowNodeThresholdHeightChange), m_bPlayTiredAnim(bPlayTiredAnim), m_bFaceEntityWhenDone(bFaceEntityWhenDone),
     m_bAchievedSeekEntity(false), m_bTrackingEntity(false)

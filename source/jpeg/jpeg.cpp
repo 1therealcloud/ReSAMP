@@ -66,7 +66,7 @@ bool CopyCameraRasterScanlineToTexture(RwRaster* pRaster, int32 scanline, uint32
     return true;
 }
 
-bool8 JPegDecompressToRaster(RwRaster* pRaster, const uint8* pData, int32 size)
+bool JPegDecompressToRaster(RwRaster* pRaster, const uint8* pData, int32 size)
 {
     int width, height, comp;
     uint8* pPixels = stbi_load_from_memory(pData, size, &width, &height, &comp, JPEG_BYTES_PER_PIXEL);
@@ -108,7 +108,7 @@ void JPegCompressScreenToBuffer(RwCamera* pCamera, char** buffer, unsigned int* 
 
 // decodes the menu's gallery image: buffer is only checked for NULL, the data comes from
 // FrontEndMenuManager.gallery_image_buffer
-bool8 JPegDecompressToVramFromBuffer(RwRaster* pRaster, char** buffer)
+bool JPegDecompressToVramFromBuffer(RwRaster* pRaster, char** buffer)
 {
     if (buffer == NULL)
         return false;

@@ -758,8 +758,8 @@ void CHeli::UpdateHelis()
     NumberOfSearchLights = 0;
 }
 
-void CHeli::AddHeliSearchLight(const CVector& vecSource, const CVector& vecDest, const float radius, const float brightness, UInt32 UniqueID, bool8 clipIfColliding,
-                               bool8 bRenderGroundLight)
+void CHeli::AddHeliSearchLight(const CVector& vecSource, const CVector& vecDest, const float radius, const float brightness, UInt32 UniqueID, bool clipIfColliding,
+                               bool bRenderGroundLight)
 {
     HeliSearchLights[NumberOfSearchLights].vecSourcePosition.Set(vecSource.x, vecSource.y, vecSource.z);
     HeliSearchLights[NumberOfSearchLights].vecTargetPosition.Set(vecDest.x, vecDest.y, vecDest.z);
@@ -790,7 +790,7 @@ void CHeli::RenderAllHeliSearchLights()
 // y (docs/symptoms/2026-11-11-1525-*). PC's corona is at the light itself (Android's is 15 towards the camera), only
 // cornerVertices 2 and 3 are stored, as only they're read, and the cone's alpha uses CCustomBuildingDNPipeline's
 // balance where Android calls cbrGetDayNightBalanceParam.
-void CHeli::SearchLightCone(Int32 UniqueID, CVector position, CVector targetPos, float radius, float brightness, bool8 clipIfColliding, bool8 doGroundLight,
+void CHeli::SearchLightCone(Int32 UniqueID, CVector position, CVector targetPos, float radius, float brightness, bool clipIfColliding, bool doGroundLight,
                             CVector* pVecEllipseCentre, CVector* pVecEllipseForward, CVector* pVecEllipseSide, bool bFromScript, float topRadius, float normalX, float normalY,
                             float normalZ)
 {

@@ -109,8 +109,8 @@ public:
 // Idle: the least time (ms) between two frames
 #define MIN_FRAME_TIME 2 // sa-mp: 14 -> 2 (0x53e94c)
 
-extern "C" bool8 g_bUsingAnimViewer;
-bool8 g_bUsingAnimViewer;
+extern "C" uint8 g_bUsingAnimViewer;
+uint8 g_bUsingAnimViewer;
 float gHorZ;
 CRGBA gColourTop;
 CRGBA gColourBottom;

@@ -33,7 +33,7 @@ Fx_c::Fx_c() {}
 
 Fx_c::~Fx_c() {}
 
-bool8 Fx_c::Init()
+bool Fx_c::Init()
 {
     g_fxMan.Init();
     g_fxMan.LoadFxProject("models\\effects.fxp");
@@ -61,7 +61,7 @@ void Fx_c::Update(RwCamera* camPtr, float deltaTime)
     g_fxMan.Update(camPtr, deltaTime);
 }
 
-void Fx_c::Render(RwCamera* camPtr, bool8 doHeatHaze)
+void Fx_c::Render(RwCamera* camPtr, bool doHeatHaze)
 {
     g_fxMan.Render(camPtr, doHeatHaze);
 }
@@ -191,7 +191,7 @@ void Fx_c::AddWood(CVector& pos, CVector& dir, int32 num, float lightMult)
     }
 }
 
-void Fx_c::AddSparks(CVector& pos, CVector& dir, float speed, int32 num, CVector vecMoveSpeed, bool8 useGravity, float sparkSpread, float lifeMult)
+void Fx_c::AddSparks(CVector& pos, CVector& dir, float speed, int32 num, CVector vecMoveSpeed, bool useGravity, float sparkSpread, float lifeMult)
 {
     CVector vec = TheCamera.GetPosition() - pos;
     float magSqr = vec.MagnitudeSqr();
@@ -390,7 +390,7 @@ void Fx_c::AddGlass(CVector& pos, RwRGBA& col, float sizeScale, int32 num)
     }
 }
 
-void Fx_c::AddWheelSpray(CVehicle* pVeh, CVector pos, bool8 bWheelsSpinning, bool8 bInWater, float lightMult)
+void Fx_c::AddWheelSpray(CVehicle* pVeh, CVector pos, bool bWheelsSpinning, bool bInWater, float lightMult)
 {
     CVehicle* pPlayerVehicle = FindPlayerVehicle();
 
@@ -461,7 +461,7 @@ void Fx_c::AddWheelSpray(CVehicle* pVeh, CVector pos, bool8 bWheelsSpinning, boo
     }
 }
 
-void Fx_c::AddWheelGrass(CVehicle* pVeh, CVector pos, bool8 bWheelsSpinning, float lightMult)
+void Fx_c::AddWheelGrass(CVehicle* pVeh, CVector pos, bool bWheelsSpinning, float lightMult)
 {
     if (pVeh->pDriver != FindPlayerPed(0) && pVeh->pDriver != FindPlayerPed(1))
     {
@@ -510,7 +510,7 @@ void Fx_c::AddWheelGrass(CVehicle* pVeh, CVector pos, bool8 bWheelsSpinning, flo
     }
 }
 
-void Fx_c::AddWheelGravel(CVehicle* pVeh, CVector pos, bool8 bWheelsSpinning, float lightMult)
+void Fx_c::AddWheelGravel(CVehicle* pVeh, CVector pos, bool bWheelsSpinning, float lightMult)
 {
     if (pVeh->pDriver != FindPlayerPed(0) && pVeh->pDriver != FindPlayerPed(1))
     {
@@ -559,7 +559,7 @@ void Fx_c::AddWheelGravel(CVehicle* pVeh, CVector pos, bool8 bWheelsSpinning, fl
     }
 }
 
-void Fx_c::AddWheelMud(CVehicle* pVeh, CVector pos, bool8 bWheelsSpinning, float lightMult)
+void Fx_c::AddWheelMud(CVehicle* pVeh, CVector pos, bool bWheelsSpinning, float lightMult)
 {
     if (pVeh->pDriver != FindPlayerPed(0) && pVeh->pDriver != FindPlayerPed(1))
     {
@@ -608,7 +608,7 @@ void Fx_c::AddWheelMud(CVehicle* pVeh, CVector pos, bool8 bWheelsSpinning, float
     }
 }
 
-void Fx_c::AddWheelSand(CVehicle* pVeh, CVector pos, bool8 bWheelsSpinning, float lightMult)
+void Fx_c::AddWheelSand(CVehicle* pVeh, CVector pos, bool bWheelsSpinning, float lightMult)
 {
     CVehicle* pPlayerVehicle = FindPlayerVehicle();
 
@@ -699,7 +699,7 @@ void Fx_c::AddWheelSand(CVehicle* pVeh, CVector pos, bool8 bWheelsSpinning, floa
     }
 }
 
-void Fx_c::AddWheelDust(CVehicle* pVeh, CVector pos, bool8 bWheelsSpinning, float lightMult)
+void Fx_c::AddWheelDust(CVehicle* pVeh, CVector pos, bool bWheelsSpinning, float lightMult)
 {
     CVehicle* pPlayerVehicle = FindPlayerVehicle();
 

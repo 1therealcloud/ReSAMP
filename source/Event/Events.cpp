@@ -2420,7 +2420,7 @@ bool CEventPedToFlee::AffectsPed(CPed* pPed) const
     return false;
 }
 
-CEventAttractor::CEventAttractor(C2dEffect* pEffect, CEntity* pEntity, bool8 forceUse) : CEventEditableResponse(), m_pEffect(pEffect), m_pEntity(pEntity), m_forceUse(forceUse)
+CEventAttractor::CEventAttractor(C2dEffect* pEffect, CEntity* pEntity, bool forceUse) : CEventEditableResponse(), m_pEffect(pEffect), m_pEntity(pEntity), m_forceUse(forceUse)
 {
     if (m_pEntity)
         REGISTER_REFERENCE(m_pEntity, &m_pEntity);

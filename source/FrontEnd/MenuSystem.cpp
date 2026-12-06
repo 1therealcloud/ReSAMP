@@ -20,7 +20,7 @@
 
 // in the reverse of the original's .bss order, as the precompiled header lays out the last defined first
 int8 CMenuSystem::CurrentMenuInUse;
-bool8 CMenuSystem::MenuInUse[MAX_NUM_MENUS];
+bool CMenuSystem::MenuInUse[MAX_NUM_MENUS];
 uint8 CMenuSystem::num_menus_in_use;
 
 CSelectableMenu* MenuNumber[MAX_NUM_MENUS];
@@ -36,7 +36,7 @@ void CMenuSystem::Initialise()
     CurrentMenuInUse = 0;
 }
 
-uint8 CMenuSystem::CreateNewMenu(uint8 type, char* Header, float x, float y, float column_size, uint8 num_columns, bool8 input, bool8 border, uint8 orientation)
+uint8 CMenuSystem::CreateNewMenu(uint8 type, char* Header, float x, float y, float column_size, uint8 num_columns, bool input, bool border, uint8 orientation)
 {
     uint8 this_menu_id;
     this_menu_id = NumMenusInUse();
@@ -290,7 +290,7 @@ void CMenuSystem::InputGridMenu(uint8 id)
     }
 }
 
-void CMenuSystem::Display(uint8 id, bool8 selected)
+void CMenuSystem::Display(uint8 id, bool selected)
 {
     switch (MenuNumber[id]->type)
     {
@@ -305,7 +305,7 @@ void CMenuSystem::Display(uint8 id, bool8 selected)
 
 // Android's with PC's scales (the text's 0.52 width, a 0.05 shrinking step) and PC's InsertPlayerControlKeysInString
 // call; the HudColour indexes are PC's (no NEWBLUE).
-void CMenuSystem::DisplayStandardMenu(uint8 id, bool8 selected)
+void CMenuSystem::DisplayStandardMenu(uint8 id, bool selected)
 {
     uint8 colour_fade = 0;
     uint16 y = MENU_FIRST_ROW_Y * (RsGlobal.screenHeight * (1.0f / DEFAULT_SCREEN_HEIGHT));
@@ -470,7 +470,7 @@ void CMenuSystem::DisplayStandardMenu(uint8 id, bool8 selected)
     }
 }
 
-void CMenuSystem::DisplayGridMenu(uint8 id, bool8 selected)
+void CMenuSystem::DisplayGridMenu(uint8 id, bool selected)
 {
     uint8 colour_fade = 0;
     uint16 y;
@@ -516,8 +516,8 @@ void CMenuSystem::DisplayGridMenu(uint8 id, bool8 selected)
     }
 }
 
-void CMenuSystem::ActivateItems(uint8 id, bool8 active1, bool8 active2, bool8 active3, bool8 active4, bool8 active5, bool8 active6, bool8 active7, bool8 active8, bool8 active9,
-                                bool8 active10, bool8 active11, bool8 active12)
+void CMenuSystem::ActivateItems(uint8 id, bool active1, bool active2, bool active3, bool active4, bool active5, bool active6, bool active7, bool active8, bool active9,
+                                bool active10, bool active11, bool active12)
 {
     MenuNumber[id]->ItemActive[0] = active1;
     MenuNumber[id]->ItemActive[1] = active2;
@@ -549,7 +549,7 @@ void CMenuSystem::ActivateItems(uint8 id, bool8 active1, bool8 active2, bool8 ac
         MenuNumber[id]->CurrentSelectedItem = 0;
 }
 
-void CMenuSystem::ActivateOneItem(uint8 id, uint8 item, bool8 active)
+void CMenuSystem::ActivateOneItem(uint8 id, uint8 item, bool active)
 {
     MenuNumber[id]->ItemActive[item] = active;
 
@@ -740,7 +740,7 @@ void CMenuSystem::FillGridWithCarColours(uint8 id)
         uint8 temp_col_num = colour_count;
         CRGBA temp_col(col.red, col.green, col.blue, 255);
 
-        bool8 found = false;
+        bool found = false;
 
         for (uint8 cc = 0; cc <= num; cc++)
         {

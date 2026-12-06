@@ -709,15 +709,15 @@ public:
     static void FinishAnimCloseDoorRollingCB(CAnimBlendAssociation* pAnim, void* pData);
 
 private:
-    void ProcessBopping(CPed* pPed, bool8 active);
+    void ProcessBopping(CPed* pPed, bool active);
     void GetPedsBopInfo(CPed* pPed, int32* startTime, int32* bopPhase);
-    bool8 IsBopping();
+    bool IsBopping();
     void StartBopping(CPed* pPed);
     // its body is TaskCar.cpp's, after StartBopping, where libGTASA defines it (:6908)
     void StopBopping();
     void UpdateBopping();
-    void ProcessHeadBopping(CPed* pPed, bool8 active, float distSqr);
-    void ProcessArmBopping(CPed* pPed, bool8 active, float distSqr);
+    void ProcessHeadBopping(CPed* pPed, bool active, float distSqr);
+    void ProcessArmBopping(CPed* pPed, bool active, float distSqr);
 };
 
 class CTaskSimpleCarDriveTimed : public CTaskSimpleCarDrive

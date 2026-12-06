@@ -51,7 +51,7 @@ public:
     FxSystem_c* m_fxSysNozzle[HARRIER_NUM_NOZZLES]; // 0x9e8
     FxSystem_c* m_fxSysFire;                        // 0x9f8
     int32 m_fireTime;                               // 0x9fc
-    bool8 m_fxActive;                               // 0xa00
+    bool m_fxActive;                                // 0xa00
 
     static int16 HARRIER_NOZZLE_ROTATE_LIMIT;
     static int16 HARRIER_NOZZLE_SWITCH_LIMIT;

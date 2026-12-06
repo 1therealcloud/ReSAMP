@@ -98,7 +98,7 @@ FurnitureEntity_c* Interior_c::GetFurnitureEntity(CEntity* pEntity)
     return NULL;
 }
 
-bool8 Interior_c::GetBoundingBox(FurnitureEntity_c* pFurnitureEntity, CVector* pCorner)
+bool Interior_c::GetBoundingBox(FurnitureEntity_c* pFurnitureEntity, CVector* pCorner)
 {
     if (m_box->m_type == IT_SHOP || m_box->m_type == IT_OFFICE || m_box->m_type == IT_OFFLICENSE)
     {
@@ -167,7 +167,7 @@ void Interior_c::FindBoundingBox(int32 x, int32 y, int32* minX, int32* maxX, int
     }
 }
 
-bool8 Interior_c::IsPtInside(RwV3d* pos, float widthBias, float depthBias, float heightBias)
+bool Interior_c::IsPtInside(RwV3d* pos, float widthBias, float depthBias, float heightBias)
 {
     RwV3d vec;
     RwV3dSub(&vec, pos, &m_mat.pos);
@@ -386,7 +386,7 @@ void Interior_c::CalcExitPts()
     }
 }
 
-bool8 Interior_c::IsVisible()
+bool Interior_c::IsVisible()
 {
     CVector camPos = TheCamera.GetPosition();
 
@@ -428,7 +428,7 @@ void Interior_c::Unfurnish()
     {
         FurnitureEntity_c* pFurnEntityNext = (FurnitureEntity_c*)m_furnitureEntityList.GetNext(pFurnEntity);
 
-        bool8 deleteFromWorld = true;
+        bool deleteFromWorld = true;
         CPed* pPlayerPed = FindPlayerPed();
         if (pPlayerPed)
         {
@@ -460,7 +460,7 @@ void Interior_c::Unfurnish()
     }
 }
 
-CEntity* Interior_c::PlaceFurniture(Furniture_c* pFurn, int32 x, int32 y, float z, int32 heightInfo, int32 dir, int32* w, int32* d, bool8 force)
+CEntity* Interior_c::PlaceFurniture(Furniture_c* pFurn, int32 x, int32 y, float z, int32 heightInfo, int32 dir, int32* w, int32* d, bool force)
 {
     if (g_furnitureMan.m_furnitureEntityPool.GetNumItems() > 0)
     {
@@ -731,7 +731,7 @@ CEntity* Interior_c::PlaceFurnitureInCorner(int32 interior, int32 subGroup, int3
     return NULL;
 }
 
-CEntity* Interior_c::PlaceObject(bool8 isStealable, Furniture_c* pFurn, float x, float y, float z, float rot)
+CEntity* Interior_c::PlaceObject(bool isStealable, Furniture_c* pFurn, float x, float y, float z, float rot)
 {
     CColModel& colModel = CModelInfo::GetColModel(pFurn->m_modelIndex);
     CVector bbMin = colModel.GetBoundBox().m_vecMin;
@@ -771,7 +771,7 @@ CEntity* Interior_c::PlaceObject(bool8 isStealable, Furniture_c* pFurn, float x,
             {
                 ((CObject*)pFurnEntity->m_pData)->m_nObjectFlags.bIsStealable = true;
 
-                bool8 stealDataSetup = g_interiorMan.HasInteriorHadStealDataSetup(this);
+                bool stealDataSetup = g_interiorMan.HasInteriorHadStealDataSetup(this);
 
                 if (stealDataSetup)
                 {
@@ -868,7 +868,7 @@ void Interior_c::ResetTiles()
     }
 }
 
-bool8 Interior_c::CheckTilesEmpty(int32 x, int32 y, int32 w, int32 d, bool8 canPlaceOnWindow)
+bool Interior_c::CheckTilesEmpty(int32 x, int32 y, int32 w, int32 d, bool canPlaceOnWindow)
 {
     if (x < 0 || y < 0 || x + w > m_box->m_width || y + d > m_box->m_depth)
         return false;
@@ -888,7 +888,7 @@ bool8 Interior_c::CheckTilesEmpty(int32 x, int32 y, int32 w, int32 d, bool8 canP
     return true;
 }
 
-void Interior_c::SetTilesStatus(int32 x, int32 y, int32 w, int32 d, int32 status, bool8 force)
+void Interior_c::SetTilesStatus(int32 x, int32 y, int32 w, int32 d, int32 status, bool force)
 {
     if (x < 0 || y < 0 || x + w > m_box->m_width || y + d > m_box->m_depth)
         return;
@@ -921,7 +921,7 @@ void Interior_c::SetTilesStatus(int32 x, int32 y, int32 w, int32 d, int32 status
     }
 }
 
-void Interior_c::SetCornerTiles(int32 wallId, int32 size, int32 status, bool8 force)
+void Interior_c::SetCornerTiles(int32 wallId, int32 size, int32 status, bool force)
 {
     if (wallId == 1)
     {
@@ -963,7 +963,7 @@ int32 Interior_c::GetNumEmptyTiles(int32 x, int32 y, int32 dir, int32 size)
 
     if (dir == 3 || dir == 1)
     {
-        bool8 fail = false;
+        bool fail = false;
         int32 currX = x;
 
         while (!fail)
@@ -985,7 +985,7 @@ int32 Interior_c::GetNumEmptyTiles(int32 x, int32 y, int32 dir, int32 size)
     }
     else
     {
-        bool8 fail = false;
+        bool fail = false;
         int32 currY = y;
 
         while (!fail)
@@ -1018,7 +1018,7 @@ void Interior_c::GetTileCentre(float x, float y, RwV3d* centre)
     RwV3dTransformPoints(centre, centre, 1, &m_mat);
 }
 
-bool8 Interior_c::FindEmptyTiles(int32 w, int32 h, int32* x, int32* y)
+bool Interior_c::FindEmptyTiles(int32 w, int32 h, int32* x, int32* y)
 {
     int32 tries = 0;
 

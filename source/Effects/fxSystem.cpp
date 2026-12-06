@@ -38,7 +38,7 @@ void FxSphere_c::operator delete(void* pMem)
     CMemoryMgr::Free(pMem);
 }
 
-bool8 FxSphere_c::IsCollision(FxSphere_c* sphere)
+bool FxSphere_c::IsCollision(FxSphere_c* sphere)
 {
     RwV3d vec;
     RwV3dSub(&vec, &sphere->m_center, &m_center);
@@ -95,13 +95,13 @@ int32 FxSystemBP_c::Update(float deltaTime)
     return 0;
 }
 
-void FxSystemBP_c::Render(RwCamera* camPtr, float brightness, bool8 doHeatHaze)
+void FxSystemBP_c::Render(RwCamera* camPtr, float brightness, bool doHeatHaze)
 {
     for (int32 i = 0; i < m_numFxPrimBPs; i++)
         m_fxPrimBPPtrs[i]->Render(camPtr, 0, brightness, doHeatHaze);
 }
 
-bool8 FxSystemBP_c::FreePrtFromSystem(FxSystem_c* pFxSys)
+bool FxSystemBP_c::FreePrtFromSystem(FxSystem_c* pFxSys)
 {
     for (int32 i = 0; i < m_numFxPrimBPs; i++)
     {
@@ -201,7 +201,7 @@ void FxSystem_c::AttachToBone(CEntity* pEntity, int32 boneTag)
     m_parentMat = &RpHAnimHierarchyGetMatrixArray(pHierarchy)[bone];
 }
 
-void FxSystem_c::AddParticle(RwV3d* pos, RwV3d* vel, float timeSince, FxPrtMult_c* fxMults, float zRot, float lightMult, float lightMultLimit, bool8 createLocal)
+void FxSystem_c::AddParticle(RwV3d* pos, RwV3d* vel, float timeSince, FxPrtMult_c* fxMults, float zRot, float lightMult, float lightMultLimit, bool createLocal)
 {
     int32 particleChance = CGeneral::GetRandomNumberInRange(0, 100);
 
@@ -222,7 +222,7 @@ void FxSystem_c::AddParticle(RwV3d* pos, RwV3d* vel, float timeSince, FxPrtMult_
     }
 }
 
-void FxSystem_c::AddParticle(RwMatrix* mat, RwV3d* vel, float timeSince, FxPrtMult_c* fxMults, float zRot, float lightMult, float lightMultLimit, bool8 createLocal)
+void FxSystem_c::AddParticle(RwMatrix* mat, RwV3d* vel, float timeSince, FxPrtMult_c* fxMults, float zRot, float lightMult, float lightMultLimit, bool createLocal)
 {
     int32 particleChance = CGeneral::GetRandomNumberInRange(0, 100);
 
@@ -240,7 +240,7 @@ void FxSystem_c::AddParticle(RwMatrix* mat, RwV3d* vel, float timeSince, FxPrtMu
         m_fxPrimPtrs[i]->AddParticle(mat, vel, timeSince, fxMults, zRot, prtBrightness, createLocal);
 }
 
-void FxSystem_c::EnablePrim(int32 primId, bool8 on)
+void FxSystem_c::EnablePrim(int32 primId, bool on)
 {
     m_fxPrimPtrs[primId]->Enable(on);
 }
@@ -261,7 +261,7 @@ void FxSystem_c::SetOffsetPos(RwV3d* pos)
     RwMatrixUpdate(&m_offsetMat);
 }
 
-void FxSystem_c::SetConstTime(bool8 on, float time)
+void FxSystem_c::SetConstTime(bool on, float time)
 {
     m_useConstTime = on;
     m_constTime_ui16 = time * FX_FIXED_SCALE;
@@ -277,7 +277,7 @@ void FxSystem_c::SetVelAdd(RwV3d* vel)
     m_velAdd = *vel;
 }
 
-bool8 FxSystem_c::Init(FxSystemBP_c* fxSysBPPtr, RwMatrix* offsetMat, RwMatrix* parentMat)
+bool FxSystem_c::Init(FxSystemBP_c* fxSysBPPtr, RwMatrix* offsetMat, RwMatrix* parentMat)
 {
     m_bpPtr = fxSysBPPtr;
     m_offsetMat = *offsetMat;
@@ -330,7 +330,7 @@ void FxSystem_c::Exit()
     m_FireAudioEntity.Terminate();
 }
 
-bool8 FxSystem_c::IsVisible()
+bool FxSystem_c::IsVisible()
 {
     FxSphere_c sphere;
 
@@ -343,7 +343,7 @@ bool8 FxSystem_c::IsVisible()
     return true;
 }
 
-bool8 FxSystem_c::Update(RwCamera* camPtr, float deltaTime)
+bool FxSystem_c::Update(RwCamera* camPtr, float deltaTime)
 {
     if (m_killStatus == FX_KILLED)
         return true;
@@ -370,7 +370,7 @@ bool8 FxSystem_c::Update(RwCamera* camPtr, float deltaTime)
 
         float cullDist = FX_DIV256(m_bpPtr->m_cullDist_ui16);
 
-        bool8 culled = false;
+        bool culled = false;
 
         if (m_bpPtr->m_playMode != FX_PLAY_ONCE)
         {
@@ -484,7 +484,7 @@ int32 FxSystem_c::GetPlayStatus()
     return m_playStatus;
 }
 
-void FxSystem_c::SetLocalParticles(bool8 on)
+void FxSystem_c::SetLocalParticles(bool on)
 {
     m_createLocal = on;
 }
@@ -564,7 +564,7 @@ void FxSystem_c::GetBoundingBox(FxBox_c* bBox)
     }
 }
 
-bool8 FxSystem_c::GetBoundingSphereWld(FxSphere_c* bSphere)
+bool FxSystem_c::GetBoundingSphereWld(FxSphere_c* bSphere)
 {
     if (!m_boundingSphere)
         return false;
@@ -599,7 +599,7 @@ void FxSystem_c::SetBoundingSphere(FxSphere_c* bSphere)
     }
 }
 
-void FxSystem_c::SetMustCreatePrts(bool8 on)
+void FxSystem_c::SetMustCreatePrts(bool on)
 {
     m_mustCreatePrts = on;
 }

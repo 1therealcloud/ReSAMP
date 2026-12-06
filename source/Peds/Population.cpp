@@ -609,7 +609,7 @@ void CPopulation::RemovePed(CPed* pPed)
     delete pPed;
 }
 
-bool8 CPopulation::ArePedStatsCompatible(int32 pedStat1, int32 pedStat2)
+bool CPopulation::ArePedStatsCompatible(int32 pedStat1, int32 pedStat2)
 {
     if (pedStat1 == PEDSTAT_PLAYER || pedStat2 == PEDSTAT_PLAYER || pedStat1 == PEDSTAT_COP || pedStat2 == PEDSTAT_COP || pedStat1 == PEDSTAT_MEDIC || pedStat2 == PEDSTAT_MEDIC ||
         pedStat1 == PEDSTAT_FIRE || pedStat2 == PEDSTAT_FIRE || pedStat1 == PEDSTAT_TRAMP_MALE || pedStat2 == PEDSTAT_TRAMP_MALE || pedStat1 == PEDSTAT_TRAMP_FEMALE ||

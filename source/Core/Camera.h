@@ -470,7 +470,7 @@ public:
     bool m_bPlayerWasOnBike;           // 0x27: UpdateTargetEntity
     bool m_bJustCameOutOfGarage;       // 0x28: Init
     bool m_bJustInitalised;            // 0x29
-    bool8 m_bJust_Switched;            // 0x2a: Get_Just_Switched_Status (50ae10) reads it
+    bool m_bJust_Switched;             // 0x2a: Get_Just_Switched_Status (50ae10) reads it
     bool m_bLookingAtPlayer;           // 0x2b
     bool m_bLookingAtVector;           // 0x2c
     bool m_bMoveCamToAvoidGeom;        // 0x2d
@@ -480,7 +480,7 @@ public:
     // two bytes on from Android's here: its bools from m_bUseNearClipScript on are two places later
     bool m_bUseNearClipScript;                          // 0x31
     bool m_bStartInterScript;                           // 0x32
-    bool8 m_bStartingSpline;                            // 0x33
+    bool m_bStartingSpline;                             // 0x33
     bool m_bTargetJustBeenOnTrain;                      // 0x34: UpdateTargetEntity
     bool m_bTargetJustCameOffTrain;                     // 0x35: StartTransition
     bool m_bUseSpecialFovTrain;                         // 0x36

@@ -559,7 +559,7 @@ RwBool IsEnvirinmentMappingSupprted()
         return FALSE;
     else
     {
-        RwBool r = (bool8)(pCaps->ShadeCaps >> 9);
+        RwBool r = (bool)(pCaps->ShadeCaps >> 9);
         bool bDebug = false;
         if (bDebug)
             r = FALSE;

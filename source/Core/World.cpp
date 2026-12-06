@@ -57,14 +57,14 @@
 
 CPlayerInfo CWorld::Players[WORLD_MAX_PLAYERS];
 uint8 CWorld::PlayerInFocus;
-bool8 CWorld::bDoingCarCollisions;
-bool8 CWorld::bNoMoreCollisionTorque;
-bool8 CWorld::bIncludeDeadPeds;
-bool8 CWorld::bIncludeCarTyres;
-bool8 CWorld::bIncludeBikers;
-bool8 CWorld::bForceProcessControl;
-bool8 CWorld::bProcessCutsceneOnly;
-bool8 CWorld::bSecondShift;
+bool CWorld::bDoingCarCollisions;
+bool CWorld::bNoMoreCollisionTorque;
+bool CWorld::bIncludeDeadPeds;
+bool CWorld::bIncludeCarTyres;
+bool CWorld::bIncludeBikers;
+bool CWorld::bForceProcessControl;
+bool CWorld::bProcessCutsceneOnly;
+bool CWorld::bSecondShift;
 CEntity* CWorld::pIgnoreEntity;
 float CWorld::fWeaponSpreadRate;
 uint32 CWorld::ms_iProcessLineNumCrossings;
@@ -773,8 +773,8 @@ bool CWorld::ProcessLineOfSightSectorList(CPtrList& list, const CColLine& line, 
                                           bool bIgnoreSomeObjectsForCamera, bool bShootThroughStuff)
 {
     float fRatio = fCollisionRatio;
-    bool8 bProcessDeadPeds = false;
-    bool8 bProcessBikers = false;
+    bool bProcessDeadPeds = false;
+    bool bProcessBikers = false;
     CPtrNode* pNode = list.GetHeadPtr();
 
     CColPoint TempColPoint;

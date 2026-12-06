@@ -303,7 +303,7 @@ public:
     void ProcessBuoyancy();
     void TankControl();
     void ProcessHarvester();
-    void ProcessCarOnFireAndExplode(bool8 forceExplode);
+    void ProcessCarOnFireAndExplode(bool forceExplode);
     void dmgDrawCarCollidingParticles(const CVector& DamagePosition, float fImpulse, eWeaponType weaponType);
     static Bool8 m_sAllTaxiLights;
     static CVector vecHunterGunPos;
@@ -333,7 +333,7 @@ public:
     void ScanForCrimes();
     void PlayHornIfNecessary();
     bool HasCarStoppedBecauseOfLight() const;
-    bool8 IsInAir();
+    bool IsInAir();
 };
 
 // Automobile.cpp's

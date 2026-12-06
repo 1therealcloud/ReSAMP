@@ -75,7 +75,7 @@ void InteriorGroup_c::AddInterior(Interior_c* pInterior)
     }
 }
 
-bool8 InteriorGroup_c::RemoveInterior(Interior_c* pInterior)
+bool InteriorGroup_c::RemoveInterior(Interior_c* pInterior)
 {
     int32 i;
     for (i = 0; i < 8; i++)
@@ -88,7 +88,7 @@ bool8 InteriorGroup_c::RemoveInterior(Interior_c* pInterior)
         }
     }
 
-    bool8 isEmpty = true;
+    bool isEmpty = true;
     for (int32 i = 0; i < 8; i++)
     {
         if (m_pInteriors[i])
@@ -120,7 +120,7 @@ void InteriorGroup_c::Setup()
     ReferenceAnims();
 }
 
-bool8 InteriorGroup_c::ArePathsLoaded()
+bool InteriorGroup_c::ArePathsLoaded()
 {
     CVector bbMinLcl = CModelInfo::GetBoundingBox(m_pEntity->GetModelIndex()).GetBoundBoxMin();
     CVector bbMaxLcl = CModelInfo::GetBoundingBox(m_pEntity->GetModelIndex()).GetBoundBoxMax();
@@ -205,7 +205,7 @@ void InteriorGroup_c::SetupPaths()
         int32 numNodes = 0;
         int32 nodeIds[16];
         RwV3d nodePositions[16];
-        bool8 nodeJoined[16];
+        bool nodeJoined[16];
         CNodeAddress nodeAddr;
 
         for (int32 i = 0; i < 8; i++)
@@ -214,7 +214,7 @@ void InteriorGroup_c::SetupPaths()
             {
                 int32 mainNode, leftNode, topNode, rightNode;
                 Interior_c* pInterior = m_pInteriors[i];
-                bool8 setupDoorNode = false;
+                bool setupDoorNode = false;
 
                 if (pInterior->m_box->m_door > -1)
                 {
@@ -564,7 +564,7 @@ void InteriorGroup_c::CalcIsVisible()
     }
 }
 
-bool8 InteriorGroup_c::ContainsInteriorType(int32 interiorType)
+bool InteriorGroup_c::ContainsInteriorType(int32 interiorType)
 {
     for (int32 i = 0; i < 8; i++)
     {

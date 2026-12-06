@@ -406,7 +406,7 @@ void CPlayerInfo::KillPlayer()
 // PC's SetHelpMessage takes no label, its muscle loss is 25 as its fat loss is, and starving costs 2 health
 void CPlayerInfo::WorkOutEnergyFromHunger()
 {
-    static bool8 message_displayed = false;
+    static bool message_displayed = false;
     static uint8 lastGameClockHours = CClock::GetGameClockHours();
     static uint8 time_start_muscle_dec = 0;
 
@@ -434,7 +434,7 @@ void CPlayerInfo::WorkOutEnergyFromHunger()
             }
             else
             {
-                bool8 stat_changed = false;
+                bool stat_changed = false;
                 if (CStats::GetStatValue(FAT) > 0.0f)
                 {
                     stat_changed = true;

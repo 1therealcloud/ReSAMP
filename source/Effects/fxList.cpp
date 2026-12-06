@@ -100,7 +100,7 @@ ListItem_c* List_c::GetPrev(ListItem_c* item)
     return item->m_prev;
 }
 
-ListItem_c* List_c::GetItemOffset(bool8 head, int32 offset)
+ListItem_c* List_c::GetItemOffset(bool head, int32 offset)
 {
     if (head)
     {

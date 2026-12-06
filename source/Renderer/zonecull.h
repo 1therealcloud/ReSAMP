@@ -100,7 +100,7 @@ public:
     static void AddMirrorAttributeZone(const CVector& posn, float ArgVec1X, float ArgVec1Y, float ArgMinZ, float ArgVec2X, float ArgVec2Y, float ArgMaxZ, UInt16 ArgFlags,
                                        float ArgMirrorV, float ArgMirrorNormalX, float ArgMirrorNormalY, float ArgMirrorNormalZ);
     static void AddTunnelAttributeZone(const CVector& posn, float ArgVec1X, float ArgVec1Y, float ArgMinZ, float ArgVec2X, float ArgVec2Y, float ArgMaxZ, UInt16 ArgFlags);
-    static bool8 CamCloseInForPlayer();
+    static bool CamCloseInForPlayer();
     static bool CamStairsForPlayer();
     static bool Cam1stPersonForPlayer();
     static bool NoPolice();

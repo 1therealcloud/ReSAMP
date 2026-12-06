@@ -831,7 +831,7 @@ void CCarCtrl::ScanForPedDanger(CVehicle* pVehicle)
 
     float fAvoidBlockSize = (pVehicle == FindPlayerVehicle()) ? PED_DANGER_SCAN_RANGE_PLAYER : PED_DANGER_SCAN_RANGE;
 
-    bool8 bSlowFlag = pVehicle->AutoPilot.SlowingDownForPed;
+    bool bSlowFlag = pVehicle->AutoPilot.SlowingDownForPed;
 
     MinX = pVehicle->GetPosition().x - fAvoidBlockSize;
     MaxX = pVehicle->GetPosition().x + fAvoidBlockSize;

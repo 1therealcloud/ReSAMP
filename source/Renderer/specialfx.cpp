@@ -62,7 +62,7 @@ UInt32 CSpecialFX::SnapShotFrames;
 bool CSpecialFX::bLiftCam;
 bool CSpecialFX::bVideoCam;
 RwRaster* CLightFxs::backBufferRas;
-bool8 C3dMarkers::IgnoreRenderLimit;
+bool C3dMarkers::IgnoreRenderLimit;
 RwRGBA C3dMarkers::m_colDiamond = {255, 255, 255, 255};
 float C3dMarkers::m_angleDiamond;
 Int32 CBrightLights::NumBrightLights;
@@ -1178,7 +1178,7 @@ RpAtomic* MarkerAtomicCB(RpAtomic* pAtomic, void* pData)
     return pAtomic;
 }
 
-bool8 C3dMarker::AddMarker(u_native nIdentifier, uint16 nType, float fSize, uint8 setr, uint8 setg, uint8 setb, uint8 seta, uint16 nPeriod, float fPulseFrac, int16 nRotRate)
+bool C3dMarker::AddMarker(u_native nIdentifier, uint16 nType, float fSize, uint8 setr, uint8 setg, uint8 setb, uint8 seta, uint16 nPeriod, float fPulseFrac, int16 nRotRate)
 {
     m_nIdentifier = nIdentifier;
 
@@ -1536,7 +1536,7 @@ RpClump* C3dMarkers::LoadMarker(const char* name)
 }
 
 void C3dMarkers::PlaceMarkerCone(u_native nIdentifier, CVector& vecPosition, float fSize, uint8 r, uint8 g, uint8 b, uint8 a, uint16 nPeriod, float fPulseFrac, int16 nRotRate,
-                                 bool8 useCollision)
+                                 bool useCollision)
 {
     float minMarkerDistance = 1.6f;
 

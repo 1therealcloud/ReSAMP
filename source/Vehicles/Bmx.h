@@ -26,7 +26,7 @@ public:
     virtual ~CBmx();
     virtual void ProcessControl();
     virtual bool ProcessAI(uint32& nProcContFlags);
-    virtual void ProcessDrivingAnims(CPed* pPed, bool8 playRadioAnim);
+    virtual void ProcessDrivingAnims(CPed* pPed, bool playRadioAnim);
     void ProcessBunnyHop();
     static void LaunchBunnyHopCB(CAnimBlendAssociation* pAnim, void* pData);
     void GetFrameOffset(float& fZOffset, float& fAngleOffset);

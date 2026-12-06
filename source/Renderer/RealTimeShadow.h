@@ -49,7 +49,7 @@ class CRealTimeShadow
 {
 public:
     CPhysical* m_pPhysical;
-    bool8 m_usedThisFrame;
+    bool m_usedThisFrame;
     int8 m_fadeVal;
 
 private:
@@ -100,8 +100,8 @@ public:
 class CRealTimeShadowManager
 {
 public:
-    bool8 m_initialised;
-    bool8 m_needReinit; // placeholder name: Update calls ReInit when it's set
+    bool m_initialised;
+    bool m_needReinit; // placeholder name: Update calls ReInit when it's set
     CRealTimeShadow* m_pRealTimeShadows[MAX_NUM_REALTIME_SHADOWS];
     CShadowCamera m_IPCameraMB;
     CShadowCamera m_IPCameraGradient;

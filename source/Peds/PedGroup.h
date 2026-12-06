@@ -286,9 +286,9 @@ protected:
     static CTaskAllocator* ComputeLeanOnVehicleResponse(const CEvent& rEvent, CPedGroup* pPedGroup, CPed* pOriginatorPed);
     static CTaskAllocator* ComputeResponseGather(const CEvent& rEvent, CPedGroup* pPedGroup, CPed* pOriginatorPed);
     static CTaskAllocator* ComputeMemberResponses(const CEvent& rEvent, CPedGroup* pPedGroup, CPed* pOriginatorPed);
-    static CTaskAllocator* ComputeKillThreatsBasicResponse(CPedGroup* pPedGroup, CPed* pThreatPed, CPed* pOriginatorPed, bool8 bDamageOriginator);
-    static CTaskAllocator* ComputeKillPlayerBasicResponse(CPedGroup* pPedGroup, CPed* pThreatPed, CPed* pOriginatorPed, bool8 bDamageOriginator);
-    static CTaskAllocator* ComputeFleePedResponse(CPedGroup* pPedGroup, CPed* pThreatPed, CPed* pOriginatorPed, bool8 bDamageOriginator);
+    static CTaskAllocator* ComputeKillThreatsBasicResponse(CPedGroup* pPedGroup, CPed* pThreatPed, CPed* pOriginatorPed, bool bDamageOriginator);
+    static CTaskAllocator* ComputeKillPlayerBasicResponse(CPedGroup* pPedGroup, CPed* pThreatPed, CPed* pOriginatorPed, bool bDamageOriginator);
+    static CTaskAllocator* ComputeFleePedResponse(CPedGroup* pPedGroup, CPed* pThreatPed, CPed* pOriginatorPed, bool bDamageOriginator);
     static CTaskAllocator* ComputeStareResponse(CPedGroup* pPedGroup, CPed* pPedToStareAt, CPed* pOriginatorPed, int32 timeout, int32 timeoutBias);
     static CTaskAllocator* ComputeHassleThreatResponse(CPedGroup* pPedGroup, CPed* pThreatPed, CPed* pOriginatorPed, const bool bBeAggressive);
     static CTaskAllocator* ComputeHassleSexyPedResponse(CPedGroup* pPedGroup, CPed* pSexyPed, CPed* pOriginatorPed);
@@ -314,7 +314,7 @@ public:
         MISSION_GROUP,
     };
     CPed* m_lastPedRespondedTo;
-    bool8 m_followLeader;
+    bool m_followLeader;
 
 private:
     CPedGroupMembership m_membership;     // 0x08

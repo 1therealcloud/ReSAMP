@@ -874,9 +874,9 @@ void CWeapon::AddGunshell(CEntity* pEntity, const CVector& posGunshell, const CV
     g_fx.m_fxSysGunshell->AddParticle((RwV3d*)&posGunshell, (RwV3d*)&gunshellSpeed, 0.0f, &fxMults, FX_NO_ZROT, FX_LIGHT_MULT_FULL, FX_LIGHT_MULT_LIMIT, 0);
 }
 
-bool8 CWeapon::GenerateDamageEvent(CPed* pHitPed, CEntity* pEntity, eWeaponType WeaponType, Int32 WeaponDamage, ePedPieceTypes PieceType, Int32 dir)
+bool CWeapon::GenerateDamageEvent(CPed* pHitPed, CEntity* pEntity, eWeaponType WeaponType, Int32 WeaponDamage, ePedPieceTypes PieceType, Int32 dir)
 {
-    bool8 bReturnVal = true;
+    bool bReturnVal = true;
 
     CPedDamageResponseCalculator damageResponseCalculator(pEntity, (float)WeaponDamage, WeaponType, PieceType, false);
     CEventDamage event(pEntity, CTimer::GetTimeInMilliseconds(), WeaponType, PieceType, dir, false, pHitPed->m_nPedFlags.bInVehicle);
@@ -992,7 +992,7 @@ void CWeapon::DoBulletImpact(CEntity* pEntity, CEntity* pHitEntity, CVector* pSh
         {
             if (m_eWeaponType >= WEAPONTYPE_PISTOL && m_eWeaponType <= WEAPONTYPE_TEC9)
             {
-                bool8 bValidShot = false;
+                bool bValidShot = false;
                 if (pEntity->GetIsTypePed())
                 {
                     CPed* pPed = (CPed*)pEntity;
@@ -1041,7 +1041,7 @@ void CWeapon::DoBulletImpact(CEntity* pEntity, CEntity* pHitEntity, CVector* pSh
             if (pHitPed == pThisPed)
                 return;
 
-            bool8 damageEventAccepted = true;
+            bool damageEventAccepted = true;
             if (nIncrementalHit <= 0)
             {
                 CVector vBulletPath = *pShotTarget - *pShotOrigin;
@@ -2677,7 +2677,7 @@ float CWeapon::EvaluateTargetForHeatSeekingMissile(CEntity* pPotentialTarget, CV
 void CWeapon::DoWeaponEffect(CVector shotOrigin, CVector shotVector)
 {
     char fxName[32];
-    bool8 createFx = false;
+    bool createFx = false;
     eWeaponType weaponType = GetWeaponType();
 
     if (weaponType == WEAPONTYPE_FLAMETHROWER)

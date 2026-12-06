@@ -26,8 +26,8 @@ public:
     static UInt32 m_FrameCounter;
     static bool m_UserPause;
     static bool m_CodePause;
-    static bool8 bSlowMotionActive;
-    static bool8 bSkipProcessThisFrame;
+    static bool bSlowMotionActive;
+    static bool bSkipProcessThisFrame;
     static void Initialise();
     static void Shutdown();
     static void Stop();

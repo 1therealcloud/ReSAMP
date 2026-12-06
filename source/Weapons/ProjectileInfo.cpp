@@ -52,7 +52,7 @@ void CProjectileInfo::Initialise()
     }
 }
 
-void CProjectileInfo::RemoveFXSystem(bool8 instantly)
+void CProjectileInfo::RemoveFXSystem(bool instantly)
 {
     if (m_fxSystem)
     {

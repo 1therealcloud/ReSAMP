@@ -144,7 +144,7 @@ public:
     static void Shutdown();
     static void Update();
     static void ManagePopulation();
-    static bool8 ArePedStatsCompatible(int32 pedStat1, int32 pedStat2);
+    static bool ArePedStatsCompatible(int32 pedStat1, int32 pedStat2);
     static bool PedMICanBeCreatedAtThisAttractor(Int32 MI, char* pBrain);
     static void MoveCarsAndPedsOutOfAbandonedZones();
     // declared only

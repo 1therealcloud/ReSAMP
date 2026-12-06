@@ -118,7 +118,7 @@ public:
     virtual bool BurstTyre(uint8 nWheelPieceType, bool bApplyForce);
     virtual void DoBurstAndSoftGroundRatios();
     virtual bool IsRoomForPedToLeaveCar(uint32 nDoor, CVector* pvecCarJackOffset);
-    virtual void ProcessDrivingAnims(CPed* pPed, bool8 playRadioAnim);
+    virtual void ProcessDrivingAnims(CPed* pPed, bool playRadioAnim);
     virtual CRideAnimData* GetRideAnimData()
     {
         return &RideAnimData;

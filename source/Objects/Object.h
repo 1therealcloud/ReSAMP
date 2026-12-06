@@ -205,7 +205,7 @@ public:
     void ProcessTrainCrossingBehaviour();
     void ObjectFireDamage(float Amount, CEntity* pEntityResponsible);
     void GetLightingFromCollisionBelow();
-    bool8 TryToExplode();
+    bool TryToExplode();
     void Explode();
     void ObjectDamage(float fImpulse, CVector* colPos, CVector* colNormal, CEntity* pEntityResponsible, eWeaponType WeaponUsed);
     Bool8 CanBeTargetted();

@@ -413,7 +413,7 @@ bool CBmx::ProcessAI(uint32& nProcContFlags)
     return true;
 }
 
-void CBmx::ProcessDrivingAnims(CPed* pPed, bool8 playRadioAnim)
+void CBmx::ProcessDrivingAnims(CPed* pPed, bool playRadioAnim)
 {
     if (m_nFlags.bOffscreen && (pPed == NULL || !pPed->IsPlayer()))
         return;

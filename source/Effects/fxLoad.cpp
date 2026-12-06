@@ -12,7 +12,7 @@
 #include "../Core/Camera.h"
 #include "fxUtils.h"
 
-bool8 FxSystemBP_c::Load(char* filename, s_native fileId, int32 version)
+bool FxSystemBP_c::Load(char* filename, s_native fileId, int32 version)
 {
     char lineBuff[FX_LINE_LENGTH];
     char charBuff[32];
@@ -116,7 +116,7 @@ bool8 FxSystemBP_c::Load(char* filename, s_native fileId, int32 version)
     return false;
 }
 
-bool8 FxEmitterBP_c::LoadTextures(FxName32_t* textureInfo, int32 version)
+bool FxEmitterBP_c::LoadTextures(FxName32_t* textureInfo, int32 version)
 {
     char maskName[64];
 
@@ -725,7 +725,7 @@ FxSystemBP_c* FxManager_c::LoadFxSystemBP(char* filename, s_native fileId)
 }
 
 // fxLoad.cpp's in Android, and the original's is among this file's code (5c2010) and its .rdata (86b2c0)
-bool8 FxPrimBP_c::Load(s_native fileId, int32 version, FxName32_t* textureInfo)
+bool FxPrimBP_c::Load(s_native fileId, int32 version, FxName32_t* textureInfo)
 {
     char lineBuff[FX_LINE_LENGTH];
     char charBuff[128];
@@ -787,7 +787,7 @@ bool8 FxPrimBP_c::Load(s_native fileId, int32 version, FxName32_t* textureInfo)
     return true;
 }
 
-bool8 FxManager_c::LoadFxProject(char* filename)
+bool FxManager_c::LoadFxProject(char* filename)
 {
     char txdFilename[128];
 
@@ -842,7 +842,7 @@ bool8 FxManager_c::LoadFxProject(char* filename)
     return true;
 }
 
-bool8 FxEmitterBP_c::Load(s_native fileId, int32 version, FxName32_t* textureInfo)
+bool FxEmitterBP_c::Load(s_native fileId, int32 version, FxName32_t* textureInfo)
 {
     char lineBuff[FX_LINE_LENGTH];
     char charBuff[128];

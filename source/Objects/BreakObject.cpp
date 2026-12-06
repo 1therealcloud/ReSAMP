@@ -604,7 +604,7 @@ void BreakObject_c::DoCollision(BreakGroup_t* group, float timeStep)
 
 void BreakObject_c::Update(float timeStep)
 {
-    bool8 allTimersEnded = true;
+    bool allTimersEnded = true;
 
     for (int32 j = 0; j < m_numGroups; j++)
     {
@@ -672,7 +672,7 @@ void BreakObject_c::Update(float timeStep)
     m_age++;
 }
 
-void BreakObject_c::Render(bool8 renderAlphas)
+void BreakObject_c::Render(bool renderAlphas)
 {
     if (renderAlphas != m_drawLast)
         return;
@@ -737,7 +737,7 @@ BreakManager_c::BreakManager_c() {}
 
 BreakManager_c::~BreakManager_c() {}
 
-bool8 BreakManager_c::Init()
+bool BreakManager_c::Init()
 {
     return true;
 }
@@ -755,7 +755,7 @@ void BreakManager_c::Update(float timeStep)
     }
 }
 
-void BreakManager_c::Render(bool8 renderAlphas)
+void BreakManager_c::Render(bool renderAlphas)
 {
     RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void*)TRUE);
     RwRenderStateSet(rwRENDERSTATESRCBLEND, (void*)rwBLENDSRCALPHA);
@@ -782,7 +782,7 @@ BreakObject_c* BreakManager_c::GetFirstFreeSlot()
     return NULL;
 }
 
-bool8 BreakObject_c::Init(CObject* pObj, RwV3d* vel, float error, int32 breakStyle)
+bool BreakObject_c::Init(CObject* pObj, RwV3d* vel, float error, int32 breakStyle)
 {
     if (pObj->m_pRwObject == NULL)
         return false;
@@ -856,7 +856,7 @@ bool8 BreakObject_c::Init(CObject* pObj, RwV3d* vel, float error, int32 breakSty
     return false;
 }
 
-bool8 BreakManager_c::Add(CObject* pObject, RwV3d* vel, float error, int32 breakStyle)
+bool BreakManager_c::Add(CObject* pObject, RwV3d* vel, float error, int32 breakStyle)
 {
     BreakObject_c* pBreakObj = GetFirstFreeSlot();
 

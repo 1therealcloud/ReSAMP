@@ -188,10 +188,10 @@ public:
     static float SWIM_UWATER_RELEASESUB;
 
 private:
-    float m_fStopTimer;       // 0x54
-    uint32 m_nSwimTimer;      // 0x58
-    FxSystem_c* m_pFxSys;     // 0x5c
-    bool8 m_playedDiveSplash; // 0x60
+    float m_fStopTimer;      // 0x54
+    uint32 m_nSwimTimer;     // 0x58
+    FxSystem_c* m_pFxSys;    // 0x5c
+    bool m_playedDiveSplash; // 0x60
 public:
     CTaskSimpleSwim(const CVector* pTargetPos, CPed* pTargetPed);
     virtual ~CTaskSimpleSwim();

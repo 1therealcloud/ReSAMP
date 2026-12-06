@@ -171,9 +171,9 @@ public:
 class CTaskComplexFacial : public CTaskComplex
 {
 protected:
-    bool8 m_chews;
-    bool8 m_talkingLastFrame;
-    bool8 m_stopAll;
+    bool m_chews;
+    bool m_talkingLastFrame;
+    bool m_stopAll;
     int32 m_request;
     int32 m_requestTime;
     int32 m_request2;

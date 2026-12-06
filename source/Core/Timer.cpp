@@ -11,8 +11,8 @@ struct TimerDefinition
     uint32 millisecondRatio;
 };
 
-bool8 CTimer::bSkipProcessThisFrame;
-bool8 CTimer::bSlowMotionActive;
+bool CTimer::bSkipProcessThisFrame;
+bool CTimer::bSlowMotionActive;
 uint32 CTimer::m_snTimeInMilliseconds;
 uint32 CTimer::m_snTimeInMillisecondsNonClipped;
 uint32 CTimer::m_snTimeInMillisecondsPauseMode;

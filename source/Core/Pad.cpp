@@ -31,13 +31,13 @@
 CKeyboardState CPad::NewKeyState;
 CKeyboardState CPad::OldKeyState;
 CKeyboardState CPad::TempKeyState;
-bool8 CPad::m_bMapPadOneToPadTwo = false;
-bool8 CPad::m_bDebugCamPCOn = false;
-bool8 CPad::bInvertLook4Pad = false;
-bool8 CPad::bSniperAllowMovement = false;
+bool CPad::m_bMapPadOneToPadTwo = false;
+bool CPad::m_bDebugCamPCOn = false;
+bool CPad::bInvertLook4Pad = false;
+bool CPad::bSniperAllowMovement = false;
 
 // Android's (Pad.cpp:75), the file's .data (8cd782)
-bool8 CPad::bSniperAimWithRightStick = true;
+bool CPad::bSniperAimWithRightStick = true;
 
 // Android's (Pad.cpp:78-81)
 CMouseControllerState CPad::PCTempMouseControllerState;
@@ -80,7 +80,7 @@ void CControllerState::Clear()
     m_bRadioTrackSkip = 0;
 }
 
-bool8 CControllerState::CheckForInput()
+bool CControllerState::CheckForInput()
 {
     return RightStickX || RightStickY || LeftStickX || LeftStickY || DPadUp || DPadDown || DPadLeft || DPadRight || ButtonTriangle || ButtonCross || ButtonCircle || ButtonSquare ||
            Start || Select || LeftShoulder1 || LeftShoulder2 || RightShoulder1 || RightShoulder2 || ShockButtonL || ShockButtonR;
@@ -176,7 +176,7 @@ void CMouseControllerState::Clear()
     m_bMsSecondXButton = false;
 }
 
-bool8 CMouseControllerState::CheckForInput()
+bool CMouseControllerState::CheckForInput()
 {
     return m_bLeftButton || m_bRightButton || m_bMiddleButton || m_bWheelMovedUp || m_bWheelMovedDown || m_bMsFirstXButton || m_bMsSecondXButton || m_AmountMoved.x != 0.0f ||
            m_AmountMoved.y != 0.0f;
@@ -1425,7 +1425,7 @@ Int16 CPad::AimWeaponUpDown(CPed* pPed)
     return RightStick;
 }
 
-bool8 CPad::GetGroupControlForward()
+bool CPad::GetGroupControlForward()
 {
     if (DisablePlayerControls)
         return false;
@@ -1433,7 +1433,7 @@ bool8 CPad::GetGroupControlForward()
     return NewState.DPadUp != 0;
 }
 
-bool8 CPad::GetGroupControlBack()
+bool CPad::GetGroupControlBack()
 {
     if (DisablePlayerControls)
         return false;

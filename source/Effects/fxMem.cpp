@@ -8,7 +8,7 @@ FxMemoryPool_c::FxMemoryPool_c() {}
 
 FxMemoryPool_c::~FxMemoryPool_c() {}
 
-bool8 FxMemoryPool_c::Init()
+bool FxMemoryPool_c::Init()
 {
     // This build's pool is 1 MB, where Android's is 512 KB.
     m_size = FX_MEM_POOL_SIZE;

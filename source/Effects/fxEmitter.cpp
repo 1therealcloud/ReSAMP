@@ -250,9 +250,9 @@ int32 FxEmitterBP_c::Update(float deltaTime)
 
 // pos and the vecPos local are what gives this frame. The new raster is stored ahead of RenderBegin's call, as the
 // original has it (Android stores it after).
-void FxEmitterBP_c::Render(RwCamera* camPtr, uint32 txdHashKey, float brightness, bool8 doHeatHaze)
+void FxEmitterBP_c::Render(RwCamera* camPtr, uint32 txdHashKey, float brightness, bool doHeatHaze)
 {
-    bool8 hasHeatHazeInfo = IsFxInfoPresent(FX_INFO_HEATHAZE_DATA);
+    bool hasHeatHazeInfo = IsFxInfoPresent(FX_INFO_HEATHAZE_DATA);
 
     if (doHeatHaze)
     {
@@ -835,7 +835,7 @@ void FxEmitterBP_c::RenderHeatHaze(RwCamera* camPtr, uint32 txdHashKey, float br
     RenderEnd();
 }
 
-bool8 FxEmitterBP_c::UpdateParticle(float deltaTime, FxEmitterPrt_c* prtPtr)
+bool FxEmitterBP_c::UpdateParticle(float deltaTime, FxEmitterPrt_c* prtPtr)
 {
     deltaTime = (prtPtr->m_fxSysPtr->m_timeMult_ui16 / FX_MULT_SCALE) * deltaTime;
 
@@ -861,7 +861,7 @@ bool8 FxEmitterBP_c::UpdateParticle(float deltaTime, FxEmitterPrt_c* prtPtr)
     if (movementInfo.hasFloatInfo || movementInfo.hasUnderwaterInfo)
     {
         float waterLevel;
-        bool8 waterFound = CWaterLevel::GetWaterLevel(prtPtr->m_pos.x, prtPtr->m_pos.y, prtPtr->m_pos.z, &waterLevel, true, NULL);
+        bool waterFound = CWaterLevel::GetWaterLevel(prtPtr->m_pos.x, prtPtr->m_pos.y, prtPtr->m_pos.z, &waterLevel, true, NULL);
 
         if (movementInfo.hasFloatInfo && waterFound)
         {
@@ -915,7 +915,7 @@ bool8 FxEmitterBP_c::UpdateParticle(float deltaTime, FxEmitterPrt_c* prtPtr)
     return false;
 }
 
-bool8 FxEmitterBP_c::IsFxInfoPresent(int32 type)
+bool FxEmitterBP_c::IsFxInfoPresent(int32 type)
 {
     for (int32 i = 0; i < m_fxInfoMan.m_numFxInfos; i++)
     {
@@ -928,7 +928,7 @@ bool8 FxEmitterBP_c::IsFxInfoPresent(int32 type)
     return false;
 }
 
-bool8 FxEmitterBP_c::FreePrtFromPrim(FxSystem_c* pFxSys)
+bool FxEmitterBP_c::FreePrtFromPrim(FxSystem_c* pFxSys)
 {
     FxEmitterPrt_c* pPrt = (FxEmitterPrt_c*)m_particleList.GetHead();
 
@@ -951,7 +951,7 @@ bool8 FxEmitterBP_c::FreePrtFromPrim(FxSystem_c* pFxSys)
     return false;
 }
 
-bool8 FxEmitter_c::Init(FxPrimBP_c* fxPrimBPPtr, FxSystem_c* fxSysPtr)
+bool FxEmitter_c::Init(FxPrimBP_c* fxPrimBPPtr, FxSystem_c* fxSysPtr)
 {
     m_bpPtr = fxPrimBPPtr;
     m_fxSysPtr = fxSysPtr;
@@ -977,7 +977,7 @@ void FxEmitter_c::Reset()
     m_particleCount = 0.0f;
 }
 
-void FxEmitter_c::AddParticle(RwV3d* pos, RwV3d* vel, float timeSince, FxPrtMult_c* fxMults, float zRot, float brightness, bool8 createLocal)
+void FxEmitter_c::AddParticle(RwV3d* pos, RwV3d* vel, float timeSince, FxPrtMult_c* fxMults, float zRot, float brightness, bool createLocal)
 {
     EmissionInfo_t emissionInfo;
     m_bpPtr->m_fxInfoMan.ProcessEmissionInfo(0.0f, 0.0f, m_fxSysPtr->m_bpPtr->m_length, m_fxSysPtr->m_useConstTime, &emissionInfo);
@@ -1017,7 +1017,7 @@ void FxEmitter_c::AddParticle(RwV3d* pos, RwV3d* vel, float timeSince, FxPrtMult
     g_fxMan.FxRwMatrixDestroy(pWldMat);
 }
 
-void FxEmitter_c::AddParticle(RwMatrix* mat, RwV3d* vel, float timeSince, FxPrtMult_c* fxMults, float zRot, float brightness, bool8 createLocal)
+void FxEmitter_c::AddParticle(RwMatrix* mat, RwV3d* vel, float timeSince, FxPrtMult_c* fxMults, float zRot, float brightness, bool createLocal)
 {
     EmissionInfo_t emissionInfo;
     m_bpPtr->m_fxInfoMan.ProcessEmissionInfo(0.0f, 0.0f, m_fxSysPtr->m_bpPtr->m_length, m_fxSysPtr->m_useConstTime, &emissionInfo);
@@ -1128,7 +1128,7 @@ void FxEmitter_c::CreateParticles(float currTime, float deltaTime)
 }
 
 FxEmitterPrt_c* FxEmitter_c::CreateParticle(EmissionInfo_t* emissionInfo, RwMatrix* wldMat, RwV3d* velOverride, float timeSince, FxPrtMult_c* fxMults, float brightness,
-                                            bool8 createLocal)
+                                            bool createLocal)
 {
     FxEmitterPrt_c* prtPtr = (FxEmitterPrt_c*)g_fxMan.GetParticle(FX_PRIM_EMITTER);
 

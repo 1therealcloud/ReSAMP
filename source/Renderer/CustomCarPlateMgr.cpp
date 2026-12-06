@@ -18,7 +18,7 @@ uint16* CCustomCarPlateMgr::pPalette1555Tab[CARPLATEMGR_PLATEDESIGN_NUM];
 RwTexture* CCustomCarPlateMgr::pPlatebackTexTab[CARPLATEMGR_PLATEDESIGN_NUM];
 RwTexture* CCustomCarPlateMgr::pCharsetTex;
 
-bool8 CCustomCarPlateMgr::Initialise()
+bool CCustomCarPlateMgr::Initialise()
 {
     int32 particleTxdId = CTxdStore::FindTxdSlot("vehicle");
 
@@ -57,7 +57,7 @@ bool8 CCustomCarPlateMgr::Initialise()
     return pLockedCharsetRaster != NULL;
 }
 
-bool8 CCustomCarPlateMgr::GeneratePlateText(char* pDestBuf, int32 maxNumChars)
+bool CCustomCarPlateMgr::GeneratePlateText(char* pDestBuf, int32 maxNumChars)
 {
     if (maxNumChars < 4)
         return FALSE;
@@ -311,7 +311,7 @@ static void getCharPXPY(uint8 letter, int32* PX, int32* PY)
 }
 
 // no palette, doesn't set rwRASTERDECALZ, and the charset raster stays locked from Initialise
-static bool8 drawPlateTextEE(char* TheText, RwRaster* pCharsetRaster, uint16* pPalette1555, RwRaster* pPlateRaster)
+static bool drawPlateTextEE(char* TheText, RwRaster* pCharsetRaster, uint16* pPalette1555, RwRaster* pPlateRaster)
 {
     uint8* pDestRaster = RwRasterLock(pPlateRaster, 0, rwRASTERLOCKWRITE | rwRASTERLOCKNOFETCH);
     if (!pDestRaster)
@@ -429,7 +429,7 @@ static RpAtomic* SetCustomCarPlateAfterUpgradeCB(RpAtomic* pAtomic, void* pData)
     return pAtomic;
 }
 
-bool8 CCustomCarPlateMgr::SetupClumpAfterVehicleUpgrade(RpClump* pClump, RpMaterial* pCarPlateMaterial, uint8 plateDesign)
+bool CCustomCarPlateMgr::SetupClumpAfterVehicleUpgrade(RpClump* pClump, RpMaterial* pCarPlateMaterial, uint8 plateDesign)
 {
     if (!pCarPlateMaterial)
         return FALSE;

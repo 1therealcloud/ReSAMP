@@ -351,7 +351,7 @@ void CTaskSimpleRunAnimLoopedMiddle::StartAnim(CPed* pPed)
     m_pAnim->SetFinishCallback(CTaskSimpleAnim::FinishRunAnimCB, this);
 }
 
-CTaskSimplePlayHandSignalAnim::CTaskSimplePlayHandSignalAnim(const AnimationId animId, const float fBlendDelta, bool8 useFatHands, const bool bHoldLastFrame) :
+CTaskSimplePlayHandSignalAnim::CTaskSimplePlayHandSignalAnim(const AnimationId animId, const float fBlendDelta, bool useFatHands, const bool bHoldLastFrame) :
     CTaskSimpleAnim(bHoldLastFrame)
 {
     m_animId = animId;
@@ -604,7 +604,7 @@ AnimationId CTaskComplexPlayHandSignalAnim::GetAnimIdForPed(CPed* pPed)
     return (AnimationId)-1;
 }
 
-bool8 CTaskComplexPlayHandSignalAnim::UseFatHands(CPed* pPed)
+bool CTaskComplexPlayHandSignalAnim::UseFatHands(CPed* pPed)
 {
     switch (pPed->GetModelIndex())
     {

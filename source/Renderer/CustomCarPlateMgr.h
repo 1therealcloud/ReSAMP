@@ -35,7 +35,7 @@ private:
     static uint16* pPalette1555Tab[CARPLATEMGR_PLATEDESIGN_NUM];
 
 public:
-    static bool8 Initialise();
+    static bool Initialise();
     static void Shutdown();
 
 private:
@@ -43,15 +43,15 @@ private:
 
 public:
     static RpMaterial* SetupClump(RpClump* pClump, char* pText, uint8 plateDesign);
-    static bool8 SetupClumpAfterVehicleUpgrade(RpClump* pClump, RpMaterial* pCarPlateMaterial, uint8 plateDesign);
+    static bool SetupClumpAfterVehicleUpgrade(RpClump* pClump, RpMaterial* pCarPlateMaterial, uint8 plateDesign);
     static RpMaterial* SetupMaterialPlateTexture(RpMaterial* pMaterial, char* PlateText, uint8 plateDesign);
     static RwTexture* CreatePlateTexture(char* PlateText, uint8 plateDesign);
     static RpMaterial* SetupMaterialPlatebackTexture(RpMaterial* pMaterial, uint8 plateDesign);
-    static bool8 GeneratePlateText(char* pDestBuf, int32 maxNumChars);
+    static bool GeneratePlateText(char* pDestBuf, int32 maxNumChars);
     // libGTASA's DWARF declares these two (CustomCarPlateMgr.h:80, public, and :84, private); no libGTASA unit defines
     // them
     static void DebugDrawInternalCamTexture();
 
 private:
-    static bool8 DrawPlate(char*);
+    static bool DrawPlate(char*);
 };

@@ -24,7 +24,7 @@ public:
     virtual bool ProcessAI(uint32& nProcContFlags);
     virtual void ProcessControlInputs(uint8 CtrlNum);
     virtual void ProcessSuspension();
-    virtual void ProcessDrivingAnims(CPed* pPed, bool8 playRadioAnim);
+    virtual void ProcessDrivingAnims(CPed* pPed, bool playRadioAnim);
     virtual CRideAnimData* GetRideAnimData()
     {
         return &RideAnimData;

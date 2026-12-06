@@ -55,8 +55,8 @@ void Interior_c::Kitchen_FurnishEdges()
     int32 top = m_box->m_depth - 1;
 
     int32 w, d;
-    bool8 topLeftCornerUnitValid = false;
-    bool8 topRightCornerUnitValid = false;
+    bool topLeftCornerUnitValid = false;
+    bool topRightCornerUnitValid = false;
     Furniture_c* pFurn = g_furnitureMan.GetFurniture(IT_KITCHEN, KITCHEN_UNIT_CORNERS, m_style, m_box->m_status);
     if (PlaceFurniture(pFurn, left, top, 0.0f, 1, 1, &w, &d, false))
     {

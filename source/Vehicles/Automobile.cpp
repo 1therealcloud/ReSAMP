@@ -1384,7 +1384,7 @@ void CAutomobile::dmgDrawCarCollidingParticles(const CVector& DamagePosition, fl
     }
 }
 
-void CAutomobile::ProcessCarOnFireAndExplode(bool8 forceExplode)
+void CAutomobile::ProcessCarOnFireAndExplode(bool forceExplode)
 {
     uint8 EngineDamage = Damage.GetEngineStatus();
 
@@ -1414,7 +1414,7 @@ void CAutomobile::ProcessCarOnFireAndExplode(bool8 forceExplode)
             }
             else
             {
-                bool8 isRC = false;
+                bool isRC = false;
                 if (GetModelIndex() == MODEL_RCBARON || GetModelIndex() == MODEL_RCRAIDER || GetModelIndex() == MODEL_RCGOBLIN || GetModelIndex() == MODEL_RCBANDIT ||
                     GetModelIndex() == MODEL_RCTIGER)
                     isRC = true;
@@ -1623,7 +1623,7 @@ void CAutomobile::VehicleDamage(float fImpulse, uint16 nPieceType, CEntity* pDam
     }
     else
     {
-        bool8 bIgnore = false;
+        Bool8 bIgnore = false;
         if (!CanVehicleBeDamaged(pDamageEntity, weaponType, &bIgnore))
             return;
     }
@@ -2553,7 +2553,7 @@ void CAutomobile::ProcessBuoyancy()
    parentheses too, or instead, the Multiply3x3 pushes move (docs/symptoms/2026-11-11-1525-*) */
 void CAutomobile::ProcessControl()
 {
-    bool8 forceExplode = false;
+    bool forceExplode = false;
     static float fThrust;
     float fDriveForce = 0.0f;
     float fFriction = 0.0f;
@@ -4295,7 +4295,7 @@ void CAutomobile::PreRender()
                 // they skid). The original's location list has `=0` before `=1`, and its line table has a row at the
                 // `||` of the test below, which r15c gives for `== false` and Android's `&& bDoFrontSkidSmoke` but not
                 // for `&& !bDoFrontSkidSmoke` (solo60: same bytes here, line-diff similarity 0.987 -> 0.998)
-                bool8 bDoFrontSkidSmoke = false;
+                bool bDoFrontSkidSmoke = false;
                 if (m_aWheelState[REAR_LEFT_WHEEL] == WS_SKIDDING || m_aWheelState[REAR_RIGHT_WHEEL] == WS_SKIDDING)
                     bDoFrontSkidSmoke = true;
 
@@ -6395,8 +6395,8 @@ void CAutomobile::DoNitroEffect(float keyframeTime)
     CVehicleModelInfo* pModelInfo = (CVehicleModelInfo*)CModelInfo::GetModelInfo(GetModelIndex());
     CVector exhaustPos = pModelInfo->GetPosnOnVehicle(VEHICLE_EXHAUST_POSN);
     CVector exhaustPos2;
-    bool8 inWater1 = false;
-    bool8 inWater2 = false;
+    bool inWater1 = false;
+    bool inWater2 = false;
 
     if (m_nPhysicalFlags.bForceFullWaterCheck)
     {
@@ -6490,7 +6490,7 @@ void CAutomobile::NitrousControl(int8 nGiveBoosts)
     if (GetStatus() == STATUS_PLAYER && pDriver->IsPlayer())
         pPad = ((CPlayerPed*)pDriver)->GetPadFromPlayer();
 
-    bool8 killNitroEffect = false;
+    bool killNitroEffect = false;
 
     if (nGiveBoosts > 0)
     {
@@ -7509,9 +7509,9 @@ void CAutomobile::DoHeliDustEffect(float power, float radiusMult)
         bool returnVal = CWorld::ProcessVerticalLine(GetPosition(), -1000.0f, testColPoint, testEntity, true, false, false, false, false, false, NULL);
         float landlevel = testColPoint.GetPosition().z;
         uint8 surfaceType = testColPoint.GetSurfaceTypeB();
-        bool8 isSand = g_surfaceInfos.IsSand(surfaceType);
+        bool isSand = g_surfaceInfos.IsSand(surfaceType);
 
-        bool8 isWater = false;
+        bool isWater = false;
         if (CWaterLevel::GetWaterLevel(GetPosition().x, GetPosition().y, GetPosition().z, &waterlevel, false, NULL))
         {
             if (waterlevel > landlevel)
@@ -7616,7 +7616,7 @@ void CAutomobile::DoHeliDustEffect(float power, float radiusMult)
     }
 }
 
-bool8 CAutomobile::IsInAir()
+bool CAutomobile::IsInAir()
 {
     if (m_nPhysicalFlags.bCoorsFrozenByScript)
         return true;

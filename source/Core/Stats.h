@@ -441,13 +441,13 @@ enum eStatModAbilities
 class CStats
 {
 public:
-    static bool8 m_byteB794D4; // Init clears it
+    static bool m_byteB794D4; // Init clears it
     static float StatTypesFloat[MAX_FLOAT_STATS];
     static Int32 StatTypesInt[MAX_INT_STATS];
     static float StatReactionValue[MAX_REACTION_STATS];
     static UInt32 PedsKilledOfThisType[32];
     static Int32 FavoriteRadioStationList[14];
-    static bool8 bShowUpdateStats;
+    static bool bShowUpdateStats;
     static UInt32 m_SprintStaminaCounter;
     static UInt32 m_CycleStaminaCounter;
     static UInt32 m_CycleSkillCounter;
@@ -466,7 +466,7 @@ public:
     static int32 m_LastWeaponTypeFired;
     static float GetStatValue(UInt16 index);
     static void SetStatValue(UInt16 index, float NewValue);
-    static bool8 PopulateFavoriteRadioStationList();
+    static bool PopulateFavoriteRadioStationList();
     static Int32* GetFullFavoriteRadioStationList();
     static Int32 FindMostFavoriteRadioStation();
     static void Init();

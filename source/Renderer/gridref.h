@@ -24,10 +24,10 @@ typedef struct
 class CGridRef
 {
 public:
-    static bool8 displayWalls;
-    static bool8 displayAllTheWalls;
-    static bool8 displayCamCords;
-    static bool8 displayGridRef;
+    static bool displayWalls;
+    static bool displayAllTheWalls;
+    static bool displayCamCords;
+    static bool displayGridRef;
     static void Init();
     static void GetGridRefPositions(CVector Coors, uint8* pGridX, uint8* pGridY);
     static void GetGridRefPositions(uint8* pGridX, uint8* pGridY);

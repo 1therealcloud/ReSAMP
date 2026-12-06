@@ -2681,7 +2681,7 @@ AnimationId aTestAnimList[CAR_DRIVE_NUM_TEST_ANIMS] = {
 
 bool CTaskSimpleCarDrive::ProcessPed(CPed* pPed)
 {
-    bool8 playRadioAnim = AudioEngine.HasRadioRetuneJustStarted();
+    bool playRadioAnim = AudioEngine.HasRadioRetuneJustStarted();
 
     if (m_bDriveAnyCar && pPed->m_nPedFlags.bInVehicle && pPed->m_pMyVehicle && pPed->m_pMyVehicle != m_pTargetVehicle)
     {
@@ -2920,7 +2920,7 @@ void CTaskSimpleCarDrive::GetPedsBopInfo(CPed* pPed, int32* startTime, int32* bo
     }
 }
 
-bool8 CTaskSimpleCarDrive::IsBopping()
+bool CTaskSimpleCarDrive::IsBopping()
 {
     return m_bopStartTime != -1;
 }
@@ -2977,7 +2977,7 @@ void CTaskSimpleCarDrive::UpdateBopping()
 }
 
 // Nods the head to the beat: starts at random, runs at least 5 seconds, and blends in and out
-void CTaskSimpleCarDrive::ProcessHeadBopping(CPed* pPed, bool8 active, float distSqr)
+void CTaskSimpleCarDrive::ProcessHeadBopping(CPed* pPed, bool active, float distSqr)
 {
     float targetHeadBop = 0.0f;
 
@@ -3057,7 +3057,7 @@ void CTaskSimpleCarDrive::ProcessHeadBopping(CPed* pPed, bool8 active, float dis
 }
 
 // taps an arm out of the window to the beat, for a ped that isn't the player; rain closes the windows
-void CTaskSimpleCarDrive::ProcessArmBopping(CPed* pPed, bool8 active, float distSqr)
+void CTaskSimpleCarDrive::ProcessArmBopping(CPed* pPed, bool active, float distSqr)
 {
     if (pPed->IsPlayer())
         return;
@@ -3094,7 +3094,7 @@ void CTaskSimpleCarDrive::ProcessArmBopping(CPed* pPed, bool8 active, float dist
         {
             if (CGeneral::GetRandomNumberInRange(0, 1000) > CAR_DRIVE_BOP_TOGGLE_ROLL)
             {
-                bool8 canDoArmBop = true;
+                bool canDoArmBop = true;
                 if (m_pTargetVehicle->GetVehicleType() == VEHICLE_TYPE_CAR)
                 {
                     const int iTargetDoor = CCarEnterExit::ComputeTargetDoorToExit(*m_pTargetVehicle, *pPed);
@@ -3176,7 +3176,7 @@ void CTaskSimpleCarDrive::ProcessArmBopping(CPed* pPed, bool8 active, float dist
     }
 }
 
-void CTaskSimpleCarDrive::ProcessBopping(CPed* pPed, bool8 active)
+void CTaskSimpleCarDrive::ProcessBopping(CPed* pPed, bool active)
 {
     if (pPed->m_pMyVehicle->pDriver == FindPlayerPed(0) || pPed->GetPedType() == PEDTYPE_COP ||
         pPed->GetPedIntelligence()->FindTaskActiveByType(CTaskTypes::TASK_COMPLEX_CAR_SLOW_BE_DRAGGED_OUT_AND_STAND_UP))

@@ -44,7 +44,7 @@ typedef struct
 {
     RwMatrix m_mat;
     RwV3d m_vel;           // 0x40
-    bool8 m_atRest;        // 0x4c
+    bool m_atRest;         // 0x4c
     uint16 m_numTris;      // 0x4e
     BreakTri_t* m_tris;    // 0x50
     RwTexture* m_pTexture; // 0x54
@@ -58,10 +58,10 @@ typedef struct
 // 0x20 bytes
 class BreakObject_c
 {
-    bool8 m_smashed;
-    bool8 m_active;
-    bool8 m_produceSparks;
-    bool8 m_drawLast;
+    bool m_smashed;
+    bool m_active;
+    bool m_produceSparks;
+    bool m_drawLast;
     int32 m_numGroups;
     BreakGroup_t* m_groups;
     int32 m_age;
@@ -72,10 +72,10 @@ class BreakObject_c
 public:
     BreakObject_c();
     ~BreakObject_c();
-    bool8 Init(CObject* pObj, RwV3d* vel, float error, int32 breakStyle);
+    bool Init(CObject* pObj, RwV3d* vel, float error, int32 breakStyle);
     void Exit();
     void Update(float timeStep);
-    void Render(bool8 renderAlphas);
+    void Render(bool renderAlphas);
     void DoCollision(BreakGroup_t* group, float timeStep);
     void DoCollisionResponse(BreakGroup_t* group, float timeStep, RwV3d* groundNormal, float groundZ);
     void CalcGroupCenter(BreakGroup_t* group);
@@ -93,11 +93,11 @@ class BreakManager_c
 public:
     BreakManager_c();
     ~BreakManager_c();
-    bool8 Init();
+    bool Init();
     void Exit();
     void Update(float timeStep);
-    void Render(bool8 renderAlphas);
-    bool8 Add(CObject* pObject, RwV3d* vel, float error, int32 breakStyle);
+    void Render(bool renderAlphas);
+    bool Add(CObject* pObject, RwV3d* vel, float error, int32 breakStyle);
 
 private:
     BreakObject_c* GetFirstFreeSlot();

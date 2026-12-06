@@ -15,7 +15,7 @@
 class FxInterpInfo_c
 {
 public:
-    bool8 m_looped;
+    bool m_looped;
     int8 m_numKeys;
     int8 m_numAttribs;
     uint16* m_times;

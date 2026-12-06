@@ -536,7 +536,7 @@ public:
 
 class CTaskSimpleSitDown : public CTaskSimple
 {
-    bool8 m_sitOnStep;
+    bool m_sitOnStep;
     bool m_bIsFinished;
     CAnimBlendAssociation* m_pAnim;
 
@@ -554,13 +554,13 @@ public:
     void StartAnim(CPed* pPed);
     static void FinishAnimSitDownCB(CAnimBlendAssociation* pAnim, void* pData);
     static CTask* CreateTask();
-    CTaskSimpleSitDown(bool8);
+    CTaskSimpleSitDown(bool);
     virtual ~CTaskSimpleSitDown();
 };
 
 class CTaskSimpleSitIdle : public CTaskSimple
 {
-    bool8 m_sitOnStep;
+    bool m_sitOnStep;
     bool m_bIsFinished;
     int m_iDuration;
     CAnimBlendAssociation* m_pAnim;
@@ -578,14 +578,14 @@ public:
     virtual bool MakeAbortable(CPed* pPed, const int iPriority, const CEvent* pEvent);
     virtual bool ProcessPed(CPed* pPed);
     void SetTimer(const int iDuration);
-    CTaskSimpleSitIdle(const int, bool8);
+    CTaskSimpleSitIdle(const int, bool);
     virtual ~CTaskSimpleSitIdle();
     void StartAnim(CPed* pPed);
 };
 
 class CTaskSimpleStandUp : public CTaskSimple
 {
-    bool8 m_sitOnStep;
+    bool m_sitOnStep;
     bool m_bIsFinished;
     CAnimBlendAssociation* m_pAnim;
 
@@ -603,7 +603,7 @@ public:
     void StartAnim(CPed* pPed);
     static void FinishAnimStandUpCB(CAnimBlendAssociation* pAnim, void* pData);
     static CTask* CreateTask();
-    CTaskSimpleStandUp(bool8);
+    CTaskSimpleStandUp(bool);
     virtual ~CTaskSimpleStandUp();
 };
 
@@ -614,12 +614,12 @@ public:
 
 private:
     int m_iDuration;
-    bool8 m_sitOnStep;
-    bool8 m_doInstantly;
-    bool8 m_animsReferenced;
+    bool m_sitOnStep;
+    bool m_doInstantly;
+    bool m_animsReferenced;
 
 public:
-    CTaskComplexSitDownThenIdleThenStandUp(const int, bool8, bool8);
+    CTaskComplexSitDownThenIdleThenStandUp(const int, bool, bool);
     virtual ~CTaskComplexSitDownThenIdleThenStandUp();
     virtual CTask* Clone() const
     {
@@ -1398,7 +1398,7 @@ protected:
     int32 m_offsetBoneTag;
     RwV3d m_offsetPos;
     float m_speed;
-    bool8 m_nonNullEntity;
+    bool m_nonNullEntity;
     float m_blend;
     int32 m_endTime;
     float m_targetBlend;
@@ -1416,7 +1416,7 @@ public:
     }
     virtual bool MakeAbortable(CPed* pPed, const int iPriority, const CEvent* pEvent);
     virtual bool ProcessPed(CPed* pPed);
-    virtual bool8 CreateIKChain(CPed* pPed);
+    virtual bool CreateIKChain(CPed* pPed);
     void BlendOut(int32 blendOutTime);
     IKChain_c* GetIKChain();
 };
@@ -1424,17 +1424,17 @@ public:
 class CTaskSimpleIKLookAt : public CTaskSimpleIKChain
 {
 public:
-    bool8 m_useTorso;
+    bool m_useTorso;
     int8 m_priority;
-    CTaskSimpleIKLookAt(char*, CEntity*, int32, int32, RwV3d, bool8, float, int32, int32);
+    CTaskSimpleIKLookAt(char*, CEntity*, int32, int32, RwV3d, bool, float, int32, int32);
     virtual ~CTaskSimpleIKLookAt();
     virtual CTask* Clone() const;
     virtual int GetTaskType() const
     {
         return CTaskTypes::TASK_SIMPLE_IK_LOOK_AT;
     }
-    virtual bool8 CreateIKChain(CPed* pPed);
-    void UpdateLookAtInfo(char* idString, CPed* pPed, CEntity* pEntity, int32 time, int32 offsetBoneTag, RwV3d offsetPos, bool8 useTorso, float speed, int32 blendTime,
+    virtual bool CreateIKChain(CPed* pPed);
+    void UpdateLookAtInfo(char* idString, CPed* pPed, CEntity* pEntity, int32 time, int32 offsetBoneTag, RwV3d offsetPos, bool useTorso, float speed, int32 blendTime,
                           int32 priority);
     CEntity* GetLookAtEntity();
     CVector GetLookAtOffset();
@@ -1452,7 +1452,7 @@ public:
     {
         return CTaskTypes::TASK_SIMPLE_IK_POINT_R_ARM;
     }
-    virtual bool8 CreateIKChain(CPed* pPed);
+    virtual bool CreateIKChain(CPed* pPed);
     void UpdatePointArmInfo(char* idString, CEntity* pEntity, int32 offsetBoneTag, RwV3d offsetPos, float speed, int32 blendTime);
 };
 
@@ -1462,14 +1462,14 @@ class CTaskSimpleTriggerLookAt : public CTaskSimple
     int32 m_time;
     int32 m_offsetBoneTag;
     RwV3d m_offsetPos;
-    bool8 m_useTorso;
+    bool m_useTorso;
     float m_speed;
     int32 m_blendTime;
-    bool8 m_nonNullEntity;
+    bool m_nonNullEntity;
     int8 m_priority;
 
 public:
-    CTaskSimpleTriggerLookAt(CEntity*, int32, int32, RwV3d, bool8, float, int32, int32);
+    CTaskSimpleTriggerLookAt(CEntity*, int32, int32, RwV3d, bool, float, int32, int32);
     virtual ~CTaskSimpleTriggerLookAt();
     virtual CTask* Clone() const;
     virtual int GetTaskType() const
@@ -1506,7 +1506,7 @@ public:
 class CTaskSimpleIKManager : public CTaskSimple
 {
     CTaskSimpleIKChain* m_pIKChainTasks[IK_MANAGER_NUM_SLOTS];
-    bool8 m_aborting;
+    bool m_aborting;
 
 public:
     CTaskSimpleIKManager();

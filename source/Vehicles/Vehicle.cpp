@@ -129,7 +129,7 @@ static const CVector s_TornadoOrdnancePos(0.0f, 0.0f, 0.0f);
 static const CVector s_RCBaronOrdnancePos(0.0f, 0.0f, 0.0f);
 static uint32 ROTOR_LAST_COL_TIME;
 bool CVehicle::s_bPlaneGunsEjectShellCasings;
-bool8 CVehicle::ms_forceVehicleLightsOff;
+bool CVehicle::ms_forceVehicleLightsOff;
 CVehicle* CVehicle::m_aSpecialColVehicle[NUM_SPECIAL_COL_MODELS];
 int CVehicle::m_nLastControlInput;
 bool CVehicle::m_bEnableMouseFlying;
@@ -854,7 +854,7 @@ void CVehicle::SetModelIndex(uint32 index)
     }
 }
 
-bool8 CVehicle::CustomCarPlate_TextureCreate(CVehicleModelInfo* pModelInfo)
+bool CVehicle::CustomCarPlate_TextureCreate(CVehicleModelInfo* pModelInfo)
 {
     pCustomPlateTexture = NULL;
     if (pModelInfo->CustomCarPlatingAvailable())
@@ -2096,7 +2096,7 @@ void CVehicle::ActivateBombWhenEntered()
         m_nVehicleFlags.bDriverLastFrame = false;
 }
 
-bool8 CVehicle::CarHasRoof() const
+bool CVehicle::CarHasRoof() const
 {
     if (pHandling->mFlags & MF_CONVERTIBLE)
     {
@@ -2787,7 +2787,7 @@ bool CVehicle::BladeColSectorList(CPtrList& list, CColModel& TestColModel, CMatr
                     float fUnwantedVertOffset, fUnwantedHorizOffset;
                     float fImpulseMag = 0.0f;
                     float fOrigElasticity = m_fElasticity;
-                    bool8 bPlayCollisionSound = false;
+                    bool bPlayCollisionSound = false;
 
                     m_fElasticity = ROTOR_COL_ELASTICITY;
 
@@ -2830,7 +2830,7 @@ bool CVehicle::BladeColSectorList(CPtrList& list, CColModel& TestColModel, CMatr
                         SetDamagedPieceRecord(MAX(m_fMass * ROTOR_DEFAULT_DAMAGE / 3000.0f, fImpulseMag) * fImpactMult, pEntity8, CWorld::m_aTempColPts[i], 1.0f);
                     }
 
-                    bool8 bDoSound = bPlayCollisionSound && !pEntity8->GetIsTypePed();
+                    bool bDoSound = bPlayCollisionSound && !pEntity8->GetIsTypePed();
                     if (bDoSound)
                     {
                         if (CTimer::GetTimeInMilliseconds() > ROTOR_LAST_COL_TIME || CTimer::GetTimeInMilliseconds() < ROTOR_LAST_COL_TIME - 2000)
@@ -3146,7 +3146,7 @@ void CVehicle::ProcessBoatControl(tBoatHandlingData* pBoatHandling, float& fPrev
                     {
                         if (GetStatus() == STATUS_PLAYER)
                         {
-                            bool8 bSpecialCameraMode = true;
+                            bool bSpecialCameraMode = true;
                             CVector vecWakeOffset = GetColModel().GetBoundBoxMin();
                             vecWakeOffset.x = 0.0f;
                             vecWakeOffset.z = 0.0f;
@@ -3529,7 +3529,7 @@ void CVehicle::MakeDirty(CColPoint& WheelColPoint)
 }
 
 // the first spray returns at once
-bool32 CVehicle::AddWheelDirtAndWater(CColPoint& WheelColPoint, bool32 bProduceWheelDrops, bool8 bWheelsSpinning, bool8 bWheelInWater)
+bool32 CVehicle::AddWheelDirtAndWater(CColPoint& WheelColPoint, bool32 bProduceWheelDrops, bool bWheelsSpinning, bool bWheelInWater)
 {
     // what the caller does next: burning rubber smoke where this added no particles (or gravel's)
     enum
@@ -3674,8 +3674,8 @@ void CVehicle::AddExhaustParticles()
         CVector pos1 = matrix * exhaustPos;
         CVector pos2;
 
-        bool8 inWater1 = false;
-        bool8 inWater2 = false;
+        bool inWater1 = false;
+        bool inWater2 = false;
         if (m_nPhysicalFlags.bForceFullWaterCheck)
         {
             float waterLevel;
@@ -3780,7 +3780,7 @@ uint32 CVehicle::AddSingleWheelParticles(tWheelState nWheelState, uint32 nWheelS
     if (distSqr > 625.0f && !m_nVehicleFlags.bAlwaysSkidMarks)
         return 0;
 
-    bool8 doRubberParticles = true;
+    bool doRubberParticles = true;
     if (distSqr > 400.0f)
     {
         if ((CTimer::m_FrameCounter + GetModelIndex()) & 3)
@@ -3795,7 +3795,7 @@ uint32 CVehicle::AddSingleWheelParticles(tWheelState nWheelState, uint32 nWheelS
     if (fSusRatio >= VEHICLE_BILLS_EXTENSION_LIMIT)
         return 0;
 
-    bool8 wheelInWater = false;
+    bool wheelInWater = false;
     if (g_surfaceInfos.IsWater(pColPoint->GetSurfaceTypeB()))
         wheelInWater = true;
     else if (m_nPhysicalFlags.bForceFullWaterCheck)
@@ -4015,7 +4015,7 @@ bool CVehicle::GetSpecialColModel()
     return false;
 }
 
-void CVehicle::ProcessDrivingAnims(CPed* pPed, bool8 playRadioAnim)
+void CVehicle::ProcessDrivingAnims(CPed* pPed, bool playRadioAnim)
 {
     if (m_nFlags.bOffscreen)
         return;
@@ -5723,9 +5723,9 @@ void CVehicle::ProcessSirenAndHorn(bool bHornAvailable)
     }
 }
 
-bool8 CVehicle::GetVehicleLightsStatus()
+bool CVehicle::GetVehicleLightsStatus()
 {
-    bool8 lightsOn = false;
+    bool lightsOn = false;
     if (CClock::GetGameClockHours() > 20 || (CClock::GetGameClockHours() > 19 && CClock::GetGameClockMinutes() > (RandomSeed & 63)) || CClock::GetGameClockHours() < 6 ||
         (CClock::GetGameClockHours() < 7 && CClock::GetGameClockMinutes() < (RandomSeed & 63)) || CWeather::Foggyness > RandomSeed / 50000.0f ||
         CWeather::WetRoads > RandomSeed / 50000.0f)
@@ -5735,7 +5735,7 @@ bool8 CVehicle::GetVehicleLightsStatus()
     return lightsOn;
 }
 
-bool8 CVehicle::DoHeadLightEffect(int32 lightId, CMatrix& matVehicle, bool8 isRight, bool8 forcedOff)
+bool CVehicle::DoHeadLightEffect(int32 lightId, CMatrix& matVehicle, bool isRight, bool forcedOff)
 {
     CVector lightPosLcl = ((CVehicleModelInfo*)CModelInfo::GetModelInfo(GetModelIndex()))->GetPosnOnVehicle((VehiclePartPosn)(VEHICLE_HEADLIGHTS_POSN + lightId * 2));
     if (lightId == 1 && lightPosLcl.x == 0.0f && lightPosLcl.y == 0.0f && lightPosLcl.z == 0.0f)
@@ -5805,7 +5805,7 @@ bool8 CVehicle::DoHeadLightEffect(int32 lightId, CMatrix& matVehicle, bool8 isRi
     return !forcedOff;
 }
 
-void CVehicle::DoHeadLightBeam(int32 lightId, CMatrix& matVehicle, bool8 isRight)
+void CVehicle::DoHeadLightBeam(int32 lightId, CMatrix& matVehicle, bool isRight)
 {
     CVector lightPosLcl = ((CVehicleModelInfo*)CModelInfo::GetModelInfo(GetModelIndex()))->GetPosnOnVehicle((VehiclePartPosn)(VEHICLE_HEADLIGHTS_POSN + lightId * 2));
     if (lightId == 1 && lightPosLcl.x == 0.0f && lightPosLcl.y == 0.0f && lightPosLcl.z == 0.0f)
@@ -5898,7 +5898,7 @@ void CVehicle::DoHeadLightBeam(int32 lightId, CMatrix& matVehicle, bool8 isRight
     RwRenderStateSet(rwRENDERSTATECULLMODE, (void*)rwCULLMODECULLBACK);
 }
 
-void CVehicle::DoHeadLightReflectionSingle(CMatrix& matVehicle, bool8 isRight)
+void CVehicle::DoHeadLightReflectionSingle(CMatrix& matVehicle, bool isRight)
 {
     CVector lightPos = ((CVehicleModelInfo*)CModelInfo::GetModelInfo(GetModelIndex()))->GetPosnOnVehicle(VEHICLE_HEADLIGHTS_POSN);
     if (!isRight)
@@ -5962,7 +5962,7 @@ void CVehicle::DoHeadLightReflectionTwin(CMatrix& matVehicle)
                                   7.0f);
 }
 
-void CVehicle::DoHeadLightReflection(CMatrix& matVehicle, uint32 nLightFlags, bool8 doLeft, bool8 doRight)
+void CVehicle::DoHeadLightReflection(CMatrix& matVehicle, uint32 nLightFlags, bool doLeft, bool doRight)
 {
     if (nLightFlags & VEHICLE_LIGHTS_TWIN)
     {
@@ -5982,9 +5982,9 @@ void CVehicle::DoHeadLightReflection(CMatrix& matVehicle, uint32 nLightFlags, bo
     }
 }
 
-bool8 CVehicle::DoTailLightEffect(int32 lightId, CMatrix& matVehicle, bool8 isRight, bool8 forcedOff, uint32 nLightFlags, bool8 lightsOn)
+bool CVehicle::DoTailLightEffect(int32 lightId, CMatrix& matVehicle, bool isRight, bool forcedOff, uint32 nLightFlags, bool lightsOn)
 {
-    bool8 isLightOn = false;
+    bool isLightOn = false;
     if (GetModelIndex() == MODEL_STALLION || GetModelIndex() == MODEL_SABRE)
     {
         CAutomobile* pAuto = (CAutomobile*)this;
@@ -6042,7 +6042,7 @@ void CVehicle::DoVehicleLights(CMatrix& matVehicle, uint32 nLightFlags)
     if (ms_forceVehicleLightsOff)
         return;
 
-    bool8 lightsShouldBeOn = GetVehicleLightsStatus();
+    bool lightsShouldBeOn = GetVehicleLightsStatus();
 
     if (lightsShouldBeOn != m_nVehicleFlags.bLightsOn)
     {

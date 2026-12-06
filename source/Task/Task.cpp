@@ -30,7 +30,7 @@ bool CTask::IsTaskPtr(void* pData)
     return false;
 }
 
-bool8 CTask::IsGoToTask(const CTask* pTask)
+bool CTask::IsGoToTask(const CTask* pTask)
 {
     if (pTask->GetTaskType() == CTaskTypes::TASK_SIMPLE_GO_TO_POINT || pTask->GetTaskType() == CTaskTypes::TASK_SIMPLE_GO_TO_POINT_FINE)
     {

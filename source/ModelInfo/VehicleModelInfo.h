@@ -439,7 +439,7 @@ public:
     static void SetupLightFlags(CVehicle* pVehicle);
     void SetCustomCarPlateText(char* pText);
     char* GetCustomCarPlateText();
-    bool8 CustomCarPlatingAvailable()
+    bool CustomCarPlatingAvailable()
     {
         return pCustomPlateMaterial != NULL;
     }

@@ -72,49 +72,49 @@ public:
 
 struct CFontDetails
 {
-    CRGBA Color;             // 0x0
-    float ScaleX;            // 0x4
-    float ScaleY;            // 0x8
-    float Slope;             // 0xc
-    float SlopeRefX;         // 0x10
-    float SlopeRefY;         // 0x14
-    bool8 Justify;           // 0x18
-    bool8 Centre;            // 0x19
-    bool8 RightJustify;      // 0x1a
-    bool8 Background;        // 0x1b
-    bool8 BackgroundOutline; // 0x1c
-    bool8 Proportional;      // 0x1d
-    bool8 Shadow;            // 0x1e
-    float AlphaFade;         // 0x20
-    CRGBA BGColor;           // 0x24
-    float WrapEnd;           // 0x28
-    float Centrex;           // 0x2c
-    float RightJustifyWrap;  // 0x30
-    uint8 Style;             // 0x34
-    uint8 ExtraFont;         // 0x35
-    Int8 DropAmount;         // 0x36
-    CRGBA DropColor;         // 0x37
-    Int8 EdgeAmount;         // 0x3b
-    Int8 EdgeSpace;          // 0x3c
+    CRGBA Color;            // 0x0
+    float ScaleX;           // 0x4
+    float ScaleY;           // 0x8
+    float Slope;            // 0xc
+    float SlopeRefX;        // 0x10
+    float SlopeRefY;        // 0x14
+    bool Justify;           // 0x18
+    bool Centre;            // 0x19
+    bool RightJustify;      // 0x1a
+    bool Background;        // 0x1b
+    bool BackgroundOutline; // 0x1c
+    bool Proportional;      // 0x1d
+    bool Shadow;            // 0x1e
+    float AlphaFade;        // 0x20
+    CRGBA BGColor;          // 0x24
+    float WrapEnd;          // 0x28
+    float Centrex;          // 0x2c
+    float RightJustifyWrap; // 0x30
+    uint8 Style;            // 0x34
+    uint8 ExtraFont;        // 0x35
+    Int8 DropAmount;        // 0x36
+    CRGBA DropColor;        // 0x37
+    Int8 EdgeAmount;        // 0x3b
+    Int8 EdgeSpace;         // 0x3c
 };
 
 struct CFontRenderState
 {
-    int32 id;           // 0x0
-    float x;            // 0x4
-    float y;            // 0x8
-    float ScaleX;       // 0xc
-    float ScaleY;       // 0x10
-    CRGBA Colour;       // 0x14
-    float PixelsToAdd;  // 0x18
-    float Slope;        // 0x1c
-    float SlopeRefX;    // 0x20
-    float SlopeRefY;    // 0x24
-    bool8 Shadow;       // 0x28
-    uint8 ExtraFont;    // 0x29
-    bool8 Proportional; // 0x2a
-    int16 Style;        // 0x2c
-    Int8 EdgeAmount;    // 0x2e
+    int32 id;          // 0x0
+    float x;           // 0x4
+    float y;           // 0x8
+    float ScaleX;      // 0xc
+    float ScaleY;      // 0x10
+    CRGBA Colour;      // 0x14
+    float PixelsToAdd; // 0x18
+    float Slope;       // 0x1c
+    float SlopeRefX;   // 0x20
+    float SlopeRefY;   // 0x24
+    bool Shadow;       // 0x28
+    uint8 ExtraFont;   // 0x29
+    bool Proportional; // 0x2a
+    int16 Style;       // 0x2c
+    Int8 EdgeAmount;   // 0x2e
 };
 
 class CRect;
@@ -155,7 +155,7 @@ protected:
     static CSprite2d Sprite[NUM_FONT_TEXTURES];
     static CSprite2d PS2Sprite[FO_MAX_PS2_SYMBOLS];
     static CFontDetails Details;
-    static bool8 NewLine;
+    static bool NewLine;
     static uint8 PS2Symbol;
 
 public:
@@ -175,19 +175,19 @@ public:
     static void RenderFontBuffer();
     static void PrintChar(float x, float y, uint8 Character);
     static void RenderString(float x, float y, char* pStart, char* pEnd, float PixelsToAdd);
-    static char* ParseToken(char* pCharacters, CRGBA& color, bool8 shadow, char* latest_token);
+    static char* ParseToken(char* pCharacters, CRGBA& color, bool shadow, char* latest_token);
     static void PrintStringFromBottom(float x, float Bottomy, char* pCharacters);
     static void PrintString(float x, float y, char* pCharacters);
     static Int16 GetNumberLines(float x, float y, char* pCharacters);
     static void ProcessStringToDisplay(float x, float y, char* pCharacters);
-    static Int16 ProcessCurrentString(bool8 PrintTheString, float x, float y, char* NewStringChars);
+    static Int16 ProcessCurrentString(bool PrintTheString, float x, float y, char* NewStringChars);
     // libGTASA's DWARF and Android's font.h declare GetMaximumWidth(float, float, char *) here (font.h:278): left out,
     // as no unit defines it and PC has no copy (a count payment, wid)
     static void GetTextRect(CRect* pRect, float x, float y, char* pCharacters);
     static float GetRenderedCharacterWidth(uint8 Character);
     static float GetCharacterSizeFromScript(uint8 Character);
     static float GetCharacterSize(uint8 Character);
-    static float GetStringWidth(char* pCharacters, bool8 bIncludeSpaces, bool8 bUsingWithScriptValues);
+    static float GetStringWidth(char* pCharacters, bool bIncludeSpaces, bool bUsingWithScriptValues);
     static float GetHeight()
     {
         return HALF_GLYPH_HEIGHT(Details.ScaleY, FONT_GLYPH_SIZE) + Details.ScaleY * FONT_LINE_SPACING;
@@ -198,8 +198,8 @@ public:
     static const CFontDetails& GetDetails();
     static uint8 FindSubFontCharacter(uint8 Character, uint8 subfont_type);
     static uint8 character_code(UInt8 a);
-    static void SetProportional(bool8 prop);
-    static void SetBackground(bool8 bground, bool8 outline);
+    static void SetProportional(bool prop);
+    static void SetBackground(bool bground, bool outline);
     // PC's takes the width and the height (it stores both at 0x719380), where Android's takes only the height
     static void Initialise();
     static void SetScale(float fWidth, float fHeight);
@@ -216,7 +216,7 @@ public:
     static void SetDropColor(CRGBA Color);
     static void SetEdge(int8 Amount);
     static void SetBackgroundColor(CRGBA Color);
-    static void SetJustify(bool8 justify);
+    static void SetJustify(bool justify);
     static void SetOrientation(uint8 orientation);
     static uint8 RemapCharacterWithoutGraphic(uint8 Character);
 };

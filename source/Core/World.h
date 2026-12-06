@@ -66,15 +66,15 @@ class CWorld
 {
 public:
     static CEntity* pIgnoreEntity;
-    static bool8 bNoMoreCollisionTorque;
-    static bool8 bForceProcessControl;
-    static bool8 bSecondShift;
+    static bool bNoMoreCollisionTorque;
+    static bool bForceProcessControl;
+    static bool bSecondShift;
     static CColPoint m_aTempColPts[32];
     static CVector SnookerTableMax;
     static CVector SnookerTableMin;
-    static bool8 bIncludeDeadPeds;
-    static bool8 bIncludeCarTyres;
-    static bool8 bIncludeBikers;
+    static bool bIncludeDeadPeds;
+    static bool bIncludeCarTyres;
+    static bool bIncludeBikers;
     static float fWeaponSpreadRate;
     static void ResetLineTestOptions();
     static void Initialise();
@@ -117,7 +117,7 @@ public:
                                               CStoredCollPoly* pStoredPoly);
     static CPlayerInfo Players[WORLD_MAX_PLAYERS];
     static uint8 PlayerInFocus;
-    static bool8 bProcessCutsceneOnly;
+    static bool bProcessCutsceneOnly;
     static bool ProcessLineOfSight(const CVector& vecStart, const CVector& vecEnd, CColPoint& colPoint, CEntity*& refEntityPtr, bool bCheckBuildings, bool bCheckVehicles,
                                    bool bCheckPeds, bool bCheckObjects, bool bCheckDummies, bool bSeeThroughStuff, bool bIgnoreSomeObjectsForCamera, bool bShootThroughStuff);
     static bool ProcessLineOfSightSector(CSector& sector, CRepeatSector& rsector, const CColLine& line, CColPoint& colPoint, float& fCollisionRatio, CEntity*& refEntityPtr,
@@ -125,7 +125,7 @@ public:
                                          bool bIgnoreSomeObjectsForCamera, bool bShootThroughStuff);
     static bool ProcessLineOfSightSectorList(CPtrList& list, const CColLine& line, CColPoint& colPoint, float& fCollisionRatio, CEntity*& refEntityPtr, bool bSeeThroughStuff,
                                              bool bIgnoreSomeObjectsForCamera, bool bShootThroughStuff);
-    static bool8 bDoingCarCollisions;
+    static bool bDoingCarCollisions;
     static CSector ms_aSectors[NUM_SECTORS_X * NUM_SECTORS_Y];
     static CRepeatSector ms_aRepeatSectors[NUM_REPEAT_SECTORS_X * NUM_REPEAT_SECTORS_Y];
     static uint16 ms_nCurrentScanCode;

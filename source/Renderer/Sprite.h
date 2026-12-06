@@ -45,8 +45,8 @@ public:
     static bool CalcScreenCoors(const RwV3d& In, RwV3d* pResult, float* pScaleX, float* pScaleY, bool ClipFarPlane, bool ClipNearPlane);
     static float CalcHorizonCoors();
     static void RenderOneXLUSprite(float ScreenX, float ScreenY, float ScreenZ, float SizeX, float SizeY, UInt8 R, UInt8 G, UInt8 B, Int16 Intensity16, float RecipZ, UInt8 Alpha,
-                                   bool8 FlipU,
-                                   bool8 FlipV); // no uvPad1 and uvPad2 here: CClouds::Render pushes two arguments fewer
+                                   bool FlipU,
+                                   bool FlipV); // no uvPad1 and uvPad2 here: CClouds::Render pushes two arguments fewer
     static void RenderOneXLUSprite_Triangle(float ScreenX1, float ScreenY1, float ScreenX2, float ScreenY2, float ScreenX3, float ScreenY3, float ScreenZ, UInt8 R, UInt8 G,
                                             UInt8 B, Int16 Intensity16, float RecipZ, UInt8 Alpha);
     static void RenderOneXLUSprite_Rotate_Aspect(float ScreenX, float ScreenY, float ScreenZ, float SizeX, float SizeY, UInt8 R, UInt8 G, UInt8 B, Int16 Intensity16, float RecipZ,

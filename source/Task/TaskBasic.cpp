@@ -768,7 +768,7 @@ bool CTaskSimpleTired::MakeAbortable(CPed* pPed, const int iPriority, const CEve
     return true;
 }
 
-CTaskSimpleSitDown::CTaskSimpleSitDown(bool8 sitOnStep) : CTaskSimple(), m_bIsFinished(false), m_pAnim(NULL), m_sitOnStep(sitOnStep) {}
+CTaskSimpleSitDown::CTaskSimpleSitDown(bool sitOnStep) : CTaskSimple(), m_bIsFinished(false), m_pAnim(NULL), m_sitOnStep(sitOnStep) {}
 
 CTaskSimpleSitDown::~CTaskSimpleSitDown()
 {
@@ -830,7 +830,7 @@ void CTaskSimpleSitDown::FinishAnimSitDownCB(CAnimBlendAssociation* pAnim, void*
     p->m_bIsFinished = true;
 }
 
-CTaskSimpleSitIdle::CTaskSimpleSitIdle(const int iDuration, bool8 sitOnStep) : CTaskSimple(), m_iDuration(iDuration), m_pAnim(NULL), m_sitOnStep(sitOnStep) {}
+CTaskSimpleSitIdle::CTaskSimpleSitIdle(const int iDuration, bool sitOnStep) : CTaskSimple(), m_iDuration(iDuration), m_pAnim(NULL), m_sitOnStep(sitOnStep) {}
 
 CTaskSimpleSitIdle::~CTaskSimpleSitIdle() {}
 
@@ -868,7 +868,7 @@ bool CTaskSimpleSitIdle::ProcessPed(CPed* pPed)
         if (CGeneral::GetRandomNumberInRange(0, 100) < SIT_IDLE_LOOK_PERCENT)
         {
             CPed* pClosestPed = pPed->GetPedIntelligence()->GetClosestPedInRange();
-            bool8 triggeredLookAt = false;
+            bool triggeredLookAt = false;
             float timeToLook = CGeneral::GetRandomNumberInRange(SIT_IDLE_LOOK_MIN_TIME, SIT_IDLE_LOOK_MAX_TIME);
             if (pClosestPed)
             {
@@ -911,7 +911,7 @@ void CTaskSimpleSitIdle::StartAnim(CPed* pPed)
         m_pAnim->SetSpeed(CGeneral::GetRandomNumberInRange(SIT_IDLE_ANIM_MIN_SPEED, SIT_IDLE_ANIM_MAX_SPEED));
 }
 
-CTaskSimpleStandUp::CTaskSimpleStandUp(bool8 sitOnStep) : CTaskSimple(), m_bIsFinished(false), m_pAnim(NULL), m_sitOnStep(sitOnStep) {}
+CTaskSimpleStandUp::CTaskSimpleStandUp(bool sitOnStep) : CTaskSimple(), m_bIsFinished(false), m_pAnim(NULL), m_sitOnStep(sitOnStep) {}
 
 CTaskSimpleStandUp::~CTaskSimpleStandUp()
 {
@@ -973,7 +973,7 @@ void CTaskSimpleStandUp::StartAnim(CPed* pPed)
     m_pAnim->SetFinishCallback(FinishAnimStandUpCB, this);
 }
 
-CTaskComplexSitDownThenIdleThenStandUp::CTaskComplexSitDownThenIdleThenStandUp(const int iDuration, bool8 sitOnStep, bool8 doInstantly) :
+CTaskComplexSitDownThenIdleThenStandUp::CTaskComplexSitDownThenIdleThenStandUp(const int iDuration, bool sitOnStep, bool doInstantly) :
     CTaskComplex(), m_iDuration(iDuration), m_sitOnStep(sitOnStep), m_doInstantly(doInstantly)
 {
     m_animsReferenced = false;
@@ -2654,7 +2654,7 @@ bool CTaskSimpleIKManager::ProcessPed(CPed* pPed)
     if (m_aborting)
         return true;
 
-    bool8 endTask = true;
+    bool endTask = true;
 
     for (int32 i = 0; i < IK_MANAGER_NUM_SLOTS; i++)
     {
@@ -2759,7 +2759,7 @@ bool CTaskSimpleIKChain::MakeAbortable(CPed* pPed, const int iPriority, const CE
     return false;
 }
 
-bool8 CTaskSimpleIKChain::CreateIKChain(CPed* pPed)
+bool CTaskSimpleIKChain::CreateIKChain(CPed* pPed)
 {
     m_pIKChain = g_ikChainMan.AddIKChain("", 3, pPed, m_effectorBoneTag, m_effectorVec, m_pivotBoneTag, m_pEntity, m_offsetBoneTag, m_offsetPos, m_speed, 3);
     if (m_pIKChain == NULL)
@@ -2837,7 +2837,7 @@ bool CTaskSimpleIKChain::ProcessPed(CPed* pPed)
     return false;
 }
 
-CTaskSimpleIKLookAt::CTaskSimpleIKLookAt(char* idString, CEntity* pEntity, int32 time, int32 offsetBoneTag, RwV3d offsetPos, bool8 useTorso, float speed, int32 blendTime,
+CTaskSimpleIKLookAt::CTaskSimpleIKLookAt(char* idString, CEntity* pEntity, int32 time, int32 offsetBoneTag, RwV3d offsetPos, bool useTorso, float speed, int32 blendTime,
                                          int32 priority)
 {
     RwV3d dir = {0.0f, 0.05f, 0.0f};
@@ -2880,7 +2880,7 @@ CTask* CTaskSimpleIKLookAt::Clone() const
     return pTask;
 }
 
-bool8 CTaskSimpleIKLookAt::CreateIKChain(CPed* pPed)
+bool CTaskSimpleIKLookAt::CreateIKChain(CPed* pPed)
 {
     m_pivotBoneTag = BONETAG_NECK;
     m_pIKChain = g_ikChainMan.AddIKChain("", 0, pPed, m_effectorBoneTag, m_effectorVec, m_pivotBoneTag, m_pEntity, m_offsetBoneTag, m_offsetPos, m_speed, m_priority);
@@ -2890,7 +2890,7 @@ bool8 CTaskSimpleIKLookAt::CreateIKChain(CPed* pPed)
     return true;
 }
 
-void CTaskSimpleIKLookAt::UpdateLookAtInfo(char* idString, CPed* pPed, CEntity* pEntity, int32 time, int32 offsetBoneTag, RwV3d offsetPos, bool8 useTorso, float speed,
+void CTaskSimpleIKLookAt::UpdateLookAtInfo(char* idString, CPed* pPed, CEntity* pEntity, int32 time, int32 offsetBoneTag, RwV3d offsetPos, bool useTorso, float speed,
                                            int32 blendTime, int32 priority)
 {
     if (m_pEntity)
@@ -2978,7 +2978,7 @@ CTask* CTaskSimpleIKPointArm::Clone() const
     return pTask;
 }
 
-bool8 CTaskSimpleIKPointArm::CreateIKChain(CPed* pPed)
+bool CTaskSimpleIKPointArm::CreateIKChain(CPed* pPed)
 {
     m_pivotBoneTag = BONETAG_NECK;
     RwV3d dir; // unused
@@ -3022,7 +3022,7 @@ void CTaskSimpleIKPointArm::UpdatePointArmInfo(char* idString, CEntity* pEntity,
     }
 }
 
-CTaskSimpleTriggerLookAt::CTaskSimpleTriggerLookAt(CEntity* pEntity, int32 time, int32 offsetBoneTag, RwV3d offsetPos, bool8 useTorso, float speed, int32 blendTime, int32 priority)
+CTaskSimpleTriggerLookAt::CTaskSimpleTriggerLookAt(CEntity* pEntity, int32 time, int32 offsetBoneTag, RwV3d offsetPos, bool useTorso, float speed, int32 blendTime, int32 priority)
 {
     m_pEntity = pEntity;
     m_time = time;

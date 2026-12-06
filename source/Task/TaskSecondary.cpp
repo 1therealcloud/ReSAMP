@@ -272,7 +272,7 @@ CTask* CTaskComplexFacial::ControlSubTask(CPed* pPed)
         }
         if (m_request != -1)
         {
-            bool8 createNewFacial = true;
+            bool createNewFacial = true;
             if (m_pSubTask->GetTaskType() == CTaskTypes::TASK_SIMPLE_FACIAL)
             {
                 if (((CTaskSimpleFacial*)m_pSubTask)->GetFacialType() == m_request)

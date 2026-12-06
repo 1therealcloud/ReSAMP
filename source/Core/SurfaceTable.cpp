@@ -598,57 +598,57 @@ int32 SurfaceInfos_c::GetBulletFx(uint32 surfaceId)
     return m_surfaceInfos[surfaceId].bulletFx;
 }
 
-bool8 SurfaceInfos_c::IsSoftLanding(uint32 surfaceId)
+bool SurfaceInfos_c::IsSoftLanding(uint32 surfaceId)
 {
     return m_surfaceInfos[surfaceId].isSoftLanding;
 }
 
-bool8 SurfaceInfos_c::IsSeeThrough(uint32 surfaceId)
+bool SurfaceInfos_c::IsSeeThrough(uint32 surfaceId)
 {
     return m_surfaceInfos[surfaceId].isSeeThrough;
 }
 
-bool8 SurfaceInfos_c::IsShootThrough(uint32 surfaceId)
+bool SurfaceInfos_c::IsShootThrough(uint32 surfaceId)
 {
     return m_surfaceInfos[surfaceId].isShootThrough;
 }
 
-bool8 SurfaceInfos_c::IsSand(uint32 surfaceId)
+bool SurfaceInfos_c::IsSand(uint32 surfaceId)
 {
     return m_surfaceInfos[surfaceId].isSand;
 }
 
-bool8 SurfaceInfos_c::IsWater(uint32 surfaceId)
+bool SurfaceInfos_c::IsWater(uint32 surfaceId)
 {
     return m_surfaceInfos[surfaceId].isWater;
 }
 
-bool8 SurfaceInfos_c::IsShallowWater(uint32 surfaceId)
+bool SurfaceInfos_c::IsShallowWater(uint32 surfaceId)
 {
     return m_surfaceInfos[surfaceId].isShallowWater;
 }
 
-bool8 SurfaceInfos_c::IsSteepSlope(uint32 surfaceId)
+bool SurfaceInfos_c::IsSteepSlope(uint32 surfaceId)
 {
     return m_surfaceInfos[surfaceId].isSteepSlope;
 }
 
-bool8 SurfaceInfos_c::IsGlass(uint32 surfaceId)
+bool SurfaceInfos_c::IsGlass(uint32 surfaceId)
 {
     return m_surfaceInfos[surfaceId].isGlass;
 }
 
-bool8 SurfaceInfos_c::IsStairs(uint32 surfaceId)
+bool SurfaceInfos_c::IsStairs(uint32 surfaceId)
 {
     return m_surfaceInfos[surfaceId].isStairs;
 }
 
-bool8 SurfaceInfos_c::IsSkateable(uint32 surfaceId)
+bool SurfaceInfos_c::IsSkateable(uint32 surfaceId)
 {
     return m_surfaceInfos[surfaceId].isSkateable;
 }
 
-bool8 SurfaceInfos_c::IsPavement(uint32 surfaceId)
+bool SurfaceInfos_c::IsPavement(uint32 surfaceId)
 {
     return m_surfaceInfos[surfaceId].isPavement;
 }
@@ -658,107 +658,107 @@ int32 SurfaceInfos_c::GetRoughness(uint32 surfaceId)
     return m_surfaceInfos[surfaceId].roughness;
 }
 
-bool8 SurfaceInfos_c::CantSprintOn(uint32 surfaceId)
+bool SurfaceInfos_c::CantSprintOn(uint32 surfaceId)
 {
     return m_surfaceInfos[surfaceId].cantSprintOn;
 }
 
-bool8 SurfaceInfos_c::LeavesFootsteps(uint32 surfaceId)
+bool SurfaceInfos_c::LeavesFootsteps(uint32 surfaceId)
 {
     return m_surfaceInfos[surfaceId].leavesFootsteps;
 }
 
-bool8 SurfaceInfos_c::ProducesFootDust(uint32 surfaceId)
+bool SurfaceInfos_c::ProducesFootDust(uint32 surfaceId)
 {
     return m_surfaceInfos[surfaceId].producesFootDust;
 }
 
-bool8 SurfaceInfos_c::MakesCarDirty(uint32 surfaceId)
+bool SurfaceInfos_c::MakesCarDirty(uint32 surfaceId)
 {
     return m_surfaceInfos[surfaceId].makesCarDirty;
 }
 
-bool8 SurfaceInfos_c::MakesCarClean(uint32 surfaceId)
+bool SurfaceInfos_c::MakesCarClean(uint32 surfaceId)
 {
     return m_surfaceInfos[surfaceId].makesCarClean;
 }
 
-bool8 SurfaceInfos_c::CreatesWheelGrass(uint32 surfaceId)
+bool SurfaceInfos_c::CreatesWheelGrass(uint32 surfaceId)
 {
     return m_surfaceInfos[surfaceId].createsWheelGrass;
 }
 
-bool8 SurfaceInfos_c::CreatesWheelGravel(uint32 surfaceId)
+bool SurfaceInfos_c::CreatesWheelGravel(uint32 surfaceId)
 {
     return m_surfaceInfos[surfaceId].createsWheelGravel;
 }
 
-bool8 SurfaceInfos_c::CreatesWheelMud(uint32 surfaceId)
+bool SurfaceInfos_c::CreatesWheelMud(uint32 surfaceId)
 {
     return m_surfaceInfos[surfaceId].createsWheelMud;
 }
 
-bool8 SurfaceInfos_c::CreatesWheelDust(uint32 surfaceId)
+bool SurfaceInfos_c::CreatesWheelDust(uint32 surfaceId)
 {
     return m_surfaceInfos[surfaceId].createsWheelDust;
 }
 
-bool8 SurfaceInfos_c::CreatesWheelSand(uint32 surfaceId)
+bool SurfaceInfos_c::CreatesWheelSand(uint32 surfaceId)
 {
     return m_surfaceInfos[surfaceId].createsWheelSand;
 }
 
-bool8 SurfaceInfos_c::CreatesWheelSpray(uint32 surfaceId)
+bool SurfaceInfos_c::CreatesWheelSpray(uint32 surfaceId)
 {
     return m_surfaceInfos[surfaceId].createsWheelSpray;
 }
 
-bool8 SurfaceInfos_c::CanClimb(uint32 surfaceId)
+bool SurfaceInfos_c::CanClimb(uint32 surfaceId)
 {
     return m_surfaceInfos[surfaceId].canClimb;
 }
 
-bool8 SurfaceInfos_c::IsAudioConcrete(uint32 surfaceId)
+bool SurfaceInfos_c::IsAudioConcrete(uint32 surfaceId)
 {
     return m_surfaceInfos[surfaceId].isAudioConcrete;
 }
 
-bool8 SurfaceInfos_c::IsAudioGrass(uint32 surfaceId)
+bool SurfaceInfos_c::IsAudioGrass(uint32 surfaceId)
 {
     return m_surfaceInfos[surfaceId].isAudioGrass;
 }
 
-bool8 SurfaceInfos_c::IsAudioSand(uint32 surfaceId)
+bool SurfaceInfos_c::IsAudioSand(uint32 surfaceId)
 {
     return m_surfaceInfos[surfaceId].isAudioSand;
 }
 
-bool8 SurfaceInfos_c::IsAudioGravel(uint32 surfaceId)
+bool SurfaceInfos_c::IsAudioGravel(uint32 surfaceId)
 {
     return m_surfaceInfos[surfaceId].isAudioGravel;
 }
 
-bool8 SurfaceInfos_c::IsAudioWood(uint32 surfaceId)
+bool SurfaceInfos_c::IsAudioWood(uint32 surfaceId)
 {
     return m_surfaceInfos[surfaceId].isAudioWood;
 }
 
-bool8 SurfaceInfos_c::IsAudioWater(uint32 surfaceId)
+bool SurfaceInfos_c::IsAudioWater(uint32 surfaceId)
 {
     return m_surfaceInfos[surfaceId].isAudioWater;
 }
 
-bool8 SurfaceInfos_c::IsAudioMetal(uint32 surfaceId)
+bool SurfaceInfos_c::IsAudioMetal(uint32 surfaceId)
 {
     return m_surfaceInfos[surfaceId].isAudioMetal;
 }
 
-bool8 SurfaceInfos_c::IsAudioLongGrass(uint32 surfaceId)
+bool SurfaceInfos_c::IsAudioLongGrass(uint32 surfaceId)
 {
     return m_surfaceInfos[surfaceId].isAudioLongGrass;
 }
 
-bool8 SurfaceInfos_c::IsAudioTile(uint32 surfaceId)
+bool SurfaceInfos_c::IsAudioTile(uint32 surfaceId)
 {
     return m_surfaceInfos[surfaceId].isAudioTile;
 }

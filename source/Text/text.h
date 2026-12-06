@@ -49,7 +49,7 @@ public:
     {
         Unload();
     }
-    bool8 Load(const UInt32 Bytes, s_native FileId, UInt32* pNumCharsRead, bool8 LoadFromMemoryCard);
+    bool Load(const UInt32 Bytes, s_native FileId, UInt32* pNumCharsRead, bool LoadFromMemoryCard);
     void Unload();
     void Update(char* pDataBuffer);
     char* Search(const Char* pSearchKey, Bool8* bFoundTheText);
@@ -71,7 +71,7 @@ public:
     {
         Unload();
     }
-    bool8 Load(const UInt32 Bytes, s_native FileId, UInt32* pNumCharsRead, bool8 LoadFromMemoryCard);
+    bool Load(const UInt32 Bytes, s_native FileId, UInt32* pNumCharsRead, bool LoadFromMemoryCard);
     void Unload();
 };
 
@@ -121,14 +121,14 @@ public:
     CText();
     ~CText();
     void GetNameOfLoadedMissionText(char* pStringToFill);
-    bool8 ReadChunkHeader(ChunkHeader* pHead, s_native FileId, UInt32* pNumCharsRead, bool8 LoadFromMemoryCard);
-    void Load(bool8 bKeepMissionText);
+    bool ReadChunkHeader(ChunkHeader* pHead, s_native FileId, UInt32* pNumCharsRead, bool LoadFromMemoryCard);
+    void Load(bool bKeepMissionText);
     void ReloadMissionText(Int16);
     void LoadMissionText(char* pMissionTextStem);
-    void Unload(bool8 bKeepMissionText);
+    void Unload(bool bKeepMissionText);
     char* Get(const char* Ident);
     Bool8 IsJapanese();
-    bool8 IsBasicTextLoaded()
+    bool IsBasicTextLoaded()
     {
         return bTextIsLoaded;
     }

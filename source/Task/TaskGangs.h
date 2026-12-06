@@ -72,7 +72,7 @@ class CTaskComplexGangLeader : public CTaskComplex
     CTaskTimer m_wanderTimer; // 0x10
     CTaskTimer m_scanTimer;   // 0x1c
     CTaskTimer m_exhaleTimer; // 0x28
-    bool8 m_animsReferenced;  // 0x34
+    bool m_animsReferenced;   // 0x34
 public:
     CTaskComplexGangLeader(CPedGroup*);
     virtual ~CTaskComplexGangLeader();
@@ -92,7 +92,7 @@ public:
     static AnimationId GetRandomGangAmbientAnim(CPed* pPed, CEntity* objectBeingHeld);
     static AnimationId GetDrinkAnim(CPed* pPed);
     static AnimationId GetSmokeAnim(CPed* pPed);
-    static bool8 ShouldLoadGangAnims();
+    static bool ShouldLoadGangAnims();
     static void DoGangAbuseSpeech(CPed* pPed1, CPed* pPed2);
     static void DoGangAttackSpeech(CPed* pPed1, CPed* pPed2);
     static CPed* TryToPassObject(CPed* pPed, CPedGroup* pPedGroup);
@@ -165,7 +165,7 @@ public:
     {
         return m_pLeader;
     }
-    void SetFollowLeader(bool8 val);
+    void SetFollowLeader(bool val);
     CVector GetOffset();
     void SetOffset(CVector offset)
     {
@@ -211,19 +211,19 @@ class CTaskComplexTrackEntity : public CTaskComplex
 {
     CEntity* m_pEntity;       // 0xc
     CVector m_offsetPos;      // 0x10
-    bool8 m_useSprint;        // 0x1c
+    bool m_useSprint;         // 0x1c
     int32 m_giveUpTime;       // 0x20
     float m_nodeRouteDist;    // 0x24
     float m_giveUpDist;       // 0x28
-    bool8 m_localOffset;      // 0x2c
+    bool m_localOffset;       // 0x2c
     CTaskTimer m_timer;       // 0x30
     float m_moveBlendRatio;   // 0x3c
     float m_targetBlendRatio; // 0x40
     CVector m_targetPos;      // 0x44
     float m_distToTargetSq;   // 0x50
-    bool8 m_entityStopped;    // 0x54
+    bool m_entityStopped;     // 0x54
 public:
-    CTaskComplexTrackEntity(CEntity*, CVector, bool8, int32, float, float, bool8);
+    CTaskComplexTrackEntity(CEntity*, CVector, bool, int32, float, float, bool);
     virtual ~CTaskComplexTrackEntity();
     virtual CTask* Clone() const;
     virtual int GetTaskType() const
@@ -301,18 +301,18 @@ public:
         HVS_ATTACKING_DRIVER,
     } PartnerType_e; // 0xc
 private:
-    CVehicle* m_pVehicle;    // 0x10
-    int32 m_posId;           // 0x14
-    bool8 m_beAggressive;    // 0x18
-    float m_targetRadius;    // 0x1c
-    float m_bbOffset;        // 0x20
-    CVector m_entityOffset;  // 0x24
-    bool8 m_animsReferenced; // 0x30
-    int8 m_state;            // 0x31
-    CPed* m_pDriver;         // 0x34
-    CTaskTimer m_timer;      // 0x38
+    CVehicle* m_pVehicle;   // 0x10
+    int32 m_posId;          // 0x14
+    bool m_beAggressive;    // 0x18
+    float m_targetRadius;   // 0x1c
+    float m_bbOffset;       // 0x20
+    CVector m_entityOffset; // 0x24
+    bool m_animsReferenced; // 0x30
+    int8 m_state;           // 0x31
+    CPed* m_pDriver;        // 0x34
+    CTaskTimer m_timer;     // 0x38
 public:
-    CTaskGangHassleVehicle(CVehicle*, int32, bool8, float, float);
+    CTaskGangHassleVehicle(CVehicle*, int32, bool, float, float);
     virtual ~CTaskGangHassleVehicle();
     virtual CTask* Clone() const;
     virtual int GetTaskType() const
@@ -339,12 +339,12 @@ public:
 
 class CTaskGangHasslePed : public CTaskComplex
 {
-    CPed* m_pPed;            // 0xc
-    int32 m_hassleType;      // 0x10
-    int32 m_hassleTimeMin;   // 0x14
-    int32 m_hassleTimeMax;   // 0x18
-    bool8 m_animsReferenced; // 0x1c
-    CTaskTimer m_timer;      // 0x20
+    CPed* m_pPed;           // 0xc
+    int32 m_hassleType;     // 0x10
+    int32 m_hassleTimeMin;  // 0x14
+    int32 m_hassleTimeMax;  // 0x18
+    bool m_animsReferenced; // 0x1c
+    CTaskTimer m_timer;     // 0x20
 public:
     CTaskGangHasslePed(CPed*, int32, int32, int32);
     virtual ~CTaskGangHasslePed();
@@ -371,12 +371,12 @@ public:
 
 class CTaskComplexStareAtPed : public CTaskComplex
 {
-    CPedGroup* m_pPedGroup;  // 0xc
-    CPed* m_pPed;            // 0x10
-    int32 m_timeout;         // 0x14
-    CTaskTimer m_timer;      // 0x18
-    bool8 m_lookInitialised; // 0x24
-    bool8 m_animsReferenced; // 0x25
+    CPedGroup* m_pPedGroup; // 0xc
+    CPed* m_pPed;           // 0x10
+    int32 m_timeout;        // 0x14
+    CTaskTimer m_timer;     // 0x18
+    bool m_lookInitialised; // 0x24
+    bool m_animsReferenced; // 0x25
 public:
     CTaskComplexStareAtPed(CPedGroup*, CPed*, int32);
     virtual ~CTaskComplexStareAtPed();
@@ -392,7 +392,7 @@ public:
 
 class CTaskSimpleDoHandSignal : public CTaskSimple
 {
-    bool8 m_initialised;
+    bool m_initialised;
 
 public:
     CTaskSimpleDoHandSignal();
@@ -415,11 +415,11 @@ class CTaskComplexSignalAtPed : public CTaskComplex
 {
     CPed* m_pPed;
     int32 m_initialPause;
-    bool8 m_playAnimAtEnd;
-    bool8 m_animsReferenced;
+    bool m_playAnimAtEnd;
+    bool m_animsReferenced;
 
 public:
-    CTaskComplexSignalAtPed(CPed*, int32, bool8);
+    CTaskComplexSignalAtPed(CPed*, int32, bool);
     virtual ~CTaskComplexSignalAtPed();
     virtual CTask* Clone() const
     {
@@ -447,11 +447,11 @@ public:
 
 class CTaskGoToVehicleAndLean : public CTaskComplex
 {
-    CVehicle* m_pVehicle;    // 0xc
-    int32 m_time;            // 0x10
-    bool8 m_animsReferenced; // 0x14
-    bool8 m_onRHS;           // 0x15
-    CVector m_targetPos;     // 0x18
+    CVehicle* m_pVehicle;   // 0xc
+    int32 m_time;           // 0x10
+    bool m_animsReferenced; // 0x14
+    bool m_onRHS;           // 0x15
+    CVector m_targetPos;    // 0x18
 public:
     CTaskGoToVehicleAndLean(CVehicle*, int32);
     virtual ~CTaskGoToVehicleAndLean();
@@ -475,15 +475,15 @@ class CTaskLeanOnVehicle : public CTaskSimple
 {
     CEntity* m_pEntity;             // 0x8
     int32 m_duration;               // 0xc
-    bool8 m_doInstantly;            // 0x10
+    bool m_doInstantly;             // 0x10
     CAnimBlendAssociation* m_pAnim; // 0x14
     AnimationId m_prevAnimId;       // 0x18
     CTaskTimer m_taskTimer;         // 0x1c
-    bool8 m_taskFinished;           // 0x28
-    bool8 m_taskAborting;           // 0x29
-    bool8 m_taskAborted;            // 0x2a
+    bool m_taskFinished;            // 0x28
+    bool m_taskAborting;            // 0x29
+    bool m_taskAborted;             // 0x2a
 public:
-    CTaskLeanOnVehicle(CEntity*, int32, bool8);
+    CTaskLeanOnVehicle(CEntity*, int32, bool);
     virtual ~CTaskLeanOnVehicle();
     virtual CTask* Clone() const;
     virtual bool MakeAbortable(CPed* pPed, const int iPriority, const CEvent* pEvent);
@@ -506,12 +506,12 @@ private:
 class CTaskComplexPassObject : public CTaskComplex
 {
     CPed* m_pPed;        // 0xc
-    bool8 m_isPasser;    // 0x10
+    bool m_isPasser;     // 0x10
     CVector m_targetPos; // 0x14
     CTaskTimer m_timer;  // 0x20
     CEntity* m_pEntity;  // 0x2c
 public:
-    CTaskComplexPassObject(CPed*, bool8);
+    CTaskComplexPassObject(CPed*, bool);
     virtual ~CTaskComplexPassObject();
     virtual CTask* Clone() const
     {

@@ -692,8 +692,8 @@ void CPostEffects::Render()
     if (m_bCCTV)
         CCTV();
 
-    static bool8 m_SavePhotoInGallery;
-    static bool8 done_wait_one_frame;
+    static bool m_SavePhotoInGallery;
+    static bool done_wait_one_frame;
     if (done_wait_one_frame == false)
     {
         if (CWeapon::ms_bTakePhoto)

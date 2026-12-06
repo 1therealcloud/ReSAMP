@@ -78,8 +78,8 @@ typedef struct
     RwV3d pos;
     RwV3d vel;
     float rot[4];
-    bool8 hasFloatInfo;
-    bool8 hasUnderwaterInfo;
+    bool hasFloatInfo;
+    bool hasUnderwaterInfo;
 } MovementInfo_t;
 
 // RenderInfo_t::colId, how colour2 varies a particle's colour.
@@ -106,14 +106,14 @@ typedef struct
     RwV4d spriteRect;
     int32 trailId;
     float trailTime;
-    bool8 hasAnimTextures;
+    bool hasAnimTextures;
     int8 currTexId;
-    bool8 hasHeatHaze;
-    bool8 isSelfLit;
+    bool hasHeatHaze;
+    bool isSelfLit;
     RwMatrix flatMat;
-    bool8 isFlat;
-    bool8 hasDir;
-    bool8 useVel;
+    bool isFlat;
+    bool hasDir;
+    bool useVel;
     int8 smokeType;
     RwV3d dirVec;
     float smokeRed;
@@ -133,10 +133,10 @@ class FxInfo_c
 
 protected:
     uint16 m_type;
-    bool8 m_timeModeParticle;
+    bool m_timeModeParticle;
     virtual ~FxInfo_c() = 0;
     virtual void Load(s_native, int32) = 0;
-    virtual void GetValue(float, float, float, float, bool8, void*) = 0;
+    virtual void GetValue(float, float, float, float, bool, void*) = 0;
 };
 
 class FxInfoManager_c
@@ -153,9 +153,9 @@ public:
     ~FxInfoManager_c();
     void Load(s_native fileId, int32 version);
     FxInfo_c* AddFxInfo(int32 type);
-    void ProcessEmissionInfo(float st, float dt, float len, bool8 useConst, EmissionInfo_t* emissionInfo);
-    void ProcessMovementInfo(float st, float pt, float dt, float len, bool8 useConst, MovementInfo_t* movementInfo);
-    void ProcessRenderInfo(float st, float pt, float dt, float len, bool8 useConst, RenderInfo_t* renderInfo);
+    void ProcessEmissionInfo(float st, float dt, float len, bool useConst, EmissionInfo_t* emissionInfo);
+    void ProcessMovementInfo(float st, float pt, float dt, float len, bool useConst, MovementInfo_t* movementInfo);
+    void ProcessRenderInfo(float st, float pt, float dt, float len, bool useConst, RenderInfo_t* renderInfo);
 };
 
 class FxInfoEmRate_c : public FxInfo_c
@@ -171,7 +171,7 @@ public:
 
 private:
     virtual void Load(s_native fileId, int32 version);
-    virtual void GetValue(float st, float pt, float dt, float len, bool8 useConst, void* settings);
+    virtual void GetValue(float st, float pt, float dt, float len, bool useConst, void* settings);
 };
 
 class FxInfoEmSize_c : public FxInfo_c
@@ -187,7 +187,7 @@ public:
 
 private:
     virtual void Load(s_native fileId, int32 version);
-    virtual void GetValue(float st, float pt, float dt, float len, bool8 useConst, void* settings);
+    virtual void GetValue(float st, float pt, float dt, float len, bool useConst, void* settings);
 };
 
 class FxInfoEmSpeed_c : public FxInfo_c
@@ -203,7 +203,7 @@ public:
 
 private:
     virtual void Load(s_native fileId, int32 version);
-    virtual void GetValue(float st, float pt, float dt, float len, bool8 useConst, void* settings);
+    virtual void GetValue(float st, float pt, float dt, float len, bool useConst, void* settings);
 };
 
 class FxInfoEmDir_c : public FxInfo_c
@@ -219,7 +219,7 @@ public:
 
 private:
     virtual void Load(s_native fileId, int32 version);
-    virtual void GetValue(float st, float pt, float dt, float len, bool8 useConst, void* settings);
+    virtual void GetValue(float st, float pt, float dt, float len, bool useConst, void* settings);
 };
 
 class FxInfoEmAngle_c : public FxInfo_c
@@ -235,7 +235,7 @@ public:
 
 private:
     virtual void Load(s_native fileId, int32 version);
-    virtual void GetValue(float st, float pt, float dt, float len, bool8 useConst, void* settings);
+    virtual void GetValue(float st, float pt, float dt, float len, bool useConst, void* settings);
 };
 
 class FxInfoEmLife_c : public FxInfo_c
@@ -251,7 +251,7 @@ public:
 
 private:
     virtual void Load(s_native fileId, int32 version);
-    virtual void GetValue(float st, float pt, float dt, float len, bool8 useConst, void* settings);
+    virtual void GetValue(float st, float pt, float dt, float len, bool useConst, void* settings);
 };
 
 class FxInfoEmPos_c : public FxInfo_c
@@ -267,7 +267,7 @@ public:
 
 private:
     virtual void Load(s_native fileId, int32 version);
-    virtual void GetValue(float st, float pt, float dt, float len, bool8 useConst, void* settings);
+    virtual void GetValue(float st, float pt, float dt, float len, bool useConst, void* settings);
 };
 
 class FxInfoEmWeather_c : public FxInfo_c
@@ -283,7 +283,7 @@ public:
 
 private:
     virtual void Load(s_native fileId, int32 version);
-    virtual void GetValue(float st, float pt, float dt, float len, bool8 useConst, void* settings);
+    virtual void GetValue(float st, float pt, float dt, float len, bool useConst, void* settings);
 };
 
 class FxInfoEmRotation_c : public FxInfo_c
@@ -299,7 +299,7 @@ public:
 
 private:
     virtual void Load(s_native fileId, int32 version);
-    virtual void GetValue(float st, float pt, float dt, float len, bool8 useConst, void* settings);
+    virtual void GetValue(float st, float pt, float dt, float len, bool useConst, void* settings);
 };
 
 class FxInfoNoise_c : public FxInfo_c
@@ -315,7 +315,7 @@ public:
 
 private:
     virtual void Load(s_native fileId, int32 version);
-    virtual void GetValue(float st, float pt, float dt, float len, bool8 useConst, void* settings);
+    virtual void GetValue(float st, float pt, float dt, float len, bool useConst, void* settings);
 };
 
 class FxInfoForce_c : public FxInfo_c
@@ -331,7 +331,7 @@ public:
 
 private:
     virtual void Load(s_native fileId, int32 version);
-    virtual void GetValue(float st, float pt, float dt, float len, bool8 useConst, void* settings);
+    virtual void GetValue(float st, float pt, float dt, float len, bool useConst, void* settings);
 };
 
 class FxInfoFriction_c : public FxInfo_c
@@ -347,7 +347,7 @@ public:
 
 private:
     virtual void Load(s_native fileId, int32 version);
-    virtual void GetValue(float st, float pt, float dt, float len, bool8 useConst, void* settings);
+    virtual void GetValue(float st, float pt, float dt, float len, bool useConst, void* settings);
 };
 
 class FxInfoAttractPt_c : public FxInfo_c
@@ -363,7 +363,7 @@ public:
 
 private:
     virtual void Load(s_native fileId, int32 version);
-    virtual void GetValue(float st, float pt, float dt, float len, bool8 useConst, void* settings);
+    virtual void GetValue(float st, float pt, float dt, float len, bool useConst, void* settings);
 };
 
 class FxInfoAttractLine_c : public FxInfo_c
@@ -379,7 +379,7 @@ public:
 
 private:
     virtual void Load(s_native fileId, int32 version);
-    virtual void GetValue(float st, float pt, float dt, float len, bool8 useConst, void* settings);
+    virtual void GetValue(float st, float pt, float dt, float len, bool useConst, void* settings);
 };
 
 class FxInfoGroundCollide_c : public FxInfo_c
@@ -395,7 +395,7 @@ public:
 
 private:
     virtual void Load(s_native fileId, int32 version);
-    virtual void GetValue(float st, float pt, float dt, float len, bool8 useConst, void* settings);
+    virtual void GetValue(float st, float pt, float dt, float len, bool useConst, void* settings);
 };
 
 class FxInfoWind_c : public FxInfo_c
@@ -411,7 +411,7 @@ public:
 
 private:
     virtual void Load(s_native fileId, int32 version);
-    virtual void GetValue(float st, float pt, float dt, float len, bool8 useConst, void* settings);
+    virtual void GetValue(float st, float pt, float dt, float len, bool useConst, void* settings);
 };
 
 class FxInfoJitter_c : public FxInfo_c
@@ -427,7 +427,7 @@ public:
 
 private:
     virtual void Load(s_native fileId, int32 version);
-    virtual void GetValue(float st, float pt, float dt, float len, bool8 useConst, void* settings);
+    virtual void GetValue(float st, float pt, float dt, float len, bool useConst, void* settings);
 };
 
 class FxInfoRotSpeed_c : public FxInfo_c
@@ -443,7 +443,7 @@ public:
 
 private:
     virtual void Load(s_native fileId, int32 version);
-    virtual void GetValue(float st, float pt, float dt, float len, bool8 useConst, void* settings);
+    virtual void GetValue(float st, float pt, float dt, float len, bool useConst, void* settings);
 };
 
 class FxInfoFloat_c : public FxInfo_c
@@ -459,7 +459,7 @@ public:
 
 private:
     virtual void Load(s_native fileId, int32 version);
-    virtual void GetValue(float st, float pt, float dt, float len, bool8 useConst, void* settings);
+    virtual void GetValue(float st, float pt, float dt, float len, bool useConst, void* settings);
 };
 
 class FxInfoUnderwater_c : public FxInfo_c
@@ -475,7 +475,7 @@ public:
 
 private:
     virtual void Load(s_native fileId, int32 version);
-    virtual void GetValue(float st, float pt, float dt, float len, bool8 useConst, void* settings);
+    virtual void GetValue(float st, float pt, float dt, float len, bool useConst, void* settings);
 };
 
 class FxInfoColour_c : public FxInfo_c
@@ -491,7 +491,7 @@ public:
 
 private:
     virtual void Load(s_native fileId, int32 version);
-    virtual void GetValue(float st, float pt, float dt, float len, bool8 useConst, void* settings);
+    virtual void GetValue(float st, float pt, float dt, float len, bool useConst, void* settings);
 };
 
 class FxInfoSize_c : public FxInfo_c
@@ -507,7 +507,7 @@ public:
 
 private:
     virtual void Load(s_native fileId, int32 version);
-    virtual void GetValue(float st, float pt, float dt, float len, bool8 useConst, void* settings);
+    virtual void GetValue(float st, float pt, float dt, float len, bool useConst, void* settings);
 };
 
 class FxInfoSpriteRect_c : public FxInfo_c
@@ -523,7 +523,7 @@ public:
 
 private:
     virtual void Load(s_native fileId, int32 version);
-    virtual void GetValue(float st, float pt, float dt, float len, bool8 useConst, void* settings);
+    virtual void GetValue(float st, float pt, float dt, float len, bool useConst, void* settings);
 };
 
 class FxInfoHeatHaze_c : public FxInfo_c
@@ -539,7 +539,7 @@ public:
 
 private:
     virtual void Load(s_native fileId, int32 version);
-    virtual void GetValue(float st, float pt, float dt, float len, bool8 useConst, void* settings);
+    virtual void GetValue(float st, float pt, float dt, float len, bool useConst, void* settings);
 };
 
 class FxInfoTrail_c : public FxInfo_c
@@ -555,7 +555,7 @@ public:
 
 private:
     virtual void Load(s_native fileId, int32 version);
-    virtual void GetValue(float st, float pt, float dt, float len, bool8 useConst, void* settings);
+    virtual void GetValue(float st, float pt, float dt, float len, bool useConst, void* settings);
 };
 
 class FxInfoFlat_c : public FxInfo_c
@@ -571,7 +571,7 @@ public:
 
 private:
     virtual void Load(s_native fileId, int32 version);
-    virtual void GetValue(float st, float pt, float dt, float len, bool8 useConst, void* settings);
+    virtual void GetValue(float st, float pt, float dt, float len, bool useConst, void* settings);
 };
 
 class FxInfoDir_c : public FxInfo_c
@@ -587,7 +587,7 @@ public:
 
 private:
     virtual void Load(s_native fileId, int32 version);
-    virtual void GetValue(float st, float pt, float dt, float len, bool8 useConst, void* settings);
+    virtual void GetValue(float st, float pt, float dt, float len, bool useConst, void* settings);
 };
 
 class FxInfoAnimTexture_c : public FxInfo_c
@@ -603,7 +603,7 @@ public:
 
 private:
     virtual void Load(s_native fileId, int32 version);
-    virtual void GetValue(float st, float pt, float dt, float len, bool8 useConst, void* settings);
+    virtual void GetValue(float st, float pt, float dt, float len, bool useConst, void* settings);
 };
 
 class FxInfoColourRange_c : public FxInfo_c
@@ -619,7 +619,7 @@ public:
 
 private:
     virtual void Load(s_native fileId, int32 version);
-    virtual void GetValue(float st, float pt, float dt, float len, bool8 useConst, void* settings);
+    virtual void GetValue(float st, float pt, float dt, float len, bool useConst, void* settings);
 };
 
 class FxInfoSelfLit_c : public FxInfo_c
@@ -635,7 +635,7 @@ public:
 
 private:
     virtual void Load(s_native fileId, int32 version);
-    virtual void GetValue(float st, float pt, float dt, float len, bool8 useConst, void* settings);
+    virtual void GetValue(float st, float pt, float dt, float len, bool useConst, void* settings);
 };
 
 class FxInfoColourBright_c : public FxInfo_c
@@ -651,7 +651,7 @@ public:
 
 private:
     virtual void Load(s_native fileId, int32 version);
-    virtual void GetValue(float st, float pt, float dt, float len, bool8 useConst, void* settings);
+    virtual void GetValue(float st, float pt, float dt, float len, bool useConst, void* settings);
 };
 
 class FxInfoSmoke_c : public FxInfo_c
@@ -667,5 +667,5 @@ public:
 
 private:
     virtual void Load(s_native fileId, int32 version);
-    virtual void GetValue(float st, float pt, float dt, float len, bool8 useConst, void* settings);
+    virtual void GetValue(float st, float pt, float dt, float len, bool useConst, void* settings);
 };

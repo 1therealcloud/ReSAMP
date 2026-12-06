@@ -271,7 +271,7 @@ class CTaskSimplePlayHandSignalAnim : public CTaskSimpleAnim
     CHandObject* m_pRightHand;
 
 public:
-    CTaskSimplePlayHandSignalAnim(const AnimationId, const float, bool8, const bool);
+    CTaskSimplePlayHandSignalAnim(const AnimationId, const float, bool, const bool);
     virtual ~CTaskSimplePlayHandSignalAnim();
     virtual CTask* Clone() const
     {
@@ -312,7 +312,7 @@ public:
     virtual CTask* ControlSubTask(CPed* pPed);
     CTask* CreateSubTask(const int iSubTaskType);
     AnimationId GetAnimIdForPed(CPed* pPed);
-    bool8 UseFatHands(CPed* pPed);
+    bool UseFatHands(CPed* pPed);
 };
 
 class CTaskSimpleHitFromFront : public CTaskSimpleRunAnim

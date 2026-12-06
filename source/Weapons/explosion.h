@@ -69,7 +69,7 @@ public:
     float m_DamagePercentage;
     uint8 m_cExplosionActive;
     uint8 m_nTriggerExplosionSfx;
-    bool8 m_bMakeSound;
+    bool m_bMakeSound;
     float m_ParticleTimer;
     uint32 m_ActivationTime;
     float m_fExplosionForce;
@@ -83,7 +83,7 @@ public:
     static void ClearAllExplosions();
     static void Shutdown();
     static bool AddExplosion(CEntity* pExplodingEntity, CEntity* pEntExplosionOwner, eExplosionType ExplosionType, CVector vecExplosionPosition, uint32 ActivationDelay,
-                             bool8 bMakeSound, float fCamShake, bool8 noDamage);
+                             bool bMakeSound, float fCamShake, bool noDamage);
     static void Update();
     static void RemoveAllExplosionsInArea(CVector Centre, float Radius);
 };

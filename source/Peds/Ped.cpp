@@ -2084,7 +2084,7 @@ static void particleProduceFootDust(CPed* ThePed, const CVector& Position, float
     }
 }
 
-void CPed::DoFootLanded(bool left, bool8 doWobble)
+void CPed::DoFootLanded(bool left, bool doWobble)
 {
     if (!m_nPedFlags.bCalledPreRender || m_nFlags.bDontUpdateHierarchy)
         return;
@@ -2171,7 +2171,7 @@ void CPed::PlayFootSteps()
     float partialBlend = 0.0f;
     float walkcycleBlend = 0.0f;
 
-    bool8 doWobble = false;
+    bool doWobble = false;
     int32 animId = pAnim->GetAnimId();
     if (animId == ANIM_STD_WALK || animId == ANIM_STD_RUN || animId == ANIM_STD_RUNFAST)
         doWobble = true;
@@ -3113,8 +3113,8 @@ void CPed::PreRenderAfterTest()
 
     if (m_nFlags.bIsVisible && CTimeCycle::GetShadowStrength() != 0)
     {
-        bool8 enteringCar = false;
-        bool8 leavingCar = false;
+        bool enteringCar = false;
+        bool leavingCar = false;
         CTaskComplexEnterCarAsDriver* pTaskEnterCar = NULL;
 
         if (m_nPedFlags.bInVehicle)
@@ -3131,8 +3131,8 @@ void CPed::PreRenderAfterTest()
                 enteringCar = true;
         }
 
-        bool8 shouldUseRealTimeShadow = g_fx.GetFxQuality() == FX_QUALITY_VERY_HIGH || (g_fx.GetFxQuality() == FX_QUALITY_HIGH && GetPedType() == PEDTYPE_PLAYER1);
-        bool8 realTimeShadowFailed = false;
+        bool shouldUseRealTimeShadow = g_fx.GetFxQuality() == FX_QUALITY_VERY_HIGH || (g_fx.GetFxQuality() == FX_QUALITY_HIGH && GetPedType() == PEDTYPE_PLAYER1);
+        bool realTimeShadowFailed = false;
 
         if (shouldUseRealTimeShadow)
         {
@@ -3144,7 +3144,7 @@ void CPed::PreRenderAfterTest()
 
             if (distSqr <= MAX_DISTANCE_PED_SHADOWS_SQR)
             {
-                bool8 shadowAllowed = true;
+                bool shadowAllowed = true;
 
                 if (!m_nPhysicalFlags.bIsInWater)
                 {
@@ -3517,7 +3517,7 @@ void CPed::Render()
         CEntity::Render();
     }
 
-    bool8 bRenderWeapon = true;
+    bool bRenderWeapon = true;
     if (GetPlayerData())
     {
         if (GetPlayerData()->m_bRenderWeapon == false)
@@ -4247,7 +4247,7 @@ CEntity* CPed::GetEntityThatThisPedIsHolding()
     return pEntityBeingHeld;
 }
 
-void CPed::DropEntityThatThisPedIsHolding(bool8 deleteObj)
+void CPed::DropEntityThatThisPedIsHolding(bool deleteObj)
 {
     CTaskSimpleHoldEntity* pTaskHold = GetHoldingTask();
     CEntity* pEntityBeingHeld;
@@ -4269,10 +4269,10 @@ void CPed::DropEntityThatThisPedIsHolding(bool8 deleteObj)
     }
 }
 
-CEntity* CPed::GiveObjectToPedToHold(int32 modelIndex, bool8 dropCurrentObj)
+CEntity* CPed::GiveObjectToPedToHold(int32 modelIndex, bool dropCurrentObj)
 {
     CTaskSimpleHoldEntity* pTask = (CTaskSimpleHoldEntity*)GetPedIntelligence()->FindTaskActiveByType(CTaskTypes::TASK_SIMPLE_HOLD_ENTITY);
-    bool8 giveObject = false;
+    bool giveObject = false;
 
     if (GetEntityThatThisPedIsHolding() && dropCurrentObj)
     {
@@ -4349,7 +4349,7 @@ void CPed::GiveWeaponAtStartOfFight()
     }
 }
 
-bool8 CPed::IsPlayingHandSignal()
+bool CPed::IsPlayingHandSignal()
 {
     CTaskComplexPlayHandSignalAnim* pTask = (CTaskComplexPlayHandSignalAnim*)GetPedIntelligence()->FindTaskActiveByType(CTaskTypes::TASK_COMPLEX_HANDSIGNAL_ANIM);
     if (pTask)

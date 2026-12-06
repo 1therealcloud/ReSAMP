@@ -201,7 +201,7 @@ FxInfo_c* FxInfoManager_c::AddFxInfo(int32 type)
     return NULL;
 }
 
-void FxInfoManager_c::ProcessEmissionInfo(float st, float dt, float len, bool8 useConst, EmissionInfo_t* emissionInfo)
+void FxInfoManager_c::ProcessEmissionInfo(float st, float dt, float len, bool useConst, EmissionInfo_t* emissionInfo)
 {
     emissionInfo->count = dt * 10.0f;
 
@@ -246,7 +246,7 @@ void FxInfoManager_c::ProcessEmissionInfo(float st, float dt, float len, bool8 u
     }
 }
 
-void FxInfoManager_c::ProcessMovementInfo(float st, float pt, float dt, float len, bool8 useConst, MovementInfo_t* movementInfo)
+void FxInfoManager_c::ProcessMovementInfo(float st, float pt, float dt, float len, bool useConst, MovementInfo_t* movementInfo)
 {
     movementInfo->rot[0] = 0.0f;
     movementInfo->rot[1] = 0.0f;
@@ -262,7 +262,7 @@ void FxInfoManager_c::ProcessMovementInfo(float st, float pt, float dt, float le
     }
 }
 
-void FxInfoManager_c::ProcessRenderInfo(float st, float pt, float dt, float len, bool8 useConst, RenderInfo_t* renderInfo)
+void FxInfoManager_c::ProcessRenderInfo(float st, float pt, float dt, float len, bool useConst, RenderInfo_t* renderInfo)
 {
     renderInfo->colour.red = 255;
     renderInfo->colour.green = 255;
@@ -311,7 +311,7 @@ void FxInfoEmRate_c::Load(s_native fileId, int32 version)
     m_interpInfo.Load(fileId);
 }
 
-void FxInfoEmRate_c::GetValue(float st, float pt, float dt, float len, bool8 useConst, void* settings)
+void FxInfoEmRate_c::GetValue(float st, float pt, float dt, float len, bool useConst, void* settings)
 {
     float startTime = st - dt;
     float values[FX_INFO_MAX_ATTRIBS];
@@ -347,7 +347,7 @@ void FxInfoEmSize_c::Load(s_native fileId, int32 version)
     m_interpInfo.Load(fileId);
 }
 
-void FxInfoEmSize_c::GetValue(float st, float pt, float dt, float len, bool8 useConst, void* settings)
+void FxInfoEmSize_c::GetValue(float st, float pt, float dt, float len, bool useConst, void* settings)
 {
     float values[FX_INFO_MAX_ATTRIBS];
     m_interpInfo.GetVal(values, st);
@@ -373,7 +373,7 @@ void FxInfoEmSpeed_c::Load(s_native fileId, int32 version)
     m_interpInfo.Load(fileId);
 }
 
-void FxInfoEmSpeed_c::GetValue(float st, float pt, float dt, float len, bool8 useConst, void* settings)
+void FxInfoEmSpeed_c::GetValue(float st, float pt, float dt, float len, bool useConst, void* settings)
 {
     float values[FX_INFO_MAX_ATTRIBS];
     m_interpInfo.GetVal(values, st);
@@ -394,7 +394,7 @@ void FxInfoEmDir_c::Load(s_native fileId, int32 version)
     m_interpInfo.Load(fileId);
 }
 
-void FxInfoEmDir_c::GetValue(float st, float pt, float dt, float len, bool8 useConst, void* settings)
+void FxInfoEmDir_c::GetValue(float st, float pt, float dt, float len, bool useConst, void* settings)
 {
     float values[FX_INFO_MAX_ATTRIBS];
     m_interpInfo.GetVal(values, st);
@@ -416,7 +416,7 @@ void FxInfoEmAngle_c::Load(s_native fileId, int32 version)
     m_interpInfo.Load(fileId);
 }
 
-void FxInfoEmAngle_c::GetValue(float st, float pt, float dt, float len, bool8 useConst, void* settings)
+void FxInfoEmAngle_c::GetValue(float st, float pt, float dt, float len, bool useConst, void* settings)
 {
     float values[FX_INFO_MAX_ATTRIBS];
     m_interpInfo.GetVal(values, st);
@@ -437,7 +437,7 @@ void FxInfoEmLife_c::Load(s_native fileId, int32 version)
     m_interpInfo.Load(fileId);
 }
 
-void FxInfoEmLife_c::GetValue(float st, float pt, float dt, float len, bool8 useConst, void* settings)
+void FxInfoEmLife_c::GetValue(float st, float pt, float dt, float len, bool useConst, void* settings)
 {
     float values[FX_INFO_MAX_ATTRIBS];
     m_interpInfo.GetVal(values, st);
@@ -458,7 +458,7 @@ void FxInfoEmPos_c::Load(s_native fileId, int32 version)
     m_interpInfo.Load(fileId);
 }
 
-void FxInfoEmPos_c::GetValue(float st, float pt, float dt, float len, bool8 useConst, void* settings)
+void FxInfoEmPos_c::GetValue(float st, float pt, float dt, float len, bool useConst, void* settings)
 {
     float values[FX_INFO_MAX_ATTRIBS];
     m_interpInfo.GetVal(values, st);
@@ -480,7 +480,7 @@ void FxInfoEmWeather_c::Load(s_native fileId, int32 version)
     m_interpInfo.Load(fileId);
 }
 
-void FxInfoEmWeather_c::GetValue(float st, float pt, float dt, float len, bool8 useConst, void* settings)
+void FxInfoEmWeather_c::GetValue(float st, float pt, float dt, float len, bool useConst, void* settings)
 {
     float values[FX_INFO_MAX_ATTRIBS];
     m_interpInfo.GetVal(values, st);
@@ -503,7 +503,7 @@ void FxInfoEmRotation_c::Load(s_native fileId, int32 version)
     m_interpInfo.Load(fileId);
 }
 
-void FxInfoEmRotation_c::GetValue(float st, float pt, float dt, float len, bool8 useConst, void* settings)
+void FxInfoEmRotation_c::GetValue(float st, float pt, float dt, float len, bool useConst, void* settings)
 {
     float values[FX_INFO_MAX_ATTRIBS];
     m_interpInfo.GetVal(values, st);
@@ -525,7 +525,7 @@ void FxInfoNoise_c::Load(s_native fileId, int32 version)
 }
 
 // The parentheses round the randoms schedule them as the original does
-void FxInfoNoise_c::GetValue(float st, float pt, float dt, float len, bool8 useConst, void* settings)
+void FxInfoNoise_c::GetValue(float st, float pt, float dt, float len, bool useConst, void* settings)
 {
     float time;
     if (m_timeModeParticle)
@@ -566,7 +566,7 @@ void FxInfoForce_c::Load(s_native fileId, int32 version)
     m_interpInfo.Load(fileId);
 }
 
-void FxInfoForce_c::GetValue(float st, float pt, float dt, float len, bool8 useConst, void* settings)
+void FxInfoForce_c::GetValue(float st, float pt, float dt, float len, bool useConst, void* settings)
 {
     float time;
     if (m_timeModeParticle)
@@ -594,7 +594,7 @@ void FxInfoFriction_c::Load(s_native fileId, int32 version)
     m_interpInfo.Load(fileId);
 }
 
-void FxInfoFriction_c::GetValue(float st, float pt, float dt, float len, bool8 useConst, void* settings)
+void FxInfoFriction_c::GetValue(float st, float pt, float dt, float len, bool useConst, void* settings)
 {
     float time;
     if (m_timeModeParticle)
@@ -622,7 +622,7 @@ void FxInfoAttractPt_c::Load(s_native fileId, int32 version)
     m_interpInfo.Load(fileId);
 }
 
-void FxInfoAttractPt_c::GetValue(float st, float pt, float dt, float len, bool8 useConst, void* settings)
+void FxInfoAttractPt_c::GetValue(float st, float pt, float dt, float len, bool useConst, void* settings)
 {
     float time;
     if (m_timeModeParticle)
@@ -665,7 +665,7 @@ void FxInfoAttractLine_c::Load(s_native fileId, int32 version)
     m_interpInfo.Load(fileId);
 }
 
-void FxInfoAttractLine_c::GetValue(float st, float pt, float dt, float len, bool8 useConst, void* settings)
+void FxInfoAttractLine_c::GetValue(float st, float pt, float dt, float len, bool useConst, void* settings)
 {
     float time;
     if (m_timeModeParticle)
@@ -716,7 +716,7 @@ void FxInfoGroundCollide_c::Load(s_native fileId, int32 version)
     m_interpInfo.Load(fileId);
 }
 
-void FxInfoGroundCollide_c::GetValue(float st, float pt, float dt, float len, bool8 useConst, void* settings)
+void FxInfoGroundCollide_c::GetValue(float st, float pt, float dt, float len, bool useConst, void* settings)
 {
     float time;
     if (m_timeModeParticle)
@@ -797,7 +797,7 @@ void FxInfoWind_c::Load(s_native fileId, int32 version)
     m_interpInfo.Load(fileId);
 }
 
-void FxInfoWind_c::GetValue(float st, float pt, float dt, float len, bool8 useConst, void* settings)
+void FxInfoWind_c::GetValue(float st, float pt, float dt, float len, bool useConst, void* settings)
 {
     float time;
     if (m_timeModeParticle)
@@ -828,7 +828,7 @@ void FxInfoJitter_c::Load(s_native fileId, int32 version)
 }
 
 // The parentheses round the randoms schedule them as the original does
-void FxInfoJitter_c::GetValue(float st, float pt, float dt, float len, bool8 useConst, void* settings)
+void FxInfoJitter_c::GetValue(float st, float pt, float dt, float len, bool useConst, void* settings)
 {
     float time;
     if (m_timeModeParticle)
@@ -862,7 +862,7 @@ void FxInfoRotSpeed_c::Load(s_native fileId, int32 version)
     m_interpInfo.Load(fileId);
 }
 
-void FxInfoRotSpeed_c::GetValue(float st, float pt, float dt, float len, bool8 useConst, void* settings)
+void FxInfoRotSpeed_c::GetValue(float st, float pt, float dt, float len, bool useConst, void* settings)
 {
     float time;
     if (m_timeModeParticle)
@@ -890,7 +890,7 @@ void FxInfoFloat_c::Load(s_native fileId, int32 version)
     m_interpInfo.Load(fileId);
 }
 
-void FxInfoFloat_c::GetValue(float st, float pt, float dt, float len, bool8 useConst, void* settings)
+void FxInfoFloat_c::GetValue(float st, float pt, float dt, float len, bool useConst, void* settings)
 {
     ((MovementInfo_t*)settings)->hasFloatInfo = true;
 }
@@ -906,7 +906,7 @@ void FxInfoUnderwater_c::Load(s_native fileId, int32 version)
     m_interpInfo.Load(fileId);
 }
 
-void FxInfoUnderwater_c::GetValue(float st, float pt, float dt, float len, bool8 useConst, void* settings)
+void FxInfoUnderwater_c::GetValue(float st, float pt, float dt, float len, bool useConst, void* settings)
 {
     ((MovementInfo_t*)settings)->hasUnderwaterInfo = true;
 }
@@ -923,7 +923,7 @@ void FxInfoColour_c::Load(s_native fileId, int32 version)
     m_interpInfo.Load(fileId);
 }
 
-void FxInfoColour_c::GetValue(float st, float pt, float dt, float len, bool8 useConst, void* settings)
+void FxInfoColour_c::GetValue(float st, float pt, float dt, float len, bool useConst, void* settings)
 {
     float time;
     if (m_timeModeParticle)
@@ -955,7 +955,7 @@ void FxInfoSize_c::Load(s_native fileId, int32 version)
     m_interpInfo.Load(fileId);
 }
 
-void FxInfoSize_c::GetValue(float st, float pt, float dt, float len, bool8 useConst, void* settings)
+void FxInfoSize_c::GetValue(float st, float pt, float dt, float len, bool useConst, void* settings)
 {
     float time;
     if (m_timeModeParticle)
@@ -993,7 +993,7 @@ void FxInfoSpriteRect_c::Load(s_native fileId, int32 version)
     m_interpInfo.Load(fileId);
 }
 
-void FxInfoSpriteRect_c::GetValue(float st, float pt, float dt, float len, bool8 useConst, void* settings)
+void FxInfoSpriteRect_c::GetValue(float st, float pt, float dt, float len, bool useConst, void* settings)
 {
     float time;
     if (m_timeModeParticle)
@@ -1021,7 +1021,7 @@ void FxInfoHeatHaze_c::Load(s_native fileId, int32 version)
     m_interpInfo.Load(fileId);
 }
 
-void FxInfoHeatHaze_c::GetValue(float st, float pt, float dt, float len, bool8 useConst, void* settings)
+void FxInfoHeatHaze_c::GetValue(float st, float pt, float dt, float len, bool useConst, void* settings)
 {
     ((RenderInfo_t*)settings)->hasHeatHaze = true;
 }
@@ -1038,7 +1038,7 @@ void FxInfoTrail_c::Load(s_native fileId, int32 version)
     m_interpInfo.Load(fileId);
 }
 
-void FxInfoTrail_c::GetValue(float st, float pt, float dt, float len, bool8 useConst, void* settings)
+void FxInfoTrail_c::GetValue(float st, float pt, float dt, float len, bool useConst, void* settings)
 {
     float time;
     if (m_timeModeParticle)
@@ -1068,7 +1068,7 @@ void FxInfoFlat_c::Load(s_native fileId, int32 version)
     m_interpInfo.Load(fileId);
 }
 
-void FxInfoFlat_c::GetValue(float st, float pt, float dt, float len, bool8 useConst, void* settings)
+void FxInfoFlat_c::GetValue(float st, float pt, float dt, float len, bool useConst, void* settings)
 {
     float time;
     if (m_timeModeParticle)
@@ -1108,7 +1108,7 @@ void FxInfoDir_c::Load(s_native fileId, int32 version)
     m_interpInfo.Load(fileId);
 }
 
-void FxInfoDir_c::GetValue(float st, float pt, float dt, float len, bool8 useConst, void* settings)
+void FxInfoDir_c::GetValue(float st, float pt, float dt, float len, bool useConst, void* settings)
 {
     float time;
     if (m_timeModeParticle)
@@ -1140,7 +1140,7 @@ void FxInfoAnimTexture_c::Load(s_native fileId, int32 version)
     m_interpInfo.Load(fileId);
 }
 
-void FxInfoAnimTexture_c::GetValue(float st, float pt, float dt, float len, bool8 useConst, void* settings)
+void FxInfoAnimTexture_c::GetValue(float st, float pt, float dt, float len, bool useConst, void* settings)
 {
     float time;
     if (m_timeModeParticle)
@@ -1168,7 +1168,7 @@ void FxInfoColourRange_c::Load(s_native fileId, int32 version)
     m_interpInfo.Load(fileId);
 }
 
-void FxInfoColourRange_c::GetValue(float st, float pt, float dt, float len, bool8 useConst, void* settings)
+void FxInfoColourRange_c::GetValue(float st, float pt, float dt, float len, bool useConst, void* settings)
 {
     float time;
     if (m_timeModeParticle)
@@ -1199,7 +1199,7 @@ FxInfoSelfLit_c::FxInfoSelfLit_c()
 
 void FxInfoSelfLit_c::Load(s_native fileId, int32 version) {}
 
-void FxInfoSelfLit_c::GetValue(float st, float pt, float dt, float len, bool8 useConst, void* settings)
+void FxInfoSelfLit_c::GetValue(float st, float pt, float dt, float len, bool useConst, void* settings)
 {
     ((RenderInfo_t*)settings)->isSelfLit = true;
 }
@@ -1216,7 +1216,7 @@ void FxInfoColourBright_c::Load(s_native fileId, int32 version)
     m_interpInfo.Load(fileId);
 }
 
-void FxInfoColourBright_c::GetValue(float st, float pt, float dt, float len, bool8 useConst, void* settings)
+void FxInfoColourBright_c::GetValue(float st, float pt, float dt, float len, bool useConst, void* settings)
 {
     float time;
     if (m_timeModeParticle)
@@ -1248,7 +1248,7 @@ void FxInfoSmoke_c::Load(s_native fileId, int32 version)
     m_interpInfo.Load(fileId);
 }
 
-void FxInfoSmoke_c::GetValue(float st, float pt, float dt, float len, bool8 useConst, void* settings)
+void FxInfoSmoke_c::GetValue(float st, float pt, float dt, float len, bool useConst, void* settings)
 {
     float time;
     if (m_timeModeParticle)

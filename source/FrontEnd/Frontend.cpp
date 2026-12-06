@@ -278,9 +278,9 @@ void CMenuManager::UnloadTextures()
     TexturesLoaded = false;
 }
 
-void CMenuManager::SwapTexturesRound(bool8 loadMap)
+void CMenuManager::SwapTexturesRound(bool loadMap)
 {
-    static bool8 TexturesSwapped;
+    static bool TexturesSwapped;
     if (TexturesSwapped == loadMap)
         return;
     TexturesSwapped = loadMap;
@@ -501,7 +501,7 @@ void CMenuManager::DrawBackground()
     if (DisplayWarningScreenForUnboundControls)
     {
         static UInt32 LastFrame = GETTIMEINMILLISECONDS();
-        static bool8 GetNewTime;
+        static bool GetNewTime;
         if (GetNewTime)
         {
             LastFrame = GETTIMEINMILLISECONDS();
@@ -532,7 +532,7 @@ void CMenuManager::DrawBackground()
     else if (DisplayWarningScreenForUserTrackScanning)
     {
         static UInt32 LastFrame = GETTIMEINMILLISECONDS();
-        static bool8 GetNewTime = true;
+        static bool GetNewTime = true;
         MessageScreen("FEA_SMP", false, false);
 
         static int anim_x = 320;
@@ -617,7 +617,7 @@ bool CMenuManager::IsOnMapScreen()
     return CurrentScreen == SCR_MAP;
 }
 
-void CMenuManager::DrawStandardMenus(bool8 DrawingCurrentScreen)
+void CMenuManager::DrawStandardMenus(bool DrawingCurrentScreen)
 {
     float Y;
     Int32 OptionLoop;
@@ -1387,7 +1387,7 @@ void CMenuManager::PrintRadioStationList()
 // change the code (13 to 178 masked).
 void CMenuManager::PrintMap()
 {
-    static bool8 status;
+    static bool status;
     static UInt32 MapTimeUpdater;
 
     if (CPad::GetPad(CurrentPadInUse)->NewKeyState.kAscii['Z'] || CPad::GetPad(CurrentPadInUse)->NewKeyState.kAscii['z'])
@@ -1646,7 +1646,7 @@ void CMenuManager::Process()
     SwitchMenuOnAndOff();
 }
 
-void CMenuManager::ProcessUserInput(bool8 GoDownMenu, bool8 GoUpMenu, bool8 EnterMenuOption, bool8 GoBackOneMenu, Int8 LeftRight)
+void CMenuManager::ProcessUserInput(bool GoDownMenu, bool GoUpMenu, bool EnterMenuOption, bool GoBackOneMenu, Int8 LeftRight)
 {
     if (CurrentScreen == SCR_QUITTING_TO_OS)
         return;
@@ -1854,7 +1854,7 @@ float CMenuManager::StretchY(float y)
     }
 }
 
-void CMenuManager::ProcessMenuOptions(int8 LeftRight, bool8* GoBackOneMenu, bool8 EnterMenuOption)
+void CMenuManager::ProcessMenuOptions(int8 LeftRight, bool* GoBackOneMenu, bool EnterMenuOption)
 {
     if (ProcessPCMenuOptions(LeftRight, EnterMenuOption))
         return;
@@ -2021,22 +2021,22 @@ void CMenuManager::SwitchToNewScreen(int8 newCurrentScreen)
         AudioEngine.StartRadio(m_PrefsRadioStation, 0);
 }
 
-bool8 CMenuManager::CheckFrontEndUpInput()
+bool CMenuManager::CheckFrontEndUpInput()
 {
     return CPad::GetPad(CurrentPadInUse)->GetUpArrowJustDown() || CPad::GetPad(CurrentPadInUse)->GetAnaloguePadUp() || CPad::GetPad(CurrentPadInUse)->DPadUpJustDown();
 }
 
-bool8 CMenuManager::CheckFrontEndDownInput()
+bool CMenuManager::CheckFrontEndDownInput()
 {
     return CPad::GetPad(CurrentPadInUse)->GetDownArrowJustDown() || CPad::GetPad(CurrentPadInUse)->GetAnaloguePadDown() || CPad::GetPad(CurrentPadInUse)->DPadDownJustDown();
 }
 
-bool8 CMenuManager::CheckFrontEndLeftInput()
+bool CMenuManager::CheckFrontEndLeftInput()
 {
     return CPad::GetPad(CurrentPadInUse)->GetLeftArrowJustDown() || CPad::GetPad(CurrentPadInUse)->GetAnaloguePadLeft() || CPad::GetPad(CurrentPadInUse)->DPadLeftJustDown();
 }
 
-bool8 CMenuManager::CheckFrontEndRightInput()
+bool CMenuManager::CheckFrontEndRightInput()
 {
     return CPad::GetPad(CurrentPadInUse)->GetRightArrowJustDown() || CPad::GetPad(CurrentPadInUse)->GetAnaloguePadRight() || CPad::GetPad(CurrentPadInUse)->DPadRightJustDown();
 }
@@ -2055,7 +2055,7 @@ void CMenuManager::ScrollRadioStations(Int8 direction)
     }
 }
 
-void CMenuManager::AdditionalOptionInput(bool8* pGoUpMenu, bool8* pGoDownMenu)
+void CMenuManager::AdditionalOptionInput(bool* pGoUpMenu, bool* pGoDownMenu)
 {
     switch (CurrentScreen)
     {
@@ -2210,7 +2210,7 @@ void CMenuManager::AdditionalOptionInput(bool8* pGoUpMenu, bool8* pGoDownMenu)
 
                     // the mouse: held down on the map it moves the map, else the cursor follows it
                     uint8 ScrollSpeed = MAP_SCROLL_SPEED_KEYS;
-                    bool8 bMoveMap = false;
+                    bool bMoveMap = false;
                     if (DisplayTheMouse)
                     {
                         ScrollSpeed = MAP_SCROLL_SPEED_MOUSE;
@@ -2548,7 +2548,7 @@ void CMenuManager::CalculateMapLimits(float* pTop, float* pBottom, float* pLeft,
     *pRight = (MAP_OFFSET_X + NEW_MAP_SCALE);
 }
 
-bool8 CMenuManager::HasLanguageChanged()
+bool CMenuManager::HasLanguageChanged()
 {
     if (m_previousLanguage != m_PrefsLanguage)
     {
@@ -2558,7 +2558,7 @@ bool8 CMenuManager::HasLanguageChanged()
     return false;
 }
 
-void CMenuManager::ProcessStreaming(bool8 bLoadAllModels)
+void CMenuManager::ProcessStreaming(bool bLoadAllModels)
 {
     if (m_field5c && CurrentScreen == SCR_MAP && InOptionsMenu && !m_field5a)
     {
@@ -2618,7 +2618,7 @@ uint8 CMenuManager::GetNumberOfMenuOptions()
 
 // The parentheses round SetScaleLang's first argument decide where cl puts its `add esp, 8` (after the load of
 // Rectangle.bottom without them)
-void CMenuManager::DrawWindow(const CRect& Rectangle, char* Header, uint8 FadedAmount, CRGBA colour, uint8 swirls, bool8 background)
+void CMenuManager::DrawWindow(const CRect& Rectangle, char* Header, uint8 FadedAmount, CRGBA colour, uint8 swirls, bool background)
 {
     float pos;
 

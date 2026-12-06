@@ -598,7 +598,7 @@ public:
     }
     void Flush();
     // no indexToReplace: takes the first free slot
-    int AddDecisionMaker(const CDecisionMaker& decisionMaker, const uint8 iType, const Bool8 bDecisionMakerForMission);
+    int AddDecisionMaker(const CDecisionMaker& decisionMaker, const uint8 iType, const bool bDecisionMakerForMission);
     void RemoveDecisionMaker(const int iDecisionMakerIndex);
     void AddEventResponse(const int iDecisionMakerIndex, const int iEventType, const int iTaskType, float* pProbs, int* pBools);
     void SetDefaultRandomPedDecisionMaker(const CDecisionMaker& decisionMaker);
@@ -720,7 +720,7 @@ public:
     ~CDecisionMakerTypesFileLoader();
     static void LoadDefaultDecisionMaker();
     // no indexToReplace
-    static int LoadDecisionMaker(const char* pFileName, const uint8 iType, const Bool8 bDecisionMakerForMission);
+    static int LoadDecisionMaker(const char* pFileName, const uint8 iType, const bool bDecisionMakerForMission);
     static bool LoadDecisionMaker(const char* pFileName, CDecisionMaker& decisionMaker);
     static void UnloadDecisionMaker(const int iDecisionMakerIndex);
 };
@@ -1080,13 +1080,13 @@ public:
     C2dEffect* GetEffectInUse() const;
     void SetEffectInUse(C2dEffect* pEffect);
     class CTaskSimpleDuck* GetTaskDuck(bool bSecondaryVersionOnly) const;
-    static bool8 AreFriends(const CPed& ped1, const CPed& ped2);
+    static bool AreFriends(const CPed& ped1, const CPed& ped2);
     bool Respects(const CPed& otherPed) const;
     bool IsInSeeingRange(CEntity* entity) const;
     void ProcessAfterProcCol();
     bool TestForStealthKill(CPed* pTargetPed, bool bAboutToDoKill);
-    bool8 HasInterestingEntites();
-    bool8 IsInterestingEntity(CEntity* pEntity);
+    bool HasInterestingEntites();
+    bool IsInterestingEntity(CEntity* pEntity);
     void LookAtInterestingEntities();
     friend class CDecisionMakerTypes;
 

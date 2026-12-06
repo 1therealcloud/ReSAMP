@@ -59,7 +59,7 @@ extern "C"
 {
     char** arrayOfVideomode;
 }
-bool8 bGammaSaved; // real name unknown: named from its use in CGamma::setGamma (was unk_c920c8)
+bool bGammaSaved; // real name unknown: named from its use in CGamma::setGamma (was unk_c920c8)
 // libGTASA's int PC_Scratch[16384] (osw.cpp:142); PC's is 16384 bytes (c8e0c8-c920c8, MemoryMgr's scratch heap over it
 // is that long), so 4096 ints. The bytes can't tell this from a byte array of 16384: Android's indices at four sites
 // (Renderer's &PC_Scratch[24] and [8192], ClothesBuilder's [1024], entryexits' [256]) are PC's BYTE offsets, as a byte
@@ -121,7 +121,7 @@ static SDL_Gamepad** PadSlot(unsigned int padID)
     return padID == 0 ? (SDL_Gamepad**)&PSGLOBAL(m_field20) : (SDL_Gamepad**)&PSGLOBAL(m_field24);
 }
 
-extern "C" bool8 anisotropySupported;
+extern "C" bool anisotropySupported;
 
 CGamma gamma;
 

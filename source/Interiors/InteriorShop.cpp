@@ -5,7 +5,7 @@
 #include "../Core/Camera.h"
 #include "../Vehicles/handlingMgr.h"
 
-bool8 Interior_c::Shop_Place3PieceUnit(int32 type, int32 x, int32 y, int32 dir, int32 len)
+bool Interior_c::Shop_Place3PieceUnit(int32 type, int32 x, int32 y, int32 dir, int32 len)
 {
     int32 w, d;
     Furniture_c* pFurnL;
@@ -109,7 +109,7 @@ int32 Interior_c::Shop_PlaceEdgeUnits(int32 type, int32 x, int32 y, int32 dir)
     return len;
 }
 
-int32 Interior_c::Shop_PlaceCounter(bool8 onLeft)
+int32 Interior_c::Shop_PlaceCounter(bool onLeft)
 {
     int32 w, d;
     Furniture_c* pCheckout = g_furnitureMan.GetFurniture(IT_SHOP, SHOP_CHECKOUTS, -1, m_box->m_status);

@@ -143,7 +143,7 @@ CFire* CFireManager::FindNearestFire(const CVector& vSearchPosition, const bool 
     return pNearestFire;
 }
 
-CFire* CFireManager::StartFire(CVector vecLocation, float fFireSize, bool8 bExtinguishEnabled, CEntity* pStartedFireEntity, UInt32 ArgBurnTime, Int8 NumGenerationsAllowed,
+CFire* CFireManager::StartFire(CVector vecLocation, float fFireSize, bool bExtinguishEnabled, CEntity* pStartedFireEntity, UInt32 ArgBurnTime, Int8 NumGenerationsAllowed,
                                Bool8 bReportFire)
 {
     float WaterZ;
@@ -182,7 +182,7 @@ CFire* CFireManager::StartFire(CVector vecLocation, float fFireSize, bool8 bExti
 
 // The vehicle's burn time adds the 3000 before the random part, where Android adds it last: written that way, cl loads
 // the time before the call into ebx, saved up front, and the original loads it after the call
-CFire* CFireManager::StartFire(CEntity* pBurningEntity, CEntity* pStartedFireEntity, float fFireSize, bool8 bExtinguishEnabled, UInt32 ArgBurnTime, Int8 NumGenerationsAllowed)
+CFire* CFireManager::StartFire(CEntity* pBurningEntity, CEntity* pStartedFireEntity, float fFireSize, bool bExtinguishEnabled, UInt32 ArgBurnTime, Int8 NumGenerationsAllowed)
 {
     CFire* pNewFire;
     CPed* pBurningPed;
@@ -368,7 +368,7 @@ void CFireManager::ExtinguishPoint(CVector Coors, float Radius)
 // store and the two conversions come out in another order too
 bool CFireManager::ExtinguishPointWithWater(CVector Coors, float Radius, float fStrength)
 {
-    bool8 foundFireToExtinguish = false;
+    bool foundFireToExtinguish = false;
 
     for (int32 FireIndex = 0; FireIndex < MAX_NUM_FIRES; FireIndex++)
     {

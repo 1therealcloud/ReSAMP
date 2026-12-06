@@ -161,9 +161,9 @@ void CCullZones::AddMirrorAttributeZone(const CVector& posn, float ArgVec1X, flo
     NumMirrorAttributeZones++;
 }
 
-// bool8 on PC (Android has bool): CamControl, its one caller, turns the result into its bool member with
+// bool on PC (Android has bool): CamControl, its one caller, turns the result into its bool member with
 // `test al, al; setne al`
-bool8 CCullZones::CamCloseInForPlayer()
+bool CCullZones::CamCloseInForPlayer()
 {
     if (CurrentFlags_Player & ATTRZONE_CAMCLOSEIN)
         return true;

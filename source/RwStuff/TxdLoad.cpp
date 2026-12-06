@@ -35,7 +35,7 @@ struct _rwStreamTexDictionary
 // precompiled header lays out the last defined first
 // labelled anisotropySupported: PC's counterpart of Android's CheckAniso (isAnisotropySupported, 0x746940) sets it from
 // the D3D9 caps
-extern "C" bool8 anisotropySupported = 0;
+extern "C" bool anisotropySupported = 0;
 int32 texNumLoaded;
 float texLoadTime;
 

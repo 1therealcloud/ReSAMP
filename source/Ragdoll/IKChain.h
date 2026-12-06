@@ -33,26 +33,26 @@ class IKChain_c : public ListItem_c
     RwV3d m_offsetPos;
     float m_speed;
     RwV3d m_targetPos;
-    bool8 m_updateTarget;
+    bool m_updateTarget;
     uint8 m_slotId;
     int8 m_priority;
 
 public:
     IKChain_c();
     ~IKChain_c();
-    bool8 Init(char* idString, int32 slotId, CPed* pPed, int32 effectorBoneTag, RwV3d effectorVec, int32 pivotBoneTag, CEntity* pEntity, int32 offsetBoneTag, RwV3d offsetPos,
-               float speed, int32 priority);
+    bool Init(char* idString, int32 slotId, CPed* pPed, int32 effectorBoneTag, RwV3d effectorVec, int32 pivotBoneTag, CEntity* pEntity, int32 offsetBoneTag, RwV3d offsetPos,
+              float speed, int32 priority);
     void Exit();
     void Update(float deltaTime);
     void SetBlend(float blend);
     void SetOffsetPos(RwV3d offsetPos);
-    void ClampLimits(int32 boneTag, bool8 xAxis, bool8 yAxis, bool8 zAxis, int32 current);
+    void ClampLimits(int32 boneTag, bool xAxis, bool yAxis, bool zAxis, int32 current);
     void GetLimits(int32 boneTag, int32 axis, float* min, float* max);
     void SetLimits(int32 boneTag, int32 axis, float min, float max);
     void UpdateEntity(CEntity* pEntity);
     void UpdateOffset(int32 offsetBoneTag, RwV3d offsetPos);
-    void UpdateTarget(bool8 update);
-    bool8 IsFacingTarget();
+    void UpdateTarget(bool update);
+    bool IsFacingTarget();
     CPed* GetParentPed()
     {
         return m_pPed;
@@ -76,26 +76,26 @@ class IKChainManager_c
 public:
     IKChainManager_c();
     ~IKChainManager_c();
-    bool8 Init();
+    bool Init();
     void Exit();
     void Reset();
     void Update(float deltaTime);
     IKChain_c* AddIKChain(char* idString, int32 slotId, CPed* pPed, int32 effectorBoneTag, RwV3d effectorVec, int32 pivotBoneTag, CEntity* pEntity, int32 offsetBoneTag,
                           RwV3d offsetPos, float speed, int32 priority);
     void RemoveIKChain(IKChain_c* pIKChain);
-    bool8 CanAccept(CPed* pPed, float range);
-    bool8 CanAcceptLookAt(CPed* pPed);
-    void LookAt(char* idString, CPed* pPed, CEntity* pEntity, int32 time, int32 offsetBoneTag, RwV3d* pOffsetPos, bool8 useTorso, float speed, int32 blendTime, int32 priority,
-                bool8 fromScript);
-    bool8 IsLooking(CPed* pPed);
+    bool CanAccept(CPed* pPed, float range);
+    bool CanAcceptLookAt(CPed* pPed);
+    void LookAt(char* idString, CPed* pPed, CEntity* pEntity, int32 time, int32 offsetBoneTag, RwV3d* pOffsetPos, bool useTorso, float speed, int32 blendTime, int32 priority,
+                bool fromScript);
+    bool IsLooking(CPed* pPed);
     CEntity* GetLookAtEntity(CPed* pPed);
     void GetLookAtOffset(CPed* pPed, CVector* pOffset);
     // The default blend time is from the calls that leave it out (CanAcceptLookAt, LookAt)
     void AbortLookAt(CPed* pPed, int32 blendTime = 250);
     void PointArm(char* idString, int32 armId, CPed* pPed, CEntity* pEntity, int32 offsetBoneTag, RwV3d* pOffsetPos, float speed, int32 blendTime, float cullDist);
-    bool8 IsArmPointing(int32 armId, CPed* pPed);
+    bool IsArmPointing(int32 armId, CPed* pPed);
     void AbortPointArm(int32 armId, CPed* pPed, int32 blendTime);
-    bool8 IsFacingTarget(CPed* pPed, int32 slotId);
+    bool IsFacingTarget(CPed* pPed, int32 slotId);
 };
 
 // Defined in IKChain.cpp.

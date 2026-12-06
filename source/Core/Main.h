@@ -4,7 +4,7 @@
 
 #include "dma.h"
 
-extern "C" bool8 g_bUsingAnimViewer;
+extern "C" uint8 g_bUsingAnimViewer;
 extern char version_name[64];
 
 bool DoRWStuffStartOfFrame(Int16 TopRed, Int16 TopGreen, Int16 TopBlue, Int16 BottomRed, Int16 BottomGreen, Int16 BottomBlue, Int16 alpha);
