@@ -247,6 +247,7 @@ bool NetIsNetworkLaunch();
 // false (after telling the user) when a file the client loads from the game folder is missing
 bool NetCheckClientFiles();
 void NetGameProcess();
+void NetGameProcessFrame();
 void NetGameShutdown();
 
 // raknet statistics text for the gui's net stats window

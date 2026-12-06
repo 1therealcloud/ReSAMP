@@ -292,8 +292,6 @@ void CNetGame::Process()
     if (!m_pRakClient)
         return;
 
-    NetProcessMapClick();
-
     if (m_Settings.bHoldTime)
         ApplyHeldWorldTime();
 
@@ -1202,6 +1200,12 @@ void NetGameProcess()
         NetGameStartup();
     if (pNetGame)
         pNetGame->Process();
+}
+
+// sa-mp's Present hook, every frame, the menu's too
+void NetGameProcessFrame()
+{
+    NetProcessMapClick();
 }
 
 void NetGameShutdown()
