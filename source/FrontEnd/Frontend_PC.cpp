@@ -687,7 +687,7 @@ void CMenuManager::DrawContollerScreenExtraText(int StartingYPos)
 
     for (OptionToDisplay = 0; OptionToDisplay < NumOptions; OptionToDisplay++)
     {
-        x_pos = StretchX(240.0f);
+        x_pos = ScreenCentreX(240.0f);
         uint32 TimeForFlash = 1500; // unused
         int8 OptionOrderToDisplay;
 
@@ -697,8 +697,8 @@ void CMenuManager::DrawContollerScreenExtraText(int StartingYPos)
 
             if (ControllerActionText)
             {
-                CFont::PrintString(x_pos, StretchY(CurrentYPos), ControllerActionText);
-                x_pos += StretchX(REDEFINE_COLUMN_WIDTH);
+                CFont::PrintString(x_pos, ScreenCentreY(CurrentYPos), ControllerActionText);
+                x_pos += ScreenSize(REDEFINE_COLUMN_WIDTH);
             }
         }
 
@@ -739,7 +739,7 @@ void CMenuManager::DrawContollerScreenExtraText(int StartingYPos)
             CRGBA ComboColour(200, 50, 50, 255);
 
             CFont::SetColor(ComboColour);
-            CFont::PrintString(x_pos, StretchY(CurrentYPos + 10), ErrText);
+            CFont::PrintString(x_pos, ScreenCentreY(CurrentYPos + 10), ErrText);
         }
     }
 }
@@ -856,9 +856,9 @@ void CMenuManager::DisplayHelperText(char* passedHelper)
     int fade_value = 255;
 
     if (CurrentScreen != SCR_MAP)
-        CFont::SetScale(StretchX(0.4f), StretchY(0.6f));
+        CFont::SetScale(ScreenSize(0.4f), ScreenSize(0.6f));
     else
-        CFont::SetScale(StretchX(0.4f), StretchY(0.5f));
+        CFont::SetScale(ScreenSize(0.4f), ScreenSize(0.5f));
 
     CFont::SetFontStyle(FO_FONT_STYLE_SPACEAGE);
     CFont::SetOrientation(FO_RIGHT);
@@ -868,7 +868,7 @@ void CMenuManager::DisplayHelperText(char* passedHelper)
     {
         pHelperString = TheText.Get(passedHelper);
         CFont::SetColor(CRGBA(255, 255, 255, 255));
-        CFont::PrintStringFromBottom(StretchX(HELPER_TEXT_X), RsGlobal.screenHeight - StretchY(HELPER_TEXT_BOTTOM), pHelperString);
+        CFont::PrintStringFromBottom(ScreenCentreX(HELPER_TEXT_X), ScreenCentreY(DEFAULT_SCREEN_HEIGHT - HELPER_TEXT_BOTTOM), pHelperString);
     }
     else
     {
@@ -897,57 +897,57 @@ void CMenuManager::DisplayHelperText(char* passedHelper)
         {
             case HELPER_SCAN_SUCCESS:
                 pHelperString = TheText.Get("FEA_SCS");
-                CFont::PrintStringFromBottom(StretchX(HELPER_TEXT_X), RsGlobal.screenHeight - StretchY(HELPER_TEXT_BOTTOM), pHelperString);
+                CFont::PrintStringFromBottom(ScreenCentreX(HELPER_TEXT_X), ScreenCentreY(DEFAULT_SCREEN_HEIGHT - HELPER_TEXT_BOTTOM), pHelperString);
                 break;
             case HELPER_SCAN_FAILED:
                 pHelperString = TheText.Get("FEA_SCF");
-                CFont::PrintStringFromBottom(StretchX(HELPER_TEXT_X), RsGlobal.screenHeight - StretchY(HELPER_TEXT_BOTTOM), pHelperString);
+                CFont::PrintStringFromBottom(ScreenCentreX(HELPER_TEXT_X), ScreenCentreY(DEFAULT_SCREEN_HEIGHT - HELPER_TEXT_BOTTOM), pHelperString);
                 break;
             case HELPER_DEFAULTS:
                 pHelperString = TheText.Get("FET_HRD");
-                CFont::PrintStringFromBottom(StretchX(HELPER_TEXT_X), RsGlobal.screenHeight - StretchY(HELPER_TEXT_BOTTOM), pHelperString);
+                CFont::PrintStringFromBottom(ScreenCentreX(HELPER_TEXT_X), ScreenCentreY(DEFAULT_SCREEN_HEIGHT - HELPER_TEXT_BOTTOM), pHelperString);
                 break;
             case HELPER_ORIGINAL:
                 pHelperString = TheText.Get("FET_RSO");
-                CFont::PrintStringFromBottom(StretchX(HELPER_TEXT_X), RsGlobal.screenHeight - StretchY(HELPER_TEXT_BOTTOM), pHelperString);
+                CFont::PrintStringFromBottom(ScreenCentreX(HELPER_TEXT_X), ScreenCentreY(DEFAULT_SCREEN_HEIGHT - HELPER_TEXT_BOTTOM), pHelperString);
                 break;
             case HELPER_SAVED_STATS:
                 pHelperString = TheText.Get("FET_STS");
-                CFont::PrintStringFromBottom(StretchX(HELPER_TEXT_X), RsGlobal.screenHeight - StretchY(HELPER_TEXT_BOTTOM), pHelperString);
+                CFont::PrintStringFromBottom(ScreenCentreX(HELPER_TEXT_X), ScreenCentreY(DEFAULT_SCREEN_HEIGHT - HELPER_TEXT_BOTTOM), pHelperString);
                 break;
             case HELPER_APPLY:
                 pHelperString = TheText.Get("FET_APP");
-                CFont::PrintStringFromBottom(StretchX(HELPER_TEXT_X), RsGlobal.screenHeight - StretchY(HELPER_TEXT_BOTTOM), pHelperString);
+                CFont::PrintStringFromBottom(ScreenCentreX(HELPER_TEXT_X), ScreenCentreY(DEFAULT_SCREEN_HEIGHT - HELPER_TEXT_BOTTOM), pHelperString);
                 break;
             default:
                 switch (aScreens[CurrentScreen].m_aEntries[CurrentOption].m_nAction)
                 {
                     case MENUOPT_SCAN:
                         pHelperString = TheText.Get("FEH_SNC");
-                        CFont::PrintStringFromBottom(StretchX(HELPER_TEXT_X), RsGlobal.screenHeight - StretchY(HELPER_TEXT_BOTTOM), pHelperString);
+                        CFont::PrintStringFromBottom(ScreenCentreX(HELPER_TEXT_X), ScreenCentreY(DEFAULT_SCREEN_HEIGHT - HELPER_TEXT_BOTTOM), pHelperString);
                         break;
                     case MENUOPT_JUMP:
                     case MENUOPT_JUMP_MOUSEJOYPAD:
                     case MENUOPT_JUMP_CONTROLS_FOOT:
                     case MENUOPT_JUMP_CONTROLS_CAR:
                         pHelperString = TheText.Get("FEH_JMP");
-                        CFont::PrintStringFromBottom(StretchX(HELPER_TEXT_X), RsGlobal.screenHeight - StretchY(HELPER_TEXT_BOTTOM), pHelperString);
+                        CFont::PrintStringFromBottom(ScreenCentreX(HELPER_TEXT_X), ScreenCentreY(DEFAULT_SCREEN_HEIGHT - HELPER_TEXT_BOTTOM), pHelperString);
                         break;
                     case MENUOPT_BACK:
                         pHelperString = TheText.Get("FEH_BPO");
-                        CFont::PrintStringFromBottom(StretchX(HELPER_TEXT_X), RsGlobal.screenHeight - StretchY(HELPER_TEXT_BOTTOM), pHelperString);
+                        CFont::PrintStringFromBottom(ScreenCentreX(HELPER_TEXT_X), ScreenCentreY(DEFAULT_SCREEN_HEIGHT - HELPER_TEXT_BOTTOM), pHelperString);
                         break;
                     case MENUOPT_RESOLUTION:
                         pHelperString = TheText.Get("FET_MIG");
-                        CFont::PrintStringFromBottom(StretchX(HELPER_TEXT_X), RsGlobal.screenHeight - StretchY(HELPER_TEXT_BOTTOM), pHelperString);
+                        CFont::PrintStringFromBottom(ScreenCentreX(HELPER_TEXT_X), ScreenCentreY(DEFAULT_SCREEN_HEIGHT - HELPER_TEXT_BOTTOM), pHelperString);
                         break;
                     default:
                         pHelperString = TheText.Get("FET_MIG");
 
                         if (CurrentScreen == SCR_MAP)
-                            CFont::PrintStringFromBottom(StretchX(HELPER_TEXT_X), RsGlobal.screenHeight - StretchY(2.0f), pHelperString);
+                            CFont::PrintStringFromBottom(ScreenCentreX(HELPER_TEXT_X), ScreenCentreY(DEFAULT_SCREEN_HEIGHT - 2.0f), pHelperString);
                         else
-                            CFont::PrintStringFromBottom(StretchX(HELPER_TEXT_X), RsGlobal.screenHeight - StretchY(HELPER_TEXT_BOTTOM), pHelperString);
+                            CFont::PrintStringFromBottom(ScreenCentreX(HELPER_TEXT_X), ScreenCentreY(DEFAULT_SCREEN_HEIGHT - HELPER_TEXT_BOTTOM), pHelperString);
                         break;
                 }
                 break;
@@ -1050,7 +1050,7 @@ void CMenuManager::DrawControllerBound(uint16 StartingYPos, bool bOppositeScreen
     int x_pos;
     int OptionToDisplay = 0;
     int OptionProcessing = 0;
-    int CurrentYPos = StretchY(StartingYPos);
+    int CurrentYPos = ScreenCentreY(StartingYPos);
     char* ControllerActionText;
     uint8 NumOptions;
 
@@ -1071,11 +1071,11 @@ void CMenuManager::DrawControllerBound(uint16 StartingYPos, bool bOppositeScreen
 
     OptionProcessing = 0;
 
-    StretchY(StartingYPos);
+    ScreenCentreY(StartingYPos);
 
     while (OptionProcessing < NumOptions)
     {
-        x_pos = StretchX(270.0f);
+        x_pos = ScreenCentreX(270.0f);
         char* NoOptionSetText;
         uint32 TimeForFlash = 1500; // unused
         int OptionOrderToDisplay = FIRST;
@@ -1347,14 +1347,15 @@ void CMenuManager::DrawControllerBound(uint16 StartingYPos, bool bOppositeScreen
         {
             int16 TopBox = StartingYPos + ListSelection * NewLineSize + 1;
 
-            CSprite2d::DrawRect(CRect(StretchX(260.0f), StretchY(TopBox), RsGlobal.screenWidth - StretchX(20.0f), StretchY(TopBox + 10)), CRGBA(172, 203, 241, 255));
+            CSprite2d::DrawRect(CRect(ScreenCentreX(260.0f), ScreenCentreY(TopBox), ScreenCentreX(DEFAULT_SCREEN_WIDTH - 20.0f), ScreenCentreY(TopBox + 10)),
+                                CRGBA(172, 203, 241, 255));
             CFont::SetColor(CRGBA(255, 255, 255, 255));
         }
 
         CFont::SetOrientation(FO_LEFT);
-        CFont::SetScale(StretchX(0.3f), StretchY(0.6f));
+        CFont::SetScale(ScreenSize(0.3f), ScreenSize(0.6f));
         CFont::SetFontStyle(FO_FONT_STYLE_STANDARD);
-        CFont::SetWrapx(RsGlobal.screenWidth + StretchX(100.0f));
+        CFont::SetWrapx(ScreenCentreX(DEFAULT_SCREEN_WIDTH + 100.0f));
 
         for (; OptionOrderToDisplay < NUM_OR_ORDER_STATES && OptionToDisplay != REDEFINE_NO_ACTION && !(m_DeleteAllNextDefine && ListSelection == OptionProcessing);
              OptionOrderToDisplay++)
@@ -1369,7 +1370,7 @@ void CMenuManager::DrawControllerBound(uint16 StartingYPos, bool bOppositeScreen
                 if (!bOppositeScreen)
                     CFont::PrintString(x_pos, CurrentYPos, ControllerActionText);
 
-                x_pos += StretchX(REDEFINE_COLUMN_WIDTH);
+                x_pos += ScreenSize(REDEFINE_COLUMN_WIDTH);
             }
         }
 
@@ -1448,7 +1449,7 @@ void CMenuManager::DrawControllerBound(uint16 StartingYPos, bool bOppositeScreen
 
         OptionProcessing++;
 
-        CurrentYPos = StretchY(StartingYPos + OptionProcessing * NewLineSize);
+        CurrentYPos = ScreenCentreY(StartingYPos + OptionProcessing * NewLineSize);
     }
 }
 
@@ -1659,15 +1660,15 @@ void CMenuManager::DrawControllerSetupScreen()
     ControllerList[NUM_OF_CLASSIC_ACTIONS] = NULL;
 
     CFont::SetFontStyle(FO_FONT_STYLE_BANK);
-    CFont::SetScale(StretchX(0.9f), StretchY(1.7f));
+    CFont::SetScale(ScreenSize(0.9f), ScreenSize(1.7f));
     CFont::SetEdge(0);
     CFont::SetColor(HudColour.GetRGBA(HUD_COLOUR_LIGHTBLUE));
     CFont::SetOrientation(FO_RIGHT);
 
     if (m_ControlMethod == CONTROL_METHOD_MOUSE_KEYBOARD)
-        CFont::PrintString(RsGlobal.screenWidth - StretchX(48.0f), StretchY(11.0f), TheText.Get("FET_SCN"));
+        CFont::PrintString(ScreenCentreX(DEFAULT_SCREEN_WIDTH - 48.0f), ScreenCentreY(11.0f), TheText.Get("FET_SCN"));
     else
-        CFont::PrintString(RsGlobal.screenWidth - StretchX(48.0f), StretchY(11.0f), TheText.Get("FET_CCN"));
+        CFont::PrintString(ScreenCentreX(DEFAULT_SCREEN_WIDTH - 48.0f), ScreenCentreY(11.0f), TheText.Get("FET_CCN"));
 
     CFont::SetOrientation(FO_LEFT);
 
@@ -1676,7 +1677,7 @@ void CMenuManager::DrawControllerSetupScreen()
     switch (RedefiningControls)
     {
         case REDEFINE_FOOT:
-            CFont::PrintString(StretchX(48.0f), StretchY(11.0f), TheText.Get("FET_CFT"));
+            CFont::PrintString(ScreenCentreX(48.0f), ScreenCentreY(11.0f), TheText.Get("FET_CFT"));
 
             if (m_ControlMethod == CONTROL_METHOD_MOUSE_KEYBOARD)
                 NewLineSize = REDEFINE_LINE_SIZE_FOOT;
@@ -1684,12 +1685,13 @@ void CMenuManager::DrawControllerSetupScreen()
                 NewLineSize = REDEFINE_LINE_SIZE_FOOT_JOYPAD;
             break;
         case REDEFINE_CAR:
-            CFont::PrintString(StretchX(48.0f), StretchY(11.0f), TheText.Get("FET_CCR"));
+            CFont::PrintString(ScreenCentreX(48.0f), ScreenCentreY(11.0f), TheText.Get("FET_CCR"));
             NewLineSize = REDEFINE_LINE_SIZE_CAR;
             break;
     }
 
-    CSprite2d::DrawRect(CRect(StretchX(20.0f), StretchY(50.0f), RsGlobal.screenWidth - StretchX(20.0f), RsGlobal.screenHeight - StretchY(50.0f)), CRGBA(49, 101, 148, 100));
+    CSprite2d::DrawRect(CRect(ScreenCentreX(20.0f), ScreenCentreY(50.0f), ScreenCentreX(DEFAULT_SCREEN_WIDTH - 20.0f), ScreenCentreY(DEFAULT_SCREEN_HEIGHT - 50.0f)),
+                        CRGBA(49, 101, 148, 100));
 
     uint8 ypos = 0;
 
@@ -1710,8 +1712,8 @@ void CMenuManager::DrawControllerSetupScreen()
 
     for (uint8 i = 0; i < max_action; i++)
     {
-        if (!m_EditingControlOptions && MousePosX > StretchX(20.0f) && MousePosX < StretchX(600.0f) && MousePosY > StretchY(ypos * NewLineSize + REDEFINE_LIST_Y) &&
-            MousePosY < StretchY(ypos * NewLineSize + NewLineSize + REDEFINE_LIST_Y))
+        if (!m_EditingControlOptions && MousePosX > ScreenCentreX(20.0f) && MousePosX < ScreenCentreX(600.0f) && MousePosY > ScreenCentreY(ypos * NewLineSize + REDEFINE_LIST_Y) &&
+            MousePosY < ScreenCentreY(ypos * NewLineSize + NewLineSize + REDEFINE_LIST_Y))
         {
             CurrentMouseOption = i;
 
@@ -1737,17 +1739,17 @@ void CMenuManager::DrawControllerSetupScreen()
         else
             CFont::SetColor(CRGBA(74, 90, 107, 255));
 
-        CFont::SetScale(StretchX(0.4f), StretchY(0.6f));
+        CFont::SetScale(ScreenSize(0.4f), ScreenSize(0.6f));
         CFont::SetFontStyle(FO_FONT_STYLE_SPACEAGE);
-        CFont::SetWrapx(RsGlobal.screenWidth + StretchX(100.0f));
+        CFont::SetWrapx(ScreenCentreX(DEFAULT_SCREEN_WIDTH + 100.0f));
 
         switch (RedefiningControls)
         {
             case REDEFINE_FOOT:
-                CFont::PrintString(StretchX(40.0f), StretchY(ypos * NewLineSize + REDEFINE_LIST_Y), ControllerList[ControllerActionsAvailableOnFoot[i]]);
+                CFont::PrintString(ScreenCentreX(40.0f), ScreenCentreY(ypos * NewLineSize + REDEFINE_LIST_Y), ControllerList[ControllerActionsAvailableOnFoot[i]]);
                 break;
             case REDEFINE_CAR:
-                CFont::PrintString(StretchX(40.0f), StretchY(ypos * NewLineSize + REDEFINE_LIST_Y), ControllerList[ControllerActionsAvailableInCar[i]]);
+                CFont::PrintString(ScreenCentreX(40.0f), ScreenCentreY(ypos * NewLineSize + REDEFINE_LIST_Y), ControllerList[ControllerActionsAvailableInCar[i]]);
                 break;
         }
 
@@ -1758,23 +1760,24 @@ void CMenuManager::DrawControllerSetupScreen()
 
     if (!m_EditingControlOptions)
     {
-        CFont::SetScale(StretchX(0.7f), StretchY(1.0f));
+        CFont::SetScale(ScreenSize(0.7f), ScreenSize(1.0f));
 
-        if (MousePosX < StretchX(35.0f) + StretchX(CFont::GetStringWidth(TheText.Get("FEDS_TB"), true, false)) && MousePosX > StretchX(15.0f) &&
-            MousePosY > RsGlobal.screenHeight - StretchY(33.0f) && MousePosY < RsGlobal.screenHeight - StretchY(10.0f))
+        if (MousePosX < ScreenCentreX(35.0f) + ScreenSize(CFont::GetStringWidth(TheText.Get("FEDS_TB"), true, false)) && MousePosX > ScreenCentreX(15.0f) &&
+            MousePosY > ScreenCentreY(DEFAULT_SCREEN_HEIGHT - 33.0f) && MousePosY < ScreenCentreY(DEFAULT_SCREEN_HEIGHT - 10.0f))
             MouseInBounds = BACK_MENU_ITEM;
-        else if (MousePosX > StretchX(20.0f) && MousePosX < StretchX(600.0f) && MousePosY > StretchY(48.0f) && MousePosY < RsGlobal.screenHeight - StretchY(33.0f))
+        else if (MousePosX > ScreenCentreX(20.0f) && MousePosX < ScreenCentreX(600.0f) && MousePosY > ScreenCentreY(48.0f) &&
+                 MousePosY < ScreenCentreY(DEFAULT_SCREEN_HEIGHT - 33.0f))
             MouseInBounds = GAME_SELECTION;
         else
             MouseInBounds = NO_SELECTION;
     }
 
     CFont::SetFontStyle(FO_FONT_STYLE_SPACEAGE);
-    CFont::SetScale(StretchX(0.7f), StretchY(1.0f));
+    CFont::SetScale(ScreenSize(0.7f), ScreenSize(1.0f));
     CFont::SetOrientation(FO_LEFT);
     CFont::SetEdge(0);
     CFont::SetColor(CRGBA(74, 90, 107, 255));
-    CFont::PrintString(StretchX(33.0f), RsGlobal.screenHeight - StretchY(38.0f), TheText.Get("FEDS_TB"));
+    CFont::PrintString(ScreenCentreX(33.0f), ScreenCentreY(DEFAULT_SCREEN_HEIGHT - 38.0f), TheText.Get("FEDS_TB"));
 }
 
 void CMenuManager::UserInput()
@@ -1805,8 +1808,8 @@ void CMenuManager::UserInput()
         {
             int32 text_size = CFont::GetStringWidth(TheText.Get(aScreens[CurrentScreen].m_aEntries[OptionLoop].m_szName), true, false);
 
-            if (MousePosY > StretchY(aScreens[CurrentScreen].m_aEntries[OptionLoop].m_nY) &&
-                MousePosY < StretchY(aScreens[CurrentScreen].m_aEntries[OptionLoop].m_nY + MENU_OPTION_HOVER_HEIGHT))
+            if (MousePosY > ScreenCentreY(aScreens[CurrentScreen].m_aEntries[OptionLoop].m_nY) &&
+                MousePosY < ScreenCentreY(aScreens[CurrentScreen].m_aEntries[OptionLoop].m_nY + MENU_OPTION_HOVER_HEIGHT))
             {
                 static int32 oldScreen = CurrentScreen;
 

@@ -447,25 +447,25 @@ void CMenuManager::DrawBackground()
         switch (backgroundToDraw)
         {
             case SPRITEI_MENU_BACKGROUND2:
-                BackGroundBox = CRect(RsGlobal.screenWidth - StretchX(256.0f), 0.0f, RsGlobal.screenWidth, StretchY(256.0f));
+                BackGroundBox = CRect(RsGlobal.screenWidth - ScreenSize(256.0f), 0.0f, RsGlobal.screenWidth, ScreenSize(256.0f));
                 break;
             case SPRITEI_MENU_BACKGROUND3:
-                BackGroundBox = CRect(RsGlobal.screenWidth - StretchX(256.0f), 0.0f, RsGlobal.screenWidth, StretchY(256.0f));
+                BackGroundBox = CRect(RsGlobal.screenWidth - ScreenSize(256.0f), 0.0f, RsGlobal.screenWidth, ScreenSize(256.0f));
                 break;
             case SPRITEI_MENU_BACKGROUND4:
-                BackGroundBox = CRect(RsGlobal.screenWidth - StretchX(256.0f), 0.0f, RsGlobal.screenWidth, StretchY(256.0f));
+                BackGroundBox = CRect(RsGlobal.screenWidth - ScreenSize(256.0f), 0.0f, RsGlobal.screenWidth, ScreenSize(256.0f));
                 break;
             case SPRITEI_MENU_BACKGROUND5:
-                BackGroundBox = CRect(RsGlobal.screenWidth / 2 - StretchX(128.0f), 0.0f, RsGlobal.screenWidth / 2 + StretchX(128.0f), StretchY(256.0f));
+                BackGroundBox = CRect(RsGlobal.screenWidth / 2 - ScreenSize(128.0f), 0.0f, RsGlobal.screenWidth / 2 + ScreenSize(128.0f), ScreenSize(256.0f));
                 break;
             case SPRITEI_MENU_BACKGROUND6:
-                BackGroundBox = CRect(RsGlobal.screenWidth - StretchX(256.0f), 0.0f, RsGlobal.screenWidth, StretchY(256.0f));
+                BackGroundBox = CRect(RsGlobal.screenWidth - ScreenSize(256.0f), 0.0f, RsGlobal.screenWidth, ScreenSize(256.0f));
                 break;
             case SPRITEI_MENU_BACKGROUND7:
-                BackGroundBox = CRect(RsGlobal.screenWidth - StretchX(256.0f), 0.0f, RsGlobal.screenWidth, StretchY(256.0f));
+                BackGroundBox = CRect(RsGlobal.screenWidth - ScreenSize(256.0f), 0.0f, RsGlobal.screenWidth, ScreenSize(256.0f));
                 break;
             case SPRITEI_MENU_BACKGROUND8:
-                BackGroundBox = CRect(RsGlobal.screenWidth - StretchX(300.0f), 0.0f, RsGlobal.screenWidth, StretchY(200.0f));
+                BackGroundBox = CRect(RsGlobal.screenWidth - ScreenSize(300.0f), 0.0f, RsGlobal.screenWidth, ScreenSize(200.0f));
                 break;
         }
     }
@@ -546,8 +546,8 @@ void CMenuManager::DrawBackground()
             if (anim_x <= 270)
                 dir = -1;
         }
-        CSprite2d::DrawRect(CRect(StretchX(270.0f), StretchY(245.0f), StretchX(375.0f), StretchY(250.0f)), CRGBA(50, 50, 50, 255));
-        CSprite2d::DrawRect(CRect(StretchX(anim_x), StretchY(245.0f), StretchX(anim_x + 5), StretchY(250.0f)), CRGBA(225, 225, 225, 255));
+        CSprite2d::DrawRect(CRect(ScreenCentreX(270.0f), ScreenCentreY(245.0f), ScreenCentreX(375.0f), ScreenCentreY(250.0f)), CRGBA(50, 50, 50, 255));
+        CSprite2d::DrawRect(CRect(ScreenCentreX(anim_x), ScreenCentreY(245.0f), ScreenCentreX(anim_x + 5), ScreenCentreY(250.0f)), CRGBA(225, 225, 225, 255));
         RenderFontBuffer();
         ResetHelperText();
         if (GetNewTime)
@@ -590,23 +590,24 @@ void CMenuManager::DrawBackground()
     else if (DisplayTheMouse)
     {
         CFont::RenderFontBuffer();
-        int32 MouseTop = StretchY(MAP_WINDOW_TOP);
-        int32 MouseBottom = RsGlobal.screenHeight - StretchY(MAP_WINDOW_TOP);
-        int32 MouseLeft = StretchX(MAP_WINDOW_LEFT);
-        int32 MouseRight = RsGlobal.screenWidth - StretchX(MAP_WINDOW_LEFT);
+        int32 MouseTop = SCREEN_SCALE_Y(MAP_WINDOW_TOP);
+        int32 MouseBottom = RsGlobal.screenHeight - SCREEN_SCALE_Y(MAP_WINDOW_TOP);
+        int32 MouseLeft = SCREEN_SCALE_X(MAP_WINDOW_LEFT);
+        int32 MouseRight = RsGlobal.screenWidth - SCREEN_SCALE_X(MAP_WINDOW_LEFT);
         // the map's crosshair, while it's being dragged
         if (CurrentScreen == SCR_MAP && CPad::GetPad(CurrentPadInUse)->GetLeftMouseButtonOn() && MousePosY > MouseTop && MousePosY < MouseBottom && MousePosX > MouseLeft &&
             MousePosX < MouseRight)
         {
             FrontEndSprites[SPRITEI_MOUSE_POINTER_CROSSHAIR].Draw(
-                CRect(MousePosX + StretchX(6.0f), MousePosY + StretchY(3.0f), MousePosX + StretchX(24.0f), MousePosY + StretchY(21.0f)), CRGBA(100, 100, 100, 50));
-            FrontEndSprites[SPRITEI_MOUSE_POINTER_CROSSHAIR].Draw(CRect(MousePosX, MousePosY, MousePosX + StretchX(18.0f), MousePosY + StretchY(18.0f)), CRGBA(255, 255, 255, 255));
+                CRect(MousePosX + ScreenSize(6.0f), MousePosY + ScreenSize(3.0f), MousePosX + ScreenSize(24.0f), MousePosY + ScreenSize(21.0f)), CRGBA(100, 100, 100, 50));
+            FrontEndSprites[SPRITEI_MOUSE_POINTER_CROSSHAIR].Draw(CRect(MousePosX, MousePosY, MousePosX + ScreenSize(18.0f), MousePosY + ScreenSize(18.0f)),
+                                                                  CRGBA(255, 255, 255, 255));
         }
         else
         {
-            FrontEndSprites[SPRITEI_MOUSE_POINTER].Draw(CRect(MousePosX + StretchX(6.0f), MousePosY + StretchY(3.0f), MousePosX + StretchX(24.0f), MousePosY + StretchY(21.0f)),
-                                                        CRGBA(100, 100, 100, 50));
-            FrontEndSprites[SPRITEI_MOUSE_POINTER].Draw(CRect(MousePosX, MousePosY, MousePosX + StretchX(18.0f), MousePosY + StretchY(18.0f)), CRGBA(255, 255, 255, 255));
+            FrontEndSprites[SPRITEI_MOUSE_POINTER].Draw(
+                CRect(MousePosX + ScreenSize(6.0f), MousePosY + ScreenSize(3.0f), MousePosX + ScreenSize(24.0f), MousePosY + ScreenSize(21.0f)), CRGBA(100, 100, 100, 50));
+            FrontEndSprites[SPRITEI_MOUSE_POINTER].Draw(CRect(MousePosX, MousePosY, MousePosX + ScreenSize(18.0f), MousePosY + ScreenSize(18.0f)), CRGBA(255, 255, 255, 255));
         }
     }
 }
@@ -633,9 +634,9 @@ void CMenuManager::DrawStandardMenus(bool DrawingCurrentScreen)
     CFont::SetBackground(false, false);
     CFont::SetProportional(true);
     CFont::SetOrientation(FO_LEFT);
-    CFont::SetWrapx(RsGlobal.screenWidth - 10);
-    CFont::SetRightJustifyWrap(10.0f);
-    CFont::SetCentreSize(RsGlobal.screenWidth);
+    CFont::SetWrapx(ScreenCentreX(DEFAULT_SCREEN_WIDTH - 10.0f));
+    CFont::SetRightJustifyWrap(ScreenCentreX(10.0f));
+    CFont::SetCentreSize(ScreenSize(DEFAULT_SCREEN_WIDTH));
 
     switch (CurrentScreen)
     {
@@ -651,19 +652,19 @@ void CMenuManager::DrawStandardMenus(bool DrawingCurrentScreen)
         {
             CFont::SetOrientation(FO_LEFT);
             CFont::SetFontStyle(FO_FONT_STYLE_BANK);
-            CFont::SetScale(StretchX(MENU_TITLE_SCALE_X), StretchY(MENU_TITLE_SCALE_Y));
+            CFont::SetScale(ScreenSize(MENU_TITLE_SCALE_X), ScreenSize(MENU_TITLE_SCALE_Y));
             CFont::SetEdge(1);
             CFont::SetColor(HudColour.GetRGBA(HUD_COLOUR_LIGHTBLUE));
             CFont::SetDropColor(HudColour.GetRGBA(HUD_COLOUR_BLACK));
-            CFont::PrintString(StretchX(MENU_TITLE_X), StretchY(MENU_TITLE_Y), TheText.Get(aScreens[CurrentScreen].m_szTitle));
+            CFont::PrintString(ScreenCentreX(MENU_TITLE_X), ScreenCentreY(MENU_TITLE_Y), TheText.Get(aScreens[CurrentScreen].m_szTitle));
         }
     }
 
     if (aScreens[CurrentScreen].m_aEntries[0].m_nAction == MENU_SUBTITLE)
     {
-        CFont::SetWrapx(RsGlobal.screenWidth - 40);
+        CFont::SetWrapx(ScreenCentreX(DEFAULT_SCREEN_WIDTH - 40.0f));
         CFont::SetFontStyle(FO_FONT_STYLE_STANDARD);
-        CFont::SetScaleLang(StretchX(0.7f * 0.7f), StretchY(1.2f));
+        CFont::SetScaleLang(ScreenSize(0.7f * 0.7f), ScreenSize(1.2f));
         CFont::SetOrientation(FO_LEFT);
         CFont::SetEdge(2);
         CFont::SetDropColor(CRGBA(0, 0, 0, 255));
@@ -677,9 +678,9 @@ void CMenuManager::DrawStandardMenus(bool DrawingCurrentScreen)
                 pMainString = TheText.Get(aScreens[CurrentScreen].m_aEntries[0].m_szName);
                 break;
         }
-        CFont::PrintString(StretchX(MENU_SUBTITLE_X), StretchY(MENU_SUBTITLE_Y), pMainString);
-        CFont::SetWrapx(RsGlobal.screenWidth - 10);
-        CFont::SetRightJustifyWrap(10.0f);
+        CFont::PrintString(ScreenCentreX(MENU_SUBTITLE_X), ScreenCentreY(MENU_SUBTITLE_Y), pMainString);
+        CFont::SetWrapx(ScreenCentreX(DEFAULT_SCREEN_WIDTH - 10.0f));
+        CFont::SetRightJustifyWrap(ScreenCentreX(10.0f));
     }
 
     if (CurrentScreen == SCR_CONTROLLER_REDEFINE)
@@ -709,13 +710,13 @@ void CMenuManager::DrawStandardMenus(bool DrawingCurrentScreen)
         {
             CFont::SetFontStyle(FO_FONT_STYLE_SPACEAGE);
             CFont::SetEdge(1);
-            CFont::SetScale(StretchX(0.7f * 0.6f), StretchY(0.95f));
+            CFont::SetScale(ScreenSize(0.7f * 0.6f), ScreenSize(0.95f));
             CFont::SetDropColor(CRGBA(0, 0, 0, 255));
         }
         else
         {
             CFont::SetFontStyle(FO_FONT_STYLE_SPACEAGE);
-            CFont::SetScale(StretchX(0.7f), StretchY(1.0f));
+            CFont::SetScale(ScreenSize(0.7f), ScreenSize(1.0f));
             CFont::SetEdge(2);
             CFont::SetDropColor(CRGBA(0, 0, 0, 255));
         }
@@ -1018,7 +1019,8 @@ void CMenuManager::DrawStandardMenus(bool DrawingCurrentScreen)
             }
 
             if (pMainString)
-                CFont::PrintString(StretchX(aScreens[CurrentScreen].m_aEntries[OptionLoop].m_nX), StretchY(aScreens[CurrentScreen].m_aEntries[OptionLoop].m_nY), pMainString);
+                CFont::PrintString(ScreenCentreX(aScreens[CurrentScreen].m_aEntries[OptionLoop].m_nX), ScreenCentreY(aScreens[CurrentScreen].m_aEntries[OptionLoop].m_nY),
+                                   pMainString);
 
             if (pExtraString)
             {
@@ -1026,12 +1028,12 @@ void CMenuManager::DrawStandardMenus(bool DrawingCurrentScreen)
                 CFont::SetEdge(1);
                 CFont::SetOrientation(FO_RIGHT);
                 if (aScreens[CurrentScreen].m_aEntries[OptionLoop].m_nTextType >= TI_SLOT1 && aScreens[CurrentScreen].m_aEntries[OptionLoop].m_nTextType <= TI_SLOT8)
-                    CFont::SetScale(StretchX(0.35f), StretchY(0.95f));
+                    CFont::SetScale(ScreenSize(0.35f), ScreenSize(0.95f));
                 else if (CurrentScreen == SCR_AUDIO && OptionLoop == 5)
-                    CFont::SetScale(StretchX(0.56f), StretchY(1.0f));
+                    CFont::SetScale(ScreenSize(0.56f), ScreenSize(1.0f));
                 else
-                    CFont::SetScale(StretchX(0.7f), StretchY(1.0f));
-                CFont::PrintString(RsGlobal.screenWidth - StretchX(MENU_VALUE_RIGHT_MARGIN), StretchY(aScreens[CurrentScreen].m_aEntries[OptionLoop].m_nY), pExtraString);
+                    CFont::SetScale(ScreenSize(0.7f), ScreenSize(1.0f));
+                CFont::PrintString(ScreenCentreX(DEFAULT_SCREEN_WIDTH - MENU_VALUE_RIGHT_MARGIN), ScreenCentreY(aScreens[CurrentScreen].m_aEntries[OptionLoop].m_nY), pExtraString);
             }
 
             if (pMainString && OptionLoop == CurrentOption)
@@ -1043,22 +1045,22 @@ void CMenuManager::DrawStandardMenus(bool DrawingCurrentScreen)
                         switch (aScreens[CurrentScreen].m_aEntries[OptionLoop].m_Unknown10[0])
                         {
                             case MENU_ALIGN_LEFT:
-                                ArrowPosition = (RsGlobal.screenWidth / 640.0f) * aScreens[CurrentScreen].m_aEntries[OptionLoop].m_nX - StretchX(MENU_ARROW_GAP);
+                                ArrowPosition = ScreenCentreX(aScreens[CurrentScreen].m_aEntries[OptionLoop].m_nX) - ScreenSize(MENU_ARROW_GAP);
                                 break;
                             case MENU_ALIGN_RIGHT:
-                                ArrowPosition = (RsGlobal.screenWidth / 640.0f) * aScreens[CurrentScreen].m_aEntries[OptionLoop].m_nX + StretchX(MENU_ARROW_GAP);
+                                ArrowPosition = ScreenCentreX(aScreens[CurrentScreen].m_aEntries[OptionLoop].m_nX) + ScreenSize(MENU_ARROW_GAP);
                                 break;
                             default:
-                                ArrowPosition = (RsGlobal.screenWidth / 640.0f) * aScreens[CurrentScreen].m_aEntries[OptionLoop].m_nX - StretchX(MENU_ARROW_GAP) -
+                                ArrowPosition = ScreenCentreX(aScreens[CurrentScreen].m_aEntries[OptionLoop].m_nX) - ScreenSize(MENU_ARROW_GAP) -
                                                 CFont::GetStringWidth(pMainString, true, false) / 2;
                                 break;
                         }
                     }
                     if (InOptionsMenu)
-                        FrontEndSprites[SPRITEI_MENU_ARROW].Draw(
-                            CRect(ArrowPosition, (RsGlobal.screenHeight / 448.0f) * aScreens[CurrentScreen].m_aEntries[OptionLoop].m_nY - StretchX(5.0f),
-                                  StretchX(32.0f) + ArrowPosition, (RsGlobal.screenHeight / 448.0f) * aScreens[CurrentScreen].m_aEntries[OptionLoop].m_nY + StretchX(47.0f)),
-                            CRGBA(255, 255, 255, 255));
+                        FrontEndSprites[SPRITEI_MENU_ARROW].Draw(CRect(ArrowPosition, ScreenCentreY(aScreens[CurrentScreen].m_aEntries[OptionLoop].m_nY) - ScreenSize(5.0f),
+                                                                       ScreenSize(32.0f) + ArrowPosition,
+                                                                       ScreenCentreY(aScreens[CurrentScreen].m_aEntries[OptionLoop].m_nY) + ScreenSize(47.0f)),
+                                                                 CRGBA(255, 255, 255, 255));
                 }
             }
 
@@ -1100,16 +1102,16 @@ void CMenuManager::DrawStandardMenus(bool DrawingCurrentScreen)
             {
                 case MENUOPT_SLIDER_BRIGHTNESS:
                     y_pos = SLIDER_Y;
-                    xbound = DisplaySlider(StretchX(SLIDER_X), StretchY(y_pos), StretchY(SLIDER_START_HEIGHT), StretchY(SLIDER_END_HEIGHT), StretchX(SLIDER_LENGTH),
-                                           m_field3c / BRIGHTNESS_MAX, StretchX(SLIDER_SEGMENT_WIDTH));
+                    xbound = DisplaySlider(ScreenCentreX(SLIDER_X), ScreenCentreY(y_pos), ScreenSize(SLIDER_START_HEIGHT), ScreenSize(SLIDER_END_HEIGHT), ScreenSize(SLIDER_LENGTH),
+                                           m_field3c / BRIGHTNESS_MAX, ScreenSize(SLIDER_SEGMENT_WIDTH));
                     if (OptionLoop == CurrentOption && OptionHighlighted)
                     {
-                        if (CheckHover(0, xbound - StretchX(SLIDER_SEGMENT_WIDTH), StretchY(y_pos), StretchY(y_pos + SLIDER_HOVER_HEIGHT)))
+                        if (CheckHover(0, xbound - ScreenSize(SLIDER_SEGMENT_WIDTH), ScreenCentreY(y_pos), ScreenCentreY(y_pos + SLIDER_HOVER_HEIGHT)))
                             MouseInBounds = BRIGHTNESS_DN_MENU_ITEM;
-                        else if (CheckHover(xbound + StretchX(SLIDER_SEGMENT_WIDTH), StretchX(RsGlobal.screenWidth), StretchY(y_pos), StretchY(y_pos + SLIDER_HOVER_HEIGHT)))
+                        else if (CheckHover(xbound + ScreenSize(SLIDER_SEGMENT_WIDTH), RsGlobal.screenWidth, ScreenCentreY(y_pos), ScreenCentreY(y_pos + SLIDER_HOVER_HEIGHT)))
                         {
                             MouseInBounds = BRIGHTNESS_UP_MENU_ITEM;
-                            if (MousePosX < StretchX(SLIDER_X) || MousePosY < StretchY(y_pos) || MousePosY > StretchY(y_pos + SLIDER_HOVER_HEIGHT))
+                            if (MousePosX < ScreenCentreX(SLIDER_X) || MousePosY < ScreenCentreY(y_pos) || MousePosY > ScreenCentreY(y_pos + SLIDER_HOVER_HEIGHT))
                                 MouseInBounds = NO_SELECTION;
                         }
                         else
@@ -1118,16 +1120,16 @@ void CMenuManager::DrawStandardMenus(bool DrawingCurrentScreen)
                     break;
                 case MENUOPT_SLIDER_MUSICVOLUME:
                     y_pos = SLIDER_MUSIC_Y;
-                    xbound = DisplaySlider(StretchX(SLIDER_X), StretchY(y_pos), StretchY(SLIDER_START_HEIGHT), StretchY(SLIDER_END_HEIGHT), StretchX(SLIDER_LENGTH),
-                                           m_PrefsMusicVolume / (float)VOLUME_MAX, StretchX(SLIDER_SEGMENT_WIDTH));
+                    xbound = DisplaySlider(ScreenCentreX(SLIDER_X), ScreenCentreY(y_pos), ScreenSize(SLIDER_START_HEIGHT), ScreenSize(SLIDER_END_HEIGHT), ScreenSize(SLIDER_LENGTH),
+                                           m_PrefsMusicVolume / (float)VOLUME_MAX, ScreenSize(SLIDER_SEGMENT_WIDTH));
                     if (OptionLoop == CurrentOption && OptionHighlighted)
                     {
-                        if (CheckHover(0, xbound - StretchX(SLIDER_SEGMENT_WIDTH), StretchY(y_pos), StretchY(y_pos + SLIDER_HOVER_HEIGHT)))
+                        if (CheckHover(0, xbound - ScreenSize(SLIDER_SEGMENT_WIDTH), ScreenCentreY(y_pos), ScreenCentreY(y_pos + SLIDER_HOVER_HEIGHT)))
                             MouseInBounds = MUSVOL_DN_MENU_ITEM;
-                        else if (CheckHover(xbound + StretchX(SLIDER_SEGMENT_WIDTH), StretchX(RsGlobal.screenWidth), StretchY(y_pos), StretchY(y_pos + SLIDER_HOVER_HEIGHT)))
+                        else if (CheckHover(xbound + ScreenSize(SLIDER_SEGMENT_WIDTH), RsGlobal.screenWidth, ScreenCentreY(y_pos), ScreenCentreY(y_pos + SLIDER_HOVER_HEIGHT)))
                         {
                             MouseInBounds = MUSVOL_UP_MENU_ITEM;
-                            if (MousePosX < StretchX(SLIDER_X) || MousePosY < StretchY(y_pos) || MousePosY > StretchY(y_pos + SLIDER_HOVER_HEIGHT))
+                            if (MousePosX < ScreenCentreX(SLIDER_X) || MousePosY < ScreenCentreY(y_pos) || MousePosY > ScreenCentreY(y_pos + SLIDER_HOVER_HEIGHT))
                                 MouseInBounds = NO_SELECTION;
                         }
                         else
@@ -1136,16 +1138,16 @@ void CMenuManager::DrawStandardMenus(bool DrawingCurrentScreen)
                     break;
                 case MENUOPT_SLIDER_SFXVOLUME:
                     y_pos = SLIDER_Y;
-                    xbound = DisplaySlider(StretchX(SLIDER_X), StretchY(y_pos), StretchY(SLIDER_START_HEIGHT), StretchY(SLIDER_END_HEIGHT), StretchX(SLIDER_LENGTH),
-                                           m_PrefsSfxVolume / (float)VOLUME_MAX, StretchX(SLIDER_SEGMENT_WIDTH));
+                    xbound = DisplaySlider(ScreenCentreX(SLIDER_X), ScreenCentreY(y_pos), ScreenSize(SLIDER_START_HEIGHT), ScreenSize(SLIDER_END_HEIGHT), ScreenSize(SLIDER_LENGTH),
+                                           m_PrefsSfxVolume / (float)VOLUME_MAX, ScreenSize(SLIDER_SEGMENT_WIDTH));
                     if (OptionLoop == CurrentOption && OptionHighlighted)
                     {
-                        if (CheckHover(0, xbound - StretchX(SLIDER_SEGMENT_WIDTH), StretchY(y_pos), StretchY(y_pos + SLIDER_HOVER_HEIGHT)))
+                        if (CheckHover(0, xbound - ScreenSize(SLIDER_SEGMENT_WIDTH), ScreenCentreY(y_pos), ScreenCentreY(y_pos + SLIDER_HOVER_HEIGHT)))
                             MouseInBounds = SFXVOL_DN_MENU_ITEM;
-                        else if (CheckHover(xbound + StretchX(SLIDER_SEGMENT_WIDTH), StretchX(RsGlobal.screenWidth), StretchY(y_pos), StretchY(y_pos + SLIDER_HOVER_HEIGHT)))
+                        else if (CheckHover(xbound + ScreenSize(SLIDER_SEGMENT_WIDTH), RsGlobal.screenWidth, ScreenCentreY(y_pos), ScreenCentreY(y_pos + SLIDER_HOVER_HEIGHT)))
                         {
                             MouseInBounds = SFXVOL_UP_MENU_ITEM;
-                            if (MousePosX < StretchX(SLIDER_X) || MousePosY < StretchY(y_pos) || MousePosY > StretchY(y_pos + SLIDER_HOVER_HEIGHT))
+                            if (MousePosX < ScreenCentreX(SLIDER_X) || MousePosY < ScreenCentreY(y_pos) || MousePosY > ScreenCentreY(y_pos + SLIDER_HOVER_HEIGHT))
                                 MouseInBounds = NO_SELECTION;
                         }
                         else
@@ -1154,16 +1156,16 @@ void CMenuManager::DrawStandardMenus(bool DrawingCurrentScreen)
                     break;
                 case MENUOPT_SLIDER_LOD:
                     y_pos = SLIDER_Y;
-                    xbound = DisplaySlider(StretchX(SLIDER_X), StretchY(y_pos), StretchY(SLIDER_START_HEIGHT), StretchY(SLIDER_END_HEIGHT), StretchX(SLIDER_LENGTH),
-                                           (m_PrefsLOD - LOD_MIN) / LOD_RANGE, StretchX(SLIDER_SEGMENT_WIDTH));
+                    xbound = DisplaySlider(ScreenCentreX(SLIDER_X), ScreenCentreY(y_pos), ScreenSize(SLIDER_START_HEIGHT), ScreenSize(SLIDER_END_HEIGHT), ScreenSize(SLIDER_LENGTH),
+                                           (m_PrefsLOD - LOD_MIN) / LOD_RANGE, ScreenSize(SLIDER_SEGMENT_WIDTH));
                     if (OptionLoop == CurrentOption && OptionHighlighted)
                     {
-                        if (CheckHover(0, xbound - StretchX(SLIDER_SEGMENT_WIDTH), StretchY(y_pos), StretchY(y_pos + SLIDER_HOVER_HEIGHT)))
+                        if (CheckHover(0, xbound - ScreenSize(SLIDER_SEGMENT_WIDTH), ScreenCentreY(y_pos), ScreenCentreY(y_pos + SLIDER_HOVER_HEIGHT)))
                             MouseInBounds = LOD_DN_MENU_ITEM;
-                        else if (CheckHover(xbound + StretchX(SLIDER_SEGMENT_WIDTH), StretchX(RsGlobal.screenWidth), StretchY(y_pos), StretchY(y_pos + SLIDER_HOVER_HEIGHT)))
+                        else if (CheckHover(xbound + ScreenSize(SLIDER_SEGMENT_WIDTH), RsGlobal.screenWidth, ScreenCentreY(y_pos), ScreenCentreY(y_pos + SLIDER_HOVER_HEIGHT)))
                         {
                             MouseInBounds = LOD_UP_MENU_ITEM;
-                            if (MousePosX < StretchX(SLIDER_X) || MousePosY < StretchY(y_pos) || MousePosY > StretchY(y_pos + SLIDER_HOVER_HEIGHT))
+                            if (MousePosX < ScreenCentreX(SLIDER_X) || MousePosY < ScreenCentreY(y_pos) || MousePosY > ScreenCentreY(y_pos + SLIDER_HOVER_HEIGHT))
                                 MouseInBounds = NO_SELECTION;
                         }
                         else
@@ -1172,16 +1174,16 @@ void CMenuManager::DrawStandardMenus(bool DrawingCurrentScreen)
                     break;
                 case MENUOPT_SLIDER_MS_SPD_HORIZONTAL:
                     y_pos = SLIDER_Y;
-                    xbound = DisplaySlider(StretchX(SLIDER_X), StretchY(y_pos), StretchY(SLIDER_START_HEIGHT), StretchY(SLIDER_END_HEIGHT), StretchX(SLIDER_LENGTH),
-                                           CCamera::m_fMouseAccelHorzntl / MAX_HORIZ_MOUSE_ACCEL, StretchX(SLIDER_SEGMENT_WIDTH));
+                    xbound = DisplaySlider(ScreenCentreX(SLIDER_X), ScreenCentreY(y_pos), ScreenSize(SLIDER_START_HEIGHT), ScreenSize(SLIDER_END_HEIGHT), ScreenSize(SLIDER_LENGTH),
+                                           CCamera::m_fMouseAccelHorzntl / MAX_HORIZ_MOUSE_ACCEL, ScreenSize(SLIDER_SEGMENT_WIDTH));
                     if (OptionLoop == CurrentOption && OptionHighlighted)
                     {
-                        if (CheckHover(0, xbound - StretchX(SLIDER_SEGMENT_WIDTH), StretchY(y_pos), StretchY(y_pos + SLIDER_HOVER_HEIGHT)))
+                        if (CheckHover(0, xbound - ScreenSize(SLIDER_SEGMENT_WIDTH), ScreenCentreY(y_pos), ScreenCentreY(y_pos + SLIDER_HOVER_HEIGHT)))
                             MouseInBounds = MS_SPD_DN_MENU_ITEM;
-                        else if (CheckHover(xbound + StretchX(SLIDER_SEGMENT_WIDTH), StretchX(RsGlobal.screenWidth), StretchY(y_pos), StretchY(y_pos + SLIDER_HOVER_HEIGHT)))
+                        else if (CheckHover(xbound + ScreenSize(SLIDER_SEGMENT_WIDTH), RsGlobal.screenWidth, ScreenCentreY(y_pos), ScreenCentreY(y_pos + SLIDER_HOVER_HEIGHT)))
                         {
                             MouseInBounds = MS_SPD_UP_MENU_ITEM;
-                            if (MousePosX < StretchX(SLIDER_X))
+                            if (MousePosX < ScreenCentreX(SLIDER_X))
                                 MouseInBounds = NO_SELECTION;
                         }
                         else
@@ -1217,10 +1219,11 @@ void CMenuManager::PrintRadioStationList()
     for (uint8 c = RS_CLASSIC_HIP_HOP; c < RS_OFF; c++)
     {
         if (m_PrefsRadioStation != c)
-            FrontEndSprites[c].Draw(StretchX(47 * c - 3), StretchY(300.0f), StretchX(35.0f), StretchY(35.0f), CRGBA(255, 255, 255, 30));
+            FrontEndSprites[c].Draw(ScreenCentreX(47 * c - 3), ScreenCentreY(300.0f), ScreenSize(35.0f), ScreenSize(35.0f), CRGBA(255, 255, 255, 30));
     }
     if (m_PrefsRadioStation > 0 && m_PrefsRadioStation < RS_OFF)
-        FrontEndSprites[m_PrefsRadioStation].Draw(StretchX(47 * m_PrefsRadioStation - 15), StretchY(290.0f), StretchX(60.0f), StretchY(60.0f), CRGBA(255, 255, 255, 255));
+        FrontEndSprites[m_PrefsRadioStation].Draw(ScreenCentreX(47 * m_PrefsRadioStation - 15), ScreenCentreY(290.0f), ScreenSize(60.0f), ScreenSize(60.0f),
+                                                  CRGBA(255, 255, 255, 255));
 }
 
 // (x57d, 2026-11-16) MATCHES, with invented parts tagged FAKEMATCH (#2970). The requirement below was met from the
@@ -1538,7 +1541,7 @@ void CMenuManager::PrintMap()
                 CFont::SetFontStyle(FO_FONT_STYLE_HEADING);
                 CFont::SetWrapx(640.0f);
                 CFont::SetDropColor(CRGBA(0, 0, 0, 255));
-                CFont::SetScale(StretchX(0.8f), StretchY(0.8f));
+                CFont::SetScale(ScreenSize(0.8f), ScreenSize(0.8f));
                 CFont::SetColor(CRGBA(225, 225, 225, 255));
                 CFont::SetEdge(2);
                 CFont::SetOrientation(FO_RIGHT);
@@ -1548,22 +1551,22 @@ void CMenuManager::PrintMap()
             if (m_PrefsShowLegend)
             {
                 int32 halfy = (CRadar::MapLegendCounter - 1) / 2;
-                int32 y_bottom = StretchY(100.0f);
+                int32 y_bottom = ScreenCentreY(100.0f);
                 for (i = 0; i < halfy + 3; i++)
-                    y_bottom += StretchY(19.0f);
-                DrawWindow(CRect(StretchX(95.0f), StretchY(100.0f), StretchX(555.0f), y_bottom), "FE_MLG", 0, CRGBA(0, 0, 0, 190), SWIRLS_BOTH, true);
+                    y_bottom += ScreenSize(19.0f);
+                DrawWindow(CRect(ScreenCentreX(95.0f), ScreenCentreY(100.0f), ScreenCentreX(555.0f), y_bottom), "FE_MLG", 0, CRGBA(0, 0, 0, 190), SWIRLS_BOTH, true);
 
-                CFont::SetWrapx(RsGlobal.screenWidth - 40);
-                CFont::SetRightJustifyWrap(84.0f);
+                CFont::SetWrapx(ScreenCentreX(DEFAULT_SCREEN_WIDTH - 40.0f));
+                CFont::SetRightJustifyWrap(ScreenCentreX(84.0f));
                 CFont::SetDropShadowPosition(1);
                 CFont::SetDropColor(CRGBA(0, 0, 0, 255));
                 CFont::SetOrientation(FO_LEFT);
                 CFont::SetFontStyle(FO_FONT_STYLE_SPACEAGE);
-                CFont::SetScale(StretchX(0.3f), StretchY(0.55f));
+                CFont::SetScale(ScreenSize(0.3f), ScreenSize(0.55f));
                 CFont::SetColor(CRGBA(172, 203, 241, 255));
 
-                int32 y_position = StretchY(127.0f);
-                int32 x_position = StretchX(160.0f);
+                int32 y_position = ScreenCentreY(127.0f);
+                int32 x_position = ScreenCentreX(160.0f);
                 // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #2970).
                 // a guarded do-while for the for loop (same bytes, early temporaries fewer)
                 i = 0;
@@ -1575,11 +1578,11 @@ void CMenuManager::PrintMap()
                         // two columns
                         if (i == halfy)
                         {
-                            x_position = StretchX(350.0f);
-                            y_position = StretchY(127.0f);
+                            x_position = ScreenCentreX(350.0f);
+                            y_position = ScreenCentreY(127.0f);
                         }
                         else
-                            y_position += StretchY(19.0f);
+                            y_position += ScreenSize(19.0f);
                         i++;
                     }
                     while (i < CRadar::MapLegendCounter);
@@ -1591,8 +1594,8 @@ void CMenuManager::PrintMap()
     if (status && m_field30 >= 0)
         CMenuSystem::Process(m_field30);
     DisplayingMap = false;
-    CFont::SetWrapx(RsGlobal.screenWidth - 10);
-    CFont::SetRightJustifyWrap(10.0f);
+    CFont::SetWrapx(ScreenCentreX(DEFAULT_SCREEN_WIDTH - 10.0f));
+    CFont::SetRightJustifyWrap(ScreenCentreX(10.0f));
     if (InOptionsMenu)
     {
         if (m_field30 >= 0)
@@ -1625,8 +1628,8 @@ int32 CMenuManager::DisplaySlider(float ScreenX, float ScreenY, float StartHeigh
         }
         else
             Colour = CRGBA(74, 90, 107, 255);
-        CSprite2d::DrawRect(CRect(BarX + StretchX(2.0f), MAX(StartHeight, EndHeight) + ScreenY - BarHeight + StretchY(2.0f), BarX + SLIDER_BAR_WIDTH + StretchX(2.0f),
-                                  MAX(StartHeight, EndHeight) + ScreenY + StretchY(2.0f)),
+        CSprite2d::DrawRect(CRect(BarX + ScreenSize(2.0f), MAX(StartHeight, EndHeight) + ScreenY - BarHeight + ScreenSize(2.0f), BarX + SLIDER_BAR_WIDTH + ScreenSize(2.0f),
+                                  MAX(StartHeight, EndHeight) + ScreenY + ScreenSize(2.0f)),
                             CRGBA(0, 0, 0, 200));
         CSprite2d::DrawRect(CRect(BarX, MAX(StartHeight, EndHeight) + ScreenY - BarHeight, BarX + SLIDER_BAR_WIDTH, MAX(StartHeight, EndHeight) + ScreenY), Colour);
     }
@@ -1830,6 +1833,8 @@ void CMenuManager::DoSettingsBeforeStartingAGame()
     TheCamera.Fade(2.0f, CCamera::FADE_IN);
 }
 
+// deviation: only the full-screen map keeps these stretched scales, the menu's own layout uses skeleton.h's
+// aspect-kept ScreenCentreX / ScreenCentreY / ScreenSize (drawing and mouse tests alike)
 // Android's new_size local: its own copy compiles the same either way, PrintMap's inlined copies follow it
 float CMenuManager::StretchX(float x)
 {
@@ -2644,15 +2649,15 @@ void CMenuManager::DrawWindowedText(float x, float y, float width, char* Header,
 {
     CRect TextBox;
 
-    CFont::SetWrapx(x + width - SCREEN_SCALE_X(10.0f));
-    CFont::SetRightJustifyWrap(x - width + SCREEN_SCALE_X(10.0f));
-    CFont::SetCentreSize(width - 2.0f * SCREEN_SCALE_X(10.0f));
+    CFont::SetWrapx(x + width - ScreenSize(10.0f));
+    CFont::SetRightJustifyWrap(x - width + ScreenSize(10.0f));
+    CFont::SetCentreSize(width - 2.0f * ScreenSize(10.0f));
     CFont::SetFontStyle(FO_FONT_STYLE_STANDARD);
     CFont::SetOrientation(align);
-    CFont::SetScale(StretchX(0.7f), StretchY(1.0f));
+    CFont::SetScale(ScreenSize(0.7f), ScreenSize(1.0f));
     CFont::GetTextRect(&TextBox, x, y, TheText.Get(Body));
     TextBox.left -= 4.0f;
-    TextBox.bottom += StretchY(22.0f);
+    TextBox.bottom += ScreenSize(22.0f);
     CSprite2d::DrawRect(TextBox, CRGBA(0, 0, 0, 190));
 
     CFont::SetColor(CRGBA(225, 225, 225, 255));
@@ -2660,23 +2665,23 @@ void CMenuManager::DrawWindowedText(float x, float y, float width, char* Header,
     CFont::SetEdge(2);
     CFont::SetOrientation(FO_LEFT);
     CFont::SetFontStyle(FO_FONT_STYLE_BANK);
-    CFont::SetScaleLang(1.1f * (RsGlobal.screenWidth / 640.0f), 1.4f * (RsGlobal.screenHeight / 448.0f));
+    CFont::SetScaleLang(1.1f * ScreenScale(), 1.4f * ScreenScale());
     CFont::SetWrapx(TextBox.right);
     if (Header && Header[0])
-        CFont::PrintString(TextBox.left + 20.0f * (RsGlobal.screenWidth / 640.0f), TextBox.top - 16.0f * (RsGlobal.screenHeight / 448.0f), TheText.Get(Header));
+        CFont::PrintString(TextBox.left + 20.0f * ScreenScale(), TextBox.top - 16.0f * ScreenScale(), TheText.Get(Header));
 
     if (Body && Body[0])
     {
-        CFont::SetWrapx(x + width - SCREEN_SCALE_X(10.0f));
-        CFont::SetRightJustifyWrap(x - width + SCREEN_SCALE_X(10.0f));
-        CFont::SetCentreSize(width - 2.0f * SCREEN_SCALE_X(10.0f));
+        CFont::SetWrapx(x + width - ScreenSize(10.0f));
+        CFont::SetRightJustifyWrap(x - width + ScreenSize(10.0f));
+        CFont::SetCentreSize(width - 2.0f * ScreenSize(10.0f));
         CFont::SetFontStyle(FO_FONT_STYLE_STANDARD);
         CFont::SetOrientation(align);
-        CFont::SetScale(StretchX(0.7f), StretchY(1.0f));
+        CFont::SetScale(ScreenSize(0.7f), ScreenSize(1.0f));
         CFont::SetColor(HudColour.GetRGBA(HUD_COLOUR_LIGHTBLUE));
         CFont::SetDropShadowPosition(2);
         CFont::SetDropColor(CRGBA(0, 0, 0, 255));
-        CFont::PrintString(x, 15.0f * (RsGlobal.screenHeight / 448.0f) + y, TheText.Get(Body));
+        CFont::PrintString(x, 15.0f * ScreenScale() + y, TheText.Get(Body));
     }
 }
 
@@ -2714,20 +2719,20 @@ void CMenuManager::SmallMessageScreen(const char* pMsg)
     CFont::SetBackground(false, false);
     CFont::SetProportional(true);
     CFont::SetFontStyle(FO_FONT_STYLE_STANDARD);
-    CFont::SetCentreSize(430.0f * (RsGlobal.screenWidth / 640.0f));
+    CFont::SetCentreSize(ScreenSize(430.0f));
     CFont::SetOrientation(FO_CENTRE);
     CFont::SetColor(HudColour.GetRGBA(HUD_COLOUR_WHITE));
     CFont::SetDropShadowPosition(0);
-    CFont::SetScale(StretchX(0.56f), StretchY(1.0f));
-    DrawWindow(CRect(StretchX(95.0f), StretchY(125.0f), RsGlobal.screenWidth - StretchX(95.0f), RsGlobal.screenHeight - StretchY(165.0f)), NULL, 0, CRGBA(0, 0, 0, 255),
-               SWIRLS_NONE, true);
+    CFont::SetScale(ScreenSize(0.56f), ScreenSize(1.0f));
+    DrawWindow(CRect(ScreenCentreX(95.0f), ScreenCentreY(125.0f), ScreenCentreX(DEFAULT_SCREEN_WIDTH - 95.0f), ScreenCentreY(DEFAULT_SCREEN_HEIGHT - 165.0f)), NULL, 0,
+               CRGBA(0, 0, 0, 255), SWIRLS_NONE, true);
 
-    int32 num_lines = CFont::GetNumberLines(StretchX(320.0f), StretchY(135.0f), TheText.Get(pMsg));
+    int32 num_lines = CFont::GetNumberLines(ScreenCentreX(320.0f), ScreenCentreY(135.0f), TheText.Get(pMsg));
     int32 y_position;
     if (num_lines > 1)
-        y_position = StretchY(200.0f) - num_lines * StretchY(9.0f);
+        y_position = ScreenCentreY(200.0f) - num_lines * ScreenSize(9.0f);
     else
-        y_position = StretchY(190.0f);
+        y_position = ScreenCentreY(190.0f);
 
     char* pMessageString = TheText.Get(pMsg);
     if (!TheText.IsBasicTextLoaded())
@@ -2735,5 +2740,5 @@ void CMenuManager::SmallMessageScreen(const char* pMsg)
         if (_stricmp("NOCD", pMsg) || _stricmp("OPENCD", pMsg) || _stricmp("WRONGCD", pMsg) || _stricmp("CDERROR", pMsg))
             AsciiToGxtChar(TheText.GetLoadedCDErrorText(), pMessageString);
     }
-    CFont::PrintString(StretchX(320.0f), y_position, pMessageString);
+    CFont::PrintString(ScreenCentreX(320.0f), y_position, pMessageString);
 }
