@@ -184,10 +184,10 @@ public:
     float CoorX;
     float CoorY;
     float CoorZ;
-    Int8 Matrix_xx;
-    Int8 Matrix_yx;
-    Int8 Matrix_zx;
-    Int8 Matrix_xy;
-    Int8 Matrix_yy;
-    Int8 Matrix_zy;
+    int8 Matrix_xx;
+    int8 Matrix_yx;
+    int8 Matrix_zx;
+    int8 Matrix_xy;
+    int8 Matrix_yy;
+    int8 Matrix_zy;
 };

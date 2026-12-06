@@ -34,7 +34,7 @@ static bool StreamSeek(void* pUserData, int offset, int whence)
     return pStream->Seek(offset, whence) >= 0;
 }
 
-static bool StreamTell(void* pUserData, Int64* pCursor)
+static bool StreamTell(void* pUserData, int64* pCursor)
 {
     *pCursor = ((CAEDataStream*)pUserData)->GetCurrentPosition();
     return true;
@@ -166,7 +166,7 @@ bool CAEUserTrackDecoder::Initialise()
     return m_bInitialised;
 }
 
-UInt64 CAEUserTrackDecoder::ReadFrames(Int16* pFrames, UInt64 numFrames)
+uint64 CAEUserTrackDecoder::ReadFrames(int16* pFrames, uint64 numFrames)
 {
     switch (m_Format)
     {
@@ -180,7 +180,7 @@ UInt64 CAEUserTrackDecoder::ReadFrames(Int16* pFrames, UInt64 numFrames)
     return 0;
 }
 
-bool CAEUserTrackDecoder::SeekToFrame(UInt64 frame)
+bool CAEUserTrackDecoder::SeekToFrame(uint64 frame)
 {
     switch (m_Format)
     {
@@ -200,9 +200,9 @@ long CAEUserTrackDecoder::FillBuffer(void* pBuffer, unsigned long size)
     if (!m_bInitialised)
         return 0;
 
-    Int16* pOut = (Int16*)pBuffer;
-    UInt64 numFrames = size / 4;
-    UInt64 numRead;
+    int16* pOut = (int16*)pBuffer;
+    uint64 numFrames = size / 4;
+    uint64 numRead;
 
     if (m_nChannels == 2)
         numRead = ReadFrames(pOut, numFrames);
@@ -212,9 +212,9 @@ long CAEUserTrackDecoder::FillBuffer(void* pBuffer, unsigned long size)
             m_Samples.resize((size_t)(numFrames * m_nChannels));
         numRead = ReadFrames(m_Samples.data(), numFrames);
 
-        for (UInt64 i = 0; i < numRead; i++)
+        for (uint64 i = 0; i < numRead; i++)
         {
-            const Int16* pFrame = &m_Samples[(size_t)(i * m_nChannels)];
+            const int16* pFrame = &m_Samples[(size_t)(i * m_nChannels)];
             pOut[i * 2] = pFrame[0];
             pOut[i * 2 + 1] = m_nChannels == 1 ? pFrame[0] : pFrame[1];
         }
@@ -243,7 +243,7 @@ void CAEUserTrackDecoder::SetCursor(unsigned long ms)
     if (!m_bInitialised)
         return;
 
-    UInt64 frame = (UInt64)ms * m_nSampleRate / 1000;
+    uint64 frame = (uint64)ms * m_nSampleRate / 1000;
 
     if (m_nTotalFrames && frame > m_nTotalFrames)
         frame = m_nTotalFrames;

@@ -89,7 +89,7 @@ static const int ControllerActionsAvailableInCar[NUM_REDEFINE_CAR_ACTIONS] = {CO
                                                                               CONT_TURRETUP,
                                                                               CONT_TURRETDOWN};
 
-bool CMenuManager::CheckHover(Int32 bleft, Int32 bright, Int32 btop, Int32 bbottom)
+bool CMenuManager::CheckHover(int32 bleft, int32 bright, int32 btop, int32 bbottom)
 {
     if (MousePosX > bleft && MousePosX < bright && MousePosY > btop && MousePosY < bbottom)
         return true;
@@ -410,12 +410,12 @@ bool CMenuManager::ProcessPCMenuOptions(int8 LeftRight, bool EnterMenuOption)
             if (!EnterMenuOption)
             {
                 char** VideoModes = GetVideoModeStringArray_();
-                Int32 modeCount = j__RwEngineGetNumVideoModes();
+                int32 modeCount = j__RwEngineGetNumVideoModes();
 
                 if (modeCount > 0)
                 {
-                    Int32 candidate = m_PrefsResolutionDisp;
-                    for (Int32 checked = 0; checked < modeCount; checked++)
+                    int32 candidate = m_PrefsResolutionDisp;
+                    for (int32 checked = 0; checked < modeCount; checked++)
                     {
                         candidate = (candidate + (LeftRight > 0 ? 1 : modeCount - 1)) % modeCount;
                         if (VideoModes[candidate])
@@ -649,7 +649,7 @@ void CMenuManager::DrawContollerScreenExtraText(int StartingYPos)
     for (OptionToDisplay = 0; OptionToDisplay < NumOptions; OptionToDisplay++)
     {
         x_pos = StretchX(240.0f);
-        UInt32 TimeForFlash = 1500; // unused
+        uint32 TimeForFlash = 1500; // unused
         int8 OptionOrderToDisplay;
 
         for (OptionOrderToDisplay = FIRST; OptionOrderToDisplay < NUM_OR_ORDER_STATES; OptionOrderToDisplay++)
@@ -668,7 +668,7 @@ void CMenuManager::DrawContollerScreenExtraText(int StartingYPos)
             if (m_EditingControlOptions)
             {
                 static bool ColourSwitch = false;
-                static UInt32 LastFlash = 0;
+                static uint32 LastFlash = 0;
 
                 if (GETTIMEINMILLISECONDS() - LastFlash > REDEFINE_FLASH_TIME)
                 {
@@ -813,7 +813,7 @@ void CMenuManager::DisplayHelperText(char* passedHelper)
 {
     char* pHelperString;
     static bool ColourSwitch = false; // unused
-    static UInt32 LastFlash = 0;
+    static uint32 LastFlash = 0;
     int fade_value = 255;
 
     if (CurrentScreen != SCR_MAP)
@@ -1038,7 +1038,7 @@ void CMenuManager::DrawControllerBound(uint16 StartingYPos, bool bOppositeScreen
     {
         x_pos = StretchX(270.0f);
         char* NoOptionSetText;
-        UInt32 TimeForFlash = 1500; // unused
+        uint32 TimeForFlash = 1500; // unused
         int OptionOrderToDisplay = FIRST;
         int NumOfOptionsFoundWithOrder = 0;
 
@@ -1306,7 +1306,7 @@ void CMenuManager::DrawControllerBound(uint16 StartingYPos, bool bOppositeScreen
 
         if (ListSelection == OptionProcessing && !bOppositeScreen)
         {
-            Int16 TopBox = StartingYPos + ListSelection * NewLineSize + 1;
+            int16 TopBox = StartingYPos + ListSelection * NewLineSize + 1;
 
             CSprite2d::DrawRect(CRect(StretchX(260.0f), StretchY(TopBox), RsGlobal.screenWidth - StretchX(20.0f), StretchY(TopBox + 10)), CRGBA(172, 203, 241, 255));
             CFont::SetColor(CRGBA(255, 255, 255, 255));
@@ -1373,7 +1373,7 @@ void CMenuManager::DrawControllerBound(uint16 StartingYPos, bool bOppositeScreen
             if (m_EditingControlOptions)
             {
                 static bool ColourSwitch = false;
-                static UInt32 LastFlash = 0;
+                static uint32 LastFlash = 0;
 
                 if (GETTIMEINMILLISECONDS() - LastFlash > REDEFINE_FLASH_TIME)
                 {
@@ -1455,11 +1455,11 @@ void CMenuManager::RedefineScreenUserInput(bool* EnterMenuOption, bool* GoBackOn
     else
         JustExitedRedefine = false;
 
-    static UInt32 LastPressed;
+    static uint32 LastPressed;
 
     if (GETTIMEINMILLISECONDS() - LastPressed > MENU_KEY_REPEAT_TIME)
     {
-        for (Int8 counta = 0; counta < 5; counta++)
+        for (int8 counta = 0; counta < 5; counta++)
             key_pressed[counta] = false;
 
         LastPressed = GETTIMEINMILLISECONDS();
@@ -1743,7 +1743,7 @@ void CMenuManager::UserInput()
     if (DisplayWarningScreenForUserTrackScanning || DisplayWarningScreenForUnboundControls)
         return;
 
-    Int8 LeftRight;
+    int8 LeftRight;
     bool GoDownMenu, GoUpMenu, EnterMenuOption, GoBackOneMenu;
 
     GoDownMenu = GoUpMenu = EnterMenuOption = GoBackOneMenu = false;
@@ -1754,22 +1754,22 @@ void CMenuManager::UserInput()
             DisplayTheMouse = true;
     }
 
-    static Int8 oldOption = FRONTEND_NONE;
-    static Int8 oldMouseOption = FRONTEND_NONE;
+    static int8 oldOption = FRONTEND_NONE;
+    static int8 oldMouseOption = FRONTEND_NONE;
 
     oldOption = CurrentOption;
 
-    for (Int8 OptionLoop = 0; OptionLoop < NUM_MENU_ENTRIES; OptionLoop++)
+    for (int8 OptionLoop = 0; OptionLoop < NUM_MENU_ENTRIES; OptionLoop++)
     {
         // an option the mouse can pick: not MENUOPT_NONE or a MENU_SUBTITLE
         if (aScreens[CurrentScreen].m_aEntries[OptionLoop].m_nAction != MENUOPT_NONE && aScreens[CurrentScreen].m_aEntries[OptionLoop].m_nAction != MENU_SUBTITLE)
         {
-            Int32 text_size = CFont::GetStringWidth(TheText.Get(aScreens[CurrentScreen].m_aEntries[OptionLoop].m_szName), true, false);
+            int32 text_size = CFont::GetStringWidth(TheText.Get(aScreens[CurrentScreen].m_aEntries[OptionLoop].m_szName), true, false);
 
             if (MousePosY > StretchY(aScreens[CurrentScreen].m_aEntries[OptionLoop].m_nY) &&
                 MousePosY < StretchY(aScreens[CurrentScreen].m_aEntries[OptionLoop].m_nY + MENU_OPTION_HOVER_HEIGHT))
             {
-                static Int32 oldScreen = CurrentScreen;
+                static int32 oldScreen = CurrentScreen;
 
                 oldMouseOption = CurrentMouseOption;
                 CurrentMouseOption = OptionLoop;
@@ -1944,7 +1944,7 @@ void CMenuManager::UserInput()
     // both arrows are read through GetPad(0)
     if (CPad::GetPad(0)->NewKeyState.kLEFT || CPad::GetPad(0)->GetPad(0)->GetPedWalkLeftRight() < 0 || CPad::GetPad(0)->DPadLeftDown())
     {
-        static UInt32 LastKeyPress;
+        static uint32 LastKeyPress;
 
         if (GETTIMEINMILLISECONDS() - LastKeyPress > MENU_KEY_REPEAT_TIME)
         {
@@ -1963,7 +1963,7 @@ void CMenuManager::UserInput()
     }
     else if (CPad::GetPad(0)->NewKeyState.kRIGHT || CPad::GetPad(0)->GetPad(0)->GetPedWalkLeftRight() > 0 || CPad::GetPad(0)->DPadRightDown())
     {
-        static UInt32 LastKeyPress;
+        static uint32 LastKeyPress;
 
         if (GETTIMEINMILLISECONDS() - LastKeyPress > MENU_KEY_REPEAT_TIME)
         {

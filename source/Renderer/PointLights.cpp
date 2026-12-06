@@ -15,8 +15,8 @@
 
 CRegisteredPointLight CPointLights::aLights[NUM_POINTLIGHTS];
 CVector CPointLights::aCachedMapReads[NUM_CACHED_MAP_READS];
-Int32 CPointLights::NextCachedValue;
-Int32 CPointLights::NumLights;
+int32 CPointLights::NextCachedValue;
+int32 CPointLights::NumLights;
 float CPointLights::aCachedMapReadResults[NUM_CACHED_MAP_READS];
 
 // Android's is a static const. The original's is a global (?FogSizes@@3PAMA: not const) at the start of this file's
@@ -25,7 +25,7 @@ float FogSizes[8] = {1.3f, 2.0f, 1.7f, 2.0f, 1.4f, 2.1f, 1.5f, 2.3f};
 
 void CPointLights::Init()
 {
-    Int32 C;
+    int32 C;
 
     NextCachedValue = 0;
 
@@ -36,7 +36,7 @@ void CPointLights::Init()
     }
 }
 
-void CPointLights::AddLight(UInt8 Type, CVector Coors, CVector Dir, float Range, float Red, float Green, float Blue, UInt8 FogEffect, bool bCastsShadowFromPlayerCarAndPed,
+void CPointLights::AddLight(uint8 Type, CVector Coors, CVector Dir, float Range, float Red, float Green, float Blue, uint8 FogEffect, bool bCastsShadowFromPlayerCarAndPed,
                             CEntity* pArgCastingEntity)
 {
     float DiffX, DiffY, Distance, Mult;
@@ -88,7 +88,7 @@ float CPointLights::GenerateLightsAffectingObject(const CVector* pCoors, float* 
 {
     float Range, DeltaX, DeltaY, DeltaZ, Distance, Multiplier;
     float LightMult, DistScaled, RDistance, DirX, DirY, DirZ, DotPr;
-    Int16 Light;
+    int16 Light;
 
     LightMult = 1.0f;
 
@@ -260,13 +260,13 @@ void CPointLights::RenderFogEffect()
                     MinY -= 5.0f;
                     MaxY += 5.0f;
 
-                    for (int32 LoopX = (Int16)MinX - (Int16)MinX % POINTLIGHT_DIRECTIONAL_FOG_GRID; LoopX <= (Int16)MaxX + POINTLIGHT_DIRECTIONAL_FOG_GRID;
+                    for (int32 LoopX = (int16)MinX - (int16)MinX % POINTLIGHT_DIRECTIONAL_FOG_GRID; LoopX <= (int16)MaxX + POINTLIGHT_DIRECTIONAL_FOG_GRID;
                          LoopX += POINTLIGHT_DIRECTIONAL_FOG_GRID)
                     {
-                        for (int32 LoopY = (Int16)MinY - (Int16)MinY % POINTLIGHT_DIRECTIONAL_FOG_GRID; LoopY <= (Int16)MaxY + POINTLIGHT_DIRECTIONAL_FOG_GRID;
+                        for (int32 LoopY = (int16)MinY - (int16)MinY % POINTLIGHT_DIRECTIONAL_FOG_GRID; LoopY <= (int16)MaxY + POINTLIGHT_DIRECTIONAL_FOG_GRID;
                              LoopY += POINTLIGHT_DIRECTIONAL_FOG_GRID)
                         {
-                            Int16 RandomKey = ((LoopX >> 2) ^ (LoopY >> 2)) & 15;
+                            int16 RandomKey = ((LoopX >> 2) ^ (LoopY >> 2)) & 15;
                             if (RandomKey & 1)
                             {
                                 RandomKey >>= 1;
@@ -325,11 +325,11 @@ void CPointLights::RenderFogEffect()
                         MinY = aLights[Light].Coors.y - EFFECTSIZERADIUS;
                         MaxY = EFFECTSIZERADIUS + aLights[Light].Coors.y;
 
-                        for (int32 LoopX = (Int16)MinX - (Int16)MinX % POINTLIGHT_FOG_GRID; LoopX <= (Int16)MaxX + POINTLIGHT_FOG_GRID; LoopX += POINTLIGHT_FOG_GRID)
+                        for (int32 LoopX = (int16)MinX - (int16)MinX % POINTLIGHT_FOG_GRID; LoopX <= (int16)MaxX + POINTLIGHT_FOG_GRID; LoopX += POINTLIGHT_FOG_GRID)
                         {
-                            for (int32 LoopY = (Int16)MinY - (Int16)MinY % POINTLIGHT_FOG_GRID; LoopY <= (Int16)MaxY + POINTLIGHT_FOG_GRID; LoopY += POINTLIGHT_FOG_GRID)
+                            for (int32 LoopY = (int16)MinY - (int16)MinY % POINTLIGHT_FOG_GRID; LoopY <= (int16)MaxY + POINTLIGHT_FOG_GRID; LoopY += POINTLIGHT_FOG_GRID)
                             {
-                                Int16 RandomKey = ((LoopX / POINTLIGHT_FOG_GRID) ^ (LoopY / POINTLIGHT_FOG_GRID)) & 15;
+                                int16 RandomKey = ((LoopX / POINTLIGHT_FOG_GRID) ^ (LoopY / POINTLIGHT_FOG_GRID)) & 15;
                                 if (RandomKey & 1)
                                 {
                                     RandomKey >>= 1;

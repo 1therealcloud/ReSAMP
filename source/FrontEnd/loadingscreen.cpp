@@ -50,7 +50,7 @@ void CLoadingScreen::Shutdown(bool bForce)
             m_aSplashes[i].Delete();
     }
 
-    Int32 txdId = CTxdStore::FindTxdSlot("loadscs");
+    int32 txdId = CTxdStore::FindTxdSlot("loadscs");
     if (txdId != -1)
     {
         CTxdStore::RemoveTxd(txdId);
@@ -119,7 +119,7 @@ void CLoadingScreen::LoadSplashes(bool use_splash_id, uint8 id)
 
     CFileMgr::SetDir("MODELS\\TXD\\");
 
-    Int32 txdId = CTxdStore::AddTxdSlot("loadscs");
+    int32 txdId = CTxdStore::AddTxdSlot("loadscs");
     CTxdStore::LoadTxd(txdId, "loadscs.txd");
     CTxdStore::AddRef(txdId);
     CTxdStore::PushCurrentTxd();
@@ -279,7 +279,7 @@ void CLoadingScreen::Update()
 
 void CLoadingScreen::DoPCTitleFadeIn()
 {
-    UInt32 i;
+    uint32 i;
 
     m_bFadeInNextSplashFromBlack = true;
     m_currDisplayedSplash = 0;
@@ -299,7 +299,7 @@ void CLoadingScreen::DoPCTitleFadeIn()
 
 void CLoadingScreen::DoPCScreenChange(bool bLastOne)
 {
-    UInt32 i;
+    uint32 i;
 
     m_bFading = true;
 

@@ -48,33 +48,33 @@ enum
 class CZoneInfo
 {
 public:
-    UInt8 aGangStrengths[10];
-    UInt8 DealerStrength;
-    UInt8 RadarRed;
-    UInt8 RadarGreen;
-    UInt8 RadarBlue;
-    UInt8 RadarAlpha;
-    UInt8 ZonePopulationType : 5;
-    UInt8 RadarMode : 2;
-    UInt8 bNoCops : 1;
-    UInt8 ZonePopulationRace : 4;
+    uint8 aGangStrengths[10];
+    uint8 DealerStrength;
+    uint8 RadarRed;
+    uint8 RadarGreen;
+    uint8 RadarBlue;
+    uint8 RadarAlpha;
+    uint8 ZonePopulationType : 5;
+    uint8 RadarMode : 2;
+    uint8 bNoCops : 1;
+    uint8 ZonePopulationRace : 4;
 };
 
 // 0x20 bytes: CGangWars::AddKillToProvocation reads ZoneInfoIndex from NavigationZoneArray at that stride
 class CZone
 {
 public:
-    UInt64 InfoLabel;
-    UInt64 TextLabel;
-    Int16 x1;
-    Int16 y1;
-    Int16 z1;
-    Int16 x2;
-    Int16 y2;
-    Int16 z2;
-    UInt16 ZoneInfoIndex;
-    UInt8 ZoneType;
-    UInt8 Level;
+    uint64 InfoLabel;
+    uint64 TextLabel;
+    int16 x1;
+    int16 y1;
+    int16 z1;
+    int16 x2;
+    int16 y2;
+    int16 z2;
+    uint16 ZoneInfoIndex;
+    uint8 ZoneType;
+    uint8 Level;
     GxtChar* GetTranslatedName();
 };
 
@@ -91,10 +91,10 @@ private:
 public:
     static CZone NavigationZoneArray[MAX_NAVIGATION_ZONES];
     static CZoneInfo ZoneInfoArray[MAX_ZONE_INFOS];
-    static UInt16 TotalNumberOfNavigationZones;
-    static UInt16 TotalNumberOfZoneInfos;
+    static uint16 TotalNumberOfNavigationZones;
+    static uint16 TotalNumberOfZoneInfos;
     static CZone MapZoneArray[MAX_MAP_ZONES];
-    static UInt16 TotalNumberOfMapZones;
+    static uint16 TotalNumberOfMapZones;
 
 private:
     static bool ZoneIsEntirelyContainedWithinOtherZone(CZone* pSmallZone, CZone* pBigZone);
@@ -108,15 +108,15 @@ public:
     static void InitZonesPopulationSettings();
     static void Update();
     static void UpdateCurrentLevel();
-    static void CreateZone(Char* pNewInfoLabel, eZoneType NewZoneType, float NewX1, float NewY1, float NewZ1, float NewX2, float NewY2, float NewZ2, eLevelName level,
-                           Char* pTextLabel);
-    static void AssignZoneInfoForThisZone(UInt16 NewZoneIndex);
+    static void CreateZone(char* pNewInfoLabel, eZoneType NewZoneType, float NewX1, float NewY1, float NewZ1, float NewX2, float NewY2, float NewZ2, eLevelName level,
+                           char* pTextLabel);
+    static void AssignZoneInfoForThisZone(uint16 NewZoneIndex);
     static void PostZoneCreation();
     static bool PointLiesWithinZone(const CVector* pPoint, CZone* pZone);
     static eLevelName GetLevelFromPosition(const CVector* pPoint);
     static CZone* FindSmallestZoneForPosition(const CVector* pPoint, bool bCheckForNavigationZonesOnly);
     static CZoneInfo* GetZoneInfo(const CVector* pPoint, CZone** ppZoneReturn);
-    static CZone* GetNavigationZone(const UInt16 Index);
+    static CZone* GetNavigationZone(const uint16 Index);
     static bool Save();
     static bool Load();
     static float PickZoneToAttack();

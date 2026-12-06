@@ -18,15 +18,15 @@ void CQuadTreeNode::operator delete(void* pVoid)
     ms_pQuadTreeNodePool->Delete((CQuadTreeNode*)pVoid);
 }
 
-CQuadTreeNode::CQuadTreeNode(const CRect& bb, Int32 Depth) : m_rect(bb), m_Depth(Depth)
+CQuadTreeNode::CQuadTreeNode(const CRect& bb, int32 Depth) : m_rect(bb), m_Depth(Depth)
 {
-    for (Int32 i = 0; i < NUM_CHILDREN; i++)
+    for (int32 i = 0; i < NUM_CHILDREN; i++)
         mp_Children[i] = NULL;
 }
 
 CQuadTreeNode::~CQuadTreeNode()
 {
-    for (Int32 i = 0; i < NUM_CHILDREN; i++)
+    for (int32 i = 0; i < NUM_CHILDREN; i++)
     {
         if (mp_Children[i])
             delete mp_Children[i];
@@ -43,7 +43,7 @@ void CQuadTreeNode::GetAll(CPtrListSingleLink& Matches)
         p_LinkNode = p_LinkNode->GetNextPtr();
     }
 
-    for (Int32 i = 0; i < NUM_CHILDREN; i++)
+    for (int32 i = 0; i < NUM_CHILDREN; i++)
     {
         if (mp_Children[i])
             mp_Children[i]->GetAll(Matches);
@@ -77,7 +77,7 @@ void CQuadTreeNode::GetAllMatching(const CVector2D& position, CPtrListSingleLink
         p_LinkNode = p_LinkNode->GetNextPtr();
     }
 
-    Int32 ChildIndex = FindSector(position);
+    int32 ChildIndex = FindSector(position);
     if (ChildIndex != -1 && mp_Children[ChildIndex])
         mp_Children[ChildIndex]->GetAllMatching(position, matches);
 }
@@ -109,17 +109,17 @@ void CQuadTreeNode::ForAllMatching(const CVector2D& posn, void (*fn)(const CVect
         p_LinkNode = p_LinkNode->GetNextPtr();
     }
 
-    Int32 ChildIndex = FindSector(posn);
+    int32 ChildIndex = FindSector(posn);
     if (ChildIndex != -1 && mp_Children[ChildIndex])
         mp_Children[ChildIndex]->ForAllMatching(posn, fn);
 }
 
-Int32 CQuadTreeNode::FindSector(const CRect& bb)
+int32 CQuadTreeNode::FindSector(const CRect& bb)
 {
     float centreX = (m_rect.left + m_rect.right) * 0.5f;
     float centreY = (m_rect.bottom + m_rect.top) * 0.5f;
     bool bTop;
-    Int32 ChildIndex = -1; // never holds a sector
+    int32 ChildIndex = -1; // never holds a sector
 
     if (m_Depth == 0)
         return -1;
@@ -157,12 +157,12 @@ Int32 CQuadTreeNode::FindSector(const CRect& bb)
         return -1;
 }
 
-Int32 CQuadTreeNode::FindSector(const CVector2D& Position)
+int32 CQuadTreeNode::FindSector(const CVector2D& Position)
 {
     float centreX = (m_rect.left + m_rect.right) * 0.5f;
     float centreY = (m_rect.bottom + m_rect.top) * 0.5f;
     bool bTop;
-    Int32 ChildIndex = -1;
+    int32 ChildIndex = -1;
 
     if (m_Depth == 0)
         return ChildIndex;

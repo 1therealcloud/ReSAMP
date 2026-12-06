@@ -16,7 +16,7 @@ RwInt32 g2dEffectPluginOffset;
 #define rwID_2DEFFECTPLUGIN 0x253F2F8
 
 bool CScripted2dEffects::ms_activated[MAX_NUM_SCRIPTED_EFFECTS];
-UInt16 CScripted2dEffects::ScriptReferenceIndex[MAX_NUM_SCRIPTED_EFFECTS];
+uint16 CScripted2dEffects::ScriptReferenceIndex[MAX_NUM_SCRIPTED_EFFECTS];
 int CScripted2dEffects::ms_effectSequenceTaskIDs[MAX_NUM_SCRIPTED_EFFECTS];
 CEffectUserList CScripted2dEffects::ms_userLists[MAX_NUM_SCRIPTED_EFFECTS];
 C2dEffect CScripted2dEffects::ms_effects[MAX_NUM_SCRIPTED_EFFECTS];

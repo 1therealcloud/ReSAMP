@@ -45,14 +45,14 @@ class CAutomobile : public CVehicle
 public:
     struct CAutomobileFlags
     {
-        UInt8 bTaxiLight : 1;
-        UInt8 bShouldNotChangeColour : 1;
-        UInt8 bWaterTight : 1;
-        UInt8 bDoesNotGetDamagedUpsideDown : 1;
-        UInt8 bCanBeVisiblyDamaged : 1;
-        UInt8 bTankExplodesCars : 1;
-        UInt8 bIsBoggedDownInSand : 1;
-        UInt8 bIsMonsterTruck : 1;
+        uint8 bTaxiLight : 1;
+        uint8 bShouldNotChangeColour : 1;
+        uint8 bWaterTight : 1;
+        uint8 bDoesNotGetDamagedUpsideDown : 1;
+        uint8 bCanBeVisiblyDamaged : 1;
+        uint8 bTankExplodesCars : 1;
+        uint8 bIsBoggedDownInSand : 1;
+        uint8 bIsMonsterTruck : 1;
     };
 
     CDamageManager Damage;                              // 0x5a0
@@ -75,11 +75,11 @@ public:
     float m_aWheelAngularVelocity[MAX_WHEELS];          // 0x848
     float m_aWheelLongitudinalSlip[MAX_WHEELS];         // 0x858
     CAutomobileFlags m_nAutomobileFlags;                // 0x868
-    UInt16 nBrakesOn;                                   // 0x86a
-    UInt16 m_nSuspensionHydraulics;                     // 0x86c
-    UInt16 m_nOldSuspensionHydraulics;                  // 0x86e
-    UInt32 m_nBusDoorTimer;                             // 0x870
-    UInt32 m_nBusDoorStart;                             // 0x874
+    uint16 nBrakesOn;                                   // 0x86a
+    uint16 m_nSuspensionHydraulics;                     // 0x86c
+    uint16 m_nOldSuspensionHydraulics;                  // 0x86e
+    uint32 m_nBusDoorTimer;                             // 0x870
+    uint32 m_nBusDoorStart;                             // 0x874
     float m_fSuspensionLength[MAX_WHEELS];              // 0x878
     float m_fLineLength[MAX_WHEELS];                    // 0x888
     float m_fHeightAboveRoad;                           // 0x898
@@ -106,19 +106,19 @@ public:
     float HeliRequestedOrientation;                     // 0x954
     float PropRotate;                                   // 0x958
     float CumulativeDamage;                             // 0x95c
-    UInt8 nNoOfContactWheels;                           // 0x960
-    UInt8 m_nDriveWheelsOnGround;                       // 0x961
-    UInt8 m_nDriveWheelsOnGroundLastFrame;              // 0x962
+    uint8 nNoOfContactWheels;                           // 0x960
+    uint8 m_nDriveWheelsOnGround;                       // 0x961
+    uint8 m_nDriveWheelsOnGroundLastFrame;              // 0x962
     float m_fGasPedalAudioRevs;                         // 0x964
     uint32 m_aWheelState[MAX_WHEELS];
     FxSystem_c* m_pFxSysNitro1;    // 0x978
     FxSystem_c* m_pFxSysNitro2;    // 0x97c
-    UInt8 m_HarvesterTimer;        // 0x980
+    uint8 m_HarvesterTimer;        // 0x980
     uint8 m_statusWhenEngineBlown; // 0x981
 protected:
     float m_heliDustRatio; // 0x984
 public:
-    CAutomobile(int, UInt8, UInt8);
+    CAutomobile(int, uint8, uint8);
     // both override CVehicle's, so their slots don't move
     virtual ~CAutomobile();
     virtual void SetModelIndex(uint32 index);

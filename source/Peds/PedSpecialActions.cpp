@@ -719,7 +719,7 @@ static void SetDrunkShake(int iShake)
     if (iShake == s_iDrunkShake)
         return;
     s_iDrunkShake = iShake;
-    CWorld::Players[0].PlayerPedData.m_nDrunkenness = (UInt8)iShake;
+    CWorld::Players[0].PlayerPedData.m_nDrunkenness = (uint8)iShake;
     CWorld::Players[0].PlayerPedData.m_bFadeDrunkenness = false;
     if (!iShake)
         CMBlur::ClearDrunkBlur();

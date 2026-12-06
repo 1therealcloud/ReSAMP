@@ -1630,7 +1630,7 @@ void CDecisionSimple::MakeDecision(const int iTaskTypeToSeek, int16& iTaskType, 
 
 // Android's place for them (its PedIntelligence.cpp:1690-1692); the .bss order is in the note after the includes
 bool CDecisionMakerTypes::m_bIsActive[MAX_NUM_DECISION_MAKER_TYPES];
-UInt16 CDecisionMakerTypes::ScriptReferenceIndex[MAX_NUM_DECISION_MAKER_TYPES];
+uint16 CDecisionMakerTypes::ScriptReferenceIndex[MAX_NUM_DECISION_MAKER_TYPES];
 uint8 CDecisionMakerTypes::m_types[MAX_NUM_DECISION_MAKER_TYPES];
 
 void CDecisionMakerTypes::LoadEventIndices()
@@ -1745,8 +1745,8 @@ int CDecisionMakerTypes::AddDecisionMaker(const CDecisionMaker& decisionMaker, c
 {
     int iDecisionMakerID = -1;
     int i;
-    UInt16 StartIndex;
-    UInt16 EndIndex;
+    uint16 StartIndex;
+    uint16 EndIndex;
     if (bDecisionMakerForMission)
     {
         // the last five slots are kept for missions' decision makers

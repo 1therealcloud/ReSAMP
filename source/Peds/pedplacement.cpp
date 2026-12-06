@@ -14,7 +14,7 @@ static CColPoint aTempPedColPts[MAX_COLLISION_POINTS];
 bool CPedPlacement::IsPositionClearForPed(const CVector& vPos, float fRange, int MaxNum, CEntity** pKindaCollidingObjects, bool considerVehicles, bool considerPeds,
                                           bool considerObjects)
 {
-    Int16 NumObjectsInRange;
+    int16 NumObjectsInRange;
 
     // -1 picks the default
     if (-1.0f == fRange)

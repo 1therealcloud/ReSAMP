@@ -10,9 +10,9 @@ class CTimeCycleBox
 {
 public:
     CBox m_bBox;        // 0x0
-    Int16 m_farClip;    // 0x18
-    UInt8 m_lodMult;    // 0x1a
-    Int32 m_index;      // 0x1c
+    int16 m_farClip;    // 0x18
+    uint8 m_lodMult;    // 0x1a
+    int32 m_index;      // 0x1c
     float m_percentage; // 0x20
     float m_range;      // 0x24
 };
@@ -44,9 +44,9 @@ public:
     float m_fSunSize;                       // 0x3c
     float m_fSpriteSize;                    // 0x40
     float m_fSpriteBrightness;              // 0x44
-    Int16 m_nShadowStrength;                // 0x48
-    Int16 m_nLightShadowStrength;           // 0x4a
-    Int16 m_nPoleShadowStrength;            // 0x4c
+    int16 m_nShadowStrength;                // 0x48
+    int16 m_nLightShadowStrength;           // 0x4a
+    int16 m_nPoleShadowStrength;            // 0x4c
     float m_fFarClip;                       // 0x50
     float m_fFogStart;                      // 0x54
     float m_fLightsOnGroundBrightness;      // 0x58
@@ -74,7 +74,7 @@ public:
     float m_fDirectionalLightMultiplier;    // 0xa4
     float m_fLODMultiplier;                 // 0xa8
     CColourSet() {}
-    CColourSet(Int32 Time, Int32 Weather);
+    CColourSet(int32 Time, int32 Weather);
     void Interpolate(CColourSet* pSet1, CColourSet* pSet2, float Mult1, float Mult2, bool bSkipSky);
 };
 
@@ -105,39 +105,39 @@ public:
     static uint8 m_nSunCoronaRed[NUM_TIMECYCLE_HOURS][NUM_TIMECYCLE_WEATHERS];
     static uint8 m_nSunCoronaGreen[NUM_TIMECYCLE_HOURS][NUM_TIMECYCLE_WEATHERS];
     static uint8 m_nSunCoronaBlue[NUM_TIMECYCLE_HOURS][NUM_TIMECYCLE_WEATHERS];
-    static Int8 m_fSunSize[NUM_TIMECYCLE_HOURS][NUM_TIMECYCLE_WEATHERS];
-    static Int8 m_fSpriteSize[NUM_TIMECYCLE_HOURS][NUM_TIMECYCLE_WEATHERS];
-    static Int8 m_fSpriteBrightness[NUM_TIMECYCLE_HOURS][NUM_TIMECYCLE_WEATHERS];
-    static UInt8 m_nShadowStrength[NUM_TIMECYCLE_HOURS][NUM_TIMECYCLE_WEATHERS];
-    static UInt8 m_nLightShadowStrength[NUM_TIMECYCLE_HOURS][NUM_TIMECYCLE_WEATHERS];
-    static UInt8 m_nPoleShadowStrength[NUM_TIMECYCLE_HOURS][NUM_TIMECYCLE_WEATHERS];
-    static Int16 m_fFarClip[NUM_TIMECYCLE_HOURS][NUM_TIMECYCLE_WEATHERS];
-    static Int16 m_fFogStart[NUM_TIMECYCLE_HOURS][NUM_TIMECYCLE_WEATHERS];
-    static UInt8 m_fLightsOnGroundBrightness[NUM_TIMECYCLE_HOURS][NUM_TIMECYCLE_WEATHERS];
+    static int8 m_fSunSize[NUM_TIMECYCLE_HOURS][NUM_TIMECYCLE_WEATHERS];
+    static int8 m_fSpriteSize[NUM_TIMECYCLE_HOURS][NUM_TIMECYCLE_WEATHERS];
+    static int8 m_fSpriteBrightness[NUM_TIMECYCLE_HOURS][NUM_TIMECYCLE_WEATHERS];
+    static uint8 m_nShadowStrength[NUM_TIMECYCLE_HOURS][NUM_TIMECYCLE_WEATHERS];
+    static uint8 m_nLightShadowStrength[NUM_TIMECYCLE_HOURS][NUM_TIMECYCLE_WEATHERS];
+    static uint8 m_nPoleShadowStrength[NUM_TIMECYCLE_HOURS][NUM_TIMECYCLE_WEATHERS];
+    static int16 m_fFarClip[NUM_TIMECYCLE_HOURS][NUM_TIMECYCLE_WEATHERS];
+    static int16 m_fFogStart[NUM_TIMECYCLE_HOURS][NUM_TIMECYCLE_WEATHERS];
+    static uint8 m_fLightsOnGroundBrightness[NUM_TIMECYCLE_HOURS][NUM_TIMECYCLE_WEATHERS];
     static uint8 m_nLowCloudsRed[NUM_TIMECYCLE_HOURS][NUM_TIMECYCLE_WEATHERS];
     static uint8 m_nLowCloudsGreen[NUM_TIMECYCLE_HOURS][NUM_TIMECYCLE_WEATHERS];
     static uint8 m_nLowCloudsBlue[NUM_TIMECYCLE_HOURS][NUM_TIMECYCLE_WEATHERS];
     static uint8 m_nFluffyCloudsBottomRed[NUM_TIMECYCLE_HOURS][NUM_TIMECYCLE_WEATHERS];
     static uint8 m_nFluffyCloudsBottomGreen[NUM_TIMECYCLE_HOURS][NUM_TIMECYCLE_WEATHERS];
     static uint8 m_nFluffyCloudsBottomBlue[NUM_TIMECYCLE_HOURS][NUM_TIMECYCLE_WEATHERS];
-    static UInt8 m_fWaterRed[NUM_TIMECYCLE_HOURS][NUM_TIMECYCLE_WEATHERS];
-    static UInt8 m_fWaterGreen[NUM_TIMECYCLE_HOURS][NUM_TIMECYCLE_WEATHERS];
-    static UInt8 m_fWaterBlue[NUM_TIMECYCLE_HOURS][NUM_TIMECYCLE_WEATHERS];
-    static UInt8 m_fWaterAlpha[NUM_TIMECYCLE_HOURS][NUM_TIMECYCLE_WEATHERS];
-    static UInt8 m_fPostFx1Red[NUM_TIMECYCLE_HOURS][NUM_TIMECYCLE_WEATHERS];
-    static UInt8 m_fPostFx1Green[NUM_TIMECYCLE_HOURS][NUM_TIMECYCLE_WEATHERS];
-    static UInt8 m_fPostFx1Blue[NUM_TIMECYCLE_HOURS][NUM_TIMECYCLE_WEATHERS];
-    static UInt8 m_fPostFx1Alpha[NUM_TIMECYCLE_HOURS][NUM_TIMECYCLE_WEATHERS];
-    static UInt8 m_fPostFx2Red[NUM_TIMECYCLE_HOURS][NUM_TIMECYCLE_WEATHERS];
-    static UInt8 m_fPostFx2Green[NUM_TIMECYCLE_HOURS][NUM_TIMECYCLE_WEATHERS];
-    static UInt8 m_fPostFx2Blue[NUM_TIMECYCLE_HOURS][NUM_TIMECYCLE_WEATHERS];
-    static UInt8 m_fPostFx2Alpha[NUM_TIMECYCLE_HOURS][NUM_TIMECYCLE_WEATHERS];
-    static UInt8 m_fCloudAlpha[NUM_TIMECYCLE_HOURS][NUM_TIMECYCLE_WEATHERS];
-    static UInt8 m_nHighLightMinIntensity[NUM_TIMECYCLE_HOURS][NUM_TIMECYCLE_WEATHERS];
-    static UInt8 m_nWaterFogAlpha[NUM_TIMECYCLE_HOURS][NUM_TIMECYCLE_WEATHERS];
-    static UInt8 m_nDirectionalMult[NUM_TIMECYCLE_HOURS][NUM_TIMECYCLE_WEATHERS];
+    static uint8 m_fWaterRed[NUM_TIMECYCLE_HOURS][NUM_TIMECYCLE_WEATHERS];
+    static uint8 m_fWaterGreen[NUM_TIMECYCLE_HOURS][NUM_TIMECYCLE_WEATHERS];
+    static uint8 m_fWaterBlue[NUM_TIMECYCLE_HOURS][NUM_TIMECYCLE_WEATHERS];
+    static uint8 m_fWaterAlpha[NUM_TIMECYCLE_HOURS][NUM_TIMECYCLE_WEATHERS];
+    static uint8 m_fPostFx1Red[NUM_TIMECYCLE_HOURS][NUM_TIMECYCLE_WEATHERS];
+    static uint8 m_fPostFx1Green[NUM_TIMECYCLE_HOURS][NUM_TIMECYCLE_WEATHERS];
+    static uint8 m_fPostFx1Blue[NUM_TIMECYCLE_HOURS][NUM_TIMECYCLE_WEATHERS];
+    static uint8 m_fPostFx1Alpha[NUM_TIMECYCLE_HOURS][NUM_TIMECYCLE_WEATHERS];
+    static uint8 m_fPostFx2Red[NUM_TIMECYCLE_HOURS][NUM_TIMECYCLE_WEATHERS];
+    static uint8 m_fPostFx2Green[NUM_TIMECYCLE_HOURS][NUM_TIMECYCLE_WEATHERS];
+    static uint8 m_fPostFx2Blue[NUM_TIMECYCLE_HOURS][NUM_TIMECYCLE_WEATHERS];
+    static uint8 m_fPostFx2Alpha[NUM_TIMECYCLE_HOURS][NUM_TIMECYCLE_WEATHERS];
+    static uint8 m_fCloudAlpha[NUM_TIMECYCLE_HOURS][NUM_TIMECYCLE_WEATHERS];
+    static uint8 m_nHighLightMinIntensity[NUM_TIMECYCLE_HOURS][NUM_TIMECYCLE_WEATHERS];
+    static uint8 m_nWaterFogAlpha[NUM_TIMECYCLE_HOURS][NUM_TIMECYCLE_WEATHERS];
+    static uint8 m_nDirectionalMult[NUM_TIMECYCLE_HOURS][NUM_TIMECYCLE_WEATHERS];
     static CColourSet m_CurrentColours;
-    static Int16 GetShadowStrength()
+    static int16 GetShadowStrength()
     {
         return m_CurrentColours.m_nShadowStrength;
     }
@@ -158,10 +158,10 @@ public:
         return m_CurrentColours.m_fWaterAlpha;
     }
     static CTimeCycleBox m_aBoxes[32];
-    static Int32 m_NumBoxes;
-    static Int32 m_FogReduction;
-    static Int32 m_ExtraColour;
-    static Int32 m_ExtraColourWeatherType;
+    static int32 m_NumBoxes;
+    static int32 m_FogReduction;
+    static int32 m_ExtraColour;
+    static int32 m_ExtraColourWeatherType;
     static bool m_bExtraColourOn;
     static float m_ExtraColourInter;
     static CVector m_vecDirnLightToSun;
@@ -169,7 +169,7 @@ public:
     static float m_BrightnessAddedToAmbientRed;
     static float m_BrightnessAddedToAmbientGreen;
     static float m_BrightnessAddedToAmbientBlue;
-    static UInt32 m_CurrentStoredValue;
+    static uint32 m_CurrentStoredValue;
     static CVector m_VectorToSun[16];
     static float m_fShadowFrontX[16];
     static float m_fShadowFrontY[16];
@@ -274,19 +274,19 @@ public:
     {
         return m_CurrentColours.m_fPostFx2Alpha;
     }
-    static Int32 GetHighLightMinIntensity()
+    static int32 GetHighLightMinIntensity()
     {
         return m_CurrentColours.m_nHighLightMinIntensity;
     }
-    static UInt8 GetBelowHorizonGreyRed()
+    static uint8 GetBelowHorizonGreyRed()
     {
         return m_BelowHorizonGrey.red;
     }
-    static UInt8 GetBelowHorizonGreyGreen()
+    static uint8 GetBelowHorizonGreyGreen()
     {
         return m_BelowHorizonGrey.green;
     }
-    static UInt8 GetBelowHorizonGreyBlue()
+    static uint8 GetBelowHorizonGreyBlue()
     {
         return m_BelowHorizonGrey.blue;
     }
@@ -295,9 +295,9 @@ public:
     static void Update();
     static void CalcColoursForPoint(CVector Coors, CColourSet* pResult);
     static float FindFarClipForCoors(CVector Coors);
-    static void StartExtraColour(Int32 ExtraColour, bool bFade);
+    static void StartExtraColour(int32 ExtraColour, bool bFade);
     static void StopExtraColour(bool bFade);
-    static void AddOne(CBox& bBox, Int16 farClip, Int32 index, float percentage, float range, float LODMult);
+    static void AddOne(CBox& bBox, int16 farClip, int32 index, float percentage, float range, float LODMult);
     static void FindTimeCycleBox(CVector vec, CTimeCycleBox** ppCurrentTCB, float* pBoxStrength, bool bLOD, bool bFarClip, CTimeCycleBox* pAlreadyFoundBox);
     static void SetConstantParametersForPostFX();
 
@@ -370,11 +370,11 @@ public:
     static float GetAmbientGreen_BeforeBrightness();
     static float GetAmbientRed_BeforeBrightness();
     static float GetAmbientBlue_BeforeBrightness();
-    static Int16 GetLightShadowStrength()
+    static int16 GetLightShadowStrength()
     {
         return m_CurrentColours.m_nLightShadowStrength;
     }
-    static Int16 GetPoleShadowStrength()
+    static int16 GetPoleShadowStrength()
     {
         return m_CurrentColours.m_nPoleShadowStrength;
     }

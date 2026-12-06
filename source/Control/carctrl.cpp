@@ -87,17 +87,17 @@
 #include "../Weapons/ProjectileInfo.h"
 
 int32 CCarCtrl::NumRandomCars = 0;
-Int32 CCarCtrl::NumLawEnforcerCars = 0;
+int32 CCarCtrl::NumLawEnforcerCars = 0;
 int32 CCarCtrl::NumMissionCars = 0;
 int32 CCarCtrl::NumParkedCars = 0;
 int32 CCarCtrl::NumPermanentVehicles = 0;
 bool CCarCtrl::bCarIsBeingCreated = false;
 
 CVehicle* apCarsToKeep[NUM_CARS_TO_KEEP];
-UInt32 aCarsToKeepTime[NUM_CARS_TO_KEEP];
+uint32 aCarsToKeepTime[NUM_CARS_TO_KEEP];
 
-Int32 SequenceElements;
-Int32 SequenceRandomOffset;
+int32 SequenceElements;
+int32 SequenceRandomOffset;
 bool bSequenceOtherWay;
 
 // The vehicle pool's out-of-line GetIndex. The original reads the flags as [index + flags] (movzx eax, byte ptr
@@ -110,7 +110,7 @@ static const float PED_HORN_DISTANCE_SQR = 49.0f;
 
 void CCarCtrl::Init()
 {
-    Int32 C;
+    int32 C;
 
     NumLawEnforcerCars = NumRandomCars = 0;
     NumMissionCars = 0;
@@ -129,7 +129,7 @@ void CCarCtrl::Init()
 
 void CCarCtrl::ReInit()
 {
-    Int32 C;
+    int32 C;
 
     NumLawEnforcerCars = NumRandomCars = 0;
     NumMissionCars = 0;
@@ -146,7 +146,7 @@ void CCarCtrl::ReInit()
     CPopulation::m_LoadedBoats.Clear();
 }
 
-CVehicle* CCarCtrl::GetNewVehicleDependingOnCarModel(Int32 CarModel, UInt8 CreatedBy)
+CVehicle* CCarCtrl::GetNewVehicleDependingOnCarModel(int32 CarModel, uint8 CreatedBy)
 {
     CVehicle* pNewVehicle;
 
@@ -188,7 +188,7 @@ CVehicle* CCarCtrl::GetNewVehicleDependingOnCarModel(Int32 CarModel, UInt8 Creat
     return pNewVehicle;
 }
 
-void CCarCtrl::InitSequence(Int32 NumElements)
+void CCarCtrl::InitSequence(int32 NumElements)
 {
     SequenceElements = NumElements;
 
@@ -200,7 +200,7 @@ void CCarCtrl::InitSequence(Int32 NumElements)
         bSequenceOtherWay = false;
 }
 
-Int32 CCarCtrl::FindSequenceElement(Int32 Element)
+int32 CCarCtrl::FindSequenceElement(int32 Element)
 {
     if (bSequenceOtherWay)
     {
@@ -237,7 +237,7 @@ Int32 CCarCtrl::FindSequenceElement(Int32 Element)
 //   plain local, not a static) and Android's. Its TempVec (753, the same group) isn't declared: as a CVector it changes
 //   this function's code (1960 bytes from +68; rmt, 2026-11-21).
 
-CVehicle* CCarCtrl::CreateCarForScript(Int32 ModelIndex, CVector vecPosition, bool bAddToMissionCleanup)
+CVehicle* CCarCtrl::CreateCarForScript(int32 ModelIndex, CVector vecPosition, bool bAddToMissionCleanup)
 {
     CBoat* pNewBoat;
     CVehicle* pNewVehicle;
@@ -565,7 +565,7 @@ void CCarCtrl::PossiblyRemoveVehicle(CVehicle* pVehicle)
 }
 
 // (r4b, 2026-11-25) MATCHES with no invented part. The dead debug-flag block after the status test (FAKEMATCH #2730)
-// is gone: the wobble lines' Int32 cast sits on the link's index, as libGTASA's columns give (see DirVec1's note),
+// is gone: the wobble lines' int32 cast sits on the link's index, as libGTASA's columns give (see DirVec1's note),
 // rather than on the sum, and with it cl 13 numbers the seed and link2's temporaries the original's way. The notes
 // below are the history; their temporary counts describe the old cast-on-the-sum text.
 // (close2, 2026-11-15) MATCHED with two parts tagged under #2730, the dead block after the status test and Interp's
@@ -590,7 +590,7 @@ void CCarCtrl::PossiblyRemoveVehicle(CVehicle* pVehicle)
 // the movsx at cycle 50 from the imul at 40, the fstp at 53). The same block at the function's top also turns the
 // time test's sum. So the original's text has about 62 fewer temporaries ahead of the wobble (seed at 1011-1023);
 // 95 dead statements are a measurement, not a form.
-// (fresh3, 2026-11-15) The time test is `((Int64)CTimer::GetTimeInMilliseconds()) >= (TimeToLeaveLink +
+// (fresh3, 2026-11-15) The time test is `((int64)CTimer::GetTimeInMilliseconds()) >= (TimeToLeaveLink +
 // TimeToGetToNextLink)`: one cast in brackets on the timer, the sum widened implicitly. libGTASA's row 3024 has the
 // same column gaps (33, 57, 73) as Android's `((double)...)` spelling, where ours with two casts had 32, 63, 79; PC's
 // asm needs the 64-bit integer compare, which the double form doesn't give under cl 13 (1099 bytes). Same code
@@ -631,7 +631,7 @@ void CCarCtrl::PossiblyRemoveVehicle(CVehicle* pVehicle)
 // differs (648 bytes, 47 instructions): the original works out the x and y wobble sums separately (cl merges ours),
 // stores DirVec1.z and DirVec2.z later, and keeps the second OneWayLaneOffset's link pointer in another register.
 // Brackets round Interp's quotient and DirVec1.x's product took it from 716 bytes; separate z stores in either
-// order and (UInt16)/(Int16)/(UInt8)/(Int32)/(UInt32) casts on either wobble sum didn't help
+// order and (uint16)/(int16)/(uint8)/(int32)/(uint32) casts on either wobble sum didn't help
 // Also unchanged (p2d): the link written before RandomSeed in either or both wobble sums of either link (cl still
 // shares one sum), and each CVector local hoisted.
 // (rgn2, 2026-11-13) Not a scheduler-region case: the first difference (Interp's fstp after DirXb's movsx, 436614)
@@ -648,17 +648,17 @@ void CCarCtrl::PossiblyRemoveVehicle(CVehicle* pVehicle)
 // for the wobble sums, so the stores, the z order and the link registers above are cl 13's own: Steam keeps RandomSeed
 // in one register for both links but adds it to each link TWICE (`lea edx, [eax + ecx]` for x, `add ecx, eax; sar ecx,
 // 3` for y), where VC10 shares one sum as cl 13 does. So the two sums differ as expressions in the original. The link
-// written first in y, (UInt32)/(Int32) casts and no Int32 cast leave one sum; (UInt16) on the y sums splits them with
+// written first in y, (uint32)/(int32) casts and no int32 cast leave one sum; (uint16) on the y sums splits them with
 // `shr` (VC10 33 -> 27 masked, cl 13 24 -> 41), on the x sums with Steam's `sar` but later scheduled (35; cl 13 43);
 // `/ 8` and `% 8` add sign fixes.
 // (steam3, 2026-11-14) Since solo60's wobble casts below, VC10 compiles this text to Steam's 438c50 exactly (dual.py:
 // `VC10 matches Steam`), so it is the re-release's source; cl 13's 13 masked instructions (Interp's fstp, DirVec2's
 // operand order) are 1.0's numbering, not a statement. It isn't dual, as the cl 13 side isn't SecuROM's bytes.
 // (solo60, 2026-11-14) 648 -> 110 bytes (24 -> 13 masked). The wobble is GetIndex() (cl drops its 0x3ff mask, as
-// & 7 and >> 3 & 7 only read the low bits), and the y sums are cast to Int32 before the shift: the original's `sar` needs a signed sum, and
+// & 7 and >> 3 & 7 only read the low bits), and the y sums are cast to int32 before the shift: the original's `sar` needs a signed sum, and
 // that signed add is a separate expression from the x line's unsigned one, so cl no longer shares it. libGTASA's rows
 // for 3062/3064 put the &, - and * at the columns of Android's text, so the cast sits where it adds no characters,
-// `(((Int32)(Seed + Link.GetIndex()) >> 3) & 7)` for Android's `(Int32)(((Seed + Link.GetIndex()) >> 3) & 7)`: with
+// `(((int32)(Seed + Link.GetIndex()) >> 3) & 7)` for Android's `(int32)(((Seed + Link.GetIndex()) >> 3) & 7)`: with
 // it line-diff has no hunk on any wobble line. The DirVec1.x bracket is gone (it now costs 61 bytes). Still off:
 // (1) Interp's fstp issues before DirXb's movsx (x87c's note above); (2) DirVec2's sums take the link first (`lea edx,
 // [ecx+eax]`, `add ecx, eax`) where the original takes the seed first, and with that the z stores issue early. The
@@ -702,7 +702,7 @@ void CCarCtrl::UpdateCarOnRails(CVehicle* pVehicle)
         default:
             SlowCarOnRailsDownForTrafficAndLights(pVehicle);
 
-            if (((Int64)CTimer::GetTimeInMilliseconds()) >= (pVehicle->AutoPilot.TimeToLeaveLink + pVehicle->AutoPilot.TimeToGetToNextLink))
+            if (((int64)CTimer::GetTimeInMilliseconds()) >= (pVehicle->AutoPilot.TimeToLeaveLink + pVehicle->AutoPilot.TimeToGetToNextLink))
             {
                 PickNextNodeAccordingStrategy(pVehicle);
             }
@@ -732,13 +732,13 @@ void CCarCtrl::UpdateCarOnRails(CVehicle* pVehicle)
 
             {
                 CVector DirVec1, DirVec2;
-                // the Int32 cast is on the link's index, not on the sum: libGTASA's rows for 3061/3063 put the `+` 49
+                // the int32 cast is on the link's index, not on the sum: libGTASA's rows for 3061/3063 put the `+` 49
                 // columns before the `&` (21 after RandomSeed's load), which the cast on the index gives and the cast on
                 // the sum (42) doesn't. The sum is signed either way, so the y lines keep their `sar`
-                DirVec1.x = (((pVehicle->RandomSeed + (Int32)pVehicle->AutoPilot.OldLink.GetIndex()) & 7) - 3) * CAR_ON_RAILS_DIR_WOBBLE;
-                DirVec1.y = ((((pVehicle->RandomSeed + (Int32)pVehicle->AutoPilot.OldLink.GetIndex()) >> 3) & 7) - 3) * CAR_ON_RAILS_DIR_WOBBLE;
-                DirVec2.x = (((pVehicle->RandomSeed + (Int32)pVehicle->AutoPilot.NewLink.GetIndex()) & 7) - 3) * CAR_ON_RAILS_DIR_WOBBLE;
-                DirVec2.y = ((((pVehicle->RandomSeed + (Int32)pVehicle->AutoPilot.NewLink.GetIndex()) >> 3) & 7) - 3) * CAR_ON_RAILS_DIR_WOBBLE;
+                DirVec1.x = (((pVehicle->RandomSeed + (int32)pVehicle->AutoPilot.OldLink.GetIndex()) & 7) - 3) * CAR_ON_RAILS_DIR_WOBBLE;
+                DirVec1.y = ((((pVehicle->RandomSeed + (int32)pVehicle->AutoPilot.OldLink.GetIndex()) >> 3) & 7) - 3) * CAR_ON_RAILS_DIR_WOBBLE;
+                DirVec2.x = (((pVehicle->RandomSeed + (int32)pVehicle->AutoPilot.NewLink.GetIndex()) & 7) - 3) * CAR_ON_RAILS_DIR_WOBBLE;
+                DirVec2.y = ((((pVehicle->RandomSeed + (int32)pVehicle->AutoPilot.NewLink.GetIndex()) >> 3) & 7) - 3) * CAR_ON_RAILS_DIR_WOBBLE;
                 DirVec1.x += OldDirX;
                 DirVec1.y += OldDirY;
                 DirVec2.x += NewDirX;
@@ -771,8 +771,8 @@ void CCarCtrl::UpdateCarOnRails(CVehicle* pVehicle)
 float CCarCtrl::FindMaximumSpeedForThisCarInTraffic(CVehicle* pVehicle)
 {
     float MinX, MinY, MaxX, MaxY, MaxSpeed;
-    Int32 nLeft, nTop, nRight, nBottom;
-    Int32 LoopX, LoopY;
+    int32 nLeft, nTop, nRight, nBottom;
+    int32 LoopX, LoopY;
 
     if (pVehicle->AutoPilot.DrivingMode == CAutoPilot::DRIVINGMODE_AVOIDCARS || pVehicle->AutoPilot.DrivingMode == CAutoPilot::DRIVINGMODE_PLOUGHTHROUGH ||
         pVehicle->AutoPilot.DrivingMode == CAutoPilot::DRIVINGMODE_AVOIDCARS_OBEYLIGHTS)
@@ -785,10 +785,10 @@ float CCarCtrl::FindMaximumSpeedForThisCarInTraffic(CVehicle* pVehicle)
     MinY = pVehicle->GetPosition().y - TRAFFIC_SCAN_RANGE;
     MaxY = pVehicle->GetPosition().y + TRAFFIC_SCAN_RANGE;
 
-    nLeft = MAX((Int32)SECTOR_FROM_COORD(MinX), 0);
-    nBottom = MAX((Int32)SECTOR_FROM_COORD(MinY), 0);
-    nRight = MIN((Int32)SECTOR_FROM_COORD(MaxX), NUM_SECTORS_X - 1);
-    nTop = MIN((Int32)SECTOR_FROM_COORD(MaxY), NUM_SECTORS_Y - 1);
+    nLeft = MAX((int32)SECTOR_FROM_COORD(MinX), 0);
+    nBottom = MAX((int32)SECTOR_FROM_COORD(MinY), 0);
+    nRight = MIN((int32)SECTOR_FROM_COORD(MaxX), NUM_SECTORS_X - 1);
+    nTop = MIN((int32)SECTOR_FROM_COORD(MaxY), NUM_SECTORS_Y - 1);
 
     CWorld::AdvanceCurrentScanCode();
 
@@ -826,8 +826,8 @@ float CCarCtrl::FindMaximumSpeedForThisCarInTraffic(CVehicle* pVehicle)
 void CCarCtrl::ScanForPedDanger(CVehicle* pVehicle)
 {
     float MinX, MinY, MaxX, MaxY, MaxSpeed;
-    Int32 nLeft, nTop, nRight, nBottom;
-    Int32 LoopX, LoopY;
+    int32 nLeft, nTop, nRight, nBottom;
+    int32 LoopX, LoopY;
 
     float fAvoidBlockSize = (pVehicle == FindPlayerVehicle()) ? PED_DANGER_SCAN_RANGE_PLAYER : PED_DANGER_SCAN_RANGE;
 
@@ -838,10 +838,10 @@ void CCarCtrl::ScanForPedDanger(CVehicle* pVehicle)
     MinY = pVehicle->GetPosition().y - fAvoidBlockSize;
     MaxY = pVehicle->GetPosition().y + fAvoidBlockSize;
 
-    nLeft = MAX((Int32)SECTOR_FROM_COORD(MinX), 0);
-    nBottom = MAX((Int32)SECTOR_FROM_COORD(MinY), 0);
-    nRight = MIN((Int32)SECTOR_FROM_COORD(MaxX), NUM_SECTORS_X - 1);
-    nTop = MIN((Int32)SECTOR_FROM_COORD(MaxY), NUM_SECTORS_Y - 1);
+    nLeft = MAX((int32)SECTOR_FROM_COORD(MinX), 0);
+    nBottom = MAX((int32)SECTOR_FROM_COORD(MinY), 0);
+    nRight = MIN((int32)SECTOR_FROM_COORD(MaxX), NUM_SECTORS_X - 1);
+    nTop = MIN((int32)SECTOR_FROM_COORD(MaxY), NUM_SECTORS_Y - 1);
 
     CWorld::AdvanceCurrentScanCode();
 
@@ -1162,7 +1162,7 @@ void CCarCtrl::SlowCarDownForOtherCar(CEntity* pEntity, CVehicle* pVehicle, floa
 float CCarCtrl::TestCollisionBetween2MovingRects(CVehicle* pHis, CVehicle* pOurs, float HisSpeedX, float HisSpeedY, CVector* pOurFront, CVector* pHisFront)
 {
     float ReturnVal, ChangeInDist, DistFromCentralLine;
-    Int16 HisPoints;
+    int16 HisPoints;
     CVector LineStart;
     float MinVal1, MaxVal1, MinVal2, MaxVal2;
     float CrossVal, MinVal;
@@ -1344,7 +1344,7 @@ float CCarCtrl::TestCollisionBetween2MovingRects(CVehicle* pHis, CVehicle* pOurs
 float CCarCtrl::TestCollisionBetween2MovingRects_OnlyFrontBumper(CVehicle* pHis, CVehicle* pOurs, float HisSpeedX, float HisSpeedY, CVector* pOurFront, CVector* pHisFront)
 {
     float ReturnVal;
-    Int16 HisPoints;
+    int16 HisPoints;
     CVector LineStart;
 
     float HisCarX = pHis->GetPosition().x;
@@ -1470,8 +1470,8 @@ void CCarCtrl::SlowCarDownForObject(CEntity* pEntity, CVehicle* pVehicle, float*
 float CCarCtrl::FindAngleToWeaveThroughTraffic(CVehicle* pVehicle, CPhysical* pException, float Direction, float CarOrientation, float CheckDistMult)
 {
     float MinX, MinY, MaxX, MaxY;
-    Int32 nLeft, nTop, nRight, nBottom;
-    Int32 LoopX, LoopY;
+    int32 nLeft, nTop, nRight, nBottom;
+    int32 LoopX, LoopY;
     float LeftAngle, RightAngle, OrientationDiff, Diff1, Diff2;
     float LeftAngleOld, RightAngleOld;
     float Speed, SpeedMult;
@@ -1485,10 +1485,10 @@ float CCarCtrl::FindAngleToWeaveThroughTraffic(CVehicle* pVehicle, CPhysical* pE
     MinY = pVehicle->GetPosition().y - SpeedMult * WEAVE_SCAN_RANGE * CheckDistMult;
     MaxY = pVehicle->GetPosition().y + SpeedMult * WEAVE_SCAN_RANGE * CheckDistMult;
 
-    nLeft = MAX((Int32)SECTOR_FROM_COORD(MinX), 0);
-    nBottom = MAX((Int32)SECTOR_FROM_COORD(MinY), 0);
-    nRight = MIN((Int32)SECTOR_FROM_COORD(MaxX), NUM_SECTORS_X - 1);
-    nTop = MIN((Int32)SECTOR_FROM_COORD(MaxY), NUM_SECTORS_Y - 1);
+    nLeft = MAX((int32)SECTOR_FROM_COORD(MinX), 0);
+    nBottom = MAX((int32)SECTOR_FROM_COORD(MinY), 0);
+    nRight = MIN((int32)SECTOR_FROM_COORD(MaxX), NUM_SECTORS_X - 1);
+    nTop = MIN((int32)SECTOR_FROM_COORD(MaxY), NUM_SECTORS_Y - 1);
 
     LeftAngle = RightAngle = Direction;
 
@@ -1828,7 +1828,7 @@ void CCarCtrl::WeaveForOtherCar(CEntity* pEntity, CVehicle* pVehicle, float* pLe
     float OurMoveSpeed = CMaths::Sqrt(pVehicle->m_vecMoveSpeed.x * pVehicle->m_vecMoveSpeed.x + pVehicle->m_vecMoveSpeed.y * pVehicle->m_vecMoveSpeed.y);
 
     // Turn each free angle outwards 6 degrees at a time (at most 8 times) until we'd miss the other car
-    Int32 Tests;
+    int32 Tests;
     Tests = 0;
     while (Tests < WEAVE_MAX_ANGLE_STEPS &&
            TestForThisAngle(*pLeftAngle, &Line1Start, &Line1Delta, &Line2Start, &Line2Delta, &Line1Start_Other, &Line1Delta_Other, &Line2Start_Other, &Line2Delta_Other,
@@ -2087,7 +2087,7 @@ bool CCarCtrl::PickNextNodeAccordingStrategy(CVehicle* pVehicle)
 bool CCarCtrl::IsThisAnAppropriateNode(CVehicle* pVehicle, CNodeAddress VeryOldNode, CNodeAddress OldNode, CNodeAddress CandidateNode, bool bGoingAgainstTraffic,
                                        bool bGoingDownOneWayStreet)
 {
-    Int16 Num;
+    int16 Num;
 
     if (!ThePaths.IsRegionLoaded(CandidateNode))
         return false;
@@ -2208,22 +2208,22 @@ bool CCarCtrl::IsThisAnAppropriateNode(CVehicle* pVehicle, CNodeAddress VeryOldN
 // FoundNewLink in each success block; FoundNewLink is Android's declaration, unused here but still counted.
 void CCarCtrl::PickNextNodeRandomly(CVehicle* pVehicle)
 {
-    Int32 Loop;
+    int32 Loop;
     CNodeAddress CurrNode, FromNode;
     CLinkAddress TempLink, FoundNewLink;
-    Int32 Neighbours, RandomNeighbour, LanesToChooseFrom;
+    int32 Neighbours, RandomNeighbour, LanesToChooseFrom;
     float NewDirX, NewDirY, OldDirX, OldDirY;
-    UInt8 AllowedDirs, PathDirection;
+    uint8 AllowedDirs, PathDirection;
     bool bComingOutOfOneWayStreet, bSharpTurn, bGoingIntoOneWayStreet, GoingAgainstTraffic;
     float OldLaneOffset, NewLaneOffset;
     // Named limits (fmb, 2026-11-24; was FAKEMATCH #3014's five locals the DWARF doesn't have): five more symbols
     // here move the long-link test's GetCoors().y fields up a pool, so its sum takes the x term first, as the original
     // does (5 to 13 match, 0 to 4 don't)
-    const Int32 MinLanesForTurnsOnly = 3;    // from three lanes up the middle ones don't turn
-    const Int32 DeliveryWaitTime = 10000;    // ms at a deliveries node
+    const int32 MinLanesForTurnsOnly = 3;    // from three lanes up the middle ones don't turn
+    const int32 DeliveryWaitTime = 10000;    // ms at a deliveries node
     const float LongLinkSqr = 16.0f * 16.0f; // links longer than 16 change lanes now and then
-    const Int32 MinLaneChangeCounter = 4;
-    const Int32 MinTimeToGetToNextLink = 10; // ms
+    const int32 MinLaneChangeCounter = 4;
+    const int32 MinTimeToGetToNextLink = 10; // ms
 
     bComingOutOfOneWayStreet = false;
     if (pVehicle->ForcedRandomSeed)
@@ -2538,7 +2538,7 @@ bool CCarCtrl::ThisVehicleShouldTryNotToTurn(CVehicle* pVehicle)
     return false;
 }
 
-UInt8 CCarCtrl::FindPathDirection(CNodeAddress OldNode, CNodeAddress CurrentNode, CNodeAddress NewNode, bool* pSharpTurn)
+uint8 CCarCtrl::FindPathDirection(CNodeAddress OldNode, CNodeAddress CurrentNode, CNodeAddress NewNode, bool* pSharpTurn)
 {
     float Length, DeltaOldY, DeltaOldX, DeltaNewY, DeltaNewX, DotProduct, CrossProduct;
     *pSharpTurn = false;
@@ -2608,14 +2608,14 @@ UInt8 CCarCtrl::FindPathDirection(CNodeAddress OldNode, CNodeAddress CurrentNode
 // PickNextNodeToFollowPath may be the same TargetX/TargetY-style dropped locals).
 bool CCarCtrl::PickNextNodeToChaseCar(CVehicle* pVehicle, float CarX, float CarY, float CarZ, CVehicle* pCarWeChase)
 {
-    Int16 NeighLoop;
+    int16 NeighLoop;
     CNodeAddress FromNode, CurrNode, CandidateNode, ClosestCandidate;
-    Int16 ClosestNeighbour, Neighbours, LanesToChooseFrom;
+    int16 ClosestNeighbour, Neighbours, LanesToChooseFrom;
     float OldDirX, OldDirY, NewDirX, NewDirY;
     float ClosestOrientation, TargetOrientation, NodeOrientation, TargetX, TargetY;
     float OldLaneOffset, NewLaneOffset;
     CNodeAddress NodeList[2];
-    Int16 NodesGiven;
+    int16 NodesGiven;
     float Dist, NodeSearchDist;
 
     NodeSearchDist = PF_HUGE_DIST;
@@ -2787,15 +2787,15 @@ bool CCarCtrl::PickNextNodeToChaseCar(CVehicle* pVehicle, float CarX, float CarY
 // FAKEMATCH (#2104): a count pad spread over the body. NumPathNodes, NumPathNodesLeft, NextNode, TimeToLeaveLink,
 // bForwards, Rand, bFastLane, NewLinkLaneOffset, TimeToGetToNextLink, bRegionLoaded and SpecialFunction (11) are there
 // to be counted: without them the long-link test's squared distance takes its terms in another order and other
-// registers (TimeToLeaveLink has to be a UInt32, like the timer it's compared with; an Int32 gives the other order).
+// registers (TimeToLeaveLink has to be a uint32, like the timer it's compared with; an int32 gives the other order).
 // Each is read once where the text would read the member or call in place; libGTASA's DWARF has none of them (its
 // locals are the text's), and NumPathNodes/NumPathNodesLeft read the same member twice. They replaced 11 unused locals
 // and an increment in #4067 (pad2); the tag is back after aud44's audit, 2026-11-24.
 bool CCarCtrl::PickNextNodeToFollowPath(CVehicle* pVehicle)
 {
-    Int16 Link;
+    int16 Link;
     CNodeAddress FromNode, CurrNode;
-    Int16 LanesToChooseFrom;
+    int16 LanesToChooseFrom;
     float NewDirY, OldDirY, NewDirX, OldDirX;
     float OldLaneOffset, NewLaneOffset;
 
@@ -2810,7 +2810,7 @@ bool CCarCtrl::PickNextNodeToFollowPath(CVehicle* pVehicle)
         ThePaths.DoPathSearch(PFGRAPH_CARS, pVehicle->GetPosition(), pVehicle->AutoPilot.NewNode, pVehicle->AutoPilot.TargetCoors, pVehicle->AutoPilot.aPathNodeList,
                               &pVehicle->AutoPilot.NumPathNodes, CAutoPilot::CAR_NUM_PATHNODES_LOOKAHEAD, NULL, PF_HUGE_DIST, NULL, PF_HUGE_DIST,
                               pVehicle->AutoPilot.bDontGoAgainstTraffic, EmptyNodeAddress, pVehicle->GetModelIndex() == MODEL_VORTEX, false);
-        Int16 NumPathNodes = pVehicle->AutoPilot.NumPathNodes;
+        int16 NumPathNodes = pVehicle->AutoPilot.NumPathNodes;
         if (NumPathNodes < 2)
             return true;
 
@@ -2820,7 +2820,7 @@ bool CCarCtrl::PickNextNodeToFollowPath(CVehicle* pVehicle)
         if (pVehicle->AutoPilot.NewNode == pVehicle->AutoPilot.aPathNodeList[0])
             pVehicle->AutoPilot.RemoveOnePathNode();
 
-        Int16 NumPathNodesLeft = pVehicle->AutoPilot.NumPathNodes;
+        int16 NumPathNodesLeft = pVehicle->AutoPilot.NumPathNodes;
         if (NumPathNodesLeft < 1)
             return true;
     }
@@ -2831,7 +2831,7 @@ bool CCarCtrl::PickNextNodeToFollowPath(CVehicle* pVehicle)
     pVehicle->AutoPilot.NewNode = NextNode;
     pVehicle->AutoPilot.RemoveOnePathNode();
 
-    UInt32 TimeToLeaveLink = pVehicle->AutoPilot.TimeToLeaveLink + pVehicle->AutoPilot.TimeToGetToNextLink;
+    uint32 TimeToLeaveLink = pVehicle->AutoPilot.TimeToLeaveLink + pVehicle->AutoPilot.TimeToGetToNextLink;
     pVehicle->AutoPilot.TimeToLeaveLink = TimeToLeaveLink;
 
     pVehicle->AutoPilot.VeryOldLink = pVehicle->AutoPilot.OldLink;
@@ -2875,7 +2875,7 @@ bool CCarCtrl::PickNextNodeToFollowPath(CVehicle* pVehicle)
                     (ThePaths.FindLinkPointer(pVehicle->AutoPilot.NewLink)->GetCoorsY() - ThePaths.FindLinkPointer(pVehicle->AutoPilot.OldLink)->GetCoorsY()) >
             LANE_CHANGE_MIN_LINK_LENGTH * LANE_CHANGE_MIN_LINK_LENGTH)
         {
-            Int32 Rand = CGeneral::GetRandomNumber();
+            int32 Rand = CGeneral::GetRandomNumber();
             if ((Rand & 0x600) == 0)
             {
                 if (CGeneral::GetRandomTrueFalse())
@@ -2913,14 +2913,14 @@ bool CCarCtrl::PickNextNodeToFollowPath(CVehicle* pVehicle)
                                       DIRB_TO_FLT(ThePaths.FindLinkPointer(pVehicle->AutoPilot.NewLink)->DirXb) * pVehicle->AutoPilot.InvertDirNewLink,
                                       DIRB_TO_FLT(ThePaths.FindLinkPointer(pVehicle->AutoPilot.NewLink)->DirYb) * pVehicle->AutoPilot.InvertDirNewLink);
 
-    Int32 TimeToGetToNextLink = MAX(pVehicle->AutoPilot.TimeToGetToNextLink, MIN_TIME_TO_GET_TO_NEXT_LINK);
+    int32 TimeToGetToNextLink = MAX(pVehicle->AutoPilot.TimeToGetToNextLink, MIN_TIME_TO_GET_TO_NEXT_LINK);
     pVehicle->AutoPilot.TimeToGetToNextLink = TimeToGetToNextLink;
 
     bool bRegionLoaded = ThePaths.IsRegionLoaded(pVehicle->AutoPilot.NewNode);
     if (bRegionLoaded)
     {
         CPathNode* pNode = ThePaths.FindNodePointer(pVehicle->AutoPilot.NewNode);
-        UInt8 SpecialFunction = pNode->SpecialFunction;
+        uint8 SpecialFunction = pNode->SpecialFunction;
         if (SpecialFunction == CPathNode::SPECIAL_PARKING_PERPENDICULAR)
         {
             SwitchVehicleToRealPhysics(pVehicle);
@@ -2946,7 +2946,7 @@ void CCarCtrl::SwitchBetweenPhysicsAndGhost(CVehicle* pVehicle)
             pVehicle->SetStatus(STATUS_GHOST);
             if (pVehicle->GetVehicleType() == VEHICLE_TYPE_CAR)
             {
-                for (Int32 C = 0; C <= REAR_RIGHT_WHEEL; C++)
+                for (int32 C = 0; C <= REAR_RIGHT_WHEEL; C++)
                     ((CAutomobile*)pVehicle)->Damage.SetWheelStatus(C, DT_WHEEL_INTACT);
             }
         }
@@ -4306,7 +4306,7 @@ void CCarCtrl::SteerAICarWithPhysicsFollowPath_Racing(CVehicle* pVehicle, float*
         pVehicle->AutoPilot.InvertDirOldLink = pVehicle->AutoPilot.InvertDirNewLink;
         pVehicle->AutoPilot.OldLane = pVehicle->AutoPilot.NewLane;
 
-        Int32 Link;
+        int32 Link;
 
         // find the link between the old and the new node
         Link = 0;
@@ -4334,7 +4334,7 @@ void CCarCtrl::SteerAICarWithPhysicsFollowPath_Racing(CVehicle* pVehicle, float*
 
     // the links ahead of us, to look for bends
     CLinkAddress Links[RACING_NUM_LINKS];
-    Int8 InvertDirLinks[RACING_NUM_LINKS];
+    int8 InvertDirLinks[RACING_NUM_LINKS];
     CNodeAddress Nodes[RACING_NUM_LINKS];
 
     Links[0] = pVehicle->AutoPilot.OldLink;
@@ -4345,7 +4345,7 @@ void CCarCtrl::SteerAICarWithPhysicsFollowPath_Racing(CVehicle* pVehicle, float*
     InvertDirLinks[1] = pVehicle->AutoPilot.InvertDirNewLink;
     Nodes[1] = pVehicle->AutoPilot.NewNode;
 
-    for (Int32 C = 0; C < 4; C++)
+    for (int32 C = 0; C < 4; C++)
     {
         if (C < pVehicle->AutoPilot.NumPathNodes)
         {
@@ -4377,7 +4377,7 @@ void CCarCtrl::SteerAICarWithPhysicsFollowPath_Racing(CVehicle* pVehicle, float*
         }
     }
 
-    for (Int32 C = 6; C < RACING_NUM_LINKS; C++)
+    for (int32 C = 6; C < RACING_NUM_LINKS; C++)
     {
         Links[C].SetEmpty();
         Nodes[C].SetEmpty();
@@ -4386,7 +4386,7 @@ void CCarCtrl::SteerAICarWithPhysicsFollowPath_Racing(CVehicle* pVehicle, float*
     SpeedMultiplierBend = 1.0f;
     CLinkAddress TurnLink;
 
-    for (Int32 TurnsAhead = 0; TurnsAhead < 4; TurnsAhead++)
+    for (int32 TurnsAhead = 0; TurnsAhead < 4; TurnsAhead++)
     {
         if (DealWithBend_Racing(pVehicle, Links[TurnsAhead], Links[TurnsAhead + 1], Links[TurnsAhead + 2], Links[TurnsAhead + 3], InvertDirLinks[TurnsAhead],
                                 InvertDirLinks[TurnsAhead + 1], InvertDirLinks[TurnsAhead + 2], InvertDirLinks[TurnsAhead + 3], Speed, &TargetOrientation, &SpeedMultiplierBend,
@@ -4405,7 +4405,7 @@ void CCarCtrl::SteerAICarWithPhysicsFollowPath_Racing(CVehicle* pVehicle, float*
         // no bend ahead: keep pointing the way we go, clipped to the links ahead
         TargetOrientation = CarOrientation;
 
-        for (Int32 C = 5; C >= 2; C--)
+        for (int32 C = 5; C >= 2; C--)
         {
             if (!Links[C].IsEmpty())
             {
@@ -4525,8 +4525,8 @@ void CCarCtrl::SteerAICarWithPhysicsFollowPath_Racing(CVehicle* pVehicle, float*
 // Unlike Android: the angles are `n * PI / 180.0f` (their last bit differs from Android's literals), each IsEmpty() test
 // returns on its own (the first one before the registers are saved), the direction products are bracketed, and
 // SteerInForBend isn't a local: the original computes `2 * OrientationDiff / PI` again at each use.
-bool CCarCtrl::DealWithBend_Racing(CVehicle* pVehicle, CLinkAddress Link1, CLinkAddress Link2, CLinkAddress Link3, CLinkAddress Link4, Int8 InvertDirLink1, Int8 InvertDirLink2,
-                                   Int8 InvertDirLink3, Int8 InvertDirLink4, float Speed, float* pTargetOrientation, float* pSpeedMultiplierBend, float* pBendAngle,
+bool CCarCtrl::DealWithBend_Racing(CVehicle* pVehicle, CLinkAddress Link1, CLinkAddress Link2, CLinkAddress Link3, CLinkAddress Link4, int8 InvertDirLink1, int8 InvertDirLink2,
+                                   int8 InvertDirLink3, int8 InvertDirLink4, float Speed, float* pTargetOrientation, float* pSpeedMultiplierBend, float* pBendAngle,
                                    float* pDistToBend, CVector* pInPoint)
 {
     float MinimumTurn, MinimumTurn_WideRoad, SlowdownForBend;
@@ -4733,7 +4733,7 @@ void CCarCtrl::FindIntersection2Lines(float Center1X, float Center1Y, float Dir1
     *pResultY = Center1Y + Dir1Y * AlongLine;
 }
 
-void CCarCtrl::ClipTargetOrientationToLink(CVehicle* pVehicle, CLinkAddress Link, Int8 InvertDirLink, float* pTargetOrientation, float LinkCoorsX, float LinkCoorsY)
+void CCarCtrl::ClipTargetOrientationToLink(CVehicle* pVehicle, CLinkAddress Link, int8 InvertDirLink, float* pTargetOrientation, float LinkCoorsX, float LinkCoorsY)
 {
     float RoadWidthLeft, RoadWidthRight;
 
@@ -5236,7 +5236,7 @@ void CCarCtrl::SteerAICarParkParallel(CVehicle* pCar, float* pSteerAngle, float*
             {
                 pCar->pDriver->GetPedIntelligence()->AddTaskPrimary(new CTaskComplexLeaveAnyCar(0, true, false), false);
             }
-            for (Int32 Passenger = 0; Passenger < MAX_PASSENGERS; Passenger++)
+            for (int32 Passenger = 0; Passenger < MAX_PASSENGERS; Passenger++)
             {
                 if (pCar->pPassengers[Passenger])
                 {
@@ -5300,7 +5300,7 @@ void CCarCtrl::SteerAICarParkPerpendicular(CVehicle* pCar, float* pSteerAngle, f
         {
             pCar->pDriver->GetPedIntelligence()->AddTaskPrimary(new CTaskComplexLeaveAnyCar(0, true, false), false);
         }
-        for (Int32 Passenger = 0; Passenger < MAX_PASSENGERS; Passenger++)
+        for (int32 Passenger = 0; Passenger < MAX_PASSENGERS; Passenger++)
         {
             if (pCar->pPassengers[Passenger])
             {
@@ -5567,7 +5567,7 @@ float FindFlightHeight(CPlane* pPlane, float Orientation)
 
     static float AnglesToTest[PLANE_NUM_TERRAIN_ANGLES] = {6.0f * PI / 180.0f, 3.0f * PI / 180.0f, 0.0f, -20.0f * PI / 180.0f, -40.0f * PI / 180.0f, -60.0f * PI / 180.0f};
 
-    for (Int32 C = 0; C < PLANE_NUM_TERRAIN_ANGLES; C++)
+    for (int32 C = 0; C < PLANE_NUM_TERRAIN_ANGLES; C++)
     {
         if (FindHeightForVerticalAngle(pPlane, AnglesToTest[C], Orientation, &Result))
         {
@@ -5588,8 +5588,8 @@ float FindFlightHeight(CPlane* pPlane, float Orientation)
 // -1, and 20.0 a double
 void CCarCtrl::FlyAIPlaneInCertainDirection(CPlane* pPlane)
 {
-    UInt32 TimeThingNew = (CTimer::GetTimeInMilliseconds() + pPlane->RandomSeed) % PLANE_TERRAIN_CHECK_PERIOD;
-    UInt32 TimeThingOld = (CTimer::GetPreviousTimeInMilliseconds() + pPlane->RandomSeed) % PLANE_TERRAIN_CHECK_PERIOD;
+    uint32 TimeThingNew = (CTimer::GetTimeInMilliseconds() + pPlane->RandomSeed) % PLANE_TERRAIN_CHECK_PERIOD;
+    uint32 TimeThingOld = (CTimer::GetPreviousTimeInMilliseconds() + pPlane->RandomSeed) % PLANE_TERRAIN_CHECK_PERIOD;
     // once a second (each plane at its own moment, from its random seed): pick a heading that clears the terrain
     if (TimeThingNew < TimeThingOld)
     {
@@ -5631,9 +5631,9 @@ void CCarCtrl::FlyAIPlaneInCertainDirection(CPlane* pPlane)
 
         // headings 15 degrees apart on alternate sides of the desired one, first those towards the plane's current
         // heading (within AngleDiff), then the others: the first with the terrain below 150 m wins
-        for (Int32 Pass = 0; Pass < 2; Pass++)
+        for (int32 Pass = 0; Pass < 2; Pass++)
         {
-            for (Int32 C = 1; C < PLANE_TERRAIN_NUM_TRIES; C++)
+            for (int32 C = 1; C < PLANE_TERRAIN_NUM_TRIES; C++)
             {
                 float OrientationOffset, OrientationToTry;
 
@@ -6094,8 +6094,8 @@ void CCarCtrl::FlyAIHeliInCertainDirection(CHeli* pHeli, float Orientation, floa
     // twice a second (each heli at its own moment, from its random seed): the height to fly at, from a line down and
     // ahead of where we'll be, then a look straight ahead; with something in the way, stop flying forward and roll
     // toward the side with more room
-    UInt32 TimeThingNew = (CTimer::GetTimeInMilliseconds() + pHeli->RandomSeed) % HELI_TERRAIN_CHECK_PERIOD;
-    UInt32 TimeThingOld = (CTimer::GetPreviousTimeInMilliseconds() + pHeli->RandomSeed) % HELI_TERRAIN_CHECK_PERIOD;
+    uint32 TimeThingNew = (CTimer::GetTimeInMilliseconds() + pHeli->RandomSeed) % HELI_TERRAIN_CHECK_PERIOD;
+    uint32 TimeThingOld = (CTimer::GetPreviousTimeInMilliseconds() + pHeli->RandomSeed) % HELI_TERRAIN_CHECK_PERIOD;
     if (TimeThingNew < TimeThingOld)
     {
         CColPoint colPoint;
@@ -6281,8 +6281,8 @@ void CCarCtrl::FlyAIHeliInCertainDirection(CHeli* pHeli, float Orientation, floa
 // term subtracted as a float, and the dot products with the target's direction take the heli's axis first
 void CCarCtrl::FlyAIHeliToTarget_FixedOrientation(CHeli* pHeli, float Orientation, CVector Target, bool bSlowDownAtTarget)
 {
-    UInt32 TimeThingNew = (CTimer::GetTimeInMilliseconds() + pHeli->RandomSeed) % HELI_TERRAIN_CHECK_PERIOD;
-    UInt32 TimeThingOld = (CTimer::GetPreviousTimeInMilliseconds() + pHeli->RandomSeed) % HELI_TERRAIN_CHECK_PERIOD;
+    uint32 TimeThingNew = (CTimer::GetTimeInMilliseconds() + pHeli->RandomSeed) % HELI_TERRAIN_CHECK_PERIOD;
+    uint32 TimeThingOld = (CTimer::GetPreviousTimeInMilliseconds() + pHeli->RandomSeed) % HELI_TERRAIN_CHECK_PERIOD;
     if (TimeThingNew < TimeThingOld)
     {
         CColPoint colPoint;
@@ -6678,8 +6678,8 @@ void CCarCtrl::FireHeliRocketsAtTarget(CAutomobile* pVeh, CEntity* pTarget)
 
 void CCarCtrl::RegisterVehicleOfInterest(CVehicle* pVeh)
 {
-    Int16 C, OldestC;
-    UInt32 OldestTime;
+    int16 C, OldestC;
+    uint32 OldestTime;
 
     for (C = 0; C < NUM_CARS_TO_KEEP; C++)
     {
@@ -6715,9 +6715,9 @@ void CCarCtrl::RegisterVehicleOfInterest(CVehicle* pVeh)
     aCarsToKeepTime[OldestC] = CTimer::GetTimeInMilliseconds();
 }
 
-UInt8 CCarCtrl::IsThisVehicleInteresting(CVehicle* pVeh)
+uint8 CCarCtrl::IsThisVehicleInteresting(CVehicle* pVeh)
 {
-    Int16 C;
+    int16 C;
 
     for (C = 0; C < NUM_CARS_TO_KEEP; C++)
     {
@@ -6729,7 +6729,7 @@ UInt8 CCarCtrl::IsThisVehicleInteresting(CVehicle* pVeh)
 
 void CCarCtrl::RemoveFromInterestingVehicleList(CVehicle* pVeh)
 {
-    Int16 C;
+    int16 C;
 
     for (C = 0; C < NUM_CARS_TO_KEEP; C++)
     {
@@ -6740,7 +6740,7 @@ void CCarCtrl::RemoveFromInterestingVehicleList(CVehicle* pVeh)
 
 void CCarCtrl::ClearInterestingVehicleList()
 {
-    Int16 C;
+    int16 C;
 
     for (C = 0; C < NUM_CARS_TO_KEEP; C++)
     {
@@ -6754,7 +6754,7 @@ void CCarCtrl::PruneVehiclesOfInterest()
     {
         if (FindPlayerCoors().z < WORLD_INTERIOR_MIN_Z)
         {
-            for (Int32 C = 0; C < NUM_CARS_TO_KEEP; C++)
+            for (int32 C = 0; C < NUM_CARS_TO_KEEP; C++)
             {
                 if (apCarsToKeep[C] && CTimer::GetTimeInMilliseconds() > aCarsToKeepTime[C] + CARS_TO_KEEP_TIME)
                 {
@@ -6783,7 +6783,7 @@ void CCarCtrl::SwitchVehicleToRealPhysics(CVehicle* pVeh)
 void CCarCtrl::JoinCarWithRoadSystem(CVehicle* pVehicle)
 {
     CNodeAddress ClosestNode, SecondClosestNode, CandidateNode, Buffer;
-    Int16 NeighLoop, Neighbours;
+    int16 NeighLoop, Neighbours;
     float ClosestDistance, Distance;
     float CarFrontX, CarFrontY;
 
@@ -6859,7 +6859,7 @@ void CCarCtrl::JoinCarWithRoadSystem(CVehicle* pVehicle)
     pVehicle->AutoPilot.NewLane = pVehicle->AutoPilot.OldLane = 0;
 }
 
-UInt8 CCarCtrl::JoinCarWithRoadSystemGotoCoors(CVehicle* pVehicle, const CVector& TargetCoors, bool bUseClosestLane, bool bBoat)
+uint8 CCarCtrl::JoinCarWithRoadSystemGotoCoors(CVehicle* pVehicle, const CVector& TargetCoors, bool bUseClosestLane, bool bBoat)
 {
     pVehicle->AutoPilot.TargetCoors = TargetCoors;
 
@@ -6892,9 +6892,9 @@ UInt8 CCarCtrl::JoinCarWithRoadSystemGotoCoors(CVehicle* pVehicle, const CVector
 
 void CCarCtrl::FindLinksToGoWithTheseNodes(CVehicle* pVehicle)
 {
-    Int32 RandomLinkIndex;
+    int32 RandomLinkIndex;
     CLinkAddress RandomLink;
-    Int16 Link;
+    int16 Link;
 
     if (pVehicle->ForcedRandomSeed)
     {
@@ -6930,7 +6930,7 @@ void CCarCtrl::FindLinksToGoWithTheseNodes(CVehicle* pVehicle)
 
         RandomLinkIndex = -1;
         BestDist = PF_HUGE_DIST;
-        for (Int32 C = 0; C < ThePaths.FindNodePointer(pVehicle->AutoPilot.OldNode)->NumberAdjNodes; C++)
+        for (int32 C = 0; C < ThePaths.FindNodePointer(pVehicle->AutoPilot.OldNode)->NumberAdjNodes; C++)
         {
             TestNode = ThePaths.pAdjacentNodes[pVehicle->AutoPilot.OldNode.GetRegion()][ThePaths.FindNodePointer(pVehicle->AutoPilot.OldNode)->IndexAdjacentNodes + C];
             if (TestNode != pVehicle->AutoPilot.NewNode && ThePaths.IsRegionLoaded(TestNode))
@@ -6963,7 +6963,7 @@ void CCarCtrl::FindLinksToGoWithTheseNodes(CVehicle* pVehicle)
 }
 
 // AddOrSub 0 counts the car in, anything else counts it out
-void CCarCtrl::UpdateCarCount(CVehicle* pVeh, UInt8 AddOrSub)
+void CCarCtrl::UpdateCarCount(CVehicle* pVeh, uint8 AddOrSub)
 {
     if (AddOrSub == 0)
     {
@@ -7110,7 +7110,7 @@ void CCarCtrl::ReconsiderRoute(CVehicle* pVeh)
                             break;
                     }
 
-                    Int16 Temp;
+                    int16 Temp;
                     float Dist;
 
                     ThePaths.DoPathSearch(PFGRAPH_CARS, pVeh->GetPosition(), BestNewNode, TargetCoors, NULL, &Temp, 0, &Dist, PF_HUGE_DIST, NULL, PF_HUGE_DIST,
@@ -7145,17 +7145,17 @@ void CCarCtrl::FindNodesThisCarIsNearestTo(CVehicle* pVeh, CNodeAddress& BestOld
     CNodeAddress BestNode1, BestNode2;
 
     // Find the regions we have to search
-    Int32 CenterRegionX = ThePaths.FindXRegionForCoors(pVeh->GetPosition().x);
-    Int32 CenterRegionY = ThePaths.FindYRegionForCoors(pVeh->GetPosition().y);
+    int32 CenterRegionX = ThePaths.FindXRegionForCoors(pVeh->GetPosition().x);
+    int32 CenterRegionY = ThePaths.FindYRegionForCoors(pVeh->GetPosition().y);
 
     float CoorsWithinRegionX = pVeh->GetPosition().x - ThePaths.FindXCoorsForRegion(CenterRegionX);
     float CoorsWithinRegionY = pVeh->GetPosition().y - ThePaths.FindYCoorsForRegion(CenterRegionY);
 
     // and the neighbouring regions when the car is within 200 m of their side (a region is 750 m across)
-    Int32 RegionMinX = CenterRegionX;
-    Int32 RegionMaxX = CenterRegionX;
-    Int32 RegionMinY = CenterRegionY;
-    Int32 RegionMaxY = CenterRegionY;
+    int32 RegionMinX = CenterRegionX;
+    int32 RegionMaxX = CenterRegionX;
+    int32 RegionMinY = CenterRegionY;
+    int32 RegionMaxY = CenterRegionY;
 
     if (CoorsWithinRegionX < NEAREST_NODES_REGION_MARGIN)
     {
@@ -7181,23 +7181,23 @@ void CCarCtrl::FindNodesThisCarIsNearestTo(CVehicle* pVeh, CNodeAddress& BestOld
     if (RegionMaxY > NUM_PATH_MAP_AREA_Y - 1)
         RegionMaxY = NUM_PATH_MAP_AREA_Y - 1;
 
-    for (Int32 RegionX = RegionMinX; RegionX <= RegionMaxX; RegionX++)
+    for (int32 RegionX = RegionMinX; RegionX <= RegionMaxX; RegionX++)
     {
-        for (Int32 RegionY = RegionMinY; RegionY <= RegionMaxY; RegionY++)
+        for (int32 RegionY = RegionMinY; RegionY <= RegionMaxY; RegionY++)
         {
-            Int32 Region = RegionX + RegionY * NUM_PATH_MAP_AREA_X;
+            int32 Region = RegionX + RegionY * NUM_PATH_MAP_AREA_X;
 
             if (ThePaths.pNodes[Region])
             {
-                for (Int32 Node = 0; Node < ThePaths.NumNodesCarNodes[Region]; Node++)
+                for (int32 Node = 0; Node < ThePaths.NumNodesCarNodes[Region]; Node++)
                 {
                     CPathNode* pNode1 = &ThePaths.pNodes[Region][Node];
 
                     if ((pNode1->GetCoors() - pVeh->GetPosition()).Magnitude() < NEAREST_NODES_SEARCH_DIST)
                     {
-                        Int32 NumNeighbours = pNode1->NumberAdjNodes;
+                        int32 NumNeighbours = pNode1->NumberAdjNodes;
 
-                        for (Int32 Neighbour = 0; Neighbour < NumNeighbours; Neighbour++)
+                        for (int32 Neighbour = 0; Neighbour < NumNeighbours; Neighbour++)
                         {
                             CNodeAddress Node2 = ThePaths.pAdjacentNodes[Region][pNode1->IndexAdjacentNodes + Neighbour];
 
@@ -7266,7 +7266,7 @@ bool CCarCtrl::IsAnyoneParking()
 
 // The cruise speed multiplier for the path node's speed (its 2-bit Speed: 0, 1 or 2, 1 the normal one; -1 for the
 // drive-throughs, PickNextNodeAccordingStrategy)
-float CCarCtrl::FindSpeedMultiplierWithSpeedFromNodes(Int8 SpeedFromNodes)
+float CCarCtrl::FindSpeedMultiplierWithSpeedFromNodes(int8 SpeedFromNodes)
 {
     float ReturnVal;
 

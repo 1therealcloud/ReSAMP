@@ -43,7 +43,7 @@ class CAESmoothFadeThread
     uint16 m_numRequests;
     uint16 m_lastRequest;
     uint16 m_oldestRequest;
-    UInt32 m_currentTime;
+    uint32 m_currentTime;
     bool m_bSmoothFadesDisabled;
     int m_nSmoothFades;
 
@@ -54,7 +54,7 @@ public:
     void WaitForExit();
     void Start();
     void Stop();
-    bool RequestFade(CAESoundBuffer* oalSource, float finishVolume, Int16 duration, bool shouldStop);
+    bool RequestFade(CAESoundBuffer* oalSource, float finishVolume, int16 duration, bool shouldStop);
     void CancelFade(CAESoundBuffer* oalSource);
     void SetBufferVolume(CAESoundBuffer* oalSource, float volume);
     void Enable();

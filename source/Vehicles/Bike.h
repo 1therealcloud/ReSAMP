@@ -33,14 +33,14 @@ class CBike : public CVehicle
 public:
     struct CBikeFlags
     {
-        UInt8 bShouldNotChangeColour : 1;
-        UInt8 bPanelsAreThougher : 1;
-        UInt8 bWaterTight : 1;
-        UInt8 bGettingPickedUp : 1;
-        UInt8 bOnSideStand : 1;
-        UInt8 bPlayerBoost : 1;
-        UInt8 bEngineOnFire : 1;
-        UInt8 bWheelieForCamera : 1;
+        uint8 bShouldNotChangeColour : 1;
+        uint8 bPanelsAreThougher : 1;
+        uint8 bWaterTight : 1;
+        uint8 bGettingPickedUp : 1;
+        uint8 bOnSideStand : 1;
+        uint8 bPlayerBoost : 1;
+        uint8 bEngineOnFire : 1;
+        uint8 bWheelieForCamera : 1;
     };
     RwFrame* m_aBikeNodes[10];                              // 0x5a0
     bool m_bLeanMatrix;                                     // 0x5c8
@@ -72,7 +72,7 @@ public:
     float m_fForkYOffset;                                   // 0x79c
     float m_fForkZOffset;                                   // 0x7a0
     float m_fSteerAngleTan;                                 // 0x7a4
-    UInt16 nBrakesOn;                                       // 0x7a8
+    uint16 nBrakesOn;                                       // 0x7a8
     float m_fTyreTemp;                                      // 0x7ac
     float m_fBrakingSlide;                                  // 0x7b0
     uint8 m_nFixLeftHand;                                   // 0x7b4
@@ -83,13 +83,13 @@ public:
     CPhysical* m_aGroundPhysicalPtrs[NUM_BIKE_WHEEL_LINES]; // 0x7c0
     CVector m_aGroundOffsets[NUM_BIKE_WHEEL_LINES];         // 0x7d0
     CEntity* pEntityThatSetUsOnFire;                        // 0x800
-    UInt8 nNoOfContactWheels;                               // 0x804
-    UInt8 m_nDriveWheelsOnGround;                           // 0x805
-    UInt8 m_nDriveWheelsOnGroundLastFrame;                  // 0x806
+    uint8 nNoOfContactWheels;                               // 0x804
+    uint8 m_nDriveWheelsOnGround;                           // 0x805
+    uint8 m_nDriveWheelsOnGroundLastFrame;                  // 0x806
     float m_fGasPedalAudioRevs;                             // 0x808
     tWheelState m_aWheelState[NUM_BIKE_WHEELS];             // 0x80c
 
-    CBike(int, UInt8);
+    CBike(int, uint8);
     // the virtuals are in libGTASA's DWARF declaration order (Bike.h:120-198), the order of the original's copies of the
     // in-class bodies in Bike.obj (6b58a0-6b5950). All but ProcessAI override CVehicle's, so their slots don't move
     virtual void PlayCarHorn();

@@ -18,14 +18,14 @@ public:
     CAEAudioUtility();
     ~CAEAudioUtility();
     static void StaticInitialise();
-    static Int32 GetRandomNumberInRange(Int32 Min, Int32 Max);
+    static int32 GetRandomNumberInRange(int32 Min, int32 Max);
     static float GetRandomNumberInRange(float Min, float Max);
     static bool ResolveProbability(float Probability);
     static bool GetBankAndSoundFromScriptSlotAudioEvent(tAudioEvent* pScriptSlotAudioEvent, int* pBankID, int* pSoundID, int Slot);
-    static float GetPiecewiseLinear(float fRatio, Int16 Nodes, float (*Graph)[2]);
+    static float GetPiecewiseLinear(float fRatio, int16 Nodes, float (*Graph)[2]);
     static CVehicle* FindVehicleOfPlayer();
     static float AudioLog10(float fRatio);
     static uint64 GetCurrentTimeInMilliseconds();
-    static Int32 ConvertFromBytesToMS(UInt32 NumBytes, UInt32 SamplesPerSecond, UInt16 NumChannels);
-    static Int32 ConvertFromMSToBytes(UInt32 NumMilliseconds, UInt32 SamplesPerSecond, UInt16 NumChannels);
+    static int32 ConvertFromBytesToMS(uint32 NumBytes, uint32 SamplesPerSecond, uint16 NumChannels);
+    static int32 ConvertFromMSToBytes(uint32 NumMilliseconds, uint32 SamplesPerSecond, uint16 NumChannels);
 };

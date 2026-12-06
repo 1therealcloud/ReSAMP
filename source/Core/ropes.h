@@ -52,13 +52,13 @@ public:
     CObject* m_pWinchHookObject;      // 0x314
     CPhysical* m_pWinchCarriedObject; // 0x318
     float m_fWinchHeight;             // 0x31c
-    UInt32 TimeToBeKeptAliveTill;     // 0x320
-    UInt8 FixedAtNode;                // 0x324
-    UInt8 RopeType;                   // 0x325
-    UInt8 m_WinchDisabled;            // 0x326
-    UInt8 bUpdatedThisFrame : 1;      // 0x327
-    UInt8 bWeightInRope : 1;
-    UInt8 bSitOnGround : 1;
+    uint32 TimeToBeKeptAliveTill;     // 0x320
+    uint8 FixedAtNode;                // 0x324
+    uint8 RopeType;                   // 0x325
+    uint8 m_WinchDisabled;            // 0x326
+    uint8 bUpdatedThisFrame : 1;      // 0x327
+    uint8 bWeightInRope : 1;
+    uint8 bSitOnGround : 1;
     bool DoControlsApply();
     void Update();
     void Render();
@@ -73,16 +73,16 @@ class CRopes
 {
 public:
     static CRope aRopes[MAX_ROPES];
-    static Int32 PlayerControlsCrane;
+    static int32 PlayerControlsCrane;
     static void Init();
     static void Update();
     static void Render();
     static void Shutdown();
-    static Int32 RegisterRope(u_native ID, UInt32 ArgRopeType, CVector Coors, bool bKeepAliveForAWhile, UInt8 ArgFixedAtNode, bool bArgSitOnGround, CPhysical* pArgConnectedTo,
-                              Int32 LifeTime);
+    static int32 RegisterRope(u_native ID, uint32 ArgRopeType, CVector Coors, bool bKeepAliveForAWhile, uint8 ArgFixedAtNode, bool bArgSitOnGround, CPhysical* pArgConnectedTo,
+                              int32 LifeTime);
     static void SetSpeedOfTopNode(u_native ID, CVector Speed);
     static bool FindCoorsAlongRope(u_native ID, float DistAlongRope, CVector* pResult, CVector* pResultSpeed);
     static bool IsCarriedByRope(CPhysical* pPhysical);
-    static Int32 FindRope(u_native ID);
+    static int32 FindRope(u_native ID);
     static float FindPickUpHeight(CEntity* pCarried);
 };

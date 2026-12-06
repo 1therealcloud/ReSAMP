@@ -23,10 +23,10 @@ typedef struct
     CEntity* pEntityA;
     CEntity* pEntityB;
     CAESound* pSound;
-    UInt32 LoopStopTimeMs;
-    Int8 SoundStatus;
-    UInt8 SurfaceA;
-    UInt8 SurfaceB;
+    uint32 LoopStopTimeMs;
+    int8 SoundStatus;
+    uint8 SurfaceA;
+    uint8 SurfaceB;
 } tCollisionSound;
 
 class CAECollisionAudioEntity : public CAEAudioEntity
@@ -41,26 +41,26 @@ public:
     ~CAECollisionAudioEntity() {}
     void Initialise();
     void InitialisePostLoading();
-    void ReportCollision(CEntity* pEntityA, CEntity* pEntityB, UInt8 SurfaceA, UInt8 SurfaceB, CVector& vPosition, CVector* pvNormal, float fImpulseMagnitude, float fRelVelSqr,
+    void ReportCollision(CEntity* pEntityA, CEntity* pEntityB, uint8 SurfaceA, uint8 SurfaceB, CVector& vPosition, CVector* pvNormal, float fImpulseMagnitude, float fRelVelSqr,
                          bool bForceOneShot, bool bForceLooping);
-    void ReportBulletHit(CEntity* pHitEntity, UInt8 HitSurface, CVector& vPosition, float fAngleOfIncidence);
+    void ReportBulletHit(CEntity* pHitEntity, uint8 HitSurface, CVector& vPosition, float fAngleOfIncidence);
     void ReportObjectDestruction(CEntity* pEntity);
-    void ReportGlassCollisionEvent(tAudioEvent AudioEvent, CVector& vPosition, UInt32 PlayDelayMs);
+    void ReportGlassCollisionEvent(tAudioEvent AudioEvent, CVector& vPosition, uint32 PlayDelayMs);
     void ReportWaterSplash(CPhysical* pPhysical, float fForcedVolumeOffsetdB, bool bForceSplash);
     void ReportWaterSplash(CVector vPosition, float fForcedVolumeOffsetdB);
     void Service();
     void Reset();
-    virtual void UpdateParameters(CAESound* pSound, Int16 PlayTime);
-    static float GetSurfaceHardnessVolumeOffset(UInt8 Surface);
+    virtual void UpdateParameters(CAESound* pSound, int16 PlayTime);
+    static float GetSurfaceHardnessVolumeOffset(uint8 Surface);
 
 private:
-    void PlayOneShotCollisionSound(CEntity* pEntityA, CEntity* pEntityB, UInt8 SurfaceA, UInt8 SurfaceB, float fImpulseMagnitude, CVector& vPosition);
-    void PlayLoopingCollisionSound(CEntity* pEntityA, CEntity* pEntityB, UInt8 SurfaceA, UInt8 SurfaceB, float fImpulseMagnitude, CVector& vPosition, bool bForceLooping);
-    void PlayBulletHitCollisionSound(UInt8 HitSurface, CVector& vPosition, float fAngleOfIncidence);
-    void UpdateLoopingCollisionSound(CAESound* pSound, CEntity* pEntityA, CEntity* pEntityB, UInt8 SurfaceA, UInt8 SurfaceB, float fImpulseMagnitude, CVector& vPosition,
+    void PlayOneShotCollisionSound(CEntity* pEntityA, CEntity* pEntityB, uint8 SurfaceA, uint8 SurfaceB, float fImpulseMagnitude, CVector& vPosition);
+    void PlayLoopingCollisionSound(CEntity* pEntityA, CEntity* pEntityB, uint8 SurfaceA, uint8 SurfaceB, float fImpulseMagnitude, CVector& vPosition, bool bForceLooping);
+    void PlayBulletHitCollisionSound(uint8 HitSurface, CVector& vPosition, float fAngleOfIncidence);
+    void UpdateLoopingCollisionSound(CAESound* pSound, CEntity* pEntityA, CEntity* pEntityB, uint8 SurfaceA, uint8 SurfaceB, float fImpulseMagnitude, CVector& vPosition,
                                      bool bForceLooping);
-    Int8 GetCollisionSoundStatus(CEntity* pEntityA, CEntity* pEntityB, UInt8 SurfaceA, UInt8 SurfaceB, int* pCollisionIndex);
-    short ChooseCollisionSoundID(UInt8 Surface);
-    void AddCollisionSoundIDToHistory(UInt8 Surface, short SoundID);
-    void AddCollisionSoundToList(CEntity* pEntityA, CEntity* pEntityB, UInt8 SurfaceA, UInt8 SurfaceB, CAESound* pSound, int SoundStatus);
+    int8 GetCollisionSoundStatus(CEntity* pEntityA, CEntity* pEntityB, uint8 SurfaceA, uint8 SurfaceB, int* pCollisionIndex);
+    short ChooseCollisionSoundID(uint8 Surface);
+    void AddCollisionSoundIDToHistory(uint8 Surface, short SoundID);
+    void AddCollisionSoundToList(CEntity* pEntityA, CEntity* pEntityB, uint8 SurfaceA, uint8 SurfaceB, CAESound* pSound, int SoundStatus);
 };

@@ -64,19 +64,19 @@ typedef struct
 
 // defined last to first of the original's .bss (978618-97d66f), as the precompiled header lays out the last defined first
 CVector CPickups::StaticCamCoors;
-Int32 CollectPickupBuffer;
-Int32 CPickups::PlayerOnWeaponPickup;
+int32 CollectPickupBuffer;
+int32 CPickups::PlayerOnWeaponPickup;
 CPickup CPickups::aPickUps[NUMPICKUPS];
 CPickupMessage CPickups::aMessages[NUMPICKUPMESSAGES];
-UInt16 CPickups::NumMessages;
-Int32 CPickups::aPickUpsCollected[NUMCOLLECTEDPICKUPS];
-UInt16 CPickups::CollectedPickUpIndex;
+uint16 CPickups::NumMessages;
+int32 CPickups::aPickUpsCollected[NUMCOLLECTEDPICKUPS];
+uint16 CPickups::CollectedPickUpIndex;
 bool CPickups::bPickUpcamActivated;
 CEntity* CPickups::pPlayerVehicle;
-UInt32 CPickups::StaticCamStartTime;
+uint32 CPickups::StaticCamStartTime;
 uint8 CPickups::DisplayHelpMessage = 10;
 
-UInt16 AmmoForWeapon_OnStreet[47] = {0,  1,  1,  1,  1,  1,  1,  1,  1,  1,  1,  1, 1, 1,   1,   1, 8, 8,   8,   8,  4, 4, 30, 10,
+uint16 AmmoForWeapon_OnStreet[47] = {0,  1,  1,  1,  1,  1,  1,  1,  1,  1,  1,  1, 1, 1,   1,   1, 8, 8,   8,   8,  4, 4, 30, 10,
                                      10, 15, 10, 10, 60, 60, 80, 80, 60, 20, 10, 4, 3, 100, 500, 5, 1, 500, 500, 36, 0, 0, 1};
 
 static WeaponPickupDisplay aWeaponDisplay[54] = {
@@ -91,7 +91,7 @@ static WeaponPickupDisplay aWeaponDisplay[54] = {
 
 void CPickups::Init()
 {
-    Int32 C;
+    int32 C;
 
     NumMessages = 0;
     for (C = 0; C < NUMPICKUPS; C++)
@@ -112,7 +112,7 @@ void CPickups::Init()
 
 void CPickups::ReInit()
 {
-    Int32 C;
+    int32 C;
 
     NumMessages = 0;
     for (C = 0; C < NUMPICKUPS; C++)
@@ -126,7 +126,7 @@ void CPickups::ReInit()
 
 void CPickups::Update()
 {
-    Int32 Batch, Index;
+    int32 Batch, Index;
 
     Batch = CTimer::m_FrameCounter % 32;
     for (Index = Batch * NUMPICKUPS / 32; Index < (Batch + 1) * NUMPICKUPS / 32; Index++)
@@ -187,9 +187,9 @@ void CPickups::Update()
     }
 }
 
-Int32 CPickups::GenerateNewOne(CVector Coors, UInt32 ModelIndex, UInt8 Type, UInt32 ArgMonetaryValue, UInt32 ArgMoneyPerDay, bool bPingOutOfPlayer, char* pString)
+int32 CPickups::GenerateNewOne(CVector Coors, uint32 ModelIndex, uint8 Type, uint32 ArgMonetaryValue, uint32 ArgMoneyPerDay, bool bPingOutOfPlayer, char* pString)
 {
-    Int32 FreeSlot;
+    int32 FreeSlot;
     bool bFoundFreeSlot = false;
 
     if (!(Type != PICKUP_FLOATINGPACKAGE && Type != PICKUP_NAUTICAL_MINE_INACTIVE && bPingOutOfPlayer == false))
@@ -285,16 +285,16 @@ Int32 CPickups::GenerateNewOne(CVector Coors, UInt32 ModelIndex, UInt8 Type, UIn
     return GetNewUniquePickupIndex(FreeSlot);
 }
 
-Int32 CPickups::GenerateNewOne_WeaponType(CVector Coors, eWeaponType WeaponType, UInt8 Type, UInt32 Value, bool bPingOutOfPlayer, char* pString)
+int32 CPickups::GenerateNewOne_WeaponType(CVector Coors, eWeaponType WeaponType, uint8 Type, uint32 Value, bool bPingOutOfPlayer, char* pString)
 {
     return GenerateNewOne(Coors, ModelForWeapon(WeaponType), Type, Value, 0, bPingOutOfPlayer, pString);
 }
 
-bool CPickups::TryToMerge_WeaponType(CVector Coors, eWeaponType WeaponType, UInt8 Type, UInt32 Value, bool bPingOutOfPlayer)
+bool CPickups::TryToMerge_WeaponType(CVector Coors, eWeaponType WeaponType, uint8 Type, uint32 Value, bool bPingOutOfPlayer)
 {
-    Int32 MI = ModelForWeapon(WeaponType);
+    int32 MI = ModelForWeapon(WeaponType);
 
-    Int32 C;
+    int32 C;
 
     for (C = 0; C < NUMPICKUPS; C++)
     {
@@ -313,12 +313,12 @@ bool CPickups::TryToMerge_WeaponType(CVector Coors, eWeaponType WeaponType, UInt
     return false;
 }
 
-Int32 CPickups::ModelForWeapon(eWeaponType WeaponType)
+int32 CPickups::ModelForWeapon(eWeaponType WeaponType)
 {
     return CWeaponInfo::GetWeaponInfo(WeaponType, WEAPONSKILL_STD)->GetModelId();
 }
 
-eWeaponType CPickups::WeaponForModel(Int32 MI)
+eWeaponType CPickups::WeaponForModel(int32 MI)
 {
     CBaseModelInfo* pModelInfo;
 
@@ -340,9 +340,9 @@ eWeaponType CPickups::WeaponForModel(Int32 MI)
     return WEAPONTYPE_UNARMED;
 }
 
-bool CPickups::IsPickUpPickedUp(Int32 PickUpNum)
+bool CPickups::IsPickUpPickedUp(int32 PickUpNum)
 {
-    UInt32 loop;
+    uint32 loop;
     for (loop = 0; loop < NUMCOLLECTEDPICKUPS; loop++)
     {
         if (aPickUpsCollected[loop] == PickUpNum)
@@ -354,9 +354,9 @@ bool CPickups::IsPickUpPickedUp(Int32 PickUpNum)
     return false;
 }
 
-void CPickups::RemovePickUp(Int32 PickUpNum)
+void CPickups::RemovePickUp(int32 PickUpNum)
 {
-    Int32 ActualIndex;
+    int32 ActualIndex;
     ActualIndex = GetActualPickupIndex(PickUpNum);
     if (ActualIndex == -1)
         return;
@@ -368,12 +368,12 @@ void CPickups::RemovePickUp(Int32 PickUpNum)
 // the original's bytes, where Android's text gives the same calls: the floating package's `Remove(); ReturnValue = true;`
 // (4586ec), the 2P arm's ReturnValue before Remove() (45823a) and `MonetaryValue != 0` first in the once-only case
 // (457fde).
-bool CPickup::Update(CPlayerPed* pPlayerPed, CVehicle* pPlayerVehicle, Int32 PlayerNum)
+bool CPickup::Update(CPlayerPed* pPlayerPed, CVehicle* pPlayerVehicle, int32 PlayerNum)
 {
     float DistanceSqr, TempZ;
     bool bMineExplodes;
     CVehicle* pVeh;
-    Int32 i;
+    int32 i;
     bool ReturnValue = false;
 
     if (pObject)
@@ -381,7 +381,7 @@ bool CPickup::Update(CPlayerPed* pPlayerPed, CVehicle* pPlayerVehicle, Int32 Pla
 
     if (Type == PICKUP_ASSET_REVENUE)
     {
-        UInt32 TimeExpired = CTimer::GetTimeInMilliseconds() - RegenerationTime;
+        uint32 TimeExpired = CTimer::GetTimeInMilliseconds() - RegenerationTime;
         RegenerationTime = CTimer::GetTimeInMilliseconds();
 
         if ((FindPlayerCoors() - GetCoors()).Magnitude() > 10.0f)
@@ -558,7 +558,7 @@ bool CPickup::Update(CPlayerPed* pPlayerPed, CVehicle* pPlayerVehicle, Int32 Pla
 
                 if (bPickedUp)
                 {
-                    NetHook_PickupCollected((Int32)(this - CPickups::aPickUps)); // sa-mp: report pickup to server
+                    NetHook_PickupCollected((int32)(this - CPickups::aPickUps)); // sa-mp: report pickup to server
                     if (Type != PICKUP_COLLECTABLE1 && Type != PICKUP_MONEY && Type != PICKUP_MINE_INACTIVE && Type != PICKUP_MINE_ARMED && Type != PICKUP_NAUTICAL_MINE_INACTIVE &&
                         Type != PICKUP_FLOATINGPACKAGE && Type != PICKUP_FLOATINGPACKAGE_FLOATING && Type != PICKUP_ASSET_REVENUE && Type != PICKUP_PROPERTY_LOCKED &&
                         Type != PICKUP_PROPERTY_FORSALE && Type != PICKUP_MONEY_DOESNTDISAPPEAR)
@@ -569,8 +569,8 @@ bool CPickup::Update(CPlayerPed* pPlayerPed, CVehicle* pPlayerVehicle, Int32 Pla
                         {
                             if (weaponType != WEAPONTYPE_UNARMED)
                             {
-                                Int32 Slot = CWeaponInfo::GetWeaponInfo(weaponType, WEAPONSKILL_STD)->m_nWeaponSlot;
-                                Int32 PlayersWeaponInSlot = pPlayerPed->m_WeaponSlots[Slot].m_eWeaponType;
+                                int32 Slot = CWeaponInfo::GetWeaponInfo(weaponType, WEAPONSKILL_STD)->m_nWeaponSlot;
+                                int32 PlayersWeaponInSlot = pPlayerPed->m_WeaponSlots[Slot].m_eWeaponType;
 
                                 if (PlayersWeaponInSlot != weaponType)
                                 {
@@ -826,9 +826,9 @@ void CPickup::ProcessGunShot(CVector* pStart, CVector* pEnd)
 
 void CPickup::Remove()
 {
-    Int32 UniqueIndex, ActualIndex;
+    int32 UniqueIndex, ActualIndex;
 
-    ActualIndex = (Int32)(this - CPickups::aPickUps);
+    ActualIndex = (int32)(this - CPickups::aPickUps);
     UniqueIndex = CPickups::GetUniquePickupIndex(ActualIndex);
 
     CRadar::ClearBlipForEntity(BLIPTYPE_PICKUP, UniqueIndex);
@@ -907,7 +907,7 @@ bool CPickup::PickUpShouldBeInvisible()
 void CPickups::DoPickUpEffects(CEntity* pEntity)
 {
     CVector Coors;
-    Int16 Index; // into aWeaponDisplay: a weapon type, or one of the slots past the weapons for the other pickups
+    int16 Index; // into aWeaponDisplay: a weapon type, or one of the slots past the weapons for the other pickups
     float a, ca, sa;
     float Distance;
     // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #3818).
@@ -931,7 +931,7 @@ void CPickups::DoPickUpEffects(CEntity* pEntity)
 
             if (CClock::GetGameClockHours() < 5 || CPostEffects::IsVisionFXActive())
             {
-                Int32 Colour = CGeneral::GetRandomNumberInRange(100, 150);
+                int32 Colour = CGeneral::GetRandomNumberInRange(100, 150);
                 float Size = (CMaths::Sin((CTimer::GetTimeInMilliseconds() & 8191) * (6.28f / 8192.0f)) + 1.7f) * 3.7f;
                 // original bug: the corona's ID is the address of the local pPickUp, not of the pickup
                 CCoronas::RegisterCorona((u_native)&pPickUp + 29, NULL, Colour, Colour * 0.7f, Colour * 0.7f, 255, pEntity->GetPosition(), Size, 100.0f,
@@ -1088,11 +1088,11 @@ void CPickups::DoCollectableEffects(CEntity* pEntity)
 
     if (DistToPlayer < 14.0f)
     {
-        Brightness = 0.5f + 0.5f * CMaths::Sin(((CTimer::GetTimeInMilliseconds() + (UInt32)(u_native)pEntity) & 2047) * (6.28f / 2048.0f));
+        Brightness = 0.5f + 0.5f * CMaths::Sin(((CTimer::GetTimeInMilliseconds() + (uint32)(u_native)pEntity) & 2047) * (6.28f / 2048.0f));
         ColourMult = (14.0f - DistToPlayer) * Brightness / 14.0f;
-        CShadows::StoreStaticShadow((u_native)pEntity, SHAD_TYPE_ADDITIVE, gpShadowExplosionTex, &Coors, 2.0f, 0.0f, 0.0f, -2.0f, 0, (UInt8)(ColourMult * 255.0f),
-                                    (UInt8)(ColourMult * 255.0f), (UInt8)(ColourMult * 255.0f), 4.0f, 1.0f, STATIC_SHADOW_DEFAULT_DRAW_DIST, false, 0.0f);
-        CCoronas::RegisterCorona((u_native)pEntity, NULL, (UInt8)(ColourMult * 255.0f), (UInt8)(ColourMult * 255.0f), (UInt8)(ColourMult * 255.0f), 255, Coors, 0.6f, 40.0f,
+        CShadows::StoreStaticShadow((u_native)pEntity, SHAD_TYPE_ADDITIVE, gpShadowExplosionTex, &Coors, 2.0f, 0.0f, 0.0f, -2.0f, 0, (uint8)(ColourMult * 255.0f),
+                                    (uint8)(ColourMult * 255.0f), (uint8)(ColourMult * 255.0f), 4.0f, 1.0f, STATIC_SHADOW_DEFAULT_DRAW_DIST, false, 0.0f);
+        CCoronas::RegisterCorona((u_native)pEntity, NULL, (uint8)(ColourMult * 255.0f), (uint8)(ColourMult * 255.0f), (uint8)(ColourMult * 255.0f), 255, Coors, 0.6f, 40.0f,
                                  CCoronas::CORONATYPE_TORUS, CCoronas::FLARETYPE_NONE, CCoronas::CORREFL_NONE, CCoronas::LOSCHECK_OFF, 0, 0.0f, false,
                                  CORONA_DEFAULT_PULL_TOWARDS_CAM, false, CORONA_DEFAULT_FADE_SPEED, false, false);
     }
@@ -1144,11 +1144,11 @@ void CPickups::DoMineEffects(CEntity* pEntity)
 
     if (DistToPlayer < 20.0f)
     {
-        Brightness = 0.5f + 0.5f * CMaths::Sin(((CTimer::GetTimeInMilliseconds() + (UInt32)(u_native)pEntity) & 511) * (6.28f / 512.0f));
+        Brightness = 0.5f + 0.5f * CMaths::Sin(((CTimer::GetTimeInMilliseconds() + (uint32)(u_native)pEntity) & 511) * (6.28f / 512.0f));
         ColourMult = (20.0f - DistToPlayer) * Brightness / 20.0f;
-        CShadows::StoreStaticShadow((u_native)pEntity, SHAD_TYPE_ADDITIVE, gpShadowExplosionTex, &Coors, 2.0f, 0.0f, 0.0f, -2.0f, 0, (UInt8)(ColourMult * 64.0f), 0, 0, 4.0f, 1.0f,
+        CShadows::StoreStaticShadow((u_native)pEntity, SHAD_TYPE_ADDITIVE, gpShadowExplosionTex, &Coors, 2.0f, 0.0f, 0.0f, -2.0f, 0, (uint8)(ColourMult * 64.0f), 0, 0, 4.0f, 1.0f,
                                     STATIC_SHADOW_DEFAULT_DRAW_DIST, false, 0.0f);
-        CCoronas::RegisterCorona((u_native)pEntity, NULL, (UInt8)(ColourMult * 64.0f), 0, 0, 255, Coors, 0.6f, 60.0f, CCoronas::CORONATYPE_TORUS, CCoronas::FLARETYPE_NONE,
+        CCoronas::RegisterCorona((u_native)pEntity, NULL, (uint8)(ColourMult * 64.0f), 0, 0, 255, Coors, 0.6f, 60.0f, CCoronas::CORONATYPE_TORUS, CCoronas::FLARETYPE_NONE,
                                  CCoronas::CORREFL_NONE, CCoronas::LOSCHECK_OFF, 0, 0.0f, false, CORONA_DEFAULT_PULL_TOWARDS_CAM, false, CORONA_DEFAULT_FADE_SPEED, false, false);
     }
 
@@ -1189,12 +1189,12 @@ void CPickups::DoMineEffects(CEntity* pEntity)
 // That reader is the one used below.
 void CPickups::RenderPickUpText()
 {
-    Int16 Index;
+    int16 Index;
     char* StringToPrint;
     CPickupMessage* pPickUpMsg;
     eWeaponType WeaponType;
     bool bDebug = false;
-    Int32 s;
+    int32 s;
 
     if (NumMessages >= 1)
     {
@@ -1251,7 +1251,7 @@ void CPickups::RenderPickUpText()
 // where cl's is four, so it's recorded as equivalent
 CPickup* CPickups::FindPickUpForThisObject(CObject* pObj)
 {
-    Int32 C;
+    int32 C;
 
     for (C = 0; C < NUMPICKUPS; C++)
     {
@@ -1263,7 +1263,7 @@ CPickup* CPickups::FindPickUpForThisObject(CObject* pObj)
 
 void CPickups::RemoveUnnecessaryPickups(const CVector& Centre, float Radius)
 {
-    Int32 Pickup;
+    int32 Pickup;
 
     for (Pickup = 0; Pickup < NUMPICKUPS; Pickup++)
     {
@@ -1299,9 +1299,9 @@ void CPed::CreateDeadPedMoney()
     }
 }
 
-void CPickups::CreateSomeMoney(CVector PickUpCoors, Int32 Amount)
+void CPickups::CreateSomeMoney(CVector PickUpCoors, int32 Amount)
 {
-    Int32 Number, i;
+    int32 Number, i;
     bool bOnGround;
 
     Number = Amount / 20 + 1;
@@ -1323,7 +1323,7 @@ void CPickups::CreateSomeMoney(CVector PickUpCoors, Int32 Amount)
 
 void CPed::CreateDeadPedWeaponPickups()
 {
-    Int16 WeaponIndex;
+    int16 WeaponIndex;
     CVector PickUpCoors, Temp, Temp2;
 
     if (m_nPedFlags.bInVehicle || m_nPedFlags.bDoesntDropWeaponsWhenDead)
@@ -1370,7 +1370,7 @@ void CPickups::CreatePickupCoorsCloseToCoors(float InX, float InY, float InZ, fl
 {
     const CVector StartCoors(InX, InY, InZ);
     CVector Temp, Temp2, PickUpCoors;
-    Int32 i = 0;
+    int32 i = 0;
     float RandomAngle, Dist;
     bool bOnGround;
 
@@ -1420,7 +1420,7 @@ void CPickups::CreatePickupCoorsCloseToCoors(float InX, float InY, float InZ, fl
 
 bool CPickups::TestForPickupsInBubble(CVector TestCoors, float Radius)
 {
-    Int32 Pickup;
+    int32 Pickup;
 
     for (Pickup = 0; Pickup < NUMPICKUPS; Pickup++)
     {
@@ -1430,7 +1430,7 @@ bool CPickups::TestForPickupsInBubble(CVector TestCoors, float Radius)
     return false;
 }
 
-bool CPickups::GivePlayerGoodiesWithPickUpMI(UInt16 MI, Int32 Player)
+bool CPickups::GivePlayerGoodiesWithPickUpMI(uint16 MI, int32 Player)
 {
     CPlayerPed* pPlayerPed;
 
@@ -1464,7 +1464,7 @@ bool CPickups::GivePlayerGoodiesWithPickUpMI(UInt16 MI, Int32 Player)
         // the ports (#4670): cl converts the float to the unsigned parameter through __ftol2's 64-bit integer, so a
         // health over the maximum (a negative difference) wraps to a huge count, which raises max health at once; clang
         // leaves it undefined, and arm64 makes it 0
-        CStats::UpdateStatsAddToHealth((uint32)(Int64)(CWorld::Players[Player].MaxHealth - pPlayerPed->m_nHealth));
+        CStats::UpdateStatsAddToHealth((uint32)(int64)(CWorld::Players[Player].MaxHealth - pPlayerPed->m_nHealth));
 #else
         CStats::UpdateStatsAddToHealth(CWorld::Players[Player].MaxHealth - pPlayerPed->m_nHealth);
 #endif
@@ -1499,9 +1499,9 @@ bool CPickups::GivePlayerGoodiesWithPickUpMI(UInt16 MI, Int32 Player)
     return false;
 }
 
-void CPickups::PassTime(UInt32 MilliSeconds)
+void CPickups::PassTime(uint32 MilliSeconds)
 {
-    Int32 PickUp;
+    int32 PickUp;
 
     for (PickUp = 0; PickUp < NUMPICKUPS; PickUp++)
     {
@@ -1515,7 +1515,7 @@ void CPickups::PassTime(UInt32 MilliSeconds)
     }
 }
 
-void CPickup::GiveUsAPickUpObject(CObject** ppObject, Int32 ForcedObjectIndex)
+void CPickup::GiveUsAPickUpObject(CObject** ppObject, int32 ForcedObjectIndex)
 {
     *ppObject = NULL;
 
@@ -1582,7 +1582,7 @@ void CPickup::GiveUsAPickUpObject(CObject** ppObject, Int32 ForcedObjectIndex)
 // recorded as equivalent
 void CPickups::AddToCollectedPickupsArray(int32 ArrayIndex)
 {
-    Int32 UniqueIndex;
+    int32 UniqueIndex;
 
     UniqueIndex = ArrayIndex | (aPickUps[ArrayIndex].ReferenceIndex << 16);
 
@@ -1613,14 +1613,14 @@ int32 CPickups::GetUniquePickupIndex(int32 ArrayIndex)
 
 int32 CPickups::GetActualPickupIndex(int32 Index)
 {
-    UInt32 ReferenceIndexOfThisPickup;
+    uint32 ReferenceIndexOfThisPickup;
     int32 ArrayIndex;
 
     if (Index == -1)
         return -1;
 
     ArrayIndex = Index & 0xffff;
-    ReferenceIndexOfThisPickup = (UInt32)Index >> 16;
+    ReferenceIndexOfThisPickup = (uint32)Index >> 16;
 
     if (ReferenceIndexOfThisPickup != aPickUps[ArrayIndex].ReferenceIndex)
         return -1;
@@ -1640,7 +1640,7 @@ bool CPickups::PlayerCanPickUpThisWeaponTypeAtThisMoment(eWeaponType WeaponType)
     return true;
 }
 
-Int32 CPickup::FindTextIndexForString(char* pString)
+int32 CPickup::FindTextIndexForString(char* pString)
 {
     if (pString == NULL)
         return 0;
@@ -1653,7 +1653,7 @@ Int32 CPickup::FindTextIndexForString(char* pString)
     return 0;
 }
 
-char* CPickup::FindStringForTextIndex(Int32 TextIndex)
+char* CPickup::FindStringForTextIndex(int32 TextIndex)
 {
     switch (TextIndex)
     {

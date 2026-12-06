@@ -147,23 +147,23 @@ struct CNodesSwitchedOnOrOff
 
 class CNodeAddress
 {
-    UInt16 Region;
-    UInt16 Index;
+    uint16 Region;
+    uint16 Index;
 
 public:
     CNodeAddress()
     {
         SetEmpty();
     }
-    UInt32 GetRegion() const
+    uint32 GetRegion() const
     {
         return Region;
     }
-    UInt32 GetIndex() const
+    uint32 GetIndex() const
     {
         return Index;
     }
-    void Set(UInt32 ArgRegion, UInt32 ArgIndex)
+    void Set(uint32 ArgRegion, uint32 ArgIndex)
     {
         Region = ArgRegion;
         Index = ArgIndex;
@@ -193,22 +193,22 @@ public:
 
 class CLinkAddress
 {
-    UInt16 Address;
+    uint16 Address;
 
 public:
     CLinkAddress()
     {
         SetEmpty();
     }
-    UInt32 GetRegion() const
+    uint32 GetRegion() const
     {
         return Address >> 10;
     }
-    UInt32 GetIndex() const
+    uint32 GetIndex() const
     {
         return Address & 0x3ff;
     }
-    void Set(UInt32, UInt32);
+    void Set(uint32, uint32);
     void SetEmpty()
     {
         Address = EMPTY_LINK_ADDRESS;
@@ -254,27 +254,27 @@ private:
     CPathNode* pPrevious;
 
 public:
-    Int16 CoorsX;
-    Int16 CoorsY;
-    Int16 CoorsZ;
-    Int16 DistanceToTarget;
-    Int16 IndexAdjacentNodes;
+    int16 CoorsX;
+    int16 CoorsY;
+    int16 CoorsZ;
+    int16 DistanceToTarget;
+    int16 IndexAdjacentNodes;
     CNodeAddress Address;
-    UInt8 Width;
-    UInt8 Group;
-    UInt8 NumberAdjNodes : 4;
-    UInt8 OnDeadEnd : 1;
-    UInt8 SwitchedOff : 1;
-    UInt8 RoadBlock : 1;
-    UInt8 WaterNode : 1;
-    UInt8 SwitchedOffOriginal : 1;
-    UInt8 AlreadyFound : 1;
-    UInt8 DontWanderHere : 1;
-    UInt8 InteriorNode : 1;
-    UInt8 Speed : 2;
-    UInt8 Dummy : 2;
-    UInt8 Density : 4;
-    UInt8 SpecialFunction : 4;
+    uint8 Width;
+    uint8 Group;
+    uint8 NumberAdjNodes : 4;
+    uint8 OnDeadEnd : 1;
+    uint8 SwitchedOff : 1;
+    uint8 RoadBlock : 1;
+    uint8 WaterNode : 1;
+    uint8 SwitchedOffOriginal : 1;
+    uint8 AlreadyFound : 1;
+    uint8 DontWanderHere : 1;
+    uint8 InteriorNode : 1;
+    uint8 Speed : 2;
+    uint8 Dummy : 2;
+    uint8 Density : 4;
+    uint8 SpecialFunction : 4;
     CPathNode();
     CPathNode* GetPrevious();
     CPathNode* GetNext();
@@ -300,18 +300,18 @@ public:
 class CCarPathLink
 {
 public:
-    Int16 CoorsX;
-    Int16 CoorsY;
+    int16 CoorsX;
+    int16 CoorsY;
     CNodeAddress Node1;
-    Int8 DirXb;
-    Int8 DirYb;
-    UInt8 Width;
-    UInt8 LanesTo : 3;
-    UInt8 LanesFro : 3;
-    UInt8 TrafficLightsNode1HasMoreNeighbours : 1;
-    UInt8 Dummy1 : 1;
-    UInt8 TrafficLightsCycle : 2;
-    UInt8 BridgeLights : 1;
+    int8 DirXb;
+    int8 DirYb;
+    uint8 Width;
+    uint8 LanesTo : 3;
+    uint8 LanesFro : 3;
+    uint8 TrafficLightsNode1HasMoreNeighbours : 1;
+    uint8 Dummy1 : 1;
+    uint8 TrafficLightsCycle : 2;
+    uint8 BridgeLights : 1;
     float OneWayLaneOffset();
     void SetCoorsX(float);
     void SetCoorsY(float);
@@ -338,13 +338,13 @@ public:
     };
     void SetLinksBridgeLights(float MinX, float MaxX, float MinY, float MaxY, bool Value);
     void AllocatePathFindInfoMem();
-    UInt8 ColourGroups[2];
+    uint8 ColourGroups[2];
     CPathNode* apHashTable[512];
     CPathNode* pNodes[NUM_PATH_MAP_AREAS + NUM_PATH_INTERIOR_AREAS];
     CCarPathLink* pLinks[NUM_PATH_MAP_AREAS + NUM_PATH_INTERIOR_AREAS];
     CNodeAddress* pAdjacentNodes[NUM_PATH_MAP_AREAS + NUM_PATH_INTERIOR_AREAS];
-    UInt8* pAdjacentNodesDist[NUM_PATH_MAP_AREAS + NUM_PATH_INTERIOR_AREAS];
-    UInt8* pAdjacentNodesFlags[NUM_PATH_MAP_AREAS + NUM_PATH_INTERIOR_AREAS];
+    uint8* pAdjacentNodesDist[NUM_PATH_MAP_AREAS + NUM_PATH_INTERIOR_AREAS];
+    uint8* pAdjacentNodesFlags[NUM_PATH_MAP_AREAS + NUM_PATH_INTERIOR_AREAS];
     // pAdjacentNodesFlags' bits
     enum
     {
@@ -354,20 +354,20 @@ public:
     // 0xda4 and 0xea4, 64 entries each (Init's loop still clears 72 of each)
     CLinkAddress* pAdjacentLinks[NUM_PATH_MAP_AREAS];
     CTempPathNode* pTNodes[NUM_PATH_MAP_AREAS];
-    Int32 NumNodes[NUM_PATH_MAP_AREAS + NUM_PATH_INTERIOR_AREAS];
-    Int32 NumNodesCarNodes[NUM_PATH_MAP_AREAS + NUM_PATH_INTERIOR_AREAS];
-    Int32 NumNodesPedNodes[NUM_PATH_MAP_AREAS + NUM_PATH_INTERIOR_AREAS];
-    Int32 NumCarPathLinks[NUM_PATH_MAP_AREAS + NUM_PATH_INTERIOR_AREAS];
-    Int32 NumAdjNodesOnList[NUM_PATH_MAP_AREAS + NUM_PATH_INTERIOR_AREAS];
+    int32 NumNodes[NUM_PATH_MAP_AREAS + NUM_PATH_INTERIOR_AREAS];
+    int32 NumNodesCarNodes[NUM_PATH_MAP_AREAS + NUM_PATH_INTERIOR_AREAS];
+    int32 NumNodesPedNodes[NUM_PATH_MAP_AREAS + NUM_PATH_INTERIOR_AREAS];
+    int32 NumCarPathLinks[NUM_PATH_MAP_AREAS + NUM_PATH_INTERIOR_AREAS];
+    int32 NumAdjNodesOnList[NUM_PATH_MAP_AREAS + NUM_PATH_INTERIOR_AREAS];
     enum
     {
         MAX_NUM_DYNAMIC_LINKS = 16,
     };
-    Int32 OldAdjNodeIndex[NUM_PATH_MAP_AREAS][MAX_NUM_DYNAMIC_LINKS];
-    Int32 NewAdjNodeIndex[NUM_PATH_MAP_AREAS][MAX_NUM_DYNAMIC_LINKS];
-    Int32 NodesOnListDuringPathfinding; // 0x3544
-    UInt32 InteriorID[NUM_PATH_INTERIOR_AREAS];
-    Int32 NumNodeSwitches; // 0x3568
+    int32 OldAdjNodeIndex[NUM_PATH_MAP_AREAS][MAX_NUM_DYNAMIC_LINKS];
+    int32 NewAdjNodeIndex[NUM_PATH_MAP_AREAS][MAX_NUM_DYNAMIC_LINKS];
+    int32 NodesOnListDuringPathfinding; // 0x3544
+    uint32 InteriorID[NUM_PATH_INTERIOR_AREAS];
+    int32 NumNodeSwitches; // 0x3568
     CNodesSwitchedOnOrOff NodeSwitches[MAX_NUM_NODE_SWITCHES];
     bool bActiveRequestForRegions; // 0x3c6c
     float RequestMinX;
@@ -378,81 +378,81 @@ public:
     void Init();
     void PreparePathData();
     void SavePathFindData();
-    void TryToMergeExternalNode(float, float, float, CPathInfoForObject*, float, CTempNode*, Int32, UInt8);
-    void PreparePathDataForType(UInt8, CTempNode*, float, CPathInfoForObject*, Int32);
+    void TryToMergeExternalNode(float, float, float, CPathInfoForObject*, float, CTempNode*, int32, uint8);
+    void PreparePathDataForType(uint8, CTempNode*, float, CPathInfoForObject*, int32);
     void RemoveNodeFromList(CPathNode* pNode);
-    void AddNodeToList(CPathNode* pNode, Int32 Dist);
+    void AddNodeToList(CPathNode* pNode, int32 Dist);
     bool These2NodesAreAdjacent(CNodeAddress Node1, CNodeAddress Node2);
     float CalcDistToAnyConnectingLinks(CPathNode* pNode, CVector SearchCoors);
-    Int16 FindHashValue(Int32 Dist)
+    int16 FindHashValue(int32 Dist)
     {
         return Dist & (PF_HASH_TABLE_SIZE - 1);
     }
-    void StoreNodeInfoCar(Int16 ObjectNum, Int16 NodeNum, Int8 TypeOfNode, Int8 LinkedTo, Int16 X, Int16 Y, Int16 Z, float Width, Int8 LanesIn, Int8 LanesOut, bool bSwitchedOff,
-                          bool bBetweenLevels, UInt8 Speed, bool bRoadBlock, bool bWaterNode, UInt8 Density, UInt8 SpecialFunction);
-    void StoreNodeInfoPed(Int16 ObjectNum, Int16 NodeNum, Int8 TypeOfNode, Int8 LinkedTo, Int16 X, Int16 Y, Int16 Z, float Width, bool OnRoad, UInt8 Density, bool bDontWanderHere,
-                          UInt8 SpecialFunction);
-    void StoreDetachedNodeInfoPed(Int32 NodeNumber, Int8 TypeOfNode, Int32 LinkedTo, float X, float Y, float Z, float Width, bool OnRoad, bool bSwitchedOff, bool bBetweenLevels,
-                                  UInt8 Density, bool bDontWanderHere, UInt8 ArgSpecialFunction, bool bInteriorNode);
-    void StoreDetachedNodeInfoCar(Int32 NodeNumber, Int8 TypeOfNode, Int32 LinkedTo, float X, float Y, float Z, float Width, Int8 LanesIn, Int8 LanesOut, bool bSwitchedOff,
-                                  bool bBetweenLevels, UInt8 Speed, bool bRoadBlock, bool bWaterNode, UInt8 Density, bool bUnderBridge, UInt8 ArgSpecialFunction);
-    void ArrangeOneNodeList(CPathInfoForObject*, Int16);
+    void StoreNodeInfoCar(int16 ObjectNum, int16 NodeNum, int8 TypeOfNode, int8 LinkedTo, int16 X, int16 Y, int16 Z, float Width, int8 LanesIn, int8 LanesOut, bool bSwitchedOff,
+                          bool bBetweenLevels, uint8 Speed, bool bRoadBlock, bool bWaterNode, uint8 Density, uint8 SpecialFunction);
+    void StoreNodeInfoPed(int16 ObjectNum, int16 NodeNum, int8 TypeOfNode, int8 LinkedTo, int16 X, int16 Y, int16 Z, float Width, bool OnRoad, uint8 Density, bool bDontWanderHere,
+                          uint8 SpecialFunction);
+    void StoreDetachedNodeInfoPed(int32 NodeNumber, int8 TypeOfNode, int32 LinkedTo, float X, float Y, float Z, float Width, bool OnRoad, bool bSwitchedOff, bool bBetweenLevels,
+                                  uint8 Density, bool bDontWanderHere, uint8 ArgSpecialFunction, bool bInteriorNode);
+    void StoreDetachedNodeInfoCar(int32 NodeNumber, int8 TypeOfNode, int32 LinkedTo, float X, float Y, float Z, float Width, int8 LanesIn, int8 LanesOut, bool bSwitchedOff,
+                                  bool bBetweenLevels, uint8 Speed, bool bRoadBlock, bool bWaterNode, uint8 Density, bool bUnderBridge, uint8 ArgSpecialFunction);
+    void ArrangeOneNodeList(CPathInfoForObject*, int16);
     bool ThisNodeHasToBeSwitchedOff(CPathNode* pNode);
     bool TestForPedTrafficLight(CNodeAddress Node1, CNodeAddress Node2);
     bool TestCrossesRoad(CNodeAddress Node1, CNodeAddress Node2);
-    void FindNextNodeWandering(UInt8 GraphType, CVector CurrentCoors, CNodeAddress* pCurrentNode, CNodeAddress* pResultNode, UInt8 Direction, UInt8* pDirectionFound);
-    CVector TakeWidthIntoAccountForWandering(CNodeAddress Node, UInt16 RandomSeed);
-    Int32 FindRegionForCoors(float X, float Y);
-    Int32 FindXRegionForCoors(float X);
-    Int32 FindYRegionForCoors(float Y);
-    float FindXCoorsForRegion(Int32 Region);
-    float FindYCoorsForRegion(Int32 Region);
+    void FindNextNodeWandering(uint8 GraphType, CVector CurrentCoors, CNodeAddress* pCurrentNode, CNodeAddress* pResultNode, uint8 Direction, uint8* pDirectionFound);
+    CVector TakeWidthIntoAccountForWandering(CNodeAddress Node, uint16 RandomSeed);
+    int32 FindRegionForCoors(float X, float Y);
+    int32 FindXRegionForCoors(float X);
+    int32 FindYRegionForCoors(float Y);
+    float FindXCoorsForRegion(int32 Region);
+    float FindYCoorsForRegion(int32 Region);
     void MarkRegionsForCoors(CVector Coors, float Range);
     void SetPathsNeededAtPosition(const CVector& posn);
     void ReleaseRequestedNodes();
     void AddDynamicLinkBetween2Nodes_For1Node(CNodeAddress Node, CNodeAddress LinkedToNode);
     void ReInit();
-    void ComputeRoute(const UInt8 GraphType, const CVector& StartCoors, const CVector& TargetCoors, const CNodeAddress& StartNode, CNodeRoute& route);
-    void RemoveBadStartNode(CVector StartCoors, CNodeAddress* pNodeList, Int16* pNumNodes);
-    void DoPathSearch(UInt8 GraphType, CVector StartCoors, CNodeAddress StartNode, CVector TargetCoors, CNodeAddress* pNodeList, Int16* pNumNodesGiven, Int32 NumNodesRequested,
+    void ComputeRoute(const uint8 GraphType, const CVector& StartCoors, const CVector& TargetCoors, const CNodeAddress& StartNode, CNodeRoute& route);
+    void RemoveBadStartNode(CVector StartCoors, CNodeAddress* pNodeList, int16* pNumNodes);
+    void DoPathSearch(uint8 GraphType, CVector StartCoors, CNodeAddress StartNode, CVector TargetCoors, CNodeAddress* pNodeList, int16* pNumNodesGiven, int32 NumNodesRequested,
                       float* pDistance, float CutoffDistForNodeSearch, CNodeAddress* pGivenTargetNode, float MaxSearchDistance, bool bDontGoAgainstTraffic,
                       CNodeAddress NodeToAvoid, bool bAmphibiousVehicle, bool bBoat);
-    void FindNodeClosestInRegion(CNodeAddress* pNodeFound, UInt16 Region, CVector SearchCoors, UInt8 GraphType, float* pClosestDist, bool bIgnoreSwitchedOff,
+    void FindNodeClosestInRegion(CNodeAddress* pNodeFound, uint16 Region, CVector SearchCoors, uint8 GraphType, float* pClosestDist, bool bIgnoreSwitchedOff,
                                  bool bIgnoreAlreadyFound, bool bBoatNodes, bool bIgnoreInteriors);
-    CNodeAddress FindNodeClosestToCoors(CVector SearchCoors, UInt8 GraphType, float CutoffDist, bool bIgnoreSwitchedOff, bool bIgnoreBetweenLevels, bool bIgnoreAlreadyFound,
+    CNodeAddress FindNodeClosestToCoors(CVector SearchCoors, uint8 GraphType, float CutoffDist, bool bIgnoreSwitchedOff, bool bIgnoreBetweenLevels, bool bIgnoreAlreadyFound,
                                         bool bBoatNodes, bool bIgnoreInteriors);
-    void RecordNodesClosestToCoors(CVector SearchCoors, UInt8 GraphType, Int32 NoOfNodes, CNodeAddress* ClosestNodes, float CutoffDist, bool bIgnoreSwitchedOff,
+    void RecordNodesClosestToCoors(CVector SearchCoors, uint8 GraphType, int32 NoOfNodes, CNodeAddress* ClosestNodes, float CutoffDist, bool bIgnoreSwitchedOff,
                                    bool bIgnoreBetweenLevels, bool bWaterNode, bool bIgnoreInteriors);
-    CNodeAddress FindNodeClosestToCoorsFavourDirection(CVector SearchCoors, UInt8 GraphType, float DirX, float DirY);
-    Int32 FindNodeNearCoors(CVector, UInt8, float, float);
-    UInt8 GenerateCarCreationCoors(float, float, float, float, float, float, bool, CVector*, CNodeAddress*, CNodeAddress*, float*, bool);
+    CNodeAddress FindNodeClosestToCoorsFavourDirection(CVector SearchCoors, uint8 GraphType, float DirX, float DirY);
+    int32 FindNodeNearCoors(CVector, uint8, float, float);
+    uint8 GenerateCarCreationCoors(float, float, float, float, float, float, bool, CVector*, CNodeAddress*, CNodeAddress*, float*, bool);
     float CalcRoadDensity(float TestX, float TestY);
     void SwitchRoadsOffInArea(float MinX, float MaxX, float MinY, float MaxY, float MinZ, float MaxZ, bool SwitchRoadsOff, bool bCars, bool bBackToOriginal);
     void SwitchPedRoadsOffInArea(float MinX, float MaxX, float MinY, float MaxY, float MinZ, float MaxZ, bool SwitchRoadsOff, bool bBackToOriginal);
-    void SwitchRoadsOffInAreaForOneRegion(float MinX, float MaxX, float MinY, float MaxY, float MinZ, float MaxZ, bool SwitchRoadsOff, bool bCars, Int32 Region,
+    void SwitchRoadsOffInAreaForOneRegion(float MinX, float MaxX, float MinY, float MaxY, float MinZ, float MaxZ, bool SwitchRoadsOff, bool bCars, int32 Region,
                                           bool bBackToOriginal);
     void SwitchOffNodeAndNeighbours(CPathNode* pNode, CPathNode** ppNextNode1, CPathNode** ppNextNode2, bool bWhatToSwitchTo, bool bBackToOriginal);
-    Int32 CountNeighboursToBeSwitchedOff(CPathNode* pNode);
+    int32 CountNeighboursToBeSwitchedOff(CPathNode* pNode);
     CVector FindNodeCoorsForScript(CNodeAddress Node, bool* pSuccess);
     CVector FindNodeCoorsForScript(CNodeAddress CurrentNode, CNodeAddress NewNode, float* pOrientation, bool* pSuccess);
     void AddDynamicLinkBetween2Nodes(CNodeAddress NodeAddress1, CNodeAddress NodeAddress2);
     CLinkAddress FindLinkBetweenNodes(CNodeAddress Node1, CNodeAddress Node2);
-    void LoadPathFindData(Int32 Region);
-    void LoadPathFindData(RwStream* pStream, Int32 Region);
-    void UnLoadPathFindData(Int32 Region);
+    void LoadPathFindData(int32 Region);
+    void LoadPathFindData(RwStream* pStream, int32 Region);
+    void UnLoadPathFindData(int32 Region);
     void LoadSceneForPathNodes(CVector CenterCoors);
     bool IsWaterNodeNearby(CVector Coors, float Range);
     void Shutdown();
     void UpdateStreaming(bool bForceLoad);
-    void StartNewInterior(UInt32 ID);
-    CNodeAddress AddNodeToNewInterior(float X, float Y, float Z, bool bDontWander, Int8 ConnectsTo1, Int8 ConnectsTo2, Int8 ConnectsTo3, Int8 ConnectsTo4, Int8 ConnectsTo5,
-                                      Int8 ConnectsTo6);
-    void AddInteriorLink(Int32 Node1, Int32 Node2);
-    void AddInteriorLinkToExternalNode(Int32 Node, CNodeAddress ExternalNode);
-    void RemoveInteriorLinks(Int32 Node);
-    CNodeAddress FindNearestExteriorNodeToInteriorNode(Int32 Node);
+    void StartNewInterior(uint32 ID);
+    CNodeAddress AddNodeToNewInterior(float X, float Y, float Z, bool bDontWander, int8 ConnectsTo1, int8 ConnectsTo2, int8 ConnectsTo3, int8 ConnectsTo4, int8 ConnectsTo5,
+                                      int8 ConnectsTo6);
+    void AddInteriorLink(int32 Node1, int32 Node2);
+    void AddInteriorLinkToExternalNode(int32 Node, CNodeAddress ExternalNode);
+    void RemoveInteriorLinks(int32 Node);
+    CNodeAddress FindNearestExteriorNodeToInteriorNode(int32 Node);
     void CompleteNewInterior(CNodeAddress* pNearestExteriorNode);
-    void RemoveInterior(UInt32 ID);
+    void RemoveInterior(uint32 ID);
     bool AreNodesLoadedForArea(float MinX, float MaxX, float MinY, float MaxY);
     bool IsRegionLoaded(CNodeAddress Node)
     {

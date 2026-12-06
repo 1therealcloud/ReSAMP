@@ -76,7 +76,7 @@ static const float POOL_BALL_MAX_POT_SPEED = 0.03f;
 
 CPhysical::CPhysical()
 {
-    UInt32 loop;
+    uint32 loop;
 
     AllocateStaticMatrix();
 
@@ -771,7 +771,7 @@ bool CPhysical::ApplySpringDampening(float fDampeningScalar, float fSpringForce,
 
 void CPhysical::RemoveRefsToEntity(CEntity* pEntity)
 {
-    Int16 C = 0, RemoveLoop;
+    int16 C = 0, RemoveLoop;
 
     while (C < m_nNoOfCollisionRecords)
     {
@@ -1520,7 +1520,7 @@ bool CPhysical::ApplyFriction(CPhysical* pPhysical, float fAdhesiveLimit, CColPo
     return false;
 }
 
-bool CPhysical::ProcessShiftSectorList(Int32 x, Int32 y)
+bool CPhysical::ProcessShiftSectorList(int32 x, int32 y)
 {
     static float PHYSICAL_SHIFT_SPEED_DAMP = 1.5f;
     CColPoint aColPoints[MAX_COLLISION_POINTS];
@@ -3069,12 +3069,12 @@ bool CPhysical::ApplySoftCollision(CPhysical* pPhysical, CColPoint& colPoint, fl
 }
 
 // piece A is tested twice in the last soft-collision test
-bool CPhysical::ProcessCollisionSectorList(Int32 x, Int32 y)
+bool CPhysical::ProcessCollisionSectorList(int32 x, int32 y)
 {
     static CColPoint aColPoints[MAX_COLLISION_POINTS];
     int32 count = 4;
     float fImpulseMagnitudeA = -1.0f, fImpulseMagnitudeB = -1.0f;
-    Int32 nNoOfCollisions, nNoOfSoftCollisions, i = 0;
+    int32 nNoOfCollisions, nNoOfSoftCollisions, i = 0;
     CPtrList* pList;
     bool bSkipTest = false;
     bool bSwitchOffCol = false;
@@ -3581,7 +3581,7 @@ bool CPhysical::ProcessCollisionSectorList_SimpleCar(CRepeatSector* pSectorList)
     CPtrList* pList;
     int32 count = 2;
     float fImpulseMagnitudeA = -1.0f, fImpulseMagnitudeB = -1.0f;
-    Int32 nNoOfCollisions, i = 0;
+    int32 nNoOfCollisions, i = 0;
     uint8 nAllHalfSpeedCollisions;
     bool bSwitchOffCol = false;
 
@@ -4039,7 +4039,7 @@ void CPhysical::ProcessCollision()
             pWheelColPoints = ((CAutomobile*)pVeh)->m_aWheelColPoints;
             pWheelRatios = ((CAutomobile*)pVeh)->m_aWheelRatios;
             pGroundOffsets = ((CAutomobile*)pVeh)->m_aGroundOffsets;
-            for (Int32 C = 0; C < MAX_WHEELS; C++)
+            for (int32 C = 0; C < MAX_WHEELS; C++)
                 ((CAutomobile*)pVeh)->m_aGroundPhysicalPtrs[C] = NULL;
         }
         else
@@ -4047,14 +4047,14 @@ void CPhysical::ProcessCollision()
             pWheelColPoints = ((CBike*)pVeh)->m_aWheelColPoints;
             pWheelRatios = ((CBike*)pVeh)->m_aWheelRatios;
             pGroundOffsets = ((CBike*)pVeh)->m_aGroundOffsets;
-            for (Int32 C = 0; C < NUM_BIKE_WHEEL_LINES; C++)
+            for (int32 C = 0; C < NUM_BIKE_WHEEL_LINES; C++)
                 ((CBike*)pVeh)->m_aGroundPhysicalPtrs[C] = NULL;
         }
 
         CColModel& Col = GetColModel();
         CCollisionData* pColData = Col.GetCollisionData();
 
-        for (Int32 SuspensionLine = 0; SuspensionLine < pColData->GetNoOfLines(); SuspensionLine++)
+        for (int32 SuspensionLine = 0; SuspensionLine < pColData->GetNoOfLines(); SuspensionLine++)
         {
             CColLine& Line = pColData->GetLine(SuspensionLine);
             CVector LineStart, LineEnd;

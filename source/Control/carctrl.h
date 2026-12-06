@@ -265,22 +265,22 @@ public:
     static void UpdateCarOnRails(CVehicle* pVehicle);
     static void SteerAICarWithPhysics(CVehicle* pVehicle);
     static void ReconsiderRoute(CVehicle* pVeh);
-    static Int32 NumLawEnforcerCars;
+    static int32 NumLawEnforcerCars;
     static int32 NumRandomCars;
     static int32 NumMissionCars;
     static int32 NumParkedCars;
     static int32 NumPermanentVehicles;
     static void Init();
     static void ReInit();
-    static CVehicle* GetNewVehicleDependingOnCarModel(Int32 CarModel, UInt8 CreatedBy);
+    static CVehicle* GetNewVehicleDependingOnCarModel(int32 CarModel, uint8 CreatedBy);
     static bool bCarIsBeingCreated;
     static void JoinCarWithRoadSystem(CVehicle* pVehicle);
-    static void UpdateCarCount(CVehicle* pVeh, UInt8 AddOrSub);
+    static void UpdateCarCount(CVehicle* pVeh, uint8 AddOrSub);
     static void SwitchVehicleToRealPhysics(CVehicle* pVeh);
-    static void InitSequence(Int32 NumElements);
-    static Int32 FindSequenceElement(Int32 Element);
+    static void InitSequence(int32 NumElements);
+    static int32 FindSequenceElement(int32 Element);
     static void RemoveFromInterestingVehicleList(CVehicle* pVeh);
-    static CVehicle* CreateCarForScript(Int32 ModelIndex, CVector vecPosition, bool bAddToMissionCleanup);
+    static CVehicle* CreateCarForScript(int32 ModelIndex, CVector vecPosition, bool bAddToMissionCleanup);
     static void SetCoordsOfScriptCar(CVehicle* pVehicle, float NewX, float NewY, float NewZ, bool bClearCarOrientation, bool bAddOffset);
     static bool IsThisAnAppropriateNode(CVehicle* pVehicle, CNodeAddress VeryOldNode, CNodeAddress OldNode, CNodeAddress CandidateNode, bool bGoingAgainstTraffic,
                                         bool bGoingDownOneWayStreet);
@@ -306,13 +306,13 @@ public:
     static float TestCollisionBetween2MovingRects_OnlyFrontBumper(CVehicle* pHis, CVehicle* pOurs, float HisSpeedX, float HisSpeedY, CVector* pOurFront, CVector* pHisFront);
     static void SlowCarDownForPedsSectorList(CPtrList& list, CVehicle* pVehicle, float MinX, float MinY, float MaxX, float MaxY, float* pMaxSpeed, float OriginalMaxSpeed);
     static void RegisterVehicleOfInterest(CVehicle* pVeh);
-    static UInt8 IsThisVehicleInteresting(CVehicle* pVeh);
+    static uint8 IsThisVehicleInteresting(CVehicle* pVeh);
     static void ClearInterestingVehicleList();
     static void PruneVehiclesOfInterest();
     static bool MapCouldMoveInThisArea(float TestX, float TestY);
-    static float FindSpeedMultiplierWithSpeedFromNodes(Int8 SpeedFromNodes);
+    static float FindSpeedMultiplierWithSpeedFromNodes(int8 SpeedFromNodes);
     static bool ThisVehicleShouldTryNotToTurn(CVehicle* pVehicle);
-    static UInt8 FindPathDirection(CNodeAddress OldNode, CNodeAddress CurrentNode, CNodeAddress NewNode, bool* pSharpTurn);
+    static uint8 FindPathDirection(CNodeAddress OldNode, CNodeAddress CurrentNode, CNodeAddress NewNode, bool* pSharpTurn);
     static void SwitchBetweenPhysicsAndGhost(CVehicle* pVehicle);
     static float FindGhostRoadHeight(CVehicle* pVehicle);
     static float FindSpeedMultiplier(float Angle, float MaxAngle, float MinAngle, float MinSpeed);
@@ -330,8 +330,8 @@ public:
     static bool PickNextNodeToFollowPath(CVehicle* pVehicle);
     static void PickNextNodeRandomly(CVehicle* pVehicle);
     static void JoinCarWithRoadAccordingToMission(CVehicle* pVehicle);
-    static UInt8 JoinCarWithRoadSystemGotoCoors(CVehicle* pVehicle, const CVector& TargetCoors, bool bUseClosestLane, bool bBoat);
-    static void ClipTargetOrientationToLink(CVehicle* pVehicle, CLinkAddress Link, Int8 InvertDirLink, float* pTargetOrientation, float LinkCoorsX, float LinkCoorsY);
+    static uint8 JoinCarWithRoadSystemGotoCoors(CVehicle* pVehicle, const CVector& TargetCoors, bool bUseClosestLane, bool bBoat);
+    static void ClipTargetOrientationToLink(CVehicle* pVehicle, CLinkAddress Link, int8 InvertDirLink, float* pTargetOrientation, float LinkCoorsX, float LinkCoorsY);
     static void SteerAICarBlockingPlayerForwardAndBack(CVehicle* pCar, float* pSteerAngle, float* pGas, float* pBrake, bool* pHandBrake);
     static void SteerAIBoatWithPhysicsHeadingForTarget(CVehicle* pBoat, float TargetX, float TargetY, float* pSteerAngle, float* pGas, float* pBrake);
     static void SteerAIBoatWithPhysicsAttackingPlayer(CVehicle* pVehicle, float* pSteerAngle, float* pGas, float* pBrake, bool* pHandBrake);
@@ -374,8 +374,8 @@ public:
     static void SteerAICarWithPhysicsFollowPreRecordedPath(CVehicle* pVehicle, float* pSteerAngle, float* pGasPedal, float* pBrakePedal, bool* pHandBrake);
     static void SteerAICarWithPhysicsFollowPath(CVehicle* pVehicle, float* pSteerAngle, float* pGasPedal, float* pBrakePedal, bool* pHandBrake);
     static void SteerAICarWithPhysicsFollowPath_Racing(CVehicle* pVehicle, float* pSteerAngle, float* pGasPedal, float* pBrakePedal, bool* pHandBrake);
-    static bool DealWithBend_Racing(CVehicle* pVehicle, CLinkAddress Link1, CLinkAddress Link2, CLinkAddress Link3, CLinkAddress Link4, Int8 InvertDirLink1, Int8 InvertDirLink2,
-                                    Int8 InvertDirLink3, Int8 InvertDirLink4, float Speed, float* pTargetOrientation, float* pSpeedMultiplierBend, float* pBendAngle,
+    static bool DealWithBend_Racing(CVehicle* pVehicle, CLinkAddress Link1, CLinkAddress Link2, CLinkAddress Link3, CLinkAddress Link4, int8 InvertDirLink1, int8 InvertDirLink2,
+                                    int8 InvertDirLink3, int8 InvertDirLink4, float Speed, float* pTargetOrientation, float* pSpeedMultiplierBend, float* pBendAngle,
                                     float* pDistToBend, CVector* pInPoint);
     static void SteerAICarWithPhysics_OnlyMission(CVehicle* pVehicle, float* pSteerAngle, float* pGasPedal, float* pBrakePedal, bool* pHandBrake);
     static void DragCarToPoint(CVehicle* pVehicle, CVector* pCoors);

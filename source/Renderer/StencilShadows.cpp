@@ -56,17 +56,17 @@ class CStencilShadowObject
 {
 public:
     CEntity* m_pOwner;
-    Int16 m_nNumShadowTriangles;
-    UInt8 m_nType; /* STENCIL_SHADOW_TYPE_BUILDING or STENCIL_SHADOW_TYPE_VEHICLE */
-    Int32 m_nMaxVertices;
-    Int32 m_nNumVertices;
+    int16 m_nNumShadowTriangles;
+    uint8 m_nType; /* STENCIL_SHADOW_TYPE_BUILDING or STENCIL_SHADOW_TYPE_VEHICLE */
+    int32 m_nMaxVertices;
+    int32 m_nNumVertices;
     CVector* m_pVertices;
     CStencilShadowObject* m_pNext;
     CStencilShadowObject* m_pPrev;
 
     CStencilShadowObject();
     ~CStencilShadowObject();
-    CStencilShadowObject* Init(CEntity* pEntity, UInt8 type);
+    CStencilShadowObject* Init(CEntity* pEntity, uint8 type);
     void Shutdown();
 };
 
@@ -84,8 +84,8 @@ RwV3d vecStencilShadowLightDirection = {1.0f, 1.0f, -2.0f};
 /* A shadow's silhouette edges, while it's built: pairs of indices into pointOut */
 struct CStencilShadowEdge
 {
-    UInt16 m_nVertex1;
-    UInt16 m_nVertex2;
+    uint16 m_nVertex1;
+    uint16 m_nVertex2;
 };
 
 CStencilShadowObject::CStencilShadowObject() {}
@@ -100,7 +100,7 @@ void ResetStencilShadowBuffers()
 }
 
 // takes indices from the temporary buffer
-RwImVertexIndex* AllocStencilShadowIndices(Int32* pFirstIndex, Int32 numIndices)
+RwImVertexIndex* AllocStencilShadowIndices(int32* pFirstIndex, int32 numIndices)
 {
     RwImVertexIndex* pIndices = &TempBufferRenderIndexList[TempBufferIndicesStored];
 
@@ -110,7 +110,7 @@ RwImVertexIndex* AllocStencilShadowIndices(Int32* pFirstIndex, Int32 numIndices)
 }
 
 // takes vertices from the temporary buffer
-RwIm3DVertex* AllocStencilShadowVertices(Int32 numVertices)
+RwIm3DVertex* AllocStencilShadowVertices(int32 numVertices)
 {
     RwIm3DVertex* pVertices = &TempVertexBuffer.m_3d[TempBufferVerticesStored];
     TempBufferVerticesStored += numVertices;
@@ -150,7 +150,7 @@ bool InitUnknownRenderingSubsystem()
     RwD3D9SetStencilClear(0);
     pFreeStencilShadowObjects = aStencilShadowObjects;
     pStencilShadowObjects = NULL;
-    for (Int32 i = 0; i < MAX_STENCIL_SHADOW_OBJECTS; i++)
+    for (int32 i = 0; i < MAX_STENCIL_SHADOW_OBJECTS; i++)
     {
         CStencilShadowObject* pObject = &aStencilShadowObjects[i];
 
@@ -175,9 +175,9 @@ bool InitUnknownRenderingSubsystem()
 /* Adds edge a-b to the silhouette, or takes it out if it's there already: an edge two triangles facing the light
    share isn't on it */
 // adds or takes out a silhouette edge
-static void AddStencilShadowEdge(CStencilShadowEdge* pEdges, UInt16* pNumEdges, UInt16 a, UInt16 b)
+static void AddStencilShadowEdge(CStencilShadowEdge* pEdges, uint16* pNumEdges, uint16 a, uint16 b)
 {
-    for (Int32 i = 0; i < *pNumEdges; i++)
+    for (int32 i = 0; i < *pNumEdges; i++)
     {
         if ((pEdges[i].m_nVertex1 == a && pEdges[i].m_nVertex2 == b) || (pEdges[i].m_nVertex1 == b && pEdges[i].m_nVertex2 == a))
         {
@@ -238,26 +238,26 @@ bool BuildVehicleStencilShadowVolume(CStencilShadowObject* pObject, const CVecto
 
         vecLocalLight = vecTip - vecOrigin;
     }
-    Int32 numTriangles = pObject->m_nNumShadowTriangles;
+    int32 numTriangles = pObject->m_nNumShadowTriangles;
     CStencilShadowEdge* pEdges = pStencilShadowEdges;
-    UInt16 numEdges;
+    uint16 numEdges;
 
     pObject->m_nNumVertices = 0;
     numEdges = 0;
     CVector* pPointsIn = pointIn;
     CVector* pPointsOut = pointOut;
-    Int32 numPoints = pColData->m_nNoOfShadTriangleVerts;
+    int32 numPoints = pColData->m_nNoOfShadTriangleVerts;
 
-    for (Int32 i = 0; i < numPoints; i++)
+    for (int32 i = 0; i < numPoints; i++)
         pColData->GetShadTrianglePoint(pPointsIn[i], i);
     TransformPoints(pPointsOut, numPoints, *pMatrix, pPointsIn);
 
-    for (Int32 i = 0; i < numTriangles; i++)
+    for (int32 i = 0; i < numTriangles; i++)
     {
         CColTriangle& triangle = pColData->m_pShadTriangleArray[i];
-        UInt16 a = triangle.m_nIndex1;
-        UInt16 b = triangle.m_nIndex2;
-        UInt16 c = triangle.m_nIndex3;
+        uint16 a = triangle.m_nIndex1;
+        uint16 b = triangle.m_nIndex2;
+        uint16 c = triangle.m_nIndex3;
         CVector vecIn[3];
         CVector vecWorld[3];
 
@@ -304,10 +304,10 @@ bool BuildVehicleStencilShadowVolume(CStencilShadowObject* pObject, const CVecto
         }
     }
 
-    for (Int32 i = 0; i < numEdges; i++)
+    for (int32 i = 0; i < numEdges; i++)
     {
-        UInt16 vertex1 = pEdges[i].m_nVertex1;
-        UInt16 vertex2 = pEdges[i].m_nVertex2;
+        uint16 vertex1 = pEdges[i].m_nVertex1;
+        uint16 vertex2 = pEdges[i].m_nVertex2;
         CVector vec[4];
 
         vec[0] = pPointsOut[vertex1];
@@ -359,26 +359,26 @@ bool someShittyCrash_afterCarBlownUp(CStencilShadowObject* pObject, const CVecto
 
         vecLocalLight = vecTip - vecOrigin;
     }
-    Int32 numTriangles = pObject->m_nNumShadowTriangles;
+    int32 numTriangles = pObject->m_nNumShadowTriangles;
     CStencilShadowEdge* pEdges = pStencilShadowEdges;
-    UInt16 numEdges;
+    uint16 numEdges;
 
     pObject->m_nNumVertices = 0;
     numEdges = 0;
     CVector* pPointsIn = pointIn;
     CVector* pPointsOut = pointOut;
-    Int32 numPoints = pColData->m_nNoOfShadTriangleVerts;
+    int32 numPoints = pColData->m_nNoOfShadTriangleVerts;
 
-    for (Int32 i = 0; i < numPoints; i++)
+    for (int32 i = 0; i < numPoints; i++)
         pColData->GetShadTrianglePoint(pPointsIn[i], i);
     TransformPoints(pPointsOut, numPoints, *pMatrix, pPointsIn);
 
-    for (Int32 i = 0; i < numTriangles; i++)
+    for (int32 i = 0; i < numTriangles; i++)
     {
         CColTriangle& triangle = pColData->m_pShadTriangleArray[i];
-        UInt16 a = triangle.m_nIndex1;
-        UInt16 b = triangle.m_nIndex2;
-        UInt16 c = triangle.m_nIndex3;
+        uint16 a = triangle.m_nIndex1;
+        uint16 b = triangle.m_nIndex2;
+        uint16 c = triangle.m_nIndex3;
         CVector vecIn[3];
         CVector vecWorld[3];
 
@@ -425,10 +425,10 @@ bool someShittyCrash_afterCarBlownUp(CStencilShadowObject* pObject, const CVecto
         }
     }
 
-    for (Int32 i = 0; i < numEdges; i++)
+    for (int32 i = 0; i < numEdges; i++)
     {
-        UInt16 vertex1 = pEdges[i].m_nVertex1;
-        UInt16 vertex2 = pEdges[i].m_nVertex2;
+        uint16 vertex1 = pEdges[i].m_nVertex1;
+        uint16 vertex2 = pEdges[i].m_nVertex2;
         CVector vec[4];
 
         vec[0] = pPointsOut[vertex1];
@@ -519,7 +519,7 @@ static float GetStencilShadowDistSq2(CEntity* pEntity, const CVector& vecCentre)
     return fSign;
 }
 
-CStencilShadowObject* CStencilShadowObject::Init(CEntity* pEntity, UInt8 type)
+CStencilShadowObject* CStencilShadowObject::Init(CEntity* pEntity, uint8 type)
 {
     if (type > 0 && type <= 2)
     {
@@ -527,7 +527,7 @@ CStencilShadowObject* CStencilShadowObject::Init(CEntity* pEntity, UInt8 type)
 
         if (pColData && pColData->m_hasShadowTris)
         {
-            Int32 numTriangles = pColData->m_nNoOfShadTriangles;
+            int32 numTriangles = pColData->m_nNoOfShadTriangles;
 
             if (numTriangles <= 0)
                 return NULL;
@@ -667,7 +667,7 @@ inline void MoveStencilShadowObject(CStencilShadowObject** ppFrom, CStencilShado
         pObject->m_pNext->m_pPrev = pObject;
 }
 
-void FlushStencilShadowBuffersIfFull(Int32 numIndices, Int32 numVertices)
+void FlushStencilShadowBuffersIfFull(int32 numIndices, int32 numVertices)
 {
     if (TempBufferIndicesStored + numIndices >= TEMPBUFFERINDEXSIZE || TempBufferVerticesStored + numVertices >= TEMPBUFFERVERTSIZE)
     {
@@ -696,9 +696,9 @@ bool RenderStencilShadowVolumes(const CRGBA& colourArg)
     for (CStencilShadowObject* pObject = pStencilShadowObjects; pObject; pObject = pNext)
     {
         CVector* pShadowVertices;
-        Int32 numQuads;
-        Int32 i;
-        Int32 q;
+        int32 numQuads;
+        int32 i;
+        int32 q;
 
         pNext = pObject->m_pNext;
         pShadowVertices = pObject->m_pVertices;
@@ -712,7 +712,7 @@ bool RenderStencilShadowVolumes(const CRGBA& colourArg)
             CVector v3 = pShadowVertices[i + 3];
             CVector v4 = pShadowVertices[i + 4];
             CVector v5 = pShadowVertices[i + 5];
-            Int32 first;
+            int32 first;
 
             i += 6;
             FlushStencilShadowBuffersIfFull(6, 6);
@@ -748,7 +748,7 @@ bool RenderStencilShadowVolumes(const CRGBA& colourArg)
             CVector v0 = pShadowVertices[i + 0];
             CVector v1 = pShadowVertices[i + 1];
             CVector v2 = pShadowVertices[i + 2];
-            Int32 first;
+            int32 first;
 
             FlushStencilShadowBuffersIfFull(3, 3);
             RwImVertexIndex* pIndices = AllocStencilShadowIndices(&first, 3);
@@ -838,9 +838,9 @@ bool CStencilShadows__ListEntities(const CVector& vecCentre, bool bCleanUpOnly)
         if (pFreeStencilShadowObjects)
         {
             CVehiclePool* pPool = CPools::ms_pVehiclePool;
-            Int32 size = pPool->GetSize();
+            int32 size = pPool->GetSize();
 
-            for (Int32 i = 0; i < size; i++)
+            for (int32 i = 0; i < size; i++)
             {
                 CVehicle* pVehicle = pPool->GetSlot(i);
 
@@ -865,15 +865,15 @@ bool CStencilShadows__ListEntities(const CVector& vecCentre, bool bCleanUpOnly)
                 float fMinY = vecPos.y - STENCIL_SHADOW_RANGE;
                 float fMaxX = vecPos.x + STENCIL_SHADOW_RANGE;
                 float fMaxY = vecPos.y + STENCIL_SHADOW_RANGE;
-                Int32 nLeft = MAX((Int32)SECTOR_FROM_COORD(fMinX), 0);
-                Int32 nTop = MAX((Int32)SECTOR_FROM_COORD(fMinY), 0);
-                Int32 nRight = MIN((Int32)SECTOR_FROM_COORD(fMaxX), NUM_SECTORS_X - 1);
-                Int32 nBottom = MIN((Int32)SECTOR_FROM_COORD(fMaxY), NUM_SECTORS_Y - 1);
+                int32 nLeft = MAX((int32)SECTOR_FROM_COORD(fMinX), 0);
+                int32 nTop = MAX((int32)SECTOR_FROM_COORD(fMinY), 0);
+                int32 nRight = MIN((int32)SECTOR_FROM_COORD(fMaxX), NUM_SECTORS_X - 1);
+                int32 nBottom = MIN((int32)SECTOR_FROM_COORD(fMaxY), NUM_SECTORS_Y - 1);
 
                 CWorld::AdvanceCurrentScanCode();
-                for (Int32 y = nTop; y <= nBottom; y++)
+                for (int32 y = nTop; y <= nBottom; y++)
                 {
-                    for (Int32 x = nLeft; x <= nRight; x++)
+                    for (int32 x = nLeft; x <= nRight; x++)
                     {
                         CPtrNode* pNode = CWorld::GetSector(x, y).GetOverlapBuildingPtrList().GetHeadPtr();
 
@@ -947,8 +947,8 @@ bool CStencilShadows__ListEntities(const CVector& vecCentre, bool bCleanUpOnly)
 bool CStencilShadows__Process(const CVector& vecCentre)
 {
     // only this function reads them
-    static UInt8 nStencilShadowSlot;
-    static UInt8 nStencilShadowFrame;
+    static uint8 nStencilShadowSlot;
+    static uint8 nStencilShadowFrame;
 
     if (!AreStencilShadowsEnabled())
         return false;
@@ -963,7 +963,7 @@ bool CStencilShadows__Process(const CVector& vecCentre)
     pointIn = (CVector*)CMemoryMgr::Malloc(0x6000, 0);
     pointOut = (CVector*)CMemoryMgr::Malloc(0x6000, 0);
 
-    Int32 numType1 = 0;
+    int32 numType1 = 0;
     CStencilShadowObject* pObject = pStencilShadowObjects;
 
     while (pObject)

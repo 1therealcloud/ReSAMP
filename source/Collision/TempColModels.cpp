@@ -33,6 +33,6 @@ void CTempColModels::Shutdown()
     ms_colModelBodyPart2.RemoveCollisionVolumes();
     ms_colModelWeapon.RemoveCollisionVolumes();
 
-    for (UInt32 i = 0; i < NUM_CUTOBJ_COLMODELS; i++)
+    for (uint32 i = 0; i < NUM_CUTOBJ_COLMODELS; i++)
         ms_colModelCutObj[i].RemoveCollisionVolumes();
 }

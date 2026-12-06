@@ -24,20 +24,20 @@
 #define NUM_ATTRIBUTE_ZONES 1300
 #define NUM_TUNNEL_ATTRIBUTE_ZONES 40
 #define NUM_MIRROR_ATTRIBUTE_ZONES 72
-// CMirrorAttributeZone::MirrorNormalX/Y/Z: the normal's components in hundredths, in an Int8 each. Real name unknown
+// CMirrorAttributeZone::MirrorNormalX/Y/Z: the normal's components in hundredths, in an int8 each. Real name unknown
 #define MIRROR_NORMAL_SCALE 100.0f
 
 class CZoneDef
 {
 public:
-    Int16 CornerX; // 0x0
-    Int16 CornerY; // 0x2
-    Int16 Vec1X;   // 0x4
-    Int16 Vec1Y;   // 0x6
-    Int16 Vec2X;   // 0x8
-    Int16 Vec2Y;   // 0xa
-    Int16 MinZ;    // 0xc
-    Int16 MaxZ;    // 0xe
+    int16 CornerX; // 0x0
+    int16 CornerY; // 0x2
+    int16 Vec1X;   // 0x4
+    int16 Vec1Y;   // 0x6
+    int16 Vec2X;   // 0x8
+    int16 Vec2Y;   // 0xa
+    int16 MinZ;    // 0xc
+    int16 MaxZ;    // 0xe
 
     bool IsPointWithin(CVector TestCoors);
     CVector FindCenter();
@@ -48,7 +48,7 @@ class CAttributeZone
 {
 public:
     CZoneDef ZoneDef; // 0x0
-    Int16 Flags;      // 0x10
+    int16 Flags;      // 0x10
 };
 
 // CMirrorAttributeZone::Flags' and CMirrors::MirrorFlags' bits
@@ -69,20 +69,20 @@ class CMirrorAttributeZone
 public:
     CZoneDef ZoneDef;   // 0x0
     float MirrorV;      // 0x10
-    Int8 MirrorNormalX; // 0x14
-    Int8 MirrorNormalY; // 0x15
-    Int8 MirrorNormalZ; // 0x16
-    Int8 Flags;         // 0x17
+    int8 MirrorNormalX; // 0x14
+    int8 MirrorNormalY; // 0x15
+    int8 MirrorNormalZ; // 0x16
+    int8 Flags;         // 0x17
 };
 
 class CCullZones
 {
 public:
-    static Int32 NumAttributeZones;
-    static Int32 NumMirrorAttributeZones;
-    static Int32 NumTunnelAttributeZones;
-    static Int32 CurrentFlags_Camera;
-    static Int32 CurrentFlags_Player;
+    static int32 NumAttributeZones;
+    static int32 NumMirrorAttributeZones;
+    static int32 NumTunnelAttributeZones;
+    static int32 CurrentFlags_Camera;
+    static int32 CurrentFlags_Player;
     static bool bMilitaryZonesDisabled;
     static CAttributeZone aAttributeZones[NUM_ATTRIBUTE_ZONES];
     static CAttributeZone aTunnelAttributeZones[NUM_TUNNEL_ATTRIBUTE_ZONES];
@@ -91,15 +91,15 @@ public:
 
     static void Init();
     static void Update();
-    static Int32 FindAttributesForCoors(CVector TestCoors);
-    static Int32 FindTunnelAttributesForCoors(CVector TestCoors);
+    static int32 FindAttributesForCoors(CVector TestCoors);
+    static int32 FindTunnelAttributesForCoors(CVector TestCoors);
     static CMirrorAttributeZone* FindMirrorAttributesForCoors(CVector TestCoors);
     static CAttributeZone* FindZoneWithStairsAttributeForPlayer();
-    static void AddCullZone(const CVector& posn, float ArgVec1X, float ArgVec1Y, float ArgMinZ, float ArgVec2X, float ArgVec2Y, float ArgMaxZ, UInt16 ArgFlags,
-                            Int16 ArgWantedLevelDrop);
-    static void AddMirrorAttributeZone(const CVector& posn, float ArgVec1X, float ArgVec1Y, float ArgMinZ, float ArgVec2X, float ArgVec2Y, float ArgMaxZ, UInt16 ArgFlags,
+    static void AddCullZone(const CVector& posn, float ArgVec1X, float ArgVec1Y, float ArgMinZ, float ArgVec2X, float ArgVec2Y, float ArgMaxZ, uint16 ArgFlags,
+                            int16 ArgWantedLevelDrop);
+    static void AddMirrorAttributeZone(const CVector& posn, float ArgVec1X, float ArgVec1Y, float ArgMinZ, float ArgVec2X, float ArgVec2Y, float ArgMaxZ, uint16 ArgFlags,
                                        float ArgMirrorV, float ArgMirrorNormalX, float ArgMirrorNormalY, float ArgMirrorNormalZ);
-    static void AddTunnelAttributeZone(const CVector& posn, float ArgVec1X, float ArgVec1Y, float ArgMinZ, float ArgVec2X, float ArgVec2Y, float ArgMaxZ, UInt16 ArgFlags);
+    static void AddTunnelAttributeZone(const CVector& posn, float ArgVec1X, float ArgVec1Y, float ArgMinZ, float ArgVec2X, float ArgVec2Y, float ArgMaxZ, uint16 ArgFlags);
     static bool CamCloseInForPlayer();
     static bool CamStairsForPlayer();
     static bool Cam1stPersonForPlayer();

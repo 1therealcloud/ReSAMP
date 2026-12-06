@@ -540,11 +540,11 @@ RwBool IsEnvirinmentMappingSupprted()
 
     struct
     {
-        UInt8 a, b, c;
+        uint8 a, b, c;
     } f;
-    UInt8 ok = FALSE;
+    uint8 ok = FALSE;
     // d3d9caps.h's MaxTextureBlendStages is a DWORD, and this test is signed (`cmp [eax+94h], 1; jle`)
-    if ((Int32)pCaps->MaxTextureBlendStages > 1)
+    if ((int32)pCaps->MaxTextureBlendStages > 1)
     {
         f.a = pCaps->MaxSimultaneousTextures >= 2;
         f.b = (pCaps->TextureOpCaps >> 24) & 1;

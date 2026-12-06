@@ -46,11 +46,11 @@ public:
     void Initialise(CWaterCannon* pWaterCannon);
     void Terminate();
     void AddAudioEvent(tAudioEvent AudioEvent, CVector& vPosition);
-    virtual void UpdateParameters(CAESound* pSound, Int16 PlayTime);
+    virtual void UpdateParameters(CAESound* pSound, int16 PlayTime);
     void Service();
     void SetSplashInfo(CVector vPosition, float fStrength);
     void ClearSplashInfo();
 
 private:
-    void UpdateGenericWaterCannonSound(bool bPlaying, Int16 SoundType, Int16 SlotID, Int16 SoundID, float fFrequency, float fVolume, CVector vPosition, float fRollOff);
+    void UpdateGenericWaterCannonSound(bool bPlaying, int16 SoundType, int16 SlotID, int16 SoundID, float fFrequency, float fVolume, CVector vPosition, float fRollOff);
 };

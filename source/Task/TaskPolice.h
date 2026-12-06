@@ -140,9 +140,9 @@ class CTaskComplexKillCriminal : public CTaskComplex
     bool m_bRandomise;
     bool m_bIAmFinished;
     bool m_bCantGetInCar;
-    Int8 m_origDrivingMode;
-    Int8 m_origMission;
-    UInt8 m_origCruiseSpeed;
+    int8 m_origDrivingMode;
+    int8 m_origMission;
+    uint8 m_origCruiseSpeed;
     bool m_bSetUp;
 
 public:

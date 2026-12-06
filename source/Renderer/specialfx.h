@@ -43,10 +43,10 @@ struct CBulletTrace
     CVector Start;
     CVector End;
     bool bIsUsed;
-    UInt32 TimeCreated;
-    UInt32 LifeTime;
+    uint32 TimeCreated;
+    uint32 LifeTime;
     float Size;
-    UInt8 Opaqueness;
+    uint8 Opaqueness;
     void Update();
 };
 
@@ -55,8 +55,8 @@ class CBulletTraces
 public:
     static CBulletTrace aTraces[MAX_NUM_BULLET_TRACES];
     static void Init();
-    static void AddTrace(CVector* pStart, CVector* pEnd, Int32 WeaponType, CEntity* pFiredByEntity);
-    static void AddTrace(CVector* pStart, CVector* pEnd, float SizeArg, UInt32 LifeTimeArg, UInt8 OpaquenessArg);
+    static void AddTrace(CVector* pStart, CVector* pEnd, int32 WeaponType, CEntity* pFiredByEntity);
+    static void AddTrace(CVector* pStart, CVector* pEnd, float SizeArg, uint32 LifeTimeArg, uint8 OpaquenessArg);
     static void Render();
     static void Update();
 };
@@ -65,10 +65,10 @@ class CRegisteredMotionBlurStreak
 {
 public:
     u_native ID;
-    UInt8 R;
-    UInt8 G;
-    UInt8 B;
-    UInt8 A;
+    uint8 R;
+    uint8 G;
+    uint8 B;
+    uint8 A;
     CVector FirstPoints[MOTIONBLUR_STREAK_POINTS];
     CVector SecondPoints[MOTIONBLUR_STREAK_POINTS];
     bool bThisOneUsed[MOTIONBLUR_STREAK_POINTS];
@@ -80,7 +80,7 @@ class CMotionBlurStreaks
 {
 public:
     static CRegisteredMotionBlurStreak aStreaks[MAX_NUM_MOTIONBLUR_STREAKS];
-    static void RegisterStreak(u_native ID, UInt8 R, UInt8 G, UInt8 B, UInt8 A, CVector FirstPoint, CVector SecondPoint);
+    static void RegisterStreak(u_native ID, uint8 R, uint8 G, uint8 B, uint8 A, CVector FirstPoint, CVector SecondPoint);
     static void Init();
     static void Render();
     static void Update();
@@ -94,10 +94,10 @@ public:
     CVector Side;
     CVector Front;
     float DistToCam;
-    UInt8 Type;
-    UInt8 Red;
-    UInt8 Green;
-    UInt8 Blue;
+    uint8 Type;
+    uint8 Red;
+    uint8 Green;
+    uint8 Blue;
     // Type's values
     enum
     {
@@ -129,11 +129,11 @@ public:
         MAX_NUM_BRIGHTLIGHTS = 32,
     };
     static CBrightLight aBrightLights[MAX_NUM_BRIGHTLIGHTS];
-    static Int32 NumBrightLights;
+    static int32 NumBrightLights;
     static void Init();
     static void Render();
     static void RenderOutGeometryBuffer();
-    static void RegisterOne(CVector Coors, CVector Up, CVector Side, CVector Front, UInt8 Type, UInt8 Red, UInt8 Green, UInt8 Blue);
+    static void RegisterOne(CVector Coors, CVector Up, CVector Side, CVector Front, uint8 Type, uint8 Red, uint8 Green, uint8 Blue);
 };
 
 class CShinyText
@@ -152,10 +152,10 @@ public:
     float Tex4U;
     float Tex4V;
     float DistToCam;
-    UInt8 Type;
-    UInt8 Red;
-    UInt8 Green;
-    UInt8 Blue;
+    uint8 Type;
+    uint8 Red;
+    uint8 Green;
+    uint8 Blue;
     enum
     {
         NONE,
@@ -172,12 +172,12 @@ public:
         MAX_NUM_SHINYTEXTS = 32,
     };
     static CShinyText aShinyTexts[MAX_NUM_SHINYTEXTS];
-    static Int32 NumShinyTexts;
+    static int32 NumShinyTexts;
     static void Init();
     static void Render();
     static void RenderOutGeometryBuffer();
     static void RegisterOne(CVector Coors1, CVector Coors2, CVector Coors3, CVector Coors4, float Tex1U, float Tex1V, float Tex2U, float Tex2V, float Tex3U, float Tex3V,
-                            float Tex4U, float Tex4V, UInt8 Type, UInt8 Red, UInt8 Green, UInt8 Blue, float Range);
+                            float Tex4U, float Tex4V, uint8 Type, uint8 Red, uint8 Green, uint8 Blue, float Range);
 };
 
 // nothing reads the arrow
@@ -219,8 +219,8 @@ public:
     float m_fBrightness;
     float m_fCameraRange;
     CVector m_normal;
-    Int16 m_LastMapReadX;
-    Int16 m_LastMapReadY;
+    int16 m_LastMapReadX;
+    int16 m_LastMapReadY;
     float m_LastMapReadResultZ;
     float m_roofHeight;
     CVector m_lastPosition;
@@ -243,13 +243,13 @@ public:
     {
         bool bActive;
         CVector pos;
-        Int32 r;
-        Int32 g;
-        Int32 b;
+        int32 r;
+        int32 g;
+        int32 b;
     };
     static user3dMarkers ms_user3dMarkers[MAX_NUM_USER_3DMARKERS];
     static RwRGBA m_user3dMarkerColor;
-    static Int32 User3dMarkerFindFirstFreeSlot();
+    static int32 User3dMarkerFindFirstFreeSlot();
     static void User3dMarkerDeleteAll();
     static void User3dMarkersDraw();
     static RpAtomic* User3dMarkerAtomicCB(RpAtomic* pAtomic, void* pData);
@@ -261,15 +261,15 @@ public:
         CVector pos;
         float fSize;
         CVector normal;
-        Int32 r;
-        Int32 g;
-        Int32 b;
-        Int32 a;
+        int32 r;
+        int32 g;
+        int32 b;
+        int32 a;
     };
     static directionArrows ms_directionArrows[MAX_NUM_DIRECTION_ARROWS];
     static void DirectionArrowsInit();
-    static Int32 DirectionArrowFindFirstFreeSlot();
-    static void DirectionArrowSet(CVector pos, float fSize, Int32 r, Int32 g, Int32 b, Int32 a, float normalX, float normalY, float normalZ);
+    static int32 DirectionArrowFindFirstFreeSlot();
+    static void DirectionArrowSet(CVector pos, float fSize, int32 r, int32 g, int32 b, int32 a, float normalX, float normalY, float normalZ);
     static void DirectionArrowsDraw();
     static RpClump* m_pRpClumpArray[MARKER3D_NUM];
     static C3dMarker m_aMarkerArray[MAX_NUM_3DMARKERS];
@@ -348,18 +348,18 @@ public:
     CVector Side;
     CVector Front;
     float DistToCam;
-    UInt8 Red;
-    UInt8 Green;
-    UInt8 Blue;
-    UInt8 Alpha;
+    uint8 Red;
+    uint8 Green;
+    uint8 Blue;
+    uint8 Alpha;
     float intensityMin;
     float intensityMax;
     float sizeXMin;
     float sizeXMax;
     float sizeYMin;
     float sizeYMax;
-    void DrawQuad(float, float, float, float, float, float, float, float, float, float, float, float, float, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8, UInt8,
-                  UInt8, UInt8, UInt8, UInt8, UInt8, UInt8);
+    void DrawQuad(float, float, float, float, float, float, float, float, float, float, float, float, float, uint8, uint8, uint8, uint8, uint8, uint8, uint8, uint8, uint8, uint8,
+                  uint8, uint8, uint8, uint8, uint8, uint8);
 };
 
 // data members only
@@ -377,7 +377,7 @@ class CSpecialFX
 public:
     static bool bVideoCam;
     static bool bLiftCam;
-    static UInt32 SnapShotFrames;
+    static uint32 SnapShotFrames;
     static bool bSnapShotActive;
     static void Init();
     static void Shutdown();
@@ -408,8 +408,8 @@ public:
     static RwRaster* reflBuffer[2];
     static float MirrorV;
     static CVector MirrorNormal;
-    static Int32 TypeOfMirror;
-    static UInt32 MirrorFlags;
+    static int32 TypeOfMirror;
+    static uint32 MirrorFlags;
     static bool bRenderingReflection;
     static bool d3dRestored;
     static void Init();

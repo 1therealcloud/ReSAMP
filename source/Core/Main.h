@@ -7,7 +7,7 @@
 extern "C" uint8 g_bUsingAnimViewer;
 extern char version_name[64];
 
-bool DoRWStuffStartOfFrame(Int16 TopRed, Int16 TopGreen, Int16 TopBlue, Int16 BottomRed, Int16 BottomGreen, Int16 BottomBlue, Int16 alpha);
+bool DoRWStuffStartOfFrame(int16 TopRed, int16 TopGreen, int16 TopBlue, int16 BottomRed, int16 BottomGreen, int16 BottomBlue, int16 alpha);
 void DoRWStuffEndOfFrame();
 void LoadingScreen(const char* pMsg, const char* pMsg2, const char* pSplashName);
 void RenderScene();

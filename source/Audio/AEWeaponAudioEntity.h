@@ -13,15 +13,15 @@ class CAEWeaponAudioEntity : public CAEAudioEntity
 {
     bool m_bMiniGunSpinActive;                 // 0x7c
     bool m_bMiniGunFireActive;                 // 0x7d
-    Int8 m_nLastWeaponPlaneFrequencyIndex;     // 0x7e
-    Int8 m_nMiniGunState;                      // 0x7f
-    Int8 m_nChainsawState;                     // 0x80
-    UInt32 m_nLastFlameThrowerFireTimeMs;      // 0x84
-    UInt32 m_nLastSprayCanFireTimeMs;          // 0x88
-    UInt32 m_nLastFireExtFireTimeMs;           // 0x8c
-    UInt32 m_nLastMiniGunFireTimeMs;           // 0x90
-    UInt32 m_nLastChainsawEventTimeMs;         // 0x94
-    UInt32 m_nLastGunFireTimeMs;               // 0x98
+    int8 m_nLastWeaponPlaneFrequencyIndex;     // 0x7e
+    int8 m_nMiniGunState;                      // 0x7f
+    int8 m_nChainsawState;                     // 0x80
+    uint32 m_nLastFlameThrowerFireTimeMs;      // 0x84
+    uint32 m_nLastSprayCanFireTimeMs;          // 0x88
+    uint32 m_nLastFireExtFireTimeMs;           // 0x8c
+    uint32 m_nLastMiniGunFireTimeMs;           // 0x90
+    uint32 m_nLastChainsawEventTimeMs;         // 0x94
+    uint32 m_nLastGunFireTimeMs;               // 0x98
     CAESound* m_pFlameThrowerIdleGasLoopSound; // 0x9c
 public:
     // PC's stores come in this order in all three copies (CAEWeaponAudioEntity's, CAEPedWeaponAudioEntity's and
@@ -44,7 +44,7 @@ public:
     // member right after its first user, and that user waits: imp), and so do the ??_G and AudioEngine.cpp's
     // Shutdown, which came out last; the original has the ??_G at 506dc0, right after Restart
     ~CAEWeaponAudioEntity() {}
-    virtual void UpdateParameters(CAESound* pSound, Int16 PlayTime);
+    virtual void UpdateParameters(CAESound* pSound, int16 PlayTime);
     void Initialise();
     void Terminate();
     void Reset();
@@ -58,10 +58,10 @@ protected:
     void ReportStealthKill(eWeaponType WeaponType, CPhysical* pParentPhysical, tAudioEvent AudioEvent);
 
 private:
-    void PlayGunSounds(CPhysical* pParentPhysical, Int16 DryFireID, Int16 SubID, Int16 MainLeftID, Int16 MainRightID, Int16 TailID, tAudioEvent AudioEvent, float fVolumeOffsetdB,
+    void PlayGunSounds(CPhysical* pParentPhysical, int16 DryFireID, int16 SubID, int16 MainLeftID, int16 MainRightID, int16 TailID, tAudioEvent AudioEvent, float fVolumeOffsetdB,
                        float fPrimaryFrequencyScalingFactor, float fTailFrequencyScalingFactor);
-    void PlayFlameThrowerSounds(CPhysical* pParentPhysical, Int16 DryFireID, Int16 FlameID, tAudioEvent AudioEvent, float fVolumeOffsetdB, float fFrequencyScalingFactor);
-    void PlayWeaponLoopSound(CPhysical* pParentPhysical, Int16 LoopSoundID, tAudioEvent AudioEvent, float fVolumeOffsetdB, float fFrequencyScalingFactor, int SoundCategory);
+    void PlayFlameThrowerSounds(CPhysical* pParentPhysical, int16 DryFireID, int16 FlameID, tAudioEvent AudioEvent, float fVolumeOffsetdB, float fFrequencyScalingFactor);
+    void PlayWeaponLoopSound(CPhysical* pParentPhysical, int16 LoopSoundID, tAudioEvent AudioEvent, float fVolumeOffsetdB, float fFrequencyScalingFactor, int SoundCategory);
     void PlayCameraSound(CPhysical* pParentPhysical, tAudioEvent AudioEvent, float fVolumeOffsetdB);
     void PlayMiniGunFireSounds(CPhysical* pParentPhysical, tAudioEvent AudioEvent);
     void PlayMiniGunStopSound(CPhysical* pParentPhysical);

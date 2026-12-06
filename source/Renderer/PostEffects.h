@@ -54,8 +54,8 @@ public:
         RwReal screenZ;                      // 0x0
         RwReal recipCameraZ;                 // 0x4
         RwRaster* pRasterDrawBuffer;         // 0x8
-        Int32 sizeDrawBufferX;               // 0xc
-        Int32 sizeDrawBufferY;               // 0x10
+        int32 sizeDrawBufferX;               // 0xc
+        int32 sizeDrawBufferY;               // 0x10
         RwReal fFrontBufferU1;               // 0x14
         RwReal fFrontBufferV1;               // 0x18
         RwReal fFrontBufferU2;               // 0x1c
@@ -102,8 +102,8 @@ public:
     static void InfraredVisionRestoreLightsForHeatObjects();
     static void HeatHazeFXInit();
     static void HeatHazeFX(float fIntensity, bool bAlphaMaskMode);
-    static void Radiosity(Int32 intensityLimit, Int32 filterPasses, Int32 renderPasses, Int32 intensity);
-    static void DarknessFilter(Int32 alpha);
+    static void Radiosity(int32 intensityLimit, int32 filterPasses, int32 renderPasses, int32 intensity);
+    static void DarknessFilter(int32 alpha);
     static void CCTV();
     static void Fog();
     // libGTASA's DWARF declares this (PostEffects.h:425); no libGTASA unit defines it: a payment (#3499)
@@ -122,8 +122,8 @@ public:
 
     static bool m_bInCutscene;
     static bool m_bDarknessFilter;
-    static Int32 m_DarknessFilterAlpha;
-    static Int32 m_DarknessFilterAlphaDefault;
+    static int32 m_DarknessFilterAlpha;
+    static int32 m_DarknessFilterAlphaDefault;
     static bool m_bCCTV;
     static float m_fNightVisionSwitchOnFXTime;
     static float m_fNightVisionSwitchOnFXCount;
@@ -140,26 +140,26 @@ private:
     static bool m_bRainEnable;
 
 public:
-    static Int32 m_HeatHazeFXType;
-    static Int32 m_HeatHazeFXTypeLast;
-    static Int32 m_HeatHazeFXIntensity;
-    static Int32 m_HeatHazeFXRandomShift;
-    static Int32 m_HeatHazeFXSpeedMin;
-    static Int32 m_HeatHazeFXSpeedMax;
-    static Int32 m_HeatHazeFXScanSizeX;
-    static Int32 m_HeatHazeFXScanSizeY;
-    static Int32 m_HeatHazeFXRenderSizeX;
-    static Int32 m_HeatHazeFXRenderSizeY;
+    static int32 m_HeatHazeFXType;
+    static int32 m_HeatHazeFXTypeLast;
+    static int32 m_HeatHazeFXIntensity;
+    static int32 m_HeatHazeFXRandomShift;
+    static int32 m_HeatHazeFXSpeedMin;
+    static int32 m_HeatHazeFXSpeedMax;
+    static int32 m_HeatHazeFXScanSizeX;
+    static int32 m_HeatHazeFXScanSizeY;
+    static int32 m_HeatHazeFXRenderSizeX;
+    static int32 m_HeatHazeFXRenderSizeY;
     static RwRGBA m_CCTVcol;
     static float m_fInfraredVisionFilterRadius;
-    static Int32 m_SpeedFXAlpha;
+    static int32 m_SpeedFXAlpha;
     static bool m_bHeatHazeMaskModeTest;
     static bool m_bRadiosityLinearFilter;
     static bool m_bRadiosityStripCopyMode;
-    static Int32 m_RadiosityPixelsX;
-    static Int32 m_RadiosityPixelsY;
-    static Int32 m_RadiosityFilterUCorrection;
-    static Int32 m_RadiosityFilterVCorrection;
+    static int32 m_RadiosityPixelsX;
+    static int32 m_RadiosityPixelsY;
+    static int32 m_RadiosityFilterUCorrection;
+    static int32 m_RadiosityFilterVCorrection;
     static bool m_bRadiosityDebug;
     static bool m_bSavePhotoFromScript;
     static bool m_bDisableAllPostEffect;
@@ -171,7 +171,7 @@ private:
     static bool m_bColorEnable;
 
 public:
-    static Int32 m_DarknessFilterRadiosityIntensityLimit;
+    static int32 m_DarknessFilterRadiosityIntensityLimit;
     static bool m_bSpeedFX;
     static bool m_bSpeedFXUserFlag;
     static bool m_bSpeedFXUserFlagCurrentFrame;
@@ -187,10 +187,10 @@ public:
     static RwRGBA m_InfraredVisionMainCol;
     static int32 m_InfraredVisionGrainStrength;
     static bool m_bRadiosityBypassTimeCycleIntensityLimit;
-    static Int32 m_RadiosityIntensityLimit;
-    static Int32 m_RadiosityFilterPasses;
-    static Int32 m_RadiosityRenderPasses;
-    static Int32 m_RadiosityIntensity;
+    static int32 m_RadiosityIntensityLimit;
+    static int32 m_RadiosityFilterPasses;
+    static int32 m_RadiosityRenderPasses;
+    static int32 m_RadiosityIntensity;
 
 private:
     static bool m_bGrainEnable;
@@ -207,8 +207,8 @@ private:
 public:
     // Android's, which PC's code doesn't read: the original has their values in PostEffects.cpp's .data
     static bool m_bSeamRemover;
-    static Int32 m_SeamRemoverMode;
-    static Int32 m_SeamRemoverShiftBottomRight;
+    static int32 m_SeamRemoverMode;
+    static int32 m_SeamRemoverShiftBottomRight;
 
 private:
     static int32 m_hilightStrength;
@@ -241,7 +241,7 @@ public:
     static void SmokeyFilter(int32);
     static bool m_bSeamRemoverSeamSearchMode;
     static bool m_bSeamRemoverDebugMode;
-    static Int32 m_SeamRemoverShiftTopLeft;
+    static int32 m_SeamRemoverShiftTopLeft;
 
 private:
     static bool m_bHilightEnable;

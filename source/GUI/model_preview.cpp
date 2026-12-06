@@ -172,7 +172,7 @@ static CVehicle* CreatePreviewVehicle(int model, float x, float y, float z)
     }
     else
     {
-        UInt32 config = model == 538 ? 5 : (model == 537 ? 3 : 9);
+        uint32 config = model == 538 ? 5 : (model == 537 ? 3 : 9);
         static const int trainModels[] = {538, 570, 537, 569, 449};
         for (int i = 0; i < 5; i++)
             CStreaming::RequestModel(trainModels[i], STRFLAG_MISSION_REQUIRED);

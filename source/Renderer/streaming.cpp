@@ -93,7 +93,7 @@ inline void CStreaming::RequestTxd(int32 index, int32 flags)
 #include "../RwStuff/TxdStore.h"
 #include "weather.h"
 
-Int32 timeBeforeNextLoad;
+int32 timeBeforeNextLoad;
 static int32 gForcedLayer; // not in Android's
 static bool gbForceLayerRead;
 static int32 gTimeBeforeChangeVehicles;
@@ -120,9 +120,9 @@ CStreamingInfo* CStreaming::ms_pEndLoadedList;
 CStreamingInfo* CStreaming::ms_pStartRequestedList;
 CStreamingInfo* CStreaming::ms_pEndRequestedList;
 CLoadedCarGroup CStreaming::ms_vehiclesLoaded;
-Int32 CStreaming::ms_currentZoneType;
-Int32 CStreaming::ms_pedsLoaded[8];
-Int32 CStreaming::ms_NextPedToLoadFromGroup[18];
+int32 CStreaming::ms_currentZoneType;
+int32 CStreaming::ms_pedsLoaded[8];
+int32 CStreaming::ms_NextPedToLoadFromGroup[18];
 int32 CStreaming::ms_numPedsLoaded;
 int32 CStreaming::ms_lastCullZone;
 int32 CStreaming::ms_numPriorityRequests;
@@ -457,8 +457,8 @@ void CStreaming::RetryLoadFile(int32 ch)
 void CStreaming::AddModelsToRequestList(const CVector& posn, uint32 reqFlag)
 {
     float MinX, MinY, MaxX, MaxY;
-    Int32 nLeft, nBottom, nRight, nTop, nMiddleX, nMiddleY, nDistX, nDistY;
-    Int32 LoopX, LoopY;
+    int32 nLeft, nBottom, nRight, nTop, nMiddleX, nMiddleY, nDistX, nDistY;
+    int32 LoopX, LoopY;
     float radius;
 
     radius = 80.0f;
@@ -474,10 +474,10 @@ void CStreaming::AddModelsToRequestList(const CVector& posn, uint32 reqFlag)
 
     nMiddleX = SECTOR_FROM_COORD(posn.x);
     nMiddleY = SECTOR_FROM_COORD(posn.y);
-    nLeft = MAX((Int32)CMaths::Floor(MinX / 50.0f + 60.0f), 0);
-    nBottom = MAX((Int32)CMaths::Floor(MinY / 50.0f + 60.0f), 0);
-    nRight = MIN((Int32)CMaths::Floor(MaxX / 50.0f + 60.0f), NUM_SECTORS_X - 1);
-    nTop = MIN((Int32)CMaths::Floor(MaxY / 50.0f + 60.0f), NUM_SECTORS_Y - 1);
+    nLeft = MAX((int32)CMaths::Floor(MinX / 50.0f + 60.0f), 0);
+    nBottom = MAX((int32)CMaths::Floor(MinY / 50.0f + 60.0f), 0);
+    nRight = MIN((int32)CMaths::Floor(MaxX / 50.0f + 60.0f), NUM_SECTORS_X - 1);
+    nTop = MIN((int32)CMaths::Floor(MaxY / 50.0f + 60.0f), NUM_SECTORS_Y - 1);
 
     CWorld::AdvanceCurrentScanCode();
 
@@ -590,8 +590,8 @@ void CStreaming::ProcessEntitiesInSectorList(CPtrList& list, uint32 reqFlag)
 void CStreaming::AddLodsToRequestList(const CVector& posn, uint32 reqFlag)
 {
     float MinX, MinY, MaxX, MaxY;
-    Int32 nLeft, nBottom, nRight, nTop, nMiddleX, nMiddleY, nDistX, nDistY;
-    Int32 LoopX, LoopY;
+    int32 nLeft, nBottom, nRight, nTop, nMiddleX, nMiddleY, nDistX, nDistY;
+    int32 LoopX, LoopY;
     float radius = CRenderer::ms_fFarClipPlane;
 
     MinX = posn.x - radius;
@@ -601,10 +601,10 @@ void CStreaming::AddLodsToRequestList(const CVector& posn, uint32 reqFlag)
 
     int32 visAreaSector;
 
-    nLeft = MAX((Int32)(MinX / 200.0f + 15.0f), 0);
-    nBottom = MAX((Int32)(MinY / 200.0f + 15.0f), 0);
-    nRight = MIN((Int32)(MaxX / 200.0f + 15.0f), NUM_LOD_SECTORS_X - 1);
-    nTop = MIN((Int32)(MaxY / 200.0f + 15.0f), NUM_LOD_SECTORS_Y - 1);
+    nLeft = MAX((int32)(MinX / 200.0f + 15.0f), 0);
+    nBottom = MAX((int32)(MinY / 200.0f + 15.0f), 0);
+    nRight = MIN((int32)(MaxX / 200.0f + 15.0f), NUM_LOD_SECTORS_X - 1);
+    nTop = MIN((int32)(MaxY / 200.0f + 15.0f), NUM_LOD_SECTORS_Y - 1);
 
     CWorld::AdvanceCurrentScanCode();
 
@@ -620,8 +620,8 @@ void CStreaming::AddLodsToRequestList(const CVector& posn, uint32 reqFlag)
 void CStreaming::InstanceLoadedModels(const CVector& posn)
 {
     float MinX, MinY, MaxX, MaxY;
-    Int32 nLeft, nBottom, nRight, nTop, nMiddleX, nMiddleY;
-    Int32 LoopX, LoopY;
+    int32 nLeft, nBottom, nRight, nTop, nMiddleX, nMiddleY;
+    int32 LoopX, LoopY;
     float radius;
 
     radius = 80.0f;
@@ -635,10 +635,10 @@ void CStreaming::InstanceLoadedModels(const CVector& posn)
 
     nMiddleX = SECTOR_FROM_COORD(posn.x);
     nMiddleY = SECTOR_FROM_COORD(posn.y);
-    nLeft = MAX((Int32)CMaths::Floor(MinX / 50.0f + 60.0f), 0);
-    nBottom = MAX((Int32)CMaths::Floor(MinY / 50.0f + 60.0f), 0);
-    nRight = MIN((Int32)CMaths::Floor(MaxX / 50.0f + 60.0f), NUM_SECTORS_X - 1);
-    nTop = MIN((Int32)CMaths::Floor(MaxY / 50.0f + 60.0f), NUM_SECTORS_Y - 1);
+    nLeft = MAX((int32)CMaths::Floor(MinX / 50.0f + 60.0f), 0);
+    nBottom = MAX((int32)CMaths::Floor(MinY / 50.0f + 60.0f), 0);
+    nRight = MIN((int32)CMaths::Floor(MaxX / 50.0f + 60.0f), NUM_SECTORS_X - 1);
+    nTop = MIN((int32)CMaths::Floor(MaxY / 50.0f + 60.0f), NUM_SECTORS_Y - 1);
 
     for (LoopY = nBottom; LoopY <= nTop; LoopY++)
     {
@@ -824,7 +824,7 @@ bool CStreaming::HasVehicleUpgradeLoaded(int32 modelId)
 
     if (hasLoaded)
     {
-        Int32 otherModelId = CVehicleModelInfo::GetLinkedUpgradeList().FindOtherUpgrade(modelId);
+        int32 otherModelId = CVehicleModelInfo::GetLinkedUpgradeList().FindOtherUpgrade(modelId);
         if (otherModelId != -1)
             hasLoaded = HasModelLoaded(otherModelId);
     }
@@ -1594,7 +1594,7 @@ void CStreaming::DeleteAllRwObjects()
     // sa-mp: no-op, deleting every rw object would drop the server's objects
 }
 
-void CStreaming::DeleteRwObjectsInSectorList(CPtrList& list, Int32 x, Int32 y)
+void CStreaming::DeleteRwObjectsInSectorList(CPtrList& list, int32 x, int32 y)
 {
     CPtrNode* pNode = list.GetHeadPtr();
 
@@ -2615,18 +2615,18 @@ void CStreaming::ReclassifyLoadedCars()
     CPopulation::m_AppropriateLoadedCars.Clear();
     CPopulation::m_InAppropriateLoadedCars.Clear();
 
-    for (Int32 C = 0; C < Temp1.CountMembers(); C++)
+    for (int32 C = 0; C < Temp1.CountMembers(); C++)
     {
-        Int32 MI = Temp1.GetMember(C);
+        int32 MI = Temp1.GetMember(C);
         if (IsCarModelNeededInCurrentZone(MI))
             CPopulation::m_AppropriateLoadedCars.AddMember(MI);
         else
             CPopulation::m_InAppropriateLoadedCars.AddMember(MI);
     }
 
-    for (Int32 C = 0; C < Temp2.CountMembers(); C++)
+    for (int32 C = 0; C < Temp2.CountMembers(); C++)
     {
-        Int32 MI = Temp2.GetMember(C);
+        int32 MI = Temp2.GetMember(C);
         if (IsCarModelNeededInCurrentZone(MI))
             CPopulation::m_AppropriateLoadedCars.AddMember(MI);
         else
@@ -2636,12 +2636,12 @@ void CStreaming::ReclassifyLoadedCars()
 
 // Equivalent: only the padding differs: a 2-byte lea ebx, [ebx] in the original, which no source gives
 // The cracked exe jumps into .HOODLUM at this function's start, so the protection rewrote these bytes
-bool CStreaming::IsCarModelNeededInCurrentZone(Int32 MI)
+bool CStreaming::IsCarModelNeededInCurrentZone(int32 MI)
 {
     if (!CPopCycle::m_pCurrZoneInfo)
         return false;
 
-    for (Int32 PopGroup = 0; PopGroup < POPCYCLE_TYPEGROUPS; PopGroup++)
+    for (int32 PopGroup = 0; PopGroup < POPCYCLE_TYPEGROUPS; PopGroup++)
     {
         if (CPopCycle::m_nPercTypeGroup[CPopCycle::m_nCurrentTimeIndex][CPopCycle::m_nCurrentTimeOfWeek][CPopCycle::m_pCurrZoneInfo->ZonePopulationType][PopGroup] > 0 &&
             CPopulation::IsCarInCarGroup(PopGroup, MI))
@@ -2653,7 +2653,7 @@ bool CStreaming::IsCarModelNeededInCurrentZone(Int32 MI)
 
 bool CStreaming::RemoveLoadedZoneModel()
 {
-    Int32 i, MI;
+    int32 i, MI;
 
     if (ms_currentZoneType == -1)
         return false;
@@ -2693,7 +2693,7 @@ void CStreaming::StreamVehiclesAndPeds_Always(const CVector& posn)
     if (PlayerIsFlyingFast())
         return;
 
-    static Int32 LoadCarPopType;
+    static int32 LoadCarPopType;
     if (CPopCycle::m_pCurrZoneInfo && CPopCycle::m_pCurrZoneInfo->ZonePopulationType != LoadCarPopType)
     {
         ReclassifyLoadedCars();
@@ -2728,7 +2728,7 @@ void CStreaming::StreamVehiclesAndPeds()
     SetModelIsDeletable(MODEL_VCNMAV);
     SetModelIsDeletable(MODEL_POLMAV);
 
-    Int32 WhichDealer = -1;
+    int32 WhichDealer = -1;
     if (CPopCycle::ShouldDealerBeStreamedIn())
     {
         if (CWeather::WeatherRegion == WEATHERREGION_SF)
@@ -2744,7 +2744,7 @@ void CStreaming::StreamVehiclesAndPeds()
         }
     }
 
-    for (Int32 C = 0; C < CPopulation::GetNumPedsInGroup(28, POP_WORLD_ZONE_DEFAULT); C++)
+    for (int32 C = 0; C < CPopulation::GetNumPedsInGroup(28, POP_WORLD_ZONE_DEFAULT); C++)
     {
         if (C == WhichDealer)
             RequestModel(CPopulation::GetPedGroupPed(28, C, POP_WORLD_ZONE_DEFAULT), STRFLAG_DONTDELETE);
@@ -2776,14 +2776,14 @@ void CStreaming::StreamVehiclesAndPeds()
     m_bStreamHarvesterModelsThisFrame = false;
 }
 
-bool CStreaming::WeAreTryingToPhaseVehicleOut(Int32 MI)
+bool CStreaming::WeAreTryingToPhaseVehicleOut(int32 MI)
 {
     return ms_aInfoForModel[MI].GetStatus() == STRINFO_LOADED && (ms_aInfoForModel[MI].m_nextIndex >= 0 || ms_aInfoForModel[MI].m_prevIndex >= 0);
 }
 
-void CStreaming::ClearSlots(Int32 SlotsToClear)
+void CStreaming::ClearSlots(int32 SlotsToClear)
 {
-    for (Int32 C = 0; C < SlotsToClear; C++)
+    for (int32 C = 0; C < SlotsToClear; C++)
     {
         if (ms_pedsLoaded[C] >= 0)
         {
@@ -2795,7 +2795,7 @@ void CStreaming::ClearSlots(Int32 SlotsToClear)
     }
 }
 
-bool CStreaming::AddToLoadedVehiclesList(Int32 MI)
+bool CStreaming::AddToLoadedVehiclesList(int32 MI)
 {
     ((CVehicleModelInfo*)CModelInfo::GetModelInfo(MI))->ResetNumTimesUsed();
 
@@ -2817,9 +2817,9 @@ bool CStreaming::AddToLoadedVehiclesList(Int32 MI)
 // Equivalent: only encodings and padding differ, which no source gives: the original's loop-alignment lea is 8d 09 where cl
 // emits 8d 49 00, its [esi + edi] loads swap base and index (8b 04 3e, where cl emits 8b 04 37), and the byte this saves
 // sits after its ret. The cracked exe jumps into .HOODLUM at this function's start, so the protection rewrote these bytes
-void CStreaming::StreamPedsIntoRandomSlots(Int32* pMI)
+void CStreaming::StreamPedsIntoRandomSlots(int32* pMI)
 {
-    for (Int32 C = 0; C < 8; C++)
+    for (int32 C = 0; C < 8; C++)
     {
         if (pMI[C] >= 0)
         {
@@ -2849,7 +2849,7 @@ void CStreaming::StreamPedsIntoRandomSlots(Int32* pMI)
 
 void CStreaming::RemoveDodgyPedsFromRandomSlots()
 {
-    for (Int32 i = 0; i < 8; i++)
+    for (int32 i = 0; i < 8; i++)
     {
         // models 87, 244, 246, 256 and 257 (unnamed)
         switch (ms_pedsLoaded[i])
@@ -2868,16 +2868,16 @@ void CStreaming::RemoveDodgyPedsFromRandomSlots()
     }
 }
 
-bool CStreaming::CarIsCandateForRemoval(Int32 MI)
+bool CStreaming::CarIsCandateForRemoval(int32 MI)
 {
     return CModelInfo::GetModelInfo(MI)->GetNumRefs() == 0 && !ms_aInfoForModel[MI].IsFlagSet(STRFLAG_DONTDELETE | STRFLAG_MISSION_REQUIRED) && HasModelLoaded(MI);
 }
 
 bool CStreaming::RemoveLoadedVehicle()
 {
-    for (Int32 C = 0; C < CPopulation::m_InAppropriateLoadedCars.CountMembers(); C++)
+    for (int32 C = 0; C < CPopulation::m_InAppropriateLoadedCars.CountMembers(); C++)
     {
-        Int32 MI = CPopulation::m_InAppropriateLoadedCars.GetMember(C);
+        int32 MI = CPopulation::m_InAppropriateLoadedCars.GetMember(C);
         if (CarIsCandateForRemoval(MI))
         {
             RemoveModel(MI);
@@ -2885,15 +2885,15 @@ bool CStreaming::RemoveLoadedVehicle()
         }
     }
 
-    Int32 NumBoatsWanted = 0;
+    int32 NumBoatsWanted = 0;
     if (m_bBoatsNeeded)
         NumBoatsWanted = 2;
 
     if (CPopulation::m_LoadedBoats.CountMembers() > NumBoatsWanted)
     {
-        for (Int32 C = 0; C < CPopulation::m_LoadedBoats.CountMembers(); C++)
+        for (int32 C = 0; C < CPopulation::m_LoadedBoats.CountMembers(); C++)
         {
-            Int32 MI = CPopulation::m_LoadedBoats.GetMember(C);
+            int32 MI = CPopulation::m_LoadedBoats.GetMember(C);
             if (CarIsCandateForRemoval(MI))
             {
                 RemoveModel(MI);
@@ -2904,9 +2904,9 @@ bool CStreaming::RemoveLoadedVehicle()
 
     CLoadedCarGroup Temp = CPopulation::m_AppropriateLoadedCars;
     Temp.SortBasedOnUsage();
-    for (Int32 C = 0; C < Temp.CountMembers(); C++)
+    for (int32 C = 0; C < Temp.CountMembers(); C++)
     {
-        Int32 MI = Temp.GetMember(C);
+        int32 MI = Temp.GetMember(C);
         if (CarIsCandateForRemoval(MI))
         {
             RemoveModel(MI);
@@ -2919,7 +2919,7 @@ bool CStreaming::RemoveLoadedVehicle()
 
 // Equivalent: only the padding differs: a 3-byte lea esp, [esp] in the original, which no source gives
 // The cracked exe jumps into .HOODLUM at this function's start, so the protection rewrote these bytes
-void CStreaming::RemoveCarModel(Int32 modelId)
+void CStreaming::RemoveCarModel(int32 modelId)
 {
     CPopulation::m_AppropriateLoadedCars.RemoveMember(modelId);
     CPopulation::m_InAppropriateLoadedCars.RemoveMember(modelId);

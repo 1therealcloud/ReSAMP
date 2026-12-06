@@ -36,7 +36,7 @@ public:
     };
 
     // The DWARF's anonymous enums for Mission and TempAction (the original's AutoPilot.h, lines 46 and 121); both
-    // fields are Int8
+    // fields are int8
     enum
     {
         MISSION_NONE,
@@ -145,60 +145,60 @@ public:
     CNodeAddress OldNode;
     CNodeAddress NewNode;
     CNodeAddress VeryOldNode;
-    Int32 TimeToLeaveLink;
-    Int32 TimeToGetToNextLink;
+    int32 TimeToLeaveLink;
+    int32 TimeToGetToNextLink;
     CLinkAddress OldLink;
     CLinkAddress NewLink;
     CLinkAddress VeryOldLink;
-    UInt32 LastTimeNotStuck;
-    UInt32 LastTimeMoving;
-    Int8 InvertDirVeryOldLink;
-    Int8 InvertDirOldLink;
-    Int8 InvertDirNewLink;
-    Int8 OldLane;                           // 0x27
-    Int8 NewLane;                           // 0x28
-    Int8 DrivingMode;                       // 0x29
-    Int8 Mission;                           // 0x2a
-    Int8 TempAction;                        // 0x2b
-    UInt32 TempActionFinish;                // 0x2c
-    UInt32 LastTimeWeStartedTempActReverse; // 0x30
-    UInt8 WhatToTryForReverse;              // 0x34
-    UInt8 NumTimesWantingToChangeNodes;     // 0x35
+    uint32 LastTimeNotStuck;
+    uint32 LastTimeMoving;
+    int8 InvertDirVeryOldLink;
+    int8 InvertDirOldLink;
+    int8 InvertDirNewLink;
+    int8 OldLane;                           // 0x27
+    int8 NewLane;                           // 0x28
+    int8 DrivingMode;                       // 0x29
+    int8 Mission;                           // 0x2a
+    int8 TempAction;                        // 0x2b
+    uint32 TempActionFinish;                // 0x2c
+    uint32 LastTimeWeStartedTempActReverse; // 0x30
+    uint8 WhatToTryForReverse;              // 0x34
+    uint8 NumTimesWantingToChangeNodes;     // 0x35
     float ActualSpeed;                      // 0x38
     float MaxSpeedBuffer;                   // 0x3c
-    UInt8 CruiseSpeed;                      // 0x40
-    Int8 SpeedFromNodes;                    // 0x41
+    uint8 CruiseSpeed;                      // 0x40
+    int8 SpeedFromNodes;                    // 0x41
     float SpeedMultiplier;                  // 0x44
-    UInt8 HooverDistFromTarget;             // 0x48
-    Int8 SpeedCheat;                        // 0x49
-    Int8 AimAheadOfTarget;                  // 0x4a
-    UInt8 SlowingDownForCar : 1;            // 0x4b
-    UInt8 SlowingDownForPed : 1;
-    UInt8 AvoidLevelTransitions : 1;
-    UInt8 bAlwaysInFastLane : 1;
-    UInt8 bAlwaysInSlowLane : 1;
-    UInt8 bWarnTargetEntity : 1;
-    UInt8 bDontGoAgainstTraffic : 1;
-    UInt8 bLeaveAfterAWhile : 1;
-    UInt8 bWaitForValidNodes : 1; // 0x4c
-    UInt8 bCarHasToReverseFirst : 1;
-    UInt8 AISwitchToStraightLineDistance; // 0x4d
-    UInt8 FollowCarDistance;              // 0x4e
+    uint8 HooverDistFromTarget;             // 0x48
+    int8 SpeedCheat;                        // 0x49
+    int8 AimAheadOfTarget;                  // 0x4a
+    uint8 SlowingDownForCar : 1;            // 0x4b
+    uint8 SlowingDownForPed : 1;
+    uint8 AvoidLevelTransitions : 1;
+    uint8 bAlwaysInFastLane : 1;
+    uint8 bAlwaysInSlowLane : 1;
+    uint8 bWarnTargetEntity : 1;
+    uint8 bDontGoAgainstTraffic : 1;
+    uint8 bLeaveAfterAWhile : 1;
+    uint8 bWaitForValidNodes : 1; // 0x4c
+    uint8 bCarHasToReverseFirst : 1;
+    uint8 AISwitchToStraightLineDistance; // 0x4d
+    uint8 FollowCarDistance;              // 0x4e
     uint8 TargetReachedDist;              // 0x4f
-    Int8 LaneChangeCounter;               // 0x50
-    Int8 FramesFloating;                  // 0x51
+    int8 LaneChangeCounter;               // 0x50
+    int8 FramesFloating;                  // 0x51
     // libGTASA's DWARF members after FramesFloating (was _pad52)
-    Int16 ConstrainAreaMinX;                                 // 0x52
-    Int16 ConstrainAreaMaxX;                                 // 0x54
-    Int16 ConstrainAreaMinY;                                 // 0x56
-    Int16 ConstrainAreaMaxY;                                 // 0x58
+    int16 ConstrainAreaMinX;                                 // 0x52
+    int16 ConstrainAreaMaxX;                                 // 0x54
+    int16 ConstrainAreaMinY;                                 // 0x56
+    int16 ConstrainAreaMaxY;                                 // 0x58
     CVector TargetCoors;                                     // 0x5c
     CNodeAddress aPathNodeList[CAR_NUM_PATHNODES_LOOKAHEAD]; // 0x68
-    Int16 NumPathNodes;                                      // 0x88
+    int16 NumPathNodes;                                      // 0x88
     CEntity* pTargetEntity;                                  // 0x8c
     CEntity* pObstructingEntity;                             // 0x90
-    Int8 RecordingNumber;                                    // 0x94
-    Int8 Diversion;                                          // 0x95
+    int8 RecordingNumber;                                    // 0x94
+    int8 Diversion;                                          // 0x95
     // out of line at 6d5e20, which CVehicle's constructor calls on its AutoPilot
     CAutoPilot()
     {
@@ -243,7 +243,7 @@ public:
     ~CAutoPilot() {}
     void ModifySpeed(float NewSpeed);
     void RemoveOnePathNode();
-    void SetMission(Int8 NewMission)
+    void SetMission(int8 NewMission)
     {
         // the crash-and-burn missions can't be replaced (every inlined copy compares (uint8)(Mission - 57) with 2)
         if (Mission != MISSION_PLANE_CRASH_AND_BURN && Mission != MISSION_HELI_CRASH_AND_BURN)

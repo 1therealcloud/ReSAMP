@@ -29,7 +29,7 @@ CSprite2d CFont::PS2Sprite[FO_MAX_PS2_SYMBOLS];
 CFontSize CFont::Size[NUM_FONT_TEXTURES];
 
 // entry 0x30 is 0
-extern "C" UInt16 foreign_table[128] = {
+extern "C" uint16 foreign_table[128] = {
     0,    0,    0,    0, 0,    0, 0,    0,    0,    0,    0,    0,    0,    0,    0,    0,    0, 0,    0,    0,    0,    0, 0,    0, 0, 0,    0,    0,    0,    0, 0, 0,
     0,    0xb0, 0,    0, 0,    0, 0,    0,    0,    0,    0,    0,    0,    0,    0,    0,    0, 0,    0,    0,    0xb1, 0, 0,    0, 0, 0,    0x5f, 0,    0,    0, 0, 0xaf,
     0x80, 0x81, 0x82, 0, 0x83, 0, 0x84, 0x85, 0x86, 0x87, 0x88, 0x89, 0x8a, 0x8b, 0x8c, 0x8d, 0, 0xad, 0x8e, 0x8f, 0x90, 0, 0x91, 0, 0, 0x92, 0x93, 0x94, 0x95, 0, 0, 0x96,
@@ -39,7 +39,7 @@ extern "C" UInt16 foreign_table[128] = {
 static char fontBuffer[FONT_BUFFER_SIZE];
 static char* pFontBufferPosn;
 
-void AsciiToGxtChar(const Char* aStr, char* pOutput)
+void AsciiToGxtChar(const char* aStr, char* pOutput)
 {
     if (!pOutput)
         return;
@@ -439,7 +439,7 @@ void CFont::RenderString(float x, float y, char* pCharacterStart, char* pCharact
         Details.Shadow = true;
 
         CRGBA colour = Details.Color;
-        Int16 dropAmount = Details.DropAmount;
+        int16 dropAmount = Details.DropAmount;
 
         Details.Color = Details.DropColor;
         Details.DropAmount = 0;
@@ -461,7 +461,7 @@ void CFont::RenderString(float x, float y, char* pCharacterStart, char* pCharact
         Details.Shadow = true;
 
         CRGBA colour = Details.Color;
-        Int16 edgeAmount = Details.EdgeAmount;
+        int16 edgeAmount = Details.EdgeAmount;
 
         Details.Color = Details.DropColor;
         Details.EdgeAmount = 0;
@@ -544,7 +544,7 @@ void CFont::RenderString(float x, float y, char* pCharacterStart, char* pCharact
 
 void CFont::PrintStringFromBottom(float x, float Bottomy, char* pCharacters)
 {
-    Int16 NumberLines;
+    int16 NumberLines;
 
     NumberLines = GetNumberLines(x, Bottomy, pCharacters);
 
@@ -588,7 +588,7 @@ void CFont::PrintString(float x, float y, char* pCharacters)
     }
 }
 
-Int16 CFont::GetNumberLines(float x, float y, char* pCharacters)
+int16 CFont::GetNumberLines(float x, float y, char* pCharacters)
 {
     return ProcessCurrentString(false, x, y, pCharacters);
 }
@@ -599,17 +599,17 @@ void CFont::ProcessStringToDisplay(float x, float y, char* pCharacters)
 }
 
 // the loop's second term, `&& *pNewStringChars`, is redundant
-Int16 CFont::ProcessCurrentString(bool PrintTheString, float x, float y, char* NewStringChars)
+int16 CFont::ProcessCurrentString(bool PrintTheString, float x, float y, char* NewStringChars)
 {
     char* pNewStringChars = NewStringChars;
     char NewTempChars[1024]; // sa-mp: long textdraws (original 256)
     bool FirstWord;
-    Int16 NumberSpaces = 0;
+    int16 NumberSpaces = 0;
     float LastWordEndx;
     char* LineCharStart;
     float TempLengthTest;
     float TempCoorx;
-    Int16 NumberLines = 0;
+    int16 NumberLines = 0;
     char PreviousColourTokenUsed;
 
     CRGBA original_colour = Details.Color;
@@ -769,7 +769,7 @@ Int16 CFont::ProcessCurrentString(bool PrintTheString, float x, float y, char* N
 
 void CFont::GetTextRect(CRect* pRect, float x, float y, char* pCharacters)
 {
-    UInt8 NumberLines = GetNumberLines(x, y, pCharacters);
+    uint8 NumberLines = GetNumberLines(x, y, pCharacters);
 
     if (Details.Centre)
     {
@@ -799,9 +799,9 @@ float CFont::GetStringWidth(char* pInCharacters, bool bIncludeSpaces, bool bUsin
     bool FoundTilda = false;
     bool FoundWord = false;
     char TempString[FONT_MAX_WIDTH_STRING];
-    Int32 NewCharLoop;
+    int32 NewCharLoop;
 
-    Int32 TotalLength = CMessages::GetGxtStringLength(pCharacters);
+    int32 TotalLength = CMessages::GetGxtStringLength(pCharacters);
 
     for (NewCharLoop = 0; NewCharLoop < (TotalLength > FONT_MAX_WIDTH_STRING - 1 ? FONT_MAX_WIDTH_STRING - 1 : TotalLength); NewCharLoop++)
         TempString[NewCharLoop] = pCharacters[NewCharLoop];
@@ -1058,7 +1058,7 @@ uint8 CFont::FindSubFontCharacter(uint8 Character, uint8 subfont_type)
     return Character;
 }
 
-uint8 CFont::character_code(UInt8 a)
+uint8 CFont::character_code(uint8 a)
 {
     if (a >= 128)
         return foreign_table[a - 128];
@@ -1075,7 +1075,7 @@ void CFont::SetScale(float fWidth, float fHeight)
 // that go to one block, which cases sharing a body don't give (they compile to a range check)
 void CFont::SetScaleLang(float fWidth, float fHeight)
 {
-    switch ((Int32)FrontEndMenuManager.m_PrefsLanguage)
+    switch ((int32)FrontEndMenuManager.m_PrefsLanguage)
     {
         case LANGUAGE_FRENCH:
             fWidth *= FONT_EUROPEAN_SCALE_X;

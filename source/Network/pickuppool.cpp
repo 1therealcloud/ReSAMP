@@ -38,7 +38,7 @@ void CPickupPool::New(PICKUP* pPickup, int iPickup)
 
     // COMMAND_CREATE_PICKUP
     memcpy(&m_Pickups[iPickup], pPickup, sizeof(PICKUP));
-    m_dwHnd[iPickup] = CPickups::GenerateNewOne(CVector(pPickup->fX, pPickup->fY, pPickup->fZ), pPickup->iModel, (UInt8)pPickup->iType, 0, 0, false, NULL);
+    m_dwHnd[iPickup] = CPickups::GenerateNewOne(CVector(pPickup->fX, pPickup->fY, pPickup->fZ), pPickup->iModel, (uint8)pPickup->iType, 0, 0, false, NULL);
     m_iTimer[iPickup] = 0;
     m_droppedWeapon[iPickup].bDroppedWeapon = false;
     m_droppedWeapon[iPickup].fromPlayer = INVALID_PLAYER_ID;

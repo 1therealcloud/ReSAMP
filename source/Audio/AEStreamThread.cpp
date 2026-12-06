@@ -80,7 +80,7 @@ void CAEStreamThread::WaitForExit()
 DWORD WINAPI CAEStreamThread::MainLoop(void* pData)
 {
     CAEStreamThread* _this = (CAEStreamThread*)pData;
-    UInt32 lastTime, now;
+    uint32 lastTime, now;
 
     bool wasForeground = true, Foreground, wasPlaying = false;
 
@@ -94,10 +94,10 @@ DWORD WINAPI CAEStreamThread::MainLoop(void* pData)
             if (!wasForeground && wasPlaying)
                 _this->m_pStreamingChannel->Play(0, 0, 1.0f);
 
-            lastTime = (UInt32)CAEAudioUtility::GetCurrentTimeInMilliseconds();
+            lastTime = (uint32)CAEAudioUtility::GetCurrentTimeInMilliseconds();
             _this->Service();
             _this->m_pStreamingChannel->Service();
-            now = (UInt32)CAEAudioUtility::GetCurrentTimeInMilliseconds();
+            now = (uint32)CAEAudioUtility::GetCurrentTimeInMilliseconds();
 
             if (now - lastTime < 5)
                 Sleep(5 - (now - lastTime));

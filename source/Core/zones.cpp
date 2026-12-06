@@ -14,11 +14,11 @@
 #include <string.h>
 
 CZone CTheZones::NavigationZoneArray[MAX_NAVIGATION_ZONES];
-UInt16 CTheZones::TotalNumberOfNavigationZones;
+uint16 CTheZones::TotalNumberOfNavigationZones;
 CZoneInfo CTheZones::ZoneInfoArray[MAX_ZONE_INFOS];
-UInt16 CTheZones::TotalNumberOfZoneInfos;
+uint16 CTheZones::TotalNumberOfZoneInfos;
 CZone CTheZones::MapZoneArray[MAX_MAP_ZONES];
-UInt16 CTheZones::TotalNumberOfMapZones;
+uint16 CTheZones::TotalNumberOfMapZones;
 eLevelName CTheZones::m_CurrLevel;
 
 GxtChar* CZone::GetTranslatedName()
@@ -28,12 +28,12 @@ GxtChar* CZone::GetTranslatedName()
 
 void CTheZones::InitZonesPopulationSettings()
 {
-    for (Int32 loop = 0; loop < MAX_ZONE_INFOS; loop++)
+    for (int32 loop = 0; loop < MAX_ZONE_INFOS; loop++)
     {
         ZoneInfoArray[loop].ZonePopulationType = POPCYCLE_ZONE_RESIDENTIAL_AVERAGE;
         ZoneInfoArray[loop].ZonePopulationRace = POPRACE_HOWB;
         ZoneInfoArray[loop].DealerStrength = 0;
-        for (Int32 C = 0; C < NUM_GANGS; C++)
+        for (int32 C = 0; C < NUM_GANGS; C++)
         {
             ZoneInfoArray[loop].aGangStrengths[C] = 0;
         }
@@ -42,9 +42,9 @@ void CTheZones::InitZonesPopulationSettings()
     }
 }
 
-void CTheZones::AssignZoneInfoForThisZone(UInt16 NewZoneIndex)
+void CTheZones::AssignZoneInfoForThisZone(uint16 NewZoneIndex)
 {
-    UInt16 CurrZone = 0;
+    uint16 CurrZone = 0;
     bool bFound = false;
 
     while (CurrZone < TotalNumberOfNavigationZones && !bFound)
@@ -93,7 +93,7 @@ bool CTheZones::PointLiesWithinZone(const CVector* pPoint, CZone* pZone)
 eLevelName CTheZones::GetLevelFromPosition(const CVector* pPoint)
 {
     CZone* pCurrentSmallestZone = &MapZoneArray[0];
-    UInt16 loop;
+    uint16 loop;
 
     loop = 1;
     while (loop < TotalNumberOfMapZones)
@@ -112,8 +112,8 @@ eLevelName CTheZones::GetLevelFromPosition(const CVector* pPoint)
 CZone* CTheZones::FindSmallestZoneForPosition(const CVector* pPoint, bool bCheckForNavigationZonesOnly)
 {
     CZone* pSmallestZone = &NavigationZoneArray[0];
-    UInt16 loop;
-    UInt32 SmallestZoneSize, SizeOfCurrentZone;
+    uint16 loop;
+    uint32 SmallestZoneSize, SizeOfCurrentZone;
 
     SmallestZoneSize = (pSmallestZone->x2 - pSmallestZone->x1) + (pSmallestZone->y2 - pSmallestZone->y1);
 
@@ -155,14 +155,14 @@ CZoneInfo* CTheZones::GetZoneInfo(const CVector* pPoint, CZone** ppZoneReturn)
     return &ZoneInfoArray[0];
 }
 
-CZone* CTheZones::GetNavigationZone(const UInt16 Index)
+CZone* CTheZones::GetNavigationZone(const uint16 Index)
 {
     return &NavigationZoneArray[Index];
 }
 
 void CTheZones::Init()
 {
-    UInt16 loop;
+    uint16 loop;
     float MaxZCoord;
 
     for (loop = 0; loop < MAX_NAVIGATION_ZONES; loop++)
@@ -232,13 +232,13 @@ void CTheZones::UpdateCurrentLevel()
     m_CurrLevel = GetLevelFromPosition(&playerPosn);
 }
 
-void CTheZones::CreateZone(Char* pNewInfoLabel, eZoneType NewZoneType, float NewX1, float NewY1, float NewZ1, float NewX2, float NewY2, float NewZ2, eLevelName level,
-                           Char* pTextLabel)
+void CTheZones::CreateZone(char* pNewInfoLabel, eZoneType NewZoneType, float NewX1, float NewY1, float NewZ1, float NewX2, float NewY2, float NewZ2, eLevelName level,
+                           char* pTextLabel)
 {
     float temp_float;
-    UInt16 NameLength;
-    UInt16 loop;
-    Char InfoLabel[8], TextLabel[8];
+    uint16 NameLength;
+    uint16 loop;
+    char InfoLabel[8], TextLabel[8];
 
     if (NewX1 > NewX2)
     {

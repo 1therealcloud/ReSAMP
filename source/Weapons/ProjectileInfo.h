@@ -40,7 +40,7 @@ public:
     eWeaponType m_eProjectileType;  // 0x00
     CEntity* m_pEntProjectileOwner; // 0x04
     CEntity* m_pTargetEntity;       // 0x08
-    UInt32 m_fTimeExpires;          // 0x0c
+    uint32 m_fTimeExpires;          // 0x0c
     bool m_bProjectileActive;       // 0x10
     CVector OldCoors;               // 0x14
     FxSystem_c* m_fxSystem;         // 0x20

@@ -52,50 +52,50 @@
 #include <string.h>
 
 CSprite2d CHud::Sprites[HUD_END];
-Int16 OddJob2On;
-Int16 CHud::m_ItemToFlash;
+int16 OddJob2On;
+int16 CHud::m_ItemToFlash;
 char* CHud::m_pZoneName;
 char* CHud::m_pLastZoneName;
 char* CHud::m_ZoneToPrint;
 char CHud::m_Message[400];
 char CHud::m_BigMessage[NUM_BIG_MESSAGE_ROWS][128];
 char LastBigMessage[NUM_BIG_MESSAGE_ROWS][128];
-Int32 CHud::m_ZoneNameTimer;
-Int32 CHud::m_ZoneFadeTimer;
-Int32 CHud::m_ZoneState;
+int32 CHud::m_ZoneNameTimer;
+int32 CHud::m_ZoneFadeTimer;
+int32 CHud::m_ZoneState;
 bool CHud::m_Wants_To_Draw_Hud;
 bool CHud::m_Wants_To_Draw_3dMarkers;
 char* CHud::m_pVehicleName;
 char* CHud::m_pLastVehicleName;
-Int32 CHud::m_VehicleNameTimer;
-Int32 CHud::m_VehicleFadeTimer;
-Int32 CHud::m_VehicleState;
+int32 CHud::m_VehicleNameTimer;
+int32 CHud::m_VehicleFadeTimer;
+int32 CHud::m_VehicleState;
 char* CHud::m_pVehicleNameToPrint;
-Int32 CHud::m_LastTimeEnergyLost;
-Int32 CHud::m_EnergyLostTimer;
-Int32 CHud::m_EnergyLostFadeTimer;
-Int32 CHud::m_EnergyLostState;
-Int32 CHud::m_LastDisplayScore;
-Int32 CHud::m_DisplayScoreTimer;
-Int32 CHud::m_DisplayScoreFadeTimer;
-Int32 CHud::m_DisplayScoreState;
-Int32 CHud::m_LastWanted;
-Int32 CHud::m_WantedTimer;
-Int32 CHud::m_WantedFadeTimer;
-Int32 CHud::m_WantedState;
-Int32 CHud::m_LastWeapon;
-Int32 CHud::m_WeaponTimer;
-Int32 CHud::m_WeaponFadeTimer;
-Int32 CHud::m_WeaponState;
-Int32 CHud::m_ClockState;
-UInt32 CHud::m_LastBreathTime;
+int32 CHud::m_LastTimeEnergyLost;
+int32 CHud::m_EnergyLostTimer;
+int32 CHud::m_EnergyLostFadeTimer;
+int32 CHud::m_EnergyLostState;
+int32 CHud::m_LastDisplayScore;
+int32 CHud::m_DisplayScoreTimer;
+int32 CHud::m_DisplayScoreFadeTimer;
+int32 CHud::m_DisplayScoreState;
+int32 CHud::m_LastWanted;
+int32 CHud::m_WantedTimer;
+int32 CHud::m_WantedFadeTimer;
+int32 CHud::m_WantedState;
+int32 CHud::m_LastWeapon;
+int32 CHud::m_WeaponTimer;
+int32 CHud::m_WeaponFadeTimer;
+int32 CHud::m_WeaponState;
+int32 CHud::m_ClockState;
+uint32 CHud::m_LastBreathTime;
 bool CHud::bScriptDontDisplayRadar;
 bool CHud::bScriptDontDisplayVehicleName;
 bool CHud::bScriptDontDisplayAreaName;
 float BigMessageInUse[NUM_BIG_MESSAGE_ROWS];
 float BigMessageX[NUM_BIG_MESSAGE_ROWS];
 float BigMessageAlpha[NUM_BIG_MESSAGE_ROWS];
-Int16 OddJob2Timer;
+int16 OddJob2Timer;
 float OddJob2XOffset;
 float OddJob2OffTimer;
 
@@ -113,7 +113,7 @@ void CHud::Shutdown()
 
 void CHud::ReInitialise()
 {
-    Int32 Counter;
+    int32 Counter;
 
     m_Wants_To_Draw_Hud = true;
     m_Wants_To_Draw_3dMarkers = true;
@@ -169,7 +169,7 @@ void CHud::ReInitialise()
 
 void CHud::GetRidOfAllHudMessages(bool bIgnoreMissionTitle)
 {
-    Int32 Counter, Counter2;
+    int32 Counter, Counter2;
 
     m_ZoneNameTimer = 0;
     m_pZoneName = NULL;
@@ -218,7 +218,7 @@ void CHud::SetVehicleName(char* pVehName)
 
 void CHud::SetMessage(char* pMessage)
 {
-    UInt16 loop = 0;
+    uint16 loop = 0;
 
     if (pMessage)
     {
@@ -234,11 +234,11 @@ void CHud::SetMessage(char* pMessage)
     m_Message[loop] = 0;
 }
 
-void CHud::SetBigMessage(char* pMessage, UInt16 Row)
+void CHud::SetBigMessage(char* pMessage, uint16 Row)
 {
     if (BigMessageInUse[Row] == 0.0f)
     {
-        UInt16 loop = 0;
+        uint16 loop = 0;
 
         // a changed odd-job message restarts its slide-in
         if (Row == BIG_MESSAGE_6)
@@ -282,7 +282,7 @@ void CHud::ResetWastedText()
 }
 
 // the labels' names (CHud__PrintArmourForPlayer...)
-void CHud::PrintArmourForPlayer(Int32 player, Int32 x, Int32 y)
+void CHud::PrintArmourForPlayer(int32 player, int32 x, int32 y)
 {
     if (m_ItemToFlash != HUD_FLASH_ARMOUR || CTimer::m_FrameCounter & 8)
     {
@@ -295,7 +295,7 @@ void CHud::PrintArmourForPlayer(Int32 player, Int32 x, Int32 y)
     }
 }
 
-void CHud::PrintBreathForPlayer(Int32 player, Int32 x, Int32 y)
+void CHud::PrintBreathForPlayer(int32 player, int32 x, int32 y)
 {
     if (m_ItemToFlash != HUD_FLASH_BREATH || CTimer::m_FrameCounter & 8)
     {
@@ -306,13 +306,13 @@ void CHud::PrintBreathForPlayer(Int32 player, Int32 x, Int32 y)
     }
 }
 
-void CHud::PrintHealthForPlayer(Int32 player, Int32 x, Int32 y)
+void CHud::PrintHealthForPlayer(int32 player, int32 x, int32 y)
 {
     if (m_ItemToFlash != HUD_FLASH_HEALTH || CTimer::m_FrameCounter & 8)
     {
-        if ((Int16)CWorld::Players[player].pPed->m_nHealth >= HUD_HEALTH_FLASH_LEVEL || CTimer::m_FrameCounter & 8)
+        if ((int16)CWorld::Players[player].pPed->m_nHealth >= HUD_HEALTH_FLASH_LEVEL || CTimer::m_FrameCounter & 8)
         {
-            UInt16 width =
+            uint16 width =
                 CWorld::Players[player].MaxHealth * (RsGlobal.screenWidth * gfHudScaleX) * HUD_HEALTH_BAR_WIDTH / CStats::GetFatAndMuscleModifier(STAT_MODIFIER_MAX_HEALTH_LIMIT);
             float health = CWorld::Players[player].pPed->m_nHealth * 100.0f / CWorld::Players[player].MaxHealth;
 
@@ -322,10 +322,10 @@ void CHud::PrintHealthForPlayer(Int32 player, Int32 x, Int32 y)
     }
 }
 
-void CHud::DrawWeaponAmmo(CPed* pPed, Int32 x, Int32 y, float fAlpha)
+void CHud::DrawWeaponAmmo(CPed* pPed, int32 x, int32 y, float fAlpha)
 {
-    Int32 nAmmo = pPed->GetWeapon()->m_nAmmoTotal;
-    Int32 nClipSize = CWeaponInfo::GetWeaponInfo(pPed->GetWeapon()->GetWeaponType(), pPed->GetWeaponSkill())->m_nAmmo;
+    int32 nAmmo = pPed->GetWeapon()->m_nAmmoTotal;
+    int32 nClipSize = CWeaponInfo::GetWeaponInfo(pPed->GetWeapon()->GetWeaponType(), pPed->GetWeaponSkill())->m_nAmmo;
 
     // "spare-clip" for weapons with a real clip (the flamethrower's in tenths), else the total
     if (nClipSize > 1 && nClipSize < 1000)
@@ -1198,7 +1198,7 @@ void CHud::DrawAfterFade()
     DrawOddJobMessage(false);
 }
 
-void CHud::DrawWeaponIcon(CPed* pPed, Int32 x, Int32 y, float fAlpha)
+void CHud::DrawWeaponIcon(CPed* pPed, int32 x, int32 y, float fAlpha)
 {
     RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, (void*)rwFILTERLINEAR);
 
@@ -1237,7 +1237,7 @@ void CHud::DrawWanted()
     static bool wait_frame;
     float alpha;
 
-    Int32 nWantedLevel = FindPlayerWanted()->GetWantedLevel();
+    int32 nWantedLevel = FindPlayerWanted()->GetWantedLevel();
 
     if (m_LastWanted != nWantedLevel)
     {
@@ -1272,7 +1272,7 @@ void CHud::DrawWanted()
     if (nWantedLevel > 0 && wait_frame)
     {
         // right to left: the wanted level's stars in yellow and the rest as black outlines
-        for (Int32 ndxStar = 0; ndxStar < HUD_NUM_WANTED_STARS; ndxStar++)
+        for (int32 ndxStar = 0; ndxStar < HUD_NUM_WANTED_STARS; ndxStar++)
         {
             CFont::SetEdge(1);
             CFont::SetDropColor(CRGBA(0, 0, 0, alpha));

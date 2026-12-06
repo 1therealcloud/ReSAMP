@@ -21,7 +21,7 @@ public:
     bool m_bBulletActive;
     CVector m_vecPosition;
     CVector m_vecVelocity;
-    Int16 m_nBulletDamage;
+    int16 m_nBulletDamage;
     static void Initialise();
     static void Shutdown();
     static void Update();

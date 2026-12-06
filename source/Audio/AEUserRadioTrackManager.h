@@ -35,9 +35,9 @@ enum
 // one of sa-utrax.dat's: where a track's path is in sa-ufiles.dat, and its type
 struct tUserTrackInfo
 {
-    Int32 m_nPathOffset;
-    Int32 m_nPathLength;
-    Int32 m_nType;
+    int32 m_nPathOffset;
+    int32 m_nPathLength;
+    int32 m_nType;
 };
 
 class CUserTracksStuff
@@ -46,18 +46,18 @@ public:
     tUserTrackInfo* m_pTrackInfo;                   // 0x00: sa-utrax.dat
     bool m_bTracksLoaded;                           // 0x04
     bool m_bInitialised;                            // 0x05
-    UInt16 m_nNumTracks;                            // 0x06
+    uint16 m_nNumTracks;                            // 0x06
     bool m_bDecoderAvailable[NUM_USER_TRACK_TYPES]; // 0x08
     DWORD m_ThreadID;                               // 0x10
     HANDLE m_hThread;                               // 0x14
-    Int32 m_nScanState;                             // 0x18: 1 while the scan runs, 2 when it worked and 3 when it failed
+    int32 m_nScanState;                             // 0x18: 1 while the scan runs, 2 when it worked and 3 when it failed
 
     // the copy at 4d83b0 (AEAudioHardwarePC.cpp's), the scan's result, cleared once it's read as finished; PC only, and
     // nothing names it, so the name follows #3299's rule and needs no tag (CONTRIBUTING.md; #2977)
     // real name unknown: named from what it does: the media scan's result, cleared once read as finished (was sub_4D83B0)
-    Int32 GetScanResult()
+    int32 GetScanResult()
     {
-        Int32 Result = m_nScanState;
+        int32 Result = m_nScanState;
         if (Result >= 2 && Result <= 3)
             m_nScanState = 0;
         return Result;
@@ -66,7 +66,7 @@ public:
     // and nothing names them, so the names follow #3299's rule and need no tag (#2977). The second calling the first is
     // what emits both
     // real name unknown: named from what it does (CUserTracksStuff is PC only) (was sub_4E7F60)
-    Int32 GetNumTracks()
+    int32 GetNumTracks()
     {
         return m_nNumTracks;
     }
@@ -80,19 +80,19 @@ public:
     ~CUserTracksStuff();
     void Func4f2fb0();
     bool readSaUtraxDat();
-    char* GetTrackPath(Int32 TrackID);
+    char* GetTrackPath(int32 TrackID);
     char* RetrievePathFromShortcutFile(const char* pShortcut);
-    Int32 getAudioFileTypeByName(const char* pName);
+    int32 getAudioFileTypeByName(const char* pName);
     // real name unknown: named from what it does: the next track by the play mode (PC only) (was sub_4f3250)
-    Int32 GetNextTrackID();
+    int32 GetNextTrackID();
     bool IsShortcutFile(const char* pName);
     // real name unknown: named from what it does: the front end's play mode (PC only) (was sub_4F3330)
-    Int8 GetPlayMode();
-    void SetLastTrackID(Int32 TrackID); // real name unknown: named from what it does (PC only) (was sub_4F3340)
+    int8 GetPlayMode();
+    void SetLastTrackID(int32 TrackID); // real name unknown: named from what it does (PC only) (was sub_4F3340)
     bool InitializeUtrax();
     // real name unknown: named from what it does: a decoder for one of the tracks (PC only) (was sub_4f35f0)
-    CAEStreamingDecoder* CreateDecoder(Int32 TrackID);
-    Int32 writeSaUtraxDat(char* pPath, std::vector<tUserTrackInfo*>* pTracks, s_native file, Int32* pOffset, Int32 depth);
+    CAEStreamingDecoder* CreateDecoder(int32 TrackID);
+    int32 writeSaUtraxDat(char* pPath, std::vector<tUserTrackInfo*>* pTracks, s_native file, int32* pOffset, int32 depth);
     bool startUtraxThread();
 };
 

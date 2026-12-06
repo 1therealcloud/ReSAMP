@@ -58,10 +58,10 @@ public:
     void SetNotFreeAt(int32 index);
     int32 GetIndex(T* pT);
     int32 GetJustIndex(T* pT);
-    void SetFlagsValue(Int32, UInt8);
-    void StoreInMem(UInt8**, UInt8**);
-    void CopyBackFromMem(UInt8**, UInt8**);
-    void RemoveTempMem(UInt8**, UInt8**);
+    void SetFlagsValue(int32, uint8);
+    void StoreInMem(uint8**, uint8**);
+    void CopyBackFromMem(uint8**, uint8**);
+    void RemoveTempMem(uint8**, uint8**);
     T* GetSlot(int32 index);
     // the original has mov al, [flags + index]; shr al, 7 in every pool
     bool GetIsFree(int32 index)
@@ -72,7 +72,7 @@ public:
     {
         return m_aFlags[index] & POOL_FLAG_REFERENCE_MASK;
     }
-    UInt8 GetFlags(int32);
+    uint8 GetFlags(int32);
     bool IsValidPtr(T* pPtr);
     void SetCanDealWithNoMemory(bool b)
     {
@@ -170,7 +170,7 @@ inline void CPool<T, S>::Flush()
 template <typename T, typename S>
 inline void CPool<T, S>::Empty()
 {
-    for (Int32 C = 0; C < m_nSize; C++)
+    for (int32 C = 0; C < m_nSize; C++)
     {
         SetIsFree(C, true);
         SetReference(C, 0);

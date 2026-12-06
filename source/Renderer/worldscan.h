@@ -16,5 +16,5 @@
 class CWorldScan
 {
 public:
-    static void ScanWorld(RwV2d* Points, Int32 NumPoints, void (*HitFunc)(Int32, Int32));
+    static void ScanWorld(RwV2d* Points, int32 NumPoints, void (*HitFunc)(int32, int32));
 };

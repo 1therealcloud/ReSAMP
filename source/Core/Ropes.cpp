@@ -26,7 +26,7 @@
 #include <rwcore.h>
 
 CRope CRopes::aRopes[MAX_ROPES];
-Int32 CRopes::PlayerControlsCrane;
+int32 CRopes::PlayerControlsCrane;
 
 RwImVertexIndex RopeIndices[64] = {
     0,  1,  1,  2,  2,  3,  3,  4,  4,  5,  5,  6,  6,  7,  7,  8,  8,  9,  9,  10, 10, 11, 11, 12, 12, 13, 13, 14, 14, 15, 15, 16,
@@ -35,7 +35,7 @@ RwImVertexIndex RopeIndices[64] = {
 
 void CRopes::Init()
 {
-    Int32 C;
+    int32 C;
     for (C = 0; C < MAX_ROPES; C++)
         aRopes[C].RopeType = ROPETYPE_NONE;
     PlayerControlsCrane = CONTROL_NONE;
@@ -43,7 +43,7 @@ void CRopes::Init()
 
 void CRopes::SetSpeedOfTopNode(u_native ID, CVector Speed)
 {
-    Int32 C;
+    int32 C;
 
     for (C = 0; C < MAX_ROPES; C++)
     {
@@ -57,7 +57,7 @@ void CRopes::SetSpeedOfTopNode(u_native ID, CVector Speed)
 
 bool CRopes::FindCoorsAlongRope(u_native ID, float DistAlongRope, CVector* pResult, CVector* pResultSpeed)
 {
-    Int32 C, Node1, Node2;
+    int32 C, Node1, Node2;
     float Node1Float, Inter;
 
     for (C = 0; C < MAX_ROPES; C++)
@@ -103,9 +103,9 @@ bool CRope::DoControlsApply()
     return (bCraneControlled || RopeType == ROPETYPE_WINCHMAGNET || RopeType == ROPETYPE_RCHELI || RopeType == ROPETYPE_WINCHPEOPLEPICKUP) ? true : false;
 }
 
-Int32 CRopes::FindRope(u_native ID)
+int32 CRopes::FindRope(u_native ID)
 {
-    Int32 C;
+    int32 C;
     for (C = 0; C < MAX_ROPES; C++)
     {
         if (aRopes[C].RopeType != ROPETYPE_NONE && aRopes[C].ID == ID)
@@ -116,7 +116,7 @@ Int32 CRopes::FindRope(u_native ID)
 
 void CRope::CreateHookObjectForRope()
 {
-    Int32 MI;
+    int32 MI;
 
     if (m_pWinchHookObject)
         return;
@@ -155,7 +155,7 @@ void CRope::CreateHookObjectForRope()
 
 bool CRope::UpdateWeightInRope(CVector WeightCoors, float RelativeWeight, CVector* pNewWeightCoors)
 {
-    Int32 i;
+    int32 i;
     CVector RopeBase = aCoors[FixedAtNode];
     float RopeLength = (ROPE_NUM_POINTS - 1 - FixedAtNode) * m_SegmentLength;
     CVector Diff = WeightCoors - RopeBase;
@@ -165,9 +165,9 @@ bool CRope::UpdateWeightInRope(CVector WeightCoors, float RelativeWeight, CVecto
 
     if (Dist < RopeLength)
     {
-        for (Int32 NumFudgeLoops = 0; NumFudgeLoops < 6; NumFudgeLoops++)
+        for (int32 NumFudgeLoops = 0; NumFudgeLoops < 6; NumFudgeLoops++)
         {
-            for (Int32 Point = ROPE_NUM_POINTS - 1; Point > FixedAtNode + 1; Point--)
+            for (int32 Point = ROPE_NUM_POINTS - 1; Point > FixedAtNode + 1; Point--)
             {
                 CVector OldCoors = aCoors[Point - 1];
                 float DistBetweenLinks;
@@ -180,7 +180,7 @@ bool CRope::UpdateWeightInRope(CVector WeightCoors, float RelativeWeight, CVecto
                 else
                     Point = 0;
             }
-            for (Int32 Point = FixedAtNode + 1; Point < ROPE_NUM_POINTS - 1; Point++)
+            for (int32 Point = FixedAtNode + 1; Point < ROPE_NUM_POINTS - 1; Point++)
             {
                 CVector OldCoors = aCoors[Point];
                 float DistBetweenLinks;
@@ -191,7 +191,7 @@ bool CRope::UpdateWeightInRope(CVector WeightCoors, float RelativeWeight, CVecto
                 }
             }
         }
-        for (Int32 Point = ROPE_NUM_POINTS - 1; Point > FixedAtNode + 1; Point--)
+        for (int32 Point = ROPE_NUM_POINTS - 1; Point > FixedAtNode + 1; Point--)
         {
             CVector OldCoors = aCoors[Point - 1];
             float DistBetweenLinks;
@@ -248,7 +248,7 @@ void CRope::ReleasePickedUpObject()
 
 void CRope::Render()
 {
-    Int32 C;
+    int32 C;
 
     if (TheCamera.IsSphereVisible(aCoors[ROPE_NUM_POINTS / 2], 20.0f))
     {
@@ -256,7 +256,7 @@ void CRope::Render()
         if (Dist < 120.0f)
         {
             DefinedState();
-            UInt32 Alpha = 120;
+            uint32 Alpha = 120;
             for (C = 0; C < ROPE_NUM_POINTS; C++)
             {
                 RwIm3DVertexSetRGBA(&TempVertexBuffer.m_3d[C], 0, 0, 0, 128);
@@ -325,7 +325,7 @@ void CRope::PickUpObject(CEntity* pToBePickedUp)
 
 void CRopes::Render()
 {
-    Int32 C;
+    int32 C;
     for (C = 0; C < MAX_ROPES; C++)
     {
         if (aRopes[C].RopeType != ROPETYPE_NONE)
@@ -335,7 +335,7 @@ void CRopes::Render()
 
 void CRopes::Shutdown()
 {
-    Int32 C;
+    int32 C;
 
     for (C = 0; C < MAX_ROPES; C++)
     {
@@ -344,10 +344,10 @@ void CRopes::Shutdown()
     }
 }
 
-Int32 CRopes::RegisterRope(u_native ID, UInt32 ArgRopeType, CVector Coors, bool bKeepAliveForAWhile, UInt8 ArgFixedAtNode, bool bArgSitOnGround, CPhysical* pArgConnectedTo,
-                           Int32 LifeTime)
+int32 CRopes::RegisterRope(u_native ID, uint32 ArgRopeType, CVector Coors, bool bKeepAliveForAWhile, uint8 ArgFixedAtNode, bool bArgSitOnGround, CPhysical* pArgConnectedTo,
+                           int32 LifeTime)
 {
-    Int32 C, Point;
+    int32 C, Point;
 
     for (C = 0; C < MAX_ROPES; C++)
     {
@@ -357,7 +357,7 @@ Int32 CRopes::RegisterRope(u_native ID, UInt32 ArgRopeType, CVector Coors, bool 
             aRopes[C].aSpeeds[0] = CVector(0.0f, 0.0f, 0.0f);
             aRopes[C].bUpdatedThisFrame = true;
             aRopes[C].FixedAtNode = ArgFixedAtNode;
-            for (Int32 i = 0; i <= aRopes[C].FixedAtNode; i++)
+            for (int32 i = 0; i <= aRopes[C].FixedAtNode; i++)
             {
                 aRopes[C].aCoors[i] = Coors;
                 aRopes[C].aSpeeds[i] = CVector(0.0f, 0.0f, 0.0f);
@@ -443,14 +443,14 @@ Int32 CRopes::RegisterRope(u_native ID, UInt32 ArgRopeType, CVector Coors, bool 
 
 void CRope::Update()
 {
-    Int32 Point;
+    int32 Point;
     CVector OldCoors;
     float DampingFactor = CMaths::Pow(0.8f, CTimer::GetTimeStep());
     CPhysical* pWeightPhys;
     float fMoveDistance, RelHookWeight, GapZ;
     CVector NewWeightCoors, CarriedObjectCoors, RoofCoors;
     CVector EndOfRopeCoors, EndOfRopeSpeed, EndOfRopeCoorsLittleHigher, ObjUp;
-    Int32 i;
+    int32 i;
 
     float DistToCam = (TheCamera.GetPosition() - aCoors[0]).Magnitude2D();
     if (DistToCam < 200.0f)
@@ -761,7 +761,7 @@ void CRope::Update()
                                     // the magnet crane's crates can be grabbed by whichever side is uppermost:
                                     // Orientation counts the quarter turns about their forward axis (applied once
                                     // picked up) that bring that side to the top
-                                    Int32 Orientation = 0;
+                                    int32 Orientation = 0;
                                     if (pObject->GetModelIndex() == MI_OBJECTFORMAGNOCRANE1 || pObject->GetModelIndex() == MI_OBJECTFORMAGNOCRANE2 ||
                                         pObject->GetModelIndex() == MI_OBJECTFORMAGNOCRANE3 || pObject->GetModelIndex() == MI_OBJECTFORMAGNOCRANE5)
                                     {
@@ -829,7 +829,7 @@ void CRope::Update()
 
 void CRopes::Update()
 {
-    Int32 C;
+    int32 C;
     for (C = 0; C < MAX_ROPES; C++)
     {
         if (aRopes[C].RopeType != ROPETYPE_NONE)

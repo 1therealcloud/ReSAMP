@@ -22,9 +22,9 @@ void CDebug::DebugAddText(const char* pText) {}
 void CDebug::DebugDisplayTextBuffer() {}
 
 #if defined(_DEBUG)
-void CDebug::DebugLine3D(float, float, float, float, float, float, UInt32, UInt32) {}
+void CDebug::DebugLine3D(float, float, float, float, float, float, uint32, uint32) {}
 
-void CDebug::DebugLine3D(const CVector&, const CVector&, UInt32, UInt32) {}
+void CDebug::DebugLine3D(const CVector&, const CVector&, uint32, uint32) {}
 #endif
 
 uint32* GetReturnAddress()

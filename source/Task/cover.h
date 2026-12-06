@@ -30,9 +30,9 @@ public:
         COVUSE_WALLTOLEFT,
         COVUSE_WALLTORIGHT,
     };
-    Int8 m_Type;
-    Int8 m_Usage;
-    UInt8 m_CoverDirection;
+    int8 m_Type;
+    int8 m_Usage;
+    uint8 m_CoverDirection;
     CVector m_Coors;
     CEntity* m_pEntity;
     CPed* m_pPedsUsingThisCover[2];
@@ -80,26 +80,26 @@ public:
         NUM_COVERPOINTS = 100,
     };
     static CCoverPoint m_aPoints[NUM_COVERPOINTS];
-    static Int32 m_NumPoints;
+    static int32 m_NumPoints;
     static CPtrListDoubleLink m_ListOfProcessedBuildings;
     static bool bRenderCoverPoints;
-    static Int32 LastTimeRecorded;
-    static Int32 SlowestTimeRecorded;
+    static int32 LastTimeRecorded;
+    static int32 SlowestTimeRecorded;
     static void Init();
     static void Update();
     static void CleanUpForShutdown()
     {
         m_ListOfProcessedBuildings.Flush();
     }
-    static void AddCoverPoint(Int32 Type, CEntity* pEntity, CVector* pCoors, Int8 Usage, UInt8 CoverDir);
+    static void AddCoverPoint(int32 Type, CEntity* pEntity, CVector* pCoors, int8 Usage, uint8 CoverDir);
     static void RemoveCoverPointsForThisEntity(CEntity* pEntity);
     static void FindCoverPointsForThisBuilding(CBuilding* pBuilding);
-    static Int32 CountVerticesShared(CColTriangle*, Int32, Int32, Int32*);
+    static int32 CountVerticesShared(CColTriangle*, int32, int32, int32*);
     static bool ShouldThisBuildingHaveItsCoverPointsCreated(CBuilding* pBuilding);
     static CCoverPoint* FindAndReserveCoverPoint(CPed* pPed, CVector& TargetCoors, bool bForAttack);
     static bool FindCoordinatesCoverPoint(CCoverPoint* pCoverPoint, CPed* pPed, CVector& TargetCoors, CVector& ResultCoors);
-    static UInt8 FindDirFromVector(CVector Dir);
-    static CVector FindVectorFromDir(UInt8 Dir);
+    static uint8 FindDirFromVector(CVector Dir);
+    static CVector FindVectorFromDir(uint8 Dir);
     static void RemoveCoverPointIfEntityLost(CCoverPoint* pPoint);
     static bool DoesCoverPointStillProvideCover(CCoverPoint* pPoint, CVector TargetCoors);
 };

@@ -784,7 +784,7 @@ RwObject* CVehicleModelInfo::CreateInstance()
 
 void CVehicleModelInfo::SetEnvMapCoeff(float coeff)
 {
-    UInt32 intCoeff = CMaths::Floor(coeff * ENVMAP_COEFF_SCALE);
+    uint32 intCoeff = CMaths::Floor(coeff * ENVMAP_COEFF_SCALE);
 
     if (m_pRwObject)
         RpClumpForAllAtomics((RpClump*)m_pRwObject, SetEnvMapCoeffAtomicCB, (void*)intCoeff);
@@ -1733,7 +1733,7 @@ RpAtomic* CVehicleModelInfo::SetEnvMapCoeffAtomicCB(RpAtomic* pAtomic, void* pDa
 
 RpMaterial* CVehicleModelInfo::SetEnvMapCoeffCB(RpMaterial* pMaterial, void* pData)
 {
-    UInt32 coeff = (uint32)(u_native)pData;
+    uint32 coeff = (uint32)(u_native)pData;
 
     if (RpMatFXMaterialGetEffects(pMaterial) == rpMATFXEFFECTENVMAP)
         RpMatFXMaterialSetEnvMapCoefficient(pMaterial, (RwReal)coeff / ENVMAP_COEFF_SCALE);
@@ -1796,7 +1796,7 @@ void CVehicleModelInfo::SetCustomCarPlateText(char* pText)
 // seat's own test, written the positive way, keeps its own copy at the end
 int32 CVehicleModelInfo::GetMaximumNumberOfPassengersFromNumberOfDoors(int32 model_index)
 {
-    UInt8 num_of_doors;
+    uint8 num_of_doors;
     CVehicleModelInfo* pModelInfo = (CVehicleModelInfo*)CModelInfo::GetModelInfo(model_index);
 
     int32 nHandlingIndex = pModelInfo->GetHandlingId();

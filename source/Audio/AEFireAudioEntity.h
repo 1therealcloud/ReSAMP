@@ -11,7 +11,7 @@ class FxSystem_c;
 
 class CAEFireAudioEntity : public CAEAudioEntity
 {
-    static Int8 m_snLastFireFrequencyIndex;
+    static int8 m_snLastFireFrequencyIndex;
     CAESound* m_pFireSound;
     CAESound* m_pFireSound2;
     FxSystem_c* m_pParentEffectSystem;
@@ -26,7 +26,7 @@ public:
     void Initialise(FxSystem_c* pParent);
     void Terminate();
     void AddAudioEvent(tAudioEvent AudioEvent, CVector& vPosition);
-    virtual void UpdateParameters(CAESound* pSound, Int16 PlayTime);
+    virtual void UpdateParameters(CAESound* pSound, int16 PlayTime);
 
 private:
     void PlayFireSounds(tAudioEvent AudioEvent, CVector& vPosition);

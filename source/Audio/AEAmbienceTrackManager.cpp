@@ -155,8 +155,8 @@ void CAEAmbienceTrackManager::StopSpecialMissionAmbienceTrack()
 void CAEAmbienceTrackManager::UpdateAmbienceTrackAndVolume()
 {
     bool bFadeOut = false;
-    Int8 AmbienceRadioStationLastFrame;
-    Int16 AudioZoneSound = -1;
+    int8 AmbienceRadioStationLastFrame;
+    int16 AudioZoneSound = -1;
     int NewAmbienceTrackID = -1;
     float fMaxAudioZoneVolume = -6.0f;
     CVector vAudioZoneCentre, vRelativePosition;

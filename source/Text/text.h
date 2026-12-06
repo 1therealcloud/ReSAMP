@@ -31,14 +31,14 @@ class CKeyEntry
 {
 public:
     char* pData;
-    UInt32 TextHashKey;
+    uint32 TextHashKey;
 };
 
 class CKeyArray
 {
 public:
     CKeyEntry* pBuffer;
-    UInt32 Count;
+    uint32 Count;
 
     CKeyArray()
     {
@@ -49,18 +49,18 @@ public:
     {
         Unload();
     }
-    bool Load(const UInt32 Bytes, s_native FileId, UInt32* pNumCharsRead, bool LoadFromMemoryCard);
+    bool Load(const uint32 Bytes, s_native FileId, uint32* pNumCharsRead, bool LoadFromMemoryCard);
     void Unload();
     void Update(char* pDataBuffer);
-    char* Search(const Char* pSearchKey, bool* bFoundTheText);
-    CKeyEntry* BinarySearch(const UInt32 hash_key, CKeyEntry* pBuffer, Int16 StartIndex, Int16 EndIndex);
+    char* Search(const char* pSearchKey, bool* bFoundTheText);
+    CKeyEntry* BinarySearch(const uint32 hash_key, CKeyEntry* pBuffer, int16 StartIndex, int16 EndIndex);
 };
 
 class CData
 {
 public:
     char* pBuffer;
-    Int32 Count;
+    int32 Count;
 
     CData()
     {
@@ -71,33 +71,33 @@ public:
     {
         Unload();
     }
-    bool Load(const UInt32 Bytes, s_native FileId, UInt32* pNumCharsRead, bool LoadFromMemoryCard);
+    bool Load(const uint32 Bytes, s_native FileId, uint32* pNumCharsRead, bool LoadFromMemoryCard);
     void Unload();
 };
 
 struct MissionTextOffset
 {
     char KeyStem[MISSION_TEXT_NAME_LENGTH];
-    UInt32 Offset;
+    uint32 Offset;
 };
 
 struct ChunkHeader
 {
     char Type[4];
-    UInt32 Size;
+    uint32 Size;
 };
 
 class CMissionTextOffsets
 {
 public:
     MissionTextOffset OffsetEntries[MAX_MISSION_TEXT_OFFSETS];
-    UInt16 NumberOfEntries;
+    uint16 NumberOfEntries;
 
     CMissionTextOffsets()
     {
         NumberOfEntries = 0;
     }
-    void Load(const UInt32 Bytes, s_native FileId, UInt32* pNumCharsRead, int32 ActualFileSize);
+    void Load(const uint32 Bytes, s_native FileId, uint32* pNumCharsRead, int32 ActualFileSize);
 };
 
 class CText
@@ -106,24 +106,24 @@ class CText
     CData Data;
     CKeyArray MissionTextKeyArray;
     CData MissionTextData;
-    UInt8 LanguageCode;
+    uint8 LanguageCode;
     bool bUsesMultipleTextChunks;
     bool bTextIsLoaded;
     bool bMissionTextIsLoaded;
-    Char LoadedMissionTextName[MISSION_TEXT_NAME_LENGTH];
-    Char LoadedCDErrorText[CD_ERROR_TEXT_LENGTH];
+    char LoadedMissionTextName[MISSION_TEXT_NAME_LENGTH];
+    char LoadedCDErrorText[CD_ERROR_TEXT_LENGTH];
     CMissionTextOffsets MissionTextOffsets;
     // libGTASA's DWARF declares ChunkLoad, ReloadMissionText and IsJapanese (text.h:137, 148, 153), as Android's text.h
     // does, and no unit of libGTASA defines them; they pay for the count-fragile units' header moves (#3499)
-    void ChunkLoad(Char*, UInt32);
+    void ChunkLoad(char*, uint32);
 
 public:
     CText();
     ~CText();
     void GetNameOfLoadedMissionText(char* pStringToFill);
-    bool ReadChunkHeader(ChunkHeader* pHead, s_native FileId, UInt32* pNumCharsRead, bool LoadFromMemoryCard);
+    bool ReadChunkHeader(ChunkHeader* pHead, s_native FileId, uint32* pNumCharsRead, bool LoadFromMemoryCard);
     void Load(bool bKeepMissionText);
-    void ReloadMissionText(Int16);
+    void ReloadMissionText(int16);
     void LoadMissionText(char* pMissionTextStem);
     void Unload(bool bKeepMissionText);
     char* Get(const char* Ident);
@@ -141,7 +141,7 @@ public:
 // defined in text.cpp
 extern CText TheText;
 extern "C" char GxtErrorString[GXT_ERROR_STRING_LENGTH];
-char* GxtCharToAscii(char* pInString, UInt8 amount_to_shift);
+char* GxtCharToAscii(char* pInString, uint8 amount_to_shift);
 extern "C" char gGxtString[GXT_STRING_LENGTH];
 extern "C" char gGxtString2[GXT_STRING_LENGTH];
 char* GxtCharToAsciiForSaveLoad(char* pInString);

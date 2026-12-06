@@ -20,7 +20,7 @@
 
 #include "Bike.h"
 
-CQuadBike::CQuadBike(int nModelIndex, UInt8 CreatedBy) : CAutomobile(nModelIndex, CreatedBy, false)
+CQuadBike::CQuadBike(int nModelIndex, uint8 CreatedBy) : CAutomobile(nModelIndex, CreatedBy, false)
 {
     CVehicleModelInfo* pModelInfo = (CVehicleModelInfo*)CModelInfo::GetModelInfo(nModelIndex);
 

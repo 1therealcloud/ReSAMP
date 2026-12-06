@@ -15,8 +15,8 @@ struct CRegisteredPointLight
     float Green;
     float Blue;
     CEntity* pCastingEntity;
-    UInt8 Type;
-    UInt8 FogEffect;
+    uint8 Type;
+    uint8 FogEffect;
     bool bCastsShadowFromPlayerCarAndPed;
 };
 
@@ -63,16 +63,16 @@ public:
         FOGEFF_ALWAYS,
     };
     static CRegisteredPointLight aLights[NUM_POINTLIGHTS];
-    static Int32 NumLights;
+    static int32 NumLights;
     static CVector aCachedMapReads[NUM_CACHED_MAP_READS];
     static float aCachedMapReadResults[NUM_CACHED_MAP_READS];
-    static Int32 NextCachedValue;
+    static int32 NextCachedValue;
     static void Init();
     static void InitForFrame()
     {
         NumLights = 0;
     }
-    static void AddLight(UInt8 Type, CVector Coors, CVector Dir, float Range, float Red, float Green, float Blue, UInt8 FogEffect, bool bCastsShadowFromPlayerCarAndPed,
+    static void AddLight(uint8 Type, CVector Coors, CVector Dir, float Range, float Red, float Green, float Blue, uint8 FogEffect, bool bCastsShadowFromPlayerCarAndPed,
                          CEntity* pArgCastingEntity);
     static float GenerateLightsAffectingObject(const CVector* pCoors, float* pPointLightsTotal, CEntity* pEntity);
     static void RemoveLightsAffectingObject();

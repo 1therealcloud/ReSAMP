@@ -34,7 +34,7 @@ public:
     float m_fSupportMinRatio;                            // 0x9f0
     static float m_fTrailerSuspensionForce;
     static float m_fTrailerDampingForce;
-    CTrailer(int, UInt8);
+    CTrailer(int, uint8);
     virtual ~CTrailer();
     virtual void SetupSuspensionLines();
     virtual void ProcessControl();

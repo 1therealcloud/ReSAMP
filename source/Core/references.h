@@ -14,7 +14,7 @@ class CReferences
 public:
     static CReference* pEmptyList;
     static CReference aRefs[3000];
-    static Int32 ListSize(CReference* pListHead);
+    static int32 ListSize(CReference* pListHead);
     static void Init();
     static void RemoveReferencesToPlayer();
     static void PruneAllReferencesInWorld();

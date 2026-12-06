@@ -92,10 +92,10 @@ struct CFontDetails
     float RightJustifyWrap; // 0x30
     uint8 Style;            // 0x34
     uint8 ExtraFont;        // 0x35
-    Int8 DropAmount;        // 0x36
+    int8 DropAmount;        // 0x36
     CRGBA DropColor;        // 0x37
-    Int8 EdgeAmount;        // 0x3b
-    Int8 EdgeSpace;         // 0x3c
+    int8 EdgeAmount;        // 0x3b
+    int8 EdgeSpace;         // 0x3c
 };
 
 struct CFontRenderState
@@ -114,7 +114,7 @@ struct CFontRenderState
     uint8 ExtraFont;   // 0x29
     bool Proportional; // 0x2a
     int16 Style;       // 0x2c
-    Int8 EdgeAmount;   // 0x2e
+    int8 EdgeAmount;   // 0x2e
 };
 
 class CRect;
@@ -178,9 +178,9 @@ public:
     static char* ParseToken(char* pCharacters, CRGBA& color, bool shadow, char* latest_token);
     static void PrintStringFromBottom(float x, float Bottomy, char* pCharacters);
     static void PrintString(float x, float y, char* pCharacters);
-    static Int16 GetNumberLines(float x, float y, char* pCharacters);
+    static int16 GetNumberLines(float x, float y, char* pCharacters);
     static void ProcessStringToDisplay(float x, float y, char* pCharacters);
-    static Int16 ProcessCurrentString(bool PrintTheString, float x, float y, char* NewStringChars);
+    static int16 ProcessCurrentString(bool PrintTheString, float x, float y, char* NewStringChars);
     // libGTASA's DWARF and Android's font.h declare GetMaximumWidth(float, float, char *) here (font.h:278): left out,
     // as no unit defines it and PC has no copy (a count payment, wid)
     static void GetTextRect(CRect* pRect, float x, float y, char* pCharacters);
@@ -197,7 +197,7 @@ public:
     // count payment, wid)
     static const CFontDetails& GetDetails();
     static uint8 FindSubFontCharacter(uint8 Character, uint8 subfont_type);
-    static uint8 character_code(UInt8 a);
+    static uint8 character_code(uint8 a);
     static void SetProportional(bool prop);
     static void SetBackground(bool bground, bool outline);
     // PC's takes the width and the height (it stores both at 0x719380), where Android's takes only the height
@@ -226,7 +226,7 @@ public:
 void RenderFontBuffer();
 
 // defined in font.cpp
-void AsciiToGxtChar(const Char* aStr, char* pOutput);
+void AsciiToGxtChar(const char* aStr, char* pOutput);
 char* GxtCharStrcat(char* Base, char* Tail);
 uint32 GxtCharStrlen(const char* str);
 char* GxtCharStrcpy(char* Dest, const char* Src);

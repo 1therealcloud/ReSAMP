@@ -420,7 +420,7 @@ void CPed::Initialise()
     CCarEnterExit::SetAnimOffsetForEnterOrExitVehicle();
 }
 
-void CPed::SetCharCreatedBy(const UInt8 a)
+void CPed::SetCharCreatedBy(const uint8 a)
 {
     CharCreatedBy = a;
     SetPedDefaultDecisionMaker();
@@ -2678,7 +2678,7 @@ void CPed::RequestDelayedWeapon()
     }
 }
 
-void CPed::GiveDelayedWeapon(eWeaponType weaponType, UInt32 ammo)
+void CPed::GiveDelayedWeapon(eWeaponType weaponType, uint32 ammo)
 {
     if (!IsPlayer())
     {
@@ -2698,7 +2698,7 @@ void CPed::GiveDelayedWeapon(eWeaponType weaponType, UInt32 ammo)
     }
 }
 
-int32 CPed::GiveWeapon(eWeaponType weaponType, UInt32 ammoQuantity, bool GenerateOldWeaponPickup)
+int32 CPed::GiveWeapon(eWeaponType weaponType, uint32 ammoQuantity, bool GenerateOldWeaponPickup)
 {
     int32 nSlot = GetWeaponSlot(weaponType);
 
@@ -2775,7 +2775,7 @@ void CPed::SetCurrentWeapon(eWeaponType weaponType)
     SetCurrentWeapon(weaponSlot);
 }
 
-void CPed::GrantAmmo(eWeaponType weaponType, UInt32 ammoQuantity)
+void CPed::GrantAmmo(eWeaponType weaponType, uint32 ammoQuantity)
 {
     int32 slot = GetWeaponSlot(weaponType);
 
@@ -2810,7 +2810,7 @@ void CPed::ClearWeapon(eWeaponType weaponType)
 
 void CPed::ClearWeapons()
 {
-    Int16 i;
+    int16 i;
 
     RemoveWeaponModel(-1);
     RemoveGogglesModel();
@@ -3471,7 +3471,7 @@ void CPed::PreRenderAfterTest()
 
 void CPed::Render()
 {
-    UInt32 alphaTestRef = 1;
+    uint32 alphaTestRef = 1;
     if (IsPlayer())
     {
         RwRenderStateGet(rwRENDERSTATEALPHATESTFUNCTIONREF, &alphaTestRef);

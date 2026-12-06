@@ -53,7 +53,7 @@ public:
         m_pPlayerData->m_busFaresCollected += 5;
     }
     // libGTASA's DWARF declares these (PlayerPed.h:144-145); no libGTASA unit defines them: a payment (#3499)
-    UInt32 GetCollectedBusFare();
+    uint32 GetCollectedBusFare();
     void ResetCollectedBusFare();
     void DisbandPlayerGroup();
     void ProcessGroupBehaviour(CPad* pPad);

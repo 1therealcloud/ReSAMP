@@ -22,9 +22,9 @@
 
 void CAEScriptAudioEntity::AddAudioEvent(tAudioEvent AudioEvent) {}
 
-UInt8 CAEScriptAudioEntity::GetMissionAudioLoadingStatus(UInt8 Slot)
+uint8 CAEScriptAudioEntity::GetMissionAudioLoadingStatus(uint8 Slot)
 {
-    UInt8 LoadingStatus = 1;
+    uint8 LoadingStatus = 1;
 
     if (Slot < 4)
     {
@@ -40,7 +40,7 @@ UInt8 CAEScriptAudioEntity::GetMissionAudioLoadingStatus(UInt8 Slot)
     return LoadingStatus;
 }
 
-bool CAEScriptAudioEntity::IsMissionAudioSampleFinished(UInt8 Slot)
+bool CAEScriptAudioEntity::IsMissionAudioSampleFinished(uint8 Slot)
 {
     if (Slot >= 4)
         return true;
@@ -51,12 +51,12 @@ bool CAEScriptAudioEntity::IsMissionAudioSampleFinished(UInt8 Slot)
     return m_MissionSlotSettings[Slot].pSound == NULL;
 }
 
-tAudioEvent CAEScriptAudioEntity::GetMissionAudioEvent(UInt8 Slot)
+tAudioEvent CAEScriptAudioEntity::GetMissionAudioEvent(uint8 Slot)
 {
     return m_MissionSlotSettings[Slot].AudioEvent;
 }
 
-void CAEScriptAudioEntity::ClearMissionAudio(UInt8 Slot)
+void CAEScriptAudioEntity::ClearMissionAudio(uint8 Slot)
 {
     if (Slot < 4)
     {
@@ -67,13 +67,13 @@ void CAEScriptAudioEntity::ClearMissionAudio(UInt8 Slot)
     }
 }
 
-void CAEScriptAudioEntity::SetMissionAudioPosition(UInt8 Slot, CVector& vPosition)
+void CAEScriptAudioEntity::SetMissionAudioPosition(uint8 Slot, CVector& vPosition)
 {
     m_MissionSlotSettings[Slot].vAudioPosition = vPosition;
     m_MissionSlotSettings[Slot].pAttachedPhysical = NULL;
 }
 
-void CAEScriptAudioEntity::AttachMissionAudioToPhysical(UInt8 Slot, CPhysical* pPhysical)
+void CAEScriptAudioEntity::AttachMissionAudioToPhysical(uint8 Slot, CPhysical* pPhysical)
 {
     m_MissionSlotSettings[Slot].pAttachedPhysical = pPhysical;
     m_MissionSlotSettings[Slot].vAudioPosition = CVector(AE_NO_AUDIO_POSITION, AE_NO_AUDIO_POSITION, AE_NO_AUDIO_POSITION);
@@ -90,7 +90,7 @@ void CAEScriptAudioEntity::Reset()
     m_fMissionSoundEnvelopePhase = 2.0f;
 }
 
-void CAEScriptAudioEntity::PreloadMissionAudio(UInt8 Slot, tAudioEvent ScriptSlotAudioEvent)
+void CAEScriptAudioEntity::PreloadMissionAudio(uint8 Slot, tAudioEvent ScriptSlotAudioEvent)
 {
     // A range check where Android tests Slot >= 4 alone (#646): the Slot < 0 half folds away (Slot is unsigned), but
     // the test's second level lowers the logging compiler's guess of how often the code below runs, and
@@ -115,7 +115,7 @@ void CAEScriptAudioEntity::PreloadMissionAudio(UInt8 Slot, tAudioEvent ScriptSlo
     }
 }
 
-void CAEScriptAudioEntity::PlayLoadedMissionAudio(UInt8 Slot)
+void CAEScriptAudioEntity::PlayLoadedMissionAudio(uint8 Slot)
 {
     bool bFrontend = false, bDialogue = false;
     float fEventVolume;
@@ -159,7 +159,7 @@ void CAEScriptAudioEntity::PlayLoadedMissionAudio(UInt8 Slot)
     }
 }
 
-CVector* CAEScriptAudioEntity::GetMissionAudioPosition(UInt8 Slot)
+CVector* CAEScriptAudioEntity::GetMissionAudioPosition(uint8 Slot)
 {
     if (m_MissionSlotSettings[Slot].pAttachedPhysical)
         return &m_MissionSlotSettings[Slot].pAttachedPhysical->GetPosition();
@@ -171,8 +171,8 @@ CVector* CAEScriptAudioEntity::GetMissionAudioPosition(UInt8 Slot)
     return NULL;
 }
 
-void CAEScriptAudioEntity::PlayResidentSoundEvent(Int16 BankSlotID, Int16 BankID, Int16 SoundID, UInt16 Event, CVector& vPosition, CPhysical* pPhysical, float fVolumeOffsetdB,
-                                                  float fFrequencyScaling, Int16 StartPercentage, float fRolloff)
+void CAEScriptAudioEntity::PlayResidentSoundEvent(int16 BankSlotID, int16 BankID, int16 SoundID, uint16 Event, CVector& vPosition, CPhysical* pPhysical, float fVolumeOffsetdB,
+                                                  float fFrequencyScaling, int16 StartPercentage, float fRolloff)
 {
     bool bFrontend = false;
     float fEventVolume;
@@ -212,7 +212,7 @@ void CAEScriptAudioEntity::PlayResidentSoundEvent(Int16 BankSlotID, Int16 BankID
     AESoundManager.RequestNewSound(&ScratchSound);
 }
 
-void CAEScriptAudioEntity::PlayMissionBankSound(UInt16 Event, CVector& vPosition, CPhysical* pPhysical, Int16 SoundID, UInt8 Slot, bool bInhibitOverlap, float fVolumeOffsetdB,
+void CAEScriptAudioEntity::PlayMissionBankSound(uint16 Event, CVector& vPosition, CPhysical* pPhysical, int16 SoundID, uint8 Slot, bool bInhibitOverlap, float fVolumeOffsetdB,
                                                 float fRolloff, float fFrequencyScaling)
 {
     bool bFrontend = false;
@@ -271,9 +271,9 @@ void CAEScriptAudioEntity::Service()
         PlayResidentSoundEvent(SND_BANK_SLOT_PLAYER_ENGINE_P, SND_BANK_GENRL_CRANE_P, SND_GENRL_CRANE_P_CRANE_ENGINE, SOUND_CRANE_ENTER, vNull, m_pCrane, 0.0f, 1.0f, 0, 2.5f);
 }
 
-void CAEScriptAudioEntity::UpdateParameters(CAESound* pSound, Int16 PlayTime)
+void CAEScriptAudioEntity::UpdateParameters(CAESound* pSound, int16 PlayTime)
 {
-    Int32 CurrentTimeMs;
+    int32 CurrentTimeMs;
     float fEventVolume, fOldEmittedVolume, fOldFrequencyScaling;
     CVector vNull(-1000.0f, -1000.0f, -1000.0f);
 
@@ -408,7 +408,7 @@ void CAEScriptAudioEntity::UpdateParameters(CAESound* pSound, Int16 PlayTime)
 // 1109, 1114/1119 ahead of 1028, and 1166 a case of its own after 1165 with a copy of 1036's body; the mesh gate tests
 // are `!= 0` with the 69 arm first, as both exes lay them out. Every call passes Event, 1140's, 1141's, 1164's and 1190's
 // too (the original pushes edi where Android's text has the constant).
-void CAEScriptAudioEntity::ProcessMissionAudioEvent(UInt16 Event, CVector& vPosition, CPhysical* pPhysical, float fVolumeOffsetdB, float fFrequencyScaling)
+void CAEScriptAudioEntity::ProcessMissionAudioEvent(uint16 Event, CVector& vPosition, CPhysical* pPhysical, float fVolumeOffsetdB, float fFrequencyScaling)
 {
     CVector vSoundPosition;
 
@@ -1042,12 +1042,12 @@ void CAEScriptAudioEntity::ProcessMissionAudioEvent(UInt16 Event, CVector& vPosi
     }
 }
 
-void CAEScriptAudioEntity::ReportMissionAudioEvent(UInt16 Event, CVector& vPosition)
+void CAEScriptAudioEntity::ReportMissionAudioEvent(uint16 Event, CVector& vPosition)
 {
     ProcessMissionAudioEvent(Event, vPosition, NULL, 0.0f, 1.0f);
 }
 
-void CAEScriptAudioEntity::ReportMissionAudioEvent(UInt16 Event, CPhysical* pPhysical, float fVolumeOffsetdB, float fFrequencyScaling)
+void CAEScriptAudioEntity::ReportMissionAudioEvent(uint16 Event, CPhysical* pPhysical, float fVolumeOffsetdB, float fFrequencyScaling)
 {
     CVector vPosition(-1000.0f, -1000.0f, -1000.0f);
 

@@ -27,9 +27,9 @@ enum eAmbienceStatus
 
 typedef struct
 {
-    Int32 TrackID;
-    Int32 PlayingTrackID;
-    UInt8 TrackFlags;
+    int32 TrackID;
+    int32 PlayingTrackID;
+    uint8 TrackFlags;
 } tAmbienceSettings;
 
 class CAEAmbienceTrackManager
@@ -37,12 +37,12 @@ class CAEAmbienceTrackManager
     bool m_bOverrideRadio;
     bool m_bLastAmbienceOverrodeRadio;
     bool m_bStartAmbienceAtBeginning;
-    Int8 m_nAmbienceRadioStation;
+    int8 m_nAmbienceRadioStation;
     int m_nHardwareClientHandle; // PC stores it as 4 bytes (Initialise)
     int m_nAmbienceStatus;
     int m_nSpecialMissionAmbienceTrackID;
     int m_nPreviousAmbiencePlayTimeMs;
-    UInt32 m_nPreviousAmbienceStopTimeMs;
+    uint32 m_nPreviousAmbienceStopTimeMs;
     float m_fAmbienceVolume;
     float m_fAmbienceFrequencyScalingFactor;
     tAmbienceSettings m_RequestedSettings;

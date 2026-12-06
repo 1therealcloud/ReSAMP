@@ -93,10 +93,10 @@ bool CProjectileInfo::AddProjectile(CEntity* pEntProjOwner, eWeaponType ProjType
     float fSpeed;
     CMatrix mat;
     CVector vecMoveSpeed;
-    UInt32 TimeExpires;
+    uint32 TimeExpires;
     float Elasticity = 0.75f;
     bool bDoGravity = true;
-    UInt8 CollisionSpecial = 0;
+    uint8 CollisionSpecial = 0;
 
     switch (ProjType)
     {
@@ -350,7 +350,7 @@ bool CProjectileInfo::AddProjectile(CEntity* pEntProjOwner, eWeaponType ProjType
 
         if (ProjType == WEAPONTYPE_ROCKET_HS)
         {
-            Int32 Blip = CRadar::SetEntityBlip(BLIPTYPE_OBJECT, CPools::GetObjectPool().GetIndex(ms_apProjectile[i]), 0xff0000ff, BLIPDISPLAY_BLIPONLY, "CODEPRJ");
+            int32 Blip = CRadar::SetEntityBlip(BLIPTYPE_OBJECT, CPools::GetObjectPool().GetIndex(ms_apProjectile[i]), 0xff0000ff, BLIPDISPLAY_BLIPONLY, "CODEPRJ");
             CRadar::ChangeBlipScale(Blip, 1);
             if (pEntProjOwner == FindPlayerPed() || pEntProjOwner == FindPlayerVehicle())
                 CRadar::ChangeBlipColour(Blip, 0xffffffff);
@@ -742,7 +742,7 @@ void CProjectileInfo::RemoveAllProjectiles()
 
 bool CProjectileInfo::RemoveIfThisIsAProjectile(CObject* pObject)
 {
-    for (Int32 C = 0; C < MAX_PROJECTILES; C++)
+    for (int32 C = 0; C < MAX_PROJECTILES; C++)
     {
         if (ms_apProjectile[C] == pObject && gaProjectileInfo[C].m_bProjectileActive)
         {

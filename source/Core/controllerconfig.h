@@ -226,7 +226,7 @@ enum eACTION_TYPE
 class CControllerConfig
 {
 public:
-    UInt32 m_uiActionInitiator;
+    uint32 m_uiActionInitiator;
     eContSetOrder m_uiSetOrder;
     CControllerConfig()
     {
@@ -260,7 +260,7 @@ public:
     eJOY_BUTTONS GetJoyButtonJustDown();
     void InitDefaultControlConfiguration();
     void InitDefaultControlConfigMouse(const CMouseControllerState& MouseSetUp, bool bMouseControls);
-    void InitDefaultControlConfigJoyPad(UInt32 NumButtons);
+    void InitDefaultControlConfigJoyPad(uint32 NumButtons);
     void InitialiseControllerActionNameArray();
     void UpdateJoyInConfigMenus_ButtonDown(RwInt32 ButtonPress, int PadNumber);
     void AffectControllerStateOn_ButtonDown(RwInt32 ButtonPress, eControllerType ControllerType);
@@ -285,15 +285,15 @@ public:
     char* GetControllerSettingTextMouse(e_ControllerAction Action);
     char* GetControllerSettingTextJoystick(e_ControllerAction Action);
     void UpdateJoyButtonState(int PadID);
-    UInt32 GetNumOfSettingsForAction(e_ControllerAction Action);
-    void GetGxtStringOfCommandKeys(UInt16 KeyIndex, char* pStringToFill, UInt16 MaximumLength);
+    uint32 GetNumOfSettingsForAction(e_ControllerAction Action);
+    void GetGxtStringOfCommandKeys(uint16 KeyIndex, char* pStringToFill, uint16 MaximumLength);
     char* GetControllerSettingTextWithOrderNumber(e_ControllerAction Action, eContSetOrder OrderSet);
     void LoadUserControlConfiguration();
     void SaveUserControlConfiguration();
-    void SetControllerKeyAssociatedWithAction(e_ControllerAction Action, Int32 RwKeyCode, eControllerType ControllerArraytoEnter);
-    Int32 GetControllerKeyAssociatedWithAction(e_ControllerAction Action, eControllerType ControllerArraytoEnter);
-    void SetMouseButtonAssociatedWithAction(e_ControllerAction Action, Int32 MouseAction);
-    Int32 GetMouseButtonAssociatedWithAction(e_ControllerAction Action);
+    void SetControllerKeyAssociatedWithAction(e_ControllerAction Action, int32 RwKeyCode, eControllerType ControllerArraytoEnter);
+    int32 GetControllerKeyAssociatedWithAction(e_ControllerAction Action, eControllerType ControllerArraytoEnter);
+    void SetMouseButtonAssociatedWithAction(e_ControllerAction Action, int32 MouseAction);
+    int32 GetMouseButtonAssociatedWithAction(e_ControllerAction Action);
     void DeleteMatchingActionInitiators(e_ControllerAction Action, RwInt32 KeyToBeChecked, eControllerType ControllerTypeToBeChecked);
     void AffectPadFromKeyBoard();
     void AffectPadFromMouse();

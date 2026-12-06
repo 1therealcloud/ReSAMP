@@ -1810,7 +1810,7 @@ CTaskComplexWander* CTaskComplexWander::GetWanderTaskByPedType(const int32 pedTy
     return pTaskWander;
 }
 
-CTaskComplexWander::CTaskComplexWander(const int iMoveState, const UINT8 iDir, const bool bWanderSensibly, float targetRadius) :
+CTaskComplexWander::CTaskComplexWander(const int iMoveState, const uint8 iDir, const bool bWanderSensibly, float targetRadius) :
     CTaskComplex(), m_iMoveState(iMoveState), m_iDir(iDir), m_bWanderSensibly(bWanderSensibly), m_LastNode(), m_NextNode(), m_bNewDir(false), m_bNewNodes(false),
     m_targetRadius(targetRadius), m_lastUpdateDirFrameCount(0), m_bAllNodesBlocked(false)
 {}
@@ -2015,7 +2015,7 @@ void CTaskComplexWander::UpdateDir(const CPed* pPed)
         if (pNextNode && pNextNode->NumberAdjNodes >= WANDER_JUNCTION_MIN_LINKS && CTimer::m_FrameCounter != m_lastUpdateDirFrameCount && m_bWanderSensibly)
         {
             m_lastUpdateDirFrameCount = CTimer::m_FrameCounter;
-            UINT8 iRand = (CTimer::m_FrameCounter * WANDER_TURN_FRAME_MULT + pPed->RandomSeed) % 100;
+            uint8 iRand = (CTimer::m_FrameCounter * WANDER_TURN_FRAME_MULT + pPed->RandomSeed) % 100;
             if (iRand > WANDER_TURN_ONE_WAY_PERCENT)
             {
                 iDir += WANDER_TURN_ONE_WAY;
@@ -2060,7 +2060,7 @@ void CTaskComplexWander::ComputeTargetPos(const CPed* pPed, CVector& vTargetPos,
     vTargetPos.z += 1.0f;
 }
 
-CTaskComplexWanderGang::CTaskComplexWanderGang(const int iMoveState, const UINT8 iDir, int32 minWanderTime, const bool bWanderSensibly, float targetRadius) :
+CTaskComplexWanderGang::CTaskComplexWanderGang(const int iMoveState, const uint8 iDir, int32 minWanderTime, const bool bWanderSensibly, float targetRadius) :
     CTaskComplexWander(iMoveState, iDir, bWanderSensibly, targetRadius)
 {
     m_minWanderTime = minWanderTime;
@@ -2863,7 +2863,7 @@ void CTaskComplexWanderCriminal::LookForCarsToSteal(CPed* pPed)
 
 const uint32 CTaskComplexWanderProstitute::ms_iPunterScanFreq = 2000;
 
-CTaskComplexWanderProstitute::CTaskComplexWanderProstitute(const int iMoveState, const UINT8 iDir, const bool bWanderSensibly) :
+CTaskComplexWanderProstitute::CTaskComplexWanderProstitute(const int iMoveState, const uint8 iDir, const bool bWanderSensibly) :
     CTaskComplexWanderStandard(iMoveState, iDir, bWanderSensibly), m_iTimeToNextScanForPunters(0)
 {}
 
@@ -3267,7 +3267,7 @@ CTask* CTaskComplexFollowPatrolRoute::CreateSubTask(const int iTaskType)
         case CTaskTypes::TASK_SIMPLE_NAMED_ANIM:
         {
             const CAnimNameDescriptor& d = m_pRoute->GetAnim(m_iProgress);
-            Int32 flags = ABA_FLAG_ISFINISHAUTOREMOVE | ABA_FLAG_ISPARTIAL | ABA_FLAG_CANEXTRACTVELOCITY;
+            int32 flags = ABA_FLAG_ISFINISHAUTOREMOVE | ABA_FLAG_ISPARTIAL | ABA_FLAG_CANEXTRACTVELOCITY;
             p = new CTaskSimpleRunNamedAnim(d.GetName(), d.GetGroupName(), flags, 4.0f, -1, false, false, false, false);
             break;
         }

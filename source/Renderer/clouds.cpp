@@ -26,9 +26,9 @@
 
 #include <string.h>
 
-static UInt8 BowRed[NUM_RAINBOW_BANDS] = {30, 30, 30, 10, 0, 15};
-static UInt8 BowGreen[NUM_RAINBOW_BANDS] = {0, 15, 30, 30, 0, 0};
-static UInt8 BowBlue[NUM_RAINBOW_BANDS] = {0, 0, 0, 10, 30, 30};
+static uint8 BowRed[NUM_RAINBOW_BANDS] = {30, 30, 30, 10, 0, 15};
+static uint8 BowGreen[NUM_RAINBOW_BANDS] = {0, 15, 30, 30, 0, 0};
+static uint8 BowBlue[NUM_RAINBOW_BANDS] = {0, 0, 0, 10, 30, 30};
 
 float CClouds::m_fVolumetricCloudDensity = 1.0f;
 bool CClouds::m_bVolumetricCloudHeightSwitch = true;
@@ -37,14 +37,14 @@ float CClouds::m_fVolumetricCloudWindMoveFactor = 0.1f;
 RwTexture* gpCloudTex[2];
 RwTexture* gpMoonMask;
 float CClouds::CloudRotation;
-UInt32 CClouds::IndividualRotation;
+uint32 CClouds::IndividualRotation;
 CRGBA CClouds::ms_colourTop;
 CRGBA CClouds::ms_colourBottom;
 float CClouds::ms_horizonZ;
 float CClouds::ms_cameraRoll;
 float CClouds::ms_HorizonTilt;
 CVector CClouds::m_FrothCoors;
-Int32 CClouds::m_VolumetricCloudsUsedNum;
+int32 CClouds::m_VolumetricCloudsUsedNum;
 float CClouds::m_fVolumetricCloudMaxDistance;
 CClouds::volumeClouds CClouds::ms_vc;
 CClouds::movingFog CClouds::ms_mf;
@@ -283,8 +283,8 @@ void CClouds::Render()
     if (CClock::GetGameClockHours() < 5 && IsExtraSunny(CWeather::OldWeatherType) && IsExtraSunny(CWeather::NewWeatherType))
     {
         // a shooting star for 800 ms of every 8.192 s, its path picked by which period it is
-        Int32 StarTime = CTimer::GetTimeInMilliseconds() & 8191;
-        Int32 StarType = (CTimer::GetTimeInMilliseconds() >> 13) & 63;
+        int32 StarTime = CTimer::GetTimeInMilliseconds() & 8191;
+        int32 StarType = (CTimer::GetTimeInMilliseconds() >> 13) & 63;
 
         if (StarTime < 800)
         {
@@ -314,8 +314,8 @@ void CClouds::Render()
     }
 }
 
-void CClouds::SetUpOneSkyPoly(CVector Coors1, CVector Coors2, CVector Coors3, CVector Coors4, UInt8 R_1and2, UInt8 G_1and2, UInt8 B_1and2, UInt8 R_3and4, UInt8 G_3and4,
-                              UInt8 B_3and4)
+void CClouds::SetUpOneSkyPoly(CVector Coors1, CVector Coors2, CVector Coors3, CVector Coors4, uint8 R_1and2, uint8 G_1and2, uint8 B_1and2, uint8 R_3and4, uint8 G_3and4,
+                              uint8 B_3and4)
 {
     RwIm3DVertexSetRGBA(&TempVertexBuffer.m_3d[TempBufferVerticesStored + 0], R_1and2, G_1and2, B_1and2, 255);
     RwIm3DVertexSetPos(&TempVertexBuffer.m_3d[TempBufferVerticesStored + 0], Coors1.x, Coors1.y, Coors1.z);
@@ -406,17 +406,17 @@ void CClouds::RenderSkyPolys()
 
 void CClouds::RenderBottomFromHeight()
 {
-    Int32 i, Alpha2;
+    int32 i, Alpha2;
     float OurWindShift, HeightDiff, Distance, VecToY, VecToX, CloudSize;
     CVector Offset1, Offset2, Coors;
 
-    Int32 CloudsR = CTimeCycle::GetFluffyCloudsBottomRed();
-    Int32 CloudsG = CTimeCycle::GetFluffyCloudsBottomGreen();
-    Int32 CloudsB = CTimeCycle::GetFluffyCloudsBottomBlue();
+    int32 CloudsR = CTimeCycle::GetFluffyCloudsBottomRed();
+    int32 CloudsG = CTimeCycle::GetFluffyCloudsBottomGreen();
+    int32 CloudsB = CTimeCycle::GetFluffyCloudsBottomBlue();
 
-    Int32 CloudsR_Highlight = MIN(255.0f, CTimeCycle::GetFluffyCloudsBottomRed() * 2.0f + 20.0f);
-    Int32 CloudsG_Highlight = MIN(255.0f, CTimeCycle::GetFluffyCloudsBottomGreen() * 1.5f);
-    Int32 CloudsB_Highlight = MIN(255.0f, CTimeCycle::GetFluffyCloudsBottomBlue() * 1.5f);
+    int32 CloudsR_Highlight = MIN(255.0f, CTimeCycle::GetFluffyCloudsBottomRed() * 2.0f + 20.0f);
+    int32 CloudsG_Highlight = MIN(255.0f, CTimeCycle::GetFluffyCloudsBottomGreen() * 1.5f);
+    int32 CloudsB_Highlight = MIN(255.0f, CTimeCycle::GetFluffyCloudsBottomBlue() * 1.5f);
 
     if (TheCamera.GetPosition().z < -90.0f)
         return;
@@ -442,7 +442,7 @@ void CClouds::RenderBottomFromHeight()
     RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void*)rwBLENDINVSRCALPHA);
     RwRenderStateSet(rwRENDERSTATETEXTURERASTER, RwTextureGetRaster(gpCloudTex[1]));
 
-    Int32 Alpha;
+    int32 Alpha;
 
     Alpha2 = CTimeCycle::GetCloudAlpha();
 
@@ -458,8 +458,8 @@ void CClouds::RenderBottomFromHeight()
             VecToX = RandomArray[i % NUM_CLOUD_RANDOM_VALUES] * 512.0f + OurWindShift - TheCamera.GetPosition().x;
             VecToY = RandomArray[(i + 1) % NUM_CLOUD_RANDOM_VALUES] * 512.0f + OurWindShift - TheCamera.GetPosition().y;
 
-            VecToX -= ((Int32)VecToX & ~511) + 256;
-            VecToY -= ((Int32)VecToY & ~511) + 256;
+            VecToX -= ((int32)VecToX & ~511) + 256;
+            VecToY -= ((int32)VecToY & ~511) + 256;
 
             Coors = CVector(TheCamera.GetPosition().x + VecToX, TheCamera.GetPosition().y + VecToY,
                             LayerLowerHeight + (LayerTopHeight - LayerLowerHeight) * RandomArray[(i + 2) % NUM_CLOUD_RANDOM_VALUES]);
@@ -540,13 +540,13 @@ void CClouds::RenderBottomFromHeight()
         static float FluffyCloudsX[NUM_FLUFFY_CLOUDS] = {100.0f, 50.0f,  156.0f, 123.0f, 232.0f, 12.0f,  76.0f, 203.0f, 164.0f, 120.0f, 64.0f,  164.0f, 94.0f,  195.0f, 125.0f,
                                                          71.0f,  243.0f, 123.0f, 176.0f, 65.0f,  132.0f, 54.0f, 94.0f,  12.0f,  234.0f, 167.0f, 165.0f, 200.0f, 100.0f, 40.0f};
 
-        for (Int32 C = 0; C < NUM_FLUFFY_CLOUDS; C++)
+        for (int32 C = 0; C < NUM_FLUFFY_CLOUDS; C++)
         {
             VecToX = FluffyCloudsX[C] + WindShift * 0.5f - TheCamera.GetPosition().x;
             VecToY = FluffyCloudsY[C] + WindShift * 0.5f - TheCamera.GetPosition().y;
 
-            VecToX -= ((Int32)VecToX & ~255) + 128;
-            VecToY -= ((Int32)VecToY & ~255) + 128;
+            VecToX -= ((int32)VecToX & ~255) + 128;
+            VecToY -= ((int32)VecToY & ~255) + 128;
 
             Coors.x = TheCamera.GetPosition().x + VecToX;
             Coors.y = TheCamera.GetPosition().y + VecToY;
@@ -598,7 +598,7 @@ void CClouds::VolumetricCloudsInit()
     RwReal halfSizeY = sizeY * 0.5f;
     RwReal halfSizeZ = sizeZ * 0.5f;
 
-    Int32 n = 0;
+    int32 n = 0;
 
     // quad facing y
     ms_vc.quadNormal[0].x = 0.0f;
@@ -741,16 +741,16 @@ void CClouds::VolumetricCloudsInit()
     ms_vc.modelV[n] = 1.0f;
     n++;
 
-    for (Int32 i = 0; i < NUM_VOLUMETRIC_CLOUDS; i++)
+    for (int32 i = 0; i < NUM_VOLUMETRIC_CLOUDS; i++)
     {
         ms_vc.bUsed[i] = false;
         ms_vc.bJustCreated[i] = false;
     }
 }
 
-Int32 CClouds::VolumetricClouds_GetFirstFreeSlot()
+int32 CClouds::VolumetricClouds_GetFirstFreeSlot()
 {
-    for (Int32 i = 0; i < m_VolumetricCloudsUsedNum; i++)
+    for (int32 i = 0; i < m_VolumetricCloudsUsedNum; i++)
     {
         if (!ms_vc.bUsed[i])
             return i;
@@ -758,7 +758,7 @@ Int32 CClouds::VolumetricClouds_GetFirstFreeSlot()
     return -1;
 }
 
-void CClouds::VolumetricClouds_Delete(Int32 id)
+void CClouds::VolumetricClouds_Delete(int32 id)
 {
     if (id < 0)
         id = 0;
@@ -769,7 +769,7 @@ void CClouds::VolumetricClouds_Delete(Int32 id)
     ms_vc.bJustCreated[id] = false;
 }
 
-Int32 CClouds::VolumetricClouds_Create(CVector* pPos)
+int32 CClouds::VolumetricClouds_Create(CVector* pPos)
 {
     float fSizeFactor = CGeneral::GetRandomNumberInRange(1.0f, 5.0f);
 
@@ -785,12 +785,12 @@ Int32 CClouds::VolumetricClouds_Create(CVector* pPos)
     if (pPos)
     {
         CVector pos = *pPos;
-        Int32 numCloudModelsPerCloud = 5;
-        Int32 randomPositionShift = fSizeFactor * 3.0f;
+        int32 numCloudModelsPerCloud = 5;
+        int32 randomPositionShift = fSizeFactor * 3.0f;
 
-        for (Int32 n = 0; n < numCloudModelsPerCloud; n++)
+        for (int32 n = 0; n < numCloudModelsPerCloud; n++)
         {
-            Int32 i = VolumetricClouds_GetFirstFreeSlot();
+            int32 i = VolumetricClouds_GetFirstFreeSlot();
             if (i == -1)
                 return -1;
 
@@ -820,7 +820,7 @@ Int32 CClouds::VolumetricClouds_Create(CVector* pPos)
 
         CVector posMain = TheCamera.GetPosition();
 
-        for (Int32 i = 0; i < NUM_VOLUMETRIC_CLOUDS; i++)
+        for (int32 i = 0; i < NUM_VOLUMETRIC_CLOUDS; i++)
         {
             ms_vc.bUsed[i] = true;
             ms_vc.bJustCreated[i] = true;
@@ -957,7 +957,7 @@ void CClouds::VolumetricCloudsRender()
         VolumetricClouds_Create(&posCreate);
     }
 
-    Int32 intensity = (CTimeCycle::GetSkyTopRed() + CTimeCycle::GetSkyTopGreen() + CTimeCycle::GetSkyTopBlue() + CTimeCycle::GetSkyBottomRed() + CTimeCycle::GetSkyBottomGreen() +
+    int32 intensity = (CTimeCycle::GetSkyTopRed() + CTimeCycle::GetSkyTopGreen() + CTimeCycle::GetSkyTopBlue() + CTimeCycle::GetSkyBottomRed() + CTimeCycle::GetSkyBottomGreen() +
                        CTimeCycle::GetSkyBottomBlue()) /
                       6;
 
@@ -969,11 +969,11 @@ void CClouds::VolumetricCloudsRender()
     const int32 g = rgb;
     const int32 b = rgb;
 
-    Int32 n = 0;
+    int32 n = 0;
 
-    Int32 maxImmediateModeVerticesAvailable = 2034;
+    int32 maxImmediateModeVerticesAvailable = 2034;
 
-    for (Int32 c = 0; c < m_VolumetricCloudsUsedNum; c++)
+    for (int32 c = 0; c < m_VolumetricCloudsUsedNum; c++)
     {
         if (ms_vc.bUsed[c])
         {
@@ -991,15 +991,15 @@ void CClouds::VolumetricCloudsRender()
             if (fCloudDistance < m_fVolumetricCloudMaxDistance || fCloudDistance > m_fVolumetricCloudMaxDistance + VOLUMETRIC_CLOUD_CREATE_AHEAD)
                 ms_vc.bJustCreated[c] = false;
 
-            Int32 alphaCloud = ms_vc.alpha[c];
-            alphaCloud -= (Int32)gfVolumetricCloudFader;
+            int32 alphaCloud = ms_vc.alpha[c];
+            alphaCloud -= (int32)gfVolumetricCloudFader;
             if (alphaCloud < 0)
                 alphaCloud = 0;
 
             float fDist = m_fVolumetricCloudMaxDistance - VOLUMETRIC_CLOUD_FADE_DIST;
             if (fCloudDistance > fDist)
             {
-                Int32 iAlphaOriginal = alphaCloud;
+                int32 iAlphaOriginal = alphaCloud;
                 float fAlpha = alphaCloud;
 
                 if (alphaCloud == 0 || fCloudDistance > m_fVolumetricCloudMaxDistance)
@@ -1010,7 +1010,7 @@ void CClouds::VolumetricCloudsRender()
                 {
                     float fTemp = fCloudDistance - fDist;
                     fTemp = (m_fVolumetricCloudMaxDistance - fDist) - fTemp;
-                    fAlpha = (Int32)(fTemp * fAlpha / (m_fVolumetricCloudMaxDistance - fDist));
+                    fAlpha = (int32)(fTemp * fAlpha / (m_fVolumetricCloudMaxDistance - fDist));
 
                     alphaCloud = fAlpha;
                     if (alphaCloud < 0)
@@ -1032,12 +1032,12 @@ void CClouds::VolumetricCloudsRender()
 
             CVector cloudPos(x, y, z);
 
-            Int32 colorIndex = 0;
-            Int32 colorIndexCount = 0;
+            int32 colorIndex = 0;
+            int32 colorIndexCount = 0;
 
-            Int32 alpha[3];
+            int32 alpha[3];
 
-            for (Int32 a = 0; a < 3; a++)
+            for (int32 a = 0; a < 3; a++)
             {
                 CVector vect = cloudPos - posCamera;
                 if (vect.x != 0.0f || vect.y != 0.0f || vect.z != 0.0f)
@@ -1050,7 +1050,7 @@ void CClouds::VolumetricCloudsRender()
 
             RwRGBA color[3] = {{r, g, b, alpha[0]}, {r, g, b, alpha[1]}, {r, g, b, alpha[2]}};
 
-            for (Int32 i = 0; i < NUM_VOLUMETRIC_CLOUD_VERTICES; i++)
+            for (int32 i = 0; i < NUM_VOLUMETRIC_CLOUD_VERTICES; i++)
             {
                 RwIm3DVertexSetPos(&TempVertexBuffer.m_3d[n], x + sx * ms_vc.modelX[i], y + sy * ms_vc.modelY[i], z + sz * ms_vc.modelZ[i]);
                 RwIm3DVertexSetRGBA(&TempVertexBuffer.m_3d[n], color[colorIndex].red, color[colorIndex].green, color[colorIndex].blue, color[colorIndex].alpha);
@@ -1101,7 +1101,7 @@ void CClouds::MovingFogInit()
     ms_mf.quadVT[4] = 2;
     ms_mf.quadVT[5] = 3;
 
-    for (Int32 i = 0; i < NUM_MOVING_FOG; i++)
+    for (int32 i = 0; i < NUM_MOVING_FOG; i++)
         ms_mf.bUsed[i] = false;
 
     ms_mf.windVector.x = MOVING_FOG_WIND;
@@ -1119,9 +1119,9 @@ CVector CClouds::MovingFog_GetWind()
     return ms_mf.windVector;
 }
 
-Int32 CClouds::MovingFog_GetFirstFreeSlot()
+int32 CClouds::MovingFog_GetFirstFreeSlot()
 {
-    for (Int32 i = 0; i < NUM_MOVING_FOG; i++)
+    for (int32 i = 0; i < NUM_MOVING_FOG; i++)
     {
         if (!ms_mf.bUsed[i])
             return i;
@@ -1129,7 +1129,7 @@ Int32 CClouds::MovingFog_GetFirstFreeSlot()
     return -1;
 }
 
-void CClouds::MovingFog_Delete(Int32 id)
+void CClouds::MovingFog_Delete(int32 id)
 {
     if (id < 0)
         id = 0;
@@ -1141,7 +1141,7 @@ void CClouds::MovingFog_Delete(Int32 id)
 
 void CClouds::MovingFog_Create(CVector* pPos)
 {
-    Int32 i = MovingFog_GetFirstFreeSlot();
+    int32 i = MovingFog_GetFirstFreeSlot();
     if (i == -1)
         return;
 
@@ -1172,7 +1172,7 @@ void CClouds::MovingFog_Update()
 
     CVector wind = MovingFog_GetWind();
 
-    for (Int32 i = 0; i < NUM_MOVING_FOG; i++)
+    for (int32 i = 0; i < NUM_MOVING_FOG; i++)
     {
         float fDistance = (ms_mf.pos[i] - posCamera).Magnitude();
 
@@ -1253,22 +1253,22 @@ void CClouds::MovingFogRender()
     RwReal u, v;
     RwReal s;
 
-    Int32 n = 0;
+    int32 n = 0;
 
-    Int32 maxImmediateModeVerticesAvailable = 2046;
+    int32 maxImmediateModeVerticesAvailable = 2046;
 
-    const Int32 intensity = 132;
-    Int32 r = CTimeCycle::GetFogRed() + intensity;
+    const int32 intensity = 132;
+    int32 r = CTimeCycle::GetFogRed() + intensity;
     if (r > 255)
         r = 255;
-    Int32 g = CTimeCycle::GetFogGreen() + intensity;
+    int32 g = CTimeCycle::GetFogGreen() + intensity;
     if (g > 255)
         g = 255;
-    Int32 b = CTimeCycle::GetFogBlue() + intensity;
+    int32 b = CTimeCycle::GetFogBlue() + intensity;
     if (b > 255)
         b = 255;
 
-    for (Int32 c = 0; c < NUM_MOVING_FOG; c++)
+    for (int32 c = 0; c < NUM_MOVING_FOG; c++)
     {
         if (ms_mf.bUsed[c])
         {
@@ -1293,9 +1293,9 @@ void CClouds::MovingFogRender()
             right.y = camRight.y * width;
             right.z = camRight.z * width;
 
-            const Int32 a = ms_mf.fAlpha[c] * MovingFog_GetFXIntensity() * fgMovingFogAlphaFader;
+            const int32 a = ms_mf.fAlpha[c] * MovingFog_GetFXIntensity() * fgMovingFogAlphaFader;
 
-            for (Int32 i = 0; i < NUM_MOVING_FOG_VERTICES; i++)
+            for (int32 i = 0; i < NUM_MOVING_FOG_VERTICES; i++)
             {
                 RwReal vx, vy, vz;
 

@@ -39,9 +39,9 @@ public:
     float m_fPropellerAngle; // 0x5a8
     struct CBoatFlags
     {
-        UInt8 bBoatInWater : 1;
-        UInt8 bBoatEngineInWater : 1;
-        UInt8 bLockedToXY : 1;
+        uint8 bBoatInWater : 1;
+        uint8 bBoatEngineInWater : 1;
+        uint8 bLockedToXY : 1;
     };
     CBoat::CBoatFlags m_nBoatFlags;                  // 0x5ac
     uint8 nCurrentLOD;                               // 0x5ad
@@ -49,8 +49,8 @@ public:
     CDoor BoatDoor;                                  // 0x5e0
     tBoatHandlingData* pBoatHandling;                // 0x5f8
     float fLockedHeading;                            // 0x5fc
-    UInt32 m_nNextTalkTimer;                         // 0x600
-    UInt32 TimeOfLastParticle;                       // 0x604
+    uint32 m_nNextTalkTimer;                         // 0x600
+    uint32 TimeOfLastParticle;                       // 0x604
     float m_BlowUpTimer;                             // 0x608
     CEntity* pEntityThatSetUsOnFire;                 // 0x60c
     CVector m_vecOldMoveSpeed;                       // 0x610
@@ -68,7 +68,7 @@ public:
     static float MAX_WAKE_LENGTH;
     static float MIN_WAKE_INTERVAL;
     static float WAKE_LIFETIME;
-    CBoat(int, UInt8);
+    CBoat(int, uint8);
     // the virtuals are in the order of _ZTV5CBoat
     virtual ~CBoat();
     virtual void SetModelIndex(uint32 index);

@@ -22,10 +22,10 @@ public:
             delete m_pGunFirePhysical;
     }
     void AddAudioEvent(tAudioEvent AudioEvent, eWeaponType WeaponType, CPhysical* pParentPhysical);
-    virtual void UpdateParameters(CAESound* pSound, Int16 PlayTime);
+    virtual void UpdateParameters(CAESound* pSound, int16 PlayTime);
     void ServiceAmbientGunFire();
 
 private:
     void ProjectileFire(eWeaponType WeaponType, CPhysical* pParentPhysical, tAudioEvent AudioEvent);
-    void PickAmbientGunFire(Int32& GunShots, eWeaponType& Weapon, Int32& Delay);
+    void PickAmbientGunFire(int32& GunShots, eWeaponType& Weapon, int32& Delay);
 };

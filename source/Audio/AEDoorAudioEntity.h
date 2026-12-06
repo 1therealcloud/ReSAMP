@@ -11,8 +11,8 @@ class CVector;
 
 class CAEDoorAudioEntity : public CAEAudioEntity
 {
-    UInt32 m_nLastGarageDoorEventTimeMs;
-    UInt32 m_nLastEntryExitDoorEventTimeMs;
+    uint32 m_nLastGarageDoorEventTimeMs;
+    uint32 m_nLastEntryExitDoorEventTimeMs;
     float m_fDoorTurnSpeedLastFrame;
 
 public:
@@ -27,7 +27,7 @@ public:
     void Reset();
     void AddAudioEvent(tAudioEvent AudioEvent, CVector& vPosition, float fVolumeOffsetdB, float fFrequencyScaling);
     void AddAudioEvent(tAudioEvent AudioEvent, CPhysical* pPhysical);
-    virtual void UpdateParameters(CAESound* pSound, Int16 PlayTime);
+    virtual void UpdateParameters(CAESound* pSound, int16 PlayTime);
 
 private:
     void PlayDoorSound(short SoundID, tAudioEvent AudioEvent, CVector& vPosition, float fVolumeOffsetdB, float fFrequencyScaling);

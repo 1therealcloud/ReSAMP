@@ -36,14 +36,14 @@ enum
 
 class CAEPedSpeechSlot
 {
-    Int16 m_InUse;
+    int16 m_InUse;
     CAEPedSpeechAudioEntity* m_pAudioEntity;
     CAESound* m_pSound;
-    Int16 m_SoundID;
-    Int16 m_BankID;
-    UInt32 m_StartPlaybackTime;
-    Int16 m_GlobalSpeechContext;
-    Int16 m_PedType;
+    int16 m_SoundID;
+    int16 m_BankID;
+    uint32 m_StartPlaybackTime;
+    int16 m_GlobalSpeechContext;
+    int16 m_PedType;
     bool m_bForceAudible;
     bool m_ReservedForPedConversation;
 
@@ -63,11 +63,11 @@ public:
         m_ReservedForPedConversation = false;
         m_bForceAudible = false;
     }
-    Int16 GetInUse()
+    int16 GetInUse()
     {
         return m_InUse;
     }
-    void SetInUse(Int16 iu)
+    void SetInUse(int16 iu)
     {
         m_InUse = iu;
     }
@@ -83,43 +83,43 @@ public:
     {
         m_pSound = s;
     }
-    Int16 GetSoundID()
+    int16 GetSoundID()
     {
         return m_SoundID;
     }
-    void SetSoundID(Int16 sid)
+    void SetSoundID(int16 sid)
     {
         m_SoundID = sid;
     }
-    Int16 GetBankID()
+    int16 GetBankID()
     {
         return m_BankID;
     }
-    void SetBankID(Int16 bid)
+    void SetBankID(int16 bid)
     {
         m_BankID = bid;
     }
-    UInt32 GetStartPlaybackTime()
+    uint32 GetStartPlaybackTime()
     {
         return m_StartPlaybackTime;
     }
-    void SetStartPlaybackTime(UInt32 spt)
+    void SetStartPlaybackTime(uint32 spt)
     {
         m_StartPlaybackTime = spt;
     }
-    Int16 GetGlobalSpeechContext()
+    int16 GetGlobalSpeechContext()
     {
         return m_GlobalSpeechContext;
     }
-    void SetGlobalSpeechContext(Int16 sc)
+    void SetGlobalSpeechContext(int16 sc)
     {
         m_GlobalSpeechContext = sc;
     }
-    Int16 GetPedType()
+    int16 GetPedType()
     {
         return m_PedType;
     }
-    void SetPedType(Int16 pt)
+    void SetPedType(int16 pt)
     {
         m_PedType = pt;
     }
@@ -131,7 +131,7 @@ public:
     {
         m_bForceAudible = fa;
     }
-    Int16 GetReservedForPedConversation()
+    int16 GetReservedForPedConversation()
     {
         return m_ReservedForPedConversation;
     }
@@ -145,47 +145,47 @@ public:
 class CAEPedSpeechAudioEntity : public CAEAudioEntity
 {
 public:
-    static Int16 s_Conversation[4][2];
-    static Int16 s_ConversationLength;
+    static int16 s_Conversation[4][2];
+    static int16 s_ConversationLength;
     static bool s_bForceAudible;
     CAESound* SoundPtrs[5];
-    static Int16 s_PhraseMemory[150][2];
+    static int16 s_PhraseMemory[150][2];
     static CAEPedSpeechSlot s_PedSpeechSlots[6];
-    static Int16 s_NextSpeechSlot;
+    static int16 s_NextSpeechSlot;
     static CPed* s_pConversationPed1;
     static CPed* s_pConversationPed2;
-    static Int16 s_pConversationPedSlot1;
-    static Int16 s_pConversationPedSlot2;
+    static int16 s_pConversationPedSlot1;
+    static int16 s_pConversationPedSlot2;
     static bool s_bPedConversationHappening;
     static bool s_bAllSpeechDisabled;
     static bool s_bAPlayerSpeaking;
-    static UInt32 s_nCJMoodOverrideTime;
-    static Int16 s_nCJBasicMood;
-    static Int16 s_nCJGangBanging;
-    static Int16 s_nCJFat;
-    static Int16 s_nCJWellDressed;
+    static uint32 s_nCJMoodOverrideTime;
+    static int16 s_nCJBasicMood;
+    static int16 s_nCJGangBanging;
+    static int16 s_nCJFat;
+    static int16 s_nCJWellDressed;
     bool b_Initialised;
-    Int16 m_PedType;
-    Int16 m_VoiceID;
-    Int16 m_bFemale;
+    int16 m_PedType;
+    int16 m_VoiceID;
+    int16 m_bFemale;
     bool m_bPlayingSpeech;
     bool m_bSpeechDisabled;
     bool m_bSpeechDisabledForScriptSpeech;
     bool m_bFrontEnd;
     bool m_bForceAudible;
     CAESound* m_pSound;
-    Int16 m_SoundID;
-    Int16 m_BankID;
-    Int16 m_PedSpeechSlotID;
+    int16 m_SoundID;
+    int16 m_BankID;
+    int16 m_PedSpeechSlotID;
     float m_fEventVolume;
-    Int16 m_LastUsedGlobalSpeechContext;
-    UInt32 m_NextTimeCanSayPain[19];
+    int16 m_LastUsedGlobalSpeechContext;
+    uint32 m_NextTimeCanSayPain[19];
     CAEPedSpeechAudioEntity();
     ~CAEPedSpeechAudioEntity() {}
     void AddAudioEvent(tAudioEvent);
-    Int16 AddSayEvent(tAudioEvent AudioEvent, Int16 GlobalSpeechContext, UInt32 StartTimeDelay, float Probability, bool OverideSilence, bool bForceAudible, bool bFrontEnd);
+    int16 AddSayEvent(tAudioEvent AudioEvent, int16 GlobalSpeechContext, uint32 StartTimeDelay, float Probability, bool OverideSilence, bool bForceAudible, bool bFrontEnd);
     virtual void AddScriptSayEvent(tAudioEvent AudioEvent, tAudioEvent ScriptID, bool OverideSilence, bool bForceAudible, bool bFrontEnd);
-    virtual void UpdateParameters(CAESound* pSound, Int16 PlayTime);
+    virtual void UpdateParameters(CAESound* pSound, int16 PlayTime);
     static void StaticInitialise();
     static void Service();
     static void Reset();
@@ -193,21 +193,21 @@ public:
     static void ReleasePedConversation();
     static bool ReservePedConversationSpeechSlots();
     static void SetUpConversation();
-    static Int16 GetAudioPedType(char* pString);
-    static Int16 GetVoice(char* pString, Int16 AudioPedType);
-    static Int16 GetCurrentCJMood();
-    static void SetCJMood(Int16 nBasicMood, UInt32 nTimeInMilliseconds, Int16 nGangBanging, Int16 nFat, Int16 nWellDressed);
+    static int16 GetAudioPedType(char* pString);
+    static int16 GetVoice(char* pString, int16 AudioPedType);
+    static int16 GetCurrentCJMood();
+    static void SetCJMood(int16 nBasicMood, uint32 nTimeInMilliseconds, int16 nGangBanging, int16 nFat, int16 nWellDressed);
     static bool IsCJDressedInForGangSpeech();
     void Initialise(CEntity* pPed);
     virtual void Terminate();
     virtual void PlayLoadedSound();
     bool GetPedTalking();
-    void DisablePedSpeech(Int16 Curtail);
+    void DisablePedSpeech(int16 Curtail);
     void EnablePedSpeech();
-    void DisablePedSpeechForScriptSpeech(Int16 Curtail);
+    void DisablePedSpeechForScriptSpeech(int16 Curtail);
     void EnablePedSpeechForScriptSpeech();
     bool CanPedHoldConversation();
-    virtual Int16 GetAllocatedVoice();
+    virtual int16 GetAllocatedVoice();
     bool IsSpeechDisabled()
     {
         return m_bSpeechDisabled;
@@ -216,30 +216,30 @@ public:
     {
         return m_bSpeechDisabledForScriptSpeech;
     }
-    virtual bool WillPedChatAboutTopic(Int16 ConversationTopic);
-    virtual Int16 GetPedType();
-    Int16 GetLastUsedGlobalSpeechContext();
+    virtual bool WillPedChatAboutTopic(int16 ConversationTopic);
+    virtual int16 GetPedType();
+    int16 GetLastUsedGlobalSpeechContext();
     virtual bool IsPedFemaleForAudio();
     void StopCurrentSpeech();
-    bool GetVoiceAndTypeFromModel(Int32 iModel);
+    bool GetVoiceAndTypeFromModel(int32 iModel);
     bool GetVoiceAndTypeForSpecialPed(uint32 HashKey);
-    bool GetSexFromModel(Int32 iModel);
-    void LoadAndPlaySpeech(UInt32 StartTimeDelay);
-    Int16 GetSoundAndBankIDs(Int16 GlobalSpeechContext, Int16* pSpecificSpeechContext);
+    bool GetSexFromModel(int32 iModel);
+    void LoadAndPlaySpeech(uint32 StartTimeDelay);
+    int16 GetSoundAndBankIDs(int16 GlobalSpeechContext, int16* pSpecificSpeechContext);
     bool GetSoundAndBankIDsForScriptedSpeech(tAudioEvent ScriptID);
-    Int16 GetSpecificSpeechContext(Int16 GlobalSpeechContext, Int16 m_PedType);
-    bool IsGlobalContextPain(Int16 GlobalSpeechContext);
-    bool IsGlobalContextImportantForStreaming(Int16 GlobalContext);
-    bool IsGlobalContextImportantForWidescreen(Int16 GlobalContext);
-    bool IsGlobalContextImportantForInterupting(Int16 GlobalContext);
-    Int16 CanWePlayGlobalSpeechContext(Int16 GlobalSpeechContext);
-    bool CanPedSayGlobalContext(Int16 GlobalContext);
-    Int16 CanWePlayScriptedSpeech();
-    UInt32 GetNextPlayTime(Int16 GlobalSpeechContext);
-    void SetNextPlayTime(Int16 GlobalSpeechContext);
-    Int16 GetNextMoodToUse(Int16 LastMood);
-    Int16 GetVoiceForMood(Int16 Mood);
-    float GetSpeechContextVolumeOffset(Int16 GlobalSpeechContext);
+    int16 GetSpecificSpeechContext(int16 GlobalSpeechContext, int16 m_PedType);
+    bool IsGlobalContextPain(int16 GlobalSpeechContext);
+    bool IsGlobalContextImportantForStreaming(int16 GlobalContext);
+    bool IsGlobalContextImportantForWidescreen(int16 GlobalContext);
+    bool IsGlobalContextImportantForInterupting(int16 GlobalContext);
+    int16 CanWePlayGlobalSpeechContext(int16 GlobalSpeechContext);
+    bool CanPedSayGlobalContext(int16 GlobalContext);
+    int16 CanWePlayScriptedSpeech();
+    uint32 GetNextPlayTime(int16 GlobalSpeechContext);
+    void SetNextPlayTime(int16 GlobalSpeechContext);
+    int16 GetNextMoodToUse(int16 LastMood);
+    int16 GetVoiceForMood(int16 Mood);
+    float GetSpeechContextVolumeOffset(int16 GlobalSpeechContext);
 };
 
 // 0x118 bytes: CAudioEngine has it at 0x1e38 and m_GlobalDoorAudioEntity at 0x1f50
@@ -251,22 +251,22 @@ class CAEPedlessSpeechAudioEntity : public CAEPedSpeechAudioEntity
 public:
     CAEPedlessSpeechAudioEntity();
     ~CAEPedlessSpeechAudioEntity() {}
-    Int16 AddSayEvent(tAudioEvent AudioEvent, Int16 GlobalSpeechContext, CEntity* pEntityAttachedTo, UInt32 StartTimeDelay, float Probability, bool OverideSilence,
+    int16 AddSayEvent(tAudioEvent AudioEvent, int16 GlobalSpeechContext, CEntity* pEntityAttachedTo, uint32 StartTimeDelay, float Probability, bool OverideSilence,
                       bool bForceAudible, bool bFrontEnd);
     virtual void AddScriptSayEvent(tAudioEvent AudioEvent, tAudioEvent ScriptID, bool OverideSilence, bool bForceAudible, bool bFrontEnd) {}
-    virtual void UpdateParameters(CAESound* pSound, Int16 PlayTime);
+    virtual void UpdateParameters(CAESound* pSound, int16 PlayTime);
     void Initialise();
     virtual void Terminate();
     virtual void PlayLoadedSound();
-    virtual Int16 GetAllocatedVoice()
+    virtual int16 GetAllocatedVoice()
     {
         return -1;
     }
-    virtual bool WillPedChatAboutTopic(Int16 ConversationTopic)
+    virtual bool WillPedChatAboutTopic(int16 ConversationTopic)
     {
         return false;
     }
-    virtual Int16 GetPedType()
+    virtual int16 GetPedType()
     {
         return -1;
     }

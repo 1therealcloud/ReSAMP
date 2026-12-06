@@ -12,5 +12,5 @@ void DisplayGameText(const char* szText, int iTime, int iStyle)
     static char s_szText[7][513];
     CMessages::ClearMessages(false);
     strncpy_s(s_szText[iStyle], szText, _TRUNCATE);
-    CMessages::AddBigMessage(s_szText[iStyle], iTime, (UInt16)iStyle);
+    CMessages::AddBigMessage(s_szText[iStyle], iTime, (uint16)iStyle);
 }

@@ -609,10 +609,10 @@ void CAEFrontendAudioEntity::AddAudioEvent(tAudioEvent AudioEvent, float fVolume
     }
 }
 
-void CAEFrontendAudioEntity::UpdateParameters(CAESound* pSound, Int16 PlayTime)
+void CAEFrontendAudioEntity::UpdateParameters(CAESound* pSound, int16 PlayTime)
 {
     float ProportionThrough;
-    Int32 CurrentTimeMs;
+    int32 CurrentTimeMs;
     CVector BulletPassPosition;
 
     if (pSound)

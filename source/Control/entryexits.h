@@ -161,7 +161,7 @@ public:
     static void Shutdown();
     static void Update();
     static int32 AddOne(float px, float py, float pz, float prot, float wx, float wy, float wz, float spawnx, float spawny, float spawnz, float spawnrot, int32 areacode,
-                        int32 flags, int32 extracol, int32 openTime, int32 shutTime, Int32 ArgNumRandomPedsToCreate, const char* p_cTitle);
+                        int32 flags, int32 extracol, int32 openTime, int32 shutTime, int32 ArgNumRandomPedsToCreate, const char* p_cTitle);
     static void DeleteOne(int32 index);
     static int32 GetEntryExitIndex(const char* pName, uint8 flagsSet, uint8 flagsClear);
     static int32 GetEnterState()

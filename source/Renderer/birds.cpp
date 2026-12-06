@@ -18,7 +18,7 @@
 #include "weather.h"
 
 CBird CBirds::aBirds[MAX_NUM_BIRDS];
-Int32 CBirds::NumberOfBirds;
+int32 CBirds::NumberOfBirds;
 bool CBirds::bHasBirdBeenShot;
 CVector CBirds::BirdShotAt;
 
@@ -30,7 +30,7 @@ static float BirdOffsetInFlockZ[MAX_NUM_BIRDS] = {0.0f, 0.5f, 1.0f, 0.7f, 2.0f, 
 
 void CBirds::Init()
 {
-    Int32 C;
+    int32 C;
 
     for (C = 0; C < MAX_NUM_BIRDS; C++)
         aBirds[C].bActive = false;
@@ -39,9 +39,9 @@ void CBirds::Init()
     bHasBirdBeenShot = false;
 }
 
-void CBirds::CreateNumberOfBirds(CVector CreationCoors, CVector TargetCoors, Int32 NumBirdsToBeCreated, Int32 Type, bool bLineTest)
+void CBirds::CreateNumberOfBirds(CVector CreationCoors, CVector TargetCoors, int32 NumBirdsToBeCreated, int32 Type, bool bLineTest)
 {
-    Int32 FreeSlot;
+    int32 FreeSlot;
     float Range;
 
     switch (Type)
@@ -57,7 +57,7 @@ void CBirds::CreateNumberOfBirds(CVector CreationCoors, CVector TargetCoors, Int
             break;
     }
 
-    for (Int32 NumBird = 0; NumBird < NumBirdsToBeCreated; NumBird++)
+    for (int32 NumBird = 0; NumBird < NumBirdsToBeCreated; NumBird++)
     {
         FreeSlot = 0;
         while (FreeSlot < MAX_NUM_BIRDS && aBirds[FreeSlot].bActive)
@@ -77,7 +77,7 @@ void CBirds::CreateNumberOfBirds(CVector CreationCoors, CVector TargetCoors, Int
             // sa-mp: objects block the flight path too
             if (!bLineTest || CWorld::GetIsLineOfSightClear(pBird->Coors, TargetCoors, true, false, false, true, false, false, false))
             {
-                Int32 RandomSpeed = CGeneral::GetRandomNumber() % 31;
+                int32 RandomSpeed = CGeneral::GetRandomNumber() % 31;
                 pBird->bActive = true;
                 pBird->Activity = CACT_FLYAWAYATRANDOM;
                 pBird->Orientation = CMaths::ATan2(FlightDir.x, FlightDir.y);
@@ -132,7 +132,7 @@ void CBirds::CreateNumberOfBirds(CVector CreationCoors, CVector TargetCoors, Int
 
 void CBirds::Shutdown()
 {
-    Int32 Bird;
+    int32 Bird;
 
     for (Bird = 0; Bird < MAX_NUM_BIRDS; Bird++)
     {
@@ -147,13 +147,13 @@ void CBirds::Update()
 {
     CBird* pBird;
     const CVector CamPosn = TheCamera.GetPosition();
-    Int32 Type, Bird;
+    int32 Type, Bird;
 
     // a new flock at most once every 512 frames, outside interiors and between 6:00 and 22:00
     if (CGame::currArea == AREA_MAIN_MAP && NumberOfBirds < MAX_NUM_BIRDS && CClock::ms_nGameClockHours < BIRDS_CREATION_END_HOUR &&
         CClock::ms_nGameClockHours > BIRDS_CREATION_START_HOUR && (CTimer::m_FrameCounter & BIRDS_CREATION_FRAME_MASK) == 6)
     {
-        Int32 NumBirdsToBeCreated, Random, Random2;
+        int32 NumBirdsToBeCreated, Random, Random2;
         float Range, HeightOffset, Angle;
         CVector FlightDir;
 
@@ -237,7 +237,7 @@ void CBirds::Update()
     }
 
     // one bird a frame is removed once it's out of its range of the camera
-    Int32 TestBird = CTimer::m_FrameCounter % MAX_NUM_BIRDS;
+    int32 TestBird = CTimer::m_FrameCounter % MAX_NUM_BIRDS;
     if (aBirds[TestBird].bActive == true)
     {
         if ((aBirds[TestBird].Coors.x - CamPosn.x) * (aBirds[TestBird].Coors.x - CamPosn.x) + (aBirds[TestBird].Coors.y - CamPosn.y) * (aBirds[TestBird].Coors.y - CamPosn.y) >
@@ -289,7 +289,7 @@ void CBirds::Update()
 
 void CBirds::Render()
 {
-    Int32 Bird;
+    int32 Bird;
     CVector SpriteCoors;
     float ScaleX, ScaleY, Scale;
 
@@ -332,9 +332,9 @@ void CBirds::Render()
                 {
                     // each bird is two mirrored halves of 8 vertices (body and wing, Vertex 0-7 below) and 10
                     // triangles each: 16 vertices and 60 indices
-                    static UInt32 BirdIndices[BIRD_INDICES_PER_HALF] = {0, 3, 1, 0, 2, 3, 2, 4, 5, 2, 5, 3, 0, 1, 3, 0, 3, 2, 2, 5, 4, 2, 3, 5, 0, 6, 7, 0, 7, 6};
+                    static uint32 BirdIndices[BIRD_INDICES_PER_HALF] = {0, 3, 1, 0, 2, 3, 2, 4, 5, 2, 5, 3, 0, 1, 3, 0, 3, 2, 2, 5, 4, 2, 3, 5, 0, 6, 7, 0, 7, 6};
 
-                    for (Int32 C = 0; C < BIRD_INDICES_PER_HALF; C++)
+                    for (int32 C = 0; C < BIRD_INDICES_PER_HALF; C++)
                     {
                         TempBufferRenderIndexList[TempBufferIndicesStored + C] = TempBufferVerticesStored + BirdIndices[C];
                         TempBufferRenderIndexList[TempBufferIndicesStored + C + BIRD_INDICES_PER_HALF] = TempBufferVerticesStored + BIRD_VERTICES_PER_HALF + BirdIndices[C];
@@ -360,16 +360,16 @@ void CBirds::Render()
 
                     CVector Diff = pBird->Coors - TheCamera.GetPosition();
                     float Dist = Diff.Magnitude();
-                    UInt32 Opaqueness = 255;
+                    uint32 Opaqueness = 255;
 
                     // fades out over the last 30% of the bird's range
                     if (Dist > pBird->Range * 0.7f)
                         Opaqueness = CMaths::Max(0.0f, (1.0f - (Dist - pBird->Range * 0.7f) / (pBird->Range * 0.3f))) * 255.0f;
 
-                    for (Int32 Vertex = 0; Vertex < BIRD_VERTICES_PER_HALF; Vertex++)
+                    for (int32 Vertex = 0; Vertex < BIRD_VERTICES_PER_HALF; Vertex++)
                     {
                         CVector VtxCoorsOrg, VtxCoors;
-                        UInt8 VertR, VertG, VertB;
+                        uint8 VertR, VertG, VertB;
 
                         switch (Vertex)
                         {
@@ -451,7 +451,7 @@ void CBirds::Render()
 
 void CBirds::HandleGunShot(const CVector* pShotStart, const CVector* pShotEnd)
 {
-    Int32 Bird;
+    int32 Bird;
 
     for (Bird = 0; Bird < MAX_NUM_BIRDS; Bird++)
     {

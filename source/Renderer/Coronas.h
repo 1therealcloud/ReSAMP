@@ -12,11 +12,11 @@ struct CFlareDefinition
 {
     float Position;
     float Size;
-    Int16 RedMult;
-    Int16 GreenMult;
-    Int16 BlueMult;
-    Int16 IntensityMult;
-    Int16 Sprite;
+    int16 RedMult;
+    int16 GreenMult;
+    int16 BlueMult;
+    int16 IntensityMult;
+    int16 Sprite;
 };
 
 // 0x3c bytes: CCoronas::Init clears the Identifiers 0x3c apart
@@ -32,22 +32,22 @@ public:
     float PullTowardsCam;      // 0x20
     float HeightAboveGround;   // 0x24
     float FadeSpeed;           // 0x28
-    UInt8 Red;                 // 0x2c
-    UInt8 Green;               // 0x2d
-    UInt8 Blue;                // 0x2e
-    UInt8 Intensity;           // 0x2f
-    UInt8 FadedIntensity;      // 0x30
-    UInt8 RegisteredThisFrame; // 0x31
-    UInt8 FlareType;           // 0x32
-    UInt8 ReflectionType;      // 0x33
-    UInt8 LOSCheck : 1;        // 0x34
-    UInt8 OffScreen : 1;
-    UInt8 JustCreated;  // 0x35
-    UInt8 NeonFade : 1; // 0x36
-    UInt8 OnlyFromBelow : 1;
-    UInt8 bHasValidHeightAboveGround : 1;
-    UInt8 WhiteCore : 1;
-    UInt8 bIsAttachedToEntity : 1;
+    uint8 Red;                 // 0x2c
+    uint8 Green;               // 0x2d
+    uint8 Blue;                // 0x2e
+    uint8 Intensity;           // 0x2f
+    uint8 FadedIntensity;      // 0x30
+    uint8 RegisteredThisFrame; // 0x31
+    uint8 FlareType;           // 0x32
+    uint8 ReflectionType;      // 0x33
+    uint8 LOSCheck : 1;        // 0x34
+    uint8 OffScreen : 1;
+    uint8 JustCreated;  // 0x35
+    uint8 NeonFade : 1; // 0x36
+    uint8 OnlyFromBelow : 1;
+    uint8 bHasValidHeightAboveGround : 1;
+    uint8 WhiteCore : 1;
+    uint8 bIsAttachedToEntity : 1;
     CEntity* pEntityAttachedTo; // 0x38
     void Update();
 };
@@ -164,9 +164,9 @@ public:
     static float SunScreenX;
     static float SunScreenY;
     static bool SunBlockedByClouds;
-    static Int32 bChangeBrightnessImmediately;
-    static UInt32 MoonSize;
-    static Int32 NumCoronas;
+    static int32 bChangeBrightnessImmediately;
+    static uint32 MoonSize;
+    static int32 NumCoronas;
     static CRegisteredCorona aCoronas[MAX_NUM_CORONAS];
     static void Update();
     static void Render();
@@ -174,15 +174,15 @@ public:
     static void RenderSunReflection();
     static void Init();
     static void Shutdown();
-    static void RegisterCorona(u_native ID, CEntity* pAttachedToEntity, UInt8 R, UInt8 G, UInt8 B, UInt8 Intensity, const CVector& Coors, float Size, float Range, UInt8 CoronaType,
-                               UInt8 FlareType, UInt8 ReflType, UInt8 LOSCheck, UInt8 UsesTrails, float fNormalAngle, bool bNeonFade, float ArgPullTowardsCam,
+    static void RegisterCorona(u_native ID, CEntity* pAttachedToEntity, uint8 R, uint8 G, uint8 B, uint8 Intensity, const CVector& Coors, float Size, float Range, uint8 CoronaType,
+                               uint8 FlareType, uint8 ReflType, uint8 LOSCheck, uint8 UsesTrails, float fNormalAngle, bool bNeonFade, float ArgPullTowardsCam,
                                bool bFullBrightAtStart, float FadeSpeed, bool bOnlyFromBelow, bool bWhiteCore);
-    static void RegisterCorona(u_native ID, CEntity* pAttachedToEntity, UInt8 R, UInt8 G, UInt8 B, UInt8 Intensity, const CVector& Coors, float Size, float Range,
-                               RwTexture* pCoronaTex, UInt8 FlareType, UInt8 ReflType, UInt8 LOSCheck, UInt8 UsesTrails, float fNormalAngle, bool bNeonFade,
+    static void RegisterCorona(u_native ID, CEntity* pAttachedToEntity, uint8 R, uint8 G, uint8 B, uint8 Intensity, const CVector& Coors, float Size, float Range,
+                               RwTexture* pCoronaTex, uint8 FlareType, uint8 ReflType, uint8 LOSCheck, uint8 UsesTrails, float fNormalAngle, bool bNeonFade,
                                float ArgPullTowardsCam, bool bFullBrightAtStart, float FadeSpeed, bool bOnlyFromBelow, bool bWhiteCore);
     static void UpdateCoronaCoors(u_native ID, const CVector& Coors, float Range, float fNormalAngle);
     // libGTASA's DWARF declares this (Coronas.h:142); no libGTASA unit defines it
-    static Int32 NumFreeCoronas();
+    static int32 NumFreeCoronas();
 };
 
 // defined in Coronas.cpp

@@ -56,10 +56,10 @@ enum eChainsawState
     AE_WEAPON_CHAINSAW_STATE_STOPPED,
 };
 
-void CAEWeaponAudioEntity::UpdateParameters(CAESound* pSound, Int16 PlayTime)
+void CAEWeaponAudioEntity::UpdateParameters(CAESound* pSound, int16 PlayTime)
 {
     float fOldEmittedVolume, fOldRelativeFrequency;
-    Int32 CurrentTimeMs = CTimer::GetTimeInMilliseconds();
+    int32 CurrentTimeMs = CTimer::GetTimeInMilliseconds();
 
     if (PlayTime >= 0)
     {
@@ -178,11 +178,11 @@ void CAEWeaponAudioEntity::UpdateParameters(CAESound* pSound, Int16 PlayTime)
                     m_nChainsawState = AE_WEAPON_CHAINSAW_STATE_IDLE;
                 break;
             case AE_WEAPON_SOUND_CAT_STEALTH_KNIFE_IN:
-                if ((Int32)pSound->GetClientVariable() + 820 < CurrentTimeMs)
+                if ((int32)pSound->GetClientVariable() + 820 < CurrentTimeMs)
                     pSound->SetRelativeFrequency(0.84f);
                 break;
             case AE_WEAPON_SOUND_CAT_STEALTH_KNIFE_OUT:
-                if ((Int32)pSound->GetClientVariable() + 2200 < CurrentTimeMs)
+                if ((int32)pSound->GetClientVariable() + 2200 < CurrentTimeMs)
                     pSound->SetRelativeFrequency(1.0f);
                 break;
             default:
@@ -511,10 +511,10 @@ void CAEWeaponAudioEntity::ReportStealthKill(eWeaponType WeaponType, CPhysical* 
     }
 }
 
-void CAEWeaponAudioEntity::PlayGunSounds(CPhysical* pParentPhysical, Int16 DryFireID, Int16 SubID, Int16 MainLeftID, Int16 MainRightID, Int16 TailID, tAudioEvent AudioEvent,
+void CAEWeaponAudioEntity::PlayGunSounds(CPhysical* pParentPhysical, int16 DryFireID, int16 SubID, int16 MainLeftID, int16 MainRightID, int16 TailID, tAudioEvent AudioEvent,
                                          float fVolumeOffsetdB, float fPrimaryFrequencyScalingFactor, float fTailFrequencyScalingFactor)
 {
-    Int8 WeaponPlaneFrequencyIndex;
+    int8 WeaponPlaneFrequencyIndex;
     float fEventVolume, fDistance, fNormalisedDistance, fDistanceRatio, fStereoVolumeRatio;
     float fMonoVolumeRatio, fStereoShotVolume, fMonoShotVolume;
     float fShotFrequencyScalingFactor, fFrequencyScalingFactorL, fFrequencyScalingFactorR;
@@ -530,7 +530,7 @@ void CAEWeaponAudioEntity::PlayGunSounds(CPhysical* pParentPhysical, Int16 DryFi
         return;
     }
 
-    UInt32 CurrentTimeMs = CTimer::GetTimeInMilliseconds();
+    uint32 CurrentTimeMs = CTimer::GetTimeInMilliseconds();
     if (CurrentTimeMs < m_nLastGunFireTimeMs + 25)
         return;
     m_nLastGunFireTimeMs = CurrentTimeMs;
@@ -682,7 +682,7 @@ void CAEWeaponAudioEntity::PlayGunSounds(CPhysical* pParentPhysical, Int16 DryFi
     }
 }
 
-void CAEWeaponAudioEntity::PlayFlameThrowerSounds(CPhysical* pParentPhysical, Int16 DryFireID, Int16 FlameID, tAudioEvent AudioEvent, float fVolumeOffsetdB,
+void CAEWeaponAudioEntity::PlayFlameThrowerSounds(CPhysical* pParentPhysical, int16 DryFireID, int16 FlameID, tAudioEvent AudioEvent, float fVolumeOffsetdB,
                                                   float fFrequencyScalingFactor)
 {
     float fEventVolume;
@@ -722,7 +722,7 @@ void CAEWeaponAudioEntity::PlayFlameThrowerSounds(CPhysical* pParentPhysical, In
     }
 }
 
-void CAEWeaponAudioEntity::PlayWeaponLoopSound(CPhysical* pParentPhysical, Int16 LoopSoundID, tAudioEvent AudioEvent, float fVolumeOffsetdB, float fFrequencyScalingFactor,
+void CAEWeaponAudioEntity::PlayWeaponLoopSound(CPhysical* pParentPhysical, int16 LoopSoundID, tAudioEvent AudioEvent, float fVolumeOffsetdB, float fFrequencyScalingFactor,
                                                int SoundCategory)
 {
     float fEventVolume;

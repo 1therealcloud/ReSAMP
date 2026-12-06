@@ -602,7 +602,7 @@ void CMenuSystem::InsertOneMenuItem(uint8 id, uint8 column, uint8 item, char* It
     }
 }
 
-void CMenuSystem::InsertOneMenuItemWithNumber(UInt8 MenuIndex, UInt8 ColumnIndex, UInt8 RowIndex, char* String, Int32 FirstNumber, Int32 SecondNumber)
+void CMenuSystem::InsertOneMenuItemWithNumber(uint8 MenuIndex, uint8 ColumnIndex, uint8 RowIndex, char* String, int32 FirstNumber, int32 SecondNumber)
 {
     if (String)
         strcpy(MenuNumber[MenuIndex]->Item[ColumnIndex][RowIndex], String);
@@ -629,7 +629,7 @@ void CMenuSystem::InsertOneMenuItemWithNumber(UInt8 MenuIndex, UInt8 ColumnIndex
 void CMenuSystem::InsertMenu(uint8 id, uint8 column, char* Header, char* Item1, char* Item2, char* Item3, char* Item4, char* Item5, char* Item6, char* Item7, char* Item8,
                              char* Item9, char* Item10, char* Item11, char* Item12)
 {
-    UInt8 row_loop;
+    uint8 row_loop;
 
     if (Header)
         strcpy(MenuNumber[id]->ColumnHeader[column], Header);

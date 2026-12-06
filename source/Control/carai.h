@@ -158,7 +158,7 @@ public:
     static void UpdateCarAI(CVehicle* pVehicle);
     static void MakeWayForCarWithSiren(CVehicle* pVehicleWithSiren);
     static float GetCarToParkAtCoors(CVehicle* pVehicle, CVector* pTargetCoors);
-    static Int32 FindPoliceCarSpeedForWantedLevel(CVehicle* pVehicle);
+    static int32 FindPoliceCarSpeedForWantedLevel(CVehicle* pVehicle);
     static void CarHasReasonToStop(CVehicle* pVehicle);
     static float GetCarToGoToCoors(CVehicle* pVehicle, CVector* pTargetCoors, const int iDrivingStyle, const bool bSetCruiseSpeed);
     static float GetCarToGoToCoorsStraightLine(CVehicle* pVehicle, CVector* pTargetCoors, const int iDrivingStyle, const bool bSetCruiseSpeed);

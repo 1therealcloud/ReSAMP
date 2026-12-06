@@ -463,7 +463,7 @@ void CCarMod::Update()
     bool bOpen = false;
     for (int i = 0; i < 5; i++)
     {
-        const Int16 Garage = CGarages::FindGarageIndex(GarageNames[i]);
+        const int16 Garage = CGarages::FindGarageIndex(GarageNames[i]);
         if (Garage >= 0 && CGarages::IsGarageOpen(Garage))
             bOpen = true;
     }

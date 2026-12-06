@@ -116,9 +116,9 @@ CRGBA gColourTop;
 CRGBA gColourBottom;
 uint16 version_number;
 char version_name[64];
-bool DoRWStuffStartOfFrame_Horizon(Int16 TopRed, Int16 TopGreen, Int16 TopBlue, Int16 BottomRed, Int16 BottomGreen, Int16 BottomBlue, Int16 alpha);
+bool DoRWStuffStartOfFrame_Horizon(int16 TopRed, int16 TopGreen, int16 TopBlue, int16 BottomRed, int16 BottomGreen, int16 BottomBlue, int16 alpha);
 
-bool DoRWStuffStartOfFrame(Int16 TopRed, Int16 TopGreen, Int16 TopBlue, Int16 BottomRed, Int16 BottomGreen, Int16 BottomBlue, Int16 alpha)
+bool DoRWStuffStartOfFrame(int16 TopRed, int16 TopGreen, int16 TopBlue, int16 BottomRed, int16 BottomGreen, int16 BottomBlue, int16 alpha)
 {
     CDraw::CalculateAspectRatio();
     CRGBA ColourTop;
@@ -156,7 +156,7 @@ bool DoRWStuffStartOfFrame(Int16 TopRed, Int16 TopGreen, Int16 TopBlue, Int16 Bo
     return true;
 }
 
-bool DoRWStuffStartOfFrame_Horizon(Int16 TopRed, Int16 TopGreen, Int16 TopBlue, Int16 BottomRed, Int16 BottomGreen, Int16 BottomBlue, Int16 alpha)
+bool DoRWStuffStartOfFrame_Horizon(int16 TopRed, int16 TopGreen, int16 TopBlue, int16 BottomRed, int16 BottomGreen, int16 BottomBlue, int16 alpha)
 {
     float ViewWindow = CMaths::Tan((CDraw::GetFOV() * (PI / 360.0f)));
 
@@ -425,7 +425,7 @@ void Render2dStuff()
     if (pPed)
         weaponType = pPed->GetWeapon()->m_eWeaponType;
 
-    Int16 mode = TheCamera.Cams[TheCamera.ActiveCam].Mode;
+    int16 mode = TheCamera.Cams[TheCamera.ActiveCam].Mode;
     bool bFirstPersonWeapon = false;
     if (mode == CCam::MODE_SNIPER || mode == CCam::MODE_SNIPER_RUNABOUT || mode == CCam::MODE_ROCKETLAUNCHER || mode == CCam::MODE_ROCKETLAUNCHER_RUNABOUT ||
         mode == CCam::MODE_CAMERA || mode == CCam::MODE_HELICANNON_1STPERSON)
@@ -496,7 +496,7 @@ void DoFade()
     if (CDraw::FadeValue != 0)
     {
         CRGBA FadeColour;
-        Int32 FadeVal32 = CDraw::FadeValue;
+        int32 FadeVal32 = CDraw::FadeValue;
         CRect ScreenRect;
 
         if (TheCamera.m_FadeTargetIsSplashScreen)

@@ -27,10 +27,10 @@ enum eCutsceneStatus
 
 typedef struct
 {
-    Int32 TrackID;
-    Int32 PlayingTrackID;
+    int32 TrackID;
+    int32 PlayingTrackID;
     int PlayTime;
-    Int32 TrackLengthMs;
+    int32 TrackLengthMs;
     char TrackFlags;
 } tCutsceneSettings;
 
@@ -51,12 +51,12 @@ public:
     ~CAECutsceneTrackManager() {}
     bool Initialise(int HardwareClientHandle);
     void Service(int TrackPlayTime);
-    void PreloadCutsceneTrack(Int16 TrackID, bool bWaitForPreload);
+    void PreloadCutsceneTrack(int16 TrackID, bool bWaitForPreload);
     void PlayPreloadedCutsceneTrack();
     void StopCutsceneTrack();
     bool IsCutsceneTrackActive();
-    Int8 GetCutsceneTrackStatus();
-    void PreloadBeatTrack(Int16 TrackID, bool bWaitForPreload);
+    int8 GetCutsceneTrackStatus();
+    void PreloadBeatTrack(int16 TrackID, bool bWaitForPreload);
     void PauseTrack(bool On);
 
 private:
@@ -65,5 +65,5 @@ private:
 };
 
 // defined in AECutsceneTrackManager.cpp
-extern Int16 gBeatTrackLookup[14];
+extern int16 gBeatTrackLookup[14];
 extern CAECutsceneTrackManager AECutsceneTrackManager;

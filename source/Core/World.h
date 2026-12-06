@@ -78,30 +78,30 @@ public:
     static float fWeaponSpreadRate;
     static void ResetLineTestOptions();
     static void Initialise();
-    static void FindObjectsInRange(const CVector& Coors, float Range, bool Dist2D, Int16* pNum, Int16 MaxNum, CEntity** ppResults, bool bCheckBuildings, bool bCheckVehicles,
+    static void FindObjectsInRange(const CVector& Coors, float Range, bool Dist2D, int16* pNum, int16 MaxNum, CEntity** ppResults, bool bCheckBuildings, bool bCheckVehicles,
                                    bool bCheckPeds, bool bCheckObjects, bool bCheckDummies);
-    static void FindObjectsOfTypeInRange(uint32 ModelIndx, const CVector& Coors, float Range, bool Dist2D, Int16* pNum, Int16 MaxNum, CEntity** ppResults, bool bCheckBuildings,
+    static void FindObjectsOfTypeInRange(uint32 ModelIndx, const CVector& Coors, float Range, bool Dist2D, int16* pNum, int16 MaxNum, CEntity** ppResults, bool bCheckBuildings,
                                          bool bCheckVehicles, bool bCheckPeds, bool bCheckObjects, bool bCheckDummies);
-    static void FindObjectsInRangeSectorList(CPtrList& list, const CVector& Coors, float Range, bool Dist2D, Int16* pNum, Int16 MaxNum, CEntity** ppResults);
-    static void FindLodOfTypeInRange(uint32 ModelIndx, const CVector& Coors, float Range, bool Dist2D, Int16* pNum, Int16 MaxNum, CEntity** ppResults);
-    static void FindObjectsOfTypeInRangeSectorList(uint32 ModelIndx, CPtrList& list, const CVector& Coors, float Range, bool Dist2D, Int16* pNum, Int16 MaxNum,
+    static void FindObjectsInRangeSectorList(CPtrList& list, const CVector& Coors, float Range, bool Dist2D, int16* pNum, int16 MaxNum, CEntity** ppResults);
+    static void FindLodOfTypeInRange(uint32 ModelIndx, const CVector& Coors, float Range, bool Dist2D, int16* pNum, int16 MaxNum, CEntity** ppResults);
+    static void FindObjectsOfTypeInRangeSectorList(uint32 ModelIndx, CPtrList& list, const CVector& Coors, float Range, bool Dist2D, int16* pNum, int16 MaxNum,
                                                    CEntity** ppResults);
     static bool CameraToIgnoreThisObject(CEntity* pObject);
-    static Int32 FindPlayerSlotWithPedPointer(void* pPlayersPed);
-    static Int32 FindPlayerSlotWithRemoteVehiclePointer(void* pRemote);
-    static Int32 FindPlayerSlotWithVehiclePointer(CEntity* pVehicle);
+    static int32 FindPlayerSlotWithPedPointer(void* pPlayersPed);
+    static int32 FindPlayerSlotWithRemoteVehiclePointer(void* pRemote);
+    static int32 FindPlayerSlotWithVehiclePointer(CEntity* pVehicle);
     // libGTASA's DWARF declares this (World.h:246); no libGTASA unit defines it
     static bool IsPointInWorld(float, float);
     static bool GetIsLineOfSightSectorClear(CSector& sector, CRepeatSector& rsector, const CColLine& line, bool bCheckBuildings, bool bCheckVehicles, bool bCheckPeds,
                                             bool bCheckObjects, bool bCheckDummies, bool bSeeThroughStuff, bool bIgnoreSomeObjectsForCamera);
     static bool GetIsLineOfSightSectorListClear(CPtrList& list, const CColLine& line, bool bSeeThroughStuff, bool bIgnoreSomeObjectsForCamera);
-    static void FindObjectsKindaCollidingSectorList(CPtrList& list, const CVector& Coors, float Range, bool Dist2D, Int16* pNum, Int16 MaxNum, CEntity** ppResults);
-    static void FindObjectsIntersectingCubeSectorList(CPtrList& list, const CVector& CoorsMin, const CVector& CoorsMax, Int16* pNum, Int16 MaxNum, CEntity** ppResults);
-    static void FindObjectsIntersectingAngledCollisionBoxSectorList(CPtrList& list, const CBox& Box, const CMatrix& RotationOfBoxMatrix, const CVector& BoxCentre, Int16* pNum,
-                                                                    Int16 MaxNum, CEntity** ppResults);
-    static void FindMissionEntitiesIntersectingCubeSectorList(CPtrList& list, const CVector& CoorsMin, const CVector& CoorsMax, Int16* pNum, Int16 MaxNum, CEntity** ppResults,
+    static void FindObjectsKindaCollidingSectorList(CPtrList& list, const CVector& Coors, float Range, bool Dist2D, int16* pNum, int16 MaxNum, CEntity** ppResults);
+    static void FindObjectsIntersectingCubeSectorList(CPtrList& list, const CVector& CoorsMin, const CVector& CoorsMax, int16* pNum, int16 MaxNum, CEntity** ppResults);
+    static void FindObjectsIntersectingAngledCollisionBoxSectorList(CPtrList& list, const CBox& Box, const CMatrix& RotationOfBoxMatrix, const CVector& BoxCentre, int16* pNum,
+                                                                    int16 MaxNum, CEntity** ppResults);
+    static void FindMissionEntitiesIntersectingCubeSectorList(CPtrList& list, const CVector& CoorsMin, const CVector& CoorsMax, int16* pNum, int16 MaxNum, CEntity** ppResults,
                                                               bool EntitiesAreVehicles, bool EntitiesArePeds, bool EntitiesAreObjects);
-    static void FindNearestObjectOfTypeSectorList(Int32 ModelIndex, CPtrList& list, const CVector& Coors, float Range, bool Dist2D, CEntity** ppResult, float* pNearestDist);
+    static void FindNearestObjectOfTypeSectorList(int32 ModelIndex, CPtrList& list, const CVector& Coors, float Range, bool Dist2D, CEntity** ppResult, float* pNearestDist);
     static void TriggerExplosion(const CVector& vecPosition, float fEffectRadius, float fImpulseMagnitude, CEntity* pExplodingEntity, CEntity* pExplosionOwner, bool BlowUpQuick,
                                  float DamagePercentage);
     static void TriggerExplosionSectorList(CPtrList& list, const CVector& vecPosition, float fEffectRadius, float fImpulseMagnitude, CEntity* pExplodingEntity,
@@ -187,7 +187,7 @@ public:
     static void RemoveReferencesToDeletedObject(CEntity* pToBeDeletedEntity);
     static bool ProcessVerticalLine(const CVector& vecStart, float zEnd, CColPoint& colPoint, CEntity*& refEntityPtr, bool bCheckBuildings, bool bCheckVehicles, bool bCheckPeds,
                                     bool bCheckObjects, bool bCheckDummies, bool bSeeThroughStuff, CStoredCollPoly* pStoredPoly);
-    static void FindObjectsKindaColliding(const CVector& Coors, float Range, bool Dist2D, Int16* pNum, Int16 MaxNum, CEntity** ppResults, bool bCheckBuildings, bool bCheckVehicles,
+    static void FindObjectsKindaColliding(const CVector& Coors, float Range, bool Dist2D, int16* pNum, int16 MaxNum, CEntity** ppResults, bool bCheckBuildings, bool bCheckVehicles,
                                           bool bCheckPeds, bool bCheckObjects, bool bCheckDummies);
     static void ProcessPedsAfterPreRender();
     static void Remove(CEntity* pEntity);

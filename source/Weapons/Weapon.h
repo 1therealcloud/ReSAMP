@@ -115,7 +115,7 @@ public:
                                    bool bCheckBuildings, bool bCheckVehicles, bool bCheckPeds, bool bCheckObjects, bool bCheckDummies, bool bSeeThroughStuff,
                                    bool bIgnoreSomeObjectsForCamera);
     // three tests here (CPickup::ExtractAmmoFromPickup), where Android has a range
-    static bool WeaponGroupSharesAmmo(Int32 nSlot)
+    static bool WeaponGroupSharesAmmo(int32 nSlot)
     {
         return nSlot == WEAPONSLOT_TYPE_SHOTGUN || nSlot == WEAPONSLOT_TYPE_SMG || nSlot == WEAPONSLOT_TYPE_RIFLE;
     }
@@ -131,7 +131,7 @@ public:
     }
     // libGTASA's DWARF declares these (Weapon.h:95, 173); no libGTASA unit defines them: a payment (#3499)
     void SetWeaponType(eWeaponType);
-    static bool WeaponGroupDontCreatePickUpsWithoutAmmo(Int32);
+    static bool WeaponGroupDontCreatePickUpsWithoutAmmo(int32);
     void SetWeaponAmmoInClip(int32 nAmmoInClip)
     {
         m_nAmmoInClip = nAmmoInClip;
@@ -158,7 +158,7 @@ public:
     static void InitialiseWeapons();
     static void ShutdownWeapons();
     static void UpdateWeapons();
-    static bool GenerateDamageEvent(CPed* pHitPed, CEntity* pEntity, eWeaponType WeaponType, Int32 WeaponDamage, ePedPieceTypes PieceType, Int32 dir);
+    static bool GenerateDamageEvent(CPed* pHitPed, CEntity* pEntity, eWeaponType WeaponType, int32 WeaponDamage, ePedPieceTypes PieceType, int32 dir);
     void AddGunshell(CEntity* pEntity, const CVector& posGunshell, const CVector2D& dirGunshell, float fGunshellSize);
     static void DoTankDoomAiming(CEntity* pTankEntity, CEntity* pDriverEntity, CVector* pShotOrigin, CVector* pShotTarget);
     bool FireProjectile(CEntity* pEntity, CVector* pPosn, CEntity* pTargetEnt, CVector* pTargetPosn, float fThrowForce);
@@ -178,4 +178,4 @@ public:
     static void DoDriveByAutoAiming(CEntity* pEntity, CVehicle* pVehicle, CVector* pShotOrigin, CVector* pShotTarget, bool bDoVehicles);
 };
 
-void FireOneInstantHitRound(CVector* pStartCoors, CVector* pEndCoors, Int32 Damage);
+void FireOneInstantHitRound(CVector* pStartCoors, CVector* pEndCoors, int32 Damage);

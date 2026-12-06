@@ -6,10 +6,10 @@
 
 int32 CDraw::Drawn;
 int32 CDraw::NotDrawn;
-UInt8 CDraw::FadeValue;
-UInt8 CDraw::FadeBlue;
-UInt8 CDraw::FadeGreen;
-UInt8 CDraw::FadeRed;
+uint8 CDraw::FadeValue;
+uint8 CDraw::FadeBlue;
+uint8 CDraw::FadeGreen;
+uint8 CDraw::FadeRed;
 float CDraw::ms_fAspectRatio;
 float CDraw::ms_fNearClipZ;
 float CDraw::ms_fFarClipZ;

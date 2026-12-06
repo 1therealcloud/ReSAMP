@@ -1980,7 +1980,7 @@ void CPed::ApplyAnimation(const char* szLibrary, const char* szName, float fDelt
     }
 
     // same flags as COMMAND_TASK_PLAY_ANIM
-    Int32 flags = ABA_FLAG_ISPARTIAL;
+    int32 flags = ABA_FLAG_ISPARTIAL;
     if (bLoop || (iTime > 0 && !bFreeze))
         flags |= ABA_FLAG_ISLOOPED;
     if (bLockX)

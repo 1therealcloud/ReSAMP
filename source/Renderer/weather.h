@@ -77,8 +77,8 @@ class CWeather
 {
 public:
     static short WeatherRegion;
-    static Int16 OldWeatherType;
-    static Int16 NewWeatherType;
+    static int16 OldWeatherType;
+    static int16 NewWeatherType;
     static float CloudCoverage;
     static float Foggyness;
     static float ExtraSunnyness;
@@ -96,9 +96,9 @@ public:
     static float Rain;
     static float Sandstorm;
     static float WetRoads;
-    static UInt32 LightningDuration;
-    static Int16 ForcedWeatherType;
-    static Int32 WeatherTypeInList;
+    static uint32 LightningDuration;
+    static int16 ForcedWeatherType;
+    static int32 WeatherTypeInList;
     static float WaterDepth;
     static float WindClipped;
     static float Wavyness;
@@ -107,20 +107,20 @@ public:
     static float WaterFog;
     static float WaterFogFXControl;
     static bool LightningBurst;
-    static UInt32 LightningStart;
-    static UInt32 WhenToPlayLightningSound;
-    static UInt32 LightningFlashLastChange;
-    static Int32 LightningStartX;
-    static Int32 LightningStartY;
-    static Int32 CurrentRainParticleStrength;
+    static uint32 LightningStart;
+    static uint32 WhenToPlayLightningSound;
+    static uint32 LightningFlashLastChange;
+    static int32 LightningStartX;
+    static int32 LightningStartY;
+    static int32 CurrentRainParticleStrength;
     static float Earthquake;
-    static Int32 StreamAfterRainTimer;
+    static int32 StreamAfterRainTimer;
     static float TrafficLightsBrightness;
 
 private:
     // Android's: PC defines them (c813ec, c8133c) but nothing reads them
     static CVector TwisterPos[3];
-    static Int32 TwisterIndex;
+    static int32 TwisterIndex;
     static CAEWeatherAudioEntity m_WeatherAudioEntity;
 
 public:
@@ -128,14 +128,14 @@ public:
     static void Update();
     static void UpdateWeatherRegion(CVector* pCoors);
     static void UpdateInTunnelness();
-    static void ForceWeather(Int16 Type);
-    static void ForceWeatherNow(Int16 Type);
-    static Int8* FindWeatherTypesList();
+    static void ForceWeather(int16 Type);
+    static void ForceWeatherNow(int16 Type);
+    static int8* FindWeatherTypesList();
     static void AddSandStormParticles();
     static void AddRain();
     static void AddHeatHaze();
     static void RenderRainStreaks();
-    static bool ForecastWeather(Int32 WeatherType, Int32 HoursAhead);
+    static bool ForecastWeather(int32 WeatherType, int32 HoursAhead);
     static bool IsRaining()
     {
         return Rain >= 0.2f;
@@ -144,31 +144,31 @@ public:
 
 // PC tests the types in another order than Android's for IsSunny, IsExtraSunny and IsCloudy (from the inlined copies
 // in CWeather::Update and IsCloudy's own copy, 0x72a410)
-inline bool IsSunny(Int16 WeatherType)
+inline bool IsSunny(int16 WeatherType)
 {
     return WeatherType == WEATHER_SUNNY_LA || WeatherType == WEATHER_SUNNY_SMOG_LA || WeatherType == WEATHER_SUNNY_COUNTRYSIDE || WeatherType == WEATHER_SUNNY_SF ||
            WeatherType == WEATHER_SUNNY_VEGAS || WeatherType == WEATHER_SUNNY_DESERT;
 }
 
 // the countryside's test comes third here, sixth in Android's (CClouds::Render)
-inline bool IsExtraSunny(Int16 WeatherType)
+inline bool IsExtraSunny(int16 WeatherType)
 {
     return WeatherType == WEATHER_EXTRASUNNY_LA || WeatherType == WEATHER_EXTRASUNNY_SMOG_LA || WeatherType == WEATHER_EXTRASUNNY_COUNTRYSIDE ||
            WeatherType == WEATHER_EXTRASUNNY_SF || WeatherType == WEATHER_EXTRASUNNY_VEGAS || WeatherType == WEATHER_EXTRASUNNY_DESERT;
 }
 
-inline bool IsCloudy(Int16 WeatherType)
+inline bool IsCloudy(int16 WeatherType)
 {
     return WeatherType == WEATHER_CLOUDY_LA || WeatherType == WEATHER_CLOUDY_COUNTRYSIDE || WeatherType == WEATHER_CLOUDY_VEGAS || WeatherType == WEATHER_CLOUDY_SF;
 }
 
-inline bool IsRainy(Int16 WeatherType)
+inline bool IsRainy(int16 WeatherType)
 {
     return WeatherType == WEATHER_RAINY_COUNTRYSIDE || WeatherType == WEATHER_RAINY_SF;
 }
 
 // Not in Android's header: weather.cpp's inline copies have it after IsRainy (0x72a460); its name is unknown
-inline bool IsFoggy(Int16 WeatherType) // real name unknown: named from what it does, after IsRainy (was sub_72A460)
+inline bool IsFoggy(int16 WeatherType) // real name unknown: named from what it does, after IsRainy (was sub_72A460)
 {
     return WeatherType == WEATHER_FOGGY_SF;
 }

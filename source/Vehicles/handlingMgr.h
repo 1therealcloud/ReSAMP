@@ -372,9 +372,9 @@ struct tHandlingData
     uint32 hFlags;
     float fSeatOffsetDist;
     uint32 nMonetaryValue;
-    UInt8 HeadLightType;
-    UInt8 RearLightType;
-    UInt8 AnimGroup;
+    uint8 HeadLightType;
+    uint8 RearLightType;
+    uint8 AnimGroup;
 };
 
 // 0x40 bytes

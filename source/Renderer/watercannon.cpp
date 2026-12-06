@@ -32,7 +32,7 @@ void CWaterCannon::Init()
     PointClosestToOrigin = 0;
     LastTimeElementStored = CTimer::GetTimeInMilliseconds();
 
-    for (Int16 i = 0; i < NUM_WATERCANNON_POINTS; i++)
+    for (int16 i = 0; i < NUM_WATERCANNON_POINTS; i++)
     {
         aPointsUsed[i] = false;
     }
@@ -53,9 +53,9 @@ void CWaterCannon::Init()
     m_AEWaterCannonAudioEntity.Initialise(this);
 }
 
-void CWaterCannon::Update_OncePerFrame(Int16 StreamNumber)
+void CWaterCannon::Update_OncePerFrame(int16 StreamNumber)
 {
-    Int16 i, Point;
+    int16 i, Point;
 
     if (CTimer::GetTimeInMilliseconds() > LastTimeElementStored + WATERCANNON_POINT_INTERVAL)
     {
@@ -103,7 +103,7 @@ void CWaterCannon::Update_NewInput(CVector* pCoors, CVector* pSpeed)
 
 void CWaterCannon::Render()
 {
-    Int16 i, Index, NextIndex;
+    int16 i, Index, NextIndex;
     float Wider, TextCo;
     bool bOffsetCalculated;
     CVector Offset[NUM_WATERCANNON_QUADS];
@@ -236,7 +236,7 @@ static TweakFloat WATER_CANNON_PUSH_FRACTION = 0.1f;
 
 void CWaterCannon::PushPeds()
 {
-    Int32 i, Point;
+    int32 i, Point;
     float MinX = 10000.0f, MaxX = -10000.0f, MinY = 10000.0f, MaxY = -10000.0f, MinZ = 10000.0f, MaxZ = -10000.0f;
     float DistSqr;
 
@@ -313,15 +313,15 @@ void CWaterCannon::PushPeds()
 
 void CWaterCannons::Init()
 {
-    for (Int16 i = 0; i < NUM_WATERCANNONS; i++)
+    for (int16 i = 0; i < NUM_WATERCANNONS; i++)
     {
         aCannons[i].Init();
     }
 }
 
-void CWaterCannons::UpdateOne(UInt32 ID, CVector* pCoors, CVector* pSpeed)
+void CWaterCannons::UpdateOne(uint32 ID, CVector* pCoors, CVector* pSpeed)
 {
-    Int16 i = 0;
+    int16 i = 0;
 
     while (i < NUM_WATERCANNONS && aCannons[i].ID != ID)
         i++;
@@ -346,7 +346,7 @@ void CWaterCannons::UpdateOne(UInt32 ID, CVector* pCoors, CVector* pSpeed)
 
 void CWaterCannons::Update()
 {
-    Int16 i;
+    int16 i;
     for (i = 0; i < NUM_WATERCANNONS; i++)
     {
         aCannons[i].m_AEWaterCannonAudioEntity.Service();
@@ -360,7 +360,7 @@ void CWaterCannons::Update()
 
 void CWaterCannons::Render()
 {
-    Int16 i;
+    int16 i;
     for (i = 0; i < NUM_WATERCANNONS; i++)
     {
         if (aCannons[i].ID)
@@ -526,6 +526,6 @@ void CAutomobile::FireTruckControl(CFire* pFire)
         vehSpeed.z *= 0.3f;
         Speed += vehSpeed;
 
-        CWaterCannons::UpdateOne((UInt32)(u_native)this, &XFormed, &Speed);
+        CWaterCannons::UpdateOne((uint32)(u_native)this, &XFormed, &Speed);
     }
 }

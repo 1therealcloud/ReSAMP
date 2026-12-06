@@ -243,7 +243,7 @@ void CAECollisionAudioEntity::InitialisePostLoading()
     AEAudioHardware.LoadSoundBank(SND_BANK_GENRL_BULLET_HITS, SND_BANK_SLOT_BULLET_HITS);
 }
 
-void CAECollisionAudioEntity::ReportGlassCollisionEvent(tAudioEvent AudioEvent, CVector& vPosition, UInt32 PlayDelayMs)
+void CAECollisionAudioEntity::ReportGlassCollisionEvent(tAudioEvent AudioEvent, CVector& vPosition, uint32 PlayDelayMs)
 {
     short SoundID;
     float fEventVolume, fFrequencyScaling = 1.0f;
@@ -313,7 +313,7 @@ void CAECollisionAudioEntity::ReportWaterSplash(CVector vPosition, float fForced
 
 void CAECollisionAudioEntity::Service()
 {
-    UInt32 CurrentTimeMs = CTimer::GetTimeInMilliseconds();
+    uint32 CurrentTimeMs = CTimer::GetTimeInMilliseconds();
 
     for (int CollisionIndex = 0; CollisionIndex < 300; CollisionIndex++)
     {
@@ -357,14 +357,14 @@ void CAECollisionAudioEntity::Reset()
     }
 }
 
-void CAECollisionAudioEntity::UpdateParameters(CAESound* pSound, Int16 PlayTime)
+void CAECollisionAudioEntity::UpdateParameters(CAESound* pSound, int16 PlayTime)
 {
     switch (pSound->GetAudioEvent())
     {
         case AUDIO_EVENT_GLASS_HIT_GROUND_SLOW:
             if (PlayTime >= 0)
             {
-                if (CTimer::GetTimeInMilliseconds() >= (UInt32)pSound->GetClientVariable())
+                if (CTimer::GetTimeInMilliseconds() >= (uint32)pSound->GetClientVariable())
                     pSound->SetRelativeFrequency(0.56f);
             }
             break;
@@ -373,14 +373,14 @@ void CAECollisionAudioEntity::UpdateParameters(CAESound* pSound, Int16 PlayTime)
         case 2:
             if (PlayTime >= 0)
             {
-                if (CTimer::GetTimeInMilliseconds() >= (UInt32)pSound->GetClientVariable())
+                if (CTimer::GetTimeInMilliseconds() >= (uint32)pSound->GetClientVariable())
                     pSound->SetRelativeFrequency(1.26f);
             }
             break;
         case 3:
             if (PlayTime >= 0)
             {
-                if (CTimer::GetTimeInMilliseconds() >= (UInt32)pSound->GetClientVariable())
+                if (CTimer::GetTimeInMilliseconds() >= (uint32)pSound->GetClientVariable())
                     pSound->SetRelativeFrequency(0.94f);
             }
             break;
@@ -408,12 +408,12 @@ void CAECollisionAudioEntity::UpdateParameters(CAESound* pSound, Int16 PlayTime)
     }
 }
 
-float CAECollisionAudioEntity::GetSurfaceHardnessVolumeOffset(UInt8 Surface)
+float CAECollisionAudioEntity::GetSurfaceHardnessVolumeOffset(uint8 Surface)
 {
     return 20.0f * CMaths::Log10(gCollisionLookup[Surface][AE_COLLISION_SURFACE_HARDNESS] / 100.0f);
 }
 
-void CAECollisionAudioEntity::UpdateLoopingCollisionSound(CAESound* pSound, CEntity* pEntityA, CEntity* pEntityB, UInt8 SurfaceA, UInt8 SurfaceB, float fImpulseMagnitude,
+void CAECollisionAudioEntity::UpdateLoopingCollisionSound(CAESound* pSound, CEntity* pEntityA, CEntity* pEntityB, uint8 SurfaceA, uint8 SurfaceB, float fImpulseMagnitude,
                                                           CVector& vPosition, bool bForceLooping)
 {
     float fRelSpeed, fScalingFactor, fVolume, fCurrentVolume, fRelativeFrequency;
@@ -457,9 +457,9 @@ void CAECollisionAudioEntity::UpdateLoopingCollisionSound(CAESound* pSound, CEnt
     pSound->SetPosition(vPosition);
 }
 
-Int8 CAECollisionAudioEntity::GetCollisionSoundStatus(CEntity* pEntityA, CEntity* pEntityB, UInt8 SurfaceA, UInt8 SurfaceB, int* pCollisionIndex)
+int8 CAECollisionAudioEntity::GetCollisionSoundStatus(CEntity* pEntityA, CEntity* pEntityB, uint8 SurfaceA, uint8 SurfaceB, int* pCollisionIndex)
 {
-    Int8 SoundStatus = COLLISION_SOUND_INACTIVE;
+    int8 SoundStatus = COLLISION_SOUND_INACTIVE;
     int CollisionIndex;
 
     for (CollisionIndex = 0; CollisionIndex < 300; CollisionIndex++)
@@ -476,7 +476,7 @@ Int8 CAECollisionAudioEntity::GetCollisionSoundStatus(CEntity* pEntityA, CEntity
     return SoundStatus;
 }
 
-short CAECollisionAudioEntity::ChooseCollisionSoundID(UInt8 Surface)
+short CAECollisionAudioEntity::ChooseCollisionSoundID(uint8 Surface)
 {
     short SoundID;
 
@@ -493,12 +493,12 @@ short CAECollisionAudioEntity::ChooseCollisionSoundID(UInt8 Surface)
     return SoundID;
 }
 
-void CAECollisionAudioEntity::AddCollisionSoundIDToHistory(UInt8 Surface, short SoundID)
+void CAECollisionAudioEntity::AddCollisionSoundIDToHistory(uint8 Surface, short SoundID)
 {
     m_CollisionSoundIDHistory[Surface] = SoundID;
 }
 
-void CAECollisionAudioEntity::AddCollisionSoundToList(CEntity* pEntityA, CEntity* pEntityB, UInt8 SurfaceA, UInt8 SurfaceB, CAESound* pSound, int SoundStatus)
+void CAECollisionAudioEntity::AddCollisionSoundToList(CEntity* pEntityA, CEntity* pEntityB, uint8 SurfaceA, uint8 SurfaceB, CAESound* pSound, int SoundStatus)
 {
     for (int CollisionIndex = 0; CollisionIndex < 300; CollisionIndex++)
     {
@@ -524,7 +524,7 @@ void CAECollisionAudioEntity::AddCollisionSoundToList(CEntity* pEntityA, CEntity
 
 void CAECollisionAudioEntity::ReportObjectDestruction(CEntity* pEntity)
 {
-    UInt8 Surface;
+    uint8 Surface;
     short SoundID = -1;
     float fEventVolume, fFrequencyScaling = 1.0f;
 
@@ -584,7 +584,7 @@ void CAECollisionAudioEntity::ReportWaterSplash(CPhysical* pPhysical, float fFor
 {
     float fEventVolume, fFrequencyScaling;
     int OsshCategory;
-    UInt32 OoshTimeMs;
+    uint32 OoshTimeMs;
 
     // The line table puts the z test first (the member at column 32); the other two tests' order is the one that
     // matches
@@ -650,11 +650,11 @@ void CAECollisionAudioEntity::ReportWaterSplash(CPhysical* pPhysical, float fFor
     AESoundManager.RequestNewSound(&ScratchSound);
 }
 
-void CAECollisionAudioEntity::PlayOneShotCollisionSound(CEntity* pEntityA, CEntity* pEntityB, UInt8 SurfaceA, UInt8 SurfaceB, float fImpulseMagnitude, CVector& vPosition)
+void CAECollisionAudioEntity::PlayOneShotCollisionSound(CEntity* pEntityA, CEntity* pEntityB, uint8 SurfaceA, uint8 SurfaceB, float fImpulseMagnitude, CVector& vPosition)
 {
-    UInt8 Surface, OtherSurface;
+    uint8 Surface, OtherSurface;
     short SoundID, BankSlotID;
-    Int16 PlayPercentage;
+    int16 PlayPercentage;
     float fVolume, fSurfaceImpulseMagnitude;
     CEntity *pEntity, *pOtherEntity;
     CAESound newSound;
@@ -712,7 +712,7 @@ void CAECollisionAudioEntity::PlayOneShotCollisionSound(CEntity* pEntityA, CEnti
         if (Surface == AE_SURFACE_TYPE_BMX && OtherSurface == SURFACE_TYPE_PED)
             fSurfaceImpulseMagnitude *= 10.0f;
 
-        PlayPercentage = 100 - MIN(100, (Int16)CMaths::Floor(fSurfaceImpulseMagnitude * 500.0f));
+        PlayPercentage = 100 - MIN(100, (int16)CMaths::Floor(fSurfaceImpulseMagnitude * 500.0f));
         if (PlayPercentage >= 100)
             continue;
 
@@ -734,7 +734,7 @@ void CAECollisionAudioEntity::PlayOneShotCollisionSound(CEntity* pEntityA, CEnti
     }
 }
 
-void CAECollisionAudioEntity::PlayLoopingCollisionSound(CEntity* pEntityA, CEntity* pEntityB, UInt8 SurfaceA, UInt8 SurfaceB, float fImpulseMagnitude, CVector& vPosition,
+void CAECollisionAudioEntity::PlayLoopingCollisionSound(CEntity* pEntityA, CEntity* pEntityB, uint8 SurfaceA, uint8 SurfaceB, float fImpulseMagnitude, CVector& vPosition,
                                                         bool bForceLooping)
 {
     short SoundID;
@@ -783,7 +783,7 @@ void CAECollisionAudioEntity::PlayLoopingCollisionSound(CEntity* pEntityA, CEnti
         AddCollisionSoundToList(pEntityA, pEntityB, SurfaceA, SurfaceB, pSound, COLLISION_SOUND_LOOPING);
 }
 
-void CAECollisionAudioEntity::PlayBulletHitCollisionSound(UInt8 HitSurface, CVector& vPosition, float fAngleOfIncidence)
+void CAECollisionAudioEntity::PlayBulletHitCollisionSound(uint8 HitSurface, CVector& vPosition, float fAngleOfIncidence)
 {
     short SoundID;
     float fRolloff = 1.5f;
@@ -851,7 +851,7 @@ void CAECollisionAudioEntity::PlayBulletHitCollisionSound(UInt8 HitSurface, CVec
     }
 }
 
-void CAECollisionAudioEntity::ReportCollision(CEntity* pEntityA, CEntity* pEntityB, UInt8 SurfaceA, UInt8 SurfaceB, CVector& vPosition, CVector* pvNormal, float fImpulseMagnitude,
+void CAECollisionAudioEntity::ReportCollision(CEntity* pEntityA, CEntity* pEntityB, uint8 SurfaceA, uint8 SurfaceB, CVector& vPosition, CVector* pvNormal, float fImpulseMagnitude,
                                               float fRelVelSqr, bool bForceOneShot, bool bForceLooping)
 {
     bool bBottomedOut;
@@ -1022,7 +1022,7 @@ void CAECollisionAudioEntity::ReportCollision(CEntity* pEntityA, CEntity* pEntit
     }
 }
 
-void CAECollisionAudioEntity::ReportBulletHit(CEntity* pHitEntity, UInt8 HitSurface, CVector& vPosition, float fAngleOfIncidence)
+void CAECollisionAudioEntity::ReportBulletHit(CEntity* pHitEntity, uint8 HitSurface, CVector& vPosition, float fAngleOfIncidence)
 {
     if (!AEAudioHardware.IsSoundBankLoaded(SND_BANK_GENRL_BULLET_HITS, SND_BANK_SLOT_BULLET_HITS))
         return;

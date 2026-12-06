@@ -13,10 +13,10 @@ class CRestart
 public:
     static CVector HospitalRestartPoints[MAX_RESTART_POINTS];
     static float HospitalRestartHeadings[MAX_RESTART_POINTS];
-    static Int32 HospitalRestartWhenToUse[MAX_RESTART_POINTS];
-    static UInt16 NumberOfHospitalRestarts;
+    static int32 HospitalRestartWhenToUse[MAX_RESTART_POINTS];
+    static uint16 NumberOfHospitalRestarts;
 
     static void Initialise();
-    static void AddHospitalRestartPoint(const CVector& NewPoint, const float NewHeading, Int32 WhenToUse);
+    static void AddHospitalRestartPoint(const CVector& NewPoint, const float NewHeading, int32 WhenToUse);
     static void FindClosestHospitalRestartPoint(CVector TestPoint, CVector* ClosestPoint, float* pHeading);
 };

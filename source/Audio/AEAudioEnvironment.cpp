@@ -13,8 +13,8 @@
 
 typedef struct
 {
-    Int8 Environment;
-    Int32 Depth;
+    int8 Environment;
+    int32 Depth;
 } tReverbEnvironmentAndDepth;
 
 static float AE_COS_CONE_ANGLE = 0.707f;
@@ -24,12 +24,12 @@ static float AE_BOOM_MIKE_LENGTH = 0.5f;
 static float AE_MIN_MIKE_DIST_TO_PLAYER = 0.5f;
 static float AE_1ST_PERSON_PULLBACK_DIST = 2.0f;
 
-float CAEAudioEnvironment::GetDopplerRelativeFrequency(float fOldDistance, float fNewDistance, UInt32 TimeOldDistanceUpdated, UInt32 TimeNewDistanceUpdated, float fDopplerScale)
+float CAEAudioEnvironment::GetDopplerRelativeFrequency(float fOldDistance, float fNewDistance, uint32 TimeOldDistanceUpdated, uint32 TimeNewDistanceUpdated, float fDopplerScale)
 {
     float fDistanceChange;
     float fRelativeVelocityMpS;
     float fAbsRelativeVelocityMpS;
-    UInt32 TimeStep;
+    uint32 TimeStep;
 
     fDistanceChange = fNewDistance - fOldDistance;
 
@@ -191,7 +191,7 @@ float CAEAudioEnvironment::GetDistanceAttenuation(float fDistance)
     if (fDistance >= 128.0f)
         fAttenuation = AE_VOLUME_SILENT;
     else
-        fAttenuation = gAudioFreeSpacePathLoss[(Int32)CMaths::Floor(fDistance * 10.0f)];
+        fAttenuation = gAudioFreeSpacePathLoss[(int32)CMaths::Floor(fDistance * 10.0f)];
 
     return fAttenuation;
 }
@@ -238,7 +238,7 @@ tReverbEnvironmentAndDepth gAudioZoneToReverbEnvironmentMap[68] = {
     {AE_ENVIRONMENT_LIVINGROOM, -12}, {AE_ENVIRONMENT_ROOM, -20},       {AE_ENVIRONMENT_LIVINGROOM, -12},
 };
 
-void CAEAudioEnvironment::GetReverbEnvironmentAndDepth(Int8* pEnvironment, Int32* pDepth)
+void CAEAudioEnvironment::GetReverbEnvironmentAndDepth(int8* pEnvironment, int32* pDepth)
 {
     if (CWeather::UnderWaterness >= 0.5f)
     {
@@ -247,7 +247,7 @@ void CAEAudioEnvironment::GetReverbEnvironmentAndDepth(Int8* pEnvironment, Int32
         return;
     }
 
-    Int16 AudioZoneSound = -1;
+    int16 AudioZoneSound = -1;
 
     if (CAudioZones::m_NumActiveSpheres > 0)
         AudioZoneSound = CAudioZones::m_aSpheres[CAudioZones::m_aActiveSpheres[0]].m_Sound;

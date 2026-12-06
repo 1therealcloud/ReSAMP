@@ -28,7 +28,7 @@ const float TRAILER_TOWBAR_OFFSET_Y = -0.05f;
 float CTrailer::m_fTrailerSuspensionForce = 1.5f;
 float CTrailer::m_fTrailerDampingForce = 0.1f;
 
-CTrailer::CTrailer(int nModelIndex, UInt8 CreatedBy) : CAutomobile(nModelIndex, CreatedBy, false)
+CTrailer::CTrailer(int nModelIndex, uint8 CreatedBy) : CAutomobile(nModelIndex, CreatedBy, false)
 {
     m_vehicleType = VEHICLE_TYPE_TRAILER;
 

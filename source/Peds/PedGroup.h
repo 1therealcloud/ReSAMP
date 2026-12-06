@@ -252,7 +252,7 @@ public:
     bool IsGroupResponding() const;
     bool IsCurrentEventValid() const;
     void SetTask(CPed* pPed, const CTask& Task, CPedTaskPair* p, const int iSlot, const bool bForce);
-    void SetTask(Int32 Index, const CTask& Task, CPedTaskPair* p, const int iSlot, const bool bForce);
+    void SetTask(int32 Index, const CTask& Task, CPedTaskPair* p, const int iSlot, const bool bForce);
     CTask* GetTask(CPed* pPed, const CPedTaskPair* p) const;
     int GetTaskSlot(CPed* pPed, const CPedTaskPair* p) const;
     bool ReportFinishedTask(const CPed* pPed, const CTask& finishedTask, CPedTaskPair* pPedTaskPairs);
@@ -358,7 +358,7 @@ public:
     {
         MAX_NUM_GROUPS = 8,
     };
-    static UInt16 ScriptReferenceIndex[MAX_NUM_GROUPS];
+    static uint16 ScriptReferenceIndex[MAX_NUM_GROUPS];
     static bool ms_activeGroups[MAX_NUM_GROUPS];
     static CPedGroup ms_groups[MAX_NUM_GROUPS];
     CPedGroups();

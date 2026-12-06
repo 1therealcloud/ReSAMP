@@ -343,7 +343,7 @@ void CMenuManager::InitialiseChangedLanguageSettings(bool ReInitControls)
     {
         bFrontEnd_ReloadObrTxtGxt = false;
         CTimer::Stop();
-        Char MissionTextToReload[8];
+        char MissionTextToReload[8];
         TheText.GetNameOfLoadedMissionText(MissionTextToReload);
         TheText.Load(false);
         if (MissionTextToReload[0])
@@ -500,7 +500,7 @@ void CMenuManager::DrawBackground()
 
     if (DisplayWarningScreenForUnboundControls)
     {
-        static UInt32 LastFrame = GETTIMEINMILLISECONDS();
+        static uint32 LastFrame = GETTIMEINMILLISECONDS();
         static bool GetNewTime;
         if (GetNewTime)
         {
@@ -531,7 +531,7 @@ void CMenuManager::DrawBackground()
     }
     else if (DisplayWarningScreenForUserTrackScanning)
     {
-        static UInt32 LastFrame = GETTIMEINMILLISECONDS();
+        static uint32 LastFrame = GETTIMEINMILLISECONDS();
         static bool GetNewTime = true;
         MessageScreen("FEA_SMP", false, false);
 
@@ -589,10 +589,10 @@ void CMenuManager::DrawBackground()
     else if (DisplayTheMouse)
     {
         CFont::RenderFontBuffer();
-        Int32 MouseTop = StretchY(MAP_WINDOW_TOP);
-        Int32 MouseBottom = RsGlobal.screenHeight - StretchY(MAP_WINDOW_TOP);
-        Int32 MouseLeft = StretchX(MAP_WINDOW_LEFT);
-        Int32 MouseRight = RsGlobal.screenWidth - StretchX(MAP_WINDOW_LEFT);
+        int32 MouseTop = StretchY(MAP_WINDOW_TOP);
+        int32 MouseBottom = RsGlobal.screenHeight - StretchY(MAP_WINDOW_TOP);
+        int32 MouseLeft = StretchX(MAP_WINDOW_LEFT);
+        int32 MouseRight = RsGlobal.screenWidth - StretchX(MAP_WINDOW_LEFT);
         // the map's crosshair, while it's being dragged
         if (CurrentScreen == SCR_MAP && CPad::GetPad(CurrentPadInUse)->GetLeftMouseButtonOn() && MousePosY > MouseTop && MousePosY < MouseBottom && MousePosX > MouseLeft &&
             MousePosX < MouseRight)
@@ -620,11 +620,11 @@ bool CMenuManager::IsOnMapScreen()
 void CMenuManager::DrawStandardMenus(bool DrawingCurrentScreen)
 {
     float Y;
-    Int32 OptionLoop;
+    int32 OptionLoop;
     char *pMainString, *pExtraString;
     char PrintString[64];
     bool OptionHighlighted;
-    UInt32 PIXELSPERLINE = 29;
+    uint32 PIXELSPERLINE = 29;
 
     Y = 0.0f;
     OptionHighlighted = true;
@@ -688,11 +688,11 @@ void CMenuManager::DrawStandardMenus(bool DrawingCurrentScreen)
         DrawContollerScreenExtraText(-8);
     }
 
-    Int32 MenuOptionStartingX = MENU_OPTION_START_X;
-    Int32 MenuOptionStartingY = MENU_OPTION_START_Y;
-    Int32 MenuOptionTextSpace;
+    int32 MenuOptionStartingX = MENU_OPTION_START_X;
+    int32 MenuOptionStartingY = MENU_OPTION_START_Y;
+    int32 MenuOptionTextSpace;
     int16 ArrowPosition = 0;
-    Int32 starting_count;
+    int32 starting_count;
     if (aScreens[CurrentScreen].m_aEntries[0].m_nAction == MENU_SUBTITLE)
         starting_count = 1;
     else
@@ -978,7 +978,7 @@ void CMenuManager::DrawStandardMenus(bool DrawingCurrentScreen)
                     {
                         strcpy(PrintString, "Unavailable");
                     }
-                    for (Int32 i = 0; PrintString[i] != '\0'; i++)
+                    for (int32 i = 0; PrintString[i] != '\0'; i++)
                     {
                         if (PrintString[i] == '(')
                         {
@@ -1095,7 +1095,7 @@ void CMenuManager::DrawStandardMenus(bool DrawingCurrentScreen)
             }
 
             // the sliders take 0 to 1: the brightness runs to 384, volumes to 64, the draw distance from 0.925 to 1.8
-            Int32 xbound = 0;
+            int32 xbound = 0;
             int8 y_pos = 0;
             switch (aScreens[CurrentScreen].m_aEntries[OptionLoop].m_nAction)
             {
@@ -1259,7 +1259,7 @@ void CMenuManager::PrintRadioStationList()
 // (pm3, 2026-11-16) Code unchanged. #2803's requirement (cvt(j + 1) at tv1537/1538, now tv1550) against the new levers,
 // measured with the commute log and #2513's pool replay (slack.py): c0 (early temps) has slack 0 and deficit 32, c1
 // (locals, $T, inline params) slack 16 and deficit 16, and the last c1 pool ahead of the late temps (1376) is opened by
-// the black border CRects' split members. (1) DWARF locals: Menu_MapRender adds nothing ahead of the loop; `Int32 i, j;`
+// the black border CRects' split members. (1) DWARF locals: Menu_MapRender adds nothing ahead of the loop; `int32 i, j;`
 // ahead of xxx or max_n leaves every tv and $T. (2) Getters: CTimer::GetCurrentTimeInPauseMode() at the three timer
 // reads opens a c0 pool (+32, late count unchanged). (3) One-column macros: there are no libGTASA rows for this
 // function; MAP_R/MAP_B/MAP_L/MAP_T macros with their own brackets add two parens to the tests (+32, 47 masked).
@@ -1320,7 +1320,7 @@ void CMenuManager::PrintRadioStationList()
 // Menu_MapRender (MobileMenuMap.cpp) lists nothing ahead of the section loop that this lacks (SECTION_SCALE,
 // max_n/s/w/e, `i, j` declared before xxx/yyy, status and MapTimeUpdater, AreaName; the legend's
 // halfy/x_position/y_position and an unused `int columnPoint` come after the loop). Measured with the commute log:
-// `Int32 i, j;` ahead of xxx/yyy, at the top or ahead of max_n leaves tv1528-1550 and $T1029-1035 as they are; dropping
+// `int32 i, j;` ahead of xxx/yyy, at the top or ahead of max_n leaves tv1528-1550 and $T1029-1035 as they are; dropping
 // the zoom block's PlayerCoors local (`CVector2D PlayerPos(FindPlayerCentreOfWorld_NoSniperShift(0))`) moves the tvs the
 // wrong way (+4, 1522 bytes).
 // (tvscan, 2026-11-14) No natural -12: the function's only redundant float brackets are the two `(MAP_OFFSET_ - 140.0f)`
@@ -1335,7 +1335,7 @@ void CMenuManager::PrintRadioStationList()
 // front-end symbols. Every float paren node ahead of the loop moves the tvs by 1: dropping the redundant brackets in
 // `(MAP_OFFSET_X - 140.0f) - ScreenPos.x` and its y twin gives tv1548 (no change in code), and the tvs sit at the top of a
 // band of 32: ONE added bracket (anywhere ahead) takes tv1528 to tv1561, as do `float fDummy = 0.0f; fDummy++;` probes.
-// Unused `Int32 nUnusedN = 0;` locals (4-28) leave the 8 masked instructions. So there's no small natural edit here.
+// Unused `int32 nUnusedN = 0;` locals (4-28) leave the 8 masked instructions. So there's no small natural edit here.
 // (t5, 2026-11-13) The legend's window height is a variable of its own (y_bottom), not y_position: frame-model.py's
 // `whatif` put y_position in max_e's slot and halfy in max_w's, as the original has them, with 4 references fewer, and
 // splitting the window's four from the legend's five does that. Every legend slot is now the original's (25 -> 16
@@ -1357,7 +1357,7 @@ void CMenuManager::PrintRadioStationList()
 // nothing, which points at the optimiser's reference order (the (i + 1) and (j + 1) conversions are shared with the tests).
 // (2) the legend block: the original puts y_position in max_e's slot and halfy in max_w's (y_position placed first);
 // here halfy takes max_e's and y_position yyy's. The three legend locals declared first in any order, or a loop variable of its own for either legend loop (Android's second
-// one has `Int32 i`) changes neither.
+// one has `int32 i`) changes neither.
 // (scr, 2026-11-13) StretchX/StretchY now return Android's new_size local (their own copies and every matched caller
 // are unchanged): 16 -> 8 normalised instructions, and the count no longer matters (0 to 15 unused ints all give 8).
 // The section loop's x87 copies now match; left are one CRect's products (fld; fmul st(1) where the original has
@@ -1365,7 +1365,7 @@ void CMenuManager::PrintRadioStationList()
 // 0x38). Before this, 9 or 10 unused ints at the top fixed the section loop instead (881 -> 9 bytes, the same slots
 // left); a named CRect or CRGBA for DrawWindow, x_position declared first and a float y_position don't move the slots.
 // (tiny7, 2026-11-13) The section loop's x87 difference is a count of the function's locals: 9 or 10 unused
-// `int nUnusedN = 0;` locals at the top (or just before `Int32 i, j;`; int or float alike) take it from 881 bytes to 9,
+// `int nUnusedN = 0;` locals at the top (or just before `int32 i, j;`; int or float alike) take it from 881 bytes to 9,
 // all stack slots in the legend block (halfy at +0x34 and y_position at +0x38 in the original; +0x38 and +0x20 here, and
 // three slots sharing theirs). 8 locals leave 4 instructions, 11-12 leave 5, 0-7 and 13-39 leave 8 or more. So the
 // original has about ten more locals than this, which a PC-only function written from the asm can easily have; they
@@ -1388,7 +1388,7 @@ void CMenuManager::PrintRadioStationList()
 void CMenuManager::PrintMap()
 {
     static bool status;
-    static UInt32 MapTimeUpdater;
+    static uint32 MapTimeUpdater;
 
     if (CPad::GetPad(CurrentPadInUse)->NewKeyState.kAscii['Z'] || CPad::GetPad(CurrentPadInUse)->NewKeyState.kAscii['z'])
     {
@@ -1436,11 +1436,11 @@ void CMenuManager::PrintMap()
     // the brackets round the two scales and xxx's argument are 3 more of the section test's late temps
     float SECTION_SCALE = (NEW_MAP_SCALE / (RADAR_NUM_TILES / 2));
 
-    Int32 max_n = StretchY(MAP_WINDOW_TOP);
-    Int32 max_s = StretchY(MAP_WINDOW_BOTTOM);
-    Int32 max_w = StretchX(MAP_WINDOW_LEFT);
-    Int32 max_e = StretchX(MAP_WINDOW_RIGHT);
-    Int32 i, j;
+    int32 max_n = StretchY(MAP_WINDOW_TOP);
+    int32 max_s = StretchY(MAP_WINDOW_BOTTOM);
+    int32 max_w = StretchX(MAP_WINDOW_LEFT);
+    int32 max_e = StretchX(MAP_WINDOW_RIGHT);
+    int32 i, j;
 
     float xxx = StretchX((MAP_OFFSET_X - NEW_MAP_SCALE));
     float yyy = StretchY(MAP_OFFSET_Y - NEW_MAP_SCALE);
@@ -1548,8 +1548,8 @@ void CMenuManager::PrintMap()
 
             if (m_PrefsShowLegend)
             {
-                Int32 halfy = (CRadar::MapLegendCounter - 1) / 2;
-                Int32 y_bottom = StretchY(100.0f);
+                int32 halfy = (CRadar::MapLegendCounter - 1) / 2;
+                int32 y_bottom = StretchY(100.0f);
                 for (i = 0; i < halfy + 3; i++)
                     y_bottom += StretchY(19.0f);
                 DrawWindow(CRect(StretchX(95.0f), StretchY(100.0f), StretchX(555.0f), y_bottom), "FE_MLG", 0, CRGBA(0, 0, 0, 190), SWIRLS_BOTH, true);
@@ -1563,8 +1563,8 @@ void CMenuManager::PrintMap()
                 CFont::SetScale(StretchX(0.3f), StretchY(0.55f));
                 CFont::SetColor(CRGBA(172, 203, 241, 255));
 
-                Int32 y_position = StretchY(127.0f);
-                Int32 x_position = StretchX(160.0f);
+                int32 y_position = StretchY(127.0f);
+                int32 x_position = StretchX(160.0f);
                 // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #2970).
                 // a guarded do-while for the for loop (same bytes, early temporaries fewer)
                 i = 0;
@@ -1604,17 +1604,17 @@ void CMenuManager::PrintMap()
     InOptionsMenu = true;
 }
 
-Int32 CMenuManager::DisplaySlider(float ScreenX, float ScreenY, float StartHeight, float EndHeight, float Length, float Value, int seg_size)
+int32 CMenuManager::DisplaySlider(float ScreenX, float ScreenY, float StartHeight, float EndHeight, float Length, float Value, int seg_size)
 {
     int32 SEGMENTS_IN_SLIDER = 16;
     int32 SLIDER_BAR_WIDTH = seg_size;
 
-    Int32 Segment;
+    int32 Segment;
     float BarX;
     float BarHeight;
     CRGBA Colour;
 
-    Int32 xpos_value = 0;
+    int32 xpos_value = 0;
     for (Segment = 0; Segment < SEGMENTS_IN_SLIDER; Segment++)
     {
         BarX = Segment * Length / SEGMENTS_IN_SLIDER + ScreenX;
@@ -1646,7 +1646,7 @@ void CMenuManager::Process()
     SwitchMenuOnAndOff();
 }
 
-void CMenuManager::ProcessUserInput(bool GoDownMenu, bool GoUpMenu, bool EnterMenuOption, bool GoBackOneMenu, Int8 LeftRight)
+void CMenuManager::ProcessUserInput(bool GoDownMenu, bool GoUpMenu, bool EnterMenuOption, bool GoBackOneMenu, int8 LeftRight)
 {
     if (CurrentScreen == SCR_QUITTING_TO_OS)
         return;
@@ -1668,7 +1668,7 @@ void CMenuManager::ProcessUserInput(bool GoDownMenu, bool GoUpMenu, bool EnterMe
     {
         if (CurrentScreen != SCR_MAP)
             AudioEngine.ReportFrontendAudioEvent(AUDIO_EVENT_FRONTEND_HIGHLIGHT, 0.0f, 1.0f);
-        Int32 starting_option;
+        int32 starting_option;
         if (aScreens[CurrentScreen].m_aEntries[0].m_nAction == MENU_SUBTITLE)
             starting_option = 1;
         else
@@ -1728,7 +1728,7 @@ void CMenuManager::ProcessUserInput(bool GoDownMenu, bool GoUpMenu, bool EnterMe
 // PC only: Android's is empty
 void CMenuManager::SwitchMenuOnAndOff()
 {
-    static UInt16 SavedDisablePlayerControls;
+    static uint16 SavedDisablePlayerControls;
 
     if (((!m_field5c || CurrentScreen == SCR_PAUSEMENU) && CPad::GetPad(CurrentPadInUse)->GetEscapeJustDown() && (!TheCamera.m_WideScreenOn || bPauseWhenInWidescreen)) ||
         m_field32 || m_field33)
@@ -2041,7 +2041,7 @@ bool CMenuManager::CheckFrontEndRightInput()
     return CPad::GetPad(CurrentPadInUse)->GetRightArrowJustDown() || CPad::GetPad(CurrentPadInUse)->GetAnaloguePadRight() || CPad::GetPad(CurrentPadInUse)->DPadRightJustDown();
 }
 
-void CMenuManager::ScrollRadioStations(Int8 direction)
+void CMenuManager::ScrollRadioStations(int8 direction)
 {
     if (m_PrefsRadioStation && !AudioEngine.IsCutsceneTrackActive())
     {
@@ -2062,13 +2062,13 @@ void CMenuManager::AdditionalOptionInput(bool* pGoUpMenu, bool* pGoDownMenu)
         case SCR_MAP:
             if (!m_field5b)
             {
-                static UInt32 LastMapPress;
+                static uint32 LastMapPress;
                 CVector2D radarPt;
                 CVector2D screenPt;
-                Int32 max_n = MAP_WINDOW_TOP;
-                Int32 max_s = MAP_WINDOW_BOTTOM;
-                Int32 max_w = MAP_WINDOW_LEFT;
-                Int32 max_e = MAP_WINDOW_RIGHT;
+                int32 max_n = MAP_WINDOW_TOP;
+                int32 max_s = MAP_WINDOW_BOTTOM;
+                int32 max_w = MAP_WINDOW_LEFT;
+                int32 max_e = MAP_WINDOW_RIGHT;
 
                 FrontEndMenuManager.DisplayingMap = true;
 
@@ -2418,7 +2418,7 @@ void CMenuManager::AdditionalOptionInput(bool* pGoUpMenu, bool* pGoDownMenu)
                 }
                 if (m_field30 >= 0)
                 {
-                    Int8 Accepted = CMenuSystem::CheckForAccept(m_field30);
+                    int8 Accepted = CMenuSystem::CheckForAccept(m_field30);
                     if (Accepted >= 0)
                     {
                         m_field45[Accepted] = !m_field45[Accepted];
@@ -2723,8 +2723,8 @@ void CMenuManager::SmallMessageScreen(const char* pMsg)
     DrawWindow(CRect(StretchX(95.0f), StretchY(125.0f), RsGlobal.screenWidth - StretchX(95.0f), RsGlobal.screenHeight - StretchY(165.0f)), NULL, 0, CRGBA(0, 0, 0, 255),
                SWIRLS_NONE, true);
 
-    Int32 num_lines = CFont::GetNumberLines(StretchX(320.0f), StretchY(135.0f), TheText.Get(pMsg));
-    Int32 y_position;
+    int32 num_lines = CFont::GetNumberLines(StretchX(320.0f), StretchY(135.0f), TheText.Get(pMsg));
+    int32 y_position;
     if (num_lines > 1)
         y_position = StretchY(200.0f) - num_lines * StretchY(9.0f);
     else

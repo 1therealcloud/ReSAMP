@@ -39,11 +39,11 @@
 #define PED_YELLOW_DURATION 1000
 #define RIOT_BLINK_INTERVAL_MS 1024
 
-UInt8 aTrafficLightColoursR[3] = {0, 255, 255};
-UInt8 aTrafficLightColoursG[3] = {255, 128, 0};
-UInt8 aTrafficLightColoursB[3] = {0, 0, 0};
+uint8 aTrafficLightColoursR[3] = {0, 255, 255};
+uint8 aTrafficLightColoursG[3] = {255, 128, 0};
+uint8 aTrafficLightColoursB[3] = {0, 0, 0};
 
-UInt8 CTrafficLights::ShouldCarStopForLight(CVehicle* pCar, bool bDontCheckLights)
+uint8 CTrafficLights::ShouldCarStopForLight(CVehicle* pCar, bool bDontCheckLights)
 {
     float Offset;
 
@@ -134,9 +134,9 @@ UInt8 CTrafficLights::ShouldCarStopForLight(CVehicle* pCar, bool bDontCheckLight
     return false;
 }
 
-UInt8 CTrafficLights::LightForCars1()
+uint8 CTrafficLights::LightForCars1()
 {
-    UInt32 Time;
+    uint32 Time;
 
     Time = (CTimer::GetTimeInMilliseconds() / CYCLE_TIMER_DIVISOR) & (CYCLE_LENGTH - 1);
     if (Time < CARS1_GREEN_END)
@@ -146,9 +146,9 @@ UInt8 CTrafficLights::LightForCars1()
     return LIGHT_RED;
 }
 
-UInt8 CTrafficLights::LightForCars2()
+uint8 CTrafficLights::LightForCars2()
 {
-    UInt32 Time;
+    uint32 Time;
 
     Time = (CTimer::GetTimeInMilliseconds() / CYCLE_TIMER_DIVISOR) & (CYCLE_LENGTH - 1);
     if (Time < CARS1_YELLOW_END)
@@ -160,19 +160,19 @@ UInt8 CTrafficLights::LightForCars2()
     return LIGHT_RED;
 }
 
-UInt8 CTrafficLights::LightForCars1_Visual()
+uint8 CTrafficLights::LightForCars1_Visual()
 {
     return LightForCars1();
 }
 
-UInt8 CTrafficLights::LightForCars2_Visual()
+uint8 CTrafficLights::LightForCars2_Visual()
 {
     return LightForCars2();
 }
 
-UInt8 CTrafficLights::LightForPeds()
+uint8 CTrafficLights::LightForPeds()
 {
-    UInt32 Time;
+    uint32 Time;
     Time = (CTimer::GetTimeInMilliseconds() / CYCLE_TIMER_DIVISOR) & (CYCLE_LENGTH - 1);
 
     if (Time < CARS2_YELLOW_END)
@@ -187,8 +187,8 @@ UInt8 CTrafficLights::LightForPeds()
 // walk sign is an if chain on an int: a switch gives each case's temporaries slots of their own (0x60 more frame)
 void CTrafficLights::DisplayActualLight(CEntity* pEntity)
 {
-    UInt32 LightState;
-    Int32 BrightLightBase = CBrightLight::TRAFFICLIGHT_GREEN;
+    uint32 LightState;
+    int32 BrightLightBase = CBrightLight::TRAFFICLIGHT_GREEN;
 
     if (pEntity->GetMatrix().GetUp().z < TRAFFIC_LIGHT_MIN_UP_Z)
         return;
@@ -206,12 +206,12 @@ void CTrafficLights::DisplayActualLight(CEntity* pEntity)
 
     CBaseModelInfo* pBaseModel;
     pBaseModel = CModelInfo::GetModelInfo(pEntity->GetModelIndex());
-    UInt32 ThisLight;
+    uint32 ThisLight;
     bool bObjectOrientationToCam = DotProduct(TheCamera.GetMatrix().GetForward(), pEntity->GetMatrix().GetForward()) > 0.0f;
-    Int32 NumEffects = pBaseModel->GetNum2dEffects();
+    int32 NumEffects = pBaseModel->GetNum2dEffects();
     CVector CentralCoors(0.0f, 0.0f, 0.0f);
 
-    for (Int32 C = 0; C < NumEffects; C++)
+    for (int32 C = 0; C < NumEffects; C++)
     {
         C2dEffect* pEffect = pBaseModel->Get2dEffect(C);
 
@@ -342,7 +342,7 @@ bool CTrafficLights::ShouldCarStopForBridge(CVehicle* pCar)
     return false;
 }
 
-Int32 CTrafficLights::FindTrafficLightTypeFromOrientation(float Orientation)
+int32 CTrafficLights::FindTrafficLightTypeFromOrientation(float Orientation)
 {
     if ((Orientation > TRAFFIC_LIGHT_NS_MIN_ANGLE1 && Orientation < TRAFFIC_LIGHT_NS_MAX_ANGLE1) ||
         (Orientation > TRAFFIC_LIGHT_NS_MIN_ANGLE2 && Orientation < TRAFFIC_LIGHT_NS_MAX_ANGLE2))
@@ -355,12 +355,12 @@ float CTrafficLights::FindOrientationForTrafficLightType(CEntity* pEntity)
     return ((180.0f / PI) * (CGeneral::GetATanOfXY(pEntity->GetMatrix().GetForward().x, pEntity->GetMatrix().GetForward().y)));
 }
 
-Int32 CTrafficLights::FindTrafficLightType(CEntity* pEntity)
+int32 CTrafficLights::FindTrafficLightType(CEntity* pEntity)
 {
     return FindTrafficLightTypeFromOrientation(FindOrientationForTrafficLightType(pEntity));
 }
 
-bool CTrafficLights::IsMITrafficLight(Int32 MI)
+bool CTrafficLights::IsMITrafficLight(int32 MI)
 {
     if (MI == MI_TRAFFICLIGHTS || MI == MI_TRAFFICLIGHTS_VERTICAL || MI == MI_TRAFFICLIGHTS_MIAMI || MI == MI_TRAFFICLIGHTS_VEGAS || MI == MI_TRAFFICLIGHTS_TWOVERTICAL ||
         MI == MI_TRAFFICLIGHTS_3 || MI == MI_TRAFFICLIGHTS_4 || MI == MI_TRAFFICLIGHTS_GAY || MI == MI_TRAFFICLIGHTS_5)

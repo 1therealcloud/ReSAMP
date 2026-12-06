@@ -38,7 +38,7 @@ void CAEWaterCannonAudioEntity::Initialise(CWaterCannon* pWaterCannon)
 
 void CAEWaterCannonAudioEntity::Terminate()
 {
-    Int16 i;
+    int16 i;
     for (i = 0; i < AE_WATER_CANNON_MAX; i++)
         UpdateGenericWaterCannonSound(false, i, -1, -1, 1.0f, AE_VOLUME_SILENT, m_vSplashPosition, 1.0f);
 }
@@ -47,9 +47,9 @@ void CAEWaterCannonAudioEntity::Terminate()
 // empty, at AEWaterCannonAudioEntity.cpp:69 between Terminate (:57) and UpdateParameters (:99), as Android's file has it
 void CAEWaterCannonAudioEntity::AddAudioEvent(tAudioEvent AudioEvent, CVector& vPosition) {}
 
-void CAEWaterCannonAudioEntity::UpdateParameters(CAESound* pSound, Int16 PlayTime)
+void CAEWaterCannonAudioEntity::UpdateParameters(CAESound* pSound, int16 PlayTime)
 {
-    Int16 i;
+    int16 i;
     if (PlayTime == -1)
     {
         for (i = 0; i < AE_WATER_CANNON_MAX; i++)
@@ -100,7 +100,7 @@ void CAEWaterCannonAudioEntity::SetSplashInfo(CVector vPosition, float fStrength
     m_fSplashStrength = fStrength;
 }
 
-void CAEWaterCannonAudioEntity::UpdateGenericWaterCannonSound(bool bPlaying, Int16 SoundType, Int16 SlotID, Int16 SoundID, float fFrequency, float fVolume, CVector vPosition,
+void CAEWaterCannonAudioEntity::UpdateGenericWaterCannonSound(bool bPlaying, int16 SoundType, int16 SlotID, int16 SoundID, float fFrequency, float fVolume, CVector vPosition,
                                                               float fRollOff)
 {
     if (bPlaying)

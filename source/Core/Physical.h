@@ -35,7 +35,7 @@ class CPhysical : public CEntity
 {
 public:
     float m_fPrevDistFromCam;   // 0x38
-    UInt32 m_LastCollisionTime; // 0x3c
+    uint32 m_LastCollisionTime; // 0x3c
     struct CPhysicalFlags
     {
         uint32 bExtraHeavy : 1;
@@ -94,7 +94,7 @@ public:
     CPtrNodeDoubleLink* m_pMovingListNode;                           // 0xb4
     uint8 m_nNoOfStaticFrames;                                       // 0xb8
     uint8 m_nNoOfCollisionRecords;                                   // 0xb9
-    UInt8 m_LastMaterialToHaveBeenStandingOn;                        // 0xba
+    uint8 m_LastMaterialToHaveBeenStandingOn;                        // 0xba
     CEntity* m_aCollisionRecordPtrs[PHYSICAL_MAX_COLLISION_RECORDS]; // 0xbc
     float m_fTrueDistanceTravelled;                                  // 0xd4
     float m_fDamageImpulseMagnitude;                                 // 0xd8
@@ -297,7 +297,7 @@ public:
     void ApplyFrictionForce(CVector vecForce, CVector vecOffset);
     bool ApplyFriction(float fAdhesiveLimit, CColPoint& colPoint);
     bool ApplyFriction(CPhysical* pPhysical, float fAdhesiveLimit, CColPoint& colPoint);
-    bool ProcessCollisionSectorList(Int32 x, Int32 y);
-    bool ProcessShiftSectorList(Int32 x, Int32 y);
+    bool ProcessCollisionSectorList(int32 x, int32 y);
+    bool ProcessShiftSectorList(int32 x, int32 y);
     bool ProcessCollisionSectorList_SimpleCar(CRepeatSector* pSectorList);
 };

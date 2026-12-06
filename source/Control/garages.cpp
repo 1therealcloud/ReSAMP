@@ -51,18 +51,18 @@
 #include <string.h>
 
 CGarage CGarages::aGarages[MAX_NUM_GARAGES];
-UInt32 CGarages::NumGarages;
-UInt32 CGarages::MessageStartTime;
-UInt32 CGarages::MessageEndTime;
+uint32 CGarages::NumGarages;
+uint32 CGarages::MessageStartTime;
+uint32 CGarages::MessageEndTime;
 char CGarages::MessageIDString[GARAGE_MESSAGE_ID_SIZE];
-Int32 CGarages::MessageNumberInString;
-Int32 CGarages::MessageNumberInString2;
+int32 CGarages::MessageNumberInString;
+int32 CGarages::MessageNumberInString2;
 bool CGarages::PlayerInGarage;
 bool CGarages::RespraysAreFree;
 bool CGarages::NoResprays;
 bool CGarages::bCamShouldBeOutside;
-UInt32 CGarages::LastTimeHelpMessage;
-Int32 CGarages::LastGaragePlayerWasIn;
+uint32 CGarages::LastTimeHelpMessage;
+int32 CGarages::LastGaragePlayerWasIn;
 extern "C" CGarage* pOldToGarageWeAreIn;
 CGarage* pOldToGarageWeAreIn;
 
@@ -88,7 +88,7 @@ void CGarages::Shutdown()
 
 void CGarages::Init_AfterRestart()
 {
-    for (Int32 Garage = 0; Garage < NumGarages; Garage++)
+    for (int32 Garage = 0; Garage < NumGarages; Garage++)
     {
         aGarages[Garage].Type = aGarages[Garage].OriginalType;
         aGarages[Garage].InitDoorsAtStart();
@@ -100,8 +100,8 @@ void CGarages::Init_AfterRestart()
 
 void CGarages::Update()
 {
-    Int32 Index;
-    static UInt32 GarageToBeTidied = 0;
+    int32 Index;
+    static uint32 GarageToBeTidied = 0;
 
     bCamShouldBeOutside = false;
     pOldToGarageWeAreIn = TheCamera.pToGarageWeAreIn;
@@ -134,8 +134,8 @@ void CGarages::Update()
     }
 }
 
-Int16 CGarages::AddOne(float BaseX, float BaseY, float BaseZ, float Point1X, float Point1Y, float Point2X, float Point2Y, float CeilingZ, UInt8 Type,
-                       UInt32 ModelIndexToBeCollected, char* pName, UInt32 FlagsFromMax)
+int16 CGarages::AddOne(float BaseX, float BaseY, float BaseZ, float Point1X, float Point1Y, float Point2X, float Point2Y, float CeilingZ, uint8 Type,
+                       uint32 ModelIndexToBeCollected, char* pName, uint32 FlagsFromMax)
 {
     aGarages[NumGarages].MinX = MIN(MIN(MIN(BaseX, Point1X), Point2X), Point1X + Point2X - BaseX);
     aGarages[NumGarages].MaxX = MAX(MAX(MAX(BaseX, Point1X), Point2X), Point1X + Point2X - BaseX);
@@ -246,9 +246,9 @@ bool CGarage::SlideDoorClosed()
     return false;
 }
 
-Int16 CGarages::FindGarageIndex(char* pName)
+int16 CGarages::FindGarageIndex(char* pName)
 {
-    Int16 C;
+    int16 C;
 
     for (C = 0; C < NumGarages; C++)
     {
@@ -258,7 +258,7 @@ Int16 CGarages::FindGarageIndex(char* pName)
     return -1;
 }
 
-void CGarages::ChangeGarageType(Int16 NumGarage, UInt8 NewType, UInt32 ModelIndexToBeCollected)
+void CGarages::ChangeGarageType(int16 NumGarage, uint8 NewType, uint32 ModelIndexToBeCollected)
 {
     CGarage* pGarage = &aGarages[NumGarage];
 
@@ -279,9 +279,9 @@ void CGarages::ChangeGarageType(Int16 NumGarage, UInt8 NewType, UInt32 ModelInde
     }
 }
 
-void CGarage::Update(Int32 MyIndex)
+void CGarage::Update(int32 MyIndex)
 {
-    UInt8 NewCol1, NewCol2, NewCol3, NewCol4;
+    uint8 NewCol1, NewCol2, NewCol3, NewCol4;
     bool bChangedColour, bInHeightRange, bChargeMoney, bDone;
     float DistanceSqr;
 
@@ -685,7 +685,7 @@ bool CGarage::IsEntityEntirelyInside3D(CEntity* pEntity, float Margin)
         pEntity->GetPosition().y > MaxY + Margin || pEntity->GetPosition().z < BaseZ - Margin || pEntity->GetPosition().z > CeilingZ + Margin)
         return false;
 
-    Int16 ColSphere;
+    int16 ColSphere;
     CColModel* pColModel = &pEntity->GetColModel();
     CCollisionData* pColData = pColModel->GetCollisionData();
     CVector Center;
@@ -709,7 +709,7 @@ bool CGarage::IsEntityEntirelyOutside(CEntity* pEntity, float Margin)
         pEntity->GetPosition().y < MaxY + Margin)
         return false;
 
-    Int16 ColSphere;
+    int16 ColSphere;
     CColModel* pColModel = &pEntity->GetColModel();
     CCollisionData* pColData = pColModel->GetCollisionData();
     CVector Center;
@@ -747,7 +747,7 @@ bool CGarage::IsEntityTouching3D(CEntity* pEntity)
         pEntity->GetPosition().y > MaxY + Radius || pEntity->GetPosition().z < BaseZ - Radius || pEntity->GetPosition().z > CeilingZ + Radius)
         return false;
 
-    Int32 ColSphere;
+    int32 ColSphere;
     CColModel* pColModel = &pEntity->GetColModel();
     CCollisionData* pColData = pColModel->GetCollisionData();
     CVector Center;
@@ -774,7 +774,7 @@ bool CGarage::IsAnyOtherCarTouchingGarage(CVehicle* pException)
         {
             if (IsEntityTouching3D(pVehicle))
             {
-                Int32 ColSphere;
+                int32 ColSphere;
                 CColModel* pColModel = &pVehicle->GetColModel();
                 CCollisionData* pColData = pColModel->GetCollisionData();
                 CVector Center;
@@ -804,7 +804,7 @@ void CGarage::ThrowCarsNearDoorOutOfGarage(CVehicle* pException)
         {
             if (IsEntityTouching3D(pVehicle))
             {
-                Int32 ColSphere;
+                int32 ColSphere;
                 CColModel* pColModel = &pVehicle->GetColModel();
                 CCollisionData* pColData = pColModel->GetCollisionData();
                 CVector Center;
@@ -888,7 +888,7 @@ void CGarage::BuildRotatedDoorMatrix(CEntity* pDoor, float RotationAmount)
     pDoor->GetMatrix().zz = UpVector.z;
 }
 
-void CGarages::TriggerMessage(char* pMessageID, Int16 NumberInString, UInt16 Duration, Int16 NumberInString2)
+void CGarages::TriggerMessage(char* pMessageID, int16 NumberInString, uint16 Duration, int16 NumberInString2)
 {
     if (strcmp(pMessageID, MessageIDString) == 0 && CTimer::GetTimeInMilliseconds() >= MessageStartTime && CTimer::GetTimeInMilliseconds() <= MessageEndTime)
     {
@@ -910,7 +910,7 @@ void CGarages::TriggerMessage(char* pMessageID, Int16 NumberInString, UInt16 Dur
     }
 }
 
-bool CGarages::IsGarageOpen(Int16 NumGarage)
+bool CGarages::IsGarageOpen(int16 NumGarage)
 {
     CGarage* pGarage = &aGarages[NumGarage];
 
@@ -944,7 +944,7 @@ float CGarage::CalcDistToGarageRectangleSquared(float X, float Y)
 
 bool CGarages::IsPointInAGarageCameraZone(CVector Coors)
 {
-    Int32 Index;
+    int32 Index;
 
     for (Index = 0; Index < MAX_NUM_GARAGES; Index++)
     {
@@ -959,7 +959,7 @@ bool CGarages::CameraShouldBeOutside()
     return bCamShouldBeOutside;
 }
 
-float CGarages::FindDoorHeightForMI(UInt32 MI)
+float CGarages::FindDoorHeightForMI(uint32 MI)
 {
     return CModelInfo::GetColModel(MI).GetBoundBox().m_vecMax.z - CModelInfo::GetModelInfo(MI)->GetColModel().GetBoundBox().m_vecMin.z - GARAGE_DOOR_HEIGHT_MARGIN;
 }
@@ -992,7 +992,7 @@ void CGarage::TidyUpGarageClose()
     CVehiclePool& pool = CPools::GetVehiclePool();
     CVehicle* pVeh;
     int32 i = pool.GetSize();
-    Int32 ColSphere;
+    int32 ColSphere;
     CVector Center;
     bool bRemove;
 
@@ -1040,9 +1040,9 @@ void CGarage::TidyUpGarageClose()
 
 void CGarages::PlayerArrestedOrDied()
 {
-    Int32 Index;
+    int32 Index;
     // unused
-    static UInt32 GarageToBeTidied;
+    static uint32 GarageToBeTidied;
 
     for (Index = 0; Index < MAX_NUM_GARAGES; Index++)
     {
@@ -1086,7 +1086,7 @@ void CGarage::FindDoorsWithGarage(CObject** ppDoor1, CObject** ppDoor2)
 {
     *ppDoor1 = *ppDoor2 = NULL;
 
-    Int8 OurIndex = this - CGarages::aGarages;
+    int8 OurIndex = this - CGarages::aGarages;
 
     float Dist1 = 99999.9f;
     float Dist2 = 99999.9f;
@@ -1096,7 +1096,7 @@ void CGarage::FindDoorsWithGarage(CObject** ppDoor1, CObject** ppDoor2)
 
     CObjectPool& ObjectPool = CPools::GetObjectPool();
     CObject* pObj;
-    Int32 i = ObjectPool.GetSize();
+    int32 i = ObjectPool.GetSize();
 
     while (i--)
     {
@@ -1182,7 +1182,7 @@ bool CGarage::IsPointInsideGarage(CVector Point, float Margin)
 
 bool CGarages::IsPointWithinAnyGarage(CVector& Point)
 {
-    Int32 Garage;
+    int32 Garage;
 
     for (Garage = 0; Garage < MAX_NUM_GARAGES; Garage++)
     {
@@ -1199,12 +1199,12 @@ bool CGarages::IsPointWithinAnyGarage(CVector& Point)
     return false;
 }
 
-Int32 CGarages::FindGarageForObject(CObject* pObject)
+int32 CGarages::FindGarageForObject(CObject* pObject)
 {
     float ClosestDist = 99999.9f;
-    Int32 ClosestGarage = -1;
+    int32 ClosestGarage = -1;
 
-    for (Int32 G = 0; G < NumGarages; G++)
+    for (int32 G = 0; G < NumGarages; G++)
     {
         if (aGarages[G].IsPointInsideGarage(pObject->GetPosition(), GARAGE_DOOR_SEARCH_MARGIN))
         {
@@ -1257,7 +1257,7 @@ void CObject::ProcessGarageDoorBehaviour()
     }
 }
 
-bool CGarages::IsModelIndexADoor(Int32 MI)
+bool CGarages::IsModelIndexADoor(int32 MI)
 {
     if (MI >= 0)
     {

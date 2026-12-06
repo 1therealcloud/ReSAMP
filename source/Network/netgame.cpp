@@ -1316,7 +1316,7 @@ static void NetGuiSetup()
 }
 
 // script mission audio slot 1
-static const UInt8 SOUND_SLOT = 0;
+static const uint8 SOUND_SLOT = 0;
 
 enum
 {
@@ -1354,7 +1354,7 @@ void NetPlaySound(int iSound, const CVector& vecPos)
     else if (iSound < 1000)
         AEAmbienceTrackManager.PlaySpecialMissionAmbienceTrack(iSound);
     else if (iSound < 2000)
-        AudioEngine.ReportMissionAudioEvent((UInt16)iSound, vecSound); // opcode 018c
+        AudioEngine.ReportMissionAudioEvent((uint16)iSound, vecSound); // opcode 018c
     else
     {
         // opcodes 040d, 03cf, 03d7

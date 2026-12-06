@@ -86,11 +86,11 @@
 // 96a8b1), then those with a zero initialiser in definition order (bPlayersCannotTargetEachother at 96a8b2 to
 // nPrintFocusHelpCounter at 96a8b8: class K, #3296), then the header constants and the constructed ones
 // (SkipDestination at 96a8d4 to SavedWeaponSlots at 96a9b8)
-UInt8 CGameLogic::ActivePlayers;
-UInt8 CGameLogic::GameState;
-UInt32 CGameLogic::TimeOfLastEvent;
+uint8 CGameLogic::ActivePlayers;
+uint8 CGameLogic::GameState;
+uint32 CGameLogic::TimeOfLastEvent;
 bool CGameLogic::bPenaltyForDeathApplies = true;
-Int32 CGameLogic::NumAfterDeathStartPoints;
+int32 CGameLogic::NumAfterDeathStartPoints;
 CVector CGameLogic::AfterDeathStartPoints[MAX_AFTER_DEATH_START_POINTS];
 float CGameLogic::AfterDeathStartPointOrientations[MAX_AFTER_DEATH_START_POINTS];
 
@@ -108,11 +108,11 @@ void CGameLogic::InitAtStartOfGame()
 void CGameLogic::Update()
 {
     CPlayerInfo* pPlayerInfo;
-    UInt32 TimeSinceEvent, OldTimeSinceEvent;
+    uint32 TimeSinceEvent, OldTimeSinceEvent;
     float NewHeading;
     CVector vCurrentPos;
 
-    for (Int32 P = 0; P < 2; P++)
+    for (int32 P = 0; P < 2; P++)
     {
         pPlayerInfo = &CWorld::Players[P];
         if (pPlayerInfo->pPed && pPlayerInfo->PlayerState == CPlayerInfo::PLAYERSTATE_PLAYING)
@@ -335,10 +335,10 @@ void CGameLogic::RestorePlayerStuffDuringResurrection(CPlayerPed* pPlayerPed, CV
     TheCamera.DistanceToWater = 99999.9f;
 }
 
-void CGameLogic::PassTime(UInt32 GameMinutes)
+void CGameLogic::PassTime(uint32 GameMinutes)
 {
-    Int32 Minutes;
-    Int32 Hours;
+    int32 Minutes;
+    int32 Hours;
     int32 Days;
 
     Minutes = CClock::GetGameClockMinutes() + GameMinutes;
@@ -423,10 +423,10 @@ float CGameLogic::CalcDistanceToForbiddenTrainCrossing(CVector Point, CVector Fo
     return MinDistance;
 }
 
-Int32 CGameLogic::FindCityClosestToPoint(CVector Point)
+int32 CGameLogic::FindCityClosestToPoint(CVector Point)
 {
     float NearestDist = (Point - CVector(1670.0f, -1137.0f, 0.0f)).Magnitude2D();
-    Int32 NearestCity = LEVEL_LOSANGELES;
+    int32 NearestCity = LEVEL_LOSANGELES;
 
     float TestDist = (Point - CVector(2161.0f, 2140.0f, 0.0f)).Magnitude2D();
     if (TestDist < NearestDist)

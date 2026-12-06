@@ -58,7 +58,7 @@ public:
     {
         ms_lastPositionSearched = 0;
     }
-    static CBaseModelInfo* GetModelInfoUInt16(const char* pName, UInt16* pIndex);
+    static CBaseModelInfo* GetModelInfoUInt16(const char* pName, uint16* pIndex);
     static CBaseModelInfo* GetModelInfo(const char* pName, int32* pIndex);
     static CBaseModelInfo* GetModelInfo(const char* pName, int32 start, int32 end);
     static CBaseModelInfo* GetModelInfoFromHashKey(uint32 key, int32* pIndex);

@@ -128,7 +128,7 @@ public:
     }
     static bool Save();
     static bool Load();
-    static bool PoliceDontCareAboutCrimesAgainstPedType(Int32 PedType);
+    static bool PoliceDontCareAboutCrimesAgainstPedType(int32 PedType);
 };
 
 enum ePedStats

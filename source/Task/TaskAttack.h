@@ -408,14 +408,14 @@ public:
     static eMeleeCombo GetComboType(char* pComboName);
     static void LoadMeleeData();
     static uint8 GetHitLevel(const char* pString);
-    static Int16 GetHitSound(const int32 nHitSound);
+    static int16 GetHitSound(const int32 nHitSound);
 
 private:
     void StartAnim(CPed* pPed, int nNewMove);
     int8 GetAvailableComboSet(CPed* pPed, int8 nNextCommand);
     void SetPlayerMoveAnim(CPlayerPed* pPlayerPed);
     CPed* FightHitPed(CPed* pPed, CPed* pHitPed, CVector& vecHitPoint, CVector& vecDelta, int16 nColPieceType);
-    void FightHitObj(CPed* pPed, CObject* pHitObj, CVector& vecHitPoint, CVector& vecDelta, int16 nColPieceType, UInt8 nColSurfaceType);
+    void FightHitObj(CPed* pPed, CObject* pHitObj, CVector& vecHitPoint, CVector& vecDelta, int16 nColPieceType, uint8 nColSurfaceType);
     uint8 FightStrike(CPed* pPed, CVector& vec);
     int16 ChooseAttackPlayer(CPed* pPed);
     int16 ChooseAttackAI(CPed* pPed);
@@ -424,7 +424,7 @@ private:
 public:
     static void FinishMeleeAnimCB(CAnimBlendAssociation* pAnim, void* pData);
     void FightSetUpCol(float fRadius);
-    void FightHitCar(CPed* pPed, CVehicle* pHitCar, CVector& vecHitPoint, CVector& vecDelta, int16 nColPieceType, UInt8 nColSurfaceType);
+    void FightHitCar(CPed* pPed, CVehicle* pHitCar, CVector& vecHitPoint, CVector& vecDelta, int16 nColPieceType, uint8 nColSurfaceType);
 };
 
 // 0x24 bytes

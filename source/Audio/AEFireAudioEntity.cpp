@@ -12,7 +12,7 @@
 
 float gfFireFrequencyVariations[5] = {1.16f, 1.08f, 1.0f, 0.92f, 0.84f};
 
-Int8 CAEFireAudioEntity::m_snLastFireFrequencyIndex;
+int8 CAEFireAudioEntity::m_snLastFireFrequencyIndex;
 
 void CAEFireAudioEntity::Initialise(FxSystem_c* pParent)
 {
@@ -48,7 +48,7 @@ void CAEFireAudioEntity::AddAudioEvent(tAudioEvent AudioEvent, CVector& vPositio
     }
 }
 
-void CAEFireAudioEntity::UpdateParameters(CAESound* pSound, Int16 PlayTime)
+void CAEFireAudioEntity::UpdateParameters(CAESound* pSound, int16 PlayTime)
 {
     float fOldEmittedVolume;
     RwMatrix mFireMatrix;
@@ -103,7 +103,7 @@ void CAEFireAudioEntity::UpdateParameters(CAESound* pSound, Int16 PlayTime)
 
 void CAEFireAudioEntity::PlayFireSounds(tAudioEvent AudioEvent, CVector& vPosition)
 {
-    Int8 FireFrequencyIndex;
+    int8 FireFrequencyIndex;
     float fEventVolume;
     CAESound LocalSound;
 

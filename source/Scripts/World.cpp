@@ -58,7 +58,7 @@ struct tWorldObject
     const char* pModel;
     float x, y, z;
     float heading;
-    UInt8 flags;
+    uint8 flags;
 };
 
 // INITIAL's doors, posters and shutters, in script order
@@ -138,27 +138,27 @@ static const char* s_initialEntryExitsOff[] = {
 struct tGarageType
 {
     const char* pName;
-    UInt8 type;
+    uint8 type;
 };
 
 static const tGarageType s_garageTypes[] = {
     {"BODLAWN", 38}, {"MODLAST", 36}, {"MDSSFSE", 38}, {"MDS1SFS", 37}, {"VECMOD", 38},
 };
 
-static UInt32 s_nNextStatReset;
+static uint32 s_nNextStatReset;
 
 // opcode helpers: each mirrors its handler in Control/script*.cpp
 
-static Int32 GetModelIndex(const char* pName)
+static int32 GetModelIndex(const char* pName)
 {
-    Int32 index = -1;
+    int32 index = -1;
     CModelInfo::GetModelInfo(pName, &index);
     return index;
 }
 
 static CObject* CreateObject(const char* pModel, const CVector& pos, bool bOffset)
 {
-    Int32 modelIndex = GetModelIndex(pModel);
+    int32 modelIndex = GetModelIndex(pModel);
     if (modelIndex < 0)
         return NULL;
 
@@ -292,11 +292,11 @@ static CObject* CreateWorldObject(const tWorldObject& def)
 
 static void SetVisibilityOfClosestObjectOfType(const CVector& pos, float radius, const char* pModel, bool bVisible)
 {
-    Int32 modelIndex = GetModelIndex(pModel);
+    int32 modelIndex = GetModelIndex(pModel);
     if (modelIndex < 0)
         return;
 
-    Int16 numEntities;
+    int16 numEntities;
     CEntity* apEntities[SCRIPT_MAX_ENTITIES_FOUND_WORLD];
     CWorld::FindObjectsOfTypeInRange(modelIndex, pos, radius, true, &numEntities, SCRIPT_MAX_ENTITIES_FOUND_WORLD, apEntities, true, false, false, true, true);
     if (numEntities == 0)
@@ -304,7 +304,7 @@ static void SetVisibilityOfClosestObjectOfType(const CVector& pos, float radius,
 
     CEntity* pClosest = NULL;
     float closestDist = radius * 2.0f;
-    for (Int16 i = 0; i < numEntities; i++)
+    for (int16 i = 0; i < numEntities; i++)
     {
         float dist = (apEntities[i]->GetPosition() - pos).Magnitude();
         if (dist < closestDist)
@@ -320,16 +320,16 @@ static void SetVisibilityOfClosestObjectOfType(const CVector& pos, float radius,
     }
 }
 
-static void ChangeGarageType(const char* pName, UInt8 type)
+static void ChangeGarageType(const char* pName, uint8 type)
 {
     char name[16];
     strncpy(name, pName, sizeof(name));
-    Int16 index = CGarages::FindGarageIndex(name);
+    int16 index = CGarages::FindGarageIndex(name);
     if (index >= 0)
         CGarages::ChangeGarageType(index, type, 0);
 }
 
-static void PrintWithNumbers(const char* pLabel, UInt32 duration, UInt16 colour, Int32 n1, Int32 n2 = -1, Int32 n3 = -1, Int32 n4 = -1, Int32 n5 = -1, Int32 n6 = -1)
+static void PrintWithNumbers(const char* pLabel, uint32 duration, uint16 colour, int32 n1, int32 n2 = -1, int32 n3 = -1, int32 n4 = -1, int32 n5 = -1, int32 n6 = -1)
 {
     CMessages::AddMessageWithNumber(TheText.Get(pLabel), duration, colour, n1, n2, n3, n4, n5, n6, CScriptState::bAddNextMessageToPreviousBriefs);
     CScriptState::bAddNextMessageToPreviousBriefs = true;
@@ -412,7 +412,7 @@ void CScriptWorld::InitMain()
     CreatePlayer(CVector(1505.07f, -892.11f, 58.73f));
     CPad::GetPad(0)->bDisablePlayerDisplayVitalStats = TRUE;
 
-    for (UInt32 i = 0; i < WORLD_ARRAY_SIZE(s_mainEntryExitsOn); i++)
+    for (uint32 i = 0; i < WORLD_ARRAY_SIZE(s_mainEntryExitsOn); i++)
         CEntryExitManager::SetEnabledByName(s_mainEntryExitsOn[i], true);
 
     CCullZones::bMilitaryZonesDisabled = true;
@@ -435,7 +435,7 @@ void CScriptWorld::InitInitial()
     CRestart::AddHospitalRestartPoint(CVector(2488.56f, -1666.86f, 12.8757f), 200.0f, 0);
 
     CObject* pObj;
-    for (UInt32 i = 0; i < WORLD_ARRAY_SIZE(s_initialObjects); i++)
+    for (uint32 i = 0; i < WORLD_ARRAY_SIZE(s_initialObjects); i++)
     {
         CreateWorldObject(s_initialObjects[i]);
 
@@ -528,22 +528,22 @@ void CScriptWorld::InitInitial()
         }
     }
 
-    for (UInt32 i = 0; i < WORLD_ARRAY_SIZE(s_garageTypes); i++)
+    for (uint32 i = 0; i < WORLD_ARRAY_SIZE(s_garageTypes); i++)
         ChangeGarageType(s_garageTypes[i].pName, s_garageTypes[i].type);
 
-    for (UInt32 i = 0; i < WORLD_ARRAY_SIZE(s_initialEntryExitsOff); i++)
+    for (uint32 i = 0; i < WORLD_ARRAY_SIZE(s_initialEntryExitsOff); i++)
         CEntryExitManager::SetEnabledByName(s_initialEntryExitsOff[i], false);
 }
 
 void CScriptWorld::InitInitil2()
 {
-    for (UInt32 i = 0; i < WORLD_ARRAY_SIZE(s_carrierLifts); i++)
+    for (uint32 i = 0; i < WORLD_ARRAY_SIZE(s_carrierLifts); i++)
         CreateWorldObject(s_carrierLifts[i]);
 
-    for (UInt32 i = 0; i < WORLD_ARRAY_SIZE(s_searchLights); i++)
+    for (uint32 i = 0; i < WORLD_ARRAY_SIZE(s_searchLights); i++)
     {
         const tSearchLight& light = s_searchLights[i];
-        Int32 lightIndex =
+        int32 lightIndex =
             CScriptState::AddScriptSearchLight(light.source.x, light.source.y, light.source.z, NULL, light.pointAt.x, light.pointAt.y, light.pointAt.z, light.radius, 0.5f);
         CObject* pBulb = CreateObject("A51_SPOTBULB", light.object, false);
         CObject* pHousing = CreateObject("A51_SPOTHOUSING", light.object, false);
@@ -596,21 +596,21 @@ enum
     HJ_IN_AIR,
 };
 
-static Int32 s_hjState = HJ_IDLE;
-static Int32 s_hjVehicle = -1;
-static Int32 s_hjFrames;       // $1301
+static int32 s_hjState = HJ_IDLE;
+static int32 s_hjVehicle = -1;
+static int32 s_hjFrames;       // $1301
 static bool s_hjStarted;       // $1291
 static bool s_hjUpsideDown;    // $1295
-static Int32 s_hjFlips;        // $1296
+static int32 s_hjFlips;        // $1296
 static float s_hjHeading;      // $1314
 static float s_hjLastHeading;  // $1315
 static float s_hjRotation;     // $1318
-static Int32 s_hjSpins;        // $1300
+static int32 s_hjSpins;        // $1300
 static CVector s_hjStart;      // $1308-$1310
 static float s_hjZ;            // $1307
 static float s_hjMaxZ;         // $1304
 static bool s_hjPassengerSaid; // $1340
-static Int32 s_hjTwoWheelFeet; // $1322, which the scm's metric message prints stale
+static int32 s_hjTwoWheelFeet; // $1322, which the scm's metric message prints stale
 
 static CVehicle* GetHJVehicle()
 {
@@ -619,7 +619,7 @@ static CVehicle* GetHJVehicle()
 
 static bool IsCarInAirProper(CVehicle* pVehicle)
 {
-    for (Int32 i = 0; i < pVehicle->m_nNoOfCollisionRecords; i++)
+    for (int32 i = 0; i < pVehicle->m_nNoOfCollisionRecords; i++)
     {
         CEntity* pEntity = pVehicle->m_aCollisionRecordPtrs[i];
         if (pEntity && (pEntity->GetIsTypeBuilding() || pEntity->GetIsTypeVehicle()))
@@ -649,11 +649,11 @@ static bool IsCarDead(CVehicle* pVehicle)
 
 static void ProcessWheelieStats(CPlayerInfo* pPlayer)
 {
-    Int32 twoWheelsTime = pPlayer->nBestCarTwoWheelsTimeMs;
+    int32 twoWheelsTime = pPlayer->nBestCarTwoWheelsTimeMs;
     float twoWheelsDist = pPlayer->fBestCarTwoWheelsDistM;
-    Int32 wheelieTime = pPlayer->nBestBikeWheelieTimeMs;
+    int32 wheelieTime = pPlayer->nBestBikeWheelieTimeMs;
     float wheelieDist = pPlayer->fBestBikeWheelieDistM;
-    Int32 stoppieTime = pPlayer->nBestBikeStoppieTimeMs;
+    int32 stoppieTime = pPlayer->nBestBikeStoppieTimeMs;
     float stoppieDist = pPlayer->fBestBikeStoppieDistM;
     pPlayer->nBestCarTwoWheelsTimeMs = 0;
     pPlayer->fBestCarTwoWheelsDistM = 0.0f;
@@ -665,38 +665,38 @@ static void ProcessWheelieStats(CPlayerInfo* pPlayer)
     if (twoWheelsDist > 0.0f)
     {
         twoWheelsTime /= 1000;
-        Int32 dist = (Int32)twoWheelsDist;
-        Int32 bonus = (twoWheelsTime + dist) / 2;
+        int32 dist = (int32)twoWheelsDist;
+        int32 bonus = (twoWheelsTime + dist) / 2;
         pPlayer->Score += bonus;
         if (!CLocalisation::Metric())
-            s_hjTwoWheelFeet = (Int32)(twoWheelsDist / 0.3f);
+            s_hjTwoWheelFeet = (int32)(twoWheelsDist / 0.3f);
         PrintWithNumbers("WHEEL02", 3000, 1, bonus, s_hjTwoWheelFeet, twoWheelsTime);
     }
 
     if (wheelieDist > 0.0f)
     {
         wheelieTime /= 1000;
-        Int32 dist = (Int32)wheelieDist;
-        Int32 frac = (Int32)((wheelieDist - (float)dist) * 100.0f);
-        Int32 bonus = dist * 2 / 5 / 2;
+        int32 dist = (int32)wheelieDist;
+        int32 frac = (int32)((wheelieDist - (float)dist) * 100.0f);
+        int32 bonus = dist * 2 / 5 / 2;
         pPlayer->Score += bonus;
         if (CLocalisation::Metric())
             PrintWithNumbers("WHEEL06", 3000, 1, bonus, dist, frac, wheelieTime);
         else
-            PrintWithNumbers("WHEEL07", 3000, 1, bonus, (Int32)(wheelieDist / 0.3f), wheelieTime);
+            PrintWithNumbers("WHEEL07", 3000, 1, bonus, (int32)(wheelieDist / 0.3f), wheelieTime);
     }
 
     if (stoppieDist > 0.0f)
     {
         stoppieTime /= 1000;
-        Int32 dist = (Int32)stoppieDist;
-        Int32 frac = (Int32)((stoppieDist - (float)dist) * 100.0f);
-        Int32 bonus = dist / 2;
+        int32 dist = (int32)stoppieDist;
+        int32 frac = (int32)((stoppieDist - (float)dist) * 100.0f);
+        int32 bonus = dist / 2;
         pPlayer->Score += bonus;
         if (CLocalisation::Metric())
             PrintWithNumbers("WHEEL11", 3000, 1, bonus, dist, frac, stoppieTime);
         else
-            PrintWithNumbers("WHEEL12", 3000, 1, bonus, (Int32)(stoppieDist / 0.3f), stoppieTime);
+            PrintWithNumbers("WHEEL12", 3000, 1, bonus, (int32)(stoppieDist / 0.3f), stoppieTime);
     }
 }
 
@@ -717,25 +717,25 @@ static void HJSample(CVehicle* pVehicle)
 
 static void HJFinish(CPlayerInfo* pPlayer, CVehicle* pVehicle)
 {
-    Int32 distance = 0;     // $1299
-    Int32 distanceFrac = 0; // $1298
-    Int32 height = 0;       // $1292
-    Int32 heightFrac = 0;   // $1297
+    int32 distance = 0;     // $1299
+    int32 distanceFrac = 0; // $1298
+    int32 height = 0;       // $1292
+    int32 heightFrac = 0;   // $1297
 
     if (s_hjStarted)
     {
         CVector pos = pVehicle->GetPosition();
         float dist = (CVector2D(pos) - CVector2D(s_hjStart)).Magnitude();
-        distance = (Int32)dist;
+        distance = (int32)dist;
         s_hjMaxZ -= s_hjStart.z;
-        height = (Int32)s_hjMaxZ;
-        distanceFrac = (Int32)((dist - (float)distance) * 100.0f);
+        height = (int32)s_hjMaxZ;
+        distanceFrac = (int32)((dist - (float)distance) * 100.0f);
         s_hjMaxZ -= (float)height;
-        heightFrac = (Int32)(s_hjMaxZ * 100.0f);
+        heightFrac = (int32)(s_hjMaxZ * 100.0f);
     }
 
     // the scm tests the height's fraction here, so this one never counts
-    Int32 stunts = 0;
+    int32 stunts = 0;
     if (s_hjMaxZ > 4.0f)
         stunts++;
     if (distance > 40)
@@ -747,7 +747,7 @@ static void HJFinish(CPlayerInfo* pPlayer, CVehicle* pVehicle)
     if (stunts <= 0)
         return;
 
-    Int32 bonus = s_hjFlips * 180 + s_hjSpins + distance * 6 + height * 45;
+    int32 bonus = s_hjFlips * 180 + s_hjSpins + distance * 6 + height * 45;
     bonus = bonus * stunts / 3 / 5;
     pPlayer->Score += bonus;
 
@@ -760,7 +760,7 @@ static void HJFinish(CPlayerInfo* pPlayer, CVehicle* pVehicle)
     if (CLocalisation::Metric())
         PrintWithNumbers("HJSTAT", 5000, 5, distance, distanceFrac, height, heightFrac, s_hjFlips, s_hjSpins);
     else
-        PrintWithNumbers("HJSTATF", 5000, 5, (Int32)(distance / 0.3f), (Int32)(height / 0.3f), s_hjFlips, s_hjSpins);
+        PrintWithNumbers("HJSTATF", 5000, 5, (int32)(distance / 0.3f), (int32)(height / 0.3f), s_hjFlips, s_hjSpins);
 }
 
 void CScriptWorld::ProcessStuntBonus()
@@ -796,7 +796,7 @@ void CScriptWorld::ProcessStuntBonus()
         if (turn < 0.0f)
             turn = -turn;
         s_hjRotation += turn;
-        s_hjSpins = (Int32)s_hjRotation;
+        s_hjSpins = (int32)s_hjRotation;
 
         if (s_hjZ > s_hjMaxZ)
             s_hjMaxZ = s_hjZ;

@@ -23,7 +23,7 @@
 // PreRender's steer-angle conversion is Maths.h's DEGTORAD: libGTASA's row 1089:40 puts the multiply and the divide in
 // one column (was written out, `x * PI / 180.0f`)
 
-CBmx::CBmx(int nModelIndex, UInt8 CreatedBy) : CBike(nModelIndex, CreatedBy)
+CBmx::CBmx(int nModelIndex, uint8 CreatedBy) : CBike(nModelIndex, CreatedBy)
 {
     CVehicleModelInfo* pModelInfo = (CVehicleModelInfo*)CModelInfo::GetModelInfo(nModelIndex);
 

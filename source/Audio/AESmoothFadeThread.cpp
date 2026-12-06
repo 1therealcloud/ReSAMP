@@ -60,12 +60,12 @@ void CAESmoothFadeThread::CancelFade(CAESoundBuffer* oalSource)
     }
 }
 
-bool CAESmoothFadeThread::RequestFade(CAESoundBuffer* oalSource, float finishVolume, Int16 duration, bool shouldStop)
+bool CAESmoothFadeThread::RequestFade(CAESoundBuffer* oalSource, float finishVolume, int16 duration, bool shouldStop)
 {
     bool foundSlot;
     float currentVol;
     int slot;
-    UInt32 status;
+    uint32 status;
 
     foundSlot = false;
 
@@ -166,14 +166,14 @@ void CAESmoothFadeThread::SetBufferVolume(CAESoundBuffer* oalSource, float volum
         }
     }
 
-    oalSource->SetVolume((Int32)(volume * 100.0f));
+    oalSource->SetVolume((int32)(volume * 100.0f));
 }
 
 void CAESmoothFadeThread::Service()
 {
     float currentVol;
 
-    m_currentTime = (UInt32)CAEAudioUtility::GetCurrentTimeInMilliseconds();
+    m_currentTime = (uint32)CAEAudioUtility::GetCurrentTimeInMilliseconds();
 
     for (int i = 0; i < MAX_SMOOTH_FADE_REQUESTS; i++)
     {
@@ -187,7 +187,7 @@ void CAESmoothFadeThread::Service()
 
                     if (m_fadeRequests[i].shouldStop || currentVol == m_fadeRequests[i].currentVol || CMaths::Eq(currentVol, m_fadeRequests[i].currentVol, 0.01f))
                     {
-                        m_fadeRequests[i].oalSource->SetVolume((Int32)(m_fadeRequests[i].finishVol * 100.0f));
+                        m_fadeRequests[i].oalSource->SetVolume((int32)(m_fadeRequests[i].finishVol * 100.0f));
 
                         if (m_fadeRequests[i].shouldStop)
                             m_fadeRequests[i].oalSource->Stop();
@@ -207,7 +207,7 @@ void CAESmoothFadeThread::Service()
 
                     currentVol = (float)(m_currentTime - m_fadeRequests[i].timeRequested) / m_fadeRequests[i].duration;
                     m_fadeRequests[i].currentVol = m_fadeRequests[i].startVol + CMaths::Log10(currentVol * LinearVolDiff + 1.0f) * 20.0f;
-                    m_fadeRequests[i].oalSource->SetVolume((Int32)(m_fadeRequests[i].currentVol * 100.0f));
+                    m_fadeRequests[i].oalSource->SetVolume((int32)(m_fadeRequests[i].currentVol * 100.0f));
                 }
             }
         }

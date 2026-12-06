@@ -14,12 +14,12 @@ public:
     // the original has one destructor, 4dfb20, in AEPCBankLoader.cpp's run, which CAEAudioHardware::Terminate calls.
     // Implicit, it was an inline copy of AEAudioHardwarePC.cpp's (#3751)
     ~CAEMP3BankLoader() {}
-    bool IsSoundBankLoaded(UInt16 BankID, Int16 BankSlotID);
-    bool GetSoundBankLoadingStatus(UInt16 BankID, Int16 BankSlotID);
-    void* GetSoundBuffer(UInt16 SoundID, Int16 BankSlotID, UInt32* pNumBytes, UInt16* pFrequency);
-    int GetLoopOffset(UInt16 SoundID, Int16 BankSlotID);
-    bool IsSoundLoaded(UInt16 BankID, UInt16 SoundID, Int16 BankSlotID);
-    UInt8 GetSoundLoadingStatus(UInt16 BankID, UInt16 SoundID, Int16 BankSlotID);
-    void LoadSoundBank(UInt16 BankID, Int16 BankSlotID);
-    void LoadSound(UInt16 BankID, UInt16 SoundID, Int16 BankSlotID);
+    bool IsSoundBankLoaded(uint16 BankID, int16 BankSlotID);
+    bool GetSoundBankLoadingStatus(uint16 BankID, int16 BankSlotID);
+    void* GetSoundBuffer(uint16 SoundID, int16 BankSlotID, uint32* pNumBytes, uint16* pFrequency);
+    int GetLoopOffset(uint16 SoundID, int16 BankSlotID);
+    bool IsSoundLoaded(uint16 BankID, uint16 SoundID, int16 BankSlotID);
+    uint8 GetSoundLoadingStatus(uint16 BankID, uint16 SoundID, int16 BankSlotID);
+    void LoadSoundBank(uint16 BankID, int16 BankSlotID);
+    void LoadSound(uint16 BankID, uint16 SoundID, int16 BankSlotID);
 };

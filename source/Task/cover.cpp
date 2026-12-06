@@ -30,18 +30,18 @@
 // bRenderCoverPoints is read by nothing on PC, but its slot at c197a0 is what puts m_aPoints 8-aligned at c197c8,
 // where the original's code reads it, 0x24 after m_NumPoints (#3736)
 CCoverPoint CCover::m_aPoints[NUM_COVERPOINTS];
-Int32 CCover::m_NumPoints;
+int32 CCover::m_NumPoints;
 CPtrListDoubleLink CCover::m_ListOfProcessedBuildings;
 bool CCover::bRenderCoverPoints;
-Int32 CCover::LastTimeRecorded = 0;
-Int32 CCover::SlowestTimeRecorded = 0;
+int32 CCover::LastTimeRecorded = 0;
+int32 CCover::SlowestTimeRecorded = 0;
 
 void CCover::Init()
 {
     m_NumPoints = 0;
     m_ListOfProcessedBuildings.Flush();
 
-    for (Int32 C = 0; C < NUM_COVERPOINTS; C++)
+    for (int32 C = 0; C < NUM_COVERPOINTS; C++)
     {
         m_aPoints[C].m_Type = COVTYPE_NONE;
     }
@@ -53,9 +53,9 @@ void CCover::Init()
 // every earlier probe of 26-57 extra symbols or 4-5 extra temporaries stood in for).
 void CCover::Update()
 {
-    Int32 i;
+    int32 i;
 
-    for (Int32 C = 0; C < NUM_COVERPOINTS; C++)
+    for (int32 C = 0; C < NUM_COVERPOINTS; C++)
     {
         switch (m_aPoints[C].m_Type)
         {
@@ -163,10 +163,10 @@ void CCover::Update()
             const float Right = FindPlayerCoors().x + COVER_BUILDING_RANGE;
             const float Top = FindPlayerCoors().y + COVER_BUILDING_RANGE;
 
-            const int32 nLeft = MAX((Int32)CMaths::Floor(Left / 50.0f + 60.0f), 0);
-            const int32 nBottom = MAX((Int32)CMaths::Floor(Bottom / 50.0f + 60.0f), 0);
-            const int32 nRight = MIN((Int32)CMaths::Floor(Right / 50.0f + 60.0f), NUM_SECTORS_X - 1);
-            const int32 nTop = MIN((Int32)CMaths::Floor(Top / 50.0f + 60.0f), NUM_SECTORS_Y - 1);
+            const int32 nLeft = MAX((int32)CMaths::Floor(Left / 50.0f + 60.0f), 0);
+            const int32 nBottom = MAX((int32)CMaths::Floor(Bottom / 50.0f + 60.0f), 0);
+            const int32 nRight = MIN((int32)CMaths::Floor(Right / 50.0f + 60.0f), NUM_SECTORS_X - 1);
+            const int32 nTop = MIN((int32)CMaths::Floor(Top / 50.0f + 60.0f), NUM_SECTORS_Y - 1);
 
             CWorld::AdvanceCurrentScanCode();
 
@@ -203,12 +203,12 @@ void CCover::Update()
     }
 }
 
-void CCover::AddCoverPoint(Int32 Type, CEntity* pEntity, CVector* pCoors, Int8 Usage, UInt8 CoverDir)
+void CCover::AddCoverPoint(int32 Type, CEntity* pEntity, CVector* pCoors, int8 Usage, uint8 CoverDir)
 {
     if (m_NumPoints >= NUM_COVERPOINTS)
         return;
 
-    for (Int32 C = 0; C < NUM_COVERPOINTS; C++)
+    for (int32 C = 0; C < NUM_COVERPOINTS; C++)
     {
         if (m_aPoints[C].m_Type == Type)
         {
@@ -242,16 +242,16 @@ void CCover::AddCoverPoint(Int32 Type, CEntity* pEntity, CVector* pCoors, Int8 U
 
             if ((m_aPoints[C].m_Coors - Coors).Magnitude() < COVER_NEAR_POINT_DIST)
             {
-                UInt8 Dir1 = m_aPoints[C].m_CoverDirection;
-                UInt8 Dir2 = CoverDir;
-                UInt8 Diff = Dir1 - Dir2;
+                uint8 Dir1 = m_aPoints[C].m_CoverDirection;
+                uint8 Dir2 = CoverDir;
+                uint8 Diff = Dir1 - Dir2;
                 if (Diff < COVER_SAME_DIR_RANGE || Diff > 255 - COVER_SAME_DIR_RANGE)
                     return;
             }
         }
     }
 
-    Int32 NewSlot = 0;
+    int32 NewSlot = 0;
     while (m_aPoints[NewSlot].m_Type != COVTYPE_NONE)
         NewSlot++;
 
@@ -260,7 +260,7 @@ void CCover::AddCoverPoint(Int32 Type, CEntity* pEntity, CVector* pCoors, Int8 U
     m_aPoints[NewSlot].m_Usage = Usage;
     m_NumPoints++;
 
-    for (Int32 C = 0; C < 2; C++)
+    for (int32 C = 0; C < 2; C++)
     {
         m_aPoints[NewSlot].m_pPedsUsingThisCover[C] = NULL;
     }
@@ -285,7 +285,7 @@ void CCover::AddCoverPoint(Int32 Type, CEntity* pEntity, CVector* pCoors, Int8 U
 
 void CCover::RemoveCoverPointsForThisEntity(CEntity* pEntity)
 {
-    for (Int32 C = 0; C < NUM_COVERPOINTS; C++)
+    for (int32 C = 0; C < NUM_COVERPOINTS; C++)
     {
         if (m_aPoints[C].m_Type != COVTYPE_NONE)
         {
@@ -313,7 +313,7 @@ void CCover::FindCoverPointsForThisBuilding(CBuilding* pBuilding)
         if (pEffect->m_type == ET_COVERPOINT)
         {
             CVector Temp(pEffect->attr.c.DirOfCoverX, pEffect->attr.c.DirOfCoverY, 0.0f);
-            UInt8 Dir = FindDirFromVector(Multiply3x3(pBuilding->GetMatrix(), Temp));
+            uint8 Dir = FindDirFromVector(Multiply3x3(pBuilding->GetMatrix(), Temp));
             CVector Coors = pBuilding->GetMatrix() * pEffect->m_posn;
             AddCoverPoint(COVTYPE_POINTONMAP, pBuilding, &Coors, pEffect->attr.c.Usage, Dir);
         }
@@ -338,13 +338,13 @@ bool CCover::ShouldThisBuildingHaveItsCoverPointsCreated(CBuilding* pBuilding)
 CCoverPoint* CCover::FindAndReserveCoverPoint(CPed* pPed, CVector& TargetCoors, bool bForAttack)
 {
     CVector PointCoors;
-    Int32 BestCoverPoint = -1;
+    int32 BestCoverPoint = -1;
     float ClosestDist = 99999.9f;
     float Distance_PointToPed;
     float Distance_PedToTarget;
     float Distance_PointToTarget;
 
-    for (Int32 C = 0; C < NUM_COVERPOINTS; C++)
+    for (int32 C = 0; C < NUM_COVERPOINTS; C++)
     {
         RemoveCoverPointIfEntityLost(&m_aPoints[C]);
 
@@ -405,7 +405,7 @@ CCoverPoint* CCover::FindAndReserveCoverPoint(CPed* pPed, CVector& TargetCoors, 
 bool CCover::FindCoordinatesCoverPoint(CCoverPoint* pCoverPoint, CPed* pPed, CVector& TargetCoors, CVector& ResultCoors)
 {
     bool bOK = false;
-    for (Int32 C = 0; C < 2; C++)
+    for (int32 C = 0; C < 2; C++)
     {
         if (pCoverPoint->m_pPedsUsingThisCover[C] == pPed)
             bOK = true;
@@ -459,12 +459,12 @@ bool CCover::FindCoordinatesCoverPoint(CCoverPoint* pCoverPoint, CPed* pPed, CVe
     return false;
 }
 
-UInt8 CCover::FindDirFromVector(CVector Dir)
+uint8 CCover::FindDirFromVector(CVector Dir)
 {
     return CMaths::ATan2(-Dir.x, Dir.y) * (COVER_DIRS_PER_TURN / TWOPI);
 }
 
-CVector CCover::FindVectorFromDir(UInt8 Dir)
+CVector CCover::FindVectorFromDir(uint8 Dir)
 {
     CVector Result;
 
@@ -528,7 +528,7 @@ bool CCoverPoint::CanAccomodateAnotherPed()
 
 void CCoverPoint::ReserveCoverPointForPed(CPed* pPed)
 {
-    for (Int32 C = 0; C < 2; C++)
+    for (int32 C = 0; C < 2; C++)
     {
         if (m_pPedsUsingThisCover[C] == pPed)
             return;
@@ -543,7 +543,7 @@ void CCoverPoint::ReserveCoverPointForPed(CPed* pPed)
 
 void CCoverPoint::ReleaseCoverPointForPed(CPed* pPed)
 {
-    for (Int32 C = 0; C < 2; C++)
+    for (int32 C = 0; C < 2; C++)
     {
         if (m_pPedsUsingThisCover[C] == pPed)
         {

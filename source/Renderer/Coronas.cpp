@@ -43,12 +43,12 @@ static char aCoronaSpriteNamesm[NUM_CORONA_TEXTURES][CORONA_SPRITE_NAME_LEN] = {
 };
 
 float CCoronas::LightsMult = 1.0f;
-Int32 CCoronas::NumCoronas;
-Int32 CCoronas::bChangeBrightnessImmediately;
+int32 CCoronas::NumCoronas;
+int32 CCoronas::bChangeBrightnessImmediately;
 bool CCoronas::SunBlockedByClouds;
 float CCoronas::SunScreenY;
 float CCoronas::SunScreenX;
-UInt32 CCoronas::MoonSize = 3;
+uint32 CCoronas::MoonSize = 3;
 
 RwTexture* gpCoronaTexture[NUM_CORONA_TEXTURES];
 CRegisteredCorona CCoronas::aCoronas[MAX_NUM_CORONAS];
@@ -74,7 +74,7 @@ CFlareDefinition HeadLightsFlareDef[MAX_NUM_FLARE_DEFINITIONS] = {
 
 void CCoronas::Init()
 {
-    UInt16 CoronaNum, C;
+    uint16 CoronaNum, C;
 
     CTxdStore::PushCurrentTxd();
     CTxdStore::SetCurrentTxd(CTxdStore::FindTxdSlot("particle"));
@@ -110,7 +110,7 @@ void CCoronas::Shutdown()
 
 // Android's (the DWARF's line 2258): the last of the file's .data in the original, 8-aligned after the flare
 // definitions (8d4fa8); nothing on PC reads it
-UInt16 RandomWindowVals[64] = {
+uint16 RandomWindowVals[64] = {
     2984,  38394, 49320, 292,   10295, 29434, 40292, 65304, 55555, 30249, 59303, 10234, 13405, 24949, 52045, 49624, 22984, 34394, 320,   10292, 20295, 39434,
     20292, 63304, 46555, 20249, 9303,  50234, 28405, 14949, 59045, 62624, 12984, 34394, 55320, 12292, 14295, 39434, 30292, 55304, 15555, 60249, 51303, 19234,
     19405, 44949, 52045, 59624, 42984, 64394, 50320, 30292, 295,   19434, 54292, 43304, 56555, 60249, 39303, 10234, 39405, 19949, 19045, 32624,
@@ -187,9 +187,9 @@ void CRegisteredCorona::Update()
 
 void CCoronas::Update()
 {
-    Int32 Index;
-    static Int32 LastCamLook = 0;
-    Int32 CamLook;
+    int32 Index;
+    static int32 LastCamLook = 0;
+    int32 CamLook;
 
     LightsMult = MIN(1.0f, LightsMult + CTimer::GetTimeStep() * CORONA_LIGHTSMULT_RECOVER_RATE);
 
@@ -219,14 +219,14 @@ void CCoronas::Update()
 
 void CCoronas::Render()
 {
-    Int16 Index, Intensity16;
+    int16 Index, Intensity16;
     RwV3d ShinyDudeScreen;
     float ScaleX, ScaleY;
     RwReal RecipZ;
     float Intensity;
     RwRaster* frameBuffer;
-    Int32 ScreenWidth, ScreenHeight;
-    Int32 HalfScreenWidth, HalfScreenHeight;
+    int32 ScreenWidth, ScreenHeight;
+    int32 HalfScreenWidth, HalfScreenHeight;
     bool bCurrentZTest;
 
     frameBuffer = RwCameraGetRaster(Scene.camera);
@@ -420,7 +420,7 @@ void CCoronas::Render()
 
 void CCoronas::RenderReflections()
 {
-    Int16 ReflBrightness;
+    int16 ReflBrightness;
     RwV3d ShinyDudeScreenR;
     float ScaleRX, ScaleRY;
     float HeightAboveRoad, Intensity;
@@ -556,9 +556,9 @@ void CCoronas::RenderSunReflection()
     {
         CVector CamFront, CamRight;
         float Distance, SideDistance;
-        UInt8 Red, Green, Blue;
+        uint8 Red, Green, Blue;
         float Strength = (0.3f - ABS(CTimeCycle::m_VectorToSun[CTimeCycle::m_CurrentStoredValue].z - 0.25f)) * 3.333f;
-        Int32 Segment;
+        int32 Segment;
 
         Strength *= 1.0f - CWeather::CloudCoverage;
         Strength *= 1.0f - CWeather::Foggyness;
@@ -675,19 +675,19 @@ void CCoronas::RenderSunReflection()
     }
 }
 
-void CCoronas::RegisterCorona(u_native ID, CEntity* pAttachedToEntity, UInt8 R, UInt8 G, UInt8 B, UInt8 Intensity, const CVector& Coors, float Size, float Range, UInt8 CoronaType,
-                              UInt8 FlareType, UInt8 ReflType, UInt8 LOSCheck, UInt8 UsesTrails, float fNormalAngle, bool bNeonFade, float ArgPullTowardsCam,
+void CCoronas::RegisterCorona(u_native ID, CEntity* pAttachedToEntity, uint8 R, uint8 G, uint8 B, uint8 Intensity, const CVector& Coors, float Size, float Range, uint8 CoronaType,
+                              uint8 FlareType, uint8 ReflType, uint8 LOSCheck, uint8 UsesTrails, float fNormalAngle, bool bNeonFade, float ArgPullTowardsCam,
                               bool bFullBrightAtStart, float FadeSpeed, bool bOnlyFromBelow, bool bWhiteCore)
 {
     RegisterCorona(ID, pAttachedToEntity, R, G, B, Intensity, Coors, Size, Range, gpCoronaTexture[CoronaType], FlareType, ReflType, LOSCheck, UsesTrails, fNormalAngle, bNeonFade,
                    ArgPullTowardsCam, bFullBrightAtStart, FadeSpeed, bOnlyFromBelow, bWhiteCore);
 }
 
-void CCoronas::RegisterCorona(u_native ID, CEntity* pAttachedToEntity, UInt8 R, UInt8 G, UInt8 B, UInt8 Intensity, const CVector& Coors, float Size, float Range,
-                              RwTexture* pCoronaTex, UInt8 FlareType, UInt8 ReflType, UInt8 LOSCheck, UInt8 UsesTrails, float fNormalAngle, bool bNeonFade, float ArgPullTowardsCam,
+void CCoronas::RegisterCorona(u_native ID, CEntity* pAttachedToEntity, uint8 R, uint8 G, uint8 B, uint8 Intensity, const CVector& Coors, float Size, float Range,
+                              RwTexture* pCoronaTex, uint8 FlareType, uint8 ReflType, uint8 LOSCheck, uint8 UsesTrails, float fNormalAngle, bool bNeonFade, float ArgPullTowardsCam,
                               bool bFullBrightAtStart, float FadeSpeed, bool bOnlyFromBelow, bool bWhiteCore)
 {
-    UInt16 Index;
+    uint16 Index;
     CVector coronaPos;
 
     if (pAttachedToEntity)
@@ -781,7 +781,7 @@ void CCoronas::RegisterCorona(u_native ID, CEntity* pAttachedToEntity, UInt8 R, 
 
 void CCoronas::UpdateCoronaCoors(u_native ID, const CVector& Coors, float Range, float fNormalAngle)
 {
-    UInt16 Index;
+    uint16 Index;
 
     if ((TheCamera.GetPosition().x - Coors.x) * (TheCamera.GetPosition().x - Coors.x) + (TheCamera.GetPosition().y - Coors.y) * (TheCamera.GetPosition().y - Coors.y) >
         Range * Range)
@@ -801,7 +801,7 @@ void CCoronas::UpdateCoronaCoors(u_native ID, const CVector& Coors, float Range,
 // PC's has a static shadow for each light with a shadow size, which Android's lacks
 void CEntity::ProcessLightsForEntity()
 {
-    Int32 C;
+    int32 C;
     bool ApplyLight;
     bool ApplyOnVersion;
     bool ApplyOffVersion;
@@ -827,9 +827,9 @@ void CEntity::ProcessLightsForEntity()
         C2dEffect* pEffect = pBaseModel->Get2dEffect(C);
         float ColourMult = 1.0f;
 
-        static UInt16 RandomSeedRandomiser[8] = {0, 27034, 43861, 52326, 64495, 38437, 21930, 39117};
+        static uint16 RandomSeedRandomiser[8] = {0, 27034, 43861, 52326, 64495, 38437, 21930, 39117};
 
-        UInt16 LocalRandomSeed = RandomSeed;
+        uint16 LocalRandomSeed = RandomSeed;
         LocalRandomSeed ^= RandomSeedRandomiser[C & 7];
 
         switch (pEffect->m_type)
@@ -972,12 +972,12 @@ void CEntity::ProcessLightsForEntity()
                         case FL_CYCLE_1:
                         case FL_CYCLE_2:
                         case FL_CYCLE_3:
-                            Int32 TimeInCycle = CTimer::GetTimeInMilliseconds();
+                            int32 TimeInCycle = CTimer::GetTimeInMilliseconds();
                             TimeInCycle += (pEffect->attr.l.m_flashiness - FL_CYCLE_1) * 3333;
                             TimeInCycle += GetPosition().x * 20.0f;
                             TimeInCycle += GetPosition().y * 10.0f;
                             TimeInCycle = TimeInCycle % 10000;
-                            Int32 Zone = TimeInCycle * 9 / 10000;
+                            int32 Zone = TimeInCycle * 9 / 10000;
                             float ValueWithinZone = (TimeInCycle - Zone * 1111) / 1111.0f;
                             ApplyOnVersion = true;
                             switch (Zone)
@@ -1027,7 +1027,7 @@ void CEntity::ProcessLightsForEntity()
                     {
                         // the DWARF's block-local F (Coronas.cpp:2678, no location). PC's switch on it: Android's
                         // `if (F) { if (F == 1) ... else ... }` is a byte longer here
-                        Int32 F = (CTimer::m_FrameCounter + LocalRandomSeed) & 63;
+                        int32 F = (CTimer::m_FrameCounter + LocalRandomSeed) & 63;
                         switch (F)
                         {
                             case 0:
@@ -1149,9 +1149,9 @@ void CEntity::ProcessLightsForEntity()
                         DotP *= CWeather::SunGlare;
 
                         Pos += ToCamVector;
-                        UInt8 ColourR = DotP * (510 + CTimeCycle::GetSunCoreRed()) / 3.0f;
-                        UInt8 ColourG = DotP * (510 + CTimeCycle::GetSunCoreGreen()) / 3.0f;
-                        UInt8 ColourB = DotP * (510 + CTimeCycle::GetSunCoreBlue()) / 3.0f;
+                        uint8 ColourR = DotP * (510 + CTimeCycle::GetSunCoreRed()) / 3.0f;
+                        uint8 ColourG = DotP * (510 + CTimeCycle::GetSunCoreGreen()) / 3.0f;
+                        uint8 ColourB = DotP * (510 + CTimeCycle::GetSunCoreBlue()) / 3.0f;
 
                         CCoronas::RegisterCorona((u_native)this + C + 33, NULL, ColourR, ColourG, ColourB, 255, Pos, CWeather::SunGlare * 0.5f * CMaths::Sqrt(DistToPoint), 120.0f,
                                                  CCoronas::CORONATYPE_SHINYSTAR, CCoronas::FLARETYPE_NONE, CCoronas::CORREFL_NONE, CCoronas::LOSCHECK_OFF, CCoronas::TRAIL_OFF,

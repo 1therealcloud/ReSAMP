@@ -10,22 +10,22 @@ class CMatrix;
 // 0x12 bytes (AddOne's index * 18)
 class COccluder
 {
-    Int16 iCenterX; // 0x0
-    Int16 iCenterY; // 0x2
-    Int16 iCenterZ; // 0x4
-    Int16 iLength;  // 0x6
-    Int16 iWidth;   // 0x8
-    Int16 iHeight;  // 0xa
-    UInt8 iRotZ;    // 0xc
-    UInt8 iRotY;    // 0xd
-    UInt8 iRotX;    // 0xe
+    int16 iCenterX; // 0x0
+    int16 iCenterY; // 0x2
+    int16 iCenterZ; // 0x4
+    int16 iLength;  // 0x6
+    int16 iWidth;   // 0x8
+    int16 iHeight;  // 0xa
+    uint8 iRotZ;    // 0xc
+    uint8 iRotY;    // 0xd
+    uint8 iRotX;    // 0xe
 
 public:
-    Int16 NextInList : 15; // 0x10
-    Int16 bDontStream : 1;
+    int16 NextInList : 15; // 0x10
+    int16 bDontStream : 1;
 
     bool ProcessOneOccluder(CActiveOccluder* pActive);
-    bool ProcessLineSegment(Int32 Pnt1, Int32 Pnt2, CActiveOccluder* pActive);
+    bool ProcessLineSegment(int32 Pnt1, int32 Pnt2, CActiveOccluder* pActive);
     bool NearCamera();
 
     float GetCenterX()
@@ -123,9 +123,9 @@ class CActiveOccluder
 {
 public:
     COcclusionLine Lines[MAX_ACTIVE_OCCLUDER_LINES]; // 0x0
-    Int16 DistToCam;                                 // 0x78
-    Int8 LinesUsed;                                  // 0x7a
-    Int8 FacesUsed;                                  // 0x7b
+    int16 DistToCam;                                 // 0x78
+    int8 LinesUsed;                                  // 0x7a
+    int8 FacesUsed;                                  // 0x7b
     CVector FaceNormals[MAX_ACTIVE_OCCLUDER_FACES];  // 0x7c
     float FaceOffset[MAX_ACTIVE_OCCLUDER_FACES];     // 0xa0
 
@@ -169,19 +169,19 @@ class COcclusion
 {
 public:
     static COccluder aOccluders[NUM_OCCLUDERS];
-    static Int32 NumOccludersOnMap;
+    static int32 NumOccludersOnMap;
     static COccluder aInteriorOccluders[NUM_INTERIOR_OCCLUDERS];
-    static Int32 NumInteriorOccludersOnMap;
+    static int32 NumInteriorOccludersOnMap;
     static CActiveOccluder aActiveOccluders[NUM_ACTIVE_OCCLUDERS];
-    static Int32 NumActiveOccluders;
-    static Int16 FarAwayList;
-    static Int16 NearbyList;
-    static Int16 ListWalkThroughFA;
-    static Int16 PreviousListWalkThroughFA;
+    static int32 NumActiveOccluders;
+    static int16 FarAwayList;
+    static int16 NearbyList;
+    static int16 ListWalkThroughFA;
+    static int16 PreviousListWalkThroughFA;
 
     static void Init();
     static void AddOne(CMatrix);
-    static void AddOne(float X, float Y, float Z, float ArgWidth, float ArgLength, float ArgHeight, float ZRot, float YRot, float XRot, UInt32 Flags, bool bInterior);
+    static void AddOne(float X, float Y, float Z, float ArgWidth, float ArgLength, float ArgHeight, float ZRot, float YRot, float XRot, uint32 Flags, bool bInterior);
     static void ProcessBeforeRendering();
     static bool OccluderHidesBehind(CActiveOccluder* pTestOcc, CActiveOccluder* pHideOcc);
 };

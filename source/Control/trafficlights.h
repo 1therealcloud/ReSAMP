@@ -42,16 +42,16 @@ class CTrafficLights
 {
 public:
     static void ScanForLightsOnMap_JustCrossings();
-    static UInt8 ShouldCarStopForLight(CVehicle* pCar, bool bDontCheckLights);
-    static UInt8 LightForCars1();
-    static UInt8 LightForCars2();
-    static UInt8 LightForCars1_Visual();
-    static UInt8 LightForCars2_Visual();
-    static UInt8 LightForPeds();
+    static uint8 ShouldCarStopForLight(CVehicle* pCar, bool bDontCheckLights);
+    static uint8 LightForCars1();
+    static uint8 LightForCars2();
+    static uint8 LightForCars1_Visual();
+    static uint8 LightForCars2_Visual();
+    static uint8 LightForPeds();
     static void DisplayActualLight(CEntity* pEntity);
     static bool ShouldCarStopForBridge(CVehicle* pCar);
-    static Int32 FindTrafficLightTypeFromOrientation(float Orientation);
+    static int32 FindTrafficLightTypeFromOrientation(float Orientation);
     static float FindOrientationForTrafficLightType(CEntity* pEntity);
-    static Int32 FindTrafficLightType(CEntity* pEntity);
-    static bool IsMITrafficLight(Int32 MI);
+    static int32 FindTrafficLightType(CEntity* pEntity);
+    static bool IsMITrafficLight(int32 MI);
 };

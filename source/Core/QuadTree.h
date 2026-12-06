@@ -26,13 +26,13 @@ public:
     CRect m_rect;
     CPtrListSingleLink m_DataItems;
     CQuadTreeNode* mp_Children[NUM_CHILDREN];
-    Int32 m_Depth;
+    int32 m_Depth;
 
 protected:
     static CPool<CQuadTreeNode, CQuadTreeNode>* ms_pQuadTreeNodePool;
 
 public:
-    CQuadTreeNode(const CRect&, Int32);
+    CQuadTreeNode(const CRect&, int32);
     ~CQuadTreeNode();
     static void* operator new(size_t nSize);
     static void operator delete(void* pVoid);
@@ -48,6 +48,6 @@ public:
 
 protected:
     bool InSector(const CRect& bb, int32 sectorIndex);
-    Int32 FindSector(const CRect& bb);
-    Int32 FindSector(const CVector2D& Position);
+    int32 FindSector(const CRect& bb);
+    int32 FindSector(const CVector2D& Position);
 };

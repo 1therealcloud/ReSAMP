@@ -138,7 +138,7 @@ void CAEPedAudioEntity::UpdateJetPack(float fThrust, float fAngle)
     }
 }
 
-void CAEPedAudioEntity::UpdateParameters(CAESound* pSound, Int16 PlayTime)
+void CAEPedAudioEntity::UpdateParameters(CAESound* pSound, int16 PlayTime)
 {
     float fEventVolume, fOldEmittedVolume;
 
@@ -179,7 +179,7 @@ void CAEPedAudioEntity::UpdateParameters(CAESound* pSound, Int16 PlayTime)
             case AUDIO_EVENT_PED_JACKED_CAR_KICK:
             case AUDIO_EVENT_PED_JACKED_BIKE:
             case AUDIO_EVENT_PED_JACKED_DOZER:
-                if (CTimer::GetTimeInMilliseconds() >= (UInt32)pSound->GetClientVariable())
+                if (CTimer::GetTimeInMilliseconds() >= (uint32)pSound->GetClientVariable())
                     pSound->SetRelativeFrequency(1.0f);
                 break;
             case AUDIO_EVENT_PED_SWIM_WAKE:
@@ -216,7 +216,7 @@ void CAEPedAudioEntity::UpdateParameters(CAESound* pSound, Int16 PlayTime)
             case AUDIO_EVENT_PED_HIT_LOW_UNARMED:
             case AUDIO_EVENT_PED_HIT_MARTIAL_PUNCH:
             case AUDIO_EVENT_PED_HIT_MARTIAL_KICK:
-                if (CTimer::GetTimeInMilliseconds() >= (UInt32)pSound->GetClientVariable())
+                if (CTimer::GetTimeInMilliseconds() >= (uint32)pSound->GetClientVariable())
                     pSound->SetRelativeFrequency(1.0f);
                 break;
         }
@@ -237,14 +237,14 @@ void CAEPedAudioEntity::Terminate()
 // labels on one body give a range test (test/jle/cmp/jg), and two copies of the call are cross-jumped (`merge sunk`),
 // which puts `mov ecx` between the pushes; the empty statement keeps the original's dec/je/dec/jne with one call whose
 // pushes come first (as `case 0:;` does for a jump table).
-void CAEPedAudioEntity::HandleFootstepEvent(tAudioEvent AudioEvent, float fVolumeOffsetdB, float fRelativeFrequency, UInt8 ForcedSurfaceType)
+void CAEPedAudioEntity::HandleFootstepEvent(tAudioEvent AudioEvent, float fVolumeOffsetdB, float fRelativeFrequency, uint8 ForcedSurfaceType)
 {
     // unused: libGTASA's DWARF (574). Its location list has no entry at the function's start: it carries FALSE into
     // each of six bank-loading branches of mobile's body, where TRUE replaces it at once, so the FALSE is the DWARF's but
     // not where it's set. Android's text, which never assigns it, has no initialiser
     bool bLoadNewBank = FALSE;
     short BankSlotID, SoundID;
-    Int16 PlayPercentage = 0;
+    int16 PlayPercentage = 0;
     float fEventVolume;
 
     if (m_pParentPed->m_nPedFlags.bIsInTheAir)
@@ -506,7 +506,7 @@ void CAEPedAudioEntity::HandleSkateEvent(tAudioEvent AudioEvent, float fVolumeOf
 void CAEPedAudioEntity::HandleLandingEvent(tAudioEvent AudioEvent)
 {
     short BankSlotID, SoundID;
-    Int16 PlayPercentage = 0;
+    int16 PlayPercentage = 0;
     float fEventVolume;
 
     if (m_pParentPed->m_nPedFlags.bIsInTheAir)
@@ -546,7 +546,7 @@ void CAEPedAudioEntity::HandleLandingEvent(tAudioEvent AudioEvent)
     AESoundManager.RequestNewSound(&ScratchSound);
 }
 
-void CAEPedAudioEntity::HandlePedSwing(tAudioEvent AudioEvent, tAudioEvent SecondaryAudioEvent, UInt32 PlayDelayMs)
+void CAEPedAudioEntity::HandlePedSwing(tAudioEvent AudioEvent, tAudioEvent SecondaryAudioEvent, uint32 PlayDelayMs)
 {
     short SwingSoundID = -1;
     float fEventVolume, fSwingVolumeOffset = 0.0f, fSwingFrequencyScaling = 1.0f;
@@ -663,7 +663,7 @@ void CAEPedAudioEntity::HandlePedSwing(tAudioEvent AudioEvent, tAudioEvent Secon
     }
 }
 
-void CAEPedAudioEntity::HandlePedHit(tAudioEvent AudioEvent, CPhysical* pTargetPhysical, UInt8 TargetSurfaceType, float fVolumeOffsetdB, UInt32 PlayDelayMs)
+void CAEPedAudioEntity::HandlePedHit(tAudioEvent AudioEvent, CPhysical* pTargetPhysical, uint8 TargetSurfaceType, float fVolumeOffsetdB, uint32 PlayDelayMs)
 {
     short AttackingSoundID, AttackedSoundID, AttackedBankSlotID = SND_BANK_SLOT_WEAPON_GEN;
     float fEventVolume, fAttackingVolumeOffset = 0.0f, fAttackedVolumeOffset = -3.0f;
@@ -956,7 +956,7 @@ void CAEPedAudioEntity::HandlePedJacked(tAudioEvent AudioEvent)
 {
     short AttackedSoundID, AttackingSoundID = -1;
     float fEventVolume;
-    UInt32 LandTimeMs, HitTimeMs;
+    uint32 LandTimeMs, HitTimeMs;
 
     if (!AEAudioHardware.IsSoundBankLoaded(SND_BANK_GENRL_WEAPONS, SND_BANK_SLOT_WEAPON_GEN))
     {
@@ -1170,12 +1170,12 @@ void CAEPedAudioEntity::PlayShirtFlap(float fVolume, float fFrequency)
         m_ShirtFlapTwinLoopSound.UpdateTwinLoopSound(m_pParentPed->GetPosition(), fVolume, fFrequency);
 }
 
-void CAEPedAudioEntity::AddAudioEvent(tAudioEvent AudioEvent, float fVolumeOffsetdB, float fRelativeFrequency, CPhysical* pTargetPhysical, UInt8 TargetSurfaceType,
-                                      tAudioEvent SecondaryAudioEvent, UInt32 PlayDelayMs)
+void CAEPedAudioEntity::AddAudioEvent(tAudioEvent AudioEvent, float fVolumeOffsetdB, float fRelativeFrequency, CPhysical* pTargetPhysical, uint8 TargetSurfaceType,
+                                      tAudioEvent SecondaryAudioEvent, uint32 PlayDelayMs)
 {
     float fEventVolume;
     CAESound LocalSound;
-    Int16 SoundID;
+    int16 SoundID;
 
     if (!m_bInitialised)
         return;

@@ -33,33 +33,33 @@
 #include <string.h>
 
 float CStats::StatTypesFloat[MAX_FLOAT_STATS];
-Int32 CStats::StatTypesInt[MAX_INT_STATS];
+int32 CStats::StatTypesInt[MAX_INT_STATS];
 float CStats::StatReactionValue[59];
-UInt32 CStats::PedsKilledOfThisType[32];
-Int32 CStats::FavoriteRadioStationList[14];
+uint32 CStats::PedsKilledOfThisType[32];
+int32 CStats::FavoriteRadioStationList[14];
 bool CStats::bShowUpdateStats = true;
 // PC only: Init clears it
 bool CStats::m_byteB794D4 = 0;
-UInt32 CStats::m_SprintStaminaCounter = 0;
-UInt32 CStats::m_CycleStaminaCounter = 0;
-UInt32 CStats::m_CycleSkillCounter = 0;
-UInt32 CStats::m_SwimStaminaCounter = 0;
-UInt32 CStats::m_SwimUnderWaterCounter = 0;
-UInt32 CStats::m_DrivingCounter = 0;
-UInt32 CStats::m_FlyingCounter = 0;
-UInt32 CStats::m_BoatCounter = 0;
-UInt32 CStats::m_BikeCounter = 0;
-UInt32 CStats::m_FatCounter = 0;
-UInt32 CStats::m_RunningCounter = 0;
-UInt32 CStats::m_WeaponCounter = 0;
-UInt32 CStats::m_DeathCounter = 0;
-UInt32 CStats::m_MaxHealthCounter = 0;
-UInt32 CStats::m_AddToHealthCounter = 0;
+uint32 CStats::m_SprintStaminaCounter = 0;
+uint32 CStats::m_CycleStaminaCounter = 0;
+uint32 CStats::m_CycleSkillCounter = 0;
+uint32 CStats::m_SwimStaminaCounter = 0;
+uint32 CStats::m_SwimUnderWaterCounter = 0;
+uint32 CStats::m_DrivingCounter = 0;
+uint32 CStats::m_FlyingCounter = 0;
+uint32 CStats::m_BoatCounter = 0;
+uint32 CStats::m_BikeCounter = 0;
+uint32 CStats::m_FatCounter = 0;
+uint32 CStats::m_RunningCounter = 0;
+uint32 CStats::m_WeaponCounter = 0;
+uint32 CStats::m_DeathCounter = 0;
+uint32 CStats::m_MaxHealthCounter = 0;
+uint32 CStats::m_AddToHealthCounter = 0;
 int32 CStats::m_LastWeaponTypeFired = 0;
 
 void CStats::Init()
 {
-    Int32 i;
+    int32 i;
 
     for (i = 0; i < MAX_FLOAT_STATS; i++)
         StatTypesFloat[i] = 0.0f;
@@ -91,14 +91,14 @@ void CStats::Init()
     m_RunningCounter = 0;
 }
 
-float CStats::GetStatValue(UInt16 index)
+float CStats::GetStatValue(uint16 index)
 {
     if (index < MAX_FLOAT_STATS)
         return StatTypesFloat[index];
     return (float)StatTypesInt[index - FIRST_INT_STAT];
 }
 
-void CStats::SetStatValue(UInt16 index, float NewValue)
+void CStats::SetStatValue(uint16 index, float NewValue)
 {
     // sa-mp: SetMaxStats leaves 55a070 a bare ret
     if (NetHook_StatsLocked())
@@ -106,7 +106,7 @@ void CStats::SetStatValue(UInt16 index, float NewValue)
     if (index < MAX_FLOAT_STATS)
         StatTypesFloat[index] = NewValue;
     else
-        StatTypesInt[index - FIRST_INT_STAT] = (Int16)NewValue;
+        StatTypesInt[index - FIRST_INT_STAT] = (int16)NewValue;
 }
 
 // Android's FindLeastFavoriteRadioStation stops at RS_MP3; PC's loop runs to 13 (RS_OFF), as FindMostFavoriteRadioStation's
@@ -114,7 +114,7 @@ void CStats::SetStatValue(UInt16 index, float NewValue)
 bool CStats::PopulateFavoriteRadioStationList()
 {
     bool bStillZero = true;
-    Int32* pStationListenTimes = AudioEngine.GetRadioStationListenTimes();
+    int32* pStationListenTimes = AudioEngine.GetRadioStationListenTimes();
 
     for (int i = 0; i < NUM_RADIO_STATIONS; i++)
     {
@@ -126,15 +126,15 @@ bool CStats::PopulateFavoriteRadioStationList()
     return bStillZero;
 }
 
-Int32* CStats::GetFullFavoriteRadioStationList()
+int32* CStats::GetFullFavoriteRadioStationList()
 {
     return FavoriteRadioStationList;
 }
 
-Int32 CStats::FindMostFavoriteRadioStation()
+int32 CStats::FindMostFavoriteRadioStation()
 {
-    Int32 MaxListenTime = 0;
-    Int32 FavouriteStation = RS_CLASSIC_HIP_HOP;
+    int32 MaxListenTime = 0;
+    int32 FavouriteStation = RS_CLASSIC_HIP_HOP;
 
     for (int i = RS_CLASSIC_HIP_HOP; i < RS_OFF; i++)
     {
@@ -253,7 +253,7 @@ void CStats::UpdateStatsWhenCycling(bool bSprinting, CBmx* pBmx)
         }
 
         if (fIncMult > 0.0f)
-            m_CycleSkillCounter += (UInt32)CMaths::Ceil(fIncMult * CTimer::GetTimeElapsedInMilliseconds());
+            m_CycleSkillCounter += (uint32)CMaths::Ceil(fIncMult * CTimer::GetTimeElapsedInMilliseconds());
     }
 }
 

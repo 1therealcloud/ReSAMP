@@ -75,12 +75,12 @@ enum eTalkRadioShows
 
 #include "AEUserRadioTrackManager.h"
 
-Int32 gnTalkRadioShowLengthsMs[NUM_TALK_SHOWS] = {
+int32 gnTalkRadioShowLengthsMs[NUM_TALK_SHOWS] = {
     156000, 167000, 178000, 356000, 282000, 400000, 21000,  334000, 272000, 219000, 178000, 318000, 58000,  80000,  241000, 351000,
     128000, 117000, 100000, 112000, 141000, 129000, 129000, 120000, 46000,  58000,  165000, 355000, 243000, 325000, 351000,
 };
 
-Int32 gnRadioStationRestrictedAdverts[13][23] = {
+int32 gnRadioStationRestrictedAdverts[13][23] = {
     {-1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1},
     {70, 71, 72, 77, 94, 95, 103, 106, 107, 120, 121, 122, 125, 127, 128, 129, -1, -1, -1, -1, -1, -1, -1},
     {68, 69, 76, 99, 100, 121, 123, 127, 129, 130, 133, 134, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1},
@@ -97,14 +97,14 @@ Int32 gnRadioStationRestrictedAdverts[13][23] = {
 
 CAERadioTrackManager AERadioTrackManager;
 
-Int8 CAERadioTrackManager::m_nMusicTrackIndexHistory[14][RADIO_MUSIC_TRACK_HISTORY_SIZE];
-Int32 CAERadioTrackManager::m_nIdentIndexHistory[14][RADIO_IDENT_HISTORY_SIZE];
-Int32 CAERadioTrackManager::m_nAdvertIndexHistory[14][RADIO_ADVERT_HISTORY_SIZE];
-Int32 CAERadioTrackManager::m_nDJBanterIndexHistory[14][RADIO_DJ_BANTER_HISTORY_SIZE];
+int8 CAERadioTrackManager::m_nMusicTrackIndexHistory[14][RADIO_MUSIC_TRACK_HISTORY_SIZE];
+int32 CAERadioTrackManager::m_nIdentIndexHistory[14][RADIO_IDENT_HISTORY_SIZE];
+int32 CAERadioTrackManager::m_nAdvertIndexHistory[14][RADIO_ADVERT_HISTORY_SIZE];
+int32 CAERadioTrackManager::m_nDJBanterIndexHistory[14][RADIO_DJ_BANTER_HISTORY_SIZE];
 
 void CAERadioTrackManager::Service(int TrackPlayTime)
 {
-    Int8 TrackIndex;
+    int8 TrackIndex;
     static int OldPlayTime = -1; // written and never read
 
     OldPlayTime = m_ActiveSettings.PlayTime;
@@ -340,7 +340,7 @@ void CAERadioTrackManager::Reset()
     m_fDialogueRadioDuckingReleaseStep = 0.0f;
 }
 
-void CAERadioTrackManager::StartRadio(Int8 Station, Int8 BassSetting, float BassFactor, bool bSkipTrack)
+void CAERadioTrackManager::StartRadio(int8 Station, int8 BassSetting, float BassFactor, bool bSkipTrack)
 {
     if (Station >= NUM_RADIO_STATIONS)
         Station = RS_OFF;
@@ -393,9 +393,9 @@ void CAERadioTrackManager::StartRadio(Int8 Station, Int8 BassSetting, float Bass
 
 void CAERadioTrackManager::StartRadio(tVehicleAudioSettings* pSettings)
 {
-    Int8 TrackIndex = 0, LastMonth;
-    Int32 GameClockDaysPassed, GameClockHoursPassed;
-    UInt32 CurrentTimeMs;
+    int8 TrackIndex = 0, LastMonth;
+    int32 GameClockDaysPassed, GameClockHoursPassed;
+    uint32 CurrentTimeMs;
 
     if (pSettings->RadioType == AE_RADIO_ES)
         StartRadio(RS_POLICE_BAND, pSettings->BassSetting, pSettings->BassFactor, false);
@@ -571,7 +571,7 @@ void CAERadioTrackManager::StopRadio(tVehicleAudioSettings* pSettings, bool bFor
     }
 }
 
-void CAERadioTrackManager::RetuneRadio(Int8 Station)
+void CAERadioTrackManager::RetuneRadio(int8 Station)
 {
     if (Station == RS_MP3 && !userTracksStuff.HasTracks())
         Station = RS_OFF;
@@ -598,7 +598,7 @@ void CAERadioTrackManager::SetBassEnhanceOnOff(bool On)
         SetBassSetting(m_ActiveSettings.BassSetting, m_ActiveSettings.BassFactor);
 }
 
-void CAERadioTrackManager::SetBassSetting(Int8 Setting, float BassFactor)
+void CAERadioTrackManager::SetBassSetting(int8 Setting, float BassFactor)
 {
     m_RequestedSettings.BassSetting = Setting;
     m_ActiveSettings.BassSetting = Setting;
@@ -611,7 +611,7 @@ void CAERadioTrackManager::SetBassSetting(Int8 Setting, float BassFactor)
         AEAudioHardware.SetBassSetting(BASS_EQ_NORMAL, BassFactor);
 }
 
-void CAERadioTrackManager::InitialiseRadioStationID(Int8 Station)
+void CAERadioTrackManager::InitialiseRadioStationID(int8 Station)
 {
     m_RequestedSettings.StationID = Station;
     m_ActiveSettings.StationID = Station;
@@ -629,7 +629,7 @@ bool CAERadioTrackManager::HasRadioRetuneJustStarted()
     return m_bRetuneStartedThisFrame;
 }
 
-GxtChar* CAERadioTrackManager::GetRadioStationName(Int8 Station)
+GxtChar* CAERadioTrackManager::GetRadioStationName(int8 Station)
 {
     char KeyName[8];
 
@@ -641,7 +641,7 @@ GxtChar* CAERadioTrackManager::GetRadioStationName(Int8 Station)
     return NULL;
 }
 
-void CAERadioTrackManager::GetRadioStationNameKey(Int8 Station, char* KeyName)
+void CAERadioTrackManager::GetRadioStationNameKey(int8 Station, char* KeyName)
 {
     if (Station == RS_OFF)
         strcpy(KeyName, "FEA_NON");
@@ -651,7 +651,7 @@ void CAERadioTrackManager::GetRadioStationNameKey(Int8 Station, char* KeyName)
         sprintf(KeyName, "FEA_R%d", Station - 1);
 }
 
-Int32* CAERadioTrackManager::GetRadioStationListenTimes()
+int32* CAERadioTrackManager::GetRadioStationListenTimes()
 {
     return m_nStationListenTimes;
 }
@@ -700,14 +700,14 @@ void CAERadioTrackManager::DisplayRadioStationName()
     }
 }
 
-Int8 CAERadioTrackManager::GetCurrentRadioStationID()
+int8 CAERadioTrackManager::GetCurrentRadioStationID()
 {
     if (m_ActiveSettings.StationID == -1)
         return RS_OFF;
     return m_ActiveSettings.StationID;
 }
 
-void CAERadioTrackManager::PlayRadioAnnouncement(UInt32 AnnouncementID) {}
+void CAERadioTrackManager::PlayRadioAnnouncement(uint32 AnnouncementID) {}
 
 void CAERadioTrackManager::StartTrackPlayback()
 {
@@ -797,8 +797,8 @@ void CAERadioTrackManager::UpdateRadioVolumes()
 
 void CAERadioTrackManager::CheckForStationRetune()
 {
-    Int8 NewStationID;
-    UInt32 CurrentTimeMs, PlayStartDelayTimeMs;
+    int8 NewStationID;
+    uint32 CurrentTimeMs, PlayStartDelayTimeMs;
 
     if (m_ActiveSettings.StationID == RS_POLICE_BAND)
         return;
@@ -913,12 +913,12 @@ void CAERadioTrackManager::CheckForStationRetuneDuringPause()
     }
 }
 
-bool CAERadioTrackManager::TrackRadioStation(Int8 Station, bool bSkipTrack)
+bool CAERadioTrackManager::TrackRadioStation(int8 Station, bool bSkipTrack)
 {
     int i;
-    Int8 TrackIndex = 0, LastMonth;
-    Int32 GameClockDaysPassed, GameClockHoursPassed;
-    Int32 TotalTrackingPeriodMs = 0, CurrentTimeMs, TrackingTimeMs;
+    int8 TrackIndex = 0, LastMonth;
+    int32 GameClockDaysPassed, GameClockHoursPassed;
+    int32 TotalTrackingPeriodMs = 0, CurrentTimeMs, TrackingTimeMs;
 
     // Pick the station up where it would be had it played on since StopRadio (at most 5 game hours ago): inside one of
     // the tracks it remembered, or else in the music that would follow them
@@ -1071,9 +1071,9 @@ bool CAERadioTrackManager::TrackRadioStation(Int8 Station, bool bSkipTrack)
     return true;
 }
 
-void CAERadioTrackManager::ChooseTracksForStation(Int8 Station)
+void CAERadioTrackManager::ChooseTracksForStation(int8 Station)
 {
-    Int8 TrackIndex = 0;
+    int8 TrackIndex = 0;
 
     for (int i = 0; i < 5; i++)
     {
@@ -1138,7 +1138,7 @@ void CAERadioTrackManager::ChooseTracksForStation(Int8 Station)
     }
 }
 
-bool CAERadioTrackManager::QueueUpTracksForStation(Int8 Station, Int8* pTrackIndex, Int8 TrackType, tRadioSettings* pSettings)
+bool CAERadioTrackManager::QueueUpTracksForStation(int8 Station, int8* pTrackIndex, int8 TrackType, tRadioSettings* pSettings)
 {
     switch (TrackType)
     {
@@ -1215,7 +1215,7 @@ bool CAERadioTrackManager::QueueUpTracksForStation(Int8 Station, Int8* pTrackInd
 
 void CAERadioTrackManager::CheckForTrackConcatenation()
 {
-    Int8 TrackIndex = 1, OldRadioMode;
+    int8 TrackIndex = 1, OldRadioMode;
 
     // when the user track player's play mode changes to or from sequential, the next user track is chosen again
     if (m_ActiveSettings.StationID == RS_MP3)
@@ -1299,10 +1299,10 @@ void CAERadioTrackManager::CheckForTrackConcatenation()
     }
 }
 
-Int8 CAERadioTrackManager::ChooseMusicTrackIndex(Int8 Station)
+int8 CAERadioTrackManager::ChooseMusicTrackIndex(int8 Station)
 {
     bool bDuplicateTrack;
-    Int8 i, MusicTrackIndex;
+    int8 i, MusicTrackIndex;
 
     if (Station == RS_TALK)
         return ChooseTalkRadioShow();
@@ -1325,10 +1325,10 @@ Int8 CAERadioTrackManager::ChooseMusicTrackIndex(Int8 Station)
     return MusicTrackIndex;
 }
 
-Int8 CAERadioTrackManager::ChooseTalkRadioShow()
+int8 CAERadioTrackManager::ChooseTalkRadioShow()
 {
     bool bDuplicateTrack;
-    Int8 ShowHotList[NUM_TALK_SHOWS], i, ShowIndex = 0, SelectedShow;
+    int8 ShowHotList[NUM_TALK_SHOWS], i, ShowIndex = 0, SelectedShow;
 
     for (i = 0; i < NUM_TALK_SHOWS; i++)
         ShowHotList[i] = -1;
@@ -1361,10 +1361,10 @@ Int8 CAERadioTrackManager::ChooseTalkRadioShow()
     return SelectedShow;
 }
 
-Int32 CAERadioTrackManager::ChooseIdentIndex(Int8 Station)
+int32 CAERadioTrackManager::ChooseIdentIndex(int8 Station)
 {
     bool bDuplicateTrack;
-    Int32 IdentIndex = -1, i;
+    int32 IdentIndex = -1, i;
 
     if (gRadioIdents[Station][0] != NUM_AUDIO_TRACKS)
     {
@@ -1387,10 +1387,10 @@ Int32 CAERadioTrackManager::ChooseIdentIndex(Int8 Station)
     return IdentIndex;
 }
 
-Int32 CAERadioTrackManager::ChooseAdvertIndex(Int8 Station)
+int32 CAERadioTrackManager::ChooseAdvertIndex(int8 Station)
 {
     bool bDuplicateTrack;
-    Int32 AdvertIndex, i;
+    int32 AdvertIndex, i;
 
     do
     {
@@ -1424,10 +1424,10 @@ Int32 CAERadioTrackManager::ChooseAdvertIndex(Int8 Station)
 }
 
 // each group's lists set DJBanterIndex for one test after the group
-Int32 CAERadioTrackManager::ChooseDJBanterIndex(Int8 Station)
+int32 CAERadioTrackManager::ChooseDJBanterIndex(int8 Station)
 {
-    UInt8 CurrentGameHours;
-    Int32 DJBanterIndex = -1;
+    uint8 CurrentGameHours;
+    int32 DJBanterIndex = -1;
 
     // no riots in multiplayer
     if (Station == RS_POLICE_BAND)
@@ -1480,10 +1480,10 @@ Int32 CAERadioTrackManager::ChooseDJBanterIndex(Int8 Station)
     return DJBanterIndex;
 }
 
-Int32 CAERadioTrackManager::ChooseDJBanterIndexFromList(Int8 Station, int (*DJBanterList)[2])
+int32 CAERadioTrackManager::ChooseDJBanterIndexFromList(int8 Station, int (*DJBanterList)[2])
 {
     bool bDuplicateTrack; // not initialised
-    Int32 DJBanterIndex = -1, DJBanterOffsetIndex, DJBanterStartOffset, NumDJBanterVariations, i;
+    int32 DJBanterIndex = -1, DJBanterOffsetIndex, DJBanterStartOffset, NumDJBanterVariations, i;
 
     // NUM_AUDIO_TRACKS marks a station with no banter of this kind
     if (DJBanterList[Station][0] != NUM_AUDIO_TRACKS)
@@ -1514,7 +1514,7 @@ Int32 CAERadioTrackManager::ChooseDJBanterIndexFromList(Int8 Station, int (*DJBa
     return DJBanterIndex;
 }
 
-void CAERadioTrackManager::AddMusicTrackIndexToHistory(Int8 Station, Int8 MusicTrackIndex)
+void CAERadioTrackManager::AddMusicTrackIndexToHistory(int8 Station, int8 MusicTrackIndex)
 {
     if (MusicTrackIndex >= 0 && m_nMusicTrackIndexHistory[Station][0] != MusicTrackIndex)
     {
@@ -1525,7 +1525,7 @@ void CAERadioTrackManager::AddMusicTrackIndexToHistory(Int8 Station, Int8 MusicT
     }
 }
 
-void CAERadioTrackManager::AddIdentIndexToHistory(Int8 Station, Int32 IdentIndex)
+void CAERadioTrackManager::AddIdentIndexToHistory(int8 Station, int32 IdentIndex)
 {
     if (m_nIdentIndexHistory[Station][0] != IdentIndex)
     {
@@ -1535,7 +1535,7 @@ void CAERadioTrackManager::AddIdentIndexToHistory(Int8 Station, Int32 IdentIndex
     }
 }
 
-void CAERadioTrackManager::AddAdvertIndexToHistory(Int8 Station, Int32 AdvertIndex)
+void CAERadioTrackManager::AddAdvertIndexToHistory(int8 Station, int32 AdvertIndex)
 {
     if (m_nAdvertIndexHistory[Station][0] != AdvertIndex)
     {
@@ -1546,7 +1546,7 @@ void CAERadioTrackManager::AddAdvertIndexToHistory(Int8 Station, Int32 AdvertInd
     }
 }
 
-void CAERadioTrackManager::AddDJBanterIndexToHistory(Int8 Station, Int32 DJBanterIndex)
+void CAERadioTrackManager::AddDJBanterIndexToHistory(int8 Station, int32 DJBanterIndex)
 {
     if (m_nDJBanterIndexHistory[Station][0] != DJBanterIndex)
     {

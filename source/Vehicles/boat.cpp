@@ -59,7 +59,7 @@ RwObject* GetBoatAtomicObjectCB(RwObject* pObject, void* data)
     return pObject;
 }
 
-CBoat::CBoat(int nModelIndex, UInt8 CreatedBy) : CVehicle(CreatedBy)
+CBoat::CBoat(int nModelIndex, uint8 CreatedBy) : CVehicle(CreatedBy)
 {
     CVehicleModelInfo* pModelInfo = (CVehicleModelInfo*)CModelInfo::GetModelInfo(nModelIndex);
     int32 nHandlingIndex = pModelInfo->GetHandlingId();

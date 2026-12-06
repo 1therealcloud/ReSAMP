@@ -627,8 +627,8 @@ bool CTaskComplexPartnerChat::MakeAbortable(CPed* pPed, const int iPriority, con
 
 CTask* CTaskComplexPartnerChat::GetPartnerSequence()
 {
-    Int16 LeaderContext;
-    Int16 FollowerContext;
+    int16 LeaderContext;
+    int16 FollowerContext;
     CTaskComplexSequence* pTaskSeq = new CTaskComplexSequence();
 
     pTaskSeq->AddTask(new CTaskComplexTurnToFaceEntityOrCoord(m_pPartner, CTaskSimpleAchieveHeading::ms_fHeadingChangeRateFrac, PARTNER_HEADING_TOLERANCE));
@@ -686,7 +686,7 @@ CTask* CTaskComplexPartnerChat::GetPartnerSequence()
     return pTaskSeq;
 }
 
-CTaskComplexChat::CTaskComplexChat(bool isChatter, CPed* pPartner, int32 stage, Int16 GlobalSpeechContext) : CTaskComplex()
+CTaskComplexChat::CTaskComplexChat(bool isChatter, CPed* pPartner, int32 stage, int16 GlobalSpeechContext) : CTaskComplex()
 {
     m_isChatter = isChatter;
     m_pPartner = pPartner;

@@ -42,20 +42,20 @@ typedef struct
 typedef struct
 {
     tBankSlot* pBankSlot;
-    UInt32 Offset;
-    UInt32 NumBytes;
+    uint32 Offset;
+    uint32 NumBytes;
     char* pData;
     void* pBuffer;
     int32 Status;
-    Int16 Bank;
-    Int16 BankSlot;
-    Int16 Sound;
-    UInt8 PackFile;
+    int16 Bank;
+    int16 BankSlot;
+    int16 Sound;
+    uint8 PackFile;
 } tBankRequest;
 
 typedef struct
 {
-    Int16 NumSounds;
+    int16 NumSounds;
     tSound Sounds[SFX_BANK_MAX_SOUNDS];
 } tBankHeader;
 
@@ -67,31 +67,31 @@ protected:
     tBankSlot* m_pBankSlotData;
     tBankLookup* m_pBankLookupData;
     tSfxPackFile* m_pSfxPakLookupData;
-    Int16 m_nBankSlotCount;
-    Int16 m_nBankCount;
-    Int16 m_nSfxPakCount;
-    Int16 m_lastBankSlotLoaded;
+    int16 m_nBankSlotCount;
+    int16 m_nBankCount;
+    int16 m_nSfxPakCount;
+    int16 m_lastBankSlotLoaded;
     bool m_bInitialised;
-    UInt32 field_18;
+    uint32 field_18;
     char* field_1c;
     int32* field_20;
     tBankRequest field_24[50];
-    Int16 field_664;
-    Int16 field_666;
-    Int16 field_668;
-    Int16 field_66a;
-    Int16 field_66c[60]; // a bank slot's: 60 from the 0x6e4 bytes CAEAudioHardware::Initialise allocates
+    int16 field_664;
+    int16 field_666;
+    int16 field_668;
+    int16 field_66a;
+    int16 field_66c[60]; // a bank slot's: 60 from the 0x6e4 bytes CAEAudioHardware::Initialise allocates
 
 public:
     CAEBankLoader();
     ~CAEBankLoader();
     bool Initialise();
     void readAudioStreams();
-    float GetSoundHeadroom(UInt16 SoundID, Int16 BankSlotID);
-    void UpdateVirtualChannels(tVirtualChannelSettings* pSettings, Int16* pSoundLengths, Int16* pLoopTimes);
+    float GetSoundHeadroom(uint16 SoundID, int16 BankSlotID);
+    void UpdateVirtualChannels(tVirtualChannelSettings* pSettings, int16* pSoundLengths, int16* pLoopTimes);
 
 protected:
-    tBankLookup* GetBankLookup(UInt16 BankID);
+    tBankLookup* GetBankLookup(uint16 BankID);
     bool LoadBankSlotFile();
     bool LoadBankLookupFile();
     bool LoadSFXPakLookupFile();

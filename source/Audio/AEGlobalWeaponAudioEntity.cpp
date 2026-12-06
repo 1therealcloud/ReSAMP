@@ -21,7 +21,7 @@ float gfRocketFrequencyVariations[3] = {1.08f, 1.0f, 0.92f};
 CAESound* pFogHorn;
 CAESound* pWaterfall[3];
 
-void CAEGlobalWeaponAudioEntity::UpdateParameters(CAESound* pSound, Int16 PlayTime)
+void CAEGlobalWeaponAudioEntity::UpdateParameters(CAESound* pSound, int16 PlayTime)
 {
     if (PlayTime == -1)
     {
@@ -43,7 +43,7 @@ void CAEGlobalWeaponAudioEntity::UpdateParameters(CAESound* pSound, Int16 PlayTi
     }
 }
 
-void CAEGlobalWeaponAudioEntity::PickAmbientGunFire(Int32& GunShots, eWeaponType& Weapon, Int32& Delay)
+void CAEGlobalWeaponAudioEntity::PickAmbientGunFire(int32& GunShots, eWeaponType& Weapon, int32& Delay)
 {
     switch (CAEAudioUtility::GetRandomNumberInRange(0, 1))
     {
@@ -101,19 +101,19 @@ void CAEGlobalWeaponAudioEntity::ProjectileFire(eWeaponType WeaponType, CPhysica
 
 void CAEGlobalWeaponAudioEntity::ServiceAmbientGunFire()
 {
-    static Int32 State = 0;
-    static Int32 GunShots;
+    static int32 State = 0;
+    static int32 GunShots;
     static eWeaponType Weapon;
-    static Int32 Delay, LastTime = CTimer::GetTimeInMilliseconds();
+    static int32 Delay, LastTime = CTimer::GetTimeInMilliseconds();
     CAESound LocalSound;
     static CVector vFogHornPosition(-2683.0f, 1445.0f, 37.0f);
     static CVector vFogHornPosition2(-2683.0f, 1804.0f, 69.0f);
     static float fFogHornRadiusSqr = 4000000.0f;
     static float AE_FOG_HORN_VOLUME = 12.0f;
     static float AE_FOG_HORN_ROLL_OFF = 60.0f;
-    static Int32 AE_FOG_HORN_LENGTH = 5000;
-    static Int32 AE_FOG_HORN_FULL_VOLUME_LENGTH = 5000;
-    static Int32 AE_SECOND_FOG_HORN_DELAY = 6500;
+    static int32 AE_FOG_HORN_LENGTH = 5000;
+    static int32 AE_FOG_HORN_FULL_VOLUME_LENGTH = 5000;
+    static int32 AE_SECOND_FOG_HORN_DELAY = 6500;
     static float AE_FOG_HORN_VOLUME_DEC = 3.3f;
     static float AE_FOG_HORN_FREQ = 1.0f;
     static float AE_FOG_HORN_FREQ_2 = 1.2f;

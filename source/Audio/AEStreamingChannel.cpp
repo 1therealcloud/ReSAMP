@@ -22,7 +22,7 @@ tAEParamEq aBassEqParams[3][2] = {
 };
 
 // Android's, with no numBuffered
-CAEStreamingChannel::CAEStreamingChannel(UInt16 channelID) :
+CAEStreamingChannel::CAEStreamingChannel(uint16 channelID) :
     CAEAudioChannel(channelID, 48000, 16), m_bLoopTrack(false), m_pReadBuffer(NULL), m_pNextStream(NULL), m_pCurrentStream(NULL), m_bNeedSwitch(false),
     m_trackStatus(STREAM_STATUS_STOPPED), m_bInitialised(false), m_bSilenced(false), m_bNeedToFinish(false), m_bEQEnabled(false), m_lStreamTime(0), m_lastSlot(0),
     m_fEQScaleFactor(1.0f), m_lStoppingFrameCount(0), m_lastWrittenSlot(0)
@@ -68,7 +68,7 @@ long CAEStreamingChannel::UpdatePlayTime()
     if (CAEAudioUtility::GetCurrentTimeInMilliseconds() - m_timeLastUpdate < 1000)
         return GetPlayTime();
 
-    UInt32 playPos = m_pSoundBuffer->GetCurrentPosition();
+    uint32 playPos = m_pSoundBuffer->GetCurrentPosition();
 
     float streamTime = (float)m_lStreamTime;
     char lastSlot = m_lastWrittenSlot;
@@ -183,7 +183,7 @@ bool CAEStreamingChannel::Initialise()
     return ret;
 }
 
-int CAEStreamingChannel::PrepareStream(CAEStreamingDecoder* stream, Int8 SoundFlags, bool bNeedStop)
+int CAEStreamingChannel::PrepareStream(CAEStreamingDecoder* stream, int8 SoundFlags, bool bNeedStop)
 {
     if (stream == NULL || m_pSoundBuffer == NULL)
         return -1;
@@ -209,7 +209,7 @@ int CAEStreamingChannel::PrepareStream(CAEStreamingDecoder* stream, Int8 SoundFl
 
     // the whole buffer, decoded into the read buffer and then written under the mixer's lock
     void* pAudio = m_ReadBuffer;
-    UInt32 dwBytes = m_pSoundBuffer->GetSize();
+    uint32 dwBytes = m_pSoundBuffer->GetSize();
     {
         unsigned long read = FillBuffer(pAudio, dwBytes);
         if (read != dwBytes)
@@ -221,7 +221,7 @@ int CAEStreamingChannel::PrepareStream(CAEStreamingDecoder* stream, Int8 SoundFl
             m_bNeedToFinish = false;
 
         for (unsigned int i = 0; i < dwBytes / 4; i++)
-            ((UInt32*)pAudio)[i] |= 0x10001;
+            ((uint32*)pAudio)[i] |= 0x10001;
 
         m_pSoundBuffer->Write(0, pAudio, dwBytes);
     }
@@ -242,7 +242,7 @@ int CAEStreamingChannel::PrepareStream(CAEStreamingDecoder* stream, Int8 SoundFl
     return 0;
 }
 
-void CAEStreamingChannel::Play(Int16 StartOffsetMs, Int8 SoundFlags, float freqFac)
+void CAEStreamingChannel::Play(int16 StartOffsetMs, int8 SoundFlags, float freqFac)
 {
     if (m_pCurrentStream && m_pSoundBuffer)
     {
@@ -260,7 +260,7 @@ void CAEStreamingChannel::Play(Int16 StartOffsetMs, Int8 SoundFlags, float freqF
 
         m_trackStatus = STREAM_STATUS_STARTING;
 
-        m_pSoundBuffer->SetVolume((Int32)(m_fVol * 100.0f));
+        m_pSoundBuffer->SetVolume((int32)(m_fVol * 100.0f));
         m_pSoundBuffer->Play(true);
     }
 }
@@ -317,7 +317,7 @@ unsigned long CAEStreamingChannel::FillBuffer(void* pBuf, unsigned long dwSize)
     return read;
 }
 
-void CAEStreamingChannel::SetBassEQ(Int8 mode, float fScalingFactor)
+void CAEStreamingChannel::SetBassEQ(int8 mode, float fScalingFactor)
 {
     if (mode == BASS_EQ_NORMAL)
     {
@@ -380,7 +380,7 @@ void CAEStreamingChannel::SetFrequencyScalingFactor(float fScalingFactor)
                 m_pSoundBuffer->SetVolume(AE_BUFFER_VOLUME_MIN);
                 m_pSoundBuffer->Play(m_bLooping != 0);
                 if (!AESmoothFadeThread.RequestFade(m_pSoundBuffer, m_fVol, 35, false))
-                    m_pSoundBuffer->SetVolume((Int32)(m_fVol * 100.0f));
+                    m_pSoundBuffer->SetVolume((int32)(m_fVol * 100.0f));
             }
             m_trackStatus = STREAM_STATUS_STARTING;
         }
@@ -438,8 +438,8 @@ void CAEStreamingChannel::Service()
     if (m_pCurrentStream->GetSampleRate() != m_originalFrequency)
         SetOriginalFrequency(m_pCurrentStream->GetSampleRate());
 
-    UInt32 playPos = m_pSoundBuffer->GetCurrentPosition();
-    UInt8 playSlot = (UInt8)(playPos / 0x60000);
+    uint32 playPos = m_pSoundBuffer->GetCurrentPosition();
+    uint8 playSlot = (uint8)(playPos / 0x60000);
 
     if (playSlot == m_lastSlot)
         return;
@@ -503,12 +503,12 @@ void CAEStreamingChannel::Service()
     // written under the mixer's lock
     {
         char* pAudio = (char*)m_pReadBuffer;
-        UInt32 dwBytes = 0x60000;
+        uint32 dwBytes = 0x60000;
 
         memset(pAudio + read, 0, 0x60000 - read);
 
         for (unsigned int i = 0; i < dwBytes / 4; i++)
-            ((UInt32*)pAudio)[i] |= 0x10001;
+            ((uint32*)pAudio)[i] |= 0x10001;
 
         m_pSoundBuffer->Write(m_lastSlot * 0x60000, pAudio, dwBytes);
     }

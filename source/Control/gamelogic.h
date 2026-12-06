@@ -47,18 +47,18 @@ public:
         GAMESTATE_PASSEDMISSION,
     };
 
-    static UInt8 ActivePlayers;
-    static UInt8 GameState;
-    static UInt32 TimeOfLastEvent;
+    static uint8 ActivePlayers;
+    static uint8 GameState;
+    static uint32 TimeOfLastEvent;
     static bool bPenaltyForDeathApplies;
-    static Int32 NumAfterDeathStartPoints;
+    static int32 NumAfterDeathStartPoints;
     static CVector AfterDeathStartPoints[MAX_AFTER_DEATH_START_POINTS];
     static float AfterDeathStartPointOrientations[MAX_AFTER_DEATH_START_POINTS];
     static void InitAtStartOfGame();
     static void Update();
     static void SortOutStreamingAndMemory(const CVector& posn, float heading);
     static void RestorePlayerStuffDuringResurrection(CPlayerPed* pPlayerPed, CVector NewCoors, float NewHeading);
-    static void PassTime(UInt32 GameMinutes);
+    static void PassTime(uint32 GameMinutes);
     static float CalcDistanceToForbiddenTrainCrossing(CVector Point, CVector Forward, bool bIgnoreSpeed, CVector* pVecToBarrier);
-    static Int32 FindCityClosestToPoint(CVector Point);
+    static int32 FindCityClosestToPoint(CVector Point);
 };

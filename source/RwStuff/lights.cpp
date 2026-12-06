@@ -79,7 +79,7 @@ void LightsEnable(RwBool enable) {}
 
 RpWorld* LightsDestroy(RpWorld* world)
 {
-    Int16 ExtraDirNum;
+    int16 ExtraDirNum;
 
     if (world)
     {
@@ -139,9 +139,9 @@ void AddAnExtraDirectionalLight(RpWorld* world, float DirX, float DirY, float Di
     RwFrame* pFrame;
     RwMatrix* pMatrix;
     float OurStrength, LowestStrength;
-    Int32 SlotToBeAdded;
-    Int32 C;
-    Int32 NumExtraDirectionalsWeCanHave;
+    int32 SlotToBeAdded;
+    int32 C;
+    int32 NumExtraDirectionalsWeCanHave;
 
     OurStrength = CMaths::Max(CMaths::Max(R, G), B);
 
@@ -196,7 +196,7 @@ void AddAnExtraDirectionalLight(RpWorld* world, float DirX, float DirY, float Di
 
 void RemoveExtraDirectionalLights(RpWorld* world)
 {
-    Int32 C;
+    int32 C;
 
     for (C = 0; C < 6; C++)
         RpLightSetFlags(pExtraDirectionals[C], 0);
@@ -287,11 +287,11 @@ void ActivateDirectional()
     RpLightSetFlags(pDirect, rpLIGHTLIGHTATOMICS);
 }
 
-UInt8 IndicateR[7] = {0, 255, 0, 0, 255, 255, 0};
-UInt8 IndicateG[7] = {0, 0, 255, 0, 255, 0, 255};
-UInt8 IndicateB[7] = {0, 0, 0, 255, 0, 255, 255};
+uint8 IndicateR[7] = {0, 255, 0, 0, 255, 255, 0};
+uint8 IndicateG[7] = {0, 0, 255, 0, 255, 0, 255};
+uint8 IndicateB[7] = {0, 0, 0, 255, 0, 255, 255};
 
-void SetAmbientColoursToIndicateRoadGroup(Int32 Number)
+void SetAmbientColoursToIndicateRoadGroup(int32 Number)
 {
     AmbientLightColour.red = IndicateR[Number % 7] / 255.0f;
     AmbientLightColour.green = IndicateG[Number % 7] / 255.0f;

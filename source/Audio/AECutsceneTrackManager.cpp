@@ -18,7 +18,7 @@ enum eCutsceneStreams
 };
 
 // PC's fifth entry is AUDIO_TRACK_BEATS_FPRESIDENT (177), where Android's is AUDIO_TRACK_BEATS_GTHANG (178)
-Int16 gBeatTrackLookup[14] = {
+int16 gBeatTrackLookup[14] = {
     AUDIO_TRACK_BEATS_LOWRIDER_EASY,
     AUDIO_TRACK_BEATS_BEACH_PARTY,
     AUDIO_TRACK_BEATS_GTHANG,
@@ -60,9 +60,9 @@ bool CAECutsceneTrackManager::IsCutsceneTrackActive()
     return m_nCutsceneStatus != CUTSCENE_STOPPED;
 }
 
-Int8 CAECutsceneTrackManager::GetCutsceneTrackStatus()
+int8 CAECutsceneTrackManager::GetCutsceneTrackStatus()
 {
-    Int8 TrackStatus;
+    int8 TrackStatus;
 
     switch (m_nCutsceneStatus)
     {
@@ -173,7 +173,7 @@ void CAECutsceneTrackManager::Service(int TrackPlayTime)
     }
 }
 
-void CAECutsceneTrackManager::PreloadCutsceneTrack(Int16 TrackID, bool bWaitForPreload)
+void CAECutsceneTrackManager::PreloadCutsceneTrack(int16 TrackID, bool bWaitForPreload)
 {
     m_RequestedSettings.PlayTime = 0;
     m_RequestedSettings.TrackID = TrackID;
@@ -190,7 +190,7 @@ void CAECutsceneTrackManager::PreloadCutsceneTrack(Int16 TrackID, bool bWaitForP
     }
 }
 
-void CAECutsceneTrackManager::PreloadBeatTrack(Int16 TrackID, bool bWaitForPreload)
+void CAECutsceneTrackManager::PreloadBeatTrack(int16 TrackID, bool bWaitForPreload)
 {
     PreloadCutsceneTrack(gBeatTrackLookup[TrackID], bWaitForPreload);
 }

@@ -48,7 +48,7 @@ CTaskAllocatorKillOnFoot::~CTaskAllocatorKillOnFoot()
     }
 }
 
-bool TaskIsFighting(Int32 TaskType)
+bool TaskIsFighting(int32 TaskType)
 {
     switch (TaskType)
     {
@@ -85,7 +85,7 @@ void CTaskAllocatorKillOnFoot::AllocateTasks(CPedGroupIntelligence* pGroupIntell
         CFormation::FindCoverPoints(m_pTarget->GetPosition(), TASK_ALLOCATOR_COVER_SEARCH_RADIUS);
         CFormation::DistributeDestinations_CoverPoints(&PedsToAttackUsingCover, m_pTarget->GetPosition());
 
-        for (Int32 i = 0; i < PedsToAttackUsingCover.m_nMembers; i++)
+        for (int32 i = 0; i < PedsToAttackUsingCover.m_nMembers; i++)
         {
             CPed* pPed = PedsToAttackUsingCover.m_aMembers[i];
 
@@ -116,7 +116,7 @@ void CTaskAllocatorKillOnFoot::AllocateTasks(CPedGroupIntelligence* pGroupIntell
         }
     }
 
-    for (Int32 i = 0; i < PedsToAttackNotUsingCover.m_nMembers; i++)
+    for (int32 i = 0; i < PedsToAttackNotUsingCover.m_nMembers; i++)
     {
         CPed* pPed = PedsToAttackNotUsingCover.m_aMembers[i];
 
@@ -181,7 +181,7 @@ CTaskAllocator* CTaskAllocatorAttack::ProcessGroup(CPedGroupIntelligence* pGroup
 
 bool CTaskAllocator::IsFinished(CPedGroupIntelligence* pGroupIntelligence)
 {
-    Int32 Index;
+    int32 Index;
     for (Index = 0; Index < CPedGroupMembership::MAX_NUM_MEMBERS; Index++)
     {
         if (pGroupIntelligence->m_pedTaskPairs[Index].m_pTask)
@@ -200,7 +200,7 @@ void CTaskAllocatorAttack::AllocateTasks(CPedGroupIntelligence* pGroupIntelligen
 
 void CTaskAllocatorRetreat::AllocateTasks(CPedGroupIntelligence* pGroupIntelligence) {}
 
-CTaskAllocatorPlayerCommandAttack::CTaskAllocatorPlayerCommandAttack(CPed* pAttacked, Int32 GroupID, Int32 PedTypeToAttack) :
+CTaskAllocatorPlayerCommandAttack::CTaskAllocatorPlayerCommandAttack(CPed* pAttacked, int32 GroupID, int32 PedTypeToAttack) :
     CTaskAllocatorAttack(pAttacked, GroupID, FindPlayerPed())
 {
     m_PedTypeToAttack = PedTypeToAttack;
@@ -223,7 +223,7 @@ void CTaskAllocatorPlayerCommandAttack::AllocateTasks(CPedGroupIntelligence* pGr
         CFormation::m_DestinationPeds.BuildListOfPedsOfPedType(m_PedTypeToAttack);
         CFormation::DistributeDestinations_PedsToAttack(&PedsReadyToAttack);
 
-        for (Int32 i = 0; i < PedsReadyToAttack.m_nMembers; i++)
+        for (int32 i = 0; i < PedsReadyToAttack.m_nMembers; i++)
         {
             CPed* pPed = PedsReadyToAttack.m_aMembers[i];
 

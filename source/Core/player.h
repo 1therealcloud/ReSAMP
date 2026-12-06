@@ -50,12 +50,12 @@ public:
     uint32 m_GroupNeverFollow : 1;
     uint32 m_bInVehicleDontAllowWeaponChange : 1;
     uint32 m_bRenderWeapon : 1;
-    Int32 m_PlayerGroup;                           // 0x38
-    UInt32 m_AdrenalineEndTime;                    // 0x3c
-    UInt8 m_nDrunkenness;                          // 0x40
+    int32 m_PlayerGroup;                           // 0x38
+    uint32 m_AdrenalineEndTime;                    // 0x3c
+    uint8 m_nDrunkenness;                          // 0x40
     bool m_bFadeDrunkenness;                       // 0x41
-    UInt8 m_nDrugLevel;                            // 0x42
-    UInt8 m_nScriptLimitToGangSize;                // 0x43
+    uint8 m_nDrugLevel;                            // 0x42
+    uint8 m_nScriptLimitToGangSize;                // 0x43
     float m_fBreath;                               // 0x44
     AssocGroupId m_MeleeWeaponAnimReferenced;      // 0x48
     AssocGroupId m_MeleeWeaponAnimReferencedExtra; // 0x4c
@@ -66,22 +66,22 @@ public:
     RpAtomic* m_pSpecialAtomic;                    // 0x60
     float m_fGunSpinSpeed;                         // 0x64
     float m_fGunSpinAngle;                         // 0x68
-    UInt32 m_LastTimeFiring;                       // 0x6c
+    uint32 m_LastTimeFiring;                       // 0x6c
     uint32 m_nTargetBone;                          // 0x70
     CVector m_vecTargetBoneOffset;                 // 0x74
-    UInt32 m_busFaresCollected;                    // 0x80
+    uint32 m_busFaresCollected;                    // 0x80
     bool m_bPlayerSprintDisabled;                  // 0x84
     bool m_bDontAllowWeaponChange;                 // 0x85
     bool m_bForceInteriorLighting;                 // 0x86
-    UInt16 m_DPadDownPressedInMilliseconds;        // 0x88
-    UInt16 m_DPadUpPressedInMilliseconds;          // 0x8a
+    uint16 m_DPadDownPressedInMilliseconds;        // 0x88
+    uint16 m_DPadUpPressedInMilliseconds;          // 0x8a
     int8 m_wetness;                                // 0x8c
     bool m_playersGangActive;                      // 0x8d
     uint8 m_waterCoverPerc;                        // 0x8e
     float m_waterHeight;                           // 0x90
     uint32 m_FireHSMissilePressedTime;             // 0x94
     CEntity* m_LastHSMissileTarget;                // 0x98
-    Int32 m_nModelIndexOfLastBuildingShot;         // 0x9c
+    int32 m_nModelIndexOfLastBuildingShot;         // 0x9c
     uint32 m_LastHSMissileLOSTime : 31;            // 0xa0
     uint32 m_bLastHSMissileLOS : 1;
     CPed* m_pCurrentProstitutePed;  // 0xa4
@@ -104,8 +104,8 @@ public:
     {
         bActivated = false;
     }
-    void Update(Int32 PlayerIndex, CPad* pPad);
-    void Render(Int32 PlayerIndex);
+    void Update(int32 PlayerIndex, CPad* pPad);
+    void Render(int32 PlayerIndex);
 };
 
 // m_skinName's length, and the highest score (Score, DisplayScore)
@@ -144,57 +144,57 @@ public:
     CPlayerPedData PlayerPedData;          // 0x04
     CVehicle* pRemoteVehicle;              // 0xb0
     CVehicle* pSpecCar;                    // 0xb4
-    Int32 Score;                           // 0xb8
-    Int32 DisplayScore;                    // 0xbc
-    Int32 CollectablesPickedUp;            // 0xc0
-    Int32 TotalNumCollectables;            // 0xc4
-    UInt32 nLastBumpPlayerCarTimer;        // 0xc8
-    UInt32 TaxiTimer;                      // 0xcc
-    UInt32 vehicle_time_counter;           // 0xd0
+    int32 Score;                           // 0xb8
+    int32 DisplayScore;                    // 0xbc
+    int32 CollectablesPickedUp;            // 0xc0
+    int32 TotalNumCollectables;            // 0xc4
+    uint32 nLastBumpPlayerCarTimer;        // 0xc8
+    uint32 TaxiTimer;                      // 0xcc
+    uint32 vehicle_time_counter;           // 0xd0
     bool bTaxiTimerScore;                  // 0xd4
     bool m_bTryingToExitCar;               // 0xd5
     CVehicle* pLastTargetVehicle;          // 0xd8
-    UInt8 PlayerState;                     // 0xdc
+    uint8 PlayerState;                     // 0xdc
     bool bAfterRemoteVehicleExplosion;     // 0xdd
     bool bCreateRemoteVehicleExplosion;    // 0xde
     bool bFadeAfterRemoteVehicleExplosion; // 0xdf
-    UInt32 TimeOfRemoteVehicleExplosion;   // 0xe0
-    UInt32 LastTimeEnergyLost;             // 0xe4
-    UInt32 LastTimeArmourLost;             // 0xe8
-    UInt32 LastTimeBigGunFired;            // 0xec
-    UInt32 TimesUpsideDownInARow;          // 0xf0
-    UInt32 TimesStuckInARow;               // 0xf4
-    UInt32 nCarTwoWheelCounter;            // 0xf8
+    uint32 TimeOfRemoteVehicleExplosion;   // 0xe0
+    uint32 LastTimeEnergyLost;             // 0xe4
+    uint32 LastTimeArmourLost;             // 0xe8
+    uint32 LastTimeBigGunFired;            // 0xec
+    uint32 TimesUpsideDownInARow;          // 0xf0
+    uint32 TimesStuckInARow;               // 0xf4
+    uint32 nCarTwoWheelCounter;            // 0xf8
     float fCarTwoWheelDist;                // 0xfc
-    UInt32 nCarLess3WheelCounter;          // 0x100
-    UInt32 nBikeRearWheelCounter;          // 0x104
+    uint32 nCarLess3WheelCounter;          // 0x100
+    uint32 nBikeRearWheelCounter;          // 0x104
     float fBikeRearWheelDist;              // 0x108
-    UInt32 nBikeFrontWheelCounter;         // 0x10c
+    uint32 nBikeFrontWheelCounter;         // 0x10c
     float fBikeFrontWheelDist;             // 0x110
-    UInt32 nTempBufferCounter;             // 0x114
-    UInt32 nBestCarTwoWheelsTimeMs;        // 0x118
+    uint32 nTempBufferCounter;             // 0x114
+    uint32 nBestCarTwoWheelsTimeMs;        // 0x118
     float fBestCarTwoWheelsDistM;          // 0x11c
-    UInt32 nBestBikeWheelieTimeMs;         // 0x120
+    uint32 nBestBikeWheelieTimeMs;         // 0x120
     float fBestBikeWheelieDistM;           // 0x124
-    UInt32 nBestBikeStoppieTimeMs;         // 0x128
+    uint32 nBestBikeStoppieTimeMs;         // 0x128
     float fBestBikeStoppieDistM;           // 0x12c
-    UInt16 CarDensityForCurrentZone;       // 0x130
+    uint16 CarDensityForCurrentZone;       // 0x130
     float RoadDensityAroundPlayer;         // 0x134
-    UInt32 TimeOfLastCarExplosionCaused;   // 0x138
-    Int32 ExplosionMultiplier;             // 0x13c
-    Int32 HavocCaused;                     // 0x140
-    Int16 TimeLastEaten;                   // 0x144
+    uint32 TimeOfLastCarExplosionCaused;   // 0x138
+    int32 ExplosionMultiplier;             // 0x13c
+    int32 HavocCaused;                     // 0x140
+    int16 TimeLastEaten;                   // 0x144
     float CurrentChaseValue;               // 0x148
     bool DoesNotGetTired;                  // 0x14c
     bool FastReload;                       // 0x14d
     bool FireProof;                        // 0x14e
-    UInt8 MaxHealth;                       // 0x14f
-    UInt8 MaxArmour;                       // 0x150
+    uint8 MaxHealth;                       // 0x14f
+    uint8 MaxArmour;                       // 0x150
     bool bGetOutOfJailFree;                // 0x151
     bool bFreeHealthCare;                  // 0x152
     bool bCanDoDriveBy;                    // 0x153
-    UInt8 m_nBustedAudioStatus;            // 0x154
-    UInt16 m_nLastBustMessageNumber;       // 0x156
+    uint8 m_nBustedAudioStatus;            // 0x154
+    uint16 m_nLastBustMessageNumber;       // 0x156
     CPlayerCrossHair CrossHair;            // 0x158
     char m_skinName[PLAYER_SKIN_NAME_LEN]; // 0x164
     RwTexture* m_pSkinTexture;             // 0x184
@@ -202,7 +202,7 @@ public:
     uint32 m_nRequireParachuteTimer;       // 0x18c
     CPlayerInfo();
     void Clear();
-    void Process(Int32 PlayerNumber);
+    void Process(int32 PlayerNumber);
     bool IsPlayerInRemoteMode();
     void FindClosestCarSectorList(CPtrList& list, CPed* pPed, float MinX, float MinY, float MaxX, float MaxY, float* pCloseness, CVehicle** ppClosestVehicle);
     void EvaluateCarPosition(CEntity* pEntity, CPed* pPed, float Distance, float* pCloseness, CVehicle** ppClosestVehicle);
@@ -219,8 +219,8 @@ public:
     void DeletePlayerSkin();
     // libGTASA's DWARF declares these (player.h:360-361); no libGTASA unit defines them: a payment (#3499)
     void ResetHavocCaused();
-    Int32 ReturnHavocCaused();
-    void AddHealth(Int32 Amount);
+    int32 ReturnHavocCaused();
+    void AddHealth(int32 Amount);
     void SetLastTargetVehicle(CVehicle* pTargetVehicle);
     CVehicle* GetLastTargetVehicle() const
     {
@@ -233,15 +233,15 @@ public:
 // Only FindPlayerPed's default is Android's (its player.h has no other): the others' are a convenience the maintainer
 // asked for (#3358, 2026-11-19), -1 being the local player and false what nearly every FindPlayerVehicle call passes.
 // A default argument changes nothing cl generates, as the caller still pushes the value.
-CVector FindPlayerCoors(Int32 Player = -1);
-const CVector& FindPlayerSpeed(Int32 Player = -1);
-CVehicle* FindPlayerVehicle(Int32 Player = -1, bool bReturnRemoteVehicle = false);
-CEntity* FindPlayerEntity(Int32 Player = -1);
-CTrain* FindPlayerTrain(Int32 Player = -1);
-CPlayerPed* FindPlayerPed(Int32 Player = -1);
-CWanted* FindPlayerWanted(Int32 Player = -1);
-const CVector& FindPlayerCentreOfWorld(Int32 Player = -1);
-const CVector& FindPlayerCentreOfWorld_NoSniperShift(Int32 Player);
-CVector FindPlayerCentreOfWorldForMap(Int32 Player = -1);
-float FindPlayerHeading(Int32 Player = -1);
+CVector FindPlayerCoors(int32 Player = -1);
+const CVector& FindPlayerSpeed(int32 Player = -1);
+CVehicle* FindPlayerVehicle(int32 Player = -1, bool bReturnRemoteVehicle = false);
+CEntity* FindPlayerEntity(int32 Player = -1);
+CTrain* FindPlayerTrain(int32 Player = -1);
+CPlayerPed* FindPlayerPed(int32 Player = -1);
+CWanted* FindPlayerWanted(int32 Player = -1);
+const CVector& FindPlayerCentreOfWorld(int32 Player = -1);
+const CVector& FindPlayerCentreOfWorld_NoSniperShift(int32 Player);
+CVector FindPlayerCentreOfWorldForMap(int32 Player = -1);
+float FindPlayerHeading(int32 Player = -1);
 float FindPlayerHeight();

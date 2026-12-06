@@ -193,7 +193,7 @@ uint32 CPedType::GetPedTypeAcquaintances(int32 AcquaintanceType, int32 PedType)
     return ms_apPedTypes[PedType].m_acquaintances.GetAcquaintances(AcquaintanceType);
 }
 
-bool CPedType::PoliceDontCareAboutCrimesAgainstPedType(Int32 PedType)
+bool CPedType::PoliceDontCareAboutCrimesAgainstPedType(int32 PedType)
 {
     return (PedType >= PEDTYPE_GANG1 && PedType <= PEDTYPE_GANG10) || PedType == PEDTYPE_CRIMINAL || PedType == PEDTYPE_DEALER;
 }

@@ -75,20 +75,20 @@ public:
         SMASH_CAR_WINDSCREEN,
     };
 
-    static UInt32 NumGlassEntities;
+    static uint32 NumGlassEntities;
     static CEntity* apEntitiesToBeRendered[NUM_GLASS_ENTITIES];
     static CFallingGlassPane aGlassPanes[NUM_GLASS_PANES];
     static void Init();
     static void Update();
     static CFallingGlassPane* FindFreePane();
     static void Render();
-    static void GeneratePanesForWindow(UInt32 TypeOfAccident, CVector BaseCoors, CVector UpVec, CVector SideVec, CVector InitialSpeed, CVector CollisionPoint, float ExplodingForce,
-                                       bool bShattered, bool bExplosion, Int32 NumberMultiplier, bool bArgWindScreen);
+    static void GeneratePanesForWindow(uint32 TypeOfAccident, CVector BaseCoors, CVector UpVec, CVector SideVec, CVector InitialSpeed, CVector CollisionPoint, float ExplodingForce,
+                                       bool bShattered, bool bExplosion, int32 NumberMultiplier, bool bArgWindScreen);
     static void AskForObjectToBeRenderedInGlass(CEntity* pEntity);
     // libGTASA's DWARF declares this (glass.h:116); no libGTASA unit defines it
     static void RenderEntityInGlass(CEntity*);
     static bool GlassObjectKeepsOwnModel(CEntity* pEntity);
-    static UInt8 CalcAlphaWithNormal(CVector* pNormal);
+    static uint8 CalcAlphaWithNormal(CVector* pNormal);
     static void RenderHiLightPolys();
     static void RenderShatteredPolys();
     static void RenderReflectionPolys();

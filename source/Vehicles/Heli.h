@@ -14,7 +14,7 @@ struct HeliSearchLight
     CVector vecTargetPosition;
     float radius;
     float brightness;
-    UInt32 UniqueID;
+    uint32 UniqueID;
     bool ClipIfColliding;
     bool bRenderGroundLight;
     CVector vecEllipseCentre;
@@ -68,13 +68,13 @@ class CHeli : public CAutomobile
 {
 public:
     static HeliSearchLight HeliSearchLights[MAX_HELI_SEARCHLIGHTS];
-    static UInt32 NumberOfSearchLights;
+    static uint32 NumberOfSearchLights;
     static bool bHeliControlsCheat;
     struct CHeliFlags
     {
-        UInt8 bStopFlyingForAWhile : 1;
-        UInt8 bUseSearchLightOnTarget : 1;
-        UInt8 bWarnTarger : 1;
+        uint8 bStopFlyingForAWhile : 1;
+        uint8 bUseSearchLightOnTarget : 1;
+        uint8 bWarnTarger : 1;
     };
     CHeli::CHeliFlags m_nHeliFlags;                        // 0x988
     float m_fYawControl;                                   // 0x98c
@@ -89,23 +89,23 @@ public:
     float m_MinHeightAboveTerrain;                         // 0x9b0
     float m_FlightDirection;                               // 0x9b4
     bool m_bStopFlyingForAWhile;                           // 0x9b8
-    UInt8 m_nSwatOnBoard;                                  // 0x9b9
-    UInt8 m_SwatRopeActive[NUM_HELI_SWAT_ROPES];           // 0x9ba
+    uint8 m_nSwatOnBoard;                                  // 0x9b9
+    uint8 m_SwatRopeActive[NUM_HELI_SWAT_ROPES];           // 0x9ba
     float m_OldSearchLightX[NUM_HELI_SEARCHLIGHT_SAMPLES]; // 0x9c0
     float m_OldSearchLightY[NUM_HELI_SEARCHLIGHT_SAMPLES]; // 0x9d8
-    UInt32 m_LastSearchLightSample;                        // 0x9f0
+    uint32 m_LastSearchLightSample;                        // 0x9f0
     float m_SearchLightX;                                  // 0x9f4
     float m_SearchLightY;                                  // 0x9f8
     float m_SearchLightZ;                                  // 0x9fc
     float m_LightBrightness;                               // 0xa00
-    UInt32 m_LastTimeSearchLightWasTooFarAwayToShoot;      // 0xa04
-    UInt32 m_nNextTalkTimer;                               // 0xa08
+    uint32 m_LastTimeSearchLightWasTooFarAwayToShoot;      // 0xa04
+    uint32 m_nNextTalkTimer;                               // 0xa08
     FxSystem_c** m_GunflashFxPtrs;                         // 0xa0c
     uint8 m_FiringRateMultiplier;                          // 0xa10
     bool m_bSearchLightOn;                                 // 0xa11
     float m_crashAndBurnTurnSpeed;                         // 0xa14
 
-    CHeli(int, UInt8);
+    CHeli(int, uint8);
     // the virtuals are in the order of _ZTV5CHeli
     virtual ~CHeli();
     virtual void ProcessControl();
@@ -124,19 +124,19 @@ public:
     virtual void Fix();
     virtual void SetupDamageAfterLoad();
     virtual void ProcessFlyingCarStuff();
-    CVector FindSwatPositionRelativeToHeli(Int32 SwatNumber);
+    CVector FindSwatPositionRelativeToHeli(int32 SwatNumber);
     static void InitHelis();
     static void UpdateHelis();
-    static void AddHeliSearchLight(const CVector& vecSource, const CVector& vecDest, const float radius, const float brightness, UInt32 UniqueID, bool clipIfColliding,
+    static void AddHeliSearchLight(const CVector& vecSource, const CVector& vecDest, const float radius, const float brightness, uint32 UniqueID, bool clipIfColliding,
                                    bool bRenderGroundLight);
-    static void SearchLightCone(Int32 UniqueID, CVector position, CVector targetPos, float radius, float brightness, bool clipIfColliding, bool doGroundLight,
+    static void SearchLightCone(int32 UniqueID, CVector position, CVector targetPos, float radius, float brightness, bool clipIfColliding, bool doGroundLight,
                                 CVector* pVecEllipseCentre, CVector* pVecEllipseForward, CVector* pVecEllipseSide, bool bFromScript, float topRadius, float normalX, float normalY,
                                 float normalZ);
     static void Pre_SearchLightCone();
     static void Post_SearchLightCone();
     static void RenderAllHeliSearchLights();
     // libGTASA's DWARF declares this (Heli.h:122); no libGTASA unit defines it. Android's header has this body
-    static UInt32 GetNumberOfHeliSearchLights()
+    static uint32 GetNumberOfHeliSearchLights()
     {
         return NumberOfSearchLights;
     }

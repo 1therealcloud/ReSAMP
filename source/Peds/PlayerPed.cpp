@@ -458,7 +458,7 @@ void CPlayerPed::ProcessControl()
     {
         // samp: no sniper/rocket dry-fire clicks
 
-        Int32 nSlot = CWorld::FindPlayerSlotWithPedPointer(this);
+        int32 nSlot = CWorld::FindPlayerSlotWithPedPointer(this);
         if (pPad && IsPedShootable() && GetPedState() != PED_ANSWER_MOBILE && (nSlot < 0 || CWorld::Players[nSlot].pRemoteVehicle == NULL))
             ProcessWeaponSwitch(pPad);
 
@@ -505,7 +505,7 @@ void CPlayerPed::ProcessControl()
         {
             if (GetPlayerData()->m_nStandStillTimer == 0)
                 GetPlayerData()->m_nStandStillTimer = CTimer::GetTimeInMilliseconds() + 500;
-            else if (CTimer::GetTimeInMilliseconds() > (UInt32)GetPlayerData()->m_nStandStillTimer)
+            else if (CTimer::GetTimeInMilliseconds() > (uint32)GetPlayerData()->m_nStandStillTimer)
                 GetPlayerData()->m_bStoppedMoving = true;
         }
         else
@@ -564,7 +564,7 @@ void CPlayerPed::ProcessControl()
     if ((CTimer::m_FrameCounter & 127) == 0 && FindPlayerVehicle() == NULL && GetPlayerData()->m_PlayerGroup >= 0 &&
         CPedGroups::ms_groups[GetPlayerData()->m_PlayerGroup].m_followLeader)
     {
-        Int32 NumMembers = CPedGroups::ms_groups[GetPlayerData()->m_PlayerGroup].GetGroupMembership()->CountMembersExcludingLeader();
+        int32 NumMembers = CPedGroups::ms_groups[GetPlayerData()->m_PlayerGroup].GetGroupMembership()->CountMembersExcludingLeader();
 
         if (NumMembers > 0 && CPedGroups::ms_groups[GetPlayerData()->m_PlayerGroup].FindDistanceToNearestMember(NULL) > 20.0f &&
             CPedGroups::ms_groups[GetPlayerData()->m_PlayerGroup].FindDistanceToNearestMember(NULL) < 100.0f && CGame::currArea == AREA_MAIN_MAP)
@@ -574,7 +574,7 @@ void CPlayerPed::ProcessControl()
             else
                 Say(CONTEXT_GLOBAL_ORDER_KEEP_UP_MANY, 0, 1.0f, false, false, false);
 
-            for (Int32 M = 0; M < CPedGroupMembership::LEADER; M++)
+            for (int32 M = 0; M < CPedGroupMembership::LEADER; M++)
             {
                 CPed* pPed = CPedGroups::ms_groups[GetPlayerData()->m_PlayerGroup].GetGroupMembership()->GetMember(M);
                 if (pPed && CGeneral::GetRandomNumberInRange(0.0f, 1.0f) < 0.5f)
@@ -1422,7 +1422,7 @@ void CPlayerPed::DrawTriangleForMouseRecruitPed() const
     RwRenderStateSet(rwRENDERSTATETEXTURERASTER, NULL);
     RwRenderStateSet(rwRENDERSTATEALPHATESTFUNCTION, (void*)rwALPHATESTFUNCTIONALWAYS);
 
-    UInt8 Red, Green, Blue;
+    uint8 Red, Green, Blue;
     float targetHealth = m_pMouseLockOnRecruitPed->m_nHealth / m_pMouseLockOnRecruitPed->m_nMaxHealth;
     if (targetHealth > 1.0f)
         targetHealth = 1.0f;
@@ -1434,7 +1434,7 @@ void CPlayerPed::DrawTriangleForMouseRecruitPed() const
     }
     else
         Red = Green = Blue = 0;
-    UInt8 Alpha = 255;
+    uint8 Alpha = 255;
 
     const float minScale = 0.175f;
     const float maxScale = 1.0f;
@@ -1619,7 +1619,7 @@ void CPlayerPed::KeepAreaAroundPlayerClear()
 
 CPlayerInfo* CPlayerPed::GetPlayerInfoForThisPlayerPed()
 {
-    Int32 Loop;
+    int32 Loop;
     for (Loop = 0; Loop < WORLD_MAX_PLAYERS; Loop++)
     {
         if (CWorld::Players[Loop].pPed == this)
@@ -1768,7 +1768,7 @@ void CPlayerPed::DisbandPlayerGroup()
 {
     if (GetPlayerData()->m_PlayerGroup < 0)
         return;
-    Int32 NumMembers = CPedGroups::ms_groups[GetPlayerData()->m_PlayerGroup].GetGroupMembership()->CountMembersExcludingLeader();
+    int32 NumMembers = CPedGroups::ms_groups[GetPlayerData()->m_PlayerGroup].GetGroupMembership()->CountMembersExcludingLeader();
 
     if (NumMembers > 0)
     {
@@ -1870,7 +1870,7 @@ void CPlayerPed::TellGroupToStartFollowingPlayer(bool bFollow, bool bPlaySound, 
 
     if (bPlaySound)
     {
-        Int32 NumInGroup = CPedGroups::ms_groups[GetPlayerData()->m_PlayerGroup].GetGroupMembership()->CountMembersExcludingLeader();
+        int32 NumInGroup = CPedGroups::ms_groups[GetPlayerData()->m_PlayerGroup].GetGroupMembership()->CountMembersExcludingLeader();
         if (NumInGroup > 0)
         {
             float FurthestDistance = CPedGroups::ms_groups[GetPlayerData()->m_PlayerGroup].FindDistanceToFurthestMember();

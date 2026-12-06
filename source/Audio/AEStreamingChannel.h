@@ -32,7 +32,7 @@ class CAEStreamingChannel : public CAEAudioChannel
     bool m_bSilenced;       // 0x63
     bool m_bNeedToFinish;   // 0x64
     bool m_bEQEnabled;      // 0x65
-    UInt8 m_lastSlot;       // 0x66
+    uint8 m_lastSlot;       // 0x66
     char m_lastWrittenSlot; // 0x67: PC has no numBuffered after it
     void* m_pReadBuffer;    // 0x68
     // deviation: two slots, the whole buffer, where the original's is one (0x6c, 0x60000 bytes): PrepareStream decodes
@@ -52,10 +52,10 @@ class CAEStreamingChannel : public CAEAudioChannel
     float m_fEQScaleFactor; // 0x60094
 
 public:
-    CAEStreamingChannel(UInt16 channelID);
+    CAEStreamingChannel(uint16 channelID);
     virtual ~CAEStreamingChannel();
     virtual void Service();
-    virtual void Play(Int16 StartOffsetMs, Int8 SoundFlags, float freqFac);
+    virtual void Play(int16 StartOffsetMs, int8 SoundFlags, float freqFac);
     virtual void SetFrequencyScalingFactor(float fScalingFactor);
     virtual long GetLength();
     virtual long GetPlayTime();
@@ -69,14 +69,14 @@ public:
     virtual void SynchPlayback() {}
     int GetActiveTrackID();
     int GetPlayingTrackID();
-    void SetBassEQ(Int8 mode, float fScalingFactor);
+    void SetBassEQ(int8 mode, float fScalingFactor);
     // libGTASA's DWARF declares these (AEStreamingChannel.h:103, :113, :115); no libGTASA unit defines them
     void* GetActiveTrackHeader();
     bool IsSmallStream();
     unsigned int GetDataSize();
     void Pause();
     bool Initialise();
-    int PrepareStream(CAEStreamingDecoder* stream, Int8 SoundFlags, bool bNeedStop);
+    int PrepareStream(CAEStreamingDecoder* stream, int8 SoundFlags, bool bNeedStop);
     int SetNextStream(CAEStreamingDecoder* stream);
     void SetReady();
 

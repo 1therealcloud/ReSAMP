@@ -47,11 +47,11 @@ struct NetSavedControl
 {
     CControllerState pad0New, pad0Old, pad1New, pad1Old;
     CVector front, source, sourceBeforeLookBehind, up;
-    Int16 mode;
+    int16 mode;
     float fov;
     float aspect;
     float skills[NUM_WEAPON_SKILL_STATS];
-    UInt16 pad0Disable, pad1Disable;
+    uint16 pad0Disable, pad1Disable;
 };
 static_assert(sizeof(NetSavedControl) <= 0x130, "NetSavedControl");
 
@@ -59,7 +59,7 @@ static_assert(sizeof(NetSavedControl) <= 0x130, "NetSavedControl");
 static CControllerState s_LastKeys[MAX_PLAYER_SLOTS];
 // keys are applied for the ped and its vehicle in one frame, only advance once a frame
 static CControllerState s_PrevKeys[MAX_PLAYER_SLOTS];
-static UInt32 s_KeysFrame[MAX_PLAYER_SLOTS];
+static uint32 s_KeysFrame[MAX_PLAYER_SLOTS];
 
 CRemotePlayer::CRemotePlayer()
 {
@@ -806,7 +806,7 @@ bool CRemotePlayer::Spawn(BYTE byteTeam, int iSkin, CVector* vecPos, float fRota
     m_iGameSlot = iSlot;
     m_pPlayerPed = pPed;
     // sa-mp's 03fe SET_CHAR_MONEY: the server's death drop money
-    pPed->m_MoneyCarried = (UInt16)pNetGame->GetSettings()->iDeathDropMoney;
+    pPed->m_MoneyCarried = (uint16)pNetGame->GetSettings()->iDeathDropMoney;
     pPed->m_nPedFlags.bMoneyHasBeenGivenByScript = true;
     m_byteTeam = byteTeam;
     if (dwColor)
@@ -824,7 +824,7 @@ bool CRemotePlayer::Spawn(BYTE byteTeam, int iSkin, CVector* vecPos, float fRota
     if (pNetGame->GetSettings()->iShowPlayerMarkers)
     {
         // as ADD_BLIP_FOR_CHAR (scale 3), then sa-mp's colour (player id, see the radar colour hook) and blip only mode
-        m_iArrowMarker = CRadar::SetEntityBlip(BLIPTYPE_CHAR, CPools::GetPedPool().GetIndex(pPed), 1, BLIPDISPLAY_BOTH, (Char*)"");
+        m_iArrowMarker = CRadar::SetEntityBlip(BLIPTYPE_CHAR, CPools::GetPedPool().GetIndex(pPed), 1, BLIPDISPLAY_BOTH, (char*)"");
         CRadar::ChangeBlipScale(m_iArrowMarker, 3);
         CRadar::ChangeBlipColour(m_iArrowMarker, m_wPlayerID);
         CRadar::ChangeBlipDisplay(m_iArrowMarker, BLIPDISPLAY_BLIPONLY);
@@ -925,8 +925,8 @@ float CRemotePlayer::GetDistanceFromLocalPlayer()
 static void BuildControllerState(CControllerState& out, const CControllerState& last, WORD lr, WORD ud, WORD keys, bool bInVehicle, bool bJetpack)
 {
     memset(&out, 0, sizeof(out));
-    out.LeftStickX = (Int16)lr;
-    out.LeftStickY = (Int16)ud;
+    out.LeftStickX = (int16)lr;
+    out.LeftStickY = (int16)ud;
     if (keys & 0x1)
         out.LeftShoulder1 = 255;
     if ((keys & 0x2) && bInVehicle)

@@ -441,7 +441,7 @@ bool CGame::Shutdown()
     CWeapon::ShutdownWeapons();
     CPedType::Shutdown();
 
-    for (Int32 C = 0; C < WORLD_MAX_PLAYERS; C++)
+    for (int32 C = 0; C < WORLD_MAX_PLAYERS; C++)
     {
         if (CWorld::Players[C].pPed)
         {
@@ -777,7 +777,7 @@ bool CGame::Init2(const char* pDatFile)
 
     ThePaths.PreparePathData();
 
-    for (Int32 C = 0; C < WORLD_MAX_PLAYERS; C++)
+    for (int32 C = 0; C < WORLD_MAX_PLAYERS; C++)
     {
         CWorld::Players[C].Clear();
     }
@@ -920,7 +920,7 @@ RwCamera* CameraCreate(RwInt32 width, RwInt32 height, RwBool zBuffer)
 RpWorld* LightsCreate(RpWorld* world)
 {
     RwFrame* frame;
-    Int16 ExtraDirNum;
+    int16 ExtraDirNum;
 
     if (world)
     {
@@ -1851,16 +1851,16 @@ void CTimeCycle::Initialise(bool bPalFile)
     int32 nAmbR, nAmbG, nAmbB, nAmbR_Obj, nAmbG_Obj, nAmbB_Obj, nSkyTopR, nSkyTopG, nSkyTopB, nSkyBotR, nSkyBotG, nSkyBotB;
     int32 nDirR, nDirG, nDirB, nSunCoreR, nSunCoreG, nSunCoreB, nSunCoronaR, nSunCoronaG, nSunCoronaB;
     float fSunSize, fSpriteSize, fSpriteBrightness, fFarClip, fFogStart, fLightsOnGroundBrightness;
-    Int32 nShadowStrength, nLightShadowStrength, nPoleShadowStrength, nCloudR, nCloudG, nCloudB;
-    Int32 nFluffBotR, nFluffBotG, nFluffBotB, nHighLightMinIntensity, nWaterFogAlpha;
+    int32 nShadowStrength, nLightShadowStrength, nPoleShadowStrength, nCloudR, nCloudG, nCloudB;
+    int32 nFluffBotR, nFluffBotG, nFluffBotB, nHighLightMinIntensity, nWaterFogAlpha;
     float fWaterRed, fWaterGreen, fWaterBlue, fWaterAlpha;
     float fPostFx1Red, fPostFx1Green, fPostFx1Blue, fPostFx1Alpha;
     float fPostFx2Red, fPostFx2Green, fPostFx2Blue, fPostFx2Alpha;
     float fCloudAlpha;
     float fDirLightMult;
     s_native fid;
-    Int16 i;
-    Int16 Weathers;
+    int16 i;
+    int16 Weathers;
     char* pLine;
 
     CFileMgr::SetDir("DATA");
@@ -1951,7 +1951,7 @@ void CTimeCycle::Initialise(bool bPalFile)
 
 void CPopCycle::Initialise()
 {
-    Int32 Zone, TimeOfWeek, Time;
+    int32 Zone, TimeOfWeek, Time;
     char* pLine;
 
     CFileMgr::SetDir("DATA");
@@ -1967,10 +1967,10 @@ void CPopCycle::Initialise()
                 for (pLine = CFileLoader::LoadLine(fid); pLine && (pLine[0] == '/' || pLine[0] == '\0'); pLine = CFileLoader::LoadLine(fid))
                     ;
 
-                Int32 nMaxNumPeds, nMaxNumCars, nPercDealers, nPercGang, nPercCops, nPercOther;
-                Int32 nPercTypeGroup0, nPercTypeGroup1, nPercTypeGroup2, nPercTypeGroup3, nPercTypeGroup4, nPercTypeGroup5, nPercTypeGroup6, nPercTypeGroup7, nPercTypeGroup8,
+                int32 nMaxNumPeds, nMaxNumCars, nPercDealers, nPercGang, nPercCops, nPercOther;
+                int32 nPercTypeGroup0, nPercTypeGroup1, nPercTypeGroup2, nPercTypeGroup3, nPercTypeGroup4, nPercTypeGroup5, nPercTypeGroup6, nPercTypeGroup7, nPercTypeGroup8,
                     nPercTypeGroup9;
-                Int32 nPercTypeGroup10, nPercTypeGroup11, nPercTypeGroup12, nPercTypeGroup13, nPercTypeGroup14, nPercTypeGroup15, nPercTypeGroup16, nPercTypeGroup17;
+                int32 nPercTypeGroup10, nPercTypeGroup11, nPercTypeGroup12, nPercTypeGroup13, nPercTypeGroup14, nPercTypeGroup15, nPercTypeGroup16, nPercTypeGroup17;
 
                 sscanf(pLine, "%d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d", &nMaxNumPeds, &nMaxNumCars, &nPercDealers, &nPercGang, &nPercCops,
                        &nPercOther, &nPercTypeGroup0, &nPercTypeGroup1, &nPercTypeGroup2, &nPercTypeGroup3, &nPercTypeGroup4, &nPercTypeGroup5, &nPercTypeGroup6, &nPercTypeGroup7,
@@ -2000,19 +2000,19 @@ void CPopCycle::Initialise()
                 m_nPercTypeGroup[Time][TimeOfWeek][Zone][15] = nPercTypeGroup15;
                 m_nPercTypeGroup[Time][TimeOfWeek][Zone][16] = nPercTypeGroup16;
                 m_nPercTypeGroup[Time][TimeOfWeek][Zone][17] = nPercTypeGroup17;
-                Int32 TotalVal = 0;
-                for (Int32 C = 0; C < POPCYCLE_TYPEGROUPS; C++)
+                int32 TotalVal = 0;
+                for (int32 C = 0; C < POPCYCLE_TYPEGROUPS; C++)
                 {
                     TotalVal += m_nPercTypeGroup[Time][TimeOfWeek][Zone][C];
                 }
-                for (Int32 C = 0; C < POPCYCLE_TYPEGROUPS; C++)
+                for (int32 C = 0; C < POPCYCLE_TYPEGROUPS; C++)
                 {
                     m_nPercTypeGroup[Time][TimeOfWeek][Zone][C] = m_nPercTypeGroup[Time][TimeOfWeek][Zone][C] * (100.0f / TotalVal);
                 }
 
                 TotalVal = 0;
-                Int32 HighestVal = 0, HighestC = 0;
-                for (Int32 C = 0; C < POPCYCLE_TYPEGROUPS; C++)
+                int32 HighestVal = 0, HighestC = 0;
+                for (int32 C = 0; C < POPCYCLE_TYPEGROUPS; C++)
                 {
                     TotalVal += m_nPercTypeGroup[Time][TimeOfWeek][Zone][C];
                     if (m_nPercTypeGroup[Time][TimeOfWeek][Zone][C] >= HighestVal)
@@ -2774,7 +2774,7 @@ void CPopulation::LoadPedGroups()
             strncpy(modelname, &line[start], end - start);
             modelname[end - start] = '\0';
 
-            Int32 MI;
+            int32 MI;
             pModelInfo = CModelInfo::GetModelInfo(modelname, &MI);
             if (pModelInfo)
             {
@@ -2840,7 +2840,7 @@ void CPopulation::LoadCarGroups()
             strncpy(modelname, &line[start], end - start);
             modelname[end - start] = '\0';
 
-            Int32 MI;
+            int32 MI;
             pModelInfo = CModelInfo::GetModelInfo(modelname, &MI);
             if (pModelInfo)
             {
@@ -3041,7 +3041,7 @@ uint8 CTaskSimpleFight::GetHitLevel(const char* pString)
     return MHIT_LEVEL_NUM;
 }
 
-Int16 CTaskSimpleFight::GetHitSound(const int32 nHitSound)
+int16 CTaskSimpleFight::GetHitSound(const int32 nHitSound)
 {
     tAudioEvent AudioEvent;
     switch (nHitSound)

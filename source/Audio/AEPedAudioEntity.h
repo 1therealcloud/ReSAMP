@@ -16,7 +16,7 @@ class CAEPedAudioEntity : public CAEAudioEntity
 {
     bool m_bInitialised;
     short m_nLastSwimSplashSoundID;
-    UInt32 m_nLastSwimWakeTriggerTimeMs;
+    uint32 m_nLastSwimWakeTriggerTimeMs;
     float m_fCurrentJetPackThrustVolume;
     float m_fCurrentJetPackGasVolume;
     float m_fCurrentJetPackRoarVolume;
@@ -43,9 +43,9 @@ public:
         m_pJetPackRoarSound = NULL;
     }
     ~CAEPedAudioEntity() {}
-    void AddAudioEvent(tAudioEvent AudioEvent, float fVolumeOffsetdB, float fRelativeFrequency, CPhysical* pTargetPhysical, UInt8 TargetSurfaceType,
-                       tAudioEvent SecondaryAudioEvent, UInt32 PlayDelayMs);
-    virtual void UpdateParameters(CAESound* pSound, Int16 PlayTime);
+    void AddAudioEvent(tAudioEvent AudioEvent, float fVolumeOffsetdB, float fRelativeFrequency, CPhysical* pTargetPhysical, uint8 TargetSurfaceType,
+                       tAudioEvent SecondaryAudioEvent, uint32 PlayDelayMs);
+    virtual void UpdateParameters(CAESound* pSound, int16 PlayTime);
     void Service();
     void TurnOnJetPack();
     void TurnOffJetPack();
@@ -60,11 +60,11 @@ public:
     }
 
 private:
-    void HandleFootstepEvent(tAudioEvent AudioEvent, float fVolumeOffsetdB, float fRelativeFrequency, UInt8 ForcedSurfaceType);
+    void HandleFootstepEvent(tAudioEvent AudioEvent, float fVolumeOffsetdB, float fRelativeFrequency, uint8 ForcedSurfaceType);
     void HandleSkateEvent(tAudioEvent AudioEvent, float fVolumeOffsetdB, float fRelativeFrequency);
     void HandleLandingEvent(tAudioEvent AudioEvent);
-    void HandlePedSwing(tAudioEvent AudioEvent, tAudioEvent SecondaryAudioEvent, UInt32 PlayDelayMs);
-    void HandlePedHit(tAudioEvent AudioEvent, CPhysical* pTargetPhysical, UInt8 TargetSurfaceType, float fVolumeOffsetdB, UInt32 PlayDelayMs);
+    void HandlePedSwing(tAudioEvent AudioEvent, tAudioEvent SecondaryAudioEvent, uint32 PlayDelayMs);
+    void HandlePedHit(tAudioEvent AudioEvent, CPhysical* pTargetPhysical, uint8 TargetSurfaceType, float fVolumeOffsetdB, uint32 PlayDelayMs);
     void HandlePedJacked(tAudioEvent AudioEvent);
     void HandleSwimSplash(tAudioEvent AudioEvent);
     void HandleSwimWake(tAudioEvent AudioEvent);

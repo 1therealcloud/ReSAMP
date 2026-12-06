@@ -9,13 +9,13 @@
 char obrstr[128];
 char obrstr2[128];
 
-void IntToStr(Int32 InNum, char* pString)
+void IntToStr(int32 InNum, char* pString)
 {
-    Int16 Index = 0;
-    Int16 Digits;
-    Int16 Digit;
-    Int16 Num;
-    Int16 Test;
+    int16 Index = 0;
+    int16 Digits;
+    int16 Digit;
+    int16 Num;
+    int16 Test;
 
     if (InNum < 0)
     {
@@ -42,13 +42,13 @@ void IntToStr(Int32 InNum, char* pString)
     pString[Index + Digits] = '\0';
 }
 
-void ObrInt(Int32 Num)
+void ObrInt(int32 Num)
 {
     IntToStr(Num, obrstr);
     CDebug::DebugAddText(obrstr);
 }
 
-void ObrInt2(Int32 Num1, Int32 Num2)
+void ObrInt2(int32 Num1, int32 Num2)
 {
     IntToStr(Num1, obrstr);
     strcat(obrstr, "  ");
@@ -57,7 +57,7 @@ void ObrInt2(Int32 Num1, Int32 Num2)
     CDebug::DebugAddText(obrstr);
 }
 
-void ObrInt3(Int32 Num1, Int32 Num2, Int32 Num3)
+void ObrInt3(int32 Num1, int32 Num2, int32 Num3)
 {
     IntToStr(Num1, obrstr);
     strcat(obrstr, "  ");
@@ -69,7 +69,7 @@ void ObrInt3(Int32 Num1, Int32 Num2, Int32 Num3)
     CDebug::DebugAddText(obrstr);
 }
 
-void ObrInt4(Int32 Num1, Int32 Num2, Int32 Num3, Int32 Num4)
+void ObrInt4(int32 Num1, int32 Num2, int32 Num3, int32 Num4)
 {
     IntToStr(Num1, obrstr);
     strcat(obrstr, "  ");
@@ -84,7 +84,7 @@ void ObrInt4(Int32 Num1, Int32 Num2, Int32 Num3, Int32 Num4)
     CDebug::DebugAddText(obrstr);
 }
 
-void ObrInt5(Int32 Num1, Int32 Num2, Int32 Num3, Int32 Num4, Int32 Num5)
+void ObrInt5(int32 Num1, int32 Num2, int32 Num3, int32 Num4, int32 Num5)
 {
     IntToStr(Num1, obrstr);
     strcat(obrstr, "  ");
@@ -102,7 +102,7 @@ void ObrInt5(Int32 Num1, Int32 Num2, Int32 Num3, Int32 Num4, Int32 Num5)
     CDebug::DebugAddText(obrstr);
 }
 
-void ObrInt6(Int32 Num1, Int32 Num2, Int32 Num3, Int32 Num4, Int32 Num5, Int32 Num6)
+void ObrInt6(int32 Num1, int32 Num2, int32 Num3, int32 Num4, int32 Num5, int32 Num6)
 {
     IntToStr(Num1, obrstr);
     strcat(obrstr, "  ");

@@ -53,20 +53,20 @@ CLightFx CLightFxs::m_aLightFxArray[MAX_NUM_LIGHTFXS];
 bool bFudgeNow;
 bool CMirrors::d3dRestored;
 bool CMirrors::bRenderingReflection;
-Int32 CMirrors::TypeOfMirror;
+int32 CMirrors::TypeOfMirror;
 RwRaster* CMirrors::pZBuffer;
 RwRaster* CMirrors::pBuffer;
 RwTexture* gpFinishFlagTex;
 bool CSpecialFX::bSnapShotActive;
-UInt32 CSpecialFX::SnapShotFrames;
+uint32 CSpecialFX::SnapShotFrames;
 bool CSpecialFX::bLiftCam;
 bool CSpecialFX::bVideoCam;
 RwRaster* CLightFxs::backBufferRas;
 bool C3dMarkers::IgnoreRenderLimit;
 RwRGBA C3dMarkers::m_colDiamond = {255, 255, 255, 255};
 float C3dMarkers::m_angleDiamond;
-Int32 CBrightLights::NumBrightLights;
-Int32 CShinyTexts::NumShinyTexts;
+int32 CBrightLights::NumBrightLights;
+int32 CShinyTexts::NumShinyTexts;
 RpClump* C3dMarkers::m_pRpClumpArray[MARKER3D_NUM];
 int32 C3dMarkers::NumActiveMarkers;
 int32 CCheckpoints::NumActiveCPts;
@@ -75,7 +75,7 @@ static RwImVertexIndex StreakIndexList[12];
 static RwIm3DVertex StreakVertices[4];
 RwRGBA C3dMarkers::m_user3dMarkerColor;
 float CMirrors::MirrorV;
-UInt32 CMirrors::MirrorFlags;
+uint32 CMirrors::MirrorFlags;
 static RwIm2DVertex MirrorVertex[4];
 
 // LittleTest
@@ -88,16 +88,16 @@ C3dMarkers::user3dMarkers C3dMarkers::ms_user3dMarkers[MAX_NUM_USER_3DMARKERS];
 
 float TrafficLightsSide[6] = {-0.09f, 0.09f, 0.162f, 0.09f, -0.09f, -0.162f};
 float TrafficLightsUp[6] = {0.162f, 0.162f, 0.0f, -0.162f, -0.162f, 0.0f};
-UInt16 TrafficLightIndices[12] = {0, 1, 5, 1, 2, 3, 1, 3, 4, 1, 4, 5};
+uint16 TrafficLightIndices[12] = {0, 1, 5, 1, 2, 3, 1, 3, 4, 1, 4, 5};
 
 CScreenDefinition Screens8Track[2] = {{-1333.453f, -221.898f, 1079.141f, -1333.453f, -189.898f, 1079.141f, -1333.453f, -189.898f, 1067.141f, -1333.453f, -221.898f, 1067.141f},
                                       {-1477.845f, -189.969f, 1079.141f, -1477.845f, -221.969f, 1079.141f, -1477.845f, -221.969f, 1067.141f, -1477.845f, -189.969f, 1067.141f}};
 
 static RwImVertexIndex MirrorIndex[6] = {0, 1, 2, 0, 2, 3};
 
-Int32 C3dMarkers::User3dMarkerFindFirstFreeSlot()
+int32 C3dMarkers::User3dMarkerFindFirstFreeSlot()
 {
-    for (Int32 i = 0; i < MAX_NUM_USER_3DMARKERS; i++)
+    for (int32 i = 0; i < MAX_NUM_USER_3DMARKERS; i++)
     {
         if (!ms_user3dMarkers[i].bActive)
             return i;
@@ -107,7 +107,7 @@ Int32 C3dMarkers::User3dMarkerFindFirstFreeSlot()
 
 void C3dMarkers::User3dMarkerDeleteAll()
 {
-    for (Int32 i = 0; i < MAX_NUM_USER_3DMARKERS; i++)
+    for (int32 i = 0; i < MAX_NUM_USER_3DMARKERS; i++)
         ms_user3dMarkers[i].bActive = false;
 }
 
@@ -117,7 +117,7 @@ void C3dMarkers::User3dMarkersDraw()
 
     bool bRenderStatesWereChanged = false;
 
-    for (Int32 i = 0; i < MAX_NUM_USER_3DMARKERS; i++)
+    for (int32 i = 0; i < MAX_NUM_USER_3DMARKERS; i++)
     {
         if (ms_user3dMarkers[i].bActive)
         {
@@ -178,13 +178,13 @@ C3dMarkers::directionArrows C3dMarkers::ms_directionArrows[MAX_NUM_DIRECTION_ARR
 
 void C3dMarkers::DirectionArrowsInit()
 {
-    for (Int32 i = 0; i < MAX_NUM_DIRECTION_ARROWS; i++)
+    for (int32 i = 0; i < MAX_NUM_DIRECTION_ARROWS; i++)
         ms_directionArrows[i].bActive = false;
 }
 
-Int32 C3dMarkers::DirectionArrowFindFirstFreeSlot()
+int32 C3dMarkers::DirectionArrowFindFirstFreeSlot()
 {
-    for (Int32 i = 0; i < MAX_NUM_DIRECTION_ARROWS; i++)
+    for (int32 i = 0; i < MAX_NUM_DIRECTION_ARROWS; i++)
     {
         if (!ms_directionArrows[i].bActive)
             return i;
@@ -192,9 +192,9 @@ Int32 C3dMarkers::DirectionArrowFindFirstFreeSlot()
     return -1;
 }
 
-void C3dMarkers::DirectionArrowSet(CVector pos, float fSize, Int32 r, Int32 g, Int32 b, Int32 a, float normalX, float normalY, float normalZ)
+void C3dMarkers::DirectionArrowSet(CVector pos, float fSize, int32 r, int32 g, int32 b, int32 a, float normalX, float normalY, float normalZ)
 {
-    Int32 n = DirectionArrowFindFirstFreeSlot();
+    int32 n = DirectionArrowFindFirstFreeSlot();
     if (n == -1)
         return;
 
@@ -220,7 +220,7 @@ void C3dMarkers::DirectionArrowsDraw()
 {
     bool bRenderStatesWereChanged = false;
 
-    for (Int32 i = 0; i < MAX_NUM_DIRECTION_ARROWS; i++)
+    for (int32 i = 0; i < MAX_NUM_DIRECTION_ARROWS; i++)
     {
         if (ms_directionArrows[i].bActive)
         {
@@ -418,7 +418,7 @@ void CSpecialFX::Render2DFXs()
 {
     if (bVideoCam)
     {
-        Int32 ScanLine, BarPos;
+        int32 ScanLine, BarPos;
 
         CFont::SetScale(1.5f * (RsGlobal.screenWidth * (1.0f / DEFAULT_SCREEN_WIDTH)), 1.5f * (RsGlobal.screenHeight * (1.0f / DEFAULT_SCREEN_HEIGHT)));
         CFont::SetBackground(false, false);
@@ -452,7 +452,7 @@ void CSpecialFX::Render2DFXs()
 
     if (bLiftCam)
     {
-        Int32 ScanLine, BarPos;
+        int32 ScanLine, BarPos;
 
         CFont::SetScale(1.5f * (RsGlobal.screenWidth * (1.0f / DEFAULT_SCREEN_WIDTH)), 1.5f * (RsGlobal.screenHeight * (1.0f / DEFAULT_SCREEN_HEIGHT)));
         CFont::SetBackground(false, false);
@@ -479,10 +479,10 @@ void CSpecialFX::Render2DFXs()
         RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void*)rwBLENDINVSRCALPHA);
         CSprite2d::Draw2DPolygon(0.0f, BarPos, RsGlobal.screenWidth, BarPos, 0.0f, BarPos + 70.0f, RsGlobal.screenWidth, BarPos + 70.0f, CRGBA(100, 100, 100, 60));
 
-        for (Int32 C = 0; C < 200; C++)
+        for (int32 C = 0; C < 200; C++)
         {
-            Int32 X = CGeneral::GetRandomNumber() % RsGlobal.screenWidth;
-            Int32 Y = CGeneral::GetRandomNumber() % RsGlobal.screenHeight;
+            int32 X = CGeneral::GetRandomNumber() % RsGlobal.screenWidth;
+            int32 Y = CGeneral::GetRandomNumber() % RsGlobal.screenHeight;
 
             CSprite2d::DrawRect(CRect(X, Y, X + 20, Y + 2), CRGBA(255, 255, 255, 64));
         }
@@ -493,7 +493,7 @@ void CSpecialFX::Render2DFXs()
         TheCamera.Cams[TheCamera.ActiveCam].AlphaSpeed = 0.0f;
         TheCamera.Cams[TheCamera.ActiveCam].BetaSpeed = 0.0f;
 
-        UInt32 Flash;
+        uint32 Flash;
 
         if (++SnapShotFrames > 20)
         {
@@ -522,11 +522,11 @@ void CSpecialFX::Render2DFXs()
 
 void CBulletTraces::Init()
 {
-    for (Int32 C = 0; C < MAX_NUM_BULLET_TRACES; C++)
+    for (int32 C = 0; C < MAX_NUM_BULLET_TRACES; C++)
         aTraces[C].bIsUsed = false;
 }
 
-void CBulletTraces::AddTrace(CVector* pStart, CVector* pEnd, Int32 WeaponType, CEntity* pFiredByEntity)
+void CBulletTraces::AddTrace(CVector* pStart, CVector* pEnd, int32 WeaponType, CEntity* pFiredByEntity)
 {
     if (pFiredByEntity == FindPlayerPed() || (FindPlayerVehicle() && FindPlayerVehicle() == pFiredByEntity))
     {
@@ -556,15 +556,15 @@ void CBulletTraces::AddTrace(CVector* pStart, CVector* pEnd, Int32 WeaponType, C
     float traceLength = CGeneral::GetRandomNumberInRange(2.0f, 5.0f) < shotLength - startDist ? CGeneral::GetRandomNumberInRange(2.0f, 5.0f) : shotLength - startDist;
     CVector newEnd = newStart + shotVec * traceLength;
     float fShotSize = 0.01f;
-    UInt8 iShotOpacity = 70;
+    uint8 iShotOpacity = 70;
 
     AddTrace(&newStart, &newEnd, fShotSize, 300, iShotOpacity);
 }
 
-void CBulletTraces::AddTrace(CVector* pStart, CVector* pEnd, float SizeArg, UInt32 LifeTimeArg, UInt8 OpaquenessArg)
+void CBulletTraces::AddTrace(CVector* pStart, CVector* pEnd, float SizeArg, uint32 LifeTimeArg, uint8 OpaquenessArg)
 {
-    Int32 C;
-    Int32 NumUsed;
+    int32 C;
+    int32 NumUsed;
 
     NumUsed = 0;
     for (C = 0; C < MAX_NUM_BULLET_TRACES; C++)
@@ -710,7 +710,7 @@ void CBulletTraces::Render()
 
 void CBulletTraces::Update()
 {
-    for (Int32 C = 0; C < MAX_NUM_BULLET_TRACES; C++)
+    for (int32 C = 0; C < MAX_NUM_BULLET_TRACES; C++)
     {
         if (aTraces[C].bIsUsed)
             aTraces[C].Update();
@@ -720,7 +720,7 @@ void CBulletTraces::Update()
 void CBulletTrace::Update()
 {
     CVector Diff;
-    UInt32 TimeOnTheGo;
+    uint32 TimeOnTheGo;
     TimeOnTheGo = CTimer::GetTimeInMilliseconds() - TimeCreated;
 
     if (TimeOnTheGo >= LifeTime)
@@ -731,14 +731,14 @@ void CBulletTrace::Update()
 
 void CMotionBlurStreaks::Init()
 {
-    Int32 i;
+    int32 i;
     for (i = 0; i < MAX_NUM_MOTIONBLUR_STREAKS; i++)
         aStreaks[i].ID = 0;
 }
 
 void CMotionBlurStreaks::Update()
 {
-    Int32 i;
+    int32 i;
 
     for (i = 0; i < MAX_NUM_MOTIONBLUR_STREAKS; i++)
     {
@@ -749,7 +749,7 @@ void CMotionBlurStreaks::Update()
 
 void CMotionBlurStreaks::Render()
 {
-    Int32 i;
+    int32 i;
     bool bModeSetAllready = false;
 
     for (i = 0; i < MAX_NUM_MOTIONBLUR_STREAKS; i++)
@@ -781,9 +781,9 @@ void CMotionBlurStreaks::Render()
     }
 }
 
-void CMotionBlurStreaks::RegisterStreak(u_native ID, UInt8 R, UInt8 G, UInt8 B, UInt8 A, CVector FirstPoint, CVector SecondPoint)
+void CMotionBlurStreaks::RegisterStreak(u_native ID, uint8 R, uint8 G, uint8 B, uint8 A, CVector FirstPoint, CVector SecondPoint)
 {
-    Int32 i, C;
+    int32 i, C;
 
     for (C = 0; C < MAX_NUM_MOTIONBLUR_STREAKS; C++)
     {
@@ -821,7 +821,7 @@ void CMotionBlurStreaks::RegisterStreak(u_native ID, UInt8 R, UInt8 G, UInt8 B, 
 
 void CRegisteredMotionBlurStreak::Update()
 {
-    Int32 i;
+    int32 i;
     bool bAnyThingUsed = false;
 
     for (i = 2; i > 0; i--)
@@ -841,7 +841,7 @@ void CRegisteredMotionBlurStreak::Update()
 
 void CRegisteredMotionBlurStreak::Render()
 {
-    Int32 i, Intensity, IntensityNext;
+    int32 i, Intensity, IntensityNext;
 
     for (i = 0; i < 2; i++)
     {
@@ -875,9 +875,9 @@ void CBrightLights::Init()
 
 void CBrightLights::Render()
 {
-    UInt8 CurrentType;
-    UInt8 Red, Green, Blue, Alpha;
-    Int32 CurrentLight, Vertex, Index;
+    uint8 CurrentType;
+    uint8 Red, Green, Blue, Alpha;
+    int32 CurrentLight, Vertex, Index;
     float FlickerMin;
 
     if (NumBrightLights == 0)
@@ -1006,7 +1006,7 @@ void CBrightLights::RenderOutGeometryBuffer()
     }
 }
 
-void CBrightLights::RegisterOne(CVector Coors, CVector Up, CVector Side, CVector Front, UInt8 Type, UInt8 Red, UInt8 Green, UInt8 Blue)
+void CBrightLights::RegisterOne(CVector Coors, CVector Up, CVector Side, CVector Front, uint8 Type, uint8 Red, uint8 Green, uint8 Blue)
 {
     if (Type == CBrightLight::NONE)
         return;
@@ -1039,8 +1039,8 @@ void CShinyTexts::Init()
 
 void CShinyTexts::Render()
 {
-    UInt8 Red, Green, Blue;
-    Int32 CurrentText;
+    uint8 Red, Green, Blue;
+    int32 CurrentText;
     RwTexture* pCurrentTex = NULL;
 
     if (NumShinyTexts == 0)
@@ -1133,7 +1133,7 @@ void CShinyTexts::RenderOutGeometryBuffer()
 }
 
 void CShinyTexts::RegisterOne(CVector Coors1, CVector Coors2, CVector Coors3, CVector Coors4, float Tex1U, float Tex1V, float Tex2U, float Tex2V, float Tex3U, float Tex3V,
-                              float Tex4U, float Tex4V, UInt8 Type, UInt8 Red, UInt8 Green, UInt8 Blue, float Range)
+                              float Tex4U, float Tex4V, uint8 Type, uint8 Red, uint8 Green, uint8 Blue, float Range)
 {
     float Multiplier;
 
@@ -1240,7 +1240,7 @@ void C3dMarker::DeleteMarkerObject()
 void C3dMarker::Render()
 {
     // the alpha used last, which the next marker's is nudged away from
-    static UInt8 nLastMarkerAlpha = 255; // named from its use in C3dMarker::Render
+    static uint8 nLastMarkerAlpha = 255; // named from its use in C3dMarker::Render
 
     if (m_pRwObject == NULL)
         return;
@@ -1359,7 +1359,7 @@ void C3dMarker::SetZCoordinateIfNotUpToDate(float NewZ)
 
 bool C3dMarker::IsZCoordinateUpToDate()
 {
-    if (m_LastMapReadX == (Int16)m_mat.tx && m_LastMapReadY == (Int16)m_mat.ty)
+    if (m_LastMapReadX == (int16)m_mat.tx && m_LastMapReadY == (int16)m_mat.ty)
         return true;
     return false;
 }
@@ -1836,15 +1836,15 @@ void CCheckpoint::Render()
                 }
             }
 
-            Int32 arrowRed = 255;
-            Int32 arrowGreen = 64;
-            Int32 arrowBlue = 64;
-            Int32 arrowAlpha = 255;
+            int32 arrowRed = 255;
+            int32 arrowGreen = 64;
+            int32 arrowBlue = 64;
+            int32 arrowAlpha = 255;
 
-            Int32 cylinderRed = rwColour.red;
-            Int32 cylinderGreen = rwColour.green;
-            Int32 cylinderBlue = rwColour.blue;
-            Int32 cylinderAlpha = 128;
+            int32 cylinderRed = rwColour.red;
+            int32 cylinderGreen = rwColour.green;
+            int32 cylinderBlue = rwColour.blue;
+            int32 cylinderAlpha = 128;
 
             bool bRenderArrow = false;
 
@@ -2221,7 +2221,7 @@ void CMirrors::BeforeConstructRenderList()
         if (pMirrorZone->Flags & 2)
         {
             bMirrorsGoingOn = false;
-            for (Int32 S = 0; S < 2; S++)
+            for (int32 S = 0; S < 2; S++)
             {
                 TheCamera.m_bMirrorActive = false;
                 if (TheCamera.IsSphereVisible(CVector((Screens8Track[S].x1 + Screens8Track[S].x2 + Screens8Track[S].x3 + Screens8Track[S].x4) * 0.25f,
@@ -2311,7 +2311,7 @@ void CMirrors::CreateBuffer()
 {
     if (pBuffer == NULL)
     {
-        Int32 depth = RwRasterGetDepth(RwCameraGetRaster(Scene.camera));
+        int32 depth = RwRasterGetDepth(RwCameraGetRaster(Scene.camera));
 
         bool bBuffersAllocated = false;
 
@@ -2368,10 +2368,10 @@ void CMirrors::RenderMirrorBuffer()
         RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void*)FALSE);
         RwRenderStateSet(rwRENDERSTATEFOGENABLE, (void*)TRUE);
 
-        Int32 NumScreens = 2;
+        int32 NumScreens = 2;
         CScreenDefinition* pScreenDefs = Screens8Track;
 
-        for (Int32 Screen = 0; Screen < NumScreens; Screen++, pScreenDefs++)
+        for (int32 Screen = 0; Screen < NumScreens; Screen++, pScreenDefs++)
         {
             RwIm3DVertexSetPos(&TempVertexBuffer.m_3d[0], pScreenDefs->x1, pScreenDefs->y1, pScreenDefs->z1);
             RwIm3DVertexSetPos(&TempVertexBuffer.m_3d[1], pScreenDefs->x2, pScreenDefs->y2, pScreenDefs->z2);
@@ -2389,7 +2389,7 @@ void CMirrors::RenderMirrorBuffer()
             RwIm3DVertexSetV(&TempVertexBuffer.m_3d[2], 1.0f);
             RwIm3DVertexSetU(&TempVertexBuffer.m_3d[3], 0.0f);
             RwIm3DVertexSetV(&TempVertexBuffer.m_3d[3], 1.0f);
-            for (Int32 C = 0; C < 3; C++)
+            for (int32 C = 0; C < 3; C++)
             {
                 TempBufferRenderIndexList[C * 2] = MirrorIndex[C * 2];
                 TempBufferRenderIndexList[C * 2 + 1] = MirrorIndex[C * 2 + 1];
@@ -2463,7 +2463,7 @@ void CMirrors::RenderMirrorBuffer()
         RwIm3DVertexSetV(&TempVertexBuffer.m_3d[2], 1.0f);
         RwIm3DVertexSetU(&TempVertexBuffer.m_3d[3], 0.0f);
         RwIm3DVertexSetV(&TempVertexBuffer.m_3d[3], 1.0f);
-        for (Int32 C = 0; C < 3; C++)
+        for (int32 C = 0; C < 3; C++)
         {
             TempBufferRenderIndexList[C * 2] = MirrorIndex[C * 2];
             TempBufferRenderIndexList[C * 2 + 1] = MirrorIndex[C * 2 + 1];
@@ -2488,8 +2488,8 @@ void CMirrors::RenderMirrorBuffer()
 
 void CMirrors::BuildCameraMatrixForScreens(CMatrix* pCamMatrix)
 {
-    Int32 TimeVal = (CTimer::GetTimeInMilliseconds() / 1000) % 32;
-    Int32 TimeValSmall = CTimer::GetTimeInMilliseconds() % 1000;
+    int32 TimeVal = (CTimer::GetTimeInMilliseconds() / 1000) % 32;
+    int32 TimeValSmall = CTimer::GetTimeInMilliseconds() % 1000;
     float Slide;
 
     switch (TimeVal)

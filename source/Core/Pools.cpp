@@ -111,7 +111,7 @@ CObject* CPools::GetObject(int32 nRef)
     return ms_pObjectPool->GetAt(nRef);
 }
 
-void CPools::MakeSureSlotInObjectPoolIsEmpty(Int32 Slot)
+void CPools::MakeSureSlotInObjectPoolIsEmpty(int32 Slot)
 {
     if (!GetObjectPool().GetIsFree(Slot))
     {

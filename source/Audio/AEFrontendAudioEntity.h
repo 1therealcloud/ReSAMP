@@ -11,15 +11,15 @@ class CAESound;
 class CAEFrontendAudioEntity : public CAEAudioEntity
 {
     bool m_bWakeupAmplifierEventTriggered;
-    Int8 m_nLoadingTrackIndex;
-    Int16 m_nLastRetuneSoundID;
-    Int16 m_BulletPassCount;
-    Int16 m_BulletPassBank;
-    UInt32 m_LastPickupEventFrame;
-    UInt32 m_LastPartMissionCompleteEventFrame;
-    UInt32 m_LastBulletPassEventFrame;
-    UInt32 m_nResprayStartTimeMs;
-    UInt32 m_nLastFrontendTimerCountTimeMs;
+    int8 m_nLoadingTrackIndex;
+    int16 m_nLastRetuneSoundID;
+    int16 m_BulletPassCount;
+    int16 m_BulletPassBank;
+    uint32 m_LastPickupEventFrame;
+    uint32 m_LastPartMissionCompleteEventFrame;
+    uint32 m_LastBulletPassEventFrame;
+    uint32 m_nResprayStartTimeMs;
+    uint32 m_nLastFrontendTimerCountTimeMs;
     CAESound* m_pWakeupAmplifierSound;
     CAETwinLoopSoundEntity m_RadioTuneSound;
     CAETwinLoopSoundEntity m_RadioTuneSoundInPause;
@@ -32,6 +32,6 @@ public:
     void Reset();
     bool IsLoadingTuneActive();
     void AddAudioEvent(tAudioEvent AudioEvent, float fVolumeOffsetdB, float fFrequencyScaling);
-    virtual void UpdateParameters(CAESound* pSound, Int16 PlayTime);
+    virtual void UpdateParameters(CAESound* pSound, int16 PlayTime);
     bool IsRadioTuneSoundActive();
 };

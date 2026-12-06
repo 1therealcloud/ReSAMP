@@ -212,14 +212,14 @@ public:
     static void StreamZoneModels(const CVector& posn);
     static void LoadInitialPeds();
     static void ReclassifyLoadedCars();
-    static bool IsCarModelNeededInCurrentZone(Int32 MI);
+    static bool IsCarModelNeededInCurrentZone(int32 MI);
     static bool RemoveLoadedZoneModel();
-    static void StreamPedsIntoRandomSlots(Int32* pMI);
+    static void StreamPedsIntoRandomSlots(int32* pMI);
     static void RemoveDodgyPedsFromRandomSlots();
     static void LoadInitialVehicles();
-    static bool CarIsCandateForRemoval(Int32 MI);
+    static bool CarIsCandateForRemoval(int32 MI);
     static bool RemoveLoadedVehicle();
-    static void RemoveCarModel(Int32 modelId);
+    static void RemoveCarModel(int32 modelId);
     static void SetLoadVehiclesInLoadScene(bool bLoad);
     static void LoadInitialWeapons();
     // the txd pair
@@ -286,11 +286,11 @@ public:
     static bool Save();
     static bool Load();
     static uint32 ms_memoryAvailable;
-    static bool WeAreTryingToPhaseVehicleOut(Int32 MI);
-    static void ClearSlots(Int32 SlotsToClear);
+    static bool WeAreTryingToPhaseVehicleOut(int32 MI);
+    static void ClearSlots(int32 SlotsToClear);
     static void LoadCdDirectory();
     static void LoadCdDirectory(const char* pDirName, int32 imgIndex);
-    static void DeleteRwObjectsInSectorList(CPtrList& list, Int32 x = -1, Int32 y = -1);
+    static void DeleteRwObjectsInSectorList(CPtrList& list, int32 x = -1, int32 y = -1);
     static void ProcessEntitiesInSectorList(CPtrList& list, float CenterX, float CenterY, float MinX, float MinY, float MaxX, float MaxY, float radius, uint32 reqFlag);
     static void ProcessEntitiesInSectorList(CPtrList& list, uint32 reqFlag);
     static void InstanceLoadedModelsInSectorList(CPtrList& list);
@@ -332,7 +332,7 @@ private:
     static int32 ms_memoryUsed;
     static bool ms_bEnableRequestListPurge;
     static int32 desiredNumVehiclesLoaded;
-    static Int32 ms_currentZoneType;
+    static int32 ms_currentZoneType;
     static int32 ms_lastCullZone;
     static int32 ms_numPriorityRequests;
     static bool m_bHarvesterModelsRequested;
@@ -351,8 +351,8 @@ private:
 
 public:
     static int32 ms_numPedsLoaded;
-    static Int32 ms_NextPedToLoadFromGroup[18];
-    static Int32 ms_pedsLoaded[8];
+    static int32 ms_NextPedToLoadFromGroup[18];
+    static int32 ms_pedsLoaded[8];
     static bool m_bStreamHarvesterModelsThisFrame;
     static CLoadedCarGroup ms_vehiclesLoaded;
 };

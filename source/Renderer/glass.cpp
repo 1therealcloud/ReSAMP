@@ -25,7 +25,7 @@
 #include "Sprite.h"
 #include "color.h"
 
-UInt32 CGlass::NumGlassEntities;
+uint32 CGlass::NumGlassEntities;
 CEntity* CGlass::apEntitiesToBeRendered[NUM_GLASS_ENTITIES];
 CFallingGlassPane CGlass::aGlassPanes[NUM_GLASS_PANES];
 
@@ -37,17 +37,17 @@ static float CoorsWithTriangle[NUM_GLASS_PANE_TRIANGLES * 6] = {
 float CentersWithTriangle[NUM_GLASS_PANE_TRIANGLES * 2];
 
 // in Android's order, which the precompiled header lays out reversed as the original has them (c71b18-c71b2f)
-Int32 TempBufferIndicesStoredHiLight;
-Int32 TempBufferVerticesStoredHiLight;
-Int32 TempBufferIndicesStoredShattered;
-Int32 TempBufferVerticesStoredShattered;
-Int32 TempBufferIndicesStoredReflection;
-Int32 TempBufferVerticesStoredReflection;
+int32 TempBufferIndicesStoredHiLight;
+int32 TempBufferVerticesStoredHiLight;
+int32 TempBufferIndicesStoredShattered;
+int32 TempBufferVerticesStoredShattered;
+int32 TempBufferIndicesStoredReflection;
+int32 TempBufferVerticesStoredReflection;
 
 void CGlass::Init()
 {
-    Int32 C;
-    UInt32 Segment;
+    int32 C;
+    uint32 Segment;
     float CenterX, CenterY;
 
     for (C = 0; C < NUM_GLASS_PANES; C++)
@@ -152,7 +152,7 @@ void CGlass::AskForObjectToBeRenderedInGlass(CEntity* pEntity)
     }
 }
 
-UInt8 CGlass::CalcAlphaWithNormal(CVector* pNormal)
+uint8 CGlass::CalcAlphaWithNormal(CVector* pNormal)
 {
     CVector LightDir;
     CVector CamForward;
@@ -271,7 +271,7 @@ void CGlass::FindWindowSectorList(CPtrList& list, float* pClosestDist, CEntity**
 
 void CGlass::Update()
 {
-    Int32 C;
+    int32 C;
 
     for (C = 0; C < NUM_GLASS_PANES; C++)
     {
@@ -301,7 +301,7 @@ void CFallingGlassPane::Render()
 {
     CVector Coors1, Coors2, Coors3;
     CVector Normal;
-    UInt8 Alpha;
+    uint8 Alpha;
     float AlphaMult, Dist;
 
     Dist = (TheCamera.GetPosition() - CVector(Matrix.tx, Matrix.ty, Matrix.tz)).Magnitude();
@@ -311,7 +311,7 @@ void CFallingGlassPane::Render()
 
     Alpha = CGlass::CalcAlphaWithNormal(&Normal);
 
-    AlphaMult = MIN(500, MAX(0, (Int32)CTimer::GetTimeInMilliseconds() - (Int32)TimeOfActivation)) / 500.0f;
+    AlphaMult = MIN(500, MAX(0, (int32)CTimer::GetTimeInMilliseconds() - (int32)TimeOfActivation)) / 500.0f;
 
     Alpha = AlphaMult * Alpha;
 
@@ -396,15 +396,15 @@ void CFallingGlassPane::Render()
     }
 }
 
-void CGlass::GeneratePanesForWindow(UInt32 TypeOfAccident, CVector BaseCoors, CVector UpVec, CVector SideVec, CVector InitialSpeed, CVector CollisionPoint, float ExplodingForce,
-                                    bool bShattered, bool bExplosion, Int32 NumberMultiplier, bool bArgWindScreen)
+void CGlass::GeneratePanesForWindow(uint32 TypeOfAccident, CVector BaseCoors, CVector UpVec, CVector SideVec, CVector InitialSpeed, CVector CollisionPoint, float ExplodingForce,
+                                    bool bShattered, bool bExplosion, int32 NumberMultiplier, bool bArgWindScreen)
 {
     float UpLength, SideLength, OurGroundZ;
     float SideScale, UpScale;
     float UpAlongVector, SideAlongVector;
-    UInt32 UpRepetitions, SideRepetitions;
-    UInt32 UpIndex, SideIndex;
-    UInt32 Segment;
+    uint32 UpRepetitions, SideRepetitions;
+    uint32 UpIndex, SideIndex;
+    uint32 Segment;
     CVector Temp, Temp2;
     CFallingGlassPane* pNewPane;
     bool bGround;
@@ -539,10 +539,10 @@ void CGlass::WindowRespondsToCollision(CEntity* pEntity, float ImpulsMagnitude, 
         MinZ = CMaths::Min(CMaths::Min(aVec[0].z, aVec[1].z), CMaths::Min(aVec[2].z, aVec[3].z));
         MaxZ = CMaths::Max(CMaths::Max(aVec[0].z, aVec[1].z), CMaths::Max(aVec[2].z, aVec[3].z));
 
-        Int32 OtherPoint = 1;
+        int32 OtherPoint = 1;
         float OtherPointDist = (aVec[1] - aVec[0]).Magnitude2D();
 
-        for (Int32 C = 2; C <= 3; C++)
+        for (int32 C = 2; C <= 3; C++)
         {
             float Dist = (aVec[C] - aVec[0]).Magnitude2D();
 
@@ -771,10 +771,10 @@ void CGlass::Render()
 
 void CGlass::BreakGlassPhysically(CVector Coors, float Radius)
 {
-    static UInt32 LastTimeGlassBroken;
+    static uint32 LastTimeGlassBroken;
     CObjectPool& ObjPool = CPools::GetObjectPool();
     CObject* pObject;
-    Int32 i = ObjPool.GetSize();
+    int32 i = ObjPool.GetSize();
     bool bGlassHit;
     CColSphere Sphere;
     CVector RelCoors;
@@ -834,10 +834,10 @@ void CGlass::BreakGlassPhysically(CVector Coors, float Radius)
                         MinZ = CMaths::Min(CMaths::Min(aVec[0].z, aVec[1].z), CMaths::Min(aVec[2].z, aVec[3].z));
                         MaxZ = CMaths::Max(CMaths::Max(aVec[0].z, aVec[1].z), CMaths::Max(aVec[2].z, aVec[3].z));
 
-                        Int32 OtherPoint = 1;
+                        int32 OtherPoint = 1;
                         float OtherPointDist = (aVec[1] - aVec[0]).Magnitude2D();
 
-                        for (Int32 C = 2; C <= 3; C++)
+                        for (int32 C = 2; C <= 3; C++)
                         {
                             float Dist = (aVec[C] - aVec[0]).Magnitude2D();
 

@@ -80,7 +80,7 @@ class CTaskAllocatorAttack : public CTaskAllocator
 {
 protected:
     CPed* m_pTarget;
-    Int32 m_GroupTargetID;
+    int32 m_GroupTargetID;
     CPed* m_pOriginator;
     CTaskTimer m_NextUpdateTimer;
 
@@ -114,8 +114,8 @@ public:
 class CTaskAllocatorPlayerCommandAttack : public CTaskAllocatorAttack
 {
 public:
-    Int32 m_PedTypeToAttack;
-    CTaskAllocatorPlayerCommandAttack(CPed*, Int32, Int32);
+    int32 m_PedTypeToAttack;
+    CTaskAllocatorPlayerCommandAttack(CPed*, int32, int32);
     virtual ~CTaskAllocatorPlayerCommandAttack() {}
     virtual void AllocateTasks(CPedGroupIntelligence* pGroupIntelligence);
     virtual int GetType() const

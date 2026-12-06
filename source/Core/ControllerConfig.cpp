@@ -300,7 +300,7 @@ void CControllerConfigManager::InitDefaultControlConfigMouse(const CMouseControl
     }
 }
 
-void CControllerConfigManager::InitDefaultControlConfigJoyPad(UInt32 NumButtons)
+void CControllerConfigManager::InitDefaultControlConfigJoyPad(uint32 NumButtons)
 {
     m_bJoyJustInitialised = true;
     if (NumButtons > JOYBUTTON_SIXTEEN)
@@ -2151,9 +2151,9 @@ char* CControllerConfigManager::GetControllerSettingTextJoystick(e_ControllerAct
     return NewStringWithNumber;
 }
 
-UInt32 CControllerConfigManager::GetNumOfSettingsForAction(e_ControllerAction Action)
+uint32 CControllerConfigManager::GetNumOfSettingsForAction(e_ControllerAction Action)
 {
-    UInt32 NumOfActions = 0;
+    uint32 NumOfActions = 0;
 
     if (ConfigurationForAction[Action][KEYBOARD].m_uiActionInitiator != rsNULL)
         NumOfActions++;
@@ -2166,7 +2166,7 @@ UInt32 CControllerConfigManager::GetNumOfSettingsForAction(e_ControllerAction Ac
     return NumOfActions;
 }
 
-void CControllerConfigManager::GetGxtStringOfCommandKeys(UInt16 KeyIndex, char* pStringToFill, UInt16 MaximumLength)
+void CControllerConfigManager::GetGxtStringOfCommandKeys(uint16 KeyIndex, char* pStringToFill, uint16 MaximumLength)
 {
     char* pRetString = NULL;
 
@@ -2187,11 +2187,11 @@ void CControllerConfigManager::GetGxtStringOfCommandKeys(UInt16 KeyIndex, char* 
     if (pRetString == NULL)
         pRetString = GetControllerSettingTextMouse((e_ControllerAction)KeyIndex);
 
-    UInt16 BigStringLength = CMessages::GetGxtStringLength(pRetString);
+    uint16 BigStringLength = CMessages::GetGxtStringLength(pRetString);
     CMessages::GxtStringCopy(pStringToFill, pRetString, MaximumLength - BigStringLength);
 }
 
-Int32 CControllerConfigManager::GetControllerKeyAssociatedWithAction(e_ControllerAction Action, eControllerType ControllerArraytoEnter)
+int32 CControllerConfigManager::GetControllerKeyAssociatedWithAction(e_ControllerAction Action, eControllerType ControllerArraytoEnter)
 {
     return ConfigurationForAction[Action][ControllerArraytoEnter].m_uiActionInitiator;
 }
@@ -2223,15 +2223,15 @@ char* CControllerConfigManager::GetButtonComboText(e_ControllerAction Action)
     }
 }
 
-void CControllerConfigManager::SetControllerKeyAssociatedWithAction(e_ControllerAction Action, Int32 RwKeyCode, eControllerType ControllerArraytoEnter)
+void CControllerConfigManager::SetControllerKeyAssociatedWithAction(e_ControllerAction Action, int32 RwKeyCode, eControllerType ControllerArraytoEnter)
 {
     ResetSettingOrder(Action);
-    UInt32 SetOrder = GetNumOfSettingsForAction(Action) + 1;
+    uint32 SetOrder = GetNumOfSettingsForAction(Action) + 1;
     ConfigurationForAction[Action][ControllerArraytoEnter].m_uiActionInitiator = RwKeyCode;
     ConfigurationForAction[Action][ControllerArraytoEnter].m_uiSetOrder = (eContSetOrder)SetOrder;
 }
 
-Int32 CControllerConfigManager::GetMouseButtonAssociatedWithAction(e_ControllerAction Action)
+int32 CControllerConfigManager::GetMouseButtonAssociatedWithAction(e_ControllerAction Action)
 {
     return ConfigurationForAction[Action][MOUSE].m_uiActionInitiator;
 }
@@ -2241,9 +2241,9 @@ Int32 CControllerConfigManager::GetMouseButtonAssociatedWithAction(e_ControllerA
 // Not dual (hd19, 2026-11-18): config/steam.csv has no row for it. The only Steam candidate, 53d870, has no callers and
 // CControllerConfigManager's members 8 bytes on: it tests +0xb78, +0xb80, +0xb88 and +0xb90 and stores at +0xb88 and
 // +0xb8c, where 1.0 tests +0xb70 to +0xb88 and stores at +0xb80 and +0xb84 (docs/steam.md), so Steam's class differs.
-void CControllerConfigManager::SetMouseButtonAssociatedWithAction(e_ControllerAction Action, Int32 MouseAction)
+void CControllerConfigManager::SetMouseButtonAssociatedWithAction(e_ControllerAction Action, int32 MouseAction)
 {
-    UInt32 SetOrder = GetNumOfSettingsForAction(Action) + 1;
+    uint32 SetOrder = GetNumOfSettingsForAction(Action) + 1;
     ConfigurationForAction[Action][MOUSE].m_uiActionInitiator = MouseAction;
     ConfigurationForAction[Action][MOUSE].m_uiSetOrder = (eContSetOrder)SetOrder;
 }

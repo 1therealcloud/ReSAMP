@@ -22,7 +22,7 @@ public:
     float m_fMidWheelDistY;   // 0x82c
     float m_fMidWheelFracY;   // 0x830
     bool m_bIsFreewheeling;   // 0x834
-    CBmx(int, UInt8);
+    CBmx(int, uint8);
     virtual ~CBmx();
     virtual void ProcessControl();
     virtual bool ProcessAI(uint32& nProcContFlags);

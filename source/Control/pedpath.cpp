@@ -21,7 +21,7 @@ void CPedPath::RemoveNodeFromList(CPedPathNode* pNode)
         pNode->pNext->pPrevious = pNode->pPrevious;
 }
 
-void CPedPath::AddNodeToList(CPedPathNode* pNode, Int16 Dist, CPedPathNode* pDistList)
+void CPedPath::AddNodeToList(CPedPathNode* pNode, int16 Dist, CPedPathNode* pDistList)
 {
     pNode->pNext = pDistList[Dist].pNext;
     pNode->pPrevious = &pDistList[Dist];
@@ -33,7 +33,7 @@ void CPedPath::AddNodeToList(CPedPathNode* pNode, Int16 Dist, CPedPathNode* pDis
 
 // Move an unblocked node into the bucket for Distance if that's shorter than what it has (LARGESTPOSSIBLEDISTANCE: not
 // reached yet)
-void CPedPath::PossiblyAddThisNode(CPedPathNode* pNode, Int16 Distance, CPedPathNode* pDistList)
+void CPedPath::PossiblyAddThisNode(CPedPathNode* pNode, int16 Distance, CPedPathNode* pDistList)
 {
     if (!pNode->BlockedState && Distance < pNode->DistanceToTarget)
     {
@@ -49,7 +49,7 @@ void CPedPath::AddBlockade(CEntity* pEntity, CPedPathNode (*aNodes)[PEDPATH_GRID
     float DeltaX, DeltaY, DeltaThingX, DeltaThingY;
     float LengthFront, LengthBack, HalfWidth;
     float DotProductFront, DotProductSide;
-    Int16 CountX, CountY;
+    int16 CountX, CountY;
 
     LengthFront = pEntity->GetColModel().GetBoundBoxMax().y + PEDPATH_BLOCKADE_MARGIN;
     LengthBack = pEntity->GetColModel().GetBoundBoxMin().y - PEDPATH_BLOCKADE_MARGIN;
@@ -114,7 +114,7 @@ void CPedPath::AddBuildingBlockade(CEntity* pEntity, CPedPathNode (*aNodes)[PEDP
     float DeltaX, DeltaY, DeltaThingX, DeltaThingY;
     float LengthFront, LengthBack, HalfWidth;
     float DotProductFront, DotProductSide;
-    Int16 CountX, CountY;
+    int16 CountX, CountY;
 
     if (!pEntity->GetIsTypeBuilding())
         return;

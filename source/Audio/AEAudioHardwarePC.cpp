@@ -65,7 +65,7 @@ void CAEAudioHardware::Terminate()
     m_streamThread.WaitForExit();
     AESmoothFadeThread.WaitForExit();
 
-    for (UInt32 i = 0; i < 64; i++)
+    for (uint32 i = 0; i < 64; i++)
     {
         if (m_pPhysicalAudioChannels[i])
         {
@@ -107,10 +107,10 @@ void CAEAudioHardware::Service()
     m_pBankLoader->readAudioStreams();
 }
 
-void CAEAudioHardware::PlaySound(Int16 ClientHandle, UInt16 Channel, UInt16 SoundID, UInt16 BankSlotID, Int16 StartOffsetMs, Int16 SoundFlags, float FrequencyFac)
+void CAEAudioHardware::PlaySound(int16 ClientHandle, uint16 Channel, uint16 SoundID, uint16 BankSlotID, int16 StartOffsetMs, int16 SoundFlags, float FrequencyFac)
 {
-    UInt32 numBytes;
-    UInt16 freq, channel;
+    uint32 numBytes;
+    uint16 freq, channel;
     void* buf;
     int loopStartOffset;
     long int SoundLengthMs;
@@ -134,7 +134,7 @@ void CAEAudioHardware::PlaySound(Int16 ClientHandle, UInt16 Channel, UInt16 Soun
                     SoundLengthMs = m_pPhysicalAudioChannels[channel]->GetLength();
 
                     if ((SoundFlags & AE_CHANNEL_START_PERCENTAGE) && StartOffsetMs > 0)
-                        StartOffsetMs = (Int16)CMaths::Floor(SoundLengthMs * (StartOffsetMs / 100.0f));
+                        StartOffsetMs = (int16)CMaths::Floor(SoundLengthMs * (StartOffsetMs / 100.0f));
 
                     if (StartOffsetMs > SoundLengthMs)
                         StartOffsetMs = SoundLengthMs;
@@ -150,47 +150,47 @@ void CAEAudioHardware::PlaySound(Int16 ClientHandle, UInt16 Channel, UInt16 Soun
     }
 }
 
-UInt16 CAEAudioHardware::GetNumAvailableChannels()
+uint16 CAEAudioHardware::GetNumAvailableChannels()
 {
     return m_nAvailableChannels;
 }
 
-void CAEAudioHardware::GetChannelPlayTimes(Int16 ClientHandle, Int16* pPlayTimes)
+void CAEAudioHardware::GetChannelPlayTimes(int16 ClientHandle, int16* pPlayTimes)
 {
-    UInt32 firstChannel = ClientHandle;
-    UInt32 numChannels = m_ClientChannelAllocationList[ClientHandle];
-    UInt32 idx = 0;
+    uint32 firstChannel = ClientHandle;
+    uint32 numChannels = m_ClientChannelAllocationList[ClientHandle];
+    uint32 idx = 0;
 
     if (pPlayTimes)
     {
-        for (UInt32 i = firstChannel; i < firstChannel + numChannels - 1; i++)
-            pPlayTimes[idx++] = (UInt16)m_pPhysicalAudioChannels[i]->GetPlayTime();
+        for (uint32 i = firstChannel; i < firstChannel + numChannels - 1; i++)
+            pPlayTimes[idx++] = (uint16)m_pPhysicalAudioChannels[i]->GetPlayTime();
     }
 }
 
-void CAEAudioHardware::SetChannelVolume(Int16 ClientHandle, UInt16 Channel, float fVolume, bool bInvertPhase)
+void CAEAudioHardware::SetChannelVolume(int16 ClientHandle, uint16 Channel, float fVolume, bool bInvertPhase)
 {
     if (ClientHandle >= 0 && Channel < m_ClientChannelAllocationList[ClientHandle])
         m_fRequestedChannelVolumeList[ClientHandle + Channel] = fVolume;
 }
 
-void CAEAudioHardware::LoadSoundBank(UInt16 BankID, Int16 BankSlotID)
+void CAEAudioHardware::LoadSoundBank(uint16 BankID, int16 BankSlotID)
 {
     if (!m_bEffectsLoadingDisabled)
         m_pBankLoader->LoadSoundBank(BankID, BankSlotID);
 }
 
-bool CAEAudioHardware::IsSoundBankLoaded(UInt16 BankID, Int16 BankSlotID)
+bool CAEAudioHardware::IsSoundBankLoaded(uint16 BankID, int16 BankSlotID)
 {
     return m_pBankLoader->IsSoundBankLoaded(BankID, BankSlotID);
 }
 
-UInt8 CAEAudioHardware::GetSoundBankLoadingStatus(UInt16 BankID, Int16 BankSlotID)
+uint8 CAEAudioHardware::GetSoundBankLoadingStatus(uint16 BankID, int16 BankSlotID)
 {
     return m_pBankLoader->GetSoundBankLoadingStatus(BankID, BankSlotID);
 }
 
-void CAEAudioHardware::StopSound(Int16 ClientHandle, UInt16 Channel)
+void CAEAudioHardware::StopSound(int16 ClientHandle, uint16 Channel)
 {
     if (ClientHandle >= 0 && Channel < m_ClientChannelAllocationList[ClientHandle])
     {
@@ -199,7 +199,7 @@ void CAEAudioHardware::StopSound(Int16 ClientHandle, UInt16 Channel)
     }
 }
 
-void CAEAudioHardware::SetChannelPosition(Int16 ClientHandle, UInt16 Channel, CVector* pPosition, bool bForceFront)
+void CAEAudioHardware::SetChannelPosition(int16 ClientHandle, uint16 Channel, CVector* pPosition, bool bForceFront)
 {
     if (ClientHandle >= 0 && Channel < m_ClientChannelAllocationList[ClientHandle])
     {
@@ -208,7 +208,7 @@ void CAEAudioHardware::SetChannelPosition(Int16 ClientHandle, UInt16 Channel, CV
     }
 }
 
-void CAEAudioHardware::SetChannelFrequencyScalingFactor(Int16 ClientHandle, UInt16 Channel, float fScalingFactor)
+void CAEAudioHardware::SetChannelFrequencyScalingFactor(int16 ClientHandle, uint16 Channel, float fScalingFactor)
 {
     if (ClientHandle >= 0 && Channel < m_ClientChannelAllocationList[ClientHandle])
         m_fRequestedChannelFrequencyScalingFactors[ClientHandle + Channel] = fScalingFactor;
@@ -217,7 +217,7 @@ void CAEAudioHardware::SetChannelFrequencyScalingFactor(Int16 ClientHandle, UInt
 void CAEAudioHardware::RescaleChannelVolumes()
 {
     bool bLoudestIsSmoothDucking = false, bLoudestFrontendIsSmoothDucking = false;
-    Int16 SoundLengthMs;
+    int16 SoundLengthMs;
     int Channel;
     float fLoudest = 0.0f, fLoudestFrontend = 0.0f, fTotalCompressableVolume = 0.0f;
     float fTotalUncompressableVolume = 0.0f, fCompressedHardwareScalingFactor;
@@ -294,7 +294,7 @@ void CAEAudioHardware::RescaleChannelVolumes()
             fTotalUncompressableVolume += m_fLinearChannelVolumeList[Channel];
         else if ((m_nRequestedChannelSoundFlagsList[Channel] & AE_CHANNEL_ROLLED_OFF) && m_pPhysicalAudioChannels[Channel] && m_pPhysicalAudioChannels[Channel]->GetPlayTime() >= 0)
         {
-            SoundLengthMs = (Int16)(m_pPhysicalAudioChannels[Channel]->GetLength());
+            SoundLengthMs = (int16)(m_pPhysicalAudioChannels[Channel]->GetLength());
             fCompressionContribution = m_fLinearChannelVolumeList[Channel] * (float)(SoundLengthMs - m_pPhysicalAudioChannels[Channel]->GetPlayTime()) / (float)SoundLengthMs;
             if (fCompressionContribution < 0.0f)
                 fCompressionContribution = 0.0f;
@@ -354,7 +354,7 @@ void CAEAudioHardware::RescaleChannelVolumes()
     }
 }
 
-float CAEAudioHardware::GetSoundHeadroom(UInt16 SoundID, Int16 BankSlotID)
+float CAEAudioHardware::GetSoundHeadroom(uint16 SoundID, int16 BankSlotID)
 {
     return m_pBankLoader->GetSoundHeadroom(SoundID, BankSlotID);
 }
@@ -369,7 +369,7 @@ void CAEAudioHardware::DisableEffectsLoading()
     m_bEffectsLoadingDisabled = true;
 }
 
-void CAEAudioHardware::RequestVirtualChannelSoundInfo(UInt16 VirtualChannel, UInt16 SoundID, UInt16 BankSlotID)
+void CAEAudioHardware::RequestVirtualChannelSoundInfo(uint16 VirtualChannel, uint16 SoundID, uint16 BankSlotID)
 {
     if (VirtualChannel < 300)
     {
@@ -378,28 +378,28 @@ void CAEAudioHardware::RequestVirtualChannelSoundInfo(UInt16 VirtualChannel, UIn
     }
 }
 
-void CAEAudioHardware::GetVirtualChannelSoundLengths(Int16* pSoundLengths)
+void CAEAudioHardware::GetVirtualChannelSoundLengths(int16* pSoundLengths)
 {
     memcpy(pSoundLengths, m_VirtualChannelSoundLengths, sizeof(m_VirtualChannelSoundLengths));
 }
 
-void CAEAudioHardware::GetVirtualChannelSoundLoopStartTimes(Int16* pSoundLoopStartTimes)
+void CAEAudioHardware::GetVirtualChannelSoundLoopStartTimes(int16* pSoundLoopStartTimes)
 {
     memcpy(pSoundLoopStartTimes, m_VirtualChannelLoopTimes, sizeof(m_VirtualChannelLoopTimes));
 }
 
-void CAEAudioHardware::LoadSound(UInt16 BankID, UInt16 SoundID, Int16 BankSlotID)
+void CAEAudioHardware::LoadSound(uint16 BankID, uint16 SoundID, int16 BankSlotID)
 {
     if (!m_bEffectsLoadingDisabled)
         m_pBankLoader->LoadSound(BankID, SoundID, BankSlotID);
 }
 
-bool CAEAudioHardware::IsSoundLoaded(UInt16 BankID, UInt16 SoundID, Int16 BankSlotID)
+bool CAEAudioHardware::IsSoundLoaded(uint16 BankID, uint16 SoundID, int16 BankSlotID)
 {
     return m_pBankLoader->IsSoundLoaded(BankID, SoundID, BankSlotID);
 }
 
-UInt8 CAEAudioHardware::GetSoundLoadingStatus(UInt16 BankID, UInt16 SoundID, Int16 BankSlotID)
+uint8 CAEAudioHardware::GetSoundLoadingStatus(uint16 BankID, uint16 SoundID, int16 BankSlotID)
 {
     return m_pBankLoader->GetSoundLoadingStatus(BankID, SoundID, BankSlotID);
 }
@@ -528,7 +528,7 @@ void CAEAudioHardware::GetBeatInfo(tBeatInfo* pComplexBeatInfo)
     delete header;
 }
 
-void CAEAudioHardware::SetBassSetting(Int8 bassSetting, float fScalingFactor)
+void CAEAudioHardware::SetBassSetting(int8 bassSetting, float fScalingFactor)
 {
     m_nBassSetting = bassSetting;
     m_fBassFactor = fScalingFactor;
@@ -541,7 +541,7 @@ void CAEAudioHardware::DisableBassEq()
     m_pStreamingChannel->SetBassEQ(BASS_EQ_NORMAL, 0.0f);
 }
 
-void CAEAudioHardware::SetChannelFlags(Int16 ClientHandle, UInt16 Channel, Int16 flags)
+void CAEAudioHardware::SetChannelFlags(int16 ClientHandle, uint16 Channel, int16 flags)
 {
     if (ClientHandle >= 0 && Channel < m_ClientChannelAllocationList[ClientHandle])
         m_nRequestedChannelSoundFlagsList[ClientHandle + Channel] = flags;

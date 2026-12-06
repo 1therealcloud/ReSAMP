@@ -24,7 +24,7 @@ void CAEDoorAudioEntity::Reset()
 
 void CAEDoorAudioEntity::AddAudioEvent(tAudioEvent AudioEvent, CVector& vPosition, float fVolumeOffsetdB, float fFrequencyScaling)
 {
-    UInt32 CurrentTimeMs = CTimer::GetTimeInMilliseconds();
+    uint32 CurrentTimeMs = CTimer::GetTimeInMilliseconds();
 
     switch (AudioEvent)
     {
@@ -77,7 +77,7 @@ void CAEDoorAudioEntity::AddAudioEvent(tAudioEvent AudioEvent, CVector& vPositio
 
 void CAEDoorAudioEntity::AddAudioEvent(tAudioEvent AudioEvent, CPhysical* pPhysical)
 {
-    UInt32 CurrentTimeMs = CTimer::GetTimeInMilliseconds();
+    uint32 CurrentTimeMs = CTimer::GetTimeInMilliseconds();
 
     if (AudioEvent == AUDIO_EVENT_ENTRY_EXIT_DOOR_MOVING)
     {
@@ -90,9 +90,9 @@ void CAEDoorAudioEntity::AddAudioEvent(tAudioEvent AudioEvent, CPhysical* pPhysi
     }
 }
 
-void CAEDoorAudioEntity::UpdateParameters(CAESound* pSound, Int16 PlayTime)
+void CAEDoorAudioEntity::UpdateParameters(CAESound* pSound, int16 PlayTime)
 {
-    UInt32 CurrentTimeMs = CTimer::GetTimeInMilliseconds();
+    uint32 CurrentTimeMs = CTimer::GetTimeInMilliseconds();
 
     if (PlayTime > 0)
     {

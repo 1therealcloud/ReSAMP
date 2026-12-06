@@ -62,7 +62,7 @@ public:
     };
 
     static float CloudRotation;
-    static UInt32 IndividualRotation;
+    static uint32 IndividualRotation;
     static CRGBA ms_colourTop;
     static CRGBA ms_colourBottom;
     static float ms_horizonZ;
@@ -75,12 +75,12 @@ public:
     static void Update();
     static void Render();
     static void RenderHorizon();
-    static void SetUpOneSkyPoly(CVector Coors1, CVector Coors2, CVector Coors3, CVector Coors4, UInt8 R_1and2, UInt8 G_1and2, UInt8 B_1and2, UInt8 R_3and4, UInt8 G_3and4,
-                                UInt8 B_3and4);
+    static void SetUpOneSkyPoly(CVector Coors1, CVector Coors2, CVector Coors3, CVector Coors4, uint8 R_1and2, uint8 G_1and2, uint8 B_1and2, uint8 R_3and4, uint8 G_3and4,
+                                uint8 B_3and4);
     static void RenderSkyPolys();
     static void RenderBottomFromHeight();
     static float m_fVolumetricCloudDensity;
-    static Int32 m_VolumetricCloudsUsedNum;
+    static int32 m_VolumetricCloudsUsedNum;
     static bool m_bVolumetricCloudHeightSwitch;
     static float m_fVolumetricCloudMaxDistance;
     static float m_fVolumetricCloudWindMoveFactor;
@@ -91,7 +91,7 @@ public:
         bool bJustCreated[NUM_VOLUMETRIC_CLOUDS];     // 0xb4
         CVector pos[NUM_VOLUMETRIC_CLOUDS];           // 0x168
         CVector size[NUM_VOLUMETRIC_CLOUDS];          // 0x9d8
-        Int32 alpha[NUM_VOLUMETRIC_CLOUDS];           // 0x1248
+        int32 alpha[NUM_VOLUMETRIC_CLOUDS];           // 0x1248
         RwTexture* pTexture[V_CLOUD_TEXTURES_TOTAL];  // 0x1518
         CVector quadNormal[3];                        // 0x151c
         RwReal modelX[NUM_VOLUMETRIC_CLOUD_VERTICES]; // 0x1540
@@ -102,9 +102,9 @@ public:
     };
     static CClouds::volumeClouds ms_vc;
     static void VolumetricCloudsInit();
-    static Int32 VolumetricClouds_GetFirstFreeSlot();
-    static void VolumetricClouds_Delete(Int32 id);
-    static Int32 VolumetricClouds_Create(CVector* pPos);
+    static int32 VolumetricClouds_GetFirstFreeSlot();
+    static void VolumetricClouds_Delete(int32 id);
+    static int32 VolumetricClouds_Create(CVector* pPos);
     static float VolumetricCloudsGetMaxDistance();
     static void VolumetricCloudsRender();
     // 0x27fc bytes, at c6c158
@@ -119,14 +119,14 @@ public:
         float fSpeedFactor[NUM_MOVING_FOG];     // 0x223c
         RwReal modelU[NUM_MOVING_FOG_VERTICES]; // 0x27b4
         RwReal modelV[NUM_MOVING_FOG_VERTICES]; // 0x27cc
-        Int32 quadVT[NUM_MOVING_FOG_VERTICES];  // 0x27e4
+        int32 quadVT[NUM_MOVING_FOG_VERTICES];  // 0x27e4
     };
     static CClouds::movingFog ms_mf;
     static void MovingFogInit();
     static float MovingFog_GetFXIntensity();
     static CVector MovingFog_GetWind();
-    static Int32 MovingFog_GetFirstFreeSlot();
-    static void MovingFog_Delete(Int32 id);
+    static int32 MovingFog_GetFirstFreeSlot();
+    static void MovingFog_Delete(int32 id);
     static void MovingFog_Create(CVector* pPos);
     static void MovingFog_Update();
     static void MovingFogRender();

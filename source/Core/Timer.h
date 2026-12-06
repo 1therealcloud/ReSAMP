@@ -23,7 +23,7 @@ public:
     static float ms_fTimeStep;
     static float ms_fTimeStepNonClipped;
     static float ms_fOldTimeStep;
-    static UInt32 m_FrameCounter;
+    static uint32 m_FrameCounter;
     static bool m_UserPause;
     static bool m_CodePause;
     static bool bSlowMotionActive;

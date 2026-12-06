@@ -25,7 +25,7 @@ public:
     static RpAtomic* SetCustomFXAtomicRenderPipelinesVMICB(RpAtomic* pAtomic, void* pData);
     static void SetFxEnvMapLightMult(float m);
     static RwBool InitialiseDirtTexture();
-    static void RemapDirt(CVehicleModelInfo* pModelInfo, UInt32 dirtLevel);
+    static void RemapDirt(CVehicleModelInfo* pModelInfo, uint32 dirtLevel);
 
 private:
     static RpMaterial* MaterialRemapDirtCB(RpMaterial* pMaterial, void* pData);

@@ -27,7 +27,7 @@ float CTimer::ms_fTimeStep;
 float CTimer::ms_fTimeStepNonClipped;
 float CTimer::ms_fOldTimeStep;
 float CTimer::game_FPS;
-UInt32 CTimer::m_FrameCounter;
+uint32 CTimer::m_FrameCounter;
 bool CTimer::m_UserPause;
 bool CTimer::m_CodePause;
 static uint32 gSuspendDepth;
@@ -156,7 +156,7 @@ void CTimer::Resume()
     // (rvs) libGTASA's rows: the decrement on its own line (414:15), the depth test's return at the closing brace
     // (421:1), `time` (DWARF 419, a uint64) set at 419:16/25 and `+= time - suspendTimerValue` at 420:16/24/26, all at
     // depth 1. An r15c splice of this text into Android's file gives those columns (the first test's one to the right:
-    // `if(`) and libGTASA's bytes. Was an RV note (rvn), whose trial declared `time` a UInt32; as the DWARF's uint64 it
+    // `if(`) and libGTASA's bytes. Was an RV note (rvn), whose trial declared `time` a uint32; as the DWARF's uint64 it
     // gives PC's bytes
     uint64 time = timerDef.GetTime();
     oldTimerValue += time - suspendTimerValue;

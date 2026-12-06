@@ -4,8 +4,8 @@
 #include "AEAudioUtility.h"
 #include "AESoundManager.h"
 
-void CAETwinLoopSoundEntity::Initialise(Int16 BankSlotID, Int16 FirstSoundID, Int16 SecondSoundID, CAEAudioEntity* pAudioEntity, UInt16 MinSwapTime, UInt16 MaxSwapTime,
-                                        Int16 StartPercentFirst, Int16 StartPercentSecond)
+void CAETwinLoopSoundEntity::Initialise(int16 BankSlotID, int16 FirstSoundID, int16 SecondSoundID, CAEAudioEntity* pAudioEntity, uint16 MinSwapTime, uint16 MaxSwapTime,
+                                        int16 StartPercentFirst, int16 StartPercentSecond)
 {
     m_BankSlotID = BankSlotID;
     m_FirstSoundID = FirstSoundID;
@@ -104,8 +104,8 @@ float CAETwinLoopSoundEntity::GetEmittedVolume()
     return AE_VOLUME_SILENT;
 }
 
-CAETwinLoopSoundEntity::CAETwinLoopSoundEntity(Int16 BankSlotID, Int16 FirstSoundID, Int16 SecondSoundID, CAEAudioEntity* pAudioEntity, UInt16 MinSwapTime, UInt16 MaxSwapTime,
-                                               Int16 StartPercentFirst, Int16 StartPercentSecond)
+CAETwinLoopSoundEntity::CAETwinLoopSoundEntity(int16 BankSlotID, int16 FirstSoundID, int16 SecondSoundID, CAEAudioEntity* pAudioEntity, uint16 MinSwapTime, uint16 MaxSwapTime,
+                                               int16 StartPercentFirst, int16 StartPercentSecond)
 {
     m_BankSlotID = BankSlotID;
     m_FirstSoundID = FirstSoundID;
@@ -164,10 +164,10 @@ bool CAETwinLoopSoundEntity::DoSoundsSwitchThisFrame()
 // Android's assign-then-test keeps StartPercent in a register: the original's frame and registers come from an if/else
 // on `!= -1` with the member's arm first (a conditional expression in that order gives the same code), and the xor
 // eax, eax before each read of the member from that test
-void CAETwinLoopSoundEntity::PlayTwinLoopSound(CVector Position, float Volume, float RelativeFrequency, float RollOffFactor, float Doppler, UInt16 Environment)
+void CAETwinLoopSoundEntity::PlayTwinLoopSound(CVector Position, float Volume, float RelativeFrequency, float RollOffFactor, float Doppler, uint16 Environment)
 {
     CAESound LocalSound;
-    Int16 SoundStartPos;
+    int16 SoundStartPos;
 
     if (m_pFirstSoundPtr)
         m_pFirstSoundPtr->StopSoundAndForget();
@@ -203,7 +203,7 @@ void CAETwinLoopSoundEntity::PlayTwinLoopSound(CVector Position, float Volume, f
     m_bPlayingFirst = true;
 }
 
-void CAETwinLoopSoundEntity::UpdateParameters(CAESound* pSound, Int16 PlayPosition)
+void CAETwinLoopSoundEntity::UpdateParameters(CAESound* pSound, int16 PlayPosition)
 {
     if (PlayPosition == -1)
     {

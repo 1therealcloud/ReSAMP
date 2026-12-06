@@ -206,79 +206,79 @@ public:
     CAutoPilot AutoPilot;                       // 0x390
     struct CVehicleFlags
     {
-        UInt8 bIsLawEnforcer : 1;
-        UInt8 bIsAmbulanceOnDuty : 1;
-        UInt8 bIsFireTruckOnDuty : 1;
-        UInt8 bIsLocked : 1;
-        UInt8 bEngineOn : 1;
-        UInt8 bIsHandbrakeOn : 1;
-        UInt8 bLightsOn : 1;
-        UInt8 bFreebies : 1;
-        UInt8 bIsVan : 1;
-        UInt8 bIsBus : 1;
-        UInt8 bIsBig : 1;
-        UInt8 bLowVehicle : 1;
-        UInt8 bComedyControls : 1;
-        UInt8 bWarnedPeds : 1;
-        UInt8 bCraneMessageDone : 1;
-        UInt8 bTakeLessDamage : 1;
-        UInt8 bIsDamaged : 1;
-        UInt8 bHasBeenOwnedByPlayer : 1;
-        UInt8 bFadeOut : 1;
-        UInt8 bIsBeingCarJacked : 1;
-        UInt8 bCreateRoadBlockPeds : 1;
-        UInt8 bCanBeDamaged : 1;
-        UInt8 bOccupantsHaveBeenGenerated : 1;
-        UInt8 bGunSwitchedOff : 1;
-        UInt8 bVehicleColProcessed : 1;
-        UInt8 bIsCarParkVehicle : 1;
-        UInt8 bHasAlreadyBeenRecorded : 1;
-        UInt8 bPartOfConvoy : 1;
-        UInt8 bHeliMinimumTilt : 1;
-        UInt8 bAudioChangingGear : 1;
-        UInt8 bIsDrowning : 1;
-        UInt8 bTyresDontBurst : 1;
-        UInt8 bCreatedAsPoliceVehicle : 1;
-        UInt8 bRestingOnPhysical : 1;
-        UInt8 bParking : 1;
-        UInt8 bCanPark : 1;
-        UInt8 bFireGun : 1;
-        UInt8 bDriverLastFrame : 1;
-        UInt8 bNeverUseSmallerRemovalRange : 1;
-        UInt8 bIsRCVehicle : 1;
-        UInt8 bAlwaysSkidMarks : 1;
-        UInt8 bEngineBroken : 1;
-        UInt8 bVehicleCanBeTargetted : 1;
-        UInt8 bPartOfAttackWave : 1;
-        UInt8 bWinchCanPickMeUp : 1;
-        UInt8 bImpounded : 1;
-        UInt8 bVehicleCanBeTargettedByHS : 1;
-        UInt8 bSirenOrAlarm : 1;
-        UInt8 bHasGangLeaningOn : 1;
-        UInt8 bGangMembersForRoadBlock : 1;
-        UInt8 bDoesProvideCover : 1;
-        UInt8 bMadDriver : 1;
-        UInt8 bUpgradedStereo : 1;
-        UInt8 bConsideredByPlayer : 1;
-        UInt8 bPetrolTankIsWeakPoint : 1;
-        UInt8 bDisableParticles : 1;
-        UInt8 bHasBeenResprayed : 1;
-        UInt8 bUseCarCheats : 1;
-        UInt8 bDontSetColourWhenRemapping : 1;
-        UInt8 bUnknown59 : 1; // PC only: CReplay::RestoreStuffFromMem deletes a vehicle that has it
+        uint8 bIsLawEnforcer : 1;
+        uint8 bIsAmbulanceOnDuty : 1;
+        uint8 bIsFireTruckOnDuty : 1;
+        uint8 bIsLocked : 1;
+        uint8 bEngineOn : 1;
+        uint8 bIsHandbrakeOn : 1;
+        uint8 bLightsOn : 1;
+        uint8 bFreebies : 1;
+        uint8 bIsVan : 1;
+        uint8 bIsBus : 1;
+        uint8 bIsBig : 1;
+        uint8 bLowVehicle : 1;
+        uint8 bComedyControls : 1;
+        uint8 bWarnedPeds : 1;
+        uint8 bCraneMessageDone : 1;
+        uint8 bTakeLessDamage : 1;
+        uint8 bIsDamaged : 1;
+        uint8 bHasBeenOwnedByPlayer : 1;
+        uint8 bFadeOut : 1;
+        uint8 bIsBeingCarJacked : 1;
+        uint8 bCreateRoadBlockPeds : 1;
+        uint8 bCanBeDamaged : 1;
+        uint8 bOccupantsHaveBeenGenerated : 1;
+        uint8 bGunSwitchedOff : 1;
+        uint8 bVehicleColProcessed : 1;
+        uint8 bIsCarParkVehicle : 1;
+        uint8 bHasAlreadyBeenRecorded : 1;
+        uint8 bPartOfConvoy : 1;
+        uint8 bHeliMinimumTilt : 1;
+        uint8 bAudioChangingGear : 1;
+        uint8 bIsDrowning : 1;
+        uint8 bTyresDontBurst : 1;
+        uint8 bCreatedAsPoliceVehicle : 1;
+        uint8 bRestingOnPhysical : 1;
+        uint8 bParking : 1;
+        uint8 bCanPark : 1;
+        uint8 bFireGun : 1;
+        uint8 bDriverLastFrame : 1;
+        uint8 bNeverUseSmallerRemovalRange : 1;
+        uint8 bIsRCVehicle : 1;
+        uint8 bAlwaysSkidMarks : 1;
+        uint8 bEngineBroken : 1;
+        uint8 bVehicleCanBeTargetted : 1;
+        uint8 bPartOfAttackWave : 1;
+        uint8 bWinchCanPickMeUp : 1;
+        uint8 bImpounded : 1;
+        uint8 bVehicleCanBeTargettedByHS : 1;
+        uint8 bSirenOrAlarm : 1;
+        uint8 bHasGangLeaningOn : 1;
+        uint8 bGangMembersForRoadBlock : 1;
+        uint8 bDoesProvideCover : 1;
+        uint8 bMadDriver : 1;
+        uint8 bUpgradedStereo : 1;
+        uint8 bConsideredByPlayer : 1;
+        uint8 bPetrolTankIsWeakPoint : 1;
+        uint8 bDisableParticles : 1;
+        uint8 bHasBeenResprayed : 1;
+        uint8 bUseCarCheats : 1;
+        uint8 bDontSetColourWhenRemapping : 1;
+        uint8 bUnknown59 : 1; // PC only: CReplay::RestoreStuffFromMem deletes a vehicle that has it
     };
     CVehicleFlags m_nVehicleFlags;             // 0x428: 60 bits, bEngineBroken being bit 1 of 0x42d (CRemote)
-    UInt32 m_TimeOfCreation;                   // 0x430
+    uint32 m_TimeOfCreation;                   // 0x430
     uint8 m_colour1;                           // 0x434
     uint8 m_colour2;                           // 0x435
     uint8 m_colour3;                           // 0x436
     uint8 m_colour4;                           // 0x437
     int8 m_comp1;                              // 0x438
     int8 m_comp2;                              // 0x439
-    Int16 m_upgrades[NUM_VEHICLE_UPGRADES];    // 0x43a
+    int16 m_upgrades[NUM_VEHICLE_UPGRADES];    // 0x43a
     float m_wheelScale;                        // 0x458
-    UInt16 CarAlarmState;                      // 0x45c
-    UInt16 ForcedRandomSeed;                   // 0x45e
+    uint16 CarAlarmState;                      // 0x45c
+    uint16 ForcedRandomSeed;                   // 0x45e
     CPed* pDriver;                             // 0x460
     CPed* pPassengers[MAX_PASSENGERS];         // 0x464
     uint8 m_nNumPassengers;                    // 0x484
@@ -296,19 +296,19 @@ public:
     float m_fGasPedal;                         // 0x49c
     float m_fBrakePedal;                       // 0x4a0
 protected:
-    UInt8 VehicleCreatedBy; // 0x4a4
+    uint8 VehicleCreatedBy; // 0x4a4
 public:
-    Int16 ExtendedRemovalRange; // 0x4a6
-    UInt8 BombOnBoard : 3;      // 0x4a8
-    UInt8 OverrideLights : 2;
-    UInt8 WinchType : 2;
-    UInt8 m_GunsCycleIndex : 2; // 0x4a9
-    UInt8 m_OrdnanceCycleIndex : 2;
-    UInt8 nUsedForCover;                  // 0x4aa
-    UInt8 AmmoInClip;                     // 0x4ab
-    UInt8 PacMansCollected;               // 0x4ac
-    UInt8 PedsPositionForRoadBlock;       // 0x4ad
-    UInt8 NumPedsForRoadBlock;            // 0x4ae
+    int16 ExtendedRemovalRange; // 0x4a6
+    uint8 BombOnBoard : 3;      // 0x4a8
+    uint8 OverrideLights : 2;
+    uint8 WinchType : 2;
+    uint8 m_GunsCycleIndex : 2; // 0x4a9
+    uint8 m_OrdnanceCycleIndex : 2;
+    uint8 nUsedForCover;                  // 0x4aa
+    uint8 AmmoInClip;                     // 0x4ab
+    uint8 PacMansCollected;               // 0x4ac
+    uint8 PedsPositionForRoadBlock;       // 0x4ad
+    uint8 NumPedsForRoadBlock;            // 0x4ae
     float nBodyDirtLevel;                 // 0x4b0
     uint8 m_nCurrentGear;                 // 0x4b4
     float m_fGearChangeCount;             // 0x4b8
@@ -317,31 +317,31 @@ public:
     CVehicle* m_pTowingVehicle;           // 0x4c4
     CVehicle* m_pVehicleBeingTowed;       // 0x4c8
     CEntity* pBombOwner;                  // 0x4cc
-    UInt32 DontUseSmallerRemovalRange;    // 0x4d0
-    UInt32 TimeOfLastShotFired;           // 0x4d4
+    uint32 DontUseSmallerRemovalRange;    // 0x4d0
+    uint32 TimeOfLastShotFired;           // 0x4d4
     uint32 m_nTimeOfDeath;                // 0x4d8
-    UInt16 GetOutOfCarTimer;              // 0x4dc
-    UInt16 DelayedExplosion;              // 0x4de
+    uint16 GetOutOfCarTimer;              // 0x4dc
+    uint16 DelayedExplosion;              // 0x4de
     CEntity* pDelayedExplosionInflictor;  // 0x4e0
     float LastFrontHeight;                // 0x4e4
     float LastRearHeight;                 // 0x4e8
-    UInt8 NumOilSpillsToDo;               // 0x4ec
+    uint8 NumOilSpillsToDo;               // 0x4ec
     float OilSpillLastX;                  // 0x4f0
     float OilSpillLastY;                  // 0x4f4
     eCarLockState m_eDoorLockState;       // 0x4f8
     uint32 m_LastTimePrimaryFired;        // 0x4fc
     uint32 m_LastTimeSecondaryFired;      // 0x500
-    UInt32 m_LastTimeGunFired;            // 0x504
-    Int8 LastDamagedWeaponType;           // 0x508
+    uint32 m_LastTimeGunFired;            // 0x504
+    int8 LastDamagedWeaponType;           // 0x508
     CEntity* pLastDamageEntity;           // 0x50c
-    UInt8 m_nRadioStation;                // 0x510
-    UInt8 m_nRainHitCount;                // 0x511
-    UInt8 m_nSoundIndex;                  // 0x512
-    UInt8 m_SelectedWeapon;               // 0x513
-    UInt32 m_cHorn;                       // 0x514
-    UInt8 m_nHornPattern;                 // 0x518
-    UInt8 m_NoHornCount;                  // 0x519
-    UInt8 ComedyControlsState;            // 0x51a
+    uint8 m_nRadioStation;                // 0x510
+    uint8 m_nRainHitCount;                // 0x511
+    uint8 m_nSoundIndex;                  // 0x512
+    uint8 m_SelectedWeapon;               // 0x513
+    uint32 m_cHorn;                       // 0x514
+    uint8 m_nHornPattern;                 // 0x518
+    uint8 m_NoHornCount;                  // 0x519
+    uint8 ComedyControlsState;            // 0x51a
     uint8 m_hassleStatus;                 // 0x51b
     CStoredCollPoly StoredCollPolys[2];   // 0x51c
     uint8 m_storedCollisionLighting[4];   // 0x574
@@ -360,13 +360,13 @@ protected:
 public:
     int32 m_baseVehicleType;  // 0x590
     int32 m_vehicleType;      // 0x594
-    Int16 m_remapTxdIndex;    // 0x598: Android's m_remapTxdName, an index here (CObject::SetRemapTexture)
-    Int16 m_newRemapTxdIndex; // 0x59a: Android's m_newRemapTxdName
+    int16 m_remapTxdIndex;    // 0x598: Android's m_remapTxdName, an index here (CObject::SetRemapTexture)
+    int16 m_newRemapTxdIndex; // 0x59a: Android's m_newRemapTxdName
 protected:
     RwTexture* m_pRemapTexture; // 0x59c
 
 public:
-    CVehicle(UInt8 CreatedBy);
+    CVehicle(uint8 CreatedBy);
     virtual ~CVehicle();
     virtual void SetModelIndex(uint32 index);
     virtual void DeleteRwObject();
@@ -563,8 +563,8 @@ public:
     void RemovePassenger(CPed* pPed);
     void SetDriver(CPed* pPed);
     void RemoveDriver(bool bDontTurnOffEngine);
-    CPed* SetUpDriver(Int32 CarRating, bool bMustBeMale, bool bCriminal);
-    CPed* SetupPassenger(int32 seat_num, Int32 CarRating, bool bMustBeMale, bool bCriminal);
+    CPed* SetUpDriver(int32 CarRating, bool bMustBeMale, bool bCriminal);
+    CPed* SetupPassenger(int32 seat_num, int32 CarRating, bool bMustBeMale, bool bCriminal);
     int32 GetSpareHasslePosId();
     void SetHasslePosId(int32 posId, bool used);
     void DoBoatSplashes(float fForceMag);
@@ -602,7 +602,7 @@ public:
     void SetCollisionLighting(uint8 light);
     void UpdateLightingFromStoredPolys();
     void CalculateLightingFromCollision();
-    UInt32 FindTyreNearestPoint(float PointX, float PointY);
+    uint32 FindTyreNearestPoint(float PointX, float PointY);
     int32 GetVehicleType() const
     {
         return m_vehicleType;
@@ -639,12 +639,12 @@ public:
         else
             m_nVehicleFlags.bEngineOn = false;
     }
-    Int32 GetVehicleCreatedBy() const
+    int32 GetVehicleCreatedBy() const
     {
         return VehicleCreatedBy;
     }
     // PC's takes no DontAdd (CRemote::TakeRemoteControlledCarFromPlayer pushes one argument)
-    void SetVehicleCreatedBy(Int32 NewVehicleCreatedBy);
+    void SetVehicleCreatedBy(int32 NewVehicleCreatedBy);
     bool GetIsLawEnforcer() const
     {
         return m_nVehicleFlags.bIsLawEnforcer;

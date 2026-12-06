@@ -39,13 +39,13 @@ public:
     CVector aPoints[NUM_SKIDMARK_POINTS];
     float SidesX[NUM_SKIDMARK_POINTS];
     float SidesY[NUM_SKIDMARK_POINTS];
-    UInt32 ID;
-    UInt32 LastPointStoredTime;
-    UInt32 FadeOutTime;
-    UInt32 RemoveTime;
+    uint32 ID;
+    uint32 LastPointStoredTime;
+    uint32 FadeOutTime;
+    uint32 RemoveTime;
     eSkidmarkType Type;
-    Int16 NumPoints;
-    UInt8 Status;
+    int16 NumPoints;
+    uint8 Status;
     bool bUpdatedThisFrame;
 
     // Status's values: the DWARF's anonymous enum in the class (skidmarks.h:60), as Android's skidmarks.h has it. An
@@ -67,6 +67,6 @@ public:
     static void Clear();
     static void Update();
     static void Render();
-    static void RegisterOne(UInt32 ID, const CVector& Coors, float CarFrontX, float CarFrontY, bool* pMuddy, bool* pBloody, float Width);
-    static void RegisterOne(UInt32 ID, const CVector& Coors, float CarFrontX, float CarFrontY, eSkidmarkType Type, bool* pBloody, float Width);
+    static void RegisterOne(uint32 ID, const CVector& Coors, float CarFrontX, float CarFrontY, bool* pMuddy, bool* pBloody, float Width);
+    static void RegisterOne(uint32 ID, const CVector& Coors, float CarFrontX, float CarFrontY, eSkidmarkType Type, bool* pBloody, float Width);
 };

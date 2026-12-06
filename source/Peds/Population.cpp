@@ -72,21 +72,21 @@
 // (docs/symptoms/2026-11-20-1342-*), then the header constants and the three CVectors. These are Android's, with the
 // groups' arrays first. Android has no initialisers on them; the `= 0`s stand for what the PC binary shows and neither
 // binary can spell out. Android's bZoneChangeHasHappened has no place in it.
-UInt16 CPopulation::m_PedGroups[NUM_PED_GROUPS][MAX_PEDS_IN_PED_GROUP];
-UInt16 CPopulation::m_CarGroups[NUM_CAR_GROUPS][MAX_CARS_IN_CAR_GROUP];
-Int16 CPopulation::m_nNumPedsInGroup[NUM_PED_GROUPS];
-Int16 CPopulation::m_nNumCarsInGroup[NUM_CAR_GROUPS];
-Int32 CPopulation::ms_nNumCivMale;
-Int32 CPopulation::ms_nNumCivFemale;
-Int32 CPopulation::ms_nNumCop;
-Int32 CPopulation::ms_nNumEmergency;
-Int32 CPopulation::ms_nNumGang[NUM_GANGS];
-Int32 CPopulation::ms_nNumDealers;
-Int32 CPopulation::ms_nTotalCarPassengerPeds;
-Int32 CPopulation::ms_nTotalCivPeds;
-Int32 CPopulation::ms_nTotalGangPeds;
-Int32 CPopulation::ms_nTotalPeds;
-Int32 CPopulation::ms_nTotalMissionPeds;
+uint16 CPopulation::m_PedGroups[NUM_PED_GROUPS][MAX_PEDS_IN_PED_GROUP];
+uint16 CPopulation::m_CarGroups[NUM_CAR_GROUPS][MAX_CARS_IN_CAR_GROUP];
+int16 CPopulation::m_nNumPedsInGroup[NUM_PED_GROUPS];
+int16 CPopulation::m_nNumCarsInGroup[NUM_CAR_GROUPS];
+int32 CPopulation::ms_nNumCivMale;
+int32 CPopulation::ms_nNumCivFemale;
+int32 CPopulation::ms_nNumCop;
+int32 CPopulation::ms_nNumEmergency;
+int32 CPopulation::ms_nNumGang[NUM_GANGS];
+int32 CPopulation::ms_nNumDealers;
+int32 CPopulation::ms_nTotalCarPassengerPeds;
+int32 CPopulation::ms_nTotalCivPeds;
+int32 CPopulation::ms_nTotalGangPeds;
+int32 CPopulation::ms_nTotalPeds;
+int32 CPopulation::ms_nTotalMissionPeds;
 bool CPopulation::m_bIsHospital;
 CLoadedCarGroup CPopulation::m_AppropriateLoadedCars;
 CLoadedCarGroup CPopulation::m_InAppropriateLoadedCars;
@@ -95,17 +95,17 @@ bool CPopulation::m_bDontCreateRandomGangMembers = false;
 bool CPopulation::m_bOnlyCreateRandomGangMembers = false;
 bool CPopulation::m_bDontCreateRandomCops = false;
 bool CPopulation::m_bMoreCarsAndFewerPeds = false;
-Int32 CPopulation::NumMiamiViceCops = 0;
-Int32 CPopulation::CurrentWorldZone = 0;
+int32 CPopulation::NumMiamiViceCops = 0;
+int32 CPopulation::CurrentWorldZone = 0;
 CVector CPopulation::RegenerationPoint_a;
 CVector CPopulation::RegenerationPoint_b;
 CVector CPopulation::RegenerationFront;
 
 // the file's .data (8d2530), Android's
 float CPopulation::PedDensityMultiplier = 1.0f;
-Int32 CPopulation::m_AllRandomPedsThisType = -1;
-Int32 CPopulation::MaxNumberOfPedsInUse = POP_DEFAULT_MAX_PEDS;
-UInt32 CPopulation::m_TranslationArray[NUM_POP_PED_GROUPS][POP_WORLD_ZONES] = {
+int32 CPopulation::m_AllRandomPedsThisType = -1;
+int32 CPopulation::MaxNumberOfPedsInUse = POP_DEFAULT_MAX_PEDS;
+uint32 CPopulation::m_TranslationArray[NUM_POP_PED_GROUPS][POP_WORLD_ZONES] = {
     {0, 1, 2},    {3, 4, 5},    {6, 7, 8},    {9, 9, 9},    {10, 10, 10}, {11, 12, 13}, {14, 15, 16}, {17, 18, 19}, {20, 21, 22}, {23, 24, 25}, {26, 27, 28},
     {29, 29, 29}, {30, 31, 32}, {33, 34, 35}, {36, 37, 38}, {39, 39, 39}, {40, 40, 40}, {41, 41, 41}, {42, 42, 42}, {43, 43, 43}, {44, 44, 44}, {45, 45, 45},
     {46, 46, 46}, {47, 47, 47}, {48, 48, 48}, {49, 49, 49}, {50, 50, 50}, {51, 51, 51}, {52, 52, 52}, {53, 53, 53}, {54, 54, 54}, {55, 55, 55}, {56, 56, 56},
@@ -117,7 +117,7 @@ void CPopulation::Initialise()
     ms_nNumCivFemale = 0;
     ms_nNumCop = 0;
     ms_nNumEmergency = 0;
-    for (Int32 C = 0; C < NUM_GANGS; C++)
+    for (int32 C = 0; C < NUM_GANGS; C++)
     {
         ms_nNumGang[C] = 0;
     }
@@ -166,7 +166,7 @@ void CPopulation::Update()
     MoveCarsAndPedsOutOfAbandonedZones();
 }
 
-float CPopulation::FindDummyDistForModel(Int32 ModelIndex)
+float CPopulation::FindDummyDistForModel(int32 ModelIndex)
 {
     if (ModelIndex == MI_SAMSITE || ModelIndex == MI_SAMSITE2)
         return 750.0f;
@@ -386,8 +386,8 @@ void CPopulation::ManagePopulation()
     CPed* pPed;
     CDummy* pDummy;
     CObject* pObj;
-    Int32 CurrSlot;
-    Int16 Batch;
+    int32 CurrSlot;
+    int16 Batch;
     int32 PoolSize;
 
     Batch = CTimer::m_FrameCounter & (POP_NUM_MANAGE_BATCHES - 1);
@@ -465,7 +465,7 @@ void CPopulation::RemoveAllRandomPeds()
 {
     CPedPool& pool = CPools::GetPedPool();
 
-    Int32 i = pool.GetSize();
+    int32 i = pool.GetSize();
     CPed* pPed;
 
     while (i--)
@@ -547,7 +547,7 @@ bool CPopulation::TestRoomForDummyObject(CObject* pObject)
 {
     CVector Center;
     float Radius;
-    Int16 Num;
+    int16 Num;
 
     Center = pObject->GetRelatedDummy()->GetBoundCentre();
     Radius = CModelInfo::GetColModel(pObject->GetModelIndex()).GetBoundRadius();
@@ -563,10 +563,10 @@ bool CPopulation::TestRoomForDummyObject(CObject* pObject)
 bool CPopulation::TestSafeForRealObject(CDummyObject* pDummy)
 {
     CColModel& cCol = CModelInfo::GetColModel(pDummy->GetModelIndex());
-    int32 nLeft = MAX((Int32)CMaths::Floor((pDummy->GetPosition().x - cCol.GetBoundRadius()) / 50.0f + 60.0f), 0);
-    int32 nBottom = MAX((Int32)CMaths::Floor((pDummy->GetPosition().y - cCol.GetBoundRadius()) / 50.0f + 60.0f), 0);
-    int32 nRight = MIN((Int32)CMaths::Floor((pDummy->GetPosition().x + cCol.GetBoundRadius()) / 50.0f + 60.0f), NUM_SECTORS_X);
-    int32 nTop = MIN((Int32)CMaths::Floor((pDummy->GetPosition().y + cCol.GetBoundRadius()) / 50.0f + 60.0f), NUM_SECTORS_Y);
+    int32 nLeft = MAX((int32)CMaths::Floor((pDummy->GetPosition().x - cCol.GetBoundRadius()) / 50.0f + 60.0f), 0);
+    int32 nBottom = MAX((int32)CMaths::Floor((pDummy->GetPosition().y - cCol.GetBoundRadius()) / 50.0f + 60.0f), 0);
+    int32 nRight = MIN((int32)CMaths::Floor((pDummy->GetPosition().x + cCol.GetBoundRadius()) / 50.0f + 60.0f), NUM_SECTORS_X);
+    int32 nTop = MIN((int32)CMaths::Floor((pDummy->GetPosition().y + cCol.GetBoundRadius()) / 50.0f + 60.0f), NUM_SECTORS_Y);
 
     CVector centre;
     float radius = pDummy->GetBoundRadius();
@@ -635,7 +635,7 @@ bool CPopulation::ArePedStatsCompatible(int32 pedStat1, int32 pedStat2)
     return true;
 }
 
-bool CPopulation::PedMICanBeCreatedAtAttractor(Int32 MI)
+bool CPopulation::PedMICanBeCreatedAtAttractor(int32 MI)
 {
     switch (((CPedModelInfo*)CModelInfo::GetModelInfo(MI))->GetDefaultPedType())
     {
@@ -651,7 +651,7 @@ bool CPopulation::PedMICanBeCreatedAtAttractor(Int32 MI)
     }
 }
 
-bool CPopulation::PedMICanBeCreatedAtThisAttractor(Int32 MI, char* pBrain)
+bool CPopulation::PedMICanBeCreatedAtThisAttractor(int32 MI, char* pBrain)
 {
     if (pBrain == NULL)
         return true;
@@ -746,7 +746,7 @@ bool CPopulation::PedMICanBeCreatedAtThisAttractor(Int32 MI, char* pBrain)
     return true;
 }
 
-bool CPopulation::PedMICanBeCreatedInInterior(Int32 MI)
+bool CPopulation::PedMICanBeCreatedInInterior(int32 MI)
 {
     switch (((CPedModelInfo*)CModelInfo::GetModelInfo(MI))->GetDefaultPedType())
     {
@@ -773,12 +773,12 @@ bool CPopulation::PedMICanBeCreatedInInterior(Int32 MI)
     }
 }
 
-bool CPopulation::IsMale(const Int32 iOccupation)
+bool CPopulation::IsMale(const int32 iOccupation)
 {
     return ((CPedModelInfo*)CModelInfo::GetModelInfo(iOccupation))->GetDefaultPedType() == PEDTYPE_CIVMALE;
 }
 
-bool CPopulation::IsFemale(const Int32 iOccupation)
+bool CPopulation::IsFemale(const int32 iOccupation)
 {
     return ((CPedModelInfo*)CModelInfo::GetModelInfo(iOccupation))->GetDefaultPedType() == PEDTYPE_CIVFEMALE;
 }
@@ -797,7 +797,7 @@ bool CPopulation::IsSkateable(const CVector& vPos)
     return false;
 }
 
-void CPopulation::UpdatePedCount(CPed* pPed, UInt8 AddOrSub)
+void CPopulation::UpdatePedCount(CPed* pPed, uint8 AddOrSub)
 {
     if (AddOrSub == 0)
     {
@@ -909,7 +909,7 @@ float CPopulation::PedCreationDistMultiplier()
     return Mult;
 }
 
-bool CPopulation::IsSunbather(const Int32 iModelID)
+bool CPopulation::IsSunbather(const int32 iModelID)
 {
     CPedModelInfo* pModelInfo = (CPedModelInfo*)CModelInfo::GetModelInfo(iModelID);
     if (pModelInfo->GetDefaultPedStats() == PEDSTAT_BEACH_GUY || pModelInfo->GetDefaultPedStats() == PEDSTAT_BEACH_GIRL)
@@ -919,7 +919,7 @@ bool CPopulation::IsSunbather(const Int32 iModelID)
     return false;
 }
 
-void CPopulation::RemoveSpecificDriverModelsForCar(Int32 CarMI)
+void CPopulation::RemoveSpecificDriverModelsForCar(int32 CarMI)
 {
     switch (CarMI)
     {
@@ -965,9 +965,9 @@ void CLoadedCarGroup::Clear()
     memset(aMembers, 0xff, sizeof(aMembers));
 }
 
-void CLoadedCarGroup::AddMember(Int32 NewMember)
+void CLoadedCarGroup::AddMember(int32 NewMember)
 {
-    for (Int32 C = 0; C < MAX_LOADED_CAR_GROUP_MEMBERS; C++)
+    for (int32 C = 0; C < MAX_LOADED_CAR_GROUP_MEMBERS; C++)
     {
         if (aMembers[C] < 0)
         {
@@ -977,13 +977,13 @@ void CLoadedCarGroup::AddMember(Int32 NewMember)
     }
 }
 
-void CLoadedCarGroup::RemoveMember(Int32 OldMember)
+void CLoadedCarGroup::RemoveMember(int32 OldMember)
 {
-    for (Int32 C = 0; C < MAX_LOADED_CAR_GROUP_MEMBERS; C++)
+    for (int32 C = 0; C < MAX_LOADED_CAR_GROUP_MEMBERS; C++)
     {
         if (aMembers[C] == OldMember)
         {
-            for (Int32 K = C; K < MAX_LOADED_CAR_GROUP_MEMBERS - 1; K++)
+            for (int32 K = C; K < MAX_LOADED_CAR_GROUP_MEMBERS - 1; K++)
             {
                 aMembers[K] = aMembers[K + 1];
             }
@@ -993,16 +993,16 @@ void CLoadedCarGroup::RemoveMember(Int32 OldMember)
     }
 }
 
-Int32 CLoadedCarGroup::GetMember(Int32 Member)
+int32 CLoadedCarGroup::GetMember(int32 Member)
 {
     return aMembers[Member];
 }
 
-Int32 CLoadedCarGroup::CountMembers()
+int32 CLoadedCarGroup::CountMembers()
 {
-    Int32 Result = 0;
+    int32 Result = 0;
 
-    for (Int32 C = 0; C < MAX_LOADED_CAR_GROUP_MEMBERS; C++)
+    for (int32 C = 0; C < MAX_LOADED_CAR_GROUP_MEMBERS; C++)
     {
         if (aMembers[C] >= 0)
             Result++;
@@ -1015,17 +1015,17 @@ Int32 CLoadedCarGroup::CountMembers()
 
 void CLoadedCarGroup::SortBasedOnUsage()
 {
-    Int32 Num = CountMembers();
+    int32 Num = CountMembers();
 
     bool bChangeMade = true;
     while (bChangeMade)
     {
         bChangeMade = false;
-        for (Int32 C = 0; C < Num - 1; C++)
+        for (int32 C = 0; C < Num - 1; C++)
         {
             if (((CVehicleModelInfo*)CModelInfo::GetModelInfo(aMembers[C]))->GetNumTimesUsed() < ((CVehicleModelInfo*)CModelInfo::GetModelInfo(aMembers[C + 1]))->GetNumTimesUsed())
             {
-                Int32 Temp = aMembers[C];
+                int32 Temp = aMembers[C];
                 aMembers[C] = aMembers[C + 1];
                 aMembers[C + 1] = Temp;
                 bChangeMade = true;

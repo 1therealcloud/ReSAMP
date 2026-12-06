@@ -756,9 +756,9 @@ protected:
     int m_iDesiredCarModel;          // 0x14
     int m_iDrivingStyle;             // 0x18
     bool m_bAsDriver;                // 0x1c
-    mutable Int8 m_origDrivingMode;  // 0x1d
-    mutable Int8 m_origMission;      // 0x1e
-    mutable UInt8 m_origCruiseSpeed; // 0x1f
+    mutable int8 m_origDrivingMode;  // 0x1d
+    mutable int8 m_origMission;      // 0x1e
+    mutable uint8 m_origCruiseSpeed; // 0x1f
     mutable bool m_bIsCarSetUp;      // 0x20
 public:
     CTaskComplexCarDrive(CVehicle*);

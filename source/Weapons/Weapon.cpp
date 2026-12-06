@@ -874,7 +874,7 @@ void CWeapon::AddGunshell(CEntity* pEntity, const CVector& posGunshell, const CV
     g_fx.m_fxSysGunshell->AddParticle((RwV3d*)&posGunshell, (RwV3d*)&gunshellSpeed, 0.0f, &fxMults, FX_NO_ZROT, FX_LIGHT_MULT_FULL, FX_LIGHT_MULT_LIMIT, 0);
 }
 
-bool CWeapon::GenerateDamageEvent(CPed* pHitPed, CEntity* pEntity, eWeaponType WeaponType, Int32 WeaponDamage, ePedPieceTypes PieceType, Int32 dir)
+bool CWeapon::GenerateDamageEvent(CPed* pHitPed, CEntity* pEntity, eWeaponType WeaponType, int32 WeaponDamage, ePedPieceTypes PieceType, int32 dir)
 {
     bool bReturnVal = true;
 
@@ -1057,7 +1057,7 @@ void CWeapon::DoBulletImpact(CEntity* pEntity, CEntity* pHitEntity, CVector* pSh
                 CVector2D vec2DPedDist(pShotOrigin->x - vecTarget.x, pShotOrigin->y - vecTarget.y);
                 int32 dir = pHitPed->GetLocalDirection(vec2DPedDist);
 
-                Int32 DamageDone = pWeaponInfo->m_nDamage;
+                int32 DamageDone = pWeaponInfo->m_nDamage;
                 if (nIncrementalHit < 0)
                     DamageDone *= -nIncrementalHit;
 
@@ -2164,7 +2164,7 @@ void CWeapon::Update(CPed* pOwnerPed)
                 }
                 else
                 {
-                    UInt32 CurrentTimer = m_nTimer - pWeaponInfo->GetWeaponReloadTime();
+                    uint32 CurrentTimer = m_nTimer - pWeaponInfo->GetWeaponReloadTime();
                     uint16 SampleTimer = pWeaponInfo->GetReloadSampleTimeA(pOwnerPed->m_nPedFlags.bIsDucking);
 
                     if (SampleTimer > 0 && CTimer::GetPreviousTimeInMilliseconds() < CurrentTimer + SampleTimer && CTimer::GetTimeInMilliseconds() >= CurrentTimer + SampleTimer)
@@ -2191,7 +2191,7 @@ void CWeapon::Update(CPed* pOwnerPed)
     }
 }
 
-void FireOneInstantHitRound(CVector* pStartCoors, CVector* pEndCoors, Int32 Damage)
+void FireOneInstantHitRound(CVector* pStartCoors, CVector* pEndCoors, int32 Damage)
 {
     CColPoint colPoint;
     CEntity* pHitEntity = NULL;
@@ -2498,7 +2498,7 @@ void CWeapon::CheckForShootingVehicleOccupant(CEntity** ppHitEntity, CColPoint* 
     CColSphere HeadSphere;
     float CollisionRatio;
 
-    UInt16 passenger_loop;
+    uint16 passenger_loop;
 
     if (!(*ppHitEntity)->GetIsTypeVehicle())
         return;
@@ -2623,7 +2623,7 @@ CEntity* CWeapon::PickTargetForHeatSeekingMissile(CVector Origin, CVector Aiming
 
     CVehiclePool& VehiclePool = CPools::GetVehiclePool();
     CVehicle* pVehicle;
-    Int32 i = VehiclePool.GetSize();
+    int32 i = VehiclePool.GetSize();
 
     while (i--)
     {

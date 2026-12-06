@@ -53,13 +53,13 @@
 // GetNumberOfHeliSearchLights touches first, with its zero initialiser. Android defines it with none: class K, a zero
 // initialiser the original's .bss layout requires (maintainer, 2026-11-20 on #3296)
 bool CHeli::bHeliControlsCheat = false;
-UInt32 CHeli::NumberOfSearchLights;
+uint32 CHeli::NumberOfSearchLights;
 HeliSearchLight CHeli::HeliSearchLights[MAX_HELI_SEARCHLIGHTS];
 // Android's, here (its Heli.cpp:59). cl folds its constructor into a value, and a file's folded objects come after
 // its plain .data: fRotRamp, then this (8d3394)
 CVector CAutomobile::vecHunterGunPos(0.0f, 4.8f, -1.3f);
 
-CHeli::CHeli(int nModelIndex, UInt8 CreatedBy) : CAutomobile(nModelIndex, CreatedBy, true)
+CHeli::CHeli(int nModelIndex, uint8 CreatedBy) : CAutomobile(nModelIndex, CreatedBy, true)
 {
     m_vehicleType = VEHICLE_TYPE_HELI;
 
@@ -90,7 +90,7 @@ CHeli::CHeli(int nModelIndex, UInt8 CreatedBy) : CAutomobile(nModelIndex, Create
 
     m_nSwatOnBoard = NUM_HELI_SWAT_ROPES;
 
-    for (Int32 C = 0; C < NUM_HELI_SWAT_ROPES; C++)
+    for (int32 C = 0; C < NUM_HELI_SWAT_ROPES; C++)
         m_SwatRopeActive[C] = false;
 
     m_LastSearchLightSample = CTimer::GetTimeInMilliseconds();
@@ -207,7 +207,7 @@ void CHeli::ProcessControl()
 
         if (bDoSearchLight)
         {
-            Int32 TimePassed, WaitBeforeOpeningFire;
+            int32 TimePassed, WaitBeforeOpeningFire;
             float Interp, LightDist, XDiff, YDiff, DistSqr;
             CVector TargetPos, TargetSpeed;
 
@@ -263,7 +263,7 @@ void CHeli::ProcessControl()
             }
             else
             {
-                UInt32 timer = CTimer::GetTimeInMilliseconds();
+                uint32 timer = CTimer::GetTimeInMilliseconds();
 
                 if (timer > m_nNextTalkTimer)
                     m_nNextTalkTimer = timer + 4500 + (CGeneral::GetRandomNumber() & 4095);
@@ -329,7 +329,7 @@ void CHeli::ProcessControl()
         m_LightBrightness = 0.0f;
     }
 
-    for (Int32 Rope = 0; Rope < NUM_HELI_SWAT_ROPES; Rope++)
+    for (int32 Rope = 0; Rope < NUM_HELI_SWAT_ROPES; Rope++)
     {
         if (m_SwatRopeActive[Rope])
         {
@@ -758,7 +758,7 @@ void CHeli::UpdateHelis()
     NumberOfSearchLights = 0;
 }
 
-void CHeli::AddHeliSearchLight(const CVector& vecSource, const CVector& vecDest, const float radius, const float brightness, UInt32 UniqueID, bool clipIfColliding,
+void CHeli::AddHeliSearchLight(const CVector& vecSource, const CVector& vecDest, const float radius, const float brightness, uint32 UniqueID, bool clipIfColliding,
                                bool bRenderGroundLight)
 {
     HeliSearchLights[NumberOfSearchLights].vecSourcePosition.Set(vecSource.x, vecSource.y, vecSource.z);
@@ -774,7 +774,7 @@ void CHeli::AddHeliSearchLight(const CVector& vecSource, const CVector& vecDest,
 
 void CHeli::RenderAllHeliSearchLights()
 {
-    UInt8 loop;
+    uint8 loop;
 
     for (loop = 0; loop < NumberOfSearchLights; loop++)
     {
@@ -790,7 +790,7 @@ void CHeli::RenderAllHeliSearchLights()
 // y (docs/symptoms/2026-11-11-1525-*). PC's corona is at the light itself (Android's is 15 towards the camera), only
 // cornerVertices 2 and 3 are stored, as only they're read, and the cone's alpha uses CCustomBuildingDNPipeline's
 // balance where Android calls cbrGetDayNightBalanceParam.
-void CHeli::SearchLightCone(Int32 UniqueID, CVector position, CVector targetPos, float radius, float brightness, bool clipIfColliding, bool doGroundLight,
+void CHeli::SearchLightCone(int32 UniqueID, CVector position, CVector targetPos, float radius, float brightness, bool clipIfColliding, bool doGroundLight,
                             CVector* pVecEllipseCentre, CVector* pVecEllipseForward, CVector* pVecEllipseSide, bool bFromScript, float topRadius, float normalX, float normalY,
                             float normalZ)
 {
@@ -820,7 +820,7 @@ void CHeli::SearchLightCone(Int32 UniqueID, CVector position, CVector targetPos,
         dotBrightness = dotBrightness * dotBrightness * dotBrightness * dotBrightness * dotBrightness * dotBrightness;
 
         // PC's corona is at the light itself, where Android's is 15 towards the camera
-        CCoronas::RegisterCorona(UniqueID, NULL, 200, 200, 255, (UInt8)(dotBrightness * 255.0f), position, dotBrightness * 20.0f, 100.0f, CCoronas::CORONATYPE_SHINYSTAR,
+        CCoronas::RegisterCorona(UniqueID, NULL, 200, 200, 255, (uint8)(dotBrightness * 255.0f), position, dotBrightness * 20.0f, 100.0f, CCoronas::CORONATYPE_SHINYSTAR,
                                  CCoronas::FLARETYPE_NONE, CCoronas::CORREFL_SIMPLE, CCoronas::LOSCHECK_OFF, CCoronas::TRAIL_OFF, 0.0f, false, CORONA_DEFAULT_PULL_TOWARDS_CAM,
                                  false, CORONA_DEFAULT_FADE_SPEED, false, false);
 
@@ -911,7 +911,7 @@ void CHeli::SearchLightCone(Int32 UniqueID, CVector position, CVector targetPos,
         for (int32 i = 0; i < TempBufferVerticesStored; i++)
         {
             float colMult = vertexAlphas[i] * vertexAlphaMults[i] / maxAlphaMult;
-            RwIm3DVertexSetRGBA(&TempVertexBuffer.m_3d[i], (UInt8)(colMult * 200.0f), (UInt8)(colMult * 200.0f), (UInt8)(colMult * 255.0f), 0);
+            RwIm3DVertexSetRGBA(&TempVertexBuffer.m_3d[i], (uint8)(colMult * 200.0f), (uint8)(colMult * 200.0f), (uint8)(colMult * 255.0f), 0);
         }
 
         if (TempBufferIndicesStored > 0)
@@ -949,8 +949,8 @@ void CHeli::SearchLightCone(Int32 UniqueID, CVector position, CVector targetPos,
                 {
                     brightness *= 1.0f - distToCam * 0.04f;
                     brightness *= 0.5f;
-                    CShadows::StoreShadowToBeRendered(SHAD_TYPE_ADDITIVE, gpShadowExplosionTex, &shadowPos, forward.x, forward.y, side.x, side.y, (Int16)(brightness * 128.0f),
-                                                      (UInt8)(brightness * 200.0f), (UInt8)(brightness * 200.0f), (UInt8)(brightness * 255.0f), SHADOW_DEFAULT_DEPTH, true, 1.0f,
+                    CShadows::StoreShadowToBeRendered(SHAD_TYPE_ADDITIVE, gpShadowExplosionTex, &shadowPos, forward.x, forward.y, side.x, side.y, (int16)(brightness * 128.0f),
+                                                      (uint8)(brightness * 200.0f), (uint8)(brightness * 200.0f), (uint8)(brightness * 255.0f), SHADOW_DEFAULT_DEPTH, true, 1.0f,
                                                       NULL, false);
                 }
             }
@@ -989,7 +989,7 @@ void CHeli::Post_SearchLightCone()
 
 void CHeli::SpecialHeliPreRender() {}
 
-CVector CHeli::FindSwatPositionRelativeToHeli(Int32 SwatNumber)
+CVector CHeli::FindSwatPositionRelativeToHeli(int32 SwatNumber)
 {
     switch (SwatNumber)
     {

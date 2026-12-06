@@ -11,7 +11,7 @@
 // at column 35), the length of LANE_WIDTH, the same 5.4f (was Android's LANEWIDTH)
 
 // As in the original, FindLinkPointer is called again for each OneWayLaneOffset. Unlike Android, each DirXb * 0.01f
-// goes through pathfind.h's link-direction macro, whose brackets cl needs (without them it multiplies by the Int8
+// goes through pathfind.h's link-direction macro, whose brackets cl needs (without them it multiplies by the int8
 // before the 0.01f): libGTASA's rows put the whole product at the macro's one column
 void CAutoPilot::ModifySpeed(float NewSpeed)
 {
@@ -51,7 +51,7 @@ void CAutoPilot::ModifySpeed(float NewSpeed)
 
 void CAutoPilot::RemoveOnePathNode()
 {
-    Int16 C;
+    int16 C;
 
     NumPathNodes--;
     for (C = 0; C < NumPathNodes; C++)

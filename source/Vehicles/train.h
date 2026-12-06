@@ -12,10 +12,10 @@ class CVector;
 
 class CTrainNode
 {
-    Int16 CoorX;
-    Int16 CoorY;
-    Int16 CoorZ;
-    UInt16 LengthFromStart;          // 0x6
+    int16 CoorX;
+    int16 CoorY;
+    int16 CoorZ;
+    uint16 LengthFromStart;          // 0x6
     uint8 lighting;                  // 0x8
     bool bLightingHasBeenCalculated; // 0x9
 
@@ -114,7 +114,7 @@ public:
         EBoarding,
         EFinishedBoarding,
     };
-    UInt16 CurrentNode;     // 0x5a0
+    uint16 CurrentNode;     // 0x5a0
     float LinearSpeed;      // 0x5a4
     float PositionOnTrack;  // 0x5a8
     float OffsetFromLeader; // 0x5ac
@@ -122,23 +122,23 @@ public:
     float Brake;            // 0x5b4
     struct CTrainFlags
     {
-        UInt8 bDoorsReady : 1;
-        UInt8 bAtStation : 1;
-        UInt8 bPassengersCanBoard : 1;
-        UInt8 bEngine : 1;
-        UInt8 bCaboose : 1;
-        UInt8 bMissionTrain : 1;
-        UInt8 bDirection : 1;
-        UInt8 bStopForStations : 1;
-        UInt8 bDerailed : 1;
-        UInt8 bIsForcedToSlowDown : 1;
-        UInt8 bHasPassengerCarriages : 1;
+        uint8 bDoorsReady : 1;
+        uint8 bAtStation : 1;
+        uint8 bPassengersCanBoard : 1;
+        uint8 bEngine : 1;
+        uint8 bCaboose : 1;
+        uint8 bMissionTrain : 1;
+        uint8 bDirection : 1;
+        uint8 bStopForStations : 1;
+        uint8 bDerailed : 1;
+        uint8 bIsForcedToSlowDown : 1;
+        uint8 bHasPassengerCarriages : 1;
     };
     CTrainFlags m_nTrainFlags;        // 0x5b8
-    UInt32 m_StopAtStationTimer;      // 0x5bc
-    UInt8 TrainType;                  // 0x5c0
+    uint32 m_StopAtStationTimer;      // 0x5bc
+    uint8 TrainType;                  // 0x5c0
     uint32 m_nDoorTimer;              // 0x5c4
-    Int16 DoorState;                  // 0x5c8
+    int16 DoorState;                  // 0x5c8
     uint8 m_PassengersMode;           // 0x5ca
     uint8 m_NumPassengersOnTrain : 4; // 0x5cb
     uint8 m_NumPassengersToBoard : 4;
@@ -154,7 +154,7 @@ public:
     void RemovePassenger(CPed* pPed);
     void RemoveRandomPassenger();
     void AddNearbyPedAsRandomPassenger();
-    CTrain(int, UInt8);
+    CTrain(int, uint8);
     // the virtuals are in the order of _ZTV6CTrain: cl puts each overload pair the other way round
     virtual ~CTrain();
     virtual void SetModelIndex(uint32 index);
@@ -166,21 +166,21 @@ public:
     virtual float GetDooorAngleOpenRatio(const eDoors DoorId) const;
     virtual float GetDooorAngleOpenRatio(uint32 iDoorIndex) const;
     virtual bool IsRoomForPedToLeaveCar(uint32 nDoor, CVector* pvecCarJackOffset);
-    static void ReadAndInterpretTrackFile(char* pFileName, CTrainNode** ppTrackNodes, Int32* pNumTrackNodes, float* pTotalLengthOfTrack, Int32 TrackType);
+    static void ReadAndInterpretTrackFile(char* pFileName, CTrainNode** ppTrackNodes, int32* pNumTrackNodes, float* pTotalLengthOfTrack, int32 TrackType);
     static void InitTrains();
     static void Shutdown();
     static void UpdateTrains();
-    static void CreateMissionTrain(CVector StartCoors, bool bDirection, UInt32 TrainConfig, CTrain** ppEngine, CTrain** ppLastCarriage, Int32 Node, Int32 TrackType,
+    static void CreateMissionTrain(CVector StartCoors, bool bDirection, uint32 TrainConfig, CTrain** ppEngine, CTrain** ppLastCarriage, int32 Node, int32 TrackType,
                                    bool bIsMissionTrain);
     static void RemoveOneMissionTrain(CTrain* pEngine);
     static CTrain* FindEngine(CTrain* pEngine);
-    static Int32 FindClosestTrackNode(CVector Coors, Int32* pTrackType);
+    static int32 FindClosestTrackNode(CVector Coors, int32* pTrackType);
     static CTrain* FindNearestTrain(CVector Coors, bool bOnlyEngine);
     static void SetNewTrainPosition(CTrain* pEngine, CVector NewCoors);
-    static void FindNextStationPositionInDirection(bool bDir, float PosOnTrack, float* pResultPosOnTrack, Int32* pStation);
+    static void FindNextStationPositionInDirection(bool bDir, float PosOnTrack, float* pResultPosOnTrack, int32* pStation);
     // not declared: libGTASA's GetNearestDoor (its train.h:171), which PC has nothing of (#2746, mvt)
     bool FindMaximumSpeedToStopAtStations(float* pMaxSpeed);
-    Int32 FindNumCarriagesPulled();
+    int32 FindNumCarriagesPulled();
     void FindPositionOnTrackFromCoors();
     bool FindSideStationIsOn();
 };

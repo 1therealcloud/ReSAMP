@@ -13,8 +13,8 @@ bool CSprite::m_bFlushSpriteBufferSwitchZTest;
 static int32 nSpriteBufferIndex;
 VertexBuffer TempVertexBuffer;
 RwImVertexIndex TempBufferRenderIndexList[TEMPBUFFERINDEXSIZE];
-Int32 TempBufferIndicesStored;
-Int32 TempBufferVerticesStored;
+int32 TempBufferIndicesStored;
+int32 TempBufferVerticesStored;
 static RwIm2DVertex verts[4];
 float CSprite::m_f2DNearScreenZ;
 float CSprite::m_f2DFarScreenZ;
@@ -81,8 +81,8 @@ void CSprite::InitSpriteBuffer()
     m_f2DFarScreenZ = RwIm2DGetFarScreenZ();
 }
 
-void CSprite::RenderBufferedOneXLUSprite(float ScreenX, float ScreenY, float ScreenZ, float SizeX, float SizeY, UInt8 R, UInt8 G, UInt8 B, Int16 Intensity16, float RecipZ,
-                                         UInt8 Alpha)
+void CSprite::RenderBufferedOneXLUSprite(float ScreenX, float ScreenY, float ScreenZ, float SizeX, float SizeY, uint8 R, uint8 G, uint8 B, int16 Intensity16, float RecipZ,
+                                         uint8 Alpha)
 {
     CSprite::m_bFlushSpriteBufferSwitchZTest = false;
 
@@ -183,7 +183,7 @@ void CSprite::RenderBufferedOneXLUSprite(float ScreenX, float ScreenY, float Scr
     CheckSpriteBufferLoad();
 }
 
-void CSprite::RenderOneXLUSprite(float ScreenX, float ScreenY, float ScreenZ, float SizeX, float SizeY, UInt8 R, UInt8 G, UInt8 B, Int16 Intensity16, float RecipZ, UInt8 Alpha,
+void CSprite::RenderOneXLUSprite(float ScreenX, float ScreenY, float ScreenZ, float SizeX, float SizeY, uint8 R, uint8 G, uint8 B, int16 Intensity16, float RecipZ, uint8 Alpha,
                                  bool FlipU, bool FlipV)
 {
     RwReal x[4], y[4], u[4], v[4];
@@ -303,8 +303,8 @@ void CSprite::RenderOneXLUSprite(float ScreenX, float ScreenY, float ScreenZ, fl
     RwIm2DRenderPrimitive_BUGFIX(rwPRIMTYPETRIFAN, verts, 4);
 }
 
-void CSprite::RenderBufferedOneXLUSprite_Rotate_Aspect(float ScreenX, float ScreenY, float ScreenZ, float SizeX, float SizeY, UInt8 R, UInt8 G, UInt8 B, Int16 Intensity16,
-                                                       float RecipZ, float Rotation, UInt8 Alpha)
+void CSprite::RenderBufferedOneXLUSprite_Rotate_Aspect(float ScreenX, float ScreenY, float ScreenZ, float SizeX, float SizeY, uint8 R, uint8 G, uint8 B, int16 Intensity16,
+                                                       float RecipZ, float Rotation, uint8 Alpha)
 {
     m_bFlushSpriteBufferSwitchZTest = false;
 
@@ -388,10 +388,10 @@ void CSprite::RenderBufferedOneXLUSprite_Rotate_Aspect(float ScreenX, float Scre
     CheckSpriteBufferLoad();
 }
 
-void CSprite::RenderOneXLUSprite_Triangle(float ScreenX1, float ScreenY1, float ScreenX2, float ScreenY2, float ScreenX3, float ScreenY3, float ScreenZ, UInt8 R, UInt8 G, UInt8 B,
-                                          Int16 Intensity16, float RecipZ, UInt8 Alpha)
+void CSprite::RenderOneXLUSprite_Triangle(float ScreenX1, float ScreenY1, float ScreenX2, float ScreenY2, float ScreenX3, float ScreenY3, float ScreenZ, uint8 R, uint8 G, uint8 B,
+                                          int16 Intensity16, float RecipZ, uint8 Alpha)
 {
-    Int32 Multiplier;
+    int32 Multiplier;
 
     if (ScreenZ < 2.3f)
     {
@@ -437,12 +437,12 @@ void CSprite::RenderOneXLUSprite_Triangle(float ScreenX1, float ScreenY1, float 
     RwIm2DRenderPrimitive_BUGFIX(rwPRIMTYPETRILIST, verts, 3);
 }
 
-void CSprite::RenderOneXLUSprite_Rotate_Aspect(float ScreenX, float ScreenY, float ScreenZ, float SizeX, float SizeY, UInt8 R, UInt8 G, UInt8 B, Int16 Intensity16, float RecipZ,
-                                               float Rotation, UInt8 Alpha)
+void CSprite::RenderOneXLUSprite_Rotate_Aspect(float ScreenX, float ScreenY, float ScreenZ, float SizeX, float SizeY, uint8 R, uint8 G, uint8 B, int16 Intensity16, float RecipZ,
+                                               float Rotation, uint8 Alpha)
 {
     RwReal x[4], y[4], u[4], v[4];
     float CosRot, SinRot;
-    Int32 Multiplier;
+    int32 Multiplier;
 
     if (ScreenZ < 2.3f)
     {
@@ -533,8 +533,8 @@ void CSprite::RenderOneXLUSprite_Rotate_Aspect(float ScreenX, float ScreenY, flo
     RwIm2DRenderPrimitive_BUGFIX(rwPRIMTYPETRIFAN, verts, 4);
 }
 
-void CSprite::RenderBufferedOneXLUSprite_Rotate_Dimension(float ScreenX, float ScreenY, float ScreenZ, float SizeX, float SizeY, UInt8 R, UInt8 G, UInt8 B, Int16 Intensity16,
-                                                          float RecipZ, float Rotation, UInt8 Alpha)
+void CSprite::RenderBufferedOneXLUSprite_Rotate_Dimension(float ScreenX, float ScreenY, float ScreenZ, float SizeX, float SizeY, uint8 R, uint8 G, uint8 B, int16 Intensity16,
+                                                          float RecipZ, float Rotation, uint8 Alpha)
 {
     m_bFlushSpriteBufferSwitchZTest = false;
 

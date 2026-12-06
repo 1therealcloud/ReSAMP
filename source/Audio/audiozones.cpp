@@ -8,12 +8,12 @@
 
 CAudioSphere CAudioZones::m_aSpheres[3];
 CAudioBox CAudioZones::m_aBoxes[158];
-Int32 CAudioZones::m_NumSpheres;
-Int32 CAudioZones::m_NumBoxes;
-Int32 CAudioZones::m_NumActiveSpheres;
-Int32 CAudioZones::m_NumActiveBoxes;
-Int32 CAudioZones::m_aActiveSpheres[10];
-Int32 CAudioZones::m_aActiveBoxes[10];
+int32 CAudioZones::m_NumSpheres;
+int32 CAudioZones::m_NumBoxes;
+int32 CAudioZones::m_NumActiveSpheres;
+int32 CAudioZones::m_NumActiveBoxes;
+int32 CAudioZones::m_aActiveSpheres[10];
+int32 CAudioZones::m_aActiveBoxes[10];
 bool CAudioZones::m_bRenderAudioZones;
 
 CVector LastUpdateCoors;
@@ -36,7 +36,7 @@ void CAudioZones::Update(bool bForceUpdate, CVector TestCoors)
     m_NumActiveSpheres = 0;
     m_NumActiveBoxes = 0;
 
-    for (Int32 s = 0; s < m_NumSpheres; s++)
+    for (int32 s = 0; s < m_NumSpheres; s++)
     {
         if (m_aSpheres[s].m_bActive)
         {
@@ -47,7 +47,7 @@ void CAudioZones::Update(bool bForceUpdate, CVector TestCoors)
         }
     }
 
-    for (Int32 b = 0; b < m_NumBoxes; b++)
+    for (int32 b = 0; b < m_NumBoxes; b++)
     {
         if (m_aBoxes[b].m_bActive)
         {
@@ -65,7 +65,7 @@ void CAudioZones::Update(bool bForceUpdate, CVector TestCoors)
     }
 }
 
-void CAudioZones::RegisterAudioSphere(char* pName, Int32 Sound, bool bActive, float CoorsX, float CoorsY, float CoorsZ, float Range)
+void CAudioZones::RegisterAudioSphere(char* pName, int32 Sound, bool bActive, float CoorsX, float CoorsY, float CoorsZ, float Range)
 {
     strcpy(m_aSpheres[m_NumSpheres].m_Name, pName);
     m_aSpheres[m_NumSpheres].m_Sound = Sound;
@@ -77,7 +77,7 @@ void CAudioZones::RegisterAudioSphere(char* pName, Int32 Sound, bool bActive, fl
     m_NumSpheres++;
 }
 
-void CAudioZones::RegisterAudioBox(char* pName, Int32 Sound, bool bActive, float MinCoorsX, float MinCoorsY, float MinCoorsZ, float MaxCoorsX, float MaxCoorsY, float MaxCoorsZ)
+void CAudioZones::RegisterAudioBox(char* pName, int32 Sound, bool bActive, float MinCoorsX, float MinCoorsY, float MinCoorsZ, float MaxCoorsX, float MaxCoorsY, float MaxCoorsZ)
 {
     strcpy(m_aBoxes[m_NumBoxes].m_Name, pName);
     m_aBoxes[m_NumBoxes].m_Sound = Sound;

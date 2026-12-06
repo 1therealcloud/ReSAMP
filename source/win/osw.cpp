@@ -1922,9 +1922,9 @@ void InitialiseLanguage()
 // PC-only, with no name anywhere: adds up the low 24 bits of each dword in [start, end), which CheckCodeSum points at its
 // own code
 // real name unknown: named from what it does (PC only) (was sub_7467D0)
-UInt32 SumCodeDwords(UInt32* start, UInt32* end)
+uint32 SumCodeDwords(uint32* start, uint32* end)
 {
-    UInt32 sum = 0;
+    uint32 sum = 0;
 
     for (; start < end; start++)
         sum += *start & 0xFFFFFF;

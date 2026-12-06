@@ -483,23 +483,23 @@ void CSprite2d::DrawCircleAtNearClip(const CVector2D& CenterOfCircle, float Radi
         // nor an inline of the file's own (the original has no copy of one) fits
         AngleWeAreAt = DEGTORAD(counter * NumDegreesEachSection) * (SIN_TABLE_SIZE / TWOPI);
 
-        RwIm2DVertexSetScreenX(&maVertices[1], CenterOfCircle.x + CMaths::ms_SinTable[(Int32)(AngleWeAreAt + SIN_TABLE_SIZE / 4) & 0xff] * Radius);
-        RwIm2DVertexSetScreenY(&maVertices[1], CenterOfCircle.y + CMaths::ms_SinTable[(Int32)AngleWeAreAt & 0xff] * Radius);
+        RwIm2DVertexSetScreenX(&maVertices[1], CenterOfCircle.x + CMaths::ms_SinTable[(int32)(AngleWeAreAt + SIN_TABLE_SIZE / 4) & 0xff] * Radius);
+        RwIm2DVertexSetScreenY(&maVertices[1], CenterOfCircle.y + CMaths::ms_SinTable[(int32)AngleWeAreAt & 0xff] * Radius);
         RwIm2DVertexSetScreenZ(&maVertices[1], NearScreenZ);
         RwIm2DVertexSetRecipCameraZ(&maVertices[1], RecipNearClip);
         RwIm2DVertexSetIntRGBA(&maVertices[1], rgba.red, rgba.green, rgba.blue, rgba.alpha);
-        RwIm2DVertexSetU(&maVertices[1], (CMaths::ms_SinTable[(Int32)(AngleWeAreAt + SIN_TABLE_SIZE / 4) & 0xff] + 1.0f) * 0.5f, RecipNearClip);
-        RwIm2DVertexSetV(&maVertices[1], (CMaths::ms_SinTable[(Int32)AngleWeAreAt & 0xff] + 1.0f) * 0.5f, RecipNearClip);
+        RwIm2DVertexSetU(&maVertices[1], (CMaths::ms_SinTable[(int32)(AngleWeAreAt + SIN_TABLE_SIZE / 4) & 0xff] + 1.0f) * 0.5f, RecipNearClip);
+        RwIm2DVertexSetV(&maVertices[1], (CMaths::ms_SinTable[(int32)AngleWeAreAt & 0xff] + 1.0f) * 0.5f, RecipNearClip);
 
         AngleWeAreAt += DEGTORAD(NumDegreesEachSection) * (SIN_TABLE_SIZE / TWOPI);
 
-        RwIm2DVertexSetScreenX(&maVertices[2], CenterOfCircle.x + CMaths::ms_SinTable[(Int32)(AngleWeAreAt + SIN_TABLE_SIZE / 4) & 0xff] * Radius);
-        RwIm2DVertexSetScreenY(&maVertices[2], CenterOfCircle.y + CMaths::ms_SinTable[(Int32)AngleWeAreAt & 0xff] * Radius);
+        RwIm2DVertexSetScreenX(&maVertices[2], CenterOfCircle.x + CMaths::ms_SinTable[(int32)(AngleWeAreAt + SIN_TABLE_SIZE / 4) & 0xff] * Radius);
+        RwIm2DVertexSetScreenY(&maVertices[2], CenterOfCircle.y + CMaths::ms_SinTable[(int32)AngleWeAreAt & 0xff] * Radius);
         RwIm2DVertexSetScreenZ(&maVertices[2], NearScreenZ);
         RwIm2DVertexSetRecipCameraZ(&maVertices[2], RecipNearClip);
         RwIm2DVertexSetIntRGBA(&maVertices[2], rgba.red, rgba.green, rgba.blue, rgba.alpha);
-        RwIm2DVertexSetU(&maVertices[2], (CMaths::ms_SinTable[(Int32)(AngleWeAreAt + SIN_TABLE_SIZE / 4) & 0xff] + 1.0f) * 0.5f, RecipNearClip);
-        RwIm2DVertexSetV(&maVertices[2], (CMaths::ms_SinTable[(Int32)AngleWeAreAt & 0xff] + 1.0f) * 0.5f, RecipNearClip);
+        RwIm2DVertexSetU(&maVertices[2], (CMaths::ms_SinTable[(int32)(AngleWeAreAt + SIN_TABLE_SIZE / 4) & 0xff] + 1.0f) * 0.5f, RecipNearClip);
+        RwIm2DVertexSetV(&maVertices[2], (CMaths::ms_SinTable[(int32)AngleWeAreAt & 0xff] + 1.0f) * 0.5f, RecipNearClip);
 
         RwIm2DRenderTriangle(maVertices, 3, 2, 1, 0);
     }

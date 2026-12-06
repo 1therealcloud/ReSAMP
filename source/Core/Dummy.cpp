@@ -35,7 +35,7 @@ bool IsDummyPointerValid(CDummy* pDummy)
 
 bool IsDummyPointerValid_NotInWorld(CDummy* pDummy)
 {
-    Int32 Index;
+    int32 Index;
 
     if (!pDummy)
         return false;

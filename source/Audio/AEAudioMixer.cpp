@@ -27,7 +27,7 @@ static void GetPanGains(const float* pPosition, float* pLeft, float* pRight)
 }
 
 // hundredths of a decibel to an amplitude, the minimum being silence as DirectSound's
-static float VolumeToGain(Int32 volume)
+static float VolumeToGain(int32 volume)
 {
     if (volume <= AE_BUFFER_VOLUME_MIN)
         return 0.0f;
@@ -36,12 +36,12 @@ static float VolumeToGain(Int32 volume)
     return powf(10.0f, volume / 2000.0f);
 }
 
-CAESoundBuffer::CAESoundBuffer(UInt32 numBytes, UInt16 numChannels, UInt32 sampleRate, bool b3D) :
+CAESoundBuffer::CAESoundBuffer(uint32 numBytes, uint16 numChannels, uint32 sampleRate, bool b3D) :
     m_nRefs(1), m_nBytes(numBytes), m_nChannels(numChannels), m_b3D(b3D), m_nStatus(0), m_nVolume(AE_BUFFER_VOLUME_MAX), m_nFrequency(sampleRate), m_nFrame(0), m_fFraction(0.0),
     m_bFirstMix(true), m_bEQEnabled(false)
 {
     m_nFrames = numBytes / (numChannels * 2);
-    m_pData = new UInt8[numBytes];
+    m_pData = new uint8[numBytes];
     memset(m_pData, 0, numBytes);
     m_fPosition[0] = m_fPosition[1] = m_fPosition[2] = 0.0f;
     m_fLastGain[0] = m_fLastGain[1] = 0.0f;
@@ -64,7 +64,7 @@ CAESoundBuffer::~CAESoundBuffer()
     delete[] m_pData;
 }
 
-CAESoundBuffer* CAESoundBuffer::Create(UInt32 numBytes, const tAEWaveFormat& format, bool b3D)
+CAESoundBuffer* CAESoundBuffer::Create(uint32 numBytes, const tAEWaveFormat& format, bool b3D)
 {
     if (!AEAudioMixer.IsInitialised() || !numBytes || format.wBitsPerSample != 16 || (format.nChannels != 1 && format.nChannels != 2))
         return NULL;
@@ -106,7 +106,7 @@ long CAESoundBuffer::Release()
     return refs;
 }
 
-void CAESoundBuffer::Write(UInt32 offset, const void* pSrc, UInt32 numBytes)
+void CAESoundBuffer::Write(uint32 offset, const void* pSrc, uint32 numBytes)
 {
     std::lock_guard<std::mutex> lock(AEAudioMixer.m_Mutex);
     if (offset >= m_nBytes)
@@ -131,19 +131,19 @@ void CAESoundBuffer::Stop()
     m_nStatus = 0;
 }
 
-UInt32 CAESoundBuffer::GetStatus()
+uint32 CAESoundBuffer::GetStatus()
 {
     std::lock_guard<std::mutex> lock(AEAudioMixer.m_Mutex);
     return m_nStatus;
 }
 
-Int32 CAESoundBuffer::GetVolume()
+int32 CAESoundBuffer::GetVolume()
 {
     std::lock_guard<std::mutex> lock(AEAudioMixer.m_Mutex);
     return m_nVolume;
 }
 
-void CAESoundBuffer::SetVolume(Int32 volume)
+void CAESoundBuffer::SetVolume(int32 volume)
 {
     std::lock_guard<std::mutex> lock(AEAudioMixer.m_Mutex);
     if (volume < AE_BUFFER_VOLUME_MIN)
@@ -154,14 +154,14 @@ void CAESoundBuffer::SetVolume(Int32 volume)
     UpdateGains();
 }
 
-UInt32 CAESoundBuffer::GetFrequency()
+uint32 CAESoundBuffer::GetFrequency()
 {
     std::lock_guard<std::mutex> lock(AEAudioMixer.m_Mutex);
     return m_nFrequency;
 }
 
 // DirectSound's range, 100 Hz to 200 kHz
-void CAESoundBuffer::SetFrequency(UInt32 frequency)
+void CAESoundBuffer::SetFrequency(uint32 frequency)
 {
     std::lock_guard<std::mutex> lock(AEAudioMixer.m_Mutex);
     if (frequency < 100)
@@ -171,13 +171,13 @@ void CAESoundBuffer::SetFrequency(UInt32 frequency)
     m_nFrequency = frequency;
 }
 
-UInt32 CAESoundBuffer::GetCurrentPosition()
+uint32 CAESoundBuffer::GetCurrentPosition()
 {
     std::lock_guard<std::mutex> lock(AEAudioMixer.m_Mutex);
     return m_nFrame * m_nChannels * 2;
 }
 
-void CAESoundBuffer::SetCurrentPosition(UInt32 offset)
+void CAESoundBuffer::SetCurrentPosition(uint32 offset)
 {
     std::lock_guard<std::mutex> lock(AEAudioMixer.m_Mutex);
     m_nFrame = offset / (m_nChannels * 2);
@@ -225,7 +225,7 @@ void CAESoundBuffer::UpdateGains()
 // under the lock: DirectSound's ParamEq bandwidth is in semitones, miniaudio's peaking filter takes a q
 void CAESoundBuffer::UpdateEQ()
 {
-    UInt32 rate = AEAudioMixer.m_nOutputRate;
+    uint32 rate = AEAudioMixer.m_nOutputRate;
 
     for (int i = 0; i < AE_BUFFER_MAX_EQ_BANDS; i++)
     {
@@ -250,13 +250,13 @@ void CAESoundBuffer::UpdateEQ()
 }
 
 // under the lock: resamples the buffer from its frequency to the output's, linearly, into pOut (stereo, not added to)
-void CAESoundBuffer::Mix(float* pOut, UInt32 numFrames, UInt32 outputRate)
+void CAESoundBuffer::Mix(float* pOut, uint32 numFrames, uint32 outputRate)
 {
-    const Int16* pSamples = (const Int16*)m_pData;
+    const int16* pSamples = (const int16*)m_pData;
     double step = (double)m_nFrequency / outputRate;
     bool bLooping = (m_nStatus & AE_BUFFER_STATUS_LOOPING) != 0;
     float startGain[2], gainStep[2];
-    UInt32 i;
+    uint32 i;
 
     if (m_bFirstMix)
     {
@@ -272,7 +272,7 @@ void CAESoundBuffer::Mix(float* pOut, UInt32 numFrames, UInt32 outputRate)
 
     for (i = 0; i < numFrames && m_nFrames; i++)
     {
-        UInt32 next = m_nFrame + 1;
+        uint32 next = m_nFrame + 1;
         float left, right;
 
         if (next >= m_nFrames)
@@ -297,7 +297,7 @@ void CAESoundBuffer::Mix(float* pOut, UInt32 numFrames, UInt32 outputRate)
         m_fFraction += step;
         if (m_fFraction >= 1.0)
         {
-            UInt32 advance = (UInt32)m_fFraction;
+            uint32 advance = (uint32)m_fFraction;
             m_fFraction -= advance;
             m_nFrame += advance;
             if (m_nFrame >= m_nFrames)
@@ -347,11 +347,11 @@ CAEAudioMixer::~CAEAudioMixer()
     }
 }
 
-void CAEAudioMixer::DataCallback(void* pDevice, void* pOutput, const void* pInput, UInt32 frameCount)
+void CAEAudioMixer::DataCallback(void* pDevice, void* pOutput, const void* pInput, uint32 frameCount)
 {
     CAEAudioMixer* pMixer = (CAEAudioMixer*)((ma_device*)pDevice)->pUserData;
     float* pOut = (float*)pOutput;
-    UInt32 numSamples = frameCount * 2;
+    uint32 numSamples = frameCount * 2;
 
     memset(pOut, 0, numSamples * sizeof(float));
 
@@ -369,11 +369,11 @@ void CAEAudioMixer::DataCallback(void* pDevice, void* pOutput, const void* pInpu
             continue;
 
         pBuffer->Mix(pVoice, frameCount, pMixer->m_nOutputRate);
-        for (UInt32 i = 0; i < numSamples; i++)
+        for (uint32 i = 0; i < numSamples; i++)
             pOut[i] += pVoice[i];
     }
 
-    for (UInt32 i = 0; i < numSamples; i++)
+    for (uint32 i = 0; i < numSamples; i++)
     {
         if (pOut[i] > 1.0f)
             pOut[i] = 1.0f;
@@ -387,7 +387,7 @@ static void MixerDataCallback(ma_device* pDevice, void* pOutput, const void* pIn
     CAEAudioMixer::DataCallback(pDevice, pOutput, pInput, frameCount);
 }
 
-bool CAEAudioMixer::Initialise(UInt32 sampleRate)
+bool CAEAudioMixer::Initialise(uint32 sampleRate)
 {
     if (m_pDevice)
         return true;

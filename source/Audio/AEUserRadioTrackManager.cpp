@@ -25,7 +25,7 @@
 struct tUserTrackFileType
 {
     char m_Extension[8];
-    Int32 m_nType;
+    int32 m_nType;
 };
 
 // deviation: the original's are .ogg, .mp3, .wav, .wma, .wmv, .aac, .m4a and .mov, through QuickTime and Windows Media:
@@ -64,7 +64,7 @@ void CUserTracksStuff::Func4f2fb0()
 bool CUserTracksStuff::InitializeUtrax()
 {
     m_bTracksLoaded = m_bInitialised = readSaUtraxDat();
-    for (Int32 i = 0; i < NUM_USER_TRACK_TYPES; i++)
+    for (int32 i = 0; i < NUM_USER_TRACK_TYPES; i++)
         m_bDecoderAvailable[i] = false;
     m_bDecoderAvailable[USER_TRACK_OGG] = true;
     m_bDecoderAvailable[USER_TRACK_WAV] = true;
@@ -86,14 +86,14 @@ bool CUserTracksStuff::readSaUtraxDat()
 #endif
         return false;
 
-    Int32 size = CFileMgr::GetTotalSize(file);
+    int32 size = CFileMgr::GetTotalSize(file);
 
     if (size == 0)
     {
         CFileMgr::CloseFile(file);
         return false;
     }
-    m_nNumTracks = (UInt32)size / sizeof(tUserTrackInfo);
+    m_nNumTracks = (uint32)size / sizeof(tUserTrackInfo);
     m_pTrackInfo = (tUserTrackInfo*)CMemoryMgr::Malloc(size, 0);
     CFileMgr::Read(file, (char*)m_pTrackInfo, size);
     CFileMgr::CloseFile(file);
@@ -101,7 +101,7 @@ bool CUserTracksStuff::readSaUtraxDat()
 }
 
 // a new[] copy of the track's path, or NULL
-char* CUserTracksStuff::GetTrackPath(Int32 TrackID)
+char* CUserTracksStuff::GetTrackPath(int32 TrackID)
 {
     if (TrackID >= m_nNumTracks)
         return NULL;
@@ -162,13 +162,13 @@ char* CUserTracksStuff::RetrievePathFromShortcutFile(const char* pShortcut)
 #endif
 }
 
-Int32 CUserTracksStuff::getAudioFileTypeByName(const char* pName)
+int32 CUserTracksStuff::getAudioFileTypeByName(const char* pName)
 {
     const char* pExtension = strrchr(pName, '.');
 
     if (!pExtension)
         return USER_TRACK_NONE;
-    for (UInt32 i = 0; i < sizeof(audioFileTypes) / sizeof(audioFileTypes[0]); i++)
+    for (uint32 i = 0; i < sizeof(audioFileTypes) / sizeof(audioFileTypes[0]); i++)
     {
         if (!_stricmp(audioFileTypes[i].m_Extension, pExtension))
             return audioFileTypes[i].m_nType;
@@ -177,7 +177,7 @@ Int32 CUserTracksStuff::getAudioFileTypeByName(const char* pName)
 }
 
 // the next track by the play mode, or -1
-Int32 CUserTracksStuff::GetNextTrackID()
+int32 CUserTracksStuff::GetNextTrackID()
 {
     if (m_nNumTracks == 0)
         return -1;
@@ -187,7 +187,7 @@ Int32 CUserTracksStuff::GetNextTrackID()
         case AE_PLAY_MODE_RADIO:
         case AE_PLAY_MODE_RANDOM:
         {
-            Int32 TrackID;
+            int32 TrackID;
 
             do
                 TrackID = CAEAudioUtility::GetRandomNumberInRange(0, m_nNumTracks - 1);
@@ -211,12 +211,12 @@ bool CUserTracksStuff::IsShortcutFile(const char* pName)
     return false;
 }
 
-Int8 CUserTracksStuff::GetPlayMode()
+int8 CUserTracksStuff::GetPlayMode()
 {
     return FrontEndMenuManager.m_PrefsPlayMode;
 }
 
-void CUserTracksStuff::SetLastTrackID(Int32 TrackID)
+void CUserTracksStuff::SetLastTrackID(int32 TrackID)
 {
     if (TrackID != -1)
         FrontEndMenuManager.m_PrefsLastUserTrackID = TrackID;
@@ -224,7 +224,7 @@ void CUserTracksStuff::SetLastTrackID(Int32 TrackID)
 
 // a decoder for one of the tracks, or NULL. The type is the path's: an sa-utrax.dat from before the portable decoders
 // has the old types' numbers
-CAEStreamingDecoder* CUserTracksStuff::CreateDecoder(Int32 TrackID)
+CAEStreamingDecoder* CUserTracksStuff::CreateDecoder(int32 TrackID)
 {
     if (!m_bTracksLoaded)
         return NULL;
@@ -236,7 +236,7 @@ CAEStreamingDecoder* CUserTracksStuff::CreateDecoder(Int32 TrackID)
     if (!pPath)
         return NULL;
 
-    Int32 type = getAudioFileTypeByName(pPath);
+    int32 type = getAudioFileTypeByName(pPath);
 
     if (type == USER_TRACK_NONE || !m_bDecoderAvailable[type])
     {
@@ -281,7 +281,7 @@ CAEStreamingDecoder* CUserTracksStuff::CreateDecoder(Int32 TrackID)
 
 // writes the paths of the tracks in a folder, and in the folders in it, to sa-ufiles.dat, and adds a
 // tUserTrackInfo for each one to pTracks; the shortcuts in "User Tracks" itself are followed. The number of tracks
-Int32 CUserTracksStuff::writeSaUtraxDat(char* pPath, std::vector<tUserTrackInfo*>* pTracks, s_native file, Int32* pOffset, Int32 depth)
+int32 CUserTracksStuff::writeSaUtraxDat(char* pPath, std::vector<tUserTrackInfo*>* pTracks, s_native file, int32* pOffset, int32 depth)
 {
     WIN32_FIND_DATAA FindData;
 
@@ -292,7 +292,7 @@ Int32 CUserTracksStuff::writeSaUtraxDat(char* pPath, std::vector<tUserTrackInfo*
 
     lstrcpyA(pSearch, pPath);
     lstrcatA(pSearch, "\\*.*");
-    Int32 numTracks = 0;
+    int32 numTracks = 0;
     HANDLE hFind = FindFirstFileA(pSearch, &FindData);
     delete[] pSearch;
     if (hFind != INVALID_HANDLE_VALUE)
@@ -333,7 +333,7 @@ Int32 CUserTracksStuff::writeSaUtraxDat(char* pPath, std::vector<tUserTrackInfo*
                     }
                     else if (getAudioFileTypeByName(pTarget))
                     {
-                        UInt16 length = lstrlenA(pTarget);
+                        uint16 length = lstrlenA(pTarget);
                         tUserTrackInfo* pInfo = new tUserTrackInfo;
 
                         pInfo->m_nPathOffset = *pOffset;
@@ -354,7 +354,7 @@ Int32 CUserTracksStuff::writeSaUtraxDat(char* pPath, std::vector<tUserTrackInfo*
                 lstrcpyA(pFile, pPath);
                 lstrcatA(pFile, "\\");
                 lstrcatA(pFile, FindData.cFileName);
-                UInt16 length = lstrlenA(pFile);
+                uint16 length = lstrlenA(pFile);
                 tUserTrackInfo* pInfo = new tUserTrackInfo;
 
                 pInfo->m_nPathOffset = *pOffset;
@@ -377,7 +377,7 @@ Int32 CUserTracksStuff::writeSaUtraxDat(char* pPath, std::vector<tUserTrackInfo*
 DWORD WINAPI writeUtraxThread(LPVOID pParam)
 {
     CUserTracksStuff* pUserTracks = (CUserTracksStuff*)pParam;
-    Int32 offset = 0;
+    int32 offset = 0;
 
     CoInitialize(NULL);
     std::vector<tUserTrackInfo*> tracks;
@@ -395,13 +395,13 @@ DWORD WINAPI writeUtraxThread(LPVOID pParam)
 
     lstrcpyA(pPath, CFileMgr::GetCurrentDirectory());
     lstrcatA(pPath, "\\User Tracks\\");
-    Int32 numTracks = pUserTracks->writeSaUtraxDat(pPath, &tracks, file, &offset, 0);
+    int32 numTracks = pUserTracks->writeSaUtraxDat(pPath, &tracks, file, &offset, 0);
     delete[] pPath;
     CFileMgr::CloseFile(file);
     file = CFileMgr::OpenFile("sa-utrax.dat", "wb");
     if (numTracks == 1)
         CFileMgr::Write(file, (char*)tracks[0], sizeof(tUserTrackInfo));
-    for (UInt32 i = 0; i < tracks.size(); i++)
+    for (uint32 i = 0; i < tracks.size(); i++)
     {
         CFileMgr::Write(file, (char*)tracks[i], sizeof(tUserTrackInfo));
         delete tracks[i];

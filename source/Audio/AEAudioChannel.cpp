@@ -11,7 +11,7 @@
 
 int g_numSoundChannelsUsed;
 
-CAEAudioChannel::CAEAudioChannel(UInt16 channelID, UInt32 frequency, UInt16 bitsPerSample)
+CAEAudioChannel::CAEAudioChannel(uint16 channelID, uint32 frequency, uint16 bitsPerSample)
 {
     m_dwFlags = 0;
     m_dwBufferStatus = 0;
@@ -89,9 +89,9 @@ bool CAEAudioChannel::IsBufferPlaying()
     return m_dwBufferStatus & AE_BUFFER_STATUS_PLAYING;
 }
 
-UInt32 CAEAudioChannel::GetCurrentPlaybackPosition()
+uint32 CAEAudioChannel::GetCurrentPlaybackPosition()
 {
-    UInt32 dwPosition = 0;
+    uint32 dwPosition = 0;
 
     if (m_pSoundBuffer)
         dwPosition = m_pSoundBuffer->GetCurrentPosition();
@@ -99,16 +99,16 @@ UInt32 CAEAudioChannel::GetCurrentPlaybackPosition()
     return dwPosition;
 }
 
-Int16 CAEAudioChannel::ConvertFromBytesToMS(UInt32 dwBytes)
+int16 CAEAudioChannel::ConvertFromBytesToMS(uint32 dwBytes)
 {
-    Int32 ReturnVal = -1;
+    int32 ReturnVal = -1;
 
     ReturnVal = CAEAudioUtility::ConvertFromBytesToMS(dwBytes, m_WaveFormat.nSamplesPerSec, m_WaveFormat.nChannels);
 
     return ReturnVal;
 }
 
-Int32 CAEAudioChannel::ConvertFromMsToBytes(UInt32 dwMs)
+int32 CAEAudioChannel::ConvertFromMsToBytes(uint32 dwMs)
 {
     return CAEAudioUtility::ConvertFromMSToBytes(dwMs, m_WaveFormat.nSamplesPerSec, m_WaveFormat.nChannels);
 }
@@ -133,7 +133,7 @@ void CAEAudioChannel::SetFrequencyScalingFactor(float fScalingFactor)
         {
             if (m_pSoundBuffer)
             {
-                UInt32 dwPosition = m_pSoundBuffer->GetCurrentPosition();
+                uint32 dwPosition = m_pSoundBuffer->GetCurrentPosition();
                 bool bFadeIn = dwPosition > 0;
 
                 if (bFadeIn)
@@ -142,7 +142,7 @@ void CAEAudioChannel::SetFrequencyScalingFactor(float fScalingFactor)
                 m_pSoundBuffer->Play(m_bLooping != 0);
 
                 if (bFadeIn && !AESmoothFadeThread.RequestFade(m_pSoundBuffer, m_fVol, -2, false))
-                    m_pSoundBuffer->SetVolume((Int32)(m_fVol * 100.0f));
+                    m_pSoundBuffer->SetVolume((int32)(m_fVol * 100.0f));
             }
 
             m_bPaused = false;
@@ -150,7 +150,7 @@ void CAEAudioChannel::SetFrequencyScalingFactor(float fScalingFactor)
     }
 }
 
-void CAEAudioChannel::SetFrequency(UInt16 frequency)
+void CAEAudioChannel::SetFrequency(uint16 frequency)
 {
     if (m_frequency != frequency)
     {
@@ -161,7 +161,7 @@ void CAEAudioChannel::SetFrequency(UInt16 frequency)
     }
 }
 
-void CAEAudioChannel::SetOriginalFrequency(UInt16 frequency)
+void CAEAudioChannel::SetOriginalFrequency(uint16 frequency)
 {
     SetFrequency(frequency);
 

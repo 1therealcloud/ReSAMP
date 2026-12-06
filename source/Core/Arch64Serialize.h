@@ -46,23 +46,23 @@ public:
 // sRadarTrace as saved: pEntryExit holds the entry-exit's pool index + 1 when it's saved
 typedef struct
 {
-    UInt32 nColour;
+    uint32 nColour;
     int32 PoolIndex;
     CVector position;
-    UInt16 ReferenceIndex;
+    uint16 ReferenceIndex;
     float fBlipMarkerScale;
     int16 nBlipScale;
     fakePtr pEntryExit;
-    Int8 nBlipSprite;
-    UInt8 bBright : 1;
-    UInt8 bTrackingBlip : 1;
-    UInt8 bShortRange : 1;
-    UInt8 bFriendly : 1;
-    UInt8 bBlipRemain : 1;
-    UInt8 bBlipFade : 1;
-    UInt8 nCoordBlipAppearance : 2;
-    UInt8 nBlipDisplayFlag : 2;
-    UInt8 BlipType : 4;
+    int8 nBlipSprite;
+    uint8 bBright : 1;
+    uint8 bTrackingBlip : 1;
+    uint8 bShortRange : 1;
+    uint8 bFriendly : 1;
+    uint8 bBlipRemain : 1;
+    uint8 bBlipFade : 1;
+    uint8 nCoordBlipAppearance : 2;
+    uint8 nBlipDisplayFlag : 2;
+    uint8 BlipType : 4;
 } sRadarTraceSerialize;
 
 // CPickup as saved: the object pointer only says whether there was one (CPickups::Load makes it again)
@@ -71,18 +71,18 @@ class CPickupSerialize
 public:
     float CurrentValue;
     fakePtr pObject;
-    Int32 MonetaryValue;
-    UInt32 RegenerationTime;
-    Int16 CoorsX, CoorsY, CoorsZ;
-    UInt16 MoneyPerDay;
-    UInt16 MI;
-    UInt16 ReferenceIndex;
-    UInt8 Type;
-    UInt8 State : 1;
-    UInt8 bNoAmmo : 1;
-    UInt8 bHelpMessageDisplayed : 1;
-    UInt8 bIsPickupNearby : 1;
-    UInt8 TextIndex : 3;
+    int32 MonetaryValue;
+    uint32 RegenerationTime;
+    int16 CoorsX, CoorsY, CoorsZ;
+    uint16 MoneyPerDay;
+    uint16 MI;
+    uint16 ReferenceIndex;
+    uint8 Type;
+    uint8 State : 1;
+    uint8 bNoAmmo : 1;
+    uint8 bHelpMessageDisplayed : 1;
+    uint8 bIsPickupNearby : 1;
+    uint8 TextIndex : 3;
 };
 
 static_assert(sizeof(CMatrixSerialize) == 0x48, "CMatrix is 0x48 bytes in PC's saves");

@@ -37,7 +37,7 @@ float CAEAudioUtility::m_sfLogLookup[50][2];
 uint64 StartTimeInMilliseconds;
 LARGE_INTEGER Frequency;
 
-Int32 CAEAudioUtility::GetRandomNumberInRange(Int32 Min, Int32 Max)
+int32 CAEAudioUtility::GetRandomNumberInRange(int32 Min, int32 Max)
 {
     return CGeneral::GetRandomNumberInRange(Min, Max + 1);
 }
@@ -83,11 +83,11 @@ bool CAEAudioUtility::GetBankAndSoundFromScriptSlotAudioEvent(tAudioEvent* pScri
     return true;
 }
 
-float CAEAudioUtility::GetPiecewiseLinear(float fRatio, Int16 Nodes, float (*Graph)[2])
+float CAEAudioUtility::GetPiecewiseLinear(float fRatio, int16 Nodes, float (*Graph)[2])
 {
     float fLinearRatio;
     float fOutput;
-    Int16 i;
+    int16 i;
 
     if (fRatio > Graph[Nodes - 1][0])
         return Graph[Nodes - 1][1];
@@ -142,20 +142,20 @@ uint64 CAEAudioUtility::GetCurrentTimeInMilliseconds()
     return (uint64)((float)Counter.QuadPart / (float)Frequency.QuadPart * 1000.0f - StartTimeInMilliseconds);
 }
 
-Int32 CAEAudioUtility::ConvertFromBytesToMS(UInt32 NumBytes, UInt32 SamplesPerSecond, UInt16 NumChannels)
+int32 CAEAudioUtility::ConvertFromBytesToMS(uint32 NumBytes, uint32 SamplesPerSecond, uint16 NumChannels)
 {
-    Int32 ReturnVal = -1;
+    int32 ReturnVal = -1;
 
-    ReturnVal = (Int32)CMaths::Floor(NumBytes / (SamplesPerSecond * NumChannels * 0.002f));
+    ReturnVal = (int32)CMaths::Floor(NumBytes / (SamplesPerSecond * NumChannels * 0.002f));
 
     return ReturnVal;
 }
 
-Int32 CAEAudioUtility::ConvertFromMSToBytes(UInt32 NumMilliseconds, UInt32 SamplesPerSecond, UInt16 NumChannels)
+int32 CAEAudioUtility::ConvertFromMSToBytes(uint32 NumMilliseconds, uint32 SamplesPerSecond, uint16 NumChannels)
 {
-    Int32 ReturnVal = -1;
+    int32 ReturnVal = -1;
 
-    ReturnVal = (Int32)CMaths::Floor(NumMilliseconds * (SamplesPerSecond * NumChannels * 0.002f));
+    ReturnVal = (int32)CMaths::Floor(NumMilliseconds * (SamplesPerSecond * NumChannels * 0.002f));
 
     ReturnVal += ReturnVal % (2 * NumChannels);
 

@@ -174,7 +174,7 @@ CBaseModelInfo* CModelInfo::GetModelInfoFromHashKey(uint32 key, int32* pIndex)
     return NULL;
 }
 
-CBaseModelInfo* CModelInfo::GetModelInfoUInt16(const char* pName, UInt16* pIndex)
+CBaseModelInfo* CModelInfo::GetModelInfoUInt16(const char* pName, uint16* pIndex)
 {
     int32 val = 0;
     CBaseModelInfo* pData = GetModelInfo(pName, &val);

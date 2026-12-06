@@ -57,11 +57,11 @@ protected:
     CColModel* m_pHitColModel;
     int8 m_radio1;
     int8 m_radio2;
-    UInt8 m_Race;
-    Int16 m_AudioPedType;
-    Int16 m_FirstVoice;
-    Int16 m_LastVoice;
-    Int16 m_NextVoice;
+    uint8 m_Race;
+    int16 m_AudioPedType;
+    int16 m_FirstVoice;
+    int16 m_LastVoice;
+    int16 m_NextVoice;
 
 public:
     CPedModelInfo()
@@ -111,11 +111,11 @@ public:
     {
         return (m_drivesWhichCars & (1 << type)) ? true : false;
     }
-    void SetRace(UInt8 Race)
+    void SetRace(uint8 Race)
     {
         m_Race = Race;
     }
-    UInt8 GetRace()
+    uint8 GetRace()
     {
         return m_Race;
     }
@@ -148,31 +148,31 @@ public:
     void CreateHitColModelSkinned(RpClump* pClump);
     CColModel* AnimatePedColModelSkinned(RpClump* pClump);
     CColModel* AnimatePedColModelSkinnedWorld(RpClump* pClump);
-    void SetAudioPedType(Int16 apt)
+    void SetAudioPedType(int16 apt)
     {
         m_AudioPedType = apt;
     }
-    Int16 GetAudioPedType()
+    int16 GetAudioPedType()
     {
         return m_AudioPedType;
     }
-    void SetFirstVoice(Int16 fv)
+    void SetFirstVoice(int16 fv)
     {
         m_FirstVoice = fv;
     }
-    Int16 GetFirstVoice()
+    int16 GetFirstVoice()
     {
         return m_FirstVoice;
     }
-    void SetLastVoice(Int16 lv)
+    void SetLastVoice(int16 lv)
     {
         m_LastVoice = lv;
     }
-    void SetNextVoice(Int16 nv)
+    void SetNextVoice(int16 nv)
     {
         m_NextVoice = nv;
     }
-    Int16 GetNextVoice()
+    int16 GetNextVoice()
     {
         return m_NextVoice;
     }

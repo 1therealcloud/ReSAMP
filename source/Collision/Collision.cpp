@@ -64,9 +64,9 @@ int32 gnRight;
 int32 gnTop;
 
 // unused
-UInt8 Reds[1] = {255};
-UInt8 Greens[1] = {255};
-UInt8 Blues[1] = {255};
+uint8 Reds[1] = {255};
+uint8 Greens[1] = {255};
+uint8 Blues[1] = {255};
 
 // DISK_MOVEMENT_HIT: ProcessColModels takes a disk's line hit when its ratio moved by more than this share of the radius
 static const float DISK_MOVEMENT_HIT = 0.35f;
@@ -1575,7 +1575,7 @@ bool CCollision::ProcessVerticalLine(const CColLine& Line, const CMatrix& mat, C
 bool CCollision::IsStoredPolyStillValidVerticalLine(const CVector& vecStart, float zEnd, CColPoint& colPoint, CStoredCollPoly* pStoredPoly)
 {
     CColLine line;
-    UInt8 nPrincipalAxis;
+    uint8 nPrincipalAxis;
 
     if (!pStoredPoly->bValidPolyStored)
         return false;

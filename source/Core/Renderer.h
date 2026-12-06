@@ -105,13 +105,13 @@ public:
 protected:
     static void AddEntityToRenderList(CEntity* pEntity, float dist);
     static void ScanWorld();
-    static void ConstructPtrList(Int32 BlockX, Int32 BlockY);
-    static void ScanSectorList(Int32 BlockX, Int32 BlockY);
-    static void ScanSectorList_RequestModels(Int32 BlockX, Int32 BlockY);
+    static void ConstructPtrList(int32 BlockX, int32 BlockY);
+    static void ScanSectorList(int32 BlockX, int32 BlockY);
+    static void ScanSectorList_RequestModels(int32 BlockX, int32 BlockY);
     static void ScanPtrList_RequestModels(CPtrList& ptrList);
-    static void ScanSectorList_ListModels(Int32 BlockX, Int32 BlockY);
-    static void ScanSectorList_ListModelsVisible(Int32 BlockX, Int32 BlockY);
-    static void ScanBigBuildingList(Int32 BlockX, Int32 BlockY);
+    static void ScanSectorList_ListModels(int32 BlockX, int32 BlockY);
+    static void ScanSectorList_ListModelsVisible(int32 BlockX, int32 BlockY);
+    static void ScanBigBuildingList(int32 BlockX, int32 BlockY);
     static EntityInfo* GetLodRenderListBase();
     static EntityInfo* GetLodDontRenderListBase();
     static void ResetLodRenderLists();

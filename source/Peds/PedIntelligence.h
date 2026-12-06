@@ -572,7 +572,7 @@ public:
     int m_iNoOfDecisionMakers;                                     // 0x0000
     CDecisionMaker m_decisionMakers[MAX_NUM_DECISION_MAKER_TYPES]; // 0x0004
     static bool m_bIsActive[MAX_NUM_DECISION_MAKER_TYPES];
-    static UInt16 ScriptReferenceIndex[MAX_NUM_DECISION_MAKER_TYPES];
+    static uint16 ScriptReferenceIndex[MAX_NUM_DECISION_MAKER_TYPES];
     static uint8 m_types[MAX_NUM_DECISION_MAKER_TYPES];
 
 private:

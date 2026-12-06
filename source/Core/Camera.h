@@ -216,13 +216,13 @@ public:
     // PC has no ResetKeyboardStatics: Init sets ResetStatics at 0xa and Rotating at 0xb
     bool ResetStatics;                       // 0x0a
     bool Rotating;                           // 0x0b
-    Int16 Mode;                              // 0x0c (the DWARF has nothing between it and m_uiFinishTime: 0x0e is alignment)
-    UInt32 m_uiFinishTime;                   // 0x10
+    int16 Mode;                              // 0x0c (the DWARF has nothing between it and m_uiFinishTime: 0x0e is alignment)
+    uint32 m_uiFinishTime;                   // 0x10
     int m_iDoCollisionChecksOnFrameNum;      // 0x14
     int m_iDoCollisionCheckEveryNumOfFrames; // 0x18
     int m_iFrameNumWereAt;                   // 0x1c
     uint8 _pad20[0x28 - 0x20];               // 0x20: not declared yet (two more than Android's)
-    Int32 DirectionWasLooking;               // 0x28
+    int32 DirectionWasLooking;               // 0x28
     // PC's floats up to m_fTimeElapsedFloat aren't Android's: eight more, and only those placed by Init are named.
     // The others are numbered by offset until a function shows which they are.
     float field_2c;                          // 0x2c: Init sets it to 2 degrees
@@ -283,13 +283,13 @@ public:
     float Beta_Targeting;                 // 0x104
     float X_Targetting;                   // 0x108
     float Y_Targetting;                   // 0x10c
-    Int32 CarWeAreFocussingOn;            // 0x110
+    int32 CarWeAreFocussingOn;            // 0x110
     float CarWeAreFocussingOnI;           // 0x114
     float m_fCamBumpedHorz;               // 0x118
     float m_fCamBumpedVert;               // 0x11c
-    Int32 m_nCamBumpedTime;               // 0x120
-    static Int32 CAM_BUMPED_SWING_PERIOD;
-    static Int32 CAM_BUMPED_END_TIME;
+    int32 m_nCamBumpedTime;               // 0x120
+    static int32 CAM_BUMPED_SWING_PERIOD;
+    static int32 CAM_BUMPED_END_TIME;
     static float CAM_BUMPED_DAMP_RATE;
     static float CAM_BUMPED_MOVE_MULT;
     CVector m_cvecSourceSpeedOverOneFrame;  // 0x124
@@ -341,7 +341,7 @@ public:
     // From the DWARF (Camera.h:297-306): declared in the original, with no PC function known to be them
     bool CollisionPointsVerticalLineCheck(const CVector&, const float&, const CVector&, const float, const float, float&, bool, const CVector&);
     float GetPlayerVelocityFor1stPerson();
-    void LoadRoutine(UInt8*, UInt32);
+    void LoadRoutine(uint8*, uint32);
     void PrintMode();
     void KeepTrackOfTheSpeed(const CVector& TheSource, const CVector& TheTargetToLookAt, const CVector& TheUpVector, const float& TrueAlpha, const float& TrueBeta,
                              const float& TheFOV);
@@ -359,7 +359,7 @@ public:
     bool Process_CushyPillows_Arse();
     void Process_TopDown(const CVector&, float, float, float);
     void Process_TopDownPed(const CVector&, float, float, float);
-    void SaveRoutine(UInt8**, UInt32*);
+    void SaveRoutine(uint8**, uint32*);
     void WorkOutCamHeightWeeCar(const CVector&, float);
     CVector WorkOutHeadDisplacement1rstPerson(float);
     bool CheckCollisionAboveVehicle(class CVehicle*, CVector*);
@@ -407,10 +407,10 @@ public:
 class CQueuedMode
 {
 public:
-    Int16 Mode;
+    int16 Mode;
     float Duration;
-    Int16 MinZoom;
-    Int16 MaxZoom;
+    int16 MinZoom;
+    int16 MaxZoom;
 };
 
 // the mouse's horizontal speed's range, from Android's (camera.h:57 and 59 in its DWARF): PC's code loads them from memory.
@@ -499,10 +499,10 @@ public:
     bool m_bCooperativeCamMode;                         // 0x43
     bool m_bAllowShootingWith2PlayersInCar;             // 0x44
     bool m_bDisableFirstPersonInCar;                    // 0x45
-    Int16 m_ModeForTwoPlayersSeparateCars;              // 0x46
-    Int16 m_ModeForTwoPlayersSameCarShootingAllowed;    // 0x48
-    Int16 m_ModeForTwoPlayersSameCarShootingNotAllowed; // 0x4a
-    Int16 m_ModeForTwoPlayersNotBothInCar;              // 0x4c
+    int16 m_ModeForTwoPlayersSeparateCars;              // 0x46
+    int16 m_ModeForTwoPlayersSameCarShootingAllowed;    // 0x48
+    int16 m_ModeForTwoPlayersSameCarShootingNotAllowed; // 0x4a
+    int16 m_ModeForTwoPlayersNotBothInCar;              // 0x4c
     bool m_bGarageFixedCamPositionSet;                  // 0x4e
     bool m_vecDoingSpecialInterPolation;                // 0x4f: Init
     bool m_bScriptParametersSetForInterPol;             // 0x50
@@ -512,19 +512,19 @@ public:
     bool m_bFailedCullZoneTestPreviously;               // 0x54: Init
     bool m_FadeTargetIsSplashScreen;                    // 0x55
     bool WorldViewerBeingUsed;                          // 0x56
-    UInt8 m_uiTransitionJUSTStarted;                    // 0x57: StartTransition
-    UInt8 m_uiTransitionState;                          // 0x58
-    UInt8 ActiveCam;                                    // 0x59
-    UInt32 m_uiCamShakeStart;                           // 0x5c
-    UInt32 m_uiFirstPersonCamLastInputTime;             // 0x60: CamControl
-    UInt32 m_uiLongestTimeInMill;                       // 0x64: Init
-    UInt32 m_uiNumberOfTrainCamNodes;                   // 0x68
-    UInt32 m_uiTimeLastChange;                          // 0x6c
-    UInt32 m_uiTimeWeLeftIdle_StillNoInput;             // 0x70: Init
-    UInt32 m_uiTimeWeEnteredIdle;                       // 0x74
-    UInt32 m_uiTimeTransitionStart;                     // 0x78
-    UInt32 m_uiTransitionDuration;                      // 0x7c: StartTransition
-    UInt32 m_uiTransitionDurationTargetCoors;           // 0x80
+    uint8 m_uiTransitionJUSTStarted;                    // 0x57: StartTransition
+    uint8 m_uiTransitionState;                          // 0x58
+    uint8 ActiveCam;                                    // 0x59
+    uint32 m_uiCamShakeStart;                           // 0x5c
+    uint32 m_uiFirstPersonCamLastInputTime;             // 0x60: CamControl
+    uint32 m_uiLongestTimeInMill;                       // 0x64: Init
+    uint32 m_uiNumberOfTrainCamNodes;                   // 0x68
+    uint32 m_uiTimeLastChange;                          // 0x6c
+    uint32 m_uiTimeWeLeftIdle_StillNoInput;             // 0x70: Init
+    uint32 m_uiTimeWeEnteredIdle;                       // 0x74
+    uint32 m_uiTimeTransitionStart;                     // 0x78
+    uint32 m_uiTransitionDuration;                      // 0x7c: StartTransition
+    uint32 m_uiTransitionDurationTargetCoors;           // 0x80
     int m_BlurBlue;                                     // 0x84
     int m_BlurGreen;                                    // 0x88
     int m_BlurRed;                                      // 0x8c
@@ -663,14 +663,14 @@ protected:
     float m_fGaitSwayBuffer;                    // 0xc20: Process_1rstPersonPedOnPC
     float m_fScriptPercentageInterToStopMoving; // 0xc24
     float m_fScriptPercentageInterToCatchUp;    // 0xc28
-    UInt32 m_fScriptTimeForInterPolation;       // 0xc2c
-    Int16 m_iFadingDirection;                   // 0xc30
+    uint32 m_fScriptTimeForInterPolation;       // 0xc2c
+    int16 m_iFadingDirection;                   // 0xc30
     int m_iModeObbeCamIsInForCar;               // 0xc34
-    Int16 m_iModeToGoTo;                        // 0xc38
-    Int16 m_iMusicFadingDirection;              // 0xc3a
-    Int16 m_iTypeOfSwitch;                      // 0xc3c
-    UInt32 m_uiFadeTimeStarted;                 // 0xc40
-    UInt32 m_uiFadeTimeStartedMusic;            // 0xc44
+    int16 m_iModeToGoTo;                        // 0xc38
+    int16 m_iMusicFadingDirection;              // 0xc3a
+    int16 m_iTypeOfSwitch;                      // 0xc3c
+    uint32 m_uiFadeTimeStarted;                 // 0xc40
+    uint32 m_uiFadeTimeStartedMusic;            // 0xc44
 public:
     int32 m_numExtrasEntitysToIgnore;     // 0xc48
     CEntity* m_pExtrasEntitysToIgnore[2]; // 0xc4c
@@ -727,8 +727,8 @@ public:
     void SetRwCamera(RwCamera* pRwCamera);
     bool Get_Just_Switched_Status();
     int GetLookDirection();
-    void SetFadeColour(UInt8 RedFade, UInt8 GreenFade, UInt8 BlueFade);
-    void Fade(float FadeOutTime, Int16 OutOrIn);
+    void SetFadeColour(uint8 RedFade, uint8 GreenFade, uint8 BlueFade);
+    void Fade(float FadeOutTime, int16 OutOrIn);
     void Restore();
     void RestoreWithJumpCut();
     bool GetFading();
@@ -764,13 +764,13 @@ public:
     void SetMotionBlur(int Red, int Green, int Blue, int blur, int Type);
     bool Using1stPersonWeaponMode();
     void SetCameraDirectlyBehindForFollowPed_CamOnAString();
-    void SetZoomValueFollowPedScript(Int16 ZoomVal);
+    void SetZoomValueFollowPedScript(int16 ZoomVal);
     int GetFadingDirection();
-    void StartTransition(Int16 Mode);
-    void StartTransitionWhenNotFinishedInter(Int16 Mode);
+    void StartTransition(int16 Mode);
+    void StartTransitionWhenNotFinishedInter(int16 Mode);
     void UpdateAimingCoors(const CVector& NewAimingCoors);
-    void TakeControl(CEntity* NewTarget, Int16 CamMode, Int16 CamSwitchStyle, int WhoIsTakingControl);
-    void TakeControlNoEntity(const CVector& TargetCoors, Int16 CamSwitchStyle, int WhoIsTakingControl);
+    void TakeControl(CEntity* NewTarget, int16 CamMode, int16 CamSwitchStyle, int WhoIsTakingControl);
+    void TakeControlNoEntity(const CVector& TargetCoors, int16 CamSwitchStyle, int WhoIsTakingControl);
     // Android's accessors, declared there with no body: PC's are inline, as the copies carctrl.cpp emits for
     // IsSphereVisible show (420be0-420c30; Entity.cpp's 532860-532890 are the frustum getters below)
     const CMatrix& GetInverseMatrix() const
@@ -864,7 +864,7 @@ public:
         return m_BlurType;
     }
     float CalculateGroundHeight(uint32 nBoundBoxPos);
-    void SetNewPlayerWeaponMode(Int16 Mode, Int16 MinZoom, Int16 MaxZoom);
+    void SetNewPlayerWeaponMode(int16 Mode, int16 MinZoom, int16 MaxZoom);
     bool Find3rdPersonCamTargetVector(float fRange, CVector vecGunMuzzle, CVector& vecSource, CVector& vecTarget);
     void ClearPlayerWeaponMode();
     // From the DWARF: an anonymous enum in the original's CCamera (Camera.h line 457), Fade's OutOrIn
@@ -940,8 +940,8 @@ public:
     void ApplyVehicleCameraTweaks(class CVehicle* pVehicle);
     void StoreValuesDuringInterPol(CVector& TheSource, CVector& TheTarget, CVector& TheUp, float& TheFOV);
     void CalculateFrustumPlanes(bool bMirrored);
-    bool TryToStartNewCamMode(Int32 MovieCamMode);
-    bool IsItTimeForNewcam(Int32 MovieCamMode, Int32 TimeWhenStarted);
+    bool TryToStartNewCamMode(int32 MovieCamMode);
+    bool IsItTimeForNewcam(int32 MovieCamMode, int32 TimeWhenStarted);
     void ProcessObbeCinemaCameraCar();
     void ProcessObbeCinemaCameraTrain();
     void ProcessObbeCinemaCameraHeli();

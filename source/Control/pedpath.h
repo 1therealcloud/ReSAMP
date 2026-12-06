@@ -38,10 +38,10 @@ public:
         LARGESTPOSSIBLEDISTANCE = 32767,
     };
 
-    UInt8 BlockedState;
-    Int8 X;
-    Int8 Y;
-    Int16 DistanceToTarget;
+    uint8 BlockedState;
+    int8 X;
+    int8 Y;
+    int16 DistanceToTarget;
     CPedPathNode* pNext;
     CPedPathNode* pPrevious;
 };
@@ -56,9 +56,9 @@ public:
         PPFLG_CANJUMPCARS,
         PPFLG_FREETHENJUMP,
     };
-    static void PossiblyAddThisNode(CPedPathNode* pNode, Int16 Distance, CPedPathNode* pDistList);
+    static void PossiblyAddThisNode(CPedPathNode* pNode, int16 Distance, CPedPathNode* pDistList);
     static void RemoveNodeFromList(CPedPathNode* pNode);
-    static void AddNodeToList(CPedPathNode* pNode, Int16 Dist, CPedPathNode* pDistList);
+    static void AddNodeToList(CPedPathNode* pNode, int16 Dist, CPedPathNode* pDistList);
     static void AddBlockade(CEntity* pEntity, CPedPathNode (*aNodes)[PEDPATH_GRID_SIZE], CVector* pTopLeftPoint);
     static void AddBlockadeSectorList(CPtrList& list, CPedPathNode (*aNodes)[PEDPATH_GRID_SIZE], CVector* pTopLeftPoint);
     static void AddBuildingBlockade(CEntity* pEntity, CPedPathNode (*aNodes)[PEDPATH_GRID_SIZE], CVector* pTopLeftPoint);

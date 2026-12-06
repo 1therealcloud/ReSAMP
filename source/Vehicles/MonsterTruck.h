@@ -14,7 +14,7 @@ public:
     float m_aBigTyreCompression[MAX_WHEELS]; // 0x988
     float m_fWheelRadius;                    // 0x998
     static float DUMPER_COL_ANGLEMULT;
-    CMonsterTruck(int, UInt8);
+    CMonsterTruck(int, uint8);
     virtual ~CMonsterTruck();
     virtual void SetupSuspensionLines();
     virtual void ResetSuspension();

@@ -65,7 +65,7 @@ float CCurves::CalcSpeedScaleFactor(const CVector& startCoors, const CVector& en
     return TotalDist_Time;
 }
 
-void CCurves::CalcCurvePoint(const CVector& startCoors, const CVector& endCoors, const CVector& startDir, const CVector& endDir, float Time, Int32 TraverselTimeInMillis,
+void CCurves::CalcCurvePoint(const CVector& startCoors, const CVector& endCoors, const CVector& startDir, const CVector& endDir, float Time, int32 TraverselTimeInMillis,
                              CVector& resultCoor, CVector& resultSpeed)
 {
     Time = MAX(Time, 0.0f);

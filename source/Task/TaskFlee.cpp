@@ -18,7 +18,7 @@
 #include "TaskCarUtils.h"
 #include "TaskManager.h"
 
-CTaskComplexWanderFlee::CTaskComplexWanderFlee(const int iMoveState, const UINT8 iDir) : CTaskComplexWander(iMoveState, iDir, false, CTaskComplexWander::ms_fTargetRadius) {}
+CTaskComplexWanderFlee::CTaskComplexWanderFlee(const int iMoveState, const uint8 iDir) : CTaskComplexWander(iMoveState, iDir, false, CTaskComplexWander::ms_fTargetRadius) {}
 
 CTaskComplexWanderFlee::~CTaskComplexWanderFlee() {}
 
@@ -303,9 +303,9 @@ void CTaskComplexSmartFleePoint::SetDefaultTaskWanderDir(CPed* pPed) const
         ((CTaskComplexWander*)pTaskDefault)->ContinueFrom(*(CTaskComplexWander*)m_pSubTask);
 }
 
-UINT8 CTaskComplexSmartFleePoint::ComputeFleeDir(CPed* pPed) const
+uint8 CTaskComplexSmartFleePoint::ComputeFleeDir(CPed* pPed) const
 {
-    UINT8 iFleeDir; // unused
+    uint8 iFleeDir; // unused
     return CGeneral::GetNodeHeadingFromVector(pPed->GetPosition().x - m_vFleePos.x, pPed->GetPosition().y - m_vFleePos.y);
 }
 
@@ -384,7 +384,7 @@ CTask* CTaskComplexSmartFleePoint::ControlSubTask(CPed* pPed)
             m_bNewFleePoint = false;
             if (m_timer.IsSet())
                 m_timer.AddTime(m_iFleeTime);
-            const UINT8 iNewFleeDir = ComputeFleeDir(pPed);
+            const uint8 iNewFleeDir = ComputeFleeDir(pPed);
             if (m_iFleeDir != iNewFleeDir)
             {
                 m_iFleeDir = iNewFleeDir;

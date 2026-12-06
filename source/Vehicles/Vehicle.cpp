@@ -218,7 +218,7 @@ CRideAnimData::CRideAnimData()
 
 CRideAnimData::~CRideAnimData() {}
 
-CVehicle::CVehicle(UInt8 CreatedBy) : CPhysical()
+CVehicle::CVehicle(uint8 CreatedBy) : CPhysical()
 {
     int32 i;
 
@@ -404,7 +404,7 @@ CVehicle::CVehicle(UInt8 CreatedBy) : CPhysical()
 
 CVehicle::~CVehicle()
 {
-    UInt16 passenger_loop;
+    uint16 passenger_loop;
 
     CarAlarmState = 0;
 
@@ -459,7 +459,7 @@ CVehicle::~CVehicle()
 
     CustomCarPlate_TextureDestroy();
 
-    Int32 RopeIndex = CRopes::FindRope((uintptr_t)this + 29);
+    int32 RopeIndex = CRopes::FindRope((uintptr_t)this + 29);
     if (RopeIndex >= 0)
     {
         CRopes::aRopes[RopeIndex].Remove();
@@ -890,7 +890,7 @@ void CVehicle::CustomCarPlate_TextureDestroy()
 
 bool CVehicle::CanBeDeleted() const
 {
-    UInt16 passenger_loop;
+    uint16 passenger_loop;
 
     if (m_nNumGettingIn != 0)
         return false;
@@ -1295,9 +1295,9 @@ void CVehicle::ProcessBikeWheel(CVector& vecForward, CVector& vecRight, CVector&
     }
 }
 
-UInt32 CVehicle::FindTyreNearestPoint(float PointX, float PointY)
+uint32 CVehicle::FindTyreNearestPoint(float PointX, float PointY)
 {
-    UInt32 ReturnVal = COLPOINT_PIECETYPE_FRONTLEFTWHEEL;
+    uint32 ReturnVal = COLPOINT_PIECETYPE_FRONTLEFTWHEEL;
     CVector Diff;
     float DotFront, DotRight;
     Diff.x = PointX - GetPosition().x;
@@ -1519,8 +1519,8 @@ void CVehicle::ProcessDelayedExplosion()
 {
     if (DelayedExplosion)
     {
-        UInt32 OldDelayedExplosion = DelayedExplosion;
-        UInt32 TimeExpired = CTimer::GetTimeStep() * (1000.0f / 60.0f);
+        uint32 OldDelayedExplosion = DelayedExplosion;
+        uint32 TimeExpired = CTimer::GetTimeStep() * (1000.0f / 60.0f);
 
         if (DelayedExplosion <= TimeExpired)
         {
@@ -1677,13 +1677,13 @@ void CVehicle::RemoveDriver(bool bDontTurnOffEngine)
     pDriver = NULL;
 }
 
-CPed* CVehicle::SetUpDriver(Int32 CarRating, bool bMustBeMale, bool bCriminal)
+CPed* CVehicle::SetUpDriver(int32 CarRating, bool bMustBeMale, bool bCriminal)
 {
     // random drivers are never created
     return pDriver;
 }
 
-CPed* CVehicle::SetupPassenger(int32 seat_num, Int32 CarRating, bool bMustBeMale, bool bCriminal)
+CPed* CVehicle::SetupPassenger(int32 seat_num, int32 CarRating, bool bMustBeMale, bool bCriminal)
 {
     // random passengers are never created
     return pPassengers[seat_num];
@@ -1738,7 +1738,7 @@ void CVehicle::KillPedsInVehicle()
         pDriver->GetPedIntelligence()->AddEvent(event, false);
     }
 
-    for (Int32 Pass = 0; Pass < m_nMaxPassengers; Pass++)
+    for (int32 Pass = 0; Pass < m_nMaxPassengers; Pass++)
     {
         if (pPassengers[Pass])
         {
@@ -1970,7 +1970,7 @@ bool CVehicle::IsSphereTouchingVehicle(float CenterX, float CenterY, float Cente
 
 void DestroyVehicleAndDriverAndPassengers(CVehicle* pVehicle)
 {
-    Int32 Passenger;
+    int32 Passenger;
 
     if (pVehicle->pDriver)
     {
@@ -2645,10 +2645,10 @@ bool CVehicle::DoBladeCollision(CVector vecPos, CMatrix& mat, int16 nAxisDirn, f
     CVector vecCenterPos = mat * vecPos;
 
     bool bHitSomething = false;
-    int32 nLeft = MAX((Int32)CMaths::Floor((vecCenterPos.x - fRadius) / 50.0f + 60.0f), 0);
-    int32 nBottom = MAX((Int32)CMaths::Floor((vecCenterPos.y - fRadius) / 50.0f + 60.0f), 0);
-    int32 nRight = MIN((Int32)CMaths::Floor((vecCenterPos.x + fRadius) / 50.0f + 60.0f), NUM_SECTORS_X);
-    int32 nTop = MIN((Int32)CMaths::Floor((vecCenterPos.y + fRadius) / 50.0f + 60.0f), NUM_SECTORS_Y);
+    int32 nLeft = MAX((int32)CMaths::Floor((vecCenterPos.x - fRadius) / 50.0f + 60.0f), 0);
+    int32 nBottom = MAX((int32)CMaths::Floor((vecCenterPos.y - fRadius) / 50.0f + 60.0f), 0);
+    int32 nRight = MIN((int32)CMaths::Floor((vecCenterPos.x + fRadius) / 50.0f + 60.0f), NUM_SECTORS_X);
+    int32 nTop = MIN((int32)CMaths::Floor((vecCenterPos.y + fRadius) / 50.0f + 60.0f), NUM_SECTORS_Y);
 
     CWorld::AdvanceCurrentScanCode();
 
@@ -3451,10 +3451,10 @@ void CVehicle::UpdatePassengerList()
 
 CPed* CVehicle::PickRandomPassenger()
 {
-    Int32 Random = CGeneral::GetRandomNumberInRange(0, MAX_PASSENGERS);
-    for (Int32 C = 0; C < MAX_PASSENGERS; C++)
+    int32 Random = CGeneral::GetRandomNumberInRange(0, MAX_PASSENGERS);
+    for (int32 C = 0; C < MAX_PASSENGERS; C++)
     {
-        Int32 TestPassenger = (Random + C) % MAX_PASSENGERS;
+        int32 TestPassenger = (Random + C) % MAX_PASSENGERS;
         if (pPassengers[TestPassenger])
             return pPassengers[TestPassenger];
     }
@@ -4727,7 +4727,7 @@ void CVehicle::UpdateWinch()
         return;
 
     u_native RopeID = (u_native)this + 29;
-    UInt32 FixedAtNode = 0;
+    uint32 FixedAtNode = 0;
 
     float RopeZOffset;
     if (WinchType == WINCHTYPE_RCHELI)
@@ -4735,12 +4735,12 @@ void CVehicle::UpdateWinch()
     else
         RopeZOffset = -0.6f;
 
-    Int32 RopeIndex = CRopes::FindRope(RopeID);
+    int32 RopeIndex = CRopes::FindRope(RopeID);
     if (RopeIndex >= 0)
     {
         RopeZOffset += CRopes::aRopes[RopeIndex].m_fWinchHeight * CRopes::aRopes[RopeIndex].m_RopeLength -
-                       (float)((Int32)(CRopes::aRopes[RopeIndex].m_fWinchHeight * 32.0f)) * CRopes::aRopes[RopeIndex].m_SegmentLength;
-        FixedAtNode = (UInt32)(CRopes::aRopes[RopeIndex].m_fWinchHeight * 32.0f);
+                       (float)((int32)(CRopes::aRopes[RopeIndex].m_fWinchHeight * 32.0f)) * CRopes::aRopes[RopeIndex].m_SegmentLength;
+        FixedAtNode = (uint32)(CRopes::aRopes[RopeIndex].m_fWinchHeight * 32.0f);
     }
     CVector RopeBase = GetMatrix() * CVector(0.0f, 0.0f, RopeZOffset);
     CRopes::RegisterRope(RopeID, WinchType, RopeBase, false, FixedAtNode, true, this, 20000);
@@ -6412,7 +6412,7 @@ bool CVehicle::CanPedLeanOut(CPed* pPed) const
     return true;
 }
 
-void CVehicle::SetVehicleCreatedBy(Int32 NewVehicleCreatedBy)
+void CVehicle::SetVehicleCreatedBy(int32 NewVehicleCreatedBy)
 {
     if (VehicleCreatedBy != NewVehicleCreatedBy)
     {

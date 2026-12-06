@@ -44,7 +44,7 @@ void CAEWeatherAudioEntity::StaticReset()
 
 void CAEWeatherAudioEntity::Service()
 {
-    Int16 RainDropSoundID;
+    int16 RainDropSoundID;
     float fNewRainVolume, fRainDropVolume;
     CVector vLeft(-1.0f, 0.0f, 0.0f);
     CVector vLeft65(-0.906f, 0.423f, 0.0f);
@@ -214,14 +214,14 @@ static float fWindRatioUpperRange[3][2] = {{0.0f, 0.5f}, {0.3f, 1.0f}, {1.0001f,
 float gfThunderFrequencyVariations[3] = {1.15f, 1.0f, 0.85f};
 
 float CAEWeatherAudioEntity::m_sfRainVolume = AE_VOLUME_SILENT;
-Int16 CAEWeatherAudioEntity::m_snLastRainDropSoundID = SND_GENRL_RAIN_DROP01;
+int16 CAEWeatherAudioEntity::m_snLastRainDropSoundID = SND_GENRL_RAIN_DROP01;
 
 // events are tested with an if chain, each case returns, the city noise's boost and frequency scaling are set at the
 // top, and the volume steps down by AE_WIND_VOLUME_STEP_DOWN_SIZE outside the main map, for the city noise too. the
 // right side's distance is from vLeftStartOffset
-void CAEWeatherAudioEntity::UpdateParameters(CAESound* pSound, Int16 PlayTime)
+void CAEWeatherAudioEntity::UpdateParameters(CAESound* pSound, int16 PlayTime)
 {
-    UInt32 FadeInMs;
+    uint32 FadeInMs;
     float fCityNoiseVolumeBoost = 0.0f;
     float fCityNoiseFrequencyScaling = 1.0f;
     float fEventVolume, fLinearVolume, fMaxWindVolume, fOldEmittedVolume, fMaxCityNoiseVolume;
@@ -422,7 +422,7 @@ void CAEWeatherAudioEntity::UpdateParameters(CAESound* pSound, Int16 PlayTime)
 
 void CAEWeatherAudioEntity::AddAudioEvent(tAudioEvent AudioEvent)
 {
-    Int8 ThunderFrequencyIndex;
+    int8 ThunderFrequencyIndex;
     float fEventVolume;
     CVector vLeft65(-0.906f, 0.423f, 0.0f);
     CVector vRight65(0.906f, 0.423f, 0.0f);

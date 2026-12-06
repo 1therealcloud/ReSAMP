@@ -42,16 +42,16 @@
 
 // the globals set at startup (their static initialisers)
 float CPostEffects::m_fNightVisionSwitchOnFXCount = m_fNightVisionSwitchOnFXTime;
-Int32 CPostEffects::m_HeatHazeFXScanSizeX = SCREEN_SCALE_X(24.0f);
-Int32 CPostEffects::m_HeatHazeFXScanSizeY = SCREEN_SCALE_Y(24.0f);
-Int32 CPostEffects::m_HeatHazeFXRenderSizeX = SCREEN_SCALE_X(24.0f);
-Int32 CPostEffects::m_HeatHazeFXRenderSizeY = SCREEN_SCALE_Y(24.0f);
-Int32 CPostEffects::m_RadiosityPixelsX = RsGlobal.screenWidth;
-Int32 CPostEffects::m_RadiosityPixelsY = RsGlobal.screenHeight;
+int32 CPostEffects::m_HeatHazeFXScanSizeX = SCREEN_SCALE_X(24.0f);
+int32 CPostEffects::m_HeatHazeFXScanSizeY = SCREEN_SCALE_Y(24.0f);
+int32 CPostEffects::m_HeatHazeFXRenderSizeX = SCREEN_SCALE_X(24.0f);
+int32 CPostEffects::m_HeatHazeFXRenderSizeY = SCREEN_SCALE_Y(24.0f);
+int32 CPostEffects::m_RadiosityPixelsX = RsGlobal.screenWidth;
+int32 CPostEffects::m_RadiosityPixelsY = RsGlobal.screenHeight;
 
 bool CPostEffects::m_bSeamRemover = true;
-Int32 CPostEffects::m_SeamRemoverMode = 1;
-Int32 CPostEffects::m_SeamRemoverShiftBottomRight = 1;
+int32 CPostEffects::m_SeamRemoverMode = 1;
+int32 CPostEffects::m_SeamRemoverShiftBottomRight = 1;
 int32 CPostEffects::m_grainStrength = 64;
 int32 CPostEffects::m_hilightStrength = 128;
 int32 CPostEffects::m_hilightScale = 3;
@@ -69,26 +69,26 @@ int CPostEffects::m_HeatHazeFXHourOfDayStart = 10;
 int CPostEffects::m_HeatHazeFXHourOfDayEnd = 19;
 float CPostEffects::m_fHeatHazeFXFadeSpeed = 0.05f;
 float CPostEffects::m_fHeatHazeFXInsideBuildingFadeSpeed = 0.5f;
-Int32 CPostEffects::m_HeatHazeFXTypeLast = -1;
-Int32 CPostEffects::m_HeatHazeFXIntensity = 150;
-Int32 CPostEffects::m_HeatHazeFXSpeedMin = 6;
-Int32 CPostEffects::m_HeatHazeFXSpeedMax = 10;
-Int32 CPostEffects::m_DarknessFilterAlphaDefault = 170;
-Int32 CPostEffects::m_DarknessFilterRadiosityIntensityLimit = 45;
+int32 CPostEffects::m_HeatHazeFXTypeLast = -1;
+int32 CPostEffects::m_HeatHazeFXIntensity = 150;
+int32 CPostEffects::m_HeatHazeFXSpeedMin = 6;
+int32 CPostEffects::m_HeatHazeFXSpeedMax = 10;
+int32 CPostEffects::m_DarknessFilterAlphaDefault = 170;
+int32 CPostEffects::m_DarknessFilterRadiosityIntensityLimit = 45;
 // an RwRGBA, as the other colours
 RwRGBA CPostEffects::m_CCTVcol = {0, 0, 0, 64};
 bool CPostEffects::m_bSpeedFX = true;
-Int32 CPostEffects::m_SpeedFXAlpha = 36;
+int32 CPostEffects::m_SpeedFXAlpha = 36;
 bool CPostEffects::m_bSpeedFXUserFlag = true;
 bool CPostEffects::m_bSpeedFXUserFlagCurrentFrame = true;
 bool CPostEffects::m_bRadiosityLinearFilter = true;
 bool CPostEffects::m_bRadiosityStripCopyMode = true;
-Int32 CPostEffects::m_RadiosityFilterPasses = 2;
-Int32 CPostEffects::m_RadiosityRenderPasses = 1;
-Int32 CPostEffects::m_RadiosityIntensityLimit = 220;
-Int32 CPostEffects::m_RadiosityIntensity = 35;
-Int32 CPostEffects::m_RadiosityFilterUCorrection = 2;
-Int32 CPostEffects::m_RadiosityFilterVCorrection = 2;
+int32 CPostEffects::m_RadiosityFilterPasses = 2;
+int32 CPostEffects::m_RadiosityRenderPasses = 1;
+int32 CPostEffects::m_RadiosityIntensityLimit = 220;
+int32 CPostEffects::m_RadiosityIntensity = 35;
+int32 CPostEffects::m_RadiosityFilterUCorrection = 2;
+int32 CPostEffects::m_RadiosityFilterVCorrection = 2;
 int32 CPostEffects::m_smokeyStrength = 128;
 int32 CPostEffects::m_smokeyDistance = 75;
 int32 CPostEffects::m_waterStrength = 64;
@@ -113,7 +113,7 @@ float CPostEffects::SCREEN_EXTRA_MULT_BASE_MULT = 1.0f;
 CPostEffects::imf CPostEffects::ms_imf;
 bool CPostEffects::m_bSeamRemoverSeamSearchMode = false;
 bool CPostEffects::m_bSeamRemoverDebugMode = false;
-Int32 CPostEffects::m_SeamRemoverShiftTopLeft = 0;
+int32 CPostEffects::m_SeamRemoverShiftTopLeft = 0;
 RwRaster* CPostEffects::m_pGrainRaster = NULL;
 bool CPostEffects::m_bGrainEnable = false;
 bool CPostEffects::m_bHilightEnable = false;
@@ -123,8 +123,8 @@ bool CPostEffects::m_bNightVision = false;
 bool CPostEffects::m_bInfraredVision = false;
 bool CPostEffects::m_bHeatHazeFX = false;
 bool CPostEffects::m_bHeatHazeMaskModeTest = false;
-Int32 CPostEffects::m_HeatHazeFXType = 0;
-Int32 CPostEffects::m_HeatHazeFXRandomShift = 0;
+int32 CPostEffects::m_HeatHazeFXType = 0;
+int32 CPostEffects::m_HeatHazeFXRandomShift = 0;
 bool CPostEffects::m_bDarknessFilter = false;
 bool CPostEffects::m_bCCTV = false;
 bool CPostEffects::m_bFog = false;
@@ -163,11 +163,11 @@ fxSpeedSettings FX_SPEED_VARS[7] = {
     {0.6f, 1, 4, 0}, {0.7f, 2, 4, 0}, {0.8f, 3, 4, 0}, {0.9f, 3, 4, 0}, {0.93f, 4, 4, 1}, {0.96f, 4, 4, 2}, {1.0f, 5, 4, 3},
 };
 
-Int32 CPostEffects::m_DarknessFilterAlpha = 170;
+int32 CPostEffects::m_DarknessFilterAlpha = 170;
 
-static Int32 hpX[NUM_HEAT_HAZE_PARTICLES];
-static Int32 hpY[NUM_HEAT_HAZE_PARTICLES];
-static Int32 hpS[NUM_HEAT_HAZE_PARTICLES];
+static int32 hpX[NUM_HEAT_HAZE_PARTICLES];
+static int32 hpY[NUM_HEAT_HAZE_PARTICLES];
+static int32 hpS[NUM_HEAT_HAZE_PARTICLES];
 
 static float fDayNightBalanceParamOld;
 
@@ -264,7 +264,7 @@ void CPostEffects::Initialise()
     if (m_pGrainRaster)
     {
         RwUInt8* pPixels = RwRasterLock(m_pGrainRaster, 0, rwRASTERLOCKWRITE);
-        for (Int32 i = 0; i < GRAIN_RASTER_SIZE * GRAIN_RASTER_SIZE * 4; i += 4)
+        for (int32 i = 0; i < GRAIN_RASTER_SIZE * GRAIN_RASTER_SIZE * 4; i += 4)
             pPixels[i] = pPixels[i + 1] = pPixels[i + 2] = pPixels[i + 3] = rand();
         RwRasterUnlock(m_pGrainRaster);
     }
@@ -299,8 +299,8 @@ void CPostEffects::ImmediateModeFilterStuffInitialize()
 
     RwReal fScreenSizeX = (RwReal)ms_imf.sizeDrawBufferX;
     RwReal fScreenSizeY = (RwReal)ms_imf.sizeDrawBufferY;
-    Int32 iScreenSizeX;
-    Int32 iScreenSizeY;
+    int32 iScreenSizeX;
+    int32 iScreenSizeY;
 
     RwIm2DVertexSetScreenX(&ms_imf.triangle[0], 0.0f);
     RwIm2DVertexSetScreenY(&ms_imf.triangle[0], 0.0f);
@@ -498,7 +498,7 @@ void CPostEffects::Render()
     RsCameraBeginUpdate(Scene.camera);
 
     static float extraMultiplierLocal = SCREEN_EXTRA_MULT_BASE_CAP;
-    static Int32 currentStrength;
+    static int32 currentStrength;
     float extraMultiplier = 1.0f;
     float multiplier;
 
@@ -655,13 +655,13 @@ void CPostEffects::Render()
 
         RwRGBA col;
         float fXoffsetFactor = 1.0f;
-        Int32 r = m_waterCol.red;
-        Int32 g = m_waterCol.green;
-        Int32 b = m_waterCol.blue;
+        int32 r = m_waterCol.red;
+        int32 g = m_waterCol.green;
+        int32 b = m_waterCol.blue;
 
-        Int32 plusR = 184;
-        Int32 plusG = 184 + gfWaterGreen;
-        Int32 plusB = 184;
+        int32 plusR = 184;
+        int32 plusG = 184 + gfWaterGreen;
+        int32 plusB = 184;
 
         r += plusR;
         if (r > 255)
@@ -750,8 +750,8 @@ void CPostEffects::NightVision(RwRGBA colour)
         RwRenderStateSet(rwRENDERSTATESRCBLEND, (void*)rwBLENDONE);
         RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void*)rwBLENDONE);
 
-        Int32 fxLoop = m_fNightVisionSwitchOnFXCount;
-        for (Int32 i = 0; i < fxLoop; i++)
+        int32 fxLoop = m_fNightVisionSwitchOnFXCount;
+        for (int32 i = 0; i < fxLoop; i++)
             DrawQuad(0.0f, 0.0f, ms_imf.sizeDrawBufferX, ms_imf.sizeDrawBufferY, 8, 8, 8, 255, pDrawBuffer);
 
         ImmediateModeRenderStatesReStore();
@@ -789,7 +789,7 @@ void CPostEffects::InfraredVision(RwRGBA colour, RwRGBA colourMain)
     b = colour.blue;
     a = 255;
 
-    for (Int32 i = 0; i < 4; i++)
+    for (int32 i = 0; i < 4; i++)
     {
         DrawQuadSetUVs(ms_imf.fFrontBufferU1, ms_imf.fFrontBufferV1, ms_imf.fFrontBufferU2, ms_imf.fFrontBufferV1, ms_imf.fFrontBufferU2, ms_imf.fFrontBufferV2,
                        ms_imf.fFrontBufferU1, ms_imf.fFrontBufferV2);
@@ -820,7 +820,7 @@ void CPostEffects::InfraredVisionStoreAndSetLightsForHeatObjects(CPed* pPed)
 
     if (pPed->GetPedState() == PED_DEAD)
     {
-        Int32 deathTime = CTimer::GetTimeInMilliseconds() - pPed->m_nTimeOfDeath;
+        int32 deathTime = CTimer::GetTimeInMilliseconds() - pPed->m_nTimeOfDeath;
         if (deathTime < 0)
             deathTime = -deathTime;
         float fColorChanger = deathTime / INFRARED_DEATH_FADE_TIME;
@@ -910,7 +910,7 @@ void CPostEffects::HeatHazeFXInit()
 
     m_HeatHazeFXTypeLast = m_HeatHazeFXType;
 
-    for (Int32 i = 0; i < NUM_HEAT_HAZE_PARTICLES; i++)
+    for (int32 i = 0; i < NUM_HEAT_HAZE_PARTICLES; i++)
     {
         hpX[i] = CGeneral::GetRandomNumberInRange(0, RwRasterGetWidth(pRasterFrontBuffer) - m_HeatHazeFXScanSizeX);
         hpY[i] = CGeneral::GetRandomNumberInRange(0, RwRasterGetHeight(pRasterFrontBuffer) - m_HeatHazeFXScanSizeY);
@@ -971,7 +971,7 @@ void CPostEffects::HeatHazeFX(float fIntensity, bool bAlphaMaskMode)
     RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void*)TRUE);
 
     float u, v;
-    Int32 intensity = m_HeatHazeFXIntensity * fIntensity;
+    int32 intensity = m_HeatHazeFXIntensity * fIntensity;
     TempBufferVerticesStored = 0;
 
     if (bStencil)
@@ -990,20 +990,20 @@ void CPostEffects::HeatHazeFX(float fIntensity, bool bAlphaMaskMode)
 
     if (!m_bHeatHazeMaskModeTest)
     {
-        Int32 numHeatParticles = NUM_HEAT_HAZE_PARTICLES;
-        Int32 scanSizeX = m_HeatHazeFXScanSizeX;
-        Int32 scanSizeY = m_HeatHazeFXScanSizeY;
-        Int32 renderSizeX = m_HeatHazeFXRenderSizeX;
-        Int32 renderSizeY = m_HeatHazeFXRenderSizeY;
-        Int32 renderCenterShiftX = (renderSizeX - scanSizeX) / 2;
-        Int32 renderCenterShiftY = (renderSizeY - scanSizeY) / 2;
+        int32 numHeatParticles = NUM_HEAT_HAZE_PARTICLES;
+        int32 scanSizeX = m_HeatHazeFXScanSizeX;
+        int32 scanSizeY = m_HeatHazeFXScanSizeY;
+        int32 renderSizeX = m_HeatHazeFXRenderSizeX;
+        int32 renderSizeY = m_HeatHazeFXRenderSizeY;
+        int32 renderCenterShiftX = (renderSizeX - scanSizeX) / 2;
+        int32 renderCenterShiftY = (renderSizeY - scanSizeY) / 2;
 
-        for (Int32 i = 0; i < numHeatParticles; i++)
+        for (int32 i = 0; i < numHeatParticles; i++)
         {
-            Int32 scanX = hpX[i];
-            Int32 scanY = hpY[i];
-            Int32 renderX = scanX - renderCenterShiftX;
-            Int32 renderY = scanY - renderCenterShiftY;
+            int32 scanX = hpX[i];
+            int32 scanY = hpY[i];
+            int32 renderX = scanX - renderCenterShiftX;
+            int32 renderY = scanY - renderCenterShiftY;
 
             if (m_HeatHazeFXRandomShift > 0)
             {
@@ -1081,7 +1081,7 @@ void CPostEffects::HeatHazeFX(float fIntensity, bool bAlphaMaskMode)
             TempBufferVerticesStored += 4;
             TempBufferIndicesStored += 6;
 
-            hpY[i] -= (Int32)(hpS[i] * (CTimer::GetTimeStep() * 0.5f));
+            hpY[i] -= (int32)(hpS[i] * (CTimer::GetTimeStep() * 0.5f));
             if (hpY[i] < 0)
             {
                 hpX[i] = CGeneral::GetRandomNumberInRange(0, RwRasterGetWidth(pRasterFrontBuffer) - scanSizeX);
@@ -1092,9 +1092,9 @@ void CPostEffects::HeatHazeFX(float fIntensity, bool bAlphaMaskMode)
     }
     else
     {
-        Int32 debugR = 255;
-        Int32 debugG = 0;
-        Int32 debugB = 0;
+        int32 debugR = 255;
+        int32 debugG = 0;
+        int32 debugB = 0;
 
         RwIm2DVertexSetScreenX(&TempVertexBuffer.m_2d[TempBufferVerticesStored], 0.0f);
         RwIm2DVertexSetScreenY(&TempVertexBuffer.m_2d[TempBufferVerticesStored], 0.0f);
@@ -1142,20 +1142,20 @@ void CPostEffects::HeatHazeFX(float fIntensity, bool bAlphaMaskMode)
         RwRenderStateSet(rwRENDERSTATESTENCILENABLE, (void*)FALSE);
 }
 
-void CPostEffects::Radiosity(Int32 intensityLimit, Int32 filterPasses, Int32 renderPasses, Int32 intensity)
+void CPostEffects::Radiosity(int32 intensityLimit, int32 filterPasses, int32 renderPasses, int32 intensity)
 {
-    Int32 i = 0;
+    int32 i = 0;
     float u, v;
-    Int32 downsampleSizeX = m_RadiosityPixelsX;
-    Int32 downsampleSizeY = m_RadiosityPixelsY;
-    Int32 downsampleSizeLastX;
-    Int32 downsampleSizeLastY;
-    Int32 finalSizeX;
-    Int32 finalSizeY;
-    Int32 quadSizeX;
-    Int32 quadSizeY;
-    Int32 quadPosX = 0;
-    Int32 quadPosY = 0;
+    int32 downsampleSizeX = m_RadiosityPixelsX;
+    int32 downsampleSizeY = m_RadiosityPixelsY;
+    int32 downsampleSizeLastX;
+    int32 downsampleSizeLastY;
+    int32 finalSizeX;
+    int32 finalSizeY;
+    int32 quadSizeX;
+    int32 quadSizeY;
+    int32 quadPosX = 0;
+    int32 quadPosY = 0;
 
     RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, (void*)rwFILTERNEAREST);
     RwRenderStateSet(rwRENDERSTATEFOGENABLE, (void*)FALSE);
@@ -1337,7 +1337,7 @@ void CPostEffects::Radiosity(Int32 intensityLimit, Int32 filterPasses, Int32 ren
     RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void*)rwBLENDINVSRCALPHA);
 }
 
-void CPostEffects::DarknessFilter(Int32 alpha)
+void CPostEffects::DarknessFilter(int32 alpha)
 {
     ImmediateModeRenderStatesStore();
     ImmediateModeRenderStatesSet();
@@ -1347,7 +1347,7 @@ void CPostEffects::DarknessFilter(Int32 alpha)
 
 void CPostEffects::CCTV()
 {
-    Int32 lineY;
+    int32 lineY;
 
     RwRenderStateSet(rwRENDERSTATETEXTUREADDRESS, (void*)rwTEXTUREADDRESSCLAMP);
     RwCameraEndUpdate(Scene.camera);
@@ -1357,8 +1357,8 @@ void CPostEffects::CCTV()
     RsCameraBeginUpdate(Scene.camera);
 
     lineY = 0;
-    Int32 lineHeight = SCREEN_SCALE_Y(2.0f);
-    Int32 numLines = RsGlobal.screenHeight / (lineHeight * 2);
+    int32 lineHeight = SCREEN_SCALE_Y(2.0f);
+    int32 numLines = RsGlobal.screenHeight / (lineHeight * 2);
 
     RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, (void*)rwFILTERNEAREST);
     RwRenderStateSet(rwRENDERSTATEFOGENABLE, (void*)FALSE);
@@ -1369,10 +1369,10 @@ void CPostEffects::CCTV()
     RwRenderStateSet(rwRENDERSTATESRCBLEND, (void*)rwBLENDSRCALPHA);
     RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void*)rwBLENDINVSRCALPHA);
 
-    Int32 intensity;
+    int32 intensity;
     ImmediateModeRenderStatesStore();
     ImmediateModeRenderStatesSet();
-    for (Int32 i = 0; i < numLines; i++)
+    for (int32 i = 0; i < numLines; i++)
     {
         DrawQuad(0.0f, lineY, RsGlobal.screenWidth, lineHeight, m_CCTVcol.red, m_CCTVcol.green, m_CCTVcol.blue, 255, pRasterFrontBuffer);
         lineY += lineHeight * 2;
@@ -1410,11 +1410,11 @@ void CPostEffects::Fog()
             gfFogRadius = 0.0f;
     }
 
-    Int32 alpha = 11;
-    Int32 r = CTimeCycle::GetFogRed(), g = CTimeCycle::GetFogGreen(), b = CTimeCycle::GetFogBlue();
-    Int32 fxLoop = 10;
+    int32 alpha = 11;
+    int32 r = CTimeCycle::GetFogRed(), g = CTimeCycle::GetFogGreen(), b = CTimeCycle::GetFogBlue();
+    int32 fxLoop = 10;
 
-    for (Int32 i = 0; i < fxLoop; i++)
+    for (int32 i = 0; i < fxLoop; i++)
     {
         float radX = cx * 0.5f + gfFogRadius;
         float radY = cy * 0.5f + gfFogRadius;
@@ -1424,7 +1424,7 @@ void CPostEffects::Fog()
         DrawQuad(x - sx * 0.5f, y - sy * 0.5f, sx, sy, r, g, b, alpha, pRaster);
     }
 
-    for (Int32 i = 0; i < fxLoop; i++)
+    for (int32 i = 0; i < fxLoop; i++)
     {
         float radX = cx * 0.7f + gfFogRadius;
         float radY = cy * 0.7f + gfFogRadius;
@@ -1524,7 +1524,7 @@ void CPostEffects::ColourFilter(RwRGBA col1, RwRGBA col2)
 // m_pGrainRaster, refilled with noise when update is set, tiled over the screen
 void CPostEffects::Grain(int32 strengthMask, bool update)
 {
-    static Int32 grainSeed; // its Grain is empty
+    static int32 grainSeed; // its Grain is empty
 
     if (update)
     {
@@ -1532,7 +1532,7 @@ void CPostEffects::Grain(int32 strengthMask, bool update)
         RwUInt32 count = 0;
         srand((unsigned int)(time(NULL) + CTimer::GetTimeInMilliseconds()));
         srand(CTimer::GetCurrentTimeInMilleseconds());
-        for (Int32 i = 0; i < GRAIN_RASTER_SIZE * GRAIN_RASTER_SIZE * 4; i += 4)
+        for (int32 i = 0; i < GRAIN_RASTER_SIZE * GRAIN_RASTER_SIZE * 4; i += 4)
         {
             if (++count >= 100)
             {
@@ -1564,9 +1564,9 @@ void CPostEffects::Grain(int32 strengthMask, bool update)
 
 void CPostEffects::UnderWaterRipple(RwRGBA col, float xoffset, float yoffset, int32 strength, float speed, float freq)
 {
-    Int32 r = col.red;
-    Int32 g = col.green;
-    Int32 b = col.blue;
+    int32 r = col.red;
+    int32 g = col.green;
+    int32 b = col.blue;
 
     RwCameraEndUpdate(Scene.camera);
     RsCameraBeginUpdate(Scene.camera);
@@ -1581,7 +1581,7 @@ void CPostEffects::UnderWaterRipple(RwRGBA col, float xoffset, float yoffset, in
     RwInt32 y;
     float xofs, u, v;
 
-    Int32 xCorrect = xoffset * 2.0f;
+    int32 xCorrect = xoffset * 2.0f;
 
     for (y = 0; y < RwRasterGetHeight(pRasterFrontBuffer); y += yoffset)
     {

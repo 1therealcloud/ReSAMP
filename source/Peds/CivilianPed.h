@@ -7,7 +7,7 @@
 class CCivilianPed : public CPed
 {
 public:
-    CCivilianPed(ePedType, UInt32);
+    CCivilianPed(ePedType, uint32);
     virtual ~CCivilianPed();
     virtual void ProcessControl();
 };

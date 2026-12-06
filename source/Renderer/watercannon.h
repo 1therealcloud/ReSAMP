@@ -25,15 +25,15 @@
 class CWaterCannon
 {
 public:
-    UInt32 ID;
-    Int16 PointClosestToOrigin;
-    UInt32 LastTimeElementStored;
+    uint32 ID;
+    int16 PointClosestToOrigin;
+    uint32 LastTimeElementStored;
     CVector aPoints[NUM_WATERCANNON_POINTS];
     CVector aSpeed[NUM_WATERCANNON_POINTS];
     bool aPointsUsed[NUM_WATERCANNON_POINTS];
     CAEWaterCannonAudioEntity m_AEWaterCannonAudioEntity;
     void Init();
-    void Update_OncePerFrame(Int16 StreamNumber);
+    void Update_OncePerFrame(int16 StreamNumber);
     void Update_NewInput(CVector* pCoors, CVector* pSpeed);
     void Render();
     void PushPeds();
@@ -44,7 +44,7 @@ class CWaterCannons
 public:
     static CWaterCannon aCannons[NUM_WATERCANNONS];
     static void Init();
-    static void UpdateOne(UInt32 ID, CVector* pCoors, CVector* pSpeed);
+    static void UpdateOne(uint32 ID, CVector* pCoors, CVector* pSpeed);
     static void Update();
     static void Render();
 };

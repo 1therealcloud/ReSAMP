@@ -665,7 +665,7 @@ bool CTaskSimpleDead::ProcessPed(CPed* pPed)
     pPed->DeadPedMakesTyresBloody();
     if (CLocalisation::Blood() && !m_bHasDrowned)
     {
-        UInt32 TimeSinceDeath = CTimer::GetTimeInMilliseconds() - m_iTimeOfDeath;
+        uint32 TimeSinceDeath = CTimer::GetTimeInMilliseconds() - m_iTimeOfDeath;
         float fBloodRadius = 0.0f;
         if (TimeSinceDeath < BLOOD_POOL_START_TIME)
             fBloodRadius = 0.0f;

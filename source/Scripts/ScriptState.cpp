@@ -49,17 +49,17 @@
 extern "C" bool gAllowScriptedFixedCameraCollision;
 
 intro_text_line CScriptState::IntroTextLines[NUM_INTRO_TEXT_LINES];
-UInt16 CScriptState::NumberOfIntroTextLinesThisFrame;
-UInt8 CScriptState::UseTextCommands;
+uint16 CScriptState::NumberOfIntroTextLinesThisFrame;
+uint8 CScriptState::UseTextCommands;
 bool CScriptState::bUseMessageFormatting;
-UInt16 CScriptState::MessageCentre;
-UInt16 CScriptState::MessageWidth;
+uint16 CScriptState::MessageCentre;
+uint16 CScriptState::MessageWidth;
 intro_script_rectangle CScriptState::IntroRectangles[NUM_INTRO_RECTANGLES];
-UInt16 CScriptState::NumberOfIntroRectanglesThisFrame;
+uint16 CScriptState::NumberOfIntroRectanglesThisFrame;
 CSprite2d CScriptState::ScriptSprites[NUM_SCRIPT_SPRITES];
 const bool CScriptState::DbgFlag = FALSE;
 bool CScriptState::bPlayerIsOffTheMap;
-UInt8 CScriptState::RadarZoomValue;
+uint8 CScriptState::RadarZoomValue;
 bool CScriptState::RadarShowBlipOnAllLevels;
 bool CScriptState::HideAllFrontEndMapBlips;
 bool CScriptState::bDisplayHud;
@@ -73,11 +73,11 @@ bool CScriptState::bAddNextMessageToPreviousBriefs;
 bool CScriptState::bDrawOddJobTitleBeforeFade;
 bool CScriptState::bDrawSubtitlesBeforeFade;
 bool CScriptState::bMiniGameInProgress;
-Int32 CScriptState::bStuntBonusEnabled;
-Int16 CScriptState::CardStack[NUM_CARDS_IN_STACK];
-Int16 CScriptState::CardStackPosition;
+int32 CScriptState::bStuntBonusEnabled;
+int16 CScriptState::CardStack[NUM_CARDS_IN_STACK];
+int16 CScriptState::CardStackPosition;
 script_searchlight_struct CScriptState::ScriptSearchLightArray[NUM_SCRIPT_SEARCHLIGHTS];
-UInt16 CScriptState::NumberOfScriptSearchLights;
+uint16 CScriptState::NumberOfScriptSearchLights;
 
 static void ResetIntroTextLine(intro_text_line& Line, float WrapX, float CentreSize)
 {
@@ -107,7 +107,7 @@ static void ResetIntroTextLine(intro_text_line& Line, float WrapX, float CentreS
 
 void CScriptState::Init()
 {
-    UInt16 Counter;
+    uint16 Counter;
 
     bMiniGameInProgress = false;
     bPlayerIsOffTheMap = false;
@@ -198,7 +198,7 @@ void CScriptState::Init()
 // the per-frame half of the old CScriptState::Process: searchlights and the native brains' text reset
 void CScriptState::Process()
 {
-    UInt16 loop;
+    uint16 loop;
 
     ProcessAllSearchLights();
 
@@ -239,7 +239,7 @@ bool CUpsideDownCarCheck::IsCarUpsideDown(const CVehicle* pVehicleToCheck)
 
 void CScriptState::DrawScriptSpritesAndRectangles(bool bBeforeFade)
 {
-    UInt16 loop;
+    uint16 loop;
     float CentreX, CentreY, Width, Height;
     float x1, y1, x2, y2, x3, y3, x4, y4;
     float sin_float, cos_float;
@@ -320,8 +320,8 @@ void CScriptState::DrawScriptSpritesAndRectangles(bool bBeforeFade)
 
 void CScriptState::RemoveScriptTextureDictionary()
 {
-    UInt16 loop;
-    Int32 txdIndex;
+    uint16 loop;
+    int32 txdIndex;
 
     for (loop = 0; loop < NUM_SCRIPT_SPRITES; loop++)
     {
@@ -339,7 +339,7 @@ void CScriptState::RemoveScriptTextureDictionary()
     }
 }
 
-int32 CScriptState::GetNewUniqueScriptThingIndex(int32 ArrayIndex, UInt8 ArrayToUse)
+int32 CScriptState::GetNewUniqueScriptThingIndex(int32 ArrayIndex, uint8 ArrayToUse)
 {
     int32 UniqueId = -1;
 
@@ -384,16 +384,16 @@ int32 CScriptState::GetNewUniqueScriptThingIndex(int32 ArrayIndex, UInt8 ArrayTo
     return UniqueId;
 }
 
-int32 CScriptState::GetActualScriptThingIndex(int32 Index, UInt8 ArrayToUse)
+int32 CScriptState::GetActualScriptThingIndex(int32 Index, uint8 ArrayToUse)
 {
-    UInt32 ReferenceIndexOfThisThing;
+    uint32 ReferenceIndexOfThisThing;
     int32 ArrayIndex;
 
     if (Index == -1)
         return -1;
 
     ArrayIndex = Index & SCRIPT_THING_INDEX_MASK;
-    ReferenceIndexOfThisThing = (UInt32)Index >> SCRIPT_THING_REFERENCE_SHIFT;
+    ReferenceIndexOfThisThing = (uint32)Index >> SCRIPT_THING_REFERENCE_SHIFT;
 
     // a miss breaks out to the one `return -1`: the original has a single exit for every miss, and its own return for each hit
     switch (ArrayToUse)
@@ -585,14 +585,14 @@ void CScriptState::ClearSpaceForMissionEntity(const CVector& Coors, CEntity* pEn
     static CColPoint aTempColPoints[MAX_COLLISION_POINTS];
 
     float Range;
-    Int16 NumberOfCollisions;
-    Int32 NumOfCollisionsForCurrentEnt;
+    int16 NumberOfCollisions;
+    int32 NumOfCollisionsForCurrentEnt;
     CEntity* pCollidingEnts[SCRIPT_MAX_ENTITIES_FOUND];
     CEntity* pCurrentEnt;
 
     CPed* pPed;
     CVehicle* pVehicle;
-    UInt16 loop;
+    uint16 loop;
 
     CBaseModelInfo* pModelInfo; // unused
 
@@ -697,7 +697,7 @@ void CScriptState::ClearSpaceForMissionEntity(const CVector& Coors, CEntity* pEn
 int32 CScriptState::AddScriptSearchLight(float NewSourceX, float NewSourceY, float NewSourceZ, CEntity* pSourceEntity, float NewPointAtX, float NewPointAtY, float NewPointAtZ,
                                          float NewRadius, float NewSourceRadius)
 {
-    UInt32 Index = 0;
+    uint32 Index = 0;
 
     // as in AddScriptEffectSystem, no found test: a full array writes past its end
     while ((ScriptSearchLightArray[Index].bUsed) && (Index < NUM_SCRIPT_SEARCHLIGHTS))
@@ -739,7 +739,7 @@ int32 CScriptState::AddScriptSearchLight(float NewSourceX, float NewSourceY, flo
     return GetNewUniqueScriptThingIndex(Index, SCRIPT_THING_SEARCHLIGHT);
 }
 
-bool CScriptState::IsPointWithinSearchLight(CVector& Position, Int32 ActualSearchlightIndex)
+bool CScriptState::IsPointWithinSearchLight(CVector& Position, int32 ActualSearchlightIndex)
 {
     CVector ForwardEllipseUnitVector, SideEllipseUnitVector, vecCentreOfEllipseToPoint;
     float fLengthOfForwardVector, fLengthOfSideVector;
@@ -810,7 +810,7 @@ void CScriptState::AttachSearchlightToSearchlightObject(int32 ScriptSearchLightI
 
 void CScriptState::ProcessAllSearchLights()
 {
-    UInt8 loop;
+    uint8 loop;
     script_searchlight_struct* pSearchLight;
     CVector vecDiff, vecTranslation;
     float DistanceToPoint;
@@ -919,7 +919,7 @@ void CScriptState::ProcessAllSearchLights()
 
 void CScriptState::RenderAllSearchLights()
 {
-    UInt8 loop;
+    uint8 loop;
     CEntity* pLightSource;
     CVector vecSearchLightSource;
 
@@ -955,7 +955,7 @@ void CScriptState::RenderAllSearchLights()
     }
 }
 
-void CScriptState::ScriptConnectLodsFunction(Int32 ObjectId1, Int32 ObjectId2)
+void CScriptState::ScriptConnectLodsFunction(int32 ObjectId1, int32 ObjectId2)
 {
     CObject *pObj, *pSecondObj;
 

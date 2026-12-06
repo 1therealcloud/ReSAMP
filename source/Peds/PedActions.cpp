@@ -159,7 +159,7 @@ bool CPed::GiveAndArmWeapon(int iWeapon, int iAmmo)
     int iModel = GetWeaponModel(iWeapon);
     if (iModel == -1 || !LoadModel(iModel))
         return false;
-    GiveWeapon((eWeaponType)iWeapon, (UInt32)iAmmo, true);
+    GiveWeapon((eWeaponType)iWeapon, (uint32)iAmmo, true);
     SetArmedWeapon(iWeapon);
     return true;
 }
@@ -188,7 +188,7 @@ bool CPed::ApplyScriptAnimation(const char* szLib, const char* szName, float fDe
     if (!CAnimManager::GetAnimation(szName, CAnimManager::GetAnimationBlock(iBlock)))
         return false;
 
-    Int32 flags = ABA_FLAG_ISPARTIAL;
+    int32 flags = ABA_FLAG_ISPARTIAL;
     if (bLoop || (iTime > 0 && !bFreeze))
         flags |= ABA_FLAG_ISLOOPED;
     if (bLockX)

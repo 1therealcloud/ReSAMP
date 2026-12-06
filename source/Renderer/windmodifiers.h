@@ -28,20 +28,20 @@ public:
     };
 
     CVector Coors;    // 0x0
-    Int32 Type;       // 0xc
+    int32 Type;       // 0xc
     float Multiplier; // 0x10
 };
 
 class CWindModifiers
 {
 public:
-    static Int32 Number;
+    static int32 Number;
     static CWindModifier Array[NUM_WINDMODIFIERS];
 
     static void Update()
     {
         Number = 0;
     }
-    static void RegisterOne(CVector Coors, Int32 Type, float Multiplier);
+    static void RegisterOne(CVector Coors, int32 Type, float Multiplier);
     static bool FindWindModifier(CVector Coors, float* pX, float* pY);
 };

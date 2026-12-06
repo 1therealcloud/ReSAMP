@@ -27,7 +27,7 @@ void SetBrightMarkerColours(float Mult);
 void ReSetAmbientAndDirectionalColours();
 void DeActivateDirectional();
 void ActivateDirectional();
-void SetAmbientColoursToIndicateRoadGroup(Int32 Number);
+void SetAmbientColoursToIndicateRoadGroup(int32 Number);
 void SetFullAmbient();
 void SetAmbientColours();
 void SetAmbientColours(RwRGBAReal* pRgba);

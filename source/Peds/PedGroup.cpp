@@ -778,7 +778,7 @@ void CPedGroupIntelligence::SetTask(CPed* pPed, const CTask& Task, CPedTaskPair*
     }
 }
 
-void CPedGroupIntelligence::SetTask(Int32 Index, const CTask& Task, CPedTaskPair* p, const int iSlot, const bool bForce)
+void CPedGroupIntelligence::SetTask(int32 Index, const CTask& Task, CPedTaskPair* p, const int iSlot, const bool bForce)
 {
     if (p[Index].m_pTask && (bForce || p[Index].m_pTask->GetTaskType() != Task.GetTaskType()))
     {
@@ -906,7 +906,7 @@ void CPedGroupIntelligence::ReportAllBarScriptTasksFinished()
 
 void CPedGroupIntelligence::ReportAllTasksFinished(CPedTaskPair* pPedTaskPairs)
 {
-    for (Int32 i = 0; i < CPedGroupMembership::MAX_NUM_MEMBERS; i++)
+    for (int32 i = 0; i < CPedGroupMembership::MAX_NUM_MEMBERS; i++)
     {
         if (pPedTaskPairs[i].m_pTask)
         {
@@ -2616,7 +2616,7 @@ float CPedGroup::FindDistanceToFurthestMember()
     CPed* pLeader = m_membership.GetLeader();
     if (pLeader)
     {
-        for (Int32 M = 0; M < CPedGroupMembership::LEADER; M++)
+        for (int32 M = 0; M < CPedGroupMembership::LEADER; M++)
         {
             CPed* pPed = m_membership.GetMember(M);
             if (pPed)
@@ -2634,7 +2634,7 @@ float CPedGroup::FindDistanceToNearestMember(CPed** ppNearestPed)
     CPed* pLeader = m_membership.GetLeader();
     if (pLeader)
     {
-        for (Int32 M = 0; M < CPedGroupMembership::LEADER; M++)
+        for (int32 M = 0; M < CPedGroupMembership::LEADER; M++)
         {
             CPed* pPed = m_membership.GetMember(M);
             if (pPed)
@@ -2654,7 +2654,7 @@ float CPedGroup::FindDistanceToNearestMember(CPed** ppNearestPed)
 // c098d0, ms_activeGroups), then the header constants and ms_groups
 CPedGroup CPedGroups::ms_groups[MAX_NUM_GROUPS];
 bool CPedGroups::ms_activeGroups[MAX_NUM_GROUPS];
-UInt16 CPedGroups::ScriptReferenceIndex[MAX_NUM_GROUPS];
+uint16 CPedGroups::ScriptReferenceIndex[MAX_NUM_GROUPS];
 
 int32 CPedGroups::AddGroup()
 {
@@ -2694,7 +2694,7 @@ void CPedGroups::Init()
 
 void CPedGroups::CleanUpForShutDown()
 {
-    UInt32 i;
+    uint32 i;
     for (i = 0; i < MAX_NUM_GROUPS; i++)
     {
         ms_groups[i].Flush();

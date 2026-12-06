@@ -37,7 +37,7 @@ public:
     float m_FlightDirection;                // 0x9b4
     float m_FlightDirectionAvoidingTerrain; // 0x9b8
     float m_OldTilt;                        // 0x9bc
-    UInt32 m_OnGroundTimer;                 // 0x9c0
+    uint32 m_OnGroundTimer;                 // 0x9c0
     float m_fEngineSpeed;                   // 0x9c4
     float m_fPropellerAngle;                // 0x9c8
     float m_fLGearAngle;                    // 0x9cc
@@ -60,7 +60,7 @@ public:
     static float PLANE_MAX_PROP_SPEED;
     static float PLANE_ROC_PROP_SPEED;
 
-    CPlane(int, UInt8);
+    CPlane(int, uint8);
     virtual ~CPlane();
     virtual void ProcessControl();
     virtual void ProcessControlInputs(uint8 CtrlNum);

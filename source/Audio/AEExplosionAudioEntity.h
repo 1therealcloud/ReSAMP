@@ -10,7 +10,7 @@ class CVector;
 
 class CAEExplosionAudioEntity : public CAEAudioEntity
 {
-    Int8 m_nLastExplosionFrequencyIndex;
+    int8 m_nLastExplosionFrequencyIndex;
 
 public:
     CAEExplosionAudioEntity()
@@ -20,5 +20,5 @@ public:
     ~CAEExplosionAudioEntity() {}
     static void StaticInitialise();
     void AddAudioEvent(tAudioEvent AudioEvent, CVector& vPosition, float fVolumeOffsetdB);
-    virtual void UpdateParameters(CAESound* pSound, Int16 PlayTime);
+    virtual void UpdateParameters(CAESound* pSound, int16 PlayTime);
 };

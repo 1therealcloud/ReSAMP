@@ -40,7 +40,7 @@
 
 #include <stdio.h>
 
-UInt16 CRadar::MapLegendCounter;
+uint16 CRadar::MapLegendCounter;
 // slots in the txd store
 int32 gRadarTextures[RADAR_NUM_TILES * RADAR_NUM_TILES];
 
@@ -126,7 +126,7 @@ sFilename RadarBlipSpriteFilenames[MAX_RADAR_SPRITE_BLIPS] = {
     {"radar_spray", ""},
 };
 
-Int16 CRadar::MapLegendList[NUM_RADAR_TRACES];
+int16 CRadar::MapLegendList[NUM_RADAR_TRACES];
 CRGBA CRadar::ArrowBlipColour[6];
 sRadarTrace CRadar::ms_RadarTrace[NUM_RADAR_TRACES];
 CVector2D CRadar::vec2DRadarOrigin;
@@ -207,7 +207,7 @@ void CRadar::InitFrontEndMap()
     vec2DRadarOrigin.x = vec2DRadarOrigin.y = 0.0f;
     m_radarRange = RADAR_FRONTEND_MAP_RANGE;
 
-    for (UInt16 i = 0; i < NUM_RADAR_TRACES; i++)
+    for (uint16 i = 0; i < NUM_RADAR_TRACES; i++)
     {
         MapLegendList[i] = 0;
     }
@@ -244,7 +244,7 @@ void CRadar::AddBlipToLegendList(bool ArrowBlip, int32 BlipIndex)
 
         {
             bool IsFound = false;
-            for (UInt16 c = 0; c < NUM_RADAR_TRACES; c++)
+            for (uint16 c = 0; c < NUM_RADAR_TRACES; c++)
             {
                 if (type_of_blip == MapLegendList[c])
                     IsFound = true;
@@ -257,7 +257,7 @@ void CRadar::AddBlipToLegendList(bool ArrowBlip, int32 BlipIndex)
 
                 if (ArrowBlip)
                 {
-                    UInt32 BlipColour = GetRadarTraceColour(ms_RadarTrace[BlipIndex].nColour, ms_RadarTrace[BlipIndex].bBright, ms_RadarTrace[BlipIndex].bFriendly);
+                    uint32 BlipColour = GetRadarTraceColour(ms_RadarTrace[BlipIndex].nColour, ms_RadarTrace[BlipIndex].bBright, ms_RadarTrace[BlipIndex].bFriendly);
                     ArrowBlipColour[-type_of_blip] = CRGBA(BlipColour >> 24, (BlipColour >> 16) & 0xff, (BlipColour >> 8) & 0xff, 255);
                 }
             }
@@ -291,13 +291,13 @@ int32 CRadar::GetNewUniqueBlipIndex(int32 ArrayIndex)
 
 int32 CRadar::GetActualBlipArrayIndex(int32 Index)
 {
-    UInt32 ReferenceIndexOfThisBlip;
+    uint32 ReferenceIndexOfThisBlip;
     int32 ArrayIndex;
 
     if (Index == -1)
         return -1;
     ArrayIndex = (Index & BLIP_INDEX_MASK);
-    ReferenceIndexOfThisBlip = (UInt32)Index >> BLIP_REFERENCE_SHIFT;
+    ReferenceIndexOfThisBlip = (uint32)Index >> BLIP_REFERENCE_SHIFT;
     if (ReferenceIndexOfThisBlip == ms_RadarTrace[ArrayIndex].ReferenceIndex)
     {
         if (ms_RadarTrace[ArrayIndex].bTrackingBlip)
@@ -311,7 +311,7 @@ int32 CRadar::GetActualBlipArrayIndex(int32 Index)
 
 // prints the entry's name next to its icon. Original bug: the sprites without a name (0 to 2, 4 and 56) leave pText
 // unset, and PrintString still gets it
-void CRadar::DrawLegend(Int32 x_position, Int32 y_position, Int32 legend_list_num)
+void CRadar::DrawLegend(int32 x_position, int32 y_position, int32 legend_list_num)
 {
     char* pText;
     switch (legend_list_num)
@@ -520,8 +520,8 @@ void CRadar::DrawLegend(Int32 x_position, Int32 y_position, Int32 legend_list_nu
     }
     else
     {
-        static UInt32 LastFlash = 0;
-        static UInt8 WhichToDisplay = 0;
+        static uint32 LastFlash = 0;
+        static uint8 WhichToDisplay = 0;
         CRGBA thisBlipColour = ArrowBlipColour[-legend_list_num];
 
         if (GETTIMEINMILLISECONDS() - LastFlash > LEGEND_ARROW_SHAPE_TIME)
@@ -603,11 +603,11 @@ void CRadar::LimitToMap(float* pXPos, float* pYPos)
         *pYPos = (RsGlobal.screenHeight * gfHudScaleY) * (limit_amount + FrontEndMenuManager.MAP_OFFSET_Y);
 }
 
-UInt8 CRadar::CalculateBlipAlpha(float AlphaMultiplier)
+uint8 CRadar::CalculateBlipAlpha(float AlphaMultiplier)
 {
     if (FrontEndMenuManager.DisplayingMap)
         return 255;
-    UInt32 FadeVal = 255.0f * (AlphaMultiplier / 6.0f);
+    uint32 FadeVal = 255.0f * (AlphaMultiplier / 6.0f);
     FadeVal = CMaths::Max(70.0f, 255 - FadeVal);
     return FadeVal;
 }
@@ -698,9 +698,9 @@ void CRadar::CalculateCachedSinCos()
     }
 }
 
-int32 CRadar::SetCoordBlip(eBlipType BlpType, CVector vecPosition, UInt32 nColour, eBlipDisplay DispFlag, Char* pScriptName)
+int32 CRadar::SetCoordBlip(eBlipType BlpType, CVector vecPosition, uint32 nColour, eBlipDisplay DispFlag, char* pScriptName)
 {
-    UInt32 Index = 0;
+    uint32 Index = 0;
 
     while (ms_RadarTrace[Index].bTrackingBlip && Index < NUM_RADAR_TRACES)
         Index++;
@@ -728,9 +728,9 @@ int32 CRadar::SetCoordBlip(eBlipType BlpType, CVector vecPosition, UInt32 nColou
     return -1;
 }
 
-int32 CRadar::SetShortRangeCoordBlip(eBlipType BlpType, CVector vecPosition, UInt32 nColour, eBlipDisplay DispFlag, Char* pScriptName)
+int32 CRadar::SetShortRangeCoordBlip(eBlipType BlpType, CVector vecPosition, uint32 nColour, eBlipDisplay DispFlag, char* pScriptName)
 {
-    Int32 UniqueIndex, ActualIndex;
+    int32 UniqueIndex, ActualIndex;
 
     UniqueIndex = SetCoordBlip(BlpType, vecPosition, nColour, DispFlag, pScriptName);
     if (UniqueIndex == -1)
@@ -740,9 +740,9 @@ int32 CRadar::SetShortRangeCoordBlip(eBlipType BlpType, CVector vecPosition, UIn
     return UniqueIndex;
 }
 
-int32 CRadar::SetEntityBlip(eBlipType BlpType, Int32 IndexInPool, UInt32 nColour, eBlipDisplay DispFlag, Char* pScriptName)
+int32 CRadar::SetEntityBlip(eBlipType BlpType, int32 IndexInPool, uint32 nColour, eBlipDisplay DispFlag, char* pScriptName)
 {
-    UInt32 Index = 0;
+    uint32 Index = 0;
 
     while (ms_RadarTrace[Index].bTrackingBlip && Index < NUM_RADAR_TRACES)
         Index++;
@@ -772,7 +772,7 @@ int32 CRadar::SetEntityBlip(eBlipType BlpType, Int32 IndexInPool, UInt32 nColour
     return -1;
 }
 
-void CRadar::ChangeBlipColour(int32 nIndex, UInt32 nNewColour)
+void CRadar::ChangeBlipColour(int32 nIndex, uint32 nNewColour)
 {
     int32 ActualIndex;
     ActualIndex = GetActualBlipArrayIndex(nIndex);
@@ -903,7 +903,7 @@ void CRadar::SetBlipSprite(int32 nIndex, int32 BlipSprite)
         ms_RadarTrace[ActualIndex].nBlipSprite = BlipSprite;
 }
 
-void CRadar::ShowRadarTraceWithHeight(float fXPos, float fYPos, UInt32 Size, UInt8 R, UInt8 G, UInt8 B, UInt8 A, uint8 h)
+void CRadar::ShowRadarTraceWithHeight(float fXPos, float fYPos, uint32 Size, uint8 R, uint8 G, uint8 B, uint8 A, uint8 h)
 {
     if (FrontEndMenuManager.DisplayingMap)
     {
@@ -936,12 +936,12 @@ void CRadar::ShowRadarTraceWithHeight(float fXPos, float fYPos, UInt32 Size, UIn
     }
 }
 
-void CRadar::ShowRadarMarker(CVector vecTargetPos, UInt32 nColour, float fScale)
+void CRadar::ShowRadarMarker(CVector vecTargetPos, uint32 nColour, float fScale)
 {
     // drew script debug lines, which were empty
 }
 
-UInt32 CRadar::GetRadarTraceColour(UInt32 nColourIndex, bool bBrightness, bool bFriend)
+uint32 CRadar::GetRadarTraceColour(uint32 nColourIndex, bool bBrightness, bool bFriend)
 {
     unsigned int nNetColour;
     if (NetHook_RadarTraceColour(nColourIndex, &nNetColour)) // sa-mp: player colour table
@@ -981,7 +981,7 @@ UInt32 CRadar::GetRadarTraceColour(UInt32 nColourIndex, bool bBrightness, bool b
     }
 }
 
-void CRadar::DrawRotatingRadarSprite(CSprite2d* pSprite, float fXPos, float fYPos, float angle, UInt32 Width, UInt32 Height, CRGBA colour)
+void CRadar::DrawRotatingRadarSprite(CSprite2d* pSprite, float fXPos, float fYPos, float angle, uint32 Width, uint32 Height, CRGBA colour)
 {
     if (FrontEndMenuManager.DisplayingMap)
     {
@@ -1012,7 +1012,7 @@ void CRadar::DrawYouAreHereSprite(float fXPos, float fYPos)
     uint32 HalfSizeX;
     uint32 HalfSizeY;
 
-    static UInt32 LastFlash;
+    static uint32 LastFlash;
     static bool ToDisplayPlayer = true;
 
     if (ToDisplayPlayer)
@@ -1394,7 +1394,7 @@ void CRadar::Draw3dMarkers()
     {
         if (ms_RadarTrace[nTrace].bTrackingBlip)
         {
-            UInt32 BlipColour = GetRadarTraceColour(ms_RadarTrace[nTrace].nColour, ms_RadarTrace[nTrace].bBright, ms_RadarTrace[nTrace].bFriendly);
+            uint32 BlipColour = GetRadarTraceColour(ms_RadarTrace[nTrace].nColour, ms_RadarTrace[nTrace].bBright, ms_RadarTrace[nTrace].bFriendly);
             switch (ms_RadarTrace[nTrace].BlipType)
             {
                 case BLIPTYPE_CONTACT:
@@ -1507,7 +1507,7 @@ void CRadar::SetRadarMarkerState(int32 ActualIndex, bool NewState)
     }
 }
 
-void CRadar::DrawRadarSprite(UInt16 SpriteID, float fXPos, float fYPos, UInt8 Alpha)
+void CRadar::DrawRadarSprite(uint16 SpriteID, float fXPos, float fYPos, uint8 Alpha)
 {
     if (FrontEndMenuManager.DisplayingMap)
     {
@@ -1516,8 +1516,8 @@ void CRadar::DrawRadarSprite(UInt16 SpriteID, float fXPos, float fYPos, UInt8 Al
         LimitToMap(&fXPos, &fYPos);
     }
 
-    UInt32 SizeX = HUD_SCALE_X(8.0f);
-    UInt32 SizeY = HUD_SCALE_Y(8.0f);
+    uint32 SizeX = HUD_SCALE_X(8.0f);
+    uint32 SizeY = HUD_SCALE_Y(8.0f);
 
     if (DisplayThisBlip(SpriteID, -99))
     {
@@ -1532,8 +1532,8 @@ void CRadar::DrawRadarSection(int32 x, int32 y)
     CVector2D pt[8];
     GetTextureCorners(x, y, pt);
 
-    Int32 xTemp = x;
-    Int32 yTemp = y;
+    int32 xTemp = x;
+    int32 yTemp = y;
     bool bOffMap = ClipRadarTileCoords(xTemp, yTemp);
 
     if (!bOffMap && !CScriptState::bPlayerIsOffTheMap)
@@ -1593,8 +1593,8 @@ void CRadar::DrawRadarSectionMap(int32 x, int32 y, CRect Pos)
     RwTexDictionary* pTxd;
     RwTexture* pTexture;
 
-    Int32 xTemp = x;
-    Int32 yTemp = y;
+    int32 xTemp = x;
+    int32 yTemp = y;
     if (!ClipRadarTileCoords(xTemp, yTemp))
     {
         tex = x + y * RADAR_NUM_TILES;
@@ -1723,7 +1723,7 @@ void CRadar::DrawCoordBlip(int32 BlipIndex, bool bDrawSpriteBlip)
 {
     sRadarTrace* p_RadarTrace = &ms_RadarTrace[BlipIndex];
 
-    UInt32 BlipColour;
+    uint32 BlipColour;
     if (p_RadarTrace->nCoordBlipAppearance == COORD_BLIP_APPEARANCE_NORMAL)
         BlipColour = GetRadarTraceColour(p_RadarTrace->nColour, p_RadarTrace->bBright, false);
     else if (p_RadarTrace->nCoordBlipAppearance == COORD_BLIP_APPEARANCE_FRIEND)
@@ -1754,7 +1754,7 @@ void CRadar::DrawCoordBlip(int32 BlipIndex, bool bDrawSpriteBlip)
         CVector2D radarPt;
         TransformRealWorldPointToRadarSpace(radarPt, CVector2D(realPosition));
         float AlphaMult = LimitRadarPoint(radarPt);
-        UInt8 BlipAlpha = CalculateBlipAlpha(AlphaMult);
+        uint8 BlipAlpha = CalculateBlipAlpha(AlphaMult);
         if (CScriptState::RadarZoomValue)
             AlphaMult = 255.0f;
         if (!p_RadarTrace->bBlipFade)
@@ -1916,7 +1916,7 @@ void CRadar::DrawEntityBlip(int32 BlipIndex, bool bDrawSpriteBlip)
             WorldPosition = pPickup->GetCoors();
         }
 
-        UInt32 nEntColour = GetRadarTraceColour(ms_RadarTrace[BlipIndex].nColour, ms_RadarTrace[BlipIndex].bBright, ms_RadarTrace[BlipIndex].bFriendly);
+        uint32 nEntColour = GetRadarTraceColour(ms_RadarTrace[BlipIndex].nColour, ms_RadarTrace[BlipIndex].bBright, ms_RadarTrace[BlipIndex].bFriendly);
 
         if (ms_RadarTrace[BlipIndex].nBlipDisplayFlag == BLIPDISPLAY_BOTH || ms_RadarTrace[BlipIndex].nBlipDisplayFlag == BLIPDISPLAY_MARKERONLY)
         {
@@ -2061,9 +2061,9 @@ void CRadar::DrawEntityBlip(int32 BlipIndex, bool bDrawSpriteBlip)
     }
 }
 
-void CRadar::ClearBlipForEntity(eBlipType BlpType, Int32 IndexInPool)
+void CRadar::ClearBlipForEntity(eBlipType BlpType, int32 IndexInPool)
 {
-    UInt32 ActualIndex;
+    uint32 ActualIndex;
 
     for (ActualIndex = 0; ActualIndex < NUM_RADAR_TRACES; ActualIndex++)
     {
@@ -2175,10 +2175,10 @@ void CRadar::DrawBlips()
     float PlayerHeading;
     int32 nTrace;
 
-    Int32 top = HUD_SCALE_Y(60.0f);
-    Int32 bottom = RsGlobal.screenHeight - HUD_SCALE_Y(60.0f);
-    Int32 left = HUD_SCALE_X(60.0f);
-    Int32 right = RsGlobal.screenWidth - HUD_SCALE_X(60.0f);
+    int32 top = HUD_SCALE_Y(60.0f);
+    int32 bottom = RsGlobal.screenHeight - HUD_SCALE_Y(60.0f);
+    int32 left = HUD_SCALE_X(60.0f);
+    int32 right = RsGlobal.screenWidth - HUD_SCALE_X(60.0f);
 
     SetupAirstripBlips();
 
@@ -2285,7 +2285,7 @@ void CRadar::DrawBlips()
 
     if (!FrontEndMenuManager.DisplayingMap)
     {
-        for (Int32 Player = 0; Player < 2; Player++)
+        for (int32 Player = 0; Player < 2; Player++)
         {
             if (FindPlayerPed(Player))
             {

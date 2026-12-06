@@ -12,11 +12,11 @@
 // original has them after the counts (c87acc, c87acd)
 bool CCullZones::bMilitaryZonesDisabled;
 bool CCullZones::bRenderCullzones;
-Int32 CCullZones::NumAttributeZones;
-Int32 CCullZones::NumMirrorAttributeZones;
-Int32 CCullZones::NumTunnelAttributeZones;
-Int32 CCullZones::CurrentFlags_Camera;
-Int32 CCullZones::CurrentFlags_Player;
+int32 CCullZones::NumAttributeZones;
+int32 CCullZones::NumMirrorAttributeZones;
+int32 CCullZones::NumTunnelAttributeZones;
+int32 CCullZones::CurrentFlags_Camera;
+int32 CCullZones::CurrentFlags_Player;
 CAttributeZone CCullZones::aAttributeZones[NUM_ATTRIBUTE_ZONES];
 CAttributeZone CCullZones::aTunnelAttributeZones[NUM_TUNNEL_ATTRIBUTE_ZONES];
 CMirrorAttributeZone CCullZones::aMirrorAttributeZones[NUM_MIRROR_ATTRIBUTE_ZONES];
@@ -65,10 +65,10 @@ bool CZoneDef::IsPointWithin(CVector TestCoors)
     return false;
 }
 
-Int32 CCullZones::FindAttributesForCoors(CVector TestCoors)
+int32 CCullZones::FindAttributesForCoors(CVector TestCoors)
 {
-    Int32 Zone;
-    Int32 Flags = 0;
+    int32 Zone;
+    int32 Flags = 0;
 
     for (Zone = 0; Zone < NumAttributeZones; Zone++)
     {
@@ -81,10 +81,10 @@ Int32 CCullZones::FindAttributesForCoors(CVector TestCoors)
     return Flags;
 }
 
-Int32 CCullZones::FindTunnelAttributesForCoors(CVector TestCoors)
+int32 CCullZones::FindTunnelAttributesForCoors(CVector TestCoors)
 {
-    Int32 Zone;
-    Int32 Flags = 0;
+    int32 Zone;
+    int32 Flags = 0;
 
     for (Zone = 0; Zone < NumTunnelAttributeZones; Zone++)
     {
@@ -99,7 +99,7 @@ Int32 CCullZones::FindTunnelAttributesForCoors(CVector TestCoors)
 
 CMirrorAttributeZone* CCullZones::FindMirrorAttributesForCoors(CVector TestCoors)
 {
-    for (Int32 Zone = 0; Zone < NumMirrorAttributeZones; Zone++)
+    for (int32 Zone = 0; Zone < NumMirrorAttributeZones; Zone++)
     {
         if (aMirrorAttributeZones[Zone].ZoneDef.IsPointWithin(TestCoors))
         {
@@ -112,7 +112,7 @@ CMirrorAttributeZone* CCullZones::FindMirrorAttributesForCoors(CVector TestCoors
 
 CAttributeZone* CCullZones::FindZoneWithStairsAttributeForPlayer()
 {
-    Int32 Zone;
+    int32 Zone;
     CVector TestCoors = FindPlayerCoors();
 
     for (Zone = 0; Zone < NumAttributeZones; Zone++)
@@ -126,7 +126,7 @@ CAttributeZone* CCullZones::FindZoneWithStairsAttributeForPlayer()
     return NULL;
 }
 
-void CCullZones::AddTunnelAttributeZone(const CVector& posn, float ArgVec1X, float ArgVec1Y, float ArgMinZ, float ArgVec2X, float ArgVec2Y, float ArgMaxZ, UInt16 ArgFlags)
+void CCullZones::AddTunnelAttributeZone(const CVector& posn, float ArgVec1X, float ArgVec1Y, float ArgMinZ, float ArgVec2X, float ArgVec2Y, float ArgMaxZ, uint16 ArgFlags)
 {
     aTunnelAttributeZones[NumTunnelAttributeZones].ZoneDef.CornerX = posn.x - ArgVec1X - ArgVec2X;
     aTunnelAttributeZones[NumTunnelAttributeZones].ZoneDef.CornerY = posn.y - ArgVec1Y - ArgVec2Y;
@@ -141,7 +141,7 @@ void CCullZones::AddTunnelAttributeZone(const CVector& posn, float ArgVec1X, flo
     NumTunnelAttributeZones++;
 }
 
-void CCullZones::AddMirrorAttributeZone(const CVector& posn, float ArgVec1X, float ArgVec1Y, float ArgMinZ, float ArgVec2X, float ArgVec2Y, float ArgMaxZ, UInt16 ArgFlags,
+void CCullZones::AddMirrorAttributeZone(const CVector& posn, float ArgVec1X, float ArgVec1Y, float ArgMinZ, float ArgVec2X, float ArgVec2Y, float ArgMaxZ, uint16 ArgFlags,
                                         float ArgMirrorV, float ArgMirrorNormalX, float ArgMirrorNormalY, float ArgMirrorNormalZ)
 {
     aMirrorAttributeZones[NumMirrorAttributeZones].ZoneDef.CornerX = posn.x - ArgVec1X - ArgVec2X;
@@ -233,8 +233,8 @@ void CCullZones::Update()
     }
 }
 
-void CCullZones::AddCullZone(const CVector& posn, float ArgVec1X, float ArgVec1Y, float ArgMinZ, float ArgVec2X, float ArgVec2Y, float ArgMaxZ, UInt16 ArgFlags,
-                             Int16 ArgWantedLevelDrop)
+void CCullZones::AddCullZone(const CVector& posn, float ArgVec1X, float ArgVec1Y, float ArgMinZ, float ArgVec2X, float ArgVec2Y, float ArgMaxZ, uint16 ArgFlags,
+                             int16 ArgWantedLevelDrop)
 {
     if ((ArgFlags & ATTRZONE_TUNNELTRANSITION) || (ArgFlags & ATTRZONE_TUNNEL))
     {

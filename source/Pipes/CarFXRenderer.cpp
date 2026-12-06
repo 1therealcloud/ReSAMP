@@ -107,7 +107,7 @@ RwBool CCarFXRenderer::InitialiseDirtTexture()
         RwRaster* pDirtRaster = RwTextureGetRaster(ms_aDirtTextures[i]);
         RwUInt8* pPixelData = RwRasterLock(pDirtRaster, 0, rwRASTERLOCKREADWRITE);
 
-        UInt32 pixelIndex = 0;
+        uint32 pixelIndex = 0;
         float scale, invScale;
 
         // texture i fades the grunge from white (i = 0, clean) towards the full texture: each colour is i/16 of
@@ -139,7 +139,7 @@ RwBool CCarFXRenderer::InitialiseDirtTexture()
 // pData is the dirt level: the index of the dirt texture to use
 RpMaterial* CCarFXRenderer::MaterialRemapDirtCB(RpMaterial* pMaterial, void* pData)
 {
-    UInt32 dirtLevel = (UInt32)(u_native)pData;
+    uint32 dirtLevel = (uint32)(u_native)pData;
     RwTexture* pTexture = RpMaterialGetTexture(pMaterial);
 
     if (pTexture)
@@ -153,7 +153,7 @@ RpMaterial* CCarFXRenderer::MaterialRemapDirtCB(RpMaterial* pMaterial, void* pDa
     return pMaterial;
 }
 
-void CCarFXRenderer::RemapDirt(CVehicleModelInfo* pModelInfo, UInt32 dirtLevel)
+void CCarFXRenderer::RemapDirt(CVehicleModelInfo* pModelInfo, uint32 dirtLevel)
 {
     // every slot of the model's dirt materials (m_aDirtMaterials): 16 here, where Android has 64
     for (int32 i = 0; i < 16; i++)

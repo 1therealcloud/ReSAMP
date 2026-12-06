@@ -43,8 +43,8 @@ public:
     uint8 CarColsNum[NUM_GRID_CAR_COLOURS];
     uint8 type;
     char Item[MAX_MENU_COLUMNS][MAX_MENU_ITEMS][MENU_ITEM_TEXT_LENGTH];
-    Int32 FirstNumberToInsert[MAX_MENU_COLUMNS][MAX_MENU_ITEMS];
-    Int32 SecondNumberToInsert[MAX_MENU_COLUMNS][MAX_MENU_ITEMS];
+    int32 FirstNumberToInsert[MAX_MENU_COLUMNS][MAX_MENU_ITEMS];
+    int32 SecondNumberToInsert[MAX_MENU_COLUMNS][MAX_MENU_ITEMS];
     char ColumnHeader[MAX_MENU_COLUMNS][MENU_ITEM_TEXT_LENGTH];
     char MainHeader[MENU_ITEM_TEXT_LENGTH];
     bool ItemActive[MAX_MENU_ITEMS];
@@ -92,7 +92,7 @@ public:
     static void ActivateOneItem(uint8 id, uint8 item, bool active);
     static void SetColumnHeader(uint8 id, uint8 column, char* Item);
     static void InsertOneMenuItem(uint8 id, uint8 column, uint8 item, char* Item);
-    static void InsertOneMenuItemWithNumber(UInt8 MenuIndex, UInt8 ColumnIndex, UInt8 RowIndex, char* String, Int32 FirstNumber, Int32 SecondNumber);
+    static void InsertOneMenuItemWithNumber(uint8 MenuIndex, uint8 ColumnIndex, uint8 RowIndex, char* String, int32 FirstNumber, int32 SecondNumber);
     static void InsertMenu(uint8 id, uint8 column, char* Header, char* Item1, char* Item2, char* Item3, char* Item4, char* Item5, char* Item6, char* Item7, char* Item8,
                            char* Item9, char* Item10, char* Item11, char* Item12);
     static void SetColumnWidth(uint8 id, uint8 column, uint16 size);

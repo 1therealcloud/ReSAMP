@@ -241,7 +241,7 @@ void CEntryExitManager::SetEntryExitFlagWithIndex(const int32 index, uint32 flag
 }
 
 int32 CEntryExitManager::AddOne(float px, float py, float pz, float prot, float wx, float wy, float wz, float spawnx, float spawny, float spawnz, float spawnrot, int32 areacode,
-                                int32 flags, int32 extracol, int32 openTime, int32 shutTime, Int32 ArgNumRandomPedsToCreate, const char* p_cTitle)
+                                int32 flags, int32 extracol, int32 openTime, int32 shutTime, int32 ArgNumRandomPedsToCreate, const char* p_cTitle)
 {
     int i;
 
@@ -854,31 +854,31 @@ void CEntryExit::RequestAmbientPeds()
 
     if (!stricmp("bar1", cTitle))
     {
-        Int32 Array[8] = {12, 56, 93, 101, 20, 22, 58, 60};
+        int32 Array[8] = {12, 56, 93, 101, 20, 22, 58, 60};
         CStreaming::StreamPedsIntoRandomSlots(Array);
     }
 
     if (!stricmp("strip2", cTitle))
     {
-        Int32 Array[8] = {256, 257, -1, -1, -1, -1, -1, -1};
+        int32 Array[8] = {256, 257, -1, -1, -1, -1, -1, -1};
         CStreaming::StreamPedsIntoRandomSlots(Array);
     }
 
     if (!stricmp("LAstrip", cTitle))
     {
-        Int32 Array[8] = {87, 244, 246, -1, -1, -1, -1, -1};
+        int32 Array[8] = {87, 244, 246, -1, -1, -1, -1, -1};
         CStreaming::StreamPedsIntoRandomSlots(Array);
     }
 
     if (!stricmp("MAFCAS", cTitle))
     {
-        Int32 Array[8] = {9, 40, 59, 98, 56, 82, 95, 14};
+        int32 Array[8] = {9, 40, 59, 98, 56, 82, 95, 14};
         CStreaming::StreamPedsIntoRandomSlots(Array);
     }
 
     if (!stricmp("TRICAS", cTitle))
     {
-        Int32 Array[8] = {12, 20, 38, 43, 94, 91, 58, 83};
+        int32 Array[8] = {12, 20, 38, 43, 94, 91, 58, 83};
         CStreaming::StreamPedsIntoRandomSlots(Array);
     }
 }

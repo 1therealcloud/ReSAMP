@@ -7,7 +7,7 @@
 // from this binary, where Android's is written for OpenAL: the original fills a DirectSound buffer through Lock and
 // Unlock, this one the mixer's buffer (AEAudioMixer.h)
 
-CAEStaticChannel::CAEStaticChannel(UInt16 channelID, bool bHardwareMixing, UInt32 frequency, UInt16 bitsPerSample) : CAEAudioChannel(channelID, frequency, bitsPerSample)
+CAEStaticChannel::CAEStaticChannel(uint16 channelID, bool bHardwareMixing, uint32 frequency, uint16 bitsPerSample) : CAEAudioChannel(channelID, frequency, bitsPerSample)
 {
     m_bHardwareMixing = bHardwareMixing;
     m_bNeedData = false;
@@ -20,7 +20,7 @@ CAEStaticChannel::~CAEStaticChannel()
 }
 
 // Android's statement order, with the bool written as an if/else
-void CAEStaticChannel::Play(Int16 StartOffsetMs, Int8 SoundFlags, float freqFac)
+void CAEStaticChannel::Play(int16 StartOffsetMs, int8 SoundFlags, float freqFac)
 {
     if ((!m_bLooping || !m_dwLoopStart) && StartOffsetMs)
     {
@@ -38,11 +38,11 @@ void CAEStaticChannel::Play(Int16 StartOffsetMs, Int8 SoundFlags, float freqFac)
 }
 
 // the buffer is new and stopped, so it's filled without the mixer's lock
-bool CAEStaticChannel::SetAudioData(void* buffer, UInt32 numBytes, UInt16 SoundID, Int16 BankSlotID, Int16 loopStartOffset, UInt16 SampleRate)
+bool CAEStaticChannel::SetAudioData(void* buffer, uint32 numBytes, uint16 SoundID, int16 BankSlotID, int16 loopStartOffset, uint16 SampleRate)
 {
-    UInt32 bufferBytes;
+    uint32 bufferBytes;
     void* pAudioPtr;
-    UInt32 offset = 0, minSize;
+    uint32 offset = 0, minSize;
 
     if (!numBytes || !SampleRate)
         return false;
@@ -108,7 +108,7 @@ bool CAEStaticChannel::SetAudioData(void* buffer, UInt32 numBytes, UInt16 SoundI
         m_preLoopSlots = m_dwLoopStart / m_dwLoopLength + 1;
         m_plOffset = m_dwTotalBufferBytes - m_preLoopSlots * m_dwLoopLength;
 
-        for (UInt16 c = 0; c < m_dwLoopSlots - m_preLoopSlots; c++)
+        for (uint16 c = 0; c < m_dwLoopSlots - m_preLoopSlots; c++)
             memcpy((void*)((u_native)pAudioPtr + c * m_dwLoopLength), (void*)((u_native)m_pAudioData + m_dwLoopStart), m_dwLoopLength);
 
         m_dwPreLoopTime = ConvertFromBytesToMS(m_dwLoopStart);
@@ -168,7 +168,7 @@ void CAEStaticChannel::SynchPlayback()
         {
             m_pSoundBuffer->SetVolume(AE_BUFFER_VOLUME_MIN);
             if (!AESmoothFadeThread.RequestFade(m_pSoundBuffer, m_fVol, -2, false))
-                m_pSoundBuffer->SetVolume((Int32)(m_fVol * 100.0f));
+                m_pSoundBuffer->SetVolume((int32)(m_fVol * 100.0f));
         }
 
         m_pSoundBuffer->Play(m_bLooping != 0);

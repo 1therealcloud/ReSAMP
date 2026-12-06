@@ -191,23 +191,23 @@ enum
 // 0x28 bytes (GetNewUniqueBlipIndex's index * 40)
 typedef struct
 {
-    UInt32 nColour;         // 0x00
+    uint32 nColour;         // 0x00
     int32 PoolIndex;        // 0x04
     CVector position;       // 0x08
-    UInt16 ReferenceIndex;  // 0x14
+    uint16 ReferenceIndex;  // 0x14
     float fBlipMarkerScale; // 0x18
     int16 nBlipScale;       // 0x1c
     CEntryExit* pEntryExit; // 0x20
-    Int8 nBlipSprite;       // 0x24
-    UInt8 bBright : 1;      // 0x25
-    UInt8 bTrackingBlip : 1;
-    UInt8 bShortRange : 1;
-    UInt8 bFriendly : 1;
-    UInt8 bBlipRemain : 1;
-    UInt8 bBlipFade : 1;
-    UInt8 nCoordBlipAppearance : 2;
-    UInt8 nBlipDisplayFlag : 2; // 0x26
-    UInt8 BlipType : 4;
+    int8 nBlipSprite;       // 0x24
+    uint8 bBright : 1;      // 0x25
+    uint8 bTrackingBlip : 1;
+    uint8 bShortRange : 1;
+    uint8 bFriendly : 1;
+    uint8 bBlipRemain : 1;
+    uint8 bBlipFade : 1;
+    uint8 nCoordBlipAppearance : 2;
+    uint8 nBlipDisplayFlag : 2; // 0x26
+    uint8 BlipType : 4;
 } sRadarTrace;
 
 class CRadar
@@ -217,8 +217,8 @@ public:
     static float m_radarRange;
     static CRect m_radarRect;
     static CVector2D vec2DRadarOrigin;
-    static Int16 MapLegendList[NUM_RADAR_TRACES];
-    static UInt16 MapLegendCounter;
+    static int16 MapLegendList[NUM_RADAR_TRACES];
+    static uint16 MapLegendCounter;
     static CRGBA ArrowBlipColour[NUM_LEGEND_ARROW_COLOURS];
 
 private:
@@ -242,19 +242,19 @@ public:
     static bool DisplayThisBlip(int32 nIndex, int8 force);
     static float LimitRadarPoint(CVector2D& radarPt);
     static void LimitToMap(float* pXPos, float* pYPos);
-    static UInt8 CalculateBlipAlpha(float AlphaMultiplier);
+    static uint8 CalculateBlipAlpha(float AlphaMultiplier);
     static void TransformScreenSpaceToRadarPoint(CVector2D& screenPt, CVector2D& radarPt);
     static void TransformRadarPointToScreenSpace(CVector2D& screenPt, const CVector2D& radarPt);
     static void TransformRealWorldPointToRadarSpace(CVector2D& radarPt, const CVector2D& worldPt);
     static void TransformRadarPointToRealWorldSpace(CVector2D& worldPt, const CVector2D& radar);
     static void TransformRealWorldToTexCoordSpace(CVector2D& texCoord, const CVector2D& worldPt, int32 tileX, int32 tileY);
-    static UInt32 GetRadarTraceColour(UInt32 nColourIndex, bool bBrightness, bool bFriend);
-    static int32 SetCoordBlip(eBlipType BlpType, CVector vecPosition, UInt32 nColour, eBlipDisplay DispFlag, Char* pScriptName);
-    static int32 SetShortRangeCoordBlip(eBlipType BlpType, CVector vecPosition, UInt32 nColour, eBlipDisplay DispFlag, Char* pScriptName);
-    static int32 SetEntityBlip(eBlipType BlpType, Int32 IndexInPool, UInt32 nColour, eBlipDisplay DispFlag, Char* pScriptName);
-    static void ClearBlipForEntity(eBlipType BlpType, Int32 IndexInPool);
+    static uint32 GetRadarTraceColour(uint32 nColourIndex, bool bBrightness, bool bFriend);
+    static int32 SetCoordBlip(eBlipType BlpType, CVector vecPosition, uint32 nColour, eBlipDisplay DispFlag, char* pScriptName);
+    static int32 SetShortRangeCoordBlip(eBlipType BlpType, CVector vecPosition, uint32 nColour, eBlipDisplay DispFlag, char* pScriptName);
+    static int32 SetEntityBlip(eBlipType BlpType, int32 IndexInPool, uint32 nColour, eBlipDisplay DispFlag, char* pScriptName);
+    static void ClearBlipForEntity(eBlipType BlpType, int32 IndexInPool);
     static void ClearBlip(int32 nIndex);
-    static void ChangeBlipColour(int32 nIndex, UInt32 nNewColour);
+    static void ChangeBlipColour(int32 nIndex, uint32 nNewColour);
     static void ChangeBlipScale(int32 nIndex, int32 NewScale);
     static void ChangeBlipDisplay(int32 nIndex, eBlipDisplay DispFlag);
     static void SetBlipSprite(int32 nIndex, int32 BlipSprite);
@@ -265,7 +265,7 @@ public:
     static void Draw3dMarkers();
     static void InitFrontEndMap();
     static void CalculateCachedSinCos();
-    static void DrawRotatingRadarSprite(CSprite2d* pSprite, float fXPos, float fYPos, float angle, UInt32 Width, UInt32 Height, CRGBA colour);
+    static void DrawRotatingRadarSprite(CSprite2d* pSprite, float fXPos, float fYPos, float angle, uint32 Width, uint32 Height, CRGBA colour);
     static void DrawYouAreHereSprite(float fXPos, float fYPos);
     static void AddBlipToLegendList(bool ArrowBlip, int32 BlipIndex);
     static void SetRadarMarkerState(int32 ActualIndex, bool NewState);
@@ -273,22 +273,22 @@ public:
     static void SetMapCentreToPlayerCoords();
     static void DrawCoordBlip(int32 BlipIndex, bool bDrawSpriteBlip);
     static void DrawEntityBlip(int32 BlipIndex, bool bDrawSpriteBlip);
-    static void ShowRadarTraceWithHeight(float fXPos, float fYPos, UInt32 Size, UInt8 R, UInt8 G, UInt8 B, UInt8 A, uint8 h);
+    static void ShowRadarTraceWithHeight(float fXPos, float fYPos, uint32 Size, uint8 R, uint8 G, uint8 B, uint8 A, uint8 h);
     static void DrawMap();
     // PC's takes no argument: CHud::DrawRadar jumps to it with nothing pushed, and it reads none (Android's takes the
     // circle size)
     static void DrawBlips();
     static void DrawRadarSection(int32 x, int32 y);
     static void DrawRadarMap();
-    static void ShowRadarMarker(CVector vecTargetPos, UInt32 nColour, float fScale);
+    static void ShowRadarMarker(CVector vecTargetPos, uint32 nColour, float fScale);
     // PC's takes no opacity: PrintMap, its only caller, passes x, y and the rectangle
     static void DrawRadarSectionMap(int32 x, int32 y, CRect Pos);
-    static void DrawLegend(Int32 x_position, Int32 y_position, Int32 legend_list_num);
+    static void DrawLegend(int32 x_position, int32 y_position, int32 legend_list_num);
     static void DrawAreaOnRadar(const CRect& rect, const CRGBA& rgba, bool bFullMap);
     static void SetupAirstripBlips();
-    static void DrawRadarSprite(UInt16 SpriteID, float fXPos, float fYPos, UInt8 Alpha);
+    static void DrawRadarSprite(uint16 SpriteID, float fXPos, float fYPos, uint8 Alpha);
     static int32 ClipRadarPoly(CVector2D* pClipVerts, const CVector2D* pVerts);
     static bool Save();
     static bool Load();
-    static Int32 GetBlipDifferenceToPlayer(const CVector);
+    static int32 GetBlipDifferenceToPlayer(const CVector);
 };

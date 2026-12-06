@@ -41,8 +41,8 @@ enum
 class CAESound
 {
 public:
-    Int16 m_BankSlotID;
-    Int16 m_SoundID;
+    int16 m_BankSlotID;
+    int16 m_SoundID;
     CAEAudioEntity* m_pAudioEntity;
     CEntity* m_pPhysicalEntity;
     tAudioEvent m_AudioEvent;
@@ -53,42 +53,42 @@ public:
     float m_FrequencyVariance;
     CVector m_Position;
     CVector m_PositionLastFrame;
-    UInt32 m_FramePositionLastUpdated;
-    UInt32 m_TimePositionUpdated;
-    UInt32 m_TimeLastPositionUpdated;
+    uint32 m_FramePositionLastUpdated;
+    uint32 m_TimePositionUpdated;
+    uint32 m_TimeLastPositionUpdated;
     float m_fDistanceFromCamera;
     float m_fDistanceFromCameraLastFrame;
     float m_Doppler;
-    UInt8 m_FrameDelay;
-    UInt16 m_Environment;
+    uint8 m_FrameDelay;
+    uint16 m_Environment;
     uint16 m_bCurrentlyInUse;
     uint16 m_bAudioHardwareAware;
-    Int16 m_nPlayTime;
+    int16 m_nPlayTime;
     uint16 m_bPhysicallyPlaying;
     float m_ListenerVolume;
     float m_RelativePlaybackFrequency;
     uint16 m_bRequestedStopped;
     float m_fHeadroom;
-    Int16 m_nLength;
+    int16 m_nLength;
     CAESound()
     {
         m_pPhysicalEntity = NULL;
     }
-    CAESound(Int16, Int16, CAEAudioEntity*, CVector, float, float, float, float, UInt8, UInt16, float);
+    CAESound(int16, int16, CAEAudioEntity*, CVector, float, float, float, float, uint8, uint16, float);
     CAESound(CAESound&);
     ~CAESound();
     CAESound& operator=(CAESound& CS);
-    void Initialise(Int16 BankSlotID, Int16 SoundID, CAEAudioEntity* pAudioEntity, CVector Position, float Volume, float RollOffFactor, float RelativeFrequency, float Doppler,
-                    UInt8 FrameDelay, UInt16 Environment, float FrequencyVariance, Int16 PlayTime);
+    void Initialise(int16 BankSlotID, int16 SoundID, CAEAudioEntity* pAudioEntity, CVector Position, float Volume, float RollOffFactor, float RelativeFrequency, float Doppler,
+                    uint8 FrameDelay, uint16 Environment, float FrequencyVariance, int16 PlayTime);
     void NewVPSLentry();
-    void UpdateParameters(Int16 PlayTime);
+    void UpdateParameters(int16 PlayTime);
     void StopSound();
     void StopSoundAndForget();
-    Int16 GetSoundID()
+    int16 GetSoundID()
     {
         return m_SoundID;
     }
-    Int16 GetBankSlotID()
+    int16 GetBankSlotID()
     {
         return m_BankSlotID;
     }
@@ -147,11 +147,11 @@ public:
     {
         m_Doppler = doppler;
     }
-    UInt8 GetFrameDelay()
+    uint8 GetFrameDelay()
     {
         return m_FrameDelay;
     }
-    void SetFrameDelay(UInt8 frameDelay)
+    void SetFrameDelay(uint8 frameDelay)
     {
         m_FrameDelay = frameDelay;
     }
@@ -186,16 +186,16 @@ public:
     bool GetRolledOff();
     bool GetSmoothDucking();
     bool GetForcedFront();
-    void SetEnvironment(UInt16 environment)
+    void SetEnvironment(uint16 environment)
     {
         m_Environment = environment;
     }
-    void SetIndividualEnvironment(UInt16 environment, bool tf);
+    void SetIndividualEnvironment(uint16 environment, bool tf);
     void SoundHasFinished();
     void CalculateVolume();
     void CalculateFrequency();
     void UpdateFrequency();
-    void UpdatePlayTime(Int16 VirtualChannelSoundLength, Int16 VirtualChannelSoundLoopStartTime, Int16 TimeElapsed);
+    void UpdatePlayTime(int16 VirtualChannelSoundLength, int16 VirtualChannelSoundLoopStartTime, int16 TimeElapsed);
     void GetRelativePosition(CVector* pRelativePosition);
     bool GetCurrentlyInUse()
     {
@@ -213,11 +213,11 @@ public:
     {
         m_bAudioHardwareAware = aha;
     }
-    Int16 GetPlayTime()
+    int16 GetPlayTime()
     {
         return m_nPlayTime;
     }
-    void SetPlayTime(Int16 pp)
+    void SetPlayTime(int16 pp)
     {
         m_nPlayTime = pp;
     }
@@ -245,11 +245,11 @@ public:
     {
         return m_fHeadroom;
     }
-    Int16 GetLength()
+    int16 GetLength()
     {
         return m_nLength;
     }
-    void SetLength(Int16 l)
+    void SetLength(int16 l)
     {
         m_nLength = l;
     }
@@ -291,18 +291,18 @@ public:
 
 class CAESoundManager
 {
-    UInt16 m_AllocatedPhysicalChannels;
-    Int16 m_AudioHardwareHandle;
+    uint16 m_AllocatedPhysicalChannels;
+    int16 m_AudioHardwareHandle;
     CAESound m_VirtuallyPlayingSoundList[300];
     CAEPhysicallyPlayingSound* m_PhysicallyPlayingSoundList;
-    Int16* m_ChannelPosition;
+    int16* m_ChannelPosition;
     tSoundReference* m_PrioritisedSoundList;
-    Int16 m_VirtualChannelSoundLengths[300];
-    Int16 m_VirtualChannelSoundLoopStartTimes[300];
-    UInt32 m_TimeLastCalled;
+    int16 m_VirtualChannelSoundLengths[300];
+    int16 m_VirtualChannelSoundLoopStartTimes[300];
+    uint32 m_TimeLastCalled;
     bool m_GamePausedLastFrame;
     bool m_bManualPause;
-    UInt32 m_TimeLastCalledUnpaused;
+    uint32 m_TimeLastCalledUnpaused;
 
 public:
     CAESoundManager() {}
@@ -313,12 +313,12 @@ public:
     void Reset();
     void PauseManually(bool On);
     CAESound* RequestNewSound(CAESound* pRequestedSound);
-    Int16 AreSoundsPlayingInBankSlot(Int16 BankSlotID);
-    Int16 AreSoundsOfThisEventPlayingForThisEntity(Int16 nAudioEvent, CAEAudioEntity* pAudioEntity);
-    Int16 AreSoundsOfThisEventPlayingForThisEntityAndPhysical(Int16 nAudioEvent, CAEAudioEntity* pAudioEntity, CPhysical* pPhysical);
-    void CancelSoundsOfThisEventPlayingForThisEntity(Int16 nAudioEvent, CAEAudioEntity* pAudioEntity);
-    void CancelSoundsOfThisEventPlayingForThisEntityAndPhysical(Int16 nAudioEvent, CAEAudioEntity* pAudioEntity, CPhysical* pPhysical);
-    void CancelSoundsInBankSlot(Int16 BankSlotID, bool Forget);
+    int16 AreSoundsPlayingInBankSlot(int16 BankSlotID);
+    int16 AreSoundsOfThisEventPlayingForThisEntity(int16 nAudioEvent, CAEAudioEntity* pAudioEntity);
+    int16 AreSoundsOfThisEventPlayingForThisEntityAndPhysical(int16 nAudioEvent, CAEAudioEntity* pAudioEntity, CPhysical* pPhysical);
+    void CancelSoundsOfThisEventPlayingForThisEntity(int16 nAudioEvent, CAEAudioEntity* pAudioEntity);
+    void CancelSoundsOfThisEventPlayingForThisEntityAndPhysical(int16 nAudioEvent, CAEAudioEntity* pAudioEntity, CPhysical* pPhysical);
+    void CancelSoundsInBankSlot(int16 BankSlotID, bool Forget);
     void CancelSoundsOwnedByAudioEntity(CAEAudioEntity* pAudioEntity, bool Forget);
 };
 

@@ -570,7 +570,7 @@ bool CEntity::HasPreRenderEffects()
         return true;
 
     CBaseModelInfo* pBaseModel = CModelInfo::GetModelInfo(m_nModelIndex);
-    for (Int32 C = 0; C < pBaseModel->GetNum2dEffects(); C++)
+    for (int32 C = 0; C < pBaseModel->GetNum2dEffects(); C++)
     {
         C2dEffect* pEffect = pBaseModel->Get2dEffect(C);
         if (pEffect->m_type == ET_LIGHT)
@@ -1073,7 +1073,7 @@ void CEntity::Remove()
     }
 }
 
-bool CEntity::LivesInThisNonOverlapSector(Int32 x, Int32 y)
+bool CEntity::LivesInThisNonOverlapSector(int32 x, int32 y)
 {
     CRect rect = GetBoundRect();
 

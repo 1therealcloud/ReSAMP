@@ -39,11 +39,11 @@
 #if defined(GTA_PORT)
 // the ports' (#4421): a binary IPL's header has PC's 32-bit offsets where CIPLFileBinaryHeader has pointers, so it's
 // read into one field by field, as Android's arm64 build does (its CIPLFileBinaryHeaderSerialize)
-static void ReadBinaryIplHeader(CIPLFileBinaryHeader* pTo, const UInt8* pFile)
+static void ReadBinaryIplHeader(CIPLFileBinaryHeader* pTo, const uint8* pFile)
 {
     void** ppOffsets = &pTo->pMultiBuildings;
-    UInt32 Offset;
-    Int32 i;
+    uint32 Offset;
+    int32 i;
 
     memcpy(pTo, pFile, 12 * sizeof(int16));
     pFile += 12 * sizeof(int16);
@@ -222,7 +222,7 @@ bool CIplStore::LoadIpl(int32 index, uint8* pData, int32 size)
         {
             p_Header->pObjectInstances = (CFileObjectInstance*)(pData + (u_native)p_Header->pObjectInstances);
 
-            for (UInt32 i = 0; i < p_Header->iNumObjectInstance; i++)
+            for (uint32 i = 0; i < p_Header->iNumObjectInstance; i++)
             {
                 pEntity = CFileLoader::LoadObjectInstance(&p_Header->pObjectInstances[i], NULL);
                 pEntity->SetIplIndex(index);
@@ -345,7 +345,7 @@ bool CIplStore::LoadIplBoundingBox(int32 index, uint8* pData, int32 size)
         {
             p_Header->pObjectInstances = (CFileObjectInstance*)(pData + (u_native)p_Header->pObjectInstances);
 
-            for (UInt32 i = 0; i < p_Header->iNumObjectInstance; i++)
+            for (uint32 i = 0; i < p_Header->iNumObjectInstance; i++)
             {
                 pEntity = CFileLoader::LoadObjectInstance(&p_Header->pObjectInstances[i], NULL);
                 pEntity->SetIplIndex(index);

@@ -154,7 +154,7 @@ public:
     static bool LoadObjectPool();
     static bool SavePedTasks();
     static bool LoadPedTasks();
-    static void MakeSureSlotInObjectPoolIsEmpty(Int32 Slot);
+    static void MakeSureSlotInObjectPoolIsEmpty(int32 Slot);
     static void Initialise();
     static void ShutDown();
     static CPtrNodeSingleLinkPool& GetPtrNodeSingleLinkPool()

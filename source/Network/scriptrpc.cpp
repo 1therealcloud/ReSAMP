@@ -314,7 +314,7 @@ static void ScrSetPlayerDrunkVisuals(RPCParameters* rpcParams)
     DWORD dwVisuals;
     bsData.Read(dwVisuals);
     // as COMMAND_SET_PLAYER_DRUNKENNESS
-    CWorld::Players[0].PlayerPedData.m_nDrunkenness = (UInt8)dwVisuals;
+    CWorld::Players[0].PlayerPedData.m_nDrunkenness = (uint8)dwVisuals;
     CWorld::Players[0].PlayerPedData.m_bFadeDrunkenness = false;
     if (dwVisuals == 0)
         CMBlur::ClearDrunkBlur();
@@ -326,7 +326,7 @@ static void ScrSetPlayerDrunkHandling(RPCParameters* rpcParams)
     DWORD dwHandling;
     bsData.Read(dwHandling);
     // as COMMAND_SET_DRUNK_INPUT_DELAY on pad 0, clamped to the steering buffer
-    CPad::GetPad(0)->SetDrunkInputDelay(dwHandling < PAD_DRUNK_BUFFER_SIZE ? (Int32)dwHandling : PAD_DRUNK_BUFFER_SIZE - 1);
+    CPad::GetPad(0)->SetDrunkInputDelay(dwHandling < PAD_DRUNK_BUFFER_SIZE ? (int32)dwHandling : PAD_DRUNK_BUFFER_SIZE - 1);
 }
 
 static void ScrSetPlayerFightingStyle(RPCParameters* rpcParams)
@@ -590,7 +590,7 @@ static void ScrPlayCrimeReport(RPCParameters* rpcParams)
     // sa-mp feeds the local player's scanner (AddAudioEvent with the swim/jetpack branch nopped and a temp vehicle
     // for the description), here the description is passed straight in
     static CAEPoliceScannerAudioEntity s_CrimeReportScanner;
-    s_CrimeReportScanner.ReportCrime((int)dwCrime, vecPos, bInVehicle ? (Int16)iVehicleModel : -1, (Int16)dwVehicleColor);
+    s_CrimeReportScanner.ReportCrime((int)dwCrime, vecPos, bInVehicle ? (int16)iVehicleModel : -1, (int16)dwVehicleColor);
 }
 
 static void ScrPlayAudioStream(RPCParameters* rpcParams)
@@ -1063,9 +1063,9 @@ static void ScrCreateExplosion(RPCParameters* rpcParams)
     // COMMAND_ADD_EXPLOSION_VARIABLE_SHAKE: sa-mp passes the radius as a double where an int is read, so the shake is
     // the double's low dword (0 for most radii, no shake)
     double dRadius = fRadius;
-    UInt64 qwBits;
+    uint64 qwBits;
     memcpy(&qwBits, &dRadius, sizeof(qwBits));
-    UInt32 dwShake = (UInt32)qwBits;
+    uint32 dwShake = (uint32)qwBits;
     float fShake;
     memcpy(&fShake, &dwShake, sizeof(fShake));
     CExplosion::AddExplosion(NULL, NULL, (eExplosionType)iType, vecPos, 0, true, fShake, false);
@@ -1352,7 +1352,7 @@ static void ScrDisplayGameText(RPCParameters* rpcParams)
     szMessage[iLength] = 0;
     // 0.3.7 only has the game's 7 styles and hands the text over as is; it clears prints first (COMMAND_CLEAR_PRINTS)
     CMessages::ClearMessages(false);
-    CMessages::AddBigMessage(szMessage, iTime, (UInt16)iStyle);
+    CMessages::AddBigMessage(szMessage, iTime, (uint16)iStyle);
 }
 
 static void ScrInitMenu(RPCParameters* rpcParams)

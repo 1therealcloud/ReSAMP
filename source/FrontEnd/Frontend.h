@@ -5,7 +5,7 @@
 #include "../Core/dma.h"
 #include "../Renderer/color.h"
 
-inline UInt32 GETTIMEINMILLISECONDS()
+inline uint32 GETTIMEINMILLISECONDS()
 {
     return CTimer::GetCurrentTimeInPauseMode();
 }
@@ -320,14 +320,14 @@ public:
     int32 CurrentMaxGalleryImages;  // 0x10
     int32 CurrentMaxRealPhotos;     // 0x14
     int32 CurrentSelectedRealPhoto; // 0x18
-    UInt32 ReloadImageTime;         // 0x1c
+    uint32 ReloadImageTime;         // 0x1c
     bool m_PrefsUseVibration;       // 0x20
     // MENUOPT_HUD_MODE toggles it and CHud::Draw tests it with CScriptState::bDisplayHud
     uint8 m_PrefsDisplayHud;   // 0x21: saved with the settings
     int32 m_field24;           // 0x24: saved with the settings; MENUOPT_RADAR_MODE cycles it through 0-2
     uint8 _pad28[0x2c - 0x28]; // 0x28
     int32 m_field2c;           // 0x2c: a blip, which DoSettingsBeforeStartingAGame clears (waypoint blip)
-    Int8 m_field30;            // 0x30: a CMenuSystem menu, MENU_NONE for none (SwitchMenuOnAndOff)
+    int8 m_field30;            // 0x30: a CMenuSystem menu, MENU_NONE for none (SwitchMenuOnAndOff)
     // MENUOPT_ONOFF_CONTDISPLAY toggles it and the constructor clears it
     bool m_DisplayControllerOnFoot;        // 0x31
     bool m_field32;                        // 0x32: MENUOPT_RESUME sets it
@@ -347,12 +347,12 @@ public:
     uint8 m_PrefsUseWideScreen;  // 0x4b
     uint8 m_PrefsFrameLimiter;   // 0x4c
     uint8 m_PrefsAutoRetune;     // 0x4d
-    Int8 m_PrefsAudioOutputMode; // 0x4e
+    int8 m_PrefsAudioOutputMode; // 0x4e
     int8 m_PrefsSfxVolume;       // 0x4f
     int8 m_PrefsMusicVolume;     // 0x50
     uint8 m_PrefsUseBass;        // 0x51
-    Int8 m_PrefsRadioStation;    // 0x52
-    Int32 CurrentOption;         // 0x54
+    int8 m_PrefsRadioStation;    // 0x52
+    int32 CurrentOption;         // 0x54
     bool ExitToOS;               // 0x58
     bool DisplayingMap;          // 0x59
     bool m_field5a;              // 0x5a
@@ -375,8 +375,8 @@ public:
     int8 m_previousLanguage;                 // 0x85
     LANGUAGE m_SystemLanguage;               // 0x88
     bool LoadedLanguage;                     // 0x8c
-    Int32 ListSelection;                     // 0x90
-    Int32 RenderScreenOnce;                  // 0x94
+    int32 ListSelection;                     // 0x90
+    int32 RenderScreenOnce;                  // 0x94
     char* gallery_image_buffer;              // 0x98: jpeg.cpp's BufferFillInputBuffer reads it at ba67e0
     RwRaster* gpJpgTex;                      // 0x9c
     bool m_bStartUpFrontEndRequestedForPads; // 0xa0
@@ -392,18 +392,18 @@ public:
     bool m_PrefsJoyRightAxisInvert;          // 0xb6
     uint8 RedefiningControls;                // 0xb7
     bool DisplayTheMouse;                    // 0xb8
-    Int32 MousePosX;                         // 0xbc
-    Int32 MousePosY;                         // 0xc0
+    int32 MousePosX;                         // 0xbc
+    int32 MousePosY;                         // 0xc0
     bool m_PrefsMipMap;                      // 0xc4
     bool m_PrefsAutoMediaScan;               // 0xc5
     RwInt32 m_PrefsAntiAliasing;             // 0xc8
     RwInt32 m_PrefsAntiAliasingDisp;         // 0xcc
-    Int8 m_ControlMethod;                    // 0xd0: 0 mouse and keyboard, 1 joypad
+    int8 m_ControlMethod;                    // 0xd0: 0 mouse and keyboard, 1 joypad
     RwInt32 m_PrefsResolution;               // 0xd4
     RwInt32 m_PrefsResolutionDisp;           // 0xd8
     int32 m_PrefsSubSystem;                  // 0xdc
-    Int32 WinMousePosX;                      // 0xe0
-    Int32 WinMousePosY;                      // 0xe4
+    int32 WinMousePosX;                      // 0xe0
+    int32 WinMousePosY;                      // 0xe4
     bool m_PrefsSavePhotosToGallery;         // 0xe8
     bool m_MainMenu;                         // 0xe9
 private:
@@ -418,8 +418,8 @@ public:
 private:
     CSprite2d FrontEndSprites[SPRITEI_MAX_NUM]; // 0xf8
     bool TexturesLoaded;                        // 0x15c
-    Int8 CurrentScreen;                         // 0x15d
-    Int8 PreviousScreen;                        // 0x15e
+    int8 CurrentScreen;                         // 0x15d
+    int8 PreviousScreen;                        // 0x15e
 public:
     int8 m_field15f; // 0x15f: the save slot chosen
 private:
@@ -445,18 +445,18 @@ private:
     bool MenuIsAbleToQuit;                         // 0x1ae9
     int8 DisplayWarningScreenForUnboundControls;   // 0x1aea
     bool DisplayWarningScreenForUserTrackScanning; // 0x1aeb
-    Int32 DefaultsFadeCounter;                     // 0x1aec
+    int32 DefaultsFadeCounter;                     // 0x1aec
     bool key_pressed[5];                           // 0x1af0
-    Int32 oldMousePosX;                            // 0x1af8
-    Int32 oldMousePosY;                            // 0x1afc
-    Int32 MouseInBounds;                           // 0x1b00
-    Int32 CurrentMouseOption;                      // 0x1b04
+    int32 oldMousePosX;                            // 0x1af8
+    int32 oldMousePosY;                            // 0x1afc
+    int32 MouseInBounds;                           // 0x1b00
+    int32 CurrentMouseOption;                      // 0x1b04
     bool m_bJustEnteredOption;                     // 0x1b08
     bool m_EditingControlOptions;                  // 0x1b09
     bool m_DeleteAllBoundControls;                 // 0x1b0a
     bool m_DeleteAllNextDefine;                    // 0x1b0b
-    Int32 OptionToChange;                          // 0x1b0c
-    Int32 OptionProcessing;                        // 0x1b10
+    int32 OptionToChange;                          // 0x1b0c
+    int32 OptionProcessing;                        // 0x1b10
     bool CanBeDefined;                             // 0x1b14
     bool JustExitedRedefine;                       // 0x1b15
     int CurrentHelperMessage;                      // 0x1b18
@@ -468,7 +468,7 @@ public:
     void Initialise();
     void LoadAllTextures();
     void SwapTexturesRound(bool loadMap);
-    void ScrollRadioStations(Int8 direction);
+    void ScrollRadioStations(int8 direction);
     void SetFrontEndRenderStates();
     bool HasLanguageChanged();
     void ChangeLanguage(int8 newLang);
@@ -476,7 +476,7 @@ public:
     void SmallMessageScreen(const char* pMsg);
     void PrintRadioStationList();
     void PrintMap();
-    Int32 DisplaySlider(float ScreenX, float ScreenY, float StartHeight, float EndHeight, float Length, float Value, int seg_size);
+    int32 DisplaySlider(float ScreenX, float ScreenY, float StartHeight, float EndHeight, float Length, float Value, int seg_size);
     void SwitchMenuOnAndOff();
     void ProcessMenuOptions(int8 LeftRight, bool* GoBackOneMenu, bool EnterMenuOption);
     void DrawWindowedText(float x, float y, float width, char* Header, char* Body, uint8 align);
@@ -491,10 +491,10 @@ public:
     void UserInput();
     void DoSettingsBeforeStartingAGame();
     void AdditionalOptionInput(bool* pGoUpMenu, bool* pGoDownMenu);
-    void ProcessUserInput(bool GoDownMenu, bool GoUpMenu, bool EnterMenuOption, bool GoBackOneMenu, Int8 LeftRight);
+    void ProcessUserInput(bool GoDownMenu, bool GoUpMenu, bool EnterMenuOption, bool GoBackOneMenu, int8 LeftRight);
     float StretchX(float x);
     float StretchY(float y);
-    void SwitchToNewScreen(Int8 newCurrentScreen);
+    void SwitchToNewScreen(int8 newCurrentScreen);
     void CheckSliderMovement(int8 LeftRight);
     void InitialiseChangedLanguageSettings(bool ReInitControls);
     uint8 GetNumberOfMenuOptions();
@@ -525,7 +525,7 @@ public:
     void SetHelperText(int helper_type);
     void ResetHelperText();
     void DisplayHelperText(char* passedHelper);
-    bool CheckHover(Int32 bleft, Int32 bright, Int32 btop, Int32 bbottom);
+    bool CheckHover(int32 bleft, int32 bright, int32 btop, int32 bbottom);
     void DrawQuitGameScreen();
     bool IsField5cSet()
     {

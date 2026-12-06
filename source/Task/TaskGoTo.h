@@ -616,7 +616,7 @@ public:
 
 protected:
     int m_iMoveState;              // 0xc
-    UINT8 m_iDir;                  // 0x10
+    uint8 m_iDir;                  // 0x10
     float m_targetRadius;          // 0x14
     CNodeAddress m_LastNode;       // 0x18
     CNodeAddress m_NextNode;       // 0x1c
@@ -628,7 +628,7 @@ private:
     uint8 m_bAllNodesBlocked : 1;
 
 public:
-    CTaskComplexWander(const int, const UINT8, const bool, float);
+    CTaskComplexWander(const int, const uint8, const bool, float);
     void SetDir(const int iDir);
     void ContinueFrom(const CTaskComplexWander& taskWander);
     void SetMoveState(const int iMoveState)
@@ -784,7 +784,7 @@ private:
     CTaskTimer m_timer;     // 0x28
     int m_iMinNextScanTime; // 0x34
 public:
-    CTaskComplexWanderStandard(const int iMoveState, const UINT8 iDir, const bool bWanderSensibly = true) :
+    CTaskComplexWanderStandard(const int iMoveState, const uint8 iDir, const bool bWanderSensibly = true) :
         CTaskComplexWander(iMoveState, iDir, bWanderSensibly, ms_fTargetRadius), m_iMinNextScanTime(0)
     {}
     virtual ~CTaskComplexWanderStandard() {}
@@ -827,7 +827,7 @@ private:
     CPed* m_pLastPed;               // 0x40
     CTaskTimer m_pursuitWaitTimer;  // 0x44
 public:
-    CTaskComplexWanderCop(const int iMoveState, const UINT8 iDir) :
+    CTaskComplexWanderCop(const int iMoveState, const uint8 iDir) :
         CTaskComplexWander(iMoveState, iDir, true, ms_fTargetRadius), m_pTaskToPerform(NULL), m_iMinNextCriminalScanTime(0), m_iMinNextCrimeScanTime(0), m_pLastPed(NULL)
     {}
     virtual ~CTaskComplexWanderCop()
@@ -863,7 +863,7 @@ private:
     CTaskTimer m_timer;             // 0x28
     int m_iMinNextStealCarScanTime; // 0x34
 public:
-    CTaskComplexWanderCriminal(const int iMoveState, const UINT8 iDir, const bool bWanderSensibly = true) :
+    CTaskComplexWanderCriminal(const int iMoveState, const uint8 iDir, const bool bWanderSensibly = true) :
         CTaskComplexWander(iMoveState, iDir, bWanderSensibly, ms_fTargetRadius), m_iMinNextStealCarScanTime(0)
     {}
     virtual ~CTaskComplexWanderCriminal() {}
@@ -884,7 +884,7 @@ private:
 class CTaskComplexWanderMedic : public CTaskComplexWander
 {
 public:
-    CTaskComplexWanderMedic(const int iMoveState, const UINT8 iDir, const bool bWanderSensibly = true) : CTaskComplexWander(iMoveState, iDir, bWanderSensibly, ms_fTargetRadius) {}
+    CTaskComplexWanderMedic(const int iMoveState, const uint8 iDir, const bool bWanderSensibly = true) : CTaskComplexWander(iMoveState, iDir, bWanderSensibly, ms_fTargetRadius) {}
     virtual ~CTaskComplexWanderMedic() {}
     virtual CTask* Clone() const
     {
@@ -906,7 +906,7 @@ public:
 private:
     uint32 m_iTimeToNextScanForPunters; // 0x38
 public:
-    CTaskComplexWanderProstitute(const int, const UINT8, const bool);
+    CTaskComplexWanderProstitute(const int, const uint8, const bool);
     virtual ~CTaskComplexWanderProstitute() {}
     virtual CTask* Clone() const
     {
@@ -925,7 +925,7 @@ class CTaskComplexWanderGang : public CTaskComplexWander
 public:
     CTaskTimer m_timer;    // 0x28
     int32 m_minWanderTime; // 0x34
-    CTaskComplexWanderGang(const int, const UINT8, int32, const bool = true, float = ms_fTargetRadius);
+    CTaskComplexWanderGang(const int, const uint8, int32, const bool = true, float = ms_fTargetRadius);
     virtual ~CTaskComplexWanderGang() {}
     virtual CTask* Clone() const
     {

@@ -222,14 +222,14 @@ struct CRoadsignAttr
 
 struct CTriggerPointAttr
 {
-    Int32 Index;
+    int32 Index;
 };
 
 struct CCoverPointAttr
 {
     float DirOfCoverX;
     float DirOfCoverY;
-    Int8 Usage;
+    int8 Usage;
 };
 
 struct CEscalatorAttr
@@ -372,7 +372,7 @@ public:
         MAX_NUM_SCRIPTED_EFFECTS = 64,
     };
     static bool ms_activated[MAX_NUM_SCRIPTED_EFFECTS];
-    static UInt16 ScriptReferenceIndex[MAX_NUM_SCRIPTED_EFFECTS];
+    static uint16 ScriptReferenceIndex[MAX_NUM_SCRIPTED_EFFECTS];
     static int ms_effectSequenceTaskIDs[MAX_NUM_SCRIPTED_EFFECTS];
     static CEffectUserList ms_userLists[MAX_NUM_SCRIPTED_EFFECTS];
     static C2dEffect ms_effects[MAX_NUM_SCRIPTED_EFFECTS];

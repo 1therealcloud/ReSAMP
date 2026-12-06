@@ -58,7 +58,7 @@ bool CDamageManager::GetComponentGroup(tComponent Component, tComponentGroup* pC
 
 void CDamageManager::ResetDamageStatus()
 {
-    Int32 C;
+    int32 C;
 
     m_Engine = 0;
     for (C = 0; C < MAX_WHEELS; C++)

@@ -22,25 +22,25 @@ public:
 class CScrollBar
 {
 public:
-    UInt32 TimerInString;
+    uint32 TimerInString;
     char* String;
     CVector Coors;
-    UInt32 CurrCharInString;
-    UInt32 NumCharsInCurrString;
+    uint32 CurrCharInString;
+    uint32 NumCharsInCurrString;
     float dX;
     float dY;
     float dZ;
     float Brightness;
-    UInt8 ScrollValues[40];
-    UInt8 Type;
+    uint8 ScrollValues[40];
+    uint8 Type;
     bool Active;
-    UInt8 R;
-    UInt8 G;
-    UInt8 B;
+    uint8 R;
+    uint8 G;
+    uint8 B;
     float SpriteSize;
-    static Int32 TonightsEvent;
+    static int32 TonightsEvent;
     CScrollBar();
-    void Init(CVector, CVector, UInt8, UInt8, UInt8, UInt8, float);
+    void Init(CVector, CVector, uint8, uint8, uint8, uint8, float);
     void Update();
     void Render();
 };
@@ -56,7 +56,7 @@ class CPlaneTrail
 {
 public:
     CVector aPoints[NUM_PLANE_TRAIL_POINTS];
-    UInt32 aTimeWhenAdded[NUM_PLANE_TRAIL_POINTS];
+    uint32 aTimeWhenAdded[NUM_PLANE_TRAIL_POINTS];
     void Init();
     void Render(float WeatherAlpha);
     void RegisterPoint(CVector Coors);
@@ -68,7 +68,7 @@ public:
     static CPlaneTrail aArray[NUM_PLANE_TRAILS];
     static void Init();
     static void Render();
-    static void RegisterPoint(CVector Coors, UInt32 ID);
+    static void RegisterPoint(CVector Coors, uint32 ID);
     static void Update();
 };
 
@@ -87,7 +87,7 @@ public:
     static void Init();
     static void Render();
     static void Update();
-    static void RegisterPoint(CVector Coors, UInt32 ID);
+    static void RegisterPoint(CVector Coors, uint32 ID);
 };
 
 // the escalators (CEscalators::aArray) and the steps one can have. Real names unknown: Android has the literals
@@ -117,9 +117,9 @@ public:
     bool bUsed;                  // 0x78
     bool bActive;                // 0x79
     bool bGoingDown;             // 0x7a
-    Int32 NumNormalStepsNeeded;  // 0x7c
-    Int32 NumBiggerStepsNeeded1; // 0x80
-    Int32 NumBiggerStepsNeeded2; // 0x84
+    int32 NumNormalStepsNeeded;  // 0x7c
+    int32 NumBiggerStepsNeeded1; // 0x80
+    int32 NumBiggerStepsNeeded2; // 0x84
     float FractionPoint2;
     float FractionPoint3;
     CVector SpriteCenter;                     // 0x90
@@ -130,7 +130,7 @@ public:
     CEscalator()
     {
         bActive = false;
-        for (Int32 C = 0; C < MAX_NUM_ESCALATOR_STEPS; C++)
+        for (int32 C = 0; C < MAX_NUM_ESCALATOR_STEPS; C++)
             pSteps[C] = NULL;
     }
     ~CEscalator() {}

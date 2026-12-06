@@ -7,7 +7,7 @@ class CVector;
 class CDebug
 {
 public:
-    Int32 NumMessagesInReleaseMode;
+    int32 NumMessagesInReleaseMode;
     static bool m_bUseZTestOnDebugStuff;
     static char ms_aTextBuffer[15][80];
     static int16 ms_nCurrentTextLine;
@@ -24,15 +24,15 @@ public:
     // calls, so an empty body here puts a copy in the exe (#4221's did, from pathfind.obj, at 44d0a0 in LINK's link,
     // and every later function moved 0x10), and the original has none. The code-less functions that draw with them
     // (CRange2D/CRange3D::DebugShowRange, CPathFind::CheckGrid and Shutdown, CGlass::Update) call them in dead blocks
-    static void DebugLine3D(float, float, float, float, float, float, UInt32, UInt32);
-    static void DebugLine3D(const CVector&, const CVector&, UInt32, UInt32);
+    static void DebugLine3D(float, float, float, float, float, float, uint32, uint32);
+    static void DebugLine3D(const CVector&, const CVector&, uint32, uint32);
     static void RenderTheDebugLines();
     static void RenderTheDebugSpheres();
     static void RenderDebugSphere3D(float, float, float, float);
     static void RenderDebugSphere3DWithFaceTex(float, float, float, float);
     static void RenderTheDebugPolys();
-    static void DebugPoly(float, float, float, float, float, float, float, float, float, UInt8, UInt8, UInt8, bool);
-    static void PrintToScreenCoors(char*, Int16, Int16);
+    static void DebugPoly(float, float, float, float, float, float, float, float, float, uint8, uint8, uint8, bool);
+    static void PrintToScreenCoors(char*, int16, int16);
     static void PrintBufferedStringsToScreen();
     static void Open();
     static void Close();

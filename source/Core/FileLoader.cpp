@@ -452,7 +452,7 @@ static uint32 GetNumOfShadTriangleVerts(const CCollisionData& cCol)
 #if !defined(GTA_PORT)
 #define COLFILE_PTR(T) T*
 #else
-#define COLFILE_PTR(T) UInt32
+#define COLFILE_PTR(T) uint32
 #endif
 
 void CFileLoader::LoadCollisionModelVer4(uint8* pData, uint32 size, CColModel& colModel, const char* pColModelName)
@@ -1485,7 +1485,7 @@ void CFileLoader::LoadPedPathNode(const char* pLine, int32 pathId, int32 nodeId)
     numArgs = sscanf(pLine, "%d %d %d %f %f %f %f %d %d %d %d %f %d", &type, &linkedTo, &linkType, &x, &y, &z, &width, &lanesIn, &lanesOut, &speed, &flags, &density, &special);
 
     if (pathId == -1)
-        ThePaths.StoreDetachedNodeInfoPed(nodeId, type, linkedTo, (Int16)x, (Int16)y, (Int16)z, width, linkType, flags & 1, flags & 4, density * 15.0f, flags & 0x800, special,
+        ThePaths.StoreDetachedNodeInfoPed(nodeId, type, linkedTo, (int16)x, (int16)y, (int16)z, width, linkType, flags & 1, flags & 4, density * 15.0f, flags & 0x800, special,
                                           false);
     else
         ThePaths.StoreNodeInfoPed(pathId, nodeId, type, linkedTo, x, y, z, width, linkType, density * 15.0f, special, 0);
@@ -1504,7 +1504,7 @@ void CFileLoader::LoadCarPathNode(const char* pLine, int32 pathId, int32 nodeId,
         sscanf(pLine, "%d %d %d %f %f %f %f %d %d %d %d %f %d", &type, &linkedTo, &linkType, &x, &y, &z, &islandWidth, &lanesIn, &lanesOut, &speed, &flags, &density, &special);
 
     if (pathId == -1)
-        ThePaths.StoreDetachedNodeInfoCar(nodeId, type, linkedTo, (Int16)x, (Int16)y, (Int16)z, islandWidth, lanesIn, lanesOut, flags & 1, flags & 4, speed, flags & 2, bOnWater,
+        ThePaths.StoreDetachedNodeInfoCar(nodeId, type, linkedTo, (int16)x, (int16)y, (int16)z, islandWidth, lanesIn, lanesOut, flags & 1, flags & 4, speed, flags & 2, bOnWater,
                                           density * 15.0f, false, special);
     else
         ThePaths.StoreNodeInfoCar(pathId, nodeId, type, linkedTo, x, y, z, islandWidth, lanesIn, lanesOut, flags & 1, flags & 4, speed, flags & 2, bOnWater, density * 15.0f,
@@ -1562,7 +1562,7 @@ void CFileLoader::LoadOcclusionVolume(const char* pLine, const char* pFilename)
     CVector posn;
     float width, length, height;
     float zRot, yRot = 0.0f, xRot = 0.0f;
-    Int32 flags = 0;
+    int32 flags = 0;
 
     sscanf(pLine, "%f %f %f %f %f %f %f %f %f %d ", &posn.x, &posn.y, &posn.z, &width, &length, &height, &zRot, &yRot, &xRot, &flags);
 
@@ -1570,7 +1570,7 @@ void CFileLoader::LoadOcclusionVolume(const char* pLine, const char* pFilename)
 
     bool bInterior = false;
 
-    Int32 StrLength = (Int32)strlen(pFilename);
+    int32 StrLength = (int32)strlen(pFilename);
     if (pFilename[StrLength - 7] == 'i' && pFilename[StrLength - 6] == 'n' && pFilename[StrLength - 5] == 't')
         bInterior = true;
 
@@ -1580,7 +1580,7 @@ void CFileLoader::LoadOcclusionVolume(const char* pLine, const char* pFilename)
 void CFileLoader::LoadAudioZone(const char* pLine)
 {
     char Name[16];
-    Int32 Sound, Active;
+    int32 Sound, Active;
     float MinCoorsX, MinCoorsY, MinCoorsZ;
     float MaxCoorsX, MaxCoorsY, MaxCoorsZ;
     float Range;
@@ -1814,7 +1814,7 @@ static void AddBuildingInstancesToWorld(uint32 extra)
 // Android has it here too, between AddBuildingInstancesToWorld and MatchAllModelStrings, as the exe does (5b5360)
 void CObjectData::Initialise(char* pFilename, bool bReload)
 {
-    UInt32 loop;
+    uint32 loop;
     bool bFound;
 
     ms_aObjectInfo[0].m_fMass = 99999.0f;
@@ -1863,7 +1863,7 @@ void CObjectData::Initialise(char* pFilename, bool bReload)
         int32 fxMode;
         int32 causesExplosion;
         float fPercentSubmerged;
-        UInt32 Num1, Num2, CamAvoid;
+        uint32 Num1, Num2, CamAvoid;
 
         sscanf(pLine, "%s %f %f %f %f %f %f %f %d %d %d %d %d %f %f %f %s %f %f %f %f %f %d %d", name, &ms_aObjectInfo[nObjectIndex].m_fMass,
                &ms_aObjectInfo[nObjectIndex].m_fTurnMass, &ms_aObjectInfo[nObjectIndex].m_fAirResistance, &ms_aObjectInfo[nObjectIndex].m_fElasticity, &fPercentSubmerged,
@@ -2278,7 +2278,7 @@ int32 CFileLoader::LoadPedObject(const char* pLine)
     uint32 bDrivesCars, Flags;
     int32 radio1, radio2;
     char audioPedType[20];
-    Int16 audioPedTypeNum;
+    int16 audioPedTypeNum;
     char firstVoice[60];
     char lastVoice[60];
 
@@ -2550,12 +2550,12 @@ void CFileLoader::Load2dEffect(const char* pLine)
         case ET_SUNGLARE:
             break;
         case ET_TRIGGERPOINT:
-            Int32 ArgIndex;
+            int32 ArgIndex;
             sscanf(pLine, "%d %f %f %f %d %d", &id, &x, &y, &z, &type, &ArgIndex);
             pEffect->attr.t.Index = ArgIndex;
             break;
         case ET_COVERPOINT:
-            Int32 Usage;
+            int32 Usage;
             float DirX, DirY;
             sscanf(pLine, "%d %f %f %f %d %f %f %d", &id, &x, &y, &z, &type, &DirX, &DirY, &Usage);
             pEffect->attr.c.DirOfCoverX = DirX;
@@ -2564,7 +2564,7 @@ void CFileLoader::Load2dEffect(const char* pLine)
             break;
         case ET_ESCALATOR:
             float Crs1X, Crs1Y, Crs1Z, Crs2X, Crs2Y, Crs2Z, Crs3X, Crs3Y, Crs3Z;
-            Int32 GoingUp;
+            int32 GoingUp;
             sscanf(pLine, "%d %f %f %f %d %f %f %f %f %f %f %f %f %f %d", &id, &x, &y, &z, &type, &Crs1X, &Crs1Y, &Crs1Z, &Crs2X, &Crs2Y, &Crs2Z, &Crs3X, &Crs3Y, &Crs3Z, &GoingUp);
             pEffect->attr.es.Coors1X = Crs1X;
             pEffect->attr.es.Coors1Y = Crs1Y;
@@ -2807,13 +2807,13 @@ void CFileLoader::LoadEntryExit(const char* pLine)
 void CFileLoader::LoadTimeCyclesModifier(const char* pLine)
 {
     CBox bBox;
-    Int32 farClip;
-    Int32 index;
+    int32 farClip;
+    int32 index;
     float fPercentage;
     float fRange = 100.0f, fDirLightMult = 1.0f, fLODMult = 1.0f;
     float fMinX, fMinY, fMinZ, fMaxX, fMaxY, fMaxZ;
 
-    Int32 NumArgs =
+    int32 NumArgs =
         sscanf(pLine, "%f %f %f %f %f %f %d %d %f %f %f %f", &fMinX, &fMinY, &fMinZ, &fMaxX, &fMaxY, &fMaxZ, &farClip, &index, &fPercentage, &fRange, &fDirLightMult, &fLODMult);
 
     if (NumArgs < 12)
@@ -3173,11 +3173,11 @@ void CVehicleModelInfo::LoadVehicleColours()
     CFileMgr::CloseFile(fd);
 }
 
-Int32 CPopulation::FindPedRaceFromName(char* NameString)
+int32 CPopulation::FindPedRaceFromName(char* NameString)
 {
     char CharToInspect;
 
-    for (Int32 C = 0; C < 2; C++)
+    for (int32 C = 0; C < 2; C++)
     {
         CharToInspect = NameString[C];
 

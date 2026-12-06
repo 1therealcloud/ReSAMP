@@ -15,7 +15,7 @@ float gfExplosionFrequencyVariations[3] = {1.12f, 1.0f, 0.88f};
 
 void CAEExplosionAudioEntity::AddAudioEvent(tAudioEvent AudioEvent, CVector& vPosition, float fVolumeOffsetdB)
 {
-    Int8 ExplosionFrequencyIndex;
+    int8 ExplosionFrequencyIndex;
     float fEventVolume, fDistance, fNormalisedDistance, fDistVolume;
     float fFrequencyScalingFactorL, fFrequencyScalingFactorR;
     CVector vRelativePosition;
@@ -73,7 +73,7 @@ void CAEExplosionAudioEntity::AddAudioEvent(tAudioEvent AudioEvent, CVector& vPo
     }
 }
 
-void CAEExplosionAudioEntity::UpdateParameters(CAESound* pSound, Int16 PlayTime)
+void CAEExplosionAudioEntity::UpdateParameters(CAESound* pSound, int16 PlayTime)
 {
     float fOldEmittedVolume;
 

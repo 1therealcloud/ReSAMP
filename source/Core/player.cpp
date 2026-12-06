@@ -63,7 +63,7 @@ static const float PLAYER_GET_PARACHUTE_HEIGHT = 50.0f;
 // first, so OldTime (b9b8f8), OldTargetY (b9b920), OldTargetX (b9b948), then NullVec
 static float OldTargetX[2][5];
 static float OldTargetY[2][5];
-static UInt32 OldTime[2][5];
+static uint32 OldTime[2][5];
 
 CPlayerInfo::CPlayerInfo()
 {
@@ -272,7 +272,7 @@ CVector CPlayerInfo::GetPos()
     return pPed->GetPosition();
 }
 
-CVector FindPlayerCoors(Int32 Player)
+CVector FindPlayerCoors(int32 Player)
 {
     if (Player < 0)
         Player = CWorld::PlayerInFocus;
@@ -285,7 +285,7 @@ CVector FindPlayerCoors(Int32 Player)
     return CWorld::Players[Player].pPed->GetPosition();
 }
 
-const CVector& FindPlayerSpeed(Int32 Player)
+const CVector& FindPlayerSpeed(int32 Player)
 {
     if (Player < 0)
         Player = CWorld::PlayerInFocus;
@@ -295,7 +295,7 @@ const CVector& FindPlayerSpeed(Int32 Player)
     return CWorld::Players[Player].pPed->GetMoveSpeed();
 }
 
-CVehicle* FindPlayerVehicle(Int32 Player, bool bReturnRemoteVehicle)
+CVehicle* FindPlayerVehicle(int32 Player, bool bReturnRemoteVehicle)
 {
     if (Player < 0)
         Player = CWorld::PlayerInFocus;
@@ -316,7 +316,7 @@ CVehicle* FindPlayerVehicle(Int32 Player, bool bReturnRemoteVehicle)
     return NULL;
 }
 
-CEntity* FindPlayerEntity(Int32 Player)
+CEntity* FindPlayerEntity(int32 Player)
 {
     if (Player < 0)
         Player = CWorld::PlayerInFocus;
@@ -326,7 +326,7 @@ CEntity* FindPlayerEntity(Int32 Player)
     return CWorld::Players[Player].pPed;
 }
 
-CTrain* FindPlayerTrain(Int32 Player)
+CTrain* FindPlayerTrain(int32 Player)
 {
     if (Player < 0)
         Player = CWorld::PlayerInFocus;
@@ -337,21 +337,21 @@ CTrain* FindPlayerTrain(Int32 Player)
 }
 
 // PC has no CHID::GetInstanceIndex() check
-CPlayerPed* FindPlayerPed(Int32 Player)
+CPlayerPed* FindPlayerPed(int32 Player)
 {
     if (Player < 0)
         Player = CWorld::PlayerInFocus;
     return CWorld::Players[Player].pPed;
 }
 
-CWanted* FindPlayerWanted(Int32 Player)
+CWanted* FindPlayerWanted(int32 Player)
 {
     if (Player < 0)
         Player = CWorld::PlayerInFocus;
     return CWorld::Players[Player].PlayerPedData.m_Wanted;
 }
 
-const CVector& FindPlayerCentreOfWorld(Int32 Player)
+const CVector& FindPlayerCentreOfWorld(int32 Player)
 {
     if (Player < 0)
         Player = CWorld::PlayerInFocus;
@@ -363,7 +363,7 @@ const CVector& FindPlayerCentreOfWorld(Int32 Player)
     return CWorld::Players[Player].pPed->GetPosition();
 }
 
-const CVector& FindPlayerCentreOfWorld_NoSniperShift(Int32 Player)
+const CVector& FindPlayerCentreOfWorld_NoSniperShift(int32 Player)
 {
     if (CWorld::Players[Player].pRemoteVehicle)
         return CWorld::Players[Player].pRemoteVehicle->GetPosition();
@@ -374,14 +374,14 @@ const CVector& FindPlayerCentreOfWorld_NoSniperShift(Int32 Player)
     return NullVec;
 }
 
-CVector FindPlayerCentreOfWorldForMap(Int32 Player)
+CVector FindPlayerCentreOfWorldForMap(int32 Player)
 {
     CVector playerPosn = FindPlayerCentreOfWorld(Player);
     CEntryExitManager::GetPositionRelativeToOutsideWorld(playerPosn);
     return playerPosn;
 }
 
-float FindPlayerHeading(Int32 Player)
+float FindPlayerHeading(int32 Player)
 {
     if (CWorld::Players[Player].pRemoteVehicle)
         return CWorld::Players[Player].pRemoteVehicle->GetHeading();
@@ -523,7 +523,7 @@ void CPlayerInfo::DeletePlayerSkin()
     }
 }
 
-void CPlayerInfo::AddHealth(Int32 Amount)
+void CPlayerInfo::AddHealth(int32 Amount)
 {
     pPed->m_nHealth = MAX(pPed->m_nHealth, MIN(pPed->m_nHealth + Amount, (float)MaxHealth));
 }
@@ -570,7 +570,7 @@ void CPlayerInfo::GivePlayerParachute()
 
 // PC reads bInvertLook4Pad, and folds the half field of view into one PI / 360. CCamera::FindCamFOV's label is still
 // the placeholder CCamera__GetZoomFactor (its callers, CPickups::PictureTaken and this, are Android's FindCamFOV's).
-void CPlayerCrossHair::Update(Int32 PlayerIndex, CPad* pPad)
+void CPlayerCrossHair::Update(int32 PlayerIndex, CPad* pPad)
 {
     if (!bActivated)
         return;
@@ -610,7 +610,7 @@ void CPlayerCrossHair::Update(Int32 PlayerIndex, CPad* pPad)
 }
 
 // PC draws the sprites at a depth of 100, not 10
-void CPlayerCrossHair::Render(Int32 PlayerIndex)
+void CPlayerCrossHair::Render(int32 PlayerIndex)
 {
     if (bActivated)
     {
@@ -624,11 +624,11 @@ void CPlayerCrossHair::Render(Int32 PlayerIndex)
         // here in the bActivated block (2269, between the render states on 2263-2267 and 2270): the corona texture's
         // index, 8, which clang folded (Android's gpCoronaTexture[8]) as nothing writes it. PC reads it (8cdf1c, ahead
         // of CPlayerInfo::Process's statics) (was the invented global CrossHairCoronaIndex)
-        static Int32 Cor = 8;
+        static int32 Cor = 8;
 
         RwRenderStateSet(rwRENDERSTATETEXTURERASTER, RwTextureGetRaster(gpCoronaTexture[Cor]));
 
-        UInt32 R, G, B;
+        uint32 R, G, B;
         if (PlayerIndex != 0)
         {
             R = 50;
@@ -642,7 +642,7 @@ void CPlayerCrossHair::Render(Int32 PlayerIndex)
             B = 50;
         }
 
-        for (Int32 C = 4; C >= 1; C--)
+        for (int32 C = 4; C >= 1; C--)
         {
             OldTargetX[PlayerIndex][C] = OldTargetX[PlayerIndex][C - 1];
             OldTargetY[PlayerIndex][C] = OldTargetY[PlayerIndex][C - 1];
@@ -653,13 +653,13 @@ void CPlayerCrossHair::Render(Int32 PlayerIndex)
         OldTargetY[PlayerIndex][0] = TargetY;
         OldTime[PlayerIndex][0] = CTimer::GetTimeInMilliseconds();
 
-        for (Int32 C = 0; C < 5; C++)
+        for (int32 C = 0; C < 5; C++)
         {
             float Rotation = PI / 4.0f;
             float Scale = CMaths::Sin((OldTime[PlayerIndex][0] & 1023) * (TWOPI / 1024.0f)) * 0.2f + 1.0f;
-            for (Int32 Bla = 0; Bla < 3; Bla++)
+            for (int32 Bla = 0; Bla < 3; Bla++)
             {
-                for (Int32 Four = 0; Four < 4; Four++)
+                for (int32 Four = 0; Four < 4; Four++)
                 {
                     float X = (1.0f + OldTargetX[PlayerIndex][C]) * RsGlobal.screenWidth * 0.5f + Scale * (Bla * 10.0f + 20.0f) * CMaths::Sin(Rotation + Four * (PI / 2.0f));
                     float Y = (1.0f + OldTargetY[PlayerIndex][C]) * RsGlobal.screenHeight * 0.5f + Scale * (Bla * 10.0f + 20.0f) * CMaths::Cos(Rotation + Four * (PI / 2.0f));
@@ -787,13 +787,13 @@ void CPlayerPedData::DeAllocateData()
 // put-down timer, and no bGetOject. The whole exit, pick-up and enter-vehicle block waits for the exit button (CPad's
 // with no arguments), which is read before m_bTryingToExitCar is cleared. Its stats differ too: a wheelie or stoppie
 // counts when either back (or front) wheel is down, and swimming when walk left/right or accelerate is held.
-void CPlayerInfo::Process(Int32 PlayerNumber)
+void CPlayerInfo::Process(int32 PlayerNumber)
 {
     CPad* pPad;
     float MinX, MinY, MaxX, MaxY;
-    Int32 nLeft, nTop, nRight, nBottom;
-    Int32 LoopX, LoopY;
-    UInt32 CurrentTime, Difference;
+    int32 nLeft, nTop, nRight, nBottom;
+    int32 LoopX, LoopY;
+    uint32 CurrentTime, Difference;
     bool ResetTaxiTimer = TRUE; // unused: libGTASA's DWARF (249, const 1)
 
     pPad = CPad::GetPad(PlayerNumber);
@@ -984,7 +984,7 @@ void CPlayerInfo::Process(Int32 PlayerNumber)
     // the displayed score catches up with the real one
     if (DisplayScore != Score)
     {
-        Int32 Diff, AbsDiff, Change;
+        int32 Diff, AbsDiff, Change;
         Diff = Score - DisplayScore;
         AbsDiff = Diff < 0 ? -Diff : Diff;
         if (AbsDiff > 100000)
@@ -1154,7 +1154,7 @@ void CPlayerInfo::Process(Int32 PlayerNumber)
     // the RC vehicle blew up: fade out and back to the player
     if (bAfterRemoteVehicleExplosion)
     {
-        UInt32 TimeSinceEvent, OldTimeSinceEvent;
+        uint32 TimeSinceEvent, OldTimeSinceEvent;
 
         OldTimeSinceEvent = CTimer::GetPreviousTimeInMilliseconds() - TimeOfRemoteVehicleExplosion;
         TimeSinceEvent = CTimer::GetTimeInMilliseconds() - TimeOfRemoteVehicleExplosion;

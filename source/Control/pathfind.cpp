@@ -25,25 +25,25 @@
 struct CPathNodeSerialize
 {
     fakePtr pNext, pPrevious;
-    Int16 CoorsX, CoorsY, CoorsZ;
-    Int16 DistanceToTarget;
-    Int16 IndexAdjacentNodes;
+    int16 CoorsX, CoorsY, CoorsZ;
+    int16 DistanceToTarget;
+    int16 IndexAdjacentNodes;
     CNodeAddress Address;
-    UInt8 Width;
-    UInt8 Group;
-    UInt8 NumberAdjNodes : 4;
-    UInt8 OnDeadEnd : 1;
-    UInt8 SwitchedOff : 1;
-    UInt8 RoadBlock : 1;
-    UInt8 WaterNode : 1;
-    UInt8 SwitchedOffOriginal : 1;
-    UInt8 AlreadyFound : 1;
-    UInt8 DontWanderHere : 1;
-    UInt8 InteriorNode : 1;
-    UInt8 Speed : 2;
-    UInt8 Dummy : 2;
-    UInt8 Density : 4;
-    UInt8 SpecialFunction : 4;
+    uint8 Width;
+    uint8 Group;
+    uint8 NumberAdjNodes : 4;
+    uint8 OnDeadEnd : 1;
+    uint8 SwitchedOff : 1;
+    uint8 RoadBlock : 1;
+    uint8 WaterNode : 1;
+    uint8 SwitchedOffOriginal : 1;
+    uint8 AlreadyFound : 1;
+    uint8 DontWanderHere : 1;
+    uint8 InteriorNode : 1;
+    uint8 Speed : 2;
+    uint8 Dummy : 2;
+    uint8 Density : 4;
+    uint8 SpecialFunction : 4;
 };
 static_assert(sizeof(CPathNodeSerialize) == 28, "nodes*.dat's nodes are 28 bytes");
 #endif
@@ -63,38 +63,38 @@ bool bDontBuildPaths = false;
 
 CNodeAddress EmptyNodeAddress;
 
-Int32 NumTempExternalNodes = 0;
+int32 NumTempExternalNodes = 0;
 
 CNodeAddress aNodesToBeCleared[CPathFind::PF_MAXNUMNODES_INSEARCH];
 
-Int16 DummyResult2;
+int16 DummyResult2;
 CNodeAddress NodeList[32];
 
-UInt8 ToBeStreamed[NUM_PATH_MAP_AREA_X][NUM_PATH_MAP_AREA_Y];
-UInt8 ToBeStreamedForScript[NUM_PATH_MAP_AREA_X][NUM_PATH_MAP_AREA_Y];
+uint8 ToBeStreamed[NUM_PATH_MAP_AREA_X][NUM_PATH_MAP_AREA_Y];
+uint8 ToBeStreamedForScript[NUM_PATH_MAP_AREA_X][NUM_PATH_MAP_AREA_Y];
 
 static bool gNeedExtraPaths = false;
 static CVector gPathPosn;
 
 bool bInteriorBeingBuilt = false;
-UInt32 InteriorIDBeingBuilt;
-Int32 NewInteriorSlot;
-Int32 NumNodesGiven;
+uint32 InteriorIDBeingBuilt;
+int32 NewInteriorSlot;
+int32 NumNodesGiven;
 float XCoorGiven[MAX_NUM_INTERIOR_NODES];
 float YCoorGiven[MAX_NUM_INTERIOR_NODES];
 float ZCoorGiven[MAX_NUM_INTERIOR_NODES];
 bool DontWanderGiven[MAX_NUM_INTERIOR_NODES];
-Int8 ConnectsToGiven[MAX_NUM_INTERIOR_NODES][MAX_NUM_INTERIOR_NODE_LINKS]; // -1: unused
+int8 ConnectsToGiven[MAX_NUM_INTERIOR_NODES][MAX_NUM_INTERIOR_NODE_LINKS]; // -1: unused
 
-Int32 NumLinksToExteriorNodes;
-Int32 aInteriorNodeLinkedToExterior[MAX_NUM_INTERIOR_EXTERIOR_LINKS];
+int32 NumLinksToExteriorNodes;
+int32 aInteriorNodeLinkedToExterior[MAX_NUM_INTERIOR_EXTERIOR_LINKS];
 CNodeAddress aExteriorNodeLinkedTo[MAX_NUM_INTERIOR_EXTERIOR_LINKS];
 
-void SetOneAdjacentNodeForThisNode(Int32 Region, Int8 Node, Int32 AdjRegion, Int32 AdjNode, Int32 FreeSlot, Int32& CurrentAdjacentNode);
+void SetOneAdjacentNodeForThisNode(int32 Region, int8 Node, int32 AdjRegion, int32 AdjNode, int32 FreeSlot, int32& CurrentAdjacentNode);
 
 void CPathFind::Init()
 {
-    Int32 C;
+    int32 C;
 
     NumTempExternalNodes = 0;
     NumNodeSwitches = 0;
@@ -123,7 +123,7 @@ void CPathFind::ReInit()
 
 void CPathFind::PreparePathData() {}
 
-void CPathFind::LoadPathFindData(Int32 Region)
+void CPathFind::LoadPathFindData(int32 Region)
 {
     CTimer::Suspend();
 
@@ -137,9 +137,9 @@ void CPathFind::LoadPathFindData(Int32 Region)
     CTimer::Resume();
 }
 
-void CPathFind::LoadPathFindData(RwStream* pStream, Int32 Region)
+void CPathFind::LoadPathFindData(RwStream* pStream, int32 Region)
 {
-    Int32 NodeSwitch;
+    int32 NodeSwitch;
 
     RwStreamRead(pStream, &NumNodes[Region], 4);
     RwStreamRead(pStream, &NumNodesCarNodes[Region], 4);
@@ -155,7 +155,7 @@ void CPathFind::LoadPathFindData(RwStream* pStream, Int32 Region)
 #else
         CPathNodeSerialize* pFileNodes = (CPathNodeSerialize*)CMemoryMgr::Malloc(NumNodes[Region] * sizeof(CPathNodeSerialize), 0);
         RwStreamRead(pStream, pFileNodes, NumNodes[Region] * sizeof(CPathNodeSerialize));
-        for (Int32 i = 0; i < NumNodes[Region]; i++)
+        for (int32 i = 0; i < NumNodes[Region]; i++)
         {
             memcpy(&pNodes[Region][i].CoorsX, &pFileNodes[i].CoorsX, sizeof(CPathNodeSerialize) - 2 * sizeof(fakePtr));
             pNodes[Region][i].SetNext((CPathNode*)(u_native)pFileNodes[i].pNext);
@@ -183,8 +183,8 @@ void CPathFind::LoadPathFindData(RwStream* pStream, Int32 Region)
     {
         pAdjacentNodes[Region] = (CNodeAddress*)CMemoryMgr::Malloc((NumAdjNodesOnList[Region] + PF_NUM_SPARE_ADJ_NODES) * sizeof(CNodeAddress), 0);
         pAdjacentLinks[Region] = (CLinkAddress*)CMemoryMgr::Malloc(NumAdjNodesOnList[Region] * sizeof(CLinkAddress), 0);
-        pAdjacentNodesDist[Region] = (UInt8*)CMemoryMgr::Malloc(NumAdjNodesOnList[Region] + PF_NUM_SPARE_ADJ_NODES, 0);
-        pAdjacentNodesFlags[Region] = (UInt8*)CMemoryMgr::Malloc(NumAdjNodesOnList[Region] + PF_NUM_SPARE_ADJ_NODES, 0);
+        pAdjacentNodesDist[Region] = (uint8*)CMemoryMgr::Malloc(NumAdjNodesOnList[Region] + PF_NUM_SPARE_ADJ_NODES, 0);
+        pAdjacentNodesFlags[Region] = (uint8*)CMemoryMgr::Malloc(NumAdjNodesOnList[Region] + PF_NUM_SPARE_ADJ_NODES, 0);
 
         RwStreamRead(pStream, pAdjacentNodes[Region], (NumAdjNodesOnList[Region] + PF_NUM_SPARE_ADJ_NODES) * sizeof(CNodeAddress));
         RwStreamRead(pStream, pAdjacentLinks[Region], NumAdjNodesOnList[Region] * sizeof(CLinkAddress));
@@ -199,7 +199,7 @@ void CPathFind::LoadPathFindData(RwStream* pStream, Int32 Region)
         pAdjacentNodesFlags[Region] = NULL;
     }
 
-    for (Int32 N = 0; N < NumNodes[Region]; N++)
+    for (int32 N = 0; N < NumNodes[Region]; N++)
     {
         pNodes[Region][N].SwitchedOffOriginal = pNodes[Region][N].SwitchedOff;
     }
@@ -211,11 +211,11 @@ void CPathFind::LoadPathFindData(RwStream* pStream, Int32 Region)
                                          false);
     }
 
-    for (Int32 C = 0; C < MAX_NUM_DYNAMIC_LINKS; C++)
+    for (int32 C = 0; C < MAX_NUM_DYNAMIC_LINKS; C++)
         OldAdjNodeIndex[Region][C] = NewAdjNodeIndex[Region][C] = -1;
 }
 
-void CPathFind::UnLoadPathFindData(Int32 Region)
+void CPathFind::UnLoadPathFindData(int32 Region)
 {
     if (pNodes[Region])
         CMemoryMgr::Free(pNodes[Region]);
@@ -238,9 +238,9 @@ void CPathFind::UnLoadPathFindData(Int32 Region)
     pAdjacentNodesFlags[Region] = NULL;
 }
 
-void CPathFind::ComputeRoute(const UInt8 GraphType, const CVector& StartCoors, const CVector& TargetCoors, const CNodeAddress& StartNode, CNodeRoute& route)
+void CPathFind::ComputeRoute(const uint8 GraphType, const CVector& StartCoors, const CVector& TargetCoors, const CNodeAddress& StartNode, CNodeRoute& route)
 {
-    Int16 iPathSize = 0;
+    int16 iPathSize = 0;
 
     CNodeAddress pathNodes[8];
 
@@ -252,16 +252,16 @@ void CPathFind::ComputeRoute(const UInt8 GraphType, const CVector& StartCoors, c
         route.Add(pathNodes[i]);
 }
 
-void CPathFind::DoPathSearch(UInt8 GraphType, CVector StartCoors, CNodeAddress StartNode, CVector TargetCoors, CNodeAddress* pNodeList, Int16* pNumNodesGiven,
-                             Int32 NumNodesRequested, float* pDistance, float CutoffDistForNodeSearch, CNodeAddress* pGivenTargetNode, float MaxSearchDistance,
+void CPathFind::DoPathSearch(uint8 GraphType, CVector StartCoors, CNodeAddress StartNode, CVector TargetCoors, CNodeAddress* pNodeList, int16* pNumNodesGiven,
+                             int32 NumNodesRequested, float* pDistance, float CutoffDistForNodeSearch, CNodeAddress* pGivenTargetNode, float MaxSearchDistance,
                              bool bDontGoAgainstTraffic, CNodeAddress NodeToAvoid, bool bAmphibiousVehicle, bool bBoat)
 {
-    Int32 NumNodesToBeCleared;
-    Int32 CandidateDist, Node;
+    int32 NumNodesToBeCleared;
+    int32 CandidateDist, Node;
     // CurrentRoughDist first
-    Int32 CurrentRoughDist, CurrentHashValue, C;
-    Int32 Neighbours, LanesGoingOurWay;
-    Int32 dbgNodesProcessed;
+    int32 CurrentRoughDist, CurrentHashValue, C;
+    int32 Neighbours, LanesGoingOurWay;
+    int32 dbgNodesProcessed;
     bool bStartNodeFound, bDontConsiderThisNeighbour;
     CPathNode *pCurrNode, *pCandidateNode, *pNeighbourNode, *pBacktrackNode;
     CNodeAddress TargetNode, CandidateNode, NeighbourNode;
@@ -331,7 +331,7 @@ void CPathFind::DoPathSearch(UInt8 GraphType, CVector StartCoors, CNodeAddress S
     CurrentHashValue = 0;
     CurrentRoughDist = 0;
 
-    UInt16 dbgNumberOfLoops = 0;
+    uint16 dbgNumberOfLoops = 0;
 
     bStartNodeFound = false;
 
@@ -469,10 +469,10 @@ void CPathFind::DoPathSearch(UInt8 GraphType, CVector StartCoors, CNodeAddress S
     }
 }
 
-void CPathFind::RemoveBadStartNode(CVector StartCoors, CNodeAddress* pNodeList, Int16* pNumNodes)
+void CPathFind::RemoveBadStartNode(CVector StartCoors, CNodeAddress* pNodeList, int16* pNumNodes)
 {
     float DeltaX1, DeltaY1, DeltaX2, DeltaY2;
-    Int16 C;
+    int16 C;
 
     if (*pNumNodes < 2)
         return;
@@ -501,11 +501,11 @@ void CPathFind::RemoveBadStartNode(CVector StartCoors, CNodeAddress* pNodeList, 
     }
 }
 
-void CPathFind::FindNextNodeWandering(UInt8 GraphType, CVector CurrentCoors, CNodeAddress* pCurrentNode, CNodeAddress* pResultNode, UInt8 Direction, UInt8* pDirectionFound)
+void CPathFind::FindNextNodeWandering(uint8 GraphType, CVector CurrentCoors, CNodeAddress* pCurrentNode, CNodeAddress* pResultNode, uint8 Direction, uint8* pDirectionFound)
 {
     float DiffX, DiffY, Length, DirX, DirY;
     float DotProd, HighestDotProd;
-    Int16 Neighbours;
+    int16 Neighbours;
     CNodeAddress StartNode, AdjNode, OriginalNode;
     CPathNode *pStartNode, *pAdjNode;
     CVector vecStart, vecEnd;
@@ -618,7 +618,7 @@ void CPathFind::FindNextNodeWandering(UInt8 GraphType, CVector CurrentCoors, CNo
 
         CPathNode* pSourceNode = FindNodePointer(OriginalNode);
 
-        for (Int32 N = 0; N < pSourceNode->NumberAdjNodes; N++)
+        for (int32 N = 0; N < pSourceNode->NumberAdjNodes; N++)
         {
             AdjNode = pAdjacentNodes[pSourceNode->Address.GetRegion()][pSourceNode->IndexAdjacentNodes + N];
             if (IsRegionLoaded(AdjNode))
@@ -633,8 +633,8 @@ void CPathFind::FindNextNodeWandering(UInt8 GraphType, CVector CurrentCoors, CNo
 float CPathFind::CalcRoadDensity(float TestX, float TestY)
 {
     float DensityCount = 0.0f;
-    Int32 Region, Node, Link;
-    Int32 DbgNodesInArea = 0;
+    int32 Region, Node, Link;
+    int32 DbgNodesInArea = 0;
     float DeltaX, DeltaY, Length;
     CPathNode *pNode, *pOtherNode;
     CNodeAddress OtherNode;
@@ -687,9 +687,9 @@ void CPathFind::RemoveNodeFromList(CPathNode* pNode)
     NodesOnListDuringPathfinding--;
 }
 
-void CPathFind::AddNodeToList(CPathNode* pNode, Int32 Dist)
+void CPathFind::AddNodeToList(CPathNode* pNode, int32 Dist)
 {
-    Int16 HashEntry = FindHashValue(Dist);
+    int16 HashEntry = FindHashValue(Dist);
 
     pNode->SetNext(apHashTable[HashEntry]);
     pNode->SetPrevious((CPathNode*)&apHashTable[HashEntry]);
@@ -708,7 +708,7 @@ float CPathFind::CalcDistToAnyConnectingLinks(CPathNode* pNode, CVector SearchCo
 {
     float SmallestDist = PF_HUGE_DIST;
 
-    for (Int32 AdjNode = 0; AdjNode < pNode->NumberAdjNodes; AdjNode++)
+    for (int32 AdjNode = 0; AdjNode < pNode->NumberAdjNodes; AdjNode++)
     {
         CNodeAddress OtherNode = pAdjacentNodes[pNode->Address.GetRegion()][pNode->IndexAdjacentNodes + AdjNode];
 
@@ -726,10 +726,10 @@ float CPathFind::CalcDistToAnyConnectingLinks(CPathNode* pNode, CVector SearchCo
     return CMaths::Sqrt(SmallestDist);
 }
 
-void CPathFind::FindNodeClosestInRegion(CNodeAddress* pNodeFound, UInt16 Region, CVector SearchCoors, UInt8 GraphType, float* pClosestDist, bool bIgnoreSwitchedOff,
+void CPathFind::FindNodeClosestInRegion(CNodeAddress* pNodeFound, uint16 Region, CVector SearchCoors, uint8 GraphType, float* pClosestDist, bool bIgnoreSwitchedOff,
                                         bool bIgnoreAlreadyFound, bool bBoatNodes, bool bIgnoreInteriors)
 {
-    Int32 StartNode, EndNode, Node;
+    int32 StartNode, EndNode, Node;
 
     if (pNodes[Region])
     {
@@ -769,14 +769,14 @@ void CPathFind::FindNodeClosestInRegion(CNodeAddress* pNodeFound, UInt16 Region,
     }
 }
 
-CNodeAddress CPathFind::FindNodeClosestToCoors(CVector SearchCoors, UInt8 GraphType, float CutoffDist, bool bIgnoreSwitchedOff, bool bIgnoreBetweenLevels, bool bIgnoreAlreadyFound,
+CNodeAddress CPathFind::FindNodeClosestToCoors(CVector SearchCoors, uint8 GraphType, float CutoffDist, bool bIgnoreSwitchedOff, bool bIgnoreBetweenLevels, bool bIgnoreAlreadyFound,
                                                bool bBoatNodes, bool bIgnoreInteriors)
 {
-    Int32 CenterRegionX, CenterRegionY, RegionX, RegionY;
-    Int32 Area;
+    int32 CenterRegionX, CenterRegionY, RegionX, RegionY;
+    int32 Area;
     CNodeAddress ClosestNode;
     float ClosestDist = CutoffDist, DistToBorderOfRegion;
-    UInt16 Region;
+    uint16 Region;
 
     ClosestNode.SetEmpty();
 
@@ -868,7 +868,7 @@ bool CPathFind::These2NodesAreAdjacent(CNodeAddress Node1, CNodeAddress Node2)
 {
     CPathNode* pNode = ThePaths.FindNodePointer(Node1);
 
-    for (Int32 Neighbour = 0; Neighbour < pNode->NumberAdjNodes; Neighbour++)
+    for (int32 Neighbour = 0; Neighbour < pNode->NumberAdjNodes; Neighbour++)
     {
         if (ThePaths.pAdjacentNodes[Node1.GetRegion()][pNode->IndexAdjacentNodes + Neighbour] == Node2)
         {
@@ -878,10 +878,10 @@ bool CPathFind::These2NodesAreAdjacent(CNodeAddress Node1, CNodeAddress Node2)
     return false;
 }
 
-void CPathFind::RecordNodesClosestToCoors(CVector SearchCoors, UInt8 GraphType, Int32 NoOfNodes, CNodeAddress* ClosestNodes, float CutoffDist, bool bIgnoreSwitchedOff,
+void CPathFind::RecordNodesClosestToCoors(CVector SearchCoors, uint8 GraphType, int32 NoOfNodes, CNodeAddress* ClosestNodes, float CutoffDist, bool bIgnoreSwitchedOff,
                                           bool bIgnoreBetweenLevels, bool bWaterNode, bool bIgnoreInteriors)
 {
-    Int32 Region, StartNode, EndNode, Node;
+    int32 Region, StartNode, EndNode, Node;
     CNodeAddress NodeFound;
 
     for (Region = 0; Region < NUM_PATH_MAP_AREAS + NUM_PATH_INTERIOR_AREAS; Region++)
@@ -907,7 +907,7 @@ void CPathFind::RecordNodesClosestToCoors(CVector SearchCoors, UInt8 GraphType, 
         }
     }
 
-    Int32 N = NoOfNodes;
+    int32 N = NoOfNodes;
     while (N > 0)
     {
         NodeFound = FindNodeClosestToCoors(SearchCoors, GraphType, CutoffDist, bIgnoreSwitchedOff, bIgnoreBetweenLevels, true, bWaterNode, bIgnoreInteriors);
@@ -924,11 +924,11 @@ void CPathFind::RecordNodesClosestToCoors(CVector SearchCoors, UInt8 GraphType, 
     }
 }
 
-CNodeAddress CPathFind::FindNodeClosestToCoorsFavourDirection(CVector SearchCoors, UInt8 GraphType, float DirX, float DirY)
+CNodeAddress CPathFind::FindNodeClosestToCoorsFavourDirection(CVector SearchCoors, uint8 GraphType, float DirX, float DirY)
 {
-    Int32 Region, Node;
+    int32 Region, Node;
     float ClosestDist, ThisDist;
-    Int32 StartNode, EndNode;
+    int32 StartNode, EndNode;
     float DiffX, DiffY, Length;
 
     Length = CMaths::Sqrt(DirX * DirX + DirY * DirY);
@@ -1000,26 +1000,26 @@ CNodeAddress CPathFind::FindNodeClosestToCoorsFavourDirection(CVector SearchCoor
 
 void CPathFind::AllocatePathFindInfoMem() {}
 
-void CPathFind::StoreNodeInfoCar(Int16 ObjectNum, Int16 NodeNum, Int8 TypeOfNode, Int8 LinkedTo, Int16 X, Int16 Y, Int16 Z, float Width, Int8 LanesIn, Int8 LanesOut,
-                                 bool bSwitchedOff, bool bBetweenLevels, UInt8 Speed, bool bRoadBlock, bool bWaterNode, UInt8 Density, UInt8 SpecialFunction)
+void CPathFind::StoreNodeInfoCar(int16 ObjectNum, int16 NodeNum, int8 TypeOfNode, int8 LinkedTo, int16 X, int16 Y, int16 Z, float Width, int8 LanesIn, int8 LanesOut,
+                                 bool bSwitchedOff, bool bBetweenLevels, uint8 Speed, bool bRoadBlock, bool bWaterNode, uint8 Density, uint8 SpecialFunction)
 {}
 
-void CPathFind::StoreNodeInfoPed(Int16 ObjectNum, Int16 NodeNum, Int8 TypeOfNode, Int8 LinkedTo, Int16 X, Int16 Y, Int16 Z, float Width, bool OnRoad, UInt8 Density,
-                                 bool bDontWanderHere, UInt8 SpecialFunction)
+void CPathFind::StoreNodeInfoPed(int16 ObjectNum, int16 NodeNum, int8 TypeOfNode, int8 LinkedTo, int16 X, int16 Y, int16 Z, float Width, bool OnRoad, uint8 Density,
+                                 bool bDontWanderHere, uint8 SpecialFunction)
 {}
 
-void CPathFind::StoreDetachedNodeInfoPed(Int32 NodeNumber, Int8 TypeOfNode, Int32 LinkedTo, float X, float Y, float Z, float Width, bool OnRoad, bool bSwitchedOff,
-                                         bool bBetweenLevels, UInt8 Density, bool bDontWanderHere, UInt8 ArgSpecialFunction, bool bInteriorNode)
+void CPathFind::StoreDetachedNodeInfoPed(int32 NodeNumber, int8 TypeOfNode, int32 LinkedTo, float X, float Y, float Z, float Width, bool OnRoad, bool bSwitchedOff,
+                                         bool bBetweenLevels, uint8 Density, bool bDontWanderHere, uint8 ArgSpecialFunction, bool bInteriorNode)
 {}
 
-void CPathFind::StoreDetachedNodeInfoCar(Int32 NodeNumber, Int8 TypeOfNode, Int32 LinkedTo, float X, float Y, float Z, float Width, Int8 LanesIn, Int8 LanesOut, bool bSwitchedOff,
-                                         bool bBetweenLevels, UInt8 Speed, bool bRoadBlock, bool bWaterNode, UInt8 Density, bool bUnderBridge, UInt8 ArgSpecialFunction)
+void CPathFind::StoreDetachedNodeInfoCar(int32 NodeNumber, int8 TypeOfNode, int32 LinkedTo, float X, float Y, float Z, float Width, int8 LanesIn, int8 LanesOut, bool bSwitchedOff,
+                                         bool bBetweenLevels, uint8 Speed, bool bRoadBlock, bool bWaterNode, uint8 Density, bool bUnderBridge, uint8 ArgSpecialFunction)
 {}
 
 void CPathFind::SwitchRoadsOffInArea(float MinX, float MaxX, float MinY, float MaxY, float MinZ, float MaxZ, bool SwitchRoadsOff, bool bCars, bool bBackToOriginal)
 {
-    Int32 Region;
-    Int32 OldSwitch, ClearSwitch;
+    int32 Region;
+    int32 OldSwitch, ClearSwitch;
 
     for (Region = 0; Region < NUM_PATH_MAP_AREAS; Region++)
     {
@@ -1062,10 +1062,10 @@ void CPathFind::SwitchPedRoadsOffInArea(float MinX, float MaxX, float MinY, floa
 
 // A node switched in the box carries the change along the road on both sides of it, beyond the box, until a junction
 // (a node with more than two neighbours to switch).
-void CPathFind::SwitchRoadsOffInAreaForOneRegion(float MinX, float MaxX, float MinY, float MaxY, float MinZ, float MaxZ, bool SwitchRoadsOff, bool bCars, Int32 Region,
+void CPathFind::SwitchRoadsOffInAreaForOneRegion(float MinX, float MaxX, float MinY, float MaxY, float MinZ, float MaxZ, bool SwitchRoadsOff, bool bCars, int32 Region,
                                                  bool bBackToOriginal)
 {
-    Int32 StartNode, EndNode, Node;
+    int32 StartNode, EndNode, Node;
 
     if (pNodes[Region])
     {
@@ -1130,7 +1130,7 @@ void CPathFind::SwitchRoadsOffInAreaForOneRegion(float MinX, float MaxX, float M
 
 void CPathFind::SwitchOffNodeAndNeighbours(CPathNode* pNode, CPathNode** ppNextNode1, CPathNode** ppNextNode2, bool bWhatToSwitchTo, bool bBackToOriginal)
 {
-    Int32 Neighbour;
+    int32 Neighbour;
     CNodeAddress NeighbourNode;
 
     if (bBackToOriginal)
@@ -1182,11 +1182,11 @@ void CPathFind::SwitchOffNodeAndNeighbours(CPathNode* pNode, CPathNode** ppNextN
     }
 }
 
-Int32 CPathFind::CountNeighboursToBeSwitchedOff(CPathNode* pNode)
+int32 CPathFind::CountNeighboursToBeSwitchedOff(CPathNode* pNode)
 {
-    Int32 Result = 0;
+    int32 Result = 0;
 
-    for (Int32 Neighbour = 0; Neighbour < pNode->NumberAdjNodes; Neighbour++)
+    for (int32 Neighbour = 0; Neighbour < pNode->NumberAdjNodes; Neighbour++)
     {
         CNodeAddress NeighbourNode = pAdjacentNodes[pNode->Address.GetRegion()][pNode->IndexAdjacentNodes + Neighbour];
 
@@ -1213,7 +1213,7 @@ bool CPathFind::ThisNodeHasToBeSwitchedOff(CPathNode* pNode)
 
 bool CPathFind::TestForPedTrafficLight(CNodeAddress Node1, CNodeAddress Node2)
 {
-    Int16 Neighbours;
+    int16 Neighbours;
 
     if (!IsRegionLoaded(Node1) || !IsRegionLoaded(Node2))
         return false;
@@ -1232,7 +1232,7 @@ bool CAutomobile::HasCarStoppedBecauseOfLight() const
 {
     if (GetStatus() == STATUS_SIMPLE || GetStatus() == STATUS_PHYSICS)
     {
-        Int32 Neighbours;
+        int32 Neighbours;
 
         if (ThePaths.IsRegionLoaded(AutoPilot.OldNode) && ThePaths.IsRegionLoaded(AutoPilot.NewNode))
         {
@@ -1267,7 +1267,7 @@ bool CAutomobile::HasCarStoppedBecauseOfLight() const
 
 bool CPathFind::TestCrossesRoad(CNodeAddress Node1, CNodeAddress Node2)
 {
-    Int16 Neighbours;
+    int16 Neighbours;
 
     if (!IsRegionLoaded(Node1) || !IsRegionLoaded(Node2))
         return false;
@@ -1283,49 +1283,49 @@ bool CPathFind::TestCrossesRoad(CNodeAddress Node1, CNodeAddress Node2)
     return false;
 }
 
-Int32 CPathFind::FindRegionForCoors(float X, float Y)
+int32 CPathFind::FindRegionForCoors(float X, float Y)
 {
-    Int32 ResultX = (X - -PATH_MAP_HALF_WIDTH) / PATH_MAP_AREA_SIZE;
+    int32 ResultX = (X - -PATH_MAP_HALF_WIDTH) / PATH_MAP_AREA_SIZE;
     ResultX = MAX(ResultX, 0);
     ResultX = MIN(ResultX, NUM_PATH_MAP_AREA_X - 1);
-    Int32 ResultY = (Y - -PATH_MAP_HALF_WIDTH) / PATH_MAP_AREA_SIZE;
+    int32 ResultY = (Y - -PATH_MAP_HALF_WIDTH) / PATH_MAP_AREA_SIZE;
     ResultY = MAX(ResultY, 0);
     ResultY = MIN(ResultY, NUM_PATH_MAP_AREA_Y - 1);
 
     return ResultX + ResultY * NUM_PATH_MAP_AREA_X;
 }
 
-Int32 CPathFind::FindXRegionForCoors(float X)
+int32 CPathFind::FindXRegionForCoors(float X)
 {
-    Int32 ResultX = (X - -PATH_MAP_HALF_WIDTH) / PATH_MAP_AREA_SIZE;
+    int32 ResultX = (X - -PATH_MAP_HALF_WIDTH) / PATH_MAP_AREA_SIZE;
     ResultX = MAX(ResultX, 0);
     ResultX = MIN(ResultX, NUM_PATH_MAP_AREA_X - 1);
     return ResultX;
 }
 
-Int32 CPathFind::FindYRegionForCoors(float Y)
+int32 CPathFind::FindYRegionForCoors(float Y)
 {
-    Int32 ResultY = (Y - -PATH_MAP_HALF_WIDTH) / PATH_MAP_AREA_SIZE;
+    int32 ResultY = (Y - -PATH_MAP_HALF_WIDTH) / PATH_MAP_AREA_SIZE;
     ResultY = MAX(ResultY, 0);
     ResultY = MIN(ResultY, NUM_PATH_MAP_AREA_Y - 1);
     return ResultY;
 }
 
-float CPathFind::FindXCoorsForRegion(Int32 Region)
+float CPathFind::FindXCoorsForRegion(int32 Region)
 {
     return Region * PATH_MAP_AREA_SIZE - PATH_MAP_HALF_WIDTH;
 }
 
-float CPathFind::FindYCoorsForRegion(Int32 Region)
+float CPathFind::FindYCoorsForRegion(int32 Region)
 {
     return Region * PATH_MAP_AREA_SIZE - PATH_MAP_HALF_WIDTH;
 }
 
 void CPathFind::SetLinksBridgeLights(float MinX, float MaxX, float MinY, float MaxY, bool Value)
 {
-    Int32 Links;
+    int32 Links;
 
-    for (Int32 Region = 0; Region < NUM_PATH_MAP_AREAS; Region++)
+    for (int32 Region = 0; Region < NUM_PATH_MAP_AREAS; Region++)
     {
         if (pNodes[Region])
         {
@@ -1426,11 +1426,11 @@ CVector CPathFind::FindNodeCoorsForScript(CNodeAddress CurrentNode, CNodeAddress
 
 void CPathFind::Shutdown()
 {
-    for (Int32 RegionX = 0; RegionX < NUM_PATH_MAP_AREA_X; RegionX++)
+    for (int32 RegionX = 0; RegionX < NUM_PATH_MAP_AREA_X; RegionX++)
     {
-        for (Int32 RegionY = 0; RegionY < NUM_PATH_MAP_AREA_Y; RegionY++)
+        for (int32 RegionY = 0; RegionY < NUM_PATH_MAP_AREA_Y; RegionY++)
         {
-            Int32 RegionIndex = RegionX + RegionY * NUM_PATH_MAP_AREA_X;
+            int32 RegionIndex = RegionX + RegionY * NUM_PATH_MAP_AREA_X;
             if (pNodes[RegionIndex])
             {
                 CStreaming::RemovePathRegion(RegionIndex);
@@ -1439,7 +1439,7 @@ void CPathFind::Shutdown()
     }
 }
 
-CVector CPathFind::TakeWidthIntoAccountForWandering(CNodeAddress Node, UInt16 RandomSeed)
+CVector CPathFind::TakeWidthIntoAccountForWandering(CNodeAddress Node, uint16 RandomSeed)
 {
     if (Node.IsEmpty() || !IsRegionLoaded(Node))
         return CVector(0.0f, 0.0f, 0.0f);
@@ -1447,8 +1447,8 @@ CVector CPathFind::TakeWidthIntoAccountForWandering(CNodeAddress Node, UInt16 Ra
     CPathNode* pNode = FindNodePointer(Node);
 
     CVector Result = pNode->GetCoors();
-    Result.x += (((Int16)RandomSeed & 15) - 7) * pNode->Width * PF_WANDER_WIDTH_SPREAD;
-    Result.y += ((((Int16)RandomSeed >> 4) & 15) - 7) * pNode->Width * PF_WANDER_WIDTH_SPREAD;
+    Result.x += (((int16)RandomSeed & 15) - 7) * pNode->Width * PF_WANDER_WIDTH_SPREAD;
+    Result.y += ((((int16)RandomSeed >> 4) & 15) - 7) * pNode->Width * PF_WANDER_WIDTH_SPREAD;
     return Result;
 }
 
@@ -1463,14 +1463,14 @@ float CCarPathLink::OneWayLaneOffset()
 
 void CPathFind::MarkRegionsForCoors(CVector Coors, float Range)
 {
-    Int32 MinRegionX = MAX(0, FindXRegionForCoors(Coors.x - Range));
-    Int32 MaxRegionX = MIN(NUM_PATH_MAP_AREA_X - 1, FindXRegionForCoors(Coors.x + Range));
-    Int32 MinRegionY = MAX(0, FindXRegionForCoors(Coors.y - Range));
-    Int32 MaxRegionY = MIN(NUM_PATH_MAP_AREA_Y - 1, FindYRegionForCoors(Coors.y + Range));
+    int32 MinRegionX = MAX(0, FindXRegionForCoors(Coors.x - Range));
+    int32 MaxRegionX = MIN(NUM_PATH_MAP_AREA_X - 1, FindXRegionForCoors(Coors.x + Range));
+    int32 MinRegionY = MAX(0, FindXRegionForCoors(Coors.y - Range));
+    int32 MaxRegionY = MIN(NUM_PATH_MAP_AREA_Y - 1, FindYRegionForCoors(Coors.y + Range));
 
-    for (Int32 RegionX = MinRegionX; RegionX <= MaxRegionX; RegionX++)
+    for (int32 RegionX = MinRegionX; RegionX <= MaxRegionX; RegionX++)
     {
-        for (Int32 RegionY = MinRegionY; RegionY <= MaxRegionY; RegionY++)
+        for (int32 RegionY = MinRegionY; RegionY <= MaxRegionY; RegionY++)
         {
             ToBeStreamed[RegionX][RegionY] = true;
         }
@@ -1487,7 +1487,7 @@ void CPathFind::UpdateStreaming(bool bForceLoad)
 {
     if (bForceLoad || gNeedExtraPaths || (CTimer::GetTimeInMilliseconds() & ~PF_STREAMING_PERIOD_MASK) != (CTimer::GetPreviousTimeInMilliseconds() & ~PF_STREAMING_PERIOD_MASK))
     {
-        Int32 RegionY, RegionX;
+        int32 RegionY, RegionX;
 
         for (RegionX = 0; RegionX < NUM_PATH_MAP_AREA_X; RegionX++)
         {
@@ -1528,14 +1528,14 @@ void CPathFind::UpdateStreaming(bool bForceLoad)
             }
         }
 
-        Int32 NumRegionsToBeLoaded = 0;
+        int32 NumRegionsToBeLoaded = 0;
 
         if (bActiveRequestForRegions)
         {
-            Int32 MinRegionX = FindXRegionForCoors(RequestMinX);
-            Int32 MaxRegionX = FindXRegionForCoors(RequestMaxX);
-            Int32 MinRegionY = FindYRegionForCoors(RequestMinY);
-            Int32 MaxRegionY = FindYRegionForCoors(RequestMaxY);
+            int32 MinRegionX = FindXRegionForCoors(RequestMinX);
+            int32 MaxRegionX = FindXRegionForCoors(RequestMaxX);
+            int32 MinRegionY = FindYRegionForCoors(RequestMinY);
+            int32 MaxRegionY = FindYRegionForCoors(RequestMaxY);
 
             for (RegionX = MinRegionX; RegionX <= MaxRegionX; RegionX++)
             {
@@ -1551,7 +1551,7 @@ void CPathFind::UpdateStreaming(bool bForceLoad)
         {
             for (RegionY = 0; RegionY < NUM_PATH_MAP_AREA_Y; RegionY++)
             {
-                Int32 RegionIndex = RegionX + RegionY * NUM_PATH_MAP_AREA_X;
+                int32 RegionIndex = RegionX + RegionY * NUM_PATH_MAP_AREA_X;
                 if (ToBeStreamed[RegionX][RegionY])
                 {
                     if (!pNodes[RegionIndex])
@@ -1581,7 +1581,7 @@ void CPathFind::ReleaseRequestedNodes()
 
 bool CPathFind::AreNodesLoadedForArea(float MinX, float MaxX, float MinY, float MaxY)
 {
-    Int32 BlockXMin, BlockYMin, BlockXMax, BlockYMax, LoopX, LoopY;
+    int32 BlockXMin, BlockYMin, BlockXMax, BlockYMax, LoopX, LoopY;
 
     BlockXMin = FindXRegionForCoors(MinX);
     BlockYMin = FindYRegionForCoors(MinY);
@@ -1601,7 +1601,7 @@ bool CPathFind::AreNodesLoadedForArea(float MinX, float MaxX, float MinY, float 
 
 void CPathFind::LoadSceneForPathNodes(CVector CenterCoors)
 {
-    Int32 RegionX, RegionY;
+    int32 RegionX, RegionY;
 
     memset(ToBeStreamed, 0, sizeof(ToBeStreamed));
 
@@ -1613,7 +1613,7 @@ void CPathFind::LoadSceneForPathNodes(CVector CenterCoors)
         {
             if (ToBeStreamed[RegionX][RegionY])
             {
-                Int32 RegionIndex = RegionX + RegionY * NUM_PATH_MAP_AREA_X;
+                int32 RegionIndex = RegionX + RegionY * NUM_PATH_MAP_AREA_X;
 
                 CStreaming::RequestPathRegion(RegionIndex, 0);
             }
@@ -1623,7 +1623,7 @@ void CPathFind::LoadSceneForPathNodes(CVector CenterCoors)
 
 bool CPathFind::IsWaterNodeNearby(CVector Coors, float Range)
 {
-    Int32 Block, Node;
+    int32 Block, Node;
 
     for (Block = 0; Block < NUM_PATH_MAP_AREAS; Block++)
     {
@@ -1644,7 +1644,7 @@ bool CPathFind::IsWaterNodeNearby(CVector Coors, float Range)
     return false;
 }
 
-void CPathFind::StartNewInterior(UInt32 ID)
+void CPathFind::StartNewInterior(uint32 ID)
 {
     bInteriorBeingBuilt = true;
     InteriorIDBeingBuilt = ID;
@@ -1658,8 +1658,8 @@ void CPathFind::StartNewInterior(UInt32 ID)
     }
 }
 
-CNodeAddress CPathFind::AddNodeToNewInterior(float X, float Y, float Z, bool bDontWander, Int8 ConnectsTo1, Int8 ConnectsTo2, Int8 ConnectsTo3, Int8 ConnectsTo4, Int8 ConnectsTo5,
-                                             Int8 ConnectsTo6)
+CNodeAddress CPathFind::AddNodeToNewInterior(float X, float Y, float Z, bool bDontWander, int8 ConnectsTo1, int8 ConnectsTo2, int8 ConnectsTo3, int8 ConnectsTo4, int8 ConnectsTo5,
+                                             int8 ConnectsTo6)
 {
     XCoorGiven[NumNodesGiven] = X;
     YCoorGiven[NumNodesGiven] = Y;
@@ -1679,9 +1679,9 @@ CNodeAddress CPathFind::AddNodeToNewInterior(float X, float Y, float Z, bool bDo
     return ReturnVal;
 }
 
-void CPathFind::AddInteriorLink(Int32 Node1, Int32 Node2)
+void CPathFind::AddInteriorLink(int32 Node1, int32 Node2)
 {
-    Int32 FreeLink;
+    int32 FreeLink;
 
     FreeLink = 0;
     while (ConnectsToGiven[Node1][FreeLink] >= 0 && FreeLink < MAX_NUM_INTERIOR_NODE_LINKS)
@@ -1698,7 +1698,7 @@ void CPathFind::AddInteriorLink(Int32 Node1, Int32 Node2)
     ConnectsToGiven[Node2][FreeLink] = Node1;
 }
 
-void CPathFind::AddInteriorLinkToExternalNode(Int32 Node, CNodeAddress ExternalNode)
+void CPathFind::AddInteriorLinkToExternalNode(int32 Node, CNodeAddress ExternalNode)
 {
     aInteriorNodeLinkedToExterior[NumLinksToExteriorNodes] = Node;
     aExteriorNodeLinkedTo[NumLinksToExteriorNodes] = ExternalNode;
@@ -1706,9 +1706,9 @@ void CPathFind::AddInteriorLinkToExternalNode(Int32 Node, CNodeAddress ExternalN
     NumLinksToExteriorNodes++;
 }
 
-void CPathFind::RemoveInteriorLinks(Int32 Node)
+void CPathFind::RemoveInteriorLinks(int32 Node)
 {
-    Int32 TestNode, Link;
+    int32 TestNode, Link;
 
     for (TestNode = 0; TestNode < NumNodesGiven; TestNode++)
     {
@@ -1722,7 +1722,7 @@ void CPathFind::RemoveInteriorLinks(Int32 Node)
     }
 }
 
-CNodeAddress CPathFind::FindNearestExteriorNodeToInteriorNode(Int32 Node)
+CNodeAddress CPathFind::FindNearestExteriorNodeToInteriorNode(int32 Node)
 {
     CNodeAddress NearestWorldNode = ThePaths.FindNodeClosestToCoors(CVector(XCoorGiven[Node], YCoorGiven[Node], ZCoorGiven[Node]), PFGRAPH_PEDS, PF_INTERIOR_EXTERIOR_NODE_RANGE,
                                                                     false, false, false, false, true);
@@ -1730,9 +1730,9 @@ CNodeAddress CPathFind::FindNearestExteriorNodeToInteriorNode(Int32 Node)
     return NearestWorldNode;
 }
 
-void MakeSureLinkExists(Int8 Node, Int8 LinkedTo)
+void MakeSureLinkExists(int8 Node, int8 LinkedTo)
 {
-    Int32 C;
+    int32 C;
 
     for (C = 0; C < MAX_NUM_INTERIOR_NODE_LINKS; C++)
     {
@@ -1750,11 +1750,11 @@ void MakeSureLinkExists(Int8 Node, Int8 LinkedTo)
     }
 }
 
-void SetOneAdjacentNodeForThisNode(Int32 Region, Int8 Node, Int32 AdjRegion, Int32 AdjNode, Int32 FreeSlot, Int32& CurrentAdjacentNode)
+void SetOneAdjacentNodeForThisNode(int32 Region, int8 Node, int32 AdjRegion, int32 AdjNode, int32 FreeSlot, int32& CurrentAdjacentNode)
 {
     ThePaths.pAdjacentNodes[FreeSlot + NUM_PATH_MAP_AREAS][CurrentAdjacentNode].Set(AdjRegion, AdjNode);
     ThePaths.pAdjacentNodesDist[FreeSlot + NUM_PATH_MAP_AREAS][CurrentAdjacentNode] =
-        MAX(1, (UInt8)MIN(255.0f, (ThePaths.pNodes[Region][Node].GetCoors() - ThePaths.pNodes[AdjRegion][AdjNode].GetCoors()).Magnitude()));
+        MAX(1, (uint8)MIN(255.0f, (ThePaths.pNodes[Region][Node].GetCoors() - ThePaths.pNodes[AdjRegion][AdjNode].GetCoors()).Magnitude()));
     ThePaths.pAdjacentNodesFlags[FreeSlot + NUM_PATH_MAP_AREAS][CurrentAdjacentNode] = 0;
     ThePaths.pNodes[FreeSlot + NUM_PATH_MAP_AREAS][Node].NumberAdjNodes++;
     CurrentAdjacentNode++;
@@ -1762,7 +1762,7 @@ void SetOneAdjacentNodeForThisNode(Int32 Region, Int8 Node, Int32 AdjRegion, Int
 
 void CPathFind::CompleteNewInterior(CNodeAddress* pNearestExteriorNode)
 {
-    Int32 TotalAdjacentNodes, Node, C, CurrentAdjacentNode;
+    int32 TotalAdjacentNodes, Node, C, CurrentAdjacentNode;
 
     if (pNearestExteriorNode)
     {
@@ -1775,7 +1775,7 @@ void CPathFind::CompleteNewInterior(CNodeAddress* pNearestExteriorNode)
         return;
     }
 
-    UInt8 InteriorGroup = NewInteriorSlot + PF_INTERIOR_GROUP_BASE;
+    uint8 InteriorGroup = NewInteriorSlot + PF_INTERIOR_GROUP_BASE;
     if (NumLinksToExteriorNodes > 0)
     {
         CPathNode* pNode = FindNodePointer(aExteriorNodeLinkedTo[0]);
@@ -1831,8 +1831,8 @@ void CPathFind::CompleteNewInterior(CNodeAddress* pNearestExteriorNode)
     }
 
     pAdjacentNodes[NewInteriorSlot + NUM_PATH_MAP_AREAS] = (CNodeAddress*)CMemoryMgr::Malloc((TotalAdjacentNodes + PF_NUM_SPARE_ADJ_NODES) * sizeof(CNodeAddress), 0);
-    pAdjacentNodesDist[NewInteriorSlot + NUM_PATH_MAP_AREAS] = (UInt8*)CMemoryMgr::Malloc(TotalAdjacentNodes + PF_NUM_SPARE_ADJ_NODES, 0);
-    pAdjacentNodesFlags[NewInteriorSlot + NUM_PATH_MAP_AREAS] = (UInt8*)CMemoryMgr::Malloc(TotalAdjacentNodes + PF_NUM_SPARE_ADJ_NODES, 0);
+    pAdjacentNodesDist[NewInteriorSlot + NUM_PATH_MAP_AREAS] = (uint8*)CMemoryMgr::Malloc(TotalAdjacentNodes + PF_NUM_SPARE_ADJ_NODES, 0);
+    pAdjacentNodesFlags[NewInteriorSlot + NUM_PATH_MAP_AREAS] = (uint8*)CMemoryMgr::Malloc(TotalAdjacentNodes + PF_NUM_SPARE_ADJ_NODES, 0);
 
     CurrentAdjacentNode = 0;
     for (Node = 0; Node < NumNodesGiven; Node++)
@@ -1861,7 +1861,7 @@ void CPathFind::CompleteNewInterior(CNodeAddress* pNearestExteriorNode)
     NumCarPathLinks[NewInteriorSlot + NUM_PATH_MAP_AREAS] = 0;
     NumAdjNodesOnList[NewInteriorSlot + NUM_PATH_MAP_AREAS] = TotalAdjacentNodes;
 
-    for (Int32 C = 0; C < NumLinksToExteriorNodes; C++)
+    for (int32 C = 0; C < NumLinksToExteriorNodes; C++)
     {
         CNodeAddress Temp;
         Temp.Set(NewInteriorSlot + NUM_PATH_MAP_AREAS, aInteriorNodeLinkedToExterior[C]);
@@ -1880,12 +1880,12 @@ void CPathFind::AddDynamicLinkBetween2Nodes(CNodeAddress NodeAddress1, CNodeAddr
 void CPathFind::AddDynamicLinkBetween2Nodes_For1Node(CNodeAddress Node, CNodeAddress LinkedToNode)
 {
     CPathNode* pNode = &pNodes[Node.GetRegion()][Node.GetIndex()];
-    Int32 Region = Node.GetRegion();
-    Int32 FromIndex, ToIndex;
+    int32 Region = Node.GetRegion();
+    int32 FromIndex, ToIndex;
 
     if (pNode->IndexAdjacentNodes < NumAdjNodesOnList[Region])
     {
-        Int32 FreeBlock = 0;
+        int32 FreeBlock = 0;
 
         while (!pAdjacentNodes[Region][NumAdjNodesOnList[Region] + FreeBlock * PF_DYNAMIC_LINK_BLOCK_SIZE].IsEmpty())
         {
@@ -1895,7 +1895,7 @@ void CPathFind::AddDynamicLinkBetween2Nodes_For1Node(CNodeAddress Node, CNodeAdd
         FromIndex = pNode->IndexAdjacentNodes;
         ToIndex = NumAdjNodesOnList[Region] + FreeBlock * PF_DYNAMIC_LINK_BLOCK_SIZE;
 
-        for (Int32 C = 0; C < pNode->NumberAdjNodes; C++)
+        for (int32 C = 0; C < pNode->NumberAdjNodes; C++)
         {
             pAdjacentNodes[Region][ToIndex + C] = pAdjacentNodes[Region][FromIndex + C];
             pAdjacentNodesDist[Region][ToIndex + C] = pAdjacentNodesDist[Region][FromIndex + C];
@@ -1904,7 +1904,7 @@ void CPathFind::AddDynamicLinkBetween2Nodes_For1Node(CNodeAddress Node, CNodeAdd
 
         if (Region < NUM_PATH_MAP_AREAS)
         {
-            for (Int32 k = 0; k < MAX_NUM_DYNAMIC_LINKS; k++)
+            for (int32 k = 0; k < MAX_NUM_DYNAMIC_LINKS; k++)
             {
                 if (OldAdjNodeIndex[Region][k] < 0)
                 {
@@ -1928,9 +1928,9 @@ void CPathFind::AddDynamicLinkBetween2Nodes_For1Node(CNodeAddress Node, CNodeAdd
     pNode->IndexAdjacentNodes = ToIndex;
 }
 
-void CPathFind::RemoveInterior(UInt32 ID)
+void CPathFind::RemoveInterior(uint32 ID)
 {
-    Int32 Slot;
+    int32 Slot;
 
     for (Slot = 0; Slot < NUM_PATH_INTERIOR_AREAS; Slot++)
     {
@@ -1938,11 +1938,11 @@ void CPathFind::RemoveInterior(UInt32 ID)
         {
             InteriorID[Slot] = -1;
 
-            for (Int32 Region = 0; Region < NUM_PATH_MAP_AREAS; Region++)
+            for (int32 Region = 0; Region < NUM_PATH_MAP_AREAS; Region++)
             {
                 if (pNodes[Region])
                 {
-                    for (Int32 Node = NumNodesCarNodes[Region]; Node < NumNodes[Region]; Node++)
+                    for (int32 Node = NumNodesCarNodes[Region]; Node < NumNodes[Region]; Node++)
                     {
                         CPathNode* pNode = &pNodes[Region][Node];
 
@@ -1951,13 +1951,13 @@ void CPathFind::RemoveInterior(UInt32 ID)
                             bool bRemovedOne = false;
                             bool bStillOneLeft = false;
 
-                            for (Int32 C = 0; C < pNode->NumberAdjNodes; C++)
+                            for (int32 C = 0; C < pNode->NumberAdjNodes; C++)
                             {
                                 CNodeAddress TestNode = pAdjacentNodes[Region][pNode->IndexAdjacentNodes + C];
 
                                 if (TestNode.GetRegion() == Slot + NUM_PATH_MAP_AREAS)
                                 {
-                                    for (Int32 Clear = C; Clear < pNode->NumberAdjNodes - 1; Clear++)
+                                    for (int32 Clear = C; Clear < pNode->NumberAdjNodes - 1; Clear++)
                                     {
                                         pAdjacentNodes[pNode->IndexAdjacentNodes + Clear] = pAdjacentNodes[pNode->IndexAdjacentNodes + Clear + 1];
                                     }
@@ -1973,7 +1973,7 @@ void CPathFind::RemoveInterior(UInt32 ID)
 
                             if (bRemovedOne && !bStillOneLeft)
                             {
-                                Int32 k;
+                                int32 k;
                                 for (k = 0; k < PF_DYNAMIC_LINK_BLOCK_SIZE; k++)
                                 {
                                     pAdjacentNodes[Region][pNode->IndexAdjacentNodes + k].SetEmpty();
@@ -2024,7 +2024,7 @@ CLinkAddress CPathFind::FindLinkBetweenNodes(CNodeAddress Node1, CNodeAddress No
     if (!IsRegionLoaded(Node2))
         return ReturnVal;
 
-    Int32 Link = 0;
+    int32 Link = 0;
     while (ThePaths.pAdjacentNodes[Node1.GetRegion()][ThePaths.FindNodePointer(Node1)->IndexAdjacentNodes + Link] != Node2)
     {
         Link++;

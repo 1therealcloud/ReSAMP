@@ -194,11 +194,11 @@ class CTaskComplexChat : public CTaskComplex
     bool m_isChatter;            // 0x0c
     CPed* m_pPartner;            // 0x10
     int32 m_stage;               // 0x14
-    Int16 m_GlobalSpeechContext; // 0x18
+    int16 m_GlobalSpeechContext; // 0x18
     bool m_taskFinished;         // 0x1a
     int32 m_timeout;             // 0x1c
 public:
-    CTaskComplexChat(bool isChatter, CPed* pPartner, int32 stage, Int16 globalSpeechContext);
+    CTaskComplexChat(bool isChatter, CPed* pPartner, int32 stage, int16 globalSpeechContext);
     virtual ~CTaskComplexChat();
     virtual CTask* Clone() const;
     virtual int GetTaskType() const

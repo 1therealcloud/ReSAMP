@@ -299,7 +299,7 @@ public:
     CPedIntelligence* m_pPedIntelligence;           // 0x47c
 protected:
     CPlayerPedData* m_pPlayerData; // 0x480
-    UInt8 CharCreatedBy;           // 0x484
+    uint8 CharCreatedBy;           // 0x484
 public:
     AnimBlendFrameData* m_aPedFrames[19]; // 0x488
     AssocGroupId m_motionAnimGroup;       // 0x4d4
@@ -331,7 +331,7 @@ public:
     float m_nHealth;                         // 0x540
     float m_nMaxHealth;                      // 0x544
     float m_nArmour;                         // 0x548
-    UInt32 DontUseSmallerRemovalRange;       // 0x54c
+    uint32 DontUseSmallerRemovalRange;       // 0x54c
     CVector2D m_vecCurrentVelocity;          // 0x550
     float m_fCurrentHeading;                 // 0x558
     float m_fDesiredHeading;                 // 0x55c
@@ -359,25 +359,25 @@ public:
     uint8 m_nWeaponSkill;                    // 0x72c
     uint8 m_nExtraMeleeCombo;                // 0x72d
     uint8 m_nExtraMeleeComboFlags;           // 0x72e
-    UInt8 BleedingFrames;                    // 0x72f
+    uint8 BleedingFrames;                    // 0x72f
     class CFire* m_pFire;                    // 0x730
     float FireDamageMultiplier;              // 0x734
     CEntity* m_pEntLookEntity;               // 0x738
     float m_fLookHeading;                    // 0x73c
-    Int32 WeaponModelInHand;                 // 0x740
+    int32 WeaponModelInHand;                 // 0x740
     uint32 m_nUnconsciousTimer;              // 0x744
     uint32 m_nLookTimer;                     // 0x748
     uint32 m_nAttackTimer;                   // 0x74c
-    UInt32 m_nTimeOfDeath;                   // 0x750
+    uint32 m_nTimeOfDeath;                   // 0x750
     int8 m_nLimbRemoveIndex;                 // 0x754
-    UInt16 m_MoneyCarried;                   // 0x756
+    uint16 m_MoneyCarried;                   // 0x756
     float m_wobble;                          // 0x758
     float m_wobbleSpeed;                     // 0x75c
     static int32 nCloseBlockedLosWaitTime;
     static int32 nFarBlockedLosWaitTime;
     int8 LastDamagedWeaponType;         // 0x760
     CEntity* pLastDamageEntity;         // 0x764
-    UInt32 LastDamagedTime;             // 0x768
+    uint32 LastDamagedTime;             // 0x768
     CVector m_vecAttachOffset;          // 0x76c
     uint16 m_nAttachLookDirn;           // 0x778
     float m_fAttachHeadingLimit;        // 0x77c
@@ -386,11 +386,11 @@ public:
     class CCoverPoint* m_pCoverPoint;   // 0x788
     class CEntryExit* m_pLastEntryExit; // 0x78c
     float fRemoveRangeMultiplier;       // 0x790
-    Int16 StreamedScriptBrainToLoad;    // 0x794 (CScriptsForBrains::StartNewStreamedScriptBrain)
-    UInt32 LastTalkSfx;                 // 0x798
-    UInt8 GetPedRadioCategory(UInt32);
+    int16 StreamedScriptBrainToLoad;    // 0x794 (CScriptsForBrains::StartNewStreamedScriptBrain)
+    uint32 LastTalkSfx;                 // 0x798
+    uint8 GetPedRadioCategory(uint32);
 
-    UInt8 GetCharCreatedBy() const
+    uint8 GetCharCreatedBy() const
     {
         return CharCreatedBy;
     }
@@ -415,14 +415,14 @@ public:
     virtual int32 ProcessEntityCollision(CEntity* pEntity, CColPoint* aColPoints);
     virtual void SetMoveAnim();
     void SetRadioStation();
-    void SetCharCreatedBy(const UInt8 a);
+    void SetCharCreatedBy(const uint8 a);
     bool GetPedTalking();
-    void DisablePedSpeech(Int16 Curtail);
+    void DisablePedSpeech(int16 Curtail);
     void EnablePedSpeech();
-    void DisablePedSpeechForScriptSpeech(Int16 Curtail);
+    void DisablePedSpeechForScriptSpeech(int16 Curtail);
     void EnablePedSpeechForScriptSpeech();
     bool CanPedHoldConversation();
-    Int16 Say(UInt16 Phrase, UInt32 StartTimeDelay, float Probability, bool bOverideSilence, bool bForceAudible, bool bFrontEnd);
+    int16 Say(uint16 Phrase, uint32 StartTimeDelay, float Probability, bool bOverideSilence, bool bForceAudible, bool bFrontEnd);
     void PlayHitSound(CPed*);
     bool ServiceTalkingWhenDead();
     void ServiceTalking();
@@ -480,10 +480,10 @@ public:
     void TakeOffGoggles();
     void SetCurrentWeapon(eWeaponType weaponType);
     void SetCurrentWeapon(int weaponSlot);
-    int32 GiveWeapon(eWeaponType weaponType, UInt32 ammoQuantity, bool GenerateOldWeaponPickup);
-    void GiveDelayedWeapon(eWeaponType weaponType, UInt32 ammo);
+    int32 GiveWeapon(eWeaponType weaponType, uint32 ammoQuantity, bool GenerateOldWeaponPickup);
+    void GiveDelayedWeapon(eWeaponType weaponType, uint32 ammo);
     int32 GetWeaponSlot(eWeaponType weaponType);
-    void GrantAmmo(eWeaponType weaponType, UInt32 ammoQuantity);
+    void GrantAmmo(eWeaponType weaponType, uint32 ammoQuantity);
     void ClearWeapon(eWeaponType weaponType);
     void ClearWeapons();
     bool DoWeHaveWeaponAvailable(eWeaponType weaponType);
@@ -749,7 +749,7 @@ public:
     // the ports save PC's 32-bit CWeapon (Arch64Serialize.h, #4421)
     CWeaponSaveStructure m_WeaponSlots[NUM_WEAPON_SLOTS];
 #endif
-    UInt8 m_CharCreatedBy;         // 0x180
+    uint8 m_CharCreatedBy;         // 0x180
     int8 m_nCurrentWeapon;         // 0x181
     uint8 m_nAreaCode;             // 0x182
     int32 m_lastEntryExit;         // 0x184

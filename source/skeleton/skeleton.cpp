@@ -281,7 +281,7 @@ RwBool RsSetModelTexturePath(const RwChar* objectPathName)
     separator = RsPathGetSeparator();
     rwstrcpy(imagePath, objectPathName);
 
-    i = (Int32)rwstrlen(imagePath) - 1;
+    i = (int32)rwstrlen(imagePath) - 1;
 
     for (; i >= 0; i--)
     {
@@ -296,7 +296,7 @@ RwBool RsSetModelTexturePath(const RwChar* objectPathName)
 
     rwstrcpy(texturesPath, objectPathName);
 
-    i = (Int32)rwstrlen(texturesPath) - 1;
+    i = (int32)rwstrlen(texturesPath) - 1;
 
     for (; i >= 0; i--)
     {

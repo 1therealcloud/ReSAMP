@@ -83,14 +83,14 @@ class CVehicle;
 
 struct CGarageFlags
 {
-    UInt8 bClosingEmpty : 1;
-    UInt8 bDeActivated : 1;
-    UInt8 bResprayHappened : 1;
-    UInt8 bRotatyDoor : 1;
-    UInt8 bInvertRotation : 1;
-    UInt8 bLeaveCameraAlone : 1;
-    UInt8 bShouldDoorsHaveCollision : 1;
-    UInt8 bFreeResprays : 1;
+    uint8 bClosingEmpty : 1;
+    uint8 bDeActivated : 1;
+    uint8 bResprayHappened : 1;
+    uint8 bRotatyDoor : 1;
+    uint8 bInvertRotation : 1;
+    uint8 bLeaveCameraAlone : 1;
+    uint8 bShouldDoorsHaveCollision : 1;
+    uint8 bFreeResprays : 1;
 };
 
 class CGarage
@@ -168,21 +168,21 @@ public:
 
     float Openness;
 
-    UInt32 TimeOfNextEvent;
+    uint32 TimeOfNextEvent;
 
     CAutomobile* pCarToCollect;
 
     char Name[GARAGE_NAME_SIZE];
 
-    UInt8 Type;
-    UInt8 State;
+    uint8 Type;
+    uint8 State;
     CGarageFlags Flags;
 
-    UInt8 OriginalType;
+    uint8 OriginalType;
 
     CAEDoorAudioEntity m_DoorAudioEntity;
 
-    void Update(Int32 MyIndex);
+    void Update(int32 MyIndex);
     bool RightModTypeForThisGarage(CVehicle* pVeh);
     void InitDoorsAtStart();
     bool SlideDoorOpen();
@@ -205,12 +205,12 @@ public:
     bool IsPointInsideGarage(CVector Point, float Margin);
     void FindDoorsWithGarage(CObject** ppDoor1, CObject** ppDoor2);
 
-    void SetState(UInt8 NewState)
+    void SetState(uint8 NewState)
     {
         State = NewState;
     }
 
-    UInt8 GetState()
+    uint8 GetState()
     {
         return State;
     }
@@ -220,8 +220,8 @@ public:
 class CSaveGarage
 {
 public:
-    UInt8 Type;
-    UInt8 State;
+    uint8 Type;
+    uint8 State;
     CGarageFlags Flags;
     float BaseX;
     float BaseY;
@@ -238,9 +238,9 @@ public:
     float MinY;
     float MaxY;
     float Openness;
-    UInt32 TimeOfNextEvent;
+    uint32 TimeOfNextEvent;
     char Name[GARAGE_NAME_SIZE];
-    UInt8 OriginalType;
+    uint8 OriginalType;
     void CopyGarageIntoSaveGarage(CGarage* pGarage);
     void CopyGarageOutOfSaveGarage(CGarage* pGarage);
 };
@@ -249,35 +249,35 @@ class CGarages
 {
 public:
     static CGarage aGarages[MAX_NUM_GARAGES];
-    static UInt32 NumGarages;
-    static UInt32 MessageStartTime;
-    static UInt32 MessageEndTime;
+    static uint32 NumGarages;
+    static uint32 MessageStartTime;
+    static uint32 MessageEndTime;
     static char MessageIDString[GARAGE_MESSAGE_ID_SIZE];
-    static Int32 MessageNumberInString;
-    static Int32 MessageNumberInString2;
+    static int32 MessageNumberInString;
+    static int32 MessageNumberInString2;
     static bool PlayerInGarage;
     static bool RespraysAreFree;
     static bool NoResprays;
     static bool bCamShouldBeOutside;
-    static UInt32 LastTimeHelpMessage;
-    static Int32 LastGaragePlayerWasIn;
+    static uint32 LastTimeHelpMessage;
+    static int32 LastGaragePlayerWasIn;
 
     static void Init();
     static void Shutdown();
     static void Init_AfterRestart();
     static void Update();
-    static Int16 AddOne(float BaseX, float BaseY, float BaseZ, float Point1X, float Point1Y, float Point2X, float Point2Y, float CeilingZ, UInt8 Type,
-                        UInt32 ModelIndexToBeCollected, char* pName, UInt32 FlagsFromMax);
-    static Int16 FindGarageIndex(char* pName);
-    static void ChangeGarageType(Int16 NumGarage, UInt8 NewType, UInt32 ModelIndexToBeCollected);
+    static int16 AddOne(float BaseX, float BaseY, float BaseZ, float Point1X, float Point1Y, float Point2X, float Point2Y, float CeilingZ, uint8 Type,
+                        uint32 ModelIndexToBeCollected, char* pName, uint32 FlagsFromMax);
+    static int16 FindGarageIndex(char* pName);
+    static void ChangeGarageType(int16 NumGarage, uint8 NewType, uint32 ModelIndexToBeCollected);
     static void PrintMessages();
-    static void TriggerMessage(char* pMessageID, Int16 NumberInString, UInt16 Duration, Int16 NumberInString2);
-    static bool IsGarageOpen(Int16 NumGarage);
+    static void TriggerMessage(char* pMessageID, int16 NumberInString, uint16 Duration, int16 NumberInString2);
+    static bool IsGarageOpen(int16 NumGarage);
     static bool IsPointInAGarageCameraZone(CVector Coors);
     static bool CameraShouldBeOutside();
-    static float FindDoorHeightForMI(UInt32 MI);
+    static float FindDoorHeightForMI(uint32 MI);
     static void PlayerArrestedOrDied();
-    static bool IsModelIndexADoor(Int32 MI);
+    static bool IsModelIndexADoor(int32 MI);
     static bool IsPointWithinAnyGarage(CVector& Point);
-    static Int32 FindGarageForObject(CObject* pObject);
+    static int32 FindGarageForObject(CObject* pObject);
 };

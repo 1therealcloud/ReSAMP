@@ -203,18 +203,18 @@ public:
     CControllerState NewState;                            // 0x00
     CControllerState OldState;                            // 0x30
     int16 SteeringLeftRightBuffer[PAD_DRUNK_BUFFER_SIZE]; // 0x60
-    Int32 DrunkDrivingBufferUsed;                         // 0x74
+    int32 DrunkDrivingBufferUsed;                         // 0x74
     CControllerState PCTempKeyState;                      // 0x78
     CControllerState PCTempJoyState;                      // 0xa8
     CControllerState PCTempMouseState;                    // 0xd8
-    UInt8 Phase;                                          // 0x108
-    UInt16 Mode;                                          // 0x10a
-    Int16 ShakeDur;                                       // 0x10c
-    UInt16 DisablePlayerControls;                         // 0x10e
-    UInt8 ShakeFreq;                                      // 0x110
-    UInt8 field_111[PAD_HORN_HISTORY_SIZE];               // 0x111: whether the horn was on, a frame each
-    UInt8 field_116;                                      // 0x116: where in it this frame goes
-    UInt8 JustOutOfFrontEnd;                              // 0x117
+    uint8 Phase;                                          // 0x108
+    uint16 Mode;                                          // 0x10a
+    int16 ShakeDur;                                       // 0x10c
+    uint16 DisablePlayerControls;                         // 0x10e
+    uint8 ShakeFreq;                                      // 0x110
+    uint8 field_111[PAD_HORN_HISTORY_SIZE];               // 0x111: whether the horn was on, a frame each
+    uint8 field_116;                                      // 0x116: where in it this frame goes
+    uint8 JustOutOfFrontEnd;                              // 0x117
     bool bApplyBrakes;                                    // 0x118
     bool bDisablePlayerEnterCar;                          // 0x119
     bool bDisablePlayerDuck;                              // 0x11a
@@ -223,11 +223,11 @@ public:
     bool bDisablePlayerCycleWeapon;                       // 0x11d
     bool bDisablePlayerJump;                              // 0x11e
     bool bDisablePlayerDisplayVitalStats;                 // 0x11f
-    UInt32 LastTimeTouched;                               // 0x120
+    uint32 LastTimeTouched;                               // 0x120
     int32 AverageWeapon;                                  // 0x124
     int32 AverageEntries;                                 // 0x128
-    UInt32 NoShakeBeforeThis;                             // 0x12c
-    UInt8 NoShakeFreq;                                    // 0x130
+    uint32 NoShakeBeforeThis;                             // 0x12c
+    uint8 NoShakeFreq;                                    // 0x130
     static CKeyboardState NewKeyState;
     static CKeyboardState OldKeyState;
     static CKeyboardState TempKeyState;
@@ -269,10 +269,10 @@ public:
     {
         return m_bMapPadOneToPadTwo;
     }
-    void StopShaking(Int16 PadNum);
-    void SetDrunkInputDelay(Int32 FrameDelay);
-    void StartShake(Int16 Duration, UInt8 Frequency, UInt32 DelayAfterThisOne);
-    void StartShake_Distance(Int16 Duration, UInt8 Frequency, float X, float Y, float Z);
+    void StopShaking(int16 PadNum);
+    void SetDrunkInputDelay(int32 FrameDelay);
+    void StartShake(int16 Duration, uint8 Frequency, uint32 DelayAfterThisOne);
+    void StartShake_Distance(int16 Duration, uint8 Frequency, float X, float Y, float Z);
     void ProcessPCSpecificStuff();
     int16 GetLeftStickX()
     {
@@ -424,22 +424,22 @@ public:
         return NewState.m_bVehicleMouseLook ? true : false;
     }
     bool VehicleMouseLookJustDown();
-    UInt32 GetButtonJustDown();
-    UInt32 GetButtonJustUp();
+    uint32 GetButtonJustDown();
+    uint32 GetButtonJustUp();
     void ClearMouseHistory();
     bool GetGroupControlForward();
     bool GetGroupControlBack();
     bool ConversationYesJustDown();
     bool ConversationNoJustDown();
     // take the ped and return the stick
-    Int16 AimWeaponLeftRight(CPed* pPed);
-    Int16 AimWeaponUpDown(CPed* pPed);
-    Int16 LookAroundLeftRight();
-    Int16 LookAroundUpDown();
+    int16 AimWeaponLeftRight(CPed* pPed);
+    int16 AimWeaponUpDown(CPed* pPed);
+    int16 LookAroundLeftRight();
+    int16 LookAroundUpDown();
     int16 GetSteeringLeftRight();
     int16 GetSteeringUpDown();
-    Int16 GetCarGunLeftRight();
-    Int16 GetCarGunUpDown();
+    int16 GetCarGunLeftRight();
+    int16 GetCarGunUpDown();
     int16 GetPedWalkLeftRight();
     int16 GetPedWalkUpDown();
     bool GetLookLeft();
@@ -449,26 +449,26 @@ public:
     bool GetHorn();
     bool HornJustDown();
     bool GetHydraulicJump();
-    Int16 GetCarGunFired();
-    Int16 CarGunJustDown();
-    Int16 GetHandBrake();
-    Int16 GetBrake();
+    int16 GetCarGunFired();
+    int16 CarGunJustDown();
+    int16 GetHandBrake();
+    int16 GetBrake();
     bool GetExitVehicle();
     bool ExitVehicleJustDown();
-    Int8 GetMeleeAttack(bool bAllAttacks = false);
+    int8 GetMeleeAttack(bool bAllAttacks = false);
     // what it does isn't known yet
-    Int8 MeleeAttackJustDown(bool bAllAttacks = false);
+    int8 MeleeAttackJustDown(bool bAllAttacks = false);
     bool GetStoppie();
     static bool bInvertLook4Pad;
     CControllerState ReconcileTwoControllersInput(const CControllerState& From1rstController, const CControllerState& From2ndController);
-    void Update(Int16 PadNum);
+    void Update(int16 PadNum);
     void Clear(bool bOkToClearTheDisableFlag, bool bReinit);
-    UInt32 InputHowLongAgo();
+    uint32 InputHowLongAgo();
     // the stick a ped walks with in first person, or 0 if he's attached to something
     // (CTaskSimplePlayerOnFoot::PlayerControlZeldaWeapon); for SniperModeLookLeftRight
-    Int16 SniperModeMoveLeftRight(CPed* pPed);
+    int16 SniperModeMoveLeftRight(CPed* pPed);
     // the same for SniperModeLookUpDown
-    Int16 SniperModeMoveUpDown(CPed* pPed);
+    int16 SniperModeMoveUpDown(CPed* pPed);
     bool ShockButtonRJustDown()
     {
         return NewState.ShockButtonR && !OldState.ShockButtonR;
@@ -477,9 +477,9 @@ public:
     bool ChatIndicatedJustUp();
     bool ChatIndicatedJustDown();
     void UpdateMouse();
-    Int32 GetWeapon(CPlayerPed* pPed);
+    int32 GetWeapon(CPlayerPed* pPed);
     bool WeaponJustDown(CPlayerPed* pPed);
-    Int16 GetAccelerate();
+    int16 GetAccelerate();
     bool GetAccelerateJustDown();
     bool CycleCameraModeUpJustDown();
     bool CycleCameraModeDownJustDown();
@@ -504,8 +504,8 @@ public:
     bool GetForceCameraBehindPlayer();
     bool SniperZoomIn();
     bool SniperZoomOut();
-    Int16 SniperModeLookLeftRight(CPed* pPed);
-    Int16 SniperModeLookUpDown(CPed* pPed);
+    int16 SniperModeLookLeftRight(CPed* pPed);
+    int16 SniperModeLookUpDown(CPed* pPed);
     static bool bSniperAllowMovement;
     static bool bSniperAimWithRightStick;
     bool GetAnaloguePadUp();
@@ -550,7 +550,7 @@ public:
     bool GetRightArrowJustUp();
     // Frontend_PC.cpp, its only user, defines it
     bool GetLeftArrow();
-    static RwInt32* EditCodesForControls(RwInt32* pRwKeyCode, Int32 MaxCodeLength);
+    static RwInt32* EditCodesForControls(RwInt32* pRwKeyCode, int32 MaxCodeLength);
     bool DPadLeftDown()
     {
         return NewState.DPadLeft ? true : false;

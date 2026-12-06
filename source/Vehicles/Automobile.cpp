@@ -195,7 +195,7 @@ RwObject* GetCurrentAtomicObjectCB(RwObject* pObject, void* data)
     return pObject;
 }
 
-CAutomobile::CAutomobile(int nModelIndex, UInt8 CreatedBy, UInt8 DoSuspensionLines) : CVehicle(CreatedBy)
+CAutomobile::CAutomobile(int nModelIndex, uint8 CreatedBy, uint8 DoSuspensionLines) : CVehicle(CreatedBy)
 {
     CVehicleModelInfo* pModelInfo = (CVehicleModelInfo*)CModelInfo::GetModelInfo(nModelIndex);
     int32 nHandlingIndex = pModelInfo->GetHandlingId();
@@ -1638,7 +1638,7 @@ void CAutomobile::VehicleDamage(float fImpulse, uint16 nPieceType, CEntity* pDam
     }
 
     CVector DamagePosition;
-    UInt32 LightDamage[MAX_LIGHTS];
+    uint32 LightDamage[MAX_LIGHTS];
 
     if (pDamageEntity && (pDamageEntity == m_pTowingVehicle || pDamageEntity == m_pVehicleBeingTowed))
         return;
@@ -1883,7 +1883,7 @@ void CAutomobile::VehicleDamage(float fImpulse, uint16 nPieceType, CEntity* pDam
                 }
             }
 
-            Int16 OldHealth;
+            int16 OldHealth;
             OldHealth = m_nHealth;
 
             if (this == FindPlayerVehicle())
@@ -3378,7 +3378,7 @@ bool CAutomobile::ProcessAI(uint32& nProcContFlags)
     }
 
     bool bPlayerRemote = false;
-    Int32 IndexOfRemotePlayer = -1;
+    int32 IndexOfRemotePlayer = -1;
 
     switch (GetStatus())
     {
@@ -3764,7 +3764,7 @@ void CAutomobile::ProcessHarvester()
 
     if (m_HarvesterTimer)
     {
-        Int32 MI = -1;
+        int32 MI = -1;
 
         CVector ObjectCoors = mat * CVector(-1.2f, -3.8f, 1.5f);
         CVector ObjectSpeed = mat.GetForward() * -0.1f;
@@ -4212,8 +4212,8 @@ void CAutomobile::UpdateWheelMatrix(int32 nWheelIndex, int32 nOptionFlags)
 void CAutomobile::PreRender()
 {
     CVector SirenCoors, SirenCoorsL, SirenCoorsR;
-    UInt8 SirenNum, SirenState;
-    UInt8 Red1, Green1, Blue1, Red2, Green2, Blue2;
+    uint8 SirenNum, SirenState;
+    uint8 Red1, Green1, Blue1, Red2, Green2, Blue2;
 
     CVehicle::PreRender();
 
@@ -4431,8 +4431,8 @@ void CAutomobile::PreRender()
                 }
 
                 {
-                    UInt32 TimeVal;
-                    UInt8 Red, Green, Blue;
+                    uint32 TimeVal;
+                    uint8 Red, Green, Blue;
 
                     TimeVal = CTimer::GetTimeInMilliseconds() & 1023;
                     if (TimeVal < 512)
@@ -4875,7 +4875,7 @@ void CAutomobile::Render()
 
     DontUseSmallerRemovalRange = CTimer::GetTimeInMilliseconds() + 3000;
 
-    UInt32 alphaTestRef = 1;
+    uint32 alphaTestRef = 1;
     RwRenderStateGet(rwRENDERSTATEALPHATESTFUNCTIONREF, &alphaTestRef);
     RwRenderStateSet(rwRENDERSTATEALPHATESTFUNCTIONREF, (void*)1);
 
@@ -5339,7 +5339,7 @@ void CAutomobile::ProcessControlInputs(uint8 CtrlNum)
 
     if (m_nVehicleFlags.bComedyControls)
     {
-        UInt16 RandNum = CGeneral::GetRandomNumber() % 10;
+        uint16 RandNum = CGeneral::GetRandomNumber() % 10;
 
         // 0 normal, 1 drifting one way (the steering angle creeps up), 2 the other; each step can switch at random
         switch (ComedyControlsState)
@@ -5841,7 +5841,7 @@ void CAutomobile::SetupDamageAfterLoad()
 
 void CAutomobile::PlayCarHorn()
 {
-    UInt32 r;
+    uint32 r;
 
     if (IsAlarmActivated())
     {
@@ -5916,18 +5916,18 @@ bool CAutomobile::IsRoomForPedToLeaveCar(uint32 nDoor, CVector* pvecCarJackOffse
 bool CAutomobile::RcbanditCheckHitWheels() const
 {
     float MinX, MinY, MaxX, MaxY;
-    Int32 nLeft, nTop, nRight, nBottom;
-    Int32 LoopX, LoopY;
+    int32 nLeft, nTop, nRight, nBottom;
+    int32 LoopX, LoopY;
 
     MinX = GetPosition().x - 2.0f;
     MaxX = GetPosition().x + 2.0f;
     MinY = GetPosition().y - 2.0f;
     MaxY = GetPosition().y + 2.0f;
 
-    nLeft = MAX((Int32)CMaths::Floor(MinX / 50.0f + 60.0f), 0);
-    nBottom = MAX((Int32)CMaths::Floor(MinY / 50.0f + 60.0f), 0);
-    nRight = MIN((Int32)CMaths::Floor(MaxX / 50.0f + 60.0f), NUM_SECTORS_X - 1);
-    nTop = MIN((Int32)CMaths::Floor(MaxY / 50.0f + 60.0f), NUM_SECTORS_Y - 1);
+    nLeft = MAX((int32)CMaths::Floor(MinX / 50.0f + 60.0f), 0);
+    nBottom = MAX((int32)CMaths::Floor(MinY / 50.0f + 60.0f), 0);
+    nRight = MIN((int32)CMaths::Floor(MaxX / 50.0f + 60.0f), NUM_SECTORS_X - 1);
+    nTop = MIN((int32)CMaths::Floor(MaxY / 50.0f + 60.0f), NUM_SECTORS_Y - 1);
 
     CWorld::AdvanceCurrentScanCode();
 
@@ -5955,7 +5955,7 @@ bool CAutomobile::RcbanditCheck1CarWheels(CPtrList& list) const
     CAutomobile* pCar;
     CVehicleModelInfo* pModelInfo;
     CVector WheelOffset;
-    Int32 i;
+    int32 i;
     CColSphere WheelSphere;
     static CMatrix matW2B;
 
@@ -6001,18 +6001,18 @@ bool CAutomobile::RcbanditCheck1CarWheels(CPtrList& list) const
 void CPed::DeadPedMakesTyresBloody()
 {
     float MinX, MinY, MaxX, MaxY;
-    Int32 nLeft, nTop, nRight, nBottom;
-    Int32 LoopX, LoopY;
+    int32 nLeft, nTop, nRight, nBottom;
+    int32 LoopX, LoopY;
 
     MinX = GetPosition().x - 2.0f;
     MaxX = GetPosition().x + 2.0f;
     MinY = GetPosition().y - 2.0f;
     MaxY = GetPosition().y + 2.0f;
 
-    nLeft = MAX((Int32)CMaths::Floor(MinX / 50.0f + 60.0f), 0);
-    nBottom = MAX((Int32)CMaths::Floor(MinY / 50.0f + 60.0f), 0);
-    nRight = MIN((Int32)CMaths::Floor(MaxX / 50.0f + 60.0f), NUM_SECTORS_X - 1);
-    nTop = MIN((Int32)CMaths::Floor(MaxY / 50.0f + 60.0f), NUM_SECTORS_Y - 1);
+    nLeft = MAX((int32)CMaths::Floor(MinX / 50.0f + 60.0f), 0);
+    nBottom = MAX((int32)CMaths::Floor(MinY / 50.0f + 60.0f), 0);
+    nRight = MIN((int32)CMaths::Floor(MaxX / 50.0f + 60.0f), NUM_SECTORS_X - 1);
+    nTop = MIN((int32)CMaths::Floor(MaxY / 50.0f + 60.0f), NUM_SECTORS_Y - 1);
 
     CWorld::AdvanceCurrentScanCode();
 
@@ -6045,7 +6045,7 @@ void CPed::MakeTyresMuddySectorList(CPtrList& list)
     CAutomobile* pCar = NULL;
     CBike* pBike = NULL;
     CVector WheelOffset, WheelOffsetXFormed;
-    Int32 i;
+    int32 i;
     float DistSqr;
 
     while (pNode)

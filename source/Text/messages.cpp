@@ -12,8 +12,8 @@
 #include <string.h>
 
 extern float BigMessageInUse[NUM_BIG_MESSAGE_ROWS];
-UInt32 TextColourTable[7] = {0xffb0b0b0, 0xffff0000, 0xff00ff00, 0xff3979a0, 0xffff00ff, 0xffffff00, 0xff000000};
-UInt32 BrightTextColourTable[7] = {0xffffffff, 0xffff8080, 0xff80ff80, 0xff8080ff, 0xffff80ff, 0xffffff80, 0xff808080};
+uint32 TextColourTable[7] = {0xffb0b0b0, 0xffff0000, 0xff00ff00, 0xff3979a0, 0xffff00ff, 0xffffff00, 0xff000000};
+uint32 BrightTextColourTable[7] = {0xffffffff, 0xffff8080, 0xff80ff80, 0xff8080ff, 0xffff80ff, 0xffffff80, 0xff808080};
 
 CQueuedMessage CMessages::BIGMessages[NUM_BIG_MESSAGE_ROWS][MAX_NUM_BIG_MESSAGES];
 CQueuedMessage CMessages::BriefMessages[MAX_NUM_BRIEF_MESSAGES];
@@ -21,7 +21,7 @@ CPreviousMessage CMessages::PreviousBriefs[MAX_NUM_PREVIOUS_BRIEFS];
 
 void CMessages::Init()
 {
-    Int16 C, Counter2;
+    int16 C, Counter2;
 
     for (C = 0; C < NUM_BIG_MESSAGE_ROWS; C++)
     {
@@ -41,10 +41,10 @@ void CMessages::Init()
     ClearPreviousBriefArray();
 }
 
-UInt16 CMessages::GetGxtStringLength(char* pGxtString)
+uint16 CMessages::GetGxtStringLength(char* pGxtString)
 {
     char* pCurrChar = pGxtString;
-    UInt16 StringLength = 0;
+    uint16 StringLength = 0;
 
     while (*pCurrChar != 0)
     {
@@ -55,9 +55,9 @@ UInt16 CMessages::GetGxtStringLength(char* pGxtString)
     return StringLength;
 }
 
-void CMessages::GxtStringCopy(char* pDest, char* pSource, UInt16 MaxLength)
+void CMessages::GxtStringCopy(char* pDest, char* pSource, uint16 MaxLength)
 {
-    UInt16 loop = 0;
+    uint16 loop = 0;
 
     if (pSource == NULL)
     {
@@ -79,10 +79,10 @@ void CMessages::GxtStringCopy(char* pDest, char* pSource, UInt16 MaxLength)
     pDest[loop] = 0;
 }
 
-bool CMessages::GxtStringCompare(char* pGxtString1, char* pGxtString2, UInt16 NumOfCharsToCompare)
+bool CMessages::GxtStringCompare(char* pGxtString1, char* pGxtString2, uint16 NumOfCharsToCompare)
 {
-    UInt16 loop = 0;
-    UInt16 FirstLength, SecondLength;
+    uint16 loop = 0;
+    uint16 FirstLength, SecondLength;
 
     FirstLength = GetGxtStringLength(pGxtString1);
     SecondLength = GetGxtStringLength(pGxtString2);
@@ -103,8 +103,8 @@ bool CMessages::GxtStringCompare(char* pGxtString1, char* pGxtString2, UInt16 Nu
 
 void CMessages::Process()
 {
-    Int16 CopyIndex;
-    UInt16 BigMessageRow;
+    int16 CopyIndex;
+    uint16 BigMessageRow;
 
     for (BigMessageRow = 0; BigMessageRow < NUM_BIG_MESSAGE_ROWS; BigMessageRow++)
     {
@@ -156,7 +156,7 @@ void CMessages::Process()
 
 void CMessages::Display(bool bBeforeFade)
 {
-    UInt16 BigMessageRow;
+    uint16 BigMessageRow;
     char StringToDisplay[MAX_MESSAGE_LENGTH];
 
     if (bBeforeFade)
@@ -185,11 +185,11 @@ void CMessages::Display(bool bBeforeFade)
     }
 }
 
-void CMessages::AddMessage(GxtChar* pText, UInt32 Duration, UInt16 Colour, bool bAddToPrevBriefs) {}
+void CMessages::AddMessage(GxtChar* pText, uint32 Duration, uint16 Colour, bool bAddToPrevBriefs) {}
 
-void CMessages::AddMessage(char* pText, UInt32 Duration, UInt16 Colour, bool bAddToPrevBriefs)
+void CMessages::AddMessage(char* pText, uint32 Duration, uint16 Colour, bool bAddToPrevBriefs)
 {
-    Int16 Index;
+    int16 Index;
     char TestString[MAX_MESSAGE_LENGTH * 2];
 
     GxtStringCopy(TestString, pText, MAX_MESSAGE_LENGTH);
@@ -223,7 +223,7 @@ void CMessages::AddMessage(char* pText, UInt32 Duration, UInt16 Colour, bool bAd
     }
 }
 
-void CMessages::AddMessageJumpQ(char* pText, UInt32 Duration, UInt16 Colour, bool bAddToPrevBriefs)
+void CMessages::AddMessageJumpQ(char* pText, uint32 Duration, uint16 Colour, bool bAddToPrevBriefs)
 {
     char TestString[MAX_MESSAGE_LENGTH * 2];
 
@@ -252,7 +252,7 @@ void CMessages::AddMessageJumpQ(char* pText, UInt32 Duration, UInt16 Colour, boo
 
 void CMessages::ClearMessages(bool bIgnoreMissionTitle)
 {
-    Int16 C, Counter2;
+    int16 C, Counter2;
 
     for (C = 0; C < NUM_BIG_MESSAGE_ROWS; C++)
     {
@@ -273,7 +273,7 @@ void CMessages::ClearMessages(bool bIgnoreMissionTitle)
     }
 }
 
-void CMessages::AddBigMessage(char* pText, UInt32 Duration, UInt16 Row)
+void CMessages::AddBigMessage(char* pText, uint32 Duration, uint16 Row)
 {
     char TestString[MAX_MESSAGE_LENGTH * 2];
 
@@ -294,11 +294,11 @@ void CMessages::AddBigMessage(char* pText, UInt32 Duration, UInt16 Row)
     BIGMessages[Row][0].pShortMessage = NULL;
 }
 
-void CMessages::AddToPreviousBriefArray(char* pText, Int32 NumToInsert, Int32 NumToInsert2, Int32 NumToInsert3, Int32 NumToInsert4, Int32 NumToInsert5, Int32 NumToInsert6,
+void CMessages::AddToPreviousBriefArray(char* pText, int32 NumToInsert, int32 NumToInsert2, int32 NumToInsert3, int32 NumToInsert4, int32 NumToInsert5, int32 NumToInsert6,
                                         char* pShortText)
 {
-    UInt16 NumberOfPreviousBriefs = 0;
-    Int16 copy_loop;
+    uint16 NumberOfPreviousBriefs = 0;
+    int16 copy_loop;
 
     while (PreviousBriefs[NumberOfPreviousBriefs].pMessage != NULL && NumberOfPreviousBriefs < MAX_NUM_PREVIOUS_BRIEFS)
     {
@@ -337,22 +337,22 @@ void CMessages::AddToPreviousBriefArray(char* pText, Int32 NumToInsert, Int32 Nu
 
 void CMessages::ClearPreviousBriefArray()
 {
-    for (Int16 C = 0; C < MAX_NUM_PREVIOUS_BRIEFS; C++)
+    for (int16 C = 0; C < MAX_NUM_PREVIOUS_BRIEFS; C++)
     {
         PreviousBriefs[C].pMessage = NULL;
         PreviousBriefs[C].pShortMessage = NULL;
     }
 }
 
-void CMessages::InsertNumberInString(char* pOriginalString, Int32 NumberToInsert, Int32 NumberToInsert2, Int32 NumberToInsert3, Int32 NumberToInsert4, Int32 NumberToInsert5,
-                                     Int32 NumberToInsert6, char* pNewString)
+void CMessages::InsertNumberInString(char* pOriginalString, int32 NumberToInsert, int32 NumberToInsert2, int32 NumberToInsert3, int32 NumberToInsert4, int32 NumberToInsert5,
+                                     int32 NumberToInsert6, char* pNewString)
 {
     char NumberAsAsciiString[10];
     char NumberAsGxtString[10];
-    UInt32 NumberStringLength, OriginalStringLength, UpdatedStringLength;
-    UInt32 CharLoop, NewCharLoop, NumberCharLoop;
+    uint32 NumberStringLength, OriginalStringLength, UpdatedStringLength;
+    uint32 CharLoop, NewCharLoop, NumberCharLoop;
     char* pCurrChar;
-    UInt8 NumberOfNumbersInserted;
+    uint8 NumberOfNumbersInserted;
 
     if (pOriginalString == NULL)
     {
@@ -362,7 +362,7 @@ void CMessages::InsertNumberInString(char* pOriginalString, Int32 NumberToInsert
 
     NumberOfNumbersInserted = 0;
     sprintf(NumberAsAsciiString, "%d", NumberToInsert);
-    NumberStringLength = (UInt32)strlen(NumberAsAsciiString);
+    NumberStringLength = (uint32)strlen(NumberAsAsciiString);
     AsciiToGxtChar(NumberAsAsciiString, NumberAsGxtString);
 
     OriginalStringLength = 0;
@@ -408,7 +408,7 @@ void CMessages::InsertNumberInString(char* pOriginalString, Int32 NumberToInsert
                     break;
             }
 
-            NumberStringLength = (UInt32)strlen(NumberAsAsciiString);
+            NumberStringLength = (uint32)strlen(NumberAsAsciiString);
             AsciiToGxtChar(NumberAsAsciiString, NumberAsGxtString);
         }
         else
@@ -423,9 +423,9 @@ void CMessages::InsertNumberInString(char* pOriginalString, Int32 NumberToInsert
 void CMessages::InsertStringInString(char* pBigString, char* pSmallString)
 {
     char TotalString[MAX_MESSAGE_LENGTH];
-    UInt8 NumberOfSubstringsInserted;
-    UInt16 BigStringLength, SmallStringLength, TotalLength;
-    UInt16 CharLoop, NewCharLoop, SmallStringCharLoop;
+    uint8 NumberOfSubstringsInserted;
+    uint16 BigStringLength, SmallStringLength, TotalLength;
+    uint16 CharLoop, NewCharLoop, SmallStringCharLoop;
     char* pCurrChar;
 
     if (pBigString == NULL || pSmallString == NULL)
@@ -488,8 +488,8 @@ void CMessages::InsertPlayerControlKeysInString(char* pString)
 {
     char TotalString[MAX_MESSAGE_LENGTH];
     char KeyString[MAX_MESSAGE_LENGTH];
-    UInt16 StringLength, TotalLength, KeyLength, NameLength;
-    UInt16 CharLoop, NewCharLoop, Action, KeyLoop;
+    uint16 StringLength, TotalLength, KeyLength, NameLength;
+    uint16 CharLoop, NewCharLoop, Action, KeyLoop;
     bool Found;
 
     if (pString == NULL)
@@ -561,10 +561,10 @@ void CMessages::InsertPlayerControlKeysInString(char* pString)
     }
 }
 
-void CMessages::AddMessageWithNumber(char* pText, UInt32 Duration, UInt16 Colour, Int32 NumToInsert, Int32 NumToInsert2, Int32 NumToInsert3, Int32 NumToInsert4, Int32 NumToInsert5,
-                                     Int32 NumToInsert6, bool bAddToPrevBriefs)
+void CMessages::AddMessageWithNumber(char* pText, uint32 Duration, uint16 Colour, int32 NumToInsert, int32 NumToInsert2, int32 NumToInsert3, int32 NumToInsert4, int32 NumToInsert5,
+                                     int32 NumToInsert6, bool bAddToPrevBriefs)
 {
-    Int16 Index;
+    int16 Index;
     char TestString[MAX_MESSAGE_LENGTH * 2];
 
     InsertNumberInString(pText, NumToInsert, NumToInsert2, NumToInsert3, NumToInsert4, NumToInsert5, NumToInsert6, TestString);
@@ -600,7 +600,7 @@ void CMessages::AddMessageWithNumber(char* pText, UInt32 Duration, UInt16 Colour
 
 void CMessages::ClearThisPrint(char* pText)
 {
-    Int16 CopyIndex, Index;
+    int16 CopyIndex, Index;
     bool bAStringHasBeenCleared, bStringsMatch;
     char *HandyBriefPointer, *HandyTextToClearPointer;
 
@@ -675,7 +675,7 @@ void CMessages::ClearThisPrint(char* pText)
 
 void CMessages::ClearThisBigPrint(char* pText)
 {
-    Int16 CopyIndex, Index, RowIndex;
+    int16 CopyIndex, Index, RowIndex;
     bool bAStringHasBeenCleared, bStringsMatch;
     char *HandyTextToClearPointer, *HandyBIGPointer;
 

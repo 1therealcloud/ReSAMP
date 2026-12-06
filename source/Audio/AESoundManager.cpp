@@ -12,8 +12,8 @@ static float AE_SLOW_MO_FREQ_SCALING_FACTOR = 0.5f;
 
 CAESoundManager AESoundManager;
 
-CAESound::CAESound(Int16 BankSlotID, Int16 SoundID, CAEAudioEntity* pAudioEntity, CVector Position, float Volume, float RollOffFactor, float RelativeFrequency, float Doppler,
-                   UInt8 FrameDelay, UInt16 Environment, float FrequencyVariance)
+CAESound::CAESound(int16 BankSlotID, int16 SoundID, CAEAudioEntity* pAudioEntity, CVector Position, float Volume, float RollOffFactor, float RelativeFrequency, float Doppler,
+                   uint8 FrameDelay, uint16 Environment, float FrequencyVariance)
 {
     m_BankSlotID = BankSlotID;
     m_SoundID = SoundID;
@@ -139,8 +139,8 @@ CAESound& CAESound::operator=(CAESound& CS)
     return *this;
 }
 
-void CAESound::Initialise(Int16 BankSlotID, Int16 SoundID, CAEAudioEntity* pAudioEntity, CVector Position, float Volume, float RollOffFactor, float RelativeFrequency,
-                          float Doppler, UInt8 FrameDelay, UInt16 Environment, float FrequencyVariance, Int16 PlayTime)
+void CAESound::Initialise(int16 BankSlotID, int16 SoundID, CAEAudioEntity* pAudioEntity, CVector Position, float Volume, float RollOffFactor, float RelativeFrequency,
+                          float Doppler, uint8 FrameDelay, uint16 Environment, float FrequencyVariance, int16 PlayTime)
 {
     m_BankSlotID = BankSlotID;
     m_SoundID = SoundID;
@@ -192,7 +192,7 @@ void CAESound::NewVPSLentry()
     CalculateFrequency();
 }
 
-void CAESound::UpdateParameters(Int16 PlayTime)
+void CAESound::UpdateParameters(int16 PlayTime)
 {
     if (GetLifespanTiedToPhysicalEntity())
     {
@@ -381,7 +381,7 @@ bool CAESound::GetForcedFront()
     return FALSE;
 }
 
-void CAESound::SetIndividualEnvironment(UInt16 environment, bool tf)
+void CAESound::SetIndividualEnvironment(uint16 environment, bool tf)
 {
     if (tf)
         m_Environment = m_Environment | environment;
@@ -401,7 +401,7 @@ void CAESound::SoundHasFinished()
     m_nPlayTime = 0;
 }
 
-void CAESound::UpdatePlayTime(Int16 VirtualChannelSoundLength, Int16 VirtualChannelSoundLoopStartTime, Int16 TimeElapsed)
+void CAESound::UpdatePlayTime(int16 VirtualChannelSoundLength, int16 VirtualChannelSoundLoopStartTime, int16 TimeElapsed)
 {
     SetLength(VirtualChannelSoundLength);
 
@@ -516,7 +516,7 @@ void CAESoundManager::Terminate()
 
 void CAESoundManager::Reset()
 {
-    Int16 i;
+    int16 i;
 
     for (i = 0; i < MAX_VIRTUAL_SOUNDS; i++)
     {
@@ -534,7 +534,7 @@ void CAESoundManager::PauseManually(bool On)
 
 void CAESoundManager::Service()
 {
-    Int16 i, j, k, l;
+    int16 i, j, k, l;
 
     tSoundReference FirstFreeSlot;
     tSoundReference NextPotentialPhysicalSlot;
@@ -544,10 +544,10 @@ void CAESoundManager::Service()
     bool ContenderPlayPhysically;
     CAESound* pSoundPlaying;
     CAESound* pTempSound;
-    Int16 TimeElapsed;
+    int16 TimeElapsed;
     uint32 TimeNow;
     CVector RelativePosition(1.0f, 0.0f, 0.0f);
-    Int8 nFrameDelay;
+    int8 nFrameDelay;
 
     for (i = 0; i < m_AllocatedPhysicalChannels; i++)
         m_PrioritisedSoundList[i] = -1;
@@ -825,7 +825,7 @@ void CAESoundManager::Service()
 
 CAESound* CAESoundManager::RequestNewSound(CAESound* pRequestedSound)
 {
-    Int16 i;
+    int16 i;
 
     for (i = 0; i < MAX_VIRTUAL_SOUNDS; i++)
     {
@@ -847,9 +847,9 @@ CAESound* CAESoundManager::RequestNewSound(CAESound* pRequestedSound)
     return NULL;
 }
 
-Int16 CAESoundManager::AreSoundsPlayingInBankSlot(Int16 BankSlotID)
+int16 CAESoundManager::AreSoundsPlayingInBankSlot(int16 BankSlotID)
 {
-    Int16 i;
+    int16 i;
     bool VirtuallyPlaying = FALSE;
 
     for (i = 0; i < MAX_VIRTUAL_SOUNDS; i++)
@@ -871,9 +871,9 @@ Int16 CAESoundManager::AreSoundsPlayingInBankSlot(Int16 BankSlotID)
     return AE_SOUND_NOT_PLAYING;
 }
 
-Int16 CAESoundManager::AreSoundsOfThisEventPlayingForThisEntity(Int16 nAudioEvent, CAEAudioEntity* pAudioEntity)
+int16 CAESoundManager::AreSoundsOfThisEventPlayingForThisEntity(int16 nAudioEvent, CAEAudioEntity* pAudioEntity)
 {
-    Int16 i;
+    int16 i;
     bool VirtuallyPlaying = FALSE;
 
     for (i = 0; i < MAX_VIRTUAL_SOUNDS; i++)
@@ -895,9 +895,9 @@ Int16 CAESoundManager::AreSoundsOfThisEventPlayingForThisEntity(Int16 nAudioEven
     return AE_SOUND_NOT_PLAYING;
 }
 
-Int16 CAESoundManager::AreSoundsOfThisEventPlayingForThisEntityAndPhysical(Int16 nAudioEvent, CAEAudioEntity* pAudioEntity, CPhysical* pPhysical)
+int16 CAESoundManager::AreSoundsOfThisEventPlayingForThisEntityAndPhysical(int16 nAudioEvent, CAEAudioEntity* pAudioEntity, CPhysical* pPhysical)
 {
-    Int16 i;
+    int16 i;
     bool VirtuallyPlaying = FALSE;
 
     for (i = 0; i < MAX_VIRTUAL_SOUNDS; i++)
@@ -920,9 +920,9 @@ Int16 CAESoundManager::AreSoundsOfThisEventPlayingForThisEntityAndPhysical(Int16
     return AE_SOUND_NOT_PLAYING;
 }
 
-void CAESoundManager::CancelSoundsOfThisEventPlayingForThisEntity(Int16 nAudioEvent, CAEAudioEntity* pAudioEntity)
+void CAESoundManager::CancelSoundsOfThisEventPlayingForThisEntity(int16 nAudioEvent, CAEAudioEntity* pAudioEntity)
 {
-    Int16 i;
+    int16 i;
 
     for (i = 0; i < MAX_VIRTUAL_SOUNDS; i++)
     {
@@ -936,9 +936,9 @@ void CAESoundManager::CancelSoundsOfThisEventPlayingForThisEntity(Int16 nAudioEv
     }
 }
 
-void CAESoundManager::CancelSoundsOfThisEventPlayingForThisEntityAndPhysical(Int16 nAudioEvent, CAEAudioEntity* pAudioEntity, CPhysical* pPhysical)
+void CAESoundManager::CancelSoundsOfThisEventPlayingForThisEntityAndPhysical(int16 nAudioEvent, CAEAudioEntity* pAudioEntity, CPhysical* pPhysical)
 {
-    Int16 i;
+    int16 i;
 
     for (i = 0; i < MAX_VIRTUAL_SOUNDS; i++)
     {
@@ -953,9 +953,9 @@ void CAESoundManager::CancelSoundsOfThisEventPlayingForThisEntityAndPhysical(Int
     }
 }
 
-void CAESoundManager::CancelSoundsInBankSlot(Int16 BankSlotID, bool Forget)
+void CAESoundManager::CancelSoundsInBankSlot(int16 BankSlotID, bool Forget)
 {
-    Int16 i;
+    int16 i;
     bool VirtuallyPlaying = FALSE;
 
     for (i = 0; i < MAX_VIRTUAL_SOUNDS; i++)
@@ -975,7 +975,7 @@ void CAESoundManager::CancelSoundsInBankSlot(Int16 BankSlotID, bool Forget)
 
 void CAESoundManager::CancelSoundsOwnedByAudioEntity(CAEAudioEntity* pAudioEntity, bool Forget)
 {
-    Int16 i;
+    int16 i;
 
     for (i = 0; i < MAX_VIRTUAL_SOUNDS; i++)
     {

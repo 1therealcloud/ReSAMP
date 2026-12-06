@@ -118,9 +118,9 @@ public:
         OBJECT_RUNNING_SCRIPT_BRAIN,
     };
     CPtrNodeDoubleLink* m_pControlListNode; // 0x138
-    UInt8 ObjectCreatedBy;                  // 0x13c
-    UInt8 ObjectMessage;                    // 0x13d
-    UInt16 ObjectMessageAmount;             // 0x13e
+    uint8 ObjectCreatedBy;                  // 0x13c
+    uint8 ObjectMessage;                    // 0x13d
+    uint16 ObjectMessageAmount;             // 0x13e
     struct CObjectFlags
     {
         uint32 bIsPickUp : 1;
@@ -151,9 +151,9 @@ public:
     };
     CObject::CObjectFlags m_nObjectFlags; // 0x140
     uint8 m_nCollisionDamageEffect;       // 0x144
-    UInt8 m_nStoredCollisionDamageEffect; // 0x145
-    UInt8 KeepieUppyCounter;              // 0x146
-    Int8 m_Garage;                        // 0x147
+    uint8 m_nStoredCollisionDamageEffect; // 0x145
+    uint8 KeepieUppyCounter;              // 0x146
+    int8 m_Garage;                        // 0x147
     int8 LastDamagedWeaponType;           // 0x148
     uint8 m_storedCollisionLighting;      // 0x149
     int16 m_nParentModelIndex;            // 0x14a
@@ -161,13 +161,13 @@ public:
     uint8 m_colour2;                      // 0x14d
     uint8 m_colour3;                      // 0x14e
     uint8 m_colour4;                      // 0x14f
-    UInt32 m_nEndOfLifeTime;              // 0x150
+    uint32 m_nEndOfLifeTime;              // 0x150
     float m_fHealth;                      // 0x154
     float m_fOriginalAngle;               // 0x158
     float m_fScale;                       // 0x15c
     CObjectInfo* m_pObjectInfo;           // 0x160
     CFire* m_pFire;                       // 0x164
-    Int16 StreamedScriptBrainToLoad;      // 0x168
+    int16 StreamedScriptBrainToLoad;      // 0x168
     int16 m_remapTxdIndex;                // 0x16a: a name in Android's, an index here (SetRemapTexture)
 private:
     RwTexture* m_pRemapTexture;    // 0x16c

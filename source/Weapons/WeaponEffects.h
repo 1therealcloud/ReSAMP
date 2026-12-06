@@ -38,11 +38,11 @@ public:
     ~CWeaponEffects();
     static void Init();
     static void Shutdown();
-    static bool IsLockedOn(Int32 Index);
-    static void MarkTarget(Int32 Index, CVector vecTargetPos, uint8 red, uint8 green, uint8 blue, uint8 alpha, float fScale, uint8 type);
-    static void ClearCrossHair(Int32 Index);
+    static bool IsLockedOn(int32 Index);
+    static void MarkTarget(int32 Index, CVector vecTargetPos, uint8 red, uint8 green, uint8 blue, uint8 alpha, float fScale, uint8 type);
+    static void ClearCrossHair(int32 Index);
     static void ClearCrossHairs();
-    static void ClearCrossHairImmediately(Int32 Index);
+    static void ClearCrossHairImmediately(int32 Index);
     static void Render();
 };
 

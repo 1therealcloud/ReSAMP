@@ -282,8 +282,8 @@ static float DrunkRotation = 0.0f;
 // the DWARF's Camera.cpp:294 (Android's 225), between DrunkRotation (272) and gCinematicModeSwitchDir (297)
 CCamera TheCamera;
 int8 gCinematicModeSwitchDir = 1;
-Int32 CCam::CAM_BUMPED_SWING_PERIOD = 800;
-Int32 CCam::CAM_BUMPED_END_TIME = 600;
+int32 CCam::CAM_BUMPED_SWING_PERIOD = 800;
+int32 CCam::CAM_BUMPED_END_TIME = 600;
 float CCam::CAM_BUMPED_DAMP_RATE = 0.95f;
 float CCam::CAM_BUMPED_MOVE_MULT = 0.1f;
 // Android's 234-237, with no initialiser: the .bss has them in the reverse of this order
@@ -562,9 +562,9 @@ static int nCarCamStartMode = -1; // a mode to start a car's camera in (-1 when 
 
 // the cinema camera's shot sequences, one per vehicle kind, cycled through by the ProcessObbeCinemaCamera* functions
 // below; the entry after the cycle is where they end up when no shot can start
-Int32 SequenceOfCarCams[12] = {MOVIECAM20, MOVIECAM22, MOVIECAM7, MOVIECAM3, MOVIECAM22, MOVIECAM1, MOVIECAM21, MOVIECAM8, MOVIECAM2, MOVIECAM22, MOVIECAM5, MOVIECAM6};
+int32 SequenceOfCarCams[12] = {MOVIECAM20, MOVIECAM22, MOVIECAM7, MOVIECAM3, MOVIECAM22, MOVIECAM1, MOVIECAM21, MOVIECAM8, MOVIECAM2, MOVIECAM22, MOVIECAM5, MOVIECAM6};
 
-Int32 SequenceOfTrainCams[7] = {MOVIECAM20, MOVIECAM22, MOVIECAM2, MOVIECAM21, MOVIECAM3, MOVIECAM0, MOVIECAM0};
+int32 SequenceOfTrainCams[7] = {MOVIECAM20, MOVIECAM22, MOVIECAM2, MOVIECAM21, MOVIECAM3, MOVIECAM0, MOVIECAM0};
 
 static const int NUM_CAMS_HELI = 7;
 
@@ -3902,7 +3902,7 @@ void CCamera::DrawBordersForWideScreen()
     CSprite2d::DrawRect(CRect(-5.0f, RsGlobal.screenHeight + 5, RsGlobal.screenWidth + 5, screenRect.bottom), CRGBA(0, 0, 0, 255));
 }
 
-void CCamera::Fade(float FadeOutTime, Int16 OutOrIn)
+void CCamera::Fade(float FadeOutTime, int16 OutOrIn)
 {
     if (NetHook_CameraFadeDisabled()) // sa-mp
         return;
@@ -4565,7 +4565,7 @@ void CCamera::SetCamPositionForFixedMode(const CVector& CamPosToGoTo, const CVec
     m_bGarageFixedCamPositionSet = false;
 }
 
-void CCamera::SetFadeColour(UInt8 RedFade, UInt8 GreenFade, UInt8 BlueFade)
+void CCamera::SetFadeColour(uint8 RedFade, uint8 GreenFade, uint8 BlueFade)
 {
     m_FadeTargetIsSplashScreen = false;
     if (RedFade == 2 && GreenFade == 2 && BlueFade == 2)
@@ -4596,7 +4596,7 @@ void CCamera::SetNearClipScript(float NearClipValue)
     m_bUseNearClipScript = true;
 }
 
-void CCamera::SetNewPlayerWeaponMode(Int16 Mode, Int16 MinZoom, Int16 MaxZoom)
+void CCamera::SetNewPlayerWeaponMode(int16 Mode, int16 MinZoom, int16 MaxZoom)
 {
     PlayerWeaponMode.Mode = Mode;
     PlayerWeaponMode.MaxZoom = MaxZoom;
@@ -4634,7 +4634,7 @@ void CCamera::SetWideScreenOff()
     m_bWantsToSwitchWidescreenOff = m_WideScreenOn == true;
 }
 
-void CCamera::SetZoomValueFollowPedScript(Int16 ZoomVal)
+void CCamera::SetZoomValueFollowPedScript(int16 ZoomVal)
 {
     // an if and else ifs, where Android's has a switch
     if (ZoomVal == SCRIPT_ZOOM_ONE)
@@ -4650,9 +4650,9 @@ void CCamera::SetZoomValueFollowPedScript(Int16 ZoomVal)
 // PC tests its modes in another order than Android's, has no ResetKeyboardStatics to set, keeps the fixed-syphon and
 // aim-weapon transition settings in statics, and in MODE_FOLLOWPED picks the transition beta by how far the camera is
 // turned (by nothing here, as the difference is always 0), where Android adds PI and the offset unconditionally
-void CCamera::StartTransition(Int16 Mode)
+void CCamera::StartTransition(int16 Mode)
 {
-    Int16 nOldMode = Cams[ActiveCam].Mode;
+    int16 nOldMode = Cams[ActiveCam].Mode;
 
     m_bItsOkToLookJustAtThePlayer = false;
     m_bUseTransitionBeta = false;
@@ -4917,7 +4917,7 @@ void CCamera::StartTransition(Int16 Mode)
     }
 }
 
-void CCamera::StartTransitionWhenNotFinishedInter(Int16 Mode)
+void CCamera::StartTransitionWhenNotFinishedInter(int16 Mode)
 {
     m_vecDoingSpecialInterPolation = true;
     StartTransition(Mode);
@@ -4943,7 +4943,7 @@ void CCamera::UpdateSoundDistances()
     CVector ScanStart, TempVec;
     CColPoint TestColPoint;
     CEntity* TestEntity;
-    Int16 Count;
+    int16 Count;
     float Inter;
 
     if ((Cams[ActiveCam].Mode == CCam::MODE_1STPERSON || Cams[ActiveCam].Mode == CCam::MODE_SNIPER || Cams[ActiveCam].Mode == CCam::MODE_SNIPER_RUNABOUT ||
@@ -5101,7 +5101,7 @@ void CCamera::UpdateTargetEntity()
     }
 }
 
-void CCamera::TakeControl(CEntity* NewTarget, Int16 CamMode, Int16 CamSwitchStyle, int WhoIsTakingControl)
+void CCamera::TakeControl(CEntity* NewTarget, int16 CamMode, int16 CamSwitchStyle, int WhoIsTakingControl)
 {
     bool SafeToTakeControl = true;
 
@@ -5147,7 +5147,7 @@ void CCamera::TakeControl(CEntity* NewTarget, Int16 CamMode, Int16 CamSwitchStyl
     }
 }
 
-void CCamera::TakeControlNoEntity(const CVector& TargetCoors, Int16 CamSwitchStyle, int WhoIsTakingControl)
+void CCamera::TakeControlNoEntity(const CVector& TargetCoors, int16 CamSwitchStyle, int WhoIsTakingControl)
 {
     bool SafeToTakeControl = true;
 
@@ -7536,7 +7536,7 @@ float gPedClipDist = 0.0f;
 float gLastRadiusUsedInCollisionPreventionOfCamera = 0.0f;
 bool gbExitCam[9] = {false};
 
-bool CCamera::IsItTimeForNewcam(Int32 MovieCamMode, Int32 TimeWhenStarted)
+bool CCamera::IsItTimeForNewcam(int32 MovieCamMode, int32 TimeWhenStarted)
 {
     CVector Diff;
     float NearClipWheelCam = 0.6f;
@@ -7832,13 +7832,13 @@ bool CCamera::IsItTimeForNewcam(Int32 MovieCamMode, Int32 TimeWhenStarted)
 // ARM code is the same either way, but with || each return false is sunk into the function's last one and its jump goes
 // to the front of the epilogue label's list, so cross-jumping keeps MOVIECAM16's copy of every shared tail where the
 // original keeps MOVIECAM1's (the fixed cameras') and MOVIECAM20's (TakeControl and the water check).
-bool CCamera::TryToStartNewCamMode(Int32 MovieCamMode)
+bool CCamera::TryToStartNewCamMode(int32 MovieCamMode)
 {
     CVector FixedCoors, Speed;
     float NewZ;
     bool bIs;
     CVector Diff;
-    Int32 i;
+    int32 i;
     CVehicle* pVeh;
     CAutomobile* pCar;
     float HorizontalAng;
@@ -10851,9 +10851,9 @@ void CCam::Process_FollowCar_SA(const CVector& ThisCamsTarget, float TargetOrien
 
 void CCamera::ProcessObbeCinemaCameraCar()
 {
-    static Int32 OldMode = -1;
-    static Int32 TimeForNext = 0;
-    Int32 InfiniteLoopSafetyCounterTwo = 0;
+    static int32 OldMode = -1;
+    static int32 TimeForNext = 0;
+    int32 InfiniteLoopSafetyCounterTwo = 0;
 
     if (!bDidWeProcessAnyCinemaCam)
     {
@@ -10900,8 +10900,8 @@ void CCamera::ProcessObbeCinemaCameraCar()
 
 void CCamera::CamControl()
 {
-    static Int16 GameMode;
-    static Int16 ReqMode, ReqMinZoom, ReqMaxZoom;
+    static int16 GameMode;
+    static int16 ReqMode, ReqMinZoom, ReqMaxZoom;
     static int LastPedState;
     static int ThePickedArrestMode;
     static bool PlaceForFixedWhenSniperFound = false;
@@ -12577,8 +12577,8 @@ void CCamera::Process()
     CVector FinalSource, FinalFront, FinalUp, DebugFinalSource, DebugFinalFront, DebugFinalUp, FudgedTargetCoors;
     CVector TestTempRight;
     CVector TempTargetWhenInterPol;
-    UInt16 Random;
-    UInt32 TimeInInterpolation;
+    uint16 Random;
+    uint32 TimeInInterpolation;
     float InterValue = 0.0f, CurrentShakeForce = 0.0f;
     // libGTASA's DWARF puts both on one line (12326) and starts FinalFOV's location list at 1.0, as Android's text has it;
     // with `FinalFOV = 1.0f` PC's function differs (cam2)
@@ -13016,9 +13016,9 @@ void CCamera::Process()
 
 void CCamera::ProcessObbeCinemaCameraTrain()
 {
-    static Int32 OldMode = -1;
-    static Int32 TimeForNext = 0;
-    Int32 InfiniteLoopSafetyCounterTwo = 0;
+    static int32 OldMode = -1;
+    static int32 TimeForNext = 0;
+    int32 InfiniteLoopSafetyCounterTwo = 0;
 
     if (!bDidWeProcessAnyCinemaCam)
     {
@@ -13065,9 +13065,9 @@ void CCamera::ProcessObbeCinemaCameraTrain()
 
 void CCamera::ProcessObbeCinemaCameraHeli()
 {
-    static Int32 OldMode = 14;
-    static Int32 TimeForNext = 0;
-    Int32 InfiniteLoopSafetyCounterTwo = 0;
+    static int32 OldMode = 14;
+    static int32 TimeForNext = 0;
+    int32 InfiniteLoopSafetyCounterTwo = 0;
 
     if (!bDidWeProcessAnyCinemaCam)
     {
@@ -13121,9 +13121,9 @@ void CCamera::ProcessObbeCinemaCameraHeli()
 
 void CCamera::ProcessObbeCinemaCameraPlane()
 {
-    static Int32 OldMode = -1;
-    static Int32 TimeForNext = 0;
-    Int32 InfiniteLoopSafetyCounterTwo = 0;
+    static int32 OldMode = -1;
+    static int32 TimeForNext = 0;
+    int32 InfiniteLoopSafetyCounterTwo = 0;
 
     if (!bDidWeProcessAnyCinemaCam)
     {
@@ -13177,9 +13177,9 @@ void CCamera::ProcessObbeCinemaCameraPlane()
 
 void CCamera::ProcessObbeCinemaCameraBoat()
 {
-    static Int32 OldMode = 14;
-    static Int32 TimeForNext = 0;
-    Int32 InfiniteLoopSafetyCounterTwo = 0;
+    static int32 OldMode = 14;
+    static int32 TimeForNext = 0;
+    int32 InfiniteLoopSafetyCounterTwo = 0;
 
     if (!bDidWeProcessAnyCinemaCam)
     {

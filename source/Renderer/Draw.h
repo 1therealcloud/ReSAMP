@@ -22,10 +22,10 @@ protected:
     static int32 NotDrawn;
 
 public:
-    static UInt8 FadeRed;
-    static UInt8 FadeGreen;
-    static UInt8 FadeBlue;
-    static UInt8 FadeValue;
+    static uint8 FadeRed;
+    static uint8 FadeGreen;
+    static uint8 FadeBlue;
+    static uint8 FadeValue;
     static void SetNearClipZ(float NearClipZ)
     {
         ms_fNearClipZ = NearClipZ;

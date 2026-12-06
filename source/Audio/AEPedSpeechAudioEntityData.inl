@@ -51,7 +51,7 @@ char gSpecialPedVoiceNameLookup[45][20] = {
     // clang-format on
 };
 
-Int16 gSpecialPedVoiceLookup[45][3] = {
+int16 gSpecialPedVoiceLookup[45][3] = {
     // clang-format off
     5, 4, 1,
     5, 4, 1,

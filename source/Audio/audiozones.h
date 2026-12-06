@@ -7,8 +7,8 @@ class CAudioZoneData
 {
 public:
     char m_Name[8];
-    Int16 m_Sound;
-    Int16 m_bActive : 1;
+    int16 m_Sound;
+    int16 m_bActive : 1;
 };
 
 class CAudioSphere : public CAudioZoneData
@@ -21,12 +21,12 @@ public:
 class CAudioBox : public CAudioZoneData
 {
 public:
-    Int16 m_iMinX;
-    Int16 m_iMinY;
-    Int16 m_iMinZ;
-    Int16 m_iMaxX;
-    Int16 m_iMaxY;
-    Int16 m_iMaxZ;
+    int16 m_iMinX;
+    int16 m_iMinY;
+    int16 m_iMinZ;
+    int16 m_iMaxX;
+    int16 m_iMaxY;
+    int16 m_iMaxZ;
     float GetMinX()
     {
         return m_iMinX / 8.0f;
@@ -72,17 +72,17 @@ class CAudioZones
 public:
     static CAudioSphere m_aSpheres[3];
     static CAudioBox m_aBoxes[158];
-    static Int32 m_NumSpheres;
-    static Int32 m_NumBoxes;
-    static Int32 m_NumActiveSpheres;
-    static Int32 m_NumActiveBoxes;
-    static Int32 m_aActiveSpheres[10];
-    static Int32 m_aActiveBoxes[10];
+    static int32 m_NumSpheres;
+    static int32 m_NumBoxes;
+    static int32 m_NumActiveSpheres;
+    static int32 m_NumActiveBoxes;
+    static int32 m_aActiveSpheres[10];
+    static int32 m_aActiveBoxes[10];
     static bool m_bRenderAudioZones;
     static void Init();
     static void Update(bool bForceUpdate, CVector TestCoors);
-    static void RegisterAudioSphere(char* pName, Int32 Sound, bool bActive, float CoorsX, float CoorsY, float CoorsZ, float Range);
-    static void RegisterAudioBox(char* pName, Int32 Sound, bool bActive, float MinCoorsX, float MinCoorsY, float MinCoorsZ, float MaxCoorsX, float MaxCoorsY, float MaxCoorsZ);
+    static void RegisterAudioSphere(char* pName, int32 Sound, bool bActive, float CoorsX, float CoorsY, float CoorsZ, float Range);
+    static void RegisterAudioBox(char* pName, int32 Sound, bool bActive, float MinCoorsX, float MinCoorsY, float MinCoorsZ, float MaxCoorsX, float MaxCoorsY, float MaxCoorsZ);
 };
 
 // the audio zones' sounds (m_Sound of the spheres and boxes)

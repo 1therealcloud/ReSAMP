@@ -14,7 +14,7 @@ CReference CReferences::aRefs[3000];
 
 void CReferences::Init()
 {
-    Int16 C;
+    int16 C;
 
     pEmptyList = &aRefs[0];
 
@@ -27,10 +27,10 @@ void CReferences::Init()
     aRefs[3000 - 1].pNext = NULL;
 }
 
-Int32 CReferences::ListSize(CReference* pListHead)
+int32 CReferences::ListSize(CReference* pListHead)
 {
     CReference* pRef = pListHead;
-    Int32 Size = 0;
+    int32 Size = 0;
 
     while (pRef)
     {

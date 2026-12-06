@@ -8,7 +8,7 @@ class CZone;
 class CPlaceName
 {
     CZone* pNavZone;
-    UInt16 Timer;
+    uint16 Timer;
 
 public:
     CPlaceName();

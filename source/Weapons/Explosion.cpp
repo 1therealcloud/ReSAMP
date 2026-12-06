@@ -624,7 +624,7 @@ bool CExplosion::AddExplosion(CEntity* pExplodingEntity, CEntity* pEntExplosionO
 
     if (!bExplosionFumbled)
     {
-        Int32 NumFiresToBeCreated = 0;
+        int32 NumFiresToBeCreated = 0;
         switch (ExplosionType)
         {
             case EXP_TYPE_MOLOTOV:

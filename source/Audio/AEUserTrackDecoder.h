@@ -24,14 +24,14 @@ private:
     eFormat m_Format;
     bool m_bInitialised;
     void* m_pDecoder; // the format's drmp3, drflac or drwav
-    UInt32 m_nChannels;
-    UInt32 m_nSampleRate;
-    UInt64 m_nTotalFrames;
-    UInt64 m_nCurrentFrame;
-    std::vector<Int16> m_Samples;
+    uint32 m_nChannels;
+    uint32 m_nSampleRate;
+    uint64 m_nTotalFrames;
+    uint64 m_nCurrentFrame;
+    std::vector<int16> m_Samples;
 
-    UInt64 ReadFrames(Int16* pFrames, UInt64 numFrames);
-    bool SeekToFrame(UInt64 frame);
+    uint64 ReadFrames(int16* pFrames, uint64 numFrames);
+    bool SeekToFrame(uint64 frame);
 
 public:
     CAEUserTrackDecoder(CAEDataStream* dataStream, eFormat format);

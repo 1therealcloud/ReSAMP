@@ -118,11 +118,11 @@ public:
     // the table themselves (#2968), as the original has no copy of another inline doing it
     static float SinTabel(float Arg)
     {
-        return ms_SinTable[(Int32)(Arg * SIN_TABLE_SIZE / TWOPI) & 0xff];
+        return ms_SinTable[(int32)(Arg * SIN_TABLE_SIZE / TWOPI) & 0xff];
     }
     static float CosTabel(float Arg)
     {
-        return ms_SinTable[(Int32)((Arg * SIN_TABLE_SIZE / TWOPI) + SIN_TABLE_SIZE / 4) & 0xff];
+        return ms_SinTable[(int32)((Arg * SIN_TABLE_SIZE / TWOPI) + SIN_TABLE_SIZE / 4) & 0xff];
     }
 };
 

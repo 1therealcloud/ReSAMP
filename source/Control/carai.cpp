@@ -230,7 +230,7 @@ void CCarAI::MellowOutChaseSpeed(CVehicle* pVehicle)
     }
 }
 
-Int32 CCarAI::FindPoliceCarSpeedForWantedLevel(CVehicle* pVehicle)
+int32 CCarAI::FindPoliceCarSpeedForWantedLevel(CVehicle* pVehicle)
 {
     return CGeneral::GetRandomNumberInRange(CARAI_POLICE_SPEED_CLEAN_MIN, CARAI_POLICE_SPEED_CLEAN_MAX);
 }
@@ -244,7 +244,7 @@ void CCarAI::MakeWayForCarWithSiren(CVehicle* pVehicleWithSiren)
 {
     CVehiclePool& VehiclePool = CPools::GetVehiclePool();
     CVehicle* pVehicle;
-    Int32 i = VehiclePool.GetSize();
+    int32 i = VehiclePool.GetSize();
     float Distance, SirenCarSpeed, DotProd, DotProd2;
     float SirenCarForwardX, SirenCarForwardY;
     float DeltaX, DeltaY, CarSpeedX, CarSpeedY, CarSpeed;
@@ -920,11 +920,11 @@ void CCarAI::UpdateCarAI(CVehicle* pVehicle)
 
         if (Vel < CARAI_STUCK_SPEED * CARAI_STUCK_SPEED)
         {
-            Int32 StuckDur = CARAI_STUCK_TIME;
+            int32 StuckDur = CARAI_STUCK_TIME;
             if (pVehicle->AutoPilot.DrivingMode == CAutoPilot::DRIVINGMODE_STOPFORCARS || pVehicle->AutoPilot.DrivingMode == CAutoPilot::DRIVINGMODE_STOPFORCARS_IGNORELIGHTS)
                 StuckDur = (pVehicle->RandomSeed & CARAI_STUCK_TIME_SEED_MASK) * CARAI_STUCK_TIME_SEED_STEP + CARAI_STUCK_TIME_STOPFORCARS;
 
-            if ((Int32)(CTimer::GetTimeInMilliseconds() - pVehicle->AutoPilot.LastTimeNotStuck) > StuckDur)
+            if ((int32)(CTimer::GetTimeInMilliseconds() - pVehicle->AutoPilot.LastTimeNotStuck) > StuckDur)
             {
                 if (CTimer::GetTimeInMilliseconds() < pVehicle->AutoPilot.LastTimeWeStartedTempActReverse + CARAI_REVERSE_RETRY_TIME)
                     pVehicle->AutoPilot.WhatToTryForReverse = (pVehicle->AutoPilot.WhatToTryForReverse + 1) % CARAI_NUM_REVERSE_TRIES;

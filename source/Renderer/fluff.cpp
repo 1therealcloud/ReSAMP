@@ -23,7 +23,7 @@
 #include "../Vehicles/handlingMgr.h"
 
 // Android's (fluff.cpp:21), the original's at 8d5890 with these bytes; nothing on PC reads it
-UInt8 ScrollCharSet[295] = {0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x1d, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x0a, 0x1f, 0x0a, 0x1f, 0x0a, 0x00, 0x09, 0x1f, 0x12, 0x00,
+uint8 ScrollCharSet[295] = {0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x1d, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x0a, 0x1f, 0x0a, 0x1f, 0x0a, 0x00, 0x09, 0x1f, 0x12, 0x00,
                             0x18, 0x18, 0x00, 0x03, 0x03, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x01, 0x02, 0x04, 0x08, 0x10, 0x00, 0x00, 0x18, 0x00, 0x00,
                             0x15, 0x04, 0x1f, 0x04, 0x15, 0x00, 0x04, 0x0e, 0x04, 0x00, 0x00, 0x00, 0x03, 0x00, 0x00, 0x00, 0x04, 0x04, 0x04, 0x00, 0x00, 0x00, 0x01, 0x00, 0x00,
                             0x00, 0x00, 0x00, 0x00, 0x00, 0x0e, 0x11, 0x11, 0x11, 0x0e, 0x01, 0x09, 0x1f, 0x01, 0x01, 0x03, 0x15, 0x15, 0x15, 0x09, 0x11, 0x11, 0x15, 0x15, 0x0a,
@@ -69,7 +69,7 @@ void CMovingThings::Render() {}
 
 void CPlaneTrail::Init()
 {
-    Int32 Point;
+    int32 Point;
 
     for (Point = 0; Point < NUM_PLANE_TRAIL_POINTS; Point++)
         aTimeWhenAdded[Point] = 0;
@@ -77,10 +77,10 @@ void CPlaneTrail::Init()
 
 void CPlaneTrail::Render(float WeatherAlpha)
 {
-    Int32 Segment;
-    Int32 Alpha, Alpha2;
-    UInt32 Age;
-    Int32 PointsOnLine = 0;
+    int32 Segment;
+    int32 Alpha, Alpha2;
+    uint32 Age;
+    int32 PointsOnLine = 0;
 
     Alpha = WeatherAlpha * 110.0f;
     if (Alpha)
@@ -124,7 +124,7 @@ void CPlaneTrail::RegisterPoint(CVector Coors)
     if (aTimeWhenAdded[0] && CTimer::GetTimeInMilliseconds() - aTimeWhenAdded[0] > PLANE_TRAIL_POINT_INTERVAL)
     {
         bShifted = true;
-        for (Int32 C = NUM_PLANE_TRAIL_POINTS - 1; C > 0; C--)
+        for (int32 C = NUM_PLANE_TRAIL_POINTS - 1; C > 0; C--)
         {
             aPoints[C] = aPoints[C - 1];
             aTimeWhenAdded[C] = aTimeWhenAdded[C - 1];
@@ -138,14 +138,14 @@ void CPlaneTrail::RegisterPoint(CVector Coors)
 
 void CPlaneTrails::Init()
 {
-    Int32 Trail;
+    int32 Trail;
     for (Trail = 0; Trail < NUM_PLANE_TRAILS; Trail++)
         aArray[Trail].Init();
 }
 
 void CPlaneTrails::Render()
 {
-    Int32 Trail;
+    int32 Trail;
     float WeatherAlpha;
 
     WeatherAlpha = MIN(1.0f - CWeather::CloudCoverage, 1.0f - CWeather::Foggyness);
@@ -161,7 +161,7 @@ void CPlaneTrails::Render()
     }
 }
 
-void CPlaneTrails::RegisterPoint(CVector Coors, UInt32 ID)
+void CPlaneTrails::RegisterPoint(CVector Coors, uint32 ID)
 {
     aArray[ID].RegisterPoint(Coors);
 }
@@ -221,18 +221,18 @@ void CPlaneBanners::Render() {}
 
 void CPlaneBanners::Update() {}
 
-void CPlaneBanners::RegisterPoint(CVector Coors, UInt32 ID) {}
+void CPlaneBanners::RegisterPoint(CVector Coors, uint32 ID) {}
 
 void CEscalators::Init()
 {
     Shutdown();
-    for (Int32 C = 0; C < NUM_ESCALATORS; C++)
+    for (int32 C = 0; C < NUM_ESCALATORS; C++)
         aArray[C].SwitchOff();
 }
 
 void CEntity::RemoveEscalatorsForEntity()
 {
-    for (Int32 C = 0; C < NUM_ESCALATORS; C++)
+    for (int32 C = 0; C < NUM_ESCALATORS; C++)
     {
         if (CEscalators::aArray[C].bUsed && CEscalators::aArray[C].pOwnerEntity == this)
         {
@@ -244,7 +244,7 @@ void CEntity::RemoveEscalatorsForEntity()
 
 void CEscalators::Update()
 {
-    Int32 C;
+    int32 C;
 
     for (C = 0; C < NUM_ESCALATORS; C++)
     {
@@ -255,7 +255,7 @@ void CEscalators::Update()
 
 void CEscalators::Shutdown()
 {
-    for (Int32 C = 0; C < NUM_ESCALATORS; C++)
+    for (int32 C = 0; C < NUM_ESCALATORS; C++)
     {
         aArray[C].SwitchOff();
         aArray[C].bUsed = false;
@@ -264,7 +264,7 @@ void CEscalators::Shutdown()
 
 void CEscalators::AddOne(const CVector& Point1, const CVector& Point2, const CVector& Point3, const CVector& Point4, bool ArgGoingDown, CEntity* pOwner)
 {
-    for (Int32 Slot = 0; Slot < NUM_ESCALATORS; Slot++)
+    for (int32 Slot = 0; Slot < NUM_ESCALATORS; Slot++)
     {
         if (!aArray[Slot].bUsed)
         {
@@ -298,8 +298,8 @@ void CEscalator::AddThisOne(const CVector& ArgPoint1, const CVector& ArgPoint2, 
     LengthC = (Point3 - Point4).Magnitude();
 
     NumNormalStepsNeeded = 1 + LengthB / ESCALATOR_STEP_LENGTH;
-    NumBiggerStepsNeeded1 = 1 + (Int32)(LengthA / ESCALATOR_BIG_STEP_LENGTH);
-    NumBiggerStepsNeeded2 = 1 + (Int32)(LengthC / ESCALATOR_BIG_STEP_LENGTH);
+    NumBiggerStepsNeeded1 = 1 + (int32)(LengthA / ESCALATOR_BIG_STEP_LENGTH);
+    NumBiggerStepsNeeded2 = 1 + (int32)(LengthC / ESCALATOR_BIG_STEP_LENGTH);
 
     Forward = ArgPoint1 - ArgPoint2;
     Forward.z = 0.0f;
@@ -330,7 +330,7 @@ void CEscalator::AddThisOne(const CVector& ArgPoint1, const CVector& ArgPoint2, 
 
 void CEscalator::Update()
 {
-    Int32 C;
+    int32 C;
     // sa-mp: steps spawn within 40 and go past 50 in a net game
     float ActivateDist = NetHook_IsConnected() ? 40.0f : ESCALATOR_ACTIVATE_DIST;
     float DeactivateDist = NetHook_IsConnected() ? 50.0f : ESCALATOR_DEACTIVATE_DIST;
@@ -378,12 +378,12 @@ void CEscalator::Update()
             // NewStepShift (both) isn't in libGTASA's DWARF; Android updates StepShift in place
             // (1300 bytes differ)
             float NewStepShift = StepShift - StepShiftChange + 1.0f;
-            StepShift = NewStepShift - (Int32)NewStepShift;
+            StepShift = NewStepShift - (int32)NewStepShift;
         }
         else
         {
             float NewStepShift = StepShift + StepShiftChange;
-            StepShift = NewStepShift - (Int32)NewStepShift;
+            StepShift = NewStepShift - (int32)NewStepShift;
         }
 
         for (C = 0; C < NumNormalStepsNeeded; C++)
@@ -412,7 +412,7 @@ void CEscalator::Update()
         for (C = 0; C < NumBiggerStepsNeeded1; C++)
         {
             CVector Coors, MoveSpeed;
-            Int32 StepC = NumNormalStepsNeeded + C;
+            int32 StepC = NumNormalStepsNeeded + C;
             CVector Diff = Point2 - Point1;
             Diff.Normalise();
             MoveSpeed = Diff * ESCALATOR_STEP_SPEED;
@@ -436,7 +436,7 @@ void CEscalator::Update()
         for (C = 0; C < NumBiggerStepsNeeded2; C++)
         {
             CVector Coors, MoveSpeed;
-            Int32 StepC = NumNormalStepsNeeded + NumBiggerStepsNeeded1 + C;
+            int32 StepC = NumNormalStepsNeeded + NumBiggerStepsNeeded1 + C;
             CVector Diff = Point4 - Point3;
             Diff.Normalise();
             MoveSpeed = Diff * ESCALATOR_STEP_SPEED;
@@ -466,7 +466,7 @@ void CEscalator::SwitchOff()
 {
     if (bActive)
     {
-        for (Int32 C = 0; C < NumNormalStepsNeeded + NumBiggerStepsNeeded1 + NumBiggerStepsNeeded2; C++)
+        for (int32 C = 0; C < NumNormalStepsNeeded + NumBiggerStepsNeeded1 + NumBiggerStepsNeeded2; C++)
         {
             if (pSteps[C])
             {

@@ -97,17 +97,17 @@ struct intro_text_line
     CRGBA ScriptTextBackgrndColor;
     bool ScriptTextProportional;
     CRGBA ScriptTextDropShadowColour;
-    Int8 ScriptTextDropShadow;
-    Int8 ScriptTextEdge;
+    int8 ScriptTextDropShadow;
+    int8 ScriptTextEdge;
     bool ScriptTextBeforeFade;
     bool ScriptTextRightJustify;
-    UInt8 Pad;
-    Int32 ScriptTextFontStyle;
+    uint8 Pad;
+    int32 ScriptTextFontStyle;
     float ScriptTextAtX;
     float ScriptTextAtY;
-    Char ScriptTextLabel[SCRIPT_TEXT_LABEL_LENGTH];
-    Int32 NumberToInsert1;
-    Int32 NumberToInsert2;
+    char ScriptTextLabel[SCRIPT_TEXT_LABEL_LENGTH];
+    int32 NumberToInsert1;
+    int32 NumberToInsert2;
 };
 
 enum EScriptWindowType
@@ -124,7 +124,7 @@ struct intro_script_rectangle
 {
     EScriptWindowType eWindowType;
     bool ScriptRectBeforeFade;
-    Int16 ScriptSpriteIndex;
+    int16 ScriptSpriteIndex;
     float ScriptRectMinX;
     float ScriptRectMinY;
     float ScriptRectMaxX;
@@ -152,8 +152,8 @@ struct script_searchlight_struct
     bool bUsed;
     bool bClipIfColliding;
     bool bRenderGroundLight;
-    UInt8 SearchLightState;
-    UInt16 ReferenceIndex;
+    uint8 SearchLightState;
+    uint16 ReferenceIndex;
     CVector SearchLightSource;
     CVector SearchLightPointAt;
     float Radius;
@@ -182,17 +182,17 @@ class CScriptState
 {
 public:
     static intro_text_line IntroTextLines[NUM_INTRO_TEXT_LINES];
-    static UInt16 NumberOfIntroTextLinesThisFrame;
-    static UInt8 UseTextCommands;
+    static uint16 NumberOfIntroTextLinesThisFrame;
+    static uint8 UseTextCommands;
     static bool bUseMessageFormatting;
-    static UInt16 MessageCentre;
-    static UInt16 MessageWidth;
+    static uint16 MessageCentre;
+    static uint16 MessageWidth;
     static intro_script_rectangle IntroRectangles[NUM_INTRO_RECTANGLES];
-    static UInt16 NumberOfIntroRectanglesThisFrame;
+    static uint16 NumberOfIntroRectanglesThisFrame;
     static CSprite2d ScriptSprites[NUM_SCRIPT_SPRITES];
     static const bool DbgFlag;
     static bool bPlayerIsOffTheMap;
-    static UInt8 RadarZoomValue;
+    static uint8 RadarZoomValue;
     static bool RadarShowBlipOnAllLevels;
     static bool HideAllFrontEndMapBlips;
     static bool bDisplayHud;
@@ -207,11 +207,11 @@ public:
     static bool bDrawSubtitlesBeforeFade;
     static bool bMiniGameInProgress;
     // was main.scm's global 709 (0xa4a474), which sa-mp writes to toggle stunt bonuses
-    static Int32 bStuntBonusEnabled;
-    static Int16 CardStack[NUM_CARDS_IN_STACK];
-    static Int16 CardStackPosition;
+    static int32 bStuntBonusEnabled;
+    static int16 CardStack[NUM_CARDS_IN_STACK];
+    static int16 CardStackPosition;
     static script_searchlight_struct ScriptSearchLightArray[NUM_SCRIPT_SEARCHLIGHTS];
-    static UInt16 NumberOfScriptSearchLights;
+    static uint16 NumberOfScriptSearchLights;
 
     static void Init();
     static void Process();
@@ -228,20 +228,20 @@ public:
     static void RemoveThisPed(CPed* pPed);
     static void CleanUpThisVehicle(CVehicle* pVehicle);
     static void CleanUpThisObject(CObject* pObj);
-    static int32 GetNewUniqueScriptThingIndex(int32 ArrayIndex, UInt8 ArrayToUse);
-    static int32 GetActualScriptThingIndex(int32 Index, UInt8 ArrayToUse);
+    static int32 GetNewUniqueScriptThingIndex(int32 ArrayIndex, uint8 ArrayToUse);
+    static int32 GetActualScriptThingIndex(int32 Index, uint8 ArrayToUse);
 
     static int32 AddScriptSearchLight(float NewSourceX, float NewSourceY, float NewSourceZ, CEntity* pSourceEntity, float NewPointAtX, float NewPointAtY, float NewPointAtZ,
                                       float NewRadius, float NewSourceRadius);
-    static bool IsPointWithinSearchLight(CVector& Position, Int32 ActualSearchlightIndex);
+    static bool IsPointWithinSearchLight(CVector& Position, int32 ActualSearchlightIndex);
     static void ProcessAllSearchLights();
     static void RenderAllSearchLights();
-    static UInt16 GetNumberOfSearchLights()
+    static uint16 GetNumberOfSearchLights()
     {
         return NumberOfScriptSearchLights;
     }
     static void AttachSearchlightToSearchlightObject(int32 ScriptSearchLightIndex, CObject* pBaseObject, CObject* pHousingObject, CObject* pBulbObject, float OffsetX,
                                                      float OffsetY, float OffsetZ);
 
-    static void ScriptConnectLodsFunction(Int32 ObjectId1, Int32 ObjectId2);
+    static void ScriptConnectLodsFunction(int32 ObjectId1, int32 ObjectId2);
 };

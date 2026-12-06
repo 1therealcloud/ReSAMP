@@ -108,7 +108,7 @@ void CSkidmarks::Update()
     }
 }
 
-// the cases are bloody, muddy, sandy, default; the alpha is stored back into the Int16 Brightness before packing
+// the cases are bloody, muddy, sandy, default; the alpha is stored back into the int16 Brightness before packing
 void CSkidmarks::Render()
 {
     RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void*)FALSE);
@@ -206,7 +206,7 @@ void CSkidmarks::Render()
     RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void*)TRUE);
 }
 
-void CSkidmarks::RegisterOne(UInt32 ID, const CVector& Coors, float CarFrontX, float CarFrontY, bool* pMuddy, bool* pBloody, float Width)
+void CSkidmarks::RegisterOne(uint32 ID, const CVector& Coors, float CarFrontX, float CarFrontY, bool* pMuddy, bool* pBloody, float Width)
 {
     eSkidmarkType type = SKIDMARKTYPE_DEFAULT;
 
@@ -218,7 +218,7 @@ void CSkidmarks::RegisterOne(UInt32 ID, const CVector& Coors, float CarFrontX, f
     RegisterOne(ID, Coors, CarFrontX, CarFrontY, type, pBloody, Width);
 }
 
-void CSkidmarks::RegisterOne(UInt32 ID, const CVector& Coors, float CarFrontX, float CarFrontY, eSkidmarkType Type, bool* pBloody, float Width)
+void CSkidmarks::RegisterOne(uint32 ID, const CVector& Coors, float CarFrontX, float CarFrontY, eSkidmarkType Type, bool* pBloody, float Width)
 {
     int32 C;
 
@@ -322,8 +322,8 @@ void CSkidmarks::RegisterOne(UInt32 ID, const CVector& Coors, float CarFrontX, f
 
         if (C >= NUM_SKIDMARKS)
         {
-            Int32 Test, BestTest = -1;
-            UInt32 BestTime = 0xFFFFFFFF;
+            int32 Test, BestTest = -1;
+            uint32 BestTime = 0xFFFFFFFF;
 
             for (Test = 0; Test < NUM_SKIDMARKS; Test++)
             {

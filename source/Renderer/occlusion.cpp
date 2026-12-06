@@ -13,15 +13,15 @@
 typedef CVector COccVector;
 
 COccluder COcclusion::aOccluders[NUM_OCCLUDERS];
-Int32 COcclusion::NumOccludersOnMap;
+int32 COcclusion::NumOccludersOnMap;
 COccluder COcclusion::aInteriorOccluders[NUM_INTERIOR_OCCLUDERS];
-Int32 COcclusion::NumInteriorOccludersOnMap;
+int32 COcclusion::NumInteriorOccludersOnMap;
 CActiveOccluder COcclusion::aActiveOccluders[NUM_ACTIVE_OCCLUDERS];
-Int32 COcclusion::NumActiveOccluders;
-Int16 COcclusion::FarAwayList = -1;
-Int16 COcclusion::NearbyList = -1;
-Int16 COcclusion::ListWalkThroughFA = -1;
-Int16 COcclusion::PreviousListWalkThroughFA = -1;
+int32 COcclusion::NumActiveOccluders;
+int16 COcclusion::FarAwayList = -1;
+int16 COcclusion::NearbyList = -1;
+int16 COcclusion::ListWalkThroughFA = -1;
+int16 COcclusion::PreviousListWalkThroughFA = -1;
 
 COccVector gOccluderCoors[8];
 COccVector gCenterOnScreen;
@@ -103,10 +103,10 @@ void COcclusion::Init()
     PreviousListWalkThroughFA = -1;
 }
 
-void COcclusion::AddOne(float X, float Y, float Z, float ArgWidth, float ArgLength, float ArgHeight, float ZRot, float YRot, float XRot, UInt32 Flags, bool bInterior)
+void COcclusion::AddOne(float X, float Y, float Z, float ArgWidth, float ArgLength, float ArgHeight, float ZRot, float YRot, float XRot, uint32 Flags, bool bInterior)
 {
-    Int32 Length, Width, Height;
-    Int32 NumZeros;
+    int32 Length, Width, Height;
+    int32 NumZeros;
 
     NumZeros = 0;
 
@@ -192,7 +192,7 @@ bool IsPointInsideLine(float LineBaseX, float LineBaseY, float LineDeltaX, float
 
 bool COcclusion::OccluderHidesBehind(CActiveOccluder* pTestOcc, CActiveOccluder* pHideOcc)
 {
-    Int32 TestLine, HideLine;
+    int32 TestLine, HideLine;
     COcclusionLine *pTestLine, *pHideLine;
 
     if (pTestOcc->LinesUsed == 0)
@@ -216,7 +216,7 @@ bool COcclusion::OccluderHidesBehind(CActiveOccluder* pTestOcc, CActiveOccluder*
     return true;
 }
 
-bool COccluder::ProcessLineSegment(Int32 Pnt1, Int32 Pnt2, CActiveOccluder* pActive)
+bool COccluder::ProcessLineSegment(int32 Pnt1, int32 Pnt2, CActiveOccluder* pActive)
 {
     COccVector CoorsPoint1, CoorsPoint2;
     COccVector CoorsPoint1OnScreen, CoorsPoint2OnScreen;
@@ -300,7 +300,7 @@ bool COccluder::ProcessLineSegment(Int32 Pnt1, Int32 Pnt2, CActiveOccluder* pAct
 
 bool CActiveOccluder::IsPointWithinOcclusionArea(float PointX, float PointY, float Radius)
 {
-    Int32 Line;
+    int32 Line;
 
     for (Line = 0; Line < LinesUsed; Line++)
     {
@@ -316,7 +316,7 @@ bool COccluder::ProcessOneOccluder(CActiveOccluder* pActive)
     float ScaleX, ScaleY;
     bool bFaceFacingCamera[6];
     CVector FaceNormal[6];
-    Int32 C, Face;
+    int32 C, Face;
 
     pActive->LinesUsed = 0;
 
@@ -486,7 +486,7 @@ bool COccluder::NearCamera()
 
 bool CActiveOccluder::IsPointBehindOccluder(CVector Pos, float Radius)
 {
-    for (Int32 Face = 0; Face < FacesUsed; Face++)
+    for (int32 Face = 0; Face < FacesUsed; Face++)
     {
         float DotPr = DotProduct(FaceNormals[Face], Pos) - FaceOffset[Face];
         float DotPrCam = DotProduct(FaceNormals[Face], TheCamera.GetPosition()) - FaceOffset[Face];
@@ -501,7 +501,7 @@ bool CEntity::IsEntityOccluded()
 {
     COccVector OnScreenCoors;
     float ScaleX, ScaleY, Size;
-    Int32 ActiveOcc;
+    int32 ActiveOcc;
 
     CVector Coors;
     GetBoundCentre(Coors);
@@ -594,8 +594,8 @@ bool CEntity::IsEntityOccluded()
 
 void COcclusion::ProcessBeforeRendering()
 {
-    Int32 ActiveOccluder, HideBehindOccluder, C;
-    Int16 ListWalkThrough, PreviousListWalkThrough;
+    int32 ActiveOccluder, HideBehindOccluder, C;
+    int16 ListWalkThrough, PreviousListWalkThrough;
 
     NumActiveOccluders = 0;
 
@@ -609,7 +609,7 @@ void COcclusion::ProcessBeforeRendering()
 
         if (ListWalkThroughFA != -1)
         {
-            Int32 Tries;
+            int32 Tries;
             // 16 far-away occluders a frame, moved to the nearby list when they're near the camera
             for (Tries = 0; Tries < OCCLUDERS_FAR_AWAY_PER_FRAME; Tries++)
             {
@@ -618,7 +618,7 @@ void COcclusion::ProcessBeforeRendering()
 
                 if (aOccluders[ListWalkThroughFA].NearCamera())
                 {
-                    Int16 OurIndex = ListWalkThroughFA;
+                    int16 OurIndex = ListWalkThroughFA;
 
                     if (PreviousListWalkThroughFA == -1)
                         FarAwayList = aOccluders[ListWalkThroughFA].NextInList;
@@ -648,7 +648,7 @@ void COcclusion::ProcessBeforeRendering()
 
             if (!aOccluders[ListWalkThrough].NearCamera())
             {
-                Int16 OurIndex = ListWalkThrough;
+                int16 OurIndex = ListWalkThrough;
 
                 if (PreviousListWalkThrough == -1)
                     NearbyList = aOccluders[ListWalkThrough].NextInList;
@@ -669,7 +669,7 @@ void COcclusion::ProcessBeforeRendering()
     }
     else
     {
-        for (Int32 IntOcc = 0; IntOcc < NumInteriorOccludersOnMap; IntOcc++)
+        for (int32 IntOcc = 0; IntOcc < NumInteriorOccludersOnMap; IntOcc++)
         {
             if (NumActiveOccluders < NUM_ACTIVE_OCCLUDERS && aInteriorOccluders[IntOcc].ProcessOneOccluder(&aActiveOccluders[NumActiveOccluders]))
                 NumActiveOccluders++;

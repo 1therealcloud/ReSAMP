@@ -96,18 +96,18 @@ struct RwV3d;
 class CFire
 {
 public:
-    UInt8 m_bActive : 1;
-    UInt8 m_bCreatedByScript : 1;
-    UInt8 m_bMakesNoise : 1;
-    UInt8 m_bBeingExtinguished : 1;
-    UInt8 m_bFirstGeneration : 1;
-    UInt16 ScriptReferenceIndex; // 0x02
+    uint8 m_bActive : 1;
+    uint8 m_bCreatedByScript : 1;
+    uint8 m_bMakesNoise : 1;
+    uint8 m_bBeingExtinguished : 1;
+    uint8 m_bFirstGeneration : 1;
+    uint16 ScriptReferenceIndex; // 0x02
     CVector m_vLocation;         // 0x04
     CEntity* m_pEntityOnFire;
     CEntity* m_pEntityStartedFire;
     uint32 m_nTimeToBurn;
     float m_Strength;
-    Int8 m_nNumGenerationsAllowed;
+    int8 m_nNumGenerationsAllowed;
     uint8 m_RemovalDist;
     FxSystem_c* m_fxSysPtr;
     CFire();
@@ -122,15 +122,15 @@ class CFireManager
 {
 public:
     CFire m_Fires[MAX_NUM_FIRES];
-    Int32 m_nMaxGenerationsAllowed;
+    int32 m_nMaxGenerationsAllowed;
     CFireManager();
     ~CFireManager();
     void Init();
     void Shutdown();
     CFire* GetNextFreeFire(bool bCanOverwriteAnExistingFire);
     CFire* FindNearestFire(const CVector& vSearchPosition, const bool bRequireUnattendedFire, const bool bRequireNonScriptFire);
-    CFire* StartFire(CVector vecLocation, float fFireSize, bool bExtinguishEnabled, CEntity* pStartedFireEntity, UInt32 ArgBurnTime, Int8 NumGenerationsAllowed, bool bReportFire);
-    CFire* StartFire(CEntity* pBurningEntity, CEntity* pStartedFireEntity, float fFireSize, bool bExtinguishEnabled, UInt32 ArgBurnTime, Int8 NumGenerationsAllowed);
+    CFire* StartFire(CVector vecLocation, float fFireSize, bool bExtinguishEnabled, CEntity* pStartedFireEntity, uint32 ArgBurnTime, int8 NumGenerationsAllowed, bool bReportFire);
+    CFire* StartFire(CEntity* pBurningEntity, CEntity* pStartedFireEntity, float fFireSize, bool bExtinguishEnabled, uint32 ArgBurnTime, int8 NumGenerationsAllowed);
     void Update();
     void ExtinguishPoint(CVector Coors, float Radius);
     bool ExtinguishPointWithWater(CVector Coors, float Radius, float fStrength);
@@ -158,9 +158,9 @@ public:
         CRFRSTAT_BURNT3,
     };
 
-    static UInt8 m_aFireStatus[CRFIRE_GRIDSIZE][CRFIRE_GRIDSIZE];
+    static uint8 m_aFireStatus[CRFIRE_GRIDSIZE][CRFIRE_GRIDSIZE];
     static void Update();
-    static bool TryToStartFireAtCoors(CVector NewFireCoors, Int8 NewNumGenerationsAllowed, bool bIgnoreMaterial, bool bCreatedByScript, float MaxDownDist);
+    static bool TryToStartFireAtCoors(CVector NewFireCoors, int8 NewNumGenerationsAllowed, bool bIgnoreMaterial, bool bCreatedByScript, float MaxDownDist);
 };
 
 // defined in Fire.cpp

@@ -20,7 +20,7 @@ class CVehicle;
 class CTaskComplexWanderFlee : public CTaskComplexWander
 {
 public:
-    CTaskComplexWanderFlee(const int iMoveState, const UINT8 iDir);
+    CTaskComplexWanderFlee(const int iMoveState, const uint8 iDir);
     virtual ~CTaskComplexWanderFlee();
     virtual CTask* Clone() const
     {
@@ -144,7 +144,7 @@ private:
     float m_fSafeDistance;
     int m_iMoveState;
     CTaskTimer m_timer;
-    UINT8 m_iFleeDir;
+    uint8 m_iFleeDir;
     bool m_bNewFleePoint;
 
 public:
@@ -170,7 +170,7 @@ public:
 
 private:
     CTask* CreateSubTask(const int iSubTaskType, CPed* pPed);
-    UINT8 ComputeFleeDir(CPed* pPed) const;
+    uint8 ComputeFleeDir(CPed* pPed) const;
     void SetDefaultTaskWanderDir(CPed* pPed) const;
 };
 

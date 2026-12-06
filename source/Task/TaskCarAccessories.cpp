@@ -3070,17 +3070,17 @@ bool CTaskSimpleWaitUntilPedIsInCar::ProcessPed(CPed* pPed)
     return false;
 }
 
-bool SayJacked(CPed* pJackee, CVehicle* pVehicle, UInt32 StartTimeDelay)
+bool SayJacked(CPed* pJackee, CVehicle* pVehicle, uint32 StartTimeDelay)
 {
-    Int16 nSpeechVariant; // unused
+    int16 nSpeechVariant; // unused
     if (pVehicle->m_VehicleAudioEntity.GetVehicleTypeForAudio() == AE_CAR)
         return (pJackee->Say(CONTEXT_GLOBAL_JACKED_CAR, StartTimeDelay, 1.0f, false, false, false) != -1) ? true : false;
     return (pJackee->Say(CONTEXT_GLOBAL_JACKED_GENERIC, StartTimeDelay, 1.0f, false, false, false) != -1) ? true : false;
 }
 
-bool SayJacking(CPed* pJacker, CPed* pJackee, CVehicle* pVehicle, UInt32 StartTimeDelay)
+bool SayJacking(CPed* pJacker, CPed* pJackee, CVehicle* pVehicle, uint32 StartTimeDelay)
 {
-    Int16 nSpeechVariant; // unused
+    int16 nSpeechVariant; // unused
     if (pVehicle->m_VehicleAudioEntity.GetVehicleTypeForAudio() == AE_BIKE)
         return (pJacker->Say(CONTEXT_GLOBAL_JACKING_BIKE, StartTimeDelay, 1.0f, false, false, false) != -1) ? true : false;
     else if (pVehicle->m_VehicleAudioEntity.GetVehicleTypeForAudio() == AE_CAR)

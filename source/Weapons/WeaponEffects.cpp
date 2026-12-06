@@ -27,7 +27,7 @@ CWeaponEffects::~CWeaponEffects() {}
 
 void CWeaponEffects::Init()
 {
-    for (Int32 C = 0; C < NUM_CROSSHAIRS; C++)
+    for (int32 C = 0; C < NUM_CROSSHAIRS; C++)
     {
         gCrossHair[C].m_bRender = false;
         gCrossHair[C].m_vecTargetPos = CVector(0.0f, 0.0f, 0.0f);
@@ -59,12 +59,12 @@ void CWeaponEffects::Shutdown()
     gpCrossHairTex = NULL;
 }
 
-bool CWeaponEffects::IsLockedOn(Int32 Index)
+bool CWeaponEffects::IsLockedOn(int32 Index)
 {
     return gCrossHair[Index].m_bLockedOn;
 }
 
-void CWeaponEffects::MarkTarget(Int32 Index, CVector vecTargetPos, uint8 red, uint8 green, uint8 blue, uint8 alpha, float fScale, uint8 type)
+void CWeaponEffects::MarkTarget(int32 Index, CVector vecTargetPos, uint8 red, uint8 green, uint8 blue, uint8 alpha, float fScale, uint8 type)
 {
     gCrossHair[Index].m_bRender = true;
     gCrossHair[Index].m_vecTargetPos = vecTargetPos;
@@ -77,18 +77,18 @@ void CWeaponEffects::MarkTarget(Int32 Index, CVector vecTargetPos, uint8 red, ui
     gCrossHair[Index].m_type = type;
 }
 
-void CWeaponEffects::ClearCrossHair(Int32 Index)
+void CWeaponEffects::ClearCrossHair(int32 Index)
 {
     gCrossHair[Index].clearTargetTimer = CTimer::GetTimeInMilliseconds() + CROSSHAIR_CLEAR_TIME;
 }
 
 void CWeaponEffects::ClearCrossHairs()
 {
-    for (Int32 C = 0; C < NUM_CROSSHAIRS; C++)
+    for (int32 C = 0; C < NUM_CROSSHAIRS; C++)
         gCrossHair[C].m_bRender = false;
 }
 
-void CWeaponEffects::ClearCrossHairImmediately(Int32 Index)
+void CWeaponEffects::ClearCrossHairImmediately(int32 Index)
 {
     gCrossHair[Index].clearTargetTimer = CTimer::GetTimeInMilliseconds() - 100;
     gCrossHair[Index].m_bRender = false;
@@ -111,11 +111,11 @@ void CWeaponEffects::Render()
     CVector2D triPts[3], centre;
     float ScaleX, ScaleY;
     static CEntity* pEntityTargetted;
-    static UInt32 TimeEntityFound;
+    static uint32 TimeEntityFound;
     static float increment[2];
     static bool increFlag[2] = {true, true};
 
-    for (Int32 C = 0; C < NUM_CROSSHAIRS; C++)
+    for (int32 C = 0; C < NUM_CROSSHAIRS; C++)
     {
         if (gCrossHair[C].clearTargetTimer && gCrossHair[C].clearTargetTimer < CTimer::GetTimeInMilliseconds())
         {
@@ -147,7 +147,7 @@ void CWeaponEffects::Render()
                     RwRenderStateSet(rwRENDERSTATESRCBLEND, (void*)rwBLENDSRCALPHA);
                     RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void*)rwBLENDINVSRCALPHA);
                     RwRenderStateSet(rwRENDERSTATETEXTURERASTER, RwTextureGetRaster(gpCrossHairTexFlight[0]));
-                    Int32 i;
+                    int32 i;
                     float faBorderMult[2] = {0.95f, 1.05f};
                     for (i = 0; i < 2; i++)
                     {
@@ -214,7 +214,7 @@ void CWeaponEffects::Render()
                     }
                     RwRenderStateSet(rwRENDERSTATESRCBLEND, (void*)rwBLENDZERO);
                     RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void*)rwBLENDZERO);
-                    for (Int32 i = 0; i < 3; i++)
+                    for (int32 i = 0; i < 3; i++)
                     {
                         triPts[0].x = -(fInnerRadius + increment[C]) * CMaths::Sin(DEGTORAD(i * 120.0f) + gCrossHair[C].m_fRotate);
                         triPts[0].y = -(fInnerRadius + increment[C]) * CMaths::Cos(DEGTORAD(i * 120.0f) + gCrossHair[C].m_fRotate);
@@ -276,6 +276,6 @@ void CWeaponEffects::Render()
             }
         }
     }
-    for (Int32 C = 0; C < NUM_CROSSHAIRS; C++)
+    for (int32 C = 0; C < NUM_CROSSHAIRS; C++)
         CWorld::Players[C].CrossHair.Render(C);
 }

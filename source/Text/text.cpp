@@ -37,11 +37,11 @@ static unsigned char FrenchUpperCaseTable[128] = {
     224, 225, 226, 227, 228, 229, 230, 231, 232, 233, 234, 235, 236, 237, 238, 239, 240, 241, 242, 243, 244, 245, 246, 247, 248, 249, 250, 251, 252, 253, 254, 255,
 };
 
-bool CKeyArray::Load(const UInt32 Bytes, s_native FileId, UInt32* pNumCharsRead, bool LoadFromMemoryCard)
+bool CKeyArray::Load(const uint32 Bytes, s_native FileId, uint32* pNumCharsRead, bool LoadFromMemoryCard)
 {
-    Int32 C;
-    Int32 SizeRead;
-    Char CharacterFromFile;
+    int32 C;
+    int32 SizeRead;
+    char CharacterFromFile;
 
 #if !defined(GTA_PORT)
     Count = Bytes / sizeof(CKeyEntry);
@@ -62,7 +62,7 @@ bool CKeyArray::Load(const UInt32 Bytes, s_native FileId, UInt32* pNumCharsRead,
 #else
     // the ports' (#4421): the file's entries are PC's 8 bytes, a 32-bit offset and the key, where CKeyEntry is wider;
     // read as such and widened entry by entry, as Android's arm64 build does
-    UInt32 Entry[2];
+    uint32 Entry[2];
 
     Count = Bytes / sizeof(Entry);
 
@@ -95,7 +95,7 @@ void CKeyArray::Unload()
 
 void CKeyArray::Update(char* pDataBuffer)
 {
-    UInt32 I = 0;
+    uint32 I = 0;
 
     CKeyEntry* p;
     for (p = pBuffer; I < Count; I++, p++)
@@ -104,9 +104,9 @@ void CKeyArray::Update(char* pDataBuffer)
     }
 }
 
-char* CKeyArray::Search(const Char* pSearchKey, bool* bFoundTheText)
+char* CKeyArray::Search(const char* pSearchKey, bool* bFoundTheText)
 {
-    UInt32 hash_key = CKeyGen::GetUppercaseKey(pSearchKey);
+    uint32 hash_key = CKeyGen::GetUppercaseKey(pSearchKey);
     CKeyEntry* pFound = BinarySearch(hash_key, pBuffer, 0, Count - 1);
 
     if (pFound == NULL)
@@ -119,9 +119,9 @@ char* CKeyArray::Search(const Char* pSearchKey, bool* bFoundTheText)
     return pFound->pData;
 }
 
-CKeyEntry* CKeyArray::BinarySearch(const UInt32 hash_key, CKeyEntry* pBuffer, Int16 StartIndex, Int16 EndIndex)
+CKeyEntry* CKeyArray::BinarySearch(const uint32 hash_key, CKeyEntry* pBuffer, int16 StartIndex, int16 EndIndex)
 {
-    UInt16 MiddleIndex;
+    uint16 MiddleIndex;
 
     while (StartIndex <= EndIndex)
     {
@@ -144,11 +144,11 @@ CKeyEntry* CKeyArray::BinarySearch(const UInt32 hash_key, CKeyEntry* pBuffer, In
     return NULL;
 }
 
-bool CData::Load(const UInt32 Bytes, s_native FileId, UInt32* pNumCharsRead, bool LoadFromMemoryCard)
+bool CData::Load(const uint32 Bytes, s_native FileId, uint32* pNumCharsRead, bool LoadFromMemoryCard)
 {
-    Int32 C;
-    Int32 SizeRead;
-    Char CharacterFromFile;
+    int32 C;
+    int32 SizeRead;
+    char CharacterFromFile;
 
     Count = Bytes;
 
@@ -183,13 +183,13 @@ void CData::Unload()
 // libGTASA's DWARF declares these locals at function scope (467-471); mobile reads the table in one call, so the
 // per-byte loop below is PC's. Its counter, character and value are the DWARF's loop2, CharacterFromFile and
 // check_value, which their types pick out one to one; UInt32AsCharacters and SizeRead are unused here
-void CMissionTextOffsets::Load(const UInt32 Bytes, s_native FileId, UInt32* pNumCharsRead, int32 ActualFileSize)
+void CMissionTextOffsets::Load(const uint32 Bytes, s_native FileId, uint32* pNumCharsRead, int32 ActualFileSize)
 {
-    UInt16 loop, loop2;
-    UInt32 NumOfEntries, check_value;
-    UInt8 UInt32AsCharacters[4];
-    Int32 SizeRead;
-    Char CharacterFromFile;
+    uint16 loop, loop2;
+    uint32 NumOfEntries, check_value;
+    uint8 UInt32AsCharacters[4];
+    int32 SizeRead;
+    char CharacterFromFile;
 
     NumOfEntries = Bytes / sizeof(MissionTextOffset);
 
@@ -219,11 +219,11 @@ void CMissionTextOffsets::Load(const UInt32 Bytes, s_native FileId, UInt32* pNum
     NumberOfEntries = NumOfEntries;
 }
 
-char* GxtCharToAscii(char* pInString, UInt8 amount_to_shift)
+char* GxtCharToAscii(char* pInString, uint8 amount_to_shift)
 {
     char* pU = pInString;
     static char aStr[GXT_ASCII_STRING_LENGTH];
-    Int32 I = 0;
+    int32 I = 0;
 
     if (amount_to_shift > 0)
         pU += amount_to_shift;
@@ -273,7 +273,7 @@ char* GxtCharToAsciiForSaveLoad(char* pInString)
 {
     char* pU = pInString;
     static char aStr[GXT_ASCII_STRING_LENGTH];
-    Int32 I = 0;
+    int32 I = 0;
 
     while (pU && I <= GXT_ASCII_STRING_LENGTH - 1 && *pU != 0)
     {
@@ -302,11 +302,11 @@ void TextCopy(char* pOutStr, const char* pInStr)
     *pOutStr = 0;
 }
 
-bool CText::ReadChunkHeader(ChunkHeader* pHead, s_native FileId, UInt32* pNumCharsRead, bool LoadFromMemoryCard)
+bool CText::ReadChunkHeader(ChunkHeader* pHead, s_native FileId, uint32* pNumCharsRead, bool LoadFromMemoryCard)
 {
-    Char CharacterFromFile;
-    UInt16 loop;
-    Int32 SizeRead;
+    char CharacterFromFile;
+    uint16 loop;
+    int32 SizeRead;
 
     for (loop = 0; loop < sizeof(ChunkHeader); loop++)
     {
@@ -326,12 +326,12 @@ bool CText::ReadChunkHeader(ChunkHeader* pHead, s_native FileId, UInt32* pNumCha
 void CText::Load(bool bKeepMissionText)
 {
     ChunkHeader Head;
-    Char Filename[18];
+    char Filename[18];
     bool bReadKeyChunk, bReadTextChunk;
-    UInt16 IgnoreLoop;
-    UInt32 NumOfCharactersRead;
-    Char CharacterFromFile;
-    UInt16 TempUInt16;
+    uint16 IgnoreLoop;
+    uint32 NumOfCharactersRead;
+    char CharacterFromFile;
+    uint16 TempUInt16;
 
     bReadKeyChunk = false;
     bReadTextChunk = false;
@@ -362,8 +362,8 @@ void CText::Load(bool bKeepMissionText)
 
     s_native FileId = CFileMgr::OpenFile(Filename, "rb");
 
-    CFileMgr::Read(FileId, (char*)&TempUInt16, sizeof(UInt16));
-    CFileMgr::Read(FileId, (char*)&TempUInt16, sizeof(UInt16));
+    CFileMgr::Read(FileId, (char*)&TempUInt16, sizeof(uint16));
+    CFileMgr::Read(FileId, (char*)&TempUInt16, sizeof(uint16));
 
     NumOfCharactersRead = GXT_HEADER_SIZE;
 
@@ -417,17 +417,17 @@ void CText::GetNameOfLoadedMissionText(char* pStringToFill)
 void CText::LoadMissionText(char* pMissionTextStem)
 {
     ChunkHeader Head;
-    UInt16 loop;
+    uint16 loop;
     bool Found;
     bool bReadKeyChunk, bReadTextChunk;
-    Char Filename[18];
-    UInt16 string_length1, string_length2;
-    Int16 MissionTextIndexToLoad;
-    UInt16 IgnoreLoop;
-    UInt32 NumOfCharactersRead;
-    Int32 SizeRead;
-    Char CharacterFromFile;
-    Char CheckName[10];
+    char Filename[18];
+    uint16 string_length1, string_length2;
+    int16 MissionTextIndexToLoad;
+    uint16 IgnoreLoop;
+    uint32 NumOfCharactersRead;
+    int32 SizeRead;
+    char CharacterFromFile;
+    char CheckName[10];
 
     CMessages::ClearAllMessagesDisplayedByGame(true);
 
@@ -481,7 +481,7 @@ void CText::LoadMissionText(char* pMissionTextStem)
 
         MissionTextIndexToLoad = loop;
 
-        Int32 SeekPosition;
+        int32 SeekPosition;
 
         CTimer::Suspend();
 
@@ -542,7 +542,7 @@ void CText::LoadMissionText(char* pMissionTextStem)
 
 void CText::Unload(bool bKeepMissionText)
 {
-    UInt16 loop;
+    uint16 loop;
     CMessages::ClearAllMessagesDisplayedByGame(false);
 
     KeyArray.Unload();
@@ -600,10 +600,10 @@ CText::CText()
     bMissionTextIsLoaded = false;
     bUsesMultipleTextChunks = false;
     LanguageCode = 'e';
-    for (UInt16 loop = 0; loop < MISSION_TEXT_NAME_LENGTH; loop++)
+    for (uint16 loop = 0; loop < MISSION_TEXT_NAME_LENGTH; loop++)
         LoadedMissionTextName[loop] = 0;
 
-    for (Int32 i = 0; i < GXT_ERROR_STRING_LENGTH; i++)
+    for (int32 i = 0; i < GXT_ERROR_STRING_LENGTH; i++)
         GxtErrorString[i] = 0;
 }
 

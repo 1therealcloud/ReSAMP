@@ -47,7 +47,7 @@ class CLoadMonitor
     uint32 m_bUseLoadMonitor;                                         // 0x4
     uint32 m_bForceProcLevel;                                         // 0x8
     ELoadMonitorDisplay m_DisplayType;                                // 0xc
-    UInt32 m_VarConsoleDisplayType;                                   // 0x10
+    uint32 m_VarConsoleDisplayType;                                   // 0x10
     EProcessingLevel m_eProcLevel;                                    // 0x14
     EProcessingLevel m_eProcLevelToForce;                             // 0x18
     bool m_bEnableAmbientCrime;                                       // 0x1c

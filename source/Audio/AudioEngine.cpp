@@ -229,12 +229,12 @@ void CAudioEngine::Shutdown()
     userTracksStuff.Func4f2fb0();
 }
 
-void CAudioEngine::SetMusicMasterVolume(Int8 Volume)
+void CAudioEngine::SetMusicMasterVolume(int8 Volume)
 {
     AEAudioHardware.SetMusicMasterScalingFactor(Volume * (1.0f / 64.0f));
 }
 
-void CAudioEngine::SetEffectsMasterVolume(Int8 Volume)
+void CAudioEngine::SetEffectsMasterVolume(int8 Volume)
 {
     AEAudioHardware.SetEffectsMasterScalingFactor(Volume * (1.0f / 64.0f));
 }
@@ -274,13 +274,13 @@ void CAudioEngine::ReportFrontendAudioEvent(tAudioEvent AudioEvent, float fVolum
     m_FrontendAudioEntity.AddAudioEvent(AudioEvent, fVolumeOffsetdB, fFrequencyScaling);
 }
 
-void CAudioEngine::ReportCollision(CEntity* pEntityA, CEntity* pEntityB, UInt8 SurfaceA, UInt8 SurfaceB, CVector& vPosition, CVector* pvNormal, float fImpulseMagnitude,
+void CAudioEngine::ReportCollision(CEntity* pEntityA, CEntity* pEntityB, uint8 SurfaceA, uint8 SurfaceB, CVector& vPosition, CVector* pvNormal, float fImpulseMagnitude,
                                    float fRelVelSqr, bool bForceOneShot, bool bForceLooping)
 {
     m_CollisionAudioEntity.ReportCollision(pEntityA, pEntityB, SurfaceA, SurfaceB, vPosition, pvNormal, fImpulseMagnitude, fRelVelSqr, bForceOneShot, bForceLooping);
 }
 
-void CAudioEngine::ReportBulletHit(CEntity* pHitEntity, UInt8 HitSurface, CVector& vPosition, float fAngleOfIncidence)
+void CAudioEngine::ReportBulletHit(CEntity* pHitEntity, uint8 HitSurface, CVector& vPosition, float fAngleOfIncidence)
 {
     m_CollisionAudioEntity.ReportBulletHit(pHitEntity, HitSurface, vPosition, fAngleOfIncidence);
 }
@@ -315,7 +315,7 @@ void CAudioEngine::ReportDoorMovement(CPhysical* pDoor)
     m_GlobalDoorAudioEntity.AddAudioEvent(AUDIO_EVENT_ENTRY_EXIT_DOOR_MOVING, pDoor);
 }
 
-void CAudioEngine::StartRadio(Int8 Station, Int8 BassSetting)
+void CAudioEngine::StartRadio(int8 Station, int8 BassSetting)
 {
     if (GetBeatTrackStatus() == CUTSCENE_TRACK_STOPPED)
         AERadioTrackManager.StartRadio(Station, BassSetting, 0.0f, false);
@@ -332,7 +332,7 @@ void CAudioEngine::StopRadio(tVehicleAudioSettings* pSettings, bool bForceStop)
     AERadioTrackManager.StopRadio(pSettings, bForceStop);
 }
 
-void CAudioEngine::RetuneRadio(Int8 Station)
+void CAudioEngine::RetuneRadio(int8 Station)
 {
     if (GetBeatTrackStatus() == CUTSCENE_TRACK_STOPPED)
         AERadioTrackManager.RetuneRadio(Station);
@@ -348,12 +348,12 @@ void CAudioEngine::SetBassEnhanceOnOff(bool On)
     AERadioTrackManager.SetBassEnhanceOnOff(On);
 }
 
-void CAudioEngine::SetRadioBassSetting(Int8 Setting)
+void CAudioEngine::SetRadioBassSetting(int8 Setting)
 {
     AERadioTrackManager.SetBassSetting(Setting, 1.0f);
 }
 
-void CAudioEngine::InitialiseRadioStationID(Int8 Station)
+void CAudioEngine::InitialiseRadioStationID(int8 Station)
 {
     AERadioTrackManager.InitialiseRadioStationID(Station);
 }
@@ -373,17 +373,17 @@ bool CAudioEngine::IsRadioRetuneInProgress()
     return m_FrontendAudioEntity.IsRadioTuneSoundActive();
 }
 
-GxtChar* CAudioEngine::GetRadioStationName(Int8 Station)
+GxtChar* CAudioEngine::GetRadioStationName(int8 Station)
 {
     return AERadioTrackManager.GetRadioStationName(Station);
 }
 
-void CAudioEngine::GetRadioStationNameKey(Int8 Station, char* KeyName)
+void CAudioEngine::GetRadioStationNameKey(int8 Station, char* KeyName)
 {
     AERadioTrackManager.GetRadioStationNameKey(Station, KeyName);
 }
 
-Int32* CAudioEngine::GetRadioStationListenTimes()
+int32* CAudioEngine::GetRadioStationListenTimes()
 {
     return AERadioTrackManager.GetRadioStationListenTimes();
 }
@@ -393,7 +393,7 @@ void CAudioEngine::DisplayRadioStationName()
     AERadioTrackManager.DisplayRadioStationName();
 }
 
-Int8 CAudioEngine::GetCurrentRadioStationID()
+int8 CAudioEngine::GetCurrentRadioStationID()
 {
     return AERadioTrackManager.GetCurrentRadioStationID();
 }
@@ -403,7 +403,7 @@ bool CAudioEngine::IsVehicleRadioActive()
     return AERadioTrackManager.IsVehicleRadioActive();
 }
 
-void CAudioEngine::PlayRadioAnnouncement(UInt32 AnnouncementID) {}
+void CAudioEngine::PlayRadioAnnouncement(uint32 AnnouncementID) {}
 
 void CAudioEngine::PlayPreloadedCutsceneTrack()
 {
@@ -449,12 +449,12 @@ bool CAudioEngine::IsCutsceneTrackActive()
     return AECutsceneTrackManager.IsCutsceneTrackActive();
 }
 
-Int8 CAudioEngine::GetCutsceneTrackStatus()
+int8 CAudioEngine::GetCutsceneTrackStatus()
 {
     return AECutsceneTrackManager.GetCutsceneTrackStatus();
 }
 
-void CAudioEngine::PreloadBeatTrack(Int16 BeatTrack)
+void CAudioEngine::PreloadBeatTrack(int16 BeatTrack)
 {
     if (IsRadioOn())
     {
@@ -487,7 +487,7 @@ void CAudioEngine::PreloadBeatTrack(Int16 BeatTrack)
     AECutsceneTrackManager.PreloadBeatTrack(BeatTrack, false);
 }
 
-Int8 CAudioEngine::GetBeatTrackStatus()
+int8 CAudioEngine::GetBeatTrackStatus()
 {
     return AECutsceneTrackManager.GetCutsceneTrackStatus();
 }
@@ -527,77 +527,77 @@ bool CAudioEngine::IsAmbienceRadioActive()
     return AEAmbienceTrackManager.IsAmbienceRadioActive();
 }
 
-void CAudioEngine::PreloadMissionAudio(UInt8 Slot, tAudioEvent ScriptSlotAudioEvent)
+void CAudioEngine::PreloadMissionAudio(uint8 Slot, tAudioEvent ScriptSlotAudioEvent)
 {
     m_ScriptAudioEntity.PreloadMissionAudio(Slot, ScriptSlotAudioEvent);
 }
 
-UInt8 CAudioEngine::GetMissionAudioLoadingStatus(UInt8 Slot)
+uint8 CAudioEngine::GetMissionAudioLoadingStatus(uint8 Slot)
 {
     return m_ScriptAudioEntity.GetMissionAudioLoadingStatus(Slot);
 }
 
-void CAudioEngine::PlayLoadedMissionAudio(UInt8 Slot)
+void CAudioEngine::PlayLoadedMissionAudio(uint8 Slot)
 {
     m_ScriptAudioEntity.PlayLoadedMissionAudio(Slot);
 }
 
-bool CAudioEngine::IsMissionAudioSampleFinished(UInt8 Slot)
+bool CAudioEngine::IsMissionAudioSampleFinished(uint8 Slot)
 {
     return m_ScriptAudioEntity.IsMissionAudioSampleFinished(Slot);
 }
 
-tAudioEvent CAudioEngine::GetMissionAudioEvent(UInt8 Slot)
+tAudioEvent CAudioEngine::GetMissionAudioEvent(uint8 Slot)
 {
     return m_ScriptAudioEntity.GetMissionAudioEvent(Slot);
 }
 
-CVector* CAudioEngine::GetMissionAudioPosition(UInt8 Slot)
+CVector* CAudioEngine::GetMissionAudioPosition(uint8 Slot)
 {
     return m_ScriptAudioEntity.GetMissionAudioPosition(Slot);
 }
 
-void CAudioEngine::ClearMissionAudio(UInt8 Slot)
+void CAudioEngine::ClearMissionAudio(uint8 Slot)
 {
     m_ScriptAudioEntity.ClearMissionAudio(Slot);
 }
 
-void CAudioEngine::SetMissionAudioPosition(UInt8 Slot, CVector& vPosition)
+void CAudioEngine::SetMissionAudioPosition(uint8 Slot, CVector& vPosition)
 {
     m_ScriptAudioEntity.SetMissionAudioPosition(Slot, vPosition);
 }
 
-void CAudioEngine::AttachMissionAudioToPhysical(UInt8 Slot, CPhysical* pPhysical)
+void CAudioEngine::AttachMissionAudioToPhysical(uint8 Slot, CPhysical* pPhysical)
 {
     m_ScriptAudioEntity.AttachMissionAudioToPhysical(Slot, pPhysical);
 }
 
-void CAudioEngine::ReportMissionAudioEvent(UInt16 Event, CVector& vPosition)
+void CAudioEngine::ReportMissionAudioEvent(uint16 Event, CVector& vPosition)
 {
     m_ScriptAudioEntity.ReportMissionAudioEvent(Event, vPosition);
 }
 
-void CAudioEngine::ReportMissionAudioEvent(UInt16 Event, CObject* pObject)
+void CAudioEngine::ReportMissionAudioEvent(uint16 Event, CObject* pObject)
 {
     m_ScriptAudioEntity.ReportMissionAudioEvent(Event, (CPhysical*)pObject, 0.0f, 1.0f);
 }
 
-void CAudioEngine::ReportMissionAudioEvent(UInt16 Event, CPed* pPed)
+void CAudioEngine::ReportMissionAudioEvent(uint16 Event, CPed* pPed)
 {
     m_ScriptAudioEntity.ReportMissionAudioEvent(Event, (CPhysical*)pPed, 0.0f, 1.0f);
 }
 
-void CAudioEngine::ReportMissionAudioEvent(UInt16 Event, CVehicle* pVehicle)
+void CAudioEngine::ReportMissionAudioEvent(uint16 Event, CVehicle* pVehicle)
 {
     m_ScriptAudioEntity.ReportMissionAudioEvent(Event, (CPhysical*)pVehicle, 0.0f, 1.0f);
 }
 
-void CAudioEngine::ReportMissionAudioEvent(UInt16 Event, CPhysical* pPhysical, float fVolumeOffsetdB, float fFrequencyScaling)
+void CAudioEngine::ReportMissionAudioEvent(uint16 Event, CPhysical* pPhysical, float fVolumeOffsetdB, float fFrequencyScaling)
 {
     m_ScriptAudioEntity.ReportMissionAudioEvent(Event, pPhysical, fVolumeOffsetdB, fFrequencyScaling);
 }
 
-void CAudioEngine::SayPedless(tAudioEvent AudioEvent, Int16 GlobalSpeechContext, CEntity* pEntityAttachedTo, UInt32 StartTimeDelay, float Probability, bool OverideSilence,
+void CAudioEngine::SayPedless(tAudioEvent AudioEvent, int16 GlobalSpeechContext, CEntity* pEntityAttachedTo, uint32 StartTimeDelay, float Probability, bool OverideSilence,
                               bool bForceAudible, bool bFrontEnd)
 {
     m_PedlessSpeechAudioEntity.AddSayEvent(AudioEvent, GlobalSpeechContext, pEntityAttachedTo, StartTimeDelay, Probability, OverideSilence, bForceAudible, bFrontEnd);
@@ -617,7 +617,7 @@ void CAudioEngine::ResumeAllSounds()
 
 signed char* CAEAudioEntity::m_pAudioEventVolumes;
 
-Int16 CAEAudioHardware::AllocateChannels(UInt16 NumChannels)
+int16 CAEAudioHardware::AllocateChannels(uint16 NumChannels)
 {
     int ChannelsAllocated;
 
@@ -752,8 +752,8 @@ bool CAEAmbienceTrackManager::Initialise(int HardwareClientHandle)
 
 bool CAESoundManager::Initialise()
 {
-    UInt16 AvailableChannels;
-    Int16 i;
+    uint16 AvailableChannels;
+    int16 i;
 
     AvailableChannels = AEAudioHardware.GetNumAvailableChannels();
     if (AvailableChannels <= 10)
@@ -765,7 +765,7 @@ bool CAESoundManager::Initialise()
         return false;
 
     m_PhysicallyPlayingSoundList = new CAEPhysicallyPlayingSound[m_AllocatedPhysicalChannels];
-    m_ChannelPosition = new Int16[m_AllocatedPhysicalChannels];
+    m_ChannelPosition = new int16[m_AllocatedPhysicalChannels];
     m_PrioritisedSoundList = new tSoundReference[m_AllocatedPhysicalChannels];
 
     for (i = 0; i < MAX_VIRTUAL_SOUNDS; i++)
@@ -789,7 +789,7 @@ bool CAESoundManager::Initialise()
 
 void CAEAudioUtility::StaticInitialise()
 {
-    Int16 i;
+    int16 i;
 
     m_sfLogLookup[0][0] = 0.0f;
     m_sfLogLookup[0][1] = AE_VOLUME_SILENT;
@@ -817,7 +817,7 @@ void CAEPedAudioEntity::StaticInitialise()
 
 void CAEPedSpeechAudioEntity::StaticInitialise()
 {
-    Int16 i;
+    int16 i;
 
     for (i = 0; i < 6; i++)
         s_PedSpeechSlots[i].Initialise();
@@ -857,7 +857,7 @@ void CAEPedSpeechAudioEntity::StaticInitialise()
 
 void CAEVehicleAudioEntity::StaticInitialise()
 {
-    Int16 i;
+    int16 i;
 
     for (i = 0; i < 10; i++)
     {

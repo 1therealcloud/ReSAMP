@@ -95,7 +95,7 @@ void CRenderer::Shutdown() {}
 
 void CRenderer::ConstructRenderList()
 {
-    Int32 TunnelAttrFlags = CCullZones::FindTunnelAttributesForCoors(TheCamera.GetPosition());
+    int32 TunnelAttrFlags = CCullZones::FindTunnelAttributesForCoors(TheCamera.GetPosition());
 
     ms_bRenderTunnels = (TunnelAttrFlags & (ATTRZONE_TUNNEL | ATTRZONE_TUNNELTRANSITION)) != 0;
     ms_bRenderOutsideTunnels = (TunnelAttrFlags & ATTRZONE_TUNNELTRANSITION) || !(TunnelAttrFlags & ATTRZONE_TUNNEL);
@@ -887,7 +887,7 @@ CRenderer::VisibilityState CRenderer::SetupBigBuildingVisibility(CEntity* pEntit
     return rt;
 }
 
-void CRenderer::ConstructPtrList(Int32 BlockX, Int32 BlockY)
+void CRenderer::ConstructPtrList(int32 BlockX, int32 BlockY)
 {
     CSector* pSector;
     CRepeatSector* pRSector;
@@ -915,7 +915,7 @@ void CRenderer::ConstructPtrList(Int32 BlockX, Int32 BlockY)
     }
 }
 
-void CRenderer::ScanSectorList(Int32 BlockX, Int32 BlockY)
+void CRenderer::ScanSectorList(int32 BlockX, int32 BlockY)
 {
     int32 i = 5;
     float DiffX, DiffY;
@@ -1013,7 +1013,7 @@ void CRenderer::ScanSectorList(Int32 BlockX, Int32 BlockY)
     }
 }
 
-void CRenderer::ScanBigBuildingList(Int32 BlockX, Int32 BlockY)
+void CRenderer::ScanBigBuildingList(int32 BlockX, int32 BlockY)
 {
     if (BlockX >= 0 && BlockY >= 0 && BlockX < NUM_LOD_SECTORS_X && BlockY < NUM_LOD_SECTORS_Y)
     {
@@ -1066,7 +1066,7 @@ void CRenderer::ScanBigBuildingList(Int32 BlockX, Int32 BlockY)
     }
 }
 
-void CRenderer::ScanSectorList_RequestModels(Int32 BlockX, Int32 BlockY)
+void CRenderer::ScanSectorList_RequestModels(int32 BlockX, int32 BlockY)
 {
     CSector* pSector;
     CRepeatSector* pRSector;
@@ -1162,7 +1162,7 @@ void CRenderer::RequestObjectsInFrustum(RwMatrix* pMatrix, int32 flags)
     CWorldScan::ScanWorld(frustumTri, 3, ScanSectorList_RequestModels);
 }
 
-void CRenderer::ScanSectorList_ListModels(Int32 BlockX, Int32 BlockY)
+void CRenderer::ScanSectorList_ListModels(int32 BlockX, int32 BlockY)
 {
     int32 i = 5;
     CPtrNode* pNode;
@@ -1194,7 +1194,7 @@ void CRenderer::ScanSectorList_ListModels(Int32 BlockX, Int32 BlockY)
     }
 }
 
-void CRenderer::ScanSectorList_ListModelsVisible(Int32 BlockX, Int32 BlockY)
+void CRenderer::ScanSectorList_ListModelsVisible(int32 BlockX, int32 BlockY)
 {
     int32 i = 5;
     CPtrNode* pNode;

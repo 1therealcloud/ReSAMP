@@ -519,14 +519,14 @@ void CObject::ProcessControlLogic()
     if (GetModelIndex() == miMagnoCrane03 || GetModelIndex() == miTwrCraneM02 || GetModelIndex() == miQuarryCranearm)
     {
         float RopeZOffset = 0.0f;
-        UInt32 FixedAtNode = 0;
-        Int32 RopeIndex = CRopes::FindRope((u_native)this), RopeType;
+        uint32 FixedAtNode = 0;
+        int32 RopeIndex = CRopes::FindRope((u_native)this), RopeType;
         CVector RopeOffset(0.0f, 0.0f, 0.0f);
 
         if (RopeIndex >= 0)
         {
             RopeZOffset = CRopes::aRopes[RopeIndex].m_fWinchHeight * CRopes::aRopes[RopeIndex].m_RopeLength -
-                          CRopes::aRopes[RopeIndex].m_SegmentLength * (Int32)(CRopes::aRopes[RopeIndex].m_fWinchHeight * 32.0f) + RopeZOffset;
+                          CRopes::aRopes[RopeIndex].m_SegmentLength * (int32)(CRopes::aRopes[RopeIndex].m_fWinchHeight * 32.0f) + RopeZOffset;
             FixedAtNode = CRopes::aRopes[RopeIndex].m_fWinchHeight * 32.0f;
         }
 

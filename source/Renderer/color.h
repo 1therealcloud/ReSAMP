@@ -9,7 +9,7 @@ class CRGBA : public RwRGBA
 {
 public:
     CRGBA() {}
-    CRGBA(UInt8 r, UInt8 g, UInt8 b, UInt8 a);
+    CRGBA(uint8 r, uint8 g, uint8 b, uint8 a);
     ~CRGBA() {}
     CRGBA& operator=(const CRGBA& r)
     {

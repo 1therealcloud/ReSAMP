@@ -14,8 +14,8 @@ public:
     static float m_sfRainVolume;
 
 private:
-    Int8 m_nLastThunderFrequencyIndex;
-    static Int16 m_snLastRainDropSoundID;
+    int8 m_nLastThunderFrequencyIndex;
+    static int16 m_snLastRainDropSoundID;
     static CAETwinLoopSoundEntity m_sRainSoundL;
     static CAETwinLoopSoundEntity m_sRainSoundR;
 
@@ -30,6 +30,6 @@ public:
     static void StaticInitialise();
     static void StaticReset();
     void Service();
-    virtual void UpdateParameters(CAESound* pSound, Int16 PlayTime);
+    virtual void UpdateParameters(CAESound* pSound, int16 PlayTime);
     void AddAudioEvent(tAudioEvent AudioEvent);
 };

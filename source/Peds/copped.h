@@ -25,7 +25,7 @@ public:
     bool m_bRoadBlockCop;       // 0x79c
     bool m_bRemoveIfNonVisible; // 0x79d
     int32 m_CopType;            // 0x7a0
-    Int32 m_nStuckCounter;      // 0x7a4
+    int32 m_nStuckCounter;      // 0x7a4
 protected:
     CCopPed* m_pPartner;                          // 0x7a8
     CPed* m_aCriminalsImAfter[NUM_COP_CRIMINALS]; // 0x7ac

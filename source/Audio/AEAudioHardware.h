@@ -42,12 +42,12 @@ private:
     bool m_bLoudestFrontendSoundWasSmoothDucking;         // 0x002
     bool m_bLoudestOverallSoundWasSmoothDucking;          // 0x003
     bool m_bHardwareMixing;                               // 0x004
-    Int8 m_nReverbEnvironment;                            // 0x005
-    Int16 m_nRequestedChannelSoundFlagsList[64];          // 0x006
-    Int32 m_nReverbDepth;                                 // 0x088
-    UInt16 m_nAvailableChannels;                          // 0x08c
-    UInt16 m_nNumAudioChannels;                           // 0x08e
-    UInt16 m_ClientChannelAllocationList[64];             // 0x090
+    int8 m_nReverbEnvironment;                            // 0x005
+    int16 m_nRequestedChannelSoundFlagsList[64];          // 0x006
+    int32 m_nReverbDepth;                                 // 0x088
+    uint16 m_nAvailableChannels;                          // 0x08c
+    uint16 m_nNumAudioChannels;                           // 0x08e
+    uint16 m_ClientChannelAllocationList[64];             // 0x090
     float m_fRequestedChannelVolumeList[64];              // 0x110
     float m_fLinearChannelVolumeList[64];                 // 0x210
     float m_fRequestedChannelFrequencyScalingFactors[64]; // 0x310
@@ -60,8 +60,8 @@ private:
     float m_fLoudestFrontendSoundVolumeLastFrame;         // 0x428
     float m_fLoudestOverallSoundVolumeLastFrame;          // 0x42c
     tVirtualChannelSettings m_VirtualChannelSettings;     // 0x430
-    Int16 m_VirtualChannelLoopTimes[300];                 // 0x8e0
-    Int16 m_VirtualChannelSoundLengths[300];              // 0xb38
+    int16 m_VirtualChannelLoopTimes[300];                 // 0x8e0
+    int16 m_VirtualChannelSoundLengths[300];              // 0xb38
     int m_nBassSetting;                                   // 0xd90
     float m_fBassFactor;                                  // 0xd94
     CAEMP3BankLoader* m_pBankLoader;                      // 0xd98
@@ -72,7 +72,7 @@ private:
     CAEStreamThread m_streamThread;                // 0xe14
     CAEAudioChannel* m_pPhysicalAudioChannels[64]; // 0xe64
     tBeatInfo gBeatInfo;                           // 0xf64
-    Int8 m_cTrackFlags;                            // 0x1010
+    int8 m_cTrackFlags;                            // 0x1010
 
 public:
     CAEAudioHardware();
@@ -82,8 +82,8 @@ public:
     bool Initialise();
     void Service();
     void Terminate();
-    UInt16 GetNumAvailableChannels();
-    Int16 AllocateChannels(UInt16 NumChannels);
+    uint16 GetNumAvailableChannels();
+    int16 AllocateChannels(uint16 NumChannels);
     void SetMusicMasterScalingFactor(float fScalingFactor);
     void SetEffectsMasterScalingFactor(float fScalingFactor);
     void SetMusicFaderScalingFactor(float fScalingFactor);
@@ -93,7 +93,7 @@ public:
     float GetEffectsFaderScalingFactor();
     void DisableEffectsLoading();
     void EnableEffectsLoading();
-    void GetChannelPlayTimes(Int16 ClientHandle, Int16* pPlayTimes);
+    void GetChannelPlayTimes(int16 ClientHandle, int16* pPlayTimes);
     void GetBeatInfo(tBeatInfo* pComplexBeatInfo);
     void PauseAllSounds();
     void ResumeAllSounds();
@@ -104,30 +104,30 @@ private:
 public:
     float GetEffectsMasterScalingFactor();
     float GetMusicMasterScalingFactor();
-    float GetSoundHeadroom(UInt16 SoundID, Int16 BankSlotID);
-    void GetVirtualChannelSoundLengths(Int16* pSoundLengths);
-    void GetVirtualChannelSoundLoopStartTimes(Int16* pSoundLoopStartTimes);
+    float GetSoundHeadroom(uint16 SoundID, int16 BankSlotID);
+    void GetVirtualChannelSoundLengths(int16* pSoundLengths);
+    void GetVirtualChannelSoundLoopStartTimes(int16* pSoundLoopStartTimes);
     long int GetTrackPlayTime();
     long int GetTrackLengthMs();
     int GetActiveTrackID();
     int GetPlayingTrackID();
-    void LoadSoundBank(UInt16 BankID, Int16 BankSlotID);
-    bool IsSoundBankLoaded(UInt16 BankID, Int16 BankSlotID);
-    UInt8 GetSoundBankLoadingStatus(UInt16 BankID, Int16 BankSlotID);
-    void LoadSound(UInt16 BankID, UInt16 SoundID, Int16 BankSlotID);
-    bool IsSoundLoaded(UInt16 BankID, UInt16 SoundID, Int16 BankSlotID);
-    UInt8 GetSoundLoadingStatus(UInt16 BankID, UInt16 SoundID, Int16 BankSlotID);
-    void PlaySound(Int16 ClientHandle, UInt16 Channel, UInt16 SoundID, UInt16 BankSlotID, Int16 StartOffsetMs, Int16 SoundFlags, float FrequencyFac);
-    void StopSound(Int16 ClientHandle, UInt16 Channel);
-    void SetChannelVolume(Int16 ClientHandle, UInt16 Channel, float fVolume, bool bInvertPhase);
-    void SetChannelPosition(Int16 ClientHandle, UInt16 Channel, CVector* pPosition, bool bForceFront);
-    void SetChannelFrequencyScalingFactor(Int16 ClientHandle, UInt16 Channel, float fScalingFactor);
-    void RequestVirtualChannelSoundInfo(UInt16 VirtualChannel, UInt16 SoundID, UInt16 BankSlotID);
+    void LoadSoundBank(uint16 BankID, int16 BankSlotID);
+    bool IsSoundBankLoaded(uint16 BankID, int16 BankSlotID);
+    uint8 GetSoundBankLoadingStatus(uint16 BankID, int16 BankSlotID);
+    void LoadSound(uint16 BankID, uint16 SoundID, int16 BankSlotID);
+    bool IsSoundLoaded(uint16 BankID, uint16 SoundID, int16 BankSlotID);
+    uint8 GetSoundLoadingStatus(uint16 BankID, uint16 SoundID, int16 BankSlotID);
+    void PlaySound(int16 ClientHandle, uint16 Channel, uint16 SoundID, uint16 BankSlotID, int16 StartOffsetMs, int16 SoundFlags, float FrequencyFac);
+    void StopSound(int16 ClientHandle, uint16 Channel);
+    void SetChannelVolume(int16 ClientHandle, uint16 Channel, float fVolume, bool bInvertPhase);
+    void SetChannelPosition(int16 ClientHandle, uint16 Channel, CVector* pPosition, bool bForceFront);
+    void SetChannelFrequencyScalingFactor(int16 ClientHandle, uint16 Channel, float fScalingFactor);
+    void RequestVirtualChannelSoundInfo(uint16 VirtualChannel, uint16 SoundID, uint16 BankSlotID);
     void PlayTrack(unsigned int TrackID, int NextTrackID, unsigned int StartOffsetMs, char TrackFlags, bool bUserTrack, bool bUserNextTrack);
     void StopTrack();
     void StartTrackPlayback();
-    void SetBassSetting(Int8 bassSetting, float fScalingFactor);
-    void SetChannelFlags(Int16 ClientHandle, UInt16 Channel, Int16 flags);
+    void SetBassSetting(int8 bassSetting, float fScalingFactor);
+    void SetChannelFlags(int16 ClientHandle, uint16 Channel, int16 flags);
     void DisableBassEq();
     bool IsInitialised();
     bool IsStreamingFromDVD();

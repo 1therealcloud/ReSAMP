@@ -10,7 +10,7 @@ void CHudColours::SetRGBAValue(uint8 colour_id, uint8 r, uint8 g, uint8 b, uint8
     value[colour_id].alpha = a;
 }
 
-UInt32 CHudColours::GetIntColour(uint8 colour_id)
+uint32 CHudColours::GetIntColour(uint8 colour_id)
 {
     return ((value[colour_id].red << 24) | 0xff) + ((value[colour_id].green << 16) | 0xff) + ((value[colour_id].blue << 8) | 0xff);
 }

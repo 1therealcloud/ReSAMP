@@ -4,10 +4,10 @@
 #include "../Core/General.h"
 #include "../Maths/Maths.h"
 
-Int32 CWindModifiers::Number;
+int32 CWindModifiers::Number;
 CWindModifier CWindModifiers::Array[NUM_WINDMODIFIERS];
 
-void CWindModifiers::RegisterOne(CVector Coors, Int32 Type, float Multiplier)
+void CWindModifiers::RegisterOne(CVector Coors, int32 Type, float Multiplier)
 {
     if (Number < NUM_WINDMODIFIERS)
     {
@@ -25,7 +25,7 @@ void CWindModifiers::RegisterOne(CVector Coors, Int32 Type, float Multiplier)
 
 bool CWindModifiers::FindWindModifier(CVector Coors, float* pX, float* pY)
 {
-    Int32 C;
+    int32 C;
     CVector Diff;
     float HeightDist, Dist, HeightFactor, Factor, Mult;
     float dX = 0.0f, dY = 0.0f;

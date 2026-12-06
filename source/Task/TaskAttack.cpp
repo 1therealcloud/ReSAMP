@@ -812,7 +812,7 @@ CPed* CTaskSimpleFight::FightHitPed(CPed* pPed, CPed* pHitPed, CVector& vecHitPo
     return NULL;
 }
 
-void CTaskSimpleFight::FightHitCar(CPed* pPed, CVehicle* pHitCar, CVector& vecHitPoint, CVector& vecDelta, int16 nColPieceType, UInt8 nColSurfaceType)
+void CTaskSimpleFight::FightHitCar(CPed* pPed, CVehicle* pHitCar, CVector& vecHitPoint, CVector& vecDelta, int16 nColPieceType, uint8 nColSurfaceType)
 {
     float HealthBefore = pHitCar->m_nHealth, HealthAfter;
     float fStrikeDamage = GetStrikeDamage(pPed);
@@ -870,7 +870,7 @@ void CTaskSimpleFight::FightHitCar(CPed* pPed, CVehicle* pHitCar, CVector& vecHi
     g_fx.AddPunchImpact(vecHitPoint, vecDelta, FIGHT_NUM_PUNCH_IMPACTS);
 }
 
-void CTaskSimpleFight::FightHitObj(CPed* pPed, CObject* pHitObj, CVector& vecHitPoint, CVector& vecDelta, int16 nColPieceType, UInt8 nColSurfaceType)
+void CTaskSimpleFight::FightHitObj(CPed* pPed, CObject* pHitObj, CVector& vecHitPoint, CVector& vecDelta, int16 nColPieceType, uint8 nColSurfaceType)
 {
     CVector vecNormal = vecDelta;
     float fStrikeDamage = GetStrikeDamage(pPed);
@@ -3705,7 +3705,7 @@ CTask* CTaskComplexReactToAttack::ControlSubTask(CPed* pPed)
 }
 
 CTaskComplexKillPedOnFoot::CTaskComplexKillPedOnFoot(CPed* pTargetPed, int32 nDuration, uint32 nDuckingConditions, uint32 nTimeToDuck, uint32 nPercentageDuckChance,
-                                                     Int32 nCompetence) :
+                                                     int32 nCompetence) :
     CTaskComplex(), m_pTargetPed(pTargetPed), m_nDuration(nDuration), m_nDuckingConditions(nDuckingConditions), m_nTimeToDuck(nTimeToDuck),
     m_nPercentageDuckChance(nPercentageDuckChance), m_nCompetence(nCompetence), m_bRoomToDragPedOutOfCar(true), m_bAimImmediate(false), m_bWaitForPlayerToBeSafe(false),
     m_bWaitingForPlayerToBeSafe(false)
@@ -4429,7 +4429,7 @@ CTask* CTaskComplexKillPedOnFootMelee::ControlSubTask(CPed* pPed)
     return pNewSubtask;
 }
 
-CTaskComplexKillPedOnFootArmed::CTaskComplexKillPedOnFootArmed(CPed* pTargetPed, uint32 nDuckingConditions, uint32 nTimeToDuck, uint32 nPercentageDuckChance, Int32 nCompetence) :
+CTaskComplexKillPedOnFootArmed::CTaskComplexKillPedOnFootArmed(CPed* pTargetPed, uint32 nDuckingConditions, uint32 nTimeToDuck, uint32 nPercentageDuckChance, int32 nCompetence) :
     CTaskComplex(), m_pTargetPed(pTargetPed), m_nShootTimer(0), m_nLastAttackTime(0), m_nDuckingConditions(nDuckingConditions), m_nTimeToDuck(nTimeToDuck),
     m_nPercentageDuckChance(nPercentageDuckChance), m_nDuckTimer(0), m_bShotFiredByPlayerFlag(false), m_bStrafeBack(false), m_nStrafeTimer(0), m_bNewTarget(false),
     m_nCompetence(nCompetence), m_nTimeOfLastRoll(0), m_bAimImmediate(false), m_vecLosBlockedOurPos(0.0f, 0.0f, -KILL_PED_ARMED_NO_LOS_POS_Z), m_nLosBlockedTime(0),

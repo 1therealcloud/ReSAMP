@@ -389,10 +389,10 @@ public:
     }
     void ChooseVehicleColour(uint8& col1, uint8& col2, uint8& col3, uint8& col4, int32 inc);
     // declared but never defined
-    void AvoidSameVehicleColour(UInt8*, UInt8*, UInt8*, UInt8*);
+    void AvoidSameVehicleColour(uint8*, uint8*, uint8*, uint8*);
     static void UpdateVehicleColour(RpClump*, CVehicleModelInfo*);
     void SetEnvMapCoeff(float coeff);
-    RpMaterial* GetDirtMaterial(UInt32 idx)
+    RpMaterial* GetDirtMaterial(uint32 idx)
     {
         return m_aDirtMaterials[idx];
     }
@@ -544,7 +544,7 @@ public:
     {
         return pCustomPlateMaterial;
     }
-    Int32 GetNumTimesUsed()
+    int32 GetNumTimesUsed()
     {
         return m_NumTimesUsed;
     }

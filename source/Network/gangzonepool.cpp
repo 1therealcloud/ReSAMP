@@ -79,7 +79,7 @@ void CGangZonePool::Draw(bool bFullMap)
         // sa-mp hands over min x, max y, max x, min y as the rect's memory (left, top, right, bottom) and the
         // colour dword as the CRGBA's bytes, so red is the low byte
         CRect rect(pZone->fRect[0], pZone->fRect[1], pZone->fRect[2], pZone->fRect[3]);
-        CRadar::DrawAreaOnRadar(rect, CRGBA((UInt8)c, (UInt8)(c >> 8), (UInt8)(c >> 16), (UInt8)(c >> 24)), bFullMap);
+        CRadar::DrawAreaOnRadar(rect, CRGBA((uint8)c, (uint8)(c >> 8), (uint8)(c >> 16), (uint8)(c >> 24)), bFullMap);
     }
 }
 

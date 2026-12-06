@@ -85,7 +85,7 @@ CVector CWorld::SnookerTableMin(2495.8525f, -1671.4099f, 12.9f);
 
 CColPoint gaTempSphereColPoints[MAX_COLLISION_POINTS];
 
-static UInt32 MIs[NUM_VEHICLES]; // one per vehicle pool slot
+static uint32 MIs[NUM_VEHICLES]; // one per vehicle pool slot
 
 void CWorld::ResetLineTestOptions()
 {
@@ -229,7 +229,7 @@ void CWorld::ShutDown()
     ms_listMovingEntityPtrs.Flush();
     ms_listObjectsWithControlCode.Flush();
 
-    for (UInt32 i = 0; i < 2; i++)
+    for (uint32 i = 0; i < 2; i++)
         Players[i].PlayerPedData.DeAllocateData();
 }
 
@@ -1569,7 +1569,7 @@ void CWorld::Process()
 
     CMessages::Process();
 
-    for (Int32 ndx = 0; ndx < 2; ndx++)
+    for (int32 ndx = 0; ndx < 2; ndx++)
     {
         if (Players[ndx].pPed)
             Players[ndx].Process(ndx);
@@ -1756,7 +1756,7 @@ bool CWorld::GetIsLineOfSightSectorListClear(CPtrList& list, const CColLine& lin
     return true;
 }
 
-void CWorld::FindObjectsInRange(const CVector& Coors, float Range, bool Dist2D, Int16* pNum, Int16 MaxNum, CEntity** ppResults, bool bCheckBuildings, bool bCheckVehicles,
+void CWorld::FindObjectsInRange(const CVector& Coors, float Range, bool Dist2D, int16* pNum, int16 MaxNum, CEntity** ppResults, bool bCheckBuildings, bool bCheckVehicles,
                                 bool bCheckPeds, bool bCheckObjects, bool bCheckDummies)
 {
     int32 nLeft = SECTOR_FROM_COORD(Coors.x - Range);
@@ -1799,7 +1799,7 @@ void CWorld::FindObjectsInRange(const CVector& Coors, float Range, bool Dist2D, 
     }
 }
 
-void CWorld::FindObjectsInRangeSectorList(CPtrList& list, const CVector& Coors, float Range, bool Dist2D, Int16* pNum, Int16 MaxNum, CEntity** ppResults)
+void CWorld::FindObjectsInRangeSectorList(CPtrList& list, const CVector& Coors, float Range, bool Dist2D, int16* pNum, int16 MaxNum, CEntity** ppResults)
 {
     float Distance;
     CVector Diff;
@@ -1837,7 +1837,7 @@ void CWorld::FindObjectsInRangeSectorList(CPtrList& list, const CVector& Coors, 
     }
 }
 
-void CWorld::FindObjectsOfTypeInRange(uint32 ModelIndx, const CVector& Coors, float Range, bool Dist2D, Int16* pNum, Int16 MaxNum, CEntity** ppResults, bool bCheckBuildings,
+void CWorld::FindObjectsOfTypeInRange(uint32 ModelIndx, const CVector& Coors, float Range, bool Dist2D, int16* pNum, int16 MaxNum, CEntity** ppResults, bool bCheckBuildings,
                                       bool bCheckVehicles, bool bCheckPeds, bool bCheckObjects, bool bCheckDummies)
 {
     int32 nLeft = SECTOR_FROM_COORD(Coors.x - Range);
@@ -1880,7 +1880,7 @@ void CWorld::FindObjectsOfTypeInRange(uint32 ModelIndx, const CVector& Coors, fl
     }
 }
 
-void CWorld::FindLodOfTypeInRange(uint32 ModelIndx, const CVector& Coors, float Range, bool Dist2D, Int16* pNum, Int16 MaxNum, CEntity** ppResults)
+void CWorld::FindLodOfTypeInRange(uint32 ModelIndx, const CVector& Coors, float Range, bool Dist2D, int16* pNum, int16 MaxNum, CEntity** ppResults)
 {
     int32 nLeft = WORLD_TO_LOD_SECTOR(Coors.x - Range);
     int32 nBottom = WORLD_TO_LOD_SECTOR(Coors.y - Range);
@@ -1900,7 +1900,7 @@ void CWorld::FindLodOfTypeInRange(uint32 ModelIndx, const CVector& Coors, float 
     }
 }
 
-void CWorld::FindObjectsOfTypeInRangeSectorList(uint32 ModelIndx, CPtrList& list, const CVector& Coors, float Range, bool Dist2D, Int16* pNum, Int16 MaxNum, CEntity** ppResults)
+void CWorld::FindObjectsOfTypeInRangeSectorList(uint32 ModelIndx, CPtrList& list, const CVector& Coors, float Range, bool Dist2D, int16* pNum, int16 MaxNum, CEntity** ppResults)
 {
     float Distance;
     CVector Diff;
@@ -1941,7 +1941,7 @@ void CWorld::FindObjectsOfTypeInRangeSectorList(uint32 ModelIndx, CPtrList& list
     }
 }
 
-void CWorld::FindObjectsKindaColliding(const CVector& Coors, float Range, bool Dist2D, Int16* pNum, Int16 MaxNum, CEntity** ppResults, bool bCheckBuildings, bool bCheckVehicles,
+void CWorld::FindObjectsKindaColliding(const CVector& Coors, float Range, bool Dist2D, int16* pNum, int16 MaxNum, CEntity** ppResults, bool bCheckBuildings, bool bCheckVehicles,
                                        bool bCheckPeds, bool bCheckObjects, bool bCheckDummies)
 {
     int32 nLeft = SECTOR_FROM_COORD(Coors.x - Range);
@@ -1974,7 +1974,7 @@ void CWorld::FindObjectsKindaColliding(const CVector& Coors, float Range, bool D
     }
 }
 
-void CWorld::FindObjectsKindaCollidingSectorList(CPtrList& list, const CVector& Coors, float Range, bool Dist2D, Int16* pNum, Int16 MaxNum, CEntity** ppResults)
+void CWorld::FindObjectsKindaCollidingSectorList(CPtrList& list, const CVector& Coors, float Range, bool Dist2D, int16* pNum, int16 MaxNum, CEntity** ppResults)
 {
     float Distance;
     CVector Diff;
@@ -2012,7 +2012,7 @@ void CWorld::FindObjectsKindaCollidingSectorList(CPtrList& list, const CVector& 
     }
 }
 
-void CWorld::FindObjectsIntersectingCubeSectorList(CPtrList& list, const CVector& CoorsMin, const CVector& CoorsMax, Int16* pNum, Int16 MaxNum, CEntity** ppResults)
+void CWorld::FindObjectsIntersectingCubeSectorList(CPtrList& list, const CVector& CoorsMin, const CVector& CoorsMax, int16* pNum, int16 MaxNum, CEntity** ppResults)
 {
     CVector Diff;
     CEntity* pEntity;
@@ -2043,8 +2043,8 @@ void CWorld::FindObjectsIntersectingCubeSectorList(CPtrList& list, const CVector
     }
 }
 
-void CWorld::FindObjectsIntersectingAngledCollisionBoxSectorList(CPtrList& list, const CBox& Box, const CMatrix& RotationOfBoxMatrix, const CVector& BoxCentre, Int16* pNum,
-                                                                 Int16 MaxNum, CEntity** ppResults)
+void CWorld::FindObjectsIntersectingAngledCollisionBoxSectorList(CPtrList& list, const CBox& Box, const CMatrix& RotationOfBoxMatrix, const CVector& BoxCentre, int16* pNum,
+                                                                 int16 MaxNum, CEntity** ppResults)
 {
     CEntity* pEntity;
     CColSphere Sphere;
@@ -2081,7 +2081,7 @@ void CWorld::FindObjectsIntersectingAngledCollisionBoxSectorList(CPtrList& list,
 }
 
 // Diff is unused
-void CWorld::FindMissionEntitiesIntersectingCubeSectorList(CPtrList& list, const CVector& CoorsMin, const CVector& CoorsMax, Int16* pNum, Int16 MaxNum, CEntity** ppResults,
+void CWorld::FindMissionEntitiesIntersectingCubeSectorList(CPtrList& list, const CVector& CoorsMin, const CVector& CoorsMax, int16* pNum, int16 MaxNum, CEntity** ppResults,
                                                            bool EntitiesAreVehicles, bool EntitiesArePeds, bool EntitiesAreObjects)
 {
     CVector Diff;
@@ -2134,7 +2134,7 @@ void CWorld::FindMissionEntitiesIntersectingCubeSectorList(CPtrList& list, const
     }
 }
 
-void CWorld::FindNearestObjectOfTypeSectorList(Int32 ModelIndex, CPtrList& list, const CVector& Coors, float Range, bool Dist2D, CEntity** ppResult, float* pNearestDist)
+void CWorld::FindNearestObjectOfTypeSectorList(int32 ModelIndex, CPtrList& list, const CVector& Coors, float Range, bool Dist2D, CEntity** ppResult, float* pNearestDist)
 {
     float Distance;
 
@@ -2540,8 +2540,8 @@ void CWorld::UseDetonator(CEntity* pUser)
 {
     CVehiclePool& VehiclePool = CPools::GetVehiclePool();
     CVehicle* pVeh;
-    Int32 i = VehiclePool.GetSize();
-    Int16 Count = 0; // unused
+    int32 i = VehiclePool.GetSize();
+    int16 Count = 0; // unused
     while (i--)
     {
         pVeh = VehiclePool.GetSlot(i);
@@ -3053,7 +3053,7 @@ void CWorld::CallOffChaseForAreaSectorListVehicles(CPtrList& list, float MinX, f
     CEntity* pEntity;
     CVehicle* pVehicle;
     bool bTouching;
-    Int32 ColSphere;
+    int32 ColSphere;
     CColModel* pColModel;
     CCollisionData* pColData;
     CVector Center;
@@ -3167,7 +3167,7 @@ void CWorld::StopAllLawEnforcersInTheirTracks()
 {
     CVehiclePool& VehPool = CPools::GetVehiclePool();
     CVehicle* pVehicle;
-    Int32 i = VehPool.GetSize();
+    int32 i = VehPool.GetSize();
     while (i--)
     {
         pVehicle = VehPool.GetSlot(i);
@@ -3206,9 +3206,9 @@ bool CWorld::CameraToIgnoreThisObject(CEntity* pObject)
     return true;
 }
 
-Int32 CWorld::FindPlayerSlotWithPedPointer(void* pPlayersPed)
+int32 CWorld::FindPlayerSlotWithPedPointer(void* pPlayersPed)
 {
-    Int32 C;
+    int32 C;
 
     for (C = 0; C < WORLD_MAX_PLAYERS; C++)
     {
@@ -3218,9 +3218,9 @@ Int32 CWorld::FindPlayerSlotWithPedPointer(void* pPlayersPed)
     return -1;
 }
 
-Int32 CWorld::FindPlayerSlotWithRemoteVehiclePointer(void* pRemote)
+int32 CWorld::FindPlayerSlotWithRemoteVehiclePointer(void* pRemote)
 {
-    Int32 C;
+    int32 C;
 
     for (C = 0; C < 2; C++)
     {
@@ -3230,9 +3230,9 @@ Int32 CWorld::FindPlayerSlotWithRemoteVehiclePointer(void* pRemote)
     return -1;
 }
 
-Int32 CWorld::FindPlayerSlotWithVehiclePointer(CEntity* pVehicle)
+int32 CWorld::FindPlayerSlotWithVehiclePointer(CEntity* pVehicle)
 {
-    Int32 C;
+    int32 C;
 
     for (C = 0; C < 2; C++)
     {

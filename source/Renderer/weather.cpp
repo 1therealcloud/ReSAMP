@@ -37,11 +37,11 @@
 float Windyness[WEATHER_LAST] = {0.0f, 0.25f, 0.0f, 0.2f, 0.7f, 0.25f, 0.0f, 0.7f, 1.0f, 0.0f, 0.2f, 0.0f, 0.4f, 0.0f, 0.3f, 0.7f, 1.0f, 0.0f, 0.3f, 1.5f, 0.0f, 0.0f, 0.0f};
 
 CAEWeatherAudioEntity CWeather::m_WeatherAudioEntity;
-Int16 CWeather::OldWeatherType;
-Int16 CWeather::NewWeatherType;
-Int16 CWeather::ForcedWeatherType;
+int16 CWeather::OldWeatherType;
+int16 CWeather::NewWeatherType;
+int16 CWeather::ForcedWeatherType;
 short CWeather::WeatherRegion;
-Int32 CWeather::WeatherTypeInList;
+int32 CWeather::WeatherTypeInList;
 float CWeather::InterpolationValue;
 float CWeather::WetRoads;
 float CWeather::CloudCoverage;
@@ -67,43 +67,43 @@ float CWeather::WaterFogFXControl = 0.0f;
 float CWeather::HeadLightsSpectrum;
 bool CWeather::LightningBurst;
 bool CWeather::LightningFlash;
-UInt32 CWeather::LightningStart;
-UInt32 CWeather::LightningDuration;
-UInt32 CWeather::WhenToPlayLightningSound;
-UInt32 CWeather::LightningFlashLastChange;
-Int32 CWeather::LightningStartX;
-Int32 CWeather::LightningStartY;
-Int32 CWeather::CurrentRainParticleStrength;
+uint32 CWeather::LightningStart;
+uint32 CWeather::LightningDuration;
+uint32 CWeather::WhenToPlayLightningSound;
+uint32 CWeather::LightningFlashLastChange;
+int32 CWeather::LightningStartX;
+int32 CWeather::LightningStartY;
+int32 CWeather::CurrentRainParticleStrength;
 // unread
 CVector CWeather::TwisterPos[3];
-Int32 CWeather::TwisterIndex = 0;
+int32 CWeather::TwisterIndex = 0;
 float CWeather::Earthquake = 0.0f;
-Int32 CWeather::StreamAfterRainTimer = WEATHER_STREAM_AFTER_RAIN_TIME;
+int32 CWeather::StreamAfterRainTimer = WEATHER_STREAM_AFTER_RAIN_TIME;
 bool CWeather::bScriptsForceRain;
 float CWeather::TrafficLightsBrightness;
 
 // Each region's weather (WEATHER_* types) for each hour of the cycle
-Int8 WeatherTypesListDefault[WEATHER_LIST_LENGTH] = {
+int8 WeatherTypesListDefault[WEATHER_LIST_LENGTH] = {
     13, 13, 13, 13, 13, 13, 13, 13, 14, 15, 9, 9,  15, 14, 13, 14, 14, 13, 13, 13, 13, 14, 14, 13, 13, 13, 13, 13, 13, 13, 13, 13,
     13, 13, 14, 14, 14, 14, 14, 14, 15, 9,  9, 15, 16, 16, 16, 16, 15, 14, 14, 14, 14, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13,
 };
 
-Int8 WeatherTypesListLA[WEATHER_LIST_LENGTH] = {
+int8 WeatherTypesListLA[WEATHER_LIST_LENGTH] = {
     2, 2, 0, 0, 0, 2, 2, 2, 3, 0, 3, 2, 0, 0, 3,  3, 3, 4, 4, 0, 0, 1, 1, 0, 2, 2, 2, 2, 2, 2, 2, 2,
     2, 2, 3, 3, 3, 3, 3, 3, 2, 2, 3, 3, 0, 0, 16, 0, 4, 1, 1, 1, 1, 0, 0, 2, 2, 2, 2, 2, 2, 2, 2, 2,
 };
 
-Int8 WeatherTypesListSF[WEATHER_LIST_LENGTH] = {
+int8 WeatherTypesListSF[WEATHER_LIST_LENGTH] = {
     5, 5, 5, 5, 5, 7, 7, 9, 9, 7, 5, 5, 5, 5, 5, 7, 7, 7, 8, 8, 7, 7, 5, 5, 5, 5, 6, 6, 5, 7, 9, 9,
     7, 5, 5, 7, 5, 5, 6, 6, 5, 5, 5, 7, 7, 8, 8, 7, 7, 9, 9, 5, 5, 6, 6, 6, 5, 5, 6, 7, 7, 6, 6, 5,
 };
 
-Int8 WeatherTypesListVegas[WEATHER_LIST_LENGTH] = {
+int8 WeatherTypesListVegas[WEATHER_LIST_LENGTH] = {
     11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 10, 10, 10, 10, 10, 11, 11, 11, 11, 11, 11, 11, 11,
     11, 10, 11, 11, 11, 11, 10, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 10, 10, 12, 12, 10, 12, 10, 10,
 };
 
-Int8 WeatherTypesListDesert[WEATHER_LIST_LENGTH] = {
+int8 WeatherTypesListDesert[WEATHER_LIST_LENGTH] = {
     17, 17, 17, 19, 19, 17, 17, 17, 17, 17, 17, 17, 17, 17, 17, 17, 17, 17, 17, 18, 18, 18, 18, 18, 17, 17, 17, 17, 17, 17, 17, 17,
     17, 17, 17, 17, 17, 19, 19, 19, 17, 17, 17, 17, 17, 17, 17, 17, 17, 17, 18, 18, 18, 17, 17, 17, 17, 17, 17, 17, 19, 19, 19, 17,
 };
@@ -151,7 +151,7 @@ void CWeather::Update()
             {
                 WeatherTypeInList = (WeatherTypeInList + 1) % WEATHER_LIST_LENGTH;
 
-                Int8* pWeatherList = FindWeatherTypesList();
+                int8* pWeatherList = FindWeatherTypesList();
                 NewWeatherType = pWeatherList[WeatherTypeInList];
             }
         }
@@ -315,10 +315,10 @@ void CWeather::Update()
             SunGlare *= 1.0f - (CGeneral::GetRandomNumber() & 31) * 0.007f;
     }
 
-    Int32 hhw01 = WEATHER_SUNNY_DESERT;
-    Int32 hhw02 = WEATHER_EXTRASUNNY_DESERT;
-    Int32 hhw03 = WEATHER_EXTRASUNNY_VEGAS;
-    Int32 hhw04 = WEATHER_EXTRASUNNY_LA;
+    int32 hhw01 = WEATHER_SUNNY_DESERT;
+    int32 hhw02 = WEATHER_EXTRASUNNY_DESERT;
+    int32 hhw03 = WEATHER_EXTRASUNNY_VEGAS;
+    int32 hhw04 = WEATHER_EXTRASUNNY_LA;
 
     if (OldWeatherType == hhw01 || OldWeatherType == hhw02 || OldWeatherType == hhw03 || OldWeatherType == hhw04)
         HeatHaze = 1.0f - InterpolationValue;
@@ -329,12 +329,12 @@ void CWeather::Update()
 
     if (HeatHaze > 0.0f)
     {
-        Int32 hStart = CPostEffects::m_HeatHazeFXHourOfDayStart;
-        Int32 hEnd = CPostEffects::m_HeatHazeFXHourOfDayEnd;
+        int32 hStart = CPostEffects::m_HeatHazeFXHourOfDayStart;
+        int32 hEnd = CPostEffects::m_HeatHazeFXHourOfDayEnd;
 
-        Int32 hCurrent = CClock::ms_nGameClockHours;
-        Int32 mCurrent = CClock::ms_nGameClockMinutes;
-        static Int32 mLast = -1;
+        int32 hCurrent = CClock::ms_nGameClockHours;
+        int32 mCurrent = CClock::ms_nGameClockMinutes;
+        static int32 mLast = -1;
 
         static float fHeatHaze;
 
@@ -428,7 +428,7 @@ void CWeather::Update()
     WindDir.z = 0.0f;
 
     // the remainder is unsigned (VarIndex is unsigned)
-    UInt32 VarIndex;
+    uint32 VarIndex;
     float VarInterp, Erratic;
 
     VarIndex = (CTimer::GetTimeInMilliseconds() >> 10) % NUM_WIND_VARIATIONS;
@@ -513,18 +513,18 @@ void CWeather::UpdateWeatherRegion(CVector* pCoors)
         WeatherRegion = WEATHERREGION_DEFAULT;
 }
 
-void CWeather::ForceWeather(Int16 Type)
+void CWeather::ForceWeather(int16 Type)
 {
     ForcedWeatherType = Type;
 }
 
-void CWeather::ForceWeatherNow(Int16 Type)
+void CWeather::ForceWeatherNow(int16 Type)
 {
     ForcedWeatherType = Type;
     NewWeatherType = OldWeatherType = Type;
 }
 
-Int8* CWeather::FindWeatherTypesList()
+int8* CWeather::FindWeatherTypesList()
 {
     switch (WeatherRegion)
     {
@@ -610,8 +610,8 @@ void CWeather::AddRain()
         const int32 NumOfRainDrop = Rain * 5.0f;
         const float range = MAX(40.0f, Rain * 10.0f);
         const int32 Splash_Num = 15 + (int32)(CWeather::Rain * 2.0f);
-        Int32 i, j;
-        Int16 Random;
+        int32 i, j;
+        int16 Random;
         float Distance, Angle;
         CVector Pos, Speed, SplashPos;
         CColPoint TestColPoint;
@@ -684,7 +684,7 @@ void CWeather::AddRain()
 
 void CWeather::RenderRainStreaks()
 {
-    Int32 RainStrength = Rain * 110.0f;
+    int32 RainStrength = Rain * 110.0f;
 
     if (CTimer::m_CodePause)
         return;
@@ -820,13 +820,13 @@ void CWeather::RenderRainStreaks()
 
 void CWeather::AddHeatHaze() {}
 
-bool CWeather::ForecastWeather(Int32 WeatherType, Int32 HoursAhead)
+bool CWeather::ForecastWeather(int32 WeatherType, int32 HoursAhead)
 {
-    for (Int32 C = 0; C <= HoursAhead; C++)
+    for (int32 C = 0; C <= HoursAhead; C++)
     {
-        Int32 Index = (WeatherTypeInList + C) % WEATHER_LIST_LENGTH;
-        Int8* pWeatherList = FindWeatherTypesList();
-        Int32 PredictedWeatherType = pWeatherList[Index];
+        int32 Index = (WeatherTypeInList + C) % WEATHER_LIST_LENGTH;
+        int8* pWeatherList = FindWeatherTypesList();
+        int32 PredictedWeatherType = pWeatherList[Index];
         if (PredictedWeatherType == WeatherType)
             return true;
     }

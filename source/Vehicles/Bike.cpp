@@ -148,7 +148,7 @@ CVector vecChopperHandleBarPos(0.25f, 0.21f, 0.69f);
 CVector vecTweakHandleBarPos(0.0f, -0.04f, 0.04f);
 CVector vecTweakHandleBarPos2(-0.075f, -0.03f, 0.0f);
 
-CBike::CBike(int nModelIndex, UInt8 CreatedBy) : CVehicle(CreatedBy)
+CBike::CBike(int nModelIndex, uint8 CreatedBy) : CVehicle(CreatedBy)
 {
     CVehicleModelInfo* pModelInfo = (CVehicleModelInfo*)CModelInfo::GetModelInfo(nModelIndex);
     int32 nHandlingIndex = pModelInfo->GetHandlingId();
@@ -2108,14 +2108,14 @@ void CBike::PreRender()
         CVector SirenCoorsL(0.28f, 0.6f, 0.3f);
         CVector SirenCoorsR(-0.28f, 0.6f, 0.3f);
 
-        UInt32 TimeVal;
-        UInt8 Red, Blue;
+        uint32 TimeVal;
+        uint8 Red, Blue;
 
         TimeVal = CTimer::GetTimeInMilliseconds() & 511;
 
         if (TimeVal < 256)
         {
-            Red = (UInt8)TimeVal;
+            Red = (uint8)TimeVal;
             Blue = 255 - Red;
             CCoronas::RegisterCorona((u_native)this + 21, this, CTimeCycle::GetSpriteBrightness() * 255.0f, 0, 0, 255, SirenCoorsR, 0.4f, 40.0f, CCoronas::CORONATYPE_SHINYSTAR,
                                      CCoronas::FLARETYPE_NONE, CCoronas::CORREFL_NONE, CCoronas::LOSCHECK_OFF, CCoronas::TRAIL_OFF, 0.0f, false, CORONA_DEFAULT_PULL_TOWARDS_CAM,
@@ -2265,7 +2265,7 @@ void CBike::PreRender()
 
 void CBike::Render()
 {
-    Int32 alphaTestRef = 0;
+    int32 alphaTestRef = 0;
     RwRenderStateGet(rwRENDERSTATEALPHATESTFUNCTIONREF, &alphaTestRef);
     RwRenderStateSet(rwRENDERSTATEALPHATESTFUNCTIONREF, (void*)1);
 
@@ -2789,7 +2789,7 @@ void CBike::SetupDamageAfterLoad() {}
 
 void CBike::PlayCarHorn()
 {
-    UInt32 r;
+    uint32 r;
 
     if (IsAlarmActivated())
         return;

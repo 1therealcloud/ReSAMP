@@ -6,19 +6,19 @@
 
 #define MAX_EXTRA_BLOCKS 4
 
-Int32 NumExtraBlocks;
-Int32 ExtraBlocksX[MAX_EXTRA_BLOCKS];
-Int32 ExtraBlocksY[MAX_EXTRA_BLOCKS];
+int32 NumExtraBlocks;
+int32 ExtraBlocksX[MAX_EXTRA_BLOCKS];
+int32 ExtraBlocksY[MAX_EXTRA_BLOCKS];
 
 float CalcNewDeltaVal(RwV2d* pStartPoint, RwV2d* pEndPoint)
 {
     return (pEndPoint->x - pStartPoint->x) / (pEndPoint->y - pStartPoint->y);
 }
 
-void CWorldScan::ScanWorld(RwV2d* Points, Int32 NumPoints, void (*HitFunc)(Int32, Int32))
+void CWorldScan::ScanWorld(RwV2d* Points, int32 NumPoints, void (*HitFunc)(int32, int32))
 {
     bool bFrustumPointAllreadyFound[MAX_WORLDSCAN_POINTS] = {false, false, false, false, false};
-    Int32 C2, C3, C, NumHullPoints;
+    int32 C2, C3, C, NumHullPoints;
     RwV2d HullPoints[MAX_WORLDSCAN_POINTS];
 
     // remove points that are on top of each other
@@ -41,7 +41,7 @@ void CWorldScan::ScanWorld(RwV2d* Points, Int32 NumPoints, void (*HitFunc)(Int32
     }
 
     // find the convex hull, starting with the point with the smallest y
-    Int32 CurrentIndex = 0;
+    int32 CurrentIndex = 0;
     float SmallestY = Points[0].y;
 
     for (C = 1; C < NumPoints; C++)
@@ -63,7 +63,7 @@ void CWorldScan::ScanWorld(RwV2d* Points, Int32 NumPoints, void (*HitFunc)(Int32
     while (true)
     {
         float SmallestAngleDiff = WORLDSCAN_ANGLE_DIFF_INIT;
-        Int32 CandidateIndex;
+        int32 CandidateIndex;
 
         for (C = 0; C < NumPoints; C++)
         {
@@ -178,11 +178,11 @@ void CWorldScan::ScanWorld(RwV2d* Points, Int32 NumPoints, void (*HitFunc)(Int32
         {
             HitFunc(C, i);
 
-            for (Int32 Ex = 0; Ex < NumExtraBlocks; Ex++)
+            for (int32 Ex = 0; Ex < NumExtraBlocks; Ex++)
             {
                 if (C == ExtraBlocksX[Ex] && i == ExtraBlocksY[Ex])
                 {
-                    for (Int32 R = Ex; R < NumExtraBlocks - 1; R++)
+                    for (int32 R = Ex; R < NumExtraBlocks - 1; R++)
                     {
                         ExtraBlocksX[R] = ExtraBlocksX[R + 1];
                         ExtraBlocksY[R] = ExtraBlocksY[R + 1];
@@ -310,7 +310,7 @@ void CWorldScan::ScanWorld(RwV2d* Points, Int32 NumPoints, void (*HitFunc)(Int32
         }
     }
 
-    for (Int32 E = 0; E < NumExtraBlocks; E++)
+    for (int32 E = 0; E < NumExtraBlocks; E++)
     {
         HitFunc(ExtraBlocksX[E], ExtraBlocksY[E]);
     }

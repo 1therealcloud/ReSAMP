@@ -146,7 +146,7 @@ void CPad::ClearKeyBoardHistory()
     TempKeyState.Clear();
 }
 
-UInt32 CPad::InputHowLongAgo()
+uint32 CPad::InputHowLongAgo()
 {
     return CTimer::GetTimeInMilliseconds() - LastTimeTouched;
 }
@@ -364,12 +364,12 @@ CControllerState CPad::ReconcileTwoControllersInput(const CControllerState& From
     return ReconState;
 }
 
-void CPad::SetDrunkInputDelay(Int32 FrameDelay)
+void CPad::SetDrunkInputDelay(int32 FrameDelay)
 {
     DrunkDrivingBufferUsed = FrameDelay;
 }
 
-void CPad::StartShake(Int16 Duration, UInt8 Frequency, UInt32 DelayAfterThisOne)
+void CPad::StartShake(int16 Duration, uint8 Frequency, uint32 DelayAfterThisOne)
 {
     if (!FrontEndMenuManager.m_PrefsUseVibration)
         return;
@@ -392,7 +392,7 @@ void CPad::StartShake(Int16 Duration, UInt8 Frequency, UInt32 DelayAfterThisOne)
     NoShakeFreq = Frequency;
 }
 
-void CPad::StartShake_Distance(Int16 Duration, UInt8 Frequency, float X, float Y, float Z)
+void CPad::StartShake_Distance(int16 Duration, uint8 Frequency, float X, float Y, float Z)
 {
     float Distance = 0.0f;
 
@@ -417,7 +417,7 @@ void CPad::StartShake_Distance(Int16 Duration, UInt8 Frequency, float X, float Y
     }
 }
 
-void CPad::StopShaking(Int16 PadNum) {}
+void CPad::StopShaking(int16 PadNum) {}
 
 CPad* CPad::GetPad(int32 nPadNumber)
 {
@@ -468,7 +468,7 @@ int16 CPad::GetSteeringUpDown()
     return 0;
 }
 
-Int16 CPad::GetCarGunUpDown()
+int16 CPad::GetCarGunUpDown()
 {
     if (DisablePlayerControls)
         return 0;
@@ -485,7 +485,7 @@ Int16 CPad::GetCarGunUpDown()
     return 0;
 }
 
-Int16 CPad::GetCarGunLeftRight()
+int16 CPad::GetCarGunLeftRight()
 {
     if (DisablePlayerControls)
         return 0;
@@ -635,7 +635,7 @@ bool CPad::GetHydraulicJump()
     return NewState.ShockButtonR != 0;
 }
 
-Int16 CPad::GetCarGunFired()
+int16 CPad::GetCarGunFired()
 {
     if (DisablePlayerControls)
         return 0;
@@ -658,7 +658,7 @@ Int16 CPad::GetCarGunFired()
     return 0;
 }
 
-Int16 CPad::CarGunJustDown()
+int16 CPad::CarGunJustDown()
 {
     if (DisablePlayerControls)
         return 0;
@@ -681,7 +681,7 @@ Int16 CPad::CarGunJustDown()
     return 0;
 }
 
-Int16 CPad::GetHandBrake()
+int16 CPad::GetHandBrake()
 {
     // sa-mp: the handbrake still works with the controls disabled (0x540040)
     if (DisablePlayerControls && !NetHook_IsConnected())
@@ -700,7 +700,7 @@ Int16 CPad::GetHandBrake()
     return 0;
 }
 
-Int16 CPad::GetBrake()
+int16 CPad::GetBrake()
 {
     if (DisablePlayerControls)
         return 0;
@@ -755,7 +755,7 @@ bool CPad::ExitVehicleJustDown()
     return false;
 }
 
-Int32 CPad::GetWeapon(CPlayerPed* pPed)
+int32 CPad::GetWeapon(CPlayerPed* pPed)
 {
     if (DisablePlayerControls)
         return 0;
@@ -782,7 +782,7 @@ Int32 CPad::GetWeapon(CPlayerPed* pPed)
     if (bDisablePlayerFireWeaponWithL1)
         bShoulderPossible = false;
 
-    Int32 Fire = 0;
+    int32 Fire = 0;
 
     switch (Mode)
     {
@@ -834,7 +834,7 @@ bool CPad::WeaponJustDown(CPlayerPed* pPed)
     return false;
 }
 
-Int8 CPad::GetMeleeAttack(bool bAllAttacks)
+int8 CPad::GetMeleeAttack(bool bAllAttacks)
 {
     if (DisablePlayerControls)
         return PAD_MELEE_ATTACK_NONE;
@@ -855,7 +855,7 @@ Int8 CPad::GetMeleeAttack(bool bAllAttacks)
 }
 
 // The original calls ButtonTriangleJustDown (53ef40) for the last test, and inlines the others
-Int8 CPad::MeleeAttackJustDown(bool bAllAttacks)
+int8 CPad::MeleeAttackJustDown(bool bAllAttacks)
 {
     if (DisablePlayerControls)
         return PAD_MELEE_ATTACK_NONE;
@@ -876,7 +876,7 @@ Int8 CPad::MeleeAttackJustDown(bool bAllAttacks)
 }
 
 // disabled player controls don't block accelerate
-Int16 CPad::GetAccelerate()
+int16 CPad::GetAccelerate()
 {
     switch (Mode)
     {
@@ -1094,9 +1094,9 @@ bool CPad::SprintJustDown()
 
 bool CPad::GetAnaloguePadUp()
 {
-    static Int16 oldfStickY = 0;
+    static int16 oldfStickY = 0;
 
-    Int16 Stick = GetPad(0)->NewState.LeftStickY;
+    int16 Stick = GetPad(0)->NewState.LeftStickY;
     if (Stick < -PAD_ANALOGUE_PAD_PRESS && oldfStickY >= -PAD_ANALOGUE_PAD_RELEASE)
     {
         oldfStickY = Stick;
@@ -1108,9 +1108,9 @@ bool CPad::GetAnaloguePadUp()
 
 bool CPad::GetAnaloguePadDown()
 {
-    static Int16 oldfStickY = 0;
+    static int16 oldfStickY = 0;
 
-    Int16 Stick = GetPad(0)->NewState.LeftStickY;
+    int16 Stick = GetPad(0)->NewState.LeftStickY;
     if (Stick > PAD_ANALOGUE_PAD_PRESS && oldfStickY <= PAD_ANALOGUE_PAD_RELEASE)
     {
         oldfStickY = Stick;
@@ -1122,9 +1122,9 @@ bool CPad::GetAnaloguePadDown()
 
 bool CPad::GetAnaloguePadLeft()
 {
-    static Int16 oldfStickX = 0;
+    static int16 oldfStickX = 0;
 
-    Int16 Stick = GetPad(0)->NewState.LeftStickX;
+    int16 Stick = GetPad(0)->NewState.LeftStickX;
     if (Stick < -PAD_ANALOGUE_PAD_PRESS && oldfStickX >= -PAD_ANALOGUE_PAD_RELEASE)
     {
         oldfStickX = Stick;
@@ -1136,9 +1136,9 @@ bool CPad::GetAnaloguePadLeft()
 
 bool CPad::GetAnaloguePadRight()
 {
-    static Int16 oldfStickX = 0;
+    static int16 oldfStickX = 0;
 
-    Int16 Stick = GetPad(0)->NewState.LeftStickX;
+    int16 Stick = GetPad(0)->NewState.LeftStickX;
     if (Stick > PAD_ANALOGUE_PAD_PRESS && oldfStickX <= PAD_ANALOGUE_PAD_RELEASE)
     {
         oldfStickX = Stick;
@@ -1219,12 +1219,12 @@ bool CPad::SniperZoomOut()
 }
 
 // not in Android's source: from this binary
-Int16 CPad::SniperModeLookLeftRight(CPed* pPed)
+int16 CPad::SniperModeLookLeftRight(CPed* pPed)
 {
     if (DisablePlayerControls)
         return 0;
 
-    Int16 Stick, OtherStick;
+    int16 Stick, OtherStick;
     if (bSniperAimWithRightStick)
     {
         Stick = NewState.RightStickX;
@@ -1255,16 +1255,16 @@ Int16 CPad::SniperModeLookLeftRight(CPed* pPed)
 
     float fStick = Stick;
     return CMaths::Abs(fStick) > PAD_SNIPER_DEAD_ZONE
-               ? (fStick > 0.0f ? (Int32)((fStick - PAD_SNIPER_DEAD_ZONE) * PAD_SNIPER_STICK_SCALE) : (Int32)((fStick + PAD_SNIPER_DEAD_ZONE) * PAD_SNIPER_STICK_SCALE))
+               ? (fStick > 0.0f ? (int32)((fStick - PAD_SNIPER_DEAD_ZONE) * PAD_SNIPER_STICK_SCALE) : (int32)((fStick + PAD_SNIPER_DEAD_ZONE) * PAD_SNIPER_STICK_SCALE))
                : 0;
 }
 
-Int16 CPad::SniperModeLookUpDown(CPed* pPed)
+int16 CPad::SniperModeLookUpDown(CPed* pPed)
 {
     if (DisablePlayerControls)
         return 0;
 
-    Int16 Stick, OtherStick;
+    int16 Stick, OtherStick;
     if (bSniperAimWithRightStick)
     {
         Stick = NewState.RightStickY;
@@ -1298,17 +1298,17 @@ Int16 CPad::SniperModeLookUpDown(CPed* pPed)
 
     float fStick = Stick;
     return CMaths::Abs(fStick) > PAD_SNIPER_DEAD_ZONE
-               ? (fStick > 0.0f ? (Int32)((fStick - PAD_SNIPER_DEAD_ZONE) * PAD_SNIPER_STICK_SCALE) : (Int32)((fStick + PAD_SNIPER_DEAD_ZONE) * PAD_SNIPER_STICK_SCALE))
+               ? (fStick > 0.0f ? (int32)((fStick - PAD_SNIPER_DEAD_ZONE) * PAD_SNIPER_STICK_SCALE) : (int32)((fStick + PAD_SNIPER_DEAD_ZONE) * PAD_SNIPER_STICK_SCALE))
                : 0;
 }
 
 // not in Android's source: from this binary. The stick the ped walks with while aiming in first person, the one
 // SniperModeLookLeftRight doesn't look with, when he may move (or the mouse aims) and isn't attached to anything
-Int16 CPad::SniperModeMoveLeftRight(CPed* pPed)
+int16 CPad::SniperModeMoveLeftRight(CPed* pPed)
 {
     if (DisablePlayerControls)
         return 0;
-    Int16 Stick = 0;
+    int16 Stick = 0;
     if (bSniperAllowMovement || CCamera::m_bUseMouse3rdPerson)
     {
         if (pPed && pPed->m_pAttachToEntity)
@@ -1322,11 +1322,11 @@ Int16 CPad::SniperModeMoveLeftRight(CPed* pPed)
 }
 
 // as SniperModeMoveLeftRight, for SniperModeLookUpDown's axis
-Int16 CPad::SniperModeMoveUpDown(CPed* pPed)
+int16 CPad::SniperModeMoveUpDown(CPed* pPed)
 {
     if (DisablePlayerControls)
         return 0;
-    Int16 Stick = 0;
+    int16 Stick = 0;
     if (bSniperAllowMovement || CCamera::m_bUseMouse3rdPerson)
     {
         if (pPed && pPed->m_pAttachToEntity)
@@ -1339,30 +1339,30 @@ Int16 CPad::SniperModeMoveUpDown(CPed* pPed)
     return Stick;
 }
 
-Int16 CPad::LookAroundLeftRight()
+int16 CPad::LookAroundLeftRight()
 {
     float StickX = Pads[0].GetRightStickX();
 
     if (ABS(StickX) > 100.0f && !GetLookBehindForPed())
     {
         if (StickX > 0.0f)
-            return (Int16)(StickX - 100.0f + 50.0f);
-        return (Int16)(StickX + 100.0f - 50.0f);
+            return (int16)(StickX - 100.0f + 50.0f);
+        return (int16)(StickX + 100.0f - 50.0f);
     }
 
     if (TheCamera.Cams[0].Using3rdPersonMouseCam() && ABS(StickX) > 50.0f)
     {
         if (StickX > 0.0f)
-            return (Int16)((StickX - 50.0f) * 0.5f);
-        return (Int16)((StickX + 50.0f) * 0.5f);
+            return (int16)((StickX - 50.0f) * 0.5f);
+        return (int16)((StickX + 50.0f) * 0.5f);
     }
 
     return 0;
 }
 
-Int16 CPad::LookAroundUpDown()
+int16 CPad::LookAroundUpDown()
 {
-    Int16 StickY = Pads[0].GetRightStickY();
+    int16 StickY = Pads[0].GetRightStickY();
 
     if (bInvertLook4Pad)
         StickY = -StickY;
@@ -1377,20 +1377,20 @@ Int16 CPad::LookAroundUpDown()
     if (TheCamera.Cams[0].Using3rdPersonMouseCam() && ABS(StickY) > 50)
     {
         if (StickY > 0)
-            return (Int16)((StickY - 50) * 0.5f);
-        return (Int16)((StickY + 50) * 0.5f);
+            return (int16)((StickY - 50) * 0.5f);
+        return (int16)((StickY + 50) * 0.5f);
     }
 
     return 0;
 }
 
-Int16 CPad::AimWeaponLeftRight(CPed* pPed)
+int16 CPad::AimWeaponLeftRight(CPed* pPed)
 {
     if (DisablePlayerControls)
         return 0;
 
-    Int16 RightStick = NewState.RightStickX;
-    Int16 LeftStick = NewState.LeftStickX;
+    int16 RightStick = NewState.RightStickX;
+    int16 LeftStick = NewState.LeftStickX;
 
     if (!CCamera::m_bUseMouse3rdPerson && pPed && (pPed->m_pAttachToEntity || (pPed->m_nPedFlags.bInVehicle && pPed->m_pMyVehicle && pPed->m_pMyVehicle->pDriver != pPed)))
     {
@@ -1403,13 +1403,13 @@ Int16 CPad::AimWeaponLeftRight(CPed* pPed)
     return RightStick;
 }
 
-Int16 CPad::AimWeaponUpDown(CPed* pPed)
+int16 CPad::AimWeaponUpDown(CPed* pPed)
 {
     if (DisablePlayerControls)
         return 0;
 
-    Int16 RightStick = NewState.RightStickY;
-    Int16 LeftStick = NewState.LeftStickY;
+    int16 RightStick = NewState.RightStickY;
+    int16 LeftStick = NewState.LeftStickY;
 
     if (!CCamera::m_bUseMouse3rdPerson && pPed && (pPed->m_pAttachToEntity || (pPed->m_nPedFlags.bInVehicle && pPed->m_pMyVehicle && pPed->m_pMyVehicle->pDriver != pPed)))
     {
@@ -1459,13 +1459,13 @@ bool CPad::ConversationNoJustDown()
 
 void LittleTest()
 {
-    static UInt32 Cunt;
+    static uint32 Cunt;
     Cunt++;
 }
 
-RwInt32* CPad::EditCodesForControls(RwInt32* pRwKeyCode, Int32 MaxCodeLength)
+RwInt32* CPad::EditCodesForControls(RwInt32* pRwKeyCode, int32 MaxCodeLength)
 {
-    Int32 Key;
+    int32 Key;
     *pRwKeyCode = rsNULL;
 
     for (Key = 0; Key < 255; Key++)
@@ -1600,7 +1600,7 @@ void CPad::Clear(bool bOkToClearTheDisableFlag, bool bReinit)
     ShakeFreq = 0;
     ShakeDur = 0;
 
-    for (Int32 C = 0; C < PAD_DRUNK_BUFFER_SIZE; C++)
+    for (int32 C = 0; C < PAD_DRUNK_BUFFER_SIZE; C++)
         SteeringLeftRightBuffer[C] = 0;
     DrunkDrivingBufferUsed = 0;
 
@@ -1619,7 +1619,7 @@ void CPad::Clear(bool bOkToClearTheDisableFlag, bool bReinit)
     JustOutOfFrontEnd = 0;
     bApplyBrakes = false;
 
-    for (Int32 C = 0; C < PAD_HORN_HISTORY_SIZE; C++)
+    for (int32 C = 0; C < PAD_HORN_HISTORY_SIZE; C++)
         field_111[C] = 0;
     field_116 = 0;
 
@@ -1637,7 +1637,7 @@ void CPad::ClearMouseHistory()
     OldMouseControllerState.Clear();
 }
 
-void CPad::Update(Int16 PadNum)
+void CPad::Update(int16 PadNum)
 {
     OldState = NewState;
     NewState = ReconcileTwoControllersInput(PCTempKeyState, PCTempJoyState);
@@ -1655,7 +1655,7 @@ void CPad::Update(Int16 PadNum)
 
     field_111[field_116] = GetHorn();
 
-    for (Int32 C = PAD_DRUNK_BUFFER_SIZE - 1; C > 0; C--)
+    for (int32 C = PAD_DRUNK_BUFFER_SIZE - 1; C > 0; C--)
         SteeringLeftRightBuffer[C] = SteeringLeftRightBuffer[C - 1];
 
     if (JustOutOfFrontEnd)
@@ -1672,7 +1672,7 @@ CPad::CPad()
 
 void CPad::Initialise()
 {
-    for (Int32 C = 0; C < MAX_PADS; C++)
+    for (int32 C = 0; C < MAX_PADS; C++)
     {
         Pads[C].Clear(true, true);
         Pads[C].Mode = 0;

@@ -545,13 +545,13 @@ bool FurnitureSubGroup_c::AddFurniture(uint16 modelIndex, int16 refId, uint8 min
             float objWidthF = bbMax.x - bbMin.x;
             float objDepthF = bbMax.y - bbMin.y;
 
-            Int32 castWidthF = (Int32)objWidthF;
+            int32 castWidthF = (int32)objWidthF;
             if (objWidthF - castWidthF < 0.02f)
                 pFurn->m_width = castWidthF;
             else
                 pFurn->m_width = castWidthF + 1;
 
-            Int32 castDepthF = (Int32)objDepthF;
+            int32 castDepthF = (int32)objDepthF;
             if (objDepthF - castDepthF < 0.02f)
                 pFurn->m_depth = castDepthF;
             else
@@ -566,13 +566,13 @@ bool FurnitureSubGroup_c::AddFurniture(uint16 modelIndex, int16 refId, uint8 min
             float objWidthF = bbMax.x + 0.5f;
             float objDepthF = bbMax.y + 0.5f;
 
-            Int32 castWidthF = (Int32)objWidthF;
+            int32 castWidthF = (int32)objWidthF;
             if (objWidthF - castWidthF < 0.02f)
                 pFurn->m_width = castWidthF;
             else
                 pFurn->m_width = castWidthF + 1;
 
-            Int32 castDepthF = (Int32)objDepthF;
+            int32 castDepthF = (int32)objDepthF;
             if (objDepthF - castDepthF < 0.02f)
                 pFurn->m_depth = castDepthF;
             else

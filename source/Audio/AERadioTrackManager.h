@@ -37,33 +37,33 @@ enum eBassSetting
 
 typedef struct
 {
-    Int32 TrackIDs[5];
-    Int32 PlayingTrackID;
-    Int32 PreviousTrackID;
+    int32 TrackIDs[5];
+    int32 PlayingTrackID;
+    int32 PreviousTrackID;
     int PlayTime;
-    Int32 TrackLengthMs;
+    int32 TrackLengthMs;
     char TrackFlags;
-    Int8 StationID;
-    Int8 BassSetting;
+    int8 StationID;
+    int8 BassSetting;
     float BassFactor;
-    Int8 TrackTypes[5];
-    Int8 PlayingTrackType;
-    Int8 PreviousTrackType;
-    Int8 MusicTrackIndices[5];
-    Int8 PlayingTrackMusicTrackIndex;
-    Int8 PreviousMusicTrackIndex;
+    int8 TrackTypes[5];
+    int8 PlayingTrackType;
+    int8 PreviousTrackType;
+    int8 MusicTrackIndices[5];
+    int8 PlayingTrackMusicTrackIndex;
+    int8 PreviousMusicTrackIndex;
 } tRadioSettings;
 
 typedef struct
 {
-    Int32 TrackingPeriodsMs[3];
-    Int32 GameTimeWhenStartedMs;
-    Int32 GameTimeWhenStoppedMs;
-    Int32 OldPlayTimeMs;
-    Int32 OldTrackIDs[3];
-    Int8 OldTrackTypes[3];
-    Int8 GameClockDaysWhenStopped;
-    Int8 GameClockHoursWhenStopped;
+    int32 TrackingPeriodsMs[3];
+    int32 GameTimeWhenStartedMs;
+    int32 GameTimeWhenStoppedMs;
+    int32 OldPlayTimeMs;
+    int32 OldTrackIDs[3];
+    int8 OldTrackTypes[3];
+    int8 GameClockDaysWhenStopped;
+    int8 GameClockHoursWhenStopped;
 } tRadioStationTracking;
 
 // how many of a station's last music tracks, idents, adverts and DJ banter lines CAERadioTrackManager remembers, so as
@@ -84,19 +84,19 @@ class CAERadioTrackManager
     bool m_bPausedLastFrame;
     bool m_bRetuneStartedThisFrame;
     bool m_bUseRadioAutoRetune;
-    static Int8 m_nMusicTrackIndexHistory[14][RADIO_MUSIC_TRACK_HISTORY_SIZE];
-    Int8 m_nTracksSinceLastAdvertOrDJList[14];
-    Int8 m_nLastVehicleExitGameClockDays;
-    Int8 m_nLastVehicleExitGameClockHours;
-    static Int32 m_nIdentIndexHistory[14][RADIO_IDENT_HISTORY_SIZE];
-    static Int32 m_nAdvertIndexHistory[14][RADIO_ADVERT_HISTORY_SIZE];
-    static Int32 m_nDJBanterIndexHistory[14][RADIO_DJ_BANTER_HISTORY_SIZE];
-    Int32 m_nStationListenTimes[14];
-    UInt32 m_nLastRetuneTimeMs;
-    UInt32 m_nStationNameDisplayEndTimeMs;
-    UInt32 m_nLastVehicleExitTimeMs;
-    UInt32 m_nRetuneTimeMs;
-    UInt32 m_nLastPlayStartTimeMs;
+    static int8 m_nMusicTrackIndexHistory[14][RADIO_MUSIC_TRACK_HISTORY_SIZE];
+    int8 m_nTracksSinceLastAdvertOrDJList[14];
+    int8 m_nLastVehicleExitGameClockDays;
+    int8 m_nLastVehicleExitGameClockHours;
+    static int32 m_nIdentIndexHistory[14][RADIO_IDENT_HISTORY_SIZE];
+    static int32 m_nAdvertIndexHistory[14][RADIO_ADVERT_HISTORY_SIZE];
+    static int32 m_nDJBanterIndexHistory[14][RADIO_DJ_BANTER_HISTORY_SIZE];
+    int32 m_nStationListenTimes[14];
+    uint32 m_nLastRetuneTimeMs;
+    uint32 m_nStationNameDisplayEndTimeMs;
+    uint32 m_nLastVehicleExitTimeMs;
+    uint32 m_nRetuneTimeMs;
+    uint32 m_nLastPlayStartTimeMs;
     int m_nHardwareClientHandle;
     int m_nRadioStatus;
     int m_nRetunesPending;
@@ -109,7 +109,7 @@ class CAERadioTrackManager
     tRadioSettings m_RequestedSettings;
     tRadioSettings m_ActiveSettings;
     tRadioStationTracking m_StationTrackingList[14];
-    UInt32 m_numInvalidTracks;
+    uint32 m_numInvalidTracks;
     int8 m_lastRadioMode;
 
 public:
@@ -123,22 +123,22 @@ public:
     void Reset();
     static bool Save();
     static bool Load();
-    void StartRadio(Int8 Station, Int8 BassSetting, float BassFactor, bool bSkipTrack);
+    void StartRadio(int8 Station, int8 BassSetting, float BassFactor, bool bSkipTrack);
     void StartRadio(tVehicleAudioSettings* pSettings);
     void StopRadio(tVehicleAudioSettings* pSettings, bool bForceStop);
-    void RetuneRadio(Int8 Station);
+    void RetuneRadio(int8 Station);
     void SetRadioAutoRetuneOnOff(bool On);
     void SetBassEnhanceOnOff(bool On);
-    void SetBassSetting(Int8 Setting, float BassFactor);
-    void InitialiseRadioStationID(Int8 Station);
+    void SetBassSetting(int8 Setting, float BassFactor);
+    void InitialiseRadioStationID(int8 Station);
     bool IsRadioOn();
     bool HasRadioRetuneJustStarted();
-    GxtChar* GetRadioStationName(Int8 Station);
-    void GetRadioStationNameKey(Int8 Station, char* KeyName);
-    Int32* GetRadioStationListenTimes();
+    GxtChar* GetRadioStationName(int8 Station);
+    void GetRadioStationNameKey(int8 Station, char* KeyName);
+    int32* GetRadioStationListenTimes();
     void DisplayRadioStationName();
-    Int8 GetCurrentRadioStationID();
-    void PlayRadioAnnouncement(UInt32 AnnouncementID);
+    int8 GetCurrentRadioStationID();
+    void PlayRadioAnnouncement(uint32 AnnouncementID);
     bool IsVehicleRadioActive();
 
 private:
@@ -146,20 +146,20 @@ private:
     void UpdateRadioVolumes();
     void CheckForStationRetune();
     void CheckForStationRetuneDuringPause();
-    bool TrackRadioStation(Int8 Station, bool bSkipTrack);
-    void ChooseTracksForStation(Int8 Station);
-    bool QueueUpTracksForStation(Int8 Station, Int8* pTrackIndex, Int8 TrackType, tRadioSettings* pSettings);
+    bool TrackRadioStation(int8 Station, bool bSkipTrack);
+    void ChooseTracksForStation(int8 Station);
+    bool QueueUpTracksForStation(int8 Station, int8* pTrackIndex, int8 TrackType, tRadioSettings* pSettings);
     void CheckForTrackConcatenation();
-    Int8 ChooseMusicTrackIndex(Int8 Station);
-    Int8 ChooseTalkRadioShow();
-    Int32 ChooseIdentIndex(Int8 Station);
-    Int32 ChooseAdvertIndex(Int8 Station);
-    Int32 ChooseDJBanterIndex(Int8 Station);
-    Int32 ChooseDJBanterIndexFromList(Int8 Station, int (*DJBanterList)[2]);
-    void AddMusicTrackIndexToHistory(Int8 Station, Int8 MusicTrackIndex);
-    void AddIdentIndexToHistory(Int8 Station, Int32 IdentIndex);
-    void AddAdvertIndexToHistory(Int8 Station, Int32 AdvertIndex);
-    void AddDJBanterIndexToHistory(Int8 Station, Int32 DJBanterIndex);
+    int8 ChooseMusicTrackIndex(int8 Station);
+    int8 ChooseTalkRadioShow();
+    int32 ChooseIdentIndex(int8 Station);
+    int32 ChooseAdvertIndex(int8 Station);
+    int32 ChooseDJBanterIndex(int8 Station);
+    int32 ChooseDJBanterIndexFromList(int8 Station, int (*DJBanterList)[2]);
+    void AddMusicTrackIndexToHistory(int8 Station, int8 MusicTrackIndex);
+    void AddIdentIndexToHistory(int8 Station, int32 IdentIndex);
+    void AddAdvertIndexToHistory(int8 Station, int32 AdvertIndex);
+    void AddDJBanterIndexToHistory(int8 Station, int32 DJBanterIndex);
     void CheckForPause();
 };
 
