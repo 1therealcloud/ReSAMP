@@ -543,7 +543,7 @@ bool GuiWndProc(HWND window, UINT message, WPARAM wparam, LPARAM lparam)
             pScoreBoard->Close(true);
             pCmdWindow->Close();
             if (pSpawnScreen->IsVisible())
-                GuiSetCursorMode(0, TRUE);
+                GuiSetCursorMode(0, true);
             GuiProcessInputEnabling();
             break;
         case WM_KEYDOWN:

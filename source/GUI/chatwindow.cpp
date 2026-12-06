@@ -22,7 +22,7 @@ CChatWindow::CChatWindow(CFonts* fonts, const char* logPath)
     m_infoColor = 0xff88aa62;
     m_debugColor = 0xffa9c4e4;
     m_nPageSize = g_guiSettings.pageSize;
-    m_bTimestamps = g_guiSettings.timestamps != FALSE;
+    m_bTimestamps = g_guiSettings.timestamps;
     m_bDoesLogExist = FALSE;
     m_szLogPath[0] = 0;
     m_nWindowBottom = 0;

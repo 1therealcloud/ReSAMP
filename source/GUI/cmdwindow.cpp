@@ -88,7 +88,7 @@ void CCmdWindow::Close()
         m_pEditbox->SetEnabled(false);
         m_pEditbox->SetVisible(false);
     }
-    GuiSetCursorMode(0, TRUE);
+    GuiSetCursorMode(0, true);
     m_bEnabled = FALSE;
 }
 
@@ -127,7 +127,7 @@ void CCmdWindow::RecallDown()
 void CCmdWindow::EnableCursor()
 {
     if (m_bEnabled)
-        GuiSetCursorMode(2, FALSE);
+        GuiSetCursorMode(2, false);
 }
 
 CMDPROC CCmdWindow::GetCommandHandler(const char* name)

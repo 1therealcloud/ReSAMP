@@ -27,7 +27,7 @@
 #define _CHT_HKL ((HKL)(INT_PTR)0xE0080404)  // new phonetic
 #define _CHT_HKL2 ((HKL)(INT_PTR)0xE0090404) // new chang jie
 #define _CHS_HKL ((HKL)(INT_PTR)0xE00E0804)  // mspy
-#define MAKEIMEVERSION(major, minor) ((DWORD)(((BYTE)(major) << 24) | ((BYTE)(minor) << 16)))
+#define MAKEIMEVERSION(major, minor) ((uint32)(((uint8)(major) << 24) | ((uint8)(minor) << 16)))
 
 #define IMEID_CHT_VER42 (LANG_CHT | MAKEIMEVERSION(4, 2))
 #define IMEID_CHT_VER43 (LANG_CHT | MAKEIMEVERSION(4, 3))
@@ -63,8 +63,8 @@ POINT CDXUTIMEEditBox::s_ptCompString;
 int CDXUTIMEEditBox::s_nCompCaret;
 int CDXUTIMEEditBox::s_nFirstTargetConv;
 CUniBuffer CDXUTIMEEditBox::s_CompString = CUniBuffer(0);
-BYTE CDXUTIMEEditBox::s_abCompStringAttr[MAX_COMPSTRING_SIZE];
-DWORD CDXUTIMEEditBox::s_adwCompStringClause[MAX_COMPSTRING_SIZE];
+uint8 CDXUTIMEEditBox::s_abCompStringAttr[MAX_COMPSTRING_SIZE];
+uint32 CDXUTIMEEditBox::s_adwCompStringClause[MAX_COMPSTRING_SIZE];
 WCHAR CDXUTIMEEditBox::s_wszReadingString[32];
 CDXUTIMEEditBox::CCandList CDXUTIMEEditBox::s_CandList;
 bool CDXUTIMEEditBox::s_bShowReadingWindow;
@@ -72,7 +72,7 @@ bool CDXUTIMEEditBox::s_bHorizontalReading;
 bool CDXUTIMEEditBox::s_bChineseIME;
 CGrowableArray<CDXUTIMEEditBox::CInputLocale> CDXUTIMEEditBox::s_Locale;
 
-DWORD g_inputImeActivityTick;
+uint32 g_inputImeActivityTick;
 
 CDXUTIMEEditBox::CDXUTIMEEditBox(CDXUTDialog* pDialog)
 {
@@ -107,7 +107,7 @@ CDXUTIMEEditBox::CDXUTIMEEditBox(CDXUTDialog* pDialog)
 
 CDXUTIMEEditBox::~CDXUTIMEEditBox() {}
 
-void CDXUTIMEEditBox::SendKey(BYTE nVirtKey)
+void CDXUTIMEEditBox::SendKey(uint8 nVirtKey)
 {
     keybd_event(nVirtKey, 0, 0, 0);
     keybd_event(nVirtKey, 0, KEYEVENTF_KEYUP, 0);
@@ -131,10 +131,10 @@ void CDXUTIMEEditBox::UpdateRects()
 }
 
 // 0 for non chinese / old chinese ime, else version | language (index 0) or dwFileVersionLS (index 1)
-DWORD CDXUTIMEEditBox::GetImeId(UINT uIndex)
+uint32 CDXUTIMEEditBox::GetImeId(UINT uIndex)
 {
     static HKL hklPrev = 0;
-    static DWORD dwID[2] = {0, 0};
+    static uint32 dwID[2] = {0, 0};
 
     DWORD dwVerSize;
     DWORD dwVerHandle;
@@ -187,7 +187,7 @@ DWORD CDXUTIMEEditBox::GetImeId(UINT uIndex)
             {
                 if (VerQueryValueA(lpVerBuffer, "\\", &lpVerData, &cbVerData))
                 {
-                    DWORD dwVer = ((VS_FIXEDFILEINFO*)lpVerData)->dwFileVersionMS;
+                    uint32 dwVer = ((VS_FIXEDFILEINFO*)lpVerData)->dwFileVersionMS;
                     dwVer = (dwVer & 0x00ff0000) << 8 | (dwVer & 0x000000ff) << 16;
                     if (_GetReadingString ||
                         (GetLanguage() == LANG_CHT &&
@@ -385,14 +385,14 @@ void CDXUTIMEEditBox::FinalizeString(bool bSend)
     bProcessing = false;
 }
 
-void CDXUTIMEEditBox::GetReadingWindowOrientation(DWORD dwId)
+void CDXUTIMEEditBox::GetReadingWindowOrientation(uint32 dwId)
 {
     s_bHorizontalReading = (s_hklCurrent == _CHS_HKL) || (s_hklCurrent == _CHT_HKL2) || (dwId == 0);
     if (!s_bHorizontalReading && (dwId & 0x0000FFFF) == LANG_CHT)
     {
         char szRegPath[MAX_PATH];
         HKEY hKey;
-        DWORD dwVer = dwId & 0xFFFF0000;
+        uint32 dwVer = dwId & 0xFFFF0000;
         StringCchCopyA(szRegPath, MAX_PATH, "software\\microsoft\\windows\\currentversion\\");
         StringCchCatA(szRegPath, MAX_PATH, (dwVer >= MAKEIMEVERSION(5, 1)) ? "MSTCIPH" : "TINTLGNT");
         LONG lRc = RegOpenKeyExA(HKEY_CURRENT_USER, szRegPath, 0, KEY_READ, &hKey);
@@ -402,8 +402,8 @@ void CDXUTIMEEditBox::GetReadingWindowOrientation(DWORD dwId)
             lRc = RegQueryValueExA(hKey, "Keyboard Mapping", nullptr, &dwType, (PBYTE)&dwMapping, &dwSize);
             if (lRc == ERROR_SUCCESS)
             {
-                if ((dwVer <= MAKEIMEVERSION(5, 0) && ((BYTE)dwMapping == 0x22 || (BYTE)dwMapping == 0x23)) ||
-                    ((dwVer == MAKEIMEVERSION(5, 1) || dwVer == MAKEIMEVERSION(5, 2)) && (BYTE)dwMapping >= 0x22 && (BYTE)dwMapping <= 0x24))
+                if ((dwVer <= MAKEIMEVERSION(5, 0) && ((uint8)dwMapping == 0x22 || (uint8)dwMapping == 0x23)) ||
+                    ((dwVer == MAKEIMEVERSION(5, 1) || dwVer == MAKEIMEVERSION(5, 2)) && (uint8)dwMapping >= 0x22 && (uint8)dwMapping <= 0x24))
                 {
                     s_bHorizontalReading = true;
                 }
@@ -416,7 +416,7 @@ void CDXUTIMEEditBox::GetReadingWindowOrientation(DWORD dwId)
 // reading string on WM_IME_NOTIFY / IMN_PRIVATE
 void CDXUTIMEEditBox::GetPrivateReadingString()
 {
-    DWORD dwId = GetImeId();
+    uint32 dwId = GetImeId();
     if (!dwId)
     {
         s_bShowReadingWindow = false;
@@ -430,8 +430,8 @@ void CDXUTIMEEditBox::GetPrivateReadingString()
         return;
     }
 
-    DWORD dwReadingStrLen = 0;
-    DWORD dwErr = 0;
+    uint32 dwReadingStrLen = 0;
+    uint32 dwErr = 0;
     WCHAR* pwszReadingStringBuffer = nullptr;
     WCHAR* wstr = 0;
     bool bUnicodeIme = false;
@@ -470,8 +470,8 @@ void CDXUTIMEEditBox::GetPrivateReadingString()
                 p = *(LPBYTE*)((LPBYTE)ImmLockIMCC(lpIC->hPrivate) + 24);
                 if (!p)
                     break;
-                dwReadingStrLen = *(DWORD*)(p + 7 * 4 + 32 * 4);
-                dwErr = *(DWORD*)(p + 8 * 4 + 32 * 4);
+                dwReadingStrLen = *(uint32*)(p + 7 * 4 + 32 * 4);
+                dwErr = *(uint32*)(p + 8 * 4 + 32 * 4);
                 wstr = (WCHAR*)(p + 56);
                 bUnicodeIme = true;
                 break;
@@ -483,8 +483,8 @@ void CDXUTIMEEditBox::GetPrivateReadingString()
                 p = *(LPBYTE*)((LPBYTE)p + 1 * 4 + 5 * 4 + 4 * 2);
                 if (!p)
                     break;
-                dwReadingStrLen = *(DWORD*)(p + 1 * 4 + (16 * 2 + 2 * 4) + 5 * 4 + 16);
-                dwErr = *(DWORD*)(p + 1 * 4 + (16 * 2 + 2 * 4) + 5 * 4 + 16 + 1 * 4);
+                dwReadingStrLen = *(uint32*)(p + 1 * 4 + (16 * 2 + 2 * 4) + 5 * 4 + 16);
+                dwErr = *(uint32*)(p + 1 * 4 + (16 * 2 + 2 * 4) + 5 * 4 + 16 + 1 * 4);
                 wstr = (WCHAR*)(p + 1 * 4 + (16 * 2 + 2 * 4) + 5 * 4);
                 bUnicodeIme = false;
                 break;
@@ -498,8 +498,8 @@ void CDXUTIMEEditBox::GetPrivateReadingString()
                 p = *(LPBYTE*)((LPBYTE)p + 1 * 4 + 5 * 4);
                 if (!p)
                     break;
-                dwReadingStrLen = *(DWORD*)(p + 1 * 4 + (16 * 2 + 2 * 4) + 5 * 4 + 16 * 2);
-                dwErr = *(DWORD*)(p + 1 * 4 + (16 * 2 + 2 * 4) + 5 * 4 + 16 * 2 + 1 * 4);
+                dwReadingStrLen = *(uint32*)(p + 1 * 4 + (16 * 2 + 2 * 4) + 5 * 4 + 16 * 2);
+                dwErr = *(uint32*)(p + 1 * 4 + (16 * 2 + 2 * 4) + 5 * 4 + 16 * 2 + 1 * 4);
                 wstr = (WCHAR*)(p + 1 * 4 + (16 * 2 + 2 * 4) + 5 * 4);
                 bUnicodeIme = true;
                 break;
@@ -510,8 +510,8 @@ void CDXUTIMEEditBox::GetPrivateReadingString()
                 p = *(LPBYTE*)((LPBYTE)ImmLockIMCC(lpIC->hPrivate) + nOffset * 4);
                 if (!p)
                     break;
-                dwReadingStrLen = *(DWORD*)(p + 7 * 4 + 16 * 2 * 4);
-                dwErr = *(DWORD*)(p + 8 * 4 + 16 * 2 * 4);
+                dwReadingStrLen = *(uint32*)(p + 7 * 4 + 16 * 2 * 4);
+                dwErr = *(uint32*)(p + 8 * 4 + 16 * 2 * 4);
                 dwErr = __min(dwErr, dwReadingStrLen);
                 wstr = (WCHAR*)(p + 6 * 4 + 16 * 2 * 1);
                 bUnicodeIme = true;
@@ -525,8 +525,8 @@ void CDXUTIMEEditBox::GetPrivateReadingString()
                 p = *(LPBYTE*)((LPBYTE)ImmLockIMCC(lpIC->hPrivate) + 1 * 4 + 1 * 4 + 6 * 4);
                 if (!p)
                     break;
-                dwReadingStrLen = *(DWORD*)(p + 1 * 4 + (16 * 2 + 2 * 4) + 5 * 4 + 16 * nTcharSize);
-                dwErr = *(DWORD*)(p + 1 * 4 + (16 * 2 + 2 * 4) + 5 * 4 + 16 * nTcharSize + 1 * 4);
+                dwReadingStrLen = *(uint32*)(p + 1 * 4 + (16 * 2 + 2 * 4) + 5 * 4 + 16 * nTcharSize);
+                dwErr = *(uint32*)(p + 1 * 4 + (16 * 2 + 2 * 4) + 5 * 4 + 16 * nTcharSize + 1 * 4);
                 wstr = (WCHAR*)(p + 1 * 4 + (16 * 2 + 2 * 4) + 5 * 4);
                 bUnicodeIme = true;
             }
@@ -539,13 +539,13 @@ void CDXUTIMEEditBox::GetPrivateReadingString()
     s_CandList.awszCandidate[2][0] = 0;
     s_CandList.awszCandidate[3][0] = 0;
     s_CandList.dwCount = dwReadingStrLen;
-    s_CandList.dwSelection = (DWORD)-1;
+    s_CandList.dwSelection = (uint32)-1;
     if (bUnicodeIme)
     {
         UINT i;
         for (i = 0; i < dwReadingStrLen; ++i)
         {
-            if (dwErr <= i && s_CandList.dwSelection == (DWORD)-1)
+            if (dwErr <= i && s_CandList.dwSelection == (uint32)-1)
                 s_CandList.dwSelection = i;
             s_CandList.awszCandidate[i][0] = wstr[i];
             s_CandList.awszCandidate[i][1] = 0;
@@ -555,10 +555,10 @@ void CDXUTIMEEditBox::GetPrivateReadingString()
     else
     {
         char* p = (char*)wstr;
-        DWORD i, j;
+        uint32 i, j;
         for (i = 0, j = 0; i < dwReadingStrLen; ++i, ++j)
         {
-            if (dwErr <= i && s_CandList.dwSelection == (DWORD)-1)
+            if (dwErr <= i && s_CandList.dwSelection == (uint32)-1)
                 s_CandList.dwSelection = j;
             WCHAR wszCodePage[8];
             UINT uCodePage = CP_ACP;
@@ -770,7 +770,7 @@ bool CDXUTIMEEditBox::HandleMouse(UINT uMsg, POINT pt, WPARAM wParam, LPARAM lPa
 
             // click on the composition string
             int nCompStrWidth;
-            s_CompString.CPtoX(s_CompString.GetTextSize(), FALSE, &nCompStrWidth);
+            s_CompString.CPtoX(s_CompString.GetTextSize(), false, &nCompStrWidth);
 
             if (s_ptCompString.x <= pt.x && s_ptCompString.y <= pt.y && s_ptCompString.x + nCompStrWidth > pt.x && s_ptCompString.y + pFont->nHeight > pt.y)
             {
@@ -805,7 +805,7 @@ bool CDXUTIMEEditBox::HandleMouse(UINT uMsg, POINT pt, WPARAM wParam, LPARAM lPa
                             while ((int)s_adwCompStringClause[nClauseSelected + 1] <= s_nFirstTargetConv)
                                 ++nClauseSelected;
 
-                            BYTE nVirtKey = nClauseClicked > nClauseSelected ? VK_RIGHT : VK_LEFT;
+                            uint8 nVirtKey = nClauseClicked > nClauseSelected ? VK_RIGHT : VK_LEFT;
                             int nSendCount = abs(nClauseClicked - nClauseSelected);
                             while (nSendCount-- > 0)
                                 SendKey(nVirtKey);
@@ -817,7 +817,7 @@ bool CDXUTIMEEditBox::HandleMouse(UINT uMsg, POINT pt, WPARAM wParam, LPARAM lPa
 
                     case LANG_CHINESE:
                     {
-                        BYTE nVirtKey = nCharHit > s_nCompCaret ? VK_RIGHT : VK_LEFT;
+                        uint8 nVirtKey = nCharHit > s_nCompCaret ? VK_RIGHT : VK_LEFT;
                         int nSendCount = abs(nCharHit - s_nCompCaret);
                         while (nSendCount-- > 0)
                             SendKey(nVirtKey);
@@ -841,13 +841,13 @@ bool CDXUTIMEEditBox::HandleMouse(UINT uMsg, POINT pt, WPARAM wParam, LPARAM lPa
                         {
                             case LANG_CHINESE:
                             case LANG_KOREAN:
-                                SendKey((BYTE)('0' + nRow + 1));
+                                SendKey((uint8)('0' + nRow + 1));
                                 break;
 
                             case LANG_JAPANESE:
                             {
                                 // move the selection, then right + left closes the window without ending composition
-                                BYTE nVirtKey;
+                                uint8 nVirtKey;
                                 if (nRow > (int)s_CandList.dwSelection)
                                     nVirtKey = VK_DOWN;
                                 else
@@ -890,7 +890,7 @@ bool CDXUTIMEEditBox::HandleMouse(UINT uMsg, POINT pt, WPARAM wParam, LPARAM lPa
                     {
                         case LANG_CHINESE:
                         case LANG_KOREAN:
-                            SendKey((BYTE)('0' + nCandidate + 1));
+                            SendKey((uint8)('0' + nCandidate + 1));
                             break;
                     }
                 }
@@ -969,7 +969,7 @@ bool CDXUTIMEEditBox::MsgProc(UINT uMsg, WPARAM wParam, LPARAM lParam)
                         if (lstrlenW(s_CompString.GetBuffer()))
                         {
                             s_CandList.dwCount = 4;
-                            s_CandList.dwSelection = (DWORD)-1;
+                            s_CandList.dwSelection = (uint32)-1;
 
                             for (int i = 3; i >= 0; --i)
                             {
@@ -1028,7 +1028,7 @@ bool CDXUTIMEEditBox::MsgProc(UINT uMsg, WPARAM wParam, LPARAM lParam)
             if (lParam & GCS_COMPCLAUSE)
             {
                 lRet = ImmGetCompositionStringW(hImc, GCS_COMPCLAUSE, s_adwCompStringClause, sizeof(s_adwCompStringClause));
-                s_adwCompStringClause[lRet / sizeof(DWORD)] = 0;
+                s_adwCompStringClause[lRet / sizeof(uint32)] = 0;
             }
 
             ImmReleaseContext(window, hImc);
@@ -1062,7 +1062,7 @@ bool CDXUTIMEEditBox::MsgProc(UINT uMsg, WPARAM wParam, LPARAM lParam)
                         break;
 
                     LPCANDIDATELIST lpCandList = nullptr;
-                    DWORD dwLenRequired;
+                    uint32 dwLenRequired;
 
                     s_bShowReadingWindow = false;
                     dwLenRequired = ImmGetCandidateListW(hImc, 0, nullptr, 0);
@@ -1088,10 +1088,10 @@ bool CDXUTIMEEditBox::MsgProc(UINT uMsg, WPARAM wParam, LPARAM lParam)
                         else
                             nPageTopIndex = lpCandList->dwPageStart;
 
-                        s_CandList.dwSelection = (GetLanguage() == LANG_CHS && !GetImeId()) ? (DWORD)-1 : s_CandList.dwSelection - nPageTopIndex;
+                        s_CandList.dwSelection = (GetLanguage() == LANG_CHS && !GetImeId()) ? (uint32)-1 : s_CandList.dwSelection - nPageTopIndex;
 
                         ZeroMemory(s_CandList.awszCandidate, sizeof(s_CandList.awszCandidate));
-                        for (UINT i = nPageTopIndex, j = 0; (DWORD)i < lpCandList->dwCount && j < s_CandList.dwPageSize; i++, j++)
+                        for (UINT i = nPageTopIndex, j = 0; (uint32)i < lpCandList->dwCount && j < s_CandList.dwPageSize; i++, j++)
                         {
                             // vertical: index space string, horizontal: index string space
                             LPWSTR pwsz = s_CandList.awszCandidate[j];
@@ -1115,7 +1115,7 @@ bool CDXUTIMEEditBox::MsgProc(UINT uMsg, WPARAM wParam, LPARAM lParam)
 
                         // korean and old chinese ime have no selection
                         if (GetPrimaryLanguage() == LANG_KOREAN || (GetLanguage() == LANG_CHT && !GetImeId()))
-                            s_CandList.dwSelection = (DWORD)-1;
+                            s_CandList.dwSelection = (uint32)-1;
 
                         if (!s_bVerticalCand)
                         {
@@ -1161,7 +1161,7 @@ bool CDXUTIMEEditBox::MsgProc(UINT uMsg, WPARAM wParam, LPARAM lParam)
                         GetPrivateReadingString();
 
                     // trap the messages that would show the ime's own reading window
-                    DWORD dwId = GetImeId();
+                    uint32 dwId = GetImeId();
                     switch (dwId)
                     {
                         case IMEID_CHT_VER42:
@@ -1229,8 +1229,8 @@ void CDXUTIMEEditBox::RenderCandidateReadingWindow(float fElapsedTime, bool bRea
     UINT nNumEntries = bReading ? 4 : MAX_CANDLIST;
     D3DCOLOR TextColor, TextBkColor, SelTextColor, SelBkColor;
     int nX, nXFirst, nXComp;
-    m_Buffer.CPtoX(m_nCaret, FALSE, &nX);
-    m_Buffer.CPtoX(m_nFirstVisible, FALSE, &nXFirst);
+    m_Buffer.CPtoX(m_nCaret, false, &nX);
+    m_Buffer.CPtoX(m_nFirstVisible, false, &nXFirst);
 
     if (bReading)
     {
@@ -1251,9 +1251,9 @@ void CDXUTIMEEditBox::RenderCandidateReadingWindow(float fElapsedTime, bool bRea
     if (GetLanguage() == LANG_CHT && !GetImeId())
         nXComp = 0;
     else if (GetPrimaryLanguage() == LANG_JAPANESE)
-        s_CompString.CPtoX(s_nFirstTargetConv, FALSE, &nXComp);
+        s_CompString.CPtoX(s_nFirstTargetConv, false, &nXComp);
     else
-        s_CompString.CPtoX(s_nCompCaret, FALSE, &nXComp);
+        s_CompString.CPtoX(s_nCompCaret, false, &nXComp);
 
     int nWidthRequired = 0;
     int nHeightRequired = 0;
@@ -1327,8 +1327,8 @@ void CDXUTIMEEditBox::RenderCandidateReadingWindow(float fElapsedTime, bool bRea
         if (!bReading)
         {
             int nXLeft, nXRight;
-            s_CandList.HoriCand.CPtoX(s_CandList.nFirstSelected, FALSE, &nXLeft);
-            s_CandList.HoriCand.CPtoX(s_CandList.nFirstSelected + s_CandList.nHoriSelectedLen, FALSE, &nXRight);
+            s_CandList.HoriCand.CPtoX(s_CandList.nFirstSelected, false, &nXLeft);
+            s_CandList.HoriCand.CPtoX(s_CandList.nFirstSelected + s_CandList.nHoriSelectedLen, false, &nXRight);
 
             rc.right = rc.left + nXRight;
             rc.left += nXLeft;
@@ -1343,8 +1343,8 @@ void CDXUTIMEEditBox::RenderComposition(float fElapsedTime)
 {
     RECT rcCaret = {0, 0, 0, 0};
     int nX, nXFirst;
-    m_Buffer.CPtoX(m_nCaret, FALSE, &nX);
-    m_Buffer.CPtoX(m_nFirstVisible, FALSE, &nXFirst);
+    m_Buffer.CPtoX(m_nCaret, false, &nX);
+    m_Buffer.CPtoX(m_nFirstVisible, false, &nXFirst);
     CDXUTElement* pElement = m_Elements.GetAt(1);
 
     RECT rc = {m_rcText.left + nX - nXFirst, m_rcText.top, m_rcText.left + nX - nXFirst, m_rcText.bottom};
@@ -1403,22 +1403,22 @@ void CDXUTIMEEditBox::RenderComposition(float fElapsedTime)
     int nCharFirst = 0;
     nXFirst = 0;
     s_nFirstTargetConv = -1;
-    BYTE* pAttr;
+    uint8* pAttr;
     const WCHAR* pcComp;
     for (pcComp = s_CompString.GetBuffer(), pAttr = s_abCompStringAttr; *pcComp != L'\0'; ++pcComp, ++pAttr)
     {
         D3DCOLOR bkColor;
 
         int nXLeft, nXRight;
-        s_CompString.CPtoX(int(pcComp - s_CompString.GetBuffer()), FALSE, &nXLeft);
-        s_CompString.CPtoX(int(pcComp - s_CompString.GetBuffer()), TRUE, &nXRight);
+        s_CompString.CPtoX(int(pcComp - s_CompString.GetBuffer()), false, &nXLeft);
+        s_CompString.CPtoX(int(pcComp - s_CompString.GetBuffer()), true, &nXRight);
 
         // wrap to the next line
         if (nXRight - nXFirst > m_rcText.right - rc.left)
         {
             OffsetRect(&rc, m_rcText.left - rc.left, rc.bottom - rc.top);
             nCharFirst = int(pcComp - s_CompString.GetBuffer());
-            s_CompString.CPtoX(nCharFirst, FALSE, &nXFirst);
+            s_CompString.CPtoX(nCharFirst, false, &nXFirst);
         }
 
         if (s_nCompCaret == int(pcComp - s_CompString.GetBuffer()))
@@ -1457,7 +1457,7 @@ void CDXUTIMEEditBox::RenderComposition(float fElapsedTime)
         // at the very end the loop above did not place it
         if (s_nCompCaret == s_CompString.GetTextSize())
         {
-            s_CompString.CPtoX(s_nCompCaret, FALSE, &nX);
+            s_CompString.CPtoX(s_nCompCaret, false, &nX);
             rcCaret = rc;
             rcCaret.left += nX - nXFirst - 1;
             rcCaret.right = rcCaret.left + 2;
@@ -1549,7 +1549,7 @@ void CDXUTIMEEditBox::Uninitialize()
 // dxut's StaticOnCreateDevice, samp calls it through InputResetIme
 void CDXUTIMEEditBox::ResetDefaultContext(HWND window)
 {
-    ImmDisableTextFrameService((DWORD)-1);
+    ImmDisableTextFrameService((uint32)-1);
     s_hImcDef = ImmGetContext(window);
     ImmReleaseContext(window, s_hImcDef);
 }
@@ -1573,7 +1573,7 @@ bool ChatImeActive()
         return true;
     if (CDXUTIMEEditBox::ReadingWindowVisible())
         return true;
-    const DWORD now = PlatGetTickCount();
+    const uint32 now = PlatGetTickCount();
     if ((LONG)(now - g_inputImeActivityTick) < 300)
         return true;
     return false;

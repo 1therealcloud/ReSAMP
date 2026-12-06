@@ -18,8 +18,8 @@ struct GuiSettings
     int fontWeight; // 0 bold, 1 normal
     char fontFace[64];
     int pageSize;
-    BOOL timestamps;
-    BOOL directMode;
+    bool timestamps;
+    bool directMode;
     int chatMode;
 };
 extern GuiSettings g_guiSettings;
@@ -27,17 +27,17 @@ extern GuiSettings g_guiSettings;
 int GuiScreenWidth();
 int GuiScreenHeight();
 
-void GuiDrawRect(float x, float y, float w, float h, DWORD argb);
-void GuiDrawFrame(float x, float y, float w, float h, DWORD argb);
-void GuiDrawTexture(RwTexture* texture, float x, float y, float w, float h, DWORD argb, float u0 = 0.0f, float v0 = 0.0f, float u1 = 1.0f, float v1 = 1.0f);
+void GuiDrawRect(float x, float y, float w, float h, uint32 argb);
+void GuiDrawFrame(float x, float y, float w, float h, uint32 argb);
+void GuiDrawTexture(RwTexture* texture, float x, float y, float w, float h, uint32 argb, float u0 = 0.0f, float v0 = 0.0f, float u1 = 1.0f, float v1 = 1.0f);
 // screen space vertex for rw im2d
-void GuiSetVertex(RwIm2DVertex& vertex, float x, float y, float u, float v, DWORD argb);
+void GuiSetVertex(RwIm2DVertex& vertex, float x, float y, float u, float v, uint32 argb);
 
 // a png decoded to 0xAARRGGBB pixels, rw's png reader first, wic when it fails
 struct GuiImage
 {
     int width, height;
-    std::vector<DWORD> pixels;
+    std::vector<uint32> pixels;
 };
 bool GuiLoadImage(const char* file, GuiImage& image);
 // D3DXCreateTextureFromFileEx with default sizes: power of two, box filtered mip chain when mipmaps is set
@@ -55,13 +55,13 @@ struct GuiMouse
     bool left, leftPressed, leftReleased, leftDouble;
     // wheel notches this frame
     float wheel;
-    DWORD lastClickTime;
+    uint32 lastClickTime;
 };
 extern GuiMouse g_guiMouse;
 
 // samp's CGame::SetCursorMode: 0 game input, 1 keyboard off, 2 cursor with keyboard and camera off,
 // 3 cursor with camera off, 4 camera off without cursor. back to 0 the input returns in GuiProcessInputEnabling
-void GuiSetCursorMode(int mode, BOOL immediately);
+void GuiSetCursorMode(int mode, bool immediately);
 int GuiGetCursorMode();
 // samp's CGame::ProcessInputEnabling, every frame after the 2d stuff
 void GuiProcessInputEnabling();
@@ -82,4 +82,4 @@ HWND GuiGetWindow();
 void GuiDrawCursor();
 void GuiReleaseCursor();
 bool GuiMouseIn(float x, float y, float w, float h);
-void GuiDrawTriangle(float x0, float y0, float x1, float y1, float x2, float y2, DWORD argb);
+void GuiDrawTriangle(float x0, float y0, float x1, float y1, float x2, float y2, uint32 argb);

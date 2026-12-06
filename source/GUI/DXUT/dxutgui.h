@@ -138,8 +138,8 @@ struct DXUTColor
 {
     float r, g, b, a;
     DXUTColor() : r(0), g(0), b(0), a(0) {}
-    DXUTColor(DWORD argb) : r(((argb >> 16) & 0xff) / 255.0f), g(((argb >> 8) & 0xff) / 255.0f), b((argb & 0xff) / 255.0f), a((argb >> 24) / 255.0f) {}
-    operator DWORD() const;
+    DXUTColor(uint32 argb) : r(((argb >> 16) & 0xff) / 255.0f), g(((argb >> 8) & 0xff) / 255.0f), b((argb & 0xff) / 255.0f), a((argb >> 24) / 255.0f) {}
+    operator uint32() const;
 };
 
 struct DXUTBlendColor
@@ -155,12 +155,12 @@ class CDXUTElement
 {
 public:
     void SetTexture(UINT iTexture, RECT* prcTexture, D3DCOLOR defaultTextureColor = 0xffffffff);
-    void SetFont(UINT iFont, D3DCOLOR defaultFontColor = 0xffffffff, DWORD dwTextFormat = DT_CENTER | DT_VCENTER);
+    void SetFont(UINT iFont, D3DCOLOR defaultFontColor = 0xffffffff, uint32 dwTextFormat = DT_CENTER | DT_VCENTER);
     void Refresh();
 
     UINT iTexture;
     UINT iFont;
-    DWORD dwTextFormat;
+    uint32 dwTextFormat;
     RECT rcTexture;
     DXUTBlendColor TextureColor;
     DXUTBlendColor FontColor;
@@ -170,8 +170,8 @@ struct DXUTTextureNode
 {
     char strFilename[MAX_PATH];
     RwRaster* pTexture;
-    DWORD dwWidth;
-    DWORD dwHeight;
+    uint32 dwWidth;
+    uint32 dwHeight;
     // the raster's real size, d3dx rounds the file up to a power of two
     int nRasterWidth;
     int nRasterHeight;
@@ -414,7 +414,7 @@ public:
     }
     virtual void OnHotkey() {}
 
-    virtual BOOL ContainsPoint(POINT pt)
+    virtual bool ContainsPoint(POINT pt)
     {
         return PtInRect(&m_rcBoundingBox, pt);
     }
@@ -607,7 +607,7 @@ public:
     bool SetText(LPCWSTR wszText);
     bool SetText(const char* text);
 
-    HRESULT CPtoX(int nCP, BOOL bTrail, int* pX);
+    HRESULT CPtoX(int nCP, bool bTrail, int* pX);
     HRESULT XtoCP(int nX, int* pCP, int* pnTrail);
     void GetPriorItemPos(int nCP, int* pPrior);
     void GetNextItemPos(int nCP, int* pPrior);
@@ -727,25 +727,25 @@ public:
     static void ResetDefaultContext(HWND window);
 
 protected:
-    static WORD GetLanguage()
+    static uint16 GetLanguage()
     {
         return LOWORD(s_hklCurrent);
     }
-    static WORD GetPrimaryLanguage()
+    static uint16 GetPrimaryLanguage()
     {
         return PRIMARYLANGID(LOWORD(s_hklCurrent));
     }
-    static WORD GetSubLanguage()
+    static uint16 GetSubLanguage()
     {
         return SUBLANGID(LOWORD(s_hklCurrent));
     }
-    static void SendKey(BYTE nVirtKey);
+    static void SendKey(uint8 nVirtKey);
     static void CheckInputLocale();
     static void CheckToggleState();
     static void SetupImeApi();
     static void ResetCompositionString();
-    static DWORD GetImeId(UINT uIndex = 0);
-    static void GetReadingWindowOrientation(DWORD dwId);
+    static uint32 GetImeId(UINT uIndex = 0);
+    static void GetReadingWindowOrientation(uint32 dwId);
     static void GetPrivateReadingString();
     void TruncateCompString(bool bUseBackSpace = true, int iNewStrLen = 0);
     void FinalizeString(bool bSend);
@@ -773,9 +773,9 @@ protected:
         CUniBuffer HoriCand;
         int nFirstSelected;
         int nHoriSelectedLen;
-        DWORD dwCount;
-        DWORD dwSelection;
-        DWORD dwPageSize;
+        uint32 dwCount;
+        uint32 dwSelection;
+        uint32 dwPageSize;
         int nReadingError;
         bool bShowWindow;
         RECT rcCandidate;
@@ -800,8 +800,8 @@ protected:
     static int s_nCompCaret;
     static int s_nFirstTargetConv;
     static CUniBuffer s_CompString;
-    static BYTE s_abCompStringAttr[MAX_COMPSTRING_SIZE];
-    static DWORD s_adwCompStringClause[MAX_COMPSTRING_SIZE];
+    static uint8 s_abCompStringAttr[MAX_COMPSTRING_SIZE];
+    static uint32 s_adwCompStringClause[MAX_COMPSTRING_SIZE];
     static WCHAR s_wszReadingString[32];
     static CCandList s_CandList;
     static bool s_bShowReadingWindow;
@@ -848,7 +848,7 @@ struct CDXUTStaticDL : CDXUTControl
     CDXUTStaticDL(CDXUTDialog* parent);
     virtual ~CDXUTStaticDL();
     virtual void Render(float elapsed);
-    virtual BOOL ContainsPoint(POINT point);
+    virtual bool ContainsPoint(POINT point);
     HRESULT SetText(const char* text);
 };
 
@@ -864,7 +864,7 @@ public:
     virtual bool HandleMouse(UINT message, POINT point, WPARAM wparam, LPARAM lparam);
     virtual bool CanHaveFocus();
     virtual void OnHotkey();
-    virtual BOOL ContainsPoint(POINT point);
+    virtual bool ContainsPoint(POINT point);
 };
 
 struct DXUTListBoxItemDL
@@ -875,7 +875,7 @@ struct DXUTListBoxItemDL
     void* data;
     RECT activeRect;
     bool selected;
-    DWORD color;
+    uint32 color;
     bool flag;
 };
 
@@ -891,7 +891,7 @@ public:
     CDXUTScrollBar scrollBar;
     RECT textRect, selectionRect;
     int scrollBarWidth, border, margin, textHeight;
-    DWORD style;
+    uint32 style;
     int selected, selectionStart;
     bool drag;
     CGrowableArray<DXUTListBoxItemDL*> items;
@@ -928,7 +928,7 @@ const char* InputWideToUtf8(const wchar_t* text);
 void InputUtf8ToWide(const char* text, wchar_t* output, int capacity);
 extern wchar_t g_inputMaskedText[256];
 const wchar_t* InputMaskWideText(const wchar_t* text);
-extern DWORD g_inputImeActivityTick;
+extern uint32 g_inputImeActivityTick;
 bool ChatImeActive();
 void InputEnableIme(bool enable);
 void InputResetIme();

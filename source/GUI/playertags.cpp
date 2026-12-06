@@ -73,7 +73,7 @@ void CPlayerTags::DrawLabel(const CVector* position, const char* text, uint32 co
     int ix = (int)x, iy = (int)y;
     FontSize size = pDefaultFont->GetLittleTextScreenSize(text, 0);
     RECT rect = {ix - size.cx / 2, iy + 17 - size.cy, ix + size.cx / 2, iy};
-    pDefaultFont->DrawLittleText(text, rect, DT_NOCLIP, color, TRUE);
+    pDefaultFont->DrawLittleText(text, rect, DT_NOCLIP, color, true);
     if (!drawStatus || !pDeathWindow)
         return;
     // paused badge from the SAMPAUX3 glyphs the death window owns

@@ -159,7 +159,7 @@ void CObjectSelection::Enable(bool enable)
     {
         if (!enable)
         {
-            GuiSetCursorMode(0, TRUE);
+            GuiSetCursorMode(0, true);
             ReopenCmdWindow();
         }
         m_bEnabled = enable;
@@ -168,7 +168,7 @@ void CObjectSelection::Enable(bool enable)
     if (enable)
     {
         // the game gets its input straight back, Process takes the mouse again unless sprint is held
-        GuiSetCursorMode(0, TRUE);
+        GuiSetCursorMode(0, true);
         GuiForceInputEnabling();
     }
     m_bEnabled = enable;
@@ -232,11 +232,11 @@ void CObjectSelection::Process()
     if (!m_bEnabled)
         return;
     if (CameraKeyHeld())
-        GuiSetCursorMode(0, TRUE);
+        GuiSetCursorMode(0, true);
     else
     {
         GuiShowCursor(true);
-        GuiSetCursorMode(3, FALSE);
+        GuiSetCursorMode(3, false);
     }
     m_wObjectId = INVALID_OBJECT_ID;
     if (!GuiGetCursorMode())
@@ -294,7 +294,7 @@ void CObjectEdit::EnterEditObject(uint16 id, bool playerObject)
     m_bPlayerObject = playerObject;
     m_bShowScale = FALSE;
     m_bDragging = FALSE;
-    GuiSetCursorMode(0, TRUE);
+    GuiSetCursorMode(0, true);
     GuiForceInputEnabling();
     CNetObjectPool* pool = GetObjectPool();
     NetObject* net = pool ? pool->GetNetObject(id) : nullptr;
@@ -315,7 +315,7 @@ void CObjectEdit::EnterEditAttachedObject(int index)
     m_wObjectId = INVALID_OBJECT_ID;
     m_bShowScale = TRUE;
     m_bDragging = FALSE;
-    GuiSetCursorMode(0, TRUE);
+    GuiSetCursorMode(0, true);
     GuiForceInputEnabling();
 }
 
@@ -324,7 +324,7 @@ void CObjectEdit::Disable(bool send)
     m_bEditing = FALSE;
     m_bDragging = FALSE;
     m_bControlsVisible = FALSE;
-    GuiSetCursorMode(0, TRUE);
+    GuiSetCursorMode(0, true);
     ReopenCmdWindow();
     // status 1 final, 0 cancel
     if (m_nTarget == OBJECT_EDIT_ATTACHED)
@@ -663,11 +663,11 @@ void CObjectEdit::Process()
     if (m_bDragging)
         GuiShowCursor(false);
     else if (CameraKeyHeld())
-        GuiSetCursorMode(0, TRUE);
+        GuiSetCursorMode(0, true);
     else
     {
         GuiShowCursor(true);
-        GuiSetCursorMode(3, TRUE);
+        GuiSetCursorMode(3, true);
     }
     if (!pNetGame)
         return;

@@ -1381,7 +1381,7 @@ void CLocalPlayer::CloseClassSelection()
     m_bClassSelectionActive = false;
     if (pSpawnScreen)
         pSpawnScreen->Show(FALSE);
-    GuiSetCursorMode(0, FALSE);
+    GuiSetCursorMode(0, false);
 }
 
 // samp's ProcessClassSelection: the cursor (mode 2) keeps the keyboard and mouse from the game,
@@ -1390,7 +1390,7 @@ void CLocalPlayer::ProcessClassSelection()
 {
     if (!GuiIsMenuVisible())
     {
-        GuiSetCursorMode(2, FALSE);
+        GuiSetCursorMode(2, false);
     }
     if (pDialog && pDialog->IsActive())
         return;
