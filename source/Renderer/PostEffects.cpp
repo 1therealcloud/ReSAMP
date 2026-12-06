@@ -216,10 +216,13 @@ void CPostEffects::SetupBackBufferVertex()
     float w = rect.w;
     float h = rect.h;
     float u, v, U, V;
-    V = (0.5f + h) / rect.h;
-    v = 0.5f / rect.h;
-    U = (w + 0.5f) / rect.w;
-    u = 0.5f / rect.w;
+    // deviation: the original's half texel (0.5f) lined d3d9's texels up with its pixel centres, gl's already sit
+    // on whole pixel corners and the half texel puts the colour filter's point sampling on texel edges
+    const float texelOffset = 0.0f;
+    V = (texelOffset + h) / rect.h;
+    v = texelOffset / rect.h;
+    U = (w + texelOffset) / rect.w;
+    u = texelOffset / rect.w;
     float zero = 0.0f;
 
     pe_vertex[0].setScreenX(zero);
@@ -263,7 +266,7 @@ void CPostEffects::Initialise()
     m_pGrainRaster = rw::Raster::create(GRAIN_RASTER_SIZE, GRAIN_RASTER_SIZE, 32, rw::Raster::TEXTURE | rw::Raster::C8888);
     if (m_pGrainRaster)
     {
-        uint8* pPixels = m_pGrainRaster->lock(0, rw::Raster::LOCKWRITE);
+        uint8* pPixels = m_pGrainRaster->lock(0, rw::Raster::LOCKWRITE | rw::Raster::LOCKNOFETCH);
         for (int32 i = 0; i < GRAIN_RASTER_SIZE * GRAIN_RASTER_SIZE * 4; i += 4)
             pPixels[i] = pPixels[i + 1] = pPixels[i + 2] = pPixels[i + 3] = rand();
         m_pGrainRaster->unlock(0);
@@ -1526,7 +1529,8 @@ void CPostEffects::Grain(int32 strengthMask, bool update)
 
     if (update)
     {
-        uint8* pPixels = m_pGrainRaster->lock(0, rw::Raster::LOCKWRITE);
+        // deviation: nofetch, every pixel is written; gl3 would read the texture back first, stalling on the gpu
+        uint8* pPixels = m_pGrainRaster->lock(0, rw::Raster::LOCKWRITE | rw::Raster::LOCKNOFETCH);
         uint32 count = 0;
         srand((unsigned int)(time(NULL) + CTimer::GetTimeInMilliseconds()));
         srand(CTimer::GetCurrentTimeInMilleseconds());
