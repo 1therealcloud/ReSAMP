@@ -3,3 +3,4 @@
 *.vcxproj.user
 .claude/
 docs/
+/source/build/
