@@ -2448,6 +2448,9 @@
     <ClInclude Include="Network\synchronization.h">
       <Filter>Network</Filter>
     </ClInclude>
+    <ClInclude Include="Network\netwire.h">
+      <Filter>Network</Filter>
+    </ClInclude>
     <ClInclude Include="Network\textdrawpool.h">
       <Filter>Network</Filter>
     </ClInclude>

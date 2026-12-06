@@ -512,6 +512,7 @@
     <ClInclude Include="Network\rpcids.h" />
     <ClInclude Include="Network\scriptrpc.h" />
     <ClInclude Include="Network\synchronization.h" />
+    <ClInclude Include="Network\netwire.h" />
     <ClInclude Include="Network\textdrawpool.h" />
     <ClInclude Include="Network\vehiclepool.h" />
     <ClInclude Include="Scripts\World.h" />
