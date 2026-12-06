@@ -549,8 +549,9 @@ HRESULT CDXUTDialog::DrawRect(RECT* pRect, D3DCOLOR color)
     OffsetRect(&rcScreen, m_x, m_y);
     if (m_bCaption)
         OffsetRect(&rcScreen, 0, m_nCaptionHeight);
-    DXUTDrawQuad(nullptr, (float)rcScreen.left - 0.5f, (float)rcScreen.top - 0.5f, (float)rcScreen.right - 0.5f, (float)rcScreen.bottom - 0.5f, 0, 0, 0, 0, color, color, color,
-                 color);
+    float offset = GuiPixelOffset();
+    DXUTDrawQuad(nullptr, (float)rcScreen.left + offset, (float)rcScreen.top + offset, (float)rcScreen.right + offset, (float)rcScreen.bottom + offset, 0, 0, 0, 0, color, color,
+                 color, color);
     return S_OK;
 }
 
@@ -578,7 +579,8 @@ HRESULT CDXUTDialog::DrawSprite(CDXUTElement* pElement, RECT* prcDest)
     float x1 = x0 + RectWidth(rcTexture) * fScaleX, y1 = y0 + RectHeight(rcTexture) * fScaleY;
     float tw = (float)pTextureNode->nRasterWidth, th = (float)pTextureNode->nRasterHeight;
     uint32 color = pElement->TextureColor.Current;
-    DXUTDrawQuad(pTextureNode->pTexture, x0 - 0.5f, y0 - 0.5f, x1 - 0.5f, y1 - 0.5f, rcTexture.left / tw, rcTexture.top / th, rcTexture.right / tw, rcTexture.bottom / th, color,
+    float offset = GuiPixelOffset();
+    DXUTDrawQuad(pTextureNode->pTexture, x0 + offset, y0 + offset, x1 + offset, y1 + offset, rcTexture.left / tw, rcTexture.top / th, rcTexture.right / tw, rcTexture.bottom / th, color,
                  color, color, color);
     return S_OK;
 }

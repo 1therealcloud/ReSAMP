@@ -81,7 +81,7 @@ rw::Texture* CObjectMaterialText::Create(const char* text, const char* fontFace,
             float fa = (fontColor >> 24) / 255.0f;
             for (int y = 0; y < height; y++)
             {
-                uint32* dst = (uint32*)(pixels + y * stride);
+                uint32* dst = (uint32*)(pixels + GuiRasterRow(y, height) * stride);
                 const uint32* src = bits + y * width;
                 for (int x = 0; x < width; x++)
                 {

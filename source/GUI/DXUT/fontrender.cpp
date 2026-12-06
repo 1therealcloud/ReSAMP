@@ -367,7 +367,7 @@ INT CGuiFont::Layout(const WCHAR* text, INT count, RECT* rect, uint32 format, ui
                 bool visible = true;
                 if (clip)
                 {
-                    // the quads are whole pixels, so clipping the uvs keeps point sampling exact
+                    // the quads are whole pixels, so clipping the uvs keeps the texels 1:1
                     if (quad.x0 < rect->left)
                     {
                         quad.u0 += (rect->left - quad.x0) * texel;
@@ -416,7 +416,7 @@ void CGuiFont::Flush()
             int stride = page.raster->stride;
             for (int y = 0; y < PAGE_SIZE; y++)
             {
-                uint32* row = (uint32*)(pixels + y * stride);
+                uint32* row = (uint32*)(pixels + GuiRasterRow(y, PAGE_SIZE) * stride);
                 const uint8* alpha = page.alpha + y * PAGE_SIZE;
                 for (int x = 0; x < PAGE_SIZE; x++)
                     row[x] = ((uint32)alpha[x] << 24) | 0xffffff;
@@ -429,11 +429,13 @@ void CGuiFont::Flush()
     rw::SetRenderState(rw::VERTEXALPHA, TRUE);
     rw::SetRenderState(rw::SRCBLEND, rw::BLENDSRCALPHA);
     rw::SetRenderState(rw::DESTBLEND, rw::BLENDINVSRCALPHA);
-    rw::SetRenderState(rw::TEXTUREFILTER, rw::Texture::NEAREST);
+    // id3dxsprite's linear filter: the same as point sampling on texel centres, smooth off them
+    rw::SetRenderState(rw::TEXTUREFILTER, rw::Texture::LINEAR);
     rw::SetRenderState(rw::TEXTUREADDRESS, rw::Texture::CLAMP);
 
     const int batch = 256;
     static rw::RWDEVICE::Im2DVertex verts[batch * 6];
+    float offset = GuiPixelOffset();
     for (int p = 0; p < m_nPages; p++)
     {
         int n = 0;
@@ -443,8 +445,7 @@ void CGuiFont::Flush()
             const GlyphQuad& q = s_fontQuads[i];
             if (q.page != p)
                 continue;
-            // d3d9 pixel centres sit on integers, -0.5 maps texels 1:1
-            float x0 = q.x0 - 0.5f, y0 = q.y0 - 0.5f, x1 = q.x1 - 0.5f, y1 = q.y1 - 0.5f;
+            float x0 = q.x0 + offset, y0 = q.y0 + offset, x1 = q.x1 + offset, y1 = q.y1 + offset;
             GuiSetVertex(verts[n + 0], x0, y0, q.u0, q.v0, q.color);
             GuiSetVertex(verts[n + 1], x1, y0, q.u1, q.v0, q.color);
             GuiSetVertex(verts[n + 2], x0, y1, q.u0, q.v1, q.color);

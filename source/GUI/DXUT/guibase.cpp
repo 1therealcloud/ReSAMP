@@ -341,6 +341,21 @@ uint32 GuiRasterPixel(uint32 argb)
     return (argb & 0xff00ff00) | ((argb >> 16) & 0xff) | ((argb & 0xff) << 16);
 }
 
+int GuiRasterRow(int y, int height)
+{
+    if (rw::platform == rw::PLATFORM_D3D8 || rw::platform == rw::PLATFORM_D3D9)
+        return y;
+    return height - 1 - y;
+}
+
+float GuiPixelOffset()
+{
+    if (rw::platform == rw::PLATFORM_D3D8 || rw::platform == rw::PLATFORM_D3D9)
+        return -0.5f;
+    // deviation: gl's pixel centres are at +0.5, whole pixel corners already map texels 1:1
+    return 0.0f;
+}
+
 static int GuiNextPow2(int v)
 {
     int p = 1;
@@ -403,7 +418,7 @@ rw::Raster* GuiCreateRaster(const GuiImage& image, bool mipmaps)
             int stride = raster->stride;
             for (int y = 0; y < h; y++)
             {
-                uint32* row = (uint32*)(pixels + y * stride);
+                uint32* row = (uint32*)(pixels + GuiRasterRow(y, h) * stride);
                 for (int x = 0; x < w; x++)
                     row[x] = GuiRasterPixel(level[y * w + x]);
             }
@@ -471,7 +486,7 @@ void GuiDrawCursor()
     if (!s_cursorRaster)
         return;
     // hardware cursor, hotspot 0,0, drawn 1:1
-    float x = (float)(int)g_guiMouse.x - 0.5f, y = (float)(int)g_guiMouse.y - 0.5f;
+    float x = (float)(int)g_guiMouse.x + GuiPixelOffset(), y = (float)(int)g_guiMouse.y + GuiPixelOffset();
     rw::RWDEVICE::Im2DVertex verts[4];
     GuiSetVertex(verts[0], x, y, 0.0f, 0.0f, 0xffffffff);
     GuiSetVertex(verts[1], x + 32, y, 1.0f, 0.0f, 0xffffffff);
