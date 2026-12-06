@@ -400,9 +400,16 @@ void CPedParachute::DeleteObjects()
         CObject* pObj = m_pCollision;
         pObj->CleanUpOldReference((CEntity**)&m_pCollision);
         m_pCollision = NULL;
-        CWorld::Remove(pObj);
-        CWorld::RemoveReferencesToDeletedObject(pObj);
-        delete pObj;
+        // deviation: the script deleted it outside the world's processing, here the player's ProcessControl runs
+        // inside CWorld::Process's walk of the moving list, which a deleted moving object would break
+        if (pObj->m_pMovingListNode)
+            pObj->m_nFlags.bRemoveFromWorld = true;
+        else
+        {
+            CWorld::Remove(pObj);
+            CWorld::RemoveReferencesToDeletedObject(pObj);
+            delete pObj;
+        }
     }
 }
 
